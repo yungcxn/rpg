@@ -218,7 +218,16 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const moving = self.player.mode == .walk or self.player.mode == .run;
     const now = self.player.frame();
     if (moving and now != frame and (now == 1 or now == 4)) {
-        self.sounds.insert(if (in.wade) .splash else if (now == 1) .step else .step_b);
+        const second = now == 4;
+        const f2 = self.player.feet();
+        const under = self.world.surface[tile_index(.{ f2[0] + f2[2] / 2, f2[1] + f2[3] / 2 })];
+        const s: sfx.Sfx = if (in.wade) .splash else switch (under) {
+            .grass => if (second) .step_b else .step,
+            .path => if (second) .step_path_b else .step_path,
+            .sand => if (second) .step_sand_b else .step_sand,
+            .wood => if (second) .step_wood_b else .step_wood,
+        };
+        self.sounds.insert(s);
     }
     self.hazards();
     const f = self.player.feet();

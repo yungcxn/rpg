@@ -35,8 +35,6 @@ const out_color = @extern(*addrspace(.output) @Vector(4, f32), .{
 
 const Rgb = @Vector(3, f32);
 
-// lights hang this many art pixels above the ground
-const light_height = 24.0;
 // how much a normal may brighten or darken a light (flat surfaces get exactly 1)
 const facing_min = 0.35;
 const facing_max = 1.6;
@@ -174,49 +172,56 @@ fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32) Rgb {
     return rgb_of(pc.sun) * @as(Rgb, @splat(facing));
 }
 
+// how bright a light is at the art pixel: falloff by the distance between ground points
+// (the pixel's feet, the light's base)
+fn falloff(l: L.Light, p: @Vector(2, f32), lift: f32) f32 {
+    const dx = l.x - p[0];
+    const dy = l.y - (p[1] + lift);
+    const d2 = dx * dx + dy * dy;
+    const r2 = l.radius * l.radius;
+    if (d2 >= r2) return 0;
+    return (1.0 - d2 / r2) * (1.0 - d2 / r2);
+}
+
 fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32) Rgb {
     const n = normals.vector(normal);
     var sum: Rgb = rgb_of(pc.ambient) + sun_light(p, n, lift);
     var i: u32 = 0;
     while (i < pc.light_count) : (i += 1) {
         const l = lights.items[i];
-        const dx = l.x - p[0];
-        const dy = l.y - p[1];
-        const d2 = dx * dx + dy * dy;
-        const r2 = l.radius * l.radius;
-        if (d2 < r2) {
-            const falloff = (1.0 - d2 / r2) * (1.0 - d2 / r2);
-            const len = @sqrt(d2 + light_height * light_height);
-            const lz = light_height / len;
+        const fall = falloff(l, p, lift);
+        if (fall > 0) {
+            // toward the light itself on screen: its base lifted by its height
+            const dx = l.x - p[0];
+            const dy = l.y - l.height - p[1];
+            const up = @max(l.height - lift, 1.0);
+            const len = @sqrt(dx * dx + dy * dy + up * up);
+            const lz = up / len;
             const lambert = (n[0] * dx / len + n[1] * dy / len + n[2] * lz) / lz;
             const facing = if (pc.flags & L.flag_no_normals != 0)
                 1.0
             else
                 std.math.clamp(lambert, facing_min, facing_max);
-            const dist = @sqrt(d2);
+            const dist = @sqrt(dx * dx + dy * dy);
             const casts = pc.flags & L.flag_no_shadows == 0 and dist > 1.0;
             const shade: f32 = if (casts and shadowed(p, dx, dy, dist, height))
                 shadow_keep
             else
                 1.0;
-            sum += rgb_of(l.color) * @as(Rgb, @splat(falloff * facing * shade));
+            sum += rgb_of(l.color) * @as(Rgb, @splat(fall * facing * shade));
         }
     }
     return sum;
 }
 
 // strength of the warm point lights at p, 0..1 (no shadows: a soft bounce)
-fn warm_strength(p: @Vector(2, f32)) f32 {
+fn warm_strength(p: @Vector(2, f32), lift: f32) f32 {
     var sum: f32 = 0;
     var i: u32 = 0;
     while (i < pc.light_count) : (i += 1) {
         const l = lights.items[i];
         if (l.color >> 16 & 255 <= l.color & 255) continue;
-        const dx = l.x - p[0];
-        const dy = l.y - p[1];
-        const d2 = dx * dx + dy * dy;
-        const r2 = l.radius * l.radius;
-        if (d2 < r2) sum += (1.0 - d2 / r2) * (1.0 - d2 / r2) * luma(rgb_of(l.color));
+        sum += falloff(l, p, lift) * luma(rgb_of(l.color));
     }
     return std.math.clamp(sum, 0.0, 1.0);
 }
@@ -280,7 +285,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             if (gbuf.get("emissive", bits) != 0) light = @max(light, @as(Rgb, @splat(1.0)));
             const dither = if (lift == 0) bayer2(p) * band_dither else 0.0;
             var lit = ramp(index, ramp_steps(luma(light) + dither));
-            if (warm_strength(p) * warm_max > bayer4_at(p)) lit = warm_of(lit);
+            if (warm_strength(p, lift) * warm_max > bayer4_at(p)) lit = warm_of(lit);
             rgb = rgb_of(pc.palette[lit]);
         }
     }

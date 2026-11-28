@@ -1,6 +1,7 @@
 // chip sound synthesis, pure and comptime friendly: a sound is a run of segments, each one
-// voice (pulse, triangle or noise) sliding from one pitch and volume to another. volume
-// moves in 16 steps and samples are 8 bit deep, like the old consoles.
+// voice (pulse, triangle or noise) sliding from one pitch and volume to another, with
+// optional vibrato, duty sweep, a detuned second voice and a soft low pass. 16 bit samples
+// (the user found 8 bit flat), smooth envelopes with a short attack against clicks.
 const std = @import("std");
 
 pub const rate = 22050;
@@ -17,8 +18,19 @@ pub const Segment = struct {
     // 0..1 at the start and end
     vol: f32,
     vol_end: f32 = 0,
-    // pulse only: share of the period the wave is high (0.125, 0.25, 0.5)
+    // pulse only: share of the period the wave is high (0.125, 0.25, 0.5), sweeping to
+    // `duty_end`
     duty: f32 = 0.5,
+    duty_end: ?f32 = null,
+    // pitch wobble: rate in hz, depth as a share of the pitch
+    vibrato_hz: f32 = 0,
+    vibrato: f32 = 0,
+    // a second voice this many cents off, at half volume: a fuller tone
+    detune: f32 = 0,
+    // one pole low pass, 1 = open, smaller = softer (turns noise into wind or water)
+    soft: f32 = 1,
+    // seconds to fade in, against clicks
+    attack: f32 = 0.003,
 };
 
 pub fn samples_of(comptime segments: []const Segment) usize {
@@ -27,50 +39,66 @@ pub fn samples_of(comptime segments: []const Segment) usize {
     return n;
 }
 
+fn wave_at(w: Wave, phase: f32, duty: f32, noise: f32) f32 {
+    return switch (w) {
+        .pulse => if (phase < duty) 1.0 else -1.0,
+        .triangle => 4.0 * @abs(phase - 0.5) - 1.0,
+        .noise => noise,
+    };
+}
+
 // the sound as signed 16 bit samples at `rate`
 pub fn render(comptime segments: []const Segment) [samples_of(segments)]i16 {
-    @setEvalBranchQuota(10_000_000);
+    @setEvalBranchQuota(20_000_000);
     var out: [samples_of(segments)]i16 = undefined;
     var i: usize = 0;
     var phase: f32 = 0;
+    var phase2: f32 = 0;
+    var vib: f32 = 0;
+    var lp: f32 = 0;
     // 15 bit noise register, as on the nes: feedback from bits 0 and 1
     var lfsr: u16 = 1;
     var noise_clock: f32 = 0;
     for (segments) |s| {
         const n: usize = @intFromFloat(@round(s.dur * rate));
+        const attack_n = @max(s.attack * rate, 1);
+        const cents = std.math.pow(f32, 2, s.detune / 1200);
         for (0..n) |k| {
-            const t = @as(f32, @floatFromInt(k)) / @as(f32, @floatFromInt(@max(n, 1)));
-            const f = s.freq + ((s.freq_end orelse s.freq) - s.freq) * t;
-            const vol = stepped(s.vol + (s.vol_end - s.vol) * t);
+            const kf: f32 = @floatFromInt(k);
+            const t = kf / @as(f32, @floatFromInt(@max(n, 1)));
+            vib += s.vibrato_hz / rate;
+            const wobble = 1 + @sin(vib * std.math.tau) * s.vibrato;
+            const f = (s.freq + ((s.freq_end orelse s.freq) - s.freq) * t) * wobble;
+            const duty = s.duty + ((s.duty_end orelse s.duty) - s.duty) * t;
+            const env = std.math.clamp(s.vol + (s.vol_end - s.vol) * t, 0, 1) *
+                @min(kf / attack_n, 1);
             phase = @mod(phase + f / rate, 1.0);
-            const v: f32 = switch (s.wave) {
-                .pulse => if (phase < s.duty) 1.0 else -1.0,
-                .triangle => 4.0 * @abs(phase - 0.5) - 1.0,
-                .noise => blk: {
-                    noise_clock += f / rate;
-                    while (noise_clock >= 1) : (noise_clock -= 1) {
-                        const bit = (lfsr ^ (lfsr >> 1)) & 1;
-                        lfsr = (lfsr >> 1) | (bit << 14);
-                    }
-                    break :blk if (lfsr & 1 == 0) 1.0 else -1.0;
-                },
-            };
-            out[i] = eight_bit(v * vol);
+            phase2 = @mod(phase2 + f * cents / rate, 1.0);
+            if (s.wave == .noise) {
+                noise_clock += f / rate;
+                while (noise_clock >= 1) : (noise_clock -= 1) {
+                    const bit = (lfsr ^ (lfsr >> 1)) & 1;
+                    lfsr = (lfsr >> 1) | (bit << 14);
+                }
+            }
+            const noise: f32 = if (lfsr & 1 == 0) 1.0 else -1.0;
+            var v = wave_at(s.wave, phase, duty, noise);
+            if (s.detune != 0) v = (v + 0.5 * wave_at(s.wave, phase2, duty, noise)) / 1.5;
+            lp += s.soft * (v - lp);
+            out[i] = sixteen_bit(lp * env);
             i += 1;
         }
     }
     return out;
 }
 
-// volume in 16 steps
-fn stepped(v: f32) f32 {
-    return @round(std.math.clamp(v, 0, 1) * 15) / 15;
+fn sixteen_bit(v: f32) i16 {
+    return @intFromFloat(@round(std.math.clamp(v, -1, 1) * 32767));
 }
 
-// -1..1 to an 8 bit deep sample, stored as 16 bit
-fn eight_bit(v: f32) i16 {
-    const q: i32 = @intFromFloat(@round(std.math.clamp(v, -1, 1) * 127));
-    return @intCast(q * 256);
+test "attack: no click, the first sample is silent" {
+    const s = comptime render(&.{.{ .wave = .pulse, .dur = 0.01, .freq = 440, .vol = 1 }});
+    try std.testing.expectEqual(@as(i16, 0), s[0]);
 }
 
 test "render: length, silence at volume 0, a pulse alternates" {
@@ -92,5 +120,11 @@ test "render: deterministic noise, envelope fades to the end" {
     const a = comptime render(&hiss);
     const b = comptime render(&hiss);
     try t.expectEqualSlices(i16, &a, &b);
-    try t.expect(@abs(@as(i32, a[0])) > @abs(@as(i32, a[a.len - 1])));
+    // loud in the first tenth (after the attack), quiet in the last
+    const tenth = a.len / 10;
+    var first: u32 = 0;
+    var last: u32 = 0;
+    for (a[0..tenth]) |v| first = @max(first, @abs(@as(i32, v)));
+    for (a[a.len - tenth ..]) |v| last = @max(last, @abs(@as(i32, v)));
+    try t.expect(first > 2 * last);
 }

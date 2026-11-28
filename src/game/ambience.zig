@@ -11,6 +11,7 @@ const cricket_every = 2;
 const water_every = 2;
 const ticks_per_second = 60;
 const buzz_ticks = 24;
+const spark_every = 3;
 // a gust this strong at the player is heard
 const gust_heard = 0.8;
 
@@ -35,12 +36,15 @@ pub fn sounds(w: Where) sfx.Set {
     const day = w.hour >= 5.5 and w.hour < 19.5;
     const night = w.hour >= 21 or w.hour < 4.5;
     if (day and chance(w.tick, 1, bird_every)) {
-        out.insert(if (w.tick / 7 % 2 == 0) .bird else .bird_b);
+        const calls = [_]sfx.Sfx{ .bird, .bird_b, .bird_c, .bird_d };
+        out.insert(calls[w.tick / 7 % calls.len]);
     }
     if (night and chance(w.tick, 2, cricket_every)) out.insert(.cricket);
     if (w.near_water and chance(w.tick, 3, water_every)) out.insert(.water);
     // a live cable hums steadily
     if (w.near_buzz and w.tick % buzz_ticks == 0) out.insert(.buzz);
+    // now and then the frayed end sparks
+    if (w.near_buzz and chance(w.tick, 4, spark_every)) out.insert(.spark);
     const now = wind.gust(w.tick, w.at[0], w.at[1]);
     const before = wind.gust(w.tick -% 1, w.at[0], w.at[1]);
     if (now >= gust_heard and before < gust_heard) out.insert(.wind);
@@ -62,7 +66,8 @@ test "birds by day, crickets at night, water only near water" {
     const t = std.testing;
     const minute = 60 * ticks_per_second;
     const noon = heard(0, minute, .{ .tick = 0, .hour = 12, .near_water = false, .at = .{ 0, 0 } });
-    try t.expect(noon.get(.bird) + noon.get(.bird_b) >= 5);
+    const birds = noon.get(.bird) + noon.get(.bird_b) + noon.get(.bird_c) + noon.get(.bird_d);
+    try t.expect(birds >= 5);
     try t.expectEqual(@as(u32, 0), noon.get(.cricket));
     try t.expectEqual(@as(u32, 0), noon.get(.water));
     const night = heard(0, minute, .{ .tick = 0, .hour = 23, .near_water = true, .at = .{ 0, 0 } });

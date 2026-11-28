@@ -59,7 +59,9 @@ pub fn shadowed(texel: f32, lift: f32, feet_y: f32) bool {
     const row: f32 = @floatFromInt(k & feet_mask);
     const own = @mod(@floor(feet_y), 1 << feet_bits);
     const apart = @abs(row - own);
-    const same = apart <= 1 or apart >= feet_mask;
+    // only standing pixels can be part of the caster; the ground right at its feet is not
+    // (skipping it left a gap between the feet and their shadow)
+    const same = lift > 0 and (apart <= 1 or apart >= feet_mask);
     return h > lift + above and !same;
 }
 
@@ -111,6 +113,15 @@ test "sun facing: flat is 1, feet are not shaded, the side away from the sun is"
     // evening sun from the west: the east (right) rim faces away, the west rim toward it
     try std.testing.expect(facing(.{ 0.866, 0, 0.5 }, evening) < down);
     try std.testing.expect(facing(.{ -0.866, 0, 0.5 }, evening) > down);
+}
+
+test "the ground right at a caster's feet takes its shadow (no gap under the feet)" {
+    const feet: f32 = 300;
+    const player = key(20, feet);
+    try std.testing.expect(shadowed(player, 0, feet));
+    try std.testing.expect(shadowed(player, 0, feet - 1));
+    // the player's own standing pixels still skip it
+    try std.testing.expect(!shadowed(player, 5, feet));
 }
 
 test "flat grass shadows stay too low to shade anything standing" {

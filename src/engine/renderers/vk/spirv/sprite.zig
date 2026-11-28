@@ -22,22 +22,27 @@ pub fn gust(wx: f32, wy: f32) f32 {
 }
 
 // whole art pixels a row leans now (0 with wind off)
-pub fn lean(g: f32, up: f32) i32 {
+pub fn lean(g: f32, up: f32, most: i32) i32 {
     if (pc.flags & L.flag_no_wind != 0) return 0;
-    return wind.lean(g, up);
+    return wind.lean(g, up, most);
 }
 
 // sheet pixel (x | y << 16) shown at quad pixel x, y after wind and flip, or `outside`
 pub fn sheet_pos(x_in: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 {
     const w: i32 = @bitCast(L.get(L.Quad, "w_px", quad));
     const h: i32 = @bitCast(L.get(L.Quad, "h_px", quad));
+    if (x_in < 0 or y < 0 or x_in >= w or y >= h) return outside;
     var x = x_in;
     if (L.get(L.Quad, "sway", quad) != 0) {
-        const up = @as(f32, @floatFromInt(h - y)) / @as(f32, @floatFromInt(h));
+        const up = wind.up_of(y, h);
+        const most: i32 = if (h >= wind.tall) 2 else 1;
         // per column, so a gust rolls through a tuft instead of moving it in lock step
-        x -= lean(gust(base[0] + @as(f32, @floatFromInt(x_in)), base[1]), up);
+        x -= lean(gust(base[0] + @as(f32, @floatFromInt(x_in)), base[1]), up, most);
+        // a shifted row repeats its edge column instead of opening a gap (dense forest)
+        // plain ifs: @max against a constant narrows the type (mistyped OpStore, kb)
+        if (x < 0) x = 0;
+        if (x >= w) x = w - 1;
     }
-    if (x < 0 or y < 0 or x >= w or y >= h) return outside;
     const sx = if (L.get(L.Quad, "flip", quad) != 0) w - 1 - x else x;
     const lx: u32 = @bitCast(sx);
     const ly: u32 = @bitCast(y);

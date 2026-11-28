@@ -6,8 +6,15 @@ const synth = @import("engine").synth;
 
 // two variants of steps and blips alternate, so repeats do not sound mechanical
 pub const Sfx = enum {
+    // footsteps by surface, two feet each
     step,
     step_b,
+    step_path,
+    step_path_b,
+    step_sand,
+    step_sand_b,
+    step_wood,
+    step_wood_b,
     roll,
     pickup,
     talk,
@@ -32,6 +39,9 @@ pub const Sfx = enum {
     // ambience, quieter
     bird,
     bird_b,
+    bird_c,
+    bird_d,
+    spark,
     cricket,
     wind,
     water,
@@ -45,12 +55,35 @@ const a5 = 880.0;
 const c6 = 1046.5;
 const e6 = 1318.5;
 
-// footsteps: short low noise, the second foot 8% lower
+// footsteps: grass is soft (low passed noise), the path crunches, sand hisses, wood knocks;
+// the second foot a little lower
 const step = synth.render(&.{
-    .{ .wave = .noise, .dur = 0.03, .freq = 5000, .freq_end = 2500, .vol = 0.16 },
+    .{ .wave = .noise, .dur = 0.045, .freq = 5200, .freq_end = 2600, .vol = 0.22, .soft = 0.25 },
 });
 const step_b = synth.render(&.{
-    .{ .wave = .noise, .dur = 0.03, .freq = 4600, .freq_end = 2300, .vol = 0.16 },
+    .{ .wave = .noise, .dur = 0.045, .freq = 4700, .freq_end = 2350, .vol = 0.22, .soft = 0.25 },
+});
+const step_path = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.02, .freq = 7000, .vol = 0.2, .vol_end = 0.12, .soft = 0.6 },
+    .{ .wave = .noise, .dur = 0.03, .freq = 3500, .vol = 0.12, .soft = 0.4 },
+});
+const step_path_b = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.02, .freq = 6200, .vol = 0.2, .vol_end = 0.12, .soft = 0.6 },
+    .{ .wave = .noise, .dur = 0.03, .freq = 3100, .vol = 0.12, .soft = 0.4 },
+});
+const step_sand = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.06, .freq = 9000, .freq_end = 6000, .vol = 0.1, .soft = 0.35 },
+});
+const step_sand_b = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.06, .freq = 8200, .freq_end = 5500, .vol = 0.1, .soft = 0.35 },
+});
+const step_wood = synth.render(&.{
+    .{ .wave = .triangle, .dur = 0.05, .freq = 220, .freq_end = 150, .vol = 0.4, .detune = 30 },
+    .{ .wave = .noise, .dur = 0.02, .freq = 2000, .vol = 0.06, .soft = 0.3 },
+});
+const step_wood_b = synth.render(&.{
+    .{ .wave = .triangle, .dur = 0.05, .freq = 200, .freq_end = 140, .vol = 0.4, .detune = 30 },
+    .{ .wave = .noise, .dur = 0.02, .freq = 1800, .vol = 0.06, .soft = 0.3 },
 });
 // whoosh: the noise swells for 40% of the time while it rises, then falls away
 const roll = synth.render(&.{
@@ -118,10 +151,20 @@ const clunk = synth.render(&.{
     .{ .wave = .triangle, .dur = 0.06, .freq = 140, .freq_end = 70, .vol = 0.45 },
     .{ .wave = .noise, .dur = 0.08, .freq = 1800, .vol = 0.12 },
 });
-// a live cable: mains hum with crackle
+// a live cable: a clean mains hum, its harmonic on a second voice (the old crackle sounded
+// like a fire)
 const buzz = synth.render(&.{
-    .{ .wave = .pulse, .duty = 0.5, .dur = 0.3, .freq = 120, .vol = 0.08, .vol_end = 0.06 },
-    .{ .wave = .noise, .dur = 0.05, .freq = 9000, .vol = 0.08 },
+    .{
+        .wave = .pulse,
+        .duty = 0.3,
+        .dur = 0.4,
+        .freq = 120,
+        .vol = 0,
+        .vol_end = 0.07,
+        .detune = 1200,
+        .soft = 0.2,
+        .attack = 0.05,
+    },
 });
 
 const splash = synth.render(&.{
@@ -165,16 +208,66 @@ const bucket = synth.render(&.{
     .{ .wave = .noise, .dur = 0.2, .freq = 2200, .freq_end = 900, .vol = 0.22 },
 });
 
-// a bird: quick rising chirps (fast slides read as whistles), a second one warbles
+// birds: fast slides with vibrato read as whistles; four calls
 const bird = synth.render(&.{
-    .{ .wave = .triangle, .dur = 0.05, .freq = 2800, .freq_end = 3900, .vol = 0.12 },
+    .{
+        .wave = .triangle,
+        .dur = 0.05,
+        .freq = 2800,
+        .freq_end = 3900,
+        .vol = 0.12,
+        .vibrato_hz = 40,
+        .vibrato = 0.03,
+    },
     .{ .wave = .triangle, .dur = 0.04, .freq = 2000, .vol = 0 },
-    .{ .wave = .triangle, .dur = 0.06, .freq = 3000, .freq_end = 4200, .vol = 0.12 },
+    .{
+        .wave = .triangle,
+        .dur = 0.06,
+        .freq = 3000,
+        .freq_end = 4200,
+        .vol = 0.12,
+        .vibrato_hz = 40,
+        .vibrato = 0.03,
+    },
 });
 const bird_b = synth.render(&.{
     .{ .wave = .triangle, .dur = 0.04, .freq = 3600, .freq_end = 2800, .vol = 0.1, .vol_end = 0.1 },
     .{ .wave = .triangle, .dur = 0.04, .freq = 2800, .freq_end = 3700, .vol = 0.1, .vol_end = 0.1 },
     .{ .wave = .triangle, .dur = 0.05, .freq = 3700, .freq_end = 3000, .vol = 0.1 },
+});
+// a trill: one pitch shaken fast
+const bird_c = synth.render(&.{
+    .{
+        .wave = .triangle,
+        .dur = 0.22,
+        .freq = 3300,
+        .vol = 0.08,
+        .vol_end = 0.02,
+        .vibrato_hz = 28,
+        .vibrato = 0.08,
+    },
+});
+// a dove like coo: low, soft, falling
+const bird_d = synth.render(&.{
+    .{
+        .wave = .triangle,
+        .dur = 0.18,
+        .freq = 520,
+        .freq_end = 440,
+        .vol = 0.14,
+        .vol_end = 0.1,
+        .vibrato_hz = 6,
+        .vibrato = 0.02,
+        .soft = 0.5,
+    },
+    .{ .wave = .triangle, .dur = 0.08, .freq = 440, .vol = 0 },
+    .{ .wave = .triangle, .dur = 0.24, .freq = 480, .freq_end = 400, .vol = 0.12, .soft = 0.5 },
+});
+// the frayed cable: a short bright crackle, rare
+const spark = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.03, .freq = 12000, .vol = 0.16 },
+    .{ .wave = .noise, .dur = 0.02, .freq = 9000, .vol = 0 },
+    .{ .wave = .noise, .dur = 0.04, .freq = 11000, .vol = 0.12 },
 });
 // a cricket: a high pulse switched on and off quickly
 const cricket = synth.render(&.{
@@ -192,15 +285,31 @@ const wind = synth.render(&.{
     .{ .wave = .noise, .dur = 0.4, .freq = 300, .freq_end = 900, .vol = 0, .vol_end = 0.09 },
     .{ .wave = .noise, .dur = 0.6, .freq = 900, .freq_end = 250, .vol = 0.09 },
 });
-// water lapping at the shore
+// water lapping at the shore: low soft noise swelling and a small glug
 const water = synth.render(&.{
-    .{ .wave = .noise, .dur = 0.12, .freq = 1500, .freq_end = 800, .vol = 0.07 },
-    .{ .wave = .noise, .dur = 0.09, .freq = 900, .freq_end = 600, .vol = 0.05 },
+    .{
+        .wave = .noise,
+        .dur = 0.18,
+        .freq = 900,
+        .freq_end = 500,
+        .vol = 0.02,
+        .vol_end = 0.07,
+        .soft = 0.08,
+        .attack = 0.05,
+    },
+    .{ .wave = .triangle, .dur = 0.08, .freq = 260, .freq_end = 180, .vol = 0.06, .soft = 0.5 },
+    .{ .wave = .noise, .dur = 0.2, .freq = 500, .freq_end = 300, .vol = 0.05, .soft = 0.06 },
 });
 
 pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .step = &step,
     .step_b = &step_b,
+    .step_path = &step_path,
+    .step_path_b = &step_path_b,
+    .step_sand = &step_sand,
+    .step_sand_b = &step_sand_b,
+    .step_wood = &step_wood,
+    .step_wood_b = &step_wood_b,
     .roll = &roll,
     .pickup = &pickup,
     .talk = &talk,
@@ -224,6 +333,9 @@ pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .bucket = &bucket,
     .bird = &bird,
     .bird_b = &bird_b,
+    .bird_c = &bird_c,
+    .bird_d = &bird_d,
+    .spark = &spark,
     .cricket = &cricket,
     .wind = &wind,
     .water = &water,

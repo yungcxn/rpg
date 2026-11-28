@@ -34,9 +34,14 @@ khronos validation layer on an rtx 3070 ti, 2026-11-28.
 - `const r: i32 = if (c) 0 else @max(a - b, 0)` then `@bitCast(r)` to u32 emits an
   `OpBitwiseOr` typed u32 stored into the i32 variable (spirv-val: OpStore type mismatch).
   Write `var r: u32 = 0; if (!c and b < a) r = @bitCast(a - b);` (2026-11-28).
+- Same family: `x = @max(0, @min(x, w - 1))` on an i32 var emits a mistyped OpStore
+  (the comptime 0 narrows the type). Clamp with plain `if`s (2026-11-28).
 - Find a mistyped `OpStore` without spirv-val: parse the .spv words (OpTypePointer 32,
   OpVariable 59, OpStore 62) and compare the pointee type with the stored value's type;
   the bad value's defining op and its operands point at the source expression.
+- Uniform blocks (std140): an array member must start at a 16 byte offset, so padding as
+  `_: [3]f32` after a scalar fails spirv-val ("member n at offset 20 is not aligned to
+  16"). Pad with plain scalar fields instead (hit twice, 2026-11-28).
 - Returned `[2]u32` arrays were replaced by a packed `u32` while hunting the above; not
   confirmed to be broken.
 - Passing the push constant pointer into a function emits a mistyped `OpFunctionCall`

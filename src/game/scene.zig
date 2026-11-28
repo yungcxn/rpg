@@ -20,6 +20,8 @@ const firefly_drift = [2]f32{ 14, 8 };
 const firefly_light_radius = 14;
 const firefly_color = 0x9c8a30;
 const lamp_light_radius = 60;
+const firefly_height = 12;
+const sunflower_head_height = 23;
 const lamp_color = 0xffb060;
 const blink_ticks = 4;
 // the lantern in hand: top left of its cell from the player's top left per facing; down,
@@ -385,12 +387,17 @@ pub fn lights(
     var n: usize = 0;
     const me = game.player.sprite_at(game.draw_t);
     if (game.inventory.light()) |l| {
-        const at = if (held_lantern(game, me)) |s|
-            [2]f32{ s.x + flame[0], s.y + flame[1] }
-        else
-            focus(game);
+        // standing at the player's feet, shining from the flame in the hand
+        const ground = [2]f32{ me.x + tile_px / 2, world_mod.bottom(me) - 1 };
+        const height = if (held_lantern(game, me)) |s| ground[1] - (s.y + flame[1]) else tile_px;
         const color = lighting.by_night(l.color, game.hour());
-        out[0] = .{ .x = at[0], .y = at[1], .radius = l.radius, .color = color };
+        out[0] = .{
+            .x = ground[0],
+            .y = ground[1],
+            .radius = l.radius,
+            .color = color,
+            .height = height,
+        };
         n = 1;
     }
     for (game.world.lamps) |l| {
@@ -404,6 +411,7 @@ pub fn lights(
             .y = l[1],
             .radius = lamp_light_radius,
             .color = lighting.by_night(lamp_color, game.hour()),
+            .height = world_mod.lamp_height,
         };
         n += 1;
     }
@@ -411,15 +419,23 @@ pub fn lights(
     for (fireflies(game, &flies)) |f| {
         if (n == out.len) break;
         const glow = firefly_color;
-        out[n] = .{ .x = f[0] + 1, .y = f[1] + 1, .radius = firefly_light_radius, .color = glow };
+        out[n] = .{
+            .x = f[0] + 1,
+            .y = f[1] + 1 + firefly_height,
+            .radius = firefly_light_radius,
+            .color = glow,
+            .height = firefly_height,
+        };
         n += 1;
     }
     for (game.world.props) |prop| {
         if (n == out.len) break;
         if (prop.cell != art.props.sunflower or !visible(prop, cam, view)) continue;
+        // standing at its root, glowing from the flower head
         out[n] = .{
             .x = prop.x + tile_px / 2,
-            .y = prop.y + tile_px / 2,
+            .y = world_mod.bottom(prop) - 1,
+            .height = sunflower_head_height,
             .radius = lighting.sunflower_glow.radius,
             .color = lighting.by_night(lighting.sunflower_glow.color, game.hour()),
         };

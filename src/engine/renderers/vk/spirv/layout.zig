@@ -84,11 +84,20 @@ pub const Sprites = extern struct {
 };
 
 // x, y, radius in world art pixels, color 0xRRGGBB, brightness falls off smoothly to 0
+// a light standing on the ground at x, y (world art px) and shining from `height` px above
+// it: brightness falls off with the distance between ground points (a streetlamp lights the
+// ground under its pole), normals and short shadows aim at the light itself. 32 bytes, so
+// std140 strides like the cpu
 pub const Light = extern struct {
     x: f32,
     y: f32,
     radius: f32,
     color: u32,
+    height: f32 = 16,
+    // plain fields: an array member would need 16 byte alignment in a uniform block
+    pad_a: f32 = 0,
+    pad_b: f32 = 0,
+    pad_c: f32 = 0,
 };
 
 // each palette index's warm counterpart, 4 bits each, index i in word i / 8 (16 bytes, so
