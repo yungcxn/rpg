@@ -11,6 +11,8 @@ const forest_band = 4;
 const max_props = 2048;
 pub const max_pickups = 32;
 pub const max_things = 32;
+// the streetlamp's glass above its base
+pub const lamp_height = 41;
 const max_lamps = 16;
 const max_buzz = 8;
 // a hazard reaches this far past its tile, so touching the edge hurts
@@ -27,6 +29,9 @@ pub fn thing_foot(kind: Thing, pos: [2]f32) [4]f32 {
         .well, .dish => .{ pos[0], pos[1] + tile_px, 2 * tile_px, tile_px },
     };
 }
+
+// what the ground under the feet is made of (for footsteps)
+pub const Surface = enum(u8) { grass, path, sand, wood };
 
 // things you lift (pots, rocks) or cut by rolling into them (bushes)
 pub const Object = enum(u8) {
@@ -62,7 +67,9 @@ pub const World = struct {
     // ledges you hop down from the north, shallow water you wade through
     ledge: [w * h]bool,
     shallow: [w * h]bool,
-    // streetlamp lights and buzzing cables, world px
+    surface: [w * h]Surface,
+    // streetlamp bases (their light shines from `lamp_height` above) and buzzing cables,
+    // world px
     lamps: []const [2]f32,
     buzz: []const [2]f32,
     // firefly anchors (they come out at night), world px
@@ -134,6 +141,7 @@ const Builder = struct {
     n_objs: usize = 0,
     ledge: [h][w]bool = @splat(@splat(false)),
     shallow: [h][w]bool = @splat(@splat(false)),
+    wood: [h][w]bool = @splat(@splat(false)),
     thing_pos: [max_things][2]f32 = undefined,
     thing_kind: [max_things]Thing = undefined,
     thing_arg: [max_things]u8 = undefined,
@@ -222,7 +230,10 @@ const Builder = struct {
                 const trunk = y + 3;
                 const edge = x < forest_band or trunk < forest_band or
                     x >= w - forest_band or trunk >= h - forest_band;
-                if (edge) b.prop(x, y, art.props.forest, 2, 4);
+                // the south band shows its crowns' tops: whole trees there, the dense
+                // forest tile is cut flat at its top (and showed between the rows)
+                const south = trunk >= h - forest_band and x >= forest_band and x < w - forest_band;
+                if (edge) b.prop(x, y, if (south) art.props.tree else art.props.forest, 2, 4);
             }
         }
     }
@@ -293,7 +304,7 @@ const Builder = struct {
         b.require_free(x, foot);
         b.set_solid(x, foot);
         b.prop(x, foot - 2, art.things.lamp, 1, 3);
-        b.lamp[b.n_lamps] = .{ tile_pos(x) + 8, tile_pos(foot - 2) + 6 };
+        b.lamp[b.n_lamps] = .{ tile_pos(x) + 8, tile_pos(foot) + tile_px - 1 };
         b.n_lamps += 1;
     }
 
@@ -393,6 +404,7 @@ const Builder = struct {
             const x = x0 + @as(i32, @intCast(i));
             b.over[@intCast(y)][@intCast(x)] = art.objects.bridge[i];
             b.solid[@intCast(y)][@intCast(x)] = false;
+            b.wood[@intCast(y)][@intCast(x)] = true;
         }
     }
 
@@ -483,6 +495,15 @@ const Builder = struct {
             .obj_kind = undefined,
             .ledge = undefined,
             .shallow = undefined,
+            .surface = undefined,
+        };
+        for (0..h) |y| for (0..w) |x| {
+            out.surface[y * w + x] = switch (b.kind[y][x]) {
+                .grass => .grass,
+                .path => .path,
+                .sand => .sand,
+            };
+            if (b.wood[y][x]) out.surface[y * w + x] = .wood;
         };
         const op = b.obj_pos[0..b.n_objs].*;
         const ok = b.obj_kind[0..b.n_objs].*;

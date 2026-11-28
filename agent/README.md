@@ -102,6 +102,7 @@ Test a tool: `zig test agent/tools/<tool>.zig`
 - `kb/perf.md`: measured frame costs
 - `kb/audio.md`: alsa through dlopen, how to check sound comes out (monitor recording)
 - `kb/sfx-design.md`: sfxr units and preset recipes, snes/gba sound numbers, licenses
+- `kb/design.md`: game design decisions by the user, the agent's challenges
 
 ## playbooks
 
@@ -109,3 +110,4 @@ Test a tool: `zig test agent/tools/<tool>.zig`
 - `playbooks/play-test.md`: run the game visibly, drive it over the control socket
 - `playbooks/pixel-art.md`: extend the sprite sheet in style, verify new art
 - `playbooks/sound.md`: make a chip sound effect
+- `playbooks/art-pipeline.md`: options to make props and buildings in the user's style

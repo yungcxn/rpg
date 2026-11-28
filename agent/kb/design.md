@@ -1,0 +1,58 @@
+# game design decisions
+
+Decisions by the user (dated), with the agent's notes and challenges. Keep this current:
+add new decisions, mark changed ones, and challenge suggestions that cost more than they
+give (the user asked for that, 2026-11-28).
+
+## identity
+
+- 2d top down action adventure, snes zelda like base, genre mixup (old world tech ruins in
+  a pastoral land: wrecked cars, vending machines, power poles, a crashed satellite dish),
+  not strict fantasy (2026-11-28).
+- combat to come: weapons inspired by dark souls, soulslikes and zeldalikes, with a massive
+  haul of weapons, animation, particles and sounds in extremely advanced detail
+  (2026-11-28, see challenges).
+
+## look
+
+- the user's own pixel style and 15 color palette; every pixel stays on the palette
+  (palette lock lighting only, freeblend removed as ugly, 2026-11-28).
+- old school presentation: whole number scale, bars outside 4:3..21:9, 160-180 rows.
+- light: day/night (6 min per day), sun shadows from standing sprites, clouds, wind; dithered
+  light bands at night; lights shine from their ground point and height (a lantern lights
+  the ground at the feet); warm lantern light as a dithered reddish yellow blend, only while
+  the lantern is held.
+- grass, flowers and similar lie flat on the ground: never in front of the player.
+- no painted ground shadows in sprites: the engine throws them.
+- player: traveler with a red hooded cape, boots, satchel strap.
+
+## sound
+
+- no music, ever (2026-11-28). chip style sound effects synthesized in code, 16 bit
+  samples (8 bit sounded flat), semi realistic ambience: birds by day, crickets at night,
+  wind gusts, water.
+
+## play
+
+- move, run, roll; E interacts (talk, read, open, pick up, lift and throw), Q switches the
+  held key item, I opens the bag (E eats there).
+- health 3 hearts in halves; hazards hurt with knockback and a short blink; 0 hearts
+  respawns at the start; apples and soda heal, the well heals fully.
+- inventory: key items in a bitset + the held one, consumables in a small stacking bag.
+
+## challenges and open questions (agent)
+
+- weapons at 16x32: soulslike combat lives on readable telegraphs (wind ups, recovery
+  frames, i frames). at 16x32 a big weapon swing needs effect sprites larger than the body
+  (32x32 or 48x48 overlays per swing) and clear smear frames; plan the sprite budget for
+  that instead of drawing weapons into the 16x32 body frames.
+- soulslike systems pull in stamina, poise, i frames on rolls, lock on, enemy ai with
+  attack patterns and hit stop; each is a design decision. suggest: one weapon (a sword or
+  a pipe, fitting the ruins) done end to end first (frames, smears, sparks, sounds, enemy
+  reaction), then widen the haul; "massive" before one feels right risks a lot of
+  rework.
+- extreme detail at this resolution: detail comes from animation (frame count, smears,
+  anticipation, impact frames, particles, screen shake, hit stop) more than from pixels
+  per frame; suggest spending the detail budget there.
+- the art pipeline decides quality: the agent's own art read as amateur next to the user's.
+  see `playbooks/art-pipeline.md` for the options; the choice is the user's.
