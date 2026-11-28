@@ -5,6 +5,7 @@ const R = engine.Renderer;
 
 pub const Cell = R.Cell;
 pub const Size = R.Size;
+pub const Block = R.Block;
 pub const Sprite = R.Sprite;
 pub const Light = R.Light;
 pub const max_lights = R.max_lights;
@@ -26,6 +27,22 @@ fn image_of(comptime blob: []align(@alignOf(u32)) const u8) R.Image {
 
 pub const sheet = image_of(&sheet_blob);
 pub const material = image_of(&material_blob);
+
+const elevation_shift = 7;
+
+// art px a sheet pixel stands above its ground point (plateau tops, cliffs; from
+// assets/elevation.png)
+pub fn elevation(x: u32, y: u32) u32 {
+    const t = material.texels[y * material.w + x / 2];
+    return t >> @intCast(x % 2 * 16 + elevation_shift) & 127;
+}
+
+// a terrain block: ground footprint w x h at x, y, its top `top` px up; never drawn, throws
+// the sun shadow of the terrain
+pub fn block(x: f32, y: f32, w: u12, h: u12, top: u8) Sprite {
+    const b: R.Block = .{ .w = w, .h = h, .top = top };
+    return .{ .x = x, .y = y, .cell = @bitCast(b), .size = @bitCast(Size{ .block = true }) };
+}
 
 pub const ramps: [16]R.Ramp = blk: {
     var out: [16]R.Ramp = undefined;
@@ -298,8 +315,8 @@ test "sheet header and emptiness" {
     try std.testing.expectEqual(@as(u32, 208), sheet.w);
     try std.testing.expectEqual(@as(u32, 1216), sheet.h);
     try std.testing.expectEqual(@as(usize, 208 * 1216), sheet.texels.len);
-    try std.testing.expectEqual(@as(u32, 1664 / 4), material.w);
-    try std.testing.expectEqual(@as(usize, 416 * 1216), material.texels.len);
+    try std.testing.expectEqual(@as(u32, 1664 / 2), material.w);
+    try std.testing.expectEqual(@as(usize, 832 * 1216), material.texels.len);
     comptime {
         std.debug.assert(!tile_empty(1, 0));
         std.debug.assert(tile_empty(14, 1));

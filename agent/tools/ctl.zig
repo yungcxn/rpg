@@ -63,6 +63,10 @@ pub fn main(init: std.process.Init) !void {
         } else if (std.mem.eql(u8, argv[i], "--size") and i + 1 < argv.len) {
             i += 1;
             size = try std.mem.replaceOwned(u8, arena, argv[i], "x", " ");
+            // the game opens at this size: i3 never resizes a window on a hidden workspace
+            const x = std.mem.indexOfScalar(u8, argv[i], 'x') orelse return error.BadSize;
+            try game_args.appendSlice(arena, &.{ "--width", argv[i][0..x] });
+            try game_args.appendSlice(arena, &.{ "--height", argv[i][x + 1 ..] });
         } else if (std.mem.eql(u8, argv[i], "--arg") and i + 1 < argv.len) {
             i += 1;
             try game_args.append(arena, argv[i]);

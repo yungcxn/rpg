@@ -96,7 +96,7 @@ pub fn init(config: Renderer.Config) Error!@This() {
         &shadow_frag,
         .max,
     );
-    const scene_formats = [_]c.VkFormat{ Resources.albedo_format, Resources.gbuf_format };
+    const scene_formats = [_]c.VkFormat{Resources.gbuf_format};
     const scene_pipeline = try Pipeline.init(
         base.device,
         &scene_formats,
@@ -358,6 +358,7 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         .sun_shadow = frame.sun_shadow,
         .light_count = 0,
         .flags = @as(u32, frame.glow) << L.glow_mask_shift |
+            @as(u32, frame.clear_color) << L.clear_shift |
             (if (frame.shadows) 0 else L.flag_no_shadows) |
             (if (frame.normals) 0 else L.flag_no_normals) |
             (if (frame.clouds) 0 else L.flag_no_clouds) |

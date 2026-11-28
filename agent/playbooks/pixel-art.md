@@ -55,6 +55,15 @@ rules, copy nothing. Retail games are reference for proportions only.
 - Light respects the art: light comes from the lights, the painted shading stays; normals
   only brighten or darken a light by at most 1.6x / 0.35x. Height decides shadows: a pixel
   is shadowed when a taller pixel lies between it and a light (up to 12 art px).
+- Terrain elevation (`assets/elevation.png`, same layout): red = art px a pixel stands
+  above its ground point, alpha > 0 marks it. Plateau tops stand at their cliff height, a
+  cliff face pixel at its height above the foot. Derive it for a new plateau stamp with
+  `zig build px -- elevate <tx> <ty> <w> <h>` (south faces from the bottom per column, the
+  top up to the outside ground, side walls and ramp gaps from the usual face height, one
+  feet row per face), look at it, retouch by hand if needed. Placed stamps then throw
+  block shadows (`world.terrain_blocks`) and their tops and faces are lit at their height.
+  shortcut: ramps count as full height (a ramp gap throws a cliff shadow); slope them in
+  elevation.png when ramps become walkable. Sprites on a plateau would need a height too.
 - Glow: cells marked `glowing` in `src/game/art.zig` shine in the colors of
   `palette.glowing`; light moves colors along `palette.ramps`.
 - Check with the live tests: `tests/live/light_fx.txt` and `look.txt`.

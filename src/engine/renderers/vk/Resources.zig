@@ -1,5 +1,5 @@
 // gpu data of the renderer: sheet colors, sheet material and map images, the scene pass
-// targets (albedo, gbuf; sized like the window), the sun's shadow map (fixed size), per frame
+// target (gbuf, sized like the window), the sun's shadow map (fixed size), per frame
 // sprite and light ubos, and the one descriptor set all passes use.
 const std = @import("std");
 const c = @import("c_vk_glfw");
@@ -11,7 +11,6 @@ const Renderer = @import("../../Renderer.zig");
 const req_vksuc = util.req_vksuc;
 const ZVkError = util.ZVkError;
 
-pub const albedo_format = c.VK_FORMAT_R8G8B8A8_UNORM;
 pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
 pub const shadow_format = c.VK_FORMAT_R16G16B16A16_UNORM;
 
@@ -34,13 +33,11 @@ const bindings = [_]c.VkDescriptorSetLayoutBinding{
     binding(L.binding_sprites, dynamic_ubo, vertex),
     binding(L.binding_lights, dynamic_ubo, fragment),
     binding(L.binding_material, sampled, fragment),
-    binding(L.binding_albedo, sampled, fragment),
     binding(L.binding_gbuf, sampled, fragment),
     binding(L.binding_shadow_map, sampled, fragment),
 };
 
 pub const Targets = struct {
-    albedo: mem.Image,
     gbuf: mem.Image,
     extent: c.VkExtent2D,
 };
@@ -103,7 +100,7 @@ pub fn init(
     errdefer c.vkDestroyDescriptorSetLayout(device, set_layout, null);
 
     const sizes = [_]c.VkDescriptorPoolSize{
-        .{ .type = sampled, .descriptorCount = 6 },
+        .{ .type = sampled, .descriptorCount = 5 },
         .{ .type = dynamic_ubo, .descriptorCount = 2 },
     };
     const pci = c.VkDescriptorPoolCreateInfo{
@@ -181,15 +178,12 @@ fn init_targets(
     const usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
     const w = extent.width;
     const h = extent.height;
-    const albedo = try mem.Image.init(device, phys, albedo_format, w, h, usage);
-    errdefer albedo.deinit(device);
     const gbuf = try mem.Image.init(device, phys, gbuf_format, w, h, usage);
-    return .{ .albedo = albedo, .gbuf = gbuf, .extent = extent };
+    return .{ .gbuf = gbuf, .extent = extent };
 }
 
 fn deinit_targets(device: c.VkDevice, t: Targets) void {
     t.gbuf.deinit(device);
-    t.albedo.deinit(device);
 }
 
 fn write_set(self: @This()) void {
@@ -198,7 +192,6 @@ fn write_set(self: @This()) void {
         .{ L.binding_sheet, self.sheet.view },
         .{ L.binding_map, self.map.view },
         .{ L.binding_material, self.material.view },
-        .{ L.binding_albedo, self.targets.albedo.view },
         .{ L.binding_gbuf, self.targets.gbuf.view },
         .{ L.binding_shadow_map, self.shadow_map.view },
     };

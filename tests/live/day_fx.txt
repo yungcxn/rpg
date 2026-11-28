@@ -37,3 +37,16 @@ fx shadows on
 step 1
 probe
 expect diff>5 edge<0.607
+# terrain: the tall plateau north of the cottage throws its morning shadow west over the
+# sand and its wing (assets/elevation.png). shadows on change 17.3% here, 8.3% without
+# terrain heights (trees and the cottage only), 2026-11-29
+clock 9
+fx clouds off
+tp 26 13
+fx shadows off
+step 2
+probe
+fx shadows on
+step 1
+probe
+expect diff>13

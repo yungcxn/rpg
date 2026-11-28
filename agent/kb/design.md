@@ -30,7 +30,8 @@ give (the user asked for that, 2026-11-28).
 
 - no music, ever (2026-11-28). chip style sound effects synthesized in code, 16 bit
   samples (8 bit sounded flat), semi realistic ambience: birds by day, crickets at night,
-  wind gusts, water.
+  wind gusts, water. immersion and detail in sound matter (2026-11-29): cicadas in waves on
+  summer days, not constant (the japanese anime summer feel).
 
 ## play
 

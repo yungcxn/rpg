@@ -1,6 +1,5 @@
-// scene pass: the art pixel under each screen pixel, its color into `albedo` and its surface
-// data into `gbuf` (palette index, normal, height, emissive, lit, lift, grid offset), shaded
-// by the light pass.
+// scene pass: the surface data of the art pixel under each screen pixel into `gbuf` (palette
+// index, normal, height, emissive, lit, lift, grid offset); the light pass makes the color.
 const std = @import("std");
 const L = @import("layout.zig");
 const anim = @import("anim.zig");
@@ -35,28 +34,24 @@ const origin_in = @extern(*addrspace(.input) @Vector(2, f32), .{
     .name = "origin",
     .decoration = .{ .flat = 3 },
 });
-const albedo_out = @extern(*addrspace(.output) @Vector(4, f32), .{
-    .name = "albedo",
-    .decoration = .{ .location = 0 },
-});
 const gbuf_out = @extern(*addrspace(.output) @Vector(4, f32), .{
     .name = "gbuf",
-    .decoration = .{ .location = 1 },
+    .decoration = .{ .location = 0 },
 });
 
-const Rgba = @Vector(4, f32);
-const clear: Rgba = .{ 0, 0, 0, 0 };
 const sparkle_index = 15;
 const ticks_per_second = 60.0;
 
-// one art pixel as a word: palette index, material byte (normal | height << 5), flags
+// one art pixel as a word: palette index, material (normal | height << 5 | elevation << 7),
+// flags
 const Texel = packed struct(u32) {
     index: u4 = 0,
-    material: u8 = 0,
+    material: u16 = 0,
     glow: bool = false,
     shimmer: bool = false,
-    _: u18 = 0,
+    _: u10 = 0,
 };
+const elevation_shift = 7;
 
 fn texel_word(index: u32, mat: u32, glow: u32, shimmer: u32) u32 {
     return L.put(Texel, "index", index) | L.put(Texel, "material", mat) |
@@ -64,8 +59,8 @@ fn texel_word(index: u32, mat: u32, glow: u32, shimmer: u32) u32 {
 }
 
 fn sheet_material(x: u32, y: u32) u32 {
-    const t = fetch.texel(material, .{ @bitCast(x >> 2), @bitCast(y) })[0];
-    return t >> @intCast((x & 3) * 8) & 255;
+    const t = fetch.texel(material, .{ @bitCast(x >> 1), @bitCast(y) })[0];
+    return t >> @intCast((x & 1) * 16) & 0xffff;
 }
 
 fn sprite_texel(x: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 {
@@ -123,19 +118,6 @@ fn texel(x: i32, y: i32, is_map: bool, org: u32, quad: u32, base: @Vector(2, f32
     return sparkled(word, center);
 }
 
-// premultiplied color of a texel word, index 0 is clear
-fn color(word: u32) Rgba {
-    const i = L.get(Texel, "index", word);
-    if (i == 0) return clear;
-    const c = pc.palette[i];
-    return .{
-        @as(f32, @floatFromInt(c >> 16 & 255)) / 255.0,
-        @as(f32, @floatFromInt(c >> 8 & 255)) / 255.0,
-        @as(f32, @floatFromInt(c & 255)) / 255.0,
-        1.0,
-    };
-}
-
 fn surface_bits(word: u32, quad: u32) u32 {
     const index = L.get(Texel, "index", word);
     const mat = L.get(Texel, "material", word);
@@ -159,10 +141,14 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const ny: i32 = @intFromFloat(@floor(p[1]));
     const near = texel(nx, ny, is_map, org, quad, base);
 
-    albedo_out.* = color(near);
     const coverage: f32 = if (L.get(Texel, "index", near) != 0) 1.0 else 0.0;
-    // flat sprites lie on the ground: lit like it
+    // flat sprites lie on the ground: lit like it. the map stands as high as its terrain
+    // (plateau tops and cliffs)
     const flat = L.get(L.Quad, "flat", quad) != 0;
-    const lift: u32 = if (is_map or flat) 0 else sprite.lift(ny, quad);
-    gbuf_out.* = gbuf.encode(surface_bits(near, quad), base, lift, coverage);
+    const elevation = L.get(Texel, "material", near) >> elevation_shift;
+    var lift: u32 = 0;
+    if (is_map) lift = elevation;
+    if (!is_map and !flat) lift = sprite.lift(ny, quad);
+    const bits = surface_bits(near, quad) | gbuf.put("ground", @intFromBool(is_map or flat));
+    gbuf_out.* = gbuf.encode(bits, base, lift, coverage);
 }
