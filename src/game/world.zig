@@ -10,6 +10,16 @@ const tile_px = art.tile_px;
 const forest_band = 4;
 const max_props = 2048;
 pub const max_pickups = 32;
+pub const max_things = 32;
+const max_lamps = 16;
+const max_buzz = 8;
+// a hazard reaches this far past its tile, so touching the edge hurts
+const hazard_pad = 2;
+
+// what you can use with E
+pub const Thing = enum(u8) { sign, chest, vending };
+const max_hazards = 64;
+const water_reach = 5;
 
 pub const World = struct {
     // ground and overlay cell per tile, row major
@@ -19,6 +29,20 @@ pub const World = struct {
     props: []const art.Sprite,
     spawn: [2]f32,
     princess: [2]f32,
+    // things you use with E, struct of arrays: sprite top left in world px, kind, argument
+    // (sign text index, chest apple count)
+    thing_pos: []const [2]f32,
+    thing_kind: []const Thing,
+    thing_arg: []const u8,
+    // streetlamp lights and buzzing cables, world px
+    lamps: []const [2]f32,
+    buzz: []const [2]f32,
+    // firefly anchors (they come out at night), world px
+    fireflies: []const [2]f32,
+    // what hurts on touch: world px rects x, y, w, h
+    hazards: []const [4]f32,
+    // tiles within `water_reach` of pond water (for the lapping sound)
+    near_water: [w * h]bool,
     // items lying around, struct of arrays: top left of their tile, what they are
     pickup_pos: []const [2]f32,
     pickup_item: []const items.Item,
@@ -66,6 +90,16 @@ const Builder = struct {
     solid: [h][w]bool = @splat(@splat(false)),
     props: [max_props]art.Sprite = undefined,
     n_props: usize = 0,
+    thing_pos: [max_things][2]f32 = undefined,
+    thing_kind: [max_things]Thing = undefined,
+    thing_arg: [max_things]u8 = undefined,
+    n_things: usize = 0,
+    lamp: [max_lamps][2]f32 = undefined,
+    n_lamps: usize = 0,
+    buzz: [max_buzz][2]f32 = undefined,
+    n_buzz: usize = 0,
+    hazard: [max_hazards][4]f32 = undefined,
+    n_hazards: usize = 0,
     pickup_tile: [max_pickups][2]i32 = undefined,
     pickup_item: [max_pickups]items.Item = undefined,
     n_pickups: usize = 0,
@@ -181,6 +215,101 @@ const Builder = struct {
         b.n_pickups += 1;
     }
 
+    fn thing(b: *Builder, x: i32, y: i32, kind: Thing, arg: u8) void {
+        if (b.n_things == max_things) @compileError("map: too many things");
+        b.thing_pos[b.n_things] = .{ tile_pos(x), tile_pos(y) };
+        b.thing_kind[b.n_things] = kind;
+        b.thing_arg[b.n_things] = arg;
+        b.n_things += 1;
+    }
+
+    // signs and chests stand on their tile (solid)
+    fn sign(b: *Builder, x: i32, y: i32, text: u8) void {
+        b.require_free(x, y);
+        b.set_solid(x, y);
+        b.thing(x, y, .sign, text);
+    }
+
+    fn chest(b: *Builder, x: i32, y: i32, apples: u8) void {
+        b.require_free(x, y);
+        b.set_solid(x, y);
+        b.thing(x, y, .chest, apples);
+    }
+
+    // 1x2: (x, foot) is the solid tile you face
+    fn vending(b: *Builder, x: i32, foot: i32) void {
+        b.require_free(x, foot);
+        b.set_solid(x, foot);
+        b.thing(x, foot - 1, .vending, 0);
+    }
+
+    // 1x3 streetlamp standing on (x, foot), lit at night from its glass
+    fn lamp_at(b: *Builder, x: i32, foot: i32) void {
+        if (b.n_lamps == max_lamps) @compileError("map: too many lamps");
+        b.require_free(x, foot);
+        b.set_solid(x, foot);
+        b.prop(x, foot - 2, art.things.lamp, 1, 3);
+        b.lamp[b.n_lamps] = .{ tile_pos(x) + 8, tile_pos(foot - 2) + 6 };
+        b.n_lamps += 1;
+    }
+
+    // a 1x4 power pole on (x, foot); its broken cable sparks on the tile to the right
+    fn pole_with_cable(b: *Builder, x: i32, foot: i32) void {
+        if (b.n_buzz == max_buzz) @compileError("map: too many cables");
+        b.require_free(x, foot);
+        b.set_solid(x, foot);
+        b.prop(x, foot - 3, art.things.pole, 1, 4);
+        b.require_free(x + 1, foot);
+        b.prop(x + 1, foot, art.things.cable, 1, 1);
+        b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+        b.hazard_tile(x + 1, foot);
+        b.buzz[b.n_buzz] = .{ tile_pos(x + 1) + 8, tile_pos(foot) + 8 };
+        b.n_buzz += 1;
+    }
+
+    // a 3x2 wreck, its lower row solid
+    fn car(b: *Builder, x: i32, y: i32) void {
+        for (0..3) |i| for (0..2) |j| {
+            b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
+        };
+        b.prop(x, y, art.things.car, 3, 2);
+        for (0..3) |i| b.set_solid(x + @as(i32, @intCast(i)), y + 1);
+    }
+
+    fn thorns(b: *Builder, x: i32, y: i32) void {
+        b.require_free(x, y);
+        b.set_solid(x, y);
+        b.prop(x, y, art.things.thorns, 1, 1);
+        b.hazard_tile(x, y);
+    }
+
+    fn mushrooms(b: *Builder, x: i32, y: i32) void {
+        b.require_free(x, y);
+        b.prop(x, y, art.things.mushrooms, 1, 1);
+        b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+    }
+
+    fn hazard_tile(b: *Builder, x: i32, y: i32) void {
+        const p = hazard_pad;
+        b.hazard_at(.{ tile_pos(x) - p, tile_pos(y) - p, tile_px + 2 * p, tile_px + 2 * p });
+    }
+
+    fn has_thing(b: *const Builder, x: i32, y: i32) bool {
+        for (b.thing_pos[0..b.n_things], b.thing_kind[0..b.n_things]) |p, k| {
+            const below: f32 = if (k == .vending) tile_px else 0;
+            const foot = p[1] + below;
+            if (p[0] == tile_pos(x) and (foot == tile_pos(y) or p[1] == tile_pos(y))) return true;
+        }
+        return false;
+    }
+
+    // a hurting rect in world px
+    fn hazard_at(b: *Builder, rect: [4]f32) void {
+        if (b.n_hazards == max_hazards) @compileError("map: too many hazards");
+        b.hazard[b.n_hazards] = rect;
+        b.n_hazards += 1;
+    }
+
     fn has_pickup(b: *const Builder, x: i32, y: i32) bool {
         for (b.pickup_tile[0..b.n_pickups]) |t| if (t[0] == x and t[1] == y) return true;
         return false;
@@ -191,6 +320,7 @@ const Builder = struct {
         for (0..h) |y| for (0..w) |x| {
             if (b.kind[y][x] != .grass or b.solid[y][x] or b.over[y][x] != art.empty) continue;
             if (b.has_pickup(@intCast(x), @intCast(y))) continue;
+            if (b.has_thing(@intCast(x), @intCast(y))) continue;
             const r = hash(@intCast(x), @intCast(y)) % 100;
             const c = if (r < 6)
                 art.decor.tall_grass
@@ -215,6 +345,36 @@ const Builder = struct {
             .princess = .{ tile_pos(princess[0]), tile_pos(princess[1]) },
             .pickup_pos = undefined,
             .pickup_item = undefined,
+            .near_water = @splat(false),
+            .hazards = undefined,
+            .thing_pos = undefined,
+            .thing_kind = undefined,
+            .thing_arg = undefined,
+            .lamps = undefined,
+            .buzz = undefined,
+            .fireflies = &firefly_spots,
+        };
+        const hazards = b.hazard[0..b.n_hazards].*;
+        out.hazards = &hazards;
+        const tp = b.thing_pos[0..b.n_things].*;
+        const tk = b.thing_kind[0..b.n_things].*;
+        const ta = b.thing_arg[0..b.n_things].*;
+        out.thing_pos = &tp;
+        out.thing_kind = &tk;
+        out.thing_arg = &ta;
+        const lamps = b.lamp[0..b.n_lamps].*;
+        out.lamps = &lamps;
+        const buzz = b.buzz[0..b.n_buzz].*;
+        out.buzz = &buzz;
+        for (0..h) |y| for (0..w) |x| {
+            if (b.over[y][x] != art.ground.water) continue;
+            const y0 = y -| water_reach;
+            const x0 = x -| water_reach;
+            const y1 = @min(h, y + water_reach + 1);
+            const x1 = @min(w, x + water_reach + 1);
+            for (y0..y1) |yy| for (x0..x1) |xx| {
+                out.near_water[yy * w + xx] = true;
+            };
         };
         var pos: [b.n_pickups][2]f32 = undefined;
         for (&pos, b.pickup_tile[0..b.n_pickups]) |*p, t| p.* = .{ tile_pos(t[0]), tile_pos(t[1]) };
@@ -237,6 +397,12 @@ fn slice_index(has_before: bool, has_after: bool) usize {
     if (!has_before) return 0;
     return if (has_after) 1 else 2;
 }
+
+// fireflies circle these at night: over the grass by the pond and the sunflowers
+const firefly_spots = [_][2]f32{
+    .{ 47 * 16, 15 * 16 }, .{ 48 * 16, 19 * 16 }, .{ 55 * 16, 16 * 16 }, .{ 54 * 16, 21 * 16 },
+    .{ 35 * 16, 25 * 16 }, .{ 39 * 16, 24 * 16 }, .{ 28 * 16, 20 * 16 }, .{ 44 * 16, 34 * 16 },
+};
 
 fn tile_pos(t: i32) f32 {
     return @floatFromInt(t * tile_px);
@@ -301,6 +467,25 @@ fn build() World {
     const princess = [2]i32{ 46, 28 };
     b.require_free(princess[0], princess[1] + 1);
     b.set_solid(princess[0], princess[1] + 1);
+
+    // the old road: streetlamps, a sign at the bend, a vending machine, a pole whose cable
+    // snapped; a wreck to the west, a chest behind thorns in the north west
+    for ([_]i32{ 18, 29, 52, 64 }) |x| b.lamp_at(x, 32);
+    b.sign(43, 33, 0);
+    b.vending(58, 33);
+    b.pole_with_cable(61, 27);
+    b.sign(60, 29, 1);
+    b.car(24, 26);
+    b.chest(15, 22, 3);
+    b.thorns(14, 22);
+    b.thorns(16, 22);
+    b.thorns(14, 23);
+    b.thorns(16, 23);
+    b.sign(15, 24, 2);
+    b.mushrooms(36, 12);
+    b.mushrooms(21, 24);
+    b.mushrooms(60, 23);
+    b.mushrooms(55, 19);
 
     // the lantern waits by the spawn, apples under the tree south of it
     b.pickup(37, 30, .lantern);

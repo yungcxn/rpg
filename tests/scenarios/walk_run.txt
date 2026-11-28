@@ -1,4 +1,5 @@
 # walking and running speeds and facing, from the spawn point
+pause
 expect x=640.0 y=464.0 mode=idle dir=down
 hold right
 step 60

@@ -197,7 +197,7 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
     const feet = [2]f32{ s.x + art.tile_px / 2, s.y + art.tile_px * 1.5 };
     return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
         "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d} talk={d} " ++
-        "hand={s} bag={d}", .{
+        "hand={s} bag={d} hp={d}", .{
         game.tick,
         game.hour(),
         p.pos[0],
@@ -216,6 +216,7 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         if (game.talk) |t| @as(i32, t.page) else -1,
         if (game.inventory.held) |h| @tagName(h) else "-",
         game.inventory.len,
+        game.health,
     });
 }
 
@@ -291,7 +292,7 @@ test "commands drive the sim" {
     try t.expectEqualStrings("ok", c.command("expect mode=run x>640 tick=3", &g, v, &buf).?);
     const miss = c.command("expect dir=left x<0", &g, v, &buf).?;
     try t.expectEqualStrings("fail dir=left got dir=right", miss);
-    try t.expect(std.mem.startsWith(u8, c.command("expect hp=3", &g, v, &buf).?, "err"));
+    try t.expect(std.mem.startsWith(u8, c.command("expect mana=3", &g, v, &buf).?, "err"));
     try t.expect(c.command("probe", &g, v, &buf) == null);
     try t.expect(c.busy());
     const stats = .{

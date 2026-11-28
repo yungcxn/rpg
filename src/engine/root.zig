@@ -2,6 +2,8 @@ pub const Renderer = @import("Renderer.zig");
 pub const Ctl = @import("Ctl.zig");
 pub const Audio = @import("audio/Audio.zig");
 pub const synth = @import("audio/synth.zig");
+// the wind the grass sways in, for sound to follow it
+pub const wind = @import("renderers/vk/spirv/wind.zig");
 pub const args = @import("args.zig");
 pub const env = @import("util/env.zig");
 pub const io = @import("util/io.zig");

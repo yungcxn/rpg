@@ -1,9 +1,33 @@
 // the sound effects: chip voices in the spirit of the 16 color art, rendered at compile
-// time (`engine.synth`), no audio files. the sim marks which ones fire each tick.
+// time (`engine.synth`), no audio files. the sim marks which ones fire each tick. recipes
+// follow sfxr's presets and gba/snes habits (kb/sfx-design.md, playbooks/sound.md).
 const std = @import("std");
 const synth = @import("engine").synth;
 
-pub const Sfx = enum { step, roll, pickup, talk, page, bag_open, bag_close, switch_item };
+// two variants of steps and blips alternate, so repeats do not sound mechanical
+pub const Sfx = enum {
+    step,
+    step_b,
+    roll,
+    pickup,
+    talk,
+    talk_b,
+    page,
+    bag_open,
+    bag_close,
+    switch_item,
+    hurt,
+    eat,
+    respawn,
+    clunk,
+    buzz,
+    // ambience, quieter
+    bird,
+    bird_b,
+    cricket,
+    wind,
+    water,
+};
 pub const Set = std.EnumSet(Sfx);
 
 const Seg = synth.Segment;
@@ -12,23 +36,30 @@ const Seg = synth.Segment;
 const a5 = 880.0;
 const c6 = 1046.5;
 const e6 = 1318.5;
-const g6 = 1568.0;
-const c7 = 2093.0;
 
+// footsteps: short low noise, the second foot 8% lower
 const step = synth.render(&.{
-    .{ .wave = .noise, .dur = 0.03, .freq = 6000, .freq_end = 3000, .vol = 0.16 },
+    .{ .wave = .noise, .dur = 0.03, .freq = 5000, .freq_end = 2500, .vol = 0.16 },
 });
+const step_b = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.03, .freq = 4600, .freq_end = 2300, .vol = 0.16 },
+});
+// whoosh: the noise swells for 40% of the time while it rises, then falls away
 const roll = synth.render(&.{
-    .{ .wave = .noise, .dur = 0.16, .freq = 2400, .freq_end = 500, .vol = 0.3 },
+    .{ .wave = .noise, .dur = 0.07, .freq = 900, .freq_end = 2400, .vol = 0.05, .vol_end = 0.3 },
+    .{ .wave = .noise, .dur = 0.11, .freq = 2400, .freq_end = 600, .vol = 0.3 },
 });
+// sfxr coin: a punch at the start, one jump up a fourth, a long fall
 const pickup = synth.render(&.{
-    .{ .wave = .pulse, .duty = 0.125, .dur = 0.05, .freq = c6, .vol = 0.3, .vol_end = 0.3 },
-    .{ .wave = .pulse, .duty = 0.125, .dur = 0.05, .freq = e6, .vol = 0.3, .vol_end = 0.3 },
-    .{ .wave = .pulse, .duty = 0.125, .dur = 0.05, .freq = g6, .vol = 0.3, .vol_end = 0.3 },
-    .{ .wave = .pulse, .duty = 0.125, .dur = 0.16, .freq = c7, .vol = 0.3 },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.06, .freq = c6, .vol = 0.45, .vol_end = 0.32 },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.24, .freq = c6 * 1.335, .vol = 0.32 },
 });
+// text blips two semitones apart, every second letter
 const talk = synth.render(&.{
     .{ .wave = .pulse, .duty = 0.25, .dur = 0.03, .freq = 740, .vol = 0.15 },
+});
+const talk_b = synth.render(&.{
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.03, .freq = 830, .vol = 0.15 },
 });
 const page = synth.render(&.{
     .{ .wave = .triangle, .dur = 0.07, .freq = 660, .freq_end = 990, .vol = 0.4 },
@@ -46,20 +77,104 @@ const switch_item = synth.render(&.{
     .{ .wave = .pulse, .duty = 0.125, .dur = 0.03, .freq = 1320, .vol = 0.2 },
 });
 
+// sfxr hit: noise and a pulse falling fast to the floor
+const hurt = synth.render(&.{
+    .{
+        .wave = .pulse,
+        .duty = 0.5,
+        .dur = 0.03,
+        .freq = 900,
+        .freq_end = 300,
+        .vol = 0.35,
+        .vol_end = 0.3,
+    },
+    .{ .wave = .noise, .dur = 0.12, .freq = 2000, .freq_end = 200, .vol = 0.3 },
+});
+// eating: two quick bites and a rising blip
+const eat = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.04, .freq = 3500, .vol = 0.2 },
+    .{ .wave = .noise, .dur = 0.03, .freq = 3500, .vol = 0 },
+    .{ .wave = .noise, .dur = 0.04, .freq = 3000, .vol = 0.2 },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.12, .freq = 660, .freq_end = 1320, .vol = 0.25 },
+});
+// back on your feet: a falling then rising arpeggio
+const respawn = synth.render(&.{
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.08, .freq = 660, .vol = 0.25, .vol_end = 0.25 },
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.08, .freq = 440, .vol = 0.25, .vol_end = 0.25 },
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.08, .freq = 660, .vol = 0.25, .vol_end = 0.25 },
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.2, .freq = 880, .vol = 0.25 },
+});
+
+// a can dropping in an old machine: a low thud and a rattle
+const clunk = synth.render(&.{
+    .{ .wave = .triangle, .dur = 0.06, .freq = 140, .freq_end = 70, .vol = 0.45 },
+    .{ .wave = .noise, .dur = 0.08, .freq = 1800, .vol = 0.12 },
+});
+// a live cable: mains hum with crackle
+const buzz = synth.render(&.{
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.3, .freq = 120, .vol = 0.08, .vol_end = 0.06 },
+    .{ .wave = .noise, .dur = 0.05, .freq = 9000, .vol = 0.08 },
+});
+
+// a bird: quick rising chirps (fast slides read as whistles), a second one warbles
+const bird = synth.render(&.{
+    .{ .wave = .triangle, .dur = 0.05, .freq = 2800, .freq_end = 3900, .vol = 0.12 },
+    .{ .wave = .triangle, .dur = 0.04, .freq = 2000, .vol = 0 },
+    .{ .wave = .triangle, .dur = 0.06, .freq = 3000, .freq_end = 4200, .vol = 0.12 },
+});
+const bird_b = synth.render(&.{
+    .{ .wave = .triangle, .dur = 0.04, .freq = 3600, .freq_end = 2800, .vol = 0.1, .vol_end = 0.1 },
+    .{ .wave = .triangle, .dur = 0.04, .freq = 2800, .freq_end = 3700, .vol = 0.1, .vol_end = 0.1 },
+    .{ .wave = .triangle, .dur = 0.05, .freq = 3700, .freq_end = 3000, .vol = 0.1 },
+});
+// a cricket: a high pulse switched on and off quickly
+const cricket = synth.render(&.{
+    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0.05, .vol_end = 0.05 },
+    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0 },
+    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0.05, .vol_end = 0.05 },
+    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0 },
+    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0.05, .vol_end = 0.05 },
+    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0 },
+    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0.05, .vol_end = 0.05 },
+    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0 },
+});
+// a gust: low noise swelling and falling
+const wind = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.4, .freq = 300, .freq_end = 900, .vol = 0, .vol_end = 0.09 },
+    .{ .wave = .noise, .dur = 0.6, .freq = 900, .freq_end = 250, .vol = 0.09 },
+});
+// water lapping at the shore
+const water = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.12, .freq = 1500, .freq_end = 800, .vol = 0.07 },
+    .{ .wave = .noise, .dur = 0.09, .freq = 900, .freq_end = 600, .vol = 0.05 },
+});
+
 pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .step = &step,
+    .step_b = &step_b,
     .roll = &roll,
     .pickup = &pickup,
     .talk = &talk,
+    .talk_b = &talk_b,
     .page = &page,
     .bag_open = &bag_open,
     .bag_close = &bag_close,
     .switch_item = &switch_item,
+    .hurt = &hurt,
+    .eat = &eat,
+    .respawn = &respawn,
+    .clunk = &clunk,
+    .buzz = &buzz,
+    .bird = &bird,
+    .bird_b = &bird_b,
+    .cricket = &cricket,
+    .wind = &wind,
+    .water = &water,
 });
 
 test "every sound has samples, all short" {
     for (std.enums.values(Sfx)) |s| {
         const n = samples.get(s).len;
-        try std.testing.expect(n > 0 and n < synth.rate / 2);
+        try std.testing.expect(n > 0 and n < synth.rate * 11 / 10);
     }
 }

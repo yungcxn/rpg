@@ -1,4 +1,5 @@
 # the pond shore blocks: feet stop at the first solid column
+pause
 tp 46 14
 hold right
 step 90

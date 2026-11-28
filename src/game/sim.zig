@@ -9,6 +9,7 @@ pub const scene = @import("scene.zig");
 pub const control = @import("control.zig");
 pub const lighting = @import("lighting.zig");
 pub const sfx = @import("sfx.zig");
+pub const ambience = @import("ambience.zig");
 pub const items = @import("items.zig");
 pub const dialogue = @import("dialogue.zig");
 
@@ -22,6 +23,7 @@ test {
     _ = control;
     _ = lighting;
     _ = sfx;
+    _ = ambience;
     _ = items;
     _ = dialogue;
 }

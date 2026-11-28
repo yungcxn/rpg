@@ -216,6 +216,8 @@ pub const princess = std.enums.EnumArray(Dir, u32).init(.{
 });
 
 pub const heart_full = cell(0, 22);
+pub const heart_half = cell(1, 22);
+pub const heart_empty = cell(2, 22);
 
 // 5x7 glyphs with a drop shadow in the top left of their cells, one cell per glyph
 pub const font = struct {
@@ -242,6 +244,23 @@ pub const items = struct {
     pub const apple = cell(1, 47);
     pub const lantern_held = glowing(cell(2, 47));
     pub const slot = cell(3, 47);
+    pub const soda = cell(4, 47);
+};
+
+// world pieces (rows 50-54): interactables, ruins, lights, hazards
+pub const things = struct {
+    pub const sign = cell(0, 50);
+    pub const chest = cell(1, 50);
+    pub const chest_open = cell(2, 50);
+    pub const thorns = cell(3, 50);
+    pub const mushrooms = glowing(cell(4, 50));
+    pub const firefly = glowing(cell(5, 50));
+    // a broken power cable, sparking: 2 frames along x
+    pub const cable = glowing(anim(6, 50, 2, 6, false));
+    pub const lamp = glowing(cell(0, 51));
+    pub const vending = glowing(cell(1, 51));
+    pub const pole = cell(2, 51);
+    pub const car = cell(3, 51);
 };
 
 // blinks in the dialogue box when the next page waits

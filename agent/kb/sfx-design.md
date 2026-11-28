@@ -1,0 +1,50 @@
+# sound effect design: sfxr units, snes and gba numbers
+
+Researched 2026-11-28 (subagent, sources below). Techniques only, no assets copied. Tags:
+[src] from the source, [calc] converted from its formulas, [est] convention.
+
+## sfxr parameters in real units (jsfxr sfxr.js, unlicense; sfxr mit)
+
+- frequency hz = 3528 * (p^2 + 0.001) [calc]; envelope stage ms = p^2 * 2268 at 44.1 khz.
+- punch: volume starts at 1 + 2 * punch, falls to 1 over the sustain.
+- slide: period *= (1 - r^3 * 0.01) per sample, ~636 * r^3 octaves per second.
+- arpeggio: one jump after (1 - speed)^2 * 20000 + 32 samples, factor 1 / (1 - mod^2 * 0.9)
+  (mod 0.45 -> x1.22, a fourth is x1.335).
+- square duty = 0.5 - p * 0.5; duty sweep 0.00005 * ramp per sample.
+- filters: resonant low pass + one pole high pass (hpf 0.1 ~ dc blocker, 0.3 ~ 500 hz).
+
+## recipes (at our 22050 hz)
+
+| sfx | wave | pitch | time | extra |
+|---|---|---|---|---|
+| coin/pickup | pulse 25% | ~1050 hz, jump x1.33 after ~60 ms | 300 ms | punch 1.5x |
+| blip/select | pulse | 145-1270 hz | 20-90 ms | |
+| jump | pulse 50->20% | 320-1270 hz rising ~1 octave / 200 ms | 50-500 ms | |
+| hit | noise or pulse | falls to ~35 hz within 50-100 ms | 25-200 ms | |
+| power up | pulse | rising stairs every 20-160 ms | up to 900 ms | vibrato <= 25 hz |
+| footstep [est] | 15 bit noise | low clock dirt, higher stone | 20-40 ms | 2 variants +-8% |
+| whoosh/roll [est] | noise | clock up then down | 150-250 ms | swell 40%, then fade |
+| text blip [est] | pulse 12.5/25% | base +-2 semitones | 20-40 ms | every 2nd-3rd letter |
+| menu open/close [est] | pulse | a fifth up / down | 30 + 60 ms | |
+
+## snes (s-dsp, snes.nesdev wiki cc0) and gba (gbatek)
+
+- snes: 8 voices, 32 khz, gaussian interpolation (soft highs), echo in 16 ms steps up to
+  240 ms with an 8 tap fir and feedback; adsr attack 4.1 s..instant, decay 1.2 s..37 ms.
+- gba psg: 2 squares (12.5/25/50/75% duty, ch1 sweep), a 32 x 4 bit wave channel, noise
+  with 15 or 7 bit lfsr (7 bit: metallic); envelope 15 levels, 15.6-109 ms per step.
+  directsound: 8 bit pcm, 32768 hz cleanest.
+- cheap 16 bit feel here: one pole low pass ~7 khz, one feedback echo 48-112 ms (fb
+  0.3-0.5, wet 0.25-0.4, low pass in the loop) - in `engine/audio/Mixer.zig` (80 ms, 0.35,
+  0.3). Not done yet: a 32 x 4 bit wavetable voice, 7 bit noise mode.
+
+## licenses
+
+- may reuse: sfxr (mit), jsfxr (unlicense), bfxr (apache-2.0), bfxr2 (mit), jfxr
+  (bsd-3), kenney assets (cc0), lpc base assets (cc-by-sa 3.0 / gpl 3, per asset page).
+- study only: slynyrd, derek yu, saint11 tutorials; gbatek; chiptone; every retail
+  snes/gba game.
+
+Sources: raw.githubusercontent.com/chr15m/jsfxr/master/sfxr.js, drpetter.se/project_sfxr,
+github.com/ttencate/jfxr, problemkaputt.de/gbatek.htm, snes.nesdev.org/wiki/S-DSP_registers,
+snes.nesdev.org/wiki/DSP_envelopes, kenney.nl/support.

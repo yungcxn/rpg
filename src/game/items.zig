@@ -6,6 +6,7 @@ const art = @import("art.zig");
 pub const Item = enum(u8) {
     lantern,
     apple,
+    soda,
 };
 
 pub const Kind = enum { key, consumable };
@@ -20,6 +21,8 @@ pub const Info = struct {
     stack: u8 = 1,
     // light it gives while held
     light: ?Light = null,
+    // half hearts it gives back when eaten (consumables)
+    heals: u8 = 0,
 };
 
 pub const info = std.enums.EnumArray(Item, Info).init(.{
@@ -29,8 +32,21 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
         .kind = .key,
         .light = .{ .radius = 72, .color = 0xffb060 },
     },
-    // no use yet: it waits for health
-    .apple = .{ .name = "APPLE", .icon = art.items.apple, .kind = .consumable, .stack = 9 },
+    .apple = .{
+        .name = "APPLE",
+        .icon = art.items.apple,
+        .kind = .consumable,
+        .stack = 9,
+        .heals = 2,
+    },
+    // from the old vending machine, still fizzy
+    .soda = .{
+        .name = "SODA",
+        .icon = art.items.soda,
+        .kind = .consumable,
+        .stack = 9,
+        .heals = 1,
+    },
 });
 
 pub const bag_slots = 8;
@@ -74,6 +90,31 @@ pub const Inventory = struct {
         return true;
     }
 
+    // takes one consumable from the last stack holding it, false when there is none
+    pub fn take(self: *Inventory, it: Item) bool {
+        var i: usize = self.len;
+        while (i > 0) {
+            i -= 1;
+            if (self.item[i] != it) continue;
+            self.count[i] -= 1;
+            if (self.count[i] == 0) {
+                for (i..self.len - 1) |j| {
+                    self.item[j] = self.item[j + 1];
+                    self.count[j] = self.count[j + 1];
+                }
+                self.len -= 1;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    // the first consumable in the bag that heals, if any
+    pub fn first_food(self: *const Inventory) ?Item {
+        for (self.item[0..self.len]) |it| if (info.get(it).heals > 0) return it;
+        return null;
+    }
+
     pub fn has(self: *const Inventory, it: Item) bool {
         if (info.get(it).kind == .key) return self.keys.contains(it);
         return std.mem.indexOfScalar(Item, self.item[0..self.len], it) != null;
@@ -111,6 +152,16 @@ test "key items: owned once, the first one goes in hand, Q cycles to empty hands
     try t.expect(inv.light() == null);
     inv.cycle_held();
     try t.expectEqual(@as(?Item, .lantern), inv.held);
+}
+
+test "take: one at a time, empty stacks close up" {
+    const t = std.testing;
+    var inv: Inventory = .{};
+    try t.expect(!inv.take(.apple));
+    try t.expect(inv.add(.apple, 10));
+    try t.expect(inv.take(.apple));
+    try t.expectEqual([2]u8{ 9, 0 }, .{ inv.count[0], inv.count[1] });
+    try t.expectEqual(@as(u8, 1), inv.len);
 }
 
 test "the bag stacks consumables and refuses when full" {
