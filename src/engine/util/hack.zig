@@ -1,7 +1,6 @@
 const std = @import("std");
-const ContainerLayout = std.builtin.Type.ContainerLayout;
-const StructField = std.builtin.Type.StructField;
-const Endian = std.builtin.Endian;
+const ContainerLayout = std.lang.Type.ContainerLayout;
+const Endian = std.lang.Endian;
 
 fn comptime_assert(comptime cond: bool, comptime msg: []const u8) void {
     if (!cond) @compileError(msg);
@@ -16,41 +15,26 @@ pub fn has_func(
     return @TypeOf(@field(T, name)) == Fn;
 }
 
-fn StructFromFields(
-    comptime layout: ContainerLayout,
-    comptime fields: []const StructField,
-) type {
-    var names: [fields.len][]const u8 = undefined;
-    var types: [fields.len]type = undefined;
-    var attrs: [fields.len]StructField.Attributes = undefined;
-    inline for (fields, 0..) |field, i| {
-        names[i] = field.name;
-        types[i] = field.type;
-        attrs[i] = .{
-            .@"comptime" = field.is_comptime,
-            .@"align" = field.alignment,
-            .default_value_ptr = field.default_value_ptr,
-        };
-    }
-    return @Struct(layout, null, &names, &types, &attrs);
-}
-
 pub fn SubStruct(
     comptime T: type,
     comptime slicestart: ?usize,
     comptime sliceend: ?usize,
     layout: ContainerLayout,
 ) type {
-    const fields = @typeInfo(T).@"struct".fields;
+    const s = @typeInfo(T).@"struct";
     const s_start = slicestart orelse 0;
-    const s_end = sliceend orelse fields.len;
+    const s_end = sliceend orelse s.field_names.len;
 
     comptime_assert(s_start <= s_end, "slice start <= slice end");
-    comptime_assert(s_end <= fields.len, "slice end <= field count");
+    comptime_assert(s_end <= s.field_names.len, "slice end <= field count");
 
-    const sliced_f = fields[s_start..s_end];
-
-    return StructFromFields(layout, sliced_f);
+    return @Struct(
+        layout,
+        null,
+        s.field_names[s_start..s_end],
+        s.field_types[s_start..s_end],
+        s.field_attrs[s_start..s_end],
+    );
 }
 
 pub fn PSubStruct(
@@ -74,11 +58,15 @@ pub fn StructMix(
     comptime B: type,
     layout: ContainerLayout,
 ) type {
-    const fa = @typeInfo(A).@"struct".fields;
-    const fb = @typeInfo(B).@"struct".fields;
-    const all = fa ++ fb;
-
-    return StructFromFields(layout, all);
+    const a = @typeInfo(A).@"struct";
+    const b = @typeInfo(B).@"struct";
+    return @Struct(
+        layout,
+        null,
+        a.field_names ++ b.field_names,
+        a.field_types ++ b.field_types,
+        a.field_attrs ++ b.field_attrs,
+    );
 }
 
 pub fn PStructMix(comptime A: type, comptime B: type) type {
@@ -90,31 +78,23 @@ pub fn EStructMix(comptime A: type, comptime B: type) type {
 }
 
 pub fn tupled_init(comptime T: type, args: anytype) T {
-    const fields = @typeInfo(T).@"struct".fields;
-    const arg_fields = @typeInfo(@TypeOf(args)).@"struct".fields;
+    const s = @typeInfo(T).@"struct";
+    const argc = comptime std.meta.fieldNames(@TypeOf(args)).len;
 
-    comptime_assert(arg_fields.len <= fields.len, "too many arguments");
+    comptime_assert(argc <= s.field_names.len, "too many arguments");
 
     var result: T = undefined;
-
-    inline for (fields) |field| {
-        if (field.default_value_ptr != null) {
-            const dv: *const field.type = @ptrCast(@alignCast(field.default_value_ptr.?));
-            @field(result, field.name) = dv.*;
-        }
-    }
-
     comptime var arg_i = 0;
-    inline for (fields) |field| {
-        if (field.default_value_ptr == null) {
-            if (arg_i >= arg_fields.len)
-                @compileError("not enough arguments for field '" ++
-                    field.name ++ "'");
-            @field(result, field.name) = args[arg_i];
+    inline for (s.field_names, s.field_types, s.field_attrs) |name, FT, attrs| {
+        if (comptime attrs.defaultValue(FT)) |dv| {
+            @field(result, name) = dv;
+        } else {
+            if (arg_i >= argc)
+                @compileError("not enough arguments for field '" ++ name ++ "'");
+            @field(result, name) = args[arg_i];
             arg_i += 1;
         }
     }
-
     return result;
 }
 
@@ -168,22 +148,22 @@ pub fn complex_parsetostruct(
             }
             const value = readfunc(to_read, sc.*[0..size], en);
             sc.* = sc.*[size..];
-            return value;
+            return if (I == bool) value != 0 else value;
         }
     };
 
     var toret: T = undefined;
-    inline for (@typeInfo(T).@"struct".fields) |field| {
-        if (comptime is_preffatptr(field.type)) {
-            const LenT = field.type.LenType();
-            const len = inner.read_next(LenT, cursor, endian);
-            @field(toret, field.name) = .{
+    const s = @typeInfo(T).@"struct";
+    inline for (s.field_names, s.field_types) |name, FT| {
+        if (comptime is_preffatptr(FT)) {
+            const len = inner.read_next(FT.LenType(), cursor, endian);
+            @field(toret, name) = .{
                 .len = len,
                 .ptr = cursor.ptr,
             };
             cursor.* = cursor.*[len..];
         } else {
-            @field(toret, field.name) = inner.read_next(field.type, cursor, endian);
+            @field(toret, name) = inner.read_next(FT, cursor, endian);
         }
     }
     return toret;
@@ -231,4 +211,27 @@ test "conditioned_build_arr" {
         (true),  .{6},
     });
     try std.testing.expect(std.mem.eql(u8, &arr, &[_]u8{ 1, 2, 6 }));
+}
+
+test "struct reflection helpers" {
+    const S = extern struct { a: u8, b: u16 = 7, c: u32 };
+    const Sub = ESubStruct(S, 1, null);
+    try std.testing.expectEqualSlices(
+        [:0]const u8,
+        &.{ "b", "c" },
+        std.meta.fieldNames(Sub),
+    );
+    const Mix = EStructMix(S, extern struct { d: u8 });
+    try std.testing.expect(std.meta.fieldNames(Mix).len == 4);
+
+    const v = tupled_init(S, .{ @as(u8, 1), @as(u32, 3) });
+    try std.testing.expect(v.a == 1 and v.b == 7 and v.c == 3);
+
+    const P = struct { x: u16, s: PrefFatPtr(u8, u8), ok: bool };
+    const bytes = [_]u8{ 0x01, 0x02, 2, 'h', 'i', 1 };
+    var cur: []const u8 = &bytes;
+    const p = complex_parsetostruct(&cur, P, .little);
+    try std.testing.expect(p.x == 0x0201 and p.ok);
+    try std.testing.expectEqualStrings("hi", p.s.slice());
+    try std.testing.expect(cur.len == 0);
 }

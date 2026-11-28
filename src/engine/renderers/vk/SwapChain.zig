@@ -259,7 +259,7 @@ pub const Data = struct {
         alloc: std.mem.Allocator,
         window: ?*c.GLFWwindow,
     ) ZVkError!void {
-        var wh = @Vector(2, c_int){ 0, 0 };
+        var wh: [2]c_int = .{ 0, 0 };
         c.glfwGetFramebufferSize(window, &wh[0], &wh[1]);
         while (wh[0] == 0 or wh[1] == 0) {
             c.glfwGetFramebufferSize(window, &wh[0], &wh[1]);
@@ -288,6 +288,12 @@ pub const Data = struct {
         );
     }
 
+    // final teardown, also frees the support details this owns
+    pub fn destroy(self: *@This(), alloc: std.mem.Allocator) void {
+        self.deinit(alloc);
+        self.support_details.deinit(alloc);
+    }
+
     pub fn deinit(
         self: *@This(),
         alloc: std.mem.Allocator,
@@ -306,7 +312,8 @@ fn choose_swap_surface_format(
     available_formats: []c.VkSurfaceFormatKHR,
 ) c.VkSurfaceFormatKHR {
     for (available_formats) |f| {
-        if (f.format == c.VK_FORMAT_B8G8R8A8_SRGB and
+        // unorm: palette bytes reach the screen unchanged
+        if (f.format == c.VK_FORMAT_B8G8R8A8_UNORM and
             f.colorSpace == c.VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
         {
             return f;
@@ -334,7 +341,7 @@ fn choose_swap_extent(
         return caps.currentExtent;
     } else {
         // uint needed for getframebuffersize
-        var c_i_wh = @Vector(2, c_int){ 0, 0 };
+        var c_i_wh: [2]c_int = .{ 0, 0 };
         c.glfwGetFramebufferSize(window, &c_i_wh[0], &c_i_wh[1]);
         const u_wh = @Vector(2, u32){
             @intCast(c_i_wh[0]),

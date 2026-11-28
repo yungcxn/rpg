@@ -1,5 +1,4 @@
 const std = @import("std");
-const builtin = @import("builtin");
 
 const build_spirv = @import("tools/build_spirv.zig");
 const cdep_transl = @import("tools/cdep_transl.zig");
@@ -11,34 +10,68 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-    const exe = b.addExecutable(.{
-        .name = name,
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("src/main.zig"),
-            .target = target,
-            .optimize = optimize,
-        }),
-    });
+    const sheet_png = b.path("assets/sheet.png");
+    const palette = b.createModule(.{ .root_source_file = b.path("src/game/palette.zig") });
 
-    cdep_transl.add_cdep(b, exe.root_module, CDependency{
+    const sheet_tool_mod = b.createModule(.{
+        .root_source_file = b.path("tools/sheet.zig"),
+        .target = b.graph.host,
+        .optimize = .fast,
+        .imports = &.{.{ .name = "palette", .module = palette }},
+    });
+    const sheet_tool = b.addExecutable(.{ .name = "sheet", .root_module = sheet_tool_mod });
+    const run_sheet = b.addRunArtifact(sheet_tool);
+    run_sheet.addFileArg(sheet_png);
+    const sheet_bin = run_sheet.addOutputFileArg("sheet.bin");
+
+    const engine = b.createModule(.{
+        .root_source_file = b.path("src/engine/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+    cdep_transl.add_cdep(b, engine, CDependency{
         .path = "cdeps/vk_glfw.h",
         .import_name = "c_vk_glfw",
         .libs_to_link = &.{ "vulkan", "glfw" },
         .link_libc = true,
     }, target, optimize);
+    build_spirv.build(b, engine, optimize);
 
-    build_spirv.build(b, exe.root_module, optimize);
+    const game = b.createModule(.{
+        .root_source_file = b.path("src/game/main.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "engine", .module = engine },
+            .{ .name = "palette", .module = palette },
+        },
+    });
+    game.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
 
+    const exe = b.addExecutable(.{ .name = name, .root_module = game });
     b.installArtifact(exe);
 
     const run_exe = b.addRunArtifact(exe);
+    run_exe.addPassthruArgs();
     const run_step = b.step("run", "Run the application");
     run_step.dependOn(&run_exe.step);
 
-    const exe_check = b.addExecutable(.{
-        .name = name,
-        .root_module = exe.root_module,
-    });
+    const exe_check = b.addExecutable(.{ .name = name, .root_module = game });
     const check = b.step("check", "Compile-check the application");
     check.dependOn(&exe_check.step);
+
+    // one test artifact per area, run in parallel
+    const tool_tests_mod = b.createModule(.{
+        .root_source_file = b.path("tools/sheet.zig"),
+        .target = b.graph.host,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "palette", .module = palette }},
+    });
+    tool_tests_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
+    const test_step = b.step("test", "Run all tests");
+    for ([_]*std.Build.Module{ engine, game, tool_tests_mod }) |mod| {
+        const t = b.addTest(.{ .root_module = mod });
+        test_step.dependOn(&b.addRunArtifact(t).step);
+    }
 }

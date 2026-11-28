@@ -1,0 +1,73 @@
+// data layout shared by the cpu side and the shaders (separate compilations).
+
+pub const tile_px = 16;
+pub const max_sprites = 4096;
+
+pub const binding_sheet = 0;
+pub const binding_map = 1;
+pub const binding_sprites = 2;
+
+// one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along
+// `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks.
+pub const Cell = packed struct(u32) {
+    tx: u8,
+    ty: u8,
+    frames_minus1: u2 = 0,
+    axis_y: bool = false,
+    flip: bool = false,
+    ticks: u8 = 0,
+    _: u3 = 0,
+    present: bool = true,
+
+    pub const empty: Cell = .{ .tx = 0, .ty = 0, .present = false };
+};
+
+pub const Size = packed struct(u32) {
+    w: u8 = 1,
+    h: u8 = 1,
+    screen: bool = false,
+    _: u15 = 0,
+};
+
+// x, y in art pixels, fractional positions are drawn between art pixels
+pub const Sprite = extern struct {
+    x: f32,
+    y: f32,
+    cell: u32,
+    size: u32,
+};
+
+pub const Sprites = extern struct {
+    items: [max_sprites]Sprite,
+};
+
+// cam and view in art pixels, `scale` screen pixels per art pixel
+pub const Push = extern struct {
+    palette: [16]u32,
+    cam: [2]f32,
+    view: [2]f32,
+    map_size: [2]u32,
+    time: u32,
+    scale: f32,
+};
+
+// per quad data for the fragment shader: sheet origin of the quad and its kind
+pub const Quad = packed struct(u32) {
+    w_px: u12 = 0,
+    h_px: u12 = 0,
+    flip: bool = false,
+    is_map: bool = false,
+    _: u6 = 0,
+};
+
+// field access on packed u32s by shifts: the spir-v backend can neither read packed fields
+// nor build packed structs from runtime values yet
+pub fn get(comptime T: type, comptime name: []const u8, v: u32) u32 {
+    const bits = @bitSizeOf(@FieldType(T, name));
+    return v >> @bitOffsetOf(T, name) & ((1 << bits) - 1);
+}
+
+pub fn put(comptime T: type, comptime name: []const u8, v: u32) u32 {
+    const bits = @bitSizeOf(@FieldType(T, name));
+    return (v & ((1 << bits) - 1)) << @bitOffsetOf(T, name);
+}

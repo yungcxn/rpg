@@ -1,0 +1,176 @@
+// everything the game uses from assets/sheet.png, by sheet tile coordinates.
+const std = @import("std");
+const engine = @import("engine");
+const R = engine.Renderer;
+
+pub const Cell = R.Cell;
+pub const Size = R.Size;
+pub const Sprite = R.Sprite;
+pub const tile_px = R.tile_px;
+
+const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
+const sheet_words = std.mem.bytesAsSlice(u32, sheet_blob[0 .. sheet_blob.len / 4 * 4]);
+const sheet_w_texels = std.mem.readInt(u32, sheet_blob[0..4], .little);
+const sheet_h = std.mem.readInt(u32, sheet_blob[4..8], .little);
+
+pub const sheet: R.Image = .{
+    .w = sheet_w_texels,
+    .h = sheet_h,
+    .texels = @alignCast(sheet_words[2..]),
+};
+
+// true if the sheet tile has no visible pixel (comptime)
+pub fn tile_empty(comptime tx: u8, comptime ty: u8) bool {
+    const texels_per_row = tile_px / 8;
+    for (0..tile_px) |row| {
+        for (0..texels_per_row) |k| {
+            const word = (@as(usize, ty) * tile_px + row) * sheet_w_texels +
+                @as(usize, tx) * texels_per_row + k;
+            const off = 8 + word * 4;
+            if (std.mem.readInt(u32, sheet_blob[off..][0..4], .little) != 0) return false;
+        }
+    }
+    return true;
+}
+
+pub fn cell(tx: u8, ty: u8) u32 {
+    return @bitCast(Cell{ .tx = tx, .ty = ty });
+}
+
+pub const empty: u32 = @bitCast(Cell.empty);
+
+// gpu animated cell: `frames` tiles along x (or y), `ticks` per frame
+pub fn anim(tx: u8, ty: u8, frames: u3, ticks: u8, axis_y: bool) u32 {
+    return @bitCast(Cell{
+        .tx = tx,
+        .ty = ty,
+        .frames_minus1 = @intCast(frames - 1),
+        .axis_y = axis_y,
+        .ticks = ticks,
+    });
+}
+
+pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) Sprite {
+    return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .w = w, .h = h }) };
+}
+
+pub fn hud(x: f32, y: f32, c: u32) Sprite {
+    return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .screen = true }) };
+}
+
+pub const ground = struct {
+    pub const grass = cell(1, 0);
+    pub const tall_grass = cell(2, 0);
+    pub const sprout = cell(2, 1);
+    pub const flowers = [_]u32{ cell(8, 0), cell(8, 1), cell(8, 2) };
+    pub const water = anim(10, 1, 3, 18, true);
+};
+
+// path tiles by open sides, index = n | e << 1 | s << 2 | w << 3
+pub const path_by_sides = blk: {
+    const n = 1;
+    const e = 2;
+    const s = 4;
+    const w = 8;
+    var t: [16]u32 = @splat(cell(3, 0));
+    t[n | s] = cell(3, 0);
+    t[n] = cell(3, 4);
+    t[s] = cell(3, 2);
+    t[e | w] = cell(3, 1);
+    t[e] = cell(3, 5);
+    t[w] = cell(3, 3);
+    t[w | s] = cell(4, 0);
+    t[n | w] = cell(4, 1);
+    t[n | e] = cell(4, 2);
+    t[e | s] = cell(4, 3);
+    t[e | w | n] = cell(3, 1);
+    t[e | w | s] = cell(3, 1);
+    break :blk t;
+};
+
+// sand patch 9-slice, [row][col] with row/col 0 = top/left edge, 1 = inside, 2 = bottom/right
+pub const sand = [3][3]u32{
+    .{ cell(5, 0), cell(6, 0), cell(7, 0) },
+    .{ cell(5, 1), cell(6, 1), cell(7, 1) },
+    .{ cell(5, 2), cell(6, 2), cell(7, 2) },
+};
+
+// rectangles copied verbatim from the sheet onto the overlay layer
+pub const Stamp = struct { tx: u8, ty: u8, w: u8, h: u8 };
+pub const stamps = struct {
+    pub const pond: Stamp = .{ .tx = 9, .ty = 0, .w = 3, .h = 6 };
+    pub const ring: Stamp = .{ .tx = 13, .ty = 0, .w = 3, .h = 3 };
+    pub const gorge: Stamp = .{ .tx = 21, .ty = 0, .w = 3, .h = 4 };
+    pub const plateau_ramps: Stamp = .{ .tx = 46, .ty = 65, .w = 11, .h = 9 };
+    pub const plateau_1: Stamp = .{ .tx = 59, .ty = 65, .w = 9, .h = 8 };
+    pub const plateau_2: Stamp = .{ .tx = 68, .ty = 65, .w = 9, .h = 9 };
+    pub const plateau_3: Stamp = .{ .tx = 77, .ty = 65, .w = 9, .h = 10 };
+    pub const plateau_4: Stamp = .{ .tx = 86, .ty = 65, .w = 9, .h = 11 };
+    pub const plateau_5: Stamp = .{ .tx = 95, .ty = 65, .w = 9, .h = 11 };
+};
+// the water column of the pond stamp, drawn animated instead of still
+pub const pond_water = struct {
+    pub const tx = 10;
+    pub const ty_first = 1;
+    pub const ty_last = 4;
+};
+
+pub const props = struct {
+    pub const tree = cell(4, 11);
+    pub const forest = cell(6, 11);
+    pub const sunflower = anim(0, 11, 3, 30, false);
+};
+
+pub const Dir = enum(u2) { down, up, right, left };
+
+// a run of animation frames, one tile apart along x (or y)
+pub const Strip = struct { tx: u8, ty: u8, frames: u8, flip: bool = false, axis_y: bool = false };
+
+pub const player = struct {
+    pub const idle = std.enums.EnumArray(Dir, Strip).init(.{
+        .down = .{ .tx = 0, .ty = 35, .frames = 2 },
+        .up = .{ .tx = 2, .ty = 35, .frames = 1 },
+        .right = .{ .tx = 3, .ty = 35, .frames = 1 },
+        .left = .{ .tx = 4, .ty = 35, .frames = 1 },
+    });
+    pub const move = std.enums.EnumArray(Dir, Strip).init(.{
+        .down = .{ .tx = 0, .ty = 37, .frames = 6 },
+        .up = .{ .tx = 6, .ty = 37, .frames = 6 },
+        .right = .{ .tx = 12, .ty = 37, .frames = 6 },
+        .left = .{ .tx = 18, .ty = 37, .frames = 6 },
+    });
+    // the sheet only has right facing side rolls, left is the mirrored right roll
+    pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
+        .down = .{ .tx = 9, .ty = 39, .frames = 9 },
+        .up = .{ .tx = 0, .ty = 39, .frames = 9 },
+        .right = .{ .tx = 18, .ty = 39, .frames = 9 },
+        .left = .{ .tx = 18, .ty = 39, .frames = 9, .flip = true },
+    });
+};
+
+pub const princess = std.enums.EnumArray(Dir, u32).init(.{
+    .down = cell(0, 33),
+    .up = cell(1, 33),
+    .right = cell(2, 33),
+    .left = cell(3, 33),
+});
+
+pub const dust = Strip{ .tx = 3, .ty = 11, .frames = 4, .axis_y = true };
+pub const heart_full = cell(0, 22);
+
+pub fn strip_cell(s: Strip, frame: u32) u32 {
+    const f: u8 = @intCast(frame % s.frames);
+    const dx: u8 = if (s.axis_y) 0 else f;
+    const dy: u8 = if (s.axis_y) f else 0;
+    return @bitCast(Cell{ .tx = s.tx + dx, .ty = s.ty + dy, .flip = s.flip });
+}
+
+test "sheet header and emptiness" {
+    try std.testing.expectEqual(@as(u32, 208), sheet.w);
+    try std.testing.expectEqual(@as(u32, 1216), sheet.h);
+    try std.testing.expectEqual(@as(usize, 208 * 1216), sheet.texels.len);
+    comptime {
+        std.debug.assert(!tile_empty(1, 0));
+        std.debug.assert(tile_empty(14, 1));
+    }
+}
