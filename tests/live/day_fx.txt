@@ -26,7 +26,8 @@ fx wind on
 probe
 expect diff>0.1
 # a tree just left of the view still throws its evening shadow in (it reached in only partly
-# while shadows were found on screen): the side strips darken, 0.616 -> 0.581 (2026-11-28)
+# while shadows were found on screen): the side strips darken, 0.616 -> 0.581 (2026-11-28),
+# -> 0.598 since flat shadow light stopped stippling (2026-11-29)
 clock 18.5
 tp 56 24
 fx shadows off
@@ -35,4 +36,4 @@ probe
 fx shadows on
 step 1
 probe
-expect diff>5 edge<0.595
+expect diff>5 edge<0.607

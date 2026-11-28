@@ -5,19 +5,25 @@
 // usage:
 //   zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...
 //       talk to a running game, exit 1 if any reply is a `fail` or `err`
-//   zig run agent/tools/ctl.zig -- --launch [--float] [--size WxH] [--arg <game arg>]...
-//       <cmd|@file>...
-//       start ./rpg with its own socket and log, run the commands, quit it, then
-//       check its exit code and the vulkan validation log; exit 1 on any problem.
-//       --float makes the window floating on i3 (agent side, not game code), 1280x720 or
-//       --size.
+//   zig run agent/tools/ctl.zig -- --launch [--float [--visible]] [--size WxH]
+//       [--arg <game arg>]... <cmd|@file>...
+//       start ./rpg (window title `rpg-test`) with its own socket and log, run the commands,
+//       quit it, then check its exit code and the vulkan validation log; exit 1 on any
+//       problem. --float floats the window on i3 at 1280x720 (or --size) and keeps it in
+//       the background: on the hidden workspace `rpg-tests`, focus back on the window that
+//       had it (the user keeps working). --visible keeps it centered on screen instead.
 const std = @import("std");
 const Io = std.Io;
 
 const connect_tries = 100;
 const retry_ms = 50;
 const game_exe = "./rpg";
-const i3_float = "[title=\"^RPG$\"] floating enable, resize set {s}, move position center";
+const test_title = "rpg-test";
+const i3_mark = "mark --add rpg-prev";
+const i3_place = "[title=\"^" ++ test_title ++ "$\"] floating enable, resize set {s}, {s}";
+const i3_hide = "move container to workspace rpg-tests";
+const i3_show = "move position center";
+const i3_refocus = "[con_mark=\"rpg-prev\"] focus; unmark rpg-prev";
 const validation_marks = [_][]const u8{ "VUID", "spirv-val" };
 
 pub fn main(init: std.process.Init) !void {
@@ -45,12 +51,15 @@ pub fn main(init: std.process.Init) !void {
     }
 
     var float = false;
+    var visible = false;
     var size: []const u8 = "1280 720";
     var game_args: std.ArrayList([]const u8) = .empty;
     var i: usize = 2;
     while (i < argv.len) : (i += 1) {
         if (std.mem.eql(u8, argv[i], "--float")) {
             float = true;
+        } else if (std.mem.eql(u8, argv[i], "--visible")) {
+            visible = true;
         } else if (std.mem.eql(u8, argv[i], "--size") and i + 1 < argv.len) {
             i += 1;
             size = try std.mem.replaceOwned(u8, arena, argv[i], "x", " ");
@@ -60,8 +69,9 @@ pub fn main(init: std.process.Init) !void {
         } else break;
     }
     const cmds = try commands(io, arena, argv[i..]);
+    const where = if (visible) i3_show else i3_hide;
     const float_cmd: ?[]const u8 =
-        if (float) try std.fmt.allocPrint(arena, i3_float, .{size}) else null;
+        if (float) try std.fmt.allocPrint(arena, i3_place, .{ size, where }) else null;
     const ok = try launch(io, arena, float_cmd, game_args.items, cmds, out);
     try out.flush();
     if (!ok) std.process.exit(1);
@@ -79,6 +89,11 @@ fn commands(io: Io, arena: std.mem.Allocator, args: []const [:0]const u8) ![]con
     return cmds.items;
 }
 
+// an i3 command; no i3 (another window manager): nothing happens
+fn i3_run(io: Io, arena: std.mem.Allocator, cmd: []const u8) void {
+    _ = std.process.run(arena, io, .{ .argv = &.{ "i3-msg", "-q", cmd } }) catch {};
+}
+
 // one full live run, true if every reply passed, the game exited 0 and validation was clean
 fn launch(
     io: Io,
@@ -94,8 +109,10 @@ fn launch(
     const log = try Io.Dir.cwd().createFile(io, log_path, .{});
     defer log.close(io);
 
+    // remember who had the focus, to give it back once the window is placed
+    if (float_cmd != null) i3_run(io, arena, i3_mark);
     var argv: std.ArrayList([]const u8) = .empty;
-    try argv.appendSlice(arena, &.{ game_exe, "--ctl", sock });
+    try argv.appendSlice(arena, &.{ game_exe, "--ctl", sock, "--title", test_title });
     try argv.appendSlice(arena, game_args);
     var child = try std.process.spawn(io, .{
         .argv = argv.items,
@@ -105,7 +122,8 @@ fn launch(
 
     const stream = try connect(io, sock);
     if (float_cmd) |f| {
-        _ = std.process.run(arena, io, .{ .argv = &.{ "i3-msg", "-q", f } }) catch {};
+        i3_run(io, arena, f);
+        i3_run(io, arena, i3_refocus);
     }
     var failed = try talk(io, stream, cmds, out);
     if (cmds.len == 0 or !std.mem.eql(u8, cmds[cmds.len - 1], "quit"))

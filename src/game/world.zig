@@ -419,14 +419,17 @@ const Builder = struct {
         b.thing(x, y, kind, text);
     }
 
-    // a 3x2 house front, its lower row solid, the door in the middle
+    // a 5x4 house: the roof above, the walls in the lower two rows (solid), the door in
+    // the middle of the bottom row
     fn house(b: *Builder, x: i32, y: i32, text: u8) void {
-        for (0..3) |i| for (0..2) |j| {
+        for (0..5) |i| for (0..4) |j| {
             b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
         };
-        b.prop(x, y, art.objects.house, 3, 2);
-        for (0..3) |i| b.set_solid(x + @as(i32, @intCast(i)), y + 1);
-        b.thing(x + 1, y + 1, .door, text);
+        b.prop(x, y, art.objects.house, 5, 4);
+        for (0..5) |i| for (2..4) |j| {
+            b.set_solid(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
+        };
+        b.thing(x + 2, y + 3, .door, text);
     }
 
     // a fence from x0 to x1 at y, posts at the ends
@@ -648,11 +651,11 @@ fn build() World {
 
     // a cottage with a garden fence and pots, a well, bushes and rocks, a ledge, a ford of
     // shallow water, a bridge over the pond, a crashed dish in the east
-    b.house(24, 14, 4);
-    b.fence(21, 23, 17);
-    b.fence(27, 29, 17);
-    b.object(23, 15, .pot);
-    b.object(27, 15, .pot);
+    b.house(23, 14, 4);
+    b.fence(20, 22, 18);
+    b.fence(28, 30, 18);
+    b.object(21, 16, .pot);
+    b.object(29, 15, .pot);
     b.object(28, 16, .pot);
     b.used_2x2(19, 19, art.objects.well, .well, 5);
     const bushes = [_][2]i32{

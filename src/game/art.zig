@@ -263,7 +263,8 @@ pub const objects = struct {
     pub const bridge = [3]u32{ cell(3, 56), cell(4, 56), cell(5, 56) };
     pub const well = cell(4, 57);
     pub const dish = glowing(cell(6, 57));
-    pub const house = glowing(cell(8, 57));
+    // 5x4, drawn by `px shape agent/art/house.txt`
+    pub const house = glowing(cell(0, 59));
 };
 
 pub const things = struct {

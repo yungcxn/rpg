@@ -13,6 +13,8 @@
 //   probe                 stats of the next rendered frame (live game only): palette %,
 //                         brightness overall, center, sides, % changed, center change
 //                         since the last probe, gpu ms
+//   shot <path>           probe, and write the frame as a ppm image (works with the window
+//                         hidden: the game copies it, not the window manager)
 //   expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok or fail
 //   quit                  close the game
 const std = @import("std");
@@ -23,7 +25,7 @@ const scene = @import("scene.zig");
 const items = @import("items.zig");
 
 pub const help = "cmds: state hold release tap step pause resume tp clock stress fx probe " ++
-    "give expect quit; " ++
+    "give shot expect quit; " ++
     "actions: up down left right run roll interact";
 
 pub const View = struct { cam: [2]f32, view: [2]f32 };
@@ -51,6 +53,9 @@ pub const Control = struct {
     tap: input.Actions = .empty,
     quit: bool = false,
     probe_pending: bool = false,
+    // `shot`: write the probed frame here once it arrives
+    shot_path: [256]u8 = undefined,
+    shot_len: usize = 0,
     stress: scene.Stress = .{},
     fx: Fx = .{},
     probe_buf: [max_state]u8 = undefined,
@@ -171,6 +176,14 @@ pub const Control = struct {
             return "err fx shadows normals sun clouds wind";
         }
         if (eql(cmd, "probe")) {
+            self.probe_pending = true;
+            return null;
+        }
+        if (eql(cmd, "shot")) {
+            const path = it.next() orelse return "err shot needs a path";
+            if (path.len > self.shot_path.len) return "err path too long";
+            @memcpy(self.shot_path[0..path.len], path);
+            self.shot_len = path.len;
             self.probe_pending = true;
             return null;
         }
