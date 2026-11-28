@@ -10,6 +10,15 @@ const hearts = 3;
 const hud_margin = 4;
 const max_dynamic = 16;
 
+// extra render load for performance tests, spread over the view; not part of the world
+pub const Stress = struct {
+    sprites: u32 = 0,
+    lights: u32 = 0,
+};
+const stress_spacing = 8;
+const stress_light_radius = 48;
+const stress_light_color = 0x604830;
+
 // centers `target`, clamps to the map, centers the map when it is smaller than the view
 pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
     const map_px = [2]f32{ world_mod.w * tile_px, world_mod.h * tile_px };
@@ -44,7 +53,13 @@ fn princess_facing(game: *const Game) art.Dir {
 }
 
 // fills `out` back to front and returns the used part
-pub fn sprites(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) []art.Sprite {
+pub fn sprites(
+    out: []art.Sprite,
+    game: *const Game,
+    cam: [2]f32,
+    view: [2]f32,
+    stress: Stress,
+) []art.Sprite {
     var dyn: [max_dynamic]art.Sprite = undefined;
     var n_dyn: usize = 0;
     dyn[n_dyn] = game.player.sprite();
@@ -78,6 +93,16 @@ pub fn sprites(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) 
         out[n] = dyn[d];
         n += 1;
     }
+    // stress sprites on a grid over the view, on top of the world, unsorted
+    const cols: u32 = @max(1, @as(u32, @intFromFloat(view[0])) / stress_spacing);
+    for (0..stress.sprites) |i| {
+        if (n == room) break;
+        const k: u32 = @intCast(i);
+        const x: f32 = @floatFromInt(k % cols * stress_spacing);
+        const y: f32 = @floatFromInt(k / cols * stress_spacing);
+        out[n] = art.sprite(cam[0] + x, cam[1] + @mod(y, view[1]), art.props.sunflower, 1, 2);
+        n += 1;
+    }
     for (0..hearts) |i| {
         const x: f32 = @floatFromInt(hud_margin + i * (tile_px + 2));
         out[n] = art.hud(x, hud_margin, art.heart_full);
@@ -87,7 +112,13 @@ pub fn sprites(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) 
 }
 
 // the player's lantern first, then glows of visible sunflowers, up to `out.len`
-pub fn lights(out: []art.Light, game: *const Game, cam: [2]f32, view: [2]f32) []art.Light {
+pub fn lights(
+    out: []art.Light,
+    game: *const Game,
+    cam: [2]f32,
+    view: [2]f32,
+    stress: Stress,
+) []art.Light {
     if (out.len == 0) return out[0..0];
     const f = focus(game);
     out[0] = .{
@@ -108,6 +139,18 @@ pub fn lights(out: []art.Light, game: *const Game, cam: [2]f32, view: [2]f32) []
         };
         n += 1;
     }
+    // stress lights on a coprime walk over the view
+    for (0..stress.lights) |i| {
+        if (n == out.len) break;
+        const fi: f32 = @floatFromInt(i);
+        out[n] = .{
+            .x = cam[0] + @mod(fi * 97, view[0]),
+            .y = cam[1] + @mod(fi * 61, view[1]),
+            .radius = stress_light_radius,
+            .color = stress_light_color,
+        };
+        n += 1;
+    }
     return out[0..n];
 }
 
@@ -120,7 +163,7 @@ test "lights: lantern first, only visible sunflowers" {
     var buf: [art.max_lights]art.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera(focus(&g), view);
-    const ls = lights(&buf, &g, cam, view);
+    const ls = lights(&buf, &g, cam, view, .{});
     try std.testing.expectEqual(@as(f32, lighting.lantern.radius), ls[0].radius);
     // the sunflowers at tiles 36..38, 26..27 are near the spawn
     try std.testing.expect(ls.len >= 4);
@@ -128,6 +171,21 @@ test "lights: lantern first, only visible sunflowers" {
         const on_screen = l.x > cam[0] - tile_px and l.x < cam[0] + view[0] + tile_px;
         try std.testing.expect(on_screen);
     }
+}
+
+test "stress adds sprites before the hud and lights up to the cap" {
+    const g = Game.init(&world_mod.overworld);
+    const view = [2]f32{ 427, 180 };
+    const cam = camera(focus(&g), view);
+    var sbuf: [256]art.Sprite = undefined;
+    const plain = sprites(&sbuf, &g, cam, view, .{}).len;
+    const loaded = sprites(&sbuf, &g, cam, view, .{ .sprites = 100 });
+    try std.testing.expectEqual(plain + 100, loaded.len);
+    const last: art.Size = @bitCast(loaded[loaded.len - 1].size);
+    try std.testing.expect(last.screen);
+    var lbuf: [art.max_lights]art.Light = undefined;
+    const many = lights(&lbuf, &g, cam, view, .{ .lights = 99 });
+    try std.testing.expectEqual(art.max_lights, many.len);
 }
 
 test "camera clamps and centers" {
@@ -143,7 +201,7 @@ test "sprites are back to front with the hud last" {
     const g = Game.init(&world_mod.overworld);
     var buf: [256]art.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const list = sprites(&buf, &g, camera(focus(&g), view), view);
+    const list = sprites(&buf, &g, camera(focus(&g), view), view, .{});
     var world_part: usize = 0;
     for (list) |s| {
         const size: art.Size = @bitCast(s.size);

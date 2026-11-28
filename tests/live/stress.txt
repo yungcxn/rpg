@@ -1,0 +1,14 @@
+# gpu budget under load (run: ctl --launch --float @tests/live/stress.txt, 1280x720)
+# measured 2026-11-28 on an rtx 3070 ti: base 0.19 ms, 2000 sprites + 32 lights 1.9 ms;
+# the limits leave 2x room for clock noise and catch real regressions
+pause
+clock 0
+step 30
+probe
+expect gpu_ms<1
+stress 2000 32
+step 30
+probe
+step 30
+probe
+expect gpu_ms<4 palette=100.00

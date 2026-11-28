@@ -7,6 +7,7 @@
 //   pause | resume        stop or continue free running ticks
 //   tp <tx> <ty>          move the player to a tile
 //   clock <hour>          set the time of day, 0 to 24
+//   stress <sprites> <lights>  extra render load spread over the view (perf tests)
 //   probe                 stats of the next rendered frame (live game only): palette %,
 //                         brightness overall, center, sides, % changed, gpu ms
 //   expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok or fail
@@ -15,8 +16,10 @@ const std = @import("std");
 const input = @import("input.zig");
 const Game = @import("Game.zig");
 const art = @import("art.zig");
+const scene = @import("scene.zig");
 
-pub const help = "cmds: state hold release tap step pause resume tp clock probe expect quit; " ++
+pub const help = "cmds: state hold release tap step pause resume tp clock stress probe expect " ++
+    "quit; " ++
     "actions: up down left right run roll";
 
 pub const View = struct { cam: [2]f32, view: [2]f32 };
@@ -35,6 +38,7 @@ pub const Control = struct {
     tap: input.Actions = .empty,
     quit: bool = false,
     probe_pending: bool = false,
+    stress: scene.Stress = .{},
     probe_buf: [max_state]u8 = undefined,
     probe_len: usize = 0,
 
@@ -118,6 +122,14 @@ pub const Control = struct {
         if (eql(cmd, "clock")) {
             const h = std.fmt.parseFloat(f32, it.next() orelse "") catch return "err bad hour";
             game.set_hour(h);
+            return "ok";
+        }
+        if (eql(cmd, "stress")) {
+            const sprites = std.fmt.parseInt(u32, it.next() orelse "", 10) catch
+                return "err bad sprite count";
+            const lights = std.fmt.parseInt(u32, it.next() orelse "0", 10) catch
+                return "err bad light count";
+            self.stress = .{ .sprites = sprites, .lights = lights };
             return "ok";
         }
         if (eql(cmd, "probe")) {

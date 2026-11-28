@@ -55,8 +55,8 @@ All must pass before a task is done:
 - `zig build test` (engine, game, build tools, scenarios: one artifact each), plus
   `zig test agent/tools/<tool>.zig` for touched agent tools
 - `zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests`
-- after render changes: `zig run agent/tools/ctl.zig -- --launch --float @tests/live/look.txt`
-  and with `--arg --freeblend @tests/live/look_freeblend.txt`, both exit 0
+- after render changes: `zig run agent/tools/ctl.zig -- --launch --float @tests/live/look.txt`,
+  `--arg --freeblend @tests/live/look_freeblend.txt` and `@tests/live/stress.txt`, all exit 0
 
 ## tools
 

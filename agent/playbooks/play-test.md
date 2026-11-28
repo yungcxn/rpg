@@ -45,6 +45,8 @@ zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock pause "hold right run" "step 60
   the palette), `luma=` `center=` `edge=` (brightness), `diff=` (% changed since the last
   probe), `gpu_ms=`. `expect` checks these too. This is how to test the look without
   screenshots; frame checks live in `tests/live/`.
+- `stress <sprites> <lights>` adds render load for measuring; `--size 2560x1440` on
+  `--launch --float` for a big window. Results go to `agent/kb/perf.md`.
 - `expect mode=run x>700` checks fields of the state line (`=` exact text, `<` `>` numbers;
   the state prints 0.1 px, so bound numbers with that margin). Replies `ok` or `fail ...`.
 - Scenario files (`tests/scenarios/*.txt`) run headless in `zig build test` and live:

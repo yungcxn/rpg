@@ -92,9 +92,9 @@ pub fn main(init: std.process.Init) !void {
             .time = game.tick,
             .palette = &palette.rgb,
             .clear_color = @backingInt(palette.Color.ink),
-            .sprites = scene.sprites(&sprite_buf, &game, cam, view),
+            .sprites = scene.sprites(&sprite_buf, &game, cam, view, remote.stress),
             .ambient = sim.lighting.ambient(game.hour()),
-            .lights = scene.lights(&light_buf, &game, cam, view),
+            .lights = scene.lights(&light_buf, &game, cam, view, remote.stress),
         }) catch |err| crash(err);
         if (renderer.take_probe()) |stats| if (ctl) |*c| {
             c.reply(remote.probed(stats, renderer.gpu_frame_ms()));
