@@ -40,13 +40,26 @@ dir: Dir = .down,
 mode: Mode = .idle,
 mode_ticks: u32 = 0,
 roll_vel: [2]f32 = .{ 0, 0 },
+// a push from getting hurt, px per tick, fading
+knock: [2]f32 = .{ 0, 0 },
 
 pub fn init(pos: [2]f32) Player {
     return .{ .pos = pos, .prev_pos = pos };
 }
 
-pub fn update(self: *Player, in: Input, world: *const World) void {
+// knockback: the push fades by this each tick; while it is stronger than `knock_control`
+// the player cannot steer
+const knock_fade = 0.8;
+const knock_control = 0.6;
+
+pub fn update(self: *Player, in_raw: Input, world: *const World) void {
     self.prev_pos = self.pos;
+    var in = in_raw;
+    if (@abs(self.knock[0]) + @abs(self.knock[1]) > 0.05) {
+        self.move(self.knock, world);
+        if (@abs(self.knock[0]) + @abs(self.knock[1]) > knock_control) in = .{};
+        self.knock = .{ self.knock[0] * knock_fade, self.knock[1] * knock_fade };
+    }
     if (self.mode == .roll) {
         self.move(self.roll_vel, world);
         self.mode_ticks += 1;

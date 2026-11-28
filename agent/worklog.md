@@ -569,3 +569,96 @@ open:
 - [ ] apple use (health), more items
 - [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
   albedo target removal, spir-v store checker
+
+## 2026-11-28 traveler cloak on all player frames
+
+done:
+- user approved the cloak poses ("ok"); carried to all 56 frames by a scripted pass over
+  the grids: front and back torso rows from the approved poses, shifted by each frame's
+  head bob, legs kept from the frame; side views hang the cloak behind (covering the far
+  arm) with a 1 px trailing flutter on 2 of 3 frames; the left facing cloak keeps green
+  with a navy edge (mirroring had put the lime highlight against the light)
+- boots: white blobs of 2+ px become rust (soles in the roll balls too), single white
+  pixels stay (eyes)
+- rolls: standing and crouch frames wear the cloak; the tucked ball frames do not (the
+  cloak would wrap the ball: left as is)
+open:
+- [x] cloak: user approval, then all player frames
+- [ ] cloak on the tucked ball frames of the rolls (wrapped cloak), if the user wants it
+- [ ] research: gba/snes sprite conventions and sound design, feed playbooks and sfx
+- [ ] apple use (health), more items
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker
+
+## 2026-11-28 research applied: sound recipes, mixer room, sprite conventions
+
+done:
+- research (subagent, techniques only, licenses checked): `kb/sfx-design.md` (sfxr units
+  and preset recipes, snes/gba sound numbers, reuse vs study only), new
+  `playbooks/sound.md`, gba/snes sprite conventions in `playbooks/pixel-art.md`
+- mixer: ~7 khz one pole low pass + 80 ms feedback echo (low pass in the loop), tested
+- sfx: sfxr style coin pickup (punch, jump a fourth), two footstep and two text blip
+  variants alternating, roll swells then fades; monitor recording: sound in 12 of 29
+  tenths, peak 11085
+- scenarios collision, daynight, roll, walk_run start paused: they failed when played live
+  (free running ticks), headless was fine
+open:
+- [x] research: gba/snes sprite conventions and sound design, feed playbooks and sfx
+- [ ] cloak on the tucked ball frames of the rolls, if the user wants it
+- [ ] sound: wavetable voice (32 x 4 bit), 7 bit noise mode, music
+- [ ] apple use (health), more items
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker
+
+## 2026-11-28 decisions: red cape, ambience, health, world elements
+
+done:
+- user: cape red; no music ever; semi realistic bird chirps and environment sounds in the
+  chip style; more world elements between snes zelda and zelda likes with a genre mixup
+- decisions (user): all four groups: classic interactables (signs, chests, liftable pots
+  and rocks, cuttable bushes), old world tech ruins (rusty car, vending machine, power
+  pole with cables, crashed satellite dish), streetlamps and night life (lamps that light
+  at dusk, fireflies, glowing mushrooms), terrain set pieces (ledges, shallow water, a
+  bridge, a well, fences, a house front); damage from hazards now (thorn bushes, a broken
+  power cable), knockback and blink invulnerability, apples heal
+open:
+- [ ] red cape
+- [ ] ambience: birds by day, crickets at night, wind, water
+- [ ] health: hearts, hazards, knockback, blink, apples heal, respawn
+- [ ] world batch 1: signs, chests, streetlamps, fireflies, glowing mushrooms, rusty car,
+  vending machine, power pole + live cable, thorn bushes
+- [ ] world batch 2: lift/toss pots and rocks, cuttable bushes, ledges, shallow water,
+  bridge, well, fences, house front, satellite dish
+- [ ] cloak on the tucked ball frames of the rolls
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker
+
+## 2026-11-28 red cape, ambience, health, world batch 1
+
+done:
+- cape red (red, pink highlights, wine folds; an orange highlight merged with the skin)
+- ambience (`ambience.zig`, deterministic per tick): birds by day (2 calls), crickets at
+  night, water near the pond (comptime `near_water` grid), wind when a gust passes the
+  player (the same `engine.wind` the grass sways in), a live cable hums nearby; tested
+- health: 6 half hearts, hazards (comptime rects) cost half a heart with knockback and 60
+  ticks of blink; 0 hearts respawns at the start; E in the bag eats the first food (apple
+  1 heart, soda half); hud hearts full/half/empty; state `hp=`; tested
+- world batch 1 (art via px grids, rows 50-54 + soda icon): signs (3 texts), a chest of
+  apples behind thorns, a vending machine (one soda, then sold out), streetlamps along the
+  road that light at night, a power pole with a sparking live cable (hazard, hum), a rusty
+  overgrown car, thorn bushes (hazard), glowing mushrooms (flat), fireflies at night
+  drifting around 8 spots with small lights. things are a comptime SoA (pos, kind, arg) +
+  a `used` bitset; tests for using each kind
+- moved off the walking lines after scenario failures: lamps and the machine south of the
+  road, the sign at the bend south too
+- look.txt night edge bound 0.235 -> 0.255: a streetlamp now lights that edge (0.239)
+open:
+- [x] red cape
+- [x] ambience
+- [x] health
+- [x] world batch 1
+- [ ] world batch 2: lift/toss pots and rocks, cuttable bushes, ledges, shallow water,
+  bridge, well, fences, house front, satellite dish
+- [ ] cloak on the tucked ball frames of the rolls
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker

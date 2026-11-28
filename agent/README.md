@@ -101,9 +101,11 @@ Test a tool: `zig test agent/tools/<tool>.zig`
 - `kb/zig-spirv.md`: what the 0.17.1 spir-v backend supports for shaders, and workarounds
 - `kb/perf.md`: measured frame costs
 - `kb/audio.md`: alsa through dlopen, how to check sound comes out (monitor recording)
+- `kb/sfx-design.md`: sfxr units and preset recipes, snes/gba sound numbers, licenses
 
 ## playbooks
 
 - `playbooks/zig-upgrade.md`: move the project to another zig version
 - `playbooks/play-test.md`: run the game visibly, drive it over the control socket
 - `playbooks/pixel-art.md`: extend the sprite sheet in style, verify new art
+- `playbooks/sound.md`: make a chip sound effect

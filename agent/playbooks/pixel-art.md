@@ -8,6 +8,23 @@ Sources (read 2026-11-28, distilled, not copied):
   ideas: orphans, doubled lines, pillow shading, aa slop).
 - Their sources: Slynyrd pixelblog, Saint11, cr31 blob47.
 
+## gba/snes era conventions (study only, researched 2026-11-28)
+
+Slynyrd pixelblog 22 and 55, Derek Yu's pixel art tutorial; no license on them: learn the
+rules, copy nothing. Retail games are reference for proportions only.
+- characters 16x24 to 16x32 on 16 px tiles (ours 16x32), head 1/3 to 1/2 of the height.
+- walk 4 frames (run 8, trimmed to 6: frames 1 2 4 5 7 8); run bob -1, -1, +2.
+- idle: hold the extreme frames longer than the in betweens, even timing looks robotic.
+- secondary motion (hair, cloak) moves on few frames, trails the body by one frame,
+  1 px swings, one more px on the down pass.
+- one light, above and slightly in front (here upper left); 1 px dark outline first,
+  then selective: lighter where light hits, darkest shade for inner lines; no anti
+  aliasing outside; about 3 shades per material.
+- mirror side views only while light and gear stay symmetric enough (the left cloak
+  needed its own shading).
+- reusable open art: kenney (cc0), lpc base assets (cc-by-sa 3.0 / gpl 3, attribution);
+  palettes from lospec (credit them).
+
 ## facts of this sheet
 
 - `assets/sheet.png`, 16x16 tiles, rgba, only the 15 colors of `src/game/palette.zig`
@@ -19,7 +36,8 @@ Sources (read 2026-11-28, distilled, not copied):
   `px unshadow` clears them, a px test guards the sprite regions (`sprite_regions`).
 - Thin art (grass blades, small items) gets flat normal overrides in `assets/normals.png`,
   computed bevels make 1 px blades shade navy.
-- Sheet rows: 44 font, 45 box/bubble/arrow, 46 grass decor, 47 items, 48-49 cloak drafts.
+- Sheet rows: 44 font, 45 box/bubble/arrow, 46 grass decor, 47 items, 48-49 cloak drafts,
+  50 small world things, 51-54 lamp, vending machine, power pole, car.
 - UI: 5x7 font (snow, ink drop shadow, top left of each cell) row 44 in `art.font.chars`
   order; dialogue box 9-slice and the "E" talk bubble row 45. Free rows to grow into: 41-43,
   46-64.

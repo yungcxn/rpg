@@ -8,10 +8,17 @@ const lighting = @import("lighting.zig");
 const dialogue = @import("dialogue.zig");
 const items = @import("items.zig");
 const sfx = @import("sfx.zig");
+const ambience = @import("ambience.zig");
 
 const Game = @This();
 
 pub const ticks_per_second = 60;
+// health in half hearts
+pub const max_health = 6;
+// after a hit: no more hits for this long (the player blinks)
+pub const hurt_ticks = 60;
+const knock_speed = 3.0;
+const apple_heals = 2;
 // how far in front of the feet the player reaches to talk
 const reach = 12;
 
@@ -66,8 +73,12 @@ talk: ?Talk = null,
 inventory: items.Inventory = .{},
 // world pickups already taken, by index into `world.pickup_item`
 taken: std.StaticBitSet(world_mod.max_pickups) = .empty,
+// chests opened and machines emptied, by index into `world.thing_kind`
+used: std.StaticBitSet(world_mod.max_things) = .empty,
 // the bag is open: the world waits
 bag_open: bool = false,
+health: u8 = max_health,
+hurt_cool: u16 = 0,
 // sounds the last tick set off (the loop plays them, tests check them)
 sounds: sfx.Set = .empty,
 // drawing only: how far the clock is from the last tick to the next (0..1); the loop sets
@@ -101,7 +112,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         const now = t.text();
         // a blip every second letter typed, none for spaces
         if (now.len > typed and now.len % 2 == 1 and now[now.len - 1] != ' ') {
-            self.sounds.insert(.talk);
+            self.sounds.insert(if (now.len % 4 == 1) .talk else .talk_b);
         }
         if (interact) {
             const page = t.page;
@@ -113,6 +124,11 @@ pub fn step(self: *Game, actions: input.Actions) void {
         if (bag) {
             self.bag_open = !self.bag_open;
             self.sounds.insert(if (self.bag_open) .bag_open else .bag_close);
+        } else if (interact and self.health < max_health) {
+            if (self.inventory.first_food()) |food| if (self.inventory.take(food)) {
+                self.health = @min(max_health, self.health + items.info.get(food).heals);
+                self.sounds.insert(.eat);
+            };
         }
     } else if (interact) {
         if (self.pickup_in_reach()) |i| {
@@ -120,6 +136,9 @@ pub fn step(self: *Game, actions: input.Actions) void {
                 self.taken.set(i);
                 self.sounds.insert(.pickup);
             }
+            in = .{};
+        } else if (self.thing_in_reach()) |i| {
+            self.use_thing(i);
             in = .{};
         } else if (self.can_talk()) {
             self.talk = .{ .speech = &dialogue.princess };
@@ -134,9 +153,92 @@ pub fn step(self: *Game, actions: input.Actions) void {
     // footfalls on the two contact frames of the walk and run cycle
     const moving = self.player.mode == .walk or self.player.mode == .run;
     const now = self.player.frame();
-    if (moving and now != frame and (now == 1 or now == 4)) self.sounds.insert(.step);
+    if (moving and now != frame and now == 1) self.sounds.insert(.step);
+    if (moving and now != frame and now == 4) self.sounds.insert(.step_b);
+    self.hazards();
+    const f = self.player.feet();
+    const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, world_mod.w - 1));
+    const ty: usize = @intFromFloat(std.math.clamp(f[1] / art.tile_px, 0, world_mod.h - 1));
+    self.sounds = self.sounds.unionWith(ambience.sounds(.{
+        .tick = self.tick,
+        .hour = self.hour(),
+        .near_water = self.world.near_water[ty * world_mod.w + tx],
+        .near_buzz = self.near_buzz(),
+        .at = .{ f[0], f[1] },
+    }));
     self.tick += 1;
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
+}
+
+// a thing whose standing tile is in front of the player (signs, chests, machines)
+pub fn thing_in_reach(self: *const Game) ?usize {
+    const ahead = self.feet_and_reach()[1];
+    for (self.world.thing_pos, self.world.thing_kind, 0..) |p, k, i| {
+        const below: f32 = if (k == .vending) art.tile_px else 0;
+        const foot = [2]f32{ p[0], p[1] + below };
+        if (in_tile(ahead, foot)) return i;
+    }
+    return null;
+}
+
+fn use_thing(self: *Game, i: usize) void {
+    const arg = self.world.thing_arg[i];
+    switch (self.world.thing_kind[i]) {
+        .sign => {
+            self.talk = .{ .speech = &dialogue.signs[arg] };
+            self.sounds.insert(.page);
+        },
+        .chest => if (!self.used.isSet(i) and self.inventory.add(.apple, arg)) {
+            self.used.set(i);
+            self.sounds.insert(.pickup);
+        },
+        .vending => if (!self.used.isSet(i) and self.inventory.add(.soda, 1)) {
+            self.used.set(i);
+            self.sounds.insert(.clunk);
+        } else {
+            self.talk = .{ .speech = &dialogue.vending_empty };
+            self.sounds.insert(.clunk);
+        },
+    }
+}
+
+const buzz_reach = 40;
+
+fn near_buzz(self: *const Game) bool {
+    const f = self.player.feet();
+    for (self.world.buzz) |b| {
+        const dx = f[0] + f[2] / 2 - b[0];
+        const dy = f[1] + f[3] / 2 - b[1];
+        if (dx * dx + dy * dy < buzz_reach * buzz_reach) return true;
+    }
+    return false;
+}
+
+// touching a hazard costs half a heart and pushes the player away; at 0 back to the start
+fn hazards(self: *Game) void {
+    if (self.hurt_cool > 0) {
+        self.hurt_cool -= 1;
+        return;
+    }
+    const f = self.player.feet();
+    for (self.world.hazards) |r| {
+        const touch = f[0] < r[0] + r[2] and f[0] + f[2] > r[0] and
+            f[1] < r[1] + r[3] and f[1] + f[3] > r[1];
+        if (!touch) continue;
+        self.health -|= 1;
+        self.hurt_cool = hurt_ticks;
+        self.sounds.insert(.hurt);
+        const dx = (f[0] + f[2] / 2) - (r[0] + r[2] / 2);
+        const dy = (f[1] + f[3] / 2) - (r[1] + r[3] / 2);
+        const len = @max(@sqrt(dx * dx + dy * dy), 0.01);
+        self.player.knock = .{ dx / len * knock_speed, dy / len * knock_speed };
+        if (self.health == 0) {
+            self.player = .init(self.world.spawn);
+            self.health = max_health;
+            self.sounds.insert(.respawn);
+        }
+        return;
+    }
 }
 
 // middle of the feet, and the point `reach` px ahead of it
@@ -284,7 +386,7 @@ test "sounds: steps while walking, roll, pickup, bag, item switch" {
         g.step(press(.right));
         heard = heard.unionWith(g.sounds);
     }
-    try t.expect(heard.contains(.step) and !heard.contains(.roll));
+    try t.expect(heard.contains(.step) and heard.contains(.step_b) and !heard.contains(.roll));
     g.step(press(.roll));
     try t.expect(g.sounds.contains(.roll));
     g.step(.empty);
@@ -300,6 +402,68 @@ test "sounds: steps while walking, roll, pickup, bag, item switch" {
     g.player.place(.{ g.world.pickup_pos[i][0] - 2, g.world.pickup_pos[i][1] - 16 });
     g.step(press(.interact));
     try t.expect(g.sounds.contains(.pickup));
+}
+
+test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const r = g.world.hazards[0];
+    // stand just below the hazard and walk into it
+    g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
+    g.step(.empty);
+    try t.expectEqual(@as(u8, max_health - 1), g.health);
+    try t.expect(g.sounds.contains(.hurt) and g.hurt_cool > 0);
+    const before = g.player.pos;
+    g.step(.empty);
+    try t.expect(g.player.pos[1] > before[1]);
+    _ = g.inventory.add(.apple, 1);
+    g.step(press(.bag));
+    g.step(.empty);
+    g.step(press(.interact));
+    try t.expectEqual(@as(u8, max_health), g.health);
+    try t.expect(g.sounds.contains(.eat));
+}
+
+test "falling to 0 hearts: back at the start, full health" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const r = g.world.hazards[0];
+    g.health = 1;
+    g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
+    g.step(.empty);
+    try t.expectEqual(@as(u8, max_health), g.health);
+    try t.expectEqual(g.world.spawn, g.player.pos);
+    try t.expect(g.sounds.contains(.respawn));
+}
+
+test "things: a sign talks, a chest gives apples once, the machine one soda" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const kinds = g.world.thing_kind;
+    for ([_]world_mod.Thing{ .sign, .chest, .vending }) |kind| {
+        const i = std.mem.indexOfScalar(world_mod.Thing, kinds, kind).?;
+        const p = g.world.thing_pos[i];
+        const below: f32 = if (kind == .vending) art.tile_px else 0;
+        const foot_y = p[1] + below;
+        // stand right below its tile, facing up
+        g.talk = null;
+        g.player.place(.{ p[0], foot_y + art.tile_px - 24 });
+        g.player.dir = .up;
+        try t.expectEqual(@as(?usize, i), g.thing_in_reach());
+        g.step(.empty);
+        g.step(press(.interact));
+        switch (kind) {
+            .sign => try t.expect(g.talk != null),
+            .chest => {
+                try t.expect(g.used.isSet(i) and g.inventory.has(.apple));
+                const apples = g.inventory.count[0];
+                g.step(.empty);
+                g.step(press(.interact));
+                try t.expectEqual(apples, g.inventory.count[0]);
+            },
+            .vending => try t.expect(g.used.isSet(i) and g.inventory.has(.soda)),
+        }
+    }
 }
 
 test "same input, same result" {

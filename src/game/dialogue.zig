@@ -16,6 +16,14 @@ pub const princess = speech("PRINCESS", .{
     "WHEN THE SUN GOES DOWN, FOLLOW THE SUNFLOWERS. THEY GLOW IN THE DARK.",
 });
 
+// signs and machines, by the index a world thing carries
+pub const signs = [_]Speech{
+    speech("SIGN", .{"EAST: THE OLD ROAD AND THE POND. WEST: WRECKS FROM THE OLD DAYS."}),
+    speech("SIGN", .{"DANGER! LIVE CABLE. THE POWER CAME BACK, THE LINEMEN DID NOT."}),
+    speech("SIGN", .{"THE THORNS GUARD WHAT THE FARMER HID. MIND YOUR STEP."}),
+};
+pub const vending_empty = speech("MACHINE", .{"CLUNK... SOLD OUT."});
+
 // each string starts a new page and runs over as many pages as it needs
 fn speech(comptime who: []const u8, comptime said: anytype) Speech {
     @setEvalBranchQuota(100_000);

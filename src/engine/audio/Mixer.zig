@@ -1,13 +1,26 @@
 // sums up to `voices` sounds into one stream, pure and allocation free. a new sound takes a
-// free voice or the one closest to its end.
+// free voice or the one closest to its end. the sum goes through a one pole low pass and a
+// short feedback echo (low passed in its loop): the cheap 16 bit console room (snes echo
+// numbers, kb/sfx-design.md).
 const std = @import("std");
+const synth = @import("synth.zig");
 
 const Mixer = @This();
 
 pub const voices = 8;
+// low pass coefficient: about 7 khz at 22050 hz
+const lowpass = 0.86;
+const echo_len = synth.rate * 80 / 1000;
+const echo_feedback = 0.35;
+const echo_wet = 0.3;
+const echo_damp = 0.5;
 
 sound: [voices][]const i16 = @splat(&.{}),
 pos: [voices]u32 = @splat(0),
+lp: f32 = 0,
+echo: [echo_len]f32 = @splat(0),
+echo_at: u32 = 0,
+echo_lp: f32 = 0,
 
 pub fn play(self: *Mixer, samples: []const i16) void {
     var pick: usize = 0;
@@ -29,7 +42,13 @@ pub fn mix(self: *Mixer, out: []i16) void {
         for (self.sound, self.pos) |s, p| {
             if (p + k < s.len) sum += s[p + k];
         }
-        o.* = @intCast(std.math.clamp(sum, std.math.minInt(i16), std.math.maxInt(i16)));
+        self.lp += lowpass * (@as(f32, @floatFromInt(sum)) - self.lp);
+        const delayed = self.echo[self.echo_at];
+        self.echo_lp += echo_damp * (delayed - self.echo_lp);
+        self.echo[self.echo_at] = self.lp + echo_feedback * self.echo_lp;
+        self.echo_at = (self.echo_at + 1) % echo_len;
+        const y = self.lp + echo_wet * delayed;
+        o.* = @intFromFloat(std.math.clamp(@round(y), std.math.minInt(i16), std.math.maxInt(i16)));
     }
     for (&self.sound, &self.pos) |*s, *p| {
         p.* = @intCast(@min(s.len, p.* + out.len));
@@ -39,17 +58,35 @@ pub fn mix(self: *Mixer, out: []i16) void {
 test "mix sums voices, clamps, and voices end" {
     const t = std.testing;
     var m: Mixer = .{};
-    const a = [_]i16{ 1000, 1000, 1000 };
-    const loud = [_]i16{ 30000, 30000 };
-    m.play(&a);
+    const steady: [400]i16 = @splat(1000);
+    const loud: [400]i16 = @splat(30000);
+    m.play(&steady);
     m.play(&loud);
-    var out: [4]i16 = undefined;
+    var out: [800]i16 = undefined;
     m.mix(&out);
-    try t.expectEqual([4]i16{ 31000, 31000, 1000, 0 }, out);
+    // the low pass settles on the sum within a few samples
+    try t.expectEqual(@as(i16, 31000), out[300]);
+    // both voices ended (the echo is still quiet this early)
+    try t.expect(@abs(out[600]) < 100);
     m.play(&loud);
     m.play(&loud);
+    m.mix(out[0..400]);
+    try t.expectEqual(@as(i16, std.math.maxInt(i16)), out[300]);
+}
+
+test "the echo comes back late and softer" {
+    const t = std.testing;
+    var m: Mixer = .{};
+    const click: [64]i16 = @splat(20000);
+    m.play(&click);
+    var out: [echo_len + 400]i16 = undefined;
     m.mix(&out);
-    try t.expectEqual(@as(i16, std.math.maxInt(i16)), out[0]);
+    var early: u32 = 0;
+    for (out[200..echo_len]) |s| early = @max(early, @abs(@as(i32, s)));
+    var late: u32 = 0;
+    for (out[echo_len .. echo_len + 200]) |s| late = @max(late, @abs(@as(i32, s)));
+    try t.expect(early < 50);
+    try t.expect(late > 1000 and late < 20000);
 }
 
 test "a new sound takes the voice closest to its end when all are busy" {

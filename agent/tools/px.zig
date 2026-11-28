@@ -515,6 +515,12 @@ const sprite_regions = [_][6]usize{
     .{ 4, 11, 4, 4, 2, 4 }, // tree, forest
     .{ 0, 46, 5, 1, 1, 1 }, // grass tufts, sprout, flowers
     .{ 0, 47, 3, 1, 1, 1 }, // lantern, apple, lantern in hand
+    .{ 4, 47, 1, 1, 1, 1 }, // soda
+    .{ 0, 50, 8, 1, 1, 1 }, // sign, chests, thorns, mushrooms, firefly, cable
+    .{ 0, 51, 1, 3, 1, 3 }, // streetlamp
+    .{ 1, 51, 1, 2, 1, 2 }, // vending machine
+    .{ 2, 51, 1, 4, 1, 4 }, // power pole
+    .{ 3, 51, 3, 2, 3, 2 }, // car
 };
 
 test "sprites carry no baked ground shadows" {

@@ -1,4 +1,5 @@
 # a roll lasts 27 ticks at 2.5 px per tick, then the player idles
+pause
 tap roll
 step 1
 expect mode=roll dir=down frame=0

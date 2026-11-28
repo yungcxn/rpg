@@ -11,7 +11,15 @@ const Dir = art.Dir;
 const tile_px = art.tile_px;
 const hearts = 3;
 const hud_margin = 4;
-const max_dynamic = 8 + world_mod.max_pickups;
+const max_dynamic = 8 + world_mod.max_pickups + world_mod.max_things + max_fireflies;
+const max_fireflies = 8;
+// fireflies: out at night, drifting around their spots, px and radians per second
+const firefly_drift = [2]f32{ 14, 8 };
+const firefly_light_radius = 14;
+const firefly_color = 0x9c8a30;
+const lamp_light_radius = 60;
+const lamp_color = 0xffb060;
+const blink_ticks = 4;
 // the lantern in hand: top left of its cell from the player's top left per facing; down,
 // right and left draw it in front (its cell bottom below the player's feet), up behind
 const hand = std.enums.EnumArray(Dir, [2]f32).init(.{
@@ -46,7 +54,7 @@ comptime {
 // the "press E" bubble sits just above the princess's head
 const bubble_dy = 4;
 // screen sprites drawn last: hearts, the name plate and name, the box, its text, the arrow
-const max_ui = hearts + 2 + 2 * plate_max_cols + box_cols * box_rows +
+const max_ui = 2 * hearts + 2 + 2 * plate_max_cols + box_cols * box_rows +
     dialogue.cols * dialogue.rows + 1 + bag_box_cols * bag_box_rows +
     3 * (std.enums.values(items.Item).len + items.bag_slots) + 8;
 
@@ -114,10 +122,32 @@ pub fn sprites(
     var dyn: [max_dynamic]art.Sprite = undefined;
     var n_dyn: usize = 0;
     const me = game.player.sprite_at(game.draw_t);
-    dyn[n_dyn] = me;
-    n_dyn += 1;
-    if (held_lantern(game, me)) |s| {
+    // after a hit the player blinks
+    const shown = game.hurt_cool == 0 or game.hurt_cool / blink_ticks % 2 == 0;
+    if (shown) {
+        dyn[n_dyn] = me;
+        n_dyn += 1;
+        if (held_lantern(game, me)) |s| {
+            dyn[n_dyn] = s;
+            n_dyn += 1;
+        }
+    }
+    for (game.world.thing_pos, game.world.thing_kind, 0..) |p, k, i| {
+        const s = switch (k) {
+            .sign => art.sprite(p[0], p[1], art.things.sign, 1, 1),
+            .chest => art.sprite(p[0], p[1], if (game.used.isSet(i))
+                art.things.chest_open
+            else
+                art.things.chest, 1, 1),
+            .vending => art.sprite(p[0], p[1], art.things.vending, 1, 2),
+        };
+        if (!casts_in(s, cam, view)) continue;
         dyn[n_dyn] = s;
+        n_dyn += 1;
+    }
+    var flies: [max_fireflies][2]f32 = undefined;
+    for (fireflies(game, &flies)) |f| {
+        dyn[n_dyn] = art.sprite(f[0], f[1], art.things.firefly, 1, 1);
         n_dyn += 1;
     }
     for (game.world.pickup_pos, game.world.pickup_item, 0..) |p, it, i| {
@@ -172,15 +202,49 @@ pub fn sprites(
         out[n] = art.sprite(cam[0] + x, cam[1] + @mod(y, view[1]), art.props.sunflower, 1, 2);
         n += 1;
     }
+    // hearts from health in halves: full, half (over an empty one) or empty
     for (0..hearts) |i| {
         const x: f32 = @floatFromInt(hud_margin + i * (tile_px + 2));
-        out[n] = art.hud(x, hud_margin, art.heart_full);
+        const left = @as(i32, game.health) - @as(i32, @intCast(i * 2));
+        if (left == 1) {
+            out[n] = art.hud(x, hud_margin, art.heart_empty);
+            n += 1;
+        }
+        const c = if (left >= 2)
+            art.heart_full
+        else if (left == 1)
+            art.heart_half
+        else
+            art.heart_empty;
+        out[n] = art.hud(x, hud_margin, c);
         n += 1;
     }
     const slot_x: f32 = @floatFromInt(hud_margin + hearts * (tile_px + 2) + 4);
     n += slot(out[n..], slot_x, hud_margin, game.inventory.held, 0);
     if (game.bag_open) n += bag(out[n..], game, view);
     if (game.talk) |t| n += talk_box(out[n..], t, view, game.tick);
+    return out[0..n];
+}
+
+fn is_night(game: *const Game) bool {
+    const h = game.hour();
+    return h >= 20.5 or h < 5;
+}
+
+// where the fireflies are now (none by day); they fade out now and then
+fn fireflies(game: *const Game, out: *[max_fireflies][2]f32) [][2]f32 {
+    if (!is_night(game)) return out[0..0];
+    const t = (@as(f32, @floatFromInt(game.tick)) + game.draw_t) / Game.ticks_per_second;
+    var n: usize = 0;
+    for (game.world.fireflies[0..@min(game.world.fireflies.len, max_fireflies)], 0..) |a, i| {
+        const fi: f32 = @floatFromInt(i);
+        if (@sin(t * 1.3 + fi * 2.1) < -0.4) continue;
+        out[n] = .{
+            a[0] + @sin(t * 0.6 + fi * 1.7) * firefly_drift[0],
+            a[1] + @sin(t * 0.9 + fi * 2.3) * firefly_drift[1],
+        };
+        n += 1;
+    }
     return out[0..n];
 }
 
@@ -306,6 +370,27 @@ pub fn lights(
         const color = lighting.by_night(l.color, game.hour());
         out[0] = .{ .x = at[0], .y = at[1], .radius = l.radius, .color = color };
         n = 1;
+    }
+    for (game.world.lamps) |l| {
+        if (n == out.len) break;
+        const r = lamp_light_radius;
+        const near = l[0] > cam[0] - r and l[0] < cam[0] + view[0] + r and
+            l[1] > cam[1] - r and l[1] < cam[1] + view[1] + r;
+        if (!near) continue;
+        out[n] = .{
+            .x = l[0],
+            .y = l[1],
+            .radius = lamp_light_radius,
+            .color = lighting.by_night(lamp_color, game.hour()),
+        };
+        n += 1;
+    }
+    var flies: [max_fireflies][2]f32 = undefined;
+    for (fireflies(game, &flies)) |f| {
+        if (n == out.len) break;
+        const glow = firefly_color;
+        out[n] = .{ .x = f[0] + 1, .y = f[1] + 1, .radius = firefly_light_radius, .color = glow };
+        n += 1;
     }
     for (game.world.props) |prop| {
         if (n == out.len) break;
