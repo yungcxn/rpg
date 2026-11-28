@@ -2,12 +2,14 @@
 const std = @import("std");
 const engine = @import("engine");
 const art = @import("art.zig");
+const items = @import("items.zig");
 
 pub const w = 96;
 pub const h = 64;
 const tile_px = art.tile_px;
 const forest_band = 4;
-const max_props = 512;
+const max_props = 2048;
+pub const max_pickups = 32;
 
 pub const World = struct {
     // ground and overlay cell per tile, row major
@@ -17,6 +19,9 @@ pub const World = struct {
     props: []const art.Sprite,
     spawn: [2]f32,
     princess: [2]f32,
+    // items lying around, struct of arrays: top left of their tile, what they are
+    pickup_pos: []const [2]f32,
+    pickup_item: []const items.Item,
 
     pub fn map_image(self: *const World) engine.Renderer.Image {
         const flat: [*]const u32 = @ptrCast(&self.cells);
@@ -61,6 +66,9 @@ const Builder = struct {
     solid: [h][w]bool = @splat(@splat(false)),
     props: [max_props]art.Sprite = undefined,
     n_props: usize = 0,
+    pickup_tile: [max_pickups][2]i32 = undefined,
+    pickup_item: [max_pickups]items.Item = undefined,
+    n_pickups: usize = 0,
 
     fn require_free(b: *Builder, x: i32, y: i32) void {
         if (x < 0 or y < 0 or x >= w or y >= h) return;
@@ -161,24 +169,59 @@ const Builder = struct {
                 const col = slice_index(b.is(x - 1, y, .sand), b.is(x + 1, y, .sand));
                 return art.sand[row][col];
             },
-            .grass => {
-                const r = hash(@intCast(x), @intCast(y)) % 100;
-                if (r < 6) return art.ground.tall_grass;
-                if (r < 10) return art.ground.sprout;
-                if (r < 13) return art.ground.flowers[r % art.ground.flowers.len];
-                return art.ground.grass;
-            },
+            .grass => return art.ground.grass,
         }
     }
 
+    fn pickup(b: *Builder, x: i32, y: i32, it: items.Item) void {
+        if (b.n_pickups == max_pickups) @compileError("map: too many pickups");
+        b.require_free(x, y);
+        b.pickup_tile[b.n_pickups] = .{ x, y };
+        b.pickup_item[b.n_pickups] = it;
+        b.n_pickups += 1;
+    }
+
+    fn has_pickup(b: *const Builder, x: i32, y: i32) bool {
+        for (b.pickup_tile[0..b.n_pickups]) |t| if (t[0] == x and t[1] == y) return true;
+        return false;
+    }
+
+    // tall grass, sprouts and flowers on free grass tiles, as swaying sprites
+    fn decorate(b: *Builder) void {
+        for (0..h) |y| for (0..w) |x| {
+            if (b.kind[y][x] != .grass or b.solid[y][x] or b.over[y][x] != art.empty) continue;
+            if (b.has_pickup(@intCast(x), @intCast(y))) continue;
+            const r = hash(@intCast(x), @intCast(y)) % 100;
+            const c = if (r < 6)
+                art.decor.tall_grass
+            else if (r < 10)
+                art.decor.sprout
+            else if (r < 13)
+                art.decor.flowers[r % art.decor.flowers.len]
+            else
+                continue;
+            b.prop(@intCast(x), @intCast(y), c, 1, 1);
+            b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+        };
+    }
+
     fn finish(b: *Builder, spawn: [2]i32, princess: [2]i32) World {
+        b.decorate();
         var out: World = .{
             .cells = undefined,
             .solid = undefined,
             .props = undefined,
             .spawn = .{ tile_pos(spawn[0]), tile_pos(spawn[1]) },
             .princess = .{ tile_pos(princess[0]), tile_pos(princess[1]) },
+            .pickup_pos = undefined,
+            .pickup_item = undefined,
         };
+        var pos: [b.n_pickups][2]f32 = undefined;
+        for (&pos, b.pickup_tile[0..b.n_pickups]) |*p, t| p.* = .{ tile_pos(t[0]), tile_pos(t[1]) };
+        const pos_const = pos;
+        const item_const = b.pickup_item[0..b.n_pickups].*;
+        out.pickup_pos = &pos_const;
+        out.pickup_item = &item_const;
         for (0..h) |y| for (0..w) |x| {
             out.cells[y * w + x] = .{ b.ground_cell(@intCast(x), @intCast(y)), b.over[y][x] };
             out.solid[y * w + x] = b.solid[y][x];
@@ -204,8 +247,8 @@ pub fn bottom(s: art.Sprite) f32 {
     return s.y + @as(f32, @floatFromInt(@as(u32, size.h) * tile_px));
 }
 
-fn sort_by_bottom(comptime items: anytype) @TypeOf(items) {
-    var a = items;
+fn sort_by_bottom(comptime sprites: anytype) @TypeOf(sprites) {
+    var a = sprites;
     for (1..a.len) |i| {
         const v = a[i];
         var j = i;
@@ -258,6 +301,11 @@ fn build() World {
     const princess = [2]i32{ 46, 28 };
     b.require_free(princess[0], princess[1] + 1);
     b.set_solid(princess[0], princess[1] + 1);
+
+    // the lantern waits by the spawn, apples under the tree south of it
+    b.pickup(37, 30, .lantern);
+    b.pickup(36, 47, .apple);
+    b.pickup(39, 49, .apple);
 
     const spawn = [2]i32{ 40, 29 };
     b.require_free(spawn[0], spawn[1] + 1);

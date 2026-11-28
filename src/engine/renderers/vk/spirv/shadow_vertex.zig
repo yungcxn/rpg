@@ -9,6 +9,7 @@ const spv = std.spirv;
 const L = @import("layout.zig");
 const anim = @import("anim.zig");
 const pc = @import("push.zig").pc;
+const sun = @import("sun.zig");
 
 const sprites = @extern(*addrspace(.uniform) L.Sprites, .{
     .name = "sprites",
@@ -30,6 +31,10 @@ const origin_out = @extern(*addrspace(.output) @Vector(2, f32), .{
     .name = "origin",
     .decoration = .{ .location = 3 },
 });
+const feet_out = @extern(*addrspace(.output) f32, .{
+    .name = "feet",
+    .decoration = .{ .location = 4 },
+});
 
 export fn main() callconv(.spirv_vertex) void {
     const s = sprites.items[spv.instance_index - 1];
@@ -43,22 +48,13 @@ export fn main() callconv(.spirv_vertex) void {
     const phase: u32 = @intFromFloat(@abs(s.x + s.y) / L.tile_px);
     const uv: @Vector(2, f32) = .{ cx * w_px, cy * h_px };
 
-    const dx = pc.sun_shadow[0];
-    const dy = pc.sun_shadow[1];
-    const len = @sqrt(dx * dx + dy * dy);
-    // across: the shadow turned a quarter, pointing right (east) where it can
-    var ax: f32 = 1.0;
-    var ay: f32 = 0.0;
-    if (len > 0.01) {
-        const flip: f32 = if (dy > 0) -1.0 else 1.0;
-        ax = -dy / len * flip;
-        ay = dx / len * flip;
-    }
-    const u = uv[0] - w_px / 2.0;
-    const lift = h_px - uv[1];
+    const feet = [2]f32{ s.x + w_px / 2.0, s.y + h_px };
+    const flat = L.get(L.Size, "flat", s.size) != 0;
+    const lift = sun.cast_lift(h_px - uv[1], flat);
+    const at = sun.thrown(feet, uv[0] - w_px / 2.0, lift, pc.sun_shadow);
     const o = L.shadow_origin(pc.cam);
-    const x = s.x + w_px / 2.0 + u * ax + lift * dx - o[0];
-    const y = s.y + h_px + u * ay + lift * dy - o[1];
+    const x = at[0] - o[0];
+    const y = at[1] - o[1];
 
     const screen = L.get(L.Size, "screen", s.size) != 0;
     const present = L.get(L.Cell, "present", s.cell) != 0;
@@ -71,9 +67,11 @@ export fn main() callconv(.spirv_vertex) void {
     };
     uv_out.* = uv;
     origin_out.* = .{ s.x, s.y };
+    feet_out.* = feet[1];
     org_out.* = anim.origin(s.cell, w, h, pc.time, phase);
     quad_out.* = L.put(L.Quad, "w_px", w * L.tile_px) |
         L.put(L.Quad, "h_px", h * L.tile_px) |
         L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |
-        L.put(L.Quad, "sway", L.get(L.Cell, "sway", s.cell));
+        L.put(L.Quad, "sway", L.get(L.Cell, "sway", s.cell)) |
+        L.put(L.Quad, "flat", L.get(L.Size, "flat", s.size));
 }

@@ -62,8 +62,8 @@ pub const Draw = struct {
     // map quad + sprites
     instances: u32,
     push: *const L.Push,
-    // x and width in screen pixels, the height is the whole extent
-    viewport: [2]f32,
+    // the art's screen rect: x, y, w, h
+    viewport: [4]f32,
     clear: [4]f32,
     targets: Resources.Targets,
     shadow_img: c.VkImage,
@@ -127,7 +127,7 @@ pub fn record_command_buffer(
     const none = [4]f32{ 0, 0, 0, 0 };
     const shadow_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.shadow_view, none)};
     begin(cmd, shadow_extent, &shadow_attachments);
-    bind(cmd, draw.shadow, draw, .{ 0, L.shadow_w }, shadow_extent);
+    bind(cmd, draw.shadow, draw, .{ 0, 0, L.shadow_w, L.shadow_h });
     if (draw.instances > 1) c.vkCmdDraw(cmd, 6, draw.instances - 1, 0, 1);
     c.vkCmdEndRendering(cmd);
     to_sampled(cmd, draw.shadow_img);
@@ -141,7 +141,7 @@ pub fn record_command_buffer(
         attachment(t.gbuf.view, gbuf_clear),
     };
     begin(cmd, extent, &scene_attachments);
-    bind(cmd, draw.scene, draw, draw.viewport, extent);
+    bind(cmd, draw.scene, draw, draw.viewport);
     c.vkCmdDraw(cmd, 6, draw.instances, 0, 0);
     c.vkCmdEndRendering(cmd);
 
@@ -149,7 +149,7 @@ pub fn record_command_buffer(
     to_attachment(cmd, img);
     const light_attachments = [_]c.VkRenderingAttachmentInfo{attachment(img_view, draw.clear)};
     begin(cmd, extent, &light_attachments);
-    bind(cmd, draw.light, draw, draw.viewport, extent);
+    bind(cmd, draw.light, draw, draw.viewport);
     c.vkCmdDraw(cmd, 3, 1, 0, 0);
     c.vkCmdEndRendering(cmd);
 
@@ -228,26 +228,21 @@ fn begin(
     c.vkCmdBeginRendering(cmd, &info);
 }
 
-// pipeline, the viewport (x, width; the art viewport keeps side bars in the clear color),
+// pipeline, the viewport (x, y, w, h; outside it the bars keep the clear color),
 // descriptors, push constants
-fn bind(
-    cmd: c.VkCommandBuffer,
-    pass: Pass,
-    draw: Draw,
-    vp: [2]f32,
-    extent: c.VkExtent2D,
-) void {
+fn bind(cmd: c.VkCommandBuffer, pass: Pass, draw: Draw, vp: [4]f32) void {
     c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, pass.pipeline);
     const viewport = c.VkViewport{
         .x = vp[0],
-        .width = vp[1],
-        .height = @floatFromInt(extent.height),
+        .y = vp[1],
+        .width = vp[2],
+        .height = vp[3],
         .maxDepth = 1.0,
     };
     c.vkCmdSetViewport(cmd, 0, 1, &viewport);
     const scissor = c.VkRect2D{
-        .offset = .{ .x = @intFromFloat(@floor(vp[0])), .y = 0 },
-        .extent = .{ .width = @intFromFloat(@ceil(vp[1])), .height = extent.height },
+        .offset = .{ .x = @intFromFloat(vp[0]), .y = @intFromFloat(vp[1]) },
+        .extent = .{ .width = @intFromFloat(vp[2]), .height = @intFromFloat(vp[3]) },
     };
     c.vkCmdSetScissor(cmd, 0, 1, &scissor);
     c.vkCmdBindDescriptorSets(

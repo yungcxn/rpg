@@ -135,14 +135,20 @@ pub const Image = struct {
 pub const FrameUbo = struct {
     buf: Buffer,
     mapped: [*]u8,
+    // one frame's data, and the distance between frames: the data rounded up to the
+    // device's dynamic offset alignment (a bad offset loses the device)
+    size: u32,
     slot_bytes: u32,
 
     pub fn init(
         device: c.VkDevice,
         phys: c.VkPhysicalDevice,
-        slot_bytes: u32,
+        size: u32,
         frames: u32,
     ) ZVkError!FrameUbo {
+        var props: c.VkPhysicalDeviceProperties = undefined;
+        c.vkGetPhysicalDeviceProperties(phys, &props);
+        const slot_bytes = aligned_up(size, @intCast(props.limits.minUniformBufferOffsetAlignment));
         const buf = try Buffer.init(
             device,
             phys,
@@ -151,19 +157,37 @@ pub const FrameUbo = struct {
             c.VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | c.VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
         );
         errdefer buf.deinit(device);
-        return .{ .buf = buf, .mapped = try buf.map(device), .slot_bytes = slot_bytes };
+        const mapped = try buf.map(device);
+        return .{ .buf = buf, .mapped = mapped, .size = size, .slot_bytes = slot_bytes };
     }
 
     // copies as many items as fit into the slot of `frame_idx`, returns offset and count
     pub fn write(self: FrameUbo, frame_idx: u32, comptime T: type, items: []const T) [2]u32 {
-        const n = @min(items.len, self.slot_bytes / @sizeOf(T));
+        const n = @min(items.len, self.size / @sizeOf(T));
         const off = frame_idx * self.slot_bytes;
         const bytes = std.mem.sliceAsBytes(items[0..n]);
         @memcpy(self.mapped[off..][0..bytes.len], bytes);
         return .{ off, @intCast(n) };
     }
 
+    // raw bytes at an offset inside the frame's slot
+    pub fn write_at(self: FrameUbo, frame_idx: u32, offset: usize, bytes: []const u8) void {
+        std.debug.assert(offset + bytes.len <= self.size);
+        @memcpy(self.mapped[frame_idx * self.slot_bytes + offset ..][0..bytes.len], bytes);
+    }
+
     pub fn deinit(self: FrameUbo, device: c.VkDevice) void {
         self.buf.deinit(device);
     }
 };
+
+fn aligned_up(n: u32, alignment: u32) u32 {
+    const a = @max(alignment, 1);
+    return (n + a - 1) / a * a;
+}
+
+test "frame slots round up to the offset alignment" {
+    try std.testing.expectEqual(@as(u32, 576), aligned_up(528, 64));
+    try std.testing.expectEqual(@as(u32, 512), aligned_up(512, 64));
+    try std.testing.expectEqual(@as(u32, 528), aligned_up(528, 0));
+}

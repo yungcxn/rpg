@@ -408,3 +408,164 @@ open:
 - [ ] albedo target could go: with palette lock only, the light pass rebuilds colors from
   the gbuf index (one attachment and its bandwidth less)
 - [ ] a zig spir-v store checker in `agent/tools` if mistyped stores keep coming back
+
+## 2026-11-28 decisions: grass sprites, inventory, warm lantern, cloak; exe in root
+
+done:
+- user: the game binary installs to the repo root (`./rpg`), not zig-out/bin; ctl, the
+  play-test playbook and .gitignore follow
+- found: "tearing" is no swapchain tearing (fifo/vsync); the map grass sway shifts the top
+  half of every tile by 1 px in lock step and wraps it around the tile edge
+- decisions (user): tall grass, sprouts and flowers become sprites (clear background, sun
+  shadows, y sort with the player, sway per blade from the base); inventory with both
+  layers: key items as an EnumSet + held item, consumables in a small fixed SoA slot bag,
+  items an enum with a comptime table, world pickups comptime SoA + taken bitset; lantern
+  light only while the lantern is held, warm look by a per color warm palette table,
+  dithered by lantern strength; player outfit: traveler with a short hooded cloak, satchel
+  strap, boots
+- user asks: baked ground shadows in sprite art go (dynamic shadows replace them), the text
+  box must not clip and look nicer, checkers for tearing, shadow and grass bugs so the user
+  adjusts less
+open:
+- [ ] checkers: temporal flicker probe, baked shadow lint, wind math tests
+- [ ] remove baked ground shadows from sprite art
+- [ ] grass, sprouts, flowers as swaying sprites with shadows
+- [ ] text box: wrap, pages, nicer look
+- [ ] items + inventory + lantern pickup + warm lantern light
+- [ ] traveler cloak outfit for all player frames
+- [ ] taste check by the user (see previous entries), princess text, missing sprites,
+  plateau cliff shadows, albedo target removal, spir-v store checker
+
+## 2026-11-28 checkers, no baked shadows, grass sprites, smooth motion, text box
+
+done:
+- checkers: probe `flicker=` (% of pixels a b a over three probes at the same world spot,
+  camera moves undone, center box with the player left out) and `tests/live/motion.txt`
+  (standing in wind, walking, running, evening shadows); px `lint` reports baked ground
+  shadows, `unshadow` clears them, a px test keeps the sprite regions free of them;
+  `spirv/wind.zig` and `spirv/sun.zig` hold the wind and sun shadow math as pure functions
+  with cpu tests (no wrap, base fixed, a lean holds >= 6 ticks, shadows attached at the
+  feet, no self shadowing, steady across direction)
+- removed 1717 px of baked navy ground shadows from player, princess, sunflower, tree
+- self shadow bug: sprites shaded half of themselves (sun facing silhouettes landing on
+  their own camera facing pixels). the shadow map texel is now a key (height << 9 | feet
+  row), the max blend keeps the highest; receivers skip keys of their own feet row
+- grass: tall grass, sprouts, flowers are 1x1 swaying sprites (cut outs at row 46, flat
+  normal overrides), placed on free grass tiles; they throw shadows and y sort; the map
+  cell sway (top half shift with wrap: the "tearing") is gone; sway per column, wind
+  steps every 6 ticks (smooth gusts toggled rows tick by tick near the threshold)
+- judder: drawing blends player and camera between the last two ticks (`Game.draw_t`;
+  1 while paused so scripted frames show the exact state), test: even steps at 180 hz
+- fit: whole number scale (no uneven pixels), view 160..180 rows high, 4:3..21:9 wide,
+  bars around; viewport y in the push block (exactly 128 bytes, guarded)
+- text box: sentences wrapped at compile time into 30 col, 3 row pages; typing 1 letter
+  per 2 ticks, E finishes, next E turns; name plate; blinking next arrow; fixed width box
+  checked at compile time against the 4:3 view
+- exe in the repo root (`./rpg`)
+open:
+- [x] checkers: temporal flicker probe, baked shadow lint, wind math tests
+- [x] remove baked ground shadows from sprite art
+- [x] grass, sprouts, flowers as swaying sprites with shadows
+- [x] text box: wrap, pages, nicer look
+- [ ] items + inventory + lantern pickup + warm lantern light
+- [ ] traveler cloak outfit for all player frames
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker
+
+## 2026-11-28 items, inventory, lantern, warm light
+
+done:
+- `items.zig`: `Item` enum + comptime info table (name, icon, kind, stack, light); the
+  inventory: key items in an EnumSet + held item, consumables in an 8 slot SoA bag
+  (item, count, len) with stacking, adds are all or nothing (a partial add would let a
+  pickup hand out items twice); tests
+- world pickups: comptime SoA (`pickup_pos`, `pickup_item`), the sim keeps a `taken`
+  bitset; the lantern lies by the spawn, two apples south (apples have no use yet)
+- keys: E picks up what lies under or in front of you (before talking), Q cycles the held
+  key item (or empty hands), I/Tab opens the bag (the world waits); ctl `give <item> [n]`,
+  state `hand=` `bag=`
+- art (px): lantern, apple, lantern in hand, slot frame (row 47, flat normals)
+- scene: pickups as y sorted sprites, the lantern drawn at the hand per facing (in front
+  except facing up), its light only while held and from the hand; hud slot with the held
+  item; the bag panel (key items row, stacks with counts)
+- warm light: per color warm table (`palette.warm`, 4 bits each in a 16 byte block after
+  the lights ubo); warm point lights (lantern, sunflower glows) turn up to half of the lit
+  pixels to their warm color by a 4x4 bayer dither, fading with the light's falloff;
+  sunflower glows now night only (they stippled orange halos at noon)
+- found by validation, fixed: a uniform block array member needs 16 byte alignment; the
+  per frame ubo slots must be multiples of minUniformBufferOffsetAlignment (528 byte slots
+  lost the device). slots now round up to the device limit (`mem.FrameUbo`)
+- incident: after that device loss a stuck screenshot (`import`) held X and every new
+  vulkan app hung; killing it fixed it, nothing else was affected. screenshots now run
+  under a timeout
+- tests: items scenario, light_fx checks the lantern put away darkens the center (-0.285)
+open:
+- [x] items + inventory + lantern pickup + warm lantern light
+- [ ] traveler cloak outfit for all player frames
+- [ ] apple use (health), more items
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker
+
+## 2026-11-28 cloak proposal
+
+done:
+- traveler outfit drafted on the four idle poses (front, back, right, left): green hooded
+  cloak to the knees with a dark hem, satchel strap, brown boots; parked in sheet rows
+  48-49 (cells 0..3, not used in game), preview /tmp/cloak_proposal.png
+why:
+- an outfit is taste: the user approves the four poses before 56 frames get redrawn
+open:
+- [ ] cloak: user approval, then walk (24), idle (5) and roll (27) frames; left walk
+  frames are drawn separately in the sheet (not mirrored)
+- [ ] apple use (health), more items
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker
+
+## 2026-11-28 user asks: foot shadow bug, grass flat on the ground, sound effects
+
+done:
+- user: shadows still glitch at the feet; grass draws over the player, it is meant to lie
+  flat on the ground (the player is never behind it), shading to match; sound effects that
+  fit the 8/16 bit look, made in code, no audio files
+- decision (user): audio out through ALSA loaded at runtime (dlopen libasound.so.2, no
+  headers or link dependency, silent if missing), a small mixer thread; sounds are
+  synthesized in code (pulse, triangle, noise, envelopes, slides)
+open:
+- [ ] foot shadow glitch
+- [ ] grass as flat ground decals: always behind sprites, receive light like the ground,
+  short shadows
+- [ ] sound effects: synth, mixer, alsa output, sim events (steps, roll, pickup, talk,
+  bag, item switch)
+- [ ] cloak: user approval, then all player frames
+- [ ] apple use (health), more items
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker
+
+## 2026-11-28 grass on the ground, foot shading, sound effects
+
+done:
+- grass, sprouts, flowers are flat ground sprites (`Size.flat`): drawn before everything
+  standing (the player is never behind grass), lit like the ground (lift 0), and they throw
+  shadows from 0.15 of their height (`sun.cast_lift`): too low to shade anything standing
+- foot bug: the sun facing term used the bevel normal's up/down part; a standing sprite's
+  bottom edge points down, so every pair of shoes stepped one ramp darker. only the sideways
+  part counts now (`sun.facing`, tested); grass shadows on the feet came from the tall tufts
+  (fixed by the flat grass)
+- sound: `engine/audio/synth.zig` chip voices (pulse with duty, triangle, nes style 15 bit
+  noise; 16 volume steps, 8 bit deep samples, 22050 hz) rendered at comptime;
+  `Mixer.zig` 8 voices; `Audio.zig` alsa via dlopen, mixer thread, lock free queue, silent
+  without alsa; `game/sfx.zig` steps, roll, pickup arpeggio, talk blips, page, bag
+  open/close, item switch; the sim marks sounds per tick (`Game.sounds`, tested), the loop
+  plays them. verified by recording the sink monitor (kb/audio.md)
+- user: use open sources (gba/snes sprite and sound references) for inspiration: real game
+  assets are copyrighted, so only techniques and proportions, nothing copied
+open:
+- [x] foot shadow glitch
+- [x] grass as flat ground decals
+- [x] sound effects
+- [ ] research: gba/snes sprite conventions and sound design (sfxr style presets), feed the
+  pixel-art playbook, a sound playbook, the sfx table and the cloak redraw
+- [ ] cloak: user approval, then all player frames
+- [ ] apple use (health), more items
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker

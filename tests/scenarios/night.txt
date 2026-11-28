@@ -6,6 +6,7 @@ hold left
 step 150
 release
 expect hour>18.6 mode=walk dir=left
+give lantern
 clock 21
 tp 47 15
 hold right

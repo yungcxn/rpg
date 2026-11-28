@@ -6,6 +6,8 @@ clock 12
 step 5
 probe
 expect palette=100.00 luma>0.5 gpu_ms<2
+# the lantern in hand lights the player at night
+give lantern
 clock 0
 step 5
 probe

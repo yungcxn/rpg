@@ -1,5 +1,7 @@
 pub const Renderer = @import("Renderer.zig");
 pub const Ctl = @import("Ctl.zig");
+pub const Audio = @import("audio/Audio.zig");
+pub const synth = @import("audio/synth.zig");
 pub const args = @import("args.zig");
 pub const env = @import("util/env.zig");
 pub const io = @import("util/io.zig");
@@ -7,8 +9,15 @@ pub const io = @import("util/io.zig");
 test {
     _ = Renderer;
     _ = Ctl;
+    _ = Audio;
+    _ = synth;
+    _ = @import("audio/Mixer.zig");
     _ = args;
     _ = @import("frame_stats.zig");
+    _ = @import("renderers/vk/spirv/sun.zig");
+    _ = @import("renderers/vk/spirv/wind.zig");
+    _ = @import("renderers/vk/spirv/layout.zig");
+    _ = @import("renderers/vk/mem.zig");
     _ = @import("util/hack.zig");
     _ = @import("util/fct.zig");
 }

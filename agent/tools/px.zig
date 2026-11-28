@@ -3,7 +3,10 @@
 //   get <tx> <ty> <w> <h>            print tiles as a glyph grid (legend in the header)
 //   put <tx> <ty> <grid>             write a grid into the sheet at a tile corner
 //   view <area> <out.png> [scale] [repeat]   preview: scaled (4), repeated n x n (1)
-//   lint <area>                      orphan pixels and color use
+//   lint <area> [cell_w cell_h]      orphan pixels, color use, baked ground shadows (in
+//                                    sprites of cell_w x cell_h tiles, default 1x2)
+//   unshadow <tx> <ty> <w> <h> <cell_w> <cell_h>
+//                                    clear the baked ground shadows of those sprites
 //   turn <grid> <r90|r180|r270|flip> print the grid turned clockwise or mirrored
 //   synth <grid> <seed> <src tx ty w h>...
 //                                    print the grid with every `?` filled in the style of
@@ -145,6 +148,63 @@ pub fn orphans(g: Grid, out: []usize) usize {
             if (n < out.len) out[n] = y * g.w + x;
             n += 1;
         }
+    };
+    return n;
+}
+
+const navy = 3;
+// rows at the bottom of a sprite where a baked ground shadow sits
+const ground_rows = 5;
+
+// baked ground shadows in sprites of `cw` x `ch` px: navy areas (8 connected) that touch a
+// clear pixel and reach into the sprite's bottom rows; marks them in `mask` (grid sized),
+// returns the count. navy enclosed by other colors (bark shading) stays
+pub fn ground_shadows(gpa: std.mem.Allocator, g: Grid, cw: usize, ch: usize, mask: []bool) !usize {
+    @memset(mask, false);
+    const seen = try gpa.alloc(bool, g.px.len);
+    defer gpa.free(seen);
+    @memset(seen, false);
+    const pending = try gpa.alloc(usize, g.px.len);
+    defer gpa.free(pending);
+    const area = try gpa.alloc(usize, g.px.len);
+    defer gpa.free(area);
+    var n: usize = 0;
+    for (0..g.h) |y| for (0..g.w) |x| {
+        const start = y * g.w + x;
+        if (seen[start] or g.px[start] != navy) continue;
+        // the sprite this pixel belongs to
+        const x0 = x / cw * cw;
+        const y0 = y / ch * ch;
+        var top: usize = 1;
+        pending[0] = start;
+        seen[start] = true;
+        var len: usize = 0;
+        var touches_clear = false;
+        var lowest: usize = 0;
+        while (top > 0) {
+            top -= 1;
+            const i = pending[top];
+            area[len] = i;
+            len += 1;
+            const px = i % g.w;
+            const py = i / g.w;
+            lowest = @max(lowest, py - y0);
+            for (0..3) |dy| for (0..3) |dx| {
+                if (dx == 1 and dy == 1) continue;
+                if (px + dx < x0 + 1 or py + dy < y0 + 1) continue;
+                if (px + dx > x0 + cw or py + dy > y0 + ch) continue;
+                const q = (py + dy - 1) * g.w + px + dx - 1;
+                if (g.px[q] == 0 and (dx == 1 or dy == 1)) touches_clear = true;
+                if (g.px[q] == navy and !seen[q]) {
+                    seen[q] = true;
+                    pending[top] = q;
+                    top += 1;
+                }
+            };
+        }
+        if (!touches_clear or lowest + ground_rows < ch) continue;
+        for (area[0..len]) |i| mask[i] = true;
+        n += len;
     };
     return n;
 }
@@ -344,7 +404,23 @@ pub fn main(init: std.process.Init) !void {
         try cwd.writeFile(io, .{ .sub_path = rest[0], .data = try png.encode(arena, p) });
         try out.print("wrote {s} {d}x{d}\n", .{ rest[0], p.w, p.h });
     } else if (std.mem.eql(u8, cmd, "lint")) {
-        try lint(out, try c.area(a, &rest));
+        const g = try c.area(a, &rest);
+        const cw = if (rest.len > 0) try num(rest[0]) * tile_px else tile_px;
+        const ch = if (rest.len > 1) try num(rest[1]) * tile_px else 2 * tile_px;
+        try lint(arena, out, g, cw, ch);
+    } else if (std.mem.eql(u8, cmd, "unshadow")) {
+        if (a.len != 6) return usage(out);
+        const r = try rect_arg(a);
+        const g = try read(arena, c.img, r);
+        const mask = try arena.alloc(bool, g.px.len);
+        const cw = try num(a[4]) * tile_px;
+        const n = try ground_shadows(arena, g, cw, try num(a[5]) * tile_px, mask);
+        for (g.px, mask) |*p, m| if (m) {
+            p.* = 0;
+        };
+        try write(c.img, r.x, r.y, g);
+        try save(io, arena, c.img);
+        try out.print("cleared {d} ground shadow px\n", .{n});
     } else if (std.mem.eql(u8, cmd, "turn")) {
         if (a.len != 2) return usage(out);
         const t = std.meta.stringToEnum(Turn, a[1]) orelse return usage(out);
@@ -367,7 +443,7 @@ fn save(io: std.Io, gpa: std.mem.Allocator, img: png.Rgba) !void {
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = sheet_path, .data = data });
 }
 
-fn lint(out: *std.Io.Writer, g: Grid) !void {
+fn lint(gpa: std.mem.Allocator, out: *std.Io.Writer, g: Grid, cw: usize, ch: usize) !void {
     var listed: [max_orphans_listed]usize = undefined;
     const n = orphans(g, &listed);
     try out.print("orphans {d}", .{n});
@@ -376,7 +452,11 @@ fn lint(out: *std.Io.Writer, g: Grid) !void {
     var count: [glyphs.len]usize = @splat(0);
     for (g.px) |p| count[p] += 1;
     for (count, 0..) |c, i| if (c > 0) try out.print(" {c}={d}", .{ glyphs[i], c });
-    try out.writeByte('\n');
+    const mask = try gpa.alloc(bool, g.px.len);
+    defer gpa.free(mask);
+    const fits = g.w % cw == 0 and g.h % ch == 0;
+    const shadows = if (fits) try ground_shadows(gpa, g, cw, ch, mask) else 0;
+    try out.print("\nground shadow px {d}\n", .{shadows});
 }
 
 fn usage(out: *std.Io.Writer) !void {
@@ -401,6 +481,55 @@ test "parse ignores spaces and comments, rejects ragged rows" {
     try std.testing.expectError(error.RaggedGrid, parse(gpa, "kk\nk\n", &line));
     try std.testing.expectEqual(@as(usize, 2), line);
     try std.testing.expectError(error.BadGlyph, parse(gpa, "kZ\n", &line));
+}
+
+test "ground shadows: navy touching clear at the bottom goes, enclosed navy stays" {
+    const gpa = std.testing.allocator;
+    var line: usize = 0;
+    // a 6x8 sprite: bark with an enclosed navy pixel, a navy blob at the feet
+    const g = try parse(gpa,
+        \\..kk..
+        \\.kuuk.
+        \\.kunk.
+        \\.kuuk.
+        \\.kuuk.
+        \\.kuuk.
+        \\nkkkkn
+        \\.nnnn.
+    , &line);
+    defer gpa.free(g.px);
+    var mask: [6 * 8]bool = undefined;
+    try std.testing.expectEqual(@as(usize, 6), try ground_shadows(gpa, g, 6, 8, &mask));
+    try std.testing.expect(!mask[2 * 6 + 3]);
+    try std.testing.expect(mask[7 * 6 + 1] and mask[6 * 6]);
+}
+
+// sprite regions of `src/game/art.zig` (tx, ty, w, h, sprite w, sprite h in tiles); keep in
+// sync when sprites are added: dynamic sun shadows replace painted ones
+const sprite_regions = [_][6]usize{
+    .{ 0, 33, 4, 2, 1, 2 }, // princess
+    .{ 0, 35, 5, 2, 1, 2 }, // player idle
+    .{ 0, 37, 24, 2, 1, 2 }, // player walk
+    .{ 0, 39, 36, 2, 1, 2 }, // player rolls
+    .{ 0, 11, 3, 2, 1, 2 }, // sunflower
+    .{ 4, 11, 4, 4, 2, 4 }, // tree, forest
+    .{ 0, 46, 5, 1, 1, 1 }, // grass tufts, sprout, flowers
+    .{ 0, 47, 3, 1, 1, 1 }, // lantern, apple, lantern in hand
+};
+
+test "sprites carry no baked ground shadows" {
+    const gpa = std.testing.allocator;
+    const img = try png.decode(gpa, @embedFile("sheet_png"));
+    defer gpa.free(img.px);
+    for (sprite_regions) |r| {
+        const g = try read(gpa, img, tiles(r[0], r[1], r[2], r[3]));
+        defer gpa.free(g.px);
+        const mask = try gpa.alloc(bool, g.px.len);
+        defer gpa.free(mask);
+        const n = try ground_shadows(gpa, g, r[4] * tile_px, r[5] * tile_px, mask);
+        if (n != 0) std.debug.print("baked shadow at tiles {d},{d}: {d} px\n", .{ r[0], r[1], n });
+        try std.testing.expectEqual(@as(usize, 0), n);
+    }
 }
 
 test "orphans: a lone pixel counts, a diagonal pair does not" {

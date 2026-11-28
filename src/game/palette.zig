@@ -60,5 +60,12 @@ pub const ramps = [16]Ramp{
     .{ .down = .sky, .up = .snow },
 };
 
+// how each color looks in warm (lantern) light: its warm neighbour, reddish to yellowish.
+// indexed by `Color`; lit pixels dither toward it by the warm light's share
+pub const warm = [16]Color{
+    .clear,  .wine,  .rust, .wine,   .orange, .orange, .rust, .sand,
+    .orange, .peach, .wine, .purple, .peach,  .peach,  .sand, .peach,
+};
+
 // colors that shine in glowing cells (sunflower heads, water sparkles) regardless of light
 pub const glowing = [_]Color{ .sand, .orange, .snow };
