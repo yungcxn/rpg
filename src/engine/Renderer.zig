@@ -167,6 +167,13 @@ pub fn take_probe(self: *@This()) ?Stats {
     return self.backend.take_probe();
 }
 
+pub const Frame_pixels = struct { bgra: []const u8, w: u32, h: u32 };
+
+// the frame the last probe copied back, for screenshots without the window manager
+pub fn last_frame(self: *const @This()) Frame_pixels {
+    return self.backend.last_frame();
+}
+
 // smoothed gpu time of one frame in milliseconds
 pub fn gpu_frame_ms(self: *const @This()) f32 {
     return self.backend.gpu_frame_ms();

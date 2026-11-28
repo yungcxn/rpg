@@ -11,9 +11,19 @@ zig run agent/tools/ctl.zig -- --launch --float @tests/scenarios/tour.txt
 zig run agent/tools/ctl.zig -- --launch --float @tests/live/look.txt
 ```
 
-Starts the game with its own socket and log, floats it on i3, runs the commands, quits, and
-prints `live: failed= exit_ok= validation= log=`; exit 1 on any problem. Use the manual steps
+Starts the game with its own socket and log, runs the commands, quits, and prints
+`live: failed= exit_ok= validation= log=`; exit 1 on any problem. Use the manual steps
 below only for interactive sessions.
+
+Test windows never take the user's focus (the user asked, 2026-11-29). `--float` runs the
+game in the background: titled `rpg-test` (the user's `RPG` window rules stay out of it),
+moved to the hidden i3 workspace `rpg-tests`, focus handed back to the window that had it
+(i3 mark `rpg-prev`). It keeps rendering there, so probes work. Add `--visible` only when
+the user wants to watch (floats it centered on screen). Pictures without a visible window:
+`probe` then `shot /tmp/x.ppm` (the probed frame, binary ppm, window size); never `import`
+or screen grabs. A short focus flash at window map time is left; the i3 lines
+`no_focus [title="^rpg-test$"]` and `for_window [title="^rpg-test$"] move container to
+workspace rpg-tests` in the user's i3 config would remove it (only with the user's ok).
 
 ## 1. start, visible for the user, floating on i3
 

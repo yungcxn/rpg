@@ -12,8 +12,10 @@ const R = engine.Renderer;
 
 const Options = struct {
     ctl: []const u8 = "",
+    // the window title (test runs use their own, so window rules can keep them out of the way)
+    title: []const u8 = "RPG",
 };
-const usage = "usage: rpg [--ctl <socket path>]";
+const usage = "usage: rpg [--ctl <socket path>] [--title <window title>]";
 
 const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
 const max_catchup_ticks = 5;
@@ -23,6 +25,20 @@ var light_buf: [R.max_lights]art.Light = undefined;
 
 fn remote_view(game: *const Game, view: [2]f32) control.View {
     return .{ .cam = scene.camera(scene.focus(game), view), .view = view };
+}
+
+// a frame of bgra rows as a binary ppm (p6, rgb)
+fn write_ppm(io: std.Io, path: []const u8, f: R.Frame_pixels) !void {
+    const file = try std.Io.Dir.cwd().createFile(io, path, .{});
+    defer file.close(io);
+    var buf: [64 * 1024]u8 = undefined;
+    var w = file.writer(io, &buf);
+    try w.interface.print("P6\n{d} {d}\n255\n", .{ f.w, f.h });
+    var i: usize = 0;
+    while (i + 4 <= f.bgra.len) : (i += 4) {
+        try w.interface.writeAll(&.{ f.bgra[i + 2], f.bgra[i + 1], f.bgra[i] });
+    }
+    try w.interface.flush();
 }
 
 fn crash(err: anyerror) noreturn {
@@ -42,7 +58,7 @@ pub fn main(init: std.process.Init) !void {
     };
 
     var renderer = R.init(.{
-        .title = "RPG",
+        .title = try arena.dupeSentinel(u8, opts.title, 0),
         .sheet = art.sheet,
         .material = art.material,
         .map = world.overworld.map_image(),
@@ -112,6 +128,13 @@ pub fn main(init: std.process.Init) !void {
             .wind = remote.fx.wind,
         }) catch |err| crash(err);
         if (renderer.take_probe()) |stats| if (ctl) |*c| {
+            if (remote.shot_len > 0) {
+                const path = remote.shot_path[0..remote.shot_len];
+                remote.shot_len = 0;
+                write_ppm(init.io, path, renderer.last_frame()) catch |err| {
+                    std.log.err("shot {s}: {s}", .{ path, @errorName(err) });
+                };
+            }
             c.reply(remote.probed(stats, renderer.gpu_frame_ms()));
         };
     }

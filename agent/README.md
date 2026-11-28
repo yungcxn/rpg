@@ -85,15 +85,24 @@ All must pass before a task is done:
 - ctl: `zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...` talks to
   `rpg --ctl <socket>`, one reply line per command, `@file` plays a scenario file, exit 1 on
   any `fail`/`err` reply. `ctl --launch [--float] [--arg <game arg>]... <cmd|@file>...`
-  starts the game itself, runs the commands, quits and checks exit code and validation log
-  (see `playbooks/play-test.md`)
+  starts the game itself, runs the commands, quits and checks exit code and validation log.
+  `--float` runs it in the background (hidden i3 workspace, focus stays with the user),
+  `--visible` shows it; `shot <path>` saves the last probed frame as ppm (see
+  `playbooks/play-test.md`)
 
-- px: `zig build px -- get|put|view|lint|turn|synth ...` pixel art on `assets/sheet.png`
+- px: `zig build px -- get|put|view|lint|turn|shape|synth ...` pixel art on `assets/sheet.png`;
+  `shape <spec>` renders shape specs (`agent/art/*.txt`: material, pattern, facing, rect /
+  poly / ellipse) shaded from the user's material ramps by normal, with outline and seams
   through glyph grids, previews, orphan lint, style synth from the user's tiles (see
   `playbooks/pixel-art.md`). Built by `build.zig` because it shares `tools/png.zig` and
   the palette; its tests run in `zig build test`.
 
 Test a tool: `zig test agent/tools/<tool>.zig`
+
+## status
+
+- `open.md`: what is still open (read at task start, edit in place).
+- `worklog.md`: append only history; `worklog-archive/` older months.
 
 ## kb
 

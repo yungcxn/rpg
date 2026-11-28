@@ -49,6 +49,8 @@ probe_buf: ?mem.Buffer = null,
 probe_bytes: usize = 0,
 prev_pixels: []u8 = &.{},
 prev2_pixels: []u8 = &.{},
+// size of the last probed frame
+prev_size: [2]u32 = .{ 0, 0 },
 // screen px offset of the camera at the last two probes, to undo scrolling for flicker
 prev_cam: [2]f32 = .{ 0, 0 },
 prev2_cam: [2]f32 = .{ 0, 0 },
@@ -204,6 +206,11 @@ pub fn take_probe(self: *@This()) ?frame_stats.Stats {
     return self.probe_stats;
 }
 
+// the last probed frame: bgra rows, width, height (empty before the first probe)
+pub fn last_frame(self: *const @This()) Renderer.Frame_pixels {
+    return .{ .bgra = self.prev_pixels, .w = self.prev_size[0], .h = self.prev_size[1] };
+}
+
 pub fn gpu_frame_ms(self: *const @This()) f32 {
     return self.gpu_ms;
 }
@@ -258,6 +265,7 @@ fn finish_probe(self: *@This(), size: [2]u32, palette: *const [16]u32, cam: [2]f
         std.mem.swap([]u8, &self.prev_pixels, &self.prev2_pixels);
     }
     @memcpy(self.prev_pixels, pixels);
+    self.prev_size = size;
     self.probe_wanted = false;
 }
 

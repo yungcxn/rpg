@@ -5,7 +5,19 @@ the agent's grid drawn props amateur next to their own art. Pick one pipeline (t
 decides: cloud options send the user's art to a third party), then refine this playbook
 with real results.
 
-## options, ranked for this project
+## chosen (user, 2026-11-28): local, `px shape`
+
+The local option is built into px (zig, shares palette, lint, previews; aseprite stays for
+manual touch ups). Write a spec in `agent/art/<name>.txt` (`size W H`, then parts in draw
+order: `<material> <pattern> <facing> rect|poly|ellipse ...`), render with
+`zig build px -- shape agent/art/<name>.txt > /tmp/x.txt`, look with `view`, iterate, `put`.
+Ramps (dark to light) come from the user's art (foliage n g l s, bark/earth n w u o); a
+per material bias sets where the base color sits. Patterns: shingles, planks, bricks,
+stones, leaves, noise. Shade by facing (top, front, left, right, slopes, dome), not by edge
+distance. Next: richer textures from the user's patches (synth), selective outline, more
+lint (pillow test, banding, color caps).
+
+## options researched
 
 1. PixelLab api / hosted mcp (cloud, needs the user's ok: their privacy policy says input
    and output images may be stored). `create_1_direction_object` takes up to 8 style

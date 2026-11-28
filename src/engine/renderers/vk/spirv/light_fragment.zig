@@ -51,6 +51,7 @@ const cloud_cover = 0.66;
 const ticks_per_second = 60.0;
 // light band edges on the ground get a 2x2 ordered dither of this size
 const band_dither = 0.05;
+const lit_extra_min = 0.02;
 // warm lights (red over blue: lantern, glows) turn the colors they light toward their warm
 // counterparts, dithered 4x4: up to half the pixels where a warm light is at full strength,
 // fewer toward its edge, so the base and the warm color blend
@@ -283,7 +284,10 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const p = gbuf.center_of(g, world_at(fc[0], fc[1]));
             var light = light_at(p, normal, gbuf.get("height", bits), lift);
             if (gbuf.get("emissive", bits) != 0) light = @max(light, @as(Rgb, @splat(1.0)));
-            const dither = if (lift == 0) bayer2(p) * band_dither else 0.0;
+            // stipple only light band edges: where a light or the sun adds to the sky; plain
+            // night sky light near a ramp step stippled the whole ground
+            const lit_extra = luma(light) - luma(rgb_of(pc.ambient)) > lit_extra_min;
+            const dither = if (lift == 0 and lit_extra) bayer2(p) * band_dither else 0.0;
             var lit = ramp(index, ramp_steps(luma(light) + dither));
             if (warm_strength(p, lift) * warm_max > bayer4_at(p)) lit = warm_of(lit);
             rgb = rgb_of(pc.palette[lit]);

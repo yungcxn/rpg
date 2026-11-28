@@ -23,6 +23,6 @@ expect diff>0.2 palette=100.00
 tp 37 27
 step 5
 probe
-# a streetlamp left of this view since 2026-11-28 lights the edge too: 0.239 measured,
-# the old bug added ~0.035 on top
-expect edge<0.255
+# a streetlamp left of this view since 2026-11-28 lights the edge too: 0.255 measured since
+# the night ground stopped stippling (2026-11-29), the old bug added ~0.035 on top
+expect edge<0.27
