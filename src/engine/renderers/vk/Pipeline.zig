@@ -12,14 +12,16 @@ pipeline_layout: c.VkPipelineLayout,
 pipeline: c.VkPipeline,
 device: c.VkDevice,
 
-// `blend`: premultiplied alpha over the attachments, else plain writes
+pub const Blend = enum { none, premultiplied, max };
+
+// `blend`: plain writes, premultiplied alpha over the attachments, or the larger value
 pub fn init(
     device: c.VkDevice,
     formats: []const c.VkFormat,
     set_layout: c.VkDescriptorSetLayout,
     vert_spv: []const u8,
     frag_spv: []const u8,
-    blend: bool,
+    blend: Blend,
 ) ZVkError!@This() {
     const vert_module = try create_shader_mod(device, vert_spv);
     defer c.vkDestroyShaderModule(device, vert_module, null);
@@ -101,14 +103,14 @@ pub fn init(
             c.VK_COLOR_COMPONENT_G_BIT |
             c.VK_COLOR_COMPONENT_B_BIT |
             c.VK_COLOR_COMPONENT_A_BIT,
-        .blendEnable = if (blend) c.VK_TRUE else c.VK_FALSE,
-        // premultiplied alpha from the filtered fragment shader
+        .blendEnable = if (blend == .none) c.VK_FALSE else c.VK_TRUE,
+        // premultiplied alpha, 0 or 1: clear art pixels keep what is below
         .srcColorBlendFactor = c.VK_BLEND_FACTOR_ONE,
         .dstColorBlendFactor = c.VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,
-        .colorBlendOp = c.VK_BLEND_OP_ADD,
+        .colorBlendOp = if (blend == .max) c.VK_BLEND_OP_MAX else c.VK_BLEND_OP_ADD,
         .srcAlphaBlendFactor = c.VK_BLEND_FACTOR_ONE,
         .dstAlphaBlendFactor = c.VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,
-        .alphaBlendOp = c.VK_BLEND_OP_ADD,
+        .alphaBlendOp = if (blend == .max) c.VK_BLEND_OP_MAX else c.VK_BLEND_OP_ADD,
     };
 
     const blend_attachments: [max_attachments]c.VkPipelineColorBlendAttachmentState =

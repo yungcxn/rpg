@@ -12,10 +12,8 @@ const R = engine.Renderer;
 
 const Options = struct {
     ctl: []const u8 = "",
-    // light blends freely instead of snapping shaded pixels to the palette
-    freeblend: bool = false,
 };
-const usage = "usage: rpg [--ctl <socket path>] [--freeblend]";
+const usage = "usage: rpg [--ctl <socket path>]";
 
 const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
 const max_catchup_ticks = 5;
@@ -48,7 +46,6 @@ pub fn main(init: std.process.Init) !void {
         .sheet = art.sheet,
         .material = art.material,
         .map = world.overworld.map_image(),
-        .palette_lock = !opts.freeblend,
     }) catch |err| crash(err);
 
     var ctl: ?engine.Ctl = null;

@@ -20,6 +20,9 @@ pub const Sprite = layout.Sprite;
 pub const Light = layout.Light;
 pub const Ramp = layout.Ramp;
 pub const max_lights = layout.max_lights;
+// sun shadows: sprites up to this far outside the view (x, y) may still shadow into it
+pub const cast_reach = layout.cast_reach;
+pub const max_sun_shadow = layout.max_sun_shadow;
 
 // sheet: `w` in u32 texels of 8 pixels (4 bit palette indices each), `h` in pixels.
 // map: `w`, `h` in tiles, two `Cell`s per tile (ground, overlay).
@@ -40,8 +43,6 @@ pub const Config = struct {
     view_h: u32 = 180,
     // widest aspect shown, wider windows get side bars
     max_aspect: [2]u32 = .{ 21, 9 },
-    // shaded pixels snap to the nearest palette color, off: light blends freely
-    palette_lock: bool = true,
 };
 
 pub const Frame = struct {
@@ -49,7 +50,7 @@ pub const Frame = struct {
     cam: [2]f32,
     time: u32,
     palette: *const [16]u32,
-    // per palette index its darker and lighter neighbour, used by palette lock lighting
+    // per palette index its darker and lighter neighbour: light moves colors along these
     ramps: *const [16]Ramp,
     // palette indices that glow in glowing cells (bit i = index i)
     glow: u16 = 0,

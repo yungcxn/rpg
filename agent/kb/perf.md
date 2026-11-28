@@ -52,3 +52,8 @@ edges, lock samples one). 1280x720 normal scene: 0.05-0.12 ms.
 - morning near the tree and sunflowers: gpu 0.17 ms with sun shadows off, 0.30-0.37 ms with
   sun shadows and clouds (64 step march per screen pixel); night 0.05-0.12 ms (no sun)
 - no stress run: a heavy one crashed the user's system, measure plain scenes only
+
+## 2026-11-28 sun shadow map instead of the march (1280x720, rtx 3070 ti, no load)
+
+- day frames 0.08-0.10 ms (was 0.30-0.37 ms with the 64 step march), night unchanged
+  0.05-0.08 ms; the shadow pass draws the sprite quads once more into a 740x308 r8 map

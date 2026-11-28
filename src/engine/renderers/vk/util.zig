@@ -165,6 +165,7 @@ pub fn draw_frame(
     sync: *Sync,
     swap_chain_data: *SwapChain.Data,
     command: Command,
+    shadow: Command.Pass,
     scene: Command.Pass,
     light: Command.Pass,
     queue: Queue,
@@ -214,6 +215,7 @@ pub fn draw_frame(
     const light_slot = res.lights.write(frame_idx, L.Light, lights);
     push.light_count = light_slot[1];
     try command.record_command_buffer(frame_idx, img, img_view, swap_chain_data.extent, .{
+        .shadow = shadow,
         .scene = scene,
         .light = light,
         .set = res.set,
@@ -226,6 +228,8 @@ pub fn draw_frame(
         .query_first = frame_idx * 2,
         .readback = readback,
         .targets = res.targets,
+        .shadow_img = res.shadow_map.img,
+        .shadow_view = res.shadow_map.view,
     });
 
     const wait_mask: c.VkPipelineStageFlags = c.VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;

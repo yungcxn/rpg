@@ -11,6 +11,37 @@ pub const binding_lights = 3;
 pub const binding_material = 4;
 pub const binding_albedo = 5;
 pub const binding_gbuf = 6;
+pub const binding_shadow_map = 7;
+
+// the sun's shadow map (r8 unorm, one texel per world art px from `shadow_origin` on): every
+// sprite is drawn as its silhouette projected onto the ground along the sun, turned to face
+// the sun (sprites count as round, like trees and people); a texel keeps the highest point
+// that throws shadow onto it (max blend, in art px / 255). it covers the view plus how far
+// a shadow can reach: sprites stand up to `max_lift` px, a shadow falls at most
+// `max_sun_shadow` px sideways per px of height
+pub const max_lift = 64;
+pub const max_sun_shadow = 2.5;
+pub const shadow_margin = [2]u32{ 160, 64 };
+// the widest view: 180 art px high at 21:9
+pub const max_view = [2]u32{ 420, 180 };
+pub const shadow_w = max_view[0] + 2 * shadow_margin[0];
+pub const shadow_h = max_view[1] + 2 * shadow_margin[1];
+// how far beyond the view a sprite may stand and still shadow the map (cpu culling)
+pub const cast_reach = [2]f32{ 2 * shadow_margin[0], 2 * shadow_margin[1] };
+pub const shadow_scale = 255.0;
+
+comptime {
+    if (max_lift * max_sun_shadow > shadow_margin[0]) @compileError("shadow margin too small");
+    if (max_lift > shadow_scale) @compileError("lift does not fit the shadow map");
+}
+
+// world art px of the shadow map's top left texel: whole pixels, so texels are art pixels
+pub fn shadow_origin(cam: [2]f32) @Vector(2, f32) {
+    return .{
+        @floor(cam[0]) - @as(f32, shadow_margin[0]),
+        @floor(cam[1]) - @as(f32, shadow_margin[1]),
+    };
+}
 
 // one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along
 // `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks.
@@ -63,7 +94,6 @@ pub const Lights = extern struct {
     items: [max_lights]Light,
 };
 
-pub const flag_palette_lock: u32 = 1;
 pub const flag_no_shadows: u32 = 2;
 pub const flag_no_normals: u32 = 4;
 pub const flag_no_clouds: u32 = 8;

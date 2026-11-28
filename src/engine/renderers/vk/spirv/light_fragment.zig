@@ -1,8 +1,8 @@
-// light pass, once per screen pixel: sky light, the sun (cast shadows marched through the
-// lift buffer, drifting cloud shadows) and point lights shaped by the art pixel's normal with
-// short stepped shadows through the height buffer, emissive pixels. palette lock moves each
-// color along its ramp, freeblend multiplies. light is evaluated at the center of the art
-// pixel under the screen pixel, so it steps with the art.
+// light pass, once per screen pixel: sky light, the sun (cast shadows from the shadow map,
+// drifting cloud shadows) and point lights shaped by the art pixel's normal with
+// short stepped shadows through the height buffer, emissive pixels. light moves each color
+// along its palette ramp, so every pixel stays on the palette. light is evaluated at the
+// center of the art pixel under the screen pixel, so it steps with the art.
 const std = @import("std");
 const spv = std.spirv;
 const L = @import("layout.zig");
@@ -18,6 +18,10 @@ const albedo = @extern(*addrspace(.constant) fetch.ImageF, .{
 const surface = @extern(*addrspace(.constant) fetch.ImageF, .{
     .name = "surface",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_gbuf } },
+});
+const shadow_map = @extern(*addrspace(.constant) fetch.ImageF, .{
+    .name = "shadow_map",
+    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_shadow_map } },
 });
 const lights = @extern(*addrspace(.uniform) L.Lights, .{
     .name = "lights",
@@ -40,10 +44,9 @@ const facing_max = 1.6;
 const shadow_len = 12;
 const shadow_keep = 0.3;
 const holder_half: @Vector(2, f32) = .{ 8.0, 17.0 };
-// sun shadow rays: one step per art px of height, up to the tallest sprite; a hit is a
-// pixel of another sprite standing at the ray's height (within the tolerance)
-const sun_steps = 64;
-const sun_tolerance = 1.0;
+// a pixel is in the sun's shadow when something higher than itself by this much throws
+// shadow onto its ground point (keeps sprites from shading themselves row by row)
+const sun_self = 1.5;
 const sun_facing_min = 0.2;
 // clouds: noise cells in art px, drift in art px per second, cover above the threshold
 const cloud_cell = 96.0;
@@ -101,30 +104,16 @@ fn world_at(sx: f32, sy: f32) @Vector(2, f32) {
     return .{ pc.cam[0] + (sx - pc.viewport_x) / pc.scale, pc.cam[1] + sy / pc.scale };
 }
 
-// is another sprite's pixel standing in the sun's way: march from the art pixel (world
-// center `p`, `lift` px above its feet at `feet`) toward the sun, one art px of height per
-// step; the ray at height lift + k shows on screen at p - k * (shadow + (0, 1))
-fn sun_blocked(p: @Vector(2, f32), lift: f32, feet: f32) bool {
-    const sx = pc.sun_shadow[0];
-    const sy = pc.sun_shadow[1] + 1.0;
-    const right = pc.viewport_x + pc.view[0] * pc.scale;
-    const bottom = pc.view[1] * pc.scale;
-    const top: u32 = @intFromFloat(@max(@as(f32, sun_steps) - lift, 0.0));
-    const tolerance = sun_tolerance + @abs(pc.sun_shadow[1]) * 0.5;
-    var k: u32 = 1;
-    while (k <= top) : (k += 1) {
-        const kf: f32 = @floatFromInt(k);
-        const qx = pc.viewport_x + (p[0] - sx * kf - pc.cam[0]) * pc.scale;
-        const qy = (p[1] - sy * kf - pc.cam[1]) * pc.scale;
-        if (qx < pc.viewport_x or qy < 0 or qx >= right or qy >= bottom) return false;
-        const t = fetch.texel_f(surface, .{ @intFromFloat(qx), @intFromFloat(qy) });
-        const q_lift = gbuf.lift_of(t);
-        if (t[3] > 0.5 and q_lift > 0 and @abs(q_lift - (lift + kf)) <= tolerance) {
-            const q = gbuf.center_of(t, world_at(qx, qy));
-            if (@abs(q[1] + q_lift - feet) > 1.0) return true;
-        }
-    }
-    return false;
+// the art pixel at world center `p`, `lift` px above its feet: its ground point moved along
+// the shadow by its height is where a sun ray through it reaches the ground; it is in shadow
+// when the shadow map holds a higher caster point there
+fn sun_shadowed(p: @Vector(2, f32), lift: f32) bool {
+    const o = L.shadow_origin(pc.cam);
+    const tx = @floor(p[0] + lift * pc.sun_shadow[0] - o[0]);
+    const ty = @floor(p[1] + lift + lift * pc.sun_shadow[1] - o[1]);
+    if (tx < 0 or ty < 0 or tx >= L.shadow_w or ty >= L.shadow_h) return false;
+    const t = fetch.texel_f(shadow_map, .{ @intFromFloat(tx), @intFromFloat(ty) });
+    return t[0] * L.shadow_scale > lift + sun_self;
 }
 
 // 0..1 per lattice point; integer mixing, a sin hash loses precision on gpus
@@ -168,7 +157,7 @@ fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32) Rgb {
     if (pc.sun == 0) return @splat(0.0);
     if (cloud_open(p) == 0) return @splat(0.0);
     const shadows = pc.flags & L.flag_no_shadows == 0;
-    if (shadows and sun_blocked(p, lift, p[1] + lift)) return @splat(0.0);
+    if (shadows and sun_shadowed(p, lift)) return @splat(0.0);
     // toward the sun: against the shadow on screen, up out of the image plane (z = 1), so
     // a flat surface gets exactly 1
     const lambert = n[2] - n[0] * pc.sun_shadow[0] - n[1] * (pc.sun_shadow[1] + 1.0);
@@ -240,26 +229,21 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const px: @Vector(2, i32) = .{ @intFromFloat(fc[0]), @intFromFloat(fc[1]) };
     const base = fetch.texel_f(albedo, px);
     const g = fetch.texel_f(surface, px);
-    const lock = pc.flags & L.flag_palette_lock != 0;
 
     var rgb: Rgb = .{ base[0], base[1], base[2] };
     if (g[3] > 0.5) {
         const bits = gbuf.bits_of(g);
         const index = gbuf.get("index", bits);
         if (gbuf.get("lit", bits) == 0) {
-            if (lock) rgb = rgb_of(pc.palette[index]);
+            rgb = rgb_of(pc.palette[index]);
         } else {
             const normal = gbuf.get("normal", bits);
             const lift = gbuf.lift_of(g);
             const p = gbuf.center_of(g, world_at(fc[0], fc[1]));
             var light = light_at(p, normal, gbuf.get("height", bits), lift);
             if (gbuf.get("emissive", bits) != 0) light = @max(light, @as(Rgb, @splat(1.0)));
-            if (lock) {
-                const dither = if (lift == 0) bayer2(p) * band_dither else 0.0;
-                rgb = rgb_of(pc.palette[ramp(index, ramp_steps(luma(light) + dither))]);
-            } else {
-                rgb *= @min(light, @as(Rgb, @splat(1.0)));
-            }
+            const dither = if (lift == 0) bayer2(p) * band_dither else 0.0;
+            rgb = rgb_of(pc.palette[ramp(index, ramp_steps(luma(light) + dither))]);
         }
     }
     out_color.* = .{ rgb[0], rgb[1], rgb[2], 1.0 };

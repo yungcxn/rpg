@@ -8,6 +8,8 @@ pub const Size = R.Size;
 pub const Sprite = R.Sprite;
 pub const Light = R.Light;
 pub const max_lights = R.max_lights;
+pub const cast_reach = R.cast_reach;
+pub const max_sun_shadow = R.max_sun_shadow;
 pub const tile_px = R.tile_px;
 
 const palette = @import("palette");

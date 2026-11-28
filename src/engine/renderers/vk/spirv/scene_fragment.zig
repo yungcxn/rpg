@@ -1,17 +1,15 @@
-// scene pass: sharp bilinear color into `albedo` (every art pixel a flat block, only the last
-// screen pixel at its border blends), and the art pixel under the screen pixel into `gbuf`
-// (palette index, normal, height, emissive, lit, lift, grid offset), shaded by the light pass.
+// scene pass: the art pixel under each screen pixel, its color into `albedo` and its surface
+// data into `gbuf` (palette index, normal, height, emissive, lit, lift, grid offset), shaded
+// by the light pass.
 const std = @import("std");
 const L = @import("layout.zig");
 const anim = @import("anim.zig");
 const fetch = @import("fetch.zig");
 const gbuf = @import("gbuf.zig");
 const pc = @import("push.zig").pc;
+const sprite = @import("sprite.zig");
+const sheet_index = sprite.sheet_index;
 
-const sheet = @extern(*addrspace(.constant) fetch.Image, .{
-    .name = "sheet",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_sheet } },
-});
 const map = @extern(*addrspace(.constant) fetch.Image, .{
     .name = "map",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_map } },
@@ -50,8 +48,7 @@ const Rgba = @Vector(4, f32);
 const clear: Rgba = .{ 0, 0, 0, 0 };
 const sparkle_index = 15;
 const ticks_per_second = 60.0;
-// wind: a lean past this tips a row one art pixel; map cells sway above this row
-const lean_tip = 0.45;
+// map cells sway above this row
 const grass_sway_rows = 8;
 
 // one art pixel as a word: palette index, material byte (normal | height << 5), flags
@@ -68,45 +65,16 @@ fn texel_word(index: u32, mat: u32, glow: u32, shimmer: u32) u32 {
         L.put(Texel, "glow", glow) | L.put(Texel, "shimmer", shimmer);
 }
 
-fn sheet_index(x: u32, y: u32) u32 {
-    const t = fetch.texel(sheet, .{ @bitCast(x >> 3), @bitCast(y) })[0];
-    return t >> @intCast((x & 7) * 4) & 15;
-}
-
 fn sheet_material(x: u32, y: u32) u32 {
     const t = fetch.texel(material, .{ @bitCast(x >> 2), @bitCast(y) })[0];
     return t >> @intCast((x & 3) * 8) & 255;
 }
 
-// wind strength -1..1 at a world spot: gusts roll across the map
-fn gust(wx: f32, wy: f32) f32 {
-    const t = @as(f32, @floatFromInt(pc.time)) / ticks_per_second;
-    return @sin(t * 1.7 - wx * 0.045 - wy * 0.02) * 0.65 + @sin(t * 0.53 + wx * 0.013) * 0.35;
-}
-
-// whole art pixels a row leans: `up` is 0 at the base, 1 at the top
-fn lean(g: f32, up: f32) i32 {
-    if (pc.flags & L.flag_no_wind != 0) return 0;
-    const l = g * up;
-    if (l > lean_tip) return 1;
-    if (l < -lean_tip) return -1;
-    return 0;
-}
-
-fn sprite_texel(x_in: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 {
-    const w: i32 = @bitCast(L.get(L.Quad, "w_px", quad));
-    const h: i32 = @bitCast(L.get(L.Quad, "h_px", quad));
-    var x = x_in;
-    if (L.get(L.Quad, "sway", quad) != 0) {
-        const up = @as(f32, @floatFromInt(h - y)) / @as(f32, @floatFromInt(h));
-        x -= lean(gust(base[0], base[1]), up);
-    }
-    if (x < 0 or y < 0 or x >= w or y >= h) return 0;
-    const sx = if (L.get(L.Quad, "flip", quad) != 0) w - 1 - x else x;
-    const lx: u32 = @bitCast(sx);
-    const ly: u32 = @bitCast(y);
-    const px = (org & 0xffff) + lx;
-    const py = (org >> 16) + ly;
+fn sprite_texel(x: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 {
+    const at = sprite.sheet_pos(x, y, org, quad, base);
+    if (at == sprite.outside) return 0;
+    const px = at & 0xffff;
+    const py = at >> 16;
     return texel_word(sheet_index(px, py), sheet_material(px, py), L.get(L.Quad, "glow", quad), 0);
 }
 
@@ -117,7 +85,7 @@ fn cell_texel(cell: u32, tx: u32, ty: u32, lx_in: u32, ly: u32) u32 {
         const wx: f32 = @floatFromInt(tx * L.tile_px);
         const wy: f32 = @floatFromInt(ty * L.tile_px);
         const up = @as(f32, @floatFromInt(L.tile_px - ly)) / L.tile_px;
-        const shift: i32 = lean(gust(wx, wy), up);
+        const shift: i32 = sprite.lean(sprite.gust(wx, wy), up);
         lx = @bitCast(@mod(@as(i32, @bitCast(lx)) - shift, L.tile_px));
     }
     const o = anim.origin(cell, 1, 1, pc.time, tx + ty);
@@ -178,11 +146,6 @@ fn color(word: u32) Rgba {
     };
 }
 
-// moves the blend into one screen pixel around the texel border
-fn sharpen(f: f32) f32 {
-    return std.math.clamp((f - 0.5) * pc.scale + 0.5, 0.0, 1.0);
-}
-
 fn surface_bits(word: u32, quad: u32) u32 {
     const index = L.get(Texel, "index", word);
     const mat = L.get(Texel, "material", word);
@@ -201,35 +164,13 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     if (is_map) p += @Vector(2, f32){ pc.cam[0], pc.cam[1] };
     const base: @Vector(2, f32) = if (is_map) .{ 0, 0 } else origin_in.*;
 
-    const tx = p[0] - 0.5;
-    const ty = p[1] - 0.5;
-    const fx0 = @floor(tx);
-    const fy0 = @floor(ty);
-    const fx = sharpen(tx - fx0);
-    const fy = sharpen(ty - fy0);
-    const x: i32 = @intFromFloat(fx0);
-    const y: i32 = @intFromFloat(fy0);
-
     // the art pixel the screen pixel center lies in owns the surface data
     const nx: i32 = @intFromFloat(@floor(p[0]));
     const ny: i32 = @intFromFloat(@floor(p[1]));
     const near = texel(nx, ny, is_map, org, quad, base);
 
-    if (pc.flags & L.flag_palette_lock != 0) {
-        // palette lock keeps pixels crisp, a blended edge would leave the palette
-        albedo_out.* = color(near);
-    } else {
-        const c00 = color(texel(x, y, is_map, org, quad, base));
-        const c10 = color(texel(x + 1, y, is_map, org, quad, base));
-        const c01 = color(texel(x, y + 1, is_map, org, quad, base));
-        const c11 = color(texel(x + 1, y + 1, is_map, org, quad, base));
-        const top = c00 + (c10 - c00) * @as(Rgba, @splat(fx));
-        const bottom = c01 + (c11 - c01) * @as(Rgba, @splat(fx));
-        albedo_out.* = top + (bottom - top) * @as(Rgba, @splat(fy));
-    }
+    albedo_out.* = color(near);
     const coverage: f32 = if (L.get(Texel, "index", near) != 0) 1.0 else 0.0;
-    const h: i32 = @bitCast(L.get(L.Quad, "h_px", quad));
-    var lift: u32 = 0;
-    if (!is_map and ny < h) lift = @bitCast(h - ny);
+    const lift: u32 = if (is_map) 0 else sprite.lift(ny, quad);
     gbuf_out.* = gbuf.encode(surface_bits(near, quad), base, lift, coverage);
 }

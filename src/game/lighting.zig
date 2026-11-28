@@ -32,8 +32,9 @@ const keys = [_]Key{
 const sunrise = 6.0;
 const sunset = 20.0;
 const noon_elevation = 55.0 * std.math.rad_per_deg;
-// longest shadow per art px of height, at dawn and dusk
-const max_shadow = 2.5;
+// longest shadow per art px of height, at dawn and dusk (the renderer's shadow map reaches
+// this far)
+const max_shadow = art.max_sun_shadow;
 // shadows toward the north (up the screen) fall behind their caster in this view: halved,
 // and the light shader's march needs y + 1 > 0
 const north_squash = 0.5;
