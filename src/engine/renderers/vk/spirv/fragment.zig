@@ -124,9 +124,14 @@ fn shade(c: Rgba, quad: u32) Rgba {
         }
         rgb *= light.at(w);
     }
-    if (pc.flags & L.flag_palette_lock != 0) rgb = light.snap(rgb);
-    rgb *= @as(@Vector(3, f32), @splat(c[3]));
-    return .{ rgb[0], rgb[1], rgb[2], c[3] };
+    var alpha = c[3];
+    if (pc.flags & L.flag_palette_lock != 0) {
+        rgb = light.snap(rgb);
+        // partial alpha would blend off the palette after this shader, so edges go binary
+        alpha = if (alpha >= 0.5) 1.0 else 0.0;
+    }
+    rgb *= @as(@Vector(3, f32), @splat(alpha));
+    return .{ rgb[0], rgb[1], rgb[2], alpha };
 }
 
 // moves the blend into one screen pixel around the texel border

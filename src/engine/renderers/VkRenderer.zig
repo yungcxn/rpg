@@ -11,6 +11,8 @@ const Sync = @import("vk/Sync.zig");
 const Command = @import("vk/Command.zig");
 const Resources = @import("vk/Resources.zig");
 const L = @import("vk/spirv/layout.zig");
+const mem = @import("vk/mem.zig");
+const frame_stats = @import("../frame_stats.zig");
 const req_vksuc = vk_util.req_vksuc;
 
 // this is used by Renderer as a subtrait
@@ -28,6 +30,16 @@ resized: bool = false,
 view_h: u32,
 max_aspect: [2]u32,
 palette_lock: bool,
+// gpu timestamps, two per frame slot
+queries: c.VkQueryPool,
+ms_per_tick: f32,
+gpu_ms: f32 = 0,
+// frame probes for tests: copy the next frame back and compute stats on it
+probe_wanted: bool = false,
+probe_buf: ?mem.Buffer = null,
+probe_bytes: usize = 0,
+prev_pixels: []u8 = &.{},
+probe_stats: ?frame_stats.Stats = null,
 
 pub fn init(config: Renderer.Config) Error!@This() {
     const base = try Base.init(alloc, config.title, config.window);
@@ -65,6 +77,9 @@ pub fn init(config: Renderer.Config) Error!@This() {
         base.device,
         @intCast(swap_chain_data.imgs.len),
     );
+    const queries = try init_queries(base.device, command, queue.graphics);
+    var props: c.VkPhysicalDeviceProperties = undefined;
+    c.vkGetPhysicalDeviceProperties(base.phys_device, &props);
 
     return @This(){
         .base = base,
@@ -77,6 +92,8 @@ pub fn init(config: Renderer.Config) Error!@This() {
         .view_h = config.view_h,
         .max_aspect = config.max_aspect,
         .palette_lock = config.palette_lock,
+        .queries = queries,
+        .ms_per_tick = props.limits.timestampPeriod / 1e6,
     };
 }
 
@@ -84,12 +101,99 @@ pub fn deinit(self: *@This()) Error!void {
     // before deinit ANYTHING, sync with gpu
     try req_vksuc(c.vkDeviceWaitIdle(self.base.device));
 
+    if (self.probe_buf) |b| b.deinit(self.base.device);
+    alloc.free(self.prev_pixels);
+    c.vkDestroyQueryPool(self.base.device, self.queries, null);
     self.sync.deinit(alloc);
     self.command.deinit();
     self.pipeline.deinit();
     self.res.deinit();
     self.swap_chain_data.destroy(alloc);
     self.base.deinit();
+}
+
+fn init_queries(device: c.VkDevice, command: Command, queue: c.VkQueue) Error!c.VkQueryPool {
+    const ci = c.VkQueryPoolCreateInfo{
+        .sType = c.VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO,
+        .queryType = c.VK_QUERY_TYPE_TIMESTAMP,
+        .queryCount = 2 * Command.max_flightframes,
+    };
+    var pool: c.VkQueryPool = null;
+    try req_vksuc(c.vkCreateQueryPool(device, &ci, null, &pool));
+    errdefer c.vkDestroyQueryPool(device, pool, null);
+    // reset once so reading slots that never ran yet is valid
+    const cmd = try command.begin_one_shot();
+    c.vkCmdResetQueryPool(cmd, pool, 0, ci.queryCount);
+    try command.end_one_shot(cmd, queue);
+    return pool;
+}
+
+// folds finished timestamp pairs into the smoothed gpu frame time
+fn read_queries(self: *@This()) void {
+    for (0..Command.max_flightframes) |slot| {
+        var v: [4]u64 = undefined; // start, available, end, available
+        const flags = c.VK_QUERY_RESULT_64_BIT | c.VK_QUERY_RESULT_WITH_AVAILABILITY_BIT;
+        const first: u32 = @intCast(slot * 2);
+        const r = c.vkGetQueryPoolResults(
+            self.base.device,
+            self.queries,
+            first,
+            2,
+            @sizeOf(@TypeOf(v)),
+            &v,
+            2 * @sizeOf(u64),
+            flags,
+        );
+        if (r != c.VK_SUCCESS or v[1] == 0 or v[3] == 0 or v[2] < v[0]) continue;
+        const ms = @as(f32, @floatFromInt(v[2] - v[0])) * self.ms_per_tick;
+        self.gpu_ms = if (self.gpu_ms == 0) ms else self.gpu_ms * 0.9 + ms * 0.1;
+    }
+}
+
+pub fn request_probe(self: *@This()) void {
+    self.probe_wanted = true;
+}
+
+pub fn take_probe(self: *@This()) ?frame_stats.Stats {
+    defer self.probe_stats = null;
+    return self.probe_stats;
+}
+
+pub fn gpu_frame_ms(self: *const @This()) f32 {
+    return self.gpu_ms;
+}
+
+// host buffer for one frame of bgra pixels, regrown when the window grew
+fn probe_target(self: *@This(), bytes: usize) Error!c.VkBuffer {
+    if (self.probe_buf == null or self.probe_bytes < bytes) {
+        if (self.probe_buf) |b| b.deinit(self.base.device);
+        self.probe_buf = null;
+        self.probe_buf = try mem.Buffer.init(
+            self.base.device,
+            self.base.phys_device,
+            bytes,
+            c.VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+            c.VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | c.VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+        );
+        self.probe_bytes = bytes;
+    }
+    return self.probe_buf.?.buf;
+}
+
+// waits for the probed frame and turns its pixels into stats
+fn finish_probe(self: *@This(), size: [2]u32, palette: *const [16]u32) Error!void {
+    try req_vksuc(c.vkDeviceWaitIdle(self.base.device));
+    const bytes = @as(usize, size[0]) * size[1] * 4;
+    const pixels = (try self.probe_buf.?.map(self.base.device))[0..bytes];
+    defer c.vkUnmapMemory(self.base.device, self.probe_buf.?.mem);
+    const prev: ?[]const u8 = if (self.prev_pixels.len == bytes) self.prev_pixels else null;
+    self.probe_stats = frame_stats.compute(pixels, size[0], size[1], palette, prev);
+    if (self.prev_pixels.len != bytes) {
+        alloc.free(self.prev_pixels);
+        self.prev_pixels = alloc.alloc(u8, bytes) catch return Error.ErrorOutOfHostMemory;
+    }
+    @memcpy(self.prev_pixels, pixels);
+    self.probe_wanted = false;
 }
 
 pub fn poll(self: *@This()) bool {
@@ -141,7 +245,13 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
     const ext = self.extent();
     if (fb[0] != ext[0] or fb[1] != ext[1]) self.resized = true;
 
+    self.read_queries();
     const f = self.fit();
+    const probing = self.probe_wanted and self.swap_chain_data.readable;
+    const readback: ?c.VkBuffer = if (probing)
+        self.probe_target(@as(usize, ext[0]) * ext[1] * 4) catch return error.GenericError
+    else
+        null;
     var push = L.Push{
         .palette = frame.palette.*,
         .cam = frame.cam,
@@ -160,7 +270,7 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         @as(f32, @floatFromInt(bg & 255)) / 255.0,
         1.0,
     };
-    vk_util.draw_frame(
+    const submitted = vk_util.draw_frame(
         alloc,
         self.base.window,
         &self.sync,
@@ -176,6 +286,10 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         frame.lights,
         .{ f.viewport_x, f.viewport_w },
         clear,
+        self.queries,
+        readback,
     ) catch return error.GenericError;
+    if (probing and submitted)
+        self.finish_probe(ext, frame.palette) catch return error.GenericError;
     return .Success;
 }

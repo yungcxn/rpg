@@ -27,7 +27,8 @@ This file adds to them for this project.
 - `src/game/sim.zig`: the headless part (sim, world, control), module `sim` for `tests/`.
 - `tests/`: `root.zig` (scenario tests, seeded random walk), `runner.zig` (runs a scenario
   file headless), `verify.zig` (invariants checked every tick), `scenarios/*.txt` (control
-  protocol lines plus `expect`; the same files play live via the ctl tool).
+  protocol lines plus `expect`; the same files play live via the ctl tool), `live/*.txt`
+  (frame checks with `probe`, live only: `ctl --launch --float @tests/live/look.txt`).
 
 ## zig rules
 
@@ -54,8 +55,8 @@ All must pass before a task is done:
 - `zig build test` (engine, game, build tools, scenarios: one artifact each), plus
   `zig test agent/tools/<tool>.zig` for touched agent tools
 - `zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests`
-- after render changes: `timeout 4 ./zig-out/bin/rpg 2>&1 | grep -c 'VUID\|spirv-val'`
-  prints 0; for behavior use `playbooks/play-test.md`
+- after render changes: `zig run agent/tools/ctl.zig -- --launch --float @tests/live/look.txt`
+  and with `--arg --freeblend @tests/live/look_freeblend.txt`, both exit 0
 
 ## tools
 
@@ -65,7 +66,9 @@ All must pass before a task is done:
 
 - ctl: `zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...` talks to
   `rpg --ctl <socket>`, one reply line per command, `@file` plays a scenario file, exit 1 on
-  any `fail`/`err` reply (see `playbooks/play-test.md`)
+  any `fail`/`err` reply. `ctl --launch [--float] [--arg <game arg>]... <cmd|@file>...`
+  starts the game itself, runs the commands, quits and checks exit code and validation log
+  (see `playbooks/play-test.md`)
 
 Test a tool: `zig test agent/tools/<tool>.zig`
 
@@ -73,6 +76,7 @@ Test a tool: `zig test agent/tools/<tool>.zig`
 
 - `kb/zig-0.17.md`: migration notes from 0.17-dev (31f157d8) to 0.17.1, 0.17 api shapes
 - `kb/zig-spirv.md`: what the 0.17.1 spir-v backend supports for shaders, and workarounds
+- `kb/perf.md`: measured frame costs
 
 ## playbooks
 

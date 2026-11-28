@@ -1,6 +1,9 @@
 const std = @import("std");
 const hack = @import("util/hack.zig");
 const layout = @import("renderers/vk/spirv/layout.zig");
+const frame_stats = @import("frame_stats.zig");
+
+pub const Stats = frame_stats.Stats;
 
 // all implementations
 const VKRenderer = @import("renderers/VkRenderer.zig");
@@ -94,6 +97,9 @@ pub fn init(config: Config) !@This() {
             .{ "view", fn (*const BackendT) [2]f32 },
             .{ "key_down", fn (*const BackendT, Key) bool },
             .{ "seconds", fn (*const BackendT) f64 },
+            .{ "request_probe", fn (*BackendT) void },
+            .{ "take_probe", fn (*BackendT) ?Stats },
+            .{ "gpu_frame_ms", fn (*const BackendT) f32 },
         });
     }
 
@@ -124,6 +130,21 @@ pub fn key_down(self: *const @This(), key: Key) bool {
 
 pub fn seconds(self: *const @This()) f64 {
     return self.backend.seconds();
+}
+
+// asks for stats of the next rendered frame (pixels copied back from the gpu, for tests)
+pub fn request_probe(self: *@This()) void {
+    self.backend.request_probe();
+}
+
+// the stats once the probed frame is done, null until then
+pub fn take_probe(self: *@This()) ?Stats {
+    return self.backend.take_probe();
+}
+
+// smoothed gpu time of one frame in milliseconds
+pub fn gpu_frame_ms(self: *const @This()) f32 {
+    return self.backend.gpu_frame_ms();
 }
 
 // how the art fits the window: the height fills it, the width follows up to max_aspect

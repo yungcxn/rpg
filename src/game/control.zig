@@ -7,14 +7,16 @@
 //   pause | resume        stop or continue free running ticks
 //   tp <tx> <ty>          move the player to a tile
 //   clock <hour>          set the time of day, 0 to 24
-//   expect <k=v|k<n|k>n..> check fields of the state line, replies ok or fail
+//   probe                 stats of the next rendered frame (live game only): palette %,
+//                         brightness overall, center, sides, % changed, gpu ms
+//   expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok or fail
 //   quit                  close the game
 const std = @import("std");
 const input = @import("input.zig");
 const Game = @import("Game.zig");
 const art = @import("art.zig");
 
-pub const help = "cmds: state hold release tap step pause resume tp clock expect quit; " ++
+pub const help = "cmds: state hold release tap step pause resume tp clock probe expect quit; " ++
     "actions: up down left right run roll";
 
 pub const View = struct { cam: [2]f32, view: [2]f32 };
@@ -32,14 +34,33 @@ pub const Control = struct {
     held: input.Actions = .empty,
     tap: input.Actions = .empty,
     quit: bool = false,
+    probe_pending: bool = false,
+    probe_buf: [max_state]u8 = undefined,
+    probe_len: usize = 0,
 
     pub fn may_tick(self: *const Control) bool {
         return !self.paused or self.steps_left > 0;
     }
 
-    // a step command is running, its reply is pending
+    // a step or probe command is running, its reply is pending
     pub fn busy(self: *const Control) bool {
-        return self.steps_left > 0;
+        return self.steps_left > 0 or self.probe_pending;
+    }
+
+    // keeps the probe result for `expect` and returns it as the reply
+    pub fn probed(self: *Control, stats: anytype, gpu_ms: f32) []const u8 {
+        self.probe_pending = false;
+        const line = fmt(&self.probe_buf, "probe palette={d:.2} luma={d:.3} center={d:.3} " ++
+            "edge={d:.3} diff={d:.2} gpu_ms={d:.3}", .{
+            stats.palette,
+            stats.luma,
+            stats.center,
+            stats.edge,
+            stats.diff,
+            gpu_ms,
+        });
+        self.probe_len = line.len;
+        return line;
     }
 
     // actions for the next tick, consumes taps
@@ -99,9 +120,14 @@ pub const Control = struct {
             game.set_hour(h);
             return "ok";
         }
+        if (eql(cmd, "probe")) {
+            self.probe_pending = true;
+            return null;
+        }
         if (eql(cmd, "expect")) {
             var state_buf: [max_state]u8 = undefined;
-            return expect(&it, state(game, self, v, &state_buf), buf);
+            const probe_line = self.probe_buf[0..self.probe_len];
+            return expect(&it, state(game, self, v, &state_buf), probe_line, buf);
         }
         if (eql(cmd, "quit")) {
             self.quit = true;
@@ -140,13 +166,19 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
 }
 
 // each wanted field is `key=text` (exact), `key<number` or `key>number`
-fn expect(wants: *std.mem.TokenIterator(u8, .scalar), st: []const u8, buf: []u8) []const u8 {
+fn expect(
+    wants: *std.mem.TokenIterator(u8, .scalar),
+    st: []const u8,
+    probe_line: []const u8,
+    buf: []u8,
+) []const u8 {
     while (wants.next()) |want| {
         const op_at = std.mem.indexOfAny(u8, want, "=<>") orelse
             return fmt(buf, "err bad expectation {s}", .{want});
         const key = want[0..op_at];
         const wanted = want[op_at + 1 ..];
-        const got = field(st, key) orelse return fmt(buf, "err unknown field {s}", .{key});
+        const got = field(st, key) orelse field(probe_line, key) orelse
+            return fmt(buf, "err unknown field {s}", .{key});
         const ok = switch (want[op_at]) {
             '=' => eql(got, wanted),
             else => cmp: {
@@ -206,6 +238,13 @@ test "commands drive the sim" {
     const miss = c.command("expect dir=left x<0", &g, v, &buf).?;
     try t.expectEqualStrings("fail dir=left got dir=right", miss);
     try t.expect(std.mem.startsWith(u8, c.command("expect hp=3", &g, v, &buf).?, "err"));
+    try t.expect(c.command("probe", &g, v, &buf) == null);
+    try t.expect(c.busy());
+    const stats = .{ .palette = 100.0, .luma = 0.5, .center = 0.6, .edge = 0.2, .diff = 1.0 };
+    try t.expect(std.mem.startsWith(u8, c.probed(stats, 0.25), "probe palette=100.00"));
+    try t.expect(!c.busy());
+    const check = "expect palette=100.00 center>0.5 gpu_ms<1";
+    try t.expectEqualStrings("ok", c.command(check, &g, v, &buf).?);
     try t.expectEqualStrings("bye", c.command("quit", &g, v, &buf).?);
     try t.expect(c.quit);
 }

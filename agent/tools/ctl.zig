@@ -1,40 +1,119 @@
-// talks to a running game over its control socket (`rpg --ctl <socket>`).
+// talks to the game over its control socket (`rpg --ctl <socket>`).
 // sends each argument as one command line and prints the one reply line per command.
 // `@file` sends a scenario file line by line (blank lines and `#` comments skipped).
-// exits 1 if any reply is a `fail` or `err`. retries the connect for a few seconds so it
-// can run right after the game starts.
-// usage: zig run agent/tools/ctl.zig -- <socket> <cmd|@file> [cmd|@file...]
+// retries the connect for a few seconds so it can run right after the game starts.
+// usage:
+//   zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...
+//       talk to a running game, exit 1 if any reply is a `fail` or `err`
+//   zig run agent/tools/ctl.zig -- --launch [--float] [--arg <game arg>]... <cmd|@file>...
+//       start ./zig-out/bin/rpg with its own socket and log, run the commands, quit it, then
+//       check its exit code and the vulkan validation log; exit 1 on any problem.
+//       --float makes the window floating 1280x720 on i3 (agent side, not game code).
 const std = @import("std");
 const Io = std.Io;
 
 const connect_tries = 100;
 const retry_ms = 50;
+const game_exe = "./zig-out/bin/rpg";
+const i3_float = "[title=\"^RPG$\"] floating enable, resize set 1280 720, move position center";
+const validation_marks = [_][]const u8{ "VUID", "spirv-val" };
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
-    const argv = try init.minimal.args.toSlice(init.arena.allocator());
+    const arena = init.arena.allocator();
+    const argv = try init.minimal.args.toSlice(arena);
     if (argv.len < 3) {
-        std.log.err("usage: ctl <socket> <cmd|@file> [cmd|@file...]", .{});
+        std.log.err("usage: ctl <socket> <cmd|@file>... | ctl --launch [--float] " ++
+            "[--arg <game arg>]... <cmd|@file>...", .{});
         std.process.exit(2);
     }
-    const arena = init.arena.allocator();
+    var obuf: [4096]u8 = undefined;
+    var stdout = Io.File.stdout().writer(io, &obuf);
+    const out = &stdout.interface;
+    defer out.flush() catch {};
+
+    if (!std.mem.eql(u8, argv[1], "--launch")) {
+        const cmds = try commands(io, arena, argv[2..]);
+        const stream = try connect(io, argv[1]);
+        defer stream.close(io);
+        const failed = try talk(io, stream, cmds, out);
+        try out.flush();
+        if (failed) std.process.exit(1);
+        return;
+    }
+
+    var float = false;
+    var game_args: std.ArrayList([]const u8) = .empty;
+    var i: usize = 2;
+    while (i < argv.len) : (i += 1) {
+        if (std.mem.eql(u8, argv[i], "--float")) {
+            float = true;
+        } else if (std.mem.eql(u8, argv[i], "--arg") and i + 1 < argv.len) {
+            i += 1;
+            try game_args.append(arena, argv[i]);
+        } else break;
+    }
+    const cmds = try commands(io, arena, argv[i..]);
+    const ok = try launch(io, arena, float, game_args.items, cmds, out);
+    try out.flush();
+    if (!ok) std.process.exit(1);
+}
+
+fn commands(io: Io, arena: std.mem.Allocator, args: []const [:0]const u8) ![]const []const u8 {
     var cmds: std.ArrayList([]const u8) = .empty;
-    for (argv[2..]) |arg| {
+    for (args) |arg| {
         if (arg.len > 1 and arg[0] == '@') {
             const text = try Io.Dir.cwd().readFileAlloc(io, arg[1..], arena, .unlimited);
             var lines = std.mem.splitScalar(u8, text, '\n');
             while (lines.next()) |raw| if (script_command(raw)) |c| try cmds.append(arena, c);
         } else try cmds.append(arena, arg);
     }
+    return cmds.items;
+}
 
-    const stream = try connect(io, argv[1]);
-    defer stream.close(io);
-    var obuf: [4096]u8 = undefined;
-    var stdout = Io.File.stdout().writer(io, &obuf);
-    const out = &stdout.interface;
-    const failed = try talk(io, stream, cmds.items, out);
-    try out.flush();
-    if (failed) std.process.exit(1);
+// one full live run, true if every reply passed, the game exited 0 and validation was clean
+fn launch(
+    io: Io,
+    arena: std.mem.Allocator,
+    float: bool,
+    game_args: []const []const u8,
+    cmds: []const []const u8,
+    out: *Io.Writer,
+) !bool {
+    const pid = std.os.linux.getpid();
+    const sock = try std.fmt.allocPrint(arena, "/tmp/rpg-live-{d}.sock", .{pid});
+    const log_path = try std.fmt.allocPrint(arena, "/tmp/rpg-live-{d}.log", .{pid});
+    const log = try Io.Dir.cwd().createFile(io, log_path, .{});
+    defer log.close(io);
+
+    var argv: std.ArrayList([]const u8) = .empty;
+    try argv.appendSlice(arena, &.{ game_exe, "--ctl", sock });
+    try argv.appendSlice(arena, game_args);
+    var child = try std.process.spawn(io, .{
+        .argv = argv.items,
+        .stdout = .{ .file = log },
+        .stderr = .{ .file = log },
+    });
+
+    const stream = try connect(io, sock);
+    if (float) _ = std.process.run(arena, io, .{ .argv = &.{ "i3-msg", "-q", i3_float } }) catch {};
+    var failed = try talk(io, stream, cmds, out);
+    if (cmds.len == 0 or !std.mem.eql(u8, cmds[cmds.len - 1], "quit"))
+        failed = try talk(io, stream, &.{"quit"}, out) or failed;
+    stream.close(io);
+
+    const term = try child.wait(io);
+    const text = try Io.Dir.cwd().readFileAlloc(io, log_path, arena, .unlimited);
+    var marks: usize = 0;
+    for (validation_marks) |m| marks += std.mem.count(u8, text, m);
+    const exited_ok = term.success();
+    try out.print("live: failed={d} exit_ok={d} validation={d} log={s}\n", .{
+        @intFromBool(failed),
+        @intFromBool(exited_ok),
+        marks,
+        log_path,
+    });
+    return !failed and exited_ok and marks == 0;
 }
 
 // same rule as the game's `control.script_command`: trimmed, no blanks, no `#` comments

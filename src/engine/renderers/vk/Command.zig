@@ -57,6 +57,11 @@ pub const Draw = struct {
     // x and width in screen pixels, the height is the whole extent
     viewport: [2]f32,
     clear: [4]f32,
+    // two timestamps per frame slot: frame start and end
+    queries: c.VkQueryPool,
+    query_first: u32,
+    // copy the finished image into this buffer (bgra rows) before presenting
+    readback: ?c.VkBuffer,
 };
 
 pub fn begin_one_shot(self: @This()) ZVkError!c.VkCommandBuffer {
@@ -102,6 +107,8 @@ pub fn record_command_buffer(
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
     };
     try req_vksuc(c.vkBeginCommandBuffer(cmd_buf, &begin_info));
+    c.vkCmdResetQueryPool(cmd_buf, draw.queries, draw.query_first, 2);
+    c.vkCmdWriteTimestamp2(cmd_buf, c.VK_PIPELINE_STAGE_2_NONE, draw.queries, draw.query_first);
 
     transition_image_layout(
         cmd_buf,
@@ -179,8 +186,16 @@ pub fn record_command_buffer(
     c.vkCmdDraw(cmd_buf, 6, draw.instances, 0, 0);
 
     c.vkCmdEndRendering(cmd_buf);
+    c.vkCmdWriteTimestamp2(
+        cmd_buf,
+        c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+        draw.queries,
+        draw.query_first + 1,
+    );
 
-    transition_image_layout(
+    if (draw.readback) |buf| {
+        copy_to_buffer(cmd_buf, img, extent, buf);
+    } else transition_image_layout(
         cmd_buf,
         img,
         c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
@@ -192,6 +207,41 @@ pub fn record_command_buffer(
     );
 
     try req_vksuc(c.vkEndCommandBuffer(cmd_buf));
+}
+
+// finished color image -> buffer, then ready to present
+fn copy_to_buffer(
+    cmd_buf: c.VkCommandBuffer,
+    img: c.VkImage,
+    extent: c.VkExtent2D,
+    buf: c.VkBuffer,
+) void {
+    transition_image_layout(
+        cmd_buf,
+        img,
+        c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+        c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+        c.VK_ACCESS_2_TRANSFER_READ_BIT,
+        c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+        c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+    );
+    const region = c.VkBufferImageCopy{
+        .imageSubresource = .{ .aspectMask = c.VK_IMAGE_ASPECT_COLOR_BIT, .layerCount = 1 },
+        .imageExtent = .{ .width = extent.width, .height = extent.height, .depth = 1 },
+    };
+    const src = c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+    c.vkCmdCopyImageToBuffer(cmd_buf, img, src, buf, 1, &region);
+    transition_image_layout(
+        cmd_buf,
+        img,
+        c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+        c.VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+        c.VK_ACCESS_2_TRANSFER_READ_BIT,
+        0,
+        c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+        c.VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
+    );
 }
 
 pub fn transition_image_layout(

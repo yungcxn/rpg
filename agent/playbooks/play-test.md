@@ -4,6 +4,17 @@ The game listens on a unix socket when started with `--ctl <path>`. Every comman
 exactly one reply line, so you pull only the data you ask for, when you ask. No screenshots.
 Protocol reference: header of `src/game/control.zig`.
 
+## 0. one command for a whole live run
+
+```sh
+zig run agent/tools/ctl.zig -- --launch --float @tests/scenarios/tour.txt
+zig run agent/tools/ctl.zig -- --launch --float --arg --freeblend @tests/live/look_freeblend.txt
+```
+
+Starts the game with its own socket and log, floats it on i3, runs the commands, quits, and
+prints `live: failed= exit_ok= validation= log=`; exit 1 on any problem. Use the manual steps
+below only for interactive sessions.
+
 ## 1. start, visible for the user, floating on i3
 
 ```sh
@@ -30,6 +41,10 @@ zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock pause "hold right run" "step 60
 - `tap roll` presses for exactly one tick. `tp tx ty` moves the player to a tile.
   `clock 21` sets the time of day (night shows the lantern, sunflower glows, water glints).
 - Start with `--freeblend` to see light blend freely instead of snapping to the palette.
+- `probe` copies the next frame back and replies with numbers about it: `palette=` (% on
+  the palette), `luma=` `center=` `edge=` (brightness), `diff=` (% changed since the last
+  probe), `gpu_ms=`. `expect` checks these too. This is how to test the look without
+  screenshots; frame checks live in `tests/live/`.
 - `expect mode=run x>700` checks fields of the state line (`=` exact text, `<` `>` numbers;
   the state prints 0.1 px, so bound numbers with that margin). Replies `ok` or `fail ...`.
 - Scenario files (`tests/scenarios/*.txt`) run headless in `zig build test` and live:

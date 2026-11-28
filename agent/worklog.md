@@ -185,3 +185,20 @@ why:
 - snap after lighting (not ramps): no extra data, works for any light color
 open:
 - [ ] gpu cost of lights + snap per pixel not measured (32 light loop, 15 color search)
+
+## 2026-11-28 frame probes: testing the look without screenshots
+
+done:
+- `probe` control command: the renderer copies the next frame back (swapchain transfer src)
+  and replies with palette share, brightness (whole, center, sides), % changed since the
+  last probe and gpu frame time (timestamp queries); `expect` checks probe fields too;
+  stats math in `engine/frame_stats.zig`, unit tested
+- found by probing and fixed: palette lock was 99.6%, sprite edges blended off the palette
+  after the shader; lock mode now uses binary alpha, probes show 100.00%
+- `tests/live/look.txt`, `look_freeblend.txt`: lantern (center 2.7x brighter than sides at
+  midnight), water animation, palette share per mode, gpu budget; both pass live
+- `ctl --launch [--float] [--arg ..]`: one command runs the game, the commands, quits and
+  checks exit code and validation log
+- [x] gpu cost measured (`kb/perf.md`): 0.1-0.3 ms per frame, under 2% of a 60 hz frame
+open:
+- [ ] re-measure at a real load (bigger window, many sprites and lights)

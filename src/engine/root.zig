@@ -8,6 +8,7 @@ test {
     _ = Renderer;
     _ = Ctl;
     _ = args;
+    _ = @import("frame_stats.zig");
     _ = @import("util/hack.zig");
     _ = @import("util/fct.zig");
 }
