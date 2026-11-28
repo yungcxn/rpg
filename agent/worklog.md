@@ -691,3 +691,18 @@ open:
 - [ ] cloak on the tucked ball frames of the rolls
 - [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
   albedo target removal, spir-v store checker
+
+## 2026-11-28 red cape on the roll balls
+
+done:
+- side tuck ball: the cape drawn on the base ball (over the back, below the hair), the four
+  quarter turns regenerated from it (lossless), re-shaded per turn (pink on the upper left
+  edge, wine on the lower right rim), hop offsets as before, no painted shadow
+- up and down rolls: the lower body mass of the ball frames filled as a solid cape (boots
+  kept from their old white positions in git, skin and outline kept), wine rim below,
+  pink on the upper left; kept on frames 3 4 6 7 10-13; frames 1 2 5 14 15 16 left as they
+  were (stray red pixels between the soles, red over an upside down face, red shorts)
+open:
+- [x] cloak on the tucked ball frames of the rolls (partly: 6 tumble frames without)
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker
