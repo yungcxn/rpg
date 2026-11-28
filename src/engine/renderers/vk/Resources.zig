@@ -1,5 +1,6 @@
-// gpu data of the tile renderer: sheet and map images, per frame sprite and light ubos,
-// descriptor set.
+// gpu data of the renderer: sheet colors, sheet material and map images, the scene pass
+// targets (albedo, gbuf; sized like the window), per frame sprite and light ubos, and the one
+// descriptor set both passes use.
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");
@@ -10,15 +11,50 @@ const Renderer = @import("../../Renderer.zig");
 const req_vksuc = util.req_vksuc;
 const ZVkError = util.ZVkError;
 
+pub const albedo_format = c.VK_FORMAT_R8G8B8A8_UNORM;
+pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
+
+const sampled = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
+const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
+const vertex = c.VK_SHADER_STAGE_VERTEX_BIT;
+const fragment = c.VK_SHADER_STAGE_FRAGMENT_BIT;
+
+fn binding(
+    slot: u32,
+    kind: c.VkDescriptorType,
+    stages: c.VkShaderStageFlags,
+) c.VkDescriptorSetLayoutBinding {
+    return .{ .binding = slot, .descriptorType = kind, .descriptorCount = 1, .stageFlags = stages };
+}
+
+const bindings = [_]c.VkDescriptorSetLayoutBinding{
+    binding(L.binding_sheet, sampled, fragment),
+    binding(L.binding_map, sampled, fragment),
+    binding(L.binding_sprites, dynamic_ubo, vertex),
+    binding(L.binding_lights, dynamic_ubo, fragment),
+    binding(L.binding_material, sampled, fragment),
+    binding(L.binding_albedo, sampled, fragment),
+    binding(L.binding_gbuf, sampled, fragment),
+};
+
+pub const Targets = struct {
+    albedo: mem.Image,
+    gbuf: mem.Image,
+    extent: c.VkExtent2D,
+};
+
 sheet: mem.Image,
+material: mem.Image,
 map: mem.Image,
 map_size: [2]u32,
+targets: Targets,
 sprites: mem.FrameUbo,
 lights: mem.FrameUbo,
 set_layout: c.VkDescriptorSetLayout,
 pool: c.VkDescriptorPool,
 set: c.VkDescriptorSet,
 device: c.VkDevice,
+phys: c.VkPhysicalDevice,
 
 pub fn init(
     device: c.VkDevice,
@@ -26,13 +62,21 @@ pub fn init(
     queue: c.VkQueue,
     command: Command,
     sheet: Renderer.Image,
+    material: Renderer.Image,
     map: Renderer.Image,
+    extent: c.VkExtent2D,
 ) ZVkError!@This() {
-    const sheet_img = try mem.Image.init(device, phys, c.VK_FORMAT_R32_UINT, sheet.w, sheet.h);
+    const sheet_img = try static_image(device, phys, c.VK_FORMAT_R32_UINT, sheet);
     errdefer sheet_img.deinit(device);
-    const map_img = try mem.Image.init(device, phys, c.VK_FORMAT_R32G32_UINT, map.w, map.h);
+    const mat_img = try static_image(device, phys, c.VK_FORMAT_R32_UINT, material);
+    errdefer mat_img.deinit(device);
+    const map_img = try static_image(device, phys, c.VK_FORMAT_R32G32_UINT, map);
     errdefer map_img.deinit(device);
-    try upload(device, phys, queue, command, &.{ sheet_img, map_img }, &.{ sheet, map });
+    const imgs = [_]mem.Image{ sheet_img, mat_img, map_img };
+    try upload(device, phys, queue, command, &imgs, &.{ sheet, material, map });
+
+    const targets = try init_targets(device, phys, extent);
+    errdefer deinit_targets(device, targets);
 
     const frames = Command.max_flightframes;
     const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(L.Sprites), frames);
@@ -40,32 +84,6 @@ pub fn init(
     const lights = try mem.FrameUbo.init(device, phys, @sizeOf(L.Lights), frames);
     errdefer lights.deinit(device);
 
-    const bindings = [_]c.VkDescriptorSetLayoutBinding{
-        .{
-            .binding = L.binding_sheet,
-            .descriptorType = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
-            .descriptorCount = 1,
-            .stageFlags = c.VK_SHADER_STAGE_FRAGMENT_BIT,
-        },
-        .{
-            .binding = L.binding_map,
-            .descriptorType = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
-            .descriptorCount = 1,
-            .stageFlags = c.VK_SHADER_STAGE_FRAGMENT_BIT,
-        },
-        .{
-            .binding = L.binding_sprites,
-            .descriptorType = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC,
-            .descriptorCount = 1,
-            .stageFlags = c.VK_SHADER_STAGE_VERTEX_BIT,
-        },
-        .{
-            .binding = L.binding_lights,
-            .descriptorType = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC,
-            .descriptorCount = 1,
-            .stageFlags = c.VK_SHADER_STAGE_FRAGMENT_BIT,
-        },
-    };
     const lci = c.VkDescriptorSetLayoutCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
         .bindingCount = bindings.len,
@@ -76,8 +94,8 @@ pub fn init(
     errdefer c.vkDestroyDescriptorSetLayout(device, set_layout, null);
 
     const sizes = [_]c.VkDescriptorPoolSize{
-        .{ .type = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .descriptorCount = 2 },
-        .{ .type = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, .descriptorCount = 2 },
+        .{ .type = sampled, .descriptorCount = 5 },
+        .{ .type = dynamic_ubo, .descriptorCount = 2 },
     };
     const pci = c.VkDescriptorPoolCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
@@ -98,39 +116,22 @@ pub fn init(
     var set: c.VkDescriptorSet = null;
     try req_vksuc(c.vkAllocateDescriptorSets(device, &ai, &set));
 
-    const ro = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-    const sheet_info = c.VkDescriptorImageInfo{ .imageView = sheet_img.view, .imageLayout = ro };
-    const map_info = c.VkDescriptorImageInfo{ .imageView = map_img.view, .imageLayout = ro };
-    const sprites_info = c.VkDescriptorBufferInfo{
-        .buffer = sprites.buf.buf,
-        .offset = 0,
-        .range = sprites.slot_bytes,
-    };
-    const lights_info = c.VkDescriptorBufferInfo{
-        .buffer = lights.buf.buf,
-        .offset = 0,
-        .range = lights.slot_bytes,
-    };
-    const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
-    const writes = [_]c.VkWriteDescriptorSet{
-        write(set, L.binding_sheet, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, &sheet_info, null),
-        write(set, L.binding_map, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, &map_info, null),
-        write(set, L.binding_sprites, dynamic_ubo, null, &sprites_info),
-        write(set, L.binding_lights, dynamic_ubo, null, &lights_info),
-    };
-    c.vkUpdateDescriptorSets(device, writes.len, &writes, 0, null);
-
-    return .{
+    const self: @This() = .{
         .sheet = sheet_img,
+        .material = mat_img,
         .map = map_img,
         .map_size = .{ map.w, map.h },
+        .targets = targets,
         .sprites = sprites,
         .lights = lights,
         .set_layout = set_layout,
         .pool = pool,
         .set = set,
         .device = device,
+        .phys = phys,
     };
+    self.write_set();
+    return self;
 }
 
 pub fn deinit(self: @This()) void {
@@ -138,13 +139,79 @@ pub fn deinit(self: @This()) void {
     c.vkDestroyDescriptorSetLayout(self.device, self.set_layout, null);
     self.lights.deinit(self.device);
     self.sprites.deinit(self.device);
+    deinit_targets(self.device, self.targets);
     self.map.deinit(self.device);
+    self.material.deinit(self.device);
     self.sheet.deinit(self.device);
+}
+
+// new targets for a new window size; call with the device idle
+pub fn resize_targets(self: *@This(), extent: c.VkExtent2D) ZVkError!void {
+    deinit_targets(self.device, self.targets);
+    self.targets = try init_targets(self.device, self.phys, extent);
+    self.write_set();
+}
+
+fn static_image(
+    device: c.VkDevice,
+    phys: c.VkPhysicalDevice,
+    format: c.VkFormat,
+    src: Renderer.Image,
+) ZVkError!mem.Image {
+    const usage = c.VK_IMAGE_USAGE_SAMPLED_BIT | c.VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+    return mem.Image.init(device, phys, format, src.w, src.h, usage);
+}
+
+fn init_targets(
+    device: c.VkDevice,
+    phys: c.VkPhysicalDevice,
+    extent: c.VkExtent2D,
+) ZVkError!Targets {
+    const usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
+    const w = extent.width;
+    const h = extent.height;
+    const albedo = try mem.Image.init(device, phys, albedo_format, w, h, usage);
+    errdefer albedo.deinit(device);
+    const gbuf = try mem.Image.init(device, phys, gbuf_format, w, h, usage);
+    return .{ .albedo = albedo, .gbuf = gbuf, .extent = extent };
+}
+
+fn deinit_targets(device: c.VkDevice, t: Targets) void {
+    t.gbuf.deinit(device);
+    t.albedo.deinit(device);
+}
+
+fn write_set(self: @This()) void {
+    const ro = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    const images = [_]struct { u32, c.VkImageView }{
+        .{ L.binding_sheet, self.sheet.view },
+        .{ L.binding_map, self.map.view },
+        .{ L.binding_material, self.material.view },
+        .{ L.binding_albedo, self.targets.albedo.view },
+        .{ L.binding_gbuf, self.targets.gbuf.view },
+    };
+    var image_infos: [images.len]c.VkDescriptorImageInfo = undefined;
+    var writes: [images.len + 2]c.VkWriteDescriptorSet = undefined;
+    for (images, 0..) |img, i| {
+        image_infos[i] = .{ .imageView = img[1], .imageLayout = ro };
+        writes[i] = write(self.set, img[0], sampled, &image_infos[i], null);
+    }
+    const sprites_info = c.VkDescriptorBufferInfo{
+        .buffer = self.sprites.buf.buf,
+        .range = self.sprites.slot_bytes,
+    };
+    const lights_info = c.VkDescriptorBufferInfo{
+        .buffer = self.lights.buf.buf,
+        .range = self.lights.slot_bytes,
+    };
+    writes[images.len] = write(self.set, L.binding_sprites, dynamic_ubo, null, &sprites_info);
+    writes[images.len + 1] = write(self.set, L.binding_lights, dynamic_ubo, null, &lights_info);
+    c.vkUpdateDescriptorSets(self.device, writes.len, &writes, 0, null);
 }
 
 fn write(
     set: c.VkDescriptorSet,
-    binding: u32,
+    slot: u32,
     kind: c.VkDescriptorType,
     img: ?*const c.VkDescriptorImageInfo,
     buf: ?*const c.VkDescriptorBufferInfo,
@@ -152,7 +219,7 @@ fn write(
     return .{
         .sType = c.VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
         .dstSet = set,
-        .dstBinding = binding,
+        .dstBinding = slot,
         .descriptorCount = 1,
         .descriptorType = kind,
         .pImageInfo = img,
@@ -204,14 +271,8 @@ fn upload(
             .imageSubresource = .{ .aspectMask = c.VK_IMAGE_ASPECT_COLOR_BIT, .layerCount = 1 },
             .imageExtent = .{ .width = s.w, .height = s.h, .depth = 1 },
         };
-        c.vkCmdCopyBufferToImage(
-            cmd,
-            staging.buf,
-            img.img,
-            c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-            1,
-            &region,
-        );
+        const dst_layout = c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        c.vkCmdCopyBufferToImage(cmd, staging.buf, img.img, dst_layout, 1, &region);
         Command.transition_image_layout(
             cmd,
             img.img,

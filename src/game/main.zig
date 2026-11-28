@@ -46,6 +46,7 @@ pub fn main(init: std.process.Init) !void {
     var renderer = R.init(.{
         .title = "RPG",
         .sheet = art.sheet,
+        .material = art.material,
         .map = world.overworld.map_image(),
         .palette_lock = !opts.freeblend,
     }) catch |err| crash(err);
@@ -91,10 +92,14 @@ pub fn main(init: std.process.Init) !void {
             .cam = cam,
             .time = game.tick,
             .palette = &palette.rgb,
+            .ramps = &art.ramps,
+            .glow = art.glow_mask,
             .clear_color = @backingInt(palette.Color.ink),
             .sprites = scene.sprites(&sprite_buf, &game, cam, view, remote.stress),
             .ambient = sim.lighting.ambient(game.hour()),
             .lights = scene.lights(&light_buf, &game, cam, view, remote.stress),
+            .shadows = remote.shadows,
+            .normals = remote.normals,
         }) catch |err| crash(err);
         if (renderer.take_probe()) |stats| if (ctl) |*c| {
             c.reply(remote.probed(stats, renderer.gpu_frame_ms()));

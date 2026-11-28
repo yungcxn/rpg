@@ -8,6 +8,9 @@ pub const binding_sheet = 0;
 pub const binding_map = 1;
 pub const binding_sprites = 2;
 pub const binding_lights = 3;
+pub const binding_material = 4;
+pub const binding_albedo = 5;
+pub const binding_gbuf = 6;
 
 // one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along
 // `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks.
@@ -18,9 +21,11 @@ pub const Cell = packed struct(u32) {
     axis_y: bool = false,
     flip: bool = false,
     ticks: u8 = 0,
-    // fine animated highlights at screen resolution, for water
+    // animated art pixel sparkles, for water
     shimmer: bool = false,
-    _: u2 = 0,
+    // pixels of glowing palette colors (push `flags` glow mask) shine regardless of light
+    glow: bool = false,
+    _: u1 = 0,
     present: bool = true,
 
     pub const empty: Cell = .{ .tx = 0, .ty = 0, .present = false };
@@ -58,8 +63,20 @@ pub const Lights = extern struct {
 };
 
 pub const flag_palette_lock: u32 = 1;
+pub const flag_no_shadows: u32 = 2;
+pub const flag_no_normals: u32 = 4;
+// bits 16..31 of `Push.flags`: palette indices that glow in glowing cells
+pub const glow_mask_shift = 16;
 
-// cam and view in art pixels, `scale` screen pixels per art pixel
+// a palette entry's ramp neighbours live in its unused top byte: down << 24 | up << 28
+pub const Ramp = packed struct(u8) {
+    down: u4,
+    up: u4,
+};
+pub const ramp_shift = 24;
+
+// cam and view in art pixels, `scale` screen pixels per art pixel, the art starts at
+// screen x `viewport_x`. palette entries are 0xRRGGBB with the ramp in the top byte.
 pub const Push = extern struct {
     palette: [16]u32,
     cam: [2]f32,
@@ -71,6 +88,7 @@ pub const Push = extern struct {
     ambient: [3]f32,
     light_count: u32,
     flags: u32,
+    viewport_x: f32,
 };
 
 // per quad data for the fragment shader: sheet origin of the quad and its kind
@@ -80,7 +98,8 @@ pub const Quad = packed struct(u32) {
     flip: bool = false,
     is_map: bool = false,
     screen: bool = false,
-    _: u5 = 0,
+    glow: bool = false,
+    _: u4 = 0,
 };
 
 // field access on packed u32s by shifts: the spir-v backend can neither read packed fields

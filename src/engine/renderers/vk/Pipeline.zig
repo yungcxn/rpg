@@ -4,23 +4,26 @@ const util = @import("util.zig");
 const req_vksuc = util.req_vksuc;
 const ZVkError = util.ZVkError;
 const L = @import("spirv/layout.zig");
+const Command = @import("Command.zig");
 
-const vert_spv align(@alignOf(u32)) = @embedFile("vertex_shader").*;
-const frag_spv align(@alignOf(u32)) = @embedFile("fragment_shader").*;
+pub const max_attachments = 2;
 
 pipeline_layout: c.VkPipelineLayout,
 pipeline: c.VkPipeline,
 device: c.VkDevice,
 
+// `blend`: premultiplied alpha over the attachments, else plain writes
 pub fn init(
     device: c.VkDevice,
-    sc_extent: c.VkExtent2D,
-    img_format: c.VkFormat,
+    formats: []const c.VkFormat,
     set_layout: c.VkDescriptorSetLayout,
+    vert_spv: []const u8,
+    frag_spv: []const u8,
+    blend: bool,
 ) ZVkError!@This() {
-    const vert_module = try create_shader_mod(device, &vert_spv);
+    const vert_module = try create_shader_mod(device, vert_spv);
     defer c.vkDestroyShaderModule(device, vert_module, null);
-    const frag_module = try create_shader_mod(device, &frag_spv);
+    const frag_module = try create_shader_mod(device, frag_spv);
     defer c.vkDestroyShaderModule(device, frag_module, null);
 
     const shader_stages = [2]c.VkPipelineShaderStageCreateInfo{
@@ -54,19 +57,9 @@ pub fn init(
         .primitiveRestartEnable = c.VK_FALSE,
     };
 
-    const viewport = c.VkViewport{
-        .x = 0.0,
-        .y = 0.0,
-        .width = @floatFromInt(sc_extent.width),
-        .height = @floatFromInt(sc_extent.height),
-        .minDepth = 0.0,
-        .maxDepth = 1.0,
-    };
-
-    const scissor = c.VkRect2D{
-        .offset = c.VkOffset2D{ .x = 0, .y = 0 },
-        .extent = sc_extent,
-    };
+    // both are dynamic state, set while recording
+    const viewport = c.VkViewport{ .width = 1, .height = 1, .maxDepth = 1 };
+    const scissor = c.VkRect2D{ .extent = .{ .width = 1, .height = 1 } };
 
     const dyn_states = [_]c.VkDynamicState{
         c.VK_DYNAMIC_STATE_VIEWPORT,
@@ -108,7 +101,7 @@ pub fn init(
             c.VK_COLOR_COMPONENT_G_BIT |
             c.VK_COLOR_COMPONENT_B_BIT |
             c.VK_COLOR_COMPONENT_A_BIT,
-        .blendEnable = c.VK_TRUE,
+        .blendEnable = if (blend) c.VK_TRUE else c.VK_FALSE,
         // premultiplied alpha from the filtered fragment shader
         .srcColorBlendFactor = c.VK_BLEND_FACTOR_ONE,
         .dstColorBlendFactor = c.VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,
@@ -118,12 +111,14 @@ pub fn init(
         .alphaBlendOp = c.VK_BLEND_OP_ADD,
     };
 
+    const blend_attachments: [max_attachments]c.VkPipelineColorBlendAttachmentState =
+        @splat(color_blend_attachment);
     const color_blending = c.VkPipelineColorBlendStateCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
         .logicOpEnable = c.VK_FALSE,
         .logicOp = c.VK_LOGIC_OP_COPY,
-        .attachmentCount = 1,
-        .pAttachments = &color_blend_attachment,
+        .attachmentCount = @intCast(formats.len),
+        .pAttachments = &blend_attachments,
     };
 
     const push_range = c.VkPushConstantRange{
@@ -146,8 +141,8 @@ pub fn init(
 
     const pipeline_render_ci = c.VkPipelineRenderingCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
-        .colorAttachmentCount = 1,
-        .pColorAttachmentFormats = &img_format,
+        .colorAttachmentCount = @intCast(formats.len),
+        .pColorAttachmentFormats = formats.ptr,
     };
 
     const pipeline_ci = c.VkGraphicsPipelineCreateInfo{
@@ -180,6 +175,10 @@ pub fn init(
         .pipeline = graphics_pipeline,
         .device = device,
     };
+}
+
+pub fn pass(self: @This()) Command.Pass {
+    return .{ .pipeline = self.pipeline, .layout = self.pipeline_layout };
 }
 
 pub fn deinit(self: @This()) void {

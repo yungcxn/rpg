@@ -39,3 +39,10 @@ the spir-v, zig debug shaders cost nothing extra here).
 - lever if a real scene ever gets there: light and snap in one post pass per screen pixel
   (offscreen color target, then a full screen pass), making them constant (~0.7 ms at
   1440p) instead of times overdraw. not needed for scenes of a few hundred sprites.
+
+## deferred renderer, 2026-11-28
+
+scene pass (color + surface data) and light pass (once per screen pixel). 2560x1440,
+4000 overdrawn sprites + 32 lights, midnight: palette lock 3.27 ms (was 13.3 single pass),
+freeblend 5.50 ms (was 9.0; freeblend still samples 4 texels per overdraw layer for its soft
+edges, lock samples one). 1280x720 normal scene: 0.05-0.12 ms.

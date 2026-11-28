@@ -23,6 +23,8 @@ master then: 0.18.0-dev.1327+c851a1daa.
   `[N]T` array for c out-params.
 - Array repetition `**` was removed. At comptime, concatenate with a loop.
 
+- `zig fmt` (0.17.1) rewrites `@intFromEnum(x)` to `@backingInt(x)`; write the new name.
+
 ## api shapes worth knowing
 
 - `pub fn main(init: std.process.Init) !void` gives `init.io`, `init.gpa`, `init.arena`,

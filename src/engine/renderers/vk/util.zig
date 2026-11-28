@@ -6,7 +6,6 @@ const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const SwapChain = @import("SwapChain.zig");
 const Sync = @import("Sync.zig");
 const Command = @import("Command.zig");
-const Pipeline = @import("Pipeline.zig");
 const Queue = @import("Queue.zig");
 const Resources = @import("Resources.zig");
 const L = @import("spirv/layout.zig");
@@ -166,11 +165,12 @@ pub fn draw_frame(
     sync: *Sync,
     swap_chain_data: *SwapChain.Data,
     command: Command,
-    pipeline: Pipeline,
+    scene: Command.Pass,
+    light: Command.Pass,
     queue: Queue,
     frame_counter: *u32,
     manual_resize: *bool,
-    res: Resources,
+    res: *Resources,
     push: *L.Push,
     sprites: []const L.Sprite,
     lights: []const L.Light,
@@ -199,6 +199,7 @@ pub fn draw_frame(
             std.log.debug("Swap chain out of date or surface lost - recreating", .{});
             try swap_chain_data.reinit(alloc, window);
             try sync.reinit(alloc, @intCast(swap_chain_data.imgs.len));
+            try res.resize_targets(swap_chain_data.extent);
             return false; // nothing submitted this frame
         },
         else => return err,
@@ -213,8 +214,8 @@ pub fn draw_frame(
     const light_slot = res.lights.write(frame_idx, L.Light, lights);
     push.light_count = light_slot[1];
     try command.record_command_buffer(frame_idx, img, img_view, swap_chain_data.extent, .{
-        .pipeline = pipeline.pipeline,
-        .layout = pipeline.pipeline_layout,
+        .scene = scene,
+        .light = light,
         .set = res.set,
         .ubo_offsets = .{ sprite_slot[0], light_slot[0] },
         .instances = 1 + sprite_slot[1],
@@ -224,6 +225,7 @@ pub fn draw_frame(
         .queries = queries,
         .query_first = frame_idx * 2,
         .readback = readback,
+        .targets = res.targets,
     });
 
     const wait_mask: c.VkPipelineStageFlags = c.VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
@@ -273,6 +275,7 @@ pub fn draw_frame(
         manual_resize.* = false;
         try swap_chain_data.reinit(alloc, window);
         try sync.reinit(alloc, @intCast(swap_chain_data.imgs.len));
+        try res.resize_targets(swap_chain_data.extent);
     }
 
     frame_counter.* = (frame_idx + 1) % max_flightframes;

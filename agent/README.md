@@ -13,16 +13,19 @@ This file adds to them for this project.
 ## layout
 
 - `src/engine/`: reusable systems, module `engine` rooted at `src/engine/root.zig`.
-  `Renderer.zig` (api), `renderers/vk/` (vulkan), `renderers/vk/spirv/` (shaders:
-  `layout.zig` cpu/gpu shared data layout, `push.zig`, `anim.zig`, `light.zig` shading),
-  `Ctl.zig` (control socket), `args.zig`.
+  `Renderer.zig` (api), `renderers/vk/` (vulkan), `renderers/vk/spirv/` (shaders: deferred
+  `scene_*` pass writes color and surface data, `light_*` pass shades once per pixel;
+  `layout.zig` cpu/gpu shared data layout, `gbuf.zig`, `normals.zig` normal palette,
+  `push.zig`, `anim.zig`, `fetch.zig`), `Ctl.zig` (control socket), `args.zig`,
+  `frame_stats.zig` (probe math).
 - `src/game/`: content and rules, imports the engine only via `@import("engine")`.
   `main.zig` loop, `Game.zig` sim, `Player.zig`, `world.zig` (comptime map), `art.zig`
   (sheet catalog), `scene.zig` (camera, sprites, lights), `lighting.zig` (day clock,
   ambient keys, light sources), `control.zig`, `input.zig`,
   `palette.zig` (module `palette`, also used by the sheet tool).
 - The engine never imports game code; zig rejects relative imports outside a module root.
-- `assets/sheet.png`: the sprite sheet. `tools/sheet.zig` turns it into 4 bit texels at
+- `assets/sheet.png`: the sprite sheet, `assets/normals.png`: painted normal and height
+  overrides (empty to start). `tools/sheet.zig` turns them into color and material texels at
   build time. `tools/` also has the spirv and c header build helpers. `cdeps/`: c headers.
 - `src/game/sim.zig`: the headless part (sim, world, control), module `sim` for `tests/`.
 - `tests/`: `root.zig` (scenario tests, seeded random walk), `runner.zig` (runs a scenario
@@ -55,8 +58,11 @@ All must pass before a task is done:
 - `zig build test` (engine, game, build tools, scenarios: one artifact each), plus
   `zig test agent/tools/<tool>.zig` for touched agent tools
 - `zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests`
-- after render changes: `zig run agent/tools/ctl.zig -- --launch --float @tests/live/look.txt`,
-  `--arg --freeblend @tests/live/look_freeblend.txt` and `@tests/live/stress.txt`, all exit 0
+- after render changes, all exit 0 (`ctl` = `zig run agent/tools/ctl.zig --`):
+  `ctl --launch --float @tests/live/look.txt`,
+  `ctl --launch --float --arg --freeblend @tests/live/look_freeblend.txt`,
+  `ctl --launch --float [--arg --freeblend] @tests/live/light_fx.txt` (both modes),
+  `ctl --launch --float @tests/live/stress.txt`
 
 ## tools
 

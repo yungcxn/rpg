@@ -1,4 +1,5 @@
-// instance 0 is one quad over the whole view for the map, instance 1.. are the sprites.
+// scene pass: instance 0 is one quad over the whole view for the map, instance 1.. are the
+// sprites. writes color and surface data, the light pass shades them afterwards.
 const std = @import("std");
 const spv = std.spirv;
 const L = @import("layout.zig");
@@ -22,8 +23,9 @@ const quad_out = @extern(*addrspace(.output) u32, .{
     .name = "quad",
     .decoration = .{ .location = 2 },
 });
-const world_out = @extern(*addrspace(.output) @Vector(2, f32), .{
-    .name = "world",
+// world position of the quad's top left art pixel corner (0 for the map), exact per quad
+const origin_out = @extern(*addrspace(.output) @Vector(2, f32), .{
+    .name = "origin",
     .decoration = .{ .location = 3 },
 });
 
@@ -43,6 +45,7 @@ export fn main() callconv(.spirv_vertex) void {
     var org: u32 = 0;
     var quad: u32 = @bitCast(L.Quad{ .is_map = true });
     var on: f32 = 1.0;
+    var origin: @Vector(2, f32) = .{ 0, 0 };
 
     if (inst > 0) {
         const s = sprites.items[inst - 1];
@@ -60,7 +63,9 @@ export fn main() callconv(.spirv_vertex) void {
         quad = L.put(L.Quad, "w_px", w * L.tile_px) |
             L.put(L.Quad, "h_px", h * L.tile_px) |
             L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |
-            L.put(L.Quad, "screen", @intFromBool(screen));
+            L.put(L.Quad, "screen", @intFromBool(screen)) |
+            L.put(L.Quad, "glow", L.get(L.Cell, "glow", s.cell));
+        origin = .{ s.x, s.y };
         on = @floatFromInt(L.get(L.Cell, "present", s.cell));
     }
 
@@ -71,7 +76,7 @@ export fn main() callconv(.spirv_vertex) void {
         1.0,
     };
     uv_out.* = uv;
-    world_out.* = pos + @Vector(2, f32){ pc.cam[0], pc.cam[1] };
+    origin_out.* = origin;
     org_out.* = org;
     quad_out.* = quad;
 }

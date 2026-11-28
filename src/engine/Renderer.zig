@@ -18,6 +18,7 @@ pub const Cell = layout.Cell;
 pub const Size = layout.Size;
 pub const Sprite = layout.Sprite;
 pub const Light = layout.Light;
+pub const Ramp = layout.Ramp;
 pub const max_lights = layout.max_lights;
 
 // sheet: `w` in u32 texels of 8 pixels (4 bit palette indices each), `h` in pixels.
@@ -28,9 +29,11 @@ pub const Image = struct {
     texels: []const u32,
 };
 
+// material: like the sheet, 8 bits per pixel (normal index | height << 5), 4 pixels per u32
 pub const Config = struct {
     title: [:0]const u8,
     sheet: Image,
+    material: Image,
     map: Image,
     window: [2]u32 = .{ 1280, 720 },
     // art pixels shown vertically, the height always fills the window
@@ -46,11 +49,18 @@ pub const Frame = struct {
     cam: [2]f32,
     time: u32,
     palette: *const [16]u32,
+    // per palette index its darker and lighter neighbour, used by palette lock lighting
+    ramps: *const [16]Ramp,
+    // palette indices that glow in glowing cells (bit i = index i)
+    glow: u16 = 0,
     clear_color: u4,
     sprites: []const Sprite,
     // light everywhere, 1 is unshaded
     ambient: [3]f32 = .{ 1, 1, 1 },
     lights: []const Light = &.{},
+    // light effects, switchable for comparison and tests
+    shadows: bool = true,
+    normals: bool = true,
 };
 
 pub const Key = enum {

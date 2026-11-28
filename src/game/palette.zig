@@ -37,3 +37,28 @@ pub const rgb = [16]u32{
     0xf7aaa8,
     0xdfe9f5,
 };
+
+// lighting ramps for palette lock: each color's darker (cooler) and lighter (warmer)
+// neighbour, hue shifted like pixel art shading. indexed by `Color`.
+pub const Ramp = struct { down: Color, up: Color };
+pub const ramps = [16]Ramp{
+    .{ .down = .clear, .up = .clear },
+    .{ .down = .ink, .up = .navy },
+    .{ .down = .ink, .up = .rust },
+    .{ .down = .ink, .up = .blue },
+    .{ .down = .wine, .up = .orange },
+    .{ .down = .wine, .up = .orange },
+    .{ .down = .navy, .up = .lime },
+    .{ .down = .rust, .up = .sand },
+    .{ .down = .green, .up = .sand },
+    .{ .down = .orange, .up = .snow },
+    .{ .down = .wine, .up = .pink },
+    .{ .down = .navy, .up = .sky },
+    .{ .down = .purple, .up = .peach },
+    .{ .down = .blue, .up = .snow },
+    .{ .down = .pink, .up = .snow },
+    .{ .down = .sky, .up = .snow },
+};
+
+// colors that shine in glowing cells (sunflower heads, water sparkles) regardless of light
+pub const glowing = [_]Color{ .sand, .orange, .snow };

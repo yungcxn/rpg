@@ -22,3 +22,26 @@ pub fn texel(img: *addrspace(.constant) Image, p: @Vector(2, i32)) @Vector(4, u3
           [lod] "" (@as(i32, 0)),
     );
 }
+
+pub const ImageF = @SpirvType(.{ .image = .{
+    .usage = .{ .sampled = f32 },
+    .format = .unknown,
+    .dim = .@"2d",
+    .depth = .not_depth,
+    .access = .unknown,
+    .arrayed = false,
+    .multisampled = false,
+} });
+
+pub fn texel_f(img: *addrspace(.constant) ImageF, p: @Vector(2, i32)) @Vector(4, f32) {
+    return asm volatile (
+        \\%loaded = OpLoad %Image %img
+        \\%ret    = OpImageFetch %Result %loaded %p Lod %lod
+        : [ret] "" (-> @Vector(4, f32)),
+        : [Image] "t" (ImageF),
+          [img] "" (img),
+          [Result] "t" (@Vector(4, f32)),
+          [p] "" (p),
+          [lod] "" (@as(i32, 0)),
+    );
+}

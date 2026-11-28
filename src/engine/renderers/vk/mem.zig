@@ -85,6 +85,7 @@ pub const Image = struct {
         format: c.VkFormat,
         w: u32,
         h: u32,
+        usage: c.VkImageUsageFlags,
     ) ZVkError!Image {
         const ci = c.VkImageCreateInfo{
             .sType = c.VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
@@ -95,7 +96,7 @@ pub const Image = struct {
             .arrayLayers = 1,
             .samples = c.VK_SAMPLE_COUNT_1_BIT,
             .tiling = c.VK_IMAGE_TILING_OPTIMAL,
-            .usage = c.VK_IMAGE_USAGE_SAMPLED_BIT | c.VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+            .usage = usage,
             .sharingMode = c.VK_SHARING_MODE_EXCLUSIVE,
             .initialLayout = c.VK_IMAGE_LAYOUT_UNDEFINED,
         };

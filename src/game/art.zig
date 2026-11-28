@@ -10,15 +10,33 @@ pub const Light = R.Light;
 pub const max_lights = R.max_lights;
 pub const tile_px = R.tile_px;
 
-const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
-const sheet_words = std.mem.bytesAsSlice(u32, sheet_blob[0 .. sheet_blob.len / 4 * 4]);
-const sheet_w_texels = std.mem.readInt(u32, sheet_blob[0..4], .little);
-const sheet_h = std.mem.readInt(u32, sheet_blob[4..8], .little);
+const palette = @import("palette");
 
-pub const sheet: R.Image = .{
-    .w = sheet_w_texels,
-    .h = sheet_h,
-    .texels = @alignCast(sheet_words[2..]),
+const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
+const material_blob align(@alignOf(u32)) = @embedFile("material").*;
+const sheet_w_texels = std.mem.readInt(u32, sheet_blob[0..4], .little);
+
+// a build tool texel file: u32 width in texels, u32 height, then the texels
+fn image_of(comptime blob: []align(@alignOf(u32)) const u8) R.Image {
+    const words = std.mem.bytesAsSlice(u32, blob[0 .. blob.len / 4 * 4]);
+    return .{ .w = words[0], .h = words[1], .texels = words[2..] };
+}
+
+pub const sheet = image_of(&sheet_blob);
+pub const material = image_of(&material_blob);
+
+pub const ramps: [16]R.Ramp = blk: {
+    var out: [16]R.Ramp = undefined;
+    for (&out, palette.ramps) |*o, r| {
+        o.* = .{ .down = @backingInt(r.down), .up = @backingInt(r.up) };
+    }
+    break :blk out;
+};
+
+pub const glow_mask: u16 = blk: {
+    var m: u16 = 0;
+    for (palette.glowing) |c| m |= @as(u16, 1) << @backingInt(c);
+    break :blk m;
 };
 
 // true if the sheet tile has no visible pixel (comptime)
@@ -52,6 +70,12 @@ pub fn anim(tx: u8, ty: u8, frames: u3, ticks: u8, axis_y: bool) u32 {
     });
 }
 
+pub fn glowing(c: u32) u32 {
+    var cl: Cell = @bitCast(c);
+    cl.glow = true;
+    return @bitCast(cl);
+}
+
 pub fn shimmering(c: u32) u32 {
     var cl: Cell = @bitCast(c);
     cl.shimmer = true;
@@ -71,7 +95,7 @@ pub const ground = struct {
     pub const tall_grass = cell(2, 0);
     pub const sprout = cell(2, 1);
     pub const flowers = [_]u32{ cell(8, 0), cell(8, 1), cell(8, 2) };
-    pub const water = shimmering(anim(10, 1, 3, 18, true));
+    pub const water = glowing(shimmering(anim(10, 1, 3, 18, true)));
 };
 
 // path tiles by open sides, index = n | e << 1 | s << 2 | w << 3
@@ -126,7 +150,7 @@ pub const pond_water = struct {
 pub const props = struct {
     pub const tree = cell(4, 11);
     pub const forest = cell(6, 11);
-    pub const sunflower = anim(0, 11, 3, 30, false);
+    pub const sunflower = glowing(anim(0, 11, 3, 30, false));
 };
 
 pub const Dir = enum(u2) { down, up, right, left };
@@ -177,6 +201,8 @@ test "sheet header and emptiness" {
     try std.testing.expectEqual(@as(u32, 208), sheet.w);
     try std.testing.expectEqual(@as(u32, 1216), sheet.h);
     try std.testing.expectEqual(@as(usize, 208 * 1216), sheet.texels.len);
+    try std.testing.expectEqual(@as(u32, 1664 / 4), material.w);
+    try std.testing.expectEqual(@as(usize, 416 * 1216), material.texels.len);
     comptime {
         std.debug.assert(!tile_empty(1, 0));
         std.debug.assert(tile_empty(14, 1));

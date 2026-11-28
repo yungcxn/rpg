@@ -11,18 +11,28 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     const sheet_png = b.path("assets/sheet.png");
+    const normals_png = b.path("assets/normals.png");
     const palette = b.createModule(.{ .root_source_file = b.path("src/game/palette.zig") });
+    const normals = b.createModule(.{
+        .root_source_file = b.path("src/engine/renderers/vk/spirv/normals.zig"),
+    });
+    const tool_imports = [_]std.Build.Module.Import{
+        .{ .name = "palette", .module = palette },
+        .{ .name = "normals", .module = normals },
+    };
 
     const sheet_tool_mod = b.createModule(.{
         .root_source_file = b.path("tools/sheet.zig"),
         .target = b.graph.host,
         .optimize = .fast,
-        .imports = &.{.{ .name = "palette", .module = palette }},
+        .imports = &tool_imports,
     });
     const sheet_tool = b.addExecutable(.{ .name = "sheet", .root_module = sheet_tool_mod });
     const run_sheet = b.addRunArtifact(sheet_tool);
     run_sheet.addFileArg(sheet_png);
-    const sheet_bin = run_sheet.addOutputFileArg("sheet.bin");
+    run_sheet.addFileArg(normals_png);
+    const sheet_bin = run_sheet.addOutputFileArg("colors.bin");
+    const material_bin = run_sheet.addOutputFileArg("material.bin");
 
     const engine = b.createModule(.{
         .root_source_file = b.path("src/engine/root.zig"),
@@ -50,6 +60,7 @@ pub fn build(b: *std.Build) void {
         .imports = &game_imports,
     });
     game.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
+    game.addAnonymousImport("material", .{ .root_source_file = material_bin });
     const sim = b.createModule(.{
         .root_source_file = b.path("src/game/sim.zig"),
         .target = target,
@@ -57,6 +68,7 @@ pub fn build(b: *std.Build) void {
         .imports = &game_imports,
     });
     sim.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
+    sim.addAnonymousImport("material", .{ .root_source_file = material_bin });
 
     const exe = b.addExecutable(.{ .name = name, .root_module = game });
     b.installArtifact(exe);
@@ -75,7 +87,7 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("tools/sheet.zig"),
         .target = b.graph.host,
         .optimize = optimize,
-        .imports = &.{.{ .name = "palette", .module = palette }},
+        .imports = &tool_imports,
     });
     tool_tests_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
     const scenario_tests_mod = b.createModule(.{
