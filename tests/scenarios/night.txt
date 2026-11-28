@@ -1,0 +1,18 @@
+# showcase, about 10 s live: dusk, the lantern, sunflower glows, the shimmering pond at night
+pause
+clock 18.5
+tp 40 27
+hold left
+step 150
+release
+expect hour>18.6 mode=walk dir=left
+clock 21
+tp 47 15
+hold right
+step 60
+expect x=787.0 hour>21
+release
+step 240
+clock 12
+step 90
+expect hour>12 mode=idle

@@ -7,6 +7,7 @@ pub const Player = @import("Player.zig");
 pub const Game = @import("Game.zig");
 pub const scene = @import("scene.zig");
 pub const control = @import("control.zig");
+pub const lighting = @import("lighting.zig");
 
 test {
     _ = art;
@@ -16,4 +17,5 @@ test {
     _ = Game;
     _ = scene;
     _ = control;
+    _ = lighting;
 }

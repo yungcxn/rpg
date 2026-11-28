@@ -27,6 +27,7 @@ frame_counter: u32 = 0,
 resized: bool = false,
 view_h: u32,
 max_aspect: [2]u32,
+palette_lock: bool,
 
 pub fn init(config: Renderer.Config) Error!@This() {
     const base = try Base.init(alloc, config.title, config.window);
@@ -75,6 +76,7 @@ pub fn init(config: Renderer.Config) Error!@This() {
         .res = res,
         .view_h = config.view_h,
         .max_aspect = config.max_aspect,
+        .palette_lock = config.palette_lock,
     };
 }
 
@@ -140,13 +142,16 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
     if (fb[0] != ext[0] or fb[1] != ext[1]) self.resized = true;
 
     const f = self.fit();
-    const push = L.Push{
+    var push = L.Push{
         .palette = frame.palette.*,
         .cam = frame.cam,
         .view = f.view,
         .map_size = self.res.map_size,
         .time = frame.time,
         .scale = f.scale,
+        .ambient = frame.ambient,
+        .light_count = 0,
+        .flags = if (self.palette_lock) L.flag_palette_lock else 0,
     };
     const bg = frame.palette[frame.clear_color];
     const clear = [4]f32{
@@ -168,6 +173,7 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         self.res,
         &push,
         frame.sprites,
+        frame.lights,
         .{ f.viewport_x, f.viewport_w },
         clear,
     ) catch return error.GenericError;

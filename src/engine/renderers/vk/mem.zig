@@ -1,3 +1,4 @@
+const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");
 const req_vksuc = util.req_vksuc;
@@ -126,5 +127,42 @@ pub const Image = struct {
         c.vkDestroyImageView(device, self.view, null);
         c.vkDestroyImage(device, self.img, null);
         c.vkFreeMemory(device, self.mem, null);
+    }
+};
+
+// host visible ubo with one slot per frame in flight, bound with a dynamic offset
+pub const FrameUbo = struct {
+    buf: Buffer,
+    mapped: [*]u8,
+    slot_bytes: u32,
+
+    pub fn init(
+        device: c.VkDevice,
+        phys: c.VkPhysicalDevice,
+        slot_bytes: u32,
+        frames: u32,
+    ) ZVkError!FrameUbo {
+        const buf = try Buffer.init(
+            device,
+            phys,
+            @as(u64, slot_bytes) * frames,
+            c.VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+            c.VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | c.VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+        );
+        errdefer buf.deinit(device);
+        return .{ .buf = buf, .mapped = try buf.map(device), .slot_bytes = slot_bytes };
+    }
+
+    // copies as many items as fit into the slot of `frame_idx`, returns offset and count
+    pub fn write(self: FrameUbo, frame_idx: u32, comptime T: type, items: []const T) [2]u32 {
+        const n = @min(items.len, self.slot_bytes / @sizeOf(T));
+        const off = frame_idx * self.slot_bytes;
+        const bytes = std.mem.sliceAsBytes(items[0..n]);
+        @memcpy(self.mapped[off..][0..bytes.len], bytes);
+        return .{ off, @intCast(n) };
+    }
+
+    pub fn deinit(self: FrameUbo, device: c.VkDevice) void {
+        self.buf.deinit(device);
     }
 };

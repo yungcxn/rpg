@@ -1,0 +1,11 @@
+# the day starts at 8:00, an hour lasts 900 ticks, the clock wraps at midnight
+expect hour=8.00
+step 900
+expect hour=9.00
+clock 22
+expect hour=22.00
+step 450
+expect hour=22.50
+clock 23.5
+step 900
+expect hour=0.50

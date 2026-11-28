@@ -14,6 +14,8 @@ pub const max_sprites = layout.max_sprites;
 pub const Cell = layout.Cell;
 pub const Size = layout.Size;
 pub const Sprite = layout.Sprite;
+pub const Light = layout.Light;
+pub const max_lights = layout.max_lights;
 
 // sheet: `w` in u32 texels of 8 pixels (4 bit palette indices each), `h` in pixels.
 // map: `w`, `h` in tiles, two `Cell`s per tile (ground, overlay).
@@ -32,6 +34,8 @@ pub const Config = struct {
     view_h: u32 = 180,
     // widest aspect shown, wider windows get side bars
     max_aspect: [2]u32 = .{ 21, 9 },
+    // shaded pixels snap to the nearest palette color, off: light blends freely
+    palette_lock: bool = true,
 };
 
 pub const Frame = struct {
@@ -41,6 +45,9 @@ pub const Frame = struct {
     palette: *const [16]u32,
     clear_color: u4,
     sprites: []const Sprite,
+    // light everywhere, 1 is unshaded
+    ambient: [3]f32 = .{ 1, 1, 1 },
+    lights: []const Light = &.{},
 };
 
 pub const Key = enum {

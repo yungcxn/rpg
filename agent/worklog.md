@@ -157,3 +157,31 @@ open:
   resolution; none built yet
 - [ ] mailbox present mode renders uncapped
 - [ ] zls is 0.17.0 while zig is 0.17.1
+
+## 2026-11-28 vsync, zls check
+
+done:
+- [x] present mode fifo (vsync) instead of mailbox: rendering capped to the display refresh,
+  7% cpu while running; the fixed 60 tick sim is unaffected
+- [x] zls: no 0.17.1 release exists upstream (newest tag 0.17.0), 0.17.0 matches zig 0.17.x
+- skill: save point suggestion is one `!` line (commit and push together)
+open:
+- [ ] high res shading effects (light, shadows): the fragment shader runs at native
+  resolution; which effects is the user's call
+
+## 2026-11-28 lighting: day/night, point lights, water shimmer, palette modes
+
+done:
+- [x] high res shading (user picked day/night, point lights, water shimmer): ambient from a
+  day clock (6 min per day, keys in `lighting.zig`), up to 32 point lights per frame in a
+  second ubo (player lantern, sunflower glows), shimmer flag on cells (water) with fine
+  glints at screen resolution; the hud stays unlit
+- palette modes (user: both, by arg): shaded pixels snap to the nearest palette color by
+  default, `--freeblend` lets light blend freely
+- `clock <hour>` control command, `hour=` in the state line; scenarios `daynight`, `night`
+  (showcase, played live in both modes, all checks ok)
+- `mem.FrameUbo` shared by sprites and lights; `spirv/push.zig` single push constant decl
+why:
+- snap after lighting (not ramps): no extra data, works for any light color
+open:
+- [ ] gpu cost of lights + snap per pixel not measured (32 light loop, 15 color search)

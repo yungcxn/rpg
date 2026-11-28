@@ -50,7 +50,8 @@ pub const Draw = struct {
     pipeline: c.VkPipeline,
     layout: c.VkPipelineLayout,
     set: c.VkDescriptorSet,
-    sprite_offset: u32,
+    // dynamic ubo offsets in binding order: sprites, lights
+    ubo_offsets: [2]u32,
     instances: u32,
     push: *const L.Push,
     // x and width in screen pixels, the height is the whole extent
@@ -164,8 +165,8 @@ pub fn record_command_buffer(
         0,
         1,
         &draw.set,
-        1,
-        &draw.sprite_offset,
+        draw.ubo_offsets.len,
+        &draw.ubo_offsets,
     );
     c.vkCmdPushConstants(
         cmd_buf,

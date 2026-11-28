@@ -32,7 +32,10 @@ khronos validation layer on an rtx 3070 ti, 2026-11-28.
   `OpStore ... Aligned 4`. Use `@bitCast` once the range is checked.
 - Returned `[2]u32` arrays were replaced by a packed `u32` while hunting the above; not
   confirmed to be broken.
+- Passing the push constant pointer into a function emits a mistyped `OpFunctionCall`
+  argument. Declare `pc` once (`spirv/push.zig`) and import it where it is read.
 - Shaders build with the project's optimize mode, so debug safety checks land in them.
+- `@sin` works (lowers to GLSL.std.450).
 
 ## checking
 

@@ -28,6 +28,8 @@ zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock pause "hold right run" "step 60
 - `step n` runs n ticks in real time (60 per second, the user can watch) and replies with
   the state line when done. Keep n small enough to stay in the tool timeout.
 - `tap roll` presses for exactly one tick. `tp tx ty` moves the player to a tile.
+  `clock 21` sets the time of day (night shows the lantern, sunflower glows, water glints).
+- Start with `--freeblend` to see light blend freely instead of snapping to the palette.
 - `expect mode=run x>700` checks fields of the state line (`=` exact text, `<` `>` numbers;
   the state prints 0.1 px, so bound numbers with that margin). Replies `ok` or `fail ...`.
 - Scenario files (`tests/scenarios/*.txt`) run headless in `zig build test` and live:

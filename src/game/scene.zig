@@ -3,6 +3,7 @@ const std = @import("std");
 const art = @import("art.zig");
 const world_mod = @import("world.zig");
 const Game = @import("Game.zig");
+const lighting = @import("lighting.zig");
 
 const tile_px = art.tile_px;
 const hearts = 3;
@@ -85,8 +86,48 @@ pub fn sprites(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) 
     return out[0..n];
 }
 
+// the player's lantern first, then glows of visible sunflowers, up to `out.len`
+pub fn lights(out: []art.Light, game: *const Game, cam: [2]f32, view: [2]f32) []art.Light {
+    if (out.len == 0) return out[0..0];
+    const f = focus(game);
+    out[0] = .{
+        .x = f[0],
+        .y = f[1],
+        .radius = lighting.lantern.radius,
+        .color = lighting.lantern.color,
+    };
+    var n: usize = 1;
+    for (game.world.props) |prop| {
+        if (n == out.len) break;
+        if (prop.cell != art.props.sunflower or !visible(prop, cam, view)) continue;
+        out[n] = .{
+            .x = prop.x + tile_px / 2,
+            .y = prop.y + tile_px / 2,
+            .radius = lighting.sunflower_glow.radius,
+            .color = lighting.sunflower_glow.color,
+        };
+        n += 1;
+    }
+    return out[0..n];
+}
+
 fn by_bottom(_: void, a: art.Sprite, b: art.Sprite) bool {
     return world_mod.bottom(a) < world_mod.bottom(b);
+}
+
+test "lights: lantern first, only visible sunflowers" {
+    const g = Game.init(&world_mod.overworld);
+    var buf: [art.max_lights]art.Light = undefined;
+    const view = [2]f32{ 427, 180 };
+    const cam = camera(focus(&g), view);
+    const ls = lights(&buf, &g, cam, view);
+    try std.testing.expectEqual(@as(f32, lighting.lantern.radius), ls[0].radius);
+    // the sunflowers at tiles 36..38, 26..27 are near the spawn
+    try std.testing.expect(ls.len >= 4);
+    for (ls[1..]) |l| {
+        const on_screen = l.x > cam[0] - tile_px and l.x < cam[0] + view[0] + tile_px;
+        try std.testing.expect(on_screen);
+    }
 }
 
 test "camera clamps and centers" {

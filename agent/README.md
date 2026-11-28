@@ -13,11 +13,13 @@ This file adds to them for this project.
 ## layout
 
 - `src/engine/`: reusable systems, module `engine` rooted at `src/engine/root.zig`.
-  `Renderer.zig` (api), `renderers/vk/` (vulkan), `renderers/vk/spirv/` (shaders and
-  `layout.zig`, the cpu/gpu shared data layout), `Ctl.zig` (control socket), `args.zig`.
+  `Renderer.zig` (api), `renderers/vk/` (vulkan), `renderers/vk/spirv/` (shaders:
+  `layout.zig` cpu/gpu shared data layout, `push.zig`, `anim.zig`, `light.zig` shading),
+  `Ctl.zig` (control socket), `args.zig`.
 - `src/game/`: content and rules, imports the engine only via `@import("engine")`.
   `main.zig` loop, `Game.zig` sim, `Player.zig`, `world.zig` (comptime map), `art.zig`
-  (sheet catalog), `scene.zig` (camera, sprite list), `control.zig`, `input.zig`,
+  (sheet catalog), `scene.zig` (camera, sprites, lights), `lighting.zig` (day clock,
+  ambient keys, light sources), `control.zig`, `input.zig`,
   `palette.zig` (module `palette`, also used by the sheet tool).
 - The engine never imports game code; zig rejects relative imports outside a module root.
 - `assets/sheet.png`: the sprite sheet. `tools/sheet.zig` turns it into 4 bit texels at

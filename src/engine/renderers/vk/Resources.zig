@@ -1,4 +1,5 @@
-// gpu data of the tile renderer: sheet and map images, per frame sprite ubo, descriptor set.
+// gpu data of the tile renderer: sheet and map images, per frame sprite and light ubos,
+// descriptor set.
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");
@@ -9,13 +10,11 @@ const Renderer = @import("../../Renderer.zig");
 const req_vksuc = util.req_vksuc;
 const ZVkError = util.ZVkError;
 
-pub const sprite_bytes = @sizeOf(L.Sprites);
-
 sheet: mem.Image,
 map: mem.Image,
 map_size: [2]u32,
-sprites: mem.Buffer,
-sprites_mapped: [*]u8,
+sprites: mem.FrameUbo,
+lights: mem.FrameUbo,
 set_layout: c.VkDescriptorSetLayout,
 pool: c.VkDescriptorPool,
 set: c.VkDescriptorSet,
@@ -35,15 +34,11 @@ pub fn init(
     errdefer map_img.deinit(device);
     try upload(device, phys, queue, command, &.{ sheet_img, map_img }, &.{ sheet, map });
 
-    const sprites = try mem.Buffer.init(
-        device,
-        phys,
-        sprite_bytes * Command.max_flightframes,
-        c.VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
-        c.VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | c.VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
-    );
+    const frames = Command.max_flightframes;
+    const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(L.Sprites), frames);
     errdefer sprites.deinit(device);
-    const sprites_mapped = try sprites.map(device);
+    const lights = try mem.FrameUbo.init(device, phys, @sizeOf(L.Lights), frames);
+    errdefer lights.deinit(device);
 
     const bindings = [_]c.VkDescriptorSetLayoutBinding{
         .{
@@ -64,6 +59,12 @@ pub fn init(
             .descriptorCount = 1,
             .stageFlags = c.VK_SHADER_STAGE_VERTEX_BIT,
         },
+        .{
+            .binding = L.binding_lights,
+            .descriptorType = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC,
+            .descriptorCount = 1,
+            .stageFlags = c.VK_SHADER_STAGE_FRAGMENT_BIT,
+        },
     };
     const lci = c.VkDescriptorSetLayoutCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
@@ -76,7 +77,7 @@ pub fn init(
 
     const sizes = [_]c.VkDescriptorPoolSize{
         .{ .type = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .descriptorCount = 2 },
-        .{ .type = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, .descriptorCount = 1 },
+        .{ .type = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, .descriptorCount = 2 },
     };
     const pci = c.VkDescriptorPoolCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
@@ -100,15 +101,22 @@ pub fn init(
     const ro = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
     const sheet_info = c.VkDescriptorImageInfo{ .imageView = sheet_img.view, .imageLayout = ro };
     const map_info = c.VkDescriptorImageInfo{ .imageView = map_img.view, .imageLayout = ro };
-    const buf_info = c.VkDescriptorBufferInfo{
-        .buffer = sprites.buf,
+    const sprites_info = c.VkDescriptorBufferInfo{
+        .buffer = sprites.buf.buf,
         .offset = 0,
-        .range = sprite_bytes,
+        .range = sprites.slot_bytes,
     };
+    const lights_info = c.VkDescriptorBufferInfo{
+        .buffer = lights.buf.buf,
+        .offset = 0,
+        .range = lights.slot_bytes,
+    };
+    const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
     const writes = [_]c.VkWriteDescriptorSet{
         write(set, L.binding_sheet, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, &sheet_info, null),
         write(set, L.binding_map, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, &map_info, null),
-        write(set, L.binding_sprites, c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, null, &buf_info),
+        write(set, L.binding_sprites, dynamic_ubo, null, &sprites_info),
+        write(set, L.binding_lights, dynamic_ubo, null, &lights_info),
     };
     c.vkUpdateDescriptorSets(device, writes.len, &writes, 0, null);
 
@@ -117,7 +125,7 @@ pub fn init(
         .map = map_img,
         .map_size = .{ map.w, map.h },
         .sprites = sprites,
-        .sprites_mapped = sprites_mapped,
+        .lights = lights,
         .set_layout = set_layout,
         .pool = pool,
         .set = set,
@@ -128,18 +136,10 @@ pub fn init(
 pub fn deinit(self: @This()) void {
     c.vkDestroyDescriptorPool(self.device, self.pool, null);
     c.vkDestroyDescriptorSetLayout(self.device, self.set_layout, null);
+    self.lights.deinit(self.device);
     self.sprites.deinit(self.device);
     self.map.deinit(self.device);
     self.sheet.deinit(self.device);
-}
-
-// copies sprites into the ubo slot of `frame_idx`, returns the dynamic offset and count
-pub fn write_sprites(self: @This(), frame_idx: u32, sprites: []const L.Sprite) struct { u32, u32 } {
-    const n = @min(sprites.len, L.max_sprites);
-    const off = frame_idx * sprite_bytes;
-    const bytes = std.mem.sliceAsBytes(sprites[0..n]);
-    @memcpy(self.sprites_mapped[off..][0..bytes.len], bytes);
-    return .{ off, @intCast(n) };
 }
 
 fn write(

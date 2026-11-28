@@ -171,8 +171,9 @@ pub fn draw_frame(
     frame_counter: *u32,
     manual_resize: *bool,
     res: Resources,
-    push: *const L.Push,
+    push: *L.Push,
     sprites: []const L.Sprite,
+    lights: []const L.Light,
     viewport: [2]f32,
     clear: [4]f32,
 ) ZVkError!void {
@@ -206,13 +207,15 @@ pub fn draw_frame(
     const img = swap_chain_data.imgs[img_idx];
     const img_view = swap_chain_data.img_views[img_idx];
 
-    const sprite_offset, const sprite_count = res.write_sprites(frame_idx, sprites);
+    const sprite_slot = res.sprites.write(frame_idx, L.Sprite, sprites);
+    const light_slot = res.lights.write(frame_idx, L.Light, lights);
+    push.light_count = light_slot[1];
     try command.record_command_buffer(frame_idx, img, img_view, swap_chain_data.extent, .{
         .pipeline = pipeline.pipeline,
         .layout = pipeline.pipeline_layout,
         .set = res.set,
-        .sprite_offset = sprite_offset,
-        .instances = 1 + sprite_count,
+        .ubo_offsets = .{ sprite_slot[0], light_slot[0] },
+        .instances = 1 + sprite_slot[1],
         .push = push,
         .viewport = viewport,
         .clear = clear,

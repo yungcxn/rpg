@@ -8,7 +8,7 @@ const sprites = @extern(*addrspace(.uniform) L.Sprites, .{
     .name = "sprites",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_sprites } },
 });
-const pc = @extern(*addrspace(.push_constant) L.Push, .{ .name = "pc" });
+const pc = @import("push.zig").pc;
 
 const uv_out = @extern(*addrspace(.output) @Vector(2, f32), .{
     .name = "uv",
@@ -21,6 +21,10 @@ const org_out = @extern(*addrspace(.output) u32, .{
 const quad_out = @extern(*addrspace(.output) u32, .{
     .name = "quad",
     .decoration = .{ .location = 2 },
+});
+const world_out = @extern(*addrspace(.output) @Vector(2, f32), .{
+    .name = "world",
+    .decoration = .{ .location = 3 },
 });
 
 // sprite quads grow by one art pixel per side so the filtered edge fades out symmetrically
@@ -55,7 +59,8 @@ export fn main() callconv(.spirv_vertex) void {
         pos = .{ x0 + uv[0], y0 + uv[1] };
         quad = L.put(L.Quad, "w_px", w * L.tile_px) |
             L.put(L.Quad, "h_px", h * L.tile_px) |
-            L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell));
+            L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |
+            L.put(L.Quad, "screen", @intFromBool(screen));
         on = @floatFromInt(L.get(L.Cell, "present", s.cell));
     }
 
@@ -66,6 +71,7 @@ export fn main() callconv(.spirv_vertex) void {
         1.0,
     };
     uv_out.* = uv;
+    world_out.* = pos + @Vector(2, f32){ pc.cam[0], pc.cam[1] };
     org_out.* = org;
     quad_out.* = quad;
 }
