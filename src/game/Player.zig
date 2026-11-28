@@ -123,24 +123,16 @@ fn move(self: *Player, vel: [2]f32, world: *const World) void {
 
 // pushes the feet box out of solid tiles along one axis
 fn resolve(self: *Player, comptime axis: usize, vel: f32, world: *const World) void {
-    const x0 = self.pos[0] + box_x;
-    const y0 = self.pos[1] + box_y;
-    const tx0: i32 = @intFromFloat(@floor(x0 / tile_px));
-    const ty0: i32 = @intFromFloat(@floor(y0 / tile_px));
-    const tx1: i32 = @intFromFloat(@floor((x0 + box_w - 0.001) / tile_px));
-    const ty1: i32 = @intFromFloat(@floor((y0 + box_h - 0.001) / tile_px));
-    var ty = ty0;
-    while (ty <= ty1) : (ty += 1) {
-        var tx = tx0;
-        while (tx <= tx1) : (tx += 1) {
-            if (!world.is_solid(tx, ty)) continue;
-            const t: f32 = @floatFromInt(if (axis == 0) tx else ty);
-            const off: f32 = if (axis == 0) box_x else box_y;
-            const len: f32 = if (axis == 0) box_w else box_h;
-            self.pos[axis] = if (vel > 0) t * tile_px - len - off else (t + 1) * tile_px - off;
-            return;
-        }
-    }
+    const hit = world.first_solid(self.feet()) orelse return;
+    const t: f32 = @floatFromInt(hit[axis]);
+    const off: f32 = if (axis == 0) box_x else box_y;
+    const len: f32 = if (axis == 0) box_w else box_h;
+    self.pos[axis] = if (vel > 0) t * tile_px - len - off else (t + 1) * tile_px - off;
+}
+
+// collision box at the feet in world pixels: x, y, w, h
+pub fn feet(self: *const Player) [4]f32 {
+    return .{ self.pos[0] + box_x, self.pos[1] + box_y, box_w, box_h };
 }
 
 pub fn strip(self: *const Player) art.Strip {

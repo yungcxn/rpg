@@ -23,6 +23,21 @@ pub const World = struct {
         return .{ .w = w, .h = h, .texels = flat[0 .. w * h * 2] };
     }
 
+    // first solid tile under a box (x, y, w, h in world pixels), row by row
+    pub fn first_solid(self: *const World, box: [4]f32) ?[2]i32 {
+        const tx0 = tile_of(box[0]);
+        const ty0 = tile_of(box[1]);
+        // the far edge is exclusive: a box ending exactly on a tile border does not touch it
+        const tx1 = tile_of(box[0] + box[2] - edge_epsilon);
+        const ty1 = tile_of(box[1] + box[3] - edge_epsilon);
+        var ty = ty0;
+        while (ty <= ty1) : (ty += 1) {
+            var tx = tx0;
+            while (tx <= tx1) : (tx += 1) if (self.is_solid(tx, ty)) return .{ tx, ty };
+        }
+        return null;
+    }
+
     // outside the map counts as solid
     pub fn is_solid(self: *const World, tx: i32, ty: i32) bool {
         if (tx < 0 or ty < 0 or tx >= w or ty >= h) return true;
@@ -31,6 +46,12 @@ pub const World = struct {
 };
 
 pub const overworld: World = build();
+
+const edge_epsilon = 0.001;
+
+fn tile_of(px: f32) i32 {
+    return @intFromFloat(@floor(px / tile_px));
+}
 
 const Kind = enum(u8) { grass, path, sand };
 

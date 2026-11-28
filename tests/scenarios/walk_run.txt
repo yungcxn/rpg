@@ -1,0 +1,20 @@
+# walking and running speeds and facing, from the spawn point
+expect x=640.0 y=464.0 mode=idle dir=down
+hold right
+step 60
+expect x=700.0 mode=walk dir=right
+hold run
+step 60
+expect x=805.0 mode=run
+release
+step 1
+expect mode=idle x=805.0
+# diagonal: neither current facing matches, so the horizontal one wins
+hold up left
+step 10
+expect dir=left mode=walk x>797.8 x<798 y>456.8 y<457
+# diagonal again: the facing is kept while it is one of the two directions
+release
+hold down left
+step 10
+expect dir=left

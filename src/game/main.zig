@@ -1,12 +1,13 @@
 const std = @import("std");
 const engine = @import("engine");
 const palette = @import("palette");
-const art = @import("art.zig");
-const world = @import("world.zig");
-const Game = @import("Game.zig");
-const scene = @import("scene.zig");
-const input = @import("input.zig");
-const control = @import("control.zig");
+const sim = @import("sim.zig");
+const art = sim.art;
+const world = sim.world;
+const Game = sim.Game;
+const scene = sim.scene;
+const input = sim.input;
+const control = sim.control;
 const R = engine.Renderer;
 
 const Options = struct {
@@ -94,11 +95,5 @@ pub fn main(init: std.process.Init) !void {
 }
 
 test {
-    _ = art;
-    _ = world;
-    _ = Game;
-    _ = @import("Player.zig");
-    _ = scene;
-    _ = input;
-    _ = control;
+    _ = sim;
 }

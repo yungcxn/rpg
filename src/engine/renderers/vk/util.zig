@@ -134,7 +134,8 @@ pub fn to_zvkresult_or_error(result: c.VkResult) ZVkError!ZVkResult {
 }
 pub fn wrap_vkres(res: c.VkResult) ZVkError!ZVkResult {
     const zvkres = to_zvkresult_or_error(res) catch |err| {
-        std.log.err("Vulkan error: {}", .{err});
+        // out of date swapchains are expected on resize and handled by the callers
+        if (err != error.ErrorOutOfDateKHR) std.log.err("Vulkan error: {}", .{err});
         return err;
     };
     return zvkres;

@@ -6,16 +6,24 @@
 //   step <n>              advance n ticks in real time, then reply with state
 //   pause | resume        stop or continue free running ticks
 //   tp <tx> <ty>          move the player to a tile
+//   expect <k=v|k<n|k>n..> check fields of the state line, replies ok or fail
 //   quit                  close the game
 const std = @import("std");
 const input = @import("input.zig");
 const Game = @import("Game.zig");
 const art = @import("art.zig");
 
-pub const help = "cmds: state hold release tap step pause resume tp quit; " ++
+pub const help = "cmds: state hold release tap step pause resume tp expect quit; " ++
     "actions: up down left right run roll";
 
 pub const View = struct { cam: [2]f32, view: [2]f32 };
+
+// a scenario file line as a command: trimmed, null for blank lines and `#` comments
+pub fn script_command(raw: []const u8) ?[]const u8 {
+    const line = std.mem.trim(u8, raw, " \t\r");
+    if (line.len == 0 or line[0] == '#') return null;
+    return line;
+}
 
 pub const Control = struct {
     paused: bool = false,
@@ -85,6 +93,10 @@ pub const Control = struct {
             game.teleport(x, y);
             return "ok";
         }
+        if (eql(cmd, "expect")) {
+            var state_buf: [max_state]u8 = undefined;
+            return expect(&it, state(game, self, v, &state_buf), buf);
+        }
         if (eql(cmd, "quit")) {
             self.quit = true;
             return "bye";
@@ -94,11 +106,14 @@ pub const Control = struct {
     }
 };
 
+const max_state = 256;
+
+// space separated key=value fields, the keys `expect` can check
 pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u8 {
     const p = &game.player;
     const s = p.sprite();
     const feet = [2]f32{ s.x + art.tile_px / 2, s.y + art.tile_px * 1.5 };
-    return fmt(buf, "tick={d} pos={d:.1},{d:.1} tile={d},{d} dir={t} mode={t} frame={d} " ++
+    return fmt(buf, "tick={d} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} frame={d} " ++
         "cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d}", .{
         game.tick,
         p.pos[0],
@@ -115,6 +130,37 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         @intFromBool(c.paused),
         c.held.bits.mask,
     });
+}
+
+// each wanted field is `key=text` (exact), `key<number` or `key>number`
+fn expect(wants: *std.mem.TokenIterator(u8, .scalar), st: []const u8, buf: []u8) []const u8 {
+    while (wants.next()) |want| {
+        const op_at = std.mem.indexOfAny(u8, want, "=<>") orelse
+            return fmt(buf, "err bad expectation {s}", .{want});
+        const key = want[0..op_at];
+        const wanted = want[op_at + 1 ..];
+        const got = field(st, key) orelse return fmt(buf, "err unknown field {s}", .{key});
+        const ok = switch (want[op_at]) {
+            '=' => eql(got, wanted),
+            else => cmp: {
+                const g = std.fmt.parseFloat(f64, got) catch break :cmp false;
+                const w = std.fmt.parseFloat(f64, wanted) catch
+                    return fmt(buf, "err not a number {s}", .{wanted});
+                break :cmp if (want[op_at] == '<') g < w else g > w;
+            },
+        };
+        if (!ok) return fmt(buf, "fail {s} got {s}={s}", .{ want, key, got });
+    }
+    return "ok";
+}
+
+fn field(st: []const u8, key: []const u8) ?[]const u8 {
+    var it = std.mem.tokenizeScalar(u8, st, ' ');
+    while (it.next()) |kv| {
+        if (kv.len > key.len and kv[key.len] == '=' and std.mem.startsWith(u8, kv, key))
+            return kv[key.len + 1 ..];
+    }
+    return null;
 }
 
 fn fmt(buf: []u8, comptime f: []const u8, args: anytype) []const u8 {
@@ -149,6 +195,10 @@ test "commands drive the sim" {
     try t.expect(c.held.count() == 0);
     try t.expect(std.mem.startsWith(u8, c.command("hold jump", &g, v, &buf).?, "err"));
     try t.expect(std.mem.startsWith(u8, c.command("fly", &g, v, &buf).?, "err"));
+    try t.expectEqualStrings("ok", c.command("expect mode=run x>640 tick=3", &g, v, &buf).?);
+    const miss = c.command("expect dir=left x<0", &g, v, &buf).?;
+    try t.expectEqualStrings("fail dir=left got dir=right", miss);
+    try t.expect(std.mem.startsWith(u8, c.command("expect hp=3", &g, v, &buf).?, "err"));
     try t.expectEqualStrings("bye", c.command("quit", &g, v, &buf).?);
     try t.expect(c.quit);
 }

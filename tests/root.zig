@@ -1,0 +1,42 @@
+// bigger tests: scenario files and a seeded random walk, all headless with verifiers
+const std = @import("std");
+const sim = @import("sim");
+const runner = @import("runner.zig");
+const verify = @import("verify.zig");
+
+test "scenario walk_run" {
+    try runner.run("walk_run", @embedFile("scenarios/walk_run.txt"));
+}
+
+test "scenario roll" {
+    try runner.run("roll", @embedFile("scenarios/roll.txt"));
+}
+
+test "scenario collision" {
+    try runner.run("collision", @embedFile("scenarios/collision.txt"));
+}
+
+test "scenario tour" {
+    try runner.run("tour", @embedFile("scenarios/tour.txt"));
+}
+
+// random held actions for a long time, the verifiers must hold on every tick
+test "random walk keeps every invariant" {
+    const seeds = [_]u64{ 1, 2, 3, 42, 1337 };
+    for (seeds) |seed| {
+        var prng = std.Random.DefaultPrng.init(seed);
+        const rand = prng.random();
+        var game = sim.Game.init(&sim.world.overworld);
+        var held: sim.input.Actions = .empty;
+        var hold_ticks: u32 = 0;
+        for (0..20_000) |_| {
+            if (hold_ticks == 0) {
+                held = .{ .bits = .{ .mask = rand.int(u6) } };
+                hold_ticks = rand.intRangeAtMost(u32, 1, 90);
+            }
+            hold_ticks -= 1;
+            game.step(held);
+            try verify.all(&game);
+        }
+    }
+}

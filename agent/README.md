@@ -22,7 +22,10 @@ This file adds to them for this project.
 - The engine never imports game code; zig rejects relative imports outside a module root.
 - `assets/sheet.png`: the sprite sheet. `tools/sheet.zig` turns it into 4 bit texels at
   build time. `tools/` also has the spirv and c header build helpers. `cdeps/`: c headers.
-- `tests/`: bigger tests and verifiers (not started).
+- `src/game/sim.zig`: the headless part (sim, world, control), module `sim` for `tests/`.
+- `tests/`: `root.zig` (scenario tests, seeded random walk), `runner.zig` (runs a scenario
+  file headless), `verify.zig` (invariants checked every tick), `scenarios/*.txt` (control
+  protocol lines plus `expect`; the same files play live via the ctl tool).
 
 ## zig rules
 
@@ -45,10 +48,10 @@ This file adds to them for this project.
 All must pass before a task is done:
 
 - `zig build` and `zig build check`
-- `zig fmt --check src tools build.zig agent`
-- `zig build test` (engine, game, build tools: one artifact each), plus
+- `zig fmt --check src tools build.zig agent tests`
+- `zig build test` (engine, game, build tools, scenarios: one artifact each), plus
   `zig test agent/tools/<tool>.zig` for touched agent tools
-- `zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps`
+- `zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests`
 - after render changes: `timeout 4 ./zig-out/bin/rpg 2>&1 | grep -c 'VUID\|spirv-val'`
   prints 0; for behavior use `playbooks/play-test.md`
 
@@ -58,8 +61,9 @@ All must pass before a task is done:
   lists lines over 100 cols (codepoints) in .zig/.zon/.h, exit 1 on hits.
   dirs are walked, .git/.zig-cache/zig-out skipped.
 
-- ctl: `zig run agent/tools/ctl.zig -- <socket> <cmd>...` talks to `rpg --ctl <socket>`,
-  one reply line per command (see `playbooks/play-test.md`)
+- ctl: `zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...` talks to
+  `rpg --ctl <socket>`, one reply line per command, `@file` plays a scenario file, exit 1 on
+  any `fail`/`err` reply (see `playbooks/play-test.md`)
 
 Test a tool: `zig test agent/tools/<tool>.zig`
 

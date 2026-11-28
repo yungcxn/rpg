@@ -1,7 +1,9 @@
 // talks to a running game over its control socket (`rpg --ctl <socket>`).
 // sends each argument as one command line and prints the one reply line per command.
-// retries the connect for a few seconds so it can run right after the game starts.
-// usage: zig run agent/tools/ctl.zig -- <socket> <cmd> [cmd...]
+// `@file` sends a scenario file line by line (blank lines and `#` comments skipped).
+// exits 1 if any reply is a `fail` or `err`. retries the connect for a few seconds so it
+// can run right after the game starts.
+// usage: zig run agent/tools/ctl.zig -- <socket> <cmd|@file> [cmd|@file...]
 const std = @import("std");
 const Io = std.Io;
 
@@ -12,17 +14,34 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
     if (argv.len < 3) {
-        std.log.err("usage: ctl <socket> <cmd> [cmd...]", .{});
+        std.log.err("usage: ctl <socket> <cmd|@file> [cmd|@file...]", .{});
         std.process.exit(2);
     }
+    const arena = init.arena.allocator();
+    var cmds: std.ArrayList([]const u8) = .empty;
+    for (argv[2..]) |arg| {
+        if (arg.len > 1 and arg[0] == '@') {
+            const text = try Io.Dir.cwd().readFileAlloc(io, arg[1..], arena, .unlimited);
+            var lines = std.mem.splitScalar(u8, text, '\n');
+            while (lines.next()) |raw| if (script_command(raw)) |c| try cmds.append(arena, c);
+        } else try cmds.append(arena, arg);
+    }
+
     const stream = try connect(io, argv[1]);
     defer stream.close(io);
-
     var obuf: [4096]u8 = undefined;
     var stdout = Io.File.stdout().writer(io, &obuf);
     const out = &stdout.interface;
-    try talk(io, stream, argv[2..], out);
+    const failed = try talk(io, stream, cmds.items, out);
     try out.flush();
+    if (failed) std.process.exit(1);
+}
+
+// same rule as the game's `control.script_command`: trimmed, no blanks, no `#` comments
+fn script_command(raw: []const u8) ?[]const u8 {
+    const line = std.mem.trim(u8, raw, " \t\r");
+    if (line.len == 0 or line[0] == '#') return null;
+    return line;
 }
 
 fn connect(io: Io, path: []const u8) !Io.net.Stream {
@@ -36,7 +55,9 @@ fn connect(io: Io, path: []const u8) !Io.net.Stream {
     }
 }
 
-fn talk(io: Io, stream: Io.net.Stream, cmds: []const [:0]const u8, out: *Io.Writer) !void {
+// true if any reply was a failure
+fn talk(io: Io, stream: Io.net.Stream, cmds: []const []const u8, out: *Io.Writer) !bool {
+    var failed = false;
     var wbuf: [512]u8 = undefined;
     var rbuf: [4096]u8 = undefined;
     var w = stream.writer(io, &wbuf);
@@ -47,7 +68,10 @@ fn talk(io: Io, stream: Io.net.Stream, cmds: []const [:0]const u8, out: *Io.Writ
         const reply = try r.interface.takeDelimiterExclusive('\n');
         r.interface.toss(1);
         try out.print("> {s}\n{s}\n", .{ cmd, reply });
+        if (std.mem.startsWith(u8, reply, "fail") or std.mem.startsWith(u8, reply, "err"))
+            failed = true;
     }
+    return failed;
 }
 
 test "talk sends lines and pairs replies" {
@@ -86,6 +110,6 @@ test "talk sends lines and pairs replies" {
     defer stream.close(t.io);
     var obuf: [256]u8 = undefined;
     var out: Io.Writer = .fixed(&obuf);
-    try talk(t.io, stream, &.{ "state", "step 2" }, &out);
+    try t.expect(!try talk(t.io, stream, &.{ "state", "step 2" }, &out));
     try t.expectEqualStrings("> state\nre state\n> step 2\nre step 2\n", out.buffered());
 }
