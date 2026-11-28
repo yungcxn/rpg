@@ -8,7 +8,7 @@ Protocol reference: header of `src/game/control.zig`.
 
 ```sh
 zig run agent/tools/ctl.zig -- --launch --float @tests/scenarios/tour.txt
-zig run agent/tools/ctl.zig -- --launch --float --arg --freeblend @tests/live/look_freeblend.txt
+zig run agent/tools/ctl.zig -- --launch --float @tests/live/look.txt
 ```
 
 Starts the game with its own socket and log, floats it on i3, runs the commands, quits, and
@@ -40,7 +40,6 @@ zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock pause "hold right run" "step 60
   the state line when done. Keep n small enough to stay in the tool timeout.
 - `tap roll` presses for exactly one tick. `tp tx ty` moves the player to a tile.
   `clock 21` sets the time of day (night shows the lantern, sunflower glows, water glints).
-- Start with `--freeblend` to see light blend freely instead of snapping to the palette.
 - `probe` copies the next frame back and replies with numbers about it: `palette=` (% on
   the palette), `luma=` `center=` `edge=` (brightness), `diff=` (% changed since the last
   probe), `gpu_ms=`. `expect` checks these too. This is how to test the look without

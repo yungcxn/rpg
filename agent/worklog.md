@@ -374,3 +374,37 @@ open:
 - [x] interact key E + princess dialogue + pixel font
 - [ ] a zig spir-v store checker in `agent/tools` if mistyped stores keep coming back
 - [ ] plateau cliffs are map cells (lift 0), they cast no sun shadow yet
+
+## 2026-11-28 freeblend removed, sun shadows from a shadow map
+
+done:
+- decision (user): freeblend goes (ugly); palette ramps are the only lighting. removed the
+  `--freeblend` arg, config, flag, the soft bilinear scene sampling and the 1 px quad pad,
+  `tests/live/look_freeblend.txt`
+- decision (user): off screen casters through an extra pass into a fixed art resolution
+  target with a margin (bug: a half visible tree threw only part of its shadow, the march
+  only saw on screen pixels)
+- built first as a lift "caster map" + march: off screen fixed, but it showed that flat
+  camera facing cards throw thin streaks under a low sun. kept the same pass and target,
+  changed what it holds: every sprite is thrown onto a ground space shadow map as its
+  silhouette turned to face the sun (feet + u * across + h * shadow, affine, so the quad
+  corners carry it), max blend keeps the highest caster point per texel; the light pass
+  does one lookup (ground point moved by its height along the shadow, shadowed when a
+  caster point higher by 1.5 lands there). full width tree shadows, sprites shade their
+  side away from the sun, 4x cheaper than the march
+- shadow map 740x308 r8 unorm: view 420x180 max (checked at init) + 160 / 64 margin;
+  props are kept in the sprite list up to 2x the margin outside the view
+- `spirv/sprite.zig`: sheet lookup, wind sway and flip shared by scene and shadow shaders
+- tests: day_fx checks an off screen tree's evening shadow at the edge, scene test that
+  props beside the view stay listed, bounds updated with measured numbers
+open:
+- [ ] taste check by the user: night darkness, normal strength, shadow length, side roll,
+  cloud cover and size, stippled half shade at transition hours, wind strength, font, box,
+  the sun facing shadows (noon shadows are short and mostly behind their casters)
+- [ ] princess dialogue text (placeholder now), more people to talk to
+- [ ] paint first overrides into `assets/normals.png` where computed normals look wrong
+- [ ] missing sprites: asked the user which
+- [ ] plateau cliffs are map cells, they throw no sun shadow yet
+- [ ] albedo target could go: with palette lock only, the light pass rebuilds colors from
+  the gbuf index (one attachment and its bandwidth less)
+- [ ] a zig spir-v store checker in `agent/tools` if mistyped stores keep coming back

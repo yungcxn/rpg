@@ -22,10 +22,13 @@ const scene_vert align(@alignOf(u32)) = @embedFile("scene_vertex_shader").*;
 const scene_frag align(@alignOf(u32)) = @embedFile("scene_fragment_shader").*;
 const light_vert align(@alignOf(u32)) = @embedFile("light_vertex_shader").*;
 const light_frag align(@alignOf(u32)) = @embedFile("light_fragment_shader").*;
+const shadow_vert align(@alignOf(u32)) = @embedFile("shadow_vertex_shader").*;
+const shadow_frag align(@alignOf(u32)) = @embedFile("shadow_fragment_shader").*;
 
 base: Base,
 queue: Queue,
 swap_chain_data: SwapChain.Data,
+shadow_pipeline: Pipeline,
 scene_pipeline: Pipeline,
 light_pipeline: Pipeline,
 command: Command,
@@ -35,7 +38,6 @@ frame_counter: u32 = 0,
 resized: bool = false,
 view_h: u32,
 max_aspect: [2]u32,
-palette_lock: bool,
 // gpu timestamps, two per frame slot
 queries: c.VkQueryPool,
 ms_per_tick: f32,
@@ -48,6 +50,12 @@ prev_pixels: []u8 = &.{},
 probe_stats: ?frame_stats.Stats = null,
 
 pub fn init(config: Renderer.Config) Error!@This() {
+    // the shadow map is sized for the widest view
+    const widest = config.view_h * config.max_aspect[0] / config.max_aspect[1];
+    if (config.view_h > L.max_view[1] or widest > L.max_view[0]) {
+        std.log.err("view {d}x{d} exceeds the shadow map", .{ widest, config.view_h });
+        return error.ErrorInitializationFailed;
+    }
     const base = try Base.init(alloc, config.title, config.window);
     const queue = try Queue.init(base.device, base.qf_ids);
 
@@ -73,6 +81,14 @@ pub fn init(config: Renderer.Config) Error!@This() {
         swap_chain_data.extent,
     );
 
+    const shadow_pipeline = try Pipeline.init(
+        base.device,
+        &.{Resources.shadow_format},
+        res.set_layout,
+        &shadow_vert,
+        &shadow_frag,
+        .max,
+    );
     const scene_formats = [_]c.VkFormat{ Resources.albedo_format, Resources.gbuf_format };
     const scene_pipeline = try Pipeline.init(
         base.device,
@@ -80,7 +96,7 @@ pub fn init(config: Renderer.Config) Error!@This() {
         res.set_layout,
         &scene_vert,
         &scene_frag,
-        true,
+        .premultiplied,
     );
     const light_pipeline = try Pipeline.init(
         base.device,
@@ -88,7 +104,7 @@ pub fn init(config: Renderer.Config) Error!@This() {
         res.set_layout,
         &light_vert,
         &light_frag,
-        false,
+        .none,
     );
 
     const sync = try Sync.init(
@@ -104,6 +120,7 @@ pub fn init(config: Renderer.Config) Error!@This() {
         .base = base,
         .queue = queue,
         .swap_chain_data = swap_chain_data,
+        .shadow_pipeline = shadow_pipeline,
         .scene_pipeline = scene_pipeline,
         .light_pipeline = light_pipeline,
         .command = command,
@@ -111,7 +128,6 @@ pub fn init(config: Renderer.Config) Error!@This() {
         .res = res,
         .view_h = config.view_h,
         .max_aspect = config.max_aspect,
-        .palette_lock = config.palette_lock,
         .queries = queries,
         .ms_per_tick = props.limits.timestampPeriod / 1e6,
     };
@@ -128,6 +144,7 @@ pub fn deinit(self: *@This()) Error!void {
     self.command.deinit();
     self.light_pipeline.deinit();
     self.scene_pipeline.deinit();
+    self.shadow_pipeline.deinit();
     self.res.deinit();
     self.swap_chain_data.destroy(alloc);
     self.base.deinit();
@@ -286,7 +303,6 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
     for (&palette, frame.palette, frame.ramps) |*p, rgb, ramp| {
         p.* = rgb & 0xffffff | @as(u32, @as(u8, @bitCast(ramp))) << L.ramp_shift;
     }
-    const lock: u32 = if (self.palette_lock) L.flag_palette_lock else 0;
     var push = L.Push{
         .palette = palette,
         .cam = frame.cam,
@@ -298,7 +314,7 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         .sun = rgb_word(frame.sun),
         .sun_shadow = frame.sun_shadow,
         .light_count = 0,
-        .flags = lock | @as(u32, frame.glow) << L.glow_mask_shift |
+        .flags = @as(u32, frame.glow) << L.glow_mask_shift |
             (if (frame.shadows) 0 else L.flag_no_shadows) |
             (if (frame.normals) 0 else L.flag_no_normals) |
             (if (frame.clouds) 0 else L.flag_no_clouds) |
@@ -318,6 +334,7 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         &self.sync,
         &self.swap_chain_data,
         self.command,
+        self.shadow_pipeline.pass(),
         self.scene_pipeline.pass(),
         self.light_pipeline.pass(),
         self.queue,

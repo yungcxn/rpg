@@ -29,9 +29,6 @@ const origin_out = @extern(*addrspace(.output) @Vector(2, f32), .{
     .decoration = .{ .location = 3 },
 });
 
-// sprite quads grow by one art pixel per side so the filtered edge fades out symmetrically
-const pad = 1.0;
-
 export fn main() callconv(.spirv_vertex) void {
     const inst = spv.instance_index;
     const vid = spv.vertex_index;
@@ -58,7 +55,7 @@ export fn main() callconv(.spirv_vertex) void {
         const screen = L.get(L.Size, "screen", s.size) != 0;
         const x0 = if (screen) s.x else s.x - pc.cam[0];
         const y0 = if (screen) s.y else s.y - pc.cam[1];
-        uv = .{ -pad + cx * (w_px + 2 * pad), -pad + cy * (h_px + 2 * pad) };
+        uv = .{ cx * w_px, cy * h_px };
         pos = .{ x0 + uv[0], y0 + uv[1] };
         quad = L.put(L.Quad, "w_px", w * L.tile_px) |
             L.put(L.Quad, "h_px", h * L.tile_px) |

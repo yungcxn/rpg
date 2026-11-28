@@ -32,7 +32,7 @@ Sources (read 2026-11-28, distilled, not copied):
   only brighten or darken a light by at most 1.6x / 0.35x. Height decides shadows: a pixel
   is shadowed when a taller pixel lies between it and a light (up to 12 art px).
 - Glow: cells marked `glowing` in `src/game/art.zig` shine in the colors of
-  `palette.glowing`; ramps for palette lock lighting are in `palette.ramps`.
+  `palette.glowing`; light moves colors along `palette.ramps`.
 - Check with the live tests: `tests/live/light_fx.txt` and `look.txt`.
 
 ## procedure

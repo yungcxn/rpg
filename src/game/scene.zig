@@ -50,10 +50,21 @@ pub fn focus(game: *const Game) [2]f32 {
 }
 
 fn visible(s: art.Sprite, cam: [2]f32, view: [2]f32) bool {
+    return overlaps(s, .{ cam[0], cam[1], cam[0] + view[0], cam[1] + view[1] });
+}
+
+// on screen or close enough to throw a sun shadow into it
+fn casts_in(s: art.Sprite, cam: [2]f32, view: [2]f32) bool {
+    const r = art.cast_reach;
+    const right = cam[0] + view[0] + r[0];
+    return overlaps(s, .{ cam[0] - r[0], cam[1] - r[1], right, cam[1] + view[1] + r[1] });
+}
+
+// sprite rect against a world rect: left, top, right, bottom
+fn overlaps(s: art.Sprite, r: [4]f32) bool {
     const size: art.Size = @bitCast(s.size);
     const right = s.x + @as(f32, @floatFromInt(@as(u32, size.w) * tile_px));
-    return right > cam[0] and world_mod.bottom(s) > cam[1] and
-        s.x < cam[0] + view[0] and s.y < cam[1] + view[1];
+    return right > r[0] and world_mod.bottom(s) > r[1] and s.x < r[2] and s.y < r[3];
 }
 
 fn princess_facing(game: *const Game) art.Dir {
@@ -90,7 +101,7 @@ pub fn sprites(
     var d: usize = 0;
     for (game.world.props) |prop| {
         if (n == room) break;
-        if (!visible(prop, cam, view)) continue;
+        if (!casts_in(prop, cam, view)) continue;
         while (d < n_dyn and n < room and world_mod.bottom(dyn[d]) <= world_mod.bottom(prop)) {
             out[n] = dyn[d];
             n += 1;
@@ -248,6 +259,22 @@ test "talking shows a box with the page's glyphs after the hearts" {
         const size: art.Size = @bitCast(s.size);
         if (size.screen) try std.testing.expect(s.x >= 0 and s.x + tile_px <= narrow[0]);
     }
+}
+
+test "props just outside the view stay in the list for their sun shadows" {
+    var g = Game.init(&world_mod.overworld);
+    g.teleport(56, 24);
+    var buf: [512]art.Sprite = undefined;
+    const view = [2]f32{ 329, 180 };
+    const cam = camera(focus(&g), view);
+    var off_screen: usize = 0;
+    for (sprites(&buf, &g, cam, view, .{})) |s| {
+        if (@as(art.Size, @bitCast(s.size)).screen) continue;
+        try std.testing.expect(casts_in(s, cam, view));
+        off_screen += @intFromBool(!visible(s, cam, view));
+    }
+    // the tree at tile 44,22 stands just left of this view
+    try std.testing.expect(off_screen > 0);
 }
 
 test "camera clamps and centers" {

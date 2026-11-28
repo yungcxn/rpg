@@ -1,6 +1,6 @@
 // gpu data of the renderer: sheet colors, sheet material and map images, the scene pass
-// targets (albedo, gbuf; sized like the window), per frame sprite and light ubos, and the one
-// descriptor set both passes use.
+// targets (albedo, gbuf; sized like the window), the sun's shadow map (fixed size), per frame
+// sprite and light ubos, and the one descriptor set all passes use.
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");
@@ -13,6 +13,7 @@ const ZVkError = util.ZVkError;
 
 pub const albedo_format = c.VK_FORMAT_R8G8B8A8_UNORM;
 pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
+pub const shadow_format = c.VK_FORMAT_R8_UNORM;
 
 const sampled = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
 const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
@@ -35,6 +36,7 @@ const bindings = [_]c.VkDescriptorSetLayoutBinding{
     binding(L.binding_material, sampled, fragment),
     binding(L.binding_albedo, sampled, fragment),
     binding(L.binding_gbuf, sampled, fragment),
+    binding(L.binding_shadow_map, sampled, fragment),
 };
 
 pub const Targets = struct {
@@ -48,6 +50,7 @@ material: mem.Image,
 map: mem.Image,
 map_size: [2]u32,
 targets: Targets,
+shadow_map: mem.Image,
 sprites: mem.FrameUbo,
 lights: mem.FrameUbo,
 set_layout: c.VkDescriptorSetLayout,
@@ -77,6 +80,12 @@ pub fn init(
 
     const targets = try init_targets(device, phys, extent);
     errdefer deinit_targets(device, targets);
+    const target_usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
+    const shadow_w = L.shadow_w;
+    const shadow_h = L.shadow_h;
+    const shadow_map =
+        try mem.Image.init(device, phys, shadow_format, shadow_w, shadow_h, target_usage);
+    errdefer shadow_map.deinit(device);
 
     const frames = Command.max_flightframes;
     const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(L.Sprites), frames);
@@ -94,7 +103,7 @@ pub fn init(
     errdefer c.vkDestroyDescriptorSetLayout(device, set_layout, null);
 
     const sizes = [_]c.VkDescriptorPoolSize{
-        .{ .type = sampled, .descriptorCount = 5 },
+        .{ .type = sampled, .descriptorCount = 6 },
         .{ .type = dynamic_ubo, .descriptorCount = 2 },
     };
     const pci = c.VkDescriptorPoolCreateInfo{
@@ -122,6 +131,7 @@ pub fn init(
         .map = map_img,
         .map_size = .{ map.w, map.h },
         .targets = targets,
+        .shadow_map = shadow_map,
         .sprites = sprites,
         .lights = lights,
         .set_layout = set_layout,
@@ -139,6 +149,7 @@ pub fn deinit(self: @This()) void {
     c.vkDestroyDescriptorSetLayout(self.device, self.set_layout, null);
     self.lights.deinit(self.device);
     self.sprites.deinit(self.device);
+    self.shadow_map.deinit(self.device);
     deinit_targets(self.device, self.targets);
     self.map.deinit(self.device);
     self.material.deinit(self.device);
@@ -189,6 +200,7 @@ fn write_set(self: @This()) void {
         .{ L.binding_material, self.material.view },
         .{ L.binding_albedo, self.targets.albedo.view },
         .{ L.binding_gbuf, self.targets.gbuf.view },
+        .{ L.binding_shadow_map, self.shadow_map.view },
     };
     var image_infos: [images.len]c.VkDescriptorImageInfo = undefined;
     var writes: [images.len + 2]c.VkWriteDescriptorSet = undefined;

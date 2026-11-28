@@ -1,7 +1,14 @@
 const std = @import("std");
 
 // shaders in src/engine/renderers/vk/spirv/, each becomes the import "<name>_shader"
-const shaders = [_][]const u8{ "scene_vertex", "scene_fragment", "light_vertex", "light_fragment" };
+const shaders = [_][]const u8{
+    "scene_vertex",
+    "scene_fragment",
+    "light_vertex",
+    "light_fragment",
+    "shadow_vertex",
+    "shadow_fragment",
+};
 const dir = "src/engine/renderers/vk/spirv/";
 
 // to be used by main `build.zig`, before installing the artifact

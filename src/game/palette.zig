@@ -38,7 +38,7 @@ pub const rgb = [16]u32{
     0xdfe9f5,
 };
 
-// lighting ramps for palette lock: each color's darker (cooler) and lighter (warmer)
+// lighting ramps: each color's darker (cooler) and lighter (warmer)
 // neighbour, hue shifted like pixel art shading. indexed by `Color`.
 pub const Ramp = struct { down: Color, up: Color };
 pub const ramps = [16]Ramp{

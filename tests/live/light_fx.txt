@@ -1,10 +1,8 @@
-# normals and shadows change the frame (run in both modes: ctl --launch --float
-# [--arg --freeblend] @tests/live/light_fx.txt). at midnight next to the princess, the
-# lantern lights the player; each effect is switched on alone and must change pixels, her
-# shadow must darken the area around the player (the holder casts none). measured 2026-11-28: normals 0.2% / 1.7% changed,
-# shadows 2.1% / 5.0% changed and center -0.04 / -0.07 (lock / freeblend); without the
-# lantern holder's self shadow (user, same day), next to the princess: 0.7% / 1.6%,
-# center -0.029 / -0.026
+# normals and shadows change the frame (run: ctl --launch --float @tests/live/light_fx.txt).
+# at midnight next to the princess the lantern lights the player; each effect is switched
+# on alone and must change pixels, her shadow must darken the area around the player (the
+# holder casts none). measured 2026-11-28: normals 0.2% changed; shadows 0.7% changed,
+# center -0.029
 pause
 clock 0
 tp 45 28

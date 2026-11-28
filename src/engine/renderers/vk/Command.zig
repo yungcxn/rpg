@@ -53,6 +53,7 @@ pub const Pass = struct {
 };
 
 pub const Draw = struct {
+    shadow: Pass,
     scene: Pass,
     light: Pass,
     set: c.VkDescriptorSet,
@@ -65,6 +66,8 @@ pub const Draw = struct {
     viewport: [2]f32,
     clear: [4]f32,
     targets: Resources.Targets,
+    shadow_img: c.VkImage,
+    shadow_view: c.VkImageView,
     // two timestamps per frame slot: frame start and end
     queries: c.VkQueryPool,
     query_first: u32,
@@ -101,7 +104,8 @@ pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) ZVk
     try req_vksuc(c.vkQueueWaitIdle(queue));
 }
 
-// scene pass into albedo and gbuf, then the light pass onto the swapchain image
+// shadow pass into the sun's shadow map, scene pass into albedo and gbuf, then the light pass
+// onto the swapchain image
 pub fn record_command_buffer(
     self: @This(),
     frame_idx: u32,
@@ -118,6 +122,16 @@ pub fn record_command_buffer(
     c.vkCmdResetQueryPool(cmd, draw.queries, draw.query_first, 2);
     c.vkCmdWriteTimestamp2(cmd, c.VK_PIPELINE_STAGE_2_NONE, draw.queries, draw.query_first);
 
+    to_attachment(cmd, draw.shadow_img);
+    const shadow_extent = c.VkExtent2D{ .width = L.shadow_w, .height = L.shadow_h };
+    const none = [4]f32{ 0, 0, 0, 0 };
+    const shadow_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.shadow_view, none)};
+    begin(cmd, shadow_extent, &shadow_attachments);
+    bind(cmd, draw.shadow, draw, .{ 0, L.shadow_w }, shadow_extent);
+    if (draw.instances > 1) c.vkCmdDraw(cmd, 6, draw.instances - 1, 0, 1);
+    c.vkCmdEndRendering(cmd);
+    to_sampled(cmd, draw.shadow_img);
+
     const t = draw.targets;
     for ([_]c.VkImage{ t.albedo.img, t.gbuf.img }) |target| to_attachment(cmd, target);
     const albedo_clear = draw.clear;
@@ -127,24 +141,15 @@ pub fn record_command_buffer(
         attachment(t.gbuf.view, gbuf_clear),
     };
     begin(cmd, extent, &scene_attachments);
-    bind(cmd, draw.scene, draw, extent);
+    bind(cmd, draw.scene, draw, draw.viewport, extent);
     c.vkCmdDraw(cmd, 6, draw.instances, 0, 0);
     c.vkCmdEndRendering(cmd);
 
-    for ([_]c.VkImage{ t.albedo.img, t.gbuf.img }) |target| transition_image_layout(
-        cmd,
-        target,
-        c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-        c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-        c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-        c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
-        c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-    );
+    for ([_]c.VkImage{ t.albedo.img, t.gbuf.img }) |target| to_sampled(cmd, target);
     to_attachment(cmd, img);
     const light_attachments = [_]c.VkRenderingAttachmentInfo{attachment(img_view, draw.clear)};
     begin(cmd, extent, &light_attachments);
-    bind(cmd, draw.light, draw, extent);
+    bind(cmd, draw.light, draw, draw.viewport, extent);
     c.vkCmdDraw(cmd, 3, 1, 0, 0);
     c.vkCmdEndRendering(cmd);
 
@@ -184,6 +189,19 @@ fn to_attachment(cmd: c.VkCommandBuffer, img: c.VkImage) void {
     );
 }
 
+fn to_sampled(cmd: c.VkCommandBuffer, img: c.VkImage) void {
+    transition_image_layout(
+        cmd,
+        img,
+        c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+        c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+        c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+        c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+        c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+    );
+}
+
 fn attachment(view: c.VkImageView, clear: [4]f32) c.VkRenderingAttachmentInfo {
     return .{
         .sType = c.VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO,
@@ -210,19 +228,26 @@ fn begin(
     c.vkCmdBeginRendering(cmd, &info);
 }
 
-// pipeline, the art viewport (side bars keep the clear color), descriptors, push constants
-fn bind(cmd: c.VkCommandBuffer, pass: Pass, draw: Draw, extent: c.VkExtent2D) void {
+// pipeline, the viewport (x, width; the art viewport keeps side bars in the clear color),
+// descriptors, push constants
+fn bind(
+    cmd: c.VkCommandBuffer,
+    pass: Pass,
+    draw: Draw,
+    vp: [2]f32,
+    extent: c.VkExtent2D,
+) void {
     c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, pass.pipeline);
     const viewport = c.VkViewport{
-        .x = draw.viewport[0],
-        .width = draw.viewport[1],
+        .x = vp[0],
+        .width = vp[1],
         .height = @floatFromInt(extent.height),
         .maxDepth = 1.0,
     };
     c.vkCmdSetViewport(cmd, 0, 1, &viewport);
     const scissor = c.VkRect2D{
-        .offset = .{ .x = @intFromFloat(@floor(draw.viewport[0])), .y = 0 },
-        .extent = .{ .width = @intFromFloat(@ceil(draw.viewport[1])), .height = extent.height },
+        .offset = .{ .x = @intFromFloat(@floor(vp[0])), .y = 0 },
+        .extent = .{ .width = @intFromFloat(@ceil(vp[1])), .height = extent.height },
     };
     c.vkCmdSetScissor(cmd, 0, 1, &scissor);
     c.vkCmdBindDescriptorSets(

@@ -13,8 +13,11 @@ This file adds to them for this project.
 ## layout
 
 - `src/engine/`: reusable systems, module `engine` rooted at `src/engine/root.zig`.
-  `Renderer.zig` (api), `renderers/vk/` (vulkan), `renderers/vk/spirv/` (shaders: deferred
-  `scene_*` pass writes color and surface data, `light_*` pass shades once per pixel;
+  `Renderer.zig` (api), `renderers/vk/` (vulkan), `renderers/vk/spirv/` (shaders:
+  `shadow_*` pass throws every sprite's silhouette onto the sun's ground shadow map (fixed
+  size, view + margin, max blend), deferred `scene_*` pass writes color and surface data,
+  `light_*` pass shades once per pixel; `sprite.zig` sheet/wind/flip shared by both sprite
+  fragment shaders;
   `layout.zig` cpu/gpu shared data layout, `gbuf.zig`, `normals.zig` normal palette,
   `push.zig`, `anim.zig`, `fetch.zig`), `Ctl.zig` (control socket), `args.zig`,
   `frame_stats.zig` (probe math).
@@ -64,9 +67,8 @@ All must pass before a task is done:
 - `zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests`
 - after render changes, all exit 0 (`ctl` = `zig run agent/tools/ctl.zig --`):
   `ctl --launch --float @tests/live/look.txt`,
-  `ctl --launch --float --arg --freeblend @tests/live/look_freeblend.txt`,
-  `ctl --launch --float [--arg --freeblend] @tests/live/light_fx.txt` (both modes),
-  `ctl --launch --float [--arg --freeblend] @tests/live/day_fx.txt` (both modes)
+  `ctl --launch --float @tests/live/light_fx.txt`,
+  `ctl --launch --float @tests/live/day_fx.txt`
 - never run `tests/live/stress.txt` or big `stress` loads unless the user asks: a heavy
   run crashed the user's system (2026-11-28)
 
