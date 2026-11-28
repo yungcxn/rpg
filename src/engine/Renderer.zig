@@ -16,6 +16,7 @@ pub const tile_px = layout.tile_px;
 pub const max_sprites = layout.max_sprites;
 pub const Cell = layout.Cell;
 pub const Size = layout.Size;
+pub const Block = layout.Block;
 pub const Sprite = layout.Sprite;
 pub const Light = layout.Light;
 pub const Ramp = layout.Ramp;
@@ -32,7 +33,8 @@ pub const Image = struct {
     texels: []const u32,
 };
 
-// material: like the sheet, 8 bits per pixel (normal index | height << 5), 4 pixels per u32
+// material: like the sheet, 16 bits per pixel (normal index | height << 5 | elevation << 7),
+// 2 pixels per u32
 pub const Config = struct {
     title: [:0]const u8,
     sheet: Image,

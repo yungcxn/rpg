@@ -21,7 +21,8 @@ moved to the hidden i3 workspace `rpg-tests`, focus handed back to the window th
 (i3 mark `rpg-prev`). It keeps rendering there, so probes work. Add `--visible` only when
 the user wants to watch (floats it centered on screen). Pictures without a visible window:
 `probe` then `shot /tmp/x.ppm` (the probed frame, binary ppm, window size); never `import`
-or screen grabs. A short focus flash at window map time is left; the i3 lines
+or screen grabs. `--size WxH` opens the game at that size (`--width`/`--height`): i3 never
+resizes a window on a hidden workspace. A short focus flash at window map time is left; the i3 lines
 `no_focus [title="^rpg-test$"]` and `for_window [title="^rpg-test$"] move container to
 workspace rpg-tests` in the user's i3 config would remove it (only with the user's ok).
 

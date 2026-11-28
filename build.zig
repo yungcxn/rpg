@@ -12,6 +12,7 @@ pub fn build(b: *std.Build) void {
 
     const sheet_png = b.path("assets/sheet.png");
     const normals_png = b.path("assets/normals.png");
+    const elevation_png = b.path("assets/elevation.png");
     const palette = b.createModule(.{ .root_source_file = b.path("src/game/palette.zig") });
     const normals = b.createModule(.{
         .root_source_file = b.path("src/engine/renderers/vk/spirv/normals.zig"),
@@ -31,6 +32,7 @@ pub fn build(b: *std.Build) void {
     const run_sheet = b.addRunArtifact(sheet_tool);
     run_sheet.addFileArg(sheet_png);
     run_sheet.addFileArg(normals_png);
+    run_sheet.addFileArg(elevation_png);
     const sheet_bin = run_sheet.addOutputFileArg("colors.bin");
     const material_bin = run_sheet.addOutputFileArg("material.bin");
 

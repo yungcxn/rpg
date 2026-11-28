@@ -34,3 +34,40 @@ why:
 - the user wants test runs fully in the background without losing focus
 - dusk sun shadows were a navy checker for the same reason; now solid dark green. look and
   day_fx edge limits moved with measured values (0.255, 0.598)
+
+## 2026-11-29 forest edge, cape on all roll frames, albedo target gone
+done:
+- south forest: every other row one tile over, each tree nudged a few px (hash per spot)
+- cape on roll frames 1 2 5 14 15 16 (small center mass on the tumbles, a fold band on the
+  flip, edges on the recovery); orphans back to 67
+- albedo target removed: the scene pass writes only the gbuf, the light pass shows the
+  clear palette index (push flags bits 8..11) where nothing is drawn; bindings 5 gbuf, 6
+  shadow map
+- game `--width`/`--height`; `ctl --size` passes them (hidden windows never get resized)
+why:
+- the light pass already rebuilt every covered color from the index: the albedo write and
+  read were dead weight
+
+## 2026-11-29 sound wish
+- the user wants immersion and detail in sound; cicadas in waves, not constant (open.md)
+
+## 2026-11-29 terrain height: plateau shadows
+done:
+- material texels 16 bit (normal | height << 5 | elevation << 7), elevation from the new
+  `assets/elevation.png` (red = art px above the ground point)
+- scene pass writes the elevation as the lift of map pixels; gbuf `ground` bit (map, flat
+  sprites) drives the night stipple instead of lift 0
+- terrain blocks: `world.terrain_blocks` turns placed stamps into per column blocks (feet
+  rows, top) once at start; they ride the sprite stream with `Size.block`, invisible in the
+  scene pass, the shadow pass sweeps the footprint along the sun (`sun.block_lift`)
+- `px elevate`: per column south face from the bottom, top up to the outside ground (flood
+  fill that closes ramp gaps), side walls and ramps via the stamp's usual face height, one
+  feet row per face; all 6 plateau stamps elevated (faces 11-75 px)
+- live check in day_fx (17.3% vs 8.3% without terrain); gpu 0.064 ms
+why:
+- the user chose full terrain height over cliff foot casters (2026-11-29)
+- per pixel elevation in the sheet, not per tile: cliff faces sit inside tiles and heights
+  differ per plateau
+- cliff faces skip their own block (same feet row) like sprite fronts skip their own
+  shadow: otherwise every south face is dark all day (the sun's shadow always points south)
+- blocks at runtime: deriving them at comptime ran for minutes

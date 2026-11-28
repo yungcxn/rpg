@@ -104,7 +104,7 @@ pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) ZVk
     try req_vksuc(c.vkQueueWaitIdle(queue));
 }
 
-// shadow pass into the sun's shadow map, scene pass into albedo and gbuf, then the light pass
+// shadow pass into the sun's shadow map, scene pass into the gbuf, then the light pass
 // onto the swapchain image
 pub fn record_command_buffer(
     self: @This(),
@@ -133,19 +133,14 @@ pub fn record_command_buffer(
     to_sampled(cmd, draw.shadow_img);
 
     const t = draw.targets;
-    for ([_]c.VkImage{ t.albedo.img, t.gbuf.img }) |target| to_attachment(cmd, target);
-    const albedo_clear = draw.clear;
-    const gbuf_clear = [4]f32{ 0, 0, 0, 0 };
-    const scene_attachments = [_]c.VkRenderingAttachmentInfo{
-        attachment(t.albedo.view, albedo_clear),
-        attachment(t.gbuf.view, gbuf_clear),
-    };
+    to_attachment(cmd, t.gbuf.img);
+    const scene_attachments = [_]c.VkRenderingAttachmentInfo{attachment(t.gbuf.view, none)};
     begin(cmd, extent, &scene_attachments);
     bind(cmd, draw.scene, draw, draw.viewport);
     c.vkCmdDraw(cmd, 6, draw.instances, 0, 0);
     c.vkCmdEndRendering(cmd);
 
-    for ([_]c.VkImage{ t.albedo.img, t.gbuf.img }) |target| to_sampled(cmd, target);
+    to_sampled(cmd, t.gbuf.img);
     to_attachment(cmd, img);
     const light_attachments = [_]c.VkRenderingAttachmentInfo{attachment(img_view, draw.clear)};
     begin(cmd, extent, &light_attachments);

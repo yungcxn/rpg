@@ -12,10 +12,6 @@ const normals = @import("normals.zig");
 const pc = @import("push.zig").pc;
 const sun = @import("sun.zig");
 
-const albedo = @extern(*addrspace(.constant) fetch.ImageF, .{
-    .name = "albedo",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_albedo } },
-});
 const surface = @extern(*addrspace(.constant) fetch.ImageF, .{
     .name = "surface",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_gbuf } },
@@ -269,10 +265,9 @@ fn ramp(index: u32, steps: i32) u32 {
 export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const fc = spv.frag_coord;
     const px: @Vector(2, i32) = .{ @intFromFloat(fc[0]), @intFromFloat(fc[1]) };
-    const base = fetch.texel_f(albedo, px);
     const g = fetch.texel_f(surface, px);
 
-    var rgb: Rgb = .{ base[0], base[1], base[2] };
+    var rgb = rgb_of(pc.palette[pc.flags >> L.clear_shift & 15]);
     if (g[3] > 0.5) {
         const bits = gbuf.bits_of(g);
         const index = gbuf.get("index", bits);
@@ -282,12 +277,13 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const normal = gbuf.get("normal", bits);
             const lift = gbuf.lift_of(g);
             const p = gbuf.center_of(g, world_at(fc[0], fc[1]));
+            const ground = gbuf.get("ground", bits) != 0;
             var light = light_at(p, normal, gbuf.get("height", bits), lift);
             if (gbuf.get("emissive", bits) != 0) light = @max(light, @as(Rgb, @splat(1.0)));
             // stipple only light band edges: where a light or the sun adds to the sky; plain
             // night sky light near a ramp step stippled the whole ground
             const lit_extra = luma(light) - luma(rgb_of(pc.ambient)) > lit_extra_min;
-            const dither = if (lift == 0 and lit_extra) bayer2(p) * band_dither else 0.0;
+            const dither = if (ground and lit_extra) bayer2(p) * band_dither else 0.0;
             var lit = ramp(index, ramp_steps(luma(light) + dither));
             if (warm_strength(p, lift) * warm_max > bayer4_at(p)) lit = warm_of(lit);
             rgb = rgb_of(pc.palette[lit]);

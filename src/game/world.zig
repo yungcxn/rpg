@@ -9,6 +9,54 @@ pub const h = 64;
 const tile_px = art.tile_px;
 const forest_band = 4;
 const max_props = 2048;
+const max_stamps = 32;
+pub const max_blocks = 1024;
+
+pub const Placed = struct { stamp: art.Stamp, x: i32, y: i32 };
+
+// the raised pixels of the placed stamps as terrain blocks: per pixel column the footprint
+// rows its raised pixels stand on and the highest of them, equal neighbour columns merged.
+// runs once at start (too slow at comptime)
+pub fn terrain_blocks(world: *const World, out: *[max_blocks]art.Sprite) []art.Sprite {
+    var n: usize = 0;
+    for (world.stamps) |p| {
+        const s = p.stamp;
+        const cols = @as(u32, s.w) * tile_px;
+        var run: ?Run = null;
+        for (0..cols + 1) |i| {
+            var col: Run = .{ .x0 = @intCast(i), .lo = std.math.maxInt(u32) };
+            const sx = @as(u32, s.tx) * tile_px + @as(u32, @intCast(i));
+            if (i < cols) for (0..@as(u32, s.h) * tile_px) |row| {
+                const j: u32 = @intCast(row);
+                const e = art.elevation(sx, @as(u32, s.ty) * tile_px + j);
+                if (e == 0) continue;
+                const fp = j + e;
+                col.lo = @min(col.lo, fp);
+                col.hi = @max(col.hi, fp);
+                col.top = @max(col.top, e);
+            };
+            if (run) |*r| {
+                if (col.top > 0 and r.lo == col.lo and r.hi == col.hi and r.top == col.top) {
+                    r.w += 1;
+                    continue;
+                }
+                if (n == out.len) return out;
+                const x0 = p.x * tile_px + @as(i32, @intCast(r.x0));
+                const y0 = p.y * tile_px + @as(i32, @intCast(r.lo));
+                const bh = r.hi - r.lo + 1;
+                const top: u8 = @intCast(@min(r.top, 255));
+                const size = .{ @as(u12, @intCast(r.w)), @as(u12, @intCast(bh)) };
+                out[n] = art.block(@floatFromInt(x0), @floatFromInt(y0), size[0], size[1], top);
+                n += 1;
+                run = null;
+            }
+            if (col.top > 0) run = col;
+        }
+    }
+    return out[0..n];
+}
+
+const Run = struct { x0: u32, w: u32 = 1, lo: u32, hi: u32 = 0, top: u32 = 0 };
 pub const max_pickups = 32;
 pub const max_things = 32;
 // the streetlamp's glass above its base
@@ -53,6 +101,8 @@ pub const World = struct {
     solid: Solid,
     // static sprites sorted by their bottom edge
     props: []const art.Sprite,
+    // stamps placed on the map, for their terrain (`terrain_blocks`)
+    stamps: []const Placed,
     spawn: [2]f32,
     princess: [2]f32,
     // things you use with E, struct of arrays: sprite top left in world px, kind, argument
@@ -136,6 +186,8 @@ const Builder = struct {
     solid: [h][w]bool = @splat(@splat(false)),
     props: [max_props]art.Sprite = undefined,
     n_props: usize = 0,
+    stamps: [max_stamps]Placed = undefined,
+    n_stamps: usize = 0,
     obj_pos: [max_objects][2]f32 = undefined,
     obj_kind: [max_objects]Object = undefined,
     n_objs: usize = 0,
@@ -194,6 +246,9 @@ const Builder = struct {
             b.over[@intCast(my)][@intCast(mx)] = c;
             b.set_solid(mx, my);
         };
+        if (b.n_stamps == max_stamps) @compileError("map: too many stamps");
+        b.stamps[b.n_stamps] = .{ .stamp = s, .x = x, .y = y };
+        b.n_stamps += 1;
     }
 
     fn prop(b: *Builder, x: i32, y: i32, c: u32, sw: u8, sh: u8) void {
@@ -233,7 +288,21 @@ const Builder = struct {
                 // the south band shows its crowns' tops: whole trees there, the dense
                 // forest tile is cut flat at its top (and showed between the rows)
                 const south = trunk >= h - forest_band and x >= forest_band and x < w - forest_band;
-                if (edge) b.prop(x, y, if (south) art.props.tree else art.props.forest, 2, 4);
+                if (!edge) continue;
+                if (!south) {
+                    b.prop(x, y, art.props.forest, 2, 4);
+                    continue;
+                }
+                // every other south row shifts a tile so the crowns don't line up in a grid;
+                // the first and last tree stay put to close the band at the sides
+                const odd_row = @mod(@divFloor(y, 2), 2) == 1;
+                const inner = x > forest_band and x + 3 <= w - forest_band;
+                const tx = if (odd_row and inner) x + 1 else x;
+                b.prop(tx, y, art.props.tree, 2, 4);
+                // and a few pixels of nudge per tree (fixed per spot)
+                const r = hash(@intCast(tx), @intCast(y + 2));
+                b.props[b.n_props - 1].x += @floatFromInt(@as(i32, @intCast(r % 7)) - 3);
+                b.props[b.n_props - 1].y -= @floatFromInt((r / 7) % 6);
             }
         }
     }
@@ -482,6 +551,7 @@ const Builder = struct {
             .cells = undefined,
             .solid = undefined,
             .props = undefined,
+            .stamps = undefined,
             .spawn = .{ tile_pos(spawn[0]), tile_pos(spawn[1]) },
             .princess = .{ tile_pos(princess[0]), tile_pos(princess[1]) },
             .pickup_pos = undefined,
@@ -550,6 +620,8 @@ const Builder = struct {
         };
         const sorted = sort_by_bottom(b.props[0..b.n_props].*);
         out.props = &sorted;
+        const stamps = b.stamps[0..b.n_stamps].*;
+        out.stamps = &stamps;
         return out;
     }
 };
@@ -695,4 +767,25 @@ test "map invariants" {
     try t.expectEqual(art.cell(4, 1), o.cells[31 * w + 70][0]);
     // pond water animates
     try t.expectEqual(art.ground.water, o.cells[13 * w + 51][1]);
+}
+
+test "terrain blocks: the plateaus stand on the map, each face on one feet row" {
+    var buf: [max_blocks]art.Sprite = undefined;
+    const blocks = terrain_blocks(&overworld, &buf);
+    try std.testing.expect(blocks.len > overworld.stamps.len and blocks.len < max_blocks);
+    const map_w: f32 = w * tile_px;
+    const map_h: f32 = h * tile_px;
+    var rows: [max_blocks]f32 = undefined;
+    for (blocks, 0..) |b, i| {
+        const k: art.Block = @bitCast(b.cell);
+        try std.testing.expect(k.top > 0 and k.w > 0 and k.h > 0);
+        try std.testing.expect(b.x >= 0 and b.x + @as(f32, @floatFromInt(k.w)) <= map_w);
+        rows[i] = b.y + @as(f32, @floatFromInt(k.h));
+        try std.testing.expect(rows[i] <= map_h);
+    }
+    // few distinct feet rows: one per face, not one per jagged column
+    std.mem.sort(f32, rows[0..blocks.len], {}, std.sort.asc(f32));
+    var distinct: usize = 1;
+    for (1..blocks.len) |i| distinct += @intFromBool(rows[i] != rows[i - 1]);
+    try std.testing.expect(distinct <= 4 * overworld.stamps.len);
 }

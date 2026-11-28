@@ -100,6 +100,15 @@ fn casts_in(s: art.Sprite, cam: [2]f32, view: [2]f32) bool {
     return overlaps(s, .{ cam[0] - r[0], cam[1] - r[1], right, cam[1] + view[1] + r[1] });
 }
 
+fn block_casts_in(b: art.Sprite, cam: [2]f32, view: [2]f32) bool {
+    const k: art.Block = @bitCast(b.cell);
+    const r = art.cast_reach;
+    const right = b.x + @as(f32, @floatFromInt(k.w));
+    const bottom = b.y + @as(f32, @floatFromInt(k.h));
+    return right > cam[0] - r[0] and bottom > cam[1] - r[1] and
+        b.x < cam[0] + view[0] + r[0] and b.y < cam[1] + view[1] + r[1];
+}
+
 // sprite rect against a world rect: left, top, right, bottom
 fn overlaps(s: art.Sprite, r: [4]f32) bool {
     const size: art.Size = @bitCast(s.size);
@@ -121,6 +130,8 @@ pub fn sprites(
     game: *const Game,
     cam: [2]f32,
     view: [2]f32,
+    // terrain blocks (`world.terrain_blocks`), only their sun shadows show
+    blocks: []const art.Sprite,
     stress: Stress,
 ) []art.Sprite {
     var dyn: Dynamic = .{};
@@ -214,6 +225,12 @@ pub fn sprites(
     }
     while (d < dyn.n and n < room) : (d += 1) {
         out[n] = dyn.items[d].s;
+        n += 1;
+    }
+    for (blocks) |b| {
+        if (n == room) break;
+        if (!block_casts_in(b, cam, view)) continue;
+        out[n] = b;
         n += 1;
     }
     // stress sprites on a grid over the view, on top of the world, unsorted
@@ -524,8 +541,8 @@ test "stress adds sprites before the hud and lights up to the cap" {
     const view = [2]f32{ 427, 180 };
     const cam = camera(focus(&g), view);
     var sbuf: [2048]art.Sprite = undefined;
-    const plain = sprites(&sbuf, &g, cam, view, .{}).len;
-    const loaded = sprites(&sbuf, &g, cam, view, .{ .sprites = 100 });
+    const plain = sprites(&sbuf, &g, cam, view, &.{}, .{}).len;
+    const loaded = sprites(&sbuf, &g, cam, view, &.{}, .{ .sprites = 100 });
     try std.testing.expectEqual(plain + 100, loaded.len);
     const last: art.Size = @bitCast(loaded[loaded.len - 1].size);
     try std.testing.expect(last.screen);
@@ -539,7 +556,7 @@ test "talking: every glyph of the page, plate and name inside the narrowest view
     g.talk = .{ .speech = &dialogue.princess, .ticks = 10_000 };
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ min_view_w, 180 };
-    const list = sprites(&buf, &g, camera(focus(&g), view), view, .{});
+    const list = sprites(&buf, &g, camera(focus(&g), view), view, &.{}, .{});
     var want: usize = 0;
     for (dialogue.princess.pages[0] ++ dialogue.princess.who) |ch| {
         want += @intFromBool(art.glyph(ch) != null);
@@ -563,7 +580,7 @@ test "props just outside the view stay in the list for their sun shadows" {
     const view = [2]f32{ 329, 180 };
     const cam = camera(focus(&g), view);
     var off_screen: usize = 0;
-    for (sprites(&buf, &g, cam, view, .{})) |s| {
+    for (sprites(&buf, &g, cam, view, &.{}, .{})) |s| {
         if (@as(art.Size, @bitCast(s.size)).screen) continue;
         try std.testing.expect(casts_in(s, cam, view));
         off_screen += @intFromBool(!visible(s, cam, view));
@@ -585,7 +602,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     const g = Game.init(&world_mod.overworld);
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const list = sprites(&buf, &g, camera(focus(&g), view), view, .{});
+    const list = sprites(&buf, &g, camera(focus(&g), view), view, &.{}, .{});
     var world_part: usize = 0;
     for (list) |s| {
         const size: art.Size = @bitCast(s.size);

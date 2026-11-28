@@ -11,7 +11,9 @@ pub const Bits = packed struct(u16) {
     height: u2 = 0,
     emissive: bool = false,
     lit: bool = false,
-    _: u3 = 0,
+    // the map or a flat sprite: lies on the terrain, never part of a standing caster
+    ground: bool = false,
+    _: u2 = 0,
 };
 
 const unorm16 = 65535.0;

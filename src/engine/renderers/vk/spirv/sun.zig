@@ -46,6 +46,24 @@ pub fn looked_up(p: [2]f32, lift: f32, d: [2]f32) [2]f32 {
     return .{ p[0] + lift * d[0], p[1] + lift + lift * d[1] };
 }
 
+// terrain block (a plateau part): ground footprint x0, y0, x1, y1 and its top `top` px up.
+// the highest point of the block whose shadow lands on ground point q, -1 when none does
+pub fn block_lift(q: [2]f32, rect: [4]f32, top: f32, d: [2]f32) f32 {
+    var lo: f32 = 0;
+    var hi: f32 = top;
+    inline for (0..2) |a| {
+        if (@abs(d[a]) < 0.0001) {
+            if (q[a] < rect[a] or q[a] > rect[a + 2]) return -1;
+        } else {
+            const h1 = (q[a] - rect[a + 2]) / d[a];
+            const h2 = (q[a] - rect[a]) / d[a];
+            lo = @max(lo, @min(h1, h2));
+            hi = @min(hi, @max(h1, h2));
+        }
+    }
+    return if (lo <= hi) hi else -1;
+}
+
 // a shadow map texel value: height in the high bits, the caster's feet row in the low bits
 pub fn key(h: f32, feet_y: f32) f32 {
     const hi: u32 = @intFromFloat(@min(h, L.max_lift));
@@ -53,6 +71,8 @@ pub fn key(h: f32, feet_y: f32) f32 {
     return @as(f32, @floatFromInt(hi << feet_bits | row)) / unorm16;
 }
 
+// a raised receiver (a sprite pixel, a cliff face) skips casters on its own feet row: its
+// own sprite or terrain block
 pub fn shadowed(texel: f32, lift: f32, feet_y: f32) bool {
     const k: u32 = @intFromFloat(@round(texel * unorm16));
     const h: f32 = @floatFromInt(k >> feet_bits);
@@ -86,6 +106,35 @@ test "shadows stay attached: the bottom row is thrown onto the feet line" {
     // a pixel right above the feet lands right next to them
     const q = thrown(.{ 100, 200 }, 0, 1, d);
     try std.testing.expect(@abs(q[0] - 100) <= 3 and @abs(q[1] - 200) <= 1);
+}
+
+test "terrain blocks: the shadow sweeps the footprint along the sun up to the top" {
+    const t = std.testing;
+    const noon = [2]f32{ 0, 0.5 };
+    const rect = [4]f32{ 10, 20, 30, 40 };
+    // inside and south of the footprint the top's shadow lands, out to 16 * 0.5 px south
+    try t.expectEqual(@as(f32, 16), block_lift(.{ 15, 30 }, rect, 16, noon));
+    try t.expectEqual(@as(f32, 16), block_lift(.{ 15, 44 }, rect, 16, noon));
+    try t.expectEqual(@as(f32, 16), block_lift(.{ 15, 48 }, rect, 16, noon));
+    // by the north edge only the low part reaches
+    try t.expectEqual(@as(f32, 2), block_lift(.{ 15, 21 }, rect, 16, noon));
+    try t.expectEqual(@as(f32, -1), block_lift(.{ 15, 48.5 }, rect, 16, noon));
+    // nothing north of it or beside it
+    try t.expectEqual(@as(f32, -1), block_lift(.{ 15, 19 }, rect, 16, noon));
+    try t.expectEqual(@as(f32, -1), block_lift(.{ 31, 30 }, rect, 16, noon));
+    // evening: the shadow leans east
+    const evening = [2]f32{ 2, 0.25 };
+    try t.expect(block_lift(.{ 50, 42 }, rect, 16, evening) > 9);
+    try t.expectEqual(@as(f32, -1), block_lift(.{ 5, 30 }, rect, 16, evening));
+}
+
+test "terrain is not shaded by its own block, a taller caster still shades it" {
+    // a plateau top pixel 16 px up (ground row 40) looks where its sun ray meets the ground;
+    // the block (foot row 60) lands there at most 16 high
+    try std.testing.expect(!shadowed(key(16, 60), 16, 40));
+    try std.testing.expect(shadowed(key(30, 100), 16, 40));
+    // a cliff face pixel 3 px above the foot row 60 skips its own block, like sprites do
+    try std.testing.expect(!shadowed(key(16, 60), 3, 60));
 }
 
 test "a sprite never shades itself, another one's higher point does" {

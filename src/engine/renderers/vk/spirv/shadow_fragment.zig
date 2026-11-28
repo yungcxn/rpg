@@ -5,6 +5,7 @@ const std = @import("std");
 const L = @import("layout.zig");
 const sprite = @import("sprite.zig");
 const sun = @import("sun.zig");
+const pc = @import("push.zig").pc;
 
 const uv_in = @extern(*addrspace(.input) @Vector(2, f32), .{
     .name = "uv",
@@ -34,6 +35,10 @@ const out = @extern(*addrspace(.output) @Vector(4, f32), .{
 export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const quad = quad_in.*;
     const p = uv_in.*;
+    if (L.get(L.Quad, "block", quad) != 0) {
+        out.* = .{ block_key(p, org_in.*, origin_in.*), 0, 0, 0 };
+        return;
+    }
     const x: i32 = @intFromFloat(@floor(p[0]));
     const y: i32 = @intFromFloat(@floor(p[1]));
     const at = sprite.sheet_pos(x, y, org_in.*, quad, origin_in.*);
@@ -44,4 +49,15 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const lift = sun.cast_lift(@floatFromInt(sprite.lift(y, quad)), flat);
     if (index != 0) k = sun.key(lift, feet_in.*);
     out.* = .{ k, 0, 0, 0 };
+}
+
+// a terrain block at ground point q: its highest point landing there, keyed by its foot row
+// (the ground row of its cliff face pixels, so they skip it like a sprite skips itself)
+fn block_key(q: @Vector(2, f32), b: u32, origin: @Vector(2, f32)) f32 {
+    const bw: f32 = @floatFromInt(L.get(L.Block, "w", b));
+    const bh: f32 = @floatFromInt(L.get(L.Block, "h", b));
+    const top: f32 = @floatFromInt(L.get(L.Block, "top", b));
+    const rect = [4]f32{ origin[0], origin[1], origin[0] + bw, origin[1] + bh };
+    const h = sun.block_lift(.{ q[0], q[1] }, rect, top, pc.sun_shadow);
+    return if (h < 0) 0.0 else sun.key(h, rect[3] - 1);
 }

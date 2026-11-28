@@ -14,14 +14,20 @@ const Options = struct {
     ctl: []const u8 = "",
     // the window title (test runs use their own, so window rules can keep them out of the way)
     title: []const u8 = "RPG",
+    // window size at start (a window manager may change it; test runs on a hidden workspace
+    // never get resized)
+    width: u32 = 1280,
+    height: u32 = 720,
 };
-const usage = "usage: rpg [--ctl <socket path>] [--title <window title>]";
+const usage = "usage: rpg [--ctl <socket path>] [--title <window title>] [--width <px>] " ++
+    "[--height <px>]";
 
 const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
 const max_catchup_ticks = 5;
 
 var sprite_buf: [R.max_sprites]art.Sprite = undefined;
 var light_buf: [R.max_lights]art.Light = undefined;
+var block_buf: [world.max_blocks]art.Sprite = undefined;
 
 fn remote_view(game: *const Game, view: [2]f32) control.View {
     return .{ .cam = scene.camera(scene.focus(game), view), .view = view };
@@ -59,6 +65,7 @@ pub fn main(init: std.process.Init) !void {
 
     var renderer = R.init(.{
         .title = try arena.dupeSentinel(u8, opts.title, 0),
+        .window = .{ opts.width, opts.height },
         .sheet = art.sheet,
         .material = art.material,
         .map = world.overworld.map_image(),
@@ -76,6 +83,7 @@ pub fn main(init: std.process.Init) !void {
     defer if (ctl) |*c| c.deinit();
 
     var game = Game.init(&world.overworld);
+    const blocks = world.terrain_blocks(&world.overworld, &block_buf);
     var remote: control.Control = .{};
     var reply_buf: [512]u8 = undefined;
     var last = renderer.seconds();
@@ -117,7 +125,7 @@ pub fn main(init: std.process.Init) !void {
             .glow = art.glow_mask,
             .warm = &art.warm,
             .clear_color = @backingInt(palette.Color.ink),
-            .sprites = scene.sprites(&sprite_buf, &game, cam, view, remote.stress),
+            .sprites = scene.sprites(&sprite_buf, &game, cam, view, blocks, remote.stress),
             .ambient = sim.lighting.ambient(game.hour()),
             .sun = if (remote.fx.sun) sim.lighting.sun(game.hour()) else .{ 0, 0, 0 },
             .sun_shadow = sim.lighting.sun_shadow(game.hour()),

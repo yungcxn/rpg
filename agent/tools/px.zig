@@ -16,6 +16,8 @@
 //                                    print the grid with every `?` filled in the style of
 //                                    the source tiles: neighborhood matching (outlines and
 //                                    clear pixels steer it), wraps, so full tiles tile
+//   elevate <tx> <ty> <w> <h>        derive the terrain elevation of a plateau stamp (see
+//                                    `elevate`) into assets/elevation.png
 // grids: one glyph per pixel, spaces and blank lines are ignored, `#` lines are comments.
 const std = @import("std");
 const png = @import("png");
@@ -23,6 +25,7 @@ const palette = @import("palette");
 
 const tile_px = 16;
 const sheet_path = "assets/sheet.png";
+const elevation_path = "assets/elevation.png";
 // palette glyphs by index, then `?`: a hole for synth to fill
 const glyphs = ".kwnrugolspbiyeW?";
 const hole = 16;
@@ -735,7 +738,182 @@ pub fn main(init: std.process.Init) !void {
         }
         try synth(arena, g, srcs.items, try num(a[1]));
         try print(out, g);
+    } else if (std.mem.eql(u8, cmd, "elevate")) {
+        const r = try rect_arg(a);
+        const e = try elevate(arena, try read(arena, c.img, r));
+        const lb = try cwd.readFileAlloc(io, elevation_path, arena, .unlimited);
+        const map = try png.decode(arena, lb);
+        if (map.w != c.img.w or map.h != c.img.h) return error.SizeMismatch;
+        var raised: usize = 0;
+        for (0..r.h) |y| for (0..r.w) |x| {
+            const v = e.lift[y * r.w + x];
+            const p = (r.y + y) * map.w + r.x + x;
+            map.px[p * 4 ..][0..4].* = if (v == 0) .{ 0, 0, 0, 0 } else .{ v, 0, 0, 255 };
+            raised += @intFromBool(v != 0);
+        };
+        const data = try png.encode(arena, map);
+        try cwd.writeFile(io, .{ .sub_path = elevation_path, .data = data });
+        try out.print("elevated {d} px, face height {d}\n", .{ raised, e.face });
     } else return usage(out);
+}
+
+// terrain elevation of a plateau stamp, art px each pixel stands above its ground point:
+// per column the south cliff face is the lowest run of rock (ink, wine, rust, orange, red)
+// with ground (grass, navy, clear) below; its pixels stand 1..L above the foot, everything
+// above stands at the face height up to the north rim (an ink run with no rock above it).
+// a run much longer than the stamp's usual face height (`Elevation.face`, the most common
+// run) is a side wall: its lowest `face` rows are face, the rest is top. columns without a
+// face between columns with faces (ramp gaps) take the nearer neighbour's face rows.
+pub const Elevation = struct { lift: []u8, face: usize };
+
+const rock_glyphs = "kwuor";
+const max_ramp_gap = 40;
+const min_face = 4;
+const foot_jag = 4;
+
+fn is_rock(i: u8) bool {
+    return i < 16 and std.mem.indexOfScalar(u8, rock_glyphs, glyphs[i]) != null;
+}
+
+pub fn elevate(gpa: std.mem.Allocator, g: Grid) !Elevation {
+    const lift = try gpa.alloc(u8, g.w * g.h);
+    @memset(lift, 0);
+    // per column: face bottom row + 1 (the foot) and face length, 0 = none
+    const foot = try gpa.alloc(usize, g.w);
+    defer gpa.free(foot);
+    const len = try gpa.alloc(usize, g.w);
+    defer gpa.free(len);
+    var counts: [256]usize = @splat(0);
+    for (0..g.w) |x| {
+        foot[x] = 0;
+        len[x] = 0;
+        var y = g.h;
+        while (y > 0 and !is_rock(g.at(x, y - 1))) y -= 1;
+        if (y == 0) continue;
+        const b = y;
+        while (y > 0 and is_rock(g.at(x, y - 1))) y -= 1;
+        if (b - y < min_face or y == 0) continue;
+        foot[x] = b;
+        len[x] = b - y;
+        counts[@min(len[x], 255)] += 1;
+    }
+    const face = std.mem.indexOfMax(usize, &counts);
+    if (counts[face] == 0) return .{ .lift = lift, .face = 0 };
+    const outside = try outside_ground(gpa, g);
+    defer gpa.free(outside);
+    // one ground row per face: neighbour columns whose feet lie within `foot_jag` (a jagged
+    // or rounded bottom outline) stand on the lowest of them, so the face pixels share the
+    // feet row of their blocks and skip them, like a sprite skips its own shadow
+    const ground = try gpa.dupe(usize, foot);
+    defer gpa.free(ground);
+    var start: usize = 0;
+    for (1..g.w + 1) |x| {
+        const joined = x < g.w and foot[x] != 0 and foot[x - 1] != 0 and
+            @max(foot[x], foot[x - 1]) - @min(foot[x], foot[x - 1]) <= foot_jag;
+        if (joined) continue;
+        const lowest = std.mem.max(usize, foot[start..x]);
+        @memset(ground[start..x], lowest);
+        start = x;
+    }
+    for (0..g.w) |x| {
+        var b = foot[x];
+        var l = @min(len[x], face);
+        var s = ground[x];
+        if (b == 0) {
+            const n = nearest_face(foot, x) orelse continue;
+            b = foot[n];
+            l = @min(len[n], face);
+            s = ground[n];
+        }
+        const h: u8 = @intCast(@min(face, 255));
+        for (b - l..b) |y| lift[y * g.w + x] = @intCast(@min(s - y, h));
+        // the top, up to the outside ground
+        var y = b - l;
+        // (never standing on ground past the face's foot: a short face run under a full
+        // height top would push the column's feet row off its face's)
+        while (y > 0 and !outside[(y - 1) * g.w + x]) : (y -= 1) {
+            lift[(y - 1) * g.w + x] = @intCast(@min(s - (y - 1), h));
+        }
+    }
+    return .{ .lift = lift, .face = face };
+}
+
+// clear pixels and the ground reached from them without crossing rock (the ground around a
+// plateau; its top is walled off by its rim and cliffs). ramp gaps in the walls narrower
+// than 2 * `ramp_close` stay shut: the fill first keeps `ramp_close` px away from rock, then
+// grows back that far, so only the ramp itself joins the outside
+const ramp_close = 16;
+
+fn outside_ground(gpa: std.mem.Allocator, g: Grid) ![]bool {
+    const n = g.w * g.h;
+    // rock count prefix sums, (w + 1) x (h + 1)
+    const sums = try gpa.alloc(u32, (g.w + 1) * (g.h + 1));
+    defer gpa.free(sums);
+    @memset(sums, 0);
+    for (0..g.h) |y| for (0..g.w) |x| {
+        const row = (y + 1) * (g.w + 1);
+        const up = y * (g.w + 1);
+        sums[row + x + 1] = @intFromBool(is_rock(g.at(x, y))) + sums[row + x] +
+            sums[up + x + 1] - sums[up + x];
+    };
+    const dist = try gpa.alloc(u16, n);
+    @memset(dist, std.math.maxInt(u16));
+    var queue: std.ArrayList(usize) = .empty;
+    defer queue.deinit(gpa);
+    for (g.px, 0..) |i, p| if (i == 0) {
+        dist[p] = 0;
+        try queue.append(gpa, p);
+    };
+    // pass 1: away from rock; pass 2: from everything reached, back up to `ramp_close`
+    for (0..2) |pass| {
+        var head: usize = 0;
+        while (head < queue.items.len) : (head += 1) {
+            const p = queue.items[head];
+            const x = p % g.w;
+            const y = p / g.w;
+            const next = [4]?usize{
+                if (x > 0) p - 1 else null,
+                if (x + 1 < g.w) p + 1 else null,
+                if (y > 0) p - g.w else null,
+                if (y + 1 < g.h) p + g.w else null,
+            };
+            for (next) |maybe| if (maybe) |q| {
+                if (dist[q] != std.math.maxInt(u16) or is_rock(g.px[q])) continue;
+                if (pass == 0 and near_rock(g, sums, q)) continue;
+                if (pass == 1 and dist[p] >= ramp_close) continue;
+                dist[q] = if (pass == 0) 0 else dist[p] + 1;
+                try queue.append(gpa, q);
+            };
+        }
+    }
+    const seen = try gpa.alloc(bool, n);
+    for (seen, dist) |*s, d| s.* = d != std.math.maxInt(u16);
+    gpa.free(dist);
+    return seen;
+}
+
+fn near_rock(g: Grid, sums: []const u32, p: usize) bool {
+    const x = p % g.w;
+    const y = p / g.w;
+    const x0 = x -| ramp_close;
+    const y0 = y -| ramp_close;
+    const x1 = @min(g.w, x + ramp_close + 1);
+    const y1 = @min(g.h, y + ramp_close + 1);
+    const s = g.w + 1;
+    return sums[y1 * s + x1] + sums[y0 * s + x0] - sums[y0 * s + x1] - sums[y1 * s + x0] > 0;
+}
+
+// a column with a face within `max_ramp_gap` on both sides: the nearer one
+fn nearest_face(foot: []const usize, x: usize) ?usize {
+    var left: ?usize = null;
+    var right: ?usize = null;
+    for (1..max_ramp_gap + 1) |d| {
+        if (left == null and x >= d and foot[x - d] != 0) left = x - d;
+        if (right == null and x + d < foot.len and foot[x + d] != 0) right = x + d;
+    }
+    const l = left orelse return null;
+    const r = right orelse return null;
+    return if (x - l <= r - x) l else r;
 }
 
 fn save(io: std.Io, gpa: std.mem.Allocator, img: png.Rgba) !void {
@@ -762,6 +940,35 @@ fn lint(gpa: std.mem.Allocator, out: *std.Io.Writer, g: Grid, cw: usize, ch: usi
 fn usage(out: *std.Io.Writer) !void {
     try out.writeAll("usage: zig build px -- get|put|view|lint|turn|shape|synth (see px.zig)\n");
     return error.Usage;
+}
+
+test "elevate: face pixels stand above the foot, the top at face height up to the rim" {
+    const gpa = std.testing.allocator;
+    var line: usize = 0;
+    // a 4 px face (wine) under a top (lime) walled by ink, outside grass above, ground (navy
+    // shadow, green) below; the last column is outside ground only
+    const g = try parse(gpa,
+        \\ggggg.
+        \\kkkkkg
+        \\llllkg
+        \\llllkg
+        \\kkkkkg
+        \\wwwwkg
+        \\wwwwkg
+        \\kkkkkg
+        \\nnnnng
+        \\gggggg
+    , &line);
+    defer gpa.free(g.px);
+    const e = try elevate(gpa, g);
+    defer gpa.free(e.lift);
+    try std.testing.expectEqual(@as(usize, 4), e.face);
+    const col = [_]u8{ 0, 4, 4, 4, 4, 3, 2, 1, 0, 0 };
+    for (col, 0..) |v, y| try std.testing.expectEqual(v, e.lift[y * g.w]);
+    // the east wall: its lowest face rows stand like the face, the rest like the top
+    const wall = [_]u8{ 0, 4, 4, 4, 4, 3, 2, 1, 0, 0 };
+    for (wall, 0..) |v, y| try std.testing.expectEqual(v, e.lift[y * g.w + 4]);
+    for (0..g.h) |y| try std.testing.expectEqual(@as(u8, 0), e.lift[y * g.w + 5]);
 }
 
 test "glyphs cover the palette once each, then the hole" {

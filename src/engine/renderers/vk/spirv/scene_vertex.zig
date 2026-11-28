@@ -65,7 +65,8 @@ export fn main() callconv(.spirv_vertex) void {
             L.put(L.Quad, "sway", L.get(L.Cell, "sway", s.cell)) |
             L.put(L.Quad, "flat", L.get(L.Size, "flat", s.size));
         origin = .{ s.x, s.y };
-        on = @floatFromInt(L.get(L.Cell, "present", s.cell));
+        const block = L.get(L.Size, "block", s.size) != 0;
+        on = if (block) 0.0 else @floatFromInt(L.get(L.Cell, "present", s.cell));
     }
 
     spv.position_out.* = .{

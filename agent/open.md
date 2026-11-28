@@ -9,10 +9,10 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
 - weapons: a massive weapon, animation and particle haul with advanced detail and sounds,
   inspired by dark souls, soulslikes, zeldalikes (agent's take in kb/design.md: one weapon
   end to end first, effect sprites larger than 16x32, each soulslike system a decision)
-- the south forest rows look regular: offset alternate rows
 - sign texts are agent placeholders (the user writes the real ones)
 - missing sprites: ask the user which
-- plateau cliffs throw no sun shadow (map cells)
-- 6 roll frames without the cape (1 2 5 14 15 16)
-- albedo target could go (light pass rebuilds colors from the gbuf index)
+- shortcut: plateau ramps count as full height in elevation.png (cast a cliff shadow);
+  slope them when ramps become walkable, then sprites on plateaus need a height too
 - a zig spir-v store checker in agent/tools if mistyped stores keep coming back
+- sound: immersion and detail in all sound (the user, 2026-11-29); first detail: cicadas,
+  not constant, in waves on summer days like in japanese anime (chip style, no music)

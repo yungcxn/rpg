@@ -14,7 +14,8 @@ This file adds to them for this project.
 
 - `src/engine/`: reusable systems, module `engine` rooted at `src/engine/root.zig`.
   `Renderer.zig` (api), `renderers/vk/` (vulkan), `renderers/vk/spirv/` (shaders:
-  `shadow_*` pass throws every sprite's silhouette onto the sun's ground shadow map (fixed
+  `shadow_*` pass throws every sprite's silhouette (and every terrain block, a plateau
+  column swept along the sun) onto the sun's ground shadow map (fixed
   size, view + margin, max blend), deferred `scene_*` pass writes color and surface data,
   `light_*` pass shades once per pixel; `sprite.zig` sheet/wind/flip shared by both sprite
   fragment shaders, `sun.zig` `wind.zig` pure math with cpu tests; `audio/`: `synth.zig`
@@ -34,8 +35,9 @@ This file adds to them for this project.
   `palette.zig` (module `palette`, also used by the sheet tool).
 - The engine never imports game code; zig rejects relative imports outside a module root.
 - `assets/sheet.png`: the sprite sheet, `assets/normals.png`: painted normal and height
-  overrides (empty to start). `tools/sheet.zig` turns them into color and material texels at
-  build time. `tools/png.zig` is the png codec (sheet tool, px tool). `tools/` also has
+  overrides (empty to start), `assets/elevation.png`: terrain elevation (plateaus, from
+  `px elevate`). `tools/sheet.zig` turns them into color and material texels (16 bit:
+  normal, height, elevation) at build time. `tools/png.zig` is the png codec (sheet tool, px tool). `tools/` also has
   the spirv and c header build helpers. `cdeps/`: c headers.
 - `src/game/sim.zig`: the headless part (sim, world, control), module `sim` for `tests/`.
 - `tests/`: `root.zig` (scenario tests, seeded random walk), `runner.zig` (runs a scenario
@@ -90,7 +92,8 @@ All must pass before a task is done:
   `--visible` shows it; `shot <path>` saves the last probed frame as ppm (see
   `playbooks/play-test.md`)
 
-- px: `zig build px -- get|put|view|lint|turn|shape|synth ...` pixel art on `assets/sheet.png`;
+- px: `zig build px -- get|put|view|lint|turn|shape|synth|elevate ...` pixel art on
+  `assets/sheet.png`; `elevate` derives plateau elevation into `assets/elevation.png`;
   `shape <spec>` renders shape specs (`agent/art/*.txt`: material, pattern, facing, rect /
   poly / ellipse) shaded from the user's material ramps by normal, with outline and seams
   through glyph grids, previews, orphan lint, style synth from the user's tiles (see

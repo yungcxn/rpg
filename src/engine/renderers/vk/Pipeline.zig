@@ -6,7 +6,7 @@ const ZVkError = util.ZVkError;
 const L = @import("spirv/layout.zig");
 const Command = @import("Command.zig");
 
-pub const max_attachments = 2;
+pub const max_attachments = 1;
 
 pipeline_layout: c.VkPipelineLayout,
 pipeline: c.VkPipeline,

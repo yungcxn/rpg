@@ -1,9 +1,11 @@
-// build step: the sprite sheet png (and its normal override png) -> gpu texel files.
+// build step: the sprite sheet png (and its normal and elevation pngs) -> gpu texel files.
 // colors:   4 bit palette indices, 8 pixels per little endian u32 texel
-// material: 8 bits per pixel (normal index | height << 5), 4 pixels per u32 texel;
-//           computed from each tile's silhouette, overridden where normals.png is painted
+// material: 16 bits per pixel (normal index | height << 5 | elevation << 7), 2 pixels per
+//           u32 texel; normal and height computed from each tile's silhouette, overridden
+//           where normals.png is painted; elevation (art px a terrain pixel stands above its
+//           ground point, plateau tops and cliffs) is the red of elevation.png where opaque
 // each file: u32 width in texels, u32 height in pixels, then the texels row by row.
-// usage: sheet <sheet.png> <normals.png> <colors.bin> <material.bin>
+// usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
 const std = @import("std");
 const palette = @import("palette");
 const normals = @import("normals");
@@ -15,6 +17,8 @@ pub const Error = error{ ColorNotInPalette, SizeMismatch } || png.Error;
 pub const tile_px = 16;
 const max_height = 3;
 const height_shift = 5;
+pub const elevation_shift = 7;
+pub const max_elevation = 127;
 
 const Rgba = png.Rgba;
 
@@ -26,23 +30,25 @@ pub const Texels = struct {
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
-    if (argv.len != 5) return error.Usage;
+    if (argv.len != 6) return error.Usage;
     const io = init.io;
     const gpa = init.gpa;
     const sheet = try load(io, gpa, argv[1]);
     defer gpa.free(sheet.px);
     const paint = try load(io, gpa, argv[2]);
     defer gpa.free(paint.px);
+    const lift = try load(io, gpa, argv[3]);
+    defer gpa.free(lift.px);
 
     const colors = pack_colors(gpa, sheet) catch |err| {
         std.log.err("{s}: {s}", .{ argv[1], @errorName(err) });
         return err;
     };
     defer gpa.free(colors.texels);
-    const mat = try pack_material(gpa, sheet, paint);
+    const mat = try pack_material(gpa, sheet, paint, lift);
     defer gpa.free(mat.texels);
-    try write(io, argv[3], colors);
-    try write(io, argv[4], mat);
+    try write(io, argv[4], colors);
+    try write(io, argv[5], mat);
 }
 
 fn load(io: std.Io, gpa: std.mem.Allocator, path: []const u8) !Rgba {
@@ -86,10 +92,11 @@ pub fn pack_colors(gpa: std.mem.Allocator, img: Rgba) Error!Texels {
     return .{ .w_texels = img.w / per, .h = img.h, .texels = texels };
 }
 
-pub fn pack_material(gpa: std.mem.Allocator, sheet: Rgba, paint: Rgba) Error!Texels {
+pub fn pack_material(gpa: std.mem.Allocator, sheet: Rgba, paint: Rgba, lift: Rgba) Error!Texels {
     if (paint.w != sheet.w or paint.h != sheet.h) return error.SizeMismatch;
+    if (lift.w != sheet.w or lift.h != sheet.h) return error.SizeMismatch;
     if (sheet.w % tile_px != 0 or sheet.h % tile_px != 0) return error.Unsupported;
-    const per = 4;
+    const per = 2;
     const texels = try gpa.alloc(u32, sheet.w / per * sheet.h);
     @memset(texels, 0);
     var tile: [tile_px][tile_px]u8 = undefined;
@@ -98,8 +105,11 @@ pub fn pack_material(gpa: std.mem.Allocator, sheet: Rgba, paint: Rgba) Error!Tex
         for (0..tile_px) |y| for (0..tile_px) |x| {
             const sx = tx * tile_px + x;
             const sy = ty * tile_px + y;
-            const m = painted(paint.at(sx, sy)) orelse tile[y][x];
-            texels[sy * (sheet.w / per) + sx / per] |= @as(u32, m) << @intCast(sx % per * 8);
+            const m: u32 = painted(paint.at(sx, sy)) orelse tile[y][x];
+            const l = lift.at(sx, sy);
+            const e: u32 = if (l[3] == 0) 0 else @min(l[0], max_elevation);
+            const word = m | e << elevation_shift;
+            texels[sy * (sheet.w / per) + sx / per] |= word << @intCast(sx % per * 16);
         };
     };
     return .{ .w_texels = sheet.w / per, .h = sheet.h, .texels = texels };
@@ -210,11 +220,12 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     };
     var none: [w * tile_px * 4]u8 = @splat(0);
     const sheet: Rgba = .{ .w = w, .h = tile_px, .px = &px };
-    const m = try pack_material(gpa, sheet, .{ .w = w, .h = tile_px, .px = &none });
+    const flat: Rgba = .{ .w = w, .h = tile_px, .px = &none };
+    const m = try pack_material(gpa, sheet, flat, flat);
     defer gpa.free(m.texels);
     const at = struct {
         fn f(tx: []const u32, x: usize, y: usize) u8 {
-            return @truncate(tx[y * (w / 4) + x / 4] >> @intCast(x % 4 * 8));
+            return @truncate(tx[y * (w / 2) + x / 2] >> @intCast(x % 2 * 16));
         }
     }.f;
     try t.expectEqual(@as(u8, 0), at(m.texels, 5, 5));
@@ -231,9 +242,25 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     var paint: [w * tile_px * 4]u8 = @splat(0);
     const p = (8 * w + tile_px + 8) * 4;
     paint[p..][0..4].* = .{ 255, 128, 128, 255 };
-    const m2 = try pack_material(gpa, sheet, .{ .w = w, .h = tile_px, .px = &paint });
+    const m2 = try pack_material(gpa, sheet, .{ .w = w, .h = tile_px, .px = &paint }, flat);
     defer gpa.free(m2.texels);
     const v = at(m2.texels, tile_px + 8, 8);
-    try t.expectEqual(@as(u8, 3), v >> height_shift);
+    try t.expectEqual(@as(u8, 3), v >> height_shift & 3);
     try t.expect(normals.vector(v & 31)[0] > 0.4);
+
+    // elevation: the red of an opaque elevation pixel, clamped, in the top bits
+    var lift: [w * tile_px * 4]u8 = @splat(0);
+    lift[(3 * w + 5) * 4 ..][0..4].* = .{ 40, 0, 0, 255 };
+    lift[(3 * w + 6) * 4 ..][0..4].* = .{ 200, 0, 0, 255 };
+    lift[(3 * w + 7) * 4 ..][0..4].* = .{ 90, 0, 0, 0 };
+    const m3 = try pack_material(gpa, sheet, flat, .{ .w = w, .h = tile_px, .px = &lift });
+    defer gpa.free(m3.texels);
+    const word = struct {
+        fn f(tx: []const u32, x: usize, y: usize) u32 {
+            return tx[y * (w / 2) + x / 2] >> @intCast(x % 2 * 16) & 0xffff;
+        }
+    }.f;
+    try t.expectEqual(@as(u32, 40), word(m3.texels, 5, 3) >> elevation_shift);
+    try t.expectEqual(@as(u32, max_elevation), word(m3.texels, 6, 3) >> elevation_shift);
+    try t.expectEqual(@as(u32, 0), word(m3.texels, 7, 3) >> elevation_shift);
 }

@@ -9,9 +9,8 @@ pub const binding_map = 1;
 pub const binding_sprites = 2;
 pub const binding_lights = 3;
 pub const binding_material = 4;
-pub const binding_albedo = 5;
-pub const binding_gbuf = 6;
-pub const binding_shadow_map = 7;
+pub const binding_gbuf = 5;
+pub const binding_shadow_map = 6;
 
 // the sun's shadow map (r of rgba16 unorm, one texel per world art px from `shadow_origin`
 // on): every sprite is drawn as its silhouette projected onto the ground along the sun,
@@ -68,7 +67,17 @@ pub const Size = packed struct(u32) {
     // lies flat on the ground (grass, flowers): drawn before standing sprites by the game,
     // lit like the ground, throws only a short shadow
     flat: bool = false,
-    _: u14 = 0,
+    // a terrain block (`Block` in `cell`, footprint top left at x, y): never drawn, throws
+    // its sun shadow
+    block: bool = false,
+    _: u13 = 0,
+};
+
+// a terrain block's footprint size in art px and its top `top` px above the ground
+pub const Block = packed struct(u32) {
+    w: u12,
+    h: u12,
+    top: u8,
 };
 
 // x, y in art pixels, fractional positions are drawn between art pixels
@@ -128,6 +137,8 @@ pub const flag_no_shadows: u32 = 2;
 pub const flag_no_normals: u32 = 4;
 pub const flag_no_clouds: u32 = 8;
 pub const flag_no_wind: u32 = 16;
+// bits 8..11 of `Push.flags`: the palette index shown where nothing is drawn
+pub const clear_shift = 8;
 // bits 16..31 of `Push.flags`: palette indices that glow in glowing cells
 pub const glow_mask_shift = 16;
 
@@ -174,7 +185,8 @@ pub const Quad = packed struct(u32) {
     glow: bool = false,
     sway: bool = false,
     flat: bool = false,
-    _: u2 = 0,
+    block: bool = false,
+    _: u1 = 0,
 };
 
 // field access on packed u32s by shifts: the spir-v backend can neither read packed fields
