@@ -1,0 +1,22 @@
+# a roll lasts 27 ticks at 2.5 px per tick, then the player idles
+tap roll
+step 1
+expect mode=roll dir=down frame=0
+step 25
+expect mode=roll frame=8
+step 1
+expect mode=idle y=531.5
+# holding roll rolls only once, a fresh press is needed
+tp 40 29
+hold roll
+step 40
+expect mode=idle y=531.5
+release
+# a sideways roll goes the way you face, the left roll is the mirrored right one
+tp 40 29
+hold left
+step 1
+release
+tap roll
+step 27
+expect mode=idle dir=left x=571.5

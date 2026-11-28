@@ -38,16 +38,25 @@ pub fn build(b: *std.Build) void {
     }, target, optimize);
     build_spirv.build(b, engine, optimize);
 
+    // the game binary roots at main.zig, the headless tests at sim.zig (sim, no window)
+    const game_imports = [_]std.Build.Module.Import{
+        .{ .name = "engine", .module = engine },
+        .{ .name = "palette", .module = palette },
+    };
     const game = b.createModule(.{
         .root_source_file = b.path("src/game/main.zig"),
         .target = target,
         .optimize = optimize,
-        .imports = &.{
-            .{ .name = "engine", .module = engine },
-            .{ .name = "palette", .module = palette },
-        },
+        .imports = &game_imports,
     });
     game.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
+    const sim = b.createModule(.{
+        .root_source_file = b.path("src/game/sim.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &game_imports,
+    });
+    sim.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
 
     const exe = b.addExecutable(.{ .name = name, .root_module = game });
     b.installArtifact(exe);
@@ -69,8 +78,14 @@ pub fn build(b: *std.Build) void {
         .imports = &.{.{ .name = "palette", .module = palette }},
     });
     tool_tests_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
+    const scenario_tests_mod = b.createModule(.{
+        .root_source_file = b.path("tests/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "sim", .module = sim }},
+    });
     const test_step = b.step("test", "Run all tests");
-    for ([_]*std.Build.Module{ engine, game, tool_tests_mod }) |mod| {
+    for ([_]*std.Build.Module{ engine, game, tool_tests_mod, scenario_tests_mod }) |mod| {
         const t = b.addTest(.{ .root_module = mod });
         test_step.dependOn(&b.addRunArtifact(t).step);
     }
