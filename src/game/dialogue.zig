@@ -11,10 +11,7 @@ pub const Speech = struct {
     pages: []const []const u8,
 };
 
-pub const princess = speech("PRINCESS", .{
-    "OH! A VISITOR. NOBODY WALKS THE OLD ROAD ANYMORE.",
-    "WHEN THE SUN GOES DOWN, FOLLOW THE SUNFLOWERS. THEY GLOW IN THE DARK.",
-});
+pub const princess = speech("PRINCESS", .{"HEY, HOW ARE YOU?"});
 
 // signs and machines, by the index a world thing carries
 pub const signs = [_]Speech{
@@ -81,6 +78,5 @@ test "wrap: rows fit, words stay whole, pages hold three rows" {
         while (it.next()) |row| : (n += 1) try std.testing.expect(row.len <= cols);
         try std.testing.expect(n <= rows);
     }
-    const first = "OH! A VISITOR. NOBODY WALKS\nTHE OLD ROAD ANYMORE.";
-    try std.testing.expectEqualStrings(first, princess.pages[0]);
+    try std.testing.expectEqualStrings("HEY, HOW ARE YOU?", princess.pages[0]);
 }
