@@ -1,0 +1,75 @@
+# agent
+
+Project rules and index for the coding agent. General rules: `.claude/skills/code-dev/SKILL.md`.
+This file adds to them for this project.
+
+## project
+
+- 2d rpg in zig, inspired by early zelda games. Performance and comptime use are core goals.
+- Toolchain: zig 0.17.1 stable at `~/.local/share/zig/0.17.1`, std source in its `lib/std`.
+- Dependencies: vulkan, glfw, libc. Nothing else.
+- Tool language for `agent/tools/`: zig, std only.
+
+## layout
+
+- `src/engine/`: reusable systems, module `engine` rooted at `src/engine/root.zig`.
+  `Renderer.zig` (api), `renderers/vk/` (vulkan), `renderers/vk/spirv/` (shaders and
+  `layout.zig`, the cpu/gpu shared data layout), `Ctl.zig` (control socket), `args.zig`.
+- `src/game/`: content and rules, imports the engine only via `@import("engine")`.
+  `main.zig` loop, `Game.zig` sim, `Player.zig`, `world.zig` (comptime map), `art.zig`
+  (sheet catalog), `scene.zig` (camera, sprite list), `control.zig`, `input.zig`,
+  `palette.zig` (module `palette`, also used by the sheet tool).
+- The engine never imports game code; zig rejects relative imports outside a module root.
+- `assets/sheet.png`: the sprite sheet. `tools/sheet.zig` turns it into 4 bit texels at
+  build time. `tools/` also has the spirv and c header build helpers. `cdeps/`: c headers.
+- `tests/`: bigger tests and verifiers (not started).
+
+## zig rules
+
+- Comptime first: move work from runtime to comptime where it pays.
+- Data oriented with `std.MultiArrayList` for hot data. File-as-struct where it fits
+  (`src/renderers/vk/Base.zig` style).
+- Zig analyzes lazily: unused code does not compile until a test references it.
+- The local std source is the api truth; grep it before searching the web.
+
+## tests
+
+- Code tests: `test` blocks in the same file.
+- `tests/`: integration, game logic scenarios and headless in-game runs with verifiers
+  (positions, collisions, inventory and quest rules, map and asset validity, frame output,
+  clean vulkan validation log). Simulation stays separate from window and render.
+- One test artifact per area so `zig build` runs them in parallel.
+
+## gates
+
+All must pass before a task is done:
+
+- `zig build` and `zig build check`
+- `zig fmt --check src tools build.zig agent`
+- `zig build test` (engine, game, build tools: one artifact each), plus
+  `zig test agent/tools/<tool>.zig` for touched agent tools
+- `zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps`
+- after render changes: `timeout 4 ./zig-out/bin/rpg 2>&1 | grep -c 'VUID\|spirv-val'`
+  prints 0; for behavior use `playbooks/play-test.md`
+
+## tools
+
+- linecap: `zig run -O ReleaseFast agent/tools/linecap.zig -- <paths>`
+  lists lines over 100 cols (codepoints) in .zig/.zon/.h, exit 1 on hits.
+  dirs are walked, .git/.zig-cache/zig-out skipped.
+
+- ctl: `zig run agent/tools/ctl.zig -- <socket> <cmd>...` talks to `rpg --ctl <socket>`,
+  one reply line per command (see `playbooks/play-test.md`)
+
+Test a tool: `zig test agent/tools/<tool>.zig`
+
+## kb
+
+- `kb/zig-0.17.md`: migration notes from 0.17-dev (31f157d8) to 0.17.1, 0.17 api shapes
+- `kb/zig-spirv.md`: what the 0.17.1 spir-v backend supports for shaders, and workarounds
+
+## playbooks
+
+- `playbooks/zig-upgrade.md`: move the project to another zig version
+- `playbooks/play-test.md`: run the game visibly, drive it over the control socket
+- `playbooks/pixel-art.md`: extend the sprite sheet in style, verify new art

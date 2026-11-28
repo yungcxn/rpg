@@ -4,8 +4,9 @@ const util = @import("util.zig");
 const req_vksuc = util.req_vksuc;
 const ZVkError = util.ZVkError;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
+const L = @import("spirv/layout.zig");
 
-pub const max_flightframes = 1;
+pub const max_flightframes = 2;
 
 cmd_pool: c.VkCommandPool,
 cmd_bufs: [max_flightframes]c.VkCommandBuffer,
@@ -45,13 +46,54 @@ pub fn deinit(self: @This()) void {
     c.vkDestroyCommandPool(self.device, self.cmd_pool, null);
 }
 
+pub const Draw = struct {
+    pipeline: c.VkPipeline,
+    layout: c.VkPipelineLayout,
+    set: c.VkDescriptorSet,
+    sprite_offset: u32,
+    instances: u32,
+    push: *const L.Push,
+    // x and width in screen pixels, the height is the whole extent
+    viewport: [2]f32,
+    clear: [4]f32,
+};
+
+pub fn begin_one_shot(self: @This()) ZVkError!c.VkCommandBuffer {
+    const alloc_info = c.VkCommandBufferAllocateInfo{
+        .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+        .commandPool = self.cmd_pool,
+        .level = c.VK_COMMAND_BUFFER_LEVEL_PRIMARY,
+        .commandBufferCount = 1,
+    };
+    var cmd: c.VkCommandBuffer = null;
+    try req_vksuc(c.vkAllocateCommandBuffers(self.device, &alloc_info, &cmd));
+    const begin_info = c.VkCommandBufferBeginInfo{
+        .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
+        .flags = c.VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
+    };
+    try req_vksuc(c.vkBeginCommandBuffer(cmd, &begin_info));
+    return cmd;
+}
+
+pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) ZVkError!void {
+    defer c.vkFreeCommandBuffers(self.device, self.cmd_pool, 1, &cmd);
+    try req_vksuc(c.vkEndCommandBuffer(cmd));
+    const submit = c.VkSubmitInfo{
+        .sType = c.VK_STRUCTURE_TYPE_SUBMIT_INFO,
+        .commandBufferCount = 1,
+        .pCommandBuffers = &cmd,
+    };
+    try req_vksuc(c.vkQueueSubmit(queue, 1, &submit, null));
+    try req_vksuc(c.vkQueueWaitIdle(queue));
+}
+
 pub fn record_command_buffer(
     self: @This(),
     frame_idx: u32,
     img: c.VkImage,
     img_view: c.VkImageView,
     extent: c.VkExtent2D,
-    pipeline: c.VkPipeline,
+    draw: Draw,
 ) ZVkError!void {
     const cmd_buf = self.cmd_bufs[frame_idx];
 
@@ -72,7 +114,7 @@ pub fn record_command_buffer(
     );
 
     const clear_color = c.VkClearValue{
-        .color = .{ .float32 = [4]f32{ 0.0, 0.0, 0.0, 1.0 } },
+        .color = .{ .float32 = draw.clear },
     };
 
     const attachment_info = c.VkRenderingAttachmentInfo{
@@ -96,25 +138,44 @@ pub fn record_command_buffer(
     };
 
     c.vkCmdBeginRendering(cmd_buf, &render_info);
-    c.vkCmdBindPipeline(cmd_buf, c.VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+    c.vkCmdBindPipeline(cmd_buf, c.VK_PIPELINE_BIND_POINT_GRAPHICS, draw.pipeline);
 
     const dyn_viewport = c.VkViewport{
-        .x = 0.0,
+        .x = draw.viewport[0],
         .y = 0.0,
-        .width = @floatFromInt(extent.width),
+        .width = draw.viewport[1],
         .height = @floatFromInt(extent.height),
         .minDepth = 0.0,
         .maxDepth = 1.0,
     };
     c.vkCmdSetViewport(cmd_buf, 0, 1, &dyn_viewport);
 
+    // the side bars keep the clear color
     const dyn_scissor = c.VkRect2D{
-        .offset = c.VkOffset2D{ .x = 0, .y = 0 },
-        .extent = extent,
+        .offset = c.VkOffset2D{ .x = @intFromFloat(@floor(draw.viewport[0])), .y = 0 },
+        .extent = .{ .width = @intFromFloat(@ceil(draw.viewport[1])), .height = extent.height },
     };
     c.vkCmdSetScissor(cmd_buf, 0, 1, &dyn_scissor);
 
-    c.vkCmdDraw(cmd_buf, 3, 1, 0, 0);
+    c.vkCmdBindDescriptorSets(
+        cmd_buf,
+        c.VK_PIPELINE_BIND_POINT_GRAPHICS,
+        draw.layout,
+        0,
+        1,
+        &draw.set,
+        1,
+        &draw.sprite_offset,
+    );
+    c.vkCmdPushConstants(
+        cmd_buf,
+        draw.layout,
+        c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT,
+        0,
+        @sizeOf(L.Push),
+        draw.push,
+    );
+    c.vkCmdDraw(cmd_buf, 6, draw.instances, 0, 0);
 
     c.vkCmdEndRendering(cmd_buf);
 
@@ -132,7 +193,7 @@ pub fn record_command_buffer(
     try req_vksuc(c.vkEndCommandBuffer(cmd_buf));
 }
 
-fn transition_image_layout(
+pub fn transition_image_layout(
     cmd_buf: c.VkCommandBuffer,
     img: c.VkImage,
     old_layout: c.VkImageLayout,

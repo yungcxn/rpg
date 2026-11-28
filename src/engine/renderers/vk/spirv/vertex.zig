@@ -1,0 +1,71 @@
+// instance 0 is one quad over the whole view for the map, instance 1.. are the sprites.
+const std = @import("std");
+const spv = std.spirv;
+const L = @import("layout.zig");
+const anim = @import("anim.zig");
+
+const sprites = @extern(*addrspace(.uniform) L.Sprites, .{
+    .name = "sprites",
+    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_sprites } },
+});
+const pc = @extern(*addrspace(.push_constant) L.Push, .{ .name = "pc" });
+
+const uv_out = @extern(*addrspace(.output) @Vector(2, f32), .{
+    .name = "uv",
+    .decoration = .{ .location = 0 },
+});
+const org_out = @extern(*addrspace(.output) u32, .{
+    .name = "org",
+    .decoration = .{ .location = 1 },
+});
+const quad_out = @extern(*addrspace(.output) u32, .{
+    .name = "quad",
+    .decoration = .{ .location = 2 },
+});
+
+// sprite quads grow by one art pixel per side so the filtered edge fades out symmetrically
+const pad = 1.0;
+
+export fn main() callconv(.spirv_vertex) void {
+    const inst = spv.instance_index;
+    const vid = spv.vertex_index;
+    const cx: f32 = @floatFromInt(@intFromBool(vid == 1 or vid == 4 or vid == 5));
+    const cy: f32 = @floatFromInt(@intFromBool(vid == 2 or vid == 3 or vid == 5));
+    const vw = pc.view[0];
+    const vh = pc.view[1];
+
+    var pos: @Vector(2, f32) = .{ cx * vw, cy * vh };
+    var uv = pos;
+    var org: u32 = 0;
+    var quad: u32 = @bitCast(L.Quad{ .is_map = true });
+    var on: f32 = 1.0;
+
+    if (inst > 0) {
+        const s = sprites.items[inst - 1];
+        const w = L.get(L.Size, "w", s.size);
+        const h = L.get(L.Size, "h", s.size);
+        const w_px: f32 = @floatFromInt(w * L.tile_px);
+        const h_px: f32 = @floatFromInt(h * L.tile_px);
+        const phase: u32 = @intFromFloat(@abs(s.x + s.y) / L.tile_px);
+        org = anim.origin(s.cell, w, h, pc.time, phase);
+        const screen = L.get(L.Size, "screen", s.size) != 0;
+        const x0 = if (screen) s.x else s.x - pc.cam[0];
+        const y0 = if (screen) s.y else s.y - pc.cam[1];
+        uv = .{ -pad + cx * (w_px + 2 * pad), -pad + cy * (h_px + 2 * pad) };
+        pos = .{ x0 + uv[0], y0 + uv[1] };
+        quad = L.put(L.Quad, "w_px", w * L.tile_px) |
+            L.put(L.Quad, "h_px", h * L.tile_px) |
+            L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell));
+        on = @floatFromInt(L.get(L.Cell, "present", s.cell));
+    }
+
+    spv.position_out.* = .{
+        on * (pos[0] / vw * 2.0 - 1.0),
+        on * (pos[1] / vh * 2.0 - 1.0),
+        0.0,
+        1.0,
+    };
+    uv_out.* = uv;
+    org_out.* = org;
+    quad_out.* = quad;
+}

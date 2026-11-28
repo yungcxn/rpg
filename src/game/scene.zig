@@ -1,0 +1,115 @@
+// what the renderer sees each frame: camera and the y sorted sprite list.
+const std = @import("std");
+const art = @import("art.zig");
+const world_mod = @import("world.zig");
+const Game = @import("Game.zig");
+
+const tile_px = art.tile_px;
+const hearts = 3;
+const hud_margin = 4;
+const max_dynamic = 16;
+
+// centers `target`, clamps to the map, centers the map when it is smaller than the view
+pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
+    const map_px = [2]f32{ world_mod.w * tile_px, world_mod.h * tile_px };
+    var cam: [2]f32 = undefined;
+    inline for (0..2) |i| {
+        cam[i] = if (view[i] >= map_px[i])
+            (map_px[i] - view[i]) / 2
+        else
+            std.math.clamp(target[i] - view[i] / 2, 0, map_px[i] - view[i]);
+    }
+    return cam;
+}
+
+pub fn focus(game: *const Game) [2]f32 {
+    const p = game.player.sprite();
+    return .{ p.x + tile_px / 2, p.y + tile_px };
+}
+
+fn visible(s: art.Sprite, cam: [2]f32, view: [2]f32) bool {
+    const size: art.Size = @bitCast(s.size);
+    const right = s.x + @as(f32, @floatFromInt(@as(u32, size.w) * tile_px));
+    return right > cam[0] and world_mod.bottom(s) > cam[1] and
+        s.x < cam[0] + view[0] and s.y < cam[1] + view[1];
+}
+
+fn princess_facing(game: *const Game) art.Dir {
+    const p = game.player.sprite();
+    const dx = p.x - game.world.princess[0];
+    const dy = p.y - game.world.princess[1];
+    if (@abs(dx) > @abs(dy)) return if (dx > 0) .right else .left;
+    return if (dy > 0) .down else .up;
+}
+
+// fills `out` back to front and returns the used part
+pub fn sprites(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) []art.Sprite {
+    var dyn: [max_dynamic]art.Sprite = undefined;
+    var n_dyn: usize = 0;
+    dyn[n_dyn] = game.player.sprite();
+    n_dyn += 1;
+    const pr = game.world.princess;
+    dyn[n_dyn] = art.sprite(pr[0], pr[1], art.princess.get(princess_facing(game)), 1, 2);
+    n_dyn += 1;
+    for (game.dust) |d| if (d.alive()) {
+        dyn[n_dyn] = Game.dust_sprite(d);
+        n_dyn += 1;
+    };
+    std.sort.insertion(art.Sprite, dyn[0..n_dyn], {}, by_bottom);
+
+    const hud_count = hearts;
+    const room = out.len - hud_count;
+    var n: usize = 0;
+    var d: usize = 0;
+    for (game.world.props) |prop| {
+        if (n == room) break;
+        if (!visible(prop, cam, view)) continue;
+        while (d < n_dyn and n < room and world_mod.bottom(dyn[d]) <= world_mod.bottom(prop)) {
+            out[n] = dyn[d];
+            n += 1;
+            d += 1;
+        }
+        if (n == room) break;
+        out[n] = prop;
+        n += 1;
+    }
+    while (d < n_dyn and n < room) : (d += 1) {
+        out[n] = dyn[d];
+        n += 1;
+    }
+    for (0..hearts) |i| {
+        const x: f32 = @floatFromInt(hud_margin + i * (tile_px + 2));
+        out[n] = art.hud(x, hud_margin, art.heart_full);
+        n += 1;
+    }
+    return out[0..n];
+}
+
+fn by_bottom(_: void, a: art.Sprite, b: art.Sprite) bool {
+    return world_mod.bottom(a) < world_mod.bottom(b);
+}
+
+test "camera clamps and centers" {
+    const t = std.testing;
+    const map_w: f32 = world_mod.w * tile_px;
+    try t.expectEqual([2]f32{ 0, 0 }, camera(.{ 10, 10 }, .{ 320, 180 }));
+    try t.expectEqual([2]f32{ map_w - 320, 0 }, camera(.{ map_w, 0 }, .{ 320, 180 }));
+    try t.expectEqual([2]f32{ 500.5 - 160, 400 - 90 }, camera(.{ 500.5, 400 }, .{ 320, 180 }));
+    try t.expectEqual((map_w - 4000) / 2, camera(.{ 0, 0 }, .{ 4000, 180 })[0]);
+}
+
+test "sprites are back to front with the hud last" {
+    const g = Game.init(&world_mod.overworld);
+    var buf: [256]art.Sprite = undefined;
+    const view = [2]f32{ 427, 180 };
+    const list = sprites(&buf, &g, camera(focus(&g), view), view);
+    var world_part: usize = 0;
+    for (list) |s| {
+        const size: art.Size = @bitCast(s.size);
+        if (size.screen) break;
+        world_part += 1;
+    }
+    try std.testing.expectEqual(list.len - hearts, world_part);
+    for (1..world_part) |i|
+        try std.testing.expect(world_mod.bottom(list[i - 1]) <= world_mod.bottom(list[i]));
+}

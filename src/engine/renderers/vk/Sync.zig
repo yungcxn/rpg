@@ -70,6 +70,13 @@ pub fn init(
     };
 }
 
+// fresh objects after a swapchain recreation: the image count may change, and a present
+// that failed out of date may leave its semaphore signaled. call with the device idle.
+pub fn reinit(self: *@This(), alloc: std.mem.Allocator, swap_chain_imgc: u32) ZVkError!void {
+    self.deinit(alloc);
+    self.* = try init(alloc, self.device, swap_chain_imgc);
+}
+
 pub fn deinit(self: @This(), alloc: std.mem.Allocator) void {
     for (0..self.swap_chain_imgc) |i| {
         c.vkDestroySemaphore(self.device, self.render_finished_sems[i], null);

@@ -3,6 +3,7 @@ const c = @import("c_vk_glfw");
 const util = @import("util.zig");
 const req_vksuc = util.req_vksuc;
 const ZVkError = util.ZVkError;
+const L = @import("spirv/layout.zig");
 
 const vert_spv align(@alignOf(u32)) = @embedFile("vertex_shader").*;
 const frag_spv align(@alignOf(u32)) = @embedFile("fragment_shader").*;
@@ -15,6 +16,7 @@ pub fn init(
     device: c.VkDevice,
     sc_extent: c.VkExtent2D,
     img_format: c.VkFormat,
+    set_layout: c.VkDescriptorSetLayout,
 ) ZVkError!@This() {
     const vert_module = try create_shader_mod(device, &vert_spv);
     defer c.vkDestroyShaderModule(device, vert_module, null);
@@ -90,7 +92,7 @@ pub fn init(
         .rasterizerDiscardEnable = c.VK_FALSE,
         .polygonMode = c.VK_POLYGON_MODE_FILL,
         .lineWidth = 1.0,
-        .cullMode = c.VK_CULL_MODE_BACK_BIT,
+        .cullMode = c.VK_CULL_MODE_NONE,
         .frontFace = c.VK_FRONT_FACE_CLOCKWISE,
         .depthBiasEnable = c.VK_FALSE,
     };
@@ -107,7 +109,8 @@ pub fn init(
             c.VK_COLOR_COMPONENT_B_BIT |
             c.VK_COLOR_COMPONENT_A_BIT,
         .blendEnable = c.VK_TRUE,
-        .srcColorBlendFactor = c.VK_BLEND_FACTOR_SRC_ALPHA,
+        // premultiplied alpha from the filtered fragment shader
+        .srcColorBlendFactor = c.VK_BLEND_FACTOR_ONE,
         .dstColorBlendFactor = c.VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,
         .colorBlendOp = c.VK_BLEND_OP_ADD,
         .srcAlphaBlendFactor = c.VK_BLEND_FACTOR_ONE,
@@ -123,8 +126,17 @@ pub fn init(
         .pAttachments = &color_blend_attachment,
     };
 
+    const push_range = c.VkPushConstantRange{
+        .stageFlags = c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT,
+        .offset = 0,
+        .size = @sizeOf(L.Push),
+    };
     const pipeline_layout_ci = c.VkPipelineLayoutCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
+        .setLayoutCount = 1,
+        .pSetLayouts = &set_layout,
+        .pushConstantRangeCount = 1,
+        .pPushConstantRanges = &push_range,
     };
     var pipeline_layout: c.VkPipelineLayout = null;
     try req_vksuc(

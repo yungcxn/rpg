@@ -1,0 +1,129 @@
+// control socket for scripted play: a unix stream socket, one client, nonblocking, polled
+// once per frame. the client sends commands as lines, every command gets one reply line.
+const std = @import("std");
+const c = std.c;
+
+const Ctl = @This();
+
+pub const max_line = 256;
+
+listener: c.fd_t,
+client: c.fd_t = -1,
+path: [:0]const u8,
+in: [1024]u8 = undefined,
+in_len: usize = 0,
+line: [max_line]u8 = undefined,
+
+pub fn init(path: [:0]const u8) error{ PathTooLong, SocketFailed }!Ctl {
+    var addr: c.sockaddr.un = .{ .family = c.AF.UNIX, .path = @splat(0) };
+    if (path.len >= addr.path.len) return error.PathTooLong;
+    @memcpy(addr.path[0..path.len], path);
+    _ = c.unlink(path);
+
+    const fd = c.socket(c.AF.UNIX, c.SOCK.STREAM | c.SOCK.NONBLOCK | c.SOCK.CLOEXEC, 0);
+    if (fd < 0) return error.SocketFailed;
+    errdefer _ = c.close(fd);
+    if (c.bind(fd, @ptrCast(&addr), @sizeOf(c.sockaddr.un)) != 0) return error.SocketFailed;
+    if (c.listen(fd, 1) != 0) return error.SocketFailed;
+    return .{ .listener = fd, .path = path };
+}
+
+pub fn deinit(self: *Ctl) void {
+    self.drop_client();
+    _ = c.close(self.listener);
+    _ = c.unlink(self.path);
+}
+
+// the next complete command line without its newline, or null if none is pending
+pub fn next(self: *Ctl) ?[]const u8 {
+    if (self.client < 0) {
+        const fd = c.accept4(self.listener, null, null, c.SOCK.NONBLOCK | c.SOCK.CLOEXEC);
+        if (fd < 0) return null;
+        self.client = fd;
+        self.in_len = 0;
+    }
+    if (self.take_line()) |l| return l;
+    if (self.in_len == self.in.len) {
+        self.reply("err line too long");
+        self.in_len = 0;
+    }
+    const free = self.in[self.in_len..];
+    const n = c.recv(self.client, free.ptr, free.len, 0);
+    if (n == 0) {
+        self.drop_client();
+        return null;
+    }
+    if (n < 0) return null;
+    self.in_len += @intCast(n);
+    return self.take_line();
+}
+
+pub fn reply(self: *Ctl, text: []const u8) void {
+    if (self.client < 0) return;
+    for ([_][]const u8{ text, "\n" }) |part| {
+        var sent: usize = 0;
+        while (sent < part.len) {
+            const n = c.send(self.client, part[sent..].ptr, part.len - sent, c.MSG.NOSIGNAL);
+            if (n <= 0) return self.drop_client();
+            sent += @intCast(n);
+        }
+    }
+}
+
+fn take_line(self: *Ctl) ?[]const u8 {
+    const nl = std.mem.indexOfScalar(u8, self.in[0..self.in_len], '\n') orelse return null;
+    const raw = std.mem.trimEnd(u8, self.in[0..nl], "\r");
+    const n = @min(raw.len, max_line);
+    @memcpy(self.line[0..n], raw[0..n]);
+    const rest = self.in_len - (nl + 1);
+    std.mem.copyForwards(u8, self.in[0..rest], self.in[nl + 1 .. self.in_len]);
+    self.in_len = rest;
+    return self.line[0..n];
+}
+
+fn drop_client(self: *Ctl) void {
+    if (self.client >= 0) _ = c.close(self.client);
+    self.client = -1;
+    self.in_len = 0;
+}
+
+test "lines in, replies out" {
+    const t = std.testing;
+    var tmp = t.tmpDir(.{});
+    defer tmp.cleanup();
+    var path_buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
+    const dir_len = try tmp.dir.realPath(t.io, &path_buf);
+    const path = try std.fmt.allocPrintSentinel(
+        t.allocator,
+        "{s}/ctl.sock",
+        .{path_buf[0..dir_len]},
+        0,
+    );
+    defer t.allocator.free(path);
+
+    var ctl = try Ctl.init(path);
+    defer ctl.deinit();
+    try t.expect(ctl.next() == null);
+
+    const ua = try std.Io.net.UnixAddress.init(path);
+    const stream = try ua.connect(t.io);
+    defer stream.close(t.io);
+    var wbuf: [64]u8 = undefined;
+    var w = stream.writer(t.io, &wbuf);
+    try w.interface.writeAll("state\nstep 3\r\npart");
+    try w.interface.flush();
+
+    var got: ?[]const u8 = null;
+    for (0..1000) |_| {
+        got = ctl.next();
+        if (got != null) break;
+    }
+    try t.expectEqualStrings("state", got.?);
+    try t.expectEqualStrings("step 3", ctl.next().?);
+    try t.expect(ctl.next() == null);
+
+    ctl.reply("ok 1");
+    var rbuf: [64]u8 = undefined;
+    var r = stream.reader(t.io, &rbuf);
+    try t.expectEqualStrings("ok 1", try r.interface.takeDelimiterExclusive('\n'));
+}

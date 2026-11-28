@@ -10,7 +10,7 @@ const ZVkError = util.ZVkError;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const SwapChainSupportDetails = @import("SwapChain.zig").SupportDetails;
 
-const enable_validation_layers: bool = builtin.mode == .Debug;
+const enable_validation_layers: bool = builtin.mode == .debug;
 const extensions = hack.conditioned_build_arr(
     [*c]const u8,
     .{
@@ -27,29 +27,28 @@ const device_extensions = hack.conditioned_build_arr(
 );
 
 window: ?*c.GLFWwindow,
-framebuffer_resized: bool = false,
 vk_instance: c.VkInstance,
 debug_messenger: c.VkDebugUtilsMessengerEXT = null, // only for debug
 surface: c.VkSurfaceKHR,
 phys_device: c.VkPhysicalDevice,
+// handed to SwapChain.Data, which owns and frees it from then on
 sc_sup: SwapChainSupportDetails,
 qf_ids: QueueFamilyIds,
 device: c.VkDevice, // gpu device *handle*
 
 pub fn init(
     alloc: std.mem.Allocator,
-    appname: []const u8,
+    appname: [:0]const u8,
+    window_size: [2]u32,
 ) ZVkError!@This() {
     var self: @This() = undefined;
-    self.window = try init_window(appname, &self);
+    self.window = try init_window(appname, window_size);
     self.vk_instance = try init_vk_instance(alloc, appname);
 
-    var debug_messenger: c.VkDebugUtilsMessengerEXT = undefined;
-    if (comptime enable_validation_layers) {
-        debug_messenger = try debug.init_debug_messenger(self.vk_instance);
-    } else {
-        debug_messenger = null;
-    }
+    self.debug_messenger = if (comptime enable_validation_layers)
+        try debug.init_debug_messenger(self.vk_instance)
+    else
+        null;
 
     self.surface = try init_surface(self.vk_instance, self.window);
     const physdevices = try alloc_physdevice_slice(alloc, self.vk_instance);
@@ -70,7 +69,7 @@ pub fn init(
     return self;
 }
 
-pub fn deinit(self: *@This(), alloc: std.mem.Allocator) void {
+pub fn deinit(self: *@This()) void {
     if (comptime enable_validation_layers) {
         debug.deinit_debug_utils_messenger_ext(
             self.vk_instance,
@@ -80,7 +79,6 @@ pub fn deinit(self: *@This(), alloc: std.mem.Allocator) void {
     }
 
     c.vkDestroyDevice(self.device, null);
-    self.sc_sup.deinit(alloc);
     c.vkDestroySurfaceKHR(self.vk_instance, self.surface, null);
     c.vkDestroyInstance(self.vk_instance, null);
     c.glfwDestroyWindow(self.window);
@@ -168,7 +166,11 @@ fn init_queue(dev: c.VkDevice, qf_id: u32) ZVkError!c.VkQueue {
     return queue;
 }
 
-fn init_device(alloc: std.mem.Allocator, physdevice: c.VkPhysicalDevice, qf_ids: QueueFamilyIds) ZVkError!c.VkDevice {
+fn init_device(
+    alloc: std.mem.Allocator,
+    physdevice: c.VkPhysicalDevice,
+    qf_ids: QueueFamilyIds,
+) ZVkError!c.VkDevice {
     const fdev_create_info = FeatDeviceCreateInfo.init(
         alloc,
         qf_ids,
@@ -182,34 +184,20 @@ fn init_device(alloc: std.mem.Allocator, physdevice: c.VkPhysicalDevice, qf_ids:
     return new_dev;
 }
 
-fn init_window(appname: []const u8, thisref: ?*anyopaque) ZVkError!*c.GLFWwindow {
-    _ = c.glfwInit();
+fn init_window(appname: [:0]const u8, size: [2]u32) ZVkError!*c.GLFWwindow {
+    if (c.glfwInit() == c.GLFW_FALSE) return ZVkError.ErrorInitializationFailed;
     _ = c.glfwWindowHint(c.GLFW_CLIENT_API, c.GLFW_NO_API);
     _ = c.glfwWindowHint(c.GLFW_RESIZABLE, c.GLFW_TRUE);
 
-    const window = c.glfwCreateWindow(500, 500, appname.ptr, null, null) orelse
-        return ZVkError.ErrorInitializationFailed;
-
-    c.glfwSetWindowUserPointer(window, thisref);
-    _ = c.glfwSetFramebufferSizeCallback(window, framebuffer_resize_callback);
-
-    return window;
-}
-
-fn framebuffer_resize_callback(
-    window: ?*c.GLFWwindow,
-    width: c_int,
-    height: c_int,
-) callconv(.c) void {
-    _ = width;
-    _ = height;
-    const thisref: *@This() = @ptrCast(@alignCast(c.glfwGetWindowUserPointer(window)));
-    thisref.framebuffer_resized = true;
+    const w: c_int = @intCast(size[0]);
+    const h: c_int = @intCast(size[1]);
+    return c.glfwCreateWindow(w, h, appname.ptr, null, null) orelse
+        ZVkError.ErrorInitializationFailed;
 }
 
 fn init_vk_instance(
     alloc: std.mem.Allocator,
-    appname: []const u8,
+    appname: [:0]const u8,
 ) ZVkError!c.VkInstance {
     if (enable_validation_layers) {
         const is_sup: bool = debug.check_validation_layer_support(

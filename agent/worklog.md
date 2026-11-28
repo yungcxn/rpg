@@ -1,0 +1,139 @@
+# worklog
+
+Newest entry last. Format and rules: `.claude/skills/code-dev/SKILL.md`.
+
+## 2026-11-28 setup: code-dev skill, agent folder, zig 0.17.1
+
+done:
+- vendored ponytail core skill (DietrichGebert/ponytail @ebd8654, MIT) as
+  `.claude/skills/code-dev`, customized: performance first, less is more, research allowed,
+  no comments by default (lower case if needed), 100-col cap, worklog, agent kb/tools
+- created `agent/` with worklog, kb, tools; first tool `tools/linecap.zig`
+- ported to zig 0.17.1 stable (notes: `kb/zig-0.17.md`); build, check, util tests pass;
+  binary ran 4s without validation errors
+- fixed bool parsing in `hack.complex_parsetostruct` (never compiled before, now tested)
+- wrapped the 9 lines over 100 cols
+- no "won't use ai" statement found in repo, history or github description; nothing removed
+
+open:
+- [ ] no `zig build test` step yet; util tests run via `zig test src/util/<file>.zig`
+- [ ] zls is 0.17.0 while zig is 0.17.1
+
+## 2026-11-28 test suite requirements in code-dev
+
+done:
+- skill section `Tests`: code tests stay in-file, bigger tests in `tests/` with reusable
+  verifiers, headless deterministic in-game runs, parallel per-area test binaries
+
+open:
+- [ ] build the suite: `zig build test` running in-file tests and `tests/`, one artifact per
+  area (replaces the open `zig build test` item above)
+- [ ] first verifiers, once there is game state to check (sim is not separated from render yet)
+- [ ] zls is 0.17.0 while zig is 0.17.1
+
+## 2026-11-28 design rules in code-dev
+
+done:
+- skill section `Design`: data oriented, easy to understand, file modularity, engine/game split
+  (engine module at `src/engine/root.zig`, no game imports, enforced by zig module paths)
+
+open:
+- [ ] move code: renderers/, Renderer.zig, util/ to `src/engine/`; main.zig to `src/game/`;
+  engine module in build.zig
+- [ ] build the suite: `zig build test` running in-file tests and `tests/`, one artifact per area
+- [ ] first verifiers, once there is game state to check
+- [ ] zls is 0.17.0 while zig is 0.17.1
+
+## 2026-11-28 decisions, resources, playbooks in code-dev
+
+done:
+- skill: user makes all architecture and design decisions via q&a; subagents only for easy
+  low work, research or low credit use, background shells anytime; no or minimal deps as a
+  lasting design goal; playbooks as sub-skills, external skills may be turned into playbooks
+- playbooks live in `agent/playbooks/`; first one: `zig-upgrade.md`
+why:
+- playbooks in `agent/`, not in the skill: the skill stays a short rule set, agent/ holds what
+  grows
+
+open:
+- [ ] move code into `src/engine/` and `src/game/`, engine module in build.zig
+- [ ] build the suite: `zig build test` running in-file tests and `tests/`, one artifact per area
+- [ ] first verifiers, once there is game state to check
+- [ ] zls is 0.17.0 while zig is 0.17.1
+
+## 2026-11-28 skill made project neutral
+
+done:
+- `code-dev` skill holds only general rules; project rules, layout, zig rules, test specifics
+  and gates moved to `agent/README.md`, which the skill reads first at every task
+- skill defines the task loop: README, last worklog entry, work, gates, new worklog entry;
+  the last entry's `open:` is the full open list
+- playbook `zig-upgrade.md` points at the README gates instead of repeating them
+- `CLAUDE.md` (2 lines) so the skill and the worklog loop load reliably
+why:
+- one skill reusable across projects, one place per project for its specifics
+
+open:
+- [ ] move code into `src/engine/` and `src/game/`, engine module in build.zig
+- [ ] build the suite: `zig build test` running in-file tests and `tests/`, one artifact per area
+- [ ] first verifiers, once there is game state to check
+- [ ] zls is 0.17.0 while zig is 0.17.1
+
+## 2026-11-28 world drawing, player animation, control socket
+
+done:
+- [x] moved code into `src/engine/` and `src/game/`, engine module in build.zig
+- [x] `zig build test`: engine, game and build tool tests as parallel artifacts (23 tests)
+- renderer: 4 bit palette sheet (`assets/sheet.png` from cuda-rpg, converted at build time by
+  `tools/sheet.zig`), map in a gpu image with per cell animation, sprites in a per frame ubo,
+  palette in push constants, one pipeline, one draw call; unorm swapchain, 2 frames in flight
+- world: comptime 96x64 map, path and sand autotiles, grass variants, pond with animated
+  water, cliff and plateau stamps, trees, forest border, sunflowers, princess npc, hud hearts
+- player: idle, walk, run (ctrl), roll (space, 9 frames, dust puff), tile collision
+- control socket `--ctl`, agent tool `ctl.zig`, playbook `play-test.md`; args parser
+  (`engine.args`, `--intscale`)
+- fixed: glfw resize callback wrote to a dead stack address; debug messenger never stored
+  (leaked, destroy got garbage); frame counter reset every frame
+- skill: readability, no doubled/throwaway solutions, research then think past it, `!`
+  commit suggestions after green steps; playbook `pixel-art.md` from researched skills
+why:
+- images and ubo instead of storage buffers: zig 0.17.1 emits no Block for storage buffers
+  (`kb/zig-spirv.md`)
+- left roll is the mirrored right roll: frames 27-35 of row 39 face right too, unused
+- alpha 0/1 blending instead of discard: no clean OpKill from zig
+
+open:
+- [ ] resolution redesign asked by the user: fixed internal res (tile cap), scaled to the
+  window, high res shading pass; replaces `--intscale` (decision pending)
+- [ ] roll frames 27-35 (backward roll?) unused, ask the user what they are
+- [ ] first verifiers in `tests/` (sim is separate now: `Game.zig` runs headless)
+- [ ] mailbox present mode renders uncapped
+- [ ] zls is 0.17.0 while zig is 0.17.1
+
+## 2026-11-28 sub-pixel rendering at native resolution
+
+done:
+- [x] resolution redesign: the art fills the window height with 180 art px (11.25 tiles), the
+  width follows the aspect up to 21:9, wider windows get side bars; `--intscale` removed
+- positions are floats end to end (player, camera, sprites), drawn at native resolution, so
+  sprites sit between art pixels; fragment shader samples sharp bilinear (flat art pixels,
+  one screen pixel blend at borders, premultiplied alpha)
+- map drawn per fragment over one quad (seamless filtering across tiles), sprites as
+  instanced quads padded by 1 art px; cell animation shared by both shaders (`anim.zig`)
+- `engine.Renderer.fit` replaces scale/view helpers, tested
+- fixed: swapchain support details freed twice after a resize (segfault on exit); sync
+  objects now recreated with the swapchain (stale signaled semaphore, image count change;
+  the likely cause of a fence wait hang seen after a resize)
+- kb `zig-spirv.md`: two more backend miscompiles and their workarounds
+why:
+- no low res offscreen target: it would snap sprites to the art grid, the user wants float
+  positions between art pixels
+- sharp bilinear instead of nearest: fractional scales otherwise give uneven pixel columns
+open:
+- [ ] high res shading effects (light, shadows) have a place now: the fragment shader runs at
+  native resolution; none built yet
+- [ ] `wrap_vkres` logs handled out-of-date results as `error:`
+- [x] roll frames: side roll is drawn one way and mirrored (user, 2026-11-28); 27-35 unused
+- [ ] first verifiers in `tests/` (sim is separate now: `Game.zig` runs headless)
+- [ ] mailbox present mode renders uncapped
+- [ ] zls is 0.17.0 while zig is 0.17.1

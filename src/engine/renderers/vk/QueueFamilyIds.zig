@@ -14,8 +14,8 @@ pub fn alloc_unique_set(
 
     var set = std.ArrayList(u32).empty;
 
-    inline for (@typeInfo(@This()).@"struct".fields) |field| {
-        const qf_id = @field(self, field.name).?;
+    inline for (comptime std.meta.fieldNames(@This())) |name| {
+        const qf_id = @field(self, name).?;
         var should_add = true;
         for (set.items) |id| {
             if (id == qf_id) {
@@ -83,8 +83,8 @@ pub fn alloc_qf_slice(
 }
 
 pub fn complete(self: @This()) bool {
-    inline for (@typeInfo(@This()).@"struct".fields) |field| {
-        if (@field(self, field.name) == null) return false;
+    inline for (comptime std.meta.fieldNames(@This())) |name| {
+        if (@field(self, name) == null) return false;
     }
     return true;
 }

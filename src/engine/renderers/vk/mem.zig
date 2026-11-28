@@ -1,0 +1,130 @@
+const c = @import("c_vk_glfw");
+const util = @import("util.zig");
+const req_vksuc = util.req_vksuc;
+const ZVkError = util.ZVkError;
+
+pub fn find_type(
+    phys: c.VkPhysicalDevice,
+    type_bits: u32,
+    props: c.VkMemoryPropertyFlags,
+) ZVkError!u32 {
+    var mp: c.VkPhysicalDeviceMemoryProperties = undefined;
+    c.vkGetPhysicalDeviceMemoryProperties(phys, &mp);
+    for (0..mp.memoryTypeCount) |i| {
+        const fits = type_bits & (@as(u32, 1) << @intCast(i)) != 0;
+        if (fits and mp.memoryTypes[i].propertyFlags & props == props) return @intCast(i);
+    }
+    return ZVkError.ErrorOutOfDeviceMemory;
+}
+
+fn alloc_mem(
+    device: c.VkDevice,
+    phys: c.VkPhysicalDevice,
+    req: c.VkMemoryRequirements,
+    props: c.VkMemoryPropertyFlags,
+) ZVkError!c.VkDeviceMemory {
+    const ai = c.VkMemoryAllocateInfo{
+        .sType = c.VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
+        .allocationSize = req.size,
+        .memoryTypeIndex = try find_type(phys, req.memoryTypeBits, props),
+    };
+    var mem: c.VkDeviceMemory = null;
+    try req_vksuc(c.vkAllocateMemory(device, &ai, null, &mem));
+    return mem;
+}
+
+pub const Buffer = struct {
+    buf: c.VkBuffer,
+    mem: c.VkDeviceMemory,
+
+    pub fn init(
+        device: c.VkDevice,
+        phys: c.VkPhysicalDevice,
+        size: u64,
+        usage: c.VkBufferUsageFlags,
+        props: c.VkMemoryPropertyFlags,
+    ) ZVkError!Buffer {
+        const ci = c.VkBufferCreateInfo{
+            .sType = c.VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+            .size = size,
+            .usage = usage,
+            .sharingMode = c.VK_SHARING_MODE_EXCLUSIVE,
+        };
+        var buf: c.VkBuffer = null;
+        try req_vksuc(c.vkCreateBuffer(device, &ci, null, &buf));
+        errdefer c.vkDestroyBuffer(device, buf, null);
+        var req: c.VkMemoryRequirements = undefined;
+        c.vkGetBufferMemoryRequirements(device, buf, &req);
+        const mem = try alloc_mem(device, phys, req, props);
+        errdefer c.vkFreeMemory(device, mem, null);
+        try req_vksuc(c.vkBindBufferMemory(device, buf, mem, 0));
+        return .{ .buf = buf, .mem = mem };
+    }
+
+    pub fn map(self: Buffer, device: c.VkDevice) ZVkError![*]u8 {
+        var p: ?*anyopaque = null;
+        try req_vksuc(c.vkMapMemory(device, self.mem, 0, c.VK_WHOLE_SIZE, 0, &p));
+        return @ptrCast(p.?);
+    }
+
+    pub fn deinit(self: Buffer, device: c.VkDevice) void {
+        c.vkDestroyBuffer(device, self.buf, null);
+        c.vkFreeMemory(device, self.mem, null);
+    }
+};
+
+pub const Image = struct {
+    img: c.VkImage,
+    mem: c.VkDeviceMemory,
+    view: c.VkImageView,
+
+    pub fn init(
+        device: c.VkDevice,
+        phys: c.VkPhysicalDevice,
+        format: c.VkFormat,
+        w: u32,
+        h: u32,
+    ) ZVkError!Image {
+        const ci = c.VkImageCreateInfo{
+            .sType = c.VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+            .imageType = c.VK_IMAGE_TYPE_2D,
+            .format = format,
+            .extent = .{ .width = w, .height = h, .depth = 1 },
+            .mipLevels = 1,
+            .arrayLayers = 1,
+            .samples = c.VK_SAMPLE_COUNT_1_BIT,
+            .tiling = c.VK_IMAGE_TILING_OPTIMAL,
+            .usage = c.VK_IMAGE_USAGE_SAMPLED_BIT | c.VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+            .sharingMode = c.VK_SHARING_MODE_EXCLUSIVE,
+            .initialLayout = c.VK_IMAGE_LAYOUT_UNDEFINED,
+        };
+        var img: c.VkImage = null;
+        try req_vksuc(c.vkCreateImage(device, &ci, null, &img));
+        errdefer c.vkDestroyImage(device, img, null);
+        var req: c.VkMemoryRequirements = undefined;
+        c.vkGetImageMemoryRequirements(device, img, &req);
+        const mem = try alloc_mem(device, phys, req, c.VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+        errdefer c.vkFreeMemory(device, mem, null);
+        try req_vksuc(c.vkBindImageMemory(device, img, mem, 0));
+        const vci = c.VkImageViewCreateInfo{
+            .sType = c.VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+            .image = img,
+            .viewType = c.VK_IMAGE_VIEW_TYPE_2D,
+            .format = format,
+            .subresourceRange = .{
+                .aspectMask = c.VK_IMAGE_ASPECT_COLOR_BIT,
+                .levelCount = 1,
+                .layerCount = 1,
+            },
+        };
+        var view: c.VkImageView = null;
+        try req_vksuc(c.vkCreateImageView(device, &vci, null, &view));
+        return .{ .img = img, .mem = mem, .view = view };
+    }
+
+    pub fn deinit(self: Image, device: c.VkDevice) void {
+        c.vkDestroyImageView(device, self.view, null);
+        c.vkDestroyImage(device, self.img, null);
+        c.vkFreeMemory(device, self.mem, null);
+    }
+};

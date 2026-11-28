@@ -1,0 +1,45 @@
+# pixel-art: extend the sprite sheet in the game's style
+
+Sources (read 2026-11-28, distilled, not copied):
+- with-pebbly/aseprite-ai-artist, MIT, github.com/with-pebbly/aseprite-ai-artist
+  (rules 00 01 04 07 13 21 47 66 90 92, adr 0010). Best material; read the rule files there
+  for depth (66 tiles/autotiling, 47 top-down animation).
+- anastasiyaw/claude-code-config skills/creative/pixel-art-studio, MIT (quality_check.py
+  ideas: orphans, doubled lines, pillow shading, aa slop).
+- Their sources: Slynyrd pixelblog, Saint11, cr31 blob47.
+
+## facts of this sheet
+
+- `assets/sheet.png`, 16x16 tiles, rgba, only the 15 colors of `src/game/palette.zig`
+  plus alpha 0. Alpha is 0 or 255, nothing else. The build fails on any other color.
+- Characters: 1x2 tiles, rows of frames, direction order down, up, right, left. Left side
+  rolls are the mirrored right roll (flip bit), so side art must be symmetric enough.
+- Catalog of what is used where: `src/game/art.zig`. New art is only live once listed there.
+
+## procedure
+
+1. Plan: cells to use (free cells, row/col), frame count, timing, which existing sprite to
+   match. Ask the user for anything not covered by the palette (a color farther than about
+   delta E 12 from every palette entry means the palette lacks it).
+2. Work at pixel level through code, never through image generation: read a cell into a
+   char grid (glyph n = palette index n, `.` = clear), edit the grid, write it back.
+   Python PIL is available (`python3 -I`), aseprite at `~/Documents/aseprite`.
+   Start frame n+1 as a copy of frame n so volume does not drift.
+3. Rules while drawing:
+   - one light direction everywhere: upper left
+   - silhouette must read as a flat fill, selective outline (dark outside, none inside)
+   - clean line runs (2,2,2 not 3,2,4,1), no doubled diagonals, no orphan pixels
+   - no anti aliasing, no semi transparency, no dithering on moving sprites
+   - tiles quieter and less saturated than sprites; 3-5 hue shifted steps per material
+   - every direction keeps the same foot row and height, y sorting uses the feet
+4. Animation: walk/run 6 frames, head and torso drop 1 px on step frames; run bob
+   -1,-1,+2. Idle: 2 frames, 1 px breathing, uneven timing. Roll (no source, own design):
+   crouch, tucked ball frames, unroll, held recovery; foot row and shadow stay put.
+5. Tiles: tile a new tile 3x3 and compare edge rows/columns; variants change only the
+   center (keep px 0-1 and 14-15 like the master). Autotile sets: 9-slice (sand), 4 bit
+   edge wang (paths, `art.path_by_sides`), blob47 for full terrain (bits N=1 NE=2 E=4 SE=8
+   S=16 SW=32 W=64 NW=128, a diagonal counts only with both its cardinals).
+6. Verify before you say done: palette check and alpha check (the sheet build tool enforces
+   both: `zig build`), orphan count, a x4 nearest preview and a 3x3 tiled preview to look at,
+   then the game itself (`agent/playbooks/play-test.md`). Report before/after and every
+   compromise.

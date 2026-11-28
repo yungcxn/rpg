@@ -12,7 +12,7 @@ pub fn add_cdep(
     root_mod: *std.Build.Module,
     cdep: CDependency,
     target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
+    optimize: std.lang.Optimize,
 ) void {
     const mod = b.addTranslateC(.{
         .root_source_file = b.path(cdep.path),

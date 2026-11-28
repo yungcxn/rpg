@@ -1,0 +1,40 @@
+# play-test: drive the running game, read state on demand
+
+The game listens on a unix socket when started with `--ctl <path>`. Every command gets
+exactly one reply line, so you pull only the data you ask for, when you ask. No screenshots.
+Protocol reference: header of `src/game/control.zig`.
+
+## 1. start, visible for the user, floating on i3
+
+```sh
+pkill -x rpg     # a leftover instance would answer on the socket and catch the i3 rule
+rm -f /tmp/rpg-ctl.sock
+./zig-out/bin/rpg --ctl /tmp/rpg-ctl.sock > /tmp/rpg.log 2>&1 &     # or run_in_background
+for i in $(seq 50); do i3-msg -t get_tree | grep -q '"name":"RPG"' && break; sleep 0.1; done
+i3-msg -q '[title="^RPG$"] floating enable, resize set 1280 720, move position center'
+```
+
+- `i3-msg` reports success even when nothing matches, hence the wait on the tree.
+- Window handling lives here, not in game code. Other window managers: skip the i3 lines.
+- Never `pkill -f rpg...`: it matches the shell running the command and kills it.
+
+## 2. drive it
+
+```sh
+zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock pause "hold right run" "step 60" release
+```
+
+- `pause` first: ticks then only advance by `step`, so results are exact and repeatable.
+- `step n` runs n ticks in real time (60 per second, the user can watch) and replies with
+  the state line when done. Keep n small enough to stay in the tool timeout.
+- `tap roll` presses for exactly one tick. `tp tx ty` moves the player to a tile.
+- The keyboard still works while the socket is open; if a state looks off, ask whether the
+  user pressed keys.
+
+## 3. check and finish
+
+- Compare the state line against expectations: px per tick walk 1, run 1.75, roll 2.5 for
+  27 ticks (`src/game/Player.zig`). `view` is in art px: 180 high, width from the aspect.
+- `i3-msg -q '[title="^RPG$"] resize set 900 700'` mid session tests swapchain recreation.
+- `quit` closes the game; `pgrep -x rpg` must find nothing after a second. Scan the log:
+  `grep -c 'VUID\|spirv-val' /tmp/rpg.log` must print 0.

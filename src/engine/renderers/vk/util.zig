@@ -8,6 +8,8 @@ const Sync = @import("Sync.zig");
 const Command = @import("Command.zig");
 const Pipeline = @import("Pipeline.zig");
 const Queue = @import("Queue.zig");
+const Resources = @import("Resources.zig");
+const L = @import("spirv/layout.zig");
 
 const max_flightframes = Command.max_flightframes;
 
@@ -110,12 +112,17 @@ pub fn to_zvkresult_or_error(result: c.VkResult) ZVkError!ZVkResult {
         c.VK_ERROR_INCOMPATIBLE_DISPLAY_KHR => error.ErrorIncompatibleDisplayKHR,
         c.VK_ERROR_INVALID_SHADER_NV => error.ErrorInvalidShaderNV,
         c.VK_ERROR_IMAGE_USAGE_NOT_SUPPORTED_KHR => error.ErrorImageUsageNotSupportedKHR,
-        c.VK_ERROR_VIDEO_PICTURE_LAYOUT_NOT_SUPPORTED_KHR => error.ErrorVideoPictureLayoutNotSupportedKHR,
-        c.VK_ERROR_VIDEO_PROFILE_OPERATION_NOT_SUPPORTED_KHR => error.ErrorVideoProfileOperationNotSupportedKHR,
-        c.VK_ERROR_VIDEO_PROFILE_FORMAT_NOT_SUPPORTED_KHR => error.ErrorVideoProfileFormatNotSupportedKHR,
-        c.VK_ERROR_VIDEO_PROFILE_CODEC_NOT_SUPPORTED_KHR => error.ErrorVideoProfileCodecNotSupportedKHR,
+        c.VK_ERROR_VIDEO_PICTURE_LAYOUT_NOT_SUPPORTED_KHR,
+        => error.ErrorVideoPictureLayoutNotSupportedKHR,
+        c.VK_ERROR_VIDEO_PROFILE_OPERATION_NOT_SUPPORTED_KHR,
+        => error.ErrorVideoProfileOperationNotSupportedKHR,
+        c.VK_ERROR_VIDEO_PROFILE_FORMAT_NOT_SUPPORTED_KHR,
+        => error.ErrorVideoProfileFormatNotSupportedKHR,
+        c.VK_ERROR_VIDEO_PROFILE_CODEC_NOT_SUPPORTED_KHR,
+        => error.ErrorVideoProfileCodecNotSupportedKHR,
         c.VK_ERROR_VIDEO_STD_VERSION_NOT_SUPPORTED_KHR => error.ErrorVideoStdVersionNotSupportedKHR,
-        c.VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT => error.ErrorInvalidDrmFormatModifierPlaneLayoutEXT,
+        c.VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT,
+        => error.ErrorInvalidDrmFormatModifierPlaneLayoutEXT,
         c.VK_ERROR_PRESENT_TIMING_QUEUE_FULL_EXT => error.ErrorPresentTimingQueueFullEXT,
         c.VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT => error.ErrorFullScreenExclusiveModeLostEXT,
         c.VK_ERROR_INVALID_VIDEO_STD_PARAMETERS_KHR => error.ErrorInvalidVideoStdParametersKHR,
@@ -155,13 +162,18 @@ pub fn zreq_vksuc(res: ZVkError!ZVkResult) ZVkError!void {
 pub fn draw_frame(
     alloc: std.mem.Allocator,
     window: ?*c.GLFWwindow,
-    sync: Sync,
+    sync: *Sync,
     swap_chain_data: *SwapChain.Data,
     command: Command,
     pipeline: Pipeline,
     queue: Queue,
     frame_counter: *u32,
     manual_resize: *bool,
+    res: Resources,
+    push: *const L.Push,
+    sprites: []const L.Sprite,
+    viewport: [2]f32,
+    clear: [4]f32,
 ) ZVkError!void {
     const frame_idx: u32 = frame_counter.*;
     try sync.draw_fence_wait(frame_idx); // syncs CPU and GPU
@@ -182,6 +194,7 @@ pub fn draw_frame(
         ZVkError.ErrorOutOfDateKHR => {
             std.log.debug("Swap chain out of date or surface lost - recreating", .{});
             try swap_chain_data.reinit(alloc, window);
+            try sync.reinit(alloc, @intCast(swap_chain_data.imgs.len));
             return; // we do not return in the other cases
         },
         else => return err,
@@ -192,13 +205,17 @@ pub fn draw_frame(
     const img = swap_chain_data.imgs[img_idx];
     const img_view = swap_chain_data.img_views[img_idx];
 
-    try command.record_command_buffer(
-        frame_idx,
-        img,
-        img_view,
-        swap_chain_data.extent,
-        pipeline.pipeline,
-    );
+    const sprite_offset, const sprite_count = res.write_sprites(frame_idx, sprites);
+    try command.record_command_buffer(frame_idx, img, img_view, swap_chain_data.extent, .{
+        .pipeline = pipeline.pipeline,
+        .layout = pipeline.pipeline_layout,
+        .set = res.set,
+        .sprite_offset = sprite_offset,
+        .instances = 1 + sprite_count,
+        .push = push,
+        .viewport = viewport,
+        .clear = clear,
+    });
 
     const wait_mask: c.VkPipelineStageFlags = c.VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
     const submit_info = c.VkSubmitInfo{
@@ -246,6 +263,7 @@ pub fn draw_frame(
     if (resize) {
         manual_resize.* = false;
         try swap_chain_data.reinit(alloc, window);
+        try sync.reinit(alloc, @intCast(swap_chain_data.imgs.len));
     }
 
     frame_counter.* = (frame_idx + 1) % max_flightframes;

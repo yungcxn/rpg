@@ -5,7 +5,7 @@ const std = @import("std");
 pub fn build(
     b: *std.Build,
     root_mod: *std.Build.Module,
-    optimize: std.builtin.OptimizeMode,
+    optimize: std.lang.Optimize,
 ) void {
     const spirv_target = b.resolveTargetQuery(.{
         .cpu_arch = .spirv32,
@@ -17,7 +17,7 @@ pub fn build(
     const vert_obj = b.addObject(.{
         .name = "vertex",
         .root_module = b.createModule(.{
-            .root_source_file = b.path("src/renderers/vk/spirv/vertex.zig"),
+            .root_source_file = b.path("src/engine/renderers/vk/spirv/vertex.zig"),
             .target = spirv_target,
             .optimize = optimize,
         }),
@@ -28,7 +28,7 @@ pub fn build(
     const frag_obj = b.addObject(.{
         .name = "fragment",
         .root_module = b.createModule(.{
-            .root_source_file = b.path("src/renderers/vk/spirv/fragment.zig"),
+            .root_source_file = b.path("src/engine/renderers/vk/spirv/fragment.zig"),
             .target = spirv_target,
             .optimize = optimize,
         }),

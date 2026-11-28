@@ -1,0 +1,262 @@
+// the overworld, built at comptime: gpu map cells, collision grid and y sorted props.
+const std = @import("std");
+const engine = @import("engine");
+const art = @import("art.zig");
+
+pub const w = 96;
+pub const h = 64;
+const tile_px = art.tile_px;
+const forest_band = 4;
+const max_props = 512;
+
+pub const World = struct {
+    // ground and overlay cell per tile, row major
+    cells: [w * h][2]u32,
+    solid: [w * h]bool,
+    // static sprites sorted by their bottom edge
+    props: []const art.Sprite,
+    spawn: [2]f32,
+    princess: [2]f32,
+
+    pub fn map_image(self: *const World) engine.Renderer.Image {
+        const flat: [*]const u32 = @ptrCast(&self.cells);
+        return .{ .w = w, .h = h, .texels = flat[0 .. w * h * 2] };
+    }
+
+    // outside the map counts as solid
+    pub fn is_solid(self: *const World, tx: i32, ty: i32) bool {
+        if (tx < 0 or ty < 0 or tx >= w or ty >= h) return true;
+        return self.solid[@as(usize, @intCast(ty)) * w + @as(usize, @intCast(tx))];
+    }
+};
+
+pub const overworld: World = build();
+
+const Kind = enum(u8) { grass, path, sand };
+
+const Builder = struct {
+    kind: [h][w]Kind = @splat(@splat(.grass)),
+    over: [h][w]u32 = @splat(@splat(art.empty)),
+    solid: [h][w]bool = @splat(@splat(false)),
+    props: [max_props]art.Sprite = undefined,
+    n_props: usize = 0,
+
+    fn require_free(b: *Builder, x: i32, y: i32) void {
+        if (x < 0 or y < 0 or x >= w or y >= h) return;
+        const ux: usize = @intCast(x);
+        const uy: usize = @intCast(y);
+        if (b.kind[uy][ux] != .grass or b.solid[uy][ux] or b.over[uy][ux] != art.empty)
+            @compileError(std.fmt.comptimePrint("map: tile {d},{d} is taken", .{ x, y }));
+    }
+
+    fn set_solid(b: *Builder, x: i32, y: i32) void {
+        if (x < 0 or y < 0 or x >= w or y >= h) return;
+        b.solid[@intCast(y)][@intCast(x)] = true;
+    }
+
+    fn area(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, k: Kind) void {
+        var y = y0;
+        while (y <= y1) : (y += 1) {
+            var x = x0;
+            while (x <= x1) : (x += 1) {
+                b.require_free(x, y);
+                b.kind[@intCast(y)][@intCast(x)] = k;
+            }
+        }
+    }
+
+    fn stamp(b: *Builder, comptime s: art.Stamp, x: i32, y: i32) void {
+        for (0..s.h) |j| for (0..s.w) |i| {
+            const tx = s.tx + i;
+            const ty = s.ty + j;
+            if (art.tile_empty(tx, ty)) continue;
+            const mx = x + @as(i32, @intCast(i));
+            const my = y + @as(i32, @intCast(j));
+            b.require_free(mx, my);
+            const pond_water = s.tx == art.stamps.pond.tx and tx == art.pond_water.tx and
+                ty >= art.pond_water.ty_first and ty <= art.pond_water.ty_last;
+            const c = if (pond_water) art.ground.water else art.cell(tx, ty);
+            b.over[@intCast(my)][@intCast(mx)] = c;
+            b.set_solid(mx, my);
+        };
+    }
+
+    fn prop(b: *Builder, x: i32, y: i32, c: u32, sw: u8, sh: u8) void {
+        if (b.n_props == max_props) @compileError("map: too many props");
+        b.props[b.n_props] = art.sprite(tile_pos(x), tile_pos(y), c, sw, sh);
+        b.n_props += 1;
+    }
+
+    // a 2x4 tree, its trunk row blocks
+    fn tree(b: *Builder, x: i32, y: i32) void {
+        for (0..2) |i| for (0..4) |j| b.require_free(x + i, y + j);
+        b.prop(x, y, art.props.tree, 2, 4);
+        b.set_solid(x, y + 3);
+        b.set_solid(x + 1, y + 3);
+    }
+
+    fn sunflower(b: *Builder, x: i32, y: i32) void {
+        b.require_free(x, y);
+        b.require_free(x, y + 1);
+        b.prop(x, y, art.props.sunflower, 1, 2);
+    }
+
+    // dense forest along the map edge, 2x4 crowns stacked every 2 tiles so rows overlap
+    fn forest(b: *Builder) void {
+        for (0..h) |y| for (0..w) |x| {
+            const edge = x < forest_band or y < forest_band or
+                x >= w - forest_band or y >= h - forest_band;
+            if (edge) b.solid[y][x] = true;
+        };
+        var y: i32 = -2;
+        while (y + 3 < h) : (y += 2) {
+            var x: i32 = 0;
+            while (x < w) : (x += 2) {
+                const trunk = y + 3;
+                const edge = x < forest_band or trunk < forest_band or
+                    x >= w - forest_band or trunk >= h - forest_band;
+                if (edge) b.prop(x, y, art.props.forest, 2, 4);
+            }
+        }
+    }
+
+    fn is(b: *const Builder, x: i32, y: i32, k: Kind) bool {
+        if (x < 0 or y < 0 or x >= w or y >= h) return false;
+        return b.kind[@intCast(y)][@intCast(x)] == k;
+    }
+
+    fn ground_cell(b: *const Builder, x: i32, y: i32) u32 {
+        switch (b.kind[@intCast(y)][@intCast(x)]) {
+            .path => {
+                var sides: usize = 0;
+                if (b.is(x, y - 1, .path)) sides |= 1;
+                if (b.is(x + 1, y, .path)) sides |= 2;
+                if (b.is(x, y + 1, .path)) sides |= 4;
+                if (b.is(x - 1, y, .path)) sides |= 8;
+                return art.path_by_sides[sides];
+            },
+            .sand => {
+                const row = slice_index(b.is(x, y - 1, .sand), b.is(x, y + 1, .sand));
+                const col = slice_index(b.is(x - 1, y, .sand), b.is(x + 1, y, .sand));
+                return art.sand[row][col];
+            },
+            .grass => {
+                const r = hash(@intCast(x), @intCast(y)) % 100;
+                if (r < 6) return art.ground.tall_grass;
+                if (r < 10) return art.ground.sprout;
+                if (r < 13) return art.ground.flowers[r % art.ground.flowers.len];
+                return art.ground.grass;
+            },
+        }
+    }
+
+    fn finish(b: *Builder, spawn: [2]i32, princess: [2]i32) World {
+        var out: World = .{
+            .cells = undefined,
+            .solid = undefined,
+            .props = undefined,
+            .spawn = .{ tile_pos(spawn[0]), tile_pos(spawn[1]) },
+            .princess = .{ tile_pos(princess[0]), tile_pos(princess[1]) },
+        };
+        for (0..h) |y| for (0..w) |x| {
+            out.cells[y * w + x] = .{ b.ground_cell(@intCast(x), @intCast(y)), b.over[y][x] };
+            out.solid[y * w + x] = b.solid[y][x];
+        };
+        const sorted = sort_by_bottom(b.props[0..b.n_props].*);
+        out.props = &sorted;
+        return out;
+    }
+};
+
+// 9-slice index along one axis: 0 = first edge, 1 = inside, 2 = last edge
+fn slice_index(has_before: bool, has_after: bool) usize {
+    if (!has_before) return 0;
+    return if (has_after) 1 else 2;
+}
+
+fn tile_pos(t: i32) f32 {
+    return @floatFromInt(t * tile_px);
+}
+
+pub fn bottom(s: art.Sprite) f32 {
+    const size: art.Size = @bitCast(s.size);
+    return s.y + @as(f32, @floatFromInt(@as(u32, size.h) * tile_px));
+}
+
+fn sort_by_bottom(comptime items: anytype) @TypeOf(items) {
+    var a = items;
+    for (1..a.len) |i| {
+        const v = a[i];
+        var j = i;
+        while (j > 0 and bottom(a[j - 1]) > bottom(v)) : (j -= 1) a[j] = a[j - 1];
+        a[j] = v;
+    }
+    return a;
+}
+
+fn hash(x: u32, y: u32) u32 {
+    var v = x *% 374761393 +% y *% 668265263;
+    v = (v ^ (v >> 13)) *% 1274126177;
+    return v ^ (v >> 16);
+}
+
+fn build() World {
+    @setEvalBranchQuota(100_000_000);
+    var b: Builder = .{};
+    const st = art.stamps;
+
+    b.forest();
+
+    b.area(12, 31, 70, 31, .path);
+    b.area(70, 12, 70, 30, .path);
+    b.area(30, 34, 30, 52, .path);
+    b.area(31, 52, 50, 52, .path);
+    b.area(12, 8, 20, 14, .sand);
+
+    b.stamp(st.pond, 50, 12);
+    b.stamp(st.ring, 58, 42);
+    b.stamp(st.gorge, 63, 42);
+    b.stamp(st.plateau_ramps, 6, 40);
+    b.stamp(st.plateau_1, 38, 38);
+    b.stamp(st.plateau_2, 54, 50);
+    b.stamp(st.plateau_3, 78, 6);
+    b.stamp(st.plateau_4, 22, 4);
+    b.stamp(st.plateau_5, 80, 44);
+
+    for ([_][2]i32{
+        .{ 34, 8 },  .{ 44, 22 }, .{ 58, 24 }, .{ 84, 26 }, .{ 22, 20 }, .{ 36, 46 },
+        .{ 20, 54 }, .{ 74, 54 }, .{ 14, 24 }, .{ 62, 6 },  .{ 86, 34 }, .{ 66, 22 },
+        .{ 26, 36 },
+    }) |t| b.tree(t[0], t[1]);
+
+    for ([_][2]i32{
+        .{ 36, 26 }, .{ 37, 27 }, .{ 38, 26 }, .{ 56, 34 }, .{ 57, 35 }, .{ 64, 16 },
+        .{ 65, 16 }, .{ 66, 17 }, .{ 18, 34 }, .{ 19, 35 }, .{ 48, 56 }, .{ 49, 57 },
+    }) |f| b.sunflower(f[0], f[1]);
+
+    const princess = [2]i32{ 46, 28 };
+    b.require_free(princess[0], princess[1] + 1);
+    b.set_solid(princess[0], princess[1] + 1);
+
+    const spawn = [2]i32{ 40, 29 };
+    b.require_free(spawn[0], spawn[1] + 1);
+    return b.finish(spawn, princess);
+}
+
+test "map invariants" {
+    const t = std.testing;
+    const o = &overworld;
+    try t.expect(o.is_solid(0, 0) and o.is_solid(-1, 5) and o.is_solid(w, 5));
+    try t.expect(!o.is_solid(40, 30));
+    for (o.cells) |c| {
+        const g: art.Cell = @bitCast(c[0]);
+        try t.expect(g.present);
+    }
+    for (1..o.props.len) |i| try t.expect(bottom(o.props[i - 1]) <= bottom(o.props[i]));
+    // path autotiling: west end, straight, corner
+    try t.expectEqual(art.cell(3, 5), o.cells[31 * w + 12][0]);
+    try t.expectEqual(art.cell(3, 1), o.cells[31 * w + 40][0]);
+    try t.expectEqual(art.cell(4, 1), o.cells[31 * w + 70][0]);
+    // pond water animates
+    try t.expectEqual(art.ground.water, o.cells[13 * w + 51][1]);
+}
