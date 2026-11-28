@@ -21,6 +21,11 @@ pub const signs = [_]Speech{
     speech("SIGN", .{"EAST: THE OLD ROAD AND THE POND. WEST: WRECKS FROM THE OLD DAYS."}),
     speech("SIGN", .{"DANGER! LIVE CABLE. THE POWER CAME BACK, THE LINEMEN DID NOT."}),
     speech("SIGN", .{"THE THORNS GUARD WHAT THE FARMER HID. MIND YOUR STEP."}),
+    speech("DISH", .{
+        "A DISH FELL FROM THE SKY LONG AGO. AT NIGHT IT STILL LISTENS TO SOMETHING UP THERE.",
+    }),
+    speech("DOOR", .{"LOCKED. A NOTE: GONE TO THE CITY. FEED THE CROWS."}),
+    speech("WELL", .{"COOL WATER. YOU FEEL BETTER."}),
 };
 pub const vending_empty = speech("MACHINE", .{"CLUNK... SOLD OUT."});
 

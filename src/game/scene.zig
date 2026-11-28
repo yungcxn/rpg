@@ -11,7 +11,9 @@ const Dir = art.Dir;
 const tile_px = art.tile_px;
 const hearts = 3;
 const hud_margin = 4;
-const max_dynamic = 8 + world_mod.max_pickups + world_mod.max_things + max_fireflies;
+const max_dynamic = 192;
+// a carried pot or rock sits this far above the player's sprite top
+const carry_dy = 11;
 const max_fireflies = 8;
 // fireflies: out at night, drifting around their spots, px and radians per second
 const firefly_drift = [2]f32{ 14, 8 };
@@ -119,19 +121,44 @@ pub fn sprites(
     view: [2]f32,
     stress: Stress,
 ) []art.Sprite {
-    var dyn: [max_dynamic]art.Sprite = undefined;
-    var n_dyn: usize = 0;
-    const me = game.player.sprite_at(game.draw_t);
+    var dyn: Dynamic = .{};
+    const me_ground = game.player.sprite_at(game.draw_t);
+    var me = me_ground;
+    me.y -= game.player.hop_lift();
+    const feet_key = world_mod.bottom(me_ground);
     // after a hit the player blinks
     const shown = game.hurt_cool == 0 or game.hurt_cool / blink_ticks % 2 == 0;
     if (shown) {
-        dyn[n_dyn] = me;
-        n_dyn += 1;
-        if (held_lantern(game, me)) |s| {
-            dyn[n_dyn] = s;
-            n_dyn += 1;
+        dyn.add_keyed(me, feet_key);
+        if (held_lantern(game, me)) |s| dyn.add(s);
+        // carried over the head, drawn in front of it
+        if (game.carry) |i| {
+            const c = object_cell(game.world.obj_kind[i]);
+            dyn.add_keyed(art.sprite(me.x, me.y - carry_dy, c, 1, 1), feet_key + 0.1);
         }
     }
+    const fe = game.player.feet();
+    const wading = game.world.shallow[tile_of_point(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
+    if (wading and game.player.hop == 0) {
+        dyn.add_keyed(art.sprite(me.x, me.y + tile_px, art.objects.ripple, 1, 1), feet_key + 0.2);
+    }
+    for (game.world.obj_pos, game.world.obj_kind, 0..) |p, k, i| {
+        if (game.gone.isSet(i)) continue;
+        const sp = art.sprite(p[0], p[1], object_cell(k), 1, 1);
+        if (casts_in(sp, cam, view)) dyn.add(sp);
+    }
+    if (game.shot) |sh| {
+        const c = object_cell(game.world.obj_kind[sh.obj]);
+        const sp = art.sprite(sh.pos[0] - tile_px / 2, sh.pos[1] - tile_px - sh.z, c, 1, 1);
+        dyn.add_keyed(sp, sh.pos[1] + 2);
+    }
+    for (game.bits) |bit| if (bit.ticks > 0) {
+        const c = if (bit.leaf) art.objects.leaf else art.objects.shard;
+        dyn.add_keyed(art.sprite(bit.pos[0], bit.pos[1] - bit.z, c, 1, 1), bit.pos[1]);
+    };
+    for (game.drops) |dr| if (dr.alive) {
+        dyn.add(art.sprite(dr.pos[0], dr.pos[1], items.info.get(dr.item).icon, 1, 1));
+    };
     for (game.world.thing_pos, game.world.thing_kind, 0..) |p, k, i| {
         const s = switch (k) {
             .sign => art.sprite(p[0], p[1], art.things.sign, 1, 1),
@@ -140,31 +167,26 @@ pub fn sprites(
             else
                 art.things.chest, 1, 1),
             .vending => art.sprite(p[0], p[1], art.things.vending, 1, 2),
+            // drawn as props
+            .well, .dish, .door => continue,
         };
         if (!casts_in(s, cam, view)) continue;
-        dyn[n_dyn] = s;
-        n_dyn += 1;
+        dyn.add(s);
     }
     var flies: [max_fireflies][2]f32 = undefined;
-    for (fireflies(game, &flies)) |f| {
-        dyn[n_dyn] = art.sprite(f[0], f[1], art.things.firefly, 1, 1);
-        n_dyn += 1;
-    }
+    for (fireflies(game, &flies)) |f| dyn.add(art.sprite(f[0], f[1], art.things.firefly, 1, 1));
     for (game.world.pickup_pos, game.world.pickup_item, 0..) |p, it, i| {
         if (game.taken.isSet(i)) continue;
         const s = art.sprite(p[0], p[1], items.info.get(it).icon, 1, 1);
         if (!casts_in(s, cam, view)) continue;
-        dyn[n_dyn] = s;
-        n_dyn += 1;
+        dyn.add(s);
     }
     const pr = game.world.princess;
-    dyn[n_dyn] = art.sprite(pr[0], pr[1], art.princess.get(princess_facing(game)), 1, 2);
-    n_dyn += 1;
+    dyn.add(art.sprite(pr[0], pr[1], art.princess.get(princess_facing(game)), 1, 2));
     if (game.talk == null and game.can_talk()) {
-        dyn[n_dyn] = art.sprite(pr[0], pr[1] + bubble_dy, art.talk_bubble, 1, 1);
-        n_dyn += 1;
+        dyn.add(art.sprite(pr[0], pr[1] + bubble_dy, art.talk_bubble, 1, 1));
     }
-    std.sort.insertion(art.Sprite, dyn[0..n_dyn], {}, by_bottom);
+    std.sort.insertion(Keyed, dyn.items[0..dyn.n], {}, by_key);
 
     const room = out.len - max_ui;
     var n: usize = 0;
@@ -179,8 +201,8 @@ pub fn sprites(
     for (game.world.props) |prop| {
         if (n == room) break;
         if (is_flat(prop) or !casts_in(prop, cam, view)) continue;
-        while (d < n_dyn and n < room and world_mod.bottom(dyn[d]) <= world_mod.bottom(prop)) {
-            out[n] = dyn[d];
+        while (d < dyn.n and n < room and dyn.items[d].key <= world_mod.bottom(prop)) {
+            out[n] = dyn.items[d].s;
             n += 1;
             d += 1;
         }
@@ -188,8 +210,8 @@ pub fn sprites(
         out[n] = prop;
         n += 1;
     }
-    while (d < n_dyn and n < room) : (d += 1) {
-        out[n] = dyn[d];
+    while (d < dyn.n and n < room) : (d += 1) {
+        out[n] = dyn.items[d].s;
         n += 1;
     }
     // stress sprites on a grid over the view, on top of the world, unsorted
@@ -416,6 +438,41 @@ pub fn lights(
         n += 1;
     }
     return out[0..n];
+}
+
+// moving and changing sprites with the y they sort by (their feet, unless said otherwise)
+const Keyed = struct { s: art.Sprite, key: f32 };
+const Dynamic = struct {
+    items: [max_dynamic]Keyed = undefined,
+    n: usize = 0,
+
+    fn add(d: *Dynamic, s: art.Sprite) void {
+        d.add_keyed(s, world_mod.bottom(s));
+    }
+
+    fn add_keyed(d: *Dynamic, s: art.Sprite, key: f32) void {
+        if (d.n == max_dynamic) return;
+        d.items[d.n] = .{ .s = s, .key = key };
+        d.n += 1;
+    }
+};
+
+fn by_key(_: void, a: Keyed, b: Keyed) bool {
+    return a.key < b.key;
+}
+
+fn object_cell(k: world_mod.Object) u32 {
+    return switch (k) {
+        .pot => art.objects.pot,
+        .rock => art.objects.rock,
+        .bush => art.objects.bush,
+    };
+}
+
+fn tile_of_point(p: [2]f32) usize {
+    const tx: usize = @intFromFloat(std.math.clamp(p[0] / tile_px, 0, world_mod.w - 1));
+    const ty: usize = @intFromFloat(std.math.clamp(p[1] / tile_px, 0, world_mod.h - 1));
+    return ty * world_mod.w + tx;
 }
 
 fn is_flat(s: art.Sprite) bool {

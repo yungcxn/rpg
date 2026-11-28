@@ -21,8 +21,10 @@ pub fn on_map(g: *const sim.Game) Error!void {
     if (f[0] < 0 or f[1] < 0 or f[0] + f[2] > w or f[1] + f[3] > h) return error.OffMap;
 }
 
+// against the game's grid (pots and rocks block until lifted); mid hop a ledge is passed
 pub fn feet_clear(g: *const sim.Game) Error!void {
-    if (g.world.first_solid(g.player.feet())) |t| {
+    if (g.player.hop > 0) return;
+    if (sim.world.first_solid_in(&g.solid, g.player.feet())) |t| {
         std.log.err("tick {d}: feet {any} overlap solid tile {d},{d}", .{
             g.tick, g.player.feet(), t[0], t[1],
         });

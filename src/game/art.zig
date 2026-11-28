@@ -151,6 +151,7 @@ pub const sand = [3][3]u32{
 pub const Stamp = struct { tx: u8, ty: u8, w: u8, h: u8 };
 pub const stamps = struct {
     pub const pond: Stamp = .{ .tx = 9, .ty = 0, .w = 3, .h = 6 };
+    pub const puddle: Stamp = .{ .tx = 0, .ty = 57, .w = 4, .h = 2 };
     pub const ring: Stamp = .{ .tx = 13, .ty = 0, .w = 3, .h = 3 };
     pub const gorge: Stamp = .{ .tx = 21, .ty = 0, .w = 3, .h = 4 };
     pub const plateau_ramps: Stamp = .{ .tx = 46, .ty = 65, .w = 11, .h = 9 };
@@ -248,6 +249,23 @@ pub const items = struct {
 };
 
 // world pieces (rows 50-54): interactables, ruins, lights, hazards
+// world pieces of the second batch (rows 55-58)
+pub const objects = struct {
+    pub const pot = cell(0, 55);
+    pub const rock = cell(1, 55);
+    pub const bush = swaying(cell(2, 55));
+    pub const leaf = cell(3, 55);
+    pub const shard = cell(4, 55);
+    pub const ripple = anim(5, 55, 2, 10, false);
+    pub const fence = cell(7, 55);
+    pub const post = cell(8, 55);
+    pub const ledge = [3]u32{ cell(0, 56), cell(1, 56), cell(2, 56) };
+    pub const bridge = [3]u32{ cell(3, 56), cell(4, 56), cell(5, 56) };
+    pub const well = cell(4, 57);
+    pub const dish = glowing(cell(6, 57));
+    pub const house = glowing(cell(8, 57));
+};
+
 pub const things = struct {
     pub const sign = cell(0, 50);
     pub const chest = cell(1, 50);

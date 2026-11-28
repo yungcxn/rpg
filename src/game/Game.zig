@@ -63,7 +63,48 @@ pub const Talk = struct {
     }
 };
 
+// a thrown pot or rock in flight: ground position, speed, height above the ground
+pub const Shot = struct {
+    obj: usize,
+    pos: [2]f32,
+    vel: [2]f32,
+    z: f32,
+    vz: f32,
+};
+
+// an item lying where something broke, picked up by walking over it
+pub const Drop = struct { pos: [2]f32 = .{ 0, 0 }, item: items.Item = .apple, alive: bool = false };
+
+// a leaf or shard flying off something broken (short lived, deterministic)
+pub const Bit = struct {
+    pos: [2]f32 = .{ 0, 0 },
+    vel: [2]f32 = .{ 0, 0 },
+    z: f32 = 0,
+    vz: f32 = 0,
+    ticks: u8 = 0,
+    leaf: bool = false,
+};
+
+const max_drops = 8;
+const max_bits = 24;
+const throw_speed = 3.2;
+const throw_lift = 0.7;
+const carry_height = 18.0;
+const gravity = 0.12;
+const bit_ticks = 30;
+const drop_reach = 10;
+
 world: *const world_mod.World,
+// collision: the world's grid with the pots, rocks and bushes still standing
+solid: world_mod.Solid,
+// objects lifted, thrown or cut, by index into `world.obj_kind`
+gone: std.StaticBitSet(world_mod.max_objects) = .empty,
+// the object held over the head
+carry: ?usize = null,
+shot: ?Shot = null,
+drops: [max_drops]Drop = @splat(.{}),
+bits: [max_bits]Bit = @splat(.{}),
+next_bit: usize = 0,
 tick: u32 = 0,
 // ticks since midnight of the current day
 day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
@@ -86,7 +127,17 @@ sounds: sfx.Set = .empty,
 draw_t: f32 = 1,
 
 pub fn init(world: *const world_mod.World) Game {
-    return .{ .world = world, .player = .init(world.spawn) };
+    var solid = world.solid;
+    for (world.obj_pos) |p| solid[tile_index(p)] = true;
+    return .{ .world = world, .player = .init(world.spawn), .solid = solid };
+}
+
+fn tile_index(p: [2]f32) usize {
+    const tx: usize = @intFromFloat(@max(p[0], 0) / art.tile_px);
+    const ty: usize = @intFromFloat(@max(p[1], 0) / art.tile_px);
+    const row: usize = @min(ty, world_mod.h - 1);
+    const col: usize = @min(tx, world_mod.w - 1);
+    return row * world_mod.w + col;
 }
 
 pub fn step(self: *Game, actions: input.Actions) void {
@@ -130,8 +181,14 @@ pub fn step(self: *Game, actions: input.Actions) void {
                 self.sounds.insert(.eat);
             };
         }
+    } else if (interact and self.carry != null) {
+        self.throw();
+        in = .{};
     } else if (interact) {
-        if (self.pickup_in_reach()) |i| {
+        if (self.object_in_reach()) |i| {
+            self.lift(i);
+            in = .{};
+        } else if (self.pickup_in_reach()) |i| {
             if (self.inventory.add(self.world.pickup_item[i], 1)) {
                 self.taken.set(i);
                 self.sounds.insert(.pickup);
@@ -146,15 +203,23 @@ pub fn step(self: *Game, actions: input.Actions) void {
             in = .{};
         }
     }
+    // carrying: no rolling; shallow water slows; walking south off a ledge hops down
+    if (self.carry != null) in.roll = false;
+    const fe = self.player.feet();
+    in.wade = self.world.shallow[tile_index(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
+    if (in.y > 0 and self.player.hop == 0 and self.player.mode != .roll) self.ledge_hop();
     const was_rolling = self.player.mode == .roll;
     const frame = self.player.frame();
-    self.player.update(in, self.world);
+    self.player.update(in, &self.solid);
+    if (self.player.mode == .roll) self.cut_bush();
+    self.fly();
     if (self.player.mode == .roll and !was_rolling) self.sounds.insert(.roll);
     // footfalls on the two contact frames of the walk and run cycle
     const moving = self.player.mode == .walk or self.player.mode == .run;
     const now = self.player.frame();
-    if (moving and now != frame and now == 1) self.sounds.insert(.step);
-    if (moving and now != frame and now == 4) self.sounds.insert(.step_b);
+    if (moving and now != frame and (now == 1 or now == 4)) {
+        self.sounds.insert(if (in.wade) .splash else if (now == 1) .step else .step_b);
+    }
     self.hazards();
     const f = self.player.feet();
     const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, world_mod.w - 1));
@@ -170,13 +235,130 @@ pub fn step(self: *Game, actions: input.Actions) void {
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
 }
 
+// a liftable object right in front of the player
+pub fn object_in_reach(self: *const Game) ?usize {
+    const ahead = self.feet_and_reach()[1];
+    for (self.world.obj_pos, self.world.obj_kind, 0..) |p, k, i| {
+        if (self.gone.isSet(i) or !k.liftable()) continue;
+        if (in_tile(ahead, p)) return i;
+    }
+    return null;
+}
+
+fn remove_object(self: *Game, i: usize) void {
+    self.gone.set(i);
+    const t = tile_index(self.world.obj_pos[i]);
+    self.solid[t] = self.world.solid[t];
+}
+
+fn lift(self: *Game, i: usize) void {
+    self.remove_object(i);
+    self.carry = i;
+    self.sounds.insert(.lift);
+}
+
+fn throw(self: *Game) void {
+    const i = self.carry.?;
+    self.carry = null;
+    const at = self.feet_and_reach();
+    const dir = [2]f32{ (at[1][0] - at[0][0]) / reach, (at[1][1] - at[0][1]) / reach };
+    self.shot = .{
+        .obj = i,
+        .pos = at[0],
+        .vel = .{ dir[0] * throw_speed, dir[1] * throw_speed },
+        .z = carry_height,
+        .vz = throw_lift,
+    };
+    self.sounds.insert(.throw);
+}
+
+// the thrown object flies until it lands or hits something solid, then breaks
+fn fly(self: *Game) void {
+    for (&self.bits) |*b| if (b.ticks > 0) {
+        b.ticks -= 1;
+        b.pos = .{ b.pos[0] + b.vel[0], b.pos[1] + b.vel[1] };
+        b.z = @max(b.z + b.vz, 0);
+        b.vz -= gravity * 1.5;
+        if (b.z == 0) b.vel = .{ b.vel[0] * 0.5, b.vel[1] * 0.5 };
+    };
+    const f = self.player.feet();
+    const mid = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
+    for (&self.drops) |*d| if (d.alive) {
+        const dx = d.pos[0] + 8 - mid[0];
+        const dy = d.pos[1] + 8 - mid[1];
+        if (dx * dx + dy * dy < drop_reach * drop_reach and self.inventory.add(d.item, 1)) {
+            d.alive = false;
+            self.sounds.insert(.pickup);
+        }
+    };
+    var s = &(self.shot orelse return);
+    s.pos = .{ s.pos[0] + s.vel[0], s.pos[1] + s.vel[1] };
+    s.z += s.vz;
+    s.vz -= gravity;
+    if (s.z > 0 and !self.solid[tile_index(s.pos)]) return;
+    const kind = self.world.obj_kind[s.obj];
+    self.burst(s.pos, false);
+    self.sounds.insert(if (kind == .rock) .thud else .shatter);
+    // every third pot holds an apple
+    if (kind == .pot and s.obj % 3 == 0) self.drop(.{ s.pos[0] - 8, s.pos[1] - 8 }, .apple);
+    self.shot = null;
+}
+
+fn burst(self: *Game, at: [2]f32, leaves: bool) void {
+    for (0..6) |k| {
+        const turn: f32 = @floatFromInt(self.tick % 7);
+        const a = @as(f32, @floatFromInt(k)) * std.math.tau / 6 + turn;
+        self.bits[self.next_bit] = .{
+            .pos = at,
+            .vel = .{ @cos(a) * 0.9, @sin(a) * 0.5 },
+            .z = 4,
+            .vz = 1.2,
+            .ticks = bit_ticks,
+            .leaf = leaves,
+        };
+        self.next_bit = (self.next_bit + 1) % max_bits;
+    }
+}
+
+fn drop(self: *Game, at: [2]f32, item: items.Item) void {
+    for (&self.drops) |*d| if (!d.alive) {
+        d.* = .{ .pos = at, .item = item, .alive = true };
+        return;
+    };
+}
+
+// rolling into a bush cuts it; every fourth one hides an apple
+fn cut_bush(self: *Game) void {
+    const ahead = self.feet_and_reach()[1];
+    for (self.world.obj_pos, self.world.obj_kind, 0..) |p, k, i| {
+        if (k != .bush or self.gone.isSet(i) or !in_tile(ahead, p)) continue;
+        self.remove_object(i);
+        self.burst(.{ p[0] + 8, p[1] + 10 }, true);
+        self.sounds.insert(.rustle);
+        if (i % 4 == 0) self.drop(p, .apple);
+    }
+}
+
+// walking south onto a ledge: hop over it and land below
+fn ledge_hop(self: *Game) void {
+    const f = self.player.feet();
+    const below = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
+    const i = tile_index(below);
+    if (!self.world.ledge[i]) return;
+    const ty: f32 = @floatFromInt(i / world_mod.w);
+    const land_feet_top = (ty + 1) * art.tile_px + 1;
+    self.player.start_hop(land_feet_top - 24);
+    self.sounds.insert(.hop);
+}
+
 // a thing whose standing tile is in front of the player (signs, chests, machines)
 pub fn thing_in_reach(self: *const Game) ?usize {
     const ahead = self.feet_and_reach()[1];
     for (self.world.thing_pos, self.world.thing_kind, 0..) |p, k, i| {
-        const below: f32 = if (k == .vending) art.tile_px else 0;
-        const foot = [2]f32{ p[0], p[1] + below };
-        if (in_tile(ahead, foot)) return i;
+        const r = world_mod.thing_foot(k, p);
+        const inside = ahead[0] >= r[0] and ahead[0] < r[0] + r[2] and
+            ahead[1] >= r[1] and ahead[1] < r[1] + r[3];
+        if (inside) return i;
     }
     return null;
 }
@@ -191,6 +373,15 @@ fn use_thing(self: *Game, i: usize) void {
         .chest => if (!self.used.isSet(i) and self.inventory.add(.apple, arg)) {
             self.used.set(i);
             self.sounds.insert(.pickup);
+        },
+        .well => {
+            self.health = max_health;
+            self.talk = .{ .speech = &dialogue.signs[arg] };
+            self.sounds.insert(.bucket);
+        },
+        .dish, .door => {
+            self.talk = .{ .speech = &dialogue.signs[arg] };
+            self.sounds.insert(.page);
         },
         .vending => if (!self.used.isSet(i) and self.inventory.add(.soda, 1)) {
             self.used.set(i);
@@ -462,8 +653,107 @@ test "things: a sign talks, a chest gives apples once, the machine one soda" {
                 try t.expectEqual(apples, g.inventory.count[0]);
             },
             .vending => try t.expect(g.used.isSet(i) and g.inventory.has(.soda)),
+            else => unreachable,
         }
     }
+}
+
+fn first_object(g: *const Game, kind: world_mod.Object) usize {
+    return std.mem.indexOfScalar(world_mod.Object, g.world.obj_kind, kind).?;
+}
+
+// stand right below a tile's top left `p`, facing up
+fn face_from_below(g: *Game, p: [2]f32) void {
+    g.player.place(.{ p[0], p[1] + art.tile_px - 24 + 1 });
+    g.player.dir = .up;
+}
+
+test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const i = first_object(&g, .pot);
+    const p = g.world.obj_pos[i];
+    try t.expect(g.solid[tile_index(p)]);
+    face_from_below(&g, p);
+    g.step(press(.interact));
+    try t.expectEqual(@as(?usize, i), g.carry);
+    try t.expect(!g.solid[tile_index(p)] and g.sounds.contains(.lift));
+    // no rolling while carrying
+    g.step(.empty);
+    g.step(press(.roll));
+    try t.expect(g.player.mode != .roll);
+    g.step(.empty);
+    g.step(press(.interact));
+    try t.expect(g.carry == null and g.shot != null);
+    var broke = false;
+    for (0..60) |_| {
+        g.step(.empty);
+        if (g.sounds.contains(.shatter)) broke = true;
+    }
+    try t.expect(broke and g.shot == null);
+}
+
+test "rolling into a bush cuts it, leaves fly, the way opens" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const i = first_object(&g, .bush);
+    const p = g.world.obj_pos[i];
+    face_from_below(&g, p);
+    g.step(press(.roll));
+    var cut = false;
+    for (0..10) |_| {
+        g.step(.empty);
+        if (g.sounds.contains(.rustle)) cut = true;
+    }
+    try t.expect(cut and g.gone.isSet(i) and !g.solid[tile_index(p)]);
+}
+
+test "a ledge: walking south hops down it, from below it is a wall" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const li = std.mem.indexOfScalar(bool, &g.world.ledge, true).?;
+    const lx: f32 = @floatFromInt(li % world_mod.w * art.tile_px);
+    const ly: f32 = @floatFromInt(li / world_mod.w * art.tile_px);
+    // feet just above the ledge tile
+    g.player.place(.{ lx + 16, ly - 32 });
+    var hopped = false;
+    for (0..40) |_| {
+        g.step(press(.down));
+        if (g.sounds.contains(.hop)) hopped = true;
+    }
+    try t.expect(hopped and g.player.pos[1] > ly);
+    // walking back up stops at the ledge
+    for (0..80) |_| g.step(press(.up));
+    try t.expect(g.player.feet()[1] >= ly + art.tile_px - 0.01);
+}
+
+test "shallow water slows the player down" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const si = std.mem.indexOfScalar(bool, &g.world.shallow, true).?;
+    const sx: f32 = @floatFromInt(si % world_mod.w * art.tile_px);
+    const sy: f32 = @floatFromInt(si / world_mod.w * art.tile_px);
+    // find a shallow tile in the puddle's middle row with water on the right
+    g.player.place(.{ sx + 16, sy + 16 - 28 });
+    const x0 = g.player.pos[0];
+    for (0..10) |_| g.step(press(.right));
+    const in_water = g.player.pos[0] - x0;
+    g.player.place(g.world.spawn);
+    const x1 = g.player.pos[0];
+    for (0..10) |_| g.step(press(.right));
+    try t.expect(in_water < g.player.pos[0] - x1);
+}
+
+test "the well heals fully" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const i = std.mem.indexOfScalar(world_mod.Thing, g.world.thing_kind, .well).?;
+    const p = g.world.thing_pos[i];
+    g.health = 1;
+    face_from_below(&g, .{ p[0], p[1] + art.tile_px });
+    g.step(press(.interact));
+    try t.expectEqual(@as(u8, max_health), g.health);
+    try t.expect(g.sounds.contains(.bucket));
 }
 
 test "same input, same result" {

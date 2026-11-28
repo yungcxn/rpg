@@ -17,14 +17,14 @@ expect mode=idle dir=right
 tap roll
 step 30
 # the pond shore blocks walking and rolling
-tp 46 14
+tp 46 13
 hold right
 step 90
-expect x=787.0 mode=walk
+expect x=803.0 mode=walk
 release
 tap roll
 step 30
-expect x=787.0
+expect x=803.0
 # run diagonally across the sand
 tp 13 9
 hold right down run

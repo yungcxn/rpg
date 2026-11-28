@@ -17,14 +17,35 @@ const max_buzz = 8;
 const hazard_pad = 2;
 
 // what you can use with E
-pub const Thing = enum(u8) { sign, chest, vending };
+pub const Thing = enum(u8) { sign, chest, vending, well, dish, door };
+
+// the tiles you face to use a thing, from its top left: x, y, w, h in world px
+pub fn thing_foot(kind: Thing, pos: [2]f32) [4]f32 {
+    return switch (kind) {
+        .sign, .chest, .door => .{ pos[0], pos[1], tile_px, tile_px },
+        .vending => .{ pos[0], pos[1] + tile_px, tile_px, tile_px },
+        .well, .dish => .{ pos[0], pos[1] + tile_px, 2 * tile_px, tile_px },
+    };
+}
+
+// things you lift (pots, rocks) or cut by rolling into them (bushes)
+pub const Object = enum(u8) {
+    pot,
+    rock,
+    bush,
+
+    pub fn liftable(o: Object) bool {
+        return o != .bush;
+    }
+};
+pub const max_objects = 64;
 const max_hazards = 64;
 const water_reach = 5;
 
 pub const World = struct {
     // ground and overlay cell per tile, row major
     cells: [w * h][2]u32,
-    solid: [w * h]bool,
+    solid: Solid,
     // static sprites sorted by their bottom edge
     props: []const art.Sprite,
     spawn: [2]f32,
@@ -34,6 +55,13 @@ pub const World = struct {
     thing_pos: []const [2]f32,
     thing_kind: []const Thing,
     thing_arg: []const u8,
+    // pots, rocks, bushes, struct of arrays: tile top left in world px, kind (they block their
+    // tile until lifted or cut, the game keeps track)
+    obj_pos: []const [2]f32,
+    obj_kind: []const Object,
+    // ledges you hop down from the north, shallow water you wade through
+    ledge: [w * h]bool,
+    shallow: [w * h]bool,
     // streetlamp lights and buzzing cables, world px
     lamps: []const [2]f32,
     buzz: []const [2]f32,
@@ -52,27 +80,38 @@ pub const World = struct {
         return .{ .w = w, .h = h, .texels = flat[0 .. w * h * 2] };
     }
 
-    // first solid tile under a box (x, y, w, h in world pixels), row by row
     pub fn first_solid(self: *const World, box: [4]f32) ?[2]i32 {
-        const tx0 = tile_of(box[0]);
-        const ty0 = tile_of(box[1]);
-        // the far edge is exclusive: a box ending exactly on a tile border does not touch it
-        const tx1 = tile_of(box[0] + box[2] - edge_epsilon);
-        const ty1 = tile_of(box[1] + box[3] - edge_epsilon);
-        var ty = ty0;
-        while (ty <= ty1) : (ty += 1) {
-            var tx = tx0;
-            while (tx <= tx1) : (tx += 1) if (self.is_solid(tx, ty)) return .{ tx, ty };
-        }
-        return null;
+        return first_solid_in(&self.solid, box);
     }
 
-    // outside the map counts as solid
     pub fn is_solid(self: *const World, tx: i32, ty: i32) bool {
-        if (tx < 0 or ty < 0 or tx >= w or ty >= h) return true;
-        return self.solid[@as(usize, @intCast(ty)) * w + @as(usize, @intCast(tx))];
+        return is_solid_in(&self.solid, tx, ty);
     }
 };
+
+// a collision grid: the world's static one, or the game's with movable objects in it
+pub const Solid = [w * h]bool;
+
+// first solid tile under a box (x, y, w, h in world pixels), row by row
+pub fn first_solid_in(solid: *const Solid, box: [4]f32) ?[2]i32 {
+    const tx0 = tile_of(box[0]);
+    const ty0 = tile_of(box[1]);
+    // the far edge is exclusive: a box ending exactly on a tile border does not touch it
+    const tx1 = tile_of(box[0] + box[2] - edge_epsilon);
+    const ty1 = tile_of(box[1] + box[3] - edge_epsilon);
+    var ty = ty0;
+    while (ty <= ty1) : (ty += 1) {
+        var tx = tx0;
+        while (tx <= tx1) : (tx += 1) if (is_solid_in(solid, tx, ty)) return .{ tx, ty };
+    }
+    return null;
+}
+
+// outside the map counts as solid
+pub fn is_solid_in(solid: *const Solid, tx: i32, ty: i32) bool {
+    if (tx < 0 or ty < 0 or tx >= w or ty >= h) return true;
+    return solid[@as(usize, @intCast(ty)) * w + @as(usize, @intCast(tx))];
+}
 
 pub const overworld: World = build();
 
@@ -90,6 +129,11 @@ const Builder = struct {
     solid: [h][w]bool = @splat(@splat(false)),
     props: [max_props]art.Sprite = undefined,
     n_props: usize = 0,
+    obj_pos: [max_objects][2]f32 = undefined,
+    obj_kind: [max_objects]Object = undefined,
+    n_objs: usize = 0,
+    ledge: [h][w]bool = @splat(@splat(false)),
+    shallow: [h][w]bool = @splat(@splat(false)),
     thing_pos: [max_things][2]f32 = undefined,
     thing_kind: [max_things]Thing = undefined,
     thing_arg: [max_things]u8 = undefined,
@@ -294,6 +338,13 @@ const Builder = struct {
         b.hazard_at(.{ tile_pos(x) - p, tile_pos(y) - p, tile_px + 2 * p, tile_px + 2 * p });
     }
 
+    fn has_object(b: *const Builder, x: i32, y: i32) bool {
+        for (b.obj_pos[0..b.n_objs]) |p| {
+            if (p[0] == tile_pos(x) and p[1] == tile_pos(y)) return true;
+        }
+        return false;
+    }
+
     fn has_thing(b: *const Builder, x: i32, y: i32) bool {
         for (b.thing_pos[0..b.n_things], b.thing_kind[0..b.n_things]) |p, k| {
             const below: f32 = if (k == .vending) tile_px else 0;
@@ -301,6 +352,80 @@ const Builder = struct {
             if (p[0] == tile_pos(x) and (foot == tile_pos(y) or p[1] == tile_pos(y))) return true;
         }
         return false;
+    }
+
+    fn object(b: *Builder, x: i32, y: i32, kind: Object) void {
+        if (b.n_objs == max_objects) @compileError("map: too many objects");
+        b.require_free(x, y);
+        b.obj_pos[b.n_objs] = .{ tile_pos(x), tile_pos(y) };
+        b.obj_kind[b.n_objs] = kind;
+        b.n_objs += 1;
+    }
+
+    // a row of ledge tiles from x0 to x1 at y: solid from below and the sides, a hop from
+    // the north
+    fn ledge_row(b: *Builder, x0: i32, x1: i32, y: i32) void {
+        var x = x0;
+        while (x <= x1) : (x += 1) {
+            b.require_free(x, y);
+            const piece: usize = if (x == x0) 0 else if (x == x1) 2 else 1;
+            b.over[@intCast(y)][@intCast(x)] = art.objects.ledge[piece];
+            b.set_solid(x, y);
+            b.ledge[@intCast(y)][@intCast(x)] = true;
+        }
+    }
+
+    // shallow water: the puddle stamp, its tiles slow you down instead of blocking
+    fn puddle(b: *Builder, x: i32, y: i32) void {
+        const s = art.stamps.puddle;
+        for (0..s.h) |j| for (0..s.w) |i| {
+            const mx = x + @as(i32, @intCast(i));
+            const my = y + @as(i32, @intCast(j));
+            b.require_free(mx, my);
+            b.over[@intCast(my)][@intCast(mx)] = art.shimmering(art.cell(s.tx + i, s.ty + j));
+            b.shallow[@intCast(my)][@intCast(mx)] = true;
+        };
+    }
+
+    // planks across a pond row: x0 .. x0 + 2, walkable
+    fn bridge(b: *Builder, x0: i32, y: i32) void {
+        for (0..3) |i| {
+            const x = x0 + @as(i32, @intCast(i));
+            b.over[@intCast(y)][@intCast(x)] = art.objects.bridge[i];
+            b.solid[@intCast(y)][@intCast(x)] = false;
+        }
+    }
+
+    // 2x2 props whose lower row is solid and used with E
+    fn used_2x2(b: *Builder, x: i32, y: i32, c: u32, kind: Thing, text: u8) void {
+        for (0..2) |i| for (0..2) |j| {
+            b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
+        };
+        b.prop(x, y, c, 2, 2);
+        b.set_solid(x, y + 1);
+        b.set_solid(x + 1, y + 1);
+        b.thing(x, y, kind, text);
+    }
+
+    // a 3x2 house front, its lower row solid, the door in the middle
+    fn house(b: *Builder, x: i32, y: i32, text: u8) void {
+        for (0..3) |i| for (0..2) |j| {
+            b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
+        };
+        b.prop(x, y, art.objects.house, 3, 2);
+        for (0..3) |i| b.set_solid(x + @as(i32, @intCast(i)), y + 1);
+        b.thing(x + 1, y + 1, .door, text);
+    }
+
+    // a fence from x0 to x1 at y, posts at the ends
+    fn fence(b: *Builder, x0: i32, x1: i32, y: i32) void {
+        var x = x0;
+        while (x <= x1) : (x += 1) {
+            b.require_free(x, y);
+            b.set_solid(x, y);
+            const c = if (x == x0 or x == x1) art.objects.post else art.objects.fence;
+            b.prop(x, y, c, 1, 1);
+        }
     }
 
     // a hurting rect in world px
@@ -321,6 +446,7 @@ const Builder = struct {
             if (b.kind[y][x] != .grass or b.solid[y][x] or b.over[y][x] != art.empty) continue;
             if (b.has_pickup(@intCast(x), @intCast(y))) continue;
             if (b.has_thing(@intCast(x), @intCast(y))) continue;
+            if (b.has_object(@intCast(x), @intCast(y))) continue;
             const r = hash(@intCast(x), @intCast(y)) % 100;
             const c = if (r < 6)
                 art.decor.tall_grass
@@ -353,6 +479,18 @@ const Builder = struct {
             .lamps = undefined,
             .buzz = undefined,
             .fireflies = &firefly_spots,
+            .obj_pos = undefined,
+            .obj_kind = undefined,
+            .ledge = undefined,
+            .shallow = undefined,
+        };
+        const op = b.obj_pos[0..b.n_objs].*;
+        const ok = b.obj_kind[0..b.n_objs].*;
+        out.obj_pos = &op;
+        out.obj_kind = &ok;
+        for (0..h) |y| for (0..w) |x| {
+            out.ledge[y * w + x] = b.ledge[y][x];
+            out.shallow[y * w + x] = b.shallow[y][x];
         };
         const hazards = b.hazard[0..b.n_hazards].*;
         out.hazards = &hazards;
@@ -486,6 +624,26 @@ fn build() World {
     b.mushrooms(21, 24);
     b.mushrooms(60, 23);
     b.mushrooms(55, 19);
+
+    // a cottage with a garden fence and pots, a well, bushes and rocks, a ledge, a ford of
+    // shallow water, a bridge over the pond, a crashed dish in the east
+    b.house(24, 14, 4);
+    b.fence(21, 23, 17);
+    b.fence(27, 29, 17);
+    b.object(23, 15, .pot);
+    b.object(27, 15, .pot);
+    b.object(28, 16, .pot);
+    b.used_2x2(19, 19, art.objects.well, .well, 5);
+    const bushes = [_][2]i32{
+        .{ 12, 26 }, .{ 13, 26 }, .{ 12, 27 }, .{ 20, 29 }, .{ 33, 26 }, .{ 48, 26 },
+    };
+    for (bushes) |p| b.object(p[0], p[1], .bush);
+    const rocks = [_][2]i32{ .{ 27, 28 }, .{ 22, 28 }, .{ 56, 22 }, .{ 63, 34 } };
+    for (rocks) |p| b.object(p[0], p[1], .rock);
+    b.ledge_row(60, 66, 36);
+    b.puddle(33, 18);
+    b.bridge(50, 15);
+    b.used_2x2(74, 20, art.objects.dish, .dish, 3);
 
     // the lantern waits by the spawn, apples under the tree south of it
     b.pickup(37, 30, .lantern);

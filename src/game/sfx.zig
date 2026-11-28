@@ -21,6 +21,14 @@ pub const Sfx = enum {
     respawn,
     clunk,
     buzz,
+    splash,
+    lift,
+    throw,
+    thud,
+    shatter,
+    rustle,
+    hop,
+    bucket,
     // ambience, quieter
     bird,
     bird_b,
@@ -116,6 +124,47 @@ const buzz = synth.render(&.{
     .{ .wave = .noise, .dur = 0.05, .freq = 9000, .vol = 0.08 },
 });
 
+const splash = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.05, .freq = 2600, .freq_end = 1200, .vol = 0.14 },
+});
+const lift = synth.render(&.{
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.06, .freq = 330, .freq_end = 520, .vol = 0.25 },
+});
+const throw = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.09, .freq = 1200, .freq_end = 3000, .vol = 0.05, .vol_end = 0.18 },
+});
+const thud = synth.render(&.{
+    .{ .wave = .triangle, .dur = 0.1, .freq = 110, .freq_end = 55, .vol = 0.5 },
+    .{ .wave = .noise, .dur = 0.05, .freq = 900, .vol = 0.15 },
+});
+// sfxr hit, brighter: the pot breaks
+const shatter = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.04, .freq = 9000, .vol = 0.35, .vol_end = 0.3 },
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.05, .freq = 1800, .freq_end = 600, .vol = 0.2 },
+    .{ .wave = .noise, .dur = 0.1, .freq = 6000, .freq_end = 3000, .vol = 0.18 },
+});
+const rustle = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.05, .freq = 3500, .vol = 0.1, .vol_end = 0.2 },
+    .{ .wave = .noise, .dur = 0.12, .freq = 2800, .freq_end = 1500, .vol = 0.2 },
+});
+const hop = synth.render(&.{
+    .{ .wave = .triangle, .dur = 0.08, .freq = 400, .freq_end = 700, .vol = 0.3, .vol_end = 0.3 },
+    .{ .wave = .triangle, .dur = 0.1, .freq = 700, .freq_end = 300, .vol = 0.3 },
+});
+// a wooden bucket: a creak, then water
+const bucket = synth.render(&.{
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.12,
+        .freq = 260,
+        .freq_end = 330,
+        .vol = 0.15,
+        .vol_end = 0.15,
+    },
+    .{ .wave = .noise, .dur = 0.2, .freq = 2200, .freq_end = 900, .vol = 0.22 },
+});
+
 // a bird: quick rising chirps (fast slides read as whistles), a second one warbles
 const bird = synth.render(&.{
     .{ .wave = .triangle, .dur = 0.05, .freq = 2800, .freq_end = 3900, .vol = 0.12 },
@@ -165,6 +214,14 @@ pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .respawn = &respawn,
     .clunk = &clunk,
     .buzz = &buzz,
+    .splash = &splash,
+    .lift = &lift,
+    .throw = &throw,
+    .thud = &thud,
+    .shatter = &shatter,
+    .rustle = &rustle,
+    .hop = &hop,
+    .bucket = &bucket,
     .bird = &bird,
     .bird_b = &bird_b,
     .cricket = &cricket,
