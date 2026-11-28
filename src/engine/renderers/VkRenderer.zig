@@ -18,10 +18,16 @@ const req_vksuc = vk_util.req_vksuc;
 // this is used by Renderer as a subtrait
 pub const Error = vk_util.ZVkError;
 
+const scene_vert align(@alignOf(u32)) = @embedFile("scene_vertex_shader").*;
+const scene_frag align(@alignOf(u32)) = @embedFile("scene_fragment_shader").*;
+const light_vert align(@alignOf(u32)) = @embedFile("light_vertex_shader").*;
+const light_frag align(@alignOf(u32)) = @embedFile("light_fragment_shader").*;
+
 base: Base,
 queue: Queue,
 swap_chain_data: SwapChain.Data,
-pipeline: Pipeline,
+scene_pipeline: Pipeline,
+light_pipeline: Pipeline,
 command: Command,
 sync: Sync,
 res: Resources,
@@ -62,14 +68,27 @@ pub fn init(config: Renderer.Config) Error!@This() {
         queue.graphics,
         command,
         config.sheet,
+        config.material,
         config.map,
+        swap_chain_data.extent,
     );
 
-    const pipeline = try Pipeline.init(
+    const scene_formats = [_]c.VkFormat{ Resources.albedo_format, Resources.gbuf_format };
+    const scene_pipeline = try Pipeline.init(
         base.device,
-        swap_chain_data.extent,
-        swap_chain_data.img_format,
+        &scene_formats,
         res.set_layout,
+        &scene_vert,
+        &scene_frag,
+        true,
+    );
+    const light_pipeline = try Pipeline.init(
+        base.device,
+        &.{swap_chain_data.img_format},
+        res.set_layout,
+        &light_vert,
+        &light_frag,
+        false,
     );
 
     const sync = try Sync.init(
@@ -85,7 +104,8 @@ pub fn init(config: Renderer.Config) Error!@This() {
         .base = base,
         .queue = queue,
         .swap_chain_data = swap_chain_data,
-        .pipeline = pipeline,
+        .scene_pipeline = scene_pipeline,
+        .light_pipeline = light_pipeline,
         .command = command,
         .sync = sync,
         .res = res,
@@ -106,7 +126,8 @@ pub fn deinit(self: *@This()) Error!void {
     c.vkDestroyQueryPool(self.base.device, self.queries, null);
     self.sync.deinit(alloc);
     self.command.deinit();
-    self.pipeline.deinit();
+    self.light_pipeline.deinit();
+    self.scene_pipeline.deinit();
     self.res.deinit();
     self.swap_chain_data.destroy(alloc);
     self.base.deinit();
@@ -252,8 +273,13 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         self.probe_target(@as(usize, ext[0]) * ext[1] * 4) catch return error.GenericError
     else
         null;
+    var palette: [16]u32 = undefined;
+    for (&palette, frame.palette, frame.ramps) |*p, rgb, ramp| {
+        p.* = rgb & 0xffffff | @as(u32, @as(u8, @bitCast(ramp))) << L.ramp_shift;
+    }
+    const lock: u32 = if (self.palette_lock) L.flag_palette_lock else 0;
     var push = L.Push{
-        .palette = frame.palette.*,
+        .palette = palette,
         .cam = frame.cam,
         .view = f.view,
         .map_size = self.res.map_size,
@@ -261,7 +287,10 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         .scale = f.scale,
         .ambient = frame.ambient,
         .light_count = 0,
-        .flags = if (self.palette_lock) L.flag_palette_lock else 0,
+        .flags = lock | @as(u32, frame.glow) << L.glow_mask_shift |
+            (if (frame.shadows) 0 else L.flag_no_shadows) |
+            (if (frame.normals) 0 else L.flag_no_normals),
+        .viewport_x = f.viewport_x,
     };
     const bg = frame.palette[frame.clear_color];
     const clear = [4]f32{
@@ -276,11 +305,12 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         &self.sync,
         &self.swap_chain_data,
         self.command,
-        self.pipeline,
+        self.scene_pipeline.pass(),
+        self.light_pipeline.pass(),
         self.queue,
         &self.frame_counter,
         &self.resized,
-        self.res,
+        &self.res,
         &push,
         frame.sprites,
         frame.lights,

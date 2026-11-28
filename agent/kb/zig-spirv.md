@@ -29,7 +29,8 @@ khronos validation layer on an rtx 3070 ti, 2026-11-28.
 - Building a packed struct from runtime values (`@bitCast(Quad{ .flip = runtime_bool })`)
   emits a mistyped `OpStore ... Aligned 1`. Build the word with shifts (`layout.put`).
 - `@intCast` between `i32` and `u32` (debug safety check branch) emits a mistyped
-  `OpStore ... Aligned 4`. Use `@bitCast` once the range is checked.
+  `OpStore ... Aligned 4`. Use `@bitCast` once the range is checked. Same for
+  `@intCast(@abs(i))` to a signed type: count in the unsigned `@abs` result instead.
 - Returned `[2]u32` arrays were replaced by a packed `u32` while hunting the above; not
   confirmed to be broken.
 - Passing the push constant pointer into a function emits a mistyped `OpFunctionCall`

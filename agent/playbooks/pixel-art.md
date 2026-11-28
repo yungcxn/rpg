@@ -16,6 +16,22 @@ Sources (read 2026-11-28, distilled, not copied):
   rolls are the mirrored right roll (flip bit), so side art must be symmetric enough.
 - Catalog of what is used where: `src/game/art.zig`. New art is only live once listed there.
 
+## normals and height (`assets/normals.png`)
+
+- The build computes a normal and a height for every art pixel from each tile's silhouette:
+  distance to the nearest clear pixel of the tile, capped at 3, is the height; the normal
+  points down that slope. Fully opaque tiles (ground) are flat with height 0.
+- Paint `assets/normals.png` (same size and layout as the sheet) to override pixels:
+  rgb is a normal map color ((n + 1) / 2 * 255, x right, y down, z toward the viewer; flat
+  is 128 128 255), alpha sets the height (85 = 1, 170 = 2, 255 = 3; any alpha > 0 overrides).
+  Normals snap to the 17 direction normal palette (`spirv/normals.zig`).
+- Light respects the art: light comes from the lights, the painted shading stays; normals
+  only brighten or darken a light by at most 1.6x / 0.35x. Height decides shadows: a pixel
+  is shadowed when a taller pixel lies between it and a light (up to 12 art px).
+- Glow: cells marked `glowing` in `src/game/art.zig` shine in the colors of
+  `palette.glowing`; ramps for palette lock lighting are in `palette.ramps`.
+- Check with the live tests: `tests/live/light_fx.txt` and `look.txt`.
+
 ## procedure
 
 1. Plan: cells to use (free cells, row/col), frame count, timing, which existing sprite to

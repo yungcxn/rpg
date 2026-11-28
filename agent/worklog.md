@@ -217,3 +217,33 @@ why:
 open:
 - [ ] decide whether lighting and palette snap move to a post pass (only if scenes get
   heavy overdraw)
+
+## 2026-11-28 deferred lighting: normals, art grid light, shadows, emissive, ramps
+
+done:
+- decisions (user): computed normals with painted overrides, light per art pixel with
+  smooth positions, emissive pixels, light shadows, ramp lighting with the proposed table,
+  deferred 2-pass renderer for shadows
+- scene pass writes albedo (rgba8) and gbuf (rgba16: palette index, normal, height,
+  emissive, lit, exact art pixel center); gbuf written via 0/1 alpha blending (no discard)
+- light pass per screen pixel: ambient + lights evaluated at the art pixel center, normals
+  scale each light (0.35..1.6), stepped shadow rays through the height buffer (12 art px),
+  emissive floor, palette lock = ramp steps (`palette.ramps`), freeblend = multiply
+- build tool: material texels (normal | height << 5) from tile silhouettes (chebyshev
+  distance), `assets/normals.png` overrides (empty to start); normal palette of 17
+  directions shared by tool and shader (`spirv/normals.zig`)
+- water sparkles per art pixel; sunflowers and water glow in sand, orange, snow
+- `fx shadows|normals on|off`, probe `dcenter=`; `tests/live/light_fx.txt` proves both
+  effects change and darken the frame, in both modes
+- found by tests and fixed: lock albedo blended off the palette outside the map (now crisp),
+  ramp loop miscompile, lantern brightened daylight via ramp up (light capped at 1)
+- perf: 1440p stress 13.3 -> 3.3 ms (lock), 9.0 -> 5.5 ms (freeblend)
+why:
+- gbuf through blending: the spir-v backend cannot emit discard
+- light capped at 1 before ramps: lights matter against darkness, noon looks like the art
+open:
+- [ ] taste check by the user: night darkness (ramp thresholds), normal strength, shadow
+  length (constants at the top of `spirv/light_fragment.zig`)
+- [ ] paint first overrides into `assets/normals.png` where computed normals look wrong
+- [x] lighting and the palette snap run once per pixel now (the deferred light pass)
+- [x] re-measured at load with the deferred renderer (numbers above, `kb/perf.md`)
