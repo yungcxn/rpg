@@ -33,18 +33,20 @@ pub const Input = struct {
     roll: bool = false,
 };
 
-// top left of the sprite in world pixels
+// top left of the sprite in world pixels, now and one tick ago (drawing blends the two)
 pos: [2]f32,
+prev_pos: [2]f32,
 dir: Dir = .down,
 mode: Mode = .idle,
 mode_ticks: u32 = 0,
 roll_vel: [2]f32 = .{ 0, 0 },
 
 pub fn init(pos: [2]f32) Player {
-    return .{ .pos = pos };
+    return .{ .pos = pos, .prev_pos = pos };
 }
 
 pub fn update(self: *Player, in: Input, world: *const World) void {
+    self.prev_pos = self.pos;
     if (self.mode == .roll) {
         self.move(self.roll_vel, world);
         self.mode_ticks += 1;
@@ -152,7 +154,20 @@ pub fn frame(self: *const Player) u32 {
 }
 
 pub fn sprite(self: *const Player) art.Sprite {
-    return art.sprite(self.pos[0], self.pos[1], art.strip_cell(self.strip(), self.frame()), 1, 2);
+    return self.sprite_at(1);
+}
+
+// the sprite `t` of the way from the last tick's position to this one's (0..1)
+pub fn sprite_at(self: *const Player, t: f32) art.Sprite {
+    const x = self.prev_pos[0] + (self.pos[0] - self.prev_pos[0]) * t;
+    const y = self.prev_pos[1] + (self.pos[1] - self.prev_pos[1]) * t;
+    return art.sprite(x, y, art.strip_cell(self.strip(), self.frame()), 1, 2);
+}
+
+// jumps (teleports) are not blended
+pub fn place(self: *Player, pos: [2]f32) void {
+    self.pos = pos;
+    self.prev_pos = pos;
 }
 
 const overworld = &@import("world.zig").overworld;
@@ -212,4 +227,20 @@ test "walk animation cycles six frames" {
         seen[p.frame()] = true;
     }
     for (seen) |s| try std.testing.expect(s);
+}
+
+test "drawn between ticks: even steps on a 180 hz display, no blend across a jump" {
+    const t = std.testing;
+    var p = Player.init(overworld.spawn);
+    var last: ?f32 = null;
+    for (0..10) |_| {
+        p.update(.{ .x = 1 }, overworld);
+        for (0..3) |k| {
+            const x = p.sprite_at(@as(f32, @floatFromInt(k)) / 3).x;
+            if (last) |l| try t.expectApproxEqAbs(@as(f32, walk_speed) / 3, x - l, 1e-4);
+            last = x;
+        }
+    }
+    p.place(.{ 10, 20 });
+    try t.expectEqual(@as(f32, 10), p.sprite_at(0).x);
 }

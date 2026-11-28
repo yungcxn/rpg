@@ -7,6 +7,7 @@
 //   pause | resume        stop or continue free running ticks
 //   tp <tx> <ty>          move the player to a tile
 //   clock <hour>          set the time of day, 0 to 24
+//   give <item> [n]       put an item into the inventory (lantern apple), key items in hand
 //   stress <sprites> <lights>  extra render load spread over the view (perf tests)
 //   fx <shadows|normals|sun|clouds|wind> <on|off>  switch a light effect, for comparing frames
 //   probe                 stats of the next rendered frame (live game only): palette %,
@@ -19,9 +20,10 @@ const input = @import("input.zig");
 const Game = @import("Game.zig");
 const art = @import("art.zig");
 const scene = @import("scene.zig");
+const items = @import("items.zig");
 
 pub const help = "cmds: state hold release tap step pause resume tp clock stress fx probe " ++
-    "expect quit; " ++
+    "give expect quit; " ++
     "actions: up down left right run roll interact";
 
 pub const View = struct { cam: [2]f32, view: [2]f32 };
@@ -71,12 +73,13 @@ pub const Control = struct {
         const dcenter = if (self.last_center) |last| center - last else 0;
         self.last_center = center;
         const line = fmt(&self.probe_buf, "probe palette={d:.2} luma={d:.3} center={d:.3} " ++
-            "edge={d:.3} diff={d:.2} dcenter={d:.3} gpu_ms={d:.3}", .{
+            "edge={d:.3} diff={d:.2} flicker={d:.3} dcenter={d:.3} gpu_ms={d:.3}", .{
             stats.palette,
             stats.luma,
             center,
             stats.edge,
             stats.diff,
+            stats.flicker,
             dcenter,
             gpu_ms,
         });
@@ -141,6 +144,13 @@ pub const Control = struct {
             game.set_hour(h);
             return "ok";
         }
+        if (eql(cmd, "give")) {
+            const name = it.next() orelse "";
+            const item = std.meta.stringToEnum(items.Item, name) orelse return "err no such item";
+            const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
+            if (!game.inventory.add(item, n)) return "err the bag is full";
+            return "ok";
+        }
         if (eql(cmd, "stress")) {
             const sprites = std.fmt.parseInt(u32, it.next() orelse "", 10) catch
                 return "err bad sprite count";
@@ -186,7 +196,8 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
     const s = p.sprite();
     const feet = [2]f32{ s.x + art.tile_px / 2, s.y + art.tile_px * 1.5 };
     return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
-        "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d} talk={d}", .{
+        "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d} talk={d} " ++
+        "hand={s} bag={d}", .{
         game.tick,
         game.hour(),
         p.pos[0],
@@ -203,6 +214,8 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         @intFromBool(c.paused),
         c.held.bits.mask,
         if (game.talk) |t| @as(i32, t.page) else -1,
+        if (game.inventory.held) |h| @tagName(h) else "-",
+        game.inventory.len,
     });
 }
 
@@ -281,7 +294,14 @@ test "commands drive the sim" {
     try t.expect(std.mem.startsWith(u8, c.command("expect hp=3", &g, v, &buf).?, "err"));
     try t.expect(c.command("probe", &g, v, &buf) == null);
     try t.expect(c.busy());
-    const stats = .{ .palette = 100.0, .luma = 0.5, .center = 0.6, .edge = 0.2, .diff = 1.0 };
+    const stats = .{
+        .palette = 100.0,
+        .luma = 0.5,
+        .center = 0.6,
+        .edge = 0.2,
+        .diff = 1.0,
+        .flicker = 0.0,
+    };
     try t.expect(std.mem.startsWith(u8, c.probed(stats, 0.25), "probe palette=100.00"));
     try t.expect(!c.busy());
     const check = "expect palette=100.00 center>0.5 gpu_ms<1";

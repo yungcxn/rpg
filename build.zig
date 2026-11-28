@@ -71,7 +71,11 @@ pub fn build(b: *std.Build) void {
     sim.addAnonymousImport("material", .{ .root_source_file = material_bin });
 
     const exe = b.addExecutable(.{ .name = name, .root_module = game });
-    b.installArtifact(exe);
+    // the game binary lands in the repo root as ./rpg, not in zig-out/bin
+    const root_dir: std.Build.InstallDir = .{ .custom = ".." };
+    b.getInstallStep().dependOn(&b.addInstallArtifact(exe, .{
+        .dest_dir = .{ .override = root_dir },
+    }).step);
 
     const run_exe = b.addRunArtifact(exe);
     run_exe.addPassthruArgs();
@@ -107,6 +111,7 @@ pub fn build(b: *std.Build) void {
             .{ .name = "palette", .module = palette },
         },
     });
+    px_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
     const run_px = b.addRunArtifact(b.addExecutable(.{ .name = "px", .root_module = px_mod }));
     run_px.setCwd(b.path("."));
     run_px.addPassthruArgs();

@@ -3,15 +3,13 @@
 const L = @import("layout.zig");
 const fetch = @import("fetch.zig");
 const pc = @import("push.zig").pc;
+const wind = @import("wind.zig");
 
 pub const sheet = @extern(*addrspace(.constant) fetch.Image, .{
     .name = "sheet",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_sheet } },
 });
 
-const ticks_per_second = 60.0;
-// wind: a lean past this tips a row one art pixel
-const lean_tip = 0.45;
 pub const outside: u32 = 0xffff_ffff;
 
 pub fn sheet_index(x: u32, y: u32) u32 {
@@ -19,19 +17,14 @@ pub fn sheet_index(x: u32, y: u32) u32 {
     return t >> @intCast((x & 7) * 4) & 15;
 }
 
-// wind strength -1..1 at a world spot: gusts roll across the map
 pub fn gust(wx: f32, wy: f32) f32 {
-    const t = @as(f32, @floatFromInt(pc.time)) / ticks_per_second;
-    return @sin(t * 1.7 - wx * 0.045 - wy * 0.02) * 0.65 + @sin(t * 0.53 + wx * 0.013) * 0.35;
+    return wind.gust(pc.time, wx, wy);
 }
 
-// whole art pixels a row leans: `up` is 0 at the base, 1 at the top
+// whole art pixels a row leans now (0 with wind off)
 pub fn lean(g: f32, up: f32) i32 {
     if (pc.flags & L.flag_no_wind != 0) return 0;
-    const l = g * up;
-    if (l > lean_tip) return 1;
-    if (l < -lean_tip) return -1;
-    return 0;
+    return wind.lean(g, up);
 }
 
 // sheet pixel (x | y << 16) shown at quad pixel x, y after wind and flip, or `outside`
@@ -41,7 +34,8 @@ pub fn sheet_pos(x_in: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) 
     var x = x_in;
     if (L.get(L.Quad, "sway", quad) != 0) {
         const up = @as(f32, @floatFromInt(h - y)) / @as(f32, @floatFromInt(h));
-        x -= lean(gust(base[0], base[1]), up);
+        // per column, so a gust rolls through a tuft instead of moving it in lock step
+        x -= lean(gust(base[0] + @as(f32, @floatFromInt(x_in)), base[1]), up);
     }
     if (x < 0 or y < 0 or x >= w or y >= h) return outside;
     const sx = if (L.get(L.Quad, "flip", quad) != 0) w - 1 - x else x;

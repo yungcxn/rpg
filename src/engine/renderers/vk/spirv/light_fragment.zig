@@ -10,6 +10,7 @@ const fetch = @import("fetch.zig");
 const gbuf = @import("gbuf.zig");
 const normals = @import("normals.zig");
 const pc = @import("push.zig").pc;
+const sun = @import("sun.zig");
 
 const albedo = @extern(*addrspace(.constant) fetch.ImageF, .{
     .name = "albedo",
@@ -44,9 +45,6 @@ const facing_max = 1.6;
 const shadow_len = 12;
 const shadow_keep = 0.3;
 const holder_half: @Vector(2, f32) = .{ 8.0, 17.0 };
-// a pixel is in the sun's shadow when something higher than itself by this much throws
-// shadow onto its ground point (keeps sprites from shading themselves row by row)
-const sun_self = 1.5;
 const sun_facing_min = 0.2;
 // clouds: noise cells in art px, drift in art px per second, cover above the threshold
 const cloud_cell = 96.0;
@@ -55,6 +53,12 @@ const cloud_cover = 0.66;
 const ticks_per_second = 60.0;
 // light band edges on the ground get a 2x2 ordered dither of this size
 const band_dither = 0.05;
+// warm lights (red over blue: lantern, glows) turn the colors they light toward their warm
+// counterparts, dithered 4x4: up to half the pixels where a warm light is at full strength,
+// fewer toward its edge, so the base and the warm color blend
+const warm_max = 0.5;
+// 4x4 bayer thresholds 0..15, 4 bits each, rows 0-1 and 2-3
+const bayer4 = [2]u32{ 0x6E4C_A280, 0x5D7F_91B3 };
 // light level (luma, capped at 1: light only matters against darkness) to ramp steps
 const ramp_keep_at = 0.75;
 const ramp_down1_at = 0.45;
@@ -82,7 +86,7 @@ fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32)
     const ux = dx / dist;
     const uy = dy / dist;
     const right = pc.viewport_x + pc.view[0] * pc.scale;
-    const bottom = pc.view[1] * pc.scale;
+    const bottom = pc.viewport_y + pc.view[1] * pc.scale;
     var s: u32 = 1;
     while (s <= steps) : (s += 1) {
         const k: f32 = @floatFromInt(s);
@@ -92,8 +96,8 @@ fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32)
             @abs(wy - (from[1] + dy)) < holder_half[1];
         if (in_holder) return false;
         const sx = pc.viewport_x + (wx - pc.cam[0]) * pc.scale;
-        const sy = (wy - pc.cam[1]) * pc.scale;
-        if (sx < pc.viewport_x or sy < 0 or sx >= right or sy >= bottom) return false;
+        const sy = pc.viewport_y + (wy - pc.cam[1]) * pc.scale;
+        if (sx < pc.viewport_x or sy < pc.viewport_y or sx >= right or sy >= bottom) return false;
         const t = fetch.texel_f(surface, .{ @intFromFloat(sx), @intFromFloat(sy) });
         if (t[3] > 0.5 and height_of(t) > own_height) return true;
     }
@@ -101,7 +105,10 @@ fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32)
 }
 
 fn world_at(sx: f32, sy: f32) @Vector(2, f32) {
-    return .{ pc.cam[0] + (sx - pc.viewport_x) / pc.scale, pc.cam[1] + sy / pc.scale };
+    return .{
+        pc.cam[0] + (sx - pc.viewport_x) / pc.scale,
+        pc.cam[1] + (sy - pc.viewport_y) / pc.scale,
+    };
 }
 
 // the art pixel at world center `p`, `lift` px above its feet: its ground point moved along
@@ -109,11 +116,12 @@ fn world_at(sx: f32, sy: f32) @Vector(2, f32) {
 // when the shadow map holds a higher caster point there
 fn sun_shadowed(p: @Vector(2, f32), lift: f32) bool {
     const o = L.shadow_origin(pc.cam);
-    const tx = @floor(p[0] + lift * pc.sun_shadow[0] - o[0]);
-    const ty = @floor(p[1] + lift + lift * pc.sun_shadow[1] - o[1]);
+    const g = sun.looked_up(.{ p[0], p[1] }, lift, pc.sun_shadow);
+    const tx = @floor(g[0] - o[0]);
+    const ty = @floor(g[1] - o[1]);
     if (tx < 0 or ty < 0 or tx >= L.shadow_w or ty >= L.shadow_h) return false;
     const t = fetch.texel_f(shadow_map, .{ @intFromFloat(tx), @intFromFloat(ty) });
-    return t[0] * L.shadow_scale > lift + sun_self;
+    return sun.shadowed(t[0], lift, p[1] - 0.5 + lift);
 }
 
 // 0..1 per lattice point; integer mixing, a sin hash loses precision on gpus
@@ -158,9 +166,7 @@ fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32) Rgb {
     if (cloud_open(p) == 0) return @splat(0.0);
     const shadows = pc.flags & L.flag_no_shadows == 0;
     if (shadows and sun_shadowed(p, lift)) return @splat(0.0);
-    // toward the sun: against the shadow on screen, up out of the image plane (z = 1), so
-    // a flat surface gets exactly 1
-    const lambert = n[2] - n[0] * pc.sun_shadow[0] - n[1] * (pc.sun_shadow[1] + 1.0);
+    const lambert = sun.facing(n, pc.sun_shadow);
     const facing = if (pc.flags & L.flag_no_normals != 0)
         1.0
     else
@@ -197,6 +203,36 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32) Rgb {
         }
     }
     return sum;
+}
+
+// strength of the warm point lights at p, 0..1 (no shadows: a soft bounce)
+fn warm_strength(p: @Vector(2, f32)) f32 {
+    var sum: f32 = 0;
+    var i: u32 = 0;
+    while (i < pc.light_count) : (i += 1) {
+        const l = lights.items[i];
+        if (l.color >> 16 & 255 <= l.color & 255) continue;
+        const dx = l.x - p[0];
+        const dy = l.y - p[1];
+        const d2 = dx * dx + dy * dy;
+        const r2 = l.radius * l.radius;
+        if (d2 < r2) sum += (1.0 - d2 / r2) * (1.0 - d2 / r2) * luma(rgb_of(l.color));
+    }
+    return std.math.clamp(sum, 0.0, 1.0);
+}
+
+// 0..1 ordered dither threshold of the art pixel at p
+fn bayer4_at(p: @Vector(2, f32)) f32 {
+    const x: u32 = @intFromFloat(@mod(@floor(p[0]), 4.0));
+    const y: u32 = @intFromFloat(@mod(@floor(p[1]), 4.0));
+    const i = (y & 1) * 4 + x;
+    const v = bayer4[y >> 1] >> @intCast(i * 4) & 15;
+    return (@as(f32, @floatFromInt(v)) + 0.5) / 16.0;
+}
+
+fn warm_of(index: u32) u32 {
+    const w = if (index < 8) lights.warm.lo else lights.warm.hi;
+    return w >> @intCast(index % 8 * 4) & 15;
 }
 
 // -1.5..1.5 in quarters by art pixel parity, so band edges stipple on the ground
@@ -243,7 +279,9 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             var light = light_at(p, normal, gbuf.get("height", bits), lift);
             if (gbuf.get("emissive", bits) != 0) light = @max(light, @as(Rgb, @splat(1.0)));
             const dither = if (lift == 0) bayer2(p) * band_dither else 0.0;
-            rgb = rgb_of(pc.palette[ramp(index, ramp_steps(luma(light) + dither))]);
+            var lit = ramp(index, ramp_steps(luma(light) + dither));
+            if (warm_strength(p) * warm_max > bayer4_at(p)) lit = warm_of(lit);
+            rgb = rgb_of(pc.palette[lit]);
         }
     }
     out_color.* = .{ rgb[0], rgb[1], rgb[2], 1.0 };

@@ -5,22 +5,50 @@ const world_mod = @import("world.zig");
 const Game = @import("Game.zig");
 const lighting = @import("lighting.zig");
 const dialogue = @import("dialogue.zig");
+const items = @import("items.zig");
+const Dir = art.Dir;
 
 const tile_px = art.tile_px;
 const hearts = 3;
 const hud_margin = 4;
-const max_dynamic = 16;
-// dialogue box in tiles, centered at the bottom of the view, narrower in narrow views (text
-// rows longer than the box get cut); text inset in art px
-const box_cols = 14;
-const box_min_cols = 3;
+const max_dynamic = 8 + world_mod.max_pickups;
+// the lantern in hand: top left of its cell from the player's top left per facing; down,
+// right and left draw it in front (its cell bottom below the player's feet), up behind
+const hand = std.enums.EnumArray(Dir, [2]f32).init(.{
+    .down = .{ 12, 17 },
+    .up = .{ 1, 15 },
+    .right = .{ 9, 17 },
+    .left = .{ 1, 17 },
+});
+// the flame inside the held lantern cell
+const flame = [2]f32{ 3, 4 };
+// the bag: a box of tiles centered in the view, a slot per key item and bag stack
+const bag_box_cols = 11;
+const bag_box_rows = 5;
+const slot_gap = 18;
+// dialogue box in tiles, centered at the bottom of the view; text inset in art px. the
+// name plate peeks out above its top left, the arrow blinks when the next page waits
+const box_cols = 13;
 const box_rows = 3;
 const box_margin = 6;
 const text_inset = 8;
+const plate_peek = 12;
+const plate_inset = 6;
+const plate_max_cols = 6;
+const arrow_blink_ticks = 20;
+// the narrowest view (4:3 at 180 px, `engine.Renderer.Config.min_aspect`)
+const min_view_w = 240;
+comptime {
+    const text_w = dialogue.cols * art.font.advance + 2 * text_inset;
+    if (box_cols * tile_px < text_w) @compileError("dialogue box narrower than its text");
+    if (box_cols * tile_px + 2 * box_margin > min_view_w) @compileError("box wider than a view");
+}
 // the "press E" bubble sits just above the princess's head
 const bubble_dy = 4;
-// screen sprites drawn last: hearts, the box, its text
-const max_ui = hearts + box_cols * box_rows + dialogue.cols * dialogue.rows;
+// screen sprites drawn last: hearts, the name plate and name, the box, its text, the arrow
+const max_ui = hearts + 2 + 2 * plate_max_cols + box_cols * box_rows +
+    dialogue.cols * dialogue.rows + 1 + bag_box_cols * bag_box_rows +
+    3 * (std.enums.values(items.Item).len + items.bag_slots) + 8;
 
 // extra render load for performance tests, spread over the view; not part of the world
 pub const Stress = struct {
@@ -45,7 +73,7 @@ pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
 }
 
 pub fn focus(game: *const Game) [2]f32 {
-    const p = game.player.sprite();
+    const p = game.player.sprite_at(game.draw_t);
     return .{ p.x + tile_px / 2, p.y + tile_px };
 }
 
@@ -85,8 +113,20 @@ pub fn sprites(
 ) []art.Sprite {
     var dyn: [max_dynamic]art.Sprite = undefined;
     var n_dyn: usize = 0;
-    dyn[n_dyn] = game.player.sprite();
+    const me = game.player.sprite_at(game.draw_t);
+    dyn[n_dyn] = me;
     n_dyn += 1;
+    if (held_lantern(game, me)) |s| {
+        dyn[n_dyn] = s;
+        n_dyn += 1;
+    }
+    for (game.world.pickup_pos, game.world.pickup_item, 0..) |p, it, i| {
+        if (game.taken.isSet(i)) continue;
+        const s = art.sprite(p[0], p[1], items.info.get(it).icon, 1, 1);
+        if (!casts_in(s, cam, view)) continue;
+        dyn[n_dyn] = s;
+        n_dyn += 1;
+    }
     const pr = game.world.princess;
     dyn[n_dyn] = art.sprite(pr[0], pr[1], art.princess.get(princess_facing(game)), 1, 2);
     n_dyn += 1;
@@ -99,9 +139,16 @@ pub fn sprites(
     const room = out.len - max_ui;
     var n: usize = 0;
     var d: usize = 0;
+    // flat sprites lie on the ground: under everything standing
     for (game.world.props) |prop| {
         if (n == room) break;
-        if (!casts_in(prop, cam, view)) continue;
+        if (!is_flat(prop) or !casts_in(prop, cam, view)) continue;
+        out[n] = prop;
+        n += 1;
+    }
+    for (game.world.props) |prop| {
+        if (n == room) break;
+        if (is_flat(prop) or !casts_in(prop, cam, view)) continue;
         while (d < n_dyn and n < room and world_mod.bottom(dyn[d]) <= world_mod.bottom(prop)) {
             out[n] = dyn[d];
             n += 1;
@@ -130,41 +177,117 @@ pub fn sprites(
         out[n] = art.hud(x, hud_margin, art.heart_full);
         n += 1;
     }
-    if (game.talk) |t| n += talk_box(out[n..], t.text(), view);
+    const slot_x: f32 = @floatFromInt(hud_margin + hearts * (tile_px + 2) + 4);
+    n += slot(out[n..], slot_x, hud_margin, game.inventory.held, 0);
+    if (game.bag_open) n += bag(out[n..], game, view);
+    if (game.talk) |t| n += talk_box(out[n..], t, view, game.tick);
     return out[0..n];
 }
 
-// the dialogue box and one page of text as screen sprites, returns the count
-fn talk_box(out: []art.Sprite, text: []const u8, view: [2]f32) usize {
-    const fit: usize = @intFromFloat(@max(view[0] - 2 * box_margin, 0) / tile_px);
-    const cols = std.math.clamp(fit, box_min_cols, box_cols);
-    const box_w: f32 = @floatFromInt(cols * tile_px);
-    const x0 = @floor((view[0] - box_w) / 2);
-    const text_end = x0 + box_w - text_inset;
-    const y0 = view[1] - box_rows * tile_px - box_margin;
+// the held lantern as a world sprite at the player's hand (not while rolling)
+fn held_lantern(game: *const Game, me: art.Sprite) ?art.Sprite {
+    if (game.inventory.held != .lantern or game.player.mode == .roll) return null;
+    const o = hand.get(game.player.dir);
+    return art.sprite(me.x + o[0], me.y + o[1], art.items.lantern_held, 1, 1);
+}
+
+// a slot frame with an item icon and, above 1, a count; screen sprites, returns the count
+fn slot(out: []art.Sprite, x: f32, y: f32, it: ?items.Item, count: u8) usize {
+    out[0] = art.hud(x, y, art.items.slot);
+    var n: usize = 1;
+    const i = it orelse return n;
+    out[n] = art.hud(x, y, items.info.get(i).icon);
+    n += 1;
+    if (count > 1) {
+        const digits = [1]u8{'0' + @as(u8, @min(count, 9))};
+        n += text_at(out[n..], &digits, x + tile_px - art.font.advance, y + tile_px - 7);
+    }
+    return n;
+}
+
+// the open bag: a box with the key items in the top row (the held one first) and the
+// consumable stacks below
+fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+    const w: f32 = bag_box_cols * tile_px;
+    const hgt: f32 = bag_box_rows * tile_px;
+    const x0 = @floor((view[0] - w) / 2);
+    const y0 = @floor((view[1] - hgt) / 2);
     var n: usize = 0;
-    for (0..box_rows) |r| for (0..cols) |c| {
-        const row: usize = if (r == 0) 0 else if (r == box_rows - 1) 2 else 1;
-        const col: usize = if (c == 0) 0 else if (c == cols - 1) 2 else 1;
+    for (0..bag_box_rows) |r| for (0..bag_box_cols) |c| {
+        const row: usize = if (r == 0) 0 else if (r == bag_box_rows - 1) 2 else 1;
+        const col: usize = if (c == 0) 0 else if (c == bag_box_cols - 1) 2 else 1;
         const x = x0 + @as(f32, @floatFromInt(c * tile_px));
         const y = y0 + @as(f32, @floatFromInt(r * tile_px));
         out[n] = art.hud(x, y, art.box[row][col]);
         n += 1;
     };
+    n += text_at(out[n..], "ITEMS", x0 + text_inset, y0 + text_inset);
+    const inv = &game.inventory;
+    var k: usize = 0;
+    for (std.enums.values(items.Item)) |it| {
+        if (items.info.get(it).kind != .key or !inv.keys.contains(it)) continue;
+        const x = x0 + text_inset + @as(f32, @floatFromInt(k * slot_gap));
+        n += slot(out[n..], x, y0 + 20, it, 0);
+        k += 1;
+    }
+    for (inv.item[0..inv.len], inv.count[0..inv.len], 0..) |it, c, i| {
+        const x = x0 + text_inset + @as(f32, @floatFromInt(i * slot_gap));
+        n += slot(out[n..], x, y0 + 42, it, c);
+    }
+    return n;
+}
+
+// the dialogue: name plate, box, the page typed so far, the blinking arrow once it is done
+// and more follows; screen sprites, returns the count
+fn talk_box(out: []art.Sprite, t: Game.Talk, view: [2]f32, tick: u32) usize {
+    const box_w: f32 = box_cols * tile_px;
+    const x0 = @floor((view[0] - box_w) / 2);
+    const y0 = view[1] - box_rows * tile_px - box_margin;
+    var n: usize = 0;
+    // plate first: the box covers its lower part
+    const name_w = t.speech.who.len * art.font.advance + 2 * plate_inset;
+    const plate_cols = @min((name_w + tile_px - 1) / tile_px, plate_max_cols);
+    for (0..plate_cols) |c| {
+        const col: usize = if (c == 0) 0 else if (c == plate_cols - 1) 2 else 1;
+        const x = x0 + text_inset + @as(f32, @floatFromInt(c * tile_px));
+        out[n] = art.hud(x, y0 - plate_peek, art.box[0][col]);
+        n += 1;
+    }
+    n += text_at(out[n..], t.speech.who, x0 + text_inset + plate_inset, y0 - plate_peek + 3);
+    for (0..box_rows) |r| for (0..box_cols) |c| {
+        const row: usize = if (r == 0) 0 else if (r == box_rows - 1) 2 else 1;
+        const col: usize = if (c == 0) 0 else if (c == box_cols - 1) 2 else 1;
+        const x = x0 + @as(f32, @floatFromInt(c * tile_px));
+        const y = y0 + @as(f32, @floatFromInt(r * tile_px));
+        out[n] = art.hud(x, y, art.box[row][col]);
+        n += 1;
+    };
+    n += text_at(out[n..], t.text(), x0 + text_inset, y0 + text_inset);
+    if (t.done() and !t.last_page() and tick / arrow_blink_ticks % 2 == 0) {
+        const x = x0 + box_w - text_inset - art.font.advance;
+        out[n] = art.hud(x, y0 + box_rows * tile_px - text_inset - 2, art.next_arrow);
+        n += 1;
+    }
+    return n;
+}
+
+// glyph sprites of text (rows split by '\n') with its top left at x, y; returns the count
+fn text_at(out: []art.Sprite, text: []const u8, x: f32, y: f32) usize {
+    var n: usize = 0;
     var rows = std.mem.splitScalar(u8, text, '\n');
     var r: usize = 0;
     while (rows.next()) |line| : (r += 1) for (line, 0..) |ch, c| {
         const g = art.glyph(ch) orelse continue;
-        const x = x0 + text_inset + @as(f32, @floatFromInt(c * art.font.advance));
-        if (x + art.font.advance > text_end) break;
-        const y = y0 + text_inset + @as(f32, @floatFromInt(r * art.font.line));
-        out[n] = art.hud(x, y, g);
+        const gx = x + @as(f32, @floatFromInt(c * art.font.advance));
+        const gy = y + @as(f32, @floatFromInt(r * art.font.line));
+        out[n] = art.hud(gx, gy, g);
         n += 1;
     };
     return n;
 }
 
-// the player's lantern first, then glows of visible sunflowers, up to `out.len`
+// the held light first (the lantern in hand), then glows of visible sunflowers, up to
+// `out.len`
 pub fn lights(
     out: []art.Light,
     game: *const Game,
@@ -173,14 +296,17 @@ pub fn lights(
     stress: Stress,
 ) []art.Light {
     if (out.len == 0) return out[0..0];
-    const f = focus(game);
-    out[0] = .{
-        .x = f[0],
-        .y = f[1],
-        .radius = lighting.lantern.radius,
-        .color = lighting.lantern.color_at(game.hour()),
-    };
-    var n: usize = 1;
+    var n: usize = 0;
+    const me = game.player.sprite_at(game.draw_t);
+    if (game.inventory.light()) |l| {
+        const at = if (held_lantern(game, me)) |s|
+            [2]f32{ s.x + flame[0], s.y + flame[1] }
+        else
+            focus(game);
+        const color = lighting.by_night(l.color, game.hour());
+        out[0] = .{ .x = at[0], .y = at[1], .radius = l.radius, .color = color };
+        n = 1;
+    }
     for (game.world.props) |prop| {
         if (n == out.len) break;
         if (prop.cell != art.props.sunflower or !visible(prop, cam, view)) continue;
@@ -188,7 +314,7 @@ pub fn lights(
             .x = prop.x + tile_px / 2,
             .y = prop.y + tile_px / 2,
             .radius = lighting.sunflower_glow.radius,
-            .color = lighting.sunflower_glow.color,
+            .color = lighting.by_night(lighting.sunflower_glow.color, game.hour()),
         };
         n += 1;
     }
@@ -207,30 +333,39 @@ pub fn lights(
     return out[0..n];
 }
 
+fn is_flat(s: art.Sprite) bool {
+    return @as(art.Size, @bitCast(s.size)).flat;
+}
+
 fn by_bottom(_: void, a: art.Sprite, b: art.Sprite) bool {
     return world_mod.bottom(a) < world_mod.bottom(b);
 }
 
-test "lights: lantern first, only visible sunflowers" {
-    const g = Game.init(&world_mod.overworld);
+test "lights: the lantern only while held, first; only visible sunflowers" {
+    var g = Game.init(&world_mod.overworld);
     var buf: [art.max_lights]art.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera(focus(&g), view);
+    const without = lights(&buf, &g, cam, view, .{}).len;
+    _ = g.inventory.add(.lantern, 1);
     const ls = lights(&buf, &g, cam, view, .{});
-    try std.testing.expectEqual(@as(f32, lighting.lantern.radius), ls[0].radius);
+    try std.testing.expectEqual(without + 1, ls.len);
+    try std.testing.expectEqual(items.info.get(.lantern).light.?.radius, ls[0].radius);
     // the sunflowers at tiles 36..38, 26..27 are near the spawn
     try std.testing.expect(ls.len >= 4);
     for (ls[1..]) |l| {
         const on_screen = l.x > cam[0] - tile_px and l.x < cam[0] + view[0] + tile_px;
         try std.testing.expect(on_screen);
     }
+    g.inventory.cycle_held();
+    try std.testing.expectEqual(without, lights(&buf, &g, cam, view, .{}).len);
 }
 
 test "stress adds sprites before the hud and lights up to the cap" {
     const g = Game.init(&world_mod.overworld);
     const view = [2]f32{ 427, 180 };
     const cam = camera(focus(&g), view);
-    var sbuf: [256]art.Sprite = undefined;
+    var sbuf: [2048]art.Sprite = undefined;
     const plain = sprites(&sbuf, &g, cam, view, .{}).len;
     const loaded = sprites(&sbuf, &g, cam, view, .{ .sprites = 100 });
     try std.testing.expectEqual(plain + 100, loaded.len);
@@ -241,30 +376,32 @@ test "stress adds sprites before the hud and lights up to the cap" {
     try std.testing.expectEqual(art.max_lights, many.len);
 }
 
-test "talking shows a box with the page's glyphs after the hearts" {
+test "talking: every glyph of the page, plate and name inside the narrowest view" {
     var g = Game.init(&world_mod.overworld);
-    g.talk = .{ .pages = &dialogue.princess };
-    var buf: [256]art.Sprite = undefined;
-    const view = [2]f32{ 427, 180 };
+    g.talk = .{ .speech = &dialogue.princess, .ticks = 10_000 };
+    var buf: [2048]art.Sprite = undefined;
+    const view = [2]f32{ min_view_w, 180 };
     const list = sprites(&buf, &g, camera(focus(&g), view), view, .{});
-    var glyphs: usize = 0;
-    for (dialogue.princess[0]) |ch| glyphs += @intFromBool(art.glyph(ch) != null);
-    const ui = hearts + box_cols * box_rows + glyphs;
-    for (list[list.len - ui ..]) |s| try std.testing.expect(@as(art.Size, @bitCast(s.size)).screen);
-    try std.testing.expectEqual(art.box[0][0], list[list.len - ui + hearts].cell);
-    // a narrow view: the box shrinks to fit and stays on screen
-    var small: [256]art.Sprite = undefined;
-    const narrow = [2]f32{ 160, 180 };
-    for (sprites(&small, &g, camera(focus(&g), narrow), narrow, .{})) |s| {
-        const size: art.Size = @bitCast(s.size);
-        if (size.screen) try std.testing.expect(s.x >= 0 and s.x + tile_px <= narrow[0]);
+    var want: usize = 0;
+    for (dialogue.princess.pages[0] ++ dialogue.princess.who) |ch| {
+        want += @intFromBool(art.glyph(ch) != null);
     }
+    var glyphs: usize = 0;
+    for (list) |s| {
+        const size: art.Size = @bitCast(s.size);
+        if (!size.screen) continue;
+        try std.testing.expect(s.x >= 0 and s.x + art.font.advance <= view[0]);
+        try std.testing.expect(s.y >= 0 and s.y < view[1]);
+        const c: art.Cell = @bitCast(s.cell);
+        glyphs += @intFromBool(c.ty == art.font.ty);
+    }
+    try std.testing.expectEqual(want, glyphs);
 }
 
 test "props just outside the view stay in the list for their sun shadows" {
     var g = Game.init(&world_mod.overworld);
     g.teleport(56, 24);
-    var buf: [512]art.Sprite = undefined;
+    var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 329, 180 };
     const cam = camera(focus(&g), view);
     var off_screen: usize = 0;
@@ -286,9 +423,9 @@ test "camera clamps and centers" {
     try t.expectEqual((map_w - 4000) / 2, camera(.{ 0, 0 }, .{ 4000, 180 })[0]);
 }
 
-test "sprites are back to front with the hud last" {
+test "sprites: flat ground first, standing back to front, the hud last" {
     const g = Game.init(&world_mod.overworld);
-    var buf: [256]art.Sprite = undefined;
+    var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
     const list = sprites(&buf, &g, camera(focus(&g), view), view, .{});
     var world_part: usize = 0;
@@ -297,7 +434,13 @@ test "sprites are back to front with the hud last" {
         if (size.screen) break;
         world_part += 1;
     }
-    try std.testing.expectEqual(list.len - hearts, world_part);
-    for (1..world_part) |i|
+    // hearts and the empty item slot
+    try std.testing.expectEqual(list.len - hearts - 1, world_part);
+    // flat ground sprites first (the player is never behind grass), then standing ones
+    var flats: usize = 0;
+    while (flats < world_part and is_flat(list[flats])) flats += 1;
+    try std.testing.expect(flats > 0);
+    for (list[flats..world_part]) |sp| try std.testing.expect(!is_flat(sp));
+    for (flats + 1..world_part) |i|
         try std.testing.expect(world_mod.bottom(list[i - 1]) <= world_mod.bottom(list[i]));
 }

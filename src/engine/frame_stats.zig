@@ -10,6 +10,26 @@ pub const Stats = struct {
     edge: f32,
     // % of pixels that changed since the previous frame of the same size, 0 without one
     diff: f32,
+    // % of pixels that changed and changed back over the last three probed frames (a b a),
+    // compared at the same world spot (camera moves undone): jitter, crawl, toggling sway
+    // and shadows; outside the center box, where the followed player stays; 0 without two
+    // earlier frames
+    flicker: f32,
+};
+
+// an earlier frame and how far the world moved on screen since (screen px)
+pub const Earlier = struct {
+    px: []const u8,
+    shift: [2]i32 = .{ 0, 0 },
+
+    // the pixel showing the same world spot as screen pixel x, y now, if on screen then
+    fn at(e: Earlier, x: usize, y: usize, w: usize, h: usize) ?*const [4]u8 {
+        const sx = @as(isize, @intCast(x)) - e.shift[0];
+        const sy = @as(isize, @intCast(y)) - e.shift[1];
+        if (sx < 0 or sy < 0 or sx >= w or sy >= h) return null;
+        const i = (@as(usize, @intCast(sy)) * w + @as(usize, @intCast(sx))) * 4;
+        return e.px[i..][0..4];
+    }
 };
 
 // bgra pixels (vulkan B8G8R8A8), palette as 0xRRGGBB
@@ -18,10 +38,12 @@ pub fn compute(
     w: usize,
     h: usize,
     palette: *const [16]u32,
-    prev: ?[]const u8,
+    prev: ?Earlier,
+    prev2: ?Earlier,
 ) Stats {
     var on_palette: usize = 0;
     var changed: usize = 0;
+    var flickered: usize = 0;
     var luma_sum: f64 = 0;
     var center_sum: f64 = 0;
     var center_n: usize = 0;
@@ -37,9 +59,14 @@ pub fn compute(
         const px = bgra[i..][0..4];
         const rgb = @as(u32, px[2]) << 16 | @as(u32, px[1]) << 8 | px[0];
         if (std.mem.indexOfScalar(u32, palette[1..], rgb) != null) on_palette += 1;
-        if (prev) |p| if (!std.mem.eql(u8, p[i..][0..3], px[0..3])) {
-            changed += 1;
-        };
+        if (prev) |p| {
+            if (!std.mem.eql(u8, p.px[i..][0..3], px[0..3])) changed += 1;
+            const in_center = x >= cx0 and x < cx1 and y >= cy0 and y < cy1;
+            if (!in_center) if (prev2) |q| if (p.at(x, y, w, h)) |b| if (q.at(x, y, w, h)) |a| {
+                const back = std.mem.eql(u8, a[0..3], px[0..3]);
+                if (back and !std.mem.eql(u8, b[0..3], px[0..3])) flickered += 1;
+            };
+        }
         const l = luma(px);
         luma_sum += l;
         if (x >= cx0 and x < cx1 and y >= cy0 and y < cy1) {
@@ -58,6 +85,7 @@ pub fn compute(
         .center = mean(center_sum, center_n),
         .edge = mean(edge_sum, edge_n),
         .diff = @floatCast(@as(f64, @floatFromInt(changed)) * 100 / n),
+        .flicker = @floatCast(@as(f64, @floatFromInt(flickered)) * 100 / n),
     };
 }
 
@@ -83,7 +111,7 @@ test "palette share, brightness regions and diff" {
     var a: [w * h * 4]u8 = @splat(0);
     // a white center box, everything else black (both on the palette)
     for (4..6) |y| for (4..6) |x| @memset(a[(y * w + x) * 4 ..][0..3], 255);
-    const s = compute(&a, w, h, &pal, null);
+    const s = compute(&a, w, h, &pal, null, null);
     try t.expectEqual(@as(f32, 100), s.palette);
     try t.expectApproxEqAbs(@as(f32, 4.0 / 100.0), s.luma, 1e-5);
     try t.expectApproxEqAbs(@as(f32, 1), s.center, 1e-5);
@@ -92,7 +120,22 @@ test "palette share, brightness regions and diff" {
 
     var b = a;
     b[0] = 7; // one pixel off the palette and changed
-    const d = compute(&b, w, h, &pal, &a);
+    const d = compute(&b, w, h, &pal, .{ .px = &a }, null);
     try t.expectEqual(@as(f32, 99), d.palette);
     try t.expectEqual(@as(f32, 1), d.diff);
+    // a -> b -> a: the pixel flickered; a -> b -> b: it changed once
+    try t.expectEqual(@as(f32, 1), compute(&a, w, h, &pal, .{ .px = &b }, .{ .px = &a }).flicker);
+    try t.expectEqual(@as(f32, 0), compute(&b, w, h, &pal, .{ .px = &b }, .{ .px = &a }).flicker);
+    // a picture scrolling one pixel per frame does not flicker once the scroll is undone
+    var stripes: [3][w * h * 4]u8 = undefined;
+    for (&stripes, 0..) |*f, k| for (0..h) |y| for (0..w) |x| {
+        const v: u8 = if ((x + k) % 2 == 0) 255 else 0;
+        @memset(f[(y * w + x) * 4 ..][0..4], v);
+    };
+    const one_ago: Earlier = .{ .px = &stripes[1], .shift = .{ -1, 0 } };
+    const two_ago: Earlier = .{ .px = &stripes[0], .shift = .{ -2, 0 } };
+    const scrolled = compute(&stripes[2], w, h, &pal, one_ago, two_ago);
+    try t.expectEqual(@as(f32, 0), scrolled.flicker);
+    try t.expect(compute(&stripes[2], w, h, &pal, .{ .px = &stripes[1] }, .{ .px = &stripes[0] })
+        .flicker > 50);
 }

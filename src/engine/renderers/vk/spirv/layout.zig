@@ -13,12 +13,12 @@ pub const binding_albedo = 5;
 pub const binding_gbuf = 6;
 pub const binding_shadow_map = 7;
 
-// the sun's shadow map (r8 unorm, one texel per world art px from `shadow_origin` on): every
-// sprite is drawn as its silhouette projected onto the ground along the sun, turned to face
-// the sun (sprites count as round, like trees and people); a texel keeps the highest point
-// that throws shadow onto it (max blend, in art px / 255). it covers the view plus how far
-// a shadow can reach: sprites stand up to `max_lift` px, a shadow falls at most
-// `max_sun_shadow` px sideways per px of height
+// the sun's shadow map (r of rgba16 unorm, one texel per world art px from `shadow_origin`
+// on): every sprite is drawn as its silhouette projected onto the ground along the sun,
+// turned to face the sun (sprites count as round, like trees and people); a texel keeps the
+// highest point that throws shadow onto it and its sprite's feet row (max blend, `sun.key`).
+// it covers the view plus how far a shadow can reach: sprites stand up to `max_lift` px, a
+// shadow falls at most `max_sun_shadow` px sideways per px of height
 pub const max_lift = 64;
 pub const max_sun_shadow = 2.5;
 pub const shadow_margin = [2]u32{ 160, 64 };
@@ -28,11 +28,9 @@ pub const shadow_w = max_view[0] + 2 * shadow_margin[0];
 pub const shadow_h = max_view[1] + 2 * shadow_margin[1];
 // how far beyond the view a sprite may stand and still shadow the map (cpu culling)
 pub const cast_reach = [2]f32{ 2 * shadow_margin[0], 2 * shadow_margin[1] };
-pub const shadow_scale = 255.0;
 
 comptime {
     if (max_lift * max_sun_shadow > shadow_margin[0]) @compileError("shadow margin too small");
-    if (max_lift > shadow_scale) @compileError("lift does not fit the shadow map");
 }
 
 // world art px of the shadow map's top left texel: whole pixels, so texels are art pixels
@@ -56,7 +54,7 @@ pub const Cell = packed struct(u32) {
     shimmer: bool = false,
     // pixels of glowing palette colors (push `flags` glow mask) shine regardless of light
     glow: bool = false,
-    // upper rows lean with the wind by whole art pixels (grass, flowers, tree tops)
+    // upper rows of a sprite lean with the wind by whole art pixels (grass, flowers, trees)
     sway: bool = false,
     present: bool = true,
 
@@ -67,7 +65,10 @@ pub const Size = packed struct(u32) {
     w: u8 = 1,
     h: u8 = 1,
     screen: bool = false,
-    _: u15 = 0,
+    // lies flat on the ground (grass, flowers): drawn before standing sprites by the game,
+    // lit like the ground, throws only a short shadow
+    flat: bool = false,
+    _: u14 = 0,
 };
 
 // x, y in art pixels, fractional positions are drawn between art pixels
@@ -90,8 +91,28 @@ pub const Light = extern struct {
     color: u32,
 };
 
+// each palette index's warm counterpart, 4 bits each, index i in word i / 8 (16 bytes, so
+// std140 lays it out like the cpu)
+pub const Warm = extern struct {
+    lo: u32 = 0,
+    hi: u32 = 0,
+    // plain fields: an array member would need 16 byte alignment in a uniform block
+    pad_a: u32 = 0,
+    pad_b: u32 = 0,
+
+    pub fn of(table: *const [16]u4) Warm {
+        var w: Warm = .{};
+        for (table, 0..) |v, i| {
+            const word = @as(u32, v) << @intCast(i % 8 * 4);
+            if (i < 8) w.lo |= word else w.hi |= word;
+        }
+        return w;
+    }
+};
+
 pub const Lights = extern struct {
     items: [max_lights]Light,
+    warm: Warm,
 };
 
 pub const flag_no_shadows: u32 = 2;
@@ -109,7 +130,8 @@ pub const Ramp = packed struct(u8) {
 pub const ramp_shift = 24;
 
 // cam and view in art pixels, `scale` screen pixels per art pixel, the art starts at
-// screen x `viewport_x`. palette entries are 0xRRGGBB with the ramp in the top byte.
+// screen point `viewport_x`, `viewport_y`. palette entries are 0xRRGGBB with the ramp in the
+// top byte. vulkan only promises 128 bytes of push constants: this block is exactly that.
 pub const Push = extern struct {
     palette: [16]u32,
     cam: [2]f32,
@@ -126,7 +148,12 @@ pub const Push = extern struct {
     sun: u32,
     // ground offset of a shadow per art px of height (x, y), the sun shines the other way
     sun_shadow: [2]f32,
+    viewport_y: f32,
 };
+
+comptime {
+    if (@sizeOf(Push) > 128) @compileError("push constants over the 128 bytes vulkan promises");
+}
 
 // per quad data for the fragment shader: sheet origin of the quad and its kind
 pub const Quad = packed struct(u32) {
@@ -137,7 +164,8 @@ pub const Quad = packed struct(u32) {
     screen: bool = false,
     glow: bool = false,
     sway: bool = false,
-    _: u3 = 0,
+    flat: bool = false,
+    _: u2 = 0,
 };
 
 // field access on packed u32s by shifts: the spir-v backend can neither read packed fields
@@ -150,4 +178,16 @@ pub fn get(comptime T: type, comptime name: []const u8, v: u32) u32 {
 pub fn put(comptime T: type, comptime name: []const u8, v: u32) u32 {
     const bits = @bitSizeOf(@FieldType(T, name));
     return (v & ((1 << bits) - 1)) << @bitOffsetOf(T, name);
+}
+
+test "warm table packs 4 bits per index" {
+    const std = @import("std");
+    var t: [16]u4 = undefined;
+    for (&t, 0..) |*v, i| v.* = @intCast(15 - i);
+    const w = Warm.of(&t);
+    for (0..16) |i| {
+        const word = if (i < 8) w.lo else w.hi;
+        const want: u32 = 15 - @as(u32, @intCast(i));
+        try std.testing.expectEqual(want, word >> @intCast(i % 8 * 4) & 15);
+    }
 }

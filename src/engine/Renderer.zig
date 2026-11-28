@@ -39,10 +39,11 @@ pub const Config = struct {
     material: Image,
     map: Image,
     window: [2]u32 = .{ 1280, 720 },
-    // art pixels shown vertically, the height always fills the window
+    // art pixels shown vertically at most (taller windows get bars)
     view_h: u32 = 180,
-    // widest aspect shown, wider windows get side bars
+    // widest and narrowest aspect shown, other windows get bars
     max_aspect: [2]u32 = .{ 21, 9 },
+    min_aspect: [2]u32 = .{ 4, 3 },
 };
 
 pub const Frame = struct {
@@ -54,6 +55,8 @@ pub const Frame = struct {
     ramps: *const [16]Ramp,
     // palette indices that glow in glowing cells (bit i = index i)
     glow: u16 = 0,
+    // per palette index the color it takes in warm light
+    warm: *const [16]u4,
     clear_color: u4,
     sprites: []const Sprite,
     // sky light everywhere, 1 is unshaded
@@ -85,6 +88,9 @@ pub const Key = enum {
     escape,
     e,
     enter,
+    q,
+    i,
+    tab,
 };
 
 backend: BackendT,
@@ -166,40 +172,67 @@ pub fn gpu_frame_ms(self: *const @This()) f32 {
     return self.backend.gpu_frame_ms();
 }
 
-// how the art fits the window: the height fills it, the width follows up to max_aspect
+// how the art fits the window: a whole number of screen pixels per art pixel (every art
+// pixel the same size, no shimmer), the view at most `view_h` high (rounded up to fill the
+// window when that keeps at least `min_view_h` rows) and between min_aspect and max_aspect
+// wide; what is left becomes bars around it
 pub const Fit = struct {
-    // screen pixels per art pixel
     scale: f32,
     // art pixels visible
     view: [2]f32,
-    // screen rect the art is drawn into, x offset centers it between the side bars
-    viewport_x: f32,
-    viewport_w: f32,
+    // screen rect the art is drawn into: x, y, w, h
+    viewport: [4]f32,
 };
 
-pub fn fit(extent: [2]u32, view_h: u32, max_aspect: [2]u32) Fit {
-    const w: f32 = @floatFromInt(extent[0]);
-    const h: f32 = @floatFromInt(@max(extent[1], 1));
-    const aspect = @as(f32, @floatFromInt(max_aspect[0])) / @as(f32, @floatFromInt(max_aspect[1]));
-    const vw = @min(w, h * aspect);
-    const scale = h / @as(f32, @floatFromInt(view_h));
+pub const min_view_h = 160;
+
+pub fn fit(extent: [2]u32, view_h: u32, min_aspect: [2]u32, max_aspect: [2]u32) Fit {
+    const w = extent[0];
+    const h = @max(extent[1], 1);
+    const min_w = view_h * min_aspect[0] / min_aspect[1];
+    const max_w = view_h * max_aspect[0] / max_aspect[1];
+    const fill = (h + view_h - 1) / view_h;
+    var s = if (fill > 0 and h / fill >= min_view_h) fill else @max(h / view_h, 1);
+    if (w / s < min_w) s = @max(w / min_w, 1);
+    const vw = @min(w / s, max_w);
+    const vh = @min(h / s, view_h);
+    const scale: f32 = @floatFromInt(s);
     return .{
         .scale = scale,
-        .view = .{ vw / scale, @floatFromInt(view_h) },
-        .viewport_x = (w - vw) / 2,
-        .viewport_w = vw,
+        .view = .{ @floatFromInt(vw), @floatFromInt(vh) },
+        .viewport = .{
+            @floatFromInt((w - vw * s) / 2),
+            @floatFromInt((h - vh * s) / 2),
+            @floatFromInt(vw * s),
+            @floatFromInt(vh * s),
+        },
     };
 }
 
-test "fit fills the height and caps the width" {
+test "fit: whole pixel scale, height first, width between the aspects, bars around" {
     const t = std.testing;
-    const a = fit(.{ 1920, 1080 }, 180, .{ 21, 9 });
-    try t.expectApproxEqAbs(@as(f32, 6), a.scale, 1e-5);
-    try t.expectApproxEqAbs(@as(f32, 320), a.view[0], 1e-3);
-    try t.expectEqual(@as(f32, 0), a.viewport_x);
-    const b = fit(.{ 1366, 768 }, 180, .{ 21, 9 });
-    try t.expectApproxEqAbs(@as(f32, 1366.0 / (768.0 / 180.0)), b.view[0], 1e-3);
-    const ultra = fit(.{ 5120, 1440 }, 180, .{ 21, 9 });
-    try t.expectApproxEqAbs(@as(f32, 420), ultra.view[0], 1e-3);
-    try t.expectApproxEqAbs(@as(f32, (5120.0 - 3360.0) / 2), ultra.viewport_x, 1e-3);
+    const wide = [2]u32{ 21, 9 };
+    const narrow = [2]u32{ 4, 3 };
+    const a = fit(.{ 1920, 1080 }, 180, narrow, wide);
+    try t.expectEqual(@as(f32, 6), a.scale);
+    try t.expectEqual([2]f32{ 320, 180 }, a.view);
+    try t.expectEqual([4]f32{ 0, 0, 1920, 1080 }, a.viewport);
+    // 768 high: scale 4, 180 rows, 24 px bars top and bottom
+    const b = fit(.{ 1366, 768 }, 180, narrow, wide);
+    try t.expectEqual(@as(f32, 4), b.scale);
+    try t.expectEqual([2]f32{ 341, 180 }, b.view);
+    try t.expectEqual(@as(f32, 24), b.viewport[1]);
+    const ultra = fit(.{ 5120, 1440 }, 180, narrow, wide);
+    try t.expectEqual([2]f32{ 420, 180 }, ultra.view);
+    try t.expectEqual(@as(f32, (5120 - 3360) / 2), ultra.viewport[0]);
+    // a tall tiled window keeps 4:3: a smaller scale, bars top and bottom
+    // 698 high (a window under a title bar): scale 4 fills it with 174 rows (2 px left over)
+    const titled = fit(.{ 1276, 698 }, 180, narrow, wide);
+    try t.expectEqual(@as(f32, 4), titled.scale);
+    try t.expectEqual([2]f32{ 319, 174 }, titled.view);
+    try t.expectEqual(@as(f32, 1), titled.viewport[1]);
+    const tall = fit(.{ 1280, 1440 }, 180, narrow, wide);
+    try t.expectEqual(@as(f32, 5), tall.scale);
+    try t.expectEqual([2]f32{ 256, 180 }, tall.view);
+    try t.expectEqual(@as(f32, (1440 - 900) / 2), tall.viewport[1]);
 }

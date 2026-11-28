@@ -1,0 +1,26 @@
+# the lantern lies at tile 37,30 near the spawn: E picks it up into the hand, Q puts it
+# away and back, I opens the bag (the world waits), apples stack in the bag
+pause
+expect hand=- bag=0
+tp 37 29
+tap down
+step 1
+tap interact
+step 1
+expect hand=lantern
+tap item
+step 2
+expect hand=-
+tap item
+step 2
+expect hand=lantern
+tap bag
+step 1
+hold right
+step 10
+release
+expect x<593 x>591
+tap bag
+step 2
+give apple 12
+expect bag=2

@@ -38,6 +38,7 @@ frame_counter: u32 = 0,
 resized: bool = false,
 view_h: u32,
 max_aspect: [2]u32,
+min_aspect: [2]u32,
 // gpu timestamps, two per frame slot
 queries: c.VkQueryPool,
 ms_per_tick: f32,
@@ -47,6 +48,10 @@ probe_wanted: bool = false,
 probe_buf: ?mem.Buffer = null,
 probe_bytes: usize = 0,
 prev_pixels: []u8 = &.{},
+prev2_pixels: []u8 = &.{},
+// screen px offset of the camera at the last two probes, to undo scrolling for flicker
+prev_cam: [2]f32 = .{ 0, 0 },
+prev2_cam: [2]f32 = .{ 0, 0 },
 probe_stats: ?frame_stats.Stats = null,
 
 pub fn init(config: Renderer.Config) Error!@This() {
@@ -128,6 +133,7 @@ pub fn init(config: Renderer.Config) Error!@This() {
         .res = res,
         .view_h = config.view_h,
         .max_aspect = config.max_aspect,
+        .min_aspect = config.min_aspect,
         .queries = queries,
         .ms_per_tick = props.limits.timestampPeriod / 1e6,
     };
@@ -139,6 +145,7 @@ pub fn deinit(self: *@This()) Error!void {
 
     if (self.probe_buf) |b| b.deinit(self.base.device);
     alloc.free(self.prev_pixels);
+    alloc.free(self.prev2_pixels);
     c.vkDestroyQueryPool(self.base.device, self.queries, null);
     self.sync.deinit(alloc);
     self.command.deinit();
@@ -219,16 +226,36 @@ fn probe_target(self: *@This(), bytes: usize) Error!c.VkBuffer {
 }
 
 // waits for the probed frame and turns its pixels into stats
-fn finish_probe(self: *@This(), size: [2]u32, palette: *const [16]u32) Error!void {
+fn finish_probe(self: *@This(), size: [2]u32, palette: *const [16]u32, cam: [2]f32) Error!void {
     try req_vksuc(c.vkDeviceWaitIdle(self.base.device));
     const bytes = @as(usize, size[0]) * size[1] * 4;
     const pixels = (try self.probe_buf.?.map(self.base.device))[0..bytes];
     defer c.vkUnmapMemory(self.base.device, self.probe_buf.?.mem);
-    const prev: ?[]const u8 = if (self.prev_pixels.len == bytes) self.prev_pixels else null;
-    self.probe_stats = frame_stats.compute(pixels, size[0], size[1], palette, prev);
+    const scale = self.fit().scale;
+    const cam_px = [2]f32{ cam[0] * scale, cam[1] * scale };
+    const prev: ?frame_stats.Earlier = if (self.prev_pixels.len == bytes) .{
+        .px = self.prev_pixels,
+        .shift = shift_since(self.prev_cam, cam_px),
+    } else null;
+    const prev2: ?frame_stats.Earlier = if (self.prev2_pixels.len == bytes) .{
+        .px = self.prev2_pixels,
+        .shift = shift_since(self.prev2_cam, cam_px),
+    } else null;
+    self.probe_stats = frame_stats.compute(pixels, size[0], size[1], palette, prev, prev2);
+    self.prev2_cam = self.prev_cam;
+    self.prev_cam = cam_px;
+    // keep the last two frames: the older buffer becomes the newest
     if (self.prev_pixels.len != bytes) {
+        alloc.free(self.prev2_pixels);
+        self.prev2_pixels = &.{};
         alloc.free(self.prev_pixels);
         self.prev_pixels = alloc.alloc(u8, bytes) catch return Error.ErrorOutOfHostMemory;
+    } else {
+        if (self.prev2_pixels.len != bytes) {
+            alloc.free(self.prev2_pixels);
+            self.prev2_pixels = alloc.alloc(u8, bytes) catch return Error.ErrorOutOfHostMemory;
+        }
+        std.mem.swap([]u8, &self.prev_pixels, &self.prev2_pixels);
     }
     @memcpy(self.prev_pixels, pixels);
     self.probe_wanted = false;
@@ -245,7 +272,7 @@ fn extent(self: *const @This()) [2]u32 {
 }
 
 fn fit(self: *const @This()) Renderer.Fit {
-    return Renderer.fit(self.extent(), self.view_h, self.max_aspect);
+    return Renderer.fit(self.extent(), self.view_h, self.min_aspect, self.max_aspect);
 }
 
 pub fn view(self: *const @This()) [2]f32 {
@@ -268,6 +295,9 @@ pub fn key_down(self: *const @This(), key: Renderer.Key) bool {
         .escape => c.GLFW_KEY_ESCAPE,
         .e => c.GLFW_KEY_E,
         .enter => c.GLFW_KEY_ENTER,
+        .q => c.GLFW_KEY_Q,
+        .i => c.GLFW_KEY_I,
+        .tab => c.GLFW_KEY_TAB,
     };
     return c.glfwGetKey(self.base.window, code) == c.GLFW_PRESS;
 }
@@ -279,6 +309,11 @@ pub fn seconds(self: *const @This()) f64 {
 
 // must catch all errors, since this is a "subtrait" of Renderer.render
 // and error union return is expensive for every loop it.
+// how far the world moved on screen between two camera positions in screen px
+fn shift_since(then: [2]f32, now: [2]f32) [2]i32 {
+    return .{ @intFromFloat(@round(then[0] - now[0])), @intFromFloat(@round(then[1] - now[1])) };
+}
+
 // light 0..1 per channel as 0xRRGGBB, the shaders' color word
 fn rgb_word(rgb: [3]f32) u32 {
     var w: u32 = 0;
@@ -319,7 +354,8 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
             (if (frame.normals) 0 else L.flag_no_normals) |
             (if (frame.clouds) 0 else L.flag_no_clouds) |
             (if (frame.wind) 0 else L.flag_no_wind),
-        .viewport_x = f.viewport_x,
+        .viewport_x = f.viewport[0],
+        .viewport_y = f.viewport[1],
     };
     const bg = frame.palette[frame.clear_color];
     const clear = [4]f32{
@@ -344,13 +380,14 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         &push,
         frame.sprites,
         frame.lights,
-        .{ f.viewport_x, f.viewport_w },
+        L.Warm.of(frame.warm),
+        f.viewport,
         clear,
         self.queries,
         readback,
     ) catch return error.GenericError;
     if (probing and submitted)
-        self.finish_probe(ext, frame.palette) catch return error.GenericError;
+        self.finish_probe(ext, frame.palette, frame.cam) catch return error.GenericError;
     return .Success;
 }
 

@@ -13,7 +13,7 @@ const ZVkError = util.ZVkError;
 
 pub const albedo_format = c.VK_FORMAT_R8G8B8A8_UNORM;
 pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
-pub const shadow_format = c.VK_FORMAT_R8_UNORM;
+pub const shadow_format = c.VK_FORMAT_R16G16B16A16_UNORM;
 
 const sampled = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
 const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
@@ -210,11 +210,11 @@ fn write_set(self: @This()) void {
     }
     const sprites_info = c.VkDescriptorBufferInfo{
         .buffer = self.sprites.buf.buf,
-        .range = self.sprites.slot_bytes,
+        .range = self.sprites.size,
     };
     const lights_info = c.VkDescriptorBufferInfo{
         .buffer = self.lights.buf.buf,
-        .range = self.lights.slot_bytes,
+        .range = self.lights.size,
     };
     writes[images.len] = write(self.set, L.binding_sprites, dynamic_ubo, null, &sprites_info);
     writes[images.len + 1] = write(self.set, L.binding_lights, dynamic_ubo, null, &lights_info);

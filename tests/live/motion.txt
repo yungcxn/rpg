@@ -1,0 +1,64 @@
+# motion checks: pixels must not flicker (change and change back within 3 ticks at the same
+# world spot; the camera's move is undone). the player and hud move with the screen, so a
+# little flicker remains from the hud while moving (measured 2026-11-28: walk 0.031, run
+# 0.054, evening walk 0.044; the player in the center box is not counted).
+# run: ctl --launch --float @tests/live/motion.txt
+pause
+clock 12
+tp 30 34
+step 2
+probe
+step 1
+probe
+# standing in swaying grass: the wind holds a lean at least 6 ticks
+step 1
+probe
+expect flicker<0.01
+step 1
+probe
+expect flicker<0.01
+step 1
+probe
+expect flicker<0.01
+hold right
+step 1
+probe
+expect flicker<0.06
+step 1
+probe
+expect flicker<0.06
+step 1
+probe
+expect flicker<0.06
+step 1
+probe
+expect flicker<0.06
+hold right run
+step 1
+probe
+expect flicker<0.08
+step 1
+probe
+expect flicker<0.08
+step 1
+probe
+expect flicker<0.08
+step 1
+probe
+expect flicker<0.08
+release
+clock 18
+tp 40 24
+hold right
+step 1
+probe
+expect flicker<0.06
+step 1
+probe
+expect flicker<0.06
+step 1
+probe
+expect flicker<0.06
+step 1
+probe
+expect flicker<0.06

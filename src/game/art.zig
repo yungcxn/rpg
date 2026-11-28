@@ -35,6 +35,12 @@ pub const ramps: [16]R.Ramp = blk: {
     break :blk out;
 };
 
+pub const warm: [16]u4 = blk: {
+    var out: [16]u4 = undefined;
+    for (&out, palette.warm) |*o, c| o.* = @backingInt(c);
+    break :blk out;
+};
+
 pub const glow_mask: u16 = blk: {
     var m: u16 = 0;
     for (palette.glowing) |c| m |= @as(u16, 1) << @backingInt(c);
@@ -94,15 +100,21 @@ pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) Sprite {
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .w = w, .h = h }) };
 }
 
+// a sprite lying flat on the ground (grass, flowers)
+pub fn flat(s: Sprite) Sprite {
+    var out = s;
+    var size: Size = @bitCast(s.size);
+    size.flat = true;
+    out.size = @bitCast(size);
+    return out;
+}
+
 pub fn hud(x: f32, y: f32, c: u32) Sprite {
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .screen = true }) };
 }
 
 pub const ground = struct {
     pub const grass = cell(1, 0);
-    pub const tall_grass = swaying(cell(2, 0));
-    pub const sprout = swaying(cell(2, 1));
-    pub const flowers = [_]u32{ swaying(cell(8, 0)), swaying(cell(8, 1)), swaying(cell(8, 2)) };
     pub const water = glowing(shimmering(anim(10, 1, 3, 18, true)));
 };
 
@@ -153,6 +165,14 @@ pub const pond_water = struct {
     pub const tx = 10;
     pub const ty_first = 1;
     pub const ty_last = 4;
+};
+
+// grass tufts, a sprout and flowers standing on grass tiles: 1x1 swaying sprites with a
+// clear background, their lowest pixel on the bottom row
+pub const decor = struct {
+    pub const tall_grass = swaying(cell(0, 46));
+    pub const sprout = swaying(cell(1, 46));
+    pub const flowers = [_]u32{ swaying(cell(2, 46)), swaying(cell(3, 46)), swaying(cell(4, 46)) };
 };
 
 pub const props = struct {
@@ -216,6 +236,16 @@ pub const box = [3][3]u32{
     .{ cell(3, 45), cell(4, 45), cell(5, 45) },
     .{ cell(6, 45), cell(7, 45), cell(8, 45) },
 };
+// items: icons (also how they lie in the world), the lantern in hand, an inventory slot
+pub const items = struct {
+    pub const lantern = glowing(cell(0, 47));
+    pub const apple = cell(1, 47);
+    pub const lantern_held = glowing(cell(2, 47));
+    pub const slot = cell(3, 47);
+};
+
+// blinks in the dialogue box when the next page waits
+pub const next_arrow = cell(10, 45);
 // "press E" bubble over someone you can talk to; snow glows so it reads at night
 pub const talk_bubble = glowing(cell(9, 45));
 

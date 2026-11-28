@@ -48,6 +48,10 @@ pub fn main(init: std.process.Init) !void {
         .map = world.overworld.map_image(),
     }) catch |err| crash(err);
 
+    var audio: engine.Audio = .{};
+    audio.start();
+    defer audio.stop();
+
     var ctl: ?engine.Ctl = null;
     if (opts.ctl.len > 0) {
         const path = try arena.dupeSentinel(u8, opts.ctl, 0);
@@ -78,11 +82,15 @@ pub fn main(init: std.process.Init) !void {
                 break;
             }
             game.step(input.sample(&renderer).unionWith(remote.actions()));
+            var it = game.sounds.iterator();
+            while (it.next()) |s| audio.play(sim.sfx.samples.get(s));
             if (remote.ticked()) if (ctl) |*c| {
                 c.reply(control.state(&game, &remote, remote_view(&game, view), &reply_buf));
             };
         }
 
+        // paused (scripted runs) shows the exact state; running blends toward the next tick
+        game.draw_t = if (remote.paused) 1 else @floatCast(pending / tick_seconds);
         if (remote.probe_pending) renderer.request_probe();
         const cam = scene.camera(scene.focus(&game), view);
         _ = renderer.render(.{
@@ -91,6 +99,7 @@ pub fn main(init: std.process.Init) !void {
             .palette = &palette.rgb,
             .ramps = &art.ramps,
             .glow = art.glow_mask,
+            .warm = &art.warm,
             .clear_color = @backingInt(palette.Color.ink),
             .sprites = scene.sprites(&sprite_buf, &game, cam, view, remote.stress),
             .ambient = sim.lighting.ambient(game.hour()),

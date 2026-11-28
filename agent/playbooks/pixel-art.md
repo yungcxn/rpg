@@ -15,6 +15,11 @@ Sources (read 2026-11-28, distilled, not copied):
 - Characters: 1x2 tiles, rows of frames, direction order down, up, right, left. Left side
   rolls are the mirrored right roll (flip bit), so side art must be symmetric enough.
 - Catalog of what is used where: `src/game/art.zig`. New art is only live once listed there.
+- No painted ground shadows: the sun and lights throw them. `px lint` reports baked ones,
+  `px unshadow` clears them, a px test guards the sprite regions (`sprite_regions`).
+- Thin art (grass blades, small items) gets flat normal overrides in `assets/normals.png`,
+  computed bevels make 1 px blades shade navy.
+- Sheet rows: 44 font, 45 box/bubble/arrow, 46 grass decor, 47 items, 48-49 cloak drafts.
 - UI: 5x7 font (snow, ink drop shadow, top left of each cell) row 44 in `art.font.chars`
   order; dialogue box 9-slice and the "E" talk bubble row 45. Free rows to grow into: 41-43,
   46-64.

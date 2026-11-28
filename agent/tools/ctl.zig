@@ -7,7 +7,7 @@
 //       talk to a running game, exit 1 if any reply is a `fail` or `err`
 //   zig run agent/tools/ctl.zig -- --launch [--float] [--size WxH] [--arg <game arg>]...
 //       <cmd|@file>...
-//       start ./zig-out/bin/rpg with its own socket and log, run the commands, quit it, then
+//       start ./rpg with its own socket and log, run the commands, quit it, then
 //       check its exit code and the vulkan validation log; exit 1 on any problem.
 //       --float makes the window floating on i3 (agent side, not game code), 1280x720 or
 //       --size.
@@ -16,7 +16,7 @@ const Io = std.Io;
 
 const connect_tries = 100;
 const retry_ms = 50;
-const game_exe = "./zig-out/bin/rpg";
+const game_exe = "./rpg";
 const i3_float = "[title=\"^RPG$\"] floating enable, resize set {s}, move position center";
 const validation_marks = [_][]const u8{ "VUID", "spirv-val" };
 

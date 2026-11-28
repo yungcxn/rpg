@@ -28,6 +28,10 @@ test "scenario talk" {
     try runner.run("talk", @embedFile("scenarios/talk.txt"));
 }
 
+test "scenario items" {
+    try runner.run("items", @embedFile("scenarios/items.txt"));
+}
+
 test "scenario tour" {
     try runner.run("tour", @embedFile("scenarios/tour.txt"));
 }

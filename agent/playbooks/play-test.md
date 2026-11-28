@@ -20,7 +20,7 @@ below only for interactive sessions.
 ```sh
 pkill -x rpg     # a leftover instance would answer on the socket and catch the i3 rule
 rm -f /tmp/rpg-ctl.sock
-./zig-out/bin/rpg --ctl /tmp/rpg-ctl.sock > /tmp/rpg.log 2>&1 &     # or run_in_background
+./rpg --ctl /tmp/rpg-ctl.sock > /tmp/rpg.log 2>&1 &     # or run_in_background
 for i in $(seq 50); do i3-msg -t get_tree | grep -q '"name":"RPG"' && break; sleep 0.1; done
 i3-msg -q '[title="^RPG$"] floating enable, resize set 1280 720, move position center'
 ```
@@ -39,10 +39,12 @@ zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock pause "hold right run" "step 60
 - `step n` runs n ticks in real time (60 per second, the user can watch) and replies with
   the state line when done. Keep n small enough to stay in the tool timeout.
 - `tap roll` presses for exactly one tick. `tp tx ty` moves the player to a tile.
-  `clock 21` sets the time of day (night shows the lantern, sunflower glows, water glints).
+  `clock 21` sets the time of day (night shows sunflower glows, water glints; the lantern
+  only burns in hand: `give lantern`).
 - `probe` copies the next frame back and replies with numbers about it: `palette=` (% on
   the palette), `luma=` `center=` `edge=` (brightness), `diff=` (% changed since the last
-  probe), `gpu_ms=`. `expect` checks these too. This is how to test the look without
+  probe), `flicker=` (% changed and changed back over the last three probes at the same
+  world spot: probe 1 tick apart to catch jitter), `gpu_ms=`. `expect` checks these too. This is how to test the look without
   screenshots; frame checks live in `tests/live/`.
 - `stress <sprites> <lights>` adds render load for measuring; `--size 2560x1440` on
   `--launch --float` for a big window. Results go to `agent/kb/perf.md`.

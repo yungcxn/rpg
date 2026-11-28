@@ -48,8 +48,6 @@ const Rgba = @Vector(4, f32);
 const clear: Rgba = .{ 0, 0, 0, 0 };
 const sparkle_index = 15;
 const ticks_per_second = 60.0;
-// map cells sway above this row
-const grass_sway_rows = 8;
 
 // one art pixel as a word: palette index, material byte (normal | height << 5), flags
 const Texel = packed struct(u32) {
@@ -78,16 +76,8 @@ fn sprite_texel(x: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 
     return texel_word(sheet_index(px, py), sheet_material(px, py), L.get(L.Quad, "glow", quad), 0);
 }
 
-fn cell_texel(cell: u32, tx: u32, ty: u32, lx_in: u32, ly: u32) u32 {
+fn cell_texel(cell: u32, tx: u32, ty: u32, lx: u32, ly: u32) u32 {
     if (L.get(L.Cell, "present", cell) == 0) return 0;
-    var lx = lx_in;
-    if (L.get(L.Cell, "sway", cell) != 0 and ly < grass_sway_rows) {
-        const wx: f32 = @floatFromInt(tx * L.tile_px);
-        const wy: f32 = @floatFromInt(ty * L.tile_px);
-        const up = @as(f32, @floatFromInt(L.tile_px - ly)) / L.tile_px;
-        const shift: i32 = sprite.lean(sprite.gust(wx, wy), up);
-        lx = @bitCast(@mod(@as(i32, @bitCast(lx)) - shift, L.tile_px));
-    }
     const o = anim.origin(cell, 1, 1, pc.time, tx + ty);
     const px = (o & 0xffff) + lx;
     const py = (o >> 16) + ly;
@@ -171,6 +161,8 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
 
     albedo_out.* = color(near);
     const coverage: f32 = if (L.get(Texel, "index", near) != 0) 1.0 else 0.0;
-    const lift: u32 = if (is_map) 0 else sprite.lift(ny, quad);
+    // flat sprites lie on the ground: lit like it
+    const flat = L.get(L.Quad, "flat", quad) != 0;
+    const lift: u32 = if (is_map or flat) 0 else sprite.lift(ny, quad);
     gbuf_out.* = gbuf.encode(surface_bits(near, quad), base, lift, coverage);
 }

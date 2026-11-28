@@ -75,25 +75,21 @@ pub fn sun_shadow(hour: f32) [2]f32 {
     return .{ -@cos(a) * len, -@sin(a) * len * north_squash };
 }
 
-pub const lantern = struct {
-    pub const radius = 72;
-    pub const color = 0xffcc88;
-    // sun luma at which the lantern is fully out
-    const off_in_sun = 0.25;
+// sun luma at which a carried light is fully out
+const off_in_sun = 0.25;
 
-    // the lantern's color at an hour: full at night, fading out as the sun comes up, so it
-    // does not wash out the shadows of the day
-    pub fn color_at(hour: f32) u32 {
-        const s = sun(hour);
-        const k = 1 - std.math.clamp((s[0] * 0.3 + s[1] * 0.59 + s[2] * 0.11) / off_in_sun, 0, 1);
-        var out: u32 = 0;
-        inline for (.{ 16, 8, 0 }) |shift| {
-            const c: f32 = @floatFromInt(color >> shift & 255);
-            out |= @as(u32, @intFromFloat(@round(c * k))) << shift;
-        }
-        return out;
+// a carried light's color at an hour: full at night, fading out as the sun comes up, so it
+// does not wash out the shadows of the day
+pub fn by_night(color: u32, hour: f32) u32 {
+    const s = sun(hour);
+    const k = 1 - std.math.clamp((s[0] * 0.3 + s[1] * 0.59 + s[2] * 0.11) / off_in_sun, 0, 1);
+    var out: u32 = 0;
+    inline for (.{ 16, 8, 0 }) |shift| {
+        const c: f32 = @floatFromInt(color >> shift & 255);
+        out |= @as(u32, @intFromFloat(@round(c * k))) << shift;
     }
-};
+    return out;
+}
 
 pub const sunflower_glow = struct {
     pub const radius = 22;
@@ -136,9 +132,9 @@ test "shadows turn with the sun and shrink toward noon" {
     for (0..48) |i| try t.expect(sun_shadow(@as(f32, @floatFromInt(i)) / 2)[1] > -0.9);
 }
 
-test "the lantern burns at night only" {
-    try std.testing.expectEqual(@as(u32, lantern.color), lantern.color_at(0));
-    try std.testing.expectEqual(@as(u32, 0), lantern.color_at(12));
+test "carried lights burn at night only" {
+    try std.testing.expectEqual(@as(u32, 0xffb060), by_night(0xffb060, 0));
+    try std.testing.expectEqual(@as(u32, 0), by_night(0xffb060, 12));
 }
 
 test "clock" {
