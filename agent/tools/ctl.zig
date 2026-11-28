@@ -5,17 +5,19 @@
 // usage:
 //   zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...
 //       talk to a running game, exit 1 if any reply is a `fail` or `err`
-//   zig run agent/tools/ctl.zig -- --launch [--float] [--arg <game arg>]... <cmd|@file>...
+//   zig run agent/tools/ctl.zig -- --launch [--float] [--size WxH] [--arg <game arg>]...
+//       <cmd|@file>...
 //       start ./zig-out/bin/rpg with its own socket and log, run the commands, quit it, then
 //       check its exit code and the vulkan validation log; exit 1 on any problem.
-//       --float makes the window floating 1280x720 on i3 (agent side, not game code).
+//       --float makes the window floating on i3 (agent side, not game code), 1280x720 or
+//       --size.
 const std = @import("std");
 const Io = std.Io;
 
 const connect_tries = 100;
 const retry_ms = 50;
 const game_exe = "./zig-out/bin/rpg";
-const i3_float = "[title=\"^RPG$\"] floating enable, resize set 1280 720, move position center";
+const i3_float = "[title=\"^RPG$\"] floating enable, resize set {s}, move position center";
 const validation_marks = [_][]const u8{ "VUID", "spirv-val" };
 
 pub fn main(init: std.process.Init) !void {
@@ -43,18 +45,24 @@ pub fn main(init: std.process.Init) !void {
     }
 
     var float = false;
+    var size: []const u8 = "1280 720";
     var game_args: std.ArrayList([]const u8) = .empty;
     var i: usize = 2;
     while (i < argv.len) : (i += 1) {
         if (std.mem.eql(u8, argv[i], "--float")) {
             float = true;
+        } else if (std.mem.eql(u8, argv[i], "--size") and i + 1 < argv.len) {
+            i += 1;
+            size = try std.mem.replaceOwned(u8, arena, argv[i], "x", " ");
         } else if (std.mem.eql(u8, argv[i], "--arg") and i + 1 < argv.len) {
             i += 1;
             try game_args.append(arena, argv[i]);
         } else break;
     }
     const cmds = try commands(io, arena, argv[i..]);
-    const ok = try launch(io, arena, float, game_args.items, cmds, out);
+    const float_cmd: ?[]const u8 =
+        if (float) try std.fmt.allocPrint(arena, i3_float, .{size}) else null;
+    const ok = try launch(io, arena, float_cmd, game_args.items, cmds, out);
     try out.flush();
     if (!ok) std.process.exit(1);
 }
@@ -75,7 +83,7 @@ fn commands(io: Io, arena: std.mem.Allocator, args: []const [:0]const u8) ![]con
 fn launch(
     io: Io,
     arena: std.mem.Allocator,
-    float: bool,
+    float_cmd: ?[]const u8,
     game_args: []const []const u8,
     cmds: []const []const u8,
     out: *Io.Writer,
@@ -96,7 +104,9 @@ fn launch(
     });
 
     const stream = try connect(io, sock);
-    if (float) _ = std.process.run(arena, io, .{ .argv = &.{ "i3-msg", "-q", i3_float } }) catch {};
+    if (float_cmd) |f| {
+        _ = std.process.run(arena, io, .{ .argv = &.{ "i3-msg", "-q", f } }) catch {};
+    }
     var failed = try talk(io, stream, cmds, out);
     if (cmds.len == 0 or !std.mem.eql(u8, cmds[cmds.len - 1], "quit"))
         failed = try talk(io, stream, &.{"quit"}, out) or failed;

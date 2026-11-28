@@ -202,3 +202,18 @@ done:
 - [x] gpu cost measured (`kb/perf.md`): 0.1-0.3 ms per frame, under 2% of a 60 hz frame
 open:
 - [ ] re-measure at a real load (bigger window, many sprites and lights)
+
+## 2026-11-28 load measurement
+
+done:
+- [x] re-measured at real load: `stress <sprites> <lights>` control command (render load
+  only, kept in the control state), `ctl --launch --size WxH`; table and attribution in
+  `kb/perf.md`: 2000 overdrawn sprites + 32 lights at 1440p 6.8 ms (lock), 4000: 13.3 ms;
+  debug and release shaders cost the same
+- `tests/live/stress.txt`: gpu budget check (2000 + 32 under 4 ms at 1280x720)
+why:
+- no optimization now: normal scenes stay far below budget; the lever (light and snap in
+  one post pass per pixel) is an architecture decision for the user if scenes grow
+open:
+- [ ] decide whether lighting and palette snap move to a post pass (only if scenes get
+  heavy overdraw)
