@@ -706,3 +706,38 @@ open:
 - [x] cloak on the tucked ball frames of the rolls (partly: 6 tumble frames without)
 - [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
   albedo target removal, spir-v store checker
+
+## 2026-11-28 princess line by the user
+
+done:
+- the princess says "HEY, HOW ARE YOU?" (user's text, uppercase font); talk scenario and
+  the wrap test follow the single page
+open:
+- [ ] taste check by the user (playing now), sign texts (agent placeholders), missing
+  sprites, plateau cliff shadows, albedo target removal, spir-v store checker
+
+## 2026-11-28 user feedback after playing (logged only, no work yet)
+
+done:
+- user likes the light and night effects; feedback collected below, nothing changed
+open:
+- [ ] lights come from the wrong place: a light must shine from its ground position with a
+  height (a lantern lights the ground around its base / the carrier's feet, a streetlamp
+  lights the ground under its pole, not a pool centered on the glass's screen position).
+  likely: `Light` gets a ground point + height, shading uses the 3d distance, the held
+  lantern's ground point is the player's feet
+- [ ] a weird "fire" sound that makes no sense: find which one reads as fire (suspects: the
+  cable buzz crackle, the water lap noise, the wind gust noise) and fix or drop it
+- [ ] trees should move better (the per row 1 px lean of the canopy is crude)
+- [ ] the lower tree area is cut off at the top graphically (check the tree and forest
+  sprites, the sway shifting pixels out of the quad, and the forest band at the map top)
+- [ ] houses are far too small (the 3x2 cottage front): scale buildings up
+- [ ] the new graphics read as an amateur try: they must be far more advanced and in the
+  user's style. research the best generation tools and skills on the web for this job
+  (pixel art generation/editing in the user's style), save them as playbooks, then redo
+  the batch 1 and 2 art with them
+- [ ] sounds: too few different ones and a bit flat. raise the depth (8 bit samples ->
+  16 bit, "bits ^2"), more detail and variety per sound
+- [ ] the player's shadow is cut off: 2 px below the feet look weird
+- [ ] earlier open items: sign texts (agent placeholders), missing sprites, plateau cliff
+  shadows, albedo target removal, spir-v store checker, 6 roll frames without the cape

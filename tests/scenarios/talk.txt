@@ -13,16 +13,10 @@ hold left
 step 10
 release
 expect x<722 x>720 talk=0
-# finish typing, then turn the page (a fresh press needs a released tick in between)
+# finish typing, then close (one page; a fresh press needs a released tick in between)
 tap interact
 step 2
 expect talk=0
-tap interact
-step 2
-expect talk=1
-tap interact
-step 2
-expect talk=1
 tap interact
 step 2
 expect talk=-1
