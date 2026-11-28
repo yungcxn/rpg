@@ -176,7 +176,9 @@ pub fn draw_frame(
     lights: []const L.Light,
     viewport: [2]f32,
     clear: [4]f32,
-) ZVkError!void {
+    queries: c.VkQueryPool,
+    readback: ?c.VkBuffer,
+) ZVkError!bool {
     const frame_idx: u32 = frame_counter.*;
     try sync.draw_fence_wait(frame_idx); // syncs CPU and GPU
 
@@ -197,7 +199,7 @@ pub fn draw_frame(
             std.log.debug("Swap chain out of date or surface lost - recreating", .{});
             try swap_chain_data.reinit(alloc, window);
             try sync.reinit(alloc, @intCast(swap_chain_data.imgs.len));
-            return; // we do not return in the other cases
+            return false; // nothing submitted this frame
         },
         else => return err,
     }
@@ -219,6 +221,9 @@ pub fn draw_frame(
         .push = push,
         .viewport = viewport,
         .clear = clear,
+        .queries = queries,
+        .query_first = frame_idx * 2,
+        .readback = readback,
     });
 
     const wait_mask: c.VkPipelineStageFlags = c.VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
@@ -271,5 +276,5 @@ pub fn draw_frame(
     }
 
     frame_counter.* = (frame_idx + 1) % max_flightframes;
-    return;
+    return true;
 }

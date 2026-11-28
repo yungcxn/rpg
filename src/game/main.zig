@@ -85,6 +85,7 @@ pub fn main(init: std.process.Init) !void {
             };
         }
 
+        if (remote.probe_pending) renderer.request_probe();
         const cam = scene.camera(scene.focus(&game), view);
         _ = renderer.render(.{
             .cam = cam,
@@ -95,6 +96,9 @@ pub fn main(init: std.process.Init) !void {
             .ambient = sim.lighting.ambient(game.hour()),
             .lights = scene.lights(&light_buf, &game, cam, view),
         }) catch |err| crash(err);
+        if (renderer.take_probe()) |stats| if (ctl) |*c| {
+            c.reply(remote.probed(stats, renderer.gpu_frame_ms()));
+        };
     }
 
     try renderer.deinit();

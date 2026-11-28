@@ -1,0 +1,18 @@
+# frame checks in the default palette lock mode (run: ctl --launch --float @tests/live/look.txt)
+# every pixel on the palette, day bright, night dark with the lantern lighting the player,
+# the pond animates, the gpu frame stays cheap
+pause
+clock 12
+step 5
+probe
+expect palette=100.00 luma>0.5 gpu_ms<2
+clock 0
+step 5
+probe
+expect palette=100.00 luma<0.35 center>0.45 edge<0.3
+tp 47 15
+step 5
+probe
+step 20
+probe
+expect diff>0.2 palette=100.00

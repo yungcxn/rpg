@@ -26,6 +26,10 @@ pub fn run(name: []const u8, script: []const u8) !void {
             }
             continue;
         }
+        if (ctl.probe_pending) {
+            std.log.err("{s}:{d}: {s} needs the live game", .{ name, line_no, line });
+            return error.LiveOnlyCommand;
+        }
         while (true) {
             game.step(ctl.actions());
             verify.all(&game) catch |err| {

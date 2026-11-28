@@ -102,6 +102,8 @@ pub const Data = struct {
     swap_chain: c.VkSwapchainKHR,
     imgs: []c.VkImage,
     img_format: c.VkFormat = 0,
+    // images can be copied out, for frame probes in tests
+    readable: bool = false,
     extent: c.VkExtent2D = .{ .width = 0, .height = 0 },
     img_views: []c.VkImageView,
     device: c.VkDevice,
@@ -185,6 +187,11 @@ pub const Data = struct {
             imgc = support_details.capabilities.maxImageCount;
         }
 
+        const caps = support_details.capabilities;
+        const readable = caps.supportedUsageFlags & c.VK_IMAGE_USAGE_TRANSFER_SRC_BIT != 0;
+        const copy_src: c.VkImageUsageFlags = c.VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+        const color: c.VkImageUsageFlags = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+        const usage = color | if (readable) copy_src else 0;
         var swap_chain_ci = c.VkSwapchainCreateInfoKHR{
             .sType = c.VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
             .surface = surface,
@@ -193,7 +200,7 @@ pub const Data = struct {
             .imageColorSpace = surface_format.colorSpace,
             .imageExtent = extent,
             .imageArrayLayers = 1,
-            .imageUsage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+            .imageUsage = usage,
         };
 
         if (qf_ids.graphics != qf_ids.present) {
@@ -243,6 +250,7 @@ pub const Data = struct {
             .imgs = imgs,
             .img_format = img_format,
             .extent = extent,
+            .readable = readable,
             .img_views = img_views,
             .device = device,
             .support_details = support_details,

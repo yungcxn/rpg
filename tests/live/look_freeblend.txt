@@ -1,0 +1,11 @@
+# frame checks with --freeblend (run: ctl --launch --float --arg --freeblend @this file)
+# light mixes freely, so lit pixels leave the palette; brightness behaves as in look.txt
+pause
+clock 12
+step 5
+probe
+expect palette>90 luma>0.5 gpu_ms<2
+clock 0
+step 5
+probe
+expect palette<50 luma<0.35 center>0.45 edge<0.3
