@@ -521,6 +521,11 @@ const sprite_regions = [_][6]usize{
     .{ 1, 51, 1, 2, 1, 2 }, // vending machine
     .{ 2, 51, 1, 4, 1, 4 }, // power pole
     .{ 3, 51, 3, 2, 3, 2 }, // car
+    .{ 0, 55, 3, 1, 1, 1 }, // pot, rock, bush
+    .{ 7, 55, 2, 1, 1, 1 }, // fence, post
+    .{ 4, 57, 2, 2, 2, 2 }, // well
+    .{ 6, 57, 2, 2, 2, 2 }, // dish
+    .{ 8, 57, 3, 2, 3, 2 }, // house
 };
 
 test "sprites carry no baked ground shadows" {

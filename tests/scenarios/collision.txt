@@ -1,13 +1,13 @@
 # the pond shore blocks: feet stop at the first solid column
 pause
-tp 46 14
+tp 46 13
 hold right
 step 90
-expect x=787.0 mode=walk
+expect x=803.0 mode=walk
 release
 tap roll
 step 30
-expect x=787.0 mode=idle
+expect x=803.0 mode=idle
 # the forest edge blocks running and rolling
 tp 10 8
 hold up run

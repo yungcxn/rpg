@@ -37,7 +37,8 @@ rules, copy nothing. Retail games are reference for proportions only.
 - Thin art (grass blades, small items) gets flat normal overrides in `assets/normals.png`,
   computed bevels make 1 px blades shade navy.
 - Sheet rows: 44 font, 45 box/bubble/arrow, 46 grass decor, 47 items, 48-49 cloak drafts,
-  50 small world things, 51-54 lamp, vending machine, power pole, car.
+  50 small world things, 51-54 lamp, vending machine, power pole, car, 55 pot rock bush
+  bits ripple fence, 56 ledge and bridge pieces, 57-58 puddle stamp, well, dish, house.
 - UI: 5x7 font (snow, ink drop shadow, top left of each cell) row 44 in `art.font.chars`
   order; dialogue box 9-slice and the "E" talk bubble row 45. Free rows to grow into: 41-43,
   46-64.

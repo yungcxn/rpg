@@ -1,7 +1,8 @@
 // the player: movement modes, facing, tile collision and animation frame choice.
 const std = @import("std");
 const art = @import("art.zig");
-const World = @import("world.zig").World;
+const world_mod = @import("world.zig");
+const Solid = world_mod.Solid;
 
 const Player = @This();
 const Dir = art.Dir;
@@ -31,7 +32,14 @@ pub const Input = struct {
     y: i2 = 0,
     run: bool = false,
     roll: bool = false,
+    // in shallow water: slower
+    wade: bool = false,
 };
+
+const wade_factor = 0.55;
+// a hop down a ledge: ticks in the air and how high the arc goes (drawing only)
+pub const hop_ticks = 20;
+const hop_height = 10.0;
 
 // top left of the sprite in world pixels, now and one tick ago (drawing blends the two)
 pos: [2]f32,
@@ -42,6 +50,10 @@ mode_ticks: u32 = 0,
 roll_vel: [2]f32 = .{ 0, 0 },
 // a push from getting hurt, px per tick, fading
 knock: [2]f32 = .{ 0, 0 },
+// ticks left of a hop down a ledge, from one y to another (no steering, no collision)
+hop: u8 = 0,
+hop_from: f32 = 0,
+hop_to: f32 = 0,
 
 pub fn init(pos: [2]f32) Player {
     return .{ .pos = pos, .prev_pos = pos };
@@ -52,16 +64,22 @@ pub fn init(pos: [2]f32) Player {
 const knock_fade = 0.8;
 const knock_control = 0.6;
 
-pub fn update(self: *Player, in_raw: Input, world: *const World) void {
+pub fn update(self: *Player, in_raw: Input, solid: *const Solid) void {
     self.prev_pos = self.pos;
+    if (self.hop > 0) {
+        self.hop -= 1;
+        const t = 1 - @as(f32, @floatFromInt(self.hop)) / hop_ticks;
+        self.pos[1] = self.hop_from + (self.hop_to - self.hop_from) * t;
+        return;
+    }
     var in = in_raw;
     if (@abs(self.knock[0]) + @abs(self.knock[1]) > 0.05) {
-        self.move(self.knock, world);
+        self.move(self.knock, solid);
         if (@abs(self.knock[0]) + @abs(self.knock[1]) > knock_control) in = .{};
         self.knock = .{ self.knock[0] * knock_fade, self.knock[1] * knock_fade };
     }
     if (self.mode == .roll) {
-        self.move(self.roll_vel, world);
+        self.move(self.roll_vel, solid);
         self.mode_ticks += 1;
         if (self.mode_ticks >= roll_ticks) self.set_mode(.idle);
         return;
@@ -74,7 +92,7 @@ pub fn update(self: *Player, in_raw: Input, world: *const World) void {
     if (in.roll) {
         self.set_mode(.roll);
         self.roll_vel = .{ dir[0] * roll_speed, dir[1] * roll_speed };
-        self.move(self.roll_vel, world);
+        self.move(self.roll_vel, solid);
         self.mode_ticks = 1;
         return;
     }
@@ -83,8 +101,9 @@ pub fn update(self: *Player, in_raw: Input, world: *const World) void {
     self.set_mode(next);
     self.mode_ticks += 1;
     if (moving) {
-        const speed: f32 = if (next == .run) run_speed else walk_speed;
-        self.move(.{ dir[0] * speed, dir[1] * speed }, world);
+        const base: f32 = if (next == .run) run_speed else walk_speed;
+        const speed = if (in.wade) base * wade_factor else base;
+        self.move(.{ dir[0] * speed, dir[1] * speed }, solid);
     }
 }
 
@@ -125,18 +144,18 @@ fn facing(current: Dir, x: i2, y: i2) Dir {
     return h orelse v.?;
 }
 
-fn move(self: *Player, vel: [2]f32, world: *const World) void {
+fn move(self: *Player, vel: [2]f32, solid: *const Solid) void {
     inline for (0..2) |axis| {
         if (vel[axis] != 0) {
             self.pos[axis] += vel[axis];
-            self.resolve(axis, vel[axis], world);
+            self.resolve(axis, vel[axis], solid);
         }
     }
 }
 
 // pushes the feet box out of solid tiles along one axis
-fn resolve(self: *Player, comptime axis: usize, vel: f32, world: *const World) void {
-    const hit = world.first_solid(self.feet()) orelse return;
+fn resolve(self: *Player, comptime axis: usize, vel: f32, solid: *const Solid) void {
+    const hit = world_mod.first_solid_in(solid, self.feet()) orelse return;
     const t: f32 = @floatFromInt(hit[axis]);
     const off: f32 = if (axis == 0) box_x else box_y;
     const len: f32 = if (axis == 0) box_w else box_h;
@@ -177,6 +196,21 @@ pub fn sprite_at(self: *const Player, t: f32) art.Sprite {
     return art.sprite(x, y, art.strip_cell(self.strip(), self.frame()), 1, 2);
 }
 
+// jump down to `to_y` (sprite top) over `hop_ticks`
+pub fn start_hop(self: *Player, to_y: f32) void {
+    self.hop = hop_ticks;
+    self.hop_from = self.pos[1];
+    self.hop_to = to_y;
+    self.set_mode(.idle);
+}
+
+// how high the hop arc lifts the sprite now (drawing only)
+pub fn hop_lift(self: *const Player) f32 {
+    if (self.hop == 0) return 0;
+    const t = 1 - @as(f32, @floatFromInt(self.hop)) / hop_ticks;
+    return @sin(t * std.math.pi) * hop_height;
+}
+
 // jumps (teleports) are not blended
 pub fn place(self: *Player, pos: [2]f32) void {
     self.pos = pos;
@@ -186,7 +220,7 @@ pub fn place(self: *Player, pos: [2]f32) void {
 const overworld = &@import("world.zig").overworld;
 
 fn run_ticks(p: *Player, in: Input, n: usize) void {
-    for (0..n) |_| p.update(in, overworld);
+    for (0..n) |_| p.update(in, &overworld.solid);
 }
 
 test "walk, run and diagonal speed" {
@@ -212,12 +246,12 @@ test "walk, run and diagonal speed" {
 test "roll runs its full animation, then idles" {
     const t = std.testing;
     var p = Player.init(overworld.spawn);
-    p.update(.{ .roll = true }, overworld);
+    p.update(.{ .roll = true }, &overworld.solid);
     try t.expectEqual(Mode.roll, p.mode);
     run_ticks(&p, .{ .x = -1 }, roll_ticks - 2);
     try t.expectEqual(Mode.roll, p.mode);
     try t.expectEqual(@as(u32, art.player.roll.get(.down).frames - 1), p.frame());
-    p.update(.{}, overworld);
+    p.update(.{}, &overworld.solid);
     try t.expectEqual(Mode.idle, p.mode);
     const rolled: f32 = @as(f32, @floatFromInt(roll_ticks)) * roll_speed;
     try t.expectApproxEqAbs(overworld.spawn[1] + rolled, p.pos[1], 0.001);
@@ -236,7 +270,7 @@ test "walk animation cycles six frames" {
     var p = Player.init(overworld.spawn);
     var seen: [6]bool = @splat(false);
     for (0..6 * walk_frame_ticks) |_| {
-        p.update(.{ .x = 1 }, overworld);
+        p.update(.{ .x = 1 }, &overworld.solid);
         seen[p.frame()] = true;
     }
     for (seen) |s| try std.testing.expect(s);
@@ -247,7 +281,7 @@ test "drawn between ticks: even steps on a 180 hz display, no blend across a jum
     var p = Player.init(overworld.spawn);
     var last: ?f32 = null;
     for (0..10) |_| {
-        p.update(.{ .x = 1 }, overworld);
+        p.update(.{ .x = 1 }, &overworld.solid);
         for (0..3) |k| {
             const x = p.sprite_at(@as(f32, @floatFromInt(k)) / 3).x;
             if (last) |l| try t.expectApproxEqAbs(@as(f32, walk_speed) / 3, x - l, 1e-4);
