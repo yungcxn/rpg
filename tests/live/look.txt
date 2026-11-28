@@ -16,3 +16,9 @@ probe
 step 20
 probe
 expect diff>0.2 palette=100.00
+# sprites keep the gbuf coverage under their clear pixels: the princess at the right edge
+# stays dark at night (a lost coverage bit left her quad unlit and bright: edge 0.253)
+tp 37 27
+step 5
+probe
+expect edge<0.235

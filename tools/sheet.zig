@@ -8,28 +8,15 @@ const std = @import("std");
 const palette = @import("palette");
 const normals = @import("normals");
 
-pub const Error = error{
-    NotPng,
-    Unsupported,
-    BadFilter,
-    ColorNotInPalette,
-    Truncated,
-    SizeMismatch,
-} || std.mem.Allocator.Error;
+const png = @import("png.zig");
+
+pub const Error = error{ ColorNotInPalette, SizeMismatch } || png.Error;
 
 pub const tile_px = 16;
 const max_height = 3;
 const height_shift = 5;
 
-pub const Rgba = struct {
-    w: u32,
-    h: u32,
-    px: []u8,
-
-    fn at(self: Rgba, x: usize, y: usize) *const [4]u8 {
-        return self.px[(y * self.w + x) * 4 ..][0..4];
-    }
-};
+const Rgba = png.Rgba;
 
 pub const Texels = struct {
     w_texels: u32,
@@ -59,9 +46,9 @@ pub fn main(init: std.process.Init) !void {
 }
 
 fn load(io: std.Io, gpa: std.mem.Allocator, path: []const u8) !Rgba {
-    const png = try std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
-    defer gpa.free(png);
-    return decode(gpa, png) catch |err| {
+    const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
+    defer gpa.free(bytes);
+    return png.decode(gpa, bytes) catch |err| {
         std.log.err("{s}: {s}", .{ path, @errorName(err) });
         return err;
     };
@@ -78,82 +65,7 @@ fn write(io: std.Io, path: []const u8, t: Texels) !void {
     try w.interface.flush();
 }
 
-fn be32(b: []const u8) u32 {
-    return std.mem.readInt(u32, b[0..4], .big);
-}
-
-// 8 bit rgba, non interlaced pngs only
-pub fn decode(gpa: std.mem.Allocator, png: []const u8) Error!Rgba {
-    const sig = "\x89PNG\r\n\x1a\n";
-    if (png.len < sig.len or !std.mem.eql(u8, png[0..sig.len], sig)) return error.NotPng;
-    var idat: std.ArrayList(u8) = .empty;
-    defer idat.deinit(gpa);
-    var w: u32 = 0;
-    var h: u32 = 0;
-    var p: usize = sig.len;
-    while (p + 12 <= png.len) {
-        const len = be32(png[p..]);
-        const kind = png[p + 4 .. p + 8];
-        if (p + 12 + len > png.len) return error.Truncated;
-        const data = png[p + 8 .. p + 8 + len];
-        if (std.mem.eql(u8, kind, "IHDR")) {
-            w = be32(data);
-            h = be32(data[4..]);
-            if (data[8] != 8 or data[9] != 6 or data[12] != 0) return error.Unsupported;
-        } else if (std.mem.eql(u8, kind, "IDAT")) {
-            try idat.appendSlice(gpa, data);
-        } else if (std.mem.eql(u8, kind, "IEND")) break;
-        p += 12 + len;
-    }
-    if (w == 0 or h == 0) return error.NotPng;
-
-    const stride = w * 4;
-    const raw = try gpa.alloc(u8, (stride + 1) * h);
-    defer gpa.free(raw);
-    var in: std.Io.Reader = .fixed(idat.items);
-    var window: [std.compress.flate.max_window_len]u8 = undefined;
-    var z: std.compress.flate.Decompress = .init(&in, .zlib, &window);
-    z.reader.readSliceAll(raw) catch return error.Truncated;
-
-    const px = try gpa.alloc(u8, stride * h);
-    errdefer gpa.free(px);
-    const zero_row = try gpa.alloc(u8, stride);
-    defer gpa.free(zero_row);
-    @memset(zero_row, 0);
-    for (0..h) |y| {
-        const line = raw[y * (stride + 1) ..][0 .. stride + 1];
-        const prev = if (y == 0) zero_row else px[(y - 1) * stride ..][0..stride];
-        try unfilter(line[0], line[1..], prev, px[y * stride ..][0..stride]);
-    }
-    return .{ .w = w, .h = h, .px = px };
-}
-
-fn unfilter(filter: u8, src: []const u8, prev: []const u8, out: []u8) Error!void {
-    for (src, 0..) |x, i| {
-        const a: u8 = if (i >= 4) out[i - 4] else 0;
-        const b = prev[i];
-        const c: u8 = if (i >= 4) prev[i - 4] else 0;
-        out[i] = x +% switch (filter) {
-            0 => 0,
-            1 => a,
-            2 => b,
-            3 => @as(u8, @intCast((@as(u16, a) + b) / 2)),
-            4 => paeth(a, b, c),
-            else => return error.BadFilter,
-        };
-    }
-}
-
-fn paeth(a: u8, b: u8, c: u8) u8 {
-    const p = @as(i16, a) + b - c;
-    const pa = @abs(p - a);
-    const pb = @abs(p - b);
-    const pc = @abs(p - c);
-    if (pa <= pb and pa <= pc) return a;
-    return if (pb <= pc) b else c;
-}
-
-fn color_index(px: *const [4]u8) Error!u4 {
+pub fn color_index(px: *const [4]u8) Error!u4 {
     if (px[3] == 0) return 0;
     if (px[3] != 255) return error.ColorNotInPalette;
     const c = @as(u32, px[0]) << 16 | @as(u32, px[1]) << 8 | px[2];
@@ -266,10 +178,8 @@ fn tile_material(sheet: Rgba, tx: usize, ty: usize, out: *[tile_px][tile_px]u8) 
     };
 }
 
-test "paeth and color index" {
+test "color index" {
     const t = std.testing;
-    try t.expectEqual(@as(u8, 10), paeth(10, 20, 20));
-    try t.expectEqual(@as(u8, 20), paeth(10, 20, 10));
     try t.expectEqual(@as(u4, 0), try color_index(&.{ 1, 2, 3, 0 }));
     try t.expectEqual(@as(u4, 15), try color_index(&.{ 0xdf, 0xe9, 0xf5, 255 }));
     try t.expectError(error.ColorNotInPalette, color_index(&.{ 1, 2, 3, 255 }));
@@ -277,7 +187,7 @@ test "paeth and color index" {
 
 test "decode the game sheet" {
     const gpa = std.testing.allocator;
-    const img = try decode(gpa, @embedFile("sheet_png"));
+    const img = try png.decode(gpa, @embedFile("sheet_png"));
     defer gpa.free(img.px);
     const s = try pack_colors(gpa, img);
     defer gpa.free(s.texels);

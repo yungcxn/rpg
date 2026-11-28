@@ -31,6 +31,12 @@ khronos validation layer on an rtx 3070 ti, 2026-11-28.
 - `@intCast` between `i32` and `u32` (debug safety check branch) emits a mistyped
   `OpStore ... Aligned 4`. Use `@bitCast` once the range is checked. Same for
   `@intCast(@abs(i))` to a signed type: count in the unsigned `@abs` result instead.
+- `const r: i32 = if (c) 0 else @max(a - b, 0)` then `@bitCast(r)` to u32 emits an
+  `OpBitwiseOr` typed u32 stored into the i32 variable (spirv-val: OpStore type mismatch).
+  Write `var r: u32 = 0; if (!c and b < a) r = @bitCast(a - b);` (2026-11-28).
+- Find a mistyped `OpStore` without spirv-val: parse the .spv words (OpTypePointer 32,
+  OpVariable 59, OpStore 62) and compare the pointee type with the stored value's type;
+  the bad value's defining op and its operands point at the source expression.
 - Returned `[2]u32` arrays were replaced by a packed `u32` while hunting the above; not
   confirmed to be broken.
 - Passing the push constant pointer into a function emits a mistyped `OpFunctionCall`

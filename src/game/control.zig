@@ -1,6 +1,6 @@
 // scripted play over the control socket. one reply line per command, `step` replies when done.
 //   state                 one line of game state
-//   hold <action..>       keep actions pressed (up down left right run roll)
+//   hold <action..>       keep actions pressed (up down left right run roll interact)
 //   release [action..]    let go of the given actions, or all
 //   tap <action..>        press for the next tick only
 //   step <n>              advance n ticks in real time, then reply with state
@@ -8,7 +8,7 @@
 //   tp <tx> <ty>          move the player to a tile
 //   clock <hour>          set the time of day, 0 to 24
 //   stress <sprites> <lights>  extra render load spread over the view (perf tests)
-//   fx <shadows|normals> <on|off>  switch a light effect, for comparing frames
+//   fx <shadows|normals|sun|clouds|wind> <on|off>  switch a light effect, for comparing frames
 //   probe                 stats of the next rendered frame (live game only): palette %,
 //                         brightness overall, center, sides, % changed, center change
 //                         since the last probe, gpu ms
@@ -22,7 +22,7 @@ const scene = @import("scene.zig");
 
 pub const help = "cmds: state hold release tap step pause resume tp clock stress fx probe " ++
     "expect quit; " ++
-    "actions: up down left right run roll";
+    "actions: up down left right run roll interact";
 
 pub const View = struct { cam: [2]f32, view: [2]f32 };
 
@@ -33,6 +33,15 @@ pub fn script_command(raw: []const u8) ?[]const u8 {
     return line;
 }
 
+// light and scene effects, all on in normal play
+pub const Fx = struct {
+    shadows: bool = true,
+    normals: bool = true,
+    sun: bool = true,
+    clouds: bool = true,
+    wind: bool = true,
+};
+
 pub const Control = struct {
     paused: bool = false,
     steps_left: u32 = 0,
@@ -41,8 +50,7 @@ pub const Control = struct {
     quit: bool = false,
     probe_pending: bool = false,
     stress: scene.Stress = .{},
-    shadows: bool = true,
-    normals: bool = true,
+    fx: Fx = .{},
     probe_buf: [max_state]u8 = undefined,
     probe_len: usize = 0,
     last_center: ?f32 = null,
@@ -146,10 +154,11 @@ pub const Control = struct {
             const state_word = it.next() orelse "";
             const on = eql(state_word, "on");
             if (!on and !eql(state_word, "off")) return "err fx needs on or off";
-            if (eql(what, "shadows")) self.shadows = on else if (eql(what, "normals")) {
-                self.normals = on;
-            } else return "err fx shadows or normals";
-            return "ok";
+            inline for (comptime std.meta.fieldNames(Fx)) |name| if (eql(what, name)) {
+                @field(self.fx, name) = on;
+                return "ok";
+            };
+            return "err fx shadows normals sun clouds wind";
         }
         if (eql(cmd, "probe")) {
             self.probe_pending = true;
@@ -177,7 +186,7 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
     const s = p.sprite();
     const feet = [2]f32{ s.x + art.tile_px / 2, s.y + art.tile_px * 1.5 };
     return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
-        "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d}", .{
+        "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d} talk={d}", .{
         game.tick,
         game.hour(),
         p.pos[0],
@@ -193,6 +202,7 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         v.view[1],
         @intFromBool(c.paused),
         c.held.bits.mask,
+        if (game.talk) |t| @as(i32, t.page) else -1,
     });
 }
 

@@ -64,7 +64,8 @@ export fn main() callconv(.spirv_vertex) void {
             L.put(L.Quad, "h_px", h * L.tile_px) |
             L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |
             L.put(L.Quad, "screen", @intFromBool(screen)) |
-            L.put(L.Quad, "glow", L.get(L.Cell, "glow", s.cell));
+            L.put(L.Quad, "glow", L.get(L.Cell, "glow", s.cell)) |
+            L.put(L.Quad, "sway", L.get(L.Cell, "sway", s.cell));
         origin = .{ s.x, s.y };
         on = @floatFromInt(L.get(L.Cell, "present", s.cell));
     }

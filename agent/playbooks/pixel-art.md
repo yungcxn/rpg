@@ -15,6 +15,9 @@ Sources (read 2026-11-28, distilled, not copied):
 - Characters: 1x2 tiles, rows of frames, direction order down, up, right, left. Left side
   rolls are the mirrored right roll (flip bit), so side art must be symmetric enough.
 - Catalog of what is used where: `src/game/art.zig`. New art is only live once listed there.
+- UI: 5x7 font (snow, ink drop shadow, top left of each cell) row 44 in `art.font.chars`
+  order; dialogue box 9-slice and the "E" talk bubble row 45. Free rows to grow into: 41-43,
+  46-64.
 
 ## normals and height (`assets/normals.png`)
 
@@ -37,10 +40,20 @@ Sources (read 2026-11-28, distilled, not copied):
 1. Plan: cells to use (free cells, row/col), frame count, timing, which existing sprite to
    match. Ask the user for anything not covered by the palette (a color farther than about
    delta E 12 from every palette entry means the palette lacks it).
-2. Work at pixel level through code, never through image generation: read a cell into a
-   char grid (glyph n = palette index n, `.` = clear), edit the grid, write it back.
-   Python PIL is available (`python3 -I`), aseprite at `~/Documents/aseprite`.
-   Start frame n+1 as a copy of frame n so volume does not drift.
+2. Work at pixel level through `zig build px -- <cmd>` (`agent/tools/px.zig`), never
+   through image generation. Grids: one glyph per pixel, `.kwnrugolspbiyeW` = palette
+   index 0..15 (legend printed by `get`), `?` = hole for synth.
+   - `get tx ty w h > f.txt`, edit, `put tx ty f.txt`; `view <area> out.png 8` to look
+     (area = tile rect or grid file, so drafts need no scratch cells), `lint <area>`.
+   - In the user's style: draw silhouette, outline and key features yourself, mark the
+     material (hair, bark, rock, water) as `?`, then
+     `synth f.txt <seed> <src tx ty w h>...` fills it from the user's own pixels. Pick
+     sources that hold only that material (back of head tiles for hair), else it pulls in
+     faces and shoes. Try 2-3 seeds, keep the best, retouch by hand.
+   - `turn f.txt r90|r180|r270|flip`: quarter turns are lossless, so a rolling ball or a
+     4 way prop keeps its volume. Re-shade after turning (light stays upper left).
+   Start frame n+1 as a copy of frame n so volume does not drift. Scratch composition
+   (offsets, shadows) in `python3 -I` on grid text is fine, keep it in /tmp.
 3. Rules while drawing:
    - one light direction everywhere: upper left
    - silhouette must read as a flat fill, selective outline (dark outside, none inside)
@@ -56,6 +69,6 @@ Sources (read 2026-11-28, distilled, not copied):
    edge wang (paths, `art.path_by_sides`), blob47 for full terrain (bits N=1 NE=2 E=4 SE=8
    S=16 SW=32 W=64 NW=128, a diagonal counts only with both its cardinals).
 6. Verify before you say done: palette check and alpha check (the sheet build tool enforces
-   both: `zig build`), orphan count, a x4 nearest preview and a 3x3 tiled preview to look at,
+   both: `zig build`), `lint` orphan count, `view ... 4` and a tiled `view ... 4 3` to look at,
    then the game itself (`agent/playbooks/play-test.md`). Report before/after and every
    compromise.

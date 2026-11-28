@@ -24,6 +24,10 @@ test "scenario night" {
     try runner.run("night", @embedFile("scenarios/night.txt"));
 }
 
+test "scenario talk" {
+    try runner.run("talk", @embedFile("scenarios/talk.txt"));
+}
+
 test "scenario tour" {
     try runner.run("tour", @embedFile("scenarios/tour.txt"));
 }

@@ -1,7 +1,7 @@
 const std = @import("std");
 const Key = @import("engine").Renderer.Key;
 
-pub const Action = enum { up, down, left, right, run, roll };
+pub const Action = enum { up, down, left, right, run, roll, interact };
 pub const Actions = std.EnumSet(Action);
 
 pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
@@ -11,6 +11,7 @@ pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
     .right = &.{ .d, .right },
     .run = &.{ .left_control, .right_control },
     .roll = &.{.space},
+    .interact = &.{ .e, .enter },
 });
 
 // actions whose bound keys are down; `keys` is anything with `key_down(Key) bool`

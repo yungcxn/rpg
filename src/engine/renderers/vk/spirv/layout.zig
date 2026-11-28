@@ -25,7 +25,8 @@ pub const Cell = packed struct(u32) {
     shimmer: bool = false,
     // pixels of glowing palette colors (push `flags` glow mask) shine regardless of light
     glow: bool = false,
-    _: u1 = 0,
+    // upper rows lean with the wind by whole art pixels (grass, flowers, tree tops)
+    sway: bool = false,
     present: bool = true,
 
     pub const empty: Cell = .{ .tx = 0, .ty = 0, .present = false };
@@ -65,6 +66,8 @@ pub const Lights = extern struct {
 pub const flag_palette_lock: u32 = 1;
 pub const flag_no_shadows: u32 = 2;
 pub const flag_no_normals: u32 = 4;
+pub const flag_no_clouds: u32 = 8;
+pub const flag_no_wind: u32 = 16;
 // bits 16..31 of `Push.flags`: palette indices that glow in glowing cells
 pub const glow_mask_shift = 16;
 
@@ -84,11 +87,15 @@ pub const Push = extern struct {
     map_size: [2]u32,
     time: u32,
     scale: f32,
-    // light everywhere before point lights, 1 is unshaded
-    ambient: [3]f32,
+    // sky light everywhere before sun and point lights, 0xRRGGBB, 255 is unshaded
+    ambient: u32,
     light_count: u32,
     flags: u32,
     viewport_x: f32,
+    // sunlight 0xRRGGBB where the sun reaches, 0 at night
+    sun: u32,
+    // ground offset of a shadow per art px of height (x, y), the sun shines the other way
+    sun_shadow: [2]f32,
 };
 
 // per quad data for the fragment shader: sheet origin of the quad and its kind
@@ -99,7 +106,8 @@ pub const Quad = packed struct(u32) {
     is_map: bool = false,
     screen: bool = false,
     glow: bool = false,
-    _: u4 = 0,
+    sway: bool = false,
+    _: u3 = 0,
 };
 
 // field access on packed u32s by shifts: the spir-v backend can neither read packed fields

@@ -249,6 +249,8 @@ pub fn key_down(self: *const @This(), key: Renderer.Key) bool {
         .right_control => c.GLFW_KEY_RIGHT_CONTROL,
         .space => c.GLFW_KEY_SPACE,
         .escape => c.GLFW_KEY_ESCAPE,
+        .e => c.GLFW_KEY_E,
+        .enter => c.GLFW_KEY_ENTER,
     };
     return c.glfwGetKey(self.base.window, code) == c.GLFW_PRESS;
 }
@@ -260,6 +262,13 @@ pub fn seconds(self: *const @This()) f64 {
 
 // must catch all errors, since this is a "subtrait" of Renderer.render
 // and error union return is expensive for every loop it.
+// light 0..1 per channel as 0xRRGGBB, the shaders' color word
+fn rgb_word(rgb: [3]f32) u32 {
+    var w: u32 = 0;
+    for (rgb) |v| w = w << 8 | @as(u32, @intFromFloat(@round(std.math.clamp(v, 0, 1) * 255)));
+    return w;
+}
+
 pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
     var fb: [2]c_int = .{ 0, 0 };
     c.glfwGetFramebufferSize(self.base.window, &fb[0], &fb[1]);
@@ -285,11 +294,15 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         .map_size = self.res.map_size,
         .time = frame.time,
         .scale = f.scale,
-        .ambient = frame.ambient,
+        .ambient = rgb_word(frame.ambient),
+        .sun = rgb_word(frame.sun),
+        .sun_shadow = frame.sun_shadow,
         .light_count = 0,
         .flags = lock | @as(u32, frame.glow) << L.glow_mask_shift |
             (if (frame.shadows) 0 else L.flag_no_shadows) |
-            (if (frame.normals) 0 else L.flag_no_normals),
+            (if (frame.normals) 0 else L.flag_no_normals) |
+            (if (frame.clouds) 0 else L.flag_no_clouds) |
+            (if (frame.wind) 0 else L.flag_no_wind),
         .viewport_x = f.viewport_x,
     };
     const bg = frame.palette[frame.clear_color];
@@ -322,4 +335,9 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
     if (probing and submitted)
         self.finish_probe(ext, frame.palette) catch return error.GenericError;
     return .Success;
+}
+
+test "rgb word" {
+    try std.testing.expectEqual(@as(u32, 0xff8000), rgb_word(.{ 1, 0.502, 0 }));
+    try std.testing.expectEqual(@as(u32, 0x0000ff), rgb_word(.{ -1, 0, 7 }));
 }

@@ -1,6 +1,6 @@
 // scene pass: sharp bilinear color into `albedo` (every art pixel a flat block, only the last
 // screen pixel at its border blends), and the art pixel under the screen pixel into `gbuf`
-// (palette index, normal, height, emissive, lit, exact center), shaded by the light pass.
+// (palette index, normal, height, emissive, lit, lift, grid offset), shaded by the light pass.
 const std = @import("std");
 const L = @import("layout.zig");
 const anim = @import("anim.zig");
@@ -50,6 +50,9 @@ const Rgba = @Vector(4, f32);
 const clear: Rgba = .{ 0, 0, 0, 0 };
 const sparkle_index = 15;
 const ticks_per_second = 60.0;
+// wind: a lean past this tips a row one art pixel; map cells sway above this row
+const lean_tip = 0.45;
+const grass_sway_rows = 8;
 
 // one art pixel as a word: palette index, material byte (normal | height << 5), flags
 const Texel = packed struct(u32) {
@@ -75,9 +78,29 @@ fn sheet_material(x: u32, y: u32) u32 {
     return t >> @intCast((x & 3) * 8) & 255;
 }
 
-fn sprite_texel(x: i32, y: i32, org: u32, quad: u32) u32 {
+// wind strength -1..1 at a world spot: gusts roll across the map
+fn gust(wx: f32, wy: f32) f32 {
+    const t = @as(f32, @floatFromInt(pc.time)) / ticks_per_second;
+    return @sin(t * 1.7 - wx * 0.045 - wy * 0.02) * 0.65 + @sin(t * 0.53 + wx * 0.013) * 0.35;
+}
+
+// whole art pixels a row leans: `up` is 0 at the base, 1 at the top
+fn lean(g: f32, up: f32) i32 {
+    if (pc.flags & L.flag_no_wind != 0) return 0;
+    const l = g * up;
+    if (l > lean_tip) return 1;
+    if (l < -lean_tip) return -1;
+    return 0;
+}
+
+fn sprite_texel(x_in: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 {
     const w: i32 = @bitCast(L.get(L.Quad, "w_px", quad));
     const h: i32 = @bitCast(L.get(L.Quad, "h_px", quad));
+    var x = x_in;
+    if (L.get(L.Quad, "sway", quad) != 0) {
+        const up = @as(f32, @floatFromInt(h - y)) / @as(f32, @floatFromInt(h));
+        x -= lean(gust(base[0], base[1]), up);
+    }
     if (x < 0 or y < 0 or x >= w or y >= h) return 0;
     const sx = if (L.get(L.Quad, "flip", quad) != 0) w - 1 - x else x;
     const lx: u32 = @bitCast(sx);
@@ -87,8 +110,16 @@ fn sprite_texel(x: i32, y: i32, org: u32, quad: u32) u32 {
     return texel_word(sheet_index(px, py), sheet_material(px, py), L.get(L.Quad, "glow", quad), 0);
 }
 
-fn cell_texel(cell: u32, tx: u32, ty: u32, lx: u32, ly: u32) u32 {
+fn cell_texel(cell: u32, tx: u32, ty: u32, lx_in: u32, ly: u32) u32 {
     if (L.get(L.Cell, "present", cell) == 0) return 0;
+    var lx = lx_in;
+    if (L.get(L.Cell, "sway", cell) != 0 and ly < grass_sway_rows) {
+        const wx: f32 = @floatFromInt(tx * L.tile_px);
+        const wy: f32 = @floatFromInt(ty * L.tile_px);
+        const up = @as(f32, @floatFromInt(L.tile_px - ly)) / L.tile_px;
+        const shift: i32 = lean(gust(wx, wy), up);
+        lx = @bitCast(@mod(@as(i32, @bitCast(lx)) - shift, L.tile_px));
+    }
     const o = anim.origin(cell, 1, 1, pc.time, tx + ty);
     const px = (o & 0xffff) + lx;
     const py = (o >> 16) + ly;
@@ -126,7 +157,7 @@ fn sparkled(word: u32, center: @Vector(2, f32)) u32 {
 }
 
 fn texel(x: i32, y: i32, is_map: bool, org: u32, quad: u32, base: @Vector(2, f32)) u32 {
-    const word = if (is_map) map_texel(x, y) else sprite_texel(x, y, org, quad);
+    const word = if (is_map) map_texel(x, y) else sprite_texel(x, y, org, quad, base);
     const center = base + @Vector(2, f32){
         @as(f32, @floatFromInt(x)) + 0.5,
         @as(f32, @floatFromInt(y)) + 0.5,
@@ -197,9 +228,8 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
         albedo_out.* = top + (bottom - top) * @as(Rgba, @splat(fy));
     }
     const coverage: f32 = if (L.get(Texel, "index", near) != 0) 1.0 else 0.0;
-    const center = base + @Vector(2, f32){
-        @as(f32, @floatFromInt(nx)) + 0.5,
-        @as(f32, @floatFromInt(ny)) + 0.5,
-    };
-    gbuf_out.* = gbuf.encode(surface_bits(near, quad), center[0], center[1], coverage);
+    const h: i32 = @bitCast(L.get(L.Quad, "h_px", quad));
+    var lift: u32 = 0;
+    if (!is_map and ny < h) lift = @bitCast(h - ny);
+    gbuf_out.* = gbuf.encode(surface_bits(near, quad), base, lift, coverage);
 }

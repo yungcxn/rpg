@@ -55,12 +55,18 @@ pub const Frame = struct {
     glow: u16 = 0,
     clear_color: u4,
     sprites: []const Sprite,
-    // light everywhere, 1 is unshaded
+    // sky light everywhere, 1 is unshaded
     ambient: [3]f32 = .{ 1, 1, 1 },
+    // sunlight where nothing blocks it, added to the sky light
+    sun: [3]f32 = .{ 0, 0, 0 },
+    // ground offset of a shadow per art px of height (x, y in art px)
+    sun_shadow: [2]f32 = .{ 0, 0 },
     lights: []const Light = &.{},
     // light effects, switchable for comparison and tests
     shadows: bool = true,
     normals: bool = true,
+    clouds: bool = true,
+    wind: bool = true,
 };
 
 pub const Key = enum {
@@ -76,6 +82,8 @@ pub const Key = enum {
     right_control,
     space,
     escape,
+    e,
+    enter,
 };
 
 backend: BackendT,
