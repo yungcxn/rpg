@@ -169,9 +169,8 @@ pub const Data = struct {
         const surface_format: c.VkSurfaceFormatKHR = choose_swap_surface_format(
             support_details.formats.?,
         );
-        const present_mode: c.VkPresentModeKHR = choose_swap_present_mode(
-            support_details.present_modes.?,
-        );
+        // fifo: vsync, always supported, caps rendering to the display refresh rate
+        const present_mode: c.VkPresentModeKHR = c.VK_PRESENT_MODE_FIFO_KHR;
 
         const img_format = surface_format.format;
         const extent = choose_swap_extent(
@@ -320,17 +319,6 @@ fn choose_swap_surface_format(
         }
     }
     return available_formats[0];
-}
-
-fn choose_swap_present_mode(
-    available_present_modes: []c.VkPresentModeKHR,
-) c.VkPresentModeKHR {
-    for (available_present_modes) |pm| {
-        if (pm == c.VK_PRESENT_MODE_MAILBOX_KHR) {
-            return pm;
-        }
-    }
-    return c.VK_PRESENT_MODE_FIFO_KHR;
 }
 
 fn choose_swap_extent(

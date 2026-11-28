@@ -6,6 +6,7 @@
 //   step <n>              advance n ticks in real time, then reply with state
 //   pause | resume        stop or continue free running ticks
 //   tp <tx> <ty>          move the player to a tile
+//   clock <hour>          set the time of day, 0 to 24
 //   expect <k=v|k<n|k>n..> check fields of the state line, replies ok or fail
 //   quit                  close the game
 const std = @import("std");
@@ -13,7 +14,7 @@ const input = @import("input.zig");
 const Game = @import("Game.zig");
 const art = @import("art.zig");
 
-pub const help = "cmds: state hold release tap step pause resume tp expect quit; " ++
+pub const help = "cmds: state hold release tap step pause resume tp clock expect quit; " ++
     "actions: up down left right run roll";
 
 pub const View = struct { cam: [2]f32, view: [2]f32 };
@@ -93,6 +94,11 @@ pub const Control = struct {
             game.teleport(x, y);
             return "ok";
         }
+        if (eql(cmd, "clock")) {
+            const h = std.fmt.parseFloat(f32, it.next() orelse "") catch return "err bad hour";
+            game.set_hour(h);
+            return "ok";
+        }
         if (eql(cmd, "expect")) {
             var state_buf: [max_state]u8 = undefined;
             return expect(&it, state(game, self, v, &state_buf), buf);
@@ -113,9 +119,10 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
     const p = &game.player;
     const s = p.sprite();
     const feet = [2]f32{ s.x + art.tile_px / 2, s.y + art.tile_px * 1.5 };
-    return fmt(buf, "tick={d} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} frame={d} " ++
-        "cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d}", .{
+    return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
+        "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d}", .{
         game.tick,
+        game.hour(),
         p.pos[0],
         p.pos[1],
         @floor(feet[0] / art.tile_px),

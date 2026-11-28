@@ -4,6 +4,7 @@ const std = @import("std");
 const L = @import("layout.zig");
 const anim = @import("anim.zig");
 const fetch = @import("fetch.zig");
+const light = @import("light.zig");
 
 const sheet = @extern(*addrspace(.constant) fetch.Image, .{
     .name = "sheet",
@@ -13,7 +14,7 @@ const map = @extern(*addrspace(.constant) fetch.Image, .{
     .name = "map",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_map } },
 });
-const pc = @extern(*addrspace(.push_constant) L.Push, .{ .name = "pc" });
+const pc = @import("push.zig").pc;
 
 const uv_in = @extern(*addrspace(.input) @Vector(2, f32), .{
     .name = "uv",
@@ -26,6 +27,10 @@ const org_in = @extern(*addrspace(.input) u32, .{
 const quad_in = @extern(*addrspace(.input) u32, .{
     .name = "quad",
     .decoration = .{ .flat = 2 },
+});
+const world_in = @extern(*addrspace(.input) @Vector(2, f32), .{
+    .name = "world",
+    .decoration = .{ .location = 3 },
 });
 const out_color = @extern(*addrspace(.output) @Vector(4, f32), .{
     .name = "out_color",
@@ -89,6 +94,41 @@ fn texel(x: i32, y: i32, is_map: bool, org: u32, quad: u32) Rgba {
     return if (is_map) map_texel(x, y) else sprite_texel(x, y, org, quad);
 }
 
+// does the map tile under a world point shimmer (ground or overlay cell flag)
+fn map_shimmers(p: @Vector(2, f32)) bool {
+    const x: i32 = @intFromFloat(@floor(p[0] / L.tile_px));
+    const y: i32 = @intFromFloat(@floor(p[1] / L.tile_px));
+    const mw: i32 = @bitCast(pc.map_size[0]);
+    const mh: i32 = @bitCast(pc.map_size[1]);
+    if (x < 0 or y < 0 or x >= mw or y >= mh) return false;
+    const cells = fetch.texel(map, .{ x, y });
+    const over = cells[1];
+    const top = if (L.get(L.Cell, "present", over) != 0) over else cells[0];
+    return L.get(L.Cell, "shimmer", top) != 0;
+}
+
+const shimmer_color = 15;
+const ticks_per_second = 60.0;
+
+// lighting, water glints and the optional palette snap on a premultiplied color
+fn shade(c: Rgba, quad: u32) Rgba {
+    if (c[3] <= 0.0) return c;
+    var rgb: @Vector(3, f32) = .{ c[0], c[1], c[2] };
+    rgb /= @as(@Vector(3, f32), @splat(c[3]));
+    if (L.get(L.Quad, "screen", quad) == 0) {
+        const w = world_in.*;
+        if (L.get(L.Quad, "is_map", quad) != 0 and map_shimmers(w)) {
+            const seconds = @as(f32, @floatFromInt(pc.time)) / ticks_per_second;
+            const glint: @Vector(3, f32) = @splat(light.shimmer(w, seconds));
+            rgb += (light.unpack(pc.palette[shimmer_color]) - rgb) * glint;
+        }
+        rgb *= light.at(w);
+    }
+    if (pc.flags & L.flag_palette_lock != 0) rgb = light.snap(rgb);
+    rgb *= @as(@Vector(3, f32), @splat(c[3]));
+    return .{ rgb[0], rgb[1], rgb[2], c[3] };
+}
+
 // moves the blend into one screen pixel around the texel border
 fn sharpen(f: f32) f32 {
     return std.math.clamp((f - 0.5) * pc.scale + 0.5, 0.0, 1.0);
@@ -116,5 +156,5 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const c11 = texel(x + 1, y + 1, is_map, org, quad);
     const top = c00 + (c10 - c00) * @as(Rgba, @splat(fx));
     const bottom = c01 + (c11 - c01) * @as(Rgba, @splat(fx));
-    out_color.* = top + (bottom - top) * @as(Rgba, @splat(fy));
+    out_color.* = shade(top + (bottom - top) * @as(Rgba, @splat(fy)), quad);
 }

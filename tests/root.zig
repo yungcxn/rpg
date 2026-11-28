@@ -16,6 +16,14 @@ test "scenario collision" {
     try runner.run("collision", @embedFile("scenarios/collision.txt"));
 }
 
+test "scenario daynight" {
+    try runner.run("daynight", @embedFile("scenarios/daynight.txt"));
+}
+
+test "scenario night" {
+    try runner.run("night", @embedFile("scenarios/night.txt"));
+}
+
 test "scenario tour" {
     try runner.run("tour", @embedFile("scenarios/tour.txt"));
 }

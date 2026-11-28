@@ -4,6 +4,7 @@ const art = @import("art.zig");
 const world_mod = @import("world.zig");
 const Player = @import("Player.zig");
 const input = @import("input.zig");
+const lighting = @import("lighting.zig");
 
 const Game = @This();
 
@@ -24,6 +25,8 @@ pub const Dust = struct {
 
 world: *const world_mod.World,
 tick: u32 = 0,
+// ticks since midnight of the current day
+day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
 player: Player,
 prev: input.Actions = .empty,
 dust: [max_dust]Dust = @splat(.{ .x = 0, .y = 0 }),
@@ -46,6 +49,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     };
     if (self.player.update(in, self.world)) self.spawn_dust();
     self.tick += 1;
+    self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
 }
 
 fn axis(a: input.Actions, neg: input.Action, pos: input.Action) i2 {
@@ -60,6 +64,15 @@ fn spawn_dust(self: *Game) void {
 
 pub fn dust_sprite(d: Dust) art.Sprite {
     return art.sprite(d.x, d.y, art.strip_cell(art.dust, d.age / dust_frame_ticks), 1, 1);
+}
+
+pub fn hour(self: *const Game) f32 {
+    return lighting.hour_of(self.day_tick);
+}
+
+pub fn set_hour(self: *Game, h: f32) void {
+    const ticks = @mod(h, 24) * lighting.ticks_per_hour;
+    self.day_tick = @intFromFloat(ticks);
 }
 
 pub fn teleport(self: *Game, tx: i32, ty: i32) void {

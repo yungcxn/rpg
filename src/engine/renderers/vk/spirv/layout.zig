@@ -2,10 +2,12 @@
 
 pub const tile_px = 16;
 pub const max_sprites = 4096;
+pub const max_lights = 32;
 
 pub const binding_sheet = 0;
 pub const binding_map = 1;
 pub const binding_sprites = 2;
+pub const binding_lights = 3;
 
 // one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along
 // `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks.
@@ -16,7 +18,9 @@ pub const Cell = packed struct(u32) {
     axis_y: bool = false,
     flip: bool = false,
     ticks: u8 = 0,
-    _: u3 = 0,
+    // fine animated highlights at screen resolution, for water
+    shimmer: bool = false,
+    _: u2 = 0,
     present: bool = true,
 
     pub const empty: Cell = .{ .tx = 0, .ty = 0, .present = false };
@@ -41,6 +45,20 @@ pub const Sprites = extern struct {
     items: [max_sprites]Sprite,
 };
 
+// x, y, radius in world art pixels, color 0xRRGGBB, brightness falls off smoothly to 0
+pub const Light = extern struct {
+    x: f32,
+    y: f32,
+    radius: f32,
+    color: u32,
+};
+
+pub const Lights = extern struct {
+    items: [max_lights]Light,
+};
+
+pub const flag_palette_lock: u32 = 1;
+
 // cam and view in art pixels, `scale` screen pixels per art pixel
 pub const Push = extern struct {
     palette: [16]u32,
@@ -49,6 +67,10 @@ pub const Push = extern struct {
     map_size: [2]u32,
     time: u32,
     scale: f32,
+    // light everywhere before point lights, 1 is unshaded
+    ambient: [3]f32,
+    light_count: u32,
+    flags: u32,
 };
 
 // per quad data for the fragment shader: sheet origin of the quad and its kind
@@ -57,7 +79,8 @@ pub const Quad = packed struct(u32) {
     h_px: u12 = 0,
     flip: bool = false,
     is_map: bool = false,
-    _: u6 = 0,
+    screen: bool = false,
+    _: u5 = 0,
 };
 
 // field access on packed u32s by shifts: the spir-v backend can neither read packed fields

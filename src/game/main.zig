@@ -12,13 +12,16 @@ const R = engine.Renderer;
 
 const Options = struct {
     ctl: []const u8 = "",
+    // light blends freely instead of snapping shaded pixels to the palette
+    freeblend: bool = false,
 };
-const usage = "usage: rpg [--ctl <socket path>]";
+const usage = "usage: rpg [--ctl <socket path>] [--freeblend]";
 
 const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
 const max_catchup_ticks = 5;
 
 var sprite_buf: [R.max_sprites]art.Sprite = undefined;
+var light_buf: [R.max_lights]art.Light = undefined;
 
 fn remote_view(game: *const Game, view: [2]f32) control.View {
     return .{ .cam = scene.camera(scene.focus(game), view), .view = view };
@@ -44,6 +47,7 @@ pub fn main(init: std.process.Init) !void {
         .title = "RPG",
         .sheet = art.sheet,
         .map = world.overworld.map_image(),
+        .palette_lock = !opts.freeblend,
     }) catch |err| crash(err);
 
     var ctl: ?engine.Ctl = null;
@@ -88,6 +92,8 @@ pub fn main(init: std.process.Init) !void {
             .palette = &palette.rgb,
             .clear_color = @backingInt(palette.Color.ink),
             .sprites = scene.sprites(&sprite_buf, &game, cam, view),
+            .ambient = sim.lighting.ambient(game.hour()),
+            .lights = scene.lights(&light_buf, &game, cam, view),
         }) catch |err| crash(err);
     }
 

@@ -6,6 +6,8 @@ const R = engine.Renderer;
 pub const Cell = R.Cell;
 pub const Size = R.Size;
 pub const Sprite = R.Sprite;
+pub const Light = R.Light;
+pub const max_lights = R.max_lights;
 pub const tile_px = R.tile_px;
 
 const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
@@ -50,6 +52,12 @@ pub fn anim(tx: u8, ty: u8, frames: u3, ticks: u8, axis_y: bool) u32 {
     });
 }
 
+pub fn shimmering(c: u32) u32 {
+    var cl: Cell = @bitCast(c);
+    cl.shimmer = true;
+    return @bitCast(cl);
+}
+
 pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) Sprite {
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .w = w, .h = h }) };
 }
@@ -63,7 +71,7 @@ pub const ground = struct {
     pub const tall_grass = cell(2, 0);
     pub const sprout = cell(2, 1);
     pub const flowers = [_]u32{ cell(8, 0), cell(8, 1), cell(8, 2) };
-    pub const water = anim(10, 1, 3, 18, true);
+    pub const water = shimmering(anim(10, 1, 3, 18, true));
 };
 
 // path tiles by open sides, index = n | e << 1 | s << 2 | w << 3
