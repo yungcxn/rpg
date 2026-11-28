@@ -1,7 +1,8 @@
-// light pass, once per screen pixel: ambient plus point lights shaped by the art pixel's
-// normal, short stepped shadows through the height buffer, emissive pixels. palette lock
-// moves each color along its ramp, freeblend multiplies. light is evaluated at the center of
-// the art pixel under the screen pixel, so it steps with the art.
+// light pass, once per screen pixel: sky light, the sun (cast shadows marched through the
+// lift buffer, drifting cloud shadows) and point lights shaped by the art pixel's normal with
+// short stepped shadows through the height buffer, emissive pixels. palette lock moves each
+// color along its ramp, freeblend multiplies. light is evaluated at the center of the art
+// pixel under the screen pixel, so it steps with the art.
 const std = @import("std");
 const spv = std.spirv;
 const L = @import("layout.zig");
@@ -34,9 +35,23 @@ const light_height = 24.0;
 // how much a normal may brighten or darken a light (flat surfaces get exactly 1)
 const facing_min = 0.35;
 const facing_max = 1.6;
-// shadow rays: art pixels marched toward a light, light left in shadow
+// shadow rays: art pixels marched toward a light, light left in shadow; rays stop at the
+// box of whoever carries the light (a 1x2 tile sprite around it), so it casts no shadow
 const shadow_len = 12;
 const shadow_keep = 0.3;
+const holder_half: @Vector(2, f32) = .{ 8.0, 17.0 };
+// sun shadow rays: one step per art px of height, up to the tallest sprite; a hit is a
+// pixel of another sprite standing at the ray's height (within the tolerance)
+const sun_steps = 64;
+const sun_tolerance = 1.0;
+const sun_facing_min = 0.2;
+// clouds: noise cells in art px, drift in art px per second, cover above the threshold
+const cloud_cell = 96.0;
+const cloud_drift: @Vector(2, f32) = .{ 7.0, 2.5 };
+const cloud_cover = 0.66;
+const ticks_per_second = 60.0;
+// light band edges on the ground get a 2x2 ordered dither of this size
+const band_dither = 0.05;
 // light level (luma, capped at 1: light only matters against darkness) to ramp steps
 const ramp_keep_at = 0.75;
 const ramp_down1_at = 0.45;
@@ -68,8 +83,13 @@ fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32)
     var s: u32 = 1;
     while (s <= steps) : (s += 1) {
         const k: f32 = @floatFromInt(s);
-        const sx = pc.viewport_x + (from[0] + ux * k - pc.cam[0]) * pc.scale;
-        const sy = (from[1] + uy * k - pc.cam[1]) * pc.scale;
+        const wx = from[0] + ux * k;
+        const wy = from[1] + uy * k;
+        const in_holder = @abs(wx - (from[0] + dx)) < holder_half[0] and
+            @abs(wy - (from[1] + dy)) < holder_half[1];
+        if (in_holder) return false;
+        const sx = pc.viewport_x + (wx - pc.cam[0]) * pc.scale;
+        const sy = (wy - pc.cam[1]) * pc.scale;
         if (sx < pc.viewport_x or sy < 0 or sx >= right or sy >= bottom) return false;
         const t = fetch.texel_f(surface, .{ @intFromFloat(sx), @intFromFloat(sy) });
         if (t[3] > 0.5 and height_of(t) > own_height) return true;
@@ -77,9 +97,91 @@ fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32)
     return false;
 }
 
-fn light_at(p: @Vector(2, f32), normal: u32, height: u32) Rgb {
-    var sum: Rgb = .{ pc.ambient[0], pc.ambient[1], pc.ambient[2] };
+fn world_at(sx: f32, sy: f32) @Vector(2, f32) {
+    return .{ pc.cam[0] + (sx - pc.viewport_x) / pc.scale, pc.cam[1] + sy / pc.scale };
+}
+
+// is another sprite's pixel standing in the sun's way: march from the art pixel (world
+// center `p`, `lift` px above its feet at `feet`) toward the sun, one art px of height per
+// step; the ray at height lift + k shows on screen at p - k * (shadow + (0, 1))
+fn sun_blocked(p: @Vector(2, f32), lift: f32, feet: f32) bool {
+    const sx = pc.sun_shadow[0];
+    const sy = pc.sun_shadow[1] + 1.0;
+    const right = pc.viewport_x + pc.view[0] * pc.scale;
+    const bottom = pc.view[1] * pc.scale;
+    const top: u32 = @intFromFloat(@max(@as(f32, sun_steps) - lift, 0.0));
+    const tolerance = sun_tolerance + @abs(pc.sun_shadow[1]) * 0.5;
+    var k: u32 = 1;
+    while (k <= top) : (k += 1) {
+        const kf: f32 = @floatFromInt(k);
+        const qx = pc.viewport_x + (p[0] - sx * kf - pc.cam[0]) * pc.scale;
+        const qy = (p[1] - sy * kf - pc.cam[1]) * pc.scale;
+        if (qx < pc.viewport_x or qy < 0 or qx >= right or qy >= bottom) return false;
+        const t = fetch.texel_f(surface, .{ @intFromFloat(qx), @intFromFloat(qy) });
+        const q_lift = gbuf.lift_of(t);
+        if (t[3] > 0.5 and q_lift > 0 and @abs(q_lift - (lift + kf)) <= tolerance) {
+            const q = gbuf.center_of(t, world_at(qx, qy));
+            if (@abs(q[1] + q_lift - feet) > 1.0) return true;
+        }
+    }
+    return false;
+}
+
+// 0..1 per lattice point; integer mixing, a sin hash loses precision on gpus
+fn hash(x: f32, y: f32) f32 {
+    const ix: u32 = @bitCast(@as(i32, @intFromFloat(x)));
+    const iy: u32 = @bitCast(@as(i32, @intFromFloat(y)));
+    var h = ix *% 0x8da6b343 ^ iy *% 0xd8163841;
+    h = (h ^ h >> 13) *% 0x5bd1e995;
+    h ^= h >> 15;
+    return @as(f32, @floatFromInt(h & 0xffff)) / 65535.0;
+}
+
+fn smooth(t: f32) f32 {
+    return t * t * (3.0 - 2.0 * t);
+}
+
+// value noise 0..1
+fn noise(x: f32, y: f32) f32 {
+    const ix = @floor(x);
+    const iy = @floor(y);
+    const fx = smooth(x - ix);
+    const fy = smooth(y - iy);
+    const a = hash(ix, iy);
+    const b = hash(ix + 1.0, iy);
+    const c = hash(ix, iy + 1.0);
+    const d = hash(ix + 1.0, iy + 1.0);
+    return a + (b - a) * fx + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy;
+}
+
+// 1 under open sky, 0 under a cloud, stepped per art pixel
+fn cloud_open(p: @Vector(2, f32)) f32 {
+    if (pc.flags & L.flag_no_clouds != 0) return 1.0;
+    const t = @as(f32, @floatFromInt(pc.time)) / ticks_per_second;
+    const x = (p[0] - cloud_drift[0] * t) / cloud_cell;
+    const y = (p[1] - cloud_drift[1] * t) / cloud_cell;
+    const n = noise(x, y) * 0.65 + noise(x * 2.3 + 17.0, y * 2.3 + 5.0) * 0.35;
+    return if (n > cloud_cover) 0.0 else 1.0;
+}
+
+fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32) Rgb {
+    if (pc.sun == 0) return @splat(0.0);
+    if (cloud_open(p) == 0) return @splat(0.0);
+    const shadows = pc.flags & L.flag_no_shadows == 0;
+    if (shadows and sun_blocked(p, lift, p[1] + lift)) return @splat(0.0);
+    // toward the sun: against the shadow on screen, up out of the image plane (z = 1), so
+    // a flat surface gets exactly 1
+    const lambert = n[2] - n[0] * pc.sun_shadow[0] - n[1] * (pc.sun_shadow[1] + 1.0);
+    const facing = if (pc.flags & L.flag_no_normals != 0)
+        1.0
+    else
+        std.math.clamp(lambert, sun_facing_min, 1.0);
+    return rgb_of(pc.sun) * @as(Rgb, @splat(facing));
+}
+
+fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32) Rgb {
     const n = normals.vector(normal);
+    var sum: Rgb = rgb_of(pc.ambient) + sun_light(p, n, lift);
     var i: u32 = 0;
     while (i < pc.light_count) : (i += 1) {
         const l = lights.items[i];
@@ -106,6 +208,13 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32) Rgb {
         }
     }
     return sum;
+}
+
+// -1.5..1.5 in quarters by art pixel parity, so band edges stipple on the ground
+fn bayer2(p: @Vector(2, f32)) f32 {
+    const x = @mod(@floor(p[0]), 2.0);
+    const y = @mod(@floor(p[1]), 2.0);
+    return @abs(x - y) * 2.0 + y - 1.5;
 }
 
 fn ramp_steps(level: f32) i32 {
@@ -141,10 +250,13 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             if (lock) rgb = rgb_of(pc.palette[index]);
         } else {
             const normal = gbuf.get("normal", bits);
-            var light = light_at(gbuf.world_of(g), normal, gbuf.get("height", bits));
+            const lift = gbuf.lift_of(g);
+            const p = gbuf.center_of(g, world_at(fc[0], fc[1]));
+            var light = light_at(p, normal, gbuf.get("height", bits), lift);
             if (gbuf.get("emissive", bits) != 0) light = @max(light, @as(Rgb, @splat(1.0)));
             if (lock) {
-                rgb = rgb_of(pc.palette[ramp(index, ramp_steps(luma(light)))]);
+                const dither = if (lift == 0) bayer2(p) * band_dither else 0.0;
+                rgb = rgb_of(pc.palette[ramp(index, ramp_steps(luma(light) + dither))]);
             } else {
                 rgb *= @min(light, @as(Rgb, @splat(1.0)));
             }

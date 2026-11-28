@@ -46,3 +46,9 @@ scene pass (color + surface data) and light pass (once per screen pixel). 2560x1
 4000 overdrawn sprites + 32 lights, midnight: palette lock 3.27 ms (was 13.3 single pass),
 freeblend 5.50 ms (was 9.0; freeblend still samples 4 texels per overdraw layer for its soft
 edges, lock samples one). 1280x720 normal scene: 0.05-0.12 ms.
+
+## 2026-11-28 day light: sun shadow march, clouds, wind (1280x720, rtx 3070 ti, no load)
+
+- morning near the tree and sunflowers: gpu 0.17 ms with sun shadows off, 0.30-0.37 ms with
+  sun shadows and clouds (64 step march per screen pixel); night 0.05-0.12 ms (no sun)
+- no stress run: a heavy one crashed the user's system, measure plain scenes only

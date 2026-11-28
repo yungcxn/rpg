@@ -44,13 +44,12 @@ pub fn init(pos: [2]f32) Player {
     return .{ .pos = pos };
 }
 
-// one simulation tick, returns true when a roll started
-pub fn update(self: *Player, in: Input, world: *const World) bool {
+pub fn update(self: *Player, in: Input, world: *const World) void {
     if (self.mode == .roll) {
         self.move(self.roll_vel, world);
         self.mode_ticks += 1;
         if (self.mode_ticks >= roll_ticks) self.set_mode(.idle);
-        return false;
+        return;
     }
 
     const moving = in.x != 0 or in.y != 0;
@@ -62,7 +61,7 @@ pub fn update(self: *Player, in: Input, world: *const World) bool {
         self.roll_vel = .{ dir[0] * roll_speed, dir[1] * roll_speed };
         self.move(self.roll_vel, world);
         self.mode_ticks = 1;
-        return true;
+        return;
     }
 
     const next: Mode = if (!moving) .idle else if (in.run) .run else .walk;
@@ -72,7 +71,6 @@ pub fn update(self: *Player, in: Input, world: *const World) bool {
         const speed: f32 = if (next == .run) run_speed else walk_speed;
         self.move(.{ dir[0] * speed, dir[1] * speed }, world);
     }
-    return false;
 }
 
 // walk and run share the move animation, so switching between them keeps the frame going
@@ -160,7 +158,7 @@ pub fn sprite(self: *const Player) art.Sprite {
 const overworld = &@import("world.zig").overworld;
 
 fn run_ticks(p: *Player, in: Input, n: usize) void {
-    for (0..n) |_| _ = p.update(in, overworld);
+    for (0..n) |_| p.update(in, overworld);
 }
 
 test "walk, run and diagonal speed" {
@@ -186,12 +184,12 @@ test "walk, run and diagonal speed" {
 test "roll runs its full animation, then idles" {
     const t = std.testing;
     var p = Player.init(overworld.spawn);
-    try t.expect(p.update(.{ .roll = true }, overworld));
+    p.update(.{ .roll = true }, overworld);
     try t.expectEqual(Mode.roll, p.mode);
     run_ticks(&p, .{ .x = -1 }, roll_ticks - 2);
     try t.expectEqual(Mode.roll, p.mode);
     try t.expectEqual(@as(u32, art.player.roll.get(.down).frames - 1), p.frame());
-    _ = p.update(.{}, overworld);
+    p.update(.{}, overworld);
     try t.expectEqual(Mode.idle, p.mode);
     const rolled: f32 = @as(f32, @floatFromInt(roll_ticks)) * roll_speed;
     try t.expectApproxEqAbs(overworld.spawn[1] + rolled, p.pos[1], 0.001);
@@ -210,7 +208,7 @@ test "walk animation cycles six frames" {
     var p = Player.init(overworld.spawn);
     var seen: [6]bool = @splat(false);
     for (0..6 * walk_frame_ticks) |_| {
-        _ = p.update(.{ .x = 1 }, overworld);
+        p.update(.{ .x = 1 }, overworld);
         seen[p.frame()] = true;
     }
     for (seen) |s| try std.testing.expect(s);

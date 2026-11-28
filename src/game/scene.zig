@@ -4,11 +4,23 @@ const art = @import("art.zig");
 const world_mod = @import("world.zig");
 const Game = @import("Game.zig");
 const lighting = @import("lighting.zig");
+const dialogue = @import("dialogue.zig");
 
 const tile_px = art.tile_px;
 const hearts = 3;
 const hud_margin = 4;
 const max_dynamic = 16;
+// dialogue box in tiles, centered at the bottom of the view, narrower in narrow views (text
+// rows longer than the box get cut); text inset in art px
+const box_cols = 14;
+const box_min_cols = 3;
+const box_rows = 3;
+const box_margin = 6;
+const text_inset = 8;
+// the "press E" bubble sits just above the princess's head
+const bubble_dy = 4;
+// screen sprites drawn last: hearts, the box, its text
+const max_ui = hearts + box_cols * box_rows + dialogue.cols * dialogue.rows;
 
 // extra render load for performance tests, spread over the view; not part of the world
 pub const Stress = struct {
@@ -67,14 +79,13 @@ pub fn sprites(
     const pr = game.world.princess;
     dyn[n_dyn] = art.sprite(pr[0], pr[1], art.princess.get(princess_facing(game)), 1, 2);
     n_dyn += 1;
-    for (game.dust) |d| if (d.alive()) {
-        dyn[n_dyn] = Game.dust_sprite(d);
+    if (game.talk == null and game.can_talk()) {
+        dyn[n_dyn] = art.sprite(pr[0], pr[1] + bubble_dy, art.talk_bubble, 1, 1);
         n_dyn += 1;
-    };
+    }
     std.sort.insertion(art.Sprite, dyn[0..n_dyn], {}, by_bottom);
 
-    const hud_count = hearts;
-    const room = out.len - hud_count;
+    const room = out.len - max_ui;
     var n: usize = 0;
     var d: usize = 0;
     for (game.world.props) |prop| {
@@ -108,7 +119,38 @@ pub fn sprites(
         out[n] = art.hud(x, hud_margin, art.heart_full);
         n += 1;
     }
+    if (game.talk) |t| n += talk_box(out[n..], t.text(), view);
     return out[0..n];
+}
+
+// the dialogue box and one page of text as screen sprites, returns the count
+fn talk_box(out: []art.Sprite, text: []const u8, view: [2]f32) usize {
+    const fit: usize = @intFromFloat(@max(view[0] - 2 * box_margin, 0) / tile_px);
+    const cols = std.math.clamp(fit, box_min_cols, box_cols);
+    const box_w: f32 = @floatFromInt(cols * tile_px);
+    const x0 = @floor((view[0] - box_w) / 2);
+    const text_end = x0 + box_w - text_inset;
+    const y0 = view[1] - box_rows * tile_px - box_margin;
+    var n: usize = 0;
+    for (0..box_rows) |r| for (0..cols) |c| {
+        const row: usize = if (r == 0) 0 else if (r == box_rows - 1) 2 else 1;
+        const col: usize = if (c == 0) 0 else if (c == cols - 1) 2 else 1;
+        const x = x0 + @as(f32, @floatFromInt(c * tile_px));
+        const y = y0 + @as(f32, @floatFromInt(r * tile_px));
+        out[n] = art.hud(x, y, art.box[row][col]);
+        n += 1;
+    };
+    var rows = std.mem.splitScalar(u8, text, '\n');
+    var r: usize = 0;
+    while (rows.next()) |line| : (r += 1) for (line, 0..) |ch, c| {
+        const g = art.glyph(ch) orelse continue;
+        const x = x0 + text_inset + @as(f32, @floatFromInt(c * art.font.advance));
+        if (x + art.font.advance > text_end) break;
+        const y = y0 + text_inset + @as(f32, @floatFromInt(r * art.font.line));
+        out[n] = art.hud(x, y, g);
+        n += 1;
+    };
+    return n;
 }
 
 // the player's lantern first, then glows of visible sunflowers, up to `out.len`
@@ -125,7 +167,7 @@ pub fn lights(
         .x = f[0],
         .y = f[1],
         .radius = lighting.lantern.radius,
-        .color = lighting.lantern.color,
+        .color = lighting.lantern.color_at(game.hour()),
     };
     var n: usize = 1;
     for (game.world.props) |prop| {
@@ -186,6 +228,26 @@ test "stress adds sprites before the hud and lights up to the cap" {
     var lbuf: [art.max_lights]art.Light = undefined;
     const many = lights(&lbuf, &g, cam, view, .{ .lights = 99 });
     try std.testing.expectEqual(art.max_lights, many.len);
+}
+
+test "talking shows a box with the page's glyphs after the hearts" {
+    var g = Game.init(&world_mod.overworld);
+    g.talk = .{ .pages = &dialogue.princess };
+    var buf: [256]art.Sprite = undefined;
+    const view = [2]f32{ 427, 180 };
+    const list = sprites(&buf, &g, camera(focus(&g), view), view, .{});
+    var glyphs: usize = 0;
+    for (dialogue.princess[0]) |ch| glyphs += @intFromBool(art.glyph(ch) != null);
+    const ui = hearts + box_cols * box_rows + glyphs;
+    for (list[list.len - ui ..]) |s| try std.testing.expect(@as(art.Size, @bitCast(s.size)).screen);
+    try std.testing.expectEqual(art.box[0][0], list[list.len - ui + hearts].cell);
+    // a narrow view: the box shrinks to fit and stays on screen
+    var small: [256]art.Sprite = undefined;
+    const narrow = [2]f32{ 160, 180 };
+    for (sprites(&small, &g, camera(focus(&g), narrow), narrow, .{})) |s| {
+        const size: art.Size = @bitCast(s.size);
+        if (size.screen) try std.testing.expect(s.x >= 0 and s.x + tile_px <= narrow[0]);
+    }
 }
 
 test "camera clamps and centers" {

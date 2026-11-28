@@ -76,6 +76,12 @@ pub fn glowing(c: u32) u32 {
     return @bitCast(cl);
 }
 
+pub fn swaying(c: u32) u32 {
+    var cl: Cell = @bitCast(c);
+    cl.sway = true;
+    return @bitCast(cl);
+}
+
 pub fn shimmering(c: u32) u32 {
     var cl: Cell = @bitCast(c);
     cl.shimmer = true;
@@ -92,9 +98,9 @@ pub fn hud(x: f32, y: f32, c: u32) Sprite {
 
 pub const ground = struct {
     pub const grass = cell(1, 0);
-    pub const tall_grass = cell(2, 0);
-    pub const sprout = cell(2, 1);
-    pub const flowers = [_]u32{ cell(8, 0), cell(8, 1), cell(8, 2) };
+    pub const tall_grass = swaying(cell(2, 0));
+    pub const sprout = swaying(cell(2, 1));
+    pub const flowers = [_]u32{ swaying(cell(8, 0)), swaying(cell(8, 1)), swaying(cell(8, 2)) };
     pub const water = glowing(shimmering(anim(10, 1, 3, 18, true)));
 };
 
@@ -148,9 +154,9 @@ pub const pond_water = struct {
 };
 
 pub const props = struct {
-    pub const tree = cell(4, 11);
-    pub const forest = cell(6, 11);
-    pub const sunflower = glowing(anim(0, 11, 3, 30, false));
+    pub const tree = swaying(cell(4, 11));
+    pub const forest = swaying(cell(6, 11));
+    pub const sunflower = swaying(glowing(anim(0, 11, 3, 30, false)));
 };
 
 pub const Dir = enum(u2) { down, up, right, left };
@@ -187,8 +193,29 @@ pub const princess = std.enums.EnumArray(Dir, u32).init(.{
     .left = cell(3, 33),
 });
 
-pub const dust = Strip{ .tx = 3, .ty = 11, .frames = 4, .axis_y = true };
 pub const heart_full = cell(0, 22);
+
+// 5x7 glyphs with a drop shadow in the top left of their cells, one cell per glyph
+pub const font = struct {
+    pub const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?'-:";
+    pub const ty = 44;
+    pub const advance = 6;
+    pub const line = 10;
+};
+
+pub fn glyph(ch: u8) ?u32 {
+    const i = std.mem.indexOfScalar(u8, font.chars, ch) orelse return null;
+    return cell(@intCast(i), font.ty);
+}
+
+// dialogue box 9-slice [row][col] (0 top/left edge, 1 inside, 2 bottom/right edge)
+pub const box = [3][3]u32{
+    .{ cell(0, 45), cell(1, 45), cell(2, 45) },
+    .{ cell(3, 45), cell(4, 45), cell(5, 45) },
+    .{ cell(6, 45), cell(7, 45), cell(8, 45) },
+};
+// "press E" bubble over someone you can talk to; snow glows so it reads at night
+pub const talk_bubble = glowing(cell(9, 45));
 
 pub fn strip_cell(s: Strip, frame: u32) u32 {
     const f: u8 = @intCast(frame % s.frames);
@@ -206,5 +233,7 @@ test "sheet header and emptiness" {
     comptime {
         std.debug.assert(!tile_empty(1, 0));
         std.debug.assert(tile_empty(14, 1));
+        for (0..font.chars.len) |i| std.debug.assert(!tile_empty(i, font.ty));
+        std.debug.assert(!tile_empty(9, 45));
     }
 }

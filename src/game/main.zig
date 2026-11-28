@@ -97,9 +97,13 @@ pub fn main(init: std.process.Init) !void {
             .clear_color = @backingInt(palette.Color.ink),
             .sprites = scene.sprites(&sprite_buf, &game, cam, view, remote.stress),
             .ambient = sim.lighting.ambient(game.hour()),
+            .sun = if (remote.fx.sun) sim.lighting.sun(game.hour()) else .{ 0, 0, 0 },
+            .sun_shadow = sim.lighting.sun_shadow(game.hour()),
             .lights = scene.lights(&light_buf, &game, cam, view, remote.stress),
-            .shadows = remote.shadows,
-            .normals = remote.normals,
+            .shadows = remote.fx.shadows,
+            .normals = remote.fx.normals,
+            .clouds = remote.fx.clouds,
+            .wind = remote.fx.wind,
         }) catch |err| crash(err);
         if (renderer.take_probe()) |stats| if (ctl) |*c| {
             c.reply(remote.probed(stats, renderer.gpu_frame_ms()));

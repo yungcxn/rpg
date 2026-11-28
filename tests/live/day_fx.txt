@@ -1,0 +1,29 @@
+# the day's effects change the frame (run in both modes: ctl --launch --float
+# [--arg --freeblend] @tests/live/day_fx.txt). morning near the sunflowers and the tree:
+# sun shadows and cloud shadows must darken the frame, wind must move pixels. measured
+# 2026-11-28 (lock / freeblend): shadows 3.2% / 3.4% changed, luma 0.628 -> 0.623 / 0.621;
+# clouds 17.7% / 18.0%, luma -> 0.592 / 0.580
+pause
+clock 8
+tp 38 27
+fx clouds off
+fx wind off
+fx shadows off
+step 2
+probe
+fx shadows on
+step 2
+probe
+expect diff>2 luma<0.626
+fx clouds on
+step 2
+probe
+expect diff>10 luma<0.6
+# wind: the same paused tick without and with wind, only the wind moves pixels (0.65%)
+fx clouds off
+fx wind off
+step 2
+probe
+fx wind on
+probe
+expect diff>0.1

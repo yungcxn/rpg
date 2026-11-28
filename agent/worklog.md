@@ -247,3 +247,130 @@ open:
 - [ ] paint first overrides into `assets/normals.png` where computed normals look wrong
 - [x] lighting and the palette snap run once per pixel now (the deferred light pass)
 - [x] re-measured at load with the deferred renderer (numbers above, `kb/perf.md`)
+
+## 2026-11-28 sprite quads lit again, no roll dust, no stress runs
+
+done:
+- bug: sprite quads wiped the gbuf coverage under their clear pixels (dst alpha factor zero),
+  the light pass skipped them, so at night every sprite sat in a bright unlit rectangle.
+  dst alpha is now one minus src alpha (`Pipeline.zig`); `look.txt` checks the princess at
+  the right edge stays dark (edge 0.218 fixed, 0.253 with the bug)
+- `look_freeblend.txt` night center bound 0.45 -> 0.35: it only passed thanks to the bug
+- removed the roll dust: the cell at 3,11 is not a dust cloud (user), the roll leaves nothing
+- user: no heavy stress runs, one crashed the system; dropped from the gates
+- found: there is no interact key or action yet
+open:
+- [ ] taste check by the user: night darkness (ramp thresholds), normal strength, shadow
+  length (constants at the top of `spirv/light_fragment.zig`)
+- [ ] paint first overrides into `assets/normals.png` where computed normals look wrong
+- [ ] side roll redraw (user: unrealistic), missing sprites, interact key
+- [ ] shaders do little by day (light capped at 1 under a white ambient)
+- [ ] a pixel art tool and playbook to make the remaining textures in the user's style
+
+## 2026-11-28 decisions: side roll, day shaders, art tool, interact
+
+done:
+- decisions (user): side roll redrawn as a tuck roll like up/down (crouch, ball turning
+  along the ground, unroll, recovery; left stays mirrored); day shaders: sun with clock
+  driven cast shadows, wind sway, drifting cloud shadows, nicer lantern (no self shadow,
+  dithered bands); art: zig grid tool plus a style synth from the user's own tiles, hand
+  finished; interact: E (and Enter) acts on what you face, first a princess dialogue box
+  with a pixel font
+open:
+- [ ] taste check by the user: night darkness (ramp thresholds), normal strength, shadow
+  length (constants at the top of `spirv/light_fragment.zig`)
+- [ ] paint first overrides into `assets/normals.png` where computed normals look wrong
+- [ ] art tool `agent/tools/px.zig` (grid io, previews, lint, synth) + playbook update
+- [ ] side roll redraw
+- [ ] missing sprites: asked the user which
+- [ ] day shaders: sun + cast shadows, wind sway, cloud shadows, lantern fix
+- [ ] interact key E + princess dialogue + pixel font
+
+## 2026-11-28 px art tool, side roll redrawn
+
+done:
+- `agent/tools/px.zig` (`zig build px -- ...`): get/put glyph grids, view previews (tile
+  rect or grid file, scaled, repeated), lint (orphans, colors), turn (lossless quarter
+  turns, mirror), synth (efros-leung neighborhood synthesis from the user's tiles into `?`
+  holes, wraps, seeded). png codec moved to `tools/png.zig` with a new encoder, shared with
+  the sheet build tool; get+put round trip is pixel exact
+- side roll (cells 18..26, row 39): the user's two crouch frames, a tucked ball in four
+  lossless quarter turns (hair synthesized from the back of head tiles, lower right rim
+  darkened, hop of 3 px off the shadow), deep crouch, crouch, lowered idle as recovery.
+  the old unused second side set at 27..35 is untouched
+- playbook pixel-art: the px workflow
+why:
+- px is built by build.zig, not `zig run`: it shares the png codec and palette module
+  instead of a copy
+open:
+- [ ] taste check by the user: night darkness (ramp thresholds), normal strength, shadow
+  length (constants at the top of `spirv/light_fragment.zig`); side roll look
+- [ ] paint first overrides into `assets/normals.png` where computed normals look wrong
+- [x] art tool `agent/tools/px.zig` + playbook update
+- [x] side roll redraw
+- [ ] missing sprites: asked the user which
+- [ ] day shaders: sun + cast shadows, wind sway, cloud shadows, lantern fix
+- [ ] interact key E + princess dialogue + pixel font
+
+## 2026-11-28 day shaders: sun shadows, clouds, wind, lantern
+
+done:
+- gbuf g/b: the quad's art grid offset and the pixel's lift (rows above its quad's bottom)
+  instead of world x/y; the light pass rebuilds art pixel centers from the screen position
+- sun: sky + sun keys over the day (sunlit = the art as painted, shade = one ramp step
+  down), sun path east -> south -> west as a shadow vector (long at dawn and dusk, north
+  part halved); light pass marches toward the sun one art px of height per step (64) and
+  hits pixels of other sprites standing at the ray's height: trees, props, princess and
+  player cast real length shadows onto the ground and onto each other. bevel normals dim
+  the side away from the sun (min 0.2 of the sun)
+- clouds: two octave value noise (integer hash, a sin hash went flat on the gpu), drifting,
+  cuts the sun
+- wind: `sway` cell/quad bit; rows lean one art px in rolling gusts, more toward the top
+  (tall grass, sprouts, flowers in the map; trees, forest, sunflowers as sprites)
+- lantern: shadow rays stop 10 px short of a light (no self shadow of its holder), fades out
+  while the sun is up (it washed out day shadows), 2x2 ordered dither on ground band edges
+- push: ambient and sun as 0xRRGGBB words, shadow vector: 124 of 128 bytes
+- tests: `tests/live/day_fx.txt` (sun shadows, clouds, wind change and darken the frame, both
+  modes), light_fx and look_freeblend bounds updated with the measured reasons; lighting
+  unit tests for keys, sun path (march stays valid), lantern by day
+- found by validation: an i32 select feeding a bitcast emitted a mistyped OpStore, rewritten
+  (kb/zig-spirv.md), located with a throwaway python spir-v store checker
+why:
+- lift + grid offset in the existing rgba16 gbuf instead of a third attachment: no new
+  image, pipeline or descriptor; precision stays 1/256 art px
+open:
+- [ ] taste check by the user: night darkness, normal strength, shadow length, side roll,
+  cloud cover and size (`cloud_*` in `spirv/light_fragment.zig`), stippled half shade at
+  transition hours, wind strength (`gust` in `spirv/scene_fragment.zig`)
+- [ ] paint first overrides into `assets/normals.png` where computed normals look wrong
+- [ ] missing sprites: asked the user which
+- [x] day shaders: sun + cast shadows, wind sway, cloud shadows, lantern fix
+- [ ] interact key E + princess dialogue + pixel font
+- [ ] a zig spir-v store checker in `agent/tools` if mistyped stores keep coming back
+- [ ] plateau cliffs are map cells (lift 0), they cast no sun shadow yet
+
+## 2026-11-28 interact: E talks to the princess
+
+done:
+- `interact` action on E and Enter (engine keys `e`, `enter`); a fresh press with the
+  princess's feet tile in reach (12 px ahead of the feet) opens her pages, each press turns
+  a page, the last closes; the player waits while the box is open
+- `dialogue.zig`: pages checked at compile time (30 cols, 3 rows, only font glyphs). the two
+  princess pages are placeholders by the agent, the user writes the real text
+- art (px tool): 5x7 uppercase font with drop shadow (43 glyphs, row 44), dialogue box
+  9-slice and an "E" speech bubble (row 45) shown over the princess while in reach, so the
+  key explains itself; the box narrows to fit narrow views
+- lantern shadows: rays now stop at the holder's 1x2 tile box around the light (the 10 px
+  stop still darkened the ground under the holder's feet)
+- state line `talk=<page>|-1`; tests: Game unit test, scene box test (narrow views too),
+  `tests/scenarios/talk.txt` (headless and live); light_fx moved next to the princess (her
+  shadow is the measured one now), day_fx wind check compares the same paused tick
+open:
+- [ ] taste check by the user: night darkness, normal strength, shadow length, side roll,
+  cloud cover and size, stippled half shade at transition hours, wind strength, font, box
+- [ ] princess dialogue text (placeholder now), more people to talk to
+- [ ] paint first overrides into `assets/normals.png` where computed normals look wrong
+- [ ] missing sprites: asked the user which
+- [x] interact key E + princess dialogue + pixel font
+- [ ] a zig spir-v store checker in `agent/tools` if mistyped stores keep coming back
+- [ ] plateau cliffs are map cells (lift 0), they cast no sun shadow yet

@@ -96,8 +96,32 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .imports = &.{.{ .name = "sim", .module = sim }},
     });
+    // the pixel art tool: zig build px -- <cmd> (agent/tools/px.zig)
+    const png = b.createModule(.{ .root_source_file = b.path("tools/png.zig") });
+    const px_mod = b.createModule(.{
+        .root_source_file = b.path("agent/tools/px.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseFast,
+        .imports = &.{
+            .{ .name = "png", .module = png },
+            .{ .name = "palette", .module = palette },
+        },
+    });
+    const run_px = b.addRunArtifact(b.addExecutable(.{ .name = "px", .root_module = px_mod }));
+    run_px.setCwd(b.path("."));
+    run_px.addPassthruArgs();
+    run_px.has_side_effects = true;
+    b.step("px", "Pixel art tool, see agent/tools/px.zig").dependOn(&run_px.step);
+
     const test_step = b.step("test", "Run all tests");
-    for ([_]*std.Build.Module{ engine, game, tool_tests_mod, scenario_tests_mod }) |mod| {
+    const test_mods = [_]*std.Build.Module{
+        engine,
+        game,
+        tool_tests_mod,
+        scenario_tests_mod,
+        px_mod,
+    };
+    for (test_mods) |mod| {
         const t = b.addTest(.{ .root_module = mod });
         test_step.dependOn(&b.addRunArtifact(t).step);
     }

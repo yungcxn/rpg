@@ -20,13 +20,17 @@ This file adds to them for this project.
   `frame_stats.zig` (probe math).
 - `src/game/`: content and rules, imports the engine only via `@import("engine")`.
   `main.zig` loop, `Game.zig` sim, `Player.zig`, `world.zig` (comptime map), `art.zig`
-  (sheet catalog), `scene.zig` (camera, sprites, lights), `lighting.zig` (day clock,
-  ambient keys, light sources), `control.zig`, `input.zig`,
+  (sheet catalog, glow/shimmer/sway cell flags), `scene.zig` (camera, sprites, lights),
+  `lighting.zig` (day clock: sky and sun keys, sun path as a shadow vector, lantern),
+  `control.zig` (`fx shadows|normals|sun|clouds|wind on|off`), `input.zig` (keys: wasd or
+  arrows, ctrl run, space roll, e or enter interact), `dialogue.zig` (pages, checked at
+  comptime against the font),
   `palette.zig` (module `palette`, also used by the sheet tool).
 - The engine never imports game code; zig rejects relative imports outside a module root.
 - `assets/sheet.png`: the sprite sheet, `assets/normals.png`: painted normal and height
   overrides (empty to start). `tools/sheet.zig` turns them into color and material texels at
-  build time. `tools/` also has the spirv and c header build helpers. `cdeps/`: c headers.
+  build time. `tools/png.zig` is the png codec (sheet tool, px tool). `tools/` also has
+  the spirv and c header build helpers. `cdeps/`: c headers.
 - `src/game/sim.zig`: the headless part (sim, world, control), module `sim` for `tests/`.
 - `tests/`: `root.zig` (scenario tests, seeded random walk), `runner.zig` (runs a scenario
   file headless), `verify.zig` (invariants checked every tick), `scenarios/*.txt` (control
@@ -62,7 +66,9 @@ All must pass before a task is done:
   `ctl --launch --float @tests/live/look.txt`,
   `ctl --launch --float --arg --freeblend @tests/live/look_freeblend.txt`,
   `ctl --launch --float [--arg --freeblend] @tests/live/light_fx.txt` (both modes),
-  `ctl --launch --float @tests/live/stress.txt`
+  `ctl --launch --float [--arg --freeblend] @tests/live/day_fx.txt` (both modes)
+- never run `tests/live/stress.txt` or big `stress` loads unless the user asks: a heavy
+  run crashed the user's system (2026-11-28)
 
 ## tools
 
@@ -75,6 +81,11 @@ All must pass before a task is done:
   any `fail`/`err` reply. `ctl --launch [--float] [--arg <game arg>]... <cmd|@file>...`
   starts the game itself, runs the commands, quits and checks exit code and validation log
   (see `playbooks/play-test.md`)
+
+- px: `zig build px -- get|put|view|lint|turn|synth ...` pixel art on `assets/sheet.png`
+  through glyph grids, previews, orphan lint, style synth from the user's tiles (see
+  `playbooks/pixel-art.md`). Built by `build.zig` because it shares `tools/png.zig` and
+  the palette; its tests run in `zig build test`.
 
 Test a tool: `zig test agent/tools/<tool>.zig`
 
