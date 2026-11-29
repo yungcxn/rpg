@@ -128,6 +128,8 @@ pub const World = struct {
     fireflies: []const [2]f32,
     // what hurts on touch: world px rects x, y, w, h
     hazards: []const [4]f32,
+    // the training dummy: top left of its 1x2 sprite in world px (its foot tile is solid)
+    dummy: [2]f32,
     // centers of pond water tiles in world px (water and frogs are heard from there)
     water: []const [2]f32,
     // puddles on the road after rain, struct of arrays: top left in world px, the wetness
@@ -194,6 +196,7 @@ const Builder = struct {
     n_props: usize = 0,
     stamps: [max_stamps]Placed = undefined,
     n_stamps: usize = 0,
+    dummy_at: [2]i32 = .{ 0, 0 },
     obj_pos: [max_objects][2]f32 = undefined,
     obj_kind: [max_objects]Object = undefined,
     n_objs: usize = 0,
@@ -440,6 +443,14 @@ const Builder = struct {
         return false;
     }
 
+    // the training dummy, 1x2 tiles, its foot tile blocks
+    fn dummy(b: *Builder, x: i32, y: i32) void {
+        b.require_free(x, y);
+        b.require_free(x, y + 1);
+        b.set_solid(x, y + 1);
+        b.dummy_at = .{ x, y };
+    }
+
     fn object(b: *Builder, x: i32, y: i32, kind: Object) void {
         if (b.n_objs == max_objects) @compileError("map: too many objects");
         b.require_free(x, y);
@@ -563,6 +574,7 @@ const Builder = struct {
             .pickup_pos = undefined,
             .pickup_item = undefined,
             .water = undefined,
+            .dummy = .{ tile_pos(b.dummy_at[0]), tile_pos(b.dummy_at[1]) },
             .puddle_pos = undefined,
             .puddle_fill = undefined,
             .hazards = undefined,
@@ -765,6 +777,9 @@ fn build() World {
     b.puddle(33, 18);
     b.bridge(50, 15);
     b.used_2x2(74, 20, art.objects.dish, .dish, 3);
+
+    // a training dummy east of the spawn
+    b.dummy(44, 28);
 
     // the lantern waits by the spawn, apples under the tree south of it
     b.pickup(37, 30, .lantern);

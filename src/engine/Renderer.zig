@@ -96,6 +96,8 @@ pub const Key = enum {
     q,
     i,
     tab,
+    f,
+    j,
 };
 
 backend: BackendT,

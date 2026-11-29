@@ -118,7 +118,9 @@ pub fn main(init: std.process.Init) !void {
         // paused (scripted runs) shows the exact state; running blends toward the next tick
         game.draw_t = if (remote.paused) 1 else @floatCast(pending / tick_seconds);
         if (remote.probe_pending) renderer.request_probe();
-        const cam = scene.camera(scene.focus(&game), view);
+        const still = scene.camera(scene.focus(&game), view);
+        const jolt = scene.shake(&game);
+        const cam: [2]f32 = .{ still[0] + jolt[0], still[1] + jolt[1] };
         const wx = game.weather();
         const day = .{ sim.lighting.ambient(game.hour()), sim.lighting.sun(game.hour()) };
         const lit = sim.weather.light(wx, game.tick, day[0], day[1]);

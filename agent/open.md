@@ -6,9 +6,10 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
   textures from the user's patches, selective outline, more lint, and a redo of world batch 1
   and 2 art with specs (well, vending machine, car, pole, lamp, sign, chest, pots, rocks,
   bushes, fence, dish)
-- weapons: a massive weapon, animation and particle haul with advanced detail and sounds,
-  inspired by dark souls, soulslikes, zeldalikes (agent's take in kb/design.md: one weapon
-  end to end first, effect sprites larger than 16x32, each soulslike system a decision)
+- weapons: the rusty sword is done end to end (the user judges feel and art); next, by the
+  user's calls: more weapons (the souls/zelda haul), a first enemy with telegraphs, lock-on,
+  combos, attack poses for the body (it lunges on the stride frame today), sword sparks on
+  rocks
 - sign texts are agent placeholders (the user writes the real ones)
 - missing sprites: ask the user which
 - shortcut: plateau ramps count as full height in elevation.png (cast a cliff shadow);

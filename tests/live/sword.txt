@@ -1,0 +1,19 @@
+# the sword (live): walk up to the training dummy, swing, it lands (stamina spent, the
+# frame changes), the bar refills after a rest
+pause
+clock 11
+weather clear
+tp 42 28
+hold right
+step 8
+release
+step 1
+probe
+tap attack
+step 8
+expect mode=attack stamina<81
+probe
+expect palette=100.00 diff>0.5
+step 120
+expect mode=idle stamina>99
+weather auto

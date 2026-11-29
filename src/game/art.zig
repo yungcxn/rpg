@@ -295,6 +295,29 @@ pub const objects = struct {
     pub const house = glowing(cell(0, 59));
 };
 
+// the rusty sword in a swing, 2x2 overlays: wind up, slash (wide smear), follow through,
+// recover; right drawn, down and up turned from it, left is the mirrored right
+pub const sword = struct {
+    pub const right = [4]u32{ cell(0, 63), cell(2, 63), cell(4, 63), cell(6, 63) };
+    pub const down = [4]u32{ cell(8, 63), cell(10, 63), cell(12, 63), cell(14, 63) };
+    pub const up = [4]u32{ cell(16, 63), cell(18, 63), cell(20, 63), cell(22, 63) };
+};
+// stamina bar segments, 0..4 quarters filled
+pub const stamina_bar = [5]u32{
+    cell(14, 59),
+    cell(15, 59),
+    cell(16, 59),
+    cell(17, 59),
+    cell(18, 59),
+};
+
+// the training dummy: standing and leaning (flip for the other side), 1x2 each; straw bits
+pub const dummy = struct {
+    pub const stand = cell(11, 59);
+    pub const lean = cell(12, 59);
+    pub const straw = cell(13, 59);
+};
+
 pub const things = struct {
     pub const sign = cell(0, 50);
     pub const chest = cell(1, 50);

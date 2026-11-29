@@ -16,6 +16,9 @@ pub const Sfx = enum {
     step_wood,
     step_wood_b,
     roll,
+    swing,
+    thwack,
+    tired,
     pickup,
     talk,
     talk_b,
@@ -449,6 +452,40 @@ const step_wet_b = synth.render(&.{
     .{ .wave = .triangle, .dur = 0.05, .freq = 180, .freq_end = 140, .vol = 0.06, .soft = 0.5 },
 });
 
+// a sword swing: a fast bright whoosh rising then falling, a thin metal ring under it
+const swing = synth.render(&.{
+    .{
+        .wave = .noise,
+        .dur = 0.05,
+        .freq = 2500,
+        .freq_end = 9000,
+        .vol = 0.05,
+        .vol_end = 0.16,
+        .soft = 0.5,
+    },
+    .{ .wave = .noise, .dur = 0.09, .freq = 9000, .freq_end = 2000, .vol = 0.16, .soft = 0.45 },
+    .{ .wave = .triangle, .dur = 0.12, .freq = 1900, .freq_end = 1750, .vol = 0.03, .soft = 0.8 },
+});
+
+// the blade into the straw dummy: a dull thump with a dry straw rustle after
+const thwack = synth.render(&.{
+    .{ .wave = .triangle, .dur = 0.06, .freq = 180, .freq_end = 90, .vol = 0.4, .detune = 25 },
+    .{ .wave = .noise, .dur = 0.12, .freq = 6000, .freq_end = 3000, .vol = 0.12, .soft = 0.4 },
+});
+
+// out of stamina: a short soft huff, breath falling
+const tired = synth.render(&.{
+    .{
+        .wave = .noise,
+        .dur = 0.12,
+        .freq = 1800,
+        .freq_end = 700,
+        .vol = 0.08,
+        .soft = 0.15,
+        .attack = 0.02,
+    },
+});
+
 // a segment cut into pieces whose volume swings between full and `1 - depth` `hz` times a
 // second: the buzz of a cicada's tymbals
 fn tremolo(comptime s: Seg, comptime hz: f32, comptime depth: f32) [pieces_of(s, hz)]Seg {
@@ -573,6 +610,9 @@ pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .step_wood = &step_wood,
     .step_wood_b = &step_wood_b,
     .roll = &roll,
+    .swing = &swing,
+    .thwack = &thwack,
+    .tired = &tired,
     .pickup = &pickup,
     .talk = &talk,
     .talk_b = &talk_b,

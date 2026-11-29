@@ -13,6 +13,11 @@ give (the user asked for that, 2026-11-28).
   haul of weapons, animation, particles and sounds in extremely advanced detail
   (2026-11-28, see challenges).
 
+- first weapon (2026-11-29): a rusty sword built end to end (frames, smears, sparks,
+  sounds) against a training dummy (wobbles, sheds straw, no ai); with stamina (swings and
+  rolls cost it), roll i-frames, and hit stop + screen shake kept subtle ("dont
+  exaggerate"). lock-on and enemies come later.
+
 ## look
 
 - the user's own pixel style and 15 color palette; every pixel stays on the palette
@@ -41,6 +46,10 @@ give (the user asked for that, 2026-11-28).
 
 ## play
 
+- sword on F or J (agent's pick, 2026-11-29): wind up 5, blade out 6, recover 10 ticks,
+  committed; hits the dummy once a swing, cuts bushes, breaks pots. stamina 100: swing 20,
+  roll 25, back after 40 ticks at 1.2 a tick; an empty bar starts nothing (a huff). roll
+  i-frames ticks 3-19 of 27. a hit holds the world 3 ticks and shakes the view 1 px for 6.
 - move, run, roll; E interacts (talk, read, open, pick up, lift and throw), Q switches the
   held key item, I opens the bag (E eats there).
 - health 3 hearts in halves; hazards hurt with knockback and a short blink; 0 hearts

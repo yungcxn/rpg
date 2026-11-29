@@ -3,6 +3,7 @@ const std = @import("std");
 const art = @import("art.zig");
 const world_mod = @import("world.zig");
 const Game = @import("Game.zig");
+const Player = @import("Player.zig");
 const lighting = @import("lighting.zig");
 const dialogue = @import("dialogue.zig");
 const items = @import("items.zig");
@@ -24,6 +25,7 @@ const firefly_height = 12;
 const sunflower_head_height = 23;
 const lamp_color = 0xffb060;
 const blink_ticks = 4;
+const stamina_segments = 4;
 // rain: drop tiles at full rain (two streaks each), splashes on the ground, px per tick a
 // streak falls (sideways a third of that, like the streaks lean)
 const max_drops = 90;
@@ -71,8 +73,9 @@ comptime {
 }
 // the "press E" bubble sits just above the princess's head
 const bubble_dy = 4;
-// screen sprites drawn last: hearts, the name plate and name, the box, its text, the arrow
-const max_ui = 2 * hearts + 2 + 2 * plate_max_cols + box_cols * box_rows +
+// screen sprites drawn last: hearts, stamina, the name plate and name, the box, its text,
+// the arrow
+const max_ui = 2 * hearts + stamina_segments + 2 + 2 * plate_max_cols + box_cols * box_rows +
     dialogue.cols * dialogue.rows + 1 + bag_box_cols * bag_box_rows +
     3 * (std.enums.values(items.Item).len + items.bag_slots) + 8;
 
@@ -96,6 +99,44 @@ pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
             std.math.clamp(target[i] - view[i] / 2, 0, map_px[i] - view[i]);
     }
     return cam;
+}
+
+// where the sword overlay sits against the player sprite's top left (the hand), per
+// facing, and which swing frame shows when (wind up, slash, follow through, recover)
+const sword_offset = std.enums.EnumArray(Dir, [2]f32).init(.{
+    .right = .{ 0, 4 },
+    .left = .{ -16, 4 },
+    .down = .{ -2, 9 },
+    .up = .{ -13, -1 },
+});
+const slash_ticks = 3;
+
+fn sword_frame(ticks: u32) usize {
+    const windup = Player.swing_windup;
+    if (ticks < windup) return 0;
+    if (ticks < windup + slash_ticks) return 1;
+    if (ticks < windup + 2 * slash_ticks) return 2;
+    return 3;
+}
+
+fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
+    if (p.mode != .attack) return null;
+    const f = sword_frame(p.mode_ticks);
+    const o = sword_offset.get(p.dir);
+    var c: art.Cell = @bitCast(switch (p.dir) {
+        .right, .left => art.sword.right[f],
+        .down => art.sword.down[f],
+        .up => art.sword.up[f],
+    });
+    c.flip = p.dir == .left;
+    return art.flat(art.sprite(me.x + o[0], me.y + o[1], @bitCast(c), 2, 2));
+}
+
+// a small shake of the view after a hit: one art px, side to side, fading
+pub fn shake(game: *const Game) [2]f32 {
+    if (game.shake == 0) return .{ 0, 0 };
+    const side: f32 = if (game.shake % 2 == 0) 1 else -1;
+    return .{ side, if (game.shake > 3) side * 0.5 else 0 };
 }
 
 pub fn focus(game: *const Game) [2]f32 {
@@ -227,6 +268,11 @@ pub fn sprites(
     const shown = game.hurt_cool == 0 or game.hurt_cool / blink_ticks % 2 == 0;
     if (shown) {
         dyn.add_keyed(me, feet_key);
+        if (sword_sprite(&game.player, me)) |sw| {
+            // the blade swings behind the head when facing up, in front otherwise
+            const behind = game.player.dir == .up;
+            dyn.add_keyed(sw, if (behind) feet_key - 0.5 else feet_key + 0.5);
+        }
         if (held_lantern(game, me)) |s| dyn.add(s);
         // carried over the head, drawn in front of it
         if (game.carry) |i| {
@@ -249,8 +295,23 @@ pub fn sprites(
         const sp = art.sprite(sh.pos[0] - tile_px / 2, sh.pos[1] - tile_px - sh.z, c, 1, 1);
         dyn.add_keyed(sp, sh.pos[1] + 2);
     }
+    {
+        // the dummy leans away from a hit, back upright as the wobble fades
+        const d = game.world.dummy;
+        var c: art.Cell = @bitCast(art.dummy.stand);
+        if (game.dummy_wobble > 0 and (game.dummy_wobble / 3) % 3 != 2) {
+            c = @bitCast(art.dummy.lean);
+            c.flip = game.dummy_side < 0;
+        }
+        const sp = art.sprite(d[0], d[1], @bitCast(c), 1, 2);
+        if (casts_in(sp, cam, view)) dyn.add(sp);
+    }
     for (game.bits) |bit| if (bit.ticks > 0) {
-        const c = if (bit.leaf) art.objects.leaf else art.objects.shard;
+        const c = switch (bit.kind) {
+            .leaf => art.objects.leaf,
+            .shard => art.objects.shard,
+            .straw => art.dummy.straw,
+        };
         dyn.add_keyed(art.sprite(bit.pos[0], bit.pos[1] - bit.z, c, 1, 1), bit.pos[1]);
     };
     for (game.drops) |dr| if (dr.alive) {
@@ -351,6 +412,15 @@ pub fn sprites(
         else
             art.heart_empty;
         out[n] = art.hud(x, hud_margin, c);
+        n += 1;
+    }
+    // stamina under the hearts, a segment per quarter of the bar
+    for (0..stamina_segments) |i| {
+        const per = Game.max_stamina / stamina_segments;
+        const fill = std.math.clamp(game.stamina - per * @as(f32, @floatFromInt(i)), 0, per);
+        const level: usize = @intFromFloat(@round(fill / per * 4));
+        const x: f32 = @floatFromInt(hud_margin + i * tile_px);
+        out[n] = art.hud(x, hud_margin + tile_px + 2, art.stamina_bar[level]);
         n += 1;
     }
     const slot_x: f32 = @floatFromInt(hud_margin + hearts * (tile_px + 2) + 4);
@@ -703,8 +773,8 @@ test "sprites: flat ground first, standing back to front, the hud last" {
         if (size.screen) break;
         world_part += 1;
     }
-    // hearts and the empty item slot
-    try std.testing.expectEqual(list.len - hearts - 1, world_part);
+    // hearts, the stamina bar and the empty item slot
+    try std.testing.expectEqual(list.len - hearts - stamina_segments - 1, world_part);
     // flat ground sprites first (the player is never behind grass), then standing ones
     var flats: usize = 0;
     while (flats < world_part and is_flat(list[flats])) flats += 1;
