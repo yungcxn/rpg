@@ -27,6 +27,8 @@ const recover_ticks = 34;
 const stagger_ticks = 14;
 const stagger_push = 1.8;
 const push_fade = 0.82;
+// a lunge that lands stops dead and rebounds at this share of its speed
+const bounce = 0.5;
 const wander_ticks = 150;
 
 // a robot is a 16x16 sprite; it hits and is hit with its body, walks on its base
@@ -141,10 +143,13 @@ pub const Robots = struct {
                 if (r.timer[i] == 0) {
                     r.state[i] = .recover;
                     r.timer[i] = recover_ticks;
+                    r.aim[i] = .{ 0, 0 };
                 }
             },
-            .recover => if (r.timer[i] == 0) {
-                r.state[i] = .chase;
+            .recover => {
+                r.move(i, r.aim[i], solid);
+                r.aim[i] = scale(r.aim[i], push_fade);
+                if (r.timer[i] == 0) r.state[i] = .chase;
             },
             .stagger => {
                 r.move(i, r.aim[i], solid);
@@ -153,6 +158,13 @@ pub const Robots = struct {
             },
         }
         return null;
+    }
+
+    // the lunge met the player: it stops and rebounds, then stands open
+    pub fn landed(r: *Robots, i: usize) void {
+        r.state[i] = .recover;
+        r.timer[i] = recover_ticks;
+        r.aim[i] = scale(r.aim[i], -lunge_speed * bounce);
     }
 
     // a sword hit from a player at `from`: true when it put the robot down
@@ -233,6 +245,20 @@ test "a robot spots the player, beeps, chases, winds up, lunges, then stands ope
     try t.expectEqual(@as(?Event, .windup), events[1]);
     try t.expectEqual(@as(?Event, .lunge), events[2]);
     try t.expectEqual(State.recover, r.state[0]);
+}
+
+test "a lunge that lands stops, rebounds a little and stands open" {
+    const t = std.testing;
+    var r = Robots.init(&.{.{ 200, 200 }});
+    r.state[0] = .lunge;
+    r.timer[0] = lunge_ticks;
+    r.aim[0] = .{ 1, 0 };
+    _ = r.update(0, .{ 300, 208 }, 0, &open_field);
+    const at = r.pos[0][0];
+    r.landed(0);
+    for (0..recover_ticks - 1) |k| _ = r.update(0, .{ 300, 208 }, @intCast(k), &open_field);
+    try t.expectEqual(State.recover, r.state[0]);
+    try t.expect(r.pos[0][0] < at - 1 and r.pos[0][0] > at - 8);
 }
 
 test "the wind up lasts its ticks before the lunge, the aim locks halfway" {

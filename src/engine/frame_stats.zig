@@ -62,7 +62,11 @@ pub fn compute(
         if (prev) |p| {
             if (!std.mem.eql(u8, p.px[i..][0..3], px[0..3])) changed += 1;
             const in_center = x >= cx0 and x < cx1 and y >= cy0 and y < cy1;
-            if (!in_center) if (prev2) |q| if (p.at(x, y, w, h)) |b| if (q.at(x, y, w, h)) |a| {
+            // pixels fixed on screen over all three frames (the hud) are not world flicker
+            const fixed = if (prev2) |q| std.mem.eql(u8, p.px[i..][0..3], px[0..3]) and
+                std.mem.eql(u8, q.px[i..][0..3], px[0..3]) else false;
+            const counted = !in_center and !fixed;
+            if (counted) if (prev2) |q| if (p.at(x, y, w, h)) |b| if (q.at(x, y, w, h)) |a| {
                 const back = std.mem.eql(u8, a[0..3], px[0..3]);
                 if (back and !std.mem.eql(u8, b[0..3], px[0..3])) flickered += 1;
             };
@@ -138,4 +142,10 @@ test "palette share, brightness regions and diff" {
     try t.expectEqual(@as(f32, 0), scrolled.flicker);
     try t.expect(compute(&stripes[2], w, h, &pal, .{ .px = &stripes[1] }, .{ .px = &stripes[0] })
         .flicker > 50);
+    // a striped hud fixed on screen while the world scrolls under it does not flicker
+    const hud = compute(&stripes[2], w, h, &pal, .{
+        .px = &stripes[2],
+        .shift = .{ -1, 0 },
+    }, .{ .px = &stripes[2], .shift = .{ -2, 0 } });
+    try t.expectEqual(@as(f32, 0), hud.flicker);
 }

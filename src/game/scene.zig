@@ -25,11 +25,14 @@ const firefly_height = 12;
 const sunflower_head_height = 23;
 const lamp_color = 0xffb060;
 const blink_ticks = 4;
-const stamina_segments = 4;
-const robot_eye_radius = 26;
-const robot_eye_color = 0xffe0a0;
+const robot_eye_radius = 18;
+const robot_eye_color = 0xff7040;
 const robot_eye_height = 8;
-const robot_walk_ticks = 10;
+const robot_walk_ticks = 8;
+// a hit dummy leans away while the wobble is above this, swings back past upright, stands
+const dummy_back_from = 11;
+const dummy_still_from = 4;
+const robot_shiver_ticks = 3;
 // rain: drop tiles at full rain (two streaks each), splashes on the ground, px per tick a
 // streak falls (sideways a third of that, like the streaks lean)
 const max_drops = 90;
@@ -39,11 +42,11 @@ const fall_px = 5.0;
 const splash_ticks = 8;
 const rain_margin = 16.0;
 // leaves in a windy spell: how many at full wind, px per tick they fly (with the rain) and
-// bob, ticks per tumble
+// bob, ticks per tumble frame
 const max_leaves = 36;
 const leaf_px = 2.5;
 const leaf_bob = 6.0;
-const tumble_ticks = 10;
+const tumble_ticks = 5;
 // the lantern in hand: top left of its cell from the player's top left per facing; down,
 // right and left draw it in front (its cell bottom below the player's feet), up behind
 const hand = std.enums.EnumArray(Dir, [2]f32).init(.{
@@ -79,7 +82,7 @@ comptime {
 const bubble_dy = 4;
 // screen sprites drawn last: hearts, stamina, the name plate and name, the box, its text,
 // the arrow
-const max_ui = 2 * hearts + stamina_segments + 2 + 2 * plate_max_cols + box_cols * box_rows +
+const max_ui = 2 * hearts + 2 * art.stamina.pieces + 2 + 2 * plate_max_cols + box_cols * box_rows +
     dialogue.cols * dialogue.rows + 1 + bag_box_cols * bag_box_rows +
     3 * (std.enums.values(items.Item).len + items.bag_slots) + 8;
 
@@ -105,51 +108,45 @@ pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
     return cam;
 }
 
-// where the sword overlay sits against the player sprite's top left (the hand), per
-// facing, and which swing frame shows when (wind up, slash, follow through, recover)
-const sword_offset = std.enums.EnumArray(Dir, [2]f32).init(.{
-    .right = .{ 0, 4 },
-    .left = .{ -16, 4 },
-    .down = .{ -2, 9 },
-    .up = .{ -13, -1 },
-});
-const slash_ticks = 3;
-
-fn sword_frame(ticks: u32) usize {
-    const windup = Player.swing_windup;
-    if (ticks < windup) return 0;
-    if (ticks < windup + slash_ticks) return 1;
-    if (ticks < windup + 2 * slash_ticks) return 2;
-    return 3;
-}
+// the sword overlay is 3x3 tiles centered on the player sprite, one frame per swing phase
+const sword_offset = [2]f32{ -tile_px, -tile_px / 2 };
 
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack) return null;
-    const f = sword_frame(p.mode_ticks);
-    const o = sword_offset.get(p.dir);
+    const f = Player.swing_phase(p.mode_ticks);
     var c: art.Cell = @bitCast(switch (p.dir) {
         .right, .left => art.sword.right[f],
         .down => art.sword.down[f],
         .up => art.sword.up[f],
     });
     c.flip = p.dir == .left;
-    return art.flat(art.sprite(me.x + o[0], me.y + o[1], @bitCast(c), 2, 2));
+    const at = [2]f32{ me.x + sword_offset[0], me.y + sword_offset[1] };
+    return art.flat(art.sprite(at[0], at[1], @bitCast(c), 3, 3));
 }
 
-// a robot's frame by what it does, facing the player (or where it lunges)
-fn robot_sprite(game: *const Game, i: usize) ?art.Sprite {
+// the blade passes behind the body facing up, and while raised behind the head on the sides
+fn sword_behind(p: *const Player) bool {
+    const side = p.dir == .left or p.dir == .right;
+    return p.dir == .up or (side and Player.swing_phase(p.mode_ticks) == 0);
+}
+
+// a robot's frame by what it does, facing the player (or where it lunges); a wreck stays
+// where it went down until the robots reset
+fn robot_sprite(game: *const Game, i: usize) art.Sprite {
     const r = &game.robots;
-    if (!r.alive(i)) return null;
     const p = r.pos[i];
     const me = game.player.feet();
     const left = if (r.state[i] == .lunge) r.aim[i][0] < 0 else me[0] + me[2] / 2 < p[0] + 8;
-    const step = game.tick / robot_walk_ticks % 2;
+    const step = game.tick / robot_walk_ticks % art.robot.walk.len;
+    const shiver = game.tick / robot_shiver_ticks % art.robot.windup.len;
     var c: art.Cell = @bitCast(switch (r.state[i]) {
-        .windup => art.robot.windup,
-        .lunge => art.robot.lunge,
-        .stagger => art.robot.stagger,
         .patrol, .chase => art.robot.walk[step],
-        else => art.robot.walk[0],
+        .alert => art.robot.alert,
+        .windup => art.robot.windup[shiver],
+        .lunge => art.robot.lunge,
+        .recover => art.robot.recover,
+        .stagger => art.robot.stagger,
+        .down => art.robot.wreck,
     });
     c.flip = left;
     return art.sprite(p[0], p[1], @bitCast(c), 1, 1);
@@ -208,8 +205,8 @@ fn splashes(out: []art.Sprite, rain: f32, tick: u32, cam: [2]f32, view: [2]f32) 
         const spot = life / splash_ticks;
         const x: f32 = @floatFromInt(rain_hash(i, spot) % @as(u32, @intFromFloat(view[0])));
         const y: f32 = @floatFromInt(rain_hash(i, spot +% 7) % @as(u32, @intFromFloat(view[1])));
-        const crown = life % splash_ticks < splash_ticks / 2;
-        const c = if (crown) art.weather.splash else art.weather.splash_b;
+        const phase = life % splash_ticks * art.weather.splash.len / splash_ticks;
+        const c = art.weather.splash[phase];
         s.* = art.flat(art.sprite(@floor(cam[0] + x), @floor(cam[1] + y), c, 1, 1));
     }
     return count;
@@ -219,10 +216,11 @@ fn splashes(out: []art.Sprite, rain: f32, tick: u32, cam: [2]f32, view: [2]f32) 
 fn puddles(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
     const w = game.world;
-    for (w.puddle_pos, w.puddle_fill) |p, fill| {
+    for (w.puddle_pos, w.puddle_fill, 0..) |p, fill, i| {
         if (n == out.len) break;
         if (game.wetness < fill) continue;
-        const s = art.flat(art.sprite(p[0], p[1], art.weather.puddle, 1, 1));
+        const c = art.weather.puddle[i % art.weather.puddle.len];
+        const s = art.flat(art.sprite(p[0], p[1], c, 1, 1));
         if (!visible(s, cam, view)) continue;
         out[n] = s;
         n += 1;
@@ -240,8 +238,10 @@ fn leaves(out: []art.Sprite, windy: f32, t: f32, cam: [2]f32, view: [2]f32) usiz
         const y0: f32 = @floatFromInt(rain_hash(i, 4) % 4096);
         const x = @mod(x0 - t * leaf_px, span[0]);
         const y = @mod(y0 + t * leaf_px / 6, span[1]) + @sin(t * 0.08 + fi) * leaf_bob;
-        var c: art.Cell = @bitCast(if (i % 2 == 0) art.weather.leaf else art.weather.leaf_b);
-        c.flip = @as(u32, @intFromFloat(t)) / tumble_ticks % 2 == i % 2;
+        const turn = (@as(usize, @intFromFloat(t)) / tumble_ticks + i) % art.weather.leaf_frames;
+        const tx = art.weather.leaf[i % 2] + turn;
+        var c: art.Cell = @bitCast(art.cell(@intCast(tx), art.weather.leaf_ty));
+        c.flip = i % 3 == 0;
         const at = [2]f32{ @floor(cam[0] - rain_margin + x), @floor(cam[1] - rain_margin + y) };
         s.* = art.flat(art.sprite(at[0], at[1], @bitCast(c), 1, 1));
     }
@@ -292,8 +292,7 @@ pub fn sprites(
     if (shown) {
         dyn.add_keyed(me, feet_key);
         if (sword_sprite(&game.player, me)) |sw| {
-            // the blade swings behind the head when facing up, in front otherwise
-            const behind = game.player.dir == .up;
+            const behind = sword_behind(&game.player);
             dyn.add_keyed(sw, if (behind) feet_key - 0.5 else feet_key + 0.5);
         }
         if (held_lantern(game, me)) |s| dyn.add(s);
@@ -322,15 +321,19 @@ pub fn sprites(
         // the dummy leans away from a hit, back upright as the wobble fades
         const d = game.world.dummy;
         var c: art.Cell = @bitCast(art.dummy.stand);
-        if (game.dummy_wobble > 0 and (game.dummy_wobble / 3) % 3 != 2) {
+        if (game.dummy_wobble >= dummy_back_from) {
             c = @bitCast(art.dummy.lean);
+            c.flip = game.dummy_side < 0;
+        } else if (game.dummy_wobble >= dummy_still_from) {
+            c = @bitCast(art.dummy.lean_back);
             c.flip = game.dummy_side < 0;
         }
         const sp = art.sprite(d[0], d[1], @bitCast(c), 1, 2);
         if (casts_in(sp, cam, view)) dyn.add(sp);
     }
     for (0..game.robots.n) |i| {
-        if (robot_sprite(game, i)) |sp| if (casts_in(sp, cam, view)) dyn.add(sp);
+        const sp = robot_sprite(game, i);
+        if (casts_in(sp, cam, view)) dyn.add(sp);
     }
     for (game.bits) |bit| if (bit.ticks > 0) {
         const c = switch (bit.kind) {
@@ -441,14 +444,20 @@ pub fn sprites(
         out[n] = art.hud(x, hud_margin, c);
         n += 1;
     }
-    // stamina under the hearts, a segment per quarter of the bar
-    for (0..stamina_segments) |i| {
-        const per = Game.max_stamina / stamina_segments;
-        const fill = std.math.clamp(game.stamina - per * @as(f32, @floatFromInt(i)), 0, per);
-        const level: usize = @intFromFloat(@round(fill / per * 4));
-        const x: f32 = @floatFromInt(hud_margin + i * tile_px);
-        out[n] = art.hud(x, hud_margin + tile_px + 2, art.stamina_bar[level]);
+    // stamina under the hearts: the empty capsule, a fill over each piece the stamina reaches
+    // (rounded to the nearest piece)
+    const per = Game.max_stamina / art.stamina.pieces;
+    var bar_x: f32 = hud_margin;
+    for (0..art.stamina.pieces) |i| {
+        const kind: usize = if (i == 0) 0 else if (i + 1 == art.stamina.pieces) 2 else 1;
+        const y = hud_margin + tile_px + 2;
+        out[n] = art.hud(bar_x, y, art.stamina.box[kind]);
         n += 1;
+        if (game.stamina >= per * (@as(f32, @floatFromInt(i)) + 0.5)) {
+            out[n] = art.hud(bar_x, y, art.stamina.fill[kind]);
+            n += 1;
+        }
+        bar_x += @floatFromInt(art.stamina.width[kind]);
     }
     const slot_x: f32 = @floatFromInt(hud_margin + hearts * (tile_px + 2) + 4);
     n += slot(out[n..], slot_x, hud_margin, game.inventory.held, 0);
@@ -814,8 +823,8 @@ test "sprites: flat ground first, standing back to front, the hud last" {
         if (size.screen) break;
         world_part += 1;
     }
-    // hearts, the stamina bar and the empty item slot
-    try std.testing.expectEqual(list.len - hearts - stamina_segments - 1, world_part);
+    // hearts, the stamina bar (box and fill per piece, full at the start), the empty slot
+    try std.testing.expectEqual(list.len - hearts - 2 * art.stamina.pieces - 1, world_part);
     // flat ground sprites first (the player is never behind grass), then standing ones
     var flats: usize = 0;
     while (flats < world_part and is_flat(list[flats])) flats += 1;
@@ -844,7 +853,8 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
     g.weather_forced = .{ .kind = .rain, .strength = 1 };
     const wet = sprites(&buf, &g, cam, view, &.{}, .{});
     try t.expectEqual(@as(usize, max_drops), count(wet, art.weather.drop));
-    const splashed = count(wet, art.weather.splash) + count(wet, art.weather.splash_b);
+    var splashed: usize = 0;
+    for (art.weather.splash) |c| splashed += count(wet, c);
     try t.expectEqual(@as(usize, max_splashes), splashed);
     for (wet) |s| if (s.cell == art.weather.drop) {
         try t.expect(s.x >= cam[0] - rain_margin and s.x < cam[0] + view[0] + rain_margin);
@@ -860,30 +870,34 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
     const view = [2]f32{ 4000, 4000 };
     const cam = [2]f32{ 0, 0 };
     const count = struct {
-        fn f(list: []const art.Sprite, c: u32) usize {
+        fn f(list: []const art.Sprite) usize {
             var n: usize = 0;
-            for (list) |s| n += @intFromBool(s.cell == c);
+            for (list) |s| for (art.weather.puddle) |c| {
+                n += @intFromBool(s.cell == c);
+            };
             return n;
         }
     }.f;
     const dry = sprites(&buf, &g, cam, view, &.{}, .{});
-    try t.expectEqual(@as(usize, 0), count(dry, art.weather.puddle));
+    try t.expectEqual(@as(usize, 0), count(dry));
     g.wetness = 0.5;
-    const some = count(sprites(&buf, &g, cam, view, &.{}, .{}), art.weather.puddle);
+    const some = count(sprites(&buf, &g, cam, view, &.{}, .{}));
     g.wetness = 1;
-    const all = count(sprites(&buf, &g, cam, view, &.{}, .{}), art.weather.puddle);
+    const all = count(sprites(&buf, &g, cam, view, &.{}, .{}));
     try t.expect(some > 0 and some < all and all == world_mod.overworld.puddle_pos.len);
     var leaves_seen: usize = 0;
     for (sprites(&buf, &g, cam, view, &.{}, .{})) |s| {
         const c: art.Cell = @bitCast(s.cell);
-        leaves_seen += @intFromBool((c.tx == 9 or c.tx == 10) and c.ty == 59);
+        leaves_seen += @intFromBool(c.ty == art.weather.leaf_ty and c.tx >= art.weather.leaf[0] and
+            c.tx < art.weather.leaf[1] + art.weather.leaf_frames);
     }
     try t.expectEqual(@as(usize, 0), leaves_seen);
     g.weather_forced = .{ .kind = .windy, .strength = 1 };
     leaves_seen = 0;
     for (sprites(&buf, &g, cam, view, &.{}, .{})) |s| {
         const c: art.Cell = @bitCast(s.cell);
-        leaves_seen += @intFromBool((c.tx == 9 or c.tx == 10) and c.ty == 59);
+        leaves_seen += @intFromBool(c.ty == art.weather.leaf_ty and c.tx >= art.weather.leaf[0] and
+            c.tx < art.weather.leaf[1] + art.weather.leaf_frames);
     }
     try t.expectEqual(@as(usize, max_leaves), leaves_seen);
 }

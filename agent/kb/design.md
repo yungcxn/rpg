@@ -75,5 +75,12 @@ give (the user asked for that, 2026-11-28).
 - extreme detail at this resolution: detail comes from animation (frame count, smears,
   anticipation, impact frames, particles, screen shake, hit stop) more than from pixels
   per frame; suggest spending the detail budget there.
+- visual core (the user, 2026-11-29): art and animation are the core of the game; much
+  time and detail go into them, on a complete agent framework for sprite generation,
+  detailed work, and verification and grading before anything ships.
+- art overhaul (agent, 2026-11-29, the user away and asked the agent to decide): swing in
+  5 phases with hand drawn poses and crescent smears, a visor dome robot, a burlap dummy,
+  the stamina gauge built from the user's own unused capsule pieces (sheet 0,25), props
+  redrawn in 3/4; the up/down tumbles stay the user's frames (see open.md).
 - the art pipeline decides quality: the agent's own art read as amateur next to the user's.
   see `playbooks/art-pipeline.md` for the options; the choice is the user's.

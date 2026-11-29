@@ -531,14 +531,14 @@ const Builder = struct {
         b.thing(x + 2, y + 3, .door, text);
     }
 
-    // a fence from x0 to x1 at y, posts at the ends
+    // a fence from x0 to x1 at y, its rails end at the outer posts
     fn fence(b: *Builder, x0: i32, x1: i32, y: i32) void {
         var x = x0;
         while (x <= x1) : (x += 1) {
             b.require_free(x, y);
             b.set_solid(x, y);
-            const c = if (x == x0 or x == x1) art.objects.post else art.objects.fence;
-            b.prop(x, y, c, 1, 1);
+            const piece: usize = if (x == x0) 0 else if (x == x1) 2 else 1;
+            b.prop(x, y, art.objects.fence[piece], 1, 1);
         }
     }
 

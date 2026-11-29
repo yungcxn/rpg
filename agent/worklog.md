@@ -178,3 +178,92 @@ why:
 - the user chose rogue robots, souls-light, a few by the wrecks (2026-11-29)
 - aim locks halfway through the wind up: dodgeable by a roll or a late step, not by
   walking away early
+
+## 2026-11-29 user verdict on the agent's art
+- the user: animations and ideas are horrible, style fit is okay; the agent needs more
+  advanced skills or tools before proceeding, then overhauls its own work (open.md, first)
+- the user: art and animation are the visual core; much time and detail, a complete
+  framework for sprite generation, detailed work and verification/grading first
+
+## 2026-11-29 art framework and overhaul of the agent's art
+done:
+- framework: `px film` (frames, onion skin, 2x/1x on grass), `px grade` (grade.zig:
+  outline, specks, orphans, pillow vs lit, contrast, solidity, jaggies, volume drift, stiff
+  or popping frames; limits calibrated on the user's sprites; anim/props/fx), `px compose`
+  (layers as the game stacks them), `px smear` (slash crescents), `px rot` (rotsprite),
+  `px outline`; kb/pixel-craft.md (research with sources), kb/art-grading.md,
+  playbooks/animation.md (brief, silhouettes, draw, check, unanchored critic)
+- swing: 4 hand drawn body poses per direction (crouched wind up with the blade raised,
+  lunge with stride and arm out and cape flaring, follow through, recover; left mirrored
+  with the user's cape shading) and 3x3 overlays per phase (raised blade, full crescent
+  smear, smear eroding from the tail, wisps, lowered blade), 5 phases from
+  `Player.swing_phase`, the blade glows at night; old 2x2 overlays cleared
+- robot: dome bot with a visor lens, 11 frames (walk 4 with a lagging antenna, alert,
+  squinting wind up 2, stretched lunge with speed lines, slumped recover with steam,
+  stagger with a white lens flash, a wreck that stays until reset) at row 41
+- dummy: straw man with a painted target, stand / lean / swing back past upright; straw,
+  spark at row 42; stamina gauge from the user's own capsule pieces (sheet 0,25) piece by
+  piece (10 pieces)
+- weather: 3 frame splash (crown, ring, breaking ring), 2 irregular puddles, leaves tumble
+  in 4 frames (green, rust) at row 43
+- rolls: up/down tumbles restored to the user's frames (tan soles), side tuck ball redrawn
+  as a curled figure with a cape shell in 4 lossless turns
+- props: cottage (3/4 hip roof with staggered shingles and moss, timber posts, curtained
+  windows that glow at night, no glowing specks on walls), car in 3/4 (roof, glass, side,
+  flat tyres, rust, grass), vending machine with top and side faces and shelves, round
+  stone well, rock, bush and bramble shaded by form
+- frame probe: pixels fixed on screen over three frames (hud) no longer count as flicker
+why:
+- the user: the agent's animation was horrible; numbers catch technique, not ideas, so
+  every piece went through film + grade + a written rubric, and a fresh critic at the end
+- the stamina capsule pieces are the user's own art (unused at 0,25): better than a new bar
+- up/down tumbles: a cape on a ball seen end on read as blobs or a headband in every
+  attempt; the user's frames stay clean, the side ball carries the cape
+- a fresh critic (subagent, images only) scored the batch; fixed after it: dummy recolored
+  as burlap with a real lean (upper body turns on the post), house walls shaded and
+  chimney capped, bush in lobes, bramble with thorns, car front cleaned, robot wreck,
+  the up swing arm hidden behind the head
+
+## 2026-11-29 art overhaul: second batch of props
+done:
+- fence as 3 pieces (left end, middle, right end at 7..9,55: a post per tile, rails join
+  them; `objects.post` gone, `world.fence` picks the piece); ledge from the user's ring
+  cliff (13..15,2) with capped ends; bridge with beams, boards, end posts and a shadow on
+  the water; streetlamp (roof, glass that glows, collar, plinth); power pole (darker
+  wood, crossarm, insulators, dangling wire, pegs, warning plate); cable (blue sheen,
+  frayed copper, sparks); dish (concave bowl lit from inside, struts, feed with a glowing
+  led, pedestal); sign, pot, mushrooms (amanita, glowing spots); lobed shallow puddle in
+  the pond's colors
+- robot wind-up light: radius 26 -> 18, warm white -> orange (a pool under the robot,
+  not a lamp sized field)
+- grades (props): dish, pot, mushrooms 100, sign, pole 92, lamp 90; fence 82 (rails open
+  at tile edges by design), cable 64 (single px sparks, fx)
+why:
+- foot tufts were the agent's habit, the user's sprites have none and the grader reads
+  them as a broken outline: dropped where they cost points
+- the cable's navy sheen tripped the baked shadow guard: blue instead
+- firefly kept: a 3 px glow, nothing to draw
+- effects' short flat shadow left: hiding it needs a sprite bit in the engine (user call)
+
+## 2026-11-29 combat: readable sword, flinch, lunges that land
+done:
+- sword overlays redrawn (rows 65-73): blade 11 px + guard + grip, snow edge, sky body,
+  two rust flecks, outlined; the hilt sits in the body pose's hand; one crescent on the
+  slash only (`Wyyb`, widest at the blade, tapering to the tail); contact, follow
+  through and recover are the blade alone (held extension, no smear). overlay px, hand
+  and blade angle per phase (0 right, clockwise):
+  right (18,25) -120 | (30,28) -15 smear c(28,27) r15 -125..-15 | (30,30) 35 |
+  (29,32) 55 | (27,32) 80; down (17,24) -140 | (28,33) 75 smear c(25,30) r16 185..75 |
+  (29,35) 35 | (29,35) 20 | (21,34) 100; up (30,22) 25 | (24,14) -120 smear c(25,20)
+  r15 10..-120 | (16,19) -165 | (16,19) -175 | (17,32) 150
+- hurt poses (0..3,63) from the user's idle frames: eyes shut, head jolted (up, or back on
+  the sides), down mouth open; `Player.flinching` while the knock push is over 0.2
+  (about 12 ticks), then the blink
+- a hit breaks a swing (`Game.hurt`); a landed lunge stops (`Robots.landed`): recover at
+  once with a rebound (half the lunge speed, fading), instead of sliding through
+why:
+- in play the old smear read as a scythe band of flat sky, the blade as a 9 px stick, and
+  the robot passed through an unmoved player; research (kb/pixel-craft.md): one smear
+  frame, head wide tail narrow, no smear on follow through, held extension
+- swing cancel on a hit: a flinch with the blade still out looked broken; the user's call
+  if swings should be armored instead
