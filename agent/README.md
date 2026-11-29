@@ -98,13 +98,19 @@ All must pass before a task is done:
   `--visible` shows it; `shot <path>` saves the last probed frame as ppm (see
   `playbooks/play-test.md`)
 
-- px: `zig build px -- get|put|view|lint|turn|shape|synth|elevate ...` pixel art on
+- px: `zig build px -- get|put|view|lint|turn|shape|synth|elevate|film|grade|compose|smear|
+  rot|outline ...` pixel art on
   `assets/sheet.png`; `elevate` derives plateau elevation into `assets/elevation.png`;
   `shape <spec>` renders shape specs (`agent/art/*.txt`: material, pattern, facing, rect /
   poly / ellipse) shaded from the user's material ramps by normal, with outline and seams
   through glyph grids, previews, orphan lint, style synth from the user's tiles (see
   `playbooks/pixel-art.md`). Built by `build.zig` because it shares `tools/png.zig` and
-  the palette; its tests run in `zig build test`.
+  the palette; its tests run in `zig build test`. Art framework (`playbooks/animation.md`):
+  `film` (frames, onion skin, 2x and 1x on grass), `grade` (`agent/tools/grade.zig`:
+  outline, noise, pillow, lumps, solidity, volume drift, stiff frames; limits from the
+  user's art, `anim|props|fx` modes, exit 1 below a min score), `compose` (layers as the
+  game stacks them), `smear` (slash crescents), `rot` (rotsprite), `outline`
+  (`agent/tools/draw.zig`); film and grade report live in `agent/tools/film.zig`.
 
 Test a tool: `zig test agent/tools/<tool>.zig`
 
@@ -121,6 +127,8 @@ Test a tool: `zig test agent/tools/<tool>.zig`
 - `kb/audio.md`: alsa through dlopen, how to check sound comes out (monitor recording)
 - `kb/sfx-design.md`: sfxr units and preset recipes, snes/gba sound numbers, licenses
 - `kb/design.md`: game design decisions by the user, the agent's challenges
+- `kb/pixel-craft.md`: researched swing, enemy, particle, building and line rules (sources)
+- `kb/art-grading.md`: what `px grade` measures and the user's numbers
 
 ## playbooks
 
@@ -129,3 +137,4 @@ Test a tool: `zig test agent/tools/<tool>.zig`
 - `playbooks/pixel-art.md`: extend the sprite sheet in style, verify new art
 - `playbooks/sound.md`: make a chip sound effect
 - `playbooks/art-pipeline.md`: options to make props and buildings in the user's style
+- `playbooks/animation.md`: brief, silhouettes, draw, check (film, grade, rubric, critic)

@@ -217,13 +217,21 @@ pub const player = struct {
         .right = .{ .tx = 12, .ty = 37, .frames = 6 },
         .left = .{ .tx = 18, .ty = 37, .frames = 6 },
     });
-    // a sword swing: wind up, strike, follow through (from the idle and stride frames: the
-    // head leans back, then forward into the step)
+    // a sword swing, hand drawn: wind up (crouch, blade raised), slash (lunge, arm out,
+    // stride), follow through (arm low across), recover
     pub const swing = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 24, .ty = 63, .frames = 3 },
-        .up = .{ .tx = 27, .ty = 63, .frames = 3 },
-        .right = .{ .tx = 30, .ty = 63, .frames = 3 },
-        .left = .{ .tx = 33, .ty = 63, .frames = 3 },
+        .down = .{ .tx = 24, .ty = 63, .frames = 4 },
+        .up = .{ .tx = 28, .ty = 63, .frames = 4 },
+        .right = .{ .tx = 32, .ty = 63, .frames = 4 },
+        .left = .{ .tx = 36, .ty = 63, .frames = 4 },
+    });
+    // a flinch while a hit pushes the player back: the idle pose with the eyes shut and the
+    // head jolted (up, or back on the sides)
+    pub const hurt = std.enums.EnumArray(Dir, Strip).init(.{
+        .down = .{ .tx = 0, .ty = 63, .frames = 1 },
+        .up = .{ .tx = 1, .ty = 63, .frames = 1 },
+        .right = .{ .tx = 2, .ty = 63, .frames = 1 },
+        .left = .{ .tx = 3, .ty = 63, .frames = 1 },
     });
     // the sheet only has right facing side rolls, left is the mirrored right roll
     pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
@@ -265,15 +273,16 @@ pub const box = [3][3]u32{
     .{ cell(6, 45), cell(7, 45), cell(8, 45) },
 };
 // items: icons (also how they lie in the world), the lantern in hand, an inventory slot
-// rain: a tile with two falling streaks, a splash in two frames
+// weather (row 43): a tile with two falling streaks; a splash: crown, ring, the ring breaking
+// with droplets; two puddle shapes that sparkle like water; leaves (green, rust) tumbling in
+// 4 frames: face, turning, edge on, back
 pub const weather = struct {
-    pub const drop = cell(5, 59);
-    pub const splash = cell(6, 59);
-    pub const splash_b = cell(7, 59);
-    // sparkles like water
-    pub const puddle: u32 = @bitCast(Cell{ .tx = 8, .ty = 59, .shimmer = true });
-    pub const leaf = cell(9, 59);
-    pub const leaf_b = cell(10, 59);
+    pub const drop = cell(3, 43);
+    pub const splash = [3]u32{ cell(4, 43), cell(5, 43), cell(6, 43) };
+    pub const puddle = [2]u32{ shimmering(cell(7, 43)), shimmering(cell(8, 43)) };
+    pub const leaf_frames = 4;
+    pub const leaf = [2]u8{ 9, 13 };
+    pub const leaf_ty = 43;
 };
 
 pub const items = struct {
@@ -293,8 +302,8 @@ pub const objects = struct {
     pub const leaf = cell(3, 55);
     pub const shard = cell(4, 55);
     pub const ripple = anim(5, 55, 2, 10, false);
-    pub const fence = cell(7, 55);
-    pub const post = cell(8, 55);
+    // left end, middle, right end: a post on each tile, rails joining them
+    pub const fence = [3]u32{ cell(7, 55), cell(8, 55), cell(9, 55) };
     pub const ledge = [3]u32{ cell(0, 56), cell(1, 56), cell(2, 56) };
     pub const bridge = [3]u32{ cell(3, 56), cell(4, 56), cell(5, 56) };
     pub const well = cell(4, 57);
@@ -303,38 +312,60 @@ pub const objects = struct {
     pub const house = glowing(cell(0, 59));
 };
 
-// the rusty sword in a swing, 2x2 overlays: wind up, slash (wide smear), follow through,
-// recover; right drawn, down and up turned from it, left is the mirrored right
+// the rusty sword in a swing, 3x3 overlays centered on the player sprite (it sits at 1,0.5
+// tiles): wind up, slash (full crescent smear), contact (smear thinning from its tail),
+// follow through (wisps), recover. left is the mirrored right
 pub const sword = struct {
-    pub const right = [4]u32{ cell(0, 63), cell(2, 63), cell(4, 63), cell(6, 63) };
-    pub const down = [4]u32{ cell(8, 63), cell(10, 63), cell(12, 63), cell(14, 63) };
-    pub const up = [4]u32{ cell(16, 63), cell(18, 63), cell(20, 63), cell(22, 63) };
+    pub const frames = 5;
+    pub const right = strip3(0, 65);
+    pub const down = strip3(0, 68);
+    pub const up = strip3(0, 71);
+
+    fn strip3(tx: u8, ty: u8) [frames]u32 {
+        var out: [frames]u32 = undefined;
+        for (&out, 0..) |*c, i| c.* = glowing(cell(tx + 3 * @as(u8, @intCast(i)), ty));
+        return out;
+    }
 };
-// stamina bar segments, 0..4 quarters filled
-pub const stamina_bar = [5]u32{
-    cell(14, 59),
-    cell(15, 59),
-    cell(16, 59),
-    cell(17, 59),
-    cell(18, 59),
+// the stamina gauge from the user's capsule pieces (sheet 0,25, copied apart): left cap,
+// middles, right cap; the green fill draws over the empty box piece by piece
+pub const stamina = struct {
+    pub const box = [3]u32{ cell(5, 42), cell(6, 42), cell(7, 42) };
+    pub const fill = [3]u32{ cell(8, 42), cell(9, 42), cell(10, 42) };
+    // px each piece takes along the bar
+    pub const width = [3]u8{ 5, 3, 5 };
+    pub const middles = 8;
+    pub const pieces = middles + 2;
 };
 
-// the training dummy: standing and leaning (flip for the other side), 1x2 each; straw bits
+// the training dummy (row 42, 1x2): a straw man on a post with a painted target, standing,
+// leaning away from a hit, swinging back past upright (flip for the other side); straw bits
 pub const dummy = struct {
-    pub const stand = cell(11, 59);
-    pub const lean = cell(12, 59);
-    pub const straw = cell(13, 59);
+    pub const stand = cell(0, 42);
+    pub const lean = cell(1, 42);
+    pub const lean_back = cell(2, 42);
+    pub const straw = cell(3, 42);
 };
-// a rogue robot facing right (flip for left): walk 2 frames, wind up (eye blazing), lunge,
-// stagger; the eye glows
+// a rogue robot facing right (flip for left), row 41: walk 4 frames (contact, passing with
+// the antenna lagging, contact, passing), alert (jolts up, lens wide), wind up 2 frames
+// (squashed, leaning back, lens squinting and charging), lunge (stretched, speed lines),
+// recover (sunk, lens dim, steam), stagger (knocked back, lens flashing), wreck (on its
+// back). the lens and antenna glow
 pub const robot = struct {
-    pub const walk = [2]u32{ glowing(cell(5, 61)), glowing(cell(6, 61)) };
-    pub const windup = glowing(cell(7, 61));
-    pub const lunge = glowing(cell(8, 61));
-    pub const stagger = glowing(cell(9, 61));
+    pub const walk = [4]u32{ r(0), r(1), r(2), r(3) };
+    pub const alert = r(4);
+    pub const windup = [2]u32{ r(5), r(6) };
+    pub const lunge = r(7);
+    pub const recover = r(8);
+    pub const stagger = r(9);
+    pub const wreck = r(10);
+
+    fn r(tx: u8) u32 {
+        return glowing(cell(tx, 41));
+    }
 };
 // a spark off the blade on stone, shining in the dark
-pub const spark = glowing(cell(19, 59));
+pub const spark = glowing(cell(4, 42));
 
 pub const things = struct {
     pub const sign = cell(0, 50);

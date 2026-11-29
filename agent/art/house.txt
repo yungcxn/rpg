@@ -1,4 +1,5 @@
-# cottage front, 5x4 tiles: hip roof with shingles, brick chimney, half timbered plaster
+# cottage front, 5x4 tiles: the first px shape draft (2026-11-29); the sheet now holds a
+# hand built redraw (3/4 hip roof, timber posts, curtained windows), kept as a shape example
 size 80 64
 roof shingles slope_left poly 0,36 14,8 14,36
 roof shingles slope_right poly 66,8 80,36 66,36

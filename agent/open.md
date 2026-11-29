@@ -2,13 +2,23 @@
 
 Still open, one line each; delete a line when it is done. History: `worklog.md`.
 
-- art: the user judges the 5x4 house from `px shape` (agent/art/house.txt); then richer
-  textures from the user's patches, selective outline, more lint, and a redo of world batch 1
-  and 2 art with specs (well, vending machine, car, pole, lamp, sign, chest, pots, rocks,
-  bushes, fence, dish)
-- combat: the rusty sword and rogue robots are done (the user judges feel, timing and art);
-  next by the user's calls: lock-on, combos, more weapons and enemies; hand drawn swing
-  poses (today derived from idle and stride frames)
+- art overhaul done (2026-11-29, worklog): the user judges swing, robot, dummy, stamina
+  gauge (their own capsule pieces), weather particles, side tuck ball, cottage, car,
+  vending machine, well, rock, bush, bramble, chests, and the second batch (fence,
+  ledge, bridge, lamp, power pole, cable, dish, sign, pot, mushrooms, shallow puddle);
+  framework in playbooks/animation.md
+- the user's up/down roll tumbles (their art, cape tucked out of sight) read as a beetle
+  with glowing eyes to the critic (soles as two light blobs); offer: redraw them as tuck
+  balls like the side roll, the user's call
+- the old small cottage at sheet 8..10,57 is unused (delete with the user's ok)
+- critic notes left: effects (sword overlay, rain) throw the same short flat shadow as
+  grass; skipping it needs a no-shadow sprite bit in the engine (the user's call); a
+  stronger swing wind-up (twist) after the user's feel check
+- combat (wip by the user, 2026-11-29): sword overlays redrawn, flinch on a hit, a hit
+  breaks a swing, a landed lunge stops and rebounds; the user judges feel; next by the
+  user's calls: lock-on, combos, more weapons and enemies
+- shortcut: sword overlays come from a python scratch (hand, angle, arc per phase, numbers
+  in the worklog 2026-11-29); port it to a `px blade` command when weapons are added
 - sign texts are agent placeholders (the user writes the real ones)
 - missing sprites: ask the user which
 - shortcut: plateau ramps count as full height in elevation.png (cast a cliff shadow);

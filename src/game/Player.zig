@@ -78,6 +78,8 @@ pub fn init(pos: [2]f32) Player {
 // the player cannot steer
 const knock_fade = 0.8;
 const knock_control = 0.6;
+// the flinch pose shows while the push is stronger than this (about 12 ticks of a hit)
+const flinch_knock = 0.2;
 
 pub fn update(self: *Player, in_raw: Input, solid: *const Solid) void {
     self.prev_pos = self.pos;
@@ -138,7 +140,7 @@ pub fn update(self: *Player, in_raw: Input, solid: *const Solid) void {
 }
 
 // walk and run share the move animation, so switching between them keeps the frame going
-fn set_mode(self: *Player, next: Mode) void {
+pub fn set_mode(self: *Player, next: Mode) void {
     if (next == self.mode) return;
     const same_strip = is_moving(next) and is_moving(self.mode);
     self.mode = next;
@@ -197,7 +199,12 @@ pub fn feet(self: *const Player) [4]f32 {
     return .{ self.pos[0] + box_x, self.pos[1] + box_y, box_w, box_h };
 }
 
+pub fn flinching(self: *const Player) bool {
+    return self.mode != .roll and @abs(self.knock[0]) + @abs(self.knock[1]) > flinch_knock;
+}
+
 pub fn strip(self: *const Player) art.Strip {
+    if (self.flinching()) return art.player.hurt.get(self.dir);
     return switch (self.mode) {
         .idle => art.player.idle.get(self.dir),
         .walk, .run => art.player.move.get(self.dir),
@@ -232,16 +239,29 @@ pub fn invulnerable(self: *const Player) bool {
         self.mode_ticks < i_frames_to;
 }
 
+// a swing in phases: wind up, slash (first half of the blade out), contact (second half),
+// follow through, recover; the sword overlay shows one frame per phase
+pub const swing_phases = 5;
+const follow_ticks = 5;
+const swing_body = [swing_phases]u32{ 0, 1, 2, 2, 3 };
+
+pub fn swing_phase(ticks: u32) u32 {
+    const slash_end = swing_windup + swing_active / 2;
+    const out_end = swing_windup + swing_active;
+    if (ticks < swing_windup) return 0;
+    if (ticks < slash_end) return 1;
+    if (ticks < out_end) return 2;
+    if (ticks < out_end + follow_ticks) return 3;
+    return 4;
+}
+
 pub fn frame(self: *const Player) u32 {
     const per: u32 = switch (self.mode) {
         .idle => idle_frame_ticks,
         .walk => walk_frame_ticks,
         .run => run_frame_ticks,
         .roll => roll_frame_ticks,
-        .attack => {
-            if (self.mode_ticks < swing_windup) return 0;
-            return if (self.swing_out()) 1 else 2;
-        },
+        .attack => return swing_body[swing_phase(self.mode_ticks)],
     };
     return (self.mode_ticks / per) % self.strip().frames;
 }
@@ -353,13 +373,18 @@ test "drawn between ticks: even steps on a 180 hz display, no blend across a jum
     try t.expectEqual(@as(f32, 10), p.sprite_at(0).x);
 }
 
-test "a swing shows wind up, strike while the blade is out, follow through" {
+test "a swing shows wind up, slash and contact while the blade is out, then recovers" {
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
-    p.mode_ticks = 0;
-    try std.testing.expectEqual(@as(u32, 0), p.frame());
-    p.mode_ticks = swing_windup;
-    try std.testing.expectEqual(@as(u32, 1), p.frame());
-    p.mode_ticks = swing_windup + swing_active;
-    try std.testing.expectEqual(@as(u32, 2), p.frame());
+    const want = [_][2]u32{
+        .{ 0, 0 },                                          .{ swing_windup, 1 },
+        .{ swing_windup + swing_active / 2, 2 },            .{ swing_windup + swing_active, 2 },
+        .{ swing_windup + swing_active + follow_ticks, 3 }, .{ swing_ticks - 1, 3 },
+    };
+    for (want) |w| {
+        p.mode_ticks = w[0];
+        try std.testing.expectEqual(w[1], p.frame());
+    }
+    try std.testing.expectEqual(@as(u32, 1), swing_phase(swing_windup));
+    try std.testing.expectEqual(@as(u32, 4), swing_phase(swing_ticks - 1));
 }

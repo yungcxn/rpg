@@ -649,6 +649,8 @@ fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     const dy = (f[1] + f[3] / 2) - from[1];
     const len = @max(@sqrt(dx * dx + dy * dy), 0.01);
     self.player.knock = .{ dx / len * knock_speed, dy / len * knock_speed };
+    // a hit breaks a swing: the flinch shows instead
+    if (self.player.mode == .attack) self.player.set_mode(.idle);
     if (self.health == 0) {
         self.player = .init(self.world.spawn);
         self.health = max_health;
@@ -657,7 +659,7 @@ fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
 }
 
 // the robots move; a lunging one that meets the player costs a full heart (not through a
-// roll's i-frames or the blink after a hurt)
+// roll's i-frames or the blink after a hurt) and stops there
 fn machines(self: *Game) void {
     const me = self.ear();
     for (0..self.robots.n) |i| {
@@ -671,8 +673,10 @@ fn machines(self: *Game) void {
             self.pan.set(s, sfx.pan_of(self.robots.middle(i)[0] - me[0]));
         }
         if (!self.robots.lunging(i) or self.hurt_cool > 0 or self.player.invulnerable()) continue;
-        if (overlap(self.robots.body_of(i), self.player.feet()))
+        if (overlap(self.robots.body_of(i), self.player.feet())) {
             self.hurt(robot_hit, self.robots.middle(i));
+            self.robots.landed(i);
+        }
     }
 }
 
@@ -861,6 +865,17 @@ test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal"
     g.step(press(.interact));
     try t.expectEqual(@as(u8, max_health), g.health);
     try t.expect(g.sounds.contains(.eat));
+}
+
+test "a hit breaks a swing and the player flinches, then stands again" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.step(press(.attack));
+    try t.expectEqual(Player.Mode.attack, g.player.mode);
+    g.hurt(1, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
+    try t.expect(g.player.mode != .attack and g.player.flinching());
+    for (0..20) |_| g.step(.empty);
+    try t.expect(!g.player.flinching());
 }
 
 test "falling to 0 hearts: back at the start, full health" {
@@ -1189,6 +1204,9 @@ test "a robot's lunge costs a full heart; a roll through it costs nothing" {
     }
     try t.expect(hurt_at != null);
     try t.expectEqual(@as(u8, max_health - robot_hit), g.health);
+    // the lunge stops on the player, who flinches
+    try t.expectEqual(robots_mod.State.recover, g.robots.state[0]);
+    try t.expect(g.player.flinching());
     // again, but roll the moment the lunge starts
     var r = Game.init(&world_mod.overworld);
     r.player.place(.{ h[0] + 24, h[1] - 14 });

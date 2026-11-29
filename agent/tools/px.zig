@@ -16,12 +16,37 @@
 //                                    print the grid with every `?` filled in the style of
 //                                    the source tiles: neighborhood matching (outlines and
 //                                    clear pixels steer it), wraps, so full tiles tile
+//   film <area> <cell_w> <cell_h> <out.png> [scale]
+//                                    strips (rows of cells, px sizes): frames big, onion
+//                                    skin, then 2x and 1x on grass as they play
+//   grade <area> <cell_w> <cell_h> [ground] [min] [anim|props|fx]
+//                                    numbers, issues and a score per strip (agent/tools/
+//                                    grade.zig, limits from the user's art); exit 1 if a
+//                                    strip scores below min (default 0); props: cells are
+//                                    separate things, no motion checks; fx: effects, no
+//                                    outline or contrast rules
+//   compose <spec>                   print frames composed from layers, side by side, to
+//                                    preview sprites as the game stacks them (body, blade,
+//                                    effects); spec lines: `size W H`, `frame`, then layers
+//                                    in draw order: `sheet <tx> <ty> <w> <h> <dx> <dy>
+//                                    [flip]` or `grid <file> <dx> <dy> [flip]`
+//   smear <w> <h> <cx> <cy> <radius> <from> <to> <thick> [peak] [lead] [bands]
+//                                    print a slash smear: a crescent on the blade tip's
+//                                    path from `from` to `to` degrees (clockwise from the
+//                                    right), widest at `peak` (0..1, 0.7), `lead` of it
+//                                    left at the blade (0.6), bands of glyphs from the rim
+//                                    inward (`Wyb`)
+//   rot <grid> <deg> [px py]         rotsprite turn clockwise around a pivot (center)
+//   outline <grid> [selective]       1 px outline on the clear pixels around the art
 //   elevate <tx> <ty> <w> <h>        derive the terrain elevation of a plateau stamp (see
 //                                    `elevate`) into assets/elevation.png
 // grids: one glyph per pixel, spaces and blank lines are ignored, `#` lines are comments.
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
+const draw = @import("draw.zig");
+const film = @import("film.zig");
+const grade = @import("grade.zig");
 
 const tile_px = 16;
 const sheet_path = "assets/sheet.png";
@@ -635,6 +660,12 @@ fn num(s: []const u8) !usize {
     };
 }
 
+const grass = 6;
+
+fn num_u8(s: []const u8) !u8 {
+    return std.math.cast(u8, try num(s)) orelse error.Usage;
+}
+
 fn rect_arg(a: []const []const u8) !Rect {
     if (a.len < 4) return error.Usage;
     return tiles(try num(a[0]), try num(a[1]), try num(a[2]), try num(a[3]));
@@ -665,6 +696,59 @@ const Ctx = struct {
         return read(c.arena, c.img, try rect_arg(a));
     }
 };
+
+fn compose(c: Ctx, text: []const u8) !Grid {
+    var w: usize = 0;
+    var h: usize = 0;
+    var frames: std.ArrayList([]u8) = .empty;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |raw| {
+        const line = std.mem.trim(u8, raw, " \r\t");
+        if (line.len == 0 or line[0] == '#') continue;
+        var words: [10][]const u8 = undefined;
+        var n: usize = 0;
+        var it = std.mem.tokenizeScalar(u8, line, ' ');
+        while (it.next()) |word| : (n += 1) {
+            if (n == words.len) return error.Usage;
+            words[n] = word;
+        }
+        const op = words[0];
+        if (std.mem.eql(u8, op, "size")) {
+            w = try num(words[1]);
+            h = try num(words[2]);
+        } else if (std.mem.eql(u8, op, "frame")) {
+            const f = try c.arena.alloc(u8, w * h);
+            @memset(f, 0);
+            try frames.append(c.arena, f);
+        } else {
+            if (frames.items.len == 0) return error.Usage;
+            const sheet_layer = std.mem.eql(u8, op, "sheet");
+            const at: usize = if (sheet_layer) 5 else 2;
+            const g = if (sheet_layer)
+                try read(c.arena, c.img, try rect_arg(words[1..5]))
+            else
+                try c.grid_file(words[1]);
+            const dx = try std.fmt.parseInt(isize, words[at], 10);
+            const dy = try std.fmt.parseInt(isize, words[at + 1], 10);
+            const flip = n > at + 2 and std.mem.eql(u8, words[at + 2], "flip");
+            const dst = frames.items[frames.items.len - 1];
+            for (0..g.h) |y| for (0..g.w) |x| {
+                const v = g.at(if (flip) g.w - 1 - x else x, y);
+                const fx = @as(isize, @intCast(x)) + dx;
+                const fy = @as(isize, @intCast(y)) + dy;
+                if (v == 0 or fx < 0 or fy < 0 or fx >= w or fy >= h) continue;
+                dst[@as(usize, @intCast(fy)) * w + @as(usize, @intCast(fx))] = v;
+            };
+        }
+    }
+    if (frames.items.len == 0) return error.Usage;
+    const nf = frames.items.len;
+    const px = try c.arena.alloc(u8, w * nf * h);
+    for (frames.items, 0..) |f, i| for (0..h) |y| {
+        @memcpy(px[y * w * nf + i * w ..][0..w], f[y * w ..][0..w]);
+    };
+    return .{ .w = w * nf, .h = h, .px = px };
+}
 
 pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
@@ -738,6 +822,77 @@ pub fn main(init: std.process.Init) !void {
         }
         try synth(arena, g, srcs.items, try num(a[1]));
         try print(out, g);
+    } else if (std.mem.eql(u8, cmd, "film")) {
+        const g = try c.area(a, &rest);
+        if (rest.len < 3) return usage(out);
+        const fg: film.Grid = .{ .w = g.w, .h = g.h, .px = g.px };
+        const ground = try read(arena, c.img, tiles(1, 0, 1, 1));
+        const scale = if (rest.len > 3) try num(rest[3]) else 6;
+        const p = try film.film(arena, fg, try num(rest[0]), try num(rest[1]), ground.px, scale);
+        try cwd.writeFile(io, .{ .sub_path = rest[2], .data = try png.encode(arena, p) });
+        try out.print("wrote {s} {d}x{d}\n", .{ rest[2], p.w, p.h });
+    } else if (std.mem.eql(u8, cmd, "grade")) {
+        const g = try c.area(a, &rest);
+        if (rest.len < 2) return usage(out);
+        const fg: film.Grid = .{ .w = g.w, .h = g.h, .px = g.px };
+        const ground: u8 = if (rest.len > 2) try num_u8(rest[2]) else grass;
+        const min: u8 = if (rest.len > 3) try num_u8(rest[3]) else 0;
+        const cw = try num(rest[0]);
+        const ch = try num(rest[1]);
+        const mode = if (rest.len > 4)
+            std.meta.stringToEnum(film.Mode, rest[4]) orelse return usage(out)
+        else
+            .anim;
+        const lowest = try film.report(arena, out, fg, cw, ch, ground, mode);
+        if (lowest < min) {
+            out.flush() catch {};
+            std.process.exit(1);
+        }
+    } else if (std.mem.eql(u8, cmd, "compose")) {
+        if (a.len != 1) return usage(out);
+        const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
+        try print(out, try compose(c, text));
+    } else if (std.mem.eql(u8, cmd, "smear")) {
+        if (a.len < 8) return usage(out);
+        var f: [10]f32 = undefined;
+        for (a[0..@min(a.len, 10)], 0..) |s, i| {
+            f[i] = std.fmt.parseFloat(f32, s) catch return usage(out);
+        }
+        var bands: std.ArrayList(u8) = .empty;
+        for (if (a.len > 10) a[10] else "Wyb") |ch| {
+            try bands.append(arena, glyph_index(ch) orelse return usage(out));
+        }
+        const g = try draw.smear(arena, .{
+            .w = @intFromFloat(f[0]),
+            .h = @intFromFloat(f[1]),
+            .cx = f[2],
+            .cy = f[3],
+            .radius = f[4],
+            .from = f[5],
+            .to = f[6],
+            .thick = f[7],
+            .peak = if (a.len > 8) f[8] else 0.7,
+            .lead = if (a.len > 9) f[9] else 0.6,
+            .bands = bands.items,
+        });
+        try print(out, .{ .w = g.w, .h = g.h, .px = g.px });
+    } else if (std.mem.eql(u8, cmd, "rot")) {
+        if (a.len != 2 and a.len != 4) return usage(out);
+        const g = try c.grid_file(a[0]);
+        const deg = std.fmt.parseFloat(f32, a[1]) catch return usage(out);
+        const fw: f32 = @floatFromInt(g.w);
+        const fh: f32 = @floatFromInt(g.h);
+        const pivot = a.len == 4;
+        const pvx = if (pivot) std.fmt.parseFloat(f32, a[2]) catch return usage(out) else fw / 2;
+        const pvy = if (pivot) std.fmt.parseFloat(f32, a[3]) catch return usage(out) else fh / 2;
+        const r = try draw.rotate(arena, .{ .w = g.w, .h = g.h, .px = g.px }, deg, pvx, pvy);
+        try print(out, .{ .w = r.w, .h = r.h, .px = r.px });
+    } else if (std.mem.eql(u8, cmd, "outline")) {
+        if (a.len < 1) return usage(out);
+        const g = try c.grid_file(a[0]);
+        const selective = a.len > 1 and std.mem.eql(u8, a[1], "selective");
+        const r = try draw.outline(arena, .{ .w = g.w, .h = g.h, .px = g.px }, selective);
+        try print(out, .{ .w = r.w, .h = r.h, .px = r.px });
     } else if (std.mem.eql(u8, cmd, "elevate")) {
         const r = try rect_arg(a);
         const e = try elevate(arena, try read(arena, c.img, r));
@@ -971,6 +1126,12 @@ test "elevate: face pixels stand above the foot, the top at face height up to th
     for (0..g.h) |y| try std.testing.expectEqual(@as(u8, 0), e.lift[y * g.w + 5]);
 }
 
+test {
+    _ = draw;
+    _ = film;
+    _ = grade;
+}
+
 test "glyphs cover the palette once each, then the hole" {
     try std.testing.expectEqual(@as(usize, 17), glyphs.len);
     for (glyphs, 0..) |c, i| try std.testing.expectEqual(@as(?u8, @intCast(i)), glyph_index(c));
@@ -1029,10 +1190,14 @@ const sprite_regions = [_][6]usize{
     .{ 2, 51, 1, 4, 1, 4 }, // power pole
     .{ 3, 51, 3, 2, 3, 2 }, // car
     .{ 0, 55, 3, 1, 1, 1 }, // pot, rock, bush
-    .{ 7, 55, 2, 1, 1, 1 }, // fence, post
+    .{ 7, 55, 3, 1, 1, 1 }, // fence: left end, middle, right end
     .{ 4, 57, 2, 2, 2, 2 }, // well
     .{ 6, 57, 2, 2, 2, 2 }, // dish
-    .{ 0, 59, 5, 4, 5, 4 }, // house (px shape agent/art/house.txt)
+    .{ 0, 59, 5, 4, 5, 4 }, // house
+    .{ 24, 63, 16, 2, 1, 2 }, // player swing
+    .{ 0, 63, 4, 2, 1, 2 }, // player hurt
+    .{ 0, 41, 11, 1, 1, 1 }, // rogue robot
+    .{ 0, 42, 3, 2, 1, 2 }, // training dummy
 };
 
 test "sprites carry no baked ground shadows" {
