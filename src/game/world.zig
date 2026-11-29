@@ -7,7 +7,7 @@ const items = @import("items.zig");
 pub const w = 96;
 pub const h = 64;
 const tile_px = art.tile_px;
-const forest_band = 4;
+pub const forest_band = 4;
 const max_props = 2048;
 const max_stamps = 32;
 pub const max_blocks = 1024;
@@ -93,7 +93,8 @@ pub const Object = enum(u8) {
 };
 pub const max_objects = 64;
 const max_hazards = 64;
-const water_reach = 5;
+pub const water_reach = 6;
+pub const far = 255;
 
 pub const World = struct {
     // ground and overlay cell per tile, row major
@@ -126,8 +127,9 @@ pub const World = struct {
     fireflies: []const [2]f32,
     // what hurts on touch: world px rects x, y, w, h
     hazards: []const [4]f32,
-    // tiles within `water_reach` of pond water (for the lapping sound)
-    near_water: [w * h]bool,
+    // tiles to the nearest pond water (chebyshev), `far` beyond `water_reach`: water and
+    // frogs are heard louder the nearer
+    water_dist: [w * h]u8,
     // items lying around, struct of arrays: top left of their tile, what they are
     pickup_pos: []const [2]f32,
     pickup_item: []const items.Item,
@@ -556,7 +558,7 @@ const Builder = struct {
             .princess = .{ tile_pos(princess[0]), tile_pos(princess[1]) },
             .pickup_pos = undefined,
             .pickup_item = undefined,
-            .near_water = @splat(false),
+            .water_dist = @splat(far),
             .hazards = undefined,
             .thing_pos = undefined,
             .thing_kind = undefined,
@@ -605,7 +607,9 @@ const Builder = struct {
             const y1 = @min(h, y + water_reach + 1);
             const x1 = @min(w, x + water_reach + 1);
             for (y0..y1) |yy| for (x0..x1) |xx| {
-                out.near_water[yy * w + xx] = true;
+                const d: u8 = @intCast(@max(@max(yy, y) - @min(yy, y), @max(xx, x) - @min(xx, x)));
+                const at = &out.water_dist[yy * w + xx];
+                at.* = @min(at.*, d);
             };
         };
         var pos: [b.n_pickups][2]f32 = undefined;

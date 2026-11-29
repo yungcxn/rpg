@@ -50,8 +50,16 @@ pub const Sfx = enum {
     cicada,
     cicada_abura,
     higurashi,
+    // by place: frogs at the pond after dusk, a woodpecker and an owl in the forest
+    frog,
+    frog_b,
+    woodpecker,
+    owl,
 };
 pub const Set = std.EnumSet(Sfx);
+// per sound volume this tick, `full` = as rendered (far sources are quieter)
+pub const Gains = std.enums.EnumArray(Sfx, u8);
+pub const full = @import("engine").Audio.full_gain;
 
 const Seg = synth.Segment;
 
@@ -306,6 +314,63 @@ const water = synth.render(&.{
     .{ .wave = .noise, .dur = 0.2, .freq = 500, .freq_end = 300, .vol = 0.05, .soft = 0.06 },
 });
 
+// a frog: two raspy croaks bending down (fast deep vibrato makes the rasp), a lower one
+fn croak(comptime f: f32) [3]Seg {
+    const rasp: Seg = .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.06,
+        .freq = f,
+        .freq_end = f * 0.7,
+        .vol = 0.12,
+        .vol_end = 0.08,
+        .vibrato_hz = 60,
+        .vibrato = 0.15,
+        .soft = 0.6,
+    };
+    return .{
+        rasp,
+        .{ .wave = .pulse, .dur = 0.05, .freq = f, .vol = 0 },
+        with(rasp, .{ .dur = 0.08, .freq = f * 0.9, .freq_end = f * 0.6 }),
+    };
+}
+const frog = synth.render(&croak(380));
+const frog_b = synth.render(&croak(300));
+// a woodpecker drumming: a dozen dry knocks at 18 a second, dying away
+const woodpecker = synth.render(&knocks());
+
+fn knocks() [2 * knock_count]Seg {
+    var out: [2 * knock_count]Seg = undefined;
+    for (0..knock_count) |k| {
+        const kf: f32 = @floatFromInt(k);
+        const v = 0.14 * (1 - kf / knock_count * 0.7);
+        out[2 * k] = .{ .wave = .noise, .dur = 0.012, .freq = 3000, .vol = v, .soft = 0.6 };
+        out[2 * k + 1] = .{ .wave = .noise, .dur = 0.043, .freq = 3000, .vol = 0 };
+    }
+    return out;
+}
+const knock_count = 12;
+// an owl: hoo ... hoo-hoo, low and soft
+const hoo: Seg = .{
+    .wave = .triangle,
+    .dur = 0.25,
+    .freq = 420,
+    .freq_end = 380,
+    .vol = 0.1,
+    .vol_end = 0.06,
+    .vibrato_hz = 5,
+    .vibrato = 0.02,
+    .soft = 0.5,
+    .attack = 0.04,
+};
+const owl = synth.render(&.{
+    hoo,
+    .{ .wave = .triangle, .dur = 0.25, .freq = 380, .vol = 0 },
+    with(hoo, .{ .dur = 0.12, .freq = 400, .freq_end = 400 }),
+    .{ .wave = .triangle, .dur = 0.08, .freq = 400, .vol = 0 },
+    with(hoo, .{ .dur = 0.3, .freq_end = 360 }),
+});
+
 // a segment cut into pieces whose volume swings between full and `1 - depth` `hz` times a
 // second: the buzz of a cicada's tymbals
 fn tremolo(comptime s: Seg, comptime hz: f32, comptime depth: f32) [pieces_of(s, hz)]Seg {
@@ -461,6 +526,10 @@ pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .cicada = &cicada,
     .cicada_abura = &cicada_abura,
     .higurashi = &higurashi,
+    .frog = &frog,
+    .frog_b = &frog_b,
+    .woodpecker = &woodpecker,
+    .owl = &owl,
 });
 
 test "every sound has samples, all short but the cicada calls" {
