@@ -90,7 +90,7 @@ const saber_color = 0xb0f0ff;
 const bubble_dy = 4;
 // screen sprites drawn last: hearts, stamina, mana, the name plate and name, the box, its
 // text, the arrow
-const max_ui = 2 * hearts + 4 * art.stamina.pieces + 2 + 2 * plate_max_cols + box_cols * box_rows +
+const max_ui = 2 * hearts + 6 * art.stamina.pieces + 2 + 2 * plate_max_cols + box_cols * box_rows +
     dialogue.cols * dialogue.rows + 1 + bag_box_cols * bag_box_rows +
     3 * (std.enums.values(items.Item).len + items.bag_slots) + 8;
 
@@ -124,14 +124,16 @@ const sword_feet_up = 8;
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack) return null;
     const f = p.swing_phase();
-    const w: u8 = @backingInt(p.weapon);
+    const w: u8 = @backingInt(p.fighter());
     var c: art.Cell = @bitCast(switch (p.dir) {
         .right, .left => art.sword.right(w)[f],
         .down => art.sword.down(w)[f],
         .up => art.sword.up(w)[f],
     });
     c.flip = p.dir == .left;
-    const at = [2]f32{ me.x + sword_offset[0], me.y + sword_offset[1] };
+    // the wolf's sprite is wider; the overlay stays on the feet
+    const x = if (p.wolf) me.x + tile_px / 2 else me.x;
+    const at = [2]f32{ x + sword_offset[0], me.y + sword_offset[1] };
     return art.feet_up(art.sprite(at[0], at[1], @bitCast(c), 3, 3), sword_feet_up);
 }
 
@@ -325,7 +327,8 @@ pub fn sprites(
         const f = @as(usize, game.nova_age) * art.nova.len / Game.nova_ticks;
         const c = game.nova_at;
         const at = [2]f32{ c[0] - 1.5 * tile_px, c[1] - 1.5 * tile_px - bolt_lift };
-        const ring = art.sprite(at[0], at[1], art.nova[f], 3, 3);
+        const frames = if (game.nova_howl) art.howl else art.nova;
+        const ring = art.sprite(at[0], at[1], frames[f], 3, 3);
         dyn.add_keyed(art.flat(ring), c[1] + tile_px);
     }
     const fe = game.player.feet();
@@ -476,6 +479,8 @@ pub fn sprites(
     const bar_y = hud_margin + tile_px + 2;
     n += gauge(out[n..], bar_y, game.stamina / Game.max_stamina, art.stamina.fill);
     n += gauge(out[n..], bar_y + mana_dy, game.mana / combat.max_mana, art.stamina.mana_fill);
+    const wolf_share = game.wolf_time / Game.wolf_max;
+    n += wolf_gauge(out[n..], bar_y + 2 * mana_dy, wolf_share);
     const slot_x: f32 = @floatFromInt(hud_margin + hearts * (tile_px + 2) + 4);
     n += slot(out[n..], slot_x, hud_margin, game.inventory.held, 0);
     if (game.bag_open) n += bag(out[n..], game, view);
@@ -507,7 +512,9 @@ fn fireflies(game: *const Game, out: *[max_fireflies][2]f32) [][2]f32 {
 
 // the held lantern as a world sprite at the player's hand (not while rolling)
 fn held_lantern(game: *const Game, me: art.Sprite) ?art.Sprite {
-    if (game.inventory.held != .lantern or game.player.mode == .roll) return null;
+    const p = &game.player;
+    const hands_free = p.mode != .roll and p.mode != .morph and !p.wolf;
+    if (game.inventory.held != .lantern or !hands_free) return null;
     const o = hand.get(game.player.dir);
     return art.sprite(me.x + o[0], me.y + o[1], art.items.lantern_held, 1, 1);
 }
@@ -515,12 +522,16 @@ fn held_lantern(game: *const Game, me: art.Sprite) ?art.Sprite {
 // the empty capsule, a fill over each piece the share (0..1) reaches (rounded to the
 // nearest piece); screen sprites, returns the count
 fn gauge(out: []art.Sprite, y: f32, share: f32, fill: [3]u32) usize {
+    return gauge_in(out, y, share, art.stamina.box, fill);
+}
+
+fn gauge_in(out: []art.Sprite, y: f32, share: f32, box: [3]u32, fill: [3]u32) usize {
     const pieces: f32 = art.stamina.pieces;
     var n: usize = 0;
     var x: f32 = hud_margin;
     for (0..art.stamina.pieces) |i| {
         const kind: usize = if (i == 0) 0 else if (i + 1 == art.stamina.pieces) 2 else 1;
-        out[n] = art.hud(x, y, art.stamina.box[kind]);
+        out[n] = art.hud(x, y, box[kind]);
         n += 1;
         if (share * pieces >= @as(f32, @floatFromInt(i)) + 0.5) {
             out[n] = art.hud(x, y, fill[kind]);
@@ -532,6 +543,11 @@ fn gauge(out: []art.Sprite, y: f32, share: f32, fill: [3]u32) usize {
 }
 
 const mana_dy = 7;
+
+// the wolf gauge in its own capsule
+fn wolf_gauge(out: []art.Sprite, y: f32, share: f32) usize {
+    return gauge_in(out, y, share, art.stamina.wolf_box, art.stamina.wolf_fill);
+}
 
 // a slot frame with an item icon and, above 1, a count; screen sprites, returns the count
 fn slot(out: []art.Sprite, x: f32, y: f32, it: ?items.Item, count: u8) usize {
@@ -640,7 +656,8 @@ pub fn lights(
     if (out.len == 0) return out[0..0];
     var n: usize = 0;
     const me = game.player.sprite_at(game.draw_t);
-    if (game.inventory.light()) |l| {
+    const lantern = if (game.player.wolf) null else game.inventory.light();
+    if (lantern) |l| {
         // standing at the player's feet, shining from the flame in the hand
         const ground = [2]f32{ me.x + tile_px / 2, world_mod.bottom(me) - 1 };
         const height = if (held_lantern(game, me)) |s| ground[1] - (s.y + flame[1]) else tile_px;
@@ -900,7 +917,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
         world_part += 1;
     }
     // hearts, the stamina bar (box and fill per piece, full at the start), the empty slot
-    try std.testing.expectEqual(list.len - hearts - 4 * art.stamina.pieces - 1, world_part);
+    try std.testing.expectEqual(list.len - hearts - 6 * art.stamina.pieces - 1, world_part);
     // flat ground sprites first (the player is never behind grass), then standing ones
     var flats: usize = 0;
     while (flats < world_part and is_flat(list[flats])) flats += 1;

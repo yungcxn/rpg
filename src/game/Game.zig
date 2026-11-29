@@ -39,12 +39,20 @@ const shake_ticks = 6;
 const wobble_ticks = 18;
 pub const max_stamina = 100.0;
 const roll_cost = 25.0;
+const wolf_dash_cost = 15.0;
 // a parried lunge: the world holds a little longer than for a hit
 const parry_stop_ticks = 5;
 // a bolt leaves this far ahead of the feet, this high up (the hand)
 const bolt_out = 8.0;
 const bolt_up = 10.0;
 const nova_sparks = 10;
+// wolf time: 40 s full, empty to full in 120 s, a change needs a quarter, a howl costs
+// 5 s; the howl staggers robots this close
+pub const wolf_max = 40.0 * 60.0;
+const wolf_refill = wolf_max / (120.0 * 60.0);
+pub const wolf_min = wolf_max / 4.0;
+const howl_cost = 5.0 * 60.0;
+pub const howl_radius = 56.0;
 pub const nova_ticks = 12;
 // ticks after a spend before stamina comes back, and how fast it does
 const stamina_rest_ticks = 40;
@@ -154,6 +162,8 @@ stamina: f32 = max_stamina,
 stamina_rest: u32 = 0,
 // mana: spells cost it, landed blade hits fill it
 mana: f32 = combat.max_mana,
+// the werewolf gauge in ticks of wolf time: it drains while a wolf, refills while human
+wolf_time: f32 = wolf_max,
 bolts: spells.Bolts = .{},
 // the swing in progress has landed on the dummy, or rung on a rock (each once a swing),
 // and which robots it hit (bit i: robot i)
@@ -166,9 +176,11 @@ robots: robots_mod.Robots = .{},
 hit_stop: u8 = 0,
 shake: u8 = 0,
 impact: u8 = 0,
-// the last nova: where, and ticks since it went off (its ring grows for `nova_ticks`)
+// the last nova or howl: where, which, and ticks since it went off (its ring grows for
+// `nova_ticks`)
 nova_at: [2]f32 = .{ 0, 0 },
 nova_age: u8 = nova_ticks,
+nova_howl: bool = false,
 // the dummy leans away from the last hit: ticks left, and to which side (1 right, -1 left)
 dummy_wobble: u8 = 0,
 dummy_side: i8 = 1,
@@ -237,6 +249,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .press = self.pressed(actions),
         .attack_held = actions.contains(.attack),
         .swap = actions.contains(.swap) and !self.prev.contains(.swap),
+        .morph = actions.contains(.morph) and !self.prev.contains(.morph),
     };
     self.prev = actions;
     self.sounds = .empty;
@@ -299,6 +312,13 @@ pub fn step(self: *Game, actions: input.Actions) void {
     in.tired = self.stamina <= 0;
     in.mana = self.mana;
     in.riposte_ok = self.riposte_target() != null;
+    // a change needs a quarter of the gauge; an empty one forces the wolf back
+    const wolf = self.player.wolf;
+    if (in.morph and !wolf and self.wolf_time < wolf_min) {
+        in.morph = false;
+        self.sounds.insert(.tired);
+    }
+    if (wolf and self.wolf_time <= 0 and self.player.mode != .morph) in.morph = true;
     const fe = self.player.feet();
     in.wade = self.world.shallow[tile_index(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
     if (in.y > 0 and self.player.hop == 0 and self.player.mode != .roll) self.ledge_hop();
@@ -309,17 +329,23 @@ pub fn step(self: *Game, actions: input.Actions) void {
     self.fly();
     if (self.player.mode == .roll and !was_rolling) {
         self.sounds.insert(.roll);
-        self.spend(roll_cost);
+        self.spend(if (self.player.wolf) wolf_dash_cost else roll_cost);
     }
+    if (self.player.morphing) {
+        self.sounds.insert(if (self.player.morph_to) .morph_in else .morph_out);
+        self.spray(self.ear(), .spark, 8, 1.2);
+    }
+    self.wolf_gauge();
     // a huff: the player wanted to, the bar is empty
     if (self.player.denied) self.sounds.insert(.tired);
     if (self.player.swapped) self.sounds.insert(.switch_item);
     if (self.player.started) |m| {
         const sp = self.player.spec();
-        if (m != .parry and sp.cast == .none) self.sounds.insert(switch (self.player.weapon) {
+        if (m != .parry and sp.cast == .none) self.sounds.insert(switch (self.player.fighter()) {
             .rusty => .swing,
             .great => .swing_great,
             .saber => .swing_saber,
+            .wolf => .claw,
         });
         if (self.player.spend > 0) self.spend(self.player.spend);
         self.mana -= sp.mana;
@@ -397,11 +423,12 @@ fn strike(self: *Game, box: [4]f32) void {
         if (self.swing_robots & bit != 0 or !self.robots.alive(i)) continue;
         if (!overlap(box, self.robots.body_of(i))) continue;
         self.swing_robots |= bit;
-        const damage = s.damage + combat.robot_bonus(self.player.weapon);
-        self.hit_robot(i, damage, self.ear(), switch (self.player.weapon) {
+        const damage = s.damage + combat.robot_bonus(self.player.fighter());
+        self.hit_robot(i, damage, self.ear(), switch (self.player.fighter()) {
             .rusty => .clank,
             .great => .clank_heavy,
             .saber => .sizzle_hit,
+            .wolf => .rake,
         });
         self.gain_mana(@floatFromInt(damage));
     }
@@ -516,6 +543,7 @@ fn cast(self: *Game, c: combat.Cast) void {
             }.in;
             self.nova_at = mid;
             self.nova_age = 0;
+            self.nova_howl = false;
             self.spray(mid, .spark, nova_sparks, 2);
             self.sounds.insert(.nova);
             self.shake = shake_ticks;
@@ -533,6 +561,33 @@ fn cast(self: *Game, c: combat.Cast) void {
                 _ = self.hit_object(i);
             }
         },
+        // the howl: robots around stagger back, it costs wolf time
+        .howl => {
+            self.nova_at = mid;
+            self.nova_age = 0;
+            self.nova_howl = true;
+            self.sounds.insert(.howl);
+            self.shake = shake_ticks;
+            self.wolf_time = @max(0, self.wolf_time - howl_cost);
+            const r2 = howl_radius * howl_radius;
+            for (0..self.robots.n) |i| {
+                const m = self.robots.middle(i);
+                const dx = m[0] - mid[0];
+                const dy = m[1] - mid[1];
+                if (!self.robots.alive(i) or dx * dx + dy * dy >= r2) continue;
+                _ = self.robots.hit(i, mid, 0);
+            }
+        },
+    }
+}
+
+// wolf time drains while a wolf (not while the change plays), refills while human
+fn wolf_gauge(self: *Game) void {
+    if (self.player.mode == .morph) return;
+    if (self.player.wolf) {
+        self.wolf_time = @max(0, self.wolf_time - 1);
+    } else {
+        self.wolf_time = @min(wolf_max, self.wolf_time + wolf_refill);
     }
 }
 
@@ -842,6 +897,7 @@ fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
         self.player.weapon = w;
         self.health = max_health;
         self.mana = combat.max_mana;
+        self.wolf_time = wolf_max;
         self.sounds.insert(.respawn);
     }
 }
@@ -858,7 +914,7 @@ fn pressed(self: *const Game, actions: input.Actions) combat.Press {
 
 // a parried robot standing where a riposte would reach
 fn riposte_target(self: *const Game) ?usize {
-    const box = self.player.reach_box(combat.spec(self.player.weapon, .riposte));
+    const box = self.player.reach_box(combat.spec(self.player.fighter(), .riposte));
     for (0..self.robots.n) |i| {
         if (self.robots.open(i) and overlap(box, self.robots.body_of(i))) return i;
     }
@@ -1649,7 +1705,7 @@ test "juice: each weapon swings and hits robots with its own sound" {
         .{ .swing_great, .clank_heavy, .clank_heavy },
         .{ .swing_saber, .sizzle_hit, .sizzle_hit },
     };
-    for (std.enums.values(Player.Weapon), want) |w, snd| {
+    for (std.enums.values(Player.Weapon)[0..combat.weapons], want) |w, snd| {
         var g = Game.init(&world_mod.overworld);
         _ = robot_target(&g, 22);
         g.robots.hp[0] = 100;
@@ -1689,4 +1745,59 @@ test "juice: a parry clangs and flashes, a bolt bursts where it lands, the nova 
     try t.expect(popped and b.bolts.n == 0);
     b.cast(.nova);
     try t.expect(b.nova_age == 0 and b.sounds.contains(.nova));
+}
+
+test "wolf time: a change needs a quarter, drains as a wolf, forces the change back" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.wolf_time = wolf_min - 1;
+    g.step(press(.morph));
+    try t.expect(g.player.mode != .morph and g.sounds.contains(.tired));
+    g.wolf_time = wolf_max;
+    g.step(.empty);
+    g.step(press(.morph));
+    try t.expect(g.player.mode == .morph and g.sounds.contains(.morph_in));
+    for (0..Player.morph_in) |_| g.step(.empty);
+    try t.expect(g.player.wolf);
+    const before = g.wolf_time;
+    for (0..60) |_| g.step(.empty);
+    try t.expectEqual(before - 60, g.wolf_time);
+    g.wolf_time = 1;
+    g.step(.empty);
+    g.step(.empty);
+    try t.expect(g.player.mode == .morph and !g.player.morph_to);
+    for (0..Player.morph_out + 1) |_| g.step(.empty);
+    try t.expect(!g.player.wolf);
+    const low = g.wolf_time;
+    g.step(.empty);
+    try t.expect(g.wolf_time > low);
+}
+
+test "the howl staggers robots around and costs wolf time; claws rake" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    _ = robot_target(&g, 30);
+    g.robots.state[0] = .chase;
+    g.player.wolf = true;
+    g.player.weapon = .saber;
+    const before = g.wolf_time;
+    g.cast(.howl);
+    try t.expectEqual(robots_mod.State.stagger, g.robots.state[0]);
+    try t.expectEqual(@as(u8, robots_mod.max_hp), g.robots.hp[0]);
+    try t.expect(g.wolf_time < before and g.sounds.contains(.howl) and g.nova_howl);
+    // claws take the wolf's damage (no saber bonus) with a rake
+    var c = Game.init(&world_mod.overworld);
+    _ = robot_target(&c, 22);
+    c.robots.hp[0] = 100;
+    c.player.wolf = true;
+    c.player.weapon = .saber;
+    c.step(press(.attack));
+    try t.expect(c.sounds.contains(.claw));
+    var raked = false;
+    for (0..30) |_| {
+        c.step(.empty);
+        raked = raked or c.sounds.contains(.rake);
+    }
+    try t.expect(raked);
+    try t.expectEqual(@as(u8, 100 - combat.spec(.wolf, .light1).damage), c.robots.hp[0]);
 }

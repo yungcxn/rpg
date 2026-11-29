@@ -33,8 +33,8 @@ This file adds to them for this project.
   lunge, stagger, respawn),
   `input.zig` (keys: wasd or arrows, ctrl run, space roll, e or enter interact, q held
   item, i or tab bag, f or j light attack (held: charge), r or k heavy, c or l parry,
-  g or h spell, v or n next weapon), `combat.zig` (a comptime move table per weapon:
-  rusty, great, saber; timings, chain / spell / cancel windows, damage, reach, armor;
+  g or h spell, v or n next weapon, t or u werewolf), `combat.zig` (a comptime move table
+  per fighter: rusty, great, saber, wolf; timings, chain / spell / cancel windows, damage, reach, armor;
   spells bolt, bolt, nova in every table; the press buffer, charge thresholds, mana),
   `spells.zig` (bolts in flight, SoA), `dialogue.zig` (sentences wrapped into pages at comptime),
   `items.zig` (item table, inventory: key item bitset + held, consumable bag SoA),
