@@ -39,6 +39,15 @@ Researched 2026-11-28 (subagent, sources below). Techniques only, no assets copi
 - choruses (`ambience.cicada`): a 30 s window holds one by 45% chance, 2-5 calls 160 ticks
   apart, the rest quiet: waves, not a drone.
 
+## creatures by place (own design, 2026-11-29)
+
+- frog: two raspy croaks (pulse 25%, 380 hz bending to 0.7x, vibrato 60 hz depth 0.15 = the
+  rasp), a lower variant at 300 hz; pond, 18:30 to 5.
+- woodpecker: 12 noise knocks (12 ms at 3 khz, soft 0.6) 55 ms apart, dying to 30%.
+- owl: triangle hoo (420->380 hz, soft attack 40 ms) ... hoo-hoo.
+- distance: gain = (1 - d / reach)^2 per sound (`ambience.falloff`), mixed per voice
+  (`Mixer.gain`); water 6 tiles, cable 96 px, woodpecker 9, owl 14 tiles from the forest.
+
 ## snes (s-dsp, snes.nesdev wiki cc0) and gba (gbatek)
 
 - snes: 8 voices, 32 khz, gaussian interpolation (soft highs), echo in 16 ms steps up to

@@ -107,7 +107,7 @@ pub fn main(init: std.process.Init) !void {
             }
             game.step(input.sample(&renderer).unionWith(remote.actions()));
             var it = game.sounds.iterator();
-            while (it.next()) |s| audio.play(sim.sfx.samples.get(s));
+            while (it.next()) |s| audio.play(sim.sfx.samples.get(s), game.gain.get(s));
             if (remote.ticked()) if (ctl) |*c| {
                 c.reply(control.state(&game, &remote, remote_view(&game, view), &reply_buf));
             };

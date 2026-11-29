@@ -120,8 +120,9 @@ used: std.StaticBitSet(world_mod.max_things) = .empty,
 bag_open: bool = false,
 health: u8 = max_health,
 hurt_cool: u16 = 0,
-// sounds the last tick set off (the loop plays them, tests check them)
+// sounds the last tick set off (the loop plays them, tests check them) and how loud
 sounds: sfx.Set = .empty,
+gain: sfx.Gains = .initFill(sfx.full),
 // drawing only: how far the clock is from the last tick to the next (0..1); the loop sets
 // it, so moving things are drawn between ticks on displays faster than 60 hz
 draw_t: f32 = 1,
@@ -233,13 +234,16 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const f = self.player.feet();
     const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, world_mod.w - 1));
     const ty: usize = @intFromFloat(std.math.clamp(f[1] / art.tile_px, 0, world_mod.h - 1));
-    self.sounds = self.sounds.unionWith(ambience.sounds(.{
+    const heard = ambience.sounds(.{
         .tick = self.tick,
         .hour = self.hour(),
-        .near_water = self.world.near_water[ty * world_mod.w + tx],
-        .near_buzz = self.near_buzz(),
+        .water = self.world.water_dist[ty * world_mod.w + tx],
+        .buzz = self.buzz_distance(),
+        .forest = forest_distance(tx, ty),
         .at = .{ f[0], f[1] },
-    }));
+    });
+    self.sounds = self.sounds.unionWith(heard.set);
+    self.gain = heard.gain;
     self.tick += 1;
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
 }
@@ -402,16 +406,22 @@ fn use_thing(self: *Game, i: usize) void {
     }
 }
 
-const buzz_reach = 40;
-
-fn near_buzz(self: *const Game) bool {
+// px from the player to the nearest live cable end
+fn buzz_distance(self: *const Game) f32 {
     const f = self.player.feet();
+    var best: f32 = std.math.floatMax(f32);
     for (self.world.buzz) |b| {
         const dx = f[0] + f[2] / 2 - b[0];
         const dy = f[1] + f[3] / 2 - b[1];
-        if (dx * dx + dy * dy < buzz_reach * buzz_reach) return true;
+        best = @min(best, @sqrt(dx * dx + dy * dy));
     }
-    return false;
+    return best;
+}
+
+// tiles from a tile to the forest band along the map edge (0 inside it)
+fn forest_distance(tx: usize, ty: usize) u32 {
+    const edge = @min(@min(tx, ty), @min(world_mod.w - 1 - tx, world_mod.h - 1 - ty));
+    return @intCast(edge -| (world_mod.forest_band - 1));
 }
 
 // touching a hazard costs half a heart and pushes the player away; at 0 back to the start
@@ -780,4 +790,13 @@ test "same input, same result" {
     }
     try std.testing.expectEqual(a.player.pos, b.player.pos);
     try std.testing.expectEqual(a.tick, b.tick);
+}
+
+test "forest distance: 0 in the band along the edge, growing inward" {
+    const t = std.testing;
+    const band = world_mod.forest_band;
+    try t.expectEqual(@as(u32, 0), forest_distance(0, 30));
+    try t.expectEqual(@as(u32, 0), forest_distance(band - 1, 30));
+    try t.expectEqual(@as(u32, 1), forest_distance(band, 30));
+    try t.expectEqual(@as(u32, 5), forest_distance(40, world_mod.h - band - 5));
 }

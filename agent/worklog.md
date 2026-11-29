@@ -81,3 +81,15 @@ done:
   overlap, call length, no silence inside a call (the abura swell first started at 0)
 why:
 - the user wants cicadas in waves, not constant, like summer in japanese anime
+
+## 2026-11-29 sound by place and distance
+done:
+- per sound gain: `Audio.play(samples, gain)`, `Mixer.gain` per voice; the sim keeps
+  `Game.gain` next to `Game.sounds`
+- world `water_dist` grid (tiles, chebyshev) instead of a near flag; cable distance in px;
+  forest distance from the map edge band
+- ambience returns `Heard` (set + gains): water, cable hum and sparks fade with distance;
+  new frogs (pond, evening and night), woodpecker (forest, day), owl (forest, night)
+why:
+- the user wants immersion and detail in sound; distance falloff makes places audible
+  before they are seen

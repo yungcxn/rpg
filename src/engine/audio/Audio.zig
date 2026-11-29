@@ -10,6 +10,8 @@ const Audio = @This();
 const chunk_frames = 256;
 const latency_us = 40_000;
 const queue_len = 32;
+// gain of a sound played as rendered
+pub const full_gain = Mixer.full;
 
 // the few alsa calls used, as in alsa/pcm.h
 const Pcm = opaque {};
@@ -31,6 +33,7 @@ thread: ?std.Thread = null,
 quit: std.atomic.Value(bool) = .init(false),
 // single producer (game), single consumer (mixer thread)
 queue: [queue_len][]const i16 = undefined,
+queue_gain: [queue_len]u8 = undefined,
 head: std.atomic.Value(u32) = .init(0),
 tail: std.atomic.Value(u32) = .init(0),
 mixer: Mixer = .{},
@@ -83,13 +86,14 @@ pub fn stop(self: *Audio) void {
     self.lib = null;
 }
 
-// queues a sound (static samples at `synth.rate`); dropped when the queue is full or the
-// sound is off
-pub fn play(self: *Audio, samples: []const i16) void {
+// queues a sound (static samples at `synth.rate`) at a volume (`Mixer.full` = as
+// rendered); dropped when the queue is full or the sound is off
+pub fn play(self: *Audio, samples: []const i16, gain: u8) void {
     if (self.thread == null) return;
     const h = self.head.load(.monotonic);
     if (h -% self.tail.load(.acquire) == queue_len) return;
     self.queue[h % queue_len] = samples;
+    self.queue_gain[h % queue_len] = gain;
     self.head.store(h +% 1, .release);
 }
 
@@ -98,7 +102,9 @@ fn run(self: *Audio) void {
     while (!self.quit.load(.acquire)) {
         var t = self.tail.load(.monotonic);
         const h = self.head.load(.acquire);
-        while (t != h) : (t +%= 1) self.mixer.play(self.queue[t % queue_len]);
+        while (t != h) : (t +%= 1) {
+            self.mixer.play(self.queue[t % queue_len], self.queue_gain[t % queue_len]);
+        }
         self.tail.store(t, .release);
         self.mixer.mix(&buf);
         const pcm = self.pcm.?;
@@ -113,6 +119,6 @@ fn run(self: *Audio) void {
 test "a silent audio drops sounds without blocking" {
     var a: Audio = .{};
     const beep = [_]i16{ 1, 2, 3 };
-    for (0..100) |_| a.play(&beep);
+    for (0..100) |_| a.play(&beep, Mixer.full);
     a.stop();
 }

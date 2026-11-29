@@ -1,6 +1,8 @@
 // the world's own sounds, decided per tick and deterministic (a hash of the tick, no rng
 // state): birds by day, crickets at night, wind when a gust passes the player (the same
-// wind the grass sways in), water near the pond, cicadas in summer choruses.
+// wind the grass sways in), cicadas in summer choruses; by place: water lapping and frogs
+// at the pond, the cable's hum and sparks, a woodpecker and an owl from the forest, each
+// quieter the farther away.
 const std = @import("std");
 const wind = @import("engine").wind;
 const sfx = @import("sfx.zig");
@@ -22,14 +24,45 @@ const chorus_percent = 45;
 const call_gap_ticks = 160;
 const most_calls = 5;
 
+// how far sources are heard: tiles for water and forest, px for the cable
+const water_heard = 6;
+const buzz_heard = 96.0;
+const woodpecker_heard = 9;
+const owl_heard = 14;
+const frog_every = 2;
+const woodpecker_every = 14;
+const owl_every = 10;
+
+pub const far = 255;
+
 pub const Where = struct {
     tick: u32,
     hour: f32,
-    near_water: bool,
-    near_buzz: bool = false,
+    // tiles to the nearest pond water, `far` when none is near
+    water: u32 = far,
+    // px to the nearest live cable end
+    buzz: f32 = buzz_heard,
+    // tiles to the forest edge
+    forest: u32 = far,
     // the player's feet in world px
     at: [2]f32,
 };
+
+pub const Heard = struct {
+    set: sfx.Set = .empty,
+    gain: sfx.Gains = .initFill(sfx.full),
+
+    fn add(h: *Heard, s: sfx.Sfx, gain: u8) void {
+        h.set.insert(s);
+        h.gain.set(s, gain);
+    }
+};
+
+// louder the nearer: full at 0, falling off squared, silent at `reach`
+fn falloff(d: f32, reach: f32) u8 {
+    const near = std.math.clamp(1 - d / reach, 0, 1);
+    return @intFromFloat(@round(near * near * sfx.full));
+}
 
 fn mix(v0: u32, salt: u32) u32 {
     var v = v0 *% 0x9E3779B1 +% salt *% 0x85EBCA77;
@@ -59,24 +92,37 @@ fn cicada(tick: u32, hour: f32) ?sfx.Sfx {
     return if (v >> 20 & 1 == 0) .cicada else .cicada_abura;
 }
 
-pub fn sounds(w: Where) sfx.Set {
-    var out: sfx.Set = .empty;
+pub fn sounds(w: Where) Heard {
+    var out: Heard = .{};
     const day = w.hour >= 5.5 and w.hour < 19.5;
     const night = w.hour >= 21 or w.hour < 4.5;
+    const evening_on = w.hour >= 18.5 or w.hour < 5;
     if (day and chance(w.tick, 1, bird_every)) {
         const calls = [_]sfx.Sfx{ .bird, .bird_b, .bird_c, .bird_d };
-        out.insert(calls[w.tick / 7 % calls.len]);
+        out.add(calls[w.tick / 7 % calls.len], sfx.full);
     }
-    if (night and chance(w.tick, 2, cricket_every)) out.insert(.cricket);
-    if (w.near_water and chance(w.tick, 3, water_every)) out.insert(.water);
-    if (cicada(w.tick, w.hour)) |c| out.insert(c);
-    // a live cable hums steadily
-    if (w.near_buzz and w.tick % buzz_ticks == 0) out.insert(.buzz);
-    // now and then the frayed end sparks
-    if (w.near_buzz and chance(w.tick, 4, spark_every)) out.insert(.spark);
+    if (night and chance(w.tick, 2, cricket_every)) out.add(.cricket, sfx.full);
+    if (cicada(w.tick, w.hour)) |c| out.add(c, sfx.full);
+    const water: f32 = @floatFromInt(w.water);
+    if (w.water < water_heard and chance(w.tick, 3, water_every))
+        out.add(.water, falloff(water, water_heard));
+    // frogs at the pond from the evening on
+    if (evening_on and w.water < water_heard and chance(w.tick, 6, frog_every))
+        out.add(if (w.tick / 11 % 3 == 0) .frog_b else .frog, falloff(water, water_heard));
+    // a live cable hums steadily, now and then the frayed end sparks
+    if (w.buzz < buzz_heard) {
+        if (w.tick % buzz_ticks == 0) out.add(.buzz, falloff(w.buzz, buzz_heard));
+        if (chance(w.tick, 4, spark_every)) out.add(.spark, falloff(w.buzz, buzz_heard));
+    }
+    const forest: f32 = @floatFromInt(w.forest);
+    if (w.hour >= 7 and w.hour < 17 and w.forest < woodpecker_heard and
+        chance(w.tick, 7, woodpecker_every))
+        out.add(.woodpecker, falloff(forest, woodpecker_heard));
+    if (night and w.forest < owl_heard and chance(w.tick, 8, owl_every))
+        out.add(.owl, falloff(forest, owl_heard));
     const now = wind.gust(w.tick, w.at[0], w.at[1]);
     const before = wind.gust(w.tick -% 1, w.at[0], w.at[1]);
-    if (now >= gust_heard and before < gust_heard) out.insert(.wind);
+    if (now >= gust_heard and before < gust_heard) out.add(.wind, sfx.full);
     return out;
 }
 
@@ -85,7 +131,7 @@ fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(sfx.Sfx, u32) 
     var w = where;
     for (from..from + ticks) |t| {
         w.tick = @intCast(t);
-        var it = sounds(w).iterator();
+        var it = sounds(w).set.iterator();
         while (it.next()) |s| n.getPtr(s).* += 1;
     }
     return n;
@@ -94,19 +140,19 @@ fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(sfx.Sfx, u32) 
 test "birds by day, crickets at night, water only near water" {
     const t = std.testing;
     const minute = 60 * ticks_per_second;
-    const noon = heard(0, minute, .{ .tick = 0, .hour = 12, .near_water = false, .at = .{ 0, 0 } });
+    const noon = heard(0, minute, .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } });
     const birds = noon.get(.bird) + noon.get(.bird_b) + noon.get(.bird_c) + noon.get(.bird_d);
     try t.expect(birds >= 5);
     try t.expectEqual(@as(u32, 0), noon.get(.cricket));
     try t.expectEqual(@as(u32, 0), noon.get(.water));
-    const night = heard(0, minute, .{ .tick = 0, .hour = 23, .near_water = true, .at = .{ 0, 0 } });
+    const night = heard(0, minute, .{ .tick = 0, .hour = 23, .water = 0, .at = .{ 0, 0 } });
     try t.expect(night.get(.cricket) >= 10);
     try t.expectEqual(@as(u32, 0), night.get(.bird));
     try t.expect(night.get(.water) >= 10);
 }
 
 test "wind is heard a few times a minute, once per gust" {
-    const where: Where = .{ .tick = 0, .hour = 12, .near_water = false, .at = .{ 400, 300 } };
+    const where: Where = .{ .tick = 0, .hour = 12, .at = .{ 400, 300 } };
     const n = heard(0, 60 * 60, where);
     try std.testing.expect(n.get(.wind) >= 1 and n.get(.wind) <= 30);
 }
@@ -154,4 +200,29 @@ test "a cicada call ends before the next one of its chorus starts" {
         try std.testing.expect(sfx.samples.get(s).len * ticks_per_second <
             call_gap_ticks * synth.rate);
     }
+}
+
+test "places: frogs and water louder nearer the pond, woodpecker by day and owl at night" {
+    const t = std.testing;
+    const minutes = 5 * 60 * ticks_per_second;
+    const pond_night = heard(0, minutes, .{ .tick = 0, .hour = 22, .water = 1, .at = .{ 0, 0 } });
+    try t.expect(pond_night.get(.frog) + pond_night.get(.frog_b) >= 30);
+    const pond_noon = heard(0, minutes, .{ .tick = 0, .hour = 12, .water = 1, .at = .{ 0, 0 } });
+    try t.expectEqual(@as(u32, 0), pond_noon.get(.frog) + pond_noon.get(.frog_b));
+    const dry = heard(0, minutes, .{ .tick = 0, .hour = 22, .at = .{ 0, 0 } });
+    try t.expectEqual(@as(u32, 0), dry.get(.frog) + dry.get(.water));
+    const woods_day = heard(0, minutes, .{ .tick = 0, .hour = 10, .forest = 2, .at = .{ 0, 0 } });
+    try t.expect(woods_day.get(.woodpecker) >= 5 and woods_day.get(.owl) == 0);
+    const woods_night = heard(0, minutes, .{ .tick = 0, .hour = 23, .forest = 2, .at = .{ 0, 0 } });
+    try t.expect(woods_night.get(.owl) >= 5 and woods_night.get(.woodpecker) == 0);
+    const field = heard(0, minutes, .{ .tick = 0, .hour = 23, .forest = 30, .at = .{ 0, 0 } });
+    try t.expectEqual(@as(u32, 0), field.get(.owl));
+}
+
+test "falloff: full at the source, quieter away, silent at the reach" {
+    const t = std.testing;
+    try t.expectEqual(@as(u8, sfx.full), falloff(0, 6));
+    try t.expect(falloff(2, 6) < sfx.full and falloff(2, 6) > falloff(4, 6));
+    try t.expectEqual(@as(u8, 0), falloff(6, 6));
+    try t.expectEqual(@as(u8, 0), falloff(9, 6));
 }
