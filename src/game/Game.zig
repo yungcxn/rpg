@@ -22,6 +22,7 @@ const knock_speed = 3.0;
 const apple_heals = 2;
 // a landed hit: world stop and view shake ticks (kept small), how long the dummy leans
 const hit_stop_ticks = 3;
+const clink_stop_ticks = 2;
 const shake_ticks = 6;
 const wobble_ticks = 18;
 pub const max_stamina = 100.0;
@@ -91,7 +92,7 @@ pub const Shot = struct {
 pub const Drop = struct { pos: [2]f32 = .{ 0, 0 }, item: items.Item = .apple, alive: bool = false };
 
 // a leaf, shard or straw flying off something hit or broken (short lived, deterministic)
-pub const BitKind = enum { shard, leaf, straw };
+pub const BitKind = enum { shard, leaf, straw, spark };
 pub const Bit = struct {
     pos: [2]f32 = .{ 0, 0 },
     vel: [2]f32 = .{ 0, 0 },
@@ -132,8 +133,9 @@ weather_forced: ?weather_mod.State = null,
 // short rest from the last spend
 stamina: f32 = max_stamina,
 stamina_rest: u32 = 0,
-// the swing in progress has landed (a swing hits once)
+// the swing in progress has landed on the dummy, or rung on a rock (each once a swing)
 swing_landed: bool = false,
+swing_rang: bool = false,
 // ticks the world holds still after a hit, and ticks the view still shakes
 hit_stop: u8 = 0,
 shake: u8 = 0,
@@ -282,6 +284,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         self.sounds.insert(.swing);
         self.spend(swing_cost);
         self.swing_landed = false;
+        self.swing_rang = false;
     }
     if (self.player.sword_box()) |box| self.strike(box);
     self.rest();
@@ -365,7 +368,14 @@ fn strike(self: *Game, box: [4]f32) void {
                 self.burst(.{ p[0] + 8, p[1] + 10 }, .shard);
                 self.sounds.insert(.shatter);
             },
-            .rock => {},
+            .rock => if (!self.swing_rang) {
+                // the blade rings off stone: sparks, a clink, a tiny hold
+                self.swing_rang = true;
+                self.burst(.{ p[0] + 8, p[1] + 8 }, .spark);
+                self.sounds.insert(.clink);
+                self.pan.set(.clink, sfx.pan_of(p[0] + 8 - self.ear()[0]));
+                self.hit_stop = clink_stop_ticks;
+            },
         }
     }
 }
@@ -1087,4 +1097,24 @@ test "the sword cuts bushes and breaks pots in its sweep" {
         for (0..Player.swing_ticks + hit_stop_ticks) |_| g.step(.empty);
         try t.expect(g.gone.isSet(i));
     }
+}
+
+test "the sword rings off a rock: sparks and a clink, once a swing, the rock stays" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const i = std.mem.indexOfScalar(world_mod.Object, g.world.obj_kind, .rock).?;
+    const p = g.world.obj_pos[i];
+    g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
+    g.player.dir = .right;
+    g.step(press(.attack));
+    var clinks: u32 = 0;
+    for (0..Player.swing_ticks + 4) |_| {
+        g.step(.empty);
+        clinks += @intFromBool(g.sounds.contains(.clink));
+    }
+    try t.expectEqual(@as(u32, 1), clinks);
+    try t.expect(!g.gone.isSet(i));
+    var sparks: u32 = 0;
+    for (g.bits) |b| sparks += @intFromBool(b.kind == .spark and b.ticks > 0);
+    try t.expect(sparks > 0);
 }

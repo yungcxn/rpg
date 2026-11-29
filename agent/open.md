@@ -8,8 +8,8 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
   bushes, fence, dish)
 - weapons: the rusty sword is done end to end (the user judges feel and art); next, by the
   user's calls: more weapons (the souls/zelda haul), a first enemy with telegraphs, lock-on,
-  combos, attack poses for the body (it lunges on the stride frame today), sword sparks on
-  rocks
+  combos; the swing poses are derived from the idle and stride frames (head lean): hand
+  drawn poses with an arm reaching the hilt would read better
 - sign texts are agent placeholders (the user writes the real ones)
 - missing sprites: ask the user which
 - shortcut: plateau ramps count as full height in elevation.png (cast a cliff shadow);

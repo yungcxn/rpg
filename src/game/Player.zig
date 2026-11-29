@@ -202,7 +202,7 @@ pub fn strip(self: *const Player) art.Strip {
         .idle => art.player.idle.get(self.dir),
         .walk, .run => art.player.move.get(self.dir),
         .roll => art.player.roll.get(self.dir),
-        .attack => art.player.move.get(self.dir),
+        .attack => art.player.swing.get(self.dir),
     };
 }
 
@@ -238,8 +238,10 @@ pub fn frame(self: *const Player) u32 {
         .walk => walk_frame_ticks,
         .run => run_frame_ticks,
         .roll => roll_frame_ticks,
-        // the stride frame: a lunge pose until the swing has its own frames
-        .attack => return 1,
+        .attack => {
+            if (self.mode_ticks < swing_windup) return 0;
+            return if (self.swing_out()) 1 else 2;
+        },
     };
     return (self.mode_ticks / per) % self.strip().frames;
 }
@@ -349,4 +351,15 @@ test "drawn between ticks: even steps on a 180 hz display, no blend across a jum
     }
     p.place(.{ 10, 20 });
     try t.expectEqual(@as(f32, 10), p.sprite_at(0).x);
+}
+
+test "a swing shows wind up, strike while the blade is out, follow through" {
+    var p = Player.init(.{ 100, 100 });
+    p.mode = .attack;
+    p.mode_ticks = 0;
+    try std.testing.expectEqual(@as(u32, 0), p.frame());
+    p.mode_ticks = swing_windup;
+    try std.testing.expectEqual(@as(u32, 1), p.frame());
+    p.mode_ticks = swing_windup + swing_active;
+    try std.testing.expectEqual(@as(u32, 2), p.frame());
 }

@@ -18,6 +18,7 @@ pub const Sfx = enum {
     roll,
     swing,
     thwack,
+    clink,
     tired,
     pickup,
     talk,
@@ -473,6 +474,22 @@ const thwack = synth.render(&.{
     .{ .wave = .noise, .dur = 0.12, .freq = 6000, .freq_end = 3000, .vol = 0.12, .soft = 0.4 },
 });
 
+// the blade on stone: a bright metal ping ringing out, a gritty scrape under it
+const clink = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.02, .freq = 11000, .vol = 0.14, .soft = 0.7 },
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.18,
+        .freq = 2350,
+        .freq_end = 2300,
+        .vol = 0.12,
+        .detune = 18,
+        .vibrato_hz = 30,
+        .vibrato = 0.004,
+    },
+});
+
 // out of stamina: a short soft huff, breath falling
 const tired = synth.render(&.{
     .{
@@ -612,6 +629,7 @@ pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .roll = &roll,
     .swing = &swing,
     .thwack = &thwack,
+    .clink = &clink,
     .tired = &tired,
     .pickup = &pickup,
     .talk = &talk,
