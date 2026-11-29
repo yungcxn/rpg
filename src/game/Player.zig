@@ -80,6 +80,8 @@ const knock_fade = 0.8;
 const knock_control = 0.6;
 // the flinch pose shows while the push is stronger than this (about 12 ticks of a hit)
 const flinch_knock = 0.2;
+// and flashes white while it is stronger than this (the first 2 ticks of a hit)
+const flash_knock = 2.0;
 
 pub fn update(self: *Player, in_raw: Input, solid: *const Solid) void {
     self.prev_pos = self.pos;
@@ -204,7 +206,10 @@ pub fn flinching(self: *const Player) bool {
 }
 
 pub fn strip(self: *const Player) art.Strip {
-    if (self.flinching()) return art.player.hurt.get(self.dir);
+    if (self.flinching()) {
+        const flash = @abs(self.knock[0]) + @abs(self.knock[1]) > flash_knock;
+        return (if (flash) art.player.hurt_flash else art.player.hurt).get(self.dir);
+    }
     return switch (self.mode) {
         .idle => art.player.idle.get(self.dir),
         .walk, .run => art.player.move.get(self.dir),
@@ -240,10 +245,11 @@ pub fn invulnerable(self: *const Player) bool {
 }
 
 // a swing in phases: wind up, slash (first half of the blade out), contact (second half),
-// follow through, recover; the sword overlay shows one frame per phase
+// follow through, recover; the sword overlay shows one frame per phase. the lunge body
+// holds through contact, then eases back
 pub const swing_phases = 5;
 const follow_ticks = 5;
-const swing_body = [swing_phases]u32{ 0, 1, 2, 2, 3 };
+const swing_body = [swing_phases]u32{ 0, 1, 1, 2, 3 };
 
 pub fn swing_phase(ticks: u32) u32 {
     const slash_end = swing_windup + swing_active / 2;
@@ -373,12 +379,22 @@ test "drawn between ticks: even steps on a 180 hz display, no blend across a jum
     try t.expectEqual(@as(f32, 10), p.sprite_at(0).x);
 }
 
-test "a swing shows wind up, slash and contact while the blade is out, then recovers" {
+test "a hit flashes white for its first ticks, then the flinch pose shows" {
+    var p = Player.init(.{ 100, 100 });
+    p.knock = .{ 3, 0 };
+    try std.testing.expectEqual(art.player.hurt_flash.get(.down).tx, p.strip().tx);
+    p.knock = .{ 1, 0 };
+    try std.testing.expectEqual(art.player.hurt.get(.down).tx, p.strip().tx);
+    p.knock = .{ 0.1, 0 };
+    try std.testing.expect(!p.flinching());
+}
+
+test "a swing shows wind up, then the lunge through slash and contact, then recovers" {
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
     const want = [_][2]u32{
         .{ 0, 0 },                                          .{ swing_windup, 1 },
-        .{ swing_windup + swing_active / 2, 2 },            .{ swing_windup + swing_active, 2 },
+        .{ swing_windup + swing_active / 2, 1 },            .{ swing_windup + swing_active, 2 },
         .{ swing_windup + swing_active + follow_ticks, 3 }, .{ swing_ticks - 1, 3 },
     };
     for (want) |w| {

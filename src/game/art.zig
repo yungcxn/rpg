@@ -233,6 +233,13 @@ pub const player = struct {
         .right = .{ .tx = 2, .ty = 63, .frames = 1 },
         .left = .{ .tx = 3, .ty = 63, .frames = 1 },
     });
+    // the same poses flashing white the moment the hit lands
+    pub const hurt_flash = std.enums.EnumArray(Dir, Strip).init(.{
+        .down = .{ .tx = 4, .ty = 63, .frames = 1 },
+        .up = .{ .tx = 5, .ty = 63, .frames = 1 },
+        .right = .{ .tx = 6, .ty = 63, .frames = 1 },
+        .left = .{ .tx = 7, .ty = 63, .frames = 1 },
+    });
     // the sheet only has right facing side rolls, left is the mirrored right roll
     pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 9, .ty = 39, .frames = 9 },

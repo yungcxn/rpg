@@ -14,11 +14,13 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
 - critic notes left: effects (sword overlay, rain) throw the same short flat shadow as
   grass; skipping it needs a no-shadow sprite bit in the engine (the user's call); a
   stronger swing wind-up (twist) after the user's feel check
-- combat (wip by the user, 2026-11-29): sword overlays redrawn, flinch on a hit, a hit
-  breaks a swing, a landed lunge stops and rebounds; the user judges feel; next by the
+- combat (wip by the user, 2026-11-29): sword overlays redrawn, critic pass applied (worklog);
+  flinch + white flash on a hit, a hit breaks a swing, a landed lunge stops and rebounds;
+  the user judges feel; critic leftovers: the up swing arm is a thin stick over the head
+  and the swing bodies still move little (body redraws: up arm, lunge ease, cape flare); next by the
   user's calls: lock-on, combos, more weapons and enemies
 - shortcut: sword overlays come from a python scratch (hand, angle, arc per phase, numbers
-  in the worklog 2026-11-29); port it to a `px blade` command when weapons are added
+  in the worklog 2026-11-29, last entry wins); port it to a `px blade` command when weapons are added
 - sign texts are agent placeholders (the user writes the real ones)
 - missing sprites: ask the user which
 - shortcut: plateau ramps count as full height in elevation.png (cast a cliff shadow);

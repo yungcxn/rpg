@@ -1195,7 +1195,7 @@ const sprite_regions = [_][6]usize{
     .{ 6, 57, 2, 2, 2, 2 }, // dish
     .{ 0, 59, 5, 4, 5, 4 }, // house
     .{ 24, 63, 16, 2, 1, 2 }, // player swing
-    .{ 0, 63, 4, 2, 1, 2 }, // player hurt
+    .{ 0, 63, 8, 2, 1, 2 }, // player hurt, hurt flash
     .{ 0, 41, 11, 1, 1, 1 }, // rogue robot
     .{ 0, 42, 3, 2, 1, 2 }, // training dummy
 };
