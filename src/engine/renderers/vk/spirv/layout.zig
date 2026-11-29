@@ -12,15 +12,16 @@ pub const binding_material = 4;
 pub const binding_gbuf = 5;
 pub const binding_shadow_map = 6;
 
-// the sun's shadow map (r of rgba16 unorm, one texel per world art px from `shadow_origin`
+// the sun's shadow map (r, g of rgba16 unorm, one texel per world art px from `shadow_origin`
 // on): every sprite is drawn as its silhouette projected onto the ground along the sun,
 // turned to face the sun (sprites count as round, like trees and people); a texel keeps the
-// highest point that throws shadow onto it and its sprite's feet row (max blend, `sun.key`).
+// highest point that throws shadow onto it and its sprite's feet row (max blend, `sun.key`),
+// in g the nearest one (`sun.near`).
 // it covers the view plus how far a shadow can reach: sprites stand up to `max_lift` px, a
 // shadow falls at most `max_sun_shadow` px sideways per px of height
-pub const max_lift = 64;
+pub const max_lift = 80;
 pub const max_sun_shadow = 2.5;
-pub const shadow_margin = [2]u32{ 160, 64 };
+pub const shadow_margin = [2]u32{ 200, 64 };
 // the widest view: 180 art px high at 21:9
 pub const max_view = [2]u32{ 420, 180 };
 pub const shadow_w = max_view[0] + 2 * shadow_margin[0];
@@ -70,7 +71,10 @@ pub const Size = packed struct(u32) {
     // a terrain block (`Block` in `cell`, footprint top left at x, y): never drawn, throws
     // its sun shadow
     block: bool = false,
-    _: u13 = 0,
+    // its feet stand this many px above the quad's bottom (an overlay hanging below its
+    // holder's feet): heights and shadows count from there
+    feet_up: u4 = 0,
+    _: u9 = 0,
 };
 
 // a terrain block's footprint size in art px and its top `top` px above the ground
@@ -183,8 +187,8 @@ comptime {
 
 // per quad data for the fragment shader: sheet origin of the quad and its kind
 pub const Quad = packed struct(u32) {
-    w_px: u12 = 0,
-    h_px: u12 = 0,
+    w_px: u10 = 0,
+    h_px: u10 = 0,
     flip: bool = false,
     is_map: bool = false,
     screen: bool = false,
@@ -192,8 +196,12 @@ pub const Quad = packed struct(u32) {
     sway: bool = false,
     flat: bool = false,
     block: bool = false,
+    feet_up: u4 = 0,
     _: u1 = 0,
 };
+
+// the widest and tallest sprite in tiles (`Quad` sizes in art px)
+pub const max_sprite_tiles = (1 << @bitSizeOf(@FieldType(Quad, "w_px"))) / tile_px - 1;
 
 // field access on packed u32s by shifts: the spir-v backend can neither read packed fields
 // nor build packed structs from runtime values yet

@@ -23,6 +23,8 @@ pub const Ramp = layout.Ramp;
 pub const max_lights = layout.max_lights;
 // sun shadows: sprites up to this far outside the view (x, y) may still shadow into it
 pub const cast_reach = layout.cast_reach;
+pub const max_lift = layout.max_lift;
+pub const max_sprite_tiles = layout.max_sprite_tiles;
 pub const max_sun_shadow = layout.max_sun_shadow;
 
 // sheet: `w` in u32 texels of 8 pixels (4 bit palette indices each), `h` in pixels.

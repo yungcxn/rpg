@@ -84,3 +84,26 @@ give (the user asked for that, 2026-11-28).
   redrawn in 3/4; the up/down tumbles stay the user's frames (see open.md).
 - the art pipeline decides quality: the agent's own art read as amateur next to the user's.
   see `playbooks/art-pipeline.md` for the options; the choice is the user's.
+
+## combat, weapons, werewolf, ambience (the user, 2026-11-29)
+
+- the single swing is not enough: a full modern soulslike combat overhaul, inspired by
+  soulslike games (specific references welcome); the agent may bring 3d animation (mocap
+  and the like) into the 2d game through tooling, and should keep improving its tools.
+- attacks, all of them: light combo chain on F, heavy / charged attack (hold), attacks out
+  of a roll and a sprint, timed parry with a riposte.
+- weapons, one per class: the rusty sword, a big sword (greatsword), a light saber
+  (energy blade), and spells that can combo too.
+- juice: rich but readable (per material hit sounds, sparks / oil / debris, impact
+  frames, hit stop scaled by attack, light shake, death bursts).
+- werewolf mode: a key morphs the player into a werewolf (morph animation), a timer runs
+  down, a forced transform back at 0, then a slow recharge; a gauge like the stamina bar
+  in brown-red-purple. the werewolf uses the player's colors inverted in weight: the
+  player is mainly brown with some red/purple, the werewolf mainly red/purple with some
+  brown.
+- ambience is too thin, repetitive and has no sense of place: denser layered beds with
+  variation (never an audible loop), sound that changes by area (forest, pond, plateau,
+  ruins), time and weather. more sound depth only if it fits the pixel style; "still not
+  modern sound": assess where the sound stands against modern pixel games first.
+- a hit cancels a swing (kept); the user's up/down roll tumbles get redrawn as tuck balls;
+  the old cottage is deleted; effect shadows: make them better, not gone.

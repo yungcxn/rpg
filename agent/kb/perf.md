@@ -57,3 +57,11 @@ edges, lock samples one). 1280x720 normal scene: 0.05-0.12 ms.
 
 - day frames 0.08-0.10 ms (was 0.30-0.37 ms with the 64 step march), night unchanged
   0.05-0.08 ms; the shadow pass draws the sprite quads once more into a 740x308 r8 map
+
+## 2026-11-29 soft sun shadows (1280x720, rtx 3070 ti, no load)
+
+- the light pass takes 9 shadow map taps per pixel (blocker search), 9 more in penumbras:
+  day frames by the plateaus 0.11-0.48 ms (were 0.11-0.15 ms with one tap); night
+  unchanged. the shadow map grew to 820x308 (max_lift 80, margin 200)
+- cheaper if it matters: run the light pass per art pixel instead of per screen pixel
+  (a 4x4 block of screen pixels shares one art pixel at this scale)

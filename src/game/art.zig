@@ -114,7 +114,17 @@ pub fn shimmering(c: u32) u32 {
 }
 
 pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) Sprite {
+    std.debug.assert(w <= R.max_sprite_tiles and h <= R.max_sprite_tiles);
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .w = w, .h = h }) };
+}
+
+// a sprite whose feet stand `px` above its bottom edge (an overlay hanging below its holder)
+pub fn feet_up(s: Sprite, px: u4) Sprite {
+    var out = s;
+    var size: Size = @bitCast(s.size);
+    size.feet_up = px;
+    out.size = @bitCast(size);
+    return out;
 }
 
 // a sprite lying flat on the ground (grass, flowers)

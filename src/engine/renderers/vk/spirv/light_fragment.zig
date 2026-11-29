@@ -107,16 +107,44 @@ fn world_at(sx: f32, sy: f32) @Vector(2, f32) {
 }
 
 // the art pixel at world center `p`, `lift` px above its feet: its ground point moved along
-// the shadow by its height is where a sun ray through it reaches the ground; it is in shadow
-// when the shadow map holds a higher caster point there
-fn sun_shadowed(p: @Vector(2, f32), lift: f32) bool {
-    const o = L.shadow_origin(pc.cam);
+// the shadow by its height is where a sun ray through it reaches the ground; taps around
+// that point give how much sun it gets (0..1). a search at the widest penumbra finds the
+// nearest caster point, whose distance sets how far the taps spread (`sun.penumbra`)
+fn sun_open(p: @Vector(2, f32), lift: f32) f32 {
     const g = sun.looked_up(.{ p[0], p[1] }, lift, pc.sun_shadow);
-    const tx = @floor(g[0] - o[0]);
-    const ty = @floor(g[1] - o[1]);
-    if (tx < 0 or ty < 0 or tx >= L.shadow_w or ty >= L.shadow_h) return false;
+    const feet = p[1] - 0.5 + lift;
+    var blocked: f32 = 0;
+    var nearest: f32 = L.max_lift;
+    inline for (sun_taps) |t| {
+        const s = sun_tap(g[0] + t[0] * sun.max_soft, g[1] + t[1] * sun.max_soft, lift, feet);
+        blocked += s[0];
+        if (s[0] > 0) nearest = @min(nearest, s[1]);
+    }
+    if (blocked == 0) return 1.0;
+    if (blocked == sun_taps.len) return 0.0;
+    const r = sun.penumbra(nearest, lift, pc.sun_shadow);
+    if (r < 0.5) return 1.0 - sun_tap(g[0], g[1], lift, feet)[0];
+    blocked = 0;
+    inline for (sun_taps) |t| blocked += sun_tap(g[0] + t[0] * r, g[1] + t[1] * r, lift, feet)[0];
+    return 1.0 - blocked / sun_taps.len;
+}
+
+// the center, the axes at the full radius, the diagonals at half of it
+const sun_taps = [9][2]f32{
+    .{ 0, 0 },       .{ 1, 0 },        .{ -1, 0 },       .{ 0, 1 },         .{ 0, -1 },
+    .{ 0.35, 0.35 }, .{ -0.35, 0.35 }, .{ 0.35, -0.35 }, .{ -0.35, -0.35 },
+};
+
+// one shadow map texel at ground point x, y: 1 when it shades the receiver, and the height
+// of its nearest caster point
+fn sun_tap(x: f32, y: f32, lift: f32, feet: f32) @Vector(2, f32) {
+    const o = L.shadow_origin(pc.cam);
+    const tx = @floor(x - o[0]);
+    const ty = @floor(y - o[1]);
+    if (tx < 0 or ty < 0 or tx >= L.shadow_w or ty >= L.shadow_h) return .{ 0, 0 };
     const t = fetch.texel_f(shadow_map, .{ @intFromFloat(tx), @intFromFloat(ty) });
-    return sun.shadowed(t[0], lift, p[1] - 0.5 + lift);
+    const hit: f32 = if (sun.shadowed(t[0], lift, feet)) 1.0 else 0.0;
+    return .{ hit, sun.near_height(t[1]) };
 }
 
 // 0..1 per lattice point; integer mixing, a sin hash loses precision on gpus
@@ -156,17 +184,19 @@ fn cloud_open(p: @Vector(2, f32)) f32 {
     return if (n > cloud_cover) 0.0 else 1.0;
 }
 
-fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32) Rgb {
+fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32, ground: bool) Rgb {
     if (pc.sun == 0) return @splat(0.0);
     if (cloud_open(p) == 0) return @splat(0.0);
-    const shadows = pc.flags & L.flag_no_shadows == 0;
-    if (shadows and sun_shadowed(p, lift)) return @splat(0.0);
+    var open = if (pc.flags & L.flag_no_shadows == 0) sun_open(p, lift) else 1.0;
+    // the ground's penumbra stipples (4x4 ordered), standing sprites take the fraction
+    if (ground) open = if (open > bayer4_at(p)) 1.0 else 0.0;
+    if (open == 0) return @splat(0.0);
     const lambert = sun.facing(n, pc.sun_shadow);
     const facing = if (pc.flags & L.flag_no_normals != 0)
         1.0
     else
         std.math.clamp(lambert, sun_facing_min, 1.0);
-    return rgb_of(pc.sun) * @as(Rgb, @splat(facing));
+    return rgb_of(pc.sun) * @as(Rgb, @splat(facing * open));
 }
 
 // how bright a light is at the art pixel: falloff by the distance between ground points
@@ -180,9 +210,9 @@ fn falloff(l: L.Light, p: @Vector(2, f32), lift: f32) f32 {
     return (1.0 - d2 / r2) * (1.0 - d2 / r2);
 }
 
-fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32) Rgb {
+fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, ground: bool) Rgb {
     const n = normals.vector(normal);
-    var sum: Rgb = rgb_of(pc.ambient) + sun_light(p, n, lift);
+    var sum: Rgb = rgb_of(pc.ambient) + sun_light(p, n, lift, ground);
     var i: u32 = 0;
     while (i < pc.light_count) : (i += 1) {
         const l = lights.items[i];
@@ -298,7 +328,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const lift = gbuf.lift_of(g);
             const p = gbuf.center_of(g, world_at(fc[0], fc[1]));
             const ground = gbuf.get("ground", bits) != 0;
-            var light = light_at(p, normal, gbuf.get("height", bits), lift);
+            var light = light_at(p, normal, gbuf.get("height", bits), lift, ground);
             if (gbuf.get("emissive", bits) != 0) light = @max(light, @as(Rgb, @splat(1.0)));
             // stipple only light band edges: where a light or the sun adds to the sky; plain
             // night sky light near a ramp step stippled the whole ground

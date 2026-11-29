@@ -108,8 +108,10 @@ pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
     return cam;
 }
 
-// the sword overlay is 3x3 tiles centered on the player sprite, one frame per swing phase
+// the sword overlay is 3x3 tiles centered on the player sprite, one frame per swing phase;
+// it hangs `sword_feet_up` px below the player's feet and stands on them (shadow, light)
 const sword_offset = [2]f32{ -tile_px, -tile_px / 2 };
+const sword_feet_up = 8;
 
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack) return null;
@@ -121,7 +123,7 @@ fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     });
     c.flip = p.dir == .left;
     const at = [2]f32{ me.x + sword_offset[0], me.y + sword_offset[1] };
-    return art.flat(art.sprite(at[0], at[1], @bitCast(c), 3, 3));
+    return art.feet_up(art.sprite(at[0], at[1], @bitCast(c), 3, 3), sword_feet_up);
 }
 
 // the blade passes behind the body facing up, and while raised behind the head on the sides
@@ -900,4 +902,14 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
             c.tx < art.weather.leaf[1] + art.weather.leaf_frames);
     }
     try t.expectEqual(@as(usize, max_leaves), leaves_seen);
+}
+
+test "the sword overlay stands on the player's feet row (its shadow and light count from there)" {
+    var g = Game.init(&world_mod.overworld);
+    g.player.mode = .attack;
+    const me = g.player.sprite_at(0);
+    const sw = sword_sprite(&g.player, me).?;
+    const size: art.Size = @bitCast(sw.size);
+    try std.testing.expect(!size.flat);
+    try std.testing.expectEqual(world_mod.bottom(me), world_mod.bottom(sw) - size.feet_up);
 }

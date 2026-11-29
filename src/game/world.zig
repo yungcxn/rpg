@@ -18,49 +18,81 @@ const first_fill = 0.25;
 
 pub const Placed = struct { stamp: art.Stamp, x: i32, y: i32 };
 
-// the raised pixels of the placed stamps as terrain blocks: per pixel column the footprint
-// rows its raised pixels stand on and the highest of them, equal neighbour columns merged.
+// the raised pixels of the placed stamps as terrain blocks: per pixel column the height of
+// each footprint row (the highest raised pixel standing on it, gaps inside closed with the
+// lower side), rows of equal height one block, equal neighbour columns merged.
 // runs once at start (too slow at comptime)
 pub fn terrain_blocks(world: *const World, out: *[max_blocks]art.Sprite) []art.Sprite {
     var n: usize = 0;
     for (world.stamps) |p| {
         const s = p.stamp;
         const cols = @as(u32, s.w) * tile_px;
-        var run: ?Run = null;
+        const rows = @as(u32, s.h) * tile_px;
+        std.debug.assert(rows <= max_stamp_rows);
+        var run: [max_stamp_rows]u8 = undefined;
+        var run_x0: u32 = 0;
+        var run_w: u32 = 0;
         for (0..cols + 1) |i| {
-            var col: Run = .{ .x0 = @intCast(i), .lo = std.math.maxInt(u32) };
+            var col: [max_stamp_rows]u8 = @splat(0);
             const sx = @as(u32, s.tx) * tile_px + @as(u32, @intCast(i));
-            if (i < cols) for (0..@as(u32, s.h) * tile_px) |row| {
-                const j: u32 = @intCast(row);
-                const e = art.elevation(sx, @as(u32, s.ty) * tile_px + j);
-                if (e == 0) continue;
-                const fp = j + e;
-                col.lo = @min(col.lo, fp);
-                col.hi = @max(col.hi, fp);
-                col.top = @max(col.top, e);
-            };
-            if (run) |*r| {
-                if (col.top > 0 and r.lo == col.lo and r.hi == col.hi and r.top == col.top) {
-                    r.w += 1;
-                    continue;
-                }
-                if (n == out.len) return out;
-                const x0 = p.x * tile_px + @as(i32, @intCast(r.x0));
-                const y0 = p.y * tile_px + @as(i32, @intCast(r.lo));
-                const bh = r.hi - r.lo + 1;
-                const top: u8 = @intCast(@min(r.top, 255));
-                const size = .{ @as(u12, @intCast(r.w)), @as(u12, @intCast(bh)) };
-                out[n] = art.block(@floatFromInt(x0), @floatFromInt(y0), size[0], size[1], top);
-                n += 1;
-                run = null;
+            if (i < cols) column_heights(col[0..rows], sx, @as(u32, s.ty) * tile_px);
+            const raised = std.mem.indexOfNone(u8, col[0..rows], &.{0}) != null;
+            if (run_w > 0 and raised and std.mem.eql(u8, run[0..rows], col[0..rows])) {
+                run_w += 1;
+                continue;
             }
-            if (col.top > 0) run = col;
+            if (run_w > 0) {
+                const x0 = p.x * tile_px + @as(i32, @intCast(run_x0));
+                n += emit_column(out[n..], run[0..rows], x0, p.y * tile_px, run_w);
+                if (n == out.len) return out;
+            }
+            run_w = 0;
+            if (!raised) continue;
+            run = col;
+            run_x0 = @intCast(i);
+            run_w = 1;
         }
     }
     return out[0..n];
 }
 
-const Run = struct { x0: u32, w: u32 = 1, lo: u32, hi: u32 = 0, top: u32 = 0 };
+const max_stamp_rows = 256;
+
+// the height of each footprint row of the sheet column at sx, stamp rows from sy on
+fn column_heights(heights: []u8, sx: u32, sy: u32) void {
+    for (0..heights.len) |row| {
+        const j: u32 = @intCast(row);
+        const e = art.elevation(sx, sy + j);
+        if (e == 0 or j + e >= heights.len) continue;
+        heights[j + e] = @max(heights[j + e], @as(u8, @intCast(e)));
+    }
+    var last: ?usize = null;
+    for (heights, 0..) |v, r| {
+        if (v == 0) continue;
+        if (last) |l| if (r > l + 1) @memset(heights[l + 1 .. r], @min(heights[l], v));
+        last = r;
+    }
+}
+
+// one block per run of equal height rows; returns how many fit in `out`
+fn emit_column(out: []art.Sprite, heights: []const u8, x0: i32, y0: i32, cols: u32) usize {
+    var n: usize = 0;
+    var r: usize = 0;
+    while (r < heights.len and n < out.len) {
+        const top = heights[r];
+        var end = r + 1;
+        while (end < heights.len and heights[end] == top) end += 1;
+        if (top > 0) {
+            const y = y0 + @as(i32, @intCast(r));
+            const size = .{ @as(u12, @intCast(cols)), @as(u12, @intCast(end - r)) };
+            out[n] = art.block(@floatFromInt(x0), @floatFromInt(y), size[0], size[1], top);
+            n += 1;
+        }
+        r = end;
+    }
+    return n;
+}
+
 pub const max_pickups = 32;
 pub const max_things = 32;
 // the streetlamp's glass above its base
@@ -826,6 +858,8 @@ test "map invariants" {
     try t.expectEqual(art.ground.water, o.cells[13 * w + 51][1]);
 }
 
+const lowest_face = 11;
+
 test "terrain blocks: the plateaus stand on the map, each face on one feet row" {
     var buf: [max_blocks]art.Sprite = undefined;
     const blocks = terrain_blocks(&overworld, &buf);
@@ -833,17 +867,29 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
     const map_w: f32 = w * tile_px;
     const map_h: f32 = h * tile_px;
     var rows: [max_blocks]f32 = undefined;
-    for (blocks, 0..) |b, i| {
+    var faces: usize = 0;
+    var ramp_rows: usize = 0;
+    for (blocks) |b| {
         const k: art.Block = @bitCast(b.cell);
         try std.testing.expect(k.top > 0 and k.w > 0 and k.h > 0);
+        // taller cliffs would clamp in the shadow keys
+        try std.testing.expect(k.top <= engine.Renderer.max_lift);
         try std.testing.expect(b.x >= 0 and b.x + @as(f32, @floatFromInt(k.w)) <= map_w);
-        rows[i] = b.y + @as(f32, @floatFromInt(k.h));
-        try std.testing.expect(rows[i] <= map_h);
+        const row = b.y + @as(f32, @floatFromInt(k.h));
+        try std.testing.expect(row <= map_h);
+        // ramp rows stand lower than the lowest cliff face
+        if (k.top < lowest_face) {
+            ramp_rows += 1;
+            continue;
+        }
+        rows[faces] = row;
+        faces += 1;
     }
+    try std.testing.expect(ramp_rows > 0);
     // few distinct feet rows: one per face, not one per jagged column
-    std.mem.sort(f32, rows[0..blocks.len], {}, std.sort.asc(f32));
+    std.mem.sort(f32, rows[0..faces], {}, std.sort.asc(f32));
     var distinct: usize = 1;
-    for (1..blocks.len) |i| distinct += @intFromBool(rows[i] != rows[i - 1]);
+    for (1..faces) |i| distinct += @intFromBool(rows[i] != rows[i - 1]);
     try std.testing.expect(distinct <= 4 * overworld.stamps.len);
 }
 

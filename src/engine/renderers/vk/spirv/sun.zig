@@ -8,6 +8,10 @@ const L = @import("layout.zig");
 const feet_bits = 9;
 const feet_mask = (1 << feet_bits) - 1;
 const unorm16 = 65535.0;
+
+comptime {
+    if (L.max_lift << feet_bits | feet_mask > unorm16) @compileError("key overflows 16 bits");
+}
 // a receiver counts as shadowed when a point higher than itself by this lands on it
 pub const above = 1.0;
 // flat sprites (grass on the ground) throw shadows as if this much of their height stood
@@ -47,13 +51,14 @@ pub fn looked_up(p: [2]f32, lift: f32, d: [2]f32) [2]f32 {
 }
 
 // terrain block (a plateau part): ground footprint x0, y0, x1, y1 and its top `top` px up.
-// the highest point of the block whose shadow lands on ground point q, -1 when none does
-pub fn block_lift(q: [2]f32, rect: [4]f32, top: f32, d: [2]f32) f32 {
+// the lowest and highest point of the block whose shadow lands on ground point q (the ray
+// back to the sun enters the block at the lowest), highest -1 when none does
+pub fn block_span(q: [2]f32, rect: [4]f32, top: f32, d: [2]f32) [2]f32 {
     var lo: f32 = 0;
     var hi: f32 = top;
     inline for (0..2) |a| {
         if (@abs(d[a]) < 0.0001) {
-            if (q[a] < rect[a] or q[a] > rect[a + 2]) return -1;
+            if (q[a] < rect[a] or q[a] > rect[a + 2]) return .{ 0, -1 };
         } else {
             const h1 = (q[a] - rect[a + 2]) / d[a];
             const h2 = (q[a] - rect[a]) / d[a];
@@ -61,7 +66,26 @@ pub fn block_lift(q: [2]f32, rect: [4]f32, top: f32, d: [2]f32) f32 {
             hi = @min(hi, @max(h1, h2));
         }
     }
-    return if (lo <= hi) hi else -1;
+    return .{ lo, if (lo <= hi) hi else -1 };
+}
+
+// the nearest caster point's height in the shadow map's second channel: the max blend
+// keeps the lowest landing point, whose distance sets how soft the shadow edge is
+pub fn near(h: f32) f32 {
+    return 1.0 - @min(h, L.max_lift) / L.max_lift;
+}
+
+pub fn near_height(texel: f32) f32 {
+    return (1.0 - texel) * L.max_lift;
+}
+
+// penumbra radius on the ground of a caster point h px up seen from a receiver lift px up:
+// grows with their distance along the sun ray (contact stays crisp), capped
+pub const soft = 0.08;
+pub const max_soft = 6.0;
+pub fn penumbra(h: f32, lift: f32, d: [2]f32) f32 {
+    const len = @sqrt(d[0] * d[0] + d[1] * d[1]);
+    return @min(@max(h - lift, 0.0) * len * soft, max_soft);
 }
 
 // a shadow map texel value: height in the high bits, the caster's feet row in the low bits
@@ -113,19 +137,36 @@ test "terrain blocks: the shadow sweeps the footprint along the sun up to the to
     const noon = [2]f32{ 0, 0.5 };
     const rect = [4]f32{ 10, 20, 30, 40 };
     // inside and south of the footprint the top's shadow lands, out to 16 * 0.5 px south
-    try t.expectEqual(@as(f32, 16), block_lift(.{ 15, 30 }, rect, 16, noon));
-    try t.expectEqual(@as(f32, 16), block_lift(.{ 15, 44 }, rect, 16, noon));
-    try t.expectEqual(@as(f32, 16), block_lift(.{ 15, 48 }, rect, 16, noon));
+    try t.expectEqual(@as(f32, 16), block_span(.{ 15, 30 }, rect, 16, noon)[1]);
+    try t.expectEqual(@as(f32, 16), block_span(.{ 15, 44 }, rect, 16, noon)[1]);
+    try t.expectEqual(@as(f32, 16), block_span(.{ 15, 48 }, rect, 16, noon)[1]);
     // by the north edge only the low part reaches
-    try t.expectEqual(@as(f32, 2), block_lift(.{ 15, 21 }, rect, 16, noon));
-    try t.expectEqual(@as(f32, -1), block_lift(.{ 15, 48.5 }, rect, 16, noon));
+    try t.expectEqual(@as(f32, 2), block_span(.{ 15, 21 }, rect, 16, noon)[1]);
+    try t.expectEqual(@as(f32, -1), block_span(.{ 15, 48.5 }, rect, 16, noon)[1]);
     // nothing north of it or beside it
-    try t.expectEqual(@as(f32, -1), block_lift(.{ 15, 19 }, rect, 16, noon));
-    try t.expectEqual(@as(f32, -1), block_lift(.{ 31, 30 }, rect, 16, noon));
+    try t.expectEqual(@as(f32, -1), block_span(.{ 15, 19 }, rect, 16, noon)[1]);
+    try t.expectEqual(@as(f32, -1), block_span(.{ 31, 30 }, rect, 16, noon)[1]);
     // evening: the shadow leans east
     const evening = [2]f32{ 2, 0.25 };
-    try t.expect(block_lift(.{ 50, 42 }, rect, 16, evening) > 9);
-    try t.expectEqual(@as(f32, -1), block_lift(.{ 5, 30 }, rect, 16, evening));
+    try t.expect(block_span(.{ 50, 42 }, rect, 16, evening)[1] > 9);
+    try t.expectEqual(@as(f32, -1), block_span(.{ 5, 30 }, rect, 16, evening)[1]);
+}
+
+test "terrain blocks: the ray back to the sun enters the block at the lowest point" {
+    const noon = [2]f32{ 0, 0.5 };
+    const rect = [4]f32{ 10, 20, 30, 40 };
+    // 4 px south of the foot row the ray enters 8 px up; inside the footprint at the ground
+    try std.testing.expectEqual(@as(f32, 8), block_span(.{ 15, 44 }, rect, 16, noon)[0]);
+    try std.testing.expectEqual(@as(f32, 0), block_span(.{ 15, 30 }, rect, 16, noon)[0]);
+}
+
+test "penumbra: crisp at contact, wider with distance, capped" {
+    const evening = [2]f32{ 2, 0 };
+    try std.testing.expectEqual(@as(f32, 0), penumbra(5, 5, evening));
+    try std.testing.expectEqual(@as(f32, 0), penumbra(3, 5, evening));
+    try std.testing.expectApproxEqAbs(@as(f32, 1.6), penumbra(15, 5, evening), 1e-5);
+    try std.testing.expectEqual(@as(f32, max_soft), penumbra(64, 0, evening));
+    try std.testing.expectApproxEqAbs(@as(f32, 20), near_height(near(20)), 1e-4);
 }
 
 test "terrain is not shaded by its own block, a taller caster still shades it" {

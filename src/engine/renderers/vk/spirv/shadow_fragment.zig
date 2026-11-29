@@ -1,6 +1,6 @@
 // shadow pass: the sprite pixel thrown onto this ground texel as a key (height above its
-// feet, its sprite's feet row; `sun.key`); clear pixels give 0, the max blend keeps the
-// highest.
+// feet, its sprite's feet row; `sun.key`) and how near it is (`sun.near`); clear pixels give
+// 0, the max blend keeps the highest key and the nearest point.
 const std = @import("std");
 const L = @import("layout.zig");
 const sprite = @import("sprite.zig");
@@ -36,7 +36,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const quad = quad_in.*;
     const p = uv_in.*;
     if (L.get(L.Quad, "block", quad) != 0) {
-        out.* = .{ block_key(p, org_in.*, origin_in.*), 0, 0, 0 };
+        out.* = block_texel(p, org_in.*, origin_in.*);
         return;
     }
     const x: i32 = @intFromFloat(@floor(p[0]));
@@ -44,20 +44,20 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const at = sprite.sheet_pos(x, y, org_in.*, quad, origin_in.*);
     var index: u32 = 0;
     if (at != sprite.outside) index = sprite.sheet_index(at & 0xffff, at >> 16);
-    var k: f32 = 0;
     const flat = L.get(L.Quad, "flat", quad) != 0;
     const lift = sun.cast_lift(@floatFromInt(sprite.lift(y, quad)), flat);
-    if (index != 0) k = sun.key(lift, feet_in.*);
-    out.* = .{ k, 0, 0, 0 };
+    out.* = if (index == 0) @splat(0) else .{ sun.key(lift, feet_in.*), sun.near(lift), 0, 0 };
 }
 
 // a terrain block at ground point q: its highest point landing there, keyed by its foot row
-// (the ground row of its cliff face pixels, so they skip it like a sprite skips itself)
-fn block_key(q: @Vector(2, f32), b: u32, origin: @Vector(2, f32)) f32 {
+// (the ground row of its cliff face pixels, so they skip it like a sprite skips itself),
+// and the lowest (where the ray back to the sun enters it)
+fn block_texel(q: @Vector(2, f32), b: u32, origin: @Vector(2, f32)) @Vector(4, f32) {
     const bw: f32 = @floatFromInt(L.get(L.Block, "w", b));
     const bh: f32 = @floatFromInt(L.get(L.Block, "h", b));
     const top: f32 = @floatFromInt(L.get(L.Block, "top", b));
     const rect = [4]f32{ origin[0], origin[1], origin[0] + bw, origin[1] + bh };
-    const h = sun.block_lift(.{ q[0], q[1] }, rect, top, pc.sun_shadow);
-    return if (h < 0) 0.0 else sun.key(h, rect[3] - 1);
+    const span = sun.block_span(.{ q[0], q[1] }, rect, top, pc.sun_shadow);
+    if (span[1] < 0) return @splat(0);
+    return .{ sun.key(span[1], rect[3] - 1), sun.near(span[0]), 0, 0 };
 }

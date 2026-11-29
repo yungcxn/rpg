@@ -7,27 +7,23 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
   vending machine, well, rock, bush, bramble, chests, and the second batch (fence,
   ledge, bridge, lamp, power pole, cable, dish, sign, pot, mushrooms, shallow puddle);
   framework in playbooks/animation.md
-- the user's up/down roll tumbles (their art, cape tucked out of sight) read as a beetle
-  with glowing eyes to the critic (soles as two light blobs); offer: redraw them as tuck
-  balls like the side roll, the user's call
-- the old small cottage at sheet 8..10,57 is unused (delete with the user's ok)
-- critic notes left: effects (sword overlay, rain) throw the same short flat shadow as
-  grass; skipping it needs a no-shadow sprite bit in the engine (the user's call); a
-  stronger swing wind-up (twist) after the user's feel check
-- combat (2026-11-29): swing, flinch + white flash, robot frames done after two critic
-  passes (worklog); the user judges feel and art in play; next by the user's calls:
-  lock-on, combos, more weapons and enemies
+- roadmap (the user, 2026-11-29, kb/design.md "combat, weapons, werewolf, ambience"),
+  in order: (1 plateau shadows done 2026-11-29, the user judges: soft dithered edges,
+  sloped ramps, sword shadow; rain keeps its flat stub); 2 combat core: input
+  buffer, light combo chain, heavy charge, roll / sprint attacks, parry + riposte (sim
+  with tests first); 3 `px blade` (port the sword scratch) and a mocap pose tool (bvh ->
+  2d pose guides); 4 weapons: greatsword, light saber, spells that combo; 5 juice: per
+  material sounds, particles, impact frames; 6 werewolf mode (morph, timer, forced back,
+  recharge, brown-red-purple gauge); 7 ambience: layered beds, sense of place, a sound
+  assessment; 8 up/down roll tumbles as tuck balls
 - tests/live/motion.txt failed once (2026-11-29), passed on both later runs: possibly
   flaky; if it fails again, note which expect tripped (no rerun loops: the user stopped
   repeated launches)
 - shortcut: sword overlays come from a python scratch (hand, angle, arc per phase, numbers
-  in the worklog 2026-11-29, last entry wins); port it to a `px blade` command when
-  weapons are added
+  in the worklog 2026-11-29, last entry wins); port to `px blade` (roadmap step 3)
 - sign texts are agent placeholders (the user writes the real ones)
 - missing sprites: ask the user which
-- shortcut: plateau ramps count as full height in elevation.png (cast a cliff shadow);
-  slope them when ramps become walkable, then sprites on plateaus need a height too
+- sprites on plateaus need a height once plateaus become walkable (ramps are sloped now)
 - a zig spir-v store checker in agent/tools if mistyped stores keep coming back
-- sound: immersion and detail in all sound (the user, 2026-11-29); cicadas, distance
-  falloff, frogs, woodpecker, owl, stereo, weather done, the user judges them in play;
-  wetness, puddles and leaves done; next idea: indoor/room echo
+- sound: the user finds ambience thin (roadmap step 7); indoor/room echo once interiors
+  exist
