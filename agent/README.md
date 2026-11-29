@@ -27,7 +27,7 @@ This file adds to them for this project.
   `main.zig` loop, `Game.zig` sim, `Player.zig`, `world.zig` (comptime map), `art.zig`
   (sheet catalog, glow/shimmer/sway cell flags), `scene.zig` (camera, sprites, lights),
   `lighting.zig` (day clock: sky and sun keys, sun path as a shadow vector, lantern),
-  `control.zig` (`fx shadows|normals|sun|clouds|wind on|off`, `give <item> [n]`,
+  `control.zig` (`fx shadows|normals|sun|clouds|wind|impact on|off`, `give <item> [n]`,
   `weather <kind> [strength] | auto`), `weather.zig` (a spell per day: rain, storm, fog,
   windy; sky, lightning, thunder), `robots.zig` (rogue robots, SoA: patrol, telegraphed
   lunge, stagger, respawn),

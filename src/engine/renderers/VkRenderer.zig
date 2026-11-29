@@ -374,7 +374,8 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
             (if (frame.shadows) 0 else L.flag_no_shadows) |
             (if (frame.normals) 0 else L.flag_no_normals) |
             (if (frame.clouds) 0 else L.flag_no_clouds) |
-            (if (frame.wind) 0 else L.flag_no_wind),
+            (if (frame.wind) 0 else L.flag_no_wind) |
+            (if (frame.impact) L.flag_impact else 0),
         .viewport_x = f.viewport[0],
         .viewport_y = f.viewport[1],
     };

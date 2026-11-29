@@ -81,6 +81,7 @@ comptime {
 }
 // bolts fly this high over their ground point; their and the saber's light
 const bolt_lift = 10;
+const bolt_frame_ticks = 4;
 const bolt_light_radius = 14;
 const bolt_color = 0x90d8ff;
 const saber_light_radius = 44;
@@ -314,9 +315,18 @@ pub fn sprites(
         }
     }
     // spell bolts, glowing sparks a hand high over their ground point
+    const shimmer = game.tick / bolt_frame_ticks % art.bolt.len;
     for (game.bolts.pos[0..game.bolts.n]) |b| {
-        const s = art.sprite(b[0] - tile_px / 2, b[1] - tile_px / 2 - bolt_lift, art.spark, 1, 1);
-        dyn.add_keyed(s, b[1] + bolt_lift);
+        const at = [2]f32{ b[0] - tile_px / 2, b[1] - tile_px / 2 - bolt_lift };
+        dyn.add_keyed(art.sprite(at[0], at[1], art.bolt[shimmer], 1, 1), b[1] + bolt_lift);
+    }
+    // the nova's ring grows around where it went off, over everything near it
+    if (game.nova_age < Game.nova_ticks) {
+        const f = @as(usize, game.nova_age) * art.nova.len / Game.nova_ticks;
+        const c = game.nova_at;
+        const at = [2]f32{ c[0] - 1.5 * tile_px, c[1] - 1.5 * tile_px - bolt_lift };
+        const ring = art.sprite(at[0], at[1], art.nova[f], 3, 3);
+        dyn.add_keyed(art.flat(ring), c[1] + tile_px);
     }
     const fe = game.player.feet();
     const wading = game.world.shallow[tile_of_point(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
@@ -357,6 +367,8 @@ pub fn sprites(
             .shard => art.objects.shard,
             .straw => art.dummy.straw,
             .spark => art.spark,
+            .oil => art.oil,
+            .scrap => art.scrap,
         };
         dyn.add_keyed(art.sprite(bit.pos[0], bit.pos[1] - bit.z, c, 1, 1), bit.pos[1]);
     };

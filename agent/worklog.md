@@ -389,3 +389,20 @@ why:
 - the user: all weapons from the start, v cycles, spell key + mana from hits, saber relic
 - two `tap swap` one tick apart read as one held key (no new press): live scripts step 2
   between taps (cost a debugging detour: the "saber" in the first shots was the greatsword)
+
+## 2026-11-29 juice (roadmap 5)
+done:
+- hit stop and shake scale with damage (`impact_by`), robot down holds longer; impact
+  frames (engine flag bit 0, the light pass maps the frame to ink and snow by luma, 2
+  ticks) on 3+ hp hits, robot downs, parries; `fx impact on|off`
+- particles: `spray` (count, speed), bits pool 48, oil and scrap bits; robots bleed oil,
+  burst into scrap going down
+- art: oil and scrap bits (14,42 15,42), bolt orb 2 frames (16,42), nova ring 3 frames
+  (11,45, `px smear` full rings -180..180)
+- sounds: clank_heavy, sizzle_hit, swing_great, swing_saber, bolt, bolt_hit, nova, parry,
+  scrap (recipes in kb/sfx-design.md); per weapon swing and robot hit sounds
+- tests: damage scaled hold and flash, death burst, per weapon sounds, parry flash, bolt
+  pop, nova; all 7 live tests pass (motion too)
+why:
+- impact frame split at 0.32 luma: grass and skin go snow, outlines and shade ink, so the
+  silhouettes read; checked on a live charged greatsword kill

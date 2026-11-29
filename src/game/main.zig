@@ -141,6 +141,7 @@ pub fn main(init: std.process.Init) !void {
             .normals = remote.fx.normals,
             .clouds = remote.fx.clouds,
             .wind = remote.fx.wind,
+            .impact = remote.fx.impact and game.impact > 0,
             .fog = wx.of(.fog),
             .gust = 1 + wx.of(.windy),
         }) catch |err| crash(err);

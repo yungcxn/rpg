@@ -75,6 +75,8 @@ pub const Frame = struct {
     normals: bool = true,
     clouds: bool = true,
     wind: bool = true,
+    // a big hit's flash: this frame in ink and snow only, split by brightness
+    impact: bool = false,
     // weather: fog 0..1 (a haze toward the view's edges), gusts 1..2 times the usual wind
     fog: f32 = 0,
     gust: f32 = 1,

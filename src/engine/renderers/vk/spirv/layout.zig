@@ -137,6 +137,8 @@ pub const Lights = extern struct {
     warm: Warm,
 };
 
+// an impact frame: the whole frame in ink and snow (a big hit's flash)
+pub const flag_impact: u32 = 1;
 pub const flag_no_shadows: u32 = 2;
 pub const flag_no_normals: u32 = 4;
 pub const flag_no_clouds: u32 = 8;

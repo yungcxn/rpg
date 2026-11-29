@@ -23,8 +23,15 @@ pub const max_health = 6;
 pub const hurt_ticks = 60;
 const knock_speed = 3.0;
 const apple_heals = 2;
-// a landed hit: world stop and view shake ticks (kept small), how long the dummy leans
+// a landed hit: world stop and view shake ticks for 1 hp of damage, each more hp adds
+// `stop_per_hp` and `shake_per_hp`; a robot going down adds `down_stop`. hits of
+// `impact_damage` or more, a robot going down and a parry flash an impact frame
 const hit_stop_ticks = 3;
+const stop_per_hp = 1;
+const shake_per_hp = 2;
+const down_stop = 3;
+const impact_damage = 3;
+pub const impact_ticks = 2;
 // a robot's lunge costs a full heart
 const robot_hit = 2;
 const clink_stop_ticks = 2;
@@ -37,7 +44,8 @@ const parry_stop_ticks = 5;
 // a bolt leaves this far ahead of the feet, this high up (the hand)
 const bolt_out = 8.0;
 const bolt_up = 10.0;
-const nova_sparks = 8;
+const nova_sparks = 10;
+pub const nova_ticks = 12;
 // ticks after a spend before stamina comes back, and how fast it does
 const stamina_rest_ticks = 40;
 const stamina_regen = 1.2;
@@ -101,8 +109,9 @@ pub const Shot = struct {
 // an item lying where something broke, picked up by walking over it
 pub const Drop = struct { pos: [2]f32 = .{ 0, 0 }, item: items.Item = .apple, alive: bool = false };
 
-// a leaf, shard or straw flying off something hit or broken (short lived, deterministic)
-pub const BitKind = enum { shard, leaf, straw, spark };
+// a leaf, shard, straw, spark, oil drop or scrap flying off something hit or broken (short
+// lived, deterministic)
+pub const BitKind = enum { shard, leaf, straw, spark, oil, scrap };
 pub const Bit = struct {
     pos: [2]f32 = .{ 0, 0 },
     vel: [2]f32 = .{ 0, 0 },
@@ -113,7 +122,7 @@ pub const Bit = struct {
 };
 
 const max_drops = 8;
-const max_bits = 24;
+const max_bits = 48;
 const throw_speed = 3.2;
 const throw_lift = 0.7;
 const carry_height = 18.0;
@@ -152,9 +161,14 @@ swing_landed: bool = false,
 swing_rang: bool = false,
 swing_robots: u8 = 0,
 robots: robots_mod.Robots = .{},
-// ticks the world holds still after a hit, and ticks the view still shakes
+// ticks the world holds still after a hit, ticks the view still shakes, ticks of the
+// impact frame (the scene drawn in ink and snow)
 hit_stop: u8 = 0,
 shake: u8 = 0,
+impact: u8 = 0,
+// the last nova: where, and ticks since it went off (its ring grows for `nova_ticks`)
+nova_at: [2]f32 = .{ 0, 0 },
+nova_age: u8 = nova_ticks,
 // the dummy leans away from the last hit: ticks left, and to which side (1 right, -1 left)
 dummy_wobble: u8 = 0,
 dummy_side: i8 = 1,
@@ -203,6 +217,7 @@ fn tile_index(p: [2]f32) usize {
 
 pub fn step(self: *Game, actions: input.Actions) void {
     // a hit holds the world still for a moment (the view keeps shaking)
+    self.impact -|= 1;
     if (self.hit_stop > 0) {
         self.hit_stop -= 1;
         self.shake -|= 1;
@@ -210,6 +225,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         return;
     }
     self.shake -|= 1;
+    self.nova_age +|= 1;
     self.dummy_wobble -|= 1;
     const interact = actions.contains(.interact) and !self.prev.contains(.interact);
     const cycle = actions.contains(.item) and !self.prev.contains(.item);
@@ -300,7 +316,11 @@ pub fn step(self: *Game, actions: input.Actions) void {
     if (self.player.swapped) self.sounds.insert(.switch_item);
     if (self.player.started) |m| {
         const sp = self.player.spec();
-        if (m != .parry and sp.cast == .none) self.sounds.insert(.swing);
+        if (m != .parry and sp.cast == .none) self.sounds.insert(switch (self.player.weapon) {
+            .rusty => .swing,
+            .great => .swing_great,
+            .saber => .swing_saber,
+        });
         if (self.player.spend > 0) self.spend(self.player.spend);
         self.mana -= sp.mana;
         self.swing_landed = false;
@@ -369,7 +389,7 @@ fn strike(self: *Game, box: [4]f32) void {
             .left => -1,
             .right => 1,
             else => if (self.dummy_hits % 2 == 0) -1 else 1,
-        });
+        }, s.damage);
         self.gain_mana(1);
     }
     for (0..self.robots.n) |i| {
@@ -378,7 +398,11 @@ fn strike(self: *Game, box: [4]f32) void {
         if (!overlap(box, self.robots.body_of(i))) continue;
         self.swing_robots |= bit;
         const damage = s.damage + combat.robot_bonus(self.player.weapon);
-        self.hit_robot(i, damage, self.ear());
+        self.hit_robot(i, damage, self.ear(), switch (self.player.weapon) {
+            .rusty => .clank,
+            .great => .clank_heavy,
+            .saber => .sizzle_hit,
+        });
         self.gain_mana(@floatFromInt(damage));
     }
     for (self.world.obj_pos, 0..) |p, i| {
@@ -397,29 +421,43 @@ fn dummy_body(self: *const Game) [4]f32 {
 }
 
 // the dummy leans away to `side` (1 right, -1 left), sheds straw, the world holds
-fn hit_dummy(self: *Game, side: i8) void {
+fn hit_dummy(self: *Game, side: i8, damage: u8) void {
     const d = self.world.dummy;
     self.dummy_hits += 1;
     self.dummy_wobble = wobble_ticks;
     self.dummy_side = side;
-    self.hit_stop = hit_stop_ticks;
-    self.shake = shake_ticks;
-    self.burst(.{ d[0] + 8, d[1] + 14 }, .straw);
+    self.impact_by(damage, false);
+    self.spray(.{ d[0] + 8, d[1] + 14 }, .straw, 4 + 2 * @as(usize, damage), 1);
     self.sounds.insert(.thwack);
     self.pan.set(.thwack, sfx.pan_of(d[0] + 8 - self.ear()[0]));
 }
 
-// robot i takes `damage` from a hit coming from `from`: sparks, a clank or its power down
-fn hit_robot(self: *Game, i: usize, damage: u8, from: [2]f32) void {
+// robot i takes `damage` from a hit coming from `from`: sparks and oil, `sound` (by what
+// hit it); going down it bursts into scrap with its power down
+fn hit_robot(self: *Game, i: usize, damage: u8, from: [2]f32, sound: sfx.Sfx) void {
     const m = self.robots.middle(i);
     const down = self.robots.hit(i, from, damage);
+    self.impact_by(damage, down);
     self.burst(m, .spark);
-    self.hit_stop = hit_stop_ticks;
-    self.shake = shake_ticks;
-    const snd: sfx.Sfx = if (down) .robot_down else .clank;
+    self.spray(m, .oil, 2 + @as(usize, damage), 0.8);
+    const snd: sfx.Sfx = if (down) .robot_down else sound;
     self.sounds.insert(snd);
     self.pan.set(snd, sfx.pan_of(m[0] - self.ear()[0]));
-    if (down and i % 2 == 0) self.drop(.{ m[0] - 8, m[1] - 8 }, .soda);
+    if (!down) return;
+    self.spray(m, .scrap, 8, 1.6);
+    self.spray(m, .oil, 4, 1.2);
+    self.sounds.insert(.scrap);
+    self.pan.set(.scrap, sfx.pan_of(m[0] - self.ear()[0]));
+    if (i % 2 == 0) self.drop(.{ m[0] - 8, m[1] - 8 }, .soda);
+}
+
+// the world holds and the view shakes by how hard the hit was; big hits flash
+fn impact_by(self: *Game, damage: u8, down: bool) void {
+    const more = damage -| 1;
+    const extra: u8 = if (down) down_stop else 0;
+    self.hit_stop = hit_stop_ticks + more * stop_per_hp + extra;
+    self.shake = shake_ticks + more * shake_per_hp;
+    if (down or damage >= impact_damage) self.impact = impact_ticks;
 }
 
 // object i is hit: a bush is cut, a pot breaks, a rock rings (it stays: false)
@@ -465,7 +503,7 @@ fn cast(self: *Game, c: combat.Cast) void {
             const d = facing_vec(self.player.dir);
             const at = [2]f32{ mid[0] + d[0] * bolt_out, mid[1] - bolt_up + d[1] * bolt_out };
             self.bolts.spawn(at, d, s.damage);
-            self.sounds.insert(.swing);
+            self.sounds.insert(.bolt);
         },
         .nova => {
             const r = spells.nova_radius;
@@ -476,19 +514,18 @@ fn cast(self: *Game, c: combat.Cast) void {
                     return dx * dx + dy * dy < r * r;
                 }
             }.in;
-            for (0..nova_sparks) |k| {
-                const a = @as(f32, @floatFromInt(k)) * std.math.tau / nova_sparks;
-                self.burst(.{ mid[0] + @cos(a) * r * 0.6, mid[1] + @sin(a) * r * 0.6 }, .spark);
-            }
-            self.sounds.insert(.clink);
+            self.nova_at = mid;
+            self.nova_age = 0;
+            self.spray(mid, .spark, nova_sparks, 2);
+            self.sounds.insert(.nova);
             self.shake = shake_ticks;
             const b = self.dummy_body();
             if (near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, mid)) {
-                self.hit_dummy(if (b[0] + b[2] / 2 > mid[0]) 1 else -1);
+                self.hit_dummy(if (b[0] + b[2] / 2 > mid[0]) 1 else -1, s.damage);
             }
             for (0..self.robots.n) |i| {
                 if (self.robots.alive(i) and near(self.robots.middle(i), mid)) {
-                    self.hit_robot(i, s.damage, mid);
+                    self.hit_robot(i, s.damage, mid, .clank);
                 }
             }
             for (self.world.obj_pos, 0..) |p, i| {
@@ -512,17 +549,23 @@ fn bolt_hits(self: *Game, i: usize) bool {
     const box = self.bolts.box(i);
     const at = self.bolts.pos[i];
     const back = [2]f32{ at[0] - self.bolts.vel[i][0], at[1] - self.bolts.vel[i][1] };
-    if (world_mod.first_solid_in(&self.solid, box) != null) {
-        self.burst(at, .spark);
-        return true;
-    }
+    const hit = self.bolt_target(i, box, back);
+    if (!hit) return false;
+    self.burst(at, .spark);
+    self.sounds.insert(.bolt_hit);
+    self.pan.set(.bolt_hit, sfx.pan_of(at[0] - self.ear()[0]));
+    return true;
+}
+
+fn bolt_target(self: *Game, i: usize, box: [4]f32, back: [2]f32) bool {
+    if (world_mod.first_solid_in(&self.solid, box) != null) return true;
     if (overlap(box, self.dummy_body())) {
-        self.hit_dummy(if (self.bolts.vel[i][0] < 0) -1 else 1);
+        self.hit_dummy(if (self.bolts.vel[i][0] < 0) -1 else 1, self.bolts.damage[i]);
         return true;
     }
     for (0..self.robots.n) |r| {
         if (!self.robots.alive(r) or !overlap(box, self.robots.body_of(r))) continue;
-        self.hit_robot(r, self.bolts.damage[i], back);
+        self.hit_robot(r, self.bolts.damage[i], back, .bolt_hit);
         return true;
     }
     for (self.world.obj_pos, 0..) |p, o| {
@@ -633,12 +676,18 @@ fn fly(self: *Game) void {
 }
 
 fn burst(self: *Game, at: [2]f32, kind: BitKind) void {
-    for (0..6) |k| {
+    self.spray(at, kind, 6, 1);
+}
+
+// `n` bits flying out around `at`, `speed` times the usual push
+fn spray(self: *Game, at: [2]f32, kind: BitKind, n: usize, speed: f32) void {
+    const count: f32 = @floatFromInt(n);
+    for (0..n) |k| {
         const turn: f32 = @floatFromInt(self.tick % 7);
-        const a = @as(f32, @floatFromInt(k)) * std.math.tau / 6 + turn;
+        const a = @as(f32, @floatFromInt(k)) * std.math.tau / count + turn;
         self.bits[self.next_bit] = .{
             .pos = at,
-            .vel = .{ @cos(a) * 0.9, @sin(a) * 0.5 },
+            .vel = .{ @cos(a) * 0.9 * speed, @sin(a) * 0.5 * speed },
             .z = 4,
             .vz = 1.2,
             .ticks = bit_ticks,
@@ -838,11 +887,12 @@ fn machines(self: *Game) void {
             self.robots.parried(i, self.ear());
             // a clean parry ends at once: the riposte can follow
             self.player.set_mode(.idle);
-            self.burst(m, .spark);
-            self.sounds.insert(.clink);
-            self.pan.set(.clink, sfx.pan_of(m[0] - me[0]));
+            self.spray(m, .spark, 10, 1.4);
+            self.sounds.insert(.parry);
+            self.pan.set(.parry, sfx.pan_of(m[0] - me[0]));
             self.hit_stop = parry_stop_ticks;
             self.shake = shake_ticks;
+            self.impact = impact_ticks;
             continue;
         }
         if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
@@ -1566,4 +1616,77 @@ test "hit during a greatsword swing: hearts lost, the swing goes on; swaps keep 
     try t.expect(g.player.mode == .attack and !g.player.flinching());
     g.hurt(max_health, .{ 0, 0 });
     try t.expectEqual(Player.Weapon.great, g.player.weapon);
+}
+
+test "juice: harder hits hold longer and flash; a robot going down bursts into scrap" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    _ = robot_target(&g, 20);
+    g.robots.hp[0] = 100;
+    g.hit_robot(0, 1, .{ 0, 0 }, .clank);
+    const light_stop = g.hit_stop;
+    try t.expect(g.impact == 0 and g.sounds.contains(.clank));
+    g.hit_robot(0, 3, .{ 0, 0 }, .clank_heavy);
+    try t.expect(g.hit_stop > light_stop and g.impact == impact_ticks);
+    try t.expect(g.sounds.contains(.clank_heavy));
+    var oil: usize = 0;
+    for (g.bits) |b| oil += @intFromBool(b.kind == .oil and b.ticks > 0);
+    try t.expect(oil > 0);
+    g.robots.hp[0] = 1;
+    g.impact = 0;
+    g.hit_robot(0, 1, .{ 0, 0 }, .clank);
+    try t.expect(!g.robots.alive(0) and g.impact == impact_ticks);
+    try t.expect(g.sounds.contains(.robot_down) and g.sounds.contains(.scrap));
+    var scrap: usize = 0;
+    for (g.bits) |b| scrap += @intFromBool(b.kind == .scrap and b.ticks > 0);
+    try t.expect(scrap >= 6);
+}
+
+test "juice: each weapon swings and hits robots with its own sound" {
+    const t = std.testing;
+    const want = [_][3]sfx.Sfx{
+        .{ .swing, .clank, .clank },
+        .{ .swing_great, .clank_heavy, .clank_heavy },
+        .{ .swing_saber, .sizzle_hit, .sizzle_hit },
+    };
+    for (std.enums.values(Player.Weapon), want) |w, snd| {
+        var g = Game.init(&world_mod.overworld);
+        _ = robot_target(&g, 22);
+        g.robots.hp[0] = 100;
+        g.player.weapon = w;
+        g.step(press(.attack));
+        try t.expect(g.sounds.contains(snd[0]));
+        var heard = false;
+        for (0..40) |_| {
+            g.step(.empty);
+            heard = heard or g.sounds.contains(snd[1]);
+        }
+        try t.expect(heard);
+    }
+}
+
+test "juice: a parry clangs and flashes, a bolt bursts where it lands, the nova rings" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    until_lunge(&g);
+    g.step(press(.parry));
+    var flashed = false;
+    var clang = false;
+    for (0..20) |_| {
+        g.step(.empty);
+        flashed = flashed or g.impact > 0;
+        clang = clang or g.sounds.contains(.parry);
+        if (g.robots.open(0)) break;
+    }
+    try t.expect(flashed and clang);
+    var b = Game.init(&world_mod.overworld);
+    b.step(press(.spell));
+    var popped = false;
+    for (0..80) |_| {
+        b.step(.empty);
+        popped = popped or b.sounds.contains(.bolt_hit);
+    }
+    try t.expect(popped and b.bolts.n == 0);
+    b.cast(.nova);
+    try t.expect(b.nova_age == 0 and b.sounds.contains(.nova));
 }

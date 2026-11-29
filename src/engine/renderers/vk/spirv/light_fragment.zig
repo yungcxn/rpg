@@ -54,6 +54,10 @@ const lit_extra_min = 0.02;
 const warm_max = 0.5;
 // 4x4 bayer thresholds 0..15, 4 bits each, rows 0-1 and 2-3
 const bayer4 = [2]u32{ 0x6E4C_A280, 0x5D7F_91B3 };
+// impact frames: pixels brighter than this show in snow, the rest in ink (palette indices)
+const impact_split = 0.32;
+const impact_light = 15;
+const impact_dark = 1;
 // light level (luma, capped at 1: light only matters against darkness) to ramp steps
 const ramp_keep_at = 0.75;
 const ramp_down1_at = 0.45;
@@ -340,6 +344,10 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             lit = fogged(lit, steps, p, fc);
             rgb = rgb_of(pc.palette[lit]);
         }
+    }
+    if (pc.flags & L.flag_impact != 0) {
+        const bright = luma(rgb) > impact_split;
+        rgb = rgb_of(pc.palette[if (bright) impact_light else impact_dark]);
     }
     out_color.* = .{ rgb[0], rgb[1], rgb[2], 1.0 };
 }
