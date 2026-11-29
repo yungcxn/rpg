@@ -27,6 +27,18 @@ Researched 2026-11-28 (subagent, sources below). Techniques only, no assets copi
 | text blip [est] | pulse 12.5/25% | base +-2 semitones | 20-40 ms | every 2nd-3rd letter |
 | menu open/close [est] | pulse | a fifth up / down | 30 + 60 ms | |
 
+## cicadas (own design, 2026-11-29; anime summer palette)
+
+- min-min: 5 rising "min" (pulse 12.5%, 3300->3900 hz, 0.2 s, tremolo 45 hz depth 0.7) over
+  a faint hum, then a falling "meee" (3900->3000 hz, 1.1 s, tremolo 35 hz).
+- abura: high clock noise (13 khz, soft 0.5) swelling, holding, fading, tremolo 25 hz.
+- higurashi: 12 "kana" notes (pulse 25%, 4700->4300 hz each, 70 hz tremolo), the run falling
+  60 hz per note, slowing and fading. dawn and dusk.
+- tremolo = a segment cut into half period pieces whose volume ramps full <-> 1 - depth
+  (`sfx.tremolo`): the tymbal buzz without a new synth feature.
+- choruses (`ambience.cicada`): a 30 s window holds one by 45% chance, 2-5 calls 160 ticks
+  apart, the rest quiet: waves, not a drone.
+
 ## snes (s-dsp, snes.nesdev wiki cc0) and gba (gbatek)
 
 - snes: 8 voices, 32 khz, gaussian interpolation (soft highs), echo in 16 ms steps up to

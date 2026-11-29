@@ -71,3 +71,13 @@ why:
 - cliff faces skip their own block (same feet row) like sprite fronts skip their own
   shadow: otherwise every south face is dark all day (the sun's shadow always points south)
 - blocks at runtime: deriving them at comptime ran for minutes
+
+## 2026-11-29 cicadas
+done:
+- three chip cicada calls in `sfx.zig` (min-min, abura, higurashi), tremolo from volume
+  ramped pieces (`sfx.tremolo`), recipes in kb/sfx-design.md
+- `ambience.cicada`: choruses per 30 s window (45%), 2-5 calls, min-min/abura 8-16.5 h,
+  higurashi at dawn and dusk, none at night; tests for choruses, quiet stretches, no
+  overlap, call length, no silence inside a call (the abura swell first started at 0)
+why:
+- the user wants cicadas in waves, not constant, like summer in japanese anime
