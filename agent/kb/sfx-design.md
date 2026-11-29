@@ -69,3 +69,17 @@ Researched 2026-11-28 (subagent, sources below). Techniques only, no assets copi
 Sources: raw.githubusercontent.com/chr15m/jsfxr/master/sfxr.js, drpetter.se/project_sfxr,
 github.com/ttencate/jfxr, problemkaputt.de/gbatek.htm, snes.nesdev.org/wiki/S-DSP_registers,
 snes.nesdev.org/wiki/DSP_envelopes, kenney.nl/support.
+
+## combat (own design, 2026-11-29)
+
+- heavy clank: noise 40 ms 4 khz then pulse 25% 520->480 hz 0.24 s, detune 40 cents (the
+  rusty clank an octave lower and longer); sizzle hit: noise 13->7 khz 0.1 s over a pulse
+  300->180 hz.
+- swings: great = the rusty whoosh slower (1.5->5->1.2 khz noise) over a triangle
+  400->300 hz; saber = pulse 50% 230->170 hz, detune 30, vibrato 35 hz 3 % (the hum) plus
+  a 60 ms 9 khz noise sizzle.
+- bolt zap pulse 12.5% 1800->600 hz 0.12 s; bolt pop noise 8->2 khz + triangle
+  600->200 hz; nova triangle 160->50 hz 0.25 s + noise 3 khz->400 hz 0.3 s.
+- parry clang: a 15 ms 12 khz tick, pulse 12.5% 1600 hz ringing 0.35 s with a slight
+  vibrato, pulse 25% 2400 hz (a fifth over) under it; scrap: 3 noise ticks falling in
+  pitch and volume with gaps.

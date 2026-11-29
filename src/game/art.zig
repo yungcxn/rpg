@@ -396,6 +396,13 @@ pub const robot = struct {
 };
 // a spark off the blade on stone, shining in the dark
 pub const spark = glowing(cell(4, 42));
+// robot innards flying off a hit: a glossy oil drop, a piece of blue shell
+pub const oil = cell(14, 42);
+pub const scrap = cell(15, 42);
+// a spell bolt (2 frames of a shimmering orb) and the nova's ring growing (3x3, 3 frames,
+// centered on the caster's middle)
+pub const bolt = [2]u32{ glowing(cell(16, 42)), glowing(cell(17, 42)) };
+pub const nova = [3]u32{ glowing(cell(11, 45)), glowing(cell(14, 45)), glowing(cell(17, 45)) };
 
 pub const things = struct {
     pub const sign = cell(0, 50);

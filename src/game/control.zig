@@ -13,7 +13,8 @@
 //                         the day's own
 //   give <item> [n]       put an item into the inventory (lantern apple), key items in hand
 //   stress <sprites> <lights>  extra render load spread over the view (perf tests)
-//   fx <shadows|normals|sun|clouds|wind> <on|off>  switch a light effect, for comparing frames
+//   fx <shadows|normals|sun|clouds|wind|impact> <on|off>  switch an effect, for comparing
+//                         frames
 //   probe                 stats of the next rendered frame (live game only): palette %,
 //                         brightness overall, center, sides, % changed, center change
 //                         since the last probe, gpu ms
@@ -50,6 +51,8 @@ pub const Fx = struct {
     sun: bool = true,
     clouds: bool = true,
     wind: bool = true,
+    // impact frames on big hits (off for photosensitive players and frame tests)
+    impact: bool = true,
 };
 
 pub const Control = struct {
@@ -192,7 +195,7 @@ pub const Control = struct {
                 @field(self.fx, name) = on;
                 return "ok";
             };
-            return "err fx shadows normals sun clouds wind";
+            return "err fx shadows normals sun clouds wind impact";
         }
         if (eql(cmd, "probe")) {
             self.probe_pending = true;

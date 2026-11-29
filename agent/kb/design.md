@@ -133,3 +133,16 @@ give (the user asked for that, 2026-11-28).
   window weaves back to the blade; mana starts full (100), bolt 20, nova 40, 10 per robot
   hp a blade takes (the dummy counts 1); the greatsword is armored while its blade comes
   (a hit costs hearts, not the swing); saber +1 robot hp per hit.
+
+## juice (agent choices on the user's direction "rich but readable", 2026-11-29)
+
+- hit stop and shake grow with the hp a hit takes (3 ticks + 1 per hp more, shake 6 + 2);
+  a robot going down holds 3 ticks more.
+- impact frames: 2 ticks of the whole frame in ink and snow (split by brightness) on hits
+  of 3+ hp, a robot going down and a parry; `fx impact off` switches them off (also for
+  photosensitive players, a settings toggle once there is a menu).
+- robots bleed oil drops on every hit, burst into blue scrap and oil going down (with a
+  scrap rattle after the power down).
+- sounds per weapon: swings (rusty, great lower and slower, saber a buzzing hum), robot
+  hits (clank, heavy clank, sizzle); spells: bolt zap, bolt fizz pop where it lands, nova
+  whomp; parry a ringing clang a fifth over; the nova shows a growing ring.
