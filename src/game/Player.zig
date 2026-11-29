@@ -1,6 +1,8 @@
-// the player: movement modes, facing, tile collision and animation frame choice.
+// the player: movement modes, facing, tile collision, the moves of `combat.zig` (one
+// buffered press, chains, cancels, the charge), animation frame choice.
 const std = @import("std");
 const art = @import("art.zig");
+const combat = @import("combat.zig");
 const world_mod = @import("world.zig");
 const Solid = world_mod.Solid;
 
@@ -9,6 +11,8 @@ const Dir = art.Dir;
 const tile_px = art.tile_px;
 
 pub const Mode = enum { idle, walk, run, roll, attack };
+pub const Move = combat.Move;
+const Press = combat.Press;
 
 // speeds in pixels per tick at 60 ticks per second
 pub const walk_speed = 1.0;
@@ -16,16 +20,6 @@ pub const run_speed = 1.75;
 pub const roll_speed = 2.5;
 pub const roll_ticks: u32 = @as(u32, art.player.roll.get(.down).frames) * roll_frame_ticks;
 const roll_frame_ticks = 3;
-// a sword swing: wind up, the blade out (it hits), recover; committed once started. the
-// player leans a little into the swing while the blade is out
-pub const swing_windup = 5;
-pub const swing_active = 6;
-pub const swing_recover = 10;
-pub const swing_ticks = swing_windup + swing_active + swing_recover;
-const swing_step = 0.5;
-// how far the blade reaches past the feet box, and how wide its sweep is
-const sword_reach = 18;
-const sword_sweep = 26;
 // the roll is invulnerable in its middle (dodging through harm)
 const i_frames_from = 3;
 const i_frames_to = 20;
@@ -44,11 +38,16 @@ pub const Input = struct {
     x: i2 = 0,
     y: i2 = 0,
     run: bool = false,
-    roll: bool = false,
+    // a new press this tick (it waits in the buffer until its move can start)
+    press: Press = .none,
+    // the light attack key is down (holding it charges)
+    attack_held: bool = false,
     // in shallow water: slower
     wade: bool = false,
-    // start a sword swing
-    attack: bool = false,
+    // the stamina bar is empty: nothing that costs it starts
+    tired: bool = false,
+    // a parried robot stands in reach in front: a light attack is a riposte
+    riposte_ok: bool = false,
 };
 
 const wade_factor = 0.55;
@@ -69,6 +68,20 @@ knock: [2]f32 = .{ 0, 0 },
 hop: u8 = 0,
 hop_from: f32 = 0,
 hop_to: f32 = 0,
+// the move while `mode == .attack`
+move: Move = .light1,
+// the last press and how many ticks it has waited
+buffered: Press = .none,
+buffer_age: u8 = 0,
+// the light key has stayed down since this move started; the light the charge came from
+hold: bool = false,
+charge_from: Move = .light1,
+// ticks since a roll ended, ticks of running in a row
+since_roll: u16 = std.math.maxInt(u16),
+running: u16 = 0,
+// what this tick started and the stamina it costs (read by the game)
+started: ?Move = null,
+spend: f32 = 0,
 
 pub fn init(pos: [2]f32) Player {
     return .{ .pos = pos, .prev_pos = pos };
@@ -85,6 +98,8 @@ const flash_knock = 2.0;
 
 pub fn update(self: *Player, in_raw: Input, solid: *const Solid) void {
     self.prev_pos = self.pos;
+    self.started = null;
+    self.spend = 0;
     if (self.hop > 0) {
         self.hop -= 1;
         const t = 1 - @as(f32, @floatFromInt(self.hop)) / hop_ticks;
@@ -93,52 +108,156 @@ pub fn update(self: *Player, in_raw: Input, solid: *const Solid) void {
     }
     var in = in_raw;
     if (@abs(self.knock[0]) + @abs(self.knock[1]) > 0.05) {
-        self.move(self.knock, solid);
+        self.move_by(self.knock, solid);
         if (@abs(self.knock[0]) + @abs(self.knock[1]) > knock_control) in = .{};
         self.knock = .{ self.knock[0] * knock_fade, self.knock[1] * knock_fade };
     }
-    if (self.mode == .roll) {
-        self.move(self.roll_vel, solid);
-        self.mode_ticks += 1;
-        if (self.mode_ticks >= roll_ticks) self.set_mode(.idle);
-        return;
+    self.remember(in.press);
+    if (!in.attack_held) self.hold = false;
+    self.since_roll +|= 1;
+    switch (self.mode) {
+        .roll => {
+            self.move_by(self.roll_vel, solid);
+            self.mode_ticks += 1;
+            if (self.mode_ticks < roll_ticks) return;
+            self.set_mode(.idle);
+            self.since_roll = 0;
+        },
+        .attack => if (self.attack_tick(in, solid)) return,
+        else => {},
     }
-    if (self.mode == .attack) {
-        if (self.swing_out()) {
-            const ahead = direction(0, 0, self.dir);
-            self.move(.{ ahead[0] * swing_step, ahead[1] * swing_step }, solid);
-        }
-        self.mode_ticks += 1;
-        if (self.mode_ticks >= swing_ticks) self.set_mode(.idle);
-        return;
-    }
+    self.free(in, solid);
+}
 
+fn remember(self: *Player, press: Press) void {
+    if (press != .none) {
+        self.buffered = press;
+        self.buffer_age = 0;
+        return;
+    }
+    self.buffer_age +|= 1;
+    if (self.buffer_age > combat.buffer_ticks) self.buffered = .none;
+}
+
+// one tick of a move; false once it is over (the player is free again this tick)
+fn attack_tick(self: *Player, in: Input, solid: *const Solid) bool {
+    if (self.move == .charge) return self.charging(in);
+    const s = self.spec();
+    // a light attack still held when its wind up ends turns into the charge
+    if (is_light(self.move) and self.hold and self.mode_ticks == s.windup) {
+        self.charge_from = self.move;
+        self.move = .charge;
+        return true;
+    }
+    if (s.out(self.mode_ticks)) {
+        const ahead = direction(0, 0, self.dir);
+        self.move_by(.{ ahead[0] * s.step, ahead[1] * s.step }, solid);
+    }
+    const t = self.mode_ticks;
+    const next: ?Move = switch (self.buffered) {
+        .light => if (t >= s.chain_from) s.chain else null,
+        .heavy => if (t >= s.chain_from) .heavy else null,
+        .roll, .parry => if (t >= s.cancel_from) self.pick(in) else null,
+        .none => null,
+    };
+    if (next != null or (self.buffered == .roll and t >= s.cancel_from)) {
+        if (self.begin(in, next, solid)) return true;
+    }
+    self.mode_ticks += 1;
+    if (self.mode_ticks < s.total()) return true;
+    self.set_mode(.idle);
+    return false;
+}
+
+// the charge stance: let go and the blade comes out, how hard by how long it was held
+fn charging(self: *Player, in: Input) bool {
+    self.mode_ticks += 1;
+    if (in.attack_held and self.mode_ticks < combat.charge_max) return true;
+    const held = self.mode_ticks;
+    const into: Move = if (held < combat.charge_min)
+        self.charge_from
+    else if (held < combat.charge_full) .heavy else .charged;
+    self.move = into;
+    self.mode_ticks = combat.moves.get(into).windup;
+    if (into != self.charge_from) {
+        self.started = into;
+        const paid = combat.moves.get(self.charge_from).stamina;
+        self.spend = @max(0, combat.moves.get(into).stamina - paid);
+    }
+    return true;
+}
+
+// idle, walking or running: a waiting press starts its move, else move by the input
+fn free(self: *Player, in: Input, solid: *const Solid) void {
     const moving = in.x != 0 or in.y != 0;
     if (moving) self.dir = facing(self.dir, in.x, in.y);
+    if (self.buffered != .none and self.begin(in, self.pick(in), solid)) return;
+
     const dir = direction(in.x, in.y, self.dir);
-
-    if (in.attack) {
-        self.set_mode(.attack);
-        self.mode_ticks = 0;
-        return;
-    }
-
-    if (in.roll) {
-        self.set_mode(.roll);
-        self.roll_vel = .{ dir[0] * roll_speed, dir[1] * roll_speed };
-        self.move(self.roll_vel, solid);
-        self.mode_ticks = 1;
-        return;
-    }
-
     const next: Mode = if (!moving) .idle else if (in.run) .run else .walk;
+    self.running = if (next == .run) self.running +| 1 else 0;
     self.set_mode(next);
     self.mode_ticks += 1;
     if (moving) {
         const base: f32 = if (next == .run) run_speed else walk_speed;
         const speed = if (in.wade) base * wade_factor else base;
-        self.move(.{ dir[0] * speed, dir[1] * speed }, solid);
+        self.move_by(.{ dir[0] * speed, dir[1] * speed }, solid);
     }
+}
+
+// the move a waiting press starts from a free stance (null: a roll)
+fn pick(self: *const Player, in: Input) ?Move {
+    return switch (self.buffered) {
+        .light => if (in.riposte_ok)
+            .riposte
+        else if (self.since_roll <= combat.roll_attack_grace)
+            .roll_attack
+        else if (self.mode == .run and self.running >= combat.sprint_min)
+            .sprint_attack
+        else
+            .light1,
+        .heavy => .heavy,
+        .parry => .parry,
+        .roll, .none => null,
+    };
+}
+
+// starts the waiting press as `m` (null: a roll); false when the bar is empty
+fn begin(self: *Player, in: Input, m: ?Move, solid: *const Solid) bool {
+    const press = self.buffered;
+    if (press == .none) return false;
+    const light = press == .light;
+    // a riposte costs nothing, so it goes even on an empty bar
+    const chosen = if (light and in.riposte_ok) Move.riposte else m;
+    const cost = if (chosen) |c| combat.moves.get(c).stamina else 1;
+    if (in.tired and cost > 0) {
+        self.buffered = .none;
+        return false;
+    }
+    self.buffered = .none;
+    const c = chosen orelse {
+        self.set_mode(.roll);
+        const dir = direction(in.x, in.y, self.dir);
+        self.roll_vel = .{ dir[0] * roll_speed, dir[1] * roll_speed };
+        self.move_by(self.roll_vel, solid);
+        self.mode_ticks = 1;
+        return true;
+    };
+    self.set_mode(.attack);
+    self.mode_ticks = 0;
+    self.move = c;
+    self.hold = light and in.attack_held;
+    self.started = c;
+    self.spend = cost;
+    return true;
+}
+
+fn is_light(m: Move) bool {
+    return m == .light1 or m == .light2 or m == .light3;
+}
+
+pub fn spec(self: *const Player) combat.Spec {
+    return combat.moves.get(self.move);
 }
 
 // walk and run share the move animation, so switching between them keeps the frame going
@@ -178,7 +297,7 @@ fn facing(current: Dir, x: i2, y: i2) Dir {
     return h orelse v.?;
 }
 
-fn move(self: *Player, vel: [2]f32, solid: *const Solid) void {
+fn move_by(self: *Player, vel: [2]f32, solid: *const Solid) void {
     inline for (0..2) |axis| {
         if (vel[axis] != 0) {
             self.pos[axis] += vel[axis];
@@ -218,47 +337,50 @@ pub fn strip(self: *const Player) art.Strip {
     };
 }
 
-// the blade is out (it hits) for the middle ticks of a swing
+// the blade is out (it hits) for the active ticks of a move that has one
 pub fn swing_out(self: *const Player) bool {
-    return self.mode == .attack and self.mode_ticks >= swing_windup and
-        self.mode_ticks < swing_windup + swing_active;
+    const s = self.spec();
+    return self.mode == .attack and s.damage > 0 and s.out(self.mode_ticks);
 }
 
 // what the blade sweeps while it is out, world px x, y, w, h; null otherwise
 pub fn sword_box(self: *const Player) ?[4]f32 {
     if (!self.swing_out()) return null;
+    return self.reach_box(self.spec());
+}
+
+// what move `s` would sweep from where the player stands, world px x, y, w, h
+pub fn reach_box(self: *const Player, s: combat.Spec) [4]f32 {
     const f = self.feet();
     const mid = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
-    const half = sword_sweep / 2;
+    const half = s.sweep / 2;
     return switch (self.dir) {
-        .right => .{ f[0] + f[2], mid[1] - half - 6, sword_reach, sword_sweep },
-        .left => .{ f[0] - sword_reach, mid[1] - half - 6, sword_reach, sword_sweep },
-        .down => .{ mid[0] - half, f[1] + f[3], sword_sweep, sword_reach },
-        .up => .{ mid[0] - half, f[1] - sword_reach - 8, sword_sweep, sword_reach },
+        .right => .{ f[0] + f[2], mid[1] - half - 6, s.reach, s.sweep },
+        .left => .{ f[0] - s.reach, mid[1] - half - 6, s.reach, s.sweep },
+        .down => .{ mid[0] - half, f[1] + f[3], s.sweep, s.reach },
+        .up => .{ mid[0] - half, f[1] - s.reach - 8, s.sweep, s.reach },
     };
 }
 
-// harm passes through the middle of a roll
+// the parry window is open
+pub fn parrying(self: *const Player) bool {
+    return self.mode == .attack and self.move == .parry and self.spec().out(self.mode_ticks);
+}
+
+// harm passes through the middle of a roll and through a riposte
 pub fn invulnerable(self: *const Player) bool {
+    if (self.mode == .attack) return self.spec().invulnerable;
     return self.mode == .roll and self.mode_ticks >= i_frames_from and
         self.mode_ticks < i_frames_to;
 }
 
-// a swing in phases: wind up, slash (first half of the blade out), contact (second half),
-// follow through, recover; the sword overlay shows one frame per phase. the lunge body
-// holds through contact, then eases back
-pub const swing_phases = 5;
-const follow_ticks = 5;
-const swing_body = [swing_phases]u32{ 0, 1, 1, 2, 3 };
+// the swing frame now; shortcut: every move shows the rusty sword swing (the charge and the
+// parry hold its wind up) until their own frames are drawn
+const swing_body = [combat.phases]u32{ 0, 1, 1, 2, 3 };
 
-pub fn swing_phase(ticks: u32) u32 {
-    const slash_end = swing_windup + swing_active / 2;
-    const out_end = swing_windup + swing_active;
-    if (ticks < swing_windup) return 0;
-    if (ticks < slash_end) return 1;
-    if (ticks < out_end) return 2;
-    if (ticks < out_end + follow_ticks) return 3;
-    return 4;
+pub fn swing_phase(self: *const Player) u32 {
+    if (self.move == .charge or self.move == .parry) return 0;
+    return combat.phase(self.spec(), self.mode_ticks);
 }
 
 pub fn frame(self: *const Player) u32 {
@@ -267,7 +389,7 @@ pub fn frame(self: *const Player) u32 {
         .walk => walk_frame_ticks,
         .run => run_frame_ticks,
         .roll => roll_frame_ticks,
-        .attack => return swing_body[swing_phase(self.mode_ticks)],
+        .attack => return swing_body[self.swing_phase()],
     };
     return (self.mode_ticks / per) % self.strip().frames;
 }
@@ -333,7 +455,7 @@ test "walk, run and diagonal speed" {
 test "roll runs its full animation, then idles" {
     const t = std.testing;
     var p = Player.init(overworld.spawn);
-    p.update(.{ .roll = true }, &overworld.solid);
+    p.update(.{ .press = .roll }, &overworld.solid);
     try t.expectEqual(Mode.roll, p.mode);
     run_ticks(&p, .{ .x = -1 }, roll_ticks - 2);
     try t.expectEqual(Mode.roll, p.mode);
@@ -392,15 +514,142 @@ test "a hit flashes white for its first ticks, then the flinch pose shows" {
 test "a swing shows wind up, then the lunge through slash and contact, then recovers" {
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
+    const s = combat.moves.get(.light1);
+    const out_end = s.windup + s.active;
     const want = [_][2]u32{
-        .{ 0, 0 },                                          .{ swing_windup, 1 },
-        .{ swing_windup + swing_active / 2, 1 },            .{ swing_windup + swing_active, 2 },
-        .{ swing_windup + swing_active + follow_ticks, 3 }, .{ swing_ticks - 1, 3 },
+        .{ 0, 0 },       .{ s.windup, 1 },    .{ s.windup + s.active / 2, 1 },
+        .{ out_end, 2 }, .{ out_end + 5, 3 }, .{ s.total() - 1, 3 },
     };
     for (want) |w| {
         p.mode_ticks = w[0];
         try std.testing.expectEqual(w[1], p.frame());
     }
-    try std.testing.expectEqual(@as(u32, 1), swing_phase(swing_windup));
-    try std.testing.expectEqual(@as(u32, 4), swing_phase(swing_ticks - 1));
+}
+
+// ticks until the player is free again (or `limit`), pressing nothing
+fn until_free(p: *Player, in: Input, limit: usize) usize {
+    var n: usize = 0;
+    while (n < limit and p.mode == .attack) : (n += 1) p.update(in, &overworld.solid);
+    return n;
+}
+
+test "light chain: a press late in a swing starts the next hit, the third starts over" {
+    const t = std.testing;
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .light }, &overworld.solid);
+    try t.expectEqual(Move.light1, p.move);
+    try t.expectEqual(@as(?Move, .light1), p.started);
+    // pressed while the blade is out: it waits in the buffer for the chain window
+    const l1 = combat.moves.get(.light1);
+    run_ticks(&p, .{}, l1.windup + 1);
+    p.update(.{ .press = .light }, &overworld.solid);
+    var n: usize = 0;
+    while (p.started == null) : (n += 1) p.update(.{}, &overworld.solid);
+    try t.expectEqual(Move.light2, p.move);
+    try t.expect(p.mode_ticks == 0 and n < combat.buffer_ticks);
+    for ([_]Move{ .light3, .light1 }) |want| {
+        const s = p.spec();
+        while (p.mode_ticks < s.chain_from) p.update(.{}, &overworld.solid);
+        p.update(.{ .press = .light }, &overworld.solid);
+        try t.expectEqual(want, p.move);
+    }
+}
+
+test "a press too early is gone by the time the move could take it" {
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .light }, &overworld.solid);
+    p.update(.{ .press = .light }, &overworld.solid);
+    const used = until_free(&p, .{}, 200);
+    try std.testing.expectEqual(Move.light1, p.move);
+    try std.testing.expectEqual(@as(usize, combat.moves.get(.light1).total() - 1), used);
+}
+
+test "a roll cuts a swing only late in its recovery, a parry recovers in full" {
+    const t = std.testing;
+    const l1 = combat.moves.get(.light1);
+    // pressed right after the blade: it waits for the cancel point
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .light }, &overworld.solid);
+    run_ticks(&p, .{}, l1.windup + l1.active);
+    p.update(.{ .press = .roll }, &overworld.solid);
+    while (p.mode == .attack) p.update(.{}, &overworld.solid);
+    try t.expectEqual(Mode.roll, p.mode);
+    // pressed while the blade is out, it is gone before then
+    p = Player.init(overworld.spawn);
+    p.update(.{ .press = .light }, &overworld.solid);
+    p.update(.{ .press = .roll }, &overworld.solid);
+    _ = until_free(&p, .{}, 200);
+    try t.expect(p.mode != .roll);
+    p = Player.init(overworld.spawn);
+    p.update(.{ .press = .parry }, &overworld.solid);
+    try t.expect(p.parrying() or p.mode_ticks == 0);
+    p.update(.{ .press = .roll }, &overworld.solid);
+    const used = until_free(&p, .{}, 200);
+    try t.expectEqual(@as(usize, combat.moves.get(.parry).total() - 1), used);
+}
+
+test "holding light: a short hold slashes, longer a heavy, long a charged swing" {
+    const t = std.testing;
+    const cases = [_]struct { hold: u32, want: Move }{
+        .{ .hold = combat.charge_min - 2, .want = .light1 },
+        .{ .hold = combat.charge_min + 4, .want = .heavy },
+        .{ .hold = combat.charge_full + 4, .want = .charged },
+    };
+    for (cases) |c| {
+        var p = Player.init(overworld.spawn);
+        p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
+        var k: u32 = 1;
+        while (k < c.hold) : (k += 1) p.update(.{ .attack_held = true }, &overworld.solid);
+        try t.expect(p.move == .charge or p.mode_ticks < combat.moves.get(.light1).windup);
+        p.update(.{}, &overworld.solid);
+        try t.expectEqual(c.want, p.move);
+        // the blade comes out at once, the charge already was the wind up
+        try t.expectEqual(@as(u32, combat.moves.get(c.want).windup), p.mode_ticks);
+        const paid = combat.moves.get(.light1).stamina;
+        const extra = combat.moves.get(c.want).stamina - paid;
+        try t.expectEqual(if (c.want == .light1) @as(f32, 0) else extra, p.spend);
+    }
+    // a tap never charges
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
+    _ = until_free(&p, .{}, 200);
+    try t.expectEqual(Move.light1, p.move);
+}
+
+test "the heavy key swings at once, the charged swing goes off by itself" {
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .heavy }, &overworld.solid);
+    try std.testing.expectEqual(Move.heavy, p.move);
+    p = Player.init(overworld.spawn);
+    p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
+    run_ticks(&p, .{ .attack_held = true }, combat.charge_max + 2);
+    try std.testing.expectEqual(Move.charged, p.move);
+}
+
+test "a light attack right after a roll is a roll attack, after a sprint a sprint attack" {
+    const t = std.testing;
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .roll }, &overworld.solid);
+    run_ticks(&p, .{}, roll_ticks - 4);
+    p.update(.{ .press = .light }, &overworld.solid);
+    while (p.mode == .roll) p.update(.{}, &overworld.solid);
+    try t.expectEqual(Move.roll_attack, p.move);
+    p = Player.init(overworld.spawn);
+    run_ticks(&p, .{ .x = 1, .run = true }, combat.sprint_min + 1);
+    p.update(.{ .x = 1, .run = true, .press = .light }, &overworld.solid);
+    try t.expectEqual(Move.sprint_attack, p.move);
+    p = Player.init(overworld.spawn);
+    run_ticks(&p, .{ .x = 1 }, combat.sprint_min + 1);
+    p.update(.{ .x = 1, .press = .light }, &overworld.solid);
+    try t.expectEqual(Move.light1, p.move);
+}
+
+test "a riposte goes on an empty bar and cannot be hurt; other moves need stamina" {
+    const t = std.testing;
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .light, .tired = true }, &overworld.solid);
+    try t.expect(p.mode != .attack and p.buffered == .none);
+    p.update(.{ .press = .light, .tired = true, .riposte_ok = true }, &overworld.solid);
+    try t.expectEqual(Move.riposte, p.move);
+    try t.expect(p.invulnerable() and p.spend == 0);
 }

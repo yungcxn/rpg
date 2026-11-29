@@ -11,6 +11,7 @@ const sfx = @import("sfx.zig");
 const ambience = @import("ambience.zig");
 const weather_mod = @import("weather.zig");
 const robots_mod = @import("robots.zig");
+const combat = @import("combat.zig");
 
 const Game = @This();
 
@@ -29,8 +30,9 @@ const clink_stop_ticks = 2;
 const shake_ticks = 6;
 const wobble_ticks = 18;
 pub const max_stamina = 100.0;
-const swing_cost = 20.0;
 const roll_cost = 25.0;
+// a parried lunge: the world holds a little longer than for a hit
+const parry_stop_ticks = 5;
 // ticks after a spend before stamina comes back, and how fast it does
 const stamina_rest_ticks = 40;
 const stamina_regen = 1.2;
@@ -208,8 +210,8 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .x = axis(actions, .left, .right),
         .y = axis(actions, .up, .down),
         .run = actions.contains(.run),
-        .roll = actions.contains(.roll) and !self.prev.contains(.roll),
-        .attack = actions.contains(.attack) and !self.prev.contains(.attack),
+        .press = self.pressed(actions),
+        .attack_held = actions.contains(.attack),
     };
     self.prev = actions;
     self.sounds = .empty;
@@ -268,21 +270,15 @@ pub fn step(self: *Game, actions: input.Actions) void {
     }
     // carrying: no rolling or swinging; an empty bar starts nothing; shallow water slows;
     // walking south off a ledge hops down
-    if (self.carry != null) {
-        in.roll = false;
-        in.attack = false;
-    }
-    if (self.stamina <= 0) {
-        // a huff: the player wanted to, the bar is empty
-        if (in.roll or in.attack) self.sounds.insert(.tired);
-        in.roll = false;
-        in.attack = false;
-    }
+    if (self.carry != null) in.press = .none;
+    in.tired = self.stamina <= 0;
+    in.riposte_ok = self.riposte_target() != null;
+    // a huff: the player wanted to, the bar is empty
+    if (in.tired and in.press != .none and !in.riposte_ok) self.sounds.insert(.tired);
     const fe = self.player.feet();
     in.wade = self.world.shallow[tile_index(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
     if (in.y > 0 and self.player.hop == 0 and self.player.mode != .roll) self.ledge_hop();
     const was_rolling = self.player.mode == .roll;
-    const was_swinging = self.player.mode == .attack;
     const frame = self.player.frame();
     self.player.update(in, &self.solid);
     if (self.player.mode == .roll) self.cut_bush();
@@ -291,9 +287,9 @@ pub fn step(self: *Game, actions: input.Actions) void {
         self.sounds.insert(.roll);
         self.spend(roll_cost);
     }
-    if (self.player.mode == .attack and !was_swinging) {
-        self.sounds.insert(.swing);
-        self.spend(swing_cost);
+    if (self.player.started) |m| {
+        if (m != .parry) self.sounds.insert(.swing);
+        if (self.player.spend > 0) self.spend(self.player.spend);
         self.swing_landed = false;
         self.swing_rang = false;
         self.swing_robots = 0;
@@ -373,7 +369,7 @@ fn strike(self: *Game, box: [4]f32) void {
         if (!overlap(box, self.robots.body_of(i))) continue;
         self.swing_robots |= bit;
         const m = self.robots.middle(i);
-        const down = self.robots.hit(i, self.ear());
+        const down = self.robots.hit(i, self.ear(), self.player.spec().damage);
         self.burst(m, .spark);
         self.hit_stop = hit_stop_ticks;
         self.shake = shake_ticks;
@@ -658,8 +654,27 @@ fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     }
 }
 
+// the newest press this tick, one per tick: a roll first, then a parry, heavy, light
+fn pressed(self: *const Game, actions: input.Actions) combat.Press {
+    const order = [_]struct { input.Action, combat.Press }{
+        .{ .roll, .roll }, .{ .parry, .parry }, .{ .heavy, .heavy }, .{ .attack, .light },
+    };
+    for (order) |o| if (actions.contains(o[0]) and !self.prev.contains(o[0])) return o[1];
+    return .none;
+}
+
+// a parried robot standing where a riposte would reach
+fn riposte_target(self: *const Game) ?usize {
+    const box = self.player.reach_box(combat.moves.get(.riposte));
+    for (0..self.robots.n) |i| {
+        if (self.robots.open(i) and overlap(box, self.robots.body_of(i))) return i;
+    }
+    return null;
+}
+
 // the robots move; a lunging one that meets the player costs a full heart (not through a
-// roll's i-frames or the blink after a hurt) and stops there
+// roll's i-frames, a riposte or the blink after a hurt) and stops there. met in the parry
+// window, the lunge is turned aside: the robot stands open for a riposte
 fn machines(self: *Game) void {
     const me = self.ear();
     for (0..self.robots.n) |i| {
@@ -672,11 +687,23 @@ fn machines(self: *Game) void {
             self.sounds.insert(s);
             self.pan.set(s, sfx.pan_of(self.robots.middle(i)[0] - me[0]));
         }
-        if (!self.robots.lunging(i) or self.hurt_cool > 0 or self.player.invulnerable()) continue;
-        if (overlap(self.robots.body_of(i), self.player.feet())) {
-            self.hurt(robot_hit, self.robots.middle(i));
-            self.robots.landed(i);
+        if (!self.robots.lunging(i)) continue;
+        if (!overlap(self.robots.body_of(i), self.player.feet())) continue;
+        if (self.player.parrying()) {
+            const m = self.robots.middle(i);
+            self.robots.parried(i, self.ear());
+            // a clean parry ends at once: the riposte can follow
+            self.player.set_mode(.idle);
+            self.burst(m, .spark);
+            self.sounds.insert(.clink);
+            self.pan.set(.clink, sfx.pan_of(m[0] - me[0]));
+            self.hit_stop = parry_stop_ticks;
+            self.shake = shake_ticks;
+            continue;
         }
+        if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
+        self.hurt(robot_hit, self.robots.middle(i));
+        self.robots.landed(i);
     }
 }
 
@@ -1067,6 +1094,8 @@ test "the ground soaks up in rain and dries slowly after" {
     try t.expectEqual(@as(f32, 0), g.wetness);
 }
 
+const light1 = combat.moves.get(.light1);
+
 test "a sword swing: wind up, the blade out for its middle ticks, then back to idle" {
     const t = std.testing;
     var g = Game.init(&world_mod.overworld);
@@ -1074,17 +1103,17 @@ test "a sword swing: wind up, the blade out for its middle ticks, then back to i
     try t.expectEqual(Player.Mode.attack, g.player.mode);
     try t.expect(g.sounds.contains(.swing));
     var out: u32 = 0;
-    for (0..Player.swing_ticks) |_| {
+    for (0..light1.total()) |_| {
         if (g.player.sword_box() != null) out += 1;
-        g.step(press(.attack));
+        g.step(.empty);
     }
-    try t.expectEqual(@as(u32, Player.swing_active), out);
+    try t.expectEqual(@as(u32, light1.active), out);
     try t.expectEqual(Player.Mode.idle, g.player.mode);
     // facing right, the blade sweeps right of the feet
     g.player.dir = .right;
     g.step(.empty);
     g.step(press(.attack));
-    for (0..Player.swing_windup) |_| g.step(.empty);
+    for (0..light1.windup) |_| g.step(.empty);
     const box = g.player.sword_box().?;
     const f = g.player.feet();
     try t.expect(box[0] >= f[0] + f[2] - 0.01);
@@ -1094,12 +1123,12 @@ test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refi
     const t = std.testing;
     var g = Game.init(&world_mod.overworld);
     g.step(press(.attack));
-    try t.expectEqual(@as(f32, max_stamina - swing_cost), g.stamina);
-    for (0..Player.swing_ticks) |_| g.step(.empty);
+    try t.expectEqual(@as(f32, max_stamina - light1.stamina), g.stamina);
+    for (0..light1.total()) |_| g.step(.empty);
     g.stamina = 10;
     g.step(press(.attack));
     try t.expectEqual(@as(f32, 0), g.stamina);
-    for (0..Player.swing_ticks) |_| g.step(.empty);
+    for (0..light1.total()) |_| g.step(.empty);
     g.step(press(.attack));
     try t.expect(g.player.mode != .attack);
     try t.expect(g.sounds.contains(.tired));
@@ -1134,7 +1163,7 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
     g.step(press(.attack));
     var stops: u32 = 0;
     var heard_hit = false;
-    for (0..Player.swing_ticks + hit_stop_ticks + 2) |_| {
+    for (0..light1.total() + hit_stop_ticks + 2) |_| {
         if (g.hit_stop > 0) stops += 1;
         g.step(.empty);
         heard_hit = heard_hit or g.sounds.contains(.thwack);
@@ -1149,7 +1178,7 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
     // a swing into the air hits nothing
     g.player.place(.{ d[0] - 80, d[1] });
     g.step(press(.attack));
-    for (0..Player.swing_ticks + 2) |_| g.step(.empty);
+    for (0..light1.total() + 2) |_| g.step(.empty);
     try t.expectEqual(@as(u32, 1), g.dummy_hits);
 }
 
@@ -1163,7 +1192,7 @@ test "the sword cuts bushes and breaks pots in its sweep" {
         g.player.dir = .right;
         g.step(.empty);
         g.step(press(.attack));
-        for (0..Player.swing_ticks + hit_stop_ticks) |_| g.step(.empty);
+        for (0..light1.total() + hit_stop_ticks) |_| g.step(.empty);
         try t.expect(g.gone.isSet(i));
     }
 }
@@ -1177,7 +1206,7 @@ test "the sword rings off a rock: sparks and a clink, once a swing, the rock sta
     g.player.dir = .right;
     g.step(press(.attack));
     var clinks: u32 = 0;
-    for (0..Player.swing_ticks + 4) |_| {
+    for (0..light1.total() + 4) |_| {
         g.step(.empty);
         clinks += @intFromBool(g.sounds.contains(.clink));
     }
@@ -1243,7 +1272,7 @@ test "four sword hits put a robot down with a clank each and a power down" {
         g.stamina = max_stamina;
         g.step(.empty);
         g.step(press(.attack));
-        for (0..Player.swing_ticks + hit_stop_ticks) |_| {
+        for (0..light1.total() + hit_stop_ticks) |_| {
             g.step(.empty);
             clanks += @intFromBool(g.sounds.contains(.clank));
             downs += @intFromBool(g.sounds.contains(.robot_down));
@@ -1252,4 +1281,75 @@ test "four sword hits put a robot down with a clank each and a power down" {
     try t.expectEqual(@as(u32, robots_mod.max_hp - 1), clanks);
     try t.expectEqual(@as(u32, 1), downs);
     try t.expect(!g.robots.alive(0));
+}
+
+// steps until robot 0 lunges, with the player standing just right of it facing it
+fn until_lunge(g: *Game) void {
+    const h = g.world.robot_homes[0];
+    g.player.place(.{ h[0] + 24, h[1] - 14 });
+    g.player.dir = .left;
+    for (0..200) |_| {
+        if (g.robots.state[0] == .lunge) return;
+        g.step(.empty);
+    }
+}
+
+test "a parried lunge costs nothing and leaves the robot open; the riposte puts it down" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    until_lunge(&g);
+    g.step(press(.parry));
+    for (0..20) |_| {
+        if (g.robots.open(0)) break;
+        g.step(.empty);
+    }
+    try t.expect(g.robots.open(0));
+    try t.expectEqual(@as(u8, max_health), g.health);
+    try t.expect(g.player.mode != .attack);
+    for (0..hit_stop_ticks + 3) |_| g.step(.empty);
+    const before = g.stamina;
+    g.step(press(.attack));
+    try t.expectEqual(Player.Move.riposte, g.player.move);
+    var downs: u32 = 0;
+    for (0..combat.moves.get(.riposte).total() + 10) |_| {
+        g.step(.empty);
+        downs += @intFromBool(g.sounds.contains(.robot_down));
+    }
+    try t.expectEqual(@as(u32, 1), downs);
+    try t.expect(!g.robots.alive(0));
+    try t.expectEqual(before, g.stamina);
+}
+
+test "a parry too early is no parry: the lunge lands in its recovery" {
+    var g = Game.init(&world_mod.overworld);
+    const h = g.world.robot_homes[0];
+    g.player.place(.{ h[0] + 24, h[1] - 14 });
+    for (0..200) |_| {
+        if (g.robots.state[0] == .windup) break;
+        g.step(.empty);
+    }
+    g.step(press(.parry));
+    for (0..120) |_| {
+        if (g.health < max_health) break;
+        g.step(.empty);
+    }
+    try std.testing.expectEqual(@as(u8, max_health - robot_hit), g.health);
+    try std.testing.expect(!g.robots.open(0));
+}
+
+test "the light chain spends stamina per hit; the heavy key swings heavy" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.step(press(.attack));
+    for (0..light1.chain_from - 1) |_| g.step(.empty);
+    g.step(press(.attack));
+    g.step(.empty);
+    try t.expectEqual(Player.Move.light2, g.player.move);
+    try t.expect(g.sounds.contains(.swing));
+    const l2 = combat.moves.get(.light2).stamina;
+    try t.expectEqual(@as(f32, max_stamina - light1.stamina - l2), g.stamina);
+    var h = Game.init(&world_mod.overworld);
+    h.step(press(.heavy));
+    try t.expectEqual(Player.Move.heavy, h.player.move);
+    try t.expectEqual(@as(f32, max_stamina - combat.moves.get(.heavy).stamina), h.stamina);
 }

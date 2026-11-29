@@ -1,0 +1,50 @@
+# combat core (src/game/combat.zig): a press late in a swing chains the next hit
+pause
+tap attack
+step 1
+expect mode=attack move=light1 stamina=80.0
+step 9
+tap attack
+step 3
+expect mode=attack move=light2 stamina=60.0
+step 200
+# holding the light key past its wind up charges; let go: a heavy, held long: charged
+hold attack
+step 30
+expect mode=attack move=charge
+release
+step 1
+expect move=heavy
+step 200
+hold attack
+step 60
+release
+step 1
+expect move=charged
+step 200
+# the heavy key swings heavy at once
+tap heavy
+step 1
+expect mode=attack move=heavy
+step 200
+# a light attack at the end of a roll is a roll attack
+tap roll
+step 22
+tap attack
+step 8
+expect mode=attack move=roll_attack
+step 200
+# after a sprint, a sprint attack
+hold right run
+step 25
+tap attack
+step 1
+expect mode=attack move=sprint_attack
+release
+step 200
+# a parry with nothing to parry recovers in full
+tap parry
+step 20
+expect mode=attack move=parry
+step 10
+expect mode=idle

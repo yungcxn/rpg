@@ -115,7 +115,7 @@ const sword_feet_up = 8;
 
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack) return null;
-    const f = Player.swing_phase(p.mode_ticks);
+    const f = p.swing_phase();
     var c: art.Cell = @bitCast(switch (p.dir) {
         .right, .left => art.sword.right[f],
         .down => art.sword.down[f],
@@ -129,7 +129,7 @@ fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
 // the blade passes behind the body facing up, and while raised behind the head on the sides
 fn sword_behind(p: *const Player) bool {
     const side = p.dir == .left or p.dir == .right;
-    return p.dir == .up or (side and Player.swing_phase(p.mode_ticks) == 0);
+    return p.dir == .up or (side and p.swing_phase() == 0);
 }
 
 // a robot's frame by what it does, facing the player (or where it lunges); a wreck stays
@@ -147,7 +147,8 @@ fn robot_sprite(game: *const Game, i: usize) art.Sprite {
         .windup => art.robot.windup[shiver],
         .lunge => art.robot.lunge,
         .recover => art.robot.recover,
-        .stagger => art.robot.stagger,
+        // shortcut: a parried robot shows its stagger frame until it gets its own
+        .stagger, .open => art.robot.stagger,
         .down => art.robot.wreck,
     });
     c.flip = left;
