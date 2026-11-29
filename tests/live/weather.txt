@@ -1,0 +1,31 @@
+# weather (live only): look and palette under each kind, measured 2026-11-29 at 13 h on the
+# road: clear luma 0.598 edge 0.620, rain luma 0.457, fog edge 0.682 (haze thickens toward
+# the edges)
+pause
+clock 13
+tp 30 30
+weather clear
+step 3
+probe
+expect palette=100.00
+weather rain
+step 2
+probe
+expect palette=100.00 luma<0.52 diff>20
+weather fog
+step 2
+probe
+expect palette=100.00 edge>0.65
+# windy: the same paused tick with stronger gusts, only the bigger lean moves pixels (1.26%;
+# the usual wind against none moves 0.65%)
+weather clear
+step 2
+probe
+weather windy
+probe
+expect palette=100.00 diff>0.6
+weather storm
+step 2
+probe
+expect palette=100.00 luma<0.52
+weather auto

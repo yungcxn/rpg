@@ -6,6 +6,7 @@
 const std = @import("std");
 const wind = @import("engine").wind;
 const sfx = @import("sfx.zig");
+const weather = @import("weather.zig");
 
 // mean seconds between sounds
 const bird_every = 4;
@@ -34,6 +35,16 @@ const woodpecker_every = 14;
 const owl_every = 10;
 
 pub const far = 255;
+// rain this strong hushes birds, cicadas and crickets and brings out the frogs
+const quiet_in_rain = 0.3;
+const bed_ticks = ticks_per_second;
+const drip_every = 1;
+const near_strike = 0.6;
+const fog_muffle = 0.4;
+
+fn gain_of(share: f32) u8 {
+    return @intFromFloat(@round(std.math.clamp(share, 0, 1) * sfx.full));
+}
 
 pub const Where = struct {
     tick: u32,
@@ -44,6 +55,7 @@ pub const Where = struct {
     // tiles to the forest edge, and the side it lies on
     forest: u32 = far,
     forest_pan: i8 = 0,
+    weather: weather.State = .{},
     // the player's feet in world px
     at: [2]f32,
 };
@@ -115,17 +127,23 @@ pub fn sounds(w: Where) Heard {
     const day = w.hour >= 5.5 and w.hour < 19.5;
     const night = w.hour >= 21 or w.hour < 4.5;
     const evening_on = w.hour >= 18.5 or w.hour < 5;
+    const rain = w.weather.rain();
+    const windy = w.weather.of(.windy);
     const around = scatter(mix(w.tick, 10));
-    if (day and chance(w.tick, 1, bird_every)) {
+    // birds, cicadas and crickets keep quiet in the rain, frogs come out
+    if (day and rain < quiet_in_rain and chance(w.tick, 1, bird_every)) {
         const calls = [_]sfx.Sfx{ .bird, .bird_b, .bird_c, .bird_d };
         out.add(calls[w.tick / 7 % calls.len], sfx.full, around);
     }
-    if (night and chance(w.tick, 2, cricket_every)) out.add(.cricket, sfx.full, around);
-    if (cicada(w.tick, w.hour)) |c| out.add(c, sfx.full, scatter(mix(w.tick / chorus_ticks, 9)));
+    if (night and rain < quiet_in_rain and chance(w.tick, 2, cricket_every))
+        out.add(.cricket, sfx.full, around);
+    if (rain < quiet_in_rain) if (cicada(w.tick, w.hour)) |c|
+        out.add(c, sfx.full, scatter(mix(w.tick / chorus_ticks, 9)));
     if (within(w.water, water_heard)) |d| {
         if (chance(w.tick, 3, water_every)) out.add_at(.water, d, water_heard);
-        // frogs at the pond from the evening on
-        if (evening_on and chance(w.tick, 6, frog_every))
+        const frogs = evening_on or rain >= quiet_in_rain;
+        const every: u32 = if (rain >= quiet_in_rain) 1 else frog_every;
+        if (frogs and chance(w.tick, 6, every))
             out.add_at(if (w.tick / 11 % 3 == 0) .frog_b else .frog, d, water_heard);
     }
     // a live cable hums steadily, now and then the frayed end sparks
@@ -134,14 +152,35 @@ pub fn sounds(w: Where) Heard {
         if (chance(w.tick, 4, spark_every)) out.add_at(.spark, d, buzz_heard);
     }
     const forest: f32 = @floatFromInt(w.forest);
-    if (w.hour >= 7 and w.hour < 17 and w.forest < woodpecker_heard and
+    if (w.hour >= 7 and w.hour < 17 and rain < quiet_in_rain and w.forest < woodpecker_heard and
         chance(w.tick, 7, woodpecker_every))
         out.add(.woodpecker, falloff(forest, woodpecker_heard), w.forest_pan);
     if (night and w.forest < owl_heard and chance(w.tick, 8, owl_every))
         out.add(.owl, falloff(forest, owl_heard), w.forest_pan);
-    const now = wind.gust(w.tick, w.at[0], w.at[1]);
-    const before = wind.gust(w.tick -% 1, w.at[0], w.at[1]);
+    // weather beds: one sound a second, the fades overlap into a steady hiss or roar
+    if (rain > 0.02 and w.tick % bed_ticks == 0)
+        out.add(if (w.tick / bed_ticks % 2 == 0) .rain else .rain_b, gain_of(rain), 0);
+    if (rain > quiet_in_rain and chance(w.tick, 11, drip_every))
+        out.add(.drip, gain_of(rain), around);
+    if (weather.thunder(w.weather, w.tick)) |near| {
+        const s: sfx.Sfx = if (near > near_strike) .thunder_near else .thunder;
+        out.add(s, gain_of(0.5 + near * 0.5), scatter(mix(w.tick, 12)));
+    }
+    if (windy > 0.02 and w.tick % bed_ticks == 0) out.add(.gale, gain_of(windy), 0);
+    // the same wind the grass sways in, stronger in a windy spell
+    const scale = 1 + windy;
+    const now = wind.gust(w.tick, w.at[0], w.at[1]) * scale;
+    const before = wind.gust(w.tick -% 1, w.at[0], w.at[1]) * scale;
     if (now >= gust_heard and before < gust_heard) out.add(.wind, sfx.full, 0);
+    // fog muffles the world (the player's own sounds are not ambience)
+    const fog = w.weather.of(.fog);
+    if (fog > 0) {
+        var it = out.set.iterator();
+        while (it.next()) |s| {
+            const g: f32 = @floatFromInt(out.gain.get(s));
+            out.gain.set(s, @intFromFloat(g * (1 - fog_muffle * fog)));
+        }
+    }
     return out;
 }
 
@@ -267,4 +306,29 @@ test "sounds from a place come from its side, louder nearer" {
     }
     try t.expect(left.?.pan.get(.water) < 0 and right.?.pan.get(.water) > 0);
     try t.expect(left.?.gain.get(.water) < right.?.gain.get(.water));
+}
+
+test "weather: rain hushes the birds and hisses, storms thunder, fog muffles" {
+    const t = std.testing;
+    const minute = 60 * ticks_per_second;
+    const noon: Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
+    var wet = noon;
+    wet.weather = .{ .kind = .rain, .strength = 1 };
+    const rainy = heard(0, minute, wet);
+    const hushed = rainy.get(.bird) + rainy.get(.cicada) + rainy.get(.cicada_abura);
+    try t.expectEqual(@as(u32, 0), hushed);
+    try t.expect(rainy.get(.rain) + rainy.get(.rain_b) >= 59);
+    try t.expect(rainy.get(.drip) >= 20);
+    var stormy = noon;
+    stormy.weather = .{ .kind = .storm, .strength = 1 };
+    const s = heard(0, 3 * minute, stormy);
+    try t.expect(s.get(.thunder) + s.get(.thunder_near) >= 6);
+    var foggy = noon;
+    foggy.weather = .{ .kind = .fog, .strength = 1 };
+    for (0..minute) |i| {
+        foggy.tick = @intCast(i);
+        const h = sounds(foggy);
+        var it = h.set.iterator();
+        while (it.next()) |x| try t.expect(h.gain.get(x) < sfx.full);
+    }
 }

@@ -359,6 +359,8 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         .light_count = 0,
         .flags = @as(u32, frame.glow) << L.glow_mask_shift |
             @as(u32, frame.clear_color) << L.clear_shift |
+            level(frame.fog, L.fog_levels) << L.fog_shift |
+            level(frame.gust - 1, L.gust_levels) << L.gust_shift |
             (if (frame.shadows) 0 else L.flag_no_shadows) |
             (if (frame.normals) 0 else L.flag_no_normals) |
             (if (frame.clouds) 0 else L.flag_no_clouds) |
@@ -403,4 +405,9 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
 test "rgb word" {
     try std.testing.expectEqual(@as(u32, 0xff8000), rgb_word(.{ 1, 0.502, 0 }));
     try std.testing.expectEqual(@as(u32, 0x0000ff), rgb_word(.{ -1, 0, 7 }));
+}
+
+// a 0..1 share as a whole level of `most`
+fn level(share: f32, comptime most: u32) u32 {
+    return @intFromFloat(@round(std.math.clamp(share, 0, 1) * most));
 }

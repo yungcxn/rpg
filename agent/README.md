@@ -27,7 +27,9 @@ This file adds to them for this project.
   `main.zig` loop, `Game.zig` sim, `Player.zig`, `world.zig` (comptime map), `art.zig`
   (sheet catalog, glow/shimmer/sway cell flags), `scene.zig` (camera, sprites, lights),
   `lighting.zig` (day clock: sky and sun keys, sun path as a shadow vector, lantern),
-  `control.zig` (`fx shadows|normals|sun|clouds|wind on|off`, `give <item> [n]`),
+  `control.zig` (`fx shadows|normals|sun|clouds|wind on|off`, `give <item> [n]`,
+  `weather <kind> [strength] | auto`), `weather.zig` (a spell per day: rain, storm, fog,
+  windy; sky, lightning, thunder),
   `input.zig` (keys: wasd or arrows, ctrl run, space roll, e or enter interact, q held
   item, i or tab bag), `dialogue.zig` (sentences wrapped into pages at comptime),
   `items.zig` (item table, inventory: key item bitset + held, consumable bag SoA),
@@ -74,7 +76,8 @@ All must pass before a task is done:
   `ctl --launch --float @tests/live/look.txt`,
   `ctl --launch --float @tests/live/light_fx.txt`,
   `ctl --launch --float @tests/live/day_fx.txt`,
-  `ctl --launch --float @tests/live/motion.txt` (flicker: jitter, crawl, toggling sway)
+  `ctl --launch --float @tests/live/motion.txt` (flicker: jitter, crawl, toggling sway),
+  `ctl --launch --float @tests/live/weather.txt`
 - never run `tests/live/stress.txt` or big `stress` loads unless the user asks: a heavy
   run crashed the user's system (2026-11-28)
 

@@ -257,6 +257,13 @@ pub const box = [3][3]u32{
     .{ cell(6, 45), cell(7, 45), cell(8, 45) },
 };
 // items: icons (also how they lie in the world), the lantern in hand, an inventory slot
+// rain: a tile with two falling streaks, a splash in two frames
+pub const weather = struct {
+    pub const drop = cell(5, 59);
+    pub const splash = cell(6, 59);
+    pub const splash_b = cell(7, 59);
+};
+
 pub const items = struct {
     pub const lantern = glowing(cell(0, 47));
     pub const apple = cell(1, 47);

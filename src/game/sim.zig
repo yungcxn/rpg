@@ -12,6 +12,7 @@ pub const sfx = @import("sfx.zig");
 pub const ambience = @import("ambience.zig");
 pub const items = @import("items.zig");
 pub const dialogue = @import("dialogue.zig");
+pub const weather = @import("weather.zig");
 
 test {
     _ = art;
@@ -26,4 +27,5 @@ test {
     _ = ambience;
     _ = items;
     _ = dialogue;
+    _ = weather;
 }

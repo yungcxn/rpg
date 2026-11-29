@@ -18,7 +18,8 @@ pub fn sheet_index(x: u32, y: u32) u32 {
 }
 
 pub fn gust(wx: f32, wy: f32) f32 {
-    return wind.gust(pc.time, wx, wy);
+    const level: f32 = @floatFromInt(pc.flags >> L.gust_shift & L.gust_levels);
+    return wind.gust(pc.time, wx, wy) * (1 + level / L.gust_levels);
 }
 
 // whole art pixels a row leans now (0 with wind off)

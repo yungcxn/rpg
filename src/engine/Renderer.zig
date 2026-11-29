@@ -73,6 +73,9 @@ pub const Frame = struct {
     normals: bool = true,
     clouds: bool = true,
     wind: bool = true,
+    // weather: fog 0..1 (a haze toward the view's edges), gusts 1..2 times the usual wind
+    fog: f32 = 0,
+    gust: f32 = 1,
 };
 
 pub const Key = enum {

@@ -26,6 +26,12 @@ give (the user asked for that, 2026-11-28).
 - no painted ground shadows in sprites: the engine throws them.
 - player: traveler with a red hooded cape, boots, satchel strap.
 
+- weather (2026-11-29): rain, thunderstorms, fog and windy spells, random per in game day
+  (most days clear, a spell of 2-6 game hours fading in and out, fog in the mornings);
+  look and sound only for now (gameplay effects may come with combat). rain and storms
+  keep the sky one ramp step darker, fog is dithered haze in the haze color, thick toward
+  the view's edges.
+
 ## sound
 
 - no music, ever (2026-11-28). chip style sound effects synthesized in code, 16 bit

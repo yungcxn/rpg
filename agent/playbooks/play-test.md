@@ -51,7 +51,8 @@ zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock pause "hold right run" "step 60
   the state line when done. Keep n small enough to stay in the tool timeout.
 - `tap roll` presses for exactly one tick. `tp tx ty` moves the player to a tile.
   `clock 21` sets the time of day (night shows sunflower glows, water glints; the lantern
-  only burns in hand: `give lantern`).
+  only burns in hand: `give lantern`). `weather rain|storm|fog|windy [0..1]` forces the
+  weather, `weather auto` gives it back to the day.
 - `probe` copies the next frame back and replies with numbers about it: `palette=` (% on
   the palette), `luma=` `center=` `edge=` (brightness), `diff=` (% changed since the last
   probe), `flicker=` (% changed and changed back over the last three probes at the same

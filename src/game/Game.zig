@@ -9,6 +9,7 @@ const dialogue = @import("dialogue.zig");
 const items = @import("items.zig");
 const sfx = @import("sfx.zig");
 const ambience = @import("ambience.zig");
+const weather_mod = @import("weather.zig");
 
 const Game = @This();
 
@@ -19,6 +20,8 @@ pub const max_health = 6;
 pub const hurt_ticks = 60;
 const knock_speed = 3.0;
 const apple_heals = 2;
+// rain this strong makes the ground squelch
+const wet_ground = 0.3;
 // how far in front of the feet the player reaches to talk
 const reach = 12;
 
@@ -108,6 +111,10 @@ next_bit: usize = 0,
 tick: u32 = 0,
 // ticks since midnight of the current day
 day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
+// days gone by (the weather of a day comes from its number)
+day: u32 = 0,
+// weather set over the control socket instead of the day's own (tests, showing it)
+weather_forced: ?weather_mod.State = null,
 player: Player,
 prev: input.Actions = .empty,
 talk: ?Talk = null,
@@ -225,7 +232,10 @@ pub fn step(self: *Game, actions: input.Actions) void {
         const second = now == 4;
         const f2 = self.player.feet();
         const under = self.world.surface[tile_index(.{ f2[0] + f2[2] / 2, f2[1] + f2[3] / 2 })];
-        const s: sfx.Sfx = if (in.wade) .splash else switch (under) {
+        const wet = self.weather().rain() > wet_ground and under != .wood;
+        const s: sfx.Sfx = if (in.wade) .splash else if (wet)
+            (if (second) .step_wet_b else .step_wet)
+        else switch (under) {
             .grass => if (second) .step_b else .step,
             .path => if (second) .step_path_b else .step_path,
             .sand => if (second) .step_sand_b else .step_sand,
@@ -245,6 +255,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .buzz = nearest(self.world.buzz, listener),
         .forest = forest_distance(tx, ty),
         .forest_pan = forest_side(tx, ty),
+        .weather = self.weather(),
         .at = .{ f[0], f[1] },
     });
     self.sounds = self.sounds.unionWith(heard.set);
@@ -255,6 +266,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     }
     self.tick += 1;
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
+    if (self.day_tick == 0) self.day += 1;
 }
 
 // a liftable object right in front of the player
@@ -519,6 +531,10 @@ fn axis(a: input.Actions, neg: input.Action, pos: input.Action) i2 {
 
 pub fn hour(self: *const Game) f32 {
     return lighting.hour_of(self.day_tick);
+}
+
+pub fn weather(self: *const Game) weather_mod.State {
+    return self.weather_forced orelse weather_mod.at(self.day, self.hour());
 }
 
 pub fn set_hour(self: *Game, h: f32) void {
