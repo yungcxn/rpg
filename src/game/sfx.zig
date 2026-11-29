@@ -20,6 +20,13 @@ pub const Sfx = enum {
     thwack,
     clink,
     tired,
+    // rogue robots: a beep when they spot you, the servo whine of a wind up, the lunge, the
+    // blade on their shell, one going down
+    robot_beep,
+    robot_whine,
+    robot_lunge,
+    clank,
+    robot_down,
     pickup,
     talk,
     talk_b,
@@ -490,6 +497,53 @@ const clink = synth.render(&.{
     },
 });
 
+// a robot spots you: two quick rising chip beeps
+const robot_beep = synth.render(&.{
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.05, .freq = 1400, .vol = 0.12, .vol_end = 0.12 },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.03, .freq = 1400, .vol = 0 },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.07, .freq = 2100, .vol = 0.12, .vol_end = 0.06 },
+});
+// the wind up telegraph: a servo whine climbing for the whole wind up (26 ticks)
+const robot_whine = synth.render(&.{
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .duty_end = 0.5,
+        .dur = 0.43,
+        .freq = 300,
+        .freq_end = 1500,
+        .vol = 0.05,
+        .vol_end = 0.13,
+        .vibrato_hz = 22,
+        .vibrato = 0.03,
+        .detune = 12,
+    },
+});
+// the lunge: a hard metallic whoosh dropping
+const robot_lunge = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.12, .freq = 7000, .freq_end = 1500, .vol = 0.18, .soft = 0.5 },
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.08, .freq = 500, .freq_end = 200, .vol = 0.06 },
+});
+// the blade on a robot's shell: a heavy clank with a ringing tail
+const clank = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.03, .freq = 6000, .vol = 0.22, .soft = 0.6 },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.16,
+        .freq = 900,
+        .freq_end = 850,
+        .vol = 0.14,
+        .detune = 35,
+    },
+});
+// a robot going down: a crackle, a falling power down tone, a pop
+const robot_down = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.08, .freq = 12000, .freq_end = 5000, .vol = 0.2, .soft = 0.6 },
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.3, .freq = 900, .freq_end = 80, .vol = 0.12 },
+    .{ .wave = .noise, .dur = 0.15, .freq = 2000, .freq_end = 300, .vol = 0.2, .soft = 0.25 },
+});
+
 // out of stamina: a short soft huff, breath falling
 const tired = synth.render(&.{
     .{
@@ -631,6 +685,11 @@ pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .thwack = &thwack,
     .clink = &clink,
     .tired = &tired,
+    .robot_beep = &robot_beep,
+    .robot_whine = &robot_whine,
+    .robot_lunge = &robot_lunge,
+    .clank = &clank,
+    .robot_down = &robot_down,
     .pickup = &pickup,
     .talk = &talk,
     .talk_b = &talk_b,

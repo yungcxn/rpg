@@ -10,6 +10,7 @@ const items = @import("items.zig");
 const sfx = @import("sfx.zig");
 const ambience = @import("ambience.zig");
 const weather_mod = @import("weather.zig");
+const robots_mod = @import("robots.zig");
 
 const Game = @This();
 
@@ -22,6 +23,8 @@ const knock_speed = 3.0;
 const apple_heals = 2;
 // a landed hit: world stop and view shake ticks (kept small), how long the dummy leans
 const hit_stop_ticks = 3;
+// a robot's lunge costs a full heart
+const robot_hit = 2;
 const clink_stop_ticks = 2;
 const shake_ticks = 6;
 const wobble_ticks = 18;
@@ -133,9 +136,12 @@ weather_forced: ?weather_mod.State = null,
 // short rest from the last spend
 stamina: f32 = max_stamina,
 stamina_rest: u32 = 0,
-// the swing in progress has landed on the dummy, or rung on a rock (each once a swing)
+// the swing in progress has landed on the dummy, or rung on a rock (each once a swing),
+// and which robots it hit (bit i: robot i)
 swing_landed: bool = false,
 swing_rang: bool = false,
+swing_robots: u8 = 0,
+robots: robots_mod.Robots = .{},
 // ticks the world holds still after a hit, and ticks the view still shakes
 hit_stop: u8 = 0,
 shake: u8 = 0,
@@ -169,7 +175,12 @@ draw_t: f32 = 1,
 pub fn init(world: *const world_mod.World) Game {
     var solid = world.solid;
     for (world.obj_pos) |p| solid[tile_index(p)] = true;
-    return .{ .world = world, .player = .init(world.spawn), .solid = solid };
+    return .{
+        .world = world,
+        .player = .init(world.spawn),
+        .solid = solid,
+        .robots = .init(world.robot_homes),
+    };
 }
 
 fn tile_index(p: [2]f32) usize {
@@ -285,8 +296,10 @@ pub fn step(self: *Game, actions: input.Actions) void {
         self.spend(swing_cost);
         self.swing_landed = false;
         self.swing_rang = false;
+        self.swing_robots = 0;
     }
     if (self.player.sword_box()) |box| self.strike(box);
+    self.machines();
     self.rest();
     // footfalls on the two contact frames of the walk and run cycle
     const moving = self.player.mode == .walk or self.player.mode == .run;
@@ -353,6 +366,21 @@ fn strike(self: *Game, box: [4]f32) void {
         self.burst(.{ d[0] + 8, d[1] + 14 }, .straw);
         self.sounds.insert(.thwack);
         self.pan.set(.thwack, sfx.pan_of(d[0] + 8 - self.ear()[0]));
+    }
+    for (0..self.robots.n) |i| {
+        const bit = @as(u8, 1) << @intCast(i);
+        if (self.swing_robots & bit != 0 or !self.robots.alive(i)) continue;
+        if (!overlap(box, self.robots.body_of(i))) continue;
+        self.swing_robots |= bit;
+        const m = self.robots.middle(i);
+        const down = self.robots.hit(i, self.ear());
+        self.burst(m, .spark);
+        self.hit_stop = hit_stop_ticks;
+        self.shake = shake_ticks;
+        const s: sfx.Sfx = if (down) .robot_down else .clank;
+        self.sounds.insert(s);
+        self.pan.set(s, sfx.pan_of(m[0] - self.ear()[0]));
+        if (down and i % 2 == 0) self.drop(.{ m[0] - 8, m[1] - 8 }, .soda);
     }
     for (self.world.obj_pos, self.world.obj_kind, 0..) |p, k, i| {
         if (self.gone.isSet(i) or !overlap(box, .{ p[0] + 2, p[1] + 2, 12, 12 })) continue;
@@ -606,19 +634,45 @@ fn hazards(self: *Game) void {
         const touch = f[0] < r[0] + r[2] and f[0] + f[2] > r[0] and
             f[1] < r[1] + r[3] and f[1] + f[3] > r[1];
         if (!touch) continue;
-        self.health -|= 1;
-        self.hurt_cool = hurt_ticks;
-        self.sounds.insert(.hurt);
-        const dx = (f[0] + f[2] / 2) - (r[0] + r[2] / 2);
-        const dy = (f[1] + f[3] / 2) - (r[1] + r[3] / 2);
-        const len = @max(@sqrt(dx * dx + dy * dy), 0.01);
-        self.player.knock = .{ dx / len * knock_speed, dy / len * knock_speed };
-        if (self.health == 0) {
-            self.player = .init(self.world.spawn);
-            self.health = max_health;
-            self.sounds.insert(.respawn);
-        }
+        self.hurt(1, .{ r[0] + r[2] / 2, r[1] + r[3] / 2 });
         return;
+    }
+}
+
+// half hearts off, a push away from `from`, a blink; at 0 back to the start
+fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
+    const f = self.player.feet();
+    self.health -|= half_hearts;
+    self.hurt_cool = hurt_ticks;
+    self.sounds.insert(.hurt);
+    const dx = (f[0] + f[2] / 2) - from[0];
+    const dy = (f[1] + f[3] / 2) - from[1];
+    const len = @max(@sqrt(dx * dx + dy * dy), 0.01);
+    self.player.knock = .{ dx / len * knock_speed, dy / len * knock_speed };
+    if (self.health == 0) {
+        self.player = .init(self.world.spawn);
+        self.health = max_health;
+        self.sounds.insert(.respawn);
+    }
+}
+
+// the robots move; a lunging one that meets the player costs a full heart (not through a
+// roll's i-frames or the blink after a hurt)
+fn machines(self: *Game) void {
+    const me = self.ear();
+    for (0..self.robots.n) |i| {
+        if (self.robots.update(i, me, self.tick, &self.solid)) |e| {
+            const s: sfx.Sfx = switch (e) {
+                .alert => .robot_beep,
+                .windup => .robot_whine,
+                .lunge => .robot_lunge,
+            };
+            self.sounds.insert(s);
+            self.pan.set(s, sfx.pan_of(self.robots.middle(i)[0] - me[0]));
+        }
+        if (!self.robots.lunging(i) or self.hurt_cool > 0 or self.player.invulnerable()) continue;
+        if (overlap(self.robots.body_of(i), self.player.feet()))
+            self.hurt(robot_hit, self.robots.middle(i));
     }
 }
 
@@ -1117,4 +1171,67 @@ test "the sword rings off a rock: sparks and a clink, once a swing, the rock sta
     var sparks: u32 = 0;
     for (g.bits) |b| sparks += @intFromBool(b.kind == .spark and b.ticks > 0);
     try t.expect(sparks > 0);
+}
+
+test "a robot's lunge costs a full heart; a roll through it costs nothing" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const h = g.world.robot_homes[0];
+    // stand just right of the robot, it spots, chases, winds up and lunges
+    g.player.place(.{ h[0] + 24, h[1] - 14 });
+    var hurt_at: ?usize = null;
+    for (0..200) |k| {
+        g.step(.empty);
+        if (g.health < max_health) {
+            hurt_at = k;
+            break;
+        }
+    }
+    try t.expect(hurt_at != null);
+    try t.expectEqual(@as(u8, max_health - robot_hit), g.health);
+    // again, but roll the moment the lunge starts
+    var r = Game.init(&world_mod.overworld);
+    r.player.place(.{ h[0] + 24, h[1] - 14 });
+    var rolled = false;
+    for (0..200) |_| {
+        if (!rolled and r.robots.state[0] == .lunge) {
+            r.step(press(.roll));
+            rolled = true;
+        } else r.step(.empty);
+        if (rolled and r.player.mode != .roll) break;
+    }
+    try t.expect(rolled);
+    try t.expectEqual(@as(u8, max_health), r.health);
+}
+
+test "four sword hits put a robot down with a clank each and a power down" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.robots.n = 1;
+    g.robots.state[0] = .recover;
+    g.robots.timer[0] = 60_000;
+    const m = g.robots.middle(0);
+    var clanks: u32 = 0;
+    var downs: u32 = 0;
+    for (0..robots_mod.max_hp) |_| {
+        // stand left of it facing it, swing
+        g.robots.pos[0] = g.robots.home[0];
+        if (g.robots.alive(0)) {
+            g.robots.state[0] = .recover;
+            g.robots.timer[0] = 60_000;
+        }
+        g.player.place(.{ m[0] - 26, m[1] - 26 });
+        g.player.dir = .right;
+        g.stamina = max_stamina;
+        g.step(.empty);
+        g.step(press(.attack));
+        for (0..Player.swing_ticks + hit_stop_ticks) |_| {
+            g.step(.empty);
+            clanks += @intFromBool(g.sounds.contains(.clank));
+            downs += @intFromBool(g.sounds.contains(.robot_down));
+        }
+    }
+    try t.expectEqual(@as(u32, robots_mod.max_hp - 1), clanks);
+    try t.expectEqual(@as(u32, 1), downs);
+    try t.expect(!g.robots.alive(0));
 }
