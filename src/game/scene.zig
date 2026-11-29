@@ -311,6 +311,7 @@ pub fn sprites(
             .leaf => art.objects.leaf,
             .shard => art.objects.shard,
             .straw => art.dummy.straw,
+            .spark => art.spark,
         };
         dyn.add_keyed(art.sprite(bit.pos[0], bit.pos[1] - bit.z, c, 1, 1), bit.pos[1]);
     };

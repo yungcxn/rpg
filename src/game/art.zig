@@ -217,6 +217,14 @@ pub const player = struct {
         .right = .{ .tx = 12, .ty = 37, .frames = 6 },
         .left = .{ .tx = 18, .ty = 37, .frames = 6 },
     });
+    // a sword swing: wind up, strike, follow through (from the idle and stride frames: the
+    // head leans back, then forward into the step)
+    pub const swing = std.enums.EnumArray(Dir, Strip).init(.{
+        .down = .{ .tx = 24, .ty = 63, .frames = 3 },
+        .up = .{ .tx = 27, .ty = 63, .frames = 3 },
+        .right = .{ .tx = 30, .ty = 63, .frames = 3 },
+        .left = .{ .tx = 33, .ty = 63, .frames = 3 },
+    });
     // the sheet only has right facing side rolls, left is the mirrored right roll
     pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 9, .ty = 39, .frames = 9 },
@@ -317,6 +325,8 @@ pub const dummy = struct {
     pub const lean = cell(12, 59);
     pub const straw = cell(13, 59);
 };
+// a spark off the blade on stone, shining in the dark
+pub const spark = glowing(cell(19, 59));
 
 pub const things = struct {
     pub const sign = cell(0, 50);
