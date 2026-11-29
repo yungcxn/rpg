@@ -8,7 +8,7 @@ const Player = @This();
 const Dir = art.Dir;
 const tile_px = art.tile_px;
 
-pub const Mode = enum { idle, walk, run, roll };
+pub const Mode = enum { idle, walk, run, roll, attack };
 
 // speeds in pixels per tick at 60 ticks per second
 pub const walk_speed = 1.0;
@@ -16,6 +16,19 @@ pub const run_speed = 1.75;
 pub const roll_speed = 2.5;
 pub const roll_ticks: u32 = @as(u32, art.player.roll.get(.down).frames) * roll_frame_ticks;
 const roll_frame_ticks = 3;
+// a sword swing: wind up, the blade out (it hits), recover; committed once started. the
+// player leans a little into the swing while the blade is out
+pub const swing_windup = 5;
+pub const swing_active = 6;
+pub const swing_recover = 10;
+pub const swing_ticks = swing_windup + swing_active + swing_recover;
+const swing_step = 0.5;
+// how far the blade reaches past the feet box, and how wide its sweep is
+const sword_reach = 18;
+const sword_sweep = 26;
+// the roll is invulnerable in its middle (dodging through harm)
+const i_frames_from = 3;
+const i_frames_to = 20;
 const walk_frame_ticks = 8;
 const run_frame_ticks = 5;
 const idle_frame_ticks = 40;
@@ -34,6 +47,8 @@ pub const Input = struct {
     roll: bool = false,
     // in shallow water: slower
     wade: bool = false,
+    // start a sword swing
+    attack: bool = false,
 };
 
 const wade_factor = 0.55;
@@ -84,10 +99,25 @@ pub fn update(self: *Player, in_raw: Input, solid: *const Solid) void {
         if (self.mode_ticks >= roll_ticks) self.set_mode(.idle);
         return;
     }
+    if (self.mode == .attack) {
+        if (self.swing_out()) {
+            const ahead = direction(0, 0, self.dir);
+            self.move(.{ ahead[0] * swing_step, ahead[1] * swing_step }, solid);
+        }
+        self.mode_ticks += 1;
+        if (self.mode_ticks >= swing_ticks) self.set_mode(.idle);
+        return;
+    }
 
     const moving = in.x != 0 or in.y != 0;
     if (moving) self.dir = facing(self.dir, in.x, in.y);
     const dir = direction(in.x, in.y, self.dir);
+
+    if (in.attack) {
+        self.set_mode(.attack);
+        self.mode_ticks = 0;
+        return;
+    }
 
     if (in.roll) {
         self.set_mode(.roll);
@@ -172,7 +202,34 @@ pub fn strip(self: *const Player) art.Strip {
         .idle => art.player.idle.get(self.dir),
         .walk, .run => art.player.move.get(self.dir),
         .roll => art.player.roll.get(self.dir),
+        .attack => art.player.move.get(self.dir),
     };
+}
+
+// the blade is out (it hits) for the middle ticks of a swing
+pub fn swing_out(self: *const Player) bool {
+    return self.mode == .attack and self.mode_ticks >= swing_windup and
+        self.mode_ticks < swing_windup + swing_active;
+}
+
+// what the blade sweeps while it is out, world px x, y, w, h; null otherwise
+pub fn sword_box(self: *const Player) ?[4]f32 {
+    if (!self.swing_out()) return null;
+    const f = self.feet();
+    const mid = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
+    const half = sword_sweep / 2;
+    return switch (self.dir) {
+        .right => .{ f[0] + f[2], mid[1] - half - 6, sword_reach, sword_sweep },
+        .left => .{ f[0] - sword_reach, mid[1] - half - 6, sword_reach, sword_sweep },
+        .down => .{ mid[0] - half, f[1] + f[3], sword_sweep, sword_reach },
+        .up => .{ mid[0] - half, f[1] - sword_reach - 8, sword_sweep, sword_reach },
+    };
+}
+
+// harm passes through the middle of a roll
+pub fn invulnerable(self: *const Player) bool {
+    return self.mode == .roll and self.mode_ticks >= i_frames_from and
+        self.mode_ticks < i_frames_to;
 }
 
 pub fn frame(self: *const Player) u32 {
@@ -181,6 +238,8 @@ pub fn frame(self: *const Player) u32 {
         .walk => walk_frame_ticks,
         .run => run_frame_ticks,
         .roll => roll_frame_ticks,
+        // the stride frame: a lunge pose until the swing has its own frames
+        .attack => return 1,
     };
     return (self.mode_ticks / per) % self.strip().frames;
 }

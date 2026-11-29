@@ -31,7 +31,7 @@ This file adds to them for this project.
   `weather <kind> [strength] | auto`), `weather.zig` (a spell per day: rain, storm, fog,
   windy; sky, lightning, thunder),
   `input.zig` (keys: wasd or arrows, ctrl run, space roll, e or enter interact, q held
-  item, i or tab bag), `dialogue.zig` (sentences wrapped into pages at comptime),
+  item, i or tab bag, f or j sword), `dialogue.zig` (sentences wrapped into pages at comptime),
   `items.zig` (item table, inventory: key item bitset + held, consumable bag SoA),
   `sfx.zig` (sound effects as synth data, the sim marks them per tick),
   `palette.zig` (module `palette`, also used by the sheet tool).
@@ -77,7 +77,8 @@ All must pass before a task is done:
   `ctl --launch --float @tests/live/light_fx.txt`,
   `ctl --launch --float @tests/live/day_fx.txt`,
   `ctl --launch --float @tests/live/motion.txt` (flicker: jitter, crawl, toggling sway),
-  `ctl --launch --float @tests/live/weather.txt`
+  `ctl --launch --float @tests/live/weather.txt`,
+  `ctl --launch --float @tests/live/sword.txt`
 - never run `tests/live/stress.txt` or big `stress` loads unless the user asks: a heavy
   run crashed the user's system (2026-11-28)
 

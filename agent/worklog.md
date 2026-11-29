@@ -136,3 +136,19 @@ done:
 - art at sheet (8..10, 59); tests for wetness, puddle spots, puddles and leaves
 why:
 - navy puddles read as holes in the road; sky colors read as water
+
+## 2026-11-29 the rusty sword
+done:
+- `Player`: attack mode (wind up 5, out 6, recover 10 ticks, a half px lunge while out),
+  `sword_box`, roll i-frames (`invulnerable`); F or J (`Action.attack`, keys f and j)
+- `Game`: stamina (swing 20, roll 25, rest 40 ticks, 1.2 a tick back, empty = nothing
+  starts + huff), `strike` (dummy once a swing, bushes, pots), hit stop 3 ticks, view shake
+  6 ticks of 1 px; straw bits (`BitKind`); ctl state shows `stamina=`
+- world: training dummy at 44,28 (foot tile solid)
+- art: swing overlays (2x2, wind up, slash smear, follow through, recover; right drawn by
+  script, down/up turned, left mirrored) at row 63; dummy stand/lean, straw, stamina bar
+  segments at row 59
+- sounds: swing whoosh, thwack, huff; live tests/live/sword.txt
+why:
+- the user chose sword, stamina, roll i-frames, subtle hit stop and shake, a dummy
+  (2026-11-29); effect sprites larger than the body as planned in kb/design.md

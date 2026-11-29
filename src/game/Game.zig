@@ -20,6 +20,16 @@ pub const max_health = 6;
 pub const hurt_ticks = 60;
 const knock_speed = 3.0;
 const apple_heals = 2;
+// a landed hit: world stop and view shake ticks (kept small), how long the dummy leans
+const hit_stop_ticks = 3;
+const shake_ticks = 6;
+const wobble_ticks = 18;
+pub const max_stamina = 100.0;
+const swing_cost = 20.0;
+const roll_cost = 25.0;
+// ticks after a spend before stamina comes back, and how fast it does
+const stamina_rest_ticks = 40;
+const stamina_regen = 1.2;
 // the ground this wet squelches; it soaks up in 10 s of rain, dries in 2 game hours
 const wet_ground = 0.3;
 const soak_per_tick = 1.0 / 600.0;
@@ -80,14 +90,15 @@ pub const Shot = struct {
 // an item lying where something broke, picked up by walking over it
 pub const Drop = struct { pos: [2]f32 = .{ 0, 0 }, item: items.Item = .apple, alive: bool = false };
 
-// a leaf or shard flying off something broken (short lived, deterministic)
+// a leaf, shard or straw flying off something hit or broken (short lived, deterministic)
+pub const BitKind = enum { shard, leaf, straw };
 pub const Bit = struct {
     pos: [2]f32 = .{ 0, 0 },
     vel: [2]f32 = .{ 0, 0 },
     z: f32 = 0,
     vz: f32 = 0,
     ticks: u8 = 0,
-    leaf: bool = false,
+    kind: BitKind = .shard,
 };
 
 const max_drops = 8;
@@ -117,6 +128,19 @@ day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
 day: u32 = 0,
 // weather set over the control socket instead of the day's own (tests, showing it)
 weather_forced: ?weather_mod.State = null,
+// stamina: swings and rolls cost it, nothing starts on an empty bar; it comes back after a
+// short rest from the last spend
+stamina: f32 = max_stamina,
+stamina_rest: u32 = 0,
+// the swing in progress has landed (a swing hits once)
+swing_landed: bool = false,
+// ticks the world holds still after a hit, and ticks the view still shakes
+hit_stop: u8 = 0,
+shake: u8 = 0,
+// the dummy leans away from the last hit: ticks left, and to which side (1 right, -1 left)
+dummy_wobble: u8 = 0,
+dummy_side: i8 = 1,
+dummy_hits: u32 = 0,
 // how wet the ground is, 0..1: soaks up quickly in rain, dries slowly after (wet steps,
 // puddles)
 wetness: f32 = 0,
@@ -155,6 +179,15 @@ fn tile_index(p: [2]f32) usize {
 }
 
 pub fn step(self: *Game, actions: input.Actions) void {
+    // a hit holds the world still for a moment (the view keeps shaking)
+    if (self.hit_stop > 0) {
+        self.hit_stop -= 1;
+        self.shake -|= 1;
+        self.sounds = .empty;
+        return;
+    }
+    self.shake -|= 1;
+    self.dummy_wobble -|= 1;
     const interact = actions.contains(.interact) and !self.prev.contains(.interact);
     const cycle = actions.contains(.item) and !self.prev.contains(.item);
     const bag = actions.contains(.bag) and !self.prev.contains(.bag);
@@ -163,6 +196,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .y = axis(actions, .up, .down),
         .run = actions.contains(.run),
         .roll = actions.contains(.roll) and !self.prev.contains(.roll),
+        .attack = actions.contains(.attack) and !self.prev.contains(.attack),
     };
     self.prev = actions;
     self.sounds = .empty;
@@ -219,17 +253,38 @@ pub fn step(self: *Game, actions: input.Actions) void {
             in = .{};
         }
     }
-    // carrying: no rolling; shallow water slows; walking south off a ledge hops down
-    if (self.carry != null) in.roll = false;
+    // carrying: no rolling or swinging; an empty bar starts nothing; shallow water slows;
+    // walking south off a ledge hops down
+    if (self.carry != null) {
+        in.roll = false;
+        in.attack = false;
+    }
+    if (self.stamina <= 0) {
+        // a huff: the player wanted to, the bar is empty
+        if (in.roll or in.attack) self.sounds.insert(.tired);
+        in.roll = false;
+        in.attack = false;
+    }
     const fe = self.player.feet();
     in.wade = self.world.shallow[tile_index(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
     if (in.y > 0 and self.player.hop == 0 and self.player.mode != .roll) self.ledge_hop();
     const was_rolling = self.player.mode == .roll;
+    const was_swinging = self.player.mode == .attack;
     const frame = self.player.frame();
     self.player.update(in, &self.solid);
     if (self.player.mode == .roll) self.cut_bush();
     self.fly();
-    if (self.player.mode == .roll and !was_rolling) self.sounds.insert(.roll);
+    if (self.player.mode == .roll and !was_rolling) {
+        self.sounds.insert(.roll);
+        self.spend(roll_cost);
+    }
+    if (self.player.mode == .attack and !was_swinging) {
+        self.sounds.insert(.swing);
+        self.spend(swing_cost);
+        self.swing_landed = false;
+    }
+    if (self.player.sword_box()) |box| self.strike(box);
+    self.rest();
     // footfalls on the two contact frames of the walk and run cycle
     const moving = self.player.mode == .walk or self.player.mode == .run;
     const now = self.player.frame();
@@ -275,6 +330,63 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const rain = self.weather().rain();
     const rate: f32 = if (rain > self.wetness) soak_per_tick else -dry_per_tick;
     self.wetness = std.math.clamp(self.wetness + rate, 0, @max(rain, self.wetness));
+}
+
+// the blade out: it hits the dummy once per swing, cuts bushes, breaks pots
+fn strike(self: *Game, box: [4]f32) void {
+    const d = self.world.dummy;
+    const body = [4]f32{ d[0] + 3, d[1] + 4, 10, 26 };
+    if (!self.swing_landed and overlap(box, body)) {
+        self.swing_landed = true;
+        self.dummy_hits += 1;
+        self.dummy_wobble = wobble_ticks;
+        self.dummy_side = switch (self.player.dir) {
+            .left => -1,
+            .right => 1,
+            else => if (self.dummy_hits % 2 == 0) -1 else 1,
+        };
+        self.hit_stop = hit_stop_ticks;
+        self.shake = shake_ticks;
+        self.burst(.{ d[0] + 8, d[1] + 14 }, .straw);
+        self.sounds.insert(.thwack);
+        self.pan.set(.thwack, sfx.pan_of(d[0] + 8 - self.ear()[0]));
+    }
+    for (self.world.obj_pos, self.world.obj_kind, 0..) |p, k, i| {
+        if (self.gone.isSet(i) or !overlap(box, .{ p[0] + 2, p[1] + 2, 12, 12 })) continue;
+        switch (k) {
+            .bush => {
+                self.remove_object(i);
+                self.burst(.{ p[0] + 8, p[1] + 10 }, .leaf);
+                self.sounds.insert(.rustle);
+                if (i % 4 == 0) self.drop(p, .apple);
+            },
+            .pot => {
+                self.remove_object(i);
+                self.burst(.{ p[0] + 8, p[1] + 10 }, .shard);
+                self.sounds.insert(.shatter);
+            },
+            .rock => {},
+        }
+    }
+}
+
+fn overlap(a: [4]f32, b: [4]f32) bool {
+    return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1];
+}
+
+fn spend(self: *Game, cost: f32) void {
+    self.stamina = @max(0, self.stamina - cost);
+    self.stamina_rest = stamina_rest_ticks;
+}
+
+// stamina comes back after a rest, not while swinging or rolling
+fn rest(self: *Game) void {
+    if (self.player.mode == .attack or self.player.mode == .roll) return;
+    if (self.stamina_rest > 0) {
+        self.stamina_rest -= 1;
+        return;
+    }
+    self.stamina = @min(max_stamina, self.stamina + stamina_regen);
 }
 
 // a liftable object right in front of the player
@@ -339,7 +451,7 @@ fn fly(self: *Game) void {
     s.vz -= gravity;
     if (s.z > 0 and !self.solid[tile_index(s.pos)]) return;
     const kind = self.world.obj_kind[s.obj];
-    self.burst(s.pos, false);
+    self.burst(s.pos, .shard);
     const landed: sfx.Sfx = if (kind == .rock) .thud else .shatter;
     self.sounds.insert(landed);
     self.pan.set(landed, sfx.pan_of(s.pos[0] - self.ear()[0]));
@@ -348,7 +460,7 @@ fn fly(self: *Game) void {
     self.shot = null;
 }
 
-fn burst(self: *Game, at: [2]f32, leaves: bool) void {
+fn burst(self: *Game, at: [2]f32, kind: BitKind) void {
     for (0..6) |k| {
         const turn: f32 = @floatFromInt(self.tick % 7);
         const a = @as(f32, @floatFromInt(k)) * std.math.tau / 6 + turn;
@@ -358,7 +470,7 @@ fn burst(self: *Game, at: [2]f32, leaves: bool) void {
             .z = 4,
             .vz = 1.2,
             .ticks = bit_ticks,
-            .leaf = leaves,
+            .kind = kind,
         };
         self.next_bit = (self.next_bit + 1) % max_bits;
     }
@@ -377,7 +489,7 @@ fn cut_bush(self: *Game) void {
     for (self.world.obj_pos, self.world.obj_kind, 0..) |p, k, i| {
         if (k != .bush or self.gone.isSet(i) or !in_tile(ahead, p)) continue;
         self.remove_object(i);
-        self.burst(.{ p[0] + 8, p[1] + 10 }, true);
+        self.burst(.{ p[0] + 8, p[1] + 10 }, .leaf);
         self.sounds.insert(.rustle);
         if (i % 4 == 0) self.drop(p, .apple);
     }
@@ -478,6 +590,7 @@ fn hazards(self: *Game) void {
         self.hurt_cool -= 1;
         return;
     }
+    if (self.player.invulnerable()) return;
     const f = self.player.feet();
     for (self.world.hazards) |r| {
         const touch = f[0] < r[0] + r[2] and f[0] + f[2] > r[0] and
@@ -873,4 +986,105 @@ test "the ground soaks up in rain and dries slowly after" {
     try t.expect(g.wetness > 0.3 and g.wetness < 0.7);
     for (0..2 * lighting.ticks_per_hour) |_| g.step(.empty);
     try t.expectEqual(@as(f32, 0), g.wetness);
+}
+
+test "a sword swing: wind up, the blade out for its middle ticks, then back to idle" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.step(press(.attack));
+    try t.expectEqual(Player.Mode.attack, g.player.mode);
+    try t.expect(g.sounds.contains(.swing));
+    var out: u32 = 0;
+    for (0..Player.swing_ticks) |_| {
+        if (g.player.sword_box() != null) out += 1;
+        g.step(press(.attack));
+    }
+    try t.expectEqual(@as(u32, Player.swing_active), out);
+    try t.expectEqual(Player.Mode.idle, g.player.mode);
+    // facing right, the blade sweeps right of the feet
+    g.player.dir = .right;
+    g.step(.empty);
+    g.step(press(.attack));
+    for (0..Player.swing_windup) |_| g.step(.empty);
+    const box = g.player.sword_box().?;
+    const f = g.player.feet();
+    try t.expect(box[0] >= f[0] + f[2] - 0.01);
+}
+
+test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refills it" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.step(press(.attack));
+    try t.expectEqual(@as(f32, max_stamina - swing_cost), g.stamina);
+    for (0..Player.swing_ticks) |_| g.step(.empty);
+    g.stamina = 10;
+    g.step(press(.attack));
+    try t.expectEqual(@as(f32, 0), g.stamina);
+    for (0..Player.swing_ticks) |_| g.step(.empty);
+    g.step(press(.attack));
+    try t.expect(g.player.mode != .attack);
+    try t.expect(g.sounds.contains(.tired));
+    g.step(.empty);
+    g.step(press(.roll));
+    try t.expect(g.player.mode != .roll);
+    for (0..stamina_rest_ticks + 100) |_| g.step(.empty);
+    try t.expectEqual(@as(f32, max_stamina), g.stamina);
+    g.step(press(.roll));
+    try t.expectEqual(@as(f32, max_stamina - roll_cost), g.stamina);
+}
+
+test "rolling through thorns: the middle of the roll takes no harm" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const r = g.world.hazards[0];
+    g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
+    g.player.mode = .roll;
+    g.player.mode_ticks = 5;
+    g.player.roll_vel = .{ 0, 0 };
+    g.step(.empty);
+    try t.expectEqual(@as(u8, max_health), g.health);
+}
+
+test "the sword hits the dummy once a swing: it leans, sheds straw, the world holds a moment" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const d = g.world.dummy;
+    // stand left of the dummy, facing it
+    g.player.place(.{ d[0] - 18, d[1] });
+    g.player.dir = .right;
+    g.step(press(.attack));
+    var stops: u32 = 0;
+    var heard_hit = false;
+    for (0..Player.swing_ticks + hit_stop_ticks + 2) |_| {
+        if (g.hit_stop > 0) stops += 1;
+        g.step(.empty);
+        heard_hit = heard_hit or g.sounds.contains(.thwack);
+    }
+    try t.expectEqual(@as(u32, 1), g.dummy_hits);
+    try t.expect(heard_hit);
+    try t.expectEqual(@as(i8, 1), g.dummy_side);
+    try t.expectEqual(@as(u32, hit_stop_ticks), stops);
+    var straw: u32 = 0;
+    for (g.bits) |b| straw += @intFromBool(b.kind == .straw);
+    try t.expect(straw > 0);
+    // a swing into the air hits nothing
+    g.player.place(.{ d[0] - 80, d[1] });
+    g.step(press(.attack));
+    for (0..Player.swing_ticks + 2) |_| g.step(.empty);
+    try t.expectEqual(@as(u32, 1), g.dummy_hits);
+}
+
+test "the sword cuts bushes and breaks pots in its sweep" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    for ([_]world_mod.Object{ .bush, .pot }) |kind| {
+        const i = std.mem.indexOfScalar(world_mod.Object, g.world.obj_kind, kind).?;
+        const p = g.world.obj_pos[i];
+        g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
+        g.player.dir = .right;
+        g.step(.empty);
+        g.step(press(.attack));
+        for (0..Player.swing_ticks + hit_stop_ticks) |_| g.step(.empty);
+        try t.expect(g.gone.isSet(i));
+    }
 }
