@@ -9,10 +9,14 @@ alsa plugin), 2026-11-28.
   `snd_pcm_set_params(pcm, 2 s16_le, 3 rw_interleaved, channels, rate, soft_resample 1,
   latency_us)`, `snd_pcm_writei` (blocks per chunk, negative = error),
   `snd_pcm_recover(pcm, err, 1)`, `snd_pcm_close`.
-- 22050 hz mono, 256 frame chunks (11.6 ms), 40 ms latency asked: alsa resamples.
+- 22050 hz stereo (interleaved left, right; since 2026-11-29, mono before), 256 frame
+  chunks (11.6 ms), 40 ms latency asked: alsa resamples. sounds are rendered mono; the
+  mixer pans each voice (balance law: middle full on both sides, a hard side silences the
+  other) and echoes the middle back on both sides.
 - Check that sound really comes out without ears: record the default sink's monitor while
   a scenario plays, then look at the peaks:
   `parec -d "$(pactl get-default-sink).monitor" --format=s16le --rate=22050 --channels=1 >
   rec.raw` (2026-11-28: peak 11240, sound in 8 of 29 tenths of a second during
   walk/roll/bag/pickup).
-- The game logs `audio: on, alsa default, 22050 hz mono`, or why sound is off.
+- The game logs `audio: on, alsa default, 22050 hz stereo`, or why sound is off.
+- Recording check in stereo: `--channels=2` on parec.

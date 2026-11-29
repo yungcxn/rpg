@@ -15,6 +15,5 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
   slope them when ramps become walkable, then sprites on plateaus need a height too
 - a zig spir-v store checker in agent/tools if mistyped stores keep coming back
 - sound: immersion and detail in all sound (the user, 2026-11-29); cicadas, distance
-  falloff, frogs, woodpecker, owl done, the user judges them in play; next ideas: stereo
-  (left/right from the source; mono device today, a user decision), weather, footstep
-  variants per surface wetness, indoor/room echo
+  falloff, frogs, woodpecker, owl, stereo done, the user judges them in play; next ideas:
+  weather, footstep variants per surface wetness, indoor/room echo

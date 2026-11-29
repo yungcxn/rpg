@@ -93,3 +93,15 @@ done:
 why:
 - the user wants immersion and detail in sound; distance falloff makes places audible
   before they are seen
+
+## 2026-11-29 stereo
+done:
+- alsa opened in stereo; `Mixer` pans each voice (balance law), low pass per side, the echo
+  from the middle back on both; `Audio.play(samples, gain, pan)`
+- sim pans: `sfx.pan_of(dx)` (140 px to the widest, 0.8 of a side); pond and cable from
+  their nearest point (world `water` points replace the distance grid), forest from its
+  side, thrown things where they land, birds, crickets and cicada choruses from a fixed
+  side per call or chorus
+why:
+- the user picked stereo as the next immersion step (2026-11-29); balance law keeps the
+  middle as loud as the old mono mix

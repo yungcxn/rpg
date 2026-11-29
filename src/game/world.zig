@@ -93,8 +93,6 @@ pub const Object = enum(u8) {
 };
 pub const max_objects = 64;
 const max_hazards = 64;
-pub const water_reach = 6;
-pub const far = 255;
 
 pub const World = struct {
     // ground and overlay cell per tile, row major
@@ -127,9 +125,8 @@ pub const World = struct {
     fireflies: []const [2]f32,
     // what hurts on touch: world px rects x, y, w, h
     hazards: []const [4]f32,
-    // tiles to the nearest pond water (chebyshev), `far` beyond `water_reach`: water and
-    // frogs are heard louder the nearer
-    water_dist: [w * h]u8,
+    // centers of pond water tiles in world px (water and frogs are heard from there)
+    water: []const [2]f32,
     // items lying around, struct of arrays: top left of their tile, what they are
     pickup_pos: []const [2]f32,
     pickup_item: []const items.Item,
@@ -558,7 +555,7 @@ const Builder = struct {
             .princess = .{ tile_pos(princess[0]), tile_pos(princess[1]) },
             .pickup_pos = undefined,
             .pickup_item = undefined,
-            .water_dist = @splat(far),
+            .water = undefined,
             .hazards = undefined,
             .thing_pos = undefined,
             .thing_kind = undefined,
@@ -600,18 +597,16 @@ const Builder = struct {
         out.lamps = &lamps;
         const buzz = b.buzz[0..b.n_buzz].*;
         out.buzz = &buzz;
+        var n_water: usize = 0;
+        var water: [w * h][2]f32 = undefined;
         for (0..h) |y| for (0..w) |x| {
             if (b.over[y][x] != art.ground.water) continue;
-            const y0 = y -| water_reach;
-            const x0 = x -| water_reach;
-            const y1 = @min(h, y + water_reach + 1);
-            const x1 = @min(w, x + water_reach + 1);
-            for (y0..y1) |yy| for (x0..x1) |xx| {
-                const d: u8 = @intCast(@max(@max(yy, y) - @min(yy, y), @max(xx, x) - @min(xx, x)));
-                const at = &out.water_dist[yy * w + xx];
-                at.* = @min(at.*, d);
-            };
+            const half = tile_px / 2;
+            water[n_water] = .{ tile_pos(@intCast(x)) + half, tile_pos(@intCast(y)) + half };
+            n_water += 1;
         };
+        const water_const = water[0..n_water].*;
+        out.water = &water_const;
         var pos: [b.n_pickups][2]f32 = undefined;
         for (&pos, b.pickup_tile[0..b.n_pickups]) |*p, t| p.* = .{ tile_pos(t[0]), tile_pos(t[1]) };
         const pos_const = pos;
