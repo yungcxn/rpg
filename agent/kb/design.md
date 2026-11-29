@@ -18,6 +18,11 @@ give (the user asked for that, 2026-11-28).
   rolls cost it), roll i-frames, and hit stop + screen shake kept subtle ("dont
   exaggerate"). lock-on and enemies come later.
 
+- first enemy (2026-11-29): rogue robots from the old world ruins, a few near the wrecks in
+  the west; souls-light: patrol, spot, a clear telegraph (eye glows, servo whine) before a
+  lunge, a full heart per hit, 4 sword hits, stagger when hit, respawn when the player
+  leaves the area; 0 hearts keeps the respawn at the start.
+
 ## look
 
 - the user's own pixel style and 15 color palette; every pixel stays on the palette

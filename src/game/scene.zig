@@ -26,6 +26,10 @@ const sunflower_head_height = 23;
 const lamp_color = 0xffb060;
 const blink_ticks = 4;
 const stamina_segments = 4;
+const robot_eye_radius = 26;
+const robot_eye_color = 0xffe0a0;
+const robot_eye_height = 8;
+const robot_walk_ticks = 10;
 // rain: drop tiles at full rain (two streaks each), splashes on the ground, px per tick a
 // streak falls (sideways a third of that, like the streaks lean)
 const max_drops = 90;
@@ -130,6 +134,25 @@ fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     });
     c.flip = p.dir == .left;
     return art.flat(art.sprite(me.x + o[0], me.y + o[1], @bitCast(c), 2, 2));
+}
+
+// a robot's frame by what it does, facing the player (or where it lunges)
+fn robot_sprite(game: *const Game, i: usize) ?art.Sprite {
+    const r = &game.robots;
+    if (!r.alive(i)) return null;
+    const p = r.pos[i];
+    const me = game.player.feet();
+    const left = if (r.state[i] == .lunge) r.aim[i][0] < 0 else me[0] + me[2] / 2 < p[0] + 8;
+    const step = game.tick / robot_walk_ticks % 2;
+    var c: art.Cell = @bitCast(switch (r.state[i]) {
+        .windup => art.robot.windup,
+        .lunge => art.robot.lunge,
+        .stagger => art.robot.stagger,
+        .patrol, .chase => art.robot.walk[step],
+        else => art.robot.walk[0],
+    });
+    c.flip = left;
+    return art.sprite(p[0], p[1], @bitCast(c), 1, 1);
 }
 
 // a small shake of the view after a hit: one art px, side to side, fading
@@ -305,6 +328,9 @@ pub fn sprites(
         }
         const sp = art.sprite(d[0], d[1], @bitCast(c), 1, 2);
         if (casts_in(sp, cam, view)) dyn.add(sp);
+    }
+    for (0..game.robots.n) |i| {
+        if (robot_sprite(game, i)) |sp| if (casts_in(sp, cam, view)) dyn.add(sp);
     }
     for (game.bits) |bit| if (bit.ticks > 0) {
         const c = switch (bit.kind) {
@@ -593,6 +619,20 @@ pub fn lights(
             .radius = lamp_light_radius,
             .color = lighting.by_night(lamp_color, game.hour()),
             .height = world_mod.lamp_height,
+        };
+        n += 1;
+    }
+    // a winding up robot's eye lights its surroundings: the telegraph shows in the dark too
+    for (0..game.robots.n) |i| {
+        if (n == out.len) break;
+        if (game.robots.state[i] != .windup) continue;
+        const p = game.robots.pos[i];
+        out[n] = .{
+            .x = p[0] + 8,
+            .y = p[1] + 15,
+            .radius = robot_eye_radius,
+            .color = robot_eye_color,
+            .height = robot_eye_height,
         };
         n += 1;
     }

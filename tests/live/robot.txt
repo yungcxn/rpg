@@ -1,0 +1,14 @@
+# rogue robots (live): standing near the wrecks, a robot spots the player, winds up (its eye
+# lights the ground), lunges and costs a full heart; the frame stays on the palette
+pause
+clock 12
+weather clear
+tp 22 23
+step 2
+probe
+expect palette=100.00
+step 150
+expect hp<6
+probe
+expect palette=100.00
+weather auto

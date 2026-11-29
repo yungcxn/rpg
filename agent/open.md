@@ -6,10 +6,9 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
   textures from the user's patches, selective outline, more lint, and a redo of world batch 1
   and 2 art with specs (well, vending machine, car, pole, lamp, sign, chest, pots, rocks,
   bushes, fence, dish)
-- weapons: the rusty sword is done end to end (the user judges feel and art); next, by the
-  user's calls: more weapons (the souls/zelda haul), a first enemy with telegraphs, lock-on,
-  combos; the swing poses are derived from the idle and stride frames (head lean): hand
-  drawn poses with an arm reaching the hilt would read better
+- combat: the rusty sword and rogue robots are done (the user judges feel, timing and art);
+  next by the user's calls: lock-on, combos, more weapons and enemies; hand drawn swing
+  poses (today derived from idle and stride frames)
 - sign texts are agent placeholders (the user writes the real ones)
 - missing sprites: ask the user which
 - shortcut: plateau ramps count as full height in elevation.png (cast a cliff shadow);

@@ -325,6 +325,14 @@ pub const dummy = struct {
     pub const lean = cell(12, 59);
     pub const straw = cell(13, 59);
 };
+// a rogue robot facing right (flip for left): walk 2 frames, wind up (eye blazing), lunge,
+// stagger; the eye glows
+pub const robot = struct {
+    pub const walk = [2]u32{ glowing(cell(5, 61)), glowing(cell(6, 61)) };
+    pub const windup = glowing(cell(7, 61));
+    pub const lunge = glowing(cell(8, 61));
+    pub const stagger = glowing(cell(9, 61));
+};
 // a spark off the blade on stone, shining in the dark
 pub const spark = glowing(cell(19, 59));
 
