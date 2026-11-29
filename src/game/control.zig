@@ -1,6 +1,7 @@
 // scripted play over the control socket. one reply line per command, `step` replies when done.
 //   state                 one line of game state
-//   hold <action..>       keep actions pressed (up down left right run roll interact attack)
+//   hold <action..>       keep actions pressed (up down left right run roll interact attack
+//                         heavy parry item bag)
 //   release [action..]    let go of the given actions, or all
 //   tap <action..>        press for the next tick only
 //   step <n>              advance n ticks in real time, then reply with state
@@ -31,7 +32,7 @@ const weather = @import("weather.zig");
 pub const help = "cmds: state hold release tap step pause resume tp clock weather stress fx " ++
     "probe " ++
     "give shot expect quit; " ++
-    "actions: up down left right run roll interact attack";
+    "actions: up down left right run roll interact attack heavy parry item bag";
 
 pub const View = struct { cam: [2]f32, view: [2]f32 };
 
@@ -227,6 +228,7 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
     const s = p.sprite();
     const feet = [2]f32{ s.x + art.tile_px / 2, s.y + art.tile_px * 1.5 };
     return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
+        "move={t} " ++
         "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d} talk={d} " ++
         "hand={s} bag={d} hp={d} stamina={d:.1}", .{
         game.tick,
@@ -237,6 +239,7 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         @floor(feet[1] / art.tile_px),
         p.dir,
         p.mode,
+        p.move,
         p.frame(),
         v.cam[0],
         v.cam[1],

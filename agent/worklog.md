@@ -336,3 +336,21 @@ why:
 - ramp mouth needs a run: rim tufts open to the ground are 1-3 px; a bfs from the mouth
   flared into the top behind the faces, straight walks do not
 - rain keeps its flat short shadow (mid-air drops have no real shadow worth drawing)
+
+## 2026-11-29 combat core: move table, buffer, chain, charge, parry and riposte
+done:
+- `src/game/combat.zig`: moves as a comptime table (light1-3, heavy, charge, charged,
+  roll_attack, sprint_attack, riposte, parry), windows checked by tests
+- Player: one buffered press (10 ticks), chains at `chain_from`, roll / parry cancel at
+  `cancel_from`, held light turns into the charge at the end of its wind up, roll attack
+  within 6 ticks of a roll, sprint attack after 20 run ticks, riposte when a parried
+  robot is in reach; reports `started` and `spend` (charge pays only the difference)
+- Game: press from key edges (roll > parry > heavy > light), damage per move, parry
+  turns a lunge into an open robot (clink, sparks, 5 tick hold), clean parry ends at once
+- robots: `.open` state, `parried`, `hit` takes damage; keys r k c l in the engine
+- tests: combat table, Player chain / buffer / cancel / charge / roll+sprint attack /
+  riposte, Game parry+riposte, early parry, chain stamina, heavy key; scenario combat.txt
+why:
+- the user: hold to charge plus r/k heavy, j k l + f r c, comptime table, placeholders
+- a clean parry ending at once: its 18 tick recovery ate a third of the open window
+- live motion.txt tripped once more on the first standing flicker check (open.md)

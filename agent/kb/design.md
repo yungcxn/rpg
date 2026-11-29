@@ -107,3 +107,16 @@ give (the user asked for that, 2026-11-28).
   modern sound": assess where the sound stands against modern pixel games first.
 - a hit cancels a swing (kept); the user's up/down roll tumbles get redrawn as tuck balls;
   the old cottage is deleted; effect shadows: make them better, not gone.
+
+## combat core (the user, 2026-11-29)
+
+- heavy: hold the light key (j / f) to charge, decided at the end of the light wind up so a
+  tap has no lag (let go early: the light slash; then a heavy; long: charged); r / k is a
+  heavy at once. parry on c / l. both hands always work.
+- moves are a comptime table (`src/game/combat.zig`); a weapon swaps the table.
+- placeholders first: every move shows the rusty sword swing until the user has felt the
+  timing in play, then real frames through the art framework.
+- agent choices (the user may change them): 10 tick press buffer; light chain of 3, the
+  third a finisher, then it starts over; a roll or parry cuts only late recovery; a missed
+  parry recovers in full, a clean one ends at once so the riposte can follow; a parried
+  robot stands open 60 ticks; a riposte is invulnerable, free, and takes all its hp.
