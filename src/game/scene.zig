@@ -7,6 +7,7 @@ const Player = @import("Player.zig");
 const lighting = @import("lighting.zig");
 const dialogue = @import("dialogue.zig");
 const items = @import("items.zig");
+const combat = @import("combat.zig");
 const Dir = art.Dir;
 
 const tile_px = art.tile_px;
@@ -78,11 +79,17 @@ comptime {
     if (box_cols * tile_px < text_w) @compileError("dialogue box narrower than its text");
     if (box_cols * tile_px + 2 * box_margin > min_view_w) @compileError("box wider than a view");
 }
+// bolts fly this high over their ground point; their and the saber's light
+const bolt_lift = 10;
+const bolt_light_radius = 14;
+const bolt_color = 0x90d8ff;
+const saber_light_radius = 44;
+const saber_color = 0xb0f0ff;
 // the "press E" bubble sits just above the princess's head
 const bubble_dy = 4;
-// screen sprites drawn last: hearts, stamina, the name plate and name, the box, its text,
-// the arrow
-const max_ui = 2 * hearts + 2 * art.stamina.pieces + 2 + 2 * plate_max_cols + box_cols * box_rows +
+// screen sprites drawn last: hearts, stamina, mana, the name plate and name, the box, its
+// text, the arrow
+const max_ui = 2 * hearts + 4 * art.stamina.pieces + 2 + 2 * plate_max_cols + box_cols * box_rows +
     dialogue.cols * dialogue.rows + 1 + bag_box_cols * bag_box_rows +
     3 * (std.enums.values(items.Item).len + items.bag_slots) + 8;
 
@@ -116,10 +123,11 @@ const sword_feet_up = 8;
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack) return null;
     const f = p.swing_phase();
+    const w: u8 = @backingInt(p.weapon);
     var c: art.Cell = @bitCast(switch (p.dir) {
-        .right, .left => art.sword.right[f],
-        .down => art.sword.down[f],
-        .up => art.sword.up[f],
+        .right, .left => art.sword.right(w)[f],
+        .down => art.sword.down(w)[f],
+        .up => art.sword.up(w)[f],
     });
     c.flip = p.dir == .left;
     const at = [2]f32{ me.x + sword_offset[0], me.y + sword_offset[1] };
@@ -305,6 +313,11 @@ pub fn sprites(
             dyn.add_keyed(art.sprite(me.x, me.y - carry_dy, c, 1, 1), feet_key + 0.1);
         }
     }
+    // spell bolts, glowing sparks a hand high over their ground point
+    for (game.bolts.pos[0..game.bolts.n]) |b| {
+        const s = art.sprite(b[0] - tile_px / 2, b[1] - tile_px / 2 - bolt_lift, art.spark, 1, 1);
+        dyn.add_keyed(s, b[1] + bolt_lift);
+    }
     const fe = game.player.feet();
     const wading = game.world.shallow[tile_of_point(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
     if (wading and game.player.hop == 0) {
@@ -447,21 +460,10 @@ pub fn sprites(
         out[n] = art.hud(x, hud_margin, c);
         n += 1;
     }
-    // stamina under the hearts: the empty capsule, a fill over each piece the stamina reaches
-    // (rounded to the nearest piece)
-    const per = Game.max_stamina / art.stamina.pieces;
-    var bar_x: f32 = hud_margin;
-    for (0..art.stamina.pieces) |i| {
-        const kind: usize = if (i == 0) 0 else if (i + 1 == art.stamina.pieces) 2 else 1;
-        const y = hud_margin + tile_px + 2;
-        out[n] = art.hud(bar_x, y, art.stamina.box[kind]);
-        n += 1;
-        if (game.stamina >= per * (@as(f32, @floatFromInt(i)) + 0.5)) {
-            out[n] = art.hud(bar_x, y, art.stamina.fill[kind]);
-            n += 1;
-        }
-        bar_x += @floatFromInt(art.stamina.width[kind]);
-    }
+    // stamina under the hearts, mana under it
+    const bar_y = hud_margin + tile_px + 2;
+    n += gauge(out[n..], bar_y, game.stamina / Game.max_stamina, art.stamina.fill);
+    n += gauge(out[n..], bar_y + mana_dy, game.mana / combat.max_mana, art.stamina.mana_fill);
     const slot_x: f32 = @floatFromInt(hud_margin + hearts * (tile_px + 2) + 4);
     n += slot(out[n..], slot_x, hud_margin, game.inventory.held, 0);
     if (game.bag_open) n += bag(out[n..], game, view);
@@ -497,6 +499,27 @@ fn held_lantern(game: *const Game, me: art.Sprite) ?art.Sprite {
     const o = hand.get(game.player.dir);
     return art.sprite(me.x + o[0], me.y + o[1], art.items.lantern_held, 1, 1);
 }
+
+// the empty capsule, a fill over each piece the share (0..1) reaches (rounded to the
+// nearest piece); screen sprites, returns the count
+fn gauge(out: []art.Sprite, y: f32, share: f32, fill: [3]u32) usize {
+    const pieces: f32 = art.stamina.pieces;
+    var n: usize = 0;
+    var x: f32 = hud_margin;
+    for (0..art.stamina.pieces) |i| {
+        const kind: usize = if (i == 0) 0 else if (i + 1 == art.stamina.pieces) 2 else 1;
+        out[n] = art.hud(x, y, art.stamina.box[kind]);
+        n += 1;
+        if (share * pieces >= @as(f32, @floatFromInt(i)) + 0.5) {
+            out[n] = art.hud(x, y, fill[kind]);
+            n += 1;
+        }
+        x += @floatFromInt(art.stamina.width[kind]);
+    }
+    return n;
+}
+
+const mana_dy = 7;
 
 // a slot frame with an item icon and, above 1, a count; screen sprites, returns the count
 fn slot(out: []art.Sprite, x: f32, y: f32, it: ?items.Item, count: u8) usize {
@@ -634,6 +657,28 @@ pub fn lights(
         };
         n += 1;
     }
+    // the light saber glows from the hand, bolts as they fly
+    if (game.player.weapon == .saber and n < out.len) {
+        out[n] = .{
+            .x = me.x + tile_px / 2,
+            .y = world_mod.bottom(me) - 1,
+            .radius = saber_light_radius,
+            .color = lighting.by_night(saber_color, game.hour()),
+            .height = tile_px,
+        };
+        n += 1;
+    }
+    for (game.bolts.pos[0..game.bolts.n]) |b| {
+        if (n == out.len) break;
+        out[n] = .{
+            .x = b[0],
+            .y = b[1] + bolt_lift,
+            .radius = bolt_light_radius,
+            .color = bolt_color,
+            .height = bolt_lift,
+        };
+        n += 1;
+    }
     // a winding up robot's eye lights its surroundings: the telegraph shows in the dark too
     for (0..game.robots.n) |i| {
         if (n == out.len) break;
@@ -752,6 +797,22 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
     try std.testing.expectEqual(without, lights(&buf, &g, cam, view, .{}).len);
 }
 
+test "lights: the saber glows from the player at night, every bolt in flight" {
+    var g = Game.init(&world_mod.overworld);
+    g.day_tick = 21 * lighting.ticks_per_hour;
+    var buf: [art.max_lights]art.Light = undefined;
+    const view = [2]f32{ 427, 180 };
+    const cam = camera(focus(&g), view);
+    const without = lights(&buf, &g, cam, view, .{}).len;
+    g.player.weapon = .saber;
+    g.bolts.spawn(.{ 100, 100 }, .{ 1, 0 }, 1);
+    const ls = lights(&buf, &g, cam, view, .{});
+    try std.testing.expectEqual(without + 2, ls.len);
+    var saber = false;
+    for (ls) |l| saber = saber or (l.radius == saber_light_radius and l.color != 0);
+    try std.testing.expect(saber);
+}
+
 test "stress adds sprites before the hud and lights up to the cap" {
     const g = Game.init(&world_mod.overworld);
     const view = [2]f32{ 427, 180 };
@@ -827,7 +888,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
         world_part += 1;
     }
     // hearts, the stamina bar (box and fill per piece, full at the start), the empty slot
-    try std.testing.expectEqual(list.len - hearts - 2 * art.stamina.pieces - 1, world_part);
+    try std.testing.expectEqual(list.len - hearts - 4 * art.stamina.pieces - 1, world_part);
     // flat ground sprites first (the player is never behind grass), then standing ones
     var flats: usize = 0;
     while (flats < world_part and is_flat(list[flats])) flats += 1;

@@ -104,6 +104,10 @@ pub const Key = enum {
     k,
     c,
     l,
+    g,
+    h,
+    v,
+    n,
 };
 
 backend: BackendT,

@@ -329,14 +329,25 @@ pub const objects = struct {
     pub const house = glowing(cell(0, 59));
 };
 
-// the rusty sword in a swing, 3x3 overlays centered on the player sprite (it sits at 1,0.5
-// tiles): wind up, slash (full crescent smear), contact (smear thinning from its tail),
-// follow through (wisps), recover. left is the mirrored right
+// a sword in a swing, 3x3 overlays centered on the player sprite (it sits at 1,0.5 tiles):
+// wind up, slash (crescent smear), contact, follow through, recover. left is the mirrored
+// right. one block of 15 tiles per weapon in `combat.Weapon` order (rusty, great, saber),
+// from `px blade` specs (agent/art)
 pub const sword = struct {
     pub const frames = 5;
-    pub const right = strip3(0, 65);
-    pub const down = strip3(0, 68);
-    pub const up = strip3(0, 71);
+    const weapon_tiles = 15;
+
+    pub fn right(weapon: u8) [frames]u32 {
+        return strip3(weapon * weapon_tiles, 65);
+    }
+
+    pub fn down(weapon: u8) [frames]u32 {
+        return strip3(weapon * weapon_tiles, 68);
+    }
+
+    pub fn up(weapon: u8) [frames]u32 {
+        return strip3(weapon * weapon_tiles, 71);
+    }
 
     fn strip3(tx: u8, ty: u8) [frames]u32 {
         var out: [frames]u32 = undefined;
@@ -349,6 +360,8 @@ pub const sword = struct {
 pub const stamina = struct {
     pub const box = [3]u32{ cell(5, 42), cell(6, 42), cell(7, 42) };
     pub const fill = [3]u32{ cell(8, 42), cell(9, 42), cell(10, 42) };
+    // the mana gauge: the same capsule, the fill recolored blue
+    pub const mana_fill = [3]u32{ cell(11, 42), cell(12, 42), cell(13, 42) };
     // px each piece takes along the bar
     pub const width = [3]u8{ 5, 3, 5 };
     pub const middles = 8;

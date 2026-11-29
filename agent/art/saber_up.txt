@@ -1,0 +1,7 @@
+# light saber (glowing relic), up swing (drawn behind the body); put at tile 30,71
+size 48 48
+frame hand 30 23 ang 25 style saber
+frame hand 28 14 ang -45 style saber smear 28 14 14 30 -45 5
+frame hand 28 14 ang -100 len 8 style saber
+frame hand 16 19 ang -160 style saber
+frame hand 17 32 ang 140 style saber

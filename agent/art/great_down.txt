@@ -1,0 +1,7 @@
+# greatsword, down swing; put at tile 15,68
+size 48 48
+frame hand 16 24 ang -140 len 13 style great
+frame hand 28 34 ang 135 len 12 style great smear 28 34 17 215 135 6
+frame hand 28 34 ang 70 len 8 style great
+frame hand 29 35 ang 40 len 11 style great
+frame hand 29 34 ang 65 len 8 style great

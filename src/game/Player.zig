@@ -12,6 +12,7 @@ const tile_px = art.tile_px;
 
 pub const Mode = enum { idle, walk, run, roll, attack };
 pub const Move = combat.Move;
+pub const Weapon = combat.Weapon;
 const Press = combat.Press;
 
 // speeds in pixels per tick at 60 ticks per second
@@ -48,6 +49,10 @@ pub const Input = struct {
     tired: bool = false,
     // a parried robot stands in reach in front: a light attack is a riposte
     riposte_ok: bool = false,
+    // mana on the bar: spells cost it
+    mana: f32 = 0,
+    // the next weapon in hand (only while free)
+    swap: bool = false,
 };
 
 const wade_factor = 0.55;
@@ -68,7 +73,8 @@ knock: [2]f32 = .{ 0, 0 },
 hop: u8 = 0,
 hop_from: f32 = 0,
 hop_to: f32 = 0,
-// the move while `mode == .attack`
+// the weapon in hand and the move while `mode == .attack`
+weapon: Weapon = .rusty,
 move: Move = .light1,
 // the last press and how many ticks it has waited
 buffered: Press = .none,
@@ -79,9 +85,12 @@ charge_from: Move = .light1,
 // ticks since a roll ended, ticks of running in a row
 since_roll: u16 = std.math.maxInt(u16),
 running: u16 = 0,
-// what this tick started and the stamina it costs (read by the game)
+// what this tick started and the stamina it costs, a press turned down for an empty bar,
+// a weapon swap (read by the game)
 started: ?Move = null,
 spend: f32 = 0,
+denied: bool = false,
+swapped: bool = false,
 
 pub fn init(pos: [2]f32) Player {
     return .{ .pos = pos, .prev_pos = pos };
@@ -100,6 +109,8 @@ pub fn update(self: *Player, in_raw: Input, solid: *const Solid) void {
     self.prev_pos = self.pos;
     self.started = null;
     self.spend = 0;
+    self.denied = false;
+    self.swapped = false;
     if (self.hop > 0) {
         self.hop -= 1;
         const t = 1 - @as(f32, @floatFromInt(self.hop)) / hop_ticks;
@@ -157,6 +168,7 @@ fn attack_tick(self: *Player, in: Input, solid: *const Solid) bool {
     const next: ?Move = switch (self.buffered) {
         .light => if (t >= s.chain_from) s.chain else null,
         .heavy => if (t >= s.chain_from) .heavy else null,
+        .spell => if (t >= s.chain_from) s.spell else null,
         .roll, .parry => if (t >= s.cancel_from) self.pick(in) else null,
         .none => null,
     };
@@ -178,11 +190,11 @@ fn charging(self: *Player, in: Input) bool {
         self.charge_from
     else if (held < combat.charge_full) .heavy else .charged;
     self.move = into;
-    self.mode_ticks = combat.moves.get(into).windup;
+    self.mode_ticks = combat.spec(self.weapon, into).windup;
     if (into != self.charge_from) {
         self.started = into;
-        const paid = combat.moves.get(self.charge_from).stamina;
-        self.spend = @max(0, combat.moves.get(into).stamina - paid);
+        const paid = combat.spec(self.weapon, self.charge_from).stamina;
+        self.spend = @max(0, combat.spec(self.weapon, into).stamina - paid);
     }
     return true;
 }
@@ -191,6 +203,11 @@ fn charging(self: *Player, in: Input) bool {
 fn free(self: *Player, in: Input, solid: *const Solid) void {
     const moving = in.x != 0 or in.y != 0;
     if (moving) self.dir = facing(self.dir, in.x, in.y);
+    if (in.swap) {
+        const n = std.enums.values(Weapon).len;
+        self.weapon = @fromBackingInt(@intCast((@backingInt(self.weapon) + 1) % n));
+        self.swapped = true;
+    }
     if (self.buffered != .none and self.begin(in, self.pick(in), solid)) return;
 
     const dir = direction(in.x, in.y, self.dir);
@@ -218,6 +235,7 @@ fn pick(self: *const Player, in: Input) ?Move {
             .light1,
         .heavy => .heavy,
         .parry => .parry,
+        .spell => .bolt1,
         .roll, .none => null,
     };
 }
@@ -229,9 +247,12 @@ fn begin(self: *Player, in: Input, m: ?Move, solid: *const Solid) bool {
     const light = press == .light;
     // a riposte costs nothing, so it goes even on an empty bar
     const chosen = if (light and in.riposte_ok) Move.riposte else m;
-    const cost = if (chosen) |c| combat.moves.get(c).stamina else 1;
-    if (in.tired and cost > 0) {
+    const s = if (chosen) |c| combat.spec(self.weapon, c) else null;
+    const cost = if (s) |x| x.stamina else 1;
+    const mana = if (s) |x| x.mana else 0;
+    if ((in.tired and cost > 0) or mana > in.mana) {
         self.buffered = .none;
+        self.denied = true;
         return false;
     }
     self.buffered = .none;
@@ -257,7 +278,20 @@ fn is_light(m: Move) bool {
 }
 
 pub fn spec(self: *const Player) combat.Spec {
-    return combat.moves.get(self.move);
+    return combat.spec(self.weapon, self.move);
+}
+
+// a spell goes off this tick (its wind up just ended)
+pub fn cast_now(self: *const Player) combat.Cast {
+    const s = self.spec();
+    if (self.mode != .attack or self.mode_ticks != s.windup) return .none;
+    return s.cast;
+}
+
+// a hit now does not break the move: the greatsword's wind up and blade
+pub fn armored(self: *const Player) bool {
+    const s = self.spec();
+    return self.mode == .attack and s.armor and self.mode_ticks < s.windup + s.active;
 }
 
 // walk and run share the move animation, so switching between them keeps the frame going
@@ -340,7 +374,7 @@ pub fn strip(self: *const Player) art.Strip {
 // the blade is out (it hits) for the active ticks of a move that has one
 pub fn swing_out(self: *const Player) bool {
     const s = self.spec();
-    return self.mode == .attack and s.damage > 0 and s.out(self.mode_ticks);
+    return self.mode == .attack and s.blade() and s.out(self.mode_ticks);
 }
 
 // what the blade sweeps while it is out, world px x, y, w, h; null otherwise
@@ -379,7 +413,7 @@ pub fn invulnerable(self: *const Player) bool {
 const swing_body = [combat.phases]u32{ 0, 1, 1, 2, 3 };
 
 pub fn swing_phase(self: *const Player) u32 {
-    if (self.move == .charge or self.move == .parry) return 0;
+    if (self.move == .charge or self.move == .parry or self.spec().cast != .none) return 0;
     return combat.phase(self.spec(), self.mode_ticks);
 }
 
@@ -514,7 +548,7 @@ test "a hit flashes white for its first ticks, then the flinch pose shows" {
 test "a swing shows wind up, then the lunge through slash and contact, then recovers" {
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
-    const s = combat.moves.get(.light1);
+    const s = combat.spec(.rusty, .light1);
     const out_end = s.windup + s.active;
     const want = [_][2]u32{
         .{ 0, 0 },       .{ s.windup, 1 },    .{ s.windup + s.active / 2, 1 },
@@ -540,7 +574,7 @@ test "light chain: a press late in a swing starts the next hit, the third starts
     try t.expectEqual(Move.light1, p.move);
     try t.expectEqual(@as(?Move, .light1), p.started);
     // pressed while the blade is out: it waits in the buffer for the chain window
-    const l1 = combat.moves.get(.light1);
+    const l1 = combat.spec(.rusty, .light1);
     run_ticks(&p, .{}, l1.windup + 1);
     p.update(.{ .press = .light }, &overworld.solid);
     var n: usize = 0;
@@ -561,12 +595,12 @@ test "a press too early is gone by the time the move could take it" {
     p.update(.{ .press = .light }, &overworld.solid);
     const used = until_free(&p, .{}, 200);
     try std.testing.expectEqual(Move.light1, p.move);
-    try std.testing.expectEqual(@as(usize, combat.moves.get(.light1).total() - 1), used);
+    try std.testing.expectEqual(@as(usize, combat.spec(.rusty, .light1).total() - 1), used);
 }
 
 test "a roll cuts a swing only late in its recovery, a parry recovers in full" {
     const t = std.testing;
-    const l1 = combat.moves.get(.light1);
+    const l1 = combat.spec(.rusty, .light1);
     // pressed right after the blade: it waits for the cancel point
     var p = Player.init(overworld.spawn);
     p.update(.{ .press = .light }, &overworld.solid);
@@ -585,7 +619,7 @@ test "a roll cuts a swing only late in its recovery, a parry recovers in full" {
     try t.expect(p.parrying() or p.mode_ticks == 0);
     p.update(.{ .press = .roll }, &overworld.solid);
     const used = until_free(&p, .{}, 200);
-    try t.expectEqual(@as(usize, combat.moves.get(.parry).total() - 1), used);
+    try t.expectEqual(@as(usize, combat.spec(.rusty, .parry).total() - 1), used);
 }
 
 test "holding light: a short hold slashes, longer a heavy, long a charged swing" {
@@ -600,13 +634,13 @@ test "holding light: a short hold slashes, longer a heavy, long a charged swing"
         p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
         var k: u32 = 1;
         while (k < c.hold) : (k += 1) p.update(.{ .attack_held = true }, &overworld.solid);
-        try t.expect(p.move == .charge or p.mode_ticks < combat.moves.get(.light1).windup);
+        try t.expect(p.move == .charge or p.mode_ticks < combat.spec(.rusty, .light1).windup);
         p.update(.{}, &overworld.solid);
         try t.expectEqual(c.want, p.move);
         // the blade comes out at once, the charge already was the wind up
-        try t.expectEqual(@as(u32, combat.moves.get(c.want).windup), p.mode_ticks);
-        const paid = combat.moves.get(.light1).stamina;
-        const extra = combat.moves.get(c.want).stamina - paid;
+        try t.expectEqual(@as(u32, combat.spec(.rusty, c.want).windup), p.mode_ticks);
+        const paid = combat.spec(.rusty, .light1).stamina;
+        const extra = combat.spec(.rusty, c.want).stamina - paid;
         try t.expectEqual(if (c.want == .light1) @as(f32, 0) else extra, p.spend);
     }
     // a tap never charges
@@ -652,4 +686,79 @@ test "a riposte goes on an empty bar and cannot be hurt; other moves need stamin
     p.update(.{ .press = .light, .tired = true, .riposte_ok = true }, &overworld.solid);
     try t.expectEqual(Move.riposte, p.move);
     try t.expect(p.invulnerable() and p.spend == 0);
+}
+
+test "the weapon swaps only while free, round the three" {
+    const t = std.testing;
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .swap = true }, &overworld.solid);
+    try t.expect(p.swapped and p.weapon == .great);
+    p.update(.{ .press = .light }, &overworld.solid);
+    p.update(.{ .swap = true }, &overworld.solid);
+    try t.expect(!p.swapped and p.weapon == .great);
+    _ = until_free(&p, .{}, 200);
+    p.update(.{ .swap = true }, &overworld.solid);
+    p.update(.{ .swap = true }, &overworld.solid);
+    try t.expectEqual(Weapon.rusty, p.weapon);
+}
+
+test "spells: bolt, bolt, nova; a light press weaves back; a finisher goes to the nova" {
+    const t = std.testing;
+    const full: Input = .{ .mana = combat.max_mana };
+    var p = Player.init(overworld.spawn);
+    var in = full;
+    in.press = .spell;
+    p.update(in, &overworld.solid);
+    try t.expectEqual(Move.bolt1, p.move);
+    for ([_]Move{ .bolt2, .nova }) |want| {
+        while (p.mode_ticks < p.spec().chain_from) p.update(full, &overworld.solid);
+        p.update(in, &overworld.solid);
+        try t.expectEqual(want, p.move);
+    }
+    while (p.mode_ticks < p.spec().chain_from) p.update(full, &overworld.solid);
+    var light = full;
+    light.press = .light;
+    p.update(light, &overworld.solid);
+    try t.expectEqual(Move.light1, p.move);
+    // light, light, light (the finisher), then the spell key: the nova
+    for ([_]Move{ .light2, .light3 }) |_| {
+        while (p.mode_ticks < p.spec().chain_from) p.update(full, &overworld.solid);
+        p.update(light, &overworld.solid);
+    }
+    try t.expectEqual(Move.light3, p.move);
+    while (p.mode_ticks < p.spec().chain_from) p.update(full, &overworld.solid);
+    p.update(in, &overworld.solid);
+    try t.expectEqual(Move.nova, p.move);
+}
+
+test "a spell without the mana for it is turned down; the cast comes as the wind up ends" {
+    const t = std.testing;
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .spell, .mana = 5 }, &overworld.solid);
+    try t.expect(p.denied and p.mode != .attack);
+    p.update(.{ .press = .spell, .mana = 50 }, &overworld.solid);
+    var casts: u32 = 0;
+    var at: u32 = 0;
+    while (p.mode == .attack) {
+        p.update(.{}, &overworld.solid);
+        if (p.cast_now() != .none) {
+            casts += 1;
+            at = p.mode_ticks;
+        }
+    }
+    try t.expectEqual(@as(u32, 1), casts);
+    try t.expectEqual(@as(u32, combat.spec(.rusty, .bolt1).windup), at);
+}
+
+test "the greatsword is armored while its blade comes, not in its recovery" {
+    var p = Player.init(overworld.spawn);
+    p.weapon = .great;
+    p.update(.{ .press = .light }, &overworld.solid);
+    try std.testing.expect(p.armored());
+    const s = p.spec();
+    while (p.mode_ticks < s.windup + s.active) p.update(.{}, &overworld.solid);
+    try std.testing.expect(!p.armored());
+    p.weapon = .rusty;
+    p.mode_ticks = 0;
+    try std.testing.expect(!p.armored());
 }

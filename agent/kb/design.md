@@ -120,3 +120,16 @@ give (the user asked for that, 2026-11-28).
   third a finisher, then it starts over; a roll or parry cuts only late recovery; a missed
   parry recovers in full, a clean one ends at once so the riposte can follow; a parried
   robot stands open 60 ticks; a riposte is invulnerable, free, and takes all its hp.
+
+## weapons and spells (the user, 2026-11-29)
+
+- all weapons from the start: rusty sword, greatsword, light saber; v / n cycles them
+  while free (own weapon slot, the lantern stays on q).
+- spells on their own key (g / h) with any weapon; mana fills by landing blade hits.
+- the light saber is an old-world relic: quick, more damage to robots, it glows (a light
+  at the player, the overlay glowing at night).
+- agent choices (the user may change them): spells chain bolt, bolt, nova; the spell key
+  after a finisher (light3, heavy, charged) is the nova at once; the light key in a spell's
+  window weaves back to the blade; mana starts full (100), bolt 20, nova 40, 10 per robot
+  hp a blade takes (the dummy counts 1); the greatsword is armored while its blade comes
+  (a hit costs hearts, not the swing); saber +1 robot hp per hit.

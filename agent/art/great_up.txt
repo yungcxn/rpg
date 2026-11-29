@@ -1,0 +1,7 @@
+# greatsword, up swing (drawn behind the body); put at tile 15,71
+size 48 48
+frame hand 30 23 ang 25 len 12 style great
+frame hand 28 14 ang -45 len 10 style great smear 28 14 15 30 -45 6
+frame hand 28 14 ang -100 len 8 style great
+frame hand 16 19 ang -160 len 12 style great
+frame hand 17 32 ang 140 len 11 style great
