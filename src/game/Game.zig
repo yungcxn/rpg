@@ -20,8 +20,10 @@ pub const max_health = 6;
 pub const hurt_ticks = 60;
 const knock_speed = 3.0;
 const apple_heals = 2;
-// rain this strong makes the ground squelch
+// the ground this wet squelches; it soaks up in 10 s of rain, dries in 2 game hours
 const wet_ground = 0.3;
+const soak_per_tick = 1.0 / 600.0;
+const dry_per_tick = 1.0 / (2.0 * lighting.ticks_per_hour);
 // how far in front of the feet the player reaches to talk
 const reach = 12;
 
@@ -115,6 +117,9 @@ day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
 day: u32 = 0,
 // weather set over the control socket instead of the day's own (tests, showing it)
 weather_forced: ?weather_mod.State = null,
+// how wet the ground is, 0..1: soaks up quickly in rain, dries slowly after (wet steps,
+// puddles)
+wetness: f32 = 0,
 player: Player,
 prev: input.Actions = .empty,
 talk: ?Talk = null,
@@ -232,7 +237,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         const second = now == 4;
         const f2 = self.player.feet();
         const under = self.world.surface[tile_index(.{ f2[0] + f2[2] / 2, f2[1] + f2[3] / 2 })];
-        const wet = self.weather().rain() > wet_ground and under != .wood;
+        const wet = self.wetness > wet_ground and under != .wood;
         const s: sfx.Sfx = if (in.wade) .splash else if (wet)
             (if (second) .step_wet_b else .step_wet)
         else switch (under) {
@@ -267,6 +272,9 @@ pub fn step(self: *Game, actions: input.Actions) void {
     self.tick += 1;
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
     if (self.day_tick == 0) self.day += 1;
+    const rain = self.weather().rain();
+    const rate: f32 = if (rain > self.wetness) soak_per_tick else -dry_per_tick;
+    self.wetness = std.math.clamp(self.wetness + rate, 0, @max(rain, self.wetness));
 }
 
 // a liftable object right in front of the player
@@ -852,4 +860,17 @@ test "the pond is heard from its nearest water tile, nothing without sources" {
     const d = nearest(world_mod.overworld.water, .{ w0[0] - 30, w0[1] }).?;
     try t.expect(d[0] <= 30 and d[0] > 0);
     try t.expectEqual(@as(?[2]f32, null), nearest(&.{}, .{ 0, 0 }));
+}
+
+test "the ground soaks up in rain and dries slowly after" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{ .kind = .rain, .strength = 1 };
+    for (0..700) |_| g.step(.empty);
+    try t.expect(g.wetness > 0.95);
+    g.weather_forced = .{};
+    for (0..lighting.ticks_per_hour) |_| g.step(.empty);
+    try t.expect(g.wetness > 0.3 and g.wetness < 0.7);
+    for (0..2 * lighting.ticks_per_hour) |_| g.step(.empty);
+    try t.expectEqual(@as(f32, 0), g.wetness);
 }
