@@ -7,6 +7,9 @@
 //   pause | resume        stop or continue free running ticks
 //   tp <tx> <ty>          move the player to a tile
 //   clock <hour>          set the time of day, 0 to 24
+//   weather <clear|rain|storm|fog|windy> [strength 0..1] | weather auto
+//                         force the weather (full strength by default) or give it back to
+//                         the day's own
 //   give <item> [n]       put an item into the inventory (lantern apple), key items in hand
 //   stress <sprites> <lights>  extra render load spread over the view (perf tests)
 //   fx <shadows|normals|sun|clouds|wind> <on|off>  switch a light effect, for comparing frames
@@ -23,8 +26,10 @@ const Game = @import("Game.zig");
 const art = @import("art.zig");
 const scene = @import("scene.zig");
 const items = @import("items.zig");
+const weather = @import("weather.zig");
 
-pub const help = "cmds: state hold release tap step pause resume tp clock stress fx probe " ++
+pub const help = "cmds: state hold release tap step pause resume tp clock weather stress fx " ++
+    "probe " ++
     "give shot expect quit; " ++
     "actions: up down left right run roll interact";
 
@@ -147,6 +152,19 @@ pub const Control = struct {
         if (eql(cmd, "clock")) {
             const h = std.fmt.parseFloat(f32, it.next() orelse "") catch return "err bad hour";
             game.set_hour(h);
+            return "ok";
+        }
+        if (eql(cmd, "weather")) {
+            const name = it.next() orelse "";
+            if (eql(name, "auto")) {
+                game.weather_forced = null;
+                return "ok";
+            }
+            const kind = std.meta.stringToEnum(weather.Kind, name) orelse
+                return "err weather clear rain storm fog windy auto";
+            const s = std.fmt.parseFloat(f32, it.next() orelse "1") catch
+                return "err bad strength";
+            game.weather_forced = .{ .kind = kind, .strength = std.math.clamp(s, 0, 1) };
             return "ok";
         }
         if (eql(cmd, "give")) {

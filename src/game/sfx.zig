@@ -55,6 +55,16 @@ pub const Sfx = enum {
     frog_b,
     woodpecker,
     owl,
+    // weather: a rain bed (one per second, they overlap to a steady hiss), drips, thunder
+    // near and far, a gale bed for windy spells; steps in the wet
+    rain,
+    rain_b,
+    drip,
+    thunder,
+    thunder_near,
+    gale,
+    step_wet,
+    step_wet_b,
 };
 pub const Set = std.EnumSet(Sfx);
 // per sound volume this tick, `full` = as rendered (far sources are quieter)
@@ -390,6 +400,55 @@ const owl = synth.render(&.{
     with(hoo, .{ .dur = 0.3, .freq_end = 360 }),
 });
 
+// a bed: noise fading in, holding, fading out over 1.2 s; played every second the fades
+// overlap into a steady sound
+fn bed(comptime f: f32, comptime soft: f32, comptime vol: f32) [3]Seg {
+    const hold: Seg = .{
+        .wave = .noise,
+        .dur = 0.8,
+        .freq = f,
+        .vol = vol,
+        .vol_end = vol,
+        .soft = soft,
+    };
+    return .{
+        with(hold, .{ .dur = 0.2, .vol = 0, .vol_end = vol }),
+        with(hold, .{ .attack = 0 }),
+        with(hold, .{ .dur = 0.2, .vol_end = 0, .attack = 0 }),
+    };
+}
+const rain = synth.render(&bed(6000, 0.25, 0.07));
+const rain_b = synth.render(&bed(5200, 0.22, 0.07));
+// a drop on a leaf close by
+const drip = synth.render(&.{
+    .{ .wave = .triangle, .dur = 0.03, .freq = 2600, .freq_end = 1800, .vol = 0.06 },
+    .{ .wave = .triangle, .dur = 0.02, .freq = 3000, .vol = 0.03 },
+});
+// thunder: a low rumble rolling (slow tremolo); near strikes crack first
+const rumble: Seg = .{
+    .wave = .noise,
+    .dur = 2.2,
+    .freq = 400,
+    .freq_end = 80,
+    .vol = 0.22,
+    .soft = 0.1,
+    .attack = 0.15,
+};
+const thunder = synth.render(&tremolo(with(rumble, .{ .vol = 0.16, .soft = 0.07 }), 4, 0.5));
+const thunder_near = synth.render(&([_]Seg{
+    .{ .wave = .noise, .dur = 0.08, .freq = 3000, .freq_end = 1200, .vol = 0.3, .soft = 0.5 },
+} ++ tremolo(rumble, 5, 0.5)));
+const gale = synth.render(&bed(600, 0.08, 0.07));
+// wet steps squelch: a short splashy hiss over a soft thud
+const step_wet = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.05, .freq = 1500, .freq_end = 900, .vol = 0.12, .soft = 0.3 },
+    .{ .wave = .triangle, .dur = 0.05, .freq = 200, .freq_end = 150, .vol = 0.06, .soft = 0.5 },
+});
+const step_wet_b = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.05, .freq = 1300, .freq_end = 800, .vol = 0.12, .soft = 0.3 },
+    .{ .wave = .triangle, .dur = 0.05, .freq = 180, .freq_end = 140, .vol = 0.06, .soft = 0.5 },
+});
+
 // a segment cut into pieces whose volume swings between full and `1 - depth` `hz` times a
 // second: the buzz of a cicada's tymbals
 fn tremolo(comptime s: Seg, comptime hz: f32, comptime depth: f32) [pieces_of(s, hz)]Seg {
@@ -549,12 +608,24 @@ pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .frog_b = &frog_b,
     .woodpecker = &woodpecker,
     .owl = &owl,
+    .rain = &rain,
+    .rain_b = &rain_b,
+    .drip = &drip,
+    .thunder = &thunder,
+    .thunder_near = &thunder_near,
+    .gale = &gale,
+    .step_wet = &step_wet,
+    .step_wet_b = &step_wet_b,
 });
 
-test "every sound has samples, all short but the cicada calls" {
+test "every sound has samples, all short but calls, thunder and weather beds" {
     for (std.enums.values(Sfx)) |s| {
         const n = samples.get(s).len;
-        const long = s == .cicada or s == .cicada_abura or s == .higurashi;
+        const long = switch (s) {
+            .cicada, .cicada_abura, .higurashi, .thunder, .thunder_near => true,
+            .rain, .rain_b, .gale => true,
+            else => false,
+        };
         const most: usize = if (long) synth.rate * 3 else synth.rate * 11 / 10;
         try std.testing.expect(n > 0 and n < most);
     }

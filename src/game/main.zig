@@ -119,6 +119,9 @@ pub fn main(init: std.process.Init) !void {
         game.draw_t = if (remote.paused) 1 else @floatCast(pending / tick_seconds);
         if (remote.probe_pending) renderer.request_probe();
         const cam = scene.camera(scene.focus(&game), view);
+        const wx = game.weather();
+        const day = .{ sim.lighting.ambient(game.hour()), sim.lighting.sun(game.hour()) };
+        const lit = sim.weather.light(wx, game.tick, day[0], day[1]);
         _ = renderer.render(.{
             .cam = cam,
             .time = game.tick,
@@ -128,14 +131,16 @@ pub fn main(init: std.process.Init) !void {
             .warm = &art.warm,
             .clear_color = @backingInt(palette.Color.ink),
             .sprites = scene.sprites(&sprite_buf, &game, cam, view, blocks, remote.stress),
-            .ambient = sim.lighting.ambient(game.hour()),
-            .sun = if (remote.fx.sun) sim.lighting.sun(game.hour()) else .{ 0, 0, 0 },
+            .ambient = lit.sky,
+            .sun = if (remote.fx.sun) lit.sun else .{ 0, 0, 0 },
             .sun_shadow = sim.lighting.sun_shadow(game.hour()),
             .lights = scene.lights(&light_buf, &game, cam, view, remote.stress),
             .shadows = remote.fx.shadows,
             .normals = remote.fx.normals,
             .clouds = remote.fx.clouds,
             .wind = remote.fx.wind,
+            .fog = wx.of(.fog),
+            .gust = 1 + wx.of(.windy),
         }) catch |err| crash(err);
         if (renderer.take_probe()) |stats| if (ctl) |*c| {
             if (remote.shot_len > 0) {

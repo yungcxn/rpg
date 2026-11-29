@@ -139,6 +139,12 @@ pub const flag_no_clouds: u32 = 8;
 pub const flag_no_wind: u32 = 16;
 // bits 8..11 of `Push.flags`: the palette index shown where nothing is drawn
 pub const clear_shift = 8;
+// bits 5..7: wind strength over the usual, 0..7 = 1x..2x gusts
+pub const gust_shift = 5;
+pub const gust_levels = 7;
+// bits 12..15: fog, 0..15 = none..thick
+pub const fog_shift = 12;
+pub const fog_levels = 15;
 // bits 16..31 of `Push.flags`: palette indices that glow in glowing cells
 pub const glow_mask_shift = 16;
 

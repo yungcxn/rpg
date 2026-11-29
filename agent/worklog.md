@@ -105,3 +105,24 @@ done:
 why:
 - the user picked stereo as the next immersion step (2026-11-29); balance law keeps the
   middle as loud as the old mono mix
+
+## 2026-11-29 weather
+done:
+- `weather.zig`: a spell per day from its number (50% clear, rain 20, storm 8, fog 12 in the
+  morning, windy 10; 2-6 h, 1 h fades), sky dim and gray, sun hidden, lightning windows,
+  thunder delayed 0.4-2.5 s by distance; `Game.day`, `weather_forced`, ctl `weather`
+- rain: flat drop sprites (two streaks a tile) over the view, splashes on the ground, art at
+  sheet (5..7, 59); storms pour 1.6x
+- renderer: `Frame.fog`, `Frame.gust` in push flags (bits 12..15, 5..7); fog = dithered
+  haze pixels in snow ramped to the light level, thin near the player, thick at the edges;
+  gusts scale the sway
+- sound: rain beds (1.2 s, one a second, overlapping), drips, thunder near and far, gale
+  bed, wet steps; rain hushes birds, cicadas, crickets, woodpecker and brings out frogs;
+  fog muffles the ambience 40%
+- tests: schedule, light, flashes and thunder, weather sounds, rain sprites; live
+  tests/live/weather.txt
+why:
+- the user chose all four kinds, random spells, look and sound only (2026-11-29)
+- fog by ramping colors up shifted green to yellow (washed sandy); a dithered haze color
+  reads as fog in the palette
+- rain dim set so the sky stays in the one step darker band (0.3 put storms two steps down)

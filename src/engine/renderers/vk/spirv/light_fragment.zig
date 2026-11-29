@@ -238,6 +238,26 @@ fn warm_of(index: u32) u32 {
 }
 
 // -1.5..1.5 in quarters by art pixel parity, so band edges stipple on the ground
+// fog: dithered haze pixels in the haze color (the lightest one, at the light level of the
+// pixel), few around the player and more toward the edges of the view, so the far view fades
+fn fogged(index: u32, steps: i32, p: @Vector(2, f32), fc: @Vector(4, f32)) u32 {
+    const level: f32 = @floatFromInt(pc.flags >> L.fog_shift & L.fog_levels);
+    if (level == 0) return index;
+    const fog = level / L.fog_levels;
+    const half = pc.view * @as(@Vector(2, f32), @splat(pc.scale * 0.5));
+    const dx = (fc[0] - pc.viewport_x - half[0]) / half[0];
+    const dy = (fc[1] - pc.viewport_y - half[1]) / half[1];
+    const far = std.math.clamp((@sqrt(dx * dx + dy * dy) - fog_clear) / (1 - fog_clear), 0, 1);
+    const haze = fog * (fog_near + (fog_far - fog_near) * far);
+    if (bayer4_at(p) >= haze) return index;
+    return ramp(haze_index, steps);
+}
+// radius (share of the half view) that stays clearest, haze share there and at the edges
+const fog_clear = 0.15;
+const fog_near = 0.08;
+const fog_far = 0.55;
+const haze_index = 15;
+
 fn bayer2(p: @Vector(2, f32)) f32 {
     const x = @mod(@floor(p[0]), 2.0);
     const y = @mod(@floor(p[1]), 2.0);
@@ -284,8 +304,10 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             // night sky light near a ramp step stippled the whole ground
             const lit_extra = luma(light) - luma(rgb_of(pc.ambient)) > lit_extra_min;
             const dither = if (ground and lit_extra) bayer2(p) * band_dither else 0.0;
-            var lit = ramp(index, ramp_steps(luma(light) + dither));
+            const steps = ramp_steps(luma(light) + dither);
+            var lit = ramp(index, steps);
             if (warm_strength(p, lift) * warm_max > bayer4_at(p)) lit = warm_of(lit);
+            lit = fogged(lit, steps, p, fc);
             rgb = rgb_of(pc.palette[lit]);
         }
     }

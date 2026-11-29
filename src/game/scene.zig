@@ -24,6 +24,14 @@ const firefly_height = 12;
 const sunflower_head_height = 23;
 const lamp_color = 0xffb060;
 const blink_ticks = 4;
+// rain: drop tiles at full rain (two streaks each), splashes on the ground, px per tick a
+// streak falls (sideways a third of that, like the streaks lean)
+const max_drops = 90;
+const storm_pour = 1.6;
+const max_splashes = 40;
+const fall_px = 5.0;
+const splash_ticks = 8;
+const rain_margin = 16.0;
 // the lantern in hand: top left of its cell from the player's top left per facing; down,
 // right and left draw it in front (its cell bottom below the player's feet), up behind
 const hand = std.enums.EnumArray(Dir, [2]f32).init(.{
@@ -98,6 +106,43 @@ fn casts_in(s: art.Sprite, cam: [2]f32, view: [2]f32) bool {
     const r = art.cast_reach;
     const right = cam[0] + view[0] + r[0];
     return overlaps(s, .{ cam[0] - r[0], cam[1] - r[1], right, cam[1] + view[1] + r[1] });
+}
+
+fn rain_hash(i: usize, salt: u32) u32 {
+    var v = @as(u32, @intCast(i)) *% 0x9E3779B1 +% salt *% 0x85EBCA77;
+    v = (v ^ v >> 15) *% 0x2C1B3C6D;
+    return v ^ v >> 12;
+}
+
+// falling streaks over the view (and a margin), on top of the world; flat so they are lit
+// like the ground and throw no shadow
+fn drops(out: []art.Sprite, rain: f32, t: f32, cam: [2]f32, view: [2]f32) usize {
+    const count = @min(out.len, @as(usize, @intFromFloat(@round(rain * max_drops))));
+    const span = [2]f32{ view[0] + 2 * rain_margin, view[1] + 2 * rain_margin };
+    for (out[0..count], 0..) |*s, i| {
+        const x0: f32 = @floatFromInt(rain_hash(i, 1) % 4096);
+        const y0: f32 = @floatFromInt(rain_hash(i, 2) % 4096);
+        const x = @mod(x0 - t * fall_px / 3, span[0]);
+        const y = @mod(y0 + t * fall_px, span[1]);
+        const at = [2]f32{ cam[0] - rain_margin + x, cam[1] - rain_margin + y };
+        s.* = art.flat(art.sprite(at[0], at[1], art.weather.drop, 1, 1));
+    }
+    return count;
+}
+
+// splashes where drops hit the ground, each a crown then a ring
+fn splashes(out: []art.Sprite, rain: f32, tick: u32, cam: [2]f32, view: [2]f32) usize {
+    const count = @min(out.len, @as(usize, @intFromFloat(@round(rain * max_splashes))));
+    for (out[0..count], 0..) |*s, i| {
+        const life = tick + @as(u32, @intCast(i)) * 3;
+        const spot = life / splash_ticks;
+        const x: f32 = @floatFromInt(rain_hash(i, spot) % @as(u32, @intFromFloat(view[0])));
+        const y: f32 = @floatFromInt(rain_hash(i, spot +% 7) % @as(u32, @intFromFloat(view[1])));
+        const crown = life % splash_ticks < splash_ticks / 2;
+        const c = if (crown) art.weather.splash else art.weather.splash_b;
+        s.* = art.flat(art.sprite(@floor(cam[0] + x), @floor(cam[1] + y), c, 1, 1));
+    }
+    return count;
 }
 
 fn block_casts_in(b: art.Sprite, cam: [2]f32, view: [2]f32) bool {
@@ -211,6 +256,11 @@ pub fn sprites(
         out[n] = prop;
         n += 1;
     }
+    const wx = game.weather();
+    const rain = wx.rain();
+    // storms pour harder than rain
+    const pour = wx.of(.rain) + wx.of(.storm) * storm_pour;
+    n += splashes(out[n..room], rain, game.tick, cam, view);
     for (game.world.props) |prop| {
         if (n == room) break;
         if (is_flat(prop) or !casts_in(prop, cam, view)) continue;
@@ -227,6 +277,7 @@ pub fn sprites(
         out[n] = dyn.items[d].s;
         n += 1;
     }
+    n += drops(out[n..room], pour, @as(f32, @floatFromInt(game.tick)) + game.draw_t, cam, view);
     for (blocks) |b| {
         if (n == room) break;
         if (!block_casts_in(b, cam, view)) continue;
@@ -599,7 +650,8 @@ test "camera clamps and centers" {
 }
 
 test "sprites: flat ground first, standing back to front, the hud last" {
-    const g = Game.init(&world_mod.overworld);
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
     const list = sprites(&buf, &g, camera(focus(&g), view), view, &.{}, .{});
@@ -618,4 +670,31 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     for (list[flats..world_part]) |sp| try std.testing.expect(!is_flat(sp));
     for (flats + 1..world_part) |i|
         try std.testing.expect(world_mod.bottom(list[i - 1]) <= world_mod.bottom(list[i]));
+}
+
+test "rain falls as drops over the view and splashes on the ground, none when clear" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    var buf: [2048]art.Sprite = undefined;
+    const view = [2]f32{ 427, 180 };
+    const cam = camera(focus(&g), view);
+    const count = struct {
+        fn f(list: []const art.Sprite, c: u32) usize {
+            var n: usize = 0;
+            for (list) |s| n += @intFromBool(s.cell == c);
+            return n;
+        }
+    }.f;
+    g.weather_forced = .{};
+    const dry = sprites(&buf, &g, cam, view, &.{}, .{});
+    try t.expectEqual(@as(usize, 0), count(dry, art.weather.drop));
+    g.weather_forced = .{ .kind = .rain, .strength = 1 };
+    const wet = sprites(&buf, &g, cam, view, &.{}, .{});
+    try t.expectEqual(@as(usize, max_drops), count(wet, art.weather.drop));
+    const splashed = count(wet, art.weather.splash) + count(wet, art.weather.splash_b);
+    try t.expectEqual(@as(usize, max_splashes), splashed);
+    for (wet) |s| if (s.cell == art.weather.drop) {
+        try t.expect(s.x >= cam[0] - rain_margin and s.x < cam[0] + view[0] + rain_margin);
+        try t.expect(is_flat(s));
+    };
 }
