@@ -316,6 +316,8 @@ pub fn key_down(self: *const @This(), key: Renderer.Key) bool {
         .h => c.GLFW_KEY_H,
         .v => c.GLFW_KEY_V,
         .n => c.GLFW_KEY_N,
+        .t => c.GLFW_KEY_T,
+        .u => c.GLFW_KEY_U,
     };
     return c.glfwGetKey(self.base.window, code) == c.GLFW_PRESS;
 }

@@ -5,7 +5,9 @@
 // wind up longer and recover longer. a weapon is one such table; spells are in every one.
 const std = @import("std");
 
-pub const Weapon = enum(u8) { rusty, great, saber };
+// the werewolf fights with its own table; `weapons` are the ones the human swaps through
+pub const Weapon = enum(u8) { rusty, great, saber, wolf };
+pub const weapons = 3;
 
 pub const Move = enum(u8) {
     light1,
@@ -21,10 +23,11 @@ pub const Move = enum(u8) {
     bolt1,
     bolt2,
     nova,
+    howl,
 };
 
 // what goes off when a move's active part starts, instead of a blade
-pub const Cast = enum(u8) { none, bolt, nova };
+pub const Cast = enum(u8) { none, bolt, nova, howl };
 
 pub const Spec = struct {
     windup: u16,
@@ -72,6 +75,7 @@ pub const tables = std.enums.EnumArray(Weapon, Table).init(.{
     .rusty = rusty,
     .great = great,
     .saber = saber,
+    .wolf = wolf,
 });
 
 // the saber cuts through robot shells: this much more robot hp a blade hit takes
@@ -79,15 +83,15 @@ pub fn robot_bonus(w: Weapon) u8 {
     return if (w == .saber) 1 else 0;
 }
 
-// the spell key after a blade move: a bolt, after a finisher the nova; the greatsword's
-// blade moves are armored
+// the spell key after a blade move: a bolt, after a finisher the nova (the wolf: its howl);
+// the greatsword's blade moves are armored
 fn links(w: Weapon, t: Table) Table {
     var out = t;
     for (std.enums.values(Move)) |m| {
         const s = out.getPtr(m);
         if (!s.blade() or m == .riposte) continue;
         const finisher = m == .light3 or m == .heavy or m == .charged;
-        s.spell = if (finisher) .nova else .bolt1;
+        s.spell = if (w == .wolf) .howl else if (finisher) .nova else .bolt1;
         if (s.chain_from == std.math.maxInt(u16)) s.chain_from = s.cancel_from;
         s.armor = w == .great;
     }
@@ -119,6 +123,16 @@ const bolt2: Spec = .{
     .spell = .nova,
     .chain_from = 7,
     .cancel_from = 12,
+};
+// the werewolf's howl: robots around it stagger; it costs wolf time, no mana
+const howl: Spec = .{
+    .windup = 10,
+    .active = 4,
+    .recover = 24,
+    .cast = .howl,
+    .chain = .light1,
+    .chain_from = 14,
+    .cancel_from = 20,
 };
 const nova: Spec = .{
     .windup = 12,
@@ -237,6 +251,7 @@ const rusty = links(.rusty, Table.init(.{
     .bolt1 = bolt1,
     .bolt2 = bolt2,
     .nova = nova,
+    .howl = howl,
 }));
 
 // slow and wide, hits hard, armored while the blade comes
@@ -344,6 +359,113 @@ const great = links(.great, Table.init(.{
     .bolt1 = bolt1,
     .bolt2 = bolt2,
     .nova = nova,
+    .howl = howl,
+}));
+
+// the werewolf: claws (swipe, swipe, maul), a long pounce for heavy and charged, quick and
+// cheap; no parry (`Player` turns the press down) and no mana spells, the howl instead
+const wolf = links(.wolf, Table.init(.{
+    .light1 = .{
+        .windup = 3,
+        .active = 5,
+        .recover = 8,
+        .damage = 1,
+        .sweep = 28,
+        .step = 1.0,
+        .stamina = 12,
+        .chain = .light2,
+        .chain_from = 8,
+        .cancel_from = 10,
+    },
+    .light2 = .{
+        .windup = 3,
+        .active = 5,
+        .recover = 8,
+        .damage = 1,
+        .sweep = 28,
+        .step = 1.0,
+        .stamina = 12,
+        .chain = .light3,
+        .chain_from = 8,
+        .cancel_from = 10,
+    },
+    .light3 = .{
+        .windup = 6,
+        .active = 6,
+        .recover = 14,
+        .damage = 2,
+        .reach = 20,
+        .sweep = 32,
+        .step = 1.4,
+        .stamina = 18,
+        .chain = .light1,
+        .chain_from = 12,
+        .cancel_from = 16,
+    },
+    .heavy = .{
+        .windup = 10,
+        .active = 10,
+        .recover = 16,
+        .damage = 2,
+        .reach = 20,
+        .sweep = 28,
+        .step = 3.0,
+        .stamina = 25,
+        .chain = .light1,
+        .chain_from = 20,
+        .cancel_from = 24,
+    },
+    .charge = .{ .windup = charge_max, .active = 0, .recover = 0 },
+    .charged = .{
+        .windup = 10,
+        .active = 12,
+        .recover = 18,
+        .damage = 3,
+        .reach = 24,
+        .sweep = 32,
+        .step = 3.6,
+        .stamina = 35,
+        .cancel_from = 30,
+    },
+    .roll_attack = .{
+        .windup = 2,
+        .active = 5,
+        .recover = 10,
+        .damage = 1,
+        .reach = 20,
+        .sweep = 22,
+        .step = 1.8,
+        .stamina = 12,
+        .chain = .light2,
+        .chain_from = 7,
+        .cancel_from = 11,
+    },
+    .sprint_attack = .{
+        .windup = 4,
+        .active = 8,
+        .recover = 12,
+        .damage = 2,
+        .reach = 22,
+        .sweep = 26,
+        .step = 2.8,
+        .stamina = 18,
+        .chain = .light2,
+        .chain_from = 12,
+        .cancel_from = 16,
+    },
+    .riposte = .{
+        .windup = 8,
+        .active = 6,
+        .recover = 16,
+        .damage = max_damage,
+        .step = 0.3,
+        .invulnerable = true,
+    },
+    .parry = .{ .windup = 1, .active = 8, .recover = 16 },
+    .bolt1 = bolt1,
+    .bolt2 = bolt2,
+    .nova = nova,
+    .howl = howl,
 }));
 
 // the relic: quick and light, more against robots (`robot_bonus`), it glows
@@ -449,6 +571,7 @@ const saber = links(.saber, Table.init(.{
     .bolt1 = bolt1,
     .bolt2 = bolt2,
     .nova = nova,
+    .howl = howl,
 }));
 
 // a press waits this long for its move to be able to start
@@ -497,8 +620,9 @@ test "every move's windows lie inside it, chains start after the blade is back" 
             try std.testing.expect(s.cancel_from >= s.windup + s.active);
             try std.testing.expect(s.cancel_from < s.total());
         }
-        // blade moves cost stamina, spells mana
-        if (s.cast != .none) try std.testing.expect(s.mana > 0 and s.stamina == 0);
+        // blade moves cost stamina, spells mana (the howl costs wolf time, `Game`)
+        if (s.cast != .none) try std.testing.expect(s.stamina == 0);
+        if (s.cast == .bolt or s.cast == .nova) try std.testing.expect(s.mana > 0);
     };
     // a whiffed parry is punished in full, a riposte never needs a cancel
     try std.testing.expectEqual(@as(?Move, null), spec(.rusty, .parry).chain);
@@ -518,6 +642,15 @@ test "heavier moves wind up and recover longer and hit harder" {
     }
 }
 
+test "the wolf: quick claws, its spell key howls, more stamina for less" {
+    const w = spec(.wolf, .light1);
+    try std.testing.expect(w.total() < spec(.rusty, .light1).total());
+    try std.testing.expectEqual(@as(?Move, .howl), spec(.wolf, .light1).spell);
+    try std.testing.expectEqual(@as(?Move, .howl), spec(.wolf, .light3).spell);
+    try std.testing.expectEqual(Cast.howl, spec(.wolf, .howl).cast);
+    try std.testing.expect(spec(.wolf, .heavy).step > spec(.rusty, .heavy).step);
+}
+
 test "weapons: the greatsword slow, wide and armored, the saber quick and good on robots" {
     const r = spec(.rusty, .light1);
     const g = spec(.great, .light1);
@@ -530,7 +663,7 @@ test "weapons: the greatsword slow, wide and armored, the saber quick and good o
 }
 
 test "spells chain bolt, bolt, nova; a finisher goes straight to the nova" {
-    for (std.enums.values(Weapon)) |w| {
+    for (std.enums.values(Weapon)[0..weapons]) |w| {
         try std.testing.expectEqual(@as(?Move, .bolt2), spec(w, .bolt1).spell);
         try std.testing.expectEqual(@as(?Move, .nova), spec(w, .bolt2).spell);
         try std.testing.expectEqual(@as(?Move, .bolt1), spec(w, .light1).spell);

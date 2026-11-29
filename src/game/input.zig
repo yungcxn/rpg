@@ -16,6 +16,7 @@ pub const Action = enum {
     parry,
     spell,
     swap,
+    morph,
 };
 pub const Actions = std.EnumSet(Action);
 
@@ -37,6 +38,8 @@ pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
     // a spell, the next weapon
     .spell = &.{ .g, .h },
     .swap = &.{ .v, .n },
+    // into the werewolf and back
+    .morph = &.{ .t, .u },
 });
 
 // actions whose bound keys are down; `keys` is anything with `key_down(Key) bool`

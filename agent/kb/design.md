@@ -146,3 +146,17 @@ give (the user asked for that, 2026-11-28).
 - sounds per weapon: swings (rusty, great lower and slower, saber a buzzing hum), robot
   hits (clank, heavy clank, sizzle); spells: bolt zap, bolt fizz pop where it lands, nova
   whomp; parry a ringing clang a fifth over; the nova shows a growing ring.
+
+## werewolf mode (the user, 2026-11-29)
+
+- t / u changes into the werewolf and back; 40 s of wolf time, empty to full in 120 s;
+  the wolf fights with its own move set (claw chain swipe swipe maul, pounce on heavy and
+  charge, a quick cheap dash, the spell key howls); its sprites drawn now (not
+  placeholders), 32x32 (2x2 tiles) on the player's feet. the user approved the first key
+  pose (front idle) as the base.
+- agent choices (the user may change them): a change needs a quarter of the gauge, takes
+  40 ticks in / 30 out and is untouchable; no parry, weapon swap or mana spells as a wolf;
+  the howl staggers robots within 56 px and costs 5 s; quicker on foot (1.4 / 2.4 px per
+  tick, dash 3.2); claws rake robots (no saber bonus); colors: red fur shaded purple and
+  wine, pink highlights, purple mane, brown snout and the player's torn brown trousers,
+  sand eyes that glow at night; the gauge a brown capsule with a red fill shaded purple.

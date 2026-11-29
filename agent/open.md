@@ -9,10 +9,9 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
   framework in playbooks/animation.md
 - roadmap (the user, 2026-11-29, kb/design.md "combat, weapons, werewolf, ambience"),
   done: 1 plateau shadows, 2 combat core, 3 `px blade` + `px pose`, 4 weapons and
-  spells, 5 juice (the user judges shadows, combat feel, weapons and juice in play:
-  kb/design.md; a `px pose` run on a real cmu file is open: kb/mocap.md). next in
-  order: 6 werewolf mode (morph, timer, forced back, recharge, brown-red-purple gauge);
-  7 ambience: layered beds, sense of place, a sound assessment; 8 up/down roll tumbles
+  spells, 5 juice, 6 werewolf (the user judges shadows, combat feel, weapons, juice and
+  the wolf in play: kb/design.md; a `px pose` run on a real cmu file is open:
+  kb/mocap.md). next in order: 7 ambience: layered beds, sense of place, a sound assessment; 8 up/down roll tumbles
   as tuck balls
 - tests/live/motion.txt is flaky (3 of ~10 runs, 2026-11-29): always the first standing
   `flicker<0.01` (noon, grass, tile 30,34), always exactly 0.025; the same probes right
@@ -30,3 +29,11 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
 - a zig spir-v store checker in agent/tools if mistyped stores keep coming back
 - sound: the user finds ambience thin (roadmap step 7); indoor/room echo once interiors
   exist
+- werewolf art (agent/art/wolf, sheet 36..73,46..53 and claw streaks 20,46): critic pass
+  2026-11-29 (front/back 2-3 of 5, side 3-4) and fixes applied; left for the user: the
+  front face reads as a mask to the critic (the user approved that base), the reds are
+  the palette's (the critic asked for less saturation); a second critic pass after the
+  user's look
+- shortcut: the wolf frames come from a python rig (agent/art/wolf/rig: thick outlined
+  limbs through key points, claws, head rotsprite, region shifts); port to px (e.g. `px
+  rig <spec>`) before the next creature, like the sword scratch became `px blade`

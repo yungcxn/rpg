@@ -212,7 +212,28 @@ pub const props = struct {
 pub const Dir = enum(u2) { down, up, right, left };
 
 // a run of animation frames, one tile apart along x (or y)
-pub const Strip = struct { tx: u8, ty: u8, frames: u8, flip: bool = false, axis_y: bool = false };
+// frames side by side (or down with `axis_y`), `w` tiles apart
+pub const Strip = struct {
+    tx: u8,
+    ty: u8,
+    frames: u8,
+    flip: bool = false,
+    axis_y: bool = false,
+    w: u8 = 1,
+    // the frames' glowing colors shine at night (the werewolf's eyes)
+    glow: bool = false,
+};
+pub const Strips = std.enums.EnumArray(Dir, Strip);
+
+// a character's strips per facing; the player and the werewolf each have one
+pub const Look = struct {
+    idle: Strips,
+    move: Strips,
+    roll: Strips,
+    swing: Strips,
+    hurt: Strips,
+    hurt_flash: Strips,
+};
 
 pub const player = struct {
     pub const idle = std.enums.EnumArray(Dir, Strip).init(.{
@@ -257,6 +278,58 @@ pub const player = struct {
         .right = .{ .tx = 18, .ty = 39, .frames = 9 },
         .left = .{ .tx = 18, .ty = 39, .frames = 9, .flip = true },
     });
+    pub const look: Look = .{
+        .idle = idle,
+        .move = move,
+        .roll = roll,
+        .swing = swing,
+        .hurt = hurt,
+        .hurt_flash = hurt_flash,
+    };
+};
+
+// the werewolf, 2x2 tile frames on the player's feet (drawn 8 px left of the player's
+// sprite): rows down (46), up (48), right (50, left is its mirror), the change (52). per
+// row: idle 2, lope 4, claws 4 (wind up, swipe, follow, recover), pounce 3 (crouch, leap,
+// land), howl 2 (rear, howl), dash 2, hurt, hurt flash
+pub const wolf = struct {
+    const rows = std.enums.EnumArray(Dir, u8).init(.{
+        .down = 46,
+        .up = 48,
+        .right = 50,
+        .left = 50,
+    });
+
+    fn strips(tx: u8, frames: u8) Strips {
+        var out: Strips = undefined;
+        for (std.enums.values(Dir)) |d| {
+            const ty = rows.get(d);
+            const flip = d == .left;
+            const s: Strip = .{ .tx = tx, .ty = ty, .frames = frames, .w = 2, .flip = flip };
+            out.set(d, glowing_strip(s));
+        }
+        return out;
+    }
+
+    pub const look: Look = .{
+        .idle = strips(36, 2),
+        .move = strips(40, 4),
+        .swing = strips(48, 4),
+        .roll = strips(66, dash_frames),
+        .hurt = strips(70, 1),
+        .hurt_flash = strips(72, 1),
+    };
+    pub const pounce = strips(56, 3);
+    pub const howl = strips(62, 2);
+    pub const dash_frames = 2;
+    // the change, facing down: the player hunching, bulking, fur, the snout, the wolf
+    pub const morph = glowing_strip(.{ .tx = 36, .ty = 52, .frames = 5, .w = 2 });
+
+    fn glowing_strip(s: Strip) Strip {
+        var out = s;
+        out.glow = true;
+        return out;
+    }
 };
 
 pub const princess = std.enums.EnumArray(Dir, u32).init(.{
@@ -335,18 +408,20 @@ pub const objects = struct {
 // from `px blade` specs (agent/art)
 pub const sword = struct {
     pub const frames = 5;
-    const weapon_tiles = 15;
+    // top left tile of each fighter's block (right, down, up strips 3 tiles apart): the
+    // three weapons side by side, the wolf's claws apart
+    const blocks = [_][2]u8{ .{ 0, 65 }, .{ 15, 65 }, .{ 30, 65 }, .{ 20, 46 } };
 
-    pub fn right(weapon: u8) [frames]u32 {
-        return strip3(weapon * weapon_tiles, 65);
+    pub fn right(fighter: u8) [frames]u32 {
+        return strip3(blocks[fighter][0], blocks[fighter][1]);
     }
 
-    pub fn down(weapon: u8) [frames]u32 {
-        return strip3(weapon * weapon_tiles, 68);
+    pub fn down(fighter: u8) [frames]u32 {
+        return strip3(blocks[fighter][0], blocks[fighter][1] + 3);
     }
 
-    pub fn up(weapon: u8) [frames]u32 {
-        return strip3(weapon * weapon_tiles, 71);
+    pub fn up(fighter: u8) [frames]u32 {
+        return strip3(blocks[fighter][0], blocks[fighter][1] + 6);
     }
 
     fn strip3(tx: u8, ty: u8) [frames]u32 {
@@ -362,6 +437,9 @@ pub const stamina = struct {
     pub const fill = [3]u32{ cell(8, 42), cell(9, 42), cell(10, 42) };
     // the mana gauge: the same capsule, the fill recolored blue
     pub const mana_fill = [3]u32{ cell(11, 42), cell(12, 42), cell(13, 42) };
+    // the wolf gauge: a brown capsule, a red fill shaded purple
+    pub const wolf_box = [3]u32{ cell(18, 42), cell(19, 42), cell(20, 42) };
+    pub const wolf_fill = [3]u32{ cell(21, 42), cell(22, 42), cell(23, 42) };
     // px each piece takes along the bar
     pub const width = [3]u8{ 5, 3, 5 };
     pub const middles = 8;
@@ -400,9 +478,10 @@ pub const spark = glowing(cell(4, 42));
 pub const oil = cell(14, 42);
 pub const scrap = cell(15, 42);
 // a spell bolt (2 frames of a shimmering orb) and the nova's ring growing (3x3, 3 frames,
-// centered on the caster's middle)
+// centered on the caster's middle); the howl's ring the same in red
 pub const bolt = [2]u32{ glowing(cell(16, 42)), glowing(cell(17, 42)) };
 pub const nova = [3]u32{ glowing(cell(11, 45)), glowing(cell(14, 45)), glowing(cell(17, 45)) };
+pub const howl = [3]u32{ cell(11, 55), cell(14, 55), cell(17, 55) };
 
 pub const things = struct {
     pub const sign = cell(0, 50);
@@ -426,9 +505,9 @@ pub const talk_bubble = glowing(cell(9, 45));
 
 pub fn strip_cell(s: Strip, frame: u32) u32 {
     const f: u8 = @intCast(frame % s.frames);
-    const dx: u8 = if (s.axis_y) 0 else f;
+    const dx: u8 = if (s.axis_y) 0 else f * s.w;
     const dy: u8 = if (s.axis_y) f else 0;
-    return @bitCast(Cell{ .tx = s.tx + dx, .ty = s.ty + dy, .flip = s.flip });
+    return @bitCast(Cell{ .tx = s.tx + dx, .ty = s.ty + dy, .flip = s.flip, .glow = s.glow });
 }
 
 test "sheet header and emptiness" {

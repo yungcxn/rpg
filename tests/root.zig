@@ -40,6 +40,10 @@ test "scenario weapons" {
     try runner.run("weapons", @embedFile("scenarios/weapons.txt"));
 }
 
+test "scenario wolf" {
+    try runner.run("wolf", @embedFile("scenarios/wolf.txt"));
+}
+
 test "scenario tour" {
     try runner.run("tour", @embedFile("scenarios/tour.txt"));
 }

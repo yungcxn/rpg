@@ -110,6 +110,8 @@ pub const Key = enum {
     h,
     v,
     n,
+    t,
+    u,
 };
 
 backend: BackendT,
