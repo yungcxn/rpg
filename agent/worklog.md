@@ -304,3 +304,12 @@ done:
 why:
 - a full fan smear (8 px) read as a blue shield over the head: the band stays 5 px
 - critic claim rejected: robot walk has no bob (frames 2 and 4 sit 1 px lower)
+
+## 2026-11-29 combat: last critic leftovers
+done:
+- robot lunge one row lower (squashed) with the antenna trailing; wreck darker by one ramp
+  step, cracked shell, top bumps gone, antenna lying beside it, a smoke puff
+- hurt down and up: feet spread 1 px each way (flash poses too)
+- all gates green, all 7 live tests pass (motion included)
+why:
+- the critic read the wreck as a robot lying on its side and the bumps as ears
