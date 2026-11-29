@@ -14,5 +14,6 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
 - shortcut: plateau ramps count as full height in elevation.png (cast a cliff shadow);
   slope them when ramps become walkable, then sprites on plateaus need a height too
 - a zig spir-v store checker in agent/tools if mistyped stores keep coming back
-- sound: immersion and detail in all sound (the user, 2026-11-29); first detail: cicadas,
-  not constant, in waves on summer days like in japanese anime (chip style, no music)
+- sound: immersion and detail in all sound (the user, 2026-11-29); cicadas done, the user
+  judges them in play; next ideas: distance (quieter far sources), surface and weather
+  variants, more creatures by place and hour
