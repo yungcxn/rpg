@@ -101,7 +101,7 @@ All must pass before a task is done:
   `playbooks/play-test.md`)
 
 - px: `zig build px -- get|put|view|lint|turn|shape|synth|elevate|film|grade|compose|smear|
-  rot|outline ...` pixel art on
+  blade|pose|rot|outline ...` pixel art on
   `assets/sheet.png`; `elevate` derives plateau elevation into `assets/elevation.png`;
   `shape <spec>` renders shape specs (`agent/art/*.txt`: material, pattern, facing, rect /
   poly / ellipse) shaded from the user's material ramps by normal, with outline and seams
@@ -111,7 +111,10 @@ All must pass before a task is done:
   `film` (frames, onion skin, 2x and 1x on grass), `grade` (`agent/tools/grade.zig`:
   outline, noise, pillow, lumps, solidity, volume drift, stiff frames; limits from the
   user's art, `anim|props|fx` modes, exit 1 below a min score), `compose` (layers as the
-  game stacks them), `smear` (slash crescents), `rot` (rotsprite), `outline`
+  game stacks them), `smear` (slash crescents), `blade` (sword overlays from
+  `agent/art/sword_*.txt`: hand, angle, length, smear per frame), `pose` (bvh mocap ->
+  stick figure guides in the overlay canvas + blade spec lines, `agent/tools/bvh.zig`,
+  data: `kb/mocap.md`), `rot` (rotsprite), `outline`
   (`agent/tools/draw.zig`); film and grade report live in `agent/tools/film.zig`.
 
 Test a tool: `zig test agent/tools/<tool>.zig`
@@ -131,6 +134,7 @@ Test a tool: `zig test agent/tools/<tool>.zig`
 - `kb/design.md`: game design decisions by the user, the agent's challenges
 - `kb/pixel-craft.md`: researched swing, enemy, particle, building and line rules (sources)
 - `kb/art-grading.md`: what `px grade` measures and the user's numbers
+- `kb/mocap.md`: mocap sources and licenses, bvh notes, how the pose guides project
 
 ## playbooks
 

@@ -26,6 +26,14 @@ poses: a head shifted 1 px, generated arcs, ellipse robots). Craft facts and sou
 - Effects: `px smear` for a slash crescent (head wide, tail narrow, bright rim), then fix
   by hand: one clean shape, monotone curve runs, no stray px. `px rot` (rotsprite) for a
   blade or prop at an angle, then clean. Effects erode from the tail over 2-3 frames.
+- Motion reference: `zig build px -- pose <file.bvh> info` (frames, joints), then
+  `pose <file.bvh> <facing> <from> <to> <count> > /tmp/g.txt` for stick figure guides at
+  the game's scale (film them, or lay them under a body in `compose` with `grid`); its
+  `# frame hand .. ang ..` lines are a first blade spec (forearm angle: tune by eye).
+- Weapon overlays: a blade spec (`agent/art/sword_*.txt`, one line per frame: hand on the
+  body pose's hand, blade angle, length, optional band smear) and
+  `zig build px -- blade <spec> > /tmp/o.txt && zig build px -- put <tx> <ty> /tmp/o.txt`.
+  Tune numbers, not pixels; hand fixes after `put` are lost on the next regeneration.
 - Composition as in the game: a `compose` spec (body + blade + effect at their offsets)
   so the film shows what the player will see.
 

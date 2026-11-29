@@ -1,0 +1,8 @@
+# rusty sword, right swing (left is the mirror): wind up, slash, contact, follow through,
+# recover. overlay px, the hand on the body pose's hand; put at tile 0,65
+size 48 48
+frame hand 17 26 ang -120
+frame hand 30 28 ang -45 smear 30 28 14 -140 -45 5
+frame hand 30 28 ang 0
+frame hand 29 32 ang 30
+frame hand 28 32 ang 60
