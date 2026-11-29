@@ -32,6 +32,12 @@ const max_splashes = 40;
 const fall_px = 5.0;
 const splash_ticks = 8;
 const rain_margin = 16.0;
+// leaves in a windy spell: how many at full wind, px per tick they fly (with the rain) and
+// bob, ticks per tumble
+const max_leaves = 36;
+const leaf_px = 2.5;
+const leaf_bob = 6.0;
+const tumble_ticks = 10;
 // the lantern in hand: top left of its cell from the player's top left per facing; down,
 // right and left draw it in front (its cell bottom below the player's feet), up behind
 const hand = std.enums.EnumArray(Dir, [2]f32).init(.{
@@ -141,6 +147,39 @@ fn splashes(out: []art.Sprite, rain: f32, tick: u32, cam: [2]f32, view: [2]f32) 
         const crown = life % splash_ticks < splash_ticks / 2;
         const c = if (crown) art.weather.splash else art.weather.splash_b;
         s.* = art.flat(art.sprite(@floor(cam[0] + x), @floor(cam[1] + y), c, 1, 1));
+    }
+    return count;
+}
+
+// the puddles the ground is wet enough for, on screen
+fn puddles(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+    var n: usize = 0;
+    const w = game.world;
+    for (w.puddle_pos, w.puddle_fill) |p, fill| {
+        if (n == out.len) break;
+        if (game.wetness < fill) continue;
+        const s = art.flat(art.sprite(p[0], p[1], art.weather.puddle, 1, 1));
+        if (!visible(s, cam, view)) continue;
+        out[n] = s;
+        n += 1;
+    }
+    return n;
+}
+
+// leaves blown across the view in a windy spell, tumbling (flipping) as they go
+fn leaves(out: []art.Sprite, windy: f32, t: f32, cam: [2]f32, view: [2]f32) usize {
+    const count = @min(out.len, @as(usize, @intFromFloat(@round(windy * max_leaves))));
+    const span = [2]f32{ view[0] + 2 * rain_margin, view[1] + 2 * rain_margin };
+    for (out[0..count], 0..) |*s, i| {
+        const fi: f32 = @floatFromInt(i);
+        const x0: f32 = @floatFromInt(rain_hash(i, 3) % 4096);
+        const y0: f32 = @floatFromInt(rain_hash(i, 4) % 4096);
+        const x = @mod(x0 - t * leaf_px, span[0]);
+        const y = @mod(y0 + t * leaf_px / 6, span[1]) + @sin(t * 0.08 + fi) * leaf_bob;
+        var c: art.Cell = @bitCast(if (i % 2 == 0) art.weather.leaf else art.weather.leaf_b);
+        c.flip = @as(u32, @intFromFloat(t)) / tumble_ticks % 2 == i % 2;
+        const at = [2]f32{ @floor(cam[0] - rain_margin + x), @floor(cam[1] - rain_margin + y) };
+        s.* = art.flat(art.sprite(at[0], at[1], @bitCast(c), 1, 1));
     }
     return count;
 }
@@ -261,6 +300,7 @@ pub fn sprites(
     // storms pour harder than rain
     const pour = wx.of(.rain) + wx.of(.storm) * storm_pour;
     n += splashes(out[n..room], rain, game.tick, cam, view);
+    n += puddles(out[n..room], game, cam, view);
     for (game.world.props) |prop| {
         if (n == room) break;
         if (is_flat(prop) or !casts_in(prop, cam, view)) continue;
@@ -277,7 +317,9 @@ pub fn sprites(
         out[n] = dyn.items[d].s;
         n += 1;
     }
-    n += drops(out[n..room], pour, @as(f32, @floatFromInt(game.tick)) + game.draw_t, cam, view);
+    const now = @as(f32, @floatFromInt(game.tick)) + game.draw_t;
+    n += drops(out[n..room], pour, now, cam, view);
+    n += leaves(out[n..room], wx.of(.windy), now, cam, view);
     for (blocks) |b| {
         if (n == room) break;
         if (!block_casts_in(b, cam, view)) continue;
@@ -697,4 +739,40 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
         try t.expect(s.x >= cam[0] - rain_margin and s.x < cam[0] + view[0] + rain_margin);
         try t.expect(is_flat(s));
     };
+}
+
+test "puddles fill with the wet, leaves fly only in a windy spell" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
+    var buf: [2048]art.Sprite = undefined;
+    const view = [2]f32{ 4000, 4000 };
+    const cam = [2]f32{ 0, 0 };
+    const count = struct {
+        fn f(list: []const art.Sprite, c: u32) usize {
+            var n: usize = 0;
+            for (list) |s| n += @intFromBool(s.cell == c);
+            return n;
+        }
+    }.f;
+    const dry = sprites(&buf, &g, cam, view, &.{}, .{});
+    try t.expectEqual(@as(usize, 0), count(dry, art.weather.puddle));
+    g.wetness = 0.5;
+    const some = count(sprites(&buf, &g, cam, view, &.{}, .{}), art.weather.puddle);
+    g.wetness = 1;
+    const all = count(sprites(&buf, &g, cam, view, &.{}, .{}), art.weather.puddle);
+    try t.expect(some > 0 and some < all and all == world_mod.overworld.puddle_pos.len);
+    var leaves_seen: usize = 0;
+    for (sprites(&buf, &g, cam, view, &.{}, .{})) |s| {
+        const c: art.Cell = @bitCast(s.cell);
+        leaves_seen += @intFromBool((c.tx == 9 or c.tx == 10) and c.ty == 59);
+    }
+    try t.expectEqual(@as(usize, 0), leaves_seen);
+    g.weather_forced = .{ .kind = .windy, .strength = 1 };
+    leaves_seen = 0;
+    for (sprites(&buf, &g, cam, view, &.{}, .{})) |s| {
+        const c: art.Cell = @bitCast(s.cell);
+        leaves_seen += @intFromBool((c.tx == 9 or c.tx == 10) and c.ty == 59);
+    }
+    try t.expectEqual(@as(usize, max_leaves), leaves_seen);
 }

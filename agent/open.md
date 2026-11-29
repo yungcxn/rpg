@@ -16,5 +16,4 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
 - a zig spir-v store checker in agent/tools if mistyped stores keep coming back
 - sound: immersion and detail in all sound (the user, 2026-11-29); cicadas, distance
   falloff, frogs, woodpecker, owl, stereo, weather done, the user judges them in play;
-  next ideas: indoor/room echo, wetness lingering after rain, leaves blowing in windy
-  spells, puddles filling
+  wetness, puddles and leaves done; next idea: indoor/room echo

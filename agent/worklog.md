@@ -126,3 +126,13 @@ why:
 - fog by ramping colors up shifted green to yellow (washed sandy); a dithered haze color
   reads as fog in the palette
 - rain dim set so the sky stays in the one step darker band (0.3 put storms two steps down)
+
+## 2026-11-29 wet ground, puddles, leaves
+done:
+- `Game.wetness`: soaks up in 10 s of rain, dries over 2 game hours; wet steps follow it
+- world puddle spots: one free road tile in 9, each fills at its own wetness (0.25..0.9);
+  puddle art reflects the sky (blue rim, sky inside, snow glints, shimmer sparkles)
+- leaves (green and rust, flip to tumble) fly with the rain's drift in windy spells
+- art at sheet (8..10, 59); tests for wetness, puddle spots, puddles and leaves
+why:
+- navy puddles read as holes in the road; sky colors read as water

@@ -262,6 +262,10 @@ pub const weather = struct {
     pub const drop = cell(5, 59);
     pub const splash = cell(6, 59);
     pub const splash_b = cell(7, 59);
+    // sparkles like water
+    pub const puddle: u32 = @bitCast(Cell{ .tx = 8, .ty = 59, .shimmer = true });
+    pub const leaf = cell(9, 59);
+    pub const leaf_b = cell(10, 59);
 };
 
 pub const items = struct {

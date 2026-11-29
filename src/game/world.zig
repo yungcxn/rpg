@@ -11,6 +11,9 @@ pub const forest_band = 4;
 const max_props = 2048;
 const max_stamps = 32;
 pub const max_blocks = 1024;
+// one road tile in this many gets a puddle spot; the first fill at this wetness
+const puddle_every = 9;
+const first_fill = 0.25;
 
 pub const Placed = struct { stamp: art.Stamp, x: i32, y: i32 };
 
@@ -127,6 +130,10 @@ pub const World = struct {
     hazards: []const [4]f32,
     // centers of pond water tiles in world px (water and frogs are heard from there)
     water: []const [2]f32,
+    // puddles on the road after rain, struct of arrays: top left in world px, the wetness
+    // (0..1) at which each one fills
+    puddle_pos: []const [2]f32,
+    puddle_fill: []const f32,
     // items lying around, struct of arrays: top left of their tile, what they are
     pickup_pos: []const [2]f32,
     pickup_item: []const items.Item,
@@ -556,6 +563,8 @@ const Builder = struct {
             .pickup_pos = undefined,
             .pickup_item = undefined,
             .water = undefined,
+            .puddle_pos = undefined,
+            .puddle_fill = undefined,
             .hazards = undefined,
             .thing_pos = undefined,
             .thing_kind = undefined,
@@ -577,6 +586,23 @@ const Builder = struct {
             };
             if (b.wood[y][x]) out.surface[y * w + x] = .wood;
         };
+        var n_puddles: usize = 0;
+        var puddle_pos: [w * h][2]f32 = undefined;
+        var puddle_fill: [w * h]f32 = undefined;
+        for (0..h) |y| for (0..w) |x| {
+            const free = b.kind[y][x] == .path and !b.solid[y][x] and !b.wood[y][x] and
+                b.over[y][x] == art.empty;
+            const r = hash(@intCast(x), @as(u32, @intCast(y)) +% 991);
+            if (!free or r % puddle_every != 0) continue;
+            puddle_pos[n_puddles] = .{ tile_pos(@intCast(x)), tile_pos(@intCast(y)) };
+            puddle_fill[n_puddles] = first_fill + @as(f32, @floatFromInt(r / puddle_every % 100)) /
+                100 * (1 - first_fill - 0.1);
+            n_puddles += 1;
+        };
+        const pp = puddle_pos[0..n_puddles].*;
+        const pf = puddle_fill[0..n_puddles].*;
+        out.puddle_pos = &pp;
+        out.puddle_fill = &pf;
         const op = b.obj_pos[0..b.n_objs].*;
         const ok = b.obj_kind[0..b.n_objs].*;
         out.obj_pos = &op;
@@ -787,4 +813,20 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
     var distinct: usize = 1;
     for (1..blocks.len) |i| distinct += @intFromBool(rows[i] != rows[i - 1]);
     try std.testing.expect(distinct <= 4 * overworld.stamps.len);
+}
+
+test "puddle spots lie on free road tiles and fill at different wetness" {
+    const t = std.testing;
+    const ow = &overworld;
+    try t.expect(ow.puddle_pos.len >= 5);
+    var lo: f32 = 1;
+    var hi: f32 = 0;
+    for (ow.puddle_pos, ow.puddle_fill) |p, f| {
+        const tx: usize = @intFromFloat(p[0] / tile_px);
+        const i = @as(usize, @intFromFloat(p[1] / tile_px)) * w + tx;
+        try t.expect(ow.surface[i] == .path and !ow.solid[i]);
+        lo = @min(lo, f);
+        hi = @max(hi, f);
+    }
+    try t.expect(lo >= first_fill and hi < 1 and hi - lo > 0.3);
 }
