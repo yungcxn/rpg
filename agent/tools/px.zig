@@ -36,6 +36,18 @@
 //                                    right), widest at `peak` (0..1, 0.7), `lead` of it
 //                                    left at the blade (0.6), bands of glyphs from the rim
 //                                    inward (`Wyb`)
+//   blade <spec>                     print sword overlay frames side by side (for `put`);
+//                                    spec lines: `size W H`, then per frame `frame hand
+//                                    <x> <y> ang <deg> [len <px>] [smear <cx> <cy> <r>
+//                                    <from> <to> <thick>]`: a band smear (`Wyyb`, 35 % at
+//                                    its tail) under the blade (`draw.blade`)
+//   pose <bvh> info | pose <bvh> <down|up|right|left> <from> <to> <count>
+//                                    mocap pose guides (`bvh.zig`): `count` frames from
+//                                    `from` to `to` as 48x48 stick figures (left limbs
+//                                    blue, right red, spine green, right hand snow), feet
+//                                    at 24,40 like the sword overlays, scaled to the
+//                                    player; `# frame hand .. ang ..` lines above the grid
+//                                    are blade spec lines (right hand, forearm angle)
 //   rot <grid> <deg> [px py]         rotsprite turn clockwise around a pivot (center)
 //   outline <grid> [selective]       1 px outline on the clear pixels around the art
 //   elevate <tx> <ty> <w> <h>        derive the terrain elevation of a plateau stamp (see
@@ -45,6 +57,7 @@ const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 const draw = @import("draw.zig");
+const bvh = @import("bvh.zig");
 const film = @import("film.zig");
 const grade = @import("grade.zig");
 
@@ -697,6 +710,124 @@ const Ctx = struct {
     }
 };
 
+const blade_bands = "Wyyb";
+const blade_smear_tail = 0.35;
+
+// sword overlay frames from a blade spec (see the header), side by side
+fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
+    var w: usize = 0;
+    var h: usize = 0;
+    var frames: std.ArrayList([]u8) = .empty;
+    var bands: [blade_bands.len]u8 = undefined;
+    for (blade_bands, &bands) |ch, *b| b.* = glyph_index(ch).?;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |raw| {
+        const line = std.mem.trim(u8, raw, " \r\t");
+        if (line.len == 0 or line[0] == '#') continue;
+        var it = std.mem.tokenizeScalar(u8, line, ' ');
+        const op = it.next().?;
+        if (std.mem.eql(u8, op, "size")) {
+            w = try num(it.next() orelse return error.Usage);
+            h = try num(it.next() orelse return error.Usage);
+            continue;
+        }
+        if (!std.mem.eql(u8, op, "frame") or w == 0) return error.Usage;
+        const f = try gpa.alloc(u8, w * h);
+        @memset(f, 0);
+        var b: draw.Blade = .{ .hand = .{ 0, 0 }, .deg = 0 };
+        while (it.next()) |key| {
+            if (std.mem.eql(u8, key, "hand")) {
+                b.hand = .{ try float(it.next()), try float(it.next()) };
+            } else if (std.mem.eql(u8, key, "ang")) {
+                b.deg = try float(it.next());
+            } else if (std.mem.eql(u8, key, "len")) {
+                b.len = try num(it.next() orelse return error.Usage);
+            } else if (std.mem.eql(u8, key, "smear")) {
+                var v: [6]f32 = undefined;
+                for (&v) |*x| x.* = @floatCast(try float(it.next()));
+                const sm = try draw.smear(gpa, .{
+                    .w = w,
+                    .h = h,
+                    .cx = v[0],
+                    .cy = v[1],
+                    .radius = v[2],
+                    .from = v[3],
+                    .to = v[4],
+                    .thick = v[5],
+                    .tail = blade_smear_tail,
+                    .bands = &bands,
+                });
+                for (f, sm.px) |*d, sp| if (sp != 0) {
+                    d.* = sp;
+                };
+            } else return error.Usage;
+        }
+        draw.blade(.{ .w = w, .h = h, .px = f }, b);
+        try frames.append(gpa, f);
+    }
+    const n = frames.items.len;
+    if (n == 0) return error.Usage;
+    const px = try gpa.alloc(u8, w * n * h);
+    for (frames.items, 0..) |f, i| for (0..h) |y| {
+        @memcpy(px[y * w * n + i * w ..][0..w], f[y * w ..][0..w]);
+    };
+    return .{ .w = w * n, .h = h, .px = px };
+}
+
+// the player is this tall from the feet, its feet stand here in a 48 px overlay
+const pose_height = 29;
+const pose_size = 48;
+const pose_feet = [2]f64{ 24, 40 };
+
+// stick figure frames side by side; blade spec lines for them go to `out` first
+fn pose(
+    gpa: std.mem.Allocator,
+    out: *std.Io.Writer,
+    m: bvh.Motion,
+    facing: bvh.Facing,
+    from: usize,
+    to: usize,
+    count: usize,
+) !Grid {
+    const ref = try bvh.positions(gpa, m, from);
+    const v = bvh.view_of(m, ref, facing, pose_height, pose_feet);
+    const w = pose_size * count;
+    const px = try gpa.alloc(u8, w * pose_size);
+    @memset(px, 0);
+    const frame = try gpa.alloc(u8, pose_size * pose_size);
+    const screen = try gpa.alloc([3]f64, m.joints.len);
+    const colors: bvh.Colors = .{
+        .left = glyph_index('b').?,
+        .right = glyph_index('r').?,
+        .center = glyph_index('g').?,
+        .hand = glyph_index('W').?,
+    };
+    const hand = bvh.find(m, "RightHand");
+    const elbow = bvh.find(m, "RightForeArm");
+    for (0..count) |k| {
+        const f = if (count == 1) from else from + (to - from) * k / (count - 1);
+        const pos = try bvh.positions(gpa, m, f);
+        for (pos, screen) |p, *s| s.* = bvh.project(v, p);
+        @memset(frame, 0);
+        try bvh.draw(gpa, frame, pose_size, pose_size, m, screen, colors);
+        for (0..pose_size) |y| {
+            const row = frame[y * pose_size ..][0..pose_size];
+            @memcpy(px[y * w + k * pose_size ..][0..pose_size], row);
+        }
+        if (hand != null and elbow != null) {
+            const hp = screen[hand.?];
+            const ep = screen[elbow.?];
+            const deg = std.math.atan2(hp[1] - ep[1], hp[0] - ep[0]) * 180 / std.math.pi;
+            try out.print("# frame hand {d:.0} {d:.0} ang {d:.0}\n", .{ hp[0], hp[1], deg });
+        }
+    }
+    return .{ .w = w, .h = pose_size, .px = px };
+}
+
+fn float(word: ?[]const u8) !f64 {
+    return std.fmt.parseFloat(f64, word orelse return error.Usage) catch error.Usage;
+}
+
 fn compose(c: Ctx, text: []const u8) !Grid {
     var w: usize = 0;
     var h: usize = 0;
@@ -876,6 +1007,26 @@ pub fn main(init: std.process.Init) !void {
             .bands = bands.items,
         });
         try print(out, .{ .w = g.w, .h = g.h, .px = g.px });
+    } else if (std.mem.eql(u8, cmd, "blade")) {
+        if (a.len != 1) return usage(out);
+        const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
+        try print(out, try blades(arena, text));
+    } else if (std.mem.eql(u8, cmd, "pose")) {
+        if (a.len != 2 and a.len != 5) return usage(out);
+        const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
+        const m = try bvh.parse(arena, text);
+        if (a.len == 2) {
+            try out.print("frames {d}, {d:.4} s each, joints:", .{ m.frames, m.frame_time });
+            for (m.joints) |j| try out.print(" {s}", .{j.name});
+            try out.print("\n", .{});
+            return;
+        }
+        const facing = std.meta.stringToEnum(bvh.Facing, a[1]) orelse return usage(out);
+        const from = try num(a[2]);
+        const to = try num(a[3]);
+        const count = try num(a[4]);
+        if (count == 0 or from > to or to >= m.frames) return usage(out);
+        try print(out, try pose(arena, out, m, facing, from, to, count));
     } else if (std.mem.eql(u8, cmd, "rot")) {
         if (a.len != 2 and a.len != 4) return usage(out);
         const g = try c.grid_file(a[0]);
@@ -1281,6 +1432,26 @@ test {
     _ = draw;
     _ = film;
     _ = grade;
+}
+
+test "blade spec: frames side by side, the smear under the blade, bad lines rejected" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const g = try blades(arena,
+        \\# two frames
+        \\size 48 48
+        \\frame hand 17 26 ang -120
+        \\frame hand 30 28 ang -45 smear 30 28 14 -140 -45 5
+    );
+    try std.testing.expectEqual(@as(usize, 96), g.w);
+    var rim: usize = 0;
+    for (0..48) |y| for (48..96) |x| {
+        rim += @intFromBool(g.at(x, y) == glyph_index('W').? and g.at(x - 48, y) == 0);
+    };
+    try std.testing.expect(rim > 10);
+    try std.testing.expectError(error.Usage, blades(arena, "frame hand 1 2\n"));
+    try std.testing.expectError(error.Usage, blades(arena, "size 8 8\nframe ang\n"));
 }
 
 test "glyphs cover the palette once each, then the hole" {

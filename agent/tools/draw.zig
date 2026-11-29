@@ -1,4 +1,5 @@
-// drawing helpers for px on palette index grids (0 clear): rotsprite rotation, outlines
+// drawing helpers for px on palette index grids (0 clear): rotsprite rotation, outlines,
+// slash smears, blades
 const std = @import("std");
 const palette = @import("palette");
 
@@ -147,6 +148,8 @@ pub const Smear = struct {
     thick: f32,
     peak: f32 = 0.7,
     lead: f32 = 0.6,
+    // set: a band instead, this share of `thick` at the trailing end, full from 1 - tail on
+    tail: ?f32 = null,
     // colors from the outer rim inward, the last fills the rest
     bands: []const u8 = &.{ 15, 13, 11 },
 };
@@ -156,22 +159,28 @@ pub const Smear = struct {
 pub fn smear(gpa: std.mem.Allocator, s: Smear) !Grid {
     const out = try gpa.alloc(u8, s.w * s.h);
     @memset(out, 0);
-    const span = s.to - s.from;
+    // f64: pixels on the rim must land where the first (python) drawings put them
+    const from: f64 = s.from;
+    const to: f64 = s.to;
+    const span = to - from;
     for (0..s.h) |y| for (0..s.w) |x| {
-        const dx = @as(f32, @floatFromInt(x)) + 0.5 - s.cx;
-        const dy = @as(f32, @floatFromInt(y)) + 0.5 - s.cy;
+        const dx = @as(f64, @floatFromInt(x)) + 0.5 - s.cx;
+        const dy = @as(f64, @floatFromInt(y)) + 0.5 - s.cy;
         const r = @sqrt(dx * dx + dy * dy);
-        if (r > s.radius or r < 0.5) continue;
+        if (r > s.radius or r < 1) continue;
         var ang = std.math.atan2(dy, dx) * 180 / std.math.pi;
         // the angle's turn nearest the arc
-        while (ang < @min(s.from, s.to) - 180) ang += 360;
-        while (ang > @max(s.from, s.to) + 180) ang -= 360;
-        const t = (ang - s.from) / span;
+        while (ang < @min(from, to) - 180) ang += 360;
+        while (ang > @max(from, to) + 180) ang -= 360;
+        const t = (ang - from) / span;
         if (t < 0 or t > 1) continue;
-        const shape = if (t < s.peak)
-            @sqrt(t / s.peak)
+        const peak: f64 = s.peak;
+        const shape = if (s.tail) |tail|
+            @min(1.0, tail + t)
+        else if (t < peak)
+            @sqrt(t / peak)
         else
-            1 - (1 - s.lead) * (t - s.peak) / (1 - s.peak);
+            1 - (1 - s.lead) * (t - peak) / (1 - peak);
         const depth = s.radius - r;
         const th = s.thick * shape;
         if (depth >= th) continue;
@@ -201,4 +210,120 @@ test "smear: thick in the middle, thin at the trailing end, rim bright" {
     try std.testing.expect(mid >= 4);
     try std.testing.expect(tail <= 2);
     try std.testing.expectEqual(@as(u8, 15), g.px[16 * 32 + 30]);
+}
+
+pub const Blade = struct {
+    // the hand (grip end) in grid px, the blade's angle clockwise from the right, its length
+    hand: [2]f64,
+    deg: f64,
+    len: usize = 11,
+};
+
+const C = palette.Color;
+
+// a sword from the hand out: 2 px grip, a guard bar across it, the blade (lit core, a
+// shadow row on its lower right side, one rust fleck), the tip; outlined where clear
+pub fn blade(g: Grid, b: Blade) void {
+    const a = b.deg * std.math.pi / 180;
+    const u = [2]f64{ @cos(a), @sin(a) };
+    const side = [2]f64{ -u[1], u[0] };
+    var shade = [2]i32{ half_even(side[0]), half_even(side[1]) };
+    if (shade[0] + shade[1] < 0) shade = .{ -shade[0], -shade[1] };
+    var body: Body = .{};
+    for (0..b.len + 4) |i| {
+        const fi: f64 = @floatFromInt(i);
+        const p = [2]i32{ half_even(b.hand[0] + u[0] * fi), half_even(b.hand[1] + u[1] * fi) };
+        const core: C = if (i < 2) .wine else if (i == 2) .rust else .snow;
+        body.first(p, core);
+        if (i < 3 or i >= b.len + 3) continue;
+        body.first(.{ p[0] + shade[0], p[1] + shade[1] }, if (i == rust_at) .rust else .sky);
+    }
+    const guard = [2]f64{ b.hand[0] + u[0] * 2, b.hand[1] + u[1] * 2 };
+    const gc = [2]f64{ @floatFromInt(half_even(guard[0])), @floatFromInt(half_even(guard[1])) };
+    for ([2]f64{ -1, 1 }) |s| {
+        const c: C = if (s < 0) .orange else .rust;
+        for ([2]f64{ 1.5, 1 }) |k| {
+            const p = [2]f64{ gc[0] + side[0] * s * k, gc[1] + side[1] * s * k };
+            body.set(.{ half_even(p[0]), half_even(p[1]) }, c);
+        }
+    }
+    for (body.at[0..body.n], body.color[0..body.n]) |p, c| put(g, p, @backingInt(c));
+    const sides = [4][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
+    for (body.at[0..body.n]) |p| for (sides) |d| {
+        const q = [2]i32{ p[0] + d[0], p[1] + d[1] };
+        if (body.find(q) == null and pixel(g, q) == 0) put(g, q, @backingInt(C.ink));
+    };
+}
+
+const rust_at = 4;
+const max_body = 64;
+
+// the blade's pixels in the order they were laid down; the first color at a spot stays,
+// the guard overwrites
+const Body = struct {
+    at: [max_body][2]i32 = undefined,
+    color: [max_body]C = undefined,
+    n: usize = 0,
+
+    fn find(b: *const Body, p: [2]i32) ?usize {
+        for (b.at[0..b.n], 0..) |q, i| if (q[0] == p[0] and q[1] == p[1]) return i;
+        return null;
+    }
+
+    fn first(b: *Body, p: [2]i32, c: C) void {
+        if (b.find(p) == null) b.add(p, c);
+    }
+
+    fn set(b: *Body, p: [2]i32, c: C) void {
+        if (b.find(p)) |i| b.color[i] = c else b.add(p, c);
+    }
+
+    fn add(b: *Body, p: [2]i32, c: C) void {
+        b.at[b.n] = p;
+        b.color[b.n] = c;
+        b.n += 1;
+    }
+};
+
+fn in_grid(g: Grid, p: [2]i32) bool {
+    return p[0] >= 0 and p[1] >= 0 and p[0] < g.w and p[1] < g.h;
+}
+
+fn put(g: Grid, p: [2]i32, v: u8) void {
+    if (in_grid(g, p)) g.px[@as(usize, @intCast(p[1])) * g.w + @as(usize, @intCast(p[0]))] = v;
+}
+
+fn pixel(g: Grid, p: [2]i32) u8 {
+    if (!in_grid(g, p)) return std.math.maxInt(u8);
+    return g.px[@as(usize, @intCast(p[1])) * g.w + @as(usize, @intCast(p[0]))];
+}
+
+// halves to the even neighbour (ieee, and how the first drawings rounded)
+fn half_even(v: f64) i32 {
+    const r = @round(v);
+    const even = if (@abs(v - @trunc(v)) == 0.5) 2 * @round(v / 2) else r;
+    return @intFromFloat(even);
+}
+
+test "half_even: halves go to the even neighbour, the rest to the nearest" {
+    const want = [_][2]f64{ .{ 2.5, 2 }, .{ 3.5, 4 }, .{ -1.5, -2 }, .{ -2.5, -2 }, .{ 2.4, 2 } };
+    for (want) |w| try std.testing.expectEqual(@as(i32, @intFromFloat(w[1])), half_even(w[0]));
+}
+
+test "blade: grip, guard across, a lit core with a shadow row and a fleck, outlined" {
+    var px: [24 * 24]u8 = @splat(0);
+    const g: Grid = .{ .w = 24, .h = 24, .px = &px };
+    blade(g, .{ .hand = .{ 4, 12 }, .deg = 0, .len = 11 });
+    const row = px[12 * 24 ..][0..24];
+    try std.testing.expectEqual(@backingInt(C.wine), row[4]);
+    try std.testing.expectEqual(@backingInt(C.rust), row[6]);
+    for (7..18) |x| try std.testing.expectEqual(@backingInt(C.snow), row[x]);
+    try std.testing.expectEqual(@backingInt(C.ink), row[3]);
+    try std.testing.expectEqual(@backingInt(C.ink), row[19]);
+    // the shadow row below the core (lower right side), the fleck in it
+    try std.testing.expectEqual(@backingInt(C.sky), px[13 * 24 + 7]);
+    try std.testing.expectEqual(@backingInt(C.rust), px[13 * 24 + 8]);
+    // the guard crosses at the third pixel: orange above, rust below
+    try std.testing.expectEqual(@backingInt(C.orange), px[11 * 24 + 6]);
+    try std.testing.expectEqual(@backingInt(C.rust), px[13 * 24 + 6]);
 }
