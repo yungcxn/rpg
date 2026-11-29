@@ -217,32 +217,93 @@ pub const Blade = struct {
     hand: [2]f64,
     deg: f64,
     len: usize = 11,
+    style: Style = .rusty,
 };
+
+pub const Style = enum { rusty, great, saber };
 
 const C = palette.Color;
 
-// a sword from the hand out: 2 px grip, a guard bar across it, the blade (lit core, a
-// shadow row on its lower right side, one rust fleck), the tip; outlined where clear
+// rows beside the core: which side (1: lower right, the shade; -1: upper left), color,
+// and the blade px (from the grip end) that are rust instead
+const Row = struct { side: i32, color: C, flecks: []const usize = &.{} };
+
+const Look = struct {
+    grip: usize,
+    grip_color: C,
+    // the px where the guard crosses (rusty, great) or the emitter (saber)
+    hub: C,
+    core: C,
+    rows: []const Row,
+    // the guard bar: px out from the core on each side (upper left orange, lower right rust)
+    guard: []const f64,
+    // around the clear side of everything: ink, or a glow rim
+    outline: C = .ink,
+};
+
+const looks = std.enums.EnumArray(Style, Look).init(.{
+    .rusty = .{
+        .grip = 2,
+        .grip_color = .wine,
+        .hub = .rust,
+        .core = .snow,
+        .rows = &.{.{ .side = 1, .color = .sky, .flecks = &.{4} }},
+        .guard = &.{ 1.5, 1 },
+    },
+    .great = .{
+        .grip = 3,
+        .grip_color = .wine,
+        .hub = .rust,
+        .core = .snow,
+        .rows = &.{
+            .{ .side = -1, .color = .snow },
+            .{ .side = 1, .color = .sky, .flecks = &.{ 6, 11 } },
+        },
+        .guard = &.{ 2.5, 2, 1.5, 1 },
+    },
+    // the relic: a dark hilt, a beam glowing sky on both sides of a white core
+    .saber = .{
+        .grip = 3,
+        .grip_color = .navy,
+        .hub = .snow,
+        .core = .snow,
+        .rows = &.{ .{ .side = -1, .color = .sky }, .{ .side = 1, .color = .sky } },
+        .guard = &.{},
+        .outline = .blue,
+    },
+});
+
+// a sword from the hand out: grip, the guard bar across it, the blade (core and its rows,
+// rust flecks), the tip; outlined where clear
 pub fn blade(g: Grid, b: Blade) void {
+    const look = looks.get(b.style);
     const a = b.deg * std.math.pi / 180;
     const u = [2]f64{ @cos(a), @sin(a) };
     const side = [2]f64{ -u[1], u[0] };
     var shade = [2]i32{ half_even(side[0]), half_even(side[1]) };
     if (shade[0] + shade[1] < 0) shade = .{ -shade[0], -shade[1] };
     var body: Body = .{};
-    for (0..b.len + 4) |i| {
+    const first_blade = look.grip + 1;
+    for (0..b.len + first_blade + 1) |i| {
         const fi: f64 = @floatFromInt(i);
         const p = [2]i32{ half_even(b.hand[0] + u[0] * fi), half_even(b.hand[1] + u[1] * fi) };
-        const core: C = if (i < 2) .wine else if (i == 2) .rust else .snow;
+        const core: C = if (i < look.grip)
+            look.grip_color
+        else if (i == look.grip) look.hub else look.core;
         body.first(p, core);
-        if (i < 3 or i >= b.len + 3) continue;
-        body.first(.{ p[0] + shade[0], p[1] + shade[1] }, if (i == rust_at) .rust else .sky);
+        if (i < first_blade or i >= b.len + first_blade) continue;
+        for (look.rows) |r| {
+            const fleck = std.mem.indexOfScalar(usize, r.flecks, i) != null;
+            const q = [2]i32{ p[0] + shade[0] * r.side, p[1] + shade[1] * r.side };
+            body.first(q, if (fleck) .rust else r.color);
+        }
     }
-    const guard = [2]f64{ b.hand[0] + u[0] * 2, b.hand[1] + u[1] * 2 };
+    const at: f64 = @floatFromInt(look.grip);
+    const guard = [2]f64{ b.hand[0] + u[0] * at, b.hand[1] + u[1] * at };
     const gc = [2]f64{ @floatFromInt(half_even(guard[0])), @floatFromInt(half_even(guard[1])) };
     for ([2]f64{ -1, 1 }) |s| {
         const c: C = if (s < 0) .orange else .rust;
-        for ([2]f64{ 1.5, 1 }) |k| {
+        for (look.guard) |k| {
             const p = [2]f64{ gc[0] + side[0] * s * k, gc[1] + side[1] * s * k };
             body.set(.{ half_even(p[0]), half_even(p[1]) }, c);
         }
@@ -251,12 +312,11 @@ pub fn blade(g: Grid, b: Blade) void {
     const sides = [4][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
     for (body.at[0..body.n]) |p| for (sides) |d| {
         const q = [2]i32{ p[0] + d[0], p[1] + d[1] };
-        if (body.find(q) == null and pixel(g, q) == 0) put(g, q, @backingInt(C.ink));
+        if (body.find(q) == null and pixel(g, q) == 0) put(g, q, @backingInt(look.outline));
     };
 }
 
-const rust_at = 4;
-const max_body = 64;
+const max_body = 128;
 
 // the blade's pixels in the order they were laid down; the first color at a spot stays,
 // the guard overwrites

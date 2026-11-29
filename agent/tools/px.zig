@@ -38,9 +38,10 @@
 //                                    inward (`Wyb`)
 //   blade <spec>                     print sword overlay frames side by side (for `put`);
 //                                    spec lines: `size W H`, then per frame `frame hand
-//                                    <x> <y> ang <deg> [len <px>] [smear <cx> <cy> <r>
-//                                    <from> <to> <thick>]`: a band smear (`Wyyb`, 35 % at
-//                                    its tail) under the blade (`draw.blade`)
+//                                    <x> <y> ang <deg> [len <px>] [style rusty|great|saber]
+//                                    [smear <cx> <cy> <r> <from> <to> <thick>]`: a band
+//                                    smear (`Wyyb`, 35 % at its tail) under the blade
+//                                    (`draw.blade`)
 //   pose <bvh> info | pose <bvh> <down|up|right|left> <from> <to> <count>
 //                                    mocap pose guides (`bvh.zig`): `count` frames from
 //                                    `from` to `to` as 48x48 stick figures (left limbs
@@ -740,6 +741,9 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
                 b.hand = .{ try float(it.next()), try float(it.next()) };
             } else if (std.mem.eql(u8, key, "ang")) {
                 b.deg = try float(it.next());
+            } else if (std.mem.eql(u8, key, "style")) {
+                const name = it.next() orelse return error.Usage;
+                b.style = std.meta.stringToEnum(draw.Style, name) orelse return error.Usage;
             } else if (std.mem.eql(u8, key, "len")) {
                 b.len = try num(it.next() orelse return error.Usage);
             } else if (std.mem.eql(u8, key, "smear")) {
