@@ -50,9 +50,10 @@ pub fn sheet_pos(x_in: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) 
     return ((org & 0xffff) + lx) | ((org >> 16) + ly) << 16;
 }
 
-// rows from the quad's bottom edge to art pixel row y (the bottom row is 1)
+// rows from the feet (the quad's bottom edge less `feet_up`) to art pixel row y (the bottom
+// row is 1), 0 below the feet
 pub fn lift(y: i32, quad: u32) u32 {
-    const h: i32 = @bitCast(L.get(L.Quad, "h_px", quad));
+    const h: i32 = @bitCast(L.get(L.Quad, "h_px", quad) - L.get(L.Quad, "feet_up", quad));
     var out: u32 = 0;
     if (y < h) out = @bitCast(h - y);
     return out;

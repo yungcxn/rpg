@@ -48,9 +48,10 @@ export fn main() callconv(.spirv_vertex) void {
     const phase: u32 = @intFromFloat(@abs(s.x + s.y) / L.tile_px);
     const uv: @Vector(2, f32) = .{ cx * w_px, cy * h_px };
 
-    const feet = [2]f32{ s.x + w_px / 2.0, s.y + h_px };
+    const up: f32 = @floatFromInt(L.get(L.Size, "feet_up", s.size));
+    const feet = [2]f32{ s.x + w_px / 2.0, s.y + h_px - up };
     const flat = L.get(L.Size, "flat", s.size) != 0;
-    const lift = sun.cast_lift(h_px - uv[1], flat);
+    const lift = sun.cast_lift(h_px - up - uv[1], flat);
     var at = sun.thrown(feet, uv[0] - w_px / 2.0, lift, pc.sun_shadow);
 
     // a terrain block covers its footprint swept along the shadow up to its top
@@ -91,5 +92,6 @@ export fn main() callconv(.spirv_vertex) void {
         L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |
         L.put(L.Quad, "sway", L.get(L.Cell, "sway", s.cell)) |
         L.put(L.Quad, "flat", L.get(L.Size, "flat", s.size)) |
+        L.put(L.Quad, "feet_up", L.get(L.Size, "feet_up", s.size)) |
         L.put(L.Quad, "block", @intFromBool(block));
 }

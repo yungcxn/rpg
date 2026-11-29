@@ -925,6 +925,10 @@ const rock_glyphs = "kwuor";
 const max_ramp_gap = 40;
 const min_face = 4;
 const foot_jag = 4;
+// gaps up to this wide between raised pixels in a row are holes left at ground level
+const max_hole = 3;
+const ramp_run = 2;
+const min_mouth = 8;
 
 fn is_rock(i: u8) bool {
     return i < 16 and std.mem.indexOfScalar(u8, rock_glyphs, glyphs[i]) != null;
@@ -990,7 +994,75 @@ pub fn elevate(gpa: std.mem.Allocator, g: Grid) !Elevation {
             lift[(y - 1) * g.w + x] = @intCast(@min(s - (y - 1), h));
         }
     }
+    fill_holes(lift, g.w, g.h);
+    try slope_ramps(gpa, g, lift, face);
     return .{ .lift = lift, .face = face };
+}
+
+// ramps: raised pixels that are no rock (no rim or face between them and the ground) next
+// to unraised ground or the stamp's edge, in runs of `min_mouth` (grass tufts on a rim are
+// shorter), are ramp mouths; from each the lift rises straight away from the open side to
+// the face height over `ramp_run` face heights of sheet pixels
+fn slope_ramps(gpa: std.mem.Allocator, g: Grid, lift: []u8, face: usize) !void {
+    const open = try gpa.alloc(u4, lift.len);
+    defer gpa.free(open);
+    const mouth = try gpa.alloc(bool, lift.len);
+    defer gpa.free(mouth);
+    for (open, mouth, lift, 0..) |*o, *m, l, p| {
+        o.* = if (l == 0 or is_rock(g.px[p])) 0 else open_sides(g, lift, p);
+        m.* = o.* != 0;
+    }
+    const in_row = try gpa.alloc(bool, lift.len);
+    defer gpa.free(in_row);
+    const in_col = try gpa.alloc(bool, lift.len);
+    defer gpa.free(in_col);
+    @memset(in_row, false);
+    @memset(in_col, false);
+    mark_runs(mouth, in_row, g.h, g.w, g.w, 1);
+    mark_runs(mouth, in_col, g.w, g.h, 1, g.w);
+    const run = ramp_run * face;
+    for (open, in_row, in_col, 0..) |o, r, c, p| {
+        if (r and o & side_down != 0) climb(g, lift, p, .{ 0, -1 }, face, run);
+        if (r and o & side_up != 0) climb(g, lift, p, .{ 0, 1 }, face, run);
+        if (c and o & side_left != 0) climb(g, lift, p, .{ 1, 0 }, face, run);
+        if (c and o & side_right != 0) climb(g, lift, p, .{ -1, 0 }, face, run);
+    }
+}
+
+const side_left: u4 = 1;
+const side_right: u4 = 2;
+const side_up: u4 = 4;
+const side_down: u4 = 8;
+
+// the 4-neighbours that are unraised ground (no rock) or off the stamp
+fn open_sides(g: Grid, lift: []const u8, p: usize) u4 {
+    const x = p % g.w;
+    const y = p / g.w;
+    const flat = struct {
+        fn at(gr: Grid, l: []const u8, q: usize) bool {
+            return l[q] == 0 and !is_rock(gr.px[q]);
+        }
+    }.at;
+    var o: u4 = 0;
+    if (x == 0 or flat(g, lift, p - 1)) o |= side_left;
+    if (x + 1 == g.w or flat(g, lift, p + 1)) o |= side_right;
+    if (y == 0 or flat(g, lift, p - g.w)) o |= side_up;
+    if (y + 1 == g.h or flat(g, lift, p + g.w)) o |= side_down;
+    return o;
+}
+
+// from a ramp mouth straight into the plateau: the lift rises by distance up to the face
+fn climb(g: Grid, lift: []u8, p: usize, dir: [2]i2, face: usize, run: usize) void {
+    var x: isize = @intCast(p % g.w);
+    var y: isize = @intCast(p / g.w);
+    for (0..run) |d| {
+        if (x < 0 or y < 0 or x >= g.w or y >= g.h) return;
+        const q = @as(usize, @intCast(y)) * g.w + @as(usize, @intCast(x));
+        if (lift[q] == 0 or is_rock(g.px[q])) return;
+        lift[q] = @intCast(@min(lift[q], face * (d + 1) / (run + 1)));
+        x += dir[0];
+        y += dir[1];
+    }
 }
 
 // clear pixels and the ground reached from them without crossing rock (the ground around a
@@ -1095,6 +1167,85 @@ fn lint(gpa: std.mem.Allocator, out: *std.Io.Writer, g: Grid, cw: usize, ch: usi
 fn usage(out: *std.Io.Writer) !void {
     try out.writeAll("usage: zig build px -- get|put|view|lint|turn|shape|synth (see px.zig)\n");
     return error.Usage;
+}
+
+// marks `keep` on runs of at least `min_mouth` set pixels along lines: `lines` lines of
+// `len` pixels, `step` apart along a line, `stride` apart between lines
+fn mark_runs(
+    set: []const bool,
+    keep: []bool,
+    lines: usize,
+    len: usize,
+    stride: usize,
+    step: usize,
+) void {
+    for (0..lines) |line| {
+        var i: usize = 0;
+        while (i < len) {
+            const at = line * stride;
+            if (!set[at + i * step]) {
+                i += 1;
+                continue;
+            }
+            var end = i;
+            while (end < len and set[at + end * step]) end += 1;
+            if (end - i >= min_mouth) {
+                for (i..end) |j| keep[at + j * step] = true;
+            }
+            i = end;
+        }
+    }
+}
+
+fn fill_holes(lift: []u8, w: usize, h: usize) void {
+    for (0..h) |y| {
+        const row = lift[y * w ..][0..w];
+        var x: usize = 1;
+        while (x < w) : (x += 1) {
+            if (row[x] != 0 or row[x - 1] == 0) continue;
+            var end = x;
+            while (end < w and row[end] == 0) end += 1;
+            if (end < w and end - x <= max_hole) @memset(row[x..end], @min(row[x - 1], row[end]));
+            x = end;
+        }
+    }
+}
+
+test "elevate: short zero runs between raised pixels are filled, wide gaps stay" {
+    var lift = [_]u8{ 5, 0, 5, 6, 0, 0, 7, 3, 0, 0, 0, 0, 3, 0 };
+    fill_holes(&lift, lift.len, 1);
+    try std.testing.expectEqualSlices(
+        u8,
+        &.{ 5, 5, 5, 6, 6, 6, 7, 3, 0, 0, 0, 0, 3, 0 },
+        &lift,
+    );
+}
+
+test "elevate: a ramp gap in the face slopes from the ground up, the faces stay" {
+    const gpa = std.testing.allocator;
+    var line: usize = 0;
+    // a 4 px face with an 8 px gap of grass (the ramp) in columns 3..10
+    const g = try parse(gpa,
+        \\ggggggggggggggg.
+        \\kkkkkkkkkkkkkkkg
+        \\llllllllllllllkg
+        \\llllllllllllllkg
+        \\kkkllllllllkkkkg
+        \\wwwllllllllwwwkg
+        \\wwwllllllllwwwkg
+        \\kkkllllllllkkkkg
+        \\nnnllllllllnnnng
+        \\gggggggggggggggg
+    , &line);
+    defer gpa.free(g.px);
+    const e = try elevate(gpa, g);
+    defer gpa.free(e.lift);
+    const face = [_]u8{ 4, 4, 4, 4, 3, 2, 1, 0 };
+    for (face, 1..) |v, y| try std.testing.expectEqual(v, e.lift[y * g.w]);
+    const mid = 6;
+    try std.testing.expectEqual(@as(u8, 0), e.lift[7 * g.w + mid]);
+    try std.testing.expect(e.lift[4 * g.w + mid] < 4);
+    for (2..8) |y| try std.testing.expect(e.lift[y * g.w + mid] <= e.lift[(y - 1) * g.w + mid]);
 }
 
 test "elevate: face pixels stand above the foot, the top at face height up to the rim" {
