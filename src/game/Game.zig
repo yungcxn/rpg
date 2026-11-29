@@ -123,6 +123,7 @@ hurt_cool: u16 = 0,
 // sounds the last tick set off (the loop plays them, tests check them) and how loud
 sounds: sfx.Set = .empty,
 gain: sfx.Gains = .initFill(sfx.full),
+pan: sfx.Pans = .initFill(0),
 // drawing only: how far the clock is from the last tick to the next (0..1); the loop sets
 // it, so moving things are drawn between ticks on displays faster than 60 hz
 draw_t: f32 = 1,
@@ -153,6 +154,8 @@ pub fn step(self: *Game, actions: input.Actions) void {
     };
     self.prev = actions;
     self.sounds = .empty;
+    self.gain = .initFill(sfx.full);
+    self.pan = .initFill(0);
     if (cycle and self.talk == null) {
         self.inventory.cycle_held();
         self.sounds.insert(.switch_item);
@@ -234,16 +237,22 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const f = self.player.feet();
     const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, world_mod.w - 1));
     const ty: usize = @intFromFloat(std.math.clamp(f[1] / art.tile_px, 0, world_mod.h - 1));
+    const listener = self.ear();
     const heard = ambience.sounds(.{
         .tick = self.tick,
         .hour = self.hour(),
-        .water = self.world.water_dist[ty * world_mod.w + tx],
-        .buzz = self.buzz_distance(),
+        .water = nearest(self.world.water, listener),
+        .buzz = nearest(self.world.buzz, listener),
         .forest = forest_distance(tx, ty),
+        .forest_pan = forest_side(tx, ty),
         .at = .{ f[0], f[1] },
     });
     self.sounds = self.sounds.unionWith(heard.set);
-    self.gain = heard.gain;
+    var it = heard.set.iterator();
+    while (it.next()) |s| {
+        self.gain.set(s, heard.gain.get(s));
+        self.pan.set(s, heard.pan.get(s));
+    }
     self.tick += 1;
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
 }
@@ -311,7 +320,9 @@ fn fly(self: *Game) void {
     if (s.z > 0 and !self.solid[tile_index(s.pos)]) return;
     const kind = self.world.obj_kind[s.obj];
     self.burst(s.pos, false);
-    self.sounds.insert(if (kind == .rock) .thud else .shatter);
+    const landed: sfx.Sfx = if (kind == .rock) .thud else .shatter;
+    self.sounds.insert(landed);
+    self.pan.set(landed, sfx.pan_of(s.pos[0] - self.ear()[0]));
     // every third pot holds an apple
     if (kind == .pot and s.obj % 3 == 0) self.drop(.{ s.pos[0] - 8, s.pos[1] - 8 }, .apple);
     self.shot = null;
@@ -406,16 +417,33 @@ fn use_thing(self: *Game, i: usize) void {
     }
 }
 
-// px from the player to the nearest live cable end
-fn buzz_distance(self: *const Game) f32 {
+// where the player hears from: the middle of the feet
+fn ear(self: *const Game) [2]f32 {
     const f = self.player.feet();
-    var best: f32 = std.math.floatMax(f32);
-    for (self.world.buzz) |b| {
-        const dx = f[0] + f[2] / 2 - b[0];
-        const dy = f[1] + f[3] / 2 - b[1];
-        best = @min(best, @sqrt(dx * dx + dy * dy));
+    return .{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
+}
+
+// offset from `from` to the nearest of `points`, none for no points
+fn nearest(points: []const [2]f32, from: [2]f32) ?[2]f32 {
+    var best: ?[2]f32 = null;
+    var best_d: f32 = std.math.floatMax(f32);
+    for (points) |p| {
+        const d = [2]f32{ p[0] - from[0], p[1] - from[1] };
+        const dd = d[0] * d[0] + d[1] * d[1];
+        if (dd < best_d) {
+            best_d = dd;
+            best = d;
+        }
     }
     return best;
+}
+
+// the forest the player is nearest to lies left or right (a side), above or below (middle)
+fn forest_side(tx: usize, ty: usize) i8 {
+    const to_side = @min(tx, world_mod.w - 1 - tx);
+    const to_end = @min(ty, world_mod.h - 1 - ty);
+    if (to_end <= to_side) return 0;
+    return sfx.pan_of(if (tx < world_mod.w / 2) -1000 else 1000);
 }
 
 // tiles from a tile to the forest band along the map edge (0 inside it)
@@ -799,4 +827,13 @@ test "forest distance: 0 in the band along the edge, growing inward" {
     try t.expectEqual(@as(u32, 0), forest_distance(band - 1, 30));
     try t.expectEqual(@as(u32, 1), forest_distance(band, 30));
     try t.expectEqual(@as(u32, 5), forest_distance(40, world_mod.h - band - 5));
+}
+
+test "the pond is heard from its nearest water tile, nothing without sources" {
+    const t = std.testing;
+    try t.expect(world_mod.overworld.water.len > 0);
+    const w0 = world_mod.overworld.water[0];
+    const d = nearest(world_mod.overworld.water, .{ w0[0] - 30, w0[1] }).?;
+    try t.expect(d[0] <= 30 and d[0] > 0);
+    try t.expectEqual(@as(?[2]f32, null), nearest(&.{}, .{ 0, 0 }));
 }

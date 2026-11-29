@@ -1,4 +1,4 @@
-// sound out: alsa, loaded at run time (no headers, no link dependency). a thread mixes and
+// sound out: alsa, stereo, loaded at run time (no headers, no link dependency). a thread mixes and
 // writes small chunks; the game queues sounds lock free from its own thread. without alsa
 // (or without a sound device) the game stays silent.
 const std = @import("std");
@@ -12,6 +12,8 @@ const latency_us = 40_000;
 const queue_len = 32;
 // gain of a sound played as rendered
 pub const full_gain = Mixer.full;
+// pan of a sound: -`side` hard left, 0 middle, `side` hard right
+pub const side = Mixer.side;
 
 // the few alsa calls used, as in alsa/pcm.h
 const Pcm = opaque {};
@@ -34,6 +36,7 @@ quit: std.atomic.Value(bool) = .init(false),
 // single producer (game), single consumer (mixer thread)
 queue: [queue_len][]const i16 = undefined,
 queue_gain: [queue_len]u8 = undefined,
+queue_pan: [queue_len]i8 = undefined,
 head: std.atomic.Value(u32) = .init(0),
 tail: std.atomic.Value(u32) = .init(0),
 mixer: Mixer = .{},
@@ -62,14 +65,15 @@ pub fn start(self: *Audio) void {
     }
     const fmt = format_s16_le;
     const access = access_rw_interleaved;
-    if (self.api.set_params(pcm.?, fmt, access, 1, synth.rate, 1, latency_us) < 0) {
-        std.log.info("audio: device refused 16 bit mono at {d} hz, sound off", .{synth.rate});
+    const stereo = Mixer.channels;
+    if (self.api.set_params(pcm.?, fmt, access, stereo, synth.rate, 1, latency_us) < 0) {
+        std.log.info("audio: device refused 16 bit stereo at {d} hz, sound off", .{synth.rate});
         _ = self.api.close(pcm.?);
         return lib.close();
     }
     self.lib = lib;
     self.pcm = pcm;
-    std.log.info("audio: on, alsa default, {d} hz mono", .{synth.rate});
+    std.log.info("audio: on, alsa default, {d} hz stereo", .{synth.rate});
     self.thread = std.Thread.spawn(.{}, run, .{self}) catch {
         self.stop();
         return;
@@ -86,24 +90,26 @@ pub fn stop(self: *Audio) void {
     self.lib = null;
 }
 
-// queues a sound (static samples at `synth.rate`) at a volume (`Mixer.full` = as
-// rendered); dropped when the queue is full or the sound is off
-pub fn play(self: *Audio, samples: []const i16, gain: u8) void {
+// queues a sound (static samples at `synth.rate`) at a volume (`full_gain` = as rendered)
+// and a pan; dropped when the queue is full or the sound is off
+pub fn play(self: *Audio, samples: []const i16, gain: u8, pan: i8) void {
     if (self.thread == null) return;
     const h = self.head.load(.monotonic);
     if (h -% self.tail.load(.acquire) == queue_len) return;
     self.queue[h % queue_len] = samples;
     self.queue_gain[h % queue_len] = gain;
+    self.queue_pan[h % queue_len] = pan;
     self.head.store(h +% 1, .release);
 }
 
 fn run(self: *Audio) void {
-    var buf: [chunk_frames]i16 = undefined;
+    var buf: [chunk_frames * Mixer.channels]i16 = undefined;
     while (!self.quit.load(.acquire)) {
         var t = self.tail.load(.monotonic);
         const h = self.head.load(.acquire);
         while (t != h) : (t +%= 1) {
-            self.mixer.play(self.queue[t % queue_len], self.queue_gain[t % queue_len]);
+            const i = t % queue_len;
+            self.mixer.play(self.queue[i], self.queue_gain[i], self.queue_pan[i]);
         }
         self.tail.store(t, .release);
         self.mixer.mix(&buf);
@@ -119,6 +125,6 @@ fn run(self: *Audio) void {
 test "a silent audio drops sounds without blocking" {
     var a: Audio = .{};
     const beep = [_]i16{ 1, 2, 3 };
-    for (0..100) |_| a.play(&beep, Mixer.full);
+    for (0..100) |_| a.play(&beep, Mixer.full, 0);
     a.stop();
 }

@@ -60,6 +60,25 @@ pub const Set = std.EnumSet(Sfx);
 // per sound volume this tick, `full` = as rendered (far sources are quieter)
 pub const Gains = std.enums.EnumArray(Sfx, u8);
 pub const full = @import("engine").Audio.full_gain;
+// per sound pan this tick: -`side` hard left, 0 middle, `side` hard right
+pub const Pans = std.enums.EnumArray(Sfx, i8);
+pub const side = @import("engine").Audio.side;
+// a world px offset this far to the side pans as far as sounds go (`widest`)
+const pan_px = 140.0;
+pub const widest = 0.8;
+
+// pan of a source `dx` world px right of the listener
+pub fn pan_of(dx: f32) i8 {
+    const p = std.math.clamp(dx / pan_px, -1, 1) * widest * side;
+    return @intFromFloat(@round(p));
+}
+
+test "pan: middle at the listener, sides grow with the offset, capped" {
+    try std.testing.expectEqual(@as(i8, 0), pan_of(0));
+    try std.testing.expect(pan_of(-40) < 0 and pan_of(40) > 0);
+    try std.testing.expectEqual(pan_of(1000), -pan_of(-1000));
+    try std.testing.expectEqual(@as(i8, @intFromFloat(@round(widest * side))), pan_of(1000));
+}
 
 const Seg = synth.Segment;
 
