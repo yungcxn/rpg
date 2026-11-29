@@ -41,12 +41,12 @@ rules, copy nothing. Retail games are reference for proportions only.
   items, 48-49 cloak drafts, 50 small world things, 51-54 lamp, vending machine, power
   pole, car, 55 pot rock bush bits ripple, fence (cols 7-9: left end, middle, right
   end), 56 ledge (the user's ring cliff with capped ends) and bridge pieces, 57-58
-  puddle stamp, well, dish, 59-62 house, 63 hurt poses (cols 0-3: down, up, right, left), swing bodies (cols
+  puddle stamp, well, dish, 59-62 house, 63 hurt poses (cols 0-3: down, up, right, left; 4-7 the same flashing white), swing bodies (cols
   24-39), 65-73 sword overlays
   (3x3: right, down, up), 65-75 from col 46 plateaus.
 - UI: 5x7 font (snow, ink drop shadow, top left of each cell) row 44 in `art.font.chars`
   order; dialogue box 9-slice and the "E" talk bubble row 45. Free to grow into: row 43
-  from col 17, rows 41-42 from col 11, rows 63-64 cols 4-23, rows 74-75 cols 0-45, and
+  from col 17, rows 41-42 from col 11, rows 63-64 cols 8-23, rows 74-75 cols 0-45, and
   everything right of col 40 above row 65.
 
 ## normals and height (`assets/normals.png`)
