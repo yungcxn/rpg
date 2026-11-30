@@ -487,3 +487,13 @@ why:
   the body motion; blender's eevee (debian) needs a gpu and anti aliases, so zig rasters
 - comparison before replacing: the new set moves in every facing and its up / down rolls
   read (the old ones did not); the old side walk read as well as the new one
+
+## 2026-11-30 the grazer (robot in 3d)
+done:
+- `agent/blender/robot.py`: a grazer (shell, moss, rust, four jointed legs, lamp eye with
+  warm / hot / off parts, feeler); walk 4, alert, windup 2, lunge, recover, stagger, wreck
+- raster materials shell, moss, rust, joint, lamp, lamp_hot, lamp_off; sheet 73..83,0
+  (agent/art/robot/sheet.txt), art.robot points there; grades 100
+- .gitignore: `__pycache__/` (blender caches the character module; one .pyc was
+  committed in 26aa82e, now untracked); fixed a missing newline that had joined `.env`
+  with the new line

@@ -37,12 +37,15 @@ https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipelin
   arms at the shoulders (arms read in front of it from the side), flared at the hem
   (red edges from the front). a closed ball replaces the shell while tumbling (an open
   shell seen edge on breaks into fragments).
-- squash: a `squash` bone scales the chibi head to 0.6 in a tuck so it tucks into the ball.
+- squash: a `squash` bone scales the chibi head to 0.5 in a tuck so it tucks into the ball.
 - faces: at 10 px a face is an icon; a 3d head read as a mask or a visor in every try.
   the drawn heads per facing are pasted at the neck mark (`px raster ... paste`), the
   roll keeps the 3d head while tumbling (marks only on frames that hide the 3d hair).
 - what 3d gave over the hand frames: whole body motion in every facing, the cape trailing
   a slash, a real tumble in all four directions, a left side of its own (no mirror).
+- machines (the grazer, 16x16): hard surfaces suit the pipeline best; mood by swapping
+  lamp parts (lamp, lamp_hot, lamp_off at one spot, hidden per shot); a near flank detail
+  in a warm ramp reads as a mouth or a stripe: keep warm accents small and on the far side.
 - still weak (2026-11-30, agent's judgement): the front body is murky (sleeves over the
   torso), down / up swings move the hand little (the swing is one action seen from four
   sides, mostly in depth from the front), the shapes are primitive spheres.

@@ -3,3 +3,4 @@ zig-out/
 /rpg
 *.o
 .env
+__pycache__/

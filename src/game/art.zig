@@ -460,17 +460,19 @@ pub const dummy = struct {
 // (squashed, leaning back, lens squinting and charging), lunge (stretched, speed lines),
 // recover (sunk, lens dim, steam), stagger (knocked back, lens flashing), wreck (on its
 // back). the lens and antenna glow
+// the rogue robot, a grazer (an old lawn bot gone wild; agent/blender/robot.py): its lamp
+// eye glows warm, hot before a lunge, dark when stunned or wrecked
 pub const robot = struct {
-    pub const walk = [4]u32{ r(0), r(1), r(2), r(3) };
-    pub const alert = r(4);
-    pub const windup = [2]u32{ r(5), r(6) };
-    pub const lunge = r(7);
-    pub const recover = r(8);
-    pub const stagger = r(9);
-    pub const wreck = r(10);
+    pub const walk = [4]u32{ r(73), r(74), r(75), r(76) };
+    pub const alert = r(77);
+    pub const windup = [2]u32{ r(78), r(79) };
+    pub const lunge = r(80);
+    pub const recover = r(81);
+    pub const stagger = r(82);
+    pub const wreck = r(83);
 
     fn r(tx: u8) u32 {
-        return glowing(cell(tx, 41));
+        return glowing(cell(tx, 0));
     }
 };
 // a spark off the blade on stone, shining in the dark

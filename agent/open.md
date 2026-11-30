@@ -4,8 +4,12 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
 
 - art overhaul (top priority, the user 2026-11-30): pipeline done (playbooks/3d-pixel.md),
   the player redone (3d bodies + drawn heads, every facing, kb/3d-pixel.md); the user
-  judges it in play; next after the user's ok: robots and creatures of direction C, the
-  wolf, the move frames (kb/art-plan.md)
+  judges it in play; the robot redone as a grazer (2026-11-30, the user judges); next:
+  the wolf, more creatures of direction C (kb/art-plan.md)
+- move frames need a decision (the user): every move shares one 5 frame blade arc per
+  weapon and facing; distinct moves need their own arcs (~3 arc families x 9 strips x 45
+  tiles), more than the sheet's free space: grow the sheet, draw blades into larger body
+  cells, or keep one arc and vary only the body
 - player 3d, weak spots (agent, 2026-11-30): murky front body (sleeves over the torso),
   down / up swings move the hand little (one swing action seen from four sides; facing
   specific swings would read better), the side tumble's head dips under the cell bottom,
