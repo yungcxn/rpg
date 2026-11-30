@@ -1,7 +1,7 @@
 # greatsword, right swing (left is the mirror); put at tile 15,65
 size 48 48
-frame hand 17 26 ang -120 len 14 style great
-frame hand 30 28 ang -45 len 14 style great smear 30 28 18 -140 -45 6
-frame hand 30 28 ang 0 len 13 style great
-frame hand 29 32 ang 30 len 12 style great
-frame hand 28 32 ang 60 len 12 style great
+frame hand 22 27 ang -120 len 14 style great
+frame hand 30 31 ang -45 len 14 style great smear 30 31 18 -140 -45 6
+frame hand 30 31 ang 0 len 13 style great
+frame hand 28 32 ang 30 len 12 style great
+frame hand 28 33 ang 60 len 12 style great

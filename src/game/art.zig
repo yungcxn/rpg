@@ -236,47 +236,48 @@ pub const Look = struct {
 };
 
 pub const player = struct {
+    // 3d bodies with the drawn heads pasted on (agent/blender/player.py, rendered by `px
+    // rasterize` from agent/art/player/sheet.txt); every facing has its own frames
     pub const idle = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 0, .ty = 35, .frames = 2 },
-        .up = .{ .tx = 2, .ty = 35, .frames = 1 },
-        .right = .{ .tx = 3, .ty = 35, .frames = 1 },
-        .left = .{ .tx = 4, .ty = 35, .frames = 1 },
+        .down = .{ .tx = 57, .ty = 0, .frames = 2 },
+        .up = .{ .tx = 59, .ty = 0, .frames = 2 },
+        .right = .{ .tx = 61, .ty = 0, .frames = 2 },
+        .left = .{ .tx = 63, .ty = 0, .frames = 2 },
     });
     pub const move = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 0, .ty = 37, .frames = 6 },
-        .up = .{ .tx = 6, .ty = 37, .frames = 6 },
-        .right = .{ .tx = 12, .ty = 37, .frames = 6 },
-        .left = .{ .tx = 18, .ty = 37, .frames = 6 },
+        .down = .{ .tx = 33, .ty = 0, .frames = 6 },
+        .up = .{ .tx = 39, .ty = 0, .frames = 6 },
+        .right = .{ .tx = 45, .ty = 0, .frames = 6 },
+        .left = .{ .tx = 51, .ty = 0, .frames = 6 },
     });
-    // a sword swing, hand drawn: wind up (crouch, blade raised), slash (lunge, arm out,
-    // stride), follow through (arm low across), recover
+    // a sword swing: wind up (crouch, arm back), slash (stride, arm out, the cape trailing),
+    // follow through (arm low across), recover
     pub const swing = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 24, .ty = 63, .frames = 4 },
-        .up = .{ .tx = 28, .ty = 63, .frames = 4 },
-        .right = .{ .tx = 32, .ty = 63, .frames = 4 },
-        .left = .{ .tx = 36, .ty = 63, .frames = 4 },
+        .down = .{ .tx = 69, .ty = 2, .frames = 4 },
+        .up = .{ .tx = 73, .ty = 2, .frames = 4 },
+        .right = .{ .tx = 77, .ty = 2, .frames = 4 },
+        .left = .{ .tx = 81, .ty = 2, .frames = 4 },
     });
-    // a flinch while a hit pushes the player back: the idle pose with the eyes shut and the
-    // head jolted (up, or back on the sides)
+    // a flinch while a hit pushes the player back: leaning back, arms up, eyes shut
     pub const hurt = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 0, .ty = 63, .frames = 1 },
-        .up = .{ .tx = 1, .ty = 63, .frames = 1 },
-        .right = .{ .tx = 2, .ty = 63, .frames = 1 },
-        .left = .{ .tx = 3, .ty = 63, .frames = 1 },
+        .down = .{ .tx = 65, .ty = 0, .frames = 1 },
+        .up = .{ .tx = 66, .ty = 0, .frames = 1 },
+        .right = .{ .tx = 67, .ty = 0, .frames = 1 },
+        .left = .{ .tx = 68, .ty = 0, .frames = 1 },
     });
     // the same poses flashing white the moment the hit lands
     pub const hurt_flash = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 4, .ty = 63, .frames = 1 },
-        .up = .{ .tx = 5, .ty = 63, .frames = 1 },
-        .right = .{ .tx = 6, .ty = 63, .frames = 1 },
-        .left = .{ .tx = 7, .ty = 63, .frames = 1 },
+        .down = .{ .tx = 69, .ty = 0, .frames = 1 },
+        .up = .{ .tx = 70, .ty = 0, .frames = 1 },
+        .right = .{ .tx = 71, .ty = 0, .frames = 1 },
+        .left = .{ .tx = 72, .ty = 0, .frames = 1 },
     });
-    // the sheet only has right facing side rolls, left is the mirrored right roll
+    // a tuck ball: crouch, curl into the cape, a full turn, open up
     pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 9, .ty = 39, .frames = 9 },
-        .up = .{ .tx = 0, .ty = 39, .frames = 9 },
-        .right = .{ .tx = 18, .ty = 39, .frames = 9 },
-        .left = .{ .tx = 18, .ty = 39, .frames = 9, .flip = true },
+        .down = .{ .tx = 33, .ty = 2, .frames = 9 },
+        .up = .{ .tx = 42, .ty = 2, .frames = 9 },
+        .right = .{ .tx = 51, .ty = 2, .frames = 9 },
+        .left = .{ .tx = 60, .ty = 2, .frames = 9 },
     });
     pub const look: Look = .{
         .idle = idle,

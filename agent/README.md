@@ -8,7 +8,9 @@ This file adds to them for this project.
 - 2d rpg in zig, inspired by early zelda games. Performance and comptime use are core goals.
 - Toolchain: zig 0.17.1 stable at `~/.local/share/zig/0.17.1`, std source in its `lib/std`.
 - Dependencies: vulkan, glfw, libc. Nothing else.
-- Tool language for `agent/tools/`: zig, std only.
+- Tool language for `agent/tools/`: zig, std only. Exception (the user, 2026-11-30):
+  python for blender only, in `agent/blender/` (blender scripts cannot be zig); zig keeps
+  everything after the export (raster, palette, outline, sheet).
 
 ## layout
 
@@ -123,6 +125,12 @@ All must pass before a task is done:
   data: `kb/mocap.md`), `rot` (rotsprite), `outline`
   (`agent/tools/draw.zig`); film and grade report live in `agent/tools/film.zig`.
 
+- px raster / rasterize / free: sprite frames from blender exports (`agent/tools/
+  raster.zig`), many shots into the sheet from a spec, free sheet space; blender side:
+  `agent/blender/export.py` + a character module (`player.py`); see `playbooks/3d-pixel.md`.
+- loud: `zig run -O ReleaseFast agent/tools/loud.zig -- <file.raw> <rate> <channels> [secs]`
+  rms, peak and silent share of a raw s16le recording (sound checks, kb/audio.md).
+
 Test a tool: `zig test agent/tools/<tool>.zig`
 
 ## status
@@ -138,9 +146,12 @@ Test a tool: `zig test agent/tools/<tool>.zig`
 - `kb/audio.md`: alsa through dlopen, how to check sound comes out (monitor recording)
 - `kb/sfx-design.md`: sfxr units and preset recipes, snes/gba sound numbers, licenses
 - `kb/design.md`: game design decisions by the user, the agent's challenges
+- `kb/art-plan.md`: the art overhaul plan (blender 3d -> pixel), what waits on the user
+- `kb/directions.md`: creative directions the agent proposed (A last summer, B the levy, C the signal)
 - `kb/pixel-craft.md`: researched swing, enemy, particle, building and line rules (sources)
 - `kb/art-grading.md`: what `px grade` measures and the user's numbers
 - `kb/mocap.md`: mocap sources and licenses, bvh notes, how the pose guides project
+- `kb/3d-pixel.md`: dead cells' 3d pipeline (source), what held up here and what is weak
 
 ## playbooks
 
@@ -150,3 +161,4 @@ Test a tool: `zig test agent/tools/<tool>.zig`
 - `playbooks/sound.md`: make a chip sound effect
 - `playbooks/art-pipeline.md`: options to make props and buildings in the user's style
 - `playbooks/animation.md`: brief, silhouettes, draw, check (film, grade, rubric, critic)
+- `playbooks/3d-pixel.md`: characters from blender: model module, export, raster, sheet
