@@ -1,0 +1,10 @@
+# the grazer (the rogue robot, agent/blender/robot.py) on the sheet: `zig build px --
+# rasterize /tmp/robot.tri agent/art/robot/sheet.txt` (playbooks/3d-pixel.md). 16x16
+# cells, tiles x 73..83, row 0 (art.zig `robot`); drawn facing right, the game mirrors it.
+robot_walk 73 0
+robot_alert 77 0
+robot_windup 78 0
+robot_lunge 80 0
+robot_recover 81 0
+robot_stagger 82 0
+robot_wreck 83 0

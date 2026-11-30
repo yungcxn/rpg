@@ -45,6 +45,10 @@ give (the user asked for that, 2026-11-28).
   faces at 10 px read as masks); the new player frames replace the old ones (old ones in
   git, cbad0ed and before) because they move in every facing and the up / down rolls of the
   old set did not read.
+- the rogue robot as direction C's first machine animal (agent's design, 2026-11-30): a
+  grazer, an old lawn bot gone wild: blue beetle shell (its scrap stays blue), moss on the
+  back, rust, four jointed legs, a lamp eye that shows its mood (warm, hot before a lunge,
+  dark when stunned or wrecked), a feeler; behaviour unchanged.
 
 ## look
 

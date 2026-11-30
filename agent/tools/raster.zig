@@ -62,6 +62,15 @@ pub const materials = [_]Material{
     .{ .name = "eye_white", .ramp = &.{15}, .detail = true },
     .{ .name = "pupil", .ramp = &.{1}, .detail = true },
     .{ .name = "metal", .ramp = &.{ 1, 3, 11, 13, 15 }, .base = 0.55 },
+    // machines (direction c: machines gone wild, moss and rust on old shells)
+    .{ .name = "shell", .ramp = &.{ 3, 11, 11, 13 }, .base = 0.5 },
+    .{ .name = "moss", .ramp = &.{ 3, 6, 8 }, .base = 0.5 },
+    .{ .name = "rust", .ramp = &.{ 2, 5, 7 }, .base = 0.3 },
+    .{ .name = "joint", .ramp = &.{ 1, 3, 11 }, .base = 0.4 },
+    // lamp eyes: warm, hot (about to strike), off; sand, orange and snow glow at night
+    .{ .name = "lamp", .ramp = &.{ 7, 9, 15 }, .base = 0.7, .detail = true },
+    .{ .name = "lamp_hot", .ramp = &.{ 4, 7, 9 }, .base = 0.6, .detail = true },
+    .{ .name = "lamp_off", .ramp = &.{ 1, 3 }, .base = 0.5, .detail = true },
 };
 
 pub fn material_index(name: []const u8) ?u8 {
