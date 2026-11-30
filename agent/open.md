@@ -4,8 +4,8 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
 
 - art overhaul (top priority, the user 2026-11-30): pipeline done (playbooks/3d-pixel.md),
   the player redone (3d bodies + drawn heads, every facing, kb/3d-pixel.md); the user
-  judges it in play; the robot redone as a grazer (2026-11-30, the user judges); next:
-  the wolf, more creatures of direction C (kb/art-plan.md)
+  judges it in play; the robot redone as a grazer and the werewolf in 3d (2026-11-30, the
+  user judges both); next: more creatures of direction C (kb/art-plan.md)
 - move frames need a decision (the user): every move shares one 5 frame blade arc per
   weapon and facing; distinct moves need their own arcs (~3 arc families x 9 strips x 45
   tiles), more than the sheet's free space: grow the sheet, draw blades into larger body
@@ -44,11 +44,6 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
   ambience.txt + parec + agent/tools/loud.zig), or render the mix headless; indoor room
   echo once interiors exist; no ruins area on the map yet (the relic place is the old
   road's things)
-- werewolf art (agent/art/wolf, sheet 36..73,46..53 and claw streaks 20,46): critic pass
-  2026-11-29 (front/back 2-3 of 5, side 3-4) and fixes applied; left for the user: the
-  front face reads as a mask to the critic (the user approved that base), the reds are
-  the palette's (the critic asked for less saturation); a second critic pass after the
-  user's look
-- shortcut: the wolf frames come from a python rig (agent/art/wolf/rig: thick outlined
-  limbs through key points, claws, head rotsprite, region shifts); port to px (e.g. `px
-  rig <spec>`) before the next creature, like the sword scratch became `px blade`
+- werewolf in 3d (2026-11-30, agent/blender/wolf.py, agent/art/wolf/): the user judges it
+  against the approved 2026-11-29 front idle (the old one had broader, spikier purple
+  mane wings); the claw streaks (sheet 20,46) were drawn for the old claws

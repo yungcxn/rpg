@@ -46,6 +46,9 @@ https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipelin
 - machines (the grazer, 16x16): hard surfaces suit the pipeline best; mood by swapping
   lamp parts (lamp, lamp_hot, lamp_off at one spot, hidden per shot); a near flank detail
   in a warm ramp reads as a mouth or a stripe: keep warm accents small and on the far side.
+- animals (the werewolf, 32x32): at 32 px a 3d head works (snout, ears, jaw are simple
+  shapes); a snout pointing at the viewer vanishes from the front: hang the head ~16 deg
+  so it shows as a wedge; a `grow` bone scales the whole body about the feet (the change).
 - still weak (2026-11-30, agent's judgement): the front body is murky (sleeves over the
   torso), down / up swings move the hand little (the swing is one action seen from four
   sides, mostly in depth from the front), the shapes are primitive spheres.

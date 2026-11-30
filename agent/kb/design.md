@@ -49,6 +49,10 @@ give (the user asked for that, 2026-11-28).
   grazer, an old lawn bot gone wild: blue beetle shell (its scrap stays blue), moss on the
   back, rust, four jointed legs, a lamp eye that shows its mood (warm, hot before a lunge,
   dark when stunned or wrecked), a feeler; behaviour unchanged.
+- the werewolf in 3d (agent, 2026-11-30): the same colors and parts as the approved design
+  (red fur shaded purple, purple mane, brown snout and torn trousers, sand eyes, pale
+  claws), the head hung forward so the snout shows from the front, a tail; the change now
+  starts from the new player (standing, hunching) and grows the wolf in (75, 90, 100 %).
 
 ## look
 

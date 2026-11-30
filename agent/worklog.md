@@ -497,3 +497,15 @@ done:
 - .gitignore: `__pycache__/` (blender caches the character module; one .pyc was
   committed in 26aa82e, now untracked); fixed a missing newline that had joined `.env`
   with the new line
+
+## 2026-11-30 the werewolf in 3d
+done:
+- `agent/blender/wolf.py`: hunched werewolf (chest, mane with spikes, big head with
+  snout, jaw, fangs, ears, glowing eyes, long arms with claws, digitigrade legs, torn
+  trousers, tail); idle 2, lope 4, claws 4, pounce 3, howl 2, dash 2, hurt, flash for
+  down, up, right; the change: two player frames (standing, hunching: player.py `hunch`)
+  then the wolf grown in by a `grow` bone
+- raster materials fur, mane, snout, claw, wolf_eye, fang; px rasterize `shift` (the
+  16 px player centred in 32 px cells); specs agent/art/wolf/sheet.txt and morph.txt,
+  same sheet cells as before (art.zig unchanged); grades 92-100
+- removed the old python rig and frame grids (agent/art/wolf, the open `shortcut:`)
