@@ -1,0 +1,31 @@
+# the werewolf on the sheet (agent/blender/wolf.py): `zig build px -- rasterize /tmp/wolf.tri
+# agent/art/wolf/sheet.txt`; the change's two player frames come from the player export
+# (agent/art/wolf/morph.txt). 32x32 cells (2x2 tiles), rows down 46, up 48, right 50
+# (left mirrors right), the change 52 (art.zig `wolf`).
+wolf_idle_down 36 46
+wolf_lope_down 40 46
+wolf_claws_down 48 46
+wolf_pounce_down 56 46
+wolf_howl_down 62 46
+wolf_dash_down 66 46
+wolf_hurt_down 70 46
+wolf_hurt_down 72 46 flash
+wolf_idle_up 36 48
+wolf_lope_up 40 48
+wolf_claws_up 48 48
+wolf_pounce_up 56 48
+wolf_howl_up 62 48
+wolf_dash_up 66 48
+wolf_hurt_up 70 48
+wolf_hurt_up 72 48 flash
+wolf_idle_right 36 50
+wolf_lope_right 40 50
+wolf_claws_right 48 50
+wolf_pounce_right 56 50
+wolf_howl_right 62 50
+wolf_dash_right 66 50
+wolf_hurt_right 70 50
+wolf_hurt_right 72 50 flash
+wolf_blank 36 52
+wolf_blank 38 52
+wolf_morph 40 52

@@ -54,7 +54,7 @@
 //   free <w> <h>                     tile corners where a w x h tile rect is all clear
 //                                    (row by row, the first 20)
 //   rasterize <file.tri> <spec>      render and put many shots: spec lines
-//                                    `<shot> <tx> <ty> [raster options]`
+//                                    `<shot> <tx> <ty> [shift <px> <px>] [raster options]`
 //   raster <file.tri> <shot> [flash] [nolines] [paste <mark> <grid> <ax> <ay>]
 //                                    print a shot's frames side by side, rendered from
 //                                    posed triangles (agent/blender/export.py, see
@@ -1165,8 +1165,15 @@ pub fn main(init: std.process.Init) !void {
             while (it.next()) |word| try words.append(arena, word);
             const w = words.items;
             if (w.len < 3) return error.BadSpecLine;
-            const r = try raster_shot(c, text, w[0], w[3..]);
-            try write(c.img, try num(w[1]) * tile_px, try num(w[2]) * tile_px, r.grid);
+            var opts = w[3..];
+            var shift: [2]usize = .{ 0, 0 };
+            if (opts.len >= 3 and std.mem.eql(u8, opts[0], "shift")) {
+                shift = .{ try num(opts[1]), try num(opts[2]) };
+                opts = opts[3..];
+            }
+            const r = try raster_shot(c, text, w[0], opts);
+            const x = try num(w[1]) * tile_px + shift[0];
+            try write(c.img, x, try num(w[2]) * tile_px + shift[1], r.grid);
             n += 1;
         }
         try save(io, arena, c.img);

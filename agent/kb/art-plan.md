@@ -39,6 +39,6 @@ apply to every design (kb/design.md: no polytheistic content, no angels; demons 
    step 8 folds in here), light attack, in 4 facings; side by side with the current
    frames; the user judges before anything else is redone.
 4. after the user's ok: robots and creatures of the chosen direction, the wolf (its
-   python rig in agent/art/wolf/rig is retired by the pipeline), the combat move frames
+   python rig is retired: done 2026-11-30, agent/blender/wolf.py), the combat move frames
    (the `shortcut:` placeholders in open.md), effects drawn against the new bodies.
 5. props and buildings stay the user's style; redo only what the user names.

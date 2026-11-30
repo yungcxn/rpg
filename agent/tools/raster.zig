@@ -62,6 +62,13 @@ pub const materials = [_]Material{
     .{ .name = "eye_white", .ramp = &.{15}, .detail = true },
     .{ .name = "pupil", .ramp = &.{1}, .detail = true },
     .{ .name = "metal", .ramp = &.{ 1, 3, 11, 13, 15 }, .base = 0.55 },
+    // the werewolf (kb/design.md): mainly red and purple, some brown; sand eyes glow
+    .{ .name = "fur", .ramp = &.{ 2, 10, 4, 4, 4, 12 }, .base = 0.42 },
+    .{ .name = "mane", .ramp = &.{ 2, 10, 10, 10, 12 }, .base = 0.4 },
+    .{ .name = "snout", .ramp = &.{ 2, 5, 7 }, .base = 0.45 },
+    .{ .name = "claw", .ramp = &.{ 12, 14, 15 }, .base = 0.55 },
+    .{ .name = "wolf_eye", .ramp = &.{ 7, 9 }, .base = 0.8, .detail = true },
+    .{ .name = "fang", .ramp = &.{15}, .detail = true },
     // machines (direction c: machines gone wild, moss and rust on old shells)
     .{ .name = "shell", .ramp = &.{ 3, 11, 11, 13 }, .base = 0.5 },
     .{ .name = "moss", .ramp = &.{ 3, 6, 8 }, .base = 0.5 },

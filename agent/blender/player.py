@@ -132,6 +132,7 @@ WALK = 1000
 ROLL = 2000
 SWING = 3000
 HURT = 4000
+MORPH = 5000
 
 walk_cycle = 48
 step = walk_cycle // 2
@@ -230,6 +231,15 @@ ACTIONS = {
         (SWING + 30, pose(spine=(6, 12, 0), upperarm_R=(-30, 0, -10), forearm_R=(-30, 0, 0),
                           thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(6, 0, 0))),
     ],
+    # the change begins: hunched, arms out and clawing, the cape flaring
+    "hunch": [
+        (MORPH, pose()),
+        (MORPH + 10, pose(root=("loc", 0, 0, -0.8), spine=(28, 0, 0), neck=(-14, 0, 0),
+                          upperarm_L=(-30, 0, -40), upperarm_R=(-30, 0, 40),
+                          forearm_L=(-50, 0, 0), forearm_R=(-50, 0, 0), thigh_L=(-24, 0, 0),
+                          thigh_R=(-24, 0, 0), shin_L=(36, 0, 0), shin_R=(36, 0, 0),
+                          cape=(-24, 0, 0), cape_low=(-20, 0, 0))),
+    ],
     "hurt": [
         (HURT, pose(root=("loc", 0, 0, -0.3), spine=(-12, 0, 0), neck=(-10, 0, 0),
                     head=(-14, 0, 0), upperarm_L=(-30, 0, -25), upperarm_R=(-30, 0, 25),
@@ -253,6 +263,10 @@ for f in FACINGS:
     SHOTS.append((f"roll_{f}", "roll", f, [ROLL + 3 * i for i in range(9)], roll_hidden))
     SHOTS.append((f"swing_{f}", "swing", f, [SWING + 10 * i for i in range(4)], HEAD))
     SHOTS.append((f"hurt_{f}", "hurt", f, [HURT], HEAD))
+
+# one shot per frame: each goes centred into its own 32 px cell of the wolf's change
+SHOTS.append(("morph_down0", "hunch", "down", [MORPH], HEAD))
+SHOTS.append(("morph_down1", "hunch", "down", [MORPH + 10], HEAD))
 
 # the neck mark (where the drawn head goes) only on frames without the 3d head
 MARKS = {"hand": "blade", "neck": ("head", "hair")}
