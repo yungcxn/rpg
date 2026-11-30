@@ -51,8 +51,22 @@
 //                                    are blade spec lines (right hand, forearm angle)
 //   rot <grid> <deg> [px py]         rotsprite turn clockwise around a pivot (center)
 //   outline <grid> [selective]       1 px outline on the clear pixels around the art
+//   free <w> <h>                     tile corners where a w x h tile rect is all clear
+//                                    (row by row, the first 20)
+//   rasterize <file.tri> <spec>      render and put many shots: spec lines
+//                                    `<shot> <tx> <ty> [raster options]`
+//   raster <file.tri> <shot> [flash] [nolines] [paste <mark> <grid> <ax> <ay>]
+//                                    print a shot's frames side by side, rendered from
+//                                    posed triangles (agent/blender/export.py, see
+//                                    agent/tools/raster.zig); `# mark` lines give the
+//                                    marks per frame in sword overlay px (body + 16, 8);
+//                                    paste: a drawn part (a head) over every frame with
+//                                    the mark, its px ax,ay on it
 //   elevate <tx> <ty> <w> <h>        derive the terrain elevation of a plateau stamp (see
 //                                    `elevate`) into assets/elevation.png
+// sword overlays are 3x3 tiles with the body cell at this px offset (scene.zig)
+const overlay_x = 16;
+const overlay_y = 8;
 // grids: one glyph per pixel, spaces and blank lines are ignored, `#` lines are comments.
 const std = @import("std");
 const png = @import("png");
@@ -61,6 +75,7 @@ const draw = @import("draw.zig");
 const bvh = @import("bvh.zig");
 const film = @import("film.zig");
 const grade = @import("grade.zig");
+const raster = @import("raster.zig");
 
 const tile_px = 16;
 const sheet_path = "assets/sheet.png";
@@ -106,6 +121,35 @@ pub fn read(gpa: std.mem.Allocator, img: png.Rgba, r: Rect) !Grid {
         px[y * r.w + x] = try index_of(img.at(r.x + x, r.y + y));
     };
     return .{ .w = r.w, .h = r.h, .px = px };
+}
+
+// per tile: no pixel drawn
+fn tile_clear(gpa: std.mem.Allocator, img: png.Rgba) ![]bool {
+    const tw = img.w / tile_px;
+    const th = img.h / tile_px;
+    const out = try gpa.alloc(bool, tw * th);
+    for (0..th) |ty| for (0..tw) |tx| {
+        var empty = true;
+        for (0..tile_px) |y| for (0..tile_px) |x| {
+            if (try index_of(img.at(tx * tile_px + x, ty * tile_px + y)) != 0) empty = false;
+        };
+        out[ty * tw + tx] = empty;
+    };
+    return out;
+}
+
+// r: tile x, y, w, h
+fn rect_clear(clear: []const bool, tw: usize, th: usize, r: [4]usize) bool {
+    if (r[0] + r[2] > tw or r[1] + r[3] > th) return false;
+    for (r[1]..r[1] + r[3]) |j| for (r[0]..r[0] + r[2]) |i| if (!clear[j * tw + i]) return false;
+    return true;
+}
+
+test "free: a rect is clear only when every tile in it is" {
+    const clear = [_]bool{ true, true, false, true, true, true };
+    try std.testing.expect(rect_clear(&clear, 3, 2, .{ 0, 0, 2, 2 }));
+    try std.testing.expect(!rect_clear(&clear, 3, 2, .{ 1, 0, 2, 2 }));
+    try std.testing.expect(!rect_clear(&clear, 3, 2, .{ 2, 1, 2, 1 }));
 }
 
 pub fn write(img: png.Rgba, x0: usize, y0: usize, g: Grid) !void {
@@ -885,6 +929,48 @@ fn compose(c: Ctx, text: []const u8) !Grid {
     return .{ .w = w * nf, .h = h, .px = px };
 }
 
+// a shot rendered from an export (`raster`), options: flash, nolines,
+// paste <mark> <grid> <ax> <ay> (a drawn part on every frame with the mark)
+fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const u8) !struct {
+    shot: raster.Shot,
+    grid: Grid,
+} {
+    const shot = try raster.parse(c.arena, text, name);
+    var opt: raster.Options = .{};
+    var paste: ?struct { mark: []const u8, g: Grid, ax: f32, ay: f32 } = null;
+    var i: usize = 0;
+    while (i < args.len) : (i += 1) {
+        if (std.mem.eql(u8, args[i], "flash")) opt.flash = true;
+        if (std.mem.eql(u8, args[i], "nolines")) opt.lines = false;
+        if (std.mem.eql(u8, args[i], "paste")) {
+            if (i + 4 >= args.len) return error.BadPaste;
+            paste = .{
+                .mark = args[i + 1],
+                .g = try c.grid_file(args[i + 2]),
+                .ax = try std.fmt.parseFloat(f32, args[i + 3]),
+                .ay = try std.fmt.parseFloat(f32, args[i + 4]),
+            };
+            i += 4;
+        }
+    }
+    const px = try raster.render(c.arena, shot, opt);
+    const row = shot.w * shot.tris.len;
+    if (paste) |pa| for (shot.marks, 0..) |ms, f| for (ms) |m| {
+        if (!std.mem.eql(u8, m.key, pa.mark)) continue;
+        const ox: isize = @intFromFloat(@round(m.x - pa.ax));
+        const oy: isize = @intFromFloat(@round(m.y - pa.ay));
+        for (0..pa.g.h) |y| for (0..pa.g.w) |x| {
+            const v = pa.g.at(x, y);
+            const cx = ox + @as(isize, @intCast(x));
+            const cy = oy + @as(isize, @intCast(y));
+            if (v == 0 or cx < 0 or cy < 0 or cx >= shot.w or cy >= shot.h) continue;
+            const at = @as(usize, @intCast(cy)) * row + f * shot.w + @as(usize, @intCast(cx));
+            px[at] = if (opt.flash and v != 1) 15 else v;
+        };
+    };
+    return .{ .shot = shot, .grid = .{ .w = row, .h = shot.h, .px = px } };
+}
+
 pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const io = init.io;
@@ -1042,6 +1128,49 @@ pub fn main(init: std.process.Init) !void {
         const pvy = if (pivot) std.fmt.parseFloat(f32, a[3]) catch return usage(out) else fh / 2;
         const r = try draw.rotate(arena, .{ .w = g.w, .h = g.h, .px = g.px }, deg, pvx, pvy);
         try print(out, .{ .w = r.w, .h = r.h, .px = r.px });
+    } else if (std.mem.eql(u8, cmd, "free")) {
+        if (a.len != 2) return usage(out);
+        const tw = c.img.w / tile_px;
+        const th = c.img.h / tile_px;
+        const clear = try tile_clear(arena, c.img);
+        var found: usize = 0;
+        for (0..th) |ty| for (0..tw) |tx| {
+            if (found == 20) break;
+            if (!rect_clear(clear, tw, th, .{ tx, ty, try num(a[0]), try num(a[1]) })) continue;
+            try out.print("{d} {d}\n", .{ tx, ty });
+            found += 1;
+        };
+    } else if (std.mem.eql(u8, cmd, "raster")) {
+        if (a.len < 2) return usage(out);
+        const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
+        const r = try raster_shot(c, text, a[1], a[2..]);
+        for (r.shot.marks, 0..) |ms, f| for (ms) |m| {
+            try out.print("# mark {s} {d} {d:.1} {d:.1} {d:.0}\n", .{
+                m.key, f, m.x + overlay_x, m.y + overlay_y, m.ang,
+            });
+        };
+        try print_legend(out);
+        try print(out, r.grid);
+    } else if (std.mem.eql(u8, cmd, "rasterize")) {
+        if (a.len != 2) return usage(out);
+        const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
+        const spec = try cwd.readFileAlloc(io, a[1], arena, .unlimited);
+        var lines = std.mem.tokenizeScalar(u8, spec, '\n');
+        var n: usize = 0;
+        while (lines.next()) |line| {
+            const t = std.mem.trim(u8, line, " \r");
+            if (t.len == 0 or t[0] == '#') continue;
+            var words: std.ArrayList([]const u8) = .empty;
+            var it = std.mem.tokenizeScalar(u8, t, ' ');
+            while (it.next()) |word| try words.append(arena, word);
+            const w = words.items;
+            if (w.len < 3) return error.BadSpecLine;
+            const r = try raster_shot(c, text, w[0], w[3..]);
+            try write(c.img, try num(w[1]) * tile_px, try num(w[2]) * tile_px, r.grid);
+            n += 1;
+        }
+        try save(io, arena, c.img);
+        try out.print("rasterized {d} shots into the sheet\n", .{n});
     } else if (std.mem.eql(u8, cmd, "outline")) {
         if (a.len < 1) return usage(out);
         const g = try c.grid_file(a[0]);
@@ -1436,6 +1565,7 @@ test {
     _ = draw;
     _ = film;
     _ = grade;
+    _ = raster;
 }
 
 test "blade spec: frames side by side, the smear under the blade, bad lines rejected" {

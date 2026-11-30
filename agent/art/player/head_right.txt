@@ -1,0 +1,12 @@
+# the player's head facing right, anchor 8 11
+.......k.kkk....
+....kkkukwuuk...
+...kwuuwwuwwwk..
+..kuuwuwwuwuuwk.
+..kuwwwuwwwuwk..
+..kwuwwwwwowwk..
+.kwwwoowwooook..
+..kwwoouuowwok..
+...kwwouuoWkok..
+....kwowwwooook.
+.....kkkwwwwwk..

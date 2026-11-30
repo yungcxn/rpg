@@ -4,6 +4,13 @@ Decisions by the user (dated), with the agent's notes and challenges. Keep this 
 add new decisions, mark changed ones, and challenge suggestions that cost more than they
 give (the user asked for that, 2026-11-28).
 
+## hard rules
+
+- no polytheistic content at all (the user, 2026-11-30, hard requirement): no gods,
+  pantheons, idols, worship, shrines, rites or offerings, also not for machines or
+  nature; check every story, name, dialogue line, enemy and place against it.
+- no angels either (the user, 2026-11-30); demons are allowed.
+
 ## identity
 
 - 2d top down action adventure, snes zelda like base, genre mixup (old world tech ruins in
@@ -22,6 +29,22 @@ give (the user asked for that, 2026-11-28).
   the west; souls-light: patrol, spot, a clear telegraph (eye glows, servo whine) before a
   lunge, a full heart per hit, 4 sword hits, stagger when hit, respawn when the player
   leaves the area; 0 hearts keeps the respawn at the start.
+
+## art production (the user, 2026-11-30)
+
+- the game is meant as a released title; the agent's sprites (player worst), animation
+  depth and its own ideas are far below that bar. method change: characters and creatures
+  are made 3d -> pixel in blender (modelled, rigged, mocap / keyed, rendered at sprite
+  size with the palette ramps, normals and outline, then hand cleanup); blender is a
+  tooling dependency only. the player stays 16x32. a creative direction round comes first
+  (agent/kb/directions.md), art follows the chosen direction.
+- "proceed all" (the user, 2026-11-30) took the agent's recommendations: direction C (the
+  signal) with A's late summer mood, python only for blender (`agent/blender/`).
+- agent choices on the way (the user may change them): blender poses, zig rasterizes (no
+  gpu renderer in debian's blender); the drawn heads per facing pasted on 3d bodies (3d
+  faces at 10 px read as masks); the new player frames replace the old ones (old ones in
+  git, cbad0ed and before) because they move in every facing and the up / down rolls of the
+  old set did not read.
 
 ## look
 

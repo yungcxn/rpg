@@ -1,0 +1,13 @@
+# the player's head facing down (from the 2026-11-29 idle frame), pasted on 3d bodies at
+# the neck mark: anchor 8 11 (under the chin)
+......k.kk......
+.....kukwukkk...
+..k.kwuuuwwuwk..
+.kukuuuwuwuwuk..
+.kwuuwuwwwuwwwk.
+..kwwwwwwwwwwk..
+..kwwwwowowowk..
+..kuwooooooouk..
+..kuowwoowwouk..
+...kuWkookWuwk..
+....kwoooowk....

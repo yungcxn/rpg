@@ -1,7 +1,8 @@
+# hands from the 3d player (`px raster ... swing_*` marks, 2026-11-30)
 # rusty sword, down swing; put at tile 0,68
 size 48 48
-frame hand 16 24 ang -140
-frame hand 28 34 ang 135 smear 28 34 14 215 135 5
-frame hand 28 34 ang 70 len 10
-frame hand 29 35 ang 40
-frame hand 29 34 ang 65 len 9
+frame hand 22 26 ang -140
+frame hand 23 32 ang 135 smear 23 32 14 215 135 5
+frame hand 23 32 ang 70 len 10
+frame hand 24 33 ang 40
+frame hand 21 33 ang 65 len 9

@@ -450,3 +450,40 @@ why:
   warm rebuild from 44 s to 154 s (33 s before the task; +11 s is the 32 khz render)
 - beds skip the echo (diffuse noise gains nothing from it); the cable hum keeps an exact
   pitch and gain
+
+## 2026-11-30 art method decision
+done:
+- the user: release quality; agent art and ideas far below it. chosen: blender 3d -> pixel
+  pipeline, player stays 16x32, a creative direction round before any art (kb/design.md)
+why:
+- more grading on hand placed frames did not raise depth; 3d keeps volume across frames
+  and facings, and numbers are where the agent is strong
+
+## 2026-11-30 creative directions, hard rules, art plan
+done:
+- kb/directions.md: three directions (A last summer, B the levy, C the signal)
+- hard rules from the user: no polytheistic content at all, no angels, demons ok
+  (kb/design.md, B reworked without worship, C's boss renamed)
+- kb/art-plan.md: the blender 3d -> pixel plan and what waits on the user
+
+## 2026-11-30 3d -> pixel pipeline, the player redone
+done:
+- decisions by "proceed all": direction C with A's mood, python only for blender
+- research: dead cells' 3d pipeline (kb/3d-pixel.md, source)
+- blender: `agent/blender/export.py` (character module -> armature, primitive parts with
+  half shells and proxy normals, keyed actions with rotation / loc / scale, per frame
+  hidden parts, marks), `agent/blender/player.py` (chibi traveler: a-line cape, spiky hair,
+  idle, walk, roll as a tuck ball with a squashed head, swing with the cape trailing, hurt)
+- zig: `agent/tools/raster.zig` (4x4 samples, majority material with detail priority,
+  ramps by normal, band hold against flicker, ink lines between masses, outline, orphan
+  cleanup, flash), px `raster` (paste a drawn part at a mark), `rasterize` (spec -> sheet),
+  `free` (free tile rects)
+- game: player strips at sheet 33..84,0..3 (own left roll, two idle frames every facing),
+  heads drawn per facing pasted at the neck (agent/art/player/), blade specs' hands from
+  the 3d hand marks, all 9 overlays re-put
+- grades: walk 94, idle 94, swing 96, hurt 94, rolls 54-76 (old side roll 74)
+why:
+- 3d faces at 10 px read as masks or visors in every try: drawn heads are icons, 3d gives
+  the body motion; blender's eevee (debian) needs a gpu and anti aliases, so zig rasters
+- comparison before replacing: the new set moves in every facing and its up / down rolls
+  read (the old ones did not); the old side walk read as well as the new one
