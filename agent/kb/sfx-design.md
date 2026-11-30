@@ -57,7 +57,7 @@ Researched 2026-11-28 (subagent, sources below). Techniques only, no assets copi
   directsound: 8 bit pcm, 32768 hz cleanest.
 - cheap 16 bit feel here: one pole low pass ~7 khz, one feedback echo 48-112 ms (fb
   0.3-0.5, wet 0.25-0.4, low pass in the loop) - in `engine/audio/Mixer.zig` (80 ms, 0.35,
-  0.3). Not done yet: a 32 x 4 bit wavetable voice, 7 bit noise mode.
+  0.3 in the open; the room glides by place since 2026-11-30, see below). Not done yet: a 32 x 4 bit wavetable voice, 7 bit noise mode.
 
 ## licenses
 
@@ -83,3 +83,23 @@ snes.nesdev.org/wiki/DSP_envelopes, kenney.nl/support.
 - parry clang: a 15 ms 12 khz tick, pulse 12.5% 1600 hz ringing 0.35 s with a slight
   vibrato, pulse 25% 2400 hz (a fifth over) under it; scrap: 3 noise ticks falling in
   pitch and volume with gaps.
+
+## beds, rooms, songs (own design, 2026-11-30)
+
+- beds (`engine/audio/bed.zig`): white noise per side (width = own vs shared noise), a
+  zero delay state variable filter (simper; band output times 1/q = unity peak, stable up
+  to 0.45 rate), a slow random swell (linear to a new random point every ~1/swell_hz s),
+  the filter sweeping with the swell, a cosine flutter out of step per side (cricket chorus
+  = 4.6 khz q 14 flutter 24 hz). gain and pan glide (0.5 s), cost: one filter per side per
+  bed per sample, skipped while silent. rms of a band bed ~ 0.577 * sqrt(bandwidth /
+  nyquist) * level.
+- recipes and levels: `ambience.beds`; air swells with |wind.gust| (the grass's wind), the
+  gale merged into it; rain one bed (the 1 s overlapping one shots retired).
+- rooms: open 80 ms fb 0.35 wet 0.3; forest 45 ms damped 0.75; cliff slap 150 ms; relics
+  190 ms fb 0.5 damp 0.25; blended by closeness, the delay glides 4 samples a block (no
+  clicks, a slight bend on the echo).
+- bird songs: two singers on 150 / 230 tick slots, a slot holds a song by chance (dawn 80%,
+  day 45%, evening 60%): whistles up/down by hash bits, tee-chu pairs, trills, coos; a bird
+  keeps its own pitch (+-14/256) per song, every syllable wanders +-6/256 more.
+- every ambient one shot: pitch +-6/256 and gain -0..25% by tick hash (deterministic), the
+  cable hum exempt.

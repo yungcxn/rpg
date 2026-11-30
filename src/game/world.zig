@@ -116,6 +116,14 @@ pub fn thing_foot(kind: Thing, pos: [2]f32) [4]f32 {
 
 // what the ground under the feet is made of (for footsteps)
 pub const Surface = enum(u8) { grass, path, sand, wood };
+// places sound tells apart: the forest band, the pond, cliffs of the plateaus (and the ring
+// and gorge), relics of the old world (lamps, the pole, the vending machine, the wreck, the
+// dish)
+pub const Place = enum(u8) { forest, water, cliff, relic };
+pub const places = std.enums.values(Place).len;
+// tiles to the nearest tile of each place (0 on it), capped
+pub const Near = [places]u8;
+pub const far = 255;
 
 // things you lift (pots, rocks) or cut by rolling into them (bushes)
 pub const Object = enum(u8) {
@@ -153,6 +161,7 @@ pub const World = struct {
     ledge: [w * h]bool,
     shallow: [w * h]bool,
     surface: [w * h]Surface,
+    near: [w * h]Near,
     // streetlamp bases (their light shines from `lamp_height` above) and buzzing cables,
     // world px
     lamps: []const [2]f32,
@@ -253,6 +262,12 @@ const Builder = struct {
     pickup_tile: [max_pickups][2]i32 = undefined,
     pickup_item: [max_pickups]items.Item = undefined,
     n_pickups: usize = 0,
+    cliff: [h][w]bool = @splat(@splat(false)),
+    relic: [h][w]bool = @splat(@splat(false)),
+
+    fn mark_relic(b: *Builder, x: i32, y: i32) void {
+        b.relic[@intCast(y)][@intCast(x)] = true;
+    }
 
     fn require_free(b: *Builder, x: i32, y: i32) void {
         if (x < 0 or y < 0 or x >= w or y >= h) return;
@@ -291,6 +306,9 @@ const Builder = struct {
             const c = if (pond_water) art.ground.water else art.cell(tx, ty);
             b.over[@intCast(my)][@intCast(mx)] = c;
             b.set_solid(mx, my);
+            // every terrain stamp but the pond is rock (reading elevation here would cost
+            // minutes of comptime)
+            b.cliff[@intCast(my)][@intCast(mx)] = s.tx != art.stamps.pond.tx;
         };
         if (b.n_stamps == max_stamps) @compileError("map: too many stamps");
         b.stamps[b.n_stamps] = .{ .stamp = s, .x = x, .y = y };
@@ -410,6 +428,7 @@ const Builder = struct {
     fn vending(b: *Builder, x: i32, foot: i32) void {
         b.require_free(x, foot);
         b.set_solid(x, foot);
+        b.mark_relic(x, foot);
         b.thing(x, foot - 1, .vending, 0);
     }
 
@@ -419,6 +438,7 @@ const Builder = struct {
         b.require_free(x, foot);
         b.set_solid(x, foot);
         b.prop(x, foot - 2, art.things.lamp, 1, 3);
+        b.mark_relic(x, foot);
         b.lamp[b.n_lamps] = .{ tile_pos(x) + 8, tile_pos(foot) + tile_px - 1 };
         b.n_lamps += 1;
     }
@@ -429,6 +449,7 @@ const Builder = struct {
         b.require_free(x, foot);
         b.set_solid(x, foot);
         b.prop(x, foot - 3, art.things.pole, 1, 4);
+        b.mark_relic(x, foot);
         b.require_free(x + 1, foot);
         b.prop(x + 1, foot, art.things.cable, 1, 1);
         b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
@@ -443,6 +464,7 @@ const Builder = struct {
             b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
         };
         b.prop(x, y, art.things.car, 3, 2);
+        b.mark_relic(x + 1, y + 1);
         for (0..3) |i| b.set_solid(x + @as(i32, @intCast(i)), y + 1);
     }
 
@@ -547,6 +569,7 @@ const Builder = struct {
         b.prop(x, y, c, 2, 2);
         b.set_solid(x, y + 1);
         b.set_solid(x + 1, y + 1);
+        if (kind == .dish) b.mark_relic(x, y + 1);
         b.thing(x, y, kind, text);
     }
 
@@ -635,6 +658,7 @@ const Builder = struct {
             .ledge = undefined,
             .shallow = undefined,
             .surface = undefined,
+            .near = undefined,
         };
         for (0..h) |y| for (0..w) |x| {
             out.surface[y * w + x] = switch (b.kind[y][x]) {
@@ -707,9 +731,63 @@ const Builder = struct {
         out.props = &sorted;
         const stamps = b.stamps[0..b.n_stamps].*;
         out.stamps = &stamps;
+        var seeds: [places][h][w]bool = undefined;
+        for (0..h) |y| for (0..w) |x| {
+            const edge = @min(@min(x, y), @min(w - 1 - x, h - 1 - y));
+            seeds[@backingInt(Place.forest)][y][x] = edge < forest_band;
+            seeds[@backingInt(Place.water)][y][x] = b.over[y][x] == art.ground.water or
+                b.shallow[y][x];
+        };
+        seeds[@backingInt(Place.cliff)] = b.cliff;
+        seeds[@backingInt(Place.relic)] = b.relic;
+        for (&seeds, 0..) |*seed, p| {
+            const d = distance(seed);
+            for (0..w * h) |i| out.near[i][p] = d[i];
+        }
         return out;
     }
 };
+
+// tiles from every tile to the nearest seed: a two pass chamfer (2 straight, 3 diagonal, in
+// half tiles), exact along rows and columns, capped at `far`
+fn distance(seed: *const [h][w]bool) [w * h]u8 {
+    const inf = 2 * far;
+    var d: [h][w]u32 = undefined;
+    for (0..h) |y| for (0..w) |x| {
+        d[y][x] = if (seed[y][x]) 0 else inf;
+    };
+    for (0..h) |y| for (0..w) |x| {
+        var v = d[y][x];
+        if (x > 0) v = @min(v, d[y][x - 1] + 2);
+        if (y > 0) {
+            v = @min(v, d[y - 1][x] + 2);
+            if (x > 0) v = @min(v, d[y - 1][x - 1] + 3);
+            if (x + 1 < w) v = @min(v, d[y - 1][x + 1] + 3);
+        }
+        d[y][x] = v;
+    };
+    var y: usize = h;
+    while (y > 0) {
+        y -= 1;
+        var x: usize = w;
+        while (x > 0) {
+            x -= 1;
+            var v = d[y][x];
+            if (x + 1 < w) v = @min(v, d[y][x + 1] + 2);
+            if (y + 1 < h) {
+                v = @min(v, d[y + 1][x] + 2);
+                if (x + 1 < w) v = @min(v, d[y + 1][x + 1] + 3);
+                if (x > 0) v = @min(v, d[y + 1][x - 1] + 3);
+            }
+            d[y][x] = v;
+        }
+    }
+    var out: [w * h]u8 = undefined;
+    for (0..h) |yy| for (0..w) |x| {
+        out[yy * w + x] = @intCast(@min(far, (d[yy][x] + 1) / 2));
+    };
+    return out;
+}
 
 // 9-slice index along one axis: 0 = first edge, 1 = inside, 2 = last edge
 fn slice_index(has_before: bool, has_after: bool) usize {
@@ -856,6 +934,25 @@ test "map invariants" {
     try t.expectEqual(art.cell(4, 1), o.cells[31 * w + 70][0]);
     // pond water animates
     try t.expectEqual(art.ground.water, o.cells[13 * w + 51][1]);
+}
+
+test "places: forest 0 in the edge band and growing inward, every place somewhere" {
+    const t = std.testing;
+    const o = &overworld;
+    const forest = @backingInt(Place.forest);
+    try t.expectEqual(@as(u8, 0), o.near[30 * w + 0][forest]);
+    try t.expectEqual(@as(u8, 0), o.near[30 * w + forest_band - 1][forest]);
+    try t.expectEqual(@as(u8, 1), o.near[30 * w + forest_band][forest]);
+    try t.expectEqual(@as(u8, 5), o.near[(h - forest_band - 5) * w + 40][forest]);
+    for (0..places) |p| {
+        var on: usize = 0;
+        for (o.near) |n| on += @intFromBool(n[p] == 0);
+        try t.expect(on > 0 and on < w * h / 2);
+    }
+    // the pond's water tile, a lamp's foot
+    try t.expectEqual(@as(u8, 0), o.near[13 * w + 51][@backingInt(Place.water)]);
+    try t.expectEqual(@as(u8, 0), o.near[32 * w + 18][@backingInt(Place.relic)]);
+    try t.expectEqual(@as(u8, 2), o.near[34 * w + 18][@backingInt(Place.relic)]);
 }
 
 const lowest_face = 11;

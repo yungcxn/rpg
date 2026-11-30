@@ -4,7 +4,10 @@
 // (the user found 8 bit flat), smooth envelopes with a short attack against clicks.
 const std = @import("std");
 
-pub const rate = 22050;
+// the snes rate (22050 before 2026-11-30)
+pub const rate = 32000;
+// `soft` values were tuned at this rate; render keeps their cutoff
+const soft_rate = 22050;
 
 pub const Wave = enum { pulse, triangle, noise };
 
@@ -27,7 +30,8 @@ pub const Segment = struct {
     vibrato: f32 = 0,
     // a second voice this many cents off, at half volume: a fuller tone
     detune: f32 = 0,
-    // one pole low pass, 1 = open, smaller = softer (turns noise into wind or water)
+    // one pole low pass as at `soft_rate`, 1 = open, smaller = softer (turns noise into
+    // wind or water)
     soft: f32 = 1,
     // seconds to fade in, against clicks
     attack: f32 = 0.003,
@@ -63,6 +67,7 @@ pub fn render(comptime segments: []const Segment) [samples_of(segments)]i16 {
         const n: usize = @intFromFloat(@round(s.dur * rate));
         const attack_n = @max(s.attack * rate, 1);
         const cents = std.math.pow(f32, 2, s.detune / 1200);
+        const soft = soft_at_rate(s.soft);
         for (0..n) |k| {
             const kf: f32 = @floatFromInt(k);
             const t = kf / @as(f32, @floatFromInt(@max(n, 1)));
@@ -84,12 +89,17 @@ pub fn render(comptime segments: []const Segment) [samples_of(segments)]i16 {
             const noise: f32 = if (lfsr & 1 == 0) 1.0 else -1.0;
             var v = wave_at(s.wave, phase, duty, noise);
             if (s.detune != 0) v = (v + 0.5 * wave_at(s.wave, phase2, duty, noise)) / 1.5;
-            lp += s.soft * (v - lp);
+            lp += soft * (v - lp);
             out[i] = sixteen_bit(lp * env);
             i += 1;
         }
     }
     return out;
+}
+
+// the one pole coefficient with the same cutoff at `rate` as `a` at `soft_rate`
+fn soft_at_rate(a: f32) f32 {
+    return 1 - std.math.pow(f32, 1 - a, @as(f32, soft_rate) / rate);
 }
 
 fn sixteen_bit(v: f32) i16 {
@@ -104,14 +114,22 @@ test "attack: no click, the first sample is silent" {
 test "render: length, silence at volume 0, a pulse alternates" {
     const t = std.testing;
     const quiet = comptime render(&.{.{ .wave = .pulse, .dur = 0.01, .freq = 440, .vol = 0 }});
-    // 0.01 s at 22050 hz: 220.5 samples, rounded
-    try t.expectEqual(@as(usize, 221), quiet.len);
+    try t.expectEqual(@as(usize, rate / 100), quiet.len);
     for (quiet) |s| try t.expectEqual(@as(i16, 0), s);
     const tone: Segment = .{ .wave = .pulse, .dur = 0.02, .freq = 441, .vol = 1, .vol_end = 1 };
     const beep = comptime render(&.{tone});
     var highs: usize = 0;
     for (beep) |s| highs += @intFromBool(s > 0);
     try t.expect(highs > beep.len / 3 and highs < beep.len * 2 / 3);
+}
+
+test "soft: open stays open, the cutoff holds across rates" {
+    const t = std.testing;
+    try t.expectEqual(@as(f32, 1), soft_at_rate(1));
+    // a one pole a at rate r: cutoff = -ln(1 - a) * r / tau
+    const a = 0.25;
+    const want = -@log(1 - a) * soft_rate;
+    try t.expectApproxEqRel(want, -@log(1 - soft_at_rate(a)) * rate, 1e-4);
 }
 
 test "render: deterministic noise, envelope fades to the end" {

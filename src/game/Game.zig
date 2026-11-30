@@ -204,6 +204,10 @@ hurt_cool: u16 = 0,
 sounds: sfx.Set = .empty,
 gain: sfx.Gains = .initFill(sfx.full),
 pan: sfx.Pans = .initFill(0),
+pitch: sfx.Pitches = .initFill(0),
+// the ambience beds' levels and the room around the listener, set every tick
+beds: ambience.Levels = .initFill(.{}),
+room: ambience.Room = .{},
 // drawing only: how far the clock is from the last tick to the next (0..1); the loop sets
 // it, so moving things are drawn between ticks on displays faster than 60 hz
 draw_t: f32 = 1,
@@ -255,6 +259,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     self.sounds = .empty;
     self.gain = .initFill(sfx.full);
     self.pan = .initFill(0);
+    self.pitch = .initFill(0);
     if (cycle and self.talk == null) {
         self.inventory.cycle_held();
         self.sounds.insert(.switch_item);
@@ -386,7 +391,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .hour = self.hour(),
         .water = nearest(self.world.water, listener),
         .buzz = nearest(self.world.buzz, listener),
-        .forest = forest_distance(tx, ty),
+        .near = self.world.near[ty * world_mod.w + tx],
         .forest_pan = forest_side(tx, ty),
         .weather = self.weather(),
         .at = .{ f[0], f[1] },
@@ -396,7 +401,10 @@ pub fn step(self: *Game, actions: input.Actions) void {
     while (it.next()) |s| {
         self.gain.set(s, heard.gain.get(s));
         self.pan.set(s, heard.pan.get(s));
+        self.pitch.set(s, heard.pitch.get(s));
     }
+    self.beds = heard.beds;
+    self.room = heard.room;
     self.tick += 1;
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
     if (self.day_tick == 0) self.day += 1;
@@ -854,12 +862,6 @@ fn forest_side(tx: usize, ty: usize) i8 {
     return sfx.pan_of(if (tx < world_mod.w / 2) -1000 else 1000);
 }
 
-// tiles from a tile to the forest band along the map edge (0 inside it)
-fn forest_distance(tx: usize, ty: usize) u32 {
-    const edge = @min(@min(tx, ty), @min(world_mod.w - 1 - tx, world_mod.h - 1 - ty));
-    return @intCast(edge -| (world_mod.forest_band - 1));
-}
-
 // touching a hazard costs half a heart and pushes the player away; at 0 back to the start
 fn hazards(self: *Game) void {
     if (self.hurt_cool > 0) {
@@ -1311,15 +1313,6 @@ test "same input, same result" {
     }
     try std.testing.expectEqual(a.player.pos, b.player.pos);
     try std.testing.expectEqual(a.tick, b.tick);
-}
-
-test "forest distance: 0 in the band along the edge, growing inward" {
-    const t = std.testing;
-    const band = world_mod.forest_band;
-    try t.expectEqual(@as(u32, 0), forest_distance(0, 30));
-    try t.expectEqual(@as(u32, 0), forest_distance(band - 1, 30));
-    try t.expectEqual(@as(u32, 1), forest_distance(band, 30));
-    try t.expectEqual(@as(u32, 5), forest_distance(40, world_mod.h - band - 5));
 }
 
 test "the pond is heard from its nearest water tile, nothing without sources" {

@@ -72,7 +72,7 @@ pub fn main(init: std.process.Init) !void {
     }) catch |err| crash(err);
 
     var audio: engine.Audio = .{};
-    audio.start();
+    audio.start(&sim.ambience.beds.values);
     defer audio.stop();
 
     var ctl: ?engine.Ctl = null;
@@ -108,8 +108,11 @@ pub fn main(init: std.process.Init) !void {
             game.step(input.sample(&renderer).unionWith(remote.actions()));
             var it = game.sounds.iterator();
             while (it.next()) |s| {
-                audio.play(sim.sfx.samples.get(s), game.gain.get(s), game.pan.get(s));
+                const sample = sim.sfx.samples.get(s);
+                audio.play(sample, game.gain.get(s), game.pan.get(s), game.pitch.get(s));
             }
+            audio.set_beds(&game.beds.values);
+            audio.set_room(game.room);
             if (remote.ticked()) if (ctl) |*c| {
                 c.reply(control.state(&game, &remote, remote_view(&game, view), &reply_buf));
             };

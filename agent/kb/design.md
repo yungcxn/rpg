@@ -105,6 +105,12 @@ give (the user asked for that, 2026-11-28).
   variation (never an audible loop), sound that changes by area (forest, pond, plateau,
   ruins), time and weather. more sound depth only if it fits the pixel style; "still not
   modern sound": assess where the sound stands against modern pixel games first.
+- ambience (the user took the agent's four recommendations, 2026-11-30): live noise beds
+  in the mixer (never loop), pitch and gain wander on every ambient one shot and bird
+  songs strung from syllables, places from a comptime zone field (forest, water, cliff,
+  relic) driving the beds and a room echo per place, 32 khz (snes rate) and 16 voices.
+  assessment behind it: the clear day was ~75-85% silence (one shots only, no bed), every
+  repeat bit identical, mono and narrow, one room everywhere, 7 khz everywhere
 - a hit cancels a swing (kept); the user's up/down roll tumbles get redrawn as tuck balls;
   the old cottage is deleted; effect shadows: make them better, not gone.
 
