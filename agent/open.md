@@ -11,8 +11,9 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
   done: 1 plateau shadows, 2 combat core, 3 `px blade` + `px pose`, 4 weapons and
   spells, 5 juice, 6 werewolf (the user judges shadows, combat feel, weapons, juice and
   the wolf in play: kb/design.md; a `px pose` run on a real cmu file is open:
-  kb/mocap.md). next in order: 7 ambience: layered beds, sense of place, a sound assessment; 8 up/down roll tumbles
-  as tuck balls
+  kb/mocap.md), 7 ambience (2026-11-30: beds, places, rooms, bird songs, 32 khz; the
+  user listens and judges: levels in `ambience.beds`). next: 8 up/down roll tumbles as
+  tuck balls
 - tests/live/motion.txt is flaky (3 of ~10 runs, 2026-11-29): always the first standing
   `flicker<0.01` (noon, grass, tile 30,34), always exactly 0.025; the same probes right
   after gave 0.000, so a run dependent event; guess (unchecked): interpolated positions
@@ -27,8 +28,11 @@ Still open, one line each; delete a line when it is done. History: `worklog.md`.
 - missing sprites: ask the user which
 - sprites on plateaus need a height once plateaus become walkable (ramps are sloped now)
 - a zig spir-v store checker in agent/tools if mistyped stores keep coming back
-- sound: the user finds ambience thin (roadmap step 7); indoor/room echo once interiors
-  exist
+- sound: a before/after loudness and silence measure is open: the recording on 2026-11-30
+  caught other desktop audio (-34 db idle); redo with the system quiet (tests/live/
+  ambience.txt + parec + agent/tools/loud.zig), or render the mix headless; indoor room
+  echo once interiors exist; no ruins area on the map yet (the relic place is the old
+  road's things)
 - werewolf art (agent/art/wolf, sheet 36..73,46..53 and claw streaks 20,46): critic pass
   2026-11-29 (front/back 2-3 of 5, side 3-4) and fixes applied; left for the user: the
   front face reads as a mask to the critic (the user approved that base), the reds are

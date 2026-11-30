@@ -61,33 +61,33 @@ pub const Sfx = enum {
     rustle,
     hop,
     bucket,
-    // ambience, quieter
-    bird,
-    bird_b,
-    bird_c,
-    bird_d,
+    // ambience, quieter. bird syllables: songs are strung from them (`ambience`)
+    tweet_up,
+    tweet_down,
+    tee,
+    chu,
+    trill,
+    coo,
     spark,
     cricket,
-    wind,
     water,
     // summer cicadas, a whole call each (seconds long): min-min by day, the sizzling abura
     // in the afternoon, the falling kana-kana of the higurashi at dawn and dusk
     cicada,
     cicada_abura,
     higurashi,
-    // by place: frogs at the pond after dusk, a woodpecker and an owl in the forest
+    // by place: frogs at the pond after dusk, a woodpecker and an owl in the forest, old
+    // metal creaking and ticking by the relics
     frog,
     frog_b,
     woodpecker,
     owl,
-    // weather: a rain bed (one per second, they overlap to a steady hiss), drips, thunder
-    // near and far, a gale bed for windy spells; steps in the wet
-    rain,
-    rain_b,
+    creak,
+    ping,
+    // weather: drips, thunder near and far; steps in the wet (rain and wind are beds)
     drip,
     thunder,
     thunder_near,
-    gale,
     step_wet,
     step_wet_b,
 };
@@ -97,6 +97,9 @@ pub const Gains = std.enums.EnumArray(Sfx, u8);
 pub const full = @import("engine").Audio.full_gain;
 // per sound pan this tick: -`side` hard left, 0 middle, `side` hard right
 pub const Pans = std.enums.EnumArray(Sfx, i8);
+// per sound pitch this tick, in 1/`pitch_unit` of the speed (0 = as rendered)
+pub const Pitches = std.enums.EnumArray(Sfx, i8);
+pub const pitch_unit = @import("engine").Audio.pitch_unit;
 pub const side = @import("engine").Audio.side;
 // a world px offset this far to the side pans as far as sounds go (`widest`)
 const pan_px = 140.0;
@@ -275,35 +278,29 @@ const bucket = synth.render(&.{
     .{ .wave = .noise, .dur = 0.2, .freq = 2200, .freq_end = 900, .vol = 0.22 },
 });
 
-// birds: fast slides with vibrato read as whistles; four calls
-const bird = synth.render(&.{
-    .{
-        .wave = .triangle,
-        .dur = 0.05,
-        .freq = 2800,
-        .freq_end = 3900,
-        .vol = 0.12,
-        .vibrato_hz = 40,
-        .vibrato = 0.03,
-    },
-    .{ .wave = .triangle, .dur = 0.04, .freq = 2000, .vol = 0 },
-    .{
-        .wave = .triangle,
-        .dur = 0.06,
-        .freq = 3000,
-        .freq_end = 4200,
-        .vol = 0.12,
-        .vibrato_hz = 40,
-        .vibrato = 0.03,
-    },
+// bird syllables: fast slides with vibrato read as whistles
+const tweet: Seg = .{
+    .wave = .triangle,
+    .dur = 0.05,
+    .freq = 2800,
+    .freq_end = 3900,
+    .vol = 0.12,
+    .vibrato_hz = 40,
+    .vibrato = 0.03,
+};
+const tweet_up = synth.render(&.{tweet});
+const tweet_down = synth.render(&.{
+    with(tweet, .{ .dur = 0.045, .freq = 3800, .freq_end = 2700, .vol = 0.1, .vol_end = 0.02 }),
 });
-const bird_b = synth.render(&.{
-    .{ .wave = .triangle, .dur = 0.04, .freq = 3600, .freq_end = 2800, .vol = 0.1, .vol_end = 0.1 },
-    .{ .wave = .triangle, .dur = 0.04, .freq = 2800, .freq_end = 3700, .vol = 0.1, .vol_end = 0.1 },
-    .{ .wave = .triangle, .dur = 0.05, .freq = 3700, .freq_end = 3000, .vol = 0.1 },
+// a great tit's "tee-chu": a held high note, then a falling one
+const tee = synth.render(&.{
+    with(tweet, .{ .dur = 0.07, .freq = 4300, .freq_end = 4200, .vol = 0.09, .vol_end = 0.07 }),
+});
+const chu = synth.render(&.{
+    with(tweet, .{ .dur = 0.06, .freq = 3400, .freq_end = 2300, .vol = 0.1, .vibrato = 0 }),
 });
 // a trill: one pitch shaken fast
-const bird_c = synth.render(&.{
+const trill = synth.render(&.{
     .{
         .wave = .triangle,
         .dur = 0.22,
@@ -315,7 +312,7 @@ const bird_c = synth.render(&.{
     },
 });
 // a dove like coo: low, soft, falling
-const bird_d = synth.render(&.{
+const coo = synth.render(&.{
     .{
         .wave = .triangle,
         .dur = 0.18,
@@ -346,11 +343,6 @@ const cricket = synth.render(&.{
     .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0 },
     .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0.05, .vol_end = 0.05 },
     .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0 },
-});
-// a gust: low noise swelling and falling
-const wind = synth.render(&.{
-    .{ .wave = .noise, .dur = 0.4, .freq = 300, .freq_end = 900, .vol = 0, .vol_end = 0.09 },
-    .{ .wave = .noise, .dur = 0.6, .freq = 900, .freq_end = 250, .vol = 0.09 },
 });
 // water lapping at the shore: low soft noise swelling and a small glug
 const water = synth.render(&.{
@@ -424,26 +416,27 @@ const owl = synth.render(&.{
     .{ .wave = .triangle, .dur = 0.08, .freq = 400, .vol = 0 },
     with(hoo, .{ .dur = 0.3, .freq_end = 360 }),
 });
+// old metal: a slow groan bending down (a slow wobble makes it strain), a cooling tick
+const creak = synth.render(&.{
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.45,
+        .freq = 190,
+        .freq_end = 150,
+        .vol = 0.05,
+        .vol_end = 0.02,
+        .vibrato_hz = 9,
+        .vibrato = 0.05,
+        .soft = 0.35,
+        .attack = 0.06,
+    },
+});
+const ping = synth.render(&.{
+    .{ .wave = .noise, .dur = 0.008, .freq = 9000, .vol = 0.06 },
+    .{ .wave = .triangle, .dur = 0.12, .freq = 2350, .freq_end = 2300, .vol = 0.05 },
+});
 
-// a bed: noise fading in, holding, fading out over 1.2 s; played every second the fades
-// overlap into a steady sound
-fn bed(comptime f: f32, comptime soft: f32, comptime vol: f32) [3]Seg {
-    const hold: Seg = .{
-        .wave = .noise,
-        .dur = 0.8,
-        .freq = f,
-        .vol = vol,
-        .vol_end = vol,
-        .soft = soft,
-    };
-    return .{
-        with(hold, .{ .dur = 0.2, .vol = 0, .vol_end = vol }),
-        with(hold, .{ .attack = 0 }),
-        with(hold, .{ .dur = 0.2, .vol_end = 0, .attack = 0 }),
-    };
-}
-const rain = synth.render(&bed(6000, 0.25, 0.07));
-const rain_b = synth.render(&bed(5200, 0.22, 0.07));
 // a drop on a leaf close by
 const drip = synth.render(&.{
     .{ .wave = .triangle, .dur = 0.03, .freq = 2600, .freq_end = 1800, .vol = 0.06 },
@@ -463,7 +456,6 @@ const thunder = synth.render(&tremolo(with(rumble, .{ .vol = 0.16, .soft = 0.07 
 const thunder_near = synth.render(&([_]Seg{
     .{ .wave = .noise, .dur = 0.08, .freq = 3000, .freq_end = 1200, .vol = 0.3, .soft = 0.5 },
 } ++ tremolo(rumble, 5, 0.5)));
-const gale = synth.render(&bed(600, 0.08, 0.07));
 // wet steps squelch: a short splashy hiss over a soft thud
 const step_wet = synth.render(&.{
     .{ .wave = .noise, .dur = 0.05, .freq = 1500, .freq_end = 900, .vol = 0.12, .soft = 0.3 },
@@ -919,13 +911,14 @@ pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .rustle = &rustle,
     .hop = &hop,
     .bucket = &bucket,
-    .bird = &bird,
-    .bird_b = &bird_b,
-    .bird_c = &bird_c,
-    .bird_d = &bird_d,
+    .tweet_up = &tweet_up,
+    .tweet_down = &tweet_down,
+    .tee = &tee,
+    .chu = &chu,
+    .trill = &trill,
+    .coo = &coo,
     .spark = &spark,
     .cricket = &cricket,
-    .wind = &wind,
     .water = &water,
     .cicada = &cicada,
     .cicada_abura = &cicada_abura,
@@ -934,22 +927,20 @@ pub const samples = std.enums.EnumArray(Sfx, []const i16).init(.{
     .frog_b = &frog_b,
     .woodpecker = &woodpecker,
     .owl = &owl,
-    .rain = &rain,
-    .rain_b = &rain_b,
+    .creak = &creak,
+    .ping = &ping,
     .drip = &drip,
     .thunder = &thunder,
     .thunder_near = &thunder_near,
-    .gale = &gale,
     .step_wet = &step_wet,
     .step_wet_b = &step_wet_b,
 });
 
-test "every sound has samples, all short but calls, thunder and weather beds" {
+test "every sound has samples, all short but calls and thunder" {
     for (std.enums.values(Sfx)) |s| {
         const n = samples.get(s).len;
         const long = switch (s) {
             .cicada, .cicada_abura, .higurashi, .thunder, .thunder_near => true,
-            .rain, .rain_b, .gale => true,
             else => false,
         };
         const most: usize = if (long) synth.rate * 3 else synth.rate * 11 / 10;

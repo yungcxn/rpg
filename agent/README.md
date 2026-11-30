@@ -21,10 +21,14 @@ This file adds to them for this project.
   fragment shaders, `sun.zig` `wind.zig` pure math with cpu tests; `audio/`: `synth.zig`
   chip voices rendered at comptime, `Mixer.zig`, `Audio.zig` alsa via dlopen + thread;
   `layout.zig` cpu/gpu shared data layout, `gbuf.zig`, `normals.zig` normal palette,
-  `push.zig`, `anim.zig`, `fetch.zig`), `Ctl.zig` (control socket), `args.zig`,
+  `push.zig`, `anim.zig`, `fetch.zig`), `audio/` also `bed.zig` (live noise beds) and
+  `Mixer.zig` (16 voices, pitch, room echo gliding by place), `Ctl.zig` (control socket),
+  `args.zig`,
   `frame_stats.zig` (probe math).
 - `src/game/`: content and rules, imports the engine only via `@import("engine")`.
-  `main.zig` loop, `Game.zig` sim, `Player.zig`, `world.zig` (comptime map), `art.zig`
+  `main.zig` loop, `Game.zig` sim, `Player.zig`, `world.zig` (comptime map, `near`: tiles
+  to each place, forest / water / cliff / relic, for sound), `ambience.zig` (beds, room,
+  bird songs, place sounds), `art.zig`
   (sheet catalog, glow/shimmer/sway cell flags), `scene.zig` (camera, sprites, lights),
   `lighting.zig` (day clock: sky and sun keys, sun path as a shadow vector, lantern),
   `control.zig` (`fx shadows|normals|sun|clouds|wind|impact on|off`, `give <item> [n]`,
