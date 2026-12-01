@@ -1,0 +1,7 @@
+# saber from thrust_right hand marks (`px bladespec`)
+size 48 48
+frame hand 23 33 ang 3 style saber
+frame hand 29 31 ang -13 style saber
+frame hand 29 31 ang -14 style saber
+frame hand 29 31 ang -15 style saber
+frame hand 27 33 ang -56 style saber

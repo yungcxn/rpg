@@ -14,6 +14,7 @@ pub const items = @import("items.zig");
 pub const dialogue = @import("dialogue.zig");
 pub const weather = @import("weather.zig");
 pub const robots = @import("robots.zig");
+pub const Recorder = @import("Recorder.zig");
 
 test {
     _ = art;
@@ -30,4 +31,5 @@ test {
     _ = dialogue;
     _ = weather;
     _ = robots;
+    _ = Recorder;
 }

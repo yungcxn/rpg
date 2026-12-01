@@ -13,6 +13,7 @@ const Resources = @import("vk/Resources.zig");
 const L = @import("vk/spirv/layout.zig");
 const mem = @import("vk/mem.zig");
 const frame_stats = @import("../frame_stats.zig");
+const io = @import("../util/io.zig");
 const req_vksuc = vk_util.req_vksuc;
 
 // this is used by Renderer as a subtrait
@@ -63,7 +64,7 @@ pub fn init(config: Renderer.Config) Error!@This() {
         std.log.err("view {d}x{d} exceeds the shadow map", .{ widest, config.view_h });
         return error.ErrorInitializationFailed;
     }
-    const base = try Base.init(alloc, config.title, config.window);
+    const base = try Base.init(alloc, config.title, config.window, config.headless);
     const queue = try Queue.init(base.device, base.qf_ids);
 
     const swap_chain_data = try SwapChain.Data.init(
@@ -270,6 +271,7 @@ fn finish_probe(self: *@This(), size: [2]u32, palette: *const [16]u32, cam: [2]f
 }
 
 pub fn poll(self: *@This()) bool {
+    if (self.base.window == null) return false;
     c.glfwPollEvents();
     return c.glfwWindowShouldClose(self.base.window) != 0;
 }
@@ -288,6 +290,7 @@ pub fn view(self: *const @This()) [2]f32 {
 }
 
 pub fn key_down(self: *const @This(), key: Renderer.Key) bool {
+    if (self.base.window == null) return false;
     const code: c_int = switch (key) {
         .w => c.GLFW_KEY_W,
         .a => c.GLFW_KEY_A,
@@ -323,8 +326,9 @@ pub fn key_down(self: *const @This(), key: Renderer.Key) bool {
 }
 
 pub fn seconds(self: *const @This()) f64 {
-    _ = self;
-    return c.glfwGetTime();
+    if (self.base.window != null) return c.glfwGetTime();
+    const ns = std.Io.Clock.awake.now(io.get()).nanoseconds;
+    return @as(f64, @floatFromInt(ns)) / std.time.ns_per_s;
 }
 
 // must catch all errors, since this is a "subtrait" of Renderer.render
@@ -342,8 +346,7 @@ fn rgb_word(rgb: [3]f32) u32 {
 }
 
 pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
-    var fb: [2]c_int = .{ 0, 0 };
-    c.glfwGetFramebufferSize(self.base.window, &fb[0], &fb[1]);
+    const fb = Base.framebuffer_size(self.base.window);
     const ext = self.extent();
     if (fb[0] != ext[0] or fb[1] != ext[1]) self.resized = true;
 

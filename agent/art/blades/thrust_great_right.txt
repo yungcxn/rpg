@@ -1,0 +1,7 @@
+# great from thrust_right hand marks (`px bladespec`)
+size 48 48
+frame hand 23 33 ang 3 len 14 style great
+frame hand 29 31 ang -13 len 14 style great
+frame hand 29 31 ang -14 len 14 style great
+frame hand 29 31 ang -15 len 14 style great
+frame hand 27 33 ang -56 len 14 style great

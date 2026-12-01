@@ -3,6 +3,8 @@ pub const Ctl = @import("Ctl.zig");
 pub const Audio = @import("audio/Audio.zig");
 pub const synth = @import("audio/synth.zig");
 pub const bed = @import("audio/bed.zig");
+pub const Mixer = @import("audio/Mixer.zig");
+pub const Meter = @import("audio/meter.zig");
 // the wind the grass sways in, for sound to follow it
 pub const wind = @import("renderers/vk/spirv/wind.zig");
 pub const args = @import("args.zig");
@@ -15,7 +17,8 @@ test {
     _ = Audio;
     _ = synth;
     _ = bed;
-    _ = @import("audio/Mixer.zig");
+    _ = Mixer;
+    _ = Meter;
     _ = args;
     _ = @import("frame_stats.zig");
     _ = @import("renderers/vk/spirv/sun.zig");

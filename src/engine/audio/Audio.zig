@@ -19,8 +19,7 @@ pub const side = Mixer.side;
 // pitch of a sound: playback speed (`pitch_unit` + pitch) / `pitch_unit`
 pub const pitch_unit = Mixer.pitch_unit;
 pub const Room = Mixer.Room;
-// a bed's target: gain (`full_gain` = its spec's level) and pan
-pub const Level = struct { gain: u8 = 0, pan: i8 = 0 };
+pub const Level = Mixer.Level;
 // the room travels packed: delay in `delay_step_ms`, the rest in 1/255
 const delay_step_ms = 2;
 
@@ -117,7 +116,7 @@ pub fn play(self: *Audio, samples: []const i16, gain: u8, pan: i8, pitch: i8) vo
 }
 
 // the beds' targets, in the order of the specs given to `start`
-pub fn set_beds(self: *Audio, levels: []const Level) void {
+pub fn set_levels(self: *Audio, levels: []const Level) void {
     for (levels, self.bed_level[0..levels.len]) |l, *a| {
         a.store(@as(u16, l.gain) | @as(u16, @as(u8, @bitCast(l.pan))) << 8, .monotonic);
     }

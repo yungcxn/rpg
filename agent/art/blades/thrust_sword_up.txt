@@ -1,0 +1,7 @@
+# sword from thrust_up hand marks (`px bladespec`)
+size 48 48
+frame hand 29 32 ang -38
+frame hand 25 29 ang -159 smear 25 29 14 -38 -159 5
+frame hand 25 29 ang -159
+frame hand 25 29 ang -159
+frame hand 28 31 ang -94

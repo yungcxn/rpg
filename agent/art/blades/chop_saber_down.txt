@@ -1,0 +1,7 @@
+# saber from chop_down hand marks (`px bladespec`)
+size 48 48
+frame hand 21 26 ang -67 style saber
+frame hand 21 33 ang 56 style saber smear 21 33 14 -67 56 5
+frame hand 21 33 ang 66 style saber
+frame hand 21 35 ang 76 style saber
+frame hand 20 33 ang -88 style saber

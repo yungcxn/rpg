@@ -1,0 +1,7 @@
+# sword from back_down hand marks (`px bladespec`)
+size 48 48
+frame hand 23 31 ang 47
+frame hand 21 29 ang -31 smear 21 29 14 47 -31 5
+frame hand 21 29 ang -34
+frame hand 23 28 ang -37
+frame hand 19 32 ang -71

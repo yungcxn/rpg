@@ -1,0 +1,7 @@
+# great from back_down hand marks (`px bladespec`)
+size 48 48
+frame hand 23 31 ang 47 len 14 style great
+frame hand 21 29 ang -31 len 14 style great smear 21 29 18 47 -31 6
+frame hand 21 29 ang -34 len 14 style great
+frame hand 23 28 ang -37 len 14 style great
+frame hand 19 32 ang -71 len 14 style great

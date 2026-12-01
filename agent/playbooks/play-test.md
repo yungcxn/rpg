@@ -75,3 +75,11 @@ zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock pause "hold right run" "step 60
 - `i3-msg -q '[title="^RPG$"] resize set 900 700'` mid session tests swapchain recreation.
 - `quit` closes the game; `pgrep -x rpg` must find nothing after a second. Scan the log:
   `grep -c 'VUID\|spirv-val' /tmp/rpg.log` must print 0.
+
+## headless (no window, no gpu)
+
+`zig run agent/tools/ctl.zig -- --launch --headless @<file>` runs the game on lavapipe
+(mesa's cpu vulkan) at 320x180 with 2 threads: light, nothing on screen, works when the
+gpu or window manager is unwell. Frames render only for probes. `golden <name>` lines
+check frames there (tests/live/golden.txt); `shot` works the same. Probe numbers can
+differ from the gpu's a little; the live gates are meant for the gpu.

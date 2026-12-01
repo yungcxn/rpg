@@ -1,5 +1,6 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
+const Base = @import("Base.zig");
 const util = @import("util.zig");
 const req_vksuc = util.req_vksuc;
 const ZVkError = util.ZVkError;
@@ -266,10 +267,10 @@ pub const Data = struct {
         alloc: std.mem.Allocator,
         window: ?*c.GLFWwindow,
     ) ZVkError!void {
-        var wh: [2]c_int = .{ 0, 0 };
-        c.glfwGetFramebufferSize(window, &wh[0], &wh[1]);
-        while (wh[0] == 0 or wh[1] == 0) {
-            c.glfwGetFramebufferSize(window, &wh[0], &wh[1]);
+        // a minimized window has no size: wait until it comes back
+        while (true) {
+            const wh = Base.framebuffer_size(window);
+            if (wh[0] != 0 and wh[1] != 0) break;
             c.glfwWaitEvents();
         }
 
@@ -336,13 +337,7 @@ fn choose_swap_extent(
     if (caps.currentExtent.width != std.math.maxInt(u32)) {
         return caps.currentExtent;
     } else {
-        // uint needed for getframebuffersize
-        var c_i_wh: [2]c_int = .{ 0, 0 };
-        c.glfwGetFramebufferSize(window, &c_i_wh[0], &c_i_wh[1]);
-        const u_wh = @Vector(2, u32){
-            @intCast(c_i_wh[0]),
-            @intCast(c_i_wh[1]),
-        };
+        const u_wh = Base.framebuffer_size(window);
 
         const actual_extent2d = c.VkExtent2D{
             .width = std.math.clamp(

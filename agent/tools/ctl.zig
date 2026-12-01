@@ -12,6 +12,8 @@
 //       problem. --float floats the window on i3 at 1280x720 (or --size) and keeps it in
 //       the background: on the hidden workspace `rpg-tests`, focus back on the window that
 //       had it (the user keeps working). --visible keeps it centered on screen instead.
+//       --headless: no window at all, the game renders on lavapipe (mesa's cpu vulkan,
+//       `lavapipe_icd`) at 320x180 with few threads; `golden` checks are on there.
 const std = @import("std");
 const Io = std.Io;
 
@@ -24,6 +26,10 @@ const i3_place = "[title=\"^" ++ test_title ++ "$\"] floating enable, resize set
 const i3_hide = "move container to workspace rpg-tests";
 const i3_show = "move position center";
 const i3_refocus = "[con_mark=\"rpg-prev\"] focus; unmark rpg-prev";
+const lavapipe_icd = "/usr/share/vulkan/icd.d/lvp_icd.json";
+// lavapipe threads per run: parallel runs stay light (no stress loads on this machine)
+const lavapipe_threads = "2";
+const headless_args = [_][]const u8{ "--headless", "--width", "320", "--height", "180" };
 const validation_marks = [_][]const u8{ "VUID", "spirv-val" };
 
 pub fn main(init: std.process.Init) !void {
@@ -52,12 +58,19 @@ pub fn main(init: std.process.Init) !void {
 
     var float = false;
     var visible = false;
+    var env: ?std.process.Environ.Map = null;
     var size: []const u8 = "1280 720";
     var game_args: std.ArrayList([]const u8) = .empty;
     var i: usize = 2;
     while (i < argv.len) : (i += 1) {
         if (std.mem.eql(u8, argv[i], "--float")) {
             float = true;
+        } else if (std.mem.eql(u8, argv[i], "--headless")) {
+            var e = try init.environ_map.clone(arena);
+            try e.put("VK_DRIVER_FILES", lavapipe_icd);
+            try e.put("LP_NUM_THREADS", lavapipe_threads);
+            env = e;
+            try game_args.appendSlice(arena, &headless_args);
         } else if (std.mem.eql(u8, argv[i], "--visible")) {
             visible = true;
         } else if (std.mem.eql(u8, argv[i], "--size") and i + 1 < argv.len) {
@@ -76,7 +89,8 @@ pub fn main(init: std.process.Init) !void {
     const where = if (visible) i3_show else i3_hide;
     const float_cmd: ?[]const u8 =
         if (float) try std.fmt.allocPrint(arena, i3_place, .{ size, where }) else null;
-    const ok = try launch(io, arena, float_cmd, game_args.items, cmds, out);
+    const env_ptr: ?*const std.process.Environ.Map = if (env) |*e| e else null;
+    const ok = try launch(io, arena, float_cmd, env_ptr, game_args.items, cmds, out);
     try out.flush();
     if (!ok) std.process.exit(1);
 }
@@ -103,6 +117,7 @@ fn launch(
     io: Io,
     arena: std.mem.Allocator,
     float_cmd: ?[]const u8,
+    env: ?*const std.process.Environ.Map,
     game_args: []const []const u8,
     cmds: []const []const u8,
     out: *Io.Writer,
@@ -122,6 +137,7 @@ fn launch(
         .argv = argv.items,
         .stdout = .{ .file = log },
         .stderr = .{ .file = log },
+        .environ_map = env,
     });
 
     const stream = try connect(io, sock);

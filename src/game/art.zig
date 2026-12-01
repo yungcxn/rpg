@@ -224,6 +224,8 @@ pub const Strip = struct {
     glow: bool = false,
 };
 pub const Strips = std.enums.EnumArray(Dir, Strip);
+// the player's attack arcs: each move shows one (Player.arc), its body strips and blades
+pub const Arc = enum { swing, back, chop, thrust };
 
 // a character's strips per facing; the player and the werewolf each have one
 pub const Look = struct {
@@ -279,6 +281,23 @@ pub const player = struct {
         .right = .{ .tx = 51, .ty = 2, .frames = 9 },
         .left = .{ .tx = 60, .ty = 2, .frames = 9 },
     });
+    // the other attack arcs, 4 frames like the swing (row 4): a backhand rising across, an
+    // overhead chop with a stride, a lunging thrust
+    pub const arcs = std.enums.EnumArray(Arc, Strips).init(.{
+        .swing = swing,
+        .back = row4(33),
+        .chop = row4(49),
+        .thrust = row4(65),
+    });
+
+    fn row4(tx: u8) Strips {
+        var out: Strips = undefined;
+        for (std.enums.values(Dir), 0..) |d, i| {
+            out.set(d, .{ .tx = tx + 4 * @as(u8, @intCast(i)), .ty = 4, .frames = 4 });
+        }
+        return out;
+    }
+
     pub const look: Look = .{
         .idle = idle,
         .move = move,
@@ -405,24 +424,34 @@ pub const objects = struct {
 
 // a sword in a swing, 3x3 overlays centered on the player sprite (it sits at 1,0.5 tiles):
 // wind up, slash (crescent smear), contact, follow through, recover. left is the mirrored
-// right. one block of 15 tiles per weapon in `combat.Weapon` order (rusty, great, saber),
-// from `px blade` specs (agent/art)
+// right. one block of 15 x 9 tiles (right, down, up strips 3 tiles apart) per weapon in
+// `combat.Weapon` order (rusty, great, saber) and arc, from `px blade` specs (agent/art,
+// agent/art/blades); the wolf's claws have one block for every move
 pub const sword = struct {
     pub const frames = 5;
-    // top left tile of each fighter's block (right, down, up strips 3 tiles apart): the
-    // three weapons side by side, the wolf's claws apart
-    const blocks = [_][2]u8{ .{ 0, 65 }, .{ 15, 65 }, .{ 30, 65 }, .{ 20, 46 } };
+    const arcs = std.enums.EnumArray(Arc, [3][2]u8).init(.{
+        .swing = .{ .{ 0, 65 }, .{ 15, 65 }, .{ 30, 65 } },
+        .back = .{ .{ 0, 76 }, .{ 15, 76 }, .{ 30, 76 } },
+        .chop = .{ .{ 45, 76 }, .{ 60, 76 }, .{ 75, 76 } },
+        .thrust = .{ .{ 0, 85 }, .{ 15, 85 }, .{ 30, 85 } },
+    });
+    const claws = [2]u8{ 20, 46 };
 
-    pub fn right(fighter: u8) [frames]u32 {
-        return strip3(blocks[fighter][0], blocks[fighter][1]);
+    // top left tile of the block a fighter (`combat.Weapon` as a number) swings in an arc
+    pub fn block(fighter: u8, arc: Arc) [2]u8 {
+        return if (fighter < 3) arcs.get(arc)[fighter] else claws;
     }
 
-    pub fn down(fighter: u8) [frames]u32 {
-        return strip3(blocks[fighter][0], blocks[fighter][1] + 3);
+    pub fn right(b: [2]u8) [frames]u32 {
+        return strip3(b[0], b[1]);
     }
 
-    pub fn up(fighter: u8) [frames]u32 {
-        return strip3(blocks[fighter][0], blocks[fighter][1] + 6);
+    pub fn down(b: [2]u8) [frames]u32 {
+        return strip3(b[0], b[1] + 3);
+    }
+
+    pub fn up(b: [2]u8) [frames]u32 {
+        return strip3(b[0], b[1] + 6);
     }
 
     fn strip3(tx: u8, ty: u8) [frames]u32 {
@@ -515,14 +544,37 @@ pub fn strip_cell(s: Strip, frame: u32) u32 {
 
 test "sheet header and emptiness" {
     try std.testing.expectEqual(@as(u32, 208), sheet.w);
-    try std.testing.expectEqual(@as(u32, 1216), sheet.h);
-    try std.testing.expectEqual(@as(usize, 208 * 1216), sheet.texels.len);
+    try std.testing.expectEqual(@as(u32, 1536), sheet.h);
+    try std.testing.expectEqual(@as(usize, 208 * 1536), sheet.texels.len);
     try std.testing.expectEqual(@as(u32, 1664 / 2), material.w);
-    try std.testing.expectEqual(@as(usize, 832 * 1216), material.texels.len);
+    try std.testing.expectEqual(@as(usize, 832 * 1536), material.texels.len);
     comptime {
         std.debug.assert(!tile_empty(1, 0));
         std.debug.assert(tile_empty(14, 1));
         for (0..font.chars.len) |i| std.debug.assert(!tile_empty(i, font.ty));
         std.debug.assert(!tile_empty(9, 45));
+    }
+}
+
+fn block_drawn(comptime tx: u8, comptime ty: u8, comptime w: u8, comptime h: u8) bool {
+    for (0..w) |x| for (0..h) |y| if (!tile_empty(tx + x, ty + y)) return true;
+    return false;
+}
+
+test "every arc has drawn bodies and blades for every facing and weapon" {
+    comptime {
+        @setEvalBranchQuota(400_000);
+        for (std.enums.values(Arc)) |a| {
+            for (std.enums.values(Dir)) |d| {
+                const s = player.arcs.get(a).get(d);
+                for (0..s.frames) |f| std.debug.assert(block_drawn(s.tx + f, s.ty, 1, 2));
+            }
+            for (0..3) |w| {
+                const b = sword.block(w, a);
+                for (0..sword.frames) |f| for (0..3) |strip| {
+                    std.debug.assert(block_drawn(b[0] + 3 * f, b[1] + 3 * strip, 3, 3));
+                };
+            }
+        }
     }
 }

@@ -26,6 +26,7 @@ const device_extensions = hack.conditioned_build_arr(
     },
 );
 
+// null when headless
 window: ?*c.GLFWwindow,
 vk_instance: c.VkInstance,
 debug_messenger: c.VkDebugUtilsMessengerEXT = null, // only for debug
@@ -36,13 +37,26 @@ sc_sup: SwapChainSupportDetails,
 qf_ids: QueueFamilyIds,
 device: c.VkDevice, // gpu device *handle*
 
+// headless (tests): no window, the frames go to a VK_EXT_headless_surface of this size
+var headless_size: ?[2]u32 = null;
+
+// the window's framebuffer size, or the headless surface's
+pub fn framebuffer_size(window: ?*c.GLFWwindow) [2]u32 {
+    if (headless_size) |s| return s;
+    var wh: [2]c_int = .{ 0, 0 };
+    c.glfwGetFramebufferSize(window, &wh[0], &wh[1]);
+    return .{ @intCast(wh[0]), @intCast(wh[1]) };
+}
+
 pub fn init(
     alloc: std.mem.Allocator,
     appname: [:0]const u8,
     window_size: [2]u32,
+    headless: bool,
 ) ZVkError!@This() {
     var self: @This() = undefined;
-    self.window = try init_window(appname, window_size);
+    headless_size = if (headless) window_size else null;
+    self.window = if (headless) null else try init_window(appname, window_size);
     self.vk_instance = try init_vk_instance(alloc, appname);
 
     self.debug_messenger = if (comptime enable_validation_layers)
@@ -81,6 +95,7 @@ pub fn deinit(self: *@This()) void {
     c.vkDestroyDevice(self.device, null);
     c.vkDestroySurfaceKHR(self.vk_instance, self.surface, null);
     c.vkDestroyInstance(self.vk_instance, null);
+    if (self.window == null) return;
     c.glfwDestroyWindow(self.window);
     c.glfwTerminate();
 }
@@ -136,8 +151,15 @@ fn alloc_physdevice_slice(
 fn alloc_req_extensions(
     alloc: std.mem.Allocator,
 ) ZVkError![][*c]const u8 {
+    const headless_exts = [_][*c]const u8{
+        c.VK_KHR_SURFACE_EXTENSION_NAME,
+        c.VK_EXT_HEADLESS_SURFACE_EXTENSION_NAME,
+    };
     var count: u32 = 0;
-    const glfw_exts = c.glfwGetRequiredInstanceExtensions(&count)[0..count];
+    const glfw_exts = if (headless_size != null)
+        &headless_exts
+    else
+        c.glfwGetRequiredInstanceExtensions(&count)[0..count];
 
     const all_exts: [][*c]const u8 = alloc.alloc(
         [*c]const u8,
@@ -155,7 +177,22 @@ fn init_surface(
     window: ?*c.GLFWwindow,
 ) ZVkError!c.VkSurfaceKHR {
     var surface: c.VkSurfaceKHR = undefined;
-    try req_vksuc(c.glfwCreateWindowSurface(vk_instance, window, null, &surface));
+    if (headless_size == null) {
+        try req_vksuc(c.glfwCreateWindowSurface(vk_instance, window, null, &surface));
+        return surface;
+    }
+    const create: c.PFN_vkCreateHeadlessSurfaceEXT = @ptrCast(
+        c.vkGetInstanceProcAddr(vk_instance, "vkCreateHeadlessSurfaceEXT"),
+    );
+    const info: c.VkHeadlessSurfaceCreateInfoEXT = .{
+        .sType = c.VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT,
+    };
+    try req_vksuc((create orelse return ZVkError.ErrorExtensionNotPresent)(
+        vk_instance,
+        &info,
+        null,
+        &surface,
+    ));
     return surface;
 }
 
