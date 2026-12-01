@@ -20,6 +20,8 @@
 //                         since the last probe, gpu ms
 //   shot <path>           probe, and write the frame as a ppm image (works with the window
 //                         hidden: the game copies it, not the window manager)
+//   golden <name>         probe, and hold the frame against tests/golden/img/<name>.png
+//                         (headless runs on lavapipe only, `rpg --bless` rewrites it)
 //   expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok or fail
 //   quit                  close the game
 const std = @import("std");
@@ -32,7 +34,7 @@ const weather = @import("weather.zig");
 
 pub const help = "cmds: state hold release tap step pause resume tp clock weather stress fx " ++
     "probe " ++
-    "give shot expect quit; " ++
+    "give shot golden expect quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
 
@@ -66,6 +68,9 @@ pub const Control = struct {
     // `shot`: write the probed frame here once it arrives
     shot_path: [256]u8 = undefined,
     shot_len: usize = 0,
+    // `golden`: hold the probed frame against this golden image once it arrives
+    golden_name: [64]u8 = undefined,
+    golden_len: usize = 0,
     stress: scene.Stress = .{},
     fx: Fx = .{},
     probe_buf: [max_state]u8 = undefined,
@@ -207,6 +212,16 @@ pub const Control = struct {
             if (path.len > self.shot_path.len) return "err path too long";
             @memcpy(self.shot_path[0..path.len], path);
             self.shot_len = path.len;
+            self.probe_pending = true;
+            return null;
+        }
+        if (eql(cmd, "golden")) {
+            const name = it.next() orelse return "err golden needs a name";
+            if (name.len > self.golden_name.len) return "err name too long";
+            for (name) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '_')
+                return "err golden names are letters, digits and _";
+            @memcpy(self.golden_name[0..name.len], name);
+            self.golden_len = name.len;
             self.probe_pending = true;
             return null;
         }

@@ -39,7 +39,8 @@ This file adds to them for this project.
   lunge, stagger, respawn),
   `input.zig` (keys: wasd or arrows, ctrl run, space roll, e or enter interact, q held
   item, i or tab bag, f or j light attack (held: charge), r or k heavy, c or l parry,
-  g or h spell, v or n next weapon, t or u werewolf), `combat.zig` (a comptime move table
+  g or h spell, v or n next weapon, t or u werewolf, escape the controls menu (built from
+  the bindings at comptime)), `combat.zig` (a comptime move table
   per fighter: rusty, great, saber, wolf; timings, chain / spell / cancel windows, damage, reach, armor;
   spells bolt, bolt, nova in every table; the press buffer, charge thresholds, mana),
   `spells.zig` (bolts in flight, SoA), `dialogue.zig` (sentences wrapped into pages at comptime),
@@ -53,10 +54,20 @@ This file adds to them for this project.
   normal, height, elevation) at build time. `tools/png.zig` is the png codec (sheet tool, px tool). `tools/` also has
   the spirv and c header build helpers. `cdeps/`: c headers.
 - `src/game/sim.zig`: the headless part (sim, world, control), module `sim` for `tests/`.
-- `tests/`: `root.zig` (scenario tests, seeded random walk), `runner.zig` (runs a scenario
-  file headless), `verify.zig` (invariants checked every tick), `scenarios/*.txt` (control
-  protocol lines plus `expect`; the same files play live via the ctl tool), `live/*.txt`
-  (frame checks with `probe`, live only: `ctl --launch --float @tests/live/look.txt`).
+  `Recorder.zig` (`rpg --record <path>`: a session as a scenario file), `golden.zig`
+  (frame vs golden image compare and diff, the `golden` command, `rpg --headless --bless`).
+  `Game.hear(sink)` hands sounds, beds and room to `engine.Audio` or an `engine.Mixer`;
+  `engine.Meter` (`audio/meter.zig`): rms, peak, silent share, clipped, streaming.
+- `tests/`: `root.zig` (scenario tests, a recorded session replayed, seeded random walk),
+  `runner.zig` (runs a scenario headless with its sound mixed offline; `check`: twice, bit
+  equal, against `golden/<name>.txt`: the state every 60 ticks, then rms / peak / silent /
+  clipped within slack), `verify.zig` (invariants checked every tick), `scenarios/*.txt`
+  (control protocol lines plus `expect`; the same files play live via the ctl tool),
+  `live/*.txt` (frame checks with `probe`; `live/golden.txt`: frames against
+  `golden/img/*.png`, headless on lavapipe only).
+- golden files: `zig build test -Dbless` rewrites `tests/golden/*.txt` (a new scenario
+  needs an empty one first); `ctl --launch --headless --arg --bless @tests/live/golden.txt`
+  rewrites the images. Look at what changed before committing either.
 
 ## zig rules
 
@@ -83,7 +94,10 @@ All must pass before a task is done:
 - `zig build test` (engine, game, build tools, scenarios: one artifact each), plus
   `zig test agent/tools/<tool>.zig` for touched agent tools
 - `zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests`
-- after render changes, all exit 0 (`ctl` = `zig run agent/tools/ctl.zig --`):
+- after render or sim changes: `ctl --launch --headless @tests/live/golden.txt` exits 0
+  (`ctl` = `zig run agent/tools/ctl.zig --`; lavapipe, no window, no gpu, light)
+- after render changes, all exit 0 on the real gpu (if the gpu is unwell, run them with
+  `--headless` instead of `--float` and say so):
   `ctl --launch --float @tests/live/look.txt`,
   `ctl --launch --float @tests/live/light_fx.txt`,
   `ctl --launch --float @tests/live/day_fx.txt`,
@@ -105,7 +119,8 @@ All must pass before a task is done:
   any `fail`/`err` reply. `ctl --launch [--float] [--arg <game arg>]... <cmd|@file>...`
   starts the game itself, runs the commands, quits and checks exit code and validation log.
   `--float` runs it in the background (hidden i3 workspace, focus stays with the user),
-  `--visible` shows it; `shot <path>` saves the last probed frame as ppm (see
+  `--visible` shows it; `--headless` runs it without a window on lavapipe (320x180, 2
+  threads); `shot <path>` saves the last probed frame as ppm (see
   `playbooks/play-test.md`)
 
 - px: `zig build px -- get|put|view|lint|turn|shape|synth|elevate|film|grade|compose|smear|
@@ -125,11 +140,14 @@ All must pass before a task is done:
   data: `kb/mocap.md`), `rot` (rotsprite), `outline`
   (`agent/tools/draw.zig`); film and grade report live in `agent/tools/film.zig`.
 
+- px grow / bladespec: pad the sheet, normals and elevation with clear rows (they stay one
+  size); a blade spec from a shot's hand marks (agent/art/blades/, the attack arcs).
 - px raster / rasterize / free: sprite frames from blender exports (`agent/tools/
   raster.zig`), many shots into the sheet from a spec, free sheet space; blender side:
   `agent/blender/export.py` + a character module (`player.py`); see `playbooks/3d-pixel.md`.
-- loud: `zig run -O ReleaseFast agent/tools/loud.zig -- <file.raw> <rate> <channels> [secs]`
-  rms, peak and silent share of a raw s16le recording (sound checks, kb/audio.md).
+- loud: `zig build loud -- <file.raw> <rate> <channels> [secs]` rms, peak, silent share
+  and clipped samples of a raw s16le recording (`engine.Meter`; kb/audio.md). The game's
+  own mix is measured headless in every scenario test instead (no recording needed).
 
 Test a tool: `zig test agent/tools/<tool>.zig`
 
@@ -151,6 +169,8 @@ Test a tool: `zig test agent/tools/<tool>.zig`
 - `kb/pixel-craft.md`: researched swing, enemy, particle, building and line rules (sources)
 - `kb/art-grading.md`: what `px grade` measures and the user's numbers
 - `kb/mocap.md`: mocap sources and licenses, bvh notes, how the pose guides project
+- `kb/testing.md`: research for a better test setup (goldens on lavapipe, offline audio,
+  snapshots, fuzz), ranked; the user picks
 - `kb/3d-pixel.md`: dead cells' 3d pipeline (source), what held up here and what is weak
 
 ## playbooks

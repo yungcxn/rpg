@@ -9,6 +9,8 @@ const scene = sim.scene;
 const input = sim.input;
 const control = sim.control;
 const R = engine.Renderer;
+const png = @import("png");
+const golden = @import("golden.zig");
 
 const Options = struct {
     ctl: []const u8 = "",
@@ -18,9 +20,19 @@ const Options = struct {
     // never get resized)
     width: u32 = 1280,
     height: u32 = 720,
+    // write the session as a scenario file (sim.Recorder) to replay headless
+    record: []const u8 = "",
+    // no window (a VK_EXT_headless_surface, ctl --headless runs it on lavapipe): frames are
+    // only rendered for probes, `golden` checks are on
+    headless: bool = false,
+    // `golden` writes the frame as the new golden image instead of checking it
+    bless: bool = false,
 };
 const usage = "usage: rpg [--ctl <socket path>] [--title <window title>] [--width <px>] " ++
-    "[--height <px>]";
+    "[--height <px>] [--record <scenario path>] [--headless] [--bless]";
+const golden_dir = "tests/golden/img";
+// headless and idle: wait this long between looks at the control socket
+const idle_ms = 1;
 
 const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
 const max_catchup_ticks = 5;
@@ -47,6 +59,78 @@ fn write_ppm(io: std.Io, path: []const u8, f: R.Frame_pixels) !void {
     try w.interface.flush();
 }
 
+// a failed recording stops recording, never the game
+fn record(rec: *?sim.Recorder, err: anyerror!void) void {
+    err catch |e| {
+        std.log.err("record: {s}, recording stopped", .{@errorName(e)});
+        rec.* = null;
+    };
+}
+
+// the probed frame against tests/golden/img/<name>.png (or written there with `bless`),
+// the reply line in `buf`
+fn check_golden(
+    io: std.Io,
+    name: []const u8,
+    f: R.Frame_pixels,
+    bless: bool,
+    buf: []u8,
+) []const u8 {
+    var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    return golden_reply(io, arena, name, f, bless, buf) catch |err|
+        std.fmt.bufPrint(buf, "err golden {s}: {s}", .{ name, @errorName(err) }) catch "err golden";
+}
+
+fn golden_reply(
+    io: std.Io,
+    arena: std.mem.Allocator,
+    name: []const u8,
+    f: R.Frame_pixels,
+    bless: bool,
+    buf: []u8,
+) ![]const u8 {
+    const cwd = std.Io.Dir.cwd();
+    const path = try std.fmt.allocPrint(arena, golden_dir ++ "/{s}.png", .{name});
+    const got = try arena.alloc(u8, f.bgra.len);
+    golden.to_rgba(f.bgra, got);
+    if (bless) {
+        try cwd.createDirPath(io, golden_dir);
+        const data = try png.encode(arena, .{ .w = f.w, .h = f.h, .px = got });
+        try cwd.writeFile(io, .{ .sub_path = path, .data = data });
+        return std.fmt.bufPrint(buf, "ok golden {s} written", .{name});
+    }
+    const bytes = cwd.readFileAlloc(io, path, arena, .unlimited) catch |err| switch (err) {
+        error.FileNotFound => return std.fmt.bufPrint(buf, "fail golden {s}: no {s} (rpg " ++
+            "--bless writes it)", .{ name, path }),
+        else => return err,
+    };
+    const want = try png.decode(arena, bytes);
+    const r = golden.compare(want.px, .{ want.w, want.h }, f.bgra, .{ f.w, f.h });
+    if (r.changed == 0) return std.fmt.bufPrint(buf, "ok golden {s}", .{name});
+    const stem = try std.fmt.allocPrint(arena, "/tmp/rpg-golden-{d}-{s}", .{
+        std.os.linux.getpid(), name,
+    });
+    const got_path = try std.fmt.allocPrint(arena, "{s}-got.png", .{stem});
+    try cwd.writeFile(io, .{ .sub_path = got_path, .data = try png.encode(arena, .{
+        .w = f.w,
+        .h = f.h,
+        .px = got,
+    }) });
+    var diff_path: []const u8 = "-";
+    if (r.same_size) {
+        const d = try arena.alloc(u8, f.bgra.len);
+        golden.diff(want.px, f.bgra, d);
+        diff_path = try std.fmt.allocPrint(arena, "{s}-diff.png", .{stem});
+        const data = try png.encode(arena, .{ .w = f.w, .h = f.h, .px = d });
+        try cwd.writeFile(io, .{ .sub_path = diff_path, .data = data });
+    }
+    return std.fmt.bufPrint(buf, "fail golden {s} changed={d} max_delta={d} got={s} diff={s}", .{
+        name, r.changed, r.max_delta, got_path, diff_path,
+    });
+}
+
 fn crash(err: anyerror) noreturn {
     std.log.err("Crashed: {s}", .{@errorName(err)});
     std.process.exit(1);
@@ -66,6 +150,7 @@ pub fn main(init: std.process.Init) !void {
     var renderer = R.init(.{
         .title = try arena.dupeSentinel(u8, opts.title, 0),
         .window = .{ opts.width, opts.height },
+        .headless = opts.headless,
         .sheet = art.sheet,
         .material = art.material,
         .map = world.overworld.map_image(),
@@ -83,17 +168,33 @@ pub fn main(init: std.process.Init) !void {
     defer if (ctl) |*c| c.deinit();
 
     var game = Game.init(&world.overworld);
+    var rec_buf: [4096]u8 = undefined;
+    var rec_file: ?std.Io.File = null;
+    var rec_writer: std.Io.File.Writer = undefined;
+    var rec: ?sim.Recorder = null;
+    if (opts.record.len > 0) {
+        const file = std.Io.Dir.cwd().createFile(init.io, opts.record, .{}) catch |err| crash(err);
+        rec_file = file;
+        rec_writer = file.writer(init.io, &rec_buf);
+        rec = .{ .out = &rec_writer.interface };
+        record(&rec, rec.?.start());
+    }
+    defer if (rec_file) |f| {
+        if (rec) |*r| record(&rec, r.finish(&game));
+        f.close(init.io);
+    };
     const blocks = world.terrain_blocks(&world.overworld, &block_buf);
     var remote: control.Control = .{};
     var reply_buf: [512]u8 = undefined;
     var last = renderer.seconds();
     var pending: f64 = 0;
 
-    while (!renderer.poll() and !remote.quit and !renderer.key_down(.escape)) {
+    while (!renderer.poll() and !remote.quit and !game.quit) {
         const view = renderer.view();
         if (ctl) |*c| while (!remote.busy()) {
             const line = c.next() orelse break;
             const v = remote_view(&game, view);
+            if (rec) |*r| record(&rec, r.command(line));
             if (remote.command(line, &game, v, &reply_buf)) |reply| c.reply(reply);
         };
 
@@ -105,14 +206,10 @@ pub fn main(init: std.process.Init) !void {
                 pending = 0;
                 break;
             }
-            game.step(input.sample(&renderer).unionWith(remote.actions()));
-            var it = game.sounds.iterator();
-            while (it.next()) |s| {
-                const sample = sim.sfx.samples.get(s);
-                audio.play(sample, game.gain.get(s), game.pan.get(s), game.pitch.get(s));
-            }
-            audio.set_beds(&game.beds.values);
-            audio.set_room(game.room);
+            const actions = input.sample(&renderer).unionWith(remote.actions());
+            if (rec) |*r| record(&rec, r.tick(actions));
+            game.step(actions);
+            game.hear(&audio);
             if (remote.ticked()) if (ctl) |*c| {
                 c.reply(control.state(&game, &remote, remote_view(&game, view), &reply_buf));
             };
@@ -120,6 +217,10 @@ pub fn main(init: std.process.Init) !void {
 
         // paused (scripted runs) shows the exact state; running blends toward the next tick
         game.draw_t = if (remote.paused) 1 else @floatCast(pending / tick_seconds);
+        if (opts.headless and !remote.probe_pending) {
+            init.io.sleep(.fromMilliseconds(idle_ms), .awake) catch {};
+            continue;
+        }
         if (remote.probe_pending) renderer.request_probe();
         const still = scene.camera(scene.focus(&game), view);
         const jolt = scene.shake(&game);
@@ -149,6 +250,17 @@ pub fn main(init: std.process.Init) !void {
             .gust = 1 + wx.of(.windy),
         }) catch |err| crash(err);
         if (renderer.take_probe()) |stats| if (ctl) |*c| {
+            if (remote.golden_len > 0) {
+                const name = remote.golden_name[0..remote.golden_len];
+                remote.golden_len = 0;
+                _ = remote.probed(stats, renderer.gpu_frame_ms());
+                if (!opts.headless) {
+                    c.reply("ok golden skipped: golden frames are checked headless only");
+                    continue;
+                }
+                c.reply(check_golden(init.io, name, renderer.last_frame(), opts.bless, &reply_buf));
+                continue;
+            }
             if (remote.shot_len > 0) {
                 const path = remote.shot_path[0..remote.shot_len];
                 remote.shot_len = 0;
@@ -165,4 +277,5 @@ pub fn main(init: std.process.Init) !void {
 
 test {
     _ = sim;
+    _ = golden;
 }

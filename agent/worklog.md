@@ -509,3 +509,51 @@ done:
   16 px player centred in 32 px cells); specs agent/art/wolf/sheet.txt and morph.txt,
   same sheet cells as before (art.zig unchanged); grades 92-100
 - removed the old python rig and frame grids (agent/art/wolf, the open `shortcut:`)
+
+## 2026-12-01 controls menu, attack arcs, test setup
+done:
+- controls menu: escape opens / closes it, the world holds still, the item key quits from
+  it (Game.menu, main loop ends on `game.quit`); rows built from `input.bindings` at
+  comptime (input.menu_*), drawn as a 13x7 box (scene.controls); a sim test
+- move frames: the sheet grown to 96 tile rows (`px grow`, sheet / normals / elevation
+  stay one size); three new arcs in agent/blender/player.py (backhand, overhead chop,
+  thrust), 4 frames per facing at sheet 33..80,4 (agent/art/player/sheet.txt); blades
+  from their hand marks (`px bladespec`, agent/art/blades/, 27 specs) at 0..89,76 and
+  0..44,85; art.Arc, art.player.arcs, art.sword.block(fighter, arc); Player.arc: light1
+  and parry swing, light2 and roll attack backhand, light3 / heavy / charge / charged
+  chop, sprint attack / riposte / casts thrust; the wolf keeps its claws; tests: every
+  arc's bodies and blades drawn (comptime), the chain's arcs
+- test setup: the user wants it better (game, graphics, sound); research -> kb/testing.md
+- live gates not run: glfwCreateWindow spins on an X event while irq/188-nvidia sits at
+  ~90% cpu (3.5 h up); not the game (engine unchanged, glfw from 2026-04)
+why:
+- the session that built the arcs was cut off before logging; the open decision (grow
+  the sheet, larger cells or one arc) is read from the work on disk: the sheet was grown
+
+## 2026-12-01 test setup: replay, offline sound, headless goldens
+done:
+- decision: "proceed" took the agent's recommendation from kb/testing.md: record and
+  traces, offline sound, then golden frames on lavapipe (a new gate after render or sim
+  changes)
+- `rpg --record <path>` (sim.Recorder: hold / release / step lines, tp clock weather give,
+  a closing expect); a replay test in tests/root.zig
+- tests/runner.zig: every scenario twice (trace + mix hash equal), against
+  tests/golden/<name>.txt (state every 60 ticks; sound rms / peak / silent / clipped with
+  slack), `zig build test -Dbless` rewrites them; ambience tour moved to tests/scenarios
+- sound: Game.hear(sink) shared by the game loop and tests; Mixer.Level, set_levels,
+  set_room (Audio.set_beds -> set_levels); engine.Meter (audio/meter.zig) streaming;
+  loud is now `zig build loud` on the meter
+- headless: Renderer.Config.headless, Base.framebuffer_size (glfw or the headless
+  surface's), vkCreateHeadlessSurfaceEXT; `rpg --headless` renders only for probes;
+  control `golden <name>`, golden.zig compare / diff, `rpg --bless` writes the image;
+  `ctl --headless` (lavapipe icd, 2 threads, 320x180); tests/live/golden.txt: 12 frames
+  (field, the three light arcs, menus, night lantern, rain, fog, wolf)
+- checked: two golden runs equal, a swapped image fails with got / diff png, the seven
+  live tests pass headless, motion 7 of 7 headless
+why:
+- headless golden frames need no window or gpu: today the nvidia driver hung window
+  creation, and the arcs and the controls menu were first seen through them
+- exact frame match (no tolerance) as chromium gold and mesa ci do; one baseline set,
+  lavapipe only; `golden` is skipped on a real gpu so live files can carry the lines
+- a toggle key needs a tick without it between two taps (the menu stayed open in the
+  first golden run): scripts, not the game

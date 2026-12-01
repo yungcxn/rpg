@@ -51,8 +51,15 @@
 //                                    are blade spec lines (right hand, forearm angle)
 //   rot <grid> <deg> [px py]         rotsprite turn clockwise around a pivot (center)
 //   outline <grid> [selective]       1 px outline on the clear pixels around the art
+//   grow <tiles high>                pad the sheet, its normals and elevation with clear
+//                                    rows to that height (they must stay one size)
 //   free <w> <h>                     tile corners where a w x h tile rect is all clear
 //                                    (row by row, the first 20)
+//   bladespec <file.tri> <shot> <sword|great|saber>
+//                                    print a blade spec (see `blade`) from a shot's hand
+//                                    marks: five phases on body frames 0 1 1 2 3, the
+//                                    contact halfway to the follow through, a smear on
+//                                    the slash when the blade turns 40 degrees or more
 //   rasterize <file.tri> <spec>      render and put many shots: spec lines
 //                                    `<shot> <tx> <ty> [shift <px> <px>] [raster options]`
 //   raster <file.tri> <shot> [flash] [nolines] [paste <mark> <grid> <ax> <ay>]
@@ -80,6 +87,7 @@ const raster = @import("raster.zig");
 const tile_px = 16;
 const sheet_path = "assets/sheet.png";
 const elevation_path = "assets/elevation.png";
+const normals_path = "assets/normals.png";
 // palette glyphs by index, then `?`: a hole for synth to fill
 const glyphs = ".kwnrugolspbiyeW?";
 const hole = 16;
@@ -121,6 +129,22 @@ pub fn read(gpa: std.mem.Allocator, img: png.Rgba, r: Rect) !Grid {
         px[y * r.w + x] = try index_of(img.at(r.x + x, r.y + y));
     };
     return .{ .w = r.w, .h = r.h, .px = px };
+}
+
+// the image with clear rows added below up to `h` (never shrinks)
+fn pad_rows(gpa: std.mem.Allocator, img: png.Rgba, h: usize) !png.Rgba {
+    if (h <= img.h) return img;
+    const px = try gpa.alloc(u8, img.w * h * 4);
+    @memset(px, 0);
+    @memcpy(px[0 .. img.w * img.h * 4], img.px[0 .. img.w * img.h * 4]);
+    return .{ .w = img.w, .h = @intCast(h), .px = px };
+}
+
+test "pad_rows keeps the image and clears the new rows" {
+    var px = [_]u8{ 1, 2, 3, 4 };
+    const g = try pad_rows(std.testing.allocator, .{ .w = 1, .h = 1, .px = &px }, 3);
+    defer std.testing.allocator.free(g.px);
+    try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0 }, g.px);
 }
 
 // per tile: no pixel drawn
@@ -929,6 +953,47 @@ fn compose(c: Ctx, text: []const u8) !Grid {
     return .{ .w = w * nf, .h = h, .px = px };
 }
 
+const BladeWeapon = enum { sword, great, saber };
+// the body frame each of the five swing phases shows (Player.swing_body)
+const phase_body = [5]usize{ 0, 1, 1, 2, 3 };
+const min_smear_deg = 40;
+
+// the signed turn from `a` to `b` the short way, -180..180
+fn turn(a: f32, b: f32) f32 {
+    return @mod(b - a + 540, 360) - 180;
+}
+
+fn blade_spec(out: *std.Io.Writer, hands: [4]raster.Mark, w: BladeWeapon) !void {
+    const extra: []const u8 = switch (w) {
+        .sword => "",
+        .great => " len 14 style great",
+        .saber => " style saber",
+    };
+    const smear_r: u32 = if (w == .great) 18 else 14;
+    const thick: u32 = if (w == .great) 6 else 5;
+    for (phase_body, 0..) |b, phase| {
+        const h = hands[b];
+        const x = @round(h.x + overlay_x);
+        const y = @round(h.y + overlay_y);
+        var ang = h.ang;
+        if (phase == 2) ang = h.ang + turn(h.ang, hands[2].ang) / 2;
+        try out.print("frame hand {d} {d} ang {d}{s}", .{ x, y, @round(ang), extra });
+        const swept = turn(hands[0].ang, h.ang);
+        if (phase == 1 and @abs(swept) >= min_smear_deg) {
+            const from = @round(hands[0].ang);
+            try out.print(" smear {d} {d} {d} {d} {d} {d}", .{
+                x, y, smear_r, from, from + @round(swept), thick,
+            });
+        }
+        try out.writeByte('\n');
+    }
+}
+
+test "turn takes the short way" {
+    try std.testing.expectEqual(@as(f32, 20), turn(170, -170));
+    try std.testing.expectEqual(@as(f32, -90), turn(0, -90));
+}
+
 // a shot rendered from an export (`raster`), options: flash, nolines,
 // paste <mark> <grid> <ax> <ay> (a drawn part on every frame with the mark)
 fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const u8) !struct {
@@ -1128,6 +1193,16 @@ pub fn main(init: std.process.Init) !void {
         const pvy = if (pivot) std.fmt.parseFloat(f32, a[3]) catch return usage(out) else fh / 2;
         const r = try draw.rotate(arena, .{ .w = g.w, .h = g.h, .px = g.px }, deg, pvx, pvy);
         try print(out, .{ .w = r.w, .h = r.h, .px = r.px });
+    } else if (std.mem.eql(u8, cmd, "grow")) {
+        if (a.len != 1) return usage(out);
+        const h = try num(a[0]) * tile_px;
+        for ([_][]const u8{ sheet_path, normals_path, elevation_path }) |path| {
+            const img = try png.decode(arena, try cwd.readFileAlloc(io, path, arena, .unlimited));
+            const grown = try pad_rows(arena, img, h);
+            try cwd.writeFile(io, .{ .sub_path = path, .data = try png.encode(arena, grown) });
+        }
+        try out.print("grew the sheet, normals and elevation to {d} px high\n", .{h});
+        return;
     } else if (std.mem.eql(u8, cmd, "free")) {
         if (a.len != 2) return usage(out);
         const tw = c.img.w / tile_px;
@@ -1151,6 +1226,22 @@ pub fn main(init: std.process.Init) !void {
         };
         try print_legend(out);
         try print(out, r.grid);
+    } else if (std.mem.eql(u8, cmd, "bladespec")) {
+        if (a.len != 3) return usage(out);
+        const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
+        const shot = try raster.parse(arena, text, a[1]);
+        const weapon = std.meta.stringToEnum(BladeWeapon, a[2]) orelse return usage(out);
+        var hands: [4]raster.Mark = undefined;
+        if (shot.marks.len != hands.len) return error.NeedFourFrames;
+        for (shot.marks, &hands) |ms, *hd| {
+            for (ms) |m| if (std.mem.eql(u8, m.key, "hand")) {
+                hd.* = m;
+            };
+        }
+        try out.print("# {s} from {s} hand marks (`px bladespec`)\nsize 48 48\n", .{
+            @tagName(weapon), a[1],
+        });
+        try blade_spec(out, hands, weapon);
     } else if (std.mem.eql(u8, cmd, "rasterize")) {
         if (a.len != 2) return usage(out);
         const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);

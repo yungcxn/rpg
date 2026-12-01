@@ -418,7 +418,8 @@ pub fn strip(self: *const Player) art.Strip {
         .idle => look.idle.get(self.dir),
         .walk, .run => look.move.get(self.dir),
         .roll => look.roll.get(self.dir),
-        .attack => if (self.wolf) self.wolf_attack().get(self.dir) else look.swing.get(self.dir),
+        .attack => (if (self.wolf) self.wolf_attack() else art.player.arcs.get(self.arc()))
+            .get(self.dir),
         .morph => unreachable,
     };
 }
@@ -470,8 +471,19 @@ pub fn invulnerable(self: *const Player) bool {
         self.mode_ticks < i_frames_to;
 }
 
-// the swing frame now; shortcut: every move shows the rusty sword swing (the charge and the
-// parry hold its wind up) until their own frames are drawn
+// the arc a move shows: the backhand follows the first light, the chop lands the hard
+// blows, the thrust stabs out of a run, a riposte and a cast
+pub fn arc(self: *const Player) art.Arc {
+    return switch (self.move) {
+        .light1, .parry, .howl => .swing,
+        .light2, .roll_attack => .back,
+        .light3, .heavy, .charge, .charged => .chop,
+        .sprint_attack, .riposte, .bolt1, .bolt2, .nova => .thrust,
+    };
+}
+
+// the arc's frame now; shortcut: the charge, the parry and casts hold their arc's wind up,
+// no frames of their own; draw them once the user has felt the timing
 const swing_body = [combat.phases]u32{ 0, 1, 1, 2, 3 };
 
 pub fn swing_phase(self: *const Player) u32 {
@@ -644,6 +656,23 @@ test "a swing shows wind up, then the lunge through slash and contact, then reco
         p.mode_ticks = w[0];
         try std.testing.expectEqual(w[1], p.frame());
     }
+}
+
+test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its claws" {
+    const t = std.testing;
+    var p = Player.init(.{ 100, 100 });
+    p.mode = .attack;
+    p.dir = .right;
+    const arcs = [_]art.Arc{ .swing, .back, .chop };
+    for ([_]Move{ .light1, .light2, .light3 }, arcs) |m, a| {
+        p.move = m;
+        try t.expectEqual(a, p.arc());
+        try t.expectEqual(art.player.arcs.get(a).get(.right), p.strip());
+    }
+    p.move = .sprint_attack;
+    try t.expectEqual(art.Arc.thrust, p.arc());
+    p.wolf = true;
+    try t.expectEqual(art.wolf.look.swing.get(.right), p.strip());
 }
 
 // ticks until the player is free again (or `limit`), pressing nothing

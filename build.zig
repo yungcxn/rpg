@@ -62,6 +62,9 @@ pub fn build(b: *std.Build) void {
         .imports = &game_imports,
     });
     game.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
+    // golden frames are png files (tools/png.zig, also the sheet and px tools' codec)
+    const png = b.createModule(.{ .root_source_file = b.path("tools/png.zig") });
+    game.addImport("png", png);
     game.addAnonymousImport("material", .{ .root_source_file = material_bin });
     const sim = b.createModule(.{
         .root_source_file = b.path("src/game/sim.zig"),
@@ -100,10 +103,18 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("tests/root.zig"),
         .target = target,
         .optimize = optimize,
-        .imports = &.{.{ .name = "sim", .module = sim }},
+        .imports = &.{
+            .{ .name = "sim", .module = sim },
+            .{ .name = "engine", .module = engine },
+        },
     });
+    // -Dbless: the scenario tests rewrite their golden files instead of checking them
+    const test_options = b.addOptions();
+    const bless = b.option(bool, "bless", "Rewrite tests/golden from this run") orelse false;
+    test_options.addOption(bool, "bless", bless);
+    test_options.addOptionPathUntracked("golden_dir", b.path("tests/golden"));
+    scenario_tests_mod.addOptions("test_options", test_options);
     // the pixel art tool: zig build px -- <cmd> (agent/tools/px.zig)
-    const png = b.createModule(.{ .root_source_file = b.path("tools/png.zig") });
     const px_mod = b.createModule(.{
         .root_source_file = b.path("agent/tools/px.zig"),
         .target = b.graph.host,
@@ -120,6 +131,21 @@ pub fn build(b: *std.Build) void {
     run_px.has_side_effects = true;
     b.step("px", "Pixel art tool, see agent/tools/px.zig").dependOn(&run_px.step);
 
+    // how loud a raw recording is: zig build loud -- <file.raw> <rate> <channels> [secs]
+    const meter = b.createModule(.{ .root_source_file = b.path("src/engine/audio/meter.zig") });
+    const loud_mod = b.createModule(.{
+        .root_source_file = b.path("agent/tools/loud.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseFast,
+        .imports = &.{.{ .name = "meter", .module = meter }},
+    });
+    const loud = b.addExecutable(.{ .name = "loud", .root_module = loud_mod });
+    const run_loud = b.addRunArtifact(loud);
+    run_loud.setCwd(b.path("."));
+    run_loud.addPassthruArgs();
+    const loud_step = b.step("loud", "Loudness of a raw recording, see agent/tools/loud.zig");
+    loud_step.dependOn(&run_loud.step);
+
     const test_step = b.step("test", "Run all tests");
     const test_mods = [_]*std.Build.Module{
         engine,
@@ -127,6 +153,7 @@ pub fn build(b: *std.Build) void {
         tool_tests_mod,
         scenario_tests_mod,
         px_mod,
+        loud_mod,
     };
     for (test_mods) |mod| {
         const t = b.addTest(.{ .root_module = mod });

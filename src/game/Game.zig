@@ -198,6 +198,9 @@ taken: std.StaticBitSet(world_mod.max_pickups) = .empty,
 used: std.StaticBitSet(world_mod.max_things) = .empty,
 // the bag is open: the world waits
 bag_open: bool = false,
+// the controls menu: the world holds still while it is open; quit asked from it
+menu_open: bool = false,
+quit: bool = false,
 health: u8 = max_health,
 hurt_cool: u16 = 0,
 // sounds the last tick set off (the loop plays them, tests check them) and how loud
@@ -231,7 +234,19 @@ fn tile_index(p: [2]f32) usize {
     return row * world_mod.w + col;
 }
 
+// hands the last tick's sounds, the beds and the room to a sink: the game's `engine.Audio`
+// or, in tests, an `engine.Mixer` rendering offline
+pub fn hear(self: *const Game, sink: anytype) void {
+    var it = self.sounds.iterator();
+    while (it.next()) |s| {
+        sink.play(sfx.samples.get(s), self.gain.get(s), self.pan.get(s), self.pitch.get(s));
+    }
+    sink.set_levels(&self.beds.values);
+    sink.set_room(self.room);
+}
+
 pub fn step(self: *Game, actions: input.Actions) void {
+    if (self.menu(actions)) return;
     // a hit holds the world still for a moment (the view keeps shaking)
     self.impact -|= 1;
     if (self.hit_stop > 0) {
@@ -777,6 +792,23 @@ fn cut_bush(self: *Game) void {
         self.sounds.insert(.rustle);
         if (i % 4 == 0) self.drop(p, .apple);
     }
+}
+
+// the controls menu opens and closes on its key; while open nothing else moves, the item
+// key quits. true while the menu holds the world
+fn menu(self: *Game, actions: input.Actions) bool {
+    const toggle = actions.contains(.menu) and !self.prev.contains(.menu);
+    const quit = actions.contains(.item) and !self.prev.contains(.item);
+    if (!toggle and !self.menu_open) return false;
+    self.sounds = .empty;
+    if (toggle) {
+        self.menu_open = !self.menu_open;
+        self.sounds.insert(if (self.menu_open) .bag_open else .bag_close);
+    } else if (quit) {
+        self.quit = true;
+    }
+    self.prev = actions;
+    return self.menu_open or toggle;
 }
 
 // walking south onto a ledge: hop over it and land below
@@ -1360,6 +1392,34 @@ test "a sword swing: wind up, the blade out for its middle ticks, then back to i
     const box = g.player.sword_box().?;
     const f = g.player.feet();
     try t.expect(box[0] >= f[0] + f[2] - 0.01);
+}
+
+test "the controls menu holds the world, closes on its key, quits on the item key" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const esc = input.Actions.initOne(.menu);
+    const right = input.Actions.initOne(.right);
+    g.step(esc);
+    try t.expect(g.menu_open and g.sounds.contains(.bag_open));
+    const tick = g.tick;
+    const at = g.player.pos;
+    for (0..30) |_| g.step(right);
+    try t.expectEqual(tick, g.tick);
+    try t.expectEqual(at, g.player.pos);
+    g.step(.empty);
+    g.step(esc);
+    try t.expect(!g.menu_open);
+    for (0..30) |_| g.step(right);
+    try t.expect(g.tick > tick and g.player.pos[0] > at[0]);
+    try t.expect(!g.quit);
+    g.step(esc);
+    g.step(.empty);
+    g.step(input.Actions.initOne(.item));
+    try t.expect(g.quit);
+    // outside the menu the item key cycles the held item and never quits
+    var h = Game.init(&world_mod.overworld);
+    h.step(input.Actions.initOne(.item));
+    try t.expect(!h.quit);
 }
 
 test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refills it" {

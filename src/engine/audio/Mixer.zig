@@ -31,6 +31,9 @@ pub const side = 127;
 pub const pitch_unit = 256;
 const frac_bits = 8;
 
+// a bed's target: gain (`full` = the spec's level) and pan
+pub const Level = struct { gain: u8 = 0, pan: i8 = 0 };
+
 pub const Room = struct {
     delay_ms: f32 = 80,
     feedback: f32 = 0.35,
@@ -62,6 +65,17 @@ pub fn set_beds(self: *Mixer, specs: []const bed.Spec) void {
     std.debug.assert(specs.len <= bed.max);
     self.beds = specs;
     for (&self.bed_state, 0..) |*st, i| st.* = .init(@intCast(i + 1));
+}
+
+pub fn set_levels(self: *Mixer, levels: []const Level) void {
+    for (levels, self.bed_gain[0..levels.len], self.bed_pan[0..levels.len]) |l, *g, *p| {
+        g.* = l.gain;
+        p.* = l.pan;
+    }
+}
+
+pub fn set_room(self: *Mixer, r: Room) void {
+    self.room = r;
 }
 
 pub fn play(self: *Mixer, samples: []const i16, gain: u8, pan: i8, pitch: i8) void {

@@ -1,0 +1,59 @@
+# golden frames: headless on lavapipe only (ctl --launch --headless @tests/live/golden.txt);
+# each `golden` holds the frame against tests/golden/img/<name>.png, exact. after an
+# intended change: ctl --launch --headless --arg --bless @tests/live/golden.txt, then look
+# at the new pictures before committing them. on a real gpu `golden` lines are skipped
+pause
+fx impact off
+weather clear
+clock 12
+tp 40 30
+step 1
+golden field_noon
+# the three light attacks facing right: swing, backhand, chop (art.Arc)
+tap right
+step 1
+tap attack
+step 7
+golden arc_swing_right
+step 5
+tap attack
+step 7
+golden arc_back_right
+step 5
+tap attack
+step 10
+golden arc_chop_right
+step 60
+golden after_chain
+# the menus over the world (a toggle wants a tick without its key between two taps)
+tap menu
+step 1
+golden controls_menu
+step 1
+tap menu
+step 2
+tap bag
+step 1
+golden bag
+step 1
+tap bag
+step 2
+golden menus_closed
+# light and weather
+clock 23
+give lantern
+step 1
+golden night_lantern
+clock 15
+weather rain
+step 30
+golden rain
+weather fog
+step 1
+golden fog
+weather clear
+clock 12
+# the werewolf after its change
+tap morph
+step 120
+golden wolf

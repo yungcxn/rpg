@@ -133,6 +133,9 @@ ROLL = 2000
 SWING = 3000
 HURT = 4000
 MORPH = 5000
+BACK = 7000
+CHOP = 8000
+THRUST = 9000
 
 walk_cycle = 48
 step = walk_cycle // 2
@@ -231,6 +234,64 @@ ACTIONS = {
         (SWING + 30, pose(spine=(6, 12, 0), upperarm_R=(-30, 0, -10), forearm_R=(-30, 0, 0),
                           thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(6, 0, 0))),
     ],
+    # the backhand (light 2, the roll attack): from low on the left, rising across to high
+    # on the right
+    "back": [
+        (BACK, pose(root=("loc", 0, 0, -0.5), spine=(6, 24, -6), head=(0, -10, 0),
+                    upperarm_R=(-50, 0, -60), forearm_R=(-60, 0, 0), blade=(156, 30, 0),
+                    upperarm_L=(10, 0, -10), thigh_L=(-16, 0, 0), thigh_R=(14, 0, 0),
+                    cape=(4, -14, 0))),
+        (BACK + 10, pose(root=("loc", 0, 0, 0.3), spine=(4, -22, 6), head=(-4, 12, 0),
+                         upperarm_R=(-115, 0, 40), forearm_R=(-10, 0, 0), blade=(-68, 0, 0),
+                         upperarm_L=(30, 0, -20), thigh_L=(14, 0, 0), thigh_R=(-24, 0, 0),
+                         cape=(-10, 14, 0), cape_low=(-8, 0, 0))),
+        (BACK + 20, pose(root=("loc", 0, 0, 0.2), spine=(-2, -30, 8), head=(-6, 16, 0),
+                         upperarm_R=(-150, 0, 50), forearm_R=(-10, 0, 0), blade=(-49, 0, 0),
+                         upperarm_L=(36, 0, -20), thigh_L=(12, 0, 0), thigh_R=(-20, 0, 0),
+                         cape=(-14, 18, 0), cape_low=(-10, 0, 0))),
+        (BACK + 30, pose(spine=(2, -10, 0), upperarm_R=(-40, 0, 20), forearm_R=(-30, 0, 0),
+                         thigh_R=(-8, 0, 0), cape=(-4, 6, 0))),
+    ],
+    # the overhead chop (light 3, heavy, charge, charged): the blade up over the head,
+    # down in front with a stride, through low
+    "chop": [
+        (CHOP, pose(root=("loc", 0, 0, 0.3), spine=(-14, 0, 0), head=(-10, 0, 0),
+                    upperarm_R=(-175, 0, 6), forearm_R=(-30, 0, 0), blade=(-102, 0, 0),
+                    upperarm_L=(-150, 0, -6), forearm_L=(-40, 0, 0), thigh_R=(10, 0, 0),
+                    thigh_L=(-10, 0, 0), cape=(-12, 0, 0), cape_low=(-8, 0, 0))),
+        (CHOP + 10, pose(root=("loc", 0, 0, -0.8), spine=(22, 0, 0), head=(10, 0, 0),
+                         upperarm_R=(-80, 0, -6), forearm_R=(-6, 0, 0), blade=(-80, 0, 0),
+                         upperarm_L=(-70, 0, 6), forearm_L=(-10, 0, 0), thigh_R=(-36, 0, 0),
+                         thigh_L=(28, 0, 0), shin_L=(24, 0, 0), cape=(18, 0, 0),
+                         cape_low=(16, 0, 0))),
+        (CHOP + 20, pose(root=("loc", 0, 0, -1.0), spine=(30, 0, 0), head=(14, 0, 0),
+                         upperarm_R=(-36, 0, -6), forearm_R=(-10, 0, 0), blade=(-91, 0, 0),
+                         upperarm_L=(-30, 0, 6), forearm_L=(-10, 0, 0), thigh_R=(-34, 0, 0),
+                         thigh_L=(26, 0, 0), shin_L=(30, 0, 0), cape=(22, 0, 0),
+                         cape_low=(18, 0, 0))),
+        (CHOP + 30, pose(spine=(8, 0, 0), upperarm_R=(-30, 0, 0), forearm_R=(-30, 0, 0),
+                         thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(6, 0, 0))),
+    ],
+    # the thrust (the sprint attack, the riposte, casts): the arm drawn back, a lunging
+    # stab with the arm straight out, held, back
+    "thrust": [
+        (THRUST, pose(root=("loc", 0, 0, -0.4), spine=(-4, -24, 0), head=(0, 14, 0),
+                      upperarm_R=(30, 0, 10), forearm_R=(-95, 0, 0), blade=(-68, 0, 0),
+                      upperarm_L=(-60, 0, -20), forearm_L=(-20, 0, 0), thigh_L=(-16, 0, 0),
+                      thigh_R=(16, 0, 0), cape=(-4, 10, 0))),
+        (THRUST + 10, pose(root=("loc", 0, 0, -1.0), spine=(18, 18, 0), head=(4, -10, 0),
+                           upperarm_R=(-88, 0, -4), forearm_R=(0, 0, 0), blade=(-68, 0, 0),
+                           upperarm_L=(30, 0, -20), thigh_R=(-46, 0, 0), shin_R=(10, 0, 0),
+                           thigh_L=(34, 0, 0), shin_L=(24, 0, 0), cape=(20, -10, 0),
+                           cape_low=(16, 0, 0))),
+        (THRUST + 20, pose(root=("loc", 0, 0, -1.1), spine=(20, 20, 0), head=(6, -12, 0),
+                           upperarm_R=(-92, 0, -4), forearm_R=(0, 0, 0), blade=(-69, 0, 0),
+                           upperarm_L=(34, 0, -20), thigh_R=(-48, 0, 0), shin_R=(10, 0, 0),
+                           thigh_L=(36, 0, 0), shin_L=(26, 0, 0), cape=(24, -12, 0),
+                           cape_low=(20, 0, 0))),
+        (THRUST + 30, pose(spine=(4, 4, 0), upperarm_R=(-20, 0, 0), forearm_R=(-40, 0, 0),
+                           thigh_R=(-10, 0, 0), cape=(6, 0, 0))),
+    ],
     # the change begins: hunched, arms out and clawing, the cape flaring
     "hunch": [
         (MORPH, pose()),
@@ -263,6 +324,8 @@ for f in FACINGS:
     SHOTS.append((f"roll_{f}", "roll", f, [ROLL + 3 * i for i in range(9)], roll_hidden))
     SHOTS.append((f"swing_{f}", "swing", f, [SWING + 10 * i for i in range(4)], HEAD))
     SHOTS.append((f"hurt_{f}", "hurt", f, [HURT], HEAD))
+    for arc, at in (("back", BACK), ("chop", CHOP), ("thrust", THRUST)):
+        SHOTS.append((f"{arc}_{f}", arc, f, [at + 10 * i for i in range(4)], HEAD))
 
 # one shot per frame: each goes centred into its own 32 px cell of the wolf's change
 SHOTS.append(("morph_down0", "hunch", "down", [MORPH], HEAD))

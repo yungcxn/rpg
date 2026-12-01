@@ -43,6 +43,9 @@ pub const Config = struct {
     material: Image,
     map: Image,
     window: [2]u32 = .{ 1280, 720 },
+    // no window: frames go to a VK_EXT_headless_surface of `window` size (tests on a
+    // software driver like lavapipe); no keys, no window events
+    headless: bool = false,
     // art pixels shown vertically at most (taller windows get bars)
     view_h: u32 = 180,
     // widest and narrowest aspect shown, other windows get bars

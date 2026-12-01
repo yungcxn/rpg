@@ -7,6 +7,7 @@ const Player = @import("Player.zig");
 const lighting = @import("lighting.zig");
 const dialogue = @import("dialogue.zig");
 const items = @import("items.zig");
+const input = @import("input.zig");
 const combat = @import("combat.zig");
 const Dir = art.Dir;
 
@@ -68,6 +69,10 @@ const box_cols = 13;
 const box_rows = 3;
 const box_margin = 6;
 const text_inset = 8;
+// the controls menu: 13 x 7 tiles fit the narrowest view (4:3 at 160 rows: 213 px)
+const menu_box_cols = 13;
+const menu_box_rows = 7;
+const menu_col_px = 96;
 const plate_peek = 12;
 const plate_inset = 6;
 const plate_max_cols = 6;
@@ -124,11 +129,11 @@ const sword_feet_up = 8;
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack) return null;
     const f = p.swing_phase();
-    const w: u8 = @backingInt(p.fighter());
+    const b = art.sword.block(@backingInt(p.fighter()), p.arc());
     var c: art.Cell = @bitCast(switch (p.dir) {
-        .right, .left => art.sword.right(w)[f],
-        .down => art.sword.down(w)[f],
-        .up => art.sword.up(w)[f],
+        .right, .left => art.sword.right(b)[f],
+        .down => art.sword.down(b)[f],
+        .up => art.sword.up(b)[f],
     });
     c.flip = p.dir == .left;
     // the wolf's sprite is wider; the overlay stays on the feet
@@ -485,7 +490,40 @@ pub fn sprites(
     n += slot(out[n..], slot_x, hud_margin, game.inventory.held, 0);
     if (game.bag_open) n += bag(out[n..], game, view);
     if (game.talk) |t| n += talk_box(out[n..], t, view, game.tick);
+    if (game.menu_open) n += controls(out[n..], view);
     return out[0..n];
+}
+
+// the controls menu: a box with the title, the movement row, the other actions in two
+// columns and how to close or quit, all from the bindings (`input.menu_*`)
+fn controls(out: []art.Sprite, view: [2]f32) usize {
+    const half = (input.menu_cells.len + 1) / 2;
+    const w: f32 = menu_box_cols * tile_px;
+    const hgt: f32 = menu_box_rows * tile_px;
+    const x0 = @floor((view[0] - w) / 2);
+    const y0 = @floor((view[1] - hgt) / 2);
+    var n: usize = 0;
+    for (0..menu_box_rows) |r| for (0..menu_box_cols) |c| {
+        const row: usize = if (r == 0) 0 else if (r == menu_box_rows - 1) 2 else 1;
+        const col: usize = if (c == 0) 0 else if (c == menu_box_cols - 1) 2 else 1;
+        const x = x0 + @as(f32, @floatFromInt(c * tile_px));
+        const y = y0 + @as(f32, @floatFromInt(r * tile_px));
+        out[n] = art.hud(x, y, art.box[row][col]);
+        n += 1;
+    };
+    const line: f32 = art.font.line;
+    const left = x0 + text_inset;
+    n += text_at(out[n..], "CONTROLS", left, y0 + text_inset);
+    n += text_at(out[n..], input.menu_move, left, y0 + text_inset + line * 1.5);
+    for (input.menu_cells, 0..) |cell, i| {
+        const col: f32 = @floatFromInt(i / half);
+        const row: f32 = @floatFromInt(i % half);
+        const x = left + col * menu_col_px;
+        n += text_at(out[n..], cell, x, y0 + text_inset + line * (2.5 + row));
+    }
+    const bottom = y0 + hgt - text_inset - art.font.line + 2;
+    n += text_at(out[n..], input.menu_footer, left, bottom);
+    return n;
 }
 
 fn is_night(game: *const Game) bool {

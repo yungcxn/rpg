@@ -26,3 +26,17 @@ swing_down 69 2 paste neck agent/art/player/head_down.txt 8 11
 swing_up 73 2 paste neck agent/art/player/head_up.txt 8 11
 swing_right 77 2 paste neck agent/art/player/head_right.txt 8 11
 swing_left 81 2 paste neck agent/art/player/head_left.txt 8 11
+# the other attack arcs (art.zig `player.arcs`): backhand, overhead chop, thrust; their
+# blades: agent/art/blades/ (`px bladespec` from these shots' hand marks)
+back_down 33 4 paste neck agent/art/player/head_down.txt 8 11
+back_up 37 4 paste neck agent/art/player/head_up.txt 8 11
+back_right 41 4 paste neck agent/art/player/head_right.txt 8 11
+back_left 45 4 paste neck agent/art/player/head_left.txt 8 11
+chop_down 49 4 paste neck agent/art/player/head_down.txt 8 11
+chop_up 53 4 paste neck agent/art/player/head_up.txt 8 11
+chop_right 57 4 paste neck agent/art/player/head_right.txt 8 11
+chop_left 61 4 paste neck agent/art/player/head_left.txt 8 11
+thrust_down 65 4 paste neck agent/art/player/head_down.txt 8 11
+thrust_up 69 4 paste neck agent/art/player/head_up.txt 8 11
+thrust_right 73 4 paste neck agent/art/player/head_right.txt 8 11
+thrust_left 77 4 paste neck agent/art/player/head_left.txt 8 11
