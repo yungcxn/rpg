@@ -20,10 +20,14 @@ layout (the code says the rest; module headers say what each file does):
 - tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
   golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),
   vectors.zig (lean model cases replayed), grades.zig (px grade per strip, never under
-  golden/grades.txt), scenarios/*.txt, live/*.txt (frame checks; golden.txt on lavapipe).
+  golden/grades.txt), scenarios/*.txt, live/*.txt (frame checks; golden.txt on lavapipe:
+  golden/img/<name>.png plus the frame's render input golden/frames/<name>.bin; ctl
+  --launch --headless replay renders those captures alone against the images).
 - proofs/: lean 4 models and theorems, Vectors.lean writes tests/vectors/ (verify.txt).
 - goldens: zig build test -Dbless rewrites tests/golden/*.txt; ctl --launch --headless
-  --arg --bless @tests/live/golden.txt rewrites the images. Look at the diff first.
+  --arg --bless @tests/live/golden.txt rewrites the images and captures (--arg --capture:
+  only captures whose image still matches). Look at the diff first. Image red with the
+  capture same is a renderer change, a capture diff (fields named) a game change.
 
 zig rules: comptime first; MultiArrayList for hot data; file-as-struct where it fits;
 analysis is lazy: a test must reference code for it to compile (refAllDecls in tools).
@@ -31,7 +35,8 @@ analysis is lazy: a test must reference code for it to compile (refAllDecls in t
 gates (all green before done): zig run agent/tools/gate.zig
 - runs in parallel: zig build install test (no check: install does the same analysis),
   zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
-  the lean vectors check and the headless golden run when src, assets or tests changed.
+  the lean vectors check, the headless golden run and its replay when src, assets or
+  tests changed.
 - --gpu after render changes: also the seven gpu live tests (look, light_fx, day_fx,
   motion, weather, sword, robot) with --float, one after another. If the gpu is unwell,
   run them with --headless and say so.
@@ -46,9 +51,9 @@ back once per tree state when code changed and the gate has not passed on it.
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
-- ai: [--gpu] <cmd...>: the only way to run a local ai model (sd.cpp, sa3.cpp in ~/ai):
+- ai: [--gpu] <cmd...>: the only way to run a local ai model (sd.cpp, sa3.cpp in ~/Documents/ai):
   cpu only (no vulkan driver visible), ram / cpu / time capped, refused while the game,
-  blender or a model runs; --gpu only with the user's one shot ~/ai/GPU_OK (a model run
+  blender or a model runs; --gpu only with the user's one shot ~/Documents/ai/GPU_OK (a model run
   crashed the user's gpu, 2026-12-02).
 - log: add <title> < body (log.txt line + log/<id>.txt), migrate <old.md>.
 - crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b]: a headless claude for one

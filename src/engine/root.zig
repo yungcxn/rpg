@@ -1,5 +1,6 @@
 pub const Renderer = @import("Renderer.zig");
 pub const Ctl = @import("Ctl.zig");
+pub const capture = @import("capture.zig");
 pub const Audio = @import("audio/Audio.zig");
 pub const synth = @import("synth");
 pub const bed = @import("audio/bed.zig");
@@ -14,6 +15,7 @@ pub const io = @import("util/io.zig");
 test {
     _ = Renderer;
     _ = Ctl;
+    _ = capture;
     _ = Audio;
     _ = synth;
     _ = bed;

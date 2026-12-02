@@ -25,14 +25,21 @@ const Options = struct {
     // no window (a VK_EXT_headless_surface, ctl --headless runs it on lavapipe): frames are
     // only rendered for probes, `golden` checks are on
     headless: bool = false,
-    // `golden` writes the frame as the new golden image instead of checking it
+    // `golden` writes the frame as the new golden image and capture instead of checking them
     bless: bool = false,
+    // `golden` writes the capture when the image still matches (the render input changed,
+    // the picture did not)
+    capture: bool = false,
     // start paused: a control script begins at tick 0, not wherever its first line landed
     paused: bool = false,
 };
 const usage = "usage: rpg [--ctl <socket path>] [--title <window title>] [--width <px>] " ++
-    "[--height <px>] [--record <scenario path>] [--headless] [--bless] [--paused]";
+    "[--height <px>] [--record <scenario path>] [--headless] [--bless] [--capture] [--paused]";
+const Write = enum { check, bless, capture };
 const golden_dir = "tests/golden/img";
+const frames_dir = "tests/golden/frames";
+// renders of one capture before `replay` gives up on its probe
+const replay_tries = 4;
 // headless and idle: wait this long between looks at the control socket
 const idle_ms = 1;
 
@@ -69,19 +76,24 @@ fn record(rec: *?sim.Recorder, err: anyerror!void) void {
     };
 }
 
-// the probed frame against tests/golden/img/<name>.png (or written there with `bless`),
-// the reply line in `buf`
+// what a golden frame was rendered with besides its Frame (the capture's view and assets)
+const Setup = struct { view: [2]f32, assets: [3]u64 };
+
+// the probed frame against tests/golden/img/<name>.png and its render input against
+// tests/golden/frames/<name>.bin (written there by `write`), the reply line in `buf`
 fn check_golden(
     io: std.Io,
     name: []const u8,
     f: R.Frame_pixels,
-    bless: bool,
+    frame: R.Frame,
+    setup: Setup,
+    write: Write,
     buf: []u8,
 ) []const u8 {
     var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    return golden_reply(io, arena, name, f, bless, buf) catch |err|
+    return golden_reply(io, arena, name, f, frame, setup, write, buf) catch |err|
         std.fmt.bufPrint(buf, "err golden {s}: {s}", .{ name, @errorName(err) }) catch "err golden";
 }
 
@@ -90,27 +102,72 @@ fn golden_reply(
     arena: std.mem.Allocator,
     name: []const u8,
     f: R.Frame_pixels,
-    bless: bool,
+    frame: R.Frame,
+    setup: Setup,
+    write: Write,
     buf: []u8,
 ) ![]const u8 {
     const cwd = std.Io.Dir.cwd();
-    const path = try std.fmt.allocPrint(arena, golden_dir ++ "/{s}.png", .{name});
-    const got = try arena.alloc(u8, f.bgra.len);
-    golden.to_rgba(f.bgra, got);
-    if (bless) {
+    const bytes = try engine.capture.encode(arena, frame, setup.view, setup.assets);
+    const cap_path = try std.fmt.allocPrint(arena, frames_dir ++ "/{s}.bin", .{name});
+    if (write == .bless) {
+        const path = try std.fmt.allocPrint(arena, golden_dir ++ "/{s}.png", .{name});
+        const got = try arena.alloc(u8, f.bgra.len);
+        golden.to_rgba(f.bgra, got);
         try cwd.createDirPath(io, golden_dir);
+        try cwd.createDirPath(io, frames_dir);
         const data = try png.encode(arena, .{ .w = f.w, .h = f.h, .px = got });
         try cwd.writeFile(io, .{ .sub_path = path, .data = data });
+        try cwd.writeFile(io, .{ .sub_path = cap_path, .data = bytes });
         return std.fmt.bufPrint(buf, "ok golden {s} written", .{name});
     }
+    const image = try image_check(io, arena, name, f);
+    if (write == .capture and image == null) {
+        try cwd.createDirPath(io, frames_dir);
+        try cwd.writeFile(io, .{ .sub_path = cap_path, .data = bytes });
+        return std.fmt.bufPrint(buf, "ok golden {s} capture written", .{name});
+    }
+    var note: std.Io.Writer.Allocating = .init(arena);
+    if (cwd.readFileAlloc(io, cap_path, arena, .unlimited)) |stored| {
+        if (!std.mem.eql(u8, stored, bytes)) {
+            try note.writer.writeAll("differs:");
+            const want = try engine.capture.decode(arena, stored);
+            const got = try engine.capture.decode(arena, bytes);
+            try engine.capture.diff(&want, &got, &note.writer);
+        }
+    } else |err| switch (err) {
+        error.FileNotFound => try note.writer.writeAll("none"),
+        else => return err,
+    }
+    const capture = note.written();
+    if (image == null and capture.len == 0) return std.fmt.bufPrint(buf, "ok golden {s}", .{name});
+    return std.fmt.bufPrint(buf, "fail golden {s} image={s} capture={s}", .{
+        name,
+        image orelse "same",
+        if (capture.len == 0) "same" else capture,
+    });
+}
+
+// the frame against tests/golden/img/<name>.png: null when equal, else what differs (the
+// frame and a diff image go to /tmp)
+fn image_check(
+    io: std.Io,
+    arena: std.mem.Allocator,
+    name: []const u8,
+    f: R.Frame_pixels,
+) !?[]const u8 {
+    const cwd = std.Io.Dir.cwd();
+    const path = try std.fmt.allocPrint(arena, golden_dir ++ "/{s}.png", .{name});
     const bytes = cwd.readFileAlloc(io, path, arena, .unlimited) catch |err| switch (err) {
-        error.FileNotFound => return std.fmt.bufPrint(buf, "fail golden {s}: no {s} (rpg " ++
-            "--bless writes it)", .{ name, path }),
+        error.FileNotFound => return try std.fmt.allocPrint(arena, "none (rpg --bless " ++
+            "writes {s})", .{path}),
         else => return err,
     };
     const want = try png.decode(arena, bytes);
     const r = golden.compare(want.px, .{ want.w, want.h }, f.bgra, .{ f.w, f.h });
-    if (r.changed == 0) return std.fmt.bufPrint(buf, "ok golden {s}", .{name});
+    if (r.changed == 0) return null;
+    const got = try arena.alloc(u8, f.bgra.len);
+    golden.to_rgba(f.bgra, got);
     const stem = try std.fmt.allocPrint(arena, "/tmp/rpg-golden-{d}-{s}", .{
         std.os.linux.getpid(), name,
     });
@@ -128,9 +185,71 @@ fn golden_reply(
         const data = try png.encode(arena, .{ .w = f.w, .h = f.h, .px = d });
         try cwd.writeFile(io, .{ .sub_path = diff_path, .data = data });
     }
-    return std.fmt.bufPrint(buf, "fail golden {s} changed={d} max_delta={d} got={s} diff={s}", .{
-        name, r.changed, r.max_delta, got_path, diff_path,
+    return try std.fmt.allocPrint(arena, "changed={d} max_delta={d} got={s} diff={s}", .{
+        r.changed, r.max_delta, got_path, diff_path,
     });
+}
+
+// `replay`: every capture in tests/golden/frames rendered alone (no game state in the frame)
+// and held against its golden image: a sim change leaves it green, a renderer change not
+fn replay(io: std.Io, renderer: *R, setup: Setup, buf: []u8) []const u8 {
+    var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const text = replay_all(io, arena, renderer, setup) catch |err|
+        return std.fmt.bufPrint(buf, "err replay: {s}", .{@errorName(err)}) catch "err replay";
+    const n = @min(text.len, buf.len);
+    @memcpy(buf[0..n], text[0..n]);
+    return buf[0..n];
+}
+
+fn replay_all(io: std.Io, arena: std.mem.Allocator, renderer: *R, setup: Setup) ![]const u8 {
+    var dir = try std.Io.Dir.cwd().openDir(io, frames_dir, .{ .iterate = true });
+    defer dir.close(io);
+    var names: std.ArrayList([]const u8) = .empty;
+    var it = dir.iterate();
+    while (try it.next(io)) |e| if (std.mem.endsWith(u8, e.name, ".bin"))
+        try names.append(arena, try arena.dupe(u8, e.name[0 .. e.name.len - 4]));
+    if (names.items.len == 0) return "fail replay: no captures in " ++ frames_dir;
+    std.mem.sortUnstable([]const u8, names.items, {}, less);
+    var fails: std.Io.Writer.Allocating = .init(arena);
+    var failed: usize = 0;
+    for (names.items) |name| {
+        const why = try replay_one(io, arena, renderer, setup, dir, name) orelse continue;
+        failed += 1;
+        const brief = why[0 .. std.mem.indexOf(u8, why, " got=") orelse why.len];
+        try fails.writer.print("; {s} {s}", .{ name, brief });
+    }
+    if (failed == 0) return std.fmt.allocPrint(arena, "ok replay {d} frames", .{names.items.len});
+    return std.fmt.allocPrint(arena, "fail replay {d} of {d}{s} (got, diff: " ++
+        "/tmp/rpg-golden-{d}-<name>-*.png)", .{
+        failed, names.items.len, fails.written(), std.os.linux.getpid(),
+    });
+}
+
+fn replay_one(
+    io: std.Io,
+    arena: std.mem.Allocator,
+    renderer: *R,
+    setup: Setup,
+    dir: std.Io.Dir,
+    name: []const u8,
+) !?[]const u8 {
+    const file = try std.fmt.allocPrint(arena, "{s}.bin", .{name});
+    const bytes = try dir.readFileAlloc(io, file, arena, .unlimited);
+    const cap = try engine.capture.decode(arena, bytes);
+    if (!std.meta.eql(cap.head.view, setup.view)) return "view (another window size)";
+    if (!std.meta.eql(cap.head.assets, setup.assets)) return "assets changed since the capture";
+    for (0..replay_tries) |_| {
+        renderer.request_probe();
+        _ = try renderer.render(cap.frame());
+        if (renderer.take_probe()) |_| return image_check(io, arena, name, renderer.last_frame());
+    }
+    return "no frame";
+}
+
+fn less(_: void, a: []const u8, b: []const u8) bool {
+    return std.mem.lessThan(u8, a, b);
 }
 
 fn crash(err: anyerror) noreturn {
@@ -149,14 +268,17 @@ pub fn main(init: std.process.Init) !void {
         std.process.exit(2);
     };
 
+    const map = world.overworld.map_image();
     var renderer = R.init(.{
         .title = try arena.dupeSentinel(u8, opts.title, 0),
         .window = .{ opts.width, opts.height },
         .headless = opts.headless,
         .sheet = art.sheet,
         .material = art.material,
-        .map = world.overworld.map_image(),
+        .map = map,
     }) catch |err| crash(err);
+    const assets = engine.capture.assets(art.sheet, art.material, map);
+    const write: Write = if (opts.bless) .bless else if (opts.capture) .capture else .check;
 
     var audio: engine.Audio = .{};
     audio.start(&sim.ambience.beds.values);
@@ -187,7 +309,7 @@ pub fn main(init: std.process.Init) !void {
     };
     const blocks = world.terrain_blocks(&world.overworld, &block_buf);
     var remote: control.Control = .{ .paused = opts.paused };
-    var reply_buf: [512]u8 = undefined;
+    var reply_buf: [1024]u8 = undefined;
     var last = renderer.seconds();
     var pending: f64 = 0;
 
@@ -195,6 +317,13 @@ pub fn main(init: std.process.Init) !void {
         const view = renderer.view();
         if (ctl) |*c| while (!remote.busy()) {
             const line = c.next() orelse break;
+            if (std.mem.eql(u8, line, "replay")) {
+                c.reply(if (opts.headless)
+                    replay(init.io, &renderer, .{ .view = view, .assets = assets }, &reply_buf)
+                else
+                    "ok replay skipped: golden frames are checked headless only");
+                continue;
+            }
             const v = remote_view(&game, view);
             if (rec) |*r| record(&rec, r.command(line));
             if (remote.command(line, &game, v, &reply_buf)) |reply| c.reply(reply);
@@ -230,7 +359,7 @@ pub fn main(init: std.process.Init) !void {
         const wx = game.weather();
         const day = .{ sim.lighting.ambient(game.hour()), sim.lighting.sun(game.hour()) };
         const lit = sim.weather.light(wx, game.tick, day[0], day[1]);
-        _ = renderer.render(.{
+        const frame: R.Frame = .{
             .cam = cam,
             .time = game.tick,
             .palette = &palette.rgb,
@@ -250,7 +379,8 @@ pub fn main(init: std.process.Init) !void {
             .impact = remote.fx.impact and game.impact > 0,
             .fog = wx.of(.fog),
             .gust = 1 + wx.of(.windy),
-        }) catch |err| crash(err);
+        };
+        _ = renderer.render(frame) catch |err| crash(err);
         if (renderer.take_probe()) |stats| if (ctl) |*c| {
             if (remote.golden_len > 0) {
                 const name = remote.golden_name[0..remote.golden_len];
@@ -260,7 +390,9 @@ pub fn main(init: std.process.Init) !void {
                     c.reply("ok golden skipped: golden frames are checked headless only");
                     continue;
                 }
-                c.reply(check_golden(init.io, name, renderer.last_frame(), opts.bless, &reply_buf));
+                const setup: Setup = .{ .view = view, .assets = assets };
+                const pixels = renderer.last_frame();
+                c.reply(check_golden(init.io, name, pixels, frame, setup, write, &reply_buf));
                 continue;
             }
             if (remote.shot_len > 0) {

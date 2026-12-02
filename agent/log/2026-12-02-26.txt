@@ -1,0 +1,18 @@
+done: frame capture replay. Each golden writes and checks the frame's render input next to
+  its image: tests/golden/frames/<name>.bin (src/engine/capture.zig: Renderer.Frame by
+  value, the view, wyhash of sheet, material, map; 200 byte head, 16 b per sprite, 32 per
+  light, version 1, little endian, decode checks magic, version, counts, length). The
+  golden reply says image=same|changed.. capture=same|none|differs: <fields>. New ctl
+  command replay (main.zig, headless): every capture rendered alone against its png;
+  gate step after the golden run (0.6 s in the gate). rpg --capture writes captures only
+  where the image still matches (used once to write the 18, no image rewritten); --bless
+  writes both. 18 captures, 139 kb raw, 6.9 to 10.8 kb each.
+  Proofs (scratch, reverted): cloud_cover 0.66 to 0.6 in light_fragment: 16 goldens red
+  with capture=same, replay 16 of 18 red; run_speed 1.75 to 1.8: 3 goldens red with
+  capture differs (cam, sprites x, lights x), replay green.
+why: Renderer.Frame is already the whole per frame boundary (menus and text are sprites),
+  so the capture is that struct as it lies in memory, no translation layer; static Config
+  images are hashed, not stored (a sheet change reads as field assets in the diff, and
+  replay refuses a capture whose assets or view differ instead of blaming the renderer).
+  No compression: gzip gives 2.1 kb a file but git already stores zlib objects. Replay as
+  a ctl command so ctl keeps its build, lavapipe env, exit and validation checks.

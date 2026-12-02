@@ -7,7 +7,8 @@ Source and license (2026-11-29):
   una-dinosauria/cmu-mocap (data/, index in cmu-mocap-index-text.txt). Sword moves
   are few; runs, jumps, punches, kicks, swings with sticks are there.
 - Rejected: Bandai Namco research motion dataset (sword attacks, but CC BY-NC-ND 4.0).
-- Downloads go to their own empty dir (untrusted data), never into the repo.
+- Downloads go to their own empty dir (untrusted data), never into the repo: bvh files in
+  ~/Documents/mocap/cmu (the user keeps project data under ~/Documents, 2026-12-02).
 
 BVH (what agent/tools/bvh.zig relies on):
 - HIERARCHY of ROOT / JOINT / End Site blocks with OFFSET and CHANNELS, then MOTION

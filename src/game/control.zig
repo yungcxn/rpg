@@ -21,7 +21,10 @@
 //   shot <path>           probe, and write the frame as a ppm image (works with the window
 //                         hidden: the game copies it, not the window manager)
 //   golden <name>         probe, and hold the frame against tests/golden/img/<name>.png
-//                         (headless runs on lavapipe only, `rpg --bless` rewrites it)
+//                         and its render input against tests/golden/frames/<name>.bin
+//                         (headless runs on lavapipe only, `rpg --bless` rewrites both)
+//   replay                every capture in tests/golden/frames rendered alone against its
+//                         golden image (headless only; main.zig runs it, not `command`)
 //   expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok or fail
 //   quit                  close the game
 const std = @import("std");
@@ -34,7 +37,7 @@ const weather = @import("weather.zig");
 
 pub const help = "cmds: state hold release tap step pause resume tp clock weather stress fx " ++
     "probe " ++
-    "give shot golden expect quit; " ++
+    "give shot golden replay expect quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
 
