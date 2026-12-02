@@ -240,12 +240,7 @@ fn probe_target(self: *@This(), bytes: usize) Error!c.VkBuffer {
 }
 
 // waits for the probed frame and turns its pixels into stats
-fn finish_probe(
-    self: *@This(),
-    size: [2]u32,
-    palette: *const [L.colors]u32,
-    cam: [2]f32,
-) Error!void {
+fn finish_probe(self: *@This(), size: [2]u32, palette: *const [16]u32, cam: [2]f32) Error!void {
     try req_vksuc(c.vkDeviceWaitIdle(self.base.device));
     const bytes = @as(usize, size[0]) * size[1] * 4;
     const pixels = (try self.probe_buf.?.map(self.base.device))[0..bytes];
@@ -332,7 +327,6 @@ pub fn key_down(self: *const @This(), key: Renderer.Key) bool {
         .n => c.GLFW_KEY_N,
         .t => c.GLFW_KEY_T,
         .u => c.GLFW_KEY_U,
-        .p => c.GLFW_KEY_P,
     };
     return c.glfwGetKey(self.base.window, code) == c.GLFW_PRESS;
 }
@@ -369,18 +363,12 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         self.probe_target(@as(usize, ext[0]) * ext[1] * 4) catch return error.GenericError
     else
         null;
-    var words: [L.colors]u32 = undefined;
-    for (&words, frame.palette, frame.ramps, 0..) |*w, rgb, ramp, i| {
-        w.* = L.color_word(rgb, ramp.down, frame.glow >> @intCast(i) & 1 != 0);
+    var palette: [16]u32 = undefined;
+    for (&palette, frame.palette, frame.ramps) |*p, rgb, ramp| {
+        p.* = rgb & 0xffffff | @as(u32, @as(u8, @bitCast(ramp))) << L.ramp_shift;
     }
-    var palette: [L.colors / 2]L.Pair = undefined;
-    for (&palette, 0..) |*p, k| p.* = .{
-        .a = words[2 * k],
-        .a_warm = frame.warm[2 * k],
-        .b = words[2 * k + 1],
-        .b_warm = frame.warm[2 * k + 1],
-    };
     var push = L.Push{
+        .palette = palette,
         .cam = frame.cam,
         .view = f.view,
         .map_size = self.res.map_size,
@@ -390,7 +378,8 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         .sun = rgb_word(frame.sun),
         .sun_shadow = frame.sun_shadow,
         .light_count = 0,
-        .flags = @as(u32, frame.clear_color) << L.clear_shift |
+        .flags = @as(u32, frame.glow) << L.glow_mask_shift |
+            @as(u32, frame.clear_color) << L.clear_shift |
             level(frame.fog, L.fog_levels) << L.fog_shift |
             level(frame.gust - 1, L.gust_levels) << L.gust_shift |
             (if (frame.shadows) 0 else L.flag_no_shadows) |
@@ -424,7 +413,7 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         &push,
         frame.sprites,
         frame.lights,
-        &palette,
+        L.Warm.of(frame.warm),
         f.viewport,
         clear,
         self.queries,

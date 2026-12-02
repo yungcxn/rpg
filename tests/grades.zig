@@ -115,8 +115,17 @@ fn clipped(img: grade.Image) bool {
     return false;
 }
 
-// cells, not a strip: one tile high
-const robot_walk: art.Strip = .{ .tx = 36, .ty = 29, .frames = 4, .w = art.robot.walk_w, .h = 1 };
+// cells, not strips: one tile high, three wide (art.robot)
+const Shot = struct { name: []const u8, strip: art.Strip };
+const robot_shots = [_]Shot{
+    .{ .name = "walk", .strip = .{ .tx = 36, .ty = 29, .frames = 4, .w = art.robot.w, .h = 1 } },
+    .{ .name = "alert", .strip = .{ .tx = 77, .ty = 1, .frames = 1, .w = art.robot.w, .h = 1 } },
+    .{ .name = "windup", .strip = .{ .tx = 80, .ty = 1, .frames = 2, .w = art.robot.w, .h = 1 } },
+    .{ .name = "lunge", .strip = .{ .tx = 86, .ty = 1, .frames = 1, .w = art.robot.w, .h = 1 } },
+    .{ .name = "recover", .strip = .{ .tx = 89, .ty = 1, .frames = 1, .w = art.robot.w, .h = 1 } },
+    .{ .name = "stagger", .strip = .{ .tx = 92, .ty = 1, .frames = 1, .w = art.robot.w, .h = 1 } },
+    .{ .name = "wreck", .strip = .{ .tx = 95, .ty = 1, .frames = 1, .w = art.robot.w, .h = 1 } },
+};
 
 // the catalog walk once for both ratchets (it is the slow part of the test run)
 var memo: ?[]Graded = null;
@@ -126,7 +135,10 @@ fn graded(_: std.mem.Allocator) ![]Graded {
     const gpa = std.heap.page_allocator;
     var out: std.ArrayList(Graded) = .empty;
     try walk(gpa, &out, art, "art");
-    try out.append(gpa, try entry(gpa, "art.robot.walk", robot_walk));
+    for (robot_shots) |r| {
+        const p = try std.fmt.allocPrint(gpa, "art.robot.{s}", .{r.name});
+        try out.append(gpa, try entry(gpa, p, r.strip));
+    }
     memo = out.items;
     return out.items;
 }

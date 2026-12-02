@@ -12,16 +12,14 @@ const C = palette.Color;
 
 pub const max = 160;
 
-// u3: a step (5 bit color, shape) stays one byte
-pub const Shape = enum(u3) { dot, wide, tall, blob, slash, lash, plus, seed };
+pub const Shape = enum(u4) { dot, wide, tall, blob, slash, lash, plus, seed };
 const first_row = 6;
 // the origin pixel of every shape in its cell (2 px margins: the sheet bevels nothing there)
 pub const origin = [2]f32{ 2, 13 };
 
 pub fn shape_cell(s: Shape, c: C, glow: bool) u32 {
     const i: u8 = @backingInt(s);
-    const col = i % 2 * palette.rgb.len + @backingInt(c);
-    const cl = art.cell(@intCast(col), @intCast(first_row + i / 2));
+    const cl = art.cell(@intCast(i % 2 * 16 + @backingInt(c)), @intCast(first_row + i / 2));
     return if (glow) art.glowing(cl) else cl;
 }
 
@@ -100,7 +98,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     },
     // earth torn up by claws
     .clod = .{
-        .steps = &.{ st(.umber, .blob), st(.umber, .dot), st(.wine, .dot) },
+        .steps = &.{ st(.rust, .blob), st(.rust, .dot), st(.wine, .dot) },
         .life = .{ 18, 26 },
         .bounce = 0.3,
         .grip = 0.3,
@@ -118,31 +116,31 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     },
     // water thrown up by a foot in the shallows or on a wet road
     .drop = .{
-        .steps = &.{ st(.snow, .dot), st(.cyan, .dot), st(.deepsea, .dot) },
+        .steps = &.{ st(.snow, .dot), st(.sky, .dot), st(.blue, .dot) },
         .life = .{ 12, 18 },
         .gravity = 0.18,
         .grip = 0,
         .splash = .fleck,
     },
     // a droplet bursting from a landing drop
-    .fleck = .{ .steps = &.{ st(.snow, .dot), st(.cyan, .dot) }, .life = .{ 5, 8 }, .grip = 0 },
+    .fleck = .{ .steps = &.{ st(.snow, .dot), st(.sky, .dot) }, .life = .{ 5, 8 }, .grip = 0 },
     // a drop falling off a wet crown
     .drip = .{
-        .steps = &.{ st(.cyan, .tall), st(.cyan, .tall), st(.snow, .dot) },
+        .steps = &.{ st(.sky, .tall), st(.sky, .tall), st(.snow, .dot) },
         .life = .{ 40, 40 },
         .gravity = 0.1,
         .splash = .fleck,
     },
     // where a blade meets metal or stone: a white star, then a dot
     .glint = .{
-        .steps = &.{ st(.snow, .plus), st(.lemon, .plus), st(.lemon, .dot) },
+        .steps = &.{ st(.snow, .plus), st(.sand, .plus), st(.sand, .dot) },
         .life = .{ 6, 6 },
         .gravity = 0,
         .glow = true,
     },
     // hot metal off a blade: white, cooling through sand and orange to rust, bouncing
     .spark = .{
-        .steps = &.{ st(.cream, .dot), st(.lemon, .dot), st(.gold, .dot), st(.scarlet, .dot) },
+        .steps = &.{ st(.snow, .dot), st(.sand, .dot), st(.orange, .dot), st(.rust, .dot) },
         .life = .{ 14, 22 },
         .gravity = 0.12,
         .drag = 0.96,
@@ -154,8 +152,8 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // the snapped cable's crackle: a white hot star, then a 2 px core cooling in place
     .arc = .{
         .steps = &.{
-            st(.snow, .plus),  st(.snow, .blob), st(.snow, .blob), st(.lemon, .blob),
-            st(.lemon, .blob), st(.lemon, .dot), st(.gold, .dot),
+            st(.snow, .plus), st(.snow, .blob), st(.snow, .blob),  st(.sand, .blob),
+            st(.sand, .blob), st(.sand, .dot),  st(.orange, .dot),
         },
         .life = .{ 12, 14 },
         .gravity = 0,
@@ -164,8 +162,8 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // the crackle's sparks: high arcs that bounce once and cool through the warm ramp
     .zap = .{
         .steps = &.{
-            st(.snow, .dot), st(.snow, .dot), st(.lemon, .dot),   st(.lemon, .dot),
-            st(.gold, .dot), st(.gold, .dot), st(.scarlet, .dot), st(.blood, .dot),
+            st(.snow, .dot),   st(.snow, .dot),   st(.sand, .dot), st(.sand, .dot),
+            st(.orange, .dot), st(.orange, .dot), st(.red, .dot),  st(.wine, .dot),
         },
         .life = .{ 28, 38 },
         .gravity = 0.15,
@@ -179,11 +177,11 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // drifts and dims over a long life
     .ember = .{
         .steps = &.{
-            st(.cream, .tall),   st(.lemon, .tall),   st(.cream, .tall),   st(.scarlet, .tall),
-            st(.lemon, .tall),   st(.gold, .tall),    st(.scarlet, .tall), st(.lemon, .tall),
-            st(.scarlet, .tall), st(.gold, .tall),    st(.scarlet, .tall), st(.lemon, .tall),
-            st(.scarlet, .tall), st(.scarlet, .tall), st(.gold, .tall),    st(.scarlet, .tall),
-            st(.scarlet, .dot),  st(.blood, .dot),    st(.scarlet, .dot),  st(.blood, .dot),
+            st(.snow, .tall), st(.sand, .tall),   st(.snow, .tall),   st(.red, .tall),
+            st(.sand, .tall), st(.orange, .tall), st(.red, .tall),    st(.sand, .tall),
+            st(.red, .tall),  st(.orange, .tall), st(.red, .tall),    st(.sand, .tall),
+            st(.red, .tall),  st(.red, .tall),    st(.orange, .tall), st(.red, .tall),
+            st(.red, .dot),   st(.wine, .dot),    st(.red, .dot),     st(.wine, .dot),
         },
         .life = .{ 80, 110 },
         .gravity = -0.012,
@@ -208,7 +206,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     },
     // the glow a bolt leaves behind
     .trail = .{
-        .steps = &.{ st(.snow, .dot), st(.cyan, .dot), st(.jade, .dot) },
+        .steps = &.{ st(.snow, .dot), st(.sky, .dot), st(.blue, .dot) },
         .life = .{ 8, 12 },
         .gravity = 0,
         .drag = 0.85,
@@ -216,7 +214,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     },
     // straw dust from the dummy, slow to settle
     .chaff = .{
-        .steps = &.{ st(.gold, .dot), st(.orange, .dot) },
+        .steps = &.{ st(.sand, .dot), st(.orange, .dot) },
         .life = .{ 24, 34 },
         .gravity = 0.02,
         .drag = 0.9,
@@ -224,7 +222,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     },
     // fur shed in a change
     .tuft = .{
-        .steps = &.{ st(.magenta, .wide), st(.violet, .dot), st(.wine, .dot) },
+        .steps = &.{ st(.pink, .wide), st(.purple, .dot), st(.wine, .dot) },
         .life = .{ 20, 30 },
         .gravity = 0.03,
         .drag = 0.9,
@@ -592,7 +590,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
         .plus = 5,
         .seed = 3,
     });
-    for (std.enums.values(Shape)) |s| for (1..palette.rgb.len) |ci| {
+    for (std.enums.values(Shape)) |s| for (1..16) |ci| {
         const c: art.Cell = @bitCast(shape_cell(s, @fromBackingInt(@intCast(ci)), false));
         const left = @as(usize, c.tx) * art.tile_px;
         const top = @as(usize, c.ty) * art.tile_px;

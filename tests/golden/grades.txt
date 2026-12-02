@@ -97,3 +97,9 @@ art.wolf.howl.right 100
 art.wolf.howl.left 100
 art.wolf.morph 94
 art.robot.walk 100
+art.robot.alert 100
+art.robot.windup 100
+art.robot.lunge 100
+art.robot.recover 100
+art.robot.stagger 100
+art.robot.wreck 100

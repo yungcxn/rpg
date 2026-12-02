@@ -220,9 +220,6 @@ bag_open: bool = false,
 // the controls menu: the world holds still while it is open; quit asked from it
 menu_open: bool = false,
 quit: bool = false,
-// the color mode the frame is drawn in (key p, also in the menu and hit stops), its key held
-colors: art.Colors = .@"32",
-colors_held: bool = false,
 health: u8 = max_health,
 hurt_cool: u16 = 0,
 // sounds the last tick set off (the loop plays them, tests check them) and how loud
@@ -268,12 +265,6 @@ pub fn hear(self: *const Game, sink: anytype) void {
 }
 
 pub fn step(self: *Game, actions: input.Actions) void {
-    const colors = actions.contains(.colors);
-    if (colors and !self.colors_held) {
-        const next = (@backingInt(self.colors) + 1) % std.enums.values(art.Colors).len;
-        self.colors = @fromBackingInt(@intCast(next));
-    }
-    self.colors_held = colors;
     if (self.menu(actions)) return;
     // a hit holds the world still for a moment (the view keeps shaking)
     self.impact -|= 1;
@@ -1591,22 +1582,6 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
     var h = Game.init(&world_mod.overworld);
     h.step(input.Actions.initOne(.item));
     try t.expect(!h.quit);
-}
-
-test "the color key steps 32, 16, 8 and back once per press, in the menu too" {
-    const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
-    const p = input.Actions.initOne(.colors);
-    g.step(p);
-    g.step(p);
-    try t.expectEqual(art.Colors.@"16", g.colors);
-    g.step(.empty);
-    g.step(input.Actions.initOne(.menu));
-    g.step(p);
-    try t.expectEqual(art.Colors.@"8", g.colors);
-    g.step(.empty);
-    g.step(p);
-    try t.expectEqual(art.Colors.@"32", g.colors);
 }
 
 test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refills it" {

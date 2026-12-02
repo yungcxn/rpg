@@ -2,10 +2,9 @@ ask: what waits on the user, asked in one batch at session start (playbooks/next
 taste = the user looks or plays and judges; q = a decision. The verdict goes to taste.txt
 (taste) or kb/design.txt (q), then the line goes.
 
-- taste 32 colors and the color modes (2026-12-02): ochre and jade replace plum and teal;
-  press p for 32 / 16 / 8 (the 8: ink navy red orange sand lime green snow). Keep the 8
-  set, the clamps (scarlet to red, cyan to sky, sky to snow at 8)? see:
-  ~/Documents/rpg-review/2026-12-02-palette (answer in chat), or zig build run, p
+- taste the grazer robot rendered fresh (log 2026-12-02-40): every shot from the model,
+  48x16, whole outlines (the cut 16 px cells lost them), in the 16 colors (the page shows
+  the dropped 32). see: zig build run, the wrecks; ~/Documents/rpg-review/2026-12-02-chars
 - taste player 3d (2026-11-30): bodies, drawn heads, every facing (the roll: the dive roll
   you picked, 2026-12-02). see: zig build run. keep it? (then the old frames, rows 35-40
   and 63 x 0-39, go)

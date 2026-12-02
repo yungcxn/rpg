@@ -13,9 +13,8 @@ pub const sheet = @extern(*addrspace(.constant) fetch.Image, .{
 pub const outside: u32 = 0xffff_ffff;
 
 pub fn sheet_index(x: u32, y: u32) u32 {
-    const per = L.sheet_px_per_texel;
-    const t = fetch.texel(sheet, .{ @bitCast(x / per), @bitCast(y) })[0];
-    return t >> @intCast((x % per) * L.sheet_bits) & ((1 << L.sheet_bits) - 1);
+    const t = fetch.texel(sheet, .{ @bitCast(x >> 3), @bitCast(y) })[0];
+    return t >> @intCast((x & 7) * 4) & 15;
 }
 
 pub fn gust(wx: f32, wy: f32) f32 {

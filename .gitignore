@@ -6,3 +6,4 @@ zig-out/
 __pycache__/
 agent/crew/
 proofs/.lake/
+agent/reference/

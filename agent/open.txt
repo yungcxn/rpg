@@ -7,22 +7,25 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   counts: model them in lean when they land
 - local ai (the user 2026-12-02, kb/art-tools.txt): tested, then removed (not used
   regularly); the sound listen test stays in ask.txt (clips in ~/Documents/ai/results)
-- palette 32 (the user 2026-12-02, log lane-palette): done; the 32 / 16 / 8 modes wait on
-  the user's look (ask.txt). Left: the robot's cut shots are recolored, not re-rendered;
-  morph_down1 and the old frames (rows 35-40) keep the 16; the player's tunic, boots and
-  straps stay (umber there broke the roll's grades)
+- 16 colors final (the user 2026-12-03, kb/design.txt): palette 32, its modes and the
+  reshade reverted (log 2026-12-02-41); finish the art in the user's 16
 - constraints audit (the user 2026-12-02, kb/design.txt constraints are performance): go
   through the sheet, material, gbuf, light and audio paths: where does data take more bits
   than the 16 colors or the chip sound need (gbuf formats, material 16 bit, i16 at 32 khz,
   mixer floats)? Pack it and measure frame time and memory before and after
 - particles (taste 2026-12-02 yes, log 2026-12-02-37): weak spots left: path dust in tree
-  shade reads pink, no particle sounds yet. Ambient redo (lane-ambient) waits on the review
+  shade reads pink, no particle sounds yet. Ambient redo (log 2026-12-02-38) waits on the review
   ~/Documents/rpg-review/2026-12-02-ambient; embers stay small on the lantern's dithered halo
 - art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
-- roll dust (2026-12-02): the dive roll's dust kick from the particles lane, on
-  Player.rolled (its first tick); Game.zig still finds the start by was_rolling: use the
-  flag there when the dust goes in (one check, not two)
+- reference sheets (the user 2026-12-03: "use the reference spreadsheets from the games
+  for really nice sprites"): agent/reference/<game> (gitignored, study only, never copied):
+  chrono-trigger 84, mega-man-x 1-3 47 (colors), zelda-link-to-the-past 7, final-fantasy-6
+  5, secret-of-mana 1. Every new sprite or animation starts there: measure proportions,
+  frame counts per move, outline use, shading steps and colors per sprite (within our 16),
+  and the critics get the reference sprite beside ours. Missing: seiken-densetsu-3,
+  zelda-minish-cap, zelda-links-awakening-dx (folders empty; nes-snes-sprites.com has no
+  gba / gbc, the spriters resource refuses scripts: the user saves them by hand or skips)
 - player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso); the
   thrusts (2026-12-02 stab pass) still have a weak wind back
   (right frame 0 near idle), a small down travel (the overlay cell) and speed lines the
@@ -31,9 +34,8 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   (kb/3d-pixel.txt, 2026-12-02)
 - sprites cut by their cell (the user 2026-12-02: "the outlines are often times bugged
   out"): tests/grades.zig clip ratchet, tests/golden/clipped.txt at 0 (player: wide 3,
-  log 2026-12-02-32; wolf and robot walk: cell crop, log 2026-12-02-33). Left: the
-  robot's other shots 1-2 px past 16 px and not in the ratchet (kb/3d-pixel.txt the
-  robot): grade them too, then fix
+  log 2026-12-02-32; wolf and robot walk: cell crop, log 2026-12-02-33; every robot shot
+  48x16 and in the ratchet, log 2026-12-02-40)
 - player and wolf fixes wait on the user's look: ~/Documents/rpg-review/2026-12-02-fixes;
   the wolf pounce up crouch and landing grade 86 from the fresh export (lumpy outline):
   retune the pose if the user minds
@@ -42,5 +44,8 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
 - bed balance (kb/testing.txt, log 2026-12-02-24): night rain -23.9 lufs, 6 lu over every
   other place; clear places spread 4.5 lu (noon field -32.3 to forest -27.8): retune only
   against the user's taste
+- lanes cleanup: 14 old agent worktrees in .claude/worktrees (2 locked), merged or dropped
+  (lane G, the ramps recolor: not wanted); remove the unlocked ones with git worktree
+  remove once the user agrees
 - later: sprites on plateaus need a height once plateaus are walkable; indoor room echo
   once interiors exist; a ruins area; a zig spir-v store checker if mistyped stores return

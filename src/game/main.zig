@@ -363,14 +363,13 @@ pub fn main(init: std.process.Init) !void {
         const wx = game.weather();
         const day = .{ sim.lighting.ambient(game.hour()), sim.lighting.sun(game.hour()) };
         const lit = sim.weather.light(wx, game.tick, day[0], day[1]);
-        const colors = art.tables.getPtrConst(game.colors);
         const frame: R.Frame = .{
             .cam = cam,
             .time = game.tick,
-            .palette = &colors.rgb,
-            .ramps = &colors.ramps,
+            .palette = &palette.rgb,
+            .ramps = &art.ramps,
             .glow = art.glow_mask,
-            .warm = &colors.warm,
+            .warm = &art.warm,
             .clear_color = @backingInt(palette.Color.ink),
             .sprites = scene.sprites(&sprite_buf, &game, cam, view, blocks, remote.stress),
             .ambient = lit.sky,

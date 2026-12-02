@@ -17,10 +17,6 @@ const material = @extern(*addrspace(.constant) fetch.Image, .{
     .name = "material",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_material } },
 });
-const lights = @extern(*addrspace(.uniform) L.Lights, .{
-    .name = "lights",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_lights } },
-});
 
 const uv_in = @extern(*addrspace(.input) @Vector(2, f32), .{
     .name = "uv",
@@ -49,11 +45,11 @@ const ticks_per_second = 60.0;
 // one art pixel as a word: palette index, material (normal | height << 5 | elevation << 7),
 // flags
 const Texel = packed struct(u32) {
-    index: L.Index = 0,
+    index: u4 = 0,
     material: u16 = 0,
     glow: bool = false,
     shimmer: bool = false,
-    _: @Int(.unsigned, 14 - L.index_bits) = 0,
+    _: u10 = 0,
 };
 const elevation_shift = 7;
 
@@ -110,8 +106,7 @@ fn sparkled(word: u32, center: @Vector(2, f32)) u32 {
     const a = @sin(center[0] * 0.9 + center[1] * 0.35 + t * 2.0);
     const b = @sin(center[1] * 1.3 - t * 1.5 + @sin(center[0] * 0.21) * 2.0);
     if (a * b < 0.9) return word;
-    const all: u32 = (1 << L.index_bits) - 1;
-    return (word & ~L.put(Texel, "index", all)) | L.put(Texel, "index", sparkle_index);
+    return (word & ~L.put(Texel, "index", 15)) | L.put(Texel, "index", sparkle_index);
 }
 
 fn texel(x: i32, y: i32, is_map: bool, org: u32, quad: u32, base: @Vector(2, f32)) u32 {
@@ -123,16 +118,11 @@ fn texel(x: i32, y: i32, is_map: bool, org: u32, quad: u32, base: @Vector(2, f32
     return sparkled(word, center);
 }
 
-fn color_word(index: u32) u32 {
-    const p = lights.palette[index >> 1];
-    return if (index & 1 == 0) p.a else p.b;
-}
-
 fn surface_bits(word: u32, quad: u32) u32 {
     const index = L.get(Texel, "index", word);
     const mat = L.get(Texel, "material", word);
     const glows = L.get(Texel, "glow", word) != 0 and
-        color_word(index) >> L.glows_bit & 1 != 0;
+        (pc.flags >> L.glow_mask_shift >> @intCast(index)) & 1 != 0;
     return gbuf.put("index", index) | gbuf.put("normal", mat & 31) |
         gbuf.put("height", mat >> 5 & 3) | gbuf.put("emissive", @intFromBool(glows)) |
         gbuf.put("lit", @intFromBool(L.get(L.Quad, "screen", quad) == 0));
