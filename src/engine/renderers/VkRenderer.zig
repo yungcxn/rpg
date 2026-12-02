@@ -64,7 +64,13 @@ pub fn init(config: Renderer.Config) Error!@This() {
         std.log.err("view {d}x{d} exceeds the shadow map", .{ widest, config.view_h });
         return error.ErrorInitializationFailed;
     }
-    const base = try Base.init(alloc, config.title, config.window, config.headless);
+    const base = try Base.init(
+        alloc,
+        config.title,
+        config.window,
+        config.headless,
+        config.quiet_window,
+    );
     const queue = try Queue.init(base.device, base.qf_ids);
 
     const swap_chain_data = try SwapChain.Data.init(

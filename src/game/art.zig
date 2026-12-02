@@ -245,7 +245,9 @@ pub const Look = struct {
 
 pub const player = struct {
     // 3d bodies with the drawn heads pasted on (agent/blender/player.py, rendered by `px
-    // rasterize` from agent/art/player/sheet.txt); every facing has its own frames
+    // rasterize` from agent/art/player/sheet.txt); every facing has its own frames. strips
+    // with poses past the 16 px cell sit in 48 px cells (`wide`, rows 15-18), the body in
+    // the middle tile: the sprite spreads to both sides of the feet (Player.body)
     pub const idle = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 57, .ty = 0, .frames = 2 },
         .up = .{ .tx = 59, .ty = 0, .frames = 2 },
@@ -261,10 +263,10 @@ pub const player = struct {
     // a sword swing: wind up (crouch, arm back), slash (stride, arm out, the cape trailing),
     // follow through (arm low across), recover
     pub const swing = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 69, .ty = 2, .frames = 4 },
-        .up = .{ .tx = 73, .ty = 2, .frames = 4 },
-        .right = .{ .tx = 77, .ty = 2, .frames = 4 },
-        .left = .{ .tx = 81, .ty = 2, .frames = 4 },
+        .down = wide(0, 15, 4),
+        .up = wide(12, 15, 4),
+        .right = wide(24, 15, 4),
+        .left = wide(36, 15, 4),
     });
     // a flinch while a hit pushes the player back: leaning back, arms up, eyes shut
     pub const hurt = std.enums.EnumArray(Dir, Strip).init(.{
@@ -284,24 +286,39 @@ pub const player = struct {
     pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 33, .ty = 2, .frames = 9 },
         .up = .{ .tx = 42, .ty = 2, .frames = 9 },
-        .right = .{ .tx = 51, .ty = 2, .frames = 9 },
-        .left = .{ .tx = 60, .ty = 2, .frames = 9 },
+        .right = wide(48, 15, 9),
+        .left = wide(75, 15, 9),
     });
-    // the other attack arcs, 4 frames like the swing (row 4): a backhand rising across, an
-    // overhead chop with a stride, a lunging thrust
+    // the other attack arcs, 4 frames like the swing (row 4, wide ones row 17): a backhand
+    // rising across, an overhead chop with a stride, a lunging thrust
     pub const arcs = std.enums.EnumArray(Arc, Strips).init(.{
         .swing = swing,
-        .back = row4(33),
-        .chop = row4(49),
-        .thrust = row4(65),
+        .back = .init(.{
+            .down = wide(0, 17, 4),
+            .up = wide(12, 17, 4),
+            .right = row4(41),
+            .left = row4(45),
+        }),
+        .chop = .init(.{
+            .down = row4(49),
+            .up = row4(53),
+            .right = wide(24, 17, 4),
+            .left = wide(36, 17, 4),
+        }),
+        .thrust = .init(.{
+            .down = wide(48, 17, 4),
+            .up = row4(69),
+            .right = wide(60, 17, 4),
+            .left = wide(72, 17, 4),
+        }),
     });
 
-    fn row4(tx: u8) Strips {
-        var out: Strips = undefined;
-        for (std.enums.values(Dir), 0..) |d, i| {
-            out.set(d, .{ .tx = tx + 4 * @as(u8, @intCast(i)), .ty = 4, .frames = 4 });
-        }
-        return out;
+    fn row4(tx: u8) Strip {
+        return .{ .tx = tx, .ty = 4, .frames = 4 };
+    }
+
+    fn wide(tx: u8, ty: u8, frames: u8) Strip {
+        return .{ .tx = tx, .ty = ty, .frames = frames, .w = 3 };
     }
 
     pub const look: Look = .{
@@ -573,7 +590,7 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
     for (std.enums.values(Arc)) |a| {
         for (std.enums.values(Dir)) |d| {
             const s = player.arcs.get(a).get(d);
-            for (0..s.frames) |f| try std.testing.expect(block_drawn(s.tx + f, s.ty, 1, 2));
+            for (0..s.frames) |f| try std.testing.expect(block_drawn(s.tx + f * s.w, s.ty, s.w, 2));
         }
         for (0..3) |w| {
             const b = sword.block(@intCast(w), a);

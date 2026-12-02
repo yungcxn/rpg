@@ -118,10 +118,16 @@ fn clipped(img: grade.Image) bool {
 // cells, not strips: one tile high
 const robot_walk: art.Strip = .{ .tx = 73, .ty = 0, .frames = 4 };
 
-fn graded(gpa: std.mem.Allocator) ![]Graded {
+// the catalog walk once for both ratchets (it is the slow part of the test run)
+var memo: ?[]Graded = null;
+
+fn graded(_: std.mem.Allocator) ![]Graded {
+    if (memo) |m| return m;
+    const gpa = std.heap.page_allocator;
     var out: std.ArrayList(Graded) = .empty;
     try walk(gpa, &out, art, "art");
     try out.append(gpa, try entry(gpa, "art.robot.walk", robot_walk, 1));
+    memo = out.items;
     return out.items;
 }
 

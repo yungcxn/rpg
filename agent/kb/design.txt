@@ -219,3 +219,5 @@ werewolf mode (the user, 2026-11-29):
   facing from the 09_01 guide: lean, long stride, a bob in the air), new sheet cells.
 - visual choices (the user 2026-12-02): shown on a local review page (agent/tools/
   review.zig, playbooks/review.txt) opened in firefox, not as text questions.
+- love in the detail (the user 2026-12-02): a huge design maxim of the game: small things
+  (particles, hit reactions, ambient life, idle moves) get as much care as the big ones.

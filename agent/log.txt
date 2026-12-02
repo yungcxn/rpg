@@ -96,3 +96,5 @@
 2026-12-02-28 player attacks from mocap: chop weight shift and low settle kept, thrust and hips not
 2026-12-02-29 wolf claws tuned: paw out poses, marks from the paws, a two paw pounce, wolf palettes
 2026-12-02-30 debt: slow zig build test
+2026-12-02-31 debt: slow zig build install test
+2026-12-02-32 player clip fix: wide cells for poses past the cell, chop back to the old one

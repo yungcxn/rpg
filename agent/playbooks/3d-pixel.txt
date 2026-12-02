@@ -23,7 +23,9 @@ agent/blender/export.py, zig build px -- raster | rasterize | free | view | film
    when one shape is wrong.
 5. Sheet: zig build px -- free <w> <h> for space, a spec like agent/art/player/
    sheet.txt (<shot> <tx> <ty> [options]), zig build px -- rasterize /tmp/<name>.tri
-   <spec>, then the strips in src/game/art.zig.
+   <spec>, then the strips in src/game/art.zig. A shot whose poses leave the cell (zig
+   build test: tests/golden/clipped.txt) gets wide 3 on its spec line and a 3 tile wide
+   strip (art.Strip w = 3, kb/3d-pixel.txt poses past the cell); never move it by hand.
 5b. Regenerate after a model or export change (all shots and the 27 arc blades; the swing
    blades are hand tuned specs in agent/art/<weapon>_<facing>.txt, check them by eye):
    zig build px -- rasterize /tmp/player.tri agent/art/player/sheet.txt

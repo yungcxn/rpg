@@ -1,7 +1,8 @@
 # the player's frames on the sheet: `zig build px -- rasterize /tmp/player.tri
 # agent/art/player/sheet.txt` after exporting agent/blender/player.py (playbooks/3d-pixel.md).
 # 3d bodies, the drawn heads pasted at the neck (anchor 8 11 under the chin). tiles x 33..84,
-# rows 0-3 (art.zig `player`).
+# rows 0-5, and rows 15-18 for the strips whose poses leave the 16 px cell: wide 3 renders
+# them into 48 px cells, the body in the middle tile (art.zig `player`, w = 3).
 walk_down 33 0 paste neck agent/art/player/head_down.txt 8 11
 walk_up 39 0 paste neck agent/art/player/head_up.txt 8 11
 walk_right 45 0 paste neck agent/art/player/head_right.txt 8 11
@@ -20,23 +21,23 @@ hurt_right 71 0 flash paste neck agent/art/player/hurt_right.txt 8 11
 hurt_left 72 0 flash paste neck agent/art/player/hurt_left.txt 8 11
 roll_down 33 2 paste neck agent/art/player/head_down.txt 8 11
 roll_up 42 2 paste neck agent/art/player/head_up.txt 8 11
-roll_right 51 2 paste neck agent/art/player/head_right.txt 8 11
-roll_left 60 2 paste neck agent/art/player/head_left.txt 8 11
-swing_down 69 2 paste neck agent/art/player/head_down.txt 8 11
-swing_up 73 2 paste neck agent/art/player/head_up.txt 8 11
-swing_right 77 2 paste neck agent/art/player/head_right.txt 8 11
-swing_left 81 2 paste neck agent/art/player/head_left.txt 8 11
+roll_right 48 15 wide 3 paste neck agent/art/player/head_right.txt 8 11
+roll_left 75 15 wide 3 paste neck agent/art/player/head_left.txt 8 11
+swing_down 0 15 wide 3 paste neck agent/art/player/head_down.txt 8 11
+swing_up 12 15 wide 3 paste neck agent/art/player/head_up.txt 8 11
+swing_right 24 15 wide 3 paste neck agent/art/player/head_right.txt 8 11
+swing_left 36 15 wide 3 paste neck agent/art/player/head_left.txt 8 11
 # the other attack arcs (art.zig `player.arcs`): backhand, overhead chop, thrust; their
 # blades: agent/art/blades/ (`px bladespec` from these shots' hand marks)
-back_down 33 4 paste neck agent/art/player/head_down.txt 8 11
-back_up 37 4 paste neck agent/art/player/head_up.txt 8 11
+back_down 0 17 wide 3 paste neck agent/art/player/head_down.txt 8 11
+back_up 12 17 wide 3 paste neck agent/art/player/head_up.txt 8 11
 back_right 41 4 paste neck agent/art/player/head_right.txt 8 11
 back_left 45 4 paste neck agent/art/player/head_left.txt 8 11
 chop_down 49 4 paste neck agent/art/player/head_down.txt 8 11
 chop_up 53 4 paste neck agent/art/player/head_up.txt 8 11
-chop_right 57 4 paste neck agent/art/player/head_right.txt 8 11
-chop_left 61 4 paste neck agent/art/player/head_left.txt 8 11
-thrust_down 65 4 paste neck agent/art/player/head_down.txt 8 11
+chop_right 24 17 wide 3 paste neck agent/art/player/head_right.txt 8 11
+chop_left 36 17 wide 3 paste neck agent/art/player/head_left.txt 8 11
+thrust_down 48 17 wide 3 paste neck agent/art/player/head_down.txt 8 11
 thrust_up 69 4 paste neck agent/art/player/head_up.txt 8 11
-thrust_right 73 4 paste neck agent/art/player/head_right.txt 8 11
-thrust_left 77 4 paste neck agent/art/player/head_left.txt 8 11
+thrust_right 60 17 wide 3 paste neck agent/art/player/head_right.txt 8 11
+thrust_left 72 17 wide 3 paste neck agent/art/player/head_left.txt 8 11

@@ -90,13 +90,16 @@
 //                                    slides along the grip, then the blade shortens)
 //   rasterize <file.tri> <spec>      render and put many shots: spec lines
 //                                    `<shot> <tx> <ty> [shift <px> <px>] [raster options]`
-//   raster <file.tri> <shot> [flash] [nolines] [paste <mark> <grid> <ax> <ay>]
+//   raster <file.tri> <shot> [flash] [nolines] [wide <tiles>]
+//          [paste <mark> <grid> <ax> <ay>]
 //                                    print a shot's frames side by side, rendered from
 //                                    posed triangles (agent/blender/export.py, see
 //                                    agent/tools/raster.zig); `# mark` lines give the
 //                                    marks per frame in sword overlay px (body + 16, 8);
 //                                    paste: a drawn part (a head) over every frame with
-//                                    the mark, its px ax,ay on it
+//                                    the mark, its px ax,ay on it; wide: a cell <tiles>
+//                                    wide, the figure in its middle (a pose past the
+//                                    export's cell keeps its outline)
 //   elevate <tx> <ty> <w> <h>        derive the terrain elevation of a plateau stamp (see
 //                                    `elevate`) into assets/elevation.png
 // sword overlays are 3x3 tiles with the body cell at this px offset (scene.zig)
@@ -1277,8 +1280,9 @@ test "turn takes the short way" {
     try std.testing.expectEqual(@as(f32, -90), turn(0, -90));
 }
 
-// a shot rendered from an export (`raster`), options: flash, nolines,
-// paste <mark> <grid> <ax> <ay> (a drawn part on every frame with the mark)
+// a shot rendered from an export (`raster`), options: flash, nolines, wide <tiles> (the
+// cell that many tiles wide, the figure in its middle), paste <mark> <grid> <ax> <ay> (a
+// drawn part on every frame with the mark)
 fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const u8) !struct {
     shot: raster.Shot,
     grid: Grid,
@@ -1290,6 +1294,13 @@ fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const
     while (i < args.len) : (i += 1) {
         if (std.mem.eql(u8, args[i], "flash")) opt.flash = true;
         if (std.mem.eql(u8, args[i], "nolines")) opt.lines = false;
+        if (std.mem.eql(u8, args[i], "wide")) {
+            if (i + 1 >= args.len) return error.BadWide;
+            const px_wide = try num(args[i + 1]) * tile_px;
+            if (px_wide < shot.w or (px_wide - shot.w) % 2 != 0) return error.BadWide;
+            opt.pad = (px_wide - shot.w) / 2;
+            i += 1;
+        }
         if (std.mem.eql(u8, args[i], "paste")) {
             if (i + 4 >= args.len) return error.BadPaste;
             paste = .{
@@ -1302,17 +1313,19 @@ fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const
         }
     }
     const px = try raster.render(c.arena, shot, opt);
-    const row = shot.w * shot.tris.len;
+    const cw = shot.w + 2 * opt.pad;
+    const row = cw * shot.tris.len;
+    const pad: f32 = @floatFromInt(opt.pad);
     if (paste) |pa| for (shot.marks, 0..) |ms, f| for (ms) |m| {
         if (!std.mem.eql(u8, m.key, pa.mark)) continue;
-        const ox: isize = @intFromFloat(@round(m.x - pa.ax));
+        const ox: isize = @intFromFloat(@round(m.x + pad - pa.ax));
         const oy: isize = @intFromFloat(@round(m.y - pa.ay));
         for (0..pa.g.h) |y| for (0..pa.g.w) |x| {
             const v = pa.g.at(x, y);
             const cx = ox + @as(isize, @intCast(x));
             const cy = oy + @as(isize, @intCast(y));
-            if (v == 0 or cx < 0 or cy < 0 or cx >= shot.w or cy >= shot.h) continue;
-            const at = @as(usize, @intCast(cy)) * row + f * shot.w + @as(usize, @intCast(cx));
+            if (v == 0 or cx < 0 or cy < 0 or cx >= cw or cy >= shot.h) continue;
+            const at = @as(usize, @intCast(cy)) * row + f * cw + @as(usize, @intCast(cx));
             px[at] = if (opt.flash and v != 1) 15 else v;
         };
     };

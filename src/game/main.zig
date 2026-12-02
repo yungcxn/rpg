@@ -32,9 +32,12 @@ const Options = struct {
     capture: bool = false,
     // start paused: a control script begins at tick 0, not wherever its first line landed
     paused: bool = false,
+    // a test window (ctl --float): shown without taking focus, on the leftmost monitor
+    quiet_window: bool = false,
 };
 const usage = "usage: rpg [--ctl <socket path>] [--title <window title>] [--width <px>] " ++
-    "[--height <px>] [--record <scenario path>] [--headless] [--bless] [--capture] [--paused]";
+    "[--height <px>] [--record <scenario path>] [--headless] [--bless] [--capture] [--paused] " ++
+    "[--quiet-window]";
 const Write = enum { check, bless, capture };
 const golden_dir = "tests/golden/img";
 const frames_dir = "tests/golden/frames";
@@ -273,6 +276,7 @@ pub fn main(init: std.process.Init) !void {
         .title = try arena.dupeSentinel(u8, opts.title, 0),
         .window = .{ opts.width, opts.height },
         .headless = opts.headless,
+        .quiet_window = opts.quiet_window,
         .sheet = art.sheet,
         .material = art.material,
         .map = map,
