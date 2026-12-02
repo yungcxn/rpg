@@ -6,10 +6,12 @@ VK_EXT_headless_surface, std.testing.fuzz. Everything marked (guess) is unchecke
 
 facts found on this machine and in the code:
 
-- motion.txt flake: the open.txt guess is wrong. src/game/main.zig:122 sets draw_t = 1
-  while paused, so no wall time interpolation in scripted runs. Next suspect (guess):
-  the probe reads a frame racing frames in flight (per frame slots vk/util.zig:215, one
-  shared shadow map): a gpu sync hazard. Test: one run with sync validation.
+- motion.txt flake (solved 2026-12-02): no gpu sync hazard (sync validation active, the
+  layer log shows validate_sync on: VK_KHRONOS_VALIDATION_REPORT_FLAGS / DEBUG_ACTION /
+  LOG_FILENAME). The script's pause landed after 0-3 ticks, so the first standing probe
+  sometimes caught a small robot's walk cycle, which brings pixels back like a flicker.
+  Fix: rpg --paused (ctl --launch passes it, a script starts at tick 0) made it fail
+  every run; the standing spot moved to 38,34 with no creature in view.
 - lavapipe (mesa 26.0.5, llvmpipe) is installed: /usr/share/vulkan/icd.d/lvp_icd.json,
   VK_DRIVER_FILES=<that> vulkaninfo lists VK_EXT_headless_surface: render with no
   window, no gpu, no focus, no new package.
@@ -47,8 +49,7 @@ graphics
 - frame capture replay (dolphin fifoci style): serialize the render input (sprites,
   lights, cam, fx) and replay it renderer only, so sim and renderer goldens break apart.
   M, after the goldens.
-- sync validation run on motion.txt now; gpu-av opt-in, never with core checks
-  (vulkan-validationlayers docs/syncval_usage.md, docs/gpu_validation.md). S.
+- gpu-av opt-in, never with core checks (vulkan-validationlayers docs/gpu_validation.md).
 - shader math on the cpu like sun.zig / wind.zig: the light pass shading, gbuf / normal
   pack round trips. S-M.
 - perceptual diff (nvidia flip, bsd-3, c++ or pip): optional dev tool only if exact
@@ -94,4 +95,4 @@ ranked (research's pick):
 2. offline audio render with feature checks. S then M. Replaces the open loudness item.
 3. record command + snapshots + hash traces + determinism test. S.
 4. fuzz targets + wider invariants. S-M. Needs a one time check that fuzz compiles.
-5. sync validation on motion.txt, then sheet lint and grade ratchet. S each.
+5. grade ratchet (sync validation and sheet lint done 2026-12-02). S.

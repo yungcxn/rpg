@@ -30,7 +30,7 @@ const lavapipe_icd = "/usr/share/vulkan/icd.d/lvp_icd.json";
 // lavapipe threads per run: parallel runs stay light (no stress loads on this machine)
 const lavapipe_threads = "2";
 const headless_args = [_][]const u8{ "--headless", "--width", "320", "--height", "180" };
-const validation_marks = [_][]const u8{ "VUID", "spirv-val" };
+const validation_marks = [_][]const u8{ "VUID", "SYNC-HAZARD", "spirv-val" };
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -131,7 +131,8 @@ fn launch(
     // remember who had the focus, to give it back once the window is placed
     if (float_cmd != null) i3_run(io, arena, i3_mark);
     var argv: std.ArrayList([]const u8) = .empty;
-    try argv.appendSlice(arena, &.{ game_exe, "--ctl", sock, "--title", test_title });
+    // paused from the start: a script's ticks never depend on when its first line arrives
+    try argv.appendSlice(arena, &.{ game_exe, "--ctl", sock, "--title", test_title, "--paused" });
     try argv.appendSlice(arena, game_args);
     var child = try std.process.spawn(io, .{
         .argv = argv.items,

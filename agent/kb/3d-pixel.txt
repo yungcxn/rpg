@@ -38,6 +38,10 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   (red edges from the front). a closed ball replaces the shell while tumbling (an open
   shell seen edge on breaks into fragments).
 - squash: a squash bone scales the chibi head to 0.5 in a tuck so it tucks into the ball.
+- ("loc", x, y, z) keys are in the character's axes (z up) since 2026-12-02: a pose bone's
+  location is in the bone's own axes (the root points up, so its local z was world depth);
+  export.py turns keys by the bone's rest orientation. Before, every bob, crouch and lift
+  moved the body in depth (a quarter on screen from the front, a slide from the side).
 - faces: at 10 px a face is an icon; a 3d head read as a mask or a visor in every try.
   the drawn heads per facing are pasted at the neck mark (px raster ... paste), the
   roll keeps the 3d head while tumbling (marks only on frames that hide the 3d hair).

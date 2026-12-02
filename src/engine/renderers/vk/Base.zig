@@ -509,9 +509,10 @@ const debug = struct {
         pCallbackData: [*c]const c.VkDebugUtilsMessengerCallbackDataEXT,
         pUserData: ?*anyopaque,
     ) callconv(.c) c.VkBool32 {
-        // avoid unused param warnings
         _ = .{ message_severity, message_type, pUserData };
-        std.log.debug("[VALIDATE] {s}", .{pCallbackData.*.pMessage});
+        // the id name (a VUID or SYNC-HAZARD-*) first: ctl counts validation lines by it
+        const id: [*:0]const u8 = pCallbackData.*.pMessageIdName orelse "";
+        std.log.debug("[VALIDATE] {s} {s}", .{ id, pCallbackData.*.pMessage });
         return c.VK_FALSE;
     }
 };
