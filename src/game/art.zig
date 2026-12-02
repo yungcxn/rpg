@@ -540,8 +540,6 @@ pub const robot = struct {
         return glowing(cell(tx, 29));
     }
 };
-// a spark off the blade on stone, shining in the dark
-pub const spark = glowing(cell(4, 42));
 // robot innards flying off a hit: a glossy oil drop, a piece of blue shell
 pub const oil = cell(14, 42);
 pub const scrap = cell(15, 42);

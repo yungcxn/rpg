@@ -102,3 +102,4 @@
 2026-12-02-34 lanes: merge tool for parallel worktree agents, no debt notes in lanes
 2026-12-02-35 roll: three candidate dodges on a review page, wolf idle slower
 2026-12-02-36 roll: the dive roll in the game, tuck ball gone
+2026-12-02-37 particles: one pool, 19 kinds per material and event, rain splashes on the world

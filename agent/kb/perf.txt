@@ -63,3 +63,15 @@ edges, lock samples one). 1280x720 normal scene: 0.05-0.12 ms.
   unchanged. the shadow map grew to 820x308 (max_lift 80, margin 200)
 - cheaper if it matters: run the light pass per art pixel instead of per screen pixel
   (a 4x4 block of screen pixels shares one art pixel at this scale)
+
+2026-12-02 particles (src/game/particles.zig), packed state (kb/design.txt constraints):
+
+- pool: struct of arrays, 160 slots of 16 bytes (x, y, height u16 in 1/32 px; velocities
+  i16 in 1/256 px a tick; age, life, kind, vary u8), 2568 bytes with count and rng; no
+  allocation, compacted in order (stable, deterministic)
+- step: integer only, a comptime motion table per kind (gravity, drag, bounce, grip in
+  /256); 160 particles are about 5k integer ops, low single microseconds (estimate, not
+  timed); colors are 4 bit palette steps (packed u8 shape + color per ramp step)
+- draw: one 16x16 flat quad each through the scene's keyed list (max_dynamic 192 + 160);
+  the 16x32 sprite cost (0.85 us gpu each at 1280x720) puts a full pool under 0.1 ms
+  (estimate); typical scenes hold 5-40

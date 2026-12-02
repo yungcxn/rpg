@@ -201,6 +201,11 @@ fn chance(tick: u32, salt: u32, every_seconds: u32) bool {
     return mix(tick, salt) % (every_seconds * ticks_per_second) == 0;
 }
 
+// the snapped cable's frayed end crackles this tick (the game throws its sparks then too)
+pub fn cable_spark(tick: u32) bool {
+    return chance(tick, 4, spark_every);
+}
+
 // the cicada call starting this tick, if any: higurashi at dawn and dusk, min-min or the
 // sizzling abura through the warm day, none at night
 fn cicada(tick: u32, hour: f32) ?sfx.Sfx {
@@ -343,7 +348,7 @@ pub fn sounds(w: Where) Heard {
             const g = falloff(@sqrt(d[0] * d[0] + d[1] * d[1]), buzz_heard);
             out.put(.buzz, g, sfx.pan_of(d[0]), 0);
         }
-        if (chance(w.tick, 4, spark_every)) out.add_at(.spark, d, buzz_heard);
+        if (cable_spark(w.tick)) out.add_at(.spark, d, buzz_heard);
     }
     const forest_tiles = w.near[@backingInt(world.Place.forest)];
     const forest: f32 = @floatFromInt(forest_tiles);
