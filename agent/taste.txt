@@ -33,3 +33,4 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-02 no doubled palette try round 1 (in between ramp steps), review 2026-12-02-palette:
   literally no change visible lol; this does not make any sense!; the colors are not
   really growing in variety! i want you to fully widen the spectrum
+2026-12-02 yes dive roll A (review 2026-12-02-roll): right is nice

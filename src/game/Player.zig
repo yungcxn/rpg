@@ -26,8 +26,10 @@ const wolf_dash = 3.2;
 // ticks of the change into the wolf and back (invulnerable while it plays)
 pub const morph_in = 40;
 pub const morph_out = 30;
-pub const roll_ticks: u32 = @as(u32, art.player.roll.get(.down).frames) * roll_frame_ticks;
+pub const roll_ticks: u32 = roll_slots.len * roll_frame_ticks;
 const roll_frame_ticks = 3;
+// the roll's pose per 3 tick slot: the dive and the over the shoulder hold two slots each
+const roll_slots = [_]u8{ 0, 1, 1, 2, 2, 3, 3, 4, 4 };
 // the roll is invulnerable in its middle (dodging through harm)
 const i_frames_from = 3;
 const i_frames_to = 20;
@@ -107,6 +109,8 @@ denied: bool = false,
 swapped: bool = false,
 // a change into or out of the wolf began this tick / finished this tick
 morphing: bool = false,
+// a roll (the wolf: a dash) began this tick: its dust kick (read by the game)
+rolled: bool = false,
 morphed: bool = false,
 
 pub fn init(pos: [2]f32) Player {
@@ -129,6 +133,7 @@ pub fn update(self: *Player, in_raw: Input, solid: *const Solid) void {
     self.denied = false;
     self.swapped = false;
     self.morphing = false;
+    self.rolled = false;
     self.morphed = false;
     if (self.hop > 0) {
         self.hop -= 1;
@@ -300,6 +305,7 @@ fn begin(self: *Player, in: Input, m: ?Move, solid: *const Solid) bool {
     self.buffered = .none;
     const c = chosen orelse {
         self.set_mode(.roll);
+        self.rolled = true;
         const dir = direction(in.x, in.y, self.dir);
         const speed: f32 = if (self.wolf) wolf_dash else roll_speed;
         self.roll_vel = .{ dir[0] * speed, dir[1] * speed };
@@ -509,7 +515,9 @@ pub fn frame(self: *const Player) u32 {
         .idle => if (self.wolf) wolf_idle_frame_ticks else idle_frame_ticks,
         .walk => walk_frame_ticks,
         .run => run_frame_ticks,
-        .roll => if (self.wolf) roll_ticks / art.wolf.dash_frames else roll_frame_ticks,
+        .roll => if (self.wolf) roll_ticks / art.wolf.dash_frames else {
+            return roll_slots[@min(self.mode_ticks / roll_frame_ticks, roll_slots.len - 1)];
+        },
         .attack => return if (self.wolf) self.wolf_frame() else swing_body[self.swing_phase()],
         .morph => {
             // the change plays forward into the wolf, backward out of it
@@ -619,6 +627,23 @@ test "roll runs its full animation, then idles" {
     try t.expectEqual(Mode.idle, p.mode);
     const rolled: f32 = @as(f32, @floatFromInt(roll_ticks)) * roll_speed;
     try t.expectApproxEqAbs(overworld.spawn[1] + rolled, p.pos[1], 0.001);
+}
+
+test "the roll shows each pose of its strip in order and signals its start once" {
+    const t = std.testing;
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .roll }, &overworld.solid);
+    try t.expect(p.rolled);
+    var last: u32 = 0;
+    var seen: u32 = 1;
+    while (p.mode == .roll) : (p.update(.{}, &overworld.solid)) {
+        const f = p.frame();
+        try t.expect(f == last or f == last + 1);
+        if (f != last) seen += 1;
+        last = f;
+        if (p.mode_ticks > 1) try t.expect(!p.rolled);
+    }
+    try t.expectEqual(@as(u32, art.player.roll.get(.down).frames), seen);
 }
 
 test "collision stops at the forest edge" {

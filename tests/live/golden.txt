@@ -107,3 +107,12 @@ step 30
 tap heavy
 step 16
 golden wolf_pounce_down
+step 30
+# the dive roll facing right, mid dive (agent/blender/player.py roll), the traveler again
+tap morph
+step 60
+tap right
+step 1
+tap roll
+step 5
+golden roll_right

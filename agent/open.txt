@@ -13,17 +13,18 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   easy to revert: a switch (build option and own asset copies, e.g. assets/wide/), the
   current palette and sheet untouched; shown on a review page beside the current look,
   removed in one step if the user doesn't like it
+- constraints audit (the user 2026-12-02, kb/design.txt constraints are performance): go
+  through the sheet, material, gbuf, light and audio paths: where does data take more bits
+  than the 16 colors or the chip sound need (gbuf formats, material 16 bit, i16 at 32 khz,
+  mixer floats)? Pack it and measure frame time and memory before and after
 - particles (the user 2026-12-02): much more detailed particles and a better particle
   logic (life, motion, layering, per material and event); love in the detail is a
   design maxim of the game (kb/design.txt)
 - art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
-- roll pick (the user 2026-12-02: "the roll is extremely ugly"): three candidates wait on
-  ~/Documents/rpg-review/2026-12-02-roll (A dive roll, B dash and skid, C tight tuck;
-  player.py roll_a/b/c, agent/art/player/roll_candidates.txt). Once picked: rasterize it
-  into rows 19-20 / 94-95, art.player.roll to it, a per slot frame table in Player.frame
-  (the 3 tick slots in the spec header), grades and clipped.txt, the old roll cells and
-  player.py roll go; B wants a dust kick from the particles (a roll start event)
+- roll dust (2026-12-02): the dive roll's dust kick from the particles lane, on
+  Player.rolled (its first tick); Game.zig still finds the start by was_rolling: use the
+  flag there when the dust goes in (one check, not two)
 - player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso); the
   thrusts (2026-12-02 stab pass) still have a weak wind back
   (right frame 0 near idle), a small down travel (the overlay cell) and speed lines the
@@ -33,9 +34,8 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
 - sprites cut by their cell (the user 2026-12-02: "the outlines are often times bugged
   out"): tests/grades.zig clip ratchet, tests/golden/clipped.txt at 0 (player: wide 3,
   log 2026-12-02-32; wolf and robot walk: cell crop, log 2026-12-02-33). Left: the
-  roll's boot under the feet line in frames 2-3 (gone with the roll pick: the candidates
-  stay above it), the robot's other shots 1-2 px past
-  16 px and not in the ratchet (kb/3d-pixel.txt the robot): grade them too, then fix
+  robot's other shots 1-2 px past 16 px and not in the ratchet (kb/3d-pixel.txt the
+  robot): grade them too, then fix
 - player and wolf fixes wait on the user's look: ~/Documents/rpg-review/2026-12-02-fixes;
   the wolf pounce up crouch and landing grade 86 from the fresh export (lumpy outline):
   retune the pose if the user minds

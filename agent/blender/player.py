@@ -14,14 +14,12 @@ def mirror(p):
 
 BONES = [
     ("root", None, (0, 0, 0), (0, 0, 1)),
-    # the body turns and rolls about its middle (a tuck ball's center)
+    # the body turns and rolls about its middle
     ("pivot", "root", (0, 0, 4.6), (0, 0, 5.6)),
     ("hips", "pivot", (0, 0, 2.6), (0, 0, 4.0)),
     ("spine", "hips", (0, 0, 4.0), (0, 0, 9.4)),
     ("neck", "spine", (0, 0, 9.4), (0, 0, 10.4)),
-    # scales the head (squash), apart from the neck's turn
-    ("squash", "neck", (0, 0, 10.4), (0, 0, 11.0)),
-    ("head", "squash", (0, 0, 10.4), (0, 0, 16.0)),
+    ("head", "neck", (0, 0, 10.4), (0, 0, 16.0)),
     ("cape", "spine", (0, 0.8, 9.4), (0, 1.4, 5.6)),
     ("cape_low", "cape", (0, 1.4, 5.6), (0, 1.8, 2.4)),
 ]
@@ -78,10 +76,6 @@ part("cape_back", "cape", "halfcone", (6.6, 3.0, 3.4), (0, 0.4, 6.2), "cape", sh
 part("cape_hem", "cape_low", "halfcone", (6.9, 3.2, 1.2), (0, 0.6, 2.7), "cape", shade=CAPE)
 part("mantle", "spine", "sphere", (4.5, 2.4, 1.4), (0, 0.8, 9.3), "cape", shade=CAPE)
 part("hood", "neck", "sphere", (3.6, 2.0, 1.7), (0, 2.4, 10.5), "cape", shade=CAPE)
-# while tumbling the cape wraps the tuck into a ball (an open shell breaks up edge on)
-part("cape_ball", "pivot", "sphere", (4.5, 4.5, 4.5), (0, 0, 4.6), "cape")
-# the tight tuck (roll_c): the cape bundled at the back of the neck, under the drawn head
-part("cape_wrap", "spine", "sphere", (3.8, 3.8, 3.8), (0, 1.4, 7.8), "cape", shade=CAPE)
 # head, hair: a cap, the back, sideburns, spiky tufts
 part("head", "head", "sphere", (4.5, 4.1, 4.3), (0, 0, 14.4), "skin")
 part("hair", "head", "sphere", (4.9, 4.4, 2.9), (0, 0.7, 17.5), "hair", shade=HAIR)
@@ -119,7 +113,6 @@ REST = {
     b: (0, 0, 0) for b, *_ in BONES
 }
 REST["root"] = ("loc", 0, 0, 0)
-REST["squash"] = ("scale", 1.0)
 
 
 def pose(**bones):
@@ -144,10 +137,6 @@ BACK_DOWN = 12000
 BACK_UP = 13000
 THRUST_DOWN = 14000
 THRUST_UP = 15000
-# roll candidates (review 2026-12-02-roll): a shoulder dive roll, a low dash, a tight tuck
-ROLL_A = 16000
-ROLL_B = 17000
-ROLL_C = 18000
 
 walk_cycle = 48
 step = walk_cycle // 2
@@ -176,28 +165,6 @@ def walk_pose(t, lead):
         },
         cape=(phases["cape"], 0, 0),
         cape_low=(phases["cape"] * 0.6, 0, 0),
-    )
-
-
-# back: root shift back (+) or forward (-) against the head's turn about the ball
-def tuck(spin, lift, back=0):
-    return pose(
-        root=("loc", 0, back, lift),
-        pivot=(spin, 0, 0),
-        spine=(55, 0, 0),
-        # squash: the big head shrinks into the ball while it tumbles
-        squash=("scale", 0.5),
-        head=(70, 0, 0),
-        thigh_L=(-120, 0, 0),
-        thigh_R=(-120, 0, 0),
-        shin_L=(130, 0, 0),
-        shin_R=(130, 0, 0),
-        upperarm_L=(-70, 0, -10),
-        upperarm_R=(-70, 0, 10),
-        forearm_L=(-60, 0, 0),
-        forearm_R=(-60, 0, 0),
-        cape=(-30, 0, 0),
-        cape_low=(-30, 0, 0),
     )
 
 
@@ -275,79 +242,32 @@ ACTIONS = {
         (WALK + 40, walk_pose(2, "R")),
         (WALK + 48, walk_pose(0, "L")),
     ],
-    # a tuck ball: crouch, curl and roll a full turn over 27 ticks, open up
+    # the dive roll (the user 2026-12-02, review 2026-12-02-roll): a launch crouch, a long
+    # dive head first with the arms reaching, over the shoulder upside down, a deep
+    # landing crouch, rising; the game holds the poses 0 1 1 2 2 3 3 4 4 (Player.roll_slots)
     "roll": [
-        (ROLL, pose(root=("loc", 0, 0, -0.8), spine=(25, 0, 0), thigh_L=(-40, 0, 0),
-                    thigh_R=(-40, 0, 0), shin_L=(70, 0, 0), shin_R=(70, 0, 0),
-                    upperarm_L=(-30, 0, 0), upperarm_R=(-30, 0, 0))),
-        (ROLL + 3, tuck(30, 1.2)),
-        (ROLL + 9, tuck(140, 2.0)),
-        (ROLL + 15, tuck(240, 1.8)),
-        (ROLL + 21, tuck(330, 1.2)),
-        (ROLL + 24, pose(pivot=(360, 0, 0), root=("loc", 0, 0, -0.6), spine=(20, 0, 0),
-                         thigh_L=(-30, 0, 0), thigh_R=(-30, 0, 0), shin_L=(50, 0, 0),
-                         shin_R=(50, 0, 0))),
-        (ROLL + 27, pose(pivot=(360, 0, 0))),
-    ],
-    # candidate a: launch crouch, a long dive head first with the arms reaching, over the
-    # shoulder upside down, a deep landing crouch, rising
-    "roll_a": [
-        (ROLL_A, pose(root=("loc", 0, 0, -0.2), spine=(30, 0, 0), thigh_L=(-50, 0, 0),
-                      shin_L=(70, 0, 0), thigh_R=(-20, 0, 0), shin_R=(60, 0, 0),
-                      upperarm_L=(-40, 0, 0), upperarm_R=(-40, 0, 0), forearm_L=(-20, 0, 0),
-                      forearm_R=(-20, 0, 0), cape=(8, 0, 0), cape_low=(0, 0, 0))),
-        (ROLL_A + 3, pose(root=("loc", 0, -1.0, 7.0), pivot=(70, 0, 0), spine=(10, 0, 0),
-                          upperarm_L=(-160, 0, 0), upperarm_R=(-160, 0, 0),
-                          forearm_L=(-10, 0, 0), forearm_R=(-10, 0, 0), thigh_L=(20, 0, 0),
-                          thigh_R=(10, 0, 0), shin_L=(20, 0, 0), shin_R=(30, 0, 0),
-                          cape=(20, 0, 0), cape_low=(15, 0, 0))),
-        (ROLL_A + 9, pose(root=("loc", 0, 0, 7.2), pivot=(200, 0, 0), spine=(55, 0, 0),
-                          thigh_L=(-110, 0, 0), thigh_R=(-110, 0, 0), shin_L=(120, 0, 0),
-                          shin_R=(120, 0, 0), upperarm_L=(-70, 0, -10),
-                          upperarm_R=(-70, 0, 10), forearm_L=(-60, 0, 0),
-                          forearm_R=(-60, 0, 0), cape=(-20, 0, 0), cape_low=(-20, 0, 0))),
-        (ROLL_A + 15, pose(root=("loc", 0, 0, -1.0), pivot=(330, 0, 0), spine=(40, 0, 0),
-                           thigh_L=(-80, 0, 0), thigh_R=(-60, 0, 0), shin_L=(100, 0, 0),
-                           shin_R=(110, 0, 0), upperarm_L=(-30, 0, -20),
-                           upperarm_R=(-30, 0, 20), cape=(30, 0, 0), cape_low=(20, 0, 0))),
-        (ROLL_A + 21, pose(root=("loc", 0, 0, -0.6), spine=(15, 0, 0), thigh_L=(-30, 0, 0),
-                           thigh_R=(-20, 0, 0), shin_L=(45, 0, 0), shin_R=(40, 0, 0),
-                           upperarm_L=(-10, 0, -10), upperarm_R=(-10, 0, 10),
-                           cape=(6, 0, 0), cape_low=(0, 0, 0))),
-    ],
-    # candidate b: push off, a low dash leaning in with the cape streaming, a skid on the
-    # front heel, recover; upright all the way (the drawn head on every frame)
-    "roll_b": [
-        (ROLL_B, pose(root=("loc", 0, 0, -0.3), spine=(35, 0, 0), thigh_L=(-40, 0, 0),
-                      shin_L=(60, 0, 0), thigh_R=(30, 0, 0), shin_R=(40, 0, 0),
-                      upperarm_L=(20, 0, -10), upperarm_R=(20, 0, 10), cape=(20, 0, 0),
-                      cape_low=(10, 0, 0))),
-        (ROLL_B + 3, pose(root=("loc", 0, -1.0, -0.6), spine=(60, 0, 0), thigh_L=(-70, 0, 0),
-                          shin_L=(80, 0, 0), thigh_R=(75, 0, 0), shin_R=(10, 0, 0),
-                          upperarm_L=(45, 0, -20), upperarm_R=(45, 0, 20),
-                          forearm_L=(-20, 0, 0), forearm_R=(-20, 0, 0), cape=(25, 0, 0),
-                          cape_low=(25, 0, 0))),
-        (ROLL_B + 12, pose(root=("loc", 0, 0, -0.4), spine=(-20, 0, 0), thigh_L=(-70, 0, 0),
-                           shin_L=(0, 0, 0), thigh_R=(0, 0, 0), shin_R=(100, 0, 0),
-                           upperarm_L=(-50, 0, -20), upperarm_R=(-30, 0, 20),
-                           forearm_L=(-30, 0, 0), forearm_R=(-30, 0, 0), cape=(-20, 0, 0),
-                           cape_low=(-15, 0, 0))),
-        (ROLL_B + 21, pose(root=("loc", 0, 0, -0.3), spine=(12, 0, 0), thigh_L=(-20, 0, 0),
-                           thigh_R=(10, 0, 0), shin_L=(30, 0, 0), shin_R=(30, 0, 0),
-                           upperarm_L=(-10, 0, 0), upperarm_R=(-10, 0, 0), cape=(12, 0, 0),
-                           cape_low=(8, 0, 0))),
-    ],
-    # candidate c: a crouch, three quarter turns of a tight tuck, a crouch rising
-    "roll_c": [
-        (ROLL_C, pose(root=("loc", 0, 0, -0.7), spine=(35, 0, 0), thigh_L=(-50, 0, 0),
-                      thigh_R=(-50, 0, 0), shin_L=(80, 0, 0), shin_R=(80, 0, 0),
-                      upperarm_L=(-40, 0, 0), upperarm_R=(-40, 0, 0), cape=(10, 0, 0))),
-        (ROLL_C + 3, tuck(90, 6.0, 1.25)),
-        (ROLL_C + 9, tuck(180, 8.0, -2.2)),
-        (ROLL_C + 15, tuck(270, 0.6, -1.25)),
-        (ROLL_C + 21, pose(pivot=(360, 0, 0), root=("loc", 0, 0, -0.8), spine=(25, 0, 0),
-                           thigh_L=(-40, 0, 0), thigh_R=(-40, 0, 0), shin_L=(60, 0, 0),
-                           shin_R=(60, 0, 0), cape=(10, 0, 0))),
+        (ROLL, pose(root=("loc", 0, 0, -0.2), spine=(30, 0, 0), thigh_L=(-50, 0, 0),
+                    shin_L=(70, 0, 0), thigh_R=(-20, 0, 0), shin_R=(60, 0, 0),
+                    upperarm_L=(-40, 0, 0), upperarm_R=(-40, 0, 0), forearm_L=(-20, 0, 0),
+                    forearm_R=(-20, 0, 0), cape=(8, 0, 0), cape_low=(0, 0, 0))),
+        (ROLL + 3, pose(root=("loc", 0, -1.0, 7.0), pivot=(70, 0, 0), spine=(10, 0, 0),
+                        upperarm_L=(-160, 0, 0), upperarm_R=(-160, 0, 0),
+                        forearm_L=(-10, 0, 0), forearm_R=(-10, 0, 0), thigh_L=(20, 0, 0),
+                        thigh_R=(10, 0, 0), shin_L=(20, 0, 0), shin_R=(30, 0, 0),
+                        cape=(20, 0, 0), cape_low=(15, 0, 0))),
+        (ROLL + 9, pose(root=("loc", 0, 0, 7.2), pivot=(200, 0, 0), spine=(55, 0, 0),
+                        thigh_L=(-110, 0, 0), thigh_R=(-110, 0, 0), shin_L=(120, 0, 0),
+                        shin_R=(120, 0, 0), upperarm_L=(-70, 0, -10),
+                        upperarm_R=(-70, 0, 10), forearm_L=(-60, 0, 0),
+                        forearm_R=(-60, 0, 0), cape=(-20, 0, 0), cape_low=(-20, 0, 0))),
+        (ROLL + 15, pose(root=("loc", 0, 0, -1.0), pivot=(330, 0, 0), spine=(40, 0, 0),
+                         thigh_L=(-80, 0, 0), thigh_R=(-60, 0, 0), shin_L=(100, 0, 0),
+                         shin_R=(110, 0, 0), upperarm_L=(-30, 0, -20),
+                         upperarm_R=(-30, 0, 20), cape=(30, 0, 0), cape_low=(20, 0, 0))),
+        (ROLL + 21, pose(root=("loc", 0, 0, -0.6), spine=(15, 0, 0), thigh_L=(-30, 0, 0),
+                         thigh_R=(-20, 0, 0), shin_L=(45, 0, 0), shin_R=(40, 0, 0),
+                         upperarm_L=(-10, 0, -10), upperarm_R=(-10, 0, 10),
+                         cape=(6, 0, 0), cape_low=(0, 0, 0))),
     ],
     # the right hand swing: wind up, slash, follow through, recover
     "swing": [
@@ -463,25 +383,15 @@ ACTIONS = {
 
 FACINGS = ["down", "up", "right", "left"]
 # the head is a drawn sprite per facing (agent/art/player/head_*.txt) pasted at the neck
-# mark: at 10 px a face is an icon 3d cannot draw; the roll keeps the 3d head (it turns)
-HEAD = [n for n, b, *_ in PARTS if b == "head"] + ["cape_ball", "cape_wrap"]
-# tumbling shows a red ball with hair spikes and boots turning in it; the rest is inside
-TUMBLE_SHOWS = ("cape_ball", "hair", "hair_back", "spike", "sideburn", "boot", "leg")
-TUMBLE = [n for n, *_ in PARTS if not n.startswith(TUMBLE_SHOWS)]
-# the tight tuck (roll_c): the drawn head turned on, the cape a ball, limbs as they are
-BALL = [n for n in HEAD if n != "cape_wrap"] + ["cape_back", "cape_hem", "mantle", "hood"]
+# mark: at 10 px a face is an icon 3d cannot draw; the roll turns it in quarter steps
+# (agent/art/player/sheet.txt paste turn)
+HEAD = [n for n, b, *_ in PARTS if b == "head"]
 SHOTS = []
 for f in FACINGS:
     SHOTS.append((f"idle_{f}", "idle", f, [IDLE, IDLE + 40], HEAD))
     SHOTS.append((f"walk_{f}", "walk", f, [WALK + 8 * i for i in range(6)], HEAD))
-    # upright at both ends: the drawn head (pasted); tumbling: the 3d head turns with it
-    roll_hidden = [HEAD] + [TUMBLE] * 7 + [HEAD]
-    SHOTS.append((f"roll_{f}", "roll", f, [ROLL + 3 * i for i in range(9)], roll_hidden))
+    SHOTS.append((f"roll_{f}", "roll", f, [t for t, _ in ACTIONS["roll"]], HEAD))
     SHOTS.append((f"hurt_{f}", "hurt", f, [HURT], HEAD))
-    for c in "abc":
-        keys = [t for t, _ in ACTIONS[f"roll_{c}"]]
-        hidden = [HEAD, BALL, BALL, BALL, HEAD] if c == "c" else HEAD
-        SHOTS.append((f"roll_{c}_{f}", f"roll_{c}", f, keys, hidden))
     for arc in ("swing", "back", "chop", "thrust"):
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
