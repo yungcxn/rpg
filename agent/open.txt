@@ -1,11 +1,9 @@
 open: the agent's backlog, top first; the agent works it top down (playbooks/next.txt).
 One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. Debt: debt.txt.
 
-- lean 4 (playbooks/verify.txt tier 2): waits on the user's install (elan, the download was
-  denied to the agent): ! curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s --
-  -y --default-toolchain stable --no-modify-path ; then proofs/ (lake, core only), first
-  model dialogue.wrap (rows fit, words whole and in order, greedy), vectors replayed in
-  zig, lake build in the gate
+- lean next (verify.txt tier 2): integer logic with unbounded inputs: the sheet packing
+  (px free / grow: no overlap), the raster coverage rule (agent/tools/raster.zig), the
+  mixer voice clipping bound (fixed point parts)
 - explorer next: robots (tests/explore.zig pattern), Game level stamina / mana bars
 - finish the fuzz + invariants work in the tree (sim.zig, tests/root.zig, tests/verify.zig,
   tools/png.zig): gates green 2026-12-02, no log entry yet; std.testing.fuzz runs

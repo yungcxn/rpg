@@ -17,6 +17,9 @@ const always = [_][]const u8{
     "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
 };
 const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/golden.txt";
+// lean proofs (playbooks/verify.txt): the build checks them, the model's vectors must match
+const lake = "~/.elan/bin/lake -d proofs build";
+const vectors = "proofs/.lake/build/bin/vectors check tests/vectors";
 const gpu_live = [_][]const u8{
     "look", "light_fx", "day_fx", "motion", "weather", "sword", "robot",
 };
@@ -52,8 +55,11 @@ pub fn main(init: std.process.Init) !void {
             standalone(io, arena, root, p))
             try cmds.append(arena, try std.fmt.allocPrint(arena, "zig test {s}", .{p}));
     }
+    const proofs = if (root.statFile(io, "proofs/lakefile.toml", .{})) |_| true else |_| false;
+    if (proofs) try cmds.append(arena, lake);
     const parallel = cmds.items.len;
-    // the live runs start the binary the build step writes: after it, never alongside
+    // after the builds, never alongside: the vectors exe and the binary the live runs start
+    if (proofs) try cmds.append(arena, vectors);
     if (live) try cmds.append(arena, golden);
     if (gpu) for (gpu_live) |name| try cmds.append(arena, try std.fmt.allocPrint(
         arena,
@@ -61,6 +67,11 @@ pub fn main(init: std.process.Init) !void {
         .{name},
     ));
 
+    // ~/ is $HOME/ (the lean toolchain is not on PATH)
+    if (init.environ_map.get("HOME")) |h| for (cmds.items) |*c| {
+        const dir = try std.fmt.allocPrint(arena, "{s}/", .{h});
+        c.* = try std.mem.replaceOwned(u8, arena, c.*, "~/", dir);
+    };
     const steps = try arena.alloc(Step, cmds.items.len);
     var threads = try arena.alloc(std.Thread, cmds.items.len);
     for (cmds.items, steps, 0..) |c, *s, i| {

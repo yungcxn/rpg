@@ -18,7 +18,9 @@ layout (the code says the rest; module headers say what each file does):
 - assets/: sheet.png, normals.png, elevation.png; tools/sheet.zig bakes them at build.
 - tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
   golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),
-  scenarios/*.txt, live/*.txt (frame checks; golden.txt on lavapipe).
+  vectors.zig (lean model cases replayed), scenarios/*.txt, live/*.txt (frame checks;
+  golden.txt on lavapipe).
+- proofs/: lean 4 models and theorems, Vectors.lean writes tests/vectors/ (verify.txt).
 - goldens: zig build test -Dbless rewrites tests/golden/*.txt; ctl --launch --headless
   --arg --bless @tests/live/golden.txt rewrites the images. Look at the diff first.
 
@@ -27,7 +29,8 @@ analysis is lazy: a test must reference code for it to compile (refAllDecls in t
 
 gates (all green before done): zig run agent/tools/gate.zig
 - runs in parallel: zig build install check test, zig fmt --check, linecap, the tests of
-  changed agent tools; then the headless golden run when src, assets or tests changed.
+  changed agent tools, lake build (proofs/); then the lean vectors check and the
+  headless golden run when src, assets or tests changed.
 - --gpu after render changes: also the seven gpu live tests (look, light_fx, day_fx,
   motion, weather, sword, robot) with --float, one after another. If the gpu is unwell,
   run them with --headless and say so.
@@ -65,6 +68,6 @@ playbooks: next (the self-planning loop, crew), art (every visual, the critic),
 3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (explorer, lean,
 fuzz), ideas, play-test, zig-upgrade.
 
-kb: design (the user's decisions, hard rules), directions, art-plan, art-tools (used and
+kb: lean, design (the user's decisions, hard rules), directions, art-plan, art-tools (used and
 outside tools, critique methods, audio tools), art-grading, pixel-craft, 3d-pixel, mocap,
 inspiration, sfx-design, audio, perf, testing, zig-0.17, zig-spirv.

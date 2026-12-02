@@ -70,3 +70,5 @@
 2026-12-01-2 test setup: replay, offline sound, headless goldens
 2026-12-02-1 debt: slow zig build install check test
 2026-12-02-3 tooling: txt docs, split log, gate, debt, hooks, crew, explorer
+2026-12-02-6 debt: slow zig build test
+2026-12-02-7 lean: proofs project, dialogue wrap proven, vectors replayed
