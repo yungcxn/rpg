@@ -82,3 +82,4 @@
 2026-12-02-15 build: cold zig build install test 27 s to 14 s
 2026-12-02-16 debt: slow zig build test
 2026-12-02-17 player: facing specific down / up attacks, goldens guard them
+2026-12-02-18 tests: robot and light invariants, grade ratchet; local ai models allowed

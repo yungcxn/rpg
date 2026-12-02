@@ -65,6 +65,12 @@ pub const Robots = struct {
         return .{ p[0] + body[0], p[1] + body[1], body[2], body[3] };
     }
 
+    // the footprint that collides with the world
+    pub fn base_of(r: *const Robots, i: usize) [4]f32 {
+        const p = r.pos[i];
+        return .{ p[0] + base[0], p[1] + base[1], base[2], base[3] };
+    }
+
     pub fn middle(r: *const Robots, i: usize) [2]f32 {
         const b = r.body_of(i);
         return .{ b[0] + b[2] / 2, b[1] + b[3] / 2 };
@@ -214,9 +220,7 @@ pub const Robots = struct {
         inline for (0..2) |axis| {
             const before = r.pos[i][axis];
             r.pos[i][axis] += v[axis];
-            const p = r.pos[i];
-            const b = [4]f32{ p[0] + base[0], p[1] + base[1], base[2], base[3] };
-            if (world_mod.first_solid_in(solid, b) != null) r.pos[i][axis] = before;
+            if (world_mod.first_solid_in(solid, r.base_of(i)) != null) r.pos[i][axis] = before;
         }
     }
 };

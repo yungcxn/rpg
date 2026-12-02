@@ -77,6 +77,13 @@ pub fn tile_empty(tx: usize, ty: usize) bool {
     return true;
 }
 
+// the palette index of a sheet pixel, 0 clear
+pub fn pixel(x: usize, y: usize) u8 {
+    const off = 8 + (y * sheet_w_texels + x / 8) * 4;
+    const t = std.mem.readInt(u32, sheet_blob[off..][0..4], .little);
+    return @intCast(t >> @intCast(x % 8 * 4) & 0xf);
+}
+
 pub fn cell(tx: u8, ty: u8) u32 {
     return @bitCast(Cell{ .tx = tx, .ty = ty });
 }

@@ -5,6 +5,9 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   finite (zig comptime), raster and mixer are floats (tier 3), the bars and bag are in
   tests/verify.zig under fuzz. Next candidates arrive with save files, quests, crafting
   counts: model them in lean when they land
+- local ai models and open source generators for art and sound (the user 2026-12-02):
+  research of release grade candidates for the 3070 ti 8 GB, then a proposal (sizes,
+  licenses) and a blind test against the current pipeline on one creature
 - art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
 - player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso), the
@@ -13,8 +16,7 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   (kb/3d-pixel.txt, 2026-12-02)
 - the claw streaks (sheet 20,46) were drawn for the old wolf claws: redraw for the 3d wolf
 - px pose on a real cmu bvh file (kb/mocap.txt)
-- test setup from kb/testing.txt: sound lufs per place; wider invariants (stats, items,
-  sound count); a grade ratchet; frame capture replay
+- test setup from kb/testing.txt: sound lufs per place; frame capture replay
 - meter: creak's pulse pairs (both edges in one 1 ms block, next pair 6 ms off) read as
   clicks; a lookahead or edge pairing would let creak into the click free sfx test
 - later: sprites on plateaus need a height once plateaus are walkable; indoor room echo
