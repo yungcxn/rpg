@@ -81,3 +81,8 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   length marks with a stagger read as claws; marks over the face and marks clipped at
   the overlay edge were the worst reads; a two color fade (pink, purple) grades as specks.
   Up draws behind the body, so the marks go beside the head (upper left).
+- mocap on the player (2026-12-02, kb/mocap.txt): sub pixel body motion (hips turns,
+  small sinks) disappears at 16x32; root moves of a pixel and blade angles carry. The
+  hold shading makes a frame depend on the one before: changing frame 0 changes the
+  next frame's pixels and can move its grade (orphans); retune by small root steps
+  (px grade per strip after every try).

@@ -56,16 +56,21 @@ local models and open source generators: allowed for the overhaul (kb/design.txt
   swing (low whoomp, centroid ~500 hz), grass steps (energy under 40 hz). Candidates:
   clank, sand steps, servo, creak, growl, pickup chime; the user's listen test decides.
   Samples would be a new path beside the synth: the user decides.
-- installed 2026-12-02 (the user ran /tmp/ai_get.sh): ~/Documents/ai/bin/sd (sd.cpp vulkan),
-  ~/Documents/ai/bin/sa3 (sa3.cpp vulkan), ~/Documents/ai/models/{klein,lora,sa3}.
+- installed 2026-12-02 (sd.cpp, sa3.cpp, klein, lora, sa3 small sfx), removed the same day
+  (the user: ai not used regularly goes): ~8.4 GB gone; outputs kept in
+  ~/Documents/ai/results (images, sound listen test). Download scripts: log 2026-12-02-21.
 - tested 2026-12-02 (cpu via agent/tools/ai.zig, klein 4b q8 + pixel lora, 11 images,
   log 2026-12-02-22): no route gives 16x32 sprite pixels. klein edit draws its own off
   grid pixels and ignores poses (a walk came back as 6 copies of one stride); img2img
   0.40-0.45 on our 16x upscaled frames keeps grid and silhouette but loses faces, legs and
   facing; 0.55 and up redraws the figure. Restyling frames: dropped.
-- useful: txt2img + lora front / side / back turnarounds (chibi prompt, 768x512) as a
-  design reference for the blender model; their 32x64 reductions read well as stills (a
-  scale change, the player stays 16x32: kb/design.txt).
+- txt2img + lora front / side / back turnarounds (chibi prompt, 768x512): the user judged
+  them far worse than their own player design (2026-12-02): not a design source.
+- why it fails here (2026-12-02): diffusion paints at 512+ px with fake off grid pixels,
+  16x32 is per pixel design; klein 4b q8 at 4 cpu steps is a small fast model; without a
+  tight reference it gives the internet's average (no lora of the user's art); the prompts
+  were the agent's; no notion of motion. Left: a lora trained on the user's own sprites
+  (gpu, the user's release file), or ai only for painted backgrounds, textures, beds.
 - lock step: oklab nearest needs chroma x1.6 (skin goes snow otherwise), ink if >= 25 % of
   a block, one lightness stretch for all frames; cpu 90-215 s per 768x512 image.
 - disk: core set (klein q4 + encoder + vae + lora, sd.cpp, small sfx, sa3.cpp) ~10 GB;

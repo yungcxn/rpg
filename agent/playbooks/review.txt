@@ -1,0 +1,13 @@
+review: visual choices for the user (kb/design.txt 2026-12-02): a local page, not text.
+
+1. page dir ~/Documents/rpg-review/<date>-<topic>/ (outside the repo): index.html with a
+   questions array (id, title, why, compare figures, options: label, text, rec, imgs),
+   review.css and review.js copied from agent/review/, images in img/ (crops, no 1x
+   thumbnails without a zoom: { src, scale }).
+2. serve: zig run agent/tools/review.zig -- <page dir> (127.0.0.1:47321, background),
+   then firefox --new-tab http://127.0.0.1:47321/ (the user's own browser; the one window
+   that may take focus, the user asked for it).
+3. picks land in <page dir>/answers.txt (q=<id> | choice=<label> | note=...); read them,
+   record (taste.txt / kb/design.txt), stop the server.
+sound pairs work the same way (audio players in options are not
+supported yet: add an audio field to review.js when the first sound review comes).

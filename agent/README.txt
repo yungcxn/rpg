@@ -51,7 +51,10 @@ back once per tree state when code changed and the gate has not passed on it.
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
-- ai: [--gpu] <cmd...>: the only way to run a local ai model (sd.cpp, sa3.cpp in ~/Documents/ai):
+- review: <page dir> [port]: a local page for the user's visual choices (127.0.0.1:47321),
+  picks to <page dir>/answers.txt; pages from agent/review/ (playbooks/review.txt).
+- ai: [--gpu] <cmd...>: the only way to run a local ai model (none installed since
+  2026-12-02: ai not used regularly is removed):
   cpu only (no vulkan driver visible), ram / cpu / time capped, refused while the game,
   blender or a model runs; --gpu only with the user's one shot ~/Documents/ai/GPU_OK (a model run
   crashed the user's gpu, 2026-12-02).

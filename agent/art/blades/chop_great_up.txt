@@ -1,7 +1,7 @@
 # great from chop_up hand marks (`px bladespec`)
 size 48 48
-frame hand 27 27 ang -120 len 14 style great
-frame hand 27 31 ang 173 len 14 style great smear 27 31 18 -120 -187 6
+frame hand 27 27 ang -122 len 14 style great
+frame hand 27 31 ang 173 len 14 style great smear 27 31 18 -122 -187 6
 frame hand 27 31 ang 139 len 14 style great
 frame hand 27 34 ang 105 len 14 style great
-frame hand 28 31 ang -92 len 14 style great
+frame hand 28 32 ang 63 len 14 style great

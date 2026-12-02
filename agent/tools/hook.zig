@@ -1,6 +1,7 @@
 // hook: claude code hooks for this project (.claude/settings.json), run from the root.
 //   start: the status files as context (open, ask, debt, the last log lines)
-//   post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms
+//   post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms;
+//          not while another build, blender or the game runs (an agent's: shared cpu)
 //   stop:  once per tree state, sends the agent back when code changed and the gate did not
 //          pass on it (gate.zig writes the stamp)
 // usage: zig run -O ReleaseFast agent/tools/hook.zig -- start|post|stop < hook json
@@ -50,6 +51,7 @@ pub fn main(init: std.process.Init) !void {
     if (std.mem.eql(u8, args[1], "post")) {
         const ms = input.duration_ms orelse return;
         if (input.tool_input.run_in_background or input.tool_input.command.len == 0) return;
+        if (try sharedCpu(io, arena)) return;
         try debt.check(io, arena, root, input.tool_input.command, ms / 1000);
     } else if (std.mem.eql(u8, args[1], "stop")) {
         if (input.stop_hook_active) return;
@@ -69,6 +71,35 @@ pub fn main(init: std.process.Init) !void {
         );
         std.process.exit(2);
     }
+}
+
+// another build, blender or game still runs (an agent's): a time measured beside it is
+// not the command's own, so it is no debt (2026-12-02: noise lines from parallel agents)
+const heavy = [_][]const u8{ "zig", "blender", "rpg" };
+
+fn sharedCpu(io: Io, gpa: std.mem.Allocator) !bool {
+    const parent = std.os.linux.getppid();
+    var proc = try Io.Dir.openDirAbsolute(io, "/proc", .{ .iterate = true });
+    defer proc.close(io);
+    var it = proc.iterate();
+    while (try it.next(io)) |e| {
+        const pid = std.fmt.parseInt(i32, e.name, 10) catch continue;
+        if (pid == parent) continue;
+        const path = try std.fmt.allocPrint(gpa, "{s}/comm", .{e.name});
+        const comm = proc.readFileAlloc(io, path, gpa, .limited(64)) catch continue;
+        if (isHeavy(std.mem.trimEnd(u8, comm, "\n"))) return true;
+    }
+    return false;
+}
+
+fn isHeavy(name: []const u8) bool {
+    for (heavy) |h| if (std.mem.eql(u8, name, h)) return true;
+    return false;
+}
+
+test "builds, blender and the game share the cpu, the shell does not" {
+    try std.testing.expect(isHeavy("zig") and isHeavy("blender") and isHeavy("rpg"));
+    try std.testing.expect(!isHeavy("bash") and !isHeavy("hook"));
 }
 
 fn codeChanged(io: Io, gpa: std.mem.Allocator) !bool {
