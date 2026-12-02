@@ -53,6 +53,27 @@ step 1
 golden fog
 weather clear
 clock 12
+# swing and backhand facing down and up (facing specific keys, agent/blender/player.py)
+tap down
+step 1
+tap attack
+step 7
+golden arc_swing_down
+step 5
+tap attack
+step 7
+golden arc_back_down
+step 60
+tap up
+step 1
+tap attack
+step 7
+golden arc_swing_up
+step 5
+tap attack
+step 7
+golden arc_back_up
+step 60
 # the werewolf after its change
 tap morph
 step 120

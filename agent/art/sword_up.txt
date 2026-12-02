@@ -1,8 +1,9 @@
-# hands from the 3d player (`px raster ... swing_*` marks, 2026-11-30)
-# rusty sword, up swing (drawn behind the body); put at tile 0,71
+# hands from the 3d player (`px raster ... swing_up` marks, 2026-12-02: swing_up)
+# rusty sword, up swing (drawn behind the body): out at the right shoulder, up over the
+# head, across to the left; put at tile 0,71
 size 48 48
-frame hand 26 27 ang 25
-frame hand 25 29 ang -45 smear 25 29 14 30 -45 5
-frame hand 25 29 ang -100 len 9
-frame hand 24 31 ang -160
-frame hand 27 31 ang 140
+frame hand 30 28 ang 25
+frame hand 28 25 ang -60 smear 28 25 14 25 -60 5
+frame hand 26 24 ang -115
+frame hand 21 32 ang -160
+frame hand 26 31 ang 70 len 10
