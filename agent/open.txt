@@ -25,13 +25,13 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   the up facing hides the hand, swing_down's contact frame jumps from the slash
   (kb/3d-pixel.txt, 2026-12-02)
 - sprites cut by their cell (the user 2026-12-02: "the outlines are often times bugged
-  out"): tests/grades.zig clip ratchet, tests/golden/clipped.txt (wolf idle up, move,
-  swing, pounce, howl; robot walk): fix in the pipeline (wider cells where a pose leaves
-  the cell, kb/3d-pixel.txt poses past the cell), the list to 0. Player done (wide 3);
-  left: the roll's boot under the feet line in frames 2-3 (kb/3d-pixel.txt), the review
-  page ~/Documents/rpg-review/2026-12-02-fixes (player.js) waits on the user
-- wolf (the user 2026-12-02, taste.txt): the old claw swipe back, the new pounce stays,
-  the umber palette for every wolf shot (re-render all, drop slate and ink)
+  out"): tests/grades.zig clip ratchet, tests/golden/clipped.txt at 0 (player: wide 3,
+  log 2026-12-02-32; wolf and robot walk: cell crop, log 2026-12-02-33). Left: the
+  roll's boot under the feet line in frames 2-3, the robot's other shots 1-2 px past
+  16 px and not in the ratchet (kb/3d-pixel.txt the robot): grade them too, then fix
+- player and wolf fixes wait on the user's look: ~/Documents/rpg-review/2026-12-02-fixes;
+  the wolf pounce up crouch and landing grade 86 from the fresh export (lumpy outline):
+  retune the pose if the user minds
 - run strip for the player (the user 2026-12-02, kb/design.txt): 6 frames at 5 ticks per
   facing from the 09_01 guide (lean, long stride, a bob in the air), new sheet cells
 - bed balance (kb/testing.txt, log 2026-12-02-24): night rain -23.9 lufs, 6 lu over every

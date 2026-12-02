@@ -1,11 +1,12 @@
 # the rogue robot as direction c sees it (kb/directions.md): a grazer, an old lawn bot gone
 # wild. a beetle shell (blue, the scrap it sheds is blue) with moss and rust on it, four
 # jointed legs, a lamp eye on a short neck that tells its mood (warm, hot before it
-# strikes, off when stunned), a feeler. 16x16, drawn facing right (the game mirrors it).
+# strikes, off when stunned), a feeler. 16x16 (the walk 48x16, its snout reaches past),
+# drawn facing right (the game mirrors it).
 # units are art px, z up, facing -y. export.py builds it, `px rasterize` puts it.
 
-CELL = (16, 16)
-GROUND = (7.5, 15.0)
+CELL = (48, 16)
+GROUND = (23.5, 15.0)
 TILT = 0.3
 
 BONES = [

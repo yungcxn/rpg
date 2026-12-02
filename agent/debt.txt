@@ -14,5 +14,5 @@ gets a log entry. Fix or accept (the user) and delete the line.
 - flake: tests/live/light_fx.txt failed twice on 2026-12-02 (a step's probe diff=0.00
   where > 5 or > 0.1 was expected), both beside a parallel agent build; reruns green.
   Watch: a frame not yet presented when probed under load?
-- shortcut: three muted wolf palettes in raster.zig (wolf_<role>_<umber|slate|ink>, wolf.py
-  PALETTES) wait on the user's pick; the two not picked go then (log 2026-12-02-29)
+- shortcut: two px raster options for poses past the cell (2026-12-02 merge): wide <tiles>
+  pads the export (player), cell <w> <h> crops a bigger export (wolf, robot); one would do

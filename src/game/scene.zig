@@ -168,6 +168,11 @@ fn robot_sprite(game: *const Game, i: usize) art.Sprite {
         .down => art.robot.wreck,
     });
     c.flip = left;
+    const walking = r.state[i] == .patrol or r.state[i] == .chase;
+    if (walking) {
+        const wide = art.robot.walk_w;
+        return art.sprite(p[0] - (wide - 1) * tile_px / 2, p[1], @bitCast(c), wide, 1);
+    }
     return art.sprite(p[0], p[1], @bitCast(c), 1, 1);
 }
 
@@ -309,7 +314,7 @@ pub fn sprites(
     // after a hit the player blinks
     const shown = game.hurt_cool == 0 or game.hurt_cool / blink_ticks % 2 == 0;
     if (shown) {
-        dyn.add_keyed(game.player.body(me), feet_key);
+        dyn.add_keyed(game.player.drawn(me), feet_key);
         if (sword_sprite(&game.player, me)) |sw| {
             const behind = sword_behind(&game.player);
             dyn.add_keyed(sw, if (behind) feet_key - 0.5 else feet_key + 0.5);

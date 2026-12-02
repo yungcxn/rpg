@@ -90,7 +90,7 @@
 //                                    slides along the grip, then the blade shortens)
 //   rasterize <file.tri> <spec>      render and put many shots: spec lines
 //                                    `<shot> <tx> <ty> [shift <px> <px>] [raster options]`
-//   raster <file.tri> <shot> [flash] [nolines] [wide <tiles>]
+//   raster <file.tri> <shot> [flash] [nolines] [wide <tiles>] [cell <w> <h>]
 //          [paste <mark> <grid> <ax> <ay>]
 //                                    print a shot's frames side by side, rendered from
 //                                    posed triangles (agent/blender/export.py, see
@@ -99,12 +99,16 @@
 //                                    paste: a drawn part (a head) over every frame with
 //                                    the mark, its px ax,ay on it; wide: a cell <tiles>
 //                                    wide, the figure in its middle (a pose past the
-//                                    export's cell keeps its outline)
+//                                    export's cell keeps its outline); cell: frames cut
+//                                    to a smaller cell on the same ground point (a
+//                                    big export), not with wide
 //   elevate <tx> <ty> <w> <h>        derive the terrain elevation of a plateau stamp (see
 //                                    `elevate`) into assets/elevation.png
 // sword overlays are 3x3 tiles with the body cell at this px offset (scene.zig)
 const overlay_x = 16;
 const overlay_y = 8;
+// the feet line in an overlay (scene.zig sword_feet_up above its bottom)
+const overlay_feet = 40;
 // grids: one glyph per pixel, spaces and blank lines are ignored, `#` lines are comments.
 const std = @import("std");
 const png = @import("png");
@@ -1202,10 +1206,10 @@ test "rakespec toward: from the claw tips to the target, bowed toward the middle
     try std.testing.expectApproxEqAbs(@as(f32, 24), a.glint[1], 1e-4);
 }
 
-// a mark in overlay px (`dx` from the body's left, `overlay_y` from its top)
-fn overlay_mark(ms: []const raster.Mark, key: []const u8, dx: f32) !raster.Mark {
+// a mark in overlay px (the body cell's top left at `at` in the overlay)
+fn overlay_mark(ms: []const raster.Mark, key: []const u8, at: [2]f32) !raster.Mark {
     for (ms) |m| if (std.mem.eql(u8, m.key, key))
-        return .{ .key = key, .x = m.x + dx, .y = m.y + overlay_y, .ang = m.ang };
+        return .{ .key = key, .x = m.x + at[0], .y = m.y + at[1], .ang = m.ang };
     return error.NoMark;
 }
 
@@ -1281,7 +1285,8 @@ test "turn takes the short way" {
 }
 
 // a shot rendered from an export (`raster`), options: flash, nolines, wide <tiles> (the
-// cell that many tiles wide, the figure in its middle), paste <mark> <grid> <ax> <ay> (a
+// cell that many tiles wide, the figure in its middle), cell <w> <h> (frames cut to a
+// smaller cell on the same ground point; not with wide), paste <mark> <grid> <ax> <ay> (a
 // drawn part on every frame with the mark)
 fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const u8) !struct {
     shot: raster.Shot,
@@ -1290,6 +1295,7 @@ fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const
     const shot = try raster.parse(c.arena, text, name);
     var opt: raster.Options = .{};
     var paste: ?struct { mark: []const u8, g: Grid, ax: f32, ay: f32 } = null;
+    var crop: ?[2]usize = null;
     var i: usize = 0;
     while (i < args.len) : (i += 1) {
         if (std.mem.eql(u8, args[i], "flash")) opt.flash = true;
@@ -1300,6 +1306,11 @@ fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const
             if (px_wide < shot.w or (px_wide - shot.w) % 2 != 0) return error.BadWide;
             opt.pad = (px_wide - shot.w) / 2;
             i += 1;
+        }
+        if (std.mem.eql(u8, args[i], "cell")) {
+            if (i + 2 >= args.len) return error.BadCell;
+            crop = .{ try num(args[i + 1]), try num(args[i + 2]) };
+            i += 2;
         }
         if (std.mem.eql(u8, args[i], "paste")) {
             if (i + 4 >= args.len) return error.BadPaste;
@@ -1329,7 +1340,36 @@ fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const
             px[at] = if (opt.flash and v != 1) 15 else v;
         };
     };
-    return .{ .shot = shot, .grid = .{ .w = row, .h = shot.h, .px = px } };
+    const full: Grid = .{ .w = row, .h = shot.h, .px = px };
+    if (crop != null and opt.pad != 0) return error.BadCell;
+    const grid = if (crop) |cr| try cell_crop(c.arena, full, shot, cr) else full;
+    return .{ .shot = shot, .grid = grid };
+}
+
+// each frame cut to a w x h cell around the same ground point: centered across, bottom
+// aligned (an export with a big cell feeds smaller sprite cells)
+fn cell_crop(gpa: std.mem.Allocator, g: Grid, shot: raster.Shot, cr: [2]usize) !Grid {
+    if (cr[0] > shot.w or cr[1] > shot.h or (shot.w - cr[0]) % 2 != 0) return error.BadCell;
+    const frames = shot.tris.len;
+    const x0 = (shot.w - cr[0]) / 2;
+    const y0 = shot.h - cr[1];
+    const w = cr[0] * frames;
+    const out: Grid = .{ .w = w, .h = cr[1], .px = try gpa.alloc(u8, w * cr[1]) };
+    for (0..frames) |f| for (0..cr[1]) |y| for (0..cr[0]) |x| {
+        out.px[y * out.w + f * cr[0] + x] = g.at(f * shot.w + x0 + x, y0 + y);
+    };
+    return out;
+}
+
+test "cell crop: centered across, bottom aligned, per frame" {
+    const gpa = std.testing.allocator;
+    var px: [2 * 4 * 3]u8 = undefined;
+    for (&px, 0..) |*p, i| p.* = @intCast(i);
+    var tris: [2][]raster.Tri = .{ &.{}, &.{} };
+    const shot: raster.Shot = .{ .w = 4, .h = 3, .tris = &tris, .marks = &.{} };
+    const g = try cell_crop(gpa, .{ .w = 8, .h = 3, .px = &px }, shot, .{ 2, 2 });
+    defer gpa.free(g.px);
+    try std.testing.expectEqualSlices(u8, &.{ 9, 10, 13, 14, 17, 18, 21, 22 }, g.px);
 }
 
 pub fn main(init: std.process.Init) !void {
@@ -1572,15 +1612,16 @@ pub fn main(init: std.process.Init) !void {
         const line = lunge or (a.len > 6 and std.mem.eql(u8, a[4], "along"));
         const target: f32 = if (line) @floatCast(try float(a[5])) else 0;
         const paws = a[if (line) 6 else 4..];
-        // marks are in body px: the body sits centered in the overlay, overlay_y down
-        const ox: f32 = @floatFromInt((overlay_px - shot.w) / 2);
+        // marks are in body px: the body cell sits centered in the overlay, on its feet
+        const ox = (@as(f32, overlay_px) - @as(f32, @floatFromInt(shot.w))) / 2;
+        const oy = @as(f32, overlay_feet) - @as(f32, @floatFromInt(shot.h));
         const arcs = try arena.alloc(RakeArc, paws.len);
         for (paws, arcs) |paw, *arc| {
             if (!std.mem.startsWith(u8, paw, "paw")) return usage(out);
             const shoulder = try std.mem.concat(arena, u8, &.{ "shoulder", paw[3..] });
-            const w = try overlay_mark(shot.marks[1], paw, ox);
-            const n = try overlay_mark(shot.marks[2], paw, ox);
-            const s = try overlay_mark(shot.marks[1], shoulder, ox);
+            const w = try overlay_mark(shot.marks[1], paw, .{ ox, oy });
+            const n = try overlay_mark(shot.marks[2], paw, .{ ox, oy });
+            const s = try overlay_mark(shot.marks[1], shoulder, .{ ox, oy });
             const p: Paw = .{
                 .wrist = .{ w.x, w.y },
                 .ang = w.ang,

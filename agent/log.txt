@@ -98,3 +98,4 @@
 2026-12-02-30 debt: slow zig build test
 2026-12-02-31 debt: slow zig build install test
 2026-12-02-32 player clip fix: wide cells for poses past the cell, chop back to the old one
+2026-12-02-33 wolf: old claw swipe back, umber everywhere, taller cells; robot walk wider

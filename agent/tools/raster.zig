@@ -62,33 +62,21 @@ pub const materials = [_]Material{
     .{ .name = "eye_white", .ramp = &.{15}, .detail = true },
     .{ .name = "pupil", .ramp = &.{1}, .detail = true },
     .{ .name = "metal", .ramp = &.{ 1, 3, 11, 13, 15 }, .base = 0.55 },
-    // the werewolf (kb/design.md): mainly red and purple, some brown; sand eyes glow
+    // the werewolf: the shared parts (claws, sand eyes that glow, fangs) and its colors
+    // before umber (fur, mane, snout: WOLF_PALETTE=current)
     .{ .name = "fur", .ramp = &.{ 2, 10, 4, 4, 4, 12 }, .base = 0.42 },
     .{ .name = "mane", .ramp = &.{ 2, 10, 10, 10, 12 }, .base = 0.4 },
     .{ .name = "snout", .ramp = &.{ 2, 5, 7 }, .base = 0.45 },
     .{ .name = "claw", .ramp = &.{ 12, 14, 15 }, .base = 0.55 },
     .{ .name = "wolf_eye", .ramp = &.{ 7, 9 }, .base = 0.8, .detail = true },
     .{ .name = "fang", .ramp = &.{15}, .detail = true },
-    // muted wolf palettes for the user's pick (wolf.py PALETTES; the user 2026-12-02: the
-    // colors should stay accents); shortcut: the two not picked go once the user picks
-    // umber: wine fur, a navy ruff, purple and pink tips
+    // umber, the wolf's palette (wolf.py PALETTES; the user 2026-12-02: the colors stay
+    // accents): wine fur, a navy ruff, purple and pink tips
     .{ .name = "wolf_fur_umber", .ramp = &.{ 1, 2, 2, 5 }, .base = 0.4 },
     .{ .name = "wolf_ruff_umber", .ramp = &.{ 1, 3, 3 }, .base = 0.45 },
     .{ .name = "wolf_tip_umber", .ramp = &.{ 10, 12 }, .base = 0.5 },
     .{ .name = "wolf_paw_umber", .ramp = &.{ 1, 3 }, .base = 0.4 },
     .{ .name = "wolf_brown_umber", .ramp = &.{ 1, 2, 5 }, .base = 0.45 },
-    // slate: navy fur lit blue, a wine ruff, purple and pink tips
-    .{ .name = "wolf_fur_slate", .ramp = &.{ 1, 3, 11 }, .base = 0.45 },
-    .{ .name = "wolf_ruff_slate", .ramp = &.{ 1, 2, 2 }, .base = 0.45 },
-    .{ .name = "wolf_tip_slate", .ramp = &.{ 10, 12 }, .base = 0.5 },
-    .{ .name = "wolf_paw_slate", .ramp = &.{ 1, 2 }, .base = 0.4 },
-    .{ .name = "wolf_brown_slate", .ramp = &.{ 1, 2, 5 }, .base = 0.45 },
-    // ink: near black fur with wine and navy sheens, a ruff lit purple, purple and pink tips
-    .{ .name = "wolf_fur_ink", .ramp = &.{ 1, 1, 2, 3 }, .base = 0.55 },
-    .{ .name = "wolf_ruff_ink", .ramp = &.{ 1, 2, 10 }, .base = 0.4 },
-    .{ .name = "wolf_tip_ink", .ramp = &.{ 10, 12 }, .base = 0.5 },
-    .{ .name = "wolf_paw_ink", .ramp = &.{1}, .base = 0.4 },
-    .{ .name = "wolf_brown_ink", .ramp = &.{ 1, 2, 5 }, .base = 0.45 },
     // machines (direction c: machines gone wild, moss and rust on old shells)
     .{ .name = "shell", .ramp = &.{ 3, 11, 11, 13 }, .base = 0.5 },
     .{ .name = "moss", .ramp = &.{ 3, 6, 8 }, .base = 0.5 },

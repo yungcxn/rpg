@@ -1,0 +1,27 @@
+done: the user's wolf verdicts (2026-12-02 review) and its cut outlines.
+- claw swipe back to commit 7f3823d: wolf.py claws keys, claws_front and claws_of gone,
+  agent/art/claws_*.txt, the claws overlay block 20,46 (15x9) from the old sheet (equals
+  px blade of the old specs). The pounce (two paws, glints), MARKS stay.
+- umber: wolf.py default palette umber (WOLF_PALETTE=current brings the old colors back),
+  raster.zig slate and ink gone, the debt line gone. Every wolf shot re-rendered.
+- cut outlines: wolf.py exports 64x48, px raster option cell <w> <h> cuts each strip
+  (centered, bottom aligned). Wolf 32x48 cells in rows 26..28, the pounce 64x48 in rows
+  29..31, the change stays 32x32 at 36,52 (its wolf frames re-rendered, the player frames
+  kept). Robot: robot.py exports 48x16, the walk 3x1 at 36,29. art.Strip h, Player.drawn
+  (the quad grown to the strip on the same feet), scene draws the body by it and centers
+  the robot walk; grades.zig and the catalog test use s.h. Old cells cleared: 36..73 x
+  46..51, 73..76 x 0. px rakespec places the body by its cell size (feet at overlay y 40).
+- clipped.txt: every wolf and robot line gone (16 lines); grades: one drop, pounce.up 94
+  to 86 (fresh crouch and landing, lumpy outline; the same with the old palette), six
+  up (move.down, roll right / left, hurt.down, howl.down to 100, howl.up 96 to 100).
+- goldens: wolf, wolf_claws, wolf_claws_down, wolf_pounce_down images reblessed (umber,
+  the old swipe); every capture rewritten (sprite cell and size fields), other images
+  same.
+- review: ~/Documents/rpg-review/2026-12-02-fixes/wolf.js (questions_wolf: idle, lope,
+  claws, pounce, howl per facing, the robot walk), strips/wolf_*.png before / after.
+why: cells in whole tiles from the feet keep the per tile normals the same and leave the
+  camera, overlays, lights and ctl state on sprite_at (the old anchor) untouched: only
+  the drawn quad grows, so the wolf stays exactly where it was. 32x48 fits every pose
+  but the pounce leap (1 px past 32 wide), which got 64x48 (a 48 wide cell would shift
+  the tile grid by 8 px). Re-rendering every shot was needed anyway: the sheet held an
+  older export that wolf.py no longer reproduced.
