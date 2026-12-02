@@ -11,22 +11,22 @@ const sheet_rows = art.sheet.h / tile;
 
 const Graded = struct { path: []const u8, score: u8, clipped: u8 };
 
-fn entry(gpa: std.mem.Allocator, path: []const u8, s: art.Strip, tall: usize) !Graded {
+fn entry(gpa: std.mem.Allocator, path: []const u8, s: art.Strip) !Graded {
     return .{
         .path = path,
-        .score = try scoreTall(gpa, s, tall),
-        .clipped = try clippedFrames(gpa, s, tall),
+        .score = try score(gpa, s),
+        .clipped = try clippedFrames(gpa, s),
     };
 }
 
-fn frameImage(gpa: std.mem.Allocator, s: art.Strip, f: usize, tall: usize) !grade.Image {
+fn frameImage(gpa: std.mem.Allocator, s: art.Strip, f: usize) !grade.Image {
     const dx: usize = if (s.axis_y) 0 else f * s.w;
     const dy: usize = if (s.axis_y) f else 0;
     const x0 = (s.tx + dx) * tile;
     const y0 = (s.ty + dy) * tile;
     const w = @as(usize, s.w) * tile;
     const rows_left: usize = sheet_rows - (s.ty + dy);
-    const tiles_high: usize = @min(tall, rows_left);
+    const tiles_high: usize = @min(s.h, rows_left);
     const h = tiles_high * tile;
     const px = try gpa.alloc(u8, w * h);
     for (0..h) |y| for (0..w) |x| {
@@ -35,13 +35,13 @@ fn frameImage(gpa: std.mem.Allocator, s: art.Strip, f: usize, tall: usize) !grad
     return .{ .w = w, .h = h, .px = px };
 }
 
-fn scoreTall(gpa: std.mem.Allocator, s: art.Strip, tall: usize) !u8 {
+fn score(gpa: std.mem.Allocator, s: art.Strip) !u8 {
     var issues: std.ArrayList(grade.Issue) = .empty;
     var frames: std.ArrayList(grade.Frame) = .empty;
     var changes: std.ArrayList(grade.Change) = .empty;
     var prev: ?grade.Image = null;
     for (0..s.frames) |f| {
-        const img = try frameImage(gpa, s, f, tall);
+        const img = try frameImage(gpa, s, f);
         const fr = grade.frame(img);
         if (fr.area == 0) continue;
         try grade.issues_still(gpa, try grade.still(gpa, img, grass), .{}, f, &issues);
@@ -69,20 +69,20 @@ fn walk(
             inline for (comptime std.meta.fieldNames(art.Look)) |field| {
                 for (std.enums.values(art.Dir)) |d| {
                     const p = try std.fmt.allocPrint(gpa, at ++ "." ++ field ++ ".{t}", .{d});
-                    try out.append(gpa, try entry(gpa, p, @field(v, field).get(d), 2));
+                    try out.append(gpa, try entry(gpa, p, @field(v, field).get(d)));
                 }
             }
         } else if (V == art.Strip) {
-            try out.append(gpa, try entry(gpa, at, v, 2));
+            try out.append(gpa, try entry(gpa, at, v));
         } else if (V == art.Strips) {
             for (std.enums.values(art.Dir)) |d| {
                 const p = try std.fmt.allocPrint(gpa, at ++ ".{t}", .{d});
-                try out.append(gpa, try entry(gpa, p, v.get(d), 2));
+                try out.append(gpa, try entry(gpa, p, v.get(d)));
             }
         } else if (V == std.enums.EnumArray(art.Arc, art.Strips)) {
             for (std.enums.values(art.Arc)) |a| for (std.enums.values(art.Dir)) |d| {
                 const p = try std.fmt.allocPrint(gpa, at ++ ".{t}.{t}", .{ a, d });
-                try out.append(gpa, try entry(gpa, p, v.get(a).get(d), 2));
+                try out.append(gpa, try entry(gpa, p, v.get(a).get(d)));
             };
         } else if (V == type and @typeInfo(v) == .@"struct" and v != art.Strip and v != art.Cell) {
             try walk(gpa, out, v, at);
@@ -93,10 +93,10 @@ fn walk(
 // a frame cut by its cell: a pixel on the left, right or top edge that is not an outline
 // color (ink, wine, navy, purple) means the figure goes on past the cell (the bottom row is
 // the feet line)
-fn clippedFrames(gpa: std.mem.Allocator, s: art.Strip, tall: usize) !u8 {
+fn clippedFrames(gpa: std.mem.Allocator, s: art.Strip) !u8 {
     var n: u8 = 0;
     for (0..s.frames) |f| {
-        const img = try frameImage(gpa, s, f, tall);
+        const img = try frameImage(gpa, s, f);
         if (clipped(img)) n += 1;
     }
     return n;
@@ -115,8 +115,8 @@ fn clipped(img: grade.Image) bool {
     return false;
 }
 
-// cells, not strips: one tile high
-const robot_walk: art.Strip = .{ .tx = 73, .ty = 0, .frames = 4 };
+// cells, not a strip: one tile high
+const robot_walk: art.Strip = .{ .tx = 36, .ty = 29, .frames = 4, .w = art.robot.walk_w, .h = 1 };
 
 // the catalog walk once for both ratchets (it is the slow part of the test run)
 var memo: ?[]Graded = null;
@@ -126,7 +126,7 @@ fn graded(_: std.mem.Allocator) ![]Graded {
     const gpa = std.heap.page_allocator;
     var out: std.ArrayList(Graded) = .empty;
     try walk(gpa, &out, art, "art");
-    try out.append(gpa, try entry(gpa, "art.robot.walk", robot_walk, 1));
+    try out.append(gpa, try entry(gpa, "art.robot.walk", robot_walk));
     memo = out.items;
     return out.items;
 }

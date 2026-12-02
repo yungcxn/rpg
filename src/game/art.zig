@@ -226,6 +226,8 @@ pub const Strip = struct {
     flip: bool = false,
     axis_y: bool = false,
     w: u8 = 1,
+    // tiles high, on the feet of a body 2 tiles high (taller cells give room above it)
+    h: u8 = 2,
     // the frames' glowing colors shine at night (the werewolf's eyes)
     glow: bool = false,
 };
@@ -331,39 +333,41 @@ pub const player = struct {
     };
 };
 
-// the werewolf, 2x2 tile frames on the player's feet (drawn 8 px left of the player's
-// sprite): rows down (46), up (48), right (50, left is its mirror), the change (52). per
-// row: idle 2, lope 4, claws 4 (wind up, swipe, follow, recover), pounce 3 (crouch, leap,
-// land), howl 2 (rear, howl), dash 2, hurt, hurt flash
+// the werewolf on the player's feet, centered on the player's sprite: 2x3 tile frames (the
+// 2x2 body with room for the ears), rows 26..28 per facing (down 0, up 32, right 64; left
+// mirrors right); the pounce leap is wider, 4x3 in rows 29..31 (down 0, up 12, right 24);
+// the change 2x2 at 36,52. per facing: idle 2, lope 4, claws 4 (wind up, swipe, follow,
+// recover), howl 2 (rear, howl), dash 2, hurt, hurt flash; pounce 3 (crouch, leap, land)
 pub const wolf = struct {
-    const rows = std.enums.EnumArray(Dir, u8).init(.{
-        .down = 46,
-        .up = 48,
-        .right = 50,
-        .left = 50,
-    });
-
-    fn strips(tx: u8, frames: u8) Strips {
+    fn strips(at: [3]u8, ty: u8, frames: u8, w: u8) Strips {
         var out: Strips = undefined;
         for (std.enums.values(Dir)) |d| {
-            const ty = rows.get(d);
-            const flip = d == .left;
-            const s: Strip = .{ .tx = tx, .ty = ty, .frames = frames, .w = 2, .flip = flip };
-            out.set(d, glowing_strip(s));
+            const tx = switch (d) {
+                .down => at[0],
+                .up => at[1],
+                .right, .left => at[2],
+            };
+            var s: Strip = .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .h = 3, .glow = true };
+            s.flip = d == .left;
+            out.set(d, s);
         }
         return out;
     }
 
+    fn body(tx: u8, frames: u8) Strips {
+        return strips(.{ tx, 32 + tx, 64 + tx }, 26, frames, 2);
+    }
+
     pub const look: Look = .{
-        .idle = strips(36, 2),
-        .move = strips(40, 4),
-        .swing = strips(48, 4),
-        .roll = strips(66, dash_frames),
-        .hurt = strips(70, 1),
-        .hurt_flash = strips(72, 1),
+        .idle = body(0, 2),
+        .move = body(4, 4),
+        .swing = body(12, 4),
+        .roll = body(24, dash_frames),
+        .hurt = body(28, 1),
+        .hurt_flash = body(30, 1),
     };
-    pub const pounce = strips(56, 3);
-    pub const howl = strips(62, 2);
+    pub const pounce = strips(.{ 0, 12, 24 }, 29, 3, 4);
+    pub const howl = body(20, 2);
     pub const dash_frames = 2;
     // the change, facing down: the player hunching, bulking, fur, the snout, the wolf
     pub const morph = glowing_strip(.{ .tx = 36, .ty = 52, .frames = 5, .w = 2 });
@@ -517,7 +521,9 @@ pub const dummy = struct {
 // the rogue robot, a grazer (an old lawn bot gone wild; agent/blender/robot.py): its lamp
 // eye glows warm, hot before a lunge, dark when stunned or wrecked
 pub const robot = struct {
-    pub const walk = [4]u32{ r(73), r(74), r(75), r(76) };
+    // 3x1 tiles at 36,29 (the snout reaches past one tile), centered on the robot
+    pub const walk = [4]u32{ wide(36), wide(39), wide(42), wide(45) };
+    pub const walk_w = 3;
     pub const alert = r(77);
     pub const windup = [2]u32{ r(78), r(79) };
     pub const lunge = r(80);
@@ -527,6 +533,10 @@ pub const robot = struct {
 
     fn r(tx: u8) u32 {
         return glowing(cell(tx, 0));
+    }
+
+    fn wide(tx: u8) u32 {
+        return glowing(cell(tx, 29));
     }
 };
 // a spark off the blade on stone, shining in the dark
@@ -612,14 +622,14 @@ test "the wolf's claw blocks: marks on strike, contact and fade, clear on wind u
 
 const sheet_rows: u8 = @intCast(1536 / tile_px);
 
-// a frame shows art somewhere in its w x 2 tiles (sprites stand up to two tiles tall)
+// a frame shows art somewhere in its w x h tiles
 fn check_strip(path: []const u8, s: Strip) !void {
     for (0..s.frames) |f| {
         const dx: usize = if (s.axis_y) 0 else f * s.w;
         const dy: usize = if (s.axis_y) f else 0;
         const tx = s.tx + dx;
         const ty = s.ty + dy;
-        if (block_drawn(tx, ty, s.w, @min(2, sheet_rows - ty))) continue;
+        if (block_drawn(tx, ty, s.w, @min(s.h, sheet_rows - ty))) continue;
         std.debug.print("{s}: frame {d} at {d},{d} is empty\n", .{ path, f, tx, ty });
         return error.EmptyFrame;
     }

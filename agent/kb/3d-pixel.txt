@@ -72,47 +72,58 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   (x 29) so the blade shows beside the head, not behind it. Blade angle keys from the
   front / back act oddly (the blade bone points into the screen): tune rx and ry by
   printing hand marks (px raster ... | grep mark), a few tries each.
-- wolf claws (2026-12-02, tuned in log 2026-12-02-29): claws block 20,46 and the pounce's
-  own block 74,46 (Player.blade_block: heavy, charge, charged), rows right +0, down +3,
-  up +6, frames 0 and 4 empty (the howl and the charge show 0). Specs come from the paws:
+- wolf claws (2026-12-02, log 2026-12-02-29, the user's verdict in taste.txt): the claw
+  swipe is the old one (claws action and agent/art/claws_*.txt as of commit 7f3823d,
+  hand placed rake marks, no glint); the tuned paw out swipe (claws_front for down and
+  up, marks from the paws, a contact glint) was rejected and removed. The pounce keeps
+  its two paw rake from the paws with glints (its own block 74,46, Player.blade_block:
+  heavy, charge, charged). Blocks: claws 20,46, rows right +0, down +3, up +6, frames 0
+  and 4 empty (the howl and the charge show 0). Pounce specs come from the paws:
   zig build px -- rakespec /tmp/wolf.tri <shot> <len> <radius> [toward|along <deg>] paw
-  [paw_l] (the exact line heads each agent/art/<claws|pounce>_<facing>.txt), then px
-  blade, px put. wolf.py MARKS paw, paw_l, shoulder, shoulder_l; marks are body px, the
-  overlay adds ((48 - cell w) / 2, 8). Default mode: the head at the claw tips, the tail
-  back along the swing about the shoulder (the spin from the paw's next frame), flattened
-  to a radius (22 for claws; the true shoulder radius curls); toward: a lunge from the
-  tips to the target; along: straight into the tips; both mirror the angle for a paw
-  right of the middle. draw.rake as before (three equal marks, stagger, erode: equal
-  angle arcs read as a sound wave, vertical parallel marks as bars, a diverging pair as
-  wings or a crown), draw.glint at contact (snow core, four pink px). Poses: from the
-  front and back a forward swing foreshortens over the chest, so down and up use
-  claws_front (the swing in the picture plane: cocked high out to the side, down to a
-  long arm with the paw low beside the hip, the other arm tucked or it reads as the
-  swiping one); right keeps a forward swing (cocked far back, out in front of the
-  snout). upperarm.R (euler XYZ): rz + abducts (screen left facing down), rx - swings
-  forward; near rx -110 the rz sign flips (the paws cross in), so the pounce spreads
-  with rz - on R. Actions sharing a tick base overwrite each other's keys. Critics (4
-  passes, 2 rounds): new over old every pass; left: from the side the pounce's two paws
-  make one column, its up marks are small side ticks, its down contact can read as a
-  burst, the glint is hard to see; all say below release.
-- wolf sheet cells are not reproducible (2026-12-02): only the claws shots match a fresh
-  raster of wolf.py; idle, lope, pounce, howl, dash, hurt and the morph differ (an older
-  export or raster). Rasterize single shots and keep the rest (the pounce keeps its old
-  crouch and landing, only the leap is new).
-- wolf palettes (2026-12-02, the user: too colored, colors as accents): WOLF_PALETTE=
-  umber|slate|ink on the blender export (wolf.py PALETTES by role: fur, ruff, tip, paw,
-  brown; raster.zig wolf_<role>_<name>), unset is the sheet's current colors. The pick
-  is one re-export and a rasterize of every wolf shot (all cells change, see above).
-  Critics: the current always last, umber 1st or 2nd in all 4 passes, no clear winner;
-  they ask for one lighter fur step and spikier purple tips (the broad purple mane
-  wings the user liked shrink to tips).
+  [paw_l] (the exact line heads each agent/art/pounce_<facing>.txt), then px blade, px
+  put. wolf.py MARKS paw, paw_l, shoulder, shoulder_l; marks are body px, the overlay
+  puts the body cell centered with its feet at overlay y 40 (any export cell size).
+  Default mode: the head at the claw tips, the tail back along the swing about the
+  shoulder, flattened to a radius (the true shoulder radius curls); toward: a lunge from
+  the tips to the target; along: straight into the tips; both mirror the angle for a paw
+  right of the middle. draw.rake: three equal marks, stagger, erode (equal angle arcs read
+  as a sound wave, vertical parallel marks as bars, a diverging pair as wings or a
+  crown); draw.glint: snow core, four pink px. upperarm.R (euler XYZ): rz + abducts
+  (screen left facing down), rx - swings forward; near rx -110 the rz sign flips (the
+  paws cross in), so the pounce spreads with rz - on R. Actions sharing a tick base
+  overwrite each other's keys. Critics on the pounce: from the side the two paws make one
+  column, its up marks are small side ticks.
+- wolf cells (2026-12-02, log 2026-12-02-33): every wolf shot is rendered from wolf.py
+  (umber) again, the sheet matches a fresh export (the older export's cells are gone).
+  wolf.py exports a 64x48 cell (ground 32,47); agent/art/wolf/sheet.txt cuts it per
+  strip with the raster option cell <w> <h> (centered across, bottom aligned): 32x48 in
+  rows 26..28 (down 0, up 32, right 64), the pounce 64x48 in rows 29..31 (down 0, up 12,
+  right 24), the change 32x32 at 36,52. Measured past the old 32x32 cell: ears up to 2
+  px at the top (idle up, lope, claws), the pounce leap 1 px at the side; the howl
+  touches both sides. Cell offsets stay multiples of 16 px so the per tile normals and
+  heights (tools/sheet.zig) see the wolf the same. In game art.Strip has h (tiles
+  high), Player.drawn grows the quad to the strip's cell on the same feet and center;
+  everything else (camera, sword overlay, lights, ctl x y) still places by sprite_at.
+  A fresh export pixel differs a little from one in another cell size (float coverage
+  ties): compare like with like.
+- the robot (2026-12-02): the walk frames reached 1 px past the 16 px cell (the snout);
+  robot.py exports 48x16, the walk sits 3x1 tiles at 36,29 (art.robot.walk_w, scene
+  centers it), the other shots are cut to 16x16 (sheet.txt cell 16 16, not re-rendered:
+  alert and wreck differ by a px or two from the sheet, wreck reaches 2 px past the left
+  and windup, lunge, recover, stagger 1 px past the right; the clip ratchet grades only
+  the walk). The sheet's old walk passing frames came from an older export.
+- wolf palette (2026-12-02, the user: "i want your umber wolf"): umber (raster.zig
+  wolf_<role>_umber: fur, ruff, tip, paw, brown) is the default; WOLF_PALETTE=current on
+  the export brings back the red and purple wolf (fur, mane, snout). The fresh crouch
+  and landing of the pounce facing up grade 86 (lumpy outline), the older export's 94;
+  the same with the old palette, so the pose, not umber.
 - poses past the cell (2026-12-02, the user: "the outlines are often times bugged out"):
   the raster clips the figure at the export's 16x32 cell, so a hand, face or boot past
   it ended flat with no outline (tests/grades.zig counts such frames, clipped.txt). Fix:
   px raster / rasterize option wide <tiles> renders into a cell that many tiles wide with
   the figure in the middle (raster.Options.pad: the triangles move by whole px, so the
   old cell's pixels stay bit for bit except its edge columns); art.Strip w = 3 and
-  Player.body spreads the drawn sprite to both sides of the same feet (sprite_at, the
+  Player.drawn spreads the drawn sprite to both sides of the same feet (sprite_at, the
   sword overlay, camera, lantern keep the 1 tile anchor). w = 3, not 2: the old cell
   stays a whole tile, so the per tile normals and heights (tools/sheet.zig bevels each
   tile alone) do not change; at w = 2 the seam would cut the body. The player's poses

@@ -1,17 +1,1 @@
 # frames cut by their cell (tests/grades.zig): more fails; rewrite: zig build test -Dbless
-art.wolf.look.idle.up 2
-art.wolf.look.idle.right 1
-art.wolf.look.idle.left 1
-art.wolf.look.move.up 4
-art.wolf.look.move.right 4
-art.wolf.look.move.left 4
-art.wolf.look.swing.up 4
-art.wolf.look.swing.right 2
-art.wolf.look.swing.left 2
-art.wolf.pounce.up 2
-art.wolf.pounce.right 1
-art.wolf.pounce.left 1
-art.wolf.howl.down 1
-art.wolf.howl.right 1
-art.wolf.howl.left 1
-art.robot.walk 4

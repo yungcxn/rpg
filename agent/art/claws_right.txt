@@ -1,9 +1,9 @@
-# the wolf's claws facing right, from the paws (wolf.py marks): regenerate with
-# zig build px -- rakespec /tmp/wolf.tri wolf_claws_right 20 22 paw
-# put at 20,46 (art.zig sword claws block)
+# the wolf's claws facing right (left is the mirror): the paw comes down in front of the
+# snout, three arcs (paws: wolf.py marks). wind up (empty: the howl and the charge hold it),
+# rake, contact, fading, recover (empty); every wolf move shows this block. put at 20,46
 size 48 48
 frame
-frame rake 17.0 14.9 29.0 19 41 3 5 2 iWWi
-frame rake 17.0 14.9 29.0 1 41 4 5 2 iWWi glint 33.7 29.4
-frame rake 17.0 14.9 29.0 1 41 3 5 2 ii 0.5
+frame rake 17 25 28 -28 0 4 5 -2 iWWi
+frame rake 17 25 28 -26 16 4 5 -2 iWWi
+frame rake 17 25 28 -26 16 3 5 -2 ii 0.5
 frame

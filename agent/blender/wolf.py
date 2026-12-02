@@ -1,22 +1,23 @@
-# the werewolf (kb/design.md "werewolf mode"): hunched, big shoulders under a purple mane,
-# red fur shaded purple and wine, a brown snout, sand eyes that glow, the player's torn
-# brown trousers, long arms with pale claws, digitigrade legs, a bushy tail. 32x32 on the
-# player's feet. facing -y, units art px. export.py builds it, `px rasterize` puts it.
+# the werewolf (kb/design.md "werewolf mode"): hunched, big shoulders under a ruff, umber
+# fur (wine, ink, rust) with purple and pink tips, a brown snout, sand eyes that glow, the
+# player's torn brown trousers, long arms with pale claws, digitigrade legs, a bushy tail.
+# about 32x32 on the player's feet, exported in a 64x48 cell that the sheet's cells crop
+# (agent/art/wolf/sheet.txt). facing -y, units art px. export.py builds it, `px rasterize`
+# puts it.
 
 import os
 
-# palettes by role (agent/tools/raster.zig materials): the sheet's current colors, and three
-# muted ones where red, purple and pink stay accents (the user 2026-12-02); pick one with
-# WOLF_PALETTE=<name> on the export (kb/3d-pixel.txt)
+# palettes by role (agent/tools/raster.zig materials): umber, dark brown-black fur with red,
+# purple and pink only as accents (the user 2026-12-02), and the sheet's colors before it;
+# WOLF_PALETTE=current on the export brings those back (kb/3d-pixel.txt)
 PALETTES = {
     "current": dict(fur="fur", ruff="mane", tip="mane", paw="mane", brown="snout"),
+    "umber": {r: f"wolf_{r}_umber" for r in ("fur", "ruff", "tip", "paw", "brown")},
 }
-for v in ("umber", "slate", "ink"):
-    PALETTES[v] = {r: f"wolf_{r}_{v}" for r in ("fur", "ruff", "tip", "paw", "brown")}
-M = PALETTES[os.environ.get("WOLF_PALETTE", "current")]
+M = PALETTES[os.environ.get("WOLF_PALETTE", "umber")]
 
-CELL = (32, 32)
-GROUND = (16.0, 31.0)
+CELL = (64, 48)
+GROUND = (32.0, 47.0)
 TILT = 0.25
 
 BONES = [
@@ -125,7 +126,7 @@ def pose(**bones):
 
 
 IDLE, LOPE, CLAWS, POUNCE, HOWL, DASH = 0, 1000, 2000, 3000, 4000, 5000
-HURT, MORPH, CLAWS_FRONT = 6000, 7000, 8000
+HURT, MORPH = 6000, 7000
 
 
 def lope(t, lead):
@@ -169,37 +170,18 @@ ACTIONS = {
         (LOPE + 18, lope(1, "R")),
         (LOPE + 24, lope(0, "L")),
     ],
-    # claws from the side: the right arm cocked far back, swung over and out in front of
-    # the snout (the paw clear of the body), down through, recover
+    # claws: the right arm cocked back high, a raking swipe across, through, recover
     "claws": [
-        (CLAWS, pose(pivot=(-10, -20, 0), upperarm_R=(-215, 0, 0), forearm_R=(-20, 0, 0),
-                     upperarm_L=(20, 0, -10), thigh_R=(10, 0, 0), thigh_L=(-14, 0, 0),
+        (CLAWS, pose(pivot=(4, -20, 0), upperarm_R=(-130, 0, 30), forearm_R=(-40, 0, 0),
+                     upperarm_L=(10, 0, -10), thigh_R=(10, 0, 0), thigh_L=(-14, 0, 0),
                      head=(-6, 10, 0))),
-        (CLAWS + 6, pose(pivot=(18, 20, 0), upperarm_R=(-60, 0, -30), forearm_R=(-6, 0, 0),
-                         upperarm_L=(30, 0, -10), thigh_R=(-24, 0, 0), thigh_L=(20, 0, 0),
+        (CLAWS + 6, pose(pivot=(18, 20, 0), upperarm_R=(-70, 0, -40), forearm_R=(-10, 0, 0),
+                         upperarm_L=(20, 0, -20), thigh_R=(-24, 0, 0), thigh_L=(20, 0, 0),
                          head=(6, -14, 0), jaw=(16, 0, 0))),
-        (CLAWS + 12, pose(pivot=(20, 34, 0), upperarm_R=(-30, 0, -50), forearm_R=(-24, 0, 0),
-                          upperarm_L=(30, 0, -14), thigh_R=(-20, 0, 0), thigh_L=(18, 0, 0),
+        (CLAWS + 12, pose(pivot=(20, 34, 0), upperarm_R=(-20, 0, -60), forearm_R=(-30, 0, 0),
+                          upperarm_L=(28, 0, -20), thigh_R=(-20, 0, 0), thigh_L=(18, 0, 0),
                           head=(8, -20, 0))),
         (CLAWS + 18, pose(pivot=(10, 8, 0), upperarm_R=(-10, 0, -10), forearm_R=(-20, 0, 0))),
-    ],
-    # claws from the front and back: the swing stays in the picture plane (a forward swing
-    # foreshortens there): the right arm cocked high out to its side, swept down and out to
-    # a long arm with the paw low beside the hip, the other arm tucked, through, recover
-    "claws_front": [
-        (CLAWS_FRONT, pose(pivot=(6, 16, -8), upperarm_R=(0, 0, 112), forearm_R=(0, 0, 36),
-                           upperarm_L=(10, 0, -14), forearm_L=(-20, 0, 0), thigh_R=(-14, 0, 0),
-                           thigh_L=(8, 0, 0), head=(10, 10, 0))),
-        (CLAWS_FRONT + 6, pose(pivot=(14, -14, 10), upperarm_R=(-20, 0, 55),
-                               upperarm_L=(-10, 0, -4), forearm_L=(-100, 0, 0),
-                               thigh_R=(-24, 0, 0), thigh_L=(16, 0, 0), head=(18, -8, 0),
-                               jaw=(16, 0, 0))),
-        (CLAWS_FRONT + 12, pose(pivot=(16, -24, 8), upperarm_R=(-40, 0, -10),
-                                forearm_R=(-20, 0, 0), upperarm_L=(-10, 0, -4),
-                                forearm_L=(-90, 0, 0), thigh_R=(-20, 0, 0), thigh_L=(16, 0, 0),
-                                head=(18, -12, 0))),
-        (CLAWS_FRONT + 18, pose(pivot=(10, -6, 0), upperarm_R=(-10, 0, 10),
-                                forearm_R=(-20, 0, 0))),
     ],
     # pounce: a deep crouch, the leap stretched long with both arms reaching wide (the paws
     # clear of the head from every side), the landing
@@ -261,20 +243,12 @@ ACTIONS = {
     ],
 }
 
-
-
-def claws_of(facing):
-    if facing == "right":
-        return "claws", facing, [CLAWS + 6 * i for i in range(4)]
-    return "claws_front", facing, [CLAWS_FRONT + 6 * i for i in range(4)]
-
-
 SHOTS = []
 for f in ("down", "up", "right"):
     SHOTS += [
         (f"wolf_idle_{f}", "idle", f, [IDLE, IDLE + 30], []),
         (f"wolf_lope_{f}", "lope", f, [LOPE + 6 * i for i in range(4)], []),
-        (f"wolf_claws_{f}", *claws_of(f), []),
+        (f"wolf_claws_{f}", "claws", f, [CLAWS + 6 * i for i in range(4)], []),
         (f"wolf_pounce_{f}", "pounce", f, [POUNCE, POUNCE + 10, POUNCE + 20], []),
         (f"wolf_howl_{f}", "howl", f, [HOWL, HOWL + 10], []),
         (f"wolf_dash_{f}", "dash", f, [DASH, DASH + 10], []),

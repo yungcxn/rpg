@@ -23,9 +23,11 @@ agent/blender/export.py, zig build px -- raster | rasterize | free | view | film
    when one shape is wrong.
 5. Sheet: zig build px -- free <w> <h> for space, a spec like agent/art/player/
    sheet.txt (<shot> <tx> <ty> [options]), zig build px -- rasterize /tmp/<name>.tri
-   <spec>, then the strips in src/game/art.zig. A shot whose poses leave the cell (zig
-   build test: tests/golden/clipped.txt) gets wide 3 on its spec line and a 3 tile wide
-   strip (art.Strip w = 3, kb/3d-pixel.txt poses past the cell); never move it by hand.
+   <spec>, then the strips in src/game/art.zig. A pose past its cell (the clip ratchet,
+   tests/golden/clipped.txt) gets a wider or taller strip (art.Strip w, h; offsets in
+   whole tiles), never a moved figure: either wide 3 on the spec line (the export's
+   cell padded, agent/art/player/sheet.txt) or a bigger export cell cut per strip with
+   cell <w> <h> (same ground point, agent/art/wolf/sheet.txt).
 5b. Regenerate after a model or export change (all shots and the 27 arc blades; the swing
    blades are hand tuned specs in agent/art/<weapon>_<facing>.txt, check them by eye):
    zig build px -- rasterize /tmp/player.tri agent/art/player/sheet.txt
@@ -36,8 +38,8 @@ agent/blender/export.py, zig build px -- raster | rasterize | free | view | film
    block. Film before and after (keep a copy of assets/sheet.png), a taste line in ask.
 6. Weapons: the hand marks (# mark hand <frame> x y ang, overlay px) go into the blade
    specs (agent/art/<weapon>_<facing>.txt, five phases on body frames 0 1 1 2 3), then
-   px blade + px put at the tile in each spec's header. Claws: paw and shoulder marks
-   into px rakespec (the command heads each agent/art/claws_*.txt, pounce_*.txt), then
-   px blade + px put the same way (kb/3d-pixel.txt wolf claws).
+   px blade + px put at the tile in each spec's header. The pounce: paw and shoulder
+   marks into px rakespec (the command heads each agent/art/pounce_*.txt), then px blade
+   + px put the same way; the claw swipe specs are placed by hand (kb/3d-pixel.txt).
 7. Check: px film and px grade on the strips, the gates, the live tests, a fresh critic
    on the films (playbooks/art.txt step 4), then the user.
