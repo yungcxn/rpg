@@ -1,2 +1,0 @@
-done:
-- noted as debt: slow for i in: 77.3s, budget 30s (2026-12-02)

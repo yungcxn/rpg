@@ -23,5 +23,3 @@ gets a log entry. Fix or accept (the user) and delete the line.
   skips CLAUDE.md and may skip the KALO rules: not used
 - slow zig build test: 64.3s, budget 20s (2026-12-02)
 - slow zig run agent/tools/gate.zig: 77.6s, budget 60s (2026-12-02)
-- slow for i in: 77.3s, budget 30s (2026-12-02)
-- slow grep -n -i: 51.9s, budget 30s (2026-12-02)
