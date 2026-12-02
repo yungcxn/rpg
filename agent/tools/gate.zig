@@ -17,6 +17,8 @@ const always = [_][]const u8{
     "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
 };
 const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/golden.txt";
+// the golden captures rendered alone: green here and red above is a sim change
+const replay = "zig run agent/tools/ctl.zig -- --launch --headless replay";
 // lean proofs (playbooks/verify.txt): the build checks them, the model's vectors must match
 const lake = "~/.elan/bin/lake -d proofs build";
 const vectors = "proofs/.lake/build/bin/vectors check tests/vectors";
@@ -60,7 +62,7 @@ pub fn main(init: std.process.Init) !void {
     const parallel = cmds.items.len;
     // after the builds, never alongside: the vectors exe and the binary the live runs start
     if (proofs) try cmds.append(arena, vectors);
-    if (live) try cmds.append(arena, golden);
+    if (live) try cmds.appendSlice(arena, &.{ golden, replay });
     if (gpu) for (gpu_live) |name| try cmds.append(arena, try std.fmt.allocPrint(
         arena,
         "zig run agent/tools/ctl.zig -- --launch --float @tests/live/{s}.txt",

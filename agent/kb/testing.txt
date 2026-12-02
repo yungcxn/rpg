@@ -47,7 +47,7 @@ graphics
   Unchecked: lavapipe frames identical run to run for this renderer (render twice).
 - frame capture replay (dolphin fifoci style): serialize the render input (sprites,
   lights, cam, fx) and replay it renderer only, so sim and renderer goldens break apart.
-  M, after the goldens.
+  M, after the goldens. Built 2026-12-02 (below).
 - gpu-av opt-in, never with core checks (vulkan-validationlayers docs/gpu_validation.md).
 - shader math on the cpu like sun.zig / wind.zig: the light pass shading, gbuf / normal
   pack round trips. S-M.
@@ -109,6 +109,23 @@ built (2026-12-01, "proceed": the agent's recommendation 3, 2, then 1):
   renders only for probes, golden <name> (exact; got and diff png in /tmp on failure),
   ctl --headless (lavapipe, LP_NUM_THREADS=2, 320x180). Measured: two runs gave equal
   frames; all seven live tests pass headless; validation clean on lavapipe.
+- frame capture replay (2026-12-02): the boundary is Renderer.Frame (cam, time, palette,
+  ramps, warm, glow, clear color, sprites, lights, ambient, sun, sun shadow, fx switches,
+  fog, gust; menus and text are sprites too) plus the view and wyhash of the Config images
+  (sheet, material, map). engine/capture.zig writes it as is: a 200 byte head (no padding,
+  comptime checked), 16 bytes a sprite, 32 a light; little endian asserted at comptime,
+  decode checks magic, version, counts, length. 18 goldens: 6.9 to 10.8 kb each, 139 kb
+  raw (gzip 2.1 kb each, git stores zlib), so no compression in the format.
+  golden compares the capture bytes, a diff names head fields and per list the count,
+  items differing and the first one's fields (cam sprites(410->410, 3 differ, first #276:
+  x)). replay (ctl --launch --headless replay, gate step after the golden run) renders
+  each capture with no game frame and holds it against the png: 1.0 to 1.4 s with the ctl
+  build check. Proofs: light_fragment cloud_cover 0.66 to 0.6 gave 16 image fails all
+  capture=same and replay 16 of 18 red (same counts); Player run_speed 1.75 to 1.8 gave 3
+  image fails with capture differs (cam, sprites, lights) and replay green.
+  Limits: the renderer's fit (window size to view) and the Config images come from the
+  build, checked by the view and asset hashes, not replayed; rpg still starts a Game (never
+  stepped, never drawn) and audio for the replay.
 
 ranked (research's pick):
 

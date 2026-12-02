@@ -22,7 +22,6 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   front: a pose with the paw out would let the marks start at it), the pounce shares
   the block (small marks at the snout; its own block or a two paw rake), no hit accent
 - px pose on a real cmu bvh file (kb/mocap.txt)
-- test setup from kb/testing.txt: frame capture replay
 - bed balance (kb/testing.txt, log 2026-12-02-24): night rain -23.9 lufs, 6 lu over every
   other place; clear places spread 4.5 lu (noon field -32.3 to forest -27.8): retune only
   against the user's taste

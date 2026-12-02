@@ -1,13 +1,13 @@
 // ai: the only way to run a local ai model (sd.cpp, sa3.cpp). A run on 2026-12-02 crashed
 // the user's gpu, so a model runs on the cpu: no vulkan driver visible, cuda hidden, ram and
 // cpu capped, a time limit. It refuses while the game, blender or another model runs. The
-// gpu only with the user's one shot release file (~/ai/GPU_OK, made by the user alone),
+// gpu only with the user's one shot release file (~/Documents/ai/GPU_OK, made by the user alone),
 // deleted on use. kb/art-tools.txt.
 // usage: zig run agent/tools/ai.zig -- [--gpu] <cmd...>
 const std = @import("std");
 const Io = std.Io;
 
-const release_file = "ai/GPU_OK";
+const release_file = "Documents/ai/GPU_OK";
 const busy_names = [_][]const u8{
     "rpg", "blender", "sd-cli", "sd-server", "sa3-generate", "sa3-server",
 };
