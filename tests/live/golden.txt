@@ -86,3 +86,7 @@ step 60
 tap morph
 step 120
 golden wolf
+# the wolf's claw rake at contact, facing right (agent/art/claws_*.txt)
+tap attack
+step 6
+golden wolf_claws

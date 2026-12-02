@@ -8,8 +8,6 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
 - local ai (the user 2026-12-02, kb/art-tools.txt): images tested (frames no, concepts
   as design reference: log 2026-12-02-22, the user picks); sound test of stable audio 3
   small sfx done (log 2026-12-02-23): the user listens (ask.txt), then decides samples
-- dc offset in our sounds (sa3 test 2026-12-02): pickup -0.10, growl -0.05, clank -0.03,
-  creak and robot whine -0.02 (pulse duty?): a dc blocker in synth.render or the mixer
 - art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
 - player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso), the
@@ -18,10 +16,15 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   critics call noisy at 1x on the saber and the down facing (kb/3d-pixel.txt stabs),
   the up facing hides the hand, swing_down's contact frame jumps from the slash
   (kb/3d-pixel.txt, 2026-12-02)
-- the claw streaks (sheet 20,46) were drawn for the old wolf claws: redraw for the 3d wolf
+- wolf claws (2026-12-02, log 2026-12-02-25): redrawn from rake specs, the last critic pair
+  picks them over the old in every line but body fit (tie), all say below release: the
+  marks are placed, not paw driven (the claws pose shows no clear swiping paw from the
+  front: a pose with the paw out would let the marks start at it), the pounce shares
+  the block (small marks at the snout; its own block or a two paw rake), no hit accent
 - px pose on a real cmu bvh file (kb/mocap.txt)
-- test setup from kb/testing.txt: sound lufs per place; frame capture replay
-- meter: creak's pulse pairs (both edges in one 1 ms block, next pair 6 ms off) read as
-  clicks; a lookahead or edge pairing would let creak into the click free sfx test
+- test setup from kb/testing.txt: frame capture replay
+- bed balance (kb/testing.txt, log 2026-12-02-24): night rain -23.9 lufs, 6 lu over every
+  other place; clear places spread 4.5 lu (noon field -32.3 to forest -27.8): retune only
+  against the user's taste
 - later: sprites on plateaus need a height once plateaus are walkable; indoor room echo
   once interiors exist; a ruins area; a zig spir-v store checker if mistyped stores return

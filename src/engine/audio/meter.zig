@@ -2,7 +2,7 @@
 // the share of 10 ms windows under `quiet_db` (silence), samples at full scale (clipped),
 // clicks (a jump between neighbor samples that stands out from the jumps around it).
 // fed in pieces of any length (`add`), so a whole run needs no buffer. `Tone` measures
-// the power of one pitch (goertzel).
+// the power of one pitch (goertzel), `Loudness` the integrated loudness (bs.1770, lufs).
 const std = @import("std");
 
 const Meter = @This();
@@ -14,10 +14,15 @@ const max_channels = 8;
 // clicks: a 1 ms block whose largest first difference (any channel, each against its own
 // last sample) is over `click_floor` and `click_ratio` times the largest of the blocks
 // `click_side` before and after it. the largest, not the median: a pulse under 250 hz
-// has edges in fewer than half the blocks. calibration: kb/testing.txt
+// has edges in fewer than half the blocks. a block holding a narrow pulse (an edge and
+// its edge back, alike in size, `pair_frames` or more apart) is held against the blocks
+// `pair_side` around it instead: a pulse train down to 100 hz is a buzz, a lone pulse
+// still clicks. calibration: kb/testing.txt
 const click_block_ms = 1;
 const click_side = 5;
-const click_span = 2 * click_side + 1;
+const pair_side = 10;
+const pair_frames = 2;
+const click_span = 2 * pair_side + 1;
 const click_ratio = 3;
 const click_floor = 300;
 
@@ -38,9 +43,14 @@ last: [max_channels]i16 = @splat(0),
 // samples (all channels) per click block
 block: u32,
 in_block: u32 = 0,
-block_jump: u16 = 0,
-// the last `click_span` block jumps, oldest overwritten, silence before the stream
+// the block's largest rise and fall and the frames they are at
+rise: u16 = 0,
+fall: u16 = 0,
+rise_at: u32 = 0,
+fall_at: u32 = 0,
+// the last `click_span` block jumps and pulse flags, oldest overwritten, silence before
 jumps: [click_span]u16 = @splat(0),
+pairs: [click_span]bool = @splat(false),
 blocks: u64 = 0,
 clicks: u64 = 0,
 
@@ -61,11 +71,20 @@ pub fn add(self: *Meter, samples: []const i16) void {
         self.peak = @max(self.peak, @abs(v));
         self.in_win += 1;
         if (self.in_win == self.win) self.close_window();
-        const jump: u16 = @intCast(@abs(@as(i32, s) - self.last[self.channel]));
+        const diff = @as(i32, s) - self.last[self.channel];
+        const jump: u16 = @intCast(@abs(diff));
+        const frame = self.in_block / self.channels;
+        if (diff > 0 and jump > self.rise) {
+            self.rise = jump;
+            self.rise_at = frame;
+        }
+        if (diff < 0 and jump > self.fall) {
+            self.fall = jump;
+            self.fall_at = frame;
+        }
         self.last[self.channel] = s;
         self.channel += 1;
         if (self.channel == self.channels) self.channel = 0;
-        self.block_jump = @max(self.block_jump, jump);
         self.in_block += 1;
         if (self.in_block == self.block) self.close_block();
     }
@@ -80,19 +99,32 @@ fn close_window(self: *Meter) void {
 }
 
 fn close_block(self: *Meter) void {
-    self.jumps[self.blocks % click_span] = self.block_jump;
+    const small = @min(self.rise, self.fall);
+    const big = @max(self.rise, self.fall);
+    const apart = @max(self.rise_at, self.fall_at) - @min(self.rise_at, self.fall_at);
+    self.jumps[self.blocks % click_span] = big;
+    self.pairs[self.blocks % click_span] = 3 * @as(u32, small) >= 2 * @as(u32, big) and
+        apart >= pair_frames;
     self.blocks += 1;
-    self.block_jump = 0;
+    self.rise = 0;
+    self.fall = 0;
     self.in_block = 0;
-    if (self.blocks <= click_side) return;
-    const mid = (self.blocks - 1 - click_side) % click_span;
-    var around: u32 = 0;
-    for (self.jumps, 0..) |j, i| around = if (i == mid) around else @max(around, j);
+    if (self.blocks <= pair_side) return;
+    const mid = (self.blocks - 1 - pair_side) % click_span;
+    var near: u32 = 0;
+    var wide: u32 = 0;
+    for (self.jumps, 0..) |j, i| {
+        if (i == mid) continue;
+        const off = (i + click_span - mid) % click_span;
+        wide = @max(wide, j);
+        if (@min(off, click_span - off) <= click_side) near = @max(near, j);
+    }
+    const around = if (self.pairs[mid]) wide else near;
     const jump: u32 = self.jumps[mid];
     if (jump > click_floor and jump > click_ratio * around) self.clicks += 1;
 }
 
-// the stretch so far, whole windows only (clicks: blocks with `click_side` blocks after)
+// the stretch so far, whole windows only (clicks: blocks with `pair_side` blocks after)
 pub fn result(self: *const Meter) Stretch {
     const n: f64 = @floatFromInt(@max(self.windows * self.win, 1));
     const w: f32 = @floatFromInt(@max(self.windows, 1));
@@ -145,6 +177,131 @@ pub fn tone_power(samples: []const i16, freq: f64, rate: u32) f64 {
     return t.power();
 }
 
+// one filter stage, b over a normalized to a0 = 1
+pub const Biquad = struct { b: [3]f64, a: [2]f64 };
+
+// bs.1770 k weighting at `rate`: a high shelf (the head), then a high pass (rlb), both from
+// the analog prototype as libebur128 does; at 48 khz they are the itu table
+const shelf_hz = 1681.974450955533;
+const shelf_q = 0.7071752369554196;
+const shelf_db: f64 = 3.999843853973347;
+const shelf_vb = 0.4996667741545416;
+const high_pass_hz = 38.13547087602444;
+const high_pass_q = 0.5003270373238773;
+
+pub fn k_weighting(rate: f64) [2]Biquad {
+    const k = @tan(std.math.pi * shelf_hz / rate);
+    const q = shelf_q;
+    const vh = std.math.pow(f64, 10, shelf_db / 20);
+    const vb = std.math.pow(f64, vh, shelf_vb);
+    const a0 = 1 + k / q + k * k;
+    const lift = vb * k / q;
+    const r = @tan(std.math.pi * high_pass_hz / rate);
+    const rq = high_pass_q;
+    const r0 = 1 + r / rq + r * r;
+    return .{ .{
+        .b = .{ (vh + lift + k * k) / a0, 2 * (k * k - vh) / a0, (vh - lift + k * k) / a0 },
+        .a = .{ 2 * (k * k - 1) / a0, (1 - k / q + k * k) / a0 },
+    }, .{
+        .b = .{ 1, -2, 1 },
+        .a = .{ 2 * (r * r - 1) / r0, (1 - r / rq + r * r) / r0 },
+    } };
+}
+
+// integrated loudness in lufs (itu-r bs.1770-4, ebu r128) of interleaved s16, every channel
+// weighted 1: k weighted mean square over 400 ms blocks every 100 ms, blocks under -70
+// lufs dropped, then those 10 lu under the mean of the rest. blocks go into a histogram of
+// `bin_lu` bins (as libebur128), so a run of any length needs no buffer
+pub const Loudness = struct {
+    const steps_per_block = 4;
+    const absolute_gate = -70.0;
+    const relative_gate = 10.0;
+    const bin_lu = 0.1;
+    const bins = 800;
+
+    k: [2]Biquad,
+    channels: u32,
+    channel: u32 = 0,
+    // transposed direct form 2 state per channel and stage
+    z: [max_channels][2][2]f64 = @splat(@splat(@splat(0))),
+    // samples (all channels) per 100 ms step
+    step: u32,
+    in_step: u32 = 0,
+    step_sum: f64 = 0,
+    sums: [steps_per_block]f64 = @splat(0),
+    steps: u64 = 0,
+    count: [bins]u32 = @splat(0),
+    energy: [bins]f64 = @splat(0),
+
+    pub fn init(rate: u32, channels: u32) Loudness {
+        std.debug.assert(channels >= 1 and channels <= max_channels);
+        return .{
+            .k = k_weighting(@floatFromInt(rate)),
+            .channels = channels,
+            .step = rate / 10 * channels,
+        };
+    }
+
+    pub fn add(self: *Loudness, samples: []const i16) void {
+        for (samples) |s| {
+            const z = &self.z[self.channel];
+            const x = @as(f64, @floatFromInt(s)) / full_scale;
+            const y = filter(&self.k[1], &z[1], filter(&self.k[0], &z[0], x));
+            self.step_sum += y * y;
+            self.channel += 1;
+            if (self.channel == self.channels) self.channel = 0;
+            self.in_step += 1;
+            if (self.in_step == self.step) self.close_step();
+        }
+    }
+
+    fn filter(f: *const Biquad, z: *[2]f64, x: f64) f64 {
+        const y = f.b[0] * x + z[0];
+        z[0] = f.b[1] * x - f.a[0] * y + z[1];
+        z[1] = f.b[2] * x - f.a[1] * y;
+        return y;
+    }
+
+    fn close_step(self: *Loudness) void {
+        self.sums[self.steps % steps_per_block] = self.step_sum;
+        self.steps += 1;
+        self.step_sum = 0;
+        self.in_step = 0;
+        if (self.steps < steps_per_block) return;
+        var sum: f64 = 0;
+        for (self.sums) |v| sum += v;
+        const frames: f64 = @floatFromInt(steps_per_block * self.step / self.channels);
+        const power = sum / frames;
+        const l = lufs(power);
+        if (!(l > absolute_gate)) return;
+        const bin: usize = @intFromFloat(@min((l - absolute_gate) / bin_lu, bins - 1));
+        self.count[bin] += 1;
+        self.energy[bin] += power;
+    }
+
+    // null when no block is over the absolute gate
+    pub fn integrated(self: *const Loudness) ?f32 {
+        const all = self.mean_from(0) orelse return null;
+        const gate = lufs(all) - relative_gate;
+        const from: usize = @intFromFloat(@max((gate - absolute_gate) / bin_lu, 0));
+        return @floatCast(lufs(self.mean_from(@min(from, bins - 1)) orelse return null));
+    }
+
+    fn mean_from(self: *const Loudness, bin: usize) ?f64 {
+        var n: u64 = 0;
+        var sum: f64 = 0;
+        for (self.count[bin..], self.energy[bin..]) |c, e| {
+            n += c;
+            sum += e;
+        }
+        return if (n == 0) null else sum / @as(f64, @floatFromInt(n));
+    }
+
+    fn lufs(power: f64) f64 {
+        return -0.691 + 10 * std.math.log10(power);
+    }
+};
+
 test "silence is silent, a full square is 0 db, never silent, and clips" {
     const t = std.testing;
     const quiet: [3200]i16 = @splat(0);
@@ -188,6 +345,24 @@ test "clicks: pulse edges and smooth slopes are none, a lone jump is one" {
     try t.expectEqual(@as(u64, 0), measure(&tick, 32000, 1).clicks);
 }
 
+test "clicks: a narrow pulse train is none, a lone narrow pulse or a train cut is one" {
+    const t = std.testing;
+    var wave: [16000]i16 = undefined;
+    const period = 6 * 32;
+    pulse(&wave, period, 12, 8000);
+    const fade = 10 * period;
+    for (wave[0..fade], 0..) |*s, i| {
+        const at: i32 = @intCast(i);
+        s.* = @intCast(@divTrunc(s.* * at, fade));
+    }
+    try t.expectEqual(@as(u64, 0), measure(&wave, 32000, 1).clicks);
+    @memset(wave[42 * period + 6 ..], 0);
+    try t.expectEqual(@as(u64, 1), measure(&wave, 32000, 1).clicks);
+    var lone: [16000]i16 = @splat(0);
+    @memset(lone[8000..8012], 8000);
+    try t.expectEqual(@as(u64, 1), measure(&lone, 32000, 1).clicks);
+}
+
 test "clicks: a sound cut off mid wave clicks in either channel" {
     var wave: [16000]i16 = @splat(0);
     for (0..4000) |i| {
@@ -213,4 +388,54 @@ test "tone: a sine is strong at its frequency and weak a semitone off" {
     t2.add(wave[0..1000]);
     t2.add(wave[1000..]);
     try t.expectEqual(on, t2.power());
+}
+
+test "k weighting at 48 khz is the bs.1770 table" {
+    const want = [2]Biquad{ .{
+        .b = .{ 1.53512485958697, -2.69169618940638, 1.19839281085285 },
+        .a = .{ -1.69065929318241, 0.73248077421585 },
+    }, .{ .b = .{ 1, -2, 1 }, .a = .{ -1.99004745483398, 0.99007225036621 } } };
+    const got = k_weighting(48000);
+    for (want, got) |w, g| {
+        for (w.b, g.b) |x, y| try std.testing.expectApproxEqAbs(x, y, 1e-8);
+        for (w.a, g.a) |x, y| try std.testing.expectApproxEqAbs(x, y, 1e-8);
+    }
+}
+
+// a 1 khz stereo sine `dbfs` loud for `secs`, phase carried in `at`
+fn sine_into(l: *Loudness, dbfs: f64, secs: u32, at: *u64) void {
+    const rate = 32000;
+    const amp = std.math.pow(f64, 10, dbfs / 20) * full_scale;
+    var buf: [2 * rate / 10]i16 = undefined;
+    for (0..secs * 10) |_| {
+        for (0..buf.len / 2) |i| {
+            const x = std.math.tau * 1000 * @as(f64, @floatFromInt(at.* + i)) / rate;
+            const v: i16 = @intFromFloat(@round(@sin(x) * amp));
+            buf[2 * i] = v;
+            buf[2 * i + 1] = v;
+        }
+        at.* += buf.len / 2;
+        l.add(&buf);
+    }
+}
+
+test "loudness: a 1 khz stereo sine reads its dbfs in lufs (ebu tech 3341 case 1, 2)" {
+    for ([_]f64{ -23, -33 }) |dbfs| {
+        var l: Loudness = .init(32000, 2);
+        var at: u64 = 0;
+        sine_into(&l, dbfs, 5, &at);
+        try std.testing.expectApproxEqAbs(@as(f32, @floatCast(dbfs)), l.integrated().?, 0.1);
+    }
+    const quiet: Loudness = .init(32000, 2);
+    try std.testing.expectEqual(null, quiet.integrated());
+}
+
+test "loudness: gates drop a stretch under -70 lufs and one 10 lu under the rest" {
+    var l: Loudness = .init(32000, 2);
+    var at: u64 = 0;
+    sine_into(&l, -80, 5, &at);
+    try std.testing.expectEqual(null, l.integrated());
+    sine_into(&l, -36, 5, &at);
+    sine_into(&l, -23, 20, &at);
+    try std.testing.expectApproxEqAbs(@as(f32, -23), l.integrated().?, 0.1);
 }

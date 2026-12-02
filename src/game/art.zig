@@ -432,7 +432,7 @@ pub const objects = struct {
 // wind up, slash (crescent smear), contact, follow through, recover. left is the mirrored
 // right. one block of 15 x 9 tiles (right, down, up strips 3 tiles apart) per weapon in
 // `combat.Weapon` order (rusty, great, saber) and arc, from `px blade` specs (agent/art,
-// agent/art/blades); the wolf's claws have one block for every move
+// agent/art/blades); the wolf's claws have one block for every move (agent/art/claws_*.txt)
 pub const sword = struct {
     pub const frames = 5;
     const arcs = std.enums.EnumArray(Arc, [3][2]u8).init(.{

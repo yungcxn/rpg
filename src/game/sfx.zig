@@ -130,9 +130,9 @@ test "every sound is click free by the meter, its tail into silence too" {
     const Meter = @import("engine").Meter;
     const silence: [synth.rate / 50]i16 = @splat(0);
     for (std.enums.values(Sfx)) |s| {
-        // low clocked noise steps (growl, rumble) and creak's pulse pairs over 5 ms apart
-        // read as clicks to the meter; judged by ear
-        if (s == .morph_in or s == .thunder or s == .thunder_near or s == .creak) continue;
+        // low clocked noise steps (growl, rumble) read as clicks to the meter: lone steps,
+        // not pulses; judged by ear
+        if (s == .morph_in or s == .thunder or s == .thunder_near) continue;
         var m: Meter = .init(synth.rate, 1);
         m.add(&silence);
         m.add(samples.get(s));
