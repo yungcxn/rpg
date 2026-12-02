@@ -1,0 +1,10 @@
+done:
+- agent/blender/wolf.py: hunched werewolf (chest, mane with spikes, big head with
+  snout, jaw, fangs, ears, glowing eyes, long arms with claws, digitigrade legs, torn
+  trousers, tail); idle 2, lope 4, claws 4, pounce 3, howl 2, dash 2, hurt, flash for
+  down, up, right; the change: two player frames (standing, hunching: player.py hunch)
+  then the wolf grown in by a grow bone
+- raster materials fur, mane, snout, claw, wolf_eye, fang; px rasterize shift (the
+  16 px player centred in 32 px cells); specs agent/art/wolf/sheet.txt and morph.txt,
+  same sheet cells as before (art.zig unchanged); grades 92-100
+- removed the old python rig and frame grids (agent/art/wolf, the open shortcut:)

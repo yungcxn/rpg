@@ -1,0 +1,27 @@
+ask: what waits on the user, asked in one batch at session start (playbooks/next.txt).
+taste = the user looks or plays and judges; q = a decision. The verdict goes to taste.txt
+(taste) or kb/design.txt (q), then the line goes.
+
+- taste player 3d (2026-11-30): bodies, drawn heads, every facing, tuck ball rolls.
+  see: zig build run. keep it? (then the old frames, rows 35-40 and 63 x 0-39, go)
+- taste grazer robot (2026-11-30): shell, moss, legs, lamp eye moods. see: zig build run,
+  the wrecks in the west
+- taste werewolf 3d (2026-11-30) against the approved 2026-11-29 front idle (that one had
+  broader, spikier purple mane wings). see: zig build run, t or u
+- taste combat feel, weapons (rusty, great, saber: v or n), juice, the four attack arcs
+  (swing, backhand, chop, thrust), plateau shadows. see: zig build run
+- taste ambience (2026-11-30): beds, places, room echo, bird songs. see: zig build run,
+  walk forest, water, cliff; levels live in ambience.beds
+- q cloud art drafts: PixelLab (trial ~40 generations, then 12-50 usd a month, api billed
+  apart) or Retro Diffusion (pay per image, ~0.01-0.06 usd, 20-50 free credits); no
+  independent quality data, users report credits burned without a usable result. agent
+  recommends a blind test: 2-3 assets from the free credits vs our pipeline, the user
+  judges unlabeled. sends the user's art to a third party.
+- q charge on an empty bar (found by tests/explore.zig, 2026-12-02): a held light attack
+  still turns into the heavy or charged swing when the bar is empty by release; the extra
+  cost clamps at 0, so the stronger hit comes free. Keep it (a reward for committing) or
+  release as the plain light when tired? agent: release as the light (empty bar means no
+  power, as everywhere else)
+- q a hud sign of the weapon in hand (only the state line weapon= today)?
+- q which sprites are missing that you want first?
+- q the sign texts are agent placeholders: the user writes the real ones

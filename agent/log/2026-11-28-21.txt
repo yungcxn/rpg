@@ -1,0 +1,33 @@
+done:
+- checkers: probe flicker= (% of pixels a b a over three probes at the same world spot,
+  camera moves undone, center box with the player left out) and tests/live/motion.txt
+  (standing in wind, walking, running, evening shadows); px lint reports baked ground
+  shadows, unshadow clears them, a px test keeps the sprite regions free of them;
+  spirv/wind.zig and spirv/sun.zig hold the wind and sun shadow math as pure functions
+  with cpu tests (no wrap, base fixed, a lean holds >= 6 ticks, shadows attached at the
+  feet, no self shadowing, steady across direction)
+- removed 1717 px of baked navy ground shadows from player, princess, sunflower, tree
+- self shadow bug: sprites shaded half of themselves (sun facing silhouettes landing on
+  their own camera facing pixels). the shadow map texel is now a key (height << 9 | feet
+  row), the max blend keeps the highest; receivers skip keys of their own feet row
+- grass: tall grass, sprouts, flowers are 1x1 swaying sprites (cut outs at row 46, flat
+  normal overrides), placed on free grass tiles; they throw shadows and y sort; the map
+  cell sway (top half shift with wrap: the "tearing") is gone; sway per column, wind
+  steps every 6 ticks (smooth gusts toggled rows tick by tick near the threshold)
+- judder: drawing blends player and camera between the last two ticks (Game.draw_t;
+  1 while paused so scripted frames show the exact state), test: even steps at 180 hz
+- fit: whole number scale (no uneven pixels), view 160..180 rows high, 4:3..21:9 wide,
+  bars around; viewport y in the push block (exactly 128 bytes, guarded)
+- text box: sentences wrapped at compile time into 30 col, 3 row pages; typing 1 letter
+  per 2 ticks, E finishes, next E turns; name plate; blinking next arrow; fixed width box
+  checked at compile time against the 4:3 view
+- exe in the repo root (./rpg)
+open:
+- [x] checkers: temporal flicker probe, baked shadow lint, wind math tests
+- [x] remove baked ground shadows from sprite art
+- [x] grass, sprouts, flowers as swaying sprites with shadows
+- [x] text box: wrap, pages, nicer look
+- [ ] items + inventory + lantern pickup + warm lantern light
+- [ ] traveler cloak outfit for all player frames
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker

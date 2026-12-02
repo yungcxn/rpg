@@ -1,0 +1,25 @@
+done:
+- decisions (the user, 2026-12-02): zig explorer + lean 4 core for verification; agent
+  docs plain txt with a lint; crew jobs on sonnet, opus for hard quality critical work;
+  cloud art drafts not decided (ask.txt: cost and quality answered, a blind test offered)
+- worklog split: agent/log.txt one line per entry + agent/log/<id>.txt details
+  (tools/log.zig: add, migrate); 70 entries migrated from worklog.md and the archive
+- agent docs to .txt (kb, playbooks, status); linecap lints them (no markdown, 100 cols,
+  lone urls exempt); README trimmed 11.7 -> 4.6 kb (code map cut)
+- status split: open (backlog = plan), ask (q + taste tests), debt, taste (verdicts)
+- tools: gate.zig (all gates parallel, golden after the build, --gpu, stamp, debt),
+  debt.zig + budgets.txt, hook.zig (SessionStart status, PostToolUse slow calls,
+  Stop once per tree state without a green gate), crew.zig (claude -p, caps, files)
+- tests/explore.zig: exhaustive player move logic, own ReleaseSafe test artifact: 251k
+  states, 217M transitions, 14 s; invariants, settles, presses from free stances
+- playbooks: next (self-planning loop), art (merged animation + art-pipeline: brief,
+  references, critic via crew with pairwise + taste), verify, ideas; kb: art-tools,
+  inspiration; code-dev skill: autonomy, txt docs, ask / taste / debt, crew
+- tools/png.zig: a 105 col line in the fuzz test wrapped (gate)
+why:
+- the explorer key drops facing, position and drawing clocks and clamps counters where the
+  logic stops telling them apart: 1M -> 251k states (each reduction argued in the file)
+- the golden run failed 4 frames once while it ran beside the build: it starts the
+  binary the build writes, so it runs after
+- crew jobs skip the project hooks (AGENT_CREW): the Stop hook sent the first one back
+- lean waits on the user's install: unchecked proofs would be false trust

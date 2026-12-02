@@ -1,0 +1,26 @@
+done:
+- art (px grids, rows 55-58): pot, rock, bush, leaf and shard bits, ripple (2 frames),
+  fence and post, ledge pieces, bridge pieces, a shallow puddle stamp (light water, sand
+  showing), a well, a crashed dish (glows at night), a cottage front with warm windows
+- collision runs on a grid the game owns (Game.solid: the world's plus objects still
+  standing; world.first_solid_in), so lifting or cutting opens a tile
+- objects are a comptime SoA (pos, kind) + a gone bitset: E lifts pots and rocks over the
+  head (no rolling while carrying), E throws them (arc, 3.2 px/tick), they break on landing
+  or on solid tiles with flying bits; every third pot drops an apple; rolling into a bush
+  cuts it (leaves, every fourth drops an apple); drops are picked up by walking over them
+- ledges (comptime grid): walking south onto one hops 2 tiles down in an arc (no
+  collision mid hop), from below they are walls; shallow water (grid from the puddle
+  stamp): 0.55 speed, ripples at the feet, splashing steps
+- things: the well heals fully (bucket sound), the dish and the cottage door talk; a
+  bridge makes a pond row walkable; fences around the cottage garden
+- sounds: splash, lift, throw, thud, shatter, rustle, hop, bucket
+- dynamic sprites sort by an explicit key (scene.Dynamic): the carried object draws in
+  front of the head, the hop lifts the sprite without changing its sort place
+- tests: lift/throw/shatter and the tile opening, roll cutting, one way ledges, wading
+  speed, the well; scenarios: the pond shore check moved a row north (the bridge row is
+  walkable now), the random walk verifier allows the ledge tile mid hop
+open:
+- [x] world batch 2
+- [ ] cloak on the tucked ball frames of the rolls
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker

@@ -1,0 +1,16 @@
+done:
+- decisions (user): side roll redrawn as a tuck roll like up/down (crouch, ball turning
+  along the ground, unroll, recovery; left stays mirrored); day shaders: sun with clock
+  driven cast shadows, wind sway, drifting cloud shadows, nicer lantern (no self shadow,
+  dithered bands); art: zig grid tool plus a style synth from the user's own tiles, hand
+  finished; interact: E (and Enter) acts on what you face, first a princess dialogue box
+  with a pixel font
+open:
+- [ ] taste check by the user: night darkness (ramp thresholds), normal strength, shadow
+  length (constants at the top of spirv/light_fragment.zig)
+- [ ] paint first overrides into assets/normals.png where computed normals look wrong
+- [ ] art tool agent/tools/px.zig (grid io, previews, lint, synth) + playbook update
+- [ ] side roll redraw
+- [ ] missing sprites: asked the user which
+- [ ] day shaders: sun + cast shadows, wind sway, cloud shadows, lantern fix
+- [ ] interact key E + princess dialogue + pixel font

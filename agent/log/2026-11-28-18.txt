@@ -1,0 +1,23 @@
+done:
+- interact action on E and Enter (engine keys e, enter); a fresh press with the
+  princess's feet tile in reach (12 px ahead of the feet) opens her pages, each press turns
+  a page, the last closes; the player waits while the box is open
+- dialogue.zig: pages checked at compile time (30 cols, 3 rows, only font glyphs). the two
+  princess pages are placeholders by the agent, the user writes the real text
+- art (px tool): 5x7 uppercase font with drop shadow (43 glyphs, row 44), dialogue box
+  9-slice and an "E" speech bubble (row 45) shown over the princess while in reach, so the
+  key explains itself; the box narrows to fit narrow views
+- lantern shadows: rays now stop at the holder's 1x2 tile box around the light (the 10 px
+  stop still darkened the ground under the holder's feet)
+- state line talk=<page>|-1; tests: Game unit test, scene box test (narrow views too),
+  tests/scenarios/talk.txt (headless and live); light_fx moved next to the princess (her
+  shadow is the measured one now), day_fx wind check compares the same paused tick
+open:
+- [ ] taste check by the user: night darkness, normal strength, shadow length, side roll,
+  cloud cover and size, stippled half shade at transition hours, wind strength, font, box
+- [ ] princess dialogue text (placeholder now), more people to talk to
+- [ ] paint first overrides into assets/normals.png where computed normals look wrong
+- [ ] missing sprites: asked the user which
+- [x] interact key E + princess dialogue + pixel font
+- [ ] a zig spir-v store checker in agent/tools if mistyped stores keep coming back
+- [ ] plateau cliffs are map cells (lift 0), they cast no sun shadow yet

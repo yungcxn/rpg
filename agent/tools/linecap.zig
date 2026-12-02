@@ -3,7 +3,10 @@ const Io = std.Io;
 
 const max_cols = 100;
 const skip_dirs = [_][]const u8{ ".git", ".zig-cache", "zig-out" };
-const exts = [_][]const u8{ ".zig", ".zon", ".h" };
+const exts = [_][]const u8{ ".zig", ".zon", ".h", ".txt" };
+// agent docs are plain text: none of these (markdown costs tokens and invites formatting)
+const markdown = [_][]const u8{ "`", "**", "```" };
+const doc_dirs = [_][]const u8{ "kb/", "playbooks/", "log/" };
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -30,6 +33,7 @@ fn scan(io: Io, gpa: std.mem.Allocator, out: *Io.Writer, path: []const u8) !usiz
     const cwd = Io.Dir.cwd();
     const st = try cwd.statFile(io, path, .{});
     if (st.kind != .directory) return check(io, gpa, out, cwd, path, path);
+    const in_agent = std.mem.eql(u8, std.mem.trimEnd(u8, path, "/"), "agent");
 
     var dir = try cwd.openDir(io, path, .{ .iterate = true });
     defer dir.close(io);
@@ -40,6 +44,8 @@ fn scan(io: Io, gpa: std.mem.Allocator, out: *Io.Writer, path: []const u8) !usiz
     while (try walker.next(io)) |e| switch (e.kind) {
         .directory => if (!isSkipped(e.basename)) try walker.enter(io, e),
         .file => if (hasExt(e.basename)) {
+            const txt = std.mem.endsWith(u8, e.basename, ".txt");
+            if (txt and !(in_agent and isDoc(e.path))) continue;
             const full = try std.fs.path.join(gpa, &.{ path, e.path });
             defer gpa.free(full);
             hits += try check(io, gpa, out, e.dir, e.basename, full);
@@ -63,14 +69,36 @@ fn check(
     var hits: usize = 0;
     var it = std.mem.splitScalar(u8, data, '\n');
     var n: usize = 1;
+    const doc = std.mem.endsWith(u8, shown, ".txt");
     while (it.next()) |line| : (n += 1) {
+        if (doc) if (markdownIn(line)) |m| {
+            try out.print("{s}:{d}: markdown {s}\n", .{ shown, n, m });
+            hits += 1;
+        };
         if (line.len <= max_cols) continue;
+        // a lone token in a doc (a url) cannot wrap
+        if (doc and std.mem.indexOfScalar(u8, std.mem.trimStart(u8, line, " "), ' ') == null)
+            continue;
         const cols = std.unicode.utf8CountCodepoints(line) catch line.len;
         if (cols <= max_cols) continue;
         try out.print("{s}:{d}: {d} cols\n", .{ shown, n, cols });
         hits += 1;
     }
     return hits;
+}
+
+fn markdownIn(line: []const u8) ?[]const u8 {
+    if (std.mem.startsWith(u8, line, "#")) return "heading";
+    if (std.mem.startsWith(u8, line, "|")) return "table";
+    for (markdown) |m| if (std.mem.indexOf(u8, line, m) != null) return m;
+    return null;
+}
+
+/// A path below agent/: status files at the top, kb, playbooks and log entries.
+fn isDoc(sub: []const u8) bool {
+    if (std.mem.indexOfScalar(u8, sub, '/') == null) return true;
+    for (doc_dirs) |d| if (std.mem.startsWith(u8, sub, d)) return true;
+    return false;
 }
 
 fn isSkipped(name: []const u8) bool {
@@ -81,6 +109,15 @@ fn isSkipped(name: []const u8) bool {
 fn hasExt(name: []const u8) bool {
     for (exts) |x| if (std.mem.endsWith(u8, name, x)) return true;
     return false;
+}
+
+test "agent docs: markdown is reported, art specs and scenarios are not docs" {
+    try std.testing.expect(isDoc("open.txt"));
+    try std.testing.expect(isDoc("kb/perf.txt"));
+    try std.testing.expect(!isDoc("art/player/sheet.txt"));
+    try std.testing.expectEqualStrings("heading", markdownIn("## x").?);
+    try std.testing.expectEqualStrings("`", markdownIn("run `zig`").?);
+    try std.testing.expect(markdownIn("- plain, a | b") == null);
 }
 
 test "line over cap is reported, codepoints not bytes" {
@@ -102,4 +139,8 @@ fn rep(comptime s: []const u8, comptime n: usize) []const u8 {
     var r: []const u8 = "";
     for (0..n) |_| r = r ++ s;
     return r;
+}
+
+test {
+    std.testing.refAllDecls(@This());
 }

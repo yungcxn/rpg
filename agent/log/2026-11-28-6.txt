@@ -1,0 +1,28 @@
+done:
+- [x] moved code into src/engine/ and src/game/, engine module in build.zig
+- [x] zig build test: engine, game and build tool tests as parallel artifacts (23 tests)
+- renderer: 4 bit palette sheet (assets/sheet.png from cuda-rpg, converted at build time by
+  tools/sheet.zig), map in a gpu image with per cell animation, sprites in a per frame ubo,
+  palette in push constants, one pipeline, one draw call; unorm swapchain, 2 frames in flight
+- world: comptime 96x64 map, path and sand autotiles, grass variants, pond with animated
+  water, cliff and plateau stamps, trees, forest border, sunflowers, princess npc, hud hearts
+- player: idle, walk, run (ctrl), roll (space, 9 frames, dust puff), tile collision
+- control socket --ctl, agent tool ctl.zig, playbook play-test.md; args parser
+  (engine.args, --intscale)
+- fixed: glfw resize callback wrote to a dead stack address; debug messenger never stored
+  (leaked, destroy got garbage); frame counter reset every frame
+- skill: readability, no doubled/throwaway solutions, research then think past it, !
+  commit suggestions after green steps; playbook pixel-art.md from researched skills
+why:
+- images and ubo instead of storage buffers: zig 0.17.1 emits no Block for storage buffers
+  (kb/zig-spirv.md)
+- left roll is the mirrored right roll: frames 27-35 of row 39 face right too, unused
+- alpha 0/1 blending instead of discard: no clean OpKill from zig
+
+open:
+- [ ] resolution redesign asked by the user: fixed internal res (tile cap), scaled to the
+  window, high res shading pass; replaces --intscale (decision pending)
+- [ ] roll frames 27-35 (backward roll?) unused, ask the user what they are
+- [ ] first verifiers in tests/ (sim is separate now: Game.zig runs headless)
+- [ ] mailbox present mode renders uncapped
+- [ ] zls is 0.17.0 while zig is 0.17.1

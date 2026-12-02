@@ -1,0 +1,187 @@
+// gate: every gate of agent/README.txt in parallel, one line per step, the tail of a failing
+// step's output, slow steps noted as debt (debt.zig). The live golden run joins when src,
+// assets or tests changed, a changed agent tool runs its tests; --gpu adds the gpu live
+// tests (after render changes). All green: the tree's fingerprint goes to stamp_path, the
+// Stop hook (hook.zig) compares against it.
+// usage: zig run agent/tools/gate.zig -- [--gpu]
+const std = @import("std");
+const Io = std.Io;
+const debt = @import("debt.zig");
+
+pub const stamp_path = ".zig-cache/agent-gate";
+const tail_lines = 40;
+
+const always = [_][]const u8{
+    "zig build install check test",
+    "zig fmt --check src tools build.zig agent tests",
+    "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
+};
+const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/golden.txt";
+const gpu_live = [_][]const u8{
+    "look", "light_fx", "day_fx", "motion", "weather", "sword", "robot",
+};
+
+/// Bookkeeping files that change without code changing; the fingerprint skips them.
+const status_files = [_][]const u8{
+    "agent/debt.txt", "agent/log.txt", "agent/open.txt", "agent/ask.txt", "agent/taste.txt",
+};
+
+const Step = struct {
+    cmd: []const u8,
+    ok: bool = false,
+    secs: f64 = 0,
+    out: []const u8 = "",
+};
+
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const arena = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(arena);
+    const gpu = args.len > 1 and std.mem.eql(u8, args[1], "--gpu");
+    const root = Io.Dir.cwd();
+
+    var cmds: std.ArrayList([]const u8) = .empty;
+    try cmds.appendSlice(arena, &always);
+    const changed = try changedPaths(io, arena);
+    var live = false;
+    for (changed) |p| {
+        const app = std.mem.startsWith(u8, p, "src/") or std.mem.startsWith(u8, p, "assets/") or
+            std.mem.startsWith(u8, p, "tests/");
+        live = live or app;
+        if (std.mem.startsWith(u8, p, "agent/tools/") and std.mem.endsWith(u8, p, ".zig") and
+            standalone(io, arena, root, p))
+            try cmds.append(arena, try std.fmt.allocPrint(arena, "zig test {s}", .{p}));
+    }
+    const parallel = cmds.items.len;
+    // the live runs start the binary the build step writes: after it, never alongside
+    if (live) try cmds.append(arena, golden);
+    if (gpu) for (gpu_live) |name| try cmds.append(arena, try std.fmt.allocPrint(
+        arena,
+        "zig run agent/tools/ctl.zig -- --launch --float @tests/live/{s}.txt",
+        .{name},
+    ));
+
+    const steps = try arena.alloc(Step, cmds.items.len);
+    var threads = try arena.alloc(std.Thread, cmds.items.len);
+    for (cmds.items, steps, 0..) |c, *s, i| {
+        s.* = .{ .cmd = c };
+        if (i < parallel) threads[i] = try std.Thread.spawn(.{}, run, .{ io, s });
+    }
+    for (threads[0..parallel]) |t| t.join();
+    // gpu live runs share the screen and the gpu: one after another
+    for (steps[parallel..]) |*s| run(io, s);
+
+    var buf: [4096]u8 = undefined;
+    var fw = Io.File.stdout().writer(io, &buf);
+    const out = &fw.interface;
+    var green = true;
+    for (steps) |s| {
+        green = green and s.ok;
+        try out.print("{s} {d:>6.1}s {s}\n", .{ if (s.ok) "ok  " else "FAIL", s.secs, s.cmd });
+        if (!s.ok) try out.print("{s}\n", .{tail(s.out, tail_lines)});
+        try debt.check(io, arena, root, s.cmd, s.secs);
+    }
+    if (green) {
+        const fp = try fingerprint(io, arena, root);
+        var hex: [16]u8 = undefined;
+        _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{fp});
+        try root.writeFile(io, .{ .sub_path = stamp_path, .data = &hex });
+    }
+    try out.print("{s}\n", .{if (green) "gate: green" else "gate: red"});
+    try out.flush();
+    if (!green) std.process.exit(1);
+}
+
+fn run(io: Io, s: *Step) void {
+    const gpa = std.heap.smp_allocator;
+    var argv: std.ArrayList([]const u8) = .empty;
+    var it = std.mem.tokenizeScalar(u8, s.cmd, ' ');
+    while (it.next()) |a| argv.append(gpa, a) catch return;
+    const start = Io.Clock.awake.now(io);
+    const r = std.process.run(gpa, io, .{ .argv = argv.items }) catch |e| {
+        s.out = @errorName(e);
+        return;
+    };
+    s.secs = @as(f64, @floatFromInt(start.untilNow(io, .awake).nanoseconds)) / std.time.ns_per_s;
+    s.ok = r.term == .exited and r.term.exited == 0;
+    s.out = std.mem.concat(gpa, u8, &.{ r.stdout, r.stderr }) catch "";
+}
+
+/// A tool built through build.zig (named module imports) is tested by zig build test.
+fn standalone(io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) bool {
+    const src = root.readFileAlloc(io, path, gpa, .unlimited) catch return false;
+    for ([_][]const u8{ "@import(\"palette\")", "@import(\"png\")", "@import(\"meter\")" }) |m|
+        if (std.mem.indexOf(u8, src, m) != null) return false;
+    return !std.mem.eql(u8, path, "agent/tools/px.zig");
+}
+
+fn tail(text: []const u8, n: usize) []const u8 {
+    const t = std.mem.trimEnd(u8, text, "\n");
+    var seen: usize = 0;
+    var i = t.len;
+    while (i > 0) : (i -= 1) if (t[i - 1] == '\n') {
+        seen += 1;
+        if (seen == n) return t[i..];
+    };
+    return t;
+}
+
+/// Paths git reports as changed or untracked.
+pub fn changedPaths(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
+    const r = try std.process.run(gpa, io, .{
+        .argv = &.{ "git", "status", "--porcelain=v1", "-z", "--untracked-files=all" },
+    });
+    var paths: std.ArrayList([]const u8) = .empty;
+    var it = std.mem.splitScalar(u8, r.stdout, 0);
+    var skip_next = false;
+    while (it.next()) |e| {
+        if (skip_next) {
+            skip_next = false;
+            continue;
+        }
+        if (e.len < 4) continue;
+        // a rename lists the old path as the next entry
+        if (e[0] == 'R' or e[0] == 'C') skip_next = true;
+        try paths.append(gpa, e[3..]);
+    }
+    return paths.items;
+}
+
+/// HEAD plus every changed path with its size and mtime, status files left out.
+pub fn fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !u64 {
+    var h = std.hash.Wyhash.init(0);
+    const head = try std.process.run(gpa, io, .{ .argv = &.{ "git", "rev-parse", "HEAD" } });
+    h.update(head.stdout);
+    for (try changedPaths(io, gpa)) |p| {
+        if (isStatus(p)) continue;
+        h.update(p);
+        const st = root.statFile(io, p, .{}) catch {
+            h.update("gone");
+            continue;
+        };
+        h.update(std.mem.asBytes(&st.size));
+        h.update(std.mem.asBytes(&st.mtime.nanoseconds));
+    }
+    return h.final();
+}
+
+fn isStatus(p: []const u8) bool {
+    if (std.mem.startsWith(u8, p, "agent/log/")) return true;
+    for (status_files) |f| if (std.mem.eql(u8, p, f)) return true;
+    return false;
+}
+
+test "tail keeps the last lines" {
+    try std.testing.expectEqualStrings("c\nd", tail("a\nb\nc\nd\n", 2));
+    try std.testing.expectEqualStrings("a\nb", tail("a\nb", 5));
+}
+
+test "status files do not count as code" {
+    try std.testing.expect(isStatus("agent/log/2026-12-02-1.txt"));
+    try std.testing.expect(isStatus("agent/open.txt"));
+    try std.testing.expect(!isStatus("agent/tools/gate.zig"));
+}
+
+test {
+    std.testing.refAllDecls(@This());
+}

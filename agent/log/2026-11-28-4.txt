@@ -1,0 +1,14 @@
+done:
+- skill: user makes all architecture and design decisions via q&a; subagents only for easy
+  low work, research or low credit use, background shells anytime; no or minimal deps as a
+  lasting design goal; playbooks as sub-skills, external skills may be turned into playbooks
+- playbooks live in agent/playbooks/; first one: zig-upgrade.md
+why:
+- playbooks in agent/, not in the skill: the skill stays a short rule set, agent/ holds what
+  grows
+
+open:
+- [ ] move code into src/engine/ and src/game/, engine module in build.zig
+- [ ] build the suite: zig build test running in-file tests and tests/, one artifact per area
+- [ ] first verifiers, once there is game state to check
+- [ ] zls is 0.17.0 while zig is 0.17.1

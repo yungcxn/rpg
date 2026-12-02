@@ -1,0 +1,9 @@
+done:
+- px shape: shape specs (material, pattern, facing; rect, poly, ellipse) shaded from the
+  user's material ramps by normal against the upper left light, patterns (shingles, planks,
+  bricks, stones, leaves, noise), seams where materials meet, ink outline
+- the cottage redone from agent/art/house.txt at 5x4 tiles (walls solid, door in the
+  bottom middle), moved to 23,14 with its garden (the plateau took the old spot)
+why:
+- the local pipeline lives in px (zig, shared palette and lint) instead of aseprite lua:
+  same result without a second tool chain; aseprite stays for touch ups

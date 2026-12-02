@@ -1,0 +1,50 @@
+art tools: what is used here, what exists outside (research 2026-11-28 and 2026-12-02;
+vendor claims unless marked tested)
+
+used here:
+- blender 5.2 (debian) + agent/blender/export.py + px raster: 3d -> pixel, deterministic,
+  no gpu (playbooks/3d-pixel.txt). Practitioner consensus 2025-26 is the same idea: toon
+  ramps, low res render, outlines from depth / normals, sometimes bayer dither (blender
+  studio, "3d pixel art in blender", 2025: studio.blender.org/blog/3d-pixel-art-in-blender).
+- px shape (chosen by the user 2026-11-28, local): props and buildings from specs in
+  agent/art/<name>.txt (size W H, parts in draw order: <material> <pattern> <facing>
+  rect|poly|ellipse ...): zig build px -- shape agent/art/<name>.txt > /tmp/x.txt, view,
+  iterate, put. Ramps from the user's art (foliage n g l s, bark/earth n w u o); patterns
+  shingles, planks, bricks, stones, leaves, noise; shade by facing, not edge distance.
+  Next: richer textures from the user's patches (synth), selective outline, more lint.
+- px film, grade, smear, blade, pose, rot, outline, compose (README.txt tools).
+- aseprite (~/Documents/aseprite) for manual touch ups: aseprite -b --script x.lua.
+
+cloud generators (send the user's art to a third party: the user decides, ask.txt):
+- retro diffusion: rd-animation (replicate, 2025-11-19): sprite animations and sheets from
+  a prompt + optional base image (four_angle_walking, walking_and_idle, small_sprites,
+  vfx); http api, hosted mcp; ~0.01-0.06 usd per image, 20-50 credits at sign up; docs:
+  never write "pixel art" in the prompt. github.com/Retro-Diffusion/api-examples
+- pixellab: 4/8 direction characters, animate existing characters, wang tilesets,
+  skeleton estimation, style transfer from up to 8 refs (<= 85 px); official mcp at
+  api.pixellab.ai/mcp; trial ~40 generations, then 12-50 usd a month, api billed apart.
+  Palette not guaranteed: remap locally (nearest in oklab, no dither), redraw outline.
+- users report spending credits without a usable result; no independent benchmark.
+- method worth knowing (not drivable): unity ai sprite generator (beta, 2026-04): a short
+  video from one image, 16 frames sampled from it. A video model as motion reference,
+  like mocap, never as the final pixels.
+
+cleanup and lint ideas: proper-pixel-art (pypi), spritefusion pixel snapper; quality
+gates from pixel-art-studio: palette only, orphans <= 5%, doubled pixels, banding,
+pillow test, colors per material capped, outline darkest, silhouette at 1x, histogram
+close to the user's for that material.
+
+normal maps: laigter (gpl, cli), sprite dlight / spriteilluminator (paid, gui); here the
+blender normals and assets/normals.png are better (playbooks/pixel-art.txt).
+
+critique methods (2026 literature): asset forge (an opus judge, 6 rubric lines,
+calibrated against blind human scores over 5 rounds: matthewdeaves.github.io/assetforge);
+judges must show they looked before scoring; pairwise with swapped order against
+position bias (arxiv 2602.06013); calibrate against the human's verdicts (arxiv
+2601.07984: a large gap between vision models and experts in art critique). No paper on
+pixel sprite critique found. Used in playbooks/art.txt step 4.
+
+audio: jsfxr (github.com/chr15m/jsfxr, sfxr port with a cli and json params) for
+parameter search ideas; furnace tracker (gpl) when music comes; elevenlabs sfx api
+(commercial on paid plans, cloud); stable audio open (license limits commercial use);
+suno / udio (licensing contested: avoid). The game's synth stays the source of sound.

@@ -1,0 +1,27 @@
+done:
+- cape red (red, pink highlights, wine folds; an orange highlight merged with the skin)
+- ambience (ambience.zig, deterministic per tick): birds by day (2 calls), crickets at
+  night, water near the pond (comptime near_water grid), wind when a gust passes the
+  player (the same engine.wind the grass sways in), a live cable hums nearby; tested
+- health: 6 half hearts, hazards (comptime rects) cost half a heart with knockback and 60
+  ticks of blink; 0 hearts respawns at the start; E in the bag eats the first food (apple
+  1 heart, soda half); hud hearts full/half/empty; state hp=; tested
+- world batch 1 (art via px grids, rows 50-54 + soda icon): signs (3 texts), a chest of
+  apples behind thorns, a vending machine (one soda, then sold out), streetlamps along the
+  road that light at night, a power pole with a sparking live cable (hazard, hum), a rusty
+  overgrown car, thorn bushes (hazard), glowing mushrooms (flat), fireflies at night
+  drifting around 8 spots with small lights. things are a comptime SoA (pos, kind, arg) +
+  a used bitset; tests for using each kind
+- moved off the walking lines after scenario failures: lamps and the machine south of the
+  road, the sign at the bend south too
+- look.txt night edge bound 0.235 -> 0.255: a streetlamp now lights that edge (0.239)
+open:
+- [x] red cape
+- [x] ambience
+- [x] health
+- [x] world batch 1
+- [ ] world batch 2: lift/toss pots and rocks, cuttable bushes, ledges, shallow water,
+  bridge, well, fences, house front, satellite dish
+- [ ] cloak on the tucked ball frames of the rolls
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker

@@ -1,0 +1,26 @@
+done:
+- grass, sprouts, flowers are flat ground sprites (Size.flat): drawn before everything
+  standing (the player is never behind grass), lit like the ground (lift 0), and they throw
+  shadows from 0.15 of their height (sun.cast_lift): too low to shade anything standing
+- foot bug: the sun facing term used the bevel normal's up/down part; a standing sprite's
+  bottom edge points down, so every pair of shoes stepped one ramp darker. only the sideways
+  part counts now (sun.facing, tested); grass shadows on the feet came from the tall tufts
+  (fixed by the flat grass)
+- sound: engine/audio/synth.zig chip voices (pulse with duty, triangle, nes style 15 bit
+  noise; 16 volume steps, 8 bit deep samples, 22050 hz) rendered at comptime;
+  Mixer.zig 8 voices; Audio.zig alsa via dlopen, mixer thread, lock free queue, silent
+  without alsa; game/sfx.zig steps, roll, pickup arpeggio, talk blips, page, bag
+  open/close, item switch; the sim marks sounds per tick (Game.sounds, tested), the loop
+  plays them. verified by recording the sink monitor (kb/audio.md)
+- user: use open sources (gba/snes sprite and sound references) for inspiration: real game
+  assets are copyrighted, so only techniques and proportions, nothing copied
+open:
+- [x] foot shadow glitch
+- [x] grass as flat ground decals
+- [x] sound effects
+- [ ] research: gba/snes sprite conventions and sound design (sfxr style presets), feed the
+  pixel-art playbook, a sound playbook, the sfx table and the cloak redraw
+- [ ] cloak: user approval, then all player frames
+- [ ] apple use (health), more items
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker

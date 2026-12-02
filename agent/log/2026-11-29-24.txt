@@ -1,0 +1,17 @@
+done:
+- combat.zig: a move table per weapon (rusty, great, saber) built at comptime (links:
+  spell targets, greatsword armor), shared spells bolt1, bolt2, nova; spec(weapon, move)
+- Player: weapon slot (swap while free), spell press and chain, mana gate (denied),
+  cast_now, armored; Game: mana (spend, gain per blade hit), bolts (spells.zig SoA)
+  flying into walls, dummy, robots, objects; nova hits around; shared hit helpers
+  (hit_dummy, hit_robot, hit_object) for blade, bolt and nova; armored hits keep
+  the swing; respawn keeps the weapon
+- art: draw.blade styles (rusty unchanged, great wide with a big guard, saber dark hilt
+  and a blue rimmed beam), overlays at sheet 15,65 and 30,65; mana gauge (stamina capsule
+  recolored, 11,42) under stamina; saber light at the player, a small light per bolt
+- keys g h (spell), v n (swap); tests: tables, Player swap / spells / mana / armor, Game
+  bolt, nova, saber bonus, greatsword armor; scenario weapons.txt
+why:
+- the user: all weapons from the start, v cycles, spell key + mana from hits, saber relic
+- two tap swap one tick apart read as one held key (no new press): live scripts step 2
+  between taps (cost a debugging detour: the "saber" in the first shots was the greatsword)

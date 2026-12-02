@@ -153,3 +153,19 @@ test "encode then decode gives the same pixels" {
     try std.testing.expectEqual(@as(u32, 5), back.w);
     try std.testing.expectEqualSlices(u8, &px, back.px);
 }
+
+// fuzz (opt-in: `zig build test --fuzz=100K`): any bytes decode or fail, never crash or leak
+test "fuzz: decode takes any bytes" {
+    try std.testing.fuzz({}, struct {
+        fn one(_: void, s: *std.testing.Smith) !void {
+            var buf: [512]u8 = undefined;
+            const n = s.slice(&buf);
+            var bytes = buf[0..n];
+            // most inputs start like a png so the fuzzer gets past the signature
+            if (s.boolWeighted(1, 3) and n >= signature.len)
+                @memcpy(bytes[0..signature.len], signature);
+            const img = decode(std.testing.allocator, bytes) catch return;
+            std.testing.allocator.free(img.px);
+        }
+    }.one, .{});
+}
