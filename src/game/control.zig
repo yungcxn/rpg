@@ -15,7 +15,6 @@
 //   stress <sprites> <lights>  extra render load spread over the view (perf tests)
 //   fx <shadows|normals|sun|clouds|wind|impact> <on|off>  switch an effect, for comparing
 //                         frames
-//   colors <32|16|8>      the color mode (key p): the full palette, the user's 16, 8
 //   probe                 stats of the next rendered frame (live game only): palette %,
 //                         brightness overall, center, sides, % changed, center change
 //                         since the last probe, gpu ms
@@ -37,7 +36,7 @@ const items = @import("items.zig");
 const weather = @import("weather.zig");
 
 pub const help = "cmds: state hold release tap step pause resume tp clock weather stress fx " ++
-    "colors probe " ++
+    "probe " ++
     "give shot golden replay expect quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
@@ -179,11 +178,6 @@ pub const Control = struct {
             const s = std.fmt.parseFloat(f32, it.next() orelse "1") catch
                 return "err bad strength";
             game.weather_forced = .{ .kind = kind, .strength = std.math.clamp(s, 0, 1) };
-            return "ok";
-        }
-        if (eql(cmd, "colors")) {
-            game.colors = std.meta.stringToEnum(art.Colors, it.next() orelse "") orelse
-                return "err colors 32 16 8";
             return "ok";
         }
         if (eql(cmd, "give")) {

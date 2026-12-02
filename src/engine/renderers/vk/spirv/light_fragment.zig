@@ -58,6 +58,10 @@ const bayer4 = [2]u32{ 0x6E4C_A280, 0x5D7F_91B3 };
 const impact_split = 0.32;
 const impact_light = 15;
 const impact_dark = 1;
+// light level (luma, capped at 1: light only matters against darkness) to ramp steps
+const ramp_keep_at = 0.75;
+const ramp_down1_at = 0.45;
+const ramp_down2_at = 0.22;
 
 fn rgb_of(c: u32) Rgb {
     return .{
@@ -262,19 +266,9 @@ fn bayer4_at(p: @Vector(2, f32)) f32 {
     return (@as(f32, @floatFromInt(v)) + 0.5) / 16.0;
 }
 
-// a palette index's word (`L.Pair`): 0xRRGGBB, its darker neighbour, the glow bit
-fn color_word(index: u32) u32 {
-    const p = lights.palette[index >> 1];
-    return if (index & 1 == 0) p.a else p.b;
-}
-
-fn color(index: u32) Rgb {
-    return rgb_of(color_word(index));
-}
-
 fn warm_of(index: u32) u32 {
-    const p = lights.palette[index >> 1];
-    return if (index & 1 == 0) p.a_warm else p.b_warm;
+    const w = if (index < 8) lights.warm.lo else lights.warm.hi;
+    return w >> @intCast(index % 8 * 4) & 15;
 }
 
 // -1.5..1.5 in quarters by art pixel parity, so band edges stipple on the ground
@@ -305,11 +299,10 @@ fn bayer2(p: @Vector(2, f32)) f32 {
 }
 
 fn ramp_steps(level: f32) i32 {
-    var steps: i32 = 0;
-    inline for (L.ramp_levels) |at| {
-        if (level < at) steps -= 1;
-    }
-    return steps;
+    if (level >= ramp_keep_at) return 0;
+    if (level >= ramp_down1_at) return -1;
+    if (level >= ramp_down2_at) return -2;
+    return -3;
 }
 
 fn ramp(index: u32, steps: i32) u32 {
@@ -317,7 +310,8 @@ fn ramp(index: u32, steps: i32) u32 {
     const count: u32 = @abs(steps);
     var k: u32 = 0;
     while (k < count) : (k += 1) {
-        i = color_word(i) >> L.down_shift & L.clear_mask;
+        const r = pc.palette[i] >> L.ramp_shift;
+        i = if (steps > 0) r >> 4 & 15 else r & 15;
     }
     return i;
 }
@@ -327,12 +321,12 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const px: @Vector(2, i32) = .{ @intFromFloat(fc[0]), @intFromFloat(fc[1]) };
     const g = fetch.texel_f(surface, px);
 
-    var rgb = color(pc.flags >> L.clear_shift & L.clear_mask);
+    var rgb = rgb_of(pc.palette[pc.flags >> L.clear_shift & 15]);
     if (g[3] > 0.5) {
         const bits = gbuf.bits_of(g);
         const index = gbuf.get("index", bits);
         if (gbuf.get("lit", bits) == 0) {
-            rgb = color(index);
+            rgb = rgb_of(pc.palette[index]);
         } else {
             const normal = gbuf.get("normal", bits);
             const lift = gbuf.lift_of(g);
@@ -348,12 +342,12 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             var lit = ramp(index, steps);
             if (warm_strength(p, lift) * warm_max > bayer4_at(p)) lit = warm_of(lit);
             lit = fogged(lit, steps, p, fc);
-            rgb = color(lit);
+            rgb = rgb_of(pc.palette[lit]);
         }
     }
     if (pc.flags & L.flag_impact != 0) {
         const bright = luma(rgb) > impact_split;
-        rgb = color(if (bright) impact_light else impact_dark);
+        rgb = rgb_of(pc.palette[if (bright) impact_light else impact_dark]);
     }
     out_color.* = .{ rgb[0], rgb[1], rgb[2], 1.0 };
 }

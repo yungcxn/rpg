@@ -1,0 +1,18 @@
+the 8 color mode gone (p toggles 32 / 16); the robot's shots and morph_down1 rendered fresh
+done:
+- 8 color mode (the user: "the 8 color clamp mode looks fucked lets drop that"):
+  palette.clamp8, art.Colors .8 (enum u1 now, the key toggles), ctl colors 32|16, the key
+  test, field_noon_8 (image and capture) gone; the menu shows the mode by its tag
+- robot: every shot rendered from robot.py with the current materials, all in the export's
+  48x16 cell (alert, windup 2, lunge, recover, stagger, wreck in row 1 from 77; the old cut
+  cells in row 0 77-83 cleared); art.robot.w = 3 for every state, scene draws them centered
+  like the walk; all seven shots in the grade and clip ratchets (100, 0 clipped)
+- morph_down1 (38,52 2x2) rendered from the player export (it held 16 color cell art)
+- a reshade of the player, blades, wolf eyes and ui was tried and reverted on the
+  coordinator's call (per pixel accent swaps rejected; a ramp based recolor comes next);
+  its findings on the 9 colors a frame cap are in kb/3d-pixel.txt
+- review page ~/Documents/rpg-review/2026-12-02-chars: the robot shots and the change, now |
+  rendered
+why:
+- wide cells, not cut ones: cut to 16 px, five shots lost a px of outline (wreck 2 px left,
+  windup, lunge, recover, stagger 1 px right); the playbook forbids moving the figure

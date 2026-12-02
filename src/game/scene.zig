@@ -75,7 +75,7 @@ const box_margin = 6;
 const text_inset = 8;
 // the controls menu: 13 x 7 tiles fit the narrowest view (4:3 at 160 rows: 213 px)
 const menu_box_cols = 13;
-const menu_box_rows = 8;
+const menu_box_rows = 7;
 const menu_col_px = 96;
 const plate_peek = 12;
 const plate_inset = 6;
@@ -177,12 +177,8 @@ fn robot_sprite(game: *const Game, i: usize) art.Sprite {
         .down => art.robot.wreck,
     });
     c.flip = left;
-    const walking = r.state[i] == .patrol or r.state[i] == .chase;
-    if (walking) {
-        const wide = art.robot.walk_w;
-        return art.sprite(p[0] - (wide - 1) * tile_px / 2, p[1], @bitCast(c), wide, 1);
-    }
-    return art.sprite(p[0], p[1], @bitCast(c), 1, 1);
+    const w = art.robot.w;
+    return art.sprite(p[0] - (w - 1) * tile_px / 2, p[1], @bitCast(c), w, 1);
 }
 
 // a small shake of the view after a hit: one art px, side to side, fading
@@ -530,13 +526,13 @@ pub fn sprites(
     n += slot(out[n..], slot_x, hud_margin, game.inventory.held, 0);
     if (game.bag_open) n += bag(out[n..], game, view);
     if (game.talk) |t| n += talk_box(out[n..], t, view, game.tick);
-    if (game.menu_open) n += controls(out[n..], view, game.colors);
+    if (game.menu_open) n += controls(out[n..], view);
     return out[0..n];
 }
 
 // the controls menu: a box with the title, the movement row, the other actions in two
 // columns and how to close or quit, all from the bindings (`input.menu_*`)
-fn controls(out: []art.Sprite, view: [2]f32, colors: art.Colors) usize {
+fn controls(out: []art.Sprite, view: [2]f32) usize {
     const half = (input.menu_cells.len + 1) / 2;
     const w: f32 = menu_box_cols * tile_px;
     const hgt: f32 = menu_box_rows * tile_px;
@@ -559,11 +555,7 @@ fn controls(out: []art.Sprite, view: [2]f32, colors: art.Colors) usize {
         const col: f32 = @floatFromInt(i / half);
         const row: f32 = @floatFromInt(i % half);
         const x = left + col * menu_col_px;
-        const y = y0 + text_inset + line * (2.5 + row);
-        n += text_at(out[n..], cell, x, y);
-        if (!std.mem.startsWith(u8, cell, input.labels.get(.colors))) continue;
-        const after: f32 = @floatFromInt((cell.len + 1) * art.font.advance);
-        n += text_at(out[n..], @tagName(colors), x + after, y);
+        n += text_at(out[n..], cell, x, y0 + text_inset + line * (2.5 + row));
     }
     const bottom = y0 + hgt - text_inset - art.font.line + 2;
     n += text_at(out[n..], input.menu_footer, left, bottom);

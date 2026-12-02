@@ -49,3 +49,11 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-02 yes doubled palette round 4 (16 distinct vivid colors as accents), review
   2026-12-02-palette: right; magenta and plum are doubled, teal and cyan are doubled, find
   new ones; all sprites in 32 colors; an in game switch 32 / 16 (clamped to the base) / 8
+2026-12-02 mixed palette 32 in game, review 2026-12-02-palette round 5: colors are okayish
+  but i cant see as you did not use them in sprites i already had; the 8 color clamp mode
+  looks fucked lets drop that; reshade sprites with the new colors, fitting ones
+2026-12-02 no world reshade (per pixel accent swaps: berries, poppies, ochre wood, gold
+  locks), review 2026-12-02-world: horrible reshade, i meant really a redraw colorwise, no
+  big change tho. you dont even used colors well. is your tooling this bad?
+2026-12-03 no palette 32 and the ramp recolor (review 2026-12-02-ramps): alright no, lets
+  keep my number of colors of my base 16 lets finish that; so no reshade!

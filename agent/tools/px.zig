@@ -131,7 +131,7 @@ const sheet_path = "assets/sheet.png";
 const elevation_path = "assets/elevation.png";
 const normals_path = "assets/normals.png";
 // palette glyphs by index, then `?`: a hole for synth to fill
-const glyphs = ".kwnrugolspbiyeWRBMOJcDGLIvhCfxU?";
+const glyphs = ".kwnrugolspbiyeW?";
 const hole = palette.rgb.len;
 const preview_bg = [4]u8{ 90, 90, 90, 255 };
 const max_orphans_listed = 24;

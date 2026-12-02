@@ -14,12 +14,6 @@ clock 12
 tp 40 30
 step 1
 golden field_noon
-# the same frame in the 16 and the 8 color mode (art.Colors: only the palette tables swap)
-colors 16
-golden field_noon_16
-colors 8
-golden field_noon_8
-colors 32
 # the three light attacks facing right: swing, backhand, chop (art.Arc)
 tap right
 step 1

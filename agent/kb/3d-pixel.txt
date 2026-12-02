@@ -105,12 +105,13 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   everything else (camera, sword overlay, lights, ctl x y) still places by sprite_at.
   A fresh export pixel differs a little from one in another cell size (float coverage
   ties): compare like with like.
-- the robot (2026-12-02): the walk frames reached 1 px past the 16 px cell (the snout);
-  robot.py exports 48x16, the walk sits 3x1 tiles at 36,29 (art.robot.walk_w, scene
-  centers it), the other shots are cut to 16x16 (sheet.txt cell 16 16, not re-rendered:
-  alert and wreck differ by a px or two from the sheet, wreck reaches 2 px past the left
-  and windup, lunge, recover, stagger 1 px past the right; the clip ratchet grades only
-  the walk). The sheet's old walk passing frames came from an older export.
+- the robot (2026-12-02): the export cell is 48x16; every shot keeps it (art.robot.w = 3,
+  scene centers it): the walk at 36,29, the rest in row 1 from 77 (log 2026-12-02-40). Cut to
+  16x16, wreck reached 2 px past the left, windup, lunge, recover, stagger 1 px past the
+  right; all seven are in the clip ratchet now.
+- player colors: a frame holds at most 9 (grade max_colors); a darker leather ramp on
+  boots or tunic dropped the roll grades 88 -> 78 (pillow on the upside down dive frames)
+  in a 32 color trial (log 2026-12-02-40; 16 colors are final since 2026-12-03).
 - wolf palette (2026-12-02, the user: "i want your umber wolf"): umber (raster.zig
   wolf_<role>_umber: fur, ruff, tip, paw, brown) is the default; WOLF_PALETTE=current on
   the export brings back the red and purple wolf (fur, mane, snout). The fresh crouch
