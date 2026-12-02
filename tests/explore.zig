@@ -179,8 +179,44 @@ fn checkFreePress(p: Player) Fail!void {
     }
 }
 
+// one worker's share of a level: steps and checks every input of its states; successors
+// not in `seen` (frozen while the level runs) are kept for the merge, each once
+const Worker = struct {
+    states: []const Player,
+    seen: *const KeySet,
+    found: std.ArrayList(Player) = .empty,
+    mine: KeySet = .empty,
+    steps: usize = 0,
+    err: ?anyerror = null,
+
+    fn run(w: *Worker, gpa: std.mem.Allocator) void {
+        w.walk(gpa) catch |e| {
+            w.err = e;
+        };
+    }
+
+    fn walk(w: *Worker, gpa: std.mem.Allocator) !void {
+        for (w.states) |p| {
+            try checkFreePress(p);
+            for (0..inputCount()) |i| {
+                const in = inputAt(i);
+                const n = step(p, in);
+                w.steps += 1;
+                try checkStep(p, in, n);
+                const k = key(&n);
+                if (w.seen.contains(k)) continue;
+                const gop = try w.mine.getOrPut(gpa, k);
+                if (!gop.found_existing) try w.found.append(gpa, n);
+            }
+        }
+    }
+};
+
+// threads for the walk: a few, the build runs beside it
+const max_workers = 8;
+
 test "player logic: every reachable state keeps the invariants, settles, takes presses" {
-    const gpa = std.testing.allocator;
+    const gpa = std.heap.smp_allocator;
     var seen: KeySet = .empty;
     defer seen.deinit(gpa);
     var settled: KeySet = .empty;
@@ -191,27 +227,40 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     const start = Player.init(center);
     try seen.put(gpa, key(&start), {});
     try queue.append(gpa, start);
-    var head: usize = 0;
+    const n_workers = @min(max_workers, std.Thread.getCpuCount() catch 1);
+    var workers: [max_workers]Worker = undefined;
+    var threads: [max_workers]std.Thread = undefined;
+    var level: usize = 0;
     var steps: usize = 0;
-    while (head < queue.items.len) : (head += 1) {
-        const p = queue.items[head];
-        try checkSettles(gpa, &settled, p);
-        try checkFreePress(p);
-        for (0..inputCount()) |i| {
-            const in = inputAt(i);
-            const n = step(p, in);
-            steps += 1;
-            try checkStep(p, in, n);
-            const gop = try seen.getOrPut(gpa, key(&n));
-            if (gop.found_existing) continue;
-            if (seen.count() > max_states) {
-                var by_mode = std.EnumArray(Player.Mode, usize).initFill(0);
-                var it = seen.keyIterator();
-                while (it.next()) |k| by_mode.getPtr(k.mode).* += 1;
-                std.debug.print("state space over {d}: {any}\n", .{ max_states, by_mode.values });
-                return error.StateSpaceTooBig;
+    while (level < queue.items.len) {
+        const end = queue.items.len;
+        for (queue.items[level..end]) |p| try checkSettles(gpa, &settled, p);
+        const share = (end - level + n_workers - 1) / n_workers;
+        for (0..n_workers) |t| {
+            const from = @min(end, level + t * share);
+            const to = @min(end, from + share);
+            workers[t] = .{ .states = queue.items[from..to], .seen = &seen };
+            threads[t] = try std.Thread.spawn(.{}, Worker.run, .{ &workers[t], gpa });
+        }
+        for (threads[0..n_workers]) |t| t.join();
+        level = end;
+        for (workers[0..n_workers]) |*w| {
+            defer w.found.deinit(gpa);
+            defer w.mine.deinit(gpa);
+            if (w.err) |e| return e;
+            steps += w.steps;
+            for (w.found.items) |n| {
+                const gop = try seen.getOrPut(gpa, key(&n));
+                if (gop.found_existing) continue;
+                try queue.append(gpa, n);
             }
-            try queue.append(gpa, n);
+        }
+        if (seen.count() > max_states) {
+            var by_mode = std.EnumArray(Player.Mode, usize).initFill(0);
+            var it = seen.keyIterator();
+            while (it.next()) |k| by_mode.getPtr(k.mode).* += 1;
+            std.debug.print("state space over {d}: {any}\n", .{ max_states, by_mode.values });
+            return error.StateSpaceTooBig;
         }
     }
     // 253k states, 219M transitions on 2026-12-02: far fewer means the inputs stopped reaching

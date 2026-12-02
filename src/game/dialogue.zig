@@ -43,29 +43,46 @@ fn check_glyphs(comptime text: []const u8) void {
         @compileError("no glyph for '" ++ [_]u8{ch} ++ "' in: " ++ text);
 }
 
-// greedy word wrap into rows, rows grouped into pages
+// greedy word wrap into rows, rows grouped into pages (proven in proofs/Proofs/Wrap.lean)
 pub fn wrap(comptime text: []const u8) []const []const u8 {
-    var pages_out: []const []const u8 = &.{};
-    var page: []const u8 = "";
-    var row: []const u8 = "";
-    var n_rows = 0;
+    comptime {
+        var buf: [text.len]u8 = undefined;
+        const laid = layout(text, &buf) catch @compileError("word longer than a row in: " ++ text);
+        const fixed = laid[0..laid.len].*;
+        var pages: []const []const u8 = &.{};
+        var it = std.mem.splitScalar(u8, &fixed, page_break);
+        while (it.next()) |page| pages = pages ++ .{page};
+        return pages;
+    }
+}
+
+pub const page_break = '\x0c';
+
+// the wrap as one string: rows split by '\n', pages by `page_break`; `out` holds text.len
+pub fn layout(text: []const u8, out: []u8) error{WordTooLong}![]u8 {
+    var len: usize = 0;
+    var row_len: usize = 0;
+    var n_rows: usize = 0;
     var words = std.mem.tokenizeScalar(u8, text, ' ');
     while (words.next()) |word| {
-        if (word.len > cols) @compileError("word longer than a row: " ++ word);
-        if (row.len > 0 and row.len + 1 + word.len > cols) {
-            page = if (n_rows == 0) row else page ++ "\n" ++ row;
-            n_rows += 1;
-            row = "";
-            if (n_rows == rows) {
-                pages_out = pages_out ++ .{page};
-                page = "";
-                n_rows = 0;
+        if (word.len > cols) return error.WordTooLong;
+        if (row_len > 0) {
+            if (row_len + 1 + word.len > cols) {
+                n_rows += 1;
+                out[len] = if (n_rows == rows) page_break else '\n';
+                if (n_rows == rows) n_rows = 0;
+                row_len = 0;
+            } else {
+                out[len] = ' ';
+                row_len += 1;
             }
+            len += 1;
         }
-        row = if (row.len == 0) word else row ++ " " ++ word;
+        @memcpy(out[len..][0..word.len], word);
+        len += word.len;
+        row_len += word.len;
     }
-    page = if (n_rows == 0) row else page ++ "\n" ++ row;
-    return pages_out ++ .{page};
+    return out[0..len];
 }
 
 test "wrap: rows fit, words stay whole, pages hold three rows" {

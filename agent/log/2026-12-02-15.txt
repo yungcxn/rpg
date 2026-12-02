@@ -1,0 +1,12 @@
+done:
+- tests/vectors.zig replays the lean wrap cases at runtime: dialogue.layout is the wrap as
+  one runtime string (rows '\n', pages page_break), the comptime wrap calls it (17 s).
+- art.zig: the arc block and catalog checks run at runtime, tile_empty / block_drawn take
+  runtime tiles (7 s).
+- tests/explore.zig: each bfs level runs on up to 8 threads against a frozen seen set,
+  each worker dedupes its successors (139M found for 253k states had made the merge
+  6 s): 12 s to 4 s.
+- planted bugs still caught: a tampered vector, an empty frame, the empty bar charge.
+- debt: the slow build and gate lines removed; gate green in ~20 s.
+why:
+- every gate paid ~40 s of comptime replay and single threaded exploring.

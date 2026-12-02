@@ -31,9 +31,10 @@ no sorry and no deprecated names pass). Facts and gotchas: kb/lean.txt.
   greedy breaks, pages of 1 to 3 rows).
 - the link to the code: proofs/Vectors.lean renders cases from the model into
   tests/vectors/<name>.txt (edge cases + seeded random), tests/vectors.zig replays them
-  against the real zig function (at comptime for comptime code). A proof about a model
-  that drifted from the code is worthless; the replay catches drift, a tampered case
-  fails the build (checked 2026-12-02).
+  against the real zig function at runtime (comptime only code gets a runtime twin that
+  the comptime api calls, as dialogue.layout under wrap: a comptime replay cost 17 s a
+  compile). A proof about a model that drifted from the code is worthless; the replay
+  catches drift, a tampered case fails the tests (checked 2026-12-02).
 - build: ~/.elan/bin/lake -d proofs build; new vectors after a model change:
   proofs/.lake/build/bin/vectors tests/vectors (look at the diff: it is the behavior
   change). The gate runs the build and vectors check tests/vectors.
