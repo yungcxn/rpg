@@ -92,3 +92,4 @@
 2026-12-02-24 meter: lufs per place in the sound goldens, creak pulse pairs not clicks
 2026-12-02-25 wolf claws redrawn for the 3d wolf: rake specs, three marks per swipe
 2026-12-02-26 frame capture replay: render input per golden, renderer only replay in the gate
+2026-12-02-27 px pose on real cmu mocap: bvh fixes, strokes, guides, a player proposal

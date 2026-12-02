@@ -31,4 +31,6 @@ long (critic passes, research sweeps, proof search), its transcript would cost m
 context than its result, or a tool starts it. The brief is task.txt (all context, the
 crew member knows nothing else), the result is result.txt; read only that. ~0.02 usd
 minimum per job (2026-12-02). Sonnet by default, --opus only for hard, quality critical
-work sonnet failed at.
+work sonnet failed at. Job dirs go in agent/crew/<job> (gitignored) with every file the
+brief names copied in: a crew member reads only the repo, reads of /tmp are denied
+(2026-12-02, a worktree run).

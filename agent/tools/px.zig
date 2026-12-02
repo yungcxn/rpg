@@ -48,13 +48,19 @@
 //                                    <gap> <stagger> <glyphs> [erode]`: three claw marks
 //                                    (`draw.rake`, the wolf's claws; erode: the share gone
 //                                    from each mark's tail, for the fading frame)
-//   pose <bvh> info | pose <bvh> <down|up|right|left> <from> <to> <count>
+//   pose <bvh> info | pose <bvh> strokes [min] | pose <bvh> <down|up|right|left> <from>
+//        <to> <count> [inplace] | pose <bvh> <facing> keys <f1,f2,..> [inplace]
 //                                    mocap pose guides (`bvh.zig`): `count` frames from
-//                                    `from` to `to` as 48x48 stick figures (left limbs
+//                                    `from` to `to` (or the listed key frames, ascending)
+//                                    as 48x48 stick figures (left limbs
 //                                    blue, right red, spine green, right hand snow), feet
 //                                    at 24,40 like the sword overlays, scaled to the
-//                                    player; `# frame hand .. ang ..` lines above the grid
-//                                    are blade spec lines (right hand, forearm angle)
+//                                    player; facing: the hips' mean over the frames;
+//                                    inplace: the hips stay on the feet spot (cycles);
+//                                    `# frame hand .. ang ..` lines above the grid are
+//                                    blade spec lines (right hand, forearm angle);
+//                                    strokes: the right hand's speed peaks over `min` body
+//                                    heights per second (0.8), their frames and travel
 //   rot <grid> <deg> [px py]         rotsprite turn clockwise around a pivot (center)
 //   outline <grid> [selective]       1 px outline on the clear pixels around the art
 //   grow <tiles high>                pad the sheet, its normals and elevation with clear
@@ -890,19 +896,44 @@ const pose_height = 29;
 const pose_size = 48;
 const pose_feet = [2]f64{ 24, 40 };
 
+// the right hand's strokes, one line each: frames, peak speed, travel and the dominant
+// direction in the body's axes at the start, the hips' turn
+fn print_strokes(gpa: std.mem.Allocator, out: *std.Io.Writer, m: bvh.Motion, min: f64) !void {
+    const hand = bvh.find(m, "RightHand") orelse return error.Usage;
+    const s = try bvh.strokes(gpa, m, hand, min);
+    try out.print("# from to peak frames fast speed(h/s) forward right up (h) turn(deg, +left)" ++
+        " way, hips step dip (h)\n", .{});
+    const ways = [3][2][]const u8{ .{ "in", "out" }, .{ "left", "right" }, .{ "down", "up" } };
+    for (s) |k| {
+        var axis: usize = 0;
+        for (1..3) |i| if (@abs(k.travel[i]) > @abs(k.travel[axis])) {
+            axis = i;
+        };
+        const way = ways[axis][@intFromBool(k.travel[axis] > 0)];
+        const fmt = "{d} {d} {d} {d} {d}-{d} {d:.2} {d:.2} {d:.2} {d:.2} {d:.0} {s}," ++
+            " {d:.2} {d:.2}\n";
+        try out.print(fmt, .{
+            k.from,      k.to,        k.peak,      k.to - k.from, k.fast[0], k.fast[1], k.speed,
+            k.travel[0], k.travel[1], k.travel[2], k.turn,        way,       k.step,    k.dip,
+        });
+    }
+}
+
 // stick figure frames side by side; blade spec lines for them go to `out` first
 fn pose(
     gpa: std.mem.Allocator,
     out: *std.Io.Writer,
     m: bvh.Motion,
     facing: bvh.Facing,
-    from: usize,
-    to: usize,
-    count: usize,
+    frames: []const usize,
+    in_place: bool,
 ) !Grid {
-    const ref = try bvh.positions(gpa, m, from);
-    const v = bvh.view_of(m, ref, facing, pose_height, pose_feet);
-    const w = pose_size * count;
+    const last = frames[frames.len - 1];
+    const v = try bvh.view_of(gpa, m, frames[0], last, facing, pose_height, pose_feet);
+    try out.print("# source frames", .{});
+    for (frames) |f| try out.print(" {d}", .{f});
+    try out.print("\n", .{});
+    const w = pose_size * frames.len;
     const px = try gpa.alloc(u8, w * pose_size);
     @memset(px, 0);
     const frame = try gpa.alloc(u8, pose_size * pose_size);
@@ -915,10 +946,10 @@ fn pose(
     };
     const hand = bvh.find(m, "RightHand");
     const elbow = bvh.find(m, "RightForeArm");
-    for (0..count) |k| {
-        const f = if (count == 1) from else from + (to - from) * k / (count - 1);
+    for (frames, 0..) |f, k| {
         const pos = try bvh.positions(gpa, m, f);
-        for (pos, screen) |p, *s| s.* = bvh.project(v, p);
+        const at = if (in_place) v.anchored(pos[0]) else v;
+        for (pos, screen) |p, *s| s.* = bvh.project(at, p);
         @memset(frame, 0);
         try bvh.draw(gpa, frame, pose_size, pose_size, m, screen, colors);
         for (0..pose_size) |y| {
@@ -1272,21 +1303,44 @@ pub fn main(init: std.process.Init) !void {
         const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
         try print(out, try blades(arena, text));
     } else if (std.mem.eql(u8, cmd, "pose")) {
-        if (a.len != 2 and a.len != 5) return usage(out);
+        if (a.len < 2 or a.len > 6) return usage(out);
         const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
         const m = try bvh.parse(arena, text);
-        if (a.len == 2) {
+        if (std.mem.eql(u8, a[1], "info")) {
             try out.print("frames {d}, {d:.4} s each, joints:", .{ m.frames, m.frame_time });
             for (m.joints) |j| try out.print(" {s}", .{j.name});
             try out.print("\n", .{});
             return;
         }
+        if (std.mem.eql(u8, a[1], "strokes")) {
+            const min = if (a.len > 2) try float(a[2]) else 0.8;
+            return print_strokes(arena, out, m, min);
+        }
+        if (a.len < 4) return usage(out);
         const facing = std.meta.stringToEnum(bvh.Facing, a[1]) orelse return usage(out);
-        const from = try num(a[2]);
-        const to = try num(a[3]);
-        const count = try num(a[4]);
-        if (count == 0 or from > to or to >= m.frames) return usage(out);
-        try print(out, try pose(arena, out, m, facing, from, to, count));
+        var frames: std.ArrayList(usize) = .empty;
+        const keys = std.mem.eql(u8, a[2], "keys");
+        if (keys) {
+            var it = std.mem.splitScalar(u8, a[3], ',');
+            while (it.next()) |f| try frames.append(arena, try num(f));
+        } else {
+            if (a.len < 5) return usage(out);
+            const from = try num(a[2]);
+            const to = try num(a[3]);
+            const count = try num(a[4]);
+            if (count == 0 or from > to) return usage(out);
+            for (0..count) |k| {
+                const step = if (count == 1) 0 else (to - from) * k / (count - 1);
+                try frames.append(arena, from + step);
+            }
+        }
+        const opt: usize = if (keys) 4 else 5;
+        const in_place = a.len == opt + 1 and std.mem.eql(u8, a[opt], "inplace");
+        if (a.len != opt + @intFromBool(in_place)) return usage(out);
+        const f = frames.items;
+        if (!std.sort.isSorted(usize, f, {}, std.sort.asc(usize))) return usage(out);
+        if (f[f.len - 1] >= m.frames) return usage(out);
+        try print(out, try pose(arena, out, m, facing, f, in_place));
     } else if (std.mem.eql(u8, cmd, "rot")) {
         if (a.len != 2 and a.len != 4) return usage(out);
         const g = try c.grid_file(a[0]);

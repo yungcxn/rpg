@@ -1,0 +1,47 @@
+done: px pose on real cmu bvh (02_05, 02_07..09, 09_01, 16_05, 49_04 from the user's
+  ~/Documents/mocap/cmu, read as data only). bvh.zig: facing from the shallowest left and
+  right joints off the root (cmu's LHipJoint / RHipJoint sit on the root: the old hip line
+  had length 0), the mean facing over the frames drawn, scale from the rest skeleton (the
+  first frame's span drew a crouch 33 % too big), frame time must be > 0, View.anchored
+  (inplace), strokes (the hand's speed peaks: frames, fast part, travel in body axes, hip
+  turn, hips step and dip). px pose: strokes [min], keys f1,f2,.., inplace, a source
+  frames line. Tests: a trimmed real cmu header (zero offset hip joints, z y x order,
+  .0083333) and a synthetic stroke. Guides (stick figures, 48 px canvas, every facing):
+  /tmp/mocap/out/guide_{swing,back,chop,thrust,run}.png, the game's current arcs
+  composited beside them (cur_*.png), stroke tables strokes_*.txt, critics critic_A/B.txt.
+  Clip table in kb/mocap.txt. No change to player.py or sheet.png (taste tests pending).
+critics (two sonnet crew jobs, order swapped): capture wins wind up body, weight shift
+  and hip / shoulder turn on every move (ours: the body is nearly static, only the cape
+  and the overlay move); ours wins arcs (smears, streaks) and timing snap; follow through
+  split. Biggest miss (both): the thrust's frame 0 has the blade already out, no draw
+  back. Next: the chop has no lean back then forward, and its recover raises the blade
+  (reads as a re-ready, not a settle). Run: capture wins lean, stride, flight bob.
+proposal (player.py, right facing actions, front helpers alike; ticks unchanged):
+  rig: spine / hips (x bend, y twist + left, z lean); root loc y + is back. counter twist
+  thigh_L / thigh_R y by minus the hips y so the boots stay planted.
+  thrust f0: hips (0,-15,0), spine (-4,-20,0), upperarm_R (60,0,20), forearm_R -120,
+    root (0,0.6,-0.4): elbow behind the body, hand at the ribs, weight back. f1: hips
+    (0,20,0), spine (18,10,0), root (0,-0.8,-1.0). f2: hips (0,12,0). f3: hips 0.
+    front_thrust: the same hips keys on its three frames.
+  chop f0: root (0,0.8,0.3), spine (-20,0,0); f1 root (0,-0.4,-0.8); f2 root
+    (0,-0.8,-1.0); f3 root (0,-0.3,-0.4), spine (12,0,0); the chop blade specs' phase 4
+    (agent/art/blades/chop_*.txt) a low settling blade, not raised.
+  swing f0: hips (0,-8,0), spine y -18 (shoulders 26 back, 17 past the hips); f1 hips
+    (0,6,0), spine y 12; f2 hips (0,16,0), spine y 14, root z -0.9, both knees bent
+    (thigh_R -40 shin_R 20, thigh_L 30 shin_L 30); f3 hips (0,6,0). front_swing: hips
+    -8 at HIGH, +16 at LOW.
+  back f0: hips (0,10,0), spine y 16; f1 hips (0,-4,0), spine y -16; f2 hips (0,-16,0),
+    spine y -16 (shoulders 58 deg in all, the capture's 46 plus the game's snap).
+  run (needs a run strip: art.zig, sheet, SHOTS; the user's call): 6 frames at 5 ticks,
+    contact / down / flight per side, spine x 12, root z 0 / -0.6 / +0.6, front thigh
+    -40 / -20 / -60, shins bent 10 / 40 / 60, rear thigh 30 / 20 / 40, upperarm +-40 with
+    forearm -100 counter to the legs, cape x 16.
+  optional timing: light3 wind up 8 -> 9, recover 18 -> 17 (capture rise share 51 %,
+    ours 24 %); everything else keeps its ticks (both critics: snap beats realism).
+why: subject 2 swordplay is a slow mime (hand 1 to 2.1 rest heights per second, bell
+  shaped speed): take poses, turns and shares, never ticks. Chibi legs are ~13 % of the
+  height against 53 %: vertical hips motion scales by leg length, so a 13 % sink is ~0.7
+  art px. Front guides carry swings, side guides carry thrusts (a thrust toward the
+  viewer cancels its rise on screen). Crew jobs could not read /tmp from a worktree: job
+  dirs go to agent/crew/ (playbooks/next.txt). Agent id: the mocap worktree agent
+  (agent-aa843a469beec90f9), beside the frame capture replay agent (2026-12-02-26).
