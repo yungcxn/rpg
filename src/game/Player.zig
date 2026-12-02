@@ -206,12 +206,13 @@ fn attack_tick(self: *Player, in: Input, solid: *const Solid) bool {
     return false;
 }
 
-// the charge stance: let go and the blade comes out, how hard by how long it was held
+// the charge stance: let go and the blade comes out, how hard by how long it was held; on an
+// empty bar it comes out as the light it started from (no power without stamina)
 fn charging(self: *Player, in: Input) bool {
     self.mode_ticks += 1;
     if (in.attack_held and self.mode_ticks < combat.charge_max) return true;
     const held = self.mode_ticks;
-    const into: Move = if (held < combat.charge_min)
+    const into: Move = if (held < combat.charge_min or in.tired)
         self.charge_from
     else if (held < combat.charge_full) .heavy else .charged;
     self.move = into;
@@ -763,6 +764,17 @@ test "holding light: a short hold slashes, longer a heavy, long a charged swing"
     p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
     _ = until_free(&p, .{}, 200);
     try t.expectEqual(Move.light1, p.move);
+}
+
+test "a charge let go on an empty bar comes out as the light it started from, for free" {
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
+    run_ticks(&p, .{ .attack_held = true }, combat.charge_full + 4);
+    try std.testing.expectEqual(Move.charge, p.move);
+    p.update(.{ .tired = true }, &overworld.solid);
+    try std.testing.expectEqual(Move.light1, p.move);
+    try std.testing.expectEqual(@as(f32, 0), p.spend);
+    try std.testing.expectEqual(@as(?Move, null), p.started);
 }
 
 test "the heavy key swings at once, the charged swing goes off by itself" {
