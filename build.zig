@@ -159,6 +159,20 @@ pub fn build(b: *std.Build) void {
     run_px.has_side_effects = true;
     b.step("px", "Pixel art tool, see agent/tools/px.zig").dependOn(&run_px.step);
 
+    // merges a lane's worktree into this checkout: zig build lane -- <status|merge> <worktree>
+    const lane_mod = b.createModule(.{
+        .root_source_file = b.path("agent/tools/lane.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseFast,
+        .imports = &.{.{ .name = "png", .module = png }},
+    });
+    const lane = b.addExecutable(.{ .name = "lane", .root_module = lane_mod });
+    const run_lane = b.addRunArtifact(lane);
+    run_lane.setCwd(b.path("."));
+    run_lane.addPassthruArgs();
+    run_lane.has_side_effects = true;
+    b.step("lane", "Lane merge tool, see agent/tools/lane.zig").dependOn(&run_lane.step);
+
     // how loud a raw recording is: zig build loud -- <file.raw> <rate> <channels> [secs]
     const meter = b.createModule(.{ .root_source_file = b.path("src/engine/audio/meter.zig") });
     const loud_mod = b.createModule(.{
@@ -182,6 +196,7 @@ pub fn build(b: *std.Build) void {
         scenario_tests_mod,
         px_mod,
         loud_mod,
+        lane_mod,
     };
     for (test_mods) |mod| {
         const t = b.addTest(.{ .root_module = mod });

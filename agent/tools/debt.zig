@@ -58,14 +58,15 @@ pub fn budgetForCompound(budgets: []const u8, cmd: []const u8) Budget {
     return best orelse budgetFor(budgets, first orelse cmd);
 }
 
-/// A shell loop runs its body many times on purpose: its total is no single runtime.
+/// A shell loop runs its body many times on purpose, flock waits on the lanes' shared lock
+/// (playbooks/lanes.txt): either total is no single runtime.
 fn looped(cmd: []const u8) bool {
     var lines = std.mem.splitScalar(u8, cmd, '\n');
     while (lines.next()) |line| {
         var parts = std.mem.tokenizeAny(u8, line, "&;|");
         while (parts.next()) |part| {
             const c = unwrap(part);
-            for ([_][]const u8{ "for ", "while ", "until " }) |kw|
+            for ([_][]const u8{ "for ", "while ", "until ", "flock " }) |kw|
                 if (std.mem.startsWith(u8, c, kw)) return true;
         }
     }
@@ -107,11 +108,18 @@ pub fn core(cmd: []const u8) []const u8 {
 
 /// Notes the command as debt when it ran over its budget.
 pub fn check(io: Io, gpa: std.mem.Allocator, root: Io.Dir, cmd: []const u8, secs: f64) !void {
-    if (looped(cmd)) return;
+    if (looped(cmd) or lane(io, root)) return;
     const budgets = root.readFileAlloc(io, budgets_path, gpa, .unlimited) catch "";
     const b = budgetForCompound(budgets, cmd);
     if (secs <= b.secs) return;
     try note(io, gpa, root, b.key, secs, b.secs);
+}
+
+// a lane worktree (playbooks/lanes.txt): .git is a file there; its timings wait on the
+// shared lock and it takes no log ids
+fn lane(io: Io, root: Io.Dir) bool {
+    const st = root.statFile(io, ".git", .{}) catch return false;
+    return st.kind == .file;
 }
 
 pub fn note(
@@ -189,6 +197,7 @@ test "compound commands: the part with a named budget decides" {
 test "loops are not judged as one command" {
     try std.testing.expect(looped("cd /x && for i in 1 2; do zig build; done"));
     try std.testing.expect(!looped("zig build test 2>&1 | grep for"));
+    try std.testing.expect(looped("flock /tmp/rpg-heavy.lock zig build"));
 }
 
 test "a slow command updates its debt line in place and logs only the first time" {

@@ -69,6 +69,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   shape synth elevate film grade compose smear blade pose rot outline grow bladespec
   rakespec raster rasterize free (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).
 - loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence.
+- lane (zig build lane -- <status|merge> <worktree>, from the main checkout): merges a lane
+  (playbooks/lanes.txt); status writes nothing, merge exits 1 on conflicts.
 - blender: agent/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 
 status (agent/):
