@@ -35,16 +35,15 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   the top of the head ate the face.
 - open shells for capes (halfcone, cut at the front): an a-line cape narrower than the
   arms at the shoulders (arms read in front of it from the side), flared at the hem
-  (red edges from the front). a closed ball replaces the shell while tumbling (an open
-  shell seen edge on breaks into fragments).
-- squash: a squash bone scales the chibi head to 0.5 in a tuck so it tucks into the ball.
+  (red edges from the front). an open shell seen edge on breaks into fragments; the old
+  tuck ball swapped in a closed cape sphere (gone with it, 2026-12-02).
 - ("loc", x, y, z) keys are in the character's axes (z up) since 2026-12-02: a pose bone's
   location is in the bone's own axes (the root points up, so its local z was world depth);
   export.py turns keys by the bone's rest orientation. Before, every bob, crouch and lift
   moved the body in depth (a quarter on screen from the front, a slide from the side).
 - faces: at 10 px a face is an icon; a 3d head read as a mask or a visor in every try.
-  the drawn heads per facing are pasted at the neck mark (px raster ... paste), the
-  roll keeps the 3d head while tumbling (marks only on frames that hide the 3d hair).
+  the drawn heads per facing are pasted at the neck mark (px raster ... paste), on
+  every frame; the roll turns them (the roll below).
 - what 3d gave over the hand frames: whole body motion in every facing, the cape trailing
   a slash, a real tumble in all four directions, a left side of its own (no mirror).
 - machines (the grazer, 16x16): hard surfaces suit the pipeline best; mood by swapping
@@ -128,18 +127,24 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   stays a whole tile, so the per tile normals and heights (tools/sheet.zig bevels each
   tile alone) do not change; at w = 2 the seam would cut the body. The player's poses
   reach at most 4 px past the cell (roll), swing, backhand, chop, thrust 1-2 px. Wide
-  strips: agent/art/player/sheet.txt rows 15-18. Not fixed: the roll's frames 2-3 in
-  all four facings sink a boot up to 3 px under the feet line (cut at the cell bottom;
-  the clip check skips the bottom row, the feet line): needs cells hanging below the
-  feet (Size.feet_up is u4 in the engine, a tile aligned extra row needs 16) and more
-  sheet rows.
+  strips: agent/art/player/sheet.txt rows 15-19. The clip check skips the bottom row (the
+  feet line), so a pose under the feet is cut unseen: cells hanging below the feet would
+  need Size.feet_up past u4 (a tile aligned extra row needs 16); keep poses above it (the
+  dip check under the roll).
 - mocap on the player (2026-12-02, kb/mocap.txt): sub pixel body motion (hips turns,
   small sinks) disappears at 16x32; root moves of a pixel and blade angles carry. The
   hold shading makes a frame depend on the one before: changing frame 0 changes the
   next frame's pixels and can move its grade (orphans); retune by small root steps
   (px grade per strip after every try).
-- roll candidates (2026-12-02, the user: "the roll is extremely ugly"): the tuck ball read
-  as a red ball because the 3d head hid while tumbling. The drawn head is the identity:
+- the roll (2026-12-02, the user: "the roll is extremely ugly", then "right is nice" for
+  the dive roll A, review 2026-12-02-roll): the old tuck ball read as a red ball because
+  the 3d head hid while tumbling. Now player.py "roll" is the dive: launch crouch, a dive
+  head first (airborne, root z 7), over the shoulder upside down (root z 7.2), a landing
+  crouch, rising; 5 poses in row 19 (wide 3: down 0, up 15, right 30, left 45), held per
+  3 tick slot 0 1 1 2 2 3 3 4 4 (Player.roll_slots, 27 ticks as before); Player.rolled
+  marks its first tick (the dust kick's hook). Grades 94 94 88 88 (was 86 76 76 72).
+  The candidates B (dash and skid) and C (tight tuck) were dropped; what they taught:
+  The drawn head is the identity:
   px raster paste takes turn r90|r180|r270|flip and frames <i,..> (up to 8 pastes), so
   a tumble keeps the user's head on every frame, turned in quarter steps (side facings:
   right r90 dive, r180 upside down, r270; left mirrored). Down / up: the head points in
@@ -153,3 +158,4 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   32+ (px raster with the same pastes). Grades (scratch sheet, px grade 48 32): current
   86 76 76 72 (down up right left), A dive 94 94 88 88, B dash 86 100 86 96, C tuck 94 94
   82 72; 5 key poses grade -4 per frame pop (change 0.94), that is the style, not a flaw.
+  C's cape_wrap, the tuck() helper and the squash bone went with the old roll.
