@@ -24,3 +24,9 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   the sprite not to be bugged out on the right, the outlines are missing
 2026-12-02 no thrust draw back candidate, review 2026-12-02-review: before
 2026-12-02 no sprites cut by their cell: the outlines are often times bugged out
+2026-12-02 yes cut outlines fixed (player swing, backhand, chop, thrust, roll; wolf; robot
+  walk), review 2026-12-02-fixes: after on all 11; backhand: a bit ugly
+2026-12-02 no the player roll (the tuck ball), in game and review 2026-12-02-fixes: the roll
+  is extremely ugly
+2026-12-02 mixed umber wolf idle, review 2026-12-02-fixes: idle should be not that fast
+  like in the preview (the page played every strip at 170 ms a frame)

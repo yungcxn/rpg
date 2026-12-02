@@ -1,0 +1,18 @@
+done:
+- agent/tools/lane.zig: base = the worktree's HEAD, changed = its porcelain status (zig-out,
+  .zig-cache, __pycache__, rpg skipped); per path decide() from base, main and lane bytes:
+  same, copy (main untouched since base), delete, text (git merge-file, markers left),
+  tiles (16 px tile merge of png), capture (tests/golden/frames never copied, recapture
+  line printed), conflict (added on both sides, deleted on one side, binary)
+- status prints the groups and the would-be conflicts (merge-file -p, tile merge in memory)
+  and writes nothing but .zig-cache/lane-base; merge prints counts and conflicts, exit 1
+- build.zig: lane step like px (png module), lane_mod in the test mods (zig build test)
+- tested on a throwaway worktree: text merged clean, same line conflict marked, sheet tile
+  taken, both-changed tile kept as main and listed, golden frame skipped, new files copied,
+  a deletion and a main-untouched change decided right
+why:
+- a png merge writes main's image with the lane-only tiles even when other tiles conflict:
+  the conflict list names the tiles left for the main session
+- the gate's debt note took a log id in the lane (zig build install test 22.4 s, budget 20,
+  the rebuild after the build.zig change): reverted, lanes clash with debt.check's log add
+- the result png is re-encoded (pixels equal, bytes may differ from the lane's file)

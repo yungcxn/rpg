@@ -1,0 +1,24 @@
+lanes: disjoint feature requests at once (the user 2026-12-02: "spawn subsessions to do
+disjunct feature requests at the same time"). One lane = one fresh agent in its own git
+worktree (Agent tool, isolation worktree, background), the main session merges.
+
+1. start: only from a committed HEAD (the user's xgit), so HEAD is the exact merge base;
+   uncommitted text in main merges three way. Up to 4 lanes, disjoint by contract: each
+   brief names the lane's goal, its owned files and sheet rows, what it must not touch,
+   and points at kb/playbooks instead of retyping them (short briefs, fewer tokens).
+2. heavy steps take one machine lock (the user's system, memory no stress tests): every
+   zig build, gate, blender, game run, firefox screenshot runs as
+   flock /tmp/rpg-heavy.lock <cmd>; light steps (reads, edits, zig fmt, linecap) free.
+3. the lane never commits, never takes a log id (debt.zig notes nothing in a worktree),
+   and leaves tests/golden/frames alone (captures are rewritten after the merge). Its log
+   text goes to agent/log/lane-<name>.txt (the main session numbers it); open, debt, ask,
+   kb edits are fine (three way merged).
+   Visual choices: a page dir ~/Documents/rpg-review/<date>-<lane>/ (playbooks/review.txt),
+   not served; the main session opens it.
+4. done: the lane's gate green (with --gpu after render changes), a short report: what,
+   files, sheet tiles changed, grades, weak spots.
+5. merge (main session): zig build lane -- merge <worktree> (agent/tools/lane.zig):
+   files main did not touch since the base are copied, text three way (conflicts listed),
+   png sheets tile by tile (a tile both sides changed is a conflict), captures marked for
+   rewrite; then ctl --headless --arg --capture @tests/live/golden.txt, the gate, the
+   review page, the user's xgit line, the worktree removed.
