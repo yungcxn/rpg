@@ -1,7 +1,7 @@
 # sword from chop_up hand marks (`px bladespec`)
 size 48 48
-frame hand 27 27 ang -122
-frame hand 27 31 ang 173 smear 27 31 14 -122 -187 5
+frame hand 27 27 ang -120
+frame hand 27 31 ang 173 smear 27 31 14 -120 -187 5
 frame hand 27 31 ang 139
 frame hand 27 34 ang 105
-frame hand 28 32 ang 63
+frame hand 28 31 ang -92

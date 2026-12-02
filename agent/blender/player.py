@@ -317,26 +317,24 @@ ACTIONS = {
         (BACK + 30, pose(spine=(2, -10, 0), upperarm_R=(-40, 0, 20), forearm_R=(-30, 0, 0),
                          thigh_R=(-8, 0, 0), cape=(-4, 6, 0))),
     ],
-    # the overhead chop (light 3, heavy, charge, charged): weight back with the blade up
-    # over the head, forward and down in front with a stride, through low, the blade
-    # settling low (cmu 02_07: hips back rising, forward chopping)
+    # the overhead chop (light 3, heavy, charge, charged): the blade up over the head,
+    # down in front with a stride, through low
     "chop": [
-        (CHOP, pose(root=("loc", 0, 0.8, 0.3), spine=(-17, 0, 0), head=(-10, 0, 0),
-                    upperarm_R=(-175, 0, 6), forearm_R=(-30, 0, 0), blade=(-107, 0, 0),
+        (CHOP, pose(root=("loc", 0, 0, 0.3), spine=(-14, 0, 0), head=(-10, 0, 0),
+                    upperarm_R=(-175, 0, 6), forearm_R=(-30, 0, 0), blade=(-102, 0, 0),
                     upperarm_L=(-150, 0, -6), forearm_L=(-40, 0, 0), thigh_R=(10, 0, 0),
                     thigh_L=(-10, 0, 0), cape=(-12, 0, 0), cape_low=(-8, 0, 0))),
-        (CHOP + 10, pose(root=("loc", 0, -0.5, -0.8), spine=(22, 0, 0), head=(10, 0, 0),
+        (CHOP + 10, pose(root=("loc", 0, 0, -0.8), spine=(22, 0, 0), head=(10, 0, 0),
                          upperarm_R=(-80, 0, -6), forearm_R=(-6, 0, 0), blade=(-80, 0, 0),
                          upperarm_L=(-70, 0, 6), forearm_L=(-10, 0, 0), thigh_R=(-36, 0, 0),
                          thigh_L=(28, 0, 0), shin_L=(24, 0, 0), cape=(18, 0, 0),
                          cape_low=(16, 0, 0))),
-        (CHOP + 20, pose(root=("loc", 0, -0.8, -1.0), spine=(30, 0, 0), head=(14, 0, 0),
+        (CHOP + 20, pose(root=("loc", 0, 0, -1.0), spine=(30, 0, 0), head=(14, 0, 0),
                          upperarm_R=(-36, 0, -6), forearm_R=(-10, 0, 0), blade=(-91, 0, 0),
                          upperarm_L=(-30, 0, 6), forearm_L=(-10, 0, 0), thigh_R=(-34, 0, 0),
                          thigh_L=(26, 0, 0), shin_L=(30, 0, 0), cape=(22, 0, 0),
                          cape_low=(18, 0, 0))),
-        (CHOP + 30, pose(root=("loc", 0, -0.3, -0.4), spine=(12, 0, 0), upperarm_R=(-30, 0, 0),
-                         forearm_R=(-30, 0, 0), blade=(-103, -30, 0),
+        (CHOP + 30, pose(spine=(8, 0, 0), upperarm_R=(-30, 0, 0), forearm_R=(-30, 0, 0),
                          thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(6, 0, 0))),
     ],
     # the thrust (the sprint attack, the riposte, casts): the arm drawn back, a lunging

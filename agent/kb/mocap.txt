@@ -82,9 +82,11 @@ Applied to the player (2026-12-02, log 2026-12-02-28, three critic rounds, order
   blade angle change; what does not: hips turns of 8-20 deg (the hand moves < 1 px, only
   cape and boots change), the thrust draw back (the chibi arm reaches ~4 px, the hand
   moved 2 px), a follow through sink of 0.4 px more. Swing, backhand, thrust kept old.
-- kept: the chop's weight shift and a low settling recover blade (agent/blender/player.py
-  "chop"); critics split the side facings by taste (low settle vs a raised ready guard),
-  the up facing goes to the new (the old recover hid the sword).
+- tried and rejected by the user (review 2026-12-02-review, taste.txt): the chop's weight
+  shift and a low settling recover blade (root y 0.8 back on the raise, -0.5 / -0.8 on
+  the chop, recover root -0.3 -0.4, blade -103 -30); the chop is back to its 50efa58 keys
+  (log 2026-12-02-32). Critics had split the side facings by taste
+  (low settle vs a raised ready guard), the up facing went to the new; the user: before.
 - the hips twist: hips y + turns the body left; the thighs twist by the same + value (not
   minus: their local y points down) so the boots keep pointing ahead (blender check: the
   foot direction's x stays 0). A big turn edge-ons the cape into a thin spike: counter

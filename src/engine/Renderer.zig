@@ -46,6 +46,8 @@ pub const Config = struct {
     // no window: frames go to a VK_EXT_headless_surface of `window` size (tests on a
     // software driver like lavapipe); no keys, no window events
     headless: bool = false,
+    // a test window: shown without taking focus, centered on the leftmost monitor
+    quiet_window: bool = false,
     // art pixels shown vertically at most (taller windows get bars)
     view_h: u32 = 180,
     // widest and narrowest aspect shown, other windows get bars

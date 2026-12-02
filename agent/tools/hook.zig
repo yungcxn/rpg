@@ -105,6 +105,7 @@ test "builds, blender and the game share the cpu, the shell does not" {
 fn codeChanged(io: Io, gpa: std.mem.Allocator) !bool {
     for (try gate.changedPaths(io, gpa)) |p| {
         if (std.mem.startsWith(u8, p, "agent/log/")) continue;
+        if (std.mem.startsWith(u8, p, "agent/review/")) continue;
         if (std.mem.startsWith(u8, p, "agent/") and std.mem.indexOfScalar(u8, p[6..], '/') == null)
             continue;
         return true;

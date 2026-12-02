@@ -309,7 +309,7 @@ pub fn sprites(
     // after a hit the player blinks
     const shown = game.hurt_cool == 0 or game.hurt_cool / blink_ticks % 2 == 0;
     if (shown) {
-        dyn.add_keyed(me, feet_key);
+        dyn.add_keyed(game.player.body(me), feet_key);
         if (sword_sprite(&game.player, me)) |sw| {
             const behind = sword_behind(&game.player);
             dyn.add_keyed(sw, if (behind) feet_key - 0.5 else feet_key + 0.5);

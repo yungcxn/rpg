@@ -106,6 +106,22 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   Critics: the current always last, umber 1st or 2nd in all 4 passes, no clear winner;
   they ask for one lighter fur step and spikier purple tips (the broad purple mane
   wings the user liked shrink to tips).
+- poses past the cell (2026-12-02, the user: "the outlines are often times bugged out"):
+  the raster clips the figure at the export's 16x32 cell, so a hand, face or boot past
+  it ended flat with no outline (tests/grades.zig counts such frames, clipped.txt). Fix:
+  px raster / rasterize option wide <tiles> renders into a cell that many tiles wide with
+  the figure in the middle (raster.Options.pad: the triangles move by whole px, so the
+  old cell's pixels stay bit for bit except its edge columns); art.Strip w = 3 and
+  Player.body spreads the drawn sprite to both sides of the same feet (sprite_at, the
+  sword overlay, camera, lantern keep the 1 tile anchor). w = 3, not 2: the old cell
+  stays a whole tile, so the per tile normals and heights (tools/sheet.zig bevels each
+  tile alone) do not change; at w = 2 the seam would cut the body. The player's poses
+  reach at most 4 px past the cell (roll), swing, backhand, chop, thrust 1-2 px. Wide
+  strips: agent/art/player/sheet.txt rows 15-18. Not fixed: the roll's frames 2-3 in
+  all four facings sink a boot up to 3 px under the feet line (cut at the cell bottom;
+  the clip check skips the bottom row, the feet line): needs cells hanging below the
+  feet (Size.feet_up is u4 in the engine, a tile aligned extra row needs 16) and more
+  sheet rows.
 - mocap on the player (2026-12-02, kb/mocap.txt): sub pixel body motion (hips turns,
   small sinks) disappears at 16x32; root moves of a pixel and blade angles carry. The
   hold shading makes a frame depend on the one before: changing frame 0 changes the

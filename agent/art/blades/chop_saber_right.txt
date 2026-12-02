@@ -1,7 +1,7 @@
 # saber from chop_right hand marks (`px bladespec`)
 size 48 48
-frame hand 20 27 ang -118 style saber
-frame hand 30 33 ang 12 style saber smear 30 33 14 -118 12 5
-frame hand 30 33 ang 44 style saber
-frame hand 28 36 ang 76 style saber
-frame hand 28 34 ang 59 style saber
+frame hand 21 27 ang -120 style saber
+frame hand 29 33 ang 12 style saber smear 29 33 14 -120 12 5
+frame hand 29 33 ang 44 style saber
+frame hand 27 36 ang 76 style saber
+frame hand 27 33 ang -51 style saber

@@ -283,12 +283,16 @@ fn band(m: Material, level: f32, prev: ?u8) u8 {
     return @intFromFloat(@round(at));
 }
 
-pub const Options = struct { flash: bool = false, lines: bool = true };
+// pad: clear px added on both sides of the cell, the figure stays where it was in it (a
+// pose leaving the cell keeps its full silhouette and outline)
+pub const Options = struct { flash: bool = false, lines: bool = true, pad: usize = 0 };
 
-// renders every frame of a shot side by side into `out` (w * frames x h palette indices)
+// renders every frame of a shot side by side into `out` ((w + 2 pad) * frames x h palette
+// indices)
 pub fn render(gpa: std.mem.Allocator, shot: Shot, opt: Options) ![]u8 {
-    const w = shot.w;
+    const w = shot.w + 2 * opt.pad;
     const h = shot.h;
+    const pad: f32 = @floatFromInt(opt.pad);
     const nf = shot.tris.len;
     const out = try gpa.alloc(u8, w * nf * h);
     @memset(out, 0);
@@ -299,7 +303,11 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, opt: Options) ![]u8 {
     const color = try gpa.alloc(u8, w * h);
     for (shot.tris, 0..) |tris, f| {
         var s = try Samples.init(gpa, w, h);
-        for (tris) |t| fill(&s, t);
+        for (tris) |t| {
+            var moved = t;
+            for (&moved.v) |*v| v.x += pad;
+            fill(&s, moved);
+        }
         for (0..h) |y| for (0..w) |x| {
             pix[y * w + x] = resolve(&s, x, y);
         };
@@ -458,6 +466,26 @@ test "a pupil shows with a quarter of a pixel, nearer parts win, flash is snow" 
     const flash = try render(gpa, shot, .{ .flash = true });
     try t.expectEqual(@as(u8, snow), flash[4 * 8 + 4]);
     try t.expectEqual(@as(u8, ink), flash[0 * 8 + 4]);
+}
+
+test "pad: a figure past the cell's edge stays whole and outlined, nothing else moves" {
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const skin = material_index("skin").?;
+    var tris = square(0, skin, -2, 2, 3, 6, 0);
+    var frames = [_][]Tri{&tris};
+    var marks = [_][]Mark{&.{}};
+    const shot: Shot = .{ .w = 8, .h = 8, .tris = &frames, .marks = &marks };
+    const cut = try render(gpa, shot, .{});
+    const pad = 4;
+    const whole = try render(gpa, shot, .{ .pad = pad });
+    try t.expect(cut[3 * 8] != ink and cut[3 * 8] != 0);
+    try t.expectEqual(@as(u8, ink), whole[3 * 16 + pad - 3]);
+    for (0..8) |y| for (1..8) |x| {
+        try t.expectEqual(cut[y * 8 + x], whole[y * 16 + pad + x]);
+    };
 }
 
 test "a band holds from the previous frame near a step, moves past it" {

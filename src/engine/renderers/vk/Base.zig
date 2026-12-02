@@ -53,10 +53,11 @@ pub fn init(
     appname: [:0]const u8,
     window_size: [2]u32,
     headless: bool,
+    quiet: bool,
 ) ZVkError!@This() {
     var self: @This() = undefined;
     headless_size = if (headless) window_size else null;
-    self.window = if (headless) null else try init_window(appname, window_size);
+    self.window = if (headless) null else try init_window(appname, window_size, quiet);
     self.vk_instance = try init_vk_instance(alloc, appname);
 
     self.debug_messenger = if (comptime enable_validation_layers)
@@ -221,15 +222,35 @@ fn init_device(
     return new_dev;
 }
 
-fn init_window(appname: [:0]const u8, size: [2]u32) ZVkError!*c.GLFWwindow {
+fn init_window(appname: [:0]const u8, size: [2]u32, quiet: bool) ZVkError!*c.GLFWwindow {
     if (c.glfwInit() == c.GLFW_FALSE) return ZVkError.ErrorInitializationFailed;
     _ = c.glfwWindowHint(c.GLFW_CLIENT_API, c.GLFW_NO_API);
     _ = c.glfwWindowHint(c.GLFW_RESIZABLE, c.GLFW_TRUE);
+    if (quiet) {
+        _ = c.glfwWindowHint(c.GLFW_FOCUSED, c.GLFW_FALSE);
+        _ = c.glfwWindowHint(c.GLFW_FOCUS_ON_SHOW, c.GLFW_FALSE);
+    }
 
     const w: c_int = @intCast(size[0]);
     const h: c_int = @intCast(size[1]);
-    return c.glfwCreateWindow(w, h, appname.ptr, null, null) orelse
-        ZVkError.ErrorInitializationFailed;
+    const window = c.glfwCreateWindow(w, h, appname.ptr, null, null) orelse
+        return ZVkError.ErrorInitializationFailed;
+    if (quiet) place_leftmost(window, w, h);
+    return window;
+}
+
+// centers the window on the monitor with the smallest x (the leftmost screen)
+fn place_leftmost(window: *c.GLFWwindow, w: c_int, h: c_int) void {
+    var n: c_int = 0;
+    const monitors = c.glfwGetMonitors(&n) orelse return;
+    var best: ?[4]c_int = null;
+    for (monitors[0..@intCast(n)]) |m| {
+        var a: [4]c_int = undefined;
+        c.glfwGetMonitorWorkarea(m, &a[0], &a[1], &a[2], &a[3]);
+        if (best == null or a[0] < best.?[0]) best = a;
+    }
+    const a = best orelse return;
+    c.glfwSetWindowPos(window, a[0] + @divTrunc(a[2] - w, 2), a[1] + @divTrunc(a[3] - h, 2));
 }
 
 fn init_vk_instance(

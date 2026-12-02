@@ -548,6 +548,19 @@ pub fn sprite_at(self: *const Player, t: f32) art.Sprite {
 
 const wolf_wide = tile_px / 2;
 
+// the drawn body of sprite `s`: a strip wider than the sprite (poses past the 16 px cell)
+// spreads to both sides, on the same feet
+pub fn body(self: *const Player, s: art.Sprite) art.Sprite {
+    var size: art.Size = @bitCast(s.size);
+    const w = self.strip().w;
+    if (w <= size.w) return s;
+    var out = s;
+    out.x -= @as(f32, @floatFromInt(w - size.w)) * tile_px / 2;
+    size.w = w;
+    out.size = @bitCast(size);
+    return out;
+}
+
 // jump down to `to_y` (sprite top) over `hop_ticks`
 pub fn start_hop(self: *Player, to_y: f32) void {
     self.hop = hop_ticks;
@@ -667,6 +680,26 @@ test "a swing shows wind up, then the lunge through slash and contact, then reco
         p.mode_ticks = w[0];
         try std.testing.expectEqual(w[1], p.frame());
     }
+}
+
+test "a wide strip's body spreads to both sides of the same feet, the wolf's stays" {
+    const t = std.testing;
+    var p = Player.init(.{ 100, 100 });
+    p.mode = .attack;
+    p.dir = .right;
+    const s = p.sprite();
+    const b = p.body(s);
+    const w = @as(art.Size, @bitCast(b.size)).w;
+    try t.expectEqual(art.player.swing.get(.right).w, w);
+    try t.expect(w > 1);
+    const wf: f32 = @floatFromInt(w);
+    try t.expectEqual(s.x + tile_px / 2, b.x + wf * tile_px / 2);
+    try t.expectEqual(s.y, b.y);
+    p.mode = .idle;
+    try t.expectEqual(p.sprite(), p.body(p.sprite()));
+    p.wolf = true;
+    p.mode = .attack;
+    try t.expectEqual(p.sprite(), p.body(p.sprite()));
 }
 
 test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its claws" {
