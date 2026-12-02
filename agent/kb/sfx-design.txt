@@ -103,3 +103,6 @@ beds, rooms, songs (own design, 2026-11-30):
   keeps its own pitch (+-14/256) per song, every syllable wanders +-6/256 more.
 - every ambient one shot: pitch +-6/256 and gain -0..25% by tick hash (deterministic), the
   cable hum exempt.
+- dc (2026-12-02, sa3 test): a pulse at duty d carries a mean of (2d - 1) * vol (pickup
+  -0.10, growl -0.05); kept: removing it lifts the peak to (2 - 2d) * vol (+3.5 db at 25%)
+  against the mixer's hard clamp; no clicks (attack, 3 ms release), energy under 5 hz.

@@ -241,3 +241,5 @@ for f in ("down", "up", "right"):
 SHOTS.append(("wolf_morph", "morph", "down", [MORPH, MORPH + 10, MORPH + 20], []))
 # an empty frame: clears a cell before a smaller sprite goes into it
 SHOTS.append(("wolf_blank", "idle", "down", [IDLE], [n for n, *_ in PARTS]))
+# the paws (wrists) per frame, for the claw rake overlays (agent/art/claws.txt)
+MARKS = {"paw": "hand.R", "paw_l": "hand.L"}

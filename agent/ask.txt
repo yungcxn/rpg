@@ -15,6 +15,11 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   stab read (4 of 4), clean pixels go to the old (the lines), style split. Keep the
   lines, or drop them and keep only the afterimage? see: zig build run, sprint + attack
   (or a riposte); films /tmp/thrust_agent/{before,after}/*_film.png
+- taste wolf claws (2026-12-02): three white cored pink claw marks per swipe, every
+  facing, the pounce too (the old were thin concentric arcs). Critics: new beats old
+  in all 8 passes, still below release (marks beside the paw, not from it). Keep the
+  direction and tune, or a different shape? see: zig build run, t, attack in each
+  facing; films /tmp/claws/{before,after}/*_film.png, game /tmp/claws/live/game_4x.png
 - taste ai concept (2026-12-02): local klein turnarounds of the player (red hooded cape,
   dark leather jacket, satchel strap, radio on the belt, olive trousers) as a design for
   the blender model; restyling our frames failed. Take a concept (which, or which parts),

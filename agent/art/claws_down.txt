@@ -1,0 +1,10 @@
+# the wolf's claws facing down: the marks come down beside the arm that reads as the
+# swiping one at contact (screen right, out from the body; the model's swiping paw is
+# foreshortened in front of the chest, critics took the other); off the body, the face
+# stays clear. phases as in claws_right.txt. put at 20,49
+size 48 48
+frame
+frame rake 8 22 38 -30 -4 4 5.5 2 iWWi
+frame rake 8 22 38 -30 14 4 5.5 2 iWWi
+frame rake 8 22 38 -30 14 3 5.5 2 ii 0.5
+frame

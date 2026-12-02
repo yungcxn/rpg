@@ -43,7 +43,11 @@
 //                                    [streak <px>]`: a band smear (`Wyyb`, 35 % at its
 //                                    tail) under the blade (`draw.blade`); a stab's streak
 //                                    (`draw.streak`): an afterimage <px> behind the hand,
-//                                    speed lines beside the blade
+//                                    speed lines beside the blade; a frame without a hand
+//                                    has no blade; `rake <cx> <cy> <r> <from> <to> <thick>
+//                                    <gap> <stagger> <glyphs> [erode]`: three claw marks
+//                                    (`draw.rake`, the wolf's claws; erode: the share gone
+//                                    from each mark's tail, for the fading frame)
 //   pose <bvh> info | pose <bvh> <down|up|right|left> <from> <to> <count>
 //                                    mocap pose guides (`bvh.zig`): `count` frames from
 //                                    `from` to `to` as 48x48 stick figures (left limbs
@@ -810,10 +814,33 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
         const f = try gpa.alloc(u8, w * h);
         @memset(f, 0);
         var b: draw.Blade = .{ .hand = .{ 0, 0 }, .deg = 0 };
+        var held = false;
         var behind: ?f64 = null;
+        const g: draw.Grid = .{ .w = w, .h = h, .px = f };
         while (it.next()) |key| {
             if (std.mem.eql(u8, key, "hand")) {
                 b.hand = .{ try float(it.next()), try float(it.next()) };
+                held = true;
+            } else if (std.mem.eql(u8, key, "rake")) {
+                var v: [8]f64 = undefined;
+                for (&v) |*x| x.* = try float(it.next());
+                const names = it.next() orelse return error.Usage;
+                const colors = try gpa.alloc(u8, names.len);
+                for (names, colors) |ch, *c| c.* = glyph_index(ch) orelse return error.Usage;
+                const erode = std.fmt.parseFloat(f64, it.peek() orelse "") catch null;
+                if (erode != null) _ = it.next();
+                draw.rake(g, .{
+                    .erode = erode orelse 0,
+                    .cx = v[0],
+                    .cy = v[1],
+                    .radius = v[2],
+                    .from = v[3],
+                    .to = v[4],
+                    .thick = v[5],
+                    .gap = v[6],
+                    .stagger = v[7],
+                    .bands = colors,
+                });
             } else if (std.mem.eql(u8, key, "ang")) {
                 b.deg = try float(it.next());
             } else if (std.mem.eql(u8, key, "style")) {
@@ -843,9 +870,10 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
                 };
             } else return error.Usage;
         }
-        const g: draw.Grid = .{ .w = w, .h = h, .px = f };
-        draw.blade(g, b);
-        if (behind) |px_back| draw.streak(g, b, px_back);
+        if (held) {
+            draw.blade(g, b);
+            if (behind) |px_back| draw.streak(g, b, px_back);
+        }
         try frames.append(gpa, f);
     }
     const n = frames.items.len;
@@ -1753,8 +1781,14 @@ test "blade spec: frames side by side, the smear under the blade, bad lines reje
         \\frame hand 17 26 ang -120
         \\frame hand 30 28 ang -45 smear 30 28 14 -140 -45 5
         \\frame hand 20 28 ang 0 streak 6
+        \\frame rake 10 10 30 0 90 2.5 4 0 Wi
     );
-    try std.testing.expectEqual(@as(usize, 144), g.w);
+    try std.testing.expectEqual(@as(usize, 192), g.w);
+    var raked: usize = 0;
+    for (0..48) |y| for (144..192) |x| {
+        raked += @intFromBool(g.at(x, y) == glyph_index('W').?);
+    };
+    try std.testing.expect(raked > 10);
     try std.testing.expectEqual(glyph_index('y').?, g.at(96 + 17, 28));
     var rim: usize = 0;
     for (0..48) |y| for (48..96) |x| {

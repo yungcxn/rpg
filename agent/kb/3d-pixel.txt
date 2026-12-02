@@ -72,3 +72,12 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   (x 29) so the blade shows beside the head, not behind it. Blade angle keys from the
   front / back act oddly (the blade bone points into the screen): tune rx and ry by
   printing hand marks (px raster ... | grep mark), a few tries each.
+- wolf claws (2026-12-02): the overlay block 20,46 comes from px blade specs without a hand
+  (agent/art/claws_<facing>.txt, rake: draw.rake, three equal length tapered marks on
+  an arc, pink rim, white core, pink thin ends, a stagger along the path). Paws: wolf.py
+  MARKS paw (hand.R) and paw_l; the wolf body sits at overlay +8,8, px raster prints
+  marks at body +16, so subtract 8 in x. Frame 0 stays empty (the howl and the charge
+  show it), frame 4 too. Critics: concentric equal angle arcs read as a sound wave, equal
+  length marks with a stagger read as claws; marks over the face and marks clipped at
+  the overlay edge were the worst reads; a two color fade (pink, purple) grades as specks.
+  Up draws behind the body, so the marks go beside the head (upper left).

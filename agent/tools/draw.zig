@@ -212,6 +212,116 @@ test "smear: thick in the middle, thin at the trailing end, rim bright" {
     try std.testing.expectEqual(@as(u8, 15), g.px[16 * 32 + 30]);
 }
 
+// a claw rake: three parallel marks on the claws' path, an arc around (cx, cy), the outer
+// mark's rim at `radius`, from the tail (`from` deg, clockwise from the right when to >
+// from) to the head at the paw (`to`); `gap` px between the marks' rims, all as long as the
+// outer one (no fan of shrinking arcs), each inner mark `stagger` px further back
+pub const Rake = struct {
+    cx: f64,
+    cy: f64,
+    radius: f64,
+    from: f64,
+    to: f64,
+    thick: f64,
+    gap: f64,
+    stagger: f64 = 0,
+    // colors from a mark's rim inward; the thin ends (under 2 px) take the rim's
+    bands: []const u8,
+    // fading: this share of every mark is gone from its tail, the rest tapers anew
+    erode: f64 = 0,
+};
+
+const claws = 3;
+// a mark is widest this far along, its head keeps this share: a tear, pointed at both ends
+const rake_peak = 0.6;
+const rake_head = 0.3;
+const full_mark = 2;
+
+// marks go on clear pixels only, the outer mark first
+pub fn rake(g: Grid, r: Rake) void {
+    const deg = 180.0 / std.math.pi;
+    const mid = (r.from + r.to) / 2;
+    const back = std.math.sign(r.to - r.from) * r.stagger;
+    for (0..claws) |k| {
+        const kf: f64 = @floatFromInt(k);
+        const rim = r.radius - r.gap * kf;
+        const span = (r.to - r.from) * r.radius / rim;
+        const from = mid - back * kf / rim * deg - span / 2;
+        for (0..g.h) |y| for (0..g.w) |x| {
+            const dx = @as(f64, @floatFromInt(x)) + 0.5 - r.cx;
+            const dy = @as(f64, @floatFromInt(y)) + 0.5 - r.cy;
+            const depth = rim - @sqrt(dx * dx + dy * dy);
+            if (depth < 0 or depth >= r.thick) continue;
+            var ang = std.math.atan2(dy, dx) * deg;
+            while (ang < @min(from, from + span) - 180) ang += 360;
+            while (ang > @max(from, from + span) + 180) ang -= 360;
+            const t = (ang - from) / span;
+            if (t < r.erode or t > 1) continue;
+            const u = (t - r.erode) / (1 - r.erode);
+            const shape = if (u < rake_peak)
+                @sqrt(u / rake_peak)
+            else
+                1 - (1 - rake_head) * (u - rake_peak) / (1 - rake_peak);
+            const th = r.thick * shape;
+            if (depth >= th) continue;
+            const last = r.bands.len - 1;
+            const band: usize = @intFromFloat(@floor(depth));
+            const c = r.bands[if (th < full_mark) 0 else @min(band, last)];
+            const p = [2]i32{ @intCast(x), @intCast(y) };
+            if (pixel(g, p) == 0) put(g, p, c);
+        };
+    }
+}
+
+test "rake: three parallel marks, a white core in the middle, thin ends in the rim color" {
+    var px: [40 * 40]u8 = @splat(0);
+    const g: Grid = .{ .w = 40, .h = 40, .px = &px };
+    const W = @backingInt(C.snow);
+    const P = @backingInt(C.pink);
+    const bands = [_]u8{ P, W, P };
+    rake(g, .{
+        .cx = 4,
+        .cy = 4,
+        .radius = 30,
+        .from = 0,
+        .to = 90,
+        .thick = 2.5,
+        .gap = 4,
+        .bands = &bands,
+    });
+    // down the diagonal: three marks, rim outside, each two px, clear between
+    var marks: usize = 0;
+    var was: u8 = 0;
+    var i: usize = 39;
+    while (i > 4) : (i -= 1) {
+        const v = px[i * 40 + i];
+        if (v != 0 and was == 0) marks += 1;
+        was = v;
+    }
+    try std.testing.expectEqual(@as(usize, claws), marks);
+    try std.testing.expect(std.mem.indexOfScalar(u8, &px, W) != null);
+    // the tail end at the right edge is thin: the rim color only
+    var tail: [16]usize = @splat(0);
+    for (0..40) |y| tail[px[y * 40 + 33]] += 1;
+    try std.testing.expectEqual(@as(usize, 0), tail[W]);
+    try std.testing.expect(tail[P] > 0);
+    // eroded: the tail half is gone, the head end stays where it was
+    var faded: [40 * 40]u8 = @splat(0);
+    rake(.{ .w = 40, .h = 40, .px = &faded }, .{
+        .cx = 4,
+        .cy = 4,
+        .radius = 30,
+        .from = 0,
+        .to = 90,
+        .thick = 2.5,
+        .gap = 4,
+        .bands = &bands,
+        .erode = 0.5,
+    });
+    for (0..40) |y| try std.testing.expectEqual(@as(u8, 0), faded[y * 40 + 33]);
+    try std.testing.expect(faded[33 * 40 + 4] != 0 and px[33 * 40 + 4] != 0);
+}
+
 pub const Blade = struct {
     // the hand (grip end) in grid px, the blade's angle clockwise from the right, its length
     hand: [2]f64,

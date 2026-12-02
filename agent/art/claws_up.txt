@@ -1,0 +1,9 @@
+# the wolf's claws facing up (drawn behind the body): the paw rakes down and left beyond
+# the head, the marks beside it (paws: wolf.py marks); phases as in claws_right.txt.
+# put at 20,52
+size 48 48
+frame
+frame rake 30.2 28.2 30 -108 -142 4 5 -3 iWWi
+frame rake 30.2 28.2 30 -110 -160 4 5 -3 iWWi
+frame rake 30.2 28.2 30 -110 -160 3 5 -3 ii 0.5
+frame

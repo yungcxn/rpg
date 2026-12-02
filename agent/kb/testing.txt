@@ -61,9 +61,28 @@ rate frames per tick)
 - lufs (bs.1770: k weighting biquads, -70 and -10 gates; tech.ebu.ch/docs/tech/
   tech3341.pdf) per place for bed balance; clicks and pops (first difference outliers
   against a local median deviation, ~10 ms window); goertzel at an sfx's pitch. M.
+  All three built (below).
 - built 2026-12-02 (meter.zig): click = 1 ms block max |first diff| > 300 and > 3x the max of
   blocks +-5 ms (median fails: pulses < 250 hz edge under half the blocks; buzz edges hit
   2.3x, real cuts 3-44x); goertzel note / semitone >= 8 (talk 30 ms: 18, rest 128+).
+- pulse pairs (2026-12-02): a block whose largest rise and fall are within 2/3 of each
+  other and >= 2 frames apart is a narrow pulse, held against +-10 blocks (trains down to
+  100 hz); a lone pulse, a 1 sample spike (rise and fall 1 frame apart) and a bipolar train
+  cut mid pulse (fall half the rise) still click. creak went 5 clicks to 0 and joined the
+  sfx test; morph_in 5, thunder 4, thunder_near 20 unchanged: lone noise steps, not pairs.
+- lufs built 2026-12-02 (meter.Loudness): k weighting from the analog prototype as
+  libebur128 (at 48 khz it gives the itu table to 1e-8, a unit test); at 32 khz shelf
+  b 1.5111778995687646 -2.464889413360141 1.0416332735222955, a -1.5390450962506403
+  0.626966855981559; high pass b 1 -2 1, a -1.9850896689886883 0.9851453206695515. 1 khz
+  stereo sine at -23 / -33 dbfs reads -22.98 / -32.98; 400 ms blocks per 100 ms, 0.1 lu
+  histogram bins (libebur128's), relative gate resolved to a bin.
+- per place: runner.zig writes "loudness place= hour= weather= lufs=" per stretch between
+  tp / clock / weather where the player stood still >= 3 s (place: nearest within 6
+  tiles, else field), +-0.5 lu. Only ambience and daynight have such stretches. Cost: the
+  scenario test binary 1.8 s to 2.0 s (debug), zig build test wall 13.7 s to 13.8 s.
+- bed balance (ambience tour, 2026-12-02): noon field -32.3, forest -27.8, pond -29.9,
+  cliff -30.3, relics -28.5, night field -29.6, night rain -23.9 lufs. Clear places
+  spread 4.5 lu (field quietest, forest loudest); rain sits 6 lu over every other place.
 
 art
 - sheet lint in zig build test: every catalog cell in bounds and drawn, palette only,

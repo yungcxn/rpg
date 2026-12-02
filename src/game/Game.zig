@@ -226,7 +226,7 @@ pub fn init(world: *const world_mod.World) Game {
     };
 }
 
-fn tile_index(p: [2]f32) usize {
+pub fn tile_index(p: [2]f32) usize {
     const tx: usize = @intFromFloat(@max(p[0], 0) / art.tile_px);
     const ty: usize = @intFromFloat(@max(p[1], 0) / art.tile_px);
     const row: usize = @min(ty, world_mod.h - 1);
