@@ -1,0 +1,17 @@
+# roll candidates (review ~/Documents/rpg-review/2026-12-02-roll), not in the game yet:
+# zig build px -- rasterize /tmp/player.tri agent/art/player/roll_candidates.txt puts them
+# into the free rows 19-20 and 94-95 (wide 3; check with px free first). A: dive roll, B:
+# dash and skid, C: tight tuck. The drawn head per frame, turned while tumbling (paste turn).
+# Game order per 3 tick slot (27 ticks): a and c 0 1 1 2 2 3 3 4 4, b 0 1 1 1 2 2 2 3 3.
+roll_a_down 0 19 wide 3 paste neck agent/art/player/head_down.txt 8 11 frames 0,3,4 paste neck agent/art/player/head_up.txt 8 11 frames 1 paste neck agent/art/player/head_up.txt 8 11 turn r180 frames 2
+roll_a_up 15 19 wide 3 paste neck agent/art/player/head_up.txt 8 11 frames 0,1,3,4 paste neck agent/art/player/head_up.txt 8 11 turn r180 frames 2
+roll_a_right 30 19 wide 3 paste neck agent/art/player/head_right.txt 8 11 frames 0,3,4 paste neck agent/art/player/head_right.txt 8 11 turn r90 frames 1 paste neck agent/art/player/head_right.txt 8 11 turn r180 frames 2
+roll_a_left 45 19 wide 3 paste neck agent/art/player/head_left.txt 8 11 frames 0,3,4 paste neck agent/art/player/head_left.txt 8 11 turn r270 frames 1 paste neck agent/art/player/head_left.txt 8 11 turn r180 frames 2
+roll_b_down 60 19 wide 3 paste neck agent/art/player/head_down.txt 8 11 frames 0,1,2,3
+roll_b_up 72 19 wide 3 paste neck agent/art/player/head_up.txt 8 11 frames 0,1,2,3
+roll_b_right 0 94 wide 3 paste neck agent/art/player/head_right.txt 8 11 frames 0,1,2,3
+roll_b_left 12 94 wide 3 paste neck agent/art/player/head_left.txt 8 11 frames 0,1,2,3
+roll_c_down 24 94 wide 3 paste neck agent/art/player/head_down.txt 8 11 frames 0,3,4 paste neck agent/art/player/head_up.txt 8 11 frames 1 paste neck agent/art/player/head_up.txt 8 11 turn r180 frames 2
+roll_c_up 39 94 wide 3 paste neck agent/art/player/head_up.txt 8 11 frames 0,1,3,4 paste neck agent/art/player/head_up.txt 8 11 turn r180 frames 2
+roll_c_right 54 94 wide 3 paste neck agent/art/player/head_right.txt 8 11 frames 0,4 paste neck agent/art/player/head_right.txt 8 11 turn r90 frames 1 paste neck agent/art/player/head_right.txt 8 11 turn r180 frames 2 paste neck agent/art/player/head_right.txt 8 11 turn r270 frames 3
+roll_c_left 69 94 wide 3 paste neck agent/art/player/head_left.txt 8 11 frames 0,4 paste neck agent/art/player/head_left.txt 8 11 turn r270 frames 1 paste neck agent/art/player/head_left.txt 8 11 turn r180 frames 2 paste neck agent/art/player/head_left.txt 8 11 turn r90 frames 3

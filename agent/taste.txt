@@ -30,3 +30,6 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   is extremely ugly
 2026-12-02 mixed umber wolf idle, review 2026-12-02-fixes: idle should be not that fast
   like in the preview (the page played every strip at 170 ms a frame)
+2026-12-02 no doubled palette try round 1 (in between ramp steps), review 2026-12-02-palette:
+  literally no change visible lol; this does not make any sense!; the colors are not
+  really growing in variety! i want you to fully widen the spectrum

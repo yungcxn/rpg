@@ -34,6 +34,8 @@ const i_frames_to = 20;
 const walk_frame_ticks = 8;
 const run_frame_ticks = 5;
 const idle_frame_ticks = 40;
+// the wolf breathes slower, a calm 2 s breath (the user 2026-12-02: idle not that fast)
+const wolf_idle_frame_ticks = 60;
 const inv_sqrt2 = 0.70710678;
 
 // feet box inside the 16x32 sprite
@@ -504,7 +506,7 @@ pub fn swing_phase(self: *const Player) u32 {
 
 pub fn frame(self: *const Player) u32 {
     const per: u32 = switch (self.mode) {
-        .idle => idle_frame_ticks,
+        .idle => if (self.wolf) wolf_idle_frame_ticks else idle_frame_ticks,
         .walk => walk_frame_ticks,
         .run => run_frame_ticks,
         .roll => if (self.wolf) roll_ticks / art.wolf.dash_frames else roll_frame_ticks,
@@ -636,6 +638,19 @@ test "walk animation cycles six frames" {
         seen[p.frame()] = true;
     }
     for (seen) |s| try std.testing.expect(s);
+}
+
+test "the wolf idles slower than the traveler" {
+    var p = Player.init(overworld.spawn);
+    p.wolf = true;
+    p.mode = .idle;
+    p.mode_ticks = idle_frame_ticks;
+    try std.testing.expectEqual(@as(u32, 0), p.frame());
+    p.mode_ticks = wolf_idle_frame_ticks;
+    try std.testing.expectEqual(@as(u32, 1), p.frame());
+    p.wolf = false;
+    p.mode_ticks = idle_frame_ticks;
+    try std.testing.expectEqual(@as(u32, 1), p.frame());
 }
 
 test "drawn between ticks: even steps on a 180 hz display, no blend across a jump" {

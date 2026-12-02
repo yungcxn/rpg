@@ -91,13 +91,14 @@
 //   rasterize <file.tri> <spec>      render and put many shots: spec lines
 //                                    `<shot> <tx> <ty> [shift <px> <px>] [raster options]`
 //   raster <file.tri> <shot> [flash] [nolines] [wide <tiles>] [cell <w> <h>]
-//          [paste <mark> <grid> <ax> <ay>]
+//          [paste <mark> <grid> <ax> <ay> [turn <r90|r180|r270|flip>] [frames <i,..>]]...
 //                                    print a shot's frames side by side, rendered from
 //                                    posed triangles (agent/blender/export.py, see
 //                                    agent/tools/raster.zig); `# mark` lines give the
 //                                    marks per frame in sword overlay px (body + 16, 8);
 //                                    paste: a drawn part (a head) over every frame with
-//                                    the mark, its px ax,ay on it; wide: a cell <tiles>
+//                                    the mark (or the listed ones), its px ax,ay on it,
+//                                    turned as px turn does; up to 8; wide: a cell <tiles>
 //                                    wide, the figure in its middle (a pose past the
 //                                    export's cell keeps its outline); cell: frames cut
 //                                    to a smaller cell on the same ground point (a
@@ -1284,17 +1285,84 @@ test "turn takes the short way" {
     try std.testing.expectEqual(@as(f32, -90), turn(0, -90));
 }
 
+// a drawn part (a head) put on the frames with its mark, anchor ax,ay on the mark; turned
+// by quarter turns or flipped (the drawn pixels kept), only on the frames in `frames`
+const Paste = struct {
+    mark: []const u8,
+    g: Grid,
+    ax: f32,
+    ay: f32,
+    frames: u64 = std.math.maxInt(u64),
+};
+const max_pastes = 8;
+
+// the anchor point (not a pixel) of a w x h grid after `turned`
+fn turned_anchor(w: usize, h: usize, ax: f32, ay: f32, t: Turn) [2]f32 {
+    const fw: f32 = @floatFromInt(w);
+    const fh: f32 = @floatFromInt(h);
+    return switch (t) {
+        .r90 => .{ fh - ay, ax },
+        .r180 => .{ fw - ax, fh - ay },
+        .r270 => .{ ay, fw - ax },
+        .flip => .{ fw - ax, ay },
+    };
+}
+
+fn frame_set(csv: []const u8) !u64 {
+    var set: u64 = 0;
+    var it = std.mem.tokenizeScalar(u8, csv, ',');
+    while (it.next()) |f| {
+        const i = try num(f);
+        if (i >= 64) return error.BadPaste;
+        set |= @as(u64, 1) << @intCast(i);
+    }
+    return set;
+}
+
+fn paste_part(
+    px: []u8,
+    row: usize,
+    cw: usize,
+    h: usize,
+    f: usize,
+    pa: Paste,
+    m: raster.Mark,
+    pad: f32,
+    flash: bool,
+) void {
+    const ox: isize = @intFromFloat(@round(m.x + pad - pa.ax));
+    const oy: isize = @intFromFloat(@round(m.y - pa.ay));
+    for (0..pa.g.h) |y| for (0..pa.g.w) |x| {
+        const v = pa.g.at(x, y);
+        const cx = ox + @as(isize, @intCast(x));
+        const cy = oy + @as(isize, @intCast(y));
+        if (v == 0 or cx < 0 or cy < 0 or cx >= cw or cy >= h) continue;
+        const at = @as(usize, @intCast(cy)) * row + f * cw + @as(usize, @intCast(cx));
+        px[at] = if (flash and v != 1) 15 else v;
+    };
+}
+
+test "turned anchor: the chin under a head turned a quarter sits at its left edge" {
+    const a = turned_anchor(16, 11, 8, 11, .r90);
+    try std.testing.expectEqual([2]f32{ 0, 8 }, a);
+    try std.testing.expectEqual([2]f32{ 8, 0 }, turned_anchor(16, 11, 8, 11, .r180));
+    try std.testing.expectEqual([2]f32{ 11, 8 }, turned_anchor(16, 11, 8, 11, .r270));
+    try std.testing.expectEqual(@as(u64, 0b1010), try frame_set("1,3"));
+}
+
 // a shot rendered from an export (`raster`), options: flash, nolines, wide <tiles> (the
 // cell that many tiles wide, the figure in its middle), cell <w> <h> (frames cut to a
-// smaller cell on the same ground point; not with wide), paste <mark> <grid> <ax> <ay> (a
-// drawn part on every frame with the mark)
+// smaller cell on the same ground point; not with wide), paste <mark> <grid> <ax> <ay>
+// [turn r90|r180|r270|flip] [frames <i,j,..>] (a drawn part on the frames with the mark;
+// up to `max_pastes`, later ones on top)
 fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const u8) !struct {
     shot: raster.Shot,
     grid: Grid,
 } {
     const shot = try raster.parse(c.arena, text, name);
     var opt: raster.Options = .{};
-    var paste: ?struct { mark: []const u8, g: Grid, ax: f32, ay: f32 } = null;
+    var pastes: [max_pastes]Paste = undefined;
+    var n_pastes: usize = 0;
     var crop: ?[2]usize = null;
     var i: usize = 0;
     while (i < args.len) : (i += 1) {
@@ -1313,32 +1381,37 @@ fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const
             i += 2;
         }
         if (std.mem.eql(u8, args[i], "paste")) {
-            if (i + 4 >= args.len) return error.BadPaste;
-            paste = .{
+            if (i + 4 >= args.len or n_pastes == max_pastes) return error.BadPaste;
+            var pa: Paste = .{
                 .mark = args[i + 1],
                 .g = try c.grid_file(args[i + 2]),
                 .ax = try std.fmt.parseFloat(f32, args[i + 3]),
                 .ay = try std.fmt.parseFloat(f32, args[i + 4]),
             };
             i += 4;
+            while (i + 2 < args.len) {
+                if (std.mem.eql(u8, args[i + 1], "turn")) {
+                    const t = std.meta.stringToEnum(Turn, args[i + 2]) orelse return error.BadPaste;
+                    const a = turned_anchor(pa.g.w, pa.g.h, pa.ax, pa.ay, t);
+                    pa.g = try turned(c.arena, pa.g, t);
+                    pa.ax, pa.ay = a;
+                } else if (std.mem.eql(u8, args[i + 1], "frames")) {
+                    pa.frames = try frame_set(args[i + 2]);
+                } else break;
+                i += 2;
+            }
+            pastes[n_pastes] = pa;
+            n_pastes += 1;
         }
     }
     const px = try raster.render(c.arena, shot, opt);
     const cw = shot.w + 2 * opt.pad;
     const row = cw * shot.tris.len;
     const pad: f32 = @floatFromInt(opt.pad);
-    if (paste) |pa| for (shot.marks, 0..) |ms, f| for (ms) |m| {
-        if (!std.mem.eql(u8, m.key, pa.mark)) continue;
-        const ox: isize = @intFromFloat(@round(m.x + pad - pa.ax));
-        const oy: isize = @intFromFloat(@round(m.y - pa.ay));
-        for (0..pa.g.h) |y| for (0..pa.g.w) |x| {
-            const v = pa.g.at(x, y);
-            const cx = ox + @as(isize, @intCast(x));
-            const cy = oy + @as(isize, @intCast(y));
-            if (v == 0 or cx < 0 or cy < 0 or cx >= cw or cy >= shot.h) continue;
-            const at = @as(usize, @intCast(cy)) * row + f * cw + @as(usize, @intCast(cx));
-            px[at] = if (opt.flash and v != 1) 15 else v;
-        };
+    for (pastes[0..n_pastes]) |pa| for (shot.marks, 0..) |ms, f| for (ms) |m| {
+        const on = f < 64 and pa.frames >> @intCast(f) & 1 == 1;
+        if (!on or !std.mem.eql(u8, m.key, pa.mark)) continue;
+        paste_part(px, row, cw, shot.h, f, pa, m, pad, opt.flash);
     };
     const full: Grid = .{ .w = row, .h = shot.h, .px = px };
     if (crop != null and opt.pad != 0) return error.BadCell;

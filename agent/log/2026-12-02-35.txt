@@ -1,0 +1,19 @@
+done: three dodge candidates in agent/blender/player.py (actions roll_a dive roll, roll_b
+  dash and skid, roll_c tight tuck; shots roll_<c>_<facing>, part cape_wrap, BALL hidden
+  list), every facing, spec agent/art/player/roll_candidates.txt (rows 19-20 and 94-95,
+  free in the sheet, wide 3); not in the sheet or the game: the current roll stays.
+  px raster / rasterize paste: turn and frames options, several pastes (turned_anchor,
+  frame_set, paste_part, test). The other 36 player shots render bit for bit as before
+  (checked against a HEAD export). Wolf idle: Player.wolf_idle_frame_ticks 60 (was the
+  player's 40), test; goldens img/wolf.png and frames/wolf.bin reblessed (only the
+  wolf's idle cell). review.js: per question ms and hold, per tab cell, panes load before
+  drawing. Page ~/Documents/rpg-review/2026-12-02-roll (roll: Current | A | B | C per
+  facing plus right / down moving at 2.5 px a tick; wolf idle before | after).
+why: page only, no in game switch: the sheet stays as it is (no capture churn while other
+  lanes run), the pick goes in after with a slot frame table. Grades and the head paste
+  method: kb/3d-pixel.txt roll candidates. A recommended (a real dodge silhouette per
+  frame, grades 94 94 88 88 against 86 76 76 72); B reads safest but its poses differ
+  little at 1x without the dust; C still shows the head going around the bundle.
+note: the gate once took a log id for a slow zig build install test (22.2 s against 20, a
+cold build after the px change, other lanes on the lock); reverted, the main session
+decides.
