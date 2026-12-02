@@ -17,6 +17,8 @@ used here:
 
 cloud generators (retro diffusion, pixellab, ...): not used, the user's rule (kb/design.txt,
 2026-12-02): nothing goes to outside services.
+local models and open source generators: allowed for the overhaul (kb/design.txt,
+2026-12-02); research of candidates for 8 GB vram pending (open.txt).
 - method worth knowing (not drivable): unity ai sprite generator (beta, 2026-04): a short
   video from one image, 16 frames sampled from it. A video model as motion reference,
   like mocap, never as the final pixels.

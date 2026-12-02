@@ -19,8 +19,8 @@ layout (the code says the rest; module headers say what each file does):
   tools/sfx.zig renders src/game/sounds.zig at build (comptime cost 36 s a compile).
 - tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
   golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),
-  vectors.zig (lean model cases replayed), scenarios/*.txt, live/*.txt (frame checks;
-  golden.txt on lavapipe).
+  vectors.zig (lean model cases replayed), grades.zig (px grade per strip, never under
+  golden/grades.txt), scenarios/*.txt, live/*.txt (frame checks; golden.txt on lavapipe).
 - proofs/: lean 4 models and theorems, Vectors.lean writes tests/vectors/ (verify.txt).
 - goldens: zig build test -Dbless rewrites tests/golden/*.txt; ctl --launch --headless
   --arg --bless @tests/live/golden.txt rewrites the images. Look at the diff first.

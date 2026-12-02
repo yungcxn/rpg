@@ -121,6 +121,11 @@ pub fn build(b: *std.Build) void {
         .imports = &tool_imports,
     });
     tool_tests_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
+    // the art grader (agent/tools/grade.zig) for the grade ratchet (tests/grades.zig)
+    const grade = b.createModule(.{
+        .root_source_file = b.path("agent/tools/grade.zig"),
+        .imports = &.{.{ .name = "palette", .module = palette }},
+    });
     const scenario_tests_mod = b.createModule(.{
         .root_source_file = b.path("tests/root.zig"),
         .target = target,
@@ -128,6 +133,7 @@ pub fn build(b: *std.Build) void {
         .imports = &.{
             .{ .name = "sim", .module = sim },
             .{ .name = "engine", .module = engine },
+            .{ .name = "grade", .module = grade },
         },
     });
     // -Dbless: the scenario tests rewrite their golden files instead of checking them

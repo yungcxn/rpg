@@ -35,9 +35,8 @@ game logic
 - determinism: same seed and scenario twice in one test, compare hashes. S.
 - fuzz: Smith driven action sequences into game.step + verify.all, the control line
   parser, tools/png.zig; opt-in, bounded, one core (no stress loads). S-M.
-- more invariants in tests/verify.zig (it checks only the player): robots on the map and
-  not in solid tiles, hp / mana / wolf time in range, item caps, <= 16 sounds per tick,
-  no nan in lights or camera. S.
+- invariants in tests/verify.zig (done 2026-12-02): player, gauges, bag, robots (on the
+  map, hp, base clear of walls), sounds per tick, finite camera and lights.
 
 graphics
 - golden images on lavapipe (top pick): --headless game arg, the surface from
@@ -69,7 +68,8 @@ rate frames per tick)
 art
 - sheet lint in zig build test: every catalog cell in bounds and drawn, palette only,
   binary alpha, normals / elevation the sheet's size, no orphans outside cells. S.
-- grade ratchet: store each strip's last accepted px grade, fail on a drop. S.
+- grade ratchet (done 2026-12-02): tests/grades.zig grades every catalog strip (and the
+  robot walk) with grade.zig, tests/golden/grades.txt holds the scores, a drop fails.
 - review only what changed: cell diff of sheet.png against HEAD as a film strip.
 
 organisation
@@ -98,4 +98,4 @@ ranked (research's pick):
 2. offline audio render with feature checks. S then M. Replaces the open loudness item.
 3. record command + snapshots + hash traces + determinism test. S.
 4. fuzz targets + wider invariants. S-M. Needs a one time check that fuzz compiles.
-5. grade ratchet (sync validation and sheet lint done 2026-12-02). S.
+5. done 2026-12-02: sync validation, sheet lint, grade ratchet.

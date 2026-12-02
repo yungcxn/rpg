@@ -20,6 +20,7 @@ pub fn all(g: *const sim.Game) Error!void {
     try bag(g);
     try robots(g);
     try sounds(g);
+    try lights(g);
 }
 
 pub fn finite(g: *const sim.Game) Error!void {
@@ -82,13 +83,27 @@ pub fn bag(g: *const sim.Game) Error!void {
     }
 }
 
-// every robot finite, on the map, its hp at most full
+// every robot finite, on the map, its hp at most full, its base clear of walls
 pub fn robots(g: *const sim.Game) Error!void {
     const r = &g.robots;
     for (0..r.n) |i| {
         for (r.pos[i]) |v| if (!std.math.isFinite(v)) return error.NotFinite;
         if (!inside(r.body_of(i))) return error.OffMap;
         if (r.hp[i] > sim.robots.max_hp) return error.OutOfRange;
+        if (sim.world.first_solid_in(&g.solid, r.base_of(i)) != null) return error.FeetInSolid;
+    }
+}
+
+// the lights handed to the renderer: finite, a positive reach
+pub fn lights(g: *const sim.Game) Error!void {
+    var buf: [sim.art.max_lights]sim.art.Light = undefined;
+    const view = [2]f32{ 320, 180 };
+    const f = sim.scene.focus(g);
+    const cam = [2]f32{ f[0] - view[0] / 2, f[1] - view[1] / 2 };
+    for (sim.scene.lights(&buf, g, cam, view, .{})) |l| {
+        const ok = std.math.isFinite(l.x) and std.math.isFinite(l.y) and
+            std.math.isFinite(l.height) and std.math.isFinite(l.radius) and l.radius > 0;
+        if (!ok) return error.NotFinite;
     }
 }
 
@@ -101,4 +116,26 @@ test "a fresh game holds every invariant" {
     var g = sim.Game.init(&sim.world.overworld);
     try all(&g);
     try std.testing.expect(!in(-1, 1) and !in(2, 1) and !in(std.math.nan(f32), 1));
+}
+
+test "a robot pushed into a wall is caught" {
+    var g = sim.Game.init(&sim.world.overworld);
+    try std.testing.expect(g.robots.n > 0);
+    var wall: usize = 0;
+    for (g.solid, 0..) |solid, i| {
+        const x = i % sim.world.w;
+        const y = i / sim.world.w;
+        if (solid and x > 2 and y > 2 and x + 3 < sim.world.w and y + 3 < sim.world.h) {
+            wall = i;
+            break;
+        }
+    }
+    const tile: f32 = sim.art.tile_px;
+    const at = [2]f32{
+        @as(f32, @floatFromInt(wall % sim.world.w)) * tile,
+        @as(f32, @floatFromInt(wall / sim.world.w)) * tile,
+    };
+    const b = g.robots.base_of(0);
+    g.robots.pos[0] = .{ at[0] - (b[0] - g.robots.pos[0][0]), at[1] - (b[1] - g.robots.pos[0][1]) };
+    try std.testing.expectError(error.FeetInSolid, robots(&g));
 }

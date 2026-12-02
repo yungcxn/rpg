@@ -12,6 +12,9 @@ hard rules:
 - no angels either (the user, 2026-11-30); demons are allowed.
 - no external cloud upload tools (the user, 2026-12-02): nothing of the game (art,
   sound, code) goes to an outside generator or service; tools run on this machine.
+- open source tools and local ai models for images and sound are welcome when they reach
+  release grade (the user, 2026-12-02, for the graphical overhaul): local only, load
+  bounded, licenses checked, outputs cleaned to the palette and judged before the user.
 
 identity:
 

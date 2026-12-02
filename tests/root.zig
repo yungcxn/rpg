@@ -108,6 +108,7 @@ test "random walk keeps every invariant" {
 test {
     _ = verify;
     _ = @import("vectors.zig");
+    _ = @import("grades.zig");
 }
 
 // fuzz (opt-in, bounded: `zig build test --fuzz=100K`; a plain `zig build test` runs only
