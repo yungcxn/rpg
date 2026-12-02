@@ -51,8 +51,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   job, task.txt in, result.txt + meta.txt out (playbooks/next.txt says when).
 - linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless|--visible]
-  [--size WxH] [--arg x] starts the game itself, checks exit and validation log
-  (playbooks/play-test.txt).
+  [--size WxH] [--arg x] builds (zig build install), starts the game paused, checks exit
+  and validation log (playbooks/play-test.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
   shape synth elevate film grade compose smear blade pose rot outline grow bladespec
   raster rasterize free (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).

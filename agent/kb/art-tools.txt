@@ -18,7 +18,34 @@ used here:
 cloud generators (retro diffusion, pixellab, ...): not used, the user's rule (kb/design.txt,
 2026-12-02): nothing goes to outside services.
 local models and open source generators: allowed for the overhaul (kb/design.txt,
-2026-12-02); research of candidates for 8 GB vram pending (open.txt).
+2026-12-02). Research 2026-12-02 (subagent, web; claims not checked by hand):
+- verdict: no local model makes finished 16x16 / 16x32 sprites (no evidence found). Use:
+  concepts and restyles of our blender renders at 512 px, then our rasterizer or a lock
+  step (block majority at the known scale, nearest palette color in oklab, no dither,
+  orphan and outline cleanup in px), then hand fixes. Blender stays the motion and
+  facing source; ai restyles frames, never invents motion.
+- images: flux.2 klein 4b (2026-01, apache 2.0, multi reference edit; 4 or 8 bit gguf
+  via stable-diffusion.cpp, mit, cli) first; z-image turbo (apache, depth controlnet,
+  4 GB guide) for tiles and props; sdxl + pixel-art-xl + controlnet / ip-adapter /
+  inpaint via comfyui api when a single frame needs inpainting (openrail++). Not: klein
+  9b and flux.1-dev loras (non commercial), qwen-image-edit (9 GB, mediocre pixels).
+  Pixel lora limbicnation/pixel-art-lora (apache, evidence: the author's gallery only).
+- motion reference only: wan 2.2 ti2v-5b gguf (apache, 8 GB with offload); no verified
+  local pixel in-betweener (rife-style judged poor on pixel art).
+- post: our own lock step (~100 lines), unfake (mit) and pixel-snapper (mit) for unknown
+  grids; none cleans outlines to release grade.
+- sound: stable audio 3 small sfx (2026-05, 0.6b, ~2.4 GB, cpu, sa3.cpp cli; community
+  license: outputs ours under 1M usd revenue, gemma terms on the text encoder) for beds
+  and foley layers, evidence one review; rfxgen (zlib, cli) and our synth for chip sfx;
+  supercollider / csound for offline processing. Not: sony woosh (cc-by-nc), mmaudio.
+- load: nvidia-smi -pl 180 (resets on boot), systemd-run --user --scope -p
+  CPUQuota=800% -p MemoryMax=24G nice -n 10, OMP_NUM_THREADS=8, sd.cpp -t 8
+  --vae-tiling --offload-to-cpu, batch 1, one model job at a time.
+- disk: core set (klein q4 + encoder + vae + lora, sd.cpp, small sfx, sa3.cpp) ~10 GB;
+  all candidates ~45 GB (disk to ~94%): stages only.
+- risks: the ai look at 16x32 (gradients, pillow shading, hues, light per facing), palette
+  drift (one lock for every frame), license per lora, steam ai disclosure; licenses for
+  release: the user and a legal check, not the agent.
 - method worth knowing (not drivable): unity ai sprite generator (beta, 2026-04): a short
   video from one image, 16 frames sampled from it. A video model as motion reference,
   like mocap, never as the final pixels.

@@ -83,3 +83,6 @@
 2026-12-02-16 debt: slow zig build test
 2026-12-02-17 player: facing specific down / up attacks, goldens guard them
 2026-12-02-18 tests: robot and light invariants, grade ratchet; local ai models allowed
+2026-12-02-19 debt: slow zig build test
+2026-12-02-19 player: thrust reads as a stab (wind back, streak, hold, pull back)
+2026-12-02-20 thrust merged, its golden; ctl --launch builds first

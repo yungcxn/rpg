@@ -15,6 +15,9 @@ hard rules:
 - open source tools and local ai models for images and sound are welcome when they reach
   release grade (the user, 2026-12-02, for the graphical overhaul): local only, load
   bounded, licenses checked, outputs cleaned to the palette and judged before the user.
+  First experiment approved (the user, 2026-12-02): images + sound, ~8.5 GB
+  (kb/art-tools.txt); the user runs downloads and root steps (curl to github was blocked
+  for the agent).
 
 identity:
 

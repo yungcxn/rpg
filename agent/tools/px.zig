@@ -39,9 +39,11 @@
 //   blade <spec>                     print sword overlay frames side by side (for `put`);
 //                                    spec lines: `size W H`, then per frame `frame hand
 //                                    <x> <y> ang <deg> [len <px>] [style rusty|great|saber]
-//                                    [smear <cx> <cy> <r> <from> <to> <thick>]`: a band
-//                                    smear (`Wyyb`, 35 % at its tail) under the blade
-//                                    (`draw.blade`)
+//                                    [smear <cx> <cy> <r> <from> <to> <thick>]
+//                                    [streak <px>]`: a band smear (`Wyyb`, 35 % at its
+//                                    tail) under the blade (`draw.blade`); a stab's streak
+//                                    (`draw.streak`): an afterimage <px> behind the hand,
+//                                    speed lines beside the blade
 //   pose <bvh> info | pose <bvh> <down|up|right|left> <from> <to> <count>
 //                                    mocap pose guides (`bvh.zig`): `count` frames from
 //                                    `from` to `to` as 48x48 stick figures (left limbs
@@ -59,7 +61,11 @@
 //                                    print a blade spec (see `blade`) from a shot's hand
 //                                    marks: five phases on body frames 0 1 1 2 3, the
 //                                    contact halfway to the follow through, a smear on
-//                                    the slash when the blade turns 40 degrees or more
+//                                    the slash when the blade turns 40 degrees or more;
+//                                    a stab (less turn, the hand driving 3 px or more
+//                                    along the blade): a streak on the extension, the
+//                                    hold at its angle, kept in the overlay (the hand
+//                                    slides along the grip, then the blade shortens)
 //   rasterize <file.tri> <spec>      render and put many shots: spec lines
 //                                    `<shot> <tx> <ty> [shift <px> <px>] [raster options]`
 //   raster <file.tri> <shot> [flash] [nolines] [paste <mark> <grid> <ax> <ay>]
@@ -804,6 +810,7 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
         const f = try gpa.alloc(u8, w * h);
         @memset(f, 0);
         var b: draw.Blade = .{ .hand = .{ 0, 0 }, .deg = 0 };
+        var behind: ?f64 = null;
         while (it.next()) |key| {
             if (std.mem.eql(u8, key, "hand")) {
                 b.hand = .{ try float(it.next()), try float(it.next()) };
@@ -814,6 +821,8 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
                 b.style = std.meta.stringToEnum(draw.Style, name) orelse return error.Usage;
             } else if (std.mem.eql(u8, key, "len")) {
                 b.len = try num(it.next() orelse return error.Usage);
+            } else if (std.mem.eql(u8, key, "streak")) {
+                behind = try float(it.next());
             } else if (std.mem.eql(u8, key, "smear")) {
                 var v: [6]f32 = undefined;
                 for (&v) |*x| x.* = @floatCast(try float(it.next()));
@@ -834,7 +843,9 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
                 };
             } else return error.Usage;
         }
-        draw.blade(.{ .w = w, .h = h, .px = f }, b);
+        const g: draw.Grid = .{ .w = w, .h = h, .px = f };
+        draw.blade(g, b);
+        if (behind) |px_back| draw.streak(g, b, px_back);
         try frames.append(gpa, f);
     }
     const n = frames.items.len;
@@ -963,21 +974,65 @@ fn turn(a: f32, b: f32) f32 {
     return @mod(b - a + 540, 360) - 180;
 }
 
+// a stab: the blade turns less than a smear needs while the hand drives this far along it;
+// the extension gets a streak as long as the drive, the hold keeps its angle. a stab stays
+// in the overlay: the hand slides along the grip, then the blade foreshortens (from the
+// front it points at the viewer)
+const min_stab_px = 3;
+const max_stab_px = 12;
+const overlay_px = 48;
+const default_len = (draw.Blade{ .hand = .{ 0, 0 }, .deg = 0 }).len;
+
+fn unit(deg: f32) [2]f32 {
+    const a = deg * std.math.pi / 180;
+    return .{ @cos(a), @sin(a) };
+}
+
+// px the far end `reach` px from the hand along `u` lies outside the overlay, along `u`
+fn overflow(hand: [2]f32, u: [2]f32, reach: f32) f32 {
+    const last = @as(f32, overlay_px) - 0.5;
+    var over: f32 = 0;
+    for (0..2) |i| {
+        const end = hand[i] + u[i] * reach;
+        if (end > last) over = @max(over, (end - last) / u[i]);
+        if (end < -0.5) over = @max(over, (end + 0.5) / u[i]);
+    }
+    return @ceil(over);
+}
+
 fn blade_spec(out: *std.Io.Writer, hands: [4]raster.Mark, w: BladeWeapon) !void {
-    const extra: []const u8 = switch (w) {
-        .sword => "",
-        .great => " len 14 style great",
-        .saber => " style saber",
+    const look: draw.Blade = switch (w) {
+        .sword => .{ .hand = .{ 0, 0 }, .deg = 0 },
+        .great => .{ .hand = .{ 0, 0 }, .deg = 0, .len = 14, .style = .great },
+        .saber => .{ .hand = .{ 0, 0 }, .deg = 0, .style = .saber },
     };
     const smear_r: u32 = if (w == .great) 18 else 14;
     const thick: u32 = if (w == .great) 6 else 5;
+    const aim = unit(hands[1].ang);
+    const drive = (hands[1].x - hands[0].x) * aim[0] + (hands[1].y - hands[0].y) * aim[1];
+    const stab = @abs(turn(hands[0].ang, hands[1].ang)) < min_smear_deg and
+        drive >= min_stab_px;
+    const tip: f32 = @floatCast(draw.tip(look));
+    const grip: f32 = @floatCast(draw.grip(look.style));
     for (phase_body, 0..) |b, phase| {
         const h = hands[b];
-        const x = @round(h.x + overlay_x);
-        const y = @round(h.y + overlay_y);
-        var ang = h.ang;
-        if (phase == 2) ang = h.ang + turn(h.ang, hands[2].ang) / 2;
-        try out.print("frame hand {d} {d} ang {d}{s}", .{ x, y, @round(ang), extra });
+        var ang = @round(h.ang);
+        if (phase == 2) ang = if (stab)
+            @round(hands[1].ang)
+        else
+            @round(h.ang + turn(h.ang, hands[2].ang) / 2);
+        const u = unit(ang);
+        const hand = [2]f32{ @round(h.x + overlay_x), @round(h.y + overlay_y) };
+        const over = if (stab) overflow(hand, u, tip + 1) else 0;
+        const slide = @min(over, grip - 1);
+        const x = @round(hand[0] - u[0] * slide);
+        const y = @round(hand[1] - u[1] * slide);
+        const len = look.len - @as(usize, @intFromFloat(over - slide));
+        try out.print("frame hand {d} {d} ang {d}", .{ x, y, ang });
+        if (len != default_len) try out.print(" len {d}", .{len});
+        if (look.style != .rusty) try out.print(" style {t}", .{look.style});
+        const streak = @round(@min(drive, max_stab_px));
+        if (phase == 1 and stab) try out.print(" streak {d}", .{streak});
         const swept = turn(hands[0].ang, h.ang);
         if (phase == 1 and @abs(swept) >= min_smear_deg) {
             const from = @round(hands[0].ang);
@@ -987,6 +1042,28 @@ fn blade_spec(out: *std.Io.Writer, hands: [4]raster.Mark, w: BladeWeapon) !void 
         }
         try out.writeByte('\n');
     }
+}
+
+test "bladespec: a stab streaks its extension, holds its angle, stays in the overlay" {
+    const mark = struct {
+        fn at(x: f32, y: f32, ang: f32) raster.Mark {
+            return .{ .key = "hand", .x = x, .y = y, .ang = ang };
+        }
+    }.at;
+    var buf: [512]u8 = undefined;
+    var w: std.Io.Writer = .fixed(&buf);
+    const hands = [4]raster.Mark{
+        mark(4, 21, 85), mark(7, 25, 90), mark(5, 23, 80), mark(4, 25, -90),
+    };
+    try blade_spec(&w, hands, .great);
+    try std.testing.expectEqualStrings(
+        \\frame hand 20 28 ang 85 len 14 style great
+        \\frame hand 23 31 ang 90 style great streak 4
+        \\frame hand 23 31 ang 90 style great
+        \\frame hand 21 29 ang 80 len 13 style great
+        \\frame hand 20 33 ang -90 len 14 style great
+        \\
+    , w.buffered());
 }
 
 test "turn takes the short way" {
@@ -1675,8 +1752,10 @@ test "blade spec: frames side by side, the smear under the blade, bad lines reje
         \\size 48 48
         \\frame hand 17 26 ang -120
         \\frame hand 30 28 ang -45 smear 30 28 14 -140 -45 5
+        \\frame hand 20 28 ang 0 streak 6
     );
-    try std.testing.expectEqual(@as(usize, 96), g.w);
+    try std.testing.expectEqual(@as(usize, 144), g.w);
+    try std.testing.expectEqual(glyph_index('y').?, g.at(96 + 17, 28));
     var rim: usize = 0;
     for (0..48) |y| for (48..96) |x| {
         rim += @intFromBool(g.at(x, y) == glyph_index('W').? and g.at(x - 48, y) == 0);

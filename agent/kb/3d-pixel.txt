@@ -60,5 +60,15 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   _down and _up actions (own tick bases, helpers front_swing / front_back / front_thrust
   from a HIGH pose at the right shoulder and a LOW one at the left hip, spine 50 deg);
   SHOTS take <arc>_<facing> when it exists. The 16 px cell caps the wind up width. From
-  behind the hand hides, the blade floats; thrusts hold one blade (bladespec holds frames
-  1-2): they need their own extending blade frames.
+  behind the hand hides, the blade floats.
+- stabs (2026-12-02): the game shows body frame 1 in phases 1 and 2, so the blade cannot
+  grow between them; the extension reads by the hand's drive from the wind back (right 7
+  px, up 6, down 4) plus a px streak (afterimage behind the hand, two speed lines by the
+  blade's front, stepped like the blade or near vertical lines jog into hooks), phase 2
+  is the clean hold, body frame 2 pulls the arm back (front_thrust pull). Limits: the
+  48 px overlay ends ~8 px below the feet and 15 px right of the body, so the down stab
+  cannot travel far and the great sword (19 px) foreshortens there (bladespec slides the
+  hand along the grip, then shortens). From behind the stab sits at the right shoulder
+  (x 29) so the blade shows beside the head, not behind it. Blade angle keys from the
+  front / back act oddly (the blade bone points into the screen): tune rx and ry by
+  printing hand marks (px raster ... | grep mark), a few tries each.

@@ -74,6 +74,14 @@ tap attack
 step 7
 golden arc_back_up
 step 60
+# the sprint attack's thrust (stab with a streak), running right
+hold right run
+step 30
+tap attack
+step 5
+golden arc_thrust_right
+release
+step 60
 # the werewolf after its change
 tap morph
 step 120
