@@ -236,18 +236,18 @@ def front_back(at, mid, blades):
     ], blades)
 
 
-# the thrust: the hand drawn back out at the side (`back`), a lunge driving it to the
-# middle (`stab`, held), the blade aimed at the target the whole way
-def front_thrust(at, back, stab, blades):
+# the thrust: the hand drawn back (`back`), a lunge driving it out (`stab`), the arm
+# pulling back out of the lunge (`pull`), the blade aimed at the target the whole way
+def front_thrust(at, back, stab, pull, blades):
     return keyed(at, [
         dict(back, root=("loc", -0.4, 0, -0.4), spine=(-4, -24, 0), upperarm_L=(-60, 0, -20),
              forearm_L=(-20, 0, 0), thigh_L=(-16, 0, 0), thigh_R=(16, 0, 0), cape=(-4, 10, 0)),
         dict(stab, root=("loc", 0, 0, -1.0), upperarm_L=(30, 0, -20), thigh_R=(-46, 0, 0),
              shin_R=(10, 0, 0), thigh_L=(34, 0, 0), shin_L=(24, 0, 0), cape=(20, -10, 0),
              cape_low=(16, 0, 0)),
-        dict(stab, root=("loc", 0, 0, -1.1), upperarm_L=(34, 0, -20), thigh_R=(-48, 0, 0),
-             shin_R=(10, 0, 0), thigh_L=(36, 0, 0), shin_L=(26, 0, 0), cape=(24, -12, 0),
-             cape_low=(20, 0, 0)),
+        dict(pull, root=("loc", 0, 0, -0.7), upperarm_L=(10, 0, -20), thigh_R=(-30, 0, 0),
+             shin_R=(10, 0, 0), thigh_L=(22, 0, 0), shin_L=(18, 0, 0), cape=(10, -4, 0),
+             cape_low=(8, 0, 0)),
         dict(spine=(4, 4, 0), upperarm_R=(-20, 0, 0), forearm_R=(-40, 0, 0),
              thigh_R=(-10, 0, 0), cape=(6, 0, 0)),
     ], blades)
@@ -338,22 +338,22 @@ ACTIONS = {
                          thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(6, 0, 0))),
     ],
     # the thrust (the sprint attack, the riposte, casts): the arm drawn back, a lunging
-    # stab with the arm straight out, held, back
+    # stab with the arm straight out, the arm pulling back out of the lunge, recover
     "thrust": [
         (THRUST, pose(root=("loc", 0, 0, -0.4), spine=(-4, -24, 0), head=(0, 14, 0),
-                      upperarm_R=(30, 0, 10), forearm_R=(-95, 0, 0), blade=(-68, 0, 0),
+                      upperarm_R=(45, 0, 10), forearm_R=(-100, 0, 0), blade=(-57, 0, 0),
                       upperarm_L=(-60, 0, -20), forearm_L=(-20, 0, 0), thigh_L=(-16, 0, 0),
                       thigh_R=(16, 0, 0), cape=(-4, 10, 0))),
         (THRUST + 10, pose(root=("loc", 0, 0, -1.0), spine=(18, 18, 0), head=(4, -10, 0),
-                           upperarm_R=(-88, 0, -4), forearm_R=(0, 0, 0), blade=(-68, 0, 0),
+                           upperarm_R=(-88, 0, -4), forearm_R=(0, 0, 0), blade=(-78, 0, 0),
                            upperarm_L=(30, 0, -20), thigh_R=(-46, 0, 0), shin_R=(10, 0, 0),
                            thigh_L=(34, 0, 0), shin_L=(24, 0, 0), cape=(20, -10, 0),
                            cape_low=(16, 0, 0))),
-        (THRUST + 20, pose(root=("loc", 0, 0, -1.1), spine=(20, 20, 0), head=(6, -12, 0),
-                           upperarm_R=(-92, 0, -4), forearm_R=(0, 0, 0), blade=(-69, 0, 0),
-                           upperarm_L=(34, 0, -20), thigh_R=(-48, 0, 0), shin_R=(10, 0, 0),
-                           thigh_L=(36, 0, 0), shin_L=(26, 0, 0), cape=(24, -12, 0),
-                           cape_low=(20, 0, 0))),
+        (THRUST + 20, pose(root=("loc", 0, 0, -0.7), spine=(10, 8, 0), head=(2, -4, 0),
+                           upperarm_R=(15, 0, 4), forearm_R=(-95, 0, 0), blade=(-73, 0, 0),
+                           upperarm_L=(10, 0, -20), thigh_R=(-30, 0, 0), shin_R=(10, 0, 0),
+                           thigh_L=(22, 0, 0), shin_L=(18, 0, 0), cape=(10, -4, 0),
+                           cape_low=(8, 0, 0))),
         (THRUST + 30, pose(spine=(4, 4, 0), upperarm_R=(-20, 0, 0), forearm_R=(-40, 0, 0),
                            thigh_R=(-10, 0, 0), cape=(6, 0, 0))),
     ],
@@ -367,12 +367,17 @@ ACTIONS = {
     "back_up": front_back(BACK_UP, dict(spine=(4, 10, 0), upperarm_R=(-140, 0, 0),
                                         forearm_R=(-10, 0, 0)),
                           [(-78, 0, -138), (-60, 0, -36), (-144, 0, -150), (168, 0, -180)]),
-    "thrust_down": front_thrust(THRUST_DOWN, dict(upperarm_R=(20, 0, 60), forearm_R=(-90, 0, 0)),
-                                dict(spine=(10, 18, 0), upperarm_R=(-105, 0, -20)),
-                                [(-6, 0, 96), (-174, 0, 30), (-174, 0, 30), (48, 0, 12)]),
+    "thrust_down": front_thrust(THRUST_DOWN,
+                                dict(upperarm_R=(-50, 0, 40), forearm_R=(-110, 0, 0)),
+                                dict(spine=(10, 18, 0), upperarm_R=(-84, 0, -20)),
+                                dict(spine=(6, 10, 0), upperarm_R=(-45, 0, 20),
+                                     forearm_R=(-80, 0, 0)),
+                                [(-6, 0, 150), (-174, 0, 15), (-174, 0, 0), (48, 0, 12)]),
     "thrust_up": front_thrust(THRUST_UP, dict(upperarm_R=(30, 0, 30), forearm_R=(-60, 0, 0)),
-                              dict(spine=(14, 18, 0), upperarm_R=(-160, 0, -10)),
-                              [(168, 0, 138), (-120, 0, 150), (-120, 0, 150), (18, 0, 6)]),
+                              dict(spine=(14, 0, 0), upperarm_R=(-160, 0, -30)),
+                              dict(spine=(8, 0, 0), upperarm_R=(-80, 0, -20),
+                                   forearm_R=(-60, 0, 0)),
+                              [(168, 0, 138), (-115, -42, 150), (-93, 0, 150), (18, 0, 6)]),
     # the change begins: hunched, arms out and clawing, the cape flaring
     "hunch": [
         (MORPH, pose()),

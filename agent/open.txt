@@ -11,7 +11,9 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
 - art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
 - player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso), the
-  roll ball pillow shades; the thrusts are a static stick (own extending blade frames),
+  roll ball pillow shades; the thrusts (2026-12-02 stab pass) still have a weak wind back
+  (right frame 0 near idle), a small down travel (the overlay cell) and speed lines the
+  critics call noisy at 1x on the saber and the down facing (kb/3d-pixel.txt stabs),
   the up facing hides the hand, swing_down's contact frame jumps from the slash
   (kb/3d-pixel.txt, 2026-12-02)
 - the claw streaks (sheet 20,46) were drawn for the old wolf claws: redraw for the 3d wolf

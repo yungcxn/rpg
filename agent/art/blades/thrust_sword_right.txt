@@ -1,7 +1,7 @@
 # sword from thrust_right hand marks (`px bladespec`)
 size 48 48
-frame hand 23 33 ang 3
-frame hand 30 32 ang -13
-frame hand 30 32 ang -14
-frame hand 30 32 ang -15
+frame hand 23 33 ang 1
+frame hand 30 32 ang -1 streak 7
+frame hand 30 32 ang -1
+frame hand 27 33 ang -1
 frame hand 27 33 ang -56

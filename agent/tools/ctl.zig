@@ -122,6 +122,12 @@ fn launch(
     cmds: []const []const u8,
     out: *Io.Writer,
 ) !bool {
+    // the binary matches the tree: a bless from a stale ./rpg writes old art into goldens
+    const build = try std.process.run(arena, io, .{ .argv = &.{ "zig", "build", "install" } });
+    if (build.term != .exited or build.term.exited != 0) {
+        try out.print("zig build install failed:\n{s}\n", .{build.stderr});
+        return false;
+    }
     const pid = std.os.linux.getpid();
     const sock = try std.fmt.allocPrint(arena, "/tmp/rpg-live-{d}.sock", .{pid});
     const log_path = try std.fmt.allocPrint(arena, "/tmp/rpg-live-{d}.log", .{pid});

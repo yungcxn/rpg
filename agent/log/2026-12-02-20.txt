@@ -1,0 +1,7 @@
+done:
+- merged the thrust agent's work (log 2026-12-02-19, renumbered from its worktree's 18).
+- tests/live/golden.txt: arc_thrust_right (sprint attack, stab at full reach); wolf
+  reblessed (later in time).
+- ctl --launch runs zig build install first: a bless had used the ./rpg built before the
+  new sheet (43 px off on the next gate).
+- gate --gpu green, grades unchanged.
