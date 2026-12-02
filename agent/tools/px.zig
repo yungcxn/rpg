@@ -79,6 +79,12 @@
 //                                    rows to that height (they must stay one size)
 //   free <w> <h>                     tile corners where a w x h tile rect is all clear
 //                                    (row by row, the first 20)
+//   flatnormals <tx> <ty> <w> <h>   flat normals, height 0 (no shadow), under drawn pixels
+//                                    (assets/normals.png): particles, tiny art
+//   shots <out.png> <x> <y> <size> <zoom> <in.ppm>...
+//                                    a review strip from game shots (ctl shot): a size x
+//                                    size crop at x, y of each frame, side by side, zoomed
+//                                    (nearest; review pages want 1)
 //   bladespec <file.tri> <shot> <sword|great|saber>
 //                                    print a blade spec (see `blade`) from a shot's hand
 //                                    marks: five phases on body frames 0 1 1 2 3, the
@@ -1647,6 +1653,41 @@ pub fn main(init: std.process.Init) !void {
             try out.print("{d} {d}\n", .{ tx, ty });
             found += 1;
         };
+    } else if (std.mem.eql(u8, cmd, "flatnormals")) {
+        const r = try rect_arg(a);
+        const bytes_n = try cwd.readFileAlloc(io, normals_path, arena, .unlimited);
+        const normals = try png.decode(arena, bytes_n);
+        const n = flat_normals(c.img, normals, r);
+        const data = try png.encode(arena, normals);
+        try cwd.writeFile(io, .{ .sub_path = normals_path, .data = data });
+        try out.print("flat normals on {d} px\n", .{n});
+        return;
+    } else if (std.mem.eql(u8, cmd, "shots")) {
+        if (a.len < 6) return usage(out);
+        const at = [2]usize{ try num(a[1]), try num(a[2]) };
+        const size = try num(a[3]);
+        const zoom = try num(a[4]);
+        const frames = a[5..];
+        const strip: png.Rgba = .{
+            .w = @intCast(size * frames.len),
+            .h = @intCast(size),
+            .px = try arena.alloc(u8, size * size * frames.len * 4),
+        };
+        for (frames, 0..) |path, f| {
+            const ppm = try cwd.readFileAlloc(io, path, arena, .unlimited);
+            try ppm_crop(ppm, at, size, strip, f * size);
+        }
+        const big: png.Rgba = .{
+            .w = strip.w * @as(u32, @intCast(zoom)),
+            .h = strip.h * @as(u32, @intCast(zoom)),
+            .px = try arena.alloc(u8, strip.px.len * zoom * zoom),
+        };
+        for (0..big.h) |y| for (0..big.w) |x| {
+            big.at(x, y).* = strip.at(x / zoom, y / zoom).*;
+        };
+        try cwd.writeFile(io, .{ .sub_path = a[0], .data = try png.encode(arena, big) });
+        try out.print("wrote {s} {d}x{d}\n", .{ a[0], big.w, big.h });
+        return;
     } else if (std.mem.eql(u8, cmd, "raster")) {
         if (a.len < 2) return usage(out);
         const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
@@ -2010,6 +2051,69 @@ fn lint(gpa: std.mem.Allocator, out: *std.Io.Writer, g: Grid, cw: usize, ch: usi
     const fits = g.w % cw == 0 and g.h % ch == 0;
     const shadows = if (fits) try ground_shadows(gpa, g, cw, ch, mask) else 0;
     try out.print("\nground shadow px {d}\n", .{shadows});
+}
+
+// a flat normal 1 px high under every drawn sheet pixel of `r` (tiny art: computed bevels
+// would tilt 1-2 px shapes); returns the count
+fn flat_normals(sheet: png.Rgba, normals: png.Rgba, r: Rect) usize {
+    var n: usize = 0;
+    for (r.y..r.y + r.h) |y| for (r.x..r.x + r.w) |x| {
+        if (sheet.at(x, y)[3] == 0) continue;
+        normals.at(x, y).* = .{ 128, 128, 255, 1 };
+        n += 1;
+    };
+    return n;
+}
+
+test "flatnormals: only under drawn pixels" {
+    var s = [_]u8{ 0, 0, 0, 0, 9, 9, 9, 255 };
+    var m: [8]u8 = @splat(0);
+    const sheet: png.Rgba = .{ .w = 2, .h = 1, .px = &s };
+    const normals: png.Rgba = .{ .w = 2, .h = 1, .px = &m };
+    const r: Rect = .{ .x = 0, .y = 0, .w = 2, .h = 1 };
+    try std.testing.expectEqual(1, flat_normals(sheet, normals, r));
+    try std.testing.expectEqualSlices(u8, &.{ 0, 0, 0, 0, 128, 128, 255, 1 }, &m);
+}
+
+// a size x size crop at `at` of a binary ppm (p6, 8 bit) into `strip` at column `x0`;
+// outside the frame stays clear
+fn ppm_crop(ppm: []const u8, at: [2]usize, size: usize, strip: png.Rgba, x0: usize) !void {
+    var fields: [4]usize = undefined;
+    var i: usize = 0;
+    for (&fields, 0..) |*f, k| {
+        while (i < ppm.len and std.ascii.isWhitespace(ppm[i])) i += 1;
+        const start = i;
+        while (i < ppm.len and !std.ascii.isWhitespace(ppm[i])) i += 1;
+        const word = ppm[start..i];
+        if (k == 0 and !std.mem.eql(u8, word, "P6")) return error.NotPpm;
+        f.* = if (k == 0) 0 else try std.fmt.parseInt(usize, word, 10);
+    }
+    i += 1;
+    const w = fields[1];
+    const h = fields[2];
+    if (fields[3] != 255 or ppm.len < i + w * h * 3) return error.NotPpm;
+    for (0..size) |y| for (0..size) |x| {
+        const sx = at[0] + x;
+        const sy = at[1] + y;
+        const px = strip.at(x0 + x, y);
+        if (sx >= w or sy >= h) {
+            px.* = .{ 0, 0, 0, 0 };
+            continue;
+        }
+        const s = ppm[i + (sy * w + sx) * 3 ..][0..3];
+        px.* = .{ s[0], s[1], s[2], 255 };
+    };
+}
+
+test "shots: a ppm crop lands at its column, outside the frame clear" {
+    const ppm = "P6\n2 2\n255\n" ++ [_]u8{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+    var px: [2 * 2 * 2 * 4]u8 = undefined;
+    const strip: png.Rgba = .{ .w = 4, .h = 2, .px = &px };
+    try ppm_crop(ppm, .{ 1, 1 }, 2, strip, 2);
+    try std.testing.expectEqualSlices(u8, &.{ 10, 11, 12, 255 }, strip.at(2, 0));
+    try std.testing.expectEqualSlices(u8, &.{ 0, 0, 0, 0 }, strip.at(3, 1));
+    const p5 = "P5\n1 1\n255\n\x00";
+    try std.testing.expectError(error.NotPpm, ppm_crop(p5, .{ 0, 0 }, 1, strip, 0));
 }
 
 fn usage(out: *std.Io.Writer) !void {

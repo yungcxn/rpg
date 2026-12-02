@@ -26,7 +26,6 @@ pub fn all(g: *const sim.Game) Error!void {
 pub fn finite(g: *const sim.Game) Error!void {
     for (g.player.pos) |v| if (!std.math.isFinite(v)) return error.NotFinite;
     for (sim.scene.focus(g)) |v| if (!std.math.isFinite(v)) return error.NotFinite;
-    for (g.bits) |b| for (b.pos) |v| if (!std.math.isFinite(v)) return error.NotFinite;
     for (g.drops) |d| for (d.pos) |v| if (!std.math.isFinite(v)) return error.NotFinite;
 }
 

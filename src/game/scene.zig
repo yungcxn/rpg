@@ -9,12 +9,13 @@ const dialogue = @import("dialogue.zig");
 const items = @import("items.zig");
 const input = @import("input.zig");
 const combat = @import("combat.zig");
+const particles = @import("particles.zig");
 const Dir = art.Dir;
 
 const tile_px = art.tile_px;
 const hearts = 3;
 const hud_margin = 4;
-const max_dynamic = 192;
+const max_dynamic = 192 + particles.max;
 // a carried pot or rock sits this far above the player's sprite top
 const carry_dy = 11;
 const max_fireflies = 8;
@@ -35,11 +36,13 @@ const robot_walk_ticks = 8;
 const dummy_back_from = 11;
 const dummy_still_from = 4;
 const robot_shiver_ticks = 3;
-// rain: drop tiles at full rain (two streaks each), splashes on the ground, px per tick a
-// streak falls (sideways a third of that, like the streaks lean)
+// rain: drop tiles at full rain (two streaks each), splash cells on the ground (px) and the
+// share of them splashing at full rain, px per tick a streak falls (sideways a third of
+// that, like the streaks lean)
 const max_drops = 90;
 const storm_pour = 1.6;
-const max_splashes = 40;
+const splash_cell = 32;
+const splash_share = 0.7;
 const fall_px = 5.0;
 const splash_ticks = 8;
 const rain_margin = 16.0;
@@ -221,19 +224,41 @@ fn drops(out: []art.Sprite, rain: f32, t: f32, cam: [2]f32, view: [2]f32) usize 
     return count;
 }
 
-// splashes where drops hit the ground, each a crown then a ring
+// splashes where drops hit the ground, each a crown then a ring, on spots fixed in the world
+// (they stay put as the view moves): each `splash_cell` px square of ground holds one now
+// and then, more often the harder it rains
 fn splashes(out: []art.Sprite, rain: f32, tick: u32, cam: [2]f32, view: [2]f32) usize {
-    const count = @min(out.len, @as(usize, @intFromFloat(@round(rain * max_splashes))));
-    for (out[0..count], 0..) |*s, i| {
-        const life = tick + @as(u32, @intCast(i)) * 3;
-        const spot = life / splash_ticks;
-        const x: f32 = @floatFromInt(rain_hash(i, spot) % @as(u32, @intFromFloat(view[0])));
-        const y: f32 = @floatFromInt(rain_hash(i, spot +% 7) % @as(u32, @intFromFloat(view[1])));
-        const phase = life % splash_ticks * art.weather.splash.len / splash_ticks;
-        const c = art.weather.splash[phase];
-        s.* = art.flat(art.sprite(@floor(cam[0] + x), @floor(cam[1] + y), c, 1, 1));
+    if (rain <= 0) return 0;
+    const cell: f32 = splash_cell;
+    const first = [2]i32{
+        @intFromFloat(@floor((cam[0] - tile_px) / cell)),
+        @intFromFloat(@floor((cam[1] - tile_px) / cell)),
+    };
+    const last = [2]i32{
+        @intFromFloat(@floor((cam[0] + view[0]) / cell)),
+        @intFromFloat(@floor((cam[1] + view[1]) / cell)),
+    };
+    const share: u32 = @intFromFloat(rain * splash_share * 1024);
+    var n: usize = 0;
+    var cy = first[1];
+    while (cy <= last[1]) : (cy += 1) {
+        var cx = first[0];
+        while (cx <= last[0]) : (cx += 1) {
+            if (n == out.len) return n;
+            const id: usize = @as(u32, @bitCast(cx)) *% 7919 +% @as(u32, @bitCast(cy)) *% 104729;
+            const life = tick + rain_hash(id, 6) % splash_ticks;
+            const spot = life / splash_ticks;
+            if (rain_hash(id, spot +% 13) % 1024 >= share) continue;
+            const x: f32 = @floatFromInt(rain_hash(id, spot) % splash_cell);
+            const y: f32 = @floatFromInt(rain_hash(id, spot +% 7) % splash_cell);
+            const phase = life % splash_ticks * art.weather.splash.len / splash_ticks;
+            const corner = [2]f32{ @floatFromInt(cx), @floatFromInt(cy) };
+            const at = [2]f32{ corner[0] * cell + x, corner[1] * cell + y };
+            out[n] = art.flat(art.sprite(at[0], at[1], art.weather.splash[phase], 1, 1));
+            n += 1;
+        }
     }
-    return count;
+    return n;
 }
 
 // the puddles the ground is wet enough for, on screen
@@ -374,17 +399,11 @@ pub fn sprites(
         const sp = robot_sprite(game, i);
         if (casts_in(sp, cam, view)) dyn.add(sp);
     }
-    for (game.bits) |bit| if (bit.ticks > 0) {
-        const c = switch (bit.kind) {
-            .leaf => art.objects.leaf,
-            .shard => art.objects.shard,
-            .straw => art.dummy.straw,
-            .spark => art.spark,
-            .oil => art.oil,
-            .scrap => art.scrap,
-        };
-        dyn.add_keyed(art.sprite(bit.pos[0], bit.pos[1] - bit.z, c, 1, 1), bit.pos[1]);
-    };
+    const parts = &game.parts;
+    for (0..parts.n) |i| {
+        const s = parts.sprite(i);
+        if (visible(s, cam, view)) dyn.add_keyed(s, parts.ground(i)[1]);
+    }
     for (game.drops) |dr| if (dr.alive) {
         dyn.add(art.sprite(dr.pos[0], dr.pos[1], items.info.get(dr.item).icon, 1, 1));
     };
@@ -551,6 +570,14 @@ fn fireflies(game: *const Game, out: *[max_fireflies][2]f32) [][2]f32 {
         n += 1;
     }
     return out[0..n];
+}
+
+// where the held lantern's flame burns (world px) and the feet y its lantern sorts by, at
+// the tick's position (embers start there)
+pub const Flame = struct { at: [2]f32, foot: f32 };
+pub fn lantern_flame(game: *const Game) ?Flame {
+    const s = held_lantern(game, game.player.sprite()) orelse return null;
+    return .{ .at = .{ s.x + flame[0], s.y + flame[1] }, .foot = world_mod.bottom(s) };
 }
 
 // the held lantern as a world sprite at the player's hand (not while rolling)
@@ -991,11 +1018,21 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
     try t.expectEqual(@as(usize, max_drops), count(wet, art.weather.drop));
     var splashed: usize = 0;
     for (art.weather.splash) |c| splashed += count(wet, c);
-    try t.expectEqual(@as(usize, max_splashes), splashed);
+    try t.expect(splashed > 20 and splashed < 100);
     for (wet) |s| if (s.cell == art.weather.drop) {
         try t.expect(s.x >= cam[0] - rain_margin and s.x < cam[0] + view[0] + rain_margin);
         try t.expect(is_flat(s));
     };
+    // splashes stay on their ground spots when the view moves
+    var a: [256]art.Sprite = undefined;
+    var b: [256]art.Sprite = undefined;
+    const here = a[0..splashes(&a, 1, 50, .{ 300, 300 }, view)];
+    const there = b[0..splashes(&b, 1, 50, .{ 307, 296 }, view)];
+    var kept: usize = 0;
+    for (here) |s| for (there) |o| {
+        kept += @intFromBool(s.x == o.x and s.y == o.y and s.cell == o.cell);
+    };
+    try t.expect(kept + 12 > here.len and kept > 20);
 }
 
 test "puddles fill with the wet, leaves fly only in a windy spell" {
@@ -1046,4 +1083,25 @@ test "the sword overlay stands on the player's feet row (its shadow and light co
     const size: art.Size = @bitCast(sw.size);
     try std.testing.expect(!size.flat);
     try std.testing.expectEqual(world_mod.bottom(me), world_mod.bottom(sw) - size.feet_up);
+}
+
+test "particles draw with the world, keyed by their ground y, inside the view" {
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
+    g.teleport(24, 30);
+    var run: input.Actions = .empty;
+    run.insert(.right);
+    run.insert(.run);
+    for (0..40) |_| g.step(run);
+    try std.testing.expect(g.parts.n > 0);
+    var buf: [2048]art.Sprite = undefined;
+    const view = [2]f32{ 320, 180 };
+    const cam = camera(focus(&g), view);
+    var drawn: usize = 0;
+    for (sprites(&buf, &g, cam, view, &.{}, .{})) |s| {
+        const c: art.Cell = @bitCast(s.cell);
+        if (c.ty < 6 or c.ty > 9 or @as(art.Size, @bitCast(s.size)).screen) continue;
+        drawn += 1;
+    }
+    try std.testing.expect(drawn > 0);
 }

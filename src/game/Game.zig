@@ -13,6 +13,8 @@ const weather_mod = @import("weather.zig");
 const robots_mod = @import("robots.zig");
 const combat = @import("combat.zig");
 const spells = @import("spells.zig");
+const particles = @import("particles.zig");
+const scene = @import("scene.zig");
 
 const Game = @This();
 
@@ -117,26 +119,34 @@ pub const Shot = struct {
 // an item lying where something broke, picked up by walking over it
 pub const Drop = struct { pos: [2]f32 = .{ 0, 0 }, item: items.Item = .apple, alive: bool = false };
 
-// a leaf, shard, straw, spark, oil drop or scrap flying off something hit or broken (short
-// lived, deterministic)
-pub const BitKind = enum { shard, leaf, straw, spark, oil, scrap };
-pub const Bit = struct {
-    pos: [2]f32 = .{ 0, 0 },
-    vel: [2]f32 = .{ 0, 0 },
-    z: f32 = 0,
-    vz: f32 = 0,
-    ticks: u8 = 0,
-    kind: BitKind = .shard,
-};
-
 const max_drops = 8;
-const max_bits = 48;
 const throw_speed = 3.2;
 const throw_lift = 0.7;
 const carry_height = 18.0;
 const gravity = 0.12;
-const bit_ticks = 30;
 const drop_reach = 10;
+// particles: a robot's and a rock's feet below their middle; trees drip this close to the
+// player, per tick and tree at full rain; a held lantern spits an ember about once in
+// `ember_every` ticks after dark; pollen drifts around the meadow spots by day, about once
+// in `mote_every` ticks per spot near the player, at most `max_motes`
+const robot_feet_dy = 8;
+const drip_reach = [2]f32{ 240, 140 };
+const drip_rate = 0.08;
+// a lone tree's crown ends this far below its top; drips fall past the trunk off its rim
+const crown_bottom = 31;
+const ember_every = 9;
+const mote_every = 70;
+const max_motes = 10;
+const mote_reach = [2]f32{ 220, 130 };
+// a roll trails dust every this many ticks; a bolt's glow hangs where the bolt shows (a
+// hand over its ground point); the snapped cable's frayed end from its buzz point
+const roll_kick_ticks = 4;
+const bolt_glow_z = 20;
+const cable_end = [2]f32{ 5, 4 };
+// where a blade meets what it rings off: this far from its middle toward the blade
+const contact_px = 6;
+// a kick starts this far behind the foot (the heel)
+const heel_px = 3;
 
 world: *const world_mod.World,
 // collision: the world's grid with the pots, rocks and bushes still standing
@@ -147,8 +157,12 @@ gone: std.StaticBitSet(world_mod.max_objects) = .empty,
 carry: ?usize = null,
 shot: ?Shot = null,
 drops: [max_drops]Drop = @splat(.{}),
-bits: [max_bits]Bit = @splat(.{}),
-next_bit: usize = 0,
+// dust, sparks, chips and the like (particles.zig)
+parts: particles.Pool = .{},
+// the blade was out last tick (a pounce lands when it goes in), the swing in progress has
+// kicked up the ground once
+blade_was_out: bool = false,
+swing_kicked: bool = false,
 tick: u32 = 0,
 // ticks since midnight of the current day
 day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
@@ -258,6 +272,8 @@ pub fn step(self: *Game, actions: input.Actions) void {
     self.shake -|= 1;
     self.nova_age +|= 1;
     self.dummy_wobble -|= 1;
+    self.parts.seed(self.tick);
+    self.parts.step();
     const interact = actions.contains(.interact) and !self.prev.contains(.interact);
     const cycle = actions.contains(.item) and !self.prev.contains(.item);
     const bag = actions.contains(.bag) and !self.prev.contains(.bag);
@@ -342,18 +358,22 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const fe = self.player.feet();
     in.wade = self.world.shallow[tile_index(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
     if (in.y > 0 and self.player.hop == 0 and self.player.mode != .roll) self.ledge_hop();
-    const was_rolling = self.player.mode == .roll;
     const frame = self.player.frame();
     self.player.update(in, &self.solid);
     if (self.player.mode == .roll) self.cut_bush();
     self.fly();
-    if (self.player.mode == .roll and !was_rolling) {
+    if (self.player.rolled) {
         self.sounds.insert(.roll);
         self.spend(if (self.player.wolf) wolf_dash_cost else roll_cost);
+        self.kick(self.ear(), self.behind_roll(), 0.7, 3);
+    } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
+        self.kick(self.ear(), self.behind_roll(), 0.5, 1);
     }
     if (self.player.morphing) {
         self.sounds.insert(if (self.player.morph_to) .morph_in else .morph_out);
-        self.spray(self.ear(), .spark, 8, 1.2);
+        const me = self.player.sprite();
+        const mid = [2]f32{ me.x + art.tile_px / 2, me.y + art.tile_px };
+        self.shed(.tuft, mid, world_mod.bottom(me), 10, 0.8);
     }
     self.wolf_gauge();
     // a huff: the player wanted to, the bar is empty
@@ -372,8 +392,19 @@ pub fn step(self: *Game, actions: input.Actions) void {
         self.swing_landed = false;
         self.swing_rang = false;
         self.swing_robots = 0;
+        self.swing_kicked = false;
     }
-    if (self.player.sword_box()) |box| self.strike(box);
+    const blade = self.player.sword_box();
+    if (blade) |box| self.strike(box);
+    const pounce = self.player.move == .heavy or self.player.move == .charged;
+    if (self.blade_was_out and blade == null and self.player.wolf and pounce) {
+        // the pounce lands: earth and dust all around the paws
+        const f = self.player.feet();
+        const paws = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
+        self.kick(paws, 0, std.math.pi, 4);
+        self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
+    }
+    self.blade_was_out = blade != null;
     self.cast(self.player.cast_now());
     self.fly_bolts();
     self.machines();
@@ -395,7 +426,17 @@ pub fn step(self: *Game, actions: input.Actions) void {
             .wood => if (second) .step_wood_b else .step_wood,
         };
         self.sounds.insert(s);
+        // the foot coming down kicks up the ground behind it, a little off the middle
+        const side: f32 = if (second) 2 else -2;
+        const across = self.player.dir == .up or self.player.dir == .down;
+        const foot = [2]f32{
+            f2[0] + f2[2] / 2 + (if (across) side else 0),
+            f2[1] + f2[3] - 1 + (if (across) 0 else side / 2),
+        };
+        const back = facing_angle(self.player.dir) + std.math.pi;
+        self.kick(foot, back, 0.6, if (self.player.mode == .run) 2 else 1);
     }
+    self.ambient_particles();
     self.hazards();
     const f = self.player.feet();
     const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, world_mod.w - 1));
@@ -432,6 +473,10 @@ pub fn step(self: *Game, actions: input.Actions) void {
 // rings off a rock once
 fn strike(self: *Game, box: [4]f32) void {
     const s = self.player.spec();
+    if (!self.swing_kicked) {
+        self.swing_kicked = true;
+        self.graze(box);
+    }
     if (!self.swing_landed and overlap(box, self.dummy_body())) {
         self.swing_landed = true;
         self.hit_dummy(switch (self.player.dir) {
@@ -477,7 +522,11 @@ fn hit_dummy(self: *Game, side: i8, damage: u8) void {
     self.dummy_wobble = wobble_ticks;
     self.dummy_side = side;
     self.impact_by(damage, false);
-    self.spray(.{ d[0] + 8, d[1] + 14 }, .straw, 4 + 2 * @as(usize, damage), 1);
+    const at = [2]f32{ d[0] + 8, d[1] + 14 };
+    const foot = d[1] + 2 * art.tile_px - 1;
+    const from = [2]f32{ at[0] - @as(f32, @floatFromInt(side)) * art.tile_px, at[1] };
+    self.fling(.straw, at, foot, from, 4 + 2 * @as(usize, damage));
+    self.fling(.chaff, at, foot, from, 3 + @as(usize, damage));
     self.sounds.insert(.thwack);
     self.pan.set(.thwack, sfx.pan_of(d[0] + 8 - self.ear()[0]));
 }
@@ -488,14 +537,16 @@ fn hit_robot(self: *Game, i: usize, damage: u8, from: [2]f32, sound: sfx.Sfx) vo
     const m = self.robots.middle(i);
     const down = self.robots.hit(i, from, damage);
     self.impact_by(damage, down);
-    self.burst(m, .spark);
-    self.spray(m, .oil, 2 + @as(usize, damage), 0.8);
+    const foot = m[1] + robot_feet_dy;
+    self.spark_off(m, foot, from, 5 + damage);
+    self.fling(.oil, m, foot, from, 2 + @as(usize, damage));
     const snd: sfx.Sfx = if (down) .robot_down else sound;
     self.sounds.insert(snd);
     self.pan.set(snd, sfx.pan_of(m[0] - self.ear()[0]));
     if (!down) return;
-    self.spray(m, .scrap, 8, 1.6);
-    self.spray(m, .oil, 4, 1.2);
+    self.shed(.scrap, m, foot, 8, 1.4);
+    self.shed(.oil, m, foot, 4, 1.1);
+    self.parts.burst(.spark, .{ m[0], foot + 1 }, foot - m[1], 10, 1.4, 1.6);
     self.sounds.insert(.scrap);
     self.pan.set(.scrap, sfx.pan_of(m[0] - self.ear()[0]));
     if (i % 2 == 0) self.drop(.{ m[0] - 8, m[1] - 8 }, .soda);
@@ -516,18 +567,20 @@ fn hit_object(self: *Game, i: usize) bool {
     switch (self.world.obj_kind[i]) {
         .bush => {
             self.remove_object(i);
-            self.burst(.{ p[0] + 8, p[1] + 10 }, .leaf);
+            self.bush_bits(p);
             self.sounds.insert(.rustle);
             if (i % 4 == 0) self.drop(p, .apple);
         },
         .pot => {
             self.remove_object(i);
-            self.burst(.{ p[0] + 8, p[1] + 10 }, .shard);
+            self.shed(.shard, .{ p[0] + 8, p[1] + 10 }, p[1] + art.tile_px - 1, 6, 1);
+            self.parts.burst(.dust, .{ p[0] + 8, p[1] + art.tile_px }, 1, 3, 0.4, 0.2);
             self.sounds.insert(.shatter);
         },
         .rock => {
             // sparks, a clink, a tiny hold
-            self.burst(.{ p[0] + 8, p[1] + 8 }, .spark);
+            const at = [2]f32{ p[0] + 8, p[1] + 8 };
+            self.spark_off(at, p[1] + art.tile_px - 1, self.ear(), 8);
             self.sounds.insert(.clink);
             self.pan.set(.clink, sfx.pan_of(p[0] + 8 - self.ear()[0]));
             self.hit_stop = clink_stop_ticks;
@@ -567,7 +620,7 @@ fn cast(self: *Game, c: combat.Cast) void {
             self.nova_at = mid;
             self.nova_age = 0;
             self.nova_howl = false;
-            self.spray(mid, .spark, nova_sparks, 2);
+            self.parts.burst(.spark, mid, 4, nova_sparks, 1.8, 1.2);
             self.sounds.insert(.nova);
             self.shake = shake_ticks;
             const b = self.dummy_body();
@@ -614,9 +667,15 @@ fn wolf_gauge(self: *Game) void {
     }
 }
 
-// bolts fly; one stops on the first thing it meets: a wall, the dummy, a robot, an object
+// bolts fly, leaving a glow; one stops on the first thing it meets: a wall, the dummy, a
+// robot, an object
 fn fly_bolts(self: *Game) void {
     self.bolts.fly();
+    if (self.tick % 2 == 0) for (self.bolts.pos[0..self.bolts.n]) |b| {
+        const p = &self.parts;
+        const v = [3]f32{ p.range(-0.2, 0.2), p.range(-0.1, 0.1), p.range(-0.1, 0.1) };
+        p.emit(.trail, .{ b[0], b[1] + bolt_up }, bolt_glow_z, v);
+    };
     var i: usize = 0;
     while (i < self.bolts.n) {
         if (self.bolt_hits(i)) self.bolts.kill(i) else i += 1;
@@ -629,7 +688,9 @@ fn bolt_hits(self: *Game, i: usize) bool {
     const back = [2]f32{ at[0] - self.bolts.vel[i][0], at[1] - self.bolts.vel[i][1] };
     const hit = self.bolt_target(i, box, back);
     if (!hit) return false;
-    self.burst(at, .spark);
+    const ground = [2]f32{ at[0], at[1] + bolt_up };
+    self.parts.burst(.trail, ground, bolt_glow_z, 8, 1.2, 0);
+    self.parts.burst(.spark, ground, bolt_glow_z, 3, 1, 0.8);
     self.sounds.insert(.bolt_hit);
     self.pan.set(.bolt_hit, sfx.pan_of(at[0] - self.ear()[0]));
     return true;
@@ -661,6 +722,12 @@ fn facing_vec(d: art.Dir) [2]f32 {
         .right => .{ 1, 0 },
         .left => .{ -1, 0 },
     };
+}
+
+// the facing in radians (0 right, y down)
+fn facing_angle(d: art.Dir) f32 {
+    const v = facing_vec(d);
+    return std.math.atan2(v[1], v[0]);
 }
 
 fn overlap(a: [4]f32, b: [4]f32) bool {
@@ -721,13 +788,6 @@ fn throw(self: *Game) void {
 
 // the thrown object flies until it lands or hits something solid, then breaks
 fn fly(self: *Game) void {
-    for (&self.bits) |*b| if (b.ticks > 0) {
-        b.ticks -= 1;
-        b.pos = .{ b.pos[0] + b.vel[0], b.pos[1] + b.vel[1] };
-        b.z = @max(b.z + b.vz, 0);
-        b.vz -= gravity * 1.5;
-        if (b.z == 0) b.vel = .{ b.vel[0] * 0.5, b.vel[1] * 0.5 };
-    };
     const f = self.player.feet();
     const mid = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
     for (&self.drops) |*d| if (d.alive) {
@@ -744,7 +804,8 @@ fn fly(self: *Game) void {
     s.vz -= gravity;
     if (s.z > 0 and !self.solid[tile_index(s.pos)]) return;
     const kind = self.world.obj_kind[s.obj];
-    self.burst(s.pos, .shard);
+    self.parts.burst(.shard, s.pos, 1, 6, 1, 1.2);
+    self.parts.burst(.dust, s.pos, 1, 3, 0.4, 0.2);
     const landed: sfx.Sfx = if (kind == .rock) .thud else .shatter;
     self.sounds.insert(landed);
     self.pan.set(landed, sfx.pan_of(s.pos[0] - self.ear()[0]));
@@ -753,26 +814,115 @@ fn fly(self: *Game) void {
     self.shot = null;
 }
 
-fn burst(self: *Game, at: [2]f32, kind: BitKind) void {
-    self.spray(at, kind, 6, 1);
+// `n` of `kind` off point `at` of something standing on `foot` (its feet y): they fly from
+// that height and sort just in front of it
+fn shed(self: *Game, kind: particles.Kind, at: [2]f32, foot: f32, n: usize, speed: f32) void {
+    self.parts.burst(kind, .{ at[0], foot + 1 }, foot - at[1], n, speed, 1.2);
 }
 
-// `n` bits flying out around `at`, `speed` times the usual push
-fn spray(self: *Game, at: [2]f32, kind: BitKind, n: usize, speed: f32) void {
-    const count: f32 = @floatFromInt(n);
-    for (0..n) |k| {
-        const turn: f32 = @floatFromInt(self.tick % 7);
-        const a = @as(f32, @floatFromInt(k)) * std.math.tau / count + turn;
-        self.bits[self.next_bit] = .{
-            .pos = at,
-            .vel = .{ @cos(a) * 0.9 * speed, @sin(a) * 0.5 * speed },
-            .z = 4,
-            .vz = 1.2,
-            .ticks = bit_ticks,
-            .kind = kind,
-        };
-        self.next_bit = (self.next_bit + 1) % max_bits;
+// `n` of `kind` off point `at` (on something standing on `foot`), flung away from `from`
+fn fling(self: *Game, kind: particles.Kind, at: [2]f32, foot: f32, from: [2]f32, n: usize) void {
+    const dir = std.math.atan2(at[1] - from[1], at[0] - from[0]);
+    self.parts.spray(kind, .{ at[0], foot + 1 }, foot - at[1], n, dir, 0.9, 1.1, 1.2);
+}
+
+// a blade meets metal or stone at `at` (on something standing on `foot`) coming from
+// `from`: a glint where they meet, `n` sparks glancing off away from the blade and up
+fn spark_off(self: *Game, at: [2]f32, foot: f32, from: [2]f32, n: usize) void {
+    const dir = std.math.atan2(from[1] - at[1], from[0] - at[0]);
+    const meet = [2]f32{ at[0] + @cos(dir) * contact_px, at[1] + @sin(dir) * contact_px / 2 };
+    const ground = [2]f32{ meet[0], foot + 3 };
+    self.parts.emit(.glint, ground, foot - meet[1], .{ 0, 0, 0 });
+    self.parts.spray(.spark, ground, foot - meet[1], n, dir + std.math.pi, 1.3, 1.5, 1.7);
+}
+
+// a foot, a roll or a landing at `at` kicks up what the ground is made of: along `dir`
+// (radians) within `spread` either side, `n` the strength (walk 1, run 2, roll start 3)
+fn kick(self: *Game, at: [2]f32, dir: f32, spread: f32, n: usize) void {
+    const t = tile_index(at);
+    const p = &self.parts;
+    // from the heel, a little behind the spot
+    const heel = [2]f32{ at[0] + @cos(dir) * heel_px, at[1] + @sin(dir) * heel_px / 2 };
+    if (self.world.shallow[t]) return p.spray(.drop, heel, 1, n + 4, dir, spread + 0.9, 0.7, 1.8);
+    const under = self.world.surface[t];
+    if (under == .wood) return;
+    if (self.wetness > wet_ground) return p.spray(.drop, heel, 0, n, dir, spread, 0.5, 0.9);
+    switch (under) {
+        .path => p.spray(.dust, heel, 0.5, n + 2, dir, spread + 0.3, 0.9, 0.35),
+        .sand => {
+            p.spray(.grain, heel, 0, n + 3, dir, spread, 1.0, 1.1);
+            p.spray(.dust, heel, 0.5, 1, dir, spread, 0.6, 0.3);
+        },
+        .grass => if (n >= 2 or p.chance(3))
+            p.spray(.blade, heel, 0, 1 + n / 3, dir, spread, 0.6, 1.3),
+        .wood => {},
     }
+}
+
+// the way out of the back of a roll
+fn behind_roll(self: *const Game) f32 {
+    const v = self.player.roll_vel;
+    if (v[0] == 0 and v[1] == 0) return facing_angle(self.player.dir) + std.math.pi;
+    return std.math.atan2(-v[1], -v[0]);
+}
+
+// a blade sweeping low cuts a few grass blades where it passes; claws tear up the ground
+fn graze(self: *Game, box: [4]f32) void {
+    const at = [2]f32{ box[0] + box[2] / 2, box[1] + box[3] / 2 };
+    const t = tile_index(at);
+    if (self.solid[t] or self.world.shallow[t]) return;
+    const out = facing_angle(self.player.dir);
+    if (self.player.wolf) {
+        self.parts.spray(.clod, at, 1, 3, out, 0.8, 0.7, 1.1);
+        self.kick(at, out, 0.8, 2);
+        return;
+    }
+    if (self.world.surface[t] != .grass) return;
+    self.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
+}
+
+fn bush_bits(self: *Game, p: [2]f32) void {
+    const foot = p[1] + art.tile_px - 1;
+    self.shed(.leaf, .{ p[0] + 8, p[1] + 9 }, foot, 6, 1);
+    self.shed(.blade, .{ p[0] + 8, p[1] + 9 }, foot, 4, 0.7);
+}
+
+// the world's own small life near the player: sparks off the snapped cable (with its
+// crackle), drips off wet crowns, embers from the lantern after dark, pollen by day
+fn ambient_particles(self: *Game) void {
+    const me = self.ear();
+    const p = &self.parts;
+    if (ambience.cable_spark(self.tick)) for (self.world.buzz) |b| {
+        if (!close_by(b, me, drip_reach)) continue;
+        p.burst(.spark, .{ b[0] + cable_end[0], b[1] + cable_end[1] }, 1, 5, 0.9, 1.4);
+    };
+    const wet = @max(self.weather().rain(), self.wetness);
+    if (wet > 0) for (self.world.trees) |t| {
+        if (!close_by(.{ t[0] + art.tile_px, t[1] + 3 * art.tile_px }, me, drip_reach)) continue;
+        if (p.range(0, 1) > wet * drip_rate) continue;
+        const edge = if (p.chance(2)) p.range(1, 8) else p.range(25, 31);
+        const at = [2]f32{ t[0] + edge, t[1] + p.range(56, 66) };
+        p.emit(.drip, at, at[1] - t[1] - crown_bottom, .{ 0, 0, 0 });
+    };
+    const h = self.hour();
+    const dark = h >= 19.5 or h < 5.5;
+    if (dark and p.chance(ember_every)) if (scene.lantern_flame(self)) |fl| {
+        const v = [3]f32{ p.range(-0.08, 0.08), 0, p.range(0.25, 0.45) };
+        p.emit(.ember, .{ fl.at[0] + p.range(-1, 1), fl.foot }, fl.foot - fl.at[1], v);
+    };
+    const wx = self.weather();
+    if (h < 8 or h >= 17 or wx.rain() > 0 or p.count(.mote) >= max_motes) return;
+    const wind = wx.of(.windy);
+    for (self.world.fireflies) |a| {
+        if (!close_by(a, me, mote_reach) or !p.chance(mote_every)) continue;
+        const at = [2]f32{ a[0] + p.range(-28, 28), a[1] + p.range(-14, 14) };
+        const v = [3]f32{ p.range(-0.12, 0.12) - wind * 0.4, p.range(-0.05, 0.05), 0 };
+        p.emit(.mote, at, p.range(5, 14), v);
+    }
+}
+
+fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
+    return @abs(a[0] - b[0]) < box[0] and @abs(a[1] - b[1]) < box[1];
 }
 
 fn drop(self: *Game, at: [2]f32, item: items.Item) void {
@@ -788,7 +938,7 @@ fn cut_bush(self: *Game) void {
     for (self.world.obj_pos, self.world.obj_kind, 0..) |p, k, i| {
         if (k != .bush or self.gone.isSet(i) or !in_tile(ahead, p)) continue;
         self.remove_object(i);
-        self.burst(.{ p[0] + 8, p[1] + 10 }, .leaf);
+        self.bush_bits(p);
         self.sounds.insert(.rustle);
         if (i % 4 == 0) self.drop(p, .apple);
     }
@@ -977,7 +1127,8 @@ fn machines(self: *Game) void {
             self.robots.parried(i, self.ear());
             // a clean parry ends at once: the riposte can follow
             self.player.set_mode(.idle);
-            self.spray(m, .spark, 10, 1.4);
+            const foot = m[1] + robot_feet_dy;
+            self.parts.burst(.spark, .{ m[0], foot + 1 }, robot_feet_dy, 12, 1.8, 1.4);
             self.sounds.insert(.parry);
             self.pan.set(.parry, sfx.pan_of(m[0] - me[0]));
             self.hit_stop = parry_stop_ticks;
@@ -1476,7 +1627,7 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
     try t.expectEqual(@as(i8, 1), g.dummy_side);
     try t.expectEqual(@as(u32, hit_stop_ticks), stops);
     var straw: u32 = 0;
-    for (g.bits) |b| straw += @intFromBool(b.kind == .straw);
+    straw += @intCast(g.parts.count(.straw));
     try t.expect(straw > 0);
     // a swing into the air hits nothing
     g.player.place(.{ d[0] - 80, d[1] });
@@ -1508,15 +1659,15 @@ test "the sword rings off a rock: sparks and a clink, once a swing, the rock sta
     g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
     g.player.dir = .right;
     g.step(press(.attack));
+    var sparks: usize = 0;
     var clinks: u32 = 0;
     for (0..light1.total() + 4) |_| {
         g.step(.empty);
         clinks += @intFromBool(g.sounds.contains(.clink));
+        sparks = @max(sparks, g.parts.count(.spark));
     }
     try t.expectEqual(@as(u32, 1), clinks);
     try t.expect(!g.gone.isSet(i));
-    var sparks: u32 = 0;
-    for (g.bits) |b| sparks += @intFromBool(b.kind == .spark and b.ticks > 0);
     try t.expect(sparks > 0);
 }
 
@@ -1739,7 +1890,7 @@ test "juice: harder hits hold longer and flash; a robot going down bursts into s
     try t.expect(g.hit_stop > light_stop and g.impact == impact_ticks);
     try t.expect(g.sounds.contains(.clank_heavy));
     var oil: usize = 0;
-    for (g.bits) |b| oil += @intFromBool(b.kind == .oil and b.ticks > 0);
+    oil += g.parts.count(.oil);
     try t.expect(oil > 0);
     g.robots.hp[0] = 1;
     g.impact = 0;
@@ -1747,7 +1898,7 @@ test "juice: harder hits hold longer and flash; a robot going down bursts into s
     try t.expect(!g.robots.alive(0) and g.impact == impact_ticks);
     try t.expect(g.sounds.contains(.robot_down) and g.sounds.contains(.scrap));
     var scrap: usize = 0;
-    for (g.bits) |b| scrap += @intFromBool(b.kind == .scrap and b.ticks > 0);
+    scrap += g.parts.count(.scrap);
     try t.expect(scrap >= 6);
 }
 
@@ -1853,4 +2004,128 @@ test "the howl staggers robots around and costs wolf time; claws rake" {
     }
     try t.expect(raked);
     try t.expectEqual(@as(u8, 100 - combat.spec(.wolf, .light1).damage), c.robots.hp[0]);
+}
+
+test "particles: a run kicks up the ground behind the feet, by what it is made of" {
+    const t = std.testing;
+    const Case = struct { tile: [2]i32, kind: particles.Kind };
+    for ([_]Case{
+        .{ .tile = .{ 26, 30 }, .kind = .dust },
+        .{ .tile = .{ 13, 11 }, .kind = .grain },
+        .{ .tile = .{ 40, 26 }, .kind = .blade },
+        .{ .tile = .{ 32, 17 }, .kind = .drop },
+    }) |c| {
+        var g = Game.init(&world_mod.overworld);
+        g.weather_forced = .{};
+        g.teleport(c.tile[0], c.tile[1]);
+        var run = press(.right);
+        run.insert(.run);
+        var seen: usize = 0;
+        var behind = true;
+        for (0..60) |_| {
+            g.step(run);
+            seen = @max(seen, g.parts.count(c.kind));
+            const x = g.ear()[0];
+            for (0..g.parts.n) |i| {
+                const k = g.parts.kind[i];
+                if (k == c.kind and k != .drop) behind = behind and g.parts.ground(i)[0] < x + 4;
+            }
+        }
+        try t.expect(seen > 0);
+        try t.expect(behind);
+    }
+    // rolling throws more
+    var g = Game.init(&world_mod.overworld);
+    g.teleport(26, 30);
+    g.step(press(.roll));
+    try t.expect(g.parts.count(.dust) >= 2);
+}
+
+test "particles: the same inputs give the same particles (replays, golden frames)" {
+    var a = Game.init(&world_mod.overworld);
+    var b = Game.init(&world_mod.overworld);
+    for ([_]*Game{ &a, &b }) |g| {
+        g.teleport(26, 30);
+        g.day_tick = 22 * lighting.ticks_per_hour;
+        _ = g.inventory.add(.lantern, 1);
+        g.weather_forced = .{ .kind = .rain, .strength = 1 };
+    }
+    var run = press(.right);
+    run.insert(.run);
+    for (0..240) |i| {
+        const in: input.Actions = if (i % 50 == 10) press(.roll) else if (i < 120) run else .empty;
+        a.step(in);
+        b.step(in);
+        try std.testing.expectEqual(a.parts.n, b.parts.n);
+        for (0..a.parts.n) |k| try std.testing.expectEqual(a.parts.sprite(k), b.parts.sprite(k));
+    }
+}
+
+test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks with its crackle" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
+    g.teleport(40, 26);
+    g.player.wolf = true;
+    g.step(press(.heavy));
+    var clods: usize = 0;
+    for (0..60) |_| {
+        g.step(.empty);
+        clods = @max(clods, g.parts.count(.clod));
+    }
+    try t.expect(clods >= 4);
+    var h = Game.init(&world_mod.overworld);
+    h.weather_forced = .{};
+    h.teleport(40, 26);
+    h.step(press(.attack));
+    var blades: usize = 0;
+    for (0..20) |_| {
+        h.step(.empty);
+        blades = @max(blades, h.parts.count(.blade));
+    }
+    try t.expect(blades >= 2);
+    // the first crackle after the start, heard and seen at once
+    var c = Game.init(&world_mod.overworld);
+    c.weather_forced = .{};
+    c.teleport(61, 29);
+    while (!ambience.cable_spark(c.tick)) c.step(.empty);
+    c.step(.empty);
+    try t.expect(c.sounds.contains(.spark));
+    try t.expect(c.parts.count(.spark) >= 4);
+}
+
+test "particles: wet crowns drip after rain, the lantern spits embers after dark" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{ .kind = .rain, .strength = 1 };
+    g.teleport(47, 24);
+    for (0..480) |_| g.step(.empty);
+    g.weather_forced = .{};
+    var drips: usize = 0;
+    for (0..72) |_| {
+        g.step(.empty);
+        drips += g.parts.count(.drip);
+    }
+    try t.expect(drips > 0);
+    g.wetness = 0;
+    g.day_tick = 23 * lighting.ticks_per_hour;
+    for (0..60) |_| g.step(.empty);
+    try t.expectEqual(@as(usize, 0), g.parts.count(.ember));
+    _ = g.inventory.add(.lantern, 1);
+    var embers: usize = 0;
+    for (0..120) |_| {
+        g.step(.empty);
+        embers = @max(embers, g.parts.count(.ember));
+    }
+    try t.expect(embers > 0);
+    // seed fluff over the meadow by day, none in the rain
+    var m = Game.init(&world_mod.overworld);
+    m.weather_forced = .{};
+    m.teleport(37, 29);
+    m.day_tick = 9 * lighting.ticks_per_hour;
+    for (0..400) |_| m.step(.empty);
+    try t.expect(m.parts.count(.mote) >= 3);
+    m.weather_forced = .{ .kind = .rain, .strength = 1 };
+    for (0..400) |_| m.step(.empty);
+    try t.expectEqual(@as(usize, 0), m.parts.count(.mote));
 }

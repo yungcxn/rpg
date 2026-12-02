@@ -168,6 +168,8 @@ pub const World = struct {
     buzz: []const [2]f32,
     // firefly anchors (they come out at night), world px
     fireflies: []const [2]f32,
+    // top left of each lone 2x4 tree (wet crowns drip), world px
+    trees: []const [2]f32,
     // what hurts on touch: world px rects x, y, w, h
     hazards: []const [4]f32,
     // the training dummy: top left of its 1x2 sprite in world px (its foot tile is solid)
@@ -653,6 +655,7 @@ const Builder = struct {
             .lamps = undefined,
             .buzz = undefined,
             .fireflies = &firefly_spots,
+            .trees = undefined,
             .obj_pos = undefined,
             .obj_kind = undefined,
             .ledge = undefined,
@@ -729,6 +732,14 @@ const Builder = struct {
         };
         const sorted = sort_by_bottom(b.props[0..b.n_props].*);
         out.props = &sorted;
+        var tree_at: [sorted.len][2]f32 = undefined;
+        var n_trees: usize = 0;
+        for (sorted) |s| if (s.cell == art.props.tree) {
+            tree_at[n_trees] = .{ s.x, s.y };
+            n_trees += 1;
+        };
+        const trees = tree_at[0..n_trees].*;
+        out.trees = &trees;
         const stamps = b.stamps[0..b.n_stamps].*;
         out.stamps = &stamps;
         var seeds: [places][h][w]bool = undefined;

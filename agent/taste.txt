@@ -34,3 +34,7 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   literally no change visible lol; this does not make any sense!; the colors are not
   really growing in variety! i want you to fully widen the spectrum
 2026-12-02 yes dive roll A (review 2026-12-02-roll): right is nice
+2026-12-02 mixed doubled palette round 2 (new hues, 90% of pixels), review
+  2026-12-02-palette: right (wide) over current; its too bluish; the sprites need a
+  recolor with the new colors in use, new proposal needed
+2026-12-02 yes particles (steps, hits, weather, ambient), review 2026-12-02-particles: right

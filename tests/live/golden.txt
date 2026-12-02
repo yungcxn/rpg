@@ -116,3 +116,28 @@ step 1
 tap roll
 step 5
 golden roll_right
+# particles (src/game/particles.zig): sparks and a glint off a rock,
+# sand kicked up by a run, embers rising from the lantern after dark
+step 40
+fx impact off
+weather clear
+clock 11
+tp 26 27
+step 2
+tap right
+step 2
+tap attack
+step 7
+golden particles_rock
+step 30
+tp 13 11
+step 2
+hold right run
+step 16
+golden particles_sand
+release
+clock 23
+give lantern
+tp 40 30
+step 60
+golden particles_embers

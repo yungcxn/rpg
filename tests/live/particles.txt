@@ -1,0 +1,45 @@
+# particles show up and stay on the palette (run: ctl --launch --float @tests/live/particles.txt)
+# wind and clouds off, so a still tick changes nothing. the snapped cable crackles on tick 287
+# (ambience.cable_spark): only its sparks change that tick, 0.02% of the frame (2026-12-02)
+pause
+fx impact off
+fx wind off
+fx clouds off
+weather clear
+clock 11
+tp 61 29
+step 285
+probe
+step 1
+probe
+expect diff<0.005 palette=100.00
+step 1
+probe
+expect diff>0.01 palette=100.00
+step 6
+probe
+expect diff>0.01 palette=100.00
+# sparks and a glint off the rock, kept on the palette
+tp 26 27
+step 2
+tap right
+step 2
+tap attack
+step 6
+probe
+expect palette=100.00
+# rain splashes on the ground
+weather rain
+step 300
+probe
+expect palette=100.00
+# lantern embers rising after dark: only they move from one tick to the next
+clock 23
+weather clear
+give lantern
+tp 40 30
+step 60
+probe
+step 1
+probe
+expect diff>0 palette=100.00
