@@ -1,4 +1,4 @@
 # golden for tests/scenarios/items.txt: the state every 60 ticks and at the end, then the sound (headless mix)
 # intended? rewrite the golden files: zig build test -Dbless
 tick=19 hour=8.02 x=592.0 y=465.0 tile=37,30 dir=down mode=idle move=light1 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=440.0,391.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=lantern bag=2 hp=6 stamina=100.0
-sound rms_db=-10.1 peak_db=-2.4 silent=0.03 clipped=0
+sound rms_db=-10.0 peak_db=-2.4 silent=0.03 clipped=0 clicks=0

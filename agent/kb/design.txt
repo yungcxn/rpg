@@ -10,6 +10,8 @@ hard rules:
   pantheons, idols, worship, shrines, rites or offerings, also not for machines or
   nature; check every story, name, dialogue line, enemy and place against it.
 - no angels either (the user, 2026-11-30); demons are allowed.
+- no external cloud upload tools (the user, 2026-12-02): nothing of the game (art,
+  sound, code) goes to an outside generator or service; tools run on this machine.
 
 identity:
 

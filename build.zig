@@ -42,6 +42,25 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .link_libc = true,
     });
+    // the synth is its own module: the build's sound baker (tools/sfx.zig) uses it too
+    const synth = b.createModule(.{ .root_source_file = b.path("src/engine/audio/synth.zig") });
+    engine.addImport("synth", synth);
+    const sounds = b.createModule(.{
+        .root_source_file = b.path("src/game/sounds.zig"),
+        .imports = &.{.{ .name = "synth", .module = synth }},
+    });
+    const sfx_tool_mod = b.createModule(.{
+        .root_source_file = b.path("tools/sfx.zig"),
+        .target = b.graph.host,
+        .optimize = .debug,
+        .imports = &.{
+            .{ .name = "synth", .module = synth },
+            .{ .name = "sounds", .module = sounds },
+        },
+    });
+    const sfx_tool = b.addExecutable(.{ .name = "sfx", .root_module = sfx_tool_mod });
+    const run_sfx = b.addRunArtifact(sfx_tool);
+    const sfx_pcm = run_sfx.addOutputFileArg("sfx.pcm");
     cdep_transl.add_cdep(b, engine, CDependency{
         .path = "cdeps/vk_glfw.h",
         .import_name = "c_vk_glfw",
@@ -54,6 +73,7 @@ pub fn build(b: *std.Build) void {
     const game_imports = [_]std.Build.Module.Import{
         .{ .name = "engine", .module = engine },
         .{ .name = "palette", .module = palette },
+        .{ .name = "sounds", .module = sounds },
     };
     const game = b.createModule(.{
         .root_source_file = b.path("src/game/main.zig"),
@@ -66,6 +86,7 @@ pub fn build(b: *std.Build) void {
     const png = b.createModule(.{ .root_source_file = b.path("tools/png.zig") });
     game.addImport("png", png);
     game.addAnonymousImport("material", .{ .root_source_file = material_bin });
+    game.addAnonymousImport("sfx_pcm", .{ .root_source_file = sfx_pcm });
     const sim = b.createModule(.{
         .root_source_file = b.path("src/game/sim.zig"),
         .target = target,
@@ -74,6 +95,7 @@ pub fn build(b: *std.Build) void {
     });
     sim.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
     sim.addAnonymousImport("material", .{ .root_source_file = material_bin });
+    sim.addAnonymousImport("sfx_pcm", .{ .root_source_file = sfx_pcm });
 
     const exe = b.addExecutable(.{ .name = name, .root_module = game });
     // the game binary lands in the repo root as ./rpg, not in zig-out/bin

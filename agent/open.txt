@@ -12,8 +12,9 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   (the side tumble's head dip was the root lift bug in export.py, fixed 2026-12-02)
 - the claw streaks (sheet 20,46) were drawn for the old wolf claws: redraw for the 3d wolf
 - px pose on a real cmu bvh file (kb/mocap.txt)
-- test setup from kb/testing.txt: sound lufs per place, click / pop and goertzel pitch
-  checks; wider invariants (stats, items, sound count); a grade ratchet; frame capture
-  replay
+- test setup from kb/testing.txt: sound lufs per place; wider invariants (stats, items,
+  sound count); a grade ratchet; frame capture replay
+- meter: creak's pulse pairs (both edges in one 1 ms block, next pair 6 ms off) read as
+  clicks; a lookahead or edge pairing would let creak into the click free sfx test
 - later: sprites on plateaus need a height once plateaus are walkable; indoor room echo
   once interiors exist; a ruins area; a zig spir-v store checker if mistyped stores return

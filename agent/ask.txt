@@ -12,13 +12,13 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   broader, spikier purple mane wings). see: zig build run, t or u
 - taste combat feel, weapons (rusty, great, saber: v or n), juice, the four attack arcs
   (swing, backhand, chop, thrust), plateau shadows. see: zig build run
+- taste sound after the click fixes (2026-12-02): noise sounds got a new seed, grass steps
+  -2.4 db, sand -1.5, tired -1.4, others -0.5 (step vol up?); note changes are legato
+  (respawn, bag, pickup); ends fade 3 ms (throw, tee, buzz). The wolf's morph growl, the
+  thunder and creak still read as clicks to the meter: crackle you want, or a defect?
+  see: zig build run, walk grass and sand, t for the wolf
 - taste ambience (2026-11-30): beds, places, room echo, bird songs. see: zig build run,
   walk forest, water, cliff; levels live in ambience.beds
-- q cloud art drafts: PixelLab (trial ~40 generations, then 12-50 usd a month, api billed
-  apart) or Retro Diffusion (pay per image, ~0.01-0.06 usd, 20-50 free credits); no
-  independent quality data, users report credits burned without a usable result. agent
-  recommends a blind test: 2-3 assets from the free credits vs our pipeline, the user
-  judges unlabeled. sends the user's art to a third party.
 - q a hud sign of the weapon in hand (only the state line weapon= today)?
 - q which sprites are missing that you want first?
 - q the sign texts are agent placeholders: the user writes the real ones

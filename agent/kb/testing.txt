@@ -62,6 +62,9 @@ rate frames per tick)
 - lufs (bs.1770: k weighting biquads, -70 and -10 gates; tech.ebu.ch/docs/tech/
   tech3341.pdf) per place for bed balance; clicks and pops (first difference outliers
   against a local median deviation, ~10 ms window); goertzel at an sfx's pitch. M.
+- built 2026-12-02 (meter.zig): click = 1 ms block max |first diff| > 300 and > 3x the max of
+  blocks +-5 ms (median fails: pulses < 250 hz edge under half the blocks; buzz edges hit
+  2.3x, real cuts 3-44x); goertzel note / semitone >= 8 (talk 30 ms: 18, rest 128+).
 
 art
 - sheet lint in zig build test: every catalog cell in bounds and drawn, palette only,

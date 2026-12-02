@@ -96,8 +96,8 @@ fn golden(gpa: std.mem.Allocator, name: []const u8, o: Outcome) ![]u8 {
     const s = o.sound;
     return std.fmt.allocPrint(gpa, "# golden for tests/scenarios/{s}.txt: the state every " ++
         "{d} ticks and at the end, then the sound (headless mix)\n# " ++ bless_hint ++
-        "\n{s}sound rms_db={d:.1} peak_db={d:.1} silent={d:.2} clipped={d}\n", .{
-        name, trace_every, o.trace, s.rms_db, s.peak_db, s.silent, s.clipped,
+        "\n{s}sound rms_db={d:.1} peak_db={d:.1} silent={d:.2} clipped={d} clicks={d}\n", .{
+        name, trace_every, o.trace, s.rms_db, s.peak_db, s.silent, s.clipped, s.clicks,
     });
 }
 
@@ -152,6 +152,7 @@ fn sound_close(want: []const u8, got: []const u8) bool {
     const fields = [_]struct { []const u8, f64 }{
         .{ "rms_db", db_slack },     .{ "peak_db", db_slack },
         .{ "silent", silent_slack }, .{ "clipped", 0 },
+        .{ "clicks", 0 },
     };
     for (fields) |f| {
         const a = number(want, f[0]) orelse return false;
@@ -177,13 +178,15 @@ test "a second of ticks renders exactly a second of sound" {
 }
 
 test "golden sound lines match within the slack, state lines exactly" {
-    const want = "tick=60 x=1\nsound rms_db=-20.0 peak_db=-3.0 silent=0.40 clipped=0\n";
+    const want = "tick=60 x=1\nsound rms_db=-20.0 peak_db=-3.0 silent=0.40 clipped=0 clicks=0\n";
     const t = std.testing;
-    const close = "tick=60 x=1\nsound rms_db=-20.6 peak_db=-2.5 silent=0.43 clipped=0\n";
+    const close = "tick=60 x=1\nsound rms_db=-20.6 peak_db=-2.5 silent=0.43 clipped=0 clicks=0\n";
     try t.expect(first_diff(want, close) == null);
-    const moved = "tick=60 x=2\nsound rms_db=-20.0 peak_db=-3.0 silent=0.40 clipped=0\n";
+    const moved = "tick=60 x=2\nsound rms_db=-20.0 peak_db=-3.0 silent=0.40 clipped=0 clicks=0\n";
     try t.expectEqual(@as(usize, 1), first_diff(want, moved).?.line);
-    const quiet = "tick=60 x=1\nsound rms_db=-22.0 peak_db=-3.0 silent=0.40 clipped=0\n";
+    const quiet = "tick=60 x=1\nsound rms_db=-22.0 peak_db=-3.0 silent=0.40 clipped=0 clicks=0\n";
     try t.expectEqual(@as(usize, 2), first_diff(want, quiet).?.line);
+    const click = "tick=60 x=1\nsound rms_db=-20.0 peak_db=-3.0 silent=0.40 clipped=0 clicks=1\n";
+    try t.expectEqual(@as(usize, 2), first_diff(want, click).?.line);
     try t.expectEqual(@as(usize, 3), first_diff(want, close ++ "extra").?.line);
 }

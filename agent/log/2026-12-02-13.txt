@@ -1,0 +1,14 @@
+done:
+- meter.zig: clicks (1 ms block max first difference over 300 and 3x the blocks +-5 ms
+  around), goertzel Tone; golden sound lines carry clicks=N, exact (agent, worktree).
+- clicks fixed (agent, worktree): the synth level carries across segments and the last
+  one fades 3 ms; the noise register starts mixed; the echo delay glides per sample.
+  goldens: clicks 0 everywhere but wolf (5, morph growl, left for the user's ear).
+- sfx.zig test: every sound 0 clicks but morph_in, thunder, thunder_near, creak; pitch
+  test of 14 held notes.
+- tools/sfx.zig renders src/game/sounds.zig at build into one pcm file sfx.zig embeds:
+  synth is its own module. cold zig build install test 63 s to 27 s.
+- gate drops zig build check (install does the same analysis); the explorer prints
+  nothing when green (it asserts its state counts); debt lines keep their note on update.
+why:
+- clicks were in 6 of 12 scenarios; the comptime render was 36 s of every compile.

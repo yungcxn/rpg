@@ -12,7 +12,7 @@ pub const stamp_path = ".zig-cache/agent-gate";
 const tail_lines = 40;
 
 const always = [_][]const u8{
-    "zig build install check test",
+    "zig build install test",
     "zig fmt --check src tools build.zig agent tests",
     "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
 };

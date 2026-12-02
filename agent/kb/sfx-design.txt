@@ -34,7 +34,7 @@ cicadas (own design, 2026-11-29; anime summer palette):
 - higurashi: 12 "kana" notes (pulse 25%, 4700->4300 hz each, 70 hz tremolo), the run falling
   60 hz per note, slowing and fading. dawn and dusk.
 - tremolo = a segment cut into half period pieces whose volume ramps full <-> 1 - depth
-  (sfx.tremolo): the tymbal buzz without a new synth feature.
+  (sounds.tremolo): the tymbal buzz without a new synth feature.
 - choruses (ambience.cicada): a 30 s window holds one by 45% chance, 2-5 calls 160 ticks
   apart, the rest quiet: waves, not a drone.
 
@@ -96,7 +96,7 @@ beds, rooms, songs (own design, 2026-11-30):
 - recipes and levels: ambience.beds; air swells with |wind.gust| (the grass's wind), the
   gale merged into it; rain one bed (the 1 s overlapping one shots retired).
 - rooms: open 80 ms fb 0.35 wet 0.3; forest 45 ms damped 0.75; cliff slap 150 ms; relics
-  190 ms fb 0.5 damp 0.25; blended by closeness, the delay glides 4 samples a block (no
+  190 ms fb 0.5 damp 0.25; blended by closeness, the delay glides 4/256 sample per sample (no
   clicks, a slight bend on the echo).
 - bird songs: two singers on 150 / 230 tick slots, a slot holds a song by chance (dawn 80%,
   day 45%, evening 60%): whistles up/down by hash bits, tee-chu pairs, trills, coos; a bird

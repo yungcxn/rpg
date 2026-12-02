@@ -7,7 +7,7 @@
 // and damping glide to the place the listener is in. the beds (shaped noise, `bed.zig`)
 // join after the low pass and skip the echo.
 const std = @import("std");
-const synth = @import("synth.zig");
+const synth = @import("synth");
 const bed = @import("bed.zig");
 
 const Mixer = @This();
@@ -19,8 +19,8 @@ const lowpass = 1 - @exp(-std.math.tau * lowpass_hz / @as(f32, synth.rate));
 const block = 256;
 const longest_echo_ms = 250;
 const echo_cap = synth.rate * longest_echo_ms / 1000;
-// samples the echo delay may move per block (a slight pitch bend, no clicks)
-const delay_glide = 4;
+// samples the echo delay may move per sample (a slight pitch bend, no clicks)
+const delay_glide: f32 = 4.0 / @as(f32, block);
 // seconds the other room values take to settle most of the way
 const room_glide_s = 1.0;
 
@@ -129,12 +129,13 @@ fn mix_block(self: *Mixer, out: []i16) void {
         const p = @as(f32, @floatFromInt(self.bed_pan[i])) / side;
         st.add(spec, beds[0..out.len], g, p);
     }
-    self.glide_room(frames);
+    const want = self.glide_room(frames);
     const r = self.room_now;
     for (0..frames) |k| {
         for (&self.lp, 0..) |*l, c| {
             l.* += lowpass * (@as(f32, @floatFromInt(dry[k * channels + c])) - l.*);
         }
+        self.delay += std.math.clamp(want - self.delay, -delay_glide, delay_glide);
         const delayed = self.echo_tap();
         self.echo_lp += r.damp * (delayed - self.echo_lp);
         const mid = (self.lp[0] + self.lp[1]) / 2;
@@ -158,16 +159,15 @@ fn echo_tap(self: *const Mixer) f32 {
     return self.echo[i] + (self.echo[j] - self.echo[i]) * frac;
 }
 
-fn glide_room(self: *Mixer, frames: usize) void {
+// glides the room values a block on, returns the delay the echo glides to
+fn glide_room(self: *Mixer, frames: usize) f32 {
     const to = self.room;
-    const ms = std.math.clamp(to.delay_ms, 1, longest_echo_ms - 1);
-    const want = ms * synth.rate / 1000;
-    self.delay += std.math.clamp(want - self.delay, -delay_glide, delay_glide);
     const k = 1 - @exp(-@as(f32, @floatFromInt(frames)) / (room_glide_s * synth.rate));
     const now = &self.room_now;
     now.feedback += (to.feedback - now.feedback) * k;
     now.wet += (to.wet - now.wet) * k;
     now.damp += (to.damp - now.damp) * k;
+    return std.math.clamp(to.delay_ms, 1, longest_echo_ms - 1) * synth.rate / 1000;
 }
 
 test "mix sums voices on both sides, clamps, and voices end" {
@@ -281,8 +281,28 @@ test "the room glides: the delay moves a few samples a block toward its target" 
     m.room = .{ .delay_ms = 200, .wet = 0.1 };
     var out: [block * channels]i16 = undefined;
     m.mix(&out);
-    try t.expectApproxEqAbs(before + delay_glide, m.delay, 1e-3);
+    try t.expectApproxEqAbs(before + delay_glide * block, m.delay, 1e-3);
     for (0..2000) |_| m.mix(&out);
     try t.expectApproxEqAbs(@as(f32, 200.0 * synth.rate / 1000), m.delay, 1e-3);
     try t.expectApproxEqAbs(@as(f32, 0.1), m.room_now.wet, 1e-3);
+}
+
+test "an echo tail stays click free while its delay glides, in tick sized pieces" {
+    const Meter = @import("meter.zig");
+    var tone: [synth.rate / 5]i16 = undefined;
+    for (&tone, 0..) |*s, i| {
+        const x: f32 = @as(f32, @floatFromInt(i)) / tone.len;
+        const hann = 0.5 - 0.5 * @cos(std.math.tau * x);
+        s.* = @intFromFloat(20000 * hann * @sin(std.math.tau * 50 * x / 5));
+    }
+    var m: Mixer = .{ .room = .{ .delay_ms = 10, .feedback = 0.6, .wet = 1, .damp = 1 } };
+    m.room_now = m.room;
+    m.play(&tone, full, 0, 0);
+    var meter: Meter = .init(synth.rate, channels);
+    var out: [533 * channels]i16 = undefined;
+    for (0..60) |_| {
+        m.mix(&out);
+        meter.add(&out);
+    }
+    try std.testing.expectEqual(@as(u64, 0), meter.result().clicks);
 }
