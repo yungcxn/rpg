@@ -1,0 +1,13 @@
+done:
+- the user downloaded into ~/ai (scripts /tmp/ai_get*.sh, curl blocked for the agent):
+  sd.cpp vulkan, flux.2 klein 4b q8 + qwen3 4b q4 encoder + vae, pixel lora; sa3.cpp
+  core + vulkan, stable audio 3 small sfx q8 (its t5gemma encoder still missing).
+- first klein run (512 px, 4 steps, ~15 s): a fine 512 px concept; a box downscale to
+  16x32 is mush (as the research said).
+- the gpu crashed (colors garbled) during that work; driver alive afterwards, i3 restart
+  and an xrandr gamma reset brought the colors back. Cause unknown.
+- agent/tools/ai.zig: every model run through it: cpu only (vulkan sees no driver,
+  checked), ram / cpu / time caps, refused beside the game, blender or a model; --gpu
+  only with the user's one shot ~/ai/GPU_OK.
+why:
+- the user's overhaul wish; the crash must not happen again.

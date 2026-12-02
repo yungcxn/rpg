@@ -15,6 +15,13 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   stab read (4 of 4), clean pixels go to the old (the lines), style split. Keep the
   lines, or drop them and keep only the afterimage? see: zig build run, sprint + attack
   (or a riposte); films /tmp/thrust_agent/{before,after}/*_film.png
+- taste ai concept (2026-12-02): local klein turnarounds of the player (red hooded cape,
+  dark leather jacket, satchel strap, radio on the belt, olive trousers) as a design for
+  the blender model; restyling our frames failed. Take a concept (which, or which parts),
+  or keep ours? see: /tmp/ai_pipe/concepts.png, sheet_route2.png (log 2026-12-02-22)
+- taste ai sound (2026-12-02): local stable audio 3 clips beside ours, gain matched;
+  listen in the order of the list. Per pair: ship (trimmed), layer under ours, or drop?
+  Does the realistic dry style fit at all? see: /tmp/ai_sound/wav/listen.txt
 - taste grazer robot (2026-11-30): shell, moss, legs, lamp eye moods. see: zig build run,
   the wrecks in the west
 - taste werewolf 3d (2026-11-30) against the approved 2026-11-29 front idle (that one had

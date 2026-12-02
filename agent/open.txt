@@ -5,9 +5,11 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   finite (zig comptime), raster and mixer are floats (tier 3), the bars and bag are in
   tests/verify.zig under fuzz. Next candidates arrive with save files, quests, crafting
   counts: model them in lean when they land
-- local ai models and open source generators for art and sound (the user 2026-12-02):
-  research of release grade candidates for the 3070 ti 8 GB, then a proposal (sizes,
-  licenses) and a blind test against the current pipeline on one creature
+- local ai (the user 2026-12-02, kb/art-tools.txt): images tested (frames no, concepts
+  as design reference: log 2026-12-02-22, the user picks); sound test of stable audio 3
+  small sfx done (log 2026-12-02-23): the user listens (ask.txt), then decides samples
+- dc offset in our sounds (sa3 test 2026-12-02): pickup -0.10, growl -0.05, clank -0.03,
+  creak and robot whine -0.02 (pulse duty?): a dc blocker in synth.render or the mixer
 - art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
 - player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso), the

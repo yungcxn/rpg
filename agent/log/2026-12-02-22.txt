@@ -1,0 +1,9 @@
+done:
+- ai restyle test (agent, cpu only through agent/tools/ai.zig, 11 klein images, gpu calm
+  at ~50 C): restyling our 16x32 frames fails (off grid pixels, poses ignored, faces and
+  legs lost); txt2img turnarounds work as a design reference (red hooded cape, leather
+  jacket, satchel strap, radio on the belt, olive trousers). kb/art-tools.txt.
+- results in /tmp/ai_pipe (report.txt, concepts.png, sheet_route1-3.png, how.txt).
+next:
+- the user picks: a concept's design (or parts) into agent/blender/player.py, or ours.
+- the sound test (stable audio 3 small sfx, cpu) against our synth.

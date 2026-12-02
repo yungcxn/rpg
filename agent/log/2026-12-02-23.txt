@@ -1,0 +1,9 @@
+done:
+- sound test (agent, cpu only through agent/tools/ai.zig, 19 stable audio 3 small sfx
+  runs, 3-4.5 s each): beds stream and forest wind steady, rain and cliff wind need a high
+  pass; crickets, sword swing and grass steps failed 3 of 3; clank, sand steps, servo,
+  creak, growl, pickup are candidates. Measured, not heard. kb/art-tools.txt.
+- found: dc offsets in our own sounds (pickup -0.10): open.txt.
+- results in /tmp/ai_sound (report.txt, wav/listen.txt, commands.txt).
+next:
+- the user listens; samples beside the synth only on the user's word.
