@@ -578,3 +578,44 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
         }
     }
 }
+
+const sheet_rows: u8 = @intCast(1536 / tile_px);
+
+// a frame shows art somewhere in its w x 2 tiles (sprites stand up to two tiles tall)
+fn check_strip(comptime path: []const u8, comptime s: Strip) void {
+    for (0..s.frames) |f| {
+        const dx: u8 = if (s.axis_y) 0 else f * s.w;
+        const dy: u8 = if (s.axis_y) f else 0;
+        const ty = s.ty + dy;
+        if (!block_drawn(s.tx + dx, ty, s.w, @min(2, sheet_rows - ty)))
+            @compileError(std.fmt.comptimePrint("{s}: frame {d} at {d},{d} is empty", .{
+                path, f, s.tx + dx, ty,
+            }));
+    }
+}
+
+fn check_catalog(comptime T: type, comptime path: []const u8) void {
+    inline for (comptime std.meta.declarations(T)) |name| {
+        const v = @field(T, name);
+        const V = @TypeOf(v);
+        const at = path ++ "." ++ name;
+        if (V == Strip) {
+            check_strip(at, v);
+        } else if (V == Strips) {
+            for (std.enums.values(Dir)) |d| check_strip(at ++ "." ++ @tagName(d), v.get(d));
+        } else if (V == std.enums.EnumArray(Arc, Strips)) {
+            for (std.enums.values(Arc)) |a| for (std.enums.values(Dir)) |d| {
+                check_strip(at ++ "." ++ @tagName(a) ++ "." ++ @tagName(d), v.get(a).get(d));
+            };
+        } else if (V == type and @typeInfo(v) == .@"struct" and v != Strip and v != Cell) {
+            check_catalog(v, at);
+        }
+    }
+}
+
+test "every strip the catalog names shows art on every frame" {
+    comptime {
+        @setEvalBranchQuota(4_000_000);
+        check_catalog(@This(), "art");
+    }
+}

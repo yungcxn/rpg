@@ -1,0 +1,13 @@
+done:
+- agent/blender/export.py: pose bone loc keys turned by the bone's rest orientation (they
+  were in the character's axes, so the root lift moved sideways): 36 player shots
+  re-rasterized, 27 blades regenerated (agent/art/blades/), sheet.png updated.
+- goldens: 12 frames changed (player frames; tick 0 start moves rain and the shadow edge
+  dither by a tick), looked at, blessed; second run green.
+- motion.txt flake: start race, not gpu sync (sync validation active, no messages). rpg
+  --paused, ctl --launch passes it; then the flake failed every run: the first standing
+  probe saw a small robot's walk cycle. Standing spot moved to 38,34, 4 of 4 green.
+- Base.zig validation messages print their id name; ctl counts SYNC-HAZARD as validation.
+- gate --gpu green (63.6 s build step, all seven live tests).
+why:
+- the live gate must be trusted without the user looking.

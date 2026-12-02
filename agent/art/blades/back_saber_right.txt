@@ -1,6 +1,6 @@
 # saber from back_right hand marks (`px bladespec`)
 size 48 48
-frame hand 28 30 ang 132 style saber
+frame hand 29 31 ang 132 style saber
 frame hand 27 29 ang -42 style saber smear 27 29 14 132 -43 5
 frame hand 27 29 ang -69 style saber
 frame hand 24 28 ang -97 style saber

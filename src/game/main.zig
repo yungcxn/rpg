@@ -27,9 +27,11 @@ const Options = struct {
     headless: bool = false,
     // `golden` writes the frame as the new golden image instead of checking it
     bless: bool = false,
+    // start paused: a control script begins at tick 0, not wherever its first line landed
+    paused: bool = false,
 };
 const usage = "usage: rpg [--ctl <socket path>] [--title <window title>] [--width <px>] " ++
-    "[--height <px>] [--record <scenario path>] [--headless] [--bless]";
+    "[--height <px>] [--record <scenario path>] [--headless] [--bless] [--paused]";
 const golden_dir = "tests/golden/img";
 // headless and idle: wait this long between looks at the control socket
 const idle_ms = 1;
@@ -184,7 +186,7 @@ pub fn main(init: std.process.Init) !void {
         f.close(init.io);
     };
     const blocks = world.terrain_blocks(&world.overworld, &block_buf);
-    var remote: control.Control = .{};
+    var remote: control.Control = .{ .paused = opts.paused };
     var reply_buf: [512]u8 = undefined;
     var last = renderer.seconds();
     var pending: f64 = 0;

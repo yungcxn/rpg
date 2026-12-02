@@ -2,24 +2,19 @@ debt: slow runtimes and shortcuts, one line each, updated in place. slow lines c
 agent/tools/gate.zig and the PostToolUse hook (budgets: agent/budgets.txt); a new one also
 gets a log entry. Fix or accept (the user) and delete the line.
 
-- slow zig build: 44.4s, budget 20s (2026-12-02); cold, after a src change
+- slow zig build: 45.4s, budget 20s (2026-12-02)
 - slow zig build check: 44.2s, budget 20s (2026-12-02); a second full compile of the game
-- golden.txt failed 4 frames once while it ran beside the build (2026-12-02, gate now
-  runs it after); green 3 of 3 alone since. Watch for a real flake.
+- golden.txt failed 4 frames once while it ran beside the build (2026-12-02); the gate
+  runs it after the build and scripts start paused at tick 0 now. Watch for a real flake.
 - .zig-cache grows without pruning: 22 GB cleared 2026-12-02 (disk at 88%); a cold
   gate then took 73 s for the build step. Clear it when the disk runs short.
-- flaky tests/live/motion.txt on the gpu (3 of ~10 runs 2026-11-29, 2 of 4 on 2026-12-02):
-  always the first standing flicker<0.01 at exactly 0.025; 7 of 7 clean headless. Two runs
-  with VK_KHRONOS_VALIDATION_VALIDATE_SYNC=true (layer on in debug; sync checks active
-  not confirmed): no messages, but no flake either: inconclusive. Next: confirm the
-  setting took (a known hazard, or vkconfig), loop until the flake shows under it
 - shortcut: the charge, the parry and casts hold their arc's wind up (Player.swing_phase),
   a parried robot its stagger frame; the swing arc's greatsword and saber overlays are px
   blade output with no hand pass
-- slow zig build install check test: 22.1s, budget 20s (2026-12-02)
+- slow zig build install check test: 63.6s, budget 20s (2026-12-02)
 - slow tests/explore.zig: 14.3s for 251k states, 217M transitions (2026-12-02); cached by
   zig until sim code changes; next: inputs per state that the logic reads
 - crew jobs cost ~0.02 usd minimum (startup context, 2026-12-02); --bare would cut it but
   skips CLAUDE.md and may skip the KALO rules: not used
-- slow zig build test: 64.3s, budget 20s (2026-12-02)
+- slow zig build test: 63.4s, budget 20s (2026-12-02)
 - slow zig run agent/tools/gate.zig: 77.6s, budget 60s (2026-12-02)

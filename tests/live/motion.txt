@@ -2,10 +2,11 @@
 # world spot; the camera's move is undone). the player and hud move with the screen, so a
 # little flicker remains from the hud while moving (measured 2026-11-28: walk 0.031, run
 # 0.054, evening walk 0.044; the player in the center box is not counted).
+# the standing spot keeps creatures out of view: a walk cycle brings pixels back too.
 # run: ctl --launch --float @tests/live/motion.txt
 pause
 clock 12
-tp 30 34
+tp 38 34
 step 2
 probe
 step 1

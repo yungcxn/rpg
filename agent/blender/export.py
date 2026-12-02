@@ -18,7 +18,7 @@
 #           the sides, an open shell like a cape); size: radii / half sizes (x, y, z); at: rest world
 #           position; shade: None or a rest world point: normals point away from it, so a
 #           whole mass (hair, cape) shades as one smooth shape (proxy normals)
-#   ACTIONS = {name: [(tick, {bone: (rx, ry, rz) deg | ("loc", x, y, z) |
+#   ACTIONS = {name: [(tick, {bone: (rx, ry, rz) deg | ("loc", x, y, z) (character axes) |
 #                                  ("scale", s)}), ...]}
 #   SHOTS = [(shot, action, facing, [ticks], hidden)]   facing: down up right left;
 #           hidden: part names to leave out, one list for all frames or a list per frame
@@ -130,7 +130,10 @@ def key_actions(ch, arm):
             for bone, value in pose.items():
                 pb = arm.pose.bones[bone]
                 if value[0] == "loc":
-                    pb.location = Vector(value[1:])
+                    # a pose location is in the bone's own axes; keys are in the
+                    # character's (z up), so turn them by the bone's rest orientation
+                    rest = pb.bone.matrix_local.to_3x3()
+                    pb.location = rest.inverted() @ Vector(value[1:])
                     pb.keyframe_insert("location", frame=tick)
                 elif value[0] == "scale":
                     pb.scale = Vector((value[1],) * 3)
