@@ -322,6 +322,26 @@ test "rake: three parallel marks, a white core in the middle, thin ends in the r
     try std.testing.expect(faded[33 * 40 + 4] != 0 and px[33 * 40 + 4] != 0);
 }
 
+// a hit glint where claws bite, the game's spark in the claw colors: a snow core, a pink
+// pixel each side, over what is there
+pub fn glint(g: Grid, at: [2]f64) void {
+    const c = [2]i32{ @intFromFloat(@floor(at[0])), @intFromFloat(@floor(at[1])) };
+    put(g, c, @backingInt(C.snow));
+    for ([4][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } }) |d| {
+        put(g, .{ c[0] + d[0], c[1] + d[1] }, @backingInt(C.pink));
+    }
+}
+
+test "glint: a snow core with four pink arms" {
+    var px: [5 * 5]u8 = @splat(0);
+    glint(.{ .w = 5, .h = 5, .px = &px }, .{ 2.5, 2.5 });
+    try std.testing.expectEqual(@as(u8, @backingInt(C.snow)), px[12]);
+    for ([_]usize{ 7, 11, 13, 17 }) |i| try std.testing.expectEqual(@backingInt(C.pink), px[i]);
+    var lit: usize = 0;
+    for (px) |p| lit += @intFromBool(p != 0);
+    try std.testing.expectEqual(@as(usize, 5), lit);
+}
+
 pub const Blade = struct {
     // the hand (grip end) in grid px, the blade's angle clockwise from the right, its length
     hand: [2]f64,

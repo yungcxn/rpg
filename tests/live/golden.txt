@@ -95,3 +95,15 @@ golden wolf
 tap attack
 step 6
 golden wolf_claws
+step 30
+# facing down: the paw out low beside the hip, the marks from it, the hit glint
+tap down
+step 20
+tap attack
+step 6
+golden wolf_claws_down
+step 30
+# the pounce facing down: its own two paw rake (agent/art/pounce_*.txt)
+tap heavy
+step 16
+golden wolf_pounce_down

@@ -427,11 +427,21 @@ pub fn strip(self: *const Player) art.Strip {
 
 // the wolf's attack body: claws, the pounce (heavy, charge, charged) or the howl
 fn wolf_attack(self: *const Player) art.Strips {
-    return switch (self.move) {
-        .heavy, .charge, .charged => art.wolf.pounce,
-        .howl => art.wolf.howl,
-        else => art.wolf.look.swing,
+    if (self.pouncing()) return art.wolf.pounce;
+    return if (self.move == .howl) art.wolf.howl else art.wolf.look.swing;
+}
+
+fn pouncing(self: *const Player) bool {
+    return self.wolf and switch (self.move) {
+        .heavy, .charge, .charged => true,
+        else => false,
     };
+}
+
+// top left tile of the overlay block the attack shows (the pounce rakes with both paws)
+pub fn blade_block(self: *const Player) [2]u8 {
+    if (self.pouncing()) return art.sword.pounce;
+    return art.sword.block(@backingInt(self.fighter()), self.arc());
 }
 
 // the blade is out (it hits) for the active ticks of a move that has one
@@ -674,6 +684,24 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
     try t.expectEqual(art.Arc.thrust, p.arc());
     p.wolf = true;
     try t.expectEqual(art.wolf.look.swing.get(.right), p.strip());
+}
+
+test "the wolf's overlays: claws for its claws and howl, a two paw rake for the pounce" {
+    const t = std.testing;
+    var p = Player.init(.{ 100, 100 });
+    p.mode = .attack;
+    p.wolf = true;
+    for ([_]Move{ .light1, .light2, .light3, .howl }) |m| {
+        p.move = m;
+        try t.expectEqual(art.sword.block(@backingInt(Weapon.wolf), .swing), p.blade_block());
+    }
+    for ([_]Move{ .heavy, .charge, .charged }) |m| {
+        p.move = m;
+        try t.expectEqual(art.sword.pounce, p.blade_block());
+    }
+    p.wolf = false;
+    p.move = .heavy;
+    try t.expectEqual(art.sword.block(@backingInt(p.weapon), .chop), p.blade_block());
 }
 
 // ticks until the player is free again (or `limit`), pressing nothing

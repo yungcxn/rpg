@@ -34,6 +34,8 @@ agent/blender/export.py, zig build px -- raster | rasterize | free | view | film
    block. Film before and after (keep a copy of assets/sheet.png), a taste line in ask.
 6. Weapons: the hand marks (# mark hand <frame> x y ang, overlay px) go into the blade
    specs (agent/art/<weapon>_<facing>.txt, five phases on body frames 0 1 1 2 3), then
-   px blade + px put at the tile in each spec's header.
+   px blade + px put at the tile in each spec's header. Claws: paw and shoulder marks
+   into px rakespec (the command heads each agent/art/claws_*.txt, pounce_*.txt), then
+   px blade + px put the same way (kb/3d-pixel.txt wolf claws).
 7. Check: px film and px grade on the strips, the gates, the live tests, a fresh critic
    on the films (playbooks/art.txt step 4), then the user.

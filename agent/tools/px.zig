@@ -47,7 +47,19 @@
 //                                    has no blade; `rake <cx> <cy> <r> <from> <to> <thick>
 //                                    <gap> <stagger> <glyphs> [erode]`: three claw marks
 //                                    (`draw.rake`, the wolf's claws; erode: the share gone
-//                                    from each mark's tail, for the fading frame)
+//                                    from each mark's tail, for the fading frame); `glint
+//                                    <x> <y>`: a hit glint (`draw.glint`), after the rakes
+//   rakespec <file.tri> <shot> <len> <radius> [toward|along <deg>] <paw>...
+//                                    print a claws spec (see `blade`) from a shot's paw and
+//                                    shoulder marks (`paw`, `paw_l`: `shoulder`,
+//                                    `shoulder_l`): per paw three marks `len` px long, the
+//                                    head at the claw tips on body frame 1, the arc turning
+//                                    about the shoulder as the paw goes on to frame 2,
+//                                    flattened to `radius`; a glint at contact; toward:
+//                                    a lunge, from the claw tips toward <deg> (the
+//                                    target; for a paw left of the middle, mirrored for
+//                                    one right of it), bowed toward the middle; along:
+//                                    straight, ending at the claw tips
 //   pose <bvh> info | pose <bvh> strokes [min] | pose <bvh> <down|up|right|left> <from>
 //        <to> <count> [inplace] | pose <bvh> <facing> keys <f1,f2,..> [inplace]
 //                                    mocap pose guides (`bvh.zig`): `count` frames from
@@ -847,6 +859,8 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
                     .stagger = v[7],
                     .bands = colors,
                 });
+            } else if (std.mem.eql(u8, key, "glint")) {
+                draw.glint(g, .{ try float(it.next()), try float(it.next()) });
             } else if (std.mem.eql(u8, key, "ang")) {
                 b.deg = try float(it.next());
             } else if (std.mem.eql(u8, key, "style")) {
@@ -1101,6 +1115,139 @@ fn blade_spec(out: *std.Io.Writer, hands: [4]raster.Mark, w: BladeWeapon) !void 
         }
         try out.writeByte('\n');
     }
+}
+
+// claw rakes driven by the paws (`rakespec`): the marks' head at the claw tips, the
+// middle mark on the tip's path, which turns about the shoulder the way the paw goes on
+// to the next frame, flattened to `radius`; the strike frame shows the leading share
+const rake_thick = 4;
+const rake_gap = 5;
+const rake_stagger = 2;
+const rake_claw_px = 2;
+const rake_strike_share = 0.55;
+const glint_ahead_px = 2;
+
+// overlay px: the wrist and the hand's angle at contact, the wrist a frame later, the
+// shoulder at contact
+const Paw = struct { wrist: [2]f32, ang: f32, next: [2]f32, shoulder: [2]f32 };
+// a lunge's strike shows the share at the paw (the marks grow out of it), a swipe's the
+// share at the head (the paw drags them)
+const RakeArc = struct {
+    c: [2]f32,
+    radius: f32,
+    from: f32,
+    to: f32,
+    glint: [2]f32,
+    lunge: bool = false,
+};
+
+fn paw_rake(p: Paw, len: f32, r: f32) RakeArc {
+    const deg = 180.0 / std.math.pi;
+    const u = unit(p.ang);
+    const tip = [2]f32{ p.wrist[0] + u[0] * rake_claw_px, p.wrist[1] + u[1] * rake_claw_px };
+    const out = [2]f32{ tip[0] - p.shoulder[0], tip[1] - p.shoulder[1] };
+    const l = @sqrt(out[0] * out[0] + out[1] * out[1]);
+    const n = [2]f32{ out[0] / l, out[1] / l };
+    const d = [2]f32{ p.next[0] - p.wrist[0], p.next[1] - p.wrist[1] };
+    const spin: f32 = if (n[0] * d[1] - n[1] * d[0] < 0) -1 else 1;
+    const rim = r + rake_gap + rake_thick / 2.0;
+    const to = std.math.atan2(n[1], n[0]) * deg + spin * rake_stagger / r * deg;
+    const ahead = [2]f32{ -n[1] * spin, n[0] * spin };
+    return .{
+        .c = .{ tip[0] - n[0] * r, tip[1] - n[1] * r },
+        .radius = rim,
+        .from = to - spin * len / rim * deg,
+        .to = to,
+        .glint = .{ tip[0] + ahead[0] * glint_ahead_px, tip[1] + ahead[1] * glint_ahead_px },
+    };
+}
+
+// a straight rake toward `deg_to`: a lunge's runs from the claw tips `len` px on (the
+// marks reach the target), otherwise it ends at them (the paw came that way); bowed
+// toward the body's middle `mid_x` so a pair of paws mirrors
+fn paw_line(p: Paw, deg_to: f32, lunge: bool, len: f32, r: f32, mid_x: f32) RakeArc {
+    const deg = 180.0 / std.math.pi;
+    const a = unit(p.ang);
+    const tip = [2]f32{ p.wrist[0] + a[0] * rake_claw_px, p.wrist[1] + a[1] * rake_claw_px };
+    const u = unit(deg_to);
+    const back: f32 = if (lunge) 0 else len;
+    const tail = [2]f32{ tip[0] - u[0] * back, tip[1] - u[1] * back };
+    const head = [2]f32{ tail[0] + u[0] * len, tail[1] + u[1] * len };
+    const side: f32 = if ((mid_x - tip[0]) * -u[1] >= 0) 1 else -1;
+    const off = @sqrt(@max(r * r - len * len / 4, 0));
+    const c = [2]f32{
+        (tail[0] + head[0]) / 2 - u[1] * side * off,
+        (tail[1] + head[1]) / 2 + u[0] * side * off,
+    };
+    const from = std.math.atan2(tail[1] - c[1], tail[0] - c[0]) * deg;
+    const to = from + turn(from, std.math.atan2(head[1] - c[1], head[0] - c[0]) * deg);
+    return .{
+        .c = c,
+        .radius = r + rake_gap + rake_thick / 2.0,
+        .from = from,
+        .to = to,
+        .glint = .{ tip[0] + u[0] * glint_ahead_px, tip[1] + u[1] * glint_ahead_px },
+        .lunge = lunge,
+    };
+}
+
+test "rakespec toward: from the claw tips to the target, bowed toward the middle" {
+    const p: Paw = .{ .wrist = .{ 10, 20 }, .ang = 90, .next = .{ 0, 0 }, .shoulder = .{ 0, 0 } };
+    const a = paw_line(p, 90, true, 12, 20, 24);
+    try std.testing.expect(a.c[0] > 10 and a.to < a.from);
+    try std.testing.expectApproxEqAbs(@as(f32, 10), a.glint[0], 1e-4);
+    try std.testing.expectApproxEqAbs(@as(f32, 24), a.glint[1], 1e-4);
+}
+
+// a mark in overlay px (`dx` from the body's left, `overlay_y` from its top)
+fn overlay_mark(ms: []const raster.Mark, key: []const u8, dx: f32) !raster.Mark {
+    for (ms) |m| if (std.mem.eql(u8, m.key, key))
+        return .{ .key = key, .x = m.x + dx, .y = m.y + overlay_y, .ang = m.ang };
+    return error.NoMark;
+}
+
+fn print_rake(out: *std.Io.Writer, a: RakeArc, from: f32, thick: u32, tail: []const u8) !void {
+    try out.print(" rake {d:.1} {d:.1} {d:.1} {d:.0} {d:.0} {d} {d} {d} {s}", .{
+        a.c[0], a.c[1], a.radius, from, a.to, thick, rake_gap, rake_stagger, tail,
+    });
+}
+
+fn print_strike(out: *std.Io.Writer, a: RakeArc, from: f32, to: f32) !void {
+    var part = a;
+    part.to = to;
+    try print_rake(out, part, from, 3, "iWWi");
+}
+
+// five overlay frames: empty wind up, the strike, contact with a glint, the fade, empty
+fn rake_spec(out: *std.Io.Writer, arcs: []const RakeArc) !void {
+    try out.writeAll("frame\nframe");
+    for (arcs) |a| {
+        const part = (a.to - a.from) * rake_strike_share;
+        if (a.lunge) try print_strike(out, a, a.from, a.from + part) else {
+            try print_strike(out, a, a.to - part, a.to);
+        }
+    }
+    try out.writeAll("\nframe");
+    for (arcs) |a| try print_rake(out, a, a.from, rake_thick, "iWWi");
+    for (arcs) |a| try out.print(" glint {d:.1} {d:.1}", .{ a.glint[0], a.glint[1] });
+    try out.writeAll("\nframe");
+    for (arcs) |a| try print_rake(out, a, a.from, 3, "ii 0.5");
+    try out.writeAll("\nframe\n");
+}
+
+test "rakespec: the head at the claw tips, the tail back along the swing" {
+    const a = paw_rake(.{
+        .wrist = .{ 10, 0 },
+        .ang = 0,
+        .next = .{ 10, 5 },
+        .shoulder = .{ 0, 0 },
+    }, 20, 20);
+    // the tip at 12,0 moves down (clockwise): the tail lies above, the glint just below
+    try std.testing.expectApproxEqAbs(@as(f32, -8), a.c[0], 1e-4);
+    try std.testing.expect(a.to > 0 and a.from < 0);
+    const span: f32 = 20.0 / 27.0 * 180.0 / std.math.pi;
+    try std.testing.expectApproxEqAbs(span, a.to - a.from, 1e-3);
+    try std.testing.expectEqual([2]f32{ 12, 2 }, a.glint);
 }
 
 test "bladespec: a stab streaks its extension, holds its angle, stays in the overlay" {
@@ -1401,6 +1548,39 @@ pub fn main(init: std.process.Init) !void {
             @tagName(weapon), a[1],
         });
         try blade_spec(out, hands, weapon);
+    } else if (std.mem.eql(u8, cmd, "rakespec")) {
+        if (a.len < 5) return usage(out);
+        const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
+        const shot = try raster.parse(arena, text, a[1]);
+        if (shot.marks.len < 3) return error.NeedThreeFrames;
+        const len: f32 = @floatCast(try float(a[2]));
+        const flat: f32 = @floatCast(try float(a[3]));
+        const lunge = a.len > 6 and std.mem.eql(u8, a[4], "toward");
+        const line = lunge or (a.len > 6 and std.mem.eql(u8, a[4], "along"));
+        const target: f32 = if (line) @floatCast(try float(a[5])) else 0;
+        const paws = a[if (line) 6 else 4..];
+        // marks are in body px: the body sits centered in the overlay, overlay_y down
+        const ox: f32 = @floatFromInt((overlay_px - shot.w) / 2);
+        const arcs = try arena.alloc(RakeArc, paws.len);
+        for (paws, arcs) |paw, *arc| {
+            if (!std.mem.startsWith(u8, paw, "paw")) return usage(out);
+            const shoulder = try std.mem.concat(arena, u8, &.{ "shoulder", paw[3..] });
+            const w = try overlay_mark(shot.marks[1], paw, ox);
+            const n = try overlay_mark(shot.marks[2], paw, ox);
+            const s = try overlay_mark(shot.marks[1], shoulder, ox);
+            const p: Paw = .{
+                .wrist = .{ w.x, w.y },
+                .ang = w.ang,
+                .next = .{ n.x, n.y },
+                .shoulder = .{ s.x, s.y },
+            };
+            const mid: f32 = overlay_px / 2;
+            // the angle is for a paw left of the middle, mirrored for one right of it
+            const aim = if (w.x > mid) 180 - target else target;
+            arc.* = if (line) paw_line(p, aim, lunge, len, flat, mid) else paw_rake(p, len, flat);
+        }
+        try out.print("# claw rakes from {s} paw marks (`px rakespec`)\nsize 48 48\n", .{a[1]});
+        try rake_spec(out, arcs);
     } else if (std.mem.eql(u8, cmd, "rasterize")) {
         if (a.len != 2) return usage(out);
         const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);

@@ -15,3 +15,12 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   tune (paw pose, marks from the paw, pounce marks, hit flash)
 2026-12-02 no werewolf colors, in game: way too colored, the colors should stay accents
   (muted base, red / purple / pink only as accents)
+2026-12-02 no wolf claw swipe tuned (paw out, marks from the paw), review 2026-12-02-review:
+  before (the old swipe stays)
+2026-12-02 yes wolf pounce, both paws rake, review 2026-12-02-review
+2026-12-02 yes umber wolf (dark brown-black fur, color as accents), review 2026-12-02-review:
+  i want your umber wolf its really nice
+2026-12-02 no player chop from mocap (low settle), review 2026-12-02-review: before; i want
+  the sprite not to be bugged out on the right, the outlines are missing
+2026-12-02 no thrust draw back candidate, review 2026-12-02-review: before
+2026-12-02 no sprites cut by their cell: the outlines are often times bugged out

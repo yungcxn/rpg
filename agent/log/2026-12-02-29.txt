@@ -1,2 +1,22 @@
-done:
-- noted as debt: slow zig build test: 99.0s, budget 20s (2026-12-02)
+done: wolf claws tuned (the user: keep and tune). wolf.py: claws_front action for down and
+  up (the swing in the picture plane, the paw out low beside the hip, the other arm
+  tucked), the side claws cocked far back and out in front of the snout, the pounce leap
+  with both arms wide; MARKS shoulder, shoulder_l; a palette switch (WOLF_PALETTE, roles
+  fur ruff tip paw brown). px rakespec (marks from the paw and shoulder marks: trail,
+  toward, along), blade key glint (draw.glint). agent/art/claws_*.txt and new
+  pounce_*.txt from it. The pounce's own overlay block 74,46 (art.sword.pounce,
+  Player.blade_block, scene uses it). Sheet: claws body cells all facings, the pounce
+  leap cells, the claws block and the pounce block. Goldens: wolf_claws reblessed, new
+  wolf_claws_down and wolf_pounce_down; every capture's asset hash moved (images same).
+  Three muted palettes (umber, slate, ink: raster.zig materials) rendered as stills, not
+  applied. Review page ~/Documents/rpg-review/2026-12-02-claws (5 questions).
+  Critics (sonnet crew, 4 claws passes with order swapped over two rounds, 4 palette
+  passes shuffled): new over old in every claws pass, all below release; palettes: the
+  current last every time, umber 1st or 2nd, ink and slate split.
+why: from the front a forward swing foreshortens, so the front and back swing is its own
+  action in the picture plane. The marks follow the shoulder arc at the paw but flattened
+  (radius 22): the real arm radius curls three marks into hooks. The pounce from the
+  front has its paws below the shoulders, where the shoulder tangent is horizontal (the
+  marks fanned out sideways): the line modes set the direction. Only the leap of the
+  pounce is new: the sheet's other wolf cells no longer match a fresh raster (older
+  export), keeping them keeps the user's look.

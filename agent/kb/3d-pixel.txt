@@ -72,15 +72,40 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   (x 29) so the blade shows beside the head, not behind it. Blade angle keys from the
   front / back act oddly (the blade bone points into the screen): tune rx and ry by
   printing hand marks (px raster ... | grep mark), a few tries each.
-- wolf claws (2026-12-02): the overlay block 20,46 comes from px blade specs without a hand
-  (agent/art/claws_<facing>.txt, rake: draw.rake, three equal length tapered marks on
-  an arc, pink rim, white core, pink thin ends, a stagger along the path). Paws: wolf.py
-  MARKS paw (hand.R) and paw_l; the wolf body sits at overlay +8,8, px raster prints
-  marks at body +16, so subtract 8 in x. Frame 0 stays empty (the howl and the charge
-  show it), frame 4 too. Critics: concentric equal angle arcs read as a sound wave, equal
-  length marks with a stagger read as claws; marks over the face and marks clipped at
-  the overlay edge were the worst reads; a two color fade (pink, purple) grades as specks.
-  Up draws behind the body, so the marks go beside the head (upper left).
+- wolf claws (2026-12-02, tuned in log 2026-12-02-29): claws block 20,46 and the pounce's
+  own block 74,46 (Player.blade_block: heavy, charge, charged), rows right +0, down +3,
+  up +6, frames 0 and 4 empty (the howl and the charge show 0). Specs come from the paws:
+  zig build px -- rakespec /tmp/wolf.tri <shot> <len> <radius> [toward|along <deg>] paw
+  [paw_l] (the exact line heads each agent/art/<claws|pounce>_<facing>.txt), then px
+  blade, px put. wolf.py MARKS paw, paw_l, shoulder, shoulder_l; marks are body px, the
+  overlay adds ((48 - cell w) / 2, 8). Default mode: the head at the claw tips, the tail
+  back along the swing about the shoulder (the spin from the paw's next frame), flattened
+  to a radius (22 for claws; the true shoulder radius curls); toward: a lunge from the
+  tips to the target; along: straight into the tips; both mirror the angle for a paw
+  right of the middle. draw.rake as before (three equal marks, stagger, erode: equal
+  angle arcs read as a sound wave, vertical parallel marks as bars, a diverging pair as
+  wings or a crown), draw.glint at contact (snow core, four pink px). Poses: from the
+  front and back a forward swing foreshortens over the chest, so down and up use
+  claws_front (the swing in the picture plane: cocked high out to the side, down to a
+  long arm with the paw low beside the hip, the other arm tucked or it reads as the
+  swiping one); right keeps a forward swing (cocked far back, out in front of the
+  snout). upperarm.R (euler XYZ): rz + abducts (screen left facing down), rx - swings
+  forward; near rx -110 the rz sign flips (the paws cross in), so the pounce spreads
+  with rz - on R. Actions sharing a tick base overwrite each other's keys. Critics (4
+  passes, 2 rounds): new over old every pass; left: from the side the pounce's two paws
+  make one column, its up marks are small side ticks, its down contact can read as a
+  burst, the glint is hard to see; all say below release.
+- wolf sheet cells are not reproducible (2026-12-02): only the claws shots match a fresh
+  raster of wolf.py; idle, lope, pounce, howl, dash, hurt and the morph differ (an older
+  export or raster). Rasterize single shots and keep the rest (the pounce keeps its old
+  crouch and landing, only the leap is new).
+- wolf palettes (2026-12-02, the user: too colored, colors as accents): WOLF_PALETTE=
+  umber|slate|ink on the blender export (wolf.py PALETTES by role: fur, ruff, tip, paw,
+  brown; raster.zig wolf_<role>_<name>), unset is the sheet's current colors. The pick
+  is one re-export and a rasterize of every wolf shot (all cells change, see above).
+  Critics: the current always last, umber 1st or 2nd in all 4 passes, no clear winner;
+  they ask for one lighter fur step and spikier purple tips (the broad purple mane
+  wings the user liked shrink to tips).
 - mocap on the player (2026-12-02, kb/mocap.txt): sub pixel body motion (hips turns,
   small sinks) disappears at 16x32; root moves of a pixel and blade angles carry. The
   hold shading makes a frame depend on the one before: changing frame 0 changes the

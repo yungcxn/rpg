@@ -89,8 +89,8 @@ art.wolf.look.hurt_flash.right 100
 art.wolf.look.hurt_flash.left 100
 art.wolf.pounce.down 94
 art.wolf.pounce.up 94
-art.wolf.pounce.right 96
-art.wolf.pounce.left 96
+art.wolf.pounce.right 100
+art.wolf.pounce.left 100
 art.wolf.howl.down 90
 art.wolf.howl.up 96
 art.wolf.howl.right 100

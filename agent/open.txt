@@ -21,19 +21,14 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   critics call noisy at 1x on the saber and the down facing (kb/3d-pixel.txt stabs),
   the up facing hides the hand, swing_down's contact frame jumps from the slash
   (kb/3d-pixel.txt, 2026-12-02)
-- werewolf colors (the user 2026-12-02, taste.txt): too colored, colors only as accents:
-  3 muted palette variants on the claws review page, the user picks, then one re-export.
-- wolf claws: keep and tune (the user 2026-12-02, taste.txt). Log 2026-12-02-25: redrawn
-  from rake specs, the last critic pair
-  picks them over the old in every line but body fit (tie), all say below release: the
-  marks are placed, not paw driven (the claws pose shows no clear swiping paw from the
-  front: a pose with the paw out would let the marks start at it), the pounce shares
-  the block (small marks at the snout; its own block or a two paw rake), no hit accent
-- player actions from mocap (log 2026-12-02-28, kb/mocap.txt): chop applied (weight
-  shift, low settle), thrust draw back and hips turns too small to read at 1x (dropped,
-  candidate kept); the user picks on ~/Documents/rpg-review/2026-12-02-attacks/. Next: a
-  visible draw back needs more than the body (frame 0 blade angle or overlay); the chop
-  follow through clips the hair at the 16 px cell (old and new)
+- sprites cut by their cell (the user 2026-12-02: "the outlines are often times bugged
+  out"): tests/grades.zig clip ratchet, 39 strips in tests/golden/clipped.txt (player
+  roll, swing, chop, thrust; wolf idle up, move, swing, pounce, howl; robot walk): fix
+  in the pipeline (wider or taller cells where a pose leaves the cell), the list to 0
+- wolf (the user 2026-12-02, taste.txt): the old claw swipe back, the new pounce stays,
+  the umber palette for every wolf shot (re-render all, drop slate and ink)
+- player chop and thrust: back to the old ones (taste.txt 2026-12-02); mocap guides stay
+  in kb/mocap.txt
 - run strip for the player (the user 2026-12-02, kb/design.txt): 6 frames at 5 ticks per
   facing from the 09_01 guide (lean, long stride, a bob in the air), new sheet cells
 - bed balance (kb/testing.txt, log 2026-12-02-24): night rain -23.9 lufs, 6 lu over every
