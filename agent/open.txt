@@ -4,9 +4,7 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
 - lean next (verify.txt tier 2): integer logic with unbounded inputs: the sheet packing
   (px free / grow: no overlap), the raster coverage rule (agent/tools/raster.zig), the
   mixer voice clipping bound (fixed point parts)
-- explorer next: robots (tests/explore.zig pattern), Game level stamina / mana bars
-- finish the fuzz + invariants work in the tree (sim.zig, tests/root.zig, tests/verify.zig,
-  tools/png.zig): gates green 2026-12-02, no log entry yet; std.testing.fuzz runs
+- explorer next: Game level stamina / mana / wolf gauge bars, items and the bag
 - art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
 - player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso), down
@@ -14,8 +12,6 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   under the cell bottom, the roll ball pillow shades
 - the claw streaks (sheet 20,46) were drawn for the old wolf claws: redraw for the 3d wolf
 - px pose on a real cmu bvh file (kb/mocap.txt)
-- gpu live gates unchecked since 2026-12-01 (nvidia irq hang): rerun the seven with --float
-  after a reboot
 - test setup from kb/testing.txt: sound lufs per place, click / pop and goertzel pitch
   checks; fuzz targets and wider invariants (robots, stats, items, sound count); sync
   validation run; sheet lint and a grade ratchet; frame capture replay

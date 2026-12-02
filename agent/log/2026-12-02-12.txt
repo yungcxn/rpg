@@ -1,0 +1,2 @@
+done:
+- noted as debt: slow grep -n -i: 51.9s, budget 30s (2026-12-02)

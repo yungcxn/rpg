@@ -121,6 +121,8 @@ fn fail(comptime what: []const u8, p: Player, in: Player.Input, n: Player) Fail 
 fn checkStep(p: Player, in: Player.Input, n: Player) Fail!void {
     if (n.started == null and n.spend != 0) return fail("spend without a start", p, in, n);
     if (n.spend < 0) return fail("negative spend", p, in, n);
+    // nothing costs stamina on an empty bar, a charge let go included
+    if (in.tired and n.spend > 0) return fail("stamina spent on an empty bar", p, in, n);
     if (n.buffered != .none and n.buffer_age > combat.buffer_ticks)
         return fail("a press older than the buffer waits", p, in, n);
     if (n.mode == .attack) {
@@ -214,4 +216,108 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     }
     std.debug.print("player logic: {d} states, {d} transitions\n", .{ seen.count(), steps });
     try std.testing.expect(seen.count() > 1000);
+}
+
+// robots (src/game/robots.zig): the logic state is state, timer, hp; position and aim only
+// move the body. The player stands in one distance band per tick, the game's events follow
+// with its own guards: a hit on a living robot (damage 0 for a howl, up to the most a move
+// deals), parried or landed only on a lunging one.
+const robots = sim.robots;
+const robot_home = [2]f32{ 40 * 16, 30 * 16 };
+// near (lunge range), between lunge and spot, spotted, past give up, past reset
+const bands = [_]f32{ 10, 50, 100, 200, 400 };
+const RobotEvent = enum { none, hit, parried, landed };
+const robot_busy_max = 400;
+
+const RobotKey = struct { state: robots.State, timer: u16, hp: u8 };
+
+fn robotKey(r: *const robots.Robots) RobotKey {
+    return .{ .state = r.state[0], .timer = r.timer[0], .hp = r.hp[0] };
+}
+
+fn robotStep(r: robots.Robots, band: f32, ev: RobotEvent, damage: u8) robots.Robots {
+    var n = r;
+    n.pos[0] = robot_home;
+    const mid = n.middle(0);
+    const target = [2]f32{ mid[0] + band, mid[1] };
+    _ = n.update(0, target, 0, &empty);
+    switch (ev) {
+        .none => {},
+        .hit => if (n.alive(0)) {
+            _ = n.hit(0, .{ mid[0] - 30, mid[1] }, damage);
+        },
+        .parried => if (n.lunging(0)) n.parried(0, target),
+        .landed => if (n.lunging(0)) n.landed(0),
+    }
+    return n;
+}
+
+fn robotFail(
+    comptime what: []const u8,
+    a: RobotKey,
+    band: f32,
+    ev: RobotEvent,
+    b: RobotKey,
+) Fail {
+    const fmt = "robot invariant: " ++ what ++ "\n  from {any}\n  band {d} event {s}\n  to {any}\n";
+    std.debug.print(fmt, .{ a, band, @tagName(ev), b });
+    return error.Invariant;
+}
+
+fn checkRobotStep(a: RobotKey, band: f32, ev: RobotEvent, b: RobotKey) Fail!void {
+    if (b.hp > robots.max_hp) return robotFail("hp over max", a, band, ev, b);
+    if ((b.state == .down) != (b.hp == 0)) return robotFail("down and hp disagree", a, band, ev, b);
+    if (b.timer > robots.open_ticks)
+        return robotFail("a timer past the longest wait", a, band, ev, b);
+    // the telegraph: a wind up starts full, a lunge comes only out of a finished wind up
+    if (b.state == .windup and a.state != .windup and b.timer != robots.windup_ticks)
+        return robotFail("a wind up cut short at its start", a, band, ev, b);
+    if (b.state == .lunge and a.state != .lunge and !(a.state == .windup and a.timer <= 1))
+        return robotFail("a lunge without its full telegraph", a, band, ev, b);
+    // after a lunge the robot stands open to a counter (recover, open or stagger)
+    if (a.state == .lunge and b.state != .lunge and b.state != .recover and b.state != .open and
+        b.state != .stagger and b.state != .down and b.state != .patrol)
+        return robotFail("a lunge not followed by an opening", a, band, ev, b);
+}
+
+// with the player past give up, every robot calms down: patrol, or down for good
+fn checkRobotCalms(r: robots.Robots) Fail!void {
+    var n = r;
+    for (0..robot_busy_max) |_| {
+        if (n.state[0] == .patrol or n.state[0] == .down) return;
+        n = robotStep(n, bands[3], .none, 0);
+    }
+    const what = "never calms with the player away";
+    return robotFail(what, robotKey(&r), bands[3], .none, robotKey(&n));
+}
+
+test "robot logic: every reachable state keeps the telegraph, the opening, and calms down" {
+    const gpa = std.testing.allocator;
+    var seen: std.AutoHashMapUnmanaged(RobotKey, void) = .empty;
+    defer seen.deinit(gpa);
+    var queue: std.ArrayList(robots.Robots) = .empty;
+    defer queue.deinit(gpa);
+    const start = robots.Robots.init(&.{robot_home});
+    try seen.put(gpa, robotKey(&start), {});
+    try queue.append(gpa, start);
+    var head: usize = 0;
+    while (head < queue.items.len) : (head += 1) {
+        const r = queue.items[head];
+        try checkRobotCalms(r);
+        for (bands) |band| for (std.enums.values(RobotEvent)) |ev| {
+            const damages: []const u8 = if (ev == .hit) &.{ 0, 1, 2, 3, 4 } else &.{0};
+            for (damages) |d| {
+                const n = robotStep(r, band, ev, d);
+                try checkRobotStep(robotKey(&r), band, ev, robotKey(&n));
+                const gop = try seen.getOrPut(gpa, robotKey(&n));
+                if (!gop.found_existing) try queue.append(gpa, n);
+            }
+        };
+    }
+    std.debug.print("robot logic: {d} states\n", .{seen.count()});
+    // every state of the machine is reached: the bands and events cover it
+    var states: std.EnumSet(robots.State) = .empty;
+    var it = seen.keyIterator();
+    while (it.next()) |k| states.insert(k.state);
+    try std.testing.expectEqual(std.enums.values(robots.State).len, states.count());
 }

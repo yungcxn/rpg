@@ -86,6 +86,9 @@ play:
   committed; hits the dummy once a swing, cuts bushes, breaks pots. stamina 100: swing 20,
   roll 25, back after 40 ticks at 1.2 a tick; an empty bar starts nothing (a huff). roll
   i-frames ticks 3-19 of 27. a hit holds the world 3 ticks and shakes the view 1 px for 6.
+- a charge let go on an empty bar comes out as the light it started from (2026-12-02,
+  the agent's pick taken with "proceed"; found by tests/explore.zig: the upgrade ignored
+  the empty bar, so the heavy or charged hit came free).
 - move, run, roll; E interacts (talk, read, open, pick up, lift and throw), Q switches the
   held key item, I opens the bag (E eats there).
 - health 3 hearts in halves; hazards hurt with knockback and a short blink; 0 hearts
