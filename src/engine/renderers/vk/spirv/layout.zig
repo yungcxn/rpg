@@ -4,6 +4,19 @@ pub const tile_px = 16;
 pub const max_sprites = 4096;
 pub const max_lights = 32;
 
+// the palette's size (src/game/palette.zig) and its index type
+pub const colors: u32 = 32;
+pub const index_bits: u16 = 5;
+pub const Index = @Int(.unsigned, index_bits);
+// palette indices that glow in glowing cells (bit i = index i)
+pub const GlowMask = @Int(.unsigned, colors);
+// a sheet pixel takes `index_bits` of its u32 texel: 6 pixels a texel (30 bits used); a
+// pixel never straddles two texels
+pub const sheet_bits = index_bits;
+pub const sheet_px_per_texel = 32 / sheet_bits;
+// light level (luma, capped at 1) under each of which a pixel steps one more down its ramp
+pub const ramp_levels = [_]f32{ 0.75, 0.45, 0.22 };
+
 pub const binding_sheet = 0;
 pub const binding_map = 1;
 pub const binding_sprites = 2;
@@ -113,28 +126,26 @@ pub const Light = extern struct {
     pad_c: f32 = 0,
 };
 
-// each palette index's warm counterpart, 4 bits each, index i in word i / 8 (16 bytes, so
-// std140 lays it out like the cpu)
-pub const Warm = extern struct {
-    lo: u32 = 0,
-    hi: u32 = 0,
-    // plain fields: an array member would need 16 byte alignment in a uniform block
-    pad_a: u32 = 0,
-    pad_b: u32 = 0,
-
-    pub fn of(table: *const [16]u4) Warm {
-        var w: Warm = .{};
-        for (table, 0..) |v, i| {
-            const word = @as(u32, v) << @intCast(i % 8 * 4);
-            if (i < 8) w.lo |= word else w.hi |= word;
-        }
-        return w;
-    }
+// the palette for the shaders, two colors in one 16 byte std140 array slot: per color its
+// word (0xRRGGBB, its darker ramp neighbour at `down_shift`, `glows_bit` set when it glows
+// in glowing cells) and its warm counterpart. light only steps colors down their ramps, so
+// the lighter neighbour stays on the cpu
+pub const Pair = extern struct {
+    a: u32,
+    a_warm: u32,
+    b: u32,
+    b_warm: u32,
 };
+pub const down_shift = 24;
+pub const glows_bit = 29;
+
+pub fn color_word(rgb: u32, down: u32, glows: bool) u32 {
+    return rgb & 0xffffff | down << down_shift | @as(u32, @intFromBool(glows)) << glows_bit;
+}
 
 pub const Lights = extern struct {
     items: [max_lights]Light,
-    warm: Warm,
+    palette: [colors / 2]Pair,
 };
 
 // an impact frame: the whole frame in ink and snow (a big hit's flash)
@@ -143,29 +154,27 @@ pub const flag_no_shadows: u32 = 2;
 pub const flag_no_normals: u32 = 4;
 pub const flag_no_clouds: u32 = 8;
 pub const flag_no_wind: u32 = 16;
-// bits 8..11 of `Push.flags`: the palette index shown where nothing is drawn
-pub const clear_shift = 8;
+// bits 16..20 of `Push.flags`: the palette index shown where nothing is drawn
+pub const clear_shift = 16;
+pub const clear_mask = (1 << index_bits) - 1;
 // bits 5..7: wind strength over the usual, 0..7 = 1x..2x gusts
 pub const gust_shift = 5;
 pub const gust_levels = 7;
 // bits 12..15: fog, 0..15 = none..thick
 pub const fog_shift = 12;
 pub const fog_levels = 15;
-// bits 16..31 of `Push.flags`: palette indices that glow in glowing cells
-pub const glow_mask_shift = 16;
 
-// a palette entry's ramp neighbours live in its unused top byte: down << 24 | up << 28
-pub const Ramp = packed struct(u8) {
-    down: u4,
-    up: u4,
+// a palette index's darker and lighter neighbour
+pub const Ramp = packed struct(u16) {
+    down: Index,
+    up: Index,
+    _: @Int(.unsigned, 16 - 2 * index_bits) = 0,
 };
-pub const ramp_shift = 24;
 
 // cam and view in art pixels, `scale` screen pixels per art pixel, the art starts at
-// screen point `viewport_x`, `viewport_y`. palette entries are 0xRRGGBB with the ramp in the
-// top byte. vulkan only promises 128 bytes of push constants: this block is exactly that.
+// screen point `viewport_x`, `viewport_y`. the palette lives in `Lights`. vulkan only
+// promises 128 bytes of push constants.
 pub const Push = extern struct {
-    palette: [16]u32,
     cam: [2]f32,
     view: [2]f32,
     map_size: [2]u32,
@@ -217,14 +226,8 @@ pub fn put(comptime T: type, comptime name: []const u8, v: u32) u32 {
     return (v & ((1 << bits) - 1)) << @bitOffsetOf(T, name);
 }
 
-test "warm table packs 4 bits per index" {
-    const std = @import("std");
-    var t: [16]u4 = undefined;
-    for (&t, 0..) |*v, i| v.* = @intCast(15 - i);
-    const w = Warm.of(&t);
-    for (0..16) |i| {
-        const word = if (i < 8) w.lo else w.hi;
-        const want: u32 = 15 - @as(u32, @intCast(i));
-        try std.testing.expectEqual(want, word >> @intCast(i % 8 * 4) & 15);
-    }
+comptime {
+    if (@sizeOf(Pair) != 16) @compileError("palette pairs must stride 16 bytes (std140)");
+    if (down_shift + index_bits > glows_bit) @compileError("a palette word overflows");
+    if (clear_shift + index_bits > 32) @compileError("the clear color leaves the flags");
 }

@@ -223,8 +223,8 @@ werewolf mode (the user, 2026-11-29):
   (particles, hit reactions, ambient life, idle moves) get as much care as the big ones.
 
 - constraints are performance (the user 2026-12-02: "i want design constraints in sound
-  and color depth ALWAYS to be abused in game performance extremely as possible"): the 16
-  colors mean 4 bit indices (8 px per u32 in the sheet), color math on indices and ramps,
-  not rgb; the chip-like sound means small synth state, low rate, integer samples. Every
-  new system packs to the constraint (bits per index, table sizes, sample formats); a
-  wider try (32 colors) repacks to its own bound (5 bit), never a loose 8.
+  and color depth ALWAYS to be abused in game performance extremely as possible"): the 32
+  colors (2026-12-02, were 16) mean 5 bit indices (6 px per u32 in the sheet), color math
+  on indices and ramps, not rgb; the color modes are table swaps, never a second sheet;
+  the chip-like sound means small synth state, low rate, integer samples. Every new system
+  packs to the constraint (bits per index, table sizes, sample formats), never a loose 8.

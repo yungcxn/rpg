@@ -104,3 +104,4 @@
 2026-12-02-36 roll: the dive roll in the game, tuck ball gone
 2026-12-02-37 particles: one pool, 19 kinds per material and event, rain splashes on the world
 2026-12-02-38 ambient particles: cable crackle with flash, seed fluff, ember cadence
+2026-12-02-39 palette 32: 16 distinct new colors, one 5 bit build, in game modes 32 16 8

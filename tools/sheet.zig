@@ -1,5 +1,6 @@
 // build step: the sprite sheet png (and its normal and elevation pngs) -> gpu texel files.
-// colors:   4 bit palette indices, 8 pixels per little endian u32 texel
+// colors:   palette indices, 5 bits each (6 pixels) per little endian u32 texel, rows
+//           padded clear to whole texels
 // material: 16 bits per pixel (normal index | height << 5 | elevation << 7), 2 pixels per
 //           u32 texel; normal and height computed from each tile's silhouette, overridden
 //           where normals.png is painted; elevation (art px a terrain pixel stands above its
@@ -71,7 +72,12 @@ fn write(io: std.Io, path: []const u8, t: Texels) !void {
     try w.interface.flush();
 }
 
-pub fn color_index(px: *const [4]u8) Error!u4 {
+// a palette index takes `bits` in its texel (the engine's layout.zig sheet_bits)
+pub const Index = std.math.IntFittingRange(0, palette.rgb.len - 1);
+pub const bits = @bitSizeOf(Index);
+const px_per_texel = 32 / bits;
+
+pub fn color_index(px: *const [4]u8) Error!Index {
     if (px[3] == 0) return 0;
     if (px[3] != 255) return error.ColorNotInPalette;
     const c = @as(u32, px[0]) << 16 | @as(u32, px[1]) << 8 | px[2];
@@ -80,16 +86,20 @@ pub fn color_index(px: *const [4]u8) Error!u4 {
 }
 
 pub fn pack_colors(gpa: std.mem.Allocator, img: Rgba) Error!Texels {
-    if (img.w % 8 != 0) return error.Unsupported;
-    const per = 8;
-    const texels = try gpa.alloc(u32, img.w / per * img.h);
+    const w_texels = std.math.divCeil(usize, img.w, px_per_texel) catch unreachable;
+    const texels = try gpa.alloc(u32, w_texels * img.h);
     errdefer gpa.free(texels);
-    for (0..img.h) |y| for (0..img.w / per) |tx| {
+    for (0..img.h) |y| for (0..w_texels) |tx| {
         var t: u32 = 0;
-        for (0..per) |k| t |= @as(u32, try color_index(img.at(tx * per + k, y))) << @intCast(k * 4);
-        texels[y * (img.w / per) + tx] = t;
+        for (0..px_per_texel) |k| {
+            const x = tx * px_per_texel + k;
+            if (x >= img.w) break;
+            const i: u32 = try color_index(img.at(x, y));
+            t |= i << @intCast(k * bits);
+        }
+        texels[y * w_texels + tx] = t;
     };
-    return .{ .w_texels = img.w / per, .h = img.h, .texels = texels };
+    return .{ .w_texels = @intCast(w_texels), .h = img.h, .texels = texels };
 }
 
 pub fn pack_material(gpa: std.mem.Allocator, sheet: Rgba, paint: Rgba, lift: Rgba) Error!Texels {
@@ -190,8 +200,8 @@ fn tile_material(sheet: Rgba, tx: usize, ty: usize, out: *[tile_px][tile_px]u8) 
 
 test "color index" {
     const t = std.testing;
-    try t.expectEqual(@as(u4, 0), try color_index(&.{ 1, 2, 3, 0 }));
-    try t.expectEqual(@as(u4, 15), try color_index(&.{ 0xdf, 0xe9, 0xf5, 255 }));
+    try t.expectEqual(@as(Index, 0), try color_index(&.{ 1, 2, 3, 0 }));
+    try t.expectEqual(@as(Index, 15), try color_index(&.{ 0xdf, 0xe9, 0xf5, 255 }));
     try t.expectError(error.ColorNotInPalette, color_index(&.{ 1, 2, 3, 255 }));
 }
 
@@ -201,11 +211,14 @@ test "decode the game sheet" {
     defer gpa.free(img.px);
     const s = try pack_colors(gpa, img);
     defer gpa.free(s.texels);
-    try std.testing.expectEqual(@as(u32, 1664 / 8), s.w_texels);
+    try std.testing.expectEqual(@as(u32, (1664 + px_per_texel - 1) / px_per_texel), s.w_texels);
     try std.testing.expectEqual(@as(u32, 1536), s.h);
     // tile (0,0) is solid ink, tile (1,0) is lime grass at its first pixel
-    try std.testing.expectEqual(@as(u32, 0x11111111), s.texels[0]);
-    try std.testing.expectEqual(@as(u4, 8), @as(u4, @truncate(s.texels[2])));
+    var ink_row: u32 = 0;
+    for (0..px_per_texel) |k| ink_row |= @as(u32, 1) << @intCast(k * bits);
+    try std.testing.expectEqual(ink_row, s.texels[0]);
+    const grass = s.texels[16 / px_per_texel] >> (16 % px_per_texel * bits) & ((1 << bits) - 1);
+    try std.testing.expectEqual(@as(u32, 8), grass);
 }
 
 test "material: opaque tiles are flat ground, silhouettes bevel" {

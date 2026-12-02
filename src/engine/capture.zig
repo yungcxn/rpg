@@ -21,7 +21,7 @@ pub const Head = extern struct {
     view: [2]f32,
     cam: [2]f32,
     time: u32,
-    palette: [16]u32,
+    palette: [R.colors]u32,
     ambient: [3]f32,
     sun: [3]f32,
     sun_shadow: [2]f32,
@@ -29,11 +29,13 @@ pub const Head = extern struct {
     gust: f32,
     sprite_count: u32,
     light_count: u32,
-    glow: u16,
+    glow: R.GlowMask,
     clear_color: u8,
     flags: Flags,
-    ramps: [16]R.Ramp,
-    warm: [16]u8,
+    ramps: [R.colors]R.Ramp,
+    warm: [R.colors]u8,
+    // the head ends 6 bytes short of its 8 byte alignment
+    pad: [6]u8 = @splat(0),
 };
 
 pub const Flags = packed struct(u8) {
@@ -56,7 +58,7 @@ pub const Capture = struct {
     head: Head,
     sprites: []const R.Sprite,
     lights: []const R.Light,
-    warm: [16]u4,
+    warm: [R.colors]R.Index,
 
     // the frame to render; points into `self`
     pub fn frame(self: *const Capture) R.Frame {
@@ -142,14 +144,14 @@ pub fn decode(gpa: std.mem.Allocator, bytes: []const u8) !Capture {
     const sprite_bytes = head.sprite_count * @sizeOf(R.Sprite);
     const light_bytes = head.light_count * @sizeOf(R.Light);
     if (bytes.len != @sizeOf(Head) + sprite_bytes + light_bytes) return error.BadLength;
-    for (head.warm) |w| if (w > 15) return error.NotACapture;
-    if (head.clear_color > 15) return error.NotACapture;
+    for (head.warm) |w| if (w >= R.colors) return error.NotACapture;
+    if (head.clear_color >= R.colors) return error.NotACapture;
     const sprites = try gpa.alloc(R.Sprite, head.sprite_count);
     const lights = try gpa.alloc(R.Light, head.light_count);
     const rest = bytes[@sizeOf(Head)..];
     @memcpy(std.mem.sliceAsBytes(sprites), rest[0..sprite_bytes]);
     @memcpy(std.mem.sliceAsBytes(lights), rest[sprite_bytes..][0..light_bytes]);
-    var warm: [16]u4 = undefined;
+    var warm: [R.colors]R.Index = undefined;
     for (&warm, head.warm) |*o, w| o.* = @intCast(w);
     return .{ .head = head, .sprites = sprites, .lights = lights, .warm = warm };
 }
@@ -193,13 +195,13 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     var arena_state: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    var palette: [16]u32 = undefined;
-    var ramps: [16]R.Ramp = undefined;
-    var warm: [16]u4 = undefined;
+    var palette: [R.colors]u32 = undefined;
+    var ramps: [R.colors]R.Ramp = undefined;
+    var warm: [R.colors]R.Index = undefined;
     for (&palette, &ramps, &warm, 0..) |*p, *r, *wm, i| {
         p.* = @intCast(i * 0x10101);
-        r.* = .{ .down = @intCast(i), .up = @intCast(15 - i) };
-        wm.* = @intCast((i + 3) % 16);
+        r.* = .{ .down = @intCast(i), .up = @intCast(R.colors - 1 - i) };
+        wm.* = @intCast((i + 3) % R.colors);
     }
     const sprites = [_]R.Sprite{
         .{ .x = 1.5, .y = 2, .cell = 7, .size = 9 },

@@ -175,7 +175,7 @@ pub fn draw_frame(
     push: *L.Push,
     sprites: []const L.Sprite,
     lights: []const L.Light,
-    warm: L.Warm,
+    palette: *const [L.colors / 2]L.Pair,
     viewport: [4]f32,
     clear: [4]f32,
     queries: c.VkQueryPool,
@@ -215,7 +215,7 @@ pub fn draw_frame(
     const sprite_slot = res.sprites.write(frame_idx, L.Sprite, sprites);
     const capped = lights[0..@min(lights.len, L.max_lights)];
     const light_slot = res.lights.write(frame_idx, L.Light, capped);
-    res.lights.write_at(frame_idx, @offsetOf(L.Lights, "warm"), std.mem.asBytes(&warm));
+    res.lights.write_at(frame_idx, @offsetOf(L.Lights, "palette"), std.mem.asBytes(palette));
     push.light_count = light_slot[1];
     try command.record_command_buffer(frame_idx, img, img_view, swap_chain_data.extent, .{
         .shadow = shadow,

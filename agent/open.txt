@@ -7,10 +7,10 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   counts: model them in lean when they land
 - local ai (the user 2026-12-02, kb/art-tools.txt): tested, then removed (not used
   regularly); the sound listen test stays in ask.txt (clips in ~/Documents/ai/results)
-- palette 32 (the user 2026-12-02, taste.txt): the wide palette accepted (round 4 plus
-  two new hues for the doubled magenta/plum and teal/cyan); every sprite in 32 colors, one
-  build, 5 bit sheet; an in game switch 32 / 16 (clamped to the user's base) / 8. In the
-  palette lane (log lane-palette), merging after its rebase
+- palette 32 (the user 2026-12-02, log lane-palette): done; the 32 / 16 / 8 modes wait on
+  the user's look (ask.txt). Left: the robot's cut shots are recolored, not re-rendered;
+  morph_down1 and the old frames (rows 35-40) keep the 16; the player's tunic, boots and
+  straps stay (umber there broke the roll's grades)
 - constraints audit (the user 2026-12-02, kb/design.txt constraints are performance): go
   through the sheet, material, gbuf, light and audio paths: where does data take more bits
   than the 16 colors or the chip sound need (gbuf formats, material 16 bit, i16 at 32 khz,
