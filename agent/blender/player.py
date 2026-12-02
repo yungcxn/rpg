@@ -136,6 +136,12 @@ MORPH = 5000
 BACK = 7000
 CHOP = 8000
 THRUST = 9000
+SWING_DOWN = 10000
+SWING_UP = 11000
+BACK_DOWN = 12000
+BACK_UP = 13000
+THRUST_DOWN = 14000
+THRUST_UP = 15000
 
 walk_cycle = 48
 step = walk_cycle // 2
@@ -186,6 +192,65 @@ def tuck(spin, lift):
         cape=(-30, 0, 0),
         cape_low=(-30, 0, 0),
     )
+
+
+# facing specific attacks: seen from the front or behind the side swings run mostly in
+# depth, so these carry the hand across the screen. HIGH: out at the right shoulder; LOW:
+# across at the left hip, the body turned through. blade keys only set the overlay's
+# angle (px bladespec), the swing's blades are drawn specs (agent/art/<weapon>_<facing>.txt)
+HIGH = dict(spine=(-6, -20, 4), upperarm_R=(10, 0, 140), forearm_R=(30, 0, 0))
+LOW = dict(spine=(16, 50, -14), upperarm_R=(-60, 0, -60))
+
+
+def keyed(at, frames, blades=None):
+    blades = blades or [None] * len(frames)
+    return [(at + 10 * i, pose(**f, **({"blade": b} if b else {})))
+            for i, (f, b) in enumerate(zip(frames, blades))]
+
+
+# wind up HIGH, slash through `mid`, follow through LOW, recover
+def front_swing(at, mid):
+    return keyed(at, [
+        dict(HIGH, root=("loc", 0, 0, -0.6), upperarm_L=(20, 0, -10), thigh_R=(16, 0, 0),
+             thigh_L=(-14, 0, 0), shin_L=(20, 0, 0), cape=(-6, 12, 0)),
+        dict(mid, root=("loc", 0, 0, -0.3), upperarm_L=(30, 0, -20), thigh_R=(-34, 0, 0),
+             thigh_L=(26, 0, 0), shin_L=(18, 0, 0), cape=(14, -12, 0), cape_low=(10, 0, 0)),
+        dict(LOW, root=("loc", 0.6, 0, -0.5), upperarm_L=(36, 0, -20), thigh_R=(-30, 0, 0),
+             thigh_L=(24, 0, 0), shin_L=(16, 0, 0), cape=(18, -16, 0), cape_low=(14, 0, 0)),
+        dict(spine=(6, 16, 0), upperarm_R=(-30, 0, -20), forearm_R=(-30, 0, 0),
+             thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(6, 0, 0)),
+    ])
+
+
+# the backhand: the swing's path reversed, LOW rising through `mid` to HIGH
+def front_back(at, mid, blades):
+    return keyed(at, [
+        dict(LOW, root=("loc", 0.5, 0, -0.5), upperarm_L=(10, 0, -10), thigh_L=(-16, 0, 0),
+             thigh_R=(14, 0, 0), cape=(4, -14, 0)),
+        dict(mid, root=("loc", 0, 0, 0.3), upperarm_L=(30, 0, -20), thigh_L=(14, 0, 0),
+             thigh_R=(-24, 0, 0), cape=(-10, 14, 0), cape_low=(-8, 0, 0)),
+        dict(HIGH, root=("loc", 0, 0, 0.2), upperarm_L=(36, 0, -20), thigh_L=(12, 0, 0),
+             thigh_R=(-20, 0, 0), cape=(-14, 18, 0), cape_low=(-10, 0, 0)),
+        dict(spine=(2, -10, 0), upperarm_R=(-40, 0, 20), forearm_R=(-30, 0, 0),
+             thigh_R=(-8, 0, 0), cape=(-4, 6, 0)),
+    ], blades)
+
+
+# the thrust: the hand drawn back out at the side (`back`), a lunge driving it to the
+# middle (`stab`, held), the blade aimed at the target the whole way
+def front_thrust(at, back, stab, blades):
+    return keyed(at, [
+        dict(back, root=("loc", -0.4, 0, -0.4), spine=(-4, -24, 0), upperarm_L=(-60, 0, -20),
+             forearm_L=(-20, 0, 0), thigh_L=(-16, 0, 0), thigh_R=(16, 0, 0), cape=(-4, 10, 0)),
+        dict(stab, root=("loc", 0, 0, -1.0), upperarm_L=(30, 0, -20), thigh_R=(-46, 0, 0),
+             shin_R=(10, 0, 0), thigh_L=(34, 0, 0), shin_L=(24, 0, 0), cape=(20, -10, 0),
+             cape_low=(16, 0, 0)),
+        dict(stab, root=("loc", 0, 0, -1.1), upperarm_L=(34, 0, -20), thigh_R=(-48, 0, 0),
+             shin_R=(10, 0, 0), thigh_L=(36, 0, 0), shin_L=(26, 0, 0), cape=(24, -12, 0),
+             cape_low=(20, 0, 0)),
+        dict(spine=(4, 4, 0), upperarm_R=(-20, 0, 0), forearm_R=(-40, 0, 0),
+             thigh_R=(-10, 0, 0), cape=(6, 0, 0)),
+    ], blades)
 
 
 ACTIONS = {
@@ -292,6 +357,22 @@ ACTIONS = {
         (THRUST + 30, pose(spine=(4, 4, 0), upperarm_R=(-20, 0, 0), forearm_R=(-40, 0, 0),
                            thigh_R=(-10, 0, 0), cape=(6, 0, 0))),
     ],
+    "swing_down": front_swing(SWING_DOWN, dict(spine=(12, 14, 0), upperarm_R=(-50, 0, 10),
+                                               forearm_R=(-10, 0, 0))),
+    "swing_up": front_swing(SWING_UP, dict(spine=(8, 20, 0), upperarm_R=(-150, 0, -30),
+                                           forearm_R=(-10, 0, 0))),
+    "back_down": front_back(BACK_DOWN, dict(spine=(4, 10, 0), upperarm_R=(-100, 0, 10),
+                                            forearm_R=(-10, 0, 0)),
+                            [(-102, 0, 144), (-174, 0, -174), (-48, 0, 30), (36, 0, 6)]),
+    "back_up": front_back(BACK_UP, dict(spine=(4, 10, 0), upperarm_R=(-140, 0, 0),
+                                        forearm_R=(-10, 0, 0)),
+                          [(-78, 0, -138), (-60, 0, -36), (-144, 0, -150), (168, 0, -180)]),
+    "thrust_down": front_thrust(THRUST_DOWN, dict(upperarm_R=(20, 0, 60), forearm_R=(-90, 0, 0)),
+                                dict(spine=(10, 18, 0), upperarm_R=(-105, 0, -20)),
+                                [(-6, 0, 96), (-174, 0, 30), (-174, 0, 30), (48, 0, 12)]),
+    "thrust_up": front_thrust(THRUST_UP, dict(upperarm_R=(30, 0, 30), forearm_R=(-60, 0, 0)),
+                              dict(spine=(14, 18, 0), upperarm_R=(-160, 0, -10)),
+                              [(168, 0, 138), (-120, 0, 150), (-120, 0, 150), (18, 0, 6)]),
     # the change begins: hunched, arms out and clawing, the cape flaring
     "hunch": [
         (MORPH, pose()),
@@ -322,10 +403,11 @@ for f in FACINGS:
     # upright at both ends: the drawn head (pasted); tumbling: the 3d head turns with it
     roll_hidden = [HEAD] + [TUMBLE] * 7 + [HEAD]
     SHOTS.append((f"roll_{f}", "roll", f, [ROLL + 3 * i for i in range(9)], roll_hidden))
-    SHOTS.append((f"swing_{f}", "swing", f, [SWING + 10 * i for i in range(4)], HEAD))
     SHOTS.append((f"hurt_{f}", "hurt", f, [HURT], HEAD))
-    for arc, at in (("back", BACK), ("chop", CHOP), ("thrust", THRUST)):
-        SHOTS.append((f"{arc}_{f}", arc, f, [at + 10 * i for i in range(4)], HEAD))
+    for arc in ("swing", "back", "chop", "thrust"):
+        act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
+        at = ACTIONS[act][0][0]
+        SHOTS.append((f"{arc}_{f}", act, f, [at + 10 * i for i in range(4)], HEAD))
 
 # one shot per frame: each goes centred into its own 32 px cell of the wolf's change
 SHOTS.append(("morph_down0", "hunch", "down", [MORPH], HEAD))

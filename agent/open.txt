@@ -7,9 +7,10 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   counts: model them in lean when they land
 - art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
-- player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso), down
-  / up swings move the hand little (facing specific swings), the roll ball pillow shades
-  (the side tumble's head dip was the root lift bug in export.py, fixed 2026-12-02)
+- player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso), the
+  roll ball pillow shades; the thrusts are a static stick (own extending blade frames),
+  the up facing hides the hand, swing_down's contact frame jumps from the slash
+  (kb/3d-pixel.txt, 2026-12-02)
 - the claw streaks (sheet 20,46) were drawn for the old wolf claws: redraw for the 3d wolf
 - px pose on a real cmu bvh file (kb/mocap.txt)
 - test setup from kb/testing.txt: sound lufs per place; wider invariants (stats, items,

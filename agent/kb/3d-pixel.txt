@@ -54,5 +54,11 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   shapes); a snout pointing at the viewer vanishes from the front: hang the head ~16 deg
   so it shows as a wedge; a grow bone scales the whole body about the feet (the change).
 - still weak (2026-11-30, agent's judgement): the front body is murky (sleeves over the
-  torso), down / up swings move the hand little (the swing is one action seen from four
-  sides, mostly in depth from the front), the shapes are primitive spheres.
+  torso), the shapes are primitive spheres.
+- facing specific attacks (2026-12-02): one action seen from four sides moves mostly in
+  depth from the front, so the hand barely travels. player.py has swing / back / thrust
+  _down and _up actions (own tick bases, helpers front_swing / front_back / front_thrust
+  from a HIGH pose at the right shoulder and a LOW one at the left hip, spine 50 deg);
+  SHOTS take <arc>_<facing> when it exists. The 16 px cell caps the wind up width. From
+  behind the hand hides, the blade floats; thrusts hold one blade (bladespec holds frames
+  1-2): they need their own extending blade frames.

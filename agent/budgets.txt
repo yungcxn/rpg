@@ -1,5 +1,6 @@
 budgets: max seconds per command, the first matching prefix wins (agent/tools/debt.zig);
-over budget goes to debt.txt. Tight on purpose: slow is debt, also in tooling.
+over budget goes to debt.txt. Tight on purpose: slow is debt, also in tooling. A run beside
+an agent's build shares the cpu: confirm a new slow line alone before acting on it.
 20 zig build install test
 20 zig build test
 20 zig build check
