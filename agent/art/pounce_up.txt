@@ -1,0 +1,9 @@
+# the wolf's pounce facing up, a two paw rake (wolf.py marks): regenerate with
+# zig build px -- rakespec /tmp/wolf.tri wolf_pounce_up 12 24 toward -75 paw paw_l
+# put at 74,52 (art.zig sword pounce block)
+size 48 48
+frame
+frame rake 8.5 24.1 31.0 -1 -16 3 5 2 iWWi rake 39.5 24.1 31.0 -179 -164 3 5 2 iWWi
+frame rake 8.5 24.1 31.0 -1 -29 4 5 2 iWWi rake 39.5 24.1 31.0 -179 -151 4 5 2 iWWi glint 31.9 22.0 glint 16.1 22.0
+frame rake 8.5 24.1 31.0 -1 -29 3 5 2 ii 0.5 rake 39.5 24.1 31.0 -179 -151 3 5 2 ii 0.5
+frame

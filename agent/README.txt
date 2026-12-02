@@ -67,7 +67,7 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   and validation log (playbooks/play-test.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
   shape synth elevate film grade compose smear blade pose rot outline grow bladespec
-  raster rasterize free (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).
+  rakespec raster rasterize free (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).
 - loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence.
 - blender: agent/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 

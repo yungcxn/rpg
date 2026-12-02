@@ -94,4 +94,5 @@
 2026-12-02-26 frame capture replay: render input per golden, renderer only replay in the gate
 2026-12-02-27 px pose on real cmu mocap: bvh fixes, strokes, guides, a player proposal
 2026-12-02-28 player attacks from mocap: chop weight shift and low settle kept, thrust and hips not
-2026-12-02-29 debt: slow zig build test
+2026-12-02-29 wolf claws tuned: paw out poses, marks from the paws, a two paw pounce, wolf palettes
+2026-12-02-30 debt: slow zig build test

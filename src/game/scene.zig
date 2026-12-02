@@ -129,7 +129,7 @@ const sword_feet_up = 8;
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack) return null;
     const f = p.swing_phase();
-    const b = art.sword.block(@backingInt(p.fighter()), p.arc());
+    const b = p.blade_block();
     var c: art.Cell = @bitCast(switch (p.dir) {
         .right, .left => art.sword.right(b)[f],
         .down => art.sword.down(b)[f],

@@ -10,10 +10,6 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   their own keys, the hand travels a big arc now (the right facing is unchanged). Two
   critics: swing up and both backhands better; swing down and thrusts split. Better than
   before? see: zig build run, face down / up, attack; films in tests/golden/img/arc_*
-- taste attacks from mocap (2026-12-02, log 2026-12-02-28): the chop now leans back
-  rising, in chopping and settles the blade low (applied); a thrust with a draw back is a
-  candidate only (critics: ties at 1x). Per move: new, old or tune? see: review page
-  ~/Documents/rpg-review/2026-12-02-attacks/
 - taste thrust stab (2026-12-02): wind back, extension with a streak (afterimage and two
   speed lines), hold, pull back, every facing and weapon. Critics: new beats old on the
   stab read (4 of 4), clean pixels go to the old (the lines), style split. Keep the

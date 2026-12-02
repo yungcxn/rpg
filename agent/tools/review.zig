@@ -105,6 +105,7 @@ fn mime(path: []const u8) []const u8 {
         .{ ".html", "text/html; charset=utf-8" }, .{ ".css", "text/css" },
         .{ ".js", "text/javascript" },            .{ ".png", "image/png" },
         .{ ".wav", "audio/wav" },                 .{ ".txt", "text/plain; charset=utf-8" },
+        .{ ".gif", "image/gif" },
     };
     for (types) |t| if (std.mem.endsWith(u8, path, t[0])) return t[1];
     return "application/octet-stream";

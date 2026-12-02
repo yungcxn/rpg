@@ -1,9 +1,11 @@
 review: visual choices for the user (kb/design.txt 2026-12-02): a local page, not text.
 
-1. page dir ~/Documents/rpg-review/<date>-<topic>/ (outside the repo): index.html with a
-   questions array (id, title, why, compare figures, options: label, text, rec, imgs),
-   review.css and review.js copied from agent/review/, images in img/ (crops, no 1x
-   thumbnails without a zoom: { src, scale }).
+1. page dir ~/Documents/rpg-review/<date>-<topic>/ (outside the repo): index.html sets
+   title and questions (id, title, look, why, cell, frames, names, tabs: name + panes:
+   label + src, options: label, text, rec; review.js heads the schema), review.css and
+   review.js copied from agent/review/, 1x frame strips in strips/ (frames cells of cell
+   px on grass, one strip per pane). The page plays panes in sync side by side (pairs:
+   before | after, an A/B flip), tabs per facing, one question at a time, #n jumps.
 2. serve: zig run agent/tools/review.zig -- <page dir> (127.0.0.1:47321, background),
    then firefox --new-tab http://127.0.0.1:47321/ (the user's own browser; the one window
    that may take focus, the user asked for it).
@@ -11,3 +13,10 @@ review: visual choices for the user (kb/design.txt 2026-12-02): a local page, no
    record (taste.txt / kb/design.txt), stop the server.
 sound pairs work the same way (audio players in options are not
 supported yet: add an audio field to review.js when the first sound review comes).
+what makes a page judgeable (the user 2026-12-02: "the previews are bad, idk what to look
+at"): per question one "look" line (what to look at, in plain words, before the images);
+motion animated and side by side in one stage, not image walls (2026-12-02, after two
+failed pages: gifs stacked, film sheets made for critics); no onion skins, no mixed zoom
+rows. Build the strips with a script from the 1x frames (nearest, on grass). Before
+opening it for the user: firefox --headless --no-remote --profile /tmp/<dir>
+--screenshot <png> <url>, and look at the shot.

@@ -432,7 +432,8 @@ pub const objects = struct {
 // wind up, slash (crescent smear), contact, follow through, recover. left is the mirrored
 // right. one block of 15 x 9 tiles (right, down, up strips 3 tiles apart) per weapon in
 // `combat.Weapon` order (rusty, great, saber) and arc, from `px blade` specs (agent/art,
-// agent/art/blades); the wolf's claws have one block for every move (agent/art/claws_*.txt)
+// agent/art/blades); the wolf's claws have one block for every move but the pounce, which
+// has its own (agent/art/claws_*.txt, pounce_*.txt)
 pub const sword = struct {
     pub const frames = 5;
     const arcs = std.enums.EnumArray(Arc, [3][2]u8).init(.{
@@ -442,6 +443,7 @@ pub const sword = struct {
         .thrust = .{ .{ 0, 85 }, .{ 15, 85 }, .{ 30, 85 } },
     });
     const claws = [2]u8{ 20, 46 };
+    pub const pounce = [2]u8{ 74, 46 };
 
     // top left tile of the block a fighter (`combat.Weapon` as a number) swings in an arc
     pub fn block(fighter: u8, arc: Arc) [2]u8 {
@@ -580,6 +582,15 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
             };
         }
     }
+}
+
+test "the wolf's claw blocks: marks on strike, contact and fade, clear on wind up and recover" {
+    for ([_][2]u8{ sword.block(3, .swing), sword.pounce }) |b| for (0..3) |strip| {
+        for (0..sword.frames) |f| {
+            const drawn = block_drawn(b[0] + 3 * f, b[1] + 3 * strip, 3, 3);
+            try std.testing.expectEqual(f > 0 and f < sword.frames - 1, drawn);
+        }
+    };
 }
 
 const sheet_rows: u8 = @intCast(1536 / tile_px);
