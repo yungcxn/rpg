@@ -158,10 +158,11 @@ pub fn changedPaths(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
     return paths.items;
 }
 
-/// HEAD plus every changed path with its size and mtime, status files left out.
+/// The commit's tree (a reworded commit keeps it) plus every changed path with its size
+/// and mtime, status files left out.
 pub fn fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !u64 {
     var h = std.hash.Wyhash.init(0);
-    const head = try std.process.run(gpa, io, .{ .argv = &.{ "git", "rev-parse", "HEAD" } });
+    const head = try std.process.run(gpa, io, .{ .argv = &.{ "git", "rev-parse", "HEAD^{tree}" } });
     h.update(head.stdout);
     for (try changedPaths(io, gpa)) |p| {
         if (isStatus(p)) continue;
