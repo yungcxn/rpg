@@ -68,6 +68,7 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Motion {
     try expect(&it, "Frame");
     try expect(&it, "Time:");
     const frame_time = try number(&it);
+    if (!(frame_time > 0)) return error.Bvh;
     const values = try gpa.alloc(f64, frames * channels);
     for (values) |*v| v.* = try number(&it);
     return .{
@@ -131,10 +132,21 @@ fn rotation(axis: Channel, deg: f64) Mat {
 
 // world positions of every joint at frame f (y up); rotations apply in channel order
 pub fn positions(gpa: std.mem.Allocator, m: Motion, f: usize) ![][3]f64 {
+    return solve(gpa, m, m.frame(f));
+}
+
+// the skeleton with every channel at zero (cmu: a t pose, standing height)
+pub fn rest_positions(gpa: std.mem.Allocator, m: Motion) ![][3]f64 {
+    const zero = try gpa.alloc(f64, m.channels);
+    defer gpa.free(zero);
+    @memset(zero, 0);
+    return solve(gpa, m, zero);
+}
+
+fn solve(gpa: std.mem.Allocator, m: Motion, v: []const f64) ![][3]f64 {
     const out = try gpa.alloc([3]f64, m.joints.len);
     const rot = try gpa.alloc(Mat, m.joints.len);
     defer gpa.free(rot);
-    const v = m.frame(f);
     for (m.joints, 0..) |j, i| {
         var local = identity;
         var shift = j.offset;
@@ -178,38 +190,187 @@ pub fn find(m: Motion, suffix: []const u8) ?usize {
     return null;
 }
 
+// a fast stretch of a joint's path against the root: from the speed low before its peak
+// to the one after; its travel in the body's axes at `from` (forward, right, up) in rest
+// heights, the hips' turn in degrees (+: to the body's left)
+pub const Stroke = struct {
+    from: usize,
+    peak: usize,
+    to: usize,
+    // rest heights per second, smoothed over 0.1 s
+    speed: f64,
+    // the frames around the peak at half its speed or more (a smear's frames)
+    fast: [2]usize,
+    travel: [3]f64,
+    turn: f64,
+    // the hips: ground travel forward, the lowest point under the start (rest heights)
+    step: f64,
+    dip: f64,
+};
+
+// the strokes of `joint` whose speed peaks over `min` rest heights per second; a peak is
+// the fastest frame within 0.15 s, the stroke between it and its neighbours ends at the
+// slowest frame between them
+pub fn strokes(gpa: std.mem.Allocator, m: Motion, joint: usize, min: f64) ![]Stroke {
+    const n = m.frames;
+    const rel = try gpa.alloc([3]f64, n);
+    defer gpa.free(rel);
+    const fwd = try gpa.alloc([2]f64, n);
+    defer gpa.free(fwd);
+    const root = try gpa.alloc([3]f64, n);
+    defer gpa.free(root);
+    for (0..n) |f| {
+        const pos = try positions(gpa, m, f);
+        defer gpa.free(pos);
+        for (&rel[f], pos[joint], pos[0]) |*r, p, o| r.* = p - o;
+        fwd[f] = forward(m, pos);
+        root[f] = pos[0];
+    }
+    const still = try rest_positions(gpa, m);
+    defer gpa.free(still);
+    const tall = top(still) - floor(still);
+    const speed = try gpa.alloc(f64, n);
+    defer gpa.free(speed);
+    speed[0] = 0;
+    for (1..n) |f| {
+        var d: f64 = 0;
+        for (rel[f], rel[f - 1]) |a, b| d += (a - b) * (a - b);
+        speed[f] = @sqrt(d) / m.frame_time / tall;
+    }
+    const half = frames_in(m, 0.05);
+    const smooth = try gpa.alloc(f64, n);
+    defer gpa.free(smooth);
+    for (smooth, 0..) |*s, f| {
+        const lo = f -| half;
+        const hi = @min(n, f + half + 1);
+        var sum: f64 = 0;
+        for (speed[lo..hi]) |x| sum += x;
+        s.* = sum / @as(f64, @floatFromInt(hi - lo));
+    }
+    const reach = frames_in(m, 0.15);
+    var peaks: std.ArrayList(usize) = .empty;
+    defer peaks.deinit(gpa);
+    for (1..n) |f| {
+        if (smooth[f] < min or smooth[f] <= smooth[f - 1]) continue;
+        const window = smooth[f -| reach..@min(n, f + reach + 1)];
+        if (smooth[f] >= std.mem.max(f64, window)) try peaks.append(gpa, f);
+    }
+    const out = try gpa.alloc(Stroke, peaks.items.len);
+    for (peaks.items, out, 0..) |p, *s, k| {
+        // the outer ends: past every dip that stays over half the peak (jitter)
+        const half_peak = smooth[p] / 2;
+        var a = p;
+        if (k == 0) {
+            while (a > 0 and (smooth[a - 1] <= smooth[a] or smooth[a] > half_peak)) a -= 1;
+        } else a = peaks.items[k - 1] + std.mem.indexOfMin(f64, smooth[peaks.items[k - 1]..p]);
+        var b = p;
+        if (k + 1 == peaks.items.len) {
+            while (b + 1 < n and (smooth[b + 1] <= smooth[b] or smooth[b] > half_peak)) b += 1;
+        } else b = p + std.mem.indexOfMin(f64, smooth[p..peaks.items[k + 1]]);
+        const d = [3]f64{ rel[b][0] - rel[a][0], rel[b][1] - rel[a][1], rel[b][2] - rel[a][2] };
+        const f = fwd[a];
+        var turn_deg = (std.math.atan2(fwd[a][1], fwd[a][0]) -
+            std.math.atan2(fwd[b][1], fwd[b][0])) * 180 / std.math.pi;
+        if (turn_deg > 180) turn_deg -= 360;
+        if (turn_deg < -180) turn_deg += 360;
+        var fast = [2]usize{ p, p };
+        while (fast[0] > a and smooth[fast[0] - 1] >= half_peak) fast[0] -= 1;
+        while (fast[1] < b and smooth[fast[1] + 1] >= half_peak) fast[1] += 1;
+        var low = root[a][1];
+        for (root[a .. b + 1]) |r| low = @min(low, r[1]);
+        const hips = [2]f64{ root[b][0] - root[a][0], root[b][2] - root[a][2] };
+        s.* = .{
+            .from = a,
+            .peak = p,
+            .to = b,
+            .speed = smooth[p],
+            .fast = fast,
+            .travel = .{
+                (d[0] * f[0] + d[2] * f[1]) / tall,
+                (-d[0] * f[1] + d[2] * f[0]) / tall,
+                d[1] / tall,
+            },
+            .turn = turn_deg,
+            .step = (hips[0] * f[0] + hips[1] * f[1]) / tall,
+            .dip = (low - root[a][1]) / tall,
+        };
+    }
+    return out;
+}
+
+fn frames_in(m: Motion, seconds: f64) usize {
+    return @max(1, @as(usize, @intFromFloat(@round(seconds / m.frame_time))));
+}
+
 pub const Facing = enum { down, up, right, left };
 
-// where the pose lands: the root's ground point at the canvas `feet`, `height` px from the
-// feet to the top joint at the reference frame, the body turned to face `facing`
+// where the pose lands: the root's ground point at the canvas `feet`, the rest skeleton
+// `height` px from the feet to the top, the body turned to face `facing`
 pub const View = struct {
     yaw: f64,
     ground: [2]f64,
     floor: f64,
     scale: f64,
     feet: [2]f64,
+
+    // the same view with the ground point under `root` on the feet (a cycle in place)
+    pub fn anchored(v: View, root: [3]f64) View {
+        const g = turn(v, root);
+        var out = v;
+        out.ground = .{ g[0], g[2] };
+        return out;
+    }
 };
 
 // depth toward the viewer shows at this share (the game's 3/4 view draws bodies upright)
 pub const depth_squash = 0.5;
 
-// the view that turns frame f's body (hips left to right, y up) to `facing`
-pub fn view_of(m: Motion, pos: []const [3]f64, facing: Facing, height: f64, feet: [2]f64) View {
-    var l: ?usize = null;
-    var r: ?usize = null;
-    for (m.joints, 0..) |j, i| {
-        if (j.parent != 0) continue;
-        switch (side(j.name)) {
-            .left => l = l orelse i,
-            .right => r = r orelse i,
-            .center => {},
-        }
+// the body's forward on the ground (x, z), unit length: up x the hip line, from the
+// shallowest left and right joints off the root's vertical (cmu: LHipJoint sits on the
+// root, so LeftUpLeg); a skeleton without sides faces +z
+pub fn forward(m: Motion, pos: []const [3]f64) [2]f64 {
+    var pick = [2]?usize{ null, null };
+    var depth = [2]usize{ std.math.maxInt(usize), std.math.maxInt(usize) };
+    for (m.joints, pos, 0..) |j, p, i| {
+        const s: usize = switch (side(j.name)) {
+            .left => 0,
+            .right => 1,
+            .center => continue,
+        };
+        if (@abs(p[0] - pos[0][0]) + @abs(p[2] - pos[0][2]) < 1e-6) continue;
+        var d: usize = 0;
+        var at = j.parent;
+        while (at) |k| : (at = m.joints[k].parent) d += 1;
+        if (d >= depth[s]) continue;
+        pick[s] = i;
+        depth[s] = d;
     }
-    // forward = up x right
-    var fwd = [2]f64{ 0, 1 };
-    if (l != null and r != null) {
-        const right = [2]f64{ pos[r.?][0] - pos[l.?][0], pos[r.?][2] - pos[l.?][2] };
-        fwd = .{ right[1], -right[0] };
+    const l = pick[0] orelse return .{ 0, 1 };
+    const r = pick[1] orelse return .{ 0, 1 };
+    const right = [2]f64{ pos[r][0] - pos[l][0], pos[r][2] - pos[l][2] };
+    const n = @sqrt(right[0] * right[0] + right[1] * right[1]);
+    if (n == 0) return .{ 0, 1 };
+    return .{ right[1] / n, -right[0] / n };
+}
+
+// the view of frames `from` to `to` turned to `facing`: forward is the mean over those
+// frames (a swing turns the hips through its target), the scale from the rest skeleton,
+// the floor and the root's ground point from frame `from`
+pub fn view_of(
+    gpa: std.mem.Allocator,
+    m: Motion,
+    from: usize,
+    to: usize,
+    facing: Facing,
+    height: f64,
+    feet: [2]f64,
+) !View {
+    var fwd = [2]f64{ 0, 0 };
+    for (from..to + 1) |f| {
+        const pos = try positions(gpa, m, f);
+        defer gpa.free(pos);
+        const d = forward(m, pos);
+        fwd = .{ fwd[0] + d[0], fwd[1] + d[1] };
     }
     const want: [2]f64 = switch (facing) {
         .down => .{ 0, 1 },
@@ -217,22 +378,31 @@ pub fn view_of(m: Motion, pos: []const [3]f64, facing: Facing, height: f64, feet
         .right => .{ 1, 0 },
         .left => .{ -1, 0 },
     };
-    var lo: f64 = std.math.inf(f64);
-    var hi: f64 = -std.math.inf(f64);
-    for (pos) |p| {
-        lo = @min(lo, p[1]);
-        hi = @max(hi, p[1]);
-    }
-    var v: View = .{
+    const still = try rest_positions(gpa, m);
+    defer gpa.free(still);
+    const ref = try positions(gpa, m, from);
+    defer gpa.free(ref);
+    const tall = top(still) - floor(still);
+    const v: View = .{
         .yaw = std.math.atan2(want[1], want[0]) - std.math.atan2(fwd[1], fwd[0]),
         .ground = .{ 0, 0 },
-        .floor = lo,
-        .scale = if (hi > lo) height / (hi - lo) else 1,
+        .floor = floor(ref),
+        .scale = if (tall > 0) height / tall else 1,
         .feet = feet,
     };
-    const g = turn(v, pos[0]);
-    v.ground = .{ g[0], g[2] };
-    return v;
+    return v.anchored(ref[0]);
+}
+
+fn floor(pos: []const [3]f64) f64 {
+    var lo: f64 = std.math.inf(f64);
+    for (pos) |p| lo = @min(lo, p[1]);
+    return lo;
+}
+
+fn top(pos: []const [3]f64) f64 {
+    var hi: f64 = -std.math.inf(f64);
+    for (pos) |p| hi = @max(hi, p[1]);
+    return hi;
 }
 
 // a point turned about the vertical axis by the view's yaw
@@ -399,15 +569,110 @@ test "view: feet on the canvas spot, the body scaled to the height, facing turne
     const m = try parse(a, sample);
     const pos = try positions(a, m, 1);
     const feet = [2]f64{ 24, 40 };
-    const down = view_of(m, pos, .down, 30, feet);
+    const down = try view_of(a, m, 1, 1, .down, 30, feet);
     const foot = project(down, pos[2]);
     try std.testing.expectApproxEqAbs(@as(f64, 40), foot[1], 1e-9);
-    const right = view_of(m, pos, .right, 30, feet);
+    const right = try view_of(a, m, 1, 1, .right, 30, feet);
     // facing right, the arm held forward reaches right of the hips
     const hand = project(right, pos[find(m, "RightHand").?]);
     try std.testing.expect(hand[0] > feet[0] + 8);
-    const top = project(down, pos[find(m, "Head_end").?]);
-    try std.testing.expectApproxEqAbs(@as(f64, 10), top[1], 1e-9);
+    const head = project(down, pos[find(m, "Head_end").?]);
+    try std.testing.expectApproxEqAbs(@as(f64, 10), head[1], 1e-9);
+    // in place: the hips moved 5 forward (down on screen), anchored they stay put
+    var moved = pos[0];
+    moved[2] += 5;
+    try std.testing.expect(project(down, moved)[1] > project(down, pos[0])[1] + 3);
+    const still = project(down.anchored(moved), moved);
+    try std.testing.expectApproxEqAbs(project(down, pos[0])[1], still[1], 1e-9);
+}
+
+// the head of a real cmu file (cgspeed's bvh of 02_07), trimmed to the legs: the hip
+// joints sit on the root, rotations go z y x, the frame time has no leading zero; frame 0
+// is the rest pose, frame 1 has the hips turned 90 degrees about y
+const cmu_head =
+    \\HIERARCHY
+    \\ROOT Hips
+    \\{
+    \\  OFFSET 0.00000 0.00000 0.00000
+    \\  CHANNELS 6 Xposition Yposition Zposition Zrotation Yrotation Xrotation
+    \\  JOINT LHipJoint
+    \\  {
+    \\    OFFSET 0 0 0
+    \\    CHANNELS 3 Zrotation Yrotation Xrotation
+    \\    JOINT LeftUpLeg
+    \\    {
+    \\      OFFSET 1.65674 -1.80282 0.62477
+    \\      CHANNELS 3 Zrotation Yrotation Xrotation
+    \\      End Site
+    \\      {
+    \\        OFFSET 2.59720 -7.13576 0.00000
+    \\      }
+    \\    }
+    \\  }
+    \\  JOINT RHipJoint
+    \\  {
+    \\    OFFSET 0 0 0
+    \\    CHANNELS 3 Zrotation Yrotation Xrotation
+    \\    JOINT RightUpLeg
+    \\    {
+    \\      OFFSET -1.61070 -1.80282 0.62476
+    \\      CHANNELS 3 Zrotation Yrotation Xrotation
+    \\      End Site
+    \\      {
+    \\        OFFSET -2.59502 -7.12977 0.00000
+    \\      }
+    \\    }
+    \\  }
+    \\}
+    \\MOTION
+    \\Frames: 2
+    \\Frame Time: .0083333
+    \\9.9324 17.6232 -3.5891 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    \\9.9324 17.6232 -3.5891 0 90 0 0 0 0 0 0 0 0 0 0 0 0 0
+;
+
+test "cmu: facing from the legs past the zero offset hip joints, leading dot frame time" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const m = try parse(a, cmu_head);
+    try std.testing.expectApproxEqAbs(@as(f64, 1.0 / 120.0), m.frame_time, 1e-6);
+    const still = forward(m, try positions(a, m, 0));
+    try std.testing.expectApproxEqAbs(@as(f64, 1), still[1], 1e-2);
+    // turned +90 about y the body faces +x (the old hip line, both hip joints on the
+    // root, had no direction)
+    const turned = forward(m, try positions(a, m, 1));
+    try std.testing.expectApproxEqAbs(@as(f64, 1), turned[0], 1e-2);
+    try std.testing.expectApproxEqAbs(@as(f64, 0), turned[1], 1e-2);
+}
+
+test "strokes: one fast arm raise between still frames, its travel forward and up" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var m = try parse(a, sample);
+    const frames = 60;
+    const values = try a.alloc(f64, frames * m.channels);
+    // the right arm's x rotation (its second channel): still, 0 to -90 in frames 20 to 30
+    // (smoothed over 0.1 s the fast part spreads 6 frames each way)
+    const arm_x = m.joints[find(m, "RightArm").?].first + 1;
+    for (0..frames) |f| {
+        const v = values[f * m.channels ..][0..m.channels];
+        @memcpy(v, m.frame(0));
+        v[arm_x] = -90 * @min(1, @as(f64, @floatFromInt(f -| 20)) / 10);
+    }
+    m.values = values;
+    m.frames = frames;
+    const s = try strokes(a, m, find(m, "RightHand").?, 0.5);
+    try std.testing.expectEqual(@as(usize, 1), s.len);
+    try std.testing.expect(s[0].from <= 20 and s[0].to >= 30);
+    try std.testing.expect(s[0].peak > 20 and s[0].peak < 30);
+    try std.testing.expect(s[0].travel[0] > 0.2 and s[0].travel[2] > 0.2);
+    try std.testing.expectApproxEqAbs(@as(f64, 0), s[0].turn, 1e-9);
+    try std.testing.expect(s[0].fast[0] >= 14 and s[0].fast[1] <= 36);
+    try std.testing.expect(s[0].fast[0] < s[0].peak and s[0].peak < s[0].fast[1]);
+    try std.testing.expectEqual(@as(f64, 0), s[0].step);
+    try std.testing.expectEqual(@as(f64, 0), s[0].dip);
 }
 
 test "side: left and right by name, cmu short forms, rig prefixes" {
