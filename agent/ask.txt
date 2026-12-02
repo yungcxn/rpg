@@ -2,10 +2,12 @@ ask: what waits on the user, asked in one batch at session start (playbooks/next
 taste = the user looks or plays and judges; q = a decision. The verdict goes to taste.txt
 (taste) or kb/design.txt (q), then the line goes.
 
-- taste player 3d (2026-11-30): bodies, drawn heads, every facing, tuck ball rolls.
-  see: zig build run. keep it? (then the old frames, rows 35-40 and 63 x 0-39, go)
-  2026-12-02: a root lift bug fixed, every frame redone; the side tumble now reads as a
-  red ball with the head orbiting it: fine in motion or not?
+- taste player 3d (2026-11-30): bodies, drawn heads, every facing (the roll: its own
+  line below). see: zig build run. keep it? (then the old frames, rows 35-40 and 63 x
+  0-39, go)
+- taste roll and wolf idle (2026-12-02): which dodge (A dive roll, B dash and skid, C tight
+  tuck, current, none) at game speed, in place and moving; the wolf idle at 60 ticks a
+  pose (was 40, in game already). see: ~/Documents/rpg-review/2026-12-02-roll
 - taste down / up attacks (2026-12-02): swing, backhand and thrust facing down and up got
   their own keys, the hand travels a big arc now (the right facing is unchanged). Two
   critics: swing up and both backhands better; swing down and thrusts split. Better than

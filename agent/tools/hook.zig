@@ -23,7 +23,16 @@ const Input = struct {
     } = .{},
     duration_ms: ?f64 = null,
     stop_hook_active: bool = false,
+    // set when a subagent made the call; cwd is a lane's worktree then (playbooks/lanes.txt)
+    agent_id: []const u8 = "",
+    cwd: []const u8 = "",
 };
+
+// a call from a lane or subagent: its timings wait on the shared lock and it takes no log
+// ids; the hook runs in the main checkout, so it must not note them here
+fn fromLane(in: Input) bool {
+    return in.agent_id.len > 0 or std.mem.indexOf(u8, in.cwd, "/.claude/worktrees/") != null;
+}
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -51,6 +60,7 @@ pub fn main(init: std.process.Init) !void {
     if (std.mem.eql(u8, args[1], "post")) {
         const ms = input.duration_ms orelse return;
         if (input.tool_input.run_in_background or input.tool_input.command.len == 0) return;
+        if (fromLane(input)) return;
         if (try sharedCpu(io, arena)) return;
         try debt.check(io, arena, root, input.tool_input.command, ms / 1000);
     } else if (std.mem.eql(u8, args[1], "stop")) {
@@ -144,6 +154,9 @@ test "hook input parses the fields it needs, ignores the rest" {
         .ignore_unknown_fields = true,
     });
     try std.testing.expectEqualStrings("zig build", in.tool_input.command);
+    try std.testing.expect(!fromLane(in));
+    try std.testing.expect(fromLane(.{ .cwd = "/r/.claude/worktrees/agent-x" }));
+    try std.testing.expect(fromLane(.{ .agent_id = "a1" }));
     try std.testing.expectEqual(45000.5, in.duration_ms.?);
 }
 

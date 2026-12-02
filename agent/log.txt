@@ -100,3 +100,4 @@
 2026-12-02-32 player clip fix: wide cells for poses past the cell, chop back to the old one
 2026-12-02-33 wolf: old claw swipe back, umber everywhere, taller cells; robot walk wider
 2026-12-02-34 lanes: merge tool for parallel worktree agents, no debt notes in lanes
+2026-12-02-35 roll: three candidate dodges on a review page, wolf idle slower
