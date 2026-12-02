@@ -44,7 +44,7 @@ fn check_glyphs(comptime text: []const u8) void {
 }
 
 // greedy word wrap into rows, rows grouped into pages
-fn wrap(comptime text: []const u8) []const []const u8 {
+pub fn wrap(comptime text: []const u8) []const []const u8 {
     var pages_out: []const []const u8 = &.{};
     var page: []const u8 = "";
     var row: []const u8 = "";

@@ -48,7 +48,7 @@ pub fn budgetForCompound(budgets: []const u8, cmd: []const u8) Budget {
     while (lines.next()) |line| {
         var parts = std.mem.tokenizeAny(u8, line, "&;|");
         while (parts.next()) |part| {
-            const c = std.mem.trim(u8, part, " \t");
+            const c = unwrap(part);
             if (c.len == 0 or std.mem.startsWith(u8, c, "cd ")) continue;
             if (first == null) first = c;
             const b = budgetFor(budgets, c);
@@ -56,6 +56,20 @@ pub fn budgetForCompound(budgets: []const u8, cmd: []const u8) Budget {
         }
     }
     return best orelse budgetFor(budgets, first orelse cmd);
+}
+
+/// The command inside `time`, `timeout <n>`, `(` wrappers.
+fn unwrap(part: []const u8) []const u8 {
+    var c = std.mem.trim(u8, part, " \t()");
+    while (true) {
+        if (std.mem.startsWith(u8, c, "time ")) {
+            c = std.mem.trimStart(u8, c[5..], " (");
+        } else if (std.mem.startsWith(u8, c, "timeout ")) {
+            const rest = std.mem.trimStart(u8, c[8..], " ");
+            const end = std.mem.indexOfScalar(u8, rest, ' ') orelse return c;
+            c = std.mem.trimStart(u8, rest[end..], " ");
+        } else return c;
+    }
 }
 
 fn firstWords(s: []const u8, n: usize) []const u8 {
@@ -150,6 +164,8 @@ test "compound commands: the part with a named budget decides" {
     const c = budgetForCompound(b, cmd);
     try std.testing.expectEqualStrings("zig build test", c.key);
     try std.testing.expectEqualStrings("python3 -I -", budgetForCompound(b, "python3 -I - x").key);
+    const wrapped = "sed -i x f && time (timeout 600 zig build test 2>&1 | head)";
+    try std.testing.expectEqualStrings("zig build test", budgetForCompound(b, wrapped).key);
 }
 
 test "a slow command updates its debt line in place and logs only the first time" {

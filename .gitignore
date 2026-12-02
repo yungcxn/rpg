@@ -5,3 +5,4 @@ zig-out/
 .env
 __pycache__/
 agent/crew/
+proofs/.lake/

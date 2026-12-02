@@ -1,0 +1,18 @@
+lean 4 here (2026-12-02)
+
+- install: elan in ~/.elan, not on PATH (--no-modify-path); stable = v4.36.0
+  (2026-11-16), pinned in proofs/lean-toolchain. 3.1 GB on disk with one toolchain, no
+  mathlib (estimate was 0.5-1 GB). Core has omega, decide, bv_decide, grind,
+  fun_induction; lean-beam (cli + mcp for agents) ships in ~/.elan/bin.
+- warningAsError in the lakefile: deprecated names fail the build. v4.36: if_pos ->
+  ite_eq_left, if_neg -> ite_eq_right (same arguments).
+- have is a keyword: not a variable name.
+- fun_induction needs a definition by pattern matching; one with if h : n = 0 then ...
+  else match ... got no functional induction theorem. termination_by _ xs => xs.length
+  plus decreasing_by simp; omega worked for chunks.
+- an if in a recursive def: by_cases on the condition, then simp only [f, ite_eq_left hb]
+  (or ite_eq_right) at the goal; split at h and the goal at once is not supported.
+- floats: lean's Float has no reasoning support; model in Nat / Int / BitVec, test the
+  real floats by property tests (playbooks/verify.txt tier 3).
+- first build of the wrap model: under 1 s after the toolchain download; the vectors exe
+  writes 313 cases in 4 ms.
