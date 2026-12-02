@@ -7,18 +7,17 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   counts: model them in lean when they land
 - local ai (the user 2026-12-02, kb/art-tools.txt): tested, then removed (not used
   regularly); the sound listen test stays in ask.txt (clips in ~/Documents/ai/results)
-- doubled palette try (the user 2026-12-02): the user's palette plus as many new colors
-  again, for every visual (sprites, shading, effects, ui); the agent finds the colors the
-  palette misses but that fit its style fully (vibrancy, hue steps, value range). Must be
-  easy to revert: a switch (build option and own asset copies, e.g. assets/wide/), the
-  current palette and sheet untouched; shown on a review page beside the current look,
-  removed in one step if the user doesn't like it
+- palette 32 (the user 2026-12-02, taste.txt): the wide palette accepted (round 4 plus
+  two new hues for the doubled magenta/plum and teal/cyan); every sprite in 32 colors, one
+  build, 5 bit sheet; an in game switch 32 / 16 (clamped to the user's base) / 8. In the
+  palette lane (log lane-palette), merging after its rebase
 - constraints audit (the user 2026-12-02, kb/design.txt constraints are performance): go
   through the sheet, material, gbuf, light and audio paths: where does data take more bits
   than the 16 colors or the chip sound need (gbuf formats, material 16 bit, i16 at 32 khz,
   mixer floats)? Pack it and measure frame time and memory before and after
 - particles (taste 2026-12-02 yes, log 2026-12-02-37): weak spots left: path dust in tree
-  shade reads pink, embers small against the lit ground, no particle sounds yet
+  shade reads pink, no particle sounds yet. Ambient redo (lane-ambient) waits on the review
+  ~/Documents/rpg-review/2026-12-02-ambient; embers stay small on the lantern's dithered halo
 - art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
 - roll dust (2026-12-02): the dive roll's dust kick from the particles lane, on

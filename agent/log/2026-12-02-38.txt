@@ -1,0 +1,34 @@
+  flickering lantern embers (lane ambient)
+done: the user on the particles review step 4: "i dont get ambient" (before and after
+  differed by a few 1 px dots).
+- cable (Game.ambient_particles, particles .arc .zap): on ambience.cable_spark a white star
+  then a 2x2 core 5 px over the end (the cable art's own glint sits on the end), 4 to 8 zap
+  sparks arcing about 18 px up, bouncing once (bounce 0.3), cooling snow, sand, orange,
+  red, wine, streaking when fast. scene.lights: the end flashes a light (radius 26 shrinking
+  to 6 over 4 ticks, scene.arc_flash, stateless from the tick hash); by day it is not seen,
+  at night it lights the grass.
+- fluff (.mote): new sheet shape seed (row 9 cols 16-31): a 2 px core with its palette.warm
+  pixel on top; snow core, peach top, a snow star twice a life (catching the sun), peach
+  dot as it comes and goes. Spawns in the view (150 x 80 around the player) while a meadow
+  spot is near, once in 30 ticks, at most 8; drifts left 0.08-0.2 px a tick plus wind,
+  sways 3 px, life 160-230.
+- embers: once every 30 ticks (was a chance a tick; at 1 in 30 a run saw 4 hits in 300
+  ticks, one ember at a time), life 80-110, rising 0.3 px a tick, sway 2, 2 px tall,
+  flickering snow / sand / orange with red (red reads on the lantern's dithered halo where
+  sand and orange vanish), then red and wine dots.
+- changed px per frame, before vs after, review crops (headless 320x180): cable day 48 px
+  crop: 0 8 17 22 17 14 12 10 10 8 12 10 12 11 7 7 3 3 (frame 1 is before the crackle);
+  cable night: 0 1062 288 21 25 17 13 ...; fluff 64 px: 3-8 (one seed); meadow 176 px:
+  9-22; embers 48 px: 7-32.
+- tests: shape cells hold the seed (3 px, core at the origin); the crackle throws one arc
+  and 4..8 zaps; the flash shrinks and goes out; tests/live/particles.txt: 0.07% six ticks
+  into the crackle, the night flash over 0.5% (measured 2%).
+- goldens: images reblessed (fluff seeds in the view by day, embers on their cadence):
+  particles_embers, night_lantern, after_chain, controls_menu, bag, menus_closed, rain,
+  fog, arc_swing_down, arc_back_down, arc_swing_up, arc_back_up, arc_thrust_right, wolf,
+  wolf_claws, wolf_claws_down, wolf_pounce_down, roll_right; all captures rewritten (sheet).
+- review: ~/Documents/rpg-review/2026-12-02-ambient, 3 steps (cable day / night, fluff
+  close / meadow, embers), before | after.
+why: the seed is two-tone so it reads on lime grass (sky or peach alone match its
+  luminance); embers flicker through red because the lantern halo is a sand and orange
+  dither; the flash is a light, not a sprite, so it costs nothing when no cable crackles.

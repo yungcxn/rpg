@@ -38,3 +38,14 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   2026-12-02-palette: right (wide) over current; its too bluish; the sprites need a
   recolor with the new colors in use, new proposal needed
 2026-12-02 yes particles (steps, hits, weather, ambient), review 2026-12-02-particles: right
+2026-12-02 no ambient particles (cable sparks, meadow fluff, lantern embers), review
+  2026-12-02-particles step 4: i dont get ambient (a few 1 px dots in wide crops)
+2026-12-02 no doubled palette round 3 (warm, sprites recolored), review 2026-12-02-palette:
+  its really much often times the same color; use distinct special colors; red is
+  missing, i want it vibrant like currently; now its really green dominant; my greens
+  are nice, maybe 1 green is missing at max
+2026-12-02 yes ambient particles redone (cable crackle and night flash, seed fluff, embers),
+  review 2026-12-02-ambient: right
+2026-12-02 yes doubled palette round 4 (16 distinct vivid colors as accents), review
+  2026-12-02-palette: right; magenta and plum are doubled, teal and cyan are doubled, find
+  new ones; all sprites in 32 colors; an in game switch 32 / 16 (clamped to the base) / 8

@@ -10,6 +10,7 @@ const items = @import("items.zig");
 const input = @import("input.zig");
 const combat = @import("combat.zig");
 const particles = @import("particles.zig");
+const ambience = @import("ambience.zig");
 const Dir = art.Dir;
 
 const tile_px = art.tile_px;
@@ -94,6 +95,11 @@ const bolt_light_radius = 14;
 const bolt_color = 0x90d8ff;
 const saber_light_radius = 44;
 const saber_color = 0xb0f0ff;
+// the cable's crackle flashes its end this many ticks
+const arc_flash_ticks = 4;
+const arc_light_radius = 26;
+const arc_color = 0xd0f0ff;
+const arc_height = 3;
 // the "press E" bubble sits just above the princess's head
 const bubble_dy = 4;
 // screen sprites drawn last: hearts, stamina, mana, the name plate and name, the box, its
@@ -189,6 +195,16 @@ pub fn shake(game: *const Game) [2]f32 {
 pub fn focus(game: *const Game) [2]f32 {
     const p = game.player.sprite_at(game.draw_t);
     return .{ p.x + tile_px / 2, p.y + tile_px };
+}
+
+// the cable's flash radius: full on its crackle, shrinking over the next ticks, null after
+// (the game's tick is past the step that threw the sparks)
+fn arc_flash(tick: u32) ?f32 {
+    for (1..arc_flash_ticks + 1) |k| if (ambience.cable_spark(tick -% @as(u32, @intCast(k)))) {
+        const left: f32 = @floatFromInt(arc_flash_ticks + 1 - k);
+        return arc_light_radius * left / arc_flash_ticks;
+    };
+    return null;
 }
 
 fn visible(s: art.Sprite, cam: [2]f32, view: [2]f32) bool {
@@ -778,6 +794,21 @@ pub fn lights(
         };
         n += 1;
     }
+    if (arc_flash(game.tick)) |r| for (game.world.buzz) |b| {
+        if (n == out.len) break;
+        const end = [2]f32{ b[0] + Game.cable_end[0], b[1] + Game.cable_end[1] };
+        const near = end[0] > cam[0] - r and end[0] < cam[0] + view[0] + r and
+            end[1] > cam[1] - r and end[1] < cam[1] + view[1] + r;
+        if (!near) continue;
+        out[n] = .{
+            .x = end[0],
+            .y = end[1],
+            .radius = r,
+            .color = arc_color,
+            .height = arc_height,
+        };
+        n += 1;
+    };
     // a winding up robot's eye lights its surroundings: the telegraph shows in the dark too
     for (0..game.robots.n) |i| {
         if (n == out.len) break;
@@ -894,6 +925,15 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
     }
     g.inventory.cycle_held();
     try std.testing.expectEqual(without, lights(&buf, &g, cam, view, .{}).len);
+}
+
+test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
+    var t: u32 = 0;
+    while (!ambience.cable_spark(t)) t += 1;
+    try std.testing.expectEqual(null, arc_flash(t));
+    try std.testing.expectEqual(@as(?f32, arc_light_radius), arc_flash(t + 1));
+    try std.testing.expect(arc_flash(t + arc_flash_ticks).? < arc_light_radius / 2);
+    try std.testing.expectEqual(null, arc_flash(t + arc_flash_ticks + 1));
 }
 
 test "lights: the saber glows from the player at night, every bolt in flight" {

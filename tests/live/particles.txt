@@ -1,6 +1,8 @@
 # particles show up and stay on the palette (run: ctl --launch --float @tests/live/particles.txt)
 # wind and clouds off, so a still tick changes nothing. the snapped cable crackles on tick 287
-# (ambience.cable_spark): only its sparks change that tick, 0.02% of the frame (2026-12-02)
+# (ambience.cable_spark): only its arc and sparks change that tick, 0.02% of the frame, 0.07%
+# six ticks on as they arc (2026-12-02). at night the next crackle (tick 325) flashes its end:
+# 2% of the frame
 pause
 fx impact off
 fx wind off
@@ -18,7 +20,13 @@ probe
 expect diff>0.01 palette=100.00
 step 6
 probe
-expect diff>0.01 palette=100.00
+expect diff>0.04 palette=100.00
+clock 23
+step 32
+probe
+step 1
+probe
+expect diff>0.5 palette=100.00
 # sparks and a glint off the rock, kept on the palette
 tp 26 27
 step 2

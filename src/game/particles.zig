@@ -12,7 +12,7 @@ const C = palette.Color;
 
 pub const max = 160;
 
-pub const Shape = enum(u4) { dot, wide, tall, blob, slash, lash, plus };
+pub const Shape = enum(u4) { dot, wide, tall, blob, slash, lash, plus, seed };
 const first_row = 6;
 // the origin pixel of every shape in its cell (2 px margins: the sheet bevels nothing there)
 pub const origin = [2]f32{ 2, 13 };
@@ -33,6 +33,8 @@ pub const Kind = enum(u8) {
     drip,
     glint,
     spark,
+    arc,
+    zap,
     ember,
     mote,
     trail,
@@ -147,24 +149,60 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .glow = true,
         .streak = true,
     },
-    // a lantern's ember, rising and dying out
+    // the snapped cable's crackle: a white hot star, then a 2 px core cooling in place
+    .arc = .{
+        .steps = &.{
+            st(.snow, .plus), st(.snow, .blob), st(.snow, .blob),  st(.sand, .blob),
+            st(.sand, .blob), st(.sand, .dot),  st(.orange, .dot),
+        },
+        .life = .{ 12, 14 },
+        .gravity = 0,
+        .glow = true,
+    },
+    // the crackle's sparks: high arcs that bounce once and cool through the warm ramp
+    .zap = .{
+        .steps = &.{
+            st(.snow, .dot),   st(.snow, .dot),   st(.sand, .dot), st(.sand, .dot),
+            st(.orange, .dot), st(.orange, .dot), st(.red, .dot),  st(.wine, .dot),
+        },
+        .life = .{ 28, 38 },
+        .gravity = 0.15,
+        .drag = 0.97,
+        .bounce = 0.3,
+        .grip = 0.5,
+        .glow = true,
+        .streak = true,
+    },
+    // a lantern's ember: rises, flickers between hot and red (red reads on the lit ground),
+    // drifts and dims over a long life
     .ember = .{
         .steps = &.{
-            st(.snow, .dot),   st(.sand, .dot), st(.sand, .dot), st(.orange, .dot),
-            st(.orange, .dot), st(.red, .dot),  st(.wine, .dot),
+            st(.snow, .tall), st(.sand, .tall),   st(.snow, .tall),   st(.red, .tall),
+            st(.sand, .tall), st(.orange, .tall), st(.red, .tall),    st(.sand, .tall),
+            st(.red, .tall),  st(.orange, .tall), st(.red, .tall),    st(.sand, .tall),
+            st(.red, .tall),  st(.red, .tall),    st(.orange, .tall), st(.red, .tall),
+            st(.red, .dot),   st(.wine, .dot),    st(.red, .dot),     st(.wine, .dot),
         },
-        .life = .{ 44, 68 },
-        .gravity = -0.02,
-        .drag = 0.95,
+        .life = .{ 80, 110 },
+        .gravity = -0.012,
+        .drag = 0.96,
         .glow = true,
-        .sway = 1,
-    },
-    // seed fluff drifting over a meadow by day, catching the light now and then
-    .mote = .{
-        .steps = &.{ st(.snow, .dot), st(.peach, .dot), st(.snow, .dot), st(.snow, .dot) },
-        .life = .{ 140, 200 },
-        .gravity = 0,
         .sway = 2,
+    },
+    // seed fluff drifting over a meadow by day: a light core with a sunlit side, catching
+    // the sun now and then (a star for a few ticks), faint as it comes and goes
+    .mote = .{
+        .steps = &.{
+            st(.peach, .dot), st(.snow, .seed), st(.snow, .seed),  st(.snow, .seed),
+            st(.snow, .seed), st(.snow, .plus), st(.snow, .seed),  st(.snow, .seed),
+            st(.snow, .seed), st(.snow, .seed), st(.snow, .seed),  st(.snow, .seed),
+            st(.snow, .seed), st(.snow, .seed), st(.snow, .seed),  st(.snow, .plus),
+            st(.snow, .seed), st(.snow, .seed), st(.snow, .seed),  st(.snow, .seed),
+            st(.snow, .seed), st(.snow, .seed), st(.peach, .seed), st(.peach, .dot),
+        },
+        .life = .{ 160, 230 },
+        .gravity = 0,
+        .sway = 3,
     },
     // the glow a bolt leaves behind
     .trail = .{
@@ -550,6 +588,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
         .slash = 2,
         .lash = 2,
         .plus = 5,
+        .seed = 3,
     });
     for (std.enums.values(Shape)) |s| for (1..16) |ci| {
         const c: art.Cell = @bitCast(shape_cell(s, @fromBackingInt(@intCast(ci)), false));
@@ -559,7 +598,8 @@ test "every shape cell holds its shape, every color in the palette's place" {
         for (0..art.tile_px) |y| for (0..art.tile_px) |x| {
             const v = art.pixel(left + x, top + y);
             if (v == 0) continue;
-            try std.testing.expectEqual(ci, v);
+            // a seed's side pixels are a softer color
+            if (s != .seed) try std.testing.expectEqual(ci, v);
             n += 1;
         };
         try std.testing.expectEqual(pixels.get(s), n);
