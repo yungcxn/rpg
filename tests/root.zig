@@ -104,3 +104,48 @@ test "random walk keeps every invariant" {
         }
     }
 }
+
+test {
+    _ = verify;
+}
+
+// fuzz (opt-in, bounded: `zig build test --fuzz=100K`; a plain `zig build test` runs only
+// the empty input): held action sets for a few ticks each, every invariant on every tick
+test "fuzz: any held actions keep every invariant" {
+    try std.testing.fuzz({}, struct {
+        fn one(_: void, s: *std.testing.Smith) !void {
+            var game = sim.Game.init(&sim.world.overworld);
+            const all_bits = std.math.maxInt(@FieldType(sim.input.Actions, "bits").MaskInt);
+            while (!s.eosWeightedSimple(15, 1)) {
+                const mask = s.valueRangeAtMost(u32, 0, all_bits);
+                const held: sim.input.Actions = .{ .bits = .{ .mask = @intCast(mask) } };
+                for (0..s.valueRangeAtMost(u8, 1, 120)) |_| {
+                    game.step(held);
+                    try verify.all(&game);
+                }
+            }
+        }
+    }.one, .{});
+}
+
+// any control line gets a reply or a pending step, never a crash
+test "fuzz: control lines never crash" {
+    try std.testing.fuzz({}, struct {
+        fn one(_: void, s: *std.testing.Smith) !void {
+            var game = sim.Game.init(&sim.world.overworld);
+            var ctl: sim.control.Control = .{};
+            var line: [96]u8 = undefined;
+            var reply: [512]u8 = undefined;
+            const v: sim.control.View = .{ .cam = .{ 0, 0 }, .view = runner.view };
+            while (!s.eosWeightedSimple(7, 1)) {
+                const n = s.slice(&line);
+                _ = ctl.command(line[0..n], &game, v, &reply);
+                ctl.steps_left = @min(ctl.steps_left, 5);
+                while (ctl.may_tick() and ctl.steps_left > 0) {
+                    game.step(ctl.actions());
+                    _ = ctl.ticked();
+                }
+            }
+        }
+    }.one, .{});
+}

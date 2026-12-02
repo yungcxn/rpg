@@ -1,0 +1,23 @@
+done:
+- agent/tools/px.zig (zig build px -- ...): get/put glyph grids, view previews (tile
+  rect or grid file, scaled, repeated), lint (orphans, colors), turn (lossless quarter
+  turns, mirror), synth (efros-leung neighborhood synthesis from the user's tiles into ?
+  holes, wraps, seeded). png codec moved to tools/png.zig with a new encoder, shared with
+  the sheet build tool; get+put round trip is pixel exact
+- side roll (cells 18..26, row 39): the user's two crouch frames, a tucked ball in four
+  lossless quarter turns (hair synthesized from the back of head tiles, lower right rim
+  darkened, hop of 3 px off the shadow), deep crouch, crouch, lowered idle as recovery.
+  the old unused second side set at 27..35 is untouched
+- playbook pixel-art: the px workflow
+why:
+- px is built by build.zig, not zig run: it shares the png codec and palette module
+  instead of a copy
+open:
+- [ ] taste check by the user: night darkness (ramp thresholds), normal strength, shadow
+  length (constants at the top of spirv/light_fragment.zig); side roll look
+- [ ] paint first overrides into assets/normals.png where computed normals look wrong
+- [x] art tool agent/tools/px.zig + playbook update
+- [x] side roll redraw
+- [ ] missing sprites: asked the user which
+- [ ] day shaders: sun + cast shadows, wind sway, cloud shadows, lantern fix
+- [ ] interact key E + princess dialogue + pixel font

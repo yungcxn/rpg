@@ -1,0 +1,32 @@
+next: the self-planning loop (the user drops wishes, answers q and taste tests, nothing else)
+
+session start (the SessionStart hook prints open, ask, debt and the last log lines):
+1. ask.txt not empty: one AskUserQuestion batch (up to 4) with the highest value items,
+   each self contained (what, how to see it, the options, the agent's pick). Taste
+   tests the user cannot judge right now stay.
+2. answers: taste -> taste.txt (the user's words), q -> kb/design.txt (decision, date,
+   why), delete the ask line, adjust open.txt.
+
+a wish from the user: write it to open.txt at the place its priority puts it, a design
+decision in it goes to ask.txt as a q with options and a recommendation (code-dev rule),
+then work.
+
+work: the top open item that is not blocked by ask.txt.
+1. plan in a few lines; matching playbook (art, sound, verify, play-test, 3d-pixel).
+2. build; verify per playbooks/verify.txt when logic changed.
+3. zig run agent/tools/gate.zig (--gpu after render changes); red: fix, never hand back.
+4. a taste line in ask.txt when the user's eye or ear decides (art, sound, feel).
+5. log entry (agent/tools/log.zig add), open.txt updated, save point line for the user.
+6. challenge: one line on what the agent would do differently, as a proposal in ask.txt
+   only if it changes the plan.
+
+improve the setup: a playbook step that was wrong gets fixed in that playbook; a check
+done by hand twice becomes a tool or a gate line; a slow tool gets a debt line by itself
+(budgets.txt).
+
+crew (agent/tools/crew.zig) instead of a subagent when: the job is self contained and
+long (critic passes, research sweeps, proof search), its transcript would cost more
+context than its result, or a tool starts it. The brief is task.txt (all context, the
+crew member knows nothing else), the result is result.txt; read only that. ~0.02 usd
+minimum per job (2026-12-02). Sonnet by default, --opus only for hard, quality critical
+work sonnet failed at.

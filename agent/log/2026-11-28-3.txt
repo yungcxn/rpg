@@ -1,0 +1,10 @@
+done:
+- skill section Design: data oriented, easy to understand, file modularity, engine/game split
+  (engine module at src/engine/root.zig, no game imports, enforced by zig module paths)
+
+open:
+- [ ] move code: renderers/, Renderer.zig, util/ to src/engine/; main.zig to src/game/;
+  engine module in build.zig
+- [ ] build the suite: zig build test running in-file tests and tests/, one artifact per area
+- [ ] first verifiers, once there is game state to check
+- [ ] zls is 0.17.0 while zig is 0.17.1

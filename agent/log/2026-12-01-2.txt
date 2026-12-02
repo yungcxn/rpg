@@ -1,0 +1,26 @@
+done:
+- decision: "proceed" took the agent's recommendation from kb/testing.md: record and
+  traces, offline sound, then golden frames on lavapipe (a new gate after render or sim
+  changes)
+- rpg --record <path> (sim.Recorder: hold / release / step lines, tp clock weather give,
+  a closing expect); a replay test in tests/root.zig
+- tests/runner.zig: every scenario twice (trace + mix hash equal), against
+  tests/golden/<name>.txt (state every 60 ticks; sound rms / peak / silent / clipped with
+  slack), zig build test -Dbless rewrites them; ambience tour moved to tests/scenarios
+- sound: Game.hear(sink) shared by the game loop and tests; Mixer.Level, set_levels,
+  set_room (Audio.set_beds -> set_levels); engine.Meter (audio/meter.zig) streaming;
+  loud is now zig build loud on the meter
+- headless: Renderer.Config.headless, Base.framebuffer_size (glfw or the headless
+  surface's), vkCreateHeadlessSurfaceEXT; rpg --headless renders only for probes;
+  control golden <name>, golden.zig compare / diff, rpg --bless writes the image;
+  ctl --headless (lavapipe icd, 2 threads, 320x180); tests/live/golden.txt: 12 frames
+  (field, the three light arcs, menus, night lantern, rain, fog, wolf)
+- checked: two golden runs equal, a swapped image fails with got / diff png, the seven
+  live tests pass headless, motion 7 of 7 headless
+why:
+- headless golden frames need no window or gpu: today the nvidia driver hung window
+  creation, and the arcs and the controls menu were first seen through them
+- exact frame match (no tolerance) as chromium gold and mesa ci do; one baseline set,
+  lavapipe only; golden is skipped on a real gpu so live files can carry the lines
+- a toggle key needs a tick without it between two taps (the menu stayed open in the
+  first golden run): scripts, not the game

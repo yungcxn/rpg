@@ -1,0 +1,36 @@
+verify: logic the tests can only sample gets checked for all cases
+
+Decided by the user 2026-12-02: zig explorer + lean 4 core (no mathlib), floats by
+property and fuzz tests. Rocq and TLA+: no.
+
+when: new or changed logic where a wrong case would ship unnoticed: state machines
+(player moves, robots, menus, items, quests), timing tables, buffers and windows,
+integer math on any input (wrap, packing, raster rules, mixing bounds), save formats.
+Not for: drawing, tuning numbers, code a scenario test already covers in full.
+
+tier 1, finite logic: tests/explore.zig (own test artifact, ReleaseSafe).
+- a Key of the logic state: drop what the logic never reads (position, drawing clocks),
+  clamp counters where the logic stops telling them apart, zero fields unused in a mode;
+  write each reduction's reason in one line next to it. A wrong reduction hides states:
+  argue it from the code (grep every read of the field).
+- inputs as classes (one direction stands for all when the logic reads only "moving").
+- checks: per transition invariants, settles with no input, presses never dropped from a
+  free stance. Add a property for every bug fixed in that logic.
+- cost: 251k states, 217M transitions, 14 s (player, 2026-12-02); zig caches the result
+  until sim code changes. Over 20 s: find a reduction before adding inputs.
+
+tier 2, unbounded integer logic: lean 4 in proofs/ (lake project, core only).
+- an executable lean model of the zig function (same names), theorems over every input
+  (omega, decide, bv_decide, grind), no sorry in the gate.
+- the link to the code: the model writes test vectors (lake exe vectors > tests/vectors/
+  <name>.txt), a zig test replays them against the real function. A proof about a model
+  that drifted from the code is worthless; the vectors catch drift.
+- long proof searches go to a crew job (--tools Read,Write,Bash, lake build in the loop),
+  sonnet first, --opus for a proof sonnet failed twice.
+- gate: lake build in proofs/ once the toolchain exists (open.txt).
+
+tier 3, floats: property tests and std.testing.fuzz (bounded in zig build test, deep
+with --fuzz) against invariants (tests/verify.zig).
+
+findings: a broken invariant in game logic is a bug (fix with a test); one that is a
+design gap (the rules allow something odd) goes to ask.txt as a q.

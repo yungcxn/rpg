@@ -1,0 +1,31 @@
+done:
+- items.zig: Item enum + comptime info table (name, icon, kind, stack, light); the
+  inventory: key items in an EnumSet + held item, consumables in an 8 slot SoA bag
+  (item, count, len) with stacking, adds are all or nothing (a partial add would let a
+  pickup hand out items twice); tests
+- world pickups: comptime SoA (pickup_pos, pickup_item), the sim keeps a taken
+  bitset; the lantern lies by the spawn, two apples south (apples have no use yet)
+- keys: E picks up what lies under or in front of you (before talking), Q cycles the held
+  key item (or empty hands), I/Tab opens the bag (the world waits); ctl give <item> [n],
+  state hand= bag=
+- art (px): lantern, apple, lantern in hand, slot frame (row 47, flat normals)
+- scene: pickups as y sorted sprites, the lantern drawn at the hand per facing (in front
+  except facing up), its light only while held and from the hand; hud slot with the held
+  item; the bag panel (key items row, stacks with counts)
+- warm light: per color warm table (palette.warm, 4 bits each in a 16 byte block after
+  the lights ubo); warm point lights (lantern, sunflower glows) turn up to half of the lit
+  pixels to their warm color by a 4x4 bayer dither, fading with the light's falloff;
+  sunflower glows now night only (they stippled orange halos at noon)
+- found by validation, fixed: a uniform block array member needs 16 byte alignment; the
+  per frame ubo slots must be multiples of minUniformBufferOffsetAlignment (528 byte slots
+  lost the device). slots now round up to the device limit (mem.FrameUbo)
+- incident: after that device loss a stuck screenshot (import) held X and every new
+  vulkan app hung; killing it fixed it, nothing else was affected. screenshots now run
+  under a timeout
+- tests: items scenario, light_fx checks the lantern put away darkens the center (-0.285)
+open:
+- [x] items + inventory + lantern pickup + warm lantern light
+- [ ] traveler cloak outfit for all player frames
+- [ ] apple use (health), more items
+- [ ] taste check by the user, princess text, missing sprites, plateau cliff shadows,
+  albedo target removal, spir-v store checker

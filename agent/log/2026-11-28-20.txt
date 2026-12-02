@@ -1,0 +1,24 @@
+done:
+- user: the game binary installs to the repo root (./rpg), not zig-out/bin; ctl, the
+  play-test playbook and .gitignore follow
+- found: "tearing" is no swapchain tearing (fifo/vsync); the map grass sway shifts the top
+  half of every tile by 1 px in lock step and wraps it around the tile edge
+- decisions (user): tall grass, sprouts and flowers become sprites (clear background, sun
+  shadows, y sort with the player, sway per blade from the base); inventory with both
+  layers: key items as an EnumSet + held item, consumables in a small fixed SoA slot bag,
+  items an enum with a comptime table, world pickups comptime SoA + taken bitset; lantern
+  light only while the lantern is held, warm look by a per color warm palette table,
+  dithered by lantern strength; player outfit: traveler with a short hooded cloak, satchel
+  strap, boots
+- user asks: baked ground shadows in sprite art go (dynamic shadows replace them), the text
+  box must not clip and look nicer, checkers for tearing, shadow and grass bugs so the user
+  adjusts less
+open:
+- [ ] checkers: temporal flicker probe, baked shadow lint, wind math tests
+- [ ] remove baked ground shadows from sprite art
+- [ ] grass, sprouts, flowers as swaying sprites with shadows
+- [ ] text box: wrap, pages, nicer look
+- [ ] items + inventory + lantern pickup + warm lantern light
+- [ ] traveler cloak outfit for all player frames
+- [ ] taste check by the user (see previous entries), princess text, missing sprites,
+  plateau cliff shadows, albedo target removal, spir-v store checker

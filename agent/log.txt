@@ -1,0 +1,72 @@
+2026-11-28-1 setup: code-dev skill, agent folder, zig 0.17.1
+2026-11-28-2 test suite requirements in code-dev
+2026-11-28-3 design rules in code-dev
+2026-11-28-4 decisions, resources, playbooks in code-dev
+2026-11-28-5 skill made project neutral
+2026-11-28-6 world drawing, player animation, control socket
+2026-11-28-7 sub-pixel rendering at native resolution
+2026-11-28-8 scenario tests and live showcase
+2026-11-28-9 vsync, zls check
+2026-11-28-10 lighting: day/night, point lights, water shimmer, palette modes
+2026-11-28-11 frame probes: testing the look without screenshots
+2026-11-28-12 load measurement
+2026-11-28-13 deferred lighting: normals, art grid light, shadows, emissive, ramps
+2026-11-28-14 sprite quads lit again, no roll dust, no stress runs
+2026-11-28-15 decisions: side roll, day shaders, art tool, interact
+2026-11-28-16 px art tool, side roll redrawn
+2026-11-28-17 day shaders: sun shadows, clouds, wind, lantern
+2026-11-28-18 interact: E talks to the princess
+2026-11-28-19 freeblend removed, sun shadows from a shadow map
+2026-11-28-20 decisions: grass sprites, inventory, warm lantern, cloak; exe in root
+2026-11-28-21 checkers, no baked shadows, grass sprites, smooth motion, text box
+2026-11-28-22 items, inventory, lantern, warm light
+2026-11-28-23 cloak proposal
+2026-11-28-24 user asks: foot shadow bug, grass flat on the ground, sound effects
+2026-11-28-25 grass on the ground, foot shading, sound effects
+2026-11-28-26 traveler cloak on all player frames
+2026-11-28-27 research applied: sound recipes, mixer room, sprite conventions
+2026-11-28-28 decisions: red cape, ambience, health, world elements
+2026-11-28-29 red cape, ambience, health, world batch 1
+2026-11-28-30 world batch 2: lift and throw, cut, ledges, wading, bridge, well, house
+2026-11-28-31 red cape on the roll balls
+2026-11-28-32 princess line by the user
+2026-11-28-33 user feedback after playing (logged only, no work yet)
+2026-11-28-34 playtest fixes: shadow gap, sounds, ground lights, trees; design kb
+2026-11-28-35 decision: art pipeline
+2026-11-28-36 open.md instead of carried open lists
+2026-11-29-1 px shape, a 5x4 house
+2026-11-29-2 background test windows, night stipple
+2026-11-29-3 forest edge, cape on all roll frames, albedo target gone
+2026-11-29-4 sound wish
+2026-11-29-5 terrain height: plateau shadows
+2026-11-29-6 cicadas
+2026-11-29-7 sound by place and distance
+2026-11-29-8 stereo
+2026-11-29-9 weather
+2026-11-29-10 wet ground, puddles, leaves
+2026-11-29-11 the rusty sword
+2026-11-29-12 swing poses, sparks on rocks
+2026-11-29-13 rogue robots
+2026-11-29-14 user verdict on the agent's art
+2026-11-29-15 art framework and overhaul of the agent's art
+2026-11-29-16 art overhaul: second batch of props
+2026-11-29-17 combat: readable sword, flinch, lunges that land
+2026-11-29-18 combat: critic pass
+2026-11-29-19 combat: body redraws, second critic pass
+2026-11-29-20 combat: last critic leftovers
+2026-11-29-21 plateau shadows: soft edges, sloped ramps, sword shadow
+2026-11-29-22 combat core: move table, buffer, chain, charge, parry and riposte
+2026-11-29-23 px blade and px pose (roadmap step 3)
+2026-11-29-24 weapons and spells (roadmap 4)
+2026-11-29-25 juice (roadmap 5)
+2026-11-29-26 werewolf mode (roadmap 6)
+2026-11-30-1 ambience (roadmap 7)
+2026-11-30-2 art method decision
+2026-11-30-3 creative directions, hard rules, art plan
+2026-11-30-4 3d -> pixel pipeline, the player redone
+2026-11-30-5 the grazer (robot in 3d)
+2026-11-30-6 the werewolf in 3d
+2026-12-01-1 controls menu, attack arcs, test setup
+2026-12-01-2 test setup: replay, offline sound, headless goldens
+2026-12-02-1 debt: slow zig build install check test
+2026-12-02-3 tooling: txt docs, split log, gate, debt, hooks, crew, explorer

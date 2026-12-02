@@ -159,4 +159,13 @@ pub fn build(b: *std.Build) void {
         const t = b.addTest(.{ .root_module = mod });
         test_step.dependOn(&b.addRunArtifact(t).step);
     }
+    // exhaustive state exploration (tests/explore.zig): optimized, safety checks kept
+    const explore_mod = b.createModule(.{
+        .root_source_file = b.path("tests/explore.zig"),
+        .target = target,
+        .optimize = .ReleaseSafe,
+        .imports = &.{.{ .name = "sim", .module = sim }},
+    });
+    const explore = b.addRunArtifact(b.addTest(.{ .root_module = explore_mod }));
+    test_step.dependOn(&explore.step);
 }

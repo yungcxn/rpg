@@ -1,0 +1,25 @@
+open: the agent's backlog, top first; the agent works it top down (playbooks/next.txt).
+One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. Debt: debt.txt.
+
+- lean 4 (playbooks/verify.txt tier 2): waits on the user's install (elan, the download was
+  denied to the agent): ! curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s --
+  -y --default-toolchain stable --no-modify-path ; then proofs/ (lake, core only), first
+  model dialogue.wrap (rows fit, words whole and in order, greedy), vectors replayed in
+  zig, lake build in the gate
+- explorer next: robots (tests/explore.zig pattern), Game level stamina / mana bars
+- finish the fuzz + invariants work in the tree (sim.zig, tests/root.zig, tests/verify.zig,
+  tools/png.zig): gates green 2026-12-02, no log entry yet; std.testing.fuzz runs
+- art overhaul (top priority, the user 2026-11-30): more creatures of direction C
+  (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
+- player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso), down
+  / up swings move the hand little (facing specific swings), the side tumble's head dips
+  under the cell bottom, the roll ball pillow shades
+- the claw streaks (sheet 20,46) were drawn for the old wolf claws: redraw for the 3d wolf
+- px pose on a real cmu bvh file (kb/mocap.txt)
+- gpu live gates unchecked since 2026-12-01 (nvidia irq hang): rerun the seven with --float
+  after a reboot
+- test setup from kb/testing.txt: sound lufs per place, click / pop and goertzel pitch
+  checks; fuzz targets and wider invariants (robots, stats, items, sound count); sync
+  validation run; sheet lint and a grade ratchet; frame capture replay
+- later: sprites on plateaus need a height once plateaus are walkable; indoor room echo
+  once interiors exist; a ruins area; a zig spir-v store checker if mistyped stores return

@@ -1,5 +1,5 @@
 // art grading for px: numbers about a sprite or an animation strip that catch amateur
-// work before anyone looks at it. calibrated on the user's own art (agent/kb/art-grading.md)
+// work before anyone looks at it. calibrated on the user's own art (agent/kb/art-grading.txt)
 const std = @import("std");
 const palette = @import("palette");
 
@@ -416,7 +416,7 @@ fn ratio(a: usize, b: usize) f32 {
     return @as(f32, @floatFromInt(a)) / @as(f32, @floatFromInt(b));
 }
 
-// limits from the user's art (agent/kb/art-grading.md); a sprite past one loses points
+// limits from the user's art (agent/kb/art-grading.txt); a sprite past one loses points
 pub const Limits = struct {
     specks_share: f32 = 0.13,
     orphans_per_100: f32 = 4.0,

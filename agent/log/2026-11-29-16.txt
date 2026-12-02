@@ -1,0 +1,19 @@
+done:
+- fence as 3 pieces (left end, middle, right end at 7..9,55: a post per tile, rails join
+  them; objects.post gone, world.fence picks the piece); ledge from the user's ring
+  cliff (13..15,2) with capped ends; bridge with beams, boards, end posts and a shadow on
+  the water; streetlamp (roof, glass that glows, collar, plinth); power pole (darker
+  wood, crossarm, insulators, dangling wire, pegs, warning plate); cable (blue sheen,
+  frayed copper, sparks); dish (concave bowl lit from inside, struts, feed with a glowing
+  led, pedestal); sign, pot, mushrooms (amanita, glowing spots); lobed shallow puddle in
+  the pond's colors
+- robot wind-up light: radius 26 -> 18, warm white -> orange (a pool under the robot,
+  not a lamp sized field)
+- grades (props): dish, pot, mushrooms 100, sign, pole 92, lamp 90; fence 82 (rails open
+  at tile edges by design), cable 64 (single px sparks, fx)
+why:
+- foot tufts were the agent's habit, the user's sprites have none and the grader reads
+  them as a broken outline: dropped where they cost points
+- the cable's navy sheen tripped the baked shadow guard: blue instead
+- firefly kept: a 3 px glow, nothing to draw
+- effects' short flat shadow left: hiding it needs a sprite bit in the engine (user call)

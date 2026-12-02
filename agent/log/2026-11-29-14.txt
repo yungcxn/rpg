@@ -1,0 +1,4 @@
+- the user: animations and ideas are horrible, style fit is okay; the agent needs more
+  advanced skills or tools before proceeding, then overhauls its own work (open.md, first)
+- the user: art and animation are the visual core; much time and detail, a complete
+  framework for sprite generation, detailed work and verification/grading first

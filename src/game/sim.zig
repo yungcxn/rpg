@@ -11,6 +11,7 @@ pub const lighting = @import("lighting.zig");
 pub const sfx = @import("sfx.zig");
 pub const ambience = @import("ambience.zig");
 pub const items = @import("items.zig");
+pub const combat = @import("combat.zig");
 pub const dialogue = @import("dialogue.zig");
 pub const weather = @import("weather.zig");
 pub const robots = @import("robots.zig");
@@ -28,6 +29,7 @@ test {
     _ = sfx;
     _ = ambience;
     _ = items;
+    _ = combat;
     _ = dialogue;
     _ = weather;
     _ = robots;

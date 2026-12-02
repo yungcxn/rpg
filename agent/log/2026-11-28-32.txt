@@ -1,0 +1,6 @@
+done:
+- the princess says "HEY, HOW ARE YOU?" (user's text, uppercase font); talk scenario and
+  the wrap test follow the single page
+open:
+- [ ] taste check by the user (playing now), sign texts (agent placeholders), missing
+  sprites, plateau cliff shadows, albedo target removal, spir-v store checker

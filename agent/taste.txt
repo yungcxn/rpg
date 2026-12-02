@@ -1,0 +1,11 @@
+taste: the user's verdicts on look, sound and feel, newest last. The critic reads this
+before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric.
+<date> <yes|no|mixed> <what> <file or how seen>: <the user's reason, their words>
+
+2026-11-28 no props drawn by the agent on grids: amateur next to the user's own art
+2026-11-29 no the agent's animation batch (head shifted 1 px, generated arcs, ellipse
+  robots): horrible; script derived poses read stiff
+2026-11-29 yes the werewolf front idle with broad, spiky purple mane wings
+2026-11-29 mixed hit stop and screen shake: keep them subtle, dont exaggerate
+2026-11-29 no the 2026-11-29 art batch (swing, robot, dummy, gauge, particles, tuck ball,
+  props): below release

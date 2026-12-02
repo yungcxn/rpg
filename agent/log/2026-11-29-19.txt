@@ -1,0 +1,16 @@
+done:
+- up slash body: a real raised arm beside the head (2 px skin, sleeve, 3 px fist, outlined)
+  instead of a 1 px stick; hand at overlay (28,14)
+- down lunge body steps 1 px toward the viewer; down recover body = follow body (hand on
+  the right, the arc no longer reverses); wind ups (right, left, up) crouch 1 px
+- second critic: right swing 4/5 on most points; fixed: blades kept inside the 48 px canvas
+  (len per frame), down contact blade at 70 deg off the hip, smear as a 5 px band
+  narrowing only to 35 % at the tail (no sickle hook), flash frames are clean silhouettes
+  (inner outline px white), robot alert legs apart
+- specs now: right (17,26) -120 | (30,28) -45 smear -140..-45 | (30,28) 0 | (29,32) 30 |
+  (28,32) 60; down (16,24) -140 | (28,34) 135 smear 215..135 | (28,34) 70 len 10 |
+  (29,35) 40 | (29,34) 65 len 9; up (30,23) 25 | (28,14) -45 smear 30..-45 |
+  (28,14) -100 len 9 | (16,19) -160 | (17,32) 140
+why:
+- a full fan smear (8 px) read as a blue shield over the head: the band stays 5 px
+- critic claim rejected: robot walk has no bob (frames 2 and 4 sit 1 px lower)

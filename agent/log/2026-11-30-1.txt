@@ -1,0 +1,22 @@
+done:
+- assessment (to the user): clear days were mostly silence between one shots, every repeat
+  bit identical, mono, one room, 7 khz; the user took all four recommendations
+- engine: synth at 32 khz (soft kept at its 22050 cutoff), bed.zig live noise beds
+  (svf, swell, sweep, flutter, width), Mixer 16 voices, per voice pitch, beds after the
+  low pass, a room (delay, feedback, wet, damp) gliding; Audio packs bed levels and the
+  room into atomics
+- game: world.near comptime distance field (forest, water, cliff, relic; chamfer), beds
+  air leaves water insects cliff hum rain with levels by place, hour, gusts and weather,
+  rooms blended by place, bird songs from syllables (two singers, species grammars, own
+  pitch per bird), creak and ping by the relics, pitch and gain wander on ambient one
+  shots; wind, rain, rain_b, gale one shots and bird..bird_d retired; forest_distance
+  merged into the field
+- tools: agent/tools/loud.zig (rms, peak, silent share of a raw recording);
+  tests/live/ambience.txt (a place tour for ears or recordings)
+- tests: bed, mixer pitch / beds / room glide, room packing, places field, ambience beds,
+  rooms, songs, jitter
+why:
+- cliff tiles = terrain stamp tiles (not the pond): reading elevation at comptime took the
+  warm rebuild from 44 s to 154 s (33 s before the task; +11 s is the 32 khz render)
+- beds skip the echo (diffuse noise gains nothing from it); the cable hum keeps an exact
+  pitch and gain

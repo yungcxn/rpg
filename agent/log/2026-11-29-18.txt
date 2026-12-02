@@ -1,0 +1,17 @@
+done:
+- fresh critic (images only) scored swings 2-3/5 (body barely takes part), hurt 1/5,
+  robot 3-4/5; fixed: slash frame 45 deg short of the target and contact on it, the lunge
+  body held through contact (swing_body 0,1,1,2,3), recover blade at the outer hip
+  instead of between the legs, smears centered on the hand (end at the tip), one rust
+  fleck; wind up bodies lean 1 px (side away from the target, down toward the blade)
+- hurt: squint (eye white to skin, a dark brow px) instead of black sockets, side heads
+  2 px back; white flash poses (4..7,63) while the knock push is over 2.0 (2-3 ticks)
+- robot: walk and alert legs two 2 px legs (far one dark) instead of 1 px bars, recover
+  steam one puff, wreck debris px gone
+- sword specs now (overlay px hand, blade angle; smear center = hand, r 14):
+  right (17,25) -120 | (30,28) -45 smear -150..-45 | (30,28) 0 | (29,32) 30 | (28,32) 60;
+  down (16,24) -140 | (28,33) 135 smear 215..135 | (28,33) 90 | (29,35) 40 | (21,34) 135;
+  up (30,22) 25 | (24,14) -45 smear 30..-45 | (24,14) -100 | (16,19) -160 | (17,32) 140
+why:
+- critic claims rejected: smear off palette (the build enforces the palette, the film
+  scale made it look smooth); dithered light halo (engine light style for every light)

@@ -4,3 +4,4 @@ zig-out/
 *.o
 .env
 __pycache__/
+agent/crew/

@@ -1,0 +1,72 @@
+art: every visual asset starts here (character, creature, prop, effect, tile)
+
+The user's bar is a release title; the agent's own art has been judged far below it
+(taste.txt). The goal of this playbook: nothing reaches the user that the agent's own
+checks would reject, and every user verdict sharpens those checks.
+
+1. brief (before any pixel):
+- what it must say in play, its size, the cells it sits next to; for motion its timing
+  in ticks (the sim's constants) mapped to phases: anticipation, action (smear), contact
+  (held), follow through, recovery. Linger on extremes, rush in betweens.
+- check against kb/design.txt (hard rules: no polytheistic content, no angels) and the
+  direction (kb/art-plan.txt, kb/directions.txt C with A's mood).
+- pick 1-3 release quality references for the problem (kb/inspiration.txt), study what
+  makes them read (proportion, silhouette, cluster size, timing), never copy.
+- read taste.txt: what the user said about similar work.
+- key poses or shapes as words first: line of action, where weight sits, what leads;
+  each pose differs in the whole body, not one part.
+
+2. route:
+- character or creature: playbooks/3d-pixel.txt (blender model -> raster), drawn heads.
+- prop or building: px shape specs (agent/art/<name>.txt, kb/art-tools.txt), kitbash
+  from the user's tiles first; redo props only where the user names them.
+- effect (slash, spark, particle): px smear, px blade, px rot, then hand cleanup.
+- tile or sheet edit: playbooks/pixel-art.txt (sheet facts, normals, elevation, grids).
+
+3. silhouettes first: each key pose as one flat color, film at 1x on grass; fix it there
+   before shading. Centers of mass and weapon tips travel on smooth curves.
+
+4. check (all before the user sees it):
+- zig build px -- film <area|grid> <cw> <ch> out.png [scale]: frames, onion skin, 2x and
+  1x on grass. Look every iteration.
+- zig build px -- grade <area|grid> <cw> <ch> [ground] 90 [props]: must pass 90 (catches
+  technique: outline, noise, pillow, lumps, volume drift, stiff frames; not ideas).
+- self critique, a score 1-5 each, fix anything under 4: reads at 1x on grass; poses
+  intentional and distinct; arcs and spacing; weight and volume; clean pixels; style
+  match next to the user's art.
+- critic (unanchored): a crew job (agent/tools/crew.zig) with only the film pngs, the
+  user's reference sprites, taste.txt and this rubric, not the agent's reasoning. Rules
+  for the job: describe what each frame shows before scoring (it must prove it looked);
+  pairwise against the previous version with the order swapped in a second pass (judges
+  favor a position); verdict new|old|tie per rubric line. Sonnet; --opus only when two
+  sonnet passes disagree on something that matters.
+- ship only if the new version beats the old one in the pairwise on reads-at-1x and
+  style match, and grade passes. Otherwise iterate or report why it is stuck.
+- in game: ctl --launch --headless with probe + shot at the moments that matter; a
+  golden frame when the look should hold.
+
+5. ship: art.zig cells and timing, px regions, live tests, a golden image if the look is
+   meant to stay. Then a taste line in ask.txt: what, how to see it (exact command or
+   keys), the one question. The verdict goes to taste.txt in the user's words.
+
+6. learn: when the user's verdict differs from the critic's, add the reason to
+   taste.txt and fix the rubric line or grade limit that missed it (kb/art-grading.txt).
+
+tools while drawing:
+- Grids by hand (px get, edit, put or keep as files). Copy the previous frame as the
+  start of the next so volume holds. Outline (px outline, then hand fix line runs),
+  fill, shade from the material ramp with the light upper left.
+- Effects: px smear for a slash crescent (head wide, tail narrow, bright rim), then fix
+  by hand: one clean shape, monotone curve runs, no stray px. px rot (rotsprite) for a
+  blade or prop at an angle, then clean. Effects erode from the tail over 2-3 frames.
+- Motion reference: zig build px -- pose <file.bvh> info (frames, joints), then
+  pose <file.bvh> <facing> <from> <to> <count> > /tmp/g.txt for stick figure guides at
+  the game's scale (film them, or lay them under a body in compose with grid); its
+  # frame hand .. ang .. lines are a first blade spec (forearm angle: tune by eye).
+- Weapon overlays: a blade spec (agent/art/sword_*.txt, one line per frame: hand on the
+  body pose's hand, blade angle, length, optional band smear) and
+  zig build px -- blade <spec> > /tmp/o.txt && zig build px -- put <tx> <ty> /tmp/o.txt.
+  Tune numbers, not pixels; hand fixes after put are lost on the next regeneration.
+- Composition as in the game: a compose spec (body + blade + effect at their offsets)
+  so the film shows what the player will see.
+

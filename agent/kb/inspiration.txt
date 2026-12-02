@@ -1,0 +1,16 @@
+inspiration: games and talks worth studying, and why (study only, never copy)
+
+Sources from a research pass 2026-12-02; reviews are opinions, not facts.
+- mina the hollower (yacht club games, released 2026-05-29): top down zelda / castlevania
+  / souls mix; the current release bar for this genre's pixel art, combat and feel.
+  https://gamingtrend.com/reviews/mina-the-hollower-review/
+- elementallis (2026-04): gba style zelda like.
+  https://www.nintendolife.com/news/2026/04/elementallis-brings-a-touch-of-magic-to-gba-zelda-style-adventuring-on-switch
+- death's door: top down combat clarity, telegraphs, short punchy loops.
+- crosscode: timing and positioning in top down combat, ui readability.
+- a link to the past: source in the zelda3 decomp (github.com/snesrev/zelda3); sword and
+  hit timing already in kb/pixel-craft.txt.
+- dead cells: 3d -> pixel pipeline (kb/3d-pixel.txt).
+- gdc 2026: no top down or hit stop talk found; nearest "battlefield 6: game feel is the
+  message", "honing the blade: evolving combat for ghost of yotei", "grappling with
+  success: smooth movement on an indie budget".

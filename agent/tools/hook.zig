@@ -1,0 +1,118 @@
+// hook: claude code hooks for this project (.claude/settings.json), run from the root.
+//   start: the status files as context (open, ask, debt, the last log lines)
+//   post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms
+//   stop:  once per tree state, sends the agent back when code changed and the gate did not
+//          pass on it (gate.zig writes the stamp)
+// usage: zig run -O ReleaseFast agent/tools/hook.zig -- start|post|stop < hook json
+const std = @import("std");
+const Io = std.Io;
+const debt = @import("debt.zig");
+const gate = @import("gate.zig");
+const log = @import("log.zig");
+
+const nagged_path = ".zig-cache/agent-gate-nagged";
+const log_tail = 5;
+const start_files = [_][]const u8{ "agent/open.txt", "agent/ask.txt", "agent/debt.txt" };
+
+const Input = struct {
+    tool_name: []const u8 = "",
+    tool_input: struct {
+        command: []const u8 = "",
+        run_in_background: bool = false,
+    } = .{},
+    duration_ms: ?f64 = null,
+    stop_hook_active: bool = false,
+};
+
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const arena = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(arena);
+    if (args.len < 2) {
+        std.debug.print("usage: hook start|post|stop < hook json\n", .{});
+        std.process.exit(2);
+    }
+    if (init.environ_map.get("AGENT_CREW") != null) return;
+    const root = Io.Dir.cwd();
+    var out_buf: [4096]u8 = undefined;
+    var fw = Io.File.stdout().writer(io, &out_buf);
+    const out = &fw.interface;
+    defer out.flush() catch {};
+
+    if (std.mem.eql(u8, args[1], "start")) return start(io, arena, root, out);
+
+    var in_buf: [4096]u8 = undefined;
+    var in = Io.File.stdin().reader(io, &in_buf);
+    const raw = try in.interface.allocRemaining(arena, .unlimited);
+    const input = try std.json.parseFromSliceLeaky(Input, arena, raw, .{
+        .ignore_unknown_fields = true,
+    });
+    if (std.mem.eql(u8, args[1], "post")) {
+        const ms = input.duration_ms orelse return;
+        if (input.tool_input.run_in_background or input.tool_input.command.len == 0) return;
+        try debt.check(io, arena, root, input.tool_input.command, ms / 1000);
+    } else if (std.mem.eql(u8, args[1], "stop")) {
+        if (input.stop_hook_active) return;
+        if (!try codeChanged(io, arena)) return;
+        const fp = try gate.fingerprint(io, arena, root);
+        var hex: [16]u8 = undefined;
+        _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{fp});
+        const stamp = root.readFileAlloc(io, gate.stamp_path, arena, .unlimited) catch "";
+        const nagged = root.readFileAlloc(io, nagged_path, arena, .unlimited) catch "";
+        if (std.mem.eql(u8, stamp, &hex) or std.mem.eql(u8, nagged, &hex)) return;
+        try root.writeFile(io, .{ .sub_path = nagged_path, .data = &hex });
+        std.debug.print(
+            "code changed and the gate has not passed on it: run " ++
+                "zig run agent/tools/gate.zig (add --gpu after render changes), or say " ++
+                "why not. asked once per tree state.\n",
+            .{},
+        );
+        std.process.exit(2);
+    }
+}
+
+fn codeChanged(io: Io, gpa: std.mem.Allocator) !bool {
+    for (try gate.changedPaths(io, gpa)) |p| {
+        if (std.mem.startsWith(u8, p, "agent/log/")) continue;
+        if (std.mem.startsWith(u8, p, "agent/") and std.mem.indexOfScalar(u8, p[6..], '/') == null)
+            continue;
+        return true;
+    }
+    return false;
+}
+
+fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
+    for (start_files) |f| {
+        const text = root.readFileAlloc(io, f, gpa, .unlimited) catch continue;
+        try out.print("== {s}\n{s}\n", .{ f, std.mem.trimEnd(u8, text, "\n") });
+    }
+    const index = root.readFileAlloc(io, log.index_path, gpa, .unlimited) catch return;
+    const t = std.mem.trimEnd(u8, index, "\n");
+    var seen: usize = 0;
+    var i = t.len;
+    while (i > 0 and seen < log_tail) : (i -= 1) {
+        if (t[i - 1] == '\n') seen += 1;
+    }
+    const from = if (seen == log_tail) i + 1 else 0;
+    try out.print("== {s} (last {d}, details in agent/log/<id>.txt)\n{s}\n", .{
+        log.index_path, log_tail, t[from..],
+    });
+}
+
+test "hook input parses the fields it needs, ignores the rest" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const json =
+        \\{"session_id":"x","tool_name":"Bash","tool_input":{"command":"zig build",
+        \\"description":"d"},"tool_response":{"stdout":""},"duration_ms":45000.5}
+    ;
+    const in = try std.json.parseFromSliceLeaky(Input, arena.allocator(), json, .{
+        .ignore_unknown_fields = true,
+    });
+    try std.testing.expectEqualStrings("zig build", in.tool_input.command);
+    try std.testing.expectEqual(45000.5, in.duration_ms.?);
+}
+
+test {
+    std.testing.refAllDecls(@This());
+}

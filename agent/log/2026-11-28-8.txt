@@ -1,0 +1,17 @@
+done:
+- [x] first verifiers in tests/: verify.zig (finite, on map, feet never in a solid tile)
+  checked every tick by the headless runner and a seeded random walk (5 seeds, 20k ticks)
+- scenario files shared by headless tests and live play: expect command in the control
+  protocol, state line with separate x= y=, ctl.zig @file with exit status
+- src/game/sim.zig as the headless module (main.zig reuses it); collision box query
+  World.first_solid shared by player resolve and the verifier
+- showcase: tests/scenarios/tour.txt played live in the floating window, all expects ok,
+  same numbers as the headless run
+- [x] wrap_vkres no longer logs handled out-of-date results as errors
+why:
+- one scenario format for both runners instead of separate test scripts and demo scripts
+open:
+- [ ] high res shading effects (light, shadows): the fragment shader runs at native
+  resolution; none built yet
+- [ ] mailbox present mode renders uncapped
+- [ ] zls is 0.17.0 while zig is 0.17.1

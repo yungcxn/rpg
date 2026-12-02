@@ -1,0 +1,70 @@
+agent: project rules and index. General rules: the code-dev skill. This adds to it.
+
+project:
+- 2d top down action rpg in zig (snes zelda base, souls-like combat, old world tech ruins
+  in a pastoral land). Performance and comptime are core goals. Design: kb/design.txt.
+- zig 0.17.1 at ~/.local/share/zig/0.17.1, its lib/std is the api truth (kb/zig-0.17.txt).
+- dependencies: vulkan, glfw, libc. Nothing else.
+- tool language for agent/tools: zig std only. Exceptions (the user): python for blender
+  only (agent/blender/, 2026-11-30); lean 4 core for proofs (proofs/, 2026-12-02).
+- agent docs are plain .txt: no headings, bold, tables or backticks, 100 cols (linecap
+  checks). Only what costs time to find again; no history (that is the log).
+
+layout (the code says the rest; module headers say what each file does):
+- src/engine/: reusable systems, module engine (renderer vk + spirv shaders, audio).
+  Never imports game code (zig rejects imports outside a module root).
+- src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
+  part (module sim) the tests build on.
+- assets/: sheet.png, normals.png, elevation.png; tools/sheet.zig bakes them at build.
+- tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
+  golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),
+  scenarios/*.txt, live/*.txt (frame checks; golden.txt on lavapipe).
+- goldens: zig build test -Dbless rewrites tests/golden/*.txt; ctl --launch --headless
+  --arg --bless @tests/live/golden.txt rewrites the images. Look at the diff first.
+
+zig rules: comptime first; MultiArrayList for hot data; file-as-struct where it fits;
+analysis is lazy: a test must reference code for it to compile (refAllDecls in tools).
+
+gates (all green before done): zig run agent/tools/gate.zig
+- runs in parallel: zig build install check test, zig fmt --check, linecap, the tests of
+  changed agent tools; then the headless golden run when src, assets or tests changed.
+- --gpu after render changes: also the seven gpu live tests (look, light_fx, day_fx,
+  motion, weather, sword, robot) with --float, one after another. If the gpu is unwell,
+  run them with --headless and say so.
+- prints one line per step and the tail of a failure; green writes the stamp the Stop
+  hook checks. Over budget (budgets.txt): a debt line by itself.
+- never run tests/live/stress.txt or big stress loads unless the user asks (a heavy run
+  crashed the user's system, 2026-11-28).
+
+hooks (.claude/settings.json, agent/tools/hook.zig): SessionStart prints open, ask, debt
+and the last log lines; PostToolUse notes slow Bash calls as debt; Stop sends the agent
+back once per tree state when code changed and the gate has not passed on it.
+
+tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
+- gate: above. debt: <secs> <cmd>, notes a slow run by hand.
+- log: add <title> < body (log.txt line + log/<id>.txt), migrate <old.md>.
+- crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b]: a headless claude for one
+  job, task.txt in, result.txt + meta.txt out (playbooks/next.txt says when).
+- linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.
+- ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless|--visible]
+  [--size WxH] [--arg x] starts the game itself, checks exit and validation log
+  (playbooks/play-test.txt).
+- px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
+  shape synth elevate film grade compose smear blade pose rot outline grow bladespec
+  raster rasterize free (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).
+- loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence.
+- blender: agent/blender/export.py + one module per character (playbooks/3d-pixel.txt).
+
+status (agent/):
+- open.txt: the agent's backlog, top first. ask.txt: q and taste tests for the user.
+- debt.txt: slow runtimes and shortcuts. taste.txt: the user's verdicts.
+- log.txt: one line per entry, details in log/<id>.txt; read only for history.
+- budgets.txt: seconds per command before it is debt.
+
+playbooks: next (the self-planning loop, crew), art (every visual, the critic),
+3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (explorer, lean,
+fuzz), ideas, play-test, zig-upgrade.
+
+kb: design (the user's decisions, hard rules), directions, art-plan, art-tools (used and
+outside tools, critique methods, audio tools), art-grading, pixel-craft, 3d-pixel, mocap,
+inspiration, sfx-design, audio, perf, testing, zig-0.17, zig-spirv.
