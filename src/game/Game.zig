@@ -126,23 +126,28 @@ const carry_height = 18.0;
 const gravity = 0.12;
 const drop_reach = 10;
 // particles: a robot's and a rock's feet below their middle; trees drip this close to the
-// player, per tick and tree at full rain; a held lantern spits an ember about once in
-// `ember_every` ticks after dark; pollen drifts around the meadow spots by day, about once
-// in `mote_every` ticks per spot near the player, at most `max_motes`
+// player, per tick and tree at full rain; a held lantern spits an ember once in
+// `ember_every` ticks after dark; seed fluff drifts in the view by day near a meadow
+// spot, about once in `mote_every` ticks, `mote_box` around the player, at most
+// `max_motes`; the cable crackles into 4 to 4 + `zap_extra` sparks from an arc this high
+// over its end (clear of the end's own glint)
 const robot_feet_dy = 8;
 const drip_reach = [2]f32{ 240, 140 };
 const drip_rate = 0.08;
 // a lone tree's crown ends this far below its top; drips fall past the trunk off its rim
 const crown_bottom = 31;
-const ember_every = 9;
-const mote_every = 70;
-const max_motes = 10;
-const mote_reach = [2]f32{ 220, 130 };
+const ember_every = 30;
+const mote_every = 30;
+const max_motes = 8;
+const mote_reach = [2]f32{ 180, 110 };
+const mote_box = [2]f32{ 150, 80 };
+const zap_extra = 4;
+const arc_z = 5;
 // a roll trails dust every this many ticks; a bolt's glow hangs where the bolt shows (a
 // hand over its ground point); the snapped cable's frayed end from its buzz point
 const roll_kick_ticks = 4;
 const bolt_glow_z = 20;
-const cable_end = [2]f32{ 5, 4 };
+pub const cable_end = [2]f32{ 5, 4 };
 // where a blade meets what it rings off: this far from its middle toward the blade
 const contact_px = 6;
 // a kick starts this far behind the foot (the heel)
@@ -894,7 +899,9 @@ fn ambient_particles(self: *Game) void {
     const p = &self.parts;
     if (ambience.cable_spark(self.tick)) for (self.world.buzz) |b| {
         if (!close_by(b, me, drip_reach)) continue;
-        p.burst(.spark, .{ b[0] + cable_end[0], b[1] + cable_end[1] }, 1, 5, 0.9, 1.4);
+        const end = [2]f32{ b[0] + cable_end[0], b[1] + cable_end[1] };
+        p.emit(.arc, end, arc_z, .{ 0, 0, 0 });
+        p.burst(.zap, end, arc_z, 4 + p.rand() % (zap_extra + 1), 1, 2.3);
     };
     const wet = @max(self.weather().rain(), self.wetness);
     if (wet > 0) for (self.world.trees) |t| {
@@ -906,19 +913,23 @@ fn ambient_particles(self: *Game) void {
     };
     const h = self.hour();
     const dark = h >= 19.5 or h < 5.5;
-    if (dark and p.chance(ember_every)) if (scene.lantern_flame(self)) |fl| {
-        const v = [3]f32{ p.range(-0.08, 0.08), 0, p.range(0.25, 0.45) };
+    if (dark and self.tick % ember_every == 0) if (scene.lantern_flame(self)) |fl| {
+        const v = [3]f32{ p.range(-0.2, 0.2), 0, p.range(0.25, 0.4) };
         p.emit(.ember, .{ fl.at[0] + p.range(-1, 1), fl.foot }, fl.foot - fl.at[1], v);
     };
     const wx = self.weather();
     if (h < 8 or h >= 17 or wx.rain() > 0 or p.count(.mote) >= max_motes) return;
     const wind = wx.of(.windy);
-    for (self.world.fireflies) |a| {
-        if (!close_by(a, me, mote_reach) or !p.chance(mote_every)) continue;
-        const at = [2]f32{ a[0] + p.range(-28, 28), a[1] + p.range(-14, 14) };
-        const v = [3]f32{ p.range(-0.12, 0.12) - wind * 0.4, p.range(-0.05, 0.05), 0 };
-        p.emit(.mote, at, p.range(5, 14), v);
-    }
+    const meadow = for (self.world.fireflies) |a| {
+        if (close_by(a, me, mote_reach)) break true;
+    } else false;
+    if (!meadow or !p.chance(mote_every)) return;
+    const box = mote_box;
+    const off = [2]f32{ p.range(-box[0], box[0]), p.range(-box[1], box[1]) };
+    const at = [2]f32{ me[0] + off[0], me[1] + off[1] };
+    const drift = p.range(0.08, 0.2) + wind * 0.4;
+    const v = [3]f32{ -drift, p.range(-0.03, 0.03), p.range(-0.02, 0.02) };
+    p.emit(.mote, at, p.range(5, 14), v);
 }
 
 fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
@@ -2091,7 +2102,8 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     while (!ambience.cable_spark(c.tick)) c.step(.empty);
     c.step(.empty);
     try t.expect(c.sounds.contains(.spark));
-    try t.expect(c.parts.count(.spark) >= 4);
+    try t.expectEqual(@as(usize, 1), c.parts.count(.arc));
+    try t.expect(c.parts.count(.zap) >= 4 and c.parts.count(.zap) <= 4 + zap_extra);
 }
 
 test "particles: wet crowns drip after rain, the lantern spits embers after dark" {

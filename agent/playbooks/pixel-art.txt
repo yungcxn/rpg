@@ -36,8 +36,9 @@ facts of this sheet:
   px unshadow clears them, a px test guards the sprite regions (sprite_regions).
 - Thin art (grass blades, small items) gets flat normal overrides in assets/normals.png,
   computed bevels make 1 px blades shade navy.
-- Sheet rows: 6-9 particle shapes (cols 0-31: 7 shapes, 2 per row, one cell per palette
-  color, the pixel at 2,13 is the origin; particles.shape_cell, flat normals at height 0 via
+- Sheet rows: 6-9 particle shapes (cols 0-31: 8 shapes, 2 per row, one cell per palette
+  color, the pixel at 2,13 is the origin; the seed shape two-tone: its color plus
+  palette.warm above; particles.shape_cell, flat normals at height 0 via
   px flatnormals 0 6 32 4), 41 robot, 42-43 dummy, straw, stamina pieces (copied from the
   user's capsule at 0,25), weather particles, 44 font, 45 box/bubble/arrow, 46 grass decor,
   47 items, 48-49 cloak drafts, 50 small world things, 51-54 lamp, vending machine, power
