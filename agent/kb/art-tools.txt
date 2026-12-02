@@ -15,16 +15,8 @@ used here:
 - px film, grade, smear, blade, pose, rot, outline, compose (README.txt tools).
 - aseprite (~/Documents/aseprite) for manual touch ups: aseprite -b --script x.lua.
 
-cloud generators (send the user's art to a third party: the user decides, ask.txt):
-- retro diffusion: rd-animation (replicate, 2025-11-19): sprite animations and sheets from
-  a prompt + optional base image (four_angle_walking, walking_and_idle, small_sprites,
-  vfx); http api, hosted mcp; ~0.01-0.06 usd per image, 20-50 credits at sign up; docs:
-  never write "pixel art" in the prompt. github.com/Retro-Diffusion/api-examples
-- pixellab: 4/8 direction characters, animate existing characters, wang tilesets,
-  skeleton estimation, style transfer from up to 8 refs (<= 85 px); official mcp at
-  api.pixellab.ai/mcp; trial ~40 generations, then 12-50 usd a month, api billed apart.
-  Palette not guaranteed: remap locally (nearest in oklab, no dither), redraw outline.
-- users report spending credits without a usable result; no independent benchmark.
+cloud generators (retro diffusion, pixellab, ...): not used, the user's rule (kb/design.txt,
+2026-12-02): nothing goes to outside services.
 - method worth knowing (not drivable): unity ai sprite generator (beta, 2026-04): a short
   video from one image, 16 frames sampled from it. A video model as motion reference,
   like mocap, never as the final pixels.
@@ -45,6 +37,6 @@ position bias (arxiv 2602.06013); calibrate against the human's verdicts (arxiv
 pixel sprite critique found. Used in playbooks/art.txt step 4.
 
 audio: jsfxr (github.com/chr15m/jsfxr, sfxr port with a cli and json params) for
-parameter search ideas; furnace tracker (gpl) when music comes; elevenlabs sfx api
-(commercial on paid plans, cloud); stable audio open (license limits commercial use);
-suno / udio (licensing contested: avoid). The game's synth stays the source of sound.
+parameter search ideas; furnace tracker (gpl) when music comes; stable audio open runs
+local (license limits commercial use); cloud sound services: not used (kb/design.txt).
+The game's synth stays the source of sound.

@@ -153,6 +153,9 @@ fn replaceLine(
         first = false;
         if (!found and std.mem.startsWith(u8, l, head)) {
             try out.appendSlice(gpa, line);
+            // a note after the date stays
+            const close = std.mem.indexOfScalar(u8, l, ')');
+            if (close) |c| try out.appendSlice(gpa, l[c + 1 ..]);
             found = true;
         } else try out.appendSlice(gpa, l);
     }
@@ -200,10 +203,13 @@ test "a slow command updates its debt line in place and logs only the first time
     try tmp.dir.writeFile(io, .{ .sub_path = debt_path, .data = "debt:\n- other\n" });
     try check(io, gpa, tmp.dir, "zig build", 4);
     try check(io, gpa, tmp.dir, "cd /x && zig build", 9);
+    const noted = try tmp.dir.readFileAlloc(io, debt_path, gpa, .unlimited);
+    const with_note = try std.mem.replaceOwned(u8, gpa, noted, ")\n", "); why\n");
+    try tmp.dir.writeFile(io, .{ .sub_path = debt_path, .data = with_note });
     try check(io, gpa, tmp.dir, "zig build", 7.2);
     const debt = try tmp.dir.readFileAlloc(io, debt_path, gpa, .unlimited);
     const date = log.today(io);
-    const want_fmt = "debt:\n- other\n- slow zig build: 7.2s, budget 5s ({s})\n";
+    const want_fmt = "debt:\n- other\n- slow zig build: 7.2s, budget 5s ({s}); why\n";
     const want = try std.fmt.allocPrint(gpa, want_fmt, .{&date});
     try std.testing.expectEqualStrings(want, debt);
     const index = try tmp.dir.readFileAlloc(io, log.index_path, gpa, .unlimited);

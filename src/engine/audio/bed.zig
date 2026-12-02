@@ -3,7 +3,7 @@
 // shapes it (band or low pass), the level wanders in slow random swells and can flutter;
 // the filter can follow the swell (a moaning wind). gain and pan glide to their targets.
 const std = @import("std");
-const synth = @import("synth.zig");
+const synth = @import("synth");
 
 pub const max = 8;
 const channels = 2;

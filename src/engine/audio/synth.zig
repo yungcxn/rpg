@@ -1,13 +1,16 @@
-// chip sound synthesis, pure and comptime friendly: a sound is a run of segments, each one
-// voice (pulse, triangle or noise) sliding from one pitch and volume to another, with
-// optional vibrato, duty sweep, a detuned second voice and a soft low pass. 16 bit samples
-// (the user found 8 bit flat), smooth envelopes with a short attack against clicks.
+// chip sound synthesis, pure (the build renders the game's sounds once, tools/sfx.zig): a
+// sound is a run of segments, each one voice (pulse, triangle or noise) sliding from one
+// pitch and volume to another, with optional vibrato, duty sweep, a detuned second voice
+// and a soft low pass. 16 bit samples (the user found 8 bit flat), smooth envelopes with a
+// short attack against clicks.
 const std = @import("std");
 
 // the snes rate (22050 before 2026-11-30)
 pub const rate = 32000;
 // `soft` values were tuned at this rate; render keeps their cutoff
 const soft_rate = 22050;
+// samples the last segment fades out over, so a sound that ends loud ends at 0
+const release_n = 0.003 * rate;
 
 pub const Wave = enum { pulse, triangle, noise };
 
@@ -33,15 +36,19 @@ pub const Segment = struct {
     // one pole low pass as at `soft_rate`, 1 = open, smaller = softer (turns noise into
     // wind or water)
     soft: f32 = 1,
-    // seconds to fade in, against clicks
+    // seconds to glide in from the level the sound is at (0 at its start), against clicks
     attack: f32 = 0.003,
 };
 
-pub fn samples_of(comptime segments: []const Segment) usize {
+pub fn samples_of(segments: []const Segment) usize {
     var n: usize = 0;
     for (segments) |s| n += @intFromFloat(@round(s.dur * rate));
     return n;
 }
+
+// 15 bit noise register, as on the nes: feedback from bits 0 and 1. a mixed seed: from 1 the
+// first 14 steps all read the same, a flat start then a lone flip
+const noise_seed: u16 = 0b110_0101_1011_0001;
 
 fn wave_at(w: Wave, phase: f32, duty: f32, noise: f32) f32 {
     return switch (w) {
@@ -51,32 +58,35 @@ fn wave_at(w: Wave, phase: f32, duty: f32, noise: f32) f32 {
     };
 }
 
-// the sound as signed 16 bit samples at `rate`
-pub fn render(comptime segments: []const Segment) [samples_of(segments)]i16 {
-    @setEvalBranchQuota(20_000_000);
-    var out: [samples_of(segments)]i16 = undefined;
+// the sound as signed 16 bit samples at `rate`, `out` holds samples_of(segments)
+pub fn render(segments: []const Segment, out: []i16) void {
+    std.debug.assert(out.len == samples_of(segments));
     var i: usize = 0;
     var phase: f32 = 0;
     var phase2: f32 = 0;
     var vib: f32 = 0;
     var lp: f32 = 0;
-    // 15 bit noise register, as on the nes: feedback from bits 0 and 1
-    var lfsr: u16 = 1;
+    var lfsr: u16 = noise_seed;
     var noise_clock: f32 = 0;
-    for (segments) |s| {
+    var level: f32 = 0;
+    for (segments, 0..) |s, si| {
         const n: usize = @intFromFloat(@round(s.dur * rate));
+        const nf: f32 = @floatFromInt(n);
+        const from = level;
+        const last = si + 1 == segments.len;
         const attack_n = @max(s.attack * rate, 1);
         const cents = std.math.pow(f32, 2, s.detune / 1200);
         const soft = soft_at_rate(s.soft);
         for (0..n) |k| {
             const kf: f32 = @floatFromInt(k);
-            const t = kf / @as(f32, @floatFromInt(@max(n, 1)));
+            const t = kf / nf;
             vib += s.vibrato_hz / rate;
             const wobble = 1 + @sin(vib * std.math.tau) * s.vibrato;
             const f = (s.freq + ((s.freq_end orelse s.freq) - s.freq) * t) * wobble;
             const duty = s.duty + ((s.duty_end orelse s.duty) - s.duty) * t;
-            const env = std.math.clamp(s.vol + (s.vol_end - s.vol) * t, 0, 1) *
-                @min(kf / attack_n, 1);
+            const target = std.math.clamp(s.vol + (s.vol_end - s.vol) * t, 0, 1);
+            level = from + (target - from) * @min(kf / attack_n, 1);
+            const fade = if (last) @min((nf - 1 - kf) / release_n, 1) else 1;
             phase = @mod(phase + f / rate, 1.0);
             phase2 = @mod(phase2 + f * cents / rate, 1.0);
             if (s.wave == .noise) {
@@ -90,11 +100,10 @@ pub fn render(comptime segments: []const Segment) [samples_of(segments)]i16 {
             var v = wave_at(s.wave, phase, duty, noise);
             if (s.detune != 0) v = (v + 0.5 * wave_at(s.wave, phase2, duty, noise)) / 1.5;
             lp += soft * (v - lp);
-            out[i] = sixteen_bit(lp * env);
+            out[i] = sixteen_bit(lp * level * fade);
             i += 1;
         }
     }
-    return out;
 }
 
 // the one pole coefficient with the same cutoff at `rate` as `a` at `soft_rate`
@@ -107,17 +116,17 @@ fn sixteen_bit(v: f32) i16 {
 }
 
 test "attack: no click, the first sample is silent" {
-    const s = comptime render(&.{.{ .wave = .pulse, .dur = 0.01, .freq = 440, .vol = 1 }});
+    const s = sound(&.{.{ .wave = .pulse, .dur = 0.01, .freq = 440, .vol = 1 }});
     try std.testing.expectEqual(@as(i16, 0), s[0]);
 }
 
 test "render: length, silence at volume 0, a pulse alternates" {
     const t = std.testing;
-    const quiet = comptime render(&.{.{ .wave = .pulse, .dur = 0.01, .freq = 440, .vol = 0 }});
+    const quiet = sound(&.{.{ .wave = .pulse, .dur = 0.01, .freq = 440, .vol = 0 }});
     try t.expectEqual(@as(usize, rate / 100), quiet.len);
     for (quiet) |s| try t.expectEqual(@as(i16, 0), s);
     const tone: Segment = .{ .wave = .pulse, .dur = 0.02, .freq = 441, .vol = 1, .vol_end = 1 };
-    const beep = comptime render(&.{tone});
+    const beep = sound(&.{tone});
     var highs: usize = 0;
     for (beep) |s| highs += @intFromBool(s > 0);
     try t.expect(highs > beep.len / 3 and highs < beep.len * 2 / 3);
@@ -135,8 +144,8 @@ test "soft: open stays open, the cutoff holds across rates" {
 test "render: deterministic noise, envelope fades to the end" {
     const t = std.testing;
     const hiss = [_]Segment{.{ .wave = .noise, .dur = 0.05, .freq = 4000, .vol = 1 }};
-    const a = comptime render(&hiss);
-    const b = comptime render(&hiss);
+    const a = sound(&hiss);
+    const b = sound(&hiss);
     try t.expectEqualSlices(i16, &a, &b);
     // loud in the first tenth (after the attack), quiet in the last
     const tenth = a.len / 10;
@@ -145,4 +154,31 @@ test "render: deterministic noise, envelope fades to the end" {
     for (a[0..tenth]) |v| first = @max(first, @abs(@as(i32, v)));
     for (a[a.len - tenth ..]) |v| last = @max(last, @abs(@as(i32, v)));
     try t.expect(first > 2 * last);
+}
+
+test "a segment ending loud carries into the next, the last one fades to 0" {
+    const t = std.testing;
+    const tri: Wave = .triangle;
+    const s = sound(&.{
+        .{ .wave = tri, .dur = 0.08, .freq = 400, .freq_end = 700, .vol = 0.3, .vol_end = 0.3 },
+        .{ .wave = tri, .dur = 0.1, .freq = 700, .freq_end = 300, .vol = 0.3, .vol_end = 0.2 },
+    });
+    var jump: u32 = 0;
+    for (s[1..], s[0 .. s.len - 1]) |b, a| jump = @max(jump, @abs(@as(i32, b) - a));
+    // the steepest slope: 4 * 700 / rate of the period at 0.3
+    try t.expect(jump < 1000);
+    try t.expectEqual(@as(i16, 0), s[s.len - 1]);
+}
+
+test "noise flips from its first steps" {
+    const s = sound(&.{.{ .wave = .noise, .dur = 0.01, .freq = rate / 4, .vol = 1 }});
+    var flips: u32 = 0;
+    for (s[2..64], s[1..63]) |b, a| flips += @intFromBool((b > 0) != (a > 0));
+    try std.testing.expect(flips >= 4);
+}
+
+fn sound(comptime segments: []const Segment) [samples_of(segments)]i16 {
+    var out: [samples_of(segments)]i16 = undefined;
+    render(segments, &out);
+    return out;
 }

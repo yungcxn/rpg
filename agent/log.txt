@@ -76,3 +76,5 @@
 2026-12-02-9 debt: slow zig run agent/tools/gate.zig
 2026-12-02-10 robot logic explored, zig cache cleared
 2026-12-02-11 motion flake solved, player frames redone after the root lift fix
+2026-12-02-12 debt: slow zig build install test
+2026-12-02-13 sound: click and pitch checks, three click sources fixed, sounds baked at build

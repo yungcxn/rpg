@@ -16,6 +16,7 @@ layout (the code says the rest; module headers say what each file does):
 - src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
   part (module sim) the tests build on.
 - assets/: sheet.png, normals.png, elevation.png; tools/sheet.zig bakes them at build.
+  tools/sfx.zig renders src/game/sounds.zig at build (comptime cost 36 s a compile).
 - tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
   golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),
   vectors.zig (lean model cases replayed), scenarios/*.txt, live/*.txt (frame checks;
@@ -28,9 +29,9 @@ zig rules: comptime first; MultiArrayList for hot data; file-as-struct where it 
 analysis is lazy: a test must reference code for it to compile (refAllDecls in tools).
 
 gates (all green before done): zig run agent/tools/gate.zig
-- runs in parallel: zig build install check test, zig fmt --check, linecap, the tests of
-  changed agent tools, lake build (proofs/); then the lean vectors check and the
-  headless golden run when src, assets or tests changed.
+- runs in parallel: zig build install test (no check: install does the same analysis),
+  zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
+  the lean vectors check and the headless golden run when src, assets or tests changed.
 - --gpu after render changes: also the seven gpu live tests (look, light_fx, day_fx,
   motion, weather, sword, robot) with --float, one after another. If the gpu is unwell,
   run them with --headless and say so.

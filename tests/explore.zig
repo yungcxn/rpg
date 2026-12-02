@@ -214,8 +214,8 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
             try queue.append(gpa, n);
         }
     }
-    std.debug.print("player logic: {d} states, {d} transitions\n", .{ seen.count(), steps });
-    try std.testing.expect(seen.count() > 1000);
+    // 253k states, 219M transitions on 2026-12-02: far fewer means the inputs stopped reaching
+    try std.testing.expect(seen.count() > 100_000 and steps > 100_000_000);
 }
 
 // robots (src/game/robots.zig): the logic state is state, timer, hp; position and aim only
@@ -314,7 +314,6 @@ test "robot logic: every reachable state keeps the telegraph, the opening, and c
             }
         };
     }
-    std.debug.print("robot logic: {d} states\n", .{seen.count()});
     // every state of the machine is reached: the bands and events cover it
     var states: std.EnumSet(robots.State) = .empty;
     var it = seen.keyIterator();

@@ -4,7 +4,7 @@
 // game stays silent.
 const std = @import("std");
 const Mixer = @import("Mixer.zig");
-const synth = @import("synth.zig");
+const synth = @import("synth");
 const bed = @import("bed.zig");
 
 const Audio = @This();

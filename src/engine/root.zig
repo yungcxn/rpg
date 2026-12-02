@@ -1,7 +1,7 @@
 pub const Renderer = @import("Renderer.zig");
 pub const Ctl = @import("Ctl.zig");
 pub const Audio = @import("audio/Audio.zig");
-pub const synth = @import("audio/synth.zig");
+pub const synth = @import("synth");
 pub const bed = @import("audio/bed.zig");
 pub const Mixer = @import("audio/Mixer.zig");
 pub const Meter = @import("audio/meter.zig");

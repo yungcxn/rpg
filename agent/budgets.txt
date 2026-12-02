@@ -1,6 +1,6 @@
 budgets: max seconds per command, the first matching prefix wins (agent/tools/debt.zig);
 over budget goes to debt.txt. Tight on purpose: slow is debt, also in tooling.
-20 zig build install check test
+20 zig build install test
 20 zig build test
 20 zig build check
 20 zig build
