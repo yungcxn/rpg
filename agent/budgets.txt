@@ -9,6 +9,7 @@ over budget goes to debt.txt. Tight on purpose: slow is debt, also in tooling.
 10 zig run -O ReleaseFast agent/tools/linecap.zig
 60 zig run agent/tools/ctl.zig -- --launch --headless
 90 zig run agent/tools/ctl.zig -- --launch
+180 zig run agent/tools/gate.zig -- --gpu
 60 zig run agent/tools/gate.zig
 30 blender
 900 zig run agent/tools/crew.zig

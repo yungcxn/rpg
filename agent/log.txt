@@ -75,5 +75,3 @@
 2026-12-02-8 fuzz targets landed, charge on an empty bar is a light
 2026-12-02-9 debt: slow zig run agent/tools/gate.zig
 2026-12-02-10 robot logic explored, zig cache cleared
-2026-12-02-11 debt: slow for i in
-2026-12-02-12 debt: slow grep -n -i

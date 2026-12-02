@@ -58,6 +58,20 @@ pub fn budgetForCompound(budgets: []const u8, cmd: []const u8) Budget {
     return best orelse budgetFor(budgets, first orelse cmd);
 }
 
+/// A shell loop runs its body many times on purpose: its total is no single runtime.
+fn looped(cmd: []const u8) bool {
+    var lines = std.mem.splitScalar(u8, cmd, '\n');
+    while (lines.next()) |line| {
+        var parts = std.mem.tokenizeAny(u8, line, "&;|");
+        while (parts.next()) |part| {
+            const c = unwrap(part);
+            for ([_][]const u8{ "for ", "while ", "until " }) |kw|
+                if (std.mem.startsWith(u8, c, kw)) return true;
+        }
+    }
+    return false;
+}
+
 /// The command inside `time`, `timeout <n>`, `(` wrappers.
 fn unwrap(part: []const u8) []const u8 {
     var c = std.mem.trim(u8, part, " \t()");
@@ -93,6 +107,7 @@ pub fn core(cmd: []const u8) []const u8 {
 
 /// Notes the command as debt when it ran over its budget.
 pub fn check(io: Io, gpa: std.mem.Allocator, root: Io.Dir, cmd: []const u8, secs: f64) !void {
+    if (looped(cmd)) return;
     const budgets = root.readFileAlloc(io, budgets_path, gpa, .unlimited) catch "";
     const b = budgetForCompound(budgets, cmd);
     if (secs <= b.secs) return;
@@ -166,6 +181,11 @@ test "compound commands: the part with a named budget decides" {
     try std.testing.expectEqualStrings("python3 -I -", budgetForCompound(b, "python3 -I - x").key);
     const wrapped = "sed -i x f && time (timeout 600 zig build test 2>&1 | head)";
     try std.testing.expectEqualStrings("zig build test", budgetForCompound(b, wrapped).key);
+}
+
+test "loops are not judged as one command" {
+    try std.testing.expect(looped("cd /x && for i in 1 2; do zig build; done"));
+    try std.testing.expect(!looped("zig build test 2>&1 | grep for"));
 }
 
 test "a slow command updates its debt line in place and logs only the first time" {
