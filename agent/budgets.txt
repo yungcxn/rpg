@@ -13,5 +13,6 @@ an agent's build shares the cpu: confirm a new slow line alone before acting on 
 180 zig run agent/tools/gate.zig -- --gpu
 60 zig run agent/tools/gate.zig
 30 blender
+900 zig run agent/tools/ai.zig
 900 zig run agent/tools/crew.zig
 30 *

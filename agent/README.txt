@@ -46,6 +46,10 @@ back once per tree state when code changed and the gate has not passed on it.
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
+- ai: [--gpu] <cmd...>: the only way to run a local ai model (sd.cpp, sa3.cpp in ~/ai):
+  cpu only (no vulkan driver visible), ram / cpu / time capped, refused while the game,
+  blender or a model runs; --gpu only with the user's one shot ~/ai/GPU_OK (a model run
+  crashed the user's gpu, 2026-12-02).
 - log: add <title> < body (log.txt line + log/<id>.txt), migrate <old.md>.
 - crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b]: a headless claude for one
   job, task.txt in, result.txt + meta.txt out (playbooks/next.txt says when).

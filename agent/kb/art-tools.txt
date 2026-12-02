@@ -19,8 +19,9 @@ cloud generators (retro diffusion, pixellab, ...): not used, the user's rule (kb
 2026-12-02): nothing goes to outside services.
 local models and open source generators: allowed for the overhaul (kb/design.txt,
 2026-12-02). Research 2026-12-02 (subagent, web; claims not checked by hand):
-- verdict: no local model makes finished 16x16 / 16x32 sprites (no evidence found). Use:
-  concepts and restyles of our blender renders at 512 px, then our rasterizer or a lock
+- verdict: no local model makes finished 16x16 / 16x32 sprites (no evidence found, and
+  our test below agrees). Planned use was concepts and restyles of our blender renders at
+  512 px; restyles failed the test (below), concepts remain. Then our rasterizer or a lock
   step (block majority at the known scale, nearest palette color in oklab, no dither,
   orphan and outline cleanup in px), then hand fixes. Blender stays the motion and
   facing source; ai restyles frames, never invents motion.
@@ -38,9 +39,35 @@ local models and open source generators: allowed for the overhaul (kb/design.txt
   license: outputs ours under 1M usd revenue, gemma terms on the text encoder) for beds
   and foley layers, evidence one review; rfxgen (zlib, cli) and our synth for chip sfx;
   supercollider / csound for offline processing. Not: sony woosh (cc-by-nc), mmaudio.
-- load: nvidia-smi -pl 180 (resets on boot), systemd-run --user --scope -p
-  CPUQuota=800% -p MemoryMax=24G nice -n 10, OMP_NUM_THREADS=8, sd.cpp -t 8
-  --vae-tiling --offload-to-cpu, batch 1, one model job at a time.
+- load: no gpu power cap (the user, 2026-12-02: games must keep full power);
+  systemd-run --user --scope -p CPUQuota=800% -p MemoryMax=24G nice -n 10,
+  OMP_NUM_THREADS=8, sd.cpp -t 8 --vae-tiling, batch 1, few steps, one
+  model job at a time, never in loops beside a game or build.
+- 2026-12-02: the gpu crashed (display garbled, the user restarted) during the first
+  sd.cpp vulkan runs (klein q8, 512 px, 4 steps, ~15 s each). Cause unknown (vram at 8 GB,
+  vulkan driver, no power cap). Every model run goes through agent/tools/ai.zig (cpu
+  only; gpu only with the user's one shot ~/ai/GPU_OK). Never a model beside a game.
+- sound tested 2026-12-02 (sa3.cpp small sfx q8, cpu via agent/tools/ai.zig, 19 runs, log
+  2026-12-02-23): 3-4.5 s per 2-10 s clip incl. load; 44.1 khz dual mono, peak normalized
+  to -0.3 dbfs, no clicks or clipping by our meter. Measured, not heard yet.
+  10 s beds: loud first 0.2 s, fade in the last 0.2 s: trim, 60 hz high pass, 1 s
+  crossfade loops cleanly. Stream and forest wind steady; rain and cliff wind carry rumble
+  under 80 hz. Fails (3 of 3 prompts each): crickets (rumble or a 120 hz drone), sword
+  swing (low whoomp, centroid ~500 hz), grass steps (energy under 40 hz). Candidates:
+  clank, sand steps, servo, creak, growl, pickup chime; the user's listen test decides.
+  Samples would be a new path beside the synth: the user decides.
+- installed 2026-12-02 (the user ran /tmp/ai_get.sh): ~/ai/bin/sd (sd.cpp vulkan),
+  ~/ai/bin/sa3 (sa3.cpp vulkan), ~/ai/models/{klein,lora,sa3}.
+- tested 2026-12-02 (cpu via agent/tools/ai.zig, klein 4b q8 + pixel lora, 11 images,
+  log 2026-12-02-22): no route gives 16x32 sprite pixels. klein edit draws its own off
+  grid pixels and ignores poses (a walk came back as 6 copies of one stride); img2img
+  0.40-0.45 on our 16x upscaled frames keeps grid and silhouette but loses faces, legs and
+  facing; 0.55 and up redraws the figure. Restyling frames: dropped.
+- useful: txt2img + lora front / side / back turnarounds (chibi prompt, 768x512) as a
+  design reference for the blender model; their 32x64 reductions read well as stills (a
+  scale change, the player stays 16x32: kb/design.txt).
+- lock step: oklab nearest needs chroma x1.6 (skin goes snow otherwise), ink if >= 25 % of
+  a block, one lightness stretch for all frames; cpu 90-215 s per 768x512 image.
 - disk: core set (klein q4 + encoder + vae + lora, sd.cpp, small sfx, sa3.cpp) ~10 GB;
   all candidates ~45 GB (disk to ~94%): stages only.
 - risks: the ai look at 16x32 (gradients, pillow shading, hues, light per facing), palette
