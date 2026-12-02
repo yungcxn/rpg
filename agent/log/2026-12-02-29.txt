@@ -1,0 +1,2 @@
+done:
+- noted as debt: slow zig build test: 99.0s, budget 20s (2026-12-02)

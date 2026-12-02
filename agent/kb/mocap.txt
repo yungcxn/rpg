@@ -76,3 +76,18 @@ No thrust in 02_07..09; 02_05 has straight rights. Guides: /tmp/mocap/out (not k
   and 8-10 in the air, trunk 8-17 deg forward, elbows bent past 90, hips 6 % higher in
   flight than mid stance, shoulders counter turn ~10 deg. Guide keys 45..133 inplace.
 - 16_05 jump, 49_04 run and leap: parse, not studied.
+
+Applied to the player (2026-12-02, log 2026-12-02-28, three critic rounds, order swapped):
+- what reads at 16x32: root shifts of 0.5-1 px in depth (weight back / forward) and a
+  blade angle change; what does not: hips turns of 8-20 deg (the hand moves < 1 px, only
+  cape and boots change), the thrust draw back (the chibi arm reaches ~4 px, the hand
+  moved 2 px), a follow through sink of 0.4 px more. Swing, backhand, thrust kept old.
+- kept: the chop's weight shift and a low settling recover blade (agent/blender/player.py
+  "chop"); critics split the side facings by taste (low settle vs a raised ready guard),
+  the up facing goes to the new (the old recover hid the sword).
+- the hips twist: hips y + turns the body left; the thighs twist by the same + value (not
+  minus: their local y points down) so the boots keep pointing ahead (blender check: the
+  foot direction's x stays 0). A big turn edge-ons the cape into a thin spike: counter
+  turn the cape bone (cape y) by about the spine's share.
+- judges: every pass preferred the version shown second when the change was small; only
+  a win in both orders counts.

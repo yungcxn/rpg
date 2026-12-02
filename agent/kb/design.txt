@@ -12,6 +12,8 @@ hard rules:
 - no angels either (the user, 2026-11-30); demons are allowed.
 - no external cloud upload tools (the user, 2026-12-02): nothing of the game (art,
   sound, code) goes to an outside generator or service; tools run on this machine.
+- ai not used regularly is removed right away (the user, 2026-12-02): models, programs and
+  downloads go once a test is over and no regular use follows; outputs may stay.
 - open source tools and local ai models for images and sound are welcome when they reach
   release grade (the user, 2026-12-02, for the graphical overhaul): local only, load
   bounded, licenses checked, outputs cleaned to the palette and judged before the user.
@@ -208,3 +210,12 @@ werewolf mode (the user, 2026-11-29):
   tick, dash 3.2); claws rake robots (no saber bonus); colors: red fur shaded purple and
   wine, pink highlights, purple mane, brown snout and the player's torn brown trousers,
   sand eyes that glow at night; the gauge a brown capsule with a red fill shaded purple.
+- player design (the user 2026-12-02): the user's own design stays; the local ai
+  concepts (chibi, realistic, small) were judged far worse ("my design is way better").
+  No redesign; ai concepts are not a design source for the user's characters.
+- mocap for the player (the user 2026-12-02): asked together with a redesign; with the
+  design kept, the cmu poses go onto the current model (kb/mocap.txt, log 2026-12-02-27).
+- run strip (the user 2026-12-02): the player gets its own run (6 frames at 5 ticks per
+  facing from the 09_01 guide: lean, long stride, a bob in the air), new sheet cells.
+- visual choices (the user 2026-12-02): shown on a local review page (agent/tools/
+  review.zig, playbooks/review.txt) opened in firefox, not as text questions.

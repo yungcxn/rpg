@@ -9,3 +9,9 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-11-29 mixed hit stop and screen shake: keep them subtle, dont exaggerate
 2026-11-29 no the 2026-11-29 art batch (swing, robot, dummy, gauge, particles, tuck ball,
   props): below release
+2026-12-02 no ai player concepts (chibi, realistic, small), review page 2026-12-02-player:
+  the recommendations are horrible, my design is way better
+2026-12-02 mixed wolf claws, three marks per swipe, review page 2026-12-02-player: keep and
+  tune (paw pose, marks from the paw, pounce marks, hit flash)
+2026-12-02 no werewolf colors, in game: way too colored, the colors should stay accents
+  (muted base, red / purple / pink only as accents)

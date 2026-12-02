@@ -93,3 +93,5 @@
 2026-12-02-25 wolf claws redrawn for the 3d wolf: rake specs, three marks per swipe
 2026-12-02-26 frame capture replay: render input per golden, renderer only replay in the gate
 2026-12-02-27 px pose on real cmu mocap: bvh fixes, strokes, guides, a player proposal
+2026-12-02-28 player attacks from mocap: chop weight shift and low settle kept, thrust and hips not
+2026-12-02-29 debt: slow zig build test

@@ -5,9 +5,14 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   finite (zig comptime), raster and mixer are floats (tier 3), the bars and bag are in
   tests/verify.zig under fuzz. Next candidates arrive with save files, quests, crafting
   counts: model them in lean when they land
-- local ai (the user 2026-12-02, kb/art-tools.txt): images tested (frames no, concepts
-  as design reference: log 2026-12-02-22, the user picks); sound test of stable audio 3
-  small sfx done (log 2026-12-02-23): the user listens (ask.txt), then decides samples
+- local ai (the user 2026-12-02, kb/art-tools.txt): tested, then removed (not used
+  regularly); the sound listen test stays in ask.txt (clips in ~/Documents/ai/results)
+- doubled palette try (the user 2026-12-02): the user's palette plus as many new colors
+  again, for every visual (sprites, shading, effects, ui); the agent finds the colors the
+  palette misses but that fit its style fully (vibrancy, hue steps, value range). Must be
+  easy to revert: a switch (build option and own asset copies, e.g. assets/wide/), the
+  current palette and sheet untouched; shown on a review page beside the current look,
+  removed in one step if the user doesn't like it
 - art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
 - player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso), the
@@ -16,14 +21,21 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   critics call noisy at 1x on the saber and the down facing (kb/3d-pixel.txt stabs),
   the up facing hides the hand, swing_down's contact frame jumps from the slash
   (kb/3d-pixel.txt, 2026-12-02)
-- wolf claws (2026-12-02, log 2026-12-02-25): redrawn from rake specs, the last critic pair
+- werewolf colors (the user 2026-12-02, taste.txt): too colored, colors only as accents:
+  3 muted palette variants on the claws review page, the user picks, then one re-export.
+- wolf claws: keep and tune (the user 2026-12-02, taste.txt). Log 2026-12-02-25: redrawn
+  from rake specs, the last critic pair
   picks them over the old in every line but body fit (tie), all say below release: the
   marks are placed, not paw driven (the claws pose shows no clear swiping paw from the
   front: a pose with the paw out would let the marks start at it), the pounce shares
   the block (small marks at the snout; its own block or a two paw rake), no hit accent
-- player actions from mocap (log 2026-12-02-27, kb/mocap.txt): proposal ready (thrust
-  draw back, chop weight back then forward, hips turn in swing and back, follow sink, a
-  run strip), waits on the player taste tests and the redesign question (ask.txt)
+- player actions from mocap (log 2026-12-02-28, kb/mocap.txt): chop applied (weight
+  shift, low settle), thrust draw back and hips turns too small to read at 1x (dropped,
+  candidate kept); the user picks on ~/Documents/rpg-review/2026-12-02-attacks/. Next: a
+  visible draw back needs more than the body (frame 0 blade angle or overlay); the chop
+  follow through clips the hair at the 16 px cell (old and new)
+- run strip for the player (the user 2026-12-02, kb/design.txt): 6 frames at 5 ticks per
+  facing from the 09_01 guide (lean, long stride, a bob in the air), new sheet cells
 - bed balance (kb/testing.txt, log 2026-12-02-24): night rain -23.9 lufs, 6 lu over every
   other place; clear places spread 4.5 lu (noon field -32.3 to forest -27.8): retune only
   against the user's taste

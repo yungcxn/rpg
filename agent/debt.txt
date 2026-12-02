@@ -11,3 +11,7 @@ gets a log entry. Fix or accept (the user) and delete the line.
   blade output with no hand pass
 - crew jobs cost ~0.02 usd minimum (startup context, 2026-12-02); --bare would cut it but
   skips CLAUDE.md and may skip the KALO rules: not used
+- flake: tests/live/light_fx.txt failed twice on 2026-12-02 (a step's probe diff=0.00
+  where > 5 or > 0.1 was expected), both beside a parallel agent build; reruns green.
+  Watch: a frame not yet presented when probed under load?
+- slow zig build test: 99.0s, budget 20s (2026-12-02)
