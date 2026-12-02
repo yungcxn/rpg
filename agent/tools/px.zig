@@ -131,8 +131,8 @@ const sheet_path = "assets/sheet.png";
 const elevation_path = "assets/elevation.png";
 const normals_path = "assets/normals.png";
 // palette glyphs by index, then `?`: a hole for synth to fill
-const glyphs = ".kwnrugolspbiyeW?";
-const hole = 16;
+const glyphs = ".kwnrugolspbiyeWRBMOJcDGLIvhCfxU?";
+const hole = palette.rgb.len;
 const preview_bg = [4]u8{ 90, 90, 90, 255 };
 const max_orphans_listed = 24;
 
@@ -233,7 +233,7 @@ fn index_of(p: *const [4]u8) !u8 {
     return error.ColorNotInPalette;
 }
 
-fn rgba_of(i: u4) [4]u8 {
+fn rgba_of(i: u8) [4]u8 {
     if (i == 0) return .{ 0, 0, 0, 0 };
     const c = palette.rgb[i];
     return .{ @truncate(c >> 16), @truncate(c >> 8), @truncate(c), 255 };
@@ -1820,7 +1820,7 @@ const ramp_run = 2;
 const min_mouth = 8;
 
 fn is_rock(i: u8) bool {
-    return i < 16 and std.mem.indexOfScalar(u8, rock_glyphs, glyphs[i]) != null;
+    return i < hole and std.mem.indexOfScalar(u8, rock_glyphs, glyphs[i]) != null;
 }
 
 pub fn elevate(gpa: std.mem.Allocator, g: Grid) !Elevation {
@@ -2265,7 +2265,7 @@ test "blade spec: frames side by side, the smear under the blade, bad lines reje
 }
 
 test "glyphs cover the palette once each, then the hole" {
-    try std.testing.expectEqual(@as(usize, 17), glyphs.len);
+    try std.testing.expectEqual(palette.rgb.len + 1, glyphs.len);
     for (glyphs, 0..) |c, i| try std.testing.expectEqual(@as(?u8, @intCast(i)), glyph_index(c));
     try std.testing.expectEqual(@as(?u8, hole), glyph_index('?'));
 }

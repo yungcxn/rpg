@@ -27,8 +27,16 @@ rules, copy nothing. Retail games are reference for proportions only.
 
 facts of this sheet:
 
-- assets/sheet.png, 16x16 tiles, rgba, only the 15 colors of src/game/palette.zig
+- assets/sheet.png, 16x16 tiles, rgba, only the 31 colors of src/game/palette.zig
   plus alpha 0. Alpha is 0 or 255, nothing else. The build fails on any other color.
+  Indices 0..15 are the user's 16 (grass, paths, stone keep them), 16..31 the accents
+  (the user 2026-12-02: water, flowers, wood, light, magic, metal, ui; no new greens but
+  forest and jade). The sheet packs 5 bits a pixel, 6 a u32 (layout.zig). The game's color
+  modes (key p, ctl colors 32|16|8) clamp the palette tables at runtime
+  (palette.clamp16, clamp8, art.tables): art in an accent must still read in its clamp.
+- The 3d sprites' colors are their materials' ramps in agent/tools/raster.zig; the robot's
+  cut shots (77..83, 0) and morph_down1 no longer match what their specs render (their
+  cells are recolored 16 color art): re-render them only with a look at the result.
 - Characters: 1x2 tiles, rows of frames, direction order down, up, right, left. Left side
   rolls are the mirrored right roll (flip bit), so side art must be symmetric enough.
 - Catalog of what is used where: src/game/art.zig. New art is only live once listed there.
@@ -36,17 +44,17 @@ facts of this sheet:
   px unshadow clears them, a px test guards the sprite regions (sprite_regions).
 - Thin art (grass blades, small items) gets flat normal overrides in assets/normals.png,
   computed bevels make 1 px blades shade navy.
-- Sheet rows: 6-9 particle shapes (cols 0-31: 8 shapes, 2 per row, one cell per palette
-  color, the pixel at 2,13 is the origin; the seed shape two-tone: its color plus
-  palette.warm above; particles.shape_cell, flat normals at height 0 via
-  px flatnormals 0 6 32 4), 41 robot, 42-43 dummy, straw, stamina pieces (copied from the
-  user's capsule at 0,25), weather particles, 44 font, 45 box/bubble/arrow, 46 grass decor,
-  47 items, 48-49 cloak drafts, 50 small world things, 51-54 lamp, vending machine, power
-  pole, car, 55 pot rock bush bits ripple, fence (cols 7-9: left end, middle, right end), 56
-  ledge (the user's ring cliff with capped ends) and bridge pieces, 57-58 puddle stamp,
-  well, dish, 59-62 house, 63 hurt poses (cols 0-3: down, up, right, left; 4-7 the same
-  flashing white), swing bodies (cols 24-39), 65-73 sword overlays (3x3: right, down, up),
-  65-75 from col 46 plateaus.
+- Sheet rows: 6-9 particle shapes (cols 0-63: 2 shapes per row, 32 columns a shape, one
+  cell per palette color, the pixel at 2,13 is the origin; the seed shape two-tone: its
+  color plus palette.warm above; particles.shape_cell, flat normals at height 0 via px
+  flatnormals 0 6 64 4), 41 robot, 42-43 dummy, straw, stamina pieces (copied from the
+  user's capsule at 0,25), weather particles, 44 font, 45 box/bubble/arrow, 46 grass
+  decor, 47 items, 48-49 cloak drafts, 50 small world things, 51-54 lamp, vending machine,
+  power pole, car, 55 pot rock bush bits ripple, fence (cols 7-9: left end, middle, right
+  end), 56 ledge (the user's ring cliff with capped ends) and bridge pieces, 57-58 puddle
+  stamp, well, dish, 59-62 house, 63 hurt poses (cols 0-3: down, up, right, left; 4-7 the
+  same flashing white), swing bodies (cols 24-39), 65-73 sword overlays (3x3: right, down,
+  up), 65-75 from col 46 plateaus.
 - UI: 5x7 font (snow, ink drop shadow, top left of each cell) row 44 in art.font.chars
   order; dialogue box 9-slice and the "E" talk bubble row 45. Free to grow into: row 43
   from col 17, rows 41-42 from col 11, rows 63-64 cols 8-23, rows 74-75 cols 0-45, and
@@ -85,7 +93,7 @@ procedure:
    delta E 12 from every palette entry means the palette lacks it).
 2. Work at pixel level through zig build px -- <cmd> (agent/tools/px.zig), never
    through image generation. Grids: one glyph per pixel, .kwnrugolspbiyeW = palette
-   index 0..15 (legend printed by get), ? = hole for synth.
+   index 0..15, RBMOJcDGLIvhCfxU = 16..31 (legend printed by get), ? = hole for synth.
    - get tx ty w h > f.txt, edit, put tx ty f.txt; view <area> out.png 8 to look
      (area = tile rect or grid file, so drafts need no scratch cells), lint <area>.
    - In the user's style: draw silhouette, outline and key features yourself, mark the

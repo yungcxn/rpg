@@ -44,29 +44,82 @@ pub fn block(x: f32, y: f32, w: u12, h: u12, top: u8) Sprite {
     return .{ .x = x, .y = y, .cell = @bitCast(b), .size = @bitCast(Size{ .block = true }) };
 }
 
-pub const ramps: [16]R.Ramp = blk: {
-    var out: [16]R.Ramp = undefined;
+comptime {
+    if (palette.rgb.len != R.colors) @compileError("the palette and the engine differ in size");
+}
+
+pub const ramps: [R.colors]R.Ramp = blk: {
+    var out: [R.colors]R.Ramp = undefined;
     for (&out, palette.ramps) |*o, r| {
         o.* = .{ .down = @backingInt(r.down), .up = @backingInt(r.up) };
     }
     break :blk out;
 };
 
-pub const warm: [16]u4 = blk: {
-    var out: [16]u4 = undefined;
+pub const warm: [R.colors]R.Index = blk: {
+    var out: [R.colors]R.Index = undefined;
     for (&out, palette.warm) |*o, c| o.* = @backingInt(c);
     break :blk out;
 };
 
-pub const glow_mask: u16 = blk: {
-    var m: u16 = 0;
-    for (palette.glowing) |c| m |= @as(u16, 1) << @backingInt(c);
+pub const glow_mask: R.GlowMask = blk: {
+    var m: R.GlowMask = 0;
+    for (palette.glowing) |c| m |= @as(R.GlowMask, 1) << @backingInt(c);
     break :blk m;
 };
 
+// the color modes (key p, ctl colors): the full palette, clamped to the user's 16, to 8.
+// each is a palette, ramp and warm table the renderer gets per frame, glow stays per index
+pub const Colors = enum(u2) { @"32", @"16", @"8" };
+pub const Tables = struct {
+    rgb: [R.colors]u32,
+    ramps: [R.colors]R.Ramp,
+    warm: [R.colors]R.Index,
+};
+pub const tables = std.enums.EnumArray(Colors, Tables).init(.{
+    .@"32" = clamped(clamp_map(.@"32")),
+    .@"16" = clamped(clamp_map(.@"16")),
+    .@"8" = clamped(clamp_map(.@"8")),
+});
+
+// per palette index the index it shows as in mode `c`
+fn clamp_map(comptime c: Colors) [R.colors]R.Index {
+    var m: [R.colors]R.Index = undefined;
+    for (&m, 0..) |*o, i| o.* = @intCast(i);
+    if (c == .@"32") return m;
+    for (palette.clamp16, 16..) |to, i| m[i] = @backingInt(to);
+    if (c == .@"8") for (&m) |*o| {
+        o.* = @backingInt(palette.clamp8[o.*]);
+    };
+    return m;
+}
+
+// a color steps down to the first darker color that clamps to another one; warm light gives
+// the clamped color's warm look
+fn clamped(m: [R.colors]R.Index) Tables {
+    var t: Tables = undefined;
+    for (0..R.colors) |i| {
+        const b = m[i];
+        var d = ramps[b].down;
+        while (m[d] == b and ramps[d].down != d) d = ramps[d].down;
+        t.rgb[i] = palette.rgb[b];
+        t.ramps[i] = .{ .down = m[d], .up = m[ramps[b].up] };
+        t.warm[i] = m[warm[b]];
+    }
+    return t;
+}
+
+const px_per_texel = R.sheet_px_per_texel;
+
 // true if the sheet tile has no visible pixel (comptime)
 pub fn tile_empty(tx: usize, ty: usize) bool {
-    const texels_per_row = tile_px / 8;
+    if (tile_px % px_per_texel != 0) {
+        for (0..tile_px) |y| for (0..tile_px) |x| {
+            if (pixel(tx * tile_px + x, ty * tile_px + y) != 0) return false;
+        };
+        return true;
+    }
+    const texels_per_row = tile_px / px_per_texel;
     for (0..tile_px) |row| {
         for (0..texels_per_row) |k| {
             const word = (ty * tile_px + row) * sheet_w_texels + tx * texels_per_row + k;
@@ -79,9 +132,10 @@ pub fn tile_empty(tx: usize, ty: usize) bool {
 
 // the palette index of a sheet pixel, 0 clear
 pub fn pixel(x: usize, y: usize) u8 {
-    const off = 8 + (y * sheet_w_texels + x / 8) * 4;
+    const off = 8 + (y * sheet_w_texels + x / px_per_texel) * 4;
     const t = std.mem.readInt(u32, sheet_blob[off..][0..4], .little);
-    return @intCast(t >> @intCast(x % 8 * 4) & 0xf);
+    const mask = (1 << R.sheet_bits) - 1;
+    return @intCast(t >> @intCast(x % px_per_texel * R.sheet_bits) & mask);
 }
 
 pub fn cell(tx: u8, ty: u8) u32 {
@@ -577,17 +631,40 @@ pub fn strip_cell(s: Strip, frame: u32) u32 {
 }
 
 test "sheet header and emptiness" {
-    try std.testing.expectEqual(@as(u32, 208), sheet.w);
+    const w_texels: usize = (1664 + px_per_texel - 1) / px_per_texel;
+    try std.testing.expectEqual(@as(u32, w_texels), sheet.w);
     try std.testing.expectEqual(@as(u32, 1536), sheet.h);
-    try std.testing.expectEqual(@as(usize, 208 * 1536), sheet.texels.len);
+    try std.testing.expectEqual(@as(usize, w_texels * 1536), sheet.texels.len);
     try std.testing.expectEqual(@as(u32, 1664 / 2), material.w);
     try std.testing.expectEqual(@as(usize, 832 * 1536), material.texels.len);
     comptime {
+        @setEvalBranchQuota(100_000);
         std.debug.assert(!tile_empty(1, 0));
         std.debug.assert(tile_empty(14, 1));
         for (0..font.chars.len) |i| std.debug.assert(!tile_empty(i, font.ty));
         std.debug.assert(!tile_empty(9, 45));
     }
+}
+
+test "a color mode shows at most its count of colors and steps down only into them" {
+    const t = std.testing;
+    for (std.enums.values(Colors)) |c| {
+        const tb = tables.getPtrConst(c);
+        const count = try std.fmt.parseInt(usize, @tagName(c), 10);
+        var seen: [R.colors]u32 = undefined;
+        var n: usize = 0;
+        for (tb.rgb[1..]) |rgb| {
+            if (std.mem.indexOfScalar(u32, seen[0..n], rgb) != null) continue;
+            seen[n] = rgb;
+            n += 1;
+        }
+        try t.expect(n <= count);
+        for (tb.ramps, tb.warm, 0..) |r, w, i| {
+            for ([_]usize{ r.down, r.up, w }) |to| try t.expectEqual(tb.rgb[to], palette.rgb[to]);
+            if (i > 1) try t.expect(tb.rgb[r.down] != tb.rgb[i] or r.down == i);
+        }
+    }
+    try t.expectEqualSlices(u32, &palette.rgb, &tables.get(.@"32").rgb);
 }
 
 fn block_drawn(tx: usize, ty: usize, w: usize, h: usize) bool {

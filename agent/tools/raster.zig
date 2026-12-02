@@ -43,7 +43,7 @@ const light = [3]f32{ -0.5, -0.6, 0.75 };
 
 pub const Material = struct {
     name: []const u8,
-    // palette indices dark to light
+    // palette indices (palette.zig, 32 colors) dark to light
     ramp: []const u8,
     // where flat light sits on the ramp, 0..1
     base: f32 = 0.55,
@@ -56,35 +56,37 @@ pub const materials = [_]Material{
     .{ .name = "hair", .ramp = &.{ 1, 2, 5, 7 }, .base = 0.4 },
     .{ .name = "cape", .ramp = &.{ 2, 4, 4, 4, 12 }, .base = 0.38 },
     .{ .name = "tunic", .ramp = &.{ 2, 5, 5 }, .base = 0.55 },
-    .{ .name = "trousers", .ramp = &.{ 1, 2, 5 }, .base = 0.5 },
+    .{ .name = "trousers", .ramp = &.{ 1, 25, 25 }, .base = 0.5 },
     .{ .name = "boots", .ramp = &.{ 1, 2, 5 }, .base = 0.45 },
     .{ .name = "strap", .ramp = &.{ 1, 2, 5 }, .base = 0.45 },
     .{ .name = "eye_white", .ramp = &.{15}, .detail = true },
     .{ .name = "pupil", .ramp = &.{1}, .detail = true },
     .{ .name = "metal", .ramp = &.{ 1, 3, 11, 13, 15 }, .base = 0.55 },
-    // the werewolf: the shared parts (claws, sand eyes that glow, fangs) and its colors
-    // before umber (fur, mane, snout: WOLF_PALETTE=current)
+    // the werewolf: the shared parts (magenta claws, gold and lemon eyes that glow, fangs)
+    // and its colors before umber (fur, mane: WOLF_PALETTE=current); an umber snout
     .{ .name = "fur", .ramp = &.{ 2, 10, 4, 4, 4, 12 }, .base = 0.42 },
     .{ .name = "mane", .ramp = &.{ 2, 10, 10, 10, 12 }, .base = 0.4 },
-    .{ .name = "snout", .ramp = &.{ 2, 5, 7 }, .base = 0.45 },
-    .{ .name = "claw", .ramp = &.{ 12, 14, 15 }, .base = 0.55 },
-    .{ .name = "wolf_eye", .ramp = &.{ 7, 9 }, .base = 0.8, .detail = true },
+    .{ .name = "snout", .ramp = &.{ 2, 31, 7 }, .base = 0.45 },
+    .{ .name = "claw", .ramp = &.{ 18, 12, 15 }, .base = 0.55 },
+    .{ .name = "wolf_eye", .ramp = &.{ 23, 24 }, .base = 0.8, .detail = true },
     .{ .name = "fang", .ramp = &.{15}, .detail = true },
     // umber, the wolf's palette (wolf.py PALETTES; the user 2026-12-02: the colors stay
-    // accents): wine fur, a navy ruff, purple and pink tips
-    .{ .name = "wolf_fur_umber", .ramp = &.{ 1, 2, 2, 5 }, .base = 0.4 },
+    // accents): wine fur shaded umber, a navy ruff, violet and magenta tips
+    .{ .name = "wolf_fur_umber", .ramp = &.{ 1, 2, 2, 31 }, .base = 0.4 },
     .{ .name = "wolf_ruff_umber", .ramp = &.{ 1, 3, 3 }, .base = 0.45 },
-    .{ .name = "wolf_tip_umber", .ramp = &.{ 10, 12 }, .base = 0.5 },
+    .{ .name = "wolf_tip_umber", .ramp = &.{ 26, 18 }, .base = 0.5 },
     .{ .name = "wolf_paw_umber", .ramp = &.{ 1, 3 }, .base = 0.4 },
-    .{ .name = "wolf_brown_umber", .ramp = &.{ 1, 2, 5 }, .base = 0.45 },
-    // machines (direction c: machines gone wild, moss and rust on old shells)
-    .{ .name = "shell", .ramp = &.{ 3, 11, 11, 13 }, .base = 0.5 },
-    .{ .name = "moss", .ramp = &.{ 3, 6, 8 }, .base = 0.5 },
-    .{ .name = "rust", .ramp = &.{ 2, 5, 7 }, .base = 0.3 },
-    .{ .name = "joint", .ramp = &.{ 1, 3, 11 }, .base = 0.4 },
-    // lamp eyes: warm, hot (about to strike), off; sand, orange and snow glow at night
-    .{ .name = "lamp", .ramp = &.{ 7, 9, 15 }, .base = 0.7, .detail = true },
-    .{ .name = "lamp_hot", .ramp = &.{ 4, 7, 9 }, .base = 0.6, .detail = true },
+    .{ .name = "wolf_brown_umber", .ramp = &.{ 1, 2, 31 }, .base = 0.45 },
+    // machines (direction c: machines gone wild, moss and rust on old shells): an indigo
+    // and cobalt shell, forest moss, blood and umber rust
+    .{ .name = "shell", .ramp = &.{ 25, 30, 30, 13 }, .base = 0.5 },
+    .{ .name = "moss", .ramp = &.{ 29, 6, 8 }, .base = 0.5 },
+    .{ .name = "rust", .ramp = &.{ 17, 31, 7 }, .base = 0.3 },
+    .{ .name = "joint", .ramp = &.{ 1, 25, 30 }, .base = 0.4 },
+    // lamp eyes: warm gold and lemon, hot scarlet (about to strike), off; gold, lemon,
+    // cream and scarlet glow at night
+    .{ .name = "lamp", .ramp = &.{ 23, 24, 28 }, .base = 0.7, .detail = true },
+    .{ .name = "lamp_hot", .ramp = &.{ 4, 16, 24 }, .base = 0.6, .detail = true },
     .{ .name = "lamp_off", .ramp = &.{ 1, 3 }, .base = 0.5, .detail = true },
 };
 
@@ -372,7 +374,7 @@ fn merge_lone(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
         const i = y * w + x;
         const p = pix[i];
         if (p.mat == none or materials[p.mat].detail) continue;
-        var count: [16]u8 = @splat(0);
+        var count: [32]u8 = @splat(0);
         var alone = true;
         for (0..3) |dy| for (0..3) |dx| {
             if (dx == 1 and dy == 1) continue;

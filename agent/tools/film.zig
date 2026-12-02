@@ -19,7 +19,7 @@ fn cell(gpa: std.mem.Allocator, g: Grid, cx: usize, cy: usize, cw: usize, ch: us
     const px = try gpa.alloc(u8, cw * ch);
     for (0..ch) |y| for (0..cw) |x| {
         const v = g.px[(cy * ch + y) * g.w + cx * cw + x];
-        px[y * cw + x] = if (v >= 16) 0 else v;
+        px[y * cw + x] = if (v >= palette.rgb.len) 0 else v;
     };
     return px;
 }

@@ -37,7 +37,7 @@ pub fn compute(
     bgra: []const u8,
     w: usize,
     h: usize,
-    palette: *const [16]u32,
+    palette: []const u32,
     prev: ?Earlier,
     prev2: ?Earlier,
 ) Stats {

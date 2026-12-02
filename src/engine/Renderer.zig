@@ -20,6 +20,11 @@ pub const Block = layout.Block;
 pub const Sprite = layout.Sprite;
 pub const Light = layout.Light;
 pub const Ramp = layout.Ramp;
+pub const colors = layout.colors;
+pub const Index = layout.Index;
+pub const GlowMask = layout.GlowMask;
+pub const sheet_bits = layout.sheet_bits;
+pub const sheet_px_per_texel = layout.sheet_px_per_texel;
 pub const max_lights = layout.max_lights;
 // sun shadows: sprites up to this far outside the view (x, y) may still shadow into it
 pub const cast_reach = layout.cast_reach;
@@ -27,7 +32,7 @@ pub const max_lift = layout.max_lift;
 pub const max_sprite_tiles = layout.max_sprite_tiles;
 pub const max_sun_shadow = layout.max_sun_shadow;
 
-// sheet: `w` in u32 texels of 8 pixels (4 bit palette indices each), `h` in pixels.
+// sheet: `w` in u32 texels of `sheet_px_per_texel` palette indices, `h` in pixels.
 // map: `w`, `h` in tiles, two `Cell`s per tile (ground, overlay).
 pub const Image = struct {
     w: u32,
@@ -59,14 +64,14 @@ pub const Frame = struct {
     // top left of the view in art pixels
     cam: [2]f32,
     time: u32,
-    palette: *const [16]u32,
+    palette: *const [colors]u32,
     // per palette index its darker and lighter neighbour: light moves colors along these
-    ramps: *const [16]Ramp,
+    ramps: *const [colors]Ramp,
     // palette indices that glow in glowing cells (bit i = index i)
-    glow: u16 = 0,
+    glow: GlowMask = 0,
     // per palette index the color it takes in warm light
-    warm: *const [16]u4,
-    clear_color: u4,
+    warm: *const [colors]Index,
+    clear_color: Index,
     sprites: []const Sprite,
     // sky light everywhere, 1 is unshaded
     ambient: [3]f32 = .{ 1, 1, 1 },
@@ -117,6 +122,7 @@ pub const Key = enum {
     n,
     t,
     u,
+    p,
 };
 
 backend: BackendT,

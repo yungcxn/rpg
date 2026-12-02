@@ -6,14 +6,14 @@
 const L = @import("layout.zig");
 
 pub const Bits = packed struct(u16) {
-    index: u4 = 0,
+    index: L.Index = 0,
     normal: u5 = 0,
     height: u2 = 0,
     emissive: bool = false,
     lit: bool = false,
     // the map or a flat sprite: lies on the terrain, never part of a standing caster
     ground: bool = false,
-    _: u2 = 0,
+    _: @Int(.unsigned, 6 - L.index_bits) = 0,
 };
 
 const unorm16 = 65535.0;

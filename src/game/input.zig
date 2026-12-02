@@ -17,6 +17,7 @@ pub const Action = enum {
     spell,
     swap,
     morph,
+    colors,
     menu,
 };
 pub const Actions = std.EnumSet(Action);
@@ -41,6 +42,8 @@ pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
     .swap = &.{ .v, .n },
     // into the werewolf and back
     .morph = &.{ .t, .u },
+    // the color mode: 32, 16, 8 (art.Colors)
+    .colors = &.{.p},
     // the controls menu (the game holds still while it is open)
     .menu = &.{.escape},
 });
@@ -63,6 +66,7 @@ pub const labels = std.enums.EnumArray(Action, []const u8).init(.{
     .spell = "SPELL",
     .swap = "WEAPON",
     .morph = "WOLF",
+    .colors = "COLORS",
     .menu = "MENU",
 });
 const label_cols = 7;

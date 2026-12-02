@@ -16,12 +16,12 @@ pub const Image = struct {
     fn solid(g: Image, x: isize, y: isize) bool {
         if (x < 0 or y < 0 or x >= g.w or y >= g.h) return false;
         const i = g.px[@as(usize, @intCast(y)) * g.w + @as(usize, @intCast(x))];
-        return i != 0 and i < 16;
+        return i != 0 and i < palette.rgb.len;
     }
 };
 
-pub const luma: [16]f32 = blk: {
-    var out: [16]f32 = undefined;
+pub const luma: [palette.rgb.len]f32 = blk: {
+    var out: [palette.rgb.len]f32 = undefined;
     for (&out, palette.rgb) |*o, c| {
         const r: f32 = @floatFromInt(c >> 16 & 0xff);
         const g: f32 = @floatFromInt(c >> 8 & 0xff);
@@ -59,7 +59,7 @@ pub const Still = struct {
 
 pub fn still(gpa: std.mem.Allocator, g: Image, ground: u8) !Still {
     var s: Still = .{};
-    var used: [16]bool = @splat(false);
+    var used: [palette.rgb.len]bool = @splat(false);
     const depth = try gpa.alloc(u8, g.px.len);
     defer gpa.free(depth);
     depth_map(g, depth);
@@ -75,7 +75,7 @@ pub fn still(gpa: std.mem.Allocator, g: Image, ground: u8) !Still {
     var gap: f32 = 0;
     for (0..g.h) |y| for (0..g.w) |x| {
         const c = g.at(x, y);
-        if (c == 0 or c >= 16) continue;
+        if (c == 0 or c >= palette.rgb.len) continue;
         s.pixels += 1;
         used[c] = true;
         const l = luma[c];
@@ -153,7 +153,7 @@ pub fn orphans(g: Image) usize {
     var n: usize = 0;
     for (0..g.h) |y| for (0..g.w) |x| {
         const c = g.at(x, y);
-        if (c == 0 or c >= 16) continue;
+        if (c == 0 or c >= palette.rgb.len) continue;
         if (same_neighbors(g, x, y, c) == 0) n += 1;
     };
     return n;
@@ -181,7 +181,7 @@ fn clusters(gpa: std.mem.Allocator, g: Image) !Clusters {
     var out: Clusters = .{};
     for (0..g.px.len) |start| {
         const c = g.px[start];
-        if (seen[start] or c == 0 or c >= 16) continue;
+        if (seen[start] or c == 0 or c >= palette.rgb.len) continue;
         var members: usize = 0;
         var top: usize = 1;
         stack[0] = start;
