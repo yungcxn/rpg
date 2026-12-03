@@ -9,8 +9,8 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   across the whole faced side (down: over the ground in front of the feet; up: above the
   head, behind it), was three marks beside one paw. see: zig build run, t, face down /
   up, attack; tests/golden/img/wolf_claws_down.png. Covers the side as you meant?
-- taste wolf face (2026-12-03, log 2026-12-03-4): a drawn face on the 3d head facing down
-  (slanted eyes under a frowning brow, a rust muzzle, the nose, two fangs, pink ear tips)
+- taste wolf face (2026-12-03, log 2026-12-03-5): a drawn face on the 3d head facing down
+  (one px eyes under a frowning brow, a rust muzzle, the nose, two fangs, pink ear tips)
   and right (brow, eye, muzzle, nose, a fang); not on the howl and pounce. see: zig build
   run, t; tests/golden/img/wolf*.png. A bit more detailed as you meant?
 - taste wolf idle (2026-12-02): 60 ticks a pose (was 40), in game already.
