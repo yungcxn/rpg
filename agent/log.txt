@@ -128,3 +128,5 @@
 2026-12-03-19 session end: five lanes in flight; where to resume (briefs in rpg-lane-archive)
 2026-12-03-20 crab2: B's weak spots fixed in 3d only (no stamps); page 2026-12-03-crab2
 2026-12-03-21 crab2 rejected (old crab is better): crab.py back to round 1, its materials removed
+2026-12-03-22 halt: four lanes stopped unfinished, relaunch from HEAD with their briefs
+2026-12-03-23 resume: four lanes relaunched from 331b0e5, lane crab added; four asks answered

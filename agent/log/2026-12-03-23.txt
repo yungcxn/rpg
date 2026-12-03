@@ -1,0 +1,10 @@
+done:
+- lanes artsetup, ui-build, cyborg3, wind relaunched from 331b0e5 with their archived briefs,
+  each told to read and port its stopped worktree's partial work; lane crab added (m3 step 2:
+  the crab row, moves from round 1 B's model, placement, a moves page)
+- asks answered in chat: m1 rules souls-right, keep; crackle wanted (taste.txt); hud weapon
+  icon, m3 creatures as the next sprites (kb/design.txt); the icon sent to lane ui-build
+- sfx.zig click test note: the user wants the crackle; gate green
+why:
+- crab as its own lane now: the user picked creatures first and crab2's rejection left round
+  1 B as the base; its sounds wait on lane wind (sounds.zig owned there)

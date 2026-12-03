@@ -301,3 +301,8 @@ werewolf mode (the user, 2026-11-29):
 - m5 font, corrected (the user 2026-12-03): font b only, for everything (text, labels,
   keys, counts), no font a; plus an animated cursive style and an animated bold of font b
   for emphasis (markup in the strings). Overrides the font a part of "m5 ui picks".
+- hud weapon sign (the user 2026-12-03, asked in chat, agent pick): a small weapon icon by
+  the hearts and stamina, a short flip when the class swaps; lane ui-build builds it.
+- next sprites (the user 2026-12-03, asked in chat, agent pick): m3 creatures first (crab B,
+  then the mower bull and herd, then the pond pike), before the run strip, the vampire form
+  and ruins props.

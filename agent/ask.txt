@@ -2,12 +2,6 @@ ask: what waits on the user, asked in one batch at session start (playbooks/next
 taste = the user looks or plays and judges; q = a decision. The verdict goes to taste.txt
 (taste) or kb/design.txt (q), then the line goes.
 
-- taste the m1 rules (lane m1-rules): a grazer shrugs off one light hit (it keeps winding
-  up and lunging), the second breaks its bar (a small sand bar over it; sand over ink,
-  dimming as it refills after 1.5 s) and it stands open: a light press ripostes it. Chains:
-  saber 4 quick lights, sword 3, greatsword 2 heavy sweeps; r / k twice: heavy, then a
-  wide second heavy. Does the first hit not stunning feel souls-right or too stubborn?
-  see: zig build run, the wrecks in the west; v / n swaps the class
 - taste the grazer robot rendered fresh (log 2026-12-02-40): every shot from the model,
   48x16, whole outlines (the cut 16 px cells lost them), in the 16 colors (the page shows
   the dropped 32). see: zig build run, the wrecks; ~/Documents/rpg-review/2026-12-02-chars
@@ -23,9 +17,6 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   (swing, backhand, chop, thrust), plateau shadows. see: zig build run
 - taste sound after the click fixes (2026-12-02): noise sounds got a new seed, grass steps
   -2.4 db, sand -1.5, tired -1.4, others -0.5 (step vol up?); note changes are legato
-  (respawn, bag, pickup); ends fade 3 ms (throw, tee, buzz). The wolf's morph growl, the
-  thunder and creak still read as clicks to the meter: crackle you want, or a defect?
-  see: zig build run, walk grass and sand, t for the wolf
-- q a hud sign of the weapon in hand (only the state line weapon= today)?
-- q which sprites are missing that you want first?
+  (respawn, bag, pickup); ends fade 3 ms (throw, tee, buzz). see: zig build run, walk
+  grass and sand
 - q the sign texts are agent placeholders: the user writes the real ones
