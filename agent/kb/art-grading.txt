@@ -26,3 +26,7 @@ the other half.
   beam) and miss the whole: stamps that fight the 3d body's shading, clutter, a sprite that
   stopped looking like the player. Do not trust the critic until it is calibrated against
   the user's recorded verdicts (lane artsetup 2026-12-03).
+- critic miss 2026-12-03 (crab2): two crew passes picked B with the weak spots fixed (9 of
+  9 and 8 of 9 lines); the user: "old crab is better". Second time in a day that fixing
+  the critics' named weak spots made a sprite the user liked worse: the named spots are not
+  the user's; leave a picked look alone unless the user names what to change.

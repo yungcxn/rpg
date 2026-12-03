@@ -73,3 +73,20 @@ crab art notes (lane crab 2026-12-03, agent/reference, study only, measured per 
   the big claw must leave the body outline (raised, out at the corner); 9 colors a frame.
 - the user picked B (2026-12-03): the smaller, taller dome, the biggest claw (a fiddler),
   eyes on tall stalks.
+- lane crab2 (2026-12-03, page rpg-review/2026-12-03-crab2): B's weak spots fixed in 3d
+  only (drawn stamps dropped after the cyborg2 verdict): agent/blender/crab.py is B alone
+  (looks A, C gone), cell 64x32, root at y 27 (the raised claw needs the headroom).
+  Materials (raster.zig): hubcap 5,7,7,7,9 (lit to sand), hubcap_rim 7,9,9 (a lip band),
+  hubcap_ring 2,2,5 (the dark inner ring), hubcap_bolt 9 (detail dots), crab_leg 3,13,13
+  (sky legs with navy sides); the palm uses the robots' shell ramp. Orange stays the main
+  mass, steel only on limbs (the robots' blue is the robots' read); sand legs vanished on
+  grass. Model: legs fanned at -45,0,45 degrees, claw elbow (-0.82rx, -ry-1, z0+1.5) and
+  CLAW_R (0.05,-0.45,0.88), stalks 12 leaning back 2. Reverted (noisier or worse): tilt 0.6,
+  sand legs, legs -50,-15,30, snow bolts, a wider elbow (claw over the legs), a tilted claw.
+  Measured at 1x frame 0 (old -> new): shell wine px down 49->9, right 37->15; sky leg runs
+  down 1->4, right 1->4; figure luma 0.42 -> 0.51-0.54 (the grazer 0.42: a bit lighter);
+  px grade 100 each (old jab 90). Held: lighter shell, rim band, ring, light legs, the claw
+  out of the outline with a chrome tip (up, right, jab), eyes clear of the shell on stalks.
+  Not held: facing down the claw palm covers the back left leg (5 of 6 legs show) and
+  reads as a smudge at the shell's left; the jab's snap and recover claw is a small blue
+  lump; facing right the far legs are dots; bolts barely read at 1x.
