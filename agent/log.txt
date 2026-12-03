@@ -125,3 +125,6 @@
 2026-12-03-16 explorer refill model: pinned rest count plus an exact bar walk; crab fits the budget
 2026-12-03-17 cyborg2: drawn arm and saber stamps, full eye lens, three color schemes
 2026-12-03-18 live birds, crickets and night callers per place and hour; far calls duller
+2026-12-03-19 session end: five lanes in flight; where to resume (briefs in rpg-lane-archive)
+2026-12-03-20 crab2: B's weak spots fixed in 3d only (no stamps); page 2026-12-03-crab2
+2026-12-03-21 crab2 rejected (old crab is better): crab.py back to round 1, its materials removed

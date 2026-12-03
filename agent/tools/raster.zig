@@ -517,3 +517,32 @@ test "parse picks one shot's frames and marks" {
     try t.expectEqual(@as(f32, 30), s.marks[0][0].ang);
     try t.expectEqual(material_index("hair").?, s.tris[1][0].mat);
 }
+
+test "materials added later leave the older ones' output byte equal (base 19f2071)" {
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const names = [_][]const u8{
+        "skin", "plate", "lamp",  "lamp_hot", "lamp_off", "joint",
+        "rust", "shell", "metal", "pupil",    "moss",     "claw",
+    };
+    var tris: [names.len]Tri = undefined;
+    for (names, &tris, 0..) |n, *tri, i| {
+        const x: f32 = @floatFromInt(1 + (i % 6) * 3);
+        const y: f32 = @floatFromInt(1 + (i / 6) * 4);
+        const nz: f32 = @as(f32, @floatFromInt(i)) / 12.0;
+        const a: Vertex = .{ .x = x, .y = y, .d = nz, .n = .{ -0.5 + nz, -0.6, 0.4 + nz } };
+        const b: Vertex = .{ .x = x + 3.5, .y = y + 0.25, .d = nz, .n = .{ 0.3, -0.2, 0.9 } };
+        const c: Vertex = .{ .x = x + 0.5, .y = y + 3.5, .d = nz, .n = .{ -0.9, 0.1, 0.2 } };
+        tri.* = .{ .part = @intCast(i), .mat = material_index(n).?, .v = .{ a, b, c } };
+    }
+    var frames = [_][]Tri{&tris};
+    var marks = [_][]Mark{&.{}};
+    const shot: Shot = .{ .w = 22, .h = 10, .tris = &frames, .marks = &marks };
+    const px = try render(arena.allocator(), shot, .{});
+    const want = "0111111111111111111000" ++ "1777999fff999333bbb100" ++
+        "1777999fff999333bbb100" ++ "1771791ff1991331bb1000" ++ "0111111111111111111000" ++
+        "1755dddfff111888fff100" ++ "1775dddfff111888fff100" ++ "1551dd1ff1111881ff1000" ++
+        "0110110110110110110000" ++ "0000000000000000000000";
+    for (px, want) |p, w| try t.expectEqual(try std.fmt.charToDigit(w, 16), p);
+}

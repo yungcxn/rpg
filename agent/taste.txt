@@ -88,3 +88,7 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   body, schemes night / plum / orchid): looks extremely fucked. left is better, but make
   the lense better and exchange colors. when i tell you something like this you should
   extremely worry about your graphical generation setup and make it way better
+2026-12-03 yes live birds, crickets and night callers (review 2026-12-03-sound, 15 steps):
+  new sounds are better
+2026-12-03 no crab2 (review 2026-12-03-crab2, B's critic-named weak spots fixed in 3d):
+  old crab is better

@@ -1,6 +1,11 @@
 open: the agent's backlog, top first; the agent works it top down (playbooks/next.txt).
 One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. Debt: debt.txt.
 
+- resume first (session end 2026-12-03, log 2026-12-03-19): four lanes were in flight
+  (ui-build, cyborg3, artsetup, wind; crab2 merged, log 2026-12-03-20); briefs
+  ~/Documents/rpg-lane-archive/briefs-2026-12-03/, check, merge or relaunch each as that log
+  says, artsetup first
+
 milestones, in order (agent order 2026-12-03, the user may reorder):
 - m1 combat overhaul (the user 2026-12-03; kb/design.txt combat 2026-11-29): combat,
   combos and animations redone with a full weapon setup, planned first, inspired by the
@@ -21,10 +26,11 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
     a better lens and the arm's colors (three whole ramps); lane artsetup calibrates the
     critics against taste.txt and sets art rules and guards (kb/art-grading.txt)
 - m3 art overhaul (top priority, the user 2026-11-30; decided 2026-12-03, kb/creatures.txt:
-  crab, mower bull and herd, pond pike; crab shape B, the user, log 2026-12-03-13; lane
-  crab2 redoes its finish with drawn stamps: legs, claw, eyes): more creatures of
-  direction C (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests;
-  after m1, because a creature's telegraphs and hit reactions follow the combat it is built for;
+  crab, mower bull and herd, pond pike; crab shape B, the user, log 2026-12-03-13; crab2's
+  3d fixes rejected, the user: old crab is better; round 1's B stays, log 2026-12-03-21):
+  more creatures of direction C (kb/art-plan.txt) once the player, grazer and wolf pass
+  their taste tests; after m1, because a creature's telegraphs and hit reactions follow the
+  combat it is built for;
   creatures as data, A (kb/design.txt 2026-12-03): step 1 done (the grazer as a row,
   log 2026-12-03-15); the explorer's refill model built (log 2026-12-03-16: grazer 2418
   states, a crab row ~19k under 0.5 s); next: the crab row once crab2 passes; per kind
@@ -35,8 +41,8 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
   ~/Documents/rpg-review/2026-12-03-listen, kb/audio.txt); steps 2-5 decided (kb/design.txt
   2026-12-03: chip synth, calm with gusts, real birds); the user liked the clips and wants
   more realism, variety and a creepier natural night: steps 3, 4 and 4b built (live calls,
-  log 2026-12-03-18, page ~/Documents/rpg-review/2026-12-03-sound waits on the user);
-  next: step 2 (one wind from particles.wind_at) and the rustle on air.tips, then the
+  log 2026-12-03-18; the user: new sounds are better); lane wind builds
+  step 2 (one wind from particles.wind_at) and the rustle on air.tips; then the
   baked one shots (cicadas, frogs, woodpecker) as live calls so distance dulls them, step 5
   - particles built (lane ambient, kb/particles.txt, log 2026-12-03-12): leaves off crowns
     and rims on the gusts, 1 px motes in the sun, gust streams, fluff on the wind; the user:

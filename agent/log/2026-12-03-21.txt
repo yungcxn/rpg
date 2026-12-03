@@ -1,0 +1,7 @@
+done:
+- the user on page 2026-12-03-crab2: "old crab is better". Reverted crab2: agent/blender/crab.py
+  back to round 1 (CRAB=a|b|c, B picked), its raster materials removed; its notes stay in
+  kb/creatures.txt as history; kb/art-grading.txt records the second critic miss of the day
+  (fixing critic-named weak spots made a picked sprite worse); lane artsetup got the case
+why:
+- a picked look stays as rendered unless the user names a change
