@@ -1,0 +1,50 @@
+lane creatures-b: kite and reel, pigeonhole look concepts (m3, look first)
+page ~/Documents/rpg-review/2026-12-03-creatures-b (not served; make/ holds scene.zig and
+export.sh, the strips' build)
+done:
+- resumed after the first agent's spend stop. Its worktree (agent-a3aa9b7f2a26903d4) was not
+  writable from the resumed agent (worktree isolation), so the work lives in
+  agent-af8087a1747baa7e8 (same base 7626e5a): kite.py, pigeonhole.py, shapes.py and the
+  raster.zig block written there from the first agent's files, then reworked.
+- raster.zig: own block after armor_orchid (kite_canvas, kite_strut, kite_ribbon, reel_coil,
+  sorter_wood, sorter_shutter, sorter_hole, sorter_lamp; prefixed, so no other lane's names
+  collide) and a test that they sit after the older ones and shade inside their ramps. The
+  count test (base line 491) now pins armor_orchid at 31, as main's merged version does: on
+  a conflict there take main's side. Older exports render byte equal (the base test holds).
+- kite.py: A drum roller + box kite seen side on (YAW 0, a wider gap between the cells), B
+  spool walker + diamond kite face on, its tail in bows, parked on the spool's back when
+  calm (the first agent's rotor kite read as a rust ball at 1x). Shots: reel crawl and calm
+  per facing, kite ride and gust (shot facing right: its nose east to the reel).
+- pigeonhole.py: the tongs moved to the top corners and cross their bars across the arm, so
+  they lift into a zigzag A frame over the lamp for the catch and spread into a V for the
+  post (before: along the view, foreshortened to nothing from the front); brass (plate),
+  rust vanished on the wine wood.
+- page scene (make/scene.zig): the kite's shadow an oval, the taut wire's shadow ends at
+  it, gust 70 ticks taut after a 12 tick stiffen (main's wind: rise 0.5-2 s); rows show a
+  grazer beside the creature; the pigeonhole crops moved off the streetlamp.
+- art lessons (for kb/creatures.txt at the merge; kept here, main's file grows at its end):
+  an arm reaching along the view (-y) foreshortens to nothing from the front at TILT 0.3:
+  lift it (up or down) so it projects, and cross scissor bars across the arm, not in its
+  vertical plane (edge on from the front); rust (2,5,7) vanishes on wine wood, brass
+  (plate) reads; a spool or rotor kite seen end on is a ball at 1x, a box kite a crate;
+  a diamond kite face on reads at once; a flying shadow is an oval (the sprite squashed
+  read as a dash).
+- judge (crew judge, run ~/Documents/rpg-crew/creatures-b-1, 0.105 usd): kite B both orders
+  (the diamond reads as a kite; A's box kite reads as a crate, B's reel a bit generic);
+  pigeonhole tie (A: slots read, side a plain slab, night a black block; B: character, but
+  a black hole with white sparks for a front and a blue base).
+- one round on the tie's named spots: sorter_hole (ink) inside the slots, sorter_shutter
+  navy, sorter_lamp sand for a full slot (lamp's snow read as white sparks), B's slots
+  smaller under a rust lip and its base rust, A's sides a label holder and a brass grip.
+  Judge again (creatures-b-2, 0.086 usd): still a tie, each order its left side (A: the
+  slot grid reads at a glance, plain side and back, a box; B: a round silhouette with
+  character, the slots small marks at 1x). The user decides.
+- page: 4 steps (1 kite A, 2 kite B, 3 pigeonhole A, 4 pigeonhole B; left the grazer on the
+  same ground), tabs kite: gust game view, gust close, reel facings, calm; pigeonhole:
+  catch game view, catch close, roll off, facings, shut. Shot headless, checked.
+- gate green (zig build install test, fmt, linecap, raster test, lake, vectors).
+open after the pick (rows after the crab row): a wire hazard (segment vs box, taut by
+main's wind.blow at the kite over a threshold, never its sign), a flying sprite with an
+oval shadow off its feet, the partner index (reel + kite), the throw's catch box and a
+grabbed player state for the pigeonhole; night forms need the hour (and the kite the
+weather's gusts) to pick the calm shot.

@@ -1,0 +1,6 @@
+# by the lone tree in the field in a windy spell, 60 s (10 to 14): gusts rolling in at
+# irregular gaps over a stronger base, a whistle in the strongest, the crown's leaves
+clock 10
+weather windy
+tp 46 27
+step 3600

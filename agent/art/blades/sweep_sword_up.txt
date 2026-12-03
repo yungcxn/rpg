@@ -1,0 +1,10 @@
+# hand tuned (not px bladespec), hands from the sweep_<facing> marks (agent/blender/
+# player.py): coiled low behind, a wide flat smear, straight out, carried round,
+# lowered; the second heavy (heavy2) of the sword and the greatsword
+# put at tile 36,41
+size 48 48
+frame hand 30 33 ang 40
+frame hand 26 29 ang -50 smear 24 29 16 40 -50 5
+frame hand 23 29 ang -125 smear 24 29 16 -40 -125 4
+frame hand 21 31 ang 175 len 11
+frame hand 26 31 ang 80 len 9

@@ -1,0 +1,66 @@
+lane font2: font b less squeezed (the user 2026-12-03 on review 2026-12-03-ui-build)
+phase 1, candidates:
+done:
+- research (kb/ui.txt small pixel font readability): m5x7 metrics, compuphase screen fonts;
+  x-height 4 cannot hold e a s g z's three strokes; gild text was set at upright widths
+  (every gild letter touched the next): fixed for all candidates (text.bold_px, the pen
+  takes bold widths for a gild face).
+- four candidates drawn by hand, all 70 glyphs, with bold overrides where the computed bold
+  closes a counter: A spacing only (font_b.txt, gap 2, words 5 apart); B wider
+  (font_b_wide.txt + _bold: round letters 5 px, m 7); C taller (font_b_tall.txt + _bold: cap
+  7, x-height 5, line 12, open 4); D taller and wider (font_b_tall_wide.txt + _bold, tailed
+  l). Words 4 apart in B C D.
+- agent/tools/font.zig: a font's rows come from its grids (every glyph the same, the last
+  two below the baseline); the cursive shear and the shadow row follow them. Font b rebakes
+  bit for bit (all five faces checked).
+- metrics follow the font in code: text.slant from cap and descender, art.font.descender,
+  tab_rise from tab_h, menu_row from key_h, the talk box and toast heights from line, cap
+  and descender, the bag as wide as its longest item line (slots centered).
+- review.js: a tab may set a fixed zoom (1x, the game's 6x); panes stack when too wide.
+- a font file may carry a shear line (px per row for the cursive); C and D lean 1 px per 3
+  rows (caps 2 px as today, x-height letters 1): 1 per 2 rows broke n m o into steps.
+- page ~/Documents/rpg-review/2026-12-03-font2 (not served): steps 1-4 = A B C D, left font
+  b today (HEAD), right the candidate; tabs: sign and princess at 6x animated, longest text,
+  bag, controls, toast, 1x view, letters; checked headless. Judge (crew judge, advice, both
+  orders): A right, B tie, C right, D right (reads best; C close); 0.13 usd.
+why:
+- line 12 for C and D: 2 px between a descender's shadow and the next row's cap; line 11
+  leaves 1 px.
+
+phase 2, C baked as font b (the user 2026-12-03: "c: taller letters"):
+done:
+- C is font b: agent/art/ui/font_b.txt and font_b_bold.txt (headers rewritten); the A, B, D
+  and tall files gone, one font pair left. The stray 52 MB rpg binary at the root deleted.
+- baked all five faces with px font + px put: rows 44 (cols 0-69; 70-91 untouched), 19, 20,
+  94, 95, each bit for bit against its bake; row 45 cols 62-70 (tabs 13, keycaps 10) from
+  phase 1. Main left these tiles alone since the base (checked).
+- art.font: comment cap 7 x-height 5; art.font.cursive (widths of the cursive row);
+  text.zig: a comptime check that the baked cursive leans at most slant past its box.
+- lean: Wrap.lean space 3 to 4; Vectors.lean edges refit (half + half = cols, half + half'
+  = cols + 1, bold97 + cursive89 = cols, + cursive90 = cols + 1, six halves fill a page);
+  lake build green, tests/vectors/wrap.txt regenerated, vectors check green.
+- scene.zig: the turn test reads art.font.line; the next page arrow sits under the rows
+  (h - inset; it sat on the last row's descenders and shadow); the bag heading check moved
+  into its own comptime block (main appended its footer check at the old spot: a trial
+  three way merge conflicted there, now clean); new test "windows: every glyph inside its
+  plate, tab or keycap, typing, waving, by the arrow": each cell's drawn px read from the
+  sheet (Inks), every speech plus a full page of y typed tick by tick over a wave period,
+  the bag at every slot, the controls menu, the toast for every item. It caught the arrow.
+- sizes: talk 208x54 (was 48 high), toast 22 (20), tabs 13 (12), keycaps 10 (9), menu rows
+  12 (11) and 120 high (112), bag 99 high (97) and 132 wide in the merge.
+- trial merge (/tmp: main's working tree, this lane three way, the sheet tiles carried):
+  compiles, every test green, main's footer comptime check included; the verifier also
+  green with pad glyphs. Footer 139 of 174 px with keys (35 spare), 134 with pad glyphs
+  (40 spare). Every window at once: 751 of max_ui 768 sprites with keys, 648 with glyphs.
+- goldens, images blessed headless: controls_menu, bag, talk_princess (the windows); rain,
+  fog, arc_swing_down, arc_back_down (the lantern toast, 80x24 at 4,48); night_lantern
+  (2 px: the toast's shadow sliding in); every other image the same, text goldens the same.
+  Captures put back to the base (rewritten in main after the merge).
+- looked at 1x (headless shots): the princess, the Danger sign (glint, cursive not), the
+  East sign, the dish (cursive something), the bag with its item line, controls, a toast.
+- kb/ui.txt: font b's metrics, the windows and the text test, a font b taller section.
+why:
+- one test over real sheet px for every window instead of a formula check per window: the
+  formulas restate the size math, the px also catch a font rebaked with other rows.
+- keycap descenders (Space) sit on the key's bottom rim as at 9 px since the ui build; a key
+  11 high would grow the menu 6 px for one letter.

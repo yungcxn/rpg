@@ -15,6 +15,8 @@ const none = 255;
 // share of a pixel's samples a material needs to show (detail materials: `detail_share`)
 const cover_share = 6;
 const detail_share = 3;
+// neighbours of 8 a px needs recolored to recolor with them
+const enclosed = 6;
 // a band only changes from the previous frame past this much of a step beyond the middle
 const hold = 0.2;
 // depth gaps (art px) that draw a line on the farther of two neighbours: ink between the
@@ -50,6 +52,11 @@ pub const Material = struct {
     base: f32 = 0.55,
     // shows with few samples, never lined or merged
     detail: bool = false,
+    // renders as the named material (its steps, lines and lone px, so the figure stays
+    // pixel equal), then its px take this ramp step for step
+    recolors: ?[]const u8 = null,
+    // pieces of it (stones, slates, boards) line where they step in depth, as two materials
+    seam: bool = false,
 };
 
 pub const materials = [_]Material{
@@ -94,12 +101,69 @@ pub const materials = [_]Material{
     .{ .name = "armor_night", .ramp = &.{ 1, 3, 10 }, .base = 0.45 },
     .{ .name = "armor_plum", .ramp = &.{ 1, 2, 10 }, .base = 0.45 },
     .{ .name = "armor_orchid", .ramp = &.{ 1, 10, 12 }, .base = 0.45 },
+    // the cyborg arm's recolors (review 2026-12-03-cyborg3, cyborg.py CYBORG_ARM): round 1's
+    // plate (wine rust orange sand) in other hues on the same px, white or sand top planes;
+    // the joints (boots: ink wine rust) purple for all of them
+    .{ .name = "plate_violet", .ramp = &.{ 2, 10, 12, 15 }, .recolors = "plate" },
+    .{ .name = "plate_venom", .ramp = &.{ 2, 10, 8, 15 }, .recolors = "plate" },
+    .{ .name = "plate_dawn", .ramp = &.{ 2, 10, 12, 9 }, .recolors = "plate" },
+    .{ .name = "joint_violet", .ramp = &.{ 1, 2, 10 }, .recolors = "boots" },
+    // lane creatures-a (collie.py, banger.py): a black coat with sand patches, a thin
+    // aerial, a rust gas bottle with orange bands, a brass horn, dark iron legs, the bang's
+    // flash and its core, steam puffs, the snow lamp (roll only)
+    .{ .name = "collie_coat", .ramp = &.{ 1, 3, 3 }, .base = 0.5 },
+    .{ .name = "collie_patch", .ramp = &.{ 5, 9, 9 }, .base = 0.5 },
+    .{ .name = "aerial", .ramp = &.{ 5, 9 }, .base = 0.6, .detail = true },
+    .{ .name = "bottle", .ramp = &.{ 2, 5, 5, 7 }, .base = 0.45 },
+    .{ .name = "bottle_band", .ramp = &.{ 5, 7, 9 }, .base = 0.5 },
+    .{ .name = "brass", .ramp = &.{ 5, 7, 9, 9 }, .base = 0.55 },
+    .{ .name = "iron", .ramp = &.{ 1, 3, 3 }, .base = 0.45 },
+    .{ .name = "flash", .ramp = &.{ 4, 7, 7, 9 }, .base = 0.6 },
+    .{ .name = "flash_core", .ramp = &.{ 9, 15, 15 }, .base = 0.7 },
+    .{ .name = "puff", .ramp = &.{ 13, 15 }, .base = 0.6 },
+    .{ .name = "lamp_snow", .ramp = &.{ 13, 15, 15 }, .base = 0.8, .detail = true },
+    // lane creatures-b (kite.py, pigeonhole.py): the kite's sand canvas on wine struts and
+    // its red ribbon, the reel's coil of wire in sky, the sorter's wine wood, its navy roll
+    // shutter, the ink inside its slots, a full slot's sand lamp
+    .{ .name = "kite_canvas", .ramp = &.{ 5, 7, 9 }, .base = 0.55 },
+    .{ .name = "kite_strut", .ramp = &.{ 1, 2, 5 }, .base = 0.45 },
+    .{ .name = "kite_ribbon", .ramp = &.{ 2, 4, 4 }, .base = 0.5 },
+    .{ .name = "reel_coil", .ramp = &.{ 3, 13, 13, 15 }, .base = 0.5 },
+    .{ .name = "sorter_wood", .ramp = &.{ 1, 2, 2, 5 }, .base = 0.5 },
+    .{ .name = "sorter_shutter", .ramp = &.{ 1, 3, 3, 11 }, .base = 0.45 },
+    .{ .name = "sorter_hole", .ramp = &.{ 1, 1, 3 }, .base = 0.45 },
+    .{ .name = "sorter_lamp", .ramp = &.{ 7, 9 }, .base = 0.8, .detail = true },
+    // houses (lane house, agent/blender/house.py): walls, roofs and their parts
+    .{ .name = "thatch", .ramp = &.{ 2, 5, 7, 9 }, .base = 0.36, .seam = true },
+    .{ .name = "plaster", .ramp = &.{ 11, 13, 15 }, .base = 0.5 },
+    .{ .name = "timber", .ramp = &.{ 1, 2, 5 }, .base = 0.5, .seam = true },
+    .{ .name = "stone", .ramp = &.{ 1, 2, 5, 7 }, .base = 0.4, .seam = true },
+    .{ .name = "stone_dark", .ramp = &.{ 1, 2, 2, 5 }, .base = 0.4, .seam = true },
+    .{ .name = "slate", .ramp = &.{ 1, 3, 3, 11, 13 }, .base = 0.2, .seam = true },
+    .{ .name = "glass", .ramp = &.{ 1, 3, 13 }, .base = 0.2 },
+    .{ .name = "paint_blue", .ramp = &.{ 3, 11, 13 }, .base = 0.45, .seam = true },
+    .{ .name = "paint_red", .ramp = &.{ 2, 4, 12 }, .base = 0.45, .seam = true },
+    .{ .name = "paint_snow", .ramp = &.{ 13, 15 }, .base = 0.5, .seam = true },
+    .{ .name = "sheet", .ramp = &.{ 3, 11, 13, 15 }, .base = 0.35, .seam = true },
+    .{ .name = "sheet_rust", .ramp = &.{ 2, 5, 7 }, .base = 0.3, .seam = true },
+    .{ .name = "solar", .ramp = &.{ 1, 3, 11 }, .base = 0.25 },
+    .{ .name = "glint", .ramp = &.{13}, .detail = true },
+    .{ .name = "flower", .ramp = &.{ 4, 12 }, .detail = true },
+    .{ .name = "wood_end", .ramp = &.{ 2, 5, 7 }, .base = 0.55, .seam = true },
 };
 
 pub fn material_index(name: []const u8) ?u8 {
     for (materials, 0..) |m, i| if (std.mem.eql(u8, m.name, name)) return @intCast(i);
     return null;
 }
+
+// the material each one renders as: itself, or the one it recolors
+const renders_as = blk: {
+    @setEvalBranchQuota(100_000);
+    var r: [materials.len]u8 = undefined;
+    for (materials, &r, 0..) |m, *as, i| as.* = if (m.recolors) |n| material_index(n).? else i;
+    break :blk r;
+};
 
 pub const Vertex = struct { x: f32, y: f32, d: f32, n: [3]f32 };
 pub const Tri = struct { part: u16, mat: u8, v: [3]Vertex };
@@ -224,14 +288,20 @@ fn fill(s: *Samples, t: Tri) void {
     };
 }
 
-// one art pixel after resolving its samples
-const Pixel = struct { mat: u8 = none, part: u16 = 0, depth: f32 = 0, level: f32 = 0 };
+// one art pixel after resolving its samples; tint: the recoloring material it shows
+const Pixel = struct {
+    mat: u8 = none,
+    part: u16 = 0,
+    depth: f32 = 0,
+    level: f32 = 0,
+    tint: u8 = none,
+};
 
 fn resolve(s: *const Samples, x: usize, y: usize) Pixel {
     var count: [materials.len]u8 = @splat(0);
     for (0..ss) |j| for (0..ss) |i| {
         const m = s.mat[(y * ss + j) * s.w + x * ss + i];
-        if (m != none) count[m] += 1;
+        if (m != none) count[renders_as[m]] += 1;
     };
     var pick: u8 = none;
     for (materials, 0..) |m, i| if (m.detail and count[i] >= detail_share) {
@@ -254,7 +324,9 @@ fn resolve(s: *const Samples, x: usize, y: usize) Pixel {
     var out: Pixel = .{ .mat = pick, .depth = -std.math.inf(f32) };
     for (0..ss) |j| for (0..ss) |i| {
         const at = (y * ss + j) * s.w + x * ss + i;
-        if (s.mat[at] != pick) continue;
+        const m = s.mat[at];
+        if (m == none or renders_as[m] != pick) continue;
+        if (m != pick) out.tint = m;
         for (0..3) |k| n[k] += s.normal[at][k];
         if (s.depth[at] > out.depth) {
             out.depth = s.depth[at];
@@ -279,9 +351,21 @@ fn band(m: Material, level: f32, prev: ?u8) u8 {
     return @intFromFloat(@round(at));
 }
 
+// the biggest frame in px (a house: 16 x 12 tiles)
+pub const max_cell = 256 * 192;
+
+// a pattern laid over one material in screen space: per px a step on its ramp added to the
+// rendered band (the user's own pixels as texture, the render's light kept)
+pub const Texture = struct { mat: u8, w: usize, h: usize, step: []const i8 };
+
 // pad: clear px added on both sides of the cell, the figure stays where it was in it (a
 // pose leaving the cell keeps its full silhouette and outline)
-pub const Options = struct { flash: bool = false, lines: bool = true, pad: usize = 0 };
+pub const Options = struct {
+    flash: bool = false,
+    lines: bool = true,
+    pad: usize = 0,
+    tex: []const Texture = &.{},
+};
 
 // renders every frame of a shot side by side into `out` ((w + 2 pad) * frames x h palette
 // indices)
@@ -297,6 +381,7 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, opt: Options) ![]u8 {
     @memset(prev_mat, none);
     const pix = try gpa.alloc(Pixel, w * h);
     const color = try gpa.alloc(u8, w * h);
+    const before = try gpa.alloc(u8, w * h);
     for (shot.tris, 0..) |tris, f| {
         var s = try Samples.init(gpa, w, h);
         for (tris) |t| {
@@ -321,7 +406,15 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, opt: Options) ![]u8 {
             color[i] = m.ramp[b];
         }
         if (opt.lines) contour(pix, color, w, h);
-        merge_lone(pix, color, w, h);
+        merge_lone(pix, color, w, h, null);
+        for (opt.tex) |t| texture(pix, color, prev_band, h, t);
+        for (pix) |p| {
+            if (p.tint == none) continue;
+            @memcpy(before, color);
+            recolor(pix, color, w, h);
+            merge_lone(pix, color, w, h, before);
+            break;
+        }
         if (opt.flash) {
             for (color) |*c| if (c.* != 0) {
                 c.* = snow;
@@ -350,7 +443,8 @@ fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
             const q = pix[@as(usize, @intCast(ny)) * w + @as(usize, @intCast(nx))];
             if (q.mat == none or q.part == p.part) continue;
             const gap = q.depth - p.depth;
-            const other = q.mat != p.mat and !materials[q.mat].detail;
+            const apart = q.mat != p.mat or materials[p.mat].seam;
+            const other = apart and !materials[q.mat].detail;
             if (other and gap > ink_depth and is_inked(p.mat, q.mat)) {
                 color[y * w + x] = ink;
                 break;
@@ -371,9 +465,10 @@ fn at_edge(pix: []const Pixel, w: usize, h: usize, x: usize, y: usize) bool {
 }
 
 // a pixel with no neighbour of its color (an orphan, 8 neighbours, as `px grade` counts
-// them) takes the color most of its figure neighbours share; details stay
-fn merge_lone(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
-    var buf: [64 * 64]u8 = undefined;
+// them) takes the color most of its figure neighbours share; details stay. after a recolor
+// (`before`: the colors it started from) only the orphans it made
+fn merge_lone(pix: []const Pixel, color: []u8, w: usize, h: usize, before: ?[]const u8) void {
+    var buf: [max_cell]u8 = undefined;
     const copy = buf[0 .. w * h];
     @memcpy(copy, color);
     for (0..h) |y| for (0..w) |x| {
@@ -382,22 +477,69 @@ fn merge_lone(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
         if (p.mat == none or materials[p.mat].detail) continue;
         var count: [16]u8 = @splat(0);
         var alone = true;
+        var was_alone = true;
         for (0..3) |dy| for (0..3) |dx| {
             if (dx == 1 and dy == 1) continue;
             if (x + dx < 1 or y + dy < 1 or x + dx > w or y + dy > h) continue;
-            const c = copy[(y + dy - 1) * w + x + dx - 1];
+            const at = (y + dy - 1) * w + x + dx - 1;
+            const c = copy[at];
             if (c == copy[i]) alone = false;
             if (c != 0) count[c] += 1;
+            if (before) |b| was_alone = was_alone and b[at] != b[i];
         };
-        if (!alone) continue;
+        if (!alone or (before != null and was_alone)) continue;
         const best = std.mem.indexOfMax(u8, &count);
         if (count[best] > 0) color[i] = @intCast(best);
     };
 }
 
+// a recolored px takes its own ramp's step for the step it shows of the material it renders
+// as; a color a lone px took from another recolored material's ramp (merge_lone) maps by
+// that one; a px they enclose (`enclosed` of 8 neighbours) in one of those steps recolors
+// with them: to the eye it was theirs (a far hand seen between plates)
+fn recolor(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
+    for (0..h) |y| for (0..w) |x| {
+        const i = y * w + x;
+        const p = pix[i];
+        if (p.mat == none or (p.tint == none and materials[p.mat].detail)) continue;
+        var tint: u8 = if (p.tint != none and shows(p.tint, color[i])) p.tint else none;
+        var n: u8 = 0;
+        for (0..3) |dy| for (0..3) |dx| {
+            if (dx == 1 and dy == 1) continue;
+            if (x + dx < 1 or y + dy < 1 or x + dx > w or y + dy > h) continue;
+            const t = pix[(y + dy - 1) * w + x + dx - 1].tint;
+            if (t == none) continue;
+            n += 1;
+            if (tint == none and shows(t, color[i])) tint = t;
+        };
+        if (tint == none or (p.tint == none and n < enclosed)) continue;
+        const shape = materials[renders_as[tint]].ramp;
+        color[i] = materials[tint].ramp[std.mem.indexOfScalar(u8, shape, color[i]).?];
+    };
+}
+
+// the color is a step of the material the recolor renders as
+fn shows(tint: u8, c: u8) bool {
+    return std.mem.indexOfScalar(u8, materials[renders_as[tint]].ramp, c) != null;
+}
+
+// the texture's steps on its material's px that still show their band (lines and merged
+// px stay), wrapped in screen space
+fn texture(pix: []const Pixel, color: []u8, bands: []const u8, h: usize, t: Texture) void {
+    const w = pix.len / h;
+    const m = materials[t.mat];
+    const top: isize = @intCast(m.ramp.len - 1);
+    for (0..h) |y| for (0..w) |x| {
+        const i = y * w + x;
+        if (pix[i].mat != t.mat or color[i] != m.ramp[bands[i]]) continue;
+        const s = @as(isize, bands[i]) + t.step[(y % t.h) * t.w + x % t.w];
+        color[i] = m.ramp[@intCast(std.math.clamp(s, 0, top))];
+    };
+}
+
 // clear pixels touching the figure on a side become ink
 fn outline(color: []u8, w: usize, h: usize) void {
-    var buf: [64 * 64]u8 = undefined;
+    var buf: [max_cell]u8 = undefined;
     const copy = buf[0 .. w * h];
     @memcpy(copy, color);
     for (0..h) |y| for (0..w) |x| {
@@ -484,11 +626,44 @@ test "pad: a figure past the cell's edge stays whole and outlined, nothing else 
     };
 }
 
-test "the armor schemes sit after every older material: older exports render the same" {
-    // lamp_off was the last entry before them; a material counts only where a triangle uses it
+test "new materials sit after every older one: older exports render the same" {
+    // a material counts only where a triangle uses it; armor_orchid was the last before the
+    // arm recolors
     try std.testing.expectEqual(@as(?u8, 28), material_index("lamp_off"));
     try std.testing.expectEqual(@as(?u8, 29), material_index("armor_night"));
-    try std.testing.expectEqual(@as(usize, 32), materials.len);
+    try std.testing.expectEqual(@as(?u8, 31), material_index("armor_orchid"));
+    for (materials[0..32]) |m| try std.testing.expect(m.recolors == null);
+}
+
+test "the collie and banger materials sit after the armor schemes" {
+    const last_older = material_index("armor_orchid").?;
+    for ([_][]const u8{ "collie_coat", "aerial", "bottle", "brass", "flash", "lamp_snow" }) |n|
+        try std.testing.expect(material_index(n).? > last_older);
+}
+
+test "house materials sit after the armor schemes; a texture steps only its material" {
+    const t = std.testing;
+    try t.expect(material_index("thatch").? > material_index("armor_orchid").?);
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const stone = material_index("stone").?;
+    const skin = material_index("skin").?;
+    var tris: [4]Tri = undefined;
+    tris[0..2].* = square(0, stone, 1, 1, 5, 7, 0);
+    tris[2..4].* = square(1, skin, 5, 1, 9, 7, 0);
+    var frames = [_][]Tri{&tris};
+    var marks = [_][]Mark{&.{}};
+    const shot: Shot = .{ .w = 10, .h = 8, .tris = &frames, .marks = &marks };
+    const plain = try render(gpa, shot, .{});
+    const step = [_]i8{ 1, -1 };
+    const tex = [_]Texture{.{ .mat = stone, .w = 2, .h = 1, .step = &step }};
+    const laid = try render(gpa, shot, .{ .tex = &tex });
+    const ramp = materials[stone].ramp;
+    const at = std.mem.indexOfScalar(u8, ramp, plain[3 * 10 + 2]).?;
+    try t.expectEqual(ramp[at + 1], laid[3 * 10 + 2]);
+    try t.expectEqual(ramp[at - 1], laid[3 * 10 + 3]);
+    for (0..8) |y| for (5..10) |x| try t.expectEqual(plain[y * 10 + x], laid[y * 10 + x]);
 }
 
 test "a band holds from the previous frame near a step, moves past it" {
@@ -496,6 +671,31 @@ test "a band holds from the previous frame near a step, moves past it" {
     try std.testing.expectEqual(@as(u8, 1), band(m, 0.5, 1));
     try std.testing.expectEqual(@as(u8, 2), band(m, 0.5, null));
     try std.testing.expectEqual(@as(u8, 3), band(m, 0.95, 1));
+}
+
+test "the kite and sorter materials sit after the older ones and shade inside their ramps" {
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const names = [_][]const u8{
+        "kite_canvas", "kite_strut",     "kite_ribbon", "reel_coil",
+        "sorter_wood", "sorter_shutter", "sorter_hole", "sorter_lamp",
+    };
+    for (names) |n| {
+        const m = material_index(n).?;
+        try t.expect(m > material_index("armor_orchid").?);
+        var tris = square(0, m, 1, 1, 7, 7, 0);
+        for (&tris) |*tri| for (&tri.v, 0..) |*v, j| {
+            v.n = .{ -0.9 + 0.6 * @as(f32, @floatFromInt(j)), -0.3, 0.4 };
+        };
+        var frames = [_][]Tri{&tris};
+        var marks = [_][]Mark{&.{}};
+        const shot: Shot = .{ .w = 8, .h = 8, .tris = &frames, .marks = &marks };
+        const px = try render(arena.allocator(), shot, .{});
+        for (px[2 * 8 + 2 .. 2 * 8 + 6]) |c| {
+            try t.expect(std.mem.indexOfScalar(u8, materials[m].ramp, c) != null);
+        }
+    }
 }
 
 test "parse picks one shot's frames and marks" {
@@ -545,4 +745,76 @@ test "materials added later leave the older ones' output byte equal (base 19f207
         "1755dddfff111888fff100" ++ "1775dddfff111888fff100" ++ "1551dd1ff1111881ff1000" ++
         "0110110110110110110000" ++ "0000000000000000000000";
     for (px, want) |p, w| try t.expectEqual(try std.fmt.charToDigit(w, 16), p);
+}
+
+// overlapping squares (the arm's two materials, body materials of other colors, a rivet) at
+// stepped depths and normals over two frames (the band hold), the arm rendered as plate, joint
+fn arm_scene(gpa: std.mem.Allocator, plate: []const u8, joint: []const u8) ![]u8 {
+    const names = [_][]const u8{ plate, "shell", joint, "moss", plate, "pupil", joint, plate };
+    var frames: [2][]Tri = undefined;
+    for (&frames, 0..) |*fr, f| {
+        fr.* = try gpa.alloc(Tri, names.len * 2);
+        const lean: f32 = @floatFromInt(f);
+        for (names, 0..) |n, i| {
+            const x: f32 = @floatFromInt(1 + i % 4 * 4);
+            const y: f32 = @floatFromInt(1 + i / 4 * 5 + f);
+            const d: f32 = @floatFromInt(i % 3);
+            const k: f32 = @floatFromInt(i);
+            const sq = square(@intCast(i), material_index(n).?, x, y, x + 6, y + 6, d);
+            for (sq, fr.*[i * 2 ..][0..2]) |tri, *to| {
+                to.* = tri;
+                for (&to.v, 0..) |*v, j| {
+                    const jf: f32 = @floatFromInt(j);
+                    v.n = .{ -0.8 + 0.25 * k, -0.6 + 0.1 * jf, 0.3 + 0.1 * k * lean };
+                }
+            }
+        }
+    }
+    var marks = [_][]Mark{ &.{}, &.{} };
+    const shot: Shot = .{ .w = 24, .h = 16, .tris = &frames, .marks = &marks };
+    return render(gpa, shot, .{});
+}
+
+test "a recolor renders its material's px and lines, its steps take the new ramp's colors" {
+    // the body's colors differ from both arms': every px is the old one through the step map
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const old = try arm_scene(arena.allocator(), "plate", "boots");
+    const new = try arm_scene(arena.allocator(), "plate_violet", "joint_violet");
+    var to: [16]u8 = undefined;
+    for (&to, 0..) |*c, i| c.* = @intCast(i);
+    to[5] = 10;
+    to[7] = 12;
+    to[9] = 15;
+    var seen: [16]bool = @splat(false);
+    for (old, new) |o, n| {
+        try t.expectEqual(to[o], n);
+        seen[o] = true;
+    }
+    for ([_]u8{ 2, 3, 5, 7, 9 }) |c| try t.expect(seen[c]);
+}
+
+test "px the recolored ones enclose or lend their color to go with them" {
+    // a 1x2 skin island in the plate's orange (a far hand between plates) and a lone joint px
+    // that merge_lone gave the plate's orange
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    var px: [2][]u8 = undefined;
+    const arms = [2][2][]const u8{ .{ "plate", "boots" }, .{ "plate_violet", "joint_violet" } };
+    for (arms, &px) |arm, *out| {
+        var tris: [6]Tri = undefined;
+        tris[0..2].* = square(0, material_index(arm[0]).?, 1, 1, 11, 9, 0);
+        tris[2..4].* = square(1, material_index("skin").?, 3, 3, 4, 5, 0.1);
+        tris[4..6].* = square(2, material_index(arm[1]).?, 7, 4, 8, 5, 0.1);
+        var frames = [_][]Tri{&tris};
+        var marks = [_][]Mark{&.{}};
+        out.* = try render(gpa, .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks }, .{});
+    }
+    for ([_]usize{ 3 * 12 + 3, 4 * 12 + 3, 4 * 12 + 7 }) |i| {
+        try t.expectEqual(@as(u8, 7), px[0][i]);
+        try t.expectEqual(@as(u8, 12), px[1][i]);
+    }
 }

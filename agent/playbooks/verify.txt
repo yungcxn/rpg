@@ -18,24 +18,32 @@ tier 1, finite logic: tests/explore.zig (own test artifact, ReleaseSafe).
   free stance. Add a property for every bug fixed in that logic.
 - done: the player (251k states, 217M transitions, 14 s), the robots per kind (2026-12-03:
   the telegraph, the opening after a lunge, the bar never empty and chipped only while it
-  rests, calming down whole; distance bands as inputs, hits as damage x poise, the game's
-  own guards on hit / parried / landed; the grazer 2418 states in 20 ms with the rest
-  pinned, below). Zig caches the result until sim code changes. Over 20 s: find a
-  reduction before adding inputs.
-- a counter read only where it runs out (the robots' poise rest, 2026-12-03): the key keeps
-  whether it runs, the walk pins it to its slowest value after each step, a free event
-  stands for the tick it runs out. Sound when the step reads the counter only as 0, 1 or
-  more and writes it only to constants or one less: every concrete step then has a twin
-  step in the pinned walk (a simulation), so its checks hold on every concrete run. Tie it
-  to the code twice: a small exact walk over the counter's own machine (poise x rest, the
-  rules and every reachable pair), and one small row walked exactly with every step
-  checked against its twin (the grazer, 74k states, 0.46 s). Limit: no check may need the
-  counter's timing (a two hit chain inside the rest always breaks): that needs the exact
-  clock, as a scenario. Cost: a crab row 946k states 12.3 s -> 19k 0.42 s.
+  rests, calming down whole; the crab's second snap only after its whole gap, roll only
+  attacks only out of a whole guard, a guard only on a chipped bar and holding lights in
+  front, on its back only by a break; distance bands as inputs (one under each attack's
+  reach), hits as damage class x poise x side (front, behind) where the row tells sides
+  apart, the game's own guards on hit / parried / landed; grazer 696 states 4 ms, crab 2759
+  states 64 ms with rest and hp pinned, below). Zig caches the result until sim code
+  changes. Over 20 s: find a reduction before adding inputs.
+- a counter read only where it runs out (the robots' poise rest and hp, 2026-12-03): the
+  key keeps whether it runs, the walk pins it to its slowest value after each step, a free
+  event stands for the tick it runs out (the rest: a refill; the hp: a hit taking none,
+  some or all of it). Sound when the step reads the counter only as 0, 1 or more and
+  writes it only to constants or one less: every concrete step then has a twin step in
+  the pinned walk (a simulation), so its checks hold on every concrete run. Tie it to the
+  code twice: a small exact walk over the counter's own machine (poise x rest, the rules
+  and every reachable pair), and one small row walked exactly with every step checked
+  against its twin (the grazer, 74k states, 0.46 s; the crab with hp exact and the rest
+  pinned once by hand, 25907 states, every step's twin there, 5.7 s). Limit: no check may
+  need the counter's timing (a two hit chain inside the rest always breaks): that needs
+  the exact clock, as a scenario. Cost: the crab 25907 states 3.7 s (rest pinned) -> 2759
+  64 ms (hp too); the grazer 2418 -> 696.
 - a new check must bite: plant the bug it is for once (a lunge half way through its wind
   up was caught, 2026-12-02; an open robot reading the rest count and a rest one past the
-  row's were caught by the twins and the bar walk, the main walk blind, 2026-12-03), then
-  restore.
+  row's were caught by the twins and the bar walk, the main walk blind, 2026-12-03; the
+  crab's checks each fired on its plant: a guard letting lights through, the spin picked
+  from the chase, the second snap 5 ticks early, a guard on the first hit, a parry
+  flipping it, 2026-12-03), then restore.
 
 tier 2, unbounded integer logic: lean 4.36 core in proofs/ (lake, warnings are errors, so
 no sorry and no deprecated names pass). Facts and gotchas: kb/lean.txt.

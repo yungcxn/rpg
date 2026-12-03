@@ -94,10 +94,10 @@
 //                                    (row by row, the first 20)
 //   flatnormals <tx> <ty> <w> <h>   flat normals, height 0 (no shadow), under drawn pixels
 //                                    (assets/normals.png): particles, tiny art
-//   shots <out.png> <x> <y> <size> <zoom> <in.ppm>...
+//   shots <out.png> <x> <y> <size|WxH> <zoom> <in.ppm>...
 //                                    a review strip from game shots (ctl shot): a size x
-//                                    size crop at x, y of each frame, side by side, zoomed
-//                                    (nearest; review pages want 1)
+//                                    size (or W x H) crop at x, y of each frame, side by
+//                                    side, zoomed (nearest; review pages want 1)
 //   bladespec <file.tri> <shot> <sword|great|saber>
 //                                    print a blade spec (see `blade`) from a shot's hand
 //                                    marks: five phases on body frames 0 1 1 2 3, the
@@ -121,7 +121,10 @@
 //                                    wide, the figure in its middle (a pose past the
 //                                    export's cell keeps its outline); cell: frames cut
 //                                    to a smaller cell on the same ground point (a
-//                                    big export), not with wide
+//                                    big export), not with wide; [tex <material>
+//                                    <grid>]...: the grid (the user's pixels) laid over
+//                                    the material in screen space, its colors as steps
+//                                    on the rendered band (up to 8)
 //   elevate <tx> <ty> <w> <h>        derive the terrain elevation of a plateau stamp (see
 //                                    `elevate`) into assets/elevation.png
 // sword overlays are 3x3 tiles with the body cell at this px offset (scene.zig)
@@ -1321,6 +1324,24 @@ const Paste = struct {
     frames: u64 = std.math.maxInt(u64),
 };
 const max_pastes = 8;
+const max_textures = 8;
+
+// a grid of the user's pixels as a raster texture: each color a step from the grid's most
+// common one, ranked by brightness
+fn texture_of(gpa: std.mem.Allocator, mat: u8, g: Grid) !raster.Texture {
+    var count: [palette.rgb.len]usize = @splat(0);
+    for (g.px) |p| if (p != 0 and p < count.len) {
+        count[p] += 1;
+    };
+    var rank: [palette.rgb.len]i8 = @splat(0);
+    for (1..count.len) |a| for (1..count.len) |b| {
+        if (count[a] > 0 and count[b] > 0 and grade.luma[b] < grade.luma[a]) rank[a] += 1;
+    };
+    const common = rank[std.mem.indexOfMax(usize, &count)];
+    const step = try gpa.alloc(i8, g.px.len);
+    for (g.px, step) |p, *s| s.* = if (p == 0 or p >= count.len) 0 else rank[p] - common;
+    return .{ .mat = mat, .w = g.w, .h = g.h, .step = step };
+}
 
 // the anchor point (not a pixel) of a w x h grid after `turned`
 fn turned_anchor(w: usize, h: usize, ax: f32, ay: f32, t: Turn) [2]f32 {
@@ -1390,8 +1411,18 @@ fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const
     var pastes: [max_pastes]Paste = undefined;
     var n_pastes: usize = 0;
     var crop: ?[2]usize = null;
+    var textures: [max_textures]raster.Texture = undefined;
+    var n_textures: usize = 0;
     var i: usize = 0;
     while (i < args.len) : (i += 1) {
+        if (std.mem.eql(u8, args[i], "tex")) {
+            if (i + 2 >= args.len or n_textures == max_textures) return error.BadTex;
+            const mat = raster.material_index(args[i + 1]) orelse return error.NoMaterial;
+            textures[n_textures] = try texture_of(c.arena, mat, try c.grid_file(args[i + 2]));
+            n_textures += 1;
+            i += 2;
+            continue;
+        }
         if (std.mem.eql(u8, args[i], "flash")) opt.flash = true;
         if (std.mem.eql(u8, args[i], "nolines")) opt.lines = false;
         if (std.mem.eql(u8, args[i], "wide")) {
@@ -1430,6 +1461,7 @@ fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const
             n_pastes += 1;
         }
     }
+    opt.tex = textures[0..n_textures];
     const px = try raster.render(c.arena, shot, opt);
     const cw = shot.w + 2 * opt.pad;
     const row = cw * shot.tris.len;
@@ -1458,6 +1490,14 @@ fn cell_crop(gpa: std.mem.Allocator, g: Grid, shot: raster.Shot, cr: [2]usize) !
         out.px[y * out.w + f * cr[0] + x] = g.at(f * shot.w + x0 + x, y0 + y);
     };
     return out;
+}
+
+test "texture of a grid: steps by brightness around the most common color, clear is 0" {
+    // wine, rust (most common), orange, clear
+    var px = [_]u8{ 5, 2, 5, 7, 0, 5 };
+    const t = try texture_of(std.testing.allocator, 3, .{ .w = 3, .h = 2, .px = &px });
+    defer std.testing.allocator.free(t.step);
+    try std.testing.expectEqualSlices(i8, &.{ 0, -1, 0, 1, 0, 0 }, t.step);
 }
 
 test "cell crop: centered across, bottom aligned, per frame" {
@@ -1681,7 +1721,7 @@ pub fn main(init: std.process.Init) !void {
         };
         for (fnt.glyphs, 0..) |gl, i| {
             const own = if (redrawn) |r| r.find(gl.ch) else null;
-            const s = if (own) |o| o.* else font.shape(gl, style);
+            const s = if (own) |o| o.* else font.shape(gl, style, fnt.shear);
             const px = font.bake(s, style);
             for (0..tile_px) |y| {
                 @memcpy(g.px[y * g.w + i * tile_px ..][0..tile_px], px[y * tile_px ..][0..tile_px]);
@@ -1714,17 +1754,21 @@ pub fn main(init: std.process.Init) !void {
     } else if (std.mem.eql(u8, cmd, "shots")) {
         if (a.len < 6) return usage(out);
         const at = [2]usize{ try num(a[1]), try num(a[2]) };
-        const size = try num(a[3]);
+        const by = std.mem.indexOfScalar(u8, a[3], 'x');
+        const size = if (by) |k|
+            [2]usize{ try num(a[3][0..k]), try num(a[3][k + 1 ..]) }
+        else
+            @as([2]usize, @splat(try num(a[3])));
         const zoom = try num(a[4]);
         const frames = a[5..];
         const strip: png.Rgba = .{
-            .w = @intCast(size * frames.len),
-            .h = @intCast(size),
-            .px = try arena.alloc(u8, size * size * frames.len * 4),
+            .w = @intCast(size[0] * frames.len),
+            .h = @intCast(size[1]),
+            .px = try arena.alloc(u8, size[0] * size[1] * frames.len * 4),
         };
         for (frames, 0..) |path, f| {
             const ppm = try cwd.readFileAlloc(io, path, arena, .unlimited);
-            try ppm_crop(ppm, at, size, strip, f * size);
+            try ppm_crop(ppm, at, size, strip, f * size[0]);
         }
         const big: png.Rgba = .{
             .w = strip.w * @as(u32, @intCast(zoom)),
@@ -2126,7 +2170,7 @@ test "flatnormals: only under drawn pixels" {
 
 // a size x size crop at `at` of a binary ppm (p6, 8 bit) into `strip` at column `x0`;
 // outside the frame stays clear
-fn ppm_crop(ppm: []const u8, at: [2]usize, size: usize, strip: png.Rgba, x0: usize) !void {
+fn ppm_crop(ppm: []const u8, at: [2]usize, size: [2]usize, strip: png.Rgba, x0: usize) !void {
     var fields: [4]usize = undefined;
     var i: usize = 0;
     for (&fields, 0..) |*f, k| {
@@ -2141,7 +2185,7 @@ fn ppm_crop(ppm: []const u8, at: [2]usize, size: usize, strip: png.Rgba, x0: usi
     const w = fields[1];
     const h = fields[2];
     if (fields[3] != 255 or ppm.len < i + w * h * 3) return error.NotPpm;
-    for (0..size) |y| for (0..size) |x| {
+    for (0..size[1]) |y| for (0..size[0]) |x| {
         const sx = at[0] + x;
         const sy = at[1] + y;
         const px = strip.at(x0 + x, y);
@@ -2158,11 +2202,15 @@ test "shots: a ppm crop lands at its column, outside the frame clear" {
     const ppm = "P6\n2 2\n255\n" ++ [_]u8{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
     var px: [2 * 2 * 2 * 4]u8 = undefined;
     const strip: png.Rgba = .{ .w = 4, .h = 2, .px = &px };
-    try ppm_crop(ppm, .{ 1, 1 }, 2, strip, 2);
+    try ppm_crop(ppm, .{ 1, 1 }, .{ 2, 2 }, strip, 2);
     try std.testing.expectEqualSlices(u8, &.{ 10, 11, 12, 255 }, strip.at(2, 0));
     try std.testing.expectEqualSlices(u8, &.{ 0, 0, 0, 0 }, strip.at(3, 1));
+    @memset(&px, 7);
+    try ppm_crop(ppm, .{ 0, 1 }, .{ 2, 1 }, strip, 0);
+    try std.testing.expectEqualSlices(u8, &.{ 7, 8, 9, 255 }, strip.at(0, 0));
+    try std.testing.expectEqualSlices(u8, &.{ 7, 7, 7, 7 }, strip.at(0, 1));
     const p5 = "P5\n1 1\n255\n\x00";
-    try std.testing.expectError(error.NotPpm, ppm_crop(p5, .{ 0, 0 }, 1, strip, 0));
+    try std.testing.expectError(error.NotPpm, ppm_crop(p5, .{ 0, 0 }, .{ 1, 1 }, strip, 0));
 }
 
 fn usage(out: *std.Io.Writer) !void {

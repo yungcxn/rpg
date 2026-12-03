@@ -1,8 +1,10 @@
 // what the air carries near the player, picked each tick from the world, the hour, the
-// weather and the wind (`particles.wind_at`, the gusts the grass and crowns sway in):
+// weather and the wind (`particles.wind_at`, the one wind the grass and crowns sway in):
 // leaves let go of the crowns as a gust tips them, seed fluff drifts over the meadows,
-// motes hang in the sun by day and the gusts blow streams of them across open ground.
-// every pick comes from the pool's tick seeded rng, so a replay sees the same air.
+// motes hang in the sun by day and the gusts blow streams of them across open ground. the
+// crowns around and the ones tipping are handed on (`Crowns`): the leaves' rustle swells on
+// the very tick they let go. every pick comes from the pool's tick seeded rng, so a replay
+// sees the same air.
 const std = @import("std");
 const wind = @import("engine").wind;
 const art = @import("art.zig");
@@ -19,10 +21,10 @@ const room = particles.max - 64;
 // half the view around the player, and a crown's width more for leaves drifting in
 const view_half = [2]f32{ 160, 90 };
 const crown_reach = [2]f32{ 192, 140 };
-// a crown tips a px where the wind passes `tip` (`engine.wind.lean`); each tip sheds
-// `shed_most` leaves at most per unit of the wind's strength, at most `max_leaves` around
-const tip = 0.45;
-const shed_most = 3.0;
+// a crown tips a px further each time its top leans a px more (`engine.wind.lean`, 1 px
+// in a gust, 2 in a strong one, as the shaders sway it); each tip sheds `shed_most` leaves
+// at most per unit of the wind's strength, at most `max_leaves` around
+const shed_most = 4.0;
 const max_leaves = 24;
 // leaf colors, late summer going on autumn: lime and sand the most, orange and rust
 const leaf_kinds = [_]Kind{
@@ -62,6 +64,10 @@ const stream_spots = 1.0;
 const windy_spots = 3.0;
 const stream_speed = 0.35;
 const stream_len = [2]u32{ 5, 9 };
+// a crown is heard up to `heard_px` from its middle (every crown in reach), on the side it
+// stands `side_px` off
+const heard_px = 240.0;
+const side_px = 96.0;
 
 pub const Now = struct {
     tick: u32,
@@ -71,24 +77,30 @@ pub const Now = struct {
     weather: weather.State,
 };
 
-pub fn spawn(p: *Pool, w: *const world_mod.World, now: Now) void {
+// the crowns around the listener this tick, for the leaves' rustle: how much of them is
+// heard (each by how close, 0..1 a crown), how much of that the wind just tipped, and the
+// side they stand on (-1..1)
+pub const Crowns = struct { around: f32 = 0, tipped: f32 = 0, side: f32 = 0 };
+
+pub fn spawn(p: *Pool, w: *const world_mod.World, now: Now) Crowns {
     const strength = now.weather.gusts();
     p.gusts = strength;
-    if (p.n >= room) return;
-    if (now.tick % wind.wind_ticks == 0) leaves(p, w, now, strength);
+    const heard = crowns(p, w, now, strength);
+    if (p.n >= room) return heard;
     const wet = now.weather.rain() > 0;
     const day = now.hour >= sun_hours[0] and now.hour < sun_hours[1];
-    if (wet or !day) return;
+    if (wet or !day) return heard;
     fluff(p, w, now, strength);
     specks(p, w, now, strength);
     if (now.tick % wind.wind_ticks == 0) streams(p, w, now, strength);
+    return heard;
 }
 
-// the wind at `at` just passed `tip` (it changes every `wind.wind_ticks`)
+// the crown top at `at` just leaned a px further (the wind changes every `wind.wind_ticks`)
 fn tips(tick: u32, at: [2]f32, strength: f32) bool {
     if (tick < wind.wind_ticks) return false;
-    const before = @abs(particles.wind_at(tick - wind.wind_ticks, at, strength));
-    return before < tip and @abs(particles.wind_at(tick, at, strength)) >= tip;
+    const before = wind.lean(particles.wind_at(tick - wind.wind_ticks, at, strength), 1, 2);
+    return @abs(wind.lean(particles.wind_at(tick, at, strength), 1, 2)) > @abs(before);
 }
 
 // what the wind blows at `at` just picked up to `stream_speed`
@@ -111,31 +123,56 @@ fn crown_leaf(k: Kind) bool {
     };
 }
 
-fn leaves(p: *Pool, w: *const world_mod.World, now: Now, strength: f32) void {
+fn leaves_in(p: *const Pool) usize {
     var n: usize = 0;
     for (p.kind[0..p.n]) |k| n += @intFromBool(crown_leaf(k));
-    if (n >= max_leaves) return;
-    for (w.trees) |t| shed(p, now, strength, t, lone);
+    return n;
+}
+
+// the crowns in reach: heard every tick; on a change of the wind the ones it tips, which
+// shed leaves while the pool has room for them
+fn crowns(p: *Pool, w: *const world_mod.World, now: Now, strength: f32) Crowns {
+    var heard: Crowns = .{};
+    const step = now.tick % wind.wind_ticks == 0;
+    const sheds = step and p.n < room and leaves_in(p) < max_leaves;
+    const walk: Walk = .{ .now = now, .strength = strength, .step = step, .sheds = sheds };
+    for (w.trees) |t| crown(p, &heard, walk, t, lone);
     const me = now.at;
     const band: f32 = world_mod.forest_band * tile_px;
     var x = @floor((me[0] - crown_reach[0]) / rim_step) * rim_step;
     while (x < me[0] + crown_reach[0]) : (x += rim_step) {
         if (x < band or x + prop_px > map[0] - band) continue;
-        shed(p, now, strength, .{ x, 0 }, north_rim);
+        crown(p, &heard, walk, .{ x, 0 }, north_rim);
     }
     var y = @floor((me[1] - crown_reach[1]) / rim_step) * rim_step;
     while (y < me[1] + crown_reach[1]) : (y += rim_step) {
         if (y < 0 or y >= map[1] - band) continue;
-        shed(p, now, strength, .{ band - prop_px, y }, west_rim);
-        shed(p, now, strength, .{ map[0] - band, y }, east_rim);
+        crown(p, &heard, walk, .{ band - prop_px, y }, west_rim);
+        crown(p, &heard, walk, .{ map[0] - band, y }, east_rim);
     }
+    if (heard.around > 0) heard.side /= heard.around;
+    return heard;
 }
 
-// a crown with its top left at `t` lets go of a leaf or two when the wind tips it
-fn shed(p: *Pool, now: Now, strength: f32, t: [2]f32, c: Crown) void {
+// one walk over the crowns: whether the wind just changed and whether leaves may fall
+const Walk = struct { now: Now, strength: f32, step: bool, sheds: bool };
+
+// a crown with its top left at `t`: heard by how close it is; when the wind tips it, it
+// lets go of a leaf or two
+fn crown(p: *Pool, heard: *Crowns, walk: Walk, t: [2]f32, c: Crown) void {
     const middle = [2]f32{ t[0] + tile_px, t[1] + 3 * tile_px };
-    if (!close_by(middle, now.at, crown_reach)) return;
-    if (!tips(now.tick, .{ t[0] + tile_px, t[1] }, strength)) return;
+    if (!close_by(middle, walk.now.at, crown_reach)) return;
+    const d = [2]f32{ middle[0] - walk.now.at[0], middle[1] - walk.now.at[1] };
+    const away = std.math.clamp(1 - @sqrt(d[0] * d[0] + d[1] * d[1]) / heard_px, 0, 1);
+    const near = away * away;
+    heard.around += near;
+    heard.side += near * std.math.clamp(d[0] / side_px, -1, 1);
+    if (!walk.step or !tips(walk.now.tick, .{ t[0] + tile_px, t[1] }, walk.strength)) return;
+    heard.tipped += near;
+    if (walk.sheds) shed(p, walk.now, walk.strength, t, c);
+}
+
+fn shed(p: *Pool, now: Now, strength: f32, t: [2]f32, c: Crown) void {
     const n: u32 = @intFromFloat(p.range(0.5, shed_most * strength));
     for (0..n) |_| {
         const dx = p.range(c.x[0], c.x[1]);
@@ -217,7 +254,8 @@ fn seen(tile: [2]f32, hour: f32, wx: weather.State, ticks: u32) Seen {
         p.seed(tick);
         p.step();
         const kept = p.n;
-        spawn(&p, &world_mod.overworld, .{ .tick = tick, .at = at, .hour = hour, .weather = wx });
+        const now: Now = .{ .tick = tick, .at = at, .hour = hour, .weather = wx };
+        _ = spawn(&p, &world_mod.overworld, now);
         var motes: usize = 0;
         for (p.kind[kept..p.n]) |k| {
             out.leaves += @intFromBool(crown_leaf(k));
@@ -232,13 +270,14 @@ fn seen(tile: [2]f32, hour: f32, wx: weather.State, ticks: u32) Seen {
 
 test "crowns shed leaves as gusts tip them, more in a windy spell, none far from trees" {
     const t = std.testing;
-    // under the lone tree at tile 44, 22; by the west forest; out in the middle
-    const calm = seen(.{ 46, 27 }, 22, .{}, 1800);
-    const windy = seen(.{ 46, 27 }, 22, .{ .kind = .windy, .strength = 1 }, 1800);
+    // a minute under the lone tree at tile 44, 22; by the west forest; out in the middle
+    const minute = 3600;
+    const calm = seen(.{ 46, 27 }, 22, .{}, minute);
+    const windy = seen(.{ 46, 27 }, 22, .{ .kind = .windy, .strength = 1 }, minute);
     try t.expect(calm.leaves >= 3);
-    try t.expect(windy.leaves > calm.leaves * 3 / 2);
-    try t.expect(seen(.{ 6, 30 }, 22, .{}, 1800).leaves >= 3);
-    try t.expectEqual(@as(usize, 0), seen(.{ 50, 40 }, 22, .{}, 1800).leaves);
+    try t.expect(windy.leaves > calm.leaves * 2);
+    try t.expect(seen(.{ 6, 30 }, 22, .{}, minute).leaves >= 3);
+    try t.expectEqual(@as(usize, 0), seen(.{ 50, 40 }, 22, .{}, minute).leaves);
 }
 
 test "motes hang in the sun by day, the gusts blow streams of them; none at night or in rain" {

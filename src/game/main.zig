@@ -7,6 +7,7 @@ const world = sim.world;
 const Game = sim.Game;
 const scene = sim.scene;
 const input = sim.input;
+const pad = sim.pad;
 const control = sim.control;
 const R = engine.Renderer;
 const png = @import("png");
@@ -313,12 +314,22 @@ pub fn main(init: std.process.Init) !void {
     };
     const blocks = world.terrain_blocks(&world.overworld, &block_buf);
     var remote: control.Control = .{ .paused = opts.paused };
+    var pad_reader: pad.Reader = .{};
     var reply_buf: [1024]u8 = undefined;
     var last = renderer.seconds();
     var pending: f64 = 0;
+    // the debug view's key was down last frame; its frame time and the last frame it drew
+    var debug_key_was = false;
+    var debug_clock: sim.debug.Clock = .{};
+    var debug_last: ?f64 = null;
 
     while (!renderer.poll() and !remote.quit and !game.quit) {
         const view = renderer.view();
+        const debug_key = renderer.key_down(input.debug_key);
+        if (debug_key and !debug_key_was) {
+            remote.debug.press(renderer.key_down(.left_shift) or renderer.key_down(.right_shift));
+        }
+        debug_key_was = debug_key;
         if (ctl) |*c| while (!remote.busy()) {
             const line = c.next() orelse break;
             if (std.mem.eql(u8, line, "replay")) {
@@ -341,7 +352,11 @@ pub fn main(init: std.process.Init) !void {
                 pending = 0;
                 break;
             }
-            const actions = input.sample(&renderer).unionWith(remote.actions());
+            const keys = input.sample(&renderer);
+            const ctx = pad.context(game.menu_open, game.bag_open);
+            const pads = pad_reader.sample(remote.pad orelse renderer.pad(), ctx, keys);
+            game.pad_glyphs = pad_reader.device == .pad;
+            const actions = keys.unionWith(pads).unionWith(remote.actions());
             if (rec) |*r| record(&rec, r.tick(actions));
             game.step(actions);
             game.hear(&audio);
@@ -363,6 +378,19 @@ pub fn main(init: std.process.Init) !void {
         const wx = game.weather();
         const day = .{ sim.lighting.ambient(game.hour()), sim.lighting.sun(game.hour()) };
         const lit = sim.weather.light(wx, game.tick, day[0], day[1]);
+        var sprites = scene.sprites(&sprite_buf, &game, cam, view, blocks, remote.stress);
+        if (remote.debug.on) {
+            if (debug_last) |l| debug_clock.follow(@floatCast((now - l) * 1000));
+            debug_last = now;
+            const paused: sim.debug.Clock = .{ .frame_ms = null };
+            const clock = if (remote.paused) paused else debug_clock;
+            const over = sprite_buf[sprites.len..];
+            const n = sim.debug.overlay(over, &game, cam, view, remote.debug.layer, clock);
+            sprites = sprite_buf[0 .. sprites.len + n];
+        } else if (debug_last != null) {
+            debug_last = null;
+            debug_clock = .{};
+        }
         const frame: R.Frame = .{
             .cam = cam,
             .time = game.tick,
@@ -371,7 +399,7 @@ pub fn main(init: std.process.Init) !void {
             .glow = art.glow_mask,
             .warm = &art.warm,
             .clear_color = @backingInt(palette.Color.ink),
-            .sprites = scene.sprites(&sprite_buf, &game, cam, view, blocks, remote.stress),
+            .sprites = sprites,
             .ambient = lit.sky,
             .sun = if (remote.fx.sun) lit.sun else .{ 0, 0, 0 },
             .sun_shadow = sim.lighting.sun_shadow(game.hour()),
@@ -382,7 +410,7 @@ pub fn main(init: std.process.Init) !void {
             .wind = remote.fx.wind,
             .impact = remote.fx.impact and game.impact > 0,
             .fog = wx.of(.fog),
-            .gust = 1 + wx.of(.windy),
+            .gust = wx.gusts(),
         };
         _ = renderer.render(frame) catch |err| crash(err);
         if (renderer.take_probe()) |stats| if (ctl) |*c| {

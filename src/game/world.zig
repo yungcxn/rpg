@@ -3,6 +3,7 @@ const std = @import("std");
 const engine = @import("engine");
 const art = @import("art.zig");
 const items = @import("items.zig");
+const robots = @import("robots.zig");
 
 pub const w = 96;
 pub const h = 64;
@@ -11,7 +12,7 @@ pub const forest_band = 4;
 const max_props = 2048;
 const max_stamps = 32;
 pub const max_blocks = 1024;
-const max_robots = 8;
+const max_robots = robots.max;
 // one road tile in this many gets a puddle spot; the first fill at this wetness
 const puddle_every = 9;
 const first_fill = 0.25;
@@ -174,8 +175,9 @@ pub const World = struct {
     hazards: []const [4]f32,
     // the training dummy: top left of its 1x2 sprite in world px (its foot tile is solid)
     dummy: [2]f32,
-    // where rogue robots live: top left of their 16x16 sprite in world px
+    // where rogue robots live: top left of their sprite box in world px, and their kinds
     robot_homes: []const [2]f32,
+    robot_kinds: []const robots.Kind,
     // centers of pond water tiles in world px (water and frogs are heard from there)
     water: []const [2]f32,
     // puddles on the road after rain, struct of arrays: top left in world px, the wetness
@@ -244,6 +246,7 @@ const Builder = struct {
     n_stamps: usize = 0,
     dummy_at: [2]i32 = .{ 0, 0 },
     robot_at: [max_robots][2]f32 = undefined,
+    robot_kind: [max_robots]robots.Kind = undefined,
     n_robots: usize = 0,
     obj_pos: [max_objects][2]f32 = undefined,
     obj_kind: [max_objects]Object = undefined,
@@ -504,11 +507,15 @@ const Builder = struct {
         return false;
     }
 
-    // a rogue robot's home tile
-    fn robot(b: *Builder, x: i32, y: i32) void {
+    // a rogue robot's home: the top left tile of its sprite box, every tile of the box free
+    fn robot(b: *Builder, kind: robots.Kind, x: i32, y: i32) void {
         if (b.n_robots == max_robots) @compileError("map: too many robots");
-        b.require_free(x, y);
+        const tiles: usize = @intFromFloat(robots.creatures.get(kind).size / tile_px);
+        for (0..tiles) |j| for (0..tiles) |i| {
+            b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
+        };
         b.robot_at[b.n_robots] = .{ tile_pos(x), tile_pos(y) };
+        b.robot_kind[b.n_robots] = kind;
         b.n_robots += 1;
     }
 
@@ -646,6 +653,7 @@ const Builder = struct {
             .water = undefined,
             .dummy = .{ tile_pos(b.dummy_at[0]), tile_pos(b.dummy_at[1]) },
             .robot_homes = undefined,
+            .robot_kinds = undefined,
             .puddle_pos = undefined,
             .puddle_fill = undefined,
             .hazards = undefined,
@@ -689,7 +697,9 @@ const Builder = struct {
         out.puddle_pos = &pp;
         out.puddle_fill = &pf;
         const robot_homes = b.robot_at[0..b.n_robots].*;
+        const robot_kinds = b.robot_kind[0..b.n_robots].*;
         out.robot_homes = &robot_homes;
+        out.robot_kinds = &robot_kinds;
         const op = b.obj_pos[0..b.n_objs].*;
         const ok = b.obj_kind[0..b.n_objs].*;
         out.obj_pos = &op;
@@ -915,9 +925,14 @@ fn build() World {
     b.bridge(50, 15);
     b.used_2x2(74, 20, art.objects.dish, .dish, 3);
 
-    // a training dummy east of the spawn; rogue robots roam the wrecks in the west
+    // a training dummy east of the spawn; rogue robots roam the wrecks in the west, a wreck
+    // crab under the car and two in the grass east of the pond (the night walk by the pond
+    // stays out of their sight)
     b.dummy(44, 28);
-    for ([_][2]i32{ .{ 20, 24 }, .{ 26, 33 }, .{ 18, 30 }, .{ 29, 24 } }) |r| b.robot(r[0], r[1]);
+    for ([_][2]i32{ .{ 20, 24 }, .{ 26, 33 }, .{ 18, 30 }, .{ 29, 24 } }) |r| {
+        b.robot(.grazer, r[0], r[1]);
+    }
+    for ([_][2]i32{ .{ 24, 28 }, .{ 56, 13 }, .{ 56, 17 } }) |r| b.robot(.crab, r[0], r[1]);
 
     // the lantern waits by the spawn, apples under the tree south of it
     b.pickup(37, 30, .lantern);

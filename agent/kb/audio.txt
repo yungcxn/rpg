@@ -30,6 +30,8 @@ listening to the ambience offline (2026-12-03)
   canonical header) plus a line in lufs.txt there: lufs (meter.Loudness), peak, clicks,
   "moved" when the player did not stand still. 10 clips in 1.5 s cpu (debug). main is
   not compiled by zig build test (a second sim compile, 7 s, 2 gb); its wav header test is.
+- zig build listen -- <dir> writes the clips to <dir> instead (a lane renders its own
+  without touching the shared ones; 2026-12-03).
 - 30 s, 2026-12-03 before the live calls (an hour is 15 s, a clip spans 2 game hours):
   noon field -29.7,
   forest -29.7, pond -29.9, cliff -29.6, relics -29.1; dawn field (4:30) -31.5, dusk pond
@@ -80,3 +82,90 @@ live calls and crickets (lane sound, 2026-12-03)
   (bto.org/acoustic-nightjar); fox (wildlifeonline.me.uk red-fox-behaviour-communication);
   crow calls (Mates et al. 2015, PMC4237024, american crow); dove coo (Choi et al. 2019,
   PMC6440519); bubbles rise in pitch as they die (gamma.cs.unc.edu/SoundingLiquids).
+
+one wind in the beds and the leaf rustle (lane wind, 2026-12-03)
+- the wind is engine.wind.blow (kb/particles.txt wind); ambience reads |blow| at the feet.
+- bed.zig: a Spec may be driven: its swell follows the Level's drive byte (80 ms glide)
+  instead of wandering; a driven bed at drive 0 with swell 1 is skipped (the whistle
+  costs nothing in still air); the flutter cos is skipped at flutter 0 (only water and
+  insects pay it). no integer svf for the beds: the float svf is a few ops a sample, the
+  mix stayed at 40-75 us a tick (debug), so it did not earn the rewrite.
+- air: low pass 380 hz, swell 0.85, sweep 0.5 (brighter in gusts), level 0.35, and the
+  cliff moan, both driven by sqrt(blow / 2); linear left the calm floor 6 db and a windy
+  spell's lulls 8 db under the old (field calm -47 vs -40 db rms between calls); with the
+  root the calm floor sits at the old, a windy spell's lulls 1-2 db under it. a whistle
+  (band 1400 hz, q 16, level 0.25) from blow 0.9 to 2. the leaves noise bed is gone.
+- engine/audio/rustle.zig, a bed kind (Mixer.Bed .rustle), integer: poisson grains 5-30
+  ms, each its own q15 svf band in 2.5-6 khz, loudness (most quiet) and side, 6 at once;
+  most x drive / 255 starts a second, the rate jumps up and eases down (0.26 s), so a one
+  tick spike swells it. ambience: gain = the crowns heard (air.Crowns), drive = ((blow -
+  0.25) / 1.25) squared plus up to 0.6 on the tick crowns tip; none under blow 0.25.
+  level 130 (200 put single grains at -13 dbfs, over the birds).
+- trunk creaks once the leaves rustle (blow 0.25), up to 9 a minute: about 0.7 a minute
+  near the forest on a calm day (0.8 with the old wind), 3 in a windy spell (2.6); the
+  old 0.55 gave a tenth of today's on calm days.
+- clip lufs today -> new (30 s; 60 s calm, gusty, forest windy, nights, forest dawn):
+  field noon -29.7 -> -29.8, forest noon -30.8 -> -30.4, pond noon -30.6 -> -30.1, cliff
+  noon -30.6 -> -30.6, relics -31.4 -> -30.8, field dawn -30.2 -> -30.1, forest dawn
+  -27.3 -> -27.4, pond dusk -31.1 -> -30.7, field night -29.2 -> -29.1, forest night
+  -29.5 -> -29.7, forest night twig -29.4 -> -29.5, pond night -29.3 -> -29.1, rain -27.2
+  -> -27.7, windy cliff -29.2 -> -29.7, calm field (lone tree) -31.0 -> -30.7, gusty
+  field -30.1 -> -29.7, windy forest -29.4 -> -29.8. clear spread 3.4 lu (4.1 before),
+  rain 2.1 over the field. clicks 0.
+- proofs as tests: wind.zig (autocorrelation, calm and windy shares, rolls west, always
+  west), rustle.zig (silent without drive, poisson rate, a spike swells, click free),
+  ambience.zig (beds follow the wind, whistle only in strong gusts, rustle only near
+  crowns and never under 0.25, swelling on the tick leaves shed, a minute of a gusty
+  forest never repeats), tests/root.zig (clear places within 5 lu, 8 clips).
+
+voices (lane voice, 2026-12-03)
+- how games do it (research 2026-12-03, techniques only): animalese plays a short sample a
+  letter, sped up, a pitch per villager plus a small random per letter (animalese-tts:
+  pitch, randomness 0.1, speed apart from pitch, rests on spaces and punctuation);
+  undertale and ace attorney: one blip sound per character, every letter, none on
+  spaces; bug fables: a bleep on every second rendered letter, pitch +-0.05 at random,
+  most of the variety from the speaker's pitch (aldelaro5.github.io bug fables docs
+  SetText/bleep); springbound: one looped voiced cycle, pitch per character within 7
+  semitones, a new pitch per word with a 0.1 s glide, vowel filters driven by the letters
+  (brycetown.substack.com springbound devlog 4); banjo-kazooie and celeste: recorded
+  gibberish syllables per character (celeste per mood). Ours: chip blips, deterministic.
+- the user's pick (2026-12-03, review 2026-12-03-voice): babble for every person and the
+  princess, faster than the preview; hum and beep dropped with their sounds (hum_*, the
+  old talk and talk_b blips). Pace from references (web research 2026-12-03): pokemon gen
+  1-2 text speed 5 / 3 / 1 frames a letter (slow, medium, fast), gba emerald 8 / 4 / 1,
+  ff6 and crystal on fast 1 (ff6 from a secondary source only); kb/ui.txt: 30-60 letters a
+  second common. The preview's 3 ticks (20 a second) is pokemon's medium; people now 2
+  ticks (30 a second), a comma +6, . ! ? +12: between medium and fast, the blips still
+  one a letter apart (a 28 ms vowel and its 3 ms release end inside the 33 ms a letter
+  takes). Review 2026-12-03-voice2: the preview against this pace, same lines.
+- src/game/voice.zig: a speaker is a row (pace: ticks a letter, after a comma, after . ! ?;
+  on: letter or word; the vowel a e i o u sounds and the stop / hiss / hum consonant
+  sounds; semis; contour; lilt; steps for machines; gain): person (the princess and every
+  person, another person a row with its own semis), sign, dish, machine. Speech
+  carries its speaker (dialogue.zig), Talk.step returns the letter its clock typed and
+  Game plays voice.blip of it the same tick: never off by a tick, a press types the rest
+  silent, spaces and punctuation rest (their pauses are the pace).
+- pitch (person): word level by an fnv hash of its letters (-1, -1/3, 1/3, 1 x contour),
+  a quarter step per letter by the hash, a fall of contour over the sentence, the
+  punctuation shape over the word (? +4 semitones to its end, , +1, . -1.5), ! +2 and
+  gain x1.25 for the sentence, bold +1 (gain x1.15), cursive +1.5. Machine: steps by the
+  letter's bits, no melody. Played through sfx Pitches (i8 in 1/256: -12 to +7 semitones,
+  clamped), so a blip is a baked sound at a pitch (the snes way), its length follows.
+- sounds (sounds.zig voice_*, chirp*, dish_*, read): e5 person (vowels by duty: a 0.5 to
+  0.25, e 0.25, i 0.125 at +2 semitones, o 0.5 soft, u triangle +1), 28 ms vowels (44 in
+  the preview), consonant clips 15-18 ms; chirp a6 12.5 % 11 ms; dish c6 triangle warble
+  30 ms; read a soft noise tick 12 ms.
+- removing 7 sounds from the sfx enum (2026-12-03) moved the sound lines of 6 scenario
+  goldens (rms, peak, lufs, a few tenths), most of them without a talk. Likely cause, not
+  proven: the ambience one-shots' jitter is seeded by the sound's enum index (ambience.zig
+  add_pitched); one run with the old layout matched the old goldens, but its output
+  filter could have hidden a compile error.
+- loudness (voice alone, zig build listen writes voice_<name>.wav beside the ambience,
+  tests/voices.zig; people: the princess, then a person 7 semitones lower): people -25.2
+  lufs (the preview's babble -24.7 on the same lines), dish -27.2, machine -26.8, sign
+  -30.8 (under the field's -29.4: a soft read); the people clip with the noon field under
+  it -24.1. The old blip (every second letter) was not measured.
+- tests: voice.zig (rests, a sign's word ticks, pitch shapes, steps, the vowels' pitch),
+  Game.zig (a blip on its letter's tick, none on spaces or in pauses, a press silent),
+  tests/root.zig (every speaker through the mixer: 0 clicks, no clipping, at most 2 blips
+  sounding, the same mix twice).

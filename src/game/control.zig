@@ -4,6 +4,10 @@
 //                         heavy parry spell swap morph item bag)
 //   release [action..]    let go of the given actions, or all
 //   tap <action..>        press for the next tick only
+//   pad [off|<button|axis=v>..]  plug in a fake pad holding these buttons (cross circle
+//                         square triangle l1 r1 share options ps l3 r3 dpad_up dpad_right
+//                         dpad_down dpad_left), the rest up, axes at v (lx ly rx ry -1..1,
+//                         l2 r2 0..1) or rest; `pad off` pulls it out (a real one counts again)
 //   step <n>              advance n ticks in real time, then reply with state
 //   pause | resume        stop or continue free running ticks
 //   tp <tx> <ty>          move the player to a tile
@@ -12,9 +16,14 @@
 //                         force the weather (full strength by default) or give it back to
 //                         the day's own
 //   give <item> [n]       put an item into the inventory (lantern apple), key items in hand
+//   robot <i> <state> <ticks> [attack]  put robot i into a state for that many ticks, in
+//                         its attack k (robots.Creature.attack), down: no hp left; it goes
+//                         on by its own rules (review pages, frame tests)
 //   stress <sprites> <lights>  extra render load spread over the view (perf tests)
 //   fx <shadows|normals|sun|clouds|wind|impact> <on|off>  switch an effect, for comparing
 //                         frames
+//   debug [on|off|all|actors|world]  the debug view (F3, debug.zig): on (the last layer,
+//                         `debug` alone too), off, or on with that layer
 //   probe                 stats of the next rendered frame (live game only): palette %,
 //                         brightness overall, center, sides, % changed, center change
 //                         since the last probe, gpu ms
@@ -34,10 +43,12 @@ const art = @import("art.zig");
 const scene = @import("scene.zig");
 const items = @import("items.zig");
 const weather = @import("weather.zig");
+const R = @import("engine").Renderer;
+const debug = @import("debug.zig");
 
-pub const help = "cmds: state hold release tap step pause resume tp clock weather stress fx " ++
-    "probe " ++
-    "give shot golden replay expect quit; " ++
+pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
+    "debug probe " ++
+    "give robot shot golden replay expect quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
 
@@ -66,6 +77,8 @@ pub const Control = struct {
     steps_left: u32 = 0,
     held: input.Actions = .empty,
     tap: input.Actions = .empty,
+    // `pad`: a fake pad standing in for a real one (tests: the headless game has none)
+    pad: ?R.Pad = null,
     quit: bool = false,
     probe_pending: bool = false,
     // `shot`: write the probed frame here once it arrives
@@ -76,6 +89,7 @@ pub const Control = struct {
     golden_len: usize = 0,
     stress: scene.Stress = .{},
     fx: Fx = .{},
+    debug: debug.Toggle = .{},
     probe_buf: [max_state]u8 = undefined,
     probe_len: usize = 0,
     last_center: ?f32 = null,
@@ -142,6 +156,30 @@ pub const Control = struct {
             if (set == null and !any) self.held = .empty;
             return "ok";
         }
+        if (eql(cmd, "pad")) {
+            var p: R.Pad = .{};
+            while (it.next()) |word| {
+                if (eql(word, "off")) {
+                    self.pad = null;
+                    return "ok";
+                }
+                if (std.mem.indexOfScalar(u8, word, '=')) |at| {
+                    const axis = std.meta.stringToEnum(R.PadAxis, word[0..at]) orelse
+                        return fmt(buf, "err unknown axis {s}", .{word[0..at]});
+                    const val = std.fmt.parseFloat(f32, word[at + 1 ..]) catch
+                        return "err bad axis value";
+                    if (std.math.isNan(val)) return "err bad axis value";
+                    const lo: f32 = if (axis == .l2 or axis == .r2) 0 else -1;
+                    p.axes.set(axis, std.math.clamp(val, lo, 1));
+                } else {
+                    const b = std.meta.stringToEnum(R.PadButton, word) orelse
+                        return fmt(buf, "err unknown pad button {s}", .{word});
+                    p.buttons.insert(b);
+                }
+            }
+            self.pad = p;
+            return "ok";
+        }
         if (eql(cmd, "step")) {
             const n = std.fmt.parseInt(u32, it.next() orelse "1", 10) catch return "err bad count";
             if (n == 0) return state(game, self, v, buf);
@@ -187,6 +225,25 @@ pub const Control = struct {
             if (!game.inventory.add(item, n)) return "err the bag is full";
             return "ok";
         }
+        if (eql(cmd, "robot")) {
+            const r = &game.robots;
+            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad robot";
+            if (i >= r.n) return "err no such robot";
+            const s = std.meta.stringToEnum(@TypeOf(r.state[0]), it.next() orelse "") orelse
+                return "err bad state";
+            const ticks = std.fmt.parseInt(u16, it.next() orelse "", 10) catch
+                return "err bad ticks";
+            const k = std.fmt.parseInt(u8, it.next() orelse "0", 10) catch
+                return "err bad attack";
+            const row = r.row(i);
+            if (k >= row.attacks.len + @intFromBool(row.guard != null)) return "err no such attack";
+            r.state[i] = s;
+            r.timer[i] = ticks;
+            r.pick[i] = k;
+            r.aim[i] = .{ 0, 0 };
+            r.hp[i] = if (s == .down) 0 else @max(r.hp[i], 1);
+            return "ok";
+        }
         if (eql(cmd, "stress")) {
             const sprites = std.fmt.parseInt(u32, it.next() orelse "", 10) catch
                 return "err bad sprite count";
@@ -205,6 +262,17 @@ pub const Control = struct {
                 return "ok";
             };
             return "err fx shadows normals sun clouds wind impact";
+        }
+        if (eql(cmd, "debug")) {
+            const word = it.next() orelse "on";
+            if (eql(word, "on") or eql(word, "off")) {
+                self.debug.on = eql(word, "on");
+                return "ok";
+            }
+            const layer = std.meta.stringToEnum(debug.Layer, word) orelse
+                return "err debug on off all actors world";
+            self.debug = .{ .on = true, .layer = layer };
+            return "ok";
         }
         if (eql(cmd, "probe")) {
             self.probe_pending = true;
@@ -368,6 +436,46 @@ test "commands drive the sim" {
     try t.expect(!c.busy());
     const check = "expect palette=100.00 center>0.5 gpu_ms<1";
     try t.expectEqualStrings("ok", c.command(check, &g, v, &buf).?);
+    try t.expectEqualStrings("ok", c.command("debug world", &g, v, &buf).?);
+    try t.expect(c.debug.on and c.debug.layer == .world);
+    try t.expectEqualStrings("ok", c.command("debug off", &g, v, &buf).?);
+    try t.expect(!c.debug.on and c.debug.layer == .world);
+    try t.expect(std.mem.startsWith(u8, c.command("debug boxes", &g, v, &buf).?, "err"));
     try t.expectEqualStrings("bye", c.command("quit", &g, v, &buf).?);
     try t.expect(c.quit);
+}
+
+test "pad plugs in a fake pad holding the named buttons and axes, off pulls it out" {
+    const t = std.testing;
+    var g = Game.init(&@import("world.zig").overworld);
+    var c: Control = .{};
+    var buf: [256]u8 = undefined;
+    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", c.command("pad circle lx=-2 r2=0.5", &g, v, &buf).?);
+    const p = c.pad.?;
+    try t.expect(p.buttons.contains(.circle) and p.buttons.count() == 1);
+    try t.expectEqual(@as(f32, -1), p.axes.get(.lx));
+    try t.expectEqual(@as(f32, 0.5), p.axes.get(.r2));
+    try t.expectEqualStrings("ok", c.command("pad", &g, v, &buf).?);
+    try t.expect(c.pad.?.buttons.count() == 0);
+    for ([_][]const u8{ "pad jump", "pad lx=nan", "pad tilt=1", "pad lx=" }) |bad| {
+        try t.expect(std.mem.startsWith(u8, c.command(bad, &g, v, &buf).?, "err"));
+    }
+    try t.expectEqualStrings("ok", c.command("pad off", &g, v, &buf).?);
+    try t.expect(c.pad == null);
+}
+
+test "robot puts a robot into a state, its attack checked against its row" {
+    const t = std.testing;
+    const world = @import("world.zig");
+    var g = Game.init(&world.overworld);
+    var c: Control = .{};
+    var buf: [512]u8 = undefined;
+    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", c.command("robot 0 windup 9", &g, v, &buf).?);
+    try t.expect(g.robots.state[0] == .windup and g.robots.timer[0] == 9);
+    try t.expect(std.mem.startsWith(u8, c.command("robot 0 windup 9 1", &g, v, &buf).?, "err"));
+    try t.expect(std.mem.startsWith(u8, c.command("robot 0 nap 9", &g, v, &buf).?, "err"));
+    try t.expectEqualStrings("ok", c.command("robot 0 down 0", &g, v, &buf).?);
+    try t.expect(!g.robots.alive(0) and g.robots.hp[0] == 0);
 }

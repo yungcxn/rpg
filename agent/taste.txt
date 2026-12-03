@@ -102,3 +102,36 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   concised; too "eingequetscht" (squeezed: font b's cap 6, x-height 4, widths 1-5, gap 1)
 2026-12-03 yes animated styles (same review): but the animated boldness is needed, animated
   cursive is nice (keep both while the font gets less squeezed)
+2026-12-03 no the grass, in game: grass is also a bit chunky, no variety, bigger or smaller
+  fields with better fade
+2026-12-03 no the roads, in game: the roads are way too small and no variety there
+2026-12-03 yes vampire A the count (review 2026-12-03-vampire, of A B C): a is nice but
+  needs to be smaller, not so tall; propose again a version with teeth and a version of A
+  with hair more like the character (the player's hair)
+2026-12-03 yes collie B and banger B (review 2026-12-03-creatures-a; the judge took collie A,
+  banger a tie): id say review #4 both B meaning the collie and banger, we can even get more
+  creative here with more mobs
+2026-12-03 yes crab moves (review 2026-12-03-crab-moves, the crab in game at 1x beside
+  reference moves): crab got really nice!
+2026-12-03 yes font C (review 2026-12-03-font2, of A spacing, B wider, C taller, D taller and
+  wider; the judge: D reads best, C close): c: taller letters
+2026-12-03 yes voices (review 2026-12-03-voice: babble, hum, beep, sign, dish, machine): the
+  sound proposals ... are nice, i choose babble for humans/princess but should be faster
+  than the preview
+2026-12-03 yes cyborg3 dawn (review 2026-12-03-cyborg3, of violet, venom, dawn): the dawn
+  cyborg is the best but change lens to the other eye; and also the other side should have
+  minor changes only a tiny bit for the cyborg (small machine touches on the side without
+  the arm)
+2026-12-03 yes the one wind (review 2026-12-03-wind, 8 steps, today | new): wind new is nice
+2026-12-03 yes kite B and pigeonhole B (review 2026-12-03-creatures-b; the judge: kite B both
+  orders, pigeonhole a tie): all b
+2026-12-03 yes voices faster (review 2026-12-03-voice2, preview | faster: 30 letters a
+  second, 28 ms vowels): right
+2026-12-03 yes vampire round 2 step 3 (review 2026-12-03-vampire2: A small, + fangs, + the
+  player's hair, all three; the judge: all over A): A small, your hair but pls then make the
+  inside of the upper "kragen" in another colour (no fangs)
+2026-12-03 yes player own frames (review 2026-12-03-player-art, 4 steps: heavy2 sweep sword
+  and greatsword, the saber's stab, the run; the judge: new on 1-3, a tie on the run): and
+  #4 review, the right side is really good
+2026-12-03 yes houses (review 2026-12-03-house, a b c plain and D): all houses are extremely
+  cool, but the lesser pixels is i guess better? (plain over D, asked for the agent's view)

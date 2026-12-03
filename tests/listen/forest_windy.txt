@@ -1,0 +1,6 @@
+# by the forest in a windy spell, 60 s (10 to 14): the rims' leaves rustling in each gust,
+# trunks creaking, the air and the whistle in the strongest
+clock 10
+weather windy
+tp 6 20
+step 3600

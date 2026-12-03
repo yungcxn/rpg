@@ -98,6 +98,9 @@ pub const Key = enum {
     right,
     left_control,
     right_control,
+    left_shift,
+    right_shift,
+    f3,
     space,
     escape,
     e,
@@ -117,6 +120,32 @@ pub const Key = enum {
     n,
     t,
     u,
+};
+
+// a gamepad in the standard layout (glfw's built in mapping db), playstation names: cross is
+// the bottom face button on any pad
+pub const PadButton = enum {
+    cross,
+    circle,
+    square,
+    triangle,
+    l1,
+    r1,
+    share,
+    options,
+    ps,
+    l3,
+    r3,
+    dpad_up,
+    dpad_right,
+    dpad_down,
+    dpad_left,
+};
+pub const PadAxis = enum { lx, ly, rx, ry, l2, r2 };
+// sticks -1..1 (y down), triggers 0 (rest) to 1 (pulled in)
+pub const Pad = struct {
+    buttons: std.EnumSet(PadButton) = .empty,
+    axes: std.EnumArray(PadAxis, f32) = .initFill(0),
 };
 
 backend: BackendT,
@@ -147,6 +176,7 @@ pub fn init(config: Config) !@This() {
             .{ "poll", fn (*BackendT) bool },
             .{ "view", fn (*const BackendT) [2]f32 },
             .{ "key_down", fn (*const BackendT, Key) bool },
+            .{ "pad", fn (*const BackendT) ?Pad },
             .{ "seconds", fn (*const BackendT) f64 },
             .{ "request_probe", fn (*BackendT) void },
             .{ "take_probe", fn (*BackendT) ?Stats },
@@ -177,6 +207,12 @@ pub fn view(self: *const @This()) [2]f32 {
 
 pub fn key_down(self: *const @This(), key: Key) bool {
     return self.backend.key_down(key);
+}
+
+// the first connected gamepad, null when none is (or no window); plugging in and out is seen
+// at the next poll
+pub fn pad(self: *const @This()) ?Pad {
+    return self.backend.pad();
 }
 
 pub fn seconds(self: *const @This()) f64 {

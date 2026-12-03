@@ -37,3 +37,18 @@ thrust_down 48 17 wide 3 paste neck agent/art/player/head_down.txt 8 11
 thrust_up 69 4 paste neck agent/art/player/head_up.txt 8 11
 thrust_right 60 17 wide 3 paste neck agent/art/player/head_right.txt 8 11
 thrust_left 72 17 wide 3 paste neck agent/art/player/head_left.txt 8 11
+# own moves (lane player-art, 2026-12-03): the run (6 frames, row 11 from col 10), the
+# second heavy's wide sweep and the saber's fencing stab (4 frames, row 13 from col 8),
+# all wide 3; their blades: agent/art/blades/sweep_*, stab_* (hand tuned)
+run_down 10 11 wide 3 paste neck agent/art/player/head_down.txt 8 11
+run_up 28 11 wide 3 paste neck agent/art/player/head_up.txt 8 11
+run_right 46 11 wide 3 paste neck agent/art/player/head_right.txt 8 11
+run_left 64 11 wide 3 paste neck agent/art/player/head_left.txt 8 11
+sweep_down 8 13 wide 3 paste neck agent/art/player/head_down.txt 8 11
+sweep_up 20 13 wide 3 paste neck agent/art/player/head_up.txt 8 11
+sweep_right 32 13 wide 3 paste neck agent/art/player/head_right.txt 8 11
+sweep_left 44 13 wide 3 paste neck agent/art/player/head_left.txt 8 11
+stab_down 56 13 wide 3 paste neck agent/art/player/head_down.txt 8 11
+stab_up 68 13 wide 3 paste neck agent/art/player/head_up.txt 8 11
+stab_right 80 13 wide 3 paste neck agent/art/player/head_right.txt 8 11
+stab_left 92 13 wide 3 paste neck agent/art/player/head_left.txt 8 11

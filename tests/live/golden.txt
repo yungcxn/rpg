@@ -167,3 +167,55 @@ step 1
 tap interact
 step 60
 golden talk_princess
+# the pad (ctl pad: a fake one, src/game/pad.zig): cross closes the talk, options opens the
+# controls menu with the pad's glyphs (the pad was used last), circle backs out of it; a
+# tap of circle rolls on its release, a hold runs with the stick; pulled out, nothing stays
+# (plugged in first: a button held into the plug in waits for its release)
+pad
+step 1
+pad cross
+step 1
+pad
+step 8
+expect talk=-1
+pad options
+step 1
+pad
+step 13
+golden controls_pad
+pad circle
+step 1
+pad
+step 6
+tp 40 30
+step 2
+pad circle
+step 4
+expect mode=idle
+pad
+step 1
+expect mode=roll
+step 40
+pad circle lx=1
+step 25
+expect mode=run
+pad off
+step 2
+expect mode=idle
+# the debug view (src/game/debug.zig, F3; kb/debug-view.txt), all layers: a robot chasing
+# the player mid swing (the line to the player, its senses, home, boxes and label), the
+# blade out bold, walls, water, hazards, what E reaches, the corner lines
+expect talk=-1
+clock 12
+weather clear
+tp 60 30
+step 60
+tp 24 24
+step 1
+tap left
+step 27
+tap attack
+step 7
+debug on
+golden debug_view
+debug off

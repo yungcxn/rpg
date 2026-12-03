@@ -43,11 +43,11 @@ tick=2400 hour=23.67 x=640.0 y=480.0 tile=40,31 dir=down mode=idle move=light1 w
 tick=2460 hour=23.73 x=640.0 y=480.0 tile=40,31 dir=down mode=idle move=light1 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=1 cam=488.0,406.0 view=320.0,180.0 paused=0 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=2520 hour=23.80 x=640.0 y=480.0 tile=40,31 dir=down mode=idle move=light1 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=1 cam=488.0,406.0 view=320.0,180.0 paused=0 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=2520 hour=23.80 x=640.0 y=480.0 tile=40,31 dir=down mode=idle move=light1 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=1 cam=488.0,406.0 view=320.0,180.0 paused=0 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
-sound rms_db=-35.5 peak_db=-18.8 silent=0.01 clipped=0 clicks=0
-loudness place=field hour=12.0 weather=clear lufs=-39.8
-loudness place=forest hour=12.4 weather=clear lufs=-30.6
-loudness place=water hour=12.8 weather=clear lufs=-29.7
-loudness place=cliff hour=13.2 weather=clear lufs=-37.5
-loudness place=relic hour=13.6 weather=clear lufs=-30.6
-loudness place=field hour=23.0 weather=clear lufs=-34.9
-loudness place=field hour=23.4 weather=rain lufs=-27.6
+sound rms_db=-35.2 peak_db=-18.9 silent=0.00 clipped=0 clicks=0
+loudness place=field hour=12.0 weather=clear lufs=-36.0
+loudness place=forest hour=12.4 weather=clear lufs=-30.8
+loudness place=water hour=12.8 weather=clear lufs=-29.2
+loudness place=cliff hour=13.2 weather=clear lufs=-38.2
+loudness place=relic hour=13.6 weather=clear lufs=-30.8
+loudness place=field hour=23.0 weather=clear lufs=-34.6
+loudness place=field hour=23.4 weather=rain lufs=-28.2

@@ -61,13 +61,14 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--size WxH] [--arg x] builds (zig build install), starts the game paused, checks exit
-  and validation log (playbooks/play-test.txt).
+  and validation log (playbooks/play-test.txt). debug [on|off|all|actors|world]: the debug
+  view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
   shape synth elevate film grade compose smear blade pose rot outline grow bladespec font
   rakespec raster rasterize free shots pair diff (playbooks/pixel-art.txt, art.txt,
   3d-pixel.txt).
 - loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
-  clicks. listen (zig build listen): tests/listen/*.txt as wav clips (kb/audio.txt).
+  clicks. listen (zig build listen [-- <dir>]): tests/listen/*.txt as wav clips (kb/audio.txt).
 - lane (zig build lane -- <status|merge> <worktree>, from the main checkout): merges a lane
   (playbooks/lanes.txt); status writes nothing, merge exits 1 on conflicts.
 - blender: agent/blender/export.py + one module per character (playbooks/3d-pixel.txt).
@@ -84,5 +85,5 @@ fuzz), ideas, play-test, zig-upgrade.
 
 kb: lean, design (the user's decisions, hard rules), directions, art-plan, art-tools (used and
 outside tools, critique methods, audio tools), art-grading, pixel-craft, 3d-pixel, mocap,
-morphs, creatures, ambience-plan, inspiration, sfx-design, audio, particles, ui, perf,
-testing, zig-0.17, zig-spirv.
+morphs, creatures, ambience-plan, inspiration, sfx-design, audio, particles, ui, pad (glfw
+gamepad facts, the numbers), perf, testing, debug-view, zig-0.17, zig-spirv.

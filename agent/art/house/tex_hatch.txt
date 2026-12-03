@@ -1,0 +1,16 @@
+# hatch: the user's tall grass strokes (sheet tile 0,46, px rows 2..15), strokes dark on a
+# light ground; a raster texture for thatch straws (px raster ... tex thatch <this>)
+oouoouououuouooo
+oouoououoooouuoo
+ououououooououoo
+ouououououooouoo
+ouooouououoooooo
+ouououooouoooooo
+ouooouoooouoouoo
+ouooououoououuoo
+ooouooouoooooouo
+ouououououoooouo
+ouooouooououuooo
+ooououooououoooo
+ououououooouoouo
+oooouoouoouooooo

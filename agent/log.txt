@@ -132,3 +132,9 @@
 2026-12-03-23 resume: four lanes relaunched from 331b0e5, lane crab added; four asks answered
 2026-12-03-24 m5 ui merged (lane ui-build): font b faces, plate, bag cursor, hud, weapon sign
 2026-12-03-25 art judge merged (lane artsetup): sealed crew, crew judge, px pair and diff guards
+2026-12-03-26 one wind merged (lane wind): gusts for shaders, particles, beds; leaf rustle
+2026-12-03-27 cyborg3 merged: round 1's A, a red glass lens, the arm's ramps swapped whole
+2026-12-03-28 m6 research in kb; world and enemy decisions; lanes house, creatures-a, creatures-b
+2026-12-03-29 pad merged (lane pad): ps4/5 in the souls layout, pad glyphs in the controls menu
+2026-12-03-30 debug, crab, creatures-a merged; four verdicts; lanes resumed after the spend limit
+2026-12-03-31 font C, voices, player frames, kite and pigeonhole, house concepts merged; verdicts

@@ -111,6 +111,8 @@ const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .back = .{ .body = arcs.get(.back), .arc = .back },
     .chop = .{ .body = arcs.get(.chop), .arc = .chop },
     .thrust = .{ .body = arcs.get(.thrust), .arc = .thrust },
+    .sweep = .{ .body = arcs.get(.sweep), .arc = .sweep },
+    .stab = .{ .body = arcs.get(.stab), .arc = .stab },
     .guard = .{ .body = arcs.get(.swing), .frames = still, .held = true },
     .cast = .{ .body = arcs.get(.thrust), .frames = still, .arc = .thrust, .held = true },
     .claw = .{ .body = art.wolf.look.swing },
@@ -435,7 +437,7 @@ pub fn armored(self: *const Player) bool {
     return self.mode == .attack and s.armor and self.mode_ticks < s.windup + s.active;
 }
 
-// walk and run share the move animation, so switching between them keeps the frame going
+// walk and run keep one tick count, so a switch between them goes on without a restart
 pub fn set_mode(self: *Player, next: Mode) void {
     if (next == self.mode) return;
     const same_strip = is_moving(next) and is_moving(self.mode);
@@ -508,7 +510,8 @@ pub fn strip(self: *const Player) art.Strip {
     }
     return switch (self.mode) {
         .idle => look.idle.get(self.dir),
-        .walk, .run => look.move.get(self.dir),
+        .walk => look.move.get(self.dir),
+        .run => look.run.get(self.dir),
         .roll => look.roll.get(self.dir),
         .attack => self.pose().body.get(self.dir),
         .morph => unreachable,
@@ -710,6 +713,25 @@ test "walk animation cycles six frames" {
     for (seen) |s| try std.testing.expect(s);
 }
 
+test "the run shows its own strip, six frames at five ticks, the walk its own" {
+    const t = std.testing;
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .x = 1, .run = true }, &overworld.solid);
+    try t.expectEqual(Mode.run, p.mode);
+    try t.expectEqual(art.player.run.get(.right), p.strip());
+    var seen: [6]bool = @splat(false);
+    for (0..6 * run_frame_ticks) |_| {
+        p.update(.{ .x = 1, .run = true }, &overworld.solid);
+        seen[p.frame()] = true;
+    }
+    for (seen) |s| try t.expect(s);
+    p.update(.{ .x = 1 }, &overworld.solid);
+    try t.expectEqual(art.player.move.get(.right), p.strip());
+    p.form = .wolf;
+    p.update(.{ .x = 1, .run = true }, &overworld.solid);
+    try t.expectEqual(art.wolf.look.run.get(.right), p.strip());
+}
+
 test "the wolf idles slower than the traveler" {
     var p = Player.init(overworld.spawn);
     p.form = .wolf;
@@ -801,6 +823,35 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
     }
     p.form = .wolf;
     try t.expectEqual(art.wolf.look.swing.get(.right), p.strip());
+}
+
+test "own frames: the second heavy sweeps wide, the saber's stab lunges" {
+    const t = std.testing;
+    var p = Player.init(.{ 100, 100 });
+    p.mode = .attack;
+    p.dir = .up;
+    const cases = [_]struct { w: Weapon, m: Move, a: art.Arc }{
+        .{ .w = .rusty, .m = .heavy2, .a = .sweep },
+        .{ .w = .great, .m = .heavy2, .a = .sweep },
+        .{ .w = .saber, .m = .light4, .a = .stab },
+        .{ .w = .saber, .m = .heavy2, .a = .stab },
+        .{ .w = .saber, .m = .sprint_attack, .a = .thrust },
+        .{ .w = .rusty, .m = .light1, .a = .swing },
+    };
+    for (cases) |c| {
+        p.weapon = c.w;
+        p.move = c.m;
+        try t.expectEqual(art.player.arcs.get(c.a).get(.up), p.strip());
+        try t.expectEqual(art.sword.block(@backingInt(c.w), c.a), p.blade_block());
+    }
+    // each class's blades for its own moves sit in blocks of their own
+    const sweep = art.sword.block(@backingInt(Weapon.rusty), .sweep);
+    try t.expect(!std.meta.eql(sweep, art.sword.block(@backingInt(Weapon.great), .sweep)));
+    for ([_]art.Arc{ .swing, .back, .chop, .thrust }) |a| {
+        try t.expect(!std.meta.eql(sweep, art.sword.block(@backingInt(Weapon.rusty), a)));
+        const stab = art.sword.block(@backingInt(Weapon.saber), .stab);
+        try t.expect(!std.meta.eql(stab, art.sword.block(@backingInt(Weapon.saber), a)));
+    }
 }
 
 test "every move of every form and class shows frames its body strip has" {

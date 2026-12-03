@@ -29,7 +29,8 @@ agent/blender/export.py, zig build px -- raster | rasterize | free | view | film
    cell padded, agent/art/player/sheet.txt) or a bigger export cell cut per strip with
    cell <w> <h> (same ground point, agent/art/wolf/sheet.txt).
 5b. Regenerate after a model or export change (all shots and the 27 arc blades; the swing
-   blades are hand tuned specs in agent/art/<weapon>_<facing>.txt, check them by eye):
+   blades are hand tuned specs in agent/art/<weapon>_<facing>.txt, the sweep and stab
+   ones in agent/art/blades/sweep_*, stab_* (block in each header): check them by eye):
    zig build px -- rasterize /tmp/player.tri agent/art/player/sheet.txt
    then per arc (back 0,76; chop 45,76; thrust 0,85), weapon (sword +0, great +15, saber
    +30 in x) and facing (right +0, down +3, up +6 in y):

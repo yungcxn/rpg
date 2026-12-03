@@ -160,3 +160,19 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   86 76 76 72 (down up right left), A dive 94 94 88 88, B dash 86 100 86 96, C tuck 94 94
   82 72; 5 key poses grade -4 per frame pop (change 0.94), that is the style, not a flaw.
   C's cape_wrap, the tuck() helper and the squash bone went with the old roll.
+- own moves (lane player-art, 2026-12-03): player.py run (run_pose, 6 keys 5 ticks apart),
+  sweep (heavy2 of sword and greatsword) and stab (the saber's light4 and heavy2: lunge(),
+  stab_down / stab_up less turned); all wide 3 (rows 11 and 13, agent/art/player/sheet.txt);
+  re-rasterizing every shot left the older strips bit for bit (only rows 11-14 changed).
+  What read: the run's lean (spine 12-16) with the cape flared 20-30 past it (more is a flag
+  from the side), a 1 px dip at stance and +1.5 in flight, arms spread rz 10 so the front
+  shows them; the stab by the root (guard y +2 back, lunge -3 forward, z -2): the hand only
+  drives ~7 px, the forearm bend keeps the guard hand near the hip. The sweep body is a
+  silhouette change only (coil crouch, stride, cape whip): its blades carry it.
+- sweep and stab blades are hand tuned specs (agent/art/blades/sweep_<sword|great>_*,
+  stab_saber_*, the block in each header), not px bladespec (step 5b leaves them): a flat
+  sweep from the side is a circle arc with a high center (30,0 r 37, 126 to 66: a smile
+  across the shins, the near side of the blade's ellipse), from the front a U under the feet
+  (180 to 45), from behind two arcs over the shoulders (the head hides the top: slash 40 to
+  -50, contact -40 to -125). art.sword blocks: sweep 36,35 and 51,35, stab 66,35; the
+  saber's sweep and the others' stab point at their swing / thrust blocks (never shown).

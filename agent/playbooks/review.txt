@@ -20,20 +20,29 @@ the answers in chat.
    (number, what left and right are). Record the chat answers (taste.txt / kb/design.txt),
    stop the server.
 sound: a pane { label, audio: clips/<name>.wav, text: its lufs }, the wavs copied into the
-page dir (zig build listen writes today's ambience, kb/audio.txt). One step, at most two
-clips: both start together and loop at the shorter's length, one heard at a time; f (or a
+page dir (zig build listen writes today's ambience and the voices, kb/audio.txt); a voice
+pane also sets typing: clips/voice_<name>.typing.json, its text types in time with the
+clip (a page's own helpers must not reuse review.js names: clip, steps, show: a redeclared
+const stops review.js, the page stays empty). One step, at most two
+clips: both start together and loop at the shorter's length (two paces: render the faster
+one on in ambience to the slower's length, or the slower loses its end), one heard at a
+time; a file:// screenshot shows the layout only, its clips "could not load"; f (or a
 click on a side) swaps the two gains at one instant (3 ms glide, no click); space play /
 stop. A louder clip wins an a/b by itself: match a pair within 1 lu or say the gap in the
 text. The look line says what to listen for. Check without sound: a scratch copy of the
 page whose AudioContext is an OfflineAudioContext (never a speaker) renders after a key,
-posts what it got to /answer; firefox --headless (no --screenshot), timeout 12 s.
+posts what it got to /answer; headless firefox as below (no --screenshot), timeout 12 s.
 what makes a page judgeable (the user 2026-12-02: "the previews are bad, idk what to look
 at"): per step one "look" line (what to look at, in plain words, before the images);
 motion animated, not image walls; no onion skins, no mixed zoom. A change must be visible
 at 1x: measure the changed pixels first (the palette try, 29 px of 28900: "literally no
 change visible"); show nothing the user can't see. Build the strips with a script from
-the 1x frames (nearest, on grass). Before opening it for the user: firefox --headless
---no-remote --profile /tmp/<dir> --screenshot <png> <url>, and look at the shot. Lanes
+the 1x frames (nearest, on grass). Before opening it for the user:
+MOZ_CRASHREPORTER_DISABLE=1 firefox --headless --no-remote --profile <kept dir> --screenshot
+<png> <url> (#n opens step n), and look at the shot. A fresh empty profile crashes at
+shutdown ("No database found") and its crash dumps and reporter land in the user's
+~/.mozilla/firefox/Crash Reports (the user 2026-12-03: "firefox always crashs"): keep one
+profile dir per lane and the env var always. Lanes
 serve on their own port (review.zig <dir> <port>). Game timing: per question ms (a frame
 at game speed) and hold (the last frame's extra ms; 0 for loops like breathing); a tab's
 cell can be bigger (the dodge crossing the ground at 2.5 px a tick).

@@ -136,9 +136,17 @@ BACK_DOWN = 12000
 BACK_UP = 13000
 THRUST_DOWN = 14000
 THRUST_UP = 15000
+RUN = 16000
+SWEEP = 17000
+SWEEP_DOWN = 18000
+SWEEP_UP = 19000
+STAB = 20000
+STAB_DOWN = 21000
+STAB_UP = 22000
 
 walk_cycle = 48
 step = walk_cycle // 2
+run_frame = 5
 
 
 def walk_pose(t, lead):
@@ -164,6 +172,35 @@ def walk_pose(t, lead):
         },
         cape=(phases["cape"], 0, 0),
         cape_low=(phases["cape"] * 0.6, 0, 0),
+    )
+
+
+# the run (cmu 09_01, kb/mocap.txt): per step stance (low, the free heel kicked up
+# behind), push off (the free knee driving up), flight (high, the legs spread); the trunk
+# leans forward, elbows bent past 90 pump against the legs, the cape flares and lags the bob
+def run_pose(t, lead):
+    other = "R" if lead == "L" else "L"
+    p = [
+        dict(stance=(-4, 24), free=(40, 100), bob=-1.0, arm=12, lean=14, cape=30, low=14),
+        dict(stance=(30, 16), free=(-64, 74), bob=0.0, arm=-50, lean=16, cape=26, low=10),
+        dict(stance=(50, 70), free=(-50, 20), bob=1.5, arm=-60, lean=12, cape=20, low=6),
+    ][t]
+    spread = 10 if lead == "L" else -10
+    return pose(
+        root=("loc", 0, 0, p["bob"]),
+        spine=(p["lean"], 0, 0),
+        **{
+            f"thigh_{lead}": (p["stance"][0], 0, 0),
+            f"shin_{lead}": (p["stance"][1], 0, 0),
+            f"thigh_{other}": (p["free"][0], 0, 0),
+            f"shin_{other}": (p["free"][1], 0, 0),
+            f"upperarm_{lead}": (p["arm"], 0, -spread),
+            f"upperarm_{other}": (-p["arm"], 0, spread),
+            f"forearm_{lead}": (-100, 0, 0),
+            f"forearm_{other}": (-100, 0, 0),
+        },
+        cape=(p["cape"], 0, 0),
+        cape_low=(p["low"], 0, 0),
     )
 
 
@@ -226,6 +263,26 @@ def front_thrust(at, back, stab, pull, blades):
     ], blades)
 
 
+# the saber's stab, a fencer's lunge with the sword side turned `yaw` toward the target:
+# drawn back low in guard (`guard`, the free hand up behind), the front leg far out and
+# the back leg straight with the arm and blade one line (`out`, the free arm flung back),
+# out of the lunge (`pull`), recover
+def lunge(at, yaw, guard, out, pull):
+    return keyed(at, [
+        dict(guard, root=("loc", 0, 2.5, -1.0), spine=(-4, yaw, 0), upperarm_L=(-160, 0, -40),
+             forearm_L=(-60, 0, 0), thigh_R=(-30, 0, 0), shin_R=(30, 0, 0),
+             thigh_L=(24, 0, 0), shin_L=(20, 0, 0), cape=(-6, -0.6 * yaw, 0)),
+        dict(out, root=("loc", 0, -4.0, -2.4), spine=(16, yaw + 10, 0), upperarm_L=(40, 0, -30),
+             forearm_L=(-10, 0, 0), thigh_R=(-70, 0, 0), shin_R=(50, 0, 0), thigh_L=(55, 0, 0),
+             cape=(24, -0.6 * yaw, 0), cape_low=(16, 0, 0)),
+        dict(pull, root=("loc", 0, -1.5, -1.2), spine=(8, yaw + 5, 0), upperarm_L=(30, 0, -60),
+             forearm_L=(-30, 0, 0), thigh_R=(-50, 0, 0), shin_R=(36, 0, 0), thigh_L=(36, 0, 0),
+             shin_L=(8, 0, 0), cape=(12, -0.5 * yaw, 0), cape_low=(8, 0, 0)),
+        dict(spine=(4, 0.4 * yaw, 0), upperarm_R=(-40, 0, 0), forearm_R=(-40, 0, 0),
+             thigh_R=(-12, 0, 0), thigh_L=(8, 0, 0), cape=(6, -8, 0)),
+    ])
+
+
 ACTIONS = {
     "idle": [
         (IDLE, pose()),
@@ -241,6 +298,8 @@ ACTIONS = {
         (WALK + 40, walk_pose(2, "R")),
         (WALK + 48, walk_pose(0, "L")),
     ],
+    "run": [(RUN + run_frame * i, run_pose(i % 3, "L" if i % 6 < 3 else "R"))
+            for i in range(7)],
     # the right hand swing: wind up, slash, follow through, recover
     "swing": [
         (SWING, pose(root=("loc", 0, 0, -0.6), spine=(-6, -16, 8), head=(-4, 10, 0),
@@ -337,6 +396,39 @@ ACTIONS = {
                               dict(spine=(8, 0, 0), upperarm_R=(-80, 0, -20),
                                    forearm_R=(-60, 0, 0)),
                               [(168, 0, 138), (-115, -42, 150), (-93, 0, 150), (18, 0, 6)]),
+    # the second heavy (heavy2): the chop's weight carried into a wide flat sweep; coiled
+    # with the blade low and back on the right, a long stride and the body turned through,
+    # the blade out wide on the left, the cape whipped round
+    "sweep": [
+        (SWEEP, pose(root=("loc", 0, 0.8, -1.2), spine=(12, -35, 4), head=(0, 20, 0),
+                     upperarm_R=(50, 0, 60), forearm_R=(-10, 0, 0), blade=(0, 0, -150),
+                     upperarm_L=(-60, 0, -20), forearm_L=(-30, 0, 0), thigh_R=(30, 0, 0),
+                     shin_R=(20, 0, 0), thigh_L=(-26, 0, 0), shin_L=(30, 0, 0),
+                     cape=(-4, 25, 0))),
+        (SWEEP + 10, pose(root=("loc", 0, -1.0, -1.4), spine=(18, 30, -4), head=(4, -15, 0),
+                          upperarm_R=(-85, 0, 20), forearm_R=(0, 0, 0), blade=(0, 0, -80),
+                          upperarm_L=(30, 0, -10), thigh_L=(-50, 0, 0), shin_L=(30, 0, 0),
+                          thigh_R=(40, 0, 0), shin_R=(16, 0, 0), cape=(16, -20, 0),
+                          cape_low=(12, 0, 0))),
+        (SWEEP + 20, pose(root=("loc", 0.4, -1.0, -1.2), spine=(18, 50, -8), head=(6, -25, 0),
+                          upperarm_R=(-70, 0, -60), forearm_R=(-20, 0, 0), blade=(0, 0, -40),
+                          upperarm_L=(30, 0, -10), thigh_L=(-50, 0, 0), shin_L=(30, 0, 0),
+                          thigh_R=(40, 0, 0), shin_R=(16, 0, 0), cape=(20, -30, 0),
+                          cape_low=(14, 0, 0))),
+        (SWEEP + 30, pose(spine=(6, 20, 0), upperarm_R=(-30, 0, -20), forearm_R=(-30, 0, 0),
+                          thigh_L=(-12, 0, 0), thigh_R=(8, 0, 0), cape=(6, -6, 0))),
+    ],
+    # the saber's stab (light 4, heavy 2): `lunge`; from the front and behind less turned,
+    # the arm out to the side so the blade shows beside the body and head
+    "stab": lunge(STAB, 40, dict(upperarm_R=(40, 0, 0), forearm_R=(-120, 0, 0)),
+                  dict(upperarm_R=(-90, 0, 0)),
+                  dict(upperarm_R=(-80, 0, 0), forearm_R=(-40, 0, 0))),
+    "stab_down": lunge(STAB_DOWN, 20, dict(upperarm_R=(30, 0, 20), forearm_R=(-110, 0, 0)),
+                       dict(upperarm_R=(-80, 0, 10)),
+                       dict(upperarm_R=(-70, 0, 10), forearm_R=(-40, 0, 0))),
+    "stab_up": lunge(STAB_UP, 10, dict(upperarm_R=(30, 0, 30), forearm_R=(-110, 0, 0)),
+                     dict(upperarm_R=(-100, 0, 30)),
+                     dict(upperarm_R=(-80, 0, 30), forearm_R=(-40, 0, 0))),
     # the change begins: hunched, arms out and clawing, the cape flaring
     "hunch": [
         (MORPH, pose()),
@@ -361,8 +453,9 @@ SHOTS = []
 for f in FACINGS:
     SHOTS.append((f"idle_{f}", "idle", f, [IDLE, IDLE + 40], HEAD))
     SHOTS.append((f"walk_{f}", "walk", f, [WALK + 8 * i for i in range(6)], HEAD))
+    SHOTS.append((f"run_{f}", "run", f, [RUN + run_frame * i for i in range(6)], HEAD))
     SHOTS.append((f"hurt_{f}", "hurt", f, [HURT], HEAD))
-    for arc in ("swing", "back", "chop", "thrust"):
+    for arc in ("swing", "back", "chop", "thrust", "sweep", "stab"):
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
         SHOTS.append((f"{arc}_{f}", act, f, [at + 10 * i for i in range(4)], HEAD))

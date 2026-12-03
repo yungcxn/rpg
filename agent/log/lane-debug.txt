@@ -1,0 +1,36 @@
+debug view: F3 overlay of boxes, senses, states, walls and zones (lane debug, from 7626e5a)
+done:
+- src/game/debug.zig: the overlay as screen sprites after the hud and windows (unlit, 1 px,
+  over everything): hurt boxes sky, robot bases lime, what hits now red 2 px (the blade out,
+  a lunge, bolts), a wind up orange (the player's reach box, a robot's box and aim), robot
+  homes and patrol radius purple, spot radius sand while patrolling, give up radius rust
+  once engaged, a pink line to the player in alert and chase, labels (state and timer, hp
+  and poise; the player's mode, move, ticks), the player's parry window snow and safe ticks
+  sand around its body, walls blue, shallow water snow, ledges wine, hazards red, what E
+  reaches peach, two corner lines top right (layer, tick, fps and ms or paused, robots up,
+  particles, the wind at the feet). Layers all, actors, world. Robots read generically
+  (row(i), @tagName): new kinds and states show without edits. kb/debug-view.txt.
+- keys: F3 on and off, shift+F3 the next layer (engine Key: left_shift, right_shift, f3).
+  Not an input.Action: main.zig reads input.debug_key, so the sim, recordings and replays
+  never see it; the controls menu footer shows Debug F3 (a comptime check keeps the footer
+  inside its plate).
+- ctl: debug [on|off|all|actors|world] (control.zig), README tools line, play-test.txt.
+- sheet: line cells on row 2, a 16 px row (cols 64-79) and column (cols 80-95) per color,
+  art.debug_line; runs under 16 px use the particle dots.
+- tests: the toggle; every box 1..40 x 1..40 covers exactly its rim; culling and a full
+  buffer; a 900 tick fight drawn in every layer every tick equals its undrawn twin (whole
+  Game); layers draw only their parts; the corner lines fit the narrowest view.
+- golden debug_view (tests/live/golden.txt end): a robot chasing the player mid swing, all
+  layers. Golden run before the bless: every other image same, every capture same but the
+  asset hash (new cells); controls_menu changed by the footer only.
+why:
+- F3 outside the actions: lane pad changes input.zig and an Action would grow every
+  EnumArray over it; the debug view is not play, so it stays out of the sim and recordings.
+- one field a state (spot while patrolling, give up once engaged): both at once for four
+  robots covered the screen with 150 px circles; the drawn one is the one that decides.
+- screen sprites at the unrounded world - cam: they sit on the world's own art px grid,
+  unlit, after everything; labels at whole px for crisp text.
+- the corner lines say paused instead of fps when ctl paused the game: golden frames read
+  the same run to run.
+- lines as sheet cells (30 cells) over dots alone: a wall rim is one sprite per tile edge
+  instead of 16; boxes over 16 px cost a few sprites.

@@ -28,15 +28,15 @@ pub fn shape_cell(s: Shape, c: C, glow: bool) u32 {
     return if (glow) art.glowing(cl) else cl;
 }
 
-// the wind at a world spot: the gust the grass and crowns sway in (the shaders' own) times
-// the weather's strength (`weather.gusts`); its sign is the way it blows (+ right)
+// the one wind at a world spot (`engine.wind.blow`: what the grass and crowns sway in and
+// the air sounds by) at the weather's strength (`weather.gusts`); + right, mostly west
 pub fn wind_at(tick: u32, at: [2]f32, strength: f32) f32 {
-    return wind.gust(tick, at[0], at[1]) * strength;
+    return wind.blow(tick, at[0], at[1], strength);
 }
 
 // the speed the wind blows light things at there, px a tick (+ right)
 pub fn blown(tick: u32, at: [2]f32, strength: f32) f32 {
-    return (wind_at(tick, at, strength) - breeze * strength) * wind_px;
+    return wind_at(tick, at, strength) * wind_px;
 }
 
 pub const Kind = enum(u8) {
@@ -105,12 +105,9 @@ const min_bounce = 0.4;
 const streak_speed = 1.1;
 const tumble_ticks = 4;
 const sway_rate = 0.09;
-// what the wind blows light things at, px a tick: `wind_px` per unit of the wind less a
-// steady westerly breeze (`breeze` per unit of strength), so they drift west the way the
-// windy spell's leaves fly, faster as a gust leans the grass left, and turn back east only
-// while it leans the grass right (the breeze is the wind that tips a grass top a px)
-const wind_px = 0.4;
-const breeze = 0.45;
+// what the wind blows light things at, px a tick per unit of the wind: a calm day's breeze
+// drifts them slowly west, a gust sweeps them along
+const wind_px = 0.5;
 // a leaf's swing: 1/256 turn a tick (a swing in 64 ticks), and how far its sinking speeds
 // up through the middle and turns to a rise at the ends (a share of `fall`)
 const swing_step = 4;
@@ -736,10 +733,10 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
     try t.expectEqual(@as(u8, @backingInt(C.green)), last.tx % 16);
 }
 
-test "light things ride the wind the grass sways in: a gust leaning it right blows them right" {
+test "light things ride the one wind: west on the breeze, faster in a gust" {
     const t = std.testing;
-    var right: usize = 0;
-    var left: usize = 0;
+    var slow: usize = 0;
+    var swept: usize = 0;
     var tick: u32 = 0;
     while (tick < 3600) : (tick += 7) {
         var p: Pool = .{};
@@ -748,17 +745,16 @@ test "light things ride the wind the grass sways in: a gust leaning it right blo
         p.emit(.speck, at, 10, .{ 0, 0, 0 });
         p.step();
         const want = blown(tick, p.ground(0), 1);
-        if (@abs(want) < 0.1) continue;
-        try t.expectEqual(want > 0, p.vx[0] > 0);
-        right += @intFromBool(want > 0);
-        left += @intFromBool(want < 0);
-        // the wind there leans the grass right whenever it blows them right
-        if (want > 0) try t.expect(wind_at(tick, p.ground(0), 1) > breeze);
+        try t.expectEqual(want, wind_at(tick, p.ground(0), 1) * wind_px);
+        try t.expect(want < 0);
+        if (want < -0.1) try t.expect(p.vx[0] < 0);
+        slow += @intFromBool(want > -0.2);
+        swept += @intFromBool(want < -0.35);
     }
-    // mostly west with the breeze, now and then turned back by a gust
-    try t.expect(left > right and right > 0);
+    // mostly a slow drift, now and then swept along by a gust
+    try t.expect(slow > swept * 3 and swept > 0);
     // a windy spell blows harder
-    try t.expect(@abs(blown(100, .{ 300, 200 }, 2)) != @abs(blown(100, .{ 300, 200 }, 1)));
+    try t.expect(@abs(blown(100, .{ 300, 200 }, 2)) > @abs(blown(100, .{ 300, 200 }, 1)));
 }
 
 test "particles fall, bounce smaller, settle; drops burst into flecks; embers rise" {

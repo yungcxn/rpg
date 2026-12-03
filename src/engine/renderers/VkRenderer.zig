@@ -308,6 +308,9 @@ pub fn key_down(self: *const @This(), key: Renderer.Key) bool {
         .right => c.GLFW_KEY_RIGHT,
         .left_control => c.GLFW_KEY_LEFT_CONTROL,
         .right_control => c.GLFW_KEY_RIGHT_CONTROL,
+        .left_shift => c.GLFW_KEY_LEFT_SHIFT,
+        .right_shift => c.GLFW_KEY_RIGHT_SHIFT,
+        .f3 => c.GLFW_KEY_F3,
         .space => c.GLFW_KEY_SPACE,
         .escape => c.GLFW_KEY_ESCAPE,
         .e => c.GLFW_KEY_E,
@@ -329,6 +332,51 @@ pub fn key_down(self: *const @This(), key: Renderer.Key) bool {
         .u => c.GLFW_KEY_U,
     };
     return c.glfwGetKey(self.base.window, code) == c.GLFW_PRESS;
+}
+
+const pad_buttons = std.enums.EnumArray(Renderer.PadButton, c_int).init(.{
+    .cross = c.GLFW_GAMEPAD_BUTTON_CROSS,
+    .circle = c.GLFW_GAMEPAD_BUTTON_CIRCLE,
+    .square = c.GLFW_GAMEPAD_BUTTON_SQUARE,
+    .triangle = c.GLFW_GAMEPAD_BUTTON_TRIANGLE,
+    .l1 = c.GLFW_GAMEPAD_BUTTON_LEFT_BUMPER,
+    .r1 = c.GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER,
+    .share = c.GLFW_GAMEPAD_BUTTON_BACK,
+    .options = c.GLFW_GAMEPAD_BUTTON_START,
+    .ps = c.GLFW_GAMEPAD_BUTTON_GUIDE,
+    .l3 = c.GLFW_GAMEPAD_BUTTON_LEFT_THUMB,
+    .r3 = c.GLFW_GAMEPAD_BUTTON_RIGHT_THUMB,
+    .dpad_up = c.GLFW_GAMEPAD_BUTTON_DPAD_UP,
+    .dpad_right = c.GLFW_GAMEPAD_BUTTON_DPAD_RIGHT,
+    .dpad_down = c.GLFW_GAMEPAD_BUTTON_DPAD_DOWN,
+    .dpad_left = c.GLFW_GAMEPAD_BUTTON_DPAD_LEFT,
+});
+const pad_axes = std.enums.EnumArray(Renderer.PadAxis, c_int).init(.{
+    .lx = c.GLFW_GAMEPAD_AXIS_LEFT_X,
+    .ly = c.GLFW_GAMEPAD_AXIS_LEFT_Y,
+    .rx = c.GLFW_GAMEPAD_AXIS_RIGHT_X,
+    .ry = c.GLFW_GAMEPAD_AXIS_RIGHT_Y,
+    .l2 = c.GLFW_GAMEPAD_AXIS_LEFT_TRIGGER,
+    .r2 = c.GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER,
+});
+
+// glfw finds pads plugged in or out while polling events; triggers come as -1..1
+pub fn pad(self: *const @This()) ?Renderer.Pad {
+    if (self.base.window == null) return null;
+    var st: c.GLFWgamepadstate = undefined;
+    for (c.GLFW_JOYSTICK_1..c.GLFW_JOYSTICK_LAST + 1) |jid| {
+        if (c.glfwGetGamepadState(@intCast(jid), &st) != c.GLFW_TRUE) continue;
+        var p: Renderer.Pad = .{};
+        for (std.enums.values(Renderer.PadButton)) |b| {
+            p.buttons.setPresent(b, st.buttons[@intCast(pad_buttons.get(b))] == c.GLFW_PRESS);
+        }
+        for (std.enums.values(Renderer.PadAxis)) |a| {
+            const v = st.axes[@intCast(pad_axes.get(a))];
+            p.axes.set(a, if (a == .l2 or a == .r2) (v + 1) / 2 else v);
+        }
+        return p;
+    }
+    return null;
 }
 
 pub fn seconds(self: *const @This()) f64 {

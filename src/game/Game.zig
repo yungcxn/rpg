@@ -6,6 +6,7 @@ const Player = @import("Player.zig");
 const input = @import("input.zig");
 const lighting = @import("lighting.zig");
 const dialogue = @import("dialogue.zig");
+const voice = @import("voice.zig");
 const items = @import("items.zig");
 const sfx = @import("sfx.zig");
 const ambience = @import("ambience.zig");
@@ -80,7 +81,7 @@ pub const Talk = struct {
     // the part typed out so far
     pub fn text(t: Talk) []const u8 {
         const all = t.full_text();
-        return all[0..dialogue.shown(all, t.ticks)];
+        return all[0..dialogue.shown(all, t.ticks, t.speech.pace())];
     }
 
     pub fn done(t: Talk) bool {
@@ -97,15 +98,22 @@ pub const Talk = struct {
         return ui_mod.turn_ticks - t.wait;
     }
 
-    fn step(t: *Talk) void {
-        if (t.wait > 0) t.wait -= 1 else t.ticks +|= 1;
+    // a tick on; the index of the letter its clock typed (markers come with it)
+    fn step(t: *Talk) ?usize {
+        if (t.wait > 0) {
+            t.wait -= 1;
+            return null;
+        }
+        const before = t.text().len;
+        t.ticks +|= 1;
+        return if (t.text().len > before) before else null;
     }
 
     // E: finish typing, else turn the page, else close (returns false when closed)
     fn press(t: *Talk) bool {
         if (!t.done()) {
             t.wait = 0;
-            t.ticks = dialogue.type_ticks(t.full_text());
+            t.ticks = dialogue.type_ticks(t.full_text(), t.speech.pace());
             return true;
         }
         if (t.last_page()) return false;
@@ -240,6 +248,9 @@ calls: ambience.Calls = .{},
 // drawing only: how far the clock is from the last tick to the next (0..1); the loop sets
 // it, so moving things are drawn between ticks on displays faster than 60 hz
 draw_t: f32 = 1,
+// drawing only: the pad was the last device used, the controls menu shows its glyphs (the
+// loop sets it from pad.Reader)
+pad_glyphs: bool = false,
 
 pub fn init(world: *const world_mod.World) Game {
     var solid = world.solid;
@@ -248,7 +259,7 @@ pub fn init(world: *const world_mod.World) Game {
         .world = world,
         .player = .init(world.spawn),
         .solid = solid,
-        .robots = .init(world.robot_homes),
+        .robots = .init(world.robot_homes, world.robot_kinds),
     };
 }
 
@@ -317,13 +328,12 @@ pub fn step(self: *Game, actions: input.Actions) void {
     }
     if (self.talk) |*t| {
         in = .{};
-        const typed = t.text().len;
-        t.step();
-        const now = t.text();
-        // a blip every second letter typed, none for spaces
-        if (now.len > typed and now.len % 2 == 1 and now[now.len - 1] != ' ') {
-            self.sounds.insert(if (now.len % 4 == 1) .talk else .talk_b);
-        }
+        // the speaker's voice on the letter typed this tick (a press types the rest silent)
+        if (t.step()) |i| if (voice.blip(t.speech.speaker, t.full_text(), i)) |b| {
+            self.sounds.insert(b.sound);
+            self.gain.set(b.sound, b.gain);
+            self.pitch.set(b.sound, b.pitch);
+        };
         if (interact) {
             const page = t.page;
             if (!t.press()) self.talk = null;
@@ -456,7 +466,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         const back = facing_angle(self.player.dir) + std.math.pi;
         self.kick(foot, back, 0.6, if (self.player.mode == .run) 2 else 1);
     }
-    self.ambient_particles();
+    const crowns = self.ambient_particles();
     self.hazards();
     const f = self.player.feet();
     const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, world_mod.w - 1));
@@ -472,6 +482,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .weather = self.weather(),
         .at = .{ f[0], f[1] },
         .still = self.player.mode == .idle,
+        .crowns = crowns,
     });
     self.sounds = self.sounds.unionWith(heard.set);
     var it = heard.set.iterator();
@@ -532,7 +543,7 @@ fn strike(self: *Game, box: [4]f32) void {
     }
 }
 
-fn dummy_body(self: *const Game) [4]f32 {
+pub fn dummy_body(self: *const Game) [4]f32 {
     const d = self.world.dummy;
     return .{ d[0] + 3, d[1] + 4, 10, 26 };
 }
@@ -555,14 +566,23 @@ fn hit_dummy(self: *Game, side: i8, damage: u8) void {
 
 // robot i takes `damage` hp and `poise` from a hit coming from `from`: sparks and oil by
 // the hp it takes, `sound` (by what hit it); going down it bursts into scrap with its power
-// down. returns the hp it took
+// down; off a guard it clinks like a rock. returns the hp it took
 fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sound: sfx.Sfx) u8 {
     const m = self.robots.middle(i);
-    const taken = @min(damage, self.robots.hp[i]);
+    const before = self.robots.hp[i];
     const hit = self.robots.hit(i, from, damage, poise);
+    const taken = before - self.robots.hp[i];
+    const foot = m[1] + robot_feet_dy;
+    if (hit == .clink) {
+        // shortcut: the rock's clink stands in for a shell's until the crab sounds land
+        self.spark_off(m, foot, from, 8);
+        self.sounds.insert(.clink);
+        self.pan.set(.clink, sfx.pan_of(m[0] - self.ear()[0]));
+        self.hit_stop = clink_stop_ticks;
+        return 0;
+    }
     const down = hit == .down;
     self.impact_by(taken, down or hit == .broke);
-    const foot = m[1] + robot_feet_dy;
     self.spark_off(m, foot, from, 5 + taken);
     self.fling(.oil, m, foot, from, 2 + @as(usize, taken));
     const snd: sfx.Sfx = if (down) .robot_down else sound;
@@ -912,7 +932,8 @@ fn bush_bits(self: *Game, p: [2]f32) void {
 
 // the world's own small life near the player: sparks off the snapped cable (with its
 // crackle), drips off wet crowns, embers from the lantern after dark, what the air carries
-fn ambient_particles(self: *Game) void {
+// (and the crowns around, for their rustle)
+fn ambient_particles(self: *Game) air.Crowns {
     const me = self.ear();
     const p = &self.parts;
     if (ambience.cable_spark(self.tick)) for (self.world.buzz) |b| {
@@ -936,7 +957,7 @@ fn ambient_particles(self: *Game) void {
         p.emit(.ember, .{ fl.at[0] + p.range(-1, 1), fl.foot }, fl.foot - fl.at[1], v);
     };
     const now: air.Now = .{ .tick = self.tick, .at = me, .hour = h, .weather = self.weather() };
-    air.spawn(p, self.world, now);
+    return air.spawn(p, self.world, now);
 }
 
 fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
@@ -1185,9 +1206,10 @@ fn riposte_target(self: *const Game) ?usize {
     return null;
 }
 
-// the robots move; a lunging one that meets the player costs a full heart (not through a
-// roll's i-frames, a riposte or the blink after a hurt) and stops there. met in the parry
-// window, the lunge is turned aside: the robot stands open for a riposte
+// the robots move; a lunging one that meets the player (its claw reaching on) costs its
+// attack's harm (not through a roll's i-frames, a riposte or the blink after a hurt) and
+// stops there. met in the parry window, a parryable lunge is turned aside: the robot stands
+// open for a riposte
 fn machines(self: *Game) void {
     const me = self.ear();
     for (0..self.robots.n) |i| {
@@ -1201,8 +1223,8 @@ fn machines(self: *Game) void {
             self.pan.set(s, sfx.pan_of(self.robots.middle(i)[0] - me[0]));
         }
         if (!self.robots.lunging(i)) continue;
-        if (!overlap(self.robots.body_of(i), self.player.feet())) continue;
-        if (self.player.parrying()) {
+        if (!overlap(self.robots.strike_box(i), self.player.feet())) continue;
+        if (self.player.parrying() and self.robots.strike(i).parry) {
             const m = self.robots.middle(i);
             self.robots.parried(i, self.ear());
             // a clean parry ends at once: the riposte can follow
@@ -1217,7 +1239,7 @@ fn machines(self: *Game) void {
             continue;
         }
         if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
-        self.hurt(self.robots.row(i).attack.harm, self.robots.middle(i));
+        self.hurt(self.robots.strike(i).harm, self.robots.middle(i));
         self.robots.landed(i);
     }
 }
@@ -1330,6 +1352,43 @@ test "talk to the princess: E opens, finishes the typing, pages on, closes" {
     // facing away: nobody to talk to
     g.player.dir = .left;
     try t.expect(!g.can_talk());
+}
+
+test "talk: a voice blips on the tick its letter types, rests on spaces and pauses" {
+    const t = std.testing;
+    const all = [_]*const dialogue.Speech{
+        &dialogue.princess, &dialogue.signs[0], &dialogue.signs[1],
+        &dialogue.signs[3], &dialogue.signs[5], &dialogue.vending_empty,
+    };
+    for (all) |sp| {
+        var g = Game.init(&world_mod.overworld);
+        g.talk = .{ .speech = sp, .wait = 0 };
+        const every = sp.speaker.on == .letter;
+        var blips: usize = 0;
+        while (!g.talk.?.done()) {
+            const before = g.talk.?.text().len;
+            g.step(.empty);
+            const now = g.talk.?.text();
+            const said = g.sounds.intersectWith(voice.sounds).count();
+            try t.expect(said <= 1);
+            const typed = now.len > before;
+            const letter = typed and std.ascii.isAlphabetic(now[before]);
+            if (said == 1) try t.expect(letter);
+            if (every and letter) try t.expect(said == 1);
+            blips += said;
+        }
+        try t.expect(blips > 0);
+    }
+    // a press types the rest of the page at once and silent
+    var g = Game.init(&world_mod.overworld);
+    g.talk = .{ .speech = &dialogue.signs[0], .wait = 0 };
+    for (0..10) |_| g.step(.empty);
+    g.step(press(.interact));
+    try t.expect(g.talk.?.done());
+    for (0..30) |_| {
+        g.step(.empty);
+        try t.expectEqual(@as(usize, 0), g.sounds.intersectWith(voice.sounds).count());
+    }
 }
 
 test "pick up the lantern: E takes it into the hand, Q puts it away and back" {
@@ -1797,7 +1856,7 @@ test "a robot's lunge costs a full heart; a roll through it costs nothing" {
         }
     }
     try t.expect(hurt_at != null);
-    try t.expectEqual(@as(u8, max_health - grazer.attack.harm), g.health);
+    try t.expectEqual(@as(u8, max_health - grazer.attacks[0].harm), g.health);
     // the lunge stops on the player, who flinches
     try t.expectEqual(robots_mod.State.recover, g.robots.state[0]);
     try t.expect(g.player.flinching());
@@ -1928,8 +1987,76 @@ test "a parry too early is no parry: the lunge lands in its recovery" {
         if (g.health < max_health) break;
         g.step(.empty);
     }
-    try std.testing.expectEqual(@as(u8, max_health - grazer.attack.harm), g.health);
+    try std.testing.expectEqual(@as(u8, max_health - grazer.attacks[0].harm), g.health);
     try std.testing.expect(!g.robots.open(0));
+}
+
+const crab = robots_mod.creatures.get(.crab);
+
+// the first robot's home holds a crab alone; the player just right of it in its clamp's
+// reach, facing it
+fn lone_crab(g: *Game) void {
+    g.robots = .init(g.world.robot_homes[0..1], &.{.crab});
+    const m = g.robots.middle(0);
+    g.player.place(.{ m[0] + 4, m[1] - 26 });
+    g.player.dir = .left;
+}
+
+test "a crab's first snap parried costs nothing, opens it and the second never comes" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    lone_crab(&g);
+    // the snap meets the player on its first tick: the parry goes up as the wind up ends
+    for (0..200) |_| {
+        if (g.robots.state[0] == .windup and g.robots.timer[0] <= 3) break;
+        g.step(.empty);
+    }
+    try t.expectEqual(@as(u8, 0), g.robots.pick[0]);
+    g.step(press(.parry));
+    for (0..10) |_| {
+        if (g.robots.open(0)) break;
+        g.step(.empty);
+    }
+    try t.expect(g.robots.state[0] == .open and g.health == max_health);
+    for (0..robots_mod.open_ticks) |_| {
+        try t.expect(g.robots.state[0] != .again);
+        g.step(.empty);
+    }
+}
+
+test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hurts" {
+    const t = std.testing;
+    var p = Player.init(world_mod.overworld.spawn);
+    p.update(.{ .press = .roll }, &world_mod.overworld.solid);
+    var safe: u32 = 0;
+    for (0..Player.roll_ticks) |_| {
+        safe += @intFromBool(p.invulnerable());
+        p.update(.{}, &world_mod.overworld.solid);
+    }
+    try t.expect(safe > 0 and safe < crab.attacks[0].gap);
+    var g = Game.init(&world_mod.overworld);
+    lone_crab(&g);
+    for (0..200) |_| {
+        if (g.health < max_health) break;
+        g.step(.empty);
+    }
+    try t.expectEqual(@as(u8, max_health - crab.attacks[0].harm), g.health);
+    try t.expectEqual(robots_mod.State.gap, g.robots.state[0]);
+}
+
+test "a crab's chain: the second hit tucks it, a third light clinks off for nothing" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.robots = .init(g.world.robot_homes[0..1], &.{.crab});
+    _ = robot_target(&g, 22);
+    const from = g.ear();
+    try t.expectEqual(@as(u8, 1), g.hit_robot(0, 1, 1, from, .clank));
+    try t.expectEqual(@as(u8, 1), g.hit_robot(0, 1, 1, from, .clank));
+    try t.expectEqual(robots_mod.State.guard, g.robots.state[0]);
+    g.sounds = .empty;
+    try t.expectEqual(@as(u8, 0), g.hit_robot(0, 1, 1, from, .clank));
+    try t.expect(g.sounds.contains(.clink) and !g.sounds.contains(.clank));
+    try t.expectEqual(@as(u8, crab.hp - 2), g.robots.hp[0]);
 }
 
 test "the light chain spends stamina per hit; the heavy key swings heavy" {

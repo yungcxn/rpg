@@ -1,0 +1,42 @@
+lane creatures-a: collie and banger look concepts (m3, kb/enemy-concepts.txt 3.4, 3.5)
+done:
+- agent/blender/collie.py (COLLIE=a|b): A the rough collie (high head, long snout with a sand
+  nudge bar, flap ears, sand ruff, lamp on the brow, a straight whip aerial with a sand
+  knob), B the drover rover (low chassis, wedge head behind a sand bull bar, antenna ears,
+  sand saddle and chest, a beacon lamp on the shoulders, an aerial with a sand flag). Cell
+  48x36, ground 24,30, TILT 0.42. Shots: trot down / up / right (4), nip down / right
+  (crouch, shiver, dart, recover; lamp hot), whistle right (6: rise, up, two blinks).
+- agent/blender/banger.py (BANGER=a|b): A the bottle lying down (a squat pig), B the bottle
+  standing (a cannon on a post); a brass horn on a turntable, a pilot lamp at the breech.
+  Cell 64x48, ground 32,40, TILT 0.35. Shots: walk down / up / right (4), hiss and bang down
+  / right (brace, steam growing, snow lamp swelling; bang with a flash fan, the horn
+  kicking back 2 px; vent), the quarter turn (5, 22.5 degree steps, clockwise from above);
+  effects as their own _fx shots (every body part hidden).
+- agent/tools/raster.zig: a lane block of materials after the armor schemes (collie_coat,
+  collie_patch, aerial, bottle, bottle_band, brass, iron, flash, flash_core, puff,
+  lamp_snow); the armor test's fixed length 32 became at least 32 (other lanes append);
+  a test that the block sits after armor_orchid; the byte equal test unchanged and green.
+- page ~/Documents/rpg-review/2026-12-03-creatures-a (not served): 4 steps (collie A, B,
+  banger A, B), left the grazer, right the concept; each cell the game crop at game scale
+  with the player plus the creature 2x; tabs per facing and the tells at game speed (2
+  ticks a frame); judge strips in judge/ (the creature's 64x48 window). Built by a /tmp
+  script (ImageMagick over px raster and px view); steam and flash laid over the body with
+  their outline made clear.
+- judge (sealed, both orders, ~/Documents/rpg-crew/creatures-a-1, 0.10 usd): collie A over
+  B in both orders; banger a tie (each order took its first side).
+- px grade: trot and walk strips 100 (collie B trot up 80: pillow on the back view), the
+  tells 82-100; the deductions are by design (blink frames barely change, the crouch's
+  volume drift, a turret only moves its horn).
+- kb/creatures.txt: collie and banger art notes (references, materials, what the views
+  taught).
+why:
+- TILT 0.42 for the collie: at 0.25-0.35 a quadruped from the front or back read as an
+  upright figure with a pole; the body 8-10 px across.
+- effects without outline: alttp blasts and flames have none; with the ink outline the
+  steam read as solid balls.
+- cell 48x36: the crouch facing down cut the bull bar at the old cell's bottom (edge not
+  dark in px grade).
+left: the back views (both collies) read weakest (a dark figure with the aerial across);
+  the whistle's blink is 2 px; the banger's flaking paint is plain bands; the subagent's
+  stray contact sheet in main's agent/reference/chrono-trigger/enemies/ (named
+  ChronoTriggerSheet24.gif[0]) waits for the user's yes to remove.

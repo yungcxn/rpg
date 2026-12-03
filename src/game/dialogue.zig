@@ -1,8 +1,10 @@
 // what people and machines say: sentences with markup (*bold*, _cursive_, text.zig),
 // wrapped at compile time by px width into pages of up to `rows` rows (rows split by
-// '\n', pages by `page_break`), and how fast they type.
+// '\n', pages by `page_break`), and how fast they type: each speaker at its own pace
+// (voice.zig).
 const std = @import("std");
 const text = @import("text.zig");
+const voice = @import("voice.zig");
 
 // px of a text row, rows of a page
 pub const width = 190;
@@ -14,61 +16,67 @@ pub const Voice = enum { person, machine };
 pub const Speech = struct {
     who: []const u8,
     voice: Voice,
+    speaker: *const voice.Row,
     pages: []const []const u8,
+
+    pub fn pace(s: Speech) Pace {
+        return s.speaker.pace;
+    }
 };
 
-pub const princess = speech("Princess", .person, .{"Hey, how are _you_?"});
+pub const princess = speech("Princess", .person, &voice.person, .{"Hey, how are _you_?"});
 
 // signs and machines, by the index a world thing carries
 pub const signs = [_]Speech{
-    speech("Sign", .machine, .{
+    speech("Sign", .machine, &voice.sign, .{
         "*East:* the old road and the pond. *West:* wrecks from the old days.",
     }),
-    speech("Sign", .machine, .{
+    speech("Sign", .machine, &voice.sign, .{
         "*Danger!* Live cable. The power came back, the linemen did _not._",
     }),
-    speech("Sign", .machine, .{"The thorns guard what the farmer hid. _Mind your step._"}),
-    speech("Dish", .machine, .{
+    speech("Sign", .machine, &voice.sign, .{
+        "The thorns guard what the farmer hid. _Mind your step._",
+    }),
+    speech("Dish", .machine, &voice.dish, .{
         "A dish fell from the sky long ago. At night it still listens to _something_ up there.",
     }),
-    speech("Door", .machine, .{"Locked. A note: _Gone to the city. Feed the crows._"}),
-    speech("Well", .machine, .{"Cool water. You feel better."}),
+    speech("Door", .machine, &voice.sign, .{"Locked. A note: _Gone to the city. Feed the crows._"}),
+    speech("Well", .machine, &voice.sign, .{"Cool water. You feel better."}),
 };
-pub const vending_empty = speech("Machine", .machine, .{"*Clunk...* sold out."});
+pub const vending_empty = speech("Machine", .machine, &voice.machine, .{"*Clunk...* sold out."});
 
-// letters type one every `letter_ticks`, a comma holds `comma_ticks` more, an end of a
-// sentence `stop_ticks` more; markers show with the char before them
-pub const letter_ticks = 2;
-pub const comma_ticks = 6;
-pub const stop_ticks = 12;
+// letters type one every `pace.letter` ticks, a comma holds `pace.comma` more, an end of a
+// sentence `pace.stop` more; markers show with the char before them
+pub const Pace = voice.Pace;
+pub const letter_ticks = (Pace{}).letter;
 
-pub fn cost(ch: u8) u16 {
-    return if (text.marker(ch) != null) 0 else letter_ticks;
+pub fn cost(ch: u8, p: Pace) u16 {
+    return if (text.marker(ch) != null) 0 else p.letter;
 }
 
-pub fn pause(ch: u8) u16 {
+pub fn pause(ch: u8, p: Pace) u16 {
     return switch (ch) {
-        ',' => comma_ticks,
-        '.', '!', '?' => stop_ticks,
+        ',' => p.comma,
+        '.', '!', '?' => p.stop,
         else => 0,
     };
 }
 
 // chars of `page` shown `ticks` after it began typing
-pub fn shown(page: []const u8, ticks: u32) usize {
+pub fn shown(page: []const u8, ticks: u32, p: Pace) usize {
     var t: u32 = 0;
     for (page, 0..) |ch, i| {
-        t += cost(ch);
+        t += cost(ch, p);
         if (t > ticks) return i;
-        t += pause(ch);
+        t += pause(ch, p);
     }
     return page.len;
 }
 
 // ticks until the whole page shows
-pub fn type_ticks(page: []const u8) u16 {
+pub fn type_ticks(page: []const u8, p: Pace) u16 {
     var t: u16 = 0;
-    for (page, 0..) |ch, i| t += cost(ch) + if (i + 1 < page.len) pause(ch) else 0;
+    for (page, 0..) |ch, i| t += cost(ch, p) + if (i + 1 < page.len) pause(ch, p) else 0;
     return t;
 }
 
@@ -100,7 +108,12 @@ pub const Rows = struct {
 };
 
 // each string starts a new page and runs over as many pages as it needs
-fn speech(comptime who: []const u8, voice: Voice, comptime said: anytype) Speech {
+fn speech(
+    comptime who: []const u8,
+    ink: Voice,
+    speaker: *const voice.Row,
+    comptime said: anytype,
+) Speech {
     @setEvalBranchQuota(1_000_000);
     text.check(who);
     var out: []const []const u8 = &.{};
@@ -108,7 +121,7 @@ fn speech(comptime who: []const u8, voice: Voice, comptime said: anytype) Speech
         text.check(t);
         out = out ++ wrap(t);
     }
-    return .{ .who = who, .voice = voice, .pages = out };
+    return .{ .who = who, .voice = ink, .speaker = speaker, .pages = out };
 }
 
 fn wrap(comptime t: []const u8) []const []const u8 {
@@ -167,18 +180,29 @@ test "wrap: rows fit the width, words stay whole and in order, pages hold three 
 }
 
 test "typing: two ticks a letter, pauses after commas and sentence ends" {
+    const p: Pace = .{};
     const page = "Hi, a.b";
-    try std.testing.expectEqual(@as(usize, 0), shown(page, 1));
-    try std.testing.expectEqual(@as(usize, 1), shown(page, 2));
+    try std.testing.expectEqual(@as(usize, 0), shown(page, 1, p));
+    try std.testing.expectEqual(@as(usize, 1), shown(page, 2, p));
     // the comma shows at 6, then holds 6 more
-    try std.testing.expectEqual(@as(usize, 3), shown(page, 6));
-    try std.testing.expectEqual(@as(usize, 3), shown(page, 13));
-    try std.testing.expectEqual(@as(usize, 4), shown(page, 14));
+    try std.testing.expectEqual(@as(usize, 3), shown(page, 6, p));
+    try std.testing.expectEqual(@as(usize, 3), shown(page, 13, p));
+    try std.testing.expectEqual(@as(usize, 4), shown(page, 14, p));
     // "a" at 16, "." at 18, then the stop: "b" at 32
-    try std.testing.expectEqual(@as(usize, 6), shown(page, 31));
-    try std.testing.expectEqual(page.len, shown(page, 32));
-    try std.testing.expectEqual(@as(u16, 32), type_ticks(page));
+    try std.testing.expectEqual(@as(usize, 6), shown(page, 31, p));
+    try std.testing.expectEqual(page.len, shown(page, 32, p));
+    try std.testing.expectEqual(@as(u16, 32), type_ticks(page, p));
     // markers take no time: they show with the char before them
-    try std.testing.expectEqual(@as(usize, 2), shown("a*b*", 2));
-    try std.testing.expectEqual(@as(usize, 4), shown("a*b*", 4));
+    try std.testing.expectEqual(@as(usize, 2), shown("a*b*", 2, p));
+    try std.testing.expectEqual(@as(usize, 4), shown("a*b*", 4, p));
+}
+
+test "typing: each speaker at its own pace, a machine faster than the princess" {
+    const page = "Hi, a.b";
+    const slow: Pace = .{ .letter = 3, .comma = 9, .stop = 18 };
+    try std.testing.expectEqual(@as(usize, 1), shown(page, 3, slow));
+    try std.testing.expectEqual(@as(u16, 7 * 3 + 9 + 18), type_ticks(page, slow));
+    const fast = vending_empty.pace();
+    try std.testing.expect(fast.letter < princess.pace().letter);
+    try std.testing.expect(type_ticks(page, fast) < type_ticks(page, princess.pace()));
 }

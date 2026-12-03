@@ -105,6 +105,36 @@ play:
   respawns at the start; apples and soda heal, the well heals fully.
 - inventory: key items in a bitset + the held one, consumables in a small stacking bag.
 
+pad (the user 2026-12-03: "ps4/5 controller support ... use a setup that is most intuitive
+from other games"; the layout delegated to the agent: the dark souls / elden ring playstation
+layout where an action has a souls equivalent, else the most common action game slot;
+src/game/pad.zig, facts kb/pad.txt). The agent's pick, one line of why each:
+- left stick walks (8 ways): every action game; the d-pad moves only in the bag and menu.
+- R1 attack (held: charges): the souls light attack.
+- R2 heavy: the souls heavy attack.
+- L1 parry: ours is a timed parry with no guard, which is sekiro's deflect (L1) and lies of
+  p's perfect guard; souls parries on L2 only because its L1 guards.
+- L2 spell: elden ring's skill slot, the special that costs FP as our spell costs mana.
+- circle tap rolls (on release), circle held runs: souls dodge and dash on one button, the
+  roll on release since demon's souls. Run after 20 ticks (1/3 s): souls publishes no
+  number, one elden ring player counted just over 0.5 s; 1/3 s still lets a slow tap
+  (taps last 0.1-0.2 s) roll and starts the run sooner. The taste test (ask.txt) decides.
+- cross interacts and confirms (talk, pick up, use in the bag): dark souls' event action
+  (elden ring jumps on cross; we have no jump).
+- circle backs out of the bag and the controls menu: every playstation and souls menu.
+- square and d-pad down: the next key item in hand. souls uses an item on square and cycles
+  them on d-pad down; ours only cycles, so both.
+- d-pad right: the next weapon, the souls right hand swap.
+- triangle: werewolf and back. no souls equivalent; triangle is souls' stance change (the
+  two hand toggle) and the morph is a change of stance; a face button for a fight move.
+- options: the controls menu (the pause menu slot of every playstation game); square quits
+  there, in Q's place.
+- share (create): the bag. the touchpad would be the playstation inventory slot, but it is
+  no glfw gamepad button; share is the select slot action games open inventories with.
+- unbound: right stick (no camera), L3, R3, PS. no rumble: glfw has none.
+- the controls menu shows playstation glyphs when the pad was the last device used (the
+  newest press decides), keycaps otherwise.
+
 challenges and open questions (agent):
 
 - weapons at 16x32: soulslike combat lives on readable telegraphs (wind ups, recovery
@@ -306,3 +336,46 @@ werewolf mode (the user, 2026-11-29):
 - next sprites (the user 2026-12-03, asked in chat, agent pick): m3 creatures first (crab B,
   then the mower bull and herd, then the pond pike), before the run strip, the vampire form
   and ruins props.
+- m6 world decisions (the user 2026-12-03, asked in chat on kb/world-plan.txt):
+  house art: "whats best for you to do the highest quality fitting sprite tiles": agent
+  pick B, a 3d kit (walls, roofs, eaves, doors, windows, chimneys, porches, old world tech
+  parts) assembled per house in blender, rendered whole in the player's camera and cut into
+  tiles, through the plateau stamp path (shadows and light at height, normals and
+  elevation from the render); D (the user's own pixels as textures on the parts) shown
+  beside plain B on the concept page; why: hard surfaces suit the raster, cyborg A and crab
+  B passed as 3d renders while agent props drawn on grids failed (taste.txt 2026-11-28).
+  house scale: "house scale should be realistic": modelled in real meters beside the
+  player's rig in the same camera (the player ~1.75 m: doors ~2 m, a storey ~2.7 m,
+  cottages ~8 x 6 m); walking behind was not picked: agent default solid (snes style,
+  the plateau path), a roof fade only if the user asks.
+  ground and roads: tiles + noise + decals (more ground kinds, autotile edges from the
+  user's path and sand, noise edges between grass kinds, tufts in 3-4 sizes off the grid,
+  decals on edges; the old road 4 tiles of broken asphalt with gravel shoulders, tracks 2,
+  footpaths 1-1.5; cloud shadows with a dithered rim).
+  flora: the user's tree, sunflower and flower pieces extended first (recombined, whole
+  ramp variants), flower fields from their flower heads, then new 3d tree species beside
+  them; tall plants (wheat, reeds, foxgloves): walk through, legs hidden (alttp tall grass),
+  the stalks sway apart.
+- m6 houses (the user 2026-12-03 on review 2026-12-03-house: "all houses are extremely
+  cool, but the lesser pixels is i guess better"; the agent's view taken with "yes"): plain
+  renders (B); the user's pixels (D) only where their world already has that texture (b's
+  fieldstone and chimneys with the user's cliff). A kit: c the old world farmhouse at the
+  edge, b the slate cottage for the village, a only after its thatch is reworked (a calmer,
+  darker straw; plain a read as an orange mass with rays). Real meters stay.
+- m3 / m6 enemies (the user 2026-12-03, asked in chat on kb/enemy-concepts.txt): build kite
+  and reel, pigeonhole, collie, banger; of the other four "everything you deem fitting for
+  immersion": agent pick murmuration (dusk life), lamp heron (a prop of the road come
+  alive), burning glass (sun and shade; its burn test must match the drawn shade pixel for
+  pixel); lyre left out (a mechanic, not a creature living its own life). The collie leads
+  the grazer herd; the mower bull is reworked as a mower that strips the field's cover
+  during the fight. Creatures may appear only at their hour or in their weather, each with a
+  calm or sleeping form at other times; area attacks hurt machines too (agent pick, banger).
+  Order: crab, collie with the herd step, banger, kite and reel, pigeonhole (with m6
+  props), murmuration (with m4 dusk), lamp heron, burning glass; the pike as drafted or with
+  the shadow strike twist (kb/enemy-concepts.txt), shown on its concept page.
+- crab in game (the user 2026-12-03: "den rest antworte was du am besten findest", the
+  agent's picks): the crabs stay in the grass east of the pond (a sand bank waits for the
+  m6 world pass); a crab still chipped from an earlier hit tucks on the first hit of the
+  next punish (it turtles when worn: let the bar refill or hit it from behind). Looks
+  picked 2026-12-03: collie B (drover rover), banger B (the upright bottle); the user:
+  "we can even get more creative here with more mobs" (a concept round follows)

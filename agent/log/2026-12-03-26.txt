@@ -1,0 +1,51 @@
+one wind with gusts, leaf rustle grains (lane wind, relaunched from 331b0e5)
+done:
+- brief ~/Documents/rpg-lane-archive/briefs-2026-12-03/wind.txt, kb/ambience-plan.txt step
+  2 and the rest of step 3. The stopped run's diff (worktree ad9a35fea0199bb5a) read and
+  reused where right: the gust model, rustle.zig, the driven beds, air.Crowns, the Game.zig
+  hook; changed: breeze knots 6 s -> 20 s (0.06-0.32), wording (the wind blows west),
+  float literals in the shader clamps, the air and cliff driven by the root of the blow,
+  rustle level 200 -> 130 and full rate at blow 1.5, trunk creaks recalibrated, line caps.
+- src/engine/renderers/vk/spirv/wind.zig: gust() = breeze knots plus hashed gust events
+  (0.5-2 s rise, 2-6 s fall, irregular, bands of rows rolling west at 40 px a s), blow() =
+  gust x weather strength. Tests: autocorrelation < 0.5 at 2-60 s lags (worst 0.33), calm
+  8 % leaning and 2-6 gusts a minute, windy > 40 %, rolls west, always west, no flicker.
+- src/engine/audio/bed.zig: driven specs (swell follows the drive byte, 80 ms glide;
+  silent driven beds skipped), the flutter cos skipped at flutter 0. Mixer: Bed .rustle,
+  the drive byte reaches noise beds. bed.max 13.
+- src/engine/audio/rustle.zig (new): integer poisson grains 5-30 ms, q15 svf band 2.5-6
+  khz, 6 at once, rate eases down 0.26 s after a spike. Tests: silent without drive, rate
+  and poisson gaps, a spike swells then dies, click free and bounded at the band's top.
+- src/game/ambience.zig: beds air (driven, sweep), whistle (new), rustle (new, replaces the
+  leaves noise bed), cliff (driven); trunk creaks above blow 0.25 at up to 9 a minute;
+  Where.crowns. Tests: the wind's beds follow the wind, whistle only over 0.9 and more
+  when windy, rustle only near crowns, never under 0.25, swelling on the tick leaves shed
+  (lone tree and west rim, calm and windy), a gusty forest minute never repeats, clicks 0.
+- src/game/air.zig: spawn returns Crowns (heard, side, tipped); tips = the crown top leans
+  a px further (0.45, 0.9). particles.zig: wind_at routes to engine.wind.blow, blown =
+  wind_at x 0.5. Game.zig: 4 lines (ambient_particles returns the crowns, Where.crowns).
+  main.zig: the shaders get weather.State.gusts().
+- tests/root.zig: clear places within 5 lu (8 listen clips, 3.4 lu apart). tests/listen:
+  field_calm, field_gusty, forest_windy (60 s each).
+- goldens: 13 text files, sound and loudness lines only (traces identical); 25 images
+  reblessed after looking (1 px sway leans and particle positions), captures restored to
+  HEAD for the main session's recapture.
+- tests/live/weather.txt: the windy probe expects diff > 0.15 (0.29 at its paused tick on
+  the one wind; it was > 0.6 on the old wind's 1.26).
+- lufs today -> new: kb/audio.txt one wind (all pairs within 0.6 lu, clear spread 3.4).
+- page ~/Documents/rpg-review/2026-12-03-wind (not served): 7 sound steps today | new and
+  the sway step (calm and windy tabs); checked offline (OfflineAudioContext per step,
+  both sides heard, the flip without a jump, strips 27000x180 loaded).
+why:
+- the old 6 s breeze knots wobbled on the gusts' own time scale; 20 s reads as a drift and
+  keeps the autocorrelation at 0.33.
+- linear drive put the calm floor 6 db and windy lulls 8 db under today's; the root keeps
+  the calm floor where the user liked it and a windy spell windy.
+- rustle level 200 put single grains at -13 dbfs, over the birds.
+- creaks: blow 0.55 on the new wind gave a tenth of today's creaks on calm days; from 0.25
+  (where the leaves start) at 9 a minute they average 0.7 a minute calm and 3 windy
+  (today 0.8 and 2.6). The clips hold fewer (their minutes are lulls): said on the page.
+- leaves fall less (6 a minute under the lone tree calm, 25 windy; the old toggling wind
+  gave 26 and 82): only gusts tip crowns now. Left to the user (page, ask.txt).
+- no integer svf for the beds: the float svf costs a few ops a sample, debug mix_us stayed
+  40-75 a tick; not earned.

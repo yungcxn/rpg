@@ -101,8 +101,6 @@ fn pitch_margin(part: []const i16, hz: f64) f64 {
 test "held notes play at their pitch: goertzel power beats a semitone either side" {
     const Note = struct { s: Sfx, from: f32, to: f32, hz: f32 };
     const notes = [_]Note{
-        .{ .s = .talk, .from = 0, .to = 0.03, .hz = 740 },
-        .{ .s = .talk_b, .from = 0, .to = 0.03, .hz = 830 },
         .{ .s = .pickup, .from = 0.06, .to = 0.3, .hz = c6 * 1.335 },
         .{ .s = .bag_open, .from = 0, .to = 0.04, .hz = a5 },
         .{ .s = .bag_open, .from = 0.04, .to = 0.11, .hz = e6 },
@@ -115,14 +113,13 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
         .{ .s = .robot_beep, .from = 0.08, .to = 0.15, .hz = 2100 },
         .{ .s = .drip, .from = 0.03, .to = 0.05, .hz = 3000 },
     };
-    // the shortest note (talk, 30 ms) measures 18
+    // the shortest note (drip, 20 ms) still clears it
     const least = 8;
     for (notes) |n| {
         const from: usize = @intFromFloat(n.from * synth.rate);
         const to: usize = @intFromFloat(n.to * synth.rate);
         try std.testing.expect(pitch_margin(samples.get(n.s)[from..to], n.hz) > least);
     }
-    try std.testing.expect(pitch_margin(samples.get(.talk), 830) < 1);
 }
 
 test "every sound is click free by the meter, its tail into silence too" {

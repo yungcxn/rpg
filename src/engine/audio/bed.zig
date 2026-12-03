@@ -1,14 +1,16 @@
-// a bed: a steady sound made live from noise, so it never loops (wind, leaves, water, rain,
-// an insect chorus). each side gets its own noise for width, a state variable filter
-// shapes it (band or low pass), the level wanders in slow random swells and can flutter;
-// the filter can follow the swell (a moaning wind). gain and pan glide to their targets.
+// a bed: a steady sound made live from noise, so it never loops (wind, water, rain, an
+// insect chorus). each side gets its own noise for width, a state variable filter shapes
+// it (band or low pass), the level wanders in slow random swells (or, driven, follows the
+// drive byte: the wind) and can flutter; the filter can follow the swell (a moaning wind).
+// gain and pan glide to their targets.
 const std = @import("std");
 const synth = @import("synth");
 
-pub const max = 12;
+pub const max = 13;
 const channels = 2;
-// seconds a gain change takes to settle most of the way
+// seconds a gain change takes to settle most of the way, a driven swell
 const glide_s = 0.5;
+const drive_glide_s = 0.08;
 const top_hz = 0.45 * synth.rate;
 
 pub const Spec = struct {
@@ -21,6 +23,8 @@ pub const Spec = struct {
     swell: f32 = 0.5,
     // the filter follows the swell by up to this share of `freq`
     sweep: f32 = 0,
+    // the swell follows the drive byte (0..255) instead of wandering
+    driven: bool = false,
     // fast tremolo in hz and depth (0..1); the sides flutter out of step
     flutter_hz: f32 = 0,
     flutter: f32 = 0,
@@ -58,9 +62,9 @@ pub const State = struct {
         return st.noise() * 0.5 + 0.5;
     }
 
-    // adds this bed to `out` (left, right pairs), heading for `gain` (0..1) and `pan`
-    // (-1 left, 1 right)
-    pub fn add(st: *State, spec: Spec, out: []f32, gain: f32, pan: f32) void {
+    // adds this bed to `out` (left, right pairs), heading for `gain` (0..1), `pan` (-1 left,
+    // 1 right) and, driven, the swell `drive` (0..255)
+    pub fn add(st: *State, spec: Spec, out: []f32, gain: f32, pan: f32, drive: u8) void {
         const n = out.len / channels;
         const nf: f32 = @floatFromInt(n);
         const k = 1 - @exp(-nf / (glide_s * synth.rate));
@@ -68,16 +72,24 @@ pub const State = struct {
         st.gain += (gain - g0) * k;
         st.pan += (pan - st.pan) * k;
         if (g0 < 1e-4 and st.gain < 1e-4) return;
-        if (st.swell_left == 0) {
-            st.swell_to = st.unit();
-            const hold = (0.5 + st.unit()) * synth.rate / @max(spec.swell_hz, 0.01);
-            st.swell_left = @intFromFloat(hold);
-        }
         const s0 = st.swell_at;
-        const step = @min(n, st.swell_left);
-        st.swell_at += (st.swell_to - s0) * @as(f32, @floatFromInt(step)) /
-            @as(f32, @floatFromInt(st.swell_left));
-        st.swell_left -= step;
+        if (spec.driven) {
+            const to = @as(f32, @floatFromInt(drive)) / 255;
+            st.swell_at += (to - s0) * (1 - @exp(-nf / (drive_glide_s * synth.rate)));
+        } else {
+            if (st.swell_left == 0) {
+                st.swell_to = st.unit();
+                const hold = (0.5 + st.unit()) * synth.rate / @max(spec.swell_hz, 0.01);
+                st.swell_left = @intFromFloat(hold);
+            }
+            const step = @min(n, st.swell_left);
+            st.swell_at += (st.swell_to - s0) * @as(f32, @floatFromInt(step)) /
+                @as(f32, @floatFromInt(st.swell_left));
+            st.swell_left -= step;
+        }
+        // a driven bed at the bottom of a full swell (a whistle in still air) is silent
+        const quiet = 1 - spec.swell * (1 - @max(s0, st.swell_at));
+        if (spec.driven and quiet * @max(g0, st.gain) < 1e-4) return;
         const bend = 1 + spec.sweep * (st.swell_at - 0.5) * 2;
         const fc = std.math.clamp(spec.freq * bend, 10, top_hz);
         const g = @tan(std.math.pi * fc / synth.rate);
@@ -104,9 +116,11 @@ pub const State = struct {
                 st.ic1[c] = 2 * v1 - st.ic1[c];
                 st.ic2[c] = 2 * v2 - st.ic2[c];
                 const shaped = if (spec.low) v2 else v1 * damp;
-                const off: f32 = @floatFromInt(c);
-                const wave = @cos((st.phase + off * 0.37) * std.math.tau);
-                const flutter = 1 - spec.flutter * (0.5 - 0.5 * wave);
+                const flutter = if (spec.flutter == 0) 1 else blk: {
+                    const off: f32 = @floatFromInt(c);
+                    const wave = @cos((st.phase + off * 0.37) * std.math.tau);
+                    break :blk 1 - spec.flutter * (0.5 - 0.5 * wave);
+                };
                 out[i * channels + c] += shaped * amp * flutter * sides[c] * 32767;
             }
         }
@@ -124,11 +138,11 @@ test "silent at gain 0, sounds once the gain glides up, bounded" {
     var st: State = .init(1);
     const spec: Spec = .{ .freq = 1000, .level = 0.5 };
     var out: [256 * channels]f32 = @splat(0);
-    st.add(spec, &out, 0, 0);
+    st.add(spec, &out, 0, 0, 0);
     try t.expectEqual(@as(f32, 0), peak(&out, 0));
     for (0..200) |_| {
         @memset(&out, 0);
-        st.add(spec, &out, 1, 0);
+        st.add(spec, &out, 1, 0, 0);
     }
     try t.expect(peak(&out, 0) > 500);
     try t.expect(peak(&out, 0) < 32767);
@@ -140,13 +154,13 @@ test "width: narrow is the same on both sides, wide is not; a hard pan silences 
     var narrow: State = .init(2);
     for (0..100) |_| {
         @memset(&out, 0);
-        narrow.add(.{ .freq = 800, .level = 0.5, .width = 0 }, &out, 1, 0);
+        narrow.add(.{ .freq = 800, .level = 0.5, .width = 0 }, &out, 1, 0, 0);
     }
     for (0..256) |i| try t.expectApproxEqAbs(out[2 * i], out[2 * i + 1], 1e-2);
     var wide: State = .init(3);
     for (0..1000) |_| {
         @memset(&out, 0);
-        wide.add(.{ .freq = 800, .level = 0.5 }, &out, 1, -1);
+        wide.add(.{ .freq = 800, .level = 0.5 }, &out, 1, -1, 0);
     }
     try t.expect(peak(&out, 0) > 500);
     try t.expect(peak(&out, 1) < 1);
@@ -157,7 +171,29 @@ test "stable near the top of the band at high resonance" {
     var out: [256 * channels]f32 = undefined;
     for (0..400) |_| {
         @memset(&out, 0);
-        st.add(.{ .freq = 15000, .q = 12, .sweep = 1, .swell_hz = 5, .level = 1 }, &out, 1, 0);
+        const spec: Spec = .{ .freq = 15000, .q = 12, .sweep = 1, .swell_hz = 5, .level = 1 };
+        st.add(spec, &out, 1, 0, 0);
     }
     try std.testing.expect(std.math.isFinite(peak(&out, 0)) and peak(&out, 0) < 4 * 32767);
+}
+
+fn rms(st: *State, spec: Spec, drive: u8, blocks: u32) f32 {
+    var out: [256 * channels]f32 = undefined;
+    var sum: f32 = 0;
+    for (0..blocks) |_| {
+        @memset(&out, 0);
+        st.add(spec, &out, 1, 0, drive);
+        for (out) |s| sum += s * s;
+    }
+    return @sqrt(sum / @as(f32, @floatFromInt(blocks * out.len)));
+}
+
+test "a driven bed follows its drive, not its own wander: quiet still air, loud gusts" {
+    const spec: Spec = .{ .freq = 400, .low = true, .swell = 0.9, .driven = true, .level = 0.4 };
+    var st: State = .init(5);
+    _ = rms(&st, spec, 0, 250);
+    const still = rms(&st, spec, 0, 250);
+    _ = rms(&st, spec, 255, 50);
+    const gust = rms(&st, spec, 255, 250);
+    try std.testing.expect(gust > 6 * still and still > 0);
 }

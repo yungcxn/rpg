@@ -233,12 +233,13 @@ pub const Strip = struct {
 };
 pub const Strips = std.enums.EnumArray(Dir, Strip);
 // the player's blade arcs: a move's motion shows one (Player.poses), its body strips and blades
-pub const Arc = enum { swing, back, chop, thrust };
+pub const Arc = enum { swing, back, chop, thrust, sweep, stab };
 
 // a form's strips per facing (`swing`: its plain strike; Player.poses has the motions)
 pub const Look = struct {
     idle: Strips,
     move: Strips,
+    run: Strips,
     roll: Strips,
     swing: Strips,
     hurt: Strips,
@@ -248,7 +249,7 @@ pub const Look = struct {
 pub const player = struct {
     // 3d bodies with the drawn heads pasted on (agent/blender/player.py, rendered by `px
     // rasterize` from agent/art/player/sheet.txt); every facing has its own frames. strips
-    // with poses past the 16 px cell sit in 48 px cells (`wide`, rows 15-18), the body in
+    // with poses past the 16 px cell sit in 48 px cells (`wide`, rows 11-18), the body in
     // the middle tile: the sprite spreads to both sides of the feet (Player.body)
     pub const idle = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 57, .ty = 0, .frames = 2 },
@@ -261,6 +262,13 @@ pub const player = struct {
         .up = .{ .tx = 39, .ty = 0, .frames = 6 },
         .right = .{ .tx = 45, .ty = 0, .frames = 6 },
         .left = .{ .tx = 51, .ty = 0, .frames = 6 },
+    });
+    // the run (cmu 09_01): per step stance, push off, flight; leaning, the cape flaring
+    pub const run = std.enums.EnumArray(Dir, Strip).init(.{
+        .down = wide(10, 11, 6),
+        .up = wide(28, 11, 6),
+        .right = wide(46, 11, 6),
+        .left = wide(64, 11, 6),
     });
     // a sword swing: wind up (crouch, arm back), slash (stride, arm out, the cape trailing),
     // follow through (arm low across), recover
@@ -292,8 +300,9 @@ pub const player = struct {
         .right = .{ .tx = 18, .ty = 39, .frames = 9 },
         .left = .{ .tx = 18, .ty = 39, .frames = 9, .flip = true },
     });
-    // the other attack arcs, 4 frames like the swing (row 4, wide ones row 17): a backhand
-    // rising across, an overhead chop with a stride, a lunging thrust
+    // the other attack arcs, 4 frames like the swing (row 4, wide ones rows 13 and 17): a
+    // backhand rising across, an overhead chop with a stride, a lunging thrust, the second
+    // heavy's wide flat sweep, the saber's fencing stab
     pub const arcs = std.enums.EnumArray(Arc, Strips).init(.{
         .swing = swing,
         .back = .init(.{
@@ -314,6 +323,18 @@ pub const player = struct {
             .right = wide(60, 17, 4),
             .left = wide(72, 17, 4),
         }),
+        .sweep = .init(.{
+            .down = wide(8, 13, 4),
+            .up = wide(20, 13, 4),
+            .right = wide(32, 13, 4),
+            .left = wide(44, 13, 4),
+        }),
+        .stab = .init(.{
+            .down = wide(56, 13, 4),
+            .up = wide(68, 13, 4),
+            .right = wide(80, 13, 4),
+            .left = wide(92, 13, 4),
+        }),
     });
 
     fn row4(tx: u8) Strip {
@@ -327,6 +348,7 @@ pub const player = struct {
     pub const look: Look = .{
         .idle = idle,
         .move = move,
+        .run = run,
         .roll = roll,
         .swing = swing,
         .hurt = hurt,
@@ -362,6 +384,7 @@ pub const wolf = struct {
     pub const look: Look = .{
         .idle = body(0, 2),
         .move = body(4, 4),
+        .run = body(4, 4),
         .swing = body(12, 4),
         .roll = body(24, dash_frames),
         .hurt = body(28, 1),
@@ -391,8 +414,8 @@ pub const heart_full = cell(0, 22);
 pub const heart_half = cell(1, 22);
 pub const heart_empty = cell(2, 22);
 
-// the one font (agent/art/ui/font_b.txt, baked by `px font`): mixed case, cap 6, x-height
-// 4, descenders 2, one cell per glyph at the cell's top left, a row per face: plain, bold
+// the one font (agent/art/ui/font_b.txt, baked by `px font`): mixed case, cap 7, x-height
+// 5, descenders 2, one cell per glyph at the cell's top left, a row per face: plain, bold
 // (agent/art/ui/font_b_bold.txt redraws the glyphs whose counters closed) and cursive
 // (sheared, drawn `cursive_lead` px left of the pen) in snow with an ink shadow, gild
 // (bold in sand) and dark (navy, no shadow, on sand labels and sky keys)
@@ -406,12 +429,15 @@ pub const font = struct {
         .gild = 95,
         .dark = 94,
     });
-    pub const line = 10;
-    pub const cap = 6;
-    pub const space = 2;
+    pub const line = 12;
+    pub const cap = 7;
+    pub const descender = 2;
+    pub const space = 3;
     pub const cursive_lead = 1;
-    // drawn px width of each glyph: upright (plain, dark, the cursive pen) and bold (gild)
+    // drawn px width of each glyph: upright (plain, dark, the cursive pen), bold (gild) and
+    // cursive (with its lean)
     pub const upright = widths(.plain);
+    pub const cursive = widths(.cursive);
     pub const bold = widths(.bold);
 
     fn widths(face: Face) [chars.len]u8 {
@@ -464,8 +490,8 @@ pub const plate = struct {
     pub const key = row3(68);
     pub const end_px = 4;
     pub const mid_px = 8;
-    pub const tab_h = 12;
-    pub const key_h = 9;
+    pub const tab_h = 13;
+    pub const key_h = 10;
 
     fn row3(tx: u8) [3]u32 {
         return .{ cell(tx, 45), cell(tx + 1, 45), cell(tx + 2, 45) };
@@ -487,6 +513,38 @@ pub const weapon_sign = [3][3]u32{
     .{ cell(86, 45), cell(87, 45), cell(88, 45) },
     .{ cell(89, 45), cell(90, 45), cell(91, 45) },
 };
+// pad glyphs (agent/art/ui/pieces/pad_*.txt; rows 84-85 from col 90): playstation buttons
+// 9 px high like the keycaps, drawn from the cell's top left; named as pad.Control
+pub const pad = struct {
+    pub const cross = cell(90, 84);
+    pub const circle = cell(91, 84);
+    pub const square = cell(92, 84);
+    pub const triangle = cell(93, 84);
+    pub const l1 = cell(94, 84);
+    pub const r1 = cell(95, 84);
+    pub const l2 = cell(96, 84);
+    pub const r2 = cell(97, 84);
+    pub const share = cell(90, 85);
+    pub const options = cell(91, 85);
+    pub const stick = cell(92, 85);
+    pub const dpad_up = cell(93, 85);
+    pub const dpad_down = cell(94, 85);
+    pub const dpad_left = cell(95, 85);
+    pub const dpad_right = cell(96, 85);
+
+    // drawn px width of a glyph
+    pub fn width(c: u32) u8 {
+        @setEvalBranchQuota(100_000);
+        const at: Cell = @bitCast(c);
+        var w: u8 = 0;
+        for (0..tile_px) |y| for (0..tile_px) |x| {
+            const p = pixel(@as(usize, at.tx) * tile_px + x, @as(usize, at.ty) * tile_px + y);
+            if (p != 0) w = @max(w, @as(u8, @intCast(x + 1)));
+        };
+        return w;
+    }
+};
+
 // items: icons (also how they lie in the world), the lantern in hand, an inventory slot
 // weather (row 43): a tile with two falling streaks; a splash: crown, ring, the ring breaking
 // with droplets; two puddle shapes that sparkle like water; leaves (green, rust) tumbling in
@@ -532,19 +590,27 @@ pub const objects = struct {
 // right. one block of 15 x 9 tiles (right, down, up strips 3 tiles apart) per weapon class
 // in `combat.Weapon` order (rusty, great, saber, claws) and arc, from `px blade` specs
 // (agent/art, agent/art/blades); the claws have one block for every arc, the pounce its own
-// (agent/art/claws_*.txt, pounce_*.txt)
+// (agent/art/claws_*.txt, pounce_*.txt). the sweep is the sword's and greatsword's, the stab
+// the saber's (no move of the others shows it: their thrust and swing blocks stand in)
 pub const sword = struct {
     pub const frames = 5;
     const Blocks = std.enums.EnumArray(Arc, [2]u8);
-    const classes = [_]Blocks{ blade(0), blade(15), blade(30), .initFill(.{ 20, 46 }) };
+    const classes = [_]Blocks{
+        blade(0, .{ 36, 35 }, .{ 0, 85 }),
+        blade(15, .{ 51, 35 }, .{ 15, 85 }),
+        blade(30, .{ 30, 65 }, .{ 66, 35 }),
+        .initFill(.{ 20, 46 }),
+    };
     pub const pounce = [2]u8{ 74, 46 };
 
-    fn blade(tx: u8) Blocks {
+    fn blade(tx: u8, sweep: [2]u8, stab: [2]u8) Blocks {
         return .init(.{
             .swing = .{ tx, 65 },
             .back = .{ tx, 76 },
             .chop = .{ 45 + tx, 76 },
             .thrust = .{ tx, 85 },
+            .sweep = sweep,
+            .stab = stab,
         });
     }
 
@@ -633,6 +699,41 @@ pub const robot = struct {
         return glowing(cell(tx, ty));
     }
 };
+// the wreck crab (agent/blender/crab.py, agent/art/crab/sheet.txt): 4x2 tile cells centered
+// on its body, its feet `feet_up` px over the cell's bottom, its lamp eyes glowing; facings
+// down, up, right (left mirrors right). per facing: walk 4, idle 2 (the alert too), jab 4,
+// clamp 4 (one snap frame for both snaps), hurt 3 (the hit, a dazed sway); facing free: the
+// spin 4 (tucked facing down, right, up, left: the guard), on its back 2, the death 3
+pub const crab = struct {
+    pub const w = 4;
+    pub const feet_up = 7;
+    pub const walk = strips(.{ .{ 48, 86 }, .{ 64, 86 }, .{ 80, 86 } }, 4);
+    pub const idle = strips(.{ .{ 96, 86 }, .{ 96, 88 }, .{ 88, 92 } }, 2);
+    pub const jab = strips(.{ .{ 48, 88 }, .{ 64, 88 }, .{ 80, 88 } }, 4);
+    pub const clamp = strips(.{ .{ 48, 90 }, .{ 64, 90 }, .{ 48, 92 } }, 4);
+    pub const hurt = strips(.{ .{ 80, 90 }, .{ 92, 90 }, .{ 64, 92 } }, 3);
+    pub const spin = one(48, 33, 4);
+    pub const back = one(96, 92, 2);
+    pub const death = one(76, 92, 3);
+    pub const Jab = enum(u8) { wind, shiver, snap, recover };
+    pub const Clamp = enum(u8) { wind, snap, gap, recover };
+    pub const Hurt = enum(u8) { hit, dazed };
+
+    fn one(tx: u8, ty: u8, frames: u8) Strip {
+        return .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .glow = true };
+    }
+
+    fn strips(at: [3][2]u8, frames: u8) Strips {
+        var out: Strips = undefined;
+        for (std.enums.values(Dir)) |d| {
+            const a = at[@min(@backingInt(d), 2)];
+            var s = one(a[0], a[1], frames);
+            s.flip = d == .left;
+            out.set(d, s);
+        }
+        return out;
+    }
+};
 // robot innards flying off a hit: a glossy oil drop, a piece of blue shell
 pub const oil = cell(14, 42);
 pub const scrap = cell(15, 42);
@@ -662,6 +763,13 @@ pub const next_arrow = cell(10, 45);
 // "press E" bubble over someone you can talk to; snow glows so it reads at night
 pub const talk_bubble = glowing(cell(9, 45));
 
+// the debug view's lines (debug.zig), a cell per palette color: row 2 from col 64 a 16 px
+// row along the cell's top, from col 80 a 16 px column along its left
+pub fn debug_line(c: palette.Color, down: bool) u32 {
+    const first: u8 = if (down) 80 else 64;
+    return cell(first + @backingInt(c), 2);
+}
+
 pub fn strip_cell(s: Strip, frame: u32) u32 {
     const f: u8 = @intCast(frame % s.frames);
     const dx: u8 = if (s.axis_y) 0 else f * s.w;
@@ -689,9 +797,24 @@ test "every face draws every glyph, every ui piece is drawn" {
     };
     for (41..92) |tx| try std.testing.expect(!tile_empty(tx, 45));
     for (70..92) |tx| try std.testing.expect(!tile_empty(tx, 44));
+    inline for (comptime std.meta.declarations(pad)) |d| {
+        const v = @field(pad, d);
+        if (@TypeOf(v) == u32) try std.testing.expect(pad.width(v) >= 9);
+    }
     for (font.upright, font.bold) |u, b| {
         try std.testing.expect(u >= 1 and u <= 5 and b > u and b <= 7);
     }
+}
+
+test "the debug lines: 16 px of one color along the cell's top or left, the rest clear" {
+    for (1..16) |c| for ([_]bool{ false, true }) |down| {
+        const at: Cell = @bitCast(debug_line(@fromBackingInt(@as(u4, @intCast(c))), down));
+        for (0..tile_px) |y| for (0..tile_px) |x| {
+            const on = if (down) x == 0 else y == 0;
+            const px = pixel(@as(usize, at.tx) * tile_px + x, @as(usize, at.ty) * tile_px + y);
+            try std.testing.expectEqual(if (on) c else 0, px);
+        };
+    };
 }
 
 fn block_drawn(tx: usize, ty: usize, w: usize, h: usize) bool {

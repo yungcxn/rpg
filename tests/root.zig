@@ -2,6 +2,7 @@
 // recorded session replayed, and a seeded random walk, all headless with verifiers
 const std = @import("std");
 const sim = @import("sim");
+const engine = @import("engine");
 const runner = @import("runner.zig");
 const verify = @import("verify.zig");
 
@@ -67,6 +68,30 @@ test "scenario tour" {
     try scenario("tour");
 }
 
+// the clear places sit within 5 lu of each other (kb/ambience-plan.txt): the 30 s still
+// clips of tests/listen by day, at dawn and dusk, and the calm minute under the lone tree
+test "clear places sit within 5 lu of each other" {
+    const gpa = std.testing.allocator;
+    const clips = .{
+        "field_noon", "forest_noon", "pond_noon", "cliff_noon",
+        "relic_noon", "field_dawn",  "pond_dusk", "field_calm",
+    };
+    var quietest: f32 = 0;
+    var loudest: f32 = -100;
+    inline for (clips) |name| {
+        const o = try runner.run(gpa, name, @embedFile("listen/" ++ name ++ ".txt"));
+        defer gpa.free(o.trace);
+        defer gpa.free(o.places);
+        const key = "lufs=";
+        const at = (std.mem.indexOf(u8, o.places, key) orelse return error.NoLoudness) + key.len;
+        const end = std.mem.indexOfScalarPos(u8, o.places, at, '\n') orelse o.places.len;
+        const lufs = try std.fmt.parseFloat(f32, o.places[at..end]);
+        quietest = @min(quietest, lufs);
+        loudest = @max(loudest, lufs);
+    }
+    try std.testing.expect(loudest - quietest <= 5);
+}
+
 // what `rpg --record` writes replays to the same place (its last line expects it)
 test "a recorded session replays headless to the same tick and place" {
     const gpa = std.testing.allocator;
@@ -111,6 +136,83 @@ test "random walk keeps every invariant" {
             try verify.all(&game);
         }
     }
+}
+
+// every voice through the game's mixer as it types its pages (a press turns each page 20
+// ticks after it is done): no clicks, no clipping, at most two blips of one speaker sounding
+// at once, the same mix twice; people a fifth lower and a third higher than the princess
+// (longer and shorter blips) on two sign texts too
+test "voices: click free, under clipping, never piling up, the same every time" {
+    const t = std.testing;
+    const d = sim.dialogue;
+    var all: [d.signs.len + 6]d.Speech = undefined;
+    for (d.signs ++ [_]d.Speech{ d.princess, d.vending_empty }, 0..) |s, i| all[i] = s;
+    var n: usize = d.signs.len + 2;
+    var people = [2]sim.voice.Row{ sim.voice.person, sim.voice.person };
+    people[0].semis = -7;
+    people[1].semis = 4;
+    for (&people) |*who| {
+        for (d.signs[0..2]) |s| {
+            all[n] = s;
+            all[n].speaker = who;
+            n += 1;
+        }
+    }
+    for (all[0..n]) |*sp| {
+        const a = voiced(sp);
+        const b = voiced(sp);
+        try t.expectEqual(a.hash, b.hash);
+        try t.expectEqual(@as(u64, 0), a.sound.clicks);
+        try t.expectEqual(@as(u64, 0), a.sound.clipped);
+        try t.expect(a.sound.peak_db < -3);
+        try t.expect(a.most <= 2);
+    }
+}
+
+const Voiced = struct { hash: u64, sound: engine.Meter.Stretch, most: u32 };
+
+fn voiced(sp: *const sim.dialogue.Speech) Voiced {
+    const rate = engine.synth.rate;
+    const channels = engine.Mixer.channels;
+    const tps = sim.Game.ticks_per_second;
+    const unit = sim.sfx.pitch_unit;
+    var g = sim.Game.init(&sim.world.overworld);
+    g.talk = .{ .speech = sp, .wait = 0 };
+    var mixer: engine.Mixer = .{};
+    var meter: engine.Meter = .init(rate, channels);
+    var hash: std.hash.Wyhash = .init(0);
+    var pcm: [(rate / tps + 1) * channels]i16 = undefined;
+    // where the latest blips end, in samples
+    var ends: [8]u64 = @splat(0);
+    var at: u64 = 0;
+    var most: u32 = 0;
+    var k: usize = 0;
+    var idle: u32 = 0;
+    var tail: u32 = 0;
+    while (tail < tps / 2) {
+        if (g.talk) |talk| {
+            idle = if (talk.done()) idle + 1 else 0;
+        } else tail += 1;
+        g.step(if (idle == 20) .initOne(.interact) else .empty);
+        var it = g.sounds.intersectWith(sim.voice.sounds).iterator();
+        while (it.next()) |s| {
+            const x = sim.sfx.samples.get(s);
+            const pitch: i32 = g.pitch.get(s);
+            mixer.play(x, g.gain.get(s), 0, g.pitch.get(s));
+            var live: u32 = 1;
+            for (ends) |e| live += @intFromBool(e > at);
+            most = @max(most, live);
+            ends[k % ends.len] = at + @as(u64, x.len) * unit / @as(u64, @intCast(unit + pitch));
+            k += 1;
+        }
+        const frames: usize = @intCast(g.tick * rate / tps - (g.tick - 1) * rate / tps);
+        const out = pcm[0 .. frames * channels];
+        mixer.mix(out);
+        meter.add(out);
+        hash.update(std.mem.sliceAsBytes(out));
+        at += frames;
+    }
+    return .{ .hash = hash.final(), .sound = meter.result(), .most = most };
 }
 
 test {

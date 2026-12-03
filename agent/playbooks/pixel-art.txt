@@ -50,7 +50,8 @@ facts of this sheet:
 - UI (kb/ui.txt): font b, one face a row in art.font.chars order, cols 0-69: plain 44,
   bold 19, cursive 20, dark 94, gild 95 (px font bakes them from agent/art/ui); row 44 cols
   70-91 stamina pieces; row 45: talk bubble and arrow 9-10, plate, tabs, keycaps, cursor,
-  static, heart chips and weapon signs 41-91. Free to grow into: row 43 from col 17, rows
+  static, heart chips and weapon signs 41-91; pad glyphs row 84 cols 90-97, row 85 cols
+  90-96. Free to grow into: row 43 from col 17, rows
   41-42 from col 11, rows 63-64 cols 8-23, rows 74-75 cols 0-45, and everything right of
   col 40 above row 65 except rows 19-20 and 44-45.
 
