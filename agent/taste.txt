@@ -57,3 +57,11 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   big change tho. you dont even used colors well. is your tooling this bad?
 2026-12-03 no palette 32 and the ramp recolor (review 2026-12-02-ramps): alright no, lets
   keep my number of colors of my base 16 lets finish that; so no reshade!
+2026-12-03 no player dive roll, in game: the roll of the player is extremely unsatisfying,
+  id much rather have it in the og style meaning the move, but the side roll was screwed
+  dont forget that
+2026-12-03 yes werewolf 3d and its leap, in game: i love the werewolf and leap; top and
+  bottom attack should cover the whole faced side, not only left/right; a bit more
+  detailed face
+2026-12-03 wish ambience: ambient sound, much more realism to ambient particles, smaller
+  motes or wind and leaves falling or whatever is also a big goal

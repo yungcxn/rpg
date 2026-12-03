@@ -231,3 +231,14 @@ werewolf mode (the user, 2026-11-29):
 - 16 colors final (the user 2026-12-03: "lets keep my number of colors of my base 16 lets
   finish that ... so no reshade!"): the 32 color palette, its modes and any reshade are
   dropped; art is finished in the user's 16.
+- player roll (the user 2026-12-03): the user's hand drawn up / down tuck roll (row 39, 9
+  frames at 3 ticks) comes back as it was; the side roll is drawn new in its style (the
+  agent's 2026-11-28 redraw at 18..26 was "screwed"); the dive roll is dropped.
+- player 3d stays the base for m1's moves (agent pick, the user said "you decide",
+  2026-12-03): one blender pipeline makes move sets per weapon class cheap; the old drawn
+  frames go except the roll's.
+- thrust stab (agent pick, the user said "you decide", 2026-12-03): the afterimage stays,
+  the two speed lines go (the critics found them noisy at 1x).
+- m2 morphs (the user 2026-12-03): a vampire and a cyborg beside the werewolf; each its
+  own form, morph animation and move set on m1's combat (moves planned with m1). Hard
+  rules hold: no worship, no holy symbols (no crosses or altars as vampire tells).

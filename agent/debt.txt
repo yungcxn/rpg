@@ -19,3 +19,4 @@ gets a log entry. Fix or accept (the user) and delete the line.
 - lane.zig: a capture the lane deleted (tests/golden/frames) stays in main: the merge skips
   frames/ both ways (field_noon_8.bin, 2026-12-02; field_noon_16.bin, 2026-12-02-41);
   delete such captures with the image
+- slow zig build test: 21.4s, budget 20s (2026-12-03)

@@ -4,7 +4,7 @@ tap roll
 step 1
 expect mode=roll dir=down frame=0
 step 25
-expect mode=roll frame=4
+expect mode=roll frame=8
 step 1
 expect mode=idle y=531.5
 # holding roll rolls only once, a fresh press is needed

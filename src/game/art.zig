@@ -248,7 +248,7 @@ pub const Look = struct {
 pub const player = struct {
     // 3d bodies with the drawn heads pasted on (agent/blender/player.py, rendered by `px
     // rasterize` from agent/art/player/sheet.txt); every facing has its own frames. strips
-    // with poses past the 16 px cell sit in 48 px cells (`wide`, rows 15-19), the body in
+    // with poses past the 16 px cell sit in 48 px cells (`wide`, rows 15-18), the body in
     // the middle tile: the sprite spreads to both sides of the feet (Player.body)
     pub const idle = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 57, .ty = 0, .frames = 2 },
@@ -284,13 +284,13 @@ pub const player = struct {
         .right = .{ .tx = 71, .ty = 0, .frames = 1 },
         .left = .{ .tx = 72, .ty = 0, .frames = 1 },
     });
-    // the dive roll: launch crouch, a dive head first, over the shoulder, landing crouch,
-    // rising (Player.roll_slots holds them); row 19, wide: the dive leaves the 16 px cell
+    // the user's tuck roll: crouch, the ball turning along the ground, unroll, rise; 9
+    // frames at 3 ticks, drawn in 16 px cells (row 39); left is the mirrored right roll
     pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = wide(0, 19, 5),
-        .up = wide(15, 19, 5),
-        .right = wide(30, 19, 5),
-        .left = wide(45, 19, 5),
+        .down = .{ .tx = 9, .ty = 39, .frames = 9 },
+        .up = .{ .tx = 0, .ty = 39, .frames = 9 },
+        .right = .{ .tx = 18, .ty = 39, .frames = 9 },
+        .left = .{ .tx = 18, .ty = 39, .frames = 9, .flip = true },
     });
     // the other attack arcs, 4 frames like the swing (row 4, wide ones row 17): a backhand
     // rising across, an overhead chop with a stride, a lunging thrust

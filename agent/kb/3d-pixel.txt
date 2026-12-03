@@ -142,7 +142,7 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   the 3d head hid while tumbling. Now player.py "roll" is the dive: launch crouch, a dive
   head first (airborne, root z 7), over the shoulder upside down (root z 7.2), a landing
   crouch, rising; 5 poses in row 19 (wide 3: down 0, up 15, right 30, left 45), held per
-  3 tick slot 0 1 1 2 2 3 3 4 4 (Player.roll_slots, 27 ticks as before); Player.rolled
+  3 tick slot 0 1 1 2 2 3 3 4 4 (gone 2026-12-03: the user's drawn roll is back); Player.rolled
   marks its first tick (the dust kick's hook). Grades 94 94 88 88 (was 86 76 76 72).
   The candidates B (dash and skid) and C (tight tuck) were dropped; what they taught:
   The drawn head is the identity:
