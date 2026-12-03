@@ -14,6 +14,16 @@ const release_n = 0.003 * rate;
 
 pub const Wave = enum { pulse, triangle, noise };
 
+// one sine period in 256 steps at full 16 bit scale, for the live integer generators
+pub const sine = blk: {
+    var t: [256]i16 = undefined;
+    for (&t, 0..) |*s, i| {
+        const turn = @as(f32, @floatFromInt(i)) / 256.0;
+        s.* = @intFromFloat(@round(@sin(std.math.tau * turn) * 32767));
+    }
+    break :blk t;
+};
+
 pub const Segment = struct {
     wave: Wave,
     // seconds

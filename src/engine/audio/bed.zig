@@ -5,7 +5,7 @@
 const std = @import("std");
 const synth = @import("synth");
 
-pub const max = 8;
+pub const max = 12;
 const channels = 2;
 // seconds a gain change takes to settle most of the way
 const glide_s = 0.5;

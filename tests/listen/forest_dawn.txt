@@ -1,0 +1,6 @@
+# the dawn chorus by the forest, 60 s (4:30 to 8:30): the night fading, the first birds,
+# the chorus at its height near sunrise, thinning toward the morning
+clock 4.5
+weather clear
+tp 6 20
+step 3600

@@ -147,6 +147,56 @@ fn db(v: f64) f32 {
     return @floatCast(20 * std.math.log10(@max(v, 1e-9)));
 }
 
+// how alike the two most alike `span_ms` windows of a stream are: the pearson correlation
+// of their 10 ms rms envelopes over every pair (1: one repeats the other, an audible loop)
+pub fn likeness(
+    gpa: std.mem.Allocator,
+    samples: []const i16,
+    rate: u32,
+    channels: u32,
+    span_ms: u32,
+) !f32 {
+    const per = rate * window_ms / 1000 * channels;
+    const env = try gpa.alloc(f64, samples.len / per);
+    defer gpa.free(env);
+    for (env, 0..) |*e, i| {
+        var sum: f64 = 0;
+        for (samples[i * per ..][0..per]) |s| {
+            const x: f64 = @floatFromInt(s);
+            sum += x * x;
+        }
+        e.* = @sqrt(sum / @as(f64, @floatFromInt(per)));
+    }
+    const n = span_ms / window_ms;
+    const windows = env.len / n;
+    var most: f64 = -1;
+    for (0..windows) |a| for (a + 1..windows) |b| {
+        most = @max(most, pearson(env[a * n ..][0..n], env[b * n ..][0..n]));
+    };
+    return @floatCast(most);
+}
+
+fn pearson(a: []const f64, b: []const f64) f64 {
+    const n: f64 = @floatFromInt(a.len);
+    var ma: f64 = 0;
+    var mb: f64 = 0;
+    for (a, b) |x, y| {
+        ma += x;
+        mb += y;
+    }
+    ma /= n;
+    mb /= n;
+    var ab: f64 = 0;
+    var aa: f64 = 0;
+    var bb: f64 = 0;
+    for (a, b) |x, y| {
+        ab += (x - ma) * (y - mb);
+        aa += (x - ma) * (x - ma);
+        bb += (y - mb) * (y - mb);
+    }
+    return if (aa == 0 or bb == 0) 0 else ab / @sqrt(aa * bb);
+}
+
 // the power of one frequency in a mono stream (goertzel), fed in pieces like the meter
 pub const Tone = struct {
     coeff: f64,
@@ -313,6 +363,26 @@ test "silence is silent, a full square is 0 db, never silent, and clips" {
     try t.expectApproxEqAbs(@as(f32, 0), l.rms_db, 0.01);
     try t.expectEqual(@as(f32, 0), l.silent);
     try t.expectEqual(@as(u64, 3200), l.clipped);
+}
+
+test "likeness: a loop is 1, independent noise bursts are not alike" {
+    const t = std.testing;
+    const rate = 8000;
+    var loop: [4 * rate]i16 = undefined;
+    var rng: u32 = 7;
+    for (&loop, 0..) |*s, i| {
+        rng ^= rng << 13;
+        rng ^= rng >> 17;
+        rng ^= rng << 5;
+        const burst = (i % rate) < rate / 5;
+        s.* = if (burst) @as(i16, @truncate(@as(i32, @bitCast(rng)) >> 18)) else 0;
+    }
+    try t.expect(try likeness(t.allocator, &loop, rate, 1, 1000) > 0.95);
+    // the same burst at another place in every second
+    var moved: [4 * rate]i16 = @splat(0);
+    for ([_]usize{ 977, 3708, 39, 2770 }, 0..) |at, k|
+        @memcpy(moved[k * rate + at ..][0 .. rate / 5], loop[0 .. rate / 5]);
+    try t.expect(try likeness(t.allocator, &moved, rate, 1, 1000) < 0.9);
 }
 
 test "fed in pieces it measures the same as at once" {

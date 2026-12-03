@@ -1,0 +1,5 @@
+# the pond at night, 60 s (23 to 3): water, frogs, crickets, the reed bed's night sounds
+clock 23
+weather clear
+tp 48 14
+step 3600

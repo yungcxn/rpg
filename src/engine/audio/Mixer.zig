@@ -5,10 +5,14 @@
 // end. the voices go through a one pole low pass (the 16 bit console feel), then a feedback
 // echo of their middle comes back on both sides: the room, whose delay, feedback, wetness
 // and damping glide to the place the listener is in. the beds (shaped noise, `bed.zig`)
-// join after the low pass and skip the echo.
+// join after the low pass and skip the echo; crickets (`cricket.zig`) are beds of their own
+// that sing into the voices. live calls (`call.zig`) join the voices, the far ones with
+// more of them sent to the echo than heard dry.
 const std = @import("std");
 const synth = @import("synth");
 const bed = @import("bed.zig");
+const cricket = @import("cricket.zig");
+pub const call = @import("call.zig");
 
 const Mixer = @This();
 
@@ -31,8 +35,12 @@ pub const side = 127;
 pub const pitch_unit = 256;
 const frac_bits = 8;
 
-// a bed's target: gain (`full` = the spec's level) and pan
-pub const Level = struct { gain: u8 = 0, pan: i8 = 0 };
+// a bed's target: gain (`full` = the spec's level), pan and drive (a cricket: chirps a
+// minute)
+pub const Level = struct { gain: u8 = 0, pan: i8 = 0, drive: u8 = 0 };
+
+pub const Bed = union(enum) { noise: bed.Spec, cricket: cricket.Spec };
+const BedState = union { noise: bed.State, cricket: cricket.State };
 
 pub const Room = struct {
     delay_ms: f32 = 80,
@@ -55,23 +63,34 @@ echo_lp: f32 = 0,
 room: Room = .{},
 room_now: Room = .{},
 delay: f32 = 80.0 * synth.rate / 1000,
-beds: []const bed.Spec = &.{},
-bed_state: [bed.max]bed.State = undefined,
-// per bed target: gain (`full` = the spec's level) and pan
+beds: []const Bed = &.{},
+bed_state: [bed.max]BedState = undefined,
+// per bed target: gain (`full` = the spec's level), pan and drive
 bed_gain: [bed.max]u8 = @splat(0),
 bed_pan: [bed.max]i8 = @splat(0),
+bed_drive: [bed.max]u8 = @splat(0),
+calls: [call.voices]call.Voice = @splat(.{}),
 
-pub fn set_beds(self: *Mixer, specs: []const bed.Spec) void {
+pub fn set_beds(self: *Mixer, specs: []const Bed) void {
     std.debug.assert(specs.len <= bed.max);
     self.beds = specs;
-    for (&self.bed_state, 0..) |*st, i| st.* = .init(@intCast(i + 1));
+    for (specs, self.bed_state[0..specs.len], 0..) |spec, *st, i| st.* = switch (spec) {
+        .noise => .{ .noise = .init(@intCast(i + 1)) },
+        .cricket => .{ .cricket = .init(@intCast(i + 1)) },
+    };
 }
 
 pub fn set_levels(self: *Mixer, levels: []const Level) void {
-    for (levels, self.bed_gain[0..levels.len], self.bed_pan[0..levels.len]) |l, *g, *p| {
-        g.* = l.gain;
-        p.* = l.pan;
+    for (levels, 0..) |l, i| {
+        self.bed_gain[i] = l.gain;
+        self.bed_pan[i] = l.pan;
+        self.bed_drive[i] = l.drive;
     }
+}
+
+// a live call takes a free call voice; with none free it is not heard
+pub fn play_call(self: *Mixer, e: call.Event) void {
+    for (&self.calls) |*v| if (v.first == null) return v.start(e);
 }
 
 pub fn set_room(self: *Mixer, r: Room) void {
@@ -123,12 +142,20 @@ fn mix_block(self: *Mixer, out: []i16) void {
             pos.* += speed;
         }
     }
+    var send: [block]i32 = @splat(0);
+    for (&self.calls) |*v| if (v.first != null) v.add(dry[0..out.len], send[0..frames]);
     var beds: [block * channels]f32 = @splat(0);
-    for (self.beds, self.bed_state[0..self.beds.len], 0..) |spec, *st, i| {
-        const g = @as(f32, @floatFromInt(self.bed_gain[i])) / full;
-        const p = @as(f32, @floatFromInt(self.bed_pan[i])) / side;
-        st.add(spec, beds[0..out.len], g, p);
-    }
+    for (self.beds, self.bed_state[0..self.beds.len], 0..) |spec, *st, i| switch (spec) {
+        .noise => |n| {
+            const g = @as(f32, @floatFromInt(self.bed_gain[i])) / full;
+            const p = @as(f32, @floatFromInt(self.bed_pan[i])) / side;
+            st.noise.add(n, beds[0..out.len], g, p);
+        },
+        .cricket => |c| {
+            const g = self.bed_gain[i];
+            st.cricket.add(c, dry[0..out.len], g, self.bed_pan[i], self.bed_drive[i]);
+        },
+    };
     const want = self.glide_room(frames);
     const r = self.room_now;
     for (0..frames) |k| {
@@ -138,7 +165,7 @@ fn mix_block(self: *Mixer, out: []i16) void {
         self.delay += std.math.clamp(want - self.delay, -delay_glide, delay_glide);
         const delayed = self.echo_tap();
         self.echo_lp += r.damp * (delayed - self.echo_lp);
-        const mid = (self.lp[0] + self.lp[1]) / 2;
+        const mid = (self.lp[0] + self.lp[1]) / 2 + @as(f32, @floatFromInt(send[k]));
         self.echo[self.echo_at] = mid + r.feedback * self.echo_lp;
         self.echo_at = (self.echo_at + 1) % echo_cap;
         for (self.lp, 0..) |l, c| {
@@ -259,7 +286,7 @@ test "pitch: faster ends sooner, slower later" {
 
 test "beds join the mix at their gain, silent at 0" {
     const t = std.testing;
-    const specs = [_]bed.Spec{.{ .freq = 600, .level = 0.3 }};
+    const specs = [_]Bed{.{ .noise = .{ .freq = 600, .level = 0.3 } }};
     var m: Mixer = .{};
     m.set_beds(&specs);
     var out: [block * channels]i16 = undefined;

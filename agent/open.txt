@@ -16,12 +16,10 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
 - m2 a vampire and a cyborg (the user 2026-12-03, kb/design.txt): each its own form,
   morph animation and move set on m1's combat (kb/morphs.txt, taken as drafted, cyborg
   first)
-  - cyborg look: concepts A B C on ~/Documents/rpg-review/2026-12-03-cyborg wait on the
-    user (log 2026-12-03-10); critics: all below the bar (the arm not metal at 1x, the
-    visor and the tear unseen at 1x); the user: A's arm nice, colors not special, a lens
-    over the whole eye, a zero-like swordsman (inspiration only), a light saber, more
-    fitting weapons incl. ranged ones short in game (kb/design.txt); lane cyborg2 draws
-    arm stamps, color schemes, the lens and the saber; then redraft the move set
+  - cyborg look: round 2 (drawn arm and beam stamps, log 2026-12-03-17) the user called
+    extremely bad: left (round 1's 3d A) is better; lane cyborg3 keeps A and changes only
+    a better lens and the arm's colors (three whole ramps); lane artsetup calibrates the
+    critics against taste.txt and sets art rules and guards (kb/art-grading.txt)
 - m3 art overhaul (top priority, the user 2026-11-30; decided 2026-12-03, kb/creatures.txt:
   crab, mower bull and herd, pond pike; crab shape B, the user, log 2026-12-03-13; lane
   crab2 redoes its finish with drawn stamps: legs, claw, eyes): more creatures of
@@ -36,9 +34,10 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
   sound plan kb/ambience-plan.txt, step 1 done (zig build listen, clips on
   ~/Documents/rpg-review/2026-12-03-listen, kb/audio.txt); steps 2-5 decided (kb/design.txt
   2026-12-03: chip synth, calm with gusts, real birds); the user liked the clips and wants
-  more realism, variety and a creepier natural night: lane sound builds steps 3
-  (crickets), 4 and 4b; step 2 (one wind, now particles.wind_at) and the rustle (on
-  air.tips) next, step 5 after
+  more realism, variety and a creepier natural night: steps 3, 4 and 4b built (live calls,
+  log 2026-12-03-18, page ~/Documents/rpg-review/2026-12-03-sound waits on the user);
+  next: step 2 (one wind from particles.wind_at) and the rustle on air.tips, then the
+  baked one shots (cicadas, frogs, woodpecker) as live calls so distance dulls them, step 5
   - particles built (lane ambient, kb/particles.txt, log 2026-12-03-12): leaves off crowns
     and rims on the gusts, 1 px motes in the sun, gust streams, fluff on the wind; the user:
     the new side is nice, gray blue dust too (taste.txt)

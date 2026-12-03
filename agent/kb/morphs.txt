@@ -18,10 +18,13 @@ wing arms (4 tiles wide).
 - passive: half a heart per 4 robot hp; option: the gauge drains faster by day
 - risk: the face (3d faces read as masks at 10 px): a drawn head per facing
 
-cyborg (pick A, half machine; superseded in part by kb/design.txt 2026-12-03 m2 cyborg:
-a zero-like swordsman with a light saber): the player with one big rust / orange machine arm, a
-visor, a torn cape; never the robots' blue. Rejected: B power frame (reads as an enemy),
-C android (snow / sky, near the robots).
+cyborg (pick A, half machine): the player with one big machine arm, a lens, a torn cape;
+never the robots' blue. Rejected: B power frame (reads as an enemy), C android (snow /
+sky, near the robots). The user on page 2026-12-03-cyborg: A's arm shape is nice, its
+colors not special; the lens over the whole eye; a swift armored swordsman like Zero (mega
+man x) as inspiration only, no copy (no blond ponytail, finned red helmet, chest gem, red
+and white armor, z mark); the weapon a beam sword ("zaber"); more weapons later, long
+range looking but short in game (a design step for later).
 - light: jab, jab, hammer, armored (Spec.armor), wind up 6 6 10
 - heavy: ground slam (the nova cast); charged: overdrive punch 3-4 damage
 - dash: thruster boost, little invulnerability, rams robots for 1 (new: dash contact)
@@ -32,15 +35,41 @@ C android (snow / sky, near the robots).
 - look concepts (lane cyborg 2026-12-03, review ~/Documents/rpg-review/2026-12-03-cyborg):
   agent/blender/cyborg.py loads player.py (rig, parts) and swaps the right arm, CYBORG=a|b|c
   (big, huge, lean piston arm; tattered hem, cape torn off the arm side, shredded short);
-  drawn heads agent/art/cyborg/head_*.txt (the player's plus a visor: sand brow plate, ink
-  housing, one px snow lens). What held: soft spheres in orange read as flesh, a sack or a
-  belly (two critics); flat boxes in raster.zig "plate" (wine rust orange sand) give a hard
-  light edge per plane, boxes turned 45 deg show a lit and a dark face from every side;
-  base 0.5 turned the arm gold, 0.4 muddy, 0.45 kept. From the side a hanging near arm
-  reads as a belly: the side idle holds the fist at the waist (idle_side). Side and jab
-  strips grade 80 (pillow: the bright arm sits low right against the upper left light).
-  Critics: still no metal read at 1x; a drawn arm per facing (like the heads) is the next
-  try.
+  drawn heads agent/art/cyborg/head_*_b.txt (a visor: sand brow plate, ink housing, one px
+  snow lens; head_*.txt now hold lane cyborg2's lens). What held: soft spheres in orange
+  read as flesh, a sack or a belly (two critics); flat boxes in raster.zig "plate" (wine
+  rust orange sand) give a hard light edge per plane, boxes turned 45 deg show a lit and a
+  dark face from every side; base 0.5 turned the arm gold, 0.4 muddy, 0.45 kept. From the
+  side a hanging near arm reads as a belly: the side idle holds the fist at the waist
+  (idle_side). Side and jab strips grade 80 (pillow: the bright arm sits low right against
+  the upper left light). Critics: still no metal read at 1x.
+- drawn arm, schemes, lens, saber (lane cyborg2 2026-12-03, review
+  ~/Documents/rpg-review/2026-12-03-cyborg2, LEFT old A, RIGHT a scheme): CYBORG=s hides
+  the 3d right arm and pastes agent/art/cyborg/arm_<facing>.txt at the arm mark
+  (upperarm.R), beam_<facing>.txt under it, the slash per frame (arm_slashN, beam_slashN,
+  frames N, cell 64). Stamp roles: k ink, n base, p lit, W snow, i accent; a scheme is a
+  sed recolor of n p i: night n p i (navy, violet lit, pink), plum w p l, orchid p i l;
+  the 3d greaves, sabatons and bracer take raster.zig armor_<scheme> (CYBORG_SCHEME env).
+  Base navy: the robots are 41% sky + blue (never used), wine merges with the player's
+  shadows, rust is the skin and tunic. Lens: an ink ring to the head's edge, a 4x2 lit
+  lens (i), a 2 px snow glint upper left. Beam: 45 deg rows of n i W W i n shifted one
+  px a row, a n i n tip, a k W W k hilt; the n rim keeps the pink edge (luma of the
+  grass) apart from the ground.
+  MMX measured (study only, nothing traced): X idle 481 px, ink 39%, the darkest blue the
+  largest fill (19%), white 2.3% (11 px); a plate is 3 shades plus at most one 2-3 px
+  white spec upper left, ink seams every 4-7 px. Zero ~680 px, outline 43%, the silver
+  mostly white (3 shades, white the largest), white streaks 2-3 px top left.
+  px grade (down up right slash): old A 100 100 80 80 (jab); night 100 100 84 56, plum
+  100 100 94 72, orchid 100 100 74 56, night without beams 100 100 94 96: a glow has no
+  outline and a bright core, so grade reads beams as pillow and drift.
+  Critics (6 passes, order swapped, the MMX crop beside): new beats old on the player
+  read, metal, lens, beam and slash in every pass, clean pixels a tie or old; all below
+  the SNES bar. Orchid most special and the best metal, night stays the player best, a
+  lime lens can read alien. Failed: pink lit planes on night (candy, plastic), a chest
+  plate (murky front), a cape notch by mesh cut and by a paste hole (unseen at 1x).
+  Next: a 2x2 saturated lens with a dark ring, a snow spec and a flicker; a saturated
+  blade edge and a hilt glow; the hit arc joined to the tip and thicker; a chunkier slash
+  arm; the cape notch drawn; a shot right tab for the ranged weapons.
 
 rules: one gauge shared, each form its own drain and spell cost (Form data); t / u tap:
 the last form or back, hold + a direction picks one (up wolf, left vampire, right

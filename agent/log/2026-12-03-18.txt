@@ -1,0 +1,40 @@
+done:
+- main's uncommitted merge (log 2026-12-03-8: listen tool, review.js audio panes, doc
+  edits) brought in by read only copies (git -C on main was blocked in the lane).
+- src/engine/audio/call.zig (new): integer call voices (sine, pulse, noise; sweep, lfo am
+  / fm, rasp, q15 envelopes, a 128 sample release), 12 voices of 104 B in the mixer; a
+  seed is one singer; far sets a one pole low pass (12 khz to 1.8 khz) and the echo send;
+  answers 0.4-2 s later from the mirrored side, a mate in turns. Tests: frees its voice
+  and a seed is one singer, far is duller and wetter, answer timing and side, a bubble's
+  rising pitch by goertzel at 6 khz.
+- src/engine/audio/cricket.zig (new): a cricket bed kind (28 B): chirps at a per minute
+  drive (Dolbear), a drifting period, hushed ones back one by one after 3-30 s. Tests:
+  pace and warmth, hush and return, chorus click free and drifting.
+- Mixer: Bed is a union (noise | cricket), bed.max 12, a send bus for calls, play_call;
+  Audio: a 16 event call queue, bed levels carry a drive byte; synth: a shared sine table;
+  meter: likeness (5 s windows' envelope correlation) with its test.
+- src/game/calls.zig (new): 20 calls (lark, yellowhammer, pipit, quail, wren, chaffinch,
+  great tit, blackbird, wood pigeon, reed warbler, coot, crow, tawny owl hoot and ke-wick,
+  fox, nightjar, steps, twig, trunk, bubbles); test: every call click free, ends, under
+  clipping, near and far.
+- src/game/ambience.zig: callers per habitat at poisson ticks salted per place, steady
+  singers slotted (30 s), dawn chorus and midday lull, night callers 20:30-4:30, five
+  crickets (Dolbear warmth by hour, near ones hush while the player moves, all after a
+  twig), twigs at night in the forest, trunk creaks in gusts over 0.55, bubbles within
+  56 px, fog muffles calls; the baked tweets, owl and cricket gone (sounds.zig, sfx.zig).
+  Tests: day and night callers, species by place, chorus and lull, poisson gaps and
+  answers, the night, crickets, creaks and bubbles, far gain, a minute never repeats.
+- Game.zig: 8 lines (calls field, cleared with the sounds, handed to play_call, still).
+- tests/listen: field_night, pond_night, forest_dawn (60 s), forest_night 60 s,
+  field_night_walk, forest_night_twig; listen writes <name>.calls.txt; runner times the
+  mix (mix_us). Goldens blessed: sound and loudness lines only, traces identical.
+- page ~/Documents/rpg-review/2026-12-03-sound: 13 steps today | new, 2 new only.
+why:
+- the beds are the floor and calls sit a few lu over it (near gain 150 of 255, singers no
+  nearer than far 70): sparse loud calls swung the 30 s clips over 9 lu; now 4.1.
+- steady singers slotted, not poisson: a poisson lark left a field silent a whole clip.
+- mix alone bunched rare draws for some salts; hash adds a lowbias32 finish. The old
+  chance draws keep mix, so cable sparks and the traces stay identical.
+- main: applied as a patch against d87328e (the lane began on fdce3c4 plus copies of
+  main's uncommitted listen merge, so a plain lane merge would have reverted the audit);
+  tests/golden/chains.txt and poise.txt kept their sound lines

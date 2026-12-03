@@ -1,0 +1,12 @@
+# the open field at night, 60 s (23 to 3), the player still 20 s, walking 10 s, still again:
+# the near crickets hush while the player moves, then come back one by one
+clock 23
+weather clear
+tp 40 30
+step 1200
+hold right
+step 300
+hold left
+step 300
+release
+step 1800
