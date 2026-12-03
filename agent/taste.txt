@@ -69,3 +69,5 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   drawn head turned a quarter per frame under a tuck layer): right side, proceed
 2026-12-03 no wolf face eyes (review 2026-12-03-wolf, two px eyes at the head's edges):
   eyes are too wide thats ugly
+2026-12-03 yes wolf claws across the faced side and the drawn face with one px eyes
+  (review 2026-12-03-wolf): right side

@@ -5,23 +5,12 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
 - taste the grazer robot rendered fresh (log 2026-12-02-40): every shot from the model,
   48x16, whole outlines (the cut 16 px cells lost them), in the 16 colors (the page shows
   the dropped 32). see: zig build run, the wrecks; ~/Documents/rpg-review/2026-12-02-chars
-- taste wolf claws up / down (2026-12-03, log 2026-12-03-3): one swipe of three flat arcs
-  across the whole faced side (down: over the ground in front of the feet; up: above the
-  head, behind it), was three marks beside one paw. see: zig build run, t, face down /
-  up, attack; tests/golden/img/wolf_claws_down.png. Covers the side as you meant?
-- taste wolf face (2026-12-03, log 2026-12-03-5): a drawn face on the 3d head facing down
-  (one px eyes under a frowning brow, a rust muzzle, the nose, two fangs, pink ear tips)
-  and right (brow, eye, muzzle, nose, a fang); not on the howl and pounce. see: zig build
-  run, t; tests/golden/img/wolf*.png. A bit more detailed as you meant?
 - taste wolf idle (2026-12-02): 60 ticks a pose (was 40), in game already.
   see: ~/Documents/rpg-review/2026-12-02-roll, question 2
 - taste down / up attacks (2026-12-02): swing, backhand and thrust facing down and up got
   their own keys, the hand travels a big arc now (the right facing is unchanged). Two
   critics: swing up and both backhands better; swing down and thrusts split. Better than
   before? see: zig build run, face down / up, attack; films in tests/golden/img/arc_*
-- taste ai sound (2026-12-02): local stable audio 3 clips beside ours, gain matched;
-  listen in the order of the list. Per pair: ship (trimmed), layer under ours, or drop?
-  Does the realistic dry style fit at all? see: ~/Documents/ai/results/sound/wav/listen.txt
 - taste grazer robot (2026-11-30): shell, moss, legs, lamp eye moods. see: zig build run,
   the wrecks in the west
 - taste combat feel, weapons (rusty, great, saber: v or n), juice, the four attack arcs
@@ -33,21 +22,6 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   see: zig build run, walk grass and sand, t for the wolf
 - taste ambience (2026-11-30): beds, places, room echo, bird songs. see: zig build run,
   walk forest, water, cliff; levels live in ambience.beds
-- q m1 combat architecture (agent draft 2026-12-03, today: one 14 move enum, a comptime
-  table per weapon incl. the wolf, combat.zig:12; arcs mapped in a switch, Player.zig:494;
-  the wolf special cased in ~12 places). A: grow today's tables (smallest diff, tables
-  double, each morph adds ifs). B: per class deltas on a shared archetype, flattened at
-  comptime into today's table; a Form (wolf, vampire, cyborg) is data, not ifs; moves name
-  a body motion, so a new weapon class costs blades only. C: runtime move graph from text
-  (live tuning, breaks comptime first). Pick: B. Then: weapon classes first (all three or
-  the sword alone), poise (robots stagger on every hit today), stamina gate (start above 0
-  today), riposte (all hp today) and chain lengths per class.
-- q m2 vampire and cyborg (agent draft, kb/morphs.txt): lore: pod signal strains like the
-  wolf (no curse, nothing holy). Vampire: tall coat, snow skin, a drain grab that heals,
-  mist dash, health costs. Cyborg: your player with a big rust machine arm and a visor,
-  armored jabs, a ground slam, an arm cannon, it can parry. One gauge with rates per form;
-  t / u tap = last form, hold + direction picks. Picks: as drafted, cyborg first. Or
-  change any line (looks, health costs, gauge, keys, order).
 - q a hud sign of the weapon in hand (only the state line weapon= today)?
 - q which sprites are missing that you want first?
 - q the sign texts are agent placeholders: the user writes the real ones

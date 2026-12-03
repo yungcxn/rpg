@@ -1,0 +1,14 @@
+done:
+- local ai leftovers removed (the user: remove the ais not used anymore): agent/tools/ai.zig
+  (README, budgets lines), /tmp/ai test images, six /tmp download scripts, the empty crash
+  marker in ~/Documents/ai. Kept: ~/Documents/ai/results (outputs), and the user's own
+  older ~/miniconda3, ~/.cache/huggingface (an ocr model, 2025-11-04), uv, python3.10.
+- 12 old lane worktrees removed (the user: remove the 12), changes archived as patches in
+  ~/Documents/rpg-lane-archive; two kept (c7586f8, 1ee80cc).
+- decisions: m1 B and its rules, m2 as drafted, audit go, m3 crab / bull / pike with poise
+  rules, m4 live chip synth, calm with gusts, real birds (kb/design.txt 2026-12-03); drafts
+  kb/morphs.txt, kb/creatures.txt, kb/ambience-plan.txt; the ai sound listen test dropped.
+- lanes running: audit, m1-forms, cyborg, ambient, listen, crab (lanes.txt cap widened).
+why:
+- the ai tool goes with the models: the art verdict (no local model makes finished sprites)
+  and the m4 pick (chip synth) leave it nothing to run; git history keeps it.

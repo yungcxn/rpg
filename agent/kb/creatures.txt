@@ -1,0 +1,48 @@
+creatures: m3 draft, the next three of direction C for m1's poise combat (Plan agent
+2026-12-03, read only; checked: robots.zig:12 max_hp 4, Game.zig:38 a lunge costs 2 half
+hearts, world.zig:886 the car wreck). Numbers are proposals; hp in rusty light hits (m1
+rescales damage). Ticks at 60 a second; parry active 8, roll invulnerable 3..19 of 27.
+
+A wreck crab (first: teaches poise and not to mash): 32x32, a low hubcap shell (rust,
+orange), navy legs, two sand lamp eyes on stalks, one big fiddler claw (the lopsided shape
+shows the facing). Jab: wind up 18 (aim locks at 12), active 6, recover 24, parryable.
+Double clamp: wind up 20, snap 4, gap 22, snap 6, recover 30 (the gap outlasts a roll's
+invulnerability: parry it). Guard: tucks for 40 after a chain's second hit (front lights
+clink for 0), then a shell spin (wind up 14, active 16, roll only). Poise 6 front, 3 back;
+broken: on its back 75 ticks. hp 10. Hits: shell sparks and clink, body oil; death: the
+hubcap pops off and stays. Lives at the west wrecks and the pond's sand banks. Sounds:
+skitter, two clacks (the parry tell), clink, spin whirr, hubcap ring out.
+
+B mower bull and grazer herd (teaches roll timing against armor, crowds): 32x32 on the
+grazer rig scaled up, mower deck jaw, mossy seat hump, two headlamps. Charge: paws twice,
+revs, lamps go snow white (white = roll only); wind up 40 (locks at 30), 30 ticks at 3 px
+a tick, skid 20, recover 40 (a full chain fits after). Deck sweep: wind up 16, active 12
+all around, recover 20, parryable. Poise 8, no stagger while charging; a charged attack or
+two heavies break it; broken: stalls and smokes 90 ticks. hp 14. Death: the blade spins
+down, blue scrap, the herd scatters. Herd: a bellow or a hit on a member stampedes 4-6
+grazers within 96 px for 60 ticks on one heading (half a heart each, a roll passes).
+Sounds: putter, rising rev (the tell), horn bellow, deck whine, stall sputter.
+
+C pond pike (teaches tells by ear and a punish window): 32x16 navy dart, hedge trimmer
+jaw, one lamp eye; under water only ripples and an eye glint. Leap: bubbles rise, wind up
+30 (locks at 20), a 16 tick arc over 48 px, the bite parryable, lands stranded. Edge snap
+within 16 px of water: wind up 12, active 4. Stranded: a flop slam every 30 (roll only),
+back in after 3. Poise 3 in a snap, 0 stranded (one full chain fits between flops). hp 6.
+The bridge (world.zig:915) becomes a gauntlet. Later: drones, the pylon spider.
+
+shared systems: poise u8 per robot with a recovery timer, hit() chips instead of always
+staggering, a break opens the same state as a parry (riposte_target keeps working), the
+howl deals poise; poise per player move on combat.Spec (light 1, great light 2, heavy 4,
+charged 8); attacks as data (harm, parry flag, box); herd id, alarm radius, shared heading;
+a water mask; robots 8 -> 16 with a 16 bit hit mask. Creatures as data like option B:
+Attack {windup, lock, active, gap, recover, harm, reach, speed, parry, armor, tell,
+motion}, Creature {body, hp, poise, shell, habitat, attacks, herd, look}, comptime
+EnumArray(Kind, Creature); Robots stays struct of arrays plus kind u4, attack u4, poise u8.
+First a behavior keeping refactor of the grazer, after the m1-forms merge.
+
+art: three facings each (a charge toward the camera barely moves side only): crab ~54
+frames (new rig), bull ~57 (robot.py), pike ~33 (new rig). Riskiest: the bull's charge
+facing down (roll timing reads from it): prove it on a review page first.
+agent picks (the user decides): order crab, bull, pike; poise as numbers; a broken bar
+opens a riposte; a 1 px poise bar over a chipped creature fading after 90 ticks; roll only
+attacks told by snow white lamps; three facings; after m1-forms and the poise rules.
