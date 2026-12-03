@@ -109,3 +109,5 @@
 2026-12-02-41 16 colors final: palette 32 reverted, 4 bit engine, robot and morph_down1 in 16
 2026-12-03-1 debt: slow zig build test
 2026-12-03-2 roll: the user's tuck roll back, a new side roll, dive gone; thrust lines dropped; m1 q
+2026-12-03-3 wolf claws up / down: one swipe across the whole faced side
+2026-12-03-4 wolf face: a drawn face over the 3d head, facing down and right

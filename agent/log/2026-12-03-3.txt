@@ -1,0 +1,11 @@
+done:
+- agent/art/claws_down.txt, claws_up.txt: one rake of three flat arcs, 64 degrees wide
+  (r 34 / 36), screen right to left; down centered 24,12 in the 48 px overlay (in front
+  of the feet), up 24,40 (above the head, drawn behind); blocks regenerated at 20,49 and
+  20,52 (px blade, put). The pounce already rakes both sides, unchanged.
+- live golden wolf_claws_down rewritten (looked at: the swipe crosses the ground in front
+  of the wolf); the up facing checked once with a headless shot (no golden).
+why:
+- the hit box was already the faced side (Player.reach_box, sweep 28 across), so only
+  the art said left / right. The rake's three marks step inward from r, so the down arc's
+  center sits 12 px lower than a first guess put it.

@@ -259,4 +259,4 @@ SHOTS.append(("wolf_morph", "morph", "down", [MORPH, MORPH + 10, MORPH + 20], []
 SHOTS.append(("wolf_blank", "idle", "down", [IDLE], [n for n, *_ in PARTS]))
 # the paws (wrists) and shoulders per frame: `px rakespec` drives the claw rakes from them
 MARKS = {"paw": "hand.R", "paw_l": "hand.L", "shoulder": "upperarm.R",
-         "shoulder_l": "upperarm.L"}
+         "shoulder_l": "upperarm.L", "face": "jaw"}

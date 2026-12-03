@@ -7,13 +7,12 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
   dark souls games (move sets per weapon class, chains, heavy, roll / sprint attacks,
   parry and riposte); the architecture q is in ask.txt (agent draft: option B, Form as
   data). First steps, since they are the dodge and the wolf's move set:
-  - player roll: done (log 2026-12-03-2), the side roll waits on the user's look in
-    ask.txt; next if they mind: a mid crouch between frames 1 and 2 (a critic's note)
-  - werewolf (the user 2026-12-03: "i love the werewolf and leap"): its up and down
-    attacks cover only left / right, make them cover the whole faced side; a bit more
-    detailed face
+  - werewolf (the user 2026-12-03: "i love the werewolf and leap"): claws up / down
+    cover the faced side, a drawn face (log 2026-12-03-3, -4; taste in ask.txt); left:
+    the howl and pounce keep the 3d face, the up attack's body still swings to one side
 - m2 a vampire and a cyborg (the user 2026-12-03, kb/design.txt): each its own form,
-  morph animation and move set on m1's combat, planned with m1
+  morph animation and move set on m1's combat, planned with m1 (draft kb/morphs.txt, q in
+  ask.txt)
 - m3 art overhaul (top priority, the user 2026-11-30): more creatures of direction C
   (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests; after m1,
   because a creature's telegraphs and hit reactions follow the combat it is built for
@@ -29,10 +28,10 @@ the rest:
   regularly); the sound listen test stays in ask.txt (clips in ~/Documents/ai/results)
 - 16 colors final (the user 2026-12-03, kb/design.txt): palette 32, its modes and the
   reshade reverted (log 2026-12-02-41); finish the art in the user's 16
-- constraints audit (the user 2026-12-02, kb/design.txt constraints are performance): go
-  through the sheet, material, gbuf, light and audio paths: where does data take more bits
-  than the 16 colors or the chip sound need (gbuf formats, material 16 bit, i16 at 32 khz,
-  mixer floats)? Pack it and measure frame time and memory before and after
+- constraints audit (kb/perf.txt 2026-12-03): do in order, each with gate --gpu and the
+  goldens: light pass on luma (expected pixel exact), shadow map rg16, gbuf to 32 bit
+  (watch motion seams); then material 8 bit; sfx adpcm and an integer mixer wait on the
+  user's ear; gains need a measure load: ask before any stress run
 - particles (taste 2026-12-02 yes, log 2026-12-02-37): weak spots left: path dust in tree
   shade reads pink, no particle sounds yet. Ambient redo (log 2026-12-02-38) waits on the review
   ~/Documents/rpg-review/2026-12-02-ambient; embers stay small on the lantern's dithered halo

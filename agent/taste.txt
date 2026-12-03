@@ -65,3 +65,5 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   detailed face
 2026-12-03 wish ambience: ambient sound, much more realism to ambient particles, smaller
   motes or wind and leaves falling or whatever is also a big goal
+2026-12-03 yes new side roll (review 2026-12-03-side-roll: the user's crouch frames, the
+  drawn head turned a quarter per frame under a tuck layer): right side, proceed
