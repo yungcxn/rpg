@@ -142,7 +142,7 @@ pub fn build(b: *std.Build) void {
     test_options.addOption(bool, "bless", bless);
     test_options.addOptionPathUntracked("golden_dir", b.path("tests/golden"));
     scenario_tests_mod.addOptions("test_options", test_options);
-    // today's ambience as wav clips to listen to: zig build listen (tests/listen.zig)
+    // today's ambience as wav clips to listen to: zig build listen [-- <dir>] (tests/listen.zig)
     const listen_mod = b.createModule(.{
         .root_source_file = b.path("tests/listen.zig"),
         .target = target,
@@ -155,6 +155,7 @@ pub fn build(b: *std.Build) void {
     const listen = b.addExecutable(.{ .name = "listen", .root_module = listen_mod });
     const run_listen = b.addRunArtifact(listen);
     run_listen.setCwd(b.path("."));
+    run_listen.addPassthruArgs();
     run_listen.has_side_effects = true;
     b.step("listen", "Ambience clips as wav, see tests/listen.zig").dependOn(&run_listen.step);
     // the pixel art tool: zig build px -- <cmd> (agent/tools/px.zig)

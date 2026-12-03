@@ -5,10 +5,12 @@
 // step per candidate: left the first pane, right the candidate. Every step is numbered;
 // one step on screen, left | right, playing in sync. A pane is a strip of `frames` cells
 // (`cell` px square, 1x; a tab's cell wins). ms: a frame's time at game speed, hold: the
-// last frame's extra ms (350). cell may be [w, h]; a tab may set frames, ms and cols
-// (frames per strip row; strips wrap into rows). A sound pane is { label, audio: a wav,
+// last frame's extra ms (350). cell may be [w, h]; a tab may set frames, ms, cols
+// (frames per strip row; strips wrap into rows) and zoom (a fixed integer zoom, 1 or the
+// game's; panes too wide to sit side by side stack). A sound pane is { label, audio: a wav,
 // text } (text: its lufs): the step's clips start together and loop, one heard at a time,
-// the flip swaps them at one instant.
+// the flip swaps them at one instant. A sound pane may set typing: a json file (zig build
+// listen writes voice_<name>.typing.json): its text types under the clip, in time with it.
 const speeds = [['normal', 170], ['game speed', 100], ['slow', 400]];
 const hold_ms = 350, flip_ms = 600;
 const stage_w = () => Math.max(1020, Math.min(window.innerWidth - 112, 1800));
@@ -34,9 +36,10 @@ const clip = (src) => clips[src] ??= fetch(src).then(r => r.arrayBuffer())
 // sound panes: every clip through its own gain, started at the same time, looping at the
 // shortest clip's length; the flip moves both gains at one instant (3 ms glide: no click)
 function listen(panes, stage, controls) {
-  const st = { side: 0, sources: null, busy: false, gone: false };
+  const st = { side: 0, sources: null, busy: false, gone: false, at: 0, end: 0, raf: 0 };
   const two = panes.length === 2;
   const gains = [];
+  const typers = [];
   const boxes = panes.map((p, i) => {
     const b = el('button', 'ctl');
     b.style.minWidth = '300px';
@@ -44,6 +47,11 @@ function listen(panes, stage, controls) {
     tag.append(el('b', null, two ? (i ? 'right' : 'left') : 'clip'), el('span', null, p.label));
     const text = el('p', 'why', p.text ?? '');
     b.append(tag, text);
+    if (p.typing) {
+      const cap = el('pre', 'typing');
+      b.append(cap);
+      typers.push({ cap, data: fetch(p.typing).then(r => r.json()), shown: '' });
+    }
     b.onclick = () => hear(i);
     stage.append(b);
     clip(p.audio).then(c => text.textContent += ` · ${Math.round(c.duration)} s`,
@@ -73,11 +81,33 @@ function listen(panes, stage, controls) {
       s.start(at);
       return s;
     });
+    st.at = at;
+    st.end = end;
+    if (typers.length) st.raf = requestAnimationFrame(type_on);
+  }
+  // each typing pane shows its page as typed at the clip's tick (rows split by \n)
+  async function type_on() {
+    if (!st.sources) return;
+    const now = ctx.currentTime - st.at;
+    for (const t of typers) {
+      const d = await t.data;
+      const tick = now < 0 ? -1 : (now % st.end) * d.tps;
+      const page = d.pages.find(p => p.from <= tick && tick < p.to);
+      let html = '';
+      for (let i = 0; page && i < page.text.length && page.at[i] <= tick; i++) {
+        const c = page.text[i].replace('&', '&amp;').replace('<', '&lt;');
+        const s = page.style[i];
+        html += s === 'b' ? `<b>${c}</b>` : s === 'c' ? `<i>${c}</i>` : c;
+      }
+      if (html !== t.shown) t.cap.innerHTML = t.shown = html;
+    }
+    if (st.sources) st.raf = requestAnimationFrame(type_on);
   }
   const play = el('button', 'ctl', '▶ play');
   function stop() {
     st.sources?.forEach(s => s.stop());
     st.sources = null;
+    cancelAnimationFrame(st.raf);
     play.textContent = '▶ play';
   }
   async function toggle() {
@@ -166,8 +196,9 @@ function show(si) {
     if (st.frame >= n) st.frame = 0;
     fill_frames();
     const count = st.flip ? 1 : t.panes.length;
-    const zoom = Math.max(2, Math.min(8, Math.floor((stage_w() - 48 - 20 * (count - 1)) /
-      (count * cell[0]))));
+    const zoom = t.zoom ?? Math.max(2, Math.min(8, Math.floor((stage_w() - 48 -
+      20 * (count - 1)) / (count * cell[0]))));
+    main.style.maxWidth = t.zoom ? 'none' : '';
     const list = st.flip ? [t.panes[st.side]] : t.panes;
     const sides = st.flip ? [st.side] : list.map((_, i) => i);
     const imgs = await Promise.all(list.map(p => load(p.src)));

@@ -396,3 +396,186 @@ taste 2026-12-03 cyborg concepts
 said the arm is nice but the colors are not really special (open.txt: A's arm nice); no explicit
   pick between A, B and C
 from 2026-12-03-cyborg, taste 2026-12-03 cyborg concepts
+
+case collie-ab held
+q a new creature, the collie (a herding machine that leads the grazer herd): which look to build on? it must read as a dog machine at 1x, not the grazer, crab or werewolf, and its crouch before the nip must read
+left A, the rough collie: a black dog machine, a high head on a long snout, flap ears, a sand ruff and nudge bar, the lamp on its brow, a whip aerial with a sand tip
+right B, the drover rover: a low stalking black chassis, a wedge head behind a sand bull bar, antenna ears, a sand saddle and chest, a beacon lamp on its shoulders, an aerial with a sand flag
+base none
+tab 64x48 2026-12-03-creatures-a/judge/collie_a_trot_down.png 2026-12-03-creatures-a/judge/collie_b_trot_down.png
+tab 64x48 2026-12-03-creatures-a/judge/collie_a_trot_up.png 2026-12-03-creatures-a/judge/collie_b_trot_up.png
+tab 64x48 2026-12-03-creatures-a/judge/collie_a_trot_right.png 2026-12-03-creatures-a/judge/collie_b_trot_right.png
+tab 64x48 2026-12-03-creatures-a/judge/collie_a_nip_right.png 2026-12-03-creatures-a/judge/collie_b_nip_right.png
+answer right
+taste 2026-12-03 yes collie B and banger B
+said id say review #4 both B meaning the collie and banger
+from 2026-12-03-creatures-a
+
+case banger-ab held
+q a new creature, the banger (a propane bird scarer machine: it hisses, bangs a cone, turns its horn a quarter clockwise): which look to build on? it must read at 1x, not the grazer or the crab, and the hiss before the bang must read
+left A, the bottle lying down: a long rust gas bottle with orange bands on four stubby legs like a squat pig, the brass horn along its back
+right B, the bottle standing: a tall rust gas bottle with orange bands on four splayed legs, the brass horn on top like a cannon on a post
+base none
+tab 64x48 2026-12-03-creatures-a/judge/banger_a_walk_down.png 2026-12-03-creatures-a/judge/banger_b_walk_down.png
+tab 64x48 2026-12-03-creatures-a/judge/banger_a_walk_right.png 2026-12-03-creatures-a/judge/banger_b_walk_right.png
+tab 64x48 2026-12-03-creatures-a/judge/banger_a_bang_right.png 2026-12-03-creatures-a/judge/banger_b_bang_right.png
+tab 64x48 2026-12-03-creatures-a/judge/banger_a_turn.png 2026-12-03-creatures-a/judge/banger_b_turn.png
+answer right
+taste 2026-12-03 yes collie B and banger B
+said id say review #4 both B meaning the collie and banger
+from 2026-12-03-creatures-a
+
+case vampire-ab held
+q which look should the vampire form take (the user's player changed: tall, slim, a high collar, an ink and navy coat with a wine lining, snow skin, orange eyes)?
+left A the count: a floor cloak closed over the body, a fan collar framing the head, slicked hair; the flare: risen, the cloak thrown open
+right B turned traveler: the player's spiky hair in ink, a stand collar, a short shoulder cape with two tails, free arms with talons, leaning in; a talon lunge
+base none
+tab 48x48 2026-12-03-vampire/strips/a_idle_down.png 2026-12-03-vampire/strips/b_idle_down.png
+tab 48x48 2026-12-03-vampire/strips/a_idle_up.png 2026-12-03-vampire/strips/b_idle_up.png
+tab 48x48 2026-12-03-vampire/strips/a_idle_right.png 2026-12-03-vampire/strips/b_idle_right.png
+tab 48x48 2026-12-03-vampire/strips/a_walk_down.png 2026-12-03-vampire/strips/b_walk_down.png
+tab 64x48 2026-12-03-vampire/strips/a_sig_down.png 2026-12-03-vampire/strips/b_sig_down.png
+answer left
+taste 2026-12-03 yes vampire A
+said a is nice but needs to be smaller not so tall
+from 2026-12-03-vampire
+
+case vampire-ac held
+q which look should the vampire form take (the user's player changed: tall, slim, a high collar, an ink and navy coat with a wine lining, snow skin, orange eyes)?
+left A the count: a floor cloak closed over the body, a fan collar framing the head, slicked hair; the flare: risen, the cloak thrown open
+right C folded wings: the cloak hung from two wing points over the shoulders, a scalloped hem, slicked hair; the wings open with ink ribs
+base none
+tab 48x48 2026-12-03-vampire/strips/a_idle_down.png 2026-12-03-vampire/strips/c_idle_down.png
+tab 48x48 2026-12-03-vampire/strips/a_idle_up.png 2026-12-03-vampire/strips/c_idle_up.png
+tab 48x48 2026-12-03-vampire/strips/a_idle_right.png 2026-12-03-vampire/strips/c_idle_right.png
+tab 48x48 2026-12-03-vampire/strips/a_walk_down.png 2026-12-03-vampire/strips/c_walk_down.png
+tab 64x48 2026-12-03-vampire/strips/a_sig_down.png 2026-12-03-vampire/strips/c_sig_down.png
+answer left
+taste 2026-12-03 yes vampire A
+said a is nice but needs to be smaller not so tall
+from 2026-12-03-vampire
+
+case font2-c held
+q is font b easier to read and less squeezed, with the animated bold and cursive kept?
+left font b today: cap 6, x-height 4, widths 1-5, gap 1, line 10
+right C taller letters: cap 7, x-height 5 (e a s g get their middle stroke), line 12
+base left
+tab 224x76 2026-12-03-font2/strips/judge_sign_today.png 2026-12-03-font2/strips/judge_sign_C.png
+tab 224x76 2026-12-03-font2/strips/dish_today.png 2026-12-03-font2/strips/dish_C.png
+tab 232x148 2026-12-03-font2/strips/menu_today.png 2026-12-03-font2/strips/menu_C.png
+tab 164x124 2026-12-03-font2/strips/bag_today.png 2026-12-03-font2/strips/bag_C.png
+answer right
+taste 2026-12-03 yes font C
+said c: taller letters
+from 2026-12-03-font2
+
+case cyborg3-dawn held
+q round 1's A with a red glass lens and the arm's ramps swapped whole: does dawn beat A?
+left round 1's A: the plate arm in wine rust orange sand
+right dawn: the same arm px in violet with sand tops, purple joints, the red lens
+base left
+tab 48x48 2026-12-03-cyborg3/strips/a_down.png 2026-12-03-cyborg3/strips/dawn_down.png
+tab 48x48 2026-12-03-cyborg3/strips/a_up.png 2026-12-03-cyborg3/strips/dawn_up.png
+tab 48x48 2026-12-03-cyborg3/strips/a_right.png 2026-12-03-cyborg3/strips/dawn_right.png
+tab 48x48 2026-12-03-cyborg3/strips/a_jab.png 2026-12-03-cyborg3/strips/dawn_jab.png
+answer right
+taste 2026-12-03 yes cyborg3 dawn
+said the dawn cyborg is the best but change lens to the other eye
+from 2026-12-03-cyborg3
+
+case kite-ab held
+q a new creature, the kite and reel (a ground winch flying a kite on a wire, the wire deadly only while a gust holds it taut): which look to build on? (the kite reads as a kite at 1x, its wire taut snow vs slack dotted wine, the reel on the ground beside the grazer)
+left A: a drum roller reel (a rust drum with a sky coil, two short legs) flying a sand box kite of two cells side on with a red ribbon
+right B: a spool walker reel (a standing spool of sky wire on four legs) flying a sand diamond kite face on with a red ribbon tail tied in bows
+base none
+tab 100x72 2026-12-03-creatures-b/strips/kite_a_gust_close.png 2026-12-03-creatures-b/strips/kite_b_gust_close.png
+tab 160x48 2026-12-03-creatures-b/strips/kite_a_facings.png 2026-12-03-creatures-b/strips/kite_b_facings.png
+tab 160x48 2026-12-03-creatures-b/strips/kite_a_calm.png 2026-12-03-creatures-b/strips/kite_b_calm.png
+answer right
+taste 2026-12-03 yes kite B and pigeonhole B
+said all b
+from 2026-12-03-creatures-b
+
+case pigeon-ab held
+q a new creature, the pigeonhole (an old mail sorter on wheels that catches what is thrown at it with lazy tong arms and files it into one of six slots): which look to build on? (the catch reads at 1x, the filed slot lights, its shut night form)
+left A: a sorting case, a tall wine cabinet with a 3x2 grid of slots on its front, a drawer, a hooded lamp, brass tongs on its top corners
+right B: a carousel, a round wine drum with six slots round its waist that turns an empty slot to the front, the lamp on a bent stalk, brass tongs
+base none
+tab 100x80 2026-12-03-creatures-b/strips/pigeon_a_catch_close.png 2026-12-03-creatures-b/strips/pigeon_b_catch_close.png
+tab 200x64 2026-12-03-creatures-b/strips/pigeon_a_facings.png 2026-12-03-creatures-b/strips/pigeon_b_facings.png
+tab 200x64 2026-12-03-creatures-b/strips/pigeon_a_shut.png 2026-12-03-creatures-b/strips/pigeon_b_shut.png
+answer right
+taste 2026-12-03 yes kite B and pigeonhole B
+said all b
+from 2026-12-03-creatures-b
+
+case vampire2-hair held
+q the user liked A but asked: smaller, not so tall, and a version with hair more like their player's (spiky, messy); does the right do that and stay as nice as A?
+left round 1's A the count: floor cloak, fan collar, slicked hair, the flare
+right A small with the player's spiky hair in a dark navy with a blue sheen
+base left
+tab 48x48 2026-12-03-vampire2/strips/a_idle_down.png 2026-12-03-vampire2/strips/v3_idle_down.png
+tab 48x48 2026-12-03-vampire2/strips/a_idle_up.png 2026-12-03-vampire2/strips/v3_idle_up.png
+tab 48x48 2026-12-03-vampire2/strips/a_idle_right.png 2026-12-03-vampire2/strips/v3_idle_right.png
+tab 48x48 2026-12-03-vampire2/strips/a_walk_down.png 2026-12-03-vampire2/strips/v3_walk_down.png
+tab 64x48 2026-12-03-vampire2/strips/a_sig_down.png 2026-12-03-vampire2/strips/v3_sig_down.png
+answer right
+taste 2026-12-03 yes vampire round 2 step 3
+said A small, your hair
+from 2026-12-03-vampire2
+
+case player-heavy2-sword held
+q the rusty sword's second heavy: does it read as the big second hit, a wide sweep?
+left today: the light swing's frames shown again for the second heavy
+right new: coiled low with the blade behind, a wide flat smear across the front, straight out
+base left
+tab 64x64 2026-12-03-player-art/strips/heavy2_rusty_right_old.png 2026-12-03-player-art/strips/heavy2_rusty_right_new.png
+tab 64x64 2026-12-03-player-art/strips/heavy2_rusty_down_old.png 2026-12-03-player-art/strips/heavy2_rusty_down_new.png
+tab 64x64 2026-12-03-player-art/strips/heavy2_rusty_up_old.png 2026-12-03-player-art/strips/heavy2_rusty_up_new.png
+tab 64x64 2026-12-03-player-art/strips/heavy2_rusty_left_old.png 2026-12-03-player-art/strips/heavy2_rusty_left_new.png
+answer right
+taste 2026-12-03 yes player own frames
+said the right side is really good
+from 2026-12-03-player-art
+
+case player-heavy2-great held
+q the greatsword's second heavy: does it read as the heaviest swing, a wide sweep?
+left today: the light swing's frames shown again for the second heavy
+right new: the wide sweep with the greatsword
+base left
+tab 64x64 2026-12-03-player-art/strips/heavy2_great_right_old.png 2026-12-03-player-art/strips/heavy2_great_right_new.png
+tab 64x64 2026-12-03-player-art/strips/heavy2_great_down_old.png 2026-12-03-player-art/strips/heavy2_great_down_new.png
+tab 64x64 2026-12-03-player-art/strips/heavy2_great_up_old.png 2026-12-03-player-art/strips/heavy2_great_up_new.png
+tab 64x64 2026-12-03-player-art/strips/heavy2_great_left_old.png 2026-12-03-player-art/strips/heavy2_great_left_new.png
+answer right
+taste 2026-12-03 yes player own frames
+said the right side is really good
+from 2026-12-03-player-art
+
+case player-stab-saber held
+q the saber's finishing stab: does it read as a quick deep stab?
+left today: the sword's thrust frames
+right new: a fencer's lunge, low in guard, the body driving forward, arm and beam one line
+base left
+tab 64x64 2026-12-03-player-art/strips/stab_saber_right_old.png 2026-12-03-player-art/strips/stab_saber_right_new.png
+tab 64x64 2026-12-03-player-art/strips/stab_saber_down_old.png 2026-12-03-player-art/strips/stab_saber_down_new.png
+tab 64x64 2026-12-03-player-art/strips/stab_saber_up_old.png 2026-12-03-player-art/strips/stab_saber_up_new.png
+tab 64x64 2026-12-03-player-art/strips/stab_saber_left_old.png 2026-12-03-player-art/strips/stab_saber_left_new.png
+answer right
+taste 2026-12-03 yes player own frames
+said the right side is really good
+from 2026-12-03-player-art
+
+case player-run held
+q running: does it read as running, not a fast walk?
+left today: the walk frames played at run speed
+right new: its own run, leaning in, the cape flaring back, a dip on each step, up in the air
+base left
+tab 64x64 2026-12-03-player-art/strips/run_right_old.png 2026-12-03-player-art/strips/run_right_new.png
+tab 64x64 2026-12-03-player-art/strips/run_down_old.png 2026-12-03-player-art/strips/run_down_new.png
+tab 64x64 2026-12-03-player-art/strips/run_up_old.png 2026-12-03-player-art/strips/run_up_new.png
+tab 64x64 2026-12-03-player-art/strips/run_left_old.png 2026-12-03-player-art/strips/run_left_new.png
+answer right
+taste 2026-12-03 yes player own frames
+said the right side is really good
+from 2026-12-03-player-art

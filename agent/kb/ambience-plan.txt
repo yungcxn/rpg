@@ -44,6 +44,7 @@ new generators integer from the start; clear places within 5 lu, rain at most 5 
 built (lane sound 2026-12-03, kb/audio.txt live calls): step 3 crickets only (5, Dolbear,
 drift, hush), step 4 and 4b in full (species per habitat, answers, poisson gaps, dawn
 chorus, midday lull, far duller and wetter, bubbles, owl pairs, far fox, twigs and steps,
-trunk creaks in gusts, nightjar, pipit and quail). Left: step 2 wind, the leaf grains of
-step 3, step 5; one shots (cicadas, frogs, woodpecker, relics) are still baked and not
-dulled by distance.
+trunk creaks in gusts, nightjar, pipit and quail). built (lane wind 2026-12-03, kb/audio.txt
+one wind): step 2 (the coupling below, driven air and cliff beds, a whistle; the drive byte
+yes, the integer bed svf not earned) and the leaf grains of step 3. Left: step 5; one
+shots (cicadas, frogs, woodpecker, relics) are still baked and not dulled by distance.

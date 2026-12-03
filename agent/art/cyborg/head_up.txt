@@ -1,12 +1,12 @@
-# the cyborg's head facing up: the player's with the visor band across the back of the
-# hair and the lens's rim at the right; anchor 8 11
+# the cyborg's head facing up: the player's with the lens strap across the back of the hair
+# and the red glass's edge at the right; anchor 8 11
 .......kkk......
 ...k.kkuuuk.k...
 ..kukuuwuwwkuk..
 ...kwwwwuwwuuk..
 ..kuuwwwuwuuwuk.
 ..kwuuwuwwuwwk..
-..kkkkkkkkkkkWk.
+..kkkkkkkkkkkrk.
 ..kwuwwwwuwwwk..
 ...kwwwwwwwwkk..
 ....kkkkkkkkk...

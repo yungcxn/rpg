@@ -1,0 +1,25 @@
+# the wreck crab on the sheet (agent/blender/crab.py, look b): `CRAB=b blender -b
+# --factory-startup -P agent/blender/export.py -- agent/blender/crab.py /tmp/crab.tri`, then
+# `zig build px -- rasterize /tmp/crab.tri agent/art/crab/sheet.txt`. every shot keeps the
+# export's 64x32 cell (root at 32,25). rows 86..93 from tile 48 (14 cells a row pair), the
+# spin at 48,33. facings down, up, right (the game mirrors right for left); the spin, on its
+# back and the death are facing free; the guard is the spin's frame 0 (down), 1 (right),
+# 2 (up); the alert is the idle; the clamp's second snap is its snap frame again.
+crab_walk_down 48 86
+crab_walk_up 64 86
+crab_walk_right 80 86
+crab_idle_down 96 86
+crab_jab_down 48 88
+crab_jab_up 64 88
+crab_jab_right 80 88
+crab_idle_up 96 88
+crab_clamp_down 48 90
+crab_clamp_up 64 90
+crab_hurt_down 80 90
+crab_hurt_up 92 90
+crab_clamp_right 48 92
+crab_hurt_right 64 92
+crab_death 76 92
+crab_idle_right 88 92
+crab_back 96 92
+crab_spin 48 33

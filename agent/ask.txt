@@ -2,6 +2,11 @@ ask: what waits on the user, asked in one batch at session start (playbooks/next
 taste = the user looks or plays and judges; q = a decision. The verdict goes to taste.txt
 (taste) or kb/design.txt (q), then the line goes.
 
+- taste the pad (lane pad, kb/design.txt pad has the layout and why): plug in the ps4/5
+  pad, zig build run; walk, tap circle (roll on release), hold it (run after 1/3 s), R1
+  R2 L1 L2, triangle (wolf), options (the menu shows the pad's buttons), share (bag),
+  pull the pad out and back in. Do rolls get eaten or the run start late? Does straight
+  up on the stick walk up?
 - taste the grazer robot rendered fresh (log 2026-12-02-40): every shot from the model,
   48x16, whole outlines (the cut 16 px cells lost them), in the 16 colors (the page shows
   the dropped 32). see: zig build run, the wrecks; ~/Documents/rpg-review/2026-12-02-chars
@@ -29,3 +34,9 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   you decide (fewest surprises); (b) a hard gate: only candidates it picks reach you (it
   would hide 3 of your 5 past yeses); (c) an opus pass on ties (~5x a job). Recommendation:
   (a), and rescore after 10 new verdicts
+- q more creative mobs (kb/enemy-concepts.txt round 2: 15 concepts, critique, shortlist):
+  which join the order after the decided ones, which two as 3d looks first, and three
+  rules: a creature may add an m1 state (the stag's antler bind), fire may change the
+  ground for a day (the burner), creatures eat each other while you are away. (agent:
+  buzzard, baler, condenser, shrike, stag join; buzzard and stag as looks first; yes to
+  all three rules)

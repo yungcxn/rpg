@@ -1,0 +1,20 @@
+done:
+- gpu gate green on main with wind, cyborg3, pad (the run the spend limit cut off)
+- merged lane debug (F3 overlay, kb/debug-view.txt), lane crab (the crab row, 60 cells,
+  three crabs placed) and lane creatures-a (collie.py, banger.py, raster materials after
+  cyborg3's recolors); conflicts by hand: control.zig help and tests (pad, debug, robot),
+  input.zig footer, scene.zig footer checks, README kb list, golden.txt, ask, debt, open
+- input.Entry.act optional: the Debug footer entry (F3, no action) shows its keycap with
+  the pad too (scene.caps_px); the footer fits its plate in both glyph modes (comptime)
+- golden.txt: the debug block after the pad block, its talk close dropped (the pad block
+  closes it); debug_view reblessed: the same scene plus the west car's crab chasing; every
+  other image the same; captures rewritten
+- verdicts (taste.txt): vampire A smaller, with teeth, with the player's hair; collie B and
+  banger B (the judge took collie A); the crab moves "really nice"; font C. Held judge
+  cases added: collie-ab, banger-ab, vampire-ab, vampire-ac, font2-c
+- lanes resumed in their old worktrees (EnterWorktree): player-art (its blades overlapped
+  the crab's tiles rows 86-93: told to move them), house, creatures-b; vampire round 2;
+  font2 phase 2 (bake C); a research agent drafts more creative mobs
+why:
+- debug after pad in golden.txt: only debug_view, a new image, changes; the reverse order
+  would shift every pad frame

@@ -3,6 +3,7 @@
 pub const art = @import("art.zig");
 pub const world = @import("world.zig");
 pub const input = @import("input.zig");
+pub const pad = @import("pad.zig");
 pub const Player = @import("Player.zig");
 pub const Game = @import("Game.zig");
 pub const scene = @import("scene.zig");
@@ -13,17 +14,20 @@ pub const ambience = @import("ambience.zig");
 pub const items = @import("items.zig");
 pub const combat = @import("combat.zig");
 pub const dialogue = @import("dialogue.zig");
+pub const voice = @import("voice.zig");
 pub const text = @import("text.zig");
 pub const ui = @import("ui.zig");
 pub const weather = @import("weather.zig");
 pub const robots = @import("robots.zig");
 pub const particles = @import("particles.zig");
 pub const Recorder = @import("Recorder.zig");
+pub const debug = @import("debug.zig");
 
 test {
     _ = art;
     _ = world;
     _ = input;
+    _ = pad;
     _ = Player;
     _ = Game;
     _ = scene;
@@ -36,8 +40,10 @@ test {
     _ = items;
     _ = combat;
     _ = dialogue;
+    _ = voice;
     _ = weather;
     _ = robots;
     _ = particles;
     _ = Recorder;
+    _ = debug;
 }

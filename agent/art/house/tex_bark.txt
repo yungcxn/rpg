@@ -1,0 +1,18 @@
+# bark: the user's tree trunk (sheet px x 76..84, y 208..223: tiles 4,13 and 5,13); a raster
+# texture for boards and beams (px raster ... tex timber <this>)
+nnuuuwuwu
+uuwuuwnwu
+uuwuuwnwn
+uuwuuwuwn
+uuwnuwuuw
+uuwnuuuuw
+uuwnuuwuw
+uuwuuwuuw
+wnuuuwuuw
+wnuuuwuuw
+uwuuuwuuw
+uwuuuuwuu
+uwuuwuwuu
+uwnuwuwuw
+uwnuwuwuu
+uwuuwuwuu

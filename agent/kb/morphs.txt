@@ -35,15 +35,18 @@ range looking but short in game (a design step for later).
 - look concepts (lane cyborg 2026-12-03, review ~/Documents/rpg-review/2026-12-03-cyborg):
   agent/blender/cyborg.py loads player.py (rig, parts) and swaps the right arm, CYBORG=a|b|c
   (big, huge, lean piston arm; tattered hem, cape torn off the arm side, shredded short);
-  drawn heads agent/art/cyborg/head_*_b.txt (a visor: sand brow plate, ink housing, one px
-  snow lens; head_*.txt now hold lane cyborg2's lens). What held: soft spheres in orange
+  drawn heads with a visor (sand brow plate, ink housing, one px snow lens; b's in
+  head_*_b.txt, A's in git at 331b0e5, head_*.txt now lane cyborg3's lens). What held: soft
+  spheres in orange
   read as flesh, a sack or a belly (two critics); flat boxes in raster.zig "plate" (wine
   rust orange sand) give a hard light edge per plane, boxes turned 45 deg show a lit and a
   dark face from every side; base 0.5 turned the arm gold, 0.4 muddy, 0.45 kept. From the
   side a hanging near arm reads as a belly: the side idle holds the fist at the waist
   (idle_side). Side and jab strips grade 80 (pillow: the bright arm sits low right against
   the upper left light). Critics: still no metal read at 1x.
-- drawn arm, schemes, lens, saber (lane cyborg2 2026-12-03, review
+- rejected (the user: looks extremely fucked, left is better; its arm_ and beam_ stamps
+  are dead, CYBORG=s and CYBORG_SCHEME never reached cyborg.py): drawn arm, schemes, lens,
+  saber (lane cyborg2 2026-12-03, review
   ~/Documents/rpg-review/2026-12-03-cyborg2, LEFT old A, RIGHT a scheme): CYBORG=s hides
   the 3d right arm and pastes agent/art/cyborg/arm_<facing>.txt at the arm mark
   (upperarm.R), beam_<facing>.txt under it, the slash per frame (arm_slashN, beam_slashN,
@@ -70,6 +73,22 @@ range looking but short in game (a design step for later).
   Next: a 2x2 saturated lens with a dark ring, a snow spec and a flicker; a saturated
   blade edge and a hilt glow; the hit arc joined to the tip and thicker; a chunkier slash
   arm; the cape notch drawn; a shot right tab for the ranged weapons.
+- lens and arm colors on A (lane cyborg3 2026-12-03, review
+  ~/Documents/rpg-review/2026-12-03-cyborg3, LEFT round 1's A strips, RIGHT A + lens + one
+  recolor): head_*.txt: a 2x2 red glass over the whole right eye, a snow glint upper left,
+  an ink rim, the strap to the head's edge (up: the glass's red edge). Arm: CYBORG_ARM=
+  violet|venom|dawn exports the arm as raster.zig recolors (a material with recolors =
+  "plate" renders as plate, its px take the new ramp step for step; enclosed and lone px
+  that showed the arm's color in A go with it): violet wine purple pink snow, venom wine
+  purple lime snow, dawn wine purple pink sand; joints ink wine purple. Proof per frame
+  (masks in the page dir): only the arm and the lens change, plus 1 to 3 edge px a frame
+  in right and jab that had the arm's color in A (lone after the swap, merged). px grade
+  (down up right jab): A 100 100 80 80, lens only 100 100 80 90, violet and dawn 100 100
+  90 90, venom 100 100 80 90; orphans and specks never above A's but right frame 0 (+2
+  specks: the strap's 2 rust px by the pauldron). Failed (own look and counts): green
+  arms (the green step is the grass: the arm reads hollow), crimson (its red shade merges
+  with the cape; red and white is Zero's), navy darks (4 more specks up, wine and navy
+  checker), ink or wine sides (the arm melts into the outline), peach tops (a skin fist).
 
 rules: one gauge shared, each form its own drain and spell cost (Form data); t / u tap:
 the last form or back, hold + a direction picks one (up wolf, left vampire, right

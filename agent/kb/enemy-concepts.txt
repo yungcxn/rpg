@@ -1,0 +1,892 @@
+enemies: concept research for m6 (agent draft 2026-12-03, read only round, nothing built)
+The user's wish (2026-12-03): "you may add enemies ... enemies need extremely original and
+creative thinking before for design and attack behaviour". This is that thinking: research,
+seeds, eight specs, a hostile critique, a shortlist and questions. Every number is a proposal.
+
+terms used below:
+- ticks at 60 a second. w / a / r: wind up / active / recover. lock: the wind up tick from
+  which the aim stops following (robots.zig Attack.lock). harm in half hearts (the grazer's
+  lunge is 2, the player has 6).
+- hp and poise in rusty light hits: a rusty light takes 1 hp and 1 poise, a heavy 2 / 4, a
+  charged 3 / 8, a riposte 6 (combat.zig). Scale: grazer hp 4 poise 2, crab 10 / 6, bull
+  14 / 8, pike 6 / 3 (kb/creatures.txt).
+- the player: walk 1.0, run 1.75 px a tick; a roll is 27 ticks, untouchable 3..19, 2.5 px a
+  tick (67 px); a parry is active 8 ticks after 1; after a hit 60 ticks of blink.
+- lamp code (decided for roll only attacks 2026-12-03, used for every machine here): warm =
+  calm, hot (orange to red) = a parryable wind up, snow = roll only, dark = open or stunned.
+- hard rules checked on every concept: no gods, worship, shrines, rites, idols, revered or
+  worshipped machines, no angels; no lore and no npcs: a machine's old function is only the
+  designer's reason for its behaviour, the game never tells it.
+
+
+1. research: what makes enemies memorable and fair (principles, not monsters)
+
+- five phases, and the recover is the reward (Zhang, ds3 anatomy): opening pose (the
+  silhouette says the weight), signal (wind up, no hitbox), attack (the only live part,
+  often 2-4 frames), end pose, return (the longest part: the window of opportunity).
+  Signal plus attack at least ~340 ms (20 ticks) for a new move, shorter only on weak
+  enemies. Fewer and shorter returns are the main difficulty knob.
+  for us: every attack below lists w / a / r; a committed attack recovers 20+ ticks.
+- tells are sound as much as sight (same source: players learn a boss's rhythm by ear,
+  blindfolded runs work). for us: each tell has a shape change and a sound of its own;
+  the sound carries the timing, the shape the direction.
+- one danger sign, but it must not hide the body and should name the counter (sekiro's
+  perilous kanji: thrust, sweep and grab each have their own counter, mikiri, jump,
+  dodge; players complain the glyph covers the body and looks alike for all three).
+  for us: the lamp code is on the body, never over it, and its two values name the
+  counter (hot parry, snow roll); keep it to those.
+- a tell that sometimes hurts and sometimes not breaks trust; feints and delays are fair
+  only when the delay itself is readable (souls telegraph essays; elden ring's delayed
+  swings are the usual complaint). for us: no feints in this set; every held wind up has
+  a visible clock (a hiss rising, a light shrinking, a cloud tightening).
+- each enemy is a question the toolkit answers (doom eternal: every demon has a weakness
+  that nullifies it; the marauder as the "instructive" enemy). for us: every concept
+  names the verb it teaches: parry, roll, poise break, throw, spells, lantern, howl,
+  terrain.
+- enemies as locks, items as keys (zelda; my knowledge, no write-up fetched: minish
+  cap's helmasaur loses its mask to the gust jar, alttp's terrorpin needs the hammer).
+  for us: the keys we have are the throw, the bolt and nova, the lantern, the howl.
+- build on what came before, then take a tool away (hollow knight critique: each enemy
+  is a small change on earlier ones; later ones remove one tool so another must be used).
+- variety from mixing simple enemies (alttp: most enemies do exactly one thing, the
+  variety is in the mixes). for us: one to three attacks each, in roles that combine:
+  fodder, bruiser, artillery, controller, support, ambusher, swarm.
+- behaviour as attributes plus triggers (build a bad guy workshop: movement, quality,
+  ability; triggers: hit, proximity, timer, line of sight, after an action). Good enemies
+  mix two or three attributes; I used the list to push the seeds into odd corners.
+- creatures that live for themselves (rain world: food, shelter, home before the rain;
+  relations per creature pair; soft biases instead of scripts; "shape the world, not the
+  ai"). elden ring adds hours (bosses that ride only at night; my knowledge). for us:
+  each concept has a need, an hour, a place and a relation to the others; the land's
+  systems (wind, sun, rain, dusk, sound) decide when it is dangerous.
+- never unfair, each encounter different (hyper light drifter's stated goals; the dash is
+  the core answer). for us: the roll is our core answer, so the set needs attacks where
+  the roll is right (snow) and attacks where it is wrong (a parry or a step is better).
+- enemies the player can turn against the world (death's door, review excerpt: a well
+  timed arrow knocks the skull backpack enemy over, and it can be led to roll into walls
+  or other enemies). for us: area attacks that also hit machines make the mix a toolbox.
+- at 16-32 px (my assessment, from our taste log): a tell must move the silhouette by 2+
+  px, light a lamp of 2+ px, or throw particles; a 1 px color change alone is lost at 1x.
+  Hitboxes no bigger than the drawn body (souls enlarges them for a power fantasy; at 1x
+  that reads as cheating).
+- tunic: no design write-up found in this pass; nothing specific taken from it.
+
+
+2. diverge: raw seeds (angle in brackets; -> taken to section 3, x dropped and why)
+
+1. kite and reel: a weather kite on a winch crawler; the wire is taut (deadly) only in
+   gusts and lies slack (cuttable) between them [old function, wind, pair] ->
+2. pigeonhole: a mail sorter that catches and files anything thrown; full, it leaves to
+   deliver [old function, the throw verb] ->
+3. burning glass: a solar cooker tortoise; its focus spot sits on a ring at its focal
+   distance, only on sunlit ground [sun, shade, hour] ->
+4. banger: a propane bird scarer: hiss, bang, turn clockwise; the blast flinches every
+   machine and silences the birds [old function, sound] ->
+5. collie: a herding machine that nips the player toward the herd and hazards and
+   whistles the next grazer in [pastoral, group] ->
+6. lamp heron: a streetlamp among the road's streetlamps; its light pool shrinks onto you
+   before the beak comes [prop until it moves, light, night] ->
+7. glint pack: survey hounds passing a visible attack token by mirror flashes, lamp
+   blinks at night [light, group] ->
+8. icebox: a chest freezer croc whose water is the shade; long evening shadows widen its
+   ground [shade, hour] ->
+9. murmuration: dusk drones in a flock whose shape is the tell: ball, line, pour [hour,
+   group] (a replacement in section 4)
+10. lyre: a lyrebird with a tape reel tail; records your moves and plays them back at you
+    [sound, mimicry] (a replacement in section 4)
+11. sower: a seed drill planting rows of thorn seeds that sprout into hedges [arena] x a
+    lakitu with seeds; lasting hedges grief a small map; dynamic solid tiles
+12. repeller: an ultrasonic pest repeller stalking at night, the crickets hush around it
+    [sound, night] x its tell is sound only; the invisible stalker is a trope
+13. lightning rod: a weather mast that draws the storm's strikes and arcs them over wet
+    ground [storm] x storms are rare, too little play for a slot; botw already strikes
+    metal; keep for a rare storm event
+14. tedder: a hay rake whose tines fling what it stands on: hay (harmless), path grit
+    (hurts), sand (a puff) [terrain] x a good rule on a weak silhouette; a later variant
+15. plough and harrow: a tractor dragging a spiked roller on a chain; the danger trails
+    behind and swings out on its turns [pair] x close to alttp's ball and chain trooper
+16. tidy: a street sweeper that gathers scrap and rebuilds downed machines [cleaning,
+    support] x a necromancer in a broom skirt; chasing healers is tedious
+17. surveyor: a theodolite tripod that plants stakes, then snaps string lines taut between
+    them [old function, arena] x merged into the kite's line
+18. signal: a traffic light that punishes moving on red [old function] x red light green
+    light is a known trope, and red would clash with the lamp code
+19. relay mast: an alarm whose chirp hops mast to mast, heard coming nearer [sound,
+    support] x no fight of its own; an alarm for the ruins later
+20. drain eel: surfaces in the road's puddles after rain and shocks the wet ground [rain]
+    x the pike in a puddle; its rain rule could join the pike later
+21. filament moths: they crowd and dim the held lantern [night, light] x a swarm whose
+    only threat is the dark; weak alone
+22. cicada molter: armored while the chorus sings, it sheds its shell as a decoy and flees
+    soft [sound, hour] x two bodies per kill; armor that breaks is the darknut's
+23. shadow tarp: a solar film lying in the open, a shadow with nothing above it; a gust
+    lifts it onto you [shadow, wind] x a lovely tell, but the grab from above is the
+    wallmaster's; keep "a shadow without a caster" for an ambush later
+24. pump jack: a nodding oil donkey that slams on a strict beat; its oil makes you slide
+    [old function, terrain] x a rhythm hazard more than a creature
+25. combine: its header reel pulls everything in; jam it with a thrown rock [harvest] x
+    boss size, later
+26. center pivot: an irrigation arm sweeping a huge circle over a field [irrigation] x a
+    rotating bar: a hazard, not an animal
+27. impact sprinkler: tick tick tick, then the fast return; the jet shoves [garden, sound]
+    x a turret; its tick rhythm went into the banger
+28. claw crane: a gantry grabber that drops you somewhere else [old function] x the
+    wallmaster again
+29. dish hound: a blind dish head hunting by your footsteps per surface; a thrown pot
+    distracts it [sound, terrain] x the blind hunter trope
+30. water tower strider: a tank on four long legs, a drench slam [prop] x the tripod trope
+31. scarecrow mover: a field machine whose approach lifts every bird ahead of it [ecology
+    tell] x a tell, not a creature: it became the banger's bird silence
+32. fencer: posts and an electric wire on a pulse beat that pen you in [pastoral, arena]
+    x the planned pylon spider in other clothes; its pulse beat is worth giving the spider
+33. pod touched: whatever a fallen pod touches turns and spreads it through a herd
+    [direction c] x reads only with lore
+
+
+3. converge: the eight strongest (the draft, before the critique)
+
+3.1 kite and reel
+look: two bodies and a wire. The reel: 16x16, a wire drum (rust, its coil sky) on two navy
+  wheels and two short legs, a crank arm, one lamp. The kite: a 16x16 box kite of two sand
+  canvas cells on wine struts with a red ribbon tail of 8-12 px (the accent, and it shows
+  the wind), drawn 12-20 px over its ground shadow. The wire: 1 px; slack it lies on the
+  ground dotted in wine, taut it is a solid snow line (snow = roll only).
+habitat and hour: open meadows and the plateau tops (where the cliffs moan), by day; a
+  windy spell brings more of them and longer taut spells; at night and in calm weather the
+  kite lies folded on the reel's back: asleep, the easy kill, if you know.
+loop: the reel crawls (0.4 px a tick), the kite rides 48-72 px downwind (mostly west, the
+  breeze of particles.blown). It spots you at 96 px (the kite sees far), then the reel
+  crawls to lay the wire across you (you within 12 px of the line). A gust wave arrives
+  (the grass crest rolls east at ~38 px a second, wind.gust): the wire goes taut and the
+  kite swings with the gust (with inertia), so the line sweeps an arc around the reel.
+  Between gusts the wire sags: a blade hit on it cuts it, the kite tears free and drifts
+  west off the map, and the reel fights alone.
+attacks:
+- wire sweep (roll only): tell: the grass wave coming, the ribbon stiffening, the wire
+  turning from dotted wine to solid snow over 12 ticks, an aeolian whistle whose pitch
+  follows the wind. Active while the wind at the kite is over a threshold (40-80 ticks);
+  touch: harm 1 and 12 px of knock across the line. Counter: cross on the slack, roll
+  across when taut, stay upwind (east) of the reel where the wire never goes.
+- reel in dive (roll only): tell: the reel's lamp snow, ratchet clicks speeding up, the
+  kite's shadow sliding onto you and darkening; w 30 (lock 20), a 6 (it drops), harm 2;
+  then the kite lies tangled 70 ticks: one hit breaks it open, a riposte ends it.
+- crank snap (parryable): within 16 px of the reel: lamp hot, the crank cocks back; w 16
+  (lock 10), a 5, r 24, harm 2; a parry opens the reel for 60.
+hp / poise: reel 6 / 3, kite 3 / 1 (hittable only when down or low).
+teaches: the weather is in the fight (read the gust wave); attack the link, not the body;
+  cross a line on the slack or by a roll.
+closest: alttp's ball and chain trooper and the chain chomp (a tethered danger); laser
+  fences between two drones in shooters. Differs: the line is deadly only when the wind
+  makes it so, it can only be cut while harmless, and its anchor walks to lay it on you.
+cost: new: a line hazard (segment against box, a 1 px line drawn solid or dotted), a body
+  moved by wind_at with inertia, a flying sprite whose shadow sits off its feet, two
+  linked rows (a partner index). States: reel 7 (patrol, place, crank w / a / r, open,
+  down), kite 5 (ride, dive w, drop, tangled, free). Art ~45 frames (the reel 3 facings x
+  ~12, the kite ~8 without facings). Sound: one live tone that follows the wind (chip
+  synth), a ratchet, a snap. Waits on lane wind (one wind for everything).
+
+3.2 pigeonhole
+look: 32x32: a tall cabinet (wine wood) on three navy wheels; its back a grid of 3x2
+  pigeonholes, each with a 2x2 lamp that lights sand when the slot is full; two lazy tong
+  arms (rust zigzag scissor arms, 6 px folded, 32 px out); a hooded lamp on top; at night
+  an ink roller shutter closes its front.
+habitat and hour: the cottage garden and the old road (pots, rocks, apples), office hours
+  8-17; at night it is shut: asleep, untouchable, you walk past.
+loop: it roams and picks up loose things within 64 px (pots, rocks, fallen apples, the
+  scrap of downed machines, the crab's hubcap) and files each into a slot (20 ticks). Six
+  slots full, it trundles to its post box (a home prop) and empties them there: your lost
+  apples can be fetched back. With free slots and you in sight, you are the next parcel.
+attacks:
+- tong jab (parryable): tell: one arm folds into a tight zigzag (that side of the
+  silhouette shrinks), lamp hot, a ratchet tick; w 18 (lock 12), a 5 (out to 32 px), r 22,
+  harm 2; a parry jams the tongs: open 60.
+- post (roll only): tell: both arms swing wide (a V, the biggest silhouette change in the
+  set), lamp snow, a bell ding ding; w 28 (lock 18), a 8 (the tongs close across 32 px), r
+  30. Caught: lifted, shaken (harm 2), thrown 64 px along its facing (into thorns, the
+  pond, the herd). Counter: roll; or throw anything into the open arms during the wind
+  up: it catches that instead and starts filing.
+- catch (its defence): anything thrown at it within 40 px (pots, rocks, a bolt) is caught
+  and filed: 20 ticks it cannot attack. Six slots full, it breaks off to deliver, back
+  turned for 60+ ticks; the slot grid on its back is the weak side.
+hp / poise: 9 / 4 in front, 2 at its back, 1 while filing or delivering.
+teaches: the world's objects and the spells are tools, not only damage; give a grabbing
+  machine something else to hold; you set the fight's length (six slots).
+closest: alttp's pikit (its tongue steals items) and like like (eats the shield); enemies
+  that bat projectiles back. Differs: it never punishes you with your items; feeding it
+  buys openings, filling it sends it away, and it moves lost things to a place you know.
+cost: catch boxes in Game's thrown object and bolt flight; pickups that move (to its box);
+  a grabbed player state (lift, shake, throw: a long knock); a night shutter. States ~10
+  (roam, fetch, file, deliver, dump, jab w / a, post w / a, shut, open, down). Art ~55
+  frames for 3 facings, ~40 if code draws the tongs as segments (their length then exact).
+  Sound: ratchet, clack, bell, shutter rattle.
+
+3.3 burning glass
+look: 32x24 tortoise; its dome a fresnel lens (concentric sky rings on navy, one snow
+  glint), four stubby sand legs, a periscope neck with a small lamp; the dome tilts to the
+  sun (lighting.sun_shadow), so the glint sits on the sun's side.
+habitat and hour: open meadows and the sunflower patches, clear days 9-17; at 7-9 and
+  17-19 its spot is orange and slow; clouds, rain, fog and night it dozes, dome down, no
+  spot: easy prey.
+loop: it grazes slowly (0.3 px a tick). A lens focuses at one distance, so its spot lies
+  on a ring of radius 40 px around it, and only where the ground is sunlit. Once it spots
+  you (96 px) it steps to keep you near the ring (0.4 px a tick, slower than your walk)
+  and slides the spot round the ring toward your bearing (3 degrees a tick).
+attacks:
+- dwell burn (step out; the spot is snow, never parried): the spot is 3x3 (snow core, sand
+  ring). While it overlaps your feet heat builds: smoke wisps after 8 ticks and a rising
+  sizzle; at 24 ticks a flash (a 4), harm 2, the grass scorched dark for 120 ticks; heat
+  falls 2 a tick off the spot. Counter: cross the ring fast, hug the tortoise (inside the
+  ring nothing burns), stand in shade (the spot vanishes there), or lead it onto grazers:
+  it burns them too.
+- snap focus (roll only): when you stand on the ring the dome turns hard (the glint
+  jumps), a lens click; w 20 (lock 14), the spot jumps to your bearing, a 4, harm 2, r 30
+  while it re aims. Counter: leave the ring in the wind up.
+- shell shove (parryable): hugging it is safe from the spot, so it pushes you back out to
+  its ring: lamp hot, the shell rocks back; w 14 (lock 10), a 6, r 20, harm 1, 20 px push.
+hp / poise: 8 / 5; broken, it rolls onto its back (lens to the sky, no spot): open 75,
+  belly hits count double.
+teaches: sun and shade are terrain (the engine's shadows count); geometry (a ring of
+  danger: hug it or stay out); the hour and the weather decide the fight; hazards hit
+  machines too.
+closest: alttp's terrorpin and mario's koopa (a shell to flip); sniper dots that chase
+  you. Differs: the danger is a ring at a focal distance and only on sunlit ground; the
+  hour moves it, clouds switch it off, and the closest place is the safest.
+cost: new: a cpu shade test (the sun's direction times the footprints of trees, house,
+  cliffs and standing sprites, on a 4 px grid rebuilt each game quarter hour) that must
+  match the drawn shadows exactly; a spot sprite; smoke and scorch from existing particle
+  kinds. States ~8 (graze, keep ring, snap w / a, shove w / a, flipped, doze, down). Art
+  ~35 frames (3 facings: walk 4, shove 3, flip 3, doze 1, hit 1): the cheapest body here.
+
+3.4 banger
+look: 32x24: a squat gas bottle body (rust, flaking orange paint bands) on four stubby
+  legs, a long flared horn barrel (sand brass, 16 px) on a turntable on its back, a pilot
+  lamp at the barrel's breech.
+habitat and hour: field middles, the sunflower patches, the plateau meadows; it fires from
+  dawn to dusk (6-20) like the real ones; at night it is silent.
+loop: it walks to open ground and braces (legs splayed; braced it cannot move). Every 300
+  ticks (irregular by up to 60, as real scarers are) it fires; after each shot the
+  turntable turns the barrel 90 degrees clockwise, always clockwise. After a bang the
+  birds within 160 px fall silent for 20 s (their live calls held) and every machine in
+  the cone flinches.
+attacks:
+- bang (roll only): tell: a gas hiss rising for 60 ticks, heat shimmer puffs at the
+  barrel's mouth, the pilot lamp snow for the last 20; the barrel never aims, so the cone
+  is known for the whole wind up. a 6: a 90 degree cone 72 px deep, a dust ring, the grass
+  flattened, harm 2, 32 px knock. r 40: it vents (a falling hiss). Counter: stand outside
+  the cone (it turns clockwise next), or roll through the blast front (6 active ticks
+  against 17 untouchable ones).
+- shove (parryable): beside or behind it, it pivots and kicks: lamp hot; w 16 (lock 10), a
+  5, r 22, harm 1 and a 16 px push toward its cone; a parry topples it off its brace: open
+  60.
+- flinch: grazers, the crab, the bull or the collie inside the cone have their poise bar
+  broken (open 60: your riposte).
+- death: the bottle cracks and hisses wildly 60 ticks (lamp flicker), then a last ring
+  48 px around it, harm 1: walk or roll away.
+hp / poise: 10 / 8 braced, 2 while venting after a shot (the window to hit).
+teaches: rhythm by ear (the hiss); a rotation you can predict; using one enemy's attack on
+  the others; the birds' silence as a sign.
+closest: zelda's beamos and every turret; death's door's backpack enemy that you lead
+  into others. Differs: it cannot aim, only turn one step clockwise after each shot; its
+  blast is everyone's problem (machines flinch, birds go quiet); a real farm device.
+cost: a cone test (angle and radius; the nova ring is the pattern), a flinch pass over the
+  robots (hit() with their whole poise), a bird hush around a point (the crickets' hush
+  widened to calls), the barrel as an overlay in 8 directions (8 small cells). States ~11
+  (wander, brace, hiss, bang, vent, turn, shove w / a / r, open, cracked, down). Art ~35
+  frames plus the 8 barrel cells.
+
+3.5 collie (the drover)
+look: 24x16, a low quadruped with a long body, a whip aerial for a tail (it bends in the
+  turns), a nudge bar snout, one lamp; ink with sand patches (a muted black and white),
+  the lamp the accent. Not blue: blue is the grazers' read.
+habitat and hour: with the grazer herd in the meadows, by day; at night the herd beds down
+  around it and it lies at the edge, lamp open.
+loop: it keeps the herd within 48 px of itself. When you near the herd it circles you at
+  40 px in the herding crouch (a real collie's "eye" stance), placing itself so you stand
+  between it and the herd or a hazard (thorns, the pond, the live cable), then drives:
+  short darts and nips that move you. It whistles one grazer in at a time: that grazer's
+  lamp blinks twice, then it winds up its usual lunge (26 ticks).
+attacks:
+- heel nip (parryable): tell: the crouch (the body drops 2 px, the silhouette flattens),
+  lamp hot, a low whine; w 18 (lock 10), a 6 (a 24 px dart), r 20, harm 1 and a 24 px push
+  the way it wants you. A parry flips it: open 60.
+- drive (roll only): a curved run that cuts off your way out and bowls you from the flank:
+  lamp snow, a sharp two note herding whistle; w 24 (lock 16), a 20 at 2.6 px a tick, r
+  30, harm 2, knock toward the herd. Counter: roll through (its body passes you in under
+  16 ticks) or step out of the curve.
+- whistle (no harm): marks the next grazer (two lamp blinks); stops or starts a stampede
+  if the bull is there.
+death: the herd panics and scatters for 180 ticks, then wanders one by one, uncoordinated.
+hp / poise: 6 / 3; it keeps 40 px off and darts in only to attack.
+teaches: position (what is behind you); the group token (watch the lamps); take the
+  coordinator or thin the herd.
+closest: the alpha of wolf packs in souls games; commanders that drive their troops
+  (doom's arch vile buffs). Differs: its attacks hardly hurt, they move you: the harm
+  comes from what it moves you into, and it calls the herd's turns out loud.
+cost: the herd ai the bull's plan needs anyway (herd id, shared heading), a circle and
+  drive steer, a longer knock on the player, a whistle (a small Call), a two blink token
+  on grazers. States ~9 (guard, circle, nip w / a, drive w / a, recover, open, down). Art
+  ~45 frames (3 facings: walk 4, run 4, crouch 2, nip 3, hit 1, down 1). Needs robots
+  8 -> 16 (planned in kb/creatures.txt) before a herd and a collie fit.
+
+3.6 lamp heron
+look: standing 16x48: an ink pole, the curved lamp head (sand glass, wine hood) bent
+  forward, the legs folded into the pole's foot; unfolded 32x48: two long jointed wine legs
+  and the pole as a neck: a heron.
+habitat and hour: the old road among its four real streetlamps (world.zig lamp_at x 18,
+  29, 52, 64), lit at night like them; at dusk it wades the ford's shallow water. By day
+  an unlit lamp with a knee in its pole.
+the fair tell for finding it: its light hums and flickers a little off the real lamps'
+  beat, and its pool is narrower and more orange.
+loop: it stands. Walk into its pool (r 40 px) and it focuses. Stay out of the light and it
+  stalks: unfolds, wades along the road with its lamp low, toward light: your lantern. Put
+  the lantern away (q) and it loses you, unless another light shows you.
+attacks:
+- focus stab (parryable): tell: its light pool on the ground shrinks from r 40 to r 8
+  around you (the light shows where it will land), the lamp sand to red, a rising hum; w
+  24 (lock 16: the small pool stops following), a 5 (the head plunges into the pool), r 30
+  (its head stuck in the ground, sparks). A parry cracks its glass: open 60. Counter: step
+  out of the small pool, or parry.
+- dark sweep (roll only): tell: a snow flash, a relay click, then the lamp drops to a dim
+  wine ember (the body stays visible); exactly 12 ticks later a long leg sweeps a 24 px
+  half circle; w 20, a 8, r 24. Counter: roll out or through.
+hp / poise: 8 / 4; broken, its glass shatters: dark, open 75, then it relights.
+teaches: being lit is being seen; the lantern is a light and a lure; look twice at props.
+closest: the chest mimics of dark souls, alttp's armos statues; the wallmaster's growing
+  shadow. Differs: it hides among real lamps behind a fair tell (off beat flicker, narrow
+  orange pool), aims with a shrinking light, and hunts your lantern.
+cost: a moving light whose radius the creature sets (the lantern and lamps exist; a radius
+  per light is new); a 48 px tall body with long legs: the costliest art here, ~70 frames
+  (3 facings: stand 1, unfold 4, walk 6, focus 2, stab 4, sweep 4, broken 2, hit 1).
+  States ~9 (lamp, unfold, stalk, focus, stab, stuck, dark sweep, broken, fold).
+
+3.7 glint pack
+look: three 16x16 lean sighthound machines (navy, rust) with a round mirror disc on the
+  back (sky, snow when it flashes); the leader a size taller with a bigger mirror.
+habitat and hour: open fields and the road at dawn and dusk (a low sun flashes well); at
+  night they blink their lamps instead.
+loop: they course grazers (the herd scatters, they run one down) and the player the same
+  way: they circle at 40-56 px and only one attacks at a time: the leader flashes the
+  chosen hound (a 1 px light line for 2 ticks and a ping), whose mirror then stays lit
+  sand through its wind up: "you are next". Kill the leader and they attack at will, but
+  timidly, fleeing at a hit.
+attacks:
+- hound nip (parryable): lamp hot; w 20 (lock 12), a 8, r 26, harm 1.
+- leader's pounce (roll only): lamp snow, a mirror flash; w 26 (lock 16), a 12, r 36,
+  harm 2.
+hp / poise: hounds 3 / 1, the leader 6 / 3.
+teaches: a group has a beat; watch the token; take the coordinator.
+closest: wolf packs everywhere; arkham's counter icons (a ui overlay); the hidden attack
+  token of big action games. Differs: the token is visible in the world, as sunlight
+  passed from mirror to mirror.
+cost: a token among rows (cheap), the flash line, two rigs: ~60 frames; ~7 states each.
+
+3.8 icebox
+look: 32x16, a long low box (sky with navy shading, never snow) on six short legs, a lid
+  hinged at the back that opens like a jaw (a dark wedge at 1x), a thin sand line of inner
+  light at the lid's seam, rust corners; frost specks on the grass where it rests.
+habitat and hour: inside shade: the forest band's edge, under trees, the shadows of the
+  house and the cliffs. By day it moves only in shade; long evening shadows let it travel
+  far; at night it roams everywhere (its seam light shows it); at dawn it hurries back.
+loop: it rests in shade, a box under a tree. Step into its shade and it slides out fast
+  (1.6 px a tick) and bites. It cannot follow you into the sun: it waits at the shade's
+  edge, lid ajar: a standoff.
+attacks:
+- lid snap (parryable): the lid opens, the inner light glows orange (hot), a compressor
+  hum rises; w 16 (lock 10), a 4 (20 px), r 26, harm 2; a parry jams the lid: open 60.
+- shade lunge (roll only): the inner light turns white (snow, as a fridge light is); w 22
+  (lock 14), a 14 at 3 px a tick, r 36; it brakes at the shade's edge. Counter: roll, or
+  step into the sun.
+- sun: knocked into sunlight (a heavy, a charged hit, the bull) it overheats: steam, its
+  bar broken, open 90.
+hp / poise: 10 / 4 in shade, 0 in the sun.
+teaches: the shade map is terrain and the hour moves it; knockback is a tool.
+closest: the river zora, crocodiles; undead that burn in daylight (minecraft, boktai).
+  Differs: its water is the shade, which moves and stretches with the hour; you win by
+  pushing it into the sun.
+cost: the shade test of 3.3 (shared), shade bound steering, frost specks. States ~8. Art
+  ~42 frames.
+
+
+4. hostile critique (a game designer who wants each of them cut)
+
+- kite and reel: "a 1 px line in a busy meadow is missed at 1x; the gust's sign flips
+  every ~2 s at a spot (wind.gust has a 3.7 s period), so the line jitters; two bodies and
+  a flying shadow are three new systems." Partly right. Fixes: the read is the contrast
+  (taut solid snow against slack dotted wine), not the width; the kite follows the wind
+  with inertia and only the strength over a threshold counts, never the sign; a flying
+  shadow is needed anyway (drones, the murmuration). Keep.
+- pigeonhole: "slapstick: a bell, office hours and a filing cabinet break the melancholy;
+  useless where nothing can be thrown." The tone risk is real: keep the behaviour, keep
+  the look and sound straight (a dry ratchet and one clear ping, no cartoon bell); place
+  it only where pots and rocks lie (the garden, the road); bolts count as throws. Keep.
+- burning glass: "a sniper dot; the cpu shade must match the gpu shadows to the pixel or
+  players burn in what looks like shade; noon grass is bright, a bright spot may vanish."
+  The shade match is the real risk: check the cpu shade against captured frames (the
+  golden run) before it may hurt anyone; the spot keeps a sand ring and smoke so it reads
+  on lime grass. Keep, ranked lower for its system cost.
+- banger: "a turret in a costume; a 60 tick hiss is a long wait." It is a turret; what
+  saves it is that its blast is a tool against the other machines and its turn rule is
+  learnt at a glance. Shorten the hiss to 45 once the cone reads. Keep.
+- collie: "it overlaps the bull: two leaders for one herd; a push into thorns feels
+  cheap." The overlap is real (question 1). Pushes stay short (24 px), hazards near a herd
+  are placed with care, the harm is small on purpose. Keep.
+- lamp heron: "a mimic is the oldest trick; four lamps and only at night means few will
+  meet it; 70 frames of long legs is the most expensive art in the set." Right on cost and
+  exposure; the light pool strike is the fresh part. Keep as a night elite, built last.
+- glint pack: "dogs again, beside a player who turns into a wolf and a collie in the same
+  set; three bodies; the token is its only idea." Agreed. Cut the creature, keep the token
+  as a rule for every group (the collie's two blinks). Replaced by the murmuration.
+- icebox: "the third machine bound to a medium (the pike in water, the heron in light),
+  each striking from its edge and open when forced out: the same fight three times; a
+  fridge croc is a sight gag; a white body beside a snow danger lamp." Agreed. Its best
+  idea, a shade that moves with the hour, goes to the pike (below). Replaced by the lyre.
+
+4.1 murmuration (replaces the glint pack: a group of a wholly other shape)
+look: 32-48 drones, each a 1 px ink or navy speck with a sand glint in its turns; a cloud
+  of 16-64 px; dense parts read darker.
+habitat and hour: over the fields and the pond at dusk (18-20) and briefly at dawn; by day
+  they feed spread out in the grass (dots that lift as you pass, harmless); at night they
+  roost in the forest's crowns (a hit on a trunk sends them up blind: a harmless sight).
+loop: at dusk a murmuration swirls over a field, a slow morphing cloud: a scene first.
+  Walk under it (64 px) or strike into it and it turns on you.
+attack:
+- pour (roll only): tell: the cloud tightens into a dense ball over you (64 to 16 px,
+  darker), stretches into an ellipse along its strike line (locked at 20), every speck
+  flashes snow on the same tick (26), a whirr of wings rises; w 30 (lock 20), a 16 (a
+  ribbon 8 px wide and 48 long streams through along the line at 4 px a tick), r 40 (it
+  spreads, climbs and swirls back). Harm 1 a pass. Counter: step off the line between
+  ticks 20 and 30, or roll through.
+hp: a head count of 40, no poise bar (a flock does not stagger). A blade through the dense
+  ball takes 4 (light) or 8 (heavy), through the ribbon 2; a nova takes 12 and scatters
+  the rest for 60 ticks; the howl scatters all for 120. At 10 left the rest fly to roost.
+teaches: strike at the densest moment; the area spells and the howl have a job; read a
+  line and roll through it.
+closest: bee swarms, alttp's cucco revenge. Differs: the swarm's shape is the tell (ball,
+  ellipse, ribbon), its hp is a head count you thin where it is dense, and it is a dusk
+  scene you can walk away from.
+cost: a small flock system apart from the robots: up to 48 specks on one shared shape
+  (center, radii, phase) plus a hashed offset each, no ai per speck; drawn with the
+  particle dot shapes; a ball or capsule hit test; one whirr generator. States ~6 (feed,
+  swirl, ball, pour, climb, roost). Art ~0 new frames. The explorer sees the shape machine.
+
+4.2 lyre (replaces the icebox: no medium, a duel with yourself)
+look: 24x32 bird: a lyrebird body (wine, rust), long navy legs, a tail of two tape reels
+  (sand rims, ink hubs) with a loop of tape between them in a lyre's curve (the reels spin
+  visibly), one wing edged like a saw, a lamp, and a 2 px record lamp on its chest (pink:
+  the one new lamp meaning in the set).
+habitat and hour: forest edges and the cottage garden at dawn and dusk (the chorus hours);
+  it plays back the last bird call it heard, warbled like old tape: a natural creepy note
+  for the dusk (a live call of calls.zig replayed with a pitch wobble).
+loop: rec (pink lamp, reels turning forward, a faint hiss) for 120 ticks: it circles at
+  48 px and guards (light hits glance off its wing: poise only), recording up to 4 of your
+  move starts (light, heavy, charged, sprint attack, roll, parry) with their tick offsets
+  and your movement relative to it. Then rewind (the reels spin back 12 ticks, a chirp:
+  the tell) and play: your moves, your timing, your approach mirrored (if you closed in,
+  it closes in). Then the tape ends: r 50, reels flapping loose: the punish window.
+attacks (whatever you recorded): each replayed move winds up 12 ticks longer than yours
+  (the reels slow, the pitch drops: its tell). Lights become wing slashes (lamp hot,
+  parryable), heavies and charged ones chops (lamp snow, roll only), rolls hops
+  (untouchable like yours), a parry a guard (blocks, no riposte). Harm 2 a slash, 3 a chop.
+counter: write the tape: while it records, walk or roll away (it replays walking away),
+  or record one light you can parry, then riposte; spam a chain and it spams it back.
+hp / poise: 7 / 3; 1 at the tape's end.
+teaches: your habits are its attacks; parry on your own rhythm; patience while it records.
+closest: alttp's goriya (mirrors your steps live), dark link and mega man's copy robot.
+  Differs: a visible recording window and a delayed replay: the player writes the next
+  attack string and can write a harmless one.
+cost: a ring of 4 recorded moves with offsets (tiny), 4 motions for its body (slash, chop,
+  hop, guard), a pitch wobble on one voice, a call replay. States ~7 (rec, rewind, play
+  with a move cursor and phase, tape end, stagger, open, down). The explorer: quantize the
+  offsets to 6 tick steps and cap at 4 moves, or its states explode. Art ~50 frames. Best
+  met alone: in a crowd it records your swings at others too (fair, but confusing).
+
+the final eight: kite and reel, pigeonhole, burning glass, banger, collie, lamp heron,
+murmuration, lyre.
+
+roles beside the current plan (grazer fodder, crab bruiser, bull charger, pike ambusher):
+- controller: kite and reel (a line across the field), collie (it moves you)
+- artillery: burning glass (a ring, the sun), banger (a cone, a rhythm)
+- tool tester: pigeonhole (throws, bolts), lyre (your own moves)
+- swarm: murmuration. ambusher: lamp heron (night), pike (water)
+- hours and weather: kite (windy days), burning glass (clear noon), banger (dawn to dusk);
+  dusk: murmuration, lyre; night: lamp heron.
+
+ecology between them (relations the land shows without a word of text):
+- the collie herds grazers; the banger's blast scatters a herd and breaks their bars.
+- the burning glass scorches what stands on its ring, so grazers rest in shade at noon.
+- the pigeonhole tidies: it files the scrap of downed machines and the crab's hubcap.
+- the kite's wire cuts through the murmuration at dusk (specks fall).
+- the lamp heron wades the ford at dusk where the pike hunts: one fight, two ambushers.
+- the lyre echoes the birds and the machines it heard last.
+
+the current plan, two lines each:
+- mower bull: a charger with a pawing tell is the commonest heavy enemy there is (souls
+  boars and bulls, every zelda charger), and the herd stampede is the cucco's revenge mob.
+  Fresh would be the mower: it cuts the tall grass, its charge lanes stay as cut swaths and
+  the field loses cover as the fight goes on; or let the collie lead the herd.
+- pond pike: a fish leaping out of bubbles is alttp's river zora; the stranded flop is the
+  fresh part. Fresh would be a hunt by shadow (the icebox's best idea): it strikes at what
+  darkens the water: your sun shadow, long at evening, none at noon, the lantern's glow at
+  night; you bait it from the bank with your shadow.
+
+
+5. shared rules, shortlist, order, questions
+
+shared rules (from the research and the critique; the user keeps or drops them):
+- the lamp code above, one lamp in view from all three facings; pink only for the lyre's
+  record lamp.
+- every tell has a shape change of 2+ px and a sound of its own; parryable tells are
+  ratchets, whines and hums (pitched, rising), roll only tells are clean tones, hisses and
+  whistles.
+- in any group one machine winds up at a time, and the next one's lamp blinks twice first.
+- hitboxes no bigger than the drawn body; parryable wind ups 14+ ticks, roll only 20+;
+  every committed attack recovers 20+.
+- area attacks hit every body inside them, machines too (question 2).
+
+ranked shortlist (originality, fit with the systems already built, cost, the gap it fills):
+1. kite and reel: the most original fight; the wind is already built (wind.gust, air.zig,
+   lane wind) and becomes a combatant; fills the controller gap.
+2. pigeonhole: makes lift and throw and the bolt matter in a fight; m6's props (pots,
+   rocks, houses) give it a garden to work in.
+3. collie: a herd fight about position instead of damage; reuses the herd the plan needs
+   anyway; cheap.
+4. banger: the cheapest real addition: one rule (clockwise), one sound (the hiss), and
+   every other machine becomes a target.
+5. murmuration: a dusk scene that is also a fight; almost no art; fits m4's ambient life.
+next in line: burning glass (needs the cpu shade test), lyre (concept risk), lamp heron
+(art cost).
+
+recommended order (after the decided crab, then the herd step, then the pike):
+1. collie with the herd step: it shares the herd id, heading and the blink token (beside
+   the bull or instead of it: question 1)
+2. banger: small, and its flinch pays off on the herd and the crab already built
+3. kite and reel: after lane wind merges (one wind for the line and its tone)
+4. pigeonhole: with m6's props and the garden, so it has things to file
+5. murmuration: with m4 step 5 (dusk life)
+each one: a moves page first (as kb/creatures.txt did), then its explorer row, art last.
+
+questions for the user:
+1. the herd's leader: the mower bull as planned, the collie instead, or both (the collie
+   drives, the bull charges)? agent: the collie leads; the bull later as a lone field elite
+   that mows its arena.
+2. should area attacks hurt the machines too (the banger's blast, the burning spot, the
+   kite's wire), so the player can turn the land's machines on each other? agent: yes, one
+   rule for every body.
+3. may some creatures appear only at their hour or weather (the kite on windy days, the
+   murmuration at dusk, the heron at night), so some fights are rare by design? agent:
+   yes, each with a calm or sleeping form off hours that you can still meet.
+
+
+sources (2026-12-03; "summary" = search result summary, page not read in full)
+- J. Zhang, anatomy of an enemy attack in dark souls 3, game developer, 2022-05-31 (read):
+  https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3
+- C. Priestman, crafting the complex, chaotic ecosystem of rain world, game developer,
+  2017-03-28 (read):
+  https://gamedeveloper.com/design/crafting-the-complex-chaotic-ecosystem-of-i-rain-world-i-
+- G. Bright, build a bad guy workshop, game developer, 2014 (read):
+  https://www.gamedeveloper.com/design/build-a-bad-guy-workshop-designing-enemies-for-retro-games
+- unity, exploring procedural design in rain world: the watcher (summary: ai modules per
+  creature, prey / threat / friend trackers):
+  https://unity.com/blog/exploring-procedural-design-rain-world
+- sekiro perilous attacks and their counters (summary), and steam forum threads on the
+  kanji covering the body (summary):
+  https://www.ludo.guide/guide/sekiro-shadows-die-twice/core-mechanics/perilous-attacks
+- hollow knight design critique, gamedev.net (summary):
+https://gamedev.net/tutorials/game-design/game-design-and-theory/hollow-knight-design-critique-r4996
+- enemy variety vs enemy depth, zelda dungeon (summary): https://zeldadungeon.net/?p=46877
+- the dark souls design of doom eternal (summary):
+  https://www.gamedeveloper.com/design/the-dark-souls-design-of-doom-eternal
+- how hyper light drifter balances difficulty with fairness (summary):
+  https://gamedeveloper.com/design/how-i-hyper-light-drifter-i-balances-difficulty-with-fairness
+- death's door skull backpack enemy: a review excerpt in a search summary, page not pinned
+- the enemies named as "closest" (alttp, minish cap, mario, souls, elden ring, arkham):
+  from my knowledge, not checked against a source in this pass
+
+
+round 2: more creative mobs (2026-12-03, the user: "we can even get more creative here with
+more mobs"; a research agent's draft, checked: the wind does always blow west, wind.zig test)
+
+terms: w l a r = wind up, aim lock, active, recover in ticks (60 a s); h = harm in half hearts
+(the player has 6); hp and poise in rusty light hits (grazer 4 / 2, crab 10 / 6; a heavy takes 2
+/ 4, a charged 3 / 8); hot = parryable wind up, snow = roll only (the lamp code). Roll 27 ticks,
+untouchable 3..19; parry active 8; stamina 100 (swing 20, roll 25, refills after 40 quiet ticks
+at 1.2 a tick; any stamina over 0 starts a move).
+hard rules checked on each: no gods, worship, shrines, rites, idols, holy or revered machines, no
+angels; every device is a tool gone feral or still at its old job; no lore text, no npcs. One
+name was changed for it: the caterpillar line is "convoy", not "procession" (church sense).
+"my knowledge" marks facts about games and animals taken from memory, not checked in this pass.
+
+
+0. what the reference rosters teach (agent/reference, looked at 2026-12-03)
+
+- one rig, many mobs: alttp's soldiers come in green, blue and red on one body (Zelda3Sheet2;
+  that the color says how tough it is and how it attacks: my knowledge); chrono trigger gives
+  nearly every enemy 2-4 swaps (bats gold and purple, octopods blue and pink, rock mounds gray
+  and brown, imps in four colors: a montage of ChronoTriggerSheet11-47). For us: a swap is a
+  second row on the same model only when its behaviour changes too (section 4).
+- one outsized feature per body says how it moves before it moves: ct's mushroom cap, shell or
+  wings; mmx's rotor, spiked wheel or barrel (MegaManXEnnemies). The user's picks agree: the
+  crab's fiddler claw, the upright banger bottle, the low collie line (taste.txt 2026-12-03).
+- a light accent on a dark mass is what survives 1x (mmx lamps and eyes on navy, ct eye glints).
+- an attack can be told by a part growing frame by frame: the mmx rotor drone lowers its spiked
+  ball on a cable over 12 frames, the length is the clock (MegaManXEnnemies, lower half).
+- a mimic is fair by one visible wrong thing (ct's rock hermits show eyes under the rim,
+  kb/creatures.txt crab notes).
+- sizes: fodder 16-24 px, bruisers 32, a rare big one fills a fifth of the screen (mmx's bee
+  blader 110x70 on that sheet, measured by eye).
+- what those rosters do not do and we can: creatures that need each other (prey, hosts,
+  scavengers), the hour and the weather, and sound as a tell.
+
+
+1. fifteen concepts (each: size and silhouette, what it is; its life unfought; the fight hook and
+its tell; why it is new)
+
+1. shrike (12x16 perched, 24x10 diving): a hook billed perch hunter, bolt cutter bill, an ink
+  bandit mask, sand breast, rust back. Day, fenced fields: from the top post it drops on the
+  specks you flush from long grass (the murmuration's day feeders) and spikes them on a bramble,
+  its larder: a bramble hung with dark lumps marks its ground from afar. Rain: hunched; night: in
+  a hedge. Hook: flushed prey is your tool: a dive that takes a speck lands it, spiking (r 40):
+  your opening; run through the grass to make them. With no prey up it dives at you. Tell: the
+  tail pumps twice, it tips flat 2 px, its shadow leaves the post; a harsh two note chatter.
+  New: the glint pack hunted grazers; no seed lets you feed a hunter its prey to open it.
+
+2. buzzard (16x24 perched, 40x16 mantling, a 48 px cross shadow aloft): a soaring scavenger
+  drone, solar film wings (navy cells, sky grid lines), rust body, sand hook. Clear days 11-16 it
+  circles the thermals over open fields, seen only as its shadow; dawn and dusk it sits on the
+  dish or a pylon; it tears at the scrap of downed machines. Hook: it stoops on anything broken:
+  a creature whose poise bar you broke (a slow riposte is lost to it) or you on an empty stamina
+  bar. Tell: its shadow's circle shrinks onto the target (64 to 16 px), a falling mew; grounded
+  it mantles, wings over the food: front hits clink, flanks open.
+  New: no seed reads the fight's own state; your stamina discipline gets a hunter.
+
+3. browser and its riders (64x48 body, a 48 px boom neck; riders 4x3): a rare giant, an old
+  tracked excavator gone grazer: mossy dome, the boom a neck, the bucket a head that crops tree
+  crowns. Clear late afternoons it walks the forest edge, each bitten crown shaking and shedding
+  leaves (air.zig's tipping); at night a mossy hill among the trees; peaceful unless struck or
+  crowded at its head. Hook: oxpecker birds ride its back and lift off 12 ticks before each
+  attack: the tell is another creature (oxpeckers do warn their hosts, my knowledge). Kill the
+  riders (1 hp, they sit in your sweeps) and it fights on with no tell.
+  New: no seed is a big peaceful one, none is told by a symbiont, none gets harder by a kill.
+
+4. convoy (8-10 segments of 8x6 nose to tail, 64-80 px): little line following carts with wire
+  bristles, wine bodies, a lamp on the leader. Warm evenings 17-21 it files along the hedges from
+  its nest, a pale fibre bag in a crown, where it stays by day and in rain. Hook: where you cut
+  decides: kill the leader and the rest close into a ring that follows itself round and round
+  (harmless, picked apart; fabre's pine processionaries did this, my knowledge); cut the middle
+  and the back half gets a head of its own. A bristle touch itches: stamina refills at half rate
+  for 300 ticks. Tell: the leader's lamp; the line bunches (gaps 2 to 0 px) before the tail whip.
+  New: a chain of individuals whose shape is the fight (the plough's chain was one body).
+
+5. baler (a 32x28 round bale; bare 24x12): an old round baler that wraps itself in hay, a pickup
+  reel mouth under the net. Late afternoons it sits among the real bales of a mown field; at dusk
+  it rolls a few tiles (the bales moved overnight); in rain it rolls under a tree. Fair tell: its
+  intake breathes: straw, fluff and leaves near it drift east into it, against the one wind that
+  always blows west. Hook: its hay is its armour and its poise: hits tear flakes off; bare, it
+  runs for loose hay (cut grass, other bales, its own flakes) and rebales in 60 ticks: deny it
+  the hay. Its roll (snow, a rock back first) unrolls it when it hits something solid.
+  New: a mimic told by the world's own wind, and armour it rebuilds from the field.
+
+6. owl pair (16x20 perched, 32x16 gliding): two night drones whose faces are listening dishes
+  (peach discs, an owl's facial disc taken literally), wine wings. Night only, 21-5; by day two
+  shapes asleep in a hollow tree or a barn gable; they call as the ambience's owls already do (a
+  hoot, a ke-wick answer from elsewhere) and hunt the scuttle. Hook: the answer is the strike:
+  one hoots, the other answers from its side and swoops 40 ticks later (snow), grounded and open
+  40 after a miss. Tell: the panned answer gives the side; your lantern shows their eyes (2 sand
+  px) at the rim of its pool before the swoop.
+  New: the ambience's own call becomes the tell; a pair that takes turns by voice.
+
+7. scuttle (20-40 specks of 3x2, ink with a sand glint): a colony of scrap cleaning microbots
+  living in the car wrecks and the ruins' racks. By day a few feelers at a wreck's shadow; at
+  night they pour out and strip downed machines (scrap gone by morning, a dark crowd over a
+  carcass); they flee every light. Hook: your light is a wall: inside the lantern's pool or a
+  streetlamp's they cannot touch you; outside they swarm your feet (h1 every 60 ticks, walk 0.6
+  with 6 clinging); the nova and fire scatter them. Tell: a dark stain flowing round the rim of
+  your light, a click rising before they rush.
+  New: the first creature light beats; at night the lantern both shields (scuttle) and betrays
+  (lamp heron, owls).
+
+8. condenser (24x16): a dog sized beetle, navy shell, copper mandibles, its back four capacitor
+  cans (sky, sand bands) that light one by one. It clamps onto the ruins' buzzing cables to
+  drink: that cable's buzz and sparks stop and the lamps on its line dim (a read from afar); a
+  storm fills it at once. Hook: its arc jumps to the nearest conductor within 48 px: a lamp post,
+  the car, fence wire, a machine, you; stand so metal is nearer to it than you. One can an arc;
+  empty, it runs back to its cable (chase it); your bolt fills a can. Tell: the firing can turns
+  snow and the arc's target sparks 16 ticks before it fires.
+  New: props as the dodge; the dropped lightning rod needed storms, this works every day.
+
+9. stubble burner (32x24 with a 16 px torch boom): an old field burner, a rust tank on six thin
+  legs, the boom an insect's mouth with a pilot flame. Clear dry afternoons it burns the dry
+  grass fields in strips: a smoke column on the skyline, ash strips that green again in a day
+  (stubble burning was a real late summer job, my knowledge); in rain it sputters unlit (easy
+  prey); at night its pilot is one ember in a field. Hook: fire spreads west with the one wind,
+  through dry grass only (0.5 px a tick, never ash, path or green grass): upwind and ash are safe,
+  and machines burn too. Tell: the boom pulls back, the pilot flares hot (a sweep; a parry snuffs
+  it, open 60); a rising hiss with the boom lowered, snow, before it walks a fire line.
+  New: the only one that changes the ground for the rest of the day.
+
+10. fog catcher (24x40: a mesh sail frame on three stilts, a tank belly): an old fog collector
+  gone walking. Fog mornings 5-9 it drinks the haze and a clear wake follows it, the first thing
+  you see of it; full by 9 it empties itself at the pond; clear days it stands furled at a field
+  edge like a stretch of fence. Hook: its weight is the morning's clock: light and quick at dawn,
+  heavy by 9 (poise 2 to 10, its slam h1 to h3); a heavy on the tank bursts it, light again. Its
+  wake is the only clear view in the fog: fight the others inside it. Tell: the sails swing shut
+  (the frame narrows 8 px) before the wrap; the tank sloshes before the slam.
+  New: the only creature that edits the weather's look.
+
+11. swan boat (32x24, wings up 48 wide; young 8x6): a faded black swan pedal boat gone wild, ink
+  and navy hull, red beak, moss on the wings, paddle feet; its young are small sand buoys. On the
+  pond by day, leading them onto the bank at dawn, rafted up in the reeds at night; the pike hunts
+  the young, so a swan and pike fight happens without you. Hook: it guards a 48 px ring around its
+  young, not itself: step in and the wings rise (a 60 tick back off clock), stay and it beats
+  twice (hot) then lunges (snow); step out and it stops. Going round it is a full answer.
+  New: aggression set by distance to its young; avoiding it is the intended choice.
+
+12. stag (32x32, antlers 28 wide): a buck whose antlers are rooftop yagi aerials (sand rods with
+  crossbars), rust and wine coat. In rut (roe deer rut in july and august, my knowledge) it roars
+  through radio static at dawn and dusk on the plateau meadows, and two bucks lock antlers on
+  their own; by day it browses the forest edge, at night it beds in long grass. Hook: the bind:
+  parry its antler thrust and the antlers lock on your blade, both stamina bars drain (its own
+  bar shown over it), the first one empty is thrown: it, riposte; you, thrown 32 px and huffing.
+  Bind with a full bar. As the wolf your howl is a challenge it comes to answer. Tell: antlers
+  lowered (the silhouette drops and widens), static rising in the roar, a hoof pawed.
+  New: stamina against stamina; the wolf form calls it.
+
+13. ferret (24x8): a pipe inspection crawler, ribbed sand body, a ring lamp camera head, tracks.
+  It lives in culverts, drain pipes and the ruins' conduits, its rattle moving under the paths;
+  it pops out for frogs and specks; rain floods it out to sit on the pipe. Hook: it fights from
+  the mouths, bites and vanishes, rattles to another; lift and throw a pot or rock into a mouth to
+  plug it, plug all but one and wait there (ferreters net the holes the same way, my knowledge).
+  Tell: the rattle growing toward a mouth (panned), dust puffing out of it, its lamp inside.
+  New: the arena is a pipe graph and the throw is a plug (the pigeonhole catches throws instead).
+
+14. harvestman (an 8x6 body carried 40 px up, eight 1 px legs spread 48 px): an old fruit picking
+  rig on hair thin telescopic legs, wine body, a sand lamp. Evenings 17-21 it steps over hedges in
+  the orchard and the tall grass, picking moths off the air; by day folded against a trunk; in
+  strong gusts it stops, legs gripping, body swaying. Hook: the body is out of reach, the legs are
+  not: a hit drops a leg, which twitches 200 ticks on the ground (harvestmen do shed legs as
+  decoys, my knowledge; the shrike and owls go for it); each lost leg lowers the body 6 px, at
+  four left it is in reach. Tell: a lifted foot and a dark dot where it will stamp; the body lamp
+  turns snow before it drops to bite.
+  New: a fight in two layers, a shed limb as bait for others, a body drawn as lines.
+
+15. woodpecker (12x20 clinging): a jackhammer bird, pneumatic bill, ink and sand barred back, a
+  red cap. Day: it drums on trunks, poles and the car wreck (heard from afar, the ambience's
+  woodpecker given a body) and leaves drill holes in the bark that stay; rain: it drums less;
+  night: in its hole. Hook: it drums the count: n beats (1-4) on what it clings to, then drops
+  and strikes n times at that rhythm (one every 15 ticks, each hot): parry each, the last parry
+  opens it; the string outlasts a roll. Tell: the drum by ear, the head bobbing 2 px each beat.
+  New: an attack string counted out before it starts.
+
+the web between them (what the land shows without a word):
+- day: the shrike eats what you flush, the buzzard what is broken; the burner drives the herd and
+  burns the baler's hay; the fog catcher clears the morning for everyone.
+- night: the owls eat the scuttle; the scuttle eats carcasses; the harvestman's shed legs feed the
+  shrike and the owls; the pike takes the swan's young.
+- the condenser drinks the cable that feeds the lamps: the road's lamps dim, the lamp heron's own
+  lamp stays lit (its tell gets plainer), and the dim road lets the scuttle out.
+- the browser carries the oxpeckers; the convoy and the harvestman share the evening hedges.
+
+
+2. critique (what could fail; a designer who wants each cut)
+
+1. shrike: the flushed specks must read at 1x (a 2 px hop arc and a click) or its dives look
+   random; needs long grass, posts and brambles placed together (m6); the larder stays specks
+   and scrap, never gore. Cheap body; the bird rig is shared with owls, woodpecker, buzzard.
+2. buzzard: a pile on risk: it must keep the one attacker rule (no stoop while another attack is
+   live on you). On an empty bar you cannot roll, so the stoop is w45 l30: the bar refills at 40,
+   a roll is possible from 41, or walk off the locked 16 px shadow. It reaches a broken creature
+   only after 45 of its 60 open ticks: it steals a riposte only from a slow player. Aloft it is a
+   shadow that cloud shadows can hide: the cross shape must read.
+3. browser: the costliest here (64x48 plus a neck, 3 facings, boss states); rare, so few will see
+   it; riders killed by a stray sweep change the difficulty unseen (let them fly up when you
+   swing near, die only to aimed hits); a ten ton bucket cannot be parried: only its shove is.
+4. convoy: splitting a row in two at a cut is new code, and 8-10 bodies do not fit 16 robot slots
+   (a segment ring per convoy instead); the itch is a new player timer; the centipede trope
+   (alttp's moldorm and lanmola, my knowledge): only the cut rule saves it; two heads must take
+   turns (the one attacker rule).
+5. baler: the backward drift needs particles near it (the calm breeze of 0.06-0.32 still blows,
+   so there is always a west to contradict) and real bales that shed west beside it; the rolling
+   boulder is a trope; rebaling needs hay lying about (m6 mown fields and bales first).
+6. owls: night only, low exposure; a sound first tell fails with the sound off, so the eyeshine
+   and the 40 tick wind up must work alone; no sun shadow at night, so a flyer shows only in
+   light; a third night creature beside the lamp heron and the scuttle (mood overlaps, the
+   mechanics do not).
+7. scuttle: light as safety is a known idea (alan wake, don't starve: my knowledge); a dark swarm
+   on dark night ground needs its glints to read; it punishes going without the lantern, so it
+   comes only once the lantern is in hand. Cheapest here: the murmuration's speck system.
+8. condenser: the nearest conductor rule reads random unless the target sparks first (keep the
+   16 ticks); a conductor list is new (lamps, wrecks, robots, fence wire, the player); two on one
+   cable would make the ruins a chore; the pylon spider also owns the cable theme.
+9. burner: the biggest system here: a burn grid (2 bits a tile, 1.5 KB for 96x64), spread, harm,
+   an ash ground cell, regrowth, smoke and sound; fire can grief a fight, so dry grass only;
+   spreading fire is common since botw (my knowledge), not in a snes zelda frame though.
+10. fog catcher: low exposure (fog mornings); our fog is a screen haze thick toward the view's
+   edges, so the wake needs world points handed to the haze shader (a small buffer: the push
+   constants are full); a mesh frame may read as a ghost or a fence at 1x; the morning clock is
+   subtle, players may never notice it grow heavier.
+11. swan boat: tone: a pedal boat can read as a joke: keep it black, faded and quiet (a hiss,
+   never a honk); today's pond is a stream and a 2x2 pool: it waits for m6's shore; a fight with
+   nothing to gain may feel pointless (by design; its page must say so).
+12. stag: chargers are the commonest heavy enemy (why the bull was reworked); the bind is a new m1
+   state (a player state, a creature stamina bar on screen): an architecture call for the user;
+   a stag can read mythic (the white stag): keep it rust, never pale; antlers stay sand rods
+   (the collie aerial lesson in kb/creatures.txt).
+13. ferret: whack a mole is a trope; it needs a pipe network of 3-5 mouths (m6: culvert, drain
+   outfall, ruins conduits); the rattle underground is its main tell (sound off: dust puffs
+   only); a mouth must accept a thrown pot as a plug.
+14. harvestman: two spiders in the plan with the pylon spider; 1 px legs vanish on night navy and
+   in long grass; nine hit targets need a box per leg; legs drawn as code lines may clash with
+   the 3d bodies (judge beside the crab).
+15. woodpecker: sekiro's flurry with a count (my knowledge); counts past 3 are hard by ear: cap at
+   4 and let the head bob carry it with the sound off; it adds little to the world's picture.
+
+
+3. ranked shortlist (originality, fit with what is built, cost, the gap it fills, the user's
+taste: one outsized feature, a big leap or stoop, a low or upright readable line)
+
+1. buzzard: turns m1's own rules (a broken bar, an empty stamina bar) into ecology; one body, its
+   aloft phase shares the flying shadow the kite and murmuration need. row: hp 8 poise 4 (6 front
+   while mantling); stoop w45 l30 a8 r36 snow h2; lunge w16 l10 a5 r22 hot h2. hunk: target the
+   nearest open body within 160 px or you at 0 stamina; aloft, land, feed 300, lift.
+2. baler: the fairest mimic yet, told by the one wind already built; armour from the field; a hard
+   surface for the raster; it makes m6's bales alive. row: hp 6 poise 8 baled, 1 bare; roll w30
+   l20 a up to 40 at 2.5 r40 snow h2; reel bite w14 l10 a4 r20 hot h1. hunk: a pull on particles
+   within 32 px, hay seek, rebale 60.
+3. condenser: a positional dodge with props, the ruins' hum as its state, a cost on the bolt; a
+   beetle on the crab's legs (the crab "got really nice"). row: hp 8 poise 4 (2 empty); arc w24
+   l16 a4 r20 snow h2; snap w14 l10 a4 r20 hot h1; cans 0..4. hunk: nearest conductor, cable seek.
+4. shrike: prey and hunter you can use, small and cheap, and the larder tells a field's story
+   without text. row: hp 4 poise 2; dive w24 l16 a10 r40 snow h2; bite w14 l10 a4 r20 hot h1.
+   hunk: target pick, larder trip, perch return.
+5. stag: the showpiece: a signature head, a dawn roar, bucks fighting on their own, the wolf's
+   howl answered; the bind needs the user's yes. row: hp 12 poise 6, stamina 100; thrust w18 l12
+   a5 r24 hot h2 (a parry binds); charge w36 l24 a24 at 3 r36 snow h3. hunk: the bind (both bars
+   drain 1.5 a tick, the first empty is thrown).
+6. convoy: a colony whose shape is the fight, one small segment sprite repeated. row: segments hp
+   1, no poise; leader lunge w16 l10 a4 r20 hot h1; tail whip w24 l16 a8 r30 snow h1. hunk: a path
+   ring, a split on a cut, the ring when headless.
+next in line: woodpecker (the cheapest row: the crab's again state n times), scuttle (no 3d look
+needed: it rides the murmuration's specks, build it with the night), owls, browser (a rare boss),
+burner (a big system), harvestman, ferret (needs pipes), swan boat (needs the shore), fog catcher.
+
+show first as 3d looks: the buzzard and the stag. They are the two riskiest silhouettes at 1x
+(spread wings over food; antlers of 1 px rods) and the two that open rigs others reuse: a bird
+rig for the shrike, owls and woodpecker, and collie.py's quadruped with a signature head. The
+baler waits for m6's real bale (its mimic must match it) and the condenser can go straight onto
+crab.py's legs, the safest of the six.
+
+
+4. cheap second rows (the reference lesson: same model, new behaviour, a whole ramp swap)
+- shrike to kestrel: windy days it hovers facing the wind over long grass instead of a post.
+- condenser to drained: rust, cans dark; it rushes whoever just cast: your bolt is its food.
+- owl to little owl: alone on a fence post by day, bobbing; a hiss and a short hop strike.
+- convoy to night line: a lamp on each segment, filing under the streetlamps.
+- woodpecker to green woodpecker: drums on the ground at ant hills and strikes low.
+
+
+5. questions the round raises (agent picks in brackets)
+1. may a creature add a rule to m1: the stag's bind, the convoy's itch, the scuttle's slow?
+   (yes for the bind as one new player state; itch and slow as short timers)
+2. may fire change the ground for a game day (the burner)? (yes, dry grass only)
+3. may creatures eat each other while you are away (scrap gone by morning, the shrike's larder,
+   the pike and the swan's young)? (yes: the land keeps living)

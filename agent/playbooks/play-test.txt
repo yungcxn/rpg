@@ -42,6 +42,8 @@ frame, binary ppm); never import or screen grabs. --size WxH opens the game at t
 - step n runs n ticks in real time (60 per second, the user can watch) and replies with
   the state line when done. Keep n small enough to stay in the tool timeout.
 - tap roll presses for exactly one tick. tp tx ty moves the player to a tile.
+  pad circle lx=1 plugs in a fake pad holding those (pad: the buttons up, pad off: out);
+  it goes through the same pad.Reader as a real one (kb/pad.txt).
   clock 21 sets the time of day (night shows sunflower glows, water glints; the lantern
   only burns in hand: give lantern). weather rain|storm|fog|windy [0..1] forces the
   weather, weather auto gives it back to the day.
@@ -51,6 +53,8 @@ frame, binary ppm); never import or screen grabs. --size WxH opens the game at t
   world spot: probe 1 tick apart to catch jitter), gpu_ms=. expect checks these too. This is
   how to test the look without
   screenshots; frame checks live in tests/live/.
+- debug on (or all, actors, world; debug off) draws the debug view: hit, hurt and collision
+  boxes, robot senses and states, walls and zones (kb/debug-view.txt); shot then keeps them.
 - stress <sprites> <lights> adds render load for measuring; --size 2560x1440 on
   --launch --float for a big window. Results go to agent/kb/perf.txt.
 - expect mode=run x>700 checks fields of the state line (= exact text, < > numbers;

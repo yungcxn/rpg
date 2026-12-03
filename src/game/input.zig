@@ -104,22 +104,30 @@ pub fn keys_of(comptime a: Action) []const []const u8 {
     return out;
 }
 
-pub const Entry = struct { label: []const u8, keys: []const []const u8 };
+// `act`: whose pad controls the entry shows when the pad was used last (pad.zig); none: keys
+pub const Entry = struct { label: []const u8, keys: []const []const u8, act: ?Action = null };
 pub const Group = struct { title: []const u8, entries: []const Entry };
 
 fn entries(comptime acts: []const Action) []const Entry {
     comptime var out: []const Entry = &.{};
-    inline for (acts) |a| out = out ++ .{Entry{ .label = labels.get(a), .keys = keys_of(a) }};
+    inline for (acts) |a| out = out ++ .{entry(a)};
     return out;
+}
+
+fn entry(comptime a: Action) Entry {
+    return .{ .label = labels.get(a), .keys = keys_of(a), .act = a };
 }
 
 pub const menu_groups = [_]Group{
     .{ .title = "Move", .entries = entries(&.{ .up, .run, .roll, .interact, .item, .bag }) },
     .{ .title = "Fight", .entries = entries(&.{ .attack, .heavy, .parry, .spell, .swap, .morph }) },
 };
+// the debug view (main.zig, debug.zig): no action, the sim never sees it; shift cycles layers
+pub const debug_key: Key = .f3;
 pub const menu_footer = [_]Entry{
-    .{ .label = labels.get(.menu), .keys = keys_of(.menu) },
-    .{ .label = "Quit", .keys = keys_of(.item) },
+    entry(.menu),
+    .{ .label = "Quit", .keys = keys_of(.item), .act = .item },
+    .{ .label = "Debug", .keys = &.{key_name(debug_key)} },
 };
 
 // actions whose bound keys are down; `keys` is anything with `key_down(Key) bool`

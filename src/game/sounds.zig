@@ -41,9 +41,24 @@ pub const Sfx = enum {
     morph_out,
     robot_down,
     pickup,
-    talk,
-    talk_b,
     page,
+    // voices (voice.zig): a speaker's letters as blips, pitched per letter by the game. a
+    // person babbles a blip a letter (vowels open in their color, consonants clip: stop,
+    // hiss, hum); a machine chirps data over static; the dish warbles through radio hiss;
+    // a sign reads with a soft tick a word
+    voice_a,
+    voice_e,
+    voice_i,
+    voice_o,
+    voice_u,
+    voice_stop,
+    voice_hiss,
+    voice_hum,
+    chirp,
+    chirp_static,
+    dish_tone,
+    dish_hiss,
+    read,
     bag_open,
     bag_close,
     switch_item,
@@ -130,15 +145,65 @@ const pickup: []const Seg = &.{
     .{ .wave = .pulse, .duty = 0.25, .dur = 0.06, .freq = c6, .vol = 0.45, .vol_end = 0.32 },
     .{ .wave = .pulse, .duty = 0.25, .dur = 0.24, .freq = c6 * 1.335, .vol = 0.32 },
 };
-// text blips two semitones apart, every second letter
-const talk: []const Seg = &.{
-    .{ .wave = .pulse, .duty = 0.25, .dur = 0.03, .freq = 740, .vol = 0.15 },
-};
-const talk_b: []const Seg = &.{
-    .{ .wave = .pulse, .duty = 0.25, .dur = 0.03, .freq = 830, .vol = 0.15 },
-};
 const page: []const Seg = &.{
     .{ .wave = .triangle, .dur = 0.07, .freq = 660, .freq_end = 990, .vol = 0.4 },
+};
+// a person's voice at e5, the speaker's pitch on top (voice.zig): vowels by duty, thin i to
+// round u (high vowels a little higher, as in speech), each falling 3 %; consonants clip.
+// a blip and its 3 ms release end inside the 33 ms a letter takes (2 ticks)
+pub const voice_hz = 659.3;
+fn vowel(comptime duty: f32, comptime duty_end: f32, comptime up: f32, comptime vol: f32) Seg {
+    const hz = voice_hz * up;
+    return .{
+        .wave = .pulse,
+        .duty = duty,
+        .duty_end = duty_end,
+        .dur = 0.028,
+        .freq = hz,
+        .freq_end = hz * 0.97,
+        .vol = vol,
+        .vol_end = vol * 0.6,
+        .attack = 0.004,
+    };
+}
+const voice_a: []const Seg = &.{vowel(0.5, 0.25, 1, 0.18)};
+const voice_e: []const Seg = &.{vowel(0.25, 0.25, 1.03, 0.2)};
+const voice_i: []const Seg = &.{vowel(0.125, 0.125, 1.12, 0.24)};
+const voice_o: []const Seg = &.{with(vowel(0.5, 0.5, 0.97, 0.22), .{ .soft = 0.45 })};
+const voice_u: []const Seg = &.{with(vowel(0.5, 0.5, 1.06, 0.3), .{ .wave = .triangle })};
+const voice_stop: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.005, .freq = 9000, .vol = 0.16, .vol_end = 0.1, .attack = 0.001 },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.01, .freq = voice_hz * 0.9, .vol = 0.1 },
+};
+const voice_hiss: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.016, .freq = 14000, .vol = 0.09, .vol_end = 0.02, .soft = 0.45 },
+};
+const voice_hum: []const Seg = &.{
+    .{ .wave = .triangle, .dur = 0.018, .freq = voice_hz * 0.84, .vol = 0.22, .vol_end = 0.1 },
+};
+// machines: a short data chirp, static between; the dish: a warbling tone, radio hiss
+const chirp: []const Seg = &.{
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.011, .freq = 1760, .vol = 0.22, .vol_end = 0.14 },
+};
+const chirp_static: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.011, .freq = 16000, .vol = 0.14, .vol_end = 0.07 },
+};
+const dish_tone: []const Seg = &.{.{
+    .wave = .triangle,
+    .dur = 0.03,
+    .freq = 1046.5,
+    .vol = 0.26,
+    .vol_end = 0.12,
+    .vibrato_hz = 12,
+    .vibrato = 0.03,
+    .attack = 0.004,
+}};
+const dish_hiss: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.03, .freq = 7000, .vol = 0.07, .vol_end = 0.02, .soft = 0.35 },
+};
+// a sign is read, not heard: a soft tick a word, as of a pencil going along
+const read: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.012, .freq = 2200, .vol = 0.14, .vol_end = 0.03, .soft = 0.5 },
 };
 const bag_open: []const Seg = &.{
     .{ .wave = .pulse, .duty = 0.5, .dur = 0.04, .freq = a5, .vol = 0.22, .vol_end = 0.22 },
@@ -777,9 +842,20 @@ pub const segments = std.enums.EnumArray(Sfx, []const Seg).init(.{
     .morph_out = morph_out,
     .robot_down = robot_down,
     .pickup = pickup,
-    .talk = talk,
-    .talk_b = talk_b,
     .page = page,
+    .voice_a = voice_a,
+    .voice_e = voice_e,
+    .voice_i = voice_i,
+    .voice_o = voice_o,
+    .voice_u = voice_u,
+    .voice_stop = voice_stop,
+    .voice_hiss = voice_hiss,
+    .voice_hum = voice_hum,
+    .chirp = chirp,
+    .chirp_static = chirp_static,
+    .dish_tone = dish_tone,
+    .dish_hiss = dish_hiss,
+    .read = read,
     .bag_open = bag_open,
     .bag_close = bag_close,
     .switch_item = switch_item,

@@ -5,7 +5,7 @@
 // the two most alike 5 s windows' envelope correlation, near 1 an audible repeat; mix_us:
 // the mixer's time per tick, build with -Doptimize=ReleaseFast for real numbers), and the
 // live calls it holds in <name>.calls.txt (second, name, how far, answers).
-// usage: zig build listen
+// usage: zig build listen [-- <dir>] (dir: where the clips go instead)
 const std = @import("std");
 const builtin = @import("builtin");
 const engine = @import("engine");
@@ -23,7 +23,7 @@ comptime {
     std.debug.assert(builtin.cpu.arch.endian() == .little);
 }
 
-const Wav = extern struct {
+pub const Wav = extern struct {
     riff: [4]u8 = "RIFF".*,
     riff_size: u32,
     wave_fmt: [8]u8 = "WAVEfmt ".*,
@@ -40,7 +40,7 @@ const Wav = extern struct {
     const pcm_format = 1;
     const frame_bytes = channels * 2;
 
-    fn header(data_size: usize) [@sizeOf(Wav)]u8 {
+    pub fn header(data_size: usize) [@sizeOf(Wav)]u8 {
         return std.mem.toBytes(Wav{
             .riff_size = @intCast(@sizeOf(Wav) - 8 + data_size),
             .data_size = @intCast(data_size),
@@ -52,9 +52,9 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.gpa;
     const arena = init.arena.allocator();
-    const home = init.environ_map.get("HOME") orelse return error.NoHome;
+    const args = try init.minimal.args.toSlice(arena);
     const cwd = std.Io.Dir.cwd();
-    const out_path = try std.fs.path.join(arena, &.{ home, out_dir });
+    const out_path = try where(arena, args, init.environ_map.get("HOME"));
     try cwd.createDirPath(io, out_path);
     var out = try cwd.openDir(io, out_path, .{});
     defer out.close(io);
@@ -106,12 +106,31 @@ pub fn main(init: std.process.Init) !void {
         });
         std.debug.print("{s}", .{lines.written()[at..]});
     }
+    try @import("voices.zig").write(gpa, io, out, &lines.writer);
     try out.writeFile(io, .{ .sub_path = "lufs.txt", .data = lines.written() });
     std.debug.print("listen: {d} clips in {s}\n", .{ names.items.len, out_path });
 }
 
 fn less(_: void, a: []const u8, b: []const u8) bool {
     return std.mem.lessThan(u8, a, b);
+}
+
+// the clips' dir: the one argument, else ~/Documents/rpg-review/listen
+fn where(arena: std.mem.Allocator, args: []const []const u8, home: ?[]const u8) ![]const u8 {
+    if (args.len > 2) return error.Usage;
+    if (args.len == 2) return args[1];
+    return std.fs.path.join(arena, &.{ home orelse return error.NoHome, out_dir });
+}
+
+test "where the clips go: the given dir, else the review listen dir under home" {
+    const t = std.testing;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try t.expectEqualStrings("/tmp/clips", try where(a, &.{ "listen", "/tmp/clips" }, "/h"));
+    try t.expectEqualStrings("/h/Documents/rpg-review/listen", try where(a, &.{"listen"}, "/h"));
+    try t.expectError(error.NoHome, where(a, &.{"listen"}, null));
+    try t.expectError(error.Usage, where(a, &.{ "listen", "a", "b" }, "/h"));
 }
 
 // main is left out of zig build test: it would compile the sim a second time (7 s, 2 gb)

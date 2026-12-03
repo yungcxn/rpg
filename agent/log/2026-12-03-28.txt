@@ -1,0 +1,13 @@
+done:
+- research drafts kept as kb/world-plan.txt (houses, ground, roads, flora, props; measured on
+  the golden images, alttp and secret of mana maps fetched for study into the job tmp only)
+  and kb/enemy-concepts.txt (33 seeds, 8 specs, critique, shortlist)
+- the user's answers in kb/design.txt: m6 world decisions (house art the agent's pick B with
+  D beside it, realistic scale, solid; tiles + noise + decals; walk-through tall plants) and
+  m3 / m6 enemies (four top concepts, three more by the agent's pick, collie leads the herd,
+  hour and weather bound with calm forms)
+- lanes started from 7626e5a: house (cottage concepts), creatures-a (collie, banger looks),
+  creatures-b (kite and reel, pigeonhole looks); ground and flora wait for the next commit
+  (they need the merged wind)
+why:
+- lyre left out: a mechanic, not a creature living its own life (the user asked for immersion)

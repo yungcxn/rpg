@@ -16,14 +16,14 @@ weather fog
 step 2
 probe
 expect palette=100.00 edge>0.65
-# windy: the same paused tick with stronger gusts, only the bigger lean moves pixels (1.26%;
-# the usual wind against none moves 0.65%)
+# windy: the same paused tick with stronger gusts, only the bigger lean moves pixels (0.29%
+# at this tick on the one wind, 2026-12-03; 1.26% on the old breathing wind)
 weather clear
 step 2
 probe
 weather windy
 probe
-expect palette=100.00 diff>0.6
+expect palette=100.00 diff>0.15
 weather storm
 step 2
 probe

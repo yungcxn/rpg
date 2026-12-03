@@ -1,0 +1,18 @@
+# cliff: the user's ring cliff face (sheet tile 26,2); a raster texture for stone walls and
+# slate (px raster ... tex stone <this>)
+wuuuuwuuwuwuuwow
+wwuuuwwuuwwwwouu
+wowuuwowuuwuuuuu
+wuowwwuuwwwwuuuw
+wuuuuwwuwowuwuwu
+wuuuwuwwouwuowuu
+wuuwouwuuuuwuwwu
+wuwouuwuuuuwuuow
+wwouuwwuuuuwuuwo
+uuuuwuwwuuuwuwou
+wuuuwuuwwwuwuwuu
+wuuuwuuuwowwuwuu
+owuuwwuuwuowuuwu
+uowuwowuwuwouuww
+uuowwuowwuwuuuwo
+uuuwwuuowuwuuuwu

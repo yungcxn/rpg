@@ -15,9 +15,10 @@
 #   BONES = [(name, parent, head, tail)]   rest pose, model units
 #   PARTS = [(name, bone, shape, size, at, rot_deg, material, shade)]   shape: sphere |
 #           box | cylinder | cone | halfsphere | halfcone (open in the front: the back and
-#           the sides, an open shell like a cape); size: radii / half sizes (x, y, z); at: rest world
-#           position; shade: None or a rest world point: normals point away from it, so a
-#           whole mass (hair, cape) shades as one smooth shape (proxy normals)
+#           the sides, an open shell like a cape) | a function filling a bmesh (house.py's
+#           kit parts, flat unless it smooths them); size: radii / half sizes (x, y, z);
+#           at: rest world position; shade: None or a rest world point: normals point away
+#           from it, so a whole mass (hair, cape) shades as one smooth shape (proxy normals)
 #   ACTIONS = {name: [(tick, {bone: (rx, ry, rz) deg | ("loc", x, y, z) (character axes) |
 #                                  ("scale", s)}), ...]}
 #   SHOTS = [(shot, action, facing, [ticks], hidden)]   facing: down up right left;
@@ -72,6 +73,12 @@ def build_armature(ch):
 
 def part_mesh(name, shape, size):
     bm = bmesh.new()
+    if callable(shape):
+        shape(bm)
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        return mesh
     if shape == "sphere":
         bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1.0)
     elif shape == "box":

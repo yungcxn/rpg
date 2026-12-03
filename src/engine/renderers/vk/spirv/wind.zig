@@ -1,15 +1,132 @@
-// wind math shared by the shaders and cpu tests: no gpu state.
+// the one wind, shared by the shaders (grass and crowns sway), the particles and the sound:
+// pure math of the tick and the spot, no state. a light breeze blows west, its strength
+// drifting slowly (value noise knots); gusts come as events on it: each hashed slot may hold
+// one, rising over 0.5-2 s, falling over 2-6 s, a patch rolling west across the land, most
+// of them weak, so a calm day stays calm and a windy spell (the same wind times its
+// strength) bends everything.
 pub const ticks_per_second = 60.0;
 // a lean past this tips a row one art pixel
 const lean_tip = 0.45;
 // the wind changes every this many ticks, so a leaning row holds at least that long
 // (a smooth gust near the tip would otherwise toggle a row tick by tick: flicker)
 pub const wind_ticks = 6;
+const step_s: f32 = @as(f32, wind_ticks) / ticks_per_second;
 
-// wind strength -1..1 at a world spot and tick: gusts roll across the map
+// gusts roll west at `roll_px_s`, their fronts slanted by `slant` px of x a px of y; a gust
+// covers a band of rows, centered at one of 16 spots in `band_px`, `width` of it
+const roll_px_s = 40.0;
+const slant = 0.35;
+const band_px = 400.0;
+const width = [2]f32{ 0.3, 0.6 };
+// one gust slot every `slot_steps`, holding a gust in `occupied`/64 of them; a gust lasts
+// `rise` + `fall` s at most, so the slots `slots_back` behind can still blow
+const slot_steps = 30;
+const slot_s = slot_steps * step_s;
+const occupied = 38;
+const rise = [2]f32{ 0.5, 2 };
+const fall = [2]f32{ 2, 6 };
+const slots_back = 4;
+// a gust's peak: weakest, strongest (most are weak: the draw is squared)
+const peak = [2]f32{ 0.12, 1 };
+// the drifting breeze: a knot every `knot_steps` (20 s), between these
+const knot_steps = 200;
+const knot_s = knot_steps * step_s;
+const base = [2]f32{ 0.06, 0.32 };
+const gust_salt = 0x51ED27;
+const knot_salt = 0x2C1B3C6;
+
+// the wind along x at a world spot and tick for a strength of 1, + right (the way the grass
+// leans): it always blows west, so it is never above 0
 pub fn gust(tick: u32, wx: f32, wy: f32) f32 {
-    const t = @as(f32, @floatFromInt(tick / wind_ticks * wind_ticks)) / ticks_per_second;
-    return @sin(t * 1.7 - wx * 0.045 - wy * 0.02) * 0.65 + @sin(t * 0.53 + wx * 0.013) * 0.35;
+    const steps = tick / wind_ticks;
+    // seconds the wind here runs ahead of the line x + slant y = 0 (gusts reach east first)
+    const ahead = (wx + slant * wy) / roll_px_s;
+    return -(drift(steps, ahead) + gusts(steps, ahead, wy));
+}
+
+// the wind at a spot times the weather's strength (1 calm, 2 in a full windy spell): what
+// the grass sways in, the light things ride and the air, the whistle and the leaves sound by
+pub fn blow(tick: u32, wx: f32, wy: f32, strength: f32) f32 {
+    return gust(tick, wx, wy) * strength;
+}
+
+// a slot's or knot's index from the whole steps since tick 0 and the seconds `ahead` of
+// them, and the seconds into it (integers keep long play exact)
+const Span = struct { index: u32, into: f32 };
+
+fn span(steps: u32, ahead: f32, comptime every: u32) Span {
+    const len = every * step_s;
+    const local = @as(f32, @floatFromInt(steps % every)) * step_s + ahead;
+    const whole = @floor(local / len);
+    const shift: i32 = @intFromFloat(whole);
+    return .{ .index = steps / every +% @as(u32, @bitCast(shift)), .into = local - whole * len };
+}
+
+fn drift(steps: u32, ahead: f32) f32 {
+    const at = span(steps, ahead, knot_steps);
+    const a = knot(at.index);
+    return a + (knot(at.index +% 1) - a) * smooth(at.into / knot_s);
+}
+
+fn knot(n: u32) f32 {
+    return base[0] + (base[1] - base[0]) * unit(hash(n ^ knot_salt), 0, 255);
+}
+
+// the strongest gust blowing here: a slot's hash draws whether it holds one, when in the
+// slot it starts, its rise, fall, peak and the band it covers
+fn gusts(steps: u32, ahead: f32, across: f32) f32 {
+    const at = span(steps, ahead, slot_steps);
+    var most: f32 = 0;
+    inline for (0..slots_back) |b| {
+        const back: u32 = b;
+        const h = hash((at.index -% back) ^ gust_salt);
+        if (h & 63 < occupied) {
+            const since = at.into + @as(f32, b) * slot_s - unit(h, 8, 255) * slot_s;
+            const up = rise[0] + (rise[1] - rise[0]) * unit(h, 16, 15);
+            const down = fall[0] + (fall[1] - fall[0]) * unit(h, 20, 15);
+            const p = unit(h, 24, 15);
+            const top = peak[0] + (peak[1] - peak[0]) * p * p;
+            const env = if (since < up) smooth(since / up) else fade((since - up) / down);
+            most = @max(most, top * env * band(across, h));
+        }
+    }
+    return most;
+}
+
+// 0..1 from `mask` bits of `h` at `shift`
+fn unit(h: u32, comptime shift: u5, comptime mask: u32) f32 {
+    return @as(f32, @floatFromInt(h >> shift & mask)) / mask;
+}
+
+// a rise with no corner at either end, 0 before 0
+fn smooth(x0: f32) f32 {
+    const x = @max(0.0, @min(x0, 1.0));
+    return x * x * (3 - 2 * x);
+}
+
+// a fall fast at first, easing out to 0 at 1
+fn fade(x0: f32) f32 {
+    const x = 1 - @max(0.0, @min(x0, 1.0));
+    return x * x;
+}
+
+// how much of a gust reaches row `across`: full at its band's middle, none past its half
+// width (the band repeats every `band_px`)
+fn band(across: f32, h: u32) f32 {
+    const middle = unit(h, 28, 15) * band_px;
+    const half = (width[0] + (width[1] - width[0]) * unit(h, 6, 3)) * band_px;
+    const q = (across - middle) / band_px + 0.5;
+    const off = (q - @floor(q) - 0.5) * band_px / half;
+    const k = @max(0.0, 1 - off * off);
+    return k * k;
+}
+
+// lowbias32 (Wellons): every input bit reaches every output bit
+fn hash(v0: u32) u32 {
+    var v = v0 *% 0x9E3779B1;
+    v = (v ^ v >> 16) *% 0x7FEB352D;
+    v = (v ^ v >> 15) *% 0x846CA68B;
+    return v ^ v >> 16;
 }
 
 // whole art pixels a row leans: `up` is 0 at the base, 1 at the top; `most` px at most
@@ -56,10 +173,10 @@ test "no row flickers: a lean holds at least wind_ticks ticks" {
     var x: f32 = 0;
     while (x < 1600) : (x += 7) {
         for ([_]f32{ 0.3, 0.6, 1.0 }) |up| {
-            var last = lean(gust(0, x, 40), up, 2);
+            var last = lean(blow(0, x, 40, 2), up, 2);
             var held: u32 = wind_ticks;
             for (1..60 * 60) |t| {
-                const now = lean(gust(@intCast(t), x, 40), up, 2);
+                const now = lean(blow(@intCast(t), x, 40, 2), up, 2);
                 if (now != last) {
                     try std.testing.expect(held >= wind_ticks);
                     held = 0;
@@ -68,5 +185,63 @@ test "no row flickers: a lean holds at least wind_ticks ticks" {
                 last = now;
             }
         }
+    }
+}
+
+// |blow| every wind step for 20 minutes at a spot
+fn envelope(x: f32, y: f32, strength: f32) [20 * 60 * 10]f32 {
+    var out: [20 * 60 * 10]f32 = undefined;
+    for (&out, 0..) |*e, i| e.* = @abs(blow(@intCast(i * wind_ticks), x, y, strength));
+    return out;
+}
+
+test "gusts come as events, not a breathing: the envelope forgets itself within 2 s" {
+    for ([_][2]f32{ .{ 736, 432 }, .{ 96, 320 }, .{ 640, 480 } }) |at| {
+        const e = envelope(at[0], at[1], 1);
+        var mean: f32 = 0;
+        for (e) |v| mean += v / e.len;
+        var spread: f32 = 0;
+        for (e) |v| spread += (v - mean) * (v - mean);
+        var lag: usize = 2 * 10;
+        while (lag <= 60 * 10) : (lag += 5) {
+            var c: f32 = 0;
+            for (e[0 .. e.len - lag], e[lag..]) |a, b| c += (a - mean) * (b - mean);
+            const n: f32 = @floatFromInt(e.len);
+            const k: f32 = @floatFromInt(e.len - lag);
+            try std.testing.expect(c / spread * n / k < 0.5);
+        }
+    }
+}
+
+test "a calm day stays calm with sparse gusts, a windy spell bends the grass much of the time" {
+    const at = [2]f32{ 736, 432 };
+    for ([_]f32{ 1, 2 }) |strength| {
+        const e = envelope(at[0], at[1], strength);
+        var leaning: u32 = 0;
+        var gusts_seen: u32 = 0;
+        for (e[1..], e[0 .. e.len - 1]) |now, before| {
+            leaning += @intFromBool(now > lean_tip);
+            gusts_seen += @intFromBool(now > lean_tip and before <= lean_tip);
+        }
+        const share = @as(f32, @floatFromInt(leaning)) / e.len;
+        if (strength == 1) {
+            try std.testing.expect(share > 0.04 and share < 0.2);
+            try std.testing.expect(gusts_seen > 20 * 2 and gusts_seen < 20 * 6);
+        } else try std.testing.expect(share > 0.4);
+    }
+}
+
+test "the wind always blows west: never east of still" {
+    for (0..20 * 60 * 10) |i| {
+        const t: u32 = @intCast(i * wind_ticks);
+        try std.testing.expect(gust(t, @floatFromInt(i % 1600), @floatFromInt(i % 900)) < 0);
+    }
+}
+
+test "a gust rolls west: the wind 40 px east blows a second earlier" {
+    for (0..2000) |i| {
+        const t: u32 = @intCast(i * wind_ticks + 600);
+        const here = gust(t, 500, 300);
+        try std.testing.expectApproxEqAbs(here, gust(t - 60, 500 + roll_px_s, 300), 1e-3);
     }
 }

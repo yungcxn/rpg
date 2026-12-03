@@ -1,0 +1,44 @@
+lane crab: the wreck crab in game, m3 creatures as data step 2 (row, explorer, art, world)
+
+done:
+- robots.zig: Kind crab; Attack gains gap, again (a second snap), claw (the strike box
+  reaches this far past the body along the aim), parry flag; Creature gains attacks (a
+  slice, picked first by reach), guard (ticks, holds, then the spin), back (a hit from
+  behind chips that many times), size, flip (on its back after a break), death (ticks);
+  states gap, again, guard, flipped; Hit gains clink. face per robot (front and back),
+  pick per robot (its attack). creature() checks the new fields at comptime (gap iff
+  again, a telegraph, reaches in order, boxes inside the size). The grazer's behavior is
+  unchanged: every test, the sim goldens and its exact walk (73962 states) the same.
+- crab row: kb/creatures.txt numbers as drafted (hp 10, poise 6, back 2, jab, double
+  clamp, guard 40 holding 4, the spin, on its back 75, death 30); nothing broke m1's rules.
+- tests/explore.zig: robot walk per kind with hp pinned too (damage classes none, some,
+  all), sides front / behind where the row tells them apart, distance bands per attack;
+  new checks (the second snap only after its whole gap, roll only attacks only out of a
+  whole guard, a guard only on a chipped bar and holding lights in front, on its back
+  only by a break); each fired on its plant. grazer 696 states 4 ms, crab 2759 64 ms.
+- Game.zig: hits read the robot's attack (box, harm, parry), the clink (spark, rock clink
+  sound as a shortcut, debt.txt); tests: a parried first snap opens the crab and the
+  second never comes, the gap outlasts a roll's untouchable ticks, the chain's second hit
+  tucks and a third light clinks off.
+- control.zig: robot <i> <state> <ticks> [attack] (review shots, frame tests).
+- art (subagent): crab.py poses on round 1 B's look (unchanged), 60 cells 64x32 baked into
+  rows 86-93 x 48-103 and 33-34 x 48-63 of sheet.png (normals and elevation computed, no
+  override); frame counts from agent/reference (kb/creatures.txt). art.crab strips;
+  scene.crab_sprite per state, feet sorted, the poise bar per kind, the lamp light per kind.
+- world.zig: a crab under the west car (24,28), two in the grass east of the pond.
+- review page ~/Documents/rpg-review/2026-12-03-crab-moves: 8 steps, game crops at 1x
+  (headless, noon, cloud shadows off, ctl robot per move, px shots) beside reference
+  moves retimed to the same frames, tabs per facing; screenshot checked headless.
+- goldens: grades.txt +23 crab strips (14 at 100, jab right / left, hurt up, spin, death
+  90: pillow shading on one frame each); clipped.txt unchanged (0). Images poise_bar and
+  particles_rock blessed: the west car's crab now stands in view (nothing else moved);
+  every other image the same. Captures (tests/golden/frames) left at the base: they all
+  differ by the sheet (assets) and the crabs' sprites, to recapture after the merge
+  (ctl --headless --arg --capture @tests/live/golden.txt). Sim goldens unchanged (the
+  first pond placement moved night.txt's hp, so the crabs went 2 tiles east).
+why:
+- hp pinned in the explorer: the crab walk took 25907 states 3.7 s with only the rest
+  pinned; hp is read only as 0, 1 or more, so damage classes keep every check sound (the
+  crab's hp exact twin walk passed once, 5.7 s, not kept).
+- the spin's recover shows the jab's recover frame, not the dazed sway: recover is no
+  riposte window, the sway would promise one.

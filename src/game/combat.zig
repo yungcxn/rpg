@@ -43,9 +43,22 @@ pub fn is_light(m: Move) bool {
 // what goes off when a move's active part starts, instead of a blade
 pub const Cast = enum(u8) { none, bolt, nova, howl };
 
-// the body a move shows (Player.poses): the blade arcs, a parry and a cast holding their wind
-// up, the beast's claws, pounce and howl
-pub const Motion = enum(u8) { swing, back, chop, thrust, guard, cast, claw, pounce, howl };
+// the body a move shows (Player.poses): the blade arcs (the second heavy's wide sweep, the
+// saber's fencing stab), a parry and a cast holding their wind up, the beast's claws, pounce
+// and howl
+pub const Motion = enum(u8) {
+    swing,
+    back,
+    chop,
+    thrust,
+    sweep,
+    stab,
+    guard,
+    cast,
+    claw,
+    pounce,
+    howl,
+};
 
 pub const Spec = struct {
     windup: u16,
@@ -308,12 +321,12 @@ const archetype = Table.init(.{
         .chain_from = 24,
         .cancel_from = 26,
     },
-    // the heavy after a heavy: a wide sweep, the swing carried on, a little sooner
+    // the heavy after a heavy: a wide sweep, the chop carried on, a little sooner
     .heavy2 = .{
         .windup = 12,
         .active = 7,
         .recover = 22,
-        .motion = .swing,
+        .motion = .sweep,
         .damage = 2,
         .poise = 4,
         .reach = 22,
@@ -625,6 +638,7 @@ const saber = .{
         .windup = 5,
         .active = 6,
         .recover = 14,
+        .motion = .stab,
         .stamina = 20,
         .chain_from = 11,
         .cancel_from = 16,
@@ -643,7 +657,7 @@ const saber = .{
         .windup = 9,
         .active = 6,
         .recover = 16,
-        .motion = .thrust,
+        .motion = .stab,
         .poise = 3,
         .reach = 26,
         .sweep = 20,

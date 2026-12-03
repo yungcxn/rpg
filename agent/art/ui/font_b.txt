@@ -1,8 +1,11 @@
-# font b (lane ui concept, 2026-12-03, revised after two critic rounds): mixed case,
-# variable width 1-5. cap 6, x-height 4, descender 2, 1 px gap, space 2, line 10. rows 0-5
-# caps (row 5 the baseline row), x-height rows 2-5, descenders rows 6-7. W = glyph px; the
-# shadow or outline is added when drawn.
-cap 6 x 4 desc 2 line 10 gap 1 space 2
+# font b (lane ui concept, 2026-12-03; taller in lane font2, the user's pick C 2026-12-03:
+# "c: taller letters"): mixed case, variable width 1-5, cap 7, x-height 5, descender 2, 1 px
+# gap, space 3, line 12. rows 0-6 caps (row 6 the baseline row), x-height rows 2-6,
+# descenders rows 7-8. W = glyph px; the shadow or outline is added when drawn.
+cap 7 x 5 desc 2 line 12 gap 1 space 3
+# cursive: caps lean 2 px over 7 rows (as over 6 before), x-height letters 1 (1 px per 2
+# rows would lean them 2 and break n m o into steps), descenders 1 back
+shear 3 3 2 2 2 1 1 0 0
 glyph A
 .WW.
 W..W
@@ -10,10 +13,12 @@ W..W
 WWWW
 W..W
 W..W
+W..W
 ....
 ....
 glyph B
 WWW.
+W..W
 W..W
 WWW.
 W..W
@@ -27,11 +32,13 @@ W...
 W...
 W...
 W...
+W...
 .WWW
 ....
 ....
 glyph D
 WWW.
+W..W
 W..W
 W..W
 W..W
@@ -42,6 +49,7 @@ WWW.
 glyph E
 WWWW
 W...
+W...
 WWW.
 W...
 W...
@@ -50,6 +58,7 @@ WWWW
 ....
 glyph F
 WWWW
+W...
 W...
 WWW.
 W...
@@ -63,10 +72,12 @@ W...
 W...
 W.WW
 W..W
+W..W
 .WWW
 ....
 ....
 glyph H
+W..W
 W..W
 W..W
 WWWW
@@ -81,10 +92,12 @@ WWW
 .W.
 .W.
 .W.
+.W.
 WWW
 ...
 ...
 glyph J
+...W
 ...W
 ...W
 ...W
@@ -94,6 +107,7 @@ W..W
 ....
 ....
 glyph K
+W..W
 W..W
 W.W.
 WW..
@@ -108,12 +122,14 @@ W...
 W...
 W...
 W...
+W...
 WWWW
 ....
 ....
 glyph M
 W...W
 WW.WW
+W.W.W
 W.W.W
 W...W
 W...W
@@ -123,14 +139,16 @@ W...W
 glyph N
 W..W
 WW.W
+WW.W
 W.WW
-W..W
+W.WW
 W..W
 W..W
 ....
 ....
 glyph O
 .WW.
+W..W
 W..W
 W..W
 W..W
@@ -145,6 +163,7 @@ W..W
 WWW.
 W...
 W...
+W...
 ....
 ....
 glyph Q
@@ -153,8 +172,9 @@ W..W
 W..W
 W..W
 W..W
-.WW.
-...W
+W.W.
+.W.W
+....
 ....
 glyph R
 WWW.
@@ -163,10 +183,12 @@ W..W
 WWW.
 W.W.
 W..W
+W..W
 ....
 ....
 glyph S
 .WWW
+W...
 W...
 .WW.
 ...W
@@ -181,9 +203,11 @@ WWWWW
 ..W..
 ..W..
 ..W..
+..W..
 .....
 .....
 glyph U
+W..W
 W..W
 W..W
 W..W
@@ -193,6 +217,7 @@ W..W
 ....
 ....
 glyph V
+W...W
 W...W
 W...W
 W...W
@@ -207,22 +232,25 @@ W...W
 W...W
 W.W.W
 W.W.W
+W.W.W
 .W.W.
 .....
 .....
 glyph X
-W..W
-W..W
-.WW.
-W..W
-W..W
-W..W
-....
-....
+W...W
+W...W
+.W.W.
+..W..
+.W.W.
+W...W
+W...W
+.....
+.....
 glyph Y
 W...W
 W...W
 .W.W.
+..W..
 ..W..
 ..W..
 ..W..
@@ -232,6 +260,7 @@ glyph Z
 WWWW
 ...W
 ..W.
+..W.
 .W..
 W...
 WWWW
@@ -240,10 +269,11 @@ WWWW
 glyph a
 ....
 ....
-WWW.
+.WW.
 ...W
 .WWW
-W.WW
+W..W
+.WWW
 ....
 ....
 glyph b
@@ -252,22 +282,25 @@ W...
 WWW.
 W..W
 W..W
+W..W
 WWW.
 ....
 ....
 glyph c
-...
-...
-.WW
-W..
-W..
-.WW
-...
-...
+....
+....
+.WWW
+W...
+W...
+W...
+.WWW
+....
+....
 glyph d
 ...W
 ...W
 .WWW
+W..W
 W..W
 W..W
 .WWW
@@ -277,24 +310,27 @@ glyph e
 ....
 ....
 .WW.
+W..W
 WWWW
 W...
-.WW.
+.WWW
 ....
 ....
 glyph f
-.W
-W.
-WW
-W.
-W.
-W.
-..
-..
+.WW
+.W.
+WWW
+.W.
+.W.
+.W.
+.W.
+...
+...
 glyph g
 ....
 ....
 .WWW
+W..W
 W..W
 W..W
 .WWW
@@ -307,11 +343,13 @@ WWW.
 W..W
 W..W
 W..W
+W..W
 ....
 ....
 glyph i
 W
 .
+W
 W
 W
 W
@@ -326,17 +364,20 @@ glyph j
 ..W
 ..W
 ..W
+..W
 WW.
 glyph k
-W..
-W..
-W.W
-WW.
-W.W
-W.W
-...
-...
+W...
+W...
+W..W
+W.W.
+WW..
+W.W.
+W..W
+....
+....
 glyph l
+W
 W
 W
 W
@@ -352,12 +393,14 @@ WWWW.
 W.W.W
 W.W.W
 W.W.W
+W.W.W
 .....
 .....
 glyph n
 ....
 ....
 WWW.
+W..W
 W..W
 W..W
 W..W
@@ -369,6 +412,7 @@ glyph o
 .WW.
 W..W
 W..W
+W..W
 .WW.
 ....
 ....
@@ -376,6 +420,7 @@ glyph p
 ....
 ....
 WWW.
+W..W
 W..W
 W..W
 WWW.
@@ -387,34 +432,38 @@ glyph q
 .WWW
 W..W
 W..W
+W..W
 .WWW
 ...W
 ...W
 glyph r
-...
-...
-W.W
-WW.
-W..
-W..
-...
-...
+....
+....
+W.WW
+WW..
+W...
+W...
+W...
+....
+....
 glyph s
 ....
 ....
 .WWW
-WW..
-..WW
+W...
+.WW.
+...W
 WWW.
 ....
 ....
 glyph t
-W..
-W..
+...
+.W.
 WWW
-W..
-W..
-.WW
+.W.
+.W.
+.W.
+..W
 ...
 ...
 glyph u
@@ -423,21 +472,24 @@ glyph u
 W..W
 W..W
 W..W
+W..W
 .WWW
 ....
 ....
 glyph v
-...
-...
-W.W
-W.W
-W.W
-.W.
-...
-...
+.....
+.....
+W...W
+W...W
+.W.W.
+.W.W.
+..W..
+.....
+.....
 glyph w
 .....
 .....
+W...W
 W...W
 W.W.W
 W.W.W
@@ -445,17 +497,19 @@ W.W.W
 .....
 .....
 glyph x
-....
-....
-W..W
-.WW.
-.WW.
-W..W
-....
-....
+.....
+.....
+W...W
+.W.W.
+..W..
+.W.W.
+W...W
+.....
+.....
 glyph y
 ....
 ....
+W..W
 W..W
 W..W
 W..W
@@ -468,6 +522,7 @@ glyph z
 WWWW
 ..W.
 .W..
+W...
 WWWW
 ....
 ....
@@ -477,12 +532,14 @@ W..W
 W.WW
 WW.W
 W..W
+W..W
 .WW.
 ....
 ....
 glyph 1
 .W.
 WW.
+.W.
 .W.
 .W.
 .W.
@@ -495,11 +552,13 @@ W..W
 ...W
 ..W.
 .W..
+W...
 WWWW
 ....
 ....
 glyph 3
 WWW.
+...W
 ...W
 .WW.
 ...W
@@ -508,16 +567,18 @@ WWW.
 ....
 ....
 glyph 4
-..W.
-.WW.
-W.W.
+W..W
+W..W
+W..W
 WWWW
-..W.
-..W.
+...W
+...W
+...W
 ....
 ....
 glyph 5
 WWWW
+W...
 W...
 WWW.
 ...W
@@ -528,6 +589,7 @@ WWW.
 glyph 6
 .WW.
 W...
+W...
 WWW.
 W..W
 W..W
@@ -537,6 +599,7 @@ W..W
 glyph 7
 WWWW
 ...W
+...W
 ..W.
 .W..
 .W..
@@ -545,6 +608,7 @@ WWWW
 ....
 glyph 8
 .WW.
+W..W
 W..W
 .WW.
 W..W
@@ -558,10 +622,12 @@ W..W
 W..W
 .WWW
 ...W
+...W
 .WW.
 ....
 ....
 glyph .
+.
 .
 .
 .
@@ -576,10 +642,12 @@ glyph ,
 ..
 ..
 ..
+..
 .W
 W.
 ..
 glyph !
+W
 W
 W
 W
@@ -591,6 +659,7 @@ W
 glyph ?
 .WW.
 W..W
+...W
 ..W.
 .W..
 ....
@@ -606,7 +675,9 @@ W
 .
 .
 .
+.
 glyph -
+...
 ...
 ...
 ...
@@ -618,6 +689,7 @@ WWW
 glyph :
 .
 .
+.
 W
 .
 .
@@ -625,6 +697,7 @@ W
 .
 .
 glyph +
+...
 ...
 ...
 .W.

@@ -1,7 +1,7 @@
 # the cyborg (kb/morphs.txt pick A, the user approved the draft 2026-12-03): the player
 # changed by the pod signal: their own body and drawn head (agent/art/cyborg/head_*.txt:
-# the player's with a snow visor over one eye), one oversized machine arm in rust and orange
-# metal on the right, the red cape torn. a 32x48 cell on the player's feet like the wolf.
+# the player's with a lens over one eye), one oversized machine arm on the right (orange
+# metal, or a recolor: CYBORG_ARM), the red cape torn. a 32x48 cell on the player's feet.
 # the rig and parts come from agent/blender/player.py (loaded, never changed); the arm
 # replaces the right sleeve and hand. CYBORG=a|b|c picks a concept (the candidates of
 # review 2026-12-03-cyborg). export.py builds it, `px raster` renders it.
@@ -23,6 +23,10 @@ CONCEPTS = {
 }
 C = CONCEPTS[os.environ.get("CYBORG", "a")]
 K = C["arm"]
+# the arm's plates and joints: round 1's orange metal, or a recolor of it, violet, venom or
+# dawn (raster.zig "recolors": the same px, each ramp step in another hue; purple joints)
+ARM = os.environ.get("CYBORG_ARM", "orange")
+PLATE, JOINT = ("plate", "boots") if ARM == "orange" else (f"plate_{ARM}", "joint_violet")
 
 CELL = (32, 48)
 GROUND = (16.0, 46.0)
@@ -66,34 +70,34 @@ def off(p, dx=0.0, dy=0.0, dz=0.0):
 # armored arms)
 PAUL = off(SHOULDER, -0.3 * K, 0, 0.6 * K)
 DIAMOND = (0, 0, 45)
-part("pauldron", "upperarm.R", "box", s(1.7, 1.5, 0.95), PAUL, "plate", (0, -16, 0))
+part("pauldron", "upperarm.R", "box", s(1.7, 1.5, 0.95), PAUL, PLATE, (0, -16, 0))
 part("pauldron_rim", "upperarm.R", "box", s(1.78, 1.58, 0.22), off(PAUL, 0, 0, -0.95 * K),
-     "boots", (0, -16, 0))
+     JOINT, (0, -16, 0))
 part("rivet0", "upperarm.R", "sphere", (0.35, 0.3, 0.35), off(PAUL, -0.6 * K, -1.5 * K, 0),
      "pupil")
 part("upper_arm", "upperarm.R", "cylinder", s(0.8, 0.8, 0.9), off(ELBOW, 0, 0.1, 0.9 * K),
-     "boots")
-part("elbow", "forearm.R", "sphere", s(0.95, 0.95, 0.8), ELBOW, "boots")
+     JOINT)
+part("elbow", "forearm.R", "sphere", s(0.95, 0.95, 0.8), ELBOW, JOINT)
 FORE = off(ELBOW, -0.1, -0.15, (WRIST[2] - ELBOW[2]) * 0.5)
 if C["pistons"]:
     # an open frame: two orange pistons from the elbow to a wrist block, the joint between
     for i, dx in enumerate((-0.75 * K, 0.75 * K)):
         part(f"piston{i}", "forearm.R", "cylinder", s(0.4, 0.4, 1.0), off(FORE, dx, -0.2),
-             "plate")
-    part("core", "forearm.R", "cylinder", s(0.35, 0.35, 0.9), off(FORE, 0, 0.3), "boots")
+             PLATE)
+    part("core", "forearm.R", "cylinder", s(0.35, 0.35, 0.9), off(FORE, 0, 0.3), JOINT)
     part("wrist_block", "forearm.R", "box", s(1.2, 1.0, 0.45), off(FORE, 0, -0.1, -0.8 * K),
-         "plate")
+         PLATE)
 else:
     # turned a quarter about its length: every view shows a lit face and a dark face
-    part("forearm", "forearm.R", "box", s(0.75, 0.75, 1.0), FORE, "plate", DIAMOND)
-    part("cuff", "forearm.R", "box", s(0.84, 0.84, 0.2), off(FORE, 0, 0, -0.85 * K), "boots",
+    part("forearm", "forearm.R", "box", s(0.75, 0.75, 1.0), FORE, PLATE, DIAMOND)
+    part("cuff", "forearm.R", "box", s(0.84, 0.84, 0.2), off(FORE, 0, 0, -0.85 * K), JOINT,
          DIAMOND)
     for i, dz in enumerate((0.45, -0.25)):
         part(f"rivet{i + 1}", "forearm.R", "sphere", (0.35, 0.3, 0.35),
              off(FORE, -0.3 * K, -0.82 * K, dz * K), "pupil")
 FIST = off(WRIST, 0, -0.2, -0.8 * K)
-part("fist", "hand.R", "box", s(1.0, 0.95, 1.0), FIST, "plate", DIAMOND)
-part("knuckles", "hand.R", "box", s(0.9, 0.3, 0.7), off(FIST, 0, -1.25 * K, 0), "boots")
+part("fist", "hand.R", "box", s(1.0, 0.95, 1.0), FIST, PLATE, DIAMOND)
+part("knuckles", "hand.R", "box", s(0.9, 0.3, 0.7), off(FIST, 0, -1.25 * K, 0), JOINT)
 # the torn cape: the a-line shell cut short, a ragged hem of strips under it with gaps
 CAPE_BACK = {
     "tatters": ((6.6, 3.0, 2.8), (0, 0.4, 6.8)),

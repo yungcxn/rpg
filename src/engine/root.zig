@@ -24,6 +24,7 @@ test {
     _ = Meter;
     _ = call;
     _ = @import("audio/cricket.zig");
+    _ = @import("audio/rustle.zig");
     _ = args;
     _ = @import("frame_stats.zig");
     _ = @import("renderers/vk/spirv/sun.zig");

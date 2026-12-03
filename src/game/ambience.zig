@@ -1,12 +1,14 @@
 // the world's own sounds, decided per tick and deterministic (a hash of the tick, no rng
 // state). beds that never loop under everything (`engine.bed`): air that swells with the
-// gusts the grass sways in, leaves by the forest, water by the pond, the night insects,
-// wind moaning at the cliffs, the hum of old machines by the relics, rain, and five live
-// crickets at night, each at its own pace (faster when warm), hushing near the moving
-// player and after a twig snaps. live calls (`calls.zig`) start at random ticks (poisson):
-// birds by habitat, thick at dawn, thin at midday, some answered from the other side; at
-// night owl pairs, a far fox, a nightjar over the field, steps and twigs in the forest;
-// trunks creak in the gusts, bubbles rise at the pond. far calls sound duller and wetter.
+// one wind's gusts (`engine.wind.blow`, what the grass sways in), a whistle in the strongest,
+// leaves rustling in grains near the crowns (swelling the tick a crown tips and sheds),
+// water by the pond, the night insects, wind moaning at the cliffs, the hum of old
+// machines by the relics, rain, and five live crickets at night, each at its own pace
+// (faster when warm), hushing near the moving player and after a twig snaps. live calls
+// (`calls.zig`) start at random ticks (poisson): birds by habitat, thick at dawn, thin at
+// midday, some answered from the other side; at night owl pairs, a far fox, a nightjar
+// over the field, steps and twigs in the forest; trunks creak in the gusts, bubbles rise
+// at the pond. far calls sound duller and wetter.
 // baked one shots, each a little off in pitch and loudness: cicadas in summer choruses,
 // water lapping and frogs at the pond, the cable's hum and sparks, a woodpecker, creaks and
 // ticks of old metal. the room (echo) follows the place.
@@ -14,7 +16,9 @@ const std = @import("std");
 const engine = @import("engine");
 const wind = engine.wind;
 const call = engine.call;
+const air = @import("air.zig");
 const calls = @import("calls.zig");
+const particles = @import("particles.zig");
 const sfx = @import("sfx.zig");
 const weather = @import("weather.zig");
 const world = @import("world.zig");
@@ -50,16 +54,25 @@ const bubbles_heard = 56.0;
 const bubbles_per_minute = 9;
 const bubbles_far = 160.0;
 // twigs: tiles into the forest heard, one in `twig_percent` of the slots, the crickets
-// hushed this many ticks after; trunks creak above this blow, up to this often
+// hushed this many ticks after; trunks creak once the leaves rustle (`calm_blow`), up to
+// this often
 const twig_heard = 8;
 const twig_slot = 40 * ticks_per_second;
 const twig_percent = 55;
 const twig_hush = 45;
 const twig_far = 70;
 const creak_heard = 7;
-const creak_blow = 0.55;
-const creaks_per_minute = 5;
+const creaks_per_minute = 9;
 const creak_far = 40;
+// the wind's beds: a windy spell's full gust, the whistle from, the leaves still below and
+// at their full rate from; a crown tipping right by the listener swells the rustle to
+// `tip_drive` of its rate
+const gust_full = 2.0;
+const whistle_from = 0.9;
+const calm_blow = 0.25;
+const rustle_full = 1.5;
+const tip_swell = 1.5;
+const tip_drive = 0.6;
 // crickets sit anew every epoch; the nearest share of them hush near a moving player
 const cricket_epoch = 90 * ticks_per_second;
 const cricket_salt = 60;
@@ -81,7 +94,8 @@ const gain_jitter = 0.25;
 
 pub const Bed = enum {
     air,
-    leaves,
+    whistle,
+    rustle,
     water,
     insects,
     cliff,
@@ -112,24 +126,25 @@ const crickets = [_]Bed{ .cricket_a, .cricket_b, .cricket_c, .cricket_d, .cricke
 // `sounds`. crickets: field crickets, carrier near 5 khz, three or four syllables of about
 // 20 ms a chirp, about 30 a second (Thorson, Weber, Huber 1982)
 pub const beds = std.enums.EnumArray(Bed, engine.Audio.Bed).init(.{
-    .air = .{
-        .noise = .{
-            .freq = 380,
-            .q = 0.6,
-            .low = true,
-            .swell_hz = 0.15,
-            .swell = 0.7,
-            .level = 0.25,
-        },
-    },
-    .leaves = .{ .noise = .{
-        .freq = 3800,
-        .q = 0.8,
-        .swell_hz = 0.6,
+    .air = .{ .noise = .{
+        .freq = 380,
+        .q = 0.6,
+        .low = true,
         .swell = 0.85,
-        .sweep = 0.15,
-        .level = 0.12,
+        .sweep = 0.5,
+        .driven = true,
+        .level = 0.35,
     } },
+    .whistle = .{ .noise = .{
+        .freq = 1400,
+        .q = 16,
+        .swell = 1,
+        .sweep = 0.25,
+        .driven = true,
+        .width = 0.4,
+        .level = 0.25,
+    } },
+    .rustle = .{ .rustle = .{ .most = 260, .level = 130 } },
     .water = .{ .noise = .{
         .freq = 650,
         .q = 1.2,
@@ -148,16 +163,14 @@ pub const beds = std.enums.EnumArray(Bed, engine.Audio.Bed).init(.{
         .flutter = 0.9,
         .level = 0.3,
     } },
-    .cliff = .{
-        .noise = .{
-            .freq = 900,
-            .q = 7,
-            .swell_hz = 0.12,
-            .swell = 0.9,
-            .sweep = 0.35,
-            .level = 0.9,
-        },
-    },
+    .cliff = .{ .noise = .{
+        .freq = 900,
+        .q = 7,
+        .swell = 0.8,
+        .sweep = 0.35,
+        .driven = true,
+        .level = 0.9,
+    } },
     .hum = .{
         .noise = .{ .freq = 110, .q = 2, .swell_hz = 0.07, .swell = 0.6, .width = 0.3, .level = 1 },
     },
@@ -169,7 +182,6 @@ pub const beds = std.enums.EnumArray(Bed, engine.Audio.Bed).init(.{
     .cricket_e = cricket(5100, 3, 20, 33, 22, 16),
 });
 // tiles a bed is heard from its place
-const leaves_heard = 8;
 const water_bed_heard = 7;
 const cliff_heard = 6;
 const hum_heard = 5;
@@ -201,6 +213,8 @@ pub const Where = struct {
     // the player's feet in world px; standing still (crickets near a moving player hush)
     at: [2]f32,
     still: bool = true,
+    // the crowns around and the ones the wind just tipped (`air.spawn`)
+    crowns: air.Crowns = .{},
 };
 
 // the live calls of a tick
@@ -392,23 +406,45 @@ fn room_of(near: world.Near) Room {
     return r;
 }
 
+// the wind's beds follow how hard it blows here (`blow`, 0 still .. `gust_full` a windy
+// spell's full gust): the air swells and brightens, the whistle sings over `whistle_from`,
+// the cliffs moan; the rest by place, hour and rain. the air and the cliffs swell by the
+// root of the blow, so a calm day's breeze is heard and a windy spell's lulls stay windy
 fn set_beds(out: *Heard, w: Where, blow: f32) void {
-    const windy = w.weather.of(.windy);
     const rain = w.weather.rain();
     const near = w.near;
-    const forest = closeness(near[@backingInt(world.Place.forest)], leaves_heard);
     const water = closeness(near[@backingInt(world.Place.water)], water_bed_heard);
     const cliff = closeness(near[@backingInt(world.Place.cliff)], cliff_heard);
     const relic = closeness(near[@backingInt(world.Place.relic)], hum_heard);
     const water_pan = if (w.water) |d| sfx.pan_of(d[0]) else 0;
     const dry = 1 - std.math.clamp(rain / quiet_in_rain, 0, 1);
-    out.bed(.air, 0.3 + 0.5 * blow + 0.6 * windy, 0);
-    out.bed(.leaves, forest * (0.35 + 0.5 * blow + 0.4 * windy), w.forest_pan);
+    const drive = wind_drive(blow);
+    const whistle = (blow - whistle_from) / (gust_full - whistle_from);
+    out.beds.set(.air, .{ .gain = sfx.full, .drive = drive });
+    out.beds.set(.whistle, .{ .gain = sfx.full, .drive = gain_of(whistle) });
+    out.beds.set(.rustle, rustle(w.crowns, blow));
     out.bed(.water, water, water_pan);
     out.bed(.insects, nightness(w.hour) * dry * 0.6, 0);
-    out.bed(.cliff, cliff * (0.3 + 0.5 * blow + 0.8 * windy), 0);
+    out.beds.set(.cliff, .{ .gain = gain_of(cliff), .drive = drive });
     out.bed(.hum, relic * 0.8, 0);
     out.bed(.rain, rain, 0);
+}
+
+fn wind_drive(blow: f32) u8 {
+    return gain_of(@sqrt(@min(blow, gust_full) / gust_full));
+}
+
+// leaves rustle near crowns (as loud as there are crowns around, from their side), in grains
+// at a rate growing with the wind squared from `calm_blow` (none in still air) to
+// `rustle_full`, swelling at once when the wind tips crowns: the tick they shed their leaves
+fn rustle(c: air.Crowns, blow: f32) engine.Audio.Level {
+    const wind_share = std.math.clamp((blow - calm_blow) / (rustle_full - calm_blow), 0, 1);
+    const swell = @min(1, c.tipped * tip_swell) * tip_drive;
+    return .{
+        .gain = gain_of(c.around),
+        .pan = @intFromFloat(std.math.clamp(c.side, -1, 1) * sfx.widest * sfx.side),
+        .drive = gain_of(wind_share * wind_share + swell),
+    };
 }
 
 // the air in celsius: warmest mid afternoon, coolest before dawn, rain cools it
@@ -650,10 +686,10 @@ pub fn sounds(w: Where) Heard {
         out.call_from(&calls.twig, hash(w.tick, 20), side, away, 0);
     }
     if (!hushed) set_crickets(&out, w, if (snap) |s| s < twig_hush else false);
-    // the same wind the grass sways in, stronger in a windy spell; trunks creak in its gusts
-    const blow = @min(1, @abs(wind.gust(w.tick, w.at[0], w.at[1])) * (1 + windy));
-    const gusting = (blow - creak_blow) / (1 - creak_blow);
-    if (forest_tiles < creak_heard and blow > creak_blow and
+    // the one wind the grass sways in, stronger in a windy spell; trunks creak in its gusts
+    const blow = @abs(wind.blow(w.tick, w.at[0], w.at[1], w.weather.gusts()));
+    const gusting = (@min(1, blow) - calm_blow) / (1 - calm_blow);
+    if (forest_tiles < creak_heard and blow > calm_blow and
         poisson(w.tick, 21, creaks_per_minute * gusting))
     {
         const away: u8 = @intCast(creak_far + @as(u32, forest_tiles) * 16);
@@ -900,10 +936,11 @@ test "trunks creak only in the gusts, bubbles only close to the water" {
         w.tick = @intCast(i);
         for (sounds(w).calls.slice()) |e| if (e.call == &calls.trunk) {
             creaks += 1;
-            try t.expect(@abs(wind.gust(w.tick, w.at[0], w.at[1])) > creak_blow);
+            try t.expect(@abs(wind.blow(w.tick, w.at[0], w.at[1], 1)) > calm_blow);
         };
     }
-    try t.expect(creaks >= 5);
+    // a calm day near the forest: about 0.7 a minute
+    try t.expect(creaks >= 10 and creaks <= 40);
     const ten = 10 * 60 * ticks_per_second;
     const shore = called(0, ten, .{ .tick = 0, .hour = 12, .water = .{ 20, 0 }, .at = .{ 0, 0 } });
     try t.expect(shore[index_of(&calls.bubbles)] >= 30);
@@ -948,11 +985,15 @@ test "a minute of night and day never repeats: no two 5 s windows alike, no clic
     woods.forest_pan = -100;
     var shore = at_hour(12, near_to(.water, 0));
     shore.water = .{ 24, 0 };
+    var gusty = at_hour(10, near_to(.forest, 1));
+    gusty.weather = .{ .kind = .windy, .strength = 1 };
+    gusty.crowns = .{ .around = 1, .side = -0.6 };
     const scenes = [_]Where{
         at_hour(23, @splat(far)),
         woods,
         at_hour(5.5, near_to(.forest, 2)),
         shore,
+        gusty,
     };
     for (scenes) |w| {
         const pcm = try render(t.allocator, w, 60);
@@ -982,16 +1023,17 @@ test "beds: air always, swelling with the gusts; the rest by place, night and ra
     var hi: u8 = 0;
     for (0..60 * ticks_per_second) |i| {
         const h = sounds(.{ .tick = @intCast(i), .hour = 12, .at = .{ 400, 300 } });
-        lo = @min(lo, bed_gain(h, .air));
-        hi = @max(hi, bed_gain(h, .air));
-        for ([_]Bed{ .leaves, .water, .insects, .cliff, .hum, .rain }) |b|
+        try t.expect(bed_gain(h, .air) > 0);
+        lo = @min(lo, h.beds.get(.air).drive);
+        hi = @max(hi, h.beds.get(.air).drive);
+        for ([_]Bed{ .rustle, .water, .insects, .cliff, .hum, .rain }) |b|
             try t.expectEqual(@as(u8, 0), bed_gain(h, b));
     }
-    try t.expect(lo > 0 and hi > lo + 60);
+    try t.expect(hi > lo + 60);
     const noon: Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
     var w = noon;
-    w.near = near_to(.forest, 1);
-    try t.expect(bed_gain(sounds(w), .leaves) > 0);
+    w.crowns = .{ .around = 0.5 };
+    try t.expect(bed_gain(sounds(w), .rustle) > 0);
     w.near = near_to(.water, 0);
     w.water = .{ -40, 0 };
     const pond = sounds(w);
@@ -1151,4 +1193,76 @@ test "weather: rain hushes the birds and hisses, storms thunder, fog muffles" {
         for (h.calls.slice()) |e| try t.expect(e.gain < sfx.full);
         try t.expect(bed_gain(h, .air) <= gain_of(1 - fog_muffle));
     }
+}
+
+test "the wind's beds follow the one wind: the whistle only in strong gusts, more when windy" {
+    const t = std.testing;
+    var calm = at_hour(12, near_to(.cliff, 1));
+    calm.at = .{ 736, 432 };
+    var windy = calm;
+    windy.weather = .{ .kind = .windy, .strength = 1 };
+    var whistles = [2]u32{ 0, 0 };
+    for ([_]Where{ calm, windy }, &whistles) |w0, *n| {
+        var w = w0;
+        for (0..10 * 60 * ticks_per_second) |i| {
+            w.tick = @intCast(i);
+            const h = sounds(w);
+            const blow = @abs(wind.blow(w.tick, w.at[0], w.at[1], w.weather.gusts()));
+            try t.expectEqual(wind_drive(blow), h.beds.get(.air).drive);
+            try t.expectEqual(h.beds.get(.air).drive, h.beds.get(.cliff).drive);
+            const sings = h.beds.get(.whistle).drive > 0;
+            if (blow <= whistle_from) try t.expect(!sings);
+            n.* += @intFromBool(sings);
+        }
+    }
+    try t.expect(whistles[0] > 0 and whistles[1] > 4 * whistles[0]);
+}
+
+fn crown_leaves(kinds: []const particles.Kind) u32 {
+    var n: u32 = 0;
+    for (kinds) |k| n += @intFromBool(switch (k) {
+        .leaf_lime, .leaf_sand, .leaf_orange, .leaf_rust => true,
+        else => false,
+    });
+    return n;
+}
+
+test "leaves rustle only near crowns, never in still air, swelling the tick a crown sheds" {
+    const t = std.testing;
+    var still = at_hour(12, @splat(far));
+    still.crowns = .{ .around = 1 };
+    var bare = still;
+    bare.crowns = .{};
+    for (0..10 * 60 * ticks_per_second) |i| {
+        still.tick = @intCast(i);
+        bare.tick = still.tick;
+        try t.expectEqual(@as(u8, 0), bed_gain(sounds(bare), .rustle));
+        const blow = @abs(wind.blow(still.tick, still.at[0], still.at[1], 1));
+        if (blow < calm_blow) try t.expectEqual(@as(u8, 0), sounds(still).beds.get(.rustle).drive);
+    }
+    // under the lone tree and by the west forest, calm and windy: each tick the air lets
+    // leaves go, the same tick the rustle swells (one wind, one walk over the crowns)
+    for ([_][2]f32{ .{ 46, 27 }, .{ 6, 30 } }) |tile| for ([_]f32{ 0, 1 }) |windy| {
+        var p: particles.Pool = .{};
+        var w = at_hour(12, @splat(far));
+        w.at = .{ tile[0] * 16, tile[1] * 16 };
+        w.weather = .{ .kind = .windy, .strength = windy };
+        var shed: u32 = 0;
+        for (0..60 * ticks_per_second) |i| {
+            w.tick = @intCast(i);
+            p.seed(w.tick);
+            p.step();
+            const kept = p.n;
+            const now: air.Now = .{ .tick = w.tick, .at = w.at, .hour = 12, .weather = w.weather };
+            w.crowns = air.spawn(&p, &world.overworld, now);
+            if (crown_leaves(p.kind[kept..p.n]) == 0) continue;
+            shed += 1;
+            var wind_alone = w;
+            wind_alone.crowns.tipped = 0;
+            const swelled = sounds(w).beds.get(.rustle).drive;
+            const steady = sounds(wind_alone).beds.get(.rustle).drive;
+            try t.expect(swelled > steady or steady == sfx.full);
+        }
+        try t.expect(shed >= 2);
+    };
 }

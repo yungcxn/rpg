@@ -15,18 +15,24 @@ before: sky gray blue in shade. the critic liked the pink in shade better (warm 
 path); the user picks on ~/Documents/rpg-review/2026-12-03-ambient step 5. check any pale
 particle color against its ramp step down.
 
-wind (2026-12-03, contract with the main session for later sound):
-- one value: particles.wind_at(tick, at, strength) = engine.wind.gust(tick, x, y) times
-  weather.State.gusts() (1 calm, 2 in a full windy spell, what main.zig hands the
-  shaders), sign = the way the grass leans (+ right). it changes every 6 ticks
-  (wind.wind_ticks); the gust is a wave rolling right at 0.63 px a tick, 140 px long.
+wind (one wind, lane wind 2026-12-03; was a two sine breathing, 3.7 s and 11.9 s):
+- engine.wind.blow(tick, x, y, strength) = gust(tick, x, y) times weather.State.gusts()
+  (1 calm, 2 a full windy spell, what main.zig hands the shaders); the shaders, the
+  particles (particles.wind_at routes to it) and the ambience beds read the same value.
+  sign = the way the grass leans; it always blows west (gust < 0), changing every 6
+  ticks (wind.wind_ticks).
+- gust = a breeze of 0.06-0.32 (value noise knots every 20 s) plus gust events: a hashed
+  slot every 3 s holds one in 38 of 64 (0.5-2 s rise, 2-6 s fall, peak 0.12-1 drawn
+  squared, so most are weak), covering a band of rows (120-240 px of a 400 px repeat),
+  rolling west at 40 px a s. no state; the strongest of the last 4 slots wins.
+- measured (wind.zig tests, 20 min a spot): envelope autocorrelation under 0.35 at 2-60 s
+  lags (the proof asks < 0.5); calm: a px of lean 8 % of the time, 3.5 gusts a minute;
+  windy: 40-50 % (20 s windows swing from 11 % to 55 %: lulls are real).
 - light kinds (spec .wind: speck, mote, leaves, ember) ease their x speed toward
-  particles.blown = (wind_at - 0.45 strength) 0.4 px a tick: a steady west drift (the
-  windy spell's screen leaves fly west), faster when the grass leans left, east only
-  while it leans right. pure sign would slosh back and forth every 1.8 s on calm days
-  and, in a windy spell, surf east on the rolling gust (against the screen leaves).
-- leaves let go when |wind_at| at the crown top passes 0.45 upward (air.tips: the crown
-  tips a px there, engine.wind lean_tip); a rustle can swell on the same tick.
+  particles.blown = wind_at 0.5 px a tick: a slow west drift, swept along in a gust.
+- leaves let go when the crown top leans a px further (air.tips: |lean| grows, 0.45 and
+  0.9 as the shaders bend it); air.spawn returns air.Crowns (how many crowns are heard,
+  their side, how much of them just tipped) and the rustle swells on that same tick.
 
 leaves (air.zig, particles .leaf_lime .leaf_sand .leaf_orange .leaf_rust, 3:3:2:2):
 - shapes: leaf 4 px face, tilt 3, edge 2, each with a stem pixel the ramp step down below
@@ -49,7 +55,9 @@ head of the gust, 2-4 px apart, at its speed; every 6 ticks 1 random spot in vie
 tried, 4 in a full windy spell. seed fluff (.mote) moved here from Game.zig unchanged,
 now on the wind.
 
-counts (tests in air.zig, 2026-12-03): by the lone tree 30 s: calm 13 leaves, windy 41;
-west rim 70 (many props in reach, few in view at once); far from trees 0. day meadow
-20 s: 107 motes and 33 seeds (bursts up to 9 a tick), windy 167 (13); night and rain 0.
+counts (tests in air.zig, the one wind 2026-12-03): by the lone tree a minute: calm 6
+leaves, windy 25 (the old breathing wind: 26 and 82 a minute, its lean toggled every few
+s); west rim 34 a minute (many props in reach, few in view at once); far from trees 0.
+day meadow 20 s: 100 motes and 32 seeds, windy 123 (34, a stream of 9 in one tick);
+night and rain 0.
 pool: 16 B a particle, 160, 2576 B (tick and gusts added, 2568 before).

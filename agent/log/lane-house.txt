@@ -1,0 +1,72 @@
+lane house (m6 houses, concepts first), resumed 2026-12-03 after a spend limit stop
+
+worktree: agent-ad6339937bfb30407 (the resumer's). The predecessor's tree
+agent-ae0fe97e7cca94bc6 could not be entered (the harness pins this agent to its own tree);
+with the user's ok its partial work was copied here (house.py, export.py, px.zig,
+raster.zig, agent/art/house/*.txt) after the first fixes below were made there. That tree
+holds a stale copy plus an early agent/log/lane-house.txt; this file replaces it.
+
+found from the predecessor (base 7626e5a): house.py with concepts a (thatch over timber and
+plaster), b (slate over fieldstone, dormers, a door hood), c (a farmhouse of old world
+parts: corrugated sheets, a solar panel, a stovepipe, a woodshed); export.py takes callable
+kit parts (bmesh builders); raster.zig: 16 house materials in their own block after the
+armor schemes, seam (pieces of one material line where they step in depth), max_cell
+256x192, Texture (a grid of the user's pixels as ramp steps on one material); px.zig: raster
+... tex <material> <grid>, texture_of with a test; agent/art/house/tex_bark (the user's
+trunk), tex_cliff (the ring cliff), tex_straw (the path, transposed). No renders, no page.
+
+first look (3x views and 1x scenes beside today's house, the user's tree and the player):
+- a: thatch streaks, bright, the plinth and sole plate ran across the door, chimney pot
+  read as a 0.
+- b: slate rows read as a dark brick roof, gable chimneys with 0 pots, stones z-fought
+  the door and windows.
+- c: the door jamb box covered the whole door (a blue slab), log ends read as coins.
+- D (tex): the cliff on stones looks like the user's own cliffs; straw on thatch and cliff
+  on slate read as noise.
+
+fixes so far: stone_wall takes openings (outside()), a's door gets a step and proud posts,
+plinth and sole plate stop at it; b's wall leaves the door and windows open; c's boards,
+battens and plinth stop at a timber framed door with a lintel; chimney pots dropped;
+wood_end ramp 2 5 7; thatch base tried 0.28 (flat orange, the flutes vanish), 0.36 next.
+
+round 1 (resumer):
+- a: thatch base 0.36 (0.4 read bright, 0.28 flat), flutes kept at 0.6 (0.3 with three
+  courses read as terraces); its D straw is tex_hatch (the user's tall grass strokes, tile
+  0,46, as dark straws on light), the path straw read as a woven carpet.
+- b: slate rows 3.4 px, pieces 8-15 (read as slate, not brick). c: cD drops the cliff on
+  rusted sheets (read as rock); bark on boards and logs.
+- in game crops: a scratch copy of the tree in /tmp/lane-house/game (not the worktree): the
+  house prop 13x9 at 19,9 (door 25,17), its cell from HOUSE_SLOT=tx,ty (scene.zig hack), the
+  camera nudged up by HOUSE_CAM_DY, plateau_4 and the three pots out, the user's tree at
+  32,14; seven 208x144 slots (today, a, aD, b, bD, c, cD) put into free sheet space there.
+  Shots headless at noon, clouds off (a cloud shadow blacked out b's roof), the player at
+  25,18 (whole house) and 25,17 (at the door).
+- px shots takes WxH (non square crops: the house and the tree need 200x180).
+- judge round 1 (sealed, both orders, ~/Documents/rpg-crew/house-1, 0.29 usd, base none:
+  today's house is not approved art): a left (today), aD tie, b left, bD left, c right
+  (the concept), cD right; plain vs D: a tie, b tie, c plain. Its reasons: the size (it
+  reads realistic as "too big"; the user asked for realistic), a's orange mass and flute
+  rays, b's near black slate a new color family, c busy but with character.
+- b: slate base 0.17 -> 0.2 (blue gray rows on navy); c's rust share tried 0.75 (no
+  visible change), back to 0.55 so c stays as judged.
+- byte check: player (6 shots, wide 3) and wolf (4 shots) render the same with the base
+  7626e5a raster and px as with the lane's (house materials only after the old ones).
+- judge round 2 (house-2, 0.11 usd): b (blue gray slate) a tie against today, bD a tie,
+  bD over plain b in both orders.
+- page ~/Documents/rpg-review/2026-12-03-house (not served): 7 steps, LEFT today's house in
+  the same crop, RIGHT a, aD, b, bD, c, cD (210x180 in game crops at noon), then the size
+  step (128x96 at the door, tabs a b c). The judge's verdict in each step's text. Headless
+  firefox shots of steps 1, 2 and 7 checked (pane text only shows for candidates: the
+  measures went into each step's why).
+- gate green (42 s). Scratch files: /tmp/lane-house (render.sh, slots.sh, shots.sh,
+  strips.sh, cases.txt, the scratch game); nothing of it is in the tree.
+
+for the build step (after the pick), the engine needs: elevation and normals per pixel
+from the render (a raster output into assets/elevation.png and normals.png for the house
+cells: today px elevate derives plateau heights from shapes); max_lift 80 holds b (77 px
+to the chimney caps) and c (78 to the stovepipe hat) but not a (ridge 77, chimney 91:
+raise max_lift toward 127 with shadow_margin 318, or a lower chimney); world.zig: the
+stamp at the house site, plateau_4 (22,4, 9x11) and the pots move (a 9 tile tall house
+reaches row 9), max_stamps 32; the door thing, window glow cells and night lights; sheet
+cells: a and b 8x9 tiles less clear corners (about 60 each), c 11x9 (about 85).
+- tex_straw (the path, transposed) removed: unused, read as a woven carpet on thatch.

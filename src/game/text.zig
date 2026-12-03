@@ -13,6 +13,13 @@ pub const slant = 2;
 pub const kern = 1;
 pub const space = gap + art.font.space;
 
+// the baked cursive leans at most `slant` past a glyph's box (the wrap model's overhang)
+comptime {
+    for (art.font.cursive, art.font.upright) |c, u| {
+        if (c > u + slant + art.font.cursive_lead) @compileError("a cursive glyph past slant");
+    }
+}
+
 pub const Pen = struct {
     // where the next glyph goes, the drawn right edge so far
     x: u16 = 0,
@@ -63,7 +70,16 @@ pub fn word_px(word: []const u8, s: *Style) u16 {
 
 // px of a line of words (markup allowed), as the rows lay them
 pub fn line_px(line: []const u8) u16 {
-    var s: Style = .plain;
+    return line_px_from(line, .plain);
+}
+
+// px of a line set in a bold face throughout (gild headings and names)
+pub fn bold_px(line: []const u8) u16 {
+    return line_px_from(line, .bold);
+}
+
+fn line_px_from(line: []const u8, from: Style) u16 {
+    var s = from;
     var px: u16 = 0;
     var words = std.mem.tokenizeScalar(u8, line, ' ');
     var first = true;

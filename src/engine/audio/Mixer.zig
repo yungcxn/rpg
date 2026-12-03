@@ -5,13 +5,14 @@
 // end. the voices go through a one pole low pass (the 16 bit console feel), then a feedback
 // echo of their middle comes back on both sides: the room, whose delay, feedback, wetness
 // and damping glide to the place the listener is in. the beds (shaped noise, `bed.zig`)
-// join after the low pass and skip the echo; crickets (`cricket.zig`) are beds of their own
-// that sing into the voices. live calls (`call.zig`) join the voices, the far ones with
-// more of them sent to the echo than heard dry.
+// join after the low pass and skip the echo; crickets (`cricket.zig`) and the leaves' rustle
+// (`rustle.zig`) are beds of their own that sound into the voices. live calls (`call.zig`)
+// join the voices, the far ones with more of them sent to the echo than heard dry.
 const std = @import("std");
 const synth = @import("synth");
 const bed = @import("bed.zig");
 const cricket = @import("cricket.zig");
+const rustle = @import("rustle.zig");
 pub const call = @import("call.zig");
 
 const Mixer = @This();
@@ -36,11 +37,11 @@ pub const pitch_unit = 256;
 const frac_bits = 8;
 
 // a bed's target: gain (`full` = the spec's level), pan and drive (a cricket: chirps a
-// minute)
+// minute; a driven noise bed: its swell; the rustle: grains a second)
 pub const Level = struct { gain: u8 = 0, pan: i8 = 0, drive: u8 = 0 };
 
-pub const Bed = union(enum) { noise: bed.Spec, cricket: cricket.Spec };
-const BedState = union { noise: bed.State, cricket: cricket.State };
+pub const Bed = union(enum) { noise: bed.Spec, cricket: cricket.Spec, rustle: rustle.Spec };
+const BedState = union { noise: bed.State, cricket: cricket.State, rustle: rustle.State };
 
 pub const Room = struct {
     delay_ms: f32 = 80,
@@ -77,6 +78,7 @@ pub fn set_beds(self: *Mixer, specs: []const Bed) void {
     for (specs, self.bed_state[0..specs.len], 0..) |spec, *st, i| st.* = switch (spec) {
         .noise => .{ .noise = .init(@intCast(i + 1)) },
         .cricket => .{ .cricket = .init(@intCast(i + 1)) },
+        .rustle => .{ .rustle = .init(@intCast(i + 1)) },
     };
 }
 
@@ -149,11 +151,15 @@ fn mix_block(self: *Mixer, out: []i16) void {
         .noise => |n| {
             const g = @as(f32, @floatFromInt(self.bed_gain[i])) / full;
             const p = @as(f32, @floatFromInt(self.bed_pan[i])) / side;
-            st.noise.add(n, beds[0..out.len], g, p);
+            st.noise.add(n, beds[0..out.len], g, p, self.bed_drive[i]);
         },
         .cricket => |c| {
             const g = self.bed_gain[i];
             st.cricket.add(c, dry[0..out.len], g, self.bed_pan[i], self.bed_drive[i]);
+        },
+        .rustle => |r| {
+            const g = self.bed_gain[i];
+            st.rustle.add(r, dry[0..out.len], g, self.bed_pan[i], self.bed_drive[i]);
         },
     };
     const want = self.glide_room(frames);

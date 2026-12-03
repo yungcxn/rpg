@@ -16,6 +16,8 @@ gets a log entry. Fix or accept (the user) and delete the line.
   Watch: a frame not yet presented when probed under load?
 - shortcut: two px raster options for poses past the cell (2026-12-02 merge): wide <tiles>
   pads the export (player), cell <w> <h> crops a bigger export (wolf, robot); one would do
+- shortcut: debug.zig strike_box reads Robots.strike_box only if it exists (@hasDecl), the
+  body before; drop the fallback once lane crab's strike_box is merged
 - lane.zig: a capture the lane deleted (tests/golden/frames) stays in main: the merge skips
   frames/ both ways (field_noon_8.bin, 2026-12-02; field_noon_16.bin, 2026-12-02-41);
   delete such captures with the image
@@ -23,3 +25,10 @@ gets a log entry. Fix or accept (the user) and delete the line.
 - shortcut: every sealed crew job dir leaves an empty memory dir in the claude config
   (~/.claude-kalo/projects/-home-can-Documents-rpg-crew-<run>-<job>, 8 KB, 2026-12-03);
   clear them now and then, or one cwd per run once claude can read a job's files elsewhere
+- shortcut: a tucked crab's clink plays the rock's clink (Game.hit_robot, lane crab
+  2026-12-03) until the crab sounds land (open.txt m3: skitter, clacks, clink, whirr, ring).
+- likely (lane voice, not proven): the ambience one-shots' jitter is seeded by the sfx
+  enum index (ambience.zig add_pitched): any sound added or removed moves the scenario
+  goldens' sound lines; seed by a stable id per sound
+- the ui uses 751 of max_ui 768 sprites with every window open (lane font2, keys mode):
+  17 left; raise max_ui or count before the next window grows

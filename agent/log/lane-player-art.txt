@@ -1,0 +1,30 @@
+lane player-art: own player frames for heavy2 and the saber's stab, the run strip
+done:
+- reference study (agent/reference, study only, a subagent): crono runs 6 frames, stride
+  ~0.6 of the height, arms flung out on the wide frames, bob 2 px; som's dash lifts the
+  feet 2-3 px; heavy sweeps coil low, one light smear 70-120 deg, a held contact; thrusts
+  crouch back, lunge 3-5 px with the back leg straight, the blade dead level. No link, zero
+  combo or caped run in the folders.
+- agent/blender/player.py: run (run_pose: stance, push off, flight per step from cmu 09_01;
+  lean 12-16, cape flared 20-30 past it, a 1 px dip at stance, +1.5 in flight, arms bent
+  past 90 and spread), sweep (coil low and back, stride, turned through, recover) and the
+  saber's stab (lunge(): guard root +2 back, lunge -3 forward and 2 down, the arm and beam
+  one line; stab_down / stab_up less turned). Re-rasterizing every shot left the older
+  strips bit for bit (only rows 11-14 changed).
+- sheet (agent/art/player/sheet.txt, all wide 3): run row 11 cols 10-81 (down 10, up 28,
+  right 46, left 64, 6 frames), sweep row 13 cols 8-55 (down 8, up 20, right 32, left 44),
+  stab row 13 cols 56-103 (down 56, up 68, right 80, left 92), 4 frames each.
+- blades, hand tuned (agent/art/blades/sweep_sword_*, sweep_great_*, stab_saber_*): sweep
+  blocks 36,35 (sword) and 51,35 (greatsword), stab 66,35 (saber), rows 35-43 (first at
+  rows 85-93, moved: lane crab took rows 86-93 cols 48-103 in main).
+- code: combat.Motion sweep and stab; heavy2 of the archetype (sword, greatsword) sweeps,
+  the saber's light4 and heavy2 stab (sprint attack and riposte keep the thrust); art.Arc
+  sweep and stab, art.player.run and Look.run (the wolf runs on its lope), sword blocks;
+  Player.poses and strip (run shows the run strip). Tests: the run strip and its six
+  frames, the new arcs and blocks per class.
+why:
+- sweep and stab blades by hand, not px bladespec: a flat sweep needs a smear arc whose
+  center is not the hand (a smile across the shins from the side, a U under the feet from
+  the front), and the stab's level blade must not follow the forearm angle.
+- the saber's sweep and the others' stab point at their swing / thrust blocks: no move
+  shows them, so no 270 tiles of unused blades.

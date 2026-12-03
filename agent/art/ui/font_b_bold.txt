@@ -1,10 +1,11 @@
-# font b bold, redrawn glyphs (lane ui-build, 2026-12-03): the computed bold (the shape or'ed
-# with its copy 1 px right, agent/tools/font.zig) closes 1 px counters; these replace it.
-# Stems go 2 px wide, diagonals and middle strokes stay 1 px. Any width; the game reads the
-# widths from the sheet. Same rows as font_b.txt: 0-5 caps, 2-5 x-height, 6-7 descenders.
+# font b bold, redrawn glyphs (lane ui-build, lane font2 2026-12-03): the computed bold (the
+# shape or'ed with its copy 1 px right, agent/tools/font.zig) closes 1 px counters; these
+# replace it. Stems 2 px, diagonals and middle strokes 1 px. Any width; the game reads the
+# widths from the sheet. Same rows as font_b.txt: 0-6 caps, 2-6 x-height, 7-8 descenders.
 glyph M
 WW...WW
 WWW.WWW
+WW.W.WW
 WW.W.WW
 WW...WW
 WW...WW
@@ -14,13 +15,15 @@ WW...WW
 glyph N
 WW..WW
 WWW.WW
+WWW.WW
 WW.WWW
-WW..WW
+WW.WWW
 WW..WW
 WW..WW
 ......
 ......
 glyph V
+WW..WW
 WW..WW
 WW..WW
 WW..WW
@@ -34,10 +37,21 @@ WW...WW
 WW...WW
 WW...WW
 WW.W.WW
+WW.W.WW
 WWWWWWW
 .WW.WW.
 .......
 .......
+glyph X
+WW..WW
+WW..WW
+.WWWW.
+..WW..
+.WWWW.
+WW..WW
+WW..WW
+......
+......
 glyph Y
 WW..WW
 WW..WW
@@ -45,9 +59,11 @@ WW..WW
 ..WW..
 ..WW..
 ..WW..
+..WW..
 ......
 ......
 glyph K
+WW..W
 WW..W
 WW.W.
 WWW..
@@ -63,12 +79,14 @@ WW.WW
 WWWW.
 WW.W.
 WW.WW
+WW.WW
 .....
 .....
 glyph G
 .WWWW
 WW...
 WW...
+WW.WW
 WW.WW
 WW.WW
 .WWWW
@@ -80,27 +98,30 @@ WW.WW
 WW.WW
 WW.WW
 WW.WW
+WW.WW
 .WWW.
 .....
 .....
-glyph a
-.....
-.....
-WWWW.
-...WW
-.WWWW
+glyph Q
+.WWW.
 WW.WW
-.....
+WW.WW
+WW.WW
+WW.WW
+WW.WW
+.WWW.
+...WW
 .....
 glyph k
-WW..
-WW..
-WW.W
-WWW.
-WW.W
-WW.W
-....
-....
+WW...
+WW...
+WW..W
+WW.W.
+WWW..
+WW.W.
+WW..W
+.....
+.....
 glyph m
 .......
 .......
@@ -108,29 +129,33 @@ WWWWWW.
 WW.W.WW
 WW.W.WW
 WW.W.WW
+WW.W.WW
 .......
 .......
 glyph r
-....
-....
-WW.W
-WWW.
-WW..
-WW..
-....
-....
+.....
+.....
+WW.WW
+WWW..
+WW...
+WW...
+WW...
+.....
+.....
 glyph v
-.....
-.....
-WW.WW
-WW.WW
-.WWW.
-..W..
-.....
-.....
+......
+......
+WW..WW
+WW..WW
+.WWWW.
+.WWWW.
+..WW..
+......
+......
 glyph w
 .......
 .......
+WW...WW
 WW...WW
 WW.W.WW
 WW.W.WW
@@ -138,11 +163,12 @@ WW.W.WW
 .......
 .......
 glyph x
-.....
-.....
-WW.WW
-.WWW.
-.WWW.
-WW.WW
-.....
-.....
+......
+......
+WW..WW
+.WWWW.
+..WW..
+.WWWW.
+WW..WW
+......
+......

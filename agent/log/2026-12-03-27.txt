@@ -1,0 +1,38 @@
+cyborg round 3: A kept, a red lens and the arm recolored step for step (violet, venom, dawn)
+done:
+- agent/art/cyborg/head_{down,right,up}.txt: round 1's visor out, a 2x2 red glass over the
+  whole right eye, a snow glint upper left, an ink rim, the strap to the head's edge (up:
+  the glass's red edge at the side). One lens, no variants (a pink bounce px was busier).
+- agent/tools/raster.zig: Material.recolors (a material renders as the named one: samples,
+  bands, lines, tie breaks, lone px all as before, then its px take its own ramp step for
+  step); a px the recolored px enclose (6 of 8) in one of their steps and a lone px whose
+  color came from a recolored neighbour go with them; after the swap merge_lone runs again
+  on the orphans the swap made only. plate_violet, plate_venom, plate_dawn, joint_violet
+  after armor_orchid; tests: the step map on a scene of overlapping arm and body squares
+  over two frames, an enclosed skin island and a lone joint px merged into the plate's
+  color (each would stay orange without its rule), older materials keep index and output.
+- agent/blender/cyborg.py: CYBORG_ARM=orange (default, round 1's materials) | violet |
+  venom | dawn picks the arm's plate and joint materials.
+- page ~/Documents/rpg-review/2026-12-03-cyborg3 (not served): 3 steps, LEFT round 1's A
+  strips (byte equal copies), RIGHT A + lens + one recolor; tabs down, up, right, jab;
+  masks/ holds the diff mask per strip (magenta changed and allowed, yellow outside).
+- proof: HEAD's cyborg.py with the old heads renders round 1's strips byte equal; lens only
+  changes 12 / 1 / 8 / 8 px a frame (down up right jab), all in the head; each recolor
+  changes only the arm's px (exact tint map from raster) and the lens, plus 1 px (right
+  frame 1) and 3 + 1 px (jab) at the arm's edge that showed the arm's color in A.
+- grades (down up right jab): A 100 100 80 80; lens 100 100 80 90; violet 100 100 90 90;
+  venom 100 100 80 90; dawn 100 100 90 90.
+why:
+- recolor, not new materials: plain new materials change tie breaks (index order), the
+  joint against the body's boots (one material before) and every lone px decision that
+  rested on a shared color, so A's px would move; the recolor keeps A's render and only
+  swaps colors, the brief's values and shapes kept.
+- the enclosure and the lone px mapping: a far hand between the fist plates (2 px) and
+  joint px merged into the plate's orange in A stayed orange in a pink arm, a blinking
+  speck in the side idle.
+- three ramps from the 16: every front step is pink or lime (orange is A, sky the robots,
+  peach skin, green the grass); the sides purple (red melts into the cape, navy adds a
+  wine navy checker, wine or ink melt into the outline); dawn keeps A's sand tops for a
+  warm read against violet's white.
+- critics: none run (the brief: hints only until lane artsetup's judge lands); every frame
+  looked at at 1x and zoomed, specks and orphans counted against A.

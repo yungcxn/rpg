@@ -1,0 +1,6 @@
+# by the lone tree in the field on a calm day, 60 s (10 to 14): the still air, a sparse gust
+# now and then swelling the air and tipping the crown, its leaves rustling as they let go
+clock 10
+weather clear
+tp 46 27
+step 3600

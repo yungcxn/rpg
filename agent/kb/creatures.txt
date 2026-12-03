@@ -73,9 +73,10 @@ crab art notes (lane crab 2026-12-03, agent/reference, study only, measured per 
   the big claw must leave the body outline (raised, out at the corner); 9 colors a frame.
 - the user picked B (2026-12-03): the smaller, taller dome, the biggest claw (a fiddler),
   eyes on tall stalks.
-- lane crab2 (2026-12-03, page rpg-review/2026-12-03-crab2): B's weak spots fixed in 3d
-  only (drawn stamps dropped after the cyborg2 verdict): agent/blender/crab.py is B alone
-  (looks A, C gone), cell 64x32, root at y 27 (the raised claw needs the headroom).
+- lane crab2 (2026-12-03, page rpg-review/2026-12-03-crab2), REJECTED and reverted (the
+  user: old crab is better): crab.py is round 1 again (looks a b c, CRAB=b, root at y 25,
+  none of the materials below). What it tried, kept for the record: B's weak spots fixed
+  in 3d only (drawn stamps dropped after the cyborg2 verdict): B alone, root at y 27.
   Materials (raster.zig): hubcap 5,7,7,7,9 (lit to sand), hubcap_rim 7,9,9 (a lip band),
   hubcap_ring 2,2,5 (the dark inner ring), hubcap_bolt 9 (detail dots), crab_leg 3,13,13
   (sky legs with navy sides); the palm uses the robots' shell ramp. Orange stays the main
@@ -90,3 +91,72 @@ crab art notes (lane crab 2026-12-03, agent/reference, study only, measured per 
   Not held: facing down the claw palm covers the back left leg (5 of 6 legs show) and
   reads as a smudge at the shell's left; the jab's snap and recover claw is a small blue
   lump; facing right the far legs are dots; bolts barely read at 1x.
+- frame counts per move (lane crab moves 2026-12-03, magick connected components on
+  agent/reference, frames x size; ref strips rpg-review/2026-12-03-crab-moves/ref/):
+  mmx2 bubble crab (MegaManX2Sheet4): side walk 4 x 43x30; claws-up attack 5 (48x37 arms
+  out, 47x40 claws high wide lamps lit, 44x43, 44x47 burst, 51x74 crescents) and a short
+  one 3 (48x32, 49x36, 49x64); claw lean 3 (39-41 x 33-36); front idle 4 (47-48 x 34-37);
+  hurt dazed 4 x 41x35 (spiral eyes cycle); no death frames (bosses burst, shared).
+  its baby crabs (same sheet, not MegaManX2Sheet7): front walk 3 (23x20, 24x16 the bob,
+  23x20). ct beetle (sheet 14): walk 3 per facing (down 26x23 29x20, up 27x26 29x24, side
+  28x23 30x19 32x21: the middle frame low), a 4 view turn (28x23 27x21 27x18 28x23), fly 4.
+  ct rock hermit (sheet 40): hide 4 states (28x22 30x28 29x31 29x28), flipped 1 (32x31).
+  lttp (Zelda3Sheet2): sword soldier thrust down 4 (22x33-38), up 3 (22x26-27), side 3
+  (31-32 x 27-28); pig moblin walk side 2, down 3, up 3 (17-22 x 24-25); blast 5 x 32x32
+  plus a sparkle. Rule seen: walks 3-4, attacks 3-5 with one held extreme, hurts 1-4,
+  flipped 1, facing free states drawn once.
+- picked (snes budget, lane crab moves): per facing walk 4, idle 2 (also the alert), jab 4
+  (wind up, shiver, snap, recover), clamp 4 (wind up, snap used for both snaps, gap,
+  recover), hurt 3 (hit, dazed sway 2); facing free: spin 4 (its frames 0 1 2 are the
+  guard down right up), on its back 2, death 3: 60 cells (agent/art/crab/sheet.txt).
+  The spin's frame 3 is its own left (the spin never mirrors); the guard is the spin frame
+  of the facing (0 down, 1 right, 2 up, 3 left).
+- frames per state in game (scene.crab_sprite, the art lane's timings): patrol walk 8 ticks
+  a frame, chase 6; alert idle 30; jab wind up frames 0 and 1 every 3 ticks (the shiver),
+  snap 2, recover 3; clamp wind up 0, both snaps 1, gap 2, recover 3; the guard and the
+  spin's wind up the guard frame, the wind up shivering 1 px side to side (the only tell
+  between the two); the spin 2 ticks a frame (two turns in 16), its recover the jab's
+  recover frame (not the dazed sway: recover is no riposte); stagger hurt 0, open hurt 1
+  and 2 every 15; on its back 2 frames every 8; death 10 ticks a frame, the last held.
+  The lamps light the ground in the wind up (scene.robot_eye: 16, 25, 15 px high).
+
+crab in game (lane crab, 2026-12-03, m3 creatures as data step 2): robots.creatures .crab
+over the grazer: hp 10, poise 6, back 2 (a hit from behind chips double), size 32, attacks
+clamp (reach 20, wind up 20, lock 14, snap 4, gap 22, snap again 6, recover 30, claw 10)
+then jab (reach 32, 18 / 12 / 6 / 24, claw 14), guard 40 ticks holding 4, then the spin
+(wind up 14, lock 10, 16 at 1.5 px a tick, recover 24, parry false), on its back 75,
+death 30. New shared states gap, again, guard, flipped; Hit gains clink (a light in front
+of a tucked crab: 0 damage, the rock's clink sound, a spark). Placed (world.zig): one under
+the car at the west wrecks (24,28), two in the grass east of the pond (56,13 and 56,17;
+the pond has no sand bank: q in ask.txt). Explorer (tests/explore.zig): crab 2759 states
+64 ms with rest and hp pinned, every check fired on its plant (playbooks/verify.txt).
+Kept from the draft: all numbers above. Seen while building: the clamp's gap outlasts a
+roll only when the roll ends in reach (a roll carries ~67 px: rolling through or away
+beats it, a roll in place does not); a crab still chipped from an earlier hit (its bar
+refills after 90 quiet ticks) tucks on the first hit of the next punish: that opening is
+one hit, not a chain (the explorer counts the guard as the opening's end; q in ask.txt).
+
+collie and banger art notes (lane creatures-a 2026-12-03, page rpg-review/2026-12-03-
+creatures-a; specs kb/enemy-concepts.txt 3.4, 3.5):
+- references (agent/reference, study only, a subagent's crops): no sheet has a top down
+  dog; ct's cat (16x16 side, front and back 8 px wide, 6-7 colors, a warm dark closed
+  outline, a 1 px body drop in the stride); the mmx3 cannon walker's crouch drops 3 px;
+  alttp beamos keeps dome and base pixel equal in all 24 eye angles (only the eye band
+  turns); the mmx dome cannon recoils 2 px over 3 frames, no flash on the sprite; alttp
+  flames and blasts have no outline, 4-6 hot colors.
+- modules: agent/blender/collie.py (COLLIE=a|b, cell 48x36, ground 24,30, TILT 0.42),
+  agent/blender/banger.py (BANGER=a|b, cell 64x48, ground 32,40, TILT 0.35, S 1.15).
+  Materials in raster.zig's lane block: collie_coat 1,3,3, collie_patch 5,9,9, aerial 5,9
+  (detail: a 1 px rod stays whole), bottle 2,5,5,7, bottle_band 5,7,9, brass 5,7,9,9,
+  iron 1,3,3, flash 4,7,7,9, flash_core 9,15,15, puff 13,15, lamp_snow 13,15,15 (detail).
+- effects as their own shots: banger <act>_<facing>_fx hides every body part; the page lays
+  them over the body with their ink (the outline) made clear, so steam and flash read soft
+  like drawn effects (one export, same poses, same cell).
+- what the views taught: a quadruped seen from the front or back at 0.25-0.35 tilt is an
+  upright figure (a pole for the aerial over a dark blob); 0.42 shows the back behind the
+  head; the body wants 8-10 px across (bx 4.4-4.6, legs splayed at the paws); a dark aerial
+  vanishes on the dark coat from behind, an orange one reads as a cat's tail, a straight
+  sand rod with a knob or flag reads as an aerial; spike ears read as a cat, low flaps as a
+  dog; the aerial's sideways swing (rz) shows as a slash across the back from behind: 4 deg.
+- the banger's 22.5 degree turn steps read as a turn at 1x; the lying bottle (a) and the
+  upright one (b) differ most from the side; facing down the bell's ink mouth is the read.

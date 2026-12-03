@@ -83,12 +83,14 @@ pub fn bag(g: *const sim.Game) Error!void {
 }
 
 // every robot finite, on the map, its hp at most full, its poise bar never empty and
-// chipped exactly while it rests, its base clear of walls
+// chipped exactly while it rests, its base clear of walls, in an attack its row has
 pub fn robots(g: *const sim.Game) Error!void {
     const r = &g.robots;
     for (0..r.n) |i| {
         const whole = r.row(i).poise;
-        for (r.pos[i]) |v| if (!std.math.isFinite(v)) return error.NotFinite;
+        for (r.pos[i] ++ r.face[i]) |v| if (!std.math.isFinite(v)) return error.NotFinite;
+        const guarded = @intFromBool(r.row(i).guard != null);
+        if (r.pick[i] >= r.row(i).attacks.len + guarded) return error.OutOfRange;
         if (!inside(r.body_of(i))) return error.OffMap;
         if (r.hp[i] > r.row(i).hp) return error.OutOfRange;
         if (r.poise[i] == 0 or r.poise[i] > whole) return error.OutOfRange;
