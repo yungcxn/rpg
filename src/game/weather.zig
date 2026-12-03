@@ -20,6 +20,12 @@ pub const State = struct {
     pub fn rain(s: State) f32 {
         return s.of(.rain) + s.of(.storm);
     }
+
+    // the wind's strength, times the usual gusts: 1 on a calm day, 2 in a full windy spell
+    // (what the shaders sway the grass and crowns by)
+    pub fn gusts(s: State) f32 {
+        return 1 + s.of(.windy);
+    }
 };
 
 const Spell = struct { kind: Kind, start: f32, hours: f32 };

@@ -118,3 +118,6 @@
 2026-12-03-9 constraints audit: light pass on luma, shadow map rg16, gbuf rg16 (lane audit)
 2026-12-03-10 cyborg look concepts A B C (lane cyborg, m2): critics put all three below the bar
 2026-12-03-11 m1 rules: three class move sets, poise per robot, riposte 3x heavy, the 1 px poise bar
+2026-12-03-12 m4 particles: leaves off crowns on gusts, sun motes, gust streams, fluff on one wind
+2026-12-03-13 wreck crab look concepts A B C (blender crab.py): critics put all below the bar
+2026-12-03-14 m5 ui concepts (lane ui): two fonts, plate frame, motion, hud, dialogue; review page

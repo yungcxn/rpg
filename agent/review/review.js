@@ -5,11 +5,13 @@
 // step per candidate: left the first pane, right the candidate. Every step is numbered;
 // one step on screen, left | right, playing in sync. A pane is a strip of `frames` cells
 // (`cell` px square, 1x; a tab's cell wins). ms: a frame's time at game speed, hold: the
-// last frame's extra ms (350). A sound pane is { label, audio: a wav, text } (text: its
-// lufs): the step's clips start together and loop, one heard at a time, the flip swaps
-// them at one instant.
+// last frame's extra ms (350). cell may be [w, h]; a tab may set frames, ms and cols
+// (frames per strip row; strips wrap into rows). A sound pane is { label, audio: a wav,
+// text } (text: its lufs): the step's clips start together and loop, one heard at a time,
+// the flip swaps them at one instant.
 const speeds = [['normal', 170], ['game speed', 100], ['slow', 400]];
-const hold_ms = 350, flip_ms = 600, stage_w = 1020;
+const hold_ms = 350, flip_ms = 600;
+const stage_w = () => Math.max(1020, Math.min(window.innerWidth - 112, 1800));
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -118,7 +120,8 @@ function show(si) {
   history.replaceState(null, '', '#' + (si + 1));
   const { q, tabs: qtabs, sub } = steps[si];
   const st = { tab: 0, frame: 0, play: true, speed: 0, flip: false, side: 0 };
-  const sp = q.ms ? [['game speed', q.ms], ['slow', q.ms * 4]] : speeds;
+  const speeds_of = (ms) => ms ? [['game speed', ms], ['slow', ms * 4]] : speeds;
+  let sp = speeds_of(q.ms);
   const hold = q.hold ?? hold_ms;
   const main = document.querySelector('main');
   main.replaceChildren();
@@ -149,15 +152,22 @@ function show(si) {
     return;
   }
 
-  const n = q.frames ?? 5;
-  let panes = [], cell = q.cell ?? 48;
+  let n = q.frames ?? 5, cols = n;
+  let panes = [], cell = [48, 48];
   for (const t of qtabs) for (const p of t.panes) load(p.src);
   async function build() {
     const t = qtabs[st.tab];
-    cell = t.cell ?? q.cell ?? 48;
+    const c = t.cell ?? q.cell ?? 48;
+    cell = Array.isArray(c) ? c : [c, c];
+    n = t.frames ?? q.frames ?? 5;
+    cols = t.cols ?? q.cols ?? n;
+    sp = speeds_of(t.ms ?? q.ms);
+    if (st.speed >= sp.length) st.speed = 0;
+    if (st.frame >= n) st.frame = 0;
+    fill_frames();
     const count = st.flip ? 1 : t.panes.length;
-    const zoom = Math.max(2, Math.min(8, Math.floor((stage_w - 20 * (count - 1)) /
-      (count * cell))));
+    const zoom = Math.max(2, Math.min(8, Math.floor((stage_w() - 48 - 20 * (count - 1)) /
+      (count * cell[0]))));
     const list = st.flip ? [t.panes[st.side]] : t.panes;
     const sides = st.flip ? [st.side] : list.map((_, i) => i);
     const imgs = await Promise.all(list.map(p => load(p.src)));
@@ -169,7 +179,8 @@ function show(si) {
       const tag = el('div', 'tag' + (right ? ' b' : ''));
       tag.append(el('b', null, right ? 'right' : 'left'), el('span', null, p.label));
       const c = el('canvas');
-      c.width = c.height = cell * zoom;
+      c.width = cell[0] * zoom;
+      c.height = cell[1] * zoom;
       pane.append(tag, c);
       stage.append(pane);
       panes.push({ c, img: imgs[i], zoom });
@@ -181,10 +192,13 @@ function show(si) {
       const g = p.c.getContext('2d');
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, p.c.width, p.c.height);
-      g.drawImage(p.img, st.frame * cell, 0, cell, cell, 0, 0, cell * p.zoom, cell * p.zoom);
+      const sx = (st.frame % cols) * cell[0], sy = Math.floor(st.frame / cols) * cell[1];
+      g.drawImage(p.img, sx, sy, cell[0], cell[1], 0, 0, cell[0] * p.zoom, cell[1] * p.zoom);
     }
     frames.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on',
       i === st.frame));
+    const r = frames.querySelector('input');
+    if (r) { r.value = st.frame; r.nextSibling.textContent = `${st.frame + 1} / ${n}`; }
   }
   function tick() {
     clearTimeout(timer);
@@ -221,12 +235,24 @@ function show(si) {
     tick();
   };
   const frames = el('div', 'frames');
-  for (let i = 0; i < n; i++) {
-    const b = el('button', null, q.names ? q.names[i] : String(i + 1));
-    if (q.names) b.style.width = 'auto', b.style.padding = '0 10px';
-    b.onclick = () => { st.frame = i; st.play = false; play.textContent = '▶ play'; draw();
-      tick(); };
-    frames.append(b);
+  const stop_at = (i) => { st.frame = i; st.play = false; play.textContent = '▶ play'; draw();
+    tick(); };
+  function fill_frames() {
+    frames.replaceChildren();
+    if (n > 30) {
+      const r = el('input');
+      r.type = 'range'; r.min = 0; r.max = n - 1; r.value = st.frame;
+      r.style.width = '420px';
+      r.oninput = () => stop_at(parseInt(r.value, 10));
+      frames.append(r, el('span', 'hint', `${st.frame + 1} / ${n}`));
+      return;
+    }
+    for (let i = 0; i < n; i++) {
+      const b = el('button', null, q.names ? q.names[i] : String(i + 1));
+      if (q.names) b.style.width = 'auto', b.style.padding = '0 10px';
+      b.onclick = () => stop_at(i);
+      frames.append(b);
+    }
   }
   const flip = el('button', 'ctl', 'A/B flip');
   flip.title = 'one spot, left and right alternate';
@@ -236,7 +262,7 @@ function show(si) {
     if (st.flip) { st.play = false; play.textContent = '▶ play'; }
     build().then(tick);
   };
-  if (n > 1) controls.append(play, speed, frames);
+  if (qtabs.some(t => (t.frames ?? q.frames ?? 5) > 1)) controls.append(play, speed, frames);
   if (qtabs[0].panes.length === 2) controls.append(flip);
 
   const { prev, next } = navigation(si, main, `answer in chat: "${si + 1} left" or ` +

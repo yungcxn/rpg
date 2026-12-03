@@ -1,0 +1,38 @@
+  on the light kinds (lane ambient)
+done: the user 2026-12-03: "much more realism to ambient particles, smaller motes or wind
+  and leaves falling". Built on log 2026-12-02-38 (cable crackle, fluff, embers kept).
+- wind, one value (the main session's contract for later sound): particles.wind_at(tick,
+  at, strength) = engine.wind.gust times weather.State.gusts() (new: 1 + windy, what the
+  shaders sway by); particles.blown = (wind_at - 0.45 strength) 0.4 px a tick. Spec .wind
+  eases a kind's x speed toward it each tick: speck 0.06, mote 0.04, leaves 0.03, ember
+  0.015. Pool keeps the tick and gusts (2568 -> 2576 B; 16 B a particle, 160, unchanged).
+- leaves: kinds leaf_lime, leaf_sand, leaf_orange, leaf_rust (3:3:2:2); sheet rows 6-7
+  cols 32-63 new shapes leaf (4 px), tilt (3), edge (2), each with a stem pixel the ramp
+  step down; normals flat. Spec .flutter / .fall: a 3.5 px swing every 64 ticks from a
+  comptime sine table, falling 0.3 px a tick, fastest mid swing; rockers mirror at the
+  turns, tumblers turn over and show the paler back; they land, lie, turn edge on, end a
+  dark dot (life 205-245).
+- src/game/air.zig (new): what the air carries near the player. Leaves let go where
+  |wind_at| at a crown top passes 0.45 (air.tips, up to 3 x strength each), from
+  world.trees and every other prop on the north, west and east forest rims within 192 x
+  140 px, at most 24. Motes (kind speck, 1 px, snow mostly) by day only, none in rain, on
+  open grass in view, at most 16; streams of 5-9 when the blown speed passes 0.35, 1 spot
+  tried a wind step calm, 4 windy. Seed fluff moved here from Game.zig, now on the wind.
+  The air stops at 96 particles.
+- dust: snow 4 blobs, a snow dot, a sand dot (peach went pink in shade; now gray blue).
+- Game.zig hook: import air; mote_every / max_motes / mote_reach / mote_box gone; two
+  lines at the end of ambient_particles call air.spawn. scene.zig untouched.
+- tests: leaf swing range, landing time, poses, colors; light kinds follow blown's sign;
+  air counts (lone tree 30 s: calm 13 leaves, windy 41; rim 70; far 0; meadow 20 s: 107
+  motes, windy 167, night and rain 0). tests/live/particles.txt: the day air moves 0.02%
+  a tick, windy over 0.1% (0.55); embers checked over 3 ticks (one tick changed nothing).
+- goldens: 24 images reblessed after looking (motes and leaves, a few px each; captures
+  rewritten by the bless in the lane, main recaptures).
+- review: ~/Documents/rpg-review/2026-12-03-ambient, 5 steps today | new: calm tree,
+  windy tree, calm meadow, windy meadow, dust in shade / sun.
+why: pure sign of the gust would slosh every 1.8 s on calm days and surf east on windy
+  days against the screen leaves; the 0.45 bias makes a westerly drift that runs east
+  only while the grass leans right. The critic read 2-3 px leaves as specks and the
+  first streams as frozen clusters (spawned where blown was near 0): leaves got a stem,
+  streams start only when the blown speed picks up. The critic preferred today's pink
+  dust in shade; the page asks the user.

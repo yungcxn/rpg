@@ -1,0 +1,69 @@
+ui: measurements behind the m5 ui concepts (lane ui, 2026-12-03)
+
+sources:
+- agent/reference holds sprite sheets only, no ui rips (fonts, windows, menus), checked
+  2026-12-03. Lines marked (memory) are the agent's recollection, unverified: measure them
+  once the user saves ui rips by hand (the spriters resource refuses scripts).
+- page: ~/Documents/rpg-review/2026-12-03-ui; sources: agent/art/ui (font_a, font_b,
+  frame_plate, tab, key as palette letter grids; 9-slice files: "stretch cx cy", the column
+  cx and row cy stretch).
+
+our frame (src/engine/Renderer.zig fit, src/game/scene.zig):
+- view 320x180 at 1920x1080 (scale 6), 341x180 at 1366x768 (scale 4), narrowest 240x180
+  (4:3), widest 420x180, at least 160 rows.
+- ui = screen sprites (art.hud): whole 16x16 sheet cells at any px position, no clip rect,
+  no alpha. So: fades become checker dither or palette steps, content appears per whole
+  element (a glyph, a slot), a window of any px size is overlapping 9-slice tiles.
+- 180 rows / snes 224 = 0.80: an 8 px snes text row is 6.4 px here.
+
+today (art.zig font, scene.zig; re-rendered pixel exact against
+tests/golden/img/controls_menu.png, 0 diff px inside the box):
+- font: 43 glyphs, caps only, 5x7 snow with a 1 px ink drop shadow down right, advance 6,
+  line 10; dialogue 30 letters (180 px) x 3 rows in a 13x3 tile box (208x48), margin 6,
+  inset 8; the name plate peeks 12 px over the box.
+- box 9-slice (sheet row 45): ink edge with cut corners, 1 px sky rim, navy fill.
+- typing 2 ticks a letter (Game.zig reveal_ticks), next arrow blinks every 20 ticks; menus
+  and the bag pop in 0 ticks; the bag has no cursor (interact eats the first food).
+- stamina, mana, wolf: capsules 34x8 px, 10 pieces, a piece shows once the share reaches
+  its half (scene.zig gauge_in); the fill is the user's braid (lime, green, a snow glint).
+- hearts 14x14 in 16 px cells, 18 px apart, margin 4.
+
+the concepts:
+- font a: caps only, cap 5, widths 1-5, gap 1, space 2, line 8, 44 glyphs (+ '+'), digits
+  4 wide with a slashed 0. 4.08 px a letter over the game's texts (today 6.00): a third
+  narrower; the sign and dish texts take 2 rows where today needs 3.
+- font b: mixed case, cap 6, x-height 4, descender 2, widths 1-5, gap 1, space 2, line 10,
+  70 glyphs (lowercase, '+'), two storey a, plain l, serifed I. 3.92 px a letter; about
+  48 letters a row in today's box.
+- shadow vs flat on navy: 511 of 18560 px differ in the dish box (ink on navy); neither
+  critic saw a difference, so the page shows only the shadow.
+- frame plate: 3 px border (ink edge, a rim sky top left / blue bottom right, an ink inner
+  line), 13 px 9-slice, brass rivets 2x2 (peach, sand, rust), 2 px checker ink shadow, a
+  dithered blue band under the top and an ink one over the bottom of the fill; keycaps sky
+  with navy letters (blue on navy was too low in contrast for both critics).
+- motion at 60 ticks a second: open 10 (a line 4, the plate unrolls 6) then a rim glint 2;
+  close 6; cursor glide 5 (half the rest a tick), breathe 1 px per 20 ticks; use: rim
+  flash 3, icon hop 2, count pop 4; page turn: arrow dip 2, old rows scroll 2 px a tick and
+  vanish row by row (6); label slide 4; letters: 2 ticks each as today, +6 after a comma,
+  +12 after . ! ?; stamina trail: flash 2, hold 16 (at most 30 from its start), drain 2 px
+  a tick; empty bar: outline red 8, shake 1 px over 5; heart: flash 3, chips 13; pickup
+  toast in 6, hold 90, out 6.
+
+practice elsewhere (memory, unverified):
+- snes rpgs (chrono trigger, final fantasy 6, secret of mana): 8x8 border tiles; menu
+  fonts in 8x8 cells with a 1 px shadow; dialogue fonts variable width in 2-3 colors (a
+  white body, a dark shadow); ff6 and chrono trigger let the player pick the window color;
+  secret of mana's english font was narrow and variable width to fit its small boxes.
+- souls games keep a lost chunk of a bar in a bright color, then drain it after a short
+  delay (the lag bar); fighting games do the same with health.
+- many dialogue systems pause on punctuation and type 30-60 letters a second; recent pixel
+  games pop letters in with a 1-2 px offset and glide cursors with easing.
+
+why it fits our constraints:
+- small view: every row of box hides world; a font a third narrower needs 2 rows where 3
+  were needed, so the box can lose a row or keep 48 letters a row.
+- integer zoom: at scale 4-6 a 5 px cap is 20-30 screen px tall, so legibility is shape
+  distinctness at 1 art px, not size. A 4 px cap was rejected on paper: E F P R B 8 and
+  S 5 collide in 4 rows.
+- 16 colors, no alpha: transitions are geometry (unroll, slide, glide), palette swaps
+  (glint, flash) and checker dither (shadow, crumble), never fades.

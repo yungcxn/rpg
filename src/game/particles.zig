@@ -1,10 +1,12 @@
-// short lived bits of the world: dust, grains, grass blades, droplets, sparks, embers, motes
-// and the chips things shed. a fixed pool (no allocation), stepped once a tick, drawn as 1-2
-// px shapes from sheet rows 6..9 (a shape per half row, a column per palette color, the
-// shape's origin pixel at `origin` of its cell) or as small sheet cells; each particle sorts
-// with the sprites by its ground y and flies `z` px above it. deterministic: the game seeds
-// the pool with its tick, every random pick hashes on from there.
+// short lived bits of the world: dust, grains, grass blades, droplets, sparks, embers, motes,
+// leaves and the chips things shed. a fixed pool (no allocation), stepped once a tick, drawn
+// as 1-4 px shapes from sheet rows 6..9 (a shape per half row of 16 cells, a column per
+// palette color, the shape's origin pixel at `origin` of its cell) or as small sheet cells;
+// each particle sorts with the sprites by its ground y and flies `z` px above it. light ones
+// ride the wind the grass sways in (`wind_at`). deterministic: the game seeds the pool with
+// its tick, every random pick hashes on from there.
 const std = @import("std");
+const wind = @import("engine").wind;
 const art = @import("art.zig");
 const palette = @import("palette");
 
@@ -12,15 +14,29 @@ const C = palette.Color;
 
 pub const max = 160;
 
-pub const Shape = enum(u4) { dot, wide, tall, blob, slash, lash, plus, seed };
+// leaf, tilt, edge: a leaf face on, turned, edge on, its stem the ramp step down
+pub const Shape = enum(u4) { dot, wide, tall, blob, slash, lash, plus, seed, leaf, tilt, edge };
 const first_row = 6;
 // the origin pixel of every shape in its cell (2 px margins: the sheet bevels nothing there)
 pub const origin = [2]f32{ 2, 13 };
 
+// shapes 8.. sit right of the first eight, in the same four rows
 pub fn shape_cell(s: Shape, c: C, glow: bool) u32 {
     const i: u8 = @backingInt(s);
-    const cl = art.cell(@intCast(i % 2 * 16 + @backingInt(c)), @intCast(first_row + i / 2));
+    const col = i / 8 * 32 + i % 2 * 16 + @backingInt(c);
+    const cl = art.cell(@intCast(col), @intCast(first_row + i % 8 / 2));
     return if (glow) art.glowing(cl) else cl;
+}
+
+// the wind at a world spot: the gust the grass and crowns sway in (the shaders' own) times
+// the weather's strength (`weather.gusts`); its sign is the way it blows (+ right)
+pub fn wind_at(tick: u32, at: [2]f32, strength: f32) f32 {
+    return wind.gust(tick, at[0], at[1]) * strength;
+}
+
+// the speed the wind blows light things at there, px a tick (+ right)
+pub fn blown(tick: u32, at: [2]f32, strength: f32) f32 {
+    return (wind_at(tick, at, strength) - breeze * strength) * wind_px;
 }
 
 pub const Kind = enum(u8) {
@@ -37,10 +53,15 @@ pub const Kind = enum(u8) {
     zap,
     ember,
     mote,
+    speck,
     trail,
     chaff,
     tuft,
     leaf,
+    leaf_lime,
+    leaf_sand,
+    leaf_orange,
+    leaf_rust,
     shard,
     straw,
     oil,
@@ -58,7 +79,10 @@ fn st(c: C, s: Shape) Step {
 // per tick: speed times `drag`, z speed minus `gravity`; landing it bounces back up with
 // `bounce` of its fall (only falls faster than `min_bounce`) and keeps `grip` of its ground
 // speed; `splash`: it dies landing into two of those. streak: fast, it shows the 2 px shape
-// along its motion; tumble: a cell flips every few ticks; sway: px it wobbles sideways
+// along its motion; tumble: a cell flips every few ticks; sway: px it wobbles sideways;
+// wind: the share of the gap to the wind's speed it takes up a tick while in the air;
+// flutter: a falling leaf, swinging that many px side to side as it sinks `fall` px a tick
+// (fastest through the swing's middle, rising a little at its ends), turning with the swing
 const Spec = struct {
     steps: []const Step = &.{},
     cell: u32 = art.empty,
@@ -72,19 +96,93 @@ const Spec = struct {
     tumble: bool = false,
     sway: f32 = 0,
     splash: ?Kind = null,
+    wind: f32 = 0,
+    flutter: f32 = 0,
+    fall: f32 = 0,
 };
 
 const min_bounce = 0.4;
 const streak_speed = 1.1;
 const tumble_ticks = 4;
 const sway_rate = 0.09;
+// what the wind blows light things at, px a tick: `wind_px` per unit of the wind less a
+// steady westerly breeze (`breeze` per unit of strength), so they drift west the way the
+// windy spell's leaves fly, faster as a gust leans the grass left, and turn back east only
+// while it leans the grass right (the breeze is the wind that tips a grass top a px)
+const wind_px = 0.4;
+const breeze = 0.45;
+// a leaf's swing: 1/256 turn a tick (a swing in 64 ticks), and how far its sinking speeds
+// up through the middle and turns to a rise at the ends (a share of `fall`)
+const swing_step = 4;
+const swing_lift = 1.2;
+
+// a leaf off a crown: it lies a while where it lands, then shrinks away, a darker speck
+// last (its life outlasts a fall from the crown)
+fn leaf(comptime c: C) Spec {
+    const d = palette.ramps[@backingInt(c)].down;
+    const lying: [12]Step = @splat(st(c, .leaf));
+    const steps = lying ++ [_]Step{ st(c, .tilt), st(c, .edge), st(c, .edge), st(d, .dot) };
+    return .{
+        .steps = &steps,
+        .life = .{ 205, 245 },
+        .gravity = 0,
+        .grip = 0,
+        .wind = 0.03,
+        .flutter = 3.5,
+        .fall = 0.3,
+    };
+}
+
+// how a leaf in the air shows through its swing, an eighth of it a pose: a rocking one
+// tilts with the swing, edge on at the turns and mirrored on the way back; a tumbling one
+// turns over twice a swing, its paler back catching the sun half the time
+const Pose = struct { shape: Shape, flip: bool = false, back: bool = false };
+const rocking = [8]Pose{
+    .{ .shape = .leaf },               .{ .shape = .tilt },
+    .{ .shape = .edge },               .{ .shape = .tilt, .flip = true },
+    .{ .shape = .leaf, .flip = true }, .{ .shape = .tilt, .flip = true },
+    .{ .shape = .edge, .flip = true }, .{ .shape = .tilt },
+};
+const tumbling = [8]Pose{
+    .{ .shape = .leaf },
+    .{ .shape = .tilt },
+    .{ .shape = .edge },
+    .{ .shape = .tilt, .flip = true, .back = true },
+    .{ .shape = .leaf, .flip = true, .back = true },
+    .{ .shape = .tilt, .flip = true, .back = true },
+    .{ .shape = .edge, .flip = true },
+    .{ .shape = .tilt },
+};
+
+// sin of a 1/256 turn, times 256
+const sine = blk: {
+    var t: [256]i32 = undefined;
+    for (&t, 0..) |*v, i| {
+        const a = @as(f64, @floatFromInt(i)) * std.math.tau / 256;
+        v.* = @intFromFloat(@round(@sin(a) * 256));
+    }
+    break :blk t;
+};
+
+// where a leaf is in its swing, a 1/256 turn: 0 the middle going right, 64 the right end
+fn swing(age: u8, vary: u8) u8 {
+    return vary +% age *% swing_step;
+}
+
+fn pose(age: u8, vary: u8) Pose {
+    const s = swing(age, vary);
+    // the low bit picks a tumbler
+    if (vary & 1 == 1) return tumbling[(s *% 2 +% 16) >> 5];
+    return rocking[(s +% 16) >> 5];
+}
 
 pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // a puff of dust, pale against the ground, rising a little as it thins into its color
+    // (snow: shade turns it the gray blue of the sky; peach turned pink there)
     .dust = .{
         .steps = &.{
-            st(.snow, .blob),  st(.snow, .blob), st(.peach, .blob),
-            st(.peach, .blob), st(.peach, .dot), st(.sand, .dot),
+            st(.snow, .blob), st(.snow, .blob), st(.snow, .blob),
+            st(.snow, .blob), st(.snow, .dot),  st(.sand, .dot),
         },
         .life = .{ 14, 22 },
         .gravity = -0.01,
@@ -188,6 +286,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .drag = 0.96,
         .glow = true,
         .sway = 2,
+        .wind = 0.015,
     },
     // seed fluff drifting over a meadow by day: a light core with a sunlit side, catching
     // the sun now and then (a star for a few ticks), faint as it comes and goes
@@ -203,6 +302,20 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .life = .{ 160, 230 },
         .gravity = 0,
         .sway = 3,
+        .wind = 0.04,
+    },
+    // a mote of dust or pollen hanging in the sun, a pixel, glinting as it turns
+    .speck = .{
+        .steps = &.{
+            st(.peach, .dot), st(.snow, .dot), st(.snow, .dot),  st(.sand, .dot),
+            st(.snow, .dot),  st(.snow, .dot), st(.peach, .dot), st(.snow, .dot),
+            st(.sand, .dot),  st(.snow, .dot), st(.snow, .dot),  st(.peach, .dot),
+            st(.snow, .dot),  st(.sand, .dot), st(.snow, .dot),  st(.peach, .dot),
+        },
+        .life = .{ 150, 230 },
+        .gravity = 0,
+        .sway = 1,
+        .wind = 0.06,
     },
     // the glow a bolt leaves behind
     .trail = .{
@@ -235,6 +348,10 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .drag = 0.92,
         .tumble = true,
     },
+    .leaf_lime = leaf(.lime),
+    .leaf_sand = leaf(.sand),
+    .leaf_orange = leaf(.orange),
+    .leaf_rust = leaf(.rust),
     .shard = .{ .cell = art.objects.shard, .life = .{ 26, 34 }, .bounce = 0.3, .grip = 0.4 },
     .straw = .{
         .cell = art.dummy.straw,
@@ -265,10 +382,21 @@ const pos_one = 32;
 const vel_one = 256;
 const vel_per_pos = vel_one / pos_one;
 // per kind motion in those units, from the spec at compile time: z speed lost a tick,
-// speed kept a tick, bounce and grip as shares of 256
-const Motion = struct { gravity: i32, drag: i32, bounce: i32, grip: i32, splash: ?Kind };
+// speed kept a tick, bounce, grip and the wind taken up as shares of 256; a leaf's speed
+// sideways through its swing's middle and its sinking speed
+const Motion = struct {
+    gravity: i32,
+    drag: i32,
+    bounce: i32,
+    grip: i32,
+    splash: ?Kind,
+    wind: i32,
+    flutter: i32,
+    fall: i32,
+};
 const motion = blk: {
     var m: std.enums.EnumArray(Kind, Motion) = undefined;
+    const swing_rad = std.math.tau * swing_step / 256.0;
     for (std.enums.values(Kind)) |k| {
         const s = specs.get(k);
         m.set(k, .{
@@ -277,11 +405,15 @@ const motion = blk: {
             .bounce = @round(s.bounce * 256),
             .grip = @round(s.grip * 256),
             .splash = s.splash,
+            .wind = @round(s.wind * 256),
+            .flutter = @round(s.flutter * swing_rad * vel_one),
+            .fall = @round(s.fall * vel_one),
         });
     }
     break :blk m;
 };
 const min_bounce_q: i32 = @round(min_bounce * vel_one);
+const swing_lift_q: i32 = @round(swing_lift * 256);
 
 fn to_pos(v: f32) u16 {
     return @intFromFloat(std.math.clamp(@round(v * pos_one), 0, std.math.maxInt(u16)));
@@ -308,13 +440,22 @@ pub const Pool = struct {
     age: [max]u8 = undefined,
     life: [max]u8 = undefined,
     kind: [max]Kind = undefined,
-    // a per particle pick: sway phase, tumble phase
+    // a per particle pick: sway, tumble and swing phase, a leaf's pace
     vary: [max]u8 = undefined,
     n: u8 = 0,
     rng: u32 = 0,
+    // the tick being stepped and the weather's wind strength (`weather.gusts`, set by what
+    // spawns the air's particles) for `wind_at`
+    tick: u32 = 0,
+    gusts: f32 = 1,
 
     pub fn seed(self: *Pool, tick: u32) void {
         self.rng = mix(tick, 0x5eed);
+        self.tick = tick;
+    }
+
+    fn wind_speed(self: *const Pool, i: usize) i32 {
+        return to_vel(blown(self.tick, self.ground(i), self.gusts));
     }
 
     pub fn rand(self: *Pool) u32 {
@@ -397,8 +538,8 @@ pub const Pool = struct {
         return z / pos_one;
     }
 
-    // one tick in integers: move, fall, bounce, age; the dead leave (the rest keep their
-    // order), drops that landed burst into flecks
+    // one tick in integers (the wind aside): move, ride the wind, swing, fall, bounce, age;
+    // the dead leave (the rest keep their order), drops that landed burst into flecks
     pub fn step(self: *Pool) void {
         var landed: [max][2]u16 = undefined;
         var landed_kind: [max]Kind = undefined;
@@ -406,15 +547,26 @@ pub const Pool = struct {
         var keep: u8 = 0;
         for (0..self.n) |i| {
             const m = motion.get(self.kind[i]);
+            const airborne = self.z[i] > 0;
             var vx = @as(i32, self.vx[i]) * m.drag >> 8;
             var vy = @as(i32, self.vy[i]) * m.drag >> 8;
             var vz = (@as(i32, self.vz[i]) * m.drag >> 8) - m.gravity;
-            self.x[i] = moved(self.x[i], vx);
+            if (m.wind > 0 and airborne) vx += (self.wind_speed(i) - vx) * m.wind >> 8;
+            var sideways: i32 = 0;
+            if (m.flutter > 0 and airborne) {
+                const s = swing(self.age[i], self.vary[i]);
+                sideways = @divTrunc(m.flutter * sine[s +% 64], 256);
+                // each leaf its own pace, 7/8 to 9/8 of the kind's
+                const fall = m.fall * (224 + @as(i32, self.vary[i] >> 2)) >> 8;
+                const lift = swing_lift_q * sine[s *% 2 +% 64] >> 8;
+                vz = -(fall * (256 + lift) >> 8);
+            }
+            self.x[i] = moved(self.x[i], vx + sideways);
             self.y[i] = moved(self.y[i], vy);
             const z = @as(i32, self.z[i]) + @divTrunc(vz, vel_per_pos);
             self.age[i] += 1;
             var alive = self.age[i] < self.life[i];
-            if (z <= 0 and m.gravity > 0) {
+            if (z <= 0 and (m.gravity > 0 or m.flutter > 0)) {
                 if (m.splash) |sp| {
                     landed[n_landed] = .{ self.x[i], self.y[i] };
                     landed_kind[n_landed] = sp;
@@ -466,11 +618,22 @@ pub const Pool = struct {
             return art.flat(art.sprite(x - half, y - half, @bitCast(c), 1, 1));
         }
         const at = @as(usize, self.age[i]) * s.steps.len / self.life[i];
-        const now = s.steps[@min(at, s.steps.len - 1)];
+        var now = s.steps[@min(at, s.steps.len - 1)];
+        // a leaf turns with its swing in the air and lies either way round
+        var flip = self.vary[i] & 2 != 0;
+        if (s.flutter > 0 and self.z[i] > 0) {
+            const p = pose(self.age[i], self.vary[i]);
+            now.shape = p.shape;
+            flip = p.flip;
+            if (p.back) now.color = palette.ramps[@backingInt(now.color)].up;
+        }
         const v = [3]i32{ self.vx[i], self.vy[i], self.vz[i] };
         const shape = if (s.streak) streak(v) orelse now.shape else now.shape;
-        const c = shape_cell(shape, now.color, s.glow);
-        return art.flat(art.sprite(x - origin[0], y - origin[1], c, 1, 1));
+        var c: art.Cell = @bitCast(shape_cell(shape, now.color, s.glow));
+        c.flip = flip and s.flutter > 0;
+        // a mirrored cell puts the origin pixel at the far side
+        const ox = if (c.flip) art.tile_px - 1 - origin[0] else origin[0];
+        return art.flat(art.sprite(x - ox, y - origin[1], @bitCast(c), 1, 1));
     }
 };
 
@@ -523,6 +686,81 @@ test "the pool: no more than max, same seed same particles, the dead leave in or
     try t.expectEqual(Kind.ember, p.kind[1]);
 }
 
+test "a leaf swings side to side as it sinks, turning; it lands, lies a while, then fades" {
+    const t = std.testing;
+    const edge: art.Cell = @bitCast(shape_cell(.edge, .sand, false));
+    for ([_]u8{ 0, 1 }) |tumbler| {
+        var p: Pool = .{};
+        // still air: only its own swing moves it
+        p.gusts = 0;
+        p.emit(.leaf_sand, .{ 100, 100 }, 30, .{ 0, 0, 0 });
+        p.vary[0] = tumbler;
+        const life = p.life[0];
+        var lo: f32 = 100;
+        var hi: f32 = 100;
+        var landed: ?u8 = null;
+        var flips = [2]bool{ false, false };
+        var backs: usize = 0;
+        var edges: usize = 0;
+        var rose = false;
+        while (p.n == 1) {
+            const z = p.height(0);
+            const s = p.sprite(0);
+            const c: art.Cell = @bitCast(s.cell);
+            if (z > 0) {
+                flips[@intFromBool(c.flip)] = true;
+                edges += @intFromBool(c.tx == edge.tx and c.ty == edge.ty);
+                backs += @intFromBool(c.tx % 16 == @backingInt(C.snow));
+                lo = @min(lo, p.ground(0)[0]);
+                hi = @max(hi, p.ground(0)[0]);
+            } else if (landed == null) landed = p.age[0];
+            p.step();
+            if (p.n == 1 and p.height(0) > z and z > 0) rose = true;
+            if (landed != null and p.n == 1) try t.expect(p.height(0) == 0);
+        }
+        try t.expect(hi - lo > 5 and hi - lo < 9);
+        try t.expect(landed.? > 90 and landed.? < 170);
+        // it lies at least a second before it is gone
+        try t.expect(life - landed.? > 50);
+        try t.expect(flips[0] and flips[1] and edges > 0 and rose);
+        // only a tumbler shows its paler back in the air
+        try t.expectEqual(tumbler == 1, backs > 0);
+    }
+    // lying, then darker and smaller at the end
+    var q: Pool = .{};
+    q.emit(.leaf_lime, .{ 50, 50 }, 0, .{ 0, 0, 0 });
+    const first: art.Cell = @bitCast(q.sprite(0).cell);
+    q.age[0] = q.life[0] - 1;
+    const last: art.Cell = @bitCast(q.sprite(0).cell);
+    try t.expectEqual(@as(u8, @backingInt(C.lime)), first.tx % 16);
+    try t.expectEqual(@as(u8, @backingInt(C.green)), last.tx % 16);
+}
+
+test "light things ride the wind the grass sways in: a gust leaning it right blows them right" {
+    const t = std.testing;
+    var right: usize = 0;
+    var left: usize = 0;
+    var tick: u32 = 0;
+    while (tick < 3600) : (tick += 7) {
+        var p: Pool = .{};
+        p.seed(tick);
+        const at = [2]f32{ 300 + @as(f32, @floatFromInt(tick % 400)), 200 };
+        p.emit(.speck, at, 10, .{ 0, 0, 0 });
+        p.step();
+        const want = blown(tick, p.ground(0), 1);
+        if (@abs(want) < 0.1) continue;
+        try t.expectEqual(want > 0, p.vx[0] > 0);
+        right += @intFromBool(want > 0);
+        left += @intFromBool(want < 0);
+        // the wind there leans the grass right whenever it blows them right
+        if (want > 0) try t.expect(wind_at(tick, p.ground(0), 1) > breeze);
+    }
+    // mostly west with the breeze, now and then turned back by a gust
+    try t.expect(left > right and right > 0);
+    // a windy spell blows harder
+    try t.expect(@abs(blown(100, .{ 300, 200 }, 2)) != @abs(blown(100, .{ 300, 200 }, 1)));
+}
+
 test "particles fall, bounce smaller, settle; drops burst into flecks; embers rise" {
     const t = std.testing;
     var p: Pool = .{};
@@ -566,7 +804,7 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
             q.vary[0] = @intCast(v);
             q.age[0] = @intCast(v % q.life[0]);
             const sp = q.sprite(0);
-            try t.expect(@abs(sp.x - 40) < 12 and @abs(sp.y - 38) < 16);
+            try t.expect(@abs(sp.x - 40) < 14 and @abs(sp.y - 38) < 16);
         }
     }
     // a fast spark streaks along its motion
@@ -575,7 +813,7 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
     try t.expectEqual(Shape.lash, streak(.{ 384, 0, 384 }).?);
     try t.expectEqual(@as(?Shape, null), streak(.{ 50, 0, 50 }));
     // the packed pool: 16 bytes a particle
-    try t.expectEqual(16, (@sizeOf(Pool) - 8) / max);
+    try t.expectEqual(16, (@sizeOf(Pool) - 16) / max);
 }
 
 test "every shape cell holds its shape, every color in the palette's place" {
@@ -589,17 +827,26 @@ test "every shape cell holds its shape, every color in the palette's place" {
         .lash = 2,
         .plus = 5,
         .seed = 3,
+        .leaf = 5,
+        .tilt = 4,
+        .edge = 3,
     });
     for (std.enums.values(Shape)) |s| for (1..16) |ci| {
-        const c: art.Cell = @bitCast(shape_cell(s, @fromBackingInt(@intCast(ci)), false));
+        const color: C = @fromBackingInt(@intCast(ci));
+        const c: art.Cell = @bitCast(shape_cell(s, color, false));
         const left = @as(usize, c.tx) * art.tile_px;
         const top = @as(usize, c.ty) * art.tile_px;
+        // a seed's side pixel is the color's warm neighbor, a leaf's shade its step down
+        const second: u8 = switch (s) {
+            .seed => @backingInt(palette.warm[ci]),
+            .leaf, .tilt, .edge => @backingInt(palette.ramps[ci].down),
+            else => @intCast(ci),
+        };
         var n: u8 = 0;
         for (0..art.tile_px) |y| for (0..art.tile_px) |x| {
             const v = art.pixel(left + x, top + y);
             if (v == 0) continue;
-            // a seed's side pixels are a softer color
-            if (s != .seed) try std.testing.expectEqual(ci, v);
+            if (v != ci) try std.testing.expectEqual(second, v);
             n += 1;
         };
         try std.testing.expectEqual(pixels.get(s), n);

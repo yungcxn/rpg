@@ -1,8 +1,8 @@
 # particles show up and stay on the palette (run: ctl --launch --float @tests/live/particles.txt)
-# wind and clouds off, so a still tick changes nothing. the snapped cable crackles on tick 287
-# (ambience.cable_spark): only its arc and sparks change that tick, 0.02% of the frame, 0.07%
-# six ticks on as they arc (2026-12-02). at night the next crackle (tick 325) flashes its end:
-# 2% of the frame
+# wind and clouds off, so only particles move from tick to tick: by day the air's motes,
+# seeds and leaves change 0.02% of the frame a tick (2026-12-03). the snapped cable crackles
+# on tick 287 (ambience.cable_spark): six ticks on its sparks arc, 0.1% (0.07% of it the
+# sparks, 2026-12-02). at night the next crackle (tick 325) flashes its end: 2% of the frame
 pause
 fx impact off
 fx wind off
@@ -14,13 +14,12 @@ step 285
 probe
 step 1
 probe
-expect diff<0.005 palette=100.00
+expect diff>0.005 diff<0.06 palette=100.00
 step 1
 probe
-expect diff>0.01 palette=100.00
 step 6
 probe
-expect diff>0.04 palette=100.00
+expect diff>0.05 palette=100.00
 clock 23
 step 32
 probe
@@ -41,13 +40,29 @@ weather rain
 step 300
 probe
 expect palette=100.00
-# lantern embers rising after dark: only they move from one tick to the next
+# lantern embers rising after dark: they (and leaves off the near crown) move within a few
+# ticks (a third of a pixel a tick: one tick alone may change nothing)
 clock 23
 weather clear
 give lantern
 tp 40 30
 step 60
 probe
-step 1
+step 3
 probe
 expect diff>0 palette=100.00
+# the air by day over the meadow: motes, seed fluff and leaves move each tick, more of them
+# in a windy spell (leaves, streams of motes)
+clock 11
+tp 46 31
+step 200
+probe
+step 1
+probe
+expect diff>0.005 palette=100.00
+weather windy
+step 120
+probe
+step 1
+probe
+expect diff>0.1 palette=100.00

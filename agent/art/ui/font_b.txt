@@ -1,0 +1,635 @@
+# font b (lane ui concept, 2026-12-03, revised after two critic rounds): mixed case,
+# variable width 1-5. cap 6, x-height 4, descender 2, 1 px gap, space 2, line 10. rows 0-5
+# caps (row 5 the baseline row), x-height rows 2-5, descenders rows 6-7. W = glyph px; the
+# shadow or outline is added when drawn.
+cap 6 x 4 desc 2 line 10 gap 1 space 2
+glyph A
+.WW.
+W..W
+W..W
+WWWW
+W..W
+W..W
+....
+....
+glyph B
+WWW.
+W..W
+WWW.
+W..W
+W..W
+WWW.
+....
+....
+glyph C
+.WWW
+W...
+W...
+W...
+W...
+.WWW
+....
+....
+glyph D
+WWW.
+W..W
+W..W
+W..W
+W..W
+WWW.
+....
+....
+glyph E
+WWWW
+W...
+WWW.
+W...
+W...
+WWWW
+....
+....
+glyph F
+WWWW
+W...
+WWW.
+W...
+W...
+W...
+....
+....
+glyph G
+.WWW
+W...
+W...
+W.WW
+W..W
+.WWW
+....
+....
+glyph H
+W..W
+W..W
+WWWW
+W..W
+W..W
+W..W
+....
+....
+glyph I
+WWW
+.W.
+.W.
+.W.
+.W.
+WWW
+...
+...
+glyph J
+...W
+...W
+...W
+...W
+W..W
+.WW.
+....
+....
+glyph K
+W..W
+W.W.
+WW..
+W.W.
+W..W
+W..W
+....
+....
+glyph L
+W...
+W...
+W...
+W...
+W...
+WWWW
+....
+....
+glyph M
+W...W
+WW.WW
+W.W.W
+W...W
+W...W
+W...W
+.....
+.....
+glyph N
+W..W
+WW.W
+W.WW
+W..W
+W..W
+W..W
+....
+....
+glyph O
+.WW.
+W..W
+W..W
+W..W
+W..W
+.WW.
+....
+....
+glyph P
+WWW.
+W..W
+W..W
+WWW.
+W...
+W...
+....
+....
+glyph Q
+.WW.
+W..W
+W..W
+W..W
+W..W
+.WW.
+...W
+....
+glyph R
+WWW.
+W..W
+W..W
+WWW.
+W.W.
+W..W
+....
+....
+glyph S
+.WWW
+W...
+.WW.
+...W
+...W
+WWW.
+....
+....
+glyph T
+WWWWW
+..W..
+..W..
+..W..
+..W..
+..W..
+.....
+.....
+glyph U
+W..W
+W..W
+W..W
+W..W
+W..W
+.WW.
+....
+....
+glyph V
+W...W
+W...W
+W...W
+.W.W.
+.W.W.
+..W..
+.....
+.....
+glyph W
+W...W
+W...W
+W...W
+W.W.W
+W.W.W
+.W.W.
+.....
+.....
+glyph X
+W..W
+W..W
+.WW.
+W..W
+W..W
+W..W
+....
+....
+glyph Y
+W...W
+W...W
+.W.W.
+..W..
+..W..
+..W..
+.....
+.....
+glyph Z
+WWWW
+...W
+..W.
+.W..
+W...
+WWWW
+....
+....
+glyph a
+....
+....
+WWW.
+...W
+.WWW
+W.WW
+....
+....
+glyph b
+W...
+W...
+WWW.
+W..W
+W..W
+WWW.
+....
+....
+glyph c
+...
+...
+.WW
+W..
+W..
+.WW
+...
+...
+glyph d
+...W
+...W
+.WWW
+W..W
+W..W
+.WWW
+....
+....
+glyph e
+....
+....
+.WW.
+WWWW
+W...
+.WW.
+....
+....
+glyph f
+.W
+W.
+WW
+W.
+W.
+W.
+..
+..
+glyph g
+....
+....
+.WWW
+W..W
+W..W
+.WWW
+...W
+.WW.
+glyph h
+W...
+W...
+WWW.
+W..W
+W..W
+W..W
+....
+....
+glyph i
+W
+.
+W
+W
+W
+W
+.
+.
+glyph j
+..W
+...
+..W
+..W
+..W
+..W
+..W
+WW.
+glyph k
+W..
+W..
+W.W
+WW.
+W.W
+W.W
+...
+...
+glyph l
+W
+W
+W
+W
+W
+W
+.
+.
+glyph m
+.....
+.....
+WWWW.
+W.W.W
+W.W.W
+W.W.W
+.....
+.....
+glyph n
+....
+....
+WWW.
+W..W
+W..W
+W..W
+....
+....
+glyph o
+....
+....
+.WW.
+W..W
+W..W
+.WW.
+....
+....
+glyph p
+....
+....
+WWW.
+W..W
+W..W
+WWW.
+W...
+W...
+glyph q
+....
+....
+.WWW
+W..W
+W..W
+.WWW
+...W
+...W
+glyph r
+...
+...
+W.W
+WW.
+W..
+W..
+...
+...
+glyph s
+....
+....
+.WWW
+WW..
+..WW
+WWW.
+....
+....
+glyph t
+W..
+W..
+WWW
+W..
+W..
+.WW
+...
+...
+glyph u
+....
+....
+W..W
+W..W
+W..W
+.WWW
+....
+....
+glyph v
+...
+...
+W.W
+W.W
+W.W
+.W.
+...
+...
+glyph w
+.....
+.....
+W...W
+W.W.W
+W.W.W
+.W.W.
+.....
+.....
+glyph x
+....
+....
+W..W
+.WW.
+.WW.
+W..W
+....
+....
+glyph y
+....
+....
+W..W
+W..W
+W..W
+.WWW
+...W
+.WW.
+glyph z
+....
+....
+WWWW
+..W.
+.W..
+WWWW
+....
+....
+glyph 0
+.WW.
+W..W
+W.WW
+WW.W
+W..W
+.WW.
+....
+....
+glyph 1
+.W.
+WW.
+.W.
+.W.
+.W.
+WWW
+...
+...
+glyph 2
+.WW.
+W..W
+...W
+..W.
+.W..
+WWWW
+....
+....
+glyph 3
+WWW.
+...W
+.WW.
+...W
+...W
+WWW.
+....
+....
+glyph 4
+..W.
+.WW.
+W.W.
+WWWW
+..W.
+..W.
+....
+....
+glyph 5
+WWWW
+W...
+WWW.
+...W
+...W
+WWW.
+....
+....
+glyph 6
+.WW.
+W...
+WWW.
+W..W
+W..W
+.WW.
+....
+....
+glyph 7
+WWWW
+...W
+..W.
+.W..
+.W..
+.W..
+....
+....
+glyph 8
+.WW.
+W..W
+.WW.
+W..W
+W..W
+.WW.
+....
+....
+glyph 9
+.WW.
+W..W
+W..W
+.WWW
+...W
+.WW.
+....
+....
+glyph .
+.
+.
+.
+.
+.
+W
+.
+.
+glyph ,
+..
+..
+..
+..
+..
+.W
+W.
+..
+glyph !
+W
+W
+W
+W
+.
+W
+.
+.
+glyph ?
+.WW.
+W..W
+..W.
+.W..
+....
+.W..
+....
+....
+glyph '
+W
+W
+.
+.
+.
+.
+.
+.
+glyph -
+...
+...
+...
+WWW
+...
+...
+...
+...
+glyph :
+.
+.
+W
+.
+.
+W
+.
+.
+glyph +
+...
+...
+.W.
+WWW
+.W.
+...
+...
+...
