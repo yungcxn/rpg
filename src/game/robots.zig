@@ -1,36 +1,76 @@
 // rogue robots from the old world: they patrol near home, spot the player, chase, and
-// telegraph a lunge (the eye glows and a servo whines through `windup_ticks`; the aim follows
-// for the first half, then locks, so a roll or a step aside dodges it). after a lunge they
-// stand open for a moment. a hit takes hp by the move's damage (`max_hp` of it puts one down)
-// and chips its poise bar: a chipped robot goes on (a wind up, a lunge), a broken bar
+// telegraph an attack (the eye glows and a servo whines through its wind up; the aim follows
+// for its `lock` ticks, then holds, so a roll or a step aside dodges it). after a lunge they
+// stand open for a moment. a hit takes hp by the move's damage (the row's hp of it puts one
+// down) and chips its poise bar: a chipped robot goes on (a wind up, a lunge), a broken bar
 // staggers it into the open state a parried lunge leaves (`open_ticks`, a riposte), and a
-// bar left alone `poise_rest_ticks` is whole again. down or left alone, they are back at
-// home once the player is far away. struct of arrays, deterministic (wandering from a hash
-// of the tick).
+// bar left alone its `rest` ticks is whole again. down or left alone, they are back at home
+// once the player is far away. struct of arrays with a kind each, the kind's numbers a
+// comptime row (`creatures`), deterministic (wandering from a hash of the tick).
 const std = @import("std");
 const world_mod = @import("world.zig");
 
 pub const max = 8;
-pub const max_hp = 4;
-// the grazer's bar: one light hit chips it, the second (or a greatsword light, any heavy,
-// the howl) breaks it, so a short chain still stuns
-pub const max_poise = 2;
-pub const poise_rest_ticks = 90;
 pub const State = enum(u8) { patrol, alert, chase, windup, lunge, recover, stagger, open, down };
+pub const Kind = enum { grazer };
 
-// px and ticks; speeds in px per tick
-const spot_px = 72.0;
-const give_up_px = 150.0;
-const lunge_range = 36.0;
-const reset_px = 320.0;
+// it starts `reach` px from the player and winds up, the aim following for its first `lock`
+// ticks; then it flies `active` ticks at `speed` px a tick and recovers. met: `harm` half hearts
+pub const Attack = struct {
+    reach: f32,
+    windup: u16,
+    lock: u16,
+    active: u16,
+    recover: u16,
+    speed: f32,
+    harm: u8,
+};
+
+// px from the player: it spots them this close, gives up the chase this far
+pub const Senses = struct { spot: f32, give_up: f32 };
+
+// a kind: its hp, its poise bar and the quiet ticks before a chipped one is whole, the boxes
+// in its 16x16 sprite (it hits and is hit with its body, walks on its base), its attack
+pub const Creature = struct {
+    hp: u8,
+    poise: u8,
+    rest: u8,
+    senses: Senses,
+    body: [4]f32,
+    base: [4]f32,
+    attack: Attack,
+};
+
+// an old lawn bot gone wild: one light hit chips its bar, the second (or a greatsword light,
+// any heavy, the howl) breaks it, so a short chain still stuns
+const grazer: Creature = .{
+    .hp = 4,
+    .poise = 2,
+    .rest = 90,
+    .senses = .{ .spot = 72, .give_up = 150 },
+    .body = .{ 2, 3, 12, 13 },
+    .base = .{ 3, 10, 10, 6 },
+    .attack = .{
+        .reach = 36,
+        .windup = 26,
+        .lock = 13,
+        .active = 10,
+        .recover = 34,
+        .speed = 2.6,
+        .harm = 2,
+    },
+};
+
+pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
+    .grazer = creature(.{}),
+});
+
+// px and ticks the same for every kind; speeds in px per tick
+pub const reset_px = 320.0;
 const patrol_radius = 36.0;
 const patrol_speed = 0.35;
 const chase_speed = 0.7;
-const lunge_speed = 2.6;
 const alert_ticks = 22;
-pub const windup_ticks = 26;
-pub const lunge_ticks = 10;
-const recover_ticks = 34;
 const stagger_ticks = 14;
 const stagger_push = 1.8;
 pub const open_ticks = 60;
@@ -39,10 +79,40 @@ const push_fade = 0.82;
 // a lunge that lands stops dead and rebounds at this share of its speed
 const bounce = 0.5;
 const wander_ticks = 150;
+const sprite_px = 16;
 
-// a robot is a 16x16 sprite; it hits and is hit with its body, walks on its base
-const body = [4]f32{ 2, 3, 12, 13 };
-const base = [4]f32{ 3, 10, 10, 6 };
+// the grazer with `deltas` (the fields that differ; senses and attack field by field),
+// checked for what the shared states, the bar and the explorer rely on
+fn creature(comptime deltas: anytype) Creature {
+    const c = over(Creature, grazer, deltas);
+    const a = c.attack;
+    if (c.hp == 0) @compileError("born down: hp 0");
+    // a break refills the bar, a chip rests it: a bar is never empty, chipped while it rests
+    if (c.poise == 0 or c.rest == 0) @compileError("a poise bar or a rest of 0");
+    const s = c.senses;
+    if (!(0 < a.reach and a.reach < s.spot and s.spot < s.give_up and s.give_up < reset_px))
+        @compileError("ranges out of order: reach < spot < give up < reset");
+    if (a.windup == 0 or a.lock > a.windup) @compileError("an attack without its telegraph");
+    if (a.active == 0 or a.speed <= 0 or a.harm == 0) @compileError("an attack that never hurts");
+    if (a.recover == 0) @compileError("an attack without its opening");
+    for ([_][4]f32{ c.body, c.base }) |b| {
+        if (b[2] <= 0 or b[3] <= 0 or b[0] < 0 or b[1] < 0 or
+            b[0] + b[2] > sprite_px or b[1] + b[3] > sprite_px)
+            @compileError("a box empty or outside the sprite");
+    }
+    return c;
+}
+
+// `from` with the fields `deltas` names, struct fields field by field
+fn over(comptime T: type, comptime from: T, comptime deltas: anytype) T {
+    var out = from;
+    for (std.meta.fieldNames(@TypeOf(deltas))) |f| {
+        const d = @field(deltas, f);
+        const F = @FieldType(T, f);
+        @field(out, f) = if (@typeInfo(F) == .@"struct") over(F, @field(from, f), d) else d;
+    }
+    return out;
+}
 
 pub const Event = enum { alert, windup, lunge };
 // what a hit did: nothing (already down), chipped the bar, broke it, put the robot down
@@ -50,13 +120,14 @@ pub const Hit = enum { none, chip, broke, down };
 
 pub const Robots = struct {
     n: usize = 0,
+    kind: [max]Kind = @splat(.grazer),
     home: [max][2]f32 = undefined,
     // sprite top left in world px
     pos: [max][2]f32 = undefined,
     state: [max]State = @splat(.patrol),
     timer: [max]u16 = @splat(0),
-    hp: [max]u8 = @splat(max_hp),
-    poise: [max]u8 = @splat(max_poise),
+    hp: [max]u8 = @splat(grazer.hp),
+    poise: [max]u8 = @splat(grazer.poise),
     // ticks until a chipped bar is whole again (0: whole)
     poise_rest: [max]u8 = @splat(0),
     // the lunge direction, or the push of a stagger
@@ -71,15 +142,22 @@ pub const Robots = struct {
         return r;
     }
 
+    // robot i's numbers
+    pub fn row(r: *const Robots, i: usize) *const Creature {
+        return creatures.getPtrConst(r.kind[i]);
+    }
+
     pub fn body_of(r: *const Robots, i: usize) [4]f32 {
         const p = r.pos[i];
-        return .{ p[0] + body[0], p[1] + body[1], body[2], body[3] };
+        const b = r.row(i).body;
+        return .{ p[0] + b[0], p[1] + b[1], b[2], b[3] };
     }
 
     // the footprint that collides with the world
     pub fn base_of(r: *const Robots, i: usize) [4]f32 {
         const p = r.pos[i];
-        return .{ p[0] + base[0], p[1] + base[1], base[2], base[3] };
+        const b = r.row(i).base;
+        return .{ p[0] + b[0], p[1] + b[1], b[2], b[3] };
     }
 
     pub fn middle(r: *const Robots, i: usize) [2]f32 {
@@ -107,10 +185,25 @@ pub const Robots = struct {
         tick: u32,
         solid: *const world_mod.Solid,
     ) ?Event {
+        switch (r.kind[i]) {
+            inline else => |k| return r.act(creatures.get(k), i, target, tick, solid),
+        }
+    }
+
+    // the states every kind shares, the kind's numbers constants
+    fn act(
+        r: *Robots,
+        comptime c: Creature,
+        i: usize,
+        target: [2]f32,
+        tick: u32,
+        solid: *const world_mod.Solid,
+    ) ?Event {
+        const a = c.attack;
         const mid = r.middle(i);
         const to = [2]f32{ target[0] - mid[0], target[1] - mid[1] };
         const dist = @sqrt(to[0] * to[0] + to[1] * to[1]);
-        const home_mid = [2]f32{ r.home[i][0] + 8, r.home[i][1] + 8 };
+        const home_mid = [2]f32{ r.home[i][0] + sprite_px / 2, r.home[i][1] + sprite_px / 2 };
         const from_home = distance(home_mid, target);
         const calm = switch (r.state[i]) {
             .patrol, .down, .alert, .recover, .stagger, .open => true,
@@ -119,27 +212,27 @@ pub const Robots = struct {
         if (from_home > reset_px and calm) {
             r.pos[i] = r.home[i];
             r.state[i] = .patrol;
-            r.hp[i] = max_hp;
-            r.poise[i] = max_poise;
+            r.hp[i] = c.hp;
+            r.poise[i] = c.poise;
             r.poise_rest[i] = 0;
             return null;
         }
         r.timer[i] -|= 1;
         if (r.poise_rest[i] > 0) {
             r.poise_rest[i] -= 1;
-            if (r.poise_rest[i] == 0) r.poise[i] = max_poise;
+            if (r.poise_rest[i] == 0) r.poise[i] = c.poise;
         }
         switch (r.state[i]) {
             .down => {},
             .patrol => {
                 const v = mix(tick / wander_ticks, @intCast(i));
-                const a = @as(f32, @floatFromInt(v % 628)) / 100;
+                const angle = @as(f32, @floatFromInt(v % 628)) / 100;
                 const goal = [2]f32{
-                    r.home[i][0] + @cos(a) * patrol_radius,
-                    r.home[i][1] + @sin(a) * patrol_radius,
+                    r.home[i][0] + @cos(angle) * patrol_radius,
+                    r.home[i][1] + @sin(angle) * patrol_radius,
                 };
                 r.step_toward(i, goal, patrol_speed, solid);
-                if (dist < spot_px) {
+                if (dist < c.senses.spot) {
                     r.state[i] = .alert;
                     r.timer[i] = alert_ticks;
                     return .alert;
@@ -149,11 +242,11 @@ pub const Robots = struct {
                 r.state[i] = .chase;
             },
             .chase => {
-                if (dist > give_up_px) {
+                if (dist > c.senses.give_up) {
                     r.state[i] = .patrol;
-                } else if (dist < lunge_range) {
+                } else if (dist < a.reach) {
                     r.state[i] = .windup;
-                    r.timer[i] = windup_ticks;
+                    r.timer[i] = a.windup;
                     r.aim[i] = unit(to);
                     return .windup;
                 } else {
@@ -161,18 +254,18 @@ pub const Robots = struct {
                 }
             },
             .windup => {
-                if (r.timer[i] > windup_ticks / 2) r.aim[i] = unit(to);
+                if (r.timer[i] > a.windup - a.lock) r.aim[i] = unit(to);
                 if (r.timer[i] == 0) {
                     r.state[i] = .lunge;
-                    r.timer[i] = lunge_ticks;
+                    r.timer[i] = a.active;
                     return .lunge;
                 }
             },
             .lunge => {
-                r.move(i, scale(r.aim[i], lunge_speed), solid);
+                r.move(i, scale(r.aim[i], a.speed), solid);
                 if (r.timer[i] == 0) {
                     r.state[i] = .recover;
-                    r.timer[i] = recover_ticks;
+                    r.timer[i] = a.recover;
                     r.aim[i] = .{ 0, 0 };
                 }
             },
@@ -192,9 +285,10 @@ pub const Robots = struct {
 
     // the lunge met the player: it stops and rebounds, then stands open
     pub fn landed(r: *Robots, i: usize) void {
+        const a = r.row(i).attack;
         r.state[i] = .recover;
-        r.timer[i] = recover_ticks;
-        r.aim[i] = scale(r.aim[i], -lunge_speed * bounce);
+        r.timer[i] = a.recover;
+        r.aim[i] = scale(r.aim[i], -a.speed * bounce);
     }
 
     // the lunge was parried by a player at `from`: knocked back a little, open
@@ -219,9 +313,9 @@ pub const Robots = struct {
         const broke = r.poise[i] == 0;
         const was_open = r.open(i);
         if (broke) {
-            r.poise[i] = max_poise;
+            r.poise[i] = r.row(i).poise;
             r.poise_rest[i] = 0;
-        } else if (poise > 0) r.poise_rest[i] = poise_rest_ticks;
+        } else if (poise > 0) r.poise_rest[i] = r.row(i).rest;
         if (!broke and !was_open) {
             if (r.state[i] == .patrol) r.state[i] = .chase;
             return .chip;
@@ -301,30 +395,30 @@ test "a lunge that lands stops, rebounds a little and stands open" {
     const t = std.testing;
     var r = Robots.init(&.{.{ 200, 200 }});
     r.state[0] = .lunge;
-    r.timer[0] = lunge_ticks;
+    r.timer[0] = grazer.attack.active;
     r.aim[0] = .{ 1, 0 };
     _ = r.update(0, .{ 300, 208 }, 0, &open_field);
     const at = r.pos[0][0];
     r.landed(0);
-    for (0..recover_ticks - 1) |k| _ = r.update(0, .{ 300, 208 }, @intCast(k), &open_field);
+    for (0..grazer.attack.recover - 1) |k| _ = r.update(0, .{ 300, 208 }, @intCast(k), &open_field);
     try t.expectEqual(State.recover, r.state[0]);
     try t.expect(r.pos[0][0] < at - 1 and r.pos[0][0] > at - 8);
 }
 
-test "the wind up lasts its ticks before the lunge, the aim locks halfway" {
+test "the wind up lasts its ticks before the lunge, the aim locks after its lock" {
     const t = std.testing;
     var r = Robots.init(&.{.{ 200, 200 }});
     r.state[0] = .chase;
     _ = r.update(0, .{ 230, 208 }, 0, &open_field);
     try t.expectEqual(State.windup, r.state[0]);
-    const locked_after = windup_ticks / 2 + 1;
+    const locked_after = grazer.attack.lock + 1;
     var tick: u32 = 1;
     while (tick < locked_after) : (tick += 1) _ = r.update(0, .{ 230, 208 }, tick, &open_field);
     const aim = r.aim[0];
     // the player steps aside late: the aim stays
     while (r.state[0] == .windup) : (tick += 1) _ = r.update(0, .{ 208, 240 }, tick, &open_field);
     try t.expectEqual(aim, r.aim[0]);
-    try t.expectEqual(@as(u32, windup_ticks + 1), tick);
+    try t.expectEqual(@as(u32, grazer.attack.windup + 1), tick);
 }
 
 test "a chip keeps a wind up going, a broken bar staggers it open; four hits put it down" {
@@ -334,10 +428,10 @@ test "a chip keeps a wind up going, a broken bar staggers it open; four hits put
     r.timer[0] = 9;
     try t.expectEqual(Hit.chip, r.hit(0, .{ 180, 208 }, 1, 1));
     try t.expect(r.state[0] == .windup and r.timer[0] == 9);
-    try t.expectEqual(@as(u8, max_poise - 1), r.poise[0]);
+    try t.expectEqual(@as(u8, grazer.poise - 1), r.poise[0]);
     try t.expectEqual(Hit.broke, r.hit(0, .{ 180, 208 }, 1, 1));
     try t.expect(r.open(0) and r.timer[0] == open_ticks and r.aim[0][0] > 0);
-    try t.expect(r.poise[0] == max_poise and r.poise_rest[0] == 0);
+    try t.expect(r.poise[0] == grazer.poise and r.poise_rest[0] == 0);
     // hit while open: knocked out of it
     try t.expectEqual(Hit.chip, r.hit(0, .{ 180, 208 }, 1, 1));
     try t.expectEqual(State.stagger, r.state[0]);
@@ -350,13 +444,13 @@ test "a chipped bar is whole again after a quiet while; a hit wakes a patrolling
     const t = std.testing;
     var r = Robots.init(&.{.{ 200, 200 }});
     try t.expectEqual(Hit.chip, r.hit(0, .{ 180, 208 }, 0, 1));
-    try t.expect(r.state[0] == .chase and r.poise_rest[0] == poise_rest_ticks);
+    try t.expect(r.state[0] == .chase and r.poise_rest[0] == grazer.rest);
     // the player away (not so far that the robots reset)
     const away = [2]f32{ 420, 208 };
-    for (0..poise_rest_ticks - 1) |k| _ = r.update(0, away, @intCast(k), &open_field);
-    try t.expectEqual(@as(u8, max_poise - 1), r.poise[0]);
-    _ = r.update(0, away, poise_rest_ticks, &open_field);
-    try t.expect(r.poise[0] == max_poise and r.poise_rest[0] == 0);
+    for (0..grazer.rest - 1) |k| _ = r.update(0, away, @intCast(k), &open_field);
+    try t.expectEqual(@as(u8, grazer.poise - 1), r.poise[0]);
+    _ = r.update(0, away, grazer.rest, &open_field);
+    try t.expect(r.poise[0] == grazer.poise and r.poise_rest[0] == 0);
     // a heavy breaks a whole bar at once
     try t.expectEqual(Hit.broke, r.hit(0, .{ 180, 208 }, 2, 4));
     try t.expect(r.open(0));
@@ -373,7 +467,7 @@ test "a parried robot stands open, then chases again; a riposte can take all its
     _ = r.update(0, .{ 230, 208 }, open_ticks, &open_field);
     try t.expectEqual(State.chase, r.state[0]);
     r.parried(0, .{ 180, 208 });
-    try t.expectEqual(Hit.down, r.hit(0, .{ 180, 208 }, max_hp, 0));
+    try t.expectEqual(Hit.down, r.hit(0, .{ 180, 208 }, grazer.hp, 0));
 }
 
 test "a downed robot is back at home, whole, once the player is far away" {
@@ -385,6 +479,17 @@ test "a downed robot is back at home, whole, once the player is far away" {
     _ = r.update(0, .{ 210, 210 }, 0, &open_field);
     try t.expect(!r.alive(0));
     _ = r.update(0, .{ 900, 900 }, 1, &open_field);
-    try t.expect(r.alive(0) and r.hp[0] == max_hp and r.poise[0] == max_poise);
+    try t.expect(r.alive(0) and r.hp[0] == grazer.hp and r.poise[0] == grazer.poise);
     try t.expectEqual([2]f32{ 200, 200 }, r.pos[0]);
+}
+
+test "a creature row is the grazer with its deltas, senses and attack field by field" {
+    const t = std.testing;
+    const deltas = .{ .hp = 10, .poise = 3, .attack = .{ .windup = 18, .lock = 12 } };
+    const big = comptime creature(deltas);
+    try t.expect(big.hp == 10 and big.poise == 3 and big.rest == grazer.rest);
+    try t.expect(big.attack.windup == 18 and big.attack.lock == 12);
+    try t.expectEqual(grazer.attack.recover, big.attack.recover);
+    try t.expectEqual(grazer.senses, big.senses);
+    try t.expectEqual(grazer.body, big.body);
 }

@@ -121,3 +121,4 @@
 2026-12-03-12 m4 particles: leaves off crowns on gusts, sun motes, gust streams, fluff on one wind
 2026-12-03-13 wreck crab look concepts A B C (blender crab.py): critics put all below the bar
 2026-12-03-14 m5 ui concepts (lane ui): two fonts, plate frame, motion, hud, dialogue; review page
+2026-12-03-15 m3 creatures as data step 1: the grazer as a creature row, behavior identical

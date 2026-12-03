@@ -210,7 +210,7 @@ fn robot_sprite(game: *const Game, i: usize) art.Sprite {
 fn poise_bar(dyn: *Dynamic, r: *const robots_mod.Robots, i: usize, key: f32) void {
     const rest = r.poise_rest[i];
     if (rest == 0 or !r.alive(i)) return;
-    const fill = poise_bar_w * @as(u32, r.poise[i]) / robots_mod.max_poise;
+    const fill = poise_bar_w * @as(u32, r.poise[i]) / r.row(i).poise;
     const half = poise_fade_ticks / 2;
     const c: palette.Color = if (rest > poise_fade_ticks)
         .sand
@@ -1210,7 +1210,8 @@ test "a chipped robot shows its poise bar over it, dimming at the end, gone when
     const row = p[1] + robot_top - poise_bar_dy;
     try t.expectEqual(0, bar_dots(sprites(&buf, &g, cam, view, &.{}, .{}), row, .ink));
     _ = g.robots.hit(0, .{ p[0] - 20, p[1] }, 0, 1);
-    const fill = poise_bar_w * (robots_mod.max_poise - 1) / robots_mod.max_poise;
+    const whole: usize = g.robots.row(0).poise;
+    const fill = poise_bar_w * (whole - 1) / whole;
     var list = sprites(&buf, &g, cam, view, &.{}, .{});
     try t.expectEqual(fill, bar_dots(list, row, .sand));
     try t.expectEqual(poise_bar_w - fill, bar_dots(list, row, .ink));
@@ -1218,6 +1219,6 @@ test "a chipped robot shows its poise bar over it, dimming at the end, gone when
     list = sprites(&buf, &g, cam, view, &.{}, .{});
     try t.expectEqual(fill, bar_dots(list, row, .rust));
     g.robots.poise_rest[0] = 0;
-    g.robots.poise[0] = robots_mod.max_poise;
+    g.robots.poise[0] = g.robots.row(0).poise;
     try t.expectEqual(0, bar_dots(sprites(&buf, &g, cam, view, &.{}, .{}), row, .ink));
 }

@@ -36,8 +36,6 @@ const shake_per_hp = 2;
 const down_stop = 3;
 const impact_damage = 3;
 pub const impact_ticks = 2;
-// a robot's lunge costs a full heart
-const robot_hit = 2;
 const clink_stop_ticks = 2;
 const shake_ticks = 6;
 const wobble_ticks = 18;
@@ -1131,7 +1129,7 @@ fn machines(self: *Game) void {
             continue;
         }
         if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
-        self.hurt(robot_hit, self.robots.middle(i));
+        self.hurt(self.robots.row(i).attack.harm, self.robots.middle(i));
         self.robots.landed(i);
     }
 }
@@ -1665,6 +1663,8 @@ test "the sword rings off a rock: sparks and a clink, once a swing, the rock sta
     try t.expect(sparks > 0);
 }
 
+const grazer = robots_mod.creatures.get(.grazer);
+
 test "a robot's lunge costs a full heart; a roll through it costs nothing" {
     const t = std.testing;
     var g = Game.init(&world_mod.overworld);
@@ -1680,7 +1680,7 @@ test "a robot's lunge costs a full heart; a roll through it costs nothing" {
         }
     }
     try t.expect(hurt_at != null);
-    try t.expectEqual(@as(u8, max_health - robot_hit), g.health);
+    try t.expectEqual(@as(u8, max_health - grazer.attack.harm), g.health);
     // the lunge stops on the player, who flinches
     try t.expectEqual(robots_mod.State.recover, g.robots.state[0]);
     try t.expect(g.player.flinching());
@@ -1708,7 +1708,7 @@ test "four sword hits put a robot down with a clank each and a power down" {
     const m = g.robots.middle(0);
     var clanks: u32 = 0;
     var downs: u32 = 0;
-    for (0..robots_mod.max_hp) |_| {
+    for (0..grazer.hp) |_| {
         // stand left of it facing it, swing
         g.robots.pos[0] = g.robots.home[0];
         if (g.robots.alive(0)) {
@@ -1726,7 +1726,7 @@ test "four sword hits put a robot down with a clank each and a power down" {
             downs += @intFromBool(g.sounds.contains(.robot_down));
         }
     }
-    try t.expectEqual(@as(u32, robots_mod.max_hp - 1), clanks);
+    try t.expectEqual(@as(u32, grazer.hp - 1), clanks);
     try t.expectEqual(@as(u32, 1), downs);
     try t.expect(!g.robots.alive(0));
 }
@@ -1740,7 +1740,7 @@ test "two light hits break a grazer's bar: it stands open, the riposte puts it d
     for (0..light1.chain_from) |_| g.step(.empty);
     // chipped: it stands on in its recovery, the bar resting
     try t.expect(g.robots.state[0] == .recover and g.robots.poise_rest[0] > 0);
-    try t.expectEqual(robots_mod.max_poise - 1, g.robots.poise[0]);
+    try t.expectEqual(grazer.poise - 1, g.robots.poise[0]);
     g.step(press(.attack));
     var flashed = false;
     for (0..30) |_| {
@@ -1748,7 +1748,7 @@ test "two light hits break a grazer's bar: it stands open, the riposte puts it d
         flashed = flashed or g.impact > 0;
     }
     try t.expect(flashed and g.robots.open(0));
-    try t.expectEqual(@as(u8, robots_mod.max_hp - 2), g.robots.hp[0]);
+    try t.expectEqual(@as(u8, grazer.hp - 2), g.robots.hp[0]);
     g.step(press(.attack));
     try t.expectEqual(Player.Move.riposte, g.player.move);
     var downs: u32 = 0;
@@ -1758,7 +1758,7 @@ test "two light hits break a grazer's bar: it stands open, the riposte puts it d
     }
     try t.expect(downs == 1 and !g.robots.alive(0));
     // mana by the hp each hit took: 1, 1, then the 2 left (not the riposte's 6)
-    try t.expectEqual(@as(f32, robots_mod.max_hp) * combat.mana_per_damage, g.mana);
+    try t.expectEqual(@as(f32, grazer.hp) * combat.mana_per_damage, g.mana);
 }
 
 // steps until robot 0 lunges, with the player standing just right of it facing it
@@ -1811,7 +1811,7 @@ test "a parry too early is no parry: the lunge lands in its recovery" {
         if (g.health < max_health) break;
         g.step(.empty);
     }
-    try std.testing.expectEqual(@as(u8, max_health - robot_hit), g.health);
+    try std.testing.expectEqual(@as(u8, max_health - grazer.attack.harm), g.health);
     try std.testing.expect(!g.robots.open(0));
 }
 
@@ -1855,10 +1855,10 @@ test "a bolt flies from the hand and hits a robot down the line; it costs mana" 
     for (0..60) |_| {
         g.step(.empty);
         flew = flew or g.bolts.n > 0;
-        if (g.robots.hp[0] < robots_mod.max_hp) break;
+        if (g.robots.hp[0] < grazer.hp) break;
     }
     try t.expect(flew);
-    try t.expectEqual(@as(u8, robots_mod.max_hp - 1), g.robots.hp[0]);
+    try t.expectEqual(@as(u8, grazer.hp - 1), g.robots.hp[0]);
     try t.expectEqual(@as(usize, 0), g.bolts.n);
 }
 
@@ -1871,7 +1871,7 @@ test "blade hits fill mana; the saber takes more from robots" {
     g.step(press(.attack));
     for (0..30) |_| g.step(.empty);
     const dealt = combat.spec(.saber, .light1).damage + combat.classes.get(.saber).robot_bonus;
-    try t.expectEqual(@as(u8, robots_mod.max_hp - dealt), g.robots.hp[0]);
+    try t.expectEqual(@as(u8, grazer.hp - dealt), g.robots.hp[0]);
     const dealt_f: f32 = @floatFromInt(dealt);
     try t.expectEqual(dealt_f * combat.mana_per_damage, g.mana);
 }
@@ -1884,7 +1884,7 @@ test "the nova hits every robot around the player" {
     g.player.move = .nova;
     g.player.mode_ticks = combat.spec(.rusty, .nova).windup;
     g.cast(.nova);
-    const left = robots_mod.max_hp - combat.spec(.rusty, .nova).damage;
+    const left = grazer.hp - combat.spec(.rusty, .nova).damage;
     try t.expectEqual(@as(u8, left), g.robots.hp[0]);
 }
 
@@ -2013,7 +2013,7 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     const before = g.wolf_time;
     g.cast(.howl);
     try t.expect(g.robots.open(0));
-    try t.expectEqual(@as(u8, robots_mod.max_hp), g.robots.hp[0]);
+    try t.expectEqual(@as(u8, grazer.hp), g.robots.hp[0]);
     try t.expect(g.wolf_time < before and g.sounds.contains(.howl) and g.nova_howl);
     // claws take the wolf's damage (no saber bonus) with a rake
     var c = Game.init(&world_mod.overworld);

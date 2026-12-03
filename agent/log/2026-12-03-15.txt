@@ -1,0 +1,78 @@
+done:
+- robots.zig: Kind { grazer }; Attack { reach, windup, lock, active, recover, speed, harm };
+  Senses { spot, give_up }; Creature { hp, poise, rest, senses, body, base, attack }; the
+  grazer row holds today's numbers (hp 4, poise 2, rest 90, spot 72, give up 150, reach 36,
+  wind up 26, lock 13, active 10, recover 34, speed 2.6, harm 2, both boxes); creatures =
+  EnumArray(Kind, Creature) of creature(deltas): the grazer with the deltas (senses and
+  attack field by field, over()), then comptime checks: hp 0, a poise bar or rest of 0,
+  ranges out of order (0 < reach < spot < give up < reset_px), no telegraph (wind up 0 or
+  lock past it), an attack that never hurts (active 0, speed <= 0, harm 0), no opening
+  (recover 0), a box empty or outside the 16 px sprite; all six planted once, each fired.
+  kind [max]Kind in the struct of arrays; row(i) the robot's row; update is a switch with
+  inline else on kind into act(comptime row): the shared states read the row's numbers as
+  constants; hit (bar, rest), landed (recover, speed) and body_of / base_of (so middle and
+  parried) read row(i). Gone: max_hp, max_poise, poise_rest_ticks, windup_ticks,
+  lunge_ticks, recover_ticks, spot_px, give_up_px, lunge_range, lunge_speed, body, base.
+  reset_px is pub (the explorer's bands). Names kept (State.lunge, robots_mod, Event).
+- Game.zig: robot_hit gone, the landing hurts by row(i).attack.harm; tests read the grazer
+  row (one file const before the robot tests). scene.poise_bar fills by row(i).poise;
+  verify.robots bounds hp and the bar by row(i).
+- tests/explore.zig: the robot walk is exploreRobot(kind) over every Kind with one set of
+  invariants; bands from the row (one distance inside each range: reach / 2, the middles
+  of reach-spot, spot-give up, give up-reset, reset x 2), blows from the row (every damage
+  0..hp with every poise 0..bar), the longest timer from the row; RobotKey has the kind;
+  robot_states = EnumArray(Kind, usize) asserts the exact count: grazer 73962, before and
+  after (793 before poise).
+- proof of identity: a temporary test held the row against the old consts (incl. the
+  landing rebound -2.6 x 0.5 in f32), then removed; zig build test, the headless goldens
+  and the replay green without bless; no golden, image or capture changed.
+- new unit test: a row is the grazer with its deltas, nested senses / attack field by field.
+measured (ReleaseSafe, this machine, the explorer's robot walk alone, rows added for the
+  run only and removed):
+- grazer 73962 states, 0.42 s.
+- hp 10, poise 3, rest 90 on the grazer's timers (166 timer states): 350672 states, 4.2 s.
+- the same with 350 timer states (wind up 80, lock 40, active 40, recover 134): 946136
+  states, 12.6 s, the queue 242 MB (256 B a Robots). States grow about as timer states x
+  hp x bar states (1 + (poise - 1) x rest: grazer 91, crab 181). The crab alone takes
+  two thirds of zig build test's 20 s budget; with the bull and the pike it blows it.
+proposal (not built): the refill as a free choice, the rest clock out of the key.
+- model: the key keeps chipped (rest > 0) instead of rest. After every step a chipped
+  robot's rest is pinned to its row's rest (no countdown refill inside the walk), and a new
+  event refill (only while chipped) sets rest to 1 before the update, so the real update
+  code refills the bar that tick. Calms: run from the state with rest = row rest (the
+  slowest refill). A second exact walk over the bar alone (poise, rest) with tick, hit(q)
+  for q in 0..bar, break and reset checks rest <= row rest and chipped iff resting (181
+  states for a crab).
+- why it is exhaustive (sketch): in update, hit, parried and landed, rest is read only by
+  the refill (if rest > 0: rest -= 1, at 0 the bar is whole) and written by hit and the
+  reset; nothing else in state, timer, hp, poise depends on it. So a concrete step depends
+  on rest only through the bit [rest == 1]. Let a(x) map (state, timer, hp, poise, rest) to
+  (state, timer, hp, poise, rest > 0). Every concrete step x -> x' has an abstract step
+  a(x) -> a(x') (refill when rest was 1, no refill otherwise): a is a simulation, so by
+  induction on trace length every reachable concrete state maps into the abstract reached
+  set, and an invariant over (state, timer, hp, poise, chipped) that holds there holds on
+  every concrete run. The rest's own invariants live on the bar walk, a closed machine
+  (its inputs: poise taken, alive, reset). Liveness: without hits rest falls by 1 a tick
+  whatever the rest does, so the slowest refill bounds every calm.
+- cost: bar states per (state, timer, hp) fall from 1 + (poise - 1) x rest to poise: the
+  crab estimated near 946136 x 3 / 181, about 16k states plus the spurious early refills
+  (the abstraction allows a refill one tick after a chip), well under a second.
+- limit: no invariant may depend on refill timing (none does today); such a check (a two
+  hit chain inside 90 ticks always breaks) needs the exact clock, as a scenario or a
+  bounded exact walk of one row.
+why:
+- reach sits in Attack (kb/creatures.txt draft: each attack its own reach), not in Senses.
+- next, parry, armor, tell left out: nothing reads them today (every lunge is parryable,
+  none armored, the tell is the shared eye glow); they come with the crab's second attack.
+- patrol / chase speeds, alert, stagger, open, pushes, reset stay shared consts (the brief's
+  Creature fields); a kind that walks differently adds them to its row then.
+- hit and landed read row(i) at run time (one load), only update's state switch goes
+  through inline else: its numbers become constants where the branches are.
+- Robots defaults (hp, poise) and init stay grazer; the explorer sets kind, hp and poise of
+  its start robot by the row (no spawn per kind until a second kind lands).
+risks:
+- conflicts with running lanes: Game.zig hunks at :38 (2 lines out), :1148 and the robot
+  tests (:1682-2032), clear of ambient (:14, :126-142) and sound (:228-293, :453);
+  scene.zig poise_bar :213 and its test; robots.zig top rewritten (any other lane's edit
+  there conflicts); tests/explore.zig robot section rewritten (player part untouched);
+  kb/creatures.txt shared systems paragraph (lane crab may edit the crab paragraph above).

@@ -298,3 +298,6 @@ werewolf mode (the user, 2026-11-29):
   ticks, close 6, cursor glide 5, page turn 2+6); hud (stamina lag trail, empty flash,
   hearts flash and chip); dialogue (letters drop in, machine static resolves, punctuation
   pauses). Taken with it: use acts on the bag's selected item, talk timing changes.
+- m5 font, corrected (the user 2026-12-03): font b only, for everything (text, labels,
+  keys, counts), no font a; plus an animated cursive style and an animated bold of font b
+  for emphasis (markup in the strings). Overrides the font a part of "m5 ui picks".
