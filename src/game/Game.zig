@@ -574,10 +574,10 @@ fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sound: 
     const taken = before - self.robots.hp[i];
     const foot = m[1] + robot_feet_dy;
     if (hit == .clink) {
-        // shortcut: the rock's clink stands in for a shell's until the crab sounds land
+        const clink: sfx.Sfx = if (self.robots.kind[i] == .crab) .crab_clink else .clink;
         self.spark_off(m, foot, from, 8);
-        self.sounds.insert(.clink);
-        self.pan.set(.clink, sfx.pan_of(m[0] - self.ear()[0]));
+        self.sounds.insert(clink);
+        self.pan.set(clink, sfx.pan_of(m[0] - self.ear()[0]));
         self.hit_stop = clink_stop_ticks;
         return 0;
     }
@@ -592,8 +592,10 @@ fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sound: 
     self.shed(.scrap, m, foot, 8, 1.4);
     self.shed(.oil, m, foot, 4, 1.1);
     self.parts.burst(.spark, .{ m[0], foot + 1 }, foot - m[1], 10, 1.4, 1.6);
-    self.sounds.insert(.scrap);
-    self.pan.set(.scrap, sfx.pan_of(m[0] - self.ear()[0]));
+    // the crab's hubcap pops off and rings out instead of the scrap
+    const wreck: sfx.Sfx = if (self.robots.kind[i] == .crab) .crab_ring else .scrap;
+    self.sounds.insert(wreck);
+    self.pan.set(wreck, sfx.pan_of(m[0] - self.ear()[0]));
     if (i % 2 == 0) self.drop(.{ m[0] - 8, m[1] - 8 }, .soda);
     return taken;
 }
@@ -1206,6 +1208,14 @@ fn riposte_target(self: *const Game) ?usize {
     return null;
 }
 
+// a robot's beep when it spots you, the servo whine of a wind up, the lunge (a kind's own
+// sounds over them: scene.crab_sound)
+pub const robot_sounds = std.EnumArray(robots_mod.Event, sfx.Sfx).init(.{
+    .alert = .robot_beep,
+    .windup = .robot_whine,
+    .lunge = .robot_lunge,
+});
+
 // the robots move; a lunging one that meets the player (its claw reaching on) costs its
 // attack's harm (not through a roll's i-frames, a riposte or the blink after a hurt) and
 // stops there. met in the parry window, a parryable lunge is turned aside: the robot stands
@@ -1213,12 +1223,12 @@ fn riposte_target(self: *const Game) ?usize {
 fn machines(self: *Game) void {
     const me = self.ear();
     for (0..self.robots.n) |i| {
-        if (self.robots.update(i, me, self.tick, &self.solid)) |e| {
-            const s: sfx.Sfx = switch (e) {
-                .alert => .robot_beep,
-                .windup => .robot_whine,
-                .lunge => .robot_lunge,
-            };
+        const e = self.robots.update(i, me, self.tick, &self.solid);
+        const heard = switch (self.robots.kind[i]) {
+            .crab => scene.crab_sound(&self.robots, i, e, self.tick + 1),
+            else => if (e) |ev| robot_sounds.get(ev) else null,
+        };
+        if (heard) |s| {
             self.sounds.insert(s);
             self.pan.set(s, sfx.pan_of(self.robots.middle(i)[0] - me[0]));
         }
@@ -2044,7 +2054,7 @@ test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hur
     try t.expectEqual(robots_mod.State.gap, g.robots.state[0]);
 }
 
-test "a crab's chain: the second hit tucks it, a third light clinks off for nothing" {
+test "a crab's chain: the second hit tucks it, a light clinks off its shell, its hubcap rings" {
     const t = std.testing;
     var g = Game.init(&world_mod.overworld);
     g.robots = .init(g.world.robot_homes[0..1], &.{.crab});
@@ -2055,8 +2065,11 @@ test "a crab's chain: the second hit tucks it, a third light clinks off for noth
     try t.expectEqual(robots_mod.State.guard, g.robots.state[0]);
     g.sounds = .empty;
     try t.expectEqual(@as(u8, 0), g.hit_robot(0, 1, 1, from, .clank));
-    try t.expect(g.sounds.contains(.clink) and !g.sounds.contains(.clank));
+    try t.expect(g.sounds.contains(.crab_clink) and !g.sounds.contains(.clank));
     try t.expectEqual(@as(u8, crab.hp - 2), g.robots.hp[0]);
+    try t.expectEqual(@as(u8, crab.hp - 2), g.hit_robot(0, crab.hp, 9, g.ear(), .clank));
+    try t.expect(g.sounds.contains(.robot_down) and g.sounds.contains(.crab_ring));
+    try t.expect(!g.sounds.contains(.scrap));
 }
 
 test "the light chain spends stamina per hit; the heavy key swings heavy" {

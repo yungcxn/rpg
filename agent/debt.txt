@@ -32,3 +32,4 @@ gets a log entry. Fix or accept (the user) and delete the line.
   goldens' sound lines; seed by a stable id per sound
 - the ui uses 751 of max_ui 768 sprites with every window open (lane font2, keys mode):
   17 left; raise max_ui or count before the next window grows
+- slow zig build install test: 20.4s, budget 20s (2026-12-03)

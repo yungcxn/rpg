@@ -5,16 +5,15 @@ in flight (the user 2026-12-03: "parallelize as much as possible ... without ANY
 loss", pipeline what can be): merge each lane as it reports (playbooks/lanes.txt step 5),
 then remove its worktree; the next step of its item starts at once.
 - merged today: ui-build, artsetup, wind, cyborg3, pad (log 2026-12-03-24..27, 29), debug,
-  crab, creatures-a, font2, voice, player-art, creatures-b, house (log 30, 31); working:
-  vampire round 3 (agent-ae39..: A small + the player's hair; the user picked the red
-  collar inside, the lane sets it default, then merge; agent-abff.. stale); more creative
-  mobs drafted (q in ask.txt)
-- committed a6ff87c; lanes from it, working: ground, flora, house (the kit), collie,
-  banger, crabsound (cyborg-dawn merged). Sheet bands (tile x,y): ground y54-62 x20-39, y46-53
-  x87-103, y33-35 x64-103; flora y54-64 x40-61, y46-51 x32-76; house y54-64 x62-103,
-  y3-9 x76-103; collie y22-25 x8-103; banger y74-75 x0-87, y33-34 x5-48, y29-30 x48-103;
-  cyborg spare y6-9 x65-75. Merge order: collie before banger (both append to the
-  creature lists); ground before flora and house (world.zig build). Waiting: the mobs q
+  crab, creatures-a, font2, voice, player-art, creatures-b, house (log 30, 31),
+  cyborg-dawn, crabsound, vampire round 3 (log 33); the crab sounds wait on the user's
+  ears (ask.txt, page 2026-12-03-crabsound); more creative mobs drafted (q in ask.txt)
+- lanes from a6ff87c, working: ground, flora, house (the kit), collie, banger. Sheet
+  bands (tile x,y): ground y54-62 x20-39, y46-53 x87-103, y33-35 x64-103; flora y54-64
+  x40-61, y46-51 x32-76; house y54-64 x62-103, y3-9 x76-103; collie y22-25 x8-103;
+  banger y74-75 x0-87, y33-34 x5-48, y29-30 x48-103. Merge order: collie before
+  banger (both append to the creature lists); ground before flora and house (world.zig
+  build). Waiting: the mobs q
 
 milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user may reorder):
 - m5 ui finish: font b less squeezed (the user 2026-12-03 on review 2026-12-03-ui-build:
@@ -48,8 +47,9 @@ milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user
 - m3 creatures (art overhaul top priority, the user 2026-11-30; kb/creatures.txt):
   creatures as data, A (kb/design.txt 2026-12-03): grazer row (log 2026-12-03-15),
   explorer refill model (log 2026-12-03-16), the crab row merged (lane crab, log
-  2026-12-03-30; the user: "crab got really nice!"); next its sounds (skitter, two
-  clacks, clink, spin whirr, hubcap ring; the rock's clink stands in), robot_feet_dy.
+  2026-12-03-30; the user: "crab got really nice!"); its sounds built (lane crabsound:
+  skitter, two clacks, shell clink, spin whirr, hubcap ring; review 2026-12-03-crabsound
+  waits on the user, ask.txt), robot_feet_dy.
   Next enemies decided (kb/design.txt m3 / m6 enemies, specs in kb/enemy-concepts.txt):
   collie (leads the herd), banger, kite and reel, pigeonhole, murmuration, lamp heron,
   burning glass, the mower reworked, the pike. Looks: collie B and banger B picked (the

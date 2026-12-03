@@ -30,11 +30,18 @@ const inked = [_][2][]const u8{
     .{ "cape", "tunic" }, .{ "cape", "strap" }, .{ "cape", "trousers" }, .{ "tunic", "boots" },
     .{ "plate", "cape" }, .{ "plate", "skin" }, .{ "plate", "tunic" },   .{ "plate", "trousers" },
 };
+// the vampire's: the head against the collar and coat (black hair on navy merges unlined)
+const inked_vampire = [_][2][]const u8{
+    .{ "vampire_hair", "vampire_coat" },           .{ "vampire_skin", "vampire_coat" },
+    .{ "vampire_hair", "vampire_lining" },         .{ "vampire_skin", "vampire_lining" },
+    .{ "vampire_hair_dim", "vampire_coat" },       .{ "vampire_hair_dim", "vampire_lining" },
+    .{ "vampire_hair_dim", "vampire_collar_red" }, .{ "vampire_skin", "vampire_collar_red" },
+};
 
 fn is_inked(a: u8, b: u8) bool {
     const x = materials[a].name;
     const y = materials[b].name;
-    for (inked) |pr| {
+    for (inked ++ inked_vampire) |pr| {
         const fwd = std.mem.eql(u8, pr[0], x) and std.mem.eql(u8, pr[1], y);
         const back = std.mem.eql(u8, pr[0], y) and std.mem.eql(u8, pr[1], x);
         if (fwd or back) return true;
@@ -150,6 +157,20 @@ pub const materials = [_]Material{
     .{ .name = "glint", .ramp = &.{13}, .detail = true },
     .{ .name = "flower", .ramp = &.{ 4, 12 }, .detail = true },
     .{ .name = "wood_end", .ramp = &.{ 2, 5, 7 }, .base = 0.55, .seam = true },
+    // the vampire (lane vampire, agent/blender/vampire.py): an ink and navy coat, blue only
+    // where the light hits square, a wine lining lit red at most, snow skin shaded sky,
+    // black hair with a blue sheen (apart from the collar from behind), ink trousers
+    .{ .name = "vampire_coat", .ramp = &.{ 1, 3, 3, 3, 11 }, .base = 0.4 },
+    .{ .name = "vampire_lining", .ramp = &.{ 1, 2, 2, 2, 4 }, .base = 0.4 },
+    .{ .name = "vampire_skin", .ramp = &.{ 13, 15, 15 }, .base = 0.55 },
+    .{ .name = "vampire_hair", .ramp = &.{ 1, 3, 11 }, .base = 0.45 },
+    .{ .name = "vampire_ink", .ramp = &.{ 1, 1, 3 }, .base = 0.45 },
+    // the player's hair on the vampire (round 2): a bigger mass, so navy holds it and blue
+    // shows only as the sheen (the user: colors stay accents)
+    .{ .name = "vampire_hair_dim", .ramp = &.{ 1, 3, 3, 11 }, .base = 0.5 },
+    // the fan collar's inside around the head (the user: the inside of the upper collar in
+    // another color; picked red over pink and purple): red over wine
+    .{ .name = "vampire_collar_red", .ramp = &.{ 1, 2, 4, 4 }, .base = 0.5 },
 };
 
 pub fn material_index(name: []const u8) ?u8 {
@@ -664,6 +685,30 @@ test "house materials sit after the armor schemes; a texture steps only its mate
     try t.expectEqual(ramp[at + 1], laid[3 * 10 + 2]);
     try t.expectEqual(ramp[at - 1], laid[3 * 10 + 3]);
     for (0..8) |y| for (5..10) |x| try t.expectEqual(plain[y * 10 + x], laid[y * 10 + x]);
+}
+
+test "the vampire's materials come after the older ones, dark ramps on the palette" {
+    const t = std.testing;
+    const names = [_][]const u8{
+        "vampire_coat",       "vampire_lining", "vampire_skin",
+        "vampire_hair",       "vampire_ink",    "vampire_hair_dim",
+        "vampire_collar_red",
+    };
+    for (names) |n| {
+        const i = material_index(n).?;
+        try t.expect(i > material_index("armor_orchid").?);
+        const m = materials[i];
+        try t.expect(!m.detail);
+        for (m.ramp) |c| try t.expect(c >= 1 and c <= snow);
+        // the coat, lining, hair and ink start at ink: a muted base, color only lit
+        if (!std.mem.eql(u8, n, "vampire_skin")) try t.expectEqual(@as(u8, ink), m.ramp[0]);
+    }
+    const hair = material_index("vampire_hair").?;
+    try t.expect(is_inked(hair, material_index("vampire_coat").?));
+    try t.expect(!is_inked(hair, material_index("vampire_ink").?));
+    try t.expect(is_inked(material_index("vampire_hair_dim").?, material_index("vampire_coat").?));
+    const red = material_index("vampire_collar_red").?;
+    try t.expect(is_inked(material_index("vampire_skin").?, red));
 }
 
 test "a band holds from the previous frame near a step, moves past it" {

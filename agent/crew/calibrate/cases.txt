@@ -593,3 +593,17 @@ answer right
 taste 2026-12-03 yes cyborg dawn a
 said the version of the cyborg you choose, all look really extremely nice
 from 2026-12-03-cyborg-dawn
+
+case vampire-collar-red held
+q the user picked the left but asked: the inside of the upper collar (the fan collar standing behind the head, its two points past the ears) in another color; does the right do that, part the head from the collar at game size, and stay as nice as the left?
+left step 3: A small with the player's hair, the fan collar's inside wine like the cloak's lining, mostly hidden by the hair
+right the collar's inside in red: the wine at the cheeks turns red and the two points' fronts beside the hair show the red; everything else the same pixels
+base left
+tab 48x48 2026-12-03-vampire3/strips/s3_idle_down.png 2026-12-03-vampire3/strips/red_idle_down.png
+tab 48x48 2026-12-03-vampire3/strips/s3_walk_down.png 2026-12-03-vampire3/strips/red_walk_down.png
+tab 64x48 2026-12-03-vampire3/strips/s3_sig_down.png 2026-12-03-vampire3/strips/red_sig_down.png
+tab 128x72 2026-12-03-vampire3/strips/s3_game.png 2026-12-03-vampire3/strips/red_game.png
+answer right
+taste 2026-12-03 yes vampire3 red
+said vampire: red inside ... all look really extremely nice
+from 2026-12-03-vampire3 step 1 (of red, pink over purple)

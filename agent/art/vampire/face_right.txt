@@ -1,0 +1,7 @@
+# the vampire's face facing right (left mirrors it), at the face mark (anchor 2.9 0.4): a
+# brow over a one px orange eye, a sky hollow under the cheekbone, wine lips at the front;
+# . keeps the 3d pixels
+.kk
+.o.
+y..
+..w
