@@ -1,0 +1,60 @@
+lane flora (m6 world flora), worktree from a6ff87c, 2026-12-03
+
+done:
+- trees from the user's tree 4,11 (agent/art/flora: crown, lobes, trunk, bole, roots, bark,
+  joint pieces; px compose specs short, tall, twin): whole ramp swaps of the crown (tr on
+  the glyphs: autumn wuos, gold glso, blossom pieW, dark kngl; tried and dropped: rust
+  uose too pale, gold with snow too bright, plum wpie), short 2x3 (crown on the root
+  flare), short gold, tall 2x5 (a bole repeated), broad oak 3x5 (two trunks, their bark
+  over the seam, three crowns; crowns never flipped: a flip moves the light right).
+- agent/tools/flora.zig (zig std, 4 tests): patch (the user's heads and poppy, buttercup,
+  buds, lavender spikes in a wobbly blob, density fading at the rim, heads whole), spikes
+  (foxglove bells, cattails), bend (parted, lean), front (the leg band, 2 step frames).
+- tall plants from the user's tall grass mark: wheat three deep in green and sand (two
+  variants plus one with halves across the cell sides so rows close), reeds two marks high
+  in greens with cattails, foxgloves on a leafy mark; 1x2 cells, 18-30 px.
+- agent/art/flora/recipe.txt builds every grid, sheet.txt places them; normals flat for
+  patches and tall plants (px flatnormals).
+- code: art.flora (trees, short, tall, broad, patches per mix, tall_plants); flora.zig
+  (game): stand (hashed variant, a 2 px x nudge), wade_at, shown (the plant underfoot
+  skipped, row neighbors lean away, flipped on the left), parted, front, 3 tests;
+  world.zig: World.tall grid, Builder ramp_tree, rooted, flower_field (patches in staggered
+  rows, hashed px offsets, clamped to the rect), tall_field, tall_plant, the placements;
+  the trees list includes the ramp trees (drips, leaves); scene.zig: the parted plant keyed
+  behind the player, the leg band in front, rustling once a step (walk and run), not while
+  hopping.
+- world: blossom by the cottage, dark north, gold east, autumn south, tall by the pond,
+  short west, broad oaks south and west, groves west (4..11, 16..26) and east (87..91,
+  16..23); meadows south of the spawn, north east of the pond and south; poppies east;
+  buttercups by the pond; lavender by the cottage; wheat 73..80 x 24..29; reeds on the
+  pond's shores; foxgloves at the north, west and east forest edges.
+- sheet tiles (all in the band, checked clear with px get before; px free not needed):
+  rows 54..58: trees 40,54 42,54 44,54 46,54 (2x4 autumn gold blossom dark), short 48,54
+  and short gold 50,54 (2x3), tall 52,54 (2x5), broad 54,54 (3x5); rows 46..47: patches
+  meadow 35 39 43 46, poppy 48 52 56 59, buttercup 61 65 69 72 (4,4,3,2 wide); rows 48..49:
+  lavender 35 39 43 46, wheat 48..52 (a b c parted lean), reeds 53..56, foxglove 57..60;
+  row 50: fronts 35..40 (wheat, reeds, foxglove, 2 each). Cols 32..34 and 74..76 of rows
+  46..54 stay clear: the claws' recover and the pounce's wind up frames must be empty
+  (art test), though inside the brief's band.
+- review ~/Documents/rpg-review/2026-12-03-flora, 3 steps (flowers 5 tabs, trees 5 tabs,
+  walk 3 tabs: wheat right and down, reeds down), screenshot checked headless.
+- judge (crew judge, sealed, both orders, runs ~/Documents/rpg-crew/flora-1 and -2):
+  flowers tie (each order took its left: lively vs speckle noise), trees new both orders
+  (risk: the pink loud), walk tie (risk: loud, busy field). Round 1 named the orange wheat
+  loud: calmed to green and sand, buds cut to weight 1; round 2 the same split.
+- grades (px grade props on lime): the user's tree 96, ramp trees 84 (lumpy outline per
+  frame: the user's silhouette, the same in all four), short 92, tall 96, broad 96.
+- goldens: every image blessed headless (the meadow south of the spawn shows in every
+  spawn view, all changes in the lower left; checked bag, wolf, fog, night_lantern by px
+  diff). Captures left at the base: they differ by the assets and sprites; with them
+  recaptured the gate is green (run once, then the frames restored), so the main session
+  recaptures after the merge. Gate --gpu: all eight live tests ok.
+why:
+- the plant underfoot is drawn behind the player (keyed below the feet) and the band in
+  front: a y sorted plant in front of the player covered 13 px or more of the body
+  depending on the spot inside the tile; the band keeps it the same everywhere.
+- wheat from the user's tall grass mark, not drawn stalks: the generated stalks read as
+  pickets; the mark three deep reads as a crop mass in their stroke language.
+- blocked calls: the harness refused several compound shell commands (heredocs, cd chains,
+  git with redirects) as too complex for the worktree check; split into plain commands or
+  script files as it said.

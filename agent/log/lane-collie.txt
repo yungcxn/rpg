@@ -1,0 +1,56 @@
+lane collie: the collie's row in game on the crab's pattern (look B), with the herd step
+
+done:
+- started from a6ff87c; plan: logic + herd step in robots.zig (me), art moves in collie.py
+  by a subagent (48 cells rows 22..25 x 8..103, layout agent/art/collie/sheet.txt)
+- robots.zig: Kind collie (hp 6, poise 3, nip, drive, run 1.2, leads); Creature.run and
+  .leads; the herd step (lead, call, scatter per robot; whistle, circle, herd_spot,
+  herd_busy, scatter_herd, wind_up); a roll only attack outside a guard told 20+ (comptime);
+  tests: the collie's moves, the herd joins and wanders within 48 px, one attack at a time
+  over 3000 ticks with calls and placed strikes, a member hit wakes it, scatter then alone.
+- tests/explore.zig: the collie 1039 states; the roll only check now only for a guard's
+  attack (the drive is told by its length).
+- art.zig art.collie strips (rows 22..25), scene.collie_sprite (whistle blinking with the
+  called grazer's hot lamp, its lamp light), robot_eye and robot_top entries; world.zig: the
+  collie at (22,25) with the west grazers.
+why:
+- the whistle as the alert state: no new state for the explorer, scene or Game; the call is
+  the herd's token (kb/enemy-concepts.txt shared rules: the next one's lamp blinks twice).
+- the leader also whistles from its chase after 90 idle ticks: in the debug fight by the
+  wrecks the collie was walled off from its spot and the herd stalled with only the
+  whistle-after-recover rule; the walled-off attack fixes the same stall for the collie.
+art (subagent):
+done:
+- collie.py: look b the default, cell 64x32 (the crab's), ground 32,25 (feet 7 px over the
+  bottom); new actions drive (wind up, gallop stretched, gathered), hurt (hit, dazed),
+  death (slump, tipping, on its side; facing right, facing free); SHOTS per the lane's
+  layout (crouch and nip split from the old nip action, whistle 2 frames warm / off); a
+  beacon bone at b's lamp (MARKS lamp = its spot per frame; scale 1.5 flares the snow lamp
+  in the drive). Model, materials and the crouch, dart, recover, whistle keys unchanged.
+- trot: the aerial's sway lags a quarter step (3, 3, -3, -3 deg instead of 4, 0, -4, 0):
+  facing up the centered aerial on the bob frames graded 80 (pillow), now 100; the other
+  facings' trot frames are pixel identical.
+- agent/art/collie/sheet.txt, rasterized into rows 22..25 x 8..103: 48 cells, px diff of
+  the whole sheet against the copy before: 0 px outside the band. px grade per strip 94-100,
+  no frame touches its cell's edge.
+why:
+- the snow lamp flares bigger: at the beacon's 2 px the warm ramp (7 9 15) and the snow
+  ramp both render snow only, so the size is the drive's tell on the sprite (the light
+  color is the rest).
+- death lies at 72 deg of roll, not 90: on its side the legs hide behind the belly; tipped a
+  bit short the body reads flatter and a paw shows.
+lane (after the art):
+- robots: the collie's body {6,12,20,14}, base {8,20,16,6} from the art's boxes; scene:
+  robot_eye at the beacon (16, 25, 8); a roll only wind up lights the ground snow, not orange
+  (the lamp code; the crab's spin wind up too).
+- grades.txt: 25 collie strips (94-100: crouch, nip, hurt down 94, drive right/left 96).
+- review ~/Documents/rpg-review/2026-12-03-collie: 8 steps, in-game 1x crops (headless,
+  noon, clouds off; the moves shot from a scratch build with the collie alone in the meadow
+  at 47,36, the herd at its real place; today = the same tree without the collie line);
+  screenshots checked headless. Judge (~/Documents/rpg-crew/collie, 0.12 usd): collie-moves
+  and collie-herd right in both orders (advice); it calls the wind up's orange light dither
+  heavy (every robot's wind up light, not new).
+why:
+- the herd step in 294 ticks: today the player falls at 300 (the grazers 4 half hearts by
+  231), with the collie one nip at 282: one at a time makes the herd far gentler; tune
+  call_ticks / circle_ticks if the user finds it too soft.

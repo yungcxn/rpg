@@ -4,6 +4,7 @@ const engine = @import("engine");
 const art = @import("art.zig");
 const items = @import("items.zig");
 const robots = @import("robots.zig");
+const flora = @import("flora.zig");
 
 pub const w = 96;
 pub const h = 64;
@@ -16,8 +17,34 @@ const max_robots = robots.max;
 // one road tile in this many gets a puddle spot; the first fill at this wetness
 const puddle_every = 9;
 const first_fill = 0.25;
+// flower fields: patches 2 tiles high, a row every `patch_rows` px, overlapping
+// `patch_overlap` px along it
+const patch_h = 2 * tile_px;
+const patch_rows = 18;
+const patch_overlap = tile_px;
 
-pub const Placed = struct { stamp: art.Stamp, x: i32, y: i32 };
+fn is_ramp_tree(c: u32) bool {
+    for (art.flora.trees.values) |t| if (t == c) return true;
+    return false;
+}
+
+// coarse: a rendered stamp (a house) whose heights change every row and column: its blocks
+// span `coarse_px` columns at the highest of them, heights floored to `coarse_step`
+pub const Placed = struct { stamp: art.Stamp, x: i32, y: i32, coarse: bool = false };
+const coarse_px = 4;
+const coarse_step = 4;
+
+// a house's blocks rise at most 1 px per row northward: a noon ray (2 px up per row) from its
+// roof or a dormer's face clears every block north of it, so the render's own light stays
+// and the house does not shade itself; the ground still gets the front and the envelope
+fn coarse_profile(col: []u8) void {
+    var i = col.len;
+    while (i > 1) {
+        i -= 1;
+        if (col[i] > 0 and col[i - 1] > col[i] + 1) col[i - 1] = col[i] + 1;
+    }
+    for (col) |*c| c.* = c.* / coarse_step * coarse_step;
+}
 
 // the raised pixels of the placed stamps as terrain blocks: per pixel column the height of
 // each footprint row (the highest raised pixel standing on it, gaps inside closed with the
@@ -27,7 +54,8 @@ pub fn terrain_blocks(world: *const World, out: *[max_blocks]art.Sprite) []art.S
     var n: usize = 0;
     for (world.stamps) |p| {
         const s = p.stamp;
-        const cols = @as(u32, s.w) * tile_px;
+        const group: u32 = if (p.coarse) coarse_px else 1;
+        const cols = @as(u32, s.w) * tile_px / group;
         const rows = @as(u32, s.h) * tile_px;
         std.debug.assert(rows <= max_stamp_rows);
         var run: [max_stamp_rows]u8 = undefined;
@@ -35,11 +63,16 @@ pub fn terrain_blocks(world: *const World, out: *[max_blocks]art.Sprite) []art.S
         var run_w: u32 = 0;
         for (0..cols + 1) |i| {
             var col: [max_stamp_rows]u8 = @splat(0);
-            const sx = @as(u32, s.tx) * tile_px + @as(u32, @intCast(i));
-            if (i < cols) column_heights(col[0..rows], sx, @as(u32, s.ty) * tile_px);
+            if (i < cols) for (0..group) |k| {
+                var one: [max_stamp_rows]u8 = @splat(0);
+                const sx = @as(u32, s.tx) * tile_px + @as(u32, @intCast(i)) * group + k;
+                column_heights(one[0..rows], @intCast(sx), @as(u32, s.ty) * tile_px);
+                for (col[0..rows], one[0..rows]) |*c, o| c.* = @max(c.*, o);
+            };
+            if (p.coarse) coarse_profile(col[0..rows]);
             const raised = std.mem.indexOfNone(u8, col[0..rows], &.{0}) != null;
             if (run_w > 0 and raised and std.mem.eql(u8, run[0..rows], col[0..rows])) {
-                run_w += 1;
+                run_w += group;
                 continue;
             }
             if (run_w > 0) {
@@ -50,8 +83,8 @@ pub fn terrain_blocks(world: *const World, out: *[max_blocks]art.Sprite) []art.S
             run_w = 0;
             if (!raised) continue;
             run = col;
-            run_x0 = @intCast(i);
-            run_w = 1;
+            run_x0 = @as(u32, @intCast(i)) * group;
+            run_w = group;
         }
     }
     return out[0..n];
@@ -171,6 +204,8 @@ pub const World = struct {
     fireflies: []const [2]f32,
     // top left of each lone 2x4 tree (wet crowns drip), world px
     trees: []const [2]f32,
+    // the tall plant growing on each tile (you wade through them, flora.zig)
+    tall: [w * h]art.flora.Plant,
     // what hurts on touch: world px rects x, y, w, h
     hazards: []const [4]f32,
     // the training dummy: top left of its 1x2 sprite in world px (its foot tile is solid)
@@ -269,6 +304,7 @@ const Builder = struct {
     n_pickups: usize = 0,
     cliff: [h][w]bool = @splat(@splat(false)),
     relic: [h][w]bool = @splat(@splat(false)),
+    tall: [h][w]art.flora.Plant = @splat(@splat(.none)),
 
     fn mark_relic(b: *Builder, x: i32, y: i32) void {
         b.relic[@intCast(y)][@intCast(x)] = true;
@@ -338,6 +374,75 @@ const Builder = struct {
         b.require_free(x, y);
         b.require_free(x, y + 1);
         b.prop(x, y, art.props.sunflower, 1, 2);
+    }
+
+    // flora (agent/art/flora): the user's tree in another ramp and their recombined trees,
+    // flower fields lying flat, tall plants you wade through (flora.zig)
+    fn ramp_tree(b: *Builder, x: i32, y: i32, r: art.flora.Ramp) void {
+        b.rooted(x, y, art.flora.trees.get(r), 2, 4);
+    }
+
+    // a tree tw x th tiles whose lowest row (the trunk's foot) blocks
+    fn rooted(b: *Builder, x: i32, y: i32, c: u32, tw: u8, th: u8) void {
+        for (0..tw) |i| for (0..th) |j| {
+            b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
+        };
+        b.prop(x, y, c, tw, th);
+        for (0..tw) |i| b.set_solid(x + @as(i32, @intCast(i)), y + th - 1);
+    }
+
+    // a flower field on tiles x0..x1, y0..y1: the mix's patches flat in staggered rows,
+    // overlapping, whole px off the grid (hashed); their rims thin the field out
+    fn flower_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, m: art.flora.Mix) void {
+        var ty = y0;
+        while (ty <= y1) : (ty += 1) {
+            var tx = x0;
+            while (tx <= x1) : (tx += 1) b.require_free(tx, ty);
+        }
+        const left = x0 * tile_px;
+        const right = (x1 + 1) * tile_px;
+        const bottom_px = (y1 + 1) * tile_px;
+        var y = y0 * tile_px;
+        var row: u32 = 0;
+        while (y + patch_h <= bottom_px) : ({
+            y += patch_rows;
+            row += 1;
+        }) {
+            var x = left - @as(i32, @intCast(row % 2)) * tile_px;
+            while (x < right) {
+                const r = hash(@bitCast(x), @bitCast(y));
+                const i = r % art.flora.patch_w.len;
+                const pw = @as(i32, art.flora.patch_w[i]) * tile_px;
+                const jx = @as(i32, @intCast(r / 4 % 9)) - 4;
+                const jy = @as(i32, @intCast(r / 36 % 5)) - 2;
+                const px = std.math.clamp(x + jx, left, right - pw);
+                const py = std.math.clamp(y + jy, y0 * tile_px, bottom_px - patch_h);
+                if (pw <= right - left) {
+                    b.prop(0, 0, art.flora.patch(m, i), @intCast(pw / tile_px), 2);
+                    b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+                    b.props[b.n_props - 1].x = @floatFromInt(px);
+                    b.props[b.n_props - 1].y = @floatFromInt(py);
+                }
+                x += pw - patch_overlap;
+            }
+        }
+    }
+
+    // tall plants on every tile of x0..x1, y0..y1
+    fn tall_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, kind: art.flora.Plant) void {
+        var y = y0;
+        while (y <= y1) : (y += 1) {
+            var x = x0;
+            while (x <= x1) : (x += 1) b.tall_plant(x, y, kind);
+        }
+    }
+
+    fn tall_plant(b: *Builder, x: i32, y: i32, kind: art.flora.Plant) void {
+        b.require_free(x, y);
+        b.tall[@intCast(y)][@intCast(x)] = kind;
+        if (b.n_props == max_props) @compileError("map: too many props");
+        b.props[b.n_props] = flora.stand(kind, x, y);
+        b.n_props += 1;
     }
 
     // dense forest along the map edge, 2x4 crowns stacked every 2 tiles so rows overlap
@@ -582,17 +687,21 @@ const Builder = struct {
         b.thing(x, y, kind, text);
     }
 
-    // a 5x4 house: the roof above, the walls in the lower two rows (solid), the door in
-    // the middle of the bottom row
-    fn house(b: *Builder, x: i32, y: i32, text: u8) void {
-        for (0..5) |i| for (0..4) |j| {
-            b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
+    // a house (art.houses, rendered whole in blender) with its door on tile x, y: a stamp
+    // on the plateau path (drawn tiles solid, blocks and light at height from its
+    // elevation), the door used with E
+    fn house(b: *Builder, comptime s: art.House, x: i32, y: i32, text: u8) void {
+        const x0 = x - s.door;
+        const y0 = y - (s.stamp.h - 1);
+        b.stamp(s.stamp, x0, y0);
+        b.stamps[b.n_stamps - 1].coarse = true;
+        // no cliff for sound (its wind and room); a house place is the sound's to add
+        for (0..s.stamp.h) |j| for (0..s.stamp.w) |i| {
+            const mx: usize = @intCast(x0 + @as(i32, @intCast(i)));
+            const my: usize = @intCast(y0 + @as(i32, @intCast(j)));
+            b.cliff[my][mx] = false;
         };
-        b.prop(x, y, art.objects.house, 5, 4);
-        for (0..5) |i| for (2..4) |j| {
-            b.set_solid(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
-        };
-        b.thing(x + 2, y + 3, .door, text);
+        b.thing(x, y, .door, text);
     }
 
     // a fence from x0 to x1 at y, its rails end at the outer posts
@@ -664,6 +773,7 @@ const Builder = struct {
             .buzz = undefined,
             .fireflies = &firefly_spots,
             .trees = undefined,
+            .tall = undefined,
             .obj_pos = undefined,
             .obj_kind = undefined,
             .ledge = undefined,
@@ -707,6 +817,7 @@ const Builder = struct {
         for (0..h) |y| for (0..w) |x| {
             out.ledge[y * w + x] = b.ledge[y][x];
             out.shallow[y * w + x] = b.shallow[y][x];
+            out.tall[y * w + x] = b.tall[y][x];
         };
         const hazards = b.hazard[0..b.n_hazards].*;
         out.hazards = &hazards;
@@ -744,7 +855,7 @@ const Builder = struct {
         out.props = &sorted;
         var tree_at: [sorted.len][2]f32 = undefined;
         var n_trees: usize = 0;
-        for (sorted) |s| if (s.cell == art.props.tree) {
+        for (sorted) |s| if (s.cell == art.props.tree or is_ramp_tree(s.cell)) {
             tree_at[n_trees] = .{ s.x, s.y };
             n_trees += 1;
         };
@@ -868,14 +979,46 @@ fn build() World {
     b.stamp(st.plateau_1, 38, 38);
     b.stamp(st.plateau_2, 54, 50);
     b.stamp(st.plateau_3, 78, 6);
-    b.stamp(st.plateau_4, 22, 4);
+    b.stamp(st.plateau_4, 37, 4);
     b.stamp(st.plateau_5, 80, 44);
 
     for ([_][2]i32{
-        .{ 34, 8 },  .{ 44, 22 }, .{ 58, 24 }, .{ 84, 26 }, .{ 22, 20 }, .{ 36, 46 },
-        .{ 20, 54 }, .{ 74, 54 }, .{ 14, 24 }, .{ 62, 6 },  .{ 86, 34 }, .{ 66, 22 },
-        .{ 26, 36 },
+        .{ 34, 8 }, .{ 44, 22 }, .{ 36, 46 }, .{ 86, 34 }, .{ 66, 22 }, .{ 26, 36 },
     }) |t| b.tree(t[0], t[1]);
+
+    // flora: the user's tree in other ramps and recombined (a blossom by the cottage, a
+    // dark one north, gold in the east, autumn south), groves west and east; flower fields
+    // south of the spawn, by the pond, the cottage and the south; a wheat field in the east,
+    // reeds on the pond's shores, foxgloves at the forest's edge
+    b.ramp_tree(22, 20, .blossom);
+    b.ramp_tree(62, 6, .dark);
+    b.ramp_tree(89, 28, .gold);
+    b.ramp_tree(74, 54, .autumn);
+    b.rooted(58, 23, art.flora.tall, 2, 5);
+    b.rooted(14, 25, art.flora.short, 2, 3);
+    b.rooted(19, 53, art.flora.broad, 3, 5);
+    b.rooted(6, 16, art.flora.broad, 3, 5);
+    b.tree(9, 19);
+    b.ramp_tree(4, 22, .dark);
+    b.rooted(10, 24, art.flora.short_gold, 2, 3);
+    b.ramp_tree(88, 13, .dark);
+    b.tree(80, 15);
+    b.rooted(86, 30, art.flora.short_gold, 2, 3);
+    b.flower_field(32, 34, 39, 37, .meadow);
+    b.flower_field(54, 7, 60, 10, .meadow);
+    b.flower_field(38, 54, 47, 57, .meadow);
+    b.flower_field(72, 38, 79, 41, .poppy);
+    b.flower_field(37, 14, 42, 19, .buttercup);
+    b.flower_field(24, 20, 28, 21, .lavender);
+    b.tall_field(73, 24, 80, 29, .wheat);
+    for ([_][2]i32{
+        .{ 49, 12 }, .{ 49, 13 }, .{ 49, 14 }, .{ 49, 16 }, .{ 49, 17 }, .{ 50, 18 },
+        .{ 51, 18 }, .{ 52, 18 }, .{ 53, 13 }, .{ 53, 14 },
+    }) |t| b.tall_plant(t[0], t[1], .reeds);
+    for ([_][2]i32{
+        .{ 44, 4 },  .{ 45, 5 },  .{ 47, 4 },  .{ 4, 28 }, .{ 5, 29 }, .{ 4, 33 },
+        .{ 90, 26 }, .{ 91, 27 }, .{ 90, 29 },
+    }) |t| b.tall_plant(t[0], t[1], .foxglove);
 
     for ([_][2]i32{
         .{ 36, 26 }, .{ 37, 27 }, .{ 38, 26 }, .{ 56, 34 }, .{ 57, 35 }, .{ 64, 16 },
@@ -907,12 +1050,14 @@ fn build() World {
 
     // a cottage with a garden fence and pots, a well, bushes and rocks, a ledge, a ford of
     // shallow water, a bridge over the pond, a crashed dish in the east
-    b.house(23, 14, 4);
+    b.house(art.houses.b, 25, 17, 4);
+    // the old world farmhouse at the east edge, by the forest and the crashed dish
+    b.house(art.houses.c, 85, 24, 4);
     b.fence(20, 22, 18);
     b.fence(28, 30, 18);
     b.object(21, 16, .pot);
     b.object(29, 15, .pot);
-    b.object(28, 16, .pot);
+    b.object(29, 16, .pot);
     b.used_2x2(19, 19, art.objects.well, .well, 5);
     const bushes = [_][2]i32{
         .{ 12, 26 }, .{ 13, 26 }, .{ 12, 27 }, .{ 20, 29 }, .{ 33, 26 }, .{ 48, 26 },
@@ -927,12 +1072,13 @@ fn build() World {
 
     // a training dummy east of the spawn; rogue robots roam the wrecks in the west, a wreck
     // crab under the car and two in the grass east of the pond (the night walk by the pond
-    // stays out of their sight)
+    // stays out of their sight); a collie herds the west grazers
     b.dummy(44, 28);
     for ([_][2]i32{ .{ 20, 24 }, .{ 26, 33 }, .{ 18, 30 }, .{ 29, 24 } }) |r| {
         b.robot(.grazer, r[0], r[1]);
     }
     for ([_][2]i32{ .{ 24, 28 }, .{ 56, 13 }, .{ 56, 17 } }) |r| b.robot(.crab, r[0], r[1]);
+    b.robot(.collie, 22, 25);
 
     // the lantern waits by the spawn, apples under the tree south of it
     b.pickup(37, 30, .lantern);
@@ -1000,6 +1146,8 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
         try std.testing.expect(b.x >= 0 and b.x + @as(f32, @floatFromInt(k.w)) <= map_w);
         const row = b.y + @as(f32, @floatFromInt(k.h));
         try std.testing.expect(row <= map_h);
+        // a house's roof stands on many rows (houses: their own test)
+        if (in_coarse(b)) continue;
         // ramp rows stand lower than the lowest cliff face
         if (k.top < lowest_face) {
             ramp_rows += 1;
@@ -1014,6 +1162,82 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
     var distinct: usize = 1;
     for (1..faces) |i| distinct += @intFromBool(rows[i] != rows[i - 1]);
     try std.testing.expect(distinct <= 4 * overworld.stamps.len);
+}
+
+fn in_coarse(b: art.Sprite) bool {
+    for (overworld.stamps) |p| {
+        if (!p.coarse) continue;
+        const x0 = tile_pos(p.x);
+        const y0 = tile_pos(p.y);
+        const inside_x = b.x >= x0 and b.x < x0 + tile_pos(p.stamp.w);
+        if (inside_x and b.y >= y0 and b.y < y0 + tile_pos(p.stamp.h)) return true;
+    }
+    return false;
+}
+
+// the highest elevation of a stamp's pixels
+fn stamp_top(s: art.Stamp) u32 {
+    var top: u32 = 0;
+    const x0 = @as(u32, s.tx) * tile_px;
+    const y0 = @as(u32, s.ty) * tile_px;
+    for (y0..y0 + @as(u32, s.h) * tile_px) |y| for (x0..x0 + @as(u32, s.w) * tile_px) |x| {
+        top = @max(top, art.elevation(@intCast(x), @intCast(y)));
+    };
+    return top;
+}
+
+test "houses: the door is used from the tile below, no prop inside, blocks under the top" {
+    const t = std.testing;
+    const o = &overworld;
+    var buf: [max_blocks]art.Sprite = undefined;
+    const blocks = terrain_blocks(o, &buf);
+    var placed: usize = 0;
+    inline for (comptime std.meta.declarations(art.houses)) |name| {
+        const house: art.House = @field(art.houses, name);
+        const s = house.stamp;
+        for (o.stamps) |p| if (std.meta.eql(p.stamp, s)) {
+            placed += 1;
+            const door = [2]i32{ p.x + house.door, p.y + s.h - 1 };
+            try t.expect(o.is_solid(door[0], door[1]) and !o.is_solid(door[0], door[1] + 1));
+            var used = false;
+            for (o.thing_pos, o.thing_kind) |pos, k| {
+                used = used or (k == .door and pos[0] == tile_pos(door[0]) and
+                    pos[1] == tile_pos(door[1]));
+            }
+            try t.expect(used);
+            // a standing sprite whose feet are inside would draw over the house (flat ones
+            // lie on the ground seen past it)
+            const x0 = tile_pos(p.x);
+            const x1 = tile_pos(p.x + s.w);
+            const y0 = tile_pos(p.y);
+            const y1 = tile_pos(door[1] + 1);
+            for (o.props) |sp| {
+                const size: art.Size = @bitCast(sp.size);
+                const in_x = sp.x >= x0 and sp.x < x1;
+                const inside = in_x and bottom(sp) > y0 and bottom(sp) <= y1;
+                try t.expect(size.flat or !inside);
+            }
+            const top = stamp_top(s);
+            var highest: u32 = 0;
+            for (blocks) |b| {
+                const k: art.Block = @bitCast(b.cell);
+                const inside = b.x >= x0 and b.x < x1 and b.y >= y0 and b.y < y1;
+                if (inside) highest = @max(highest, k.top);
+            }
+            try t.expect(top > 3 * tile_px and top <= engine.Renderer.max_lift);
+            try t.expect(highest > top / 2 and highest <= top);
+        };
+    }
+    try t.expect(placed > 0);
+}
+
+test "house blocks: rise at most a px a row northward, empty rows stay empty, floored" {
+    var col = [_]u8{ 0, 90, 90, 60, 40, 40, 0 };
+    coarse_profile(&col);
+    try std.testing.expectEqualSlices(u8, &.{ 0, 40, 40, 40, 40, 40, 0 }, &col);
+    var low = [_]u8{ 0, 9, 21, 22, 0 };
+    coarse_profile(&low);
+    try std.testing.expectEqualSlices(u8, &.{ 0, 8, 20, 20, 0 }, &low);
 }
 
 test "puddle spots lie on free road tiles and fill at different wetness" {

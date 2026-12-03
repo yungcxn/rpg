@@ -3,14 +3,16 @@
 # lamp (warm calm, hot before the nip, dark when open). COLLIE=a|b picks a look concept:
 # a, the rough collie: a high head on a long snout, flap ears, a sand ruff, the lamp on its
 # brow; b, the drover rover: a low stalking chassis, a wedge head behind a sand bull bar,
-# antenna ears, a sand saddle, the lamp a beacon on its shoulders. about 24x16, exported in a
-# 48x36 cell (the crouch facing down reaches 5 px under the feet). units are art px, z up,
-# facing -y. export.py builds it, `px raster` puts it.
+# antenna ears, a sand saddle, the lamp a beacon on its shoulders (b is the user's pick,
+# 2026-12-03, and the default). about 24x16, exported in the crab's 64x32 cell, the root 7 px
+# over the bottom (the crouch facing down reaches 5 px under the feet; the whistle's aerial
+# tops out 4 px under the cell's top). units are art px, z up, facing -y. export.py builds
+# it, `px raster` puts it; the sheet: agent/art/collie/sheet.txt.
 
 import math
 import os
 
-LOOK = os.environ.get("COLLIE", "a")
+LOOK = os.environ.get("COLLIE", "b")
 LOOKS = {
     "a": dict(zb=7.0, body=(4.4, 6.0, 2.4), neck=(0.0, -5.0, 1.0, -7.2, 4.0), leg_x=3.1,
               tail=(6.2, 0.8), aerial=(3.2, 3.2, 3.2)),
@@ -20,8 +22,8 @@ LOOKS = {
 L = LOOKS[LOOK]
 ZB = L["zb"]
 
-CELL = (48, 36)
-GROUND = (24.0, 30.0)
+CELL = (64, 32)
+GROUND = (32.0, 25.0)
 # a high view, near the ground's 0.5: from the front and back the long back shows behind
 # the head, so it reads as a four legged runner, not an upright figure
 TILT = 0.42
@@ -63,6 +65,9 @@ LEGS = {
 }
 for leg, (hip, knee, paw) in LEGS.items():
     BONES += [(f"thigh.{leg}", "pivot", hip, knee), (f"shin.{leg}", f"thigh.{leg}", knee, paw)]
+# b's lamp rides this bone (scale flares it) and marks its spot per frame (the lamp light)
+BEACON = (0, -2.6, ZB + L["body"][2] + 1.1)
+BONES.append(("beacon", "pivot", BEACON, add(BEACON, (0, 0, 1))))
 
 BODY = (0, 0.4, ZB + 0.4)
 PARTS = []
@@ -125,7 +130,7 @@ else:
     # the beacon on its shoulders: a dark base, the lamp on it
     part("beacon", "pivot", "cylinder", (0.9, 0.9, 0.5), (0, -2.6, ZB + bz + 0.2), "iron")
     lamp_at, lamp_r = (0, -2.6, ZB + bz + 1.1), (0.95, 0.95, 0.9)
-lamp_bone = "head" if LOOK == "a" else "pivot"
+lamp_bone = "head" if LOOK == "a" else "beacon"
 for lamp in ("lamp", "lamp_hot", "lamp_off", "lamp_snow"):
     part(lamp, lamp_bone, "sphere", lamp_r, lamp_at, lamp)
 # legs: thin coat thighs and shins, sand paws
@@ -148,6 +153,7 @@ WARM, HOT, DARK, SNOW = ([x for x in LAMPS if x != keep] for keep in LAMPS)
 REST = {b: (0, 0, 0) for b, *_ in BONES}
 REST["root"] = ("loc", 0, 0, 0)
 REST["lift"] = ("loc", 0, 0, 0)
+REST["beacon"] = ("scale", 1.0)
 # a's head hangs a little: from the front the snout shows as a wedge down the face
 if LOOK == "a":
     REST["head"] = (18, 0, 0)
@@ -174,7 +180,8 @@ def trot(a, b, bob, swing):
     )
 
 
-TROT, NIP, WHISTLE = 0, 100, 200
+TROT, NIP, WHISTLE, DRIVE, HURT, DEATH = 0, 100, 200, 300, 400, 500
+DEATH_FACING = "right"
 CROUCH = pose(
     lift=("loc", 0, 1.0, -2.0), pivot=(8, 0, 0), neck=(38, 0, 0), head=(-26, 0, 0),
     thigh_fl=(-40, 0, 0), shin_fl=(70, 0, 0), thigh_fr=(-40, 0, 0), shin_fr=(70, 0, 0),
@@ -186,11 +193,11 @@ SHIVER.update(lift=("loc", 0, 1.3, -2.1), tail1=(-55, 0, 8), tail2=(-20, 0, -10)
 
 ACTIONS = {
     "trot": [
-        (TROT, trot(30, -30, 0.0, 4)),
-        (TROT + 6, trot(0, 0, 0.7, 0)),
-        (TROT + 12, trot(-30, 30, 0.0, -4)),
-        (TROT + 18, trot(0, 0, 0.7, 0)),
-        (TROT + 24, trot(30, -30, 0.0, 4)),
+        (TROT, trot(30, -30, 0.0, 3)),
+        (TROT + 6, trot(0, 0, 0.7, 3)),
+        (TROT + 12, trot(-30, 30, 0.0, -3)),
+        (TROT + 18, trot(0, 0, 0.7, -3)),
+        (TROT + 24, trot(30, -30, 0.0, 3)),
     ],
     # the nip: the herding crouch (the body drops 2 px, flat, head low and forward, the
     # aerial laid back), a shiver, the dart (stretched, the bar forward), the recover
@@ -221,12 +228,72 @@ ACTIONS = {
     ],
 }
 
+# the drive (roll only): the wind up braced low and coiled, the weight back on folded hind
+# legs, the front legs planted ahead, the head level on the target, the aerial raised taut;
+# then the gallop, stretched (legs flung out fore and aft, the aerial streaming flat) and
+# gathered (all four under the body). the snow lamp flares bigger: at the lamp's 2 px the
+# warm and snow ramps both render snow, the size is the tell on the sprite
+FLARE = ("scale", 1.5)
+ACTIONS["drive"] = [
+    (DRIVE, pose(beacon=FLARE, lift=("loc", 0, 1.4, -1.6), pivot=(-10, 0, 0),
+                 neck=(-6, 0, 0), head=(4, 0, 0), thigh_fl=(-48, 0, 0), shin_fl=(-12, 0, 0),
+                 thigh_fr=(-42, 0, 0), shin_fr=(-8, 0, 0), thigh_bl=(-55, 0, 0),
+                 shin_bl=(85, 0, 0), thigh_br=(-55, 0, 0), shin_br=(85, 0, 0),
+                 tail1=(-12, 0, 0), tail2=(-6, 0, 0), tail3=(-4, 0, 0))),
+    (DRIVE + 10, pose(beacon=FLARE, lift=("loc", 0, -1.0, 0.6), pivot=(4, 0, 0),
+                      neck=(10, 0, 0), head=(-8, 0, 0), thigh_fl=(-80, 0, 0), shin_fl=(-10, 0, 0),
+                      thigh_fr=(-66, 0, 0), thigh_bl=(75, 0, 0), shin_bl=(10, 0, 0),
+                      thigh_br=(62, 0, 0), shin_br=(15, 0, 0), tail1=(-82, 0, 0),
+                      tail2=(-4, 0, 0), tail3=(-4, 0, 0))),
+    (DRIVE + 20, pose(beacon=FLARE, lift=("loc", 0, 0.4, 1.2), pivot=(-8, 0, 0),
+                      neck=(-6, 0, 0), head=(-4, 0, 0), thigh_fl=(55, 0, 0), shin_fl=(80, 0, 0),
+                      thigh_fr=(45, 0, 0), shin_fr=(70, 0, 0), thigh_bl=(-65, 0, 0),
+                      shin_bl=(70, 0, 0), thigh_br=(-55, 0, 0), shin_br=(60, 0, 0),
+                      tail1=(-30, 0, 0), tail2=(-12, 0, 0), tail3=(-8, 0, 0))),
+]
+# hurt: the hit knocks it back onto its haunches, the head thrown up, the front legs off
+# the ground, the aerial whipped into an s; dazed (open): sagging and leaning, the head
+# low, the legs splayed, the aerial drooped back
+ACTIONS["hurt"] = [
+    (HURT, pose(lift=("loc", 0, 2.0, -0.6), pivot=(-16, 0, 0), neck=(-10, 0, 0),
+                head=(-40, 0, 0), thigh_fl=(-80, 0, 0), shin_fl=(-10, 0, 0),
+                thigh_fr=(-70, 0, 0), shin_fr=(10, 0, 0), thigh_bl=(-35, 0, 0),
+                shin_bl=(60, 0, 0), thigh_br=(-30, 0, 0), shin_br=(55, 0, 0),
+                tail1=(50, 0, 25), tail2=(-45, 0, -35), tail3=(-40, 0, -30))),
+    (HURT + 10, pose(lift=("loc", 0, 0.2, -1.4), pivot=(6, 0, -8), neck=(40, 0, 0),
+                     head=(-10, 0, 0), thigh_fl=(0, 0, 15), thigh_fr=(0, 0, -15),
+                     thigh_bl=(-20, 0, 10), shin_bl=(20, 0, 0), thigh_br=(-20, 0, -10),
+                     shin_br=(20, 0, 0), tail1=(-60, 0, 15), tail2=(-50, 0, 10),
+                     tail3=(-40, 0, 5))),
+]
+# death: the legs buckle and it slumps, tips over onto its side, lies flat, the aerial
+# falling with it onto the ground
+ACTIONS["death"] = [
+    (DEATH, pose(lift=("loc", 0, 0.4, -2.0), pivot=(10, 0, -10), neck=(45, 0, 0),
+                 head=(-5, 0, 0), thigh_fl=(-35, 0, 0), shin_fl=(75, 0, 0),
+                 thigh_fr=(-35, 0, 0), shin_fr=(75, 0, 0), thigh_bl=(-40, 0, 0),
+                 shin_bl=(60, 0, 0), thigh_br=(-40, 0, 0), shin_br=(60, 0, 0),
+                 tail1=(-40, 0, 20), tail2=(-30, 0, 15))),
+    (DEATH + 10, pose(lift=("loc", 0, 0.4, -2.2), pivot=(6, 0, -50), neck=(30, 0, 0),
+                      thigh_fl=(-20, 0, 0), shin_fl=(40, 0, 0), thigh_fr=(-20, 0, 0),
+                      shin_fr=(40, 0, 0), thigh_bl=(-25, 0, 0), shin_bl=(30, 0, 0),
+                      thigh_br=(-25, 0, 0), shin_br=(30, 0, 0), tail1=(-50, 0, 10),
+                      tail2=(-30, 0, 0))),
+    (DEATH + 20, pose(lift=("loc", 0, 0.4, -1.2), pivot=(0, 0, -72), neck=(30, 0, 0),
+                      thigh_fl=(-55, 0, 0), shin_fl=(-10, 0, 0), thigh_fr=(-38, 0, 0),
+                      thigh_bl=(50, 0, 0), shin_bl=(10, 0, 0), thigh_br=(38, 0, 0),
+                      tail1=(-75, 0, 0))),
+]
+
 SHOTS = []
 for f in ("down", "up", "right"):
-    SHOTS.append((f"collie_trot_{f}", "trot", f, [TROT + 6 * i for i in range(4)], WARM))
-    SHOTS.append((f"collie_nip_{f}", "nip", f, [NIP, NIP + 10, NIP + 20, NIP + 30],
-                  [HOT, HOT, HOT, WARM]))
-SHOTS.append(("collie_whistle_right", "whistle", "right",
-              [WHISTLE, WHISTLE + 10, WHISTLE + 10, WHISTLE + 10, WHISTLE + 10, WHISTLE],
-              [WARM, WARM, DARK, WARM, DARK, WARM]))
-MARKS = {"lamp": "head"}
+    SHOTS += [
+        (f"collie_trot_{f}", "trot", f, [TROT + 6 * i for i in range(4)], WARM),
+        (f"collie_crouch_{f}", "nip", f, [NIP, NIP + 10], HOT),
+        (f"collie_nip_{f}", "nip", f, [NIP + 20, NIP + 30], [HOT, WARM]),
+        (f"collie_drive_{f}", "drive", f, [DRIVE, DRIVE + 10, DRIVE + 20], SNOW),
+        (f"collie_hurt_{f}", "hurt", f, [HURT, HURT + 10], [WARM, DARK]),
+        (f"collie_whistle_{f}", "whistle", f, [WHISTLE, WHISTLE + 10], [WARM, DARK]),
+    ]
+SHOTS.append(("collie_death", "death", DEATH_FACING, [DEATH, DEATH + 10, DEATH + 20], DARK))
+MARKS = {"lamp": "head" if LOOK == "a" else "beacon"}

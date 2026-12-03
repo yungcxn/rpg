@@ -288,7 +288,11 @@ const robot_home = [2]f32{ 40 * 16, 30 * 16 };
 const RobotEvent = enum { none, hit, parried, landed };
 const robot_busy_max = 400;
 // the states each kind reaches: another count means the logic or the abstraction changed
-const robot_states = std.EnumArray(robots.Kind, usize).init(.{ .grazer = 696, .crab = 2759 });
+const robot_states = std.EnumArray(robots.Kind, usize).init(.{
+    .grazer = 696,
+    .crab = 2759,
+    .collie = 1039,
+});
 // the grazer with the rest and hp counted (as the main walk was before the pins, 2026-12-03)
 const grazer_exact_states = 73962;
 // a hitter stands this far in front of the robot's middle, or behind it
@@ -454,8 +458,10 @@ fn checkRobotStep(
         return robotFail("a gap without a first snap", a, band, ev, b);
     if (b.state == .again and a.state != .again and !(a.state == .gap and a.timer <= 1))
         return robotFail("a second snap without its whole gap", a, band, ev, b);
-    // a roll only attack comes only out of a whole guard
-    if (b.state == .windup and a.state != .windup and !at.parry and
+    // a guard's roll only attack comes only out of a whole guard (the row's own are told by
+    // their length, robots.creature checks it)
+    const guards = b.pick >= c.attacks.len;
+    if (b.state == .windup and a.state != .windup and !at.parry and guards and
         !(a.state == .guard and a.timer <= 1))
         return robotFail("a roll only attack without its guard", a, band, ev, b);
     // after an attack the robot stands open to a counter (recover, open, on its back, stagger;

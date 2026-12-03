@@ -2,6 +2,11 @@ ask: what waits on the user, asked in one batch at session start (playbooks/next
 taste = the user looks or plays and judges; q = a decision. The verdict goes to taste.txt
 (taste) or kb/design.txt (q), then the line goes.
 
+- taste the collie in game (lane collie): ~/Documents/rpg-review/2026-12-03-collie, steps 1-7
+  its moves at 1x per facing (trot, whistle, nip, drive, hit, dazed, death), 8 the herd at
+  the west wrecks (left today, right led by the collie; a debug view tab). Do the moves
+  keep look B and read at 1x; does the herd fight read (one at a time, the blink)? Also
+  play: zig build run, walk west to the car.
 - taste the pad (lane pad, kb/design.txt pad has the layout and why): plug in the ps4/5
   pad, zig build run; walk, tap circle (roll on release), hold it (run after 1/3 s), R1
   R2 L1 L2, triangle (wolf), options (the menu shows the pad's buttons), share (bag),
@@ -40,7 +45,3 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   ground for a day (the burner), creatures eat each other while you are away. (agent:
   buzzard, baler, condenser, shrike, stag join; buzzard and stag as looks first; yes to
   all three rules)
-- taste crab sounds (review 2026-12-03-crabsound, 4 steps, today | new): 1 the approach
-  (leg skitter), 2 the clamp (two clacks, the second higher), 3 the shell (clink, the
-  spin's whirr in place of the whine), 4 the death (the hubcap pops and rings out). Left
-  or right per step; the clips: zig build listen writes crab_<move>_<side>.wav

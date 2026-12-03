@@ -176,3 +176,17 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   (180 to 45), from behind two arcs over the shoulders (the head hides the top: slash 40 to
   -50, contact -40 to -125). art.sword blocks: sweep 36,35 and 51,35, stab 66,35; the
   saber's sweep and the others' stab point at their swing / thrust blocks (never shown).
+- houses as terrain (lane house 2, 2026-12-03): a render becomes a stamp with px rasterize
+  ... relief (export.py writes ground gx gy tilt; per px height (gy - sy + k d) / (1 + k^2)
+  from the nearest sample, the normal in the view's frame: a roof facing the camera is
+  flat, walls tilt down by half (relief_tilt 0.5), height 3 in normals.png). The CELL is
+  the stamp (b 112x128, c 160x112), its last row the front wall's ground line. Per px
+  column a roof gives a block per feet row (b 1889, c 2904 of max_blocks 1024):
+  Placed.coarse groups 4 columns at their max (b 295, c 74 with 8 the same look). The
+  house shaded itself at noon anyway (dormer faces and roof patches dark, gone with fx
+  shadows off and with no house blocks; step 8 did not help): the sun is north at noon, so
+  every block north of a roof px higher than it by over 2 px a row shades it. Fix in
+  world.coarse_profile: heights rise at most 1 px a row northward, then floor to 4.
+  Thatch: the roof faces the raster's light (level = base + 0.44 on a 42 degree hip), so
+  a darker straw needs a base near 0.1-0.2, and then the flutes vanish (flat rust): the
+  user's tall grass strokes as a tex give the straw back.

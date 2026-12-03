@@ -215,6 +215,62 @@ pub const props = struct {
     pub const sunflower = swaying(glowing(anim(0, 11, 3, 30, false)));
 };
 
+// flora from the user's pieces (agent/art/flora: recipe.txt, sheet.txt): their tree recombined
+// and in whole ramp swaps, flower patches from their heads, tall plants from their tall grass
+// mark that you walk through (flora.zig)
+pub const flora = struct {
+    pub const Ramp = enum { autumn, gold, blossom, dark };
+    // the user's 2x4 tree with its crown in another ramp
+    pub const trees = std.enums.EnumArray(Ramp, u32).init(.{
+        .autumn = swaying(cell(40, 54)),
+        .gold = swaying(cell(42, 54)),
+        .blossom = swaying(cell(44, 54)),
+        .dark = swaying(cell(46, 54)),
+    });
+    // their crown on the root flare (2x3), the same in gold; a tall one (2x5); a broad oak:
+    // two trunks grown into one under three crowns (3x5)
+    pub const short = swaying(cell(48, 54));
+    pub const short_gold = swaying(cell(50, 54));
+    pub const tall = swaying(cell(52, 54));
+    pub const broad = swaying(cell(54, 54));
+
+    pub const Mix = enum { meadow, poppy, buttercup, lavender };
+    // per mix four patches lying flat, 2 tiles high: 4, 4, 3 and 2 wide
+    pub const patch_w = [4]u8{ 4, 4, 3, 2 };
+    pub fn patch(m: Mix, i: usize) u32 {
+        const at = [4][2]u8{ .{ 35, 46 }, .{ 48, 46 }, .{ 61, 46 }, .{ 35, 48 } };
+        const off = [4]u8{ 0, 4, 8, 11 };
+        const base = at[@backingInt(m)];
+        return swaying(cell(base[0] + off[i], base[1]));
+    }
+
+    pub const Plant = enum(u8) { none, wheat, reeds, foxglove };
+    // a tall plant, 1x2 on its tile: standing variants, parted (someone in it), leaning
+    // right (someone beside it; flipped for the left), the leg overlay's two step frames
+    pub const Tall = struct { stand: []const u32, parted: u32, lean: u32, front: [2]u32 };
+    pub const tall_plants = std.enums.EnumArray(Plant, Tall).init(.{
+        .none = undefined,
+        .wheat = plant(48, 3, 35),
+        .reeds = plant(53, 2, 37),
+        .foxglove = plant(57, 2, 39),
+    });
+    fn plant(comptime tx: u8, comptime n: u8, comptime front_tx: u8) Tall {
+        const stand = comptime blk: {
+            var s: [n]u32 = undefined;
+            for (&s, 0..) |*c, i| c.* = swaying(cell(tx + i, 48));
+            break :blk s;
+        };
+        return .{
+            .stand = &stand,
+            .parted = swaying(cell(tx + n, 48)),
+            .lean = swaying(cell(tx + n + 1, 48)),
+            .front = .{ swaying(cell(front_tx, 50)), swaying(cell(front_tx + 1, 50)) },
+        };
+    }
+    // every tall plant cell lies in this sheet rect (tx0, ty0, tx1, ty1 inclusive)
+    pub const tall_rect = [4]u8{ 48, 48, 60, 48 };
+};
+
 pub const Dir = enum(u2) { down, up, right, left };
 
 // a run of animation frames, one tile apart along x (or y)
@@ -581,8 +637,18 @@ pub const objects = struct {
     pub const bridge = [3]u32{ cell(3, 56), cell(4, 56), cell(5, 56) };
     pub const well = cell(4, 57);
     pub const dish = glowing(cell(6, 57));
-    // 5x4, drawn by `px shape agent/art/house.txt`
-    pub const house = glowing(cell(0, 59));
+};
+
+// houses rendered whole by agent/blender/house.py (px rasterize ... relief: their elevation
+// and normals come from the render), placed as stamps; door: the door's column in the
+// bottom row
+pub const House = struct { stamp: Stamp, door: u8 };
+pub const houses = struct {
+    // the slate cottage over fieldstone, the user's cliff px on its stones and chimneys
+    pub const b: House = .{ .stamp = .{ .tx = 62, .ty = 54, .w = 7, .h = 8 }, .door = 3 };
+    // the farmhouse of old world parts: corrugated sheets, a solar panel, a stovepipe, a
+    // woodshed
+    pub const c: House = .{ .stamp = .{ .tx = 69, .ty = 55, .w = 10, .h = 7 }, .door = 3 };
 };
 
 // a sword in a swing, 3x3 overlays centered on the player sprite (it sits at 1,0.5 tiles):
@@ -733,6 +799,27 @@ pub const crab = struct {
         }
         return out;
     }
+};
+// the collie (agent/blender/collie.py look b, agent/art/collie/sheet.txt): 4x2 tile cells as
+// the crab's, its lamp glowing; facings down, up, right (left mirrors right). per facing: trot
+// 4, the herding crouch 2 (the nip's tell, its shiver), the nip 2 (dart, recover), the drive 3
+// (its roll only wind up, two gallop frames), hurt 2 (hit, dazed), the whistle 2 (lamp on,
+// off: the alert and the call's blinks); facing free: the death 3
+pub const collie = struct {
+    pub const w = crab.w;
+    pub const feet_up = 7;
+    pub const trot = strips(.{ .{ 8, 22 }, .{ 68, 22 }, .{ 32, 24 } }, 4);
+    pub const crouch = strips(.{ .{ 24, 22 }, .{ 96, 22 }, .{ 48, 24 } }, 2);
+    pub const nip = strips(.{ .{ 32, 22 }, .{ 8, 24 }, .{ 56, 24 } }, 2);
+    pub const drive = strips(.{ .{ 40, 22 }, .{ 84, 22 }, .{ 64, 24 } }, 3);
+    pub const hurt = strips(.{ .{ 52, 22 }, .{ 16, 24 }, .{ 76, 24 } }, 2);
+    pub const whistle = strips(.{ .{ 60, 22 }, .{ 24, 24 }, .{ 84, 24 } }, 2);
+    pub const death = crab.one(92, 24, 3);
+    pub const Nip = enum(u8) { dart, recover };
+    pub const Drive = enum(u8) { wind, gallop };
+    pub const Hurt = enum(u8) { hit, dazed };
+    pub const Whistle = enum(u8) { lit, dark };
+    const strips = crab.strips;
 };
 // robot innards flying off a hit: a glossy oil drop, a piece of blue shell
 pub const oil = cell(14, 42);

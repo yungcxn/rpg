@@ -171,6 +171,11 @@ pub const materials = [_]Material{
     // the fan collar's inside around the head (the user: the inside of the upper collar in
     // another color; picked red over pink and purple): red over wine
     .{ .name = "vampire_collar_red", .ramp = &.{ 1, 2, 4, 4 }, .base = 0.5 },
+    // a's thatch reworked (the user: plain a read as an orange mass with rays): calmer and
+    // darker straws, no sand (house.py THATCH)
+    .{ .name = "thatch_rust", .ramp = &.{ 2, 5, 7 }, .base = 0.2, .seam = true },
+    .{ .name = "thatch_old", .ramp = &.{ 2, 5, 5, 7 }, .base = 0.15, .seam = true },
+    .{ .name = "thatch_dark", .ramp = &.{ 1, 2, 5 }, .base = 0.35, .seam = true },
 };
 
 pub fn material_index(name: []const u8) ?u8 {
@@ -193,6 +198,8 @@ pub const Mark = struct { key: []const u8, x: f32, y: f32, ang: f32 };
 pub const Shot = struct {
     w: usize,
     h: usize,
+    // the export's ground point in the cell and its tilt (`ground` line), for `Relief`
+    ground: ?[3]f32 = null,
     // per frame: its triangles and marks
     tris: [][]Tri,
     marks: [][]Mark,
@@ -206,6 +213,7 @@ fn floats(it: *std.mem.TokenIterator(u8, .scalar), out: []f32) !void {
 pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
     var w: usize = 16;
     var h: usize = 32;
+    var ground: ?[3]f32 = null;
     var tris: std.ArrayList([]Tri) = .empty;
     var marks: std.ArrayList([]Mark) = .empty;
     var cur_tris: std.ArrayList(Tri) = .empty;
@@ -218,6 +226,10 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
         if (std.mem.eql(u8, kind, "cell")) {
             w = try std.fmt.parseInt(usize, it.next() orelse "", 10);
             h = try std.fmt.parseInt(usize, it.next() orelse "", 10);
+        } else if (std.mem.eql(u8, kind, "ground")) {
+            var g: [3]f32 = undefined;
+            try floats(&it, &g);
+            ground = g;
         } else if (std.mem.eql(u8, kind, "frame")) {
             if (in_shot) {
                 try tris.append(gpa, try cur_tris.toOwnedSlice(gpa));
@@ -248,7 +260,7 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
         try marks.append(gpa, try cur_marks.toOwnedSlice(gpa));
     }
     if (tris.items.len == 0) return error.NoSuchShot;
-    return .{ .w = w, .h = h, .tris = tris.items, .marks = marks.items };
+    return .{ .w = w, .h = h, .ground = ground, .tris = tris.items, .marks = marks.items };
 }
 
 const Samples = struct {
@@ -309,13 +321,16 @@ fn fill(s: *Samples, t: Tri) void {
     };
 }
 
-// one art pixel after resolving its samples; tint: the recoloring material it shows
+// one art pixel after resolving its samples; tint: the recoloring material it shows; sy:
+// the screen row of its nearest sample, n: its unit normal (x right, y away, z up)
 const Pixel = struct {
     mat: u8 = none,
     part: u16 = 0,
     depth: f32 = 0,
     level: f32 = 0,
     tint: u8 = none,
+    sy: f32 = 0,
+    n: [3]f32 = .{ 0, 0, 0 },
 };
 
 fn resolve(s: *const Samples, x: usize, y: usize) Pixel {
@@ -352,9 +367,11 @@ fn resolve(s: *const Samples, x: usize, y: usize) Pixel {
         if (s.depth[at] > out.depth) {
             out.depth = s.depth[at];
             out.part = s.part[at];
+            out.sy = (@as(f32, @floatFromInt(y * ss + j)) + 0.5) / ss;
         }
     };
     const len = @sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+    if (len > 0) out.n = .{ n[0] / len, n[1] / len, n[2] / len };
     const ll = @sqrt(light[0] * light[0] + light[1] * light[1] + light[2] * light[2]);
     const lit = n[0] * light[0] + n[1] * light[1] + n[2] * light[2];
     const b = if (len > 0) lit / (len * ll) else 0;
@@ -386,7 +403,18 @@ pub const Options = struct {
     lines: bool = true,
     pad: usize = 0,
     tex: []const Texture = &.{},
+    // filled per px like the output (needs the shot's ground): terrain stamps (a house)
+    relief: ?[]Relief = null,
 };
+
+// a figure px as terrain: art px above its ground point (0 for clear and ground px) and
+// its normal in the sprite's frame (x right, y down, z toward the viewer); outline px take
+// a neighbour's
+pub const Relief = struct { drawn: bool = false, lift: u8 = 0, normal: [3]f32 = .{ 0, 0, 1 } };
+const max_lift = 127;
+// the render bakes its light: normals tilt half as far, so the sun leaves slates facing
+// the view flat (a full tilt darkened them in patches at noon); walls and sides still turn
+const relief_tilt = 0.5;
 
 // renders every frame of a shot side by side into `out` ((w + 2 pad) * frames x h palette
 // indices)
@@ -443,8 +471,59 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, opt: Options) ![]u8 {
         }
         outline(color, w, h);
         for (0..h) |y| @memcpy(out[y * w * nf + f * w ..][0..w], color[y * w ..][0..w]);
+        if (opt.relief) |r| {
+            const g = shot.ground orelse return error.NoGround;
+            relief(pix, color, w, h, g, r[f * w ..], w * nf);
+        }
     }
     return out;
+}
+
+// with tilt k a point at x, y (away), z (up) shows at screen row gy - z - y k with depth
+// z k - y, so its height is (gy - sy + k d) / (1 + k^2); a normal turns into the view's
+// frame: down is minus the screen's up (0, k, 1), toward the viewer is (0, -1, k)
+fn relief(
+    pix: []const Pixel,
+    color: []const u8,
+    w: usize,
+    h: usize,
+    g: [3]f32,
+    out: []Relief,
+    stride: usize,
+) void {
+    const k = g[2];
+    const norm = @sqrt(1 + k * k);
+    const near = [_][2]isize{ .{ 0, 1 }, .{ 0, -1 }, .{ -1, 0 }, .{ 1, 0 } };
+    for (0..h) |y| for (0..w) |x| {
+        const i = y * w + x;
+        var p = pix[i];
+        if (color[i] != 0 and p.mat == none) for (near) |o| {
+            const nx = @as(isize, @intCast(x)) + o[0];
+            const ny = @as(isize, @intCast(y)) + o[1];
+            if (nx < 0 or ny < 0 or nx >= w or ny >= h) continue;
+            const q = pix[@as(usize, @intCast(ny)) * w + @as(usize, @intCast(nx))];
+            if (q.mat == none) continue;
+            p = q;
+            break;
+        };
+        if (color[i] == 0 or p.mat == none) {
+            out[y * stride + x] = .{};
+            continue;
+        }
+        const z = (g[1] - p.sy + k * p.depth) / (1 + k * k);
+        const n = p.n;
+        const v = [3]f32{
+            n[0] * relief_tilt,
+            -(k * n[1] + n[2]) / norm * relief_tilt,
+            (k * n[2] - n[1]) / norm,
+        };
+        const len = @sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+        out[y * stride + x] = .{
+            .drawn = true,
+            .lift = @intFromFloat(std.math.clamp(@round(z), 0, max_lift)),
+            .normal = .{ v[0] / len, v[1] / len, v[2] / len },
+        };
+    };
 }
 
 // the farther of two neighbours gets a line: ink where materials meet with a gap (the
@@ -709,6 +788,35 @@ test "the vampire's materials come after the older ones, dark ramps on the palet
     try t.expect(is_inked(material_index("vampire_hair_dim").?, material_index("vampire_coat").?));
     const red = material_index("vampire_collar_red").?;
     try t.expect(is_inked(material_index("vampire_skin").?, red));
+}
+
+test "relief: a front wall rises a px a row from its ground line and faces down" {
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const stone = material_index("stone").?;
+    // the wall at y 0 from z 0 to 6 over x 1..5, ground row 8, tilt 1: depth = z
+    const n: [3]f32 = .{ 0, -1, 0 };
+    const v = [4]Vertex{
+        .{ .x = 1, .y = 8, .d = 0, .n = n }, .{ .x = 5, .y = 8, .d = 0, .n = n },
+        .{ .x = 5, .y = 2, .d = 6, .n = n }, .{ .x = 1, .y = 2, .d = 6, .n = n },
+    };
+    var tris = [_]Tri{
+        .{ .part = 0, .mat = stone, .v = .{ v[0], v[1], v[2] } },
+        .{ .part = 0, .mat = stone, .v = .{ v[0], v[2], v[3] } },
+    };
+    var frames = [_][]Tri{&tris};
+    var marks = [_][]Mark{&.{}};
+    const g: [3]f32 = .{ 0, 8, 1 };
+    const shot: Shot = .{ .w = 6, .h = 8, .ground = g, .tris = &frames, .marks = &marks };
+    const r = try gpa.alloc(Relief, 6 * 8);
+    _ = try render(gpa, shot, .{ .relief = r });
+    for (2..8) |y| try t.expectEqual(@as(u8, @intCast(8 - y)), r[y * 6 + 3].lift);
+    try t.expect(r[4 * 6 + 3].normal[1] > 0.4 and r[4 * 6 + 3].normal[2] > 0.8);
+    // the outline px above the wall takes the top row's, clear px stay ground
+    try t.expectEqual(r[2 * 6 + 3].lift, r[1 * 6 + 3].lift);
+    try t.expectEqual(@as(u8, 0), r[0 * 6 + 3].lift);
 }
 
 test "a band holds from the previous frame near a step, moves past it" {

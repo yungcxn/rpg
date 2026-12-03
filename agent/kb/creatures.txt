@@ -160,3 +160,45 @@ creatures-a; specs kb/enemy-concepts.txt 3.4, 3.5):
   dog; the aerial's sideways swing (rz) shows as a slash across the back from behind: 4 deg.
 - the banger's 22.5 degree turn steps read as a turn at 1x; the lying bottle (a) and the
   upright one (b) differ most from the side; facing down the bell's ink mouth is the read.
+
+collie and the herd in game (lane collie 2026-12-03, kb/enemy-concepts.txt 3.5): robots.creatures
+.collie over the grazer: hp 6, poise 3, size 32, run 1.2 (Creature.run, the chase speed, 0.7
+for the rest), senses 88 / 160, death 30, leads. Nip (reach 46, wind up 18, lock 10, dart 6
+at 4 px a tick = 24 px, recover 20, harm 1, parryable), drive (reach 66, 24 / 16, 20 at 2.6,
+recover 30, harm 2, roll only; robots.creature now checks a roll only attack outside a guard
+is told 20+ ticks). The push: Game.hurt knocks the player away from the robot's middle, so a
+collie hitting from its spot pushes toward the herd (the game's knock, not the spec's 24 px).
+Herd step (robots.zig, per robot lead / call / scatter): a grazer joins the nearest leader
+whose home is within 160 px of its own (Robots.init); a member wanders around its living
+leader (patrol radius 36 around the leader's middle), never spots by itself and attacks only
+on its call. The leader whistles (its alert, 24 ticks, the call blinking the member's hot
+lamp twice) the member nearest the player within that member's spot: on spotting, after each
+of its own recovers, and in its chase once the herd was idle 90 ticks (the chase timer). A
+member is busy from its call through its recover; one machine of a herd attacks at a time.
+The leader circles the player at 40 px toward its spot (the player between it and the herd's
+middle), attacks only placed (10 px) with the herd idle, or walled off from its spot (its
+circle step moved nothing). A member hit wakes a calm leader; a downed leader's herd runs 180
+ticks from it, then each grazer goes alone (spots, attacks) until the leader resets at home.
+Explorer: the lone collie 1039 states (the herd branch needs members, the robots.zig tests
+cover it: one at a time, calls only, placed strikes, scatter). Placed in world.zig at
+(22,25) with the four west grazers (all within 160 px).
+Skipped (spec): the night bedding (lamp open at the edge), the drive's curve (a straight run
+locked at 16 ticks), the bull's stampede, sounds (the whistle returns the alert beep).
+
+collie moves (lane collie 2026-12-03, agent/blender/collie.py look b, agent/art/collie/
+sheet.txt): cell 64x32, root at 32,25; extremes in the cell: the down crouch's paws at y 30,
+the down whistle's aerial top at y 4, the side views x 13..47; nothing near an edge.
+- per facing: trot 4, crouch 2 (the nip's tell, shiver), nip 2 (dart, recover), drive 3
+  (wind up, gallop stretched, gathered), hurt 2 (hit, dazed), whistle 2 (lamp warm, off);
+  death 3 facing free (rendered facing right). 48 cells, rows 22..25 x 8..103.
+- the beacon lamp is 2 px: the warm ramp (7 9 15) renders it all snow like lamp_snow, so
+  the drive tells by size (the beacon bone scaled 1.5: 8-11 snow px against the trot's 4-6);
+  facing down the head hides half of it. The hot lamp reads orange.
+- from the front and back the moves differ mostly by height and the aerial: crouch and
+  dart low and round, wind up mid with a short raised rod, whistle tall with the rod
+  straight up. From the side every pose reads at 1x on grass.
+- a centered aerial facing up shades as a pillow (grade 80 on the trot's bob frames): a
+  sway that lags a quarter step (3, 3, -3, -3 deg) keeps it off center, 100.
+- on its side (pivot rz) the legs hide behind the belly at 90 deg; 72 deg reads flatter
+  with a paw showing. The hit needs the front legs flung out level and the head thrown
+  back, else it reads as the whistle's sitting pose.
