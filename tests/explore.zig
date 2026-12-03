@@ -292,6 +292,7 @@ const robot_states = std.EnumArray(robots.Kind, usize).init(.{
     .grazer = 696,
     .crab = 2759,
     .collie = 1039,
+    .banger = 5459,
 });
 // the grazer with the rest and hp counted (as the main walk was before the pins, 2026-12-03)
 const grazer_exact_states = 73962;
@@ -422,6 +423,7 @@ fn robotFail(
 fn longest(c: *const robots.Creature) u16 {
     var m: u16 = @max(robots.open_ticks, c.flip, c.death);
     if (c.guard) |g| m = @max(m, g.ticks);
+    if (c.blast) |b| m = @max(m, b.wait + b.jitter, b.hiss, b.active, b.vent, b.turn);
     for (0..c.attacks.len + @intFromBool(c.guard != null)) |k| {
         const a = c.attack(@intCast(k));
         m = @max(m, a.windup, a.active, a.gap, a.again, a.recover);
@@ -485,15 +487,29 @@ fn checkRobotStep(
     if (b.state == .flipped and a.state != .flipped and
         !(ev == .hit and b.poise == c.poise and b.rest == 0))
         return robotFail("on its back without a break", a, band, ev, b);
+    // a blast kind: the hiss only out of a whole wait braced, the bang only out of a whole hiss
+    // (roll only, never cut short), then it vents (its opening) unless a hit knocks it off its
+    // brace; the turn only after a whole vent
+    if (b.state == .hiss and a.state != .hiss and !(a.state == .brace and a.timer <= 1))
+        return robotFail("a hiss before its wait ran out", a, band, ev, b);
+    if (b.state == .bang and a.state != .bang and !(a.state == .hiss and a.timer <= 1))
+        return robotFail("a bang without its whole hiss", a, band, ev, b);
+    const off_brace = b.state == .flipped or b.state == .stagger or b.state == .down;
+    if (a.state == .bang and b.state != .bang and b.state != .vent and !off_brace)
+        return robotFail("a bang not followed by its vent", a, band, ev, b);
+    if (b.state == .turn and a.state != .turn and !(a.state == .vent and a.timer <= 1))
+        return robotFail("a turn without its whole vent", a, band, ev, b);
 }
 
-// with the player past give up, every robot calms down (patrol, or down for good) and its
-// bar is whole again. Pinned, a bar waits its slowest refill: a shorter count calms no later
+// with the player past give up, every robot calms down (patrol, a blast kind braced, or down
+// for good) and its bar is whole again. Pinned, a bar waits its slowest refill: a shorter
+// count calms no later
 fn checkRobotCalms(c: *const robots.Creature, r: robots.Robots) Fail!void {
     const away = bands(c).away;
+    const rest: robots.State = if (c.blast != null) .brace else .patrol;
     var n = r;
     for (0..robot_busy_max) |_| {
-        const calm = n.state[0] == .patrol or n.state[0] == .down;
+        const calm = n.state[0] == rest or n.state[0] == .down;
         if (calm and n.poise[0] == c.poise) return;
         n = robotStep(n, away, .none, .{});
     }
@@ -535,6 +551,10 @@ fn reachable(c: *const robots.Creature) std.EnumSet(robots.State) {
     }
     if (c.guard == null) s.remove(.guard);
     if (c.flip == 0) s.remove(.flipped);
+    // a blast kind never spots: it walks back to its spot and braces
+    if (c.blast == null) {
+        for ([_]robots.State{ .brace, .hiss, .bang, .vent, .turn }) |b| s.remove(b);
+    } else s.remove(.alert);
     return s;
 }
 

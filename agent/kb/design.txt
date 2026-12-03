@@ -379,3 +379,9 @@ werewolf mode (the user, 2026-11-29):
   next punish (it turtles when worn: let the bar refill or hit it from behind). Looks
   picked 2026-12-03: collie B (drover rover), banger B (the upright bottle); the user:
   "we can even get more creative here with more mobs" (a concept round follows)
+- m6 ground round 2 (the user 2026-12-03 after rejecting round 1, "the other road review
+  looks fucked"; on the agent's proposal: "what you recommended is nice"): today's ground
+  stays the base; only what was asked: the road wider (3-4 tiles) from the user's own sand
+  path pixels (their edge, a worn middle, a few width changes), the user's tall grass hatch
+  kept, in clusters of varied size and density (less chunky); no asphalt, no new colors, no
+  noise shader, no speckle. Why: round 1 replaced the user's pixels (judge rule 8 now).

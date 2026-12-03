@@ -1079,6 +1079,9 @@ fn build() World {
     }
     for ([_][2]i32{ .{ 24, 28 }, .{ 56, 13 }, .{ 56, 17 } }) |r| b.robot(.crab, r[0], r[1]);
     b.robot(.collie, 22, 25);
+    // a banger braced in the open meadow in the far east, south of the farmhouse c (out of
+    // earshot of the listen spots)
+    b.robot(.banger, 86, 30);
 
     // the lantern waits by the spawn, apples under the tree south of it
     b.pickup(37, 30, .lantern);

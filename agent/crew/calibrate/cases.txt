@@ -674,3 +674,15 @@ answer left
 taste 2026-12-03 no ground
 said the other road review looks fucked
 from 2026-12-03-ground
+
+case banger-game held
+q the user picked banger look B on the concept page; does the game's banger keep B (the upright gas bottle, the brass bell horn, the snow lamp) and read as well at 1x in its hiss, bang and vent?
+left concept B as picked: steam and flash drawn as soft overlays
+right the game: the new poses in a 64x32 cell, steam and blast as the game's dust and sparks, the bang frame with the model's flash
+base left
+tab 64x48 2026-12-03-banger/judge/concept_bang_down.png 2026-12-03-banger/judge/game_bang_down.png
+tab 64x48 2026-12-03-banger/judge/concept_bang_right.png 2026-12-03-banger/judge/game_bang_right.png
+answer right
+taste 2026-12-03 yes banger
+said yes
+from 2026-12-03-banger

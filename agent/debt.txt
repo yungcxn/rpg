@@ -27,6 +27,9 @@ gets a log entry. Fix or accept (the user) and delete the line.
   clear them now and then, or one cwd per run once claude can read a job's files elsewhere
 - shortcut: a tucked crab's clink plays the rock's clink (Game.hit_robot, lane crab
   2026-12-03) until the crab sounds land (open.txt m3: skitter, clacks, clink, whirr, ring).
+- shortcut: a banger's hiss, bang and death ring play dish_hiss, thunder_near and nova at full
+  gain at any distance (Game.machines, lane banger 2026-12-03) until its own sounds land: a
+  rising gas hiss, the bang with distance falloff, a falling vent hiss, the ring.
 - likely (lane voice, not proven): the ambience one-shots' jitter is seeded by the sfx
   enum index (ambience.zig add_pitched): any sound added or removed moves the scenario
   goldens' sound lines; seed by a stable id per sound

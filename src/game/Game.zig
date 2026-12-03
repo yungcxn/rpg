@@ -147,6 +147,17 @@ const drop_reach = 10;
 // `ember_every` ticks after dark; the cable crackles into 4 to 4 + `zap_extra` sparks
 // from an arc this high over its end (clear of the end's own glint)
 const robot_feet_dy = 8;
+// bangers fire from dawn to dusk (hours); their horn's mouth this far along the cone from the
+// middle (ground px) and this high; the blast's dust flies this fast (px a tick)
+const banger_from = 6;
+const banger_until = 20;
+const banger_mouth_px: f32 = 10;
+const banger_mouth_z: f32 = 20;
+const banger_dust_speed: f32 = 4.5;
+// the blast front's dust: rings out to its depth, rays across its width
+const banger_front_rings = 3;
+const banger_front_rays = 5;
+const banger_blast = robots_mod.creatures.get(.banger).blast.?;
 const drip_reach = [2]f32{ 240, 140 };
 const drip_rate = 0.08;
 // a lone tree's crown ends this far below its top; drips fall past the trunk off its rim
@@ -199,7 +210,7 @@ bolts: spells.Bolts = .{},
 // and which robots it hit (bit i: robot i)
 swing_landed: bool = false,
 swing_rang: bool = false,
-swing_robots: u8 = 0,
+swing_robots: u16 = 0,
 robots: robots_mod.Robots = .{},
 // ticks the world holds still after a hit, ticks the view still shakes, ticks of the
 // impact frame (the scene drawn in ink and snow)
@@ -211,6 +222,9 @@ impact: u8 = 0,
 nova_at: [2]f32 = .{ 0, 0 },
 nova_age: u8 = nova_ticks,
 nova_howl: bool = false,
+// the last bang a banger fired: where, and ticks since (the birds around keep quiet)
+bang_at: [2]f32 = .{ 0, 0 },
+bang_age: u16 = std.math.maxInt(u16),
 // the dummy leans away from the last hit: ticks left, and to which side (1 right, -1 left)
 dummy_wobble: u8 = 0,
 dummy_side: i8 = 1,
@@ -297,6 +311,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     }
     self.shake -|= 1;
     self.nova_age +|= 1;
+    self.bang_age +|= 1;
     self.dummy_wobble -|= 1;
     self.parts.seed(self.tick);
     self.parts.step();
@@ -483,6 +498,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .at = .{ f[0], f[1] },
         .still = self.player.mode == .idle,
         .crowns = crowns,
+        .scared = self.scared(listener),
     });
     self.sounds = self.sounds.unionWith(heard.set);
     var it = heard.set.iterator();
@@ -520,7 +536,8 @@ fn strike(self: *Game, box: [4]f32) void {
         self.gain_mana(1);
     }
     for (0..self.robots.n) |i| {
-        const bit = @as(u8, 1) << @intCast(i);
+        comptime std.debug.assert(robots_mod.max <= @bitSizeOf(u16));
+        const bit = @as(u16, 1) << @intCast(i);
         if (self.swing_robots & bit != 0 or !self.robots.alive(i)) continue;
         if (!overlap(box, self.robots.body_of(i))) continue;
         self.swing_robots |= bit;
@@ -1124,6 +1141,14 @@ fn ear(self: *const Game) [2]f32 {
     return .{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
 }
 
+// a bang this near the listener a short while ago: the birds keep quiet
+fn scared(self: *const Game, at: [2]f32) bool {
+    const dx = at[0] - self.bang_at[0];
+    const dy = at[1] - self.bang_at[1];
+    const r = banger_blast.hush_px;
+    return self.bang_age < banger_blast.hush_ticks and dx * dx + dy * dy < r * r;
+}
+
 // offset from `from` to the nearest of `points`, none for no points
 fn nearest(points: []const [2]f32, from: [2]f32) ?[2]f32 {
     var best: ?[2]f32 = null;
@@ -1214,14 +1239,21 @@ pub const robot_sounds = std.EnumArray(robots_mod.Event, sfx.Sfx).init(.{
     .alert = .robot_beep,
     .windup = .robot_whine,
     .lunge = .robot_lunge,
+    // shortcut: stand ins until the banger's own hiss, bang and ring land
+    .hiss = .dish_hiss,
+    .bang = .thunder_near,
+    .ring = .nova,
 });
 
 // the robots move; a lunging one that meets the player (its claw reaching on) costs its
 // attack's harm (not through a roll's i-frames, a riposte or the blink after a hurt) and
 // stops there. met in the parry window, a parryable lunge is turned aside: the robot stands
-// open for a riposte
+// open for a riposte. a banger's bang hurts the player in its cone while it lasts (roll
+// only); out of its hours bangers hold their fire
 fn machines(self: *Game) void {
     const me = self.ear();
+    const h = self.hour();
+    self.robots.quiet = h < banger_from or h >= banger_until;
     for (0..self.robots.n) |i| {
         const e = self.robots.update(i, me, self.tick, &self.solid);
         const heard = switch (self.robots.kind[i]) {
@@ -1231,6 +1263,13 @@ fn machines(self: *Game) void {
         if (heard) |s| {
             self.sounds.insert(s);
             self.pan.set(s, sfx.pan_of(self.robots.middle(i)[0] - me[0]));
+            if (e) |ev| if (ev == .bang or ev == .ring) self.blast(i, ev == .ring);
+        }
+        self.steam(i);
+        if (self.robots.state[i] == .bang and self.robots.in_blast(i, me)) {
+            if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
+            self.hurt(self.robots.row(i).blast.?.harm, self.robots.middle(i));
+            continue;
         }
         if (!self.robots.lunging(i)) continue;
         if (!overlap(self.robots.strike_box(i), self.player.feet())) continue;
@@ -1252,6 +1291,72 @@ fn machines(self: *Game) void {
         self.hurt(self.robots.strike(i).harm, self.robots.middle(i));
         self.robots.landed(i);
     }
+}
+
+// robot i's bang (its cone) or its death's ring: every other machine in it takes the harm and
+// its whole bar (area attacks hurt machines too); the ring hurts the player in it (the cone
+// hurts while it lasts, in machines); dust and grass fly along the cone, the flash sparks,
+// the view shakes; after a bang the birds around keep quiet
+fn blast(self: *Game, i: usize, ring: bool) void {
+    const r = &self.robots;
+    const b = r.row(i).blast.?;
+    const m = r.middle(i);
+    const harm = if (ring) b.ring_harm else b.harm;
+    for (0..r.n) |j| {
+        if (j == i or !r.alive(j)) continue;
+        const at = r.middle(j);
+        if (!(if (ring) r.in_ring(i, at) else r.in_blast(i, at))) continue;
+        const foot = at[1] + robot_feet_dy;
+        self.spark_off(at, foot, m, 6);
+        if (r.hit(j, m, harm, r.row(j).poise) == .down) self.shed(.scrap, at, foot, 8, 1.4);
+    }
+    const foot = m[1] + robot_feet_dy;
+    self.shake = shake_ticks;
+    if (ring) {
+        self.parts.burst(.dust, .{ m[0], foot }, 1, 18, banger_dust_speed / 2, 0.3);
+        self.parts.burst(.zap, .{ m[0], foot }, banger_mouth_z / 2, 10, 1.6, 1.4);
+        if (r.in_ring(i, self.ear()) and self.hurt_cool == 0 and !self.player.invulnerable())
+            self.hurt(harm, m);
+        return;
+    }
+    const c = r.cone[i];
+    const dir = std.math.atan2(c[1], c[0]);
+    const quarter: f32 = std.math.pi / 4.0;
+    const mouth = [2]f32{ m[0] + c[0] * banger_mouth_px, foot + c[1] * banger_mouth_px };
+    self.parts.spray(.dust, mouth, 1, 8, dir, quarter, banger_dust_speed, 0.2);
+    // the blast front: dust thrown up over the whole cone, rushing outward
+    for (1..banger_front_rings + 1) |k| for (0..banger_front_rays) |j| {
+        const out = b.depth * @as(f32, @floatFromInt(k)) / banger_front_rings;
+        const spread = @as(f32, @floatFromInt(j)) / (banger_front_rays - 1) * 2 - 1;
+        const a = dir + spread * quarter;
+        const at = [2]f32{ m[0] + @cos(a) * out, foot + @sin(a) * out * 0.6 };
+        self.parts.emit(.dust, at, 1, .{ @cos(a) * 0.8, @sin(a) * 0.5, 0.15 });
+    };
+    self.parts.spray(.zap, mouth, banger_mouth_z, 10, dir, quarter * 0.5, 2.4, 0.6);
+    self.parts.burst(.arc, mouth, banger_mouth_z, 2, 0.2, 0);
+    self.bang_at = m;
+    self.bang_age = 0;
+}
+
+// a banger's steam: puffs at the horn's mouth through the hiss (thicker at its end), off the
+// breech while it vents, everywhere while its death hisses
+fn steam(self: *Game, i: usize) void {
+    const r = &self.robots;
+    const b = r.row(i).blast orelse return;
+    const every: u32 = switch (r.state[i]) {
+        .hiss => if (r.timer[i] <= b.hiss / 3) 3 else 8,
+        .vent => 8,
+        .down => if (r.timer[i] > 0) 3 else return,
+        else => return,
+    };
+    if (self.tick % every != 0) return;
+    const m = r.middle(i);
+    const c = if (r.state[i] == .vent) [2]f32{ -r.cone[i][0], -r.cone[i][1] } else r.cone[i];
+    const out: f32 = if (r.state[i] == .down) 0 else banger_mouth_px;
+    const at = [2]f32{ m[0] + c[0] * out, m[1] + robot_feet_dy + c[1] * out };
+    const p = &self.parts;
+    const v = [3]f32{ c[0] * 0.4 + p.range(-0.2, 0.2), c[1] * 0.3, p.range(0.1, 0.3) };
+    p.emit(.dust, at, banger_mouth_z, v);
 }
 
 // middle of the feet, and the point `reach` px ahead of it
@@ -2070,6 +2175,74 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
     try t.expectEqual(@as(u8, crab.hp - 2), g.hit_robot(0, crab.hp, 9, g.ear(), .clank));
     try t.expect(g.sounds.contains(.robot_down) and g.sounds.contains(.crab_ring));
     try t.expect(!g.sounds.contains(.scrap));
+}
+
+const banger_harm = robots_mod.creatures.get(.banger).blast.?.harm;
+
+// the first robot's home holds a banger alone, braced facing down with its hiss a tick away;
+// the player's middle `d` px from its middle
+fn lone_banger(g: *Game, d: [2]f32) void {
+    g.robots = .init(g.world.robot_homes[0..1], &.{.banger});
+    const m = g.robots.middle(0);
+    g.player.place(m);
+    const e = g.ear();
+    g.player.place(.{ 2 * m[0] - e[0] + d[0], 2 * m[1] - e[1] + d[1] });
+    g.robots.state[0] = .brace;
+    g.robots.timer[0] = 1;
+}
+
+// steps until the bang has gone off and the banger vents, rolling as it goes off if `roll`
+fn bang(g: *Game, roll: bool) void {
+    for (0..200) |_| {
+        if (g.robots.state[0] == .vent) return;
+        const now = roll and g.robots.state[0] == .hiss and g.robots.timer[0] == 4;
+        g.step(if (now) press(.roll) else .empty);
+    }
+}
+
+test "a banger's bang hurts the player in its cone once; beside it or rolling, nothing" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    lone_banger(&g, .{ 0, 40 });
+    bang(&g, false);
+    try t.expectEqual(@as(u8, max_health - banger_harm), g.health);
+    try t.expect(g.bang_age < 10);
+    var side = Game.init(&world_mod.overworld);
+    lone_banger(&side, .{ 40, 0 });
+    bang(&side, false);
+    try t.expectEqual(@as(u8, max_health), side.health);
+    var rolled = Game.init(&world_mod.overworld);
+    lone_banger(&rolled, .{ 0, 40 });
+    bang(&rolled, true);
+    try t.expectEqual(@as(u8, max_health), rolled.health);
+}
+
+test "a bang breaks the bar of a machine in its cone and hurts it; the birds keep quiet" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    lone_banger(&g, .{ 60, 0 });
+    const h = g.world.robot_homes[0];
+    g.robots = .init(&.{ h, .{ h[0], h[1] + 40 } }, &.{ .banger, .grazer });
+    g.robots.state[0] = .brace;
+    g.robots.timer[0] = 1;
+    g.robots.state[1] = .recover;
+    g.robots.timer[1] = 60_000;
+    const hp = g.robots.hp[1];
+    try t.expect(!g.scared(g.ear()));
+    bang(&g, false);
+    try t.expect(g.robots.open(1) and g.robots.hp[1] == hp - banger_harm);
+    try t.expect(g.scared(g.ear()));
+    g.bang_age = robots_mod.creatures.get(.banger).blast.?.hush_ticks;
+    try t.expect(!g.scared(g.ear()));
+}
+
+test "at night a banger holds its fire" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.day_tick = 23 * lighting.ticks_per_hour;
+    lone_banger(&g, .{ 0, 40 });
+    for (0..400) |_| g.step(.empty);
+    try t.expect(g.robots.state[0] == .brace and g.health == max_health);
 }
 
 test "the light chain spends stamina per hit; the heavy key swings heavy" {
