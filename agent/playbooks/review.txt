@@ -14,7 +14,8 @@ the answers in chat.
    site does not make any sense! i wanna answer through chat just say left right or
    numbers, and no multi preview only step by step or topic by topic".
 3. serve: zig run agent/tools/review.zig -- <page dir> (127.0.0.1:47321, background),
-   then firefox --new-tab http://127.0.0.1:47321/ (the user's own browser; the one window
+   then firefox --new-tab http://127.0.0.1:47321/, also after every reshoot, never a
+   "reload" note (the user 2026-12-03) (the user's own browser; the one window
    that may take focus, the user asked for it). In the reply: the steps in one line each
    (number, what left and right are). Record the chat answers (taste.txt / kb/design.txt),
    stop the server.

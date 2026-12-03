@@ -53,11 +53,6 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
 - review: <page dir> [port]: a local page for the user's visual choices (127.0.0.1:47321),
   picks to <page dir>/answers.txt; pages from agent/review/ (playbooks/review.txt).
-- ai: [--gpu] <cmd...>: the only way to run a local ai model (none installed since
-  2026-12-02: ai not used regularly is removed):
-  cpu only (no vulkan driver visible), ram / cpu / time capped, refused while the game,
-  blender or a model runs; --gpu only with the user's one shot ~/Documents/ai/GPU_OK (a model run
-  crashed the user's gpu, 2026-12-02).
 - log: add <title> < body (log.txt line + log/<id>.txt), migrate <old.md>.
 - crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b]: a headless claude for one
   job, task.txt in, result.txt + meta.txt out (playbooks/next.txt says when).
@@ -85,4 +80,5 @@ fuzz), ideas, play-test, zig-upgrade.
 
 kb: lean, design (the user's decisions, hard rules), directions, art-plan, art-tools (used and
 outside tools, critique methods, audio tools), art-grading, pixel-craft, 3d-pixel, mocap,
-morphs, inspiration, sfx-design, audio, perf, testing, zig-0.17, zig-spirv.
+morphs, creatures, ambience-plan, inspiration, sfx-design, audio, perf, testing, zig-0.17,
+zig-spirv.

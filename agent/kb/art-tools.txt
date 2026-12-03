@@ -45,8 +45,10 @@ local models and open source generators: allowed for the overhaul (kb/design.txt
   model job at a time, never in loops beside a game or build.
 - 2026-12-02: the gpu crashed (display garbled, the user restarted) during the first
   sd.cpp vulkan runs (klein q8, 512 px, 4 steps, ~15 s each). Cause unknown (vram at 8 GB,
-  vulkan driver, no power cap). Every model run goes through agent/tools/ai.zig (cpu
-  only; gpu only with the user's one shot ~/Documents/ai/GPU_OK). Never a model beside a game.
+  vulkan driver, no power cap). Model runs went through agent/tools/ai.zig (cpu only; gpu
+  only with a one shot release file); the tool was removed 2026-12-03 with every local ai
+  leftover (the user: remove the ais not used anymore); git history has it if ever needed.
+  Never a model beside a game.
 - sound tested 2026-12-02 (sa3.cpp small sfx q8, cpu via agent/tools/ai.zig, 19 runs, log
   2026-12-02-23): 3-4.5 s per 2-10 s clip incl. load; 44.1 khz dual mono, peak normalized
   to -0.3 dbfs, no clicks or clipping by our meter. Measured, not heard yet.

@@ -242,3 +242,31 @@ werewolf mode (the user, 2026-11-29):
 - m2 morphs (the user 2026-12-03): a vampire and a cyborg beside the werewolf; each its
   own form, morph animation and move set on m1's combat (moves planned with m1). Hard
   rules hold: no worship, no holy symbols (no crosses or altars as vampire tells).
+- m1 architecture B (the user 2026-12-03): a weapon class is its deltas on a shared
+  archetype table, flattened at comptime into today's EnumArray(Move, Spec); a move names
+  a body motion (swing, back, chop, thrust, claw, pounce, ...), phases map to its frames,
+  so a new class costs blades; a Form (human, wolf, later cyborg and vampire) is data:
+  table, Look, motions, can_parry, can_swap, speeds, gauge rates; no wolf ifs. Still the
+  user's: classes shipping first, poise, stamina gate, riposte damage, chain lengths.
+- m2 as drafted (the user 2026-12-03, kb/morphs.txt): pod signal strains; vampire A (tall
+  coat, drain grab heals, mist dash, health costs, faster drain by day), cyborg A (the
+  player with a rust machine arm and visor, armored jabs, slam, arm cannon, can parry);
+  one gauge, rates per form; t / u tap = last form, hold + direction picks; 32x48 cells;
+  cyborg first.
+- constraints audit go (the user 2026-12-03, kb/perf.txt): light pass on luma, shadow map
+  rg16, gbuf 32 bit, in that order, each with gate --gpu; sound packing waits on the ear.
+- m1 rules (the user 2026-12-03, all agent picks): all three classes (rusty sword,
+  greatsword, saber) get full move sets from the start; robots get poise bars (light
+  hits chip, heavies and charged attacks break, a broken bar staggers); the riposte deals
+  ~3x the class's heavy, not all hp; light chains per class (saber 4, sword 3, great 2)
+  and a heavy chains into a second heavy. Stamina stays as is (any stamina > 0 starts).
+- m3 creatures (the user 2026-12-03, kb/creatures.txt): wreck crab, then the mower bull
+  with its grazer herd, then the pond pike; a broken poise bar opens a riposte like a
+  parry; a 1 px poise bar over a chipped creature, fading after 90 ticks; roll only
+  attacks told by lamps turning snow white. Agent picks kept until the user objects:
+  three facings, poise as numbers per creature, creatures as data after m1-forms.
+- m4 sound (the user 2026-12-03, kb/ambience-plan.txt): live chip synth generators (no ai
+  textures, no baked variants as the way); a calm land with sparse irregular gusts; real
+  habitat birds (lark field, wren forest, reed bird pond, crow anywhere). Agent picks kept
+  until the user objects: cicadas one at a time, new generators integer from the start,
+  clear places within 5 lu, rain at most 5 lu over its place.

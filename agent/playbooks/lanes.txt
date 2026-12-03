@@ -3,7 +3,8 @@ disjunct feature requests at the same time"). One lane = one fresh agent in its 
 worktree (Agent tool, isolation worktree, background), the main session merges.
 
 1. start: only from a committed HEAD (the user's xgit), so HEAD is the exact merge base;
-   uncommitted text in main merges three way. Up to 4 lanes, disjoint by contract: each
+   uncommitted text in main merges three way. 4 lanes or more (the user 2026-12-03: "you
+   may use more agents even"; disk: ~7 GB of zig cache a lane), disjoint by contract: each
    brief names the lane's goal, its owned files and sheet rows, what it must not touch,
    and points at kb/playbooks instead of retyping them (short briefs, fewer tokens).
 2. heavy steps take one machine lock (the user's system, memory no stress tests): every
