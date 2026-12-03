@@ -28,10 +28,9 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
   direction C (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests;
   after m1, because a creature's telegraphs and hit reactions follow the combat it is built for;
   creatures as data, A (kb/design.txt 2026-12-03): step 1 done (the grazer as a row,
-  log 2026-12-03-15); next: the explorer's refill model (a chipped flag plus a small exact
-  walk over poise and rest; a crab row today: 946k states, 12.6 s of the 20 s budget;
-  proposal in that log), then the crab row once crab2 passes; per kind sounds and
-  robot_feet_dy after lane sound merges
+  log 2026-12-03-15); the explorer's refill model built (log 2026-12-03-16: grazer 2418
+  states, a crab row ~19k under 0.5 s); next: the crab row once crab2 passes; per kind
+  sounds and robot_feet_dy after lane sound merges
 - m4 ambience realism (big goal, the user 2026-12-03): ambient sound; much more realistic
   ambient particles; small motes, wind, falling leaves and the like (log 2026-12-02-38);
   sound plan kb/ambience-plan.txt, step 1 done (zig build listen, clips on
