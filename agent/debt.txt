@@ -20,3 +20,6 @@ gets a log entry. Fix or accept (the user) and delete the line.
   frames/ both ways (field_noon_8.bin, 2026-12-02; field_noon_16.bin, 2026-12-02-41);
   delete such captures with the image
 - slow zig build test: 24.5s, budget 20s (2026-12-03)
+- shortcut: every sealed crew job dir leaves an empty memory dir in the claude config
+  (~/.claude-kalo/projects/-home-can-Documents-rpg-crew-<run>-<job>, 8 KB, 2026-12-03);
+  clear them now and then, or one cwd per run once claude can read a job's files elsewhere

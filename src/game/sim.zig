@@ -13,6 +13,8 @@ pub const ambience = @import("ambience.zig");
 pub const items = @import("items.zig");
 pub const combat = @import("combat.zig");
 pub const dialogue = @import("dialogue.zig");
+pub const text = @import("text.zig");
+pub const ui = @import("ui.zig");
 pub const weather = @import("weather.zig");
 pub const robots = @import("robots.zig");
 pub const particles = @import("particles.zig");
@@ -25,6 +27,8 @@ test {
     _ = Player;
     _ = Game;
     _ = scene;
+    _ = text;
+    _ = ui;
     _ = control;
     _ = lighting;
     _ = sfx;

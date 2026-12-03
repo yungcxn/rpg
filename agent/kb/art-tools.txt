@@ -97,7 +97,8 @@ calibrated against blind human scores over 5 rounds: matthewdeaves.github.io/ass
 judges must show they looked before scoring; pairwise with swapped order against
 position bias (arxiv 2602.06013); calibrate against the human's verdicts (arxiv
 2601.07984: a large gap between vision models and experts in art critique). No paper on
-pixel sprite critique found. Used in playbooks/art.txt step 4.
+pixel sprite critique found. Used in playbooks/art.txt step 4: crew judge (agent/crew/
+judge.txt, calibrated on the user's past picks, kb/art-grading.txt) and px pair / diff.
 
 audio: jsfxr (github.com/chr15m/jsfxr, sfxr port with a cli and json params) for
 parameter search ideas; furnace tracker (gpl) when music comes; stable audio open runs

@@ -1,11 +1,25 @@
 open: the agent's backlog, top first; the agent works it top down (playbooks/next.txt).
 One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. Debt: debt.txt.
 
-- lanes artsetup, ui-build, cyborg3, wind relaunched from 331b0e5 (2026-12-03, briefs in
-  ~/Documents/rpg-lane-archive/briefs-2026-12-03/, each told to port its stopped worktree's
-  partial work after reading it), plus lane crab (m3 step 2, below): merge each as it
-  reports (playbooks/lanes.txt step 5), then remove its old worktree (agent-a3ca..,
-  a4a2.., ad9a.., aefc..); ui-build also builds the hud weapon icon (kb/design.txt)
+- lanes cyborg3, wind (relaunched from 331b0e5, briefs in
+  ~/Documents/rpg-lane-archive/briefs-2026-12-03/) and crab (m3 step 2) run: merge each as
+  it reports (playbooks/lanes.txt step 5), then remove its old worktree (cyborg3 agent-a4a2..,
+  wind agent-ad9a..); ui-build and artsetup merged (log 2026-12-03-24, 25)
+
+- font b less squeezed (the user 2026-12-03 on review 2026-12-03-ui-build: the new ui is
+  nice, the font "not readable", too "eingequetscht"; animated bold needed, cursive nice):
+  candidates page first (wider letters, x-height 5, more gap; the five faces and the
+  animated bold and cursive kept), the user picks, then bake, widths, wrap vectors,
+  goldens; a lane from the next committed HEAD
+- debug view (the user 2026-12-03: "a debug key where boxes and whatnot are drawn for me
+  and you"): one key toggles an overlay: hit / hurt / collision boxes, enemy detection
+  fields, ai state and timers, poise and hp, the player's parry and roll windows; agent
+  picks the key (F3) and layers; a lane from the next committed HEAD
+- pad support (the user 2026-12-03: "ps4/5 controller support ... a setup that is most
+  intuitive from other games"): glfw gamepad (no new dependency), the souls layout
+  (r1 light, r2 heavy, l1 parry, circle roll / hold sprint, cross interact, square item,
+  triangle weapon swap, options menu, touchpad bag), pad glyphs in the controls menu
+  when a pad is in use; a lane from the next committed HEAD
 
 milestones, in order (agent order 2026-12-03, the user may reorder):
 - m1 combat overhaul (the user 2026-12-03; kb/design.txt combat 2026-11-29): combat,
@@ -24,8 +38,8 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
   first)
   - cyborg look: round 2 (drawn arm and beam stamps, log 2026-12-03-17) the user called
     extremely bad: left (round 1's 3d A) is better; lane cyborg3 keeps A and changes only
-    a better lens and the arm's colors (three whole ramps); lane artsetup calibrates the
-    critics against taste.txt and sets art rules and guards (kb/art-grading.txt)
+    a better lens and the arm's colors (three whole ramps); judge it with crew judge
+    (playbooks/art.txt step 4) before the user sees it
 - m3 art overhaul (top priority, the user 2026-11-30; decided 2026-12-03, kb/creatures.txt:
   crab, mower bull and herd, pond pike; crab shape B, the user, log 2026-12-03-13; crab2's
   3d fixes rejected, the user: old crab is better; round 1's B stays, log 2026-12-03-21):
@@ -52,12 +66,24 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
   - left: the scene's screen-space windy leaves (scene.zig) fly apart from the world
     wind: replace them with air leaves or tie them to particles.wind_at; main.zig can
     hand the shaders weather.State.gusts()
-- m5 ui overhaul (the user 2026-12-03, kb/design.txt): a much better, advanced ui with
-  animations and a better, smaller font; picks in kb/design.txt (font b only, animated
-  cursive and bold, the lane's frames and motion), lane ui-build builds them (~500-700
-  lines; wrap by px width moves proofs/Proofs/Wrap.lean from fixed columns to widths)
+- m5 ui overhaul (the user 2026-12-03, kb/design.txt): built by lane ui-build (kb/ui.txt,
+  log lane-ui-build): font b in five faces with animated bold and cursive markup, the
+  plate, keycaps, the bag cursor and use, motion, hud trail / hearts / toast, letter drop
+  and machine static, wrap by px (Wrap.lean), the weapon sign. Waits on the user's look
+  (ask.txt). Left: no text turns a page yet (the turn is tested only); small action icons
+  in the controls menu were skipped; counts stay single digits (a stack holds 9)
+- m6 world immersion (the user 2026-12-03): "way more immersion on worldbuilding";
+  houses huge and composed of sprite parts, not one sprite; the main world as it is now
+  made way nicer; way more props; more enemies, each from "extremely original and
+  creative thinking" on design and attack behaviour first; no lore and no npcs for now.
+  Step 1: two research drafts (enemy concepts; house kit and world dressing options),
+  then q rounds (ask.txt), then lanes. Taste rule: agent props drawn on grids read
+  amateur (taste.txt 2026-11-28); 3d renders of the user's design pass
 
 the rest:
+- art judge (lane artsetup, kb/art-grading.txt judge calibration): every new picture
+  verdict becomes a held case in agent/crew/calibrate/cases.txt; rescore the judge once
+  10 new cases exist; the user decides how hard it gates (ask.txt q art method)
 - lean: no current target (2026-12-02 review): sheet packing and catalog checks are
   finite (zig comptime), raster and mixer are floats (tier 3), the bars and bag are in
   tests/verify.zig under fuzz. Next candidates arrive with save files, quests, crafting

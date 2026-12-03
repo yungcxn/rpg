@@ -4,6 +4,8 @@ zig-out/
 *.o
 .env
 __pycache__/
-agent/crew/
+agent/crew/*
+!agent/crew/judge.txt
+!agent/crew/calibrate/
 proofs/.lake/
 agent/reference/

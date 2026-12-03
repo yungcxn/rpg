@@ -19,4 +19,13 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   -2.4 db, sand -1.5, tired -1.4, others -0.5 (step vol up?); note changes are legato
   (respawn, bag, pickup); ends fade 3 ms (throw, tee, buzz). see: zig build run, walk
   grass and sand
+- q the weapon sign in wolf form: it keeps showing the sword in hand (built), or hide it
+  while the wolf fights with its claws? recommendation: hide it (the wolf gauge shows)
 - q the sign texts are agent placeholders: the user writes the real ones
+- q art method after the judge (lane artsetup, kb/art-grading.txt): on 12 held past picks
+  the old critic agreed 7 (it picks the change every time: kept base 0 of 5), the new
+  judge 5 with 6 ties and 1 wrong (when it commits, right 5 of 6). Neither predicts you
+  well yet. Options: (a) the judge as advice, its verdict in each review step, a tie means
+  you decide (fewest surprises); (b) a hard gate: only candidates it picks reach you (it
+  would hide 3 of your 5 past yeses); (c) an opus pass on ties (~5x a job). Recommendation:
+  (a), and rescore after 10 new verdicts

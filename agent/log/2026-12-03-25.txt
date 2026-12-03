@@ -1,0 +1,32 @@
+done:
+- calibration set agent/crew/calibrate/cases.txt (from the stopped run, checked): 29 scored
+  cases (17 tune, 12 held, split by verdict), 2 kept for people; each names the taste.txt
+  entries that hold its verdict (taste lines), so a run never shows the judge the answer
+- crew judge (agent/tools/judge.zig via crew.zig): cases x template -> pictures (px pair),
+  both orders, verdict = the side both orders pick, scores (agreement, each order, left
+  picks, base kept vs candidate taken, spend); --score rescores a run; a job reruns only
+  when its task changed; verdicts found by case id in any job
+- sealed crew jobs (crew.zig --sealed): claude starts in the job dir and reads only it; the
+  judge refuses run dirs inside a git repo. Found: unsealed critics had the repo's git log
+  in context (a judge cited "crab stays round 1 B"), so every earlier run leaked; all
+  numbers below are sealed reruns
+- px pair (one picture per case: both sides, every tab, base gold, a diff row) and px diff
+  (changed px outside named rects, exit 1) in agent/tools/pair.zig; png.zig decodes rgb,
+  gray, palette strips (review pages hold all of them)
+- agent/crew/judge.txt: predict the user, not craft; keep base allowed; whole first; rules
+  from tune cases and taste.txt only; agent/crew/calibrate/before.txt: today's critic
+- rules: kb/pixel-craft.txt top (the user's rules); playbooks/art.txt: start from the
+  approved base, px diff guard, in-game crop via ctl shot + px shots, the judge as
+  advice (the user decides the gate), every verdict a case; next.txt: critics run sealed
+- held (12 cases, 8 verdicts), sealed: old critic 7/12 (1 tie), kept base 0/5; new judge
+  5/12 (6 ties, 1 miss), right 5 of 6 when both orders agree, each order 9/12 and 7/12;
+  its ties come from a right pane bias (16 of 24 picks). Tune: old 5/17 (leaky run), new
+  12/17. Not a better predictor yet; fewer confident wrong picks. A v3 rule pass gave no
+  tune gain (11/17), dropped. kb/art-grading.txt judge calibration; ask.txt q art method
+- crew spend: 4.24 usd for the lane (1.27 the stopped run, 2.97 this one; ~1.1 of it on
+  runs that turned out leaky); runs and pictures in ~/Documents/rpg-crew/calibrate
+why:
+- crab2-fixed moved to tune: its lesson was in kb/art-grading.txt before the judge
+- the baseline also reads taste.txt minus the held verdicts (same information as the new
+  judge): the comparison measures the judge's design, not extra anchors
+- one picture per case: with a picture per tab the judge read only the first of each case

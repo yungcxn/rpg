@@ -16,6 +16,7 @@ const spells = @import("spells.zig");
 const particles = @import("particles.zig");
 const air = @import("air.zig");
 const scene = @import("scene.zig");
+const ui_mod = @import("ui.zig");
 
 const Game = @This();
 
@@ -63,15 +64,14 @@ const dry_per_tick = 1.0 / (2.0 * lighting.ticks_per_hour);
 // how far in front of the feet the player reaches to talk
 const reach = 12;
 
-// letters of a page appear one every this many ticks
-const reveal_ticks = 2;
-
-// an open dialogue: `page` of the speech is on screen and types itself out, the world waits
+// an open dialogue: `page` of the speech is on screen and types itself out, the world waits.
+// typing waits for the box to unroll, and after a page turn for the old page to scroll out
 pub const Talk = struct {
     speech: *const dialogue.Speech,
     page: u8 = 0,
-    // ticks since the page opened
+    // ticks the page has typed
     ticks: u16 = 0,
+    wait: u8 = ui_mod.open_ticks,
 
     fn full_text(t: Talk) []const u8 {
         return t.speech.pages[t.page];
@@ -80,7 +80,7 @@ pub const Talk = struct {
     // the part typed out so far
     pub fn text(t: Talk) []const u8 {
         const all = t.full_text();
-        return all[0..@min(all.len, t.ticks / reveal_ticks)];
+        return all[0..dialogue.shown(all, t.ticks)];
     }
 
     pub fn done(t: Talk) bool {
@@ -91,15 +91,27 @@ pub const Talk = struct {
         return t.page + 1 == t.speech.pages.len;
     }
 
+    // the page before scrolls out: ticks into the turn, null when no turn runs
+    pub fn turning(t: Talk) ?u8 {
+        if (t.page == 0 or t.wait == 0) return null;
+        return ui_mod.turn_ticks - t.wait;
+    }
+
+    fn step(t: *Talk) void {
+        if (t.wait > 0) t.wait -= 1 else t.ticks +|= 1;
+    }
+
     // E: finish typing, else turn the page, else close (returns false when closed)
     fn press(t: *Talk) bool {
         if (!t.done()) {
-            t.ticks = @intCast(t.full_text().len * reveal_ticks);
+            t.wait = 0;
+            t.ticks = dialogue.type_ticks(t.full_text());
             return true;
         }
         if (t.last_page()) return false;
         t.page += 1;
         t.ticks = 0;
+        t.wait = ui_mod.turn_ticks;
         return true;
     }
 };
@@ -208,6 +220,9 @@ taken: std.StaticBitSet(world_mod.max_pickups) = .empty,
 used: std.StaticBitSet(world_mod.max_things) = .empty,
 // the bag is open: the world waits
 bag_open: bool = false,
+// windows, the bag cursor and the hud's motion (ui.zig); item counts last tick (the toast)
+ui: ui_mod.State = .{},
+counts: std.enums.EnumArray(items.Item, u8) = .initFill(0),
 // the controls menu: the world holds still while it is open; quit asked from it
 menu_open: bool = false,
 quit: bool = false,
@@ -258,6 +273,7 @@ pub fn hear(self: *const Game, sink: anytype) void {
 }
 
 pub fn step(self: *Game, actions: input.Actions) void {
+    defer self.step_ui();
     if (self.menu(actions)) return;
     // a hit holds the world still for a moment (the view keeps shaking)
     self.impact -|= 1;
@@ -276,6 +292,10 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const interact = actions.contains(.interact) and !self.prev.contains(.interact);
     const cycle = actions.contains(.item) and !self.prev.contains(.item);
     const bag = actions.contains(.bag) and !self.prev.contains(.bag);
+    const nav = [2]i8{
+        self.edge_axis(actions, .left, .right),
+        self.edge_axis(actions, .up, .down),
+    };
     var in: Player.Input = .{
         .x = axis(actions, .left, .right),
         .y = axis(actions, .up, .down),
@@ -298,7 +318,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     if (self.talk) |*t| {
         in = .{};
         const typed = t.text().len;
-        t.ticks +|= 1;
+        t.step();
         const now = t.text();
         // a blip every second letter typed, none for spaces
         if (now.len > typed and now.len % 2 == 1 and now[now.len - 1] != ' ') {
@@ -314,11 +334,11 @@ pub fn step(self: *Game, actions: input.Actions) void {
         if (bag) {
             self.bag_open = !self.bag_open;
             self.sounds.insert(if (self.bag_open) .bag_open else .bag_close);
-        } else if (interact and self.health < max_health) {
-            if (self.inventory.first_food()) |food| if (self.inventory.take(food)) {
-                self.health = @min(max_health, self.health + items.info.get(food).heals);
-                self.sounds.insert(.eat);
-            };
+            if (self.bag_open) self.ui.cursor = .{ .slot = self.first_filled_slot() };
+        } else if (nav[0] != 0 or nav[1] != 0) {
+            self.ui.cursor.move(nav, scene.bag_pitch);
+        } else if (interact) {
+            self.use_slot();
         }
     } else if (interact and self.carry != null) {
         self.throw();
@@ -960,6 +980,67 @@ fn menu(self: *Game, actions: input.Actions) bool {
     return self.menu_open or toggle;
 }
 
+// windows follow what is open, the hud what changed; after every tick, held or not
+fn step_ui(self: *Game) void {
+    const u = &self.ui;
+    u.talk.set(self.talk != null);
+    u.bag.set(self.bag_open);
+    u.menu.set(self.menu_open);
+    u.step();
+    u.hud.stamina(scene.stamina_px(self.stamina), self.player.denied);
+    u.hud.hearts(self.health);
+    u.hud.wield(@backingInt(self.player.weapon));
+    for (std.enums.values(items.Item)) |it| {
+        const n = self.inventory.count_of(it);
+        const was = self.counts.get(it);
+        if (n > was) u.hud.got(@backingInt(it), n - was);
+        self.counts.set(it, n);
+    }
+}
+
+// -1, 0 or 1 for a key pressed this tick (not held from the last)
+fn edge_axis(self: *const Game, actions: input.Actions, neg: input.Action, pos: input.Action) i8 {
+    const n = actions.contains(neg) and !self.prev.contains(neg);
+    const p = actions.contains(pos) and !self.prev.contains(pos);
+    return @as(i8, @intFromBool(p)) - @intFromBool(n);
+}
+
+// the item in bag slot `s`: the key items' row, then the stacks
+pub fn bag_item(self: *const Game, s: u8) ?items.Item {
+    const inv = &self.inventory;
+    if (s < ui_mod.bag_cols) {
+        var k: u8 = 0;
+        for (std.enums.values(items.Item)) |it| {
+            if (items.info.get(it).kind != .key or !inv.keys.contains(it)) continue;
+            if (k == s) return it;
+            k += 1;
+        }
+        return null;
+    }
+    const i = s - ui_mod.bag_cols;
+    return if (i < inv.len) inv.item[i] else null;
+}
+
+fn first_filled_slot(self: *const Game) u8 {
+    for (0..ui_mod.bag_slots) |s| if (self.bag_item(@intCast(s)) != null) return @intCast(s);
+    return 0;
+}
+
+// use on the selected slot: a key item goes into the hand (or away), food is eaten when it
+// heals
+fn use_slot(self: *Game) void {
+    const it = self.bag_item(self.ui.cursor.slot) orelse return;
+    const info = items.info.get(it);
+    if (info.kind == .key) {
+        self.inventory.held = if (self.inventory.held == it) null else it;
+        self.sounds.insert(.switch_item);
+    } else if (info.heals > 0 and self.health < max_health and self.inventory.take(it)) {
+        self.health = @min(max_health, self.health + info.heals);
+        self.sounds.insert(.eat);
+    } else return;
+    self.ui.cursor.used = 0;
+}
+
 // walking south onto a ledge: hop over it and land below
 fn ledge_hop(self: *Game) void {
     const f = self.player.feet();
@@ -1226,8 +1307,8 @@ test "talk to the princess: E opens, finishes the typing, pages on, closes" {
     try t.expect(g.can_talk());
     g.step(press(.interact));
     try t.expectEqual(@as(u8, 0), g.talk.?.page);
-    // the page types itself out; holding E does nothing, walking does nothing
-    for (0..4) |_| g.step(press(.interact));
+    // the box unrolls, the page types itself out; holding E does nothing, walking does nothing
+    for (0..ui_mod.open_ticks + 4) |_| g.step(press(.interact));
     try t.expect(!g.talk.?.done() and g.talk.?.text().len > 0);
     const before = g.player.pos;
     g.step(press(.left));
@@ -1280,6 +1361,35 @@ test "the bag opens and closes with I, the world waits meanwhile" {
     g.step(.empty);
     g.step(press(.bag));
     try t.expect(!g.bag_open);
+}
+
+test "the bag: the cursor opens on the first item, arrows move it, E uses what it is on" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    _ = g.inventory.add(.lantern, 1);
+    _ = g.inventory.add(.apple, 2);
+    g.inventory.held = null;
+    g.health = 1;
+    g.step(press(.bag));
+    try t.expectEqual(@as(u8, 0), g.ui.cursor.slot);
+    try t.expectEqual(@as(u8, 2), g.ui.hud.toast_n);
+    g.step(.empty);
+    g.step(press(.interact));
+    try t.expectEqual(@as(?items.Item, .lantern), g.inventory.held);
+    g.step(.empty);
+    g.step(press(.down));
+    try t.expectEqual(@as(u8, ui_mod.bag_cols), g.ui.cursor.slot);
+    try t.expect(g.ui.cursor.dy != 0);
+    g.step(.empty);
+    g.step(press(.interact));
+    try t.expect(g.sounds.contains(.eat) and g.ui.cursor.used == 1);
+    try t.expectEqual(@as(u8, 3), g.health);
+    try t.expectEqual(@as(u8, 1), g.inventory.count_of(.apple));
+    // an empty slot does nothing
+    g.step(press(.right));
+    g.step(.empty);
+    g.step(press(.interact));
+    try t.expect(!g.sounds.contains(.eat) and g.inventory.count_of(.apple) == 1);
 }
 
 test "sounds: steps while walking, roll, pickup, bag, item switch" {

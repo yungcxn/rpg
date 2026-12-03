@@ -46,85 +46,81 @@ pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
 });
 
 // the controls menu, built from `bindings` at compile time so it always shows the keys
-// that work: a movement row, then the other actions as `LABEL KEYS` cells
+// that work: two groups of rows (a label, its keys as keycaps), a footer row
 pub const labels = std.enums.EnumArray(Action, []const u8).init(.{
-    .up = "MOVE",
-    .down = "MOVE",
-    .left = "MOVE",
-    .right = "MOVE",
-    .run = "RUN",
-    .roll = "ROLL",
-    .interact = "USE",
-    .item = "ITEM",
-    .bag = "BAG",
-    .attack = "ATTACK",
-    .heavy = "HEAVY",
-    .parry = "PARRY",
-    .spell = "SPELL",
-    .swap = "WEAPON",
-    .morph = "WOLF",
-    .menu = "MENU",
+    .up = "Walk",
+    .down = "Walk",
+    .left = "Walk",
+    .right = "Walk",
+    .run = "Run",
+    .roll = "Roll",
+    .interact = "Use",
+    .item = "Item",
+    .bag = "Bag",
+    .attack = "Attack",
+    .heavy = "Heavy",
+    .parry = "Parry",
+    .spell = "Spell",
+    .swap = "Weapon",
+    .morph = "Wolf",
+    .menu = "Close",
 });
-const label_cols = 7;
 const moves = [_]Action{ .up, .left, .down, .right };
 
+// a key as its cap reads, capitalized (`W`, `Space`, `Ctrl`)
 pub fn key_name(comptime k: Key) []const u8 {
     return switch (k) {
-        .left_control, .right_control => "CTRL",
-        .escape => "ESC",
+        .left_control, .right_control => "Ctrl",
+        .escape => "Esc",
         else => blk: {
-            var up: [@tagName(k).len]u8 = undefined;
-            _ = std.ascii.upperString(&up, @tagName(k));
-            const out = up;
+            var name = @tagName(k)[0..].*;
+            name[0] = std.ascii.toUpper(name[0]);
+            const out = name;
             break :blk &out;
         },
     };
 }
 
-// an action's keys by name, each name once
-pub fn keys_of(comptime a: Action) []const u8 {
-    comptime var out: []const u8 = "";
+// an action's keys by name, each name once; walking: one name per binding slot (`WASD`,
+// `Arrows`)
+pub fn keys_of(comptime a: Action) []const []const u8 {
+    comptime var out: []const []const u8 = &.{};
+    if (comptime std.mem.indexOfScalar(Action, &moves, a) != null) {
+        inline for (0..bindings.get(.up).len) |slot| {
+            comptime var word: []const u8 = "";
+            inline for (moves) |m| word = word ++ comptime key_name(bindings.get(m)[slot]);
+            const arrows = comptime std.mem.eql(u8, word, "UpLeftDownRight");
+            out = out ++ .{if (arrows) "Arrows" else word};
+        }
+        return out;
+    }
     inline for (bindings.get(a)) |k| {
         const name = comptime key_name(k);
-        if (comptime std.mem.indexOf(u8, out, name) != null) continue;
-        out = if (out.len == 0) name else out ++ " " ++ name;
+        const seen = comptime for (out) |o| {
+            if (std.mem.eql(u8, o, name)) break true;
+        } else false;
+        if (!seen) out = out ++ .{name};
     }
     return out;
 }
 
-// the movement keys: one word per binding slot (`WASD`, `ARROWS`)
-fn move_keys() []const u8 {
-    comptime var out: []const u8 = "";
-    inline for (0..bindings.get(.up).len) |slot| {
-        comptime var word: []const u8 = "";
-        inline for (moves) |m| word = word ++ comptime key_name(bindings.get(m)[slot]);
-        const arrows = comptime std.mem.eql(u8, word, "UPLEFTDOWNRIGHT");
-        const w = if (arrows) "ARROWS" else word;
-        out = if (out.len == 0) w else out ++ " " ++ w;
-    }
+pub const Entry = struct { label: []const u8, keys: []const []const u8 };
+pub const Group = struct { title: []const u8, entries: []const Entry };
+
+fn entries(comptime acts: []const Action) []const Entry {
+    comptime var out: []const Entry = &.{};
+    inline for (acts) |a| out = out ++ .{Entry{ .label = labels.get(a), .keys = keys_of(a) }};
     return out;
 }
 
-fn padded(comptime label: []const u8) []const u8 {
-    const pad: [label_cols - label.len]u8 = @splat(' ');
-    return label ++ &pad;
-}
-
-fn cell(comptime a: Action) []const u8 {
-    return padded(labels.get(a)) ++ keys_of(a);
-}
-
-// the rows below the movement row: every other action, in two columns
-pub const menu_move = padded(labels.get(.up)) ++ move_keys();
-pub const menu_cells = blk: {
-    var out: []const []const u8 = &.{};
-    for (std.enums.values(Action)) |a| {
-        if (std.mem.indexOfScalar(Action, &moves, a) != null) continue;
-        out = out ++ .{cell(a)};
-    }
-    break :blk out;
+pub const menu_groups = [_]Group{
+    .{ .title = "Move", .entries = entries(&.{ .up, .run, .roll, .interact, .item, .bag }) },
+    .{ .title = "Fight", .entries = entries(&.{ .attack, .heavy, .parry, .spell, .swap, .morph }) },
 };
-pub const menu_footer = keys_of(.menu) ++ " CLOSE  " ++ keys_of(.item) ++ " QUIT";
+pub const menu_footer = [_]Entry{
+    .{ .label = labels.get(.menu), .keys = keys_of(.menu) },
+    .{ .label = "Quit", .keys = keys_of(.item) },
+};
 
 // actions whose bound keys are down; `keys` is anything with `key_down(Key) bool`
 pub fn sample(keys: anytype) Actions {
@@ -139,20 +135,22 @@ pub fn parse(name: []const u8) ?Action {
     return std.meta.stringToEnum(Action, name);
 }
 
-test "the menu lists every action with its bound keys, in plain glyphs" {
+test "the menu lists every action with its bound keys" {
     const t = std.testing;
-    try t.expect(std.mem.indexOf(u8, menu_move, "WASD") != null);
-    try t.expect(std.mem.indexOf(u8, menu_move, "ARROWS") != null);
+    try t.expectEqualStrings("WASD", menu_groups[0].entries[0].keys[0]);
+    try t.expectEqualStrings("Arrows", menu_groups[0].entries[0].keys[1]);
     for (std.enums.values(Action)) |a| {
         if (std.mem.indexOfScalar(Action, &moves, a) != null) continue;
         var found = false;
-        for (menu_cells) |c| found = found or std.mem.startsWith(u8, c, labels.get(a));
+        for (menu_groups) |g| for (g.entries) |e| {
+            found = found or std.mem.eql(u8, e.label, labels.get(a));
+        };
+        for (menu_footer) |e| found = found or std.mem.eql(u8, e.label, labels.get(a));
         try t.expect(found);
     }
-    try t.expectEqualStrings("RUN    CTRL", menu_cells[0]);
-    for (menu_cells ++ .{ menu_move, menu_footer }) |row| for (row) |ch| {
-        try t.expect(std.ascii.isUpper(ch) or std.ascii.isDigit(ch) or ch == ' ');
-    };
+    try t.expectEqualStrings("Ctrl", menu_groups[0].entries[1].keys[0]);
+    try t.expectEqualStrings("Space", menu_groups[0].entries[2].keys[0]);
+    try t.expectEqual(@as(usize, 1), menu_groups[0].entries[1].keys.len);
 }
 
 test "sample maps keys to actions" {

@@ -391,24 +391,101 @@ pub const heart_full = cell(0, 22);
 pub const heart_half = cell(1, 22);
 pub const heart_empty = cell(2, 22);
 
-// 5x7 glyphs with a drop shadow in the top left of their cells, one cell per glyph
+// the one font (agent/art/ui/font_b.txt, baked by `px font`): mixed case, cap 6, x-height
+// 4, descenders 2, one cell per glyph at the cell's top left, a row per face: plain, bold
+// (agent/art/ui/font_b_bold.txt redraws the glyphs whose counters closed) and cursive
+// (sheared, drawn `cursive_lead` px left of the pen) in snow with an ink shadow, gild
+// (bold in sand) and dark (navy, no shadow, on sand labels and sky keys)
 pub const font = struct {
-    pub const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?'-:";
-    pub const ty = 44;
-    pub const advance = 6;
+    pub const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'-:+";
+    pub const Face = enum { plain, bold, cursive, gild, dark };
+    pub const rows = std.enums.EnumArray(Face, u8).init(.{
+        .plain = 44,
+        .bold = 19,
+        .cursive = 20,
+        .gild = 95,
+        .dark = 94,
+    });
     pub const line = 10;
+    pub const cap = 6;
+    pub const space = 2;
+    pub const cursive_lead = 1;
+    // drawn px width of each glyph: upright (plain, dark, the cursive pen) and bold (gild)
+    pub const upright = widths(.plain);
+    pub const bold = widths(.bold);
+
+    fn widths(face: Face) [chars.len]u8 {
+        @setEvalBranchQuota(1_000_000);
+        var out: [chars.len]u8 = undefined;
+        for (&out, 0..) |*w, i| {
+            w.* = 0;
+            for (0..tile_px) |y| for (0..tile_px) |x| {
+                const p = pixel(i * tile_px + x, @as(usize, rows.get(face)) * tile_px + y);
+                if (p > 1) w.* = @max(w.*, x + 1);
+            };
+        }
+        return out;
+    }
 };
 
-pub fn glyph(ch: u8) ?u32 {
+pub fn glyph_index(ch: u8) ?u8 {
     const i = std.mem.indexOfScalar(u8, font.chars, ch) orelse return null;
-    return cell(@intCast(i), font.ty);
+    return @intCast(i);
 }
 
-// dialogue box 9-slice [row][col] (0 top/left edge, 1 inside, 2 bottom/right edge)
-pub const box = [3][3]u32{
-    .{ cell(0, 45), cell(1, 45), cell(2, 45) },
-    .{ cell(3, 45), cell(4, 45), cell(5, 45) },
-    .{ cell(6, 45), cell(7, 45), cell(8, 45) },
+pub fn glyph(i: u8, face: font.Face) u32 {
+    return cell(i, font.rows.get(face));
+}
+
+pub fn is_glyph(c: u32) bool {
+    const at: Cell = @bitCast(c);
+    for (font.rows.values) |row| if (at.ty == row and at.tx < font.chars.len) return true;
+    return false;
+}
+
+// ui windows (agent/art/ui/pieces, row 45 from col 41): an enamel plate of any even size
+// from overlapping pieces: a top band (rows 0-5; its rim glinting), a bottom band (rows
+// 8-13 of its cells, a 2 px checker shadow below), the middle in rows of 16, 4 or 2 px
+// (left edge, fill, right edge with the shadow); right pieces sit 14 px before the right
+// edge. the signal line a window opens from, label tabs (sand, red for people) and
+// keycaps from end pieces 4 px wide and middles 8 px wide.
+pub const plate = struct {
+    pub const top = row3(41);
+    pub const glint = row3(44);
+    pub const bottom = row3(47);
+    pub const middle_px = [3]u8{ 16, 4, 2 };
+    pub const middle = [3][3]u32{ row3(50), row3(53), row3(56) };
+    pub const band = 6;
+    pub const right_in = 14;
+    pub const min_h = 2 * band;
+    pub const line = row3(59);
+    pub const tab = row3(62);
+    pub const tab_red = row3(65);
+    pub const key = row3(68);
+    pub const end_px = 4;
+    pub const mid_px = 8;
+    pub const tab_h = 12;
+    pub const key_h = 9;
+
+    fn row3(tx: u8) [3]u32 {
+        return .{ cell(tx, 45), cell(tx + 1, 45), cell(tx + 2, 45) };
+    }
+};
+// the bag cursor's corner brackets (top left, top right, bottom left, bottom right), 5 px
+pub const cursor = [4]u32{ cell(71, 45), cell(72, 45), cell(73, 45), cell(74, 45) };
+pub const cursor_px = 5;
+// machine static ahead of typed text, blue noise in the x-height rows
+pub const static = [4]u32{ cell(75, 45), cell(76, 45), cell(77, 45), cell(78, 45) };
+// a 1 px blue rule
+pub const separator = cell(79, 45);
+pub const heart_flash = cell(80, 45);
+pub const heart_chips = [2]u32{ cell(81, 45), cell(82, 45) };
+// the hud's weapon sign per class in `combat.Weapon` order (rusty, great, saber): the icon,
+// half turned, edge on (the flip on a swap; agent/art/ui/pieces/weapon_*.txt)
+pub const weapon_sign = [3][3]u32{
+    .{ cell(83, 45), cell(84, 45), cell(85, 45) },
+    .{ cell(86, 45), cell(87, 45), cell(88, 45) },
+    .{ cell(89, 45), cell(90, 45), cell(91, 45) },
 };
 // items: icons (also how they lie in the world), the lantern in hand, an inventory slot
 // weather (row 43): a tile with two falling streaks; a splash: crown, ring, the ring breaking
@@ -508,6 +585,26 @@ pub const stamina = struct {
     pub const width = [3]u8{ 5, 3, 5 };
     pub const middles = 8;
     pub const pieces = middles + 2;
+    // the stamina bar per px (agent/art/ui/pieces, row 44 from col 70): fill px per piece
+    // (the left cap's starts 1 px in), the fill and the sand lag trail cut to their first
+    // 1..n-1 px ([kind][px - 1]), the whole trail pieces, the capsule outlined red
+    pub const fill_px = [3]u8{ 4, 3, 4 };
+    pub const fill_in = [3]u8{ 1, 0, 0 };
+    pub const fill_total = fill_px[0] + middles * fill_px[1] + fill_px[2];
+    pub const fill_cut = cuts(70);
+    pub const trail = [3]u32{ cell(78, 44), cell(79, 44), cell(80, 44) };
+    pub const trail_cut = cuts(81);
+    pub const red_box = [3]u32{ cell(89, 44), cell(90, 44), cell(91, 44) };
+
+    fn cuts(tx: u8) [3][3]u32 {
+        var out: [3][3]u32 = @splat(@splat(empty));
+        var at = tx;
+        for (&out, fill_px) |*kind, n| for (kind[0 .. n - 1]) |*c| {
+            c.* = cell(at, 44);
+            at += 1;
+        };
+        return out;
+    }
 };
 
 // the training dummy (row 42, 1x2): a straw man on a post with a painted target, standing,
@@ -581,8 +678,19 @@ test "sheet header and emptiness" {
     comptime {
         std.debug.assert(!tile_empty(1, 0));
         std.debug.assert(tile_empty(14, 1));
-        for (0..font.chars.len) |i| std.debug.assert(!tile_empty(i, font.ty));
         std.debug.assert(!tile_empty(9, 45));
+    }
+}
+
+test "every face draws every glyph, every ui piece is drawn" {
+    @setEvalBranchQuota(1_000_000);
+    for (std.enums.values(font.Face)) |f| for (0..font.chars.len) |i| {
+        try std.testing.expect(!tile_empty(i, font.rows.get(f)));
+    };
+    for (41..92) |tx| try std.testing.expect(!tile_empty(tx, 45));
+    for (70..92) |tx| try std.testing.expect(!tile_empty(tx, 44));
+    for (font.upright, font.bold) |u, b| {
+        try std.testing.expect(u >= 1 and u <= 5 and b > u and b <= 7);
     }
 }
 

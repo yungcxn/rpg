@@ -10,6 +10,9 @@ worktree (Agent tool, isolation worktree, background), the main session merges.
 2. heavy steps take one machine lock (the user's system, memory no stress tests): every
    zig build, gate, blender, game run, firefox screenshot runs as
    flock /tmp/rpg-heavy.lock <cmd>; light steps (reads, edits, zig fmt, linecap) free.
+   A tool that takes the lock itself (crew judge for px pair) never runs under it (the
+   inner flock waits forever): flock ... zig build-exe agent/tools/crew.zig
+   -femit-bin=/tmp/<lane>-crew, then /tmp/<lane>-crew judge ... unlocked.
 3. the lane never commits, never takes a log id (debt.zig notes nothing in a worktree),
    and leaves tests/golden/frames alone (captures are rewritten after the merge). Its log
    text goes to agent/log/lane-<name>.txt (the main session numbers it); open, debt, ask,

@@ -12,9 +12,15 @@ checks would reject, and every user verdict sharpens those checks.
   direction (kb/art-plan.txt, kb/directions.txt C with A's mood).
 - pick 1-3 release quality references for the problem (kb/inspiration.txt), study what
   makes them read (proportion, silhouette, cluster size, timing), never copy.
-- read taste.txt: what the user said about similar work.
+- read taste.txt and the user's rules (kb/pixel-craft.txt top): what the user said about
+  similar work.
 - key poses or shapes as words first: line of action, where weight sits, what leads;
   each pose differs in the whole body, not one part.
+- a change to approved art (the user picked it, drew it or loved it in game) starts from
+  that art, never from a new draw: its sheet cells, its blender export, its strip. Name
+  the parts that change (what the user asked for) as cell rects first; everything else
+  stays pixel for pixel. No fixes the user did not ask for (critics' weak spots lost
+  twice: cyborg2, crab2).
 
 2. route:
 - character or creature: playbooks/3d-pixel.txt (blender model -> raster), drawn heads.
@@ -36,23 +42,40 @@ checks would reject, and every user verdict sharpens those checks.
 - self critique, a score 1-5 each, fix anything under 4: reads at 1x on grass; poses
   intentional and distinct; arcs and spacing; weight and volume; clean pixels; style
   match next to the user's art.
-- critic (unanchored): a crew job (agent/tools/crew.zig) with only the film pngs, the
-  user's reference sprites, taste.txt and this rubric, not the agent's reasoning. Rules
-  for the job: describe what each frame shows before scoring (it must prove it looked);
-  pairwise against the previous version with the order swapped in a second pass (judges
-  favor a position); verdict new|old|tie per rubric line. Sonnet; --opus only when two
-  sonnet passes disagree on something that matters.
-- ship only if the new version beats the old one in the pairwise on reads-at-1x and
-  style match, and grade passes. Otherwise iterate or report why it is stuck.
-- in game: ctl --launch --headless with probe + shot at the moments that matter; a
-  golden frame when the look should hold.
+- guard, a change to approved art: zig build px -- view <area> /tmp/base.png 1 before the
+  edit, the same to /tmp/cand.png after, then zig build px -- diff /tmp/base.png
+  /tmp/cand.png <cw>x<ch> <x,y,w,h>... (the named parts, cell px): exit 1 when a pixel
+  outside them changed. Outside changes: undo them, or name them to the user as asked-for.
+- in game: ctl --launch --headless with probe + shot /tmp/<name>.ppm at the moments that
+  matter, zig build px -- shots <strip.png> <x> <y> <size> 1 <ppm>... for a 1x crop strip
+  of the base and of the candidate on the real ground and light; a golden frame when the
+  look should hold.
+- judge (replaces the free critic's verdict, which picks the change every time; scored on
+  the user's past picks in kb/art-grading.txt, a tie means the user decides): the
+  base and candidate strips (1x on grass or in-game crops, same cell) as a case in a cases
+  file (format: agent/crew/calibrate/cases.txt; q says what was tried, base names the
+  approved side), then zig run agent/tools/crew.zig -- judge <cases> agent/crew/judge.txt
+  ~/Documents/rpg-crew/<run> --batch 6 (both orders, sealed: the judge sees only its
+  pictures and the user's verdicts, never the repo, git log or memory, which hold the
+  answers; run dirs inside a repo are refused). Its verdict is the side both orders pick.
+- grade must pass; the judge advises until the user decides how hard it gates (ask.txt q
+  art method): keep base or a tie, iterate on what its reason names first; what still
+  reaches the user carries the judge's verdict in the step text. The free critic
+  (describe, score per line) still finds defects (cut outlines, stray px, a part off the
+  body); its other fixes are not the user's (crab2, cyborg2), never a reason to change a
+  picked look.
 
 5. ship: art.zig cells and timing, px regions, live tests, a golden image if the look is
    meant to stay. Then a taste line in ask.txt: what, how to see it (exact command or
    keys), the one question. The verdict goes to taste.txt in the user's words.
 
-6. learn: when the user's verdict differs from the critic's, add the reason to
-   taste.txt and fix the rubric line or grade limit that missed it (kb/art-grading.txt).
+6. learn: every verdict on a review page becomes a case in agent/crew/calibrate/cases.txt
+   (set held while the judge has not seen it, its taste lines named) and its words a
+   taste.txt line. When the judge missed it, fix the judge's rule in agent/crew/judge.txt
+   from tune cases only, rerun the tune set, then the held set once
+   (zig run agent/tools/crew.zig -- judge agent/crew/calibrate/cases.txt agent/crew/judge.txt
+   ~/Documents/rpg-crew/calibrate/<run> --set held --batch 6) and write both numbers to
+   kb/art-grading.txt. A held case scored once moves to tune; ~0.1 usd a job of 6 cases.
 
 tools while drawing:
 - Grids by hand (px get, edit, put or keep as files). Copy the previous frame as the

@@ -30,19 +30,14 @@ step 10
 golden arc_chop_right
 step 60
 golden after_chain
-# the menus over the world (a toggle wants a tick without its key between two taps)
+# the controls menu over the world, past its unroll and glint (the world holds still while
+# it is open; a toggle wants a tick without its key between two taps), then gone after its
+# close: 1 held tick and 5 world ticks
 tap menu
-step 1
+step 13
 golden controls_menu
-step 1
 tap menu
-step 2
-tap bag
-step 1
-golden bag
-step 1
-tap bag
-step 2
+step 6
 golden menus_closed
 # light and weather
 clock 23
@@ -152,3 +147,23 @@ step 1
 tap attack
 step 28
 golden poise_bar
+# the bag (the world waits): past its unroll and glint, the cursor glided down onto the
+# apples, their item line; the pickup toast of the apples under the bars
+tp 40 30
+step 2
+give apple 3
+step 1
+tap bag
+step 13
+tap down
+step 6
+golden bag
+tap bag
+step 8
+# the princess's line typed out, its cursive word riding the wave
+tp 45 28
+tap right
+step 1
+tap interact
+step 60
+golden talk_princess

@@ -30,3 +30,32 @@ the other half.
   9 and 8 of 9 lines); the user: "old crab is better". Second time in a day that fixing
   the critics' named weak spots made a sprite the user liked worse: the named spots are not
   the user's; leave a picked look alone unless the user names what to change.
+
+judge calibration (lane artsetup 2026-12-03; cases agent/crew/calibrate/cases.txt: 17 tune,
+12 held, split by verdict; runs in ~/Documents/rpg-crew/calibrate, sonnet, both orders,
+batch 6, verdict = the side both orders pick, else a tie):
+- leak found: a crew job started in the repo has the git log (commits name the picks),
+  CLAUDE.md and memory in its context; a judge cited "crab stays round 1 B". Every critic
+  pass before 2026-12-03 could see recent picks. Judges now run sealed (crew --sealed, run
+  dirs outside any repo); the numbers below are sealed.
+- today's critic (agent/crew/calibrate/before.txt: films per side, describe, six rubric
+  lines, ship which; taste.txt without the judged verdicts), held: 7/12 (1 tie); the user
+  kept the base 5 times, the critic agreed 0; took the candidate 5, agreed 5. It picks the
+  change every time: it rewards added detail and new parts. Leaky runs before: 5/12, 6/12.
+  Tune half (leaky run): 5/17, base kept 1/9.
+- new judge (agent/crew/judge.txt: predict the user, keep base allowed, whole first, one
+  picture per case with base gold and a diff row, same taste.txt), held: 5/12 with 6
+  ties and 1 miss (ambient-first); each order alone 9/12 and 7/12 (old 7/12, 8/12); kept
+  base 1/5, took candidate 2/5. When both orders agree it is right 5 of 6 (old 7 of 11).
+  So: not better at agreement, but far fewer confident wrong picks; its ties come from a
+  right pane bias (16 of 24 picks right), the old critic's from nothing (it always picks
+  the change). Read a tie as "the user decides". Tie as keep base would give 8/12 for both
+  (post hoc, not a measure). Tune half: 12/17 (3 ties), base kept 6/9 (old 5/17, 1/9).
+- tried and dropped: v3 (an eye pixel count, bold effects over faint) scored 11/17 on tune
+  with 5 ties: no gain, the held run used v2. Per tab pictures: the judge read only the
+  first tab of each case, so a case is one picture now.
+- why the old critic fails: it scores parts (metal read, lens, beam) and craft lines, has
+  no prior for keep base, reads a page question as the goal, and praises detail that is
+  noise at game size. Position bias was small (left 11 of 23 picks).
+- noise: runs of the same prompt differ by 1-2 of 12 cases (order disagreements); 12 held
+  cases are 8 verdicts (umber 3, world reshade 3): treat differences under 2 as noise.

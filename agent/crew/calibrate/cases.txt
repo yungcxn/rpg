@@ -1,0 +1,398 @@
+calibration cases for the art judge (lane artsetup 2026-12-03): every recorded choice of the
+user between pictures they saw, with the pictures as strips on ~/Documents/rpg-review. Read by
+zig run agent/tools/crew.zig -- judge (agent/tools/judge.zig); playbooks/art.txt says when.
+Per case: case <id> <set>, q (what the page asked), left / right (what each side is), base
+(the side that was the approved art then, none for two candidates), tab <cell> <left strip>
+<right strip> (frames side by side; paths under root), answer (the side the user took), taste
+(the start of each agent/taste.txt entry that holds this verdict: the judge leaves those
+entries out while it scores the case), said (their words), from (page). Sets: tune (rubric
+tuning), held (scored only after tuning; split by verdict, so one verdict never sits in
+both halves), weak and contested (kept for people, never scored). crab2-fixed is tune: its
+lesson (critic-named fixes lose) was in kb/art-grading.txt before the judge was written.
+Images are never copied into the repo. 2026-12-03-calibrate/strips holds only strips cut out
+of an old critic film (the 2 px wolf eyes: the page was reshot after the verdict).
+Add a case for every new verdict on a review page (playbooks/art.txt step 6).
+
+root ~/Documents/rpg-review
+
+case cyborg2-night tune
+q does it read as the user's player with a machine arm and a beam sword, not a robot?
+left first try A: the plain 3d machine arm in rust and sand on the user's player
+right night scheme: hand drawn navy arm and pink beam stamps over the 3d body, a lens
+base left
+tab 48x48 2026-12-03-cyborg2/strips/old_down.png 2026-12-03-cyborg2/strips/night_down.png
+tab 48x48 2026-12-03-cyborg2/strips/old_right.png 2026-12-03-cyborg2/strips/night_right.png
+tab 64x64 2026-12-03-cyborg2/strips/old_slash.png 2026-12-03-cyborg2/strips/night_slash.png
+answer left
+taste 2026-12-03 no cyborg2
+said looks extremely fucked. left is better, but make the lense better and exchange colors
+from 2026-12-03-cyborg2, taste 2026-12-03 no cyborg2
+
+case cyborg2-plum tune
+q does it read as the user's player with a machine arm and a beam sword, not a robot?
+left first try A: the plain 3d machine arm in rust and sand on the user's player
+right plum scheme: hand drawn wine arm and lime beam stamps over the 3d body, a lens
+base left
+tab 48x48 2026-12-03-cyborg2/strips/old_down.png 2026-12-03-cyborg2/strips/plum_down.png
+tab 48x48 2026-12-03-cyborg2/strips/old_right.png 2026-12-03-cyborg2/strips/plum_right.png
+tab 64x64 2026-12-03-cyborg2/strips/old_slash.png 2026-12-03-cyborg2/strips/plum_slash.png
+answer left
+taste 2026-12-03 no cyborg2
+said looks extremely fucked. left is better
+from 2026-12-03-cyborg2, taste 2026-12-03 no cyborg2
+
+case cyborg2-orchid tune
+q does it read as the user's player with a machine arm and a beam sword, not a robot?
+left first try A: the plain 3d machine arm in rust and sand on the user's player
+right orchid scheme: hand drawn violet arm and lime beam stamps over the 3d body, a lens
+base left
+tab 48x48 2026-12-03-cyborg2/strips/old_down.png 2026-12-03-cyborg2/strips/orchid_down.png
+tab 48x48 2026-12-03-cyborg2/strips/old_right.png 2026-12-03-cyborg2/strips/orchid_right.png
+tab 64x64 2026-12-03-cyborg2/strips/old_slash.png 2026-12-03-cyborg2/strips/orchid_slash.png
+answer left
+taste 2026-12-03 no cyborg2
+said looks extremely fucked. left is better
+from 2026-12-03-cyborg2, taste 2026-12-03 no cyborg2
+
+case wolf-eyes-2px tune
+q the user asked for a bit more detailed werewolf face: which face is better?
+left the werewolf as the user loved it (idle and claw attack, facing down and right)
+right a drawn face over the 3d head: brow, muzzle, nose, fangs, two px slanted eyes
+base left
+tab 32x48 2026-12-03-calibrate/strips/wolf2px_A_down.png 2026-12-03-calibrate/strips/wolf2px_B_down.png
+tab 32x48 2026-12-03-calibrate/strips/wolf2px_A_right.png 2026-12-03-calibrate/strips/wolf2px_B_right.png
+answer left
+taste 2026-12-03 no wolf face eyes
+said eyes are too wide thats ugly
+from 2026-12-03-wolf first shot (cut from agent/crew/wolf-face-1 films), taste 2026-12-03 no wolf face eyes
+
+case crab-b-over-a tune
+q a new creature, the wreck crab: which look to build on? (six legs, shell, lamp eyes, a big claw)
+left A: a round low hubcap shell, a big navy claw with chrome pincers, short eye stalks
+right B: a smaller domed hubcap, a huge claw, eyes on tall stalks
+base none
+tab 48x48 2026-12-03-crab/strips/a_idle_down.png 2026-12-03-crab/strips/b_idle_down.png
+tab 48x48 2026-12-03-crab/strips/a_idle_right.png 2026-12-03-crab/strips/b_idle_right.png
+tab 48x48 2026-12-03-crab/strips/a_jab.png 2026-12-03-crab/strips/b_jab.png
+answer right
+taste 2026-12-03 crab shape
+said b please
+from 2026-12-03-crab, taste 2026-12-03 crab shape
+
+case claws-tuned tune
+q werewolf claw swipe: do the three marks start at the swiping paw, can you tell which arm swipes?
+left before: the claw swipe as it was (marks placed by hand beside the body)
+right after: a tuned swipe, the paw out, the marks drawn from the paw
+base left
+tab 48x48 2026-12-02-review/strips/claws_down_before.png 2026-12-02-review/strips/claws_down_after.png
+tab 48x48 2026-12-02-review/strips/claws_right_before.png 2026-12-02-review/strips/claws_right_after.png
+tab 48x48 2026-12-02-review/strips/claws_up_before.png 2026-12-02-review/strips/claws_up_after.png
+answer left
+taste 2026-12-02 no wolf claw swipe tuned
+said before (the old swipe stays)
+from 2026-12-02-review, taste 2026-12-02 no wolf claw swipe tuned
+
+case chop-settle tune
+q player overhead chop, the end of the swing: after the blade settles low, before it comes back up
+left before: the chop as it was, the blade back up to a guard
+right after: a mocap chop, lean back and in, the blade settles low
+base left
+tab 48x48 2026-12-02-review/strips/chop_right_before.png 2026-12-02-review/strips/chop_right_after.png
+tab 48x48 2026-12-02-review/strips/chop_down_before.png 2026-12-02-review/strips/chop_down_after.png
+answer left
+taste 2026-12-02 no player chop from mocap
+said before; i want the sprite not to be bugged out on the right, the outlines are missing
+from 2026-12-02-review, taste 2026-12-02 no player chop from mocap
+
+case wolf-umber held
+q werewolf colors, dark base with color only as accents: which keeps it readable?
+left current: red fur shaded purple, a purple mane
+right umber: dark brown-black fur, red / purple / pink only on tips, ears, eyes, claws
+base left
+tab 48x48 2026-12-02-review/strips/wolf_current.png 2026-12-02-review/strips/wolf_umber.png
+answer right
+taste 2026-12-02 yes umber wolf
+taste 2026-12-02 mixed umber wolf idle
+said i want your umber wolf its really nice
+from 2026-12-02-review, taste 2026-12-02 yes umber wolf
+
+case side-roll tune
+q does the middle read as a forward roll with the head, hands and boots visible, not a red ball?
+left before: the user's two crouch frames, then one ball turned a quarter each frame
+right new: the crouch frames, a dive, upside down with the boots over, over the back, a squat
+base left
+tab 48x48 2026-12-03-side-roll/strips/roll_right_old.png 2026-12-03-side-roll/strips/roll_right_new.png
+tab 48x48 2026-12-03-side-roll/strips/roll_left_old.png 2026-12-03-side-roll/strips/roll_left_new.png
+answer right
+taste 2026-12-03 yes new side roll
+said right side, proceed
+from 2026-12-03-side-roll, taste 2026-12-03 yes new side roll
+
+case fix-swing tune
+q player swing: the head or hand at the sprite's side, cut flat before, whole and outlined after
+left before: frames cut at the 16 px cell
+right after: the same poses in wider cells, whole outlines
+base left
+tab 48x48 2026-12-02-fixes/strips/player_swing_right_before.png 2026-12-02-fixes/strips/player_swing_right_after.png
+tab 48x48 2026-12-02-fixes/strips/player_swing_down_before.png 2026-12-02-fixes/strips/player_swing_down_after.png
+answer right
+taste 2026-12-02 yes cut outlines fixed
+said after
+from 2026-12-02-fixes, taste 2026-12-02 yes cut outlines fixed
+
+case world-trees held
+q world art reshaded with new colors: the bush's light spots as scarlet berries, the bramble's berries
+left now: the user's trees and bushes
+right reshaded: only hues changed, every shape and light spot where it was
+base left
+tab 64x64 2026-12-02-world/strips/trees_before.png 2026-12-02-world/strips/trees_after.png
+answer left
+taste 2026-12-02 no world reshade
+said horrible reshade, i meant really a redraw colorwise, no big change tho. you dont even used colors well
+from 2026-12-02-world, taste 2026-12-02 no world reshade
+
+case font-b-over-a tune
+q a new smaller ui font: which reads better? only the font changes
+left font a: caps only, cap 5 px, no shadow
+right font b: mixed case, cap 6, x-height 4, ink shadow
+base none
+tab 232x80 2026-12-03-ui/strips/1_sign_a.png 2026-12-03-ui/strips/1_sign_b.png
+tab 232x132 2026-12-03-ui/strips/1_menu_a.png 2026-12-03-ui/strips/1_menu_b.png
+answer right
+taste 2026-12-03 ui concepts
+taste 2026-12-03 no font a
+said font b; no font a was not that nice font b
+from 2026-12-03-ui, taste 2026-12-03 ui concepts, no font a
+
+case ai-chibi tune
+q player design: keep the user's design or take a new one (reduced to game size)?
+left ours: the user's own player
+right a chibi concept from a local model, reduced to game size
+base left
+tab 64x44 2026-12-02-player/img/one_ours.png 2026-12-02-player/img/one_chibi.png
+tab 256x130 2026-12-02-player/img/game_ours.png 2026-12-02-player/img/game_chibi.png
+answer left
+taste 2026-12-02 no ai player concepts
+said the recommendations are horrible, my design is way better
+from 2026-12-02-player, taste 2026-12-02 no ai player concepts
+
+case dust-shade tune
+q the dust puff off the path in a tree's shade: pink today, new pale gray blue in shade, white in sun
+left today: the puff turns pink in shade
+right new: gray blue in shade, white in sun, same sizes
+base left
+tab 64x64 2026-12-03-ambient/strips/shade_before.png 2026-12-03-ambient/strips/shade_after.png
+tab 64x64 2026-12-03-ambient/strips/sun_before.png 2026-12-03-ambient/strips/sun_after.png
+answer right
+taste 2026-12-03 yes ambient particles
+said the new side is nice (dust in tree shade gray blue over pink; our own critic liked pink)
+from 2026-12-03-ambient, taste 2026-12-03 yes ambient particles
+
+case crab-b-over-c tune
+q a new creature, the wreck crab: which look to build on? (six legs, shell, lamp eyes, a big claw)
+left B: a smaller domed hubcap, a huge claw, eyes on tall stalks
+right C: a wide flat oval hubcap, a big claw, eyes splayed at the shell's corners
+base none
+tab 48x48 2026-12-03-crab/strips/b_idle_down.png 2026-12-03-crab/strips/c_idle_down.png
+tab 48x48 2026-12-03-crab/strips/b_idle_right.png 2026-12-03-crab/strips/c_idle_right.png
+tab 48x48 2026-12-03-crab/strips/b_jab.png 2026-12-03-crab/strips/c_jab.png
+answer left
+taste 2026-12-03 crab shape
+said b please
+from 2026-12-03-crab, taste 2026-12-03 crab shape
+
+case wolf-eyes-1px held
+q the werewolf with a more detailed face: idle face (eyes, muzzle, nose, fangs), then the claws
+left before: the werewolf face as the user loved it
+right now: a drawn face with one px eyes, the claws across the faced side
+base left
+tab 64x64 2026-12-03-wolf/strips/down_old.png 2026-12-03-wolf/strips/down_new.png
+tab 64x64 2026-12-03-wolf/strips/right_old.png 2026-12-03-wolf/strips/right_new.png
+answer right
+taste 2026-12-03 yes wolf claws across the faced side
+said right side
+from 2026-12-03-wolf (reshot), taste 2026-12-03 yes wolf claws and one px eyes
+
+case thrust-drawback held
+q player thrust: frame 1, after the hand pulls back about 2 px before the stab
+left before: the thrust as it is
+right after: a draw back candidate
+base left
+tab 48x48 2026-12-02-review/strips/thrust_right_before.png 2026-12-02-review/strips/thrust_right_after.png
+tab 48x48 2026-12-02-review/strips/thrust_down_before.png 2026-12-02-review/strips/thrust_down_after.png
+answer left
+taste 2026-12-02 no thrust draw back
+said before
+from 2026-12-02-review, taste 2026-12-02 no thrust draw back candidate
+
+case pounce-paws held
+q werewolf pounce (heavy attack): both paws rake now, two sets of marks instead of one at the snout
+left before: one small set of marks at the snout
+right after: both paws rake, two sets of marks from the paws
+base left
+tab 48x48 2026-12-02-review/strips/pounce_down_before.png 2026-12-02-review/strips/pounce_down_after.png
+tab 48x48 2026-12-02-review/strips/pounce_right_before.png 2026-12-02-review/strips/pounce_right_after.png
+answer right
+taste 2026-12-02 yes wolf pounce
+said after
+from 2026-12-02-review, taste 2026-12-02 yes wolf pounce
+
+case wolf-umber-slate held
+q werewolf colors, dark base with color only as accents: which keeps it readable?
+left slate: blue-grey fur, accents on tips, ears, eyes, claws
+right umber: dark brown-black fur, accents on tips, ears, eyes, claws
+base none
+tab 48x48 2026-12-02-review/strips/wolf_slate.png 2026-12-02-review/strips/wolf_umber.png
+answer right
+taste 2026-12-02 yes umber wolf
+taste 2026-12-02 mixed umber wolf idle
+said i want your umber wolf its really nice
+from 2026-12-02-review, taste 2026-12-02 yes umber wolf
+
+case wolf-umber-ink held
+q werewolf colors, dark base with color only as accents: which keeps it readable?
+left umber: dark brown-black fur, accents on tips, ears, eyes, claws
+right ink: near black fur, accents on tips, ears, eyes, claws
+base none
+tab 48x48 2026-12-02-review/strips/wolf_umber.png 2026-12-02-review/strips/wolf_ink.png
+answer left
+taste 2026-12-02 yes umber wolf
+taste 2026-12-02 mixed umber wolf idle
+said i want your umber wolf its really nice
+from 2026-12-02-review, taste 2026-12-02 yes umber wolf
+
+case fix-pounce tune
+q wolf pounce: the leap's snout or paw at the side cut flat before, whole and outlined after
+left before: the older export, cut at the cell
+right after: rendered fresh in umber, taller cells, nothing cut
+base left
+tab 48x48 2026-12-02-fixes/strips/wolf_pounce_down_before.png 2026-12-02-fixes/strips/wolf_pounce_down_after.png
+tab 48x48 2026-12-02-fixes/strips/wolf_pounce_right_before.png 2026-12-02-fixes/strips/wolf_pounce_right_after.png
+answer right
+taste 2026-12-02 yes cut outlines fixed
+said after
+from 2026-12-02-fixes, taste 2026-12-02 yes cut outlines fixed
+
+case world-flowers held
+q flowers reshaded: the violet flower now a scarlet poppy, the white flower's heart gold
+left now: the user's flowers
+right reshaded: only hues changed
+base left
+tab 48x48 2026-12-02-world/strips/flowers_before.png 2026-12-02-world/strips/flowers_after.png
+answer left
+taste 2026-12-02 no world reshade
+said horrible reshade, i meant really a redraw colorwise
+from 2026-12-02-world, taste 2026-12-02 no world reshade
+
+case world-noon held
+q a whole village scene at noon, reshaded: windows, pots, fences, well, flowers (2.1 % of pixels)
+left now: the user's village
+right reshaded: per pixel accent swaps
+base left
+tab 180x180 2026-12-02-world/strips/village_noon_before.png 2026-12-02-world/strips/village_noon_after.png
+answer left
+taste 2026-12-02 no world reshade
+said horrible reshade. you dont even used colors well. is your tooling this bad?
+from 2026-12-02-world, taste 2026-12-02 no world reshade
+
+case ui-plate held
+q window frame and menu layout: the window edge, the label on its top edge, how each menu is laid out
+left today: the plain box
+right plate: an enamel plate, lit rim, ink inner line, brass rivets, a riveted label, keycaps
+base left
+tab 232x132 2026-12-03-ui/strips/2_menu_l.png 2026-12-03-ui/strips/2_menu_r.png
+tab 232x110 2026-12-03-ui/strips/2_bag_l.png 2026-12-03-ui/strips/2_bag_r.png
+answer right
+taste 2026-12-03 ui concepts
+said font b, and proposal is nice
+from 2026-12-03-ui, taste 2026-12-03 ui concepts
+
+case ai-restyle tune
+q player design: keep the user's design or take a new one (reduced to game size)?
+left ours: the user's own player
+right the user's frames restyled by a local model (red scarf and hood, short tunic)
+base left
+tab 64x44 2026-12-02-player/img/one_ours.png 2026-12-02-player/img/one_restyle.png
+tab 256x130 2026-12-02-player/img/game_ours.png 2026-12-02-player/img/game_restyle.png
+answer left
+taste 2026-12-02 no ai player concepts
+said the recommendations are horrible, my design is way better
+from 2026-12-02-player, taste 2026-12-02 no ai player concepts
+
+case ambient-first held
+q ambient particles: sparks off the snapped cable, seed fluff over the meadow, lantern embers
+left before: no ambient particles
+right after: cable sparks, meadow fluff, lantern embers
+base left
+tab 104x104 2026-12-02-particles/strips/pollen_before.png 2026-12-02-particles/strips/pollen_after.png
+tab 72x72 2026-12-02-particles/strips/cable_before.png 2026-12-02-particles/strips/cable_after.png
+tab 64x64 2026-12-02-particles/strips/embers_before.png 2026-12-02-particles/strips/embers_after.png
+answer left
+taste 2026-12-02 no ambient particles
+said i dont get ambient (a few 1 px dots in wide crops)
+from 2026-12-02-particles step 4, taste 2026-12-02 no ambient particles
+
+case ambient-redo held
+q ambient redone: a cable crackle with a star and arcing sparks, seed fluff on the breeze, embers
+left before: the first ambient particles
+right after: the crackle, fluff with a soft top pixel and a sun star, flickering embers
+base left
+tab 48x48 2026-12-02-ambient/strips/cable_before.png 2026-12-02-ambient/strips/cable_after.png
+tab 64x64 2026-12-02-ambient/strips/fluff_before.png 2026-12-02-ambient/strips/fluff_after.png
+tab 48x48 2026-12-02-ambient/strips/embers_before.png 2026-12-02-ambient/strips/embers_after.png
+answer right
+taste 2026-12-02 yes ambient particles redone
+said right
+from 2026-12-02-ambient, taste 2026-12-02 yes ambient particles redone
+
+case leaves tune
+q calm day under a crown: now and then a leaf comes off, swings as it sinks, lands, fades; motes
+left today: the crown with no falling leaves
+right new: leaves off the crown on the wind, pale motes in the sun
+base left
+tab 96x96 2026-12-03-ambient/strips/tree_before.png 2026-12-03-ambient/strips/tree_after.png
+answer right
+taste 2026-12-03 yes ambient particles
+said the new side is nice
+from 2026-12-03-ambient, taste 2026-12-03 yes ambient particles
+
+case crab2-fixed tune
+q wreck crab B: keep the fixes or the old B? (legs, claw out of the outline, eye stalks, shell)
+left old B: the crab as the user picked it (round 1 render)
+right B with fixes: the critics' weak spots changed in 3d (lighter shell, rim band, light
+  steel legs, the claw raised out of the outline, eyes on tall stalks), no drawn stamps
+base left
+tab 64x64 2026-12-03-crab2/strips/old_idle_down.png 2026-12-03-crab2/strips/new_idle_down.png
+tab 64x64 2026-12-03-crab2/strips/old_idle_right.png 2026-12-03-crab2/strips/new_idle_right.png
+tab 64x64 2026-12-03-crab2/strips/old_jab.png 2026-12-03-crab2/strips/new_jab.png
+answer left
+taste 2026-12-03 no crab2
+said old crab is better (two crew passes had picked right on 9 of 9 and 8 of 9 lines)
+from 2026-12-03-crab2 (via the main session, 2026-12-03)
+
+case dive-roll contested
+q the dodge: is the traveler readable in every frame (hair, face, red cape), not a red ball?
+left now: the tuck ball
+right A: a dive head first, over the shoulder, a deep landing crouch
+base left
+tab 48x48 2026-12-02-roll/strips/roll_right_current.png 2026-12-02-roll/strips/roll_right_a.png
+tab 48x48 2026-12-02-roll/strips/roll_down_current.png 2026-12-02-roll/strips/roll_down_a.png
+answer right
+taste 2026-12-02 yes dive roll A
+taste 2026-12-03 no player dive roll
+said right is nice; a day later in game: the roll of the player is extremely unsatisfying, id
+  much rather have it in the og style (the user's drawn roll came back)
+from 2026-12-02-roll, taste 2026-12-02 yes dive roll A, 2026-12-03 no player dive roll
+
+case cyborg-a-over-b weak
+q does it read at once as the user's player with a machine arm (not a robot)?
+left A: a big plated arm, the visor over the right eye, a torn hem
+right B: a huge plated arm, the visor over the left eye, the cape torn off the arm side
+base none
+tab 48x48 2026-12-03-cyborg/strips/a_down.png 2026-12-03-cyborg/strips/b_down.png
+tab 48x48 2026-12-03-cyborg/strips/a_right.png 2026-12-03-cyborg/strips/b_right.png
+answer left
+taste 2026-12-03 cyborg concepts
+said the arm is nice but the colors are not really special (open.txt: A's arm nice); no explicit
+  pick between A, B and C
+from 2026-12-03-cyborg, taste 2026-12-03 cyborg concepts
