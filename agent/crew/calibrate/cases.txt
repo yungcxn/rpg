@@ -104,7 +104,7 @@ taste 2026-12-02 no player chop from mocap
 said before; i want the sprite not to be bugged out on the right, the outlines are missing
 from 2026-12-02-review, taste 2026-12-02 no player chop from mocap
 
-case wolf-umber held
+case wolf-umber tune
 q werewolf colors, dark base with color only as accents: which keeps it readable?
 left current: red fur shaded purple, a purple mane
 right umber: dark brown-black fur, red / purple / pink only on tips, ears, eyes, claws
@@ -140,7 +140,7 @@ taste 2026-12-02 yes cut outlines fixed
 said after
 from 2026-12-02-fixes, taste 2026-12-02 yes cut outlines fixed
 
-case world-trees held
+case world-trees tune
 q world art reshaded with new colors: the bush's light spots as scarlet berries, the bramble's berries
 left now: the user's trees and bushes
 right reshaded: only hues changed, every shape and light spot where it was
@@ -201,7 +201,7 @@ taste 2026-12-03 crab shape
 said b please
 from 2026-12-03-crab, taste 2026-12-03 crab shape
 
-case wolf-eyes-1px held
+case wolf-eyes-1px tune
 q the werewolf with a more detailed face: idle face (eyes, muzzle, nose, fangs), then the claws
 left before: the werewolf face as the user loved it
 right now: a drawn face with one px eyes, the claws across the faced side
@@ -213,7 +213,7 @@ taste 2026-12-03 yes wolf claws across the faced side
 said right side
 from 2026-12-03-wolf (reshot), taste 2026-12-03 yes wolf claws and one px eyes
 
-case thrust-drawback held
+case thrust-drawback tune
 q player thrust: frame 1, after the hand pulls back about 2 px before the stab
 left before: the thrust as it is
 right after: a draw back candidate
@@ -225,7 +225,7 @@ taste 2026-12-02 no thrust draw back
 said before
 from 2026-12-02-review, taste 2026-12-02 no thrust draw back candidate
 
-case pounce-paws held
+case pounce-paws tune
 q werewolf pounce (heavy attack): both paws rake now, two sets of marks instead of one at the snout
 left before: one small set of marks at the snout
 right after: both paws rake, two sets of marks from the paws
@@ -237,7 +237,7 @@ taste 2026-12-02 yes wolf pounce
 said after
 from 2026-12-02-review, taste 2026-12-02 yes wolf pounce
 
-case wolf-umber-slate held
+case wolf-umber-slate tune
 q werewolf colors, dark base with color only as accents: which keeps it readable?
 left slate: blue-grey fur, accents on tips, ears, eyes, claws
 right umber: dark brown-black fur, accents on tips, ears, eyes, claws
@@ -249,7 +249,7 @@ taste 2026-12-02 mixed umber wolf idle
 said i want your umber wolf its really nice
 from 2026-12-02-review, taste 2026-12-02 yes umber wolf
 
-case wolf-umber-ink held
+case wolf-umber-ink tune
 q werewolf colors, dark base with color only as accents: which keeps it readable?
 left umber: dark brown-black fur, accents on tips, ears, eyes, claws
 right ink: near black fur, accents on tips, ears, eyes, claws
@@ -273,7 +273,7 @@ taste 2026-12-02 yes cut outlines fixed
 said after
 from 2026-12-02-fixes, taste 2026-12-02 yes cut outlines fixed
 
-case world-flowers held
+case world-flowers tune
 q flowers reshaded: the violet flower now a scarlet poppy, the white flower's heart gold
 left now: the user's flowers
 right reshaded: only hues changed
@@ -284,7 +284,7 @@ taste 2026-12-02 no world reshade
 said horrible reshade, i meant really a redraw colorwise
 from 2026-12-02-world, taste 2026-12-02 no world reshade
 
-case world-noon held
+case world-noon tune
 q a whole village scene at noon, reshaded: windows, pots, fences, well, flowers (2.1 % of pixels)
 left now: the user's village
 right reshaded: per pixel accent swaps
@@ -295,7 +295,7 @@ taste 2026-12-02 no world reshade
 said horrible reshade. you dont even used colors well. is your tooling this bad?
 from 2026-12-02-world, taste 2026-12-02 no world reshade
 
-case ui-plate held
+case ui-plate tune
 q window frame and menu layout: the window edge, the label on its top edge, how each menu is laid out
 left today: the plain box
 right plate: an enamel plate, lit rim, ink inner line, brass rivets, a riveted label, keycaps
@@ -319,7 +319,7 @@ taste 2026-12-02 no ai player concepts
 said the recommendations are horrible, my design is way better
 from 2026-12-02-player, taste 2026-12-02 no ai player concepts
 
-case ambient-first held
+case ambient-first tune
 q ambient particles: sparks off the snapped cable, seed fluff over the meadow, lantern embers
 left before: no ambient particles
 right after: cable sparks, meadow fluff, lantern embers
@@ -332,7 +332,7 @@ taste 2026-12-02 no ambient particles
 said i dont get ambient (a few 1 px dots in wide crops)
 from 2026-12-02-particles step 4, taste 2026-12-02 no ambient particles
 
-case ambient-redo held
+case ambient-redo tune
 q ambient redone: a cable crackle with a star and arcing sparks, seed fluff on the breeze, embers
 left before: the first ambient particles
 right after: the crackle, fluff with a soft top pixel and a sun star, flickering embers
@@ -397,7 +397,7 @@ said the arm is nice but the colors are not really special (open.txt: A's arm ni
   pick between A, B and C
 from 2026-12-03-cyborg, taste 2026-12-03 cyborg concepts
 
-case collie-ab held
+case collie-ab tune
 q a new creature, the collie (a herding machine that leads the grazer herd): which look to build on? it must read as a dog machine at 1x, not the grazer, crab or werewolf, and its crouch before the nip must read
 left A, the rough collie: a black dog machine, a high head on a long snout, flap ears, a sand ruff and nudge bar, the lamp on its brow, a whip aerial with a sand tip
 right B, the drover rover: a low stalking black chassis, a wedge head behind a sand bull bar, antenna ears, a sand saddle and chest, a beacon lamp on its shoulders, an aerial with a sand flag
@@ -411,7 +411,7 @@ taste 2026-12-03 yes collie B and banger B
 said id say review #4 both B meaning the collie and banger
 from 2026-12-03-creatures-a
 
-case banger-ab held
+case banger-ab tune
 q a new creature, the banger (a propane bird scarer machine: it hisses, bangs a cone, turns its horn a quarter clockwise): which look to build on? it must read at 1x, not the grazer or the crab, and the hiss before the bang must read
 left A, the bottle lying down: a long rust gas bottle with orange bands on four stubby legs like a squat pig, the brass horn along its back
 right B, the bottle standing: a tall rust gas bottle with orange bands on four splayed legs, the brass horn on top like a cannon on a post
@@ -425,7 +425,7 @@ taste 2026-12-03 yes collie B and banger B
 said id say review #4 both B meaning the collie and banger
 from 2026-12-03-creatures-a
 
-case vampire-ab held
+case vampire-ab tune
 q which look should the vampire form take (the user's player changed: tall, slim, a high collar, an ink and navy coat with a wine lining, snow skin, orange eyes)?
 left A the count: a floor cloak closed over the body, a fan collar framing the head, slicked hair; the flare: risen, the cloak thrown open
 right B turned traveler: the player's spiky hair in ink, a stand collar, a short shoulder cape with two tails, free arms with talons, leaning in; a talon lunge
@@ -440,7 +440,7 @@ taste 2026-12-03 yes vampire A
 said a is nice but needs to be smaller not so tall
 from 2026-12-03-vampire
 
-case vampire-ac held
+case vampire-ac tune
 q which look should the vampire form take (the user's player changed: tall, slim, a high collar, an ink and navy coat with a wine lining, snow skin, orange eyes)?
 left A the count: a floor cloak closed over the body, a fan collar framing the head, slicked hair; the flare: risen, the cloak thrown open
 right C folded wings: the cloak hung from two wing points over the shoulders, a scalloped hem, slicked hair; the wings open with ink ribs
@@ -455,7 +455,7 @@ taste 2026-12-03 yes vampire A
 said a is nice but needs to be smaller not so tall
 from 2026-12-03-vampire
 
-case font2-c held
+case font2-c tune
 q is font b easier to read and less squeezed, with the animated bold and cursive kept?
 left font b today: cap 6, x-height 4, widths 1-5, gap 1, line 10
 right C taller letters: cap 7, x-height 5 (e a s g get their middle stroke), line 12
@@ -469,7 +469,7 @@ taste 2026-12-03 yes font C
 said c: taller letters
 from 2026-12-03-font2
 
-case cyborg3-dawn held
+case cyborg3-dawn tune
 q round 1's A with a red glass lens and the arm's ramps swapped whole: does dawn beat A?
 left round 1's A: the plate arm in wine rust orange sand
 right dawn: the same arm px in violet with sand tops, purple joints, the red lens
@@ -483,7 +483,7 @@ taste 2026-12-03 yes cyborg3 dawn
 said the dawn cyborg is the best but change lens to the other eye
 from 2026-12-03-cyborg3
 
-case kite-ab held
+case kite-ab tune
 q a new creature, the kite and reel (a ground winch flying a kite on a wire, the wire deadly only while a gust holds it taut): which look to build on? (the kite reads as a kite at 1x, its wire taut snow vs slack dotted wine, the reel on the ground beside the grazer)
 left A: a drum roller reel (a rust drum with a sky coil, two short legs) flying a sand box kite of two cells side on with a red ribbon
 right B: a spool walker reel (a standing spool of sky wire on four legs) flying a sand diamond kite face on with a red ribbon tail tied in bows
@@ -496,7 +496,7 @@ taste 2026-12-03 yes kite B and pigeonhole B
 said all b
 from 2026-12-03-creatures-b
 
-case pigeon-ab held
+case pigeon-ab tune
 q a new creature, the pigeonhole (an old mail sorter on wheels that catches what is thrown at it with lazy tong arms and files it into one of six slots): which look to build on? (the catch reads at 1x, the filed slot lights, its shut night form)
 left A: a sorting case, a tall wine cabinet with a 3x2 grid of slots on its front, a drawer, a hooded lamp, brass tongs on its top corners
 right B: a carousel, a round wine drum with six slots round its waist that turns an empty slot to the front, the lamp on a bent stalk, brass tongs
@@ -509,7 +509,7 @@ taste 2026-12-03 yes kite B and pigeonhole B
 said all b
 from 2026-12-03-creatures-b
 
-case vampire2-hair held
+case vampire2-hair tune
 q the user liked A but asked: smaller, not so tall, and a version with hair more like their player's (spiky, messy); does the right do that and stay as nice as A?
 left round 1's A the count: floor cloak, fan collar, slicked hair, the flare
 right A small with the player's spiky hair in a dark navy with a blue sheen
@@ -524,7 +524,7 @@ taste 2026-12-03 yes vampire round 2 step 3
 said A small, your hair
 from 2026-12-03-vampire2
 
-case player-heavy2-sword held
+case player-heavy2-sword tune
 q the rusty sword's second heavy: does it read as the big second hit, a wide sweep?
 left today: the light swing's frames shown again for the second heavy
 right new: coiled low with the blade behind, a wide flat smear across the front, straight out
@@ -538,7 +538,7 @@ taste 2026-12-03 yes player own frames
 said the right side is really good
 from 2026-12-03-player-art
 
-case player-heavy2-great held
+case player-heavy2-great tune
 q the greatsword's second heavy: does it read as the heaviest swing, a wide sweep?
 left today: the light swing's frames shown again for the second heavy
 right new: the wide sweep with the greatsword
@@ -552,7 +552,7 @@ taste 2026-12-03 yes player own frames
 said the right side is really good
 from 2026-12-03-player-art
 
-case player-stab-saber held
+case player-stab-saber tune
 q the saber's finishing stab: does it read as a quick deep stab?
 left today: the sword's thrust frames
 right new: a fencer's lunge, low in guard, the body driving forward, arm and beam one line
@@ -566,7 +566,7 @@ taste 2026-12-03 yes player own frames
 said the right side is really good
 from 2026-12-03-player-art
 
-case player-run held
+case player-run tune
 q running: does it read as running, not a fast walk?
 left today: the walk frames played at run speed
 right new: its own run, leaning in, the cape flaring back, a dip on each step, up in the air
@@ -580,7 +580,7 @@ taste 2026-12-03 yes player own frames
 said the right side is really good
 from 2026-12-03-player-art
 
-case cyborg-dawn-a held
+case cyborg-dawn-a tune
 q the user picked the dawn cyborg; asked: the lens to the other eye, and on the side without the machine arm only a tiny bit of machine. Does the candidate do that better than today's dawn?
 left today's dawn: the red lens over the eye on the arm's side
 right a: the lens moved to the other eye, one small plate cap on the shoulder without the arm
@@ -594,7 +594,7 @@ taste 2026-12-03 yes cyborg dawn a
 said the version of the cyborg you choose, all look really extremely nice
 from 2026-12-03-cyborg-dawn
 
-case vampire-collar-red held
+case vampire-collar-red tune
 q the user picked the left but asked: the inside of the upper collar (the fan collar standing behind the head, its two points past the ears) in another color; does the right do that, part the head from the collar at game size, and stay as nice as the left?
 left step 3: A small with the player's hair, the fan collar's inside wine like the cloak's lining, mostly hidden by the hair
 right the collar's inside in red: the wine at the cheeks turns red and the two points' fronts beside the hair show the red; everything else the same pixels
@@ -607,3 +607,70 @@ answer right
 taste 2026-12-03 yes vampire3 red
 said vampire: red inside ... all look really extremely nice
 from 2026-12-03-vampire3 step 1 (of red, pink over purple)
+
+case flora-flowers tune
+q does the world read nicer and more immersive with these flower fields, in the user's style?
+left today's world at noon
+right flower fields from the user's flower heads, scattered in patches lying in the grass
+base left
+tab 320x180 2026-12-03-flora/strips/south_today.png 2026-12-03-flora/strips/south_new.png
+tab 320x180 2026-12-03-flora/strips/pond_today.png 2026-12-03-flora/strips/pond_new.png
+tab 320x180 2026-12-03-flora/strips/poppy_today.png 2026-12-03-flora/strips/poppy_new.png
+tab 320x180 2026-12-03-flora/strips/cottage_today.png 2026-12-03-flora/strips/cottage_new.png
+answer right
+taste 2026-12-03 yes flora flowers
+said the new flowers and fields are nice
+from 2026-12-03-flora
+
+case house2-b tune
+q the village cottage in the real game (noon, morning, evening, night): does it sit in the user's world as if the same artist made it, and does it read better than today's?
+left today's cottage (5x4 tiles, drawn by the agent on a grid, judged amateur)
+right the picked slate cottage b, a 3d render placed as terrain (7x8 tiles, real size), with the user's cliff pixels on its stones and chimneys, lit and shadowed at its height
+base left
+tab 180x180 2026-12-03-house2/strips/side_today_noon.png 2026-12-03-house2/strips/side_b_noon.png
+tab 180x180 2026-12-03-house2/strips/side_today_morning.png 2026-12-03-house2/strips/side_b_morning.png
+tab 180x180 2026-12-03-house2/strips/side_today_evening.png 2026-12-03-house2/strips/side_b_evening.png
+tab 180x180 2026-12-03-house2/strips/side_today_night.png 2026-12-03-house2/strips/side_b_night.png
+answer right
+taste 2026-12-03 yes house2
+said the proposed houses all are nice and can be used
+from 2026-12-03-house2
+
+case house2-door tune
+q standing at the cottage's door (noon, night): does the scene read well at the player's spot?
+left today's cottage, the player at its door
+right the slate cottage b, the player at its door (its top leaves the view: it is 5x the player's height)
+base left
+tab 200x180 2026-12-03-house2/strips/door_today_noon.png 2026-12-03-house2/strips/door_b_noon.png
+tab 200x180 2026-12-03-house2/strips/door_today_night.png 2026-12-03-house2/strips/door_b_night.png
+answer right
+taste 2026-12-03 yes house2
+said the proposed houses all are nice and can be used
+from 2026-12-03-house2
+
+case house2-c tune
+q the east edge of the map (noon, morning, night): does the farmhouse make the place more immersive and fit the user's world?
+left today: the empty grass at the forest's edge
+right the picked farmhouse c of old world parts (corrugated sheets, a solar panel, a stovepipe, a woodshed), placed as terrain
+base left
+tab 200x180 2026-12-03-house2/strips/c_old_noon.png 2026-12-03-house2/strips/c_new_noon.png
+tab 200x180 2026-12-03-house2/strips/c_old_morning.png 2026-12-03-house2/strips/c_new_morning.png
+tab 200x180 2026-12-03-house2/strips/c_old_night.png 2026-12-03-house2/strips/c_new_night.png
+answer right
+taste 2026-12-03 yes house2
+said the proposed houses all are nice and can be used
+from 2026-12-03-house2
+
+case ground-road tune
+q the user asked for roads much wider and varied, the grass less chunky with variety; does the right read better in the user's world?
+left today: the user's own sand path, one tile, the user's tall grass hatch
+right new: the old road 4 tiles of broken navy asphalt with gravel shoulders, grass kinds by noise with frayed edges, tufts in 4 sizes off the grid (the hatch gone)
+base left
+tab 320x180 2026-12-03-ground/strips/bend_today.png 2026-12-03-ground/strips/bend_new.png
+tab 320x180 2026-12-03-ground/strips/west_today.png 2026-12-03-ground/strips/west_new.png
+tab 320x180 2026-12-03-ground/strips/track_today.png 2026-12-03-ground/strips/track_new.png
+tab 320x180 2026-12-03-ground/strips/spawn_today.png 2026-12-03-ground/strips/spawn_new.png
+answer left
+taste 2026-12-03 no ground
+said the other road review looks fucked
+from 2026-12-03-ground

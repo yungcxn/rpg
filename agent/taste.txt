@@ -140,3 +140,17 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-03 yes cyborg dawn a (review 2026-12-03-cyborg-dawn: the lens on the eye away from
   the arm; a shoulder cap, b + bracer, c + knee plate; the agent's pick a): and the version
   of the cyborg you choose, all look really extremely nice
+2026-12-03 yes crab sounds new (review 2026-12-03-crabsound, 4 steps: the skitter, two
+  clacks, the shell clink and spin whirr, the hubcap ring; today the stand ins): new sounds
+  i choose
+2026-12-03 yes flora flowers (review 2026-12-03-flora: flower fields from the user's heads,
+  ramp trees, wheat / reeds / foxgloves to wade through): the new flowers and fields are
+  nice. i meant "in my style" as in size as sunflowers are huge and i want alo many other
+  flowers stylized and sized similar to them (next: big flower species at sunflower size)
+2026-12-03 yes house2 (review 2026-12-03-house2: b in game, the door, c at the east edge,
+  a's thatch dark and rust): and the proposed houses all are nice and can be used
+2026-12-03 no ground (review 2026-12-03-ground: the old road 4 tiles of navy asphalt with
+  gravel shoulders, grass kinds by noise, speckle tufts instead of the user's hatch; the
+  judge picked new in both orders): the other road review looks fucked
+2026-12-03 yes collie (review 2026-12-03-collie: its moves and the herd step): collie is
+  nice

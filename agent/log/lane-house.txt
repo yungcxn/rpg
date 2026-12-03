@@ -70,3 +70,80 @@ stamp at the house site, plateau_4 (22,4, 9x11) and the pots move (a 9 tile tall
 reaches row 9), max_stamps 32; the door thing, window glow cells and night lights; sheet
 cells: a and b 8x9 tiles less clear corners (about 60 each), c 11x9 (about 85).
 - tex_straw (the path, transposed) removed: unused, read as a woven carpet on thatch.
+
+lane house 2 (the kit for real, worktree agent-acf9b9560f312b6a4 from a6ff87c), 2026-12-03
+brief: b replaces today's cottage at b.house(23, 14, 4) through the plateau stamp path, then c
+at the map edge, then a's thatch reworked as a page step. scratch: /tmp/lane-house2.
+- blocked: a compound shell line (mkdir + cd + heredoc + cat) was refused by the worktree
+  guard as too complex to verify; split into plain calls as the guard says.
+- slip: one zig build px view ran without flock (today's house view), the rest under it.
+- relief: raster.zig Pixel keeps the nearest sample's row and the unit normal; export.py
+  writes a ground line (gx gy tilt); render(.relief) gives per px the height
+  (gy - sy + k d) / (1 + k^2) and the normal in the view's frame (camera space: a roof
+  facing the view is flat, walls tilt down); outline px take a neighbour's. px rasterize
+  ... relief writes them into elevation.png (red) and normals.png (alpha 255: height 3).
+- b: CELL 112x128 (7x8 tiles, the bbox measured: rows 23..143, cols 0..111 of the old
+  128x144), GROUND 56,127; sheet 62,54 (7x8, px get: all clear before); spec
+  agent/art/house/sheet_b.txt; tex_cliff renamed cliff.txt (the spec line fits 100 cols).
+- world: art.House {stamp, door}, art.houses.b; Builder.house(s, door x, door y, text)
+  stamps it and puts the door thing; b at door 25,17 (stamp 22..28 x 10..17); plateau_4
+  moved 22,4 -> 37,4 (its stem filled rows 11..14 under the house: nothing else fits a
+  7x8 house at the cottage's site); the pot 28,16 -> 29,16; art.objects.house dropped
+  (its cells 0,59 5x4 stay, today's look for the page). Test: houses (door solid with a
+  free tile below and the door thing, no prop's feet inside, blocks reach the stamp's top).
+- a's thatch candidates: materials thatch_rust (2 5 7), thatch_old (2 5 5 7), thatch_dark
+  (1 2 5 7), flutes 0.2-0.3 (house.py THATCH=plain|rust|old|dark).
+- first in game (headless, base a6ff87c copied by git archive to /tmp/lane-house2/base for
+  today's shots): b stands, blocks throw its shadow (long and west at 8, east at 17), the
+  dormers shade the slate in the morning and evening (dithered, reads right), the noon roof
+  clean. Night: b's roof goes near black (slate 1 3 3 11 13 two steps down), only the
+  hood's snow triangle reads; today's cottage glows its windows (a glowing cell); b has
+  no lit windows yet (glow is per cell and b's window cells hold orange stone and snow
+  frames; a warm Light per window needs scene.zig, not this lane's).
+- at the door (25,18) b's top leaves the 180 px view: 5x the player, the camera follows the
+  player, the house is only whole from beside it (21,13).
+- thatch round 2: bases 0.42-0.5 kept the roof orange (the roof faces the render's light:
+  level = base + 0.44); bases 0.1-0.35 gave flat rust blobs (no straw); thatch_dark
+  (1 2 5) at flute 0.35 keeps wine bundles; thatch_rust (2 5 7, base 0.2, flute 0.6) plus
+  the user's tall grass strokes (tex_hatch) reads as straw: the two candidates.
+- c placed west at 4..13 x 15..21 first: the forest listening spot (tp 6 20, scenario
+  ambience, listen forest_*) stood in it; moved to the east edge by the dish: stamp
+  82..91 x 18..24, door 85,24. CELL 160x112, GROUND 64,111 (bbox cols 19..169, rows
+  32..143 of 176x144); sheet 69,54 (10x7, px get all clear before).
+- tests/live/day_fx.txt: its plateau shadow spot (26,13) is inside b now: tp 21 13, the
+  cottage's morning shadow over the sand.
+- blocks: per px column the roofs made b 1889 and c 2904 terrain blocks (plateaus all
+  211, max_blocks 1024: the first runs were cut off at the cap). Placed.coarse (houses):
+  blocks over 8 px column groups at their highest, heights floored to 4 px (floor, not
+  ceil: a block above the roof's own px shades it at noon): b 167, c 60, total 438
+  (/tmp/lane-house2/blocks.py counts them from elevation.png). The plateau test's one
+  feet row per face skips house blocks; the house test wants the floored top.
+- c's sheet cells moved 69,54 -> 69,55: row 54 from col 74 is the pounce block's blank
+  wind up frame (art test); the three pngs restored from HEAD and both re-rasterized.
+- with all blocks in, b's roof showed dark patches at noon (beside the dormers, under the
+  chimneys) that 4 px groups (coarse_px 8 -> 4: b 295, c 74 blocks, total 580) did not
+  move: the slates' own normals (tilted pieces snapped to the gentle ring: sun facing
+  0.87, a ramp step down). relief_tilt 0.5: normals tilt half as far (slates facing the
+  view stay flat, walls and sides still turn for lamps and low sun).
+- houses no cliff place: stamp() marks every stamp rock for sound (cliff wind bed and
+  room); the forest spot's loudness fell 1.9 lu with b marked; house() clears it (a
+  house place is the sound lane's).
+- correction: the noon patches were not the normals (they stayed with relief_tilt 0.5) but
+  the house's own blocks: gone with fx shadows off and with house blocks skipped, unmoved
+  by a floor of 8. The sun stands north at noon (shadows fall 0.5 px a px of height
+  south), so any block north of a roof or dormer face px rising over 2 px a row shades
+  it. world.coarse_profile: house heights rise at most 1 px a row northward (then floor
+  4); noon roof now matches shadows off, morning and evening keep the ground shadows
+  (shots /tmp/lane-house2/b_roof.png, dbg_step4/8.png). relief_tilt 0.5 kept (walls
+  still turn for lamps). House test: highest block in (top/2, top].
+- judge (~/Documents/rpg-crew/house2-1, 0.14 usd): b, door, c, a-dark right in both
+  orders; a-rhatch a tie (busy strokes, it prefers the dark straw). Page filled, shots
+  of steps 1, 3, 5 checked headless (kept profile /tmp/lane-house2/ffprof).
+- ambience golden blessed (cliff -38.2 -> -37.6 lu from the plateau move, forest -30.8 ->
+  -30.7); the other bless rewrites were sound jitter in tolerance, put back.
+- gate --gpu: unit, fmt, linecap, raster, proofs, look, light_fx, motion, weather, sword,
+  robot, particles ok. day_fx's terrain check: 9.9% with the house blocks, 2.6% without
+  (the profile lowered them): expect diff>6, green alone after. Red left for the merge:
+  golden.txt debug_view capture (image same, sprites 1555 -> 1875: house blocks) and
+  replay (all 28 "assets changed since the capture"): both want the capture rewrite,
+  which touches tests/golden/frames (not the lane's).

@@ -6,14 +6,19 @@ loss", pipeline what can be): merge each lane as it reports (playbooks/lanes.txt
 then remove its worktree; the next step of its item starts at once.
 - merged today: ui-build, artsetup, wind, cyborg3, pad (log 2026-12-03-24..27, 29), debug,
   crab, creatures-a, font2, voice, player-art, creatures-b, house (log 30, 31),
-  cyborg-dawn, crabsound, vampire round 3 (log 33); the crab sounds wait on the user's
-  ears (ask.txt, page 2026-12-03-crabsound); more creative mobs drafted (q in ask.txt)
-- lanes from a6ff87c, working: ground, flora, house (the kit), collie, banger. Sheet
-  bands (tile x,y): ground y54-62 x20-39, y46-53 x87-103, y33-35 x64-103; flora y54-64
-  x40-61, y46-51 x32-76; house y54-64 x62-103, y3-9 x76-103; collie y22-25 x8-103;
-  banger y74-75 x0-87, y33-34 x5-48, y29-30 x48-103. Merge order: collie before
-  banger (both append to the creature lists); ground before flora and house (world.zig
-  build). Waiting: the mobs q
+  cyborg-dawn, crabsound, vampire round 3 (log 33); the crab sounds: the user picked
+  new on all four steps (taste.txt); more creative mobs drafted (q in ask.txt)
+- lanes from a6ff87c: flora, house, collie merged (log 35, 36); banger done, its page
+  waits on the user (2026-12-03-banger; on merge: robots.max 8 is full, raise to 16 and
+  Game.swing_robots to u16; its spot 86,18 is inside the farmhouse c: move it). Ground
+  rejected (the user: "the other road review looks fucked"; not merged, worktree
+  agent-a57e.. kept for parts): the judge picked it in both orders, calibration running
+  (lane judge-cal). Next ground: minimal change on today's base (the user's path and
+  hatch), q in chat. Next lanes from the next commit: flora2 (big flowers at sunflower
+  size), house3 (night windows, a in game, the barn). Waiting: the mobs q
+- px free knows no reserved blank frames (claws recover, pounce wind up, plateau stamp
+  rects): four lanes hit them, the art test caught each; teach px free the reserved
+  rects (art.zig strips and stamps) so bands are right before a lane starts
 
 milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user may reorder):
 - m5 ui finish: font b less squeezed (the user 2026-12-03 on review 2026-12-03-ui-build:
@@ -40,10 +45,24 @@ milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user
   Research and q round done (kb/world-plan.txt, kb/design.txt m6 world decisions); lanes
   per part: ground, grass and roads; flora; house kit; props after. Houses (lane house,
   merged): picked (kb/design.txt m6 houses): plain c farmhouse, plain b with the cliff
-  stones, a after a thatch rework; next the kit for real on the plateau path (elevation and normals
-  from the render, collision, max_lift 80 or a lower chimney, a test), farmhouse, barn.
+  stones, a after a thatch rework. Lane house 2 (agent/log/lane-house.txt): b and c in
+  game as stamps (px rasterize relief: elevation and normals from the render; art.houses,
+  world Builder.house, a test), b at the cottage's site (plateau_4 moved east), c at the
+  east edge; merged; the user: all houses nice and can be used (taste.txt). Next (lane
+  house3): the night windows (b and c go black, today's cottage glowed: a warm Light per
+  window, keeps today's feature), a in game with the dark straw (the judge's pick of the
+  two; its chimney 91 px: lower it under max_lift 80), the barn.
   Taste rule: agent props drawn on grids read amateur (taste.txt 2026-11-28); 3d renders
-  of the user's design pass
+  of the user's design pass.
+  Flora (lane flora, agent/log/lane-flora.txt): the user's tree recombined and ramp
+  swapped, flower fields, wheat, reeds and foxgloves you wade through: merged; the user:
+  the new flowers and fields are nice. Next (lane flora2): big flower species at the
+  sunflower's size and stylization (the user: "in my style" means sized like the
+  sunflowers, many other flowers like them); then new 3d tree species
+  beside them (pine, birch, willow at the pond; kb/world-plan.txt 3e), undergrowth (the
+  user's brambles 3,11..14 unused, logs, stumps), the south forest band mixed with the
+  variants; left: robots and crabs walk tall plants with their legs showing, no rustle
+  sound in them yet (sound lane)
 - m3 creatures (art overhaul top priority, the user 2026-11-30; kb/creatures.txt):
   creatures as data, A (kb/design.txt 2026-12-03): grazer row (log 2026-12-03-15),
   explorer refill model (log 2026-12-03-16), the crab row merged (lane crab, log
@@ -53,9 +72,12 @@ milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user
   Next enemies decided (kb/design.txt m3 / m6 enemies, specs in kb/enemy-concepts.txt):
   collie (leads the herd), banger, kite and reel, pigeonhole, murmuration, lamp heron,
   burning glass, the mower reworked, the pike. Looks: collie B and banger B picked (the
-  user 2026-12-03, taste.txt; blender collie.py, banger.py merged), their rows next on the
-  crab's pattern; kite B and pigeonhole B picked (lane creatures-b, the user: all b). The
-  user: "we can even get more creative here with more mobs": round 2 in
+  user 2026-12-03, taste.txt; blender collie.py, banger.py merged); the collie row and the
+  herd step built (lane collie, kb/creatures.txt; review 2026-12-03-collie waits; next its
+  sounds: the two note whistle, the nip whine; left: night bedding, the drive's curve);
+  the banger row on the crab's pattern (robots.max 16 first, debt.txt); kite B and
+  pigeonhole B picked (lane creatures-b, the user: all b). The user: "we can even get more
+  creative here with more mobs": round 2 in
   kb/enemy-concepts.txt, q in ask.txt
 - m1 combat polish (rules built, the user: souls-right, keep; kb/design.txt combat
   2026-11-29): own frames merged (lane player-art): heavy2 a wide flat sweep (sword,

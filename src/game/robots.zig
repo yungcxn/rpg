@@ -7,6 +7,9 @@
 // with `flip` lies on its back instead), and a bar left alone its `rest` ticks is whole again.
 // a kind with a guard tucks on a chain's second hit (front hits under its hold clink off),
 // then strikes back. down or left alone, they are back at home once the player is far away.
+// a leading kind (the collie) herds the grazers near its home: they wander around it and
+// attack only when it whistles them in, one machine of a herd at a time; it attacks from the
+// spot that puts the player between it and its herd. downed, its herd scatters.
 // struct of arrays with a kind each, the kind's numbers a comptime row (`creatures`),
 // deterministic (wandering from a hash of the tick).
 const std = @import("std");
@@ -31,7 +34,7 @@ pub const State = enum(u8) {
     // its bar broken: on its back, open to a riposte
     flipped,
 };
-pub const Kind = enum { grazer, crab };
+pub const Kind = enum { grazer, crab, collie };
 
 // it starts `reach` px from the player (the guard's attack: when the guard ends) and winds up,
 // the aim following for its first `lock` ticks; then it flies `active` ticks at `speed` px a
@@ -76,6 +79,10 @@ pub const Creature = struct {
     guard: ?Guard = null,
     flip: u16 = 0,
     death: u16 = 0,
+    // px a tick it chases at
+    run: f32 = 0.7,
+    // it leads the grazers near its home (`herd_join` px) as its herd
+    leads: bool = false,
 
     // attack k: its own, past them the guard's
     pub fn attack(c: *const Creature, k: u8) *const Attack {
@@ -142,6 +149,32 @@ const crab_spin: Attack = .{
     .parry = false,
 };
 
+// the collie (kb/enemy-concepts.txt 3.5, the drover; it leads the grazer herd): its attacks
+// hardly hurt, they move the player (a hurt knocks away from it, toward its herd). the nip
+// darts 24 px out of the herding crouch (parry it); a player stepping off its line meets the
+// drive, a 52 px run (roll only, told by a snow lamp)
+const collie_nip: Attack = .{
+    .reach = 46,
+    .windup = 18,
+    .lock = 10,
+    .active = 6,
+    .recover = 20,
+    .speed = 4,
+    .harm = 1,
+    .claw = 4,
+};
+const collie_drive: Attack = .{
+    .reach = 66,
+    .windup = 24,
+    .lock = 16,
+    .active = 20,
+    .recover = 30,
+    .speed = 2.6,
+    .harm = 2,
+    .claw = 4,
+    .parry = false,
+};
+
 pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
     .grazer = creature(.{}),
     .crab = creature(.{
@@ -156,14 +189,27 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .flip = 75,
         .death = 30,
     }),
+    .collie = creature(.{
+        .hp = 6,
+        .poise = 3,
+        .senses = .{ .spot = 88, .give_up = 160 },
+        .size = 32,
+        .body = .{ 6, 12, 20, 14 },
+        .base = .{ 8, 20, 16, 6 },
+        .attacks = &[_]Attack{ collie_nip, collie_drive },
+        .death = 30,
+        .run = 1.2,
+        .leads = true,
+    }),
 });
 
 // px and ticks the same for every kind; speeds in px per tick
 pub const reset_px = 320.0;
 pub const patrol_radius = 36.0;
 const patrol_speed = 0.35;
-const chase_speed = 0.7;
 const alert_ticks = 22;
+// a roll only attack not out of a guard is told at least this long (the lamp code)
+const roll_only_told = 20;
 const stagger_ticks = 14;
 const stagger_push = 1.8;
 pub const open_ticks = 60;
@@ -172,6 +218,17 @@ const push_fade = 0.82;
 // a lunge that lands stops dead and rebounds at this share of its speed
 const bounce = 0.5;
 const wander_ticks = 150;
+// the herd: grazers this near a leader's home join it; it circles the player this far off,
+// placed this near its spot; a call blinks the member's lamp twice over `call_ticks` (the
+// leader whistles as long), then that member attacks; a downed leader's herd runs
+// `scatter_ticks` from it, then each goes its own way
+const herd_join = 160.0;
+const circle_px = 40.0;
+const placed_px = 10.0;
+pub const call_ticks = 24;
+const circle_ticks = 90;
+const scatter_ticks = 180;
+const no_lead = max;
 
 // the grazer with `deltas` (the fields that differ; senses field by field), checked for what
 // the shared states, the bar and the explorer rely on
@@ -181,12 +238,14 @@ fn creature(comptime deltas: anytype) Creature {
     // a break refills the bar, a chip rests it: a bar is never empty, chipped while it rests
     if (c.poise == 0 or c.rest == 0) @compileError("a poise bar or a rest of 0");
     if (c.back == 0) @compileError("a back that takes no poise");
+    if (c.run <= 0) @compileError("a chase that never moves");
     const s = c.senses;
     var near: f32 = 0;
     for (c.attacks) |a| {
         if (!(near < a.reach)) @compileError("reaches out of order: 0 < reach < the next");
         near = a.reach;
         check(a);
+        if (!a.parry and a.windup < roll_only_told) @compileError("a roll only attack told short");
     }
     if (!(c.attacks.len > 0 and near < s.spot and s.spot < s.give_up and s.give_up < reset_px))
         @compileError("ranges out of order: reach < spot < give up < reset");
@@ -259,7 +318,14 @@ pub const Robots = struct {
     // where it looks: the way it walks, the player, held through an attack and a guard; a hit
     // from the side it turns its back on takes the row's `back` times the poise
     face: [max][2]f32 = @splat(.{ 0, 1 }),
+    // the leader of its herd (no_lead: none)
+    lead: [max]u8 = @splat(no_lead),
+    // called in by its leader: the lamp's blink ticks left plus 1; 1: its turn to attack
+    call: [max]u8 = @splat(0),
+    // ticks it still runs from its downed leader, along its aim
+    scatter: [max]u8 = @splat(0),
 
+    // a grazer joins the nearest leader within herd_join of its home
     pub fn init(homes: []const [2]f32, kinds: []const Kind) Robots {
         var r: Robots = .{ .n = @min(homes.len, max) };
         for (homes[0..r.n], kinds[0..r.n], 0..) |h, k, i| {
@@ -269,7 +335,109 @@ pub const Robots = struct {
             r.hp[i] = creatures.get(k).hp;
             r.poise[i] = creatures.get(k).poise;
         }
+        for (0..r.n) |i| {
+            if (r.kind[i] != .grazer) continue;
+            var near: f32 = herd_join;
+            for (0..r.n) |l| {
+                const d = distance(r.home[l], r.home[i]);
+                if (!creatures.get(r.kind[l]).leads or d >= near) continue;
+                near = d;
+                r.lead[i] = @intCast(l);
+            }
+        }
         return r;
+    }
+
+    // the living leader of robot i's herd
+    pub fn leader(r: *const Robots, i: usize) ?usize {
+        const l = r.lead[i];
+        if (l == no_lead or !r.alive(l)) return null;
+        return l;
+    }
+
+    fn member(r: *const Robots, j: usize, l: usize) bool {
+        return r.lead[j] == l and r.alive(j) and r.scatter[j] == 0;
+    }
+
+    // a member of leader l's herd called in, in an attack or its recover: one machine attacks
+    // at a time
+    fn herd_busy(r: *const Robots, l: usize) bool {
+        for (0..r.n) |j| {
+            if (!r.member(j, l)) continue;
+            if (r.call[j] > 0) return true;
+            switch (r.state[j]) {
+                .windup, .lunge, .gap, .again, .recover => return true,
+                else => {},
+            }
+        }
+        return false;
+    }
+
+    // where leader l stands to herd: `circle_px` behind the player at `target` as seen from
+    // the middle of its herd (null: no herd)
+    fn herd_spot(r: *const Robots, l: usize, target: [2]f32) ?[2]f32 {
+        var sum = [2]f32{ 0, 0 };
+        var n: f32 = 0;
+        for (0..r.n) |j| if (r.member(j, l)) {
+            const m = r.middle(j);
+            sum = .{ sum[0] + m[0], sum[1] + m[1] };
+            n += 1;
+        };
+        if (n == 0) return null;
+        const away = unit(.{ target[0] - sum[0] / n, target[1] - sum[1] / n });
+        return .{ target[0] + away[0] * circle_px, target[1] + away[1] * circle_px };
+    }
+
+    // leader l whistles the member nearest the player at `target` (within the member's spot)
+    // in and stands in its alert while the call blinks; false: none to call
+    fn whistle(r: *Robots, l: usize, target: [2]f32) bool {
+        var pick: ?usize = null;
+        var near: f32 = std.math.floatMax(f32);
+        for (0..r.n) |j| {
+            if (!r.member(j, l) or (r.state[j] != .patrol and r.state[j] != .chase)) continue;
+            const d = distance(r.middle(j), target);
+            if (d >= r.row(j).senses.spot or d >= near) continue;
+            near = d;
+            pick = j;
+        }
+        const j = pick orelse return false;
+        r.call[j] = call_ticks + 1;
+        r.state[l] = .alert;
+        r.timer[l] = call_ticks;
+        return true;
+    }
+
+    // robot i spots the player at `target`: a leader whistles a member in, any other beeps.
+    // shortcut: the whistle is an alert to the game (the beep) until the collie sounds land
+    fn spots(r: *Robots, i: usize, target: [2]f32) Event {
+        const m = r.middle(i);
+        r.face[i] = unit(.{ target[0] - m[0], target[1] - m[1] });
+        if (r.row(i).leads and r.whistle(i, target)) return .alert;
+        r.state[i] = .alert;
+        r.timer[i] = alert_ticks;
+        return .alert;
+    }
+
+    // robot i winds up attack k at the player `to` away
+    fn wind_up(r: *Robots, comptime c: Creature, i: usize, k: u8, to: [2]f32) Event {
+        r.call[i] = 0;
+        r.pick[i] = k;
+        r.state[i] = .windup;
+        r.timer[i] = c.attacks[k].windup;
+        r.aim[i] = unit(to);
+        return .windup;
+    }
+
+    // leader l down: its herd runs from it
+    fn scatter_herd(r: *Robots, l: usize) void {
+        const from = r.middle(l);
+        for (0..r.n) |j| if (r.member(j, l)) {
+            const m = r.middle(j);
+            r.state[j] = .patrol;
+            r.call[j] = 0;
+            r.scatter[j] = scatter_ticks;
+            r.aim[j] = unit(.{ m[0] - from[0], m[1] - from[1] });
+        };
     }
 
     // robot i's numbers
@@ -360,9 +528,12 @@ pub const Robots = struct {
             r.hp[i] = c.hp;
             r.poise[i] = c.poise;
             r.poise_rest[i] = 0;
+            r.call[i] = 0;
+            r.scatter[i] = 0;
             return null;
         }
         r.timer[i] -|= 1;
+        if (r.call[i] > 1) r.call[i] -= 1;
         if (r.poise_rest[i] > 0) {
             r.poise_rest[i] -= 1;
             if (r.poise_rest[i] == 0) r.poise[i] = c.poise;
@@ -370,19 +541,31 @@ pub const Robots = struct {
         switch (r.state[i]) {
             .down => {},
             .patrol => {
+                if (r.scatter[i] > 0) {
+                    r.scatter[i] -= 1;
+                    r.move(i, scale(r.aim[i], c.run), solid);
+                    return null;
+                }
+                const herd = r.leader(i);
+                // called in: it stands and looks while its lamp blinks, then its turn comes
+                if (herd != null and r.call[i] > 0) {
+                    r.face[i] = unit(to);
+                    if (r.call[i] == 1) r.state[i] = .chase;
+                    return null;
+                }
+                // a member wanders around its leader, a lone robot around its home
+                const center = if (herd) |l| [2]f32{
+                    r.middle(l)[0] - c.size / 2,
+                    r.middle(l)[1] - c.size / 2,
+                } else r.home[i];
                 const v = mix(tick / wander_ticks, @intCast(i));
                 const angle = @as(f32, @floatFromInt(v % 628)) / 100;
                 const goal = [2]f32{
-                    r.home[i][0] + @cos(angle) * patrol_radius,
-                    r.home[i][1] + @sin(angle) * patrol_radius,
+                    center[0] + @cos(angle) * patrol_radius,
+                    center[1] + @sin(angle) * patrol_radius,
                 };
                 r.step_toward(i, goal, patrol_speed, solid);
-                if (dist < c.senses.spot) {
-                    r.state[i] = .alert;
-                    r.timer[i] = alert_ticks;
-                    r.face[i] = unit(to);
-                    return .alert;
-                }
+                if (herd == null and dist < c.senses.spot) return r.spots(i, target);
             },
             .alert => {
                 r.face[i] = unit(to);
@@ -390,16 +573,32 @@ pub const Robots = struct {
             },
             .chase => {
                 r.face[i] = unit(to);
-                if (dist > c.senses.give_up) {
+                if (r.leader(i) != null and r.call[i] != 1) {
+                    // not its turn: back to the herd
                     r.state[i] = .patrol;
-                } else if (pick_for(c, dist)) |k| {
-                    r.pick[i] = k;
-                    r.state[i] = .windup;
-                    r.timer[i] = c.attacks[k].windup;
-                    r.aim[i] = unit(to);
-                    return .windup;
+                } else if (dist > c.senses.give_up) {
+                    r.state[i] = .patrol;
+                    r.call[i] = 0;
+                } else if (!c.leads) {
+                    if (pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
+                    r.move(i, scale(unit(to), c.run), solid);
+                } else if (r.herd_spot(i, target)) |s| {
+                    // a leader attacks from its spot when its herd is not and circles to it;
+                    // walled off from the spot it takes what it gets; a herd idle its
+                    // `circle_ticks` (the chase's timer) gets the next member whistled in
+                    const busy = r.herd_busy(i);
+                    if (busy) r.timer[i] = circle_ticks;
+                    const k = pick_for(c, dist);
+                    if (!busy and k != null and distance(mid, s) < placed_px)
+                        return r.wind_up(c, i, k.?, to);
+                    if (!busy and r.timer[i] == 0 and r.whistle(i, target)) return .alert;
+                    const before = r.pos[i];
+                    r.circle(i, target, s, c.run, solid);
+                    const stuck = std.meta.eql(before, r.pos[i]);
+                    if (!busy and stuck and k != null) return r.wind_up(c, i, k.?, to);
                 } else {
-                    r.move(i, scale(unit(to), chase_speed), solid);
+                    if (pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
+                    r.move(i, scale(unit(to), c.run), solid);
                 }
             },
             .windup => {
@@ -434,7 +633,11 @@ pub const Robots = struct {
             .recover, .stagger, .open, .flipped => {
                 r.move(i, r.aim[i], solid);
                 r.aim[i] = scale(r.aim[i], push_fade);
-                if (r.timer[i] == 0) r.state[i] = .chase;
+                if (r.timer[i] == 0) {
+                    r.state[i] = .chase;
+                    // a leader back on its feet whistles the next member in
+                    if (c.leads and !r.herd_busy(i) and r.whistle(i, target)) return .alert;
+                }
             },
             .guard => if (c.guard) |g| if (r.timer[i] == 0) {
                 r.pick[i] = c.attacks.len;
@@ -485,8 +688,13 @@ pub const Robots = struct {
         if (r.hp[i] == 0) {
             r.state[i] = .down;
             if (c.death > 0) r.timer[i] = c.death;
+            if (c.leads) r.scatter_herd(i);
             return .down;
         }
+        // a member hit wakes its calm leader
+        if (r.leader(i)) |l| if (r.state[l] == .patrol) {
+            _ = r.spots(l, from);
+        };
         const taken = if (behind) poise *| c.back else poise;
         const chipped = r.poise[i] < c.poise;
         r.poise[i] -|= taken;
@@ -513,6 +721,32 @@ pub const Robots = struct {
         r.timer[i] = if (flips) c.flip else if (opens) open_ticks else stagger_ticks;
         r.aim[i] = scale(away, stagger_push);
         return if (broke) .broke else .chip;
+    }
+
+    // steps around the player at `target` toward `spot`, holding circle_px off; far off it
+    // heads straight for the spot
+    fn circle(
+        r: *Robots,
+        i: usize,
+        target: [2]f32,
+        spot: [2]f32,
+        speed: f32,
+        solid: *const world_mod.Solid,
+    ) void {
+        const mid = r.middle(i);
+        const left = distance(mid, spot);
+        if (left <= speed) return;
+        const d = distance(mid, target);
+        if (d > circle_px * 1.5) {
+            r.move(i, scale(unit(.{ spot[0] - mid[0], spot[1] - mid[1] }), speed), solid);
+            return;
+        }
+        const u = unit(.{ mid[0] - target[0], mid[1] - target[1] });
+        const s = unit(.{ spot[0] - target[0], spot[1] - target[1] });
+        const turn: f32 = if (u[0] * s[1] - u[1] * s[0] >= 0) 1 else -1;
+        const out = (circle_px - d) / circle_px * 2;
+        const v = unit(.{ -u[1] * turn + u[0] * out, u[0] * turn + u[1] * out });
+        r.move(i, scale(v, @min(speed, left)), solid);
     }
 
     // walks toward `goal`, looking the way it goes
@@ -822,4 +1056,133 @@ test "a crab goes down with its death's ticks to play; back at home it is whole"
     try t.expect(!r.alive(0) and r.timer[0] == crab.death);
     _ = r.update(0, .{ 900, 900 }, 1, &open_field);
     try t.expect(r.alive(0) and r.hp[0] == crab.hp and r.poise[0] == crab.poise);
+}
+
+// collie: a lone one at (200, 200) facing right, then one with a herd of three grazers (and a
+// fourth too far away to join)
+const collie = creatures.get(.collie);
+
+fn lone_collie(at: f32) struct { Robots, [2]f32 } {
+    var r = Robots.init(&.{.{ 200, 200 }}, &.{.collie});
+    r.state[0] = .chase;
+    const m = r.middle(0);
+    return .{ r, .{ m[0] + at, m[1] } };
+}
+
+test "a lone collie nips up close (wind up 18, dart 6, recover 20), drives from further" {
+    const t = std.testing;
+    var r, const near = lone_collie(30);
+    _ = r.update(0, near, 0, &open_field);
+    try t.expect(r.state[0] == .windup and r.strike(0).parry and r.strike(0).harm == 1);
+    try t.expectEqual(@as(u32, 18), ticks_in(&r, .windup, near));
+    const at = r.pos[0][0];
+    try t.expectEqual(@as(u32, 6), ticks_in(&r, .lunge, near));
+    try t.expectEqual(@as(f32, 24), r.pos[0][0] - at);
+    try t.expectEqual(@as(u32, 20), ticks_in(&r, .recover, near));
+    var s, const far = lone_collie(56);
+    _ = s.update(0, far, 0, &open_field);
+    try t.expect(s.state[0] == .windup and !s.strike(0).parry and s.strike(0).harm == 2);
+    try t.expectEqual(@as(u32, 24), ticks_in(&s, .windup, far));
+    try t.expectEqual(@as(u32, 20), ticks_in(&s, .lunge, far));
+    try t.expectEqual(@as(u32, 30), ticks_in(&s, .recover, far));
+}
+
+const herd_homes = [_][2]f32{
+    .{ 200, 200 }, .{ 260, 200 }, .{ 250, 250 }, .{ 170, 260 }, .{ 520, 200 },
+};
+const herd_kinds = [_]Kind{ .collie, .grazer, .grazer, .grazer, .grazer };
+
+fn with_herd() Robots {
+    return Robots.init(&herd_homes, &herd_kinds);
+}
+
+test "grazers near a collie's home join its herd and wander around it" {
+    const t = std.testing;
+    var r = with_herd();
+    for (1..4) |j| try t.expectEqual(@as(?usize, 0), r.leader(j));
+    try t.expectEqual(@as(?usize, null), r.leader(4));
+    // the player off the collie's spot, not so far that the robots reset
+    const player = [2]f32{ 216, 440 };
+    var far: f32 = 0;
+    for (0..3000) |k| {
+        for (0..r.n) |i| _ = r.update(i, player, @intCast(k), &open_field);
+        if (k < 600) continue;
+        for (1..4) |j| far = @max(far, distance(r.middle(j), r.middle(0)));
+    }
+    try t.expect(far < 48);
+    for (0..r.n) |i| try t.expectEqual(State.patrol, r.state[i]);
+}
+
+// the herd against a player standing at `player` for `ticks`: one machine attacks at a time,
+// a member only when called, the collie only from its spot (the player between it and the
+// herd's middle); the whistles and the collie's attacks counted
+fn herd_fight(r: *Robots, player: [2]f32, ticks: u32) ![2]u32 {
+    const t = std.testing;
+    var calls: u32 = 0;
+    var strikes: u32 = 0;
+    for (0..ticks) |k| {
+        var was: [max]State = undefined;
+        var called: [max]u8 = undefined;
+        for (0..r.n) |i| {
+            was[i] = r.state[i];
+            called[i] = r.call[i];
+        }
+        for (0..r.n) |i| _ = r.update(i, player, @intCast(k), &open_field);
+        var attacking: u32 = 0;
+        for (0..4) |i| {
+            const s = r.state[i];
+            attacking += @intFromBool(s == .windup or s == .lunge);
+            if (r.call[i] > called[i]) calls += 1;
+            if (s != .windup or was[i] == .windup) continue;
+            if (i > 0) {
+                try t.expectEqual(@as(u8, 1), called[i]);
+                continue;
+            }
+            strikes += 1;
+            const spot = r.herd_spot(0, player).?;
+            const m = r.middle(0);
+            const to_me = unit(.{ m[0] - player[0], m[1] - player[1] });
+            const to_spot = unit(.{ spot[0] - player[0], spot[1] - player[1] });
+            try t.expect(to_me[0] * to_spot[0] + to_me[1] * to_spot[1] > 0.9);
+        }
+        try t.expect(attacking <= 1);
+    }
+    return .{ calls, strikes };
+}
+
+test "the collie whistles one grazer in at a time and attacks from behind the player" {
+    const t = std.testing;
+    var r = with_herd();
+    const player = [2]f32{ 236, 186 };
+    // it spots the player and whistles: one member blinks, the collie stands as long
+    _ = r.update(0, player, 0, &open_field);
+    try t.expect(r.state[0] == .alert and r.timer[0] == call_ticks);
+    var blinking: u32 = 0;
+    for (1..4) |j| blinking += @intFromBool(r.call[j] == call_ticks + 1);
+    try t.expectEqual(@as(u32, 1), blinking);
+    const calls, const strikes = try herd_fight(&r, player, 3000);
+    try t.expect(calls >= 4 and strikes >= 4);
+}
+
+test "a member hit wakes its collie; a downed collie's herd scatters, then each goes alone" {
+    const t = std.testing;
+    var r = with_herd();
+    const m = r.middle(1);
+    try t.expectEqual(Hit.chip, r.hit(1, .{ m[0] + 20, m[1] }, 1, 1));
+    try t.expectEqual(State.alert, r.state[0]);
+    try t.expectEqual(@as(u8, call_ticks + 1), r.call[1]);
+    try t.expectEqual(Hit.down, r.hit(0, .{ 180, 210 }, collie.hp, 0));
+    const before = distance(r.middle(2), r.middle(0));
+    for (1..4) |j| try t.expect(r.state[j] == .patrol and r.scatter[j] == scatter_ticks);
+    try t.expect(r.call[1] == 0 and r.leader(1) == null);
+    const player = [2]f32{ 216, 440 };
+    for (0..scatter_ticks) |k| {
+        for (0..r.n) |i| _ = r.update(i, player, @intCast(k), &open_field);
+    }
+    try t.expect(distance(r.middle(2), r.middle(0)) > before + 100);
+    for (1..4) |j| try t.expectEqual(@as(u8, 0), r.scatter[j]);
+    // alone now: a grazer spots the player by itself
+    const near = [2]f32{ r.middle(2)[0] + 40, r.middle(2)[1] };
+    _ = r.update(2, near, scatter_ticks, &open_field);
+    try t.expectEqual(State.alert, r.state[2]);
 }

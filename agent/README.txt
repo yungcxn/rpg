@@ -71,6 +71,9 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   clicks. listen (zig build listen [-- <dir>]): tests/listen/*.txt as wav clips (kb/audio.txt).
 - lane (zig build lane -- <status|merge> <worktree>, from the main checkout): merges a lane
   (playbooks/lanes.txt); status writes nothing, merge exits 1 on conflicts.
+- flora: patch | spikes | bend | front: flower patches from the user's heads, tall
+  plant cells, as px grids (agent/art/flora/recipe.txt builds every flora grid, sheet.txt
+  places them).
 - blender: agent/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 
 status (agent/):

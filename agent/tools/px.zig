@@ -124,7 +124,9 @@
 //                                    big export), not with wide; [tex <material>
 //                                    <grid>]...: the grid (the user's pixels) laid over
 //                                    the material in screen space, its colors as steps
-//                                    on the rendered band (up to 8)
+//                                    on the rendered band (up to 8); [relief]: with
+//                                    rasterize also each px's height and normal into
+//                                    the elevation and normal maps (a house stamp)
 //   elevate <tx> <ty> <w> <h>        derive the terrain elevation of a plateau stamp (see
 //                                    `elevate`) into assets/elevation.png
 // sword overlays are 3x3 tiles with the body cell at this px offset (scene.zig)
@@ -1401,10 +1403,12 @@ test "turned anchor: the chin under a head turned a quarter sits at its left edg
 // cell that many tiles wide, the figure in its middle), cell <w> <h> (frames cut to a
 // smaller cell on the same ground point; not with wide), paste <mark> <grid> <ax> <ay>
 // [turn r90|r180|r270|flip] [frames <i,j,..>] (a drawn part on the frames with the mark;
-// up to `max_pastes`, later ones on top)
+// up to `max_pastes`, later ones on top), relief (per px its height and normal as terrain:
+// `rasterize` writes them into the elevation and normal maps; not with wide or cell)
 fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const u8) !struct {
     shot: raster.Shot,
     grid: Grid,
+    relief: ?[]raster.Relief = null,
 } {
     const shot = try raster.parse(c.arena, text, name);
     var opt: raster.Options = .{};
@@ -1425,6 +1429,9 @@ fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const
         }
         if (std.mem.eql(u8, args[i], "flash")) opt.flash = true;
         if (std.mem.eql(u8, args[i], "nolines")) opt.lines = false;
+        if (std.mem.eql(u8, args[i], "relief")) {
+            opt.relief = try c.arena.alloc(raster.Relief, shot.w * shot.tris.len * shot.h);
+        }
         if (std.mem.eql(u8, args[i], "wide")) {
             if (i + 1 >= args.len) return error.BadWide;
             const px_wide = try num(args[i + 1]) * tile_px;
@@ -1473,8 +1480,9 @@ fn raster_shot(c: Ctx, text: []const u8, name: []const u8, args: []const []const
     };
     const full: Grid = .{ .w = row, .h = shot.h, .px = px };
     if (crop != null and opt.pad != 0) return error.BadCell;
+    if (opt.relief != null and (crop != null or opt.pad != 0)) return error.BadRelief;
     const grid = if (crop) |cr| try cell_crop(c.arena, full, shot, cr) else full;
-    return .{ .shot = shot, .grid = grid };
+    return .{ .shot = shot, .grid = grid, .relief = opt.relief };
 }
 
 // each frame cut to a w x h cell around the same ground point: centered across, bottom
@@ -1848,6 +1856,7 @@ pub fn main(init: std.process.Init) !void {
         const spec = try cwd.readFileAlloc(io, a[1], arena, .unlimited);
         var lines = std.mem.tokenizeScalar(u8, spec, '\n');
         var n: usize = 0;
+        var maps: ?[2]png.Rgba = null;
         while (lines.next()) |line| {
             const t = std.mem.trim(u8, line, " \r");
             if (t.len == 0 or t[0] == '#') continue;
@@ -1864,9 +1873,21 @@ pub fn main(init: std.process.Init) !void {
             }
             const r = try raster_shot(c, text, w[0], opts);
             const x = try num(w[1]) * tile_px + shift[0];
-            try write(c.img, x, try num(w[2]) * tile_px + shift[1], r.grid);
+            const y = try num(w[2]) * tile_px + shift[1];
+            try write(c.img, x, y, r.grid);
+            if (r.relief) |rel| {
+                if (maps == null) {
+                    const e = try cwd.readFileAlloc(io, elevation_path, arena, .unlimited);
+                    const nm = try cwd.readFileAlloc(io, normals_path, arena, .unlimited);
+                    maps = .{ try png.decode(arena, e), try png.decode(arena, nm) };
+                }
+                try write_relief(maps.?, x, y, r.grid.w, rel);
+            }
             n += 1;
         }
+        if (maps) |m| for ([_][]const u8{ elevation_path, normals_path }, m) |path, img| {
+            try cwd.writeFile(io, .{ .sub_path = path, .data = try png.encode(arena, img) });
+        };
         try save(io, arena, c.img);
         try out.print("rasterized {d} shots into the sheet\n", .{n});
     } else if (std.mem.eql(u8, cmd, "outline")) {
@@ -2156,6 +2177,40 @@ fn flat_normals(sheet: png.Rgba, normals: png.Rgba, r: Rect) usize {
         n += 1;
     };
     return n;
+}
+
+// a rendered relief (`raster ... relief`, w px wide) at x0, y0 of the elevation and normal
+// maps: a raised px gets its lift, a drawn px its normal at full height (3: it shades the
+// ground behind it from point lights), the rest of the rect is cleared
+fn write_relief(
+    maps: [2]png.Rgba,
+    x0: usize,
+    y0: usize,
+    w: usize,
+    rel: []const raster.Relief,
+) !void {
+    const elev, const norm = maps;
+    const h = rel.len / w;
+    if (x0 + w > elev.w or y0 + h > elev.h or elev.w != norm.w or elev.h != norm.h)
+        return error.OutsideSheet;
+    for (0..h) |y| for (0..w) |x| {
+        const r = rel[y * w + x];
+        const drawn = r.drawn;
+        elev.at(x0 + x, y0 + y).* = if (r.lift == 0) @splat(0) else .{ r.lift, 0, 0, 255 };
+        var rgb: [3]u8 = undefined;
+        for (&rgb, r.normal) |*c, v| c.* = @intFromFloat(@round((v + 1) / 2 * 255));
+        norm.at(x0 + x, y0 + y).* = if (drawn) .{ rgb[0], rgb[1], rgb[2], 255 } else @splat(0);
+    };
+}
+
+test "relief: lifts into the elevation map, normals at full height, the rest cleared" {
+    var e: [3 * 4]u8 = @splat(9);
+    var m: [3 * 4]u8 = @splat(9);
+    const maps = [2]png.Rgba{ .{ .w = 3, .h = 1, .px = &e }, .{ .w = 3, .h = 1, .px = &m } };
+    const rel = [_]raster.Relief{ .{ .drawn = true, .lift = 7, .normal = .{ 0, 1, 0 } }, .{} };
+    try write_relief(maps, 1, 0, 2, &rel);
+    try std.testing.expectEqualSlices(u8, &.{ 9, 9, 9, 9, 7, 0, 0, 255, 0, 0, 0, 0 }, &e);
+    try std.testing.expectEqualSlices(u8, &.{ 9, 9, 9, 9, 128, 255, 128, 255, 0, 0, 0, 0 }, &m);
 }
 
 test "flatnormals: only under drawn pixels" {

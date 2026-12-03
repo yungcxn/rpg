@@ -9,8 +9,10 @@
 # front wall), z up. TILT 1: the world's view (ground depth and height 1:1 on screen).
 # built and exported by agent/blender/export.py (kit parts are bmesh functions), `px raster`.
 # D (the user's pixels as texture): px raster <tri> house tex <material> <grid>..., grids in
-# agent/art/house: a: thatch tex_hatch, timber tex_bark, stone and stone_dark tex_cliff;
-# b: stone, stone_dark tex_cliff, timber tex_bark; c: timber and wood_end tex_bark.
+# agent/art/house: a: thatch tex_hatch, timber tex_bark, stone and stone_dark cliff;
+# b: stone, stone_dark cliff, timber tex_bark; c: timber and wood_end tex_bark.
+# into the sheet: agent/art/house/sheet_<house>.txt (px rasterize, relief: elevation and
+# normals from the render; CELL is the stamp, its last row the front wall's ground line)
 
 import math
 import os
@@ -22,6 +24,11 @@ from mathutils import Matrix
 M = 12.5
 TILT = 1.0
 HOUSE = os.environ.get("HOUSE", "a")
+# a's straw: material and flute depth (plain: thatch 0.6; the rework, the user: calmer and
+# darker, the plain one read as an orange mass with rays)
+THATCH = {"plain": ("thatch", 0.6), "rust": ("thatch_rust", 0.6),
+          "old": ("thatch_old", 0.35), "dark": ("thatch_dark", 0.35)}[
+    os.environ.get("THATCH", "plain")]
 
 PARTS = []
 
@@ -372,7 +379,8 @@ def cottage_a():
     # the thatch: a rounded hip at 42 degrees, 5 px over the walls
     o, T, pitch = 5.0, 6.0, 42
     ze = HW - o * math.tan(math.radians(pitch))
-    zr = thatch(hx + o, D / 2 + o, D / 2, 18, ze, T, pitch, rng)
+    zr = thatch(hx + o, D / 2 + o, D / 2, 18, ze, T, pitch, rng, flute=THATCH[1],
+                mat=THATCH[0])
     # a stone chimney through the ridge, right of the middle
     chimney(6, 15, 31, 39, zr - 10, zr + 12, rng, pots=0)
     return (128, 144), (64.0, 143.0)
@@ -435,7 +443,7 @@ def cottage_b():
     for s in (-1, 1):
         x0, x1 = (-hx - 1, -hx + 11) if s < 0 else (hx - 11, hx + 1)
         chimney(x0, x1, D / 2 - 6, D / 2 + 6, zr - 8, zr + 11, rng, pots=0)
-    return (128, 144), (56.0, 143.0)
+    return (112, 128), (56.0, 127.0)
 
 
 # ---------- concept c: a farmhouse from old world parts ----------
@@ -511,7 +519,7 @@ def farmhouse_c():
             part("log", cyl(cx, 16, cz, 24, r, axis="y", seg=12), "timber")
             part("end", cyl(cx, 3.6, cz, 0.4, r - 1.0, axis="y", seg=12), "wood_end")
     sheet_slope(lx0 - 2, lx1 + 3, -3, 26, 32, 33, rng, rusty=1.0, panel=10)
-    return (176, 144), (80.0, 143.0)
+    return (160, 112), (64.0, 111.0)
 
 
 CELL, GROUND = {"a": cottage_a, "b": cottage_b, "c": farmhouse_c}[HOUSE]()

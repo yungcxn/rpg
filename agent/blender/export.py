@@ -210,6 +210,7 @@ def main():
     key_actions(ch, arm)
     with open(out_path, "w") as out:
         out.write(f"cell {ch.CELL[0]} {ch.CELL[1]}\n")
+        out.write(f"ground {ch.GROUND[0]} {ch.GROUND[1]} {getattr(ch, 'TILT', 0.25)}\n")
         for shot, _action, facing, ticks, hidden in ch.SHOTS:
             arm.rotation_euler = (0.0, 0.0, math.radians(FACING_DEG[facing]))
             for i, tick in enumerate(ticks):

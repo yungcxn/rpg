@@ -16,6 +16,7 @@ const particles = @import("particles.zig");
 const ambience = @import("ambience.zig");
 const robots_mod = @import("robots.zig");
 const sfx = @import("sfx.zig");
+const flora = @import("flora.zig");
 const palette = @import("palette");
 const Dir = art.Dir;
 
@@ -37,11 +38,13 @@ const lamp_color = 0xffb060;
 const blink_ticks = 4;
 const robot_eye_radius = 18;
 const robot_eye_color = 0xff7040;
+const robot_snow_color = 0xd8ecff;
 // a winding up robot's lit eye: px right of and below its position (the ground under the
 // eye) and its height over that ground
 const robot_eye = std.EnumArray(robots_mod.Kind, [3]f32).init(.{
     .grazer = .{ 8, 15, 8 },
     .crab = .{ 16, 25, 15 },
+    .collie = .{ 16, 25, 8 },
 });
 const robot_walk_ticks = 8;
 // the crab's idle breath, chase steps, the spin's turn (two in its 16 ticks), the dazed sway
@@ -51,6 +54,11 @@ const crab_chase_ticks = 6;
 const crab_spin_ticks = 2;
 const crab_sway_ticks = 15;
 const crab_kick_ticks = 8;
+// the collie's run (the chase and its circling), the gallop of its drive; a call's blink: the
+// called grazer's lamp and the whistling collie's lamp on and off twice in the call
+const collie_run_ticks = 4;
+const collie_gallop_ticks = 3;
+const call_blink_ticks = robots_mod.call_ticks / 4;
 // a hit dummy leans away while the wobble is above this, swings back past upright, stands
 const dummy_back_from = 11;
 const dummy_still_from = 4;
@@ -70,12 +78,24 @@ const robot_top = std.EnumArray(robots_mod.Kind, f32).init(.{
         art.robot.recover, art.robot.stagger,
     }), art.robot.w, 1),
     .crab = top_of(.crab, &crab_on_feet, art.crab.w, 2),
+    .collie = top_of(.collie, &collie_on_feet, art.collie.w, 2),
 });
 const crab_on_feet = blk: {
     const c = art.crab;
     var out: []const u32 = &.{};
     for (0..c.spin.frames) |f| out = out ++ [_]u32{art.strip_cell(c.spin, f)};
     for ([_]art.Strips{ c.walk, c.idle, c.jab, c.clamp, c.hurt }) |m| {
+        for ([_]Dir{ .down, .up, .right }) |d| for (0..m.get(d).frames) |f| {
+            out = out ++ [_]u32{art.strip_cell(m.get(d), f)};
+        };
+    }
+    break :blk out[0..out.len].*;
+};
+
+const collie_on_feet = blk: {
+    const c = art.collie;
+    var out: []const u32 = &.{};
+    for ([_]art.Strips{ c.trot, c.crouch, c.nip, c.drive, c.hurt, c.whistle }) |m| {
         for ([_]Dir{ .down, .up, .right }) |d| for (0..m.get(d).frames) |f| {
             out = out ++ [_]u32{art.strip_cell(m.get(d), f)};
         };
@@ -352,13 +372,18 @@ fn sword_behind(p: *const Player) bool {
 fn robot_sprite(game: *const Game, i: usize) art.Sprite {
     const r = &game.robots;
     if (r.kind[i] == .crab) return crab_sprite(game, i);
+    if (r.kind[i] == .collie) return collie_sprite(game, i);
     const p = r.pos[i];
     const me = game.player.feet();
     const left = if (r.state[i] == .lunge) r.aim[i][0] < 0 else me[0] + me[2] / 2 < p[0] + 8;
     const step = game.tick / robot_walk_ticks % art.robot.walk.len;
     const shiver = game.tick / robot_shiver_ticks % art.robot.windup.len;
     var c: art.Cell = @bitCast(switch (r.state[i]) {
-        .patrol, .chase => art.robot.walk[step],
+        // called in by its collie: the hot lamp blinks twice
+        .patrol, .chase => if (called_lit(r, i))
+            art.robot.windup[0]
+        else
+            art.robot.walk[step],
         .alert => art.robot.alert,
         .windup => art.robot.windup[shiver],
         .lunge => art.robot.lunge,
@@ -456,6 +481,59 @@ pub fn crab_sound(r: *const robots_mod.Robots, i: usize, e: ?robots_mod.Event, t
             .spin => null,
         },
     };
+}
+
+// a call's lamp is on: its first and third quarter (a call blinks from call_ticks + 1 to 1)
+fn called_lit(r: *const robots_mod.Robots, i: usize) bool {
+    const c = r.call[i];
+    return c > 1 and (robots_mod.call_ticks + 1 - c) / call_blink_ticks % 2 == 0;
+}
+
+// the collie's pick: its row's attacks in order
+const CollieMove = enum(u8) { nip, drive };
+comptime {
+    const a = robots_mod.creatures.get(.collie).attacks;
+    if (a.len != 2 or !a[0].parry or a[1].parry) {
+        @compileError("CollieMove no longer matches the collie row's attacks");
+    }
+}
+
+// a collie's frame by what it does, facing where it looks (left mirrors right, the death
+// too): the alert is its whistle, the lamp blinking with the called grazer's; the nip's wind
+// up is the crouch shivering, the drive's its own roll only stance, both recover spent; the
+// death plays once by its timer, its last frame held
+fn collie_sprite(game: *const Game, i: usize) art.Sprite {
+    const c = art.collie;
+    const r = &game.robots;
+    const d = facing(r.face[i]);
+    const t = game.tick;
+    const move: CollieMove = @fromBackingInt(@intCast(r.pick[i]));
+    const blink = (robots_mod.call_ticks -| r.timer[i]) / call_blink_ticks % 2;
+    const gallop = t / collie_gallop_ticks % 2;
+    const s: art.Strip, const f: u32 = switch (r.state[i]) {
+        .patrol => .{ c.trot.get(d), t / robot_walk_ticks },
+        .chase => .{ c.trot.get(d), t / collie_run_ticks },
+        .alert => .{ c.whistle.get(d), @backingInt(c.Whistle.lit) + blink },
+        .windup => switch (move) {
+            .nip => .{ c.crouch.get(d), t / robot_shiver_ticks % 2 },
+            .drive => .{ c.drive.get(d), @backingInt(c.Drive.wind) },
+        },
+        .lunge => switch (move) {
+            .nip => .{ c.nip.get(d), @backingInt(c.Nip.dart) },
+            .drive => .{ c.drive.get(d), @backingInt(c.Drive.gallop) + gallop },
+        },
+        .recover => .{ c.nip.get(d), @backingInt(c.Nip.recover) },
+        .stagger => .{ c.hurt.get(d), @backingInt(c.Hurt.hit) },
+        .open => .{ c.hurt.get(d), @backingInt(c.Hurt.dazed) },
+        .down => .{
+            mirrored(c.death, d),
+            death_frame(r.row(i).death, r.timer[i], c.death.frames),
+        },
+        // a collie has no second snap, guard or back to lie on
+        .gap, .again, .guard, .flipped => unreachable,
+    };
+    const x = r.pos[i][0] + r.row(i).size / 2 - c.w * tile_px / 2;
+    return art.feet_up(art.sprite(x, r.pos[i][1], art.strip_cell(s, f), c.w, 2), c.feet_up);
 }
 
 fn mirrored(s: art.Strip, d: Dir) art.Strip {
@@ -670,6 +748,15 @@ pub fn sprites(
     const feet_key = world_mod.bottom(me_ground);
     // after a hit the player blinks
     const shown = game.hurt_cool == 0 or game.hurt_cool / blink_ticks % 2 == 0;
+    const wade = wade_under(game);
+    if (wade.kind != .none) {
+        dyn.add_keyed(flora.parted(wade), feet_key - 0.1);
+        const body: art.Size = @bitCast(me.size);
+        if (shown) for (0..body.w) |i| {
+            const x = me.x + @as(f32, @floatFromInt(i * tile_px));
+            dyn.add_keyed(flora.front(wade, x, feet_key, wade_step(&game.player)), feet_key + 0.3);
+        };
+    }
     if (shown) {
         dyn.add_keyed(game.player.drawn(me), feet_key);
         if (sword_sprite(&game.player, me)) |sw| {
@@ -789,13 +876,14 @@ pub fn sprites(
     for (game.world.props) |prop| {
         if (n == room) break;
         if (is_flat(prop) or !casts_in(prop, cam, view)) continue;
+        const drawn = flora.shown(prop, wade) orelse continue;
         while (d < dyn.n and n < room and dyn.items[d].key <= world_mod.bottom(prop)) {
             out[n] = dyn.items[d].s;
             n += 1;
             d += 1;
         }
         if (n == room) break;
-        out[n] = prop;
+        out[n] = drawn;
         n += 1;
     }
     while (d < dyn.n and n < room) : (d += 1) {
@@ -1453,17 +1541,20 @@ pub fn lights(
         };
         n += 1;
     };
-    // a winding up robot's eye lights its surroundings: the telegraph shows in the dark too
+    // a winding up robot's eye lights its surroundings: the telegraph shows in the dark too,
+    // snow before a roll only attack (the lamp code); so does a called grazer's blink
     for (0..game.robots.n) |i| {
         if (n == out.len) break;
-        if (game.robots.state[i] != .windup) continue;
-        const p = game.robots.pos[i];
-        const eye = robot_eye.get(game.robots.kind[i]);
+        const r = &game.robots;
+        const winding = r.state[i] == .windup;
+        if (!winding and !called_lit(r, i)) continue;
+        const p = r.pos[i];
+        const eye = robot_eye.get(r.kind[i]);
         out[n] = .{
             .x = p[0] + eye[0],
             .y = p[1] + eye[1],
             .radius = robot_eye_radius,
-            .color = robot_eye_color,
+            .color = if (winding and !r.strike(i).parry) robot_snow_color else robot_eye_color,
             .height = eye[2],
         };
         n += 1;
@@ -1536,6 +1627,19 @@ fn object_cell(k: world_mod.Object) u32 {
         .rock => art.objects.rock,
         .bush => art.objects.bush,
     };
+}
+
+// the tall plant under the player's feet (none while they hop down a ledge)
+fn wade_under(game: *const Game) flora.Wade {
+    if (game.player.hop != 0) return .none;
+    const f = game.player.feet();
+    return flora.wade_at(&game.world.tall, world_mod.w, .{ f[0] + f[2] / 2, f[1] + f[3] / 2 });
+}
+
+// the leg band's frame: it rustles once a step of the walk or run (half its strip)
+fn wade_step(p: *const Player) u1 {
+    if (p.mode != .walk and p.mode != .run) return 0;
+    return @intCast(p.frame() * 2 / p.strip().frames % 2);
 }
 
 fn tile_of_point(p: [2]f32) usize {
@@ -2063,6 +2167,40 @@ test "a crab shows its move's frame on its feet, left mirroring right, its death
     r.face[0] = .{ 0, 1 };
     r.timer[0] = r.row(0).death;
     try t.expectEqual(art.strip_cell(c.death, 0), robot_sprite(&g, 0).cell);
+    r.timer[0] = 0;
+    try t.expectEqual(art.strip_cell(c.death, c.death.frames - 1), robot_sprite(&g, 0).cell);
+}
+
+test "a collie shows its move's frame on its feet; its whistle blinks with the called lamp" {
+    const t = std.testing;
+    const c = art.collie;
+    var g = Game.init(&world_mod.overworld);
+    const h = g.world.robot_homes[0];
+    g.robots = .init(&.{ h, .{ h[0] + 40, h[1] } }, &.{ .collie, .grazer });
+    const r = &g.robots;
+    try t.expectEqual(@as(?usize, 0), r.leader(1));
+    r.state[0] = .windup;
+    r.pick[0] = @backingInt(CollieMove.drive);
+    r.face[0] = .{ 1, 0.2 };
+    const sp = robot_sprite(&g, 0);
+    try t.expectEqual(art.strip_cell(c.drive.get(.right), @backingInt(c.Drive.wind)), sp.cell);
+    try t.expectEqual(r.pos[0][1] + 32 - c.feet_up, feet(sp));
+    r.face[0] = .{ -1, 0.2 };
+    try t.expectEqual(art.strip_cell(c.drive.get(.left), 0), robot_sprite(&g, 0).cell);
+    // the whistle: lamp lit, dark, lit; the called grazer's hot lamp with it
+    r.state[0] = .alert;
+    r.face[0] = .{ 0, 1 };
+    r.call[1] = robots_mod.call_ticks + 1;
+    for ([_]u8{ 0, 1, 0, 1 }, 0..) |want, k| {
+        const gone: u16 = @intCast(k * call_blink_ticks);
+        r.timer[0] = robots_mod.call_ticks - gone;
+        r.call[1] = @intCast(robots_mod.call_ticks + 1 - gone);
+        try t.expectEqual(art.strip_cell(c.whistle.get(.down), want), robot_sprite(&g, 0).cell);
+        var cell: art.Cell = @bitCast(robot_sprite(&g, 1).cell);
+        cell.flip = false;
+        try t.expectEqual(want == 0, @as(u32, @bitCast(cell)) == art.robot.windup[0]);
+    }
+    r.state[0] = .down;
     r.timer[0] = 0;
     try t.expectEqual(art.strip_cell(c.death, c.death.frames - 1), robot_sprite(&g, 0).cell);
 }

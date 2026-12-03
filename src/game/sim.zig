@@ -22,6 +22,7 @@ pub const robots = @import("robots.zig");
 pub const particles = @import("particles.zig");
 pub const Recorder = @import("Recorder.zig");
 pub const debug = @import("debug.zig");
+pub const flora = @import("flora.zig");
 
 test {
     _ = art;
@@ -46,4 +47,5 @@ test {
     _ = particles;
     _ = Recorder;
     _ = debug;
+    _ = flora;
 }

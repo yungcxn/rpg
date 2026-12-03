@@ -37,16 +37,17 @@ fx shadows on
 step 1
 probe
 expect diff>5 edge<0.607
-# terrain: the tall plateau north of the cottage throws its morning shadow west over the
-# sand and its wing (assets/elevation.png). shadows on change 17.3% here, 8.3% without
-# terrain heights (trees and the cottage only), 2026-11-29
+# terrain: the slate cottage (a stamp with heights from its render, its plateau moved
+# east in 2026-12-03) throws its morning shadow west over the sand (assets/elevation.png).
+# shadows on change 9.9% here, 2.6% without the house's blocks (2026-12-03; the plateau
+# spot was 17.3% and 8.3%, 2026-11-29)
 clock 9
 fx clouds off
-tp 26 13
+tp 21 13
 fx shadows off
 step 2
 probe
 fx shadows on
 step 1
 probe
-expect diff>13
+expect diff>6

@@ -16,9 +16,9 @@ Per tab:
   at full color (moving ground, grass and particles show up there too).
 
 How this user decides (their verdicts, below, outrank everything here):
-1. The approved base stays unless the candidate is clearly better as a whole. When a
-   candidate changed art the user had approved, the user kept the base about 6 times in 10.
-   "Keep base" is a normal answer, not a failure.
+1. With a base, the user took the candidate about 6 times in 10, in recent rounds 13 of 14.
+   They kept the base when the candidate replaced their own work (rule 8), broke the whole,
+   or changed nothing visible. "Keep base" is a normal answer, not a failure.
 2. The whole first: at game size, is it still one sprite in one style, one light, one palette
    family, with every part joined to the body? A new part that looks pasted on (a drawn stamp
    over a rendered body, a part in a color family the sprite did not have, a part that floats
@@ -36,6 +36,13 @@ How this user decides (their verdicts, below, outrank everything here):
    motion that reads better at game speed, a choice that reads clearer (a font, a shape).
 7. Between two new options (gray bars): the one closer to the user's own art and verdicts:
    bold simple shapes, a clear silhouette, character, readability; not the busier one.
+8. A candidate loses, however literally it answers the question or a wish, when:
+   - it swaps what the user drew themselves (their tiles, path, grass hatch, flowers, sprite,
+     their colors) for new drawn, generated or recolored material: a wish (wider, more
+     variety, more detail) is met by building on their pixels, not by replacing them;
+   - a ground or base surface the eye should pass over (grass, road, path, floor) turns into
+     the darkest or loudest mass on screen. A new object (a house, a creature), a flower
+     field or a picked recolor is not such a surface: rules 2 to 7 judge it.
 
 The user's verdicts so far (date, yes / no / mixed, what they saw, then their own words;
 the verdicts of the cases below are left out):

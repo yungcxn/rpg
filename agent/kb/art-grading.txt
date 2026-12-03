@@ -59,3 +59,34 @@ batch 6, verdict = the side both orders pick, else a tie):
   noise at game size. Position bias was small (left 11 of 23 picks).
 - noise: runs of the same prompt differ by 1-2 of 12 cases (order disagreements); 12 held
   cases are 8 verdicts (umber 3, world reshade 3): treat differences under 2 as noise.
+- v4 (lane judge-cal 2026-12-03, after the ground miss: ground-1 took the navy asphalt over
+  the user's path and hatch in both orders while naming the risks itself): rule 8 in
+  judge.txt, three losses no novelty or literal answer outweighs (the user's own pixels
+  swapped for new material; a ground, road, fur or cloth turned the loudest mass; a risk
+  the judge names itself that a rule or verdict rejects). The 12 held cases scored by v2
+  moved to tune first (they had been scored once), so tune 29, held 20 (all verdicts since).
+  Tune (judge4-tune): v2 17/29 (9 ties, 3 misses; v2's runs with a shorter taste.txt) ->
+  v4 23/29 (4 ties, 2 misses: claws-tuned, ambient-first); kept base 10/14, took candidate
+  9/10; left 29 of 58 picks. 0.860 usd.
+  Held (judge4-held, once): v4 5/20 (9 ties, 6 misses). ground-road now right (it cited
+  the swap and the dark ground), but the user took the candidate 13 of 14 times with a base
+  and v4 agreed 4; collie and banger (no base) both missed. Its misses cite bullets 2 and 3
+  on wanted additions: house c and b as "the loudest mass", flora patches "the loudest
+  mass", cyborg3 dawn's violet "a risk the rules reject". Left pane won 29 of 40 picks.
+  No v2 run on these 20 (budget); the live runs before (other case texts) had most of the
+  candidate wins right or tied. 0.636 usd.
+  So: bullet 1 (the user's own pixels replaced) is the lesson; bullets 2 and 3 overfire on
+  new objects and accent colors the user asked for. Next: narrow rule 8 to bullet 1 plus
+  "a ground or base surface turned the loudest mass", and test on the 49 tune cases
+  (~1.5 usd a run; or a subset). The base prior in rule 1 (kept 6 in 10) is stale for the
+  recent rounds (the user took 13 of 14 candidates in the new 20).
+- v5 (lane judge-cal 2026-12-03): rule 8 narrowed to (a) the user's own pixels swapped for
+  new drawn, generated or recolored material and (b) a ground or base surface turned the
+  darkest or loudest mass (a new object, flower field or picked recolor is not one); the
+  self-named-risk point dropped. Rule 1's base rate updated: with a base the user took the
+  candidate about 6 in 10 overall (23 of 38), 13 of 14 in the recent rounds.
+  On the 20 newer cases (judge5-new, tune now, so a fit, not a held measure): 14/20, 3 ties,
+  3 misses (collie and banger, no base, both orders took A; flora-flowers, "busy speckle
+  patches"); ground-road stays right; took the candidate 10/13, kept base 1/1; left 23 of
+  40 picks. v4 on the same 20: 5/20; v2 never ran on them. 0.636 usd. The 29 older tune
+  cases were not rerun on v5 (budget).
