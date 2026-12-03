@@ -15,6 +15,7 @@ const combat = @import("combat.zig");
 const particles = @import("particles.zig");
 const ambience = @import("ambience.zig");
 const robots_mod = @import("robots.zig");
+const sfx = @import("sfx.zig");
 const palette = @import("palette");
 const Dir = art.Dir;
 
@@ -434,6 +435,27 @@ fn crab_sprite(game: *const Game, i: usize) art.Sprite {
     const dx: f32 = if (spin_tell) @as(f32, @floatFromInt(shiver * 2)) - 1 else 0;
     const x = p[0] + r.row(i).size / 2 - c.w * tile_px / 2 + dx;
     return art.feet_up(art.sprite(x, p[1], art.strip_cell(s, f), c.w, 2), c.feet_up);
+}
+
+// the crab's sound this tick over the robots' shared ones (Game.robot_sounds), `tick` the
+// one its frame shows: its legs skitter on each chase step, the clamp's snaps clack (the
+// second its own), the spin whirrs from its wind up through its turn (no servo whine: the
+// spin is roll only, never a parry)
+pub fn crab_sound(r: *const robots_mod.Robots, i: usize, e: ?robots_mod.Event, tick: u32) ?sfx.Sfx {
+    const move: CrabMove = @fromBackingInt(@intCast(r.pick[i]));
+    const event = e orelse {
+        if (r.state[i] != .chase or tick % crab_chase_ticks != 0) return null;
+        return if (tick / crab_chase_ticks % 2 == 0) .crab_skitter else .crab_skitter_b;
+    };
+    return switch (event) {
+        .alert => Game.robot_sounds.get(.alert),
+        .windup => if (move == .spin) .crab_whirr else Game.robot_sounds.get(.windup),
+        .lunge => switch (move) {
+            .clamp => if (r.state[i] == .again) .crab_clack_b else .crab_clack,
+            .jab => Game.robot_sounds.get(.lunge),
+            .spin => null,
+        },
+    };
 }
 
 fn mirrored(s: art.Strip, d: Dir) art.Strip {
@@ -2067,4 +2089,65 @@ test "a chipped robot shows its poise bar over it, dimming at the end, gone when
     g.robots.poise_rest[0] = 0;
     g.robots.poise[0] = g.robots.row(0).poise;
     try t.expectEqual(0, bar_dots(sprites(&buf, &g, cam, view, &.{}, .{}), row, .ink));
+}
+
+// robot 0 against a player at `at` from tick 0 until it leaves `until` or 200 ticks pass:
+// the crab's sounds by the tick they play
+fn crab_heard(r: *robots_mod.Robots, at: [2]f32, until: robots_mod.State) [200]?sfx.Sfx {
+    var out: [200]?sfx.Sfx = @splat(null);
+    for (&out, 0..) |*o, n| {
+        if (n > 0 and r.state[0] == until) break;
+        const tick: u32 = @intCast(n);
+        o.* = crab_sound(r, 0, r.update(0, at, tick, &world_mod.overworld.solid), tick);
+    }
+    return out;
+}
+
+test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spin's whirr" {
+    const t = std.testing;
+    const home = world_mod.overworld.robot_homes[0..1];
+    var r: robots_mod.Robots = .init(home, &.{.crab});
+    const m = r.middle(0);
+    r.state[0] = .chase;
+    var heard = crab_heard(&r, .{ m[0] + 60, m[1] }, .windup);
+    for (heard[0..24], 0..) |h, n| try t.expectEqual(@as(?sfx.Sfx, switch (n) {
+        0, 12 => .crab_skitter,
+        6, 18 => .crab_skitter_b,
+        else => null,
+    }), h);
+    r = .init(home, &.{.crab});
+    r.state[0] = .chase;
+    heard = crab_heard(&r, .{ m[0] + 12, m[1] }, .chase);
+    const clamp = robots_mod.creatures.get(.crab).attacks[0];
+    const second = clamp.windup + clamp.active + clamp.gap;
+    for (heard, 0..) |h, n| {
+        var want: ?sfx.Sfx = null;
+        if (n == 0) want = Game.robot_sounds.get(.windup);
+        if (n == clamp.windup) want = .crab_clack;
+        if (n == second) want = .crab_clack_b;
+        try t.expectEqual(want, h);
+    }
+    r = .init(home, &.{.crab});
+    r.state[0] = .guard;
+    r.timer[0] = 1;
+    heard = crab_heard(&r, .{ m[0] + 12, m[1] }, .recover);
+    try t.expectEqual(@as(?sfx.Sfx, .crab_whirr), heard[0]);
+    for (heard[1..]) |h| try t.expectEqual(@as(?sfx.Sfx, null), h);
+}
+
+test "the whirr spans the spin's wind up and turn, the hubcap lands on the death's last frame" {
+    const t = std.testing;
+    const sounds = @import("sounds");
+    const tps: f32 = Game.ticks_per_second;
+    const row = robots_mod.creatures.get(.crab);
+    const spin = row.guard.?.then;
+    try t.expectEqual(@as(f32, @floatFromInt(spin.windup)) / tps, sounds.crab_spin_windup);
+    try t.expectEqual(@as(f32, @floatFromInt(spin.active)) / tps, sounds.crab_spin_active);
+    const turn: f32 = @floatFromInt(spin.windup + spin.active);
+    const whirr: f32 = @floatFromInt(sfx.samples.get(.crab_whirr).len);
+    try t.expect(whirr / @import("engine").synth.rate > turn / tps);
+    const lands: u16 = @intFromFloat(@round(sounds.crab_cap_lands * tps));
+    const last = art.crab.death.frames - 1;
+    try t.expectEqual(last, death_frame(row.death, row.death - lands, art.crab.death.frames));
+    try t.expect(death_frame(row.death, row.death - lands + 1, art.crab.death.frames) < last);
 }

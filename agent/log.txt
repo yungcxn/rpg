@@ -138,3 +138,5 @@
 2026-12-03-29 pad merged (lane pad): ps4/5 in the souls layout, pad glyphs in the controls menu
 2026-12-03-30 debug, crab, creatures-a merged; four verdicts; lanes resumed after the spend limit
 2026-12-03-31 font C, voices, player frames, kite and pigeonhole, house concepts merged; verdicts
+2026-12-03-32 debt: slow zig build install test
+2026-12-03-33 seven lanes started; cyborg dawn a, crab sounds, vampire red collar merged

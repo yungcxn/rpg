@@ -112,6 +112,7 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
         .{ .s = .robot_beep, .from = 0, .to = 0.05, .hz = 1400 },
         .{ .s = .robot_beep, .from = 0.08, .to = 0.15, .hz = 2100 },
         .{ .s = .drip, .from = 0.03, .to = 0.05, .hz = 3000 },
+        .{ .s = .crab_clink, .from = 0.02, .to = 0.2, .hz = 1175 },
     };
     // the shortest note (drip, 20 ms) still clears it
     const least = 8;
@@ -134,5 +135,37 @@ test "every sound is click free by the meter, its tail into silence too" {
         m.add(samples.get(s));
         m.add(&silence);
         try std.testing.expectEqual(@as(u64, 0), m.result().clicks);
+    }
+}
+
+// how loud a sound is alone: lufs over its 400 ms blocks, a shorter one padded with silence
+// to one block (its momentary loudness)
+fn lufs_of(s: Sfx) f32 {
+    const Meter = @import("engine").Meter;
+    const block = synth.rate * 2 / 5;
+    const x = samples.get(s);
+    const silence: [block]i16 = @splat(0);
+    var l: Meter.Loudness = .init(synth.rate, 1);
+    l.add(x);
+    l.add(silence[0..block -| x.len]);
+    return l.integrated().?;
+}
+
+// lu over the sound they stand in for: a skitter plays every chase step (6 ticks), four in a
+// step's 400 ms; the clamp's second clack and the hubcap's ring a little over
+test "the crab's sounds sit as loud as the robot sounds they stand in for" {
+    const Pair = struct { crab: Sfx, like: Sfx, over: f32 = 0 };
+    const pairs = [_]Pair{
+        .{ .crab = .crab_skitter, .like = .step, .over = -6 },
+        .{ .crab = .crab_skitter_b, .like = .step, .over = -6 },
+        .{ .crab = .crab_clack, .like = .robot_lunge },
+        .{ .crab = .crab_clack_b, .like = .robot_lunge, .over = 1 },
+        .{ .crab = .crab_whirr, .like = .robot_whine },
+        .{ .crab = .crab_clink, .like = .clink },
+        .{ .crab = .crab_ring, .like = .scrap, .over = 1 },
+    };
+    for (pairs) |p| {
+        const gap = lufs_of(p.crab) - lufs_of(p.like) - p.over;
+        try std.testing.expect(@abs(gap) < 1);
     }
 }

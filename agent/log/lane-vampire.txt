@@ -1,0 +1,118 @@
+lane vampire: three look concepts for the vampire form, review page 2026-12-03-vampire
+done:
+- agent/blender/vampire.py: the player's rig (player.py bones, walk keys) stretched to
+  ~34 px in a 32x48 cell like the wolf; VAMPIRE=a|b|c: A the count (floor cloak, fan
+  collar, wine lining, slicked black hair with a widow's peak; flare: risen, cloak thrown
+  open into spread wings), B turned traveler (the player's spiky hair in black, a stand
+  collar, a short shoulder cape with two tails, free arms with talons, leaning in; a talon
+  lunge), C folded wings (the cloak hung from two shoulder points, scalloped hem; flare:
+  bat wings with ink ribs). Shots idle, walk, signature per facing down up right; a face
+  mark.
+- agent/art/vampire/face_down.txt, face_right.txt: ink brows, one px orange eyes, sky
+  hollows, wine lips; nothing from behind.
+- raster.zig: five vampire materials appended after armor_orchid (coat, lining, skin,
+  hair, ink: blue and red only on the lit step) and a separate inked pair block (hair and
+  skin against coat and lining); old materials keep their indices, so old output stays
+  byte equal; a test checks the order, the ramps and the pairs. The materials count test
+  now checks armor_orchid's index (lane cyborg3 appends too: a trivial merge conflict).
+- page ~/Documents/rpg-review/2026-12-03-vampire: steps 1-3 the player left, A B C right
+  (tabs down, up, right, three walks, the signature down and right); steps 4-6 the wolf
+  left for scale (idle down, up, right); every frame 1x on the noon grass crop.
+- grades 92..100 on all 24 strips. Crew judge run2 (both orders agree): A over B, A over C,
+  C over B (~/Documents/rpg-crew/vampire/run2, 0.11 usd; run1 the same for A).
+why:
+- a lining needs its shade center behind it (shell()), else the wine never shows; the
+  arms-only flare was a t-pose, so the wings are parts on the upper arms placed in the
+  raised pose and turned back about the shoulder, shown only in the flare frames.
+- C's wing points were lowered to ear height and tilted out after run1 called them horns;
+  run2 still reads them as raised arms in the idle.
+left / weak spots:
+- the face is a pale mask at zoom (brows read as sockets); no game light on the strips.
+- A and C are thin columns from the side; C's flare wings vanish from the side, its ink
+  ribs are faint on the wine; B reads as the player recolored (the judge, both runs).
+- B's lunge from the front is foreshortened; sheets, morph and moves wait for the pick.
+
+lane vampire round 2: four variants of A, review page 2026-12-03-vampire2
+the user on round 1 (2026-12-03): "a is nice but needs to be smaller not so tall and propose
+again with teeth a version and propose again a version of a with hair more like the
+character".
+done:
+- vampire.py: VAMPIRE=s (A small) and h (s with the player's hair); a, b, c render byte
+  equal to round 1. The small remap runs after the build over A's bones and parts: body
+  under the neck x,y 0.8, z 0.5; head, collar and hair only lowered; boots keep height;
+  arms 0.8 about the shoulder; the flare's wings re-scaled in the raised pose (x 0.8,
+  z 0.6) with A's panel width. h: player.py's hair parts at 0.95 on the 8 px head, z -0.5,
+  in a new material vampire_hair_dim (raster.zig, appended, its test extended); the back
+  hair, back spikes and sideburns hidden in up shots.
+- height: player 22-23 px (sheet cells, opaque rows), wolf 29-31, A 36; s 24, h 24-26
+  (spikes). Why 24: the brief's "close to the player, a little taller at most"; the 8 px
+  head stays (the face stamps need it), so the body takes the cut and lands at the
+  player's own chibi share (head ~45%).
+- faces agent/art/vampire/face_down_fangs.txt, face_right_fangs.txt (round 1's with the
+  brows lifted 1 px, a wider wine mouth, 2 px snow fangs) and face_*_hiss.txt (an open
+  mouth with the fangs, on the flare's risen frames only).
+- page ~/Documents/rpg-review/2026-12-03-vampire2, 5 steps, left round 1's A (strips pixel
+  equal to round 1's), right: 1 A small (round 1 face), 2 small + teeth, 3 small + the
+  player's hair (round 1 face), 4 all three, 5 scale (player, form, wolf on one stretch,
+  with A left, with step 4 right). Tabs down, up, right, three walks, signature down and
+  right, in game (a 128x72 crop of the noon field beside the player). Not served.
+- grade 100 on every strip but the flare down: 94 (v1, v2, as A), 90 (v3, v4: volume drift
+  as A, the spikes' jags). Judge ~/Documents/rpg-crew/vampire2, run3 on the final strips:
+  all four over A in both orders (0.15 usd; run1 the same with 1 px fangs and lash eyes;
+  run2 a tie on v2 that named the lashes as unasked and the fangs as invisible).
+why:
+- the face fix only in the teeth variants (2, 4): those change the face anyway; 1 and 3
+  keep round 1's face so each step shows one ask. Lash eyes (brows gone) lost: the judge
+  called them unasked and busier, so the brows stay, 1 px higher.
+- 1 px fangs on the chin line read as a chin highlight at game size; 2 px hang onto the
+  collar's dark and read. The open mouth is in the flare only (a hiss held in idle reads as
+  a scream).
+- the hair's own blue ramp on the player's bigger hair mass is a blue blob from the front;
+  navy alone merges with the navy collar from behind; ink navy navy blue at base 0.5 holds
+  both. Moving the hair back frees the profile's face but cuts through the collar from
+  behind (a face of depth lines), so it stays at y 0 and the crossing parts hide from behind.
+left / weak spots:
+- the judge's worry on every small step: squat, the count's floor cloak elegance gone
+  (a 26-27 px middle, KZ 0.6, keeps more cloak if the user finds 24 too stubby).
+- fangs only faint at game size (clearer in the flare's hiss); v4's head is the busiest.
+- the small flare is a compact bell, far less sweeping than A's; from behind h shows a
+  short dash where the hair meets the collar; the side views stay thin columns (as A).
+- not in game: no sheet cells, no game light; morph and moves wait for the pick.
+
+lane vampire round 3: the collar's inside in another color, review page 2026-12-03-vampire3
+the user's pick (2026-12-03): "A small, your hair but pls then make the inside of the upper
+"kragen" in another colour" (step 3 of round 2, no fangs).
+done:
+- vampire.py: VAMPIRE=a|b|c|h (s and the teeth gone; face_*_fangs.txt, face_*_hiss.txt
+  deleted, nothing used them); a, b, c export the same triangles as round 1 (sorted lines
+  equal: blender orders the boots' faces differently run to run), h unset renders step 3's
+  strips pixel equal (all 9). VAMPIRE_COLLAR=<material>: the fan collar's inside in it,
+  plus collar_point_in, a smaller cone 0.3 in front of each collar point (its front only).
+- raster.zig: vampire_collar_red (ink wine red red), vampire_collar_plum (ink purple pink
+  pink), inked against hair_dim and skin, appended, the test extended.
+- page ~/Documents/rpg-review/2026-12-03-vampire3, 2 steps, left step 3 (round 2's strips
+  copied), right the candidate; tabs down, up, right, three walks, signature down and
+  right, in game. Not served; headless shots checked (one kept profile, no crash reporter).
+- px diff per strip, rect the head (cell 16,24 16x12; flare 24,22; game 72,34): 0 outside.
+  Changes only in down-facing shots: 19-20 px idle, 64-66 walk, 49-59 flare, 4 the flare
+  right (an ink px where the hair meets the point), 19-20 in game.
+- judge ~/Documents/rpg-crew/vampire3: red right over step 3 in both orders (run1); plum a
+  tie (run2: each order picked its left; old/run1-purple: plain purple a tie, "barely").
+- grade: red as step 3 (100, flare 90); plum flare 82 (10 colors: purple and pink both new).
+why:
+- the hair hides the fan's inside but 1-2 px at each cheek: its lining alone changed 2-6 px
+  a frame, invisible; the points beside the hair are the collar the user sees, their
+  fronts take the inside. 0.4 forward the inner cone poked 1 px out of the up view.
+- dropped: wine on the points and plain purple (melt into the navy at 1x), rust (brown
+  beside the wine).
+left / weak spots:
+- red: the judge's worry, the tips may read as horns or ears; the left cheek's 2 px of red
+  at the face's edge look like a streak; only the lit step shows (plain red).
+- plum: pink tips may read as mouse ears; 10 colors in the flare.
+- 2 px a frame trade between the cheek and the inside where they meet (color vote).
+- once picked: the material becomes VAMPIRE_COLLAR's default for h, then the morph.
+picked (2026-12-03, the user: "vampire: red inside ... all look really extremely nice"):
+- VAMPIRE_COLLAR defaults to vampire_collar_red, h always has collar_point_in; the plum
+  material, its ink pairs and test line dropped. h renders the page's red strips pixel
+  equal (all 9); a, b, c export the same triangles (sorted) as round 1. Held judge case
+  vampire-collar-red in agent/crew/calibrate/cases.txt (answer right, red over step 3).

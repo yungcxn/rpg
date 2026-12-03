@@ -106,3 +106,22 @@ beds, rooms, songs (own design, 2026-11-30):
 - dc (2026-12-02, sa3 test): a pulse at duty d carries a mean of (2d - 1) * vol (pickup
   -0.10, growl -0.05); kept: removing it lifts the peak to (2 - 2d) * vol (+3.5 db at 25%)
   against the mixer's hard clamp; no clicks (attack, 3 ms release), energy under 5 hz.
+
+the wreck crab (lane crabsound, 2026-12-03, sounds.zig crab_*, scene.crab_sound):
+- skitter: two steel taps a chase step (noise 6 ms at 9 / 8.3 khz, soft 0.7, a 3 khz ping
+  in the first), every 6 ticks with the walk frame, a / b by frame; one is 6 lu under a
+  player step (-37.8 vs -31.7 momentary), four in 400 ms hold a step's loudness; the
+  patter reads -30 lufs in 0.4 s windows (the noon field's level).
+- clack: a 6 ms 11 khz tick, pulse 25 % 1150 -> 760 hz 50 ms detune 40 (the knock), a 30 ms
+  scrape; the second snap x1.19 (a minor third) and 1 lu louder: the one to parry.
+- whirr (in place of the servo whine on the spin's wind up: roll only, not a parry): pulse
+  110 -> 250 hz rising through the wind up (tremolo 12 hz), then noise 2.6-3 khz soft 0.4
+  with a 30 hz tremolo for the active ticks, running down 0.25 s. an 80 hz pulse start read
+  as a click (lone edges under 100 hz): start at 110 hz, attack 40 ms.
+- shell: triangle 1180 hz with detune 1758 cents (its partial at 2.76x, a plate's), the
+  clink 0.2 s; the ring out (on death, scrap dropped): a pop, 0.33 s still (the hubcap in
+  the air until the death's last frame), a landing tick, then 0.6 s of the shell tone in
+  tremolo chunks 9, 13, 19, 27, 38 hz fading (an euler disk's wobble speeding up).
+- loudness (momentary, sfx.zig test): clack = robot_lunge (-25.9), whirr = robot_whine
+  (-22.7), clink = the rock's (-29), ring 1 lu over scrap; listen clips today -> new: approach
+  -21.7 -> -22.8, clamp -20.6 -> -20.8, guard -22.0 -> -22.5, death -20.8 -> -21.0, 0 clicks.

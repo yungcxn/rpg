@@ -40,3 +40,7 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   ground for a day (the burner), creatures eat each other while you are away. (agent:
   buzzard, baler, condenser, shrike, stag join; buzzard and stag as looks first; yes to
   all three rules)
+- taste crab sounds (review 2026-12-03-crabsound, 4 steps, today | new): 1 the approach
+  (leg skitter), 2 the clamp (two clacks, the second higher), 3 the shell (clink, the
+  spin's whirr in place of the whine), 4 the death (the hubcap pops and rings out). Left
+  or right per step; the clips: zig build listen writes crab_<move>_<side>.wav

@@ -1,0 +1,7 @@
+# the vampire's face facing down, pasted over the 3d head at the face mark (anchor 3 1.4):
+# brows over one px orange eyes (one px eyes on heads under 12 px), sky hollows under the
+# cheekbones, wine lips; . keeps the 3d pixels
+kk..kk
+.o..o.
+y....y
+..ww..

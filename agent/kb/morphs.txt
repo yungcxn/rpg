@@ -17,6 +17,72 @@ wing arms (4 tiles wide).
 - spell: drain bolt (the bolt cast), costs half a heart, a hit returns it
 - passive: half a heart per 4 robot hp; option: the gauge drains faster by day
 - risk: the face (3d faces read as masks at 10 px): a drawn head per facing
+- look concepts (lane vampire 2026-12-03, review ~/Documents/rpg-review/2026-12-03-vampire):
+  agent/blender/vampire.py loads player.py (bone names, parents, walk keys) and stretches
+  the rig to ~34 px (head 8 px, legs 10 px; the player 22 px, the wolf 30), a 64x48 export
+  cut to 32x48 on the player's feet; VAMPIRE=a|b|c: a the count (floor cloak over the
+  arms, a fan collar behind the head, wine inside, slicked hair with a widow's peak), b
+  turned traveler (the player's spiky hair in black, the hood risen into a stand collar,
+  a short shoulder cape with two tails, slim legs, talons, leaning in), c folded wings (the
+  cloak hung from two wing points at the shoulders, a scalloped hem). Shots vamp_idle,
+  vamp_walk (the player's walk keys), vamp_sig (a, c: the flare, risen with the cloak
+  thrown open; b: a talon lunge) per facing down up right; MARKS face (a face bone in
+  front of the head). Faces: agent/art/vampire/face_down.txt and face_right.txt (ink
+  brows over one px orange eyes, sky hollows, wine lips); none from behind. Materials
+  raster.zig vampire_coat
+  (ink navy, blue only lit square), _lining (wine, red only lit), _skin (snow, sky shade),
+  _hair (black, navy and blue sheen), _ink (trousers, talons, ribs).
+  What held: a lining needs its proxy shade center behind it (the shell() helper), else the
+  inside of a cape shades dark and the wine never shows; a fan collar must stand wider
+  than the head (6.4 against 3.9) and sit back (y 2.4) or the head hides it from the front
+  and it hides the head from behind; black hair on a navy collar merges from behind (the
+  sheen ramp); the neck shows from behind as two pale px that read as eyes (the back hair
+  hangs lower); wing points read as a hood with ears until they stand 1-2 px off the head,
+  and as horns or raised arms while they reach the head's top (the judge, run1): now at
+  ear height, tilted out 22 deg;
+  a flare by arms alone is a t-pose: the wings are parts on the upper arms placed as they
+  sit with the arms raised and turned back about the shoulder (spread()), shown only in
+  the flare frames; a uniform cloak scale (the drape bone) lifts the hem off the ground.
+  Judge (crew, both orders agree, ~/Documents/rpg-crew/vampire/run2): A over B (B "the
+  player recolored"), A over C (C's points still read as raised arms or horns in the
+  idle), C over B. px grade 92..100 on every strip.
+  Reference study (agent/reference, study only): chrono trigger's caped knight (sheet 81,
+  41x47 from behind): the cape the largest mass (~46% of opaque px), shoulder width ~16 px
+  flaring to ~40 at the hem, a light y ridge for its folds, 4 shades + ink; from the front
+  the cape shows as two wings behind the body, 1.5x its width; its flare sweeps up behind
+  one shoulder. MMX Sigma caped (53x60): ink 33%, the cape 3 reds (31%), the lining purple
+  and navy (15%) only in the front opening, 15 colors. FF6 Setzer (16x24 coat): ink 41%,
+  coat greys 24%, trim 9%, accents 3%, 11 colors; Edgar's cape from behind 34%.
+- round 2 (the user on A: "nice but needs to be smaller not so tall", teeth, "hair more like
+  the character"; review ~/Documents/rpg-review/2026-12-03-vampire2): VAMPIRE=s (A small)
+  and h (s with the player's hair); measured opaque heights: player 22-23 px, wolf 29-31,
+  A 36, s 24, h 24-26 (the spikes). vampire.py remaps A's rest coordinates after the build:
+  the body under the neck x,y 0.8 and z 0.5 (KW, KZ), the head and all over z 24 (hair,
+  collar, ears) only lowered (8 px head kept: the stamps need it), boots keep their height,
+  arms uniform 0.8 about the shoulder (a z squash shortens them and the flare turns a stub),
+  the flare's wings re-scaled in the raised pose (x 0.8, z 0.6: else they reach under the
+  ground) with A's panel width (else 1 px ground holes between wing and cloak).
+  Teeth (not picked; files and s dropped in round 3): snow fangs need 2 px (1 px reads as a
+  chin highlight at game size, the judge twice); brows 1 px off the eyes end the socket
+  look. The player's hair on the 8 px head: player.py's hair
+  parts at 0.95, z -0.5 (the fringe to the eyes), y 0 (moved back it frees the profile but
+  cuts the fan collar from behind); from behind the back hair, back spikes and sideburns
+  cross the collar and their depth lines draw a face: hidden in up shots (BACK). The hair
+  in vampire_hair_dim (ink navy navy blue, base 0.5): A's blue ramp on a bigger mass is a
+  blue hair blob, navy alone merges with the collar from behind. grade 90..100 (flare 90-94:
+  volume drift as in A, the spikes' jags).
+- round 3 (the user's pick h, step 3: "A small, your hair but pls then make the inside of
+  the upper kragen in another colour"; review ~/Documents/rpg-review/2026-12-03-vampire3):
+  the bigger hair hides the fan collar's inside but 1-2 px at each cheek, so its lining
+  alone changes 2-6 px a frame. VAMPIRE_COLLAR (default vampire_collar_red, the user's
+  pick 2026-12-03: "red inside ... all look really extremely nice") colors that inside and
+  h adds collar_point_in, a smaller cone 0.3 in front of each point (its front only; 0.4
+  forward it pokes 1 px out of the up view's silhouette). Red: ink wine red red; the
+  points face the light, only the lit step shows. Not picked: pink over purple (ink purple
+  pink pink, material dropped); dropped before the page: the wine on the points and plain
+  purple (both melt into the navy at 1x, the judge on purple: "barely"), rust (brown beside
+  the wine). Only down-facing shots differ from step 3; px diff in the head rect, 0
+  outside; 2 px a frame trade between the cheek and the inside where they meet.
 
 cyborg (pick A, half machine): the player with one big machine arm, a lens, a torn cape;
 never the robots' blue. Rejected: B power frame (reads as an enemy), C android (snow /

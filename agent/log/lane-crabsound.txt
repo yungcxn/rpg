@@ -1,0 +1,33 @@
+lane crabsound (2026-12-03): the wreck crab's own sounds (m3 creatures, kb/creatures.txt A)
+- start: worktree from a6ff87c; read README, lanes, sound playbook, kb/audio, sfx-design,
+  creatures crab, taste sound verdicts.
+- plan: sounds appended to the Sfx enum (crab_skitter, _b, crab_clack, _b, crab_whirr,
+  crab_clink, crab_ring); the move to sound map in scene.zig's crab block (pub crab_sound,
+  beside crab_sprite and its frame clocks), Game calls it in machines and picks the shell
+  clink and the hubcap ring in hit_robot; listen clips per move today | new (tests/crab.zig
+  driving robots alone), a review page per move.
+done:
+- src/game/sounds.zig: crab_skitter, _b, crab_clack, _b, crab_whirr, crab_clink, crab_ring
+  appended (enum end: no other sound's index moves), recipes in their own block at the end
+  (kb/sfx-design.txt wreck crab); crab_spin_windup / _active and crab_cap_lands public.
+- src/game/scene.zig: pub crab_sound (the crab's sound a tick over Game.robot_sounds:
+  skitter on chase steps with the walk frame, the clamp's clack then clack_b, the whirr on
+  the spin's wind up, its lunge silent, jab and alert as the robots'); tests: skitter
+  ticks, the clamp's two clacks on their ticks, the spin silent after the whirr; the whirr
+  and the cap's landing tied to the row and the death frames.
+- src/game/Game.zig: robot_sounds (the shared event map, pub); machines asks scene for a
+  crab's sound (tick + 1: the frame it shows); hit_robot: crab_clink off the guard,
+  crab_ring in place of the scrap; its crab chain test checks both.
+- src/game/sfx.zig: the crab's loudness against what it stands in for (within 1 lu of
+  its offset), the clink's pitch in the held notes test.
+- tests/crab.zig + listen.zig: zig build listen writes crab_<move>_<today|new>.wav.
+- page ~/Documents/rpg-review/2026-12-03-crabsound (4 steps today | new), checked with the
+  offline AudioContext (scratch copy -check: each side the right clip exactly, the flip
+  clean: step at the flip 0.001-0.046 vs 0.107-0.156 elsewhere); firefox has no offline
+  suspend(), so the flip is scheduled by a faked currentTime.
+why:
+- the whirr replaces the whine on the spin: the whine tells a parryable attack, the spin
+  is roll only, so it needs its own tell. the spin's lunge plays nothing (the whirr covers
+  it).
+- the jab keeps the shared whoosh: not in the crab's sound list (kb/creatures.txt).
+- no judge verdicts: crew judge scores images, there is no sound judge.
