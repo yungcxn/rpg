@@ -1,0 +1,5 @@
+# the open field at night, 60 s (23 to 3): crickets, the insect bed, the field's night birds
+clock 23
+weather clear
+tp 40 30
+step 3600

@@ -5,7 +5,8 @@
 // bit for bit) and holds both against its golden file (tests/golden/<name>.txt). the
 // loudness by place: a stretch between scene changes (tp, clock, weather) where the player
 // stood still `still_ticks` or more gets a line, where it was heard and its lufs. `run_into`
-// also hands the mix to a writer (zig build listen keeps it as wav: tests/listen.zig)
+// also hands the mix to a sink (zig build listen keeps it as wav: tests/listen.zig) and
+// times the mixer
 const std = @import("std");
 const sim = @import("sim");
 const engine = @import("engine");
@@ -33,18 +34,23 @@ pub const Outcome = struct {
     places: []u8,
     // of every sample of the mix
     hash: u64,
+    // ns spent in the mixer, only timed with a sink
+    mix_ns: u64 = 0,
 };
+
+// the mix, the clock for timing it, and a line per live call started (its second and name)
+pub const Sink = struct { pcm: *std.Io.Writer, io: std.Io, calls: ?*std.Io.Writer = null };
 
 pub fn run(gpa: std.mem.Allocator, name: []const u8, script: []const u8) !Outcome {
     return run_into(gpa, name, script, null);
 }
 
-// `run`, every sample of the mix also written to `pcm_out` (interleaved s16, native endian)
+// `run`, every sample of the mix also written to `sink` (interleaved s16, native endian)
 pub fn run_into(
     gpa: std.mem.Allocator,
     name: []const u8,
     script: []const u8,
-    pcm_out: ?*std.Io.Writer,
+    sink: ?Sink,
 ) !Outcome {
     var game = sim.Game.init(&sim.world.overworld);
     var ctl: sim.control.Control = .{};
@@ -59,6 +65,7 @@ pub fn run_into(
     var meter: engine.Meter = .init(rate, engine.Mixer.channels);
     var hash: std.hash.Wyhash = .init(0);
     var pcm: [frames_per_tick_max * engine.Mixer.channels]i16 = undefined;
+    var mix_ns: u64 = 0;
 
     var lines = std.mem.splitScalar(u8, script, '\n');
     var line_no: usize = 0;
@@ -85,11 +92,20 @@ pub fn run_into(
             };
             game.hear(&mixer);
             const out = pcm[0 .. frames_in(game.tick) * engine.Mixer.channels];
-            mixer.mix(out);
+            if (sink) |k| {
+                const start = std.Io.Clock.awake.now(k.io);
+                mixer.mix(out);
+                mix_ns += @intCast(start.untilNow(k.io, .awake).nanoseconds);
+            } else mixer.mix(out);
             meter.add(out);
             place.add(&game, out);
             hash.update(std.mem.sliceAsBytes(out));
-            if (pcm_out) |w| try w.writeAll(std.mem.sliceAsBytes(out));
+            if (sink) |k| try k.pcm.writeAll(std.mem.sliceAsBytes(out));
+            if (sink) |k| if (k.calls) |w| for (game.calls.slice()) |c| {
+                const at = @as(f32, @floatFromInt(game.tick)) / tps;
+                const what = sim.ambience.call_name(c.call);
+                try w.print("{d:.1} {s} far={d} answers={d}\n", .{ at, what, c.far, c.answers });
+            };
             if (game.tick % trace_every == 0) try trace_line(&trace.writer, &game, &ctl, &buf);
             if (ctl.ticked()) break;
         }
@@ -103,6 +119,7 @@ pub fn run_into(
         .sound = meter.result(),
         .places = try places.toOwnedSlice(),
         .hash = hash.final(),
+        .mix_ns = mix_ns,
     };
 }
 

@@ -123,3 +123,5 @@
 2026-12-03-14 m5 ui concepts (lane ui): two fonts, plate frame, motion, hud, dialogue; review page
 2026-12-03-15 m3 creatures as data step 1: the grazer as a creature row, behavior identical
 2026-12-03-16 explorer refill model: pinned rest count plus an exact bar walk; crab fits the budget
+2026-12-03-17 cyborg2: drawn arm and saber stamps, full eye lens, three color schemes
+2026-12-03-18 live birds, crickets and night callers per place and hour; far calls duller

@@ -1,5 +1,6 @@
-# by the forest at night, 30 s (23 to 1): the insects, crickets, the owl, leaves
+# by the forest at night, 60 s (23 to 3): the insects, crickets, owls, leaves, what moves
+# off screen
 clock 23
 weather clear
 tp 6 20
-step 1800
+step 3600

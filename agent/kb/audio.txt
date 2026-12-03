@@ -30,7 +30,8 @@ listening to the ambience offline (2026-12-03)
   canonical header) plus a line in lufs.txt there: lufs (meter.Loudness), peak, clicks,
   "moved" when the player did not stand still. 10 clips in 1.5 s cpu (debug). main is
   not compiled by zig build test (a second sim compile, 7 s, 2 gb); its wav header test is.
-- 30 s, 2026-12-03 (an hour is 15 s, so a clip spans 2 game hours): noon field -29.7,
+- 30 s, 2026-12-03 before the live calls (an hour is 15 s, a clip spans 2 game hours):
+  noon field -29.7,
   forest -29.7, pond -29.9, cliff -29.6, relics -29.1; dawn field (4:30) -31.5, dusk pond
   (18:30) -31.1, night forest (23) -29.3, rain field -23.0, windy cliff -28.7 lufs. No
   clicks; 5 clips peak at the same -12.8 db. The 6 s tour reads the field 2.6 lu lower
@@ -38,3 +39,44 @@ listening to the ambience offline (2026-12-03)
 - zig build loud -- <file.raw> <rate> <channels>: rms, peak, silence, lufs, clicks per
   line; raw only: tail -c +45 <name>.wav > <name>.raw first.
 - firefox decodes the 32000 hz wav to its context rate (48000), peak unchanged.
+
+live calls and crickets (lane sound, 2026-12-03)
+- engine/audio/call.zig: a call is data (phrases of notes: sine, pulse or noise, a sweep,
+  lfo am / fm, rasp, attack, decay; draws, songs, pause, a mate that answers); a seed is
+  one singer (pitch, tempo, every note's spread and jitter drawn from it). 12 voices of
+  104 B in the mixer, a full pool drops the call. far 0..255 sets a one pole low pass
+  (12 khz near to 1.8 khz far) and moves the dry share into the echo send (dry 1/2 far).
+  answers come 0.4-2 s after, from the mirrored side, the call and its mate in turns.
+- engine/audio/cricket.zig: a cricket is a bed kind (Mixer.Bed union noise | cricket,
+  bed.max 12), 28 B: chirps of 3-4 syllables on a 16 bit phase, its pace from a per
+  minute drive byte (Dolbear: 7.2 c - 32, warmth from the hour), a drifting period; a
+  hushed cricket comes back after its own 3-30 s wait (one by one).
+- game/calls.zig: 20 calls; game/ambience.zig: callers per habitat (field, forest, pond,
+  any) at poisson ticks (hash = lowbias32 over mix: mix alone bunched rare draws, up to 4
+  pigeons in 30 s for some salts), each place salted by its near tiles; steady singers
+  (lark, yellowhammer, reed warbler) slotted, one start a 30 s slot in up to 100 % of
+  slots, so a field is seldom without a lark; chorus(hour) scales day callers (2.4 at
+  dawn, 0.5 midday). The game hands ambience.Calls (4 a tick) to the sink's play_call.
+- loudness rule: the beds are the floor, calls sit a few lu over it: gain 150 near, 85
+  far (near_loud, far_quiet); singers no nearer than far 70-80. Clip lufs (30 s, 60 s at
+  night and forest dawn), today -> new: field noon -29.7 -> -29.7, forest noon -29.7 ->
+  -30.8, pond noon -29.9 -> -30.6, cliff noon -29.6 -> -30.6, relics -29.1 -> -31.4,
+  field dawn -31.5 -> -30.2, forest dawn -30.6 -> -27.3, pond dusk -31.1 -> -31.1, field
+  night -30.3 -> -29.2, forest night -29.9 -> -29.5, pond night -29.9 -> -29.3, rain
+  -23.0 -> -27.2, windy cliff -28.7 -> -29.2. Clear spread 4.1 lu, rain 2.5 over the
+  field. Clicks 0, alike (most alike 5 s windows) 0.10-0.66. Bed floors alone (calls
+  muted): -35 day, -36.7 dawn, -29.6 night (crickets).
+- sparse events make short windows swing: the 6 s ambience tour (golden) reads the field
+  noon -39.8 with no call in it; judge balance on the 30 s clips.
+- mix cost, ReleaseFast, us a tick: before 6.7-14.9, after 7.5-17.1 (pond night, 12
+  voices of bubbles and nightjars); debug 37-76.
+- the listen tool writes <name>.calls.txt (second, call, far, answers) beside each wav.
+  The clips all start at tick 0, so one place shares its schedule across hours.
+- sources (2026-12-03, read by a research agent): Dolbear's law
+  (en.wikipedia.org/wiki/Dolbear%27s_law); field crickets chirp ~4x faster from 12 to
+  30 c (pmc.ncbi.nlm.nih.gov/articles/PMC9136203); 5 khz pulses stop chirping
+  (link.springer.com/article/10.1007/BF00699298); skylark, tawny owl
+  (wildechoes.org/species, bto.org/understanding-birds/birdfacts/tawny-owl); nightjar
+  (bto.org/acoustic-nightjar); fox (wildlifeonline.me.uk red-fox-behaviour-communication);
+  crow calls (Mates et al. 2015, PMC4237024, american crow); dove coo (Choi et al. 2019,
+  PMC6440519); bubbles rise in pitch as they die (gamma.cs.unc.edu/SoundingLiquids).

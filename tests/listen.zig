@@ -1,7 +1,10 @@
 // listen: the still scenarios in tests/listen/ (the player standing at a place, an hour, a
 // weather) run headless as the golden runs do; each mix becomes a wav (s16 stereo at the
 // game's rate) in ~/Documents/rpg-review/listen/<name>.wav, with a line of how loud it is
-// (also in lufs.txt there; "moved": the player did not stand still the whole clip).
+// (also in lufs.txt there; "moved": the player did not stand still the whole clip; alike:
+// the two most alike 5 s windows' envelope correlation, near 1 an audible repeat; mix_us:
+// the mixer's time per tick, build with -Doptimize=ReleaseFast for real numbers), and the
+// live calls it holds in <name>.calls.txt (second, name, how far, answers).
 // usage: zig build listen
 const std = @import("std");
 const builtin = @import("builtin");
@@ -10,6 +13,8 @@ const runner = @import("runner.zig");
 
 const rate = engine.synth.rate;
 const channels = engine.Mixer.channels;
+const tps = @import("sim").Game.ticks_per_second;
+const alike_ms = 5000;
 const scenes_dir = "tests/listen";
 const out_dir = "Documents/rpg-review/listen";
 
@@ -71,7 +76,12 @@ pub fn main(init: std.process.Init) !void {
         var wav: std.Io.Writer.Allocating = .init(gpa);
         defer wav.deinit();
         try wav.writer.splatByteAll(0, @sizeOf(Wav));
-        const o = try runner.run_into(gpa, name, script, &wav.writer);
+        var heard: std.Io.Writer.Allocating = .init(gpa);
+        defer heard.deinit();
+        const sink: runner.Sink = .{ .pcm = &wav.writer, .io = io, .calls = &heard.writer };
+        const o = try runner.run_into(gpa, name, script, sink);
+        const calls_name = try std.fmt.allocPrint(arena, "{s}.calls.txt", .{name});
+        try out.writeFile(io, .{ .sub_path = calls_name, .data = heard.written() });
         gpa.free(o.trace);
         defer gpa.free(o.places);
         const all = wav.written();
@@ -82,11 +92,16 @@ pub fn main(init: std.process.Init) !void {
         const wav_name = try std.fmt.allocPrint(arena, "{s}.wav", .{name});
         try out.writeFile(io, .{ .sub_path = wav_name, .data = all });
         const at = lines.written().len;
-        try lines.writer.print("{s} lufs={d:.1} peak_db={d:.1} clicks={d}{s}\n", .{
+        const ticks = (all.len - @sizeOf(Wav)) / Wav.frame_bytes * tps / rate;
+        const alike = try engine.Meter.likeness(gpa, pcm, rate, channels, alike_ms);
+        const line = "{s} lufs={d:.1} peak_db={d:.1} clicks={d} alike={d:.2} mix_us={d:.1}{s}\n";
+        try lines.writer.print(line, .{
             wav_name,
             loudness.integrated() orelse -std.math.inf(f32),
             o.sound.peak_db,
             o.sound.clicks,
+            alike,
+            @as(f64, @floatFromInt(o.mix_ns)) / 1000 / @as(f64, @floatFromInt(@max(ticks, 1))),
             if (o.places.len == 0) " moved" else "",
         });
         std.debug.print("{s}", .{lines.written()[at..]});

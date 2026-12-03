@@ -1,20 +1,25 @@
 // the world's own sounds, decided per tick and deterministic (a hash of the tick, no rng
 // state). beds that never loop under everything (`engine.bed`): air that swells with the
 // gusts the grass sways in, leaves by the forest, water by the pond, the night insects,
-// wind moaning at the cliffs, the hum of old machines by the relics, rain. on top, short
-// calls, each a little off in pitch and loudness: bird songs strung from syllables by day,
-// crickets at night, cicadas in summer choruses; by place water lapping and frogs at the
-// pond, the cable's hum and sparks, a woodpecker and an owl from the forest, creaks and
-// ticks of old metal, each quieter the farther away. the room (echo) follows the place.
+// wind moaning at the cliffs, the hum of old machines by the relics, rain, and five live
+// crickets at night, each at its own pace (faster when warm), hushing near the moving
+// player and after a twig snaps. live calls (`calls.zig`) start at random ticks (poisson):
+// birds by habitat, thick at dawn, thin at midday, some answered from the other side; at
+// night owl pairs, a far fox, a nightjar over the field, steps and twigs in the forest;
+// trunks creak in the gusts, bubbles rise at the pond. far calls sound duller and wetter.
+// baked one shots, each a little off in pitch and loudness: cicadas in summer choruses,
+// water lapping and frogs at the pond, the cable's hum and sparks, a woodpecker, creaks and
+// ticks of old metal. the room (echo) follows the place.
 const std = @import("std");
 const engine = @import("engine");
 const wind = engine.wind;
+const call = engine.call;
+const calls = @import("calls.zig");
 const sfx = @import("sfx.zig");
 const weather = @import("weather.zig");
 const world = @import("world.zig");
 
 const ticks_per_second = 60;
-const cricket_every = 2;
 const water_every = 2;
 const buzz_ticks = 24;
 const spark_every = 3;
@@ -30,11 +35,37 @@ const most_calls = 5;
 const water_heard = 96.0;
 const buzz_heard = 96.0;
 const woodpecker_heard = 9;
-const owl_heard = 14;
 const relic_heard = 6;
+// live calls: tiles the forest's and the pond's callers are heard from, the gain (of 255)
+// of the nearest call (the beds stay the floor, calls rise a few lu over it) and a far
+// call this much quieter on top of sounding duller and wetter
+const forest_callers_heard = 16;
+const pond_callers_heard = 14;
+const near_loud = 150;
+const far_quiet = 65;
+const day_salt = 200;
+const night_salt = 300;
+// bubbles within this many px of the water, how often, how far at the edge of hearing
+const bubbles_heard = 56.0;
+const bubbles_per_minute = 9;
+const bubbles_far = 160.0;
+// twigs: tiles into the forest heard, one in `twig_percent` of the slots, the crickets
+// hushed this many ticks after; trunks creak above this blow, up to this often
+const twig_heard = 8;
+const twig_slot = 40 * ticks_per_second;
+const twig_percent = 55;
+const twig_hush = 45;
+const twig_far = 70;
+const creak_heard = 7;
+const creak_blow = 0.55;
+const creaks_per_minute = 5;
+const creak_far = 40;
+// crickets sit anew every epoch; the nearest share of them hush near a moving player
+const cricket_epoch = 90 * ticks_per_second;
+const cricket_salt = 60;
+const cricket_near = 0.35;
 const frog_every = 2;
 const woodpecker_every = 14;
-const owl_every = 10;
 const ping_every = 6;
 const creak_every = 14;
 
@@ -48,33 +79,58 @@ const fog_muffle = 0.4;
 const pitch_jitter = 6;
 const gain_jitter = 0.25;
 
-// bird songs: two singers, each slot of their own length may hold a song of one species,
-// more at dawn; syllables `syllable_gap` ticks apart (doves slower)
-const singers = [_]u32{ 150, 230 };
-const dawn_percent = 80;
-const day_percent = 45;
-const evening_percent = 60;
-const song_pitch = 14;
-const most_syllables = 6;
-const coo_gap = 42;
-const trill_gap = 20;
-
-pub const Bed = enum { air, leaves, water, insects, cliff, hum, rain };
+pub const Bed = enum {
+    air,
+    leaves,
+    water,
+    insects,
+    cliff,
+    hum,
+    rain,
+    cricket_a,
+    cricket_b,
+    cricket_c,
+    cricket_d,
+    cricket_e,
+};
 pub const Levels = std.enums.EnumArray(Bed, engine.Audio.Level);
-pub const Room = engine.Audio.Room;
 
-// what each bed sounds like (`engine.bed`); levels set per tick by `sounds`
-pub const beds = std.enums.EnumArray(Bed, engine.bed.Spec).init(.{
-    .air = .{ .freq = 380, .q = 0.6, .low = true, .swell_hz = 0.15, .swell = 0.7, .level = 0.25 },
-    .leaves = .{
+fn cricket(hz: u16, syllables: u8, on: u8, every: u8, pace: i8, level: u8) engine.Audio.Bed {
+    return .{ .cricket = .{
+        .hz = hz,
+        .syllables = syllables,
+        .on_ms = on,
+        .every_ms = every,
+        .pace = pace,
+        .level = level,
+    } };
+}
+pub const Room = engine.Audio.Room;
+const crickets = [_]Bed{ .cricket_a, .cricket_b, .cricket_c, .cricket_d, .cricket_e };
+
+// what each bed sounds like (`engine.bed`, `engine.Mixer.Bed`); levels set per tick by
+// `sounds`. crickets: field crickets, carrier near 5 khz, three or four syllables of about
+// 20 ms a chirp, about 30 a second (Thorson, Weber, Huber 1982)
+pub const beds = std.enums.EnumArray(Bed, engine.Audio.Bed).init(.{
+    .air = .{
+        .noise = .{
+            .freq = 380,
+            .q = 0.6,
+            .low = true,
+            .swell_hz = 0.15,
+            .swell = 0.7,
+            .level = 0.25,
+        },
+    },
+    .leaves = .{ .noise = .{
         .freq = 3800,
         .q = 0.8,
         .swell_hz = 0.6,
         .swell = 0.85,
         .sweep = 0.15,
         .level = 0.12,
-    },
-    .water = .{
+    } },
+    .water = .{ .noise = .{
         .freq = 650,
         .q = 1.2,
         .swell_hz = 0.4,
@@ -82,19 +138,35 @@ pub const beds = std.enums.EnumArray(Bed, engine.bed.Spec).init(.{
         .flutter_hz = 5,
         .flutter = 0.35,
         .level = 0.4,
-    },
-    .insects = .{
+    } },
+    .insects = .{ .noise = .{
         .freq = 4600,
         .q = 14,
         .swell_hz = 0.08,
         .swell = 0.8,
         .flutter_hz = 24,
         .flutter = 0.9,
-        .level = 0.6,
+        .level = 0.3,
+    } },
+    .cliff = .{
+        .noise = .{
+            .freq = 900,
+            .q = 7,
+            .swell_hz = 0.12,
+            .swell = 0.9,
+            .sweep = 0.35,
+            .level = 0.9,
+        },
     },
-    .cliff = .{ .freq = 900, .q = 7, .swell_hz = 0.12, .swell = 0.9, .sweep = 0.35, .level = 0.9 },
-    .hum = .{ .freq = 110, .q = 2, .swell_hz = 0.07, .swell = 0.6, .width = 0.3, .level = 1 },
-    .rain = .{ .freq = 5000, .q = 0.5, .swell_hz = 0.3, .swell = 0.3, .level = 0.1 },
+    .hum = .{
+        .noise = .{ .freq = 110, .q = 2, .swell_hz = 0.07, .swell = 0.6, .width = 0.3, .level = 1 },
+    },
+    .rain = .{ .noise = .{ .freq = 5000, .q = 0.5, .swell_hz = 0.3, .swell = 0.3, .level = 0.06 } },
+    .cricket_a = cricket(4550, 4, 20, 36, -20, 18),
+    .cricket_b = cricket(4700, 3, 19, 34, 12, 16),
+    .cricket_c = cricket(4850, 4, 21, 37, 0, 17),
+    .cricket_d = cricket(4950, 4, 19, 35, -8, 15),
+    .cricket_e = cricket(5100, 3, 20, 33, 22, 16),
 });
 // tiles a bed is heard from its place
 const leaves_heard = 8;
@@ -126,9 +198,21 @@ pub const Where = struct {
     near: world.Near = @splat(far),
     forest_pan: i8 = 0,
     weather: weather.State = .{},
-    // the player's feet in world px
+    // the player's feet in world px; standing still (crickets near a moving player hush)
     at: [2]f32,
+    still: bool = true,
 };
+
+// the live calls of a tick
+pub const Calls = struct {
+    items: [most_calls_a_tick]call.Event = undefined,
+    len: u8 = 0,
+
+    pub fn slice(c: *const Calls) []const call.Event {
+        return c.items[0..c.len];
+    }
+};
+const most_calls_a_tick = 4;
 
 pub const Heard = struct {
     set: sfx.Set = .empty,
@@ -137,6 +221,7 @@ pub const Heard = struct {
     pitch: sfx.Pitches = .initFill(0),
     beds: Levels = .initFill(.{}),
     room: Room = .{},
+    calls: Calls = .{},
     tick: u32 = 0,
 
     // a one shot, a little off in pitch and loudness each time
@@ -167,6 +252,15 @@ pub const Heard = struct {
     fn bed(h: *Heard, b: Bed, share: f32, pan: i8) void {
         h.beds.set(b, .{ .gain = gain_of(share), .pan = pan });
     }
+
+    // a live call from `far` (0 near .. 255 far): quieter, duller and wetter the farther
+    fn call_from(h: *Heard, c: *const call.Call, seed: u32, pan: i8, away: u8, answers: u8) void {
+        if (h.calls.len == most_calls_a_tick) return;
+        const gain: u8 = @intCast(near_loud - @as(u32, away) * far_quiet / 255);
+        h.calls.items[h.calls.len] =
+            .{ .call = c, .seed = seed, .gain = gain, .pan = pan, .far = away, .answers = answers };
+        h.calls.len += 1;
+    }
 };
 
 // a side for a sound without a place (a bird somewhere around), fixed per hash
@@ -191,14 +285,52 @@ fn closeness(tiles: u8, reach: f32) f32 {
     return @as(f32, @floatFromInt(falloff(@floatFromInt(tiles), reach))) / sfx.full;
 }
 
+// a live call's name (its declaration in calls.zig), for the listen tool's notes
+pub fn call_name(c: *const call.Call) []const u8 {
+    inline for (@typeInfo(calls).@"struct".decl_names) |name| {
+        const d = &@field(calls, name);
+        if (@TypeOf(d.*) == call.Call and d == c) return name;
+    }
+    return "?";
+}
+
 fn mix(v0: u32, salt: u32) u32 {
     var v = v0 *% 0x9E3779B1 +% salt *% 0x85EBCA77;
     v = (v ^ v >> 15) *% 0x2C1B3C6D;
     return v ^ v >> 12;
 }
 
+// `mix` finished with a full avalanche (lowbias32): rare draws (a few in 10^4) on `mix`
+// alone bunch up for some salts
+fn hash(v0: u32, salt: u32) u32 {
+    var v = mix(v0, salt);
+    v = (v ^ v >> 16) *% 0x7FEB352D;
+    v = (v ^ v >> 15) *% 0x846CA68B;
+    return v ^ v >> 16;
+}
+
 fn chance(tick: u32, salt: u32, every_seconds: u32) bool {
     return mix(tick, salt) % (every_seconds * ticks_per_second) == 0;
+}
+
+// true at random ticks, `per_minute` a minute on average (poisson: gaps of any length)
+fn poisson(tick: u32, salt: u32, per_minute: f32) bool {
+    const p = per_minute / (60 * ticks_per_second);
+    return @as(f32, @floatFromInt(hash(tick, salt))) < p * 4294967296.0;
+}
+
+// ticks since the last event of a slotted kind (one at most per `slot` ticks, in `percent`
+// of the slots, at a hashed tick in it), if it fell in this slot or the one before
+fn since_slotted(tick: u32, salt: u32, slot: u32, percent: u32) ?u32 {
+    const now = tick / slot;
+    for ([2]u32{ now, now -% 1 }) |k| {
+        if (k > now) continue;
+        const v = hash(k, salt);
+        if (v % 100 >= percent) continue;
+        const at = k * slot + (v >> 8) % slot;
+        if (at <= tick) return tick - at;
+    }
+    return null;
 }
 
 // the snapped cable's frayed end crackles this tick (the game throws its sparks then too)
@@ -215,52 +347,13 @@ fn cicada(tick: u32, hour: f32) ?sfx.Sfx {
     if (!dawn and !dusk and !warm) return null;
     const v = mix(tick / chorus_ticks, 5);
     if (v % 100 >= chorus_percent) return null;
-    const calls = 2 + (v >> 8) % (most_calls - 1);
+    const count = 2 + (v >> 8) % (most_calls - 1);
     const start = (v >> 12) % (chorus_ticks - most_calls * call_gap_ticks);
     const off = tick % chorus_ticks;
     if (off < start or (off - start) % call_gap_ticks != 0) return null;
-    if ((off - start) / call_gap_ticks >= calls) return null;
+    if ((off - start) / call_gap_ticks >= count) return null;
     if (!warm) return .higurashi;
     return if (v >> 20 & 1 == 0) .cicada else .cicada_abura;
-}
-
-pub const Syllable = struct { sfx: sfx.Sfx, pan: i8, pitch: i32 };
-
-// the bird syllable singer `who` starts this tick, if any. a slot holds one song of one
-// species, sung by one bird (its own pitch and side): whistles rising and falling, tee-chu
-// pairs, trills, or a dove's coos
-pub fn song(tick: u32, hour: f32, who: usize) ?Syllable {
-    const slot = singers[who];
-    const percent: u32 =
-        if (hour < 8) dawn_percent else if (hour < 17) day_percent else evening_percent;
-    const v = mix(tick / slot, @intCast(20 + who));
-    if (v % 100 >= percent) return null;
-    const species = v >> 7 & 3;
-    const gap: u32 = switch (species) {
-        2 => trill_gap,
-        3 => coo_gap,
-        else => 8 + (v >> 9) % 5,
-    };
-    const most: u32 = switch (species) {
-        2 => 2,
-        3 => 3,
-        else => most_syllables,
-    };
-    const count = @min(2 + (v >> 12) % (most - 1), (slot - 1) / gap);
-    const start = (v >> 16) % (slot - count * gap);
-    const off = tick % slot;
-    if (off < start or (off - start) % gap != 0) return null;
-    const k = (off - start) / gap;
-    if (k >= count) return null;
-    const bits = v >> 20;
-    const s: sfx.Sfx = switch (species) {
-        0 => if (bits >> @intCast(k % 8) & 1 == 0) .tweet_up else .tweet_down,
-        1 => if (k % 2 == 0) .tee else .chu,
-        2 => .trill,
-        else => .coo,
-    };
-    const own: i32 = @divTrunc(@as(i32, @intCast(v >> 24 & 31)) * 2 * song_pitch, 31) - song_pitch;
-    return .{ .sfx = s, .pan = scatter(v >> 3), .pitch = own };
 }
 
 // 0..1: how much of the night it is (in at dusk, out before dawn)
@@ -318,29 +411,219 @@ fn set_beds(out: *Heard, w: Where, blow: f32) void {
     out.bed(.rain, rain, 0);
 }
 
+// the air in celsius: warmest mid afternoon, coolest before dawn, rain cools it
+fn warmth(hour: f32, rain: f32) f32 {
+    return 21 + 6 * @cos(std.math.tau * (hour - 15) / 24) - 3 * rain;
+}
+
+// chirps a minute at a warmth (Dolbear's law, 1897, in celsius: n = 7.2 t - 32)
+fn dolbear(celsius: f32) u8 {
+    return @intFromFloat(std.math.clamp(7.2 * celsius - 32, 0, 255));
+}
+
+// the five crickets: each sits at its own spot (drawn anew every `cricket_epoch`), the near
+// ones louder; near ones hush while the player moves, all of them after a twig snaps
+fn set_crickets(out: *Heard, w: Where, snapped: bool) void {
+    const rain = w.weather.rain();
+    const dry = 1 - std.math.clamp(rain / quiet_in_rain, 0, 1);
+    const pond = closeness(w.near[@backingInt(world.Place.water)], water_bed_heard);
+    const sing = nightness(w.hour) * dry * (1 - 0.5 * pond);
+    const drive = dolbear(warmth(w.hour, rain));
+    const epoch = w.tick / cricket_epoch;
+    for (crickets, 0..) |c, i| {
+        const v = hash(epoch, @intCast(cricket_salt + i));
+        const away: f32 = @as(f32, @floatFromInt(v % 100)) / 100;
+        const hushed = snapped or (away < cricket_near and !w.still);
+        const share = if (hushed) 0 else sing * (1 - 0.55 * away);
+        out.beds.set(c, .{ .gain = gain_of(share), .pan = scatter(v >> 8), .drive = drive });
+    }
+}
+
+// birds sing most at dawn and again toward evening, little at midday, not at night: a
+// factor on every day caller's rate, knots every half hour from 4:00
+fn chorus(hour: f32) f32 {
+    const from = 4.0;
+    const knots = [_]f32{
+        0,   0.15, 0.8, 1.9, 2.4, 2.4, 2.0, 1.6, 1.3, 1.1, 1.0, 1.0, 0.9, 0.7, 0.55, 0.5, 0.5,
+        0.5, 0.5,  0.5, 0.6, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.3, 1.3, 1.1, 0.7, 0.3,  0.1, 0,
+    };
+    const at = (hour - from) * 2;
+    if (at < 0 or at >= knots.len - 1) return 0;
+    const i: usize = @intFromFloat(at);
+    const t = at - @as(f32, @floatFromInt(i));
+    return knots[i] + (knots[i + 1] - knots[i]) * t;
+}
+
+const Habitat = enum { field, forest, pond, any };
+
+// a kind of caller: where, how often (a minute at a habitat weight and chorus of 1), how far
+// (0..255), how often answered (percent) and by how many answers at most
+const Caller = struct {
+    call: *const call.Call,
+    habitat: Habitat,
+    per_minute: f32,
+    far: [2]u8,
+    answered: u8 = 0,
+    answers: u8 = 1,
+    // sings through the midday lull (larks, yellowhammers in the summer heat), one song
+    // flight a `steady_slot` at most, so the field is seldom long without one
+    steady: bool = false,
+};
+const steady_slot = 30 * ticks_per_second;
+
+const day_callers = [_]Caller{
+    .{
+        .call = &calls.lark,
+        .habitat = .field,
+        .per_minute = 1.8,
+        .far = .{ 110, 200 },
+        .steady = true,
+    },
+    .{
+        .call = &calls.yellowhammer,
+        .habitat = .field,
+        .per_minute = 1.6,
+        .far = .{ 80, 190 },
+        .steady = true,
+    },
+    .{ .call = &calls.pipit, .habitat = .field, .per_minute = 1.2, .far = .{ 80, 200 } },
+    .{ .call = &calls.quail, .habitat = .field, .per_minute = 0.8, .far = .{ 70, 190 } },
+    .{
+        .call = &calls.wren,
+        .habitat = .forest,
+        .per_minute = 2.4,
+        .far = .{ 70, 180 },
+        .answered = 45,
+    },
+    .{ .call = &calls.chaffinch, .habitat = .forest, .per_minute = 2.0, .far = .{ 70, 200 } },
+    .{
+        .call = &calls.great_tit,
+        .habitat = .forest,
+        .per_minute = 1.8,
+        .far = .{ 70, 200 },
+        .answered = 30,
+    },
+    .{ .call = &calls.blackbird, .habitat = .forest, .per_minute = 1.4, .far = .{ 60, 200 } },
+    .{ .call = &calls.pigeon, .habitat = .forest, .per_minute = 1.2, .far = .{ 60, 200 } },
+    .{
+        .call = &calls.reed_warbler,
+        .habitat = .pond,
+        .per_minute = 2.6,
+        .far = .{ 70, 170 },
+        .steady = true,
+    },
+    .{
+        .call = &calls.coot,
+        .habitat = .pond,
+        .per_minute = 1.6,
+        .far = .{ 70, 180 },
+        .answered = 35,
+    },
+    .{
+        .call = &calls.crow,
+        .habitat = .any,
+        .per_minute = 1.0,
+        .far = .{ 90, 230 },
+        .answered = 50,
+        .answers = 2,
+    },
+};
+
+// the night's callers, from 20:30 to 4:30
+const night_callers = [_]Caller{
+    .{
+        .call = &calls.owl,
+        .habitat = .forest,
+        .per_minute = 0.9,
+        .far = .{ 70, 190 },
+        .answered = 40,
+    },
+    .{
+        .call = &calls.ke_wick,
+        .habitat = .forest,
+        .per_minute = 0.7,
+        .far = .{ 80, 200 },
+        .answered = 85,
+        .answers = 3,
+    },
+    .{
+        .call = &calls.fox,
+        .habitat = .any,
+        .per_minute = 0.3,
+        .far = .{ 170, 240 },
+        .answered = 25,
+    },
+    .{ .call = &calls.nightjar, .habitat = .field, .per_minute = 1.0, .far = .{ 110, 200 } },
+    .{ .call = &calls.steps, .habitat = .forest, .per_minute = 1.0, .far = .{ 90, 170 } },
+    .{ .call = &calls.quail, .habitat = .field, .per_minute = 0.6, .far = .{ 90, 200 } },
+    // reed warblers sing on into the night, coots call out in the dark
+    .{ .call = &calls.reed_warbler, .habitat = .pond, .per_minute = 0.8, .far = .{ 60, 170 } },
+    .{ .call = &calls.coot, .habitat = .pond, .per_minute = 0.5, .far = .{ 60, 180 } },
+};
+
+// how much of each habitat is around the listener, 0..1
+fn habitats(w: Where) std.enums.EnumArray(Habitat, f32) {
+    const forest = closeness(w.near[@backingInt(world.Place.forest)], forest_callers_heard);
+    const pond = closeness(w.near[@backingInt(world.Place.water)], pond_callers_heard);
+    return .init(.{ .field = 1 - @max(forest, pond), .forest = forest, .pond = pond, .any = 1 });
+}
+
+// forest sounds come from the forest's side, a little spread; the rest from anywhere
+fn side_of(habitat: Habitat, w: Where, v: u32) i8 {
+    if (habitat != .forest or w.forest_pan == 0) return scatter(v);
+    const off: i32 = @as(i32, @intCast(v % 41)) - 20;
+    return @intCast(std.math.clamp(@as(i32, w.forest_pan) + off, -sfx.side, sfx.side));
+}
+
+fn callers(out: *Heard, w: Where, list: []const Caller, rate: f32, salt: u32) void {
+    const around = habitats(w);
+    // each place draws its own schedule
+    const here = hash(@bitCast(w.near), salt);
+    for (list, 0..) |c, i| {
+        const k: u32 = here +% @as(u32, @intCast(i));
+        const busy = if (c.steady and rate > 0) @max(rate, 1) else rate;
+        const per_minute = c.per_minute * busy * around.get(c.habitat);
+        const slots_a_minute = 60.0 * ticks_per_second / @as(f32, steady_slot);
+        const percent: u32 = @intFromFloat(@min(100, per_minute / slots_a_minute * 100));
+        const starts = if (c.steady)
+            since_slotted(w.tick, k, steady_slot, percent) == 0
+        else
+            poisson(w.tick, k, per_minute);
+        if (!starts) continue;
+        const v = hash(w.tick, k +% 1000);
+        const away: u8 = @intCast(c.far[0] + (v >> 8) % (@as(u32, c.far[1] - c.far[0]) + 1));
+        const more: u8 = @intCast((v >> 20) % c.answers);
+        const answers: u8 = if (v % 100 < c.answered) 1 + more else 0;
+        const side = side_of(c.habitat, w, v >> 4);
+        out.call_from(c.call, hash(w.tick, k +% 2000), side, away, answers);
+    }
+}
+
 pub fn sounds(w: Where) Heard {
     var out: Heard = .{ .tick = w.tick };
-    const day = w.hour >= 5.5 and w.hour < 19.5;
     const night = w.hour >= 21 or w.hour < 4.5;
     const evening_on = w.hour >= 18.5 or w.hour < 5;
     const rain = w.weather.rain();
     const windy = w.weather.of(.windy);
     const around = scatter(mix(w.tick, 10));
     // birds, cicadas and crickets keep quiet in the rain, frogs come out
-    if (day and rain < quiet_in_rain) for (0..singers.len) |who| {
-        if (song(w.tick, w.hour, who)) |y| out.add_pitched(y.sfx, sfx.full, y.pan, y.pitch);
-    };
-    if (night and rain < quiet_in_rain and chance(w.tick, 2, cricket_every))
-        out.add(.cricket, sfx.full, around);
-    if (rain < quiet_in_rain) if (cicada(w.tick, w.hour)) |c|
+    const hushed = rain >= quiet_in_rain;
+    if (!hushed) callers(&out, w, &day_callers, chorus(w.hour), day_salt);
+    if (!hushed and (night or w.hour >= 20.5)) callers(&out, w, &night_callers, 1, night_salt);
+    if (!hushed) if (cicada(w.tick, w.hour)) |c|
         out.add(c, sfx.full, scatter(mix(w.tick / chorus_ticks, 9)));
     if (within(w.water, water_heard)) |d| {
         if (chance(w.tick, 3, water_every)) out.add_at(.water, d, water_heard);
-        const frogs = evening_on or rain >= quiet_in_rain;
-        const every: u32 = if (rain >= quiet_in_rain) 1 else frog_every;
+        const frogs = evening_on or hushed;
+        const every: u32 = if (hushed) 1 else frog_every;
         if (frogs and chance(w.tick, 6, every))
             out.add_at(if (w.tick / 11 % 3 == 0) .frog_b else .frog, d, water_heard);
     }
+    // bubbles rise close to the shore, now and then a little run of them
+    if (within(w.water, bubbles_heard)) |d| if (poisson(w.tick, 17, bubbles_per_minute)) {
+        const away = @sqrt(d[0] * d[0] + d[1] * d[1]) / bubbles_heard * bubbles_far;
+        out.call_from(&calls.bubbles, hash(w.tick, 18), sfx.pan_of(d[0]), @intFromFloat(away), 0);
+    };
     // a live cable hums steadily (no wander: a hum holds), now and then the frayed end
     // sparks
     if (within(w.buzz, buzz_heard)) |d| {
@@ -352,11 +635,31 @@ pub fn sounds(w: Where) Heard {
     }
     const forest_tiles = w.near[@backingInt(world.Place.forest)];
     const forest: f32 = @floatFromInt(forest_tiles);
-    if (w.hour >= 7 and w.hour < 17 and rain < quiet_in_rain and forest_tiles < woodpecker_heard and
+    if (w.hour >= 7 and w.hour < 17 and !hushed and forest_tiles < woodpecker_heard and
         chance(w.tick, 7, woodpecker_every))
         out.add(.woodpecker, falloff(forest, woodpecker_heard), w.forest_pan);
-    if (night and forest_tiles < owl_heard and chance(w.tick, 8, owl_every))
-        out.add(.owl, falloff(forest, owl_heard), w.forest_pan);
+    // a twig snaps in the dark forest now and then: the crickets hush, back one by one
+    const depth: u32 = @min(forest_tiles, twig_heard);
+    const snap = if (night and depth < twig_heard)
+        since_slotted(w.tick, 19, twig_slot, twig_percent)
+    else
+        null;
+    if (snap == 0) {
+        const away: u8 = @intCast(twig_far + depth * 12);
+        const side = side_of(.forest, w, hash(w.tick, 24));
+        out.call_from(&calls.twig, hash(w.tick, 20), side, away, 0);
+    }
+    if (!hushed) set_crickets(&out, w, if (snap) |s| s < twig_hush else false);
+    // the same wind the grass sways in, stronger in a windy spell; trunks creak in its gusts
+    const blow = @min(1, @abs(wind.gust(w.tick, w.at[0], w.at[1])) * (1 + windy));
+    const gusting = (blow - creak_blow) / (1 - creak_blow);
+    if (forest_tiles < creak_heard and blow > creak_blow and
+        poisson(w.tick, 21, creaks_per_minute * gusting))
+    {
+        const away: u8 = @intCast(creak_far + @as(u32, forest_tiles) * 16);
+        const side = side_of(.forest, w, hash(w.tick, 23));
+        out.call_from(&calls.trunk, hash(w.tick, 22), side, away, 0);
+    }
     // old metal ticks as it cools and creaks, more in the wind
     const relic_tiles = w.near[@backingInt(world.Place.relic)];
     if (relic_tiles < relic_heard) {
@@ -371,8 +674,6 @@ pub fn sounds(w: Where) Heard {
         const s: sfx.Sfx = if (near > near_strike) .thunder_near else .thunder;
         out.add(s, gain_of(0.5 + near * 0.5), scatter(mix(w.tick, 12)));
     }
-    // the same wind the grass sways in, stronger in a windy spell
-    const blow = @min(1, @abs(wind.gust(w.tick, w.at[0], w.at[1])) * (1 + windy));
     set_beds(&out, w, blow);
     out.room = room_of(w.near);
     // fog muffles the world (the player's own sounds are not ambience)
@@ -380,13 +681,19 @@ pub fn sounds(w: Where) Heard {
     if (fog > 0) {
         const keep = 1 - fog_muffle * fog;
         var it = out.set.iterator();
-        while (it.next()) |s| {
-            const g: f32 = @floatFromInt(out.gain.get(s));
-            out.gain.set(s, @intFromFloat(g * keep));
-        }
-        for (&out.beds.values) |*l| l.gain = @intFromFloat(@as(f32, @floatFromInt(l.gain)) * keep);
+        while (it.next()) |s| out.gain.set(s, muffled(out.gain.get(s), keep));
+        for (&out.beds.values) |*l| l.gain = muffled(l.gain, keep);
+        for (out.calls.items[0..out.calls.len]) |*c| c.gain = muffled(c.gain, keep);
     }
     return out;
+}
+
+fn muffled(gain: u8, by: f32) u8 {
+    return @intFromFloat(@as(f32, @floatFromInt(gain)) * by);
+}
+
+test {
+    _ = calls;
 }
 
 fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(sfx.Sfx, u32) {
@@ -400,27 +707,269 @@ fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(sfx.Sfx, u32) 
     return n;
 }
 
-test "birds by day, crickets at night, water only near water" {
-    const t = std.testing;
-    const minute = 60 * ticks_per_second;
-    const noon = heard(0, minute, .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } });
-    var birds: u32 = 0;
-    for (syllables) |y| birds += noon.get(y);
-    try t.expect(birds >= 10);
-    try t.expectEqual(@as(u32, 0), noon.get(.cricket));
-    try t.expectEqual(@as(u32, 0), noon.get(.water));
-    const night = heard(0, minute, .{ .tick = 0, .hour = 23, .water = .{ 0, 0 }, .at = .{ 0, 0 } });
-    try t.expect(night.get(.cricket) >= 10);
-    for (syllables) |y| try t.expectEqual(@as(u32, 0), night.get(y));
-    try t.expect(night.get(.water) >= 10);
+const all_calls = [_]*const call.Call{
+    &calls.lark,      &calls.yellowhammer, &calls.wren,         &calls.chaffinch, &calls.great_tit,
+    &calls.blackbird, &calls.pigeon,       &calls.reed_warbler, &calls.coot,      &calls.crow,
+    &calls.owl,       &calls.ke_wick,      &calls.fox,          &calls.nightjar,  &calls.steps,
+    &calls.twig,      &calls.trunk,        &calls.bubbles,      &calls.pipit,     &calls.quail,
+};
+const Counts = [all_calls.len]u32;
+
+fn index_of(c: *const call.Call) usize {
+    for (all_calls, 0..) |a, i| if (a == c) return i;
+    unreachable;
 }
 
-const syllables = [_]sfx.Sfx{ .tweet_up, .tweet_down, .tee, .chu, .trill, .coo };
+// how many of each live call start over `ticks`
+fn called(from: u32, ticks: u32, where: Where) Counts {
+    var n: Counts = @splat(0);
+    var w = where;
+    for (from..from + ticks) |t| {
+        w.tick = @intCast(t);
+        const h = sounds(w);
+        for (h.calls.slice()) |e| n[index_of(e.call)] += 1;
+    }
+    return n;
+}
+
+fn total(n: Counts, of: []const *const call.Call) u32 {
+    var s: u32 = 0;
+    for (of) |c| s += n[index_of(c)];
+    return s;
+}
+
+const day_birds = [_]*const call.Call{
+    &calls.lark,      &calls.yellowhammer, &calls.wren,         &calls.chaffinch, &calls.great_tit,
+    &calls.blackbird, &calls.pigeon,       &calls.reed_warbler, &calls.coot,      &calls.crow,
+};
+const night_calls = [_]*const call.Call{ &calls.owl, &calls.ke_wick, &calls.fox, &calls.nightjar };
+
+test "birds by day, the night's callers and crickets at night, water only near water" {
+    const t = std.testing;
+    const ten = 10 * 60 * ticks_per_second;
+    const noon = called(0, ten, .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } });
+    try t.expect(total(noon, &day_birds) >= 5);
+    try t.expectEqual(@as(u32, 0), total(noon, &night_calls));
+    try t.expectEqual(@as(u32, 0), heard(0, ten, .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } })
+        .get(.water));
+    const dark: Where = .{ .tick = 0, .hour = 23, .water = .{ 0, 0 }, .at = .{ 0, 0 } };
+    const night = called(0, ten, dark);
+    try t.expectEqual(@as(u32, 0), total(night, &day_birds));
+    try t.expect(heard(0, 60 * ticks_per_second, dark).get(.water) >= 10);
+    for (crickets) |c| try t.expect(bed_gain(sounds(dark), c) > 0);
+    var day = dark;
+    day.hour = 12;
+    for (crickets) |c| try t.expectEqual(@as(u8, 0), bed_gain(sounds(day), c));
+}
+
+test "species by place: lark over the field, wren in the forest, reed bird at the pond" {
+    const t = std.testing;
+    const ten = 10 * 60 * ticks_per_second;
+    const field = called(0, ten, .{ .tick = 0, .hour = 9, .at = .{ 0, 0 } });
+    try t.expect(field[index_of(&calls.lark)] >= 3 and field[index_of(&calls.yellowhammer)] >= 2);
+    try t.expectEqual(@as(u32, 0), field[index_of(&calls.wren)] + field[index_of(&calls.coot)]);
+    const woods = called(0, ten, at_hour(9, near_to(.forest, 0)));
+    const forest_birds = [_]*const call.Call{
+        &calls.wren, &calls.chaffinch, &calls.great_tit, &calls.blackbird, &calls.pigeon,
+    };
+    for (forest_birds) |b| try t.expect(woods[index_of(b)] >= 2);
+    const strays = woods[index_of(&calls.lark)] + woods[index_of(&calls.reed_warbler)];
+    try t.expectEqual(@as(u32, 0), strays);
+    const pond = called(0, ten, at_hour(9, near_to(.water, 0)));
+    try t.expect(pond[index_of(&calls.reed_warbler)] >= 4 and pond[index_of(&calls.coot)] >= 2);
+    try t.expectEqual(@as(u32, 0), pond[index_of(&calls.lark)]);
+    for ([_]Counts{ field, woods, pond }) |n| try t.expect(n[index_of(&calls.crow)] >= 1);
+}
+
+test "a dawn chorus, a midday lull" {
+    const t = std.testing;
+    const ten = 10 * 60 * ticks_per_second;
+    const at = struct {
+        fn birds(hour: f32) u32 {
+            const w = at_hour(hour, near_to(.forest, 3));
+            return total(called(0, ten, w), &day_birds);
+        }
+    }.birds;
+    const dawn = at(6);
+    const morning = at(9);
+    const noon = at(13);
+    try t.expect(dawn > 2 * morning and morning > noon + noon / 3);
+    try t.expectEqual(@as(u32, 0), at(3));
+}
+
+test "callers start at random ticks: gaps short and long (poisson), some answered" {
+    const t = std.testing;
+    const w: Where = .{ .tick = 0, .hour = 9, .near = near_to(.forest, 0), .at = .{ 0, 0 } };
+    var last: ?u32 = null;
+    var shortest: u32 = std.math.maxInt(u32);
+    var longest: u32 = 0;
+    var spans: u32 = 0;
+    var gaps: u32 = 0;
+    var answered: u32 = 0;
+    var x = w;
+    for (0..60 * 60 * ticks_per_second) |i| {
+        x.tick = @intCast(i);
+        for (sounds(x).calls.slice()) |e| {
+            if (e.call != &calls.wren) continue;
+            answered += @intFromBool(e.answers > 0);
+            if (last) |l| {
+                shortest = @min(shortest, x.tick - l);
+                longest = @max(longest, x.tick - l);
+                spans += x.tick - l;
+                gaps += 1;
+            }
+            last = x.tick;
+        }
+    }
+    const mean = spans / gaps;
+    try t.expect(gaps >= 30 and shortest < mean / 4 and longest > 2 * mean);
+    try t.expect(answered > gaps / 5 and answered < gaps * 3 / 4);
+}
+
+test "the night: owl pairs and steps by the forest, a nightjar over the field, a far fox" {
+    const t = std.testing;
+    const half_hour = 30 * 60 * ticks_per_second;
+    const woods = called(0, half_hour, .{
+        .tick = 0,
+        .hour = 23,
+        .near = near_to(.forest, 1),
+        .at = .{ 0, 0 },
+    });
+    try t.expect(woods[index_of(&calls.owl)] >= 4 and woods[index_of(&calls.ke_wick)] >= 4);
+    try t.expect(woods[index_of(&calls.steps)] >= 4 and woods[index_of(&calls.twig)] >= 4);
+    const field = called(0, half_hour, .{ .tick = 0, .hour = 23, .at = .{ 0, 0 } });
+    const nightjar = index_of(&calls.nightjar);
+    try t.expect(field[nightjar] >= 4 and woods[nightjar] * 3 < field[nightjar]);
+    try t.expectEqual(@as(u32, 0), total(field, &.{ &calls.owl, &calls.ke_wick, &calls.steps }));
+    // the fox is rare and always far
+    const fox = woods[index_of(&calls.fox)] + field[index_of(&calls.fox)];
+    try t.expect(fox >= 2 and fox <= 30);
+    var x: Where = .{ .tick = 0, .hour = 1, .at = .{ 0, 0 } };
+    for (0..half_hour) |i| {
+        x.tick = @intCast(i);
+        for (sounds(x).calls.slice()) |e| if (e.call == &calls.fox) try t.expect(e.far >= 170);
+    }
+}
+
+test "crickets: faster when warm, near ones hush for a moving player, all after a snap" {
+    const t = std.testing;
+    try t.expect(dolbear(warmth(20, 0)) > dolbear(warmth(3, 0)));
+    try t.expect(dolbear(warmth(23, 1)) < dolbear(warmth(23, 0)));
+    try t.expectEqual(@as(u8, 112), dolbear(20));
+    const still: Where = .{ .tick = 0, .hour = 23, .at = .{ 0, 0 } };
+    var moving = still;
+    moving.still = false;
+    var quiet_still: u32 = 0;
+    var quiet_moving: u32 = 0;
+    for (0..20) |k| {
+        var a = still;
+        a.tick = @intCast(k * cricket_epoch);
+        var b = moving;
+        b.tick = a.tick;
+        for (crickets) |c| {
+            quiet_still += @intFromBool(bed_gain(sounds(a), c) == 0);
+            quiet_moving += @intFromBool(bed_gain(sounds(b), c) == 0);
+        }
+    }
+    try t.expectEqual(@as(u32, 0), quiet_still);
+    try t.expect(quiet_moving > 10 and quiet_moving < 80);
+    // by the forest: a twig snaps, every cricket hushes for a moment
+    var woods = still;
+    woods.near = near_to(.forest, 1);
+    var snaps: u32 = 0;
+    for (0..30 * 60 * ticks_per_second) |i| {
+        woods.tick = @intCast(i);
+        const h = sounds(woods);
+        const snap = for (h.calls.slice()) |e| {
+            if (e.call == &calls.twig) break true;
+        } else false;
+        if (!snap) continue;
+        snaps += 1;
+        for (crickets) |c| try t.expectEqual(@as(u8, 0), bed_gain(h, c));
+        woods.tick += twig_hush;
+        for (crickets) |c| try t.expect(bed_gain(sounds(woods), c) > 0);
+    }
+    try t.expect(snaps >= 4);
+}
+
+test "trunks creak only in the gusts, bubbles only close to the water" {
+    const t = std.testing;
+    var w: Where = .{ .tick = 0, .hour = 14, .near = near_to(.forest, 1), .at = .{ 300, 200 } };
+    var creaks: u32 = 0;
+    for (0..30 * 60 * ticks_per_second) |i| {
+        w.tick = @intCast(i);
+        for (sounds(w).calls.slice()) |e| if (e.call == &calls.trunk) {
+            creaks += 1;
+            try t.expect(@abs(wind.gust(w.tick, w.at[0], w.at[1])) > creak_blow);
+        };
+    }
+    try t.expect(creaks >= 5);
+    const ten = 10 * 60 * ticks_per_second;
+    const shore = called(0, ten, .{ .tick = 0, .hour = 12, .water = .{ 20, 0 }, .at = .{ 0, 0 } });
+    try t.expect(shore[index_of(&calls.bubbles)] >= 30);
+    const off = called(0, ten, .{ .tick = 0, .hour = 12, .water = .{ 80, 0 }, .at = .{ 0, 0 } });
+    try t.expectEqual(@as(u32, 0), off[index_of(&calls.bubbles)]);
+}
+
+test "far calls are quieter: the gain falls with how far" {
+    var h: Heard = .{};
+    h.call_from(&calls.crow, 1, 0, 0, 0);
+    h.call_from(&calls.crow, 1, 0, 255, 0);
+    try std.testing.expectEqual(@as(u8, near_loud), h.calls.items[0].gain);
+    try std.testing.expectEqual(@as(u8, near_loud - far_quiet), h.calls.items[1].gain);
+}
+
+// a minute of ambience mixed as the game hears it
+fn render(gpa: std.mem.Allocator, where: Where, seconds: u32) ![]i16 {
+    const Mixer = engine.Mixer;
+    const frames = engine.synth.rate / ticks_per_second;
+    const out = try gpa.alloc(i16, seconds * ticks_per_second * frames * Mixer.channels);
+    var m: Mixer = .{};
+    m.set_beds(&beds.values);
+    var w = where;
+    for (0..seconds * ticks_per_second) |i| {
+        w.tick = @intCast(i);
+        const h = sounds(w);
+        var it = h.set.iterator();
+        while (it.next()) |s|
+            m.play(sfx.samples.get(s), h.gain.get(s), h.pan.get(s), h.pitch.get(s));
+        m.set_levels(&h.beds.values);
+        m.set_room(h.room);
+        for (h.calls.slice()) |e| m.play_call(e);
+        m.mix(out[i * frames * Mixer.channels ..][0 .. frames * Mixer.channels]);
+    }
+    return out;
+}
+
+test "a minute of night and day never repeats: no two 5 s windows alike, no clicks" {
+    const t = std.testing;
+    const Meter = engine.Meter;
+    var woods = at_hour(23, near_to(.forest, 1));
+    woods.forest_pan = -100;
+    var shore = at_hour(12, near_to(.water, 0));
+    shore.water = .{ 24, 0 };
+    const scenes = [_]Where{
+        at_hour(23, @splat(far)),
+        woods,
+        at_hour(5.5, near_to(.forest, 2)),
+        shore,
+    };
+    for (scenes) |w| {
+        const pcm = try render(t.allocator, w, 60);
+        defer t.allocator.free(pcm);
+        try t.expect(try Meter.likeness(t.allocator, pcm, engine.synth.rate, 2, 5000) < 0.9);
+        try t.expectEqual(@as(u64, 0), Meter.measure(pcm, engine.synth.rate, 2).clicks);
+    }
+}
 
 fn near_to(p: world.Place, tiles: u8) world.Near {
     var n: world.Near = @splat(far);
     n[@backingInt(p)] = tiles;
     return n;
+}
+
+fn at_hour(hour: f32, near: world.Near) Where {
+    return .{ .tick = 0, .hour = hour, .near = near, .at = @splat(0) };
 }
 
 fn bed_gain(h: Heard, b: Bed) u8 {
@@ -471,33 +1020,6 @@ test "the room follows the place: long by the relics, short and damped in the fo
     try t.expect(between.delay_ms > open.delay_ms and between.delay_ms < relic.delay_ms);
 }
 
-test "bird songs: syllables come in phrases, phrases differ, each bird its own pitch" {
-    const t = std.testing;
-    var songs: u32 = 0;
-    var shapes = std.AutoHashMapUnmanaged(u64, void).empty;
-    defer shapes.deinit(t.allocator);
-    var pitches = std.AutoHashMapUnmanaged(i32, void).empty;
-    defer pitches.deinit(t.allocator);
-    for (0..10 * 60 * ticks_per_second / singers[0]) |slot| {
-        var shape: u64 = 0;
-        var n: u32 = 0;
-        for (0..singers[0]) |o| {
-            const tick: u32 = @intCast(slot * singers[0] + o);
-            const y = song(tick, 12, 0) orelse continue;
-            shape = shape * 8 + @backingInt(y.sfx) - @backingInt(sfx.Sfx.tweet_up) + 1;
-            try pitches.put(t.allocator, y.pitch, {});
-            n += 1;
-        }
-        if (n == 0) continue;
-        try t.expect(n >= 2);
-        songs += 1;
-        try shapes.put(t.allocator, shape, {});
-    }
-    try t.expect(songs >= 30);
-    try t.expect(shapes.count() >= 12);
-    try t.expect(pitches.count() >= 12);
-}
-
 test "one shots wander a little in pitch and loudness" {
     const t = std.testing;
     var pitches = std.AutoHashMapUnmanaged(i8, void).empty;
@@ -505,12 +1027,12 @@ test "one shots wander a little in pitch and loudness" {
     var gains = std.AutoHashMapUnmanaged(u8, void).empty;
     defer gains.deinit(t.allocator);
     for (0..5 * 60 * ticks_per_second) |i| {
-        const h = sounds(.{ .tick = @intCast(i), .hour = 23, .at = .{ 0, 0 } });
-        if (!h.set.contains(.cricket)) continue;
-        const p = h.pitch.get(.cricket);
+        const h = sounds(.{ .tick = @intCast(i), .hour = 23, .water = .{ 0, 0 }, .at = .{ 0, 0 } });
+        if (!h.set.contains(.water)) continue;
+        const p = h.pitch.get(.water);
         try t.expect(@abs(p) <= pitch_jitter);
         try pitches.put(t.allocator, p, {});
-        try gains.put(t.allocator, h.gain.get(.cricket), {});
+        try gains.put(t.allocator, h.gain.get(.water), {});
     }
     try t.expect(pitches.count() >= 8 and gains.count() >= 8);
 }
@@ -560,7 +1082,7 @@ test "a cicada call ends before the next one of its chorus starts" {
     }
 }
 
-test "places: frogs and water louder nearer the pond, woodpecker by day and owl at night" {
+test "places: frogs and water louder nearer the pond, woodpecker by day" {
     const t = std.testing;
     const minutes = 5 * 60 * ticks_per_second;
     const pond: Where = .{ .tick = 0, .hour = 22, .water = .{ 16, 0 }, .at = .{ 0, 0 } };
@@ -574,14 +1096,10 @@ test "places: frogs and water louder nearer the pond, woodpecker by day and owl 
     try t.expectEqual(@as(u32, 0), dry.get(.frog) + dry.get(.water));
     const woods: Where = .{ .tick = 0, .hour = 10, .near = near_to(.forest, 2), .at = .{ 0, 0 } };
     const woods_day = heard(0, minutes, woods);
-    try t.expect(woods_day.get(.woodpecker) >= 5 and woods_day.get(.owl) == 0);
+    try t.expect(woods_day.get(.woodpecker) >= 5);
     var woods_late = woods;
     woods_late.hour = 23;
-    const woods_night = heard(0, minutes, woods_late);
-    try t.expect(woods_night.get(.owl) >= 5 and woods_night.get(.woodpecker) == 0);
-    const open: Where = .{ .tick = 0, .hour = 23, .near = near_to(.forest, 30), .at = .{ 0, 0 } };
-    const field = heard(0, minutes, open);
-    try t.expectEqual(@as(u32, 0), field.get(.owl));
+    try t.expectEqual(@as(u32, 0), heard(0, minutes, woods_late).get(.woodpecker));
 }
 
 test "falloff: full at the source, quieter away, silent at the reach" {
@@ -616,9 +1134,8 @@ test "weather: rain hushes the birds and hisses, storms thunder, fog muffles" {
     var wet = noon;
     wet.weather = .{ .kind = .rain, .strength = 1 };
     const rainy = heard(0, minute, wet);
-    var hushed = rainy.get(.cicada) + rainy.get(.cicada_abura);
-    for (syllables) |y| hushed += rainy.get(y);
-    try t.expectEqual(@as(u32, 0), hushed);
+    const hushed = rainy.get(.cicada) + rainy.get(.cicada_abura);
+    try t.expectEqual(@as(u32, 0), hushed + total(called(0, minute, wet), &day_birds));
     try t.expect(rainy.get(.drip) >= 20);
     var stormy = noon;
     stormy.weather = .{ .kind = .storm, .strength = 1 };
@@ -631,6 +1148,7 @@ test "weather: rain hushes the birds and hisses, storms thunder, fog muffles" {
         const h = sounds(foggy);
         var it = h.set.iterator();
         while (it.next()) |x| try t.expect(h.gain.get(x) < sfx.full);
+        for (h.calls.slice()) |e| try t.expect(e.gain < sfx.full);
         try t.expect(bed_gain(h, .air) <= gain_of(1 - fog_muffle));
     }
 }

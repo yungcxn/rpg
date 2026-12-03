@@ -60,27 +60,19 @@ pub const Sfx = enum {
     rustle,
     hop,
     bucket,
-    // ambience, quieter. bird syllables: songs are strung from them (`ambience`)
-    tweet_up,
-    tweet_down,
-    tee,
-    chu,
-    trill,
-    coo,
+    // ambience, quieter (birds, crickets and the night's callers are live: engine.call)
     spark,
-    cricket,
     water,
     // summer cicadas, a whole call each (seconds long): min-min by day, the sizzling abura
     // in the afternoon, the falling kana-kana of the higurashi at dawn and dusk
     cicada,
     cicada_abura,
     higurashi,
-    // by place: frogs at the pond after dusk, a woodpecker and an owl in the forest, old
-    // metal creaking and ticking by the relics
+    // by place: frogs at the pond after dusk, a woodpecker in the forest, old metal
+    // creaking and ticking by the relics
     frog,
     frog_b,
     woodpecker,
-    owl,
     creak,
     ping,
     // weather: drips, thunder near and far; steps in the wet (rain and wind are beds)
@@ -251,71 +243,11 @@ const bucket: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.2, .freq = 2200, .freq_end = 900, .vol = 0.22 },
 };
 
-// bird syllables: fast slides with vibrato read as whistles
-const tweet: Seg = .{
-    .wave = .triangle,
-    .dur = 0.05,
-    .freq = 2800,
-    .freq_end = 3900,
-    .vol = 0.12,
-    .vibrato_hz = 40,
-    .vibrato = 0.03,
-};
-const tweet_up: []const Seg = &.{tweet};
-const tweet_down: []const Seg = &.{
-    with(tweet, .{ .dur = 0.045, .freq = 3800, .freq_end = 2700, .vol = 0.1, .vol_end = 0.02 }),
-};
-// a great tit's "tee-chu": a held high note, then a falling one
-const tee: []const Seg = &.{
-    with(tweet, .{ .dur = 0.07, .freq = 4300, .freq_end = 4200, .vol = 0.09, .vol_end = 0.07 }),
-};
-const chu: []const Seg = &.{
-    with(tweet, .{ .dur = 0.06, .freq = 3400, .freq_end = 2300, .vol = 0.1, .vibrato = 0 }),
-};
-// a trill: one pitch shaken fast
-const trill: []const Seg = &.{
-    .{
-        .wave = .triangle,
-        .dur = 0.22,
-        .freq = 3300,
-        .vol = 0.08,
-        .vol_end = 0.02,
-        .vibrato_hz = 28,
-        .vibrato = 0.08,
-    },
-};
-// a dove like coo: low, soft, falling
-const coo: []const Seg = &.{
-    .{
-        .wave = .triangle,
-        .dur = 0.18,
-        .freq = 520,
-        .freq_end = 440,
-        .vol = 0.14,
-        .vol_end = 0.1,
-        .vibrato_hz = 6,
-        .vibrato = 0.02,
-        .soft = 0.5,
-    },
-    .{ .wave = .triangle, .dur = 0.08, .freq = 440, .vol = 0 },
-    .{ .wave = .triangle, .dur = 0.24, .freq = 480, .freq_end = 400, .vol = 0.12, .soft = 0.5 },
-};
 // the frayed cable: a short bright crackle, rare
 const spark: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 12000, .vol = 0.16 },
     .{ .wave = .noise, .dur = 0.02, .freq = 9000, .vol = 0 },
     .{ .wave = .noise, .dur = 0.04, .freq = 11000, .vol = 0.12 },
-};
-// a cricket: a high pulse switched on and off quickly
-const cricket: []const Seg = &.{
-    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0.05, .vol_end = 0.05 },
-    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0 },
-    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0.05, .vol_end = 0.05 },
-    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0 },
-    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0.05, .vol_end = 0.05 },
-    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0 },
-    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0.05, .vol_end = 0.05 },
-    .{ .wave = .pulse, .dur = 0.015, .freq = 4300, .vol = 0 },
 };
 // water lapping at the shore: low soft noise swelling and a small glug
 const water: []const Seg = &.{
@@ -369,26 +301,6 @@ fn knocks() [2 * knock_count]Seg {
     return out;
 }
 const knock_count = 12;
-// an owl: hoo ... hoo-hoo, low and soft
-const hoo: Seg = .{
-    .wave = .triangle,
-    .dur = 0.25,
-    .freq = 420,
-    .freq_end = 380,
-    .vol = 0.1,
-    .vol_end = 0.06,
-    .vibrato_hz = 5,
-    .vibrato = 0.02,
-    .soft = 0.5,
-    .attack = 0.04,
-};
-const owl: []const Seg = &.{
-    hoo,
-    .{ .wave = .triangle, .dur = 0.25, .freq = 380, .vol = 0 },
-    with(hoo, .{ .dur = 0.12, .freq = 400, .freq_end = 400 }),
-    .{ .wave = .triangle, .dur = 0.08, .freq = 400, .vol = 0 },
-    with(hoo, .{ .dur = 0.3, .freq_end = 360 }),
-};
 // old metal: a slow groan bending down (a slow wobble makes it strain), a cooling tick
 const creak: []const Seg = &.{
     .{
@@ -884,14 +796,7 @@ pub const segments = std.enums.EnumArray(Sfx, []const Seg).init(.{
     .rustle = rustle,
     .hop = hop,
     .bucket = bucket,
-    .tweet_up = tweet_up,
-    .tweet_down = tweet_down,
-    .tee = tee,
-    .chu = chu,
-    .trill = trill,
-    .coo = coo,
     .spark = spark,
-    .cricket = cricket,
     .water = water,
     .cicada = cicada,
     .cicada_abura = cicada_abura,
@@ -899,7 +804,6 @@ pub const segments = std.enums.EnumArray(Sfx, []const Seg).init(.{
     .frog = frog,
     .frog_b = frog_b,
     .woodpecker = woodpecker,
-    .owl = owl,
     .creak = creak,
     .ping = ping,
     .drip = drip,

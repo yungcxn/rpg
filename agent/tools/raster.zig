@@ -89,6 +89,11 @@ pub const materials = [_]Material{
     .{ .name = "lamp", .ramp = &.{ 7, 9, 15 }, .base = 0.7, .detail = true },
     .{ .name = "lamp_hot", .ramp = &.{ 4, 7, 9 }, .base = 0.6, .detail = true },
     .{ .name = "lamp_off", .ramp = &.{ 1, 3 }, .base = 0.5, .detail = true },
+    // the cyborg's armor schemes (lane cyborg2, cyborg.py CYBORG_SCHEME): a dark base, the
+    // top planes one light step up, the far sides ink; snow only in the drawn stamps
+    .{ .name = "armor_night", .ramp = &.{ 1, 3, 10 }, .base = 0.45 },
+    .{ .name = "armor_plum", .ramp = &.{ 1, 2, 10 }, .base = 0.45 },
+    .{ .name = "armor_orchid", .ramp = &.{ 1, 10, 12 }, .base = 0.45 },
 };
 
 pub fn material_index(name: []const u8) ?u8 {
@@ -477,6 +482,13 @@ test "pad: a figure past the cell's edge stays whole and outlined, nothing else 
     for (0..8) |y| for (1..8) |x| {
         try t.expectEqual(cut[y * 8 + x], whole[y * 16 + pad + x]);
     };
+}
+
+test "the armor schemes sit after every older material: older exports render the same" {
+    // lamp_off was the last entry before them; a material counts only where a triangle uses it
+    try std.testing.expectEqual(@as(?u8, 28), material_index("lamp_off"));
+    try std.testing.expectEqual(@as(?u8, 29), material_index("armor_night"));
+    try std.testing.expectEqual(@as(usize, 32), materials.len);
 }
 
 test "a band holds from the previous frame near a step, moves past it" {

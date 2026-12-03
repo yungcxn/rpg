@@ -221,6 +221,7 @@ pitch: sfx.Pitches = .initFill(0),
 // the ambience beds' levels and the room around the listener, set every tick
 beds: ambience.Levels = .initFill(.{}),
 room: ambience.Room = .{},
+calls: ambience.Calls = .{},
 // drawing only: how far the clock is from the last tick to the next (0..1); the loop sets
 // it, so moving things are drawn between ticks on displays faster than 60 hz
 draw_t: f32 = 1,
@@ -253,6 +254,7 @@ pub fn hear(self: *const Game, sink: anytype) void {
     }
     sink.set_levels(&self.beds.values);
     sink.set_room(self.room);
+    for (self.calls.slice()) |c| sink.play_call(c);
 }
 
 pub fn step(self: *Game, actions: input.Actions) void {
@@ -263,6 +265,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         self.hit_stop -= 1;
         self.shake -|= 1;
         self.sounds = .empty;
+        self.calls = .{};
         return;
     }
     self.shake -|= 1;
@@ -284,6 +287,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     };
     self.prev = actions;
     self.sounds = .empty;
+    self.calls = .{};
     self.gain = .initFill(sfx.full);
     self.pan = .initFill(0);
     self.pitch = .initFill(0);
@@ -447,6 +451,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .forest_pan = forest_side(tx, ty),
         .weather = self.weather(),
         .at = .{ f[0], f[1] },
+        .still = self.player.mode == .idle,
     });
     self.sounds = self.sounds.unionWith(heard.set);
     var it = heard.set.iterator();
@@ -457,6 +462,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     }
     self.beds = heard.beds;
     self.room = heard.room;
+    self.calls = heard.calls;
     self.tick += 1;
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
     if (self.day_tick == 0) self.day += 1;
@@ -943,6 +949,7 @@ fn menu(self: *Game, actions: input.Actions) bool {
     const quit = actions.contains(.item) and !self.prev.contains(.item);
     if (!toggle and !self.menu_open) return false;
     self.sounds = .empty;
+    self.calls = .{};
     if (toggle) {
         self.menu_open = !self.menu_open;
         self.sounds.insert(if (self.menu_open) .bag_open else .bag_close);

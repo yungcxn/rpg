@@ -84,3 +84,7 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-03 ui concepts (review 2026-12-03-ui): font b, and proposal is nice
 2026-12-03 no font a (ui): no font a was not that nice font b. only one font, maybe
   animated cursive font style and animated bold
+2026-12-03 no cyborg2 (review 2026-12-03-cyborg2, drawn arm and beam stamps over the 3d
+  body, schemes night / plum / orchid): looks extremely fucked. left is better, but make
+  the lense better and exchange colors. when i tell you something like this you should
+  extremely worry about your graphical generation setup and make it way better

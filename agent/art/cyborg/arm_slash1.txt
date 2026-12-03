@@ -1,0 +1,12 @@
+# slash frame 1 (the hit): the arm out level, the fist at full reach; paste arm <this> 5.5 5
+# frames 1, after beam_slash1, before the head (wide 4: cols 30..53, rows 35..44)
+........................
+...kkkkkk...............
+..kWWWWppk.......kkkkk..
+.kWppppppnkkkkkkkWWWppk.
+.kpnnnnnnnkWWippkWppnnk.
+.kniiiiinnkpninnkpnnnnk.
+..kkkkkkkkknnknnkpnnnnk.
+..........kkkkkkkpnknkk.
+.................kkkkk..
+........................

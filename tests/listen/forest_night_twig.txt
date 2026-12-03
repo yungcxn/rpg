@@ -1,0 +1,6 @@
+# by the forest at night, 90 s (21:30 to 3:30): a twig snaps at 58 s, the crickets hush,
+# then come back one by one
+clock 21.5
+weather clear
+tp 6 20
+step 5400

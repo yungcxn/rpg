@@ -12,6 +12,7 @@ const Audio = @This();
 const chunk_frames = 256;
 const latency_us = 40_000;
 const queue_len = 32;
+const call_queue_len = 16;
 // gain of a sound played as rendered
 pub const full_gain = Mixer.full;
 // pan of a sound: -`side` hard left, 0 middle, `side` hard right
@@ -20,6 +21,8 @@ pub const side = Mixer.side;
 pub const pitch_unit = Mixer.pitch_unit;
 pub const Room = Mixer.Room;
 pub const Level = Mixer.Level;
+pub const Bed = Mixer.Bed;
+pub const call = Mixer.call;
 // the room travels packed: delay in `delay_step_ms`, the rest in 1/255
 const delay_step_ms = 2;
 
@@ -46,15 +49,18 @@ queue: [queue_len][]const i16 = undefined,
 queue_gain: [queue_len]u8 = undefined,
 queue_pan: [queue_len]i8 = undefined,
 queue_pitch: [queue_len]i8 = undefined,
-bed_level: [bed.max]std.atomic.Value(u16) = @splat(.init(0)),
+bed_level: [bed.max]std.atomic.Value(u32) = @splat(.init(0)),
 room: std.atomic.Value(u32) = .init(pack_room(.{})),
 head: std.atomic.Value(u32) = .init(0),
 tail: std.atomic.Value(u32) = .init(0),
+calls: [call_queue_len]call.Event = undefined,
+call_head: std.atomic.Value(u32) = .init(0),
+call_tail: std.atomic.Value(u32) = .init(0),
 mixer: Mixer = .{},
 
 // opens the default device and starts mixing; leaves `self` silent on any failure. `self`
 // must not move afterwards (the thread holds it). `beds` stay alive while it plays
-pub fn start(self: *Audio, beds: []const bed.Spec) void {
+pub fn start(self: *Audio, beds: []const Bed) void {
     self.* = .{};
     self.mixer.set_beds(beds);
     var lib = std.DynLib.open("libasound.so.2") catch {
@@ -115,11 +121,22 @@ pub fn play(self: *Audio, samples: []const i16, gain: u8, pan: i8, pitch: i8) vo
     self.head.store(h +% 1, .release);
 }
 
+// queues a live call; dropped when the queue is full or the sound is off
+pub fn play_call(self: *Audio, e: call.Event) void {
+    if (self.thread == null) return;
+    const h = self.call_head.load(.monotonic);
+    if (h -% self.call_tail.load(.acquire) == call_queue_len) return;
+    self.calls[h % call_queue_len] = e;
+    self.call_head.store(h +% 1, .release);
+}
+
 // the beds' targets, in the order of the specs given to `start`
 pub fn set_levels(self: *Audio, levels: []const Level) void {
-    for (levels, self.bed_level[0..levels.len]) |l, *a| {
-        a.store(@as(u16, l.gain) | @as(u16, @as(u8, @bitCast(l.pan))) << 8, .monotonic);
-    }
+    for (levels, self.bed_level[0..levels.len]) |l, *a| a.store(pack_level(l), .monotonic);
+}
+
+fn pack_level(l: Level) u32 {
+    return @as(u32, l.gain) | @as(u32, @as(u8, @bitCast(l.pan))) << 8 | @as(u32, l.drive) << 16;
 }
 
 pub fn set_room(self: *Audio, r: Room) void {
@@ -160,11 +177,20 @@ fn run(self: *Audio) void {
             m.play(self.queue[i], self.queue_gain[i], self.queue_pan[i], self.queue_pitch[i]);
         }
         self.tail.store(t, .release);
-        for (&self.bed_level, &self.mixer.bed_gain, &self.mixer.bed_pan) |*a, *g, *p| {
+        var c = self.call_tail.load(.monotonic);
+        const ch = self.call_head.load(.acquire);
+        while (c != ch) : (c +%= 1) self.mixer.play_call(self.calls[c % call_queue_len]);
+        self.call_tail.store(c, .release);
+        var levels: [bed.max]Level = undefined;
+        for (&levels, &self.bed_level) |*l, *a| {
             const v = a.load(.monotonic);
-            g.* = @truncate(v);
-            p.* = @bitCast(@as(u8, @truncate(v >> 8)));
+            l.* = .{
+                .gain = @truncate(v),
+                .pan = @bitCast(@as(u8, @truncate(v >> 8))),
+                .drive = @truncate(v >> 16),
+            };
         }
+        self.mixer.set_levels(&levels);
         self.mixer.room = unpack_room(self.room.load(.monotonic));
         self.mixer.mix(&buf);
         const pcm = self.pcm.?;

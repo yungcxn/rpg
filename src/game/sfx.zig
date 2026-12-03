@@ -113,7 +113,6 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
         .{ .s = .respawn, .from = 0.24, .to = 0.44, .hz = 880 },
         .{ .s = .robot_beep, .from = 0, .to = 0.05, .hz = 1400 },
         .{ .s = .robot_beep, .from = 0.08, .to = 0.15, .hz = 2100 },
-        .{ .s = .cricket, .from = 0, .to = 0.015, .hz = 4300 },
         .{ .s = .drip, .from = 0.03, .to = 0.05, .hz = 3000 },
     };
     // the shortest note (talk, 30 ms) measures 18

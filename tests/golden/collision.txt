@@ -5,4 +5,4 @@ tick=120 hour=8.13 x=803.0 y=208.0 tile=50,14 dir=right mode=idle move=light1 we
 tick=180 hour=8.20 x=160.0 y=40.0 tile=10,4 dir=up mode=run move=light1 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=8.0,0.0 view=320.0,180.0 paused=1 held=17 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=240 hour=8.27 x=61.0 y=40.0 tile=4,4 dir=left mode=run move=light1 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=0.0,0.0 view=320.0,180.0 paused=1 held=20 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=270 hour=8.30 x=61.0 y=40.0 tile=4,4 dir=left mode=idle move=light1 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=0.0,0.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=75.0
-sound rms_db=-24.3 peak_db=-9.1 silent=0.03 clipped=0 clicks=0
+sound rms_db=-24.2 peak_db=-8.6 silent=0.03 clipped=0 clicks=0
