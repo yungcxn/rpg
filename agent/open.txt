@@ -6,15 +6,15 @@ loss", pipeline what can be): merge each lane as it reports (playbooks/lanes.txt
 then remove its worktree; the next step of its item starts at once.
 - merged today: ui-build, artsetup, wind, cyborg3, pad (log 2026-12-03-24..27, 29), debug,
   crab, creatures-a, font2, voice, player-art, creatures-b, house (log 30, 31); working:
-  vampire round 3 (agent-ae39..: the pick A small + the player's hair, the collar's inside
-  in another color; agent-abff.. stale); more creative
+  vampire round 3 (agent-ae39..: A small + the player's hair; the user picked the red
+  collar inside, the lane sets it default, then merge; agent-abff.. stale); more creative
   mobs drafted (q in ask.txt)
-- picks in: wind new, font2 C, voice faster babble, kite B, pigeonhole B (all merged);
-  cyborg3 dawn (the lens to the other eye, tiny machine touches on the other side: a lane
-  after the xgit); player-art frames (kept); houses (c, b, a reworked); waiting: the mobs q
-- waiting on the user's xgit (gate --gpu green, log 2026-12-03-31); then lanes from that
-  HEAD: ground, flora, the collie and banger rows (both B), the crab sounds, cyborg dawn,
-  the house kit
+- committed a6ff87c; lanes from it, working: ground, flora, house (the kit), collie,
+  banger, crabsound (cyborg-dawn merged). Sheet bands (tile x,y): ground y54-62 x20-39, y46-53
+  x87-103, y33-35 x64-103; flora y54-64 x40-61, y46-51 x32-76; house y54-64 x62-103,
+  y3-9 x76-103; collie y22-25 x8-103; banger y74-75 x0-87, y33-34 x5-48, y29-30 x48-103;
+  cyborg spare y6-9 x65-75. Merge order: collie before banger (both append to the
+  creature lists); ground before flora and house (world.zig build). Waiting: the mobs q
 
 milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user may reorder):
 - m5 ui finish: font b less squeezed (the user 2026-12-03 on review 2026-12-03-ui-build:
@@ -65,10 +65,13 @@ milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user
 - m2 forms (the user 2026-12-03, kb/morphs.txt): cyborg round 3 merged (lane cyborg3, log
   2026-12-03-27: round 1's A, a red glass lens, the arm's ramps swapped whole by raster.zig
   recolors: violet, venom, dawn); the user picked dawn, the lens to the other eye, the
-  other side a tiny bit of machine (taste.txt 2026-12-03): then into the sheet and the
-  move set; vampire: A the count picked, round 2 in lane vampire (smaller,
-  teeth, the player's hair; taste.txt 2026-12-03); each its own form,
-  morph animation and move set on m1's combat
+  other side a tiny bit of machine (taste.txt 2026-12-03): lane cyborg-dawn built it
+  (kb/morphs.txt dawn: the lens on the left eye, touches a b c, a the default; the judge:
+  a and b over today); the user: a, "all look really extremely nice" (merged); then into
+  the sheet (no cyborg cells yet, 8 frames of 32x48 so far) and the move set (no walk
+  yet); vampire: A small, the player's hair, the collar's inside red (picked, lane
+  vampire, taste.txt 2026-12-03); each
+  its own form, morph animation and move set on m1's combat
 - m4 ambience realism (the user 2026-12-03, kb/ambience-plan.txt; steps 1, 3, 4, 4b built,
   the user: new sounds are better): step 2 (one wind for shaders, particles and beds,
   gust events) and the leaf rustle merged (lane wind, log 2026-12-03-26; the user: wind new

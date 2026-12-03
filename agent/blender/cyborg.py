@@ -1,7 +1,8 @@
 # the cyborg (kb/morphs.txt pick A, the user approved the draft 2026-12-03): the player
 # changed by the pod signal: their own body and drawn head (agent/art/cyborg/head_*.txt:
-# the player's with a lens over one eye), one oversized machine arm on the right (orange
-# metal, or a recolor: CYBORG_ARM), the red cape torn. a 32x48 cell on the player's feet.
+# the player's with a lens over the left eye), one oversized machine arm on the right (dawn
+# metal: CYBORG_ARM), a little machine on the left (CYBORG_TOUCH), the red cape torn; a
+# 32x48 cell on the player's feet.
 # the rig and parts come from agent/blender/player.py (loaded, never changed); the arm
 # replaces the right sleeve and hand. CYBORG=a|b|c picks a concept (the candidates of
 # review 2026-12-03-cyborg). export.py builds it, `px raster` renders it.
@@ -24,8 +25,9 @@ CONCEPTS = {
 C = CONCEPTS[os.environ.get("CYBORG", "a")]
 K = C["arm"]
 # the arm's plates and joints: round 1's orange metal, or a recolor of it, violet, venom or
-# dawn (raster.zig "recolors": the same px, each ramp step in another hue; purple joints)
-ARM = os.environ.get("CYBORG_ARM", "orange")
+# dawn, the user's pick (raster.zig "recolors": the same px, each ramp step in another hue;
+# purple joints)
+ARM = os.environ.get("CYBORG_ARM", "dawn")
 PLATE, JOINT = ("plate", "boots") if ARM == "orange" else (f"plate_{ARM}", "joint_violet")
 
 CELL = (32, 48)
@@ -98,6 +100,16 @@ else:
 FIST = off(WRIST, 0, -0.2, -0.8 * K)
 part("fist", "hand.R", "box", s(1.0, 0.95, 1.0), FIST, PLATE, DIAMOND)
 part("knuckles", "hand.R", "box", s(0.9, 0.3, 0.7), off(FIST, 0, -1.25 * K, 0), JOINT)
+# the side without the arm, a little machine (the user on review 2026-12-03-cyborg3, the
+# lens moved there too): CYBORG_TOUCH=a a plate cap on the shoulder, b and a bracer, c and
+# a knee plate, none for the arm alone; a is the agent's pick (review 2026-12-03-cyborg-dawn)
+TOUCH = os.environ.get("CYBORG_TOUCH", "a")
+if TOUCH in ("a", "b", "c"):
+    part("cap", "upperarm.L", "box", (1.3, 1.25, 0.6), (4.6, -0.1, 9.0), PLATE, (0, 16, 0))
+if TOUCH in ("b", "c"):
+    part("bracer", "forearm.L", "box", (1.1, 1.1, 0.75), (4.05, -0.2, 5.5), PLATE, DIAMOND)
+if TOUCH == "c":
+    part("knee", "shin.L", "box", (0.95, 0.5, 0.7), (1.5, -0.95, 1.8), PLATE)
 # the torn cape: the a-line shell cut short, a ragged hem of strips under it with gaps
 CAPE_BACK = {
     "tatters": ((6.6, 3.0, 2.8), (0, 0.4, 6.8)),

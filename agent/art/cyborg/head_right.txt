@@ -1,14 +1,14 @@
-# the cyborg's head facing right: the player's with the lens over the near (right) eye at
-# the face's front: 2x2 red glass, a snow glint upper left, an ink rim above and behind, the
-# strap back over the ear; anchor 8 11
+# the cyborg's head facing right: the player's near eye; the lens sits on the far (left)
+# eye: its strap across the side of the head, the red glass's edge past the brow at the
+# face's front, an ink rim beyond it; anchor 8 11
 .......k.kkk....
 ....kkkukwuuk...
 ...kwuuwwuwwwk..
 ..kuuwuwwuwuuwk.
 ..kuwwwuwwwuwk..
 ..kwuwwwwwowwk..
-.kwwwoowwookkk..
-..kkkkkkkkkWrk..
-...kwwouuokrrk..
+.kwwwoowwooook..
+..kkkkkkkkkkkrk.
+...kwwouuoWkork.
 ....kwowwwooook.
 .....kkkwwwwwk..
