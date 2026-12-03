@@ -45,6 +45,7 @@ const robot_eye = std.EnumArray(robots_mod.Kind, [3]f32).init(.{
     .grazer = .{ 8, 15, 8 },
     .crab = .{ 16, 25, 15 },
     .collie = .{ 16, 25, 8 },
+    .banger = .{ 16, 29, 22 },
 });
 const robot_walk_ticks = 8;
 // the crab's idle breath, chase steps, the spin's turn (two in its 16 ticks), the dazed sway
@@ -79,7 +80,30 @@ const robot_top = std.EnumArray(robots_mod.Kind, f32).init(.{
     }), art.robot.w, 1),
     .crab = top_of(.crab, &crab_on_feet, art.crab.w, 2),
     .collie = top_of(.collie, &collie_on_feet, art.collie.w, 2),
+    .banger = top_of(.banger, &banger_on_feet, art.banger.w, 2),
 });
+const banger_on_feet = blk: {
+    const c = art.banger;
+    var out: []const u32 = &.{};
+    for ([_]art.Strip{ c.turn_down_right, c.turn_right_up }) |s| for (0..s.frames) |f| {
+        out = out ++ [_]u32{art.strip_cell(s, f)};
+    };
+    for ([_]art.Strips{ c.walk, c.hiss, c.bang, c.shove, c.hurt }) |m| {
+        for ([_]Dir{ .down, .up, .right }) |d| for (0..m.get(d).frames) |f| {
+            out = out ++ [_]u32{art.strip_cell(m.get(d), f)};
+        };
+    }
+    break :blk out[0..out.len].*;
+};
+// the banger: its lamp snow over the last ticks of the hiss (lit), the bang's flash, the
+// pressure's shiver, its turn's frames, its legs kicking toppled, the death's flicker
+const banger_snow_ticks = 20;
+const banger_snow_color = 0xd8e8ff;
+const banger_flash_radius = 36;
+const banger_flash_color = 0xfff0c0;
+const banger_shiver_ticks = 4;
+const banger_kick_ticks = 8;
+const banger_flicker_ticks = 4;
 const crab_on_feet = blk: {
     const c = art.crab;
     var out: []const u32 = &.{};
@@ -373,6 +397,7 @@ fn robot_sprite(game: *const Game, i: usize) art.Sprite {
     const r = &game.robots;
     if (r.kind[i] == .crab) return crab_sprite(game, i);
     if (r.kind[i] == .collie) return collie_sprite(game, i);
+    if (r.kind[i] == .banger) return banger_sprite(game, i);
     const p = r.pos[i];
     const me = game.player.feet();
     const left = if (r.state[i] == .lunge) r.aim[i][0] < 0 else me[0] + me[2] / 2 < p[0] + 8;
@@ -391,8 +416,8 @@ fn robot_sprite(game: *const Game, i: usize) art.Sprite {
         // shortcut: a parried robot shows its stagger frame until it gets its own
         .stagger, .open => art.robot.stagger,
         .down => art.robot.wreck,
-        // a grazer has no second snap, guard or back to lie on
-        .gap, .again, .guard, .flipped => unreachable,
+        // a grazer has no second snap, guard, back to lie on or blast
+        .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
     });
     c.flip = left;
     const w = art.robot.w;
@@ -454,6 +479,8 @@ fn crab_sprite(game: *const Game, i: usize) art.Sprite {
             mirrored(c.death, d),
             death_frame(r.row(i).death, r.timer[i], c.death.frames),
         },
+        // a crab has no blast
+        .brace, .hiss, .bang, .vent, .turn => unreachable,
     };
     const p = r.pos[i];
     const spin_tell = r.state[i] == .windup and move == .spin;
@@ -480,6 +507,8 @@ pub fn crab_sound(r: *const robots_mod.Robots, i: usize, e: ?robots_mod.Event, t
             .jab => Game.robot_sounds.get(.lunge),
             .spin => null,
         },
+        // a crab has no blast
+        .hiss, .bang, .ring => unreachable,
     };
 }
 
@@ -529,11 +558,68 @@ fn collie_sprite(game: *const Game, i: usize) art.Sprite {
             mirrored(c.death, d),
             death_frame(r.row(i).death, r.timer[i], c.death.frames),
         },
-        // a collie has no second snap, guard or back to lie on
-        .gap, .again, .guard, .flipped => unreachable,
+        // a collie has no second snap, guard or back to lie on, no blast
+        .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
     };
     const x = r.pos[i][0] + r.row(i).size / 2 - c.w * tile_px / 2;
     return art.feet_up(art.sprite(x, r.pos[i][1], art.strip_cell(s, f), c.w, 2), c.feet_up);
+}
+
+// a banger's frame by what it does, facing where it looks (left mirrors right): braced it
+// stands (asleep in the quiet: the vent's frame), the hiss shivers the pressure up until the
+// lamp goes snow, then the bang and the vent; the quarter turn sweeps the horn through the
+// turn frames toward the next quarter; up close the kick; toppled (parried or its bar broken)
+// its legs kick; its death hisses flickering, then lies a wreck
+fn banger_sprite(game: *const Game, i: usize) art.Sprite {
+    const c = art.banger;
+    const r = &game.robots;
+    const d = facing(r.face[i]);
+    const t = game.tick;
+    const timer = r.timer[i];
+    const braced = @backingInt(c.Hiss.braced);
+    const vent = @backingInt(c.Bang.vent);
+    const hissing = r.state[i] == .hiss;
+    const snow = hissing and timer <= banger_snow_ticks;
+    const s: art.Strip, const f: u32 = switch (r.state[i]) {
+        .patrol, .alert, .chase => .{ c.walk.get(d), t / robot_walk_ticks },
+        .brace => if (r.quiet) .{ c.bang.get(d), vent } else .{ c.hiss.get(d), braced },
+        .hiss => .{ c.hiss.get(d), if (snow) @backingInt(c.Hiss.snow) else braced },
+        .bang => .{ c.bang.get(d), @backingInt(c.Bang.bang) },
+        .vent => .{ c.bang.get(d), vent },
+        .turn => banger_turn(r.row(i).blast.?.turn, timer, d),
+        .windup => .{ c.shove.get(d), @backingInt(c.Shove.cock) },
+        .lunge => .{ c.shove.get(d), @backingInt(c.Shove.kick) },
+        .recover => .{ c.hiss.get(d), braced },
+        .stagger => .{ c.hurt.get(d), 0 },
+        .open, .flipped => .{ mirrored(c.topple, d), t / banger_kick_ticks },
+        .down => .{
+            mirrored(c.death, d),
+            if (timer > 0) t / banger_flicker_ticks % 2 else c.death.frames - 1,
+        },
+        // a banger has no second snap or guard
+        .gap, .again, .guard => unreachable,
+    };
+    const p = r.pos[i];
+    // the pressure rising shivers it a px side to side until the lamp goes snow
+    const shiver = hissing and !snow and t / banger_shiver_ticks % 2 == 1;
+    const x = p[0] + r.row(i).size / 2 - c.w * tile_px / 2 + @as(f32, if (shiver) 1 else 0);
+    return art.feet_up(art.sprite(x, p[1], art.strip_cell(s, f), c.w, 2), c.feet_up);
+}
+
+// the quarter turn clockwise from facing `d` over `ticks`: its braced frame, then the three
+// turn frames toward the next quarter (down to left and left to up mirror the right side's
+// turns, up to right and right to down play them backward)
+fn banger_turn(ticks: u16, timer: u16, d: Dir) struct { art.Strip, u32 } {
+    const c = art.banger;
+    const step = @min(3, @as(u32, ticks - timer) * 4 / ticks);
+    if (step == 0) return .{ c.hiss.get(d), @backingInt(c.Hiss.braced) };
+    const k = step - 1;
+    return switch (d) {
+        .down => .{ mirrored(c.turn_down_right, .left), k },
+        .left => .{ mirrored(c.turn_right_up, .left), k },
+        .up => .{ c.turn_right_up, 2 - k },
+        .right => .{ c.turn_down_right, 2 - k },
+    };
 }
 
 fn mirrored(s: art.Strip, d: Dir) art.Strip {
@@ -1542,19 +1628,28 @@ pub fn lights(
         n += 1;
     };
     // a winding up robot's eye lights its surroundings: the telegraph shows in the dark too,
-    // snow before a roll only attack (the lamp code); so does a called grazer's blink
+    // snow before a roll only attack (the lamp code); so does a called grazer's blink; a
+    // banger's lamp snow at the end of its hiss and its bang's flash light the dusk (by day
+    // they would only stipple the ground: its lamp on the sprite is the tell)
     for (0..game.robots.n) |i| {
         if (n == out.len) break;
         const r = &game.robots;
         const winding = r.state[i] == .windup;
-        if (!winding and !called_lit(r, i)) continue;
+        const snow = r.state[i] == .hiss and r.timer[i] <= banger_snow_ticks;
+        const flash = r.state[i] == .bang;
+        if (!winding and !called_lit(r, i) and !snow and !flash) continue;
         const p = r.pos[i];
         const eye = robot_eye.get(r.kind[i]);
+        const lamp: u32 = if (flash) banger_flash_color else banger_snow_color;
+        const color: u32 = if (snow or flash)
+            lighting.by_night(lamp, game.hour())
+        else if (winding and !r.strike(i).parry) robot_snow_color else robot_eye_color;
+        if (color == 0) continue;
         out[n] = .{
             .x = p[0] + eye[0],
             .y = p[1] + eye[1],
-            .radius = robot_eye_radius,
-            .color = if (winding and !r.strike(i).parry) robot_snow_color else robot_eye_color,
+            .radius = if (flash) banger_flash_radius else robot_eye_radius,
+            .color = color,
             .height = eye[2],
         };
         n += 1;
@@ -2202,6 +2297,41 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
     }
     r.state[0] = .down;
     r.timer[0] = 0;
+    try t.expectEqual(art.strip_cell(c.death, c.death.frames - 1), robot_sprite(&g, 0).cell);
+}
+
+test "a banger shows its state's frame on its feet: the snow lamp, asleep, the turn, the wreck" {
+    const t = std.testing;
+    const c = art.banger;
+    var g = Game.init(&world_mod.overworld);
+    g.robots = .init(g.world.robot_homes[0..1], &.{.banger});
+    const r = &g.robots;
+    r.state[0] = .hiss;
+    r.timer[0] = banger_snow_ticks;
+    const sp = robot_sprite(&g, 0);
+    try t.expectEqual(art.strip_cell(c.hiss.get(.down), @backingInt(c.Hiss.snow)), sp.cell);
+    try t.expectEqual(r.pos[0][1] + 32 - c.feet_up, feet(sp));
+    r.state[0] = .brace;
+    r.quiet = true;
+    const asleep = art.strip_cell(c.bang.get(.down), @backingInt(c.Bang.vent));
+    try t.expectEqual(asleep, robot_sprite(&g, 0).cell);
+    // the turn from down to left: braced, then the down-right turn mirrored, nearest first
+    r.state[0] = .turn;
+    const turn = r.row(0).blast.?.turn;
+    r.timer[0] = turn;
+    const braced = art.strip_cell(c.hiss.get(.down), @backingInt(c.Hiss.braced));
+    try t.expectEqual(braced, robot_sprite(&g, 0).cell);
+    r.timer[0] = turn / 2;
+    var want: art.Cell = @bitCast(art.strip_cell(c.turn_down_right, 1));
+    want.flip = true;
+    try t.expectEqual(@as(u32, @bitCast(want)), robot_sprite(&g, 0).cell);
+    // up to right plays the right-up turn backward
+    r.face[0] = .{ 0, -1 };
+    r.timer[0] = 1;
+    try t.expectEqual(art.strip_cell(c.turn_right_up, 0), robot_sprite(&g, 0).cell);
+    r.state[0] = .down;
+    r.timer[0] = 0;
+    r.face[0] = .{ 0, 1 };
     try t.expectEqual(art.strip_cell(c.death, c.death.frames - 1), robot_sprite(&g, 0).cell);
 }
 

@@ -1,0 +1,52 @@
+lane banger (m3 creatures, from HEAD a6ff87c): the banger's row in game on the crab's pattern
+done:
+- band checked clear (px get): rows 74-75 x 0-87, 33-34 x 5-48, 29-30 x 48-103
+- layout (47 cells): per facing walk 4, hiss 3 (braced, rising, snow), bang 2 (bang, vent),
+  shove 2, hurt 1; turn 3 down-right + 3 right-up (mirrored for the left side), topple 2,
+  death 3
+- art in a subagent (banger.py poses, 64x32 cells), the code here
+- robots.zig: Kind banger, states brace hiss bang vent turn, Blast (a row field), Robots.cone
+  and quiet, in_blast / in_ring, events hiss bang ring, wind_up shared (it now also turns the
+  face to the player on the wind up's first tick: grazer and crab unchanged, their chase set
+  it the same tick), the vent's soft hits; 6 unit tests
+- Game.zig: blast() and steam(), the cone hurting the player per tick, quiet by the hour,
+  bang_at / bang_age and scared() into ambience (Where.scared hushes the day callers); 3
+  tests. scene.zig: banger_sprite, banger_turn, the snow lamp and flash lights, a test.
+  explore.zig: banger 5459 states, blast invariants, calm = braced for a blast row
+- world.zig: the banger at (86, 18); first at (62, 19) its bangs broke the night, ambience,
+  tour goldens and the clear places loudness test (the listen spots within 320 px)
+why:
+- the cone is its own field (cone), not face: face turns while it walks home or kicks, the
+  cone keeps the clockwise order
+- far away it resets like the others (brace counts as calm), so it never fires unheard and
+  its hp comes back
+- band fix: rows 74-75 cols 77-87 sit under the plateau stamps' rects (plateau_3/4), the horn
+  showed on the plateau in game: dropped the hiss's rising frame (read the same as braced at
+  1x), 44 cells, cols 48-87 cleared (px put) and re-rasterized; px diff outside the band 0
+- judge round 1 (rpg-crew/banger-1): left (the concept) both orders; reasons: a pink-orange
+  dither lamp halo at noon, scattered dust dots as noise at 1x, a green blob at the horn (the
+  grass blade particles). Fixed: the snow and flash lights through lighting.by_night (dusk
+  only, it sleeps at night), flash 36 px, no grass blades, the dust front 3 x 5 (was 5 x 7),
+  the mouth spray 8 (was 18)
+- judge round 2 (rpg-crew/banger-2): left again both orders; reasons: the concept's bold
+  orange flash reads, the game's sparks are faint (its "green halo" was the diff row, a
+  misread). Fixed: the bang frame 0 keeps the model's flash (banger.py BOOM: down fan and
+  core, up core only, the fan ran off the cell; right the fan, cut 7 px at the cell top)
+- judge round 3 (rpg-crew/banger-3): left (ab, "a close call") and the concept in ba; its
+  reasons left: 1 px dust dots, the game's grass tufts, its own diff row read as a "green
+  ring". Stopped there (the ground is not this lane's). -Dbless then put bang.right/left in
+  clipped.txt (the fan cut at the cell top): the fan narrowed (radius 4.8 S, 9 S long) and
+  aimed 3 down, clipped.txt clean again; grades blessed (bang.right/left 94, hiss/bang/
+  shove.down and death 96, the rest 100); the drift-only goldens reverted
+- judge round 4 (rpg-crew/banger-4, the final art): a tie (ab the concept, ba the game);
+  page 2026-12-03-banger, 5 steps: the look (concept | game, down/right), the cycle per
+  facing, the blast (in the cone, beside it), the kick, asleep and the death; checked by
+  headless firefox shots of every step
+- goldens: tests/golden/img/debug_view.png blessed (only its bots counter, one more machine);
+  every other image the same; captures (tests/golden/frames) put back to the base. Gate
+  --gpu: every step ok but the two capture checks (golden debug_view capture differs: 2
+  sprites; replay 28 of 28: assets changed since the capture), to recapture after the merge
+  (ctl --headless --arg --capture @tests/live/golden.txt)
+- blocked calls (worktree isolation, "git in a form too complex to verify"): compound shell
+  commands mixing git with other steps; each redone as plain separate commands, as the
+  refusal says

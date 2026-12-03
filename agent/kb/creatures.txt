@@ -161,6 +161,7 @@ creatures-a; specs kb/enemy-concepts.txt 3.4, 3.5):
 - the banger's 22.5 degree turn steps read as a turn at 1x; the lying bottle (a) and the
   upright one (b) differ most from the side; facing down the bell's ink mouth is the read.
 
+<<<<<<< main
 collie and the herd in game (lane collie 2026-12-03, kb/enemy-concepts.txt 3.5): robots.creatures
 .collie over the grazer: hp 6, poise 3, size 32, run 1.2 (Creature.run, the chase speed, 0.7
 for the rest), senses 88 / 160, death 30, leads. Nip (reach 46, wind up 18, lock 10, dart 6
@@ -202,3 +203,40 @@ the down whistle's aerial top at y 4, the side views x 13..47; nothing near an e
 - on its side (pivot rz) the legs hide behind the belly at 90 deg; 72 deg reads flatter
   with a paw showing. The hit needs the front legs flung out level and the head thrown
   back, else it reads as the whistle's sitting pose.
+=======
+banger in game (lane banger 2026-12-03, kb/enemy-concepts.txt 3.4, look B): robots.creatures
+.banger over the grazer: hp 10, poise 8, size 32, flip 60 (a broken bar or a parried kick
+topples it, open), death 60. Blast (robots.Blast, a row field like the guard): braced on its
+home it waits 174 + up to 60 (mix of the tick), hisses 60 (event hiss), bangs 6 (event bang:
+a 90 degree cone 72 px deep from its middle along robots.cone, harm 2 to the player each tick
+in it, roll only), vents 40 (a hit takes 4x its poise: two lights break the bar), turns 20,
+then robots.cone turns a quarter clockwise on the map (down, left, up, right) and it braces
+facing it: a shot every 300-360 ticks. Up close (22 px) braced it kicks: banger_shove wind up
+16 (lock 10), 5 at 0.5 px a tick, recover 22, harm 1, parryable; then it walks back onto its
+spot (patrol speed) and braces. Quiet (Robots.quiet, Game: hours before 6 and from 20) it
+waits braced, never hisses, drawn asleep (the vent frame). Never spots or chases: patrol,
+alert and chase all walk home. Far from the player (reset, 320 px) braced it resets, so it
+fires only near the player. Death: the timer's last tick gives event ring: 48 px, harm 1 to
+the player and the machines.
+Game: blast() on bang and ring hits every other machine in the cone or ring with the harm and
+its whole bar (robots.hit, sparks, scrap if it goes down; area attacks hurt machines too),
+a thin dust front sprayed along the cone (3 rings x 5 rays), zaps and an arc at the mouth,
+the shake;
+steam() puffs dust at the mouth in the hiss (every 3 ticks in its last third), off the back
+in the vent, all over in the death's hiss; Game.scared (a bang within 160 px in the last 1200
+ticks) sets ambience Where.scared: the day callers keep quiet (cicadas and the rest go on).
+Sounds are stand ins (shortcut in machines): hiss dish_hiss, bang thunder_near (full gain at
+any distance), ring nova. Scene: banger_sprite, the snow lamp light the last 20 ticks of the
+hiss and a 36 px flash light in the bang, both through lighting.by_night (it sleeps at night,
+so they show at dusk: at noon the light's dither read as a pink halo, the judge's first reason
+against it). Explorer: 5459 states, invariants added (a hiss only out of a whole wait, a bang
+only out of a whole hiss, then its vent unless knocked off, a turn only after a whole vent).
+Placed at (86, 18), the far east meadow: nearer spots (62, 19 by the sunflowers) put its bangs
+into the listen clips and the scenario mixes (the clear places loudness test failed).
+Art (agent/art/banger/sheet.txt, 44 cells, feet_up 4): per facing walk 4, hiss 2 (braced,
+snow: the rising pose read the same as braced at 1x and its cells, cols 77-87 of rows 74-75,
+are under the plateau stamps' rects, horns showed on the plateau), bang 2, shove 2, hurt 1;
+turn 3 + 3 (mirrored for left), topple 2, death 3. The bang frame 0 keeps the model's flash
+(the judge, round 2: the game's sparks alone read faint against the concept's bold flash;
+round 4 on the final art a tie, rpg-crew/banger-4).
+>>>>>>> lane

@@ -215,6 +215,8 @@ pub const Where = struct {
     still: bool = true,
     // the crowns around and the ones the wind just tipped (`air.spawn`)
     crowns: air.Crowns = .{},
+    // a bang near a short while ago (a banger, Game.scared): the day's birds keep quiet
+    scared: bool = false,
 };
 
 // the live calls of a tick
@@ -644,7 +646,7 @@ pub fn sounds(w: Where) Heard {
     const around = scatter(mix(w.tick, 10));
     // birds, cicadas and crickets keep quiet in the rain, frogs come out
     const hushed = rain >= quiet_in_rain;
-    if (!hushed) callers(&out, w, &day_callers, chorus(w.hour), day_salt);
+    if (!hushed and !w.scared) callers(&out, w, &day_callers, chorus(w.hour), day_salt);
     if (!hushed and (night or w.hour >= 20.5)) callers(&out, w, &night_callers, 1, night_salt);
     if (!hushed) if (cicada(w.tick, w.hour)) |c|
         out.add(c, sfx.full, scatter(mix(w.tick / chorus_ticks, 9)));
@@ -1167,6 +1169,18 @@ test "sounds from a place come from its side, louder nearer" {
     }
     try t.expect(left.?.pan.get(.water) < 0 and right.?.pan.get(.water) > 0);
     try t.expect(left.?.gain.get(.water) < right.?.gain.get(.water));
+}
+
+test "a bang near: the day's birds keep quiet, the other sounds go on" {
+    const t = std.testing;
+    const ten = 10 * 60 * ticks_per_second;
+    const noon: Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
+    var scared = noon;
+    scared.scared = true;
+    try t.expect(total(called(0, ten, noon), &day_birds) >= 5);
+    try t.expectEqual(@as(u32, 0), total(called(0, ten, scared), &day_birds));
+    const cicadas = heard(0, ten, scared);
+    try t.expect(cicadas.get(.cicada) + cicadas.get(.cicada_abura) > 0);
 }
 
 test "weather: rain hushes the birds and hisses, storms thunder, fog muffles" {

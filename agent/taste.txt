@@ -154,3 +154,6 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   judge picked new in both orders): the other road review looks fucked
 2026-12-03 yes collie (review 2026-12-03-collie: its moves and the herd step): collie is
   nice
+2026-12-03 yes banger (review 2026-12-03-banger: B in game, the cycle, the blast, the kick,
+  asleep and death; the judge a tie on the look): yes (asked if the agent's view counts for
+  the banger too)

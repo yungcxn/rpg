@@ -15,7 +15,7 @@
 const std = @import("std");
 const world_mod = @import("world.zig");
 
-pub const max = 8;
+pub const max = 16;
 pub const State = enum(u8) {
     patrol,
     alert,
@@ -33,8 +33,15 @@ pub const State = enum(u8) {
     guard,
     // its bar broken: on its back, open to a riposte
     flipped,
+    // a blast kind: braced on its spot waiting its clock, the hiss (its wind up), the bang,
+    // the vent after it (soft), the quarter turn
+    brace,
+    hiss,
+    bang,
+    vent,
+    turn,
 };
-pub const Kind = enum { grazer, crab, collie };
+pub const Kind = enum { grazer, crab, collie, banger };
 
 // it starts `reach` px from the player (the guard's attack: when the guard ends) and winds up,
 // the aim following for its first `lock` ticks; then it flies `active` ticks at `speed` px a
@@ -61,6 +68,30 @@ pub const Senses = struct { spot: f32, give_up: f32 };
 // tucked `ticks`: a hit from the front taking less than `holds` poise clinks off; then `then`
 pub const Guard = struct { ticks: u16, holds: u8, then: Attack };
 
+// a kind that braces on its spot and fires on its own clock, never aimed: braced `wait`
+// ticks (plus up to `jitter`) it hisses `hiss` ticks, bangs `active` ticks (a cone `cone`
+// degrees wide and `depth` px deep along its braced face: `harm` half hearts, and every other
+// machine in it takes the harm and its whole bar), vents `vent` ticks (a hit then takes
+// `soft` times its poise), then turns its face a quarter clockwise in `turn` ticks. the birds
+// within `hush_px` keep quiet `hush_ticks` after a bang; quiet (the night) it stays braced.
+// its death hisses the row's death ticks, then rings `ring` px around (`ring_harm`)
+pub const Blast = struct {
+    wait: u16,
+    jitter: u16,
+    hiss: u16,
+    active: u16,
+    vent: u16,
+    turn: u16,
+    cone: f32,
+    depth: f32,
+    harm: u8,
+    soft: u8,
+    hush_px: f32,
+    hush_ticks: u16,
+    ring: f32,
+    ring_harm: u8,
+};
+
 // a kind: its hp, its poise bar and the quiet ticks before a chipped one is whole (a hit from
 // behind takes `back` times its poise), the boxes in its `size` px square sprite box (it is
 // hit with its body, walks on its base), its attacks (the first whose reach the player is
@@ -83,6 +114,7 @@ pub const Creature = struct {
     run: f32 = 0.7,
     // it leads the grazers near its home (`herd_join` px) as its herd
     leads: bool = false,
+    blast: ?Blast = null,
 
     // attack k: its own, past them the guard's
     pub fn attack(c: *const Creature, k: u8) *const Attack {
@@ -201,7 +233,50 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .run = 1.2,
         .leads = true,
     }),
+    .banger = creature(.{
+        .hp = 10,
+        .poise = 8,
+        .size = 32,
+        .body = .{ 10, 8, 12, 20 },
+        .base = .{ 9, 25, 14, 6 },
+        .attacks = &[_]Attack{banger_shove},
+        .flip = 60,
+        .death = 60,
+        .blast = banger_blast,
+    }),
 });
+
+// a propane bird scarer gone wild (kb/enemy-concepts.txt 3.4, it teaches rhythm by ear and
+// using one machine's attack on the others): braced on its spot it bangs on its clock about
+// every 300 ticks (the hiss rising 60, roll only), then turns its horn a quarter clockwise;
+// venting after a shot two lights break its bar; up close it pivots and kicks (parryable);
+// knocked off its brace it lies toppled, open
+const banger_shove: Attack = .{
+    .reach = 22,
+    .windup = 16,
+    .lock = 10,
+    .active = 5,
+    .recover = 22,
+    .speed = 0.5,
+    .harm = 1,
+    .claw = 6,
+};
+const banger_blast: Blast = .{
+    .wait = 174,
+    .jitter = 60,
+    .hiss = 60,
+    .active = 6,
+    .vent = 40,
+    .turn = 20,
+    .cone = 90,
+    .depth = 72,
+    .harm = 2,
+    .soft = 4,
+    .hush_px = 160,
+    .hush_ticks = 1200,
+    .ring = 48,
+    .ring_harm = 1,
+};
 
 // px and ticks the same for every kind; speeds in px per tick
 pub const reset_px = 320.0;
@@ -258,6 +333,14 @@ fn creature(comptime deltas: anytype) Creature {
             b[0] + b[2] > c.size or b[1] + b[3] > c.size)
             @compileError("a box empty or outside the sprite");
     }
+    if (c.blast) |b| {
+        if (b.hiss == 0 or b.active == 0 or b.vent == 0 or b.turn == 0 or b.wait == 0)
+            @compileError("a blast without its telegraph, bang, vent, turn or wait");
+        if (b.harm == 0 or b.soft == 0 or !(b.cone > 0 and b.cone < 360 and b.depth > 0))
+            @compileError("a blast that never hurts or a cone out of range");
+        if (b.ring_harm > 0 and !(c.death > 0 and b.ring > 0)) @compileError("a ring untold");
+        if (c.guard != null) @compileError("a blast kind braces, it does not tuck");
+    }
     return c;
 }
 
@@ -294,7 +377,8 @@ fn tucks(s: State) bool {
     };
 }
 
-pub const Event = enum { alert, windup, lunge };
+// a blast kind's: the hiss starts, the bang goes off, its death rings out
+pub const Event = enum { alert, windup, lunge, hiss, bang, ring };
 // what a hit did: nothing (already down), clinked off a guard, chipped the bar, broke it, put
 // the robot down
 pub const Hit = enum { none, clink, chip, broke, down };
@@ -324,6 +408,10 @@ pub const Robots = struct {
     call: [max]u8 = @splat(0),
     // ticks it still runs from its downed leader, along its aim
     scatter: [max]u8 = @splat(0),
+    // a blast kind's face braced, the way its cone goes: a quarter clockwise after each bang
+    cone: [max][2]f32 = @splat(.{ 0, 1 }),
+    // the hour's quiet (the night): blast kinds hold their fire
+    quiet: bool = false,
 
     // a grazer joins the nearest leader within herd_join of its home
     pub fn init(homes: []const [2]f32, kinds: []const Kind) Robots {
@@ -418,13 +506,14 @@ pub const Robots = struct {
         return .alert;
     }
 
-    // robot i winds up attack k at the player `to` away
+    // robot i winds up attack k at the player `to` away, turned to them
     fn wind_up(r: *Robots, comptime c: Creature, i: usize, k: u8, to: [2]f32) Event {
         r.call[i] = 0;
         r.pick[i] = k;
         r.state[i] = .windup;
         r.timer[i] = c.attacks[k].windup;
         r.aim[i] = unit(to);
+        r.face[i] = r.aim[i];
         return .windup;
     }
 
@@ -490,6 +579,25 @@ pub const Robots = struct {
         return r.state[i] == .open or r.state[i] == .flipped;
     }
 
+    // `at` in robot i's bang: within its depth from the middle, inside the cone about its
+    // braced face
+    pub fn in_blast(r: *const Robots, i: usize, at: [2]f32) bool {
+        const b = r.row(i).blast orelse return false;
+        const mid = r.middle(i);
+        const d = [2]f32{ at[0] - mid[0], at[1] - mid[1] };
+        const len = @sqrt(d[0] * d[0] + d[1] * d[1]);
+        if (len > b.depth) return false;
+        if (len < 0.001) return true;
+        const along = (d[0] * r.cone[i][0] + d[1] * r.cone[i][1]) / len;
+        return along >= @cos(std.math.degreesToRadians(b.cone / 2));
+    }
+
+    // `at` in robot i's death ring
+    pub fn in_ring(r: *const Robots, i: usize, at: [2]f32) bool {
+        const b = r.row(i).blast orelse return false;
+        return distance(r.middle(i), at) <= b.ring;
+    }
+
     // one tick of robot i against the player standing with its middle at `target`
     pub fn update(
         r: *Robots,
@@ -519,7 +627,7 @@ pub const Robots = struct {
         const home_mid = [2]f32{ r.home[i][0] + c.size / 2, r.home[i][1] + c.size / 2 };
         const from_home = distance(home_mid, target);
         const calm = switch (r.state[i]) {
-            .patrol, .down, .alert, .recover, .stagger, .open, .guard, .flipped => true,
+            .patrol, .down, .alert, .recover, .stagger, .open, .guard, .flipped, .brace => true,
             else => false,
         };
         if (from_home > reset_px and calm) {
@@ -532,12 +640,19 @@ pub const Robots = struct {
             r.scatter[i] = 0;
             return null;
         }
+        const before = r.timer[i];
         r.timer[i] -|= 1;
         if (r.call[i] > 1) r.call[i] -= 1;
         if (r.poise_rest[i] > 0) {
             r.poise_rest[i] -= 1;
             if (r.poise_rest[i] == 0) r.poise[i] = c.poise;
         }
+        if (c.blast) |b| switch (r.state[i]) {
+            .patrol, .alert, .chase => return r.go_brace(i, b, tick, solid),
+            .brace, .hiss, .bang, .vent, .turn => return r.braced(c, b, i, to, dist, tick),
+            .down => return if (b.ring_harm > 0 and before == 1) .ring else null,
+            else => {},
+        };
         switch (r.state[i]) {
             .down => {},
             .patrol => {
@@ -592,9 +707,9 @@ pub const Robots = struct {
                     if (!busy and k != null and distance(mid, s) < placed_px)
                         return r.wind_up(c, i, k.?, to);
                     if (!busy and r.timer[i] == 0 and r.whistle(i, target)) return .alert;
-                    const before = r.pos[i];
+                    const was_at = r.pos[i];
                     r.circle(i, target, s, c.run, solid);
-                    const stuck = std.meta.eql(before, r.pos[i]);
+                    const stuck = std.meta.eql(was_at, r.pos[i]);
                     if (!busy and stuck and k != null) return r.wind_up(c, i, k.?, to);
                 } else {
                     if (pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
@@ -646,6 +761,67 @@ pub const Robots = struct {
                 r.aim[i] = unit(to);
                 return .windup;
             },
+            // a blast kind's own, above
+            .brace, .hiss, .bang, .vent, .turn => {},
+        }
+        return null;
+    }
+
+    // a blast kind off its spot walks back; there it braces, facing its cone
+    fn go_brace(r: *Robots, i: usize, b: Blast, tick: u32, solid: *const world_mod.Solid) ?Event {
+        if (distance(r.pos[i], r.home[i]) > patrol_speed) {
+            r.step_toward(i, r.home[i], patrol_speed, solid);
+            return null;
+        }
+        r.pos[i] = r.home[i];
+        r.brace(i, b, tick);
+        return null;
+    }
+
+    fn brace(r: *Robots, i: usize, b: Blast, tick: u32) void {
+        r.state[i] = .brace;
+        r.timer[i] = b.wait + @as(u16, @intCast(mix(tick, @intCast(i)) % (@as(u32, b.jitter) + 1)));
+        r.face[i] = r.cone[i];
+    }
+
+    // braced: a player up close is kicked; the clock runs out (not in the quiet): the hiss,
+    // the bang, the vent, the quarter turn clockwise, braced again
+    fn braced(
+        r: *Robots,
+        comptime c: Creature,
+        b: Blast,
+        i: usize,
+        to: [2]f32,
+        dist: f32,
+        tick: u32,
+    ) ?Event {
+        const done = r.timer[i] == 0;
+        switch (r.state[i]) {
+            .brace => if (pick_for(c, dist)) |k| {
+                return r.wind_up(c, i, k, to);
+            } else if (done and !r.quiet) {
+                r.state[i] = .hiss;
+                r.timer[i] = b.hiss;
+                return .hiss;
+            },
+            .hiss => if (done) {
+                r.state[i] = .bang;
+                r.timer[i] = b.active;
+                return .bang;
+            },
+            .bang => if (done) {
+                r.state[i] = .vent;
+                r.timer[i] = b.vent;
+            },
+            .vent => if (done) {
+                r.state[i] = .turn;
+                r.timer[i] = b.turn;
+            },
+            .turn => if (done) {
+                r.cone[i] = clockwise(r.cone[i]);
+                r.brace(i, b, tick);
+            },
+            else => unreachable,
         }
         return null;
     }
@@ -695,7 +871,9 @@ pub const Robots = struct {
         if (r.leader(i)) |l| if (r.state[l] == .patrol) {
             _ = r.spots(l, from);
         };
-        const taken = if (behind) poise *| c.back else poise;
+        const venting = c.blast != null and r.state[i] == .vent;
+        const soft = if (venting) c.blast.?.soft else 1;
+        const taken = (if (behind) poise *| c.back else poise) *| soft;
         const chipped = r.poise[i] < c.poise;
         r.poise[i] -|= taken;
         const broke = r.poise[i] == 0;
@@ -777,6 +955,11 @@ fn unit(v: [2]f32) [2]f32 {
     const len = @sqrt(v[0] * v[0] + v[1] * v[1]);
     if (len < 0.001) return .{ 0, 1 };
     return .{ v[0] / len, v[1] / len };
+}
+
+// a quarter turn clockwise on the map (y down): down, left, up, right
+fn clockwise(v: [2]f32) [2]f32 {
+    return .{ -v[1], v[0] };
 }
 
 fn scale(v: [2]f32, k: f32) [2]f32 {
@@ -1185,4 +1368,123 @@ test "a member hit wakes its collie; a downed collie's herd scatters, then each 
     const near = [2]f32{ r.middle(2)[0] + 40, r.middle(2)[1] };
     _ = r.update(2, near, scatter_ticks, &open_field);
     try t.expectEqual(State.alert, r.state[2]);
+}
+
+// banger: a lone one braced at (200, 200), the player well away (not so far it resets)
+const banger = creatures.get(.banger);
+const bang_of = banger.blast.?;
+const banger_mid = [2]f32{ 200 + banger.body[0] + banger.body[2] / 2, 200 + banger.body[1] + 10 };
+const banger_away = [2]f32{ banger_mid[0] + 200, banger_mid[1] };
+
+fn lone_banger() Robots {
+    var r = Robots.init(&.{.{ 200, 200 }}, &.{.banger});
+    _ = r.update(0, banger_away, 0, &open_field);
+    return r;
+}
+
+test "a banger braces, hisses 60, bangs 6, vents 40, turns a quarter clockwise in 20" {
+    const t = std.testing;
+    var r = lone_banger();
+    try t.expect(r.state[0] == .brace and r.timer[0] >= bang_of.wait);
+    try t.expect(r.timer[0] <= bang_of.wait + bang_of.jitter);
+    try t.expectEqual([2]f32{ 0, 1 }, r.face[0]);
+    const wait = r.timer[0];
+    try t.expectEqual(@as(u32, wait), ticks_in(&r, .brace, banger_away));
+    try t.expectEqual(@as(u32, 60), ticks_in(&r, .hiss, banger_away));
+    try t.expectEqual(@as(u32, 6), ticks_in(&r, .bang, banger_away));
+    try t.expectEqual(@as(u32, 40), ticks_in(&r, .vent, banger_away));
+    try t.expectEqual(@as(u32, 20), ticks_in(&r, .turn, banger_away));
+    // down, then left, up, right, down again: always clockwise, braced facing it
+    try t.expect(r.state[0] == .brace and r.cone[0][0] == -1 and r.face[0][0] == -1);
+    for ([_][2]f32{ .{ 0, -1 }, .{ 1, 0 }, .{ 0, 1 } }) |next| {
+        while (r.state[0] != .turn) _ = r.update(0, banger_away, 0, &open_field);
+        _ = ticks_in(&r, .turn, banger_away);
+        try t.expect(@abs(r.cone[0][0] - next[0]) < 0.001 and @abs(r.cone[0][1] - next[1]) < 0.001);
+    }
+}
+
+test "the bang's events: the hiss, then the bang; quiet (the night) it holds its fire" {
+    const t = std.testing;
+    var r = lone_banger();
+    r.timer[0] = 1;
+    try t.expectEqual(@as(?Event, .hiss), r.update(0, banger_away, 0, &open_field));
+    r.timer[0] = 1;
+    try t.expectEqual(@as(?Event, .bang), r.update(0, banger_away, 0, &open_field));
+    var q = lone_banger();
+    q.quiet = true;
+    for (0..1000) |k| _ = q.update(0, banger_away, @intCast(k), &open_field);
+    try t.expect(q.state[0] == .brace and q.timer[0] == 0);
+    q.quiet = false;
+    try t.expectEqual(@as(?Event, .hiss), q.update(0, banger_away, 0, &open_field));
+}
+
+test "the bang's cone: 90 degrees wide, 72 px deep along its braced face" {
+    const t = std.testing;
+    var r = lone_banger();
+    const m = r.middle(0);
+    try t.expect(r.in_blast(0, .{ m[0], m[1] + 70 }));
+    try t.expect(!r.in_blast(0, .{ m[0], m[1] + 74 }));
+    try t.expect(r.in_blast(0, .{ m[0] + 30, m[1] + 31 }));
+    try t.expect(!r.in_blast(0, .{ m[0] + 31, m[1] + 29 }));
+    try t.expect(!r.in_blast(0, .{ m[0], m[1] - 20 }));
+    r.cone[0] = .{ -1, 0 };
+    try t.expect(r.in_blast(0, .{ m[0] - 40, m[1] }) and !r.in_blast(0, .{ m[0], m[1] + 40 }));
+    try t.expect(r.in_ring(0, .{ m[0] + 47, m[1] }) and !r.in_ring(0, .{ m[0] + 49, m[1] }));
+    // a kind without a blast has neither
+    const g = Robots.init(&.{.{ 200, 200 }}, &.{.grazer});
+    try t.expect(!g.in_blast(0, g.middle(0)) and !g.in_ring(0, g.middle(0)));
+}
+
+test "up close a braced banger pivots and kicks: wind up 16, kick 5, recover 22, back braced" {
+    const t = std.testing;
+    var r = lone_banger();
+    const m = r.middle(0);
+    const at = [2]f32{ m[0] - 14, m[1] };
+    try t.expectEqual(@as(?Event, .windup), r.update(0, at, 0, &open_field));
+    try t.expect(r.strike(0).parry and r.face[0][0] < 0);
+    try t.expectEqual(@as(u32, 16), ticks_in(&r, .windup, at));
+    try t.expectEqual(@as(u32, 5), ticks_in(&r, .lunge, at));
+    try t.expectEqual(@as(u32, 22), ticks_in(&r, .recover, at));
+    // it walks back onto its spot and braces facing its cone again
+    for (0..60) |k| {
+        if (r.state[0] == .brace) break;
+        _ = r.update(0, banger_away, @intCast(k), &open_field);
+    }
+    try t.expect(r.state[0] == .brace and r.face[0][1] == 1);
+    try t.expectEqual([2]f32{ 200, 200 }, r.pos[0]);
+    // parried, it topples open
+    r.state[0] = .lunge;
+    r.parried(0, at);
+    try t.expect(r.open(0));
+}
+
+test "a banger's bar: 8 braced, venting a light takes 4; broken it lies toppled 60 ticks" {
+    const t = std.testing;
+    var r = lone_banger();
+    try t.expectEqual(Hit.chip, r.hit(0, banger_away, 1, 1));
+    try t.expect(r.state[0] == .brace and r.poise[0] == 7);
+    var s = lone_banger();
+    s.state[0] = .vent;
+    s.timer[0] = 30;
+    try t.expectEqual(Hit.chip, s.hit(0, banger_away, 1, 1));
+    try t.expect(s.state[0] == .vent and s.poise[0] == 4);
+    try t.expectEqual(Hit.broke, s.hit(0, banger_away, 1, 1));
+    try t.expect(s.state[0] == .flipped and s.timer[0] == 60);
+}
+
+test "a banger's death hisses 60 ticks, then rings once; far away it is whole again" {
+    const t = std.testing;
+    var r = lone_banger();
+    try t.expectEqual(Hit.down, r.hit(0, banger_away, banger.hp, 0));
+    var rings: u32 = 0;
+    var ticks: u32 = 0;
+    for (0..200) |k| {
+        if (r.update(0, banger_away, @intCast(k), &open_field) == .ring) {
+            rings += 1;
+            ticks = @intCast(k + 1);
+        }
+    }
+    try t.expect(rings == 1 and ticks == banger.death and !r.alive(0));
+    _ = r.update(0, .{ 900, 900 }, 1, &open_field);
+    try t.expect(r.alive(0) and r.hp[0] == banger.hp);
 }

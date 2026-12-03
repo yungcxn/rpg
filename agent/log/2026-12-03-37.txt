@@ -1,0 +1,19 @@
+done:
+- merged banger (lane log lane-banger in its worktree, kept as agent/log/lane-banger.txt:
+  brace, hiss, bang cone 90 degrees 72 px, vent, quarter turn clockwise; the kick up
+  close; asleep 20 to 6; the death ring; blasts break other machines' bars; the bird
+  silence 1200 ticks)
+- conflicts by hand with collie: Kind, Creature fields, the creatures table, Robots fields,
+  hit (the leader wakes and the venting soft taken), tests; chase took main's (collie)
+  branch, the banger never chases; two wind_up joined (the call reset and the facing);
+  Game.machines took main's sound path, the banger's stand ins went into robot_sounds;
+  scene: both sprites, both tests, the eye lights joined (winding, called, snow, flash)
+- fixes: robots.max 8 to 16 and Game.swing_robots u16 with a comptime check (the combat
+  scenarios crashed on the 9th robot's bit); crab_sound and collie_sprite name the
+  banger's events and states; the banger moved from 86,18 (inside the farmhouse c) to
+  86,30
+- goldens: debug_view's count text only (9 of 9), grades +24; gate --gpu green
+- verdict: banger yes (taste.txt, held case banger-game)
+why:
+- the user: "finish what you're in, start no new work": no new lanes after this; flora2,
+  house3, ground2 keep running and merge as they report

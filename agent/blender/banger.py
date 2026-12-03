@@ -5,7 +5,8 @@
 # (a flash, the horn recoils), vents, then the turntable turns the horn a quarter clockwise.
 # BANGER=a|b picks a look concept: a, the bottle lying on its legs like a squat pig, the horn
 # along its back; b, the bottle standing upright, the horn on top like a cannon on a post.
-# about 32x24, exported in a 64x48 cell. units are art px, z up, facing -y. export.py
+# about 32x24, exported in a 64x32 cell (the sheet band, agent/art/banger/sheet.txt).
+# units are art px, z up, facing -y. export.py
 # builds it, `px raster` puts it.
 
 import math
@@ -14,8 +15,8 @@ import os
 LOOK = os.environ.get("BANGER", "a")
 S = 1.15
 
-CELL = (64, 48)
-GROUND = (32.0, 40.0)
+CELL = (64, 32)
+GROUND = (32.0, 28.0)
 TILT = 0.35
 
 
@@ -126,7 +127,7 @@ part("steam1", "horn", "sphere", (1.6, 1.6, 1.6), add(MOUTH, (0.6, -1.6, 0.8)), 
 part("steam2", "horn", "sphere", (2.2, 2.2, 2.2), add(MOUTH, (-0.8, -3.2, 1.8)), "puff")
 part("steam3", "horn", "sphere", (2.8, 2.8, 2.8), add(MOUTH, (0.8, -5.0, 3.0)), "puff")
 part("steam4", "horn", "sphere", (1.8, 1.8, 1.8), add(MOUTH, (-1.8, -1.8, -0.6)), "puff")
-segment("flash", "horn", "cone", 6.0 * S, add(MOUTH, (0, -10.0 * S, 0)),
+segment("flash", "horn", "cone", 4.8 * S, add(MOUTH, (0, -9.0 * S, -3.0)),
         add(MOUTH, (0, 0.6, 0)), "flash")
 part("core", "horn", "sphere", (3.2, 3.2, 3.2), add(MOUTH, (0, -2.4, 0)), "flash_core")
 part("vent1", "horn", "sphere", (1.8, 1.8, 1.8), add(LAMP_AT, (0.6, 1.0, 2.0)), "puff")
@@ -160,7 +161,14 @@ def pose(**bones):
     return p
 
 
-# legs: rx + swings a leg back, ry splays it out (the brace)
+# the death's crack: a dark split down the bottle's front, shown only while it dies
+bx, by, bz = BODY
+part("crack", "pivot", "box", (0.35, 0.4, 2.6 * S), (0.9, by - R - 0.1, bz + 0.6), "pupil",
+     rot=(0, 18, 0))
+
+
+# legs: rx + swings a leg back, ry splays it out (the brace); pivot: rx + leans it forward,
+# rz rolls it sideways
 def waddle(a, rock, bob):
     return pose(lift=("loc", 0, 0, bob), pivot=(0, rock, 0), leg_fl=(-a, 0, 0),
                 leg_br=(-a, 0, 0), leg_fr=(a, 0, 0), leg_bl=(a, 0, 0), horn=(-2 * bob, 0, 0))
@@ -168,52 +176,129 @@ def waddle(a, rock, bob):
 
 BRACED = dict(lift=("loc", 0, 0, -1.0), leg_fl=(-14, 22, 0), leg_fr=(-14, -22, 0),
               leg_bl=(14, 22, 0), leg_br=(14, -22, 0))
-WALK, HISS, BANG, TURN = 0, 100, 200, 300
+FACINGS = ("down", "up", "right")
+# facing up the bell rises over the body: the horn dips there so every shot fits 32 px
+DIP = {"down": 0, "up": -15, "right": 0}
+FACE = {"down": 0, "up": 1000, "right": 2000}
+WALK, HISS, BANG, SHOVE, HURT = 0, 100, 200, 300, 400
+TURN_DR, TURN_RU, TOPPLE, DEATH = 3000, 3100, 3200, 3300
 
-ACTIONS = {
-    "walk": [
-        (WALK, waddle(22, 5, 0.0)),
-        (WALK + 8, waddle(0, 0, 0.8)),
-        (WALK + 16, waddle(-22, -5, 0.0)),
-        (WALK + 24, waddle(0, 0, 0.8)),
-        (WALK + 32, waddle(22, 5, 0.0)),
-    ],
-    # braced, the horn rising a little as the pressure builds, the bottle leaning into it
-    "hiss": [
-        (HISS, pose(**BRACED)),
-        (HISS + 10, pose(**BRACED, horn=(4, 0, 0))),
-        (HISS + 20, pose(**BRACED, pivot=(3, 0, 0), horn=(7, 0, 0))),
-    ],
-    # the bang: the horn kicks back 2 px and up, the bottle rocks back off its front legs;
-    # the vent: settling forward, the horn sagging, spent
-    "bang": [
-        (BANG, pose(**BRACED, pivot=(-8, 0, 0), horn=(14, 0, 0), recoil=("loc", 0, 2.0, 0))),
-        (BANG + 10, pose(**BRACED, pivot=(4, 0, 0), horn=(-6, 0, 0))),
-        (BANG + 20, pose(lift=("loc", 0, 0, -0.6), horn=(-4, 0, 0))),
-    ],
-    # the quarter turn, clockwise from above: from its left (+x) to its front
-    "turn": [(TURN + i * 10, pose(**BRACED, turret=(0, 90 - 22.5 * i, 0))) for i in range(5)],
-}
 
-# the effects render as their own shots (fx: every body part hidden): the page lays them over
-# the body without their outline (steam and flash read soft, as drawn effects do)
-SEQ = {
-    "hiss": ([HISS, HISS + 10, HISS + 20, HISS + 20],
-             [("lamp",), ("lamp", "steam1"), ("lamp", "steam2"),
-              ("lamp_snow", "steam2", "steam3", "steam4")]),
-    "bang": ([BANG, BANG + 10, BANG + 20],
-             [("lamp_snow", "flash", "core"), ("lamp_off", "vent1"), ("lamp_off", "vent2")]),
-}
-BODY_PARTS = [p[0] for p in PARTS if p[0] not in FX]
+def dipped(f, keys):
+    out = []
+    for t, p in keys:
+        rx, ry, rz = p["horn"]
+        out.append((FACE[f] + t, {**p, "horn": (rx + DIP[f], ry, rz)}))
+    return out
+
+
+def moves(f):
+    # facing up a forward lean hides the dipped bell behind the bottle: the vent and the kick
+    # hold the horn up against it there
+    up = f == "up"
+    return {
+        "walk": [(WALK + 8 * i, waddle(a, r, b)) for i, (a, r, b) in
+                 enumerate(((22, 5, 0.0), (0, 0, 0.8), (-22, -5, 0.0), (0, 0, 0.8)))],
+        # braced (also the idle), the pressure rising: the horn lifts, the bottle leans in
+        "hiss": [
+            (HISS, pose(**BRACED)),
+            (HISS + 10, pose(**BRACED, pivot=(1.5, 0, 0), horn=(4, 0, 0))),
+            (HISS + 20, pose(**BRACED, pivot=(3, 0, 0), horn=(7, 0, 0))),
+        ],
+        # the bang: the horn kicked back and up, the bottle rocked back; the vent: sunk,
+        # the horn sagging, spent (also its sleep)
+        "bang": [
+            (BANG, pose(**BRACED, pivot=(-3, 0, 0), horn=(4, 0, 0), recoil=("loc", 0, 2.0, 0))),
+            (BANG + 10, pose(lift=("loc", 0, 0, -1.6), pivot=(4, 0, 0),
+                             horn=(4 if up else -9, 0, 0),
+                             leg_fl=(-8, 12, 0), leg_fr=(-8, -12, 0), leg_bl=(8, 12, 0),
+                             leg_br=(8, -12, 0))),
+        ],
+        # the cock: the bottle leans back off its kicking leg, the near front leg drawn back;
+        # the kick: the leg and the bottle thrown toward the facing
+        "shove": [
+            (SHOVE, pose(**{**BRACED, "leg_fr": (40, -10, 0), "lift": ("loc", 0, 1.0, -0.6)},
+                         pivot=(-9, 0, -6), horn=(-4, 0, 0))),
+            (SHOVE + 10, pose(**{**BRACED, "leg_fr": (-70, -6, 0),
+                                 "lift": ("loc", 0, -1.6, -1.0)}, pivot=(12, 0, 4),
+                              horn=(12 if up else -4, 0, 0))),
+        ],
+        # knocked back: tipped away from the hit, the front feet off the ground
+        "hurt": [
+            (HURT, pose(lift=("loc", 0, 1.4, -0.6), pivot=(-12, 0, 9), horn=(-9, 0, 0),
+                        leg_fl=(-24, 10, 0), leg_fr=(-24, -10, 0), leg_bl=(10, 14, 0),
+                        leg_br=(10, -14, 0))),
+        ],
+    }
+
+
+ACTIONS = {}
+for f in FACINGS:
+    for name, keys in moves(f).items():
+        ACTIONS[f"{name}_{f}"] = dipped(f, keys)
+# the turns: braced, the turntable a step from one facing toward the next (from above, + is
+# counterclockwise: down to right, right to up); the bottle rocks against the torque, a
+# front foot shuffles; toward up the horn dips like facing up
+SHUFFLE = {1: dict(leg_fl=(-30, 22, 0), pivot=(0, 0, -4)), 2: {},
+           3: dict(leg_fr=(-30, -22, 0), pivot=(0, 0, 4))}
+
+
+def turn(i, dip):
+    return pose(**{**BRACED, "lift": ("loc", 0, 0, -1.0 - 0.4 * (i == 2)), **SHUFFLE[i]},
+                turret=(0, 22.5 * i, 0), horn=(dip * i / 4, 0, 0))
+
+
+ACTIONS["turn_dr"] = [(TURN_DR + 10 * i, turn(i, 0)) for i in range(1, 4)]
+ACTIONS["turn_ru"] = [(TURN_RU + 10 * i, turn(i, DIP["up"])) for i in range(1, 4)]
+# toppled off its brace onto its side, the horn askew, the legs kicking (ry swings a lying
+# leg up and down on screen)
+SIDE = dict(lift=("loc", 0, 0, -4.4), pivot=(0, 0, 90), turret=(0, 60, 0), horn=(5, 0, 0))
+ACTIONS["topple"] = [
+    (TOPPLE, pose(**SIDE, leg_fl=(-10, 30, 0), leg_fr=(10, 0, 0), leg_bl=(10, -10, 0),
+                  leg_br=(-10, -30, 0))),
+    (TOPPLE + 10, pose(**SIDE, leg_fl=(10, -10, 0), leg_fr=(-10, -30, 0), leg_bl=(-10, 30, 0),
+                       leg_br=(10, 0, 0))),
+]
+# death: cracked, hissing wildly, jolting side to side; then the burst wreck on its side
+ACTIONS["death"] = [
+    (DEATH, pose(**{**BRACED, "lift": ("loc", 0.4, 0, -0.4)}, pivot=(-3, 0, 7),
+                 turret=(0, 14, 0), horn=(10, 0, 0))),
+    (DEATH + 10, pose(**{**BRACED, "lift": ("loc", -0.4, 0, -1.2)}, pivot=(2, 0, -7),
+                      turret=(0, -12, 0), horn=(4, 0, 0))),
+    (DEATH + 20, pose(lift=("loc", 0, 0, -4.6), pivot=(0, 0, 90), turret=(0, 150, 0),
+                      horn=(-20, 0, 0), leg_fl=(-10, 30, 0), leg_fr=(10, -30, 0),
+                      leg_bl=(10, 30, 0), leg_br=(-10, -30, 0))),
+]
+
+# the sheet shots (agent/art/banger/sheet.txt); the steam stays hidden (the game's dust), the
+# bang's frame keeps its flash fan and core (the game's sparks alone read faint at 1x)
+CRACK = ["crack"]
+# the fan facing up runs off the cell's top: only the core there (the fan is narrowed and aimed
+# down a little so facing right it fits the cell, tests/golden/clipped.txt)
+BOOM = {"down": ("flash", "core"), "up": ("core",), "right": ("flash",)}
 SHOTS = []
-for f in ("down", "up", "right"):
-    SHOTS.append((f"banger_walk_{f}", "walk", f, [WALK + 8 * i for i in range(4)],
-                  hide("lamp")))
-for f in ("right", "down"):
-    for act, (ticks, frames) in SEQ.items():
-        SHOTS.append((f"banger_{act}_{f}", act, f, ticks, [hide(fr[0]) for fr in frames]))
-        SHOTS.append((f"banger_{act}_{f}_fx", act, f, ticks,
-                      [BODY_PARTS + [x for x in FX if x not in fr[1:]] for fr in frames]))
-SHOTS.append(("banger_turn_down", "turn", "down", [TURN + 10 * i for i in range(5)],
-              hide("lamp")))
+for f in FACINGS:
+    t = FACE[f]
+    SHOTS += [
+        (f"banger_walk_{f}", f"walk_{f}", f, [t + WALK + 8 * i for i in range(4)],
+         hide("lamp") + CRACK),
+        # braced and the full pressure (the rising pose read the same as braced at 1x: the
+        # game shivers the braced frame instead)
+        (f"banger_hiss_{f}", f"hiss_{f}", f, [t + HISS, t + HISS + 20],
+         [hide(x) + CRACK for x in ("lamp", "lamp_snow")]),
+        (f"banger_bang_{f}", f"bang_{f}", f, [t + BANG, t + BANG + 10],
+         [hide("lamp_snow", *BOOM[f]) + CRACK, hide("lamp_off") + CRACK]),
+        (f"banger_shove_{f}", f"shove_{f}", f, [t + SHOVE, t + SHOVE + 10],
+         hide("lamp") + CRACK),
+        (f"banger_hurt_{f}", f"hurt_{f}", f, [t + HURT], hide("lamp") + CRACK),
+    ]
+SHOTS += [
+    ("banger_turn_dr", "turn_dr", "down", [TURN_DR + 10 * i for i in range(1, 4)],
+     hide("lamp") + CRACK),
+    ("banger_turn_ru", "turn_ru", "right", [TURN_RU + 10 * i for i in range(1, 4)],
+     hide("lamp") + CRACK),
+    ("banger_topple", "topple", "down", [TOPPLE, TOPPLE + 10], hide("lamp_off") + CRACK),
+    ("banger_death", "death", "down", [DEATH, DEATH + 10, DEATH + 20],
+     [hide("lamp_snow"), hide("lamp_off"), hide("lamp_off")]),
+]
 MARKS = {"mouth": "horn"}

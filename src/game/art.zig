@@ -821,6 +821,29 @@ pub const collie = struct {
     pub const Whistle = enum(u8) { lit, dark };
     const strips = crab.strips;
 };
+
+// the banger (agent/blender/banger.py look b, agent/art/banger/sheet.txt): the crab's cells,
+// facings down, up, right (left mirrors right), the horn pointing the facing. per facing:
+// walk 4, hiss 2 (braced: also its stand; the snow lamp), bang 2 (the bang; the vent: also
+// its sleep), shove 2 (the cock, the kick), hurt 1; facing free: the quarter turn from down
+// to right and from right to up 3 each (mirrored or reversed for the rest), toppled 2, the
+// death 3 (cracked and hissing 2, the wreck)
+pub const banger = struct {
+    pub const w = crab.w;
+    pub const feet_up = 4;
+    pub const walk = crab.strips(.{ .{ 0, 74 }, .{ 16, 74 }, .{ 32, 74 } }, 4);
+    pub const hiss = crab.strips(.{ .{ 48, 74 }, .{ 56, 74 }, .{ 64, 74 } }, 2);
+    pub const bang = crab.strips(.{ .{ 48, 29 }, .{ 56, 29 }, .{ 64, 29 } }, 2);
+    pub const shove = crab.strips(.{ .{ 72, 29 }, .{ 80, 29 }, .{ 88, 29 } }, 2);
+    pub const hurt = crab.strips(.{ .{ 72, 74 }, .{ 96, 29 }, .{ 100, 29 } }, 1);
+    pub const turn_down_right = crab.one(5, 33, 3);
+    pub const turn_right_up = crab.one(17, 33, 3);
+    pub const topple = crab.one(29, 33, 2);
+    pub const death = crab.one(37, 33, 3);
+    pub const Hiss = enum(u8) { braced, snow };
+    pub const Bang = enum(u8) { bang, vent };
+    pub const Shove = enum(u8) { cock, kick };
+};
 // robot innards flying off a hit: a glossy oil drop, a piece of blue shell
 pub const oil = cell(14, 42);
 pub const scrap = cell(15, 42);
