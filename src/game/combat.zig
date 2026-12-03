@@ -1,9 +1,10 @@
 // the player's moves as data, in ticks at 60 per second: wind up, active (the blade is out,
 // the parry window is open, a spell goes off), recover. `chain_from`: a buffered attack
-// starts the next move from this tick on (`chain` for the light key, `spell` for the spell
-// key); `cancel_from`: a buffered roll or parry cuts the recovery from here. heavier moves
-// wind up longer and recover longer. a weapon class is the archetype (the plain sword's
-// moves, spells in every one) with the class's deltas, flattened at comptime.
+// starts the next move from this tick on (`chain` for the light key, `chain_heavy` for the
+// heavy key, `spell` for the spell key); `cancel_from`: a buffered roll or parry cuts the
+// recovery from here. heavier moves wind up longer and recover longer. a weapon class is the
+// archetype (the plain sword's moves, spells in every one) with the class's deltas, its
+// light chain as long as the class says, flattened at comptime.
 const std = @import("std");
 
 // the classes the human swaps through (the first `weapons`), then the forms' own
@@ -14,7 +15,9 @@ pub const Move = enum(u8) {
     light1,
     light2,
     light3,
+    light4,
     heavy,
+    heavy2,
     charge,
     charged,
     roll_attack,
@@ -26,6 +29,16 @@ pub const Move = enum(u8) {
     nova,
     howl,
 };
+
+// the light chain in order; a class uses its first `Class.lights`
+pub const lights = [_]Move{ .light1, .light2, .light3, .light4 };
+
+pub fn is_light(m: Move) bool {
+    return switch (m) {
+        .light1, .light2, .light3, .light4 => true,
+        else => false,
+    };
+}
 
 // what goes off when a move's active part starts, instead of a blade
 pub const Cast = enum(u8) { none, bolt, nova, howl };
@@ -39,8 +52,10 @@ pub const Spec = struct {
     active: u16,
     recover: u16,
     motion: Motion,
-    // robot hp a hit takes (the blade, or the cast), 0: no hit (charge, parry)
+    // robot hp a hit takes (the blade, or the cast), 0: no hit (charge, parry); poise it
+    // chips off the robot's bar
     damage: u8 = 0,
+    poise: u8 = 0,
     // how far past the feet box the blade reaches and how wide it sweeps, px
     reach: f32 = 18,
     sweep: f32 = 26,
@@ -50,6 +65,7 @@ pub const Spec = struct {
     mana: f32 = 0,
     cast: Cast = .none,
     chain: ?Move = null,
+    chain_heavy: Move = .heavy,
     spell: ?Move = null,
     chain_from: u16 = never,
     cancel_from: u16 = never,
@@ -74,10 +90,12 @@ pub const Spec = struct {
 const never = std.math.maxInt(u16);
 const Table = std.enums.EnumArray(Move, Spec);
 
-// a weapon class: its moves, the spell key's move from a free stance or after a blade move
-// (`finale` after a finisher), armor while its blade comes, extra robot hp a blade hit takes
+// a weapon class: its moves, how many lights its chain has, the spell key's move from a free
+// stance or after a blade move (`finale` after a finisher), armor while its blade comes,
+// extra robot hp a blade hit takes
 pub const Class = struct {
     moves: Table = archetype,
+    lights: u8 = 3,
     spell: Move = .bolt1,
     finale: Move = .nova,
     armor: bool = false,
@@ -88,42 +106,70 @@ pub fn spec(w: Weapon, m: Move) Spec {
     return classes.get(w).moves.get(m);
 }
 
+// the last light of a class's chain: the finisher, the chain starts over after it
+pub fn last_light(w: Weapon) Move {
+    return lights[classes.get(w).lights - 1];
+}
+
 pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .rusty = class(.{}, .{}),
-    .great = class(.{ .armor = true }, great),
-    .saber = class(.{ .robot_bonus = 1 }, saber),
+    .great = class(.{ .lights = 2, .armor = true }, great),
+    .saber = class(.{ .lights = 4, .robot_bonus = 1 }, saber),
     .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
 });
 
-// `c` with its `deltas` (per move, the fields that differ) over its moves, the spell key
-// links and armor on its blade moves; every move's windows checked
+// a riposte deals this many of the class's heavies
+pub const riposte_heavies = 3;
+
+// `c` with its `deltas` (per move, the fields that differ) over its moves, its light chain,
+// the riposte's damage, the spell key links and armor on its blade moves; every move in use
+// checked (windows, costs, chain targets, poise), the finisher against the opener
 fn class(comptime c: Class, comptime deltas: anytype) Class {
+    @setEvalBranchQuota(10_000);
+    if (c.lights < 2 or c.lights > lights.len) @compileError("a light chain of 2 to 4");
     var out = c;
     for (std.meta.fieldNames(@TypeOf(deltas))) |move| {
         const d = @field(deltas, move);
         const s = out.moves.getPtr(@field(Move, move));
         for (std.meta.fieldNames(@TypeOf(d))) |field| @field(s, field) = @field(d, field);
     }
+    const chain = lights[0..c.lights];
+    for (chain, 0..) |m, k| out.moves.getPtr(m).chain = chain[(k + 1) % chain.len];
+    const last = chain[chain.len - 1];
+    out.moves.getPtr(.riposte).damage = riposte_heavies * out.moves.get(.heavy).damage;
     for (std.enums.values(Move)) |m| {
+        if (!used(c, m)) continue;
         const s = out.moves.getPtr(m);
         if (s.blade() and m != .riposte) {
-            const finisher = m == .light3 or m == .heavy or m == .charged;
+            const finisher = m == last or m == .heavy or m == .heavy2 or m == .charged;
             s.spell = if (finisher) c.finale else c.spell;
             if (s.chain_from == never) s.chain_from = s.cancel_from;
             s.armor = c.armor;
+            if (s.poise == 0) @compileError(@tagName(m) ++ ": a blade that chips no poise");
         }
-        if (s.damage > max_damage) @compileError(@tagName(m) ++ ": past max_damage");
         if ((s.chain != null or s.spell != null) and !after_blade(s.*, s.chain_from))
             @compileError(@tagName(m) ++ ": its chain opens outside it or with the blade out");
         if (s.cancel_from != never and !after_blade(s.*, s.cancel_from))
             @compileError(@tagName(m) ++ ": its cancel opens outside it or with the blade out");
+        for ([_]?Move{ s.chain, s.chain_heavy }) |to| if (to) |t| if (!used(c, t))
+            @compileError(@tagName(m) ++ ": chains into " ++ @tagName(t) ++ ", not in the class");
         // blade moves cost stamina, spells mana (the howl costs wolf time, `Game`)
         if (s.cast != .none and s.stamina != 0)
             @compileError(@tagName(m) ++ ": a cast for stamina");
         if ((s.cast == .bolt or s.cast == .nova) and s.mana <= 0)
             @compileError(@tagName(m) ++ ": a spell for free");
     }
+    const opener = out.moves.get(.light1);
+    const fin = out.moves.get(last);
+    if (fin.total() <= opener.total() or fin.damage < opener.damage)
+        @compileError(@tagName(last) ++ ": a finisher no bigger than the opener");
     return out;
+}
+
+// a light past the class's chain is never reached
+fn used(comptime c: Class, m: Move) bool {
+    const k = std.mem.indexOfScalar(Move, &lights, m) orelse return true;
+    return k < c.lights;
 }
 
 fn after_blade(s: Spec, tick: u16) bool {
@@ -131,13 +177,16 @@ fn after_blade(s: Spec, tick: u16) bool {
 }
 
 // spells, the same with every weapon: bolts fly straight, the third spell in a row is a
-// burst around the player; the light key in their chain window goes back to the blade
+// burst around the player; the light key in their chain window goes back to the blade. a
+// bolt chips `bolt_poise` where it lands
+pub const bolt_poise = 1;
 const bolt1: Spec = .{
     .windup = 6,
     .active = 2,
     .recover = 14,
     .motion = .cast,
     .damage = 1,
+    .poise = bolt_poise,
     .mana = 20,
     .cast = .bolt,
     .chain = .light1,
@@ -151,6 +200,7 @@ const bolt2: Spec = .{
     .recover = 14,
     .motion = .cast,
     .damage = 1,
+    .poise = bolt_poise,
     .mana = 20,
     .cast = .bolt,
     .chain = .light1,
@@ -158,12 +208,14 @@ const bolt2: Spec = .{
     .chain_from = 7,
     .cancel_from = 12,
 };
-// the werewolf's howl: robots around it stagger; it costs wolf time, no mana
+// the werewolf's howl: robots around it stagger (it breaks a grazer's bar); it costs wolf
+// time, no mana
 const howl: Spec = .{
     .windup = 10,
     .active = 4,
     .recover = 24,
     .motion = .howl,
+    .poise = 2,
     .cast = .howl,
     .chain = .light1,
     .chain_from = 14,
@@ -175,6 +227,7 @@ const nova: Spec = .{
     .recover = 22,
     .motion = .cast,
     .damage = 2,
+    .poise = 2,
     .mana = 40,
     .cast = .nova,
     .chain = .light1,
@@ -182,7 +235,9 @@ const nova: Spec = .{
     .cancel_from = 24,
 };
 
-// the plain sword (the rusty blade): the chains, damage and motions every class starts from
+// the plain sword (the rusty blade): damage, poise and motions every class starts from.
+// lights chip 1 poise, heavies 4, the charged swing 8; a heavy chains into the second heavy
+// and back
 const archetype = Table.init(.{
     .light1 = .{
         .windup = 5,
@@ -190,8 +245,8 @@ const archetype = Table.init(.{
         .recover = 12,
         .motion = .swing,
         .damage = 1,
+        .poise = 1,
         .stamina = 20,
-        .chain = .light2,
         .chain_from = 11,
         .cancel_from = 15,
     },
@@ -202,25 +257,40 @@ const archetype = Table.init(.{
         .recover = 12,
         .motion = .back,
         .damage = 1,
+        .poise = 1,
         .stamina = 20,
-        .chain = .light3,
         .chain_from = 10,
         .cancel_from = 14,
     },
-    // the finisher: bigger, steps further, recovers longer, then the chain starts over
+    // the sword's finisher: bigger, steps further, recovers longer, then the chain starts over
     .light3 = .{
         .windup = 8,
         .active = 7,
         .recover = 18,
         .motion = .chop,
         .damage = 2,
+        .poise = 1,
         .reach = 22,
         .sweep = 30,
         .step = 1.0,
         .stamina = 25,
-        .chain = .light1,
         .chain_from = 15,
         .cancel_from = 22,
+    },
+    // a stab to end a long chain (the saber's)
+    .light4 = .{
+        .windup = 6,
+        .active = 6,
+        .recover = 16,
+        .motion = .thrust,
+        .damage = 2,
+        .poise = 1,
+        .reach = 24,
+        .sweep = 20,
+        .step = 1.2,
+        .stamina = 25,
+        .chain_from = 12,
+        .cancel_from = 20,
     },
     .heavy = .{
         .windup = 14,
@@ -228,12 +298,30 @@ const archetype = Table.init(.{
         .recover = 20,
         .motion = .chop,
         .damage = 2,
+        .poise = 4,
         .reach = 22,
         .sweep = 32,
         .step = 0.8,
         .stamina = 30,
         .chain = .light1,
+        .chain_heavy = .heavy2,
         .chain_from = 24,
+        .cancel_from = 26,
+    },
+    // the heavy after a heavy: a wide sweep, the swing carried on, a little sooner
+    .heavy2 = .{
+        .windup = 12,
+        .active = 7,
+        .recover = 22,
+        .motion = .swing,
+        .damage = 2,
+        .poise = 4,
+        .reach = 22,
+        .sweep = 36,
+        .step = 1.0,
+        .stamina = 30,
+        .chain = .light1,
+        .chain_from = 23,
         .cancel_from = 26,
     },
     // held attack: the stance while it charges; it ends by release (`charge_full`)
@@ -244,6 +332,7 @@ const archetype = Table.init(.{
         .recover = 22,
         .motion = .chop,
         .damage = 3,
+        .poise = 8,
         .reach = 26,
         .sweep = 36,
         .step = 1.4,
@@ -257,6 +346,7 @@ const archetype = Table.init(.{
         .recover = 14,
         .motion = .back,
         .damage = 1,
+        .poise = 1,
         .reach = 20,
         .sweep = 18,
         .step = 1.5,
@@ -272,6 +362,7 @@ const archetype = Table.init(.{
         .recover = 16,
         .motion = .thrust,
         .damage = 2,
+        .poise = 2,
         .reach = 22,
         .sweep = 24,
         .step = 2.0,
@@ -280,13 +371,12 @@ const archetype = Table.init(.{
         .chain_from = 14,
         .cancel_from = 20,
     },
-    // into a parried robot: untouchable, takes all it has
+    // into an open robot (parried or its bar broken): untouchable, `riposte_heavies` heavies
     .riposte = .{
         .windup = 10,
         .active = 6,
         .recover = 20,
         .motion = .thrust,
-        .damage = max_damage,
         .reach = 20,
         .step = 0.3,
         .invulnerable = true,
@@ -299,13 +389,15 @@ const archetype = Table.init(.{
     .howl = howl,
 });
 
-// slow and wide, hits hard, armored while the blade comes
+// slow and wide, hits hard and breaks bars (lights 2 poise, heavies 6, charged 12), armored
+// while the blade comes; a chain of two: a sweep, then the backhand finisher
 const great = .{
     .light1 = .{
         .windup = 10,
         .active = 7,
         .recover = 18,
         .damage = 2,
+        .poise = 2,
         .reach = 26,
         .sweep = 36,
         .step = 0.8,
@@ -314,34 +406,24 @@ const great = .{
         .cancel_from = 24,
     },
     .light2 = .{
-        .windup = 9,
-        .active = 7,
-        .recover = 18,
-        .damage = 2,
-        .reach = 26,
-        .sweep = 36,
-        .step = 0.8,
-        .stamina = 30,
-        .chain_from = 16,
-        .cancel_from = 23,
-    },
-    .light3 = .{
-        .windup = 14,
+        .windup = 12,
         .active = 8,
         .recover = 24,
         .damage = 3,
+        .poise = 2,
         .reach = 28,
         .sweep = 40,
-        .step = 1.4,
+        .step = 1.2,
         .stamina = 35,
-        .chain_from = 22,
-        .cancel_from = 32,
+        .chain_from = 20,
+        .cancel_from = 30,
     },
     .heavy = .{
         .windup = 22,
         .active = 8,
         .recover = 26,
         .damage = 3,
+        .poise = 6,
         .reach = 28,
         .sweep = 40,
         .step = 1.0,
@@ -349,11 +431,25 @@ const great = .{
         .chain_from = 30,
         .cancel_from = 36,
     },
+    .heavy2 = .{
+        .windup = 18,
+        .active = 8,
+        .recover = 28,
+        .damage = 3,
+        .poise = 6,
+        .reach = 30,
+        .sweep = 44,
+        .step = 1.2,
+        .stamina = 40,
+        .chain_from = 28,
+        .cancel_from = 36,
+    },
     .charged = .{
         .windup = 22,
         .active = 9,
         .recover = 30,
         .damage = 4,
+        .poise = 12,
         .reach = 32,
         .sweep = 44,
         .step = 1.8,
@@ -365,6 +461,7 @@ const great = .{
         .active = 7,
         .recover = 20,
         .damage = 2,
+        .poise = 2,
         .reach = 24,
         .sweep = 24,
         .step = 1.6,
@@ -377,6 +474,7 @@ const great = .{
         .active = 9,
         .recover = 22,
         .damage = 3,
+        .poise = 4,
         .reach = 26,
         .sweep = 30,
         .step = 2.2,
@@ -388,8 +486,9 @@ const great = .{
     .parry = .{ .windup = 2, .recover = 22 },
 };
 
-// the werewolf: claws (swipe, swipe, maul), a long pounce for heavy and charged, quick and
-// cheap; no parry (its form cannot) and no mana spells, the howl instead
+// the werewolf: claws (swipe, swipe, maul), a long pounce for heavy and charged (a second
+// pounce after the first), quick and cheap; no parry (its form cannot) and no mana spells,
+// the howl instead
 const claws = .{
     .light1 = .{
         .windup = 3,
@@ -437,6 +536,18 @@ const claws = .{
         .chain_from = 20,
         .cancel_from = 24,
     },
+    .heavy2 = .{
+        .windup = 8,
+        .active = 10,
+        .recover = 16,
+        .motion = .pounce,
+        .reach = 20,
+        .sweep = 28,
+        .step = 3.0,
+        .stamina = 25,
+        .chain_from = 18,
+        .cancel_from = 24,
+    },
     .charge = .{ .motion = .pounce },
     .charged = .{
         .windup = 10,
@@ -473,7 +584,9 @@ const claws = .{
     .riposte = .{ .windup = 8, .active = 6, .recover = 16, .motion = .claw, .reach = 18 },
 };
 
-// the relic: quick and light, more against robots (`robot_bonus`), it glows
+// the relic: quick, light and short to recover, little damage and poise (heavies 3, charged
+// 6) but more against robots (`robot_bonus`), it glows; a chain of four: swing, backhand,
+// swing, a stab to finish
 const saber = .{
     .light1 = .{
         .windup = 3,
@@ -496,6 +609,19 @@ const saber = .{
         .cancel_from = 11,
     },
     .light3 = .{
+        .windup = 3,
+        .active = 5,
+        .recover = 10,
+        .motion = .swing,
+        .damage = 1,
+        .reach = 20,
+        .sweep = 26,
+        .step = 0.6,
+        .stamina = 15,
+        .chain_from = 8,
+        .cancel_from = 12,
+    },
+    .light4 = .{
         .windup = 5,
         .active = 6,
         .recover = 14,
@@ -507,15 +633,30 @@ const saber = .{
         .windup = 10,
         .active = 6,
         .recover = 16,
+        .poise = 3,
         .reach = 24,
         .stamina = 25,
         .chain_from = 16,
+        .cancel_from = 20,
+    },
+    .heavy2 = .{
+        .windup = 9,
+        .active = 6,
+        .recover = 16,
+        .motion = .thrust,
+        .poise = 3,
+        .reach = 26,
+        .sweep = 20,
+        .step = 1.4,
+        .stamina = 25,
+        .chain_from = 15,
         .cancel_from = 20,
     },
     .charged = .{
         .windup = 10,
         .active = 7,
         .recover = 18,
+        .poise = 6,
         .reach = 28,
         .stamina = 35,
         .cancel_from = 24,
@@ -534,6 +675,7 @@ const saber = .{
         .windup = 4,
         .active = 7,
         .recover = 14,
+        .poise = 1,
         .reach = 24,
         .step = 2.2,
         .stamina = 25,
@@ -556,7 +698,6 @@ pub const charge_max = 150;
 // sprint attack
 pub const roll_attack_grace = 6;
 pub const sprint_min = 20;
-pub const max_damage = 4;
 
 pub const Press = enum(u8) { none, light, heavy, roll, parry, spell };
 pub const max_mana = 100.0;
@@ -585,7 +726,7 @@ test "a riposte never needs a cancel, a whiffed parry is punished in full" {
     for (std.enums.values(Weapon)) |w| try std.testing.expect(spec(w, .light1).windup < charge_min);
 }
 
-test "heavier moves wind up and recover longer and hit harder" {
+test "heavier moves wind up and recover longer, hit harder and chip more poise" {
     for (std.enums.values(Weapon)) |w| {
         const l = spec(w, .light1);
         const h = spec(w, .heavy);
@@ -593,6 +734,66 @@ test "heavier moves wind up and recover longer and hit harder" {
         try std.testing.expect(l.windup < h.windup and l.recover < h.recover);
         try std.testing.expect(l.damage <= h.damage and h.damage < c.damage);
         try std.testing.expect(h.reach <= c.reach and h.stamina < c.stamina);
+        try std.testing.expect(l.poise < h.poise and h.poise < c.poise);
+        try std.testing.expectEqual(h.poise, spec(w, .heavy2).poise);
+    }
+}
+
+test "light chains per class: saber 4, sword 3, greatsword 2, the last one starts over" {
+    const t = std.testing;
+    const want = std.enums.EnumArray(Weapon, u8).init(.{
+        .rusty = 3,
+        .great = 2,
+        .saber = 4,
+        .claws = 3,
+    });
+    for (std.enums.values(Weapon)) |w| {
+        const n = want.get(w);
+        try t.expectEqual(lights[n - 1], last_light(w));
+        for (lights[0..n], 0..) |m, k| {
+            const next = if (k + 1 == n) Move.light1 else lights[k + 1];
+            try t.expectEqual(@as(?Move, next), spec(w, m).chain);
+            const finale: ?Move = if (k + 1 == n) classes.get(w).finale else classes.get(w).spell;
+            try t.expectEqual(finale, spec(w, m).spell);
+        }
+        // the finisher hits at least as hard and takes longer than the opener
+        const fin = spec(w, last_light(w));
+        try t.expect(fin.total() > spec(w, .light1).total());
+        try t.expect(fin.damage >= spec(w, .light1).damage);
+    }
+}
+
+test "a heavy chains into the second heavy and back; the light key goes to the opener" {
+    for (std.enums.values(Weapon)) |w| {
+        try std.testing.expectEqual(Move.heavy2, spec(w, .heavy).chain_heavy);
+        try std.testing.expectEqual(Move.heavy, spec(w, .heavy2).chain_heavy);
+        try std.testing.expectEqual(@as(?Move, .light1), spec(w, .heavy2).chain);
+        try std.testing.expectEqual(spec(w, .heavy).motion == .pounce, w == .claws);
+        try std.testing.expectEqual(spec(w, .heavy2).motion == .pounce, w == .claws);
+    }
+}
+
+test "a riposte deals three of the class's heavies, untouchable and free" {
+    for (std.enums.values(Weapon)) |w| {
+        const r = spec(w, .riposte);
+        try std.testing.expectEqual(riposte_heavies * spec(w, .heavy).damage, r.damage);
+        try std.testing.expect(r.invulnerable and r.stamina == 0 and r.blade());
+    }
+    try std.testing.expectEqual(@as(u8, 6), spec(.rusty, .riposte).damage);
+    try std.testing.expectEqual(@as(u8, 9), spec(.great, .riposte).damage);
+}
+
+test "class identity: the saber quickest and lightest, the greatsword slowest and hardest" {
+    const t = std.testing;
+    const moves = [_]Move{ .light1, .heavy, .heavy2, .charged, .roll_attack, .sprint_attack };
+    for (moves) |m| {
+        const r = spec(.rusty, m);
+        const g = spec(.great, m);
+        const s = spec(.saber, m);
+        try t.expect(s.total() < r.total() and r.total() < g.total());
+        try t.expect(s.recover <= r.recover and r.recover < g.recover);
+        try t.expect(s.damage <= r.damage and r.damage < g.damage);
+        try t.expect(s.poise <= r.poise and r.poise < g.poise);
     }
 }
 
@@ -623,7 +824,7 @@ test "a class takes the archetype where its deltas are silent" {
     const a = archetype.get(.light1);
     const s = spec(.saber, .light1);
     try std.testing.expectEqual(a.sweep, s.sweep);
-    try std.testing.expectEqual(a.chain, s.chain);
+    try std.testing.expectEqual(a.poise, s.poise);
     try std.testing.expectEqual(a.motion, s.motion);
     try std.testing.expect(s.windup != a.windup);
     for (std.enums.values(Weapon)) |w| try std.testing.expectEqual(bolt1, spec(w, .bolt1));
@@ -634,9 +835,12 @@ test "spells chain bolt, bolt, nova; a finisher goes straight to the nova" {
         try std.testing.expectEqual(@as(?Move, .bolt2), spec(w, .bolt1).spell);
         try std.testing.expectEqual(@as(?Move, .nova), spec(w, .bolt2).spell);
         try std.testing.expectEqual(@as(?Move, .bolt1), spec(w, .light1).spell);
-        try std.testing.expectEqual(@as(?Move, .nova), spec(w, .light3).spell);
+        for ([_]Move{ last_light(w), .heavy, .heavy2, .charged }) |m| {
+            try std.testing.expectEqual(@as(?Move, .nova), spec(w, m).spell);
+        }
         try std.testing.expectEqual(@as(?Move, .light1), spec(w, .nova).chain);
         try std.testing.expectEqual(@as(?Move, null), spec(w, .riposte).spell);
+        try std.testing.expectEqual(bolt_poise, spec(w, .bolt2).poise);
     }
 }
 

@@ -1,0 +1,14 @@
+# the cyborg's head facing down: the player's (agent/art/player/head_down.txt) with a visor
+# over the right eye (screen left): an ink plate from the brow to the head's edge, a one px
+# snow lens at the eye's spot (taste: one px eyes on heads under ~12 px); anchor 8 11
+......k.kk......
+.....kukwukkk...
+..k.kwuuuwwuwk..
+.kukuuuwuwuwuk..
+.kwuuwuwwwuwwwk.
+..kwwwwwwwwwwk..
+..kwwwwowowowk..
+..kuwooooooouk..
+..kssskoowwouk..
+..kkkWkookWuwk..
+....kwoooowk....

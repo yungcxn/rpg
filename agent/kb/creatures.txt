@@ -38,7 +38,9 @@ a water mask; robots 8 -> 16 with a 16 bit hit mask. Creatures as data like opti
 Attack {windup, lock, active, gap, recover, harm, reach, speed, parry, armor, tell,
 motion}, Creature {body, hp, poise, shell, habitat, attacks, herd, look}, comptime
 EnumArray(Kind, Creature); Robots stays struct of arrays plus kind u4, attack u4, poise u8.
-First a behavior keeping refactor of the grazer, after the m1-forms merge.
+First a behavior keeping refactor of the grazer, after the m1-forms merge. Built in lane
+m1-rules (2026-12-03): robots.poise / poise_rest (grazer 2, whole after 90 quiet ticks),
+Spec.poise, hit() -> Hit { none, chip, broke, down }, the bar in scene.poise_bar.
 
 art: three facings each (a charge toward the camera barely moves side only): crab ~54
 frames (new rig), bull ~57 (robot.py), pike ~33 (new rig). Riskiest: the bull's charge

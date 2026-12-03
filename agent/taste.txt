@@ -74,3 +74,6 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-03 yes ambience (review 2026-12-03-listen, today's 10 clips): sounds are really nice.
   wish: maybe even a layer more realistic, with more sound variety, and the night a bit
   more creepy, in a natural way
+2026-12-03 cyborg concepts (review 2026-12-03-cyborg): the lens can be better and go over
+  the whole eye; the arm is nice but the colors are not really special; a cyborg like zero,
+  not like megaman, only as inspo, no direct copy

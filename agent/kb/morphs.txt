@@ -18,7 +18,8 @@ wing arms (4 tiles wide).
 - passive: half a heart per 4 robot hp; option: the gauge drains faster by day
 - risk: the face (3d faces read as masks at 10 px): a drawn head per facing
 
-cyborg (pick A, half machine): the player with one big rust / orange machine arm, a
+cyborg (pick A, half machine; superseded in part by kb/design.txt 2026-12-03 m2 cyborg:
+a zero-like swordsman with a light saber): the player with one big rust / orange machine arm, a
 visor, a torn cape; never the robots' blue. Rejected: B power frame (reads as an enemy),
 C android (snow / sky, near the robots).
 - light: jab, jab, hammer, armored (Spec.armor), wind up 6 6 10
@@ -28,6 +29,18 @@ C android (snow / sky, near the robots).
 - passive: can parry (the wolf cannot), walk 0.9 / run 1.5, the visor lights the night
 - risk: the arm must read at 32 px without the form reading as a robot; a sand visor
   may look like a robot lamp, snow is safer
+- look concepts (lane cyborg 2026-12-03, review ~/Documents/rpg-review/2026-12-03-cyborg):
+  agent/blender/cyborg.py loads player.py (rig, parts) and swaps the right arm, CYBORG=a|b|c
+  (big, huge, lean piston arm; tattered hem, cape torn off the arm side, shredded short);
+  drawn heads agent/art/cyborg/head_*.txt (the player's plus a visor: sand brow plate, ink
+  housing, one px snow lens). What held: soft spheres in orange read as flesh, a sack or a
+  belly (two critics); flat boxes in raster.zig "plate" (wine rust orange sand) give a hard
+  light edge per plane, boxes turned 45 deg show a lit and a dark face from every side;
+  base 0.5 turned the arm gold, 0.4 muddy, 0.45 kept. From the side a hanging near arm
+  reads as a belly: the side idle holds the fist at the waist (idle_side). Side and jab
+  strips grade 80 (pillow: the bright arm sits low right against the upper left light).
+  Critics: still no metal read at 1x; a drawn arm per facing (like the heads) is the next
+  try.
 
 rules: one gauge shared, each form its own drain and spell cost (Form data); t / u tap:
 the last form or back, hold + a direction picks one (up wolf, left vampire, right

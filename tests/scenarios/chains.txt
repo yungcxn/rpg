@@ -1,0 +1,96 @@
+# move sets (src/game/combat.zig): each class's full light chain (sword 3, greatsword 2,
+# saber 4), back to the opener, then heavy, the second heavy, heavy again. each press lands
+# as its chain window opens
+pause
+# the rusty sword: swing, backhand, chop
+tap attack
+step 1
+expect move=light1 weapon=rusty
+step 11
+tap attack
+step 1
+expect move=light2
+step 10
+tap attack
+step 1
+expect move=light3
+step 15
+tap attack
+step 1
+expect move=light1 stamina=15.0
+step 200
+tap heavy
+step 1
+expect move=heavy
+step 24
+tap heavy
+step 1
+expect move=heavy2
+step 23
+tap heavy
+step 1
+expect move=heavy stamina=10.0
+step 200
+# the greatsword: sweep, backhand finisher
+tap swap
+step 1
+tap attack
+step 1
+expect move=light1 weapon=great
+step 17
+tap attack
+step 1
+expect move=light2
+step 20
+tap attack
+step 1
+expect move=light1 stamina=5.0
+step 200
+tap heavy
+step 1
+expect move=heavy
+step 30
+tap heavy
+step 1
+expect move=heavy2
+step 28
+tap heavy
+step 1
+expect move=heavy
+step 200
+# the saber: swing, backhand, swing, stab
+tap swap
+step 1
+tap attack
+step 1
+expect move=light1 weapon=saber
+step 8
+tap attack
+step 1
+expect move=light2
+step 8
+tap attack
+step 1
+expect move=light3
+step 8
+tap attack
+step 1
+expect move=light4
+step 11
+tap attack
+step 1
+expect move=light1 stamina=20.0
+step 200
+tap heavy
+step 1
+expect move=heavy
+step 16
+tap heavy
+step 1
+expect move=heavy2
+step 15
+tap heavy
+step 1
+expect move=heavy stamina=25.0
+step 200
+expect mode=idle

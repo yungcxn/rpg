@@ -5,16 +5,23 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
 - m1 combat overhaul (the user 2026-12-03; kb/design.txt combat 2026-11-29): combat,
   combos and animations redone with a full weapon setup, planned first, inspired by the
   dark souls games (move sets per weapon class, chains, heavy, roll / sprint attacks,
-  parry and riposte); architecture B merged (log 2026-12-03-7, behavior identical). Next,
-  a lane from the next commit: the m1 rules (kb/design.txt 2026-12-03: three class sets,
-  poise bars per robot as in kb/creatures.txt shared systems, riposte 3x heavy, chains per
-  class, heavy into heavy). Done first steps:
+  parry and riposte); architecture B merged (log 2026-12-03-7, behavior identical); the
+  m1 rules built (lane m1-rules: three class sets, poise per robot with its 1 px bar,
+  riposte 3x heavy, chains per class, heavy into heavy). Next: the user's taste of the
+  feel (ask.txt), then own frames per move where a reused motion reads wrong (heavy2,
+  saber stab). Done first steps:
   - werewolf (the user 2026-12-03: "i love the werewolf and leap"): claws up / down
     cover the faced side, a drawn face (log 2026-12-03-3..5, the user: yes); left:
     the howl and pounce keep the 3d face, the up attack's body still swings to one side
 - m2 a vampire and a cyborg (the user 2026-12-03, kb/design.txt): each its own form,
   morph animation and move set on m1's combat (kb/morphs.txt, taken as drafted, cyborg
-  first); lane cyborg makes look concepts for a review page (2026-12-03)
+  first)
+  - cyborg look: concepts A B C on ~/Documents/rpg-review/2026-12-03-cyborg wait on the
+    user (log 2026-12-03-10); critics: all below the bar (the arm not metal at 1x, the
+    visor and the tear unseen at 1x); the user: A's arm nice, colors not special, a lens
+    over the whole eye, a zero-like swordsman (inspiration only), a light saber, more
+    fitting weapons incl. ranged ones short in game (kb/design.txt); lane cyborg2 draws
+    arm stamps, color schemes, the lens and the saber; then redraft the move set
 - m3 art overhaul (top priority, the user 2026-11-30; decided 2026-12-03, kb/creatures.txt:
   crab, mower bull and herd, pond pike; lane crab makes look concepts): more creatures of
   direction C

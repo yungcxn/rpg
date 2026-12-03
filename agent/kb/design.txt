@@ -278,3 +278,10 @@ werewolf mode (the user, 2026-11-29):
   smaller font". Today: a 5x7 font with a drop shadow at a fixed advance (art.zig font),
   plain menus, bag, dialogue box, bars. Concepts first on a review page (lane ui), the
   user picks the font, frames and motion, then a build lane.
+- m2 cyborg (the user 2026-12-03 after the first concepts): a swift armored swordsman in
+  the spirit of zero (mega man x), inspiration only, no copy (none of his ponytail, finned
+  red helmet, chest gem, red and white scheme, z mark); keeps A's big arm, a lens over the
+  whole eye, bold special colors (not the robots' blue, not near skin); the weapon a light
+  saber (a beam sword), plus other weapons that fit, ranged ones too: long range to the
+  eye, a bit short in game (the hitbox shorter than the drawn shot). Replaces the draft's
+  jabs / slam / cannon set in kb/morphs.txt; the move set is redrafted for the user.

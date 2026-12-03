@@ -141,3 +141,14 @@ give lantern
 tp 40 30
 step 60
 golden particles_embers
+# the poise bar (src/game/scene.zig): a light hit chips the first robot, a 1 px sand bar
+# over ink shows over it while it winds up (far away first: the robots wait at home)
+clock 12
+tp 60 30
+step 2
+tp 21 23
+tap left
+step 1
+tap attack
+step 28
+golden poise_bar

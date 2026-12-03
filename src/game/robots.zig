@@ -1,15 +1,21 @@
 // rogue robots from the old world: they patrol near home, spot the player, chase, and
 // telegraph a lunge (the eye glows and a servo whines through `windup_ticks`; the aim follows
 // for the first half, then locks, so a roll or a step aside dodges it). after a lunge they
-// stand open for a moment. a sword hit staggers them (and breaks a wind up), takes hp by the
-// move's damage, `max_hp` of it puts one down. a parried lunge leaves one open (`open_ticks`)
-// for a riposte. down or left alone, they are back at home once the player is far away.
-// struct of arrays, deterministic (wandering from a hash of the tick).
+// stand open for a moment. a hit takes hp by the move's damage (`max_hp` of it puts one down)
+// and chips its poise bar: a chipped robot goes on (a wind up, a lunge), a broken bar
+// staggers it into the open state a parried lunge leaves (`open_ticks`, a riposte), and a
+// bar left alone `poise_rest_ticks` is whole again. down or left alone, they are back at
+// home once the player is far away. struct of arrays, deterministic (wandering from a hash
+// of the tick).
 const std = @import("std");
 const world_mod = @import("world.zig");
 
 pub const max = 8;
 pub const max_hp = 4;
+// the grazer's bar: one light hit chips it, the second (or a greatsword light, any heavy,
+// the howl) breaks it, so a short chain still stuns
+pub const max_poise = 2;
+pub const poise_rest_ticks = 90;
 pub const State = enum(u8) { patrol, alert, chase, windup, lunge, recover, stagger, open, down };
 
 // px and ticks; speeds in px per tick
@@ -39,6 +45,8 @@ const body = [4]f32{ 2, 3, 12, 13 };
 const base = [4]f32{ 3, 10, 10, 6 };
 
 pub const Event = enum { alert, windup, lunge };
+// what a hit did: nothing (already down), chipped the bar, broke it, put the robot down
+pub const Hit = enum { none, chip, broke, down };
 
 pub const Robots = struct {
     n: usize = 0,
@@ -48,6 +56,9 @@ pub const Robots = struct {
     state: [max]State = @splat(.patrol),
     timer: [max]u16 = @splat(0),
     hp: [max]u8 = @splat(max_hp),
+    poise: [max]u8 = @splat(max_poise),
+    // ticks until a chipped bar is whole again (0: whole)
+    poise_rest: [max]u8 = @splat(0),
     // the lunge direction, or the push of a stagger
     aim: [max][2]f32 = @splat(.{ 0, 0 }),
 
@@ -109,9 +120,15 @@ pub const Robots = struct {
             r.pos[i] = r.home[i];
             r.state[i] = .patrol;
             r.hp[i] = max_hp;
+            r.poise[i] = max_poise;
+            r.poise_rest[i] = 0;
             return null;
         }
         r.timer[i] -|= 1;
+        if (r.poise_rest[i] > 0) {
+            r.poise_rest[i] -= 1;
+            if (r.poise_rest[i] == 0) r.poise[i] = max_poise;
+        }
         switch (r.state[i]) {
             .down => {},
             .patrol => {
@@ -188,19 +205,33 @@ pub const Robots = struct {
         r.aim[i] = scale(unit(.{ mid[0] - from[0], mid[1] - from[1] }), parry_push);
     }
 
-    // a sword hit taking `damage` hp from a player at `from`: true when it put the robot down
-    pub fn hit(r: *Robots, i: usize, from: [2]f32, damage: u8) bool {
-        if (!r.alive(i)) return false;
+    // a hit taking `damage` hp and `poise` from a player at `from`. chipped, a robot goes on
+    // (a calm one starts the chase); its bar broken, it is pushed back and stands open, whole
+    // again; an open robot hit is knocked out of it (a stagger)
+    pub fn hit(r: *Robots, i: usize, from: [2]f32, damage: u8, poise: u8) Hit {
+        if (!r.alive(i)) return .none;
         r.hp[i] -|= damage;
         if (r.hp[i] == 0) {
             r.state[i] = .down;
-            return true;
+            return .down;
+        }
+        r.poise[i] -|= poise;
+        const broke = r.poise[i] == 0;
+        const was_open = r.open(i);
+        if (broke) {
+            r.poise[i] = max_poise;
+            r.poise_rest[i] = 0;
+        } else if (poise > 0) r.poise_rest[i] = poise_rest_ticks;
+        if (!broke and !was_open) {
+            if (r.state[i] == .patrol) r.state[i] = .chase;
+            return .chip;
         }
         const mid = r.middle(i);
-        r.state[i] = .stagger;
-        r.timer[i] = stagger_ticks;
+        const opens = broke and !was_open;
+        r.state[i] = if (opens) .open else .stagger;
+        r.timer[i] = if (opens) open_ticks else stagger_ticks;
         r.aim[i] = scale(unit(.{ mid[0] - from[0], mid[1] - from[1] }), stagger_push);
-        return false;
+        return if (broke) .broke else .chip;
     }
 
     fn step_toward(
@@ -296,21 +327,42 @@ test "the wind up lasts its ticks before the lunge, the aim locks halfway" {
     try t.expectEqual(@as(u32, windup_ticks + 1), tick);
 }
 
-test "four hits put a robot down, each one before staggers it and breaks a wind up" {
+test "a chip keeps a wind up going, a broken bar staggers it open; four hits put it down" {
     const t = std.testing;
     var r = Robots.init(&.{.{ 200, 200 }});
     r.state[0] = .windup;
-    try t.expect(!r.hit(0, .{ 180, 208 }, 1));
+    r.timer[0] = 9;
+    try t.expectEqual(Hit.chip, r.hit(0, .{ 180, 208 }, 1, 1));
+    try t.expect(r.state[0] == .windup and r.timer[0] == 9);
+    try t.expectEqual(@as(u8, max_poise - 1), r.poise[0]);
+    try t.expectEqual(Hit.broke, r.hit(0, .{ 180, 208 }, 1, 1));
+    try t.expect(r.open(0) and r.timer[0] == open_ticks and r.aim[0][0] > 0);
+    try t.expect(r.poise[0] == max_poise and r.poise_rest[0] == 0);
+    // hit while open: knocked out of it
+    try t.expectEqual(Hit.chip, r.hit(0, .{ 180, 208 }, 1, 1));
     try t.expectEqual(State.stagger, r.state[0]);
-    try t.expect(r.aim[0][0] > 0);
-    try t.expect(!r.hit(0, .{ 180, 208 }, 1));
-    try t.expect(!r.hit(0, .{ 180, 208 }, 1));
-    try t.expect(r.hit(0, .{ 180, 208 }, 1));
+    try t.expectEqual(Hit.down, r.hit(0, .{ 180, 208 }, 1, 1));
     try t.expect(!r.alive(0));
-    try t.expect(!r.hit(0, .{ 180, 208 }, 1));
+    try t.expectEqual(Hit.none, r.hit(0, .{ 180, 208 }, 1, 1));
 }
 
-test "a parried robot stands open, then chases again; a riposte takes all its hp" {
+test "a chipped bar is whole again after a quiet while; a hit wakes a patrolling robot" {
+    const t = std.testing;
+    var r = Robots.init(&.{.{ 200, 200 }});
+    try t.expectEqual(Hit.chip, r.hit(0, .{ 180, 208 }, 0, 1));
+    try t.expect(r.state[0] == .chase and r.poise_rest[0] == poise_rest_ticks);
+    // the player away (not so far that the robots reset)
+    const away = [2]f32{ 420, 208 };
+    for (0..poise_rest_ticks - 1) |k| _ = r.update(0, away, @intCast(k), &open_field);
+    try t.expectEqual(@as(u8, max_poise - 1), r.poise[0]);
+    _ = r.update(0, away, poise_rest_ticks, &open_field);
+    try t.expect(r.poise[0] == max_poise and r.poise_rest[0] == 0);
+    // a heavy breaks a whole bar at once
+    try t.expectEqual(Hit.broke, r.hit(0, .{ 180, 208 }, 2, 4));
+    try t.expect(r.open(0));
+}
+
+test "a parried robot stands open, then chases again; a riposte can take all its hp" {
     const t = std.testing;
     var r = Robots.init(&.{.{ 200, 200 }});
     r.state[0] = .lunge;
@@ -321,7 +373,7 @@ test "a parried robot stands open, then chases again; a riposte takes all its hp
     _ = r.update(0, .{ 230, 208 }, open_ticks, &open_field);
     try t.expectEqual(State.chase, r.state[0]);
     r.parried(0, .{ 180, 208 });
-    try t.expect(r.hit(0, .{ 180, 208 }, max_hp));
+    try t.expectEqual(Hit.down, r.hit(0, .{ 180, 208 }, max_hp, 0));
 }
 
 test "a downed robot is back at home, whole, once the player is far away" {
@@ -333,6 +385,6 @@ test "a downed robot is back at home, whole, once the player is far away" {
     _ = r.update(0, .{ 210, 210 }, 0, &open_field);
     try t.expect(!r.alive(0));
     _ = r.update(0, .{ 900, 900 }, 1, &open_field);
-    try t.expect(r.alive(0) and r.hp[0] == max_hp);
+    try t.expect(r.alive(0) and r.hp[0] == max_hp and r.poise[0] == max_poise);
     try t.expectEqual([2]f32{ 200, 200 }, r.pos[0]);
 }

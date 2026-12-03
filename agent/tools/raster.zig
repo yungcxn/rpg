@@ -26,6 +26,7 @@ const seam_depth = 0.15;
 const inked = [_][2][]const u8{
     .{ "skin", "cape" },  .{ "skin", "tunic" }, .{ "hair", "cape" },     .{ "hair", "tunic" },
     .{ "cape", "tunic" }, .{ "cape", "strap" }, .{ "cape", "trousers" }, .{ "tunic", "boots" },
+    .{ "plate", "cape" }, .{ "plate", "skin" }, .{ "plate", "tunic" },   .{ "plate", "trousers" },
 };
 
 fn is_inked(a: u8, b: u8) bool {
@@ -82,6 +83,8 @@ pub const materials = [_]Material{
     .{ .name = "moss", .ramp = &.{ 3, 6, 8 }, .base = 0.5 },
     .{ .name = "rust", .ramp = &.{ 2, 5, 7 }, .base = 0.3 },
     .{ .name = "joint", .ramp = &.{ 1, 3, 11 }, .base = 0.4 },
+    // the cyborg's machine arm: orange metal, sand on the lit planes (never the robots' blue)
+    .{ .name = "plate", .ramp = &.{ 2, 5, 7, 9 }, .base = 0.45 },
     // lamp eyes: warm, hot (about to strike), off; sand, orange and snow glow at night
     .{ .name = "lamp", .ramp = &.{ 7, 9, 15 }, .base = 0.7, .detail = true },
     .{ .name = "lamp_hot", .ramp = &.{ 4, 7, 9 }, .base = 0.6, .detail = true },

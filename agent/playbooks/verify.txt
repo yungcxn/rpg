@@ -16,10 +16,11 @@ tier 1, finite logic: tests/explore.zig (own test artifact, ReleaseSafe).
 - inputs as classes (one direction stands for all when the logic reads only "moving").
 - checks: per transition invariants, settles with no input, presses never dropped from a
   free stance. Add a property for every bug fixed in that logic.
-- done: the player (251k states, 217M transitions, 14 s), the robots (793 states: the
-  telegraph, the opening after a lunge, calming down; distance bands as inputs, the
-  game's own guards on hit / parried / landed). Zig caches the result until sim code
-  changes. Over 20 s: find a reduction before adding inputs.
+- done: the player (251k states, 217M transitions, 14 s), the robots (74k states with
+  poise, 2026-12-03: the telegraph, the opening after a lunge, the bar never empty and
+  chipped only while it rests, calming down whole; distance bands as inputs, hits as
+  damage x poise, the game's own guards on hit / parried / landed). Zig caches the
+  result until sim code changes. Over 20 s: find a reduction before adding inputs.
 - a new check must bite: plant the bug it is for once (a lunge half way through its wind
   up was caught, 2026-12-02), then restore.
 

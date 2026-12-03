@@ -47,6 +47,14 @@ test "scenario weapons" {
     try scenario("weapons");
 }
 
+test "scenario chains" {
+    try scenario("chains");
+}
+
+test "scenario poise" {
+    try scenario("poise");
+}
+
 test "scenario wolf" {
     try scenario("wolf");
 }
