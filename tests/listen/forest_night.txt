@@ -1,0 +1,5 @@
+# by the forest at night, 30 s (23 to 1): the insects, crickets, the owl, leaves
+clock 23
+weather clear
+tp 6 20
+step 1800

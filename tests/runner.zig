@@ -4,7 +4,8 @@
 // line every `trace_every` ticks. `check` runs a scenario twice (same trace, same sound
 // bit for bit) and holds both against its golden file (tests/golden/<name>.txt). the
 // loudness by place: a stretch between scene changes (tp, clock, weather) where the player
-// stood still `still_ticks` or more gets a line, where it was heard and its lufs
+// stood still `still_ticks` or more gets a line, where it was heard and its lufs. `run_into`
+// also hands the mix to a writer (zig build listen keeps it as wav: tests/listen.zig)
 const std = @import("std");
 const sim = @import("sim");
 const engine = @import("engine");
@@ -35,6 +36,16 @@ pub const Outcome = struct {
 };
 
 pub fn run(gpa: std.mem.Allocator, name: []const u8, script: []const u8) !Outcome {
+    return run_into(gpa, name, script, null);
+}
+
+// `run`, every sample of the mix also written to `pcm_out` (interleaved s16, native endian)
+pub fn run_into(
+    gpa: std.mem.Allocator,
+    name: []const u8,
+    script: []const u8,
+    pcm_out: ?*std.Io.Writer,
+) !Outcome {
     var game = sim.Game.init(&sim.world.overworld);
     var ctl: sim.control.Control = .{};
     var buf: [512]u8 = undefined;
@@ -78,6 +89,7 @@ pub fn run(gpa: std.mem.Allocator, name: []const u8, script: []const u8) !Outcom
             meter.add(out);
             place.add(&game, out);
             hash.update(std.mem.sliceAsBytes(out));
+            if (pcm_out) |w| try w.writeAll(std.mem.sliceAsBytes(out));
             if (game.tick % trace_every == 0) try trace_line(&trace.writer, &game, &ctl, &buf);
             if (ctl.ticked()) break;
         }

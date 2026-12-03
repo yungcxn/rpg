@@ -1,9 +1,13 @@
-// the material buffer written by the scene pass and read by the light pass, rgba16 unorm:
-// r: the surface bits below, g: the art pixel grid offset of its quad (x | y << 8, 1/256
-// art px; 0 for the map), b: lift, art px rows from the quad's bottom (0 for the map, so
-// the light pass knows how high above its feet a pixel stands), a: coverage (0 or 1, also
-// the write mask). the light pass rebuilds the art pixel center from the screen position.
+// the material buffer written by the scene pass and read by the light pass, rg16 unorm:
+// r: the surface bits below, g: `Place`. a pixel is covered when its index is not 0 (the
+// scene pass blends with alpha 0 or 1, the clear is 0). the light pass rebuilds the art pixel
+// center from the screen position and the quad's grid offset; the offset is floored to
+// 1/16 art px and the screen point pushed `slack` forward, so a screen pixel lands in its art
+// pixel or the next one, never the one before (float noise between the passes included):
+// `back` moves it back (the scene pass maps the screen pixel to the world like the light
+// pass), so every screen pixel of an art pixel gets that art pixel's center.
 const L = @import("layout.zig");
+const pc = @import("push.zig").pc;
 
 pub const Bits = packed struct(u16) {
     index: u4 = 0,
@@ -13,21 +17,64 @@ pub const Bits = packed struct(u16) {
     lit: bool = false,
     // the map or a flat sprite: lies on the terrain, never part of a standing caster
     ground: bool = false,
-    _: u2 = 0,
+    back_x: u1 = 0,
+    back_y: u1 = 0,
+};
+
+// lift: art px rows from the quad's bottom (0 for the map: the light pass knows how high
+// above its feet a pixel stands); x, y: the quad's art pixel grid offset in 1/16 art px
+pub const Place = packed struct(u16) {
+    lift: u7,
+    x: u4,
+    y: u4,
+    _: u1 = 0,
 };
 
 const unorm16 = 65535.0;
-const offset_steps = 256.0;
+const offset_steps = 16.0;
+const slack = 1.0 / 64.0;
+// sprite rows above that light like the top row (map elevation fits: 7 bits)
+const max_rows = (1 << @bitSizeOf(@FieldType(Place, "lift"))) - 1;
 
-// `grid` is the quad's world position, only its fraction is kept
-pub fn encode(bits: u32, grid: @Vector(2, f32), lift: u32, coverage: f32) @Vector(4, f32) {
-    const fx = @floor((grid[0] - @floor(grid[0])) * offset_steps);
-    const fy = @floor((grid[1] - @floor(grid[1])) * offset_steps);
-    const r: f32 = @floatFromInt(bits);
-    const g = fx + fy * offset_steps;
-    const b: f32 = @floatFromInt(lift);
-    return @Vector(4, f32){ r / unorm16, g / unorm16, b / unorm16, 1.0 } *
+// world art px of screen point sx, sy
+pub fn world_at(sx: f32, sy: f32) @Vector(2, f32) {
+    return .{
+        pc.cam[0] + (sx - pc.viewport_x) / pc.scale,
+        pc.cam[1] + (sy - pc.viewport_y) / pc.scale,
+    };
+}
+
+// `grid` is the quad's world position (only its fraction is kept), `n` the art pixel of the
+// quad the screen point `fc` shows
+pub fn encode(
+    bits: u32,
+    grid: @Vector(2, f32),
+    n: @Vector(2, f32),
+    lift: u32,
+    coverage: f32,
+    fc: @Vector(4, f32),
+) @Vector(4, f32) {
+    const at = world_at(fc[0], fc[1]);
+    const x = axis(grid[0], n[0], at[0]);
+    const y = axis(grid[1], n[1], at[1]);
+    const r: f32 = @floatFromInt(bits | put("back_x", x[1]) | put("back_y", y[1]));
+    const rows = @min(lift, max_rows);
+    const place = L.put(Place, "lift", rows) | L.put(Place, "x", x[0]) | L.put(Place, "y", y[0]);
+    const g: f32 = @floatFromInt(place);
+    return @Vector(4, f32){ r / unorm16, g / unorm16, 0, 1.0 } *
         @as(@Vector(4, f32), @splat(coverage));
+}
+
+// one axis: the floored grid offset in steps and whether the light pass steps back
+fn axis(grid: f32, n: f32, at: f32) [2]u32 {
+    const whole = @floor(grid);
+    const steps = @floor((grid - whole) * offset_steps);
+    return .{ @intFromFloat(steps), @intFromBool(seen(at, steps) > whole + n) };
+}
+
+// the art pixel the light pass places world coordinate `at` in, before `back`
+fn seen(at: f32, steps: f32) f32 {
+    return @floor(at - steps / offset_steps + slack);
 }
 
 fn word(v: f32) u32 {
@@ -40,17 +87,21 @@ pub fn bits_of(texel: @Vector(4, f32)) u32 {
 
 // art px rows above the quad's bottom edge, 0 for the map
 pub fn lift_of(texel: @Vector(4, f32)) f32 {
-    return @floatFromInt(word(texel[2]));
+    return @floatFromInt(L.get(Place, "lift", word(texel[1])));
 }
 
 // center of the art pixel under world point `at` (a screen pixel center in world art px)
 pub fn center_of(texel: @Vector(4, f32), at: @Vector(2, f32)) @Vector(2, f32) {
-    const g = word(texel[1]);
-    const f: @Vector(2, f32) = .{
-        @as(f32, @floatFromInt(g & 255)) / offset_steps,
-        @as(f32, @floatFromInt(g >> 8 & 255)) / offset_steps,
+    const place = word(texel[1]);
+    const bits = bits_of(texel);
+    const sx: f32 = @floatFromInt(L.get(Place, "x", place));
+    const sy: f32 = @floatFromInt(L.get(Place, "y", place));
+    const bx: f32 = @floatFromInt(get("back_x", bits));
+    const by: f32 = @floatFromInt(get("back_y", bits));
+    return .{
+        seen(at[0], sx) - bx + sx / offset_steps + 0.5,
+        seen(at[1], sy) - by + sy / offset_steps + 0.5,
     };
-    return .{ @floor(at[0] - f[0]) + f[0] + 0.5, @floor(at[1] - f[1]) + f[1] + 0.5 };
 }
 
 pub fn get(comptime name: []const u8, bits: u32) u32 {

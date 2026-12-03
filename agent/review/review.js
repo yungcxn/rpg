@@ -5,7 +5,9 @@
 // step per candidate: left the first pane, right the candidate. Every step is numbered;
 // one step on screen, left | right, playing in sync. A pane is a strip of `frames` cells
 // (`cell` px square, 1x; a tab's cell wins). ms: a frame's time at game speed, hold: the
-// last frame's extra ms (350).
+// last frame's extra ms (350). A sound pane is { label, audio: a wav, text } (text: its
+// lufs): the step's clips start together and loop, one heard at a time, the flip swaps
+// them at one instant.
 const speeds = [['normal', 170], ['game speed', 100], ['slow', 400]];
 const hold_ms = 350, flip_ms = 600, stage_w = 1020;
 const el = (tag, cls, text) => {
@@ -20,6 +22,78 @@ const load = (src) => images[src] ??= new Promise(ok => {
   i.onload = () => ok(i);
   i.src = src;
 });
+
+// clips decode ahead (an AudioContext may start suspended, play resumes it on the key)
+let ctx = null, stop_sound = () => {};
+const clips = {};
+const clip = (src) => clips[src] ??= fetch(src).then(r => r.arrayBuffer())
+  .then(b => (ctx ??= new AudioContext()).decodeAudioData(b));
+
+// sound panes: every clip through its own gain, started at the same time, looping at the
+// shortest clip's length; the flip moves both gains at one instant (3 ms glide: no click)
+function listen(panes, stage, controls) {
+  const st = { side: 0, sources: null, busy: false, gone: false };
+  const two = panes.length === 2;
+  const gains = [];
+  const boxes = panes.map((p, i) => {
+    const b = el('button', 'ctl');
+    b.style.minWidth = '300px';
+    const tag = el('div', 'tag' + (i ? ' b' : ''));
+    tag.append(el('b', null, two ? (i ? 'right' : 'left') : 'clip'), el('span', null, p.label));
+    const text = el('p', 'why', p.text ?? '');
+    b.append(tag, text);
+    b.onclick = () => hear(i);
+    stage.append(b);
+    clip(p.audio).then(c => text.textContent += ` · ${Math.round(c.duration)} s`,
+      () => text.textContent += ' · could not load');
+    return b;
+  });
+  function hear(i) {
+    st.side = i;
+    boxes.forEach((b, j) => b.classList.toggle('on', two && j === i));
+    if (!st.sources) return;
+    gains.forEach((g, j) => g.gain.setTargetAtTime(j === i ? 1 : 0, ctx.currentTime, 0.003));
+  }
+  async function start() {
+    const buffers = await Promise.all(panes.map(p => clip(p.audio)));
+    await ctx.resume();
+    if (st.gone) return;
+    const end = Math.min(...buffers.map(b => b.duration));
+    const at = ctx.currentTime + 0.05;
+    st.sources = buffers.map((b, j) => {
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      s.loop = true;
+      s.loopEnd = end;
+      gains[j] = ctx.createGain();
+      gains[j].gain.value = j === st.side ? 1 : 0;
+      s.connect(gains[j]).connect(ctx.destination);
+      s.start(at);
+      return s;
+    });
+  }
+  const play = el('button', 'ctl', '▶ play');
+  function stop() {
+    st.sources?.forEach(s => s.stop());
+    st.sources = null;
+    play.textContent = '▶ play';
+  }
+  async function toggle() {
+    if (st.busy) return;
+    st.busy = true;
+    try { if (st.sources) stop(); else await start(); } finally { st.busy = false; }
+    play.textContent = st.sources ? '■ stop' : '▶ play';
+  }
+  stop_sound = () => { st.gone = true; stop(); };
+  play.onclick = toggle;
+  const flip = el('button', 'ctl', 'A/B flip');
+  flip.title = 'left and right switch at the same instant';
+  flip.onclick = () => hear(st.side ^ 1);
+  controls.append(play);
+  if (two) controls.append(flip);
+  hear(0);
+  return { toggle, flip: two ? flip.onclick : () => {} };
+}
 
 // one step per left | right pair
 const steps = [];
@@ -39,6 +113,7 @@ let current = 0, timer = null;
 
 function show(si) {
   clearTimeout(timer);
+  stop_sound();
   current = si;
   history.replaceState(null, '', '#' + (si + 1));
   const { q, tabs: qtabs, sub } = steps[si];
@@ -61,6 +136,18 @@ function show(si) {
   const stage = el('div', 'stage');
   const controls = el('div', 'controls');
   main.append(stage, controls);
+  if (qtabs[0].panes[0].audio) {
+    const a = listen(qtabs[0].panes, stage, controls);
+    const flips = qtabs[0].panes.length === 2;
+    const { prev, next } = navigation(si, main, (flips ? `answer in chat: "${si + 1} left" or ` +
+      `"${si + 1} right" · f flip · ` : 'listen · ') + 'space play / stop · n / p step');
+    document.onkeydown = (e) => {
+      if (e.key === ' ') { e.preventDefault(); a.toggle(); }
+      else if (e.key === 'f') a.flip();
+      else step_keys(e, prev, next);
+    };
+    return;
+  }
 
   const n = q.frames ?? 5;
   let panes = [], cell = q.cell ?? 48;
@@ -152,16 +239,8 @@ function show(si) {
   if (n > 1) controls.append(play, speed, frames);
   if (qtabs[0].panes.length === 2) controls.append(flip);
 
-  const nav = el('div', 'nav');
-  const prev = el('button', 'ctl', '← previous');
-  prev.disabled = si === 0;
-  prev.onclick = () => show(si - 1);
-  const next = el('button', 'ctl', 'next →');
-  next.disabled = si + 1 === steps.length;
-  next.onclick = () => show(si + 1);
-  nav.append(prev, el('span', 'hint', `answer in chat: "${si + 1} left" or ` +
-    `"${si + 1} right" · space play · ← → frame · f flip · n / p step`), next);
-  main.append(nav);
+  const { prev, next } = navigation(si, main, `answer in chat: "${si + 1} left" or ` +
+    `"${si + 1} right" · space play · ← → frame · f flip · n / p step`);
 
   document.onkeydown = (e) => {
     if (e.key === ' ') { e.preventDefault(); toggle_play(); }
@@ -169,10 +248,27 @@ function show(si) {
       st.frame = (st.frame + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
       st.play = false; play.textContent = '▶ play'; draw(); tick();
     } else if (e.key === 'f' && qtabs[0].panes.length === 2) flip.onclick();
-    else if (e.key === 'n' && !next.disabled) next.onclick();
-    else if (e.key === 'p' && !prev.disabled) prev.onclick();
+    else step_keys(e, prev, next);
   };
   build().then(tick);
+}
+
+function navigation(si, main, hint) {
+  const nav = el('div', 'nav');
+  const prev = el('button', 'ctl', '← previous');
+  prev.disabled = si === 0;
+  prev.onclick = () => show(si - 1);
+  const next = el('button', 'ctl', 'next →');
+  next.disabled = si + 1 === steps.length;
+  next.onclick = () => show(si + 1);
+  nav.append(prev, el('span', 'hint', hint), next);
+  main.append(nav);
+  return { prev, next };
+}
+
+function step_keys(e, prev, next) {
+  if (e.key === 'n' && !next.disabled) next.onclick();
+  else if (e.key === 'p' && !prev.disabled) prev.onclick();
 }
 
 function dots() {

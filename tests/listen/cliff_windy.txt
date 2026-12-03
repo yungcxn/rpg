@@ -1,0 +1,6 @@
+# under the cliff at noon in a windy spell, 30 s: the air and the cliff wind at their
+# strongest
+clock 12
+weather windy
+tp 42 47
+step 1800

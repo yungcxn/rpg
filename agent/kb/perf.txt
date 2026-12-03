@@ -78,16 +78,29 @@ edges, lock samples one). 1280x720 normal scene: 0.05-0.12 ms.
 2026-12-03 constraints audit (Explore agent, code read only, formats checked at
 Resources.zig:14-15; byte figures computed, not measured; gpu_ms gains unmeasured: plain
 loads stay at low clocks, a showing load is a stress run that needs the user's OK):
-- gbuf rgba16 (64 bit / px, 38 used: surface 14, offset 8+8, lift 7, coverage 1 =
-  index != 0): pack to rg16 (surface | lift + 4+4 offset, blend kept) or r32ui (5+5
-  offset, needs discard in zig spir-v); half memory and march taps; risk: offset 1/16 of
-  an art px may seam moving sprites at scale 8 (motion.txt shows it)
-- light pass sums float rgb per light but uses only luma (2 bit ramp step) and a warm
-  ratio; warm_strength loops the lights twice; Light 32 bytes with 12 padding: per light
-  luma from the cpu, a warm flag, one loop, a 16 byte Light; expected pixel exact
-- shadow map rgba16 (820x308, 2.02 MB), only r, g written: rg16, shaders unchanged
-  (check blendable target support at init); the r8 line above is stale
+- done (lane audit, the three lines below): gbuf rgba16 to rg16, light pass on luma with
+  a 16 byte light, shadow map rg16
 - material 16 bit / px (normal 5, height 2, elevation 7 read only for map cells): 8 bit
   with elevation apart, or index + normal + height in one 16 bit texel (one fetch)
 - sfx i16 32 khz (~1.7 MB cached pcm): brr style 4 bit adpcm ~0.48 MB, lossy, the user's
   ear decides; mixer f32 echo ring 32 KB -> i16, q15 filters (clicks test guards)
+2026-12-03 light pass on luma (lane audit; gpu_ms from ctl probe, plain loads, noise):
+- PackedLight 16 bytes (x, y, luma f32, Shape: radius 1/32 px u15, height 1/64 px u16,
+  warm = red over blue), the frame's Light stays 32 bytes (captures); ambient and sun push
+  words are luma f32; one light loop sums level and warm. lights ubo 1040 -> 528 bytes a
+  frame slot (2 slots); golden.txt 24 images pixel exact; light_fx 0.116-0.142 -> 0.083-0.112
+  ms, day_fx unchanged within noise (0.11-0.26 before and after)
+2026-12-03 shadow map rg16 unorm (lane audit): 820x308 x 8 -> 4 bytes, 2.02 -> 1.01 MB;
+  Resources.require_targets checks blend + sampled features for both targets at init
+  (ErrorFormatNotSupported with a log line); shaders unchanged, goldens pixel exact
+2026-12-03 gbuf rg16 unorm (lane audit): r surface 14 + back 2 bits, g lift 7 + offset 4+4
+  (1/16 art px, floored); 8 -> 4 bytes a pixel: 1280x720 7.37 -> 3.69 MB, 1920x1080 16.6
+  -> 8.3 MB, 2560x1440 29.5 -> 14.7 MB; the light pass reads half the bytes per tap (1 +
+  up to 12 march taps per light). coverage is index != 0 (blend alpha from the shader, the
+  target has none). seams: the plain 4+4 offset seamed (headless shots at scale 6 and 8, 14
+  frames: 4 frames with 12-16 lone screen px, one row or column of an art pixel lit as its
+  neighbour); back bits (the scene pass computes the light pass's cell and flags the off by
+  one) leaves 0 lone px and also removes seams the old rgba16 gbuf had at scale 6 (302 lone
+  px in one frame: float noise between the passes at art pixel edges); goldens: 6 px in
+  wolf_claws / wolf_pounce_down now lit by their own art pixel (the old gbuf used the
+  neighbour's); gpu_ms light_fx 0.088-0.115, day_fx 0.09-0.22 (noise)

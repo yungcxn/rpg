@@ -1,0 +1,5 @@
+# by the forest at noon, 30 s: leaves, birds, the woodpecker, the close damped forest room
+clock 12
+weather clear
+tp 6 20
+step 1800

@@ -1,0 +1,5 @@
+# under the cliff at noon, 30 s: the wind at the cliff, the slap echo off its faces
+clock 12
+weather clear
+tp 42 47
+step 1800

@@ -150,5 +150,6 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     if (is_map) lift = elevation;
     if (!is_map and !flat) lift = sprite.lift(ny, quad);
     const bits = surface_bits(near, quad) | gbuf.put("ground", @intFromBool(is_map or flat));
-    gbuf_out.* = gbuf.encode(bits, base, lift, coverage);
+    const n: @Vector(2, f32) = .{ @floatFromInt(nx), @floatFromInt(ny) };
+    gbuf_out.* = gbuf.encode(bits, base, n, lift, coverage, std.spirv.frag_coord);
 }

@@ -11,8 +11,21 @@ const Renderer = @import("../../Renderer.zig");
 const req_vksuc = util.req_vksuc;
 const ZVkError = util.ZVkError;
 
-pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
-pub const shadow_format = c.VK_FORMAT_R16G16B16A16_UNORM;
+pub const gbuf_format = c.VK_FORMAT_R16G16_UNORM;
+pub const shadow_format = c.VK_FORMAT_R16G16_UNORM;
+
+// both targets are blended into and sampled; vulkan does not promise that for every format
+fn require_targets(phys: c.VkPhysicalDevice) ZVkError!void {
+    const needs = c.VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BLEND_BIT |
+        c.VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT;
+    for ([_]c.VkFormat{ gbuf_format, shadow_format }) |format| {
+        var props: c.VkFormatProperties = undefined;
+        c.vkGetPhysicalDeviceFormatProperties(phys, format, &props);
+        if (props.optimalTilingFeatures & needs == needs) continue;
+        std.log.err("the gpu cannot blend into format {d} (render target)", .{format});
+        return error.ErrorFormatNotSupported;
+    }
+}
 
 const sampled = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
 const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
@@ -66,6 +79,7 @@ pub fn init(
     map: Renderer.Image,
     extent: c.VkExtent2D,
 ) ZVkError!@This() {
+    try require_targets(phys);
     const sheet_img = try static_image(device, phys, c.VK_FORMAT_R32_UINT, sheet);
     errdefer sheet_img.deinit(device);
     const mat_img = try static_image(device, phys, c.VK_FORMAT_R32_UINT, material);

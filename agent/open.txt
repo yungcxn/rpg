@@ -22,10 +22,15 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
   because a creature's telegraphs and hit reactions follow the combat it is built for
 - m4 ambience realism (big goal, the user 2026-12-03): ambient sound; much more realistic
   ambient particles; small motes, wind, falling leaves and the like (log 2026-12-02-38);
-  lane ambient builds the particles; sound plan kb/ambience-plan.txt, lane listen builds
-  its step 1 (a listen tool, no sound change); steps 2-5 decided (kb/design.txt
-  2026-12-03: chip synth, calm with gusts, real birds), start after lane audit merges
-  (it owns src/engine)
+  lane ambient builds the particles; sound plan kb/ambience-plan.txt, step 1 done (zig
+  build listen, clips on ~/Documents/rpg-review/2026-12-03-listen, kb/audio.txt); steps
+  2-5 decided (kb/design.txt 2026-12-03: chip synth, calm with gusts, real birds); the
+  user liked the clips and wants more realism, variety and a creepier natural night: lane
+  sound builds steps 3 (crickets), 4 and 4b now; step 2 (one wind) and the rustle wait on
+  lane ambient's air.zig, step 5 after
+- m5 ui overhaul (the user 2026-12-03, kb/design.txt): a much better, advanced ui with
+  animations and a better, smaller font; lane ui makes concepts for a review page (font,
+  menu frames, motion, bars, dialogue); the build follows the user's picks
 
 the rest:
 - lean: no current target (2026-12-02 review): sheet packing and catalog checks are
@@ -36,8 +41,9 @@ the rest:
   ai sound listen test is answered by the m4 pick (live chip synth, no ai textures)
 - 16 colors final (the user 2026-12-03, kb/design.txt): palette 32, its modes and the
   reshade reverted (log 2026-12-02-41); finish the art in the user's 16
-- constraints audit (the user 2026-12-03: go, kb/perf.txt): lane audit does light pass on
-  luma, shadow map rg16, gbuf 32 bit; sfx adpcm and an integer mixer wait on the ear
+- constraints audit (kb/perf.txt 2026-12-03): light luma, shadow rg16, gbuf rg16 done
+  (lane audit); next material 8 bit; sfx adpcm and an integer mixer wait on the user's
+  ear; gains need a measure load: ask before any stress run
 - particles (taste 2026-12-02 yes, log 2026-12-02-37): weak spots left: path dust in tree
   shade reads pink, no particle sounds yet. Ambient redo (log 2026-12-02-38) waits on the review
   ~/Documents/rpg-review/2026-12-02-ambient; embers stay small on the lantern's dithered halo

@@ -1,0 +1,5 @@
+# at the pond at noon, 30 s: the water bed and lapping, birds
+clock 12
+weather clear
+tp 48 14
+step 1800

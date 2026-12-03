@@ -22,3 +22,19 @@ alsa plugin), 2026-11-28.
   walk/roll/bag/pickup).
 - The game logs audio: on, alsa default, 22050 hz stereo, or why sound is off.
 - Recording check in stereo: --channels=2 on parec.
+
+listening to the ambience offline (2026-12-03)
+- zig build listen (tests/listen.zig): runs tests/listen/*.txt (the player still 30 s at
+  a place, hour and weather) through runner.run_into, which hands the mix to a writer;
+  each becomes ~/Documents/rpg-review/listen/<name>.wav (s16 stereo 32000 hz, the 44 byte
+  canonical header) plus a line in lufs.txt there: lufs (meter.Loudness), peak, clicks,
+  "moved" when the player did not stand still. 10 clips in 1.5 s cpu (debug). main is
+  not compiled by zig build test (a second sim compile, 7 s, 2 gb); its wav header test is.
+- 30 s, 2026-12-03 (an hour is 15 s, so a clip spans 2 game hours): noon field -29.7,
+  forest -29.7, pond -29.9, cliff -29.6, relics -29.1; dawn field (4:30) -31.5, dusk pond
+  (18:30) -31.1, night forest (23) -29.3, rain field -23.0, windy cliff -28.7 lufs. No
+  clicks; 5 clips peak at the same -12.8 db. The 6 s tour reads the field 2.6 lu lower
+  (kb/testing.txt), likely as 30 s hold more calls (not checked).
+- zig build loud -- <file.raw> <rate> <channels>: rms, peak, silence, lufs, clicks per
+  line; raw only: tail -c +45 <name>.wav > <name>.raw first.
+- firefox decodes the 32000 hz wav to its context rate (48000), peak unchanged.
