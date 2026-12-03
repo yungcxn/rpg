@@ -1,0 +1,41 @@
+# poise (src/game/robots.zig): a light hit chips a grazer's bar, the second breaks it, the
+# broken robot stands open like a parried one and the riposte takes it down; no parry here
+pause
+clock 12
+weather clear
+# right of the first robot, facing it: it spots the player and stands alert
+tp 21 23
+tap left
+step 1
+tap attack
+step 1
+expect move=light1
+# light1 lands (a chip: the world holds, the robot goes on), light2 breaks the bar
+step 11
+tap attack
+step 5
+expect move=light2
+step 20
+# a light press into the open robot is the riposte: untouchable, free
+tap attack
+step 1
+expect move=riposte stamina<61
+step 60
+expect mode=idle hp=6
+# the greatsword's light breaks a whole bar at once: riposte the second robot (far away
+# first, so it waits at home)
+tap swap
+step 1
+expect weapon=great
+tp 60 30
+step 2
+tp 27 32
+tap left
+step 1
+tap attack
+step 30
+tap attack
+step 1
+expect move=riposte
+step 80
+expect mode=idle hp=6

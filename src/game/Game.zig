@@ -25,9 +25,10 @@ pub const max_health = 6;
 pub const hurt_ticks = 60;
 const knock_speed = 3.0;
 const apple_heals = 2;
-// a landed hit: world stop and view shake ticks for 1 hp of damage, each more hp adds
-// `stop_per_hp` and `shake_per_hp`; a robot going down adds `down_stop`. hits of
-// `impact_damage` or more, a robot going down and a parry flash an impact frame
+// a landed hit: world stop and view shake ticks for 1 hp it takes, each more hp adds
+// `stop_per_hp` and `shake_per_hp`; a robot going down or its poise bar breaking adds
+// `down_stop`. hits of `impact_damage` or more, a robot going down or broken and a parry
+// flash an impact frame
 const hit_stop_ticks = 3;
 const stop_per_hp = 1;
 const shake_per_hp = 2;
@@ -494,13 +495,13 @@ fn strike(self: *Game, box: [4]f32) void {
         if (!overlap(box, self.robots.body_of(i))) continue;
         self.swing_robots |= bit;
         const damage = s.damage + combat.classes.get(self.player.fighter()).robot_bonus;
-        self.hit_robot(i, damage, self.ear(), switch (self.player.fighter()) {
+        const sound: sfx.Sfx = switch (self.player.fighter()) {
             .rusty => .clank,
             .great => .clank_heavy,
             .saber => .sizzle_hit,
             .claws => .rake,
-        });
-        self.gain_mana(@floatFromInt(damage));
+        };
+        self.gain_mana(@floatFromInt(self.hit_robot(i, damage, s.poise, self.ear(), sound)));
     }
     for (self.world.obj_pos, 0..) |p, i| {
         if (self.gone.isSet(i) or !overlap(box, .{ p[0] + 2, p[1] + 2, 12, 12 })) continue;
@@ -533,34 +534,39 @@ fn hit_dummy(self: *Game, side: i8, damage: u8) void {
     self.pan.set(.thwack, sfx.pan_of(d[0] + 8 - self.ear()[0]));
 }
 
-// robot i takes `damage` from a hit coming from `from`: sparks and oil, `sound` (by what
-// hit it); going down it bursts into scrap with its power down
-fn hit_robot(self: *Game, i: usize, damage: u8, from: [2]f32, sound: sfx.Sfx) void {
+// robot i takes `damage` hp and `poise` from a hit coming from `from`: sparks and oil by
+// the hp it takes, `sound` (by what hit it); going down it bursts into scrap with its power
+// down. returns the hp it took
+fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sound: sfx.Sfx) u8 {
     const m = self.robots.middle(i);
-    const down = self.robots.hit(i, from, damage);
-    self.impact_by(damage, down);
+    const taken = @min(damage, self.robots.hp[i]);
+    const hit = self.robots.hit(i, from, damage, poise);
+    const down = hit == .down;
+    self.impact_by(taken, down or hit == .broke);
     const foot = m[1] + robot_feet_dy;
-    self.spark_off(m, foot, from, 5 + damage);
-    self.fling(.oil, m, foot, from, 2 + @as(usize, damage));
+    self.spark_off(m, foot, from, 5 + taken);
+    self.fling(.oil, m, foot, from, 2 + @as(usize, taken));
     const snd: sfx.Sfx = if (down) .robot_down else sound;
     self.sounds.insert(snd);
     self.pan.set(snd, sfx.pan_of(m[0] - self.ear()[0]));
-    if (!down) return;
+    if (!down) return taken;
     self.shed(.scrap, m, foot, 8, 1.4);
     self.shed(.oil, m, foot, 4, 1.1);
     self.parts.burst(.spark, .{ m[0], foot + 1 }, foot - m[1], 10, 1.4, 1.6);
     self.sounds.insert(.scrap);
     self.pan.set(.scrap, sfx.pan_of(m[0] - self.ear()[0]));
     if (i % 2 == 0) self.drop(.{ m[0] - 8, m[1] - 8 }, .soda);
+    return taken;
 }
 
-// the world holds and the view shakes by how hard the hit was; big hits flash
-fn impact_by(self: *Game, damage: u8, down: bool) void {
+// the world holds and the view shakes by how hard the hit was; big hits and a robot going
+// down or broken (`felled`) flash
+fn impact_by(self: *Game, damage: u8, felled: bool) void {
     const more = damage -| 1;
-    const extra: u8 = if (down) down_stop else 0;
+    const extra: u8 = if (felled) down_stop else 0;
     self.hit_stop = hit_stop_ticks + more * stop_per_hp + extra;
     self.shake = shake_ticks + more * shake_per_hp;
-    if (down or damage >= impact_damage) self.impact = impact_ticks;
+    if (felled or damage >= impact_damage) self.impact = impact_ticks;
 }
 
 // object i is hit: a bush is cut, a pot breaks, a rock rings (it stays: false)
@@ -631,7 +637,7 @@ fn cast(self: *Game, c: combat.Cast) void {
             }
             for (0..self.robots.n) |i| {
                 if (self.robots.alive(i) and near(self.robots.middle(i), mid)) {
-                    self.hit_robot(i, s.damage, mid, .clank);
+                    _ = self.hit_robot(i, s.damage, s.poise, mid, .clank);
                 }
             }
             for (self.world.obj_pos, 0..) |p, i| {
@@ -639,7 +645,7 @@ fn cast(self: *Game, c: combat.Cast) void {
                 _ = self.hit_object(i);
             }
         },
-        // the howl: robots around stagger back, it costs wolf time
+        // the howl: robots around lose poise (a grazer's bar breaks), it costs wolf time
         .howl => {
             self.nova_at = mid;
             self.nova_age = 0;
@@ -653,7 +659,7 @@ fn cast(self: *Game, c: combat.Cast) void {
                 const dx = m[0] - mid[0];
                 const dy = m[1] - mid[1];
                 if (!self.robots.alive(i) or dx * dx + dy * dy >= r2) continue;
-                _ = self.robots.hit(i, mid, 0);
+                _ = self.robots.hit(i, mid, 0, s.poise);
             }
         },
     }
@@ -702,7 +708,7 @@ fn bolt_target(self: *Game, i: usize, box: [4]f32, back: [2]f32) bool {
     }
     for (0..self.robots.n) |r| {
         if (!self.robots.alive(r) or !overlap(box, self.robots.body_of(r))) continue;
-        self.hit_robot(r, self.bolts.damage[i], back, .bolt_hit);
+        _ = self.hit_robot(r, self.bolts.damage[i], combat.bolt_poise, back, .bolt_hit);
         return true;
     }
     for (self.world.obj_pos, 0..) |p, o| {
@@ -1100,7 +1106,7 @@ fn pressed(self: *const Game, actions: input.Actions) combat.Press {
     return .none;
 }
 
-// a parried robot standing where a riposte would reach
+// an open robot (parried, or its bar broken) standing where a riposte would reach
 fn riposte_target(self: *const Game) ?usize {
     const box = self.player.reach_box(combat.spec(self.player.fighter(), .riposte));
     for (0..self.robots.n) |i| {
@@ -1741,6 +1747,36 @@ test "four sword hits put a robot down with a clank each and a power down" {
     try t.expect(!g.robots.alive(0));
 }
 
+test "two light hits break a grazer's bar: it stands open, the riposte puts it down" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    _ = robot_target(&g, 26);
+    g.mana = 0;
+    g.step(press(.attack));
+    for (0..light1.chain_from) |_| g.step(.empty);
+    // chipped: it stands on in its recovery, the bar resting
+    try t.expect(g.robots.state[0] == .recover and g.robots.poise_rest[0] > 0);
+    try t.expectEqual(robots_mod.max_poise - 1, g.robots.poise[0]);
+    g.step(press(.attack));
+    var flashed = false;
+    for (0..30) |_| {
+        g.step(.empty);
+        flashed = flashed or g.impact > 0;
+    }
+    try t.expect(flashed and g.robots.open(0));
+    try t.expectEqual(@as(u8, robots_mod.max_hp - 2), g.robots.hp[0]);
+    g.step(press(.attack));
+    try t.expectEqual(Player.Move.riposte, g.player.move);
+    var downs: u32 = 0;
+    for (0..combat.spec(.rusty, .riposte).total() + 10) |_| {
+        g.step(.empty);
+        downs += @intFromBool(g.sounds.contains(.robot_down));
+    }
+    try t.expect(downs == 1 and !g.robots.alive(0));
+    // mana by the hp each hit took: 1, 1, then the 2 left (not the riposte's 6)
+    try t.expectEqual(@as(f32, robots_mod.max_hp) * combat.mana_per_damage, g.mana);
+}
+
 // steps until robot 0 lunges, with the player standing just right of it facing it
 fn until_lunge(g: *Game) void {
     const h = g.world.robot_homes[0];
@@ -1887,10 +1923,10 @@ test "juice: harder hits hold longer and flash; a robot going down bursts into s
     var g = Game.init(&world_mod.overworld);
     _ = robot_target(&g, 20);
     g.robots.hp[0] = 100;
-    g.hit_robot(0, 1, .{ 0, 0 }, .clank);
+    _ = g.hit_robot(0, 1, 0, .{ 0, 0 }, .clank);
     const light_stop = g.hit_stop;
     try t.expect(g.impact == 0 and g.sounds.contains(.clank));
-    g.hit_robot(0, 3, .{ 0, 0 }, .clank_heavy);
+    _ = g.hit_robot(0, 3, 0, .{ 0, 0 }, .clank_heavy);
     try t.expect(g.hit_stop > light_stop and g.impact == impact_ticks);
     try t.expect(g.sounds.contains(.clank_heavy));
     var oil: usize = 0;
@@ -1898,7 +1934,7 @@ test "juice: harder hits hold longer and flash; a robot going down bursts into s
     try t.expect(oil > 0);
     g.robots.hp[0] = 1;
     g.impact = 0;
-    g.hit_robot(0, 1, .{ 0, 0 }, .clank);
+    _ = g.hit_robot(0, 1, 0, .{ 0, 0 }, .clank);
     try t.expect(!g.robots.alive(0) and g.impact == impact_ticks);
     try t.expect(g.sounds.contains(.robot_down) and g.sounds.contains(.scrap));
     var scrap: usize = 0;
@@ -1981,16 +2017,18 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     try t.expect(g.wolf_time > low);
 }
 
-test "the howl staggers robots around and costs wolf time; claws rake" {
+test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     const t = std.testing;
     var g = Game.init(&world_mod.overworld);
     _ = robot_target(&g, 30);
     g.robots.state[0] = .chase;
     g.player.form = .wolf;
     g.player.weapon = .saber;
+    g.player.mode = .attack;
+    g.player.move = .howl;
     const before = g.wolf_time;
     g.cast(.howl);
-    try t.expectEqual(robots_mod.State.stagger, g.robots.state[0]);
+    try t.expect(g.robots.open(0));
     try t.expectEqual(@as(u8, robots_mod.max_hp), g.robots.hp[0]);
     try t.expect(g.wolf_time < before and g.sounds.contains(.howl) and g.nova_howl);
     // claws take the wolf's damage (no saber bonus) with a rake

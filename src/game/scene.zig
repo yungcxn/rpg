@@ -11,12 +11,14 @@ const input = @import("input.zig");
 const combat = @import("combat.zig");
 const particles = @import("particles.zig");
 const ambience = @import("ambience.zig");
+const robots_mod = @import("robots.zig");
+const palette = @import("palette");
 const Dir = art.Dir;
 
 const tile_px = art.tile_px;
 const hearts = 3;
 const hud_margin = 4;
-const max_dynamic = 192 + particles.max;
+const max_dynamic = 192 + particles.max + robots_mod.max * poise_bar_w;
 // a carried pot or rock sits this far above the player's sprite top
 const carry_dy = 11;
 const max_fireflies = 8;
@@ -37,6 +39,28 @@ const robot_walk_ticks = 8;
 const dummy_back_from = 11;
 const dummy_still_from = 4;
 const robot_shiver_ticks = 3;
+// a chipped robot's poise: a 1 px bar this wide, this far over the robot's highest art px,
+// its fill dimming down the ramp (sand, orange, rust) over the last ticks before the bar is
+// whole
+const poise_bar_w = 10;
+const poise_bar_dy = 2;
+const poise_fade_ticks = 16;
+// the highest art px over the body tile in any frame of a robot on its feet (the lunge's leap
+// passes under the bar), from its cell top: the bar stays put while the body bobs
+const robot_top: f32 = blk: {
+    @setEvalBranchQuota(100_000);
+    const r = art.robot;
+    const frames = r.walk ++ [_]u32{ r.alert, r.windup[0], r.windup[1], r.recover, r.stagger };
+    var top: usize = tile_px;
+    for (frames) |f| {
+        const c: art.Cell = @bitCast(f);
+        const left = (@as(usize, c.tx) + (r.w - 1) / 2) * tile_px;
+        for (0..tile_px) |y| for (0..tile_px) |x| {
+            if (art.pixel(left + x, @as(usize, c.ty) * tile_px + y) != 0) top = @min(top, y);
+        };
+    }
+    break :blk top;
+};
 // rain: drop tiles at full rain (two streaks each), splash cells on the ground (px) and the
 // share of them splashing at full rain, px per tick a streak falls (sideways a third of
 // that, like the streaks lean)
@@ -179,6 +203,27 @@ fn robot_sprite(game: *const Game, i: usize) art.Sprite {
     c.flip = left;
     const w = art.robot.w;
     return art.sprite(p[0] - (w - 1) * tile_px / 2, p[1], @bitCast(c), w, 1);
+}
+
+// over a chipped robot: the poise left in its color, the rest ink, a dot sprite per px
+// (particle shapes), sorted just in front of the robot
+fn poise_bar(dyn: *Dynamic, r: *const robots_mod.Robots, i: usize, key: f32) void {
+    const rest = r.poise_rest[i];
+    if (rest == 0 or !r.alive(i)) return;
+    const fill = poise_bar_w * @as(u32, r.poise[i]) / robots_mod.max_poise;
+    const half = poise_fade_ticks / 2;
+    const c: palette.Color = if (rest > poise_fade_ticks)
+        .sand
+    else if (rest > half) .orange else .rust;
+    const p = r.pos[i];
+    const left = p[0] + (tile_px - poise_bar_w) / 2 - particles.origin[0];
+    const top = p[1] + robot_top - poise_bar_dy - particles.origin[1];
+    for (0..poise_bar_w) |x| {
+        const lit = x < fill;
+        const cell = particles.shape_cell(.dot, if (lit) c else .ink, lit);
+        const at = left + @as(f32, @floatFromInt(x));
+        dyn.add_keyed(art.flat(art.sprite(at, top, cell, 1, 1)), key + 0.1);
+    }
 }
 
 // a small shake of the view after a hit: one art px, side to side, fading
@@ -409,7 +454,9 @@ pub fn sprites(
     }
     for (0..game.robots.n) |i| {
         const sp = robot_sprite(game, i);
-        if (casts_in(sp, cam, view)) dyn.add(sp);
+        if (!casts_in(sp, cam, view)) continue;
+        dyn.add(sp);
+        poise_bar(&dyn, &game.robots, i, world_mod.bottom(sp));
     }
     const parts = &game.parts;
     for (0..parts.n) |i| {
@@ -1140,4 +1187,37 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
         drawn += 1;
     }
     try std.testing.expect(drawn > 0);
+}
+
+// dots of color `c` on the poise bar's `row` (world px)
+fn bar_dots(list: []const art.Sprite, row: f32, c: palette.Color) usize {
+    var n: usize = 0;
+    for (list) |s| {
+        const dot = s.cell == particles.shape_cell(.dot, c, c != .ink);
+        n += @intFromBool(dot and s.y + particles.origin[1] == row);
+    }
+    return n;
+}
+
+test "a chipped robot shows its poise bar over it, dimming at the end, gone when whole" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.robots.n = 1;
+    const p = g.robots.pos[0];
+    const view = [2]f32{ 320, 180 };
+    const cam = [2]f32{ p[0] - view[0] / 2, p[1] - view[1] / 2 };
+    var buf: [2048]art.Sprite = undefined;
+    const row = p[1] + robot_top - poise_bar_dy;
+    try t.expectEqual(0, bar_dots(sprites(&buf, &g, cam, view, &.{}, .{}), row, .ink));
+    _ = g.robots.hit(0, .{ p[0] - 20, p[1] }, 0, 1);
+    const fill = poise_bar_w * (robots_mod.max_poise - 1) / robots_mod.max_poise;
+    var list = sprites(&buf, &g, cam, view, &.{}, .{});
+    try t.expectEqual(fill, bar_dots(list, row, .sand));
+    try t.expectEqual(poise_bar_w - fill, bar_dots(list, row, .ink));
+    g.robots.poise_rest[0] = poise_fade_ticks / 2;
+    list = sprites(&buf, &g, cam, view, &.{}, .{});
+    try t.expectEqual(fill, bar_dots(list, row, .rust));
+    g.robots.poise_rest[0] = 0;
+    g.robots.poise[0] = robots_mod.max_poise;
+    try t.expectEqual(0, bar_dots(sprites(&buf, &g, cam, view, &.{}, .{}), row, .ink));
 }

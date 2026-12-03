@@ -138,7 +138,7 @@ pub const Input = struct {
     wade: bool = false,
     // the stamina bar is empty: nothing that costs it starts
     tired: bool = false,
-    // a parried robot stands in reach in front: a light attack is a riposte
+    // an open robot (parried, or its bar broken) stands in reach: a light attack ripostes
     riposte_ok: bool = false,
     // mana on the bar: spells cost it
     mana: f32 = 0,
@@ -267,7 +267,7 @@ fn attack_tick(self: *Player, in: Input, solid: *const Solid) bool {
     if (self.move == .charge) return self.charging(in);
     const s = self.spec();
     // a light attack still held when its wind up ends turns into the charge
-    if (is_light(self.move) and self.hold and self.mode_ticks == s.windup) {
+    if (combat.is_light(self.move) and self.hold and self.mode_ticks == s.windup) {
         self.charge_from = self.move;
         self.move = .charge;
         return true;
@@ -279,7 +279,7 @@ fn attack_tick(self: *Player, in: Input, solid: *const Solid) bool {
     const t = self.mode_ticks;
     const next: ?Move = switch (self.buffered) {
         .light => if (t >= s.chain_from) s.chain else null,
-        .heavy => if (t >= s.chain_from) .heavy else null,
+        .heavy => if (t >= s.chain_from) s.chain_heavy else null,
         .spell => if (t >= s.chain_from) s.spell else null,
         .roll, .parry => if (t >= s.cancel_from) self.pick(in) else null,
         .none => null,
@@ -397,10 +397,6 @@ fn begin(self: *Player, in: Input, m: ?Move, solid: *const Solid) bool {
     self.started = c;
     self.spend = cost;
     return true;
-}
-
-fn is_light(m: Move) bool {
-    return m == .light1 or m == .light2 or m == .light3;
 }
 
 pub fn spec(self: *const Player) combat.Spec {
@@ -884,6 +880,32 @@ test "light chain: a press late in a swing starts the next hit, the third starts
         while (p.mode_ticks < s.chain_from) p.update(.{}, &overworld.solid);
         p.update(.{ .press = .light }, &overworld.solid);
         try t.expectEqual(want, p.move);
+    }
+}
+
+// presses `press` once the move's chain window opens and returns the move it started
+fn chain_press(p: *Player, press: Press) Move {
+    while (p.mode_ticks < p.spec().chain_from) p.update(.{}, &overworld.solid);
+    p.update(.{ .press = press }, &overworld.solid);
+    return p.move;
+}
+
+test "each class chains its own number of lights, then starts over; heavy into heavy" {
+    const t = std.testing;
+    for (std.enums.values(Weapon)[0..combat.weapons]) |w| {
+        var p = Player.init(overworld.spawn);
+        p.weapon = w;
+        p.update(.{ .press = .light }, &overworld.solid);
+        var n: u8 = 1;
+        while (p.move != combat.last_light(w)) : (n += 1) {
+            try t.expectEqual(combat.lights[n], chain_press(&p, .light));
+        }
+        try t.expectEqual(combat.classes.get(w).lights, n);
+        try t.expectEqual(Move.light1, chain_press(&p, .light));
+        try t.expectEqual(Move.heavy, chain_press(&p, .heavy));
+        try t.expectEqual(Move.heavy2, chain_press(&p, .heavy));
+        try t.expectEqual(Move.heavy, chain_press(&p, .heavy));
+        try t.expectEqual(Move.light1, chain_press(&p, .light));
     }
 }
 

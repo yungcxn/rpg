@@ -1,0 +1,31 @@
+done:
+- agent/blender/cyborg.py: loads player.py (rig, parts, pose) unchanged, swaps the right
+  arm for a machine arm (box pauldron with an ink rim and rivet, ink upper arm and elbow,
+  box forearm with a cuff and two ink rivets, a box gauntlet fist with an ink knuckle
+  plate), cuts the cape short with hanging strips; CYBORG=a|b|c: a big arm (1.8) and a
+  tattered hem, b huge (2.2) with the cape torn off the arm side and the visor on the
+  other eye, c lean piston arm (1.5) and a shredded short cape. CELL 32x48, GROUND 16,46
+  (the player's feet line). Shots: cyborg_idle_down / up (hanging arm), cyborg_idle_right
+  (idle_side: the arm a little back), cyborg_jab_right (cocked, hit); marks neck, fist.
+- agent/art/cyborg/head_{down,right,up}.txt (+ _b for concept b): the player's drawn heads
+  with a visor: sand brow plate, ink housing, one px snow lens (taste: one px eyes).
+- agent/tools/raster.zig: material "plate" (wine rust orange sand, base 0.45) and inked
+  pairs plate against cape, skin, tunic, trousers; nothing else changes (names resolve by
+  lookup, the new entry sits after joint).
+- review page ~/Documents/rpg-review/2026-12-03-cyborg (not served): one step per
+  candidate, left the player's idle from assets/sheet.png, tabs down, up, right, jab right,
+  idle at 667 ms (40 ticks).
+- grades (px grade 32 48): idle down 100 (all), up 100 (A, C; B 80), right 80, jab 80
+  (pillow: the bright arm sits low right against the upper left light; the round 1 sphere
+  arms graded 90 there but read as flesh).
+- critics (crew, sonnet, 4 passes, order swapped): round 1 (sphere arms) A best in both;
+  round 2 (boxes): A best by summed scores (45, B 41, C 42), one pass picked B; old vs new
+  A split by position (a tie). All passes: below the release bar; the arm does not read as
+  metal at 1x, the visor and the torn cape barely show at 1x. Self critique agrees (3 of 5
+  on reads at 1x, volume, style match).
+why:
+- soft spheres in orange read as flesh, a sack or a belly (both critics, round 1); flat
+  boxes put one ramp step per plane and a hard light edge on top. plate base 0.5 turned the
+  arm gold, 0.4 muddy, 0.45 between.
+- a near arm hanging in front reads as a belly from the side: the side idle hangs it back.
+- the arm is never blue (no metal, shell, joint materials): only wine rust orange sand ink.

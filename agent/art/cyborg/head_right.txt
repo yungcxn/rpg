@@ -1,0 +1,13 @@
+# the cyborg's head facing right: the player's with the visor over the near (right) eye,
+# a one px snow lens in an ink plate, its band back over the ear; anchor 8 11
+.......k.kkk....
+....kkkukwuuk...
+...kwuuwwuwwwk..
+..kuuwuwwuwuuwk.
+..kuwwwuwwwuwk..
+..kwuwwwwwowwk..
+.kwwwoowwooook..
+..kkkkkkksssok..
+...kwwouuokWkk..
+....kwowwwooook.
+.....kkkwwwwwk..

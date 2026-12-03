@@ -269,24 +269,41 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     try std.testing.expect(seen.count() > 100_000 and steps > 100_000_000);
 }
 
-// robots (src/game/robots.zig): the logic state is state, timer, hp; position and aim only
-// move the body. The player stands in one distance band per tick, the game's events follow
-// with its own guards: a hit on a living robot (damage 0 for a howl, up to the most a move
-// deals), parried or landed only on a lunging one.
+// robots (src/game/robots.zig): the logic state is state, timer, hp, poise and its rest;
+// position and aim only move the body. The player stands in one distance band per tick, the
+// game's events follow with its own guards: a hit on a living robot (damage 0 for a howl, up
+// to a whole robot's hp; poise 0 to a whole bar: more takes the same branches), parried or
+// landed only on a lunging one.
 const robots = sim.robots;
 const robot_home = [2]f32{ 40 * 16, 30 * 16 };
 // near (lunge range), between lunge and spot, spotted, past give up, past reset
 const bands = [_]f32{ 10, 50, 100, 200, 400 };
 const RobotEvent = enum { none, hit, parried, landed };
 const robot_busy_max = 400;
+const hit_blows = blk: {
+    var out: [(robots.max_hp + 1) * (robots.max_poise + 1)]Blow = undefined;
+    for (&out, 0..) |*b, k| b.* = .{
+        .damage = k / (robots.max_poise + 1),
+        .poise = k % (robots.max_poise + 1),
+    };
+    break :blk out;
+};
 
-const RobotKey = struct { state: robots.State, timer: u16, hp: u8 };
+const RobotKey = struct { state: robots.State, timer: u16, hp: u8, poise: u8, rest: u8 };
 
 fn robotKey(r: *const robots.Robots) RobotKey {
-    return .{ .state = r.state[0], .timer = r.timer[0], .hp = r.hp[0] };
+    return .{
+        .state = r.state[0],
+        .timer = r.timer[0],
+        .hp = r.hp[0],
+        .poise = r.poise[0],
+        .rest = r.poise_rest[0],
+    };
 }
 
-fn robotStep(r: robots.Robots, band: f32, ev: RobotEvent, damage: u8) robots.Robots {
+const Blow = struct { damage: u8 = 0, poise: u8 = 0 };
+
+fn robotStep(r: robots.Robots, band: f32, ev: RobotEvent, blow: Blow) robots.Robots {
     var n = r;
     n.pos[0] = robot_home;
     const mid = n.middle(0);
@@ -295,7 +312,7 @@ fn robotStep(r: robots.Robots, band: f32, ev: RobotEvent, damage: u8) robots.Rob
     switch (ev) {
         .none => {},
         .hit => if (n.alive(0)) {
-            _ = n.hit(0, .{ mid[0] - 30, mid[1] }, damage);
+            _ = n.hit(0, .{ mid[0] - 30, mid[1] }, blow.damage, blow.poise);
         },
         .parried => if (n.lunging(0)) n.parried(0, target),
         .landed => if (n.lunging(0)) n.landed(0),
@@ -318,6 +335,12 @@ fn robotFail(
 fn checkRobotStep(a: RobotKey, band: f32, ev: RobotEvent, b: RobotKey) Fail!void {
     if (b.hp > robots.max_hp) return robotFail("hp over max", a, band, ev, b);
     if ((b.state == .down) != (b.hp == 0)) return robotFail("down and hp disagree", a, band, ev, b);
+    // a bar is never empty (a break makes it whole), chipped exactly while it rests
+    if (b.poise == 0 or b.poise > robots.max_poise)
+        return robotFail("poise out of its bar", a, band, ev, b);
+    if ((b.poise < robots.max_poise) != (b.rest > 0))
+        return robotFail("a chipped bar without its rest", a, band, ev, b);
+    if (b.rest > robots.poise_rest_ticks) return robotFail("a rest too long", a, band, ev, b);
     if (b.timer > robots.open_ticks)
         return robotFail("a timer past the longest wait", a, band, ev, b);
     // the telegraph: a wind up starts full, a lunge comes only out of a finished wind up
@@ -331,12 +354,14 @@ fn checkRobotStep(a: RobotKey, band: f32, ev: RobotEvent, b: RobotKey) Fail!void
         return robotFail("a lunge not followed by an opening", a, band, ev, b);
 }
 
-// with the player past give up, every robot calms down: patrol, or down for good
+// with the player past give up, every robot calms down (patrol, or down for good) and its
+// bar is whole again
 fn checkRobotCalms(r: robots.Robots) Fail!void {
     var n = r;
     for (0..robot_busy_max) |_| {
-        if (n.state[0] == .patrol or n.state[0] == .down) return;
-        n = robotStep(n, bands[3], .none, 0);
+        const calm = n.state[0] == .patrol or n.state[0] == .down;
+        if (calm and n.poise[0] == robots.max_poise) return;
+        n = robotStep(n, bands[3], .none, .{});
     }
     const what = "never calms with the player away";
     return robotFail(what, robotKey(&r), bands[3], .none, robotKey(&n));
@@ -356,9 +381,9 @@ test "robot logic: every reachable state keeps the telegraph, the opening, and c
         const r = queue.items[head];
         try checkRobotCalms(r);
         for (bands) |band| for (std.enums.values(RobotEvent)) |ev| {
-            const damages: []const u8 = if (ev == .hit) &.{ 0, 1, 2, 3, 4 } else &.{0};
-            for (damages) |d| {
-                const n = robotStep(r, band, ev, d);
+            const blows: []const Blow = if (ev == .hit) &hit_blows else &.{.{}};
+            for (blows) |blow| {
+                const n = robotStep(r, band, ev, blow);
                 try checkRobotStep(robotKey(&r), band, ev, robotKey(&n));
                 const gop = try seen.getOrPut(gpa, robotKey(&n));
                 if (!gop.found_existing) try queue.append(gpa, n);
