@@ -85,4 +85,4 @@ fuzz), ideas, play-test, zig-upgrade.
 
 kb: lean, design (the user's decisions, hard rules), directions, art-plan, art-tools (used and
 outside tools, critique methods, audio tools), art-grading, pixel-craft, 3d-pixel, mocap,
-inspiration, sfx-design, audio, perf, testing, zig-0.17, zig-spirv.
+morphs, inspiration, sfx-design, audio, perf, testing, zig-0.17, zig-spirv.

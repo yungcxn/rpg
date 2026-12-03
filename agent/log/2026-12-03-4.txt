@@ -1,0 +1,16 @@
+done:
+- agent/art/wolf/face_down.txt, face_right.txt: detail stamps (clear pixels keep the 3d
+  head) pasted at a new jaw mark (wolf.py MARKS face = jaw): down pink ear tips, a
+  frowning brow over two px eyes, a short rust muzzle, the nose, two fangs; right a brow
+  over a two px eye, a rust muzzle, the nose, a fang. On idle, lope, claws, dash, hurt
+  (and flash); not the howl (open jaw) nor the pounce. Sheet diff only rows 27-28.
+- two crew critics (order swapped) both picked the new face; their shared fixes applied:
+  the long muzzle stripe read as a mask slit (now short, fur between the eyes), fangs kept
+  under the mouth line. wolf, wolf_claws, wolf_claws_down goldens rewritten.
+- the user: "dont fear parallelizing work through agents": a Plan agent drafts m2
+  (vampire, cyborg) and an Explore agent the constraints audit, both read only.
+why:
+- a stamp, not a whole drawn head like the player's: the 3d head keeps its turn and tilt
+  per frame (the ears, the silhouette), the stamp only adds the features the 32 px raster
+  loses. Rasterizing agent/art/wolf/sheet.txt clears the morph's player frames: always run
+  agent/art/wolf/morph.txt after it (its header says so; missed once here, caught by diff).

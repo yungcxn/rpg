@@ -75,3 +75,19 @@ edges, lock samples one). 1280x720 normal scene: 0.05-0.12 ms.
 - draw: one 16x16 flat quad each through the scene's keyed list (max_dynamic 192 + 160);
   the 16x32 sprite cost (0.85 us gpu each at 1280x720) puts a full pool under 0.1 ms
   (estimate); typical scenes hold 5-40
+2026-12-03 constraints audit (Explore agent, code read only, formats checked at
+Resources.zig:14-15; byte figures computed, not measured; gpu_ms gains unmeasured: plain
+loads stay at low clocks, a showing load is a stress run that needs the user's OK):
+- gbuf rgba16 (64 bit / px, 38 used: surface 14, offset 8+8, lift 7, coverage 1 =
+  index != 0): pack to rg16 (surface | lift + 4+4 offset, blend kept) or r32ui (5+5
+  offset, needs discard in zig spir-v); half memory and march taps; risk: offset 1/16 of
+  an art px may seam moving sprites at scale 8 (motion.txt shows it)
+- light pass sums float rgb per light but uses only luma (2 bit ramp step) and a warm
+  ratio; warm_strength loops the lights twice; Light 32 bytes with 12 padding: per light
+  luma from the cpu, a warm flag, one loop, a 16 byte Light; expected pixel exact
+- shadow map rgba16 (820x308, 2.02 MB), only r, g written: rg16, shaders unchanged
+  (check blendable target support at init); the r8 line above is stale
+- material 16 bit / px (normal 5, height 2, elevation 7 read only for map cells): 8 bit
+  with elevation apart, or index + normal + height in one 16 bit texel (one fetch)
+- sfx i16 32 khz (~1.7 MB cached pcm): brr style 4 bit adpcm ~0.48 MB, lossy, the user's
+  ear decides; mixer f32 echo ring 32 KB -> i16, q15 filters (clicks test guards)

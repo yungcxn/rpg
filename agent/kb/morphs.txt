@@ -1,0 +1,37 @@
+morphs: m2 draft for the vampire and cyborg (Plan agent 2026-12-03, read only, claims spot
+checked against input.zig:43, palette glowing, Player.zig:289, kb/directions.txt:58).
+Numbers are proposals, untuned. Decisions: ask.txt q m2; the picks below are the agent's.
+
+lore: all forms are strains of the pod signal (kb/directions.txt C: the pods change what
+they touch; the wolf is the pod's signal in you): no curse, nothing unholy, no worship.
+
+vampire (pick A, night stalker): tall, slim, high collar, ink / navy coat with a wine
+lining, snow skin, orange or sand eyes (only sand, orange, snow glow); coat tails spread
+like wings in the dash and heavy. Rejected: B feral (too close to the wolf's hunch), C
+wing arms (4 tiles wide).
+- light: talon, talon, rend (wind up 4 4 7, damage 1 1 2, reach 22, sweep 20)
+- heavy: gliding thrust; charged: a drain grab holding one robot ~40 ticks, 2 hp, heals
+  half a heart (new: a latch move)
+- dash: mist step, invulnerable all through, 20 stamina, body hidden in mist (new
+  particle kind); passing through robots is a guess
+- spell: drain bolt (the bolt cast), costs half a heart, a hit returns it
+- passive: half a heart per 4 robot hp; option: the gauge drains faster by day
+- risk: the face (3d faces read as masks at 10 px): a drawn head per facing
+
+cyborg (pick A, half machine): the player with one big rust / orange machine arm, a
+visor, a torn cape; never the robots' blue. Rejected: B power frame (reads as an enemy),
+C android (snow / sky, near the robots).
+- light: jab, jab, hammer, armored (Spec.armor), wind up 6 6 10
+- heavy: ground slam (the nova cast); charged: overdrive punch 3-4 damage
+- dash: thruster boost, little invulnerability, rams robots for 1 (new: dash contact)
+- spell: arm cannon, a bolt through robots (new Bolts flag), costs gauge time
+- passive: can parry (the wolf cannot), walk 0.9 / run 1.5, the visor lights the night
+- risk: the arm must read at 32 px without the form reading as a robot; a sand visor
+  may look like a robot lamp, snow is safer
+
+rules: one gauge shared, each form its own drain and spell cost (Form data); t / u tap:
+the last form or back, hold + a direction picks one (up wolf, left vampire, right
+cyborg) with a small ring; form to form plays out then in (no new art); cells 32x48 like
+the wolf; cyborg first (reuses the player rig and drawn head, tests a form that parries).
+art: vampire ~15 frames a facing (own rig from the wolf's, coat tail bone chains), cyborg
+~18 (parts on the player rig), each x3 facings plus a 3 frame change facing down.
