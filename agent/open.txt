@@ -5,9 +5,9 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
 - m1 combat overhaul (the user 2026-12-03; kb/design.txt combat 2026-11-29): combat,
   combos and animations redone with a full weapon setup, planned first, inspired by the
   dark souls games (move sets per weapon class, chains, heavy, roll / sprint attacks,
-  parry and riposte); architecture B chosen (kb/design.txt 2026-12-03): lane m1-forms
-  refactors to it with identical behavior (2026-12-03); after its merge: the m1 rules
-  (kb/design.txt 2026-12-03: three class sets, poise bars, riposte 3x heavy, chains per
+  parry and riposte); architecture B merged (log 2026-12-03-7, behavior identical). Next,
+  a lane from the next commit: the m1 rules (kb/design.txt 2026-12-03: three class sets,
+  poise bars per robot as in kb/creatures.txt shared systems, riposte 3x heavy, chains per
   class, heavy into heavy). Done first steps:
   - werewolf (the user 2026-12-03: "i love the werewolf and leap"): claws up / down
     cover the faced side, a drawn face (log 2026-12-03-3..5, the user: yes); left:

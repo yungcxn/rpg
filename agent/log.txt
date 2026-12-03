@@ -113,3 +113,4 @@
 2026-12-03-4 wolf face: a drawn face over the 3d head, facing down and right
 2026-12-03-5 wolf face: one px eyes (the user: two px too wide)
 2026-12-03-6 local ai fully removed; m3, m4 decided; six agents in parallel
+2026-12-03-7 m1 architecture B (lane m1-forms): classes as deltas, forms as data, motions

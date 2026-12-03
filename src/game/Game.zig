@@ -40,18 +40,15 @@ const clink_stop_ticks = 2;
 const shake_ticks = 6;
 const wobble_ticks = 18;
 pub const max_stamina = 100.0;
-const roll_cost = 25.0;
-const wolf_dash_cost = 15.0;
 // a parried lunge: the world holds a little longer than for a hit
 const parry_stop_ticks = 5;
 // a bolt leaves this far ahead of the feet, this high up (the hand)
 const bolt_out = 8.0;
 const bolt_up = 10.0;
 const nova_sparks = 10;
-// wolf time: 40 s full, empty to full in 120 s, a change needs a quarter, a howl costs
-// 5 s; the howl staggers robots this close
+// wolf time: 40 s full (each form drains or refills it, Player.forms), a change needs a
+// quarter, a howl costs 5 s; the howl staggers robots this close
 pub const wolf_max = 40.0 * 60.0;
-const wolf_refill = wolf_max / (120.0 * 60.0);
 pub const wolf_min = wolf_max / 4.0;
 const howl_cost = 5.0 * 60.0;
 pub const howl_radius = 56.0;
@@ -353,13 +350,13 @@ pub fn step(self: *Game, actions: input.Actions) void {
     in.tired = self.stamina <= 0;
     in.mana = self.mana;
     in.riposte_ok = self.riposte_target() != null;
-    // a change needs a quarter of the gauge; an empty one forces the wolf back
-    const wolf = self.player.wolf;
-    if (in.morph and !wolf and self.wolf_time < wolf_min) {
+    // a change needs a quarter of the gauge; an empty one forces the form back
+    const changed = self.player.form != .human;
+    if (in.morph and !changed and self.wolf_time < wolf_min) {
         in.morph = false;
         self.sounds.insert(.tired);
     }
-    if (wolf and self.wolf_time <= 0 and self.player.mode != .morph) in.morph = true;
+    if (changed and self.wolf_time <= 0 and self.player.mode != .morph) in.morph = true;
     const fe = self.player.feet();
     in.wade = self.world.shallow[tile_index(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
     if (in.y > 0 and self.player.hop == 0 and self.player.mode != .roll) self.ledge_hop();
@@ -369,13 +366,13 @@ pub fn step(self: *Game, actions: input.Actions) void {
     self.fly();
     if (self.player.rolled) {
         self.sounds.insert(.roll);
-        self.spend(if (self.player.wolf) wolf_dash_cost else roll_cost);
+        self.spend(self.player.shape().dash_cost);
         self.kick(self.ear(), self.behind_roll(), 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
         self.kick(self.ear(), self.behind_roll(), 0.5, 1);
     }
     if (self.player.morphing) {
-        self.sounds.insert(if (self.player.morph_to) .morph_in else .morph_out);
+        self.sounds.insert(if (self.player.morph_to == .human) .morph_out else .morph_in);
         const me = self.player.sprite();
         const mid = [2]f32{ me.x + art.tile_px / 2, me.y + art.tile_px };
         self.shed(.tuft, mid, world_mod.bottom(me), 10, 0.8);
@@ -390,7 +387,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
             .rusty => .swing,
             .great => .swing_great,
             .saber => .swing_saber,
-            .wolf => .claw,
+            .claws => .claw,
         });
         if (self.player.spend > 0) self.spend(self.player.spend);
         self.mana -= sp.mana;
@@ -401,8 +398,8 @@ pub fn step(self: *Game, actions: input.Actions) void {
     }
     const blade = self.player.sword_box();
     if (blade) |box| self.strike(box);
-    const pounce = self.player.move == .heavy or self.player.move == .charged;
-    if (self.blade_was_out and blade == null and self.player.wolf and pounce) {
+    const pounce = self.player.spec().motion == .pounce;
+    if (self.blade_was_out and blade == null and pounce) {
         // the pounce lands: earth and dust all around the paws
         const f = self.player.feet();
         const paws = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
@@ -496,12 +493,12 @@ fn strike(self: *Game, box: [4]f32) void {
         if (self.swing_robots & bit != 0 or !self.robots.alive(i)) continue;
         if (!overlap(box, self.robots.body_of(i))) continue;
         self.swing_robots |= bit;
-        const damage = s.damage + combat.robot_bonus(self.player.fighter());
+        const damage = s.damage + combat.classes.get(self.player.fighter()).robot_bonus;
         self.hit_robot(i, damage, self.ear(), switch (self.player.fighter()) {
             .rusty => .clank,
             .great => .clank_heavy,
             .saber => .sizzle_hit,
-            .wolf => .rake,
+            .claws => .rake,
         });
         self.gain_mana(@floatFromInt(damage));
     }
@@ -662,14 +659,10 @@ fn cast(self: *Game, c: combat.Cast) void {
     }
 }
 
-// wolf time drains while a wolf (not while the change plays), refills while human
+// wolf time drains or refills by the form (not while the change plays)
 fn wolf_gauge(self: *Game) void {
     if (self.player.mode == .morph) return;
-    if (self.player.wolf) {
-        self.wolf_time = @max(0, self.wolf_time - 1);
-    } else {
-        self.wolf_time = @min(wolf_max, self.wolf_time + wolf_refill);
-    }
+    self.wolf_time = std.math.clamp(self.wolf_time - self.player.shape().drain, 0, wolf_max);
 }
 
 // bolts fly, leaving a glow; one stops on the first thing it meets: a wall, the dummy, a
@@ -877,7 +870,7 @@ fn graze(self: *Game, box: [4]f32) void {
     const t = tile_index(at);
     if (self.solid[t] or self.world.shallow[t]) return;
     const out = facing_angle(self.player.dir);
-    if (self.player.wolf) {
+    if (self.player.shape().digs) {
         self.parts.spray(.clod, at, 1, 3, out, 0.8, 0.7, 1.1);
         self.kick(at, out, 0.8, 2);
         return;
@@ -1603,7 +1596,7 @@ test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refi
     for (0..stamina_rest_ticks + 100) |_| g.step(.empty);
     try t.expectEqual(@as(f32, max_stamina), g.stamina);
     g.step(press(.roll));
-    try t.expectEqual(@as(f32, max_stamina - roll_cost), g.stamina);
+    try t.expectEqual(@as(f32, max_stamina - Player.forms.get(.human).dash_cost), g.stamina);
 }
 
 test "rolling through thorns: the middle of the roll takes no harm" {
@@ -1857,7 +1850,7 @@ test "blade hits fill mana; the saber takes more from robots" {
     g.player.weapon = .saber;
     g.step(press(.attack));
     for (0..30) |_| g.step(.empty);
-    const dealt = combat.spec(.saber, .light1).damage + combat.robot_bonus(.saber);
+    const dealt = combat.spec(.saber, .light1).damage + combat.classes.get(.saber).robot_bonus;
     try t.expectEqual(@as(u8, robots_mod.max_hp - dealt), g.robots.hp[0]);
     const dealt_f: f32 = @floatFromInt(dealt);
     try t.expectEqual(dealt_f * combat.mana_per_damage, g.mana);
@@ -1973,16 +1966,16 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     g.step(press(.morph));
     try t.expect(g.player.mode == .morph and g.sounds.contains(.morph_in));
     for (0..Player.morph_in) |_| g.step(.empty);
-    try t.expect(g.player.wolf);
+    try t.expect(g.player.form == .wolf);
     const before = g.wolf_time;
     for (0..60) |_| g.step(.empty);
     try t.expectEqual(before - 60, g.wolf_time);
     g.wolf_time = 1;
     g.step(.empty);
     g.step(.empty);
-    try t.expect(g.player.mode == .morph and !g.player.morph_to);
+    try t.expect(g.player.mode == .morph and g.player.morph_to == .human);
     for (0..Player.morph_out + 1) |_| g.step(.empty);
-    try t.expect(!g.player.wolf);
+    try t.expect(g.player.form == .human);
     const low = g.wolf_time;
     g.step(.empty);
     try t.expect(g.wolf_time > low);
@@ -1993,7 +1986,7 @@ test "the howl staggers robots around and costs wolf time; claws rake" {
     var g = Game.init(&world_mod.overworld);
     _ = robot_target(&g, 30);
     g.robots.state[0] = .chase;
-    g.player.wolf = true;
+    g.player.form = .wolf;
     g.player.weapon = .saber;
     const before = g.wolf_time;
     g.cast(.howl);
@@ -2004,7 +1997,7 @@ test "the howl staggers robots around and costs wolf time; claws rake" {
     var c = Game.init(&world_mod.overworld);
     _ = robot_target(&c, 22);
     c.robots.hp[0] = 100;
-    c.player.wolf = true;
+    c.player.form = .wolf;
     c.player.weapon = .saber;
     c.step(press(.attack));
     try t.expect(c.sounds.contains(.claw));
@@ -2014,7 +2007,7 @@ test "the howl staggers robots around and costs wolf time; claws rake" {
         raked = raked or c.sounds.contains(.rake);
     }
     try t.expect(raked);
-    try t.expectEqual(@as(u8, 100 - combat.spec(.wolf, .light1).damage), c.robots.hp[0]);
+    try t.expectEqual(@as(u8, 100 - combat.spec(.claws, .light1).damage), c.robots.hp[0]);
 }
 
 test "particles: a run kicks up the ground behind the feet, by what it is made of" {
@@ -2077,7 +2070,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     var g = Game.init(&world_mod.overworld);
     g.weather_forced = .{};
     g.teleport(40, 26);
-    g.player.wolf = true;
+    g.player.form = .wolf;
     g.step(press(.heavy));
     var clods: usize = 0;
     for (0..60) |_| {
