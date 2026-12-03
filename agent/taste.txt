@@ -92,3 +92,8 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   new sounds are better
 2026-12-03 no crab2 (review 2026-12-03-crab2, B's critic-named weak spots fixed in 3d):
   old crab is better
+2026-12-03 yes m1 rules (asked in chat: a grazer shrugs off one light hit, the second
+  breaks its poise bar and opens a riposte; chains saber 4, sword 3, greatsword 2 heavy):
+  souls-right, keep
+2026-12-03 yes crackle (asked in chat: the wolf's morph growl, thunder, creak read as clicks
+  to the meter): wanted crackle; the meter exempts them (sfx.zig click test)

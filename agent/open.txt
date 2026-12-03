@@ -1,10 +1,11 @@
 open: the agent's backlog, top first; the agent works it top down (playbooks/next.txt).
 One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. Debt: debt.txt.
 
-- resume first (session end 2026-12-03, log 2026-12-03-19): four lanes were in flight
-  (ui-build, cyborg3, artsetup, wind; crab2 merged, log 2026-12-03-20); briefs
-  ~/Documents/rpg-lane-archive/briefs-2026-12-03/, check, merge or relaunch each as that log
-  says, artsetup first
+- lanes artsetup, ui-build, cyborg3, wind relaunched from 331b0e5 (2026-12-03, briefs in
+  ~/Documents/rpg-lane-archive/briefs-2026-12-03/, each told to port its stopped worktree's
+  partial work after reading it), plus lane crab (m3 step 2, below): merge each as it
+  reports (playbooks/lanes.txt step 5), then remove its old worktree (agent-a3ca..,
+  a4a2.., ad9a.., aefc..); ui-build also builds the hud weapon icon (kb/design.txt)
 
 milestones, in order (agent order 2026-12-03, the user may reorder):
 - m1 combat overhaul (the user 2026-12-03; kb/design.txt combat 2026-11-29): combat,
@@ -12,9 +13,9 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
   dark souls games (move sets per weapon class, chains, heavy, roll / sprint attacks,
   parry and riposte); architecture B merged (log 2026-12-03-7, behavior identical); the
   m1 rules built (lane m1-rules: three class sets, poise per robot with its 1 px bar,
-  riposte 3x heavy, chains per class, heavy into heavy). Next: the user's taste of the
-  feel (ask.txt), then own frames per move where a reused motion reads wrong (heavy2,
-  saber stab). Done first steps:
+  riposte 3x heavy, chains per class, heavy into heavy); the user: souls-right, keep
+  (taste.txt 2026-12-03). Next: own frames per move where a reused motion reads wrong
+  (heavy2, saber stab), after lane artsetup's judge lands. Done first steps:
   - werewolf (the user 2026-12-03: "i love the werewolf and leap"): claws up / down
     cover the faced side, a drawn face (log 2026-12-03-3..5, the user: yes); left:
     the howl and pounce keep the 3d face, the up attack's body still swings to one side
@@ -33,8 +34,9 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
   combat it is built for;
   creatures as data, A (kb/design.txt 2026-12-03): step 1 done (the grazer as a row,
   log 2026-12-03-15); the explorer's refill model built (log 2026-12-03-16: grazer 2418
-  states, a crab row ~19k under 0.5 s); next: the crab row once crab2 passes; per kind
-  sounds and robot_feet_dy after lane sound merges
+  states, a crab row ~19k under 0.5 s); lane crab builds the crab row, its moves from
+  round 1 B's model, placement and a moves page (the user 2026-12-03: creatures are the
+  next sprites, kb/design.txt); then its sounds once lane wind merges, robot_feet_dy
 - m4 ambience realism (big goal, the user 2026-12-03): ambient sound; much more realistic
   ambient particles; small motes, wind, falling leaves and the like (log 2026-12-02-38);
   sound plan kb/ambience-plan.txt, step 1 done (zig build listen, clips on

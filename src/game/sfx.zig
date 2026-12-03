@@ -130,7 +130,7 @@ test "every sound is click free by the meter, its tail into silence too" {
     const silence: [synth.rate / 50]i16 = @splat(0);
     for (std.enums.values(Sfx)) |s| {
         // low clocked noise steps (growl, rumble) read as clicks to the meter: lone steps,
-        // not pulses; judged by ear
+        // not pulses; the user wants the crackle (2026-12-03)
         if (s == .morph_in or s == .thunder or s == .thunder_near) continue;
         var m: Meter = .init(synth.rate, 1);
         m.add(&silence);
