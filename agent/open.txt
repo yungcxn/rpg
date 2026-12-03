@@ -15,6 +15,28 @@ then remove its worktree; the next step of its item starts at once.
   (big flowers at sunflower size), house3 (night windows, a in game, the barn), ground2
   (the user's path wider, their hatch in clusters; kb/design.txt m6 ground round 2).
   The user 2026-12-03: finish what runs, start no new work. Waiting: the mobs q
+- resume here (session end 2026-12-03, HEAD 6c9f70a): three lanes from dec7f4e, each told
+  to finish or halt with its exact state in its own agent/log/lane-<name>.txt:
+  flora2 .claude/worktrees/agent-a0ba871a7115b59ef (big flowers at sunflower size),
+  house3 .claude/worktrees/agent-ae69b1bfb752c5a19 (night windows, cottage a, the barn),
+  ground2 .claude/worktrees/agent-af5024fe6d04a8cc9 (the user's path wider, hatch
+  clusters). All three halted at clean points, none gated, none committed:
+  flora2: 8 species built and placed (rows 58-59 x 20-43); left: gate, judge run2, page
+  shot. house3: night windows (b, c, a) and a in game at door 33,16 built; left: gate,
+  the barn (planned 89,55 8x10), the page, the judge; a closes the way north between b
+  and plateau_4. ground2: road tiles (row 33 x 64-81) and hatch clusters built, the road
+  now runs into the west and north forest (beyond the brief: ask the user); left: delete
+  world.zig's "tmp dump" test, zig build test was red (scenario text goldens, rebless
+  after a look), shots, page, judge, gate. Each lane log holds the exact commands; /tmp
+  scratch (/tmp/g2, /tmp/lane-house3) may be gone after a reboot: redo base shots from
+  the HEAD. Next session: a fresh agent in each worktree (EnterWorktree path) from its
+  lane log; then pages, the user's yes, merge (zig build lane -- merge <worktree>,
+  capture, gate --gpu). Merge order: flora2 and house3 first, ground2 last (it moves
+  lamps, sign, vending, grazers; house3 moved b's tree, mushrooms, pots).
+  Merged, kept as parts only: ground round 1 agent-a57e.. (rejected); merged and archived
+  in ~/Documents/rpg-lane-archive: agent-a635.. collie, agent-aaa1.. banger, agent-acf9..
+  house2 (locked by the old session: git worktree remove --force --force after it ends);
+  kept on the user's call: agent-a117.. ramps, agent-ab01.. palette
 - px free knows no reserved blank frames (claws recover, pounce wind up, plateau stamp
   rects): four lanes hit them, the art test caught each; teach px free the reserved
   rects (art.zig strips and stamps) so bands are right before a lane starts
