@@ -270,17 +270,24 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
 }
 
 // robots (src/game/robots.zig), every kind with the same invariants: the logic state is state,
-// timer, hp, poise and its rest; position and aim only move the body. The player stands in
-// one distance band per tick (one inside each of the row's ranges), the game's events follow
-// with its own guards: a hit on a living robot (damage 0 for a howl, up to a whole robot's hp;
-// poise 0 to a whole bar: more takes the same branches), parried or landed only on a lunging
-// one.
+// timer, hp, poise and whether the bar rests; position and aim only move the body. The player
+// stands in one distance band per tick (one inside each of the row's ranges), the game's events
+// follow with its own guards: a hit on a living robot (damage 0 for a howl, up to a whole
+// robot's hp; poise 0 to a whole bar: more takes the same branches), parried or landed only on
+// a lunging one.
+// The rest count stays out of the main walk: update reads it only as "rests" and "runs out on
+// this tick", hit and the reset only write it. So a resting bar is pinned to its row's rest and
+// a free refill stands for the tick it runs out: every concrete step has a twin step there, and
+// the main walk's checks hold on every concrete run (playbooks/verify.txt). The bar walk checks
+// the count's own rules, the grazer's exact walk every concrete step's twin.
 const robots = sim.robots;
 const robot_home = [2]f32{ 40 * 16, 30 * 16 };
 const RobotEvent = enum { none, hit, parried, landed };
 const robot_busy_max = 400;
 // the states each kind reaches: another count means the logic or the abstraction changed
-const robot_states = std.EnumArray(robots.Kind, usize).init(.{ .grazer = 73962 });
+const robot_states = std.EnumArray(robots.Kind, usize).init(.{ .grazer = 2418 });
+// the grazer with the rest counted (as the main walk was before the refill, 2026-12-03)
+const grazer_exact_states = 73962;
 
 // in reach, between reach and spot, spotted, past give up, past the reset
 fn bands(c: robots.Creature) [5]f32 {
@@ -302,6 +309,7 @@ const RobotKey = struct {
     timer: u16,
     hp: u8,
     poise: u8,
+    // in the main walk 0 or the row's rest (pinned): a flag
     rest: u8,
 };
 
@@ -335,6 +343,27 @@ fn robotStep(r: robots.Robots, band: f32, ev: RobotEvent, blow: Blow) robots.Rob
     return n;
 }
 
+// a resting bar as the main walk keeps it: its row's whole rest, the slowest refill
+fn pinned(c: *const robots.Creature, r: robots.Robots) robots.Robots {
+    var n = r;
+    if (n.poise_rest[0] > 0) n.poise_rest[0] = c.rest;
+    return n;
+}
+
+// a step of the main walk: a refill runs the rest out on this tick
+fn mainStep(
+    c: *const robots.Creature,
+    r: robots.Robots,
+    band: f32,
+    ev: RobotEvent,
+    blow: Blow,
+    refill: bool,
+) robots.Robots {
+    var n = r;
+    if (refill) n.poise_rest[0] = 1;
+    return pinned(c, robotStep(n, band, ev, blow));
+}
+
 fn robotFail(
     comptime what: []const u8,
     a: RobotKey,
@@ -361,6 +390,7 @@ fn checkRobotStep(
     if (b.poise == 0 or b.poise > c.poise) return robotFail("poise out of its bar", a, band, ev, b);
     if ((b.poise < c.poise) != (b.rest > 0))
         return robotFail("a chipped bar without its rest", a, band, ev, b);
+    // told by the walks that count the rest (the main walk pins it)
     if (b.rest > c.rest) return robotFail("a rest too long", a, band, ev, b);
     if (b.timer > @max(robots.open_ticks, attack.windup, attack.active, attack.recover))
         return robotFail("a timer past the longest wait", a, band, ev, b);
@@ -376,7 +406,7 @@ fn checkRobotStep(
 }
 
 // with the player past give up, every robot calms down (patrol, or down for good) and its
-// bar is whole again
+// bar is whole again. Pinned, a bar waits its slowest refill: a shorter count calms no later
 fn checkRobotCalms(c: *const robots.Creature, r: robots.Robots) Fail!void {
     const away = bands(c.*)[3];
     var n = r;
@@ -389,8 +419,28 @@ fn checkRobotCalms(c: *const robots.Creature, r: robots.Robots) Fail!void {
     return robotFail(what, robotKey(&r), away, .none, robotKey(&n));
 }
 
+// the abstraction on a concrete step from `r` to `n`: the main walk's twin (from `r` pinned,
+// a refill exactly when the count runs out now) ends where `n` pinned does
+fn checkTwin(
+    c: *const robots.Creature,
+    r: robots.Robots,
+    band: f32,
+    ev: RobotEvent,
+    blow: Blow,
+    n: robots.Robots,
+) Fail!void {
+    const twin = mainStep(c, pinned(c, r), band, ev, blow, r.poise_rest[0] == 1);
+    const end = pinned(c, n);
+    if (!std.meta.eql(robotKey(&twin), robotKey(&end)))
+        return robotFail("a step the main walk misses", robotKey(&r), band, ev, robotKey(&n));
+}
+
+// main: the bar pinned, a free refill while it rests; exact: the rest counted, every step
+// checked against its twin in the main walk (the main walk checks the calms of both)
+const Walk = enum { main, exact };
+
 // every state a robot of kind `k` reaches under every band and event, each step checked
-fn exploreRobot(gpa: std.mem.Allocator, k: robots.Kind) !usize {
+fn exploreRobot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !usize {
     const c = robots.creatures.getPtrConst(k);
     var seen: std.AutoHashMapUnmanaged(RobotKey, void) = .empty;
     defer seen.deinit(gpa);
@@ -408,15 +458,20 @@ fn exploreRobot(gpa: std.mem.Allocator, k: robots.Kind) !usize {
     var head: usize = 0;
     while (head < queue.items.len) : (head += 1) {
         const r = queue.items[head];
-        try checkRobotCalms(c, r);
+        if (walk == .main) try checkRobotCalms(c, r);
+        const refills: usize = if (walk == .main and r.poise_rest[0] > 0) 2 else 1;
         for (bands(c.*)) |band| for (std.enums.values(RobotEvent)) |ev| {
-            for (0..if (ev == .hit) blows else 1) |x| {
+            for (0..if (ev == .hit) blows else 1) |x| for (0..refills) |refill| {
                 const blow: Blow = .{ .damage = @intCast(x / bar), .poise = @intCast(x % bar) };
-                const n = robotStep(r, band, ev, blow);
+                const n = switch (walk) {
+                    .main => mainStep(c, r, band, ev, blow, refill == 1),
+                    .exact => robotStep(r, band, ev, blow),
+                };
+                if (walk == .exact) try checkTwin(c, r, band, ev, blow, n);
                 try checkRobotStep(c, robotKey(&r), band, ev, robotKey(&n));
                 const gop = try seen.getOrPut(gpa, robotKey(&n));
                 if (!gop.found_existing) try queue.append(gpa, n);
-            }
+            };
         };
     }
     // every state of the machine is reached: the bands and events cover it
@@ -427,9 +482,80 @@ fn exploreRobot(gpa: std.mem.Allocator, k: robots.Kind) !usize {
     return seen.count();
 }
 
+// the bar's rules from (poise, rest) under a hit taking `q` (0: none): a quiet tick counts the
+// rest down and one run out makes the bar whole; then a hit breaks the bar (whole, no rest) or
+// chips it (its rest anew)
+fn barRule(c: *const robots.Creature, poise: u8, rest: u8, q: u8) [2]u8 {
+    const p = if (rest == 1) c.poise else poise;
+    if (q >= p) return .{ c.poise, 0 };
+    if (q > 0) return .{ p - q, c.rest };
+    return .{ p, rest -| 1 };
+}
+
+fn barFail(comptime what: []const u8, from: [2]u8, q: usize, to: [2]u8) Fail {
+    std.debug.print("bar: " ++ what ++ "\n  from {any} taking {d}\n  to {any}\n", .{ from, q, to });
+    return error.Invariant;
+}
+
+// the bar alone, exact over (poise, rest), on the real update and hit. The bar reads no
+// state, so a patrolling robot stands for all: a quiet tick then a hit taking q (0: no hit, a
+// hit on a downed or downing robot too), or the reset far away (q past the bar). Each pair
+// reached is whole at rest 0 or chipped at a rest of 1 to the row's: the class the main walk
+// pins
+fn exploreBar(gpa: std.mem.Allocator, k: robots.Kind) !usize {
+    const c = robots.creatures.getPtrConst(k);
+    const away = bands(c.*);
+    var start = robots.Robots.init(&.{robot_home});
+    start.kind[0] = k;
+    start.hp[0] = c.hp;
+    var seen: std.AutoHashMapUnmanaged([2]u8, void) = .empty;
+    defer seen.deinit(gpa);
+    var queue: std.ArrayList([2]u8) = .empty;
+    defer queue.deinit(gpa);
+    try seen.put(gpa, .{ c.poise, 0 }, {});
+    try queue.append(gpa, .{ c.poise, 0 });
+    var head: usize = 0;
+    while (head < queue.items.len) : (head += 1) {
+        const from = queue.items[head];
+        var r = start;
+        r.poise[0] = from[0];
+        r.poise_rest[0] = from[1];
+        for (0..@as(usize, c.poise) + 2) |q| {
+            const reset = q > c.poise;
+            const n = if (reset)
+                robotStep(r, away[4], .none, .{})
+            else
+                robotStep(r, away[3], .hit, .{ .poise = @intCast(q) });
+            const to = [2]u8{ n.poise[0], n.poise_rest[0] };
+            const want: [2]u8 =
+                if (reset) .{ c.poise, 0 } else barRule(c, from[0], from[1], @intCast(q));
+            if (!std.meta.eql(to, want)) return barFail("a step off the rules", from, q, to);
+            if ((try seen.getOrPut(gpa, to)).found_existing) continue;
+            const whole = to[0] == c.poise;
+            if (to[0] == 0 or to[0] > c.poise or whole == (to[1] > 0) or to[1] > c.rest)
+                return barFail("a pair outside the pinned classes", from, q, to);
+            try queue.append(gpa, to);
+        }
+    }
+    return queue.items.len;
+}
+
 test "robot logic: every reachable state keeps the telegraph, the opening, and calms down" {
     for (std.enums.values(robots.Kind)) |k| {
-        const reached = try exploreRobot(std.testing.allocator, k);
+        const reached = try exploreRobot(std.testing.allocator, k, .main);
         try std.testing.expectEqual(robot_states.get(k), reached);
     }
+}
+
+test "robot bar: every pair reached keeps the rules, and every pinned class is reached" {
+    for (std.enums.values(robots.Kind)) |k| {
+        const c = robots.creatures.get(k);
+        const pairs = 1 + (@as(usize, c.poise) - 1) * c.rest;
+        try std.testing.expectEqual(pairs, try exploreBar(std.testing.allocator, k));
+    }
+}
+
+test "robot abstraction: every concrete step of the grazer has its twin in the main walk" {
+    const reached = try exploreRobot(std.testing.allocator, .grazer, .exact);
+    try std.testing.expectEqual(grazer_exact_states, reached);
 }

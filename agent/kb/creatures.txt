@@ -47,7 +47,8 @@ grazer row, kind [max]Kind, update's shared states one switch under inline else 
 Explorer cost per row (ReleaseSafe, measured 2026-12-03): grazer 73962 states 0.4 s; hp 10
 poise 3 rest 90 on the grazer's 166 timer states 351k 4.2 s; the same on 350 timer states
 946k 12.6 s (242 MB queue): states ~ timers x hp x (1 + (poise - 1) x rest); the crab
-needs the refill abstraction (lane creatures log) before its row lands.
+needs the refill abstraction (lane creatures log) before its row lands: built (log
+2026-12-03-16), a crab row ~9k-19k states under 0.5 s.
 
 art: three facings each (a charge toward the camera barely moves side only): crab ~54
 frames (new rig), bull ~57 (robot.py), pike ~33 (new rig). Riskiest: the bull's charge
