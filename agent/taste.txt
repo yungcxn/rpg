@@ -135,3 +135,8 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   #4 review, the right side is really good
 2026-12-03 yes houses (review 2026-12-03-house, a b c plain and D): all houses are extremely
   cool, but the lesser pixels is i guess better? (plain over D, asked for the agent's view)
+2026-12-03 yes vampire3 red (review 2026-12-03-vampire3: the collar's inside and points red
+  or pink over purple): vampire: red inside ... all look really extremely nice
+2026-12-03 yes cyborg dawn a (review 2026-12-03-cyborg-dawn: the lens on the eye away from
+  the arm; a shoulder cap, b + bracer, c + knee plate; the agent's pick a): and the version
+  of the cyborg you choose, all look really extremely nice

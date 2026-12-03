@@ -579,3 +579,17 @@ answer right
 taste 2026-12-03 yes player own frames
 said the right side is really good
 from 2026-12-03-player-art
+
+case cyborg-dawn-a held
+q the user picked the dawn cyborg; asked: the lens to the other eye, and on the side without the machine arm only a tiny bit of machine. Does the candidate do that better than today's dawn?
+left today's dawn: the red lens over the eye on the arm's side
+right a: the lens moved to the other eye, one small plate cap on the shoulder without the arm
+base left
+tab 48x48 2026-12-03-cyborg-dawn/strips/dawn_down.png 2026-12-03-cyborg-dawn/strips/a_down.png
+tab 48x48 2026-12-03-cyborg-dawn/strips/dawn_up.png 2026-12-03-cyborg-dawn/strips/a_up.png
+tab 48x48 2026-12-03-cyborg-dawn/strips/dawn_right.png 2026-12-03-cyborg-dawn/strips/a_right.png
+tab 48x48 2026-12-03-cyborg-dawn/strips/dawn_jab.png 2026-12-03-cyborg-dawn/strips/a_jab.png
+answer right
+taste 2026-12-03 yes cyborg dawn a
+said the version of the cyborg you choose, all look really extremely nice
+from 2026-12-03-cyborg-dawn

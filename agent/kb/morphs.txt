@@ -89,6 +89,20 @@ range looking but short in game (a design step for later).
   arms (the green step is the grass: the arm reads hollow), crimson (its red shade merges
   with the cape; red and white is Zero's), navy darks (4 more specks up, wine and navy
   checker), ink or wine sides (the arm melts into the outline), peach tops (a skin fist).
+- dawn, the lens moved, a little machine on the other side (lane cyborg-dawn 2026-12-03,
+  review ~/Documents/rpg-review/2026-12-03-cyborg-dawn, LEFT today's dawn, RIGHT a, b, c):
+  cyborg.py defaults now CYBORG_ARM=dawn, CYBORG_TOUCH=a (orange and none give round 1's
+  arm and no touches). head_*.txt: the lens grid mirrored to the left eye (screen right
+  facing down; glint kept upper left; the strap row 9 needed its gap filled), up: the red
+  edge at the left; right: the near eye is the player's again, the strap row runs to the
+  face's front, a 1x2 red edge past the brow with an ink rim (the far lens). Touches are
+  plate_dawn boxes on the left: a cap on upperarm.L (half 1.3 1.25 0.6 at 4.6 -0.1 9.0,
+  ry 16), b + a diamond bracer on forearm.L, c + a knee plate on shin.L. Half that size
+  (0.95 cap) changed 3 px facing down: invisible. Changed px a frame against today (down
+  up right jab): a 42/36 12/13 11 13/11, b 52/45 .. jab 20, c 58/50 .. right 16/14 jab
+  22; from the side the left is the far side, so touches barely show there. px grade 100
+  100 90 90 for today, lens only and all three. Judge (sealed, both orders): a and b over
+  today, a ahead of b (the bracer a second pink dab), c loses (the knee reads as a smudge).
 
 rules: one gauge shared, each form its own drain and spell cost (Form data); t / u tap:
 the last form or back, hold + a direction picks one (up wolf, left vampire, right
