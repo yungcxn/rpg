@@ -63,7 +63,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
   shape synth elevate film grade compose smear blade pose rot outline grow bladespec
   rakespec raster rasterize free (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).
-- loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence.
+- loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
+  clicks. listen (zig build listen): tests/listen/*.txt as wav clips (kb/audio.txt).
 - lane (zig build lane -- <status|merge> <worktree>, from the main checkout): merges a lane
   (playbooks/lanes.txt); status writes nothing, merge exits 1 on conflicts.
 - blender: agent/blender/export.py + one module per character (playbooks/3d-pixel.txt).

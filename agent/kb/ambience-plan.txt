@@ -31,6 +31,10 @@ steps, smallest first:
 3 rustle and crickets (bed.max 12): no grains in calm, no two 5 s windows of 60 correlate
   over 0.9
 4 places: species per place, answers, distance dulling, bubbles (Goertzel check at 6 khz)
+4b night and variety (the user 2026-12-03, kb/design.txt): owl pairs (a hoot, a ke-wick
+  answer from elsewhere), a far fox scream rarely, crickets hushing near the player and
+  after a twig snap, twigs and steps off screen in the forest, trunk creaks in gusts, a
+  nightjar churr over the field; by day more species per habitat and call variants
 5 ruins and the integer mixer (q15, i16 echo ring 16 KB): within 1 lsb rms of the float mix
 coupling: one blow(x, y) = gust x strength in wind.zig for shaders, ambience and particles;
 leaves shed when |blow| > 0.45 (crowns tip a pixel), the same tick the rustle swells.

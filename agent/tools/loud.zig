@@ -1,8 +1,20 @@
-// loud: how loud a raw s16le recording is, per stretch of time, and how much of it is
-// silence (the engine's meter: src/engine/audio/meter.zig).
+// loud: how loud a raw s16le recording is, per stretch of time: rms, peak, how much of it
+// is silence, integrated loudness (lufs, bs.1770 k weighting and gating) and clicks (the
+// engine's meter: src/engine/audio/meter.zig).
 // usage: zig build loud -- <file.raw> <rate> <channels> [secs]
 const std = @import("std");
 const Meter = @import("meter");
+
+const Report = struct { stretch: Meter.Stretch, lufs: f32 };
+
+fn measure(samples: []const i16, rate: u32, channels: u32) Report {
+    var loudness: Meter.Loudness = .init(rate, channels);
+    loudness.add(samples);
+    return .{
+        .stretch = Meter.measure(samples, rate, channels),
+        .lufs = loudness.integrated() orelse -std.math.inf(f32),
+    };
+}
 
 pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
@@ -21,21 +33,42 @@ pub fn main(init: std.process.Init) !void {
     const step: usize = @intFromFloat(secs * @as(f32, @floatFromInt(rate * channels)));
     var at: usize = 0;
     var line: u32 = 0;
+    const row = "rms {d:>6.1} db peak {d:>6.1} db silent {d:>3.0}% lufs {d:>6.1} clicks {d}";
     while (at < samples.len) : (at += step) {
-        const s = Meter.measure(samples[at..@min(samples.len, at + step)], rate, channels);
-        std.debug.print("{d:>6.1}s rms {d:>6.1} db peak {d:>6.1} db silent {d:>3.0}%\n", .{
-            @as(f32, @floatFromInt(line)) * secs, s.rms_db, s.peak_db, s.silent * 100,
+        const r = measure(samples[at..@min(samples.len, at + step)], rate, channels);
+        const s = r.stretch;
+        std.debug.print("{d:>6.1}s " ++ row ++ "\n", .{
+            @as(f32, @floatFromInt(line)) * secs, s.rms_db, s.peak_db, s.silent * 100, r.lufs,
+            s.clicks,
         });
         line += 1;
     }
-    const all = Meter.measure(samples, rate, channels);
-    std.debug.print("all    rms {d:>6.1} db peak {d:>6.1} db silent {d:>3.0}% clipped {d}\n", .{
-        all.rms_db, all.peak_db, all.silent * 100, all.clipped,
+    const r = measure(samples, rate, channels);
+    const all = r.stretch;
+    std.debug.print("all    " ++ row ++ " clipped {d}\n", .{
+        all.rms_db, all.peak_db, all.silent * 100, r.lufs, all.clicks, all.clipped,
     });
 }
 
 test "half the time quiet reads as half silent" {
     var x: [6400]i16 = @splat(0);
     for (x[0..3200]) |*s| s.* = 8000;
-    try std.testing.expectApproxEqAbs(@as(f32, 0.5), Meter.measure(&x, 32000, 1).silent, 0.01);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), measure(&x, 32000, 1).stretch.silent, 0.01);
+}
+
+// ebu tech 3341 case 1 is stereo: the -23 dbfs sine on both channels reads -23 lufs (one
+// channel alone would read -26). at 32 khz the k weighting lifts 1 khz by 0.712 db, the
+// bs.1770 -0.691 offsets its 997 hz lift at 48 khz, so the reading is -22.98
+test "a -23 dbfs 1 khz stereo sine reads -23 lufs, no clicks" {
+    const rate = 32000;
+    var wave: [2 * 5 * rate]i16 = undefined;
+    const amp = std.math.pow(f64, 10, -23.0 / 20.0) * 32768;
+    for (0..wave.len / 2) |i| {
+        const x = std.math.tau * 1000 * @as(f64, @floatFromInt(i)) / rate;
+        wave[2 * i] = @intFromFloat(@round(@sin(x) * amp));
+        wave[2 * i + 1] = wave[2 * i];
+    }
+    const r = measure(&wave, rate, 2);
+    try std.testing.expectApproxEqAbs(@as(f32, -23), r.lufs, 0.1);
+    try std.testing.expectEqual(@as(u64, 0), r.stretch.clicks);
 }

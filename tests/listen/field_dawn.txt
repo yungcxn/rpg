@@ -1,0 +1,6 @@
+# the field at dawn, 30 s (4:30 to 6:30): the insects fading, higurashi, the dawn chorus
+# from 5:30
+clock 4.5
+weather clear
+tp 40 30
+step 1800

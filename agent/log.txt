@@ -114,3 +114,5 @@
 2026-12-03-5 wolf face: one px eyes (the user: two px too wide)
 2026-12-03-6 local ai fully removed; m3, m4 decided; six agents in parallel
 2026-12-03-7 m1 architecture B (lane m1-forms): classes as deltas, forms as data, motions
+2026-12-03-8 listen: today's ambience as wav clips, lufs and clicks in loud, an audio pane
+2026-12-03-9 constraints audit: light pass on luma, shadow map rg16, gbuf rg16 (lane audit)

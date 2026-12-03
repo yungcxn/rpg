@@ -29,8 +29,6 @@ const out_color = @extern(*addrspace(.output) @Vector(4, f32), .{
     .decoration = .{ .location = 0 },
 });
 
-const Rgb = @Vector(3, f32);
-
 // how much a normal may brighten or darken a light (flat surfaces get exactly 1)
 const facing_min = 0.35;
 const facing_max = 1.6;
@@ -63,18 +61,6 @@ const ramp_keep_at = 0.75;
 const ramp_down1_at = 0.45;
 const ramp_down2_at = 0.22;
 
-fn rgb_of(c: u32) Rgb {
-    return .{
-        @as(f32, @floatFromInt(c >> 16 & 255)) / 255.0,
-        @as(f32, @floatFromInt(c >> 8 & 255)) / 255.0,
-        @as(f32, @floatFromInt(c & 255)) / 255.0,
-    };
-}
-
-fn luma(c: Rgb) f32 {
-    return c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
-}
-
 fn height_of(texel: @Vector(4, f32)) u32 {
     return gbuf.get("height", gbuf.bits_of(texel));
 }
@@ -98,16 +84,9 @@ fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32)
         const sy = pc.viewport_y + (wy - pc.cam[1]) * pc.scale;
         if (sx < pc.viewport_x or sy < pc.viewport_y or sx >= right or sy >= bottom) return false;
         const t = fetch.texel_f(surface, .{ @intFromFloat(sx), @intFromFloat(sy) });
-        if (t[3] > 0.5 and height_of(t) > own_height) return true;
+        if (height_of(t) > own_height) return true;
     }
     return false;
-}
-
-fn world_at(sx: f32, sy: f32) @Vector(2, f32) {
-    return .{
-        pc.cam[0] + (sx - pc.viewport_x) / pc.scale,
-        pc.cam[1] + (sy - pc.viewport_y) / pc.scale,
-    };
 }
 
 // the art pixel at world center `p`, `lift` px above its feet: its ground point moved along
@@ -188,73 +167,62 @@ fn cloud_open(p: @Vector(2, f32)) f32 {
     return if (n > cloud_cover) 0.0 else 1.0;
 }
 
-fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32, ground: bool) Rgb {
-    if (pc.sun == 0) return @splat(0.0);
-    if (cloud_open(p) == 0) return @splat(0.0);
+fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32, ground: bool) f32 {
+    if (pc.sun == 0) return 0.0;
+    if (cloud_open(p) == 0) return 0.0;
     var open = if (pc.flags & L.flag_no_shadows == 0) sun_open(p, lift) else 1.0;
     // the ground's penumbra stipples (4x4 ordered), standing sprites take the fraction
     if (ground) open = if (open > bayer4_at(p)) 1.0 else 0.0;
-    if (open == 0) return @splat(0.0);
+    if (open == 0) return 0.0;
     const lambert = sun.facing(n, pc.sun_shadow);
     const facing = if (pc.flags & L.flag_no_normals != 0)
         1.0
     else
         std.math.clamp(lambert, sun_facing_min, 1.0);
-    return rgb_of(pc.sun) * @as(Rgb, @splat(facing * open));
+    return pc.sun * (facing * open);
 }
 
-// how bright a light is at the art pixel: falloff by the distance between ground points
-// (the pixel's feet, the light's base)
-fn falloff(l: L.Light, p: @Vector(2, f32), lift: f32) f32 {
-    const dx = l.x - p[0];
-    const dy = l.y - (p[1] + lift);
-    const d2 = dx * dx + dy * dy;
-    const r2 = l.radius * l.radius;
-    if (d2 >= r2) return 0;
-    return (1.0 - d2 / r2) * (1.0 - d2 / r2);
-}
-
-fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, ground: bool) Rgb {
+// the light level (luma) at the art pixel, and the warm point lights' strength 0..1 (no
+// shadows: a soft bounce). a light falls off by the distance between ground points (the
+// pixel's feet, the light's base)
+fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, ground: bool) Lit {
     const n = normals.vector(normal);
-    var sum: Rgb = rgb_of(pc.ambient) + sun_light(p, n, lift, ground);
+    var level = pc.ambient + sun_light(p, n, lift, ground);
+    var warm: f32 = 0;
     var i: u32 = 0;
     while (i < pc.light_count) : (i += 1) {
         const l = lights.items[i];
-        const fall = falloff(l, p, lift);
-        if (fall > 0) {
-            // toward the light itself on screen: its base lifted by its height
-            const dx = l.x - p[0];
-            const dy = l.y - l.height - p[1];
-            const up = @max(l.height - lift, 1.0);
-            const len = @sqrt(dx * dx + dy * dy + up * up);
-            const lz = up / len;
-            const lambert = (n[0] * dx / len + n[1] * dy / len + n[2] * lz) / lz;
-            const facing = if (pc.flags & L.flag_no_normals != 0)
-                1.0
-            else
-                std.math.clamp(lambert, facing_min, facing_max);
-            const dist = @sqrt(dx * dx + dy * dy);
-            const casts = pc.flags & L.flag_no_shadows == 0 and dist > 1.0;
-            const shade: f32 = if (casts and shadowed(p, dx, dy, dist, height))
-                shadow_keep
-            else
-                1.0;
-            sum += rgb_of(l.color) * @as(Rgb, @splat(fall * facing * shade));
-        }
+        const radius = fixed(L.get(L.Shape, "radius", l.shape), L.radius_unit);
+        const dx = l.x - p[0];
+        const feet_dy = l.y - (p[1] + lift);
+        const d2 = dx * dx + feet_dy * feet_dy;
+        const r2 = radius * radius;
+        if (d2 >= r2) continue;
+        const fall = (1.0 - d2 / r2) * (1.0 - d2 / r2);
+        if (L.get(L.Shape, "warm", l.shape) != 0) warm += fall * l.luma;
+        // toward the light itself on screen: its base lifted by its height
+        const above = fixed(L.get(L.Shape, "height", l.shape), L.height_unit);
+        const dy = l.y - above - p[1];
+        const up = @max(above - lift, 1.0);
+        const len = @sqrt(dx * dx + dy * dy + up * up);
+        const lz = up / len;
+        const lambert = (n[0] * dx / len + n[1] * dy / len + n[2] * lz) / lz;
+        const facing = if (pc.flags & L.flag_no_normals != 0)
+            1.0
+        else
+            std.math.clamp(lambert, facing_min, facing_max);
+        const dist = @sqrt(dx * dx + dy * dy);
+        const casts = pc.flags & L.flag_no_shadows == 0 and dist > 1.0;
+        const shade: f32 = if (casts and shadowed(p, dx, dy, dist, height)) shadow_keep else 1.0;
+        level += l.luma * (fall * facing * shade);
     }
-    return sum;
+    return .{ .level = level, .warm = std.math.clamp(warm, 0.0, 1.0) };
 }
 
-// strength of the warm point lights at p, 0..1 (no shadows: a soft bounce)
-fn warm_strength(p: @Vector(2, f32), lift: f32) f32 {
-    var sum: f32 = 0;
-    var i: u32 = 0;
-    while (i < pc.light_count) : (i += 1) {
-        const l = lights.items[i];
-        if (l.color >> 16 & 255 <= l.color & 255) continue;
-        sum += falloff(l, p, lift) * luma(rgb_of(l.color));
-    }
-    return std.math.clamp(sum, 0.0, 1.0);
+const Lit = struct { level: f32, warm: f32 };
+
+fn fixed(v: u32, unit: f32) f32 {
+    return @as(f32, @floatFromInt(v)) / unit;
 }
 
 // 0..1 ordered dither threshold of the art pixel at p
@@ -321,33 +289,39 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const px: @Vector(2, i32) = .{ @intFromFloat(fc[0]), @intFromFloat(fc[1]) };
     const g = fetch.texel_f(surface, px);
 
-    var rgb = rgb_of(pc.palette[pc.flags >> L.clear_shift & 15]);
-    if (g[3] > 0.5) {
-        const bits = gbuf.bits_of(g);
-        const index = gbuf.get("index", bits);
+    var color = pc.palette[pc.flags >> L.clear_shift & 15];
+    const bits = gbuf.bits_of(g);
+    const index = gbuf.get("index", bits);
+    if (index != 0) {
         if (gbuf.get("lit", bits) == 0) {
-            rgb = rgb_of(pc.palette[index]);
+            color = pc.palette[index];
         } else {
             const normal = gbuf.get("normal", bits);
             const lift = gbuf.lift_of(g);
-            const p = gbuf.center_of(g, world_at(fc[0], fc[1]));
+            const p = gbuf.center_of(g, gbuf.world_at(fc[0], fc[1]));
             const ground = gbuf.get("ground", bits) != 0;
-            var light = light_at(p, normal, gbuf.get("height", bits), lift, ground);
-            if (gbuf.get("emissive", bits) != 0) light = @max(light, @as(Rgb, @splat(1.0)));
+            const light = light_at(p, normal, gbuf.get("height", bits), lift, ground);
+            var level = light.level;
+            if (gbuf.get("emissive", bits) != 0) level = @max(level, 1.0);
             // stipple only light band edges: where a light or the sun adds to the sky; plain
             // night sky light near a ramp step stippled the whole ground
-            const lit_extra = luma(light) - luma(rgb_of(pc.ambient)) > lit_extra_min;
+            const lit_extra = level - pc.ambient > lit_extra_min;
             const dither = if (ground and lit_extra) bayer2(p) * band_dither else 0.0;
-            const steps = ramp_steps(luma(light) + dither);
+            const steps = ramp_steps(level + dither);
             var lit = ramp(index, steps);
-            if (warm_strength(p, lift) * warm_max > bayer4_at(p)) lit = warm_of(lit);
+            if (light.warm * warm_max > bayer4_at(p)) lit = warm_of(lit);
             lit = fogged(lit, steps, p, fc);
-            rgb = rgb_of(pc.palette[lit]);
+            color = pc.palette[lit];
         }
     }
     if (pc.flags & L.flag_impact != 0) {
-        const bright = luma(rgb) > impact_split;
-        rgb = rgb_of(pc.palette[if (bright) impact_light else impact_dark]);
+        const bright = L.luma_of(color) > impact_split;
+        color = pc.palette[if (bright) impact_light else impact_dark];
     }
-    out_color.* = .{ rgb[0], rgb[1], rgb[2], 1.0 };
+    out_color.* = .{
+        @as(f32, @floatFromInt(color >> 16 & 255)) / 255.0,
+        @as(f32, @floatFromInt(color >> 8 & 255)) / 255.0,
+        @as(f32, @floatFromInt(color & 255)) / 255.0,
+        1.0,
+    };
 }

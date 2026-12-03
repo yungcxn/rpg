@@ -213,8 +213,10 @@ pub fn draw_frame(
     const img_view = swap_chain_data.img_views[img_idx];
 
     const sprite_slot = res.sprites.write(frame_idx, L.Sprite, sprites);
-    const capped = lights[0..@min(lights.len, L.max_lights)];
-    const light_slot = res.lights.write(frame_idx, L.Light, capped);
+    var packed_lights: [L.max_lights]L.PackedLight = undefined;
+    const capped = packed_lights[0..@min(lights.len, L.max_lights)];
+    for (capped, lights[0..capped.len]) |*p, l| p.* = .of(l);
+    const light_slot = res.lights.write(frame_idx, L.PackedLight, capped);
     res.lights.write_at(frame_idx, @offsetOf(L.Lights, "warm"), std.mem.asBytes(&warm));
     push.light_count = light_slot[1];
     try command.record_command_buffer(frame_idx, img, img_view, swap_chain_data.extent, .{

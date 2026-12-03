@@ -344,7 +344,7 @@ fn shift_since(then: [2]f32, now: [2]f32) [2]i32 {
     return .{ @intFromFloat(@round(then[0] - now[0])), @intFromFloat(@round(then[1] - now[1])) };
 }
 
-// light 0..1 per channel as 0xRRGGBB, the shaders' color word
+// light 0..1 per channel as 0xRRGGBB, lights' color word (the shaders take its luma)
 fn rgb_word(rgb: [3]f32) u32 {
     var w: u32 = 0;
     for (rgb) |v| w = w << 8 | @as(u32, @intFromFloat(@round(std.math.clamp(v, 0, 1) * 255)));
@@ -374,8 +374,8 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         .map_size = self.res.map_size,
         .time = frame.time,
         .scale = f.scale,
-        .ambient = rgb_word(frame.ambient),
-        .sun = rgb_word(frame.sun),
+        .ambient = L.luma_of(rgb_word(frame.ambient)),
+        .sun = L.luma_of(rgb_word(frame.sun)),
         .sun_shadow = frame.sun_shadow,
         .light_count = 0,
         .flags = @as(u32, frame.glow) << L.glow_mask_shift |

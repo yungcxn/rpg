@@ -1,0 +1,6 @@
+# the open field at noon, clear, 30 s (an hour lasts 15 s: 12 to 14): air, birds,
+# cicadas, the meadow room
+clock 12
+weather clear
+tp 40 30
+step 1800

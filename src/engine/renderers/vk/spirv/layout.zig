@@ -12,7 +12,7 @@ pub const binding_material = 4;
 pub const binding_gbuf = 5;
 pub const binding_shadow_map = 6;
 
-// the sun's shadow map (r, g of rgba16 unorm, one texel per world art px from `shadow_origin`
+// the sun's shadow map (rg16 unorm, one texel per world art px from `shadow_origin`
 // on): every sprite is drawn as its silhouette projected onto the ground along the sun,
 // turned to face the sun (sprites count as round, like trees and people); a texel keeps the
 // highest point that throws shadow onto it and its sprite's feet row (max blend, `sun.key`),
@@ -96,22 +96,61 @@ pub const Sprites = extern struct {
     items: [max_sprites]Sprite,
 };
 
-// x, y, radius in world art pixels, color 0xRRGGBB, brightness falls off smoothly to 0
 // a light standing on the ground at x, y (world art px) and shining from `height` px above
-// it: brightness falls off with the distance between ground points (a streetlamp lights the
-// ground under its pole), normals and short shadows aim at the light itself. 32 bytes, so
-// std140 strides like the cpu
+// it, color 0xRRGGBB: brightness falls off smoothly to 0 at `radius` with the distance between
+// ground points (a streetlamp lights the ground under its pole), normals and short shadows aim
+// at the light itself. the frame's input as games and captures hold it (the pads keep the
+// capture format)
 pub const Light = extern struct {
     x: f32,
     y: f32,
     radius: f32,
     color: u32,
     height: f32 = 16,
-    // plain fields: an array member would need 16 byte alignment in a uniform block
     pad_a: f32 = 0,
     pad_b: f32 = 0,
     pad_c: f32 = 0,
 };
+
+// a light as the light pass reads it: light only steps colors along their ramps, so a color
+// counts by its luma alone, and a warm light (red over blue) tints what it lights
+pub const PackedLight = extern struct {
+    x: f32,
+    y: f32,
+    luma: f32,
+    shape: u32,
+
+    pub fn of(l: Light) PackedLight {
+        const shape: Shape = .{
+            .radius = fixed(u15, l.radius, radius_unit),
+            .height = fixed(u16, l.height, height_unit),
+            .warm = l.color >> 16 & 255 > l.color & 255,
+        };
+        return .{ .x = l.x, .y = l.y, .luma = luma_of(l.color), .shape = @bitCast(shape) };
+    }
+};
+
+// radius and height in fixed point, steps of 1 / unit px
+pub const Shape = packed struct(u32) {
+    radius: u15,
+    height: u16,
+    warm: bool,
+};
+pub const radius_unit = 32.0;
+pub const height_unit = 64.0;
+
+fn fixed(comptime T: type, v: f32, unit: f32) T {
+    const most: f32 = @floatFromInt(@import("std").math.maxInt(T));
+    return @intFromFloat(@round(@max(0, @min(v * unit, most))));
+}
+
+// 0..1 brightness of a 0xRRGGBB color
+pub fn luma_of(c: u32) f32 {
+    const r: f32 = @floatFromInt(c >> 16 & 255);
+    const g: f32 = @floatFromInt(c >> 8 & 255);
+    const b: f32 = @floatFromInt(c & 255);
+    return r / 255.0 * 0.3 + g / 255.0 * 0.59 + b / 255.0 * 0.11;
+}
 
 // each palette index's warm counterpart, 4 bits each, index i in word i / 8 (16 bytes, so
 // std140 lays it out like the cpu)
@@ -133,7 +172,7 @@ pub const Warm = extern struct {
 };
 
 pub const Lights = extern struct {
-    items: [max_lights]Light,
+    items: [max_lights]PackedLight,
     warm: Warm,
 };
 
@@ -171,13 +210,13 @@ pub const Push = extern struct {
     map_size: [2]u32,
     time: u32,
     scale: f32,
-    // sky light everywhere before sun and point lights, 0xRRGGBB, 255 is unshaded
-    ambient: u32,
+    // sky light everywhere before sun and point lights, `luma_of` its color, 1 is unshaded
+    ambient: f32,
     light_count: u32,
     flags: u32,
     viewport_x: f32,
-    // sunlight 0xRRGGBB where the sun reaches, 0 at night
-    sun: u32,
+    // sunlight `luma_of` its color where the sun reaches, 0 at night
+    sun: f32,
     // ground offset of a shadow per art px of height (x, y), the sun shines the other way
     sun_shadow: [2]f32,
     viewport_y: f32,
@@ -215,6 +254,21 @@ pub fn get(comptime T: type, comptime name: []const u8, v: u32) u32 {
 pub fn put(comptime T: type, comptime name: []const u8, v: u32) u32 {
     const bits = @bitSizeOf(@FieldType(T, name));
     return (v & ((1 << bits) - 1)) << @bitOffsetOf(T, name);
+}
+
+test "packed light keeps whole and half px, luma and warm" {
+    const std = @import("std");
+    const lantern: Light = .{ .x = 3.25, .y = 9, .radius = 21.5, .color = 0xffb060, .height = 41 };
+    const p = PackedLight.of(lantern);
+    const s: Shape = @bitCast(p.shape);
+    try std.testing.expectEqual(@as(f32, 21.5), @as(f32, @floatFromInt(s.radius)) / radius_unit);
+    try std.testing.expectEqual(@as(f32, 41), @as(f32, @floatFromInt(s.height)) / height_unit);
+    try std.testing.expect(s.warm);
+    try std.testing.expectEqual(@as(f32, 3.25), p.x);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.7486), p.luma, 0.0001);
+    const cold = PackedLight.of(.{ .x = 0, .y = 0, .radius = 1, .color = 0x4060ff });
+    try std.testing.expect(!@as(Shape, @bitCast(cold.shape)).warm);
+    try std.testing.expectEqual(16, @sizeOf(PackedLight));
 }
 
 test "warm table packs 4 bits per index" {

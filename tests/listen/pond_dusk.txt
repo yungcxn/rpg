@@ -1,0 +1,6 @@
+# the pond at dusk, 30 s (18:30 to 20:30): water, frogs, higurashi, evening birds, the
+# insects coming in from 19:30
+clock 18.5
+weather clear
+tp 48 14
+step 1800

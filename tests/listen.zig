@@ -1,0 +1,117 @@
+// listen: the still scenarios in tests/listen/ (the player standing at a place, an hour, a
+// weather) run headless as the golden runs do; each mix becomes a wav (s16 stereo at the
+// game's rate) in ~/Documents/rpg-review/listen/<name>.wav, with a line of how loud it is
+// (also in lufs.txt there; "moved": the player did not stand still the whole clip).
+// usage: zig build listen
+const std = @import("std");
+const builtin = @import("builtin");
+const engine = @import("engine");
+const runner = @import("runner.zig");
+
+const rate = engine.synth.rate;
+const channels = engine.Mixer.channels;
+const scenes_dir = "tests/listen";
+const out_dir = "Documents/rpg-review/listen";
+
+comptime {
+    // the mix is written as it lies in memory and wav is little endian
+    std.debug.assert(builtin.cpu.arch.endian() == .little);
+}
+
+const Wav = extern struct {
+    riff: [4]u8 = "RIFF".*,
+    riff_size: u32,
+    wave_fmt: [8]u8 = "WAVEfmt ".*,
+    fmt_size: u32 = 16,
+    format: u16 = pcm_format,
+    num_channels: u16 = channels,
+    sample_rate: u32 = rate,
+    byte_rate: u32 = rate * frame_bytes,
+    block_align: u16 = frame_bytes,
+    bits_per_sample: u16 = 16,
+    data: [4]u8 = "data".*,
+    data_size: u32,
+
+    const pcm_format = 1;
+    const frame_bytes = channels * 2;
+
+    fn header(data_size: usize) [@sizeOf(Wav)]u8 {
+        return std.mem.toBytes(Wav{
+            .riff_size = @intCast(@sizeOf(Wav) - 8 + data_size),
+            .data_size = @intCast(data_size),
+        });
+    }
+};
+
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const gpa = init.gpa;
+    const arena = init.arena.allocator();
+    const home = init.environ_map.get("HOME") orelse return error.NoHome;
+    const cwd = std.Io.Dir.cwd();
+    const out_path = try std.fs.path.join(arena, &.{ home, out_dir });
+    try cwd.createDirPath(io, out_path);
+    var out = try cwd.openDir(io, out_path, .{});
+    defer out.close(io);
+    var scenes = try cwd.openDir(io, scenes_dir, .{ .iterate = true });
+    defer scenes.close(io);
+
+    var names: std.ArrayList([]const u8) = .empty;
+    var it = scenes.iterate();
+    while (try it.next(io)) |e| {
+        if (e.kind != .file or !std.mem.endsWith(u8, e.name, ".txt")) continue;
+        try names.append(arena, try arena.dupe(u8, e.name[0 .. e.name.len - ".txt".len]));
+    }
+    std.mem.sort([]const u8, names.items, {}, less);
+
+    var lines: std.Io.Writer.Allocating = .init(arena);
+    for (names.items) |name| {
+        const file = try std.fmt.allocPrint(arena, "{s}.txt", .{name});
+        const script = try scenes.readFileAlloc(io, file, arena, .unlimited);
+        var wav: std.Io.Writer.Allocating = .init(gpa);
+        defer wav.deinit();
+        try wav.writer.splatByteAll(0, @sizeOf(Wav));
+        const o = try runner.run_into(gpa, name, script, &wav.writer);
+        gpa.free(o.trace);
+        defer gpa.free(o.places);
+        const all = wav.written();
+        all[0..@sizeOf(Wav)].* = Wav.header(all.len - @sizeOf(Wav));
+        const pcm: []const i16 = @alignCast(std.mem.bytesAsSlice(i16, all[@sizeOf(Wav)..]));
+        var loudness: engine.Meter.Loudness = .init(rate, channels);
+        loudness.add(pcm);
+        const wav_name = try std.fmt.allocPrint(arena, "{s}.wav", .{name});
+        try out.writeFile(io, .{ .sub_path = wav_name, .data = all });
+        const at = lines.written().len;
+        try lines.writer.print("{s} lufs={d:.1} peak_db={d:.1} clicks={d}{s}\n", .{
+            wav_name,
+            loudness.integrated() orelse -std.math.inf(f32),
+            o.sound.peak_db,
+            o.sound.clicks,
+            if (o.places.len == 0) " moved" else "",
+        });
+        std.debug.print("{s}", .{lines.written()[at..]});
+    }
+    try out.writeFile(io, .{ .sub_path = "lufs.txt", .data = lines.written() });
+    std.debug.print("listen: {d} clips in {s}\n", .{ names.items.len, out_path });
+}
+
+fn less(_: void, a: []const u8, b: []const u8) bool {
+    return std.mem.lessThan(u8, a, b);
+}
+
+// main is left out of zig build test: it would compile the sim a second time (7 s, 2 gb)
+test "the wav header: 44 bytes, s16 stereo at the game's rate, its sizes" {
+    const t = std.testing;
+    const h = Wav.header(4 * rate);
+    try t.expectEqual(44, h.len);
+    try t.expectEqualStrings("RIFF", h[0..4]);
+    try t.expectEqualStrings("WAVEfmt ", h[8..16]);
+    try t.expectEqualStrings("data", h[36..40]);
+    const int = std.mem.readInt;
+    try t.expectEqual(36 + 4 * rate, int(u32, h[4..8], .little));
+    try t.expectEqual(2, int(u16, h[22..24], .little));
+    try t.expectEqual(rate, int(u32, h[24..28], .little));
+    try t.expectEqual(4 * rate, int(u32, h[28..32], .little));
+    try t.expectEqual(16, int(u16, h[34..36], .little));
+    try t.expectEqual(4 * rate, int(u32, h[40..44], .little));
+}
