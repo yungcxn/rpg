@@ -61,3 +61,10 @@ lines and linters:
 timing at 60 fps:
 - alttp swing 2 / 4 / 4 hold / 4 = 14 ticks; slynyrd sword ~6 / 9 / 6 / 3 = 24 ticks.
 - walk and idle 4 frames at 0.2 s (slynyrd); run 6 frames, bob -1, -1, +2.
+- side tumble from a drawn head (2026-12-03, the side roll, row 39 x 18..26): the user's
+  head stamp turned a quarter per frame (r90 dive, r180 upside down, r270 on the back,
+  r0 squat) with a hand drawn tuck layer drawn over it (boots and sand hands as the
+  rotation tells, the cape a small wedge, never the main mass: a big cape reads as the
+  rejected red ball). Close a turned head's open chin side with an outline pass. Hands
+  touching a face read as a beak. px grade scores the user's own up roll 68, so on this
+  hand drawn style the grade is no arbiter; the pairwise critic is (2 of 2 for the new).

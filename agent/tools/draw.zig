@@ -446,16 +446,6 @@ pub fn blade(g: Grid, b: Blade) void {
     };
 }
 
-// a stab's motion: the blade's afterimage `behind` px back from the hand (a sky core, blue
-// edges on its nearer half) and two speed lines beside the blade's front, the lit one
-// (snow) longer; stepped like the blade so they run parallel to its pixels, drawn after it
-// on clear pixels only, so its outline stays
-const Line = struct { across: f64, from: f64, short: f64, color: C };
-const stab_lines = [_]Line{
-    .{ .across = -4, .from = 3, .short = 2, .color = .snow },
-    .{ .across = 4, .from = 6, .short = 4, .color = .sky },
-};
-
 // px from the hand to the blade's last pixel along its axis, and the grip's length
 pub fn tip(b: Blade) f64 {
     return @floatFromInt(looks.get(b.style).grip + 1 + b.len);
@@ -465,6 +455,9 @@ pub fn grip(style: Style) f64 {
     return @floatFromInt(looks.get(style).grip);
 }
 
+// a stab's motion: the blade's afterimage `behind` px back from the hand (a sky core, blue
+// edges on its nearer half), drawn after the blade on clear pixels only, so its outline
+// stays (the speed lines went: noisy at 1x, 2026-12-03)
 pub fn streak(g: Grid, b: Blade, behind: f64) void {
     const a = b.deg * std.math.pi / 180;
     const u = [2]f64{ @cos(a), @sin(a) };
@@ -478,10 +471,6 @@ pub fn streak(g: Grid, b: Blade, behind: f64) void {
         mark(g, b.hand, u, n, fi, -1, .blue);
         mark(g, b.hand, u, n, fi, 1, .blue);
     }
-    for (stab_lines) |l| {
-        var at = l.from;
-        while (at < tip(b) - l.short) : (at += 1) mark(g, b.hand, u, n, at, l.across, l.color);
-    }
 }
 
 // a clear pixel `along` the blade from the hand and `across` it gets `c`
@@ -493,7 +482,7 @@ fn mark(g: Grid, hand: [2]f64, u: [2]f64, n: [2]f64, along: f64, across: f64, c:
     if (pixel(g, p) == 0) put(g, p, @backingInt(c));
 }
 
-test "streak: an afterimage behind the hand, speed lines beside the blade, its outline kept" {
+test "streak: an afterimage behind the hand, no speed lines, the blade outline kept" {
     var px: [32 * 16]u8 = @splat(0);
     const g: Grid = .{ .w = 32, .h = 16, .px = &px };
     const b: Blade = .{ .hand = .{ 8, 8 }, .deg = 0 };
@@ -503,8 +492,8 @@ test "streak: an afterimage behind the hand, speed lines beside the blade, its o
     try std.testing.expectEqual(@backingInt(C.blue), px[7 * 32 + 5]);
     try std.testing.expectEqual(@as(u8, 0), px[7 * 32 + 2]);
     try std.testing.expectEqual(@as(u8, 0), px[8 * 32 + 1]);
-    try std.testing.expectEqual(@backingInt(C.snow), px[4 * 32 + 12]);
-    try std.testing.expectEqual(@backingInt(C.sky), px[12 * 32 + 15]);
+    try std.testing.expectEqual(@as(u8, 0), px[4 * 32 + 12]);
+    try std.testing.expectEqual(@as(u8, 0), px[12 * 32 + 15]);
     try std.testing.expectEqual(@backingInt(C.ink), px[7 * 32 + 12]);
     try std.testing.expectEqual(@as(u8, 0), px[4 * 32 + 10]);
     try std.testing.expectEqual(@as(u8, 0), px[4 * 32 + 21]);

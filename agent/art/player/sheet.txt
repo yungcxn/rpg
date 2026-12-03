@@ -19,11 +19,6 @@ hurt_down 69 0 flash paste neck agent/art/player/hurt_down.txt 8 11
 hurt_up 70 0 flash paste neck agent/art/player/hurt_up.txt 8 11
 hurt_right 71 0 flash paste neck agent/art/player/hurt_right.txt 8 11
 hurt_left 72 0 flash paste neck agent/art/player/hurt_left.txt 8 11
-# the dive roll in row 19 (wide 3, 5 poses): the drawn head turned while tumbling
-roll_down 0 19 wide 3 paste neck agent/art/player/head_down.txt 8 11 frames 0,3,4 paste neck agent/art/player/head_up.txt 8 11 frames 1 paste neck agent/art/player/head_up.txt 8 11 turn r180 frames 2
-roll_up 15 19 wide 3 paste neck agent/art/player/head_up.txt 8 11 frames 0,1,3,4 paste neck agent/art/player/head_up.txt 8 11 turn r180 frames 2
-roll_right 30 19 wide 3 paste neck agent/art/player/head_right.txt 8 11 frames 0,3,4 paste neck agent/art/player/head_right.txt 8 11 turn r90 frames 1 paste neck agent/art/player/head_right.txt 8 11 turn r180 frames 2
-roll_left 45 19 wide 3 paste neck agent/art/player/head_left.txt 8 11 frames 0,3,4 paste neck agent/art/player/head_left.txt 8 11 turn r270 frames 1 paste neck agent/art/player/head_left.txt 8 11 turn r180 frames 2
 swing_down 0 15 wide 3 paste neck agent/art/player/head_down.txt 8 11
 swing_up 12 15 wide 3 paste neck agent/art/player/head_up.txt 8 11
 swing_right 24 15 wide 3 paste neck agent/art/player/head_right.txt 8 11

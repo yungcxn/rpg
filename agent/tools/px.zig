@@ -42,8 +42,8 @@
 //                                    [smear <cx> <cy> <r> <from> <to> <thick>]
 //                                    [streak <px>]`: a band smear (`Wyyb`, 35 % at its
 //                                    tail) under the blade (`draw.blade`); a stab's streak
-//                                    (`draw.streak`): an afterimage <px> behind the hand,
-//                                    speed lines beside the blade; a frame without a hand
+//                                    (`draw.streak`): an afterimage <px> behind the hand;
+//                                    a frame without a hand
 //                                    has no blade; `rake <cx> <cy> <r> <from> <to> <thick>
 //                                    <gap> <stagger> <glyphs> [erode]`: three claw marks
 //                                    (`draw.rake`, the wolf's claws; erode: the share gone

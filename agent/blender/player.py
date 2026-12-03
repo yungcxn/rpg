@@ -124,7 +124,6 @@ def pose(**bones):
 
 IDLE = 0
 WALK = 1000
-ROLL = 2000
 SWING = 3000
 HURT = 4000
 MORPH = 5000
@@ -242,33 +241,6 @@ ACTIONS = {
         (WALK + 40, walk_pose(2, "R")),
         (WALK + 48, walk_pose(0, "L")),
     ],
-    # the dive roll (the user 2026-12-02, review 2026-12-02-roll): a launch crouch, a long
-    # dive head first with the arms reaching, over the shoulder upside down, a deep
-    # landing crouch, rising; the game holds the poses 0 1 1 2 2 3 3 4 4 (Player.roll_slots)
-    "roll": [
-        (ROLL, pose(root=("loc", 0, 0, -0.2), spine=(30, 0, 0), thigh_L=(-50, 0, 0),
-                    shin_L=(70, 0, 0), thigh_R=(-20, 0, 0), shin_R=(60, 0, 0),
-                    upperarm_L=(-40, 0, 0), upperarm_R=(-40, 0, 0), forearm_L=(-20, 0, 0),
-                    forearm_R=(-20, 0, 0), cape=(8, 0, 0), cape_low=(0, 0, 0))),
-        (ROLL + 3, pose(root=("loc", 0, -1.0, 7.0), pivot=(70, 0, 0), spine=(10, 0, 0),
-                        upperarm_L=(-160, 0, 0), upperarm_R=(-160, 0, 0),
-                        forearm_L=(-10, 0, 0), forearm_R=(-10, 0, 0), thigh_L=(20, 0, 0),
-                        thigh_R=(10, 0, 0), shin_L=(20, 0, 0), shin_R=(30, 0, 0),
-                        cape=(20, 0, 0), cape_low=(15, 0, 0))),
-        (ROLL + 9, pose(root=("loc", 0, 0, 7.2), pivot=(200, 0, 0), spine=(55, 0, 0),
-                        thigh_L=(-110, 0, 0), thigh_R=(-110, 0, 0), shin_L=(120, 0, 0),
-                        shin_R=(120, 0, 0), upperarm_L=(-70, 0, -10),
-                        upperarm_R=(-70, 0, 10), forearm_L=(-60, 0, 0),
-                        forearm_R=(-60, 0, 0), cape=(-20, 0, 0), cape_low=(-20, 0, 0))),
-        (ROLL + 15, pose(root=("loc", 0, 0, -1.0), pivot=(330, 0, 0), spine=(40, 0, 0),
-                         thigh_L=(-80, 0, 0), thigh_R=(-60, 0, 0), shin_L=(100, 0, 0),
-                         shin_R=(110, 0, 0), upperarm_L=(-30, 0, -20),
-                         upperarm_R=(-30, 0, 20), cape=(30, 0, 0), cape_low=(20, 0, 0))),
-        (ROLL + 21, pose(root=("loc", 0, 0, -0.6), spine=(15, 0, 0), thigh_L=(-30, 0, 0),
-                         thigh_R=(-20, 0, 0), shin_L=(45, 0, 0), shin_R=(40, 0, 0),
-                         upperarm_L=(-10, 0, -10), upperarm_R=(-10, 0, 10),
-                         cape=(6, 0, 0), cape_low=(0, 0, 0))),
-    ],
     # the right hand swing: wind up, slash, follow through, recover
     "swing": [
         (SWING, pose(root=("loc", 0, 0, -0.6), spine=(-6, -16, 8), head=(-4, 10, 0),
@@ -383,14 +355,12 @@ ACTIONS = {
 
 FACINGS = ["down", "up", "right", "left"]
 # the head is a drawn sprite per facing (agent/art/player/head_*.txt) pasted at the neck
-# mark: at 10 px a face is an icon 3d cannot draw; the roll turns it in quarter steps
-# (agent/art/player/sheet.txt paste turn)
+# mark: at 10 px a face is an icon 3d cannot draw
 HEAD = [n for n, b, *_ in PARTS if b == "head"]
 SHOTS = []
 for f in FACINGS:
     SHOTS.append((f"idle_{f}", "idle", f, [IDLE, IDLE + 40], HEAD))
     SHOTS.append((f"walk_{f}", "walk", f, [WALK + 8 * i for i in range(6)], HEAD))
-    SHOTS.append((f"roll_{f}", "roll", f, [t for t, _ in ACTIONS["roll"]], HEAD))
     SHOTS.append((f"hurt_{f}", "hurt", f, [HURT], HEAD))
     for arc in ("swing", "back", "chop", "thrust"):
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc

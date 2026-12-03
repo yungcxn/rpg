@@ -108,17 +108,17 @@ tap heavy
 step 16
 golden wolf_pounce_down
 step 30
-# the dive roll facing right, mid dive (agent/blender/player.py roll), the traveler again
+# the side roll facing right, upside down (the tumble's frame 3), the traveler again
 tap morph
 step 60
 tap right
 step 1
 tap roll
-step 5
+step 11
 golden roll_right
 # particles (src/game/particles.zig): sparks and a glint off a rock,
 # sand kicked up by a run, embers rising from the lantern after dark
-step 40
+step 34
 fx impact off
 weather clear
 clock 11

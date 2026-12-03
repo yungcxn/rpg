@@ -107,3 +107,5 @@
 2026-12-02-39 palette 32: 16 distinct new colors, one 5 bit build, in game modes 32 16 8
 2026-12-02-40 colors: the 8 color mode dropped, robot and morph frame rendered whole
 2026-12-02-41 16 colors final: palette 32 reverted, 4 bit engine, robot and morph_down1 in 16
+2026-12-03-1 debt: slow zig build test
+2026-12-03-2 roll: the user's tuck roll back, a new side roll, dive gone; thrust lines dropped; m1 q

@@ -26,10 +26,9 @@ const wolf_dash = 3.2;
 // ticks of the change into the wolf and back (invulnerable while it plays)
 pub const morph_in = 40;
 pub const morph_out = 30;
-pub const roll_ticks: u32 = roll_slots.len * roll_frame_ticks;
+const roll_frames = art.player.roll.get(.down).frames;
+pub const roll_ticks: u32 = roll_frames * roll_frame_ticks;
 const roll_frame_ticks = 3;
-// the roll's pose per 3 tick slot: the dive and the over the shoulder hold two slots each
-const roll_slots = [_]u8{ 0, 1, 1, 2, 2, 3, 3, 4, 4 };
 // the roll is invulnerable in its middle (dodging through harm)
 const i_frames_from = 3;
 const i_frames_to = 20;
@@ -516,7 +515,7 @@ pub fn frame(self: *const Player) u32 {
         .walk => walk_frame_ticks,
         .run => run_frame_ticks,
         .roll => if (self.wolf) roll_ticks / art.wolf.dash_frames else {
-            return roll_slots[@min(self.mode_ticks / roll_frame_ticks, roll_slots.len - 1)];
+            return @min(self.mode_ticks / roll_frame_ticks, roll_frames - 1);
         },
         .attack => return if (self.wolf) self.wolf_frame() else swing_body[self.swing_phase()],
         .morph => {

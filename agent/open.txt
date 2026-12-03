@@ -1,6 +1,26 @@
 open: the agent's backlog, top first; the agent works it top down (playbooks/next.txt).
 One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. Debt: debt.txt.
 
+milestones, in order (agent order 2026-12-03, the user may reorder):
+- m1 combat overhaul (the user 2026-12-03; kb/design.txt combat 2026-11-29): combat,
+  combos and animations redone with a full weapon setup, planned first, inspired by the
+  dark souls games (move sets per weapon class, chains, heavy, roll / sprint attacks,
+  parry and riposte); the architecture q is in ask.txt (agent draft: option B, Form as
+  data). First steps, since they are the dodge and the wolf's move set:
+  - player roll: done (log 2026-12-03-2), the side roll waits on the user's look in
+    ask.txt; next if they mind: a mid crouch between frames 1 and 2 (a critic's note)
+  - werewolf (the user 2026-12-03: "i love the werewolf and leap"): its up and down
+    attacks cover only left / right, make them cover the whole faced side; a bit more
+    detailed face
+- m2 a vampire and a cyborg (the user 2026-12-03, kb/design.txt): each its own form,
+  morph animation and move set on m1's combat, planned with m1
+- m3 art overhaul (top priority, the user 2026-11-30): more creatures of direction C
+  (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests; after m1,
+  because a creature's telegraphs and hit reactions follow the combat it is built for
+- m4 ambience realism (big goal, the user 2026-12-03): ambient sound; much more realistic
+  ambient particles; small motes, wind, falling leaves and the like (log 2026-12-02-38)
+
+the rest:
 - lean: no current target (2026-12-02 review): sheet packing and catalog checks are
   finite (zig comptime), raster and mixer are floats (tier 3), the bars and bag are in
   tests/verify.zig under fuzz. Next candidates arrive with save files, quests, crafting
@@ -16,8 +36,6 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
 - particles (taste 2026-12-02 yes, log 2026-12-02-37): weak spots left: path dust in tree
   shade reads pink, no particle sounds yet. Ambient redo (log 2026-12-02-38) waits on the review
   ~/Documents/rpg-review/2026-12-02-ambient; embers stay small on the lantern's dithered halo
-- art overhaul (top priority, the user 2026-11-30): more creatures of direction C
-  (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests
 - reference sheets (the user 2026-12-03: "use the reference spreadsheets from the games
   for really nice sprites"): agent/reference/<game> (gitignored, study only, never copied):
   chrono-trigger 84, mega-man-x 1-3 47 (colors), zelda-link-to-the-past 7, final-fantasy-6
@@ -28,8 +46,8 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
   gba / gbc, the spriters resource refuses scripts: the user saves them by hand or skips)
 - player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso); the
   thrusts (2026-12-02 stab pass) still have a weak wind back
-  (right frame 0 near idle), a small down travel (the overlay cell) and speed lines the
-  critics call noisy at 1x on the saber and the down facing (kb/3d-pixel.txt stabs),
+  (right frame 0 near idle), a small down travel (the overlay cell; speed lines dropped
+  2026-12-03, the afterimage stays),
   the up facing hides the hand, swing_down's contact frame jumps from the slash
   (kb/3d-pixel.txt, 2026-12-02)
 - sprites cut by their cell (the user 2026-12-02: "the outlines are often times bugged
@@ -39,6 +57,8 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
 - player and wolf fixes wait on the user's look: ~/Documents/rpg-review/2026-12-02-fixes;
   the wolf pounce up crouch and landing grade 86 from the fresh export (lumpy outline):
   retune the pose if the user minds
+- old drawn player frames (rows 35-40, 63 x 0-39): 3d is the base (kb/design.txt
+  2026-12-03); clear them except row 39 (the roll) once nothing reads them (art.zig grep)
 - run strip for the player (the user 2026-12-02, kb/design.txt): 6 frames at 5 ticks per
   facing from the 09_01 guide (lean, long stride, a bob in the air), new sheet cells
 - bed balance (kb/testing.txt, log 2026-12-02-24): night rain -23.9 lufs, 6 lu over every

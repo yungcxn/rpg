@@ -5,27 +5,22 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
 - taste the grazer robot rendered fresh (log 2026-12-02-40): every shot from the model,
   48x16, whole outlines (the cut 16 px cells lost them), in the 16 colors (the page shows
   the dropped 32). see: zig build run, the wrecks; ~/Documents/rpg-review/2026-12-02-chars
-- taste player 3d (2026-11-30): bodies, drawn heads, every facing (the roll: the dive roll
-  you picked, 2026-12-02). see: zig build run. keep it? (then the old frames, rows 35-40
-  and 63 x 0-39, go)
+- taste side roll (2026-12-03, log 2026-12-03-2): your up / down tuck roll is back as it
+  was; the side roll is new in its style (your crouch frames, a dive, upside down with
+  the boots over, over the back, a squat, rising). see: the page at 127.0.0.1:47321
+  (~/Documents/rpg-review/2026-12-03-side-roll, zig run agent/tools/review.zig -- <dir>)
+  or zig build run, face right, roll. "1 left" (the old) or "1 right" (the new)?
 - taste wolf idle (2026-12-02): 60 ticks a pose (was 40), in game already.
   see: ~/Documents/rpg-review/2026-12-02-roll, question 2
 - taste down / up attacks (2026-12-02): swing, backhand and thrust facing down and up got
   their own keys, the hand travels a big arc now (the right facing is unchanged). Two
   critics: swing up and both backhands better; swing down and thrusts split. Better than
   before? see: zig build run, face down / up, attack; films in tests/golden/img/arc_*
-- taste thrust stab (2026-12-02): wind back, extension with a streak (afterimage and two
-  speed lines), hold, pull back, every facing and weapon. Critics: new beats old on the
-  stab read (4 of 4), clean pixels go to the old (the lines), style split. Keep the
-  lines, or drop them and keep only the afterimage? see: zig build run, sprint + attack
-  (or a riposte); films /tmp/thrust_agent/{before,after}/*_film.png
 - taste ai sound (2026-12-02): local stable audio 3 clips beside ours, gain matched;
   listen in the order of the list. Per pair: ship (trimmed), layer under ours, or drop?
   Does the realistic dry style fit at all? see: ~/Documents/ai/results/sound/wav/listen.txt
 - taste grazer robot (2026-11-30): shell, moss, legs, lamp eye moods. see: zig build run,
   the wrecks in the west
-- taste werewolf 3d (2026-11-30) against the approved 2026-11-29 front idle (that one had
-  broader, spikier purple mane wings). see: zig build run, t or u
 - taste combat feel, weapons (rusty, great, saber: v or n), juice, the four attack arcs
   (swing, backhand, chop, thrust), plateau shadows. see: zig build run
 - taste sound after the click fixes (2026-12-02): noise sounds got a new seed, grass steps
@@ -35,6 +30,15 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   see: zig build run, walk grass and sand, t for the wolf
 - taste ambience (2026-11-30): beds, places, room echo, bird songs. see: zig build run,
   walk forest, water, cliff; levels live in ambience.beds
+- q m1 combat architecture (agent draft 2026-12-03, today: one 14 move enum, a comptime
+  table per weapon incl. the wolf, combat.zig:12; arcs mapped in a switch, Player.zig:494;
+  the wolf special cased in ~12 places). A: grow today's tables (smallest diff, tables
+  double, each morph adds ifs). B: per class deltas on a shared archetype, flattened at
+  comptime into today's table; a Form (wolf, vampire, cyborg) is data, not ifs; moves name
+  a body motion, so a new weapon class costs blades only. C: runtime move graph from text
+  (live tuning, breaks comptime first). Pick: B. Then: weapon classes first (all three or
+  the sword alone), poise (robots stagger on every hit today), stamina gate (start above 0
+  today), riposte (all hp today) and chain lengths per class.
 - q a hud sign of the weapon in hand (only the state line weapon= today)?
 - q which sprites are missing that you want first?
 - q the sign texts are agent placeholders: the user writes the real ones
