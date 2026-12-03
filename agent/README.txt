@@ -55,14 +55,17 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   picks to <page dir>/answers.txt; pages from agent/review/ (playbooks/review.txt).
 - log: add <title> < body (log.txt line + log/<id>.txt), migrate <old.md>.
 - crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b]: a headless claude for one
-  job, task.txt in, result.txt + meta.txt out (playbooks/next.txt says when).
+  job, task.txt in, result.txt + meta.txt out (playbooks/next.txt says when); crew judge
+  <cases> <template> <run dir> [--set s] [--batch k] [--score]: the art judge over cases,
+  both orders, scored against the user (playbooks/art.txt step 4, agent/crew/judge.txt).
 - linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--size WxH] [--arg x] builds (zig build install), starts the game paused, checks exit
   and validation log (playbooks/play-test.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
-  shape synth elevate film grade compose smear blade pose rot outline grow bladespec
-  rakespec raster rasterize free (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).
+  shape synth elevate film grade compose smear blade pose rot outline grow bladespec font
+  rakespec raster rasterize free shots pair diff (playbooks/pixel-art.txt, art.txt,
+  3d-pixel.txt).
 - loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
   clicks. listen (zig build listen): tests/listen/*.txt as wav clips (kb/audio.txt).
 - lane (zig build lane -- <status|merge> <worktree>, from the main checkout): merges a lane
@@ -75,7 +78,7 @@ status (agent/):
 - log.txt: one line per entry, details in log/<id>.txt; read only for history.
 - budgets.txt: seconds per command before it is debt.
 
-playbooks: next (the self-planning loop, crew), art (every visual, the critic),
+playbooks: next (the self-planning loop, crew), art (every visual, the judge, guards),
 3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (explorer, lean,
 fuzz), ideas, play-test, zig-upgrade.
 

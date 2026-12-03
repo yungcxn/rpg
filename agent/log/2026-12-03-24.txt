@@ -1,0 +1,42 @@
+done:
+- relaunched lane: the stopped run's work (worktree agent-aefc74ef2f7156b30, unreviewed) read
+  hunk by hunk, three way merged onto 331b0e5 (only main's own newer hunks conflicted, taken
+  from main), its sheet tiles copied (rows 19, 20, 44 cols 0-91, 45 cols 41-82, 94, 95),
+  every face rebaked from agent/art/ui and compared: bit for bit the same.
+- one font, b (no font a): faces plain 44, bold 19, cursive 20, dark 94, gild 95 (px font,
+  agent/tools/font.zig; font_b_bold.txt redraws M N V W); markup *bold* and _cursive_
+  checked at compile time (text.zig); bold glint and cursive wave from the tick (scene.zig).
+- strings in mixed case, sign meanings kept: dialogue, menu labels, item names and an item
+  line each (items.zig about), key names (Ctrl, Space, Enter, Tab, Esc, Arrows).
+- windows (ui.zig state, scene.zig drawing): the plate with corner rivets only, label tabs
+  (red for people), keycaps in two groups and a footer, the bag grid with a gliding cursor,
+  counts beside the slot, the item line; use acts on the selected slot (Game.use_slot,
+  first_food gone); open 10 + glint 2, close 6, glide 5, page turn 2 + 6.
+- hud: stamina per px with the lag trail and red empty flash, heart flash and chips, the
+  pickup toast; the weapon sign (the user's pick today): 3 icons with half and edge frames
+  (row 45 cols 83-91, agent/art/ui/pieces/weapon_*.txt), a 6 tick flip on a swap.
+- dialogue: typing waits for the unroll, +6 ticks after a comma, +12 after . ! ?, people's
+  letters drop in, machines run blue static ahead.
+- wrap by px: proofs/Proofs/Wrap.lean models the pen (styled widths, kern after a cursive
+  run, the lean past the box) and the rows over px; boxes apart, rows fit, flatten, greedy,
+  pages 1-3; Vectors.lean writes glyph tokens per word, tests/vectors.zig replays them
+  through text.Pen and dialogue.Rows (317 cases).
+- old box cells (row 45 cols 0-8) cleared; agent/art/ui/font_a.txt deleted; max_ui 768
+  (worst case 721 with every window open on the longest page, a test); goldens: 25 images
+  blessed (every hud gets the weapon sign and the per px stamina bar, give lines show the
+  toast, controls_menu, bag (moved after the robot, the cursor and item line) and the new
+  talk_princess show the new windows); scenario goldens unchanged.
+- page ~/Documents/rpg-review/2026-12-03-ui-build (not served): 1 as built (dish, sign,
+  menu, bag), 2 bold and cursive animated, 3 open / close and cursor, 4 stamina, hearts,
+  pickup, 5 princess, sign, dish typing, 6 the weapon sign (left the hud today); left the
+  concept page's strips, right the game at 1x; checked headless.
+- gate --gpu green (all eight gpu live tests).
+why:
+- bold and cursive as own cells: screen sprites have no recolor and no alpha; a glyph drawn
+  twice 1 px apart lets the second copy's shadow cut the first one's stems.
+- the weapon sign without a slot frame, right of the bars under the last heart: it reads at
+  1x on grass with its ink outline; the flip is a squash (half, edge) of the icon, no card.
+- no page turn in the review: no text needs a second page at 190 px rows; the turn has
+  scene tests.
+- test sprite buffers stay 2048 (the stopped run raised them to 4096 in robot and particle
+  tests other lanes touch): max_ui sized to the measured worst case instead.

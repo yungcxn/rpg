@@ -3,15 +3,21 @@
 // task.txt in (the whole brief: the crew member knows nothing else), result.txt and meta.txt
 // out. Sonnet by default; --opus only for hard, quality critical work sonnet failed at.
 // usage: zig run agent/tools/crew.zig -- <job dir> [--opus] [--usd n] [--turns n]
-//        [--tools Read,Grep,Glob]
+//        [--tools Read,Grep,Glob] [--sealed]
+//        crew judge ...: the art judge over cases, both orders (judge.zig)
+// sealed: claude runs inside the job dir and reads only it. A job dir outside any git repo
+// also keeps out the repo's context (its git log, CLAUDE.md, memory): critics need that, the
+// log and commits carry the user's verdicts.
 const std = @import("std");
 const Io = std.Io;
+const judge = @import("judge.zig");
 
-const Opts = struct {
+pub const Opts = struct {
     model: []const u8 = "sonnet",
     usd: []const u8 = "1",
     turns: []const u8 = "30",
     tools: []const u8 = "Read,Grep,Glob",
+    sealed: bool = false,
 };
 
 // the crew member's frame: what holds for every job
@@ -22,7 +28,7 @@ const rules =
     \\check. Say when you are unsure instead of guessing. Answer in English.
 ;
 
-const Result = struct {
+pub const Result = struct {
     result: []const u8 = "",
     is_error: bool = false,
     total_cost_usd: f64 = 0,
@@ -35,19 +41,32 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
     if (args.len < 2) usage();
-    const job = args[1];
-    const opts = try parse(args[2..]);
-    const root = Io.Dir.cwd();
-    const task_path = try std.fs.path.join(arena, &.{ job, "task.txt" });
-    const task = try root.readFileAlloc(io, task_path, arena, .unlimited);
-    const prompt = try std.fmt.allocPrint(arena, "job dir: {s}\n\n{s}", .{ job, task });
-
     // the project hooks are for the main session: a crew member skips them (hook.zig)
     var env = try init.environ_map.clone(arena);
     try env.put("AGENT_CREW", "1");
+    if (std.mem.eql(u8, args[1], "judge")) return judge.run(io, arena, &env, args[2..]);
+    const parsed = try runJob(io, arena, &env, args[1], try parse(args[2..]));
+    if (parsed.is_error) std.process.exit(1);
+}
+
+/// One job: task.txt in, result.txt and meta.txt out.
+pub fn runJob(
+    io: Io,
+    arena: std.mem.Allocator,
+    env: *const std.process.Environ.Map,
+    job: []const u8,
+    opts: Opts,
+) !Result {
+    const root = Io.Dir.cwd();
+    const task_path = try std.fs.path.join(arena, &.{ job, "task.txt" });
+    const task = try root.readFileAlloc(io, task_path, arena, .unlimited);
+    // sealed, claude starts inside the job dir: the brief names it by its whole path
+    const named = if (opts.sealed) try root.realPathFileAlloc(io, job, arena) else job;
+    const prompt = try std.fmt.allocPrint(arena, "job dir: {s}\n\n{s}", .{ named, task });
     const r = try std.process.run(arena, io, .{
         .argv = try argv(arena, opts, prompt),
-        .environ_map = &env,
+        .environ_map = env,
+        .cwd = if (opts.sealed) .{ .path = job } else .inherit,
     });
     const parsed = std.json.parseFromSliceLeaky(Result, arena, r.stdout, .{
         .ignore_unknown_fields = true,
@@ -67,24 +86,28 @@ pub fn main(init: std.process.Init) !void {
     std.debug.print("{s}: {s}, {d:.3} usd, {d} turns\n", .{
         job, if (parsed.is_error) "error" else "done", parsed.total_cost_usd, parsed.num_turns,
     });
-    if (parsed.is_error) std.process.exit(1);
+    return parsed;
 }
 
 fn usage() noreturn {
     std.debug.print(
-        "usage: crew <job dir> [--opus] [--usd n] [--turns n] [--tools a,b]\n",
+        "usage: crew <job dir> [--opus] [--usd n] [--turns n] [--tools a,b] [--sealed]\n",
         .{},
     );
     std.process.exit(2);
 }
 
-fn parse(args: []const []const u8) !Opts {
+pub fn parse(args: []const []const u8) !Opts {
     var o: Opts = .{};
     var i: usize = 0;
     while (i < args.len) : (i += 1) {
         const a = args[i];
         if (std.mem.eql(u8, a, "--opus")) {
             o.model = "opus";
+            continue;
+        }
+        if (std.mem.eql(u8, a, "--sealed")) {
+            o.sealed = true;
             continue;
         }
         if (i + 1 >= args.len) return error.MissingValue;
@@ -119,8 +142,9 @@ test "options: sonnet and read only by default, opus and caps on request" {
     const d = try parse(&.{});
     try std.testing.expectEqualStrings("sonnet", d.model);
     try std.testing.expectEqualStrings("Read,Grep,Glob", d.tools);
-    const o = try parse(&.{ "--opus", "--usd", "3", "--tools", "Read,Write" });
+    const o = try parse(&.{ "--opus", "--usd", "3", "--tools", "Read,Write", "--sealed" });
     try std.testing.expectEqualStrings("opus", o.model);
+    try std.testing.expect(o.sealed and !d.sealed);
     try std.testing.expectEqualStrings("3", o.usd);
     try std.testing.expectError(error.MissingValue, parse(&.{"--usd"}));
     const a = try argv(std.testing.allocator, o, "p");

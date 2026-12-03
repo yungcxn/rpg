@@ -97,3 +97,8 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   souls-right, keep
 2026-12-03 yes crackle (asked in chat: the wolf's morph growl, thunder, creak read as clicks
   to the meter): wanted crackle; the meter exempts them (sfx.zig click test)
+2026-12-03 mixed m5 ui as built (review 2026-12-03-ui-build, 6 steps): nice preview,
+  everything thats new is nice but i think the font is still not readable its too
+  concised; too "eingequetscht" (squeezed: font b's cap 6, x-height 4, widths 1-5, gap 1)
+2026-12-03 yes animated styles (same review): but the animated boldness is needed, animated
+  cursive is nice (keep both while the font gets less squeezed)

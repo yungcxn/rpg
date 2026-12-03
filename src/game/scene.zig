@@ -6,6 +6,8 @@ const Game = @import("Game.zig");
 const Player = @import("Player.zig");
 const lighting = @import("lighting.zig");
 const dialogue = @import("dialogue.zig");
+const text = @import("text.zig");
+const ui = @import("ui.zig");
 const items = @import("items.zig");
 const input = @import("input.zig");
 const combat = @import("combat.zig");
@@ -87,31 +89,101 @@ const hand = std.enums.EnumArray(Dir, [2]f32).init(.{
 });
 // the flame inside the held lantern cell
 const flame = [2]f32{ 3, 4 };
-// the bag: a box of tiles centered in the view, a slot per key item and bag stack
-const bag_box_cols = 11;
-const bag_box_rows = 5;
-const slot_gap = 18;
-// dialogue box in tiles, centered at the bottom of the view; text inset in art px. the
-// name plate peeks out above its top left, the arrow blinks when the next page waits
-const box_cols = 13;
-const box_rows = 3;
-const box_margin = 6;
-const text_inset = 8;
-// the controls menu: 13 x 7 tiles fit the narrowest view (4:3 at 160 rows: 213 px)
-const menu_box_cols = 13;
-const menu_box_rows = 7;
-const menu_col_px = 96;
-const plate_peek = 12;
-const plate_inset = 6;
-const plate_max_cols = 6;
-const arrow_blink_ticks = 20;
 // the narrowest view (4:3 at 180 px, `engine.Renderer.Config.min_aspect`)
-const min_view_w = 240;
+pub const min_view_w = 240;
+pub const view_h = 180;
+// windows: px from a plate's edge to its content, between rows of text, blink of the arrow
+const inset = 9;
+const arrow_blink_ticks = 20;
+const tab_pad = 5;
+const tab_dx = 6;
+const tab_rise = 6;
+// the dialogue box at the bottom of the view, its text `dialogue.width` px wide
+const talk_size: ui.Size = .{ .w = 208, .h = 48 };
+const talk_margin = 6;
+// a typed letter of a person rises from 1 px below for this many ticks; machines run this
+// many glyphs of static ahead of the text, a static glyph changes every `static_ticks`
+const drop_ticks = 2;
+const static_ahead = 3;
+const static_ticks = 2;
+// bold glyphs catch a glint (gild) sweeping 1 glyph every 2 ticks, 3 wide, every 180 ticks;
+// cursive ones ride a wave 1 px up, 2 glyphs wide, 1 glyph every 4 ticks, every 64 ticks
+const glint_step = 2;
+const glint_len = 3;
+const glint_every = 90;
+const wave_step = 4;
+const wave_len = 2;
+const wave_every = 16;
+// the bag: a heading column, 4 x 3 slots `bag_pitch` apart, the item line under them
+pub const bag_pitch = [2]i16{ 22, 22 };
+const bag_heading_w = 30;
+const bag_size: ui.Size = .{
+    .w = 2 * inset + bag_heading_w + ui.bag_cols * bag_pitch[0] - 6,
+    .h = inset + ui.bag_rows * bag_pitch[1] + 4 + art.font.line + inset - 1,
+};
+// keycaps: px of padding around the key name, between two keys, the label column
+const key_pad = 2;
+const key_gap = 2;
+const menu_row = 11;
+const menu_col_gap = 10;
+const menu_label_w = blk: {
+    @setEvalBranchQuota(100_000);
+    var w: u16 = 0;
+    for (input.menu_groups) |g| for (g.entries) |e| {
+        w = @max(w, text.line_px(e.label));
+    };
+    break :blk w + 5;
+};
+const menu_col_w = blk: {
+    @setEvalBranchQuota(100_000);
+    var w: [input.menu_groups.len]u16 = @splat(0);
+    for (input.menu_groups, &w) |g, *cw| for (g.entries) |e| {
+        cw.* = @max(cw.*, menu_label_w + keys_px(e.keys));
+    };
+    break :blk w;
+};
+// px from the plate's top to the headings, the first row, the rule over the footer, the
+// footer
+const menu_entries: u32 = @max(
+    input.menu_groups[0].entries.len,
+    input.menu_groups[1].entries.len,
+);
+const menu_head_dy = inset + 3;
+const menu_rows_dy = menu_head_dy + art.font.line + 3;
+const menu_rule_dy = menu_rows_dy + (menu_entries - 1) * menu_row + art.plate.key_h + 2;
+const menu_footer_dy = menu_rule_dy + 4;
+const menu_size: ui.Size = .{
+    .w = even(2 * inset + menu_col_w[0] + menu_col_gap + menu_col_w[1]),
+    .h = even(menu_footer_dy + art.plate.key_h + inset - 2),
+};
+// the pickup toast under the bars
+const toast_h = 20;
+const toast_y = 48;
+// the weapon sign's cell right of the bars, under the last heart, centered on the bars
+const weapon_sign_at = [2]f32{ 40, 25 };
 comptime {
-    const text_w = dialogue.cols * art.font.advance + 2 * text_inset;
-    if (box_cols * tile_px < text_w) @compileError("dialogue box narrower than its text");
-    if (box_cols * tile_px + 2 * box_margin > min_view_w) @compileError("box wider than a view");
+    for ([_]ui.Size{ talk_size, bag_size, menu_size }) |sz| {
+        if (sz.w + 2 > min_view_w or sz.h + 2 > view_h) @compileError("a window wider than a view");
+    }
+    if (talk_size.w < dialogue.width + 2 * inset) @compileError("the box narrower than its text");
 }
+
+fn even(v: u32) u32 {
+    return (v + 1) & ~@as(u32, 1);
+}
+
+fn keys_px(keys: []const []const u8) u16 {
+    var w: u16 = 0;
+    for (keys) |k| w += key_w(k) + key_gap;
+    return w - key_gap;
+}
+
+// at least both ends and one middle: strips cannot draw a part of a middle
+fn key_w(name: []const u8) u16 {
+    const P = art.plate;
+    return @max(2 * P.end_px + P.mid_px, text.line_px(name) + 2 * key_pad);
+}
+
 // bolts fly this high over their ground point; their and the saber's light
 const bolt_lift = 10;
 const bolt_frame_ticks = 4;
@@ -126,11 +198,8 @@ const arc_color = 0xd0f0ff;
 const arc_height = 3;
 // the "press E" bubble sits just above the princess's head
 const bubble_dy = 4;
-// screen sprites drawn last: hearts, stamina, mana, the name plate and name, the box, its
-// text, the arrow
-const max_ui = 2 * hearts + 6 * art.stamina.pieces + 2 + 2 * plate_max_cols + box_cols * box_rows +
-    dialogue.cols * dialogue.rows + 1 + bag_box_cols * bag_box_rows +
-    3 * (std.enums.values(items.Item).len + items.bag_slots) + 8;
+// screen sprites drawn last: the hud, the toast and the windows (a test opens them all)
+pub const max_ui = 768;
 
 // extra render load for performance tests, spread over the view; not part of the world
 pub const Stress = struct {
@@ -546,12 +615,33 @@ pub fn sprites(
         out[n] = art.sprite(cam[0] + x, cam[1] + @mod(y, view[1]), art.props.sunflower, 1, 2);
         n += 1;
     }
-    // hearts from health in halves: full, half (over an empty one) or empty
+    n += hud(out[n..], game);
+    n += windows(out[n..], game, view);
+    return out[0..n];
+}
+
+// the windows showing (open, opening or closing): the bag, the dialogue, the controls menu
+pub fn windows(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+    var n: usize = 0;
+    if (game.ui.bag.shape(bag_size) != null) n += bag(out[n..], game, view);
+    if (game.ui.talk.shape(talk_size) != null) n += talk_box(out[n..], game, view);
+    if (game.ui.menu.shape(menu_size) != null) n += controls(out[n..], game, view);
+    return n;
+}
+
+// hearts (a lost half flashes, then its heart jolts and sheds chips), stamina per px with
+// its lag trail and red empty flash, mana, the wolf gauge, the held item, the pickup toast
+fn hud(out: []art.Sprite, game: *const Game) usize {
+    const h = &game.ui.hud;
+    var n: usize = 0;
     for (0..hearts) |i| {
-        const x: f32 = @floatFromInt(hud_margin + i * (tile_px + 2));
+        var x: f32 = @floatFromInt(hud_margin + i * (tile_px + 2));
+        var y: f32 = hud_margin;
+        const hit = i == h.heart and h.heart_t < ui.heart_flash + ui.heart_chips;
+        if (hit and h.heart_t == ui.heart_flash) y += 1;
         const left = @as(i32, game.health) - @as(i32, @intCast(i * 2));
         if (left == 1) {
-            out[n] = art.hud(x, hud_margin, art.heart_empty);
+            out[n] = art.hud(x, y, art.heart_empty);
             n += 1;
         }
         const c = if (left >= 2)
@@ -560,52 +650,158 @@ pub fn sprites(
             art.heart_half
         else
             art.heart_empty;
-        out[n] = art.hud(x, hud_margin, c);
+        out[n] = art.hud(x, y, c);
         n += 1;
+        if (!hit) continue;
+        if (h.heart_t < ui.heart_flash) {
+            out[n] = art.hud(x, y, art.heart_flash);
+            n += 1;
+            continue;
+        }
+        x += tile_px / 2;
+        y += tile_px / 2;
+        n += chips(out[n..], x, y, h.heart_t - ui.heart_flash);
     }
-    // stamina under the hearts, mana under it
     const bar_y = hud_margin + tile_px + 2;
-    n += gauge(out[n..], bar_y, game.stamina / Game.max_stamina, art.stamina.fill);
+    n += stamina_bar(out[n..], bar_y, game);
     n += gauge(out[n..], bar_y + mana_dy, game.mana / combat.max_mana, art.stamina.mana_fill);
     const wolf_share = game.wolf_time / Game.wolf_max;
     n += wolf_gauge(out[n..], bar_y + 2 * mana_dy, wolf_share);
+    const sign = h.sign(@backingInt(game.player.weapon));
+    const sign_cell = art.weapon_sign[sign.class][@backingInt(sign.pose)];
+    out[n] = art.hud(weapon_sign_at[0], weapon_sign_at[1], sign_cell);
+    n += 1;
     const slot_x: f32 = @floatFromInt(hud_margin + hearts * (tile_px + 2) + 4);
     n += slot(out[n..], slot_x, hud_margin, game.inventory.held, 0);
-    if (game.bag_open) n += bag(out[n..], game, view);
-    if (game.talk) |t| n += talk_box(out[n..], t, view, game.tick);
-    if (game.menu_open) n += controls(out[n..], view);
-    return out[0..n];
+    n += toast(out[n..], game);
+    return n;
 }
 
-// the controls menu: a box with the title, the movement row, the other actions in two
-// columns and how to close or quit, all from the bindings (`input.menu_*`)
-fn controls(out: []art.Sprite, view: [2]f32) usize {
-    const half = (input.menu_cells.len + 1) / 2;
-    const w: f32 = menu_box_cols * tile_px;
-    const hgt: f32 = menu_box_rows * tile_px;
-    const x0 = @floor((view[0] - w) / 2);
-    const y0 = @floor((view[1] - hgt) / 2);
-    var n: usize = 0;
-    for (0..menu_box_rows) |r| for (0..menu_box_cols) |c| {
-        const row: usize = if (r == 0) 0 else if (r == menu_box_rows - 1) 2 else 1;
-        const col: usize = if (c == 0) 0 else if (c == menu_box_cols - 1) 2 else 1;
-        const x = x0 + @as(f32, @floatFromInt(c * tile_px));
-        const y = y0 + @as(f32, @floatFromInt(r * tile_px));
-        out[n] = art.hud(x, y, art.box[row][col]);
-        n += 1;
-    };
-    const line: f32 = art.font.line;
-    const left = x0 + text_inset;
-    n += text_at(out[n..], "CONTROLS", left, y0 + text_inset);
-    n += text_at(out[n..], input.menu_move, left, y0 + text_inset + line * 1.5);
-    for (input.menu_cells, 0..) |cell, i| {
-        const col: f32 = @floatFromInt(i / half);
-        const row: f32 = @floatFromInt(i % half);
-        const x = left + col * menu_col_px;
-        n += text_at(out[n..], cell, x, y0 + text_inset + line * (2.5 + row));
+// shards off a broken heart: thrown up and out, falling, `t` ticks after the break
+const chip_v = [3][2]f32{ .{ -0.8, -1.6 }, .{ 0.9, -1.3 }, .{ 0.2, -2.0 } };
+const chip_fall = 0.22;
+
+fn chips(out: []art.Sprite, x: f32, y: f32, t: u8) usize {
+    const ft: f32 = @floatFromInt(t);
+    for (chip_v, 0..) |v, i| {
+        const cx = x + v[0] * ft;
+        const cy = y + v[1] * ft + chip_fall * ft * ft / 2;
+        out[i] = art.hud(@round(cx), @round(cy), art.heart_chips[i % 2]);
     }
-    const bottom = y0 + hgt - text_inset - art.font.line + 2;
-    n += text_at(out[n..], input.menu_footer, left, bottom);
+    return chip_v.len;
+}
+
+// stamina in fill px (the bar fills per px)
+pub fn stamina_px(stamina: f32) u8 {
+    const share = std.math.clamp(stamina / Game.max_stamina, 0, 1);
+    return @intFromFloat(@round(share * art.stamina.fill_total));
+}
+
+// the capsule (red while an empty bar flashes, shaking), the trail, the fill over it
+fn stamina_bar(out: []art.Sprite, y: f32, game: *const Game) usize {
+    const S = art.stamina;
+    const h = &game.ui.hud;
+    const fill = stamina_px(game.stamina);
+    const box = if (h.red > 0) S.red_box else S.box;
+    const x0: f32 = @floatFromInt(hud_margin + @as(i32, h.shake()));
+    var n: usize = 0;
+    var x = x0;
+    for (0..S.pieces) |i| {
+        const kind = piece_kind(i);
+        out[n] = art.hud(x, y, box[kind]);
+        n += 1;
+        x += @floatFromInt(S.width[kind]);
+    }
+    if (h.trail > fill) n += bar_px(out[n..], x0, y, h.trail, S.trail, S.trail_cut);
+    n += bar_px(out[n..], x0, y, fill, S.fill, S.fill_cut);
+    return n;
+}
+
+fn piece_kind(i: usize) usize {
+    return if (i == 0) 0 else if (i + 1 == art.stamina.pieces) 2 else 1;
+}
+
+// the first `px` fill px of the bar: whole pieces, then the last one cut
+fn bar_px(out: []art.Sprite, x0: f32, y: f32, px: u8, whole: [3]u32, cuts: [3][3]u32) usize {
+    var n: usize = 0;
+    var x = x0;
+    var at: u8 = 0;
+    for (0..art.stamina.pieces) |i| {
+        const kind = piece_kind(i);
+        const w = art.stamina.fill_px[kind];
+        if (px <= at) break;
+        out[n] = art.hud(x, y, if (px >= at + w) whole[kind] else cuts[kind][px - at - 1]);
+        n += 1;
+        at += w;
+        x += @floatFromInt(art.stamina.width[kind]);
+    }
+    return n;
+}
+
+// the last pickup slides in under the bars on a small plate: icon, `+n` and the name
+fn toast(out: []art.Sprite, game: *const Game) usize {
+    const h = &game.ui.hud;
+    const it: items.Item = @fromBackingInt(@intCast(h.toast_item));
+    var buf: [32]u8 = undefined;
+    const line = std.fmt.bufPrint(&buf, "*+{d}* {s}", .{ h.toast_n, items.info.get(it).name }) catch
+        return 0;
+    const w = even(@max(48, 4 + tile_px + 3 + text.line_px(line) + inset));
+    const out_px = h.toast_out_px(w + hud_margin) orelse return 0;
+    const x = @as(f32, hud_margin) - @as(f32, @floatFromInt(out_px));
+    var n = plate(out, x, toast_y, .{ .w = w, .h = toast_h }, false);
+    out[n] = art.hud(x + 4, toast_y + 2, items.info.get(it).icon);
+    n += 1;
+    const ink: Ink = .{ .bold = .gild, .tick = game.tick };
+    n += text_at(out[n..], line, x + 4 + tile_px + 3, toast_y + 7, ink);
+    return n;
+}
+
+// the controls menu: a plate with its label, two groups of labelled keycaps (from
+// `input.menu_groups`), the footer
+fn controls(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+    const w = &game.ui.menu;
+    const at = window(out, w.*, menu_size, view, @floor(view[1] / 2));
+    var n = at.n;
+    if (!w.ready()) return n;
+    n += tab(out[n..], at.x, at.y, "Controls", false);
+    var col_x = at.x + inset;
+    for (input.menu_groups, menu_col_w) |g, cw| {
+        n += text_at(out[n..], g.title, col_x, at.y + menu_head_dy, .{ .plain = .gild });
+        for (g.entries, 0..) |e, r| {
+            const y = at.y + menu_rows_dy + @as(f32, @floatFromInt(r * menu_row));
+            n += entry(out[n..], e, col_x, y);
+        }
+        col_x += @floatFromInt(cw + menu_col_gap);
+    }
+    n += rule(out[n..], at.x + 4, at.y + menu_rule_dy, menu_size.w - 8);
+    var x = at.x + inset;
+    const y = at.y + menu_footer_dy;
+    for (input.menu_footer) |e| {
+        n += keycaps(out[n..], e.keys, x, y);
+        x += @floatFromInt(keys_px(e.keys) + 3);
+        n += text_at(out[n..], e.label, x, y + 1, .{});
+        x += @floatFromInt(text.line_px(e.label) + 10);
+    }
+    return n;
+}
+
+// a label, then its keys as keycaps
+fn entry(out: []art.Sprite, e: input.Entry, x: f32, y: f32) usize {
+    var n = text_at(out, e.label, x, y + 1, .{});
+    n += keycaps(out[n..], e.keys, x + menu_label_w, y);
+    return n;
+}
+
+fn keycaps(out: []art.Sprite, keys: []const []const u8, x0: f32, y: f32) usize {
+    var n: usize = 0;
+    var x = x0;
+    for (keys) |k| {
+        const w = key_w(k);
+        n += strip(out[n..], art.plate.key, x, y, w);
+        const in: f32 = @floatFromInt((w - text.line_px(k)) / 2);
+        n += text_at(out[n..], k, x + in, y + 1, .{ .plain = .dark });
+        x += @floatFromInt(w + key_gap);
+    }
     return n;
 }
 
@@ -659,7 +855,7 @@ fn gauge_in(out: []art.Sprite, y: f32, share: f32, box: [3]u32, fill: [3]u32) us
     var n: usize = 0;
     var x: f32 = hud_margin;
     for (0..art.stamina.pieces) |i| {
-        const kind: usize = if (i == 0) 0 else if (i + 1 == art.stamina.pieces) 2 else 1;
+        const kind = piece_kind(i);
         out[n] = art.hud(x, y, box[kind]);
         n += 1;
         if (share * pieces >= @as(f32, @floatFromInt(i)) + 0.5) {
@@ -678,98 +874,281 @@ fn wolf_gauge(out: []art.Sprite, y: f32, share: f32) usize {
     return gauge_in(out, y, share, art.stamina.wolf_box, art.stamina.wolf_fill);
 }
 
-// a slot frame with an item icon and, above 1, a count; screen sprites, returns the count
+// a slot frame with an item icon and, above 1, a count in the gap right of the slot;
+// screen sprites, returns the count
 fn slot(out: []art.Sprite, x: f32, y: f32, it: ?items.Item, count: u8) usize {
     out[0] = art.hud(x, y, art.items.slot);
-    var n: usize = 1;
-    const i = it orelse return n;
-    out[n] = art.hud(x, y, items.info.get(i).icon);
-    n += 1;
-    if (count > 1) {
-        const digits = [1]u8{'0' + @as(u8, @min(count, 9))};
-        n += text_at(out[n..], &digits, x + tile_px - art.font.advance, y + tile_px - 7);
-    }
-    return n;
+    const i = it orelse return 1;
+    return 1 + stack(out[1..], x, y, i, count, 0);
 }
 
-// the open bag: a box with the key items in the top row (the held one first) and the
-// consumable stacks below
+// an item's icon (`lift` px up, a used one hops) and, above 1, its count beside the slot
+fn stack(out: []art.Sprite, x: f32, y: f32, it: items.Item, count: u8, lift: f32) usize {
+    out[0] = art.hud(x, y - lift, items.info.get(it).icon);
+    if (count <= 1) return 1;
+    const digits = [1]u8{'0' + @as(u8, @min(count, 9))};
+    return 1 + text_at(out[1..], &digits, x + tile_px + 1, y + tile_px - art.font.cap - 1, .{});
+}
+
+// the open bag: its label, a row of key items, two rows of stacks, the cursor (gliding,
+// breathing) and the selected item's line
 fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
-    const w: f32 = bag_box_cols * tile_px;
-    const hgt: f32 = bag_box_rows * tile_px;
-    const x0 = @floor((view[0] - w) / 2);
-    const y0 = @floor((view[1] - hgt) / 2);
-    var n: usize = 0;
-    for (0..bag_box_rows) |r| for (0..bag_box_cols) |c| {
-        const row: usize = if (r == 0) 0 else if (r == bag_box_rows - 1) 2 else 1;
-        const col: usize = if (c == 0) 0 else if (c == bag_box_cols - 1) 2 else 1;
-        const x = x0 + @as(f32, @floatFromInt(c * tile_px));
-        const y = y0 + @as(f32, @floatFromInt(r * tile_px));
-        out[n] = art.hud(x, y, art.box[row][col]);
-        n += 1;
-    };
-    n += text_at(out[n..], "ITEMS", x0 + text_inset, y0 + text_inset);
+    const w = &game.ui.bag;
+    const at = window(out, w.*, bag_size, view, @floor(view[1] / 2));
+    var n = at.n;
+    if (!w.ready()) return n;
+    n += tab(out[n..], at.x, at.y, "Bag", false);
+    const grid_x = at.x + inset + bag_heading_w;
+    const grid_y = at.y + inset;
+    const heads = [_][]const u8{ "Kept", "Food" };
+    for (heads, 0..) |hd, r| {
+        const y = grid_y + @as(f32, @floatFromInt(r * bag_pitch[1])) + 5;
+        n += text_at(out[n..], hd, at.x + inset, y, .{ .plain = .gild });
+    }
+    const c = &game.ui.cursor;
     const inv = &game.inventory;
-    var k: usize = 0;
-    for (std.enums.values(items.Item)) |it| {
-        if (items.info.get(it).kind != .key or !inv.keys.contains(it)) continue;
-        const x = x0 + text_inset + @as(f32, @floatFromInt(k * slot_gap));
-        n += slot(out[n..], x, y0 + 20, it, 0);
+    for (0..ui.bag_slots) |s| {
+        const sx = grid_x + @as(f32, @floatFromInt(s % ui.bag_cols * bag_pitch[0]));
+        const sy = grid_y + @as(f32, @floatFromInt(s / ui.bag_cols * bag_pitch[1]));
+        out[n] = art.hud(sx, sy, art.items.slot);
+        n += 1;
+        const it = game.bag_item(@intCast(s)) orelse continue;
+        const count: u8 = if (s >= ui.bag_cols) inv.count[s - ui.bag_cols] else 0;
+        const hop: f32 = @floatFromInt(@intFromBool(s == c.slot and c.used < ui.hop_ticks));
+        n += stack(out[n..], sx, sy, it, count, hop);
+    }
+    const cs = c.slot;
+    const cx = grid_x + @as(f32, @floatFromInt(cs % ui.bag_cols * bag_pitch[0] + c.dx));
+    const cy = grid_y + @as(f32, @floatFromInt(cs / ui.bag_cols * bag_pitch[1] + c.dy));
+    const breathe: f32 = @floatFromInt(game.tick / ui.breathe_ticks % 2);
+    const lo = -2 - breathe;
+    const hi = tile_px + 2 - art.cursor_px + breathe;
+    const corners = [4][2]f32{ .{ lo, lo }, .{ hi, lo }, .{ lo, hi }, .{ hi, hi } };
+    for (art.cursor, corners) |cell, o| {
+        out[n] = art.hud(cx + o[0], cy + o[1], cell);
+        n += 1;
+    }
+    const line_y = grid_y + ui.bag_rows * bag_pitch[1] + 1;
+    n += rule(out[n..], at.x + 4, line_y, bag_size.w - 8);
+    if (game.bag_item(cs)) |it| {
+        const info = items.info.get(it);
+        const ty = line_y + 4;
+        n += text_at(out[n..], info.name, at.x + inset, ty, .{ .plain = .gild });
+        const name_w: f32 = @floatFromInt(text.line_px(info.name) + text.space + 2);
+        n += text_at(out[n..], info.about, at.x + inset + name_w, ty, .{});
+    }
+    return n;
+}
+
+// a 1 px blue rule `w` px long
+fn rule(out: []art.Sprite, x: f32, y: f32, w: u32) usize {
+    var n: usize = 0;
+    var px: u32 = 0;
+    while (px < w) : (px += tile_px) {
+        out[n] = art.hud(x + @as(f32, @floatFromInt(@min(px, w - tile_px))), y, art.separator);
+        n += 1;
+    }
+    return n;
+}
+
+// the dialogue: the plate, the speaker's label (red for people), the page typing (letters
+// rise for people, static runs ahead for machines), the old page scrolling out on a turn,
+// the arrow blinking when the next page waits
+fn talk_box(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+    const w = &game.ui.talk;
+    const mid = view[1] - talk_margin - @as(f32, talk_size.h / 2);
+    const at = window(out, w.*, talk_size, view, mid);
+    var n = at.n;
+    const t = game.talk orelse return n;
+    if (!w.ready()) return n;
+    n += tab(out[n..], at.x, at.y, t.speech.who, t.speech.voice == .person);
+    const tx = at.x + inset;
+    const ty = at.y + inset + 1;
+    if (t.turning()) |tt| {
+        const old = t.speech.pages[t.page - 1];
+        const scroll = scroll_of(tt);
+        n += text_at(out[n..], old, tx, ty, .{ .tick = game.tick, .scroll = scroll });
+        n += arrow(out[n..], at, @intFromBool(tt < ui.dip_ticks));
+        return n;
+    }
+    const page = t.speech.pages[t.page];
+    const typing: Typing = .{ .ticks = t.ticks, .voice = t.speech.voice };
+    n += text_at(out[n..], page, tx, ty, .{ .tick = game.tick, .typing = typing });
+    if (t.done() and !t.last_page() and game.tick / arrow_blink_ticks % 2 == 0) {
+        n += arrow(out[n..], at, 0);
+    }
+    return n;
+}
+
+fn scroll_of(tt: u8) u8 {
+    return if (tt < ui.dip_ticks) 0 else (tt - ui.dip_ticks + 1) * ui.scroll_px;
+}
+
+fn arrow(out: []art.Sprite, at: Placed, dip: u1) usize {
+    const x = at.x + @as(f32, talk_size.w) - inset - 6;
+    const y = at.y + @as(f32, talk_size.h) - inset - 3 + @as(f32, @floatFromInt(dip));
+    out[0] = art.hud(x, y, art.next_arrow);
+    return 1;
+}
+
+// a window's plate as it opens or closes, centered across the view and on `mid` down it
+const Placed = struct { x: f32, y: f32, n: usize };
+
+fn window(out: []art.Sprite, w: ui.Window, full: ui.Size, view: [2]f32, mid: f32) Placed {
+    const size = w.shape(full).?;
+    const x0 = @floor((view[0] - @as(f32, @floatFromInt(full.w))) / 2);
+    const y0 = @floor(mid - @as(f32, @floatFromInt(full.h / 2)));
+    const x = @floor((view[0] - @as(f32, @floatFromInt(size.w))) / 2);
+    const y = @floor(mid - @as(f32, @floatFromInt(size.h / 2)));
+    const ly = if (size.h == 0) y - 1 else y;
+    return .{ .x = x0, .y = y0, .n = plate(out, x, ly, size, w.glint()) };
+}
+
+// a plate `size` px from overlapping pieces (art.plate); h 0 draws the signal line
+fn plate(out: []art.Sprite, x: f32, y: f32, size: ui.Size, glint: bool) usize {
+    const P = art.plate;
+    const w: f32 = @floatFromInt(size.w);
+    if (size.h == 0) return stretch(out, P.line, x, y, w, tile_px, tile_px);
+    const h: f32 = @floatFromInt(size.h);
+    var n: usize = 0;
+    const middle = size.h - P.min_h;
+    if (middle > 0) {
+        const k: usize = for (P.middle_px, 0..) |px, i| {
+            if (middle >= px) break i;
+        } else P.middle_px.len - 1;
+        const px: f32 = @floatFromInt(P.middle_px[k]);
+        const end = y + P.band + @as(f32, @floatFromInt(middle));
+        var my = y + P.band;
+        while (true) : (my += px) {
+            const row_y = @min(my, end - px);
+            n += band(out[n..], P.middle[k], x, row_y, w);
+            if (row_y + px >= end) break;
+        }
+    }
+    n += band(out[n..], if (glint) P.glint else P.top, x, y, w);
+    n += band(out[n..], P.bottom, x, y + h - tile_px + 2, w);
+    return n;
+}
+
+// a left piece, fill pieces, a right piece 14 px in from the right edge, all 16 wide
+fn band(out: []art.Sprite, cells: [3]u32, x: f32, y: f32, w: f32) usize {
+    out[0] = art.hud(x, y, cells[0]);
+    var n: usize = 1;
+    const right = x + w - art.plate.right_in;
+    var fx = x + tile_px;
+    while (fx < right) : (fx += tile_px) {
+        out[n] = art.hud(@min(fx, right - tile_px), y, cells[1]);
+        n += 1;
+    }
+    out[n] = art.hud(right, y, cells[2]);
+    return n + 1;
+}
+
+// end pieces and middles of `mid` px over `w` px: lines, tabs, keycaps
+fn stretch(out: []art.Sprite, cells: [3]u32, x: f32, y: f32, w: f32, end: f32, mid: f32) usize {
+    out[0] = art.hud(x, y, cells[0]);
+    var n: usize = 1;
+    const right = x + w - end;
+    var mx = x + end;
+    while (mx < right) : (mx += mid) {
+        out[n] = art.hud(@min(mx, right - mid), y, cells[1]);
+        n += 1;
+    }
+    out[n] = art.hud(right, y, cells[2]);
+    return n + 1;
+}
+
+fn strip(out: []art.Sprite, cells: [3]u32, x: f32, y: f32, w: u16) usize {
+    return stretch(out, cells, x, y, @floatFromInt(w), art.plate.end_px, art.plate.mid_px);
+}
+
+// a label riveted over a plate's top edge: sand with dark text, red with snow for people
+fn tab(out: []art.Sprite, x: f32, y: f32, label: []const u8, person: bool) usize {
+    const w = text.line_px(label) + 2 * tab_pad;
+    const cells = if (person) art.plate.tab_red else art.plate.tab;
+    var n = strip(out, cells, x + tab_dx, y - tab_rise, w);
+    const ink: Ink = .{ .plain = if (person) .plain else .dark };
+    n += text_at(out[n..], label, x + tab_dx + tab_pad, y - tab_rise + 2, ink);
+    return n;
+}
+
+// how text is set: the faces of plain and bold glyphs, the tick (the bold glint and the
+// cursive wave), typing (null: all shown), px the rows scrolled up (a page turn)
+const Ink = struct {
+    plain: art.font.Face = .plain,
+    bold: art.font.Face = .bold,
+    tick: u32 = 0,
+    typing: ?Typing = null,
+    scroll: u8 = 0,
+};
+const Typing = struct { ticks: u32, voice: dialogue.Voice };
+
+// glyph sprites of text (rows split by '\n', markup for styles) from its top left at x, y;
+// words sit where the proven wrap measured them (text.Pen per word); returns the count
+fn text_at(out: []art.Sprite, t: []const u8, x: f32, y: f32, ink: Ink) usize {
+    var n: usize = 0;
+    var s: text.Style = .plain;
+    var row: u8 = 0;
+    var word_x = x;
+    var pen: text.Pen = .{};
+    var shows: u32 = 0;
+    var ahead: u8 = 0;
+    var k: i64 = 0;
+    for (t) |ch| {
+        var age: ?u32 = null;
+        if (ink.typing) |ty| {
+            shows += dialogue.cost(ch);
+            if (shows <= ty.ticks) age = ty.ticks - shows;
+            shows += dialogue.pause(ch);
+        }
+        if (ch == '\n' or ch == ' ') {
+            word_x += @floatFromInt(pen.right + text.space);
+            if (ch == '\n') {
+                row += 1;
+                word_x = x;
+            }
+            pen = .{};
+            continue;
+        }
+        if (text.marker(ch)) |m| {
+            s = text.toggle(s, m);
+            continue;
+        }
+        const gi = art.glyph_index(ch) orelse continue;
+        const gx = word_x + @as(f32, @floatFromInt(pen.put(text.width(gi, s), s)));
+        const row_px = @as(u32, row) * art.font.line;
+        const ry = y + @as(f32, @floatFromInt(row_px)) - @as(f32, @floatFromInt(ink.scroll));
         k += 1;
-    }
-    for (inv.item[0..inv.len], inv.count[0..inv.len], 0..) |it, c, i| {
-        const x = x0 + text_inset + @as(f32, @floatFromInt(i * slot_gap));
-        n += slot(out[n..], x, y0 + 42, it, c);
-    }
-    return n;
-}
-
-// the dialogue: name plate, box, the page typed so far, the blinking arrow once it is done
-// and more follows; screen sprites, returns the count
-fn talk_box(out: []art.Sprite, t: Game.Talk, view: [2]f32, tick: u32) usize {
-    const box_w: f32 = box_cols * tile_px;
-    const x0 = @floor((view[0] - box_w) / 2);
-    const y0 = view[1] - box_rows * tile_px - box_margin;
-    var n: usize = 0;
-    // plate first: the box covers its lower part
-    const name_w = t.speech.who.len * art.font.advance + 2 * plate_inset;
-    const plate_cols = @min((name_w + tile_px - 1) / tile_px, plate_max_cols);
-    for (0..plate_cols) |c| {
-        const col: usize = if (c == 0) 0 else if (c == plate_cols - 1) 2 else 1;
-        const x = x0 + text_inset + @as(f32, @floatFromInt(c * tile_px));
-        out[n] = art.hud(x, y0 - plate_peek, art.box[0][col]);
+        if (ink.scroll > 4 * @as(u32, row) + 2) continue;
+        if (ink.typing != null and age == null) {
+            if (ink.typing.?.voice != .machine or ahead == static_ahead) break;
+            ahead += 1;
+            const v = (ink.tick / static_ticks + @as(u32, @intCast(k))) % art.static.len;
+            out[n] = art.hud(gx, ry, art.static[v]);
+            n += 1;
+            continue;
+        }
+        var gy = ry;
+        var face = ink.plain;
+        var cx = gx;
+        switch (s) {
+            .plain => {},
+            .bold => {
+                face = ink.bold;
+                const sweep = @mod(@as(i64, ink.tick / glint_step) - k, glint_every);
+                if (face == .bold and sweep < glint_len) face = .gild;
+            },
+            .cursive => {
+                face = .cursive;
+                cx -= art.font.cursive_lead;
+                if (@mod(@as(i64, ink.tick / wave_step) - k, wave_every) < wave_len) gy -= 1;
+            },
+        }
+        const person = ink.typing != null and ink.typing.?.voice == .person;
+        if (person and age.? < drop_ticks) gy += 1;
+        out[n] = art.hud(cx, gy, art.glyph(gi, face));
         n += 1;
     }
-    n += text_at(out[n..], t.speech.who, x0 + text_inset + plate_inset, y0 - plate_peek + 3);
-    for (0..box_rows) |r| for (0..box_cols) |c| {
-        const row: usize = if (r == 0) 0 else if (r == box_rows - 1) 2 else 1;
-        const col: usize = if (c == 0) 0 else if (c == box_cols - 1) 2 else 1;
-        const x = x0 + @as(f32, @floatFromInt(c * tile_px));
-        const y = y0 + @as(f32, @floatFromInt(r * tile_px));
-        out[n] = art.hud(x, y, art.box[row][col]);
-        n += 1;
-    };
-    n += text_at(out[n..], t.text(), x0 + text_inset, y0 + text_inset);
-    if (t.done() and !t.last_page() and tick / arrow_blink_ticks % 2 == 0) {
-        const x = x0 + box_w - text_inset - art.font.advance;
-        out[n] = art.hud(x, y0 + box_rows * tile_px - text_inset - 2, art.next_arrow);
-        n += 1;
-    }
-    return n;
-}
-
-// glyph sprites of text (rows split by '\n') with its top left at x, y; returns the count
-fn text_at(out: []art.Sprite, text: []const u8, x: f32, y: f32) usize {
-    var n: usize = 0;
-    var rows = std.mem.splitScalar(u8, text, '\n');
-    var r: usize = 0;
-    while (rows.next()) |line| : (r += 1) for (line, 0..) |ch, c| {
-        const g = art.glyph(ch) orelse continue;
-        const gx = x + @as(f32, @floatFromInt(c * art.font.advance));
-        const gy = y + @as(f32, @floatFromInt(r * art.font.line));
-        out[n] = art.hud(gx, gy, g);
-        n += 1;
-    };
     return n;
 }
 
@@ -1010,26 +1389,129 @@ test "stress adds sprites before the hud and lights up to the cap" {
     try std.testing.expectEqual(art.max_lights, many.len);
 }
 
-test "talking: every glyph of the page, plate and name inside the narrowest view" {
+test "talking: every glyph of the page and the label inside the narrowest view" {
     var g = Game.init(&world_mod.overworld);
-    g.talk = .{ .speech = &dialogue.princess, .ticks = 10_000 };
+    g.talk = .{ .speech = &dialogue.princess, .ticks = 10_000, .wait = 0 };
+    g.ui.talk = .{ .open = true };
     var buf: [2048]art.Sprite = undefined;
-    const view = [2]f32{ min_view_w, 180 };
+    const view = [2]f32{ min_view_w, view_h };
     const list = sprites(&buf, &g, camera(focus(&g), view), view, &.{}, .{});
     var want: usize = 0;
     for (dialogue.princess.pages[0] ++ dialogue.princess.who) |ch| {
-        want += @intFromBool(art.glyph(ch) != null);
+        want += @intFromBool(art.glyph_index(ch) != null);
     }
     var glyphs: usize = 0;
     for (list) |s| {
-        const size: art.Size = @bitCast(s.size);
-        if (!size.screen) continue;
-        try std.testing.expect(s.x >= 0 and s.x + art.font.advance <= view[0]);
-        try std.testing.expect(s.y >= 0 and s.y < view[1]);
-        const c: art.Cell = @bitCast(s.cell);
-        glyphs += @intFromBool(c.ty == art.font.ty);
+        if (!@as(art.Size, @bitCast(s.size)).screen or !art.is_glyph(s.cell)) continue;
+        try std.testing.expect(s.x >= 0 and s.x + 8 <= view[0]);
+        try std.testing.expect(s.y >= 0 and s.y + art.font.line <= view[1]);
+        glyphs += 1;
     }
     try std.testing.expectEqual(want, glyphs);
+}
+
+test "windows: all open at once stay under max_ui, inside the narrowest view" {
+    var g = Game.init(&world_mod.overworld);
+    _ = g.inventory.add(.lantern, 1);
+    for (0..items.bag_slots) |_| _ = g.inventory.add(.apple, 9);
+    // the speech with the most glyphs on a page, typed out
+    const all = dialogue.signs ++ [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
+    var most: usize = 0;
+    for (all, 0..) |sp, i| for (sp.pages, 0..) |page, k| if (page.len > most) {
+        most = page.len;
+        g.talk = .{ .speech = &all[i], .page = @intCast(k), .ticks = 10_000, .wait = 0 };
+    };
+    g.ui = .{ .talk = .{ .open = true }, .bag = .{ .open = true }, .menu = .{ .open = true } };
+    g.ui.hud.toast_t = ui.toast_in;
+    var buf: [max_ui]art.Sprite = undefined;
+    const view = [2]f32{ min_view_w, view_h };
+    const h = hud(&buf, &g);
+    const w = windows(buf[h..], &g, view);
+    try std.testing.expect(h + w <= max_ui);
+    for (buf[h..][0..w]) |s| {
+        try std.testing.expect(s.x >= 0 and s.y >= 0 and s.x < view[0] and s.y < view[1]);
+        if (art.is_glyph(s.cell)) try std.testing.expect(s.x + 8 <= view[0]);
+    }
+}
+
+test "text: words where the pen puts them, cursive leaning left, markers drawn as nothing" {
+    const t = std.testing;
+    var buf: [16]art.Sprite = undefined;
+    const n = text_at(&buf, "Ab _cd_ e", 10, 20, .{});
+    try t.expectEqual(@as(usize, 5), n);
+    const a = art.glyph_index('A').?;
+    const b = art.glyph_index('b').?;
+    const c = art.glyph_index('c').?;
+    try t.expectEqual(@as(f32, 10), buf[0].x);
+    try t.expectEqual(10 + @as(f32, @floatFromInt(art.font.upright[a] + text.gap)), buf[1].x);
+    const word2 = 10 + @as(f32, @floatFromInt(text.line_px("Ab") + text.space));
+    try t.expectEqual(word2 - art.font.cursive_lead, buf[2].x);
+    try t.expectEqual(art.glyph(c, .cursive), buf[2].cell);
+    try t.expectEqual(art.glyph(b, .plain), buf[1].cell);
+    const word3 = word2 + @as(f32, @floatFromInt(text.line_px("_cd_") + text.space));
+    try t.expectEqual(word3, buf[4].x);
+}
+
+test "text: a person's letters drop in, a machine's static runs ahead, a turn scrolls out" {
+    const t = std.testing;
+    var buf: [32]art.Sprite = undefined;
+    const person: Ink = .{ .typing = .{ .ticks = 2 * dialogue.letter_ticks, .voice = .person } };
+    const shown = text_at(&buf, "Hello", 0, 0, person);
+    try t.expectEqual(@as(usize, 2), shown);
+    try t.expectEqual(@as(f32, 0), buf[0].y);
+    try t.expectEqual(@as(f32, 1), buf[1].y);
+    const machine: Ink = .{ .typing = .{ .ticks = dialogue.letter_ticks, .voice = .machine } };
+    const n = text_at(&buf, "Clunk sold", 0, 0, machine);
+    try t.expectEqual(@as(usize, 1 + static_ahead), n);
+    for (buf[1..n]) |s| try t.expect(std.mem.indexOfScalar(u32, &art.static, s.cell) != null);
+    const page = "One\nTwo\nSix";
+    try t.expectEqual(@as(usize, 9), text_at(&buf, page, 0, 0, .{ .scroll = 2 }));
+    try t.expectEqual(@as(usize, 6), text_at(&buf, page, 0, 0, .{ .scroll = 4 }));
+    try t.expectEqual(@as(f32, 10 - 4), buf[0].y);
+}
+
+test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.step(.empty);
+    var buf: [128]art.Sprite = undefined;
+    const sign_cell = struct {
+        fn of(list: []const art.Sprite) u32 {
+            for (list) |s| if (s.x == weapon_sign_at[0] and s.y == weapon_sign_at[1]) {
+                return s.cell;
+            };
+            return art.empty;
+        }
+    }.of;
+    try t.expectEqual(art.weapon_sign[0][0], sign_cell(buf[0..hud(&buf, &g)]));
+    var swap: input.Actions = .empty;
+    swap.insert(.swap);
+    g.step(swap);
+    try t.expectEqual(combat.Weapon.great, g.player.weapon);
+    const want = [_]u32{
+        art.weapon_sign[0][1], art.weapon_sign[0][1], art.weapon_sign[0][2],
+        art.weapon_sign[1][2], art.weapon_sign[1][1], art.weapon_sign[1][1],
+        art.weapon_sign[1][0],
+    };
+    for (want) |c| {
+        try t.expectEqual(c, sign_cell(buf[0..hud(&buf, &g)]));
+        g.step(.empty);
+    }
+}
+
+test "stamina per px: whole pieces, then the last one cut" {
+    const t = std.testing;
+    const S = art.stamina;
+    var buf: [S.pieces]art.Sprite = undefined;
+    try t.expectEqual(@as(usize, 0), bar_px(&buf, 0, 0, 0, S.fill, S.fill_cut));
+    try t.expectEqual(@as(usize, 2), bar_px(&buf, 0, 0, S.fill_px[0] + 1, S.fill, S.fill_cut));
+    try t.expectEqual(S.fill[0], buf[0].cell);
+    try t.expectEqual(S.fill_cut[1][0], buf[1].cell);
+    try t.expectEqual(@as(f32, @floatFromInt(S.width[0])), buf[1].x);
+    try t.expectEqual(@as(usize, S.pieces), bar_px(&buf, 0, 0, S.fill_total, S.fill, S.fill_cut));
+    try t.expectEqual(S.fill[2], buf[S.pieces - 1].cell);
+    try t.expectEqual(@as(u8, S.fill_total), stamina_px(Game.max_stamina));
+    try t.expectEqual(@as(u8, 0), stamina_px(-1));
 }
 
 test "props just outside the view stay in the list for their sun shadows" {
@@ -1069,8 +1551,9 @@ test "sprites: flat ground first, standing back to front, the hud last" {
         if (size.screen) break;
         world_part += 1;
     }
-    // hearts, the stamina bar (box and fill per piece, full at the start), the empty slot
-    try std.testing.expectEqual(list.len - hearts - 6 * art.stamina.pieces - 1, world_part);
+    // hearts, the stamina bar (box and fill per piece, full at the start), the weapon sign,
+    // the empty slot
+    try std.testing.expectEqual(list.len - hearts - 6 * art.stamina.pieces - 2, world_part);
     // flat ground sprites first (the player is never behind grass), then standing ones
     var flats: usize = 0;
     while (flats < world_part and is_flat(list[flats])) flats += 1;

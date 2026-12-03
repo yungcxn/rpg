@@ -3,6 +3,29 @@ pixel craft: animation, effects, props (researched 2026-11-29)
 Distilled from a web research pass; sources inline. Saint11 tutorials are gif only (not
 read). Marked (unverified) where no primary source was found.
 
+the user's rules (from every picture verdict to 2026-12-03, taste.txt; cases in
+agent/crew/calibrate/cases.txt). They outrank the web rules below:
+- 3d renders of the user's design pass (werewolf and leap "i love", umber wolf, crab B,
+  cyborg round 1 A); drawn stamps big enough to be a body part over a 3d body fail
+  (cyborg2 arm and beam: "extremely fucked"); small drawn stamps on a render pass (the
+  wolf face with 1 px eyes, the side roll's drawn head over a tuck layer).
+- the user's own design and drawn art win over generated, restyled or redrawn versions
+  (ai concepts, ai restyle, the props batch "amateur"); edit it only where they asked.
+- color: a muted base, color only as accents (the werewolf "way too colored"); color
+  work is whole ramps redrawn per material, never per pixel accent swaps (world reshade:
+  "horrible, i meant really a redraw colorwise"); a scheme in a color family the sprite
+  never had reads pasted on (cyborg2's navy, wine, violet arms).
+- unasked changes lose: a picked look stays until the user names what to change; the
+  critics' weak spots are not the user's (crab2 "old crab is better", claws tuned, chop
+  from mocap, thrust draw back: all "before").
+- scale: on heads under ~12 px the eye stays 1 px ("eyes are too wide thats ugly");
+  detail goes to brow, muzzle, nose; bold simple shapes over busy ones (crab B, font b).
+- defects fixed with nothing else changed always pass (cut outlines made whole: "after on
+  all"). A change must be visible at 1x ("literally no change visible"; ambient 1 px dots
+  "i dont get ambient"; the redo with a bigger crackle and soft fluff passed).
+- motion is judged at game speed (the wolf idle at 170 ms a frame was "not that fast"; a
+  page shows game timing, playbooks/review.txt).
+
 melee swing:
 - slynyrd pb56 (top down, 8 dirs): anticipation 1, smear frames, follow through 1 (full
   extension + 1 px into the target, no smear, held longer), recover 1; sword timing

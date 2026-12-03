@@ -15,6 +15,8 @@ pub const Light = struct { radius: f32, color: u32 };
 
 pub const Info = struct {
     name: []const u8,
+    // the bag's item line after the name
+    about: []const u8,
     icon: u32,
     kind: Kind,
     // most of one consumable a bag slot holds
@@ -27,13 +29,15 @@ pub const Info = struct {
 
 pub const info = std.enums.EnumArray(Item, Info).init(.{
     .lantern = .{
-        .name = "LANTERN",
+        .name = "Lantern",
+        .about = "Lights the dark.",
         .icon = art.items.lantern,
         .kind = .key,
         .light = .{ .radius = 72, .color = 0xffb060 },
     },
     .apple = .{
-        .name = "APPLE",
+        .name = "Apple",
+        .about = "Heals a heart.",
         .icon = art.items.apple,
         .kind = .consumable,
         .stack = 9,
@@ -41,7 +45,8 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
     },
     // from the old vending machine, still fizzy
     .soda = .{
-        .name = "SODA",
+        .name = "Soda",
+        .about = "Heals half a heart.",
         .icon = art.items.soda,
         .kind = .consumable,
         .stack = 9,
@@ -109,10 +114,12 @@ pub const Inventory = struct {
         return false;
     }
 
-    // the first consumable in the bag that heals, if any
-    pub fn first_food(self: *const Inventory) ?Item {
-        for (self.item[0..self.len]) |it| if (info.get(it).heals > 0) return it;
-        return null;
+    // how many of an item: a key item 1 when owned, a consumable over all its stacks
+    pub fn count_of(self: *const Inventory, it: Item) u8 {
+        if (info.get(it).kind == .key) return @intFromBool(self.keys.contains(it));
+        var n: u8 = 0;
+        for (self.item[0..self.len], self.count[0..self.len]) |s, c| n += if (s == it) c else 0;
+        return n;
     }
 
     pub fn has(self: *const Inventory, it: Item) bool {
@@ -172,6 +179,8 @@ test "the bag stacks consumables and refuses when full" {
     try t.expectEqual(@as(u8, 2), inv.len);
     try t.expectEqual([2]u8{ 9, 2 }, inv.count[0..2].*);
     try t.expect(inv.has(.apple) and inv.held == null);
+    try t.expectEqual(@as(u8, 11), inv.count_of(.apple));
+    try t.expectEqual(@as(u8, 0), inv.count_of(.lantern));
     try t.expect(inv.add(.apple, 9 * (bag_slots - 2) + 7));
     try t.expectEqual(@as(u8, bag_slots), inv.len);
     try t.expect(!inv.add(.apple, 1));

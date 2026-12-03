@@ -25,6 +25,14 @@
 //                                    strip scores below min (default 0); props: cells are
 //                                    separate things, no motion checks; fx: effects, no
 //                                    outline or contrast rules
+//   pair <list>                      judge pictures from png strips (any png): per line
+//                                    `<out.png> <left|right|none> <cw>x<ch>:<l.png>[+<r.png>]
+//                                    ...`: one picture of every tab, both sides, key frames
+//                                    at 2x or more, base gold, a diff row (agent/tools/
+//                                    pair.zig, crew judge)
+//   diff <base.png> <cand.png> <cw>x<ch> [x,y,w,h ...]
+//                                    changed px per frame against the approved base; exit
+//                                    1 when any lies outside the named rects (cell px)
 //   compose <spec>                   print frames composed from layers, side by side, to
 //                                    preview sprites as the game stacks them (body, blade,
 //                                    effects); spec lines: `size W H`, `frame`, then layers
@@ -77,6 +85,11 @@
 //   outline <grid> [selective]       1 px outline on the clear pixels around the art
 //   grow <tiles high>                pad the sheet, its normals and elevation with clear
 //                                    rows to that height (they must stay one size)
+//   font <font.txt> <style> [redrawn.txt]
+//                                    print a letter grid font as cells, one per glyph in
+//                                    file order (agent/tools/font.zig: plain bold gild
+//                                    cursive dark); redrawn: glyphs that replace the
+//                                    style's computed shape (hand fixed bold)
 //   free <w> <h>                     tile corners where a w x h tile rect is all clear
 //                                    (row by row, the first 20)
 //   flatnormals <tx> <ty> <w> <h>   flat normals, height 0 (no shadow), under drawn pixels
@@ -123,8 +136,10 @@ const palette = @import("palette");
 const draw = @import("draw.zig");
 const bvh = @import("bvh.zig");
 const film = @import("film.zig");
+const font = @import("font.zig");
 const grade = @import("grade.zig");
 const raster = @import("raster.zig");
+const pairs = @import("pair.zig");
 
 const tile_px = 16;
 const sheet_path = "assets/sheet.png";
@@ -807,6 +822,11 @@ const Ctx = struct {
             std.log.err("{s} line {d}: {s}", .{ path, line, @errorName(err) });
             return err;
         };
+    }
+
+    fn font_file(c: Ctx, path: []const u8) !font.Font {
+        const text = try std.Io.Dir.cwd().readFileAlloc(c.io, path, c.arena, .unlimited);
+        return font.parse(c.arena, text);
     }
 
     // an <area> argument: a tile rect of the sheet or a grid file; returns the args after it
@@ -1549,6 +1569,14 @@ pub fn main(init: std.process.Init) !void {
             out.flush() catch {};
             std.process.exit(1);
         }
+    } else if (std.mem.eql(u8, cmd, "pair")) {
+        if (a.len != 1) return usage(out);
+        try pairs.runPair(io, arena, out, a[0]);
+    } else if (std.mem.eql(u8, cmd, "diff")) {
+        if (!try pairs.runDiff(io, arena, out, a)) {
+            out.flush() catch {};
+            std.process.exit(1);
+        }
     } else if (std.mem.eql(u8, cmd, "compose")) {
         if (a.len != 1) return usage(out);
         const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
@@ -1640,6 +1668,27 @@ pub fn main(init: std.process.Init) !void {
             try cwd.writeFile(io, .{ .sub_path = path, .data = try png.encode(arena, grown) });
         }
         try out.print("grew the sheet, normals and elevation to {d} px high\n", .{h});
+        return;
+    } else if (std.mem.eql(u8, cmd, "font")) {
+        if (a.len < 2) return usage(out);
+        const fnt = try c.font_file(a[0]);
+        const style = std.meta.stringToEnum(font.Style, a[1]) orelse return usage(out);
+        const redrawn: ?font.Font = if (a.len > 2) try c.font_file(a[2]) else null;
+        const g: Grid = .{
+            .w = fnt.glyphs.len * tile_px,
+            .h = tile_px,
+            .px = try arena.alloc(u8, fnt.glyphs.len * tile_px * tile_px),
+        };
+        for (fnt.glyphs, 0..) |gl, i| {
+            const own = if (redrawn) |r| r.find(gl.ch) else null;
+            const s = if (own) |o| o.* else font.shape(gl, style);
+            const px = font.bake(s, style);
+            for (0..tile_px) |y| {
+                @memcpy(g.px[y * g.w + i * tile_px ..][0..tile_px], px[y * tile_px ..][0..tile_px]);
+            }
+        }
+        try print_legend(out);
+        try print(out, g);
         return;
     } else if (std.mem.eql(u8, cmd, "free")) {
         if (a.len != 2) return usage(out);
@@ -2232,8 +2281,10 @@ test "elevate: face pixels stand above the foot, the top at face height up to th
 test {
     _ = draw;
     _ = film;
+    _ = font;
     _ = grade;
     _ = raster;
+    _ = pairs;
 }
 
 test "blade spec: frames side by side, the smear under the blade, bad lines rejected" {
