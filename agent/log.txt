@@ -111,3 +111,4 @@
 2026-12-03-2 roll: the user's tuck roll back, a new side roll, dive gone; thrust lines dropped; m1 q
 2026-12-03-3 wolf claws up / down: one swipe across the whole faced side
 2026-12-03-4 wolf face: a drawn face over the 3d head, facing down and right
+2026-12-03-5 wolf face: one px eyes (the user: two px too wide)

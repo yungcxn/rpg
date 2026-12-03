@@ -67,3 +67,5 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   motes or wind and leaves falling or whatever is also a big goal
 2026-12-03 yes new side roll (review 2026-12-03-side-roll: the user's crouch frames, the
   drawn head turned a quarter per frame under a tuck layer): right side, proceed
+2026-12-03 no wolf face eyes (review 2026-12-03-wolf, two px eyes at the head's edges):
+  eyes are too wide thats ugly

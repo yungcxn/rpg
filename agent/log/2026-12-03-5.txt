@@ -1,0 +1,8 @@
+done:
+- face_down.txt eyes back to one px at the 3d eye spots (x13, x18), the brow, short
+  muzzle, nose and fangs kept; face_right.txt eye one px under the brow. Wolf rows
+  rasterized (morph.txt after), goldens wolf, wolf_claws, wolf_claws_down rewritten; the
+  review page strips reshot (~/Documents/rpg-review/2026-12-03-wolf).
+why:
+- taste 2026-12-03: "eyes are too wide thats ugly"; both critics had liked the slanted
+  two px eyes: a critic miss, noted in kb/art-grading.txt.

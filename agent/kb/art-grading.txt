@@ -16,3 +16,7 @@ The user's sprites (player idle/walk, princess, sunflowers, trees, hearts):
 Limits (grade.Limits) sit just outside those ranges. The agent's old art passed most of
 them: numbers catch technique, not ideas; the rubric in playbooks/art.txt is
 the other half.
+- critic miss 2026-12-03 (wolf face): both crew critics praised two px "slashed" eyes on a
+  ~10 px wide head; the user: "eyes are too wide thats ugly". On heads under ~12 px the
+  eye stays one px at the model's spot; detail goes to brow, muzzle, nose, fangs. Critic
+  briefs for faces: ask whether the eye size fits the head width.
