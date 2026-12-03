@@ -19,11 +19,7 @@ const Press = combat.Press;
 pub const walk_speed = 1.0;
 pub const run_speed = 1.75;
 pub const roll_speed = 2.5;
-// the werewolf is quicker on foot and dashes further
-const wolf_walk = 1.4;
-const wolf_run = 2.4;
-const wolf_dash = 3.2;
-// ticks of the change into the wolf and back (invulnerable while it plays)
+// ticks of the change into a form and back (invulnerable while it plays)
 pub const morph_in = 40;
 pub const morph_out = 30;
 const roll_frames = art.player.roll.get(.down).frames;
@@ -35,9 +31,94 @@ const i_frames_to = 20;
 const walk_frame_ticks = 8;
 const run_frame_ticks = 5;
 const idle_frame_ticks = 40;
-// the wolf breathes slower, a calm 2 s breath (the user 2026-12-02: idle not that fast)
-const wolf_idle_frame_ticks = 60;
 const inv_sqrt2 = 0.70710678;
+
+pub const FormId = enum(u8) { human, wolf };
+
+// what the player is in a form: the weapon class it fights with (null: the one in hand,
+// swapped round the three), its look, tiles wide on the same feet, speeds, the dash and
+// its stamina, ticks per idle frame, the gauge it takes a tick (negative: refills), a parry,
+// a lantern in hand, strikes that tear up the ground, the change into it (out: backward)
+pub const Form = struct {
+    weapon: ?Weapon,
+    look: art.Look,
+    w: u8,
+    walk: f32,
+    run: f32,
+    dash: f32,
+    dash_cost: f32,
+    idle_ticks: u32,
+    drain: f32,
+    can_parry: bool,
+    lantern: bool,
+    digs: bool,
+    morph: ?art.Strip,
+};
+
+pub const forms = std.enums.EnumArray(FormId, Form).init(.{
+    // the gauge: 40 s of wolf time, from empty to full in 120 s
+    .human = .{
+        .weapon = null,
+        .look = art.player.look,
+        .w = 1,
+        .walk = walk_speed,
+        .run = run_speed,
+        .dash = roll_speed,
+        .dash_cost = 25,
+        .idle_ticks = idle_frame_ticks,
+        .drain = -1.0 / 3.0,
+        .can_parry = true,
+        .lantern = true,
+        .digs = false,
+        .morph = null,
+    },
+    // quicker on foot, dashes further for less, breathes a calm 2 s breath (the user
+    // 2026-12-02: idle not that fast)
+    .wolf = .{
+        .weapon = .claws,
+        .look = art.wolf.look,
+        .w = 2,
+        .walk = 1.4,
+        .run = 2.4,
+        .dash = 3.2,
+        .dash_cost = 15,
+        .idle_ticks = 60,
+        .drain = 1,
+        .can_parry = false,
+        .lantern = false,
+        .digs = true,
+        .morph = art.wolf.morph,
+    },
+});
+
+// what a move's motion shows: the body strips, the body frame per swing phase, the
+// overlay (the fighter's blade in `arc`, or a block of its own); `held`: the overlay keeps
+// its wind up frame. shortcut: the parry and casts hold an arc's wind up (guard, cast), no
+// frames of their own; draw them once the user has felt the timing
+const Pose = struct {
+    body: art.Strips,
+    frames: [combat.phases]u8 = lunge,
+    arc: art.Arc = .swing,
+    block: ?[2]u8 = null,
+    held: bool = false,
+};
+const lunge = [combat.phases]u8{ 0, 1, 1, 2, 3 };
+const still: [combat.phases]u8 = @splat(0);
+
+const arcs = art.player.arcs;
+const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
+    .swing = .{ .body = arcs.get(.swing) },
+    .back = .{ .body = arcs.get(.back), .arc = .back },
+    .chop = .{ .body = arcs.get(.chop), .arc = .chop },
+    .thrust = .{ .body = arcs.get(.thrust), .arc = .thrust },
+    .guard = .{ .body = arcs.get(.swing), .frames = still, .held = true },
+    .cast = .{ .body = arcs.get(.thrust), .frames = still, .arc = .thrust, .held = true },
+    .claw = .{ .body = art.wolf.look.swing },
+    // crouch (the wind up, the charge), leap (blade out), land
+    .pounce = .{ .body = art.wolf.pounce, .frames = .{ 0, 1, 1, 2, 2 }, .block = art.sword.pounce },
+    // rear, then howl
+    .howl = .{ .body = art.wolf.howl, .frames = .{ 0, 1, 1, 1, 1 }, .held = true },
+});
 
 // feet box inside the 16x32 sprite
 const box_x = 3;
@@ -85,9 +166,9 @@ knock: [2]f32 = .{ 0, 0 },
 hop: u8 = 0,
 hop_from: f32 = 0,
 hop_to: f32 = 0,
-// the werewolf form (its own move table), and where a running change goes
-wolf: bool = false,
-morph_to: bool = false,
+// the form the player is in, and where a running change goes
+form: FormId = .human,
+morph_to: FormId = .human,
 // the weapon in hand and the move while `mode == .attack`
 weapon: Weapon = .rusty,
 move: Move = .light1,
@@ -161,7 +242,7 @@ pub fn update(self: *Player, in_raw: Input, solid: *const Solid) void {
         .morph => {
             self.mode_ticks += 1;
             if (self.mode_ticks < self.morph_len()) return;
-            self.wolf = self.morph_to;
+            self.form = self.morph_to;
             self.morphed = true;
             self.set_mode(.idle);
             return;
@@ -238,12 +319,12 @@ fn free(self: *Player, in: Input, solid: *const Solid) void {
     if (in.morph) {
         self.set_mode(.morph);
         self.mode_ticks = 1;
-        self.morph_to = !self.wolf;
+        self.morph_to = if (self.form == .human) .wolf else .human;
         self.morphing = true;
         self.buffered = .none;
         return;
     }
-    if (in.swap and !self.wolf) {
+    if (in.swap and self.shape().weapon == null) {
         self.weapon = @fromBackingInt(@intCast((@backingInt(self.weapon) + 1) % combat.weapons));
         self.swapped = true;
     }
@@ -255,9 +336,7 @@ fn free(self: *Player, in: Input, solid: *const Solid) void {
     self.set_mode(next);
     self.mode_ticks += 1;
     if (moving) {
-        const base: f32 = if (self.wolf)
-            (if (next == .run) wolf_run else wolf_walk)
-        else if (next == .run) run_speed else walk_speed;
+        const base = if (next == .run) self.shape().run else self.shape().walk;
         const speed = if (in.wade) base * wade_factor else base;
         self.move_by(.{ dir[0] * speed, dir[1] * speed }, solid);
     }
@@ -276,7 +355,7 @@ fn pick(self: *const Player, in: Input) ?Move {
             .light1,
         .heavy => .heavy,
         .parry => .parry,
-        .spell => if (self.wolf) .howl else .bolt1,
+        .spell => combat.classes.get(self.fighter()).spell,
         .roll, .none => null,
     };
 }
@@ -285,8 +364,7 @@ fn pick(self: *const Player, in: Input) ?Move {
 fn begin(self: *Player, in: Input, m: ?Move, solid: *const Solid) bool {
     const press = self.buffered;
     if (press == .none) return false;
-    // the wolf has no blade to parry with
-    if (self.wolf and press == .parry) {
+    if (press == .parry and !self.shape().can_parry) {
         self.buffered = .none;
         return false;
     }
@@ -306,7 +384,7 @@ fn begin(self: *Player, in: Input, m: ?Move, solid: *const Solid) bool {
         self.set_mode(.roll);
         self.rolled = true;
         const dir = direction(in.x, in.y, self.dir);
-        const speed: f32 = if (self.wolf) wolf_dash else roll_speed;
+        const speed = self.shape().dash;
         self.roll_vel = .{ dir[0] * speed, dir[1] * speed };
         self.move_by(self.roll_vel, solid);
         self.mode_ticks = 1;
@@ -329,13 +407,23 @@ pub fn spec(self: *const Player) combat.Spec {
     return combat.spec(self.fighter(), self.move);
 }
 
-// what fights now: the werewolf, or the weapon in hand
+// what fights now: the form's own class, or the weapon in hand
 pub fn fighter(self: *const Player) Weapon {
-    return if (self.wolf) .wolf else self.weapon;
+    return self.shape().weapon orelse self.weapon;
+}
+
+pub fn shape(self: *const Player) *const Form {
+    return forms.getPtrConst(self.form);
+}
+
+// the form drawn: while a change plays, the one it goes into or comes out of
+fn drawn_form(self: *const Player) *const Form {
+    if (self.mode != .morph) return self.shape();
+    return forms.getPtrConst(if (self.morph_to == .human) self.form else self.morph_to);
 }
 
 fn morph_len(self: *const Player) u32 {
-    return if (self.morph_to) morph_in else morph_out;
+    return if (self.morph_to == .human) morph_out else morph_in;
 }
 
 // a spell goes off this tick (its wind up just ended)
@@ -416,8 +504,8 @@ pub fn flinching(self: *const Player) bool {
 }
 
 pub fn strip(self: *const Player) art.Strip {
-    if (self.mode == .morph) return art.wolf.morph;
-    const look = if (self.wolf) art.wolf.look else art.player.look;
+    if (self.mode == .morph) return self.drawn_form().morph.?;
+    const look = self.shape().look;
     if (self.flinching()) {
         const flash = @abs(self.knock[0]) + @abs(self.knock[1]) > flash_knock;
         return (if (flash) look.hurt_flash else look.hurt).get(self.dir);
@@ -426,29 +514,19 @@ pub fn strip(self: *const Player) art.Strip {
         .idle => look.idle.get(self.dir),
         .walk, .run => look.move.get(self.dir),
         .roll => look.roll.get(self.dir),
-        .attack => (if (self.wolf) self.wolf_attack() else art.player.arcs.get(self.arc()))
-            .get(self.dir),
+        .attack => self.pose().body.get(self.dir),
         .morph => unreachable,
     };
 }
 
-// the wolf's attack body: claws, the pounce (heavy, charge, charged) or the howl
-fn wolf_attack(self: *const Player) art.Strips {
-    if (self.pouncing()) return art.wolf.pounce;
-    return if (self.move == .howl) art.wolf.howl else art.wolf.look.swing;
-}
-
-fn pouncing(self: *const Player) bool {
-    return self.wolf and switch (self.move) {
-        .heavy, .charge, .charged => true,
-        else => false,
-    };
+fn pose(self: *const Player) *const Pose {
+    return poses.getPtrConst(self.spec().motion);
 }
 
 // top left tile of the overlay block the attack shows (the pounce rakes with both paws)
 pub fn blade_block(self: *const Player) [2]u8 {
-    if (self.pouncing()) return art.sword.pounce;
-    return art.sword.block(@backingInt(self.fighter()), self.arc());
+    const p = self.pose();
+    return p.block orelse art.sword.block(@backingInt(self.fighter()), p.arc);
 }
 
 // the blade is out (it hits) for the active ticks of a move that has one
@@ -489,56 +567,27 @@ pub fn invulnerable(self: *const Player) bool {
         self.mode_ticks < i_frames_to;
 }
 
-// the arc a move shows: the backhand follows the first light, the chop lands the hard
-// blows, the thrust stabs out of a run, a riposte and a cast
-pub fn arc(self: *const Player) art.Arc {
-    return switch (self.move) {
-        .light1, .parry, .howl => .swing,
-        .light2, .roll_attack => .back,
-        .light3, .heavy, .charge, .charged => .chop,
-        .sprint_attack, .riposte, .bolt1, .bolt2, .nova => .thrust,
-    };
-}
-
-// the arc's frame now; shortcut: the charge, the parry and casts hold their arc's wind up,
-// no frames of their own; draw them once the user has felt the timing
-const swing_body = [combat.phases]u32{ 0, 1, 1, 2, 3 };
-
+// the overlay's frame now: the swing phase, a held pose keeps its wind up
 pub fn swing_phase(self: *const Player) u32 {
-    if (self.move == .charge or self.move == .parry or self.spec().cast != .none) return 0;
+    if (self.pose().held) return 0;
     return combat.phase(self.spec(), self.mode_ticks);
 }
 
 pub fn frame(self: *const Player) u32 {
     const per: u32 = switch (self.mode) {
-        .idle => if (self.wolf) wolf_idle_frame_ticks else idle_frame_ticks,
+        .idle => self.shape().idle_ticks,
         .walk => walk_frame_ticks,
         .run => run_frame_ticks,
-        .roll => if (self.wolf) roll_ticks / art.wolf.dash_frames else {
-            return @min(self.mode_ticks / roll_frame_ticks, roll_frames - 1);
-        },
-        .attack => return if (self.wolf) self.wolf_frame() else swing_body[self.swing_phase()],
+        .roll => roll_ticks / self.strip().frames,
+        .attack => return self.pose().frames[combat.phase(self.spec(), self.mode_ticks)],
         .morph => {
-            // the change plays forward into the wolf, backward out of it
-            const n = art.wolf.morph.frames;
+            // the change plays forward into the form, backward out of it
+            const n = self.strip().frames;
             const f = self.mode_ticks * n / self.morph_len();
-            return if (self.morph_to) f else n - 1 - f;
+            return if (self.morph_to == .human) n - 1 - f else f;
         },
     };
     return (self.mode_ticks / per) % self.strip().frames;
-}
-
-// pounce: crouch (wind up, the charge), leap (blade out), land; howl: rear, then howl;
-// claws: the swing's body frames
-fn wolf_frame(self: *const Player) u32 {
-    const s = self.spec();
-    const t = self.mode_ticks;
-    return switch (self.move) {
-        .charge => 0,
-        .heavy, .charged => if (t < s.windup) 0 else if (s.out(t)) 1 else 2,
-        .howl => if (t < s.windup) 0 else 1,
-        else => swing_body[self.swing_phase()],
-    };
 }
 
 pub fn sprite(self: *const Player) art.Sprite {
@@ -550,12 +599,13 @@ pub fn sprite_at(self: *const Player, t: f32) art.Sprite {
     const x = self.prev_pos[0] + (self.pos[0] - self.prev_pos[0]) * t;
     const y = self.prev_pos[1] + (self.pos[1] - self.prev_pos[1]) * t;
     const cell = art.strip_cell(self.strip(), self.frame());
-    // the wolf (and the change) is 2x2 tiles, on the same feet
-    if (self.wolf or self.mode == .morph) return art.sprite(x - wolf_wide, y, cell, 2, 2);
-    return art.sprite(x, y, cell, 1, 2);
+    return art.sprite(x - self.overhang(), y, cell, self.drawn_form().w, 2);
 }
 
-const wolf_wide = tile_px / 2;
+// px the drawn form reaches past a 1 tile body on each side, on the same feet
+pub fn overhang(self: *const Player) f32 {
+    return @as(f32, @floatFromInt(self.drawn_form().w - 1)) * tile_px / 2;
+}
 
 // the body's quad as drawn: `at` (sprite_at) grown to the strip's cell, on the same feet
 // and center; the rest of the game places things by `at`
@@ -666,13 +716,13 @@ test "walk animation cycles six frames" {
 
 test "the wolf idles slower than the traveler" {
     var p = Player.init(overworld.spawn);
-    p.wolf = true;
+    p.form = .wolf;
     p.mode = .idle;
     p.mode_ticks = idle_frame_ticks;
     try std.testing.expectEqual(@as(u32, 0), p.frame());
-    p.mode_ticks = wolf_idle_frame_ticks;
+    p.mode_ticks = forms.get(.wolf).idle_ticks;
     try std.testing.expectEqual(@as(u32, 1), p.frame());
-    p.wolf = false;
+    p.form = .human;
     p.mode_ticks = idle_frame_ticks;
     try std.testing.expectEqual(@as(u32, 1), p.frame());
 }
@@ -733,7 +783,7 @@ test "a wide or tall strip's body grows around the same feet and center" {
     try t.expectEqual(s.y, b.y);
     p.mode = .idle;
     try t.expectEqual(p.sprite(), p.drawn(p.sprite()));
-    p.wolf = true;
+    p.form = .wolf;
     const ws = p.sprite();
     const wb = p.drawn(ws);
     const size: art.Size = @bitCast(wb.size);
@@ -747,32 +797,63 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
     p.dir = .right;
-    const arcs = [_]art.Arc{ .swing, .back, .chop };
-    for ([_]Move{ .light1, .light2, .light3 }, arcs) |m, a| {
+    const shown = [_]art.Arc{ .swing, .back, .chop, .thrust };
+    for ([_]Move{ .light1, .light2, .light3, .sprint_attack }, shown) |m, a| {
         p.move = m;
-        try t.expectEqual(a, p.arc());
         try t.expectEqual(art.player.arcs.get(a).get(.right), p.strip());
+        try t.expectEqual(art.sword.block(@backingInt(p.weapon), a), p.blade_block());
     }
-    p.move = .sprint_attack;
-    try t.expectEqual(art.Arc.thrust, p.arc());
-    p.wolf = true;
+    p.form = .wolf;
     try t.expectEqual(art.wolf.look.swing.get(.right), p.strip());
+}
+
+test "every move of every form and class shows frames its body strip has" {
+    for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(Move)) |m| {
+        const s = combat.spec(w, m);
+        const p = poses.get(s.motion);
+        for (std.enums.values(Dir)) |d| for (p.frames) |f| {
+            try std.testing.expect(f < p.body.get(d).frames);
+        };
+    };
+    for (std.enums.values(FormId)) |id| {
+        const f = forms.get(id);
+        try std.testing.expect((f.morph == null) == (id == .human));
+        if (f.weapon) |w| try std.testing.expect(@backingInt(w) >= combat.weapons);
+    }
+}
+
+test "a parry and a cast hold the overlay's wind up; the howl rears, then howls" {
+    const t = std.testing;
+    var p = Player.init(.{ 100, 100 });
+    p.mode = .attack;
+    for ([_]Move{ .parry, .bolt1, .nova }) |m| {
+        p.move = m;
+        p.mode_ticks = p.spec().windup;
+        try t.expectEqual(@as(u32, 0), p.swing_phase());
+        try t.expectEqual(@as(u32, 0), p.frame());
+    }
+    p.form = .wolf;
+    p.move = .howl;
+    p.mode_ticks = p.spec().windup;
+    try t.expectEqual(@as(u32, 0), p.swing_phase());
+    try t.expectEqual(@as(u32, 1), p.frame());
+    try t.expectEqual(art.wolf.howl.get(.down), p.strip());
 }
 
 test "the wolf's overlays: claws for its claws and howl, a two paw rake for the pounce" {
     const t = std.testing;
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
-    p.wolf = true;
+    p.form = .wolf;
     for ([_]Move{ .light1, .light2, .light3, .howl }) |m| {
         p.move = m;
-        try t.expectEqual(art.sword.block(@backingInt(Weapon.wolf), .swing), p.blade_block());
+        try t.expectEqual(art.sword.block(@backingInt(Weapon.claws), .swing), p.blade_block());
     }
     for ([_]Move{ .heavy, .charge, .charged }) |m| {
         p.move = m;
         try t.expectEqual(art.sword.pounce, p.blade_block());
     }
-    p.wolf = false;
+    p.form = .human;
     p.move = .heavy;
     try t.expectEqual(art.sword.block(@backingInt(p.weapon), .chop), p.blade_block());
 }
@@ -999,17 +1080,17 @@ test "morph: the change plays out untouchable, then the wolf fights with its own
     var n: u32 = 1;
     while (p.mode == .morph) : (n += 1) p.update(.{ .press = .light }, &overworld.solid);
     try t.expectEqual(@as(u32, morph_in), n);
-    try t.expect(p.wolf and p.morphed and p.fighter() == .wolf);
+    try t.expect(p.form == .wolf and p.morphed and p.fighter() == .claws);
     p.update(.{ .press = .light }, &overworld.solid);
     try t.expectEqual(Move.light1, p.move);
-    try t.expectEqual(combat.spec(.wolf, .light1).windup, p.spec().windup);
+    try t.expectEqual(combat.spec(.claws, .light1).windup, p.spec().windup);
     try t.expectEqual(@as(u8, 2), @as(art.Size, @bitCast(p.sprite().size)).w);
 }
 
 test "the wolf: no parry, the spell key howls, no weapon swap, quicker on foot" {
     const t = std.testing;
     var p = Player.init(overworld.spawn);
-    p.wolf = true;
+    p.form = .wolf;
     p.update(.{ .press = .parry }, &overworld.solid);
     try t.expect(p.mode != .attack);
     p.update(.{ .swap = true }, &overworld.solid);
@@ -1017,7 +1098,7 @@ test "the wolf: no parry, the spell key howls, no weapon swap, quicker on foot" 
     p.update(.{ .press = .spell }, &overworld.solid);
     try t.expectEqual(Move.howl, p.move);
     var w = Player.init(overworld.spawn);
-    w.wolf = true;
+    w.form = .wolf;
     var h = Player.init(overworld.spawn);
     run_ticks(&w, .{ .x = 1 }, 10);
     run_ticks(&h, .{ .x = 1 }, 10);

@@ -232,10 +232,10 @@ pub const Strip = struct {
     glow: bool = false,
 };
 pub const Strips = std.enums.EnumArray(Dir, Strip);
-// the player's attack arcs: each move shows one (Player.arc), its body strips and blades
+// the player's blade arcs: a move's motion shows one (Player.poses), its body strips and blades
 pub const Arc = enum { swing, back, chop, thrust };
 
-// a character's strips per facing; the player and the werewolf each have one
+// a form's strips per facing (`swing`: its plain strike; Player.poses has the motions)
 pub const Look = struct {
     idle: Strips,
     move: Strips,
@@ -452,24 +452,28 @@ pub const objects = struct {
 
 // a sword in a swing, 3x3 overlays centered on the player sprite (it sits at 1,0.5 tiles):
 // wind up, slash (crescent smear), contact, follow through, recover. left is the mirrored
-// right. one block of 15 x 9 tiles (right, down, up strips 3 tiles apart) per weapon in
-// `combat.Weapon` order (rusty, great, saber) and arc, from `px blade` specs (agent/art,
-// agent/art/blades); the wolf's claws have one block for every move but the pounce, which
-// has its own (agent/art/claws_*.txt, pounce_*.txt)
+// right. one block of 15 x 9 tiles (right, down, up strips 3 tiles apart) per weapon class
+// in `combat.Weapon` order (rusty, great, saber, claws) and arc, from `px blade` specs
+// (agent/art, agent/art/blades); the claws have one block for every arc, the pounce its own
+// (agent/art/claws_*.txt, pounce_*.txt)
 pub const sword = struct {
     pub const frames = 5;
-    const arcs = std.enums.EnumArray(Arc, [3][2]u8).init(.{
-        .swing = .{ .{ 0, 65 }, .{ 15, 65 }, .{ 30, 65 } },
-        .back = .{ .{ 0, 76 }, .{ 15, 76 }, .{ 30, 76 } },
-        .chop = .{ .{ 45, 76 }, .{ 60, 76 }, .{ 75, 76 } },
-        .thrust = .{ .{ 0, 85 }, .{ 15, 85 }, .{ 30, 85 } },
-    });
-    const claws = [2]u8{ 20, 46 };
+    const Blocks = std.enums.EnumArray(Arc, [2]u8);
+    const classes = [_]Blocks{ blade(0), blade(15), blade(30), .initFill(.{ 20, 46 }) };
     pub const pounce = [2]u8{ 74, 46 };
 
-    // top left tile of the block a fighter (`combat.Weapon` as a number) swings in an arc
-    pub fn block(fighter: u8, arc: Arc) [2]u8 {
-        return if (fighter < 3) arcs.get(arc)[fighter] else claws;
+    fn blade(tx: u8) Blocks {
+        return .init(.{
+            .swing = .{ tx, 65 },
+            .back = .{ tx, 76 },
+            .chop = .{ 45 + tx, 76 },
+            .thrust = .{ tx, 85 },
+        });
+    }
+
+    // top left tile of the block a weapon class (`combat.Weapon` as a number) swings in an arc
+    pub fn block(class: u8, arc: Arc) [2]u8 {
+        return classes[class].get(arc);
     }
 
     pub fn right(b: [2]u8) [frames]u32 {

@@ -20,7 +20,13 @@ pub fn main(init: std.process.Init) !void {
         var in = Io.File.stdin().reader(io, &buf);
         const body = try in.interface.allocRemaining(arena, .unlimited);
         const title = try std.mem.join(arena, " ", args[2..]);
-        const id = try add(io, arena, root, &today(io), title, body);
+        const id = add(io, arena, root, &today(io), title, body) catch |e| switch (e) {
+            error.TitleTooLong => {
+                std.debug.print("title too long: the index line must fit {d} cols\n", .{max_cols});
+                std.process.exit(1);
+            },
+            else => return e,
+        };
         std.debug.print("{s}\n", .{id});
     } else if (std.mem.eql(u8, args[1], "migrate")) {
         for (args[2..]) |path| {
@@ -47,6 +53,9 @@ pub fn today(io: Io) [10]u8 {
     return out;
 }
 
+// the index line obeys the docs' column cap (linecap)
+const max_cols = 100;
+
 /// Writes the detail file and appends the index line; returns the entry id.
 pub fn add(
     io: Io,
@@ -71,6 +80,7 @@ pub fn add(
         n = @max(n, k + 1);
     }
     const id = try std.fmt.allocPrint(gpa, "{s}-{d}", .{ date, n });
+    if (id.len + 1 + title.len > max_cols) return error.TitleTooLong;
     const detail = try std.fmt.allocPrint(gpa, detail_dir ++ "/{s}.txt", .{id});
     try root.createDirPath(io, detail_dir);
     const text = std.mem.trim(u8, body, "\n");
@@ -155,6 +165,20 @@ test "migrate splits entries, numbers them per day, dated ones keep the date bef
     );
     const d = try tmp.dir.readFileAlloc(io, detail_dir ++ "/2026-11-28-1.txt", gpa, .unlimited);
     try std.testing.expectEqualStrings("done:\n- x\n", d);
+}
+
+test "a title past the column cap is refused before anything is written" {
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const io = std.testing.io;
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const long: [88]u8 = @splat('x');
+    const refused = add(io, gpa, tmp.dir, "2026-12-03", &long, "b");
+    try std.testing.expectError(error.TitleTooLong, refused);
+    try std.testing.expectError(error.FileNotFound, tmp.dir.access(io, index_path, .{}));
+    _ = try add(io, gpa, tmp.dir, "2026-12-03", long[0..87], "b");
 }
 
 test "a gap in a day's numbers never gives a used id" {

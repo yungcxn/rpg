@@ -25,8 +25,8 @@ const Key = struct {
     charge_from: combat.Move,
     since_roll: u16,
     running: u16,
-    wolf: bool,
-    morph_to: bool,
+    form: Player.FormId,
+    morph_to: Player.FormId,
     weapon: combat.Weapon,
 };
 
@@ -44,8 +44,8 @@ fn key(p: *const Player) Key {
         .since_roll = @min(p.since_roll, combat.roll_attack_grace + 1),
         // read only from a run (every move ends through idle before a pick)
         .running = if (p.mode == .run) @min(p.running, combat.sprint_min) else 0,
-        .wolf = p.wolf,
-        .morph_to = p.mode == .morph and p.morph_to,
+        .form = p.form,
+        .morph_to = if (p.mode == .morph) p.morph_to else .human,
         .weapon = p.weapon,
     };
 }
@@ -129,7 +129,8 @@ fn checkStep(p: Player, in: Player.Input, n: Player) Fail!void {
         const s = n.spec();
         const limit = if (n.move == .charge) combat.charge_max else s.total();
         if (n.mode_ticks >= limit) return fail("a move past its end", p, in, n);
-        if (n.wolf and n.move == .parry) return fail("the wolf parries", p, in, n);
+        if (n.move == .parry and !n.shape().can_parry)
+            return fail("a form parries that cannot", p, in, n);
     }
     if (n.mode == .roll and n.mode_ticks >= Player.roll_ticks)
         return fail("a roll past its end", p, in, n);
@@ -142,7 +143,8 @@ fn checkStep(p: Player, in: Player.Input, n: Player) Fail!void {
     }
     // a swap happens only once the player is free this tick (a move may end on it)
     const freed = free(n.mode) or n.started != null or n.mode == .roll;
-    if (n.swapped and (p.wolf or !freed)) return fail("a swap outside a free stance", p, in, n);
+    if (n.swapped and (p.shape().weapon != null or !freed))
+        return fail("a swap outside a free stance", p, in, n);
 }
 
 // the longest any move, roll or change can keep the player busy with no input
@@ -171,7 +173,7 @@ fn checkSettles(gpa: std.mem.Allocator, settled: *KeySet, p: Player) !void {
 fn checkFreePress(p: Player) Fail!void {
     if (!free(p.mode)) return;
     for (presses) |press| {
-        if (press == .none or (press == .parry and p.wolf)) continue;
+        if (press == .none or (press == .parry and !p.shape().can_parry)) continue;
         const in: Player.Input = .{ .press = press, .mana = combat.max_mana };
         const n = step(p, in);
         if (n.started == null and n.mode != .roll)

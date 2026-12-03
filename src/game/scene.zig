@@ -145,8 +145,8 @@ fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
         .up => art.sword.up(b)[f],
     });
     c.flip = p.dir == .left;
-    // the wolf's sprite is wider; the overlay stays on the feet
-    const x = if (p.wolf) me.x + tile_px / 2 else me.x;
+    // a wider form's sprite reaches past the feet; the overlay stays on them
+    const x = me.x + p.overhang();
     const at = [2]f32{ x + sword_offset[0], me.y + sword_offset[1] };
     return art.feet_up(art.sprite(at[0], at[1], @bitCast(c), 3, 3), sword_feet_up);
 }
@@ -595,7 +595,7 @@ pub fn lantern_flame(game: *const Game) ?Flame {
 // the held lantern as a world sprite at the player's hand (not while rolling)
 fn held_lantern(game: *const Game, me: art.Sprite) ?art.Sprite {
     const p = &game.player;
-    const hands_free = p.mode != .roll and p.mode != .morph and !p.wolf;
+    const hands_free = p.mode != .roll and p.mode != .morph and p.shape().lantern;
     if (game.inventory.held != .lantern or !hands_free) return null;
     const o = hand.get(game.player.dir);
     return art.sprite(me.x + o[0], me.y + o[1], art.items.lantern_held, 1, 1);
@@ -738,7 +738,7 @@ pub fn lights(
     if (out.len == 0) return out[0..0];
     var n: usize = 0;
     const me = game.player.sprite_at(game.draw_t);
-    const lantern = if (game.player.wolf) null else game.inventory.light();
+    const lantern = if (game.player.shape().lantern) game.inventory.light() else null;
     if (lantern) |l| {
         // standing at the player's feet, shining from the flame in the hand
         const ground = [2]f32{ me.x + tile_px / 2, world_mod.bottom(me) - 1 };

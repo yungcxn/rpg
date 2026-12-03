@@ -264,7 +264,7 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         p.move,
         p.weapon,
         game.mana,
-        @intFromBool(p.wolf),
+        @intFromBool(p.form == .wolf),
         game.wolf_time,
         p.frame(),
         v.cam[0],
