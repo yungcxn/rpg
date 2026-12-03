@@ -1,0 +1,12 @@
+# title and name tab (lane ui concept, 2026-12-03): a label riveted over the window's top
+# edge. 9-slice like frame_plate.txt. sand label, a peach top lip, an orange bottom lip,
+# ink outline; its text is navy without a shadow. recolor s/e/o to red/orange/wine for
+# people's names (draw.py remaps it).
+stretch 3 3
+.kkkkk.
+keeeeek
+ksssssk
+ksssssk
+ksssssk
+koooook
+.kkkkk.

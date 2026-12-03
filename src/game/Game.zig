@@ -14,6 +14,7 @@ const robots_mod = @import("robots.zig");
 const combat = @import("combat.zig");
 const spells = @import("spells.zig");
 const particles = @import("particles.zig");
+const air = @import("air.zig");
 const scene = @import("scene.zig");
 
 const Game = @This();
@@ -125,20 +126,14 @@ const gravity = 0.12;
 const drop_reach = 10;
 // particles: a robot's and a rock's feet below their middle; trees drip this close to the
 // player, per tick and tree at full rain; a held lantern spits an ember once in
-// `ember_every` ticks after dark; seed fluff drifts in the view by day near a meadow
-// spot, about once in `mote_every` ticks, `mote_box` around the player, at most
-// `max_motes`; the cable crackles into 4 to 4 + `zap_extra` sparks from an arc this high
-// over its end (clear of the end's own glint)
+// `ember_every` ticks after dark; the cable crackles into 4 to 4 + `zap_extra` sparks
+// from an arc this high over its end (clear of the end's own glint)
 const robot_feet_dy = 8;
 const drip_reach = [2]f32{ 240, 140 };
 const drip_rate = 0.08;
 // a lone tree's crown ends this far below its top; drips fall past the trunk off its rim
 const crown_bottom = 31;
 const ember_every = 30;
-const mote_every = 30;
-const max_motes = 8;
-const mote_reach = [2]f32{ 180, 110 };
-const mote_box = [2]f32{ 150, 80 };
 const zap_extra = 4;
 const arc_z = 5;
 // a roll trails dust every this many ticks; a bolt's glow hangs where the bolt shows (a
@@ -892,7 +887,7 @@ fn bush_bits(self: *Game, p: [2]f32) void {
 }
 
 // the world's own small life near the player: sparks off the snapped cable (with its
-// crackle), drips off wet crowns, embers from the lantern after dark, pollen by day
+// crackle), drips off wet crowns, embers from the lantern after dark, what the air carries
 fn ambient_particles(self: *Game) void {
     const me = self.ear();
     const p = &self.parts;
@@ -916,19 +911,8 @@ fn ambient_particles(self: *Game) void {
         const v = [3]f32{ p.range(-0.2, 0.2), 0, p.range(0.25, 0.4) };
         p.emit(.ember, .{ fl.at[0] + p.range(-1, 1), fl.foot }, fl.foot - fl.at[1], v);
     };
-    const wx = self.weather();
-    if (h < 8 or h >= 17 or wx.rain() > 0 or p.count(.mote) >= max_motes) return;
-    const wind = wx.of(.windy);
-    const meadow = for (self.world.fireflies) |a| {
-        if (close_by(a, me, mote_reach)) break true;
-    } else false;
-    if (!meadow or !p.chance(mote_every)) return;
-    const box = mote_box;
-    const off = [2]f32{ p.range(-box[0], box[0]), p.range(-box[1], box[1]) };
-    const at = [2]f32{ me[0] + off[0], me[1] + off[1] };
-    const drift = p.range(0.08, 0.2) + wind * 0.4;
-    const v = [3]f32{ -drift, p.range(-0.03, 0.03), p.range(-0.02, 0.02) };
-    p.emit(.mote, at, p.range(5, 14), v);
+    const now: air.Now = .{ .tick = self.tick, .at = me, .hour = h, .weather = self.weather() };
+    air.spawn(p, self.world, now);
 }
 
 fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {

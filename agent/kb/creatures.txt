@@ -48,3 +48,20 @@ facing down (roll timing reads from it): prove it on a review page first.
 agent picks (the user decides): order crab, bull, pike; poise as numbers; a broken bar
 opens a riposte; a 1 px poise bar over a chipped creature fading after 90 ticks; roll only
 attacks told by snow white lamps; three facings; after m1-forms and the poise rules.
+
+crab art notes (lane crab 2026-12-03, agent/reference, study only, measured per sprite):
+- mega man x2 bubble crab: side walk 43x30, front 44x36, 15 colors; a closed dark outline
+  on every edge px, ~44 % of all px dark (outline plus seams between parts); 3 steps per
+  material (red shell, gold, blue) plus highlights; 2 legs per view as stubby boots; the
+  walk holds the claw raised forward, so the claw breaks the outline above the body.
+- its baby crabs: 24x16 side, 23x20 front, 14 colors; both claws raised over the body with
+  bright tips: a claw reads by sitting outside the body outline and by a light tip.
+- chrono trigger beetles (sheet 14): 26-32 x 19-26, 11 colors; 6 legs as 1 px light lines
+  with dark sides; a selective outline (49 of 128 edge px dark), 4 shell steps.
+- chrono trigger rock hermits (sheet 40): a shell mound, eyes peeking under its rim; the
+  flipped state shows the legs up (our broken pose). mmx spiky wheels: a disc 35 round,
+  38x18 tilted, read as a hubcap by a dark inner ring, a light rim band, light bolt dots.
+- for ours: eyes only read above the shell's outline (long stalks, or set at the corners);
+  the big claw must leave the body outline (raised, out at the corner); 9 colors a frame.
+- the user picked B (2026-12-03): the smaller, taller dome, the biggest claw (a fiddler),
+  eyes on tall stalks.

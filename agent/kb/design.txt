@@ -285,3 +285,16 @@ werewolf mode (the user, 2026-11-29):
   saber (a beam sword), plus other weapons that fit, ranged ones too: long range to the
   eye, a bit short in game (the hitbox shorter than the drawn shot). Replaces the draft's
   jabs / slam / cannon set in kb/morphs.txt; the move set is redrafted for the user.
+- m3 creatures as data (the user 2026-12-03, pick A of three, Plan agent draft): one struct
+  of arrays for every creature with a kind tag; kinds = a comptime EnumArray of rows built
+  by creature(grazer archetype, deltas) like combat class(); shared states in one switch,
+  inline else per kind; the explorer walks every kind with one set of invariants. Rejected:
+  B one pack per kind (states written four times, checks drift), C core plus a fight
+  machine per kind (two layers, hooks); the pike may get a hook of its own only if needed.
+- m5 ui picks (the user 2026-12-03, review 2026-12-03-ui: "font b, and proposal is nice"):
+  font b (mixed case, caps 6 px, lowercase 4 px, variable width) for text, font a (caps 5
+  px) for labels, keys and counts; the plate frame with a label on its top edge, keycaps
+  in the controls menu, the bag grid with a cursor and an item line; motion (open 10+2
+  ticks, close 6, cursor glide 5, page turn 2+6); hud (stamina lag trail, empty flash,
+  hearts flash and chip); dialogue (letters drop in, machine static resolves, punctuation
+  pauses). Taken with it: use acts on the bag's selected item, talk timing changes.
