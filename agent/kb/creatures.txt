@@ -41,6 +41,13 @@ EnumArray(Kind, Creature); Robots stays struct of arrays plus kind u4, attack u4
 First a behavior keeping refactor of the grazer, after the m1-forms merge. Built in lane
 m1-rules (2026-12-03): robots.poise / poise_rest (grazer 2, whole after 90 quiet ticks),
 Spec.poise, hit() -> Hit { none, chip, broke, down }, the bar in scene.poise_bar.
+Architecture A step 1 built in lane creatures (2026-12-03, behavior identical): robots.Kind,
+Attack, Senses, Creature, creatures = EnumArray(Kind, Creature) of creature(deltas) over the
+grazer row, kind [max]Kind, update's shared states one switch under inline else on kind.
+Explorer cost per row (ReleaseSafe, measured 2026-12-03): grazer 73962 states 0.4 s; hp 10
+poise 3 rest 90 on the grazer's 166 timer states 351k 4.2 s; the same on 350 timer states
+946k 12.6 s (242 MB queue): states ~ timers x hp x (1 + (poise - 1) x rest); the crab
+needs the refill abstraction (lane creatures log) before its row lands.
 
 art: three facings each (a charge toward the camera barely moves side only): crab ~54
 frames (new rig), bull ~57 (robot.py), pike ~33 (new rig). Riskiest: the bull's charge

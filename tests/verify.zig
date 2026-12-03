@@ -86,11 +86,11 @@ pub fn bag(g: *const sim.Game) Error!void {
 // chipped exactly while it rests, its base clear of walls
 pub fn robots(g: *const sim.Game) Error!void {
     const r = &g.robots;
-    const whole = sim.robots.max_poise;
     for (0..r.n) |i| {
+        const whole = r.row(i).poise;
         for (r.pos[i]) |v| if (!std.math.isFinite(v)) return error.NotFinite;
         if (!inside(r.body_of(i))) return error.OffMap;
-        if (r.hp[i] > sim.robots.max_hp) return error.OutOfRange;
+        if (r.hp[i] > r.row(i).hp) return error.OutOfRange;
         if (r.poise[i] == 0 or r.poise[i] > whole) return error.OutOfRange;
         if ((r.poise[i] < whole) != (r.poise_rest[i] > 0)) return error.OutOfRange;
         if (sim.world.first_solid_in(&g.solid, r.base_of(i)) != null) return error.FeetInSolid;

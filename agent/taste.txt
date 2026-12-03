@@ -82,3 +82,5 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   nice (leaves off crowns, sun motes, gust streams, fluff on the wind; dust in tree shade
   gray blue over pink)
 2026-12-03 ui concepts (review 2026-12-03-ui): font b, and proposal is nice
+2026-12-03 no font a (ui): no font a was not that nice font b. only one font, maybe
+  animated cursive font style and animated bold

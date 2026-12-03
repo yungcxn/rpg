@@ -27,9 +27,11 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
   crab2 redoes its finish with drawn stamps: legs, claw, eyes): more creatures of
   direction C (kb/art-plan.txt) once the player, grazer and wolf pass their taste tests;
   after m1, because a creature's telegraphs and hit reactions follow the combat it is built for;
-  creatures as data, A (kb/design.txt 2026-12-03): lane creatures does step 1 (a grazer
-  row, behavior identical); later: the explorer's bar refill model (the crab alone would
-  be ~1.5M states), per kind sounds and robot_feet_dy after lanes ambient and sound merge
+  creatures as data, A (kb/design.txt 2026-12-03): step 1 done (the grazer as a row,
+  log 2026-12-03-15); next: the explorer's refill model (a chipped flag plus a small exact
+  walk over poise and rest; a crab row today: 946k states, 12.6 s of the 20 s budget;
+  proposal in that log), then the crab row once crab2 passes; per kind sounds and
+  robot_feet_dy after lane sound merges
 - m4 ambience realism (big goal, the user 2026-12-03): ambient sound; much more realistic
   ambient particles; small motes, wind, falling leaves and the like (log 2026-12-02-38);
   sound plan kb/ambience-plan.txt, step 1 done (zig build listen, clips on
@@ -45,9 +47,9 @@ milestones, in order (agent order 2026-12-03, the user may reorder):
     wind: replace them with air leaves or tie them to particles.wind_at; main.zig can
     hand the shaders weather.State.gusts()
 - m5 ui overhaul (the user 2026-12-03, kb/design.txt): a much better, advanced ui with
-  animations and a better, smaller font; picks in kb/design.txt (font b, the lane's
-  proposal), lane ui-build builds them (~500-700 lines; wrap by px width moves
-  proofs/Proofs/Wrap.lean from fixed columns to widths)
+  animations and a better, smaller font; picks in kb/design.txt (font b only, animated
+  cursive and bold, the lane's frames and motion), lane ui-build builds them (~500-700
+  lines; wrap by px width moves proofs/Proofs/Wrap.lean from fixed columns to widths)
 
 the rest:
 - lean: no current target (2026-12-02 review): sheet packing and catalog checks are
