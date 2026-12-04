@@ -6,10 +6,13 @@ const sfx = @import("../sfx.zig");
 const common = @import("frames.zig");
 const Dir = art.Dir;
 const tile_px = art.tile_px;
+
 pub const snow_ticks = 20;
 pub const snow_color = 0xd8e8ff;
+
 pub const flash_radius = 36;
 pub const flash_color = 0xfff0c0;
+
 const shiver_ticks = 4;
 const kick_ticks = 8;
 const flicker_ticks = 4;

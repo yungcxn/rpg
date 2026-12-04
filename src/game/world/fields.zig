@@ -1,0 +1,217 @@
+// flora fields, forests, decor and the hatch clusters over the builder.
+const std = @import("std");
+const art = @import("../art.zig");
+const flora = @import("../flora.zig");
+const grid = @import("grid.zig");
+const Builder = @import("Builder.zig");
+
+const w = grid.w;
+const h = grid.h;
+const tile_px = grid.tile_px;
+const forest_band = grid.forest_band;
+const max_props = Builder.max_props;
+const bake = @import("bake.zig");
+
+const patch_h = 2 * tile_px;
+const patch_rows = 18;
+const patch_overlap = tile_px;
+const hatch_cell = 7;
+const hatch_chance = 40;
+const hatch_radius = [_]i32{ 18, 30, 44, 60 };
+const hatch_gap = [_]i32{ 18, 20, 23 };
+const hatch_rim_thin = 75;
+const hatch_lone = 2;
+const jitter_span = 9;
+const nudge_span = 7;
+const hatch_radius_salt = 7919;
+const hatch_gap_salt = 104729;
+
+pub fn flower_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, m: art.flora.Mix) void {
+    var ty = y0;
+    while (ty <= y1) : (ty += 1) {
+        var tx = x0;
+        while (tx <= x1) : (tx += 1) b.require_free(tx, ty);
+    }
+    const left = x0 * tile_px;
+    const right = (x1 + 1) * tile_px;
+    const bottom_px = (y1 + 1) * tile_px;
+    var y = y0 * tile_px;
+    var row: u32 = 0;
+    while (y + patch_h <= bottom_px) : ({
+        y += patch_rows;
+        row += 1;
+    }) {
+        var x = left - @as(i32, @intCast(row % 2)) * tile_px;
+        while (x < right) {
+            const r = bake.hash(@bitCast(x), @bitCast(y));
+            const i = r % art.flora.patch_w.len;
+            const pw = @as(i32, art.flora.patch_w[i]) * tile_px;
+            const jx = @as(i32, @intCast(r / 4 % jitter_span)) - jitter_span / 2;
+            const jy = @as(i32, @intCast(r / 36 % 5)) - 2;
+            const px = std.math.clamp(x + jx, left, right - pw);
+            const py = std.math.clamp(y + jy, y0 * tile_px, bottom_px - patch_h);
+            if (pw <= right - left) {
+                b.prop(0, 0, art.flora.patch(m, i), @intCast(pw / tile_px), 2);
+                b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+                b.props[b.n_props - 1].x = @floatFromInt(px);
+                b.props[b.n_props - 1].y = @floatFromInt(py);
+            }
+            x += pw - patch_overlap;
+        }
+    }
+}
+
+pub fn tall_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, kind: art.flora.Plant) void {
+    var y = y0;
+    while (y <= y1) : (y += 1) {
+        var x = x0;
+        while (x <= x1) : (x += 1) tall_plant(b, x, y, kind);
+    }
+}
+
+pub fn tall_plant(b: *Builder, x: i32, y: i32, kind: art.flora.Plant) void {
+    b.require_free(x, y);
+    b.tall[@intCast(y)][@intCast(x)] = kind;
+    if (b.n_props == max_props) @compileError("map: too many props");
+    b.props[b.n_props] = flora.stand(kind, x, y);
+    b.n_props += 1;
+}
+
+pub fn ramp_tree(b: *Builder, x: i32, y: i32, r: art.flora.Ramp) void {
+    rooted(b, x, y, art.flora.trees.get(r), 2, 4);
+}
+
+pub fn rooted(b: *Builder, x: i32, y: i32, c: u32, tw: u8, th: u8) void {
+    for (0..tw) |i| for (0..th) |j| {
+        b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
+    };
+    b.prop(x, y, c, tw, th);
+    for (0..tw) |i| b.set_solid(x + @as(i32, @intCast(i)), y + th - 1);
+}
+
+pub fn forest(b: *Builder) void {
+    for (0..h) |y| for (0..w) |x| {
+        const edge = x < forest_band or y < forest_band or
+            x >= w - forest_band or y >= h - forest_band;
+        if (edge) b.solid[y][x] = true;
+    };
+    var y: i32 = -2;
+    while (y + 3 < h) : (y += 2) {
+        var x: i32 = 0;
+        while (x < w) : (x += 2) {
+            const trunk = y + 3;
+            const edge = x < forest_band or trunk < forest_band or
+                x >= w - forest_band or trunk >= h - forest_band;
+            const south = trunk >= h - forest_band and x >= forest_band and x < w - forest_band;
+            if (!edge) continue;
+            if (!south) {
+                b.prop(x, y, art.props.forest, 2, 4);
+                continue;
+            }
+            const odd_row = @mod(@divFloor(y, 2), 2) == 1;
+            const inner = x > forest_band and x + 3 <= w - forest_band;
+            const tx = if (odd_row and inner) x + 1 else x;
+            b.prop(tx, y, art.props.tree, 2, 4);
+            const r = bake.hash(@intCast(tx), @intCast(y + 2));
+            const nudge = @as(i32, @intCast(r % nudge_span)) - nudge_span / 2;
+            b.props[b.n_props - 1].x += @floatFromInt(nudge);
+            b.props[b.n_props - 1].y -= @floatFromInt((r / 7) % 6);
+        }
+    }
+}
+
+pub fn decorate(b: *Builder) void {
+    hatch_clusters(b);
+    for (0..h) |y| for (0..w) |x| {
+        if (b.kind[y][x] != .grass or b.solid[y][x] or b.over[y][x] != art.empty) continue;
+        if (b.occupied(@intCast(x), @intCast(y))) continue;
+        const r = bake.hash(@intCast(x), @intCast(y)) % 100;
+        const c = if (r < hatch_lone)
+            art.decor.tall_grass
+        else if (r < 6)
+            continue
+        else if (r < 10)
+            art.decor.sprout
+        else if (r < 13)
+            art.decor.flowers[r % art.decor.flowers.len]
+        else
+            continue;
+        b.prop(@intCast(x), @intCast(y), c, 1, 1);
+        b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+    };
+}
+
+pub fn hatch_clusters(b: *Builder) void {
+    var under_patch: [h][w]bool = @splat(@splat(false));
+    for (b.props[0..b.n_props]) |s| {
+        const size: art.Size = @bitCast(s.size);
+        if (!size.flat or (size.w == 1 and size.h == 1)) continue;
+        const x0: usize = @intFromFloat(@max(0, s.x / tile_px));
+        const y0: usize = @intFromFloat(@max(0, s.y / tile_px));
+        for (y0..@min(h, y0 + size.h + 1)) |ty| for (x0..@min(w, x0 + size.w + 1)) |tx| {
+            under_patch[ty][tx] = true;
+        };
+    }
+    const span = hatch_cell * tile_px;
+    var cy: i32 = 0;
+    while (cy * hatch_cell < h) : (cy += 1) {
+        var cx: i32 = 0;
+        while (cx * hatch_cell < w) : (cx += 1) {
+            const r = bake.hash(@intCast(cx + 101), @intCast(cy + 211));
+            if (r % 100 >= hatch_chance) continue;
+            const mx = cx * span + @as(i32, @intCast(r / 100 % span));
+            const my = cy * span + @as(i32, @intCast(r / 100 / span % span));
+            const size = hatch_radius[r / hatch_radius_salt % hatch_radius.len];
+            const gap = hatch_gap[r / hatch_gap_salt % hatch_gap.len];
+            hatch_cluster(b, &under_patch, mx, my, size, gap);
+        }
+    }
+}
+
+pub fn hatch_cluster(
+    b: *Builder,
+    under: *const [h][w]bool,
+    mx: i32,
+    my: i32,
+    radius: i32,
+    gap: i32,
+) void {
+    var row: i32 = 0;
+    var y = my - radius;
+    while (y <= my + radius) : ({
+        y += gap;
+        row += 1;
+    }) {
+        var x = mx - radius + @mod(row, 2) * @divTrunc(gap, 2);
+        while (x <= mx + radius) : (x += gap) {
+            const r = bake.hash(@bitCast(x), @bitCast(y +% 4441));
+            const px = x + @as(i32, @intCast(r % 3)) - 1;
+            const py = y + @as(i32, @intCast(r / 3 % 3)) - 1;
+            const d2 = (px - mx) * (px - mx) + (py - my) * (py - my);
+            if (d2 > radius * radius) continue;
+            const keep = 100 - @divTrunc(d2 * hatch_rim_thin, radius * radius);
+            if (@as(i32, @intCast(r / 9 % 100)) >= keep) continue;
+            hatch_at(b, under, px - tile_px / 2, py - tile_px / 2);
+        }
+    }
+}
+
+pub fn hatch_at(b: *Builder, under: *const [h][w]bool, x: i32, y: i32) void {
+    if (x < 0 or y < 0) return;
+    const tx0 = @divFloor(x, tile_px);
+    const ty0 = @divFloor(y, tile_px);
+    for (0..2) |j| for (0..2) |i| {
+        const tx = tx0 + @as(i32, @intCast(i));
+        const ty = ty0 + @as(i32, @intCast(j));
+        if (tx >= w or ty >= h) return;
+        const ux: usize = @intCast(tx);
+        const uy: usize = @intCast(ty);
+        if (b.kind[uy][ux] != .grass or b.solid[uy][ux] or b.over[uy][ux] != art.empty or
+            b.tall[uy][ux] != .none or under[uy][ux]) return;
+        if (b.occupied(tx, ty)) return;
+    };
+    b.prop(0, 0, art.decor.tall_grass, 1, 1);
+    b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+    b.props[b.n_props - 1].x = @floatFromInt(x);
+    b.props[b.n_props - 1].y = @floatFromInt(y);
+}

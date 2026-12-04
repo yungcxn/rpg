@@ -1368,7 +1368,7 @@ fn blast(self: *Game, i: usize, ring: bool) void {
             self.hurt(harm, m);
         return;
     }
-    const c = r.cone[i];
+    const c = r.blasters.cone(i);
     const dir = std.math.atan2(c[1], c[0]);
     const quarter: f32 = std.math.pi / 4.0;
     const mouth = [2]f32{ m[0] + c[0] * banger_mouth_px, foot + c[1] * banger_mouth_px };
@@ -1404,7 +1404,7 @@ fn tripod_tick(self: *Game, i: usize, e: ?robots_mod.Event) void {
         p.emit(.dust, .{ lens[0] + p.range(-3, 3), f[1] }, height + 4, v);
     }
     if (r.state[i] != .burst) return;
-    if (!r.spent[i]) self.tripod_hit(i);
+    if (!r.tripods.of(i).spent) self.tripod_hit(i);
     if (e != .burst) return;
     const line = r.beam_line(i);
     const d = [2]f32{ line[1][0] - line[0][0], line[1][1] - line[0][1] };
@@ -1440,8 +1440,8 @@ fn tripod_hit(self: *Game, i: usize) void {
     if (!player and machine == null) return;
     const d = [2]f32{ line[1][0] - line[0][0], line[1][1] - line[0][1] };
     const at_s = if (player) on_player.? else first;
-    r.beam[i] = .{ line[0][0] + d[0] * at_s, line[0][1] + d[1] * at_s };
-    r.spent[i] = true;
+    r.tripods.at(i).beam = .{ line[0][0] + d[0] * at_s, line[0][1] + d[1] * at_s };
+    r.tripods.at(i).spent = true;
     if (player) {
         const me = self.ear();
         const u = 1 / @max(@sqrt(d[0] * d[0] + d[1] * d[1]), 0.01);
@@ -1467,7 +1467,8 @@ fn steam(self: *Game, i: usize) void {
     };
     if (self.tick % every != 0) return;
     const m = r.middle(i);
-    const c = if (r.state[i] == .vent) [2]f32{ -r.cone[i][0], -r.cone[i][1] } else r.cone[i];
+    const face = r.blasters.cone(i);
+    const c = if (r.state[i] == .vent) [2]f32{ -face[0], -face[1] } else face;
     const out: f32 = if (r.state[i] == .down) 0 else banger_mouth_px;
     const at = [2]f32{ m[0] + c[0] * out, m[1] + robot_feet_dy + c[1] * out };
     const p = &self.parts;
@@ -2901,8 +2902,8 @@ fn lone_tripod(g: *Game, d: [2]f32) void {
     const e = g.ear();
     g.player.place(.{ 2 * f[0] - e[0] + d[0], 2 * f[1] - e[1] + d[1] });
     g.robots.state[0] = .count;
-    g.robots.count[0] = tripod.beam.count - 1;
-    g.robots.beam[0] = g.ear();
+    g.robots.tripods.at(0).count = tripod.beam.count - 1;
+    g.robots.tripods.at(0).beam = g.ear();
 }
 
 test "a tripod's burst hurts the player on its line once; a machine on the line takes it" {
@@ -2923,8 +2924,8 @@ test "a tripod's burst hurts the player on its line once; a machine on the line 
     const mid = m.robots.middle(1);
     m.robots.pos[1] = .{ 2 * f[0] - mid[0] - 48, 2 * f[1] - mid[1] };
     m.robots.state[0] = .count;
-    m.robots.count[0] = tripod.beam.count - 1;
-    m.robots.beam[0] = m.ear();
+    m.robots.tripods.at(0).count = tripod.beam.count - 1;
+    m.robots.tripods.at(0).beam = m.ear();
     const hp = m.robots.hp[1];
     m.step(.empty);
     try t.expect(m.robots.hp[1] < hp and m.health == max_health);

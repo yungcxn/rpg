@@ -7,6 +7,7 @@ const common = @import("frames.zig");
 const collie = @import("collie.zig");
 const Dir = art.Dir;
 const tile_px = art.tile_px;
+
 const run_ticks = 4;
 const gallop_ticks = 3;
 

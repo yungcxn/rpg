@@ -11,10 +11,8 @@ const Press = combat.Press;
 
 const center = [2]f32{ 48 * 16, 32 * 16 };
 const empty: sim.world.Solid = @splat(false);
-// a cap far above what the logic can reach: hitting it means the abstraction leaks
 const max_states = 1 << 20;
 
-/// The logic state: equal keys behave the same under every input (see `key`).
 const Key = struct {
     mode: Player.Mode,
     mode_ticks: u32,
@@ -34,7 +32,6 @@ fn key(p: *const Player) Key {
     const attack = p.mode == .attack;
     return .{
         .mode = p.mode,
-        // free stances count ticks only for the drawing
         .mode_ticks = if (free(p.mode)) 0 else p.mode_ticks,
         .move = if (attack) p.move else .light1,
         .buffered = p.buffered,
@@ -42,7 +39,6 @@ fn key(p: *const Player) Key {
         .hold = attack and p.hold,
         .charge_from = if (attack and p.move == .charge) p.charge_from else .light1,
         .since_roll = @min(p.since_roll, combat.roll_attack_grace + 1),
-        // read only from a run (every move ends through idle before a pick)
         .running = if (p.mode == .run) @min(p.running, combat.sprint_min) else 0,
         .form = p.form,
         .morph_to = if (p.mode == .morph) p.morph_to else .human,
@@ -54,12 +50,9 @@ fn free(m: Player.Mode) bool {
     return m == .idle or m == .walk or m == .run;
 }
 
-// facing and direction only move the player (position, roll velocity), the logic reads
-// whether it moves: one direction stands for all
 const dirs = [_][2]i2{ .{ 0, 0 }, .{ 1, 0 } };
 const presses = std.enums.values(Press);
 const Extra = enum { none, swap, morph };
-// stamina and mana: both there, an empty bar, no mana
 const Bars = struct { tired: bool, mana: f32 };
 const bars = [_]Bars{
     .{ .tired = false, .mana = 100 },
@@ -117,12 +110,10 @@ fn fail(comptime what: []const u8, p: Player, in: Player.Input, n: Player) Fail 
     return error.Invariant;
 }
 
-// every transition: what a tick may do
 fn checkStep(p: Player, in: Player.Input, n: Player) Fail!void {
     const unstarted_spend = n.events.started == null and n.events.spend != 0;
     if (unstarted_spend) return fail("spend without a start", p, in, n);
     if (n.events.spend < 0) return fail("negative spend", p, in, n);
-    // nothing costs stamina on an empty bar, a charge let go included
     if (in.tired and n.events.spend > 0) return fail("stamina spent on an empty bar", p, in, n);
     if (n.buffered != .none and n.buffer_age > combat.buffer_ticks)
         return fail("a press older than the buffer waits", p, in, n);
@@ -142,19 +133,15 @@ fn checkStep(p: Player, in: Player.Input, n: Player) Fail!void {
         if (!upgrade and in.tired and s.stamina > 0 and m != .riposte)
             return fail("a paid move on an empty bar", p, in, n);
     }
-    // a swap happens only once the player is free this tick (a move may end on it)
     const freed = free(n.mode) or n.events.started != null or n.mode == .roll;
     if (n.events.swapped and (p.shape().weapon != null or !freed))
         return fail("a swap outside a free stance", p, in, n);
 }
 
-// the longest any move, roll or change can keep the player busy with no input
 const busy_max = combat.charge_max + 200 + Player.morph_in_ticks + Player.roll_ticks;
 
 const KeySet = std.AutoHashMapUnmanaged(Key, void);
 
-// with nothing pressed, every state comes back to a free stance (states known to settle
-// end the walk early)
 fn checkSettles(gpa: std.mem.Allocator, settled: *KeySet, p: Player) !void {
     var path: [busy_max]Key = undefined;
     var n = p;
@@ -170,7 +157,6 @@ fn checkSettles(gpa: std.mem.Allocator, settled: *KeySet, p: Player) !void {
     return fail("never settles with no input", p, .{}, n);
 }
 
-// from a free stance a press with the bars full starts its move on this very tick
 fn checkFreePress(p: Player) Fail!void {
     if (!free(p.mode)) return;
     for (presses) |press| {
@@ -182,8 +168,6 @@ fn checkFreePress(p: Player) Fail!void {
     }
 }
 
-// one worker's share of a level: steps and checks every input of its states; successors
-// not in `seen` (frozen while the level runs) are kept for the merge, each once
 const Worker = struct {
     states: []const Player,
     seen: *const KeySet,
@@ -215,7 +199,6 @@ const Worker = struct {
     }
 };
 
-// threads for the walk: a few, the build runs beside it
 const max_workers = 8;
 
 test "player logic: every reachable state keeps the invariants, settles, takes presses" {
@@ -266,29 +249,13 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
             return error.StateSpaceTooBig;
         }
     }
-    // 253k states, 219M transitions on 2026-12-02: far fewer means the inputs stopped reaching
     try std.testing.expect(seen.count() > 100_000 and steps > 100_000_000);
 }
 
-// robots (src/game/robots.zig), every kind with the same invariants: the logic state is state,
-// timer, hp, poise, whether the bar rests and the attack it is in; position, aim and face only
-// move or turn the body. The player stands in one distance band per tick (one inside each of
-// the row's ranges), the game's events follow with its own guards: a hit on a living robot
-// (damage: none for a howl, some, or all it has left; poise 0 to a whole bar: more takes the
-// same branches; from in front and from behind where the row tells them apart), parried (a
-// parryable lunge) or landed only on a lunging one.
-// Two counters stay out of the main walk, each read only where it runs out: the rest (update
-// reads it as "rests" and "runs out on this tick", hit and the reset only write it) and the hp
-// (hit reads it as "nothing left", the reset only writes it). So a resting bar is pinned to its
-// row's rest and a free refill stands for the tick it runs out; a living robot is pinned to its
-// row's hp and a hit takes none, some (one) or all of it. Every concrete step has a twin step
-// there, and the main walk's checks hold on every concrete run (playbooks/verify.txt). The bar
-// walk checks the rest's own rules, the grazer's exact walk every concrete step's twin.
 const robots = sim.robots;
 const robot_home = [2]f32{ 40 * 16, 30 * 16 };
 const RobotEvent = enum { none, hit, parried, landed };
 const robot_busy_max = 400;
-// the states each kind reaches: another count means the logic or the abstraction changed
 const robot_states = std.EnumArray(robots.Kind, usize).init(.{
     .grazer = 696,
     .crab = 2759,
@@ -296,13 +263,9 @@ const robot_states = std.EnumArray(robots.Kind, usize).init(.{
     .banger = 5459,
     .tripod = 42982,
 });
-// the grazer with the rest and hp counted (as the main walk was before the pins, 2026-12-03)
 const grazer_exact_states = 73962;
-// a hitter stands this far in front of the robot's middle, or behind it
 const hitter_px = 30;
 
-// one distance inside each of the row's ranges: under each attack's reach (closest first),
-// spotted, past give up (`away`: it calms), past the reset (`far`: it goes home)
 const Bands = struct {
     all: [8]f32 = undefined,
     n: usize = 0,
@@ -331,15 +294,10 @@ const RobotKey = struct {
     kind: robots.Kind,
     state: robots.State,
     timer: u16,
-    // in the main walk 0 or the row's hp (pinned): a flag
     hp: u8,
     poise: u8,
-    // in the main walk 0 or the row's rest (pinned): a flag
     rest: u8,
-    // read only in a wind up, a snap and a gap (a recover's ticks are set as it starts)
     pick: u8,
-    // a beam kind's count and the ticks it has not seen the player (counted, not pinned: the
-    // burst comes on one exact tick)
     count: u8,
     lost: u8,
 };
@@ -355,14 +313,13 @@ fn robotKey(r: *const robots.Robots) RobotKey {
         .poise = r.poise[0],
         .rest = r.poise_rest[0],
         .pick = if (attacking) r.pick[0] else 0,
-        .count = r.count[0],
-        .lost = r.lost[0],
+        .count = r.tripods.of(0).count,
+        .lost = r.tripods.of(0).lost,
     };
 }
 
 const Blow = struct { damage: u8 = 0, poise: u8 = 0, back: bool = false };
 
-// the player `band` px right of the robot standing at home
 fn robotTarget(r: *const robots.Robots, band: f32) [2]f32 {
     var n = r.*;
     n.pos[0] = robot_home;
@@ -370,7 +327,6 @@ fn robotTarget(r: *const robots.Robots, band: f32) [2]f32 {
     return .{ mid[0] + band, mid[1] };
 }
 
-// a tick of the robot at home against the player at `at`
 fn robotTick(r: robots.Robots, at: [2]f32) robots.Robots {
     var n = r;
     n.pos[0] = robot_home;
@@ -378,14 +334,12 @@ fn robotTick(r: robots.Robots, at: [2]f32) robots.Robots {
     return n;
 }
 
-// a beam kind at home sees the player at `at` (what its tick reads)
 fn robotSees(r: robots.Robots, at: [2]f32) bool {
     var n = r;
     n.pos[0] = robot_home;
     return n.sees(0, at);
 }
 
-// the game's event after the tick, with the game's guards
 fn robotEvent(r: robots.Robots, at: [2]f32, ev: RobotEvent, blow: Blow) robots.Robots {
     var n = r;
     switch (ev) {
@@ -407,8 +361,6 @@ fn robotStep(r: robots.Robots, band: f32, ev: RobotEvent, blow: Blow) robots.Rob
     return robotEvent(robotTick(r, at), at, ev, blow);
 }
 
-// a robot as the main walk keeps it: a resting bar at its row's whole rest (the slowest
-// refill), a living robot at its row's whole hp
 fn pinned(c: *const robots.Creature, r: robots.Robots) robots.Robots {
     var n = r;
     if (n.poise_rest[0] > 0) n.poise_rest[0] = c.rest;
@@ -416,8 +368,6 @@ fn pinned(c: *const robots.Creature, r: robots.Robots) robots.Robots {
     return n;
 }
 
-// the damage class of a hit taking `damage` from a robot with `hp` left after its tick: none,
-// some (1) or all (the row's hp)
 fn damageClass(c: *const robots.Creature, hp: u8, damage: u8) u8 {
     return if (damage >= hp) c.hp else @min(damage, 1);
 }
@@ -434,7 +384,6 @@ fn robotFail(
     return error.Invariant;
 }
 
-// the longest any state waits
 fn longest(c: *const robots.Creature) u16 {
     var m: u16 = @max(robots.open_ticks, c.flip, c.death);
     if (c.guard) |g| m = @max(m, g.ticks);
@@ -458,33 +407,25 @@ fn checkRobotStep(
 ) Fail!void {
     if (b.hp > c.hp) return robotFail("hp over max", a, band, ev, b);
     if ((b.state == .down) != (b.hp == 0)) return robotFail("down and hp disagree", a, band, ev, b);
-    // a bar is never empty (a break makes it whole), chipped exactly while it rests
     if (b.poise == 0 or b.poise > c.poise) return robotFail("poise out of its bar", a, band, ev, b);
     if ((b.poise < c.poise) != (b.rest > 0))
         return robotFail("a chipped bar without its rest", a, band, ev, b);
-    // told by the walks that count the rest (the main walk pins it)
     if (b.rest > c.rest) return robotFail("a rest too long", a, band, ev, b);
     if (b.timer > longest(c)) return robotFail("a timer past the longest wait", a, band, ev, b);
-    // the telegraph: a wind up starts full, a snap comes only out of a finished wind up or gap
     const at = c.attack(b.pick);
     if (b.state == .windup and a.state != .windup and b.timer != at.windup)
         return robotFail("a wind up cut short at its start", a, band, ev, b);
     const told = a.state == .windup and a.timer <= 1;
     if (b.state == .lunge and a.state != .lunge and !told)
         return robotFail("a lunge without its full telegraph", a, band, ev, b);
-    // a gap after a first snap (one that lands on its first tick too)
     if (b.state == .gap and a.state != .gap and a.state != .lunge and !told)
         return robotFail("a gap without a first snap", a, band, ev, b);
     if (b.state == .again and a.state != .again and !(a.state == .gap and a.timer <= 1))
         return robotFail("a second snap without its whole gap", a, band, ev, b);
-    // a guard's roll only attack comes only out of a whole guard (the row's own are told by
-    // their length, robots.creature checks it)
     const guards = b.pick >= c.attacks.len;
     if (b.state == .windup and a.state != .windup and !at.parry and guards and
         !(a.state == .guard and a.timer <= 1))
         return robotFail("a roll only attack without its guard", a, band, ev, b);
-    // after an attack the robot stands open to a counter (recover, open, on its back, stagger;
-    // tucked by the counter's hits, its back and the heavies still open)
     const struck = a.state == .lunge or a.state == .again;
     const goes_on = b.state == .lunge or b.state == .gap or b.state == .again;
     const opening = switch (b.state) {
@@ -494,19 +435,14 @@ fn checkRobotStep(
     };
     if (struck and !goes_on and !opening)
         return robotFail("a lunge not followed by an opening", a, band, ev, b);
-    // tucked only by a chain's second hit, and it holds: a front hit under the hold takes nothing
     if (b.state == .guard and a.state != .guard and (ev != .hit or a.rest == 0))
         return robotFail("a guard without a chain", a, band, ev, b);
     if (a.state == .guard and b.state == .guard and ev == .hit and !blow.back and
         blow.poise < c.guard.?.holds and b.hp != a.hp)
         return robotFail("a guard that lets a light through", a, band, ev, b);
-    // on its back only by a break, whole again
     if (b.state == .flipped and a.state != .flipped and
         !(ev == .hit and b.poise == c.poise and b.rest == 0))
         return robotFail("on its back without a break", a, band, ev, b);
-    // a blast kind: the hiss only out of a whole wait braced, the bang only out of a whole hiss
-    // (roll only, never cut short), then it vents (its opening) unless a hit knocks it off its
-    // brace; the turn only after a whole vent
     if (b.state == .hiss and a.state != .hiss and !(a.state == .brace and a.timer <= 1))
         return robotFail("a hiss before its wait ran out", a, band, ev, b);
     if (b.state == .bang and a.state != .bang and !(a.state == .hiss and a.timer <= 1))
@@ -519,10 +455,6 @@ fn checkRobotStep(
     if (c.beam) |m| try checkBeamStep(m, a, seen, band, ev, b);
 }
 
-// a beam kind: a count starts at 0 out of its plant (or goes on after its kick), grows one a
-// tick only while it sees the player, unseen it drops to the snow and past the grace it is lost
-// (0); the burst only out of a whole count, then it cools unless a hit knocks it off; a count is
-// kept only through its kick
 fn checkBeamStep(
     m: robots.Beam,
     a: RobotKey,
@@ -556,9 +488,6 @@ fn checkBeamStep(
         return robotFail("a kick that keeps its count from it", a, band, ev, b);
 }
 
-// with the player past give up, every robot calms down (patrol, a blast kind braced, or down
-// for good) and its bar is whole again. Pinned, a bar waits its slowest refill: a shorter
-// count calms no later
 fn checkRobotCalms(c: *const robots.Creature, r: robots.Robots) Fail!void {
     const away = bands(c).away;
     const rest: robots.State = if (c.blast != null) .brace else .patrol;
@@ -572,9 +501,6 @@ fn checkRobotCalms(c: *const robots.Creature, r: robots.Robots) Fail!void {
     return robotFail(what, robotKey(&r), away, .none, robotKey(&n));
 }
 
-// the abstraction on a concrete step from `r` to `n`: the main walk's twin (from `r` pinned,
-// a refill exactly when the count runs out now, the hit's damage class) ends where `n` pinned
-// does
 fn checkTwin(
     c: *const robots.Creature,
     r: robots.Robots,
@@ -594,7 +520,6 @@ fn checkTwin(
         return robotFail("a step the main walk misses", robotKey(&r), band, ev, robotKey(&n));
 }
 
-// the states a row can reach: a second snap, a guard, its back only if it has them
 fn reachable(c: *const robots.Creature) std.EnumSet(robots.State) {
     var s: std.EnumSet(robots.State) = .full;
     var snaps = false;
@@ -606,7 +531,6 @@ fn reachable(c: *const robots.Creature) std.EnumSet(robots.State) {
     }
     if (c.guard == null) s.remove(.guard);
     if (c.flip == 0) s.remove(.flipped);
-    // a blast kind never spots: it walks back to its spot and braces
     if (c.blast == null) {
         for ([_]robots.State{ .brace, .hiss, .bang, .vent, .turn }) |b| s.remove(b);
     } else s.remove(.alert);
@@ -615,12 +539,8 @@ fn reachable(c: *const robots.Creature) std.EnumSet(robots.State) {
     return s;
 }
 
-// main: rest and hp pinned, a free refill while the bar rests, hits by damage class; exact:
-// both counted, every damage, every step checked against its twin in the main walk (the main
-// walk checks the calms of both)
 const Walk = enum { main, exact };
 
-// every state a robot of kind `k` reaches under every band and event, each step checked
 fn exploreRobot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !usize {
     const c = robots.creatures.getPtrConst(k);
     var seen: std.AutoHashMapUnmanaged(RobotKey, void) = .empty;
@@ -630,14 +550,11 @@ fn exploreRobot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !us
     const start = robots.Robots.init(&.{robot_home}, &.{k});
     try seen.put(gpa, robotKey(&start), {});
     try queue.append(gpa, start);
-    // a hit deals every damage up to the hp (the main walk: each class) with every poise up
-    // to the bar, from each side the row tells apart
     const bnd = bands(c);
     const sides: usize = if (c.back > 1 or c.guard != null) 2 else 1;
     const bar = @as(usize, c.poise) + 1;
     const damages: usize = if (walk == .main) 3 else @as(usize, c.hp) + 1;
     const blows = damages * bar * sides;
-    // the hour: a beam kind sleeps in the quiet (the night)
     const nights: usize = if (c.beam != null) 2 else 1;
     var head: usize = 0;
     while (head < queue.items.len) : (head += 1) {
@@ -668,7 +585,6 @@ fn exploreRobot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !us
             };
         };
     }
-    // every state the row has is reached: the bands and events cover it
     var states: std.EnumSet(robots.State) = .empty;
     var it = seen.keyIterator();
     while (it.next()) |s| states.insert(s.state);
@@ -676,9 +592,6 @@ fn exploreRobot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !us
     return seen.count();
 }
 
-// the bar's rules from (poise, rest) under a hit taking `q` (0: none): a quiet tick counts the
-// rest down and one run out makes the bar whole; then a hit breaks the bar (whole, no rest) or
-// chips it (its rest anew)
 fn barRule(c: *const robots.Creature, poise: u8, rest: u8, q: u8) [2]u8 {
     const p = if (rest == 1) c.poise else poise;
     if (q >= p) return .{ c.poise, 0 };
@@ -691,12 +604,6 @@ fn barFail(comptime what: []const u8, from: [2]u8, q: usize, to: [2]u8) Fail {
     return error.Invariant;
 }
 
-// the bar alone, exact over (poise, rest), on the real update and hit. The bar reads no
-// state but whether the hit takes poise: a patrolling robot hit from the front stands for all,
-// a quiet tick then a hit taking q (0: no hit, a hit on a downed or downing robot, one that
-// clinks off a guard; from behind it takes more, the same branches), or the reset far away (q
-// past the bar). Each pair reached is whole at rest 0 or chipped at a rest of 1 to the row's:
-// the class the main walk pins
 fn exploreBar(gpa: std.mem.Allocator, k: robots.Kind) !usize {
     const c = robots.creatures.getPtrConst(k);
     const b = bands(c);

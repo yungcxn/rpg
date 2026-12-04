@@ -17,15 +17,19 @@ const night = @import("night.zig");
 
 const bolt_light_radius = 14;
 const bolt_color = 0x90d8ff;
+
 const saber_light_radius = 44;
 const saber_color = 0xb0f0ff;
+
 const arc_flash_ticks = 4;
 const arc_light_radius = 26;
 const arc_color = 0xd0f0ff;
 const arc_height = 3;
+
 const stress_light_radius = 48;
 const stress_light_color = 0x604830;
 const stress_walk = [2]f32{ 97, 61 };
+
 const sunflower_head_height = 23;
 
 fn arc_flash(tick: u32) ?f32 {

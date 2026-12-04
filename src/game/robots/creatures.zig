@@ -1,0 +1,359 @@
+// the creature rows of the robot kinds, checked at comptime.
+const std = @import("std");
+const sight = @import("../sight.zig");
+const types = @import("types.zig");
+
+const Kind = types.Kind;
+
+pub const reset_px = 320.0;
+pub const roll_only_told = 20;
+
+pub const Attack = struct {
+    reach: f32,
+    windup: u16,
+    lock: u16,
+    active: u16,
+    gap: u16 = 0,
+    again: u16 = 0,
+    recover: u16,
+    speed: f32,
+    harm: u8,
+    claw: f32 = 0,
+    parry: bool = true,
+};
+
+pub const Senses = struct { spot: f32, give_up: f32 };
+
+pub const Guard = struct { ticks: u16, holds: u8, then: Attack };
+
+pub const Blast = struct {
+    wait: u16,
+    jitter: u16,
+    hiss: u16,
+    active: u16,
+    vent: u16,
+    turn: u16,
+    cone: f32,
+    depth: f32,
+    harm: u8,
+    soft: u8,
+    hush_px: f32,
+    hush_ticks: u16,
+    ring: f32,
+    ring_harm: u8,
+};
+
+pub const Beam = struct {
+    range: f32,
+    near: f32,
+    prefer: f32,
+    view: [2]f32,
+    lens: f32,
+    plant: u16,
+    count: u8,
+    focus: u8,
+    snow: u8,
+    blink: u8,
+    blink_ticks: u8,
+    grace: u8,
+    follow: f32,
+    active: u16,
+    cool: u16,
+    length: f32,
+    harm: u8,
+    soft: u8,
+    plan: u8,
+    lead: f32,
+    lead_most: f32,
+    wake: f32,
+};
+
+pub const Creature = struct {
+    hp: u8,
+    poise: u8,
+    rest: u8,
+    back: u8 = 1,
+    senses: Senses,
+    size: f32 = 16,
+    body: [4]f32,
+    base: [4]f32,
+    attacks: []const Attack,
+    guard: ?Guard = null,
+    flip: u16 = 0,
+    death: u16 = 0,
+    run: f32 = 0.7,
+    herd: types.Role = .none,
+    blast: ?Blast = null,
+    beam: ?Beam = null,
+
+    pub fn attack(c: *const Creature, k: u8) *const Attack {
+        if (k < c.attacks.len) return &c.attacks[k];
+        return &c.guard.?.then;
+    }
+};
+
+pub const grazer: Creature = .{
+    .hp = 4,
+    .poise = 2,
+    .rest = 90,
+    .senses = .{ .spot = 72, .give_up = 150 },
+    .body = .{ 2, 3, 12, 13 },
+    .base = .{ 3, 10, 10, 6 },
+    .attacks = &.{.{
+        .reach = 36,
+        .windup = 26,
+        .lock = 13,
+        .active = 10,
+        .recover = 34,
+        .speed = 2.6,
+        .harm = 2,
+    }},
+};
+
+const crab_clamp: Attack = .{
+    .reach = 20,
+    .windup = 20,
+    .lock = 14,
+    .active = 4,
+    .gap = 22,
+    .again = 6,
+    .recover = 30,
+    .speed = 0.5,
+    .harm = 2,
+    .claw = 10,
+};
+
+const crab_jab: Attack = .{
+    .reach = 32,
+    .windup = 18,
+    .lock = 12,
+    .active = 6,
+    .recover = 24,
+    .speed = 1,
+    .harm = 2,
+    .claw = 14,
+};
+
+const crab_spin: Attack = .{
+    .reach = 0,
+    .windup = 14,
+    .lock = 10,
+    .active = 16,
+    .recover = 24,
+    .speed = 1.5,
+    .harm = 2,
+    .claw = 4,
+    .parry = false,
+};
+
+const collie_nip: Attack = .{
+    .reach = 46,
+    .windup = 18,
+    .lock = 10,
+    .active = 6,
+    .recover = 20,
+    .speed = 4,
+    .harm = 1,
+    .claw = 4,
+};
+
+const collie_drive: Attack = .{
+    .reach = 66,
+    .windup = 24,
+    .lock = 16,
+    .active = 20,
+    .recover = 30,
+    .speed = 2.6,
+    .harm = 2,
+    .claw = 4,
+    .parry = false,
+};
+
+pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
+    .grazer = creature(.{ .herd = .member }),
+    .crab = creature(.{
+        .hp = 10,
+        .poise = 6,
+        .back = 2,
+        .size = 32,
+        .body = .{ 6, 12, 20, 14 },
+        .base = .{ 7, 19, 18, 8 },
+        .attacks = &[_]Attack{ crab_clamp, crab_jab },
+        .guard = Guard{ .ticks = 40, .holds = 4, .then = crab_spin },
+        .flip = 75,
+        .death = 30,
+    }),
+    .collie = creature(.{
+        .hp = 6,
+        .poise = 3,
+        .senses = .{ .spot = 88, .give_up = 160 },
+        .size = 32,
+        .body = .{ 6, 12, 20, 14 },
+        .base = .{ 8, 20, 16, 6 },
+        .attacks = &[_]Attack{ collie_nip, collie_drive },
+        .death = 30,
+        .run = 1.2,
+        .herd = .leader,
+    }),
+    .banger = creature(.{
+        .hp = 10,
+        .poise = 8,
+        .size = 32,
+        .body = .{ 10, 8, 12, 20 },
+        .base = .{ 9, 25, 14, 6 },
+        .attacks = &[_]Attack{banger_shove},
+        .flip = 60,
+        .death = 60,
+        .blast = banger_blast,
+    }),
+    .tripod = creature(.{
+        .hp = 8,
+        .poise = 5,
+        .back = 2,
+        .senses = .{ .spot = 128, .give_up = 224 },
+        .size = 48,
+        .body = .{ 16, 6, 16, 38 },
+        .base = .{ 17, 39, 14, 6 },
+        .attacks = &[_]Attack{tripod_kick},
+        .flip = 75,
+        .death = 45,
+        .run = 0.6,
+        .beam = tripod_beam,
+    }),
+});
+
+const tripod_kick: Attack = .{
+    .reach = 24,
+    .windup = 16,
+    .lock = 10,
+    .active = 5,
+    .recover = 24,
+    .speed = 0.6,
+    .harm = 1,
+    .claw = 10,
+};
+
+const tripod_beam: Beam = .{
+    .range = 144,
+    .near = 48,
+    .prefer = 96,
+    .view = .{ 152, 82 },
+    .lens = 36,
+    .plant = 8,
+    .count = 150,
+    .focus = 90,
+    .snow = 126,
+    .blink = 136,
+    .blink_ticks = 2,
+    .grace = 8,
+    .follow = 2.0,
+    .active = 6,
+    .cool = 90,
+    .length = 160,
+    .harm = 3,
+    .soft = 2,
+    .plan = 12,
+    .lead = 30,
+    .lead_most = 48,
+    .wake = 32,
+};
+
+const banger_shove: Attack = .{
+    .reach = 22,
+    .windup = 16,
+    .lock = 10,
+    .active = 5,
+    .recover = 22,
+    .speed = 0.5,
+    .harm = 1,
+    .claw = 6,
+};
+
+const banger_blast: Blast = .{
+    .wait = 174,
+    .jitter = 60,
+    .hiss = 60,
+    .active = 6,
+    .vent = 40,
+    .turn = 20,
+    .cone = 90,
+    .depth = 72,
+    .harm = 2,
+    .soft = 4,
+    .hush_px = 160,
+    .hush_ticks = 1200,
+    .ring = 48,
+    .ring_harm = 1,
+};
+
+pub fn creature(comptime deltas: anytype) Creature {
+    const c = over(Creature, grazer, deltas);
+    if (c.hp == 0) @compileError("born down: hp 0");
+    if (c.poise == 0 or c.rest == 0) @compileError("a poise bar or a rest of 0");
+    if (c.back == 0) @compileError("a back that takes no poise");
+    if (c.run <= 0) @compileError("a chase that never moves");
+    const s = c.senses;
+    var near: f32 = 0;
+    for (c.attacks) |a| {
+        if (!(near < a.reach)) @compileError("reaches out of order: 0 < reach < the next");
+        near = a.reach;
+        check(a);
+        if (!a.parry and a.windup < roll_only_told) @compileError("a roll only attack told short");
+    }
+    if (!(c.attacks.len > 0 and near < s.spot and s.spot < s.give_up and s.give_up < reset_px))
+        @compileError("ranges out of order: reach < spot < give up < reset");
+    if (c.guard) |g| {
+        if (g.ticks == 0 or g.holds == 0) @compileError("a guard that holds nothing");
+        check(g.then);
+    }
+    for ([_][4]f32{ c.body, c.base }) |b| {
+        if (b[2] <= 0 or b[3] <= 0 or b[0] < 0 or b[1] < 0 or
+            b[0] + b[2] > c.size or b[1] + b[3] > c.size)
+            @compileError("a box empty or outside the sprite");
+    }
+    if (c.blast) |b| {
+        if (b.hiss == 0 or b.active == 0 or b.vent == 0 or b.turn == 0 or b.wait == 0)
+            @compileError("a blast without its telegraph, bang, vent, turn or wait");
+        if (b.harm == 0 or b.soft == 0 or !(b.cone > 0 and b.cone < 360 and b.depth > 0))
+            @compileError("a blast that never hurts or a cone out of range");
+        if (b.ring_harm > 0 and !(c.death > 0 and b.ring > 0)) @compileError("a ring untold");
+        if (c.guard != null) @compileError("a blast kind braces, it does not tuck");
+    }
+    if (c.beam) |b| {
+        if (c.blast != null or c.guard != null) @compileError("a beam kind only counts");
+        if (!(b.focus < b.snow and b.snow < b.count and b.count - b.snow >= roll_only_told))
+            @compileError("a burst told short: roll only from the snow, 20 ticks or more");
+        if (!(b.blink > b.snow and b.blink + b.blink_ticks + 3 <= b.count))
+            @compileError("the blink outside the snow or too late to roll on");
+        if (!(b.grace > 0 and b.grace < b.count - b.snow)) @compileError("a grace past the snow");
+        if (!(c.attacks[0].reach < b.near and b.near < b.prefer and b.prefer < b.range and
+            b.range <= c.senses.give_up and c.senses.spot <= b.range))
+            @compileError("beam ranges out of order: kick < near < prefer < range");
+        if (b.range > sight.reach * 16 + 16) @compileError("a lock past what the search sees");
+        if (b.active == 0 or b.cool == 0 or b.harm == 0 or b.plan == 0 or b.plant == 0)
+            @compileError("a beam that never plants, bursts, hurts, cools or plans");
+    }
+    return c;
+}
+
+fn check(comptime a: Attack) void {
+    if (a.windup == 0 or a.lock > a.windup) @compileError("an attack without its telegraph");
+    if (a.active == 0 or a.speed <= 0 or a.harm == 0) @compileError("an attack that never hurts");
+    if ((a.gap == 0) != (a.again == 0)) @compileError("a second snap without its gap");
+    if (a.recover == 0) @compileError("an attack without its opening");
+}
+
+fn over(comptime T: type, comptime from: T, comptime deltas: anytype) T {
+    var out = from;
+    for (std.meta.fieldNames(@TypeOf(deltas))) |f| {
+        const d = @field(deltas, f);
+        const F = @FieldType(T, f);
+        @field(out, f) = if (@typeInfo(F) == .@"struct") over(F, @field(from, f), d) else d;
+    }
+    return out;
+}
+
+pub fn pick_for(comptime c: Creature, dist: f32) ?u8 {
+    inline for (c.attacks, 0..) |a, k| if (dist < a.reach) return k;
+    return null;
+}

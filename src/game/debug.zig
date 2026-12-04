@@ -18,7 +18,6 @@ const C = palette.Color;
 const Box = [4]f32;
 const tile_px = art.tile_px;
 
-// a color per kind of thing
 const hurt: C = .sky;
 const collide: C = .lime;
 const striking: C = .red;
@@ -41,27 +40,20 @@ const beam_end: C = .orange;
 const goal: C = .snow;
 const ahead: C = .pink;
 
-// px of rim between two dots of a circle, of a line between two dots; px an aim line reaches
 const circle_gap = 4;
 const line_gap = 2;
 const aim_px = 20;
-// the player's body around its feet box: this much wider each side, from this far under its
-// sprite's top
 const body_pad = 1;
 const body_top = 4;
-// the corner lines from the view's top right (the hud keeps the top left)
 const margin = 3;
-// the frame time follows each new frame by this share
 const ms_follow = 0.1;
 
 pub const Layer = enum { all, actors, world };
 
-// on or off, and what it shows
 pub const Toggle = struct {
     on: bool = false,
     layer: Layer = .all,
 
-    // the key turns it on and off; with shift, while on, it shows the next layer
     pub fn press(t: *Toggle, shift: bool) void {
         if (!shift or !t.on) {
             t.on = !t.on;
@@ -75,20 +67,15 @@ pub const Toggle = struct {
     }
 };
 
-// what the loop knows and the game does not: ms a frame takes (0: no sample yet), null while
-// paused (scripted runs: the corner reads the same run to run)
 pub const Clock = struct {
     frame_ms: ?f32 = 0,
 
-    // the next frame `ms` long
     pub fn follow(c: *Clock, ms: f32) void {
         const was = c.frame_ms orelse 0;
         c.frame_ms = if (was == 0) ms else was + (ms - was) * ms_follow;
     }
 };
 
-// the overlay's screen sprites into `out` for the view at `cam`; returns the count, stops
-// when `out` is full
 pub fn overlay(
     out: []art.Sprite,
     game: *const Game,
@@ -109,12 +96,9 @@ pub fn overlay(
     return cv.n;
 }
 
-// walls (the objects standing on them too), water you wade, ledges you hop, what hurts on
-// touch, the tiles E reaches into (things, items, the princess)
 fn the_world(cv: *Canvas, game: *const Game) void {
     const w = game.world;
     cv.edges(&game.solid, wall);
-    // solid but low (signs, fences, ledges, posts): sight passes over them
     var under: world_mod.Solid = undefined;
     for (&under, game.solid, w.cover) |*u, s, c| u.* = s and !c;
     cv.edges(&under, low);
@@ -126,9 +110,6 @@ fn the_world(cv: *Canvas, game: *const Game) void {
     cv.rect(tile(.{ w.princess[0], w.princess[1] + tile_px }), reach);
 }
 
-// robot i: its home and walk, the field that changes its mind (spotting while it patrols,
-// giving up once it is after the player), its boxes, the line to the player or its aim, its
-// state, timer, hp and poise. any kind: the numbers come from its row
 fn robot(cv: *Canvas, game: *const Game, i: usize) void {
     const r = &game.robots;
     const mid = r.middle(i);
@@ -163,17 +144,13 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
     const b = r.row(i).beam orelse return cv.label(head, &.{ now, bar });
     beam_kind(cv, game, i, b);
     const n = std.fmt.bufPrint(&rows[2], "count {d} of {d} lost {d}", .{
-        r.count[i],
+        r.tripods.of(i).count,
         b.count,
-        r.lost[i],
+        r.tripods.of(i).lost,
     }) catch "";
     cv.label(head, &.{ now, bar, n });
 }
 
-// a beam kind's sight: the ray from its feet to the player within its range (lime clear; red
-// to where a tile blocks it, that tile rimmed), its beam's end while it counts or bursts; while
-// it seeks, the tiles it rated (lime: they see the player, sand: they do not), its goal tile
-// and where it expects the player to be
 fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: robots_mod.Beam) void {
     const r = &game.robots;
     const f = r.feet(i);
@@ -183,14 +160,13 @@ fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: robots_mod.Beam) void 
         if (sight.cast(r.cover, f, me)) |s| {
             const at = [2]f32{ f[0] + d[0] * s, f[1] + d[1] * s };
             cv.line(f, at, blocked);
-            // just past the border it meets: inside the tile that blocks
             const len = @max(@sqrt(d[0] * d[0] + d[1] * d[1]), 1);
             const in = [2]f32{ at[0] + d[0] / len, at[1] + d[1] / len };
             cv.rect(tile_around(in), blocked);
         } else cv.line(f, me, sees);
     }
     switch (r.state[i]) {
-        .count, .burst => cv.plus(r.beam[i], beam_end),
+        .count, .burst => cv.plus(r.tripods.of(i).beam, beam_end),
         .chase => {
             var rated: sight.Scores = .{};
             _ = r.plan(i, me, &game.solid, &rated);
@@ -199,24 +175,19 @@ fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: robots_mod.Beam) void 
                 const m = robots_mod.tile_mid(t);
                 cv.dot(m, if (sight.clear(r.cover, m, me)) sees else spots);
             }
-            cv.rect(tile_around(robots_mod.tile_mid(robots_mod.tile_xy(r.goal[i]))), goal);
+            const goal_tile = robots_mod.tile_xy(r.tripods.of(i).goal);
+            cv.rect(tile_around(robots_mod.tile_mid(goal_tile)), goal);
             cv.plus(r.lookout(i, me).ahead, ahead);
         },
         else => {},
     }
 }
 
-// what a lunging robot hurts with
-// shortcut: its body until lane crab's strike_box (the claw's reach) lands, then only that
 fn strike_box(r: *const robots_mod.Robots, i: usize) Box {
     if (comptime @hasDecl(robots_mod.Robots, "strike_box")) return r.strike_box(i);
     return r.body_of(i);
 }
 
-// the player's feet (it walks into walls and takes hits with them), its swing (wind up
-// outlined, the blade out bold), the parry window or a safe stretch (roll, riposte, change)
-// around its body, its mode, move and ticks. the boxes ride with the drawn body (it is
-// drawn between ticks)
 fn the_player(cv: *Canvas, game: *const Game) void {
     const p = &game.player;
     const now = p.sprite();
@@ -244,8 +215,6 @@ fn the_player(cv: *Canvas, game: *const Game) void {
     cv.label(.{ f[0] + f[2] / 2, top - 1 }, &.{line catch mode});
 }
 
-// the layer, the tick, the frame rate (or paused), robots up of all, particles, the wind
-// at the player's feet (signed: + blows right)
 fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
     var up: usize = 0;
     for (0..game.robots.n) |i| up += @intFromBool(game.robots.alive(i));
@@ -275,7 +244,6 @@ fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
     }
 }
 
-// where the robots aim and the senses measure to: the middle of the player's feet
 fn ear(game: *const Game) [2]f32 {
     const f = game.player.feet();
     return .{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
@@ -285,7 +253,6 @@ fn tile(p: [2]f32) Box {
     return .{ p[0], p[1], tile_px, tile_px };
 }
 
-// the tile `p` lies in
 fn tile_around(p: [2]f32) Box {
     return tile(.{ @floor(p[0] / tile_px) * tile_px, @floor(p[1] / tile_px) * tile_px });
 }
@@ -294,8 +261,6 @@ fn moved(b: Box, d: [2]f32) Box {
     return .{ b[0] + d[0], b[1] + d[1], b[2], b[3] };
 }
 
-// screen sprites from world px: `cam` the view's top left, culled to the view, up to
-// `out.len`
 const Canvas = struct {
     out: []art.Sprite,
     n: usize = 0,
@@ -308,12 +273,10 @@ const Canvas = struct {
         cv.n += 1;
     }
 
-    // a screen rect x, y, w, h touches the view
     fn shows(cv: *const Canvas, x: f32, y: f32, w: f32, h: f32) bool {
         return x + w > 0 and y + h > 0 and x < cv.view[0] and y < cv.view[1];
     }
 
-    // the world px at `at`
     fn dot(cv: *Canvas, at: [2]f32, c: C) void {
         const x = at[0] - cv.cam[0];
         const y = at[1] - cv.cam[1];
@@ -322,8 +285,6 @@ const Canvas = struct {
         cv.put(x - o[0], y - o[1], particles.shape_cell(.dot, c, false));
     }
 
-    // `len` world px from `at` rightward (or down): 16 px lines, the last pulled back to end
-    // on the run's end; a run under 16 px dot by dot
     fn run(cv: *Canvas, at: [2]f32, len: f32, down: bool, c: C) void {
         const axis: usize = @intFromBool(down);
         var k: f32 = 0;
@@ -343,7 +304,6 @@ const Canvas = struct {
         }
     }
 
-    // a box's 1 px rim, inside x, y, w, h
     fn rect(cv: *Canvas, b: Box, c: C) void {
         if (b[2] < 1 or b[3] < 1) return;
         if (!cv.shows(b[0] - cv.cam[0], b[1] - cv.cam[1], b[2], b[3])) return;
@@ -355,13 +315,11 @@ const Canvas = struct {
         if (b[2] >= 2) cv.run(.{ b[0] + b[2] - 1, b[1] + 1 }, b[3] - 2, true, c);
     }
 
-    // a 2 px rim inside the box (what hits now)
     fn bold(cv: *Canvas, b: Box, c: C) void {
         cv.rect(b, c);
         cv.rect(.{ b[0] + 1, b[1] + 1, b[2] - 2, b[3] - 2 }, c);
     }
 
-    // a dotted circle around `mid`, a dot every `circle_gap` px of its rim
     fn circle(cv: *Canvas, mid: [2]f32, r: f32, c: C) void {
         if (!cv.shows(mid[0] - r - cv.cam[0], mid[1] - r - cv.cam[1], 2 * r + 1, 2 * r + 1)) return;
         const n = @max(12, @round(2 * std.math.pi * r / circle_gap));
@@ -372,7 +330,6 @@ const Canvas = struct {
         }
     }
 
-    // a dotted line from `a` to `b`, both ends dotted
     fn line(cv: *Canvas, a: [2]f32, b: [2]f32, c: C) void {
         const d = [2]f32{ b[0] - a[0], b[1] - a[1] };
         const n = @max(1, @floor(@sqrt(d[0] * d[0] + d[1] * d[1]) / line_gap));
@@ -382,7 +339,6 @@ const Canvas = struct {
         }
     }
 
-    // a small plus (a home)
     fn plus(cv: *Canvas, at: [2]f32, c: C) void {
         const p = [2]f32{ @floor(at[0]), @floor(at[1]) };
         cv.dot(p, c);
@@ -394,8 +350,6 @@ const Canvas = struct {
         }
     }
 
-    // the rim of a tile mask's regions in the view: a 16 px line along each side of a masked
-    // tile facing an unmasked one (none along the map's edge)
     fn edges(cv: *Canvas, mask: *const [world_mod.w * world_mod.h]bool, c: C) void {
         const W = world_mod.w;
         const first = tile_of(cv.cam);
@@ -414,7 +368,6 @@ const Canvas = struct {
         };
     }
 
-    // rows of text centered on world x `at[0]`, the last row's foot on world y `at[1]`
     fn label(cv: *Canvas, at: [2]f32, rows: []const []const u8) void {
         const line_h: f32 = art.font.line;
         var y = @round(at[1] - cv.cam[1]) - line_h * @as(f32, @floatFromInt(rows.len));
@@ -425,7 +378,6 @@ const Canvas = struct {
         }
     }
 
-    // text from its top left in view px, whole or not at all
     fn write(cv: *Canvas, s: []const u8, x: f32, y: f32) void {
         if (cv.out.len - cv.n < s.len) return;
         const w: f32 = @floatFromInt(text.line_px(s));
@@ -463,7 +415,6 @@ test "the key turns it on and off, shift cycles the layers only while it is on" 
     try t.expectEqual(@as(?f32, 20 - 10 * ms_follow), c.frame_ms);
 }
 
-// the view px of color `c` the dots and lines in `list` cover
 fn covered(list: []const art.Sprite, c: C) [64][64]bool {
     var px: [64][64]bool = @splat(@splat(false));
     const o = particles.origin;
@@ -490,7 +441,6 @@ test "a box's rim covers its edge px and nothing else, every size up to 40 x 40"
     for (1..41) |w| for (1..41) |h| {
         var cv: Canvas = .{ .out = &buf, .cam = .{ 0, 0 }, .view = .{ 64, 64 } };
         cv.rect(.{ 3, 5, @floatFromInt(w), @floatFromInt(h) }, .lime);
-        // a run costs a sprite per px under 16 px, else one per 16 px started
         try std.testing.expect(cv.n <= 2 * @as(usize, @min(w, 15)) + 2 * @as(usize, @min(h, 15)));
         const px = covered(buf[0..cv.n], .lime);
         for (0..64) |y| for (0..64) |x| {
@@ -508,14 +458,12 @@ test "culled to the view: nothing drawn that does not show, a full buffer stops 
     cv.circle(.{ 0, 0 }, 30, .red);
     cv.line(.{ 0, 0 }, .{ 90, 90 }, .red);
     try std.testing.expectEqual(@as(usize, 0), cv.n);
-    // its top and left edges lie above and left of the view: 3 lines each along the others
     cv.rect(.{ 90, 90, 40, 40 }, .red);
     try std.testing.expectEqual(@as(usize, 6), cv.n);
     cv.circle(.{ 132, 132 }, 30, .red);
     try std.testing.expectEqual(buf.len, cv.n);
 }
 
-// a fight by the wrecks: light swings, parries, a roll, a step now and then
 fn fight(k: usize) input.Actions {
     var acts: input.Actions = .empty;
     if (k % 37 == 0) acts.insert(.attack);

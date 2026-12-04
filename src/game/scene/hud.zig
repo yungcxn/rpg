@@ -17,10 +17,14 @@ pub const hud_margin = 4;
 const heart_pitch = tile_px + 2;
 const bar_gap = 2;
 const slot_gap = 4;
+
+const mana_dy = 7;
+
 const chip_v = [3][2]f32{ .{ -0.8, -1.6 }, .{ 0.9, -1.3 }, .{ 0.2, -2.0 } };
 const chip_fall = 0.22;
-const mana_dy = 7;
+
 const weapon_sign_at = [2]f32{ 40, 25 };
+
 const toast_min_w = 48;
 const toast_pad = 4;
 const toast_icon_gap = 3;

@@ -15,11 +15,13 @@ const crab = @import("crab.zig");
 const collie = @import("collie.zig");
 const banger = @import("banger.zig");
 const Dynamic = @import("dynamic.zig");
+const poise = @import("poise.zig");
 const scene = @import("../scene.zig");
 const Dir = art.Dir;
 const tile_px = art.tile_px;
 pub const eye_radius = 18;
 pub const eye_color = 0xff7040;
+
 pub const snow_color = 0xd8ecff;
 
 pub const eye = std.EnumArray(robots_mod.Kind, [3]f32).init(.{
@@ -29,10 +31,6 @@ pub const eye = std.EnumArray(robots_mod.Kind, [3]f32).init(.{
     .banger = .{ 16, 29, 22 },
     .tripod = .{ 24, 42, 33 },
 });
-
-pub const poise_bar_w = 10;
-pub const poise_bar_dy = 2;
-const poise_fade_ticks = 16;
 
 pub const tops = std.EnumArray(robots_mod.Kind, f32).init(.{
     .grazer = top_of(.grazer, &(art.robot.walk ++ [_]u32{
@@ -109,22 +107,22 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
 }
 
 pub fn called_lit(robots: *const robots_mod.Robots, i: usize) bool {
-    const left = robots.call[i];
+    const left = robots.herd.call_of(i);
     return left > 1 and (robots_mod.call_ticks + 1 - left) / common.call_blink_ticks % 2 == 0;
 }
 
 pub fn poise_bar(dyn: *Dynamic, robots: *const robots_mod.Robots, i: usize, key: f32) void {
     const rest = robots.poise_rest[i];
     if (rest == 0 or !robots.alive(i)) return;
-    const fill = poise_bar_w * @as(u32, robots.poise[i]) / robots.row(i).poise;
-    const half = poise_fade_ticks / 2;
-    const color: palette.Color = if (rest > poise_fade_ticks)
+    const fill = poise.bar_w * @as(u32, robots.poise[i]) / robots.row(i).poise;
+    const half = poise.fade_ticks / 2;
+    const color: palette.Color = if (rest > poise.fade_ticks)
         .sand
     else if (rest > half) .orange else .rust;
     const pos = robots.pos[i];
-    const left = pos[0] + (robots.row(i).size - poise_bar_w) / 2 - particles.origin[0];
-    const top = pos[1] + tops.get(robots.kind[i]) - poise_bar_dy - particles.origin[1];
-    for (0..poise_bar_w) |x| {
+    const left = pos[0] + (robots.row(i).size - poise.bar_w) / 2 - particles.origin[0];
+    const top = pos[1] + tops.get(robots.kind[i]) - poise.bar_dy - particles.origin[1];
+    for (0..poise.bar_w) |x| {
         const lit = x < fill;
         const cell = particles.shape_cell(.dot, if (lit) color else .ink, lit);
         const at = left + @as(f32, @floatFromInt(x));
@@ -175,7 +173,7 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
     const h = g.world.robot_homes[0];
     g.robots = .init(&.{ h, .{ h[0] + 40, h[1] } }, &.{ .collie, .grazer });
     const r = &g.robots;
-    try t.expectEqual(@as(?usize, 0), r.leader(1));
+    try t.expectEqual(@as(?usize, 0), r.herd.leader(r, 1));
     r.state[0] = .windup;
     r.pick[0] = @backingInt(collie.Move.drive);
     r.face[0] = .{ 1, 0.2 };
@@ -186,11 +184,11 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
     try t.expectEqual(art.strip_cell(c.drive.get(.left), 0), sprite(&g, 0).cell);
     r.state[0] = .alert;
     r.face[0] = .{ 0, 1 };
-    r.call[1] = robots_mod.call_ticks + 1;
+    r.herd.set_call(1, robots_mod.call_ticks + 1);
     for ([_]u8{ 0, 1, 0, 1 }, 0..) |want, k| {
         const gone: u16 = @intCast(k * common.call_blink_ticks);
         r.timer[0] = robots_mod.call_ticks - gone;
-        r.call[1] = @intCast(robots_mod.call_ticks + 1 - gone);
+        r.herd.set_call(1, @intCast(robots_mod.call_ticks + 1 - gone));
         try t.expectEqual(art.strip_cell(c.whistle.get(.down), want), sprite(&g, 0).cell);
         var cell: art.Cell = @bitCast(sprite(&g, 1).cell);
         cell.flip = false;
@@ -242,15 +240,15 @@ test "a chipped robot shows its poise bar over it, dimming at the end, gone when
     const view = [2]f32{ 320, 180 };
     const cam = [2]f32{ p[0] - view[0] / 2, p[1] - view[1] / 2 };
     var buf: [2048]art.Sprite = undefined;
-    const row = p[1] + tops.get(g.robots.kind[0]) - poise_bar_dy;
+    const row = p[1] + tops.get(g.robots.kind[0]) - poise.bar_dy;
     try t.expectEqual(0, bar_dots(scene.sprites(&buf, &g, cam, view, &.{}, .{}), row, .ink));
     _ = g.robots.hit(0, .{ p[0] - 20, p[1] }, 0, 1);
     const whole: usize = g.robots.row(0).poise;
-    const fill = poise_bar_w * (whole - 1) / whole;
+    const fill = poise.bar_w * (whole - 1) / whole;
     var list = scene.sprites(&buf, &g, cam, view, &.{}, .{});
     try t.expectEqual(fill, bar_dots(list, row, .sand));
-    try t.expectEqual(poise_bar_w - fill, bar_dots(list, row, .ink));
-    g.robots.poise_rest[0] = poise_fade_ticks / 2;
+    try t.expectEqual(poise.bar_w - fill, bar_dots(list, row, .ink));
+    g.robots.poise_rest[0] = poise.fade_ticks / 2;
     list = scene.sprites(&buf, &g, cam, view, &.{}, .{});
     try t.expectEqual(fill, bar_dots(list, row, .rust));
     g.robots.poise_rest[0] = 0;

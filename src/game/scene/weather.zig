@@ -11,21 +11,22 @@ pub const max_drops = 90;
 pub const storm_pour = 1.6;
 const rain_spread = 4096;
 const rain_sideways = 3;
-const leaf_fall_ratio = 6;
-const leaf_bob_rate = 0.08;
+const rain_margin = 16.0;
+
 const splash_scale = 1024;
 const cell_id_x = 7919;
 const cell_id_y = 104729;
 const splash_cell = 32;
 const splash_share = 0.7;
-const fall_px = 5.0;
 const splash_ticks = 8;
-const rain_margin = 16.0;
+const fall_px = 5.0;
 
 pub const max_leaves = 36;
 const leaf_px = 2.5;
 const leaf_bob = 6.0;
 const tumble_ticks = 5;
+const leaf_fall_ratio = 6;
+const leaf_bob_rate = 0.08;
 
 fn rain_hash(i: usize, salt: u32) u32 {
     var v = @as(u32, @intCast(i)) *% 0x9E3779B1 +% salt *% 0x85EBCA77;

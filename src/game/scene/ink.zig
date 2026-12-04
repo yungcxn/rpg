@@ -5,11 +5,14 @@ const dialogue = @import("../dialogue.zig");
 const text = @import("../text.zig");
 
 const drop_ticks = 2;
+
 const static_ahead = 3;
 const static_ticks = 2;
+
 const glint_step = 2;
 const glint_len = 3;
 const glint_every = 90;
+
 pub const wave_step = 4;
 const wave_len = 2;
 pub const wave_every = 16;
