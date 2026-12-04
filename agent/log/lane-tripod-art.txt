@@ -1,0 +1,55 @@
+lane tripod, art half (subagent of the lane lead): blender tripod.py looks a and b, sheet
+cells, judge, rasterize the pick. Worktree
+/home/can/Documents/rpg/.claude/worktrees/agent-ae79fa532351b3e8f. Scratch
+~/Documents/rpg-crew/tripod/art. Never edit src/ or tests/, never commit, no log id.
+Heavy steps under flock /tmp/rpg-heavy.lock.
+
+scratch scripts (~/Documents/rpg-crew/tripod/art, mine, plain bash):
+- run.sh <look> [shots]: export TRIPOD=<look> to <look>.tri, raster each shot to
+  <look>_<shot>.txt and a 6x png (all sheet shots + review_down/up/right by default)
+- clip.sh <grids>: frames with px on the 48x48 cell border (must print only ok)
+- grade.sh <look>: px grade 48 48 ground 8 min 90 on every shot (heads, plant, fold as props)
+- strips.sh <dir>: 1x judge strips on lime, banger walk frame beside the tripod review frame
+  (cell 112x48), <dir>/<look>_<facing>.png; dir ~/Documents/rpg-review/2026-12-04-tripod/strips
+
+state (updated after every step):
+- step 0 reading docs: done
+- step 1 raster.zig: Material.bare (no outline grows from it: the 1 px ink string) + test
+  "a bare string grows no outline", lane tripod material block (tripod_leg 2,5,5 base 0.2,
+  tripod_brass 2,5,7,9 base 0.52, band shoe crack lens bob string bubble vial; iron reused):
+  done, zig test agent/tools/raster.zig green (15/15)
+- step 2 agent/blender/tripod.py (TRIPOD=a|b): done v5. stance three quarter (front leg off
+  the middle so the bob hangs clear), legs telescope (no joints), poses solved from feet/hub
+  points (a print warns when a leg slides past its band), review_<facing> shots (plant +
+  walk with the head) for the judge only
+- step 3 checks: clip.sh all ok; grade a and b all >= 90 (grade_a.txt, grade_b.txt; a's
+  head_up and head_right 90: pillow on the droop frame)
+- step 4 judge round 1: done. cases ~/Documents/rpg-crew/tripod/cases-1.txt, run
+  /home/can/Documents/rpg-crew/tripod/crew judge <cases> agent/crew/judge.txt
+  ~/Documents/rpg-crew/tripod/judge-1 --batch 6: b in both orders (a's lens ring read as
+  one eye, a dome; b cleaner, reads as a theodolite). no technique reasons against b: no
+  more rounds.
+- step 5 fold hides the bob (stowed); b re-exported, clip ok, grades b all >= 96
+- step 6 sheet: backup ~/Documents/rpg-crew/tripod/art/sheet_before.png, target rects
+  checked clear, picked export ~/Documents/rpg-crew/tripod/art/picked_b.tri, flock ... zig
+  build px -- rasterize <picked_b.tri> agent/art/tripod/sheet.txt (12 shots), px diff
+  guard: 7297 px changed, 0 outside rects 1168,48,480,48 1168,96,432,48 768,112,384,48
+  (cell px of the sheet). done.
+- step 7 kb/creatures.txt "survey tripod art notes", report: done
+
+decisions: a symmetric stance puts a leg in the middle column, right where the plumb string
+hangs (front leg hides the bob, back leg makes the bob read as a knee): stance turned three
+quarter. consequence: kick_left is its own shot (mirroring kick_right would flip the
+stance), placed at 66 7 in the spare (the lead decides whether to use it). the head turns
+with a turret bone, so every facing's head sits on the same hub. look a's first side view
+read as a cross (narrow box, long scope across): box made deep, scope out front only.
+the vertical circle disc on a's side read as an eye: removed.
+
+next: nothing; the lead takes the marks (lens.sh prints the lens px per head frame:
+bash ~/Documents/rpg-crew/tripod/art/lens.sh <tri> <grid> <shot>)
+
+noticed:
+- a compound bash line (mkdir + cd + heredoc) was refused by the worktree guard (too complex
+  to verify); split into plain commands, no work around beyond that (happened 4 times)
+- agent/art/banger/sheet.txt:1 (and every sheet.txt with # header lines): linecap flags
+  them as markdown headings when named; the gate seems not to scan agent/art

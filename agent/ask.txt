@@ -2,6 +2,10 @@ ask: what waits on the user, asked in one batch at session start (playbooks/next
 taste = the user looks or plays and judges; q = a decision. The verdict goes to taste.txt
 (taste) or kb/design.txt (q), then the line goes.
 
+- taste the wolf sounds (lane wolf-sound): ~/Documents/rpg-review/2026-12-04-wolf-sound, 19
+  steps, left today, right the wolf's kit (steps per ground, run and pant, dash, claws,
+  pounce, charge, hits on rock / dummy / bush, hurt, tired, idle breath, howl with echo
+  and a far fox, the forced change back torn). Per step: left or right.
 - taste the collie in game (lane collie): ~/Documents/rpg-review/2026-12-03-collie, steps 1-7
   its moves at 1x per facing (trot, whistle, nip, drive, hit, dazed, death), 8 the herd at
   the west wrecks (left today, right led by the collie; a debug view tab). Do the moves
@@ -39,3 +43,25 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   minimap: none, the map screen only, or a corner minimap [none]
 - q house3 follow ups (review 2026-12-03-house3): a lamp by the barn door at night (today a
   near black mass)? warmer window light pools (they read green on grass)? agent: yes, yes
+- q forms specialties (kb/forms-plan.txt, details and why per option; agent picks in
+  brackets): cyborg dash: thruster that rams plus a steerable second burst, hover run,
+  rail step [thruster]; cyborg weapons: saber chain, arm cannon on the spell key, overdrive
+  punch as the charged heavy [all three, in that order]; vampire: mist step dash
+  (invulnerable, passes through) and a shadow step behind a target on the spell key [both,
+  mist first]; vampire grab: a latch holding a robot as a shield, or a plain heal hit
+  [latch, own lane]; leopard roll: two bounds turning on the second, or one [two]; leopard
+  stalk mode [not now, a tree node later]; resources: one gauge acting per form (cyborg
+  heat budget, vampire blood by hits, leopard focus kept by not being hit), or a bar each
+  [one gauge]; empty gauge: the cyborg's arm locks, the others change back [yes]; order
+  cyborg, vampire, leopard [yes]; leopard coat: sand, or a darker umber [sand]
+- q combat overhaul (kb/combat-plan.txt; agent picks in brackets): first new classes: spear
+  and twin daggers, maul and chain, or all four [spear, daggers]; variants (longsword,
+  rapier, greataxe) as found pickups after [yes]; branching: a branch table with delayed
+  press and direction triggers, hades strings, or hit confirm only [branch table, on hit
+  for finishers]; weapon arts: hold the spell key, mana, one a class [yes], a second via a
+  tree node [yes]; roll with no stick: a backstep [yes]; sprint roll: a long roll, no new
+  art [yes]; lock on: soft assist now, hard lock later [yes]; guard brace: great and maul
+  only [yes]; launches: knock and wall slam now, launches later [yes]; plunge: off ledges
+  only, later [yes]; tree: class twigs on the blade branch, 14 nodes [yes]; roll weight
+  by class [yes]; cancels: hit confirm plus today's late cancel [yes]; forms on the same
+  table fields [yes]; art budget about 12 moves a class, 5 new body motions at most [yes]

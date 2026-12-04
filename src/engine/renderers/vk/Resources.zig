@@ -6,9 +6,10 @@ const c = @import("c_vk_glfw");
 const util = @import("util.zig");
 const mem = @import("mem.zig");
 const L = @import("spirv/layout.zig");
+const Base = @import("Base.zig");
 const Command = @import("Command.zig");
 const Renderer = @import("../../Renderer.zig");
-const req_vksuc = util.req_vksuc;
+const require_success = util.require_success;
 const ZVkError = util.ZVkError;
 
 pub const gbuf_format = c.VK_FORMAT_R16G16_UNORM;
@@ -70,8 +71,7 @@ device: c.VkDevice,
 phys: c.VkPhysicalDevice,
 
 pub fn init(
-    device: c.VkDevice,
-    phys: c.VkPhysicalDevice,
+    base: *const Base,
     queue: c.VkQueue,
     command: Command,
     sheet: Renderer.Image,
@@ -79,6 +79,8 @@ pub fn init(
     map: Renderer.Image,
     extent: c.VkExtent2D,
 ) ZVkError!@This() {
+    const device = base.device;
+    const phys = base.phys_device;
     try require_targets(phys);
     const sheet_img = try static_image(device, phys, c.VK_FORMAT_R32_UINT, sheet);
     errdefer sheet_img.deinit(device);
@@ -110,7 +112,7 @@ pub fn init(
         .pBindings = &bindings,
     };
     var set_layout: c.VkDescriptorSetLayout = null;
-    try req_vksuc(c.vkCreateDescriptorSetLayout(device, &lci, null, &set_layout));
+    try require_success(c.vkCreateDescriptorSetLayout(device, &lci, null, &set_layout));
     errdefer c.vkDestroyDescriptorSetLayout(device, set_layout, null);
 
     const sizes = [_]c.VkDescriptorPoolSize{
@@ -124,7 +126,7 @@ pub fn init(
         .pPoolSizes = &sizes,
     };
     var pool: c.VkDescriptorPool = null;
-    try req_vksuc(c.vkCreateDescriptorPool(device, &pci, null, &pool));
+    try require_success(c.vkCreateDescriptorPool(device, &pci, null, &pool));
     errdefer c.vkDestroyDescriptorPool(device, pool, null);
 
     const ai = c.VkDescriptorSetAllocateInfo{
@@ -134,7 +136,7 @@ pub fn init(
         .pSetLayouts = &set_layout,
     };
     var set: c.VkDescriptorSet = null;
-    try req_vksuc(c.vkAllocateDescriptorSets(device, &ai, &set));
+    try require_success(c.vkAllocateDescriptorSets(device, &ai, &set));
 
     const self: @This() = .{
         .sheet = sheet_img,
@@ -278,12 +280,14 @@ fn upload(
         Command.transition_image_layout(
             cmd,
             img.img,
-            c.VK_IMAGE_LAYOUT_UNDEFINED,
-            c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-            0,
-            c.VK_ACCESS_2_TRANSFER_WRITE_BIT,
-            c.VK_PIPELINE_STAGE_2_NONE,
-            c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+            .{
+                .old_layout = c.VK_IMAGE_LAYOUT_UNDEFINED,
+                .new_layout = c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                .src_access = 0,
+                .dst_access = c.VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                .src_stage = c.VK_PIPELINE_STAGE_2_NONE,
+                .dst_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+            },
         );
         const region = c.VkBufferImageCopy{
             .bufferOffset = off,
@@ -295,12 +299,14 @@ fn upload(
         Command.transition_image_layout(
             cmd,
             img.img,
-            c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-            c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-            c.VK_ACCESS_2_TRANSFER_WRITE_BIT,
-            c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
-            c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
-            c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+            .{
+                .old_layout = c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                .new_layout = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                .src_access = c.VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                .dst_access = c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+                .src_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+                .dst_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+            },
         );
         off += s.texels.len * 4;
     }

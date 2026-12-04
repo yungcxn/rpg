@@ -50,34 +50,36 @@ pub const vending_empty = speech("Machine", .machine, &voice.machine, .{"*Clunk.
 pub const Pace = voice.Pace;
 pub const letter_ticks = (Pace{}).letter;
 
-pub fn cost(ch: u8, p: Pace) u16 {
-    return if (text.marker(ch) != null) 0 else p.letter;
+pub fn cost(ch: u8, pace: Pace) u16 {
+    return if (text.marker(ch) != null) 0 else pace.letter;
 }
 
-pub fn pause(ch: u8, p: Pace) u16 {
+pub fn pause(ch: u8, pace: Pace) u16 {
     return switch (ch) {
-        ',' => p.comma,
-        '.', '!', '?' => p.stop,
+        ',' => pace.comma,
+        '.', '!', '?' => pace.stop,
         else => 0,
     };
 }
 
 // chars of `page` shown `ticks` after it began typing
-pub fn shown(page: []const u8, ticks: u32, p: Pace) usize {
-    var t: u32 = 0;
+pub fn shown(page: []const u8, ticks: u32, pace: Pace) usize {
+    var elapsed: u32 = 0;
     for (page, 0..) |ch, i| {
-        t += cost(ch, p);
-        if (t > ticks) return i;
-        t += pause(ch, p);
+        elapsed += cost(ch, pace);
+        if (elapsed > ticks) return i;
+        elapsed += pause(ch, pace);
     }
     return page.len;
 }
 
 // ticks until the whole page shows
-pub fn type_ticks(page: []const u8, p: Pace) u16 {
-    var t: u16 = 0;
-    for (page, 0..) |ch, i| t += cost(ch, p) + if (i + 1 < page.len) pause(ch, p) else 0;
-    return t;
+pub fn type_ticks(page: []const u8, pace: Pace) u16 {
+    var total: u16 = 0;
+    for (page, 0..) |ch, i| {
+        total += cost(ch, pace) + if (i + 1 < page.len) pause(ch, pace) else 0;
+    }
+    return total;
 }
 
 // greedy row breaks over word widths in px, rows grouped into pages (proofs/Proofs/Wrap.lean)

@@ -1,7 +1,7 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");
-const req_vksuc = util.req_vksuc;
+const require_success = util.require_success;
 const ZVkError = util.ZVkError;
 
 pub fn find_type(
@@ -30,7 +30,7 @@ fn alloc_mem(
         .memoryTypeIndex = try find_type(phys, req.memoryTypeBits, props),
     };
     var mem: c.VkDeviceMemory = null;
-    try req_vksuc(c.vkAllocateMemory(device, &ai, null, &mem));
+    try require_success(c.vkAllocateMemory(device, &ai, null, &mem));
     return mem;
 }
 
@@ -52,19 +52,19 @@ pub const Buffer = struct {
             .sharingMode = c.VK_SHARING_MODE_EXCLUSIVE,
         };
         var buf: c.VkBuffer = null;
-        try req_vksuc(c.vkCreateBuffer(device, &ci, null, &buf));
+        try require_success(c.vkCreateBuffer(device, &ci, null, &buf));
         errdefer c.vkDestroyBuffer(device, buf, null);
         var req: c.VkMemoryRequirements = undefined;
         c.vkGetBufferMemoryRequirements(device, buf, &req);
         const mem = try alloc_mem(device, phys, req, props);
         errdefer c.vkFreeMemory(device, mem, null);
-        try req_vksuc(c.vkBindBufferMemory(device, buf, mem, 0));
+        try require_success(c.vkBindBufferMemory(device, buf, mem, 0));
         return .{ .buf = buf, .mem = mem };
     }
 
     pub fn map(self: Buffer, device: c.VkDevice) ZVkError![*]u8 {
         var p: ?*anyopaque = null;
-        try req_vksuc(c.vkMapMemory(device, self.mem, 0, c.VK_WHOLE_SIZE, 0, &p));
+        try require_success(c.vkMapMemory(device, self.mem, 0, c.VK_WHOLE_SIZE, 0, &p));
         return @ptrCast(p.?);
     }
 
@@ -101,13 +101,13 @@ pub const Image = struct {
             .initialLayout = c.VK_IMAGE_LAYOUT_UNDEFINED,
         };
         var img: c.VkImage = null;
-        try req_vksuc(c.vkCreateImage(device, &ci, null, &img));
+        try require_success(c.vkCreateImage(device, &ci, null, &img));
         errdefer c.vkDestroyImage(device, img, null);
         var req: c.VkMemoryRequirements = undefined;
         c.vkGetImageMemoryRequirements(device, img, &req);
         const mem = try alloc_mem(device, phys, req, c.VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
         errdefer c.vkFreeMemory(device, mem, null);
-        try req_vksuc(c.vkBindImageMemory(device, img, mem, 0));
+        try require_success(c.vkBindImageMemory(device, img, mem, 0));
         const vci = c.VkImageViewCreateInfo{
             .sType = c.VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
             .image = img,
@@ -120,7 +120,7 @@ pub const Image = struct {
             },
         };
         var view: c.VkImageView = null;
-        try req_vksuc(c.vkCreateImageView(device, &vci, null, &view));
+        try require_success(c.vkCreateImageView(device, &vci, null, &view));
         return .{ .img = img, .mem = mem, .view = view };
     }
 

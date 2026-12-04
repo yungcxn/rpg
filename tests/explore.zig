@@ -293,6 +293,7 @@ const robot_states = std.EnumArray(robots.Kind, usize).init(.{
     .crab = 2759,
     .collie = 1039,
     .banger = 5459,
+    .tripod = 42982,
 });
 // the grazer with the rest and hp counted (as the main walk was before the pins, 2026-12-03)
 const grazer_exact_states = 73962;
@@ -336,6 +337,10 @@ const RobotKey = struct {
     rest: u8,
     // read only in a wind up, a snap and a gap (a recover's ticks are set as it starts)
     pick: u8,
+    // a beam kind's count and the ticks it has not seen the player (counted, not pinned: the
+    // burst comes on one exact tick)
+    count: u8,
+    lost: u8,
 };
 
 fn robotKey(r: *const robots.Robots) RobotKey {
@@ -349,6 +354,8 @@ fn robotKey(r: *const robots.Robots) RobotKey {
         .poise = r.poise[0],
         .rest = r.poise_rest[0],
         .pick = if (attacking) r.pick[0] else 0,
+        .count = r.count[0],
+        .lost = r.lost[0],
     };
 }
 
@@ -368,6 +375,13 @@ fn robotTick(r: robots.Robots, at: [2]f32) robots.Robots {
     n.pos[0] = robot_home;
     _ = n.update(0, at, 0, &empty);
     return n;
+}
+
+// a beam kind at home sees the player at `at` (what its tick reads)
+fn robotSees(r: robots.Robots, at: [2]f32) bool {
+    var n = r;
+    n.pos[0] = robot_home;
+    return n.sees(0, at);
 }
 
 // the game's event after the tick, with the game's guards
@@ -424,6 +438,7 @@ fn longest(c: *const robots.Creature) u16 {
     var m: u16 = @max(robots.open_ticks, c.flip, c.death);
     if (c.guard) |g| m = @max(m, g.ticks);
     if (c.blast) |b| m = @max(m, b.wait + b.jitter, b.hiss, b.active, b.vent, b.turn);
+    if (c.beam) |b| m = @max(m, b.plant, b.active, b.cool);
     for (0..c.attacks.len + @intFromBool(c.guard != null)) |k| {
         const a = c.attack(@intCast(k));
         m = @max(m, a.windup, a.active, a.gap, a.again, a.recover);
@@ -434,6 +449,7 @@ fn longest(c: *const robots.Creature) u16 {
 fn checkRobotStep(
     c: *const robots.Creature,
     a: RobotKey,
+    seen: bool,
     band: f32,
     ev: RobotEvent,
     blow: Blow,
@@ -499,6 +515,44 @@ fn checkRobotStep(
         return robotFail("a bang not followed by its vent", a, band, ev, b);
     if (b.state == .turn and a.state != .turn and !(a.state == .vent and a.timer <= 1))
         return robotFail("a turn without its whole vent", a, band, ev, b);
+    if (c.beam) |m| try checkBeamStep(m, a, seen, band, ev, b);
+}
+
+// a beam kind: a count starts at 0 out of its plant (or goes on after its kick), grows one a
+// tick only while it sees the player, unseen it drops to the snow and past the grace it is lost
+// (0); the burst only out of a whole count, then it cools unless a hit knocks it off; a count is
+// kept only through its kick
+fn checkBeamStep(
+    m: robots.Beam,
+    a: RobotKey,
+    seen: bool,
+    band: f32,
+    ev: RobotEvent,
+    b: RobotKey,
+) Fail!void {
+    const in_count = a.state == .count and b.state == .count;
+    if (b.count > a.count and !(a.state == .count and seen and b.count == a.count + 1))
+        return robotFail("a count that grows unseen or by leaps", a, band, ev, b);
+    if (in_count and !seen and b.count > m.snow)
+        return robotFail("a count past the snow with the player unseen", a, band, ev, b);
+    if (b.lost > m.grace or (b.lost > 0 and b.state != .count))
+        return robotFail("a lost count past its grace", a, band, ev, b);
+    if (b.state == .count and a.state != .count and
+        !(a.state == .plant and b.count == 0) and !(a.state == .chase and b.count == a.count))
+        return robotFail("a count without its plant", a, band, ev, b);
+    if (b.state == .burst and a.state != .burst and !(a.state == .count and b.count == m.count))
+        return robotFail("a burst without its whole count", a, band, ev, b);
+    const off = b.state == .stagger or b.state == .flipped or b.state == .down;
+    if (a.state == .burst and b.state != .burst and b.state != .cool and !off)
+        return robotFail("a burst not followed by its cool", a, band, ev, b);
+    const kept = switch (b.state) {
+        .count, .burst, .windup, .lunge, .recover => true,
+        .chase => a.state == .recover,
+        else => false,
+    };
+    if (b.count > 0 and !kept) return robotFail("a count kept outside its kick", a, band, ev, b);
+    if (a.state == .chase and a.count > 0 and b.state != .count and b.count != 0)
+        return robotFail("a kick that keeps its count from it", a, band, ev, b);
 }
 
 // with the player past give up, every robot calms down (patrol, a blast kind braced, or down
@@ -555,6 +609,8 @@ fn reachable(c: *const robots.Creature) std.EnumSet(robots.State) {
     if (c.blast == null) {
         for ([_]robots.State{ .brace, .hiss, .bang, .vent, .turn }) |b| s.remove(b);
     } else s.remove(.alert);
+    const beams = [_]robots.State{ .plant, .count, .burst, .cool, .fold };
+    if (c.beam == null) for (beams) |b| s.remove(b);
     return s;
 }
 
@@ -580,15 +636,19 @@ fn exploreRobot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !us
     const bar = @as(usize, c.poise) + 1;
     const damages: usize = if (walk == .main) 3 else @as(usize, c.hp) + 1;
     const blows = damages * bar * sides;
+    // the hour: a beam kind sleeps in the quiet (the night)
+    const nights: usize = if (c.beam != null) 2 else 1;
     var head: usize = 0;
     while (head < queue.items.len) : (head += 1) {
         const r = queue.items[head];
         if (walk == .main) try checkRobotCalms(c, r);
         const refills: usize = if (walk == .main and r.poise_rest[0] > 0) 2 else 1;
-        for (bnd.all[0..bnd.n]) |band| for (0..refills) |refill| {
+        for (bnd.all[0..bnd.n]) |band| for (0..refills) |refill| for (0..nights) |night| {
             var from = r;
             if (refill == 1) from.poise_rest[0] = 1;
+            from.quiet = night == 1;
             const at = robotTarget(&r, band);
+            const sighted = robotSees(from, at);
             const ticked = robotTick(from, at);
             for (std.enums.values(RobotEvent)) |ev| for (0..if (ev == .hit) blows else 1) |x| {
                 const d: u8 = @intCast(x / sides / bar);
@@ -599,8 +659,9 @@ fn exploreRobot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !us
                 };
                 const n = robotEvent(ticked, at, ev, blow);
                 if (walk == .exact) try checkTwin(c, r, band, ev, blow, n);
-                try checkRobotStep(c, robotKey(&r), band, ev, blow, robotKey(&n));
-                const kept = if (walk == .main) pinned(c, n) else n;
+                try checkRobotStep(c, robotKey(&r), sighted, band, ev, blow, robotKey(&n));
+                var kept = if (walk == .main) pinned(c, n) else n;
+                kept.quiet = false;
                 const gop = try seen.getOrPut(gpa, robotKey(&kept));
                 if (!gop.found_existing) try queue.append(gpa, kept);
             };

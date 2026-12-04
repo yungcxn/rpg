@@ -1,7 +1,7 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");
-const req_vksuc = util.req_vksuc;
+const require_success = util.require_success;
 const ZVkError = util.ZVkError;
 
 const max_flightframes = @import("Command.zig").max_flightframes;
@@ -13,7 +13,7 @@ device: c.VkDevice, // not needed inherently, but for helpers
 swap_chain_imgc: u32,
 
 pub fn draw_fence_wait(self: @This(), frame_idx: u32) ZVkError!void {
-    try req_vksuc(
+    try require_success(
         c.vkWaitForFences(
             self.device,
             1,
@@ -25,7 +25,7 @@ pub fn draw_fence_wait(self: @This(), frame_idx: u32) ZVkError!void {
 }
 
 pub fn draw_fence_reset(self: @This(), frame_idx: u32) ZVkError!void {
-    try req_vksuc(c.vkResetFences(self.device, 1, &self.fences_d[frame_idx]));
+    try require_success(c.vkResetFences(self.device, 1, &self.fences_d[frame_idx]));
 }
 
 pub fn init(
@@ -49,14 +49,14 @@ pub fn init(
     ) catch return ZVkError.ErrorOutOfHostMemory;
 
     for (0..max_flightframes) |i| {
-        try req_vksuc(
+        try require_success(
             c.vkCreateSemaphore(device, &sem_info, null, &present_complete_sems[i]),
         );
-        try req_vksuc(c.vkCreateFence(device, &fence_info, null, &fences_d[i]));
+        try require_success(c.vkCreateFence(device, &fence_info, null, &fences_d[i]));
     }
 
     for (0..swap_chain_imgc) |i| {
-        try req_vksuc(
+        try require_success(
             c.vkCreateSemaphore(device, &sem_info, null, &render_finished_sems[i]),
         );
     }

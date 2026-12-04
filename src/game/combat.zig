@@ -500,8 +500,8 @@ const great = .{
 };
 
 // the werewolf: claws (swipe, swipe, maul), a long pounce for heavy and charged (a second
-// pounce after the first), quick and cheap; no parry (its form cannot) and no mana spells,
-// the howl instead
+// pounce after the first; its weight costs: 35, charged 45), the claws quick and cheap; no
+// parry (its form cannot) and no mana spells, the howl instead
 const claws = .{
     .light1 = .{
         .windup = 3,
@@ -545,7 +545,7 @@ const claws = .{
         .reach = 20,
         .sweep = 28,
         .step = 3.0,
-        .stamina = 25,
+        .stamina = 35,
         .chain_from = 20,
         .cancel_from = 24,
     },
@@ -557,7 +557,7 @@ const claws = .{
         .reach = 20,
         .sweep = 28,
         .step = 3.0,
-        .stamina = 25,
+        .stamina = 35,
         .chain_from = 18,
         .cancel_from = 24,
     },
@@ -570,7 +570,7 @@ const claws = .{
         .reach = 24,
         .sweep = 32,
         .step = 3.6,
-        .stamina = 35,
+        .stamina = 45,
     },
     .roll_attack = .{
         .windup = 2,

@@ -4,6 +4,7 @@ const std = @import("std");
 const art = @import("art.zig");
 const combat = @import("combat.zig");
 const world_mod = @import("world.zig");
+const kit = @import("kit.zig");
 const Solid = world_mod.Solid;
 
 const Player = @This();
@@ -38,7 +39,8 @@ pub const FormId = enum(u8) { human, wolf };
 // what the player is in a form: the weapon class it fights with (null: the one in hand,
 // swapped round the three), its look, tiles wide on the same feet, speeds, the dash and
 // its stamina, ticks per idle frame, the gauge it takes a tick (negative: refills), a parry,
-// a lantern in hand, strikes that tear up the ground, the change into it (out: backward)
+// a lantern in hand, strikes that tear up the ground, the change into it (out: backward),
+// its sounds (kit.zig)
 pub const Form = struct {
     weapon: ?Weapon,
     look: art.Look,
@@ -53,6 +55,7 @@ pub const Form = struct {
     lantern: bool,
     digs: bool,
     morph: ?art.Strip,
+    kit: *const kit.Kit,
 };
 
 pub const forms = std.enums.EnumArray(FormId, Form).init(.{
@@ -71,6 +74,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .lantern = true,
         .digs = false,
         .morph = null,
+        .kit = &kit.human,
     },
     // quicker on foot, dashes further for less, breathes a calm 2 s breath (the user
     // 2026-12-02: idle not that fast)
@@ -88,6 +92,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .lantern = false,
         .digs = true,
         .morph = art.wolf.morph,
+        .kit = &kit.wolf,
     },
 });
 

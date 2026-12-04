@@ -15,8 +15,10 @@ pub const space = gap + art.font.space;
 
 // the baked cursive leans at most `slant` past a glyph's box (the wrap model's overhang)
 comptime {
-    for (art.font.cursive, art.font.upright) |c, u| {
-        if (c > u + slant + art.font.cursive_lead) @compileError("a cursive glyph past slant");
+    for (art.font.cursive, art.font.upright) |cursive, upright| {
+        if (cursive > upright + slant + art.font.cursive_lead) {
+            @compileError("a cursive glyph past slant");
+        }
     }
 }
 
@@ -26,14 +28,15 @@ pub const Pen = struct {
     right: u16 = 0,
     prev: ?Style = null,
 
-    // the x of a glyph `w` px wide set in `s` after the ones before it
-    pub fn put(p: *Pen, w: u8, s: Style) u16 {
-        if (p.prev == .cursive and s != .cursive) p.x += kern;
-        const x = p.x;
-        p.x += w + gap;
-        p.right = x + w + @as(u16, if (s == .cursive) slant else 0);
-        p.prev = s;
-        return x;
+    // the x of a glyph `glyph_width` px wide set in `style` after the ones before it
+    pub fn put(self: *Pen, glyph_width: u8, style: Style) u16 {
+        if (self.prev == .cursive and style != .cursive) self.x += kern;
+
+        const glyph_x = self.x;
+        self.x += glyph_width + gap;
+        self.right = glyph_x + glyph_width + @as(u16, if (style == .cursive) slant else 0);
+        self.prev = style;
+        return glyph_x;
     }
 };
 
@@ -46,24 +49,25 @@ pub fn marker(ch: u8) ?Style {
 }
 
 // the style after a marker: it opens its run or closes it
-pub fn toggle(cur: Style, m: Style) Style {
-    return if (cur == m) .plain else m;
+pub fn toggle(current: Style, marked: Style) Style {
+    return if (current == marked) .plain else marked;
 }
 
-pub fn width(i: u8, s: Style) u8 {
-    return if (s == .bold) art.font.bold[i] else art.font.upright[i];
+pub fn width(glyph: u8, style: Style) u8 {
+    return if (style == .bold) art.font.bold[glyph] else art.font.upright[glyph];
 }
 
-// px of a word (no spaces) set from style `s`, which markers in it switch
-pub fn word_px(word: []const u8, s: *Style) u16 {
+// px of a word (no spaces) set from `style`, which markers in it switch
+pub fn word_px(word: []const u8, style: *Style) u16 {
     var pen: Pen = .{};
     for (word) |ch| {
-        if (marker(ch)) |m| {
-            s.* = toggle(s.*, m);
+        if (marker(ch)) |marked| {
+            style.* = toggle(style.*, marked);
             continue;
         }
-        const i = art.glyph_index(ch) orelse continue;
-        _ = pen.put(width(i, s.*), s.*);
+
+        const glyph = art.glyph_index(ch) orelse continue;
+        _ = pen.put(width(glyph, style.*), style.*);
     }
     return pen.right;
 }
@@ -79,40 +83,42 @@ pub fn bold_px(line: []const u8) u16 {
 }
 
 fn line_px_from(line: []const u8, from: Style) u16 {
-    var s = from;
+    var style = from;
     var px: u16 = 0;
     var words = std.mem.tokenizeScalar(u8, line, ' ');
     var first = true;
-    while (words.next()) |w| {
+    while (words.next()) |word| {
         if (!first) px += space;
-        px += word_px(w, &s);
+        px += word_px(word, &style);
         first = false;
     }
     return px;
 }
 
 // every char has a glyph or is a space, a row break or a marker; runs close by the end
-pub fn check(comptime t: []const u8) void {
-    comptime var s: Style = .plain;
-    inline for (t) |ch| {
-        if (comptime marker(ch)) |m| {
-            if (s != .plain and s != m) @compileError("a style run inside another in: " ++ t);
-            s = toggle(s, m);
+pub fn check(comptime text: []const u8) void {
+    comptime var style: Style = .plain;
+    inline for (text) |ch| {
+        if (comptime marker(ch)) |marked| {
+            if (style != .plain and style != marked) {
+                @compileError("a style run inside another in: " ++ text);
+            }
+            style = toggle(style, marked);
         } else if (ch != ' ' and ch != '\n' and art.glyph_index(ch) == null) {
-            @compileError("no glyph for '" ++ [_]u8{ch} ++ "' in: " ++ t);
+            @compileError("no glyph for '" ++ [_]u8{ch} ++ "' in: " ++ text);
         }
     }
-    if (s != .plain) @compileError("a style run left open in: " ++ t);
+    if (style != .plain) @compileError("a style run left open in: " ++ text);
 }
 
 test "pen: gaps between glyphs, the cursive lean at a run's end" {
-    var p: Pen = .{};
-    try std.testing.expectEqual(@as(u16, 0), p.put(4, .plain));
-    try std.testing.expectEqual(@as(u16, 5), p.put(3, .cursive));
-    try std.testing.expectEqual(@as(u16, 10), p.right);
-    try std.testing.expectEqual(@as(u16, 9), p.put(2, .cursive));
-    try std.testing.expectEqual(@as(u16, 13), p.put(1, .bold));
-    try std.testing.expectEqual(@as(u16, 14), p.right);
+    var pen: Pen = .{};
+    try std.testing.expectEqual(@as(u16, 0), pen.put(4, .plain));
+    try std.testing.expectEqual(@as(u16, 5), pen.put(3, .cursive));
+    try std.testing.expectEqual(@as(u16, 10), pen.right);
+    try std.testing.expectEqual(@as(u16, 9), pen.put(2, .cursive));
+    try std.testing.expectEqual(@as(u16, 13), pen.put(1, .bold));
+    try std.testing.expectEqual(@as(u16, 14), pen.right);
 }
 
 test "words: markers take no px, styles carry over to the next word" {

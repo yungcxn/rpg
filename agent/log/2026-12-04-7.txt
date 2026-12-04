@@ -1,0 +1,8 @@
+done: lane wolf-sound step 5 (heavier paws, turn and stop footfalls, hit pitch variance,
+  roar on the maul and the charged leap, landing shake, pounce stamina 35/45), page
+  2026-12-04-wolf-sound2 (47324). code-dev skill: btw rule, file as instance, x.zig plus x/,
+  one purpose per data structure, no over-outfunctioning, readable names and spacing
+  (replaces "small functions with one job"). README zig rules updated. open.txt: the code
+  style set point (crew sub sessions), the combat overhaul in detail.
+why: hit variance and step jitter share one wander (one implementation); the roar replaced
+  the bark so no sound goes unused.

@@ -14,6 +14,7 @@
 // deterministic (wandering from a hash of the tick).
 const std = @import("std");
 const world_mod = @import("world.zig");
+const sight = @import("sight.zig");
 
 pub const max = 16;
 pub const State = enum(u8) {
@@ -40,8 +41,15 @@ pub const State = enum(u8) {
     bang,
     vent,
     turn,
+    // a sight kind (its seek is the chase): feet set, the lock counting, the burst, cooling
+    // off after it, folded asleep in the quiet
+    plant,
+    count,
+    burst,
+    cool,
+    fold,
 };
-pub const Kind = enum { grazer, crab, collie, banger };
+pub const Kind = enum { grazer, crab, collie, banger, tripod };
 
 // it starts `reach` px from the player (the guard's attack: when the guard ends) and winds up,
 // the aim following for its first `lock` ticks; then it flies `active` ticks at `speed` px a
@@ -92,6 +100,43 @@ pub const Blast = struct {
     ring_harm: u8,
 };
 
+// a kind that locks a beam on the player it sees (sight.zig, from its feet: within `range`
+// px, its lens `lens` px up inside the `view` half extents about the player, the line of
+// sight clear). seen `near` px off or more it plants its feet `plant` ticks, then counts the
+// seen ticks to `count`; the beam's end follows the player `follow` px a tick. phases by the
+// count: dashes, solid from `focus`, roll only from `snow` (the snow lamp), the beam off
+// `blink_ticks` from `blink` (the roll's cue). an unseen tick holds the count (`grace` of them
+// in a row, the next restarts it; in the snow it drops back to `snow`); then the burst
+// `active` ticks along the frozen line, `length` px or to the first wall: the first body on
+// it takes `harm` and a machine its whole bar; it cools `cool` ticks (a hit takes `soft`
+// times its poise). unseen it seeks a tile to see from, planning every `plan` ticks: the
+// predicted player is where they head `lead` ticks on (at most `lead_most` px), the range it
+// likes `prefer`. folded in the quiet, the player within `wake` px wakes it
+pub const Beam = struct {
+    range: f32,
+    near: f32,
+    prefer: f32,
+    view: [2]f32,
+    lens: f32,
+    plant: u16,
+    count: u8,
+    focus: u8,
+    snow: u8,
+    blink: u8,
+    blink_ticks: u8,
+    grace: u8,
+    follow: f32,
+    active: u16,
+    cool: u16,
+    length: f32,
+    harm: u8,
+    soft: u8,
+    plan: u8,
+    lead: f32,
+    lead_most: f32,
+    wake: f32,
+};
+
 // a kind: its hp, its poise bar and the quiet ticks before a chipped one is whole (a hit from
 // behind takes `back` times its poise), the boxes in its `size` px square sprite box (it is
 // hit with its body, walks on its base), its attacks (the first whose reach the player is
@@ -115,6 +160,7 @@ pub const Creature = struct {
     // it leads the grazers near its home (`herd_join` px) as its herd
     leads: bool = false,
     blast: ?Blast = null,
+    beam: ?Beam = null,
 
     // attack k: its own, past them the guard's
     pub fn attack(c: *const Creature, k: u8) *const Attack {
@@ -244,7 +290,60 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .death = 60,
         .blast = banger_blast,
     }),
+    .tripod = creature(.{
+        .hp = 8,
+        .poise = 5,
+        .back = 2,
+        .senses = .{ .spot = 128, .give_up = 224 },
+        .size = 48,
+        .body = .{ 16, 6, 16, 38 },
+        .base = .{ 17, 39, 14, 6 },
+        .attacks = &[_]Attack{tripod_kick},
+        .flip = 75,
+        .death = 45,
+        .run = 0.6,
+        .beam = tripod_beam,
+    }),
 });
+
+// a survey tripod gone feral (kb/enemy-concepts.txt, the sight stalker): it walks to where it
+// sees the player, plants its three feet and locks its rangefinder on them; the count bursts
+// after 150 seen ticks (roll on the blink, or break its sight); up close its forward leg
+// kicks (parryable), the count paused, not lost; after a burst it cools open to hits
+const tripod_kick: Attack = .{
+    .reach = 24,
+    .windup = 16,
+    .lock = 10,
+    .active = 5,
+    .recover = 24,
+    .speed = 0.6,
+    .harm = 1,
+    .claw = 10,
+};
+const tripod_beam: Beam = .{
+    .range = 144,
+    .near = 48,
+    .prefer = 96,
+    .view = .{ 152, 82 },
+    .lens = 36,
+    .plant = 8,
+    .count = 150,
+    .focus = 90,
+    .snow = 126,
+    .blink = 136,
+    .blink_ticks = 2,
+    .grace = 8,
+    .follow = 2.0,
+    .active = 6,
+    .cool = 90,
+    .length = 160,
+    .harm = 3,
+    .soft = 2,
+    .plan = 12,
+    .lead = 30,
+    .lead_most = 48,
+    .wake = 32,
+};
 
 // a propane bird scarer gone wild (kb/enemy-concepts.txt 3.4, it teaches rhythm by ear and
 // using one machine's attack on the others): braced on its spot it bangs on its clock about
@@ -341,6 +440,20 @@ fn creature(comptime deltas: anytype) Creature {
         if (b.ring_harm > 0 and !(c.death > 0 and b.ring > 0)) @compileError("a ring untold");
         if (c.guard != null) @compileError("a blast kind braces, it does not tuck");
     }
+    if (c.beam) |b| {
+        if (c.blast != null or c.guard != null) @compileError("a beam kind only counts");
+        if (!(b.focus < b.snow and b.snow < b.count and b.count - b.snow >= roll_only_told))
+            @compileError("a burst told short: roll only from the snow, 20 ticks or more");
+        if (!(b.blink > b.snow and b.blink + b.blink_ticks + 3 <= b.count))
+            @compileError("the blink outside the snow or too late to roll on");
+        if (!(b.grace > 0 and b.grace < b.count - b.snow)) @compileError("a grace past the snow");
+        if (!(c.attacks[0].reach < b.near and b.near < b.prefer and b.prefer < b.range and
+            b.range <= c.senses.give_up and c.senses.spot <= b.range))
+            @compileError("beam ranges out of order: kick < near < prefer < range");
+        if (b.range > sight.reach * 16 + 16) @compileError("a lock past what the search sees");
+        if (b.active == 0 or b.cool == 0 or b.harm == 0 or b.plan == 0 or b.plant == 0)
+            @compileError("a beam that never plants, bursts, hurts, cools or plans");
+    }
     return c;
 }
 
@@ -377,8 +490,23 @@ fn tucks(s: State) bool {
     };
 }
 
-// a blast kind's: the hiss starts, the bang goes off, its death rings out
-pub const Event = enum { alert, windup, lunge, hiss, bang, ring };
+// a blast kind's: the hiss starts, the bang goes off, its death rings out. a beam kind's: its
+// feet planted, the burst, the lock lost, the cooling begun, folded asleep, woken
+pub const Event = enum {
+    alert,
+    windup,
+    lunge,
+    hiss,
+    bang,
+    vent,
+    ring,
+    plant,
+    burst,
+    lost,
+    cool,
+    fold,
+    wake,
+};
 // what a hit did: nothing (already down), clinked off a guard, chipped the bar, broke it, put
 // the robot down
 pub const Hit = enum { none, clink, chip, broke, down };
@@ -410,8 +538,23 @@ pub const Robots = struct {
     scatter: [max]u8 = @splat(0),
     // a blast kind's face braced, the way its cone goes: a quarter clockwise after each bang
     cone: [max][2]f32 = @splat(.{ 0, 1 }),
-    // the hour's quiet (the night): blast kinds hold their fire
+    // a beam kind's: the seen ticks counted, unseen ticks in a row, where the beam ends on the
+    // ground (world px; where the burst hit once spent), the tile it seeks and the first step
+    // there (tile indices), the burst spent on a body; it walked this tick (the gait)
+    count: [max]u8 = @splat(0),
+    lost: [max]u8 = @splat(0),
+    beam: [max][2]f32 = @splat(.{ 0, 0 }),
+    goal: [max]u16 = @splat(0),
+    step: [max]u16 = @splat(0),
+    spent: [max]bool = @splat(false),
+    walked: [max]bool = @splat(false),
+    // the hour's quiet (the night): blast kinds hold their fire, beam kinds sleep folded
     quiet: bool = false,
+    // what blocks sight (World.cover), the player's move over the last tick and where they
+    // were
+    cover: *const world_mod.Solid = &no_cover,
+    drift: [2]f32 = .{ 0, 0 },
+    was: ?[2]f32 = null,
 
     // a grazer joins the nearest leader within herd_join of its home
     pub fn init(homes: []const [2]f32, kinds: []const Kind) Robots {
@@ -598,6 +741,76 @@ pub const Robots = struct {
         return distance(r.middle(i), at) <= b.ring;
     }
 
+    // the middle of robot i's base: where it stands, and sees from
+    pub fn feet(r: *const Robots, i: usize) [2]f32 {
+        const b = r.base_of(i);
+        return .{ b[0] + b[2] / 2, b[1] + b[3] / 2 };
+    }
+
+    // the player at `target` moved since the last tick (call once a tick, before update)
+    pub fn track(r: *Robots, target: [2]f32) void {
+        const was = r.was orelse target;
+        r.drift = .{ target[0] - was[0], target[1] - was[1] };
+        r.was = target;
+    }
+
+    // a beam kind sees the player at `target` (Beam)
+    pub fn sees(r: *const Robots, i: usize, target: [2]f32) bool {
+        const b = r.row(i).beam orelse return false;
+        const f = r.feet(i);
+        if (!r.alive(i) or distance(f, target) > b.range) return false;
+        if (!in_view(b, f, target)) return false;
+        return sight.clear(r.cover, f, target);
+    }
+
+    // another beam is on the player (counting or bursting): one at a time
+    fn beam_held(r: *const Robots, i: usize) bool {
+        for (0..r.n) |j| {
+            if (j == i or r.row(j).beam == null) continue;
+            if (r.state[j] == .burst or (r.state[j] == .count and r.count[j] > 0)) return true;
+        }
+        return false;
+    }
+
+    // the search robot i would run for the player at `target`
+    pub fn lookout(r: *const Robots, i: usize, target: [2]f32) Lookout {
+        const c = r.row(i);
+        const b = c.beam.?;
+        const lead = scale(r.drift, b.lead);
+        const len = @sqrt(lead[0] * lead[0] + lead[1] * lead[1]);
+        const ahead = if (len > b.lead_most) scale(lead, b.lead_most / len) else lead;
+        return .{
+            .cover = r.cover,
+            .beam = b,
+            .kick = c.attacks[0].reach,
+            .ear = target,
+            .ahead = .{ target[0] + ahead[0], target[1] + ahead[1] },
+            .goal = tile_xy(r.goal[i]),
+        };
+    }
+
+    pub fn plan(
+        r: *const Robots,
+        i: usize,
+        target: [2]f32,
+        walk: *const world_mod.Solid,
+        out: ?*sight.Scores,
+    ) sight.Pick {
+        return sight.seek(walk, tile_at(r.feet(i)), r.lookout(i, target), out).?;
+    }
+
+    // a beam kind's burst: from its feet along the frozen beam, its length or to the first wall,
+    // spent on a body: to where it hit (beam holds it then)
+    pub fn beam_line(r: *const Robots, i: usize) [2][2]f32 {
+        const b = r.row(i).beam.?;
+        const f = r.feet(i);
+        if (r.spent[i]) return .{ f, r.beam[i] };
+        const dir = unit(.{ r.beam[i][0] - f[0], r.beam[i][1] - f[1] });
+        const far = [2]f32{ f[0] + dir[0] * b.length, f[1] + dir[1] * b.length };
+        const t = sight.cast(r.cover, f, far) orelse 1;
+        return .{ f, .{ f[0] + (far[0] - f[0]) * t, f[1] + (far[1] - f[1]) * t } };
+    }
+
     // one tick of robot i against the player standing with its middle at `target`
     pub fn update(
         r: *Robots,
@@ -628,8 +841,10 @@ pub const Robots = struct {
         const from_home = distance(home_mid, target);
         const calm = switch (r.state[i]) {
             .patrol, .down, .alert, .recover, .stagger, .open, .guard, .flipped, .brace => true,
+            .plant, .cool => true,
             else => false,
         };
+        r.walked[i] = false;
         if (from_home > reset_px and calm) {
             r.pos[i] = r.home[i];
             r.state[i] = .patrol;
@@ -638,6 +853,7 @@ pub const Robots = struct {
             r.poise_rest[i] = 0;
             r.call[i] = 0;
             r.scatter[i] = 0;
+            r.drop_count(i);
             return null;
         }
         const before = r.timer[i];
@@ -651,6 +867,12 @@ pub const Robots = struct {
             .patrol, .alert, .chase => return r.go_brace(i, b, tick, solid),
             .brace, .hiss, .bang, .vent, .turn => return r.braced(c, b, i, to, dist, tick),
             .down => return if (b.ring_harm > 0 and before == 1) .ring else null,
+            else => {},
+        };
+        if (c.beam) |b| switch (r.state[i]) {
+            .patrol, .alert, .chase, .plant, .count, .burst, .cool, .fold => {
+                return r.stalk(c, b, i, target, tick, solid);
+            },
             else => {},
         };
         switch (r.state[i]) {
@@ -673,13 +895,7 @@ pub const Robots = struct {
                     r.middle(l)[0] - c.size / 2,
                     r.middle(l)[1] - c.size / 2,
                 } else r.home[i];
-                const v = mix(tick / wander_ticks, @intCast(i));
-                const angle = @as(f32, @floatFromInt(v % 628)) / 100;
-                const goal = [2]f32{
-                    center[0] + @cos(angle) * patrol_radius,
-                    center[1] + @sin(angle) * patrol_radius,
-                };
-                r.step_toward(i, goal, patrol_speed, solid);
+                r.wander(i, center, tick, solid);
                 if (herd == null and dist < c.senses.spot) return r.spots(i, target);
             },
             .alert => {
@@ -761,10 +977,157 @@ pub const Robots = struct {
                 r.aim[i] = unit(to);
                 return .windup;
             },
-            // a blast kind's own, above
-            .brace, .hiss, .bang, .vent, .turn => {},
+            // a blast kind's and a beam kind's own, above
+            .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => {},
         }
         return null;
+    }
+
+    // a new goal around `center` every wander_ticks, walked to at patrol speed
+    fn wander(r: *Robots, i: usize, center: [2]f32, tick: u32, solid: *const world_mod.Solid) void {
+        const v = mix(tick / wander_ticks, @intCast(i));
+        const angle = @as(f32, @floatFromInt(v % 628)) / 100;
+        const goal = [2]f32{
+            center[0] + @cos(angle) * patrol_radius,
+            center[1] + @sin(angle) * patrol_radius,
+        };
+        r.step_toward(i, goal, patrol_speed, solid);
+    }
+
+    // a beam kind's own states (its seek is the chase): it wanders and sees the player within
+    // its spot, beeps, plants its feet and counts; unseen it seeks a tile to see from, gives up
+    // past its give up; up close it kicks (the count paused: back to it after the recover); a
+    // whole count bursts, then it cools. in the quiet it walks home and folds, the player near
+    // wakes it
+    fn stalk(
+        r: *Robots,
+        comptime c: Creature,
+        b: Beam,
+        i: usize,
+        target: [2]f32,
+        tick: u32,
+        solid: *const world_mod.Solid,
+    ) ?Event {
+        const f = r.feet(i);
+        const to = [2]f32{ target[0] - f[0], target[1] - f[1] };
+        const dist = @sqrt(to[0] * to[0] + to[1] * to[1]);
+        const done = r.timer[i] == 0;
+        switch (r.state[i]) {
+            .fold => if (!r.quiet) {
+                r.state[i] = .patrol;
+                return .wake;
+            } else if (dist <= b.wake) {
+                r.state[i] = .alert;
+                r.timer[i] = alert_ticks;
+                r.face[i] = unit(to);
+                return .wake;
+            },
+            .patrol => {
+                if (r.quiet) return r.go_fold(i, solid);
+                r.wander(i, r.home[i], tick, solid);
+                if (dist < c.senses.spot and r.sees(i, target)) return r.spots(i, target);
+            },
+            .alert => {
+                r.face[i] = unit(to);
+                if (done) return r.plant(i, b, to);
+            },
+            .chase => {
+                // back from its kick: the count goes on
+                if (r.count[i] > 0) {
+                    r.state[i] = .count;
+                    return null;
+                }
+                r.face[i] = unit(to);
+                if (dist > c.senses.give_up) {
+                    r.state[i] = .patrol;
+                    return null;
+                }
+                if (pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
+                const seen = r.sees(i, target);
+                if (seen and dist >= b.near) return r.plant(i, b, to);
+                const stale = distance(f, tile_mid(tile_xy(r.step[i]))) > stale_px;
+                if (stale or (tick +% @as(u32, @intCast(i))) % b.plan == 0) {
+                    const p = r.plan(i, target, solid, null);
+                    r.goal[i] = tile_index(p.goal);
+                    r.step[i] = tile_index(p.first);
+                }
+                const s = tile_mid(tile_xy(r.step[i]));
+                const way = [2]f32{ s[0] - f[0], s[1] - f[1] };
+                if (way[0] * way[0] + way[1] * way[1] > c.run * c.run) {
+                    r.move(i, scale(unit(way), c.run), solid);
+                    if (!seen) r.face[i] = unit(way);
+                }
+            },
+            .plant => if (done) {
+                if (!r.sees(i, target)) {
+                    r.state[i] = .chase;
+                    return null;
+                }
+                r.state[i] = .count;
+                r.drop_count(i);
+                r.beam[i] = target;
+            },
+            .count => {
+                // the kick: the player in touch is found again, the count waits for it
+                if (pick_for(c, dist)) |k| {
+                    r.lost[i] = 0;
+                    return r.wind_up(c, i, k, to);
+                }
+                if (!r.sees(i, target)) {
+                    r.lost[i] += 1;
+                    r.count[i] = @min(r.count[i], b.snow);
+                    if (r.lost[i] <= b.grace) return null;
+                    r.state[i] = .chase;
+                    r.drop_count(i);
+                    return .lost;
+                }
+                r.lost[i] = 0;
+                r.face[i] = unit(to);
+                r.beam[i] = toward(r.beam[i], target, b.follow);
+                if (r.beam_held(i)) return null;
+                r.count[i] += 1;
+                if (r.count[i] < b.count) return null;
+                r.state[i] = .burst;
+                r.timer[i] = b.active;
+                r.spent[i] = false;
+                return .burst;
+            },
+            .burst => if (done) {
+                r.state[i] = .cool;
+                r.timer[i] = b.cool;
+                r.count[i] = 0;
+                return .cool;
+            },
+            .cool => if (done) {
+                if (r.sees(i, target)) return r.plant(i, b, to);
+                r.state[i] = .chase;
+            },
+            else => unreachable,
+        }
+        return null;
+    }
+
+    fn drop_count(r: *Robots, i: usize) void {
+        r.count[i] = 0;
+        r.lost[i] = 0;
+    }
+
+    fn plant(r: *Robots, i: usize, b: Beam, to: [2]f32) Event {
+        r.state[i] = .plant;
+        r.timer[i] = b.plant;
+        r.face[i] = unit(to);
+        return .plant;
+    }
+
+    // in the quiet: home, then folded
+    fn go_fold(r: *Robots, i: usize, solid: *const world_mod.Solid) ?Event {
+        if (distance(r.pos[i], r.home[i]) > patrol_speed) {
+            r.step_toward(i, r.home[i], patrol_speed, solid);
+            return null;
+        }
+        r.pos[i] = r.home[i];
+        r.state[i] = .fold;
+        return .fold;
     }
 
     // a blast kind off its spot walks back; there it braces, facing its cone
@@ -812,6 +1175,7 @@ pub const Robots = struct {
             .bang => if (done) {
                 r.state[i] = .vent;
                 r.timer[i] = b.vent;
+                return .vent;
             },
             .vent => if (done) {
                 r.state[i] = .turn;
@@ -844,6 +1208,7 @@ pub const Robots = struct {
     pub fn parried(r: *Robots, i: usize, from: [2]f32) void {
         const mid = r.middle(i);
         r.state[i] = .open;
+        r.drop_count(i);
         r.timer[i] = open_ticks;
         r.aim[i] = scale(unit(.{ mid[0] - from[0], mid[1] - from[1] }), parry_push);
     }
@@ -863,6 +1228,7 @@ pub const Robots = struct {
         r.hp[i] -|= damage;
         if (r.hp[i] == 0) {
             r.state[i] = .down;
+            r.drop_count(i);
             if (c.death > 0) r.timer[i] = c.death;
             if (c.leads) r.scatter_herd(i);
             return .down;
@@ -872,7 +1238,8 @@ pub const Robots = struct {
             _ = r.spots(l, from);
         };
         const venting = c.blast != null and r.state[i] == .vent;
-        const soft = if (venting) c.blast.?.soft else 1;
+        const cooling = c.beam != null and r.state[i] == .cool;
+        const soft = if (venting) c.blast.?.soft else if (cooling) c.beam.?.soft else 1;
         const taken = (if (behind) poise *| c.back else poise) *| soft;
         const chipped = r.poise[i] < c.poise;
         r.poise[i] -|= taken;
@@ -890,7 +1257,7 @@ pub const Robots = struct {
                 r.face[i] = .{ -away[0], -away[1] };
                 return .chip;
             };
-            if (r.state[i] == .patrol) r.state[i] = .chase;
+            if (r.state[i] == .patrol or r.state[i] == .fold) r.state[i] = .chase;
             return .chip;
         }
         const opens = broke and !was_open;
@@ -898,6 +1265,7 @@ pub const Robots = struct {
         r.state[i] = if (flips) .flipped else if (opens) .open else .stagger;
         r.timer[i] = if (flips) c.flip else if (opens) open_ticks else stagger_ticks;
         r.aim[i] = scale(away, stagger_push);
+        r.drop_count(i);
         return if (broke) .broke else .chip;
     }
 
@@ -946,10 +1314,83 @@ pub const Robots = struct {
         inline for (0..2) |axis| {
             const before = r.pos[i][axis];
             r.pos[i][axis] += v[axis];
-            if (world_mod.first_solid_in(solid, r.base_of(i)) != null) r.pos[i][axis] = before;
+            if (world_mod.first_solid_in(solid, r.base_of(i)) != null) {
+                r.pos[i][axis] = before;
+            } else if (v[axis] != 0) r.walked[i] = true;
         }
     }
 };
+
+// a beam kind's search (sight.seek) rates a tile it could stand on, seen from its middle: a
+// candidate has the player within its range (not inside a kick) and its lens in view; one
+// that sees the player far over one that sees where they head (`ahead`), near its liked
+// range, in few steps, the goal it has; under `near` (a kick and a roll away) worse. no
+// candidate at all: the nearest tile to `ahead` wins (closing in)
+pub const Lookout = struct {
+    cover: *const world_mod.Solid,
+    beam: Beam,
+    kick: f32,
+    ear: [2]f32,
+    ahead: [2]f32,
+    goal: [2]i32,
+
+    pub const sees_ear = 100;
+    pub const sees_ahead = 40;
+    // under every candidate's score
+    pub const closing = -1_000_000;
+
+    pub fn cell(s: Lookout, t: [2]i32, steps: u8) ?i32 {
+        const at = tile_mid(t);
+        const b = s.beam;
+        const d = distance(at, s.ear);
+        if (d > b.range or d < s.kick or !in_view(b, at, s.ear)) {
+            return closing - @as(i32, @intFromFloat(distance(at, s.ahead)));
+        }
+        var v: i32 = 0;
+        if (sight.clear(s.cover, at, s.ear)) {
+            v += sees_ear;
+        } else if (sight.clear(s.cover, at, s.ahead)) v += sees_ahead;
+        v -= @intFromFloat(@abs(d - b.prefer) / 4);
+        if (d < b.near) v -= 60;
+        v -= 6 * @as(i32, steps);
+        if (std.meta.eql(t, s.goal)) v += 10;
+        return v;
+    }
+};
+
+// its lens (`lens` px over `at`) inside the reference view about the player at `target`
+fn in_view(b: Beam, at: [2]f32, target: [2]f32) bool {
+    return @abs(at[0] - target[0]) <= b.view[0] and @abs(at[1] - b.lens - target[1]) <= b.view[1];
+}
+
+// a tile's index on the map, its x and y, its middle in world px, the tile under a point
+const tile_px = 16;
+const stale_px = 1.5 * tile_px;
+const no_cover: world_mod.Solid = @splat(false);
+
+fn tile_index(t: [2]i32) u16 {
+    return @intCast(t[1] * world_mod.w + t[0]);
+}
+
+pub fn tile_xy(k: u16) [2]i32 {
+    return .{ k % world_mod.w, k / world_mod.w };
+}
+
+pub fn tile_mid(t: [2]i32) [2]f32 {
+    const half = tile_px / 2;
+    return .{ @floatFromInt(t[0] * tile_px + half), @floatFromInt(t[1] * tile_px + half) };
+}
+
+fn tile_at(p: [2]f32) [2]i32 {
+    return .{ @intFromFloat(@floor(p[0] / tile_px)), @intFromFloat(@floor(p[1] / tile_px)) };
+}
+
+// `from` moved toward `to`, at most `most` px
+fn toward(from: [2]f32, to: [2]f32, most: f32) [2]f32 {
+    const d = distance(from, to);
+    if (d <= most) return to;
+    return .{ from[0] + (to[0] - from[0]) * most / d, from[1] + (to[1] - from[1]) * most / d };
+}
 
 fn unit(v: [2]f32) [2]f32 {
     const len = @sqrt(v[0] * v[0] + v[1] * v[1]);
@@ -1403,13 +1844,15 @@ test "a banger braces, hisses 60, bangs 6, vents 40, turns a quarter clockwise i
     }
 }
 
-test "the bang's events: the hiss, then the bang; quiet (the night) it holds its fire" {
+test "the bang's events: the hiss, the bang, the vent; quiet (the night) it holds its fire" {
     const t = std.testing;
     var r = lone_banger();
     r.timer[0] = 1;
     try t.expectEqual(@as(?Event, .hiss), r.update(0, banger_away, 0, &open_field));
     r.timer[0] = 1;
     try t.expectEqual(@as(?Event, .bang), r.update(0, banger_away, 0, &open_field));
+    r.timer[0] = 1;
+    try t.expectEqual(@as(?Event, .vent), r.update(0, banger_away, 0, &open_field));
     var q = lone_banger();
     q.quiet = true;
     for (0..1000) |k| _ = q.update(0, banger_away, @intCast(k), &open_field);
@@ -1487,4 +1930,112 @@ test "a banger's death hisses 60 ticks, then rings once; far away it is whole ag
     try t.expect(rings == 1 and ticks == banger.death and !r.alive(0));
     _ = r.update(0, .{ 900, 900 }, 1, &open_field);
     try t.expect(r.alive(0) and r.hp[0] == banger.hp);
+}
+
+const tripod_of = creatures.get(.tripod).beam.?;
+
+// a tripod at 200,200 and the player `dx` px right of its feet
+fn lone_tripod() Robots {
+    return Robots.init(&.{.{ 200, 200 }}, &.{.tripod});
+}
+
+fn beside(r: *const Robots, dx: f32) [2]f32 {
+    const f = r.feet(0);
+    return .{ f[0] + dx, f[1] };
+}
+
+// a tripod counting `n` with the player at `dx`
+fn counting(n: u8, dx: f32) Robots {
+    var r = lone_tripod();
+    r.state[0] = .count;
+    r.count[0] = n;
+    r.beam[0] = beside(&r, dx);
+    return r;
+}
+
+test "a tripod spots, plants 8, counts 150 seen ticks, bursts 6, cools 90, plants again" {
+    const t = std.testing;
+    var r = lone_tripod();
+    const at = beside(&r, tripod_of.prefer);
+    try t.expectEqual(@as(?Event, .alert), r.update(0, at, 0, &open_field));
+    _ = ticks_in(&r, .alert, at);
+    try t.expectEqual(State.plant, r.state[0]);
+    try t.expectEqual(@as(u32, tripod_of.plant), ticks_in(&r, .plant, at));
+    try t.expectEqual(@as(u32, tripod_of.count), ticks_in(&r, .count, at));
+    try t.expect(r.state[0] == .burst and r.count[0] == tripod_of.count);
+    try t.expectEqual(@as(u32, tripod_of.active), ticks_in(&r, .burst, at));
+    try t.expect(r.state[0] == .cool and r.count[0] == 0);
+    try t.expectEqual(@as(u32, tripod_of.cool), ticks_in(&r, .cool, at));
+    try t.expectEqual(State.plant, r.state[0]);
+}
+
+test "unseen, a tripod's count drops to the snow and holds 8 ticks; the 9th loses it" {
+    const t = std.testing;
+    var r = counting(140, 60);
+    const gone = beside(&r, tripod_of.range + 10);
+    for (0..tripod_of.grace) |k| {
+        try t.expectEqual(@as(?Event, null), r.update(0, gone, @intCast(k), &open_field));
+        try t.expect(r.state[0] == .count and r.count[0] == tripod_of.snow);
+    }
+    try t.expectEqual(@as(?Event, .lost), r.update(0, gone, 9, &open_field));
+    try t.expect(r.state[0] == .chase and r.count[0] == 0 and r.lost[0] == 0);
+    // seen again inside the grace, the count goes on from the snow
+    var s = counting(140, 60);
+    _ = s.update(0, gone, 0, &open_field);
+    _ = s.update(0, beside(&s, 60), 1, &open_field);
+    try t.expect(s.count[0] == tripod_of.snow + 1 and s.lost[0] == 0);
+}
+
+test "a tripod's kick (16, 5, 24) pauses the count; after it the count goes on" {
+    const t = std.testing;
+    const kick = creatures.get(.tripod).attacks[0];
+    var r = counting(100, 10);
+    const close = beside(&r, 10);
+    try t.expectEqual(@as(?Event, .windup), r.update(0, close, 0, &open_field));
+    try t.expectEqual(@as(u8, 100), r.count[0]);
+    const stand = beside(&r, 60);
+    try t.expectEqual(@as(u32, kick.windup), ticks_in(&r, .windup, stand));
+    try t.expectEqual(@as(u32, kick.active), ticks_in(&r, .lunge, stand));
+    try t.expectEqual(@as(u32, kick.recover), ticks_in(&r, .recover, stand));
+    try t.expect(r.state[0] == .chase and r.count[0] == 100);
+    _ = r.update(0, beside(&r, 60), 0, &open_field);
+    try t.expect(r.state[0] == .count and r.count[0] == 100);
+    _ = r.update(0, beside(&r, 60), 0, &open_field);
+    try t.expectEqual(@as(u8, 101), r.count[0]);
+}
+
+test "a broken bar or a death drops a tripod's count; one beam counts at a time" {
+    const t = std.testing;
+    var r = counting(100, 60);
+    try t.expectEqual(Hit.broke, r.hit(0, beside(&r, 60), 0, creatures.get(.tripod).poise));
+    try t.expect(r.state[0] != .count and r.count[0] == 0);
+    var d = counting(100, 60);
+    try t.expectEqual(Hit.down, d.hit(0, beside(&d, 60), creatures.get(.tripod).hp, 0));
+    try t.expectEqual(@as(u8, 0), d.count[0]);
+    var two = Robots.init(&.{ .{ 200, 200 }, .{ 200, 260 } }, &.{ .tripod, .tripod });
+    two.state = @splat(.count);
+    const at = beside(&two, 60);
+    for (0..20) |k| for (0..2) |i| {
+        _ = two.update(i, at, @intCast(k), &open_field);
+    };
+    try t.expect(two.count[0] == 20 and two.count[1] == 0);
+}
+
+test "in the quiet a tripod walks home and folds; the player within 32 px or the day wakes it" {
+    const t = std.testing;
+    var r = lone_tripod();
+    r.quiet = true;
+    const far = beside(&r, tripod_of.prefer);
+    var folded = false;
+    for (0..400) |k| folded = folded or r.update(0, far, @intCast(k), &open_field) == .fold;
+    try t.expect(folded and r.state[0] == .fold);
+    try t.expectEqual(r.home[0], r.pos[0]);
+    for (0..100) |k| _ = r.update(0, far, @intCast(k), &open_field);
+    try t.expectEqual(State.fold, r.state[0]);
+    try t.expectEqual(@as(?Event, .wake), r.update(0, beside(&r, 20), 0, &open_field));
+    try t.expectEqual(State.alert, r.state[0]);
+    var day = lone_tripod();
+    day.state[0] = .fold;
+    try t.expectEqual(@as(?Event, .wake), day.update(0, far, 0, &open_field));
+    try t.expectEqual(State.patrol, day.state[0]);
 }

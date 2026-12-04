@@ -18,54 +18,60 @@ pub const Bolts = struct {
     damage: [max]u8 = undefined,
 
     // a new bolt from `at` (its middle) going `dir` (a unit vector); the oldest makes room
-    pub fn spawn(b: *Bolts, at: [2]f32, dir: [2]f32, damage: u8) void {
-        if (b.n == max) b.kill(0);
-        b.pos[b.n] = at;
-        b.vel[b.n] = .{ dir[0] * speed, dir[1] * speed };
-        b.ticks[b.n] = life;
-        b.damage[b.n] = damage;
-        b.n += 1;
+    pub fn spawn(self: *Bolts, at: [2]f32, dir: [2]f32, damage: u8) void {
+        if (self.n == max) self.kill(0);
+
+        self.pos[self.n] = at;
+        self.vel[self.n] = .{ dir[0] * speed, dir[1] * speed };
+        self.ticks[self.n] = life;
+        self.damage[self.n] = damage;
+        self.n += 1;
     }
 
     // one tick of flight; spent bolts are gone
-    pub fn fly(b: *Bolts) void {
-        var i: usize = 0;
-        while (i < b.n) {
-            b.ticks[i] -= 1;
-            if (b.ticks[i] == 0) {
-                b.kill(i);
+    pub fn fly(self: *Bolts) void {
+        var bolt: usize = 0;
+        while (bolt < self.n) {
+            self.ticks[bolt] -= 1;
+            if (self.ticks[bolt] == 0) {
+                self.kill(bolt);
                 continue;
             }
-            b.pos[i] = .{ b.pos[i][0] + b.vel[i][0], b.pos[i][1] + b.vel[i][1] };
-            i += 1;
+
+            self.pos[bolt] = .{
+                self.pos[bolt][0] + self.vel[bolt][0],
+                self.pos[bolt][1] + self.vel[bolt][1],
+            };
+            bolt += 1;
         }
     }
 
-    // removes bolt i, keeping the order of the rest
-    pub fn kill(b: *Bolts, i: usize) void {
-        inline for (.{ &b.pos, &b.vel, &b.ticks, &b.damage }) |arr| {
-            std.mem.copyForwards(@TypeOf(arr[0]), arr[i .. b.n - 1], arr[i + 1 .. b.n]);
+    // removes the bolt at `bolt`, keeping the order of the rest
+    pub fn kill(self: *Bolts, bolt: usize) void {
+        inline for (.{ &self.pos, &self.vel, &self.ticks, &self.damage }) |column| {
+            const Cell = @TypeOf(column[0]);
+            std.mem.copyForwards(Cell, column[bolt .. self.n - 1], column[bolt + 1 .. self.n]);
         }
-        b.n -= 1;
+        self.n -= 1;
     }
 
-    pub fn box(b: *const Bolts, i: usize) [4]f32 {
-        const p = b.pos[i];
-        return .{ p[0] - size / 2, p[1] - size / 2, size, size };
+    pub fn box(self: *const Bolts, bolt: usize) [4]f32 {
+        const middle = self.pos[bolt];
+        return .{ middle[0] - size / 2, middle[1] - size / 2, size, size };
     }
 };
 
 test "bolts fly straight, run out, the oldest makes room" {
     const t = std.testing;
-    var b: Bolts = .{};
-    b.spawn(.{ 10, 10 }, .{ 1, 0 }, 1);
-    b.fly();
-    try t.expectEqual([2]f32{ 10 + speed, 10 }, b.pos[0]);
-    for (0..life) |_| b.fly();
-    try t.expectEqual(@as(usize, 0), b.n);
-    for (0..max + 1) |k| b.spawn(.{ @floatFromInt(k), 0 }, .{ 0, 1 }, 1);
-    try t.expectEqual(@as(usize, max), b.n);
-    try t.expectEqual(@as(f32, 1), b.pos[0][0]);
-    b.kill(2);
-    try t.expectEqual(@as(f32, 4), b.pos[2][0]);
+    var bolts: Bolts = .{};
+    bolts.spawn(.{ 10, 10 }, .{ 1, 0 }, 1);
+    bolts.fly();
+    try t.expectEqual([2]f32{ 10 + speed, 10 }, bolts.pos[0]);
+    for (0..life) |_| bolts.fly();
+    try t.expectEqual(@as(usize, 0), bolts.n);
+    for (0..max + 1) |shot| bolts.spawn(.{ @floatFromInt(shot), 0 }, .{ 0, 1 }, 1);
+    try t.expectEqual(@as(usize, max), bolts.n);
+    try t.expectEqual(@as(f32, 1), bolts.pos[0][0]);
+    bolts.kill(2);
+    try t.expectEqual(@as(f32, 4), bolts.pos[2][0]);
 }

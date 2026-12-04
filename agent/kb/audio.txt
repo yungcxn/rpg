@@ -32,9 +32,10 @@ listening to the ambience offline (2026-12-03)
   not compiled by zig build test (a second sim compile, 7 s, 2 gb); its wav header test is.
 - zig build listen -- <dir> writes the clips to <dir> instead (a lane renders its own
   without touching the shared ones; 2026-12-03).
-- the crab's moves (tests/crab.zig, 2026-12-03): crab_<move>_today.wav (the stand ins) and
-  crab_<move>_new.wav (scene.crab_sound) for approach, clamp, guard, death: the robots
-  alone against a still player, the open room, no ambience.
+- the machines' moves (tests/machines.zig, crab collie banger; 2026-12-04):
+  <kind>_<move>_today.wav (the stand ins) and <kind>_<move>_new.wav (Game.machine_sound),
+  each line in lufs.txt ends with the sounds the clip played: the machine alone against a
+  still player, every sound at full gain, the open room, no ambience.
 - 30 s, 2026-12-03 before the live calls (an hour is 15 s, a clip spans 2 game hours):
   noon field -29.7,
   forest -29.7, pond -29.9, cliff -29.6, relics -29.1; dawn field (4:30) -31.5, dusk pond
@@ -172,3 +173,11 @@ voices (lane voice, 2026-12-03)
   Game.zig (a blip on its letter's tick, none on spaces or in pauses, a press silent),
   tests/root.zig (every speaker through the mixer: 0 clicks, no clipping, at most 2 blips
   sounding, the same mix twice).
+
+wolf clips (lane wolf-sound, 2026-12-04)
+- tests/wolf.zig (zig build listen): the game with the player as the wolf on the longest
+  stretch of a ground (or beside a rock, bush, the dummy, thorns), a control script, the
+  player's sounds only (ambience one shots filtered, no beds, calls only the fox), robots
+  removed; wolf_<moment>.wav plus wolf_<moment>.sounds.txt (tick, sound, gain, pitch, pan)
+  and human_* reference clips. The bridge (3 tiles) needs 25 tick legs. Today's clips were
+  rendered before the change into ~/Documents/rpg-crew/wolf-sound/today.

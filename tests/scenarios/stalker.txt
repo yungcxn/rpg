@@ -1,0 +1,20 @@
+# stalker (src/game/robots.zig, tripod.zig): the survey tripod in the south meadow spots the
+# player 96 px west of its feet, plants, counts 150 seen ticks and bursts: 3 half hearts
+pause
+clock 12
+weather clear
+tp 46 54
+step 175
+expect hp=6
+step 10
+expect hp=3
+# it cools 90, plants again and counts anew: the next burst comes on tick 435; a roll 6
+# ticks before it (its i-frames from its 3rd tick) takes none of it
+step 244
+tap roll
+step 1
+expect mode=roll
+step 20
+expect hp=3
+step 40
+expect hp=3

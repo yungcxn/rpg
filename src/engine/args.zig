@@ -26,15 +26,15 @@ pub fn parse(comptime T: type, argv: []const [:0]const u8) Error!T {
             const eq = std.mem.indexOfScalar(u8, body, '=');
             const name = body[0 .. eq orelse body.len];
             const inline_val: ?[]const u8 = if (eq) |e| body[e + 1 ..] else null;
-            i = try setLong(T, &out, name, inline_val, argv, i);
+            i = try set_long(T, &out, name, inline_val, argv, i);
         } else if (arg.len > 1 and arg[0] == '-') {
-            i = try setShorts(T, &out, arg[1..], argv, i);
+            i = try set_shorts(T, &out, arg[1..], argv, i);
         } else return error.UnexpectedPositional;
     }
     return out;
 }
 
-fn longName(comptime field: []const u8) []const u8 {
+fn long_name(comptime field: []const u8) []const u8 {
     comptime {
         var buf: [field.len]u8 = field[0..field.len].*;
         std.mem.replaceScalar(u8, &buf, '_', '-');
@@ -43,12 +43,12 @@ fn longName(comptime field: []const u8) []const u8 {
     }
 }
 
-fn shortOf(comptime T: type, comptime field: []const u8) ?u8 {
+fn short_of(comptime T: type, comptime field: []const u8) ?u8 {
     if (!@hasDecl(T, "short") or !@hasField(@TypeOf(T.short), field)) return null;
     return @field(T.short, field);
 }
 
-fn setLong(
+fn set_long(
     comptime T: type,
     out: *T,
     name: []const u8,
@@ -58,25 +58,25 @@ fn setLong(
 ) Error!usize {
     const info = @typeInfo(T).@"struct";
     inline for (info.field_names, info.field_types) |fname, FT| {
-        if (std.mem.eql(u8, name, comptime longName(fname))) {
+        if (std.mem.eql(u8, name, comptime long_name(fname))) {
             if (FT == bool) {
                 if (inline_val != null) return error.UnexpectedValue;
                 @field(out, fname) = true;
                 return i;
             }
             if (inline_val) |v| {
-                @field(out, fname) = try parseValue(FT, v);
+                @field(out, fname) = try parse_value(FT, v);
                 return i;
             }
             if (i + 1 >= argv.len) return error.MissingValue;
-            @field(out, fname) = try parseValue(FT, argv[i + 1]);
+            @field(out, fname) = try parse_value(FT, argv[i + 1]);
             return i + 1;
         }
     }
     return error.UnknownOption;
 }
 
-fn setShorts(
+fn set_shorts(
     comptime T: type,
     out: *T,
     chars: []const u8,
@@ -87,17 +87,17 @@ fn setShorts(
     outer: while (k < chars.len) : (k += 1) {
         const info = @typeInfo(T).@"struct";
         inline for (info.field_names, info.field_types) |fname, FT| {
-            if (comptime shortOf(T, fname)) |s| if (chars[k] == s) {
+            if (comptime short_of(T, fname)) |s| if (chars[k] == s) {
                 if (FT == bool) {
                     @field(out, fname) = true;
                     continue :outer;
                 }
                 if (k + 1 < chars.len) {
-                    @field(out, fname) = try parseValue(FT, chars[k + 1 ..]);
+                    @field(out, fname) = try parse_value(FT, chars[k + 1 ..]);
                     return i;
                 }
                 if (i + 1 >= argv.len) return error.MissingValue;
-                @field(out, fname) = try parseValue(FT, argv[i + 1]);
+                @field(out, fname) = try parse_value(FT, argv[i + 1]);
                 return i + 1;
             };
         }
@@ -106,12 +106,12 @@ fn setShorts(
     return i;
 }
 
-fn parseValue(comptime V: type, s: []const u8) Error!V {
+fn parse_value(comptime V: type, s: []const u8) Error!V {
     return switch (@typeInfo(V)) {
         .int => std.fmt.parseInt(V, s, 0) catch error.InvalidValue,
         .float => std.fmt.parseFloat(V, s) catch error.InvalidValue,
         .@"enum" => std.meta.stringToEnum(V, s) orelse error.InvalidValue,
-        .optional => |o| try parseValue(o.child, s),
+        .optional => |o| try parse_value(o.child, s),
         .pointer => if (V == []const u8) s else @compileError("unsupported " ++ @typeName(V)),
         else => @compileError("unsupported option type " ++ @typeName(V)),
     };

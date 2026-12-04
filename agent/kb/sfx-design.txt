@@ -125,3 +125,43 @@ the wreck crab (lane crabsound, 2026-12-03, sounds.zig crab_*, scene.crab_sound)
 - loudness (momentary, sfx.zig test): clack = robot_lunge (-25.9), whirr = robot_whine
   (-22.7), clink = the rock's (-29), ring 1 lu over scrap; listen clips today -> new: approach
   -21.7 -> -22.8, clamp -20.6 -> -20.8, guard -22.0 -> -22.5, death -20.8 -> -21.0, 0 clicks.
+
+the werewolf's kit (lane wolf-sound, 2026-12-04; src/game/kit.zig, kb/morph-detail.txt kit A)
+- a Kit is a form's sounds as data (Player.Form.kit): per event a Cue (pitch, gain, pan to
+  the body's side, own in place of the human's, one layer on the tick); Game.cue plays it,
+  no form ifs. Ground {grass path sand wood wet shallow} picks the human's step pair and the
+  form's paw layer; footfalls on art.Look.steps (human 1 4: the "down" frames after each
+  contact; wolf 0 2: the lope's low frames, wolf.py bob -0.6), pitch wander +-5/256 by the
+  tick hash, pan +-6 by the foot's body side (body_pan: mirrored facing down, 0 side on).
+- wolf: steps 3 semitones down at gain 150 under a paw layer (pad 110 -> 70 hz triangle,
+  what the ground adds, the rear paw 12 ms later at 0.65 and 0.88x): four paws step 1.5x as
+  often as two feet, so each footfall sits 2 db under the human's and a walk matches the
+  human's walk (grass -28.7 vs -28.4, path -25.9 vs -25.9 lufs, tests/wolf.zig clips).
+  a sound with a layer plays at gain 180 (dash, maul, dummy, bush); leap (roll -7
+  semitones) and landing (thud) at 70; the crouch growl 160, the charge growl 200 every 30
+  ticks +10/256 up to +40.
+- the user's mix rule (2026-12-04): the foreground must not grow over the ambience: a new
+  form sound at or under the human sound it replaces (sfx.zig pair test, 1 lu window).
+- alone, momentary lufs (sfx.zig lufs_of): paw grass -37.2, path -34.8, sand -39.7, wood
+  -36.6, wet -39.5, scrabble -26.8, bark -31.9, growl -31.6 (crackle, click exempt), scrape
+  -30.0 (clink -28.9), rip -30.6, yelp -20.1 (hurt -17.9), whine -23.8, pant -37.9 (tired
+  -37.0), breath in -43.6, out -43.7, torn -26.9 (morph_out -25.9).
+- a yelp's snarl in noise clocked at 300 hz read as 3 clicks to the meter: 500 hz is clean.
+- the howl: an echo 24 ticks later (-8 lu, -1 semitone, forest side), birds hush (the
+  banger's bang), crickets hush while howled < 255 ticks; at night a far fox (far 200-240)
+  answers one howl in 3 after 90-190 ticks (ambience.fox_answer by the howl's tick).
+
+texture variance (the user 2026-12-04: the fire like sound "overused, i hear it many times"):
+- low clocked noise (noise at 150 to 600 hz) crackles like fire. It sat in the roar, every
+  growl, the change and thunder. Keep it to fire, thunder and the change; a throat (growl,
+  roar) is tonal: a low triangle or square with a beating second voice and a rattle in its
+  loudness (tremolo 19 to 32 hz).
+- one texture never carries many sounds: before a new sound, grep sounds.zig for sounds that
+  use the same wave and clock range; pick another texture if two already do.
+- the click meter judges pulse trains down to 100 hz only: a buzz under that reads as clicks.
+- a beast's roar (the user, rounds 3 and 4): short (a quarter second), explosive (a bright
+  blast first), a fast pitch drop; a slow wobble or a long slide reads goofy.
+- a voice (roar, growl, a creature's call) needs a mouth: the synth's formants (two band
+  passes, hz and formant_q) and breath (noise share) make vowels; without them a throat is
+  a buzz and reads as a whoosh under other sounds (round 5, 2026-12-04). Judge a new sound
+  alone first (tests/wolf.zig solos), then in its clip.

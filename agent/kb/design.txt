@@ -85,7 +85,12 @@ look:
 
 sound:
 
-- no music, ever (2026-11-28). chip style sound effects synthesized in code, 16 bit
+- enemy sounds: direction a, grounded machinery (the user 2026-12-04, page
+  2026-12-04-enemy-sound-a): relay clacks, gear ratchets, servo hiss, steel with a plate
+  partial, hums moving a few semitones at most; no pitch sweeps, no melodic beeps, no fire
+  crackle. Every robot kind gets its pass in it.
+- no music, ever (2026-11-28; again 2026-12-04: tension sound sequences ok, nothing like
+  real beat music). chip style sound effects synthesized in code, 16 bit
   samples (8 bit sounded flat), semi realistic ambience: birds by day, crickets at night,
   wind gusts, water. immersion and detail in sound matter (2026-11-29): cicadas in waves on
   summer days, not constant (the japanese anime summer feel).

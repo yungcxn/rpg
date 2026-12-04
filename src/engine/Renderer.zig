@@ -1,16 +1,12 @@
 const std = @import("std");
-const hack = @import("util/hack.zig");
 const layout = @import("renderers/vk/spirv/layout.zig");
 const frame_stats = @import("frame_stats.zig");
 
 pub const Stats = frame_stats.Stats;
 
-// all implementations
-const VKRenderer = @import("renderers/VkRenderer.zig");
-
-// chosen implementation
-const BackendT: type = VKRenderer;
-const BackendErrorT: type = VKRenderer.Error;
+// chosen implementation; the forwarding functions below fail to compile when it lacks one
+const Backend = @import("renderers/VkRenderer.zig");
+const BackendError = Backend.Error;
 
 pub const tile_px = layout.tile_px;
 pub const max_sprites = layout.max_sprites;
@@ -148,7 +144,7 @@ pub const Pad = struct {
     axes: std.EnumArray(PadAxis, f32) = .initFill(0),
 };
 
-backend: BackendT,
+backend: Backend,
 
 pub const RenderReturn = error{
     GenericError,
@@ -157,37 +153,11 @@ pub const RenderReturn = error{
     ShouldClose,
 };
 
-// funcs is an array or tuple of .{ string, fn }
-fn validate_backend(comptime funcs: anytype) void {
-    inline for (funcs) |func| {
-        if (!hack.has_func(BackendT, func[0], func[1])) {
-            @compileError(@typeName(BackendT) ++ " is missing function '" ++
-                func[0] ++ "' with signature " ++ @typeName(func[1]));
-        }
-    }
-}
-
 pub fn init(config: Config) !@This() {
-    comptime {
-        validate_backend(.{
-            .{ "init", fn (Config) BackendErrorT!BackendT },
-            .{ "render", fn (*BackendT, Frame) RenderReturn },
-            .{ "deinit", fn (*BackendT) BackendErrorT!void },
-            .{ "poll", fn (*BackendT) bool },
-            .{ "view", fn (*const BackendT) [2]f32 },
-            .{ "key_down", fn (*const BackendT, Key) bool },
-            .{ "pad", fn (*const BackendT) ?Pad },
-            .{ "seconds", fn (*const BackendT) f64 },
-            .{ "request_probe", fn (*BackendT) void },
-            .{ "take_probe", fn (*BackendT) ?Stats },
-            .{ "gpu_frame_ms", fn (*const BackendT) f32 },
-        });
-    }
-
-    return @This(){ .backend = try BackendT.init(config) };
+    return @This(){ .backend = try Backend.init(config) };
 }
 
-pub fn deinit(self: *@This()) BackendErrorT!void {
+pub fn deinit(self: *@This()) BackendError!void {
     try self.backend.deinit();
 }
 
@@ -242,7 +212,7 @@ pub fn gpu_frame_ms(self: *const @This()) f32 {
 }
 
 // how the art fits the window: a whole number of screen pixels per art pixel (every art
-// pixel the same size, no shimmer), the view at most `view_h` high (rounded up to fill the
+// pixel the same size, no shimmer), the view at most `view_height_max` high (rounded up to fill the
 // window when that keeps at least `min_view_h` rows) and between min_aspect and max_aspect
 // wide; what is left becomes bars around it
 pub const Fit = struct {
@@ -255,25 +225,30 @@ pub const Fit = struct {
 
 pub const min_view_h = 160;
 
-pub fn fit(extent: [2]u32, view_h: u32, min_aspect: [2]u32, max_aspect: [2]u32) Fit {
-    const w = extent[0];
-    const h = @max(extent[1], 1);
-    const min_w = view_h * min_aspect[0] / min_aspect[1];
-    const max_w = view_h * max_aspect[0] / max_aspect[1];
-    const fill = (h + view_h - 1) / view_h;
-    var s = if (fill > 0 and h / fill >= min_view_h) fill else @max(h / view_h, 1);
-    if (w / s < min_w) s = @max(w / min_w, 1);
-    const vw = @min(w / s, max_w);
-    const vh = @min(h / s, view_h);
-    const scale: f32 = @floatFromInt(s);
+pub fn fit(extent: [2]u32, view_height_max: u32, min_aspect: [2]u32, max_aspect: [2]u32) Fit {
+    const width = extent[0];
+    const height = @max(extent[1], 1);
+    const min_width = view_height_max * min_aspect[0] / min_aspect[1];
+    const max_width = view_height_max * max_aspect[0] / max_aspect[1];
+
+    const scale_to_fill = (height + view_height_max - 1) / view_height_max;
+    var scale_int = if (scale_to_fill > 0 and height / scale_to_fill >= min_view_h)
+        scale_to_fill
+    else
+        @max(height / view_height_max, 1);
+    if (width / scale_int < min_width) scale_int = @max(width / min_width, 1);
+
+    const view_w = @min(width / scale_int, max_width);
+    const view_h = @min(height / scale_int, view_height_max);
+    const scale: f32 = @floatFromInt(scale_int);
     return .{
         .scale = scale,
-        .view = .{ @floatFromInt(vw), @floatFromInt(vh) },
+        .view = .{ @floatFromInt(view_w), @floatFromInt(view_h) },
         .viewport = .{
-            @floatFromInt((w - vw * s) / 2),
-            @floatFromInt((h - vh * s) / 2),
-            @floatFromInt(vw * s),
-            @floatFromInt(vh * s),
+            @floatFromInt((width - view_w * scale_int) / 2),
+            @floatFromInt((height - view_h * scale_int) / 2),
+            @floatFromInt(view_w * scale_int),
+            @floatFromInt(view_h * scale_int),
         },
     };
 }

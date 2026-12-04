@@ -386,8 +386,8 @@ fn field(st: []const u8, key: []const u8) ?[]const u8 {
     return null;
 }
 
-fn fmt(buf: []u8, comptime f: []const u8, args: anytype) []const u8 {
-    return std.fmt.bufPrint(buf, f, args) catch "err reply too long";
+fn fmt(buf: []u8, comptime format: []const u8, args: anytype) []const u8 {
+    return std.fmt.bufPrint(buf, format, args) catch "err reply too long";
 }
 
 fn eql(a: []const u8, b: []const u8) bool {

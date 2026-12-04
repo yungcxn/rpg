@@ -1,0 +1,2 @@
+done:
+- noted as debt: slow firefox --new-tab http://127.0.0.1:47321/: 120.0s, budget 30s (2026-12-04)

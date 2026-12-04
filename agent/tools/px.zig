@@ -92,6 +92,8 @@
 //                                    style's computed shape (hand fixed bold)
 //   free <w> <h>                     tile corners where a w x h tile rect is all clear
 //                                    (row by row, the first 20)
+//   beam                             write the beam's 1 px chunk cells (src/game/chunk.zig:
+//                                    per color a flat and a steep row of rises 0..16)
 //   flatnormals <tx> <ty> <w> <h>   flat normals, height 0 (no shadow), under drawn pixels
 //                                    (assets/normals.png): particles, tiny art
 //   shots <out.png> <x> <y> <size|WxH> <zoom> <in.ppm>...
@@ -145,6 +147,7 @@ const font = @import("font.zig");
 const grade = @import("grade.zig");
 const raster = @import("raster.zig");
 const pairs = @import("pair.zig");
+const chunk = @import("chunk");
 
 const tile_px = 16;
 const sheet_path = "assets/sheet.png";
@@ -1738,6 +1741,11 @@ pub fn main(init: std.process.Init) !void {
         try print_legend(out);
         try print(out, g);
         return;
+    } else if (std.mem.eql(u8, cmd, "beam")) {
+        if (a.len != 0) return usage(out);
+        try beam_cells(c.img);
+        try save(io, arena, c.img);
+        try out.print("beam chunks at tile {d},{d}\n", .{ chunk.tx, chunk.ty });
     } else if (std.mem.eql(u8, cmd, "free")) {
         if (a.len != 2) return usage(out);
         const tw = c.img.w / tile_px;
@@ -2144,6 +2152,51 @@ fn nearest_face(foot: []const usize, x: usize) ?usize {
     const l = left orelse return null;
     const r = right orelse return null;
     return if (x - l <= r - x) l else r;
+}
+
+// every beam chunk cell: clear, then its 16 px in its color
+fn beam_cells(img: png.Rgba) !void {
+    const w = chunk.rises * tile_px;
+    const h = chunk.colors.len * 2 * tile_px;
+    const x0 = chunk.tx * tile_px;
+    const y0 = chunk.ty * tile_px;
+    if (x0 + w > img.w or y0 + h > img.h) return error.OutsideSheet;
+    for (0..h) |y| for (0..w) |x| {
+        img.at(x0 + x, y0 + y).* = rgba_of(0);
+    };
+    for (chunk.colors, 0..) |c, row| for (0..2) |steep| for (0..chunk.rises) |r| {
+        const cx = x0 + r * tile_px;
+        const cy = y0 + (2 * row + steep) * tile_px;
+        for (0..chunk.len) |k| {
+            const o = chunk.offset(@intCast(k), @intCast(r));
+            const x, const y = if (steep == 1) .{ o, k } else .{ k, o };
+            img.at(cx + x, cy + y).* = rgba_of(c);
+        }
+    };
+}
+
+test "beam cells: one px per step along the major axis, all in the chunk's color" {
+    const w = (chunk.tx + chunk.rises) * tile_px;
+    const h = (chunk.ty + chunk.colors.len * 2) * tile_px;
+    const px = try std.testing.allocator.alloc(u8, w * h * 4);
+    defer std.testing.allocator.free(px);
+    const img: png.Rgba = .{ .w = w, .h = h, .px = px };
+    try beam_cells(img);
+    for (chunk.colors, 0..) |c, row| for (0..2) |steep| for (0..chunk.rises) |r| {
+        const cx = (chunk.tx + r) * tile_px;
+        const cy = (chunk.ty + 2 * row + steep) * tile_px;
+        for (0..tile_px) |major| {
+            var on: usize = 0;
+            for (0..tile_px) |minor| {
+                const x, const y = if (steep == 1) .{ minor, major } else .{ major, minor };
+                const p = img.at(cx + x, cy + y).*;
+                if (p[3] == 0) continue;
+                on += 1;
+                try std.testing.expectEqual(rgba_of(c), p);
+            }
+            try std.testing.expectEqual(@as(usize, 1), on);
+        }
+    };
 }
 
 fn save(io: std.Io, gpa: std.mem.Allocator, img: png.Rgba) !void {

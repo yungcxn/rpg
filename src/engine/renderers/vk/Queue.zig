@@ -1,17 +1,17 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
+const Base = @import("Base.zig");
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const util = @import("util.zig");
-const req_vksuc = util.req_vksuc;
+const require_success = util.require_success;
 const ZVkError = util.ZVkError;
 
 present: c.VkQueue,
 graphics: c.VkQueue,
 
-pub fn init(
-    device: c.VkDevice,
-    qf_ids: QueueFamilyIds,
-) ZVkError!@This() {
+pub fn init(base: *const Base) ZVkError!@This() {
+    const device = base.device;
+    const qf_ids = base.qf_ids;
     var present_q: c.VkQueue = null;
     c.vkGetDeviceQueue(device, qf_ids.present.?, 0, &present_q);
     if (present_q == null) return ZVkError.ErrorInitializationFailed;

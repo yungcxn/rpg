@@ -5,9 +5,12 @@
 // back one by one.
 const std = @import("std");
 const synth = @import("synth");
+const Rng = @import("../util/rng.zig");
 
 const rate = synth.rate;
-const side = 127;
+const pan_split = @import("pan.zig");
+const side = pan_split.side;
+const block_frames = @import("Mixer.zig").block_frames;
 // each syllable rises and falls over this many samples (against clicks)
 const ramp = 96;
 // the pace drifts by up to `drift_step`/256 a chirp, `drift_most`/256 at most; each chirp
@@ -32,7 +35,7 @@ pub const Spec = struct {
 };
 
 pub const State = struct {
-    rng: u32,
+    rng: Rng,
     phase: u32 = 0,
     // samples to the next chirp; while sounding, the syllable and the sample in it
     until: u32 = 0,
@@ -45,25 +48,18 @@ pub const State = struct {
     gain: [2]i32 = .{ 0, 0 },
 
     pub fn init(seed: u32) State {
-        return .{ .rng = seed *% 0x9E3779B1 | 1 };
-    }
-
-    fn rand(st: *State) u32 {
-        st.rng ^= st.rng << 13;
-        st.rng ^= st.rng >> 17;
-        st.rng ^= st.rng << 5;
-        return st.rng;
+        return .{ .rng = .init(seed) };
     }
 
     fn between(st: *State, r: [2]u32) u32 {
-        return r[0] + st.rand() % (r[1] - r[0] + 1);
+        return r[0] + st.rng.next() % (r[1] - r[0] + 1);
     }
 
     // samples from one chirp's start to the next at `per_minute`
     fn period(st: *State, spec: Spec, per_minute: u8) u32 {
-        const step: i16 = @intCast(st.rand() % (2 * drift_step + 1));
+        const step: i16 = @intCast(st.rng.next() % (2 * drift_step + 1));
         st.drift = std.math.clamp(st.drift + step - drift_step, -drift_most, drift_most);
-        const off: i32 = @as(i32, @intCast(st.rand() % (2 * wobble + 1))) - wobble;
+        const off: i32 = @as(i32, @intCast(st.rng.next() % (2 * wobble + 1))) - wobble;
         const share: u32 = @intCast(256 + @as(i32, spec.pace) + st.drift + off);
         return rate * 60 / @as(u32, per_minute) * share / 256;
     }
@@ -90,10 +86,10 @@ pub const State = struct {
                 k += skip;
                 if (st.until > 0) continue;
                 const vol: i32 = @as(i32, spec.level) * gain;
-                const p: i32 = pan;
+                const shares = pan_split.sides(pan);
                 st.gain = .{
-                    @divTrunc(vol * @min(side, side - p), side),
-                    @divTrunc(vol * @min(side, side + p), side),
+                    @divTrunc(vol * shares[0], side),
+                    @divTrunc(vol * shares[1], side),
                 };
                 st.sounding = true;
                 st.syllable = 0;
@@ -127,10 +123,10 @@ const test_spec: Spec = .{ .hz = 4800, .level = 40 };
 
 // seconds of one cricket in blocks of 256 frames: the chirps it began, the frame each began
 fn sing(st: *State, seconds: u32, gain: u8, per_minute: u8, starts: ?[]u32) u32 {
-    var dry: [2 * 256]i32 = undefined;
+    var dry: [2 * block_frames]i32 = undefined;
     var chirps: u32 = 0;
     var frame: u32 = 0;
-    while (frame < seconds * rate) : (frame += 256) {
+    while (frame < seconds * rate) : (frame += block_frames) {
         const was = st.sounding;
         @memset(&dry, 0);
         st.add(test_spec, &dry, gain, 0, per_minute);
@@ -175,11 +171,11 @@ test "a cricket chorus is click free, its pace drifts" {
     const Meter = @import("meter.zig");
     var st: State = .init(7);
     var meter: Meter = .init(rate, 2);
-    var dry: [2 * 256]i32 = undefined;
-    var out: [2 * 256]i16 = undefined;
+    var dry: [2 * block_frames]i32 = undefined;
+    var out: [2 * block_frames]i16 = undefined;
     var periods: std.AutoHashMapUnmanaged(i16, void) = .empty;
     defer periods.deinit(std.testing.allocator);
-    for (0..30 * rate / 256) |_| {
+    for (0..30 * rate / block_frames) |_| {
         @memset(&dry, 0);
         st.add(test_spec, &dry, 255, 30, 100);
         for (&out, dry) |*o, d| o.* = @intCast(d);

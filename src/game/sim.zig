@@ -19,10 +19,12 @@ pub const text = @import("text.zig");
 pub const ui = @import("ui.zig");
 pub const weather = @import("weather.zig");
 pub const robots = @import("robots.zig");
+pub const sight = @import("sight.zig");
 pub const particles = @import("particles.zig");
 pub const Recorder = @import("Recorder.zig");
 pub const debug = @import("debug.zig");
 pub const flora = @import("flora.zig");
+pub const kit = @import("kit.zig");
 
 test {
     _ = art;
@@ -44,8 +46,10 @@ test {
     _ = voice;
     _ = weather;
     _ = robots;
+    _ = sight;
     _ = particles;
     _ = Recorder;
     _ = debug;
     _ = flora;
+    _ = kit;
 }

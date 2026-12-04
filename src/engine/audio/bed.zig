@@ -5,6 +5,7 @@
 // gain and pan glide to their targets.
 const std = @import("std");
 const synth = @import("synth");
+const Rng = @import("../util/rng.zig");
 
 pub const max = 13;
 const channels = 2;
@@ -35,7 +36,7 @@ pub const Spec = struct {
 };
 
 pub const State = struct {
-    rng: u32,
+    rng: Rng,
     // filter memory per side
     ic1: [channels]f32 = @splat(0),
     ic2: [channels]f32 = @splat(0),
@@ -47,14 +48,11 @@ pub const State = struct {
     pan: f32 = 0,
 
     pub fn init(seed: u32) State {
-        return .{ .rng = seed *% 0x9E3779B1 | 1 };
+        return .{ .rng = .init(seed) };
     }
 
     fn noise(st: *State) f32 {
-        st.rng ^= st.rng << 13;
-        st.rng ^= st.rng >> 17;
-        st.rng ^= st.rng << 5;
-        const v: i32 = @bitCast(st.rng);
+        const v: i32 = @bitCast(st.rng.next());
         return @as(f32, @floatFromInt(v)) / 2147483648.0;
     }
 

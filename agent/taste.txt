@@ -166,3 +166,20 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-04 mix (playing): "id like background sounds louder than currently so its not so
   much in the bg when playing. the whole bing and attack and foreground seems to overshadow
   the nice ambients"
+2026-12-04 tripod (review 2026-12-04-tripod): "stalker is nice but laser pierces through.. and
+  laser should be red but design is nice. sound can start a sequence when awake like in botw"
+2026-12-04 tension music (a loop built on the agent's offer, removed): "extremely goofy";
+  "tension sound sequences are okay but nothing like real beated music"
+2026-12-04 enemy sounds: "the enemy sounds are also too goofy in general"
+2026-12-04 wolf sounds round 1: "the new sounds are nice"; then: paws "way harder and
+  harsher as he weighs a lot", a shake on the leap, the leap more stamina, footfalls synced
+  to the foot frames, turns sounding real, hits varying in pitch and speed, a roar "like the
+  last hit"
+2026-12-04 wolf sounds round 2: "the werewolf roar sounds like fire it should be deeper and
+  more scary. that fire like sound is also overused ... more varience in sound. rest is nice"
+2026-12-04 enemy sounds direction a (page 2026-12-04-enemy-sound-a): "#3 sounds are all
+  really nice" (read as all three steps: direction a picked, the tripod's wake sequence too)
+2026-12-04 wolf roar round 4: "i still dont hear roars. is your tooling bad?" (it played;
+  the synth had no mouth: formants and breath added, round 5)
+2026-12-04 collie and banger sounds (page 2026-12-04-robot-sound-a): "the new sounds are
+  nice!" (every step right: whistle, nip, drive, blast, kick, death as built)

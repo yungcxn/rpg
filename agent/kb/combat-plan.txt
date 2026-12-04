@@ -1,0 +1,267 @@
+combat-plan: the combat overhaul concept (crew job combat-concept, sonnet, 2026-12-04; memory
+research, no web; numbers proposals; q's in ask.txt)
+
+Combat overhaul concept round: research, options, data, q list and lane plan. I wrote no file.
+Everything about other games comes from my memory, and I checked no sources. Everything about
+this repo comes from design.txt, hands-tree.txt, features.txt, open.txt, combat.zig and
+Player.zig at the working tree. I did not run the game.
+
+RESEARCH (memory, unverified; the why is what I trust, not the numbers)
+- dark souls (1-3): a moveset per weapon class on light and heavy keys, plus a rolling
+  attack, a running attack, a two-hand grip, and a backstep when you roll with no stick.
+  Why it works: the same few keys mean something new with each class, so a found weapon
+  is a new rhythm, not a new number. The weapon art (ds3) is one extra key per weapon, paid
+  from a bar.
+- elden ring: ashes of war are swappable arts on one key (about 100), paid from FP; jump
+  attacks and guard counters add verbs. Why: the art is a module you pick, so variance
+  does not need a new moveset. Not sure of the exact counts.
+- sekiro: one weapon, a posture bar, a hold guard whose first frames deflect, and arts
+  learned from found texts or skill points. Why: the tree is moves, not numbers, and the
+  deflect rewards timing over turtling. Close to our parry and poise.
+- hollow knight: one nail, but nail arts found from masters (dash slash, cyclone, great
+  slash, charged on a hold), a downward strike you can bounce off, and charms that change
+  rules. Why: few verbs, each found item rewrites how an old verb is used.
+- hades: six weapons, each with a few aspects. An aspect changes one rule of one move.
+  Attack, special and dash cancel into each other. Why: a small table of cancels gives a
+  huge combo feel; the weapon swap stays readable because the verbs are the same.
+- death's door: four or five melee weapons (light sword, daggers, hammer, greatsword,
+  umbrella) plus a few ranged tools, a short combo each, readable telegraphs on small
+  sprites. Why it matters here: it proves a top down game at small sprite size carries
+  weapon variety with silhouette and reach alone. Unsure of every number.
+- tunic: few weapons, stamina, lock-on, and combat items (firecracker, a magic dagger).
+  Why: tools in the left hand are a cheap way to widen combat; its lock-on is plain but
+  the dodge distance and cost make it work.
+- crosscode: elements as modes, melee plus thrown balls, a circuit tree where each node
+  changes a skill. Why: a tree of node-per-rule fits our hands-tree.txt promise (no bare
+  percent). I am least sure of this one.
+- a link to the past: one charge verb (hold for the spin), the sword beam, boots dash,
+  tools on a button. Why: simplicity; one input path is learned in a minute.
+
+Takeaways for us: (1) variety comes from a shared verb set with per-class numbers,
+silhouettes and a few class-only moves; (2) a branch must be an input the player chooses,
+not a hidden combo; (3) cancels carry the feel, so the cancel table is a design surface;
+(4) tree nodes that add a branch or rewrite a rule beat percents; (5) readability at 16x32
+needs a silhouette per class and a long smear overlay, not more body frames.
+
+Hard rules and current state that shape the options (checked in kb/design.txt):
+- no music, no gods, worship, idols or shrines in names or looks; no angels. Names of arts
+  must be plain words (cut, step, break), never a game's art names.
+- stamina only gates a start (any stamina above 0); the charge, roll and parry rules stay
+  as liked. Parry is timed, no guard (design.txt pad: sekiro's deflect).
+- a roll with no stick goes forward (Player.zig:388 direction falls back to facing).
+- there is no lock-on and no jump. Three facings and mirrors (agent pick). Hop exists for
+  ledges only (Player.zig:620).
+- tree plan: 5 branches, 34 nodes, 40 enhancers, Build as packed flags (hands-tree.txt).
+
+OPTIONS
+
+part 1, weapons and classes
+- a) widen by variants only: longsword, rapier, greataxe as deltas on today's three
+  classes, same motions, a new blade sprite. Art: a blade and one smear each. Code: 5 lines
+  a class. Feel: familiar, little variance. Readable: yes.
+- b) new classes with their own motions: spear (long reach, narrow, low sweep and a vault
+  thrust), twin daggers (quick 5-chain, short reach, two hits a move), maul (heavy, slow
+  armor, ground slam), chain (long sweeping arc, pull). Art: new body motions where the grip
+  differs (a spear is one hand forward, daggers two small blades) plus a smear set per
+  facing; the silhouette sells it. Code: a new Weapon row and a handful of Motion values.
+  Feel: real variance. Cost: the big one.
+- c) b plus Hades-style aspects: each class has 2 rule variants found as pickups (a
+  rapier is a saber aspect with a lunge and no heavy). Art: a blade only. Code: a variant
+  is a second class row built from the first with deltas (class() already does this).
+- Recommendation: b for two classes first (spear, twin daggers: the farthest apart from the
+  three we have), then maul and chain; c for variants once a class feels right (longsword,
+  rapier, greataxe as found pickups). The bag's left ring (hands-tree.txt q1) holds them.
+
+part 2, combo branching
+- a) a branch table per move: from a move, from tick T, a trigger goes to a move. Triggers:
+  light, heavy, light or heavy pressed late (a delayed press), direction plus press
+  (forward, back, side relative to the facing), after a roll, after a backstep, on hit.
+  Feel: readable, the player chooses. Art: each target move is its own motion, so cost
+  scales with branches; reuse motions across classes. Code: a [4]Branch array per Spec.
+- b) hades-style strings: the attack key runs a fixed chain, a second key (special) runs
+  another, cancels link them. Fewer inputs but less depth in each class. Code: cheap.
+- c) hit-confirm and rhythm: a branch opens only if the blade landed, or only inside a tight
+  window (a rhythm bonus). Adds skill ceiling; costs readability if hidden.
+- Recommendation: a, with the delayed press as the first extra trigger (the existing 10
+  tick buffer and chain_from already decide the window; a late press shows its own held
+  frame so it reads) and on-hit as a second layer for finishers and cancels only. Keep
+  chains of today (saber 4, sword 3, great 2) and add a 2-to-3 move branch tree per class,
+  not a full tree: 6 to 8 moves a class reachable by 2 to 3 inputs.
+
+part 3, weapon arts
+- a) souls: one art per class on its own key, paid from mana (mana fills from landed hits,
+  10 a robot hp, already built). The spell key stays the spell.
+- b) elden ring: an art slot you swap (found arts, any weapon). Max variance, big content
+  and balance work, and an art detaches from the class's silhouette.
+- c) hades special: a quick weaker second attack with a short cooldown, no bar.
+- Recommendation: a with the key shared: tap the spell key is the spell as today, hold is
+  the art (no new key or pad button; the pad keeps L2). One art per class at first; a tree
+  node (part 4) gives a second art or a variant. Examples (own, plain names): sword
+  gale (a spin of two sweeps), great quake (a slam with a shock line), saber flash (a short
+  dash that cuts through), spear vault (a leap thrust), daggers flurry (six quick hits),
+  maul crush (a slam that breaks poise), chain reel (pulls a small foe in).
+
+part 4, the tree's combat branches
+- a) the Blade branch as planned (6 nodes, shared by all classes). Cheap, thin.
+- b) a branch per class (skyrim). Rejected by the user in q6 (too wide for the window).
+- c) the Blade branch plus a class twig of two nodes per owned class, shown once the class
+  is found (the way Forms works): each class gets a branch move and an art change.
+- Recommendation: c. Node kinds: adds a branch move (Roll cut), changes a rule of one move
+  (a charge sooner), changes an art, or changes a movement rule (a second backstep).
+  Never a bare percent. Count: 7 classes x 2 = 14 more nodes (48 total).
+  Enhancers: the 40 planned buy about half, not three quarters; either raise to about 56
+  or let class twigs cost 1 and 2 (q below). The screen's 4 rows may need one more row.
+
+part 5, movement
+backstep (a roll key with no stick):
+- a) a short hop away, i-frames ticks 3 to 12, cost 15, faces the target. Familiar from
+  souls. Art: one strip, 5 frames x 3 facings (mirror), the body keeps facing.
+- b) keep roll-forward on no stick: no art, no feel change.
+- Recommendation: a; the roll with a stick is unchanged.
+sidestep:
+- a) only with a lock-on: a roll key plus a side stick is a short roll that keeps facing.
+- b) none, the roll covers it.
+- Recommendation: a once lock-on exists (reuse the roll strip at a lower speed).
+slide (run plus roll):
+- a) a long low slide: new strip, 6 frames x 3 facings, ends in a slide attack.
+- b) the same roll strip, 1.3x as long and 1.4x as fast, a longer vulnerable end, more
+  stamina: no art, reads as a sprint roll.
+- Recommendation: b now; a slide strip only if the user wants the look.
+plunge (attack during a ledge hop):
+- a) ledge only: attack in the air lands a drop strike with a ring; no new input.
+- b) a jump key: too big (no jump in the design).
+- Recommendation: a, late; check the hop length first (hop_ticks).
+guard walk:
+- a) none: parry stays pure (as built, kb/design.txt pad).
+- b) hold guard for every class: contradicts the deflect design.
+- c) class brace: a hold past the parry window gives a walking guard for great and maul
+  only (half damage, stamina drain, a guard break); other classes parry only.
+- Recommendation: c, since it adds class variance and keeps the parry. Art: one hold frame
+  per facing for each class (a weapon in front).
+strafing on lock-on:
+- a) soft assist now: an attack turns to the nearest target in a cone of about 50 degrees
+  (alttp style, features.txt rec b); no art.
+- b) hard lock (R3 or a key): a small reticle on the target, the body faces it, walking
+  sideways or backward plays the walk strip reversed (free), rolls and backsteps relative
+  to the target. Big creatures first.
+- Recommendation: a first (cheap, fixes missed swings), b in a later lane.
+launches and knockback:
+- a) knock distance per move and class, a wall slam stuns. No art.
+- b) launch small kinds: the foe pops 12 px for about 20 ticks (sprite lifted, shadow
+  stays), a rising move can follow; heavy kinds ignore it (a weight tier per creature).
+  Art: none for the foe (a y offset), a rising pose for the player (one strip).
+- c) player launches (banger blasts, plunge): the same code reversed.
+- Recommendation: a now, b for light robots and the grazer after the creature rows have a
+  weight field, c later.
+cancels:
+- a) keep the late cancel (cancel_from for roll and parry).
+- b) cancel taxes: an earlier cancel costs stamina.
+- c) hit confirm: a second, earlier cancel tick (cancel_hit) when the blade landed, to roll,
+  backstep or art. A hit rewards, a whiff stays punished.
+- Recommendation: c, with a only as the whiff fallback; it is a number per move.
+roll weight: by class (great, maul heavier: roll 10 percent longer, 5 more stamina), not by
+armor load: we have no armor.
+
+DATA (how the comptime tables grow)
+- Move: grows to about 36 universal slots, not per class names: light1..light4, heavy,
+  heavy2, heavy3, late_light, late_heavy, forward_heavy (lunge), rise (launcher), drop
+  (plunge), back_attack, side_attack, slide_attack, art, art_end, finisher_a, finisher_b,
+  plus today's roll_attack, sprint_attack, riposte, parry, bolt1, bolt2, nova, howl.
+  A class names which it uses (the used() check in combat.zig:183 already does this); the
+  archetype fills the rest. 7 classes x 36 x about 56 bytes is about 14 KB.
+- Spec gains: branch: [4]Branch, Branch = { on: Trigger, from: u16, to: Move, hit: bool,
+  perk: u6 }. Replaces chain, chain_heavy, spell later (keep them until the lanes land).
+  hits: u8 and gap: u8 (multi-hit, daggers), launch: u8 (0 none, else px of pop), knock:
+  f32 (push), hold: u8 (hit stop override, else derived from damage), shake: u8,
+  cancel_hit: u16, art_cost: f32 (mana), events: [3]Event.
+- Event = { tick: u16, kind: enum { sound, spark, dust, smear, shake } , id: u8 }: the
+  move's sounds, particles and smear are named by id in the table and fire on a tick
+  compare when the move runs, never per frame. Smear ids index per class overlay strips.
+- Class gains: guard: ?Guard (brace: walk factor, damage factor, stamina per hit), weight:
+  u8 (roll ticks and cost scale), dodge row set, art: Move, art_cost, silhouette id.
+- Dodge table (new): EnumArray(Dodge, Row) for roll, back, side, long roll, slide: ticks,
+  speed, i_from, i_to, stamina, facing: keep or turn. Player.begin() picks the row. The
+  Form owns its row set (the wolf's dash is a row), so forms stay data, no ifs.
+- Perks: Build is the packed u64 of owned nodes (hands-tree.txt). A branch with perk != 0
+  is skipped unless the bit is set; a rule change is a small list { perk, field, value }
+  applied once at the move's start. This replaces the [2]Class variants in hands-tree.txt,
+  which would explode with 14 more nodes. Checks at comptime: every branch target used by
+  the class, from inside the recover, a late press window not shorter than 4 ticks, every
+  move reachable, arts cost mana, a finisher bigger than the opener (kept).
+- What stays free per frame: phase() and the strip frame come from windup and active, so no
+  new field per frame. Hit feel (stop, shake, spark size) derives from damage and poise
+  unless the move overrides it. A new class costs blades and smears, not a table of frames.
+  A move whose Motion is already drawn costs no body art.
+
+Art cost per move in the 3d to pixel pipeline (estimates, not measured):
+- a new body motion: one pose set x 3 facings, about 5 frames, plus px cleanup; the grip
+  decides if a class can reuse it (spear and daggers cannot reuse the sword's).
+- a smear: one overlay, 3 to 4 frames of 32x32 or 48x48 per facing per class.
+- a variant weapon: a blade only. A branch move with an existing motion: only a smear.
+- at 16x32 only the silhouette and the smear read: give each class one unmistakable
+  shape (spear a long horizontal line, daggers two small flashes, maul a big head).
+
+Q LIST (the user decides; recommendation first)
+q1 first new classes: a) spear and twin daggers; b) maul and chain; c) all four. Rec a.
+q2 variants as found pickups (longsword, rapier, greataxe) on top: a) yes, after the
+   classes; b) no. Rec a.
+q3 branching: a) branch table with the delayed press and direction triggers; b) hades
+   strings; c) with hit-confirm only. Rec a, on-hit for finishers only.
+q4 arts: a) hold the spell key, mana, one per class; b) a swappable art slot; c) a second
+   attack key. Rec a.
+q5 a second art per class: a) via a tree node; b) never. Rec a.
+q6 roll with no stick: a) a backstep; b) roll forward as today. Rec a.
+q7 sprint roll or slide: a) a long roll with no new art; b) a slide strip. Rec a.
+q8 lock-on: a) soft assist now, hard lock later; b) hard lock now; c) none. Rec a.
+q9 guard: a) a brace for great and maul only; b) none; c) every class. Rec a.
+q10 launches: a) knock plus wall slam now, launch for small kinds later; b) launch now.
+    Rec a.
+q11 plunge: a) ledge only, late; b) a jump key; c) none. Rec a.
+q12 tree: a) class twigs on the Blade branch (14 nodes); b) the 6 node Blade only. Rec a,
+    with enhancers raised to about 56 or class nodes costing 1 and 2.
+q13 roll weight: a) by class; b) by armor load; c) none. Rec a.
+q14 cancels: a) hit-confirm cancel plus today's late cancel; b) today's only. Rec a.
+q15 forms: a) every form gets the same table fields (dodge rows, branches), its own
+    values, after its move set exists; b) forms stay as they are. Rec a, by lane order.
+q16 art budget: a) about 12 moves a new class, 5 new body motions at most; b) more.
+    Rec a, so a class ships in one lane.
+
+LANE PLAN (in order; this repo's rules: one agent lane per part, a worktree each, no
+stress runs, the gate after each)
+L0 spec v2 (alone first, small): Spec and Class fields, Branch, Dodge and Event types,
+   the comptime checks, tests; the three classes behave exactly as today (goldens equal).
+L1 branches and cancels (after L0): the branch triggers (late press, direction, hit),
+   cancel_hit, buffer rules, tests/explore.zig walks every branch; no art, placeholder
+   moves reuse today's frames.
+L2 movement a (parallel with L1 after L0): the Dodge rows, backstep, long roll, roll
+   weight, strip for the backstep (3 facings), soft lock assist, the walk reversed for
+   strafe once the hard lock lands. Touches Player.zig and Game.zig; L1 also touches
+   Player.zig begin() and attack_tick: expect a text merge, so merge L1 first.
+L3 hit feel and events (parallel with L1 and L2 after L0): the Event table fires sounds,
+   sparks, smears and shake per move, a per class hit feel table; sounds are plain chip
+   sounds (no music). Touches Game.zig, sounds.zig and sfx.zig, like the wolf lanes: order
+   after wolf-sound and tripod merge.
+L4 spear and L5 twin daggers (parallel with each other after L1; art lanes in blender, one
+   module per class): each: moves, motions, blades, smears, sounds, art, a page for the
+   user's look. Both add Weapon rows and strips, so sheet.txt cells conflict: assign bands
+   first with px free (open.txt noticed: reserved rects).
+L6 arts (after L4 and L5): the hold on the spell key, the art per class (three old classes
+   first, then spear and daggers), mana cost, its smear and sound.
+L7 tree combat nodes (needs the tree lane from hands-tree.txt, which is not built yet): the
+   Blade branch and the class twigs, Build flags and the move deltas, the tree screen row.
+L8 launches, knockback by class and plunge, guard brace (touches robots.zig; waits for the
+   code style pass on robots.zig and for the creatures' weight field).
+L9 maul and chain (after L6; like L4).
+L10 hard lock and forms: the lock with strafing, then each form (wolf, cyborg, vampire,
+   leopard) gets the new rows with its own values as its move set lands.
+Parallel summary: after L0, L1 and L2 and L3 and the blender art for L4 and L5 can run
+together; L4 and L5 are independent; L6 after both; L7 after the tree lane; L8 after the
+style pass.
+
+NOT CHECKED
+- no web research (memory only); no game or file run beyond reading; hop_ticks and the
+  facing count in art were not read; whether the tree window fits another row; the enhancer
+  count against the world's placements; the costs per art item are estimates; the user's
+  existing review pages and the asset sheet bands.
+- I did not read agent/kb/inspiration.txt, creatures.txt or morphs.txt, which may hold
+  facts about forms and weights this plan assumes.

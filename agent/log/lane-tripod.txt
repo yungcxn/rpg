@@ -1,0 +1,126 @@
+lane tripod (survey tripod, sight stalker): worktree
+/home/can/Documents/rpg/.claude/worktrees/agent-ae79fa532351b3e8f, base 5d537c3.
+Spec: agent/kb/enemy-concepts.txt 895-1183, kb/design.txt "sight stalker", "survey tripod
+details" (2026-12-04). Scratch ~/Documents/rpg-crew/tripod. Heavy steps under
+flock /tmp/rpg-heavy.lock. Never commit, no log id, tests/golden/frames untouched.
+The art subagent logs to agent/log/lane-tripod-art.txt (read it too on a resume).
+
+plan (decided in this lane, numbers from the spec):
+- sheet (px free 30 6 -> 73 3; 48 3 -> 48 7; 12 9 -> 81 33, 88 34): 48x48 cells (3x3 tiles,
+  ground 24,44). Band A rows 3-5 x 73-102: tripod_walk 73 3 (3), tripod_plant 82 3,
+  tripod_kick_down 85 3 (2), tripod_kick_up 91 3 (2), tripod_kick_right 97 3 (2).
+  Band B rows 6-8: tripod_topple 73 6 (2), tripod_death 79 6 (3), tripod_head_down 88 6
+  (3: idle, droop, hurt), tripod_fold 97 6, spare 100 6. Band C rows 7-9: tripod_head_up
+  48 7 (3), tripod_head_right 57 7 (3), spare 66-71.
+  Legs facing free (no head), head overlay per facing in the same cell (same feet: shadows
+  right), left mirrors right. The lens core is a game dot sprite (particles dot / plus) in
+  the state's color (sand calm, orange count, snow roll only, navy cool): no lens frames.
+- beam cells: 1 px chunks 16 px long, one tile each (src/game/chunk.zig, one definition for
+  px beam and the game), per color 2 rows: flat rise 0..16, steep run 0..16 (17 cells
+  each); rows 34-35 orange, 36-37 sand, 38-39 snow, 40-41 ink, x 82-98. Looks = stacked
+  1 px sprites (snow: orange, snow, orange + ink).
+- names: World.cover (true = blocks sight), src/game/sight.zig (cast, clear, enters, seek),
+  robots: the tripod's seek is the shared chase state.
+
+state (updated in place after every step):
+- step 0 reading docs and code: done
+- step 1 art subagent (blender tripod.py looks a and b, judge, rasterize): running, its log
+  agent/log/lane-tripod-art.txt
+- step 2-5 (sight.zig, World.cover, robots tripod, chunk/px beam/art.tripod): written,
+  compiled; px beam wrote the chunk cells at 82,34
+- step 6 sounds.zig (14 tripod Sfx at the END of the enum, recipes at the file end),
+  src/game/tripod.zig (drawn, beam_sprites, marker, lights, sound, stepped), scene.zig
+  hooks (robot_eye, robot_top, robot_sprite, sprites, markers, lights), Game.zig (track,
+  tripod sounds, tripod_tick: dust, steam, burst hitscan, death ring): written, compiled
+  (two shadow errors fixed: Game lift -> height, world water -> pond)
+- step 7 tests/explore.zig: tripod row 42982 states, RobotKey count and lost, robotSees,
+  nights (quiet an input for beam kinds), checkBeamStep invariants, reachable and longest
+  know the beam: done, green. Two fixes it found: death keeps no count (drop_count at
+  down), the kick clears lost (robots.zig count prong)
+- expected red until the art lands: art "shows art on every frame" (tripod cells empty),
+  grades ratchet (tripod strips new: bless after the art)
+- step 8 robots.zig tripod tests (cycle plant 8 count 150 burst 6 cool 90; unseen snow
+  and grace; kick pauses the count; break/death drop it, one beam at a time; quiet fold
+  and wake): done, green
+- step 9 placement: 48,45 sat 7 tiles from the cliff listen spot (42,47; the tripod spotted
+  and shot the player in cliff_noon, NoLoudness) and its steps played map wide (roll,
+  daynight, ambience goldens); moved home to 51,52 (south meadow, west face of plateau 2),
+  sfx.gain_of (full to 96 px, squared fall, gone at 288) for the tripod's sounds in
+  Game.machines: all goldens green, no bless
+- step 10 sight.zig brute force twin (closed squares, exact fractions, 4096 pairs incl.
+  corner passes): done, green
+- step 11 debug.zig beam_kind (ray lime/red + blocking tile, beam end, rated tiles, goal,
+  lead plus, count label) and green low-solid rims; kb/debug-view.txt line: done, green
+- step 12 tests/scenarios/stalker.txt (burst at 181 takes 3 half hearts, the next at 435
+  dodged by a roll at 429), root.zig test, tests/golden/stalker.txt EMPTY: bless after the
+  art lands (zig build test -Dbless also blesses grades: only after the art look)
+- step 13 sounds loudness: spot, tick, cock, stab louder, death softer (sounds.zig vols);
+  sfx.zig test "the tripod's sounds sit where they should beside the robot sounds": green
+- step 14 Game.zig test "a tripod's burst hurts the player on its line once; a machine on
+  the line takes it" (lone_tripod helper): green
+- step 15 art merged (art agent done: look b on the sheet, judge picked b both orders,
+  grades walk 100 kick_down 96 death 96 rest 100; kick_left own shot at 66 7): tripod.zig
+  lens_px per facing and head frame from its marks, lens_behind for the beam facing up,
+  head hubs (walk_hub, kick_hub, seat()), art.tripod.kick left = 66 7, robot_eye height 33;
+  zig build test -Dbless: grades.txt +13 lines, stalker.txt golden written; the bless also
+  rewrote sound lines of 8 untouched goldens (within the check's tolerance): reverted with
+  git checkout of those 8 files; zig build test green
+- step 16 game shots (ctl --headless, scripts ~/Documents/rpg-crew/tripod/shots_{noon,dusk,
+  night}.txt, frames every 3 ticks; strips via zig build px -- shots, crops noon/dusk 88 30
+  208x112, night 60 0 260x150) into ~/Documents/rpg-review/2026-12-04-tripod/strips;
+  critic rounds (crew sealed, ~/Documents/rpg-crew/tripod/critic-1, critic-2): fixed the
+  snow beam (3 px snow, was orange-snow-orange read pink), the beam past the player now
+  lands where the ray meets the ground (was a kink), the blink jolts the head 1 px; debug
+  label count n of 150 (font has no slash)
+- step 17 page ~/Documents/rpg-review/2026-12-04-tripod/index.html (4 steps: look per
+  facing (b strips), noon, dusk, night), headless firefox shots of steps 1, 2, 4 checked
+  (profile ~/Documents/rpg-crew/tripod/ff-profile, shots page-shots/); kb/creatures.txt
+  "survey tripod in game" entry
+- step 18 gate --gpu (output ~/Documents/rpg-crew/tripod/gate.txt): every step ok but the
+  two capture checks: golden debug_view (572 px: the bots counter 11 of 11 and the new
+  green rims on low solid tiles, rocks and bushes) and replay 28 of 28 (assets changed
+  since the capture); recapture after the merge (ctl --headless --arg --capture
+  @tests/live/golden.txt), tests/golden/frames untouched
+- step 19 (main session 2026-12-04 b, the user's verdict: look nice, the laser pierced the
+  player, should be red): the aiming beam ends on the player's chest (tripod.beam_sprites);
+  the burst's first body stops it: Game.tripod_hit sets r.beam to the hit point, spent, and
+  Robots.beam_line ends there; a miss flies on; chunk colors red wine snow ink (px beam
+  rebaked): dashes and solid 1 px red, the snow phase 3 px red red wine, the burst white;
+  lens, marker and lens glow red. A tension music loop was built and removed on the user's
+  call (no music rule). stalker golden unchanged; tests/listen/tripod_hunt.txt added; gate
+  green but the same two capture checks; page ~/Documents/rpg-review/2026-12-04-tripod2
+  (shots ~/Documents/rpg-crew/tripod2)
+- step 20: listen scenes tests/listen/tripod_wake.txt and grazer_fight.txt (for the enemy
+  sound direction page; direction a lives in a scratch copy, not in this tree)
+- step 21 (the user picked enemy direction a): the recipes from the scratch tree in
+  sounds.zig (relay, rest, ting, spool helpers; robot_beep, robot_whine, robot_lunge,
+  tripod_spot, tripod_tick, whine_hum and tripod_whine, tripod_lost, tripod_cool, the new
+  tripod_wake), tripod.zig .wake plays tripod_wake, sfx.zig pin wake 2 lu over robot_whine,
+  the long list holds tripod_wake, robot_beep's pitch notes dropped (no notes now); the old
+  pulse whine and tick_tock removed; gate: tests green, golden images same, captures stale
+  (assets, known)
+state: waits on the user's look (round 2 page); merge after wolf-sound
+
+noticed:
+- zig build test -Dbless rewrites the sound line of goldens whose check passed (tolerance):
+  ambience chains collision daynight night poise talk tour drifted 0.1-0.7 dB; a bless for
+  one new scenario churns them all (tests/runner.zig check vs golden write)
+- agent/art/banger/sheet.txt:1 (and every sheet.txt with # header lines): linecap flags
+  them as markdown when named; the gate seems not to scan agent/art (art agent)
+- src/game/Game.zig machines (heard block): robot sounds of every other kind play at full
+  gain anywhere on the map (no distance fall); the tripod uses sfx.gain_of, marked
+  shortcut there; a debt.txt line for the main session (one fall for every kind = changes
+  the crab, collie, grazer and banger mix, the user's pick)
+- src/game/Game.zig hit_robot and the blast: particles at middle + robot_feet_dy (8) for
+  every kind; the tripod's body middle sits 19 px over its feet, so its bits land ~11 px
+  above the ground (the tripod's own effects use tripod feet instead)
+- tests/explore.zig: the banger's quiet (night, holds fire) is never explored; the walk
+  keeps r.quiet false for non-beam kinds
+
+refused:
+- 2026-12-04: a python heredoc edit followed by zig fmt ("too complex to verify it stays
+  inside the worktree"); redone with the Edit tool and plain commands
+- 2026-12-04: sed + a cat heredoc append + zig fmt in one call, the same refusal; redone
+  with the Edit tool
+- 2026-12-04: a cat heredoc append to world.zig + zig build test | grep in one call, the
+  same refusal; split into an Edit and a plain build

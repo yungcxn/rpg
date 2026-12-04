@@ -1,75 +1,50 @@
 open: the agent's backlog, top first; the agent works it top down (playbooks/next.txt).
 One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. Debt: debt.txt.
 
-in flight (agent use: the amount the user states at session start, else cost efficient
-only; code-dev skill 2026-12-04, replaces "parallelize as much as possible"): merge each
-lane on the user's yes (playbooks/lanes.txt step 5), then remove its worktree.
-- merged today: ui-build, artsetup, wind, cyborg3, pad (log 2026-12-03-24..27, 29), debug,
-  crab, creatures-a, font2, voice, player-art, creatures-b, house (log 30, 31),
-  cyborg-dawn, crabsound, vampire round 3 (log 33); the crab sounds: the user picked
-  new on all four steps (taste.txt); mobs round 2 decided (kb/design.txt 2026-12-04)
-- lanes from a6ff87c: flora, house, collie, banger merged (log 35-37). Ground
-  rejected (the user: "the other road review looks fucked"; not merged, worktree
-  agent-a57e.. kept for parts): the judge picked it in both orders, calibration running
-  (lane judge-cal, rule 8, kb/art-grading.txt v5). Lanes from dec7f4e working: flora2
-  (big flowers at sunflower size), house3 (night windows, a in game, the barn), ground2
-  (the user's path wider, their hatch in clusters; kb/design.txt m6 ground round 2).
-  The user 2026-12-03: finish what runs, start no new work.
-- stop point (the user 2026-12-04: "dont start new jobs. finish what youre currently on.
-  when all is done stop for now"): flora2 merge finished (log 2026-12-04-3);
-  the tripod and wolf-sound lanes to their reports
-  and pages; then stop. Next session: their pages to the user, merge on a yes, then the
-  queue in the line below (death screen, wolf-change, hands), and beside it (docs only)
-  the m2 concept round for cyborg, vampire and leopard specialties, then their sheet
-  cells and move sets, cyborg first (the user asked where they stand, 2026-12-04).
-  The sheet cells render from the picked models the user liked in the reviews: cyborg.py
-  defaults are the pick (dawn, touch a); vampire.py defaults to VAMPIRE=a but the pick is
-  h (small, the player's hair, red collar inside): set the default to h first (noticed).
-  Mix (the user 2026-12-04, taste.txt): ambience beds and calls louder against the
-  foreground (ui blips, attacks, hits overshadow them): measure today's bus levels (zig
-  build listen, loud), then lift the ambience or lower ui and combat, a listen page
-  before | after; after lane wolf-sound merges (it adds foreground sounds).
-- session 2026-12-04 (HEAD ec6bcaa): /tmp scratch is gone (reboot); one background agent
-  per lane resumed from its lane log, each writes its lane log after every step (the
-  user: "keep worklog syncd always so session abrupt is not destructive"). A cut session:
-  read the three lane logs below, they hold the exact state; then resume the same way.
-  Scratch in ~/Documents/rpg-crew. flora2 merged 2026-12-04 on the user's yes ("all
-  proposed flowers are nice"): the spawn cluster moved a row south (40,34 41,35 40,36) off
-  the wide road; goldens reblessed; gate --gpu green (log 2026-12-04-3); worktree removed,
-  patch in ~/Documents/rpg-lane-archive.
-  house3 and ground2 merged
-  2026-12-04 on the user's yes (taste.txt): debug_view.png tile conflict settled by the
-  rebless; the barn (62..69 x 10..19) and the road arm met at 69,18: the arm stays 3
-  wide (70..72) to row 19, 4 wide from row 20 (world.zig way calls); goldens reblessed;
-  gate --gpu green (log 2026-12-04-2). Open from house3: a lamp at the barn door, warmer
-  light pools (they read green; ask.txt). Worktrees removed, patches in
-  ~/Documents/rpg-lane-archive.
-  Started 2026-12-04 from 5d537c3 (worktree isolation, paths in git worktree list):
-  tripod (the survey tripod, sight module; lane log agent/log/lane-tripod.txt in its
-  worktree) and wolf-sound (kit A, steps by strip data, wolf sounds; lane-wolf-sound.txt).
-  Next after wolf-sound (same files): death screen still air, wolf-change; then hands.
-- resume here (session end 2026-12-03, HEAD 6c9f70a): three lanes from dec7f4e, each told
-  to finish or halt with its exact state in its own agent/log/lane-<name>.txt:
-  flora2 .claude/worktrees/agent-a0ba871a7115b59ef (big flowers at sunflower size),
-  house3 .claude/worktrees/agent-ae69b1bfb752c5a19 (night windows, cottage a, the barn),
-  ground2 .claude/worktrees/agent-af5024fe6d04a8cc9 (the user's path wider, hatch
-  clusters). All three halted at clean points, none gated, none committed:
-  flora2: 8 species built and placed (rows 58-59 x 20-43); left: gate, judge run2, page
-  shot. house3: night windows (b, c, a) and a in game at door 33,16 built; left: gate,
-  the barn (planned 89,55 8x10), the page, the judge; a closes the way north between b
-  and plateau_4. ground2: road tiles (row 33 x 64-81) and hatch clusters built, the road
-  now runs into the west and north forest (beyond the brief: ask the user); left: delete
-  world.zig's "tmp dump" test, zig build test was red (scenario text goldens, rebless
-  after a look), shots, page, judge, gate. Each lane log holds the exact commands; /tmp
-  scratch (/tmp/g2, /tmp/lane-house3) may be gone after a reboot: redo base shots from
-  the HEAD. Next session: a fresh agent in each worktree (EnterWorktree path) from its
-  lane log; then pages, the user's yes, merge (zig build lane -- merge <worktree>,
-  capture, gate --gpu). Merge order: flora2 and house3 first, ground2 last (it moves
-  lamps, sign, vending, grazers; house3 moved b's tree, mushrooms, pots).
-  Merged, kept as parts only: ground round 1 agent-a57e.. (rejected); merged and archived
-  in ~/Documents/rpg-lane-archive: agent-a635.. collie, agent-aaa1.. banger, agent-acf9..
-  house2 (worktrees removed 2026-12-04, patches checked complete);
-  kept on the user's call: agent-a117.. ramps, agent-ab01.. palette
+in flight (sub sessions by the crew tool, the main session orchestrates: code-dev skill,
+playbooks/next.txt crew; writing jobs in worktrees per playbooks/lanes.txt)
+- next, top first (2026-12-04 after the merges):
+  1. style pass round 2, unblocked now (the lanes held these files): kb/style-audit.txt
+     sections game, scene, robots, player, tools in their patch orders, crew writing jobs
+     in worktrees (auto mode), the main session reviews and runs --gpu; hack.zig deleted on
+     the user's yes
+  2. the mix pass (the user: ambience louder against the foreground; the wolf's heavier
+     paws and the roar now in): measure the buses, a listen page before | after
+  3. reference sounds tooling (below), then mother sheets
+  4. the queue: death screen still air, wolf-change, hands; forms and combat wait on
+     ask.txt
+- reference sounds (the user 2026-12-04): real recordings and game sounds of the games we
+  draw from, ready in the tooling (download or api), gitignored like agent/reference
+  sprites; reproducible on a fresh clone: a committed fetch script plus a manifest (url,
+  license, sha256), never the files. Propose sources with size and license first (the
+  rule); same rule for every gitignored tool input (check agent/reference/fetch.py does
+  it).
+- noticed by the style pass 2026-12-04: src/engine/util/hack.zig unused now (has_func had
+  one caller, gone): delete on the user's yes; R.Frame_pixels (main.zig:62, 91, 108, 161)
+  wants FramePixels; finding 18's &base into Queue, SwapChain, Resources init not done;
+  Audio.zig chunk_frames beside Mixer.block_frames (finding 7) and its short run locals;
+  particles.zig Spec carries niche comptime fields (no runtime cost); crew eng-3 wrote
+  scratch to /tmp (deleted; crew's frame now forbids it).
+- set point: code style pass (the user 2026-12-04, early so no debt piles up; code-dev skill
+  Design and Style, agent/README.txt zig rules): audit the code base for names and spacing,
+  file structs, huge files split into x.zig plus x/ (Game 2588 lines, px 2575, scene 2461,
+  robots 1490, world 1466, ambience 1282, Player 1179, art 1084, sounds 1021), structs with
+  niche fields riding on every entry (robots.zig Robots: per kind fields such as count,
+  lost, beam, goal, step, spent, cone, scatter for the tripod, banger, collie), helper
+  swarms around one responsibility. Iterative, parallel in crew sub sessions (a brief and a
+  file each, no shared context, never full agents): one file or area per job, each proposes
+  its split and renames as a patch plus a note; the main session reviews, the user decides
+  big splits (an architecture call), the gate stays green after each; first after the
+  merges of wolf-sound and tripod
+- enemy sounds "too goofy in general" (the user 2026-12-04, taste.txt): stop tuning enemy
+  sounds one by one; the cause seen: alerts are pulse wave pitch sweeps and two tone beeps
+  (robot_whine 300 to 1500 hz, tripod_spot 520 to 1900, robot_beep 1400 then 2100); the
+  crab's metal clinks the liked base. Next: direction q (ask.txt), one enemy redone as the
+  calibration page, the user's verdict, then every kind (robot, grazer, collie, banger,
+  crab, tripod) and a rule in kb/sfx-design.txt
+- mother 1 and 2 as graphics inspiration (the user 2026-12-04, kb/inspiration.txt): add
+  their sheets to agent/reference (by hand: the site refuses scripts), read them in the
+  next art plan
 - generic game features (the user 2026-12-04: "many generic game features are missing"):
   step 1 done (critic, code scan, kb/features.txt: 17 present, 18 partial, 26 missing,
   evidence spot checked). Step 2 now, the user's picks (kb/design.txt 2026-12-04): no
@@ -102,6 +77,30 @@ lane on the user's yes (playbooks/lanes.txt step 5), then remove its worktree.
 - noticed at the merge 2026-12-04: the wide sand road at night reads a loud brick red, the
   brightest mass on screen (shots ~/Documents/rpg-crew/merge-0412); the sunflowers' night
   glow looks weaker in golden night_lantern after the merge than before: find why
+- noticed by lane wolf-sound 2026-12-04: a light attack held into the charge has its
+  blade out for one tick and can hit (Player.zig:272); step dust from foot a always kicks
+  at x-2 whatever the facing (Game.zig:475); README's 36 s sfx comptime note is stale (the
+  render takes 38 ms now); game processes started by ctl under flock inherit the lock's
+  fd and held /tmp/rpg-heavy.lock ~7 min after their runs (close the fd before exec in
+  ctl.zig, or flock -o); claws on robots still play the sword's guard clink
+- noticed 2026-12-04 c: the post hook names a compound Bash call by its first word (debt
+  "slow zig fmt 33.7s" was zig fmt; zig test hook.zig; log 2026-12-04-14, line removed):
+  time only single commands, or name the slowest part
+- noticed 2026-12-04 c: nine old review servers still listen (127.0.0.1:47321-47329, past
+  sessions' pages): stop the ones whose answers are in (playbooks/review.txt step 3);
+  the crab's alert, jab and windup still play the grazer's robot_* (fine in direction a,
+  but not its own); the grazer and the crab play full at any distance (Game.machines
+  shortcut, a q once the user wants one fall for every kind)
+- noticed 2026-12-04 b: i offered music against kb/design.txt's hard rule (not checked
+  first): the q playbook (playbooks/next.txt) should grep kb/design.txt before options
+- noticed 2026-12-04 b: the tripod woken at night clip peaks at 0 dbfs in today's tree too
+  (tests/listen/tripod_wake.txt in the tripod worktree, its burst and the hurt together):
+  check the burst's headroom
+- noticed by lane tripod 2026-12-04: hit sparks land ~11 px above the ground on the
+  tripod (Game.zig uses robot_feet_dy for every kind); the explorer never tests the banger
+  at night; zig build test -Dbless rewrites the sound line of 8 passing goldens (0.1-0.7
+  db drift: bless only the failing ones, a bless filter); linecap flags the # header lines
+  of agent/art sheet.txt files when they are passed by name
 - px free knows no reserved blank frames (claws recover, pounce wind up, plateau stamp
   rects): four lanes hit them, the art test caught each; teach px free the reserved
   rects (art.zig strips and stamps) so bands are right before a lane starts
@@ -176,6 +175,20 @@ milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user
   creative here with more mobs": round 2 decided:
   buzzard, baler, condenser, shrike, stag join; buzzard and stag looks first (kb/design.txt
   2026-12-04, specs kb/enemy-concepts.txt)
+- combat overhaul (the user 2026-12-04: "a generic combat with more weapon and combo
+  variance and trees and movements"; kb/design.txt combat, kb/hands-tree.txt): one concept
+  round (research soulslikes and zeldalikes, a critic, q's in ask.txt), then a lane per part.
+  Parts: weapons, more per class and new classes, each its own comptime move table and
+  frames (sword: rusty, longsword, rapier; great: greataxe, hammer; new: spear with reach and
+  sweeps, twin daggers in quick chains, a whip or chain; ranged as a special item);
+  combos that branch (a delayed press, a heavy ender, directional and running enders, roll
+  and backstep attacks, finishers with their own hit stop, sound and roar), a weapon art
+  per class; the skill tree's combat branches paid with found enhancers, every node a new
+  move or a changed rule, never a bare percent (hands-tree.txt); movement: a backstep when
+  standing, a sidestep, roll weight by load, a sprint slide, a plunge off ledges, a guard
+  walk, strafing on the lock on, knockback and launches, cancels into a roll; every form on
+  the same rules with its own table. Love in the detail: every move its frames, smear,
+  particles, sounds and hit feel
 - m1 combat polish (rules built, the user: souls-right, keep; kb/design.txt combat
   2026-11-29): own frames merged (lane player-art): heavy2 a wide flat sweep (sword,
   greatsword), the saber's stab a fencer's lunge (light4, heavy2), the run strip (6 frames

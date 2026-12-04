@@ -6,9 +6,11 @@
 // silent. a grain is xorshift noise through its own q15 state variable band pass.
 const std = @import("std");
 const synth = @import("synth");
+const Rng = @import("../util/rng.zig");
 
 const rate = synth.rate;
-const side = 127;
+const pan_split = @import("pan.zig");
+const side = pan_split.side;
 pub const grains = 6;
 // a grain rises over `attack` samples, then falls to 0 at its end (against clicks)
 const attack = 32;
@@ -33,7 +35,7 @@ pub const Spec = struct {
 };
 
 pub const State = struct {
-    rng: u32,
+    rng: Rng,
     // the start rate now, in drive units times 256 (eases down toward the drive)
     pace: u16 = 0,
     left: [grains]u16 = @splat(0),
@@ -48,14 +50,7 @@ pub const State = struct {
     gain: [grains][2]u16 = @splat(.{ 0, 0 }),
 
     pub fn init(seed: u32) State {
-        return .{ .rng = seed *% 0x9E3779B1 | 1 };
-    }
-
-    fn rand(st: *State) u32 {
-        st.rng ^= st.rng << 13;
-        st.rng ^= st.rng >> 17;
-        st.rng ^= st.rng << 5;
-        return st.rng;
+        return .{ .rng = .init(seed) };
     }
 
     // adds the rustle to `dry` (left, right pairs) at `gain`, centered at `pan`, starting
@@ -75,7 +70,7 @@ pub const State = struct {
         const per_s = @as(u64, st.pace) * spec.most;
         const chance: u32 = @intCast((per_s << 32) / (255 * 256 * @as(u64, rate)));
         for (0..frames) |k| {
-            if (gain > 0 and st.rand() < chance) st.start(spec, gain, pan);
+            if (gain > 0 and st.rng.next() < chance) st.start(spec, gain, pan);
             for (0..grains) |g| if (st.left[g] > 0) {
                 const v = st.sample(g);
                 dry[2 * k] += v * st.gain[g][0] >> 16;
@@ -88,7 +83,7 @@ pub const State = struct {
         const g = for (st.left, 0..) |l, i| {
             if (l == 0) break i;
         } else return;
-        const r = st.rand();
+        const r = st.rng.next();
         const short = @as(u32, spec.short_ms) * rate / 1000;
         const long = @as(u32, spec.long_ms) * rate / 1000;
         const len = short + r % (long - short + 1);
@@ -106,16 +101,18 @@ pub const State = struct {
         const loud: u32 = r >> 16 & 255;
         const vol = @as(u32, spec.level) * gain / 255 * (32 + (loud * loud >> 8) * 223 / 255);
         const side_off: i32 = @intCast((r >> 24 & 255) * 2 * spread / 255);
-        const p = std.math.clamp(@as(i32, pan) + side_off - spread, -side, side);
+        const spread_pan = std.math.clamp(@as(i32, pan) + side_off - spread, -side, side);
+        const shares = pan_split.sides(@intCast(spread_pan));
         st.gain[g] = .{
-            @intCast(vol * @as(u32, @intCast(@min(side, side - p))) / side),
-            @intCast(vol * @as(u32, @intCast(@min(side, side + p))) / side),
+            @intCast(vol * @as(u32, @intCast(shares[0])) / side),
+            @intCast(vol * @as(u32, @intCast(shares[1])) / side),
         };
     }
 
     // the next sample of grain `g`: its noise through its band pass, under its envelope
     fn sample(st: *State, g: usize) i32 {
-        const noise: i32 = @as(i32, @intCast(st.rand() >> (31 - noise_bits))) - (1 << noise_bits);
+        const drawn: u32 = st.rng.next();
+        const noise: i32 = @as(i32, @intCast(drawn >> (31 - noise_bits))) - (1 << noise_bits);
         const f: i32 = st.tune[g];
         st.low[g] += f * st.band[g] >> 15;
         const high = noise - st.low[g] - (damp * st.band[g] >> 15);

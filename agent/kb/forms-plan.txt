@@ -1,0 +1,253 @@
+forms-plan: cyborg, vampire, leopard specialties (crew job forms-concept, sonnet, 2026-12-04;
+frame and code costs estimates; q's in ask.txt)
+
+Concept round: specialties for cyborg, vampire and leopard. All frame and code costs are
+estimates and are not tuned.
+
+Read in full: kb/morphs.txt, kb/design.txt, taste.txt, kb/morph-detail.txt, the Move, Motion and
+Spec types and the claws table in combat.zig, and the Form struct in Player.zig. I only grepped
+kb/creatures.txt and kb/enemy-concepts.txt, so the enemy facts below come from what I read there
+(grazer, crab, bull, pike, collie, banger, tripod, stag). I did not read the Player mode code
+(roll, dash and attack states) line by line, so the "code cost" lines for modes are estimates to
+confirm.
+
+Base facts used:
+- Form data today holds weapon class, speeds, dash, dash_cost, drain, can_parry and digs. A dash
+is the roll with a different speed and cost.
+- Moves are a comptime Spec table with Motion tags (swing, thrust, claw, pounce ...).
+- Poise: a grazer breaks on the second light hit, a heavy breaks any bar, and a crab takes double
+from behind.
+- The tripod's burst hits the first body on the line, so machines block it. Area attacks hurt
+machines too.
+- Art: 32x48 cells, 3 facings (left mirrors), about 4 frames for a move strip and 2 to 3 for a
+dash.
+
+== CYBORG: precision, rhythm, parry ==
+
+Movement options:
+c-m1 Thruster dash (the draft, extended). It is a 8-way burst with brief invulnerability (ticks 3
+to 10 of about 20). Contact rams a robot for 1 hp and 1 poise. A second press inside 12 ticks
+fires a second burst, which can be steered 45 degrees, at a higher cost.
+  Player: dash chain of 2 with a rammer's hit mask. A grazer stands still while you ram it, and
+the ram is a free poise chip. Against the collie's nip dart you dash through it and ram it in the
+recovery. It dodges the bull's deck sweep by going around the sweep. The ram on a banger is a bad
+idea (area attack), so the player must read the vent.
+  Art: 3 dash frames x 3 facings (about 9) and a thruster jet overlay (3 frames). The existing
+roll tuck is not reused.
+  Code: Form.dash_kind enum (new), a contact check in the dash mode like the wolf's pounce hit
+mask, a second-press window. m.
+c-m2 Hover run. Holding run past 20 ticks lifts the boots, so the cyborg skims shallow water and
+low ledges without the splash or the hop. The stride is faster but the turn is wide (a turning
+radius).
+  Player: crosses the pond's shallows over the pike's ambush zone, quiet steps. Lets you flank
+the crab. The turn lag makes the bull's charge harder to dodge.
+  Art: a run strip variant, 4 frames x 3 (12). Code: a turn limit in run mode, a surface skip. m.
+Weak as a fight tool.
+c-m3 Rail step. A blink of 3 tiles to a marked point (a lens flash shows it), no passing through
+bodies.
+  Player: breaks the tripod's line of sight at once, which restarts its count. Art 2 frames x 3
+plus a lens flash overlay. Code: a position cast with a wall test, no invulnerability (a
+collision-free move). m. It is too close to the vampire's mist step, so it blurs the forms.
+Recommend c-m1. Its ram is a unique "dash is also an attack", it differs from the wolf's long
+dash, and it costs the least. Take c-m2's skim as a free perk (water and ledges) later.
+
+Attack options:
+c-a1 Beam sword chain. light 1, light 2, light 3 at wind up 4 4 8, damage 1 1 2, reach 26, motion
+swing and thrust (the saber class has the 4 chain and the fencing stab already). The third light
+is armored (Spec.armor), as drafted. The riposte follows a parry (can_parry true: the only form
+that parries besides the human).
+  Player: precise and fast. A grazer breaks on hit 2, a crab needs a back hit or the heavy, the
+collie's nip is the parry's best answer. Its short windup makes it the trade form.
+  Art: about 10 new body frames x 3 facings, plus the beam smear overlays the human saber already
+has (so only a retint of the beam color and a different hand). Code: a new class entry reusing
+the saber's archetype (deltas only), no new Motion. s.
+c-a2 Arm cannon, short. The spell key fires a bolt that passes through robots (Bolts flag), reach
+about 72 px (the shot is drawn longer than its hitbox), costs gauge.
+  Player: hits a line of grazers; punches through the herd; cannot pierce the crab's tucked shell
+(0 damage), and it is blocked by the tripod's own body trick if you stand behind a machine. Gives
+the player a way to chip the banger from out of its blast ring. Art: 3 frames x 3 plus a bolt (2
+frames). Code: new Bolts flag in the shot table, a cost field. m.
+c-a3 Overdrive punch. A charged heavy, 3 to 4 damage, a poise break, armored winding, 30 tick
+charge.
+  Player: the answer to a tucked crab (a break through the guard) and the bull. Slow, can be read
+by the tripod and the banger. Art: 5 frames x 3 plus a shock ring. Code: a charged table row. s.
+Recommend c-a1 as the base, c-a2 on the spell key (as drafted) and c-a3 as the charged heavy. It
+is the draft, cut to what already fits the saber class.
+
+Resource: heat. The gauge is spent by actions, not by time: the thruster costs 12%, the cannon
+15%, the overdrive punch 20%, and standing still in form drains almost nothing (0.2 a tick vs the
+wolf's 1). It vents back 1/3 a tick while you walk and not use the arm. Empty means the arm
+overheats: the cyborg stays in form but the arm moves are locked for 3 s (a hiss, steam), not a
+forced change.
+  Why: the wolf is a timer, the cyborg is a budget you spend per decision.
+Sound signature: relay clacks and servo whine in a register an octave off the robots, a piston
+chunk on every jab, no metal ring spam.
+Particle signature: steam vents off the arm and thin exhaust puffs behind the dash, a few sand
+flecks of plate, no sparks as the main thing (embers and crackle are what the user hears too
+often).
+
+== VAMPIRE: evasion, drain, the stalker ==
+
+Movement options:
+v-m1 Mist step (the draft). A dash of 20 stamina, invulnerable all the way, the body hidden in
+mist, passes through robots (a guess in morphs.txt; test it).
+  Player: dodges anything, including the tripod's burst, the bull's charge and the banger's blast
+ring. But the passes carry no hit, so it never attacks. The collie herd cannot corner it.
+  Art: a mist cloud strip (4 frames x 3), the new mist particle kind. Code: a dash kind with a
+ghost flag (a pass-through mask), a hidden draw flag. m.
+v-m2 Shadow step. A short blink that ends behind the nearest robot within about 64 px (or 48 px
+forward if none).
+  Player: the crab takes double from behind, so the blink is a one button flank. The stag's
+antlers cannot hit what is behind it. Against the tripod it breaks sight. Dangerous in a herd:
+you land among the members. Art: 2 frames x 3 plus a vanish and a reform (a mist puff, reused
+from v-m1). Code: a target pick (nearest robot in the faced half), a behind-the-body spot with a
+wall test. m.
+v-m3 Coat glide. A held run builds a slide that keeps its speed for 20 ticks after release, over
+water too, silent.
+  Player: a long hunting line, no invulnerability. Weak against the bull. Art: 4 frames x 3.
+Code: a momentum value in run mode. s.
+Recommend v-m1 as the dash (the safest, from the draft) and v-m2 on the spell key as a second
+option (a q below). Together the form is all about position and not being hit.
+
+Attack options:
+v-a1 Talon chain. talon, talon, rend (wind up 4 4 7, damage 1 1 2, reach 22, sweep 20, as
+drafted), fast and narrow. Chain of 3.
+  Player: low damage, small poise chip, so it needs the drain to carry it. Art: 9 frames x 3.
+Code: a class entry, no new Motion (claw or swing with a different Look). s.
+v-a2 Drain grab (the latch). The charged heavy catches one robot and holds it about 40 ticks (2
+hp, heals half a heart). The held robot is a shield: the tripod's burst hits the first body on
+the line, so a grabbed grazer eats it, and the banger's blast hurts it.
+  Player: new counterplay, using machines as cover. Cannot grab a tucked crab (shell guard) and
+the bull is too big (size gate, test). Art: 5 frames x 3 plus a siphon beam overlay (3 frames).
+Code: a new Motion .latch and a held robot state (the robot pinned in Robots, moved with the
+player). l. This is the form's identity.
+v-a3 Gliding thrust. The heavy, a long low lunge that passes the target, hits twice (in and on
+the return of the coat).
+  Player: a gap closer. Art: 4 frames x 3. Code: a table row, step 3.0 as the pounce but a thrust
+motion. s. It overlaps the wolf's pounce and the cyborg dash-ram, so I would drop it.
+Recommend v-a1 plus v-a2. Build v-a1 first, v-a2 as its own lane (the latch is the only new
+system).
+
+Resource: blood. The same gauge, but the form is kept alive by what it hits. It drains slowly by
+time (0.6 a tick), faster by day if you keep that option (see the draft), and each drain grab and
+each rend restores a chunk. The spell, the drain bolt, costs half a heart and a hit returns it
+(as drafted). A player who keeps hitting never runs out, a passive one is forced back. A hit
+taken stops the refill for a moment.
+  Why: it rewards aggression, the opposite of the cyborg's budget and the wolf's timer.
+Sound signature: breath and cloth: a coat swish on every second step, a thin talon hiss, no
+footfall weight, the missing third heartbeat on the change.
+Particle signature: low pale mist at the feet and in the dash, cloth wisps off the coat tails; no
+fire, no bats (cliche and not needed).
+
+== LEOPARD: speed, combo, the upright striker ==
+
+Movement options:
+l-m1 Bound roll. The dash drops to all fours for 1 or 2 bounds of about 34 px each, with i-frames
+on the airborne part (ticks 3 to 12 of 24). The second bound can turn up to 45 degrees (a
+zig-zag), then it stands up in the strike stance. The user's picked trait.
+  Player: dodges the bull's charge sideways, crosses the collie's nip, ends close enough to
+strike. The 2 bounds can also clear the lying crab or a low obstacle (test). Art: bound strip 5
+frames x 3 (all fours is already the wolf's rig logic, but the leopard is lean, and the roll's
+crouch frames exist as a start), stand up 2 frames x 3. Code: the roll mode with two stages and a
+turn on stage 2 (Player roll mode, to confirm), dash_kind. m.
+l-m2 Stalk. Holding a stalk key (or walking slowly with the light key) drops to a low upright
+creep: the spot range of enemies halves, steps are silent.
+  Player: sneaks up on the sleeping banger (it waits braced when quiet), pigeonhole and the
+tripod (spot range 128 kept: you can cross at the edge). Gives the leopard a non-combat role.
+Art: 4 frames x 3 creep strip. Code: a spot range multiplier read by the creature spot test, a
+key mode. m. A new input is not free (keys are a user topic).
+l-m3 Wall kick. In the bound, a hit on a solid wall flips the bound back with a free kick. Fun
+but top down walls are rare. Drop it.
+Recommend l-m1, and l-m2 only if the user wants stealth in the game (a q).
+
+Attack options:
+l-a1 Strike chain. A fighter's chain of fast punches and kicks, 4 long: punch, punch, kick, spin
+kick (wind up 3 3 5 8, damage 1 1 1 2, reach 20 up to 28, sweep growing, steps 1.0 up to 1.6).
+Retracted claws on the last hit only (a short extend).
+  Player: the most hits per second of the forms: a grazer breaks on hit 2, the crab breaks by
+hits 3 and 4 if you get behind it (the bound ends beside it), and the combo chips poise on the
+stag and the bull in a window between its attacks. It does not carry weight, so a big robot is a
+run and hit, not a stand.
+  Art: 13 frames x 3. Code: new Motions .punch and .kick (or claw reused with a different Look),
+a chain of 4 (the saber's chain is 4 already). m.
+l-a2 Bound strike (the attack out of the roll). The roll attack is a pounce of 1 bound with the
+claws out, 2 damage, a small area on landing (reach 24).
+  Player: the answer for ranged things: the kite, the heron, the tripod from its blind side. A
+quick gap closer. The wolf's pounce is the long committed one; this is shorter (windup 4, total
+20). Art: 4 frames x 3. Code: a roll_attack row, a Motion shared with the wolf's pounce (a
+shorter version). s.
+l-a3 Tail lash. A kick finisher ends with a tail sweep behind: it hits what is behind the player
+for 1.
+  Player: lets the leopard turn around among a herd of grazers. Art: an overlay (tail arc, 3
+frames x 3) on the spin kick. Code: a second hit zone on the move (the second sweep behind). m. A
+detail, not a pillar.
+Recommend l-a1 (the identity), l-a2 as the roll attack (it is cheap and the roll's payoff).
+
+Resource: focus. The leopard drains slowest (about 70 s from full by time) but a hit taken costs
+a chunk (10%) and an attack that misses you during the bound i-frames gives some back (a perfect
+dodge, 5%). It rewards clean play, it is a skill meter more than a timer.
+  Why: the wolf's timer, the cyborg's budget, the vampire's sustain by hits; the leopard sustains
+by not being hit.
+Sound signature: soft pad thumps, a tail whip swish, and a rare low saw rasp; retracted claws
+mean no claw clicks, which is the contrast to the wolf.
+Particle signature: small round dust rings at each bound and fur motes on the stance change, no
+mist, no steam.
+
+== What keeps the four apart ==
+
+Movement:
+- wolf: all fours, fast, a long dash. Cyborg: a dash that hits. Vampire: a dash that cannot be
+hit. Leopard: a bound that dodges and zig-zags.
+Attack:
+- wolf: slow wide claws and a committed pounce. Cyborg: the saber chain with a parry. Vampire:
+low damage talons and a grab that holds a victim. Leopard: the longest fast chain, with a
+retracted claw finisher.
+Resource:
+- wolf: a time. Cyborg: an action budget. Vampire: sustain by hitting. Leopard: sustain by not
+being hit.
+Pace:
+- cyborg is a deliberate machine rhythm, vampire is slippery and patient, leopard is quick, wolf
+is brute.
+Silhouette: the wolf is hunched and big (2 tiles wide), the cyborg is the player with a machine
+arm, the vampire has a coat, the leopard is tall and lean with a tail. Check the vampire and
+leopard against each other (both slim), and give the leopard a spotted coat and a visible tail as
+the sprite read.
+Parry: only the cyborg parries (as the draft). The vampire and the leopard dodge instead.
+
+== What I did not check ==
+
+- Player mode code (roll, dash, attack states), so the code costs for dash kinds and the two
+stage roll are a guess.
+- How Robots stores a pinned robot (the latch) and whether any robot kind can be moved by the
+player.
+- creature sizes for the grab gate (bull) and the spot range code (for stalk).
+- the vampire's "passes through robots" is an unproven guess from morphs.txt.
+- art frame counts are my estimates from morphs.txt (vampire about 15 and cyborg about 18 a
+facing), not measured.
+- I did not check sound loudness targets against kb/morph-detail.txt for the new moves.
+
+== q list for the user ==
+
+q1 Cyborg dash: (a) thruster with the ram and a second burst, (b) hover run, (c) rail step.
+Recommend a.
+q2 Cyborg weapons: (a) the saber chain plus cannon on the spell key plus the overdrive punch as
+the charged heavy, (b) the sword only first. Recommend a, built in that order.
+q3 Vampire dash: (a) mist step (invulnerable pass-through), (b) shadow step (blink behind a
+target), (c) both, mist on the dash and shadow on the spell key. Recommend c, with the mist step
+first.
+q4 Vampire grab: (a) the latch as a held robot used as a shield, (b) a plain heal hit without the
+hold. Recommend a, as its own lane (the largest new system).
+q5 Leopard roll: (a) two bounds with a turn on the second, (b) one bound. Recommend a.
+q6 Leopard stealth (stalk): (a) yes, a stalk mode that halves the spot range, (b) no. Recommend b
+for now (it needs a key, and the roll plus chain is the core); keep it as a later skill tree
+option (branch forms).
+q7 Resources: (a) the one shared gauge with a different behavior per form (heat, blood, focus),
+(b) a separate bar per form. Recommend a (the gauge rule in kb/morphs.txt, one bar on the hud).
+q8 Forced change at empty: (a) the cyborg's arm only locks, the vampire and leopard change back
+as the wolf does, (b) every form changes back. Recommend a.
+q9 Build order after the concepts: (a) cyborg, vampire, leopard as in design.txt, (b) leopard
+before vampire (the latch is the largest system). Recommend a (the user's order), with the
+vampire's latch split off as its own step.
+q10 Leopard look: a spotted coat in the 16 colors without the wolf's red and purple (sand, rust,
+ink with a pink accent), and a long tail. Options: (a) sand coat, (b) a darker umber coat (close
+to the wolf), Recommend a.

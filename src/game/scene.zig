@@ -17,13 +17,15 @@ const ambience = @import("ambience.zig");
 const robots_mod = @import("robots.zig");
 const sfx = @import("sfx.zig");
 const flora = @import("flora.zig");
+const tripod = @import("tripod.zig");
 const palette = @import("palette");
 const Dir = art.Dir;
 
 const tile_px = art.tile_px;
 const hearts = 3;
 const hud_margin = 4;
-const max_dynamic = 192 + particles.max + robots_mod.max * poise_bar_w;
+const max_dynamic = 192 + particles.max + robots_mod.max * (poise_bar_w + 2) +
+    tripod.max_sprites;
 // a carried pot or rock sits this far above the player's sprite top
 const carry_dy = 11;
 const max_fireflies = 8;
@@ -50,6 +52,7 @@ const robot_eye = std.EnumArray(robots_mod.Kind, [3]f32).init(.{
     .crab = .{ 16, 25, 15 },
     .collie = .{ 16, 25, 8 },
     .banger = .{ 16, 29, 22 },
+    .tripod = .{ 24, 42, 33 },
 });
 const robot_walk_ticks = 8;
 // the crab's idle breath, chase steps, the spin's turn (two in its 16 ticks), the dazed sway
@@ -85,6 +88,7 @@ const robot_top = std.EnumArray(robots_mod.Kind, f32).init(.{
     .crab = top_of(.crab, &crab_on_feet, art.crab.w, 2),
     .collie = top_of(.collie, &collie_on_feet, art.collie.w, 2),
     .banger = top_of(.banger, &banger_on_feet, art.banger.w, 2),
+    .tripod = top_of(.tripod, &tripod_on_feet, art.tripod.w, 3),
 });
 const banger_on_feet = blk: {
     const c = art.banger;
@@ -98,6 +102,15 @@ const banger_on_feet = blk: {
         };
     }
     break :blk out[0..out.len].*;
+};
+// the tripod's head is its top in every frame it stands in
+const tripod_on_feet = blk: {
+    const h = art.tripod.head;
+    var out: [9]u32 = undefined;
+    for ([_]Dir{ .down, .up, .right }, 0..) |d, k| for (0..3) |f| {
+        out[k * 3 + f] = art.strip_cell(h.get(d), f);
+    };
+    break :blk out;
 };
 // the banger: its lamp snow over the last ticks of the hiss (lit), the bang's flash, the
 // pressure's shiver, its turn's frames, its legs kicking toppled, the death's flicker
@@ -402,6 +415,7 @@ fn robot_sprite(game: *const Game, i: usize) art.Sprite {
     if (r.kind[i] == .crab) return crab_sprite(game, i);
     if (r.kind[i] == .collie) return collie_sprite(game, i);
     if (r.kind[i] == .banger) return banger_sprite(game, i);
+    if (r.kind[i] == .tripod) return tripod.drawn(game, i).legs;
     const p = r.pos[i];
     const me = game.player.feet();
     const left = if (r.state[i] == .lunge) r.aim[i][0] < 0 else me[0] + me[2] / 2 < p[0] + 8;
@@ -422,6 +436,7 @@ fn robot_sprite(game: *const Game, i: usize) art.Sprite {
         .down => art.robot.wreck,
         // a grazer has no second snap, guard, back to lie on or blast
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
+        .plant, .count, .burst, .cool, .fold => unreachable,
     });
     c.flip = left;
     const w = art.robot.w;
@@ -484,7 +499,7 @@ fn crab_sprite(game: *const Game, i: usize) art.Sprite {
             death_frame(r.row(i).death, r.timer[i], c.death.frames),
         },
         // a crab has no blast
-        .brace, .hiss, .bang, .vent, .turn => unreachable,
+        .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => unreachable,
     };
     const p = r.pos[i];
     const spin_tell = r.state[i] == .windup and move == .spin;
@@ -512,7 +527,40 @@ pub fn crab_sound(r: *const robots_mod.Robots, i: usize, e: ?robots_mod.Event, t
             .spin => null,
         },
         // a crab has no blast
-        .hiss, .bang, .ring => unreachable,
+        .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
+    };
+}
+
+// a collie's sound this tick (`tick` the one its frame shows): the whistle, the nip's tell
+// and snap, the drive's gather and gallop, a foot every other trot frame in a chase
+pub fn collie_sound(
+    r: *const robots_mod.Robots,
+    i: usize,
+    e: ?robots_mod.Event,
+    tick: u32,
+) ?sfx.Sfx {
+    const move: CollieMove = @fromBackingInt(@intCast(r.pick[i]));
+    const foot_ticks = 2 * collie_run_ticks;
+    const event = e orelse {
+        if (r.state[i] != .chase or tick % foot_ticks != 0) return null;
+        return if (tick / foot_ticks % 2 == 0) .collie_trot else .collie_trot_b;
+    };
+    return switch (event) {
+        .alert => .collie_whistle,
+        .windup => if (move == .nip) .collie_tell else .collie_gather,
+        .lunge => if (move == .nip) .collie_snap else .collie_gallop,
+        // a collie has no blast and no beam
+        .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
+    };
+}
+
+// a banger's own kick over the blast sounds every kind shares (Game.robot_sounds)
+pub fn banger_sound(e: ?robots_mod.Event) ?sfx.Sfx {
+    const event = e orelse return null;
+    return switch (event) {
+        .windup => .banger_kick,
+        .lunge => .banger_stomp,
+        else => Game.robot_sounds.get(event),
     };
 }
 
@@ -564,6 +612,7 @@ fn collie_sprite(game: *const Game, i: usize) art.Sprite {
         },
         // a collie has no second snap, guard or back to lie on, no blast
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
+        .plant, .count, .burst, .cool, .fold => unreachable,
     };
     const x = r.pos[i][0] + r.row(i).size / 2 - c.w * tile_px / 2;
     return art.feet_up(art.sprite(x, r.pos[i][1], art.strip_cell(s, f), c.w, 2), c.feet_up);
@@ -601,7 +650,7 @@ fn banger_sprite(game: *const Game, i: usize) art.Sprite {
             if (timer > 0) t / banger_flicker_ticks % 2 else c.death.frames - 1,
         },
         // a banger has no second snap or guard
-        .gap, .again, .guard => unreachable,
+        .gap, .again, .guard, .plant, .count, .burst, .cool, .fold => unreachable,
     };
     const p = r.pos[i];
     // the pressure rising shivers it a px side to side until the lamp goes snow
@@ -634,13 +683,13 @@ fn mirrored(s: art.Strip, d: Dir) art.Strip {
 
 // the frame of a death `frames` long played over `ticks` as its timer counts down, the last
 // one held
-fn death_frame(ticks: u16, timer: u16, frames: u32) u32 {
+pub fn death_frame(ticks: u16, timer: u16, frames: u32) u32 {
     if (ticks == 0) return frames - 1;
     return @min(frames - 1, @as(u32, ticks - timer) * frames / ticks);
 }
 
 // the nearest of the four facings to a direction
-fn facing(v: [2]f32) Dir {
+pub fn facing(v: [2]f32) Dir {
     if (@abs(v[0]) > @abs(v[1])) return if (v[0] > 0) .right else .left;
     return if (v[1] > 0) .down else .up;
 }
@@ -923,6 +972,21 @@ pub fn sprites(
         if (casts_in(sp, cam, view)) dyn.add(sp);
     }
     for (0..game.robots.n) |i| {
+        if (game.robots.kind[i] == .tripod) {
+            // the beam strings from its lens over whatever stands between
+            var chunks: [tripod.max_sprites]art.Sprite = undefined;
+            const r = &game.robots;
+            const n_chunks, const beam_key = tripod.beam_sprites(&chunks, r, i, game.tick);
+            for (chunks[0..n_chunks]) |s| dyn.add_keyed(s, beam_key);
+            const t = tripod.drawn(game, i);
+            if (!casts_in(t.legs, cam, view)) continue;
+            const key = feet(t.legs);
+            dyn.add_keyed(t.legs, key);
+            if (t.head) |h| dyn.add_keyed(h, key + 0.01);
+            if (t.lens) |l| dyn.add_keyed(l, key + 0.02);
+            poise_bar(&dyn, &game.robots, i, key);
+            continue;
+        }
         const sp = robot_sprite(game, i);
         if (!casts_in(sp, cam, view)) continue;
         dyn.add_keyed(sp, feet(sp));
@@ -1016,6 +1080,13 @@ pub fn sprites(
         const x: f32 = @floatFromInt(k % cols * stress_spacing);
         const y: f32 = @floatFromInt(k / cols * stress_spacing);
         out[n] = art.sprite(cam[0] + x, cam[1] + @mod(y, view[1]), art.props.sunflower, 1, 2);
+        n += 1;
+    }
+    // a lock from off screen glints on the edge toward its lens, under the hud
+    for (0..game.robots.n) |i| {
+        if (n == room or game.robots.kind[i] != .tripod) continue;
+        const s = tripod.marker(&game.robots, i, cam, view, game.tick) orelse continue;
+        out[n] = s;
         n += 1;
     }
     n += hud(out[n..], game);
@@ -1674,6 +1745,8 @@ pub fn lights(
     for (0..game.robots.n) |i| {
         if (n == out.len) break;
         const r = &game.robots;
+        if (r.kind[i] == .tripod) n += tripod.lights(out[n..], r, i, game.hour());
+        if (n == out.len) break;
         const winding = r.state[i] == .windup;
         const snow = r.state[i] == .hiss and r.timer[i] <= banger_snow_ticks;
         const flash = r.state[i] == .bang;

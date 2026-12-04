@@ -1,0 +1,10 @@
+done: lanes wolf-sound (kit.zig per form sound data, contact frame footfalls, 16 wolf
+sounds, howl echo, fox answer, torn whimper) and tripod (sight.zig, tripod.zig, look b,
+explorer row, distance falloff for its sounds) finished in their worktrees, gates green
+but the expected capture checks; not merged: their pages wait on the user (ask.txt).
+Today merged: house3, ground2, flora2 (log 2-3). Decisions of the day in kb/design.txt
+2026-12-04; rules: worklog synced, noticed is logged, agent use set per session, love in
+the detail, lean not minimal. Stop on the user's word; open.txt's stop point says how to
+resume.
+why: merges of look and sound wait on the user's yes, so the session stops with both
+lanes ready instead of merging them unseen.

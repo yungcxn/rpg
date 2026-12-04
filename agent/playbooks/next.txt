@@ -26,14 +26,32 @@ improve the setup: a playbook step that was wrong gets fixed in that playbook; a
 done by hand twice becomes a tool or a gate line; a slow tool gets a debt line by itself
 (budgets.txt).
 
-crew (agent/tools/crew.zig) instead of a subagent when: the job is self contained and
-long (critic passes, research sweeps, proof search), its transcript would cost more
-context than its result, or a tool starts it. The brief is task.txt (all context, the
-crew member knows nothing else), the result is result.txt; read only that. ~0.02 usd
-minimum per job (2026-12-02). Sonnet by default, --opus only for hard, quality critical
-work sonnet failed at. Job dirs go in agent/crew/<job> (gitignored) with every file the
-brief names copied in: a crew member reads only the repo, reads of /tmp are denied
-(2026-12-02, a worktree run). Critics and judges run --sealed in a job dir outside any
-repo (~/Documents/rpg-crew/<job>): claude starts there and reads only that dir; inside the
-repo it gets the git log, CLAUDE.md and memory in its context, which hold the user's
-verdicts (2026-12-03: a judge cited the commit "crab stays round 1 B" as its reason).
+crew: the sub sessions (code-dev skill: sub sessions, not agents; the main session
+orchestrates, no subagents, no forks, no resumes).
+- a job is a dir: agent/crew/<job>/ (gitignored); critics and judges sealed in
+  ~/Documents/rpg-crew/<job>/ (claude starts there and reads only it: inside the repo it
+  gets the git log, CLAUDE.md and memory, which hold the user's verdicts, 2026-12-03).
+  task.txt in: the whole brief (goal, files to read, what is ruled out, what to deliver,
+  where it may write); the parent writes it, nothing else. result.txt out: findings first,
+  then noticed (anything off), then q (questions for the user, never asked by the job),
+  then what was not checked. meta.txt: state running (pid, started) then done or error
+  (cost, turns, secs). Files the brief names are copied in when a job is sealed; reads of
+  /tmp are denied.
+- a job talks only to its parent. A job that starts its own jobs puts them in its own dir
+  (agent/crew/<job>/crew/<sub>/), reads their results and sums them up in its own; the
+  main session reads only its direct jobs' result.txt. Depth 2 at most.
+- start: zig run agent/tools/crew.zig -- <job dir> [--opus] [--turns n] [--tools ...] in a
+  background shell, one job a shell. Sonnet by default; read only (Read,Grep,Glob) unless
+  it must write. Writing jobs run in their own worktree (playbooks/lanes.txt) in auto
+  permission mode (the user 2026-12-04): tool names to --tools, rules (Bash(zig fmt:*)) to
+  --allowedTools.
+- check at every step: zig run agent/tools/crew.zig -- check (the start hook prints it
+  too): running jobs with their minutes, lost ones (no end reported, process gone). A job
+  running far over its kind's usual time or lost: stop it (kill -- -<pid>, its own process
+  group) and restart it fresh with a new brief that carries what the last result said.
+  Never resume a transcript: the cold cache load costs more than a fresh brief.
+- context: the brief points at files instead of retyping them; the frame tells every job
+  to cut long output to its tail or errors; read result.txt, never the run log.
+- use a job when it is self contained and its transcript would cost more than its result
+  (critic passes, research sweeps, drafts, proof search, patches in a worktree). ~0.02 usd
+  minimum per job (2026-12-02).

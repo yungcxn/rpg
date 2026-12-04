@@ -5,7 +5,7 @@ const builtin = @import("builtin");
 const hack = @import("../../util/hack.zig");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");
-const req_vksuc = util.req_vksuc;
+const require_success = util.require_success;
 const ZVkError = util.ZVkError;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const SwapChainSupportDetails = @import("SwapChain.zig").SupportDetails;
@@ -106,7 +106,7 @@ fn supports_dev_extensions(
     physdevice: c.VkPhysicalDevice,
 ) ZVkError!bool {
     var extc: u32 = 0;
-    try req_vksuc(
+    try require_success(
         c.vkEnumerateDeviceExtensionProperties(physdevice, null, &extc, null),
     );
 
@@ -114,7 +114,7 @@ fn supports_dev_extensions(
         return ZVkError.ErrorOutOfHostMemory;
     defer alloc.free(supported_exts);
 
-    try req_vksuc(
+    try require_success(
         c.vkEnumerateDeviceExtensionProperties(physdevice, null, &extc, supported_exts.ptr),
     );
 
@@ -140,10 +140,10 @@ fn alloc_physdevice_slice(
     instance: c.VkInstance,
 ) ZVkError![]c.VkPhysicalDevice {
     var devc: u32 = 0;
-    try req_vksuc(c.vkEnumeratePhysicalDevices(instance, &devc, null));
+    try require_success(c.vkEnumeratePhysicalDevices(instance, &devc, null));
     const physdevices = alloc.alloc(c.VkPhysicalDevice, devc) catch
         return ZVkError.ErrorOutOfHostMemory;
-    try req_vksuc(
+    try require_success(
         c.vkEnumeratePhysicalDevices(instance, &devc, physdevices.ptr),
     );
     return physdevices;
@@ -179,7 +179,7 @@ fn init_surface(
 ) ZVkError!c.VkSurfaceKHR {
     var surface: c.VkSurfaceKHR = undefined;
     if (headless_size == null) {
-        try req_vksuc(c.glfwCreateWindowSurface(vk_instance, window, null, &surface));
+        try require_success(c.glfwCreateWindowSurface(vk_instance, window, null, &surface));
         return surface;
     }
     const create: c.PFN_vkCreateHeadlessSurfaceEXT = @ptrCast(
@@ -188,7 +188,7 @@ fn init_surface(
     const info: c.VkHeadlessSurfaceCreateInfoEXT = .{
         .sType = c.VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT,
     };
-    try req_vksuc((create orelse return ZVkError.ErrorExtensionNotPresent)(
+    try require_success((create orelse return ZVkError.ErrorExtensionNotPresent)(
         vk_instance,
         &info,
         null,
@@ -218,7 +218,7 @@ fn init_device(
     var new_dev: c.VkDevice = undefined;
 
     const d_ci = (fdev_create_info.*.dev_create_info);
-    try req_vksuc(c.vkCreateDevice(physdevice, &d_ci, null, &new_dev));
+    try require_success(c.vkCreateDevice(physdevice, &d_ci, null, &new_dev));
     return new_dev;
 }
 
@@ -298,7 +298,7 @@ fn init_vk_instance(
     }
 
     var instance: c.VkInstance = undefined;
-    try req_vksuc(c.vkCreateInstance(&create_info, null, &instance));
+    try require_success(c.vkCreateInstance(&create_info, null, &instance));
 
     return instance;
 }
@@ -425,7 +425,7 @@ const debug = struct {
         var dbg_create_info: c.VkDebugUtilsMessengerCreateInfoEXT =
             get_debug_utils_messenger_create_info();
 
-        try req_vksuc(create_debug_utils_messenger_ext(
+        try require_success(create_debug_utils_messenger_ext(
             instance,
             &dbg_create_info,
             null,

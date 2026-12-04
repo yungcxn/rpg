@@ -27,8 +27,8 @@ pub fn tick(self: *Recorder, actions: input.Actions) !void {
         try self.out.writeAll("release\n");
         if (actions.count() > 0) {
             try self.out.writeAll("hold");
-            var it = actions.iterator();
-            while (it.next()) |a| try self.out.print(" {t}", .{a});
+            var held_actions = actions.iterator();
+            while (held_actions.next()) |action| try self.out.print(" {t}", .{action});
             try self.out.writeByte('\n');
         }
         self.held = actions;
@@ -38,8 +38,8 @@ pub fn tick(self: *Recorder, actions: input.Actions) !void {
 
 // a control command as it runs; only the ones that change the sim are kept
 pub fn command(self: *Recorder, line: []const u8) !void {
-    const cmd = std.mem.sliceTo(std.mem.trim(u8, line, " \t\r"), ' ');
-    for (sim_commands) |c| if (std.mem.eql(u8, c, cmd)) {
+    const name = std.mem.sliceTo(std.mem.trim(u8, line, " \t\r"), ' ');
+    for (sim_commands) |sim_command| if (std.mem.eql(u8, sim_command, name)) {
         try self.steps();
         try self.out.print("{s}\n", .{std.mem.trim(u8, line, " \t\r")});
         return;
@@ -48,8 +48,8 @@ pub fn command(self: *Recorder, line: []const u8) !void {
 
 pub fn finish(self: *Recorder, game: *const Game) !void {
     try self.steps();
-    const p = game.player.pos;
-    try self.out.print("expect tick={d} x={d:.1} y={d:.1}\n", .{ game.tick, p[0], p[1] });
+    const pos = game.player.pos;
+    try self.out.print("expect tick={d} x={d:.1} y={d:.1}\n", .{ game.tick, pos[0], pos[1] });
     try self.out.flush();
 }
 
@@ -62,19 +62,21 @@ fn steps(self: *Recorder) !void {
 test "held actions become hold, release and step lines; sim commands are kept" {
     const t = std.testing;
     var buf: [512]u8 = undefined;
-    var w: std.Io.Writer = .fixed(&buf);
-    var r: Recorder = .{ .out = &w };
-    for (0..3) |_| try r.tick(.empty);
-    try r.command("tp 40 30");
-    try r.command("probe");
+    var writer: std.Io.Writer = .fixed(&buf);
+    var recorder: Recorder = .{ .out = &writer };
+    for (0..3) |_| try recorder.tick(.empty);
+    try recorder.command("tp 40 30");
+    try recorder.command("probe");
+
     const right_run = input.Actions.initMany(&.{ .right, .run });
-    for (0..5) |_| try r.tick(right_run);
-    try r.tick(.empty);
-    var g = Game.init(&@import("world.zig").overworld);
-    try r.finish(&g);
+    for (0..5) |_| try recorder.tick(right_run);
+    try recorder.tick(.empty);
+
+    var game = Game.init(&@import("world.zig").overworld);
+    try recorder.finish(&game);
     try t.expectEqualStrings(
         "step 3\ntp 40 30\nrelease\nhold right run\nstep 5\nrelease\nstep 1\n" ++
             "expect tick=0 x=640.0 y=464.0\n",
-        w.buffered(),
+        writer.buffered(),
     );
 }

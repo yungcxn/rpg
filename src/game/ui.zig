@@ -15,45 +15,58 @@ pub const dip_ticks = 2;
 pub const scroll_ticks = 6;
 pub const turn_ticks = dip_ticks + scroll_ticks;
 pub const scroll_px = 2;
+// a tick count that has run out (the counters saturate), and a value not seen yet
+const long_ago: u8 = 255;
+const unseen: u8 = 255;
+// the smallest plate: a width of the opening line, two bands tall
+const min_plate_width = 16;
+const min_plate_height = 12;
+// the fold of a closing plate: the line holds this tick, the rest is the unroll back
+const fold_tick = close_ticks - 2;
 
 pub const Window = struct {
     open: bool = false,
     // ticks since it last opened or closed (saturates)
-    t: u8 = 255,
+    t: u8 = long_ago,
 
-    pub fn set(w: *Window, open: bool) void {
-        if (w.open == open) return;
-        w.open = open;
-        w.t = 0;
+    pub fn set(self: *Window, open: bool) void {
+        if (self.open == open) return;
+        self.open = open;
+        self.t = 0;
     }
 
-    pub fn step(w: *Window) void {
-        w.t +|= 1;
+    pub fn step(self: *Window) void {
+        self.t +|= 1;
     }
 
     // its content shows: open and unrolled
-    pub fn ready(w: Window) bool {
-        return w.open and w.t >= open_ticks;
+    pub fn ready(self: Window) bool {
+        return self.open and self.t >= open_ticks;
     }
 
-    pub fn glint(w: Window) bool {
-        return w.open and w.t >= open_ticks and w.t < open_ticks + glint_ticks;
+    pub fn glint(self: Window) bool {
+        return self.open and self.t >= open_ticks and self.t < open_ticks + glint_ticks;
     }
 
     // how much of the plate shows: the line's width and the plate's height out of `of`,
     // both null when nothing shows
-    pub fn shape(w: Window, of: Size) ?Size {
-        const t: u32 = w.t;
+    pub fn shape(self: Window, of: Size) ?Size {
+        const ticks: u32 = self.t;
         const line: Size = .{ .w = of.w, .h = 0 };
-        if (w.open) {
-            if (t >= open_ticks) return of;
-            if (t < line_ticks) return .{ .w = even(of.w * (t + 1) / line_ticks), .h = 0 };
-            return .{ .w = of.w, .h = unrolled(of.h, t - line_ticks + 1, unroll_ticks) };
+
+        if (self.open) {
+            if (ticks >= open_ticks) return of;
+            if (ticks < line_ticks) {
+                return .{ .w = even(of.w * (ticks + 1) / line_ticks), .h = 0 };
+            }
+            return .{ .w = of.w, .h = unrolled(of.h, ticks - line_ticks + 1, unroll_ticks) };
         }
-        if (t >= close_ticks) return null;
-        const fold = close_ticks - 2;
-        if (t < fold) return .{ .w = of.w, .h = unrolled(of.h, fold - t, fold + 1) };
-        if (t == fold) return line;
+
+        if (ticks >= close_ticks) return null;
+        if (ticks < fold_tick) {
+            return .{ .w = of.w, .h = unrolled(of.h, fold_tick - ticks, fold_tick + 1) };
+        }
+        if (ticks == fold_tick) return line;
         return .{ .w = even(of.w / 2), .h = 0 };
     }
 };
@@ -61,15 +74,15 @@ pub const Window = struct {
 // a plate size in px; h 0 is the opening line
 pub const Size = struct { w: u32, h: u32 };
 
-fn even(v: u32) u32 {
-    return @max(16, v & ~@as(u32, 1));
+fn even(width: u32) u32 {
+    return @max(min_plate_width, width & ~@as(u32, 1));
 }
 
-// the height after `k` of `n` unroll steps, eased out, even, at least a plate's two bands
-fn unrolled(full: u32, k: u32, n: u32) u32 {
-    const rest = n - @min(k, n);
-    const left = full * rest * rest / (n * n);
-    return @max(12, (full - left) & ~@as(u32, 1));
+// the height after `step` of `steps` unroll steps, eased out, even, at least a plate's two bands
+fn unrolled(full: u32, step: u32, steps: u32) u32 {
+    const rest = steps - @min(step, steps);
+    const left = full * rest * rest / (steps * steps);
+    return @max(min_plate_height, (full - left) & ~@as(u32, 1));
 }
 
 // the bag: 4 slots a row, the key items' row, then two rows of stacks
@@ -86,26 +99,23 @@ pub const Cursor = struct {
     dx: i16 = 0,
     dy: i16 = 0,
     // ticks since the last use (the used icon hops)
-    used: u8 = 255,
+    used: u8 = long_ago,
 
-    pub fn move(c: *Cursor, dir: [2]i8, pitch: [2]i16) void {
-        const col: i16 = c.slot % bag_cols;
-        const row: i16 = c.slot / bag_cols;
-        const nc = std.math.clamp(col + dir[0], 0, bag_cols - 1);
-        const nr = std.math.clamp(row + dir[1], 0, bag_rows - 1);
-        c.dx += (col - nc) * pitch[0];
-        c.dy += (row - nr) * pitch[1];
-        c.slot = @intCast(nr * bag_cols + nc);
+    pub fn move(self: *Cursor, dir: [2]i8, pitch: [2]i16) void {
+        const col: i16 = self.slot % bag_cols;
+        const row: i16 = self.slot / bag_cols;
+        const next_col = std.math.clamp(col + dir[0], 0, bag_cols - 1);
+        const next_row = std.math.clamp(row + dir[1], 0, bag_rows - 1);
+
+        self.dx += (col - next_col) * pitch[0];
+        self.dy += (row - next_row) * pitch[1];
+        self.slot = @intCast(next_row * bag_cols + next_col);
     }
 
-    pub fn step(c: *Cursor) void {
-        c.dx = half(c.dx);
-        c.dy = half(c.dy);
-        c.used +|= 1;
-    }
-
-    fn half(v: i16) i16 {
-        return @divTrunc(v, 2);
+    pub fn step(self: *Cursor) void {
+        self.dx = @divTrunc(self.dx, 2);
+        self.dy = @divTrunc(self.dy, 2);
+        self.used +|= 1;
     }
 };
 
@@ -129,101 +139,106 @@ pub const Pose = enum(u2) { full, half, edge };
 
 pub const Hud = struct {
     // the stamina fill's px last tick, the trail's end px, ticks it held, ticks it may hold
-    fill: u8 = 255,
+    fill: u8 = unseen,
     trail: u8 = 0,
     held: u8 = 0,
     hold: u8 = 0,
     // ticks left of the red empty flash
     red: u8 = 0,
     // health last tick, the heart that lost a half (index) and ticks since
-    health: u8 = 255,
+    health: u8 = unseen,
     heart: u8 = 0,
-    heart_t: u8 = 255,
+    heart_t: u8 = long_ago,
     // the last pickup: item (as its number), how many, ticks since
     toast_item: u8 = 0,
     toast_n: u8 = 0,
-    toast_t: u8 = 255,
+    toast_t: u8 = long_ago,
     // the weapon class shown (as its number), the one before a swap, ticks since the swap
-    weapon: u8 = 255,
+    weapon: u8 = unseen,
     old_weapon: u8 = 0,
-    flip_t: u8 = 255,
+    flip_t: u8 = long_ago,
 
-    pub fn stamina(h: *Hud, px: u8, denied: bool) void {
-        const was = if (h.fill == 255) px else h.fill;
-        h.fill = px;
-        if (denied or (px == 0 and was > 0)) h.red = empty_flash else h.red -|= 1;
-        if (px >= h.trail) {
-            h.trail = px;
-            h.held = 0;
-            h.hold = 0;
+    pub fn stamina(self: *Hud, px: u8, denied: bool) void {
+        const was = if (self.fill == unseen) px else self.fill;
+        self.fill = px;
+        if (denied or (px == 0 and was > 0)) self.red = empty_flash else self.red -|= 1;
+
+        if (px >= self.trail) {
+            self.trail = px;
+            self.held = 0;
+            self.hold = 0;
             return;
         }
         if (px < was) {
             // a new spend: a fresh trail holds, one already up holds on, both capped
-            h.hold = if (was == h.trail) trail_hold else @min(trail_max_hold, h.held + trail_hold);
+            self.hold = if (was == self.trail)
+                trail_hold
+            else
+                @min(trail_max_hold, self.held + trail_hold);
         }
-        if (h.held < h.hold) {
-            h.held += 1;
+        if (self.held < self.hold) {
+            self.held += 1;
             return;
         }
-        h.trail -= @min(trail_drain, h.trail - px);
+        self.trail -= @min(trail_drain, self.trail - px);
     }
 
-    pub fn hearts(h: *Hud, health: u8) void {
-        h.heart_t +|= 1;
-        if (h.health != 255 and health < h.health) {
-            h.heart = (health) / 2;
-            h.heart_t = 0;
+    pub fn hearts(self: *Hud, health: u8) void {
+        self.heart_t +|= 1;
+        if (self.health != unseen and health < self.health) {
+            self.heart = health / 2;
+            self.heart_t = 0;
         }
-        h.health = health;
+        self.health = health;
     }
 
-    pub fn got(h: *Hud, item: u8, n: u8) void {
-        if (h.toast_t < toast_ticks and h.toast_item == item) {
-            h.toast_n +|= n;
-            h.toast_t = @min(h.toast_t, toast_in);
+    pub fn got(self: *Hud, item: u8, count: u8) void {
+        if (self.toast_t < toast_ticks and self.toast_item == item) {
+            self.toast_n +|= count;
+            self.toast_t = @min(self.toast_t, toast_in);
         } else {
-            h.toast_item = item;
-            h.toast_n = n;
-            h.toast_t = 0;
+            self.toast_item = item;
+            self.toast_n = count;
+            self.toast_t = 0;
         }
     }
 
-    pub fn step_toast(h: *Hud) void {
-        h.toast_t +|= 1;
+    pub fn step_toast(self: *Hud) void {
+        self.toast_t +|= 1;
     }
 
-    pub fn wield(h: *Hud, class: u8) void {
-        h.flip_t +|= 1;
-        if (h.weapon != 255 and class != h.weapon) {
-            h.old_weapon = h.weapon;
-            h.flip_t = 0;
+    pub fn wield(self: *Hud, class: u8) void {
+        self.flip_t +|= 1;
+        if (self.weapon != unseen and class != self.weapon) {
+            self.old_weapon = self.weapon;
+            self.flip_t = 0;
         }
-        h.weapon = class;
+        self.weapon = class;
     }
 
     // the class the sign shows (`now` in hand) and how far it is turned
-    pub fn sign(h: Hud, now: u8) struct { class: u8, pose: Pose } {
-        const t = h.flip_t;
-        if (t >= flip_ticks) return .{ .class = now, .pose = .full };
+    pub fn sign(self: Hud, now: u8) struct { class: u8, pose: Pose } {
+        const ticks = self.flip_t;
+        if (ticks >= flip_ticks) return .{ .class = now, .pose = .full };
+
         const half = flip_ticks / 2;
-        const pose: Pose = if (t == half - 1 or t == half) .edge else .half;
-        return .{ .class = if (t < half) h.old_weapon else h.weapon, .pose = pose };
+        const pose: Pose = if (ticks == half - 1 or ticks == half) .edge else .half;
+        return .{ .class = if (ticks < half) self.old_weapon else self.weapon, .pose = pose };
     }
 
     // px the toast is pushed out of the view to the left, null when gone
-    pub fn toast_out_px(h: Hud, w: u32) ?u32 {
-        const t = h.toast_t;
-        if (t >= toast_ticks) return null;
-        if (t < toast_in) return w * (toast_in - t) / toast_in;
-        if (t < toast_in + toast_hold) return 0;
-        return w * (t - toast_in - toast_hold + 1) / toast_out;
+    pub fn toast_out_px(self: Hud, width: u32) ?u32 {
+        const ticks = self.toast_t;
+        if (ticks >= toast_ticks) return null;
+        if (ticks < toast_in) return width * (toast_in - ticks) / toast_in;
+        if (ticks < toast_in + toast_hold) return 0;
+        return width * (ticks - toast_in - toast_hold + 1) / toast_out;
     }
 
     // px the bar is pushed sideways while it flashes red
-    pub fn shake(h: Hud) i8 {
-        if (h.red <= empty_flash - shake_ticks) return 0;
-        return if (h.red % 2 == 0) 1 else -1;
+    pub fn shake(self: Hud) i8 {
+        if (self.red <= empty_flash - shake_ticks) return 0;
+        return if (self.red % 2 == 0) 1 else -1;
     }
 };
 
@@ -234,12 +249,12 @@ pub const State = struct {
     cursor: Cursor = .{},
     hud: Hud = .{},
 
-    pub fn step(s: *State) void {
-        s.talk.step();
-        s.bag.step();
-        s.menu.step();
-        s.cursor.step();
-        s.hud.step_toast();
+    pub fn step(self: *State) void {
+        self.talk.step();
+        self.bag.step();
+        self.menu.step();
+        self.cursor.step();
+        self.hud.step_toast();
     }
 };
 

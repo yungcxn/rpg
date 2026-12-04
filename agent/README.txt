@@ -29,8 +29,11 @@ layout (the code says the rest; module headers say what each file does):
   only captures whose image still matches). Look at the diff first. Image red with the
   capture same is a renderer change, a capture diff (fields named) a game change.
 
-zig rules: comptime first; MultiArrayList for hot data; file-as-struct where it fits;
-analysis is lazy: a test must reference code for it to compile (refAllDecls in tools).
+zig rules: comptime first; MultiArrayList for hot data; file structs: a file is the type
+(one or a few responsibilities, its state and functions together) wherever it costs no
+performance; a huge x.zig splits into x.zig plus an x/ folder beside it with its inner
+files (the code-dev skill, the user 2026-12-04); analysis is lazy: a test must reference
+code for it to compile (refAllDecls in tools).
 
 gates (all green before done): zig run agent/tools/gate.zig
 - runs in parallel: zig build install test (no check: install does the same analysis),
@@ -46,16 +49,22 @@ gates (all green before done): zig run agent/tools/gate.zig
   crashed the user's system, 2026-11-28).
 
 hooks (.claude/settings.json, agent/tools/hook.zig): SessionStart prints open, ask, debt
-and the last log lines; PostToolUse notes slow Bash calls as debt; Stop sends the agent
-back once per tree state when code changed and the gate has not passed on it.
+and the last log lines and brings up the board; PostToolUse notes slow Bash calls as debt;
+Stop sends the agent back once per tree state when code changed and the gate has not
+passed on it.
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
 - review: <page dir> [port]: a local page for the user's visual choices (127.0.0.1:47321),
   picks to <page dir>/answers.txt; pages from agent/review/ (playbooks/review.txt).
+- board: agent/board/index.html, a live view of open.txt (now = the next list's top item,
+  in flight, the rest folded), ask.txt and log.txt; it only reads them (the files are the
+  single source, nothing is kept for the board). review.zig serves agent/ on
+  127.0.0.1:47320; the SessionStart hook starts it when down and opens it once.
 - log: add <title> < body (log.txt line + log/<id>.txt), migrate <old.md>.
 - crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b]: a headless claude for one
-  job, task.txt in, result.txt + meta.txt out (playbooks/next.txt says when); crew judge
+  job (a sub session), task.txt in, result.txt + meta.txt out (playbooks/next.txt crew:
+  the protocol); crew check: jobs still running or lost; crew judge
   <cases> <template> <run dir> [--set s] [--batch k] [--score]: the art judge over cases,
   both orders, scored against the user (playbooks/art.txt step 4, agent/crew/judge.txt).
 - linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.

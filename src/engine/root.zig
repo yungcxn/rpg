@@ -31,6 +31,8 @@ test {
     _ = @import("renderers/vk/spirv/wind.zig");
     _ = @import("renderers/vk/spirv/layout.zig");
     _ = @import("renderers/vk/mem.zig");
+    _ = @import("renderers/VkRenderer.zig");
     _ = @import("util/hack.zig");
     _ = @import("util/fct.zig");
+    _ = @import("util/rng.zig");
 }

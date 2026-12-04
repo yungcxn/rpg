@@ -1,7 +1,7 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");
-const req_vksuc = util.req_vksuc;
+const require_success = util.require_success;
 const ZVkError = util.ZVkError;
 const L = @import("spirv/layout.zig");
 const Command = @import("Command.zig");
@@ -136,7 +136,7 @@ pub fn init(
         .pPushConstantRanges = &push_range,
     };
     var pipeline_layout: c.VkPipelineLayout = null;
-    try req_vksuc(
+    try require_success(
         c.vkCreatePipelineLayout(device, &pipeline_layout_ci, null, &pipeline_layout),
     );
     errdefer c.vkDestroyPipelineLayout(device, pipeline_layout, null);
@@ -168,7 +168,7 @@ pub fn init(
     };
 
     var graphics_pipeline: c.VkPipeline = null;
-    try req_vksuc(
+    try require_success(
         c.vkCreateGraphicsPipelines(device, null, 1, &pipeline_ci, null, &graphics_pipeline),
     );
 
@@ -201,7 +201,7 @@ fn create_shader_mod(
     };
 
     var shader_module: c.VkShaderModule = undefined;
-    try req_vksuc(
+    try require_success(
         c.vkCreateShaderModule(device, &create_info, null, &shader_module),
     );
     return shader_module;

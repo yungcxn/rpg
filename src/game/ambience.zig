@@ -217,7 +217,23 @@ pub const Where = struct {
     crowns: air.Crowns = .{},
     // a bang near a short while ago (a banger, Game.scared): the day's birds keep quiet
     scared: bool = false,
+    // ticks since the wolf howled (`long_ago` and over: not lately)
+    howled: u8 = long_ago,
 };
+pub const long_ago = std.math.maxInt(u8);
+// a far fox answers a howl at night, one howl in `fox_odds`, this many ticks after it (the
+// howl is 56 ticks long), from this far
+const fox_odds = 3;
+const fox_wait = [2]u32{ 90, 190 };
+const fox_far = [2]u32{ 200, 240 };
+
+// the howl's tick answered by a far fox, and when: null for no answer
+pub fn fox_answer(howl_tick: u32) ?u32 {
+    const v = hash(howl_tick, fox_salt);
+    if (v % fox_odds != 0) return null;
+    return fox_wait[0] + (v >> 8) % (fox_wait[1] - fox_wait[0] + 1);
+}
+const fox_salt = 25;
 
 // the live calls of a tick
 pub const Calls = struct {
@@ -687,7 +703,15 @@ pub fn sounds(w: Where) Heard {
         const side = side_of(.forest, w, hash(w.tick, 24));
         out.call_from(&calls.twig, hash(w.tick, 20), side, away, 0);
     }
-    if (!hushed) set_crickets(&out, w, if (snap) |s| s < twig_hush else false);
+    // the wolf's howl hushes the crickets as a snapped twig does; at night a fox may answer
+    const howling = w.howled < long_ago;
+    if (!hushed) set_crickets(&out, w, howling or if (snap) |s| s < twig_hush else false);
+    const answer = if (night and !hushed and howling) fox_answer(w.tick -% w.howled) else null;
+    if (answer) |wait| if (wait == w.howled) {
+        const v = hash(w.tick, fox_salt + 1);
+        const away: u8 = @intCast(fox_far[0] + v % (fox_far[1] - fox_far[0] + 1));
+        out.call_from(&calls.fox, hash(w.tick, fox_salt + 2), scatter(v >> 8), away, 0);
+    };
     // the one wind the grass sways in, stronger in a windy spell; trunks creak in its gusts
     const blow = @abs(wind.blow(w.tick, w.at[0], w.at[1], w.weather.gusts()));
     const gusting = (@min(1, blow) - calm_blow) / (1 - calm_blow);
