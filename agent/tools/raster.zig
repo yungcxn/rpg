@@ -176,6 +176,14 @@ pub const materials = [_]Material{
     .{ .name = "thatch_rust", .ramp = &.{ 2, 5, 7 }, .base = 0.2, .seam = true },
     .{ .name = "thatch_old", .ramp = &.{ 2, 5, 5, 7 }, .base = 0.15, .seam = true },
     .{ .name = "thatch_dark", .ramp = &.{ 1, 2, 5 }, .base = 0.35, .seam = true },
+    // a window's glass lit from inside at night (house.py LIT, a glowing overlay): orange
+    // and sand only, both glow; every other part of the house a hole: it hides what is
+    // behind it and stays clear
+    .{ .name = "glass_lit", .ramp = &.{ 7, 9 }, .base = 0.25 },
+    .{ .name = "hole", .ramp = &.{0}, .base = 0 },
+    // the barn's slates: its slopes face sideways, away from the light, so a higher base
+    // gives them b's blue
+    .{ .name = "slate_side", .ramp = &.{ 1, 3, 3, 11, 13 }, .base = 0.45, .seam = true },
 };
 
 pub fn material_index(name: []const u8) ?u8 {

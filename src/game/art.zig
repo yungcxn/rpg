@@ -173,6 +173,31 @@ pub const path_by_sides = blk: {
     break :blk t;
 };
 
+// the wide road and the track (agent/art/ground2/recipe.txt): the user's path tiles with
+// quadrants refilled by their own sand, found by the case of each quadrant (nw, ne, sw, se);
+// the worn middle (their sparse sand rows) in three ways along x and along y
+pub const way = struct {
+    // grass on neither side, across y (an edge running along x), across x, both; inside:
+    // the diagonal too is road, concave: only the diagonal is grass
+    pub const Quad = enum(u8) { inside, along_x, along_y, convex, concave };
+    pub const tiles = [_]struct { [4]Quad, u32 }{
+        .{ .{ .along_x, .along_x, .inside, .inside }, cell(64, 33) },
+        .{ .{ .inside, .inside, .along_x, .along_x }, cell(65, 33) },
+        .{ .{ .along_y, .inside, .along_y, .inside }, cell(66, 33) },
+        .{ .{ .inside, .along_y, .inside, .along_y }, cell(67, 33) },
+        .{ .{ .along_x, .convex, .inside, .along_y }, cell(68, 33) },
+        .{ .{ .inside, .along_y, .along_x, .convex }, cell(69, 33) },
+        .{ .{ .along_y, .inside, .convex, .along_x }, cell(70, 33) },
+        .{ .{ .convex, .along_x, .along_y, .inside }, cell(71, 33) },
+        .{ .{ .concave, .inside, .inside, .inside }, cell(72, 33) },
+        .{ .{ .inside, .concave, .inside, .inside }, cell(73, 33) },
+        .{ .{ .inside, .inside, .concave, .inside }, cell(74, 33) },
+        .{ .{ .inside, .inside, .inside, .concave }, cell(75, 33) },
+    };
+    pub const middle_x = [_]u32{ cell(76, 33), cell(77, 33), cell(78, 33) };
+    pub const middle_y = [_]u32{ cell(79, 33), cell(80, 33), cell(81, 33) };
+};
+
 // sand patch 9-slice, [row][col] with row/col 0 = top/left edge, 1 = inside, 2 = bottom/right
 pub const sand = [3][3]u32{
     .{ cell(5, 0), cell(6, 0), cell(7, 0) },
@@ -641,14 +666,60 @@ pub const objects = struct {
 
 // houses rendered whole by agent/blender/house.py (px rasterize ... relief: their elevation
 // and normals come from the render), placed as stamps; door: the door's column in the
-// bottom row
-pub const House = struct { stamp: Stamp, door: u8 };
+// bottom row; windows: lit at night
+pub const House = struct { stamp: Stamp, door: u8, windows: []const Window };
+// a window's glass lit from inside (house.py LIT): a glowing overlay of `tiles` tiles high
+// at sheet tile tx, ty, its top left x, y px in the stamp; its warm light stands on the
+// wall's ground line light[0], light[1] (stamp px), light[2] px up (the glass's middle),
+// reaching `radius` px (the light lifts every surface it reaches, the roof over it too: a
+// low eave close above the glass wants a short reach)
+pub const Window = struct {
+    tx: u8,
+    ty: u8,
+    tiles: u8 = 1,
+    x: u8,
+    y: u8,
+    light: [3]u8,
+    radius: u8 = 26,
+};
 pub const houses = struct {
+    // the thatched cottage over a timber frame and plaster, the dark straw
+    pub const a: House = .{
+        .stamp = .{ .tx = 80, .ty = 55, .w = 8, .h = 8 },
+        .door = 4,
+        .windows = &.{
+            .{ .tx = 79, .ty = 3, .x = 27, .y = 100, .light = .{ 35, 127, 19 }, .radius = 14 },
+            .{ .tx = 79, .ty = 3, .x = 87, .y = 100, .light = .{ 95, 127, 19 }, .radius = 14 },
+        },
+    };
     // the slate cottage over fieldstone, the user's cliff px on its stones and chimneys
-    pub const b: House = .{ .stamp = .{ .tx = 62, .ty = 54, .w = 7, .h = 8 }, .door = 3 };
+    pub const b: House = .{
+        .stamp = .{ .tx = 62, .ty = 54, .w = 7, .h = 8 },
+        .door = 3,
+        .windows = &.{
+            .{ .tx = 76, .ty = 3, .tiles = 2, .x = 18, .y = 94, .light = .{ 26, 127, 16 } },
+            .{ .tx = 76, .ty = 3, .tiles = 2, .x = 78, .y = 94, .light = .{ 86, 127, 16 } },
+            .{ .tx = 77, .ty = 3, .x = 20, .y = 54, .light = .{ 28, 115, 53 } },
+            .{ .tx = 77, .ty = 3, .x = 76, .y = 54, .light = .{ 84, 115, 53 } },
+        },
+    };
     // the farmhouse of old world parts: corrugated sheets, a solar panel, a stovepipe, a
     // woodshed
-    pub const c: House = .{ .stamp = .{ .tx = 69, .ty = 55, .w = 10, .h = 7 }, .door = 3 };
+    pub const c: House = .{
+        .stamp = .{ .tx = 69, .ty = 55, .w = 10, .h = 7 },
+        .door = 3,
+        .windows = &.{
+            .{ .tx = 78, .ty = 3, .x = 18, .y = 85, .light = .{ 26, 111, 18 } },
+            .{ .tx = 78, .ty = 3, .x = 78, .y = 85, .light = .{ 86, 111, 18 } },
+        },
+    };
+    // the barn, its gable end to the viewer: boards on a stone plinth, a red double door, an
+    // open hay loft, slates
+    pub const barn: House = .{
+        .stamp = .{ .tx = 89, .ty = 55, .w = 8, .h = 10 },
+        .door = 4,
+        .windows = &.{},
+    };
 };
 
 // a sword in a swing, 3x3 overlays centered on the player sprite (it sits at 1,0.5 tiles):

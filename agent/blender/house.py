@@ -1,9 +1,10 @@
 # houses (m6, kb/world-plan.txt section 2): a kit of parts (walls, timber frames, stones,
 # roofs, doors, windows, chimneys, old world tech) assembled per house and rendered whole in
-# the world's view, then cut into 16 px tiles. HOUSE=a|b|c picks a concept:
+# the world's view, then cut into 16 px tiles. HOUSE=a|b|c|barn picks one:
 #   a: thatch over a timber frame with white plaster, a stone chimney
 #   b: slate over fieldstone, two dormers, gable chimneys, a gabled door hood
 #   c: a farmhouse of reused old world parts: corrugated sheets, a solar panel, a stovepipe
+#   barn: board walls on a stone plinth, a red double door, a hay loft door, slates
 # real meters beside the player (the player's 22 px are 1.76 m: M px a meter): a door 2 m,
 # walls about 3 m to the eaves. units are art px, x right, y away from the viewer (0 is the
 # front wall), z up. TILT 1: the world's view (ground depth and height 1:1 on screen).
@@ -25,15 +26,24 @@ M = 12.5
 TILT = 1.0
 HOUSE = os.environ.get("HOUSE", "a")
 # a's straw: material and flute depth (plain: thatch 0.6; the rework, the user: calmer and
-# darker, the plain one read as an orange mass with rays)
+# darker, the plain one read as an orange mass with rays; the judge's pick: dark)
 THATCH = {"plain": ("thatch", 0.6), "rust": ("thatch_rust", 0.6),
           "old": ("thatch_old", 0.35), "dark": ("thatch_dark", 0.35)}[
-    os.environ.get("THATCH", "plain")]
+    os.environ.get("THATCH", "dark")]
+# LIT=1: the night glass only: glass and its glint in glass_lit, every other part a hole
+# (it hides what is behind it and renders clear, so the raster's outline inks the frame and
+# bars around the panes); one 16 px shot per tile of each kind of window; WINDOWS: every
+# window's kind, its overlay's top left in the stamp, its light (ground point and height),
+# printed for art.houses
+LIT = os.environ.get("LIT") == "1"
+WINDOWS = []
 
 PARTS = []
 
 
 def part(name, build, mat, shade=None):
+    if LIT:
+        mat = "glass_lit" if mat in ("glass", "glint") and name != "latch" else "hole"
     PARTS.append((f"{name}.{len(PARTS)}", "root", build, (1, 1, 1), (0, 0, 0), (0, 0, 0),
                   mat, shade))
 
@@ -160,6 +170,7 @@ def brace(x0, z0, x1, z1, w=2.0, y=-1.0, mat="timber"):
 # a casement window on the wall plane y: glass behind a frame, a cross bar, a sill
 def window(cx, z0, w, h, frame="timber", sill=True, bars=True, y=0.0):
     x0, x1 = cx - w / 2, cx + w / 2
+    WINDOWS.append((cx, y, z0, w, h, bars))
     part("glass", box(x0, y - 0.4, z0, x1, y + 1, z0 + h), "glass")
     f = 1.0
     part("frame", box(x0 - f, y - 1.2, z0 + h, x1 + f, y, z0 + h + f), frame)
@@ -261,16 +272,18 @@ def thatch(ax, ay, cy, r, ze, T, pitch, rng, flute=0.6, mat="thatch"):
 
 # a slope between two eave-parallel lines (y0, z0) to (y1, z1) from x0 to x1 in rows of
 # pieces (slates): each piece's lower edge stands proud of the row under it, so the raster
-# lines rows and the joints between pieces that sit at another height
+# lines rows and the joints between pieces that sit at another height; swap: x and y trade
+# places (a ridge along y: rows run along y from x0 to x1, the slope rises across x)
 def slate_slope(x0, x1, y0, z0, y1, z1, rng, row=4.0, piece=(5, 12), thick=1.0,
-                mat="slate", deck=True):
+                mat="slate", deck=True, swap=False):
     dy, dz = y1 - y0, z1 - z0
     k = math.hypot(dy, dz)
     sg = 1 if dy > 0 else -1
     ny, nz = -dz / k * sg, dy / k * sg
 
     def at(u, x, lift):
-        return (x, y0 + dy * u + ny * lift, z0 + dz * u + nz * lift)
+        y, z = y0 + dy * u + ny * lift, z0 + dz * u + nz * lift
+        return (y, x, z) if swap else (x, y, z)
 
     if deck:
         part("deck", hull([at(u, x, lift) for u in (0, 1) for x in (x0, x1)
@@ -381,9 +394,9 @@ def cottage_a():
     ze = HW - o * math.tan(math.radians(pitch))
     zr = thatch(hx + o, D / 2 + o, D / 2, 18, ze, T, pitch, rng, flute=THATCH[1],
                 mat=THATCH[0])
-    # a stone chimney through the ridge, right of the middle
-    chimney(6, 15, 31, 39, zr - 10, zr + 12, rng, pots=0)
-    return (128, 144), (64.0, 143.0)
+    # a stone chimney through the ridge, right of the middle; its cap under max_lift 80
+    chimney(6, 15, 31, 39, zr - 10, 77, rng, pots=0)
+    return (128, 128), (64.0, 127.0)
 
 
 # ---------- concept b: slate over fieldstone, dormers, gable chimneys, a door hood ----------
@@ -522,8 +535,124 @@ def farmhouse_c():
     return (160, 112), (64.0, 111.0)
 
 
-CELL, GROUND = {"a": cottage_a, "b": cottage_b, "c": farmhouse_c}[HOUSE]()
+# ---------- the barn: its gable end to the viewer (kb/world-plan.txt 2b) ----------
+
+# upright boards from x0 to x1 standing on z0 up to top(x) (a gable's slope: a run never
+# crosses its apex), each a little proud or sunk, a batten on every joint
+def boards(x0, x1, z0, top, rng, mat="timber"):
+    x = x0
+    while x < x1 - 0.5:
+        w = rng.uniform(5, 7)
+        b = x1 if x1 - (x + w) < 3 else x + w
+        y = -0.3 + rng.uniform(0, 0.3)
+        part("board", hull([(p, q, z) for q in (y, 1) for p in (x, b) for z in (z0, top(p))]),
+             mat)
+        x = b
+        if x < x1 - 0.5:
+            part("batten", hull([(p, q, z) for q in (-1.2, 0) for p in (x - 0.6, x + 0.6)
+                                 for z in (z0, top(p))]), mat)
+
+
+def barn():
+    rng = random.Random(13)
+    W, D, HW, rise, o = 118, 80, 40, 32, 3.0
+    hx = W / 2
+    t = rise / hx
+    zr = HW + rise
+    ze = HW - o * t
+
+    def gable(x):
+        return zr - abs(x) * t
+
+    # the double door (3x3 tiles with its frame) and the hay loft door over it
+    door_w, door_h = 42, 44
+    dl, dr = -door_w / 2, door_w / 2
+    fl, fr = dl - 3, dr + 3
+    lw, l0, l1 = 16, 50, 62
+    # a stone plinth with the user's cliff px, broken by the door
+    stone_wall(-hx - 1, hx + 1, 0, 7, -0.2, rng, course=(7, 7), length=(6, 12),
+               mats=("stone", "stone_dark"), holes=[(fl, fr, 0, 99)])
+    part("body", hull([(x, y, z) for y in (1, D) for (x, z) in
+                       ((-hx, 0), (hx, 0), (-hx, HW), (hx, HW), (0, zr))]), "timber")
+    # boards: the sides on the plinth, over the door, around the loft door (runs split at
+    # the apex so each board's top is one slope)
+    boards(-hx, fl, 7, gable, rng)
+    boards(fr, hx, 7, gable, rng)
+    boards(fl, -lw / 2 - 2, door_h + 3, gable, rng)
+    boards(lw / 2 + 2, fr, door_h + 3, gable, rng)
+    boards(-lw / 2 - 2, 0, l1 + 2, gable, rng)
+    boards(0, lw / 2 + 2, l1 + 2, gable, rng)
+    boards(-lw / 2 - 2, lw / 2 + 2, door_h + 3, lambda x: l0 - 1, rng)
+    # the door: two leaves of red planks in a timber frame, a z brace on each
+    for (p, q) in ((fl, dl), (dr, fr)):
+        part("jamb", box(p, -1.6, 0, q, 0, door_h + 3), "timber")
+    part("lintel", box(fl - 1, -2.0, door_h, fr + 1, 0, door_h + 3), "timber")
+    for s in (-1, 1):
+        a, b = (dl, 0) if s < 0 else (0, dr)
+        for i in range(4):
+            dy = rng.uniform(0, 0.4)
+            w = (b - a) / 4
+            part("board", box(a + i * w, 0.4 + dy, 0, a + (i + 1) * w, 1.5, door_h),
+                 "paint_red")
+        for z in (3, door_h - 6):
+            part("rail", box(a + 1, -0.6, z, b - 1, 0.4, z + 3), "paint_red")
+        brace(a + 2, 6, b - 2, door_h - 6, w=3.0, y=-0.6, mat="paint_red")
+        brace(b - 2, 6, a + 2, door_h - 6, w=3.0, y=-1.0, mat="paint_red")
+    part("bolt", box(-3, -1.8, door_h * 0.45, 3, -0.6, door_h * 0.45 + 1), "timber")
+    # the hay loft: an open door, the dark inside, hay heaped on its floor
+    part("loft", box(-lw / 2, 0.2, l0, lw / 2, 1, l1), "sorter_hole")
+    for i in range(7):
+        x = -lw / 2 + 1.5 + i * (lw - 3) / 6
+        part("hay", ball(x, -0.5 + rng.uniform(0, 1), l0 + rng.uniform(0.5, 2.5),
+                         rng.uniform(2.2, 3.2)), "thatch")
+    for (p, q) in ((-lw / 2 - 2, -lw / 2), (lw / 2, lw / 2 + 2)):
+        part("jamb", box(p, -2.6, l0 - 1, q, 0, l1 + 2), "timber")
+    part("lintel", box(-lw / 2 - 2, -2.6, l1, lw / 2 + 2, 0, l1 + 2), "timber")
+    part("sill", box(-lw / 2 - 3, -3.4, l0 - 2, lw / 2 + 3, 0, l0), "timber")
+    # slates on two slopes, the ridge along y; verges over the gables, barge boards on the
+    # front one
+    for s in (-1, 1):
+        slate_slope(-o, D + 2, s * (hx + o), ze, 0, zr, rng, row=4.6, piece=(10, 18),
+                    mat="slate_side", swap=True)
+        pts = []
+        for (x, z) in ((s * (hx + o), ze), (0, zr)):
+            pts += [(x, y, z + dz) for y in (-o - 0.6, -o + 1.4) for dz in (-2.6, 1.4)]
+        part("barge", hull(pts), "timber")
+    part("ridge", hull([(x, y, zr + dz) for y in (-o, D + 2)
+                        for (x, dz) in ((-2, 0.4), (2, 0.4), (0, 2.2))]), "slate_side")
+    return (128, 160), (64.0, 159.0)
+
+
+CELL, GROUND = {"a": cottage_a, "b": cottage_b, "c": farmhouse_c, "barn": barn}[HOUSE]()
 
 BONES = [("root", None, (0, 0, 0), (0, 0, 1))]
 ACTIONS = {"still": [(0, {"root": (0, 0, 0)})]}
 SHOTS = [("house", "still", "down", [0], [])]
+
+
+# the windows on screen: a kind per size, the overlay (1 or 2 tiles high, around the glass
+# and its outline) at whole px in the stamp, the light at the wall's ground line as high
+# as the glass's middle
+def window_shots():
+    gx, gy = GROUND
+    kinds, shots, actions = [], [], {}
+    for (cx, y, z0, w, h, bars) in WINDOWS:
+        key = (w, h, bars, (gx + cx - w / 2) % 1, (gy - z0 - y * TILT) % 1)
+        tiles = 1 if h + 2 <= 16 else 2
+        sx, sy = gx + cx, gy - y * TILT - z0 - h / 2
+        ox, oy = math.floor(sx - 8), math.floor(sy - 8 * tiles)
+        if key not in kinds:
+            kinds.append(key)
+            for k in range(tiles):
+                # every action keys the one timeline: a tick of its own
+                name, tick = f"w{len(kinds) - 1}_{k}", 10 * len(shots)
+                actions[name] = [(tick, {"root": ("loc", -ox, 0, oy + 16 * k)})]
+                shots.append((name, name, "down", [tick], []))
+        print(f"window kind {kinds.index(key)} tiles {tiles} at {ox} {oy} light "
+              f"{gx + cx:.1f} {gy - y * TILT:.1f} {z0 + h / 2:.1f}")
+    return shots, actions
+
+
+if LIT:
+    SHOTS, ACTIONS = window_shots()
+    CELL = (16, 16)

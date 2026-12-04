@@ -37,3 +37,5 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   or windows too (a new audio backend, linux only calls out) [linux and deck first];
   languages: english in the code, or all text in a table per language [the table now];
   minimap: none, the map screen only, or a corner minimap [none]
+- q house3 follow ups (review 2026-12-03-house3): a lamp by the barn door at night (today a
+  near black mass)? warmer window light pools (they read green on grass)? agent: yes, yes

@@ -1,7 +1,7 @@
 # golden for tests/scenarios/poise.txt: the state every 60 ticks and at the end, then the sound (headless mix)
 # intended? rewrite the golden files: zig build test -Dbless
 tick=60 hour=12.07 x=327.2 y=368.0 tile=20,24 dir=left mode=attack move=riposte weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=3 cam=175.2,294.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=60.0
-tick=120 hour=12.13 x=425.4 y=512.0 tile=27,33 dir=left mode=attack move=riposte weapon=great mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=273.4,438.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=30.0
-tick=180 hour=12.20 x=423.3 y=512.0 tile=26,33 dir=left mode=idle move=riposte weapon=great mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=271.3,438.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=30.0
-tick=184 hour=12.20 x=423.3 y=512.0 tile=26,33 dir=left mode=idle move=riposte weapon=great mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=271.3,438.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=30.0
-sound rms_db=-21.8 peak_db=-7.3 silent=0.00 clipped=0 clicks=0
+tick=120 hour=12.13 x=425.4 y=544.0 tile=27,35 dir=left mode=attack move=riposte weapon=great mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=273.4,470.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=30.0
+tick=180 hour=12.20 x=423.3 y=544.0 tile=26,35 dir=left mode=idle move=riposte weapon=great mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=271.3,470.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=30.0
+tick=184 hour=12.20 x=423.3 y=544.0 tile=26,35 dir=left mode=idle move=riposte weapon=great mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=271.3,470.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=30.0
+sound rms_db=-21.8 peak_db=-7.7 silent=0.00 clipped=0 clicks=0

@@ -29,7 +29,7 @@ step 1
 expect weapon=great
 tp 60 30
 step 2
-tp 27 32
+tp 27 34
 tap left
 step 1
 tap attack

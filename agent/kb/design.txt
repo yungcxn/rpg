@@ -426,3 +426,18 @@ werewolf mode (the user, 2026-11-29):
   count go on); up close a parryable kick that pauses the count; spot range 128 kept, an
   edge marker shows an off screen lock; day only (6-20), it sleeps folded at night. Burst
   harm 3 half hearts stays the agent's proposal, tuned in play.
+- picks 2026-12-04 (the user took the agent's recommendation on each):
+  death screen: still air (kb/death-screen.txt 1): the world freezes at the blow and goes
+  silent, only the player falls; one cicada call starts the summer again, a part per
+  syllable; cut to the spawn while the chorus plays on; quick to skip after the first.
+  hands and tree (kb/hands-tree.txt q1-q9): the left hand one ring, specials replace the
+  blade, the lantern a weak class of its own (a torch trade at night); the right ring all
+  consumable kinds; a use is committed 40 ticks, a hit before 28 cancels and keeps the
+  item; keys the souls layout as built; the right hand per form as data; 5 branches by
+  play style (blade, body, signal, forms, hands); respec free at the well; costs 1 / 1-2 /
+  3 by depth with 40 enhancers; the tree a garden tree whose buds open.
+  morph sound kit A (kb/morph-detail.txt): a kit per form as Form data, the human sound
+  re-pitched plus one form layer on the tick, own sounds only where the human has none.
+  wolf details: a forced change back costs nothing yet, torn in look and sound (a winded
+  stand after a feel test); a far fox answers the howl at night; breath puffs only below
+  14 c, rare; the shadow leading the change after the art lane.

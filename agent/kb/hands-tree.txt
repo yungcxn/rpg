@@ -1,0 +1,275 @@
+hands-tree: left / right hand and the skill tree, concept (agent, 2026-12-04)
+
+Doc only, read against HEAD d2b4716 (the game not run). The user's decisions: kb/design.txt
+2026-12-04 (generic features q round: hands, progression). Numbers are proposals, untuned.
+Line refs: file:line at d2b4716. Picks marked "rec" are the agent's; the q's at the end decide.
+
+today (what the two systems replace or grow from):
+- left side: three weapon classes cycled by swap (V / N, d-pad right; Player.zig:329, all from
+  the start), plus one held key item (the lantern) cycled by item (Q, square, d-pad down;
+  items.zig:131) and drawn at the hand even while swinging (scene.zig:1234).
+- use: food is eaten only in the open bag, which stops the world (Game.zig:1071): a free
+  paused heal. Stacks: 8 slots of 9 (items.zig:59), the bag a key row + two stack rows.
+- max hearts 3 (Game.zig:26), stamina 100 (Game.zig:44): constants, no progression at all.
+
+research (memory, unverified; the why matters more than the numbers):
+- zelda alttp / oot: 4 pieces make a heart (alttp 24 pieces + containers, 3 to 20 hearts).
+  Why: exploration pays in small, frequent wins; every 4th find is a felt jump. Healing is
+  instant from the pause menu (fairies, potions): fine for zelda's fights, wrong for ours.
+- botw: spirit orbs traded for a heart or a stamina vessel. The trade happens at statues:
+  not ours (hard rule); our pieces combine by themselves.
+- dark souls / elden ring: estus on a quick slot, a committed drink (about 1-1.5 s) a hit
+  punishes, items cycled on d-pad down, used on square; weapons per hand on d-pad left /
+  right. Why: healing is a risk read like an attack. Levels from a currency: grind as a
+  difficulty valve (we have no currency; rejected in kb/features.txt progression).
+- hollow knight: mask shards (4 a mask), vessel fragments (3 a vessel); charms (about 45)
+  under a notch budget (3 to 11), swapped freely at benches. Why: a found budget forces a
+  build, free swaps invite trying; most charms change play (quick focus, dashmaster), few
+  are bare percent. Its heal (focus, about 0.9 s, interruptible) is the closest to ours.
+- skyrim: 18 skill trees, 251 perks with ranks, a point per level (about 80 by level 81),
+  nodes gated by the skill's level and a parent; reset per skill since legendary skills.
+  Why: specialise by use. Known weakness: many nodes are +20 %, the remembered ones change
+  play (bow slow time, power attack variants, silent roll, quick shot).
+- sekiro: points from xp, whole trees opened by found texts. ori (blind forest): 3 trees,
+  about 33 abilities, points from xp and from found ability cells. Why found points: the
+  designer knows the player's ceiling per region, so fights stay tunable without grind.
+- smallest fit for us: zelda pieces as they are; a skyrim-shaped tree (parents, branches)
+  paid only with found enhancers (ori's cells, no xp, no levels); hollow knight's rule that
+  every node changes play; souls' committed use on a quick slot.
+
+hands, for the player:
+- left hand: one ring of the weapon classes and the special items (rec, q1). What is in it
+  is what the attack keys do: light, heavy, charge, parry, spell keep their keys. A special
+  item is a unique, kept thing held and drawn in the hand that replaces the blade while held:
+  the lantern now (a weak bash: 1 damage, short reach, embers on hit; it lights 72 px),
+  later tools that open places (candidates: a hook line to posts, a magnet on a cable that
+  pulls scrap and loose plates, a sling). Night becomes a souls torch trade: light or blade;
+  the saber glows a little, a tree node (belt lantern) lifts the trade later.
+- right hand: the consumables, a ring of every consumable kind in the bag in bag order
+  (rec, q2), with the count over all its stacks. Never drawn on the sprite. Use key: the
+  item goes off; next key: the next kind. The last one used: the hand moves to the next
+  kind (or empty). The bag no longer eats: E on a stack puts that kind in the right hand,
+  E on the left row puts that thing in the left hand. The bag stays a paused window to
+  look and arrange.
+- use (rec, q3): a committed use of 40 ticks; the effect lands at tick 28 (bite, gulp), the
+  item is taken then; walking at 0.4 of walk speed, no run, no attack; a hit before tick 28
+  cancels and keeps the item (the hit is the punishment); a roll press cancels only after
+  28 (cancel_from, like moves). Apple 28 + 12, soda 20 + 12 (a quick gulp, heals less).
+  Buffered in the 10 tick press buffer like an attack. Nothing to heal (full hearts): a huff
+  (the tired sound), nothing taken.
+- what the player sees, sprite untouched by the item: the body dips the head and bobs for
+  the use (2-3 frames from the idle rig, placeholder: the idle frame held); the item's icon
+  floats 6 px over the head and shrinks in 3 steps as it is eaten; crumbs (apple: red and
+  peach bits) or fizz (soda: snow dots rising); the heart fills on the heal tick with the
+  heart flash run backward; sounds per item (crunch crunch swallow, can hiss, glug, a
+  clink of the empty can). A cancelled use: the icon drops back into the hud slot.
+- inputs, keyboard (rec, q4): Q use (the right hand), X next in the right hand, V / N next in
+  the left hand (as swap today); the two hand key sets get O (use) and M (next). Pad: square
+  use, d-pad down next in the right hand, d-pad right next in the left hand (souls slots as
+  built: kb/design.txt pad). Menu labels: Left, Right, Item (interact keeps Use). The menu's
+  quit stays on the use key (input.zig:129).
+- hud (top left, beside the hearts): two slots, left then right, where the held slot is
+  today (scene.zig:1054). Left: the weapon sign as built (flip on change, cells 83-91) or the
+  special's icon; right: the icon and a single digit count (stacks hold 9; the count of all
+  stacks shows 9+ as 9 with a sand dot). Next item: the slot flips like the weapon sign (6
+  ticks). Using: the slot's icon is the one floating over the head, the slot shows its
+  frame empty until the use ends or cancels. No ring preview: 320x180 has no room.
+- forms: a form's own class fills the left hand (claws today, Player.zig:409); the left key
+  does nothing in a form (as swap today) and the left slot hides (decided: the wolf hides the
+  weapon sign). The right hand per form is data (rec, q5): the wolf gulps (use x 0.6, a snap
+  and a chew growl), the cyborg as the human, the vampire none (it heals by its drain grab,
+  kb/morphs.txt; its right slot shows the frame crossed in wine), the leopard decided with
+  its move set. No use during the change.
+
+hands, data model (comptime tables, nothing allocated, no per frame work beyond today's):
+- combat.Weapon gains lantern before claws (combat.zig:11, weapons = 4): a special item is a
+  class, its moves a comptime table like the others (the lantern: a bash light chain of 2,
+  no charge, spell as every class); a tool with an effect gets a Cast (the hook line: a cast
+  like bolt). So the left ring is Player.weapon plus an owned set: left: EnumSet(Weapon) in
+  Game (the three blades owned from the start, the lantern on pickup). Swap walks the owned
+  set. Form.lantern goes (a form's class is never the lantern); the light comes from a class
+  field light: ?items.Light (the lantern 72, sand / orange; the saber's glow moves there).
+- items.Info: kind key goes (the lantern is no bag item any more, its pickup adds to left);
+  consumables gain use: Use{ windup: u8, recover: u8 } (apple 28 / 12, soda 20 / 12).
+- items.Inventory: held, keys, cycle_held, light go (items.zig:60-148); right: ?Item and
+  next_right() (the next kind present after right, wrapping; null when the bag has none).
+- Player: Mode gains use (Player.zig:13); Input gains use: ?items.Use (Game fills it from
+  the right hand when the press starts, null: nothing to use); a flag used (the effect tick,
+  read by the game like started and rolled); Form gains use_scale: f32 (0: no right hand).
+  Press gains use (combat.zig:716), so the buffer and cancels work unchanged.
+- Game: on player.used: inventory.take(right), heal, sounds, crumbs; hurt cancels use like
+  an attack (Game.zig:1204-1205).
+
+hands, what changes (file:line):
+- input.zig:4-21 Action: item becomes use, next added; bindings 33 (Q, O; X, M), 41 stays;
+  labels 58, 64 (Item, Left, Right); menu_groups 121 lists next; footer 129 reads use.
+- pad.zig:58 use on square only, next on d-pad down; pad.zig:64 unchanged.
+- combat.zig:11-12 lantern class, 127 its table, 716 Press.use; Game.zig:1218-1226 pressed()
+  orders use after parry.
+- items.zig:6-148 as above; Game.zig:319, 339-342 next in the right hand; 357-366 and
+  1069-1082 use_slot puts things in hands, eats nothing; 376 and 858 lantern pickup to left.
+- Player.zig:36-90 Form (use_scale, lantern out), 131-151 Input, 329-332 swap over the owned
+  set, 366-401 begin() starts a use; a use tick like attack_tick.
+- scene.zig:1050-1055 the two slots, 1234-1240 held_lantern reads player.weapon, 1563 the
+  light from the class; ui.zig:130-206 Hud: a second flip for the right slot, the float.
+- tests to rewrite: Game.zig:1509-1566, 1581-1612, 1851-1855 (the Q and bag eat tests).
+- art: the use bob, the floating icon steps (3 per item), crumbs and fizz particles, the
+  lantern bash (the rusty swing as placeholder until felt, kb/design.txt combat core).
+- kb/design.txt:207 ("the lantern stays on q") is superseded once q1 is picked.
+
+progression, for the player:
+- heart pieces: 4 make a heart, 3 hearts to 8 (20 pieces). Stamina pieces: 4 make a vessel
+  of +25, 100 to 200 (16 pieces); the bar grows 8 px a vessel (32 to 64 fill px). Pieces
+  combine by themselves (no statue, no trade). Found: a toast with the heart (or capsule) in
+  quarters, the new quarter filling; the 4th pops a new heart into the row (the heart flash
+  and chips run backward, chips flying in) or stretches the bar with a sand glint.
+- enhancers: the third find, the tree's point. Look (agent pick): a palm sized old world
+  cell, a capsule like the stamina bar's with a pink core that pulses, a low hum close by;
+  a tool, nothing revered. Found: a toast with the count; the bag's tree tab gets a sand dot
+  while one is unspent.
+- where (for the full world, placed as regions land; fewer if the world stays small): 40
+  enhancers: 14 secrets (hidden spots, behind tools, ruins), 14 the first fall of each
+  creature kind (crab, collie, banger, kite, pigeonhole, heron, glass, buzzard, baler,
+  condenser, shrike, stag, tripod, pike: each new kind teaches and pays once), 8 chests deep
+  in ruins, 4 chores (the herd drive, a kite reel). Heart pieces: secrets 12, chores 4, big
+  creatures 4. Stamina pieces: places hard to reach on foot (ledge routes, timed crossings).
+
+tree, for the player:
+- 5 branches (rec, q6): Blade, Body, Signal (spells), Forms, Hands. A branch: a root, two
+  twigs of two, a tip that needs either twig's end (6 nodes); Forms: a root, a gauge node,
+  then a twig of two per form, shown once the form is gained (10 with all four forms). 34
+  nodes. Costs by depth (rec, q8): root 1, twig 1 then 2, tip 3; 54 in all; 40 enhancers buy
+  about three quarters: a full run cannot take everything, so a build matters.
+- every node changes a move or a rule, never a bare percent (skyrim's weak half). Nodes:
+  Blade: root Hold fast (a charge is full at 32 ticks, not 45); twig Long chain (sword
+  chain 4, greatsword 3), Roll cut (roll attack from 14 ticks after a roll, its wind up
+  invulnerable); twig Planted (armor through the charge stance and every heavy's wind up),
+  Open wound (a riposte refills half the stamina bar); tip Breaker (a full charge breaks
+  any poise bar at once).
+  Body: root Second breath (stamina back after 24 ticks, not 40); twig Tumble (a second roll
+  in the last 6 ticks of one at half cost), Long stride (sprint attack after 10 ticks of
+  running, not 20); twig Turn the blow (a clean parry refills 30 stamina), Sure foot (half
+  knockback, no flinch from a half heart hit); tip Hang on (a killing hit leaves half a
+  heart, once per rest at the well).
+  Signal: root Static (a clean parry gives 20 mana); twig Arc (a bolt that hits jumps once
+  to another machine within 40 px), Twin bolt (bolt then bolt is one press: a double cast);
+  twig Ground (the nova shoves 16 px and chips 2 poise), Feedback (a parried lunge sends a
+  free bolt back); tip Overload (the nova on a full bar empties it for a double ring that
+  staggers all within 56 px).
+  Forms: root Quick change (in 24 ticks, not 40; the change shoves robots back); Kept heat
+  (the gauge refills in 90 s; an empty gauge waits for the move to end before the change
+  back). Wolf: Pack pounce (a pounce that lands chains into the maul), Long howl (the howl
+  reaches 72 px and gives 30 stamina). Cyborg: Overclock (the thruster dash rams for 2 and
+  breaks poise), Steady lens (an open robot glints in the lens's red). Vampire: Thirst (the
+  drain grab heals a full heart), Mist walk (the mist step passes robots, leaves a slowing
+  haze). Leopard: with its move set.
+  Hands: root Quick bite (a use in 26 ticks, not 40); twig Walk and eat (full walk speed
+  while using; a roll cancels before the bite and keeps the item), Second helping (every
+  heal item gives half a heart more); twig Belt lantern (the lantern hangs at the belt
+  with a blade in hand, 48 px light, drawn at the hip), Forager (cut bushes drop food 1 in
+  2, not 1 in 4); tip Quick hands (a use cancels a move's recovery like a roll).
+- respec (rec, q7): free at the well (Game.zig:1119; a rest point later): every node back,
+  every enhancer back. Elsewhere bought is bought.
+- how it differs from skyrim (system kept: points, parents, branches, can not take all):
+  points only found (no levels, no xp, no skill use), 5 branches by play style instead of
+  one per skill, no level gates (a parent is the only gate), every node a play change, a
+  free respec at the well, the screen a plain garden tree in the bag (no stars, no
+  constellations, no night sky).
+
+tree screen at 320x180 in the 16 colors (rec look, q9):
+- a tab of the bag window (paused like the bag): tabs Bag | Tree on the plate's top edge,
+  turned with L1 / R1 on the pad (every playstation menu) and Tab on the keys (the bag then
+  opens on I only). Inside the narrowest view (240 x 180), a comptime check as for every
+  window.
+- a plain garden tree: a trunk from the bottom middle, five boughs fanning up, twigs off
+  them (rust, brown, ink lines 1-2 px, drawn as sheet cells). Nodes are buds on 16 px cells
+  at a 20 px pitch: about 11 columns by 4 rows = 220 x 80, the trunk 16 below, the item line
+  two rows (24) at the bottom, the tab 13 on top: about 150 high.
+- states by color and shape, no alpha: locked (its parent not owned) a closed bud in navy
+  and ink; buyable a closed bud in its bough's green with a sand rim that breathes (the ui
+  breathe, 1 px per 20 ticks); owned an open flower in its branch's color with a small
+  icon of what it does (Blade snow and sky, Body green and lime, Signal pink and purple,
+  Forms red and wine, Hands orange and sand). Not enough enhancers: the cost glyphs show in
+  red.
+- the cursor: the bag's corner brackets, the d-pad / WASD jumps to the nearest node in that
+  direction (a comptime neighbour table, 4 per node). The item line: the name in gild, the
+  about in font b, the cost as enhancer glyphs, "have n" right.
+- buy: hold confirm 20 ticks (a ring of 8 px closes round the bud), then the bud swells 2
+  ticks and opens over 6 with a burst of petals (particles in its color), a soft pop and a
+  rustle, the toast-like glint along the twig to its children. At the well the tab shows
+  "regrow" on square / Q: every flower closes back to a bud from the tips down.
+
+tree, data model:
+- src/game/tree.zig (new): Node = enum(u8) of the 34; Branch = enum(u3) of 5; nodes =
+  comptime EnumArray(Node, Info{ branch, parent: ?Node, alt: ?Node (the tip's second
+  parent), cost: u2, at: [2]u4 (grid column, row), name, about, icon }); Owned =
+  EnumSet(Node) (34 bits, one u64). A comptime check: every parent sits nearer the root,
+  costs sum to 54, no two nodes share a cell, every node reachable.
+- effects as data, folded once per buy or respec, never per frame: Build = a packed struct
+  of the numbers and flags the nodes touch (charge_full, stamina_rest, roll_attack_grace,
+  sprint_min, use_ticks, heal_bonus, drop_every, flags: breaker, hang_on, belt_lantern,
+  ...); build(owned) folds each owned node's delta over base. The code reads Build where it
+  reads the constant today (Game.zig:59-60, combat.zig:708-714, items use).
+- moves a node changes (Long chain, Roll cut): flattened at comptime like m1 architecture
+  B: per class a [2]Class (with and without the class's node), chosen by one bit of Owned;
+  combat.spec(w, m) takes the variant. Tiny (classes x 2 x 16 Specs).
+- Game: owned: tree.Owned, build: tree.Build, enhancers: u8, hearts: u8 (max, half
+  hearts), heart_pieces: u2, stamina_max: f32, stamina_pieces: u2; the world's pickups
+  gain heart_piece, stamina_piece, enhancer (items.Item, kind progress: counted, never in
+  the bag).
+
+progression, what changes (file:line):
+- Game.zig:26 max_health stays the start, max per game (hearts); its readers 1077, 1120,
+  1210, tests; Game.zig:44 max_stamina to stamina_max with 811; scene.zig:24 hearts from the
+  game; scene.zig:1075 stamina_px by stamina_max; the capsule pieces per vessel (art.stamina).
+- items.zig:12 Kind gains progress; Game.zig:376, 858 route progress pickups to the counters
+  and the toast (ui.zig toast with quarters).
+- pad.zig:41-44 Context gains tree (or the bag context with a page); ui.zig a tree cursor.
+- tests: a tree.zig unit test per comptime check, Build folds; tests/explore.zig walks use
+  and its cancels with the other modes; a scenario for pieces combining.
+
+open choices (q, the agent's recommendation each):
+- q1 left hand: a) one ring of weapons and specials, a special replaces the blade (the
+  lantern a weak class; the torch trade at night); b) as today: the weapon plus a held
+  special beside it, both live (lantern and blade together), specials used on their own
+  key. a needs no new key, scales to many tools (zelda: one tool on a button), makes night
+  a choice the tree can lift later; b keeps today's night feel but costs a sixth hand key
+  and draws two things in one hand. Rec a.
+- q2 right hand ring: a) every consumable kind in the bag, in bag order, nothing to set up;
+  b) a ring of up to 4 kinds picked in the bag (souls quick slots). a is zero setup and fits
+  two kinds today; b pays once there are 6+ kinds. Rec a, b if kinds grow.
+- q3 use: a) committed 40 ticks, effect at 28, a hit cancels and keeps the item, slow walk;
+  b) souls: the item is spent at the start, a hit wastes it; c) instant (zelda). a is a
+  real risk without making finite food (no shops) feel lost; b is harsher than a world
+  with few apples should be; c brings back the free heal the user removed. Rec a.
+- q4 keys: a) Q use, X next right, V next left (O, M, N on the other set); pad square use,
+  d-pad down next right, d-pad right next left, souls slots as built; b) pad d-pad left for
+  the left hand so names match sides (d-pad right then the right hand, square use). a keeps
+  the pad rule (souls equivalents) and the built pad; b reads literally but breaks souls
+  habit (souls' weapon hand is the right). Rec a.
+- q5 right hand in forms: a) every form uses it at its own speed; b) human only (heal before
+  you change); c) per form as data: wolf fast, cyborg as human, vampire none (it drains).
+  c costs one field and gives each form a flavor; b is simplest but punishes long wolf
+  fights. Rec c.
+- q6 branches: a) 5 by play style (Blade, Body, Signal, Forms, Hands), 34 nodes; b) one per
+  class and form, skyrim's per skill (rusty, great, saber, spells, wolf, cyborg, vampire,
+  leopard, body, hands: 10 branches, ~60 nodes, more with each class); c) 3 (ori: combat,
+  body, forms), about 18 nodes. a fits the 240 px window and grows only with forms; b is
+  closest to skyrim but too wide for the screen and costs nodes per class; c is thin for a
+  full tree. Rec a.
+- q7 respec: a) none, bought is bought (skyrim before legendary); b) free at the well (a rest
+  point later; hollow knight benches, hades); c) a rare found item resets one branch (elden
+  ring tears). a punishes trying the forms that come late; c adds a fourth find. Rec b: the
+  limit is the enhancer count, not the undo.
+- q8 counts and costs: a) costs 1 / 1-2 / 3 by depth, 54 in all, 40 enhancers (about three
+  quarters); b) every node 1, 34 in all, 26 enhancers (the same share, simpler); c) enough
+  enhancers for all (ori: a full run completes the tree). a gives tips weight and early
+  nodes come fast; b reads simplest; c removes the build. Rec a.
+- q9 look: a) a plain garden tree, buds that open into flowers (pastoral, the user's flower
+  style; never a sacred or world tree); b) a wiring board from a pod, pads that light up
+  (old world tech, the pod signal); c) roots under the ground. a matches "zweige" and the
+  land; b ties to the lore but reads as a menu of circuits. Rec a.
+
+not drafted (named only): ranks on a node (skyrim's), a 9+ two digit count, more than 4
+left hand things in the bag's left row (4 columns today, ui.zig:76), the leopard's twig,
+the respec screen's motion beyond the closing buds, sounds beyond the named ones.

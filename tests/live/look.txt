@@ -6,12 +6,13 @@ clock 12
 step 5
 probe
 expect palette=100.00 luma>0.5 gpu_ms<2
-# the lantern in hand lights the player at night
+# the lantern in hand lights the player at night; the 4 tile road crosses both edges here
+# (2026-12-04: edge 0.302, 0.274 with the one tile path)
 give lantern
 clock 0
 step 5
 probe
-expect palette=100.00 luma<0.35 center>0.45 edge<0.3
+expect palette=100.00 luma<0.35 center>0.45 edge<0.32
 tp 47 15
 step 5
 probe

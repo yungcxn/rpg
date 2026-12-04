@@ -15,12 +15,24 @@ then remove its worktree; the next step of its item starts at once.
   (big flowers at sunflower size), house3 (night windows, a in game, the barn), ground2
   (the user's path wider, their hatch in clusters; kb/design.txt m6 ground round 2).
   The user 2026-12-03: finish what runs, start no new work.
-- session 2026-12-04 (HEAD d2b4716): /tmp scratch is gone (reboot); one background agent
+- session 2026-12-04 (HEAD 5d537c3): /tmp scratch is gone (reboot); one background agent
   per lane resumed from its lane log, each writes its lane log after every step (the
   user: "keep worklog syncd always so session abrupt is not destructive"). A cut session:
   read the three lane logs below, they hold the exact state; then resume the same way.
-  Running: flora2 (gate, judge, page shot), house3 (gate, barn, page, judge), ground2
-  (test bless, shots, page 2026-12-04-ground2, judge, gate); scratch in ~/Documents/rpg-crew.
+  Scratch in ~/Documents/rpg-crew. flora2 done (lane log; gate --gpu green but the two
+  capture checks; 26 golden images blessed; judge new on all 8 after a north reshoot and
+  the lupins moved to 54..56 x 5..6): page ~/Documents/rpg-review/2026-12-03-flora2 served
+  on 47323, waits on the user's verdicts. house3 and ground2 merged
+  2026-12-04 on the user's yes (taste.txt): debug_view.png tile conflict settled by the
+  rebless; the barn (62..69 x 10..19) and the road arm met at 69,18: the arm stays 3
+  wide (70..72) to row 19, 4 wide from row 20 (world.zig way calls); goldens reblessed;
+  gate --gpu green (log 2026-12-04-2). Open from house3: a lamp at the barn door, warmer
+  light pools (they read green; ask.txt). Worktrees removed, patches in
+  ~/Documents/rpg-lane-archive.
+  Started 2026-12-04 from 5d537c3 (worktree isolation, paths in git worktree list):
+  tripod (the survey tripod, sight module; lane log agent/log/lane-tripod.txt in its
+  worktree) and wolf-sound (kit A, steps by strip data, wolf sounds; lane-wolf-sound.txt).
+  Next after wolf-sound (same files): death screen still air, wolf-change; then hands.
 - resume here (session end 2026-12-03, HEAD 6c9f70a): three lanes from dec7f4e, each told
   to finish or halt with its exact state in its own agent/log/lane-<name>.txt:
   flora2 .claude/worktrees/agent-a0ba871a7115b59ef (big flowers at sunflower size),
@@ -49,8 +61,8 @@ then remove its worktree; the next step of its item starts at once.
   saving for now; a death screen, original: concepts proposed, the user picks, then a
   restart; left hand (weapon, special items) and right hand (consumables, stacks, not on
   the sprite); heart and stamina pieces plus a skill tree spent with found enhancers
-  (branches). Concept rounds running (2026-12-04): death screens kb/death-screen.txt,
-  hands and tree kb/hands-tree.txt; then q rounds. Lanes after, from the
+  (branches). Picked 2026-12-04 (kb/design.txt): death screen still air; hands and tree
+  per kb/hands-tree.txt with all agent picks. Lanes: death, hands, tree; then from the
   top 10: title and main menu, settings file and menu (volume per bus, shake, flash, text
   speed), fullscreen, key rebinding, pause menu with quit confirm and focus pause, use
   prompts, map screen, soft lock on; the rest of the q in ask.txt
@@ -58,7 +70,23 @@ then remove its worktree; the next step of its item starts at once.
   sound effects, every small detail (love in the detail): a pass per form (wolf now,
   cyborg, vampire, leopard as they land): the change itself (particles, light, body, the
   hud), and every move's sound morphed per form (steps, roll, swings, hits, breath, voice)
-  audit and plan running (2026-12-04, kb/morph-detail.txt), then a wolf pass lane
+  audit done (kb/morph-detail.txt): wolf steps are the human's on 2 of 4 frames
+  (Game.zig:460), the change is one sound and one tuft on tick 1, a forced change back
+  reads as a chosen one, claws share one swish, the saber light glows on the wolf
+  (scene.zig:1594), the lantern light lags the change. Picked: kit A as form data, the
+  wolf details (kb/design.txt 2026-12-04). Next: lanes wolf-sound, wolf-change, wolf-art,
+  merged in that order
+- noticed (the rule 2026-12-04: anything off seen at work lands here), from today's lanes:
+  the gate prints only a failure's tail, it hid 25 of 26 changed golden images (flora2):
+  list every red name; review pages stack the panes under ~1500 px window width (house3):
+  keep LEFT | RIGHT side by side, scale down instead; px grade has no house stamps, houses
+  are judged only (house3); shot scripts let crabs hit the player mid shot (flora2): a ctl
+  hold for creatures in shots; review pages for world art lack a night and a motion step
+  (ground2); most death screens need a fall pose per form (kb/death-screen.txt); fixed
+  key bindings leave azerty without wasd (kb/features.txt, input.zig:24)
+- noticed at the merge 2026-12-04: the wide sand road at night reads a loud brick red, the
+  brightest mass on screen (shots ~/Documents/rpg-crew/merge-0412); the sunflowers' night
+  glow looks weaker in golden night_lantern after the merge than before: find why
 - px free knows no reserved blank frames (claws recover, pounce wind up, plateau stamp
   rects): four lanes hit them, the art test caught each; teach px free the reserved
   rects (art.zig strips and stamps) so bands are right before a lane starts

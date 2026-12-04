@@ -1,0 +1,376 @@
+morph-detail: morph effects and sounds, audit and plan (agent, 2026-12-04)
+
+The user 2026-12-04: "much better morph effects and morphed sound effects for every least
+small detail - love in the detail and big effort for details". Read from HEAD d2b4716 (main
+checkout), nothing built or run. Line numbers as of that HEAD. Marks: own = made for the
+wolf, shared = the human's, silent / none = nothing. q = a decision for the user.
+
+part 1, today's state: every moment of the wolf
+
+the change in (t / u, pad triangle; input.zig:43)
+- gate: a change needs a quarter of the gauge (Game.zig:396-401, wolf_min Game.zig:54);
+  under it the press plays .tired, the stamina huff (shared), the hud shows nothing (none).
+- start tick: Game.zig:417-422 plays .morph_in (own: a noise growl 300 -> 600 hz 0.35 s
+  into a pulse snarl 110 -> 180 hz 0.25 s, sounds.zig:651; exempt from the click meter
+  for its crackle, sfx.zig:132) and 10 .tuft at the middle, once (own effect: pink wide,
+  purple and wine dots, particles.zig:334). Nothing on any later tick of the change.
+- body: 40 ticks (Player.zig:23), art.wolf.morph 5 frames facing down only (art.zig:453:
+  hunch, bulk, fur, snout, wolf), 8 ticks a frame (Player.zig:582-587), glow on (eyes at
+  night). Facing right or up the body snaps to the down strip and back after (none).
+- untouchable while it plays (Player.zig:563); the gauge holds (Game.zig:728).
+- light: none of its own. The lantern's light stays on through the 40 ticks with no
+  lantern drawn (scene.zig:1563 reads shape().lantern = human until the end, held_lantern
+  hides at scene.zig:1236), then cuts at once.
+- screen, shake, hud: none. The weapon sign keeps showing the weapon (scene.zig:1050).
+- sound vs body: 0.6 s of sound against 0.67 s of change, not tied to the frames; the
+  fur tufts fly at tick 1, before any fur exists.
+
+the wolf at play (forms.wolf, Player.zig:77-91)
+- idle: 2 frames, 60 ticks each (the user's calm 2 s breath); silent, no effect.
+- walk and run: one strip, art.zig:442-443 (lope 4 frames), 8 / 5 ticks a frame.
+  Steps: Game.zig:457-483 fires on frames 1 and 4; a 4 frame lope never reaches 4, so the
+  wolf steps once a cycle (every 32 ticks walking, 20 running), always foot a, with the
+  human's surface sounds: step (grass), step_path, step_sand, step_wood, step_wet, splash
+  in shallows (sounds.zig:119-145, 279, 419). Shared, half the cadence, one foot. Kick
+  dust / grain / blades / drops by surface (Game.zig:903-922): shared effect (2 tiles of
+  body, the human's puff size).
+- wading: flora.front over both tiles (fine); the ripple is 1 tile at me.x
+  (scene.zig:876-877), which for the 2 tile wolf is the overhang's left edge: likely 8 px
+  left of the feet (to confirm in a shot).
+- dash (roll): .roll whoosh (shared, sounds.zig:148), dust kick at start and every 4 ticks
+  (shared), 2 dash frames over the human's 27 roll ticks (own art), no landing sound.
+- claws light1, light2, light3 (maul), sprint and roll attacks, riposte: .claw at the
+  move's first tick (Game.zig:427-434, sounds.zig:601): own, but one recipe at one pitch
+  for all seven; the maul sounds like a swipe. Claws dig on the first blade tick: clods
+  and a kick (Game.zig:937-941): own effect, silent.
+- charge (light held into the pounce crouch): silent, no effect (true of every form).
+- pounce (heavy, heavy2, charged): .claw at the crouch (shared with the swipes), the leap
+  silent, the landing kicks earth and 5 clods (Game.zig:444-451): own effect, silent.
+- howl (spell key): .howl (own, sounds.zig:622: rising pulse cry, held, falling), the
+  howl ring art (art.zig:854, not glowing), shake 6 (Game.zig:706-724). No light, the
+  world does not react (birds and crickets carry on).
+- hits given: robots .rake (own, sounds.zig:614; the crab's guard .crab_clink, shared);
+  robot down .robot_down + scrap (shared); dummy .thwack + straw (shared); rock .clink +
+  sparks (shared: claws ring like a sword); bush .rustle (shared). Hit stop, shake and
+  impact frames by hp (shared, fine).
+- hits taken: .hurt (shared: the human sfxr hit, sounds.zig:231, Game.zig:1197), knock,
+  wolf flinch and flash frames (own art), blink (shared).
+- out of stamina: .tired (shared human huff, Game.zig:425).
+- ledge hop: .hop (shared), no landing.
+- voice: the morph growl and the howl only; no breath, pant, snarl, yelp or sniff.
+- light: the eyes glow at night (strip glow); no light of its own. Bug: with the saber in
+  hand the wolf glows the saber's light (scene.zig:1594 reads player.weapon, which the
+  wolf keeps).
+
+the gauge (scene.zig:1048-1049, 1267-1270; cells art.zig:713-715)
+- drains 1 a tick as a wolf (40 s), refills 1/3 a tick (120 s) (Player.zig:59, 87).
+- drawn like mana: 10 pieces, a piece on or off (4 s a piece draining, 12 s refilling);
+  no per px fill, no lag trail, no flash (stamina has all three, scene.zig:1081-1098).
+- running low: nothing (none, silent).
+- empty: forced back (Game.zig:402), the same change as a chosen one, no warning.
+- recharge past the quarter (ready) and full: nothing (none, silent).
+- respawn refills it (Game.zig:1212).
+
+the change back (30 ticks, Player.zig:24)
+- .morph_out (own: one falling noise breath 1.5 -> 0.5 khz 0.4 s, sounds.zig:675) and the
+  same 10 tufts at tick 1 (own effect, fits: fur shed). The 5 frames backward, 6 ticks
+  each. The lantern's light is off for the 30 ticks and pops on at the end. Forced or
+  chosen: identical.
+
+part 2, the gaps, ranked by what the player notices
+
+1. wolf steps: the human's sounds, half the beats, one foot (Game.zig:460 hard codes frames
+   1 and 4). Heard every second of wolf play.
+2. the change: one sound and one puff at tick 1; no light, no screen, no hud, no frame sync;
+   the down strip in every facing (a snap at both ends); fur before fur.
+3. forced change back: no warning while the gauge runs low, no difference to a chosen one.
+4. hits taken and tired: a human grunt and huff out of a wolf.
+5. one claw swish for every move; the maul, the pounce's leap and its landing have no
+   weight; the charge is silent.
+6. lights: the saber's light on the wolf; the lantern's light on through the change in
+   with no lantern, off through the change out.
+7. the gauge: coarse, mute; a denied change is the stamina huff with nothing on the bar.
+8. the dash: the human roll whoosh, no claws pushing off, no landing.
+9. idle and after a run: silent; a beast that never breathes.
+10. hits on dummy, rock, bush: sword sounds (a claw on rock rings like steel).
+11. the howl: the land does not notice it.
+12. small: the ripple offset (to confirm), tufts pink and purple against the umber fur (wine,
+    ink, rust with purple and pink tips, agent/blender/wolf.py:1-15), the weapon sign.
+
+part 3, the plan
+
+how the synth shapes this (sounds.zig, playbooks/sound.txt)
+- a Sfx is a baked run of segments, one voice at a time (detune adds a second); layers that
+  overlap must be separate Sfx. Game.sounds is an EnumSet: a sound once a tick, one pitch
+  (i8 /256 of speed, -12..+7 semitones), gain and pan a tick (Game.zig:290-297).
+- so a form's sound is: the human's event sound with the form's pitch and gain, plus at
+  most one layer Sfx of the form on the same tick, or a full own Sfx where the human's
+  has nothing to give (voice, breath). The change is a score: a few Sfx at frame ticks.
+- q morph kit (architecture, the user's): A a kit per form as Form data (Player.Form gets
+  a Kit: per event a pitch, a gain, an optional layer and an optional replacement), one
+  Game helper plays an event through the current form's kit; no wolf ifs (kb/design.txt
+  m1 architecture B: a Form is data). B own Sfx per form per event (form x surface x foot
+  = 40+ sounds for steps alone, a bigger build). Recommend A: steps stay the surface's,
+  the form's body rides on top; new forms cost a kit row and a few layers.
+- new sounds go at the end of the Sfx enum: the ambience one shots seed their jitter by
+  enum index (kb/audio.txt voices), so appending keeps the goldens' sound lines.
+- every sound gets a test line: click free (sfx.zig:128, growls and crackles on the
+  exempt list, the user wants crackle), loudness against what it stands beside (sfx.zig
+  crab table style: .like and .over in lu).
+- cost: tools/sfx.zig renders at comptime, 36 s a compile already (README); ~25 new short
+  sounds: measure, a debt line if the build grows past its budget.
+- voices: 16 in the mixer; a step plus its layer is 2, the change peaks at 3 at once.
+
+shared parts every form uses (build once in the wolf pass)
+- s: steps by strip data: the contact frames per strip (Look.steps, e.g. lope 1 and 3),
+  not frames 1 and 4. Game.zig:457-483, art.zig Look, Player.zig. Fixes the wolf's
+  cadence, ready for any strip length.
+- s: every footfall gets a pitch wander of +-2 % and a pan of +-6 by foot (left foot left)
+  from the tick hash: today every step is bit identical. Game.zig footfall block.
+- m: the kit (q above): Player.zig Form, Game.zig (footfall, roll, started, strike,
+  hurt, tired, hop, idle), sfx.zig tests.
+- m: the change as a score: Form.change = a list of cues (tick, Sfx, particles, light,
+  shake, hud pulse), played by Game on each tick of the change; morph_in / morph_out
+  ticks per form. Player.zig (Form, constants), Game.zig:417-423, scene.zig lights.
+- s: a change light: a Light at the chest for a cue's ticks, radius and color by cue,
+  by_night (scene.zig lights after the lantern), its own fade; never from above, never a
+  ring of rays (no holy reads, hard rules).
+- s: the lantern through a change: its light fades over the first 12 ticks of a change in
+  and comes back over the last 12 of a change out (scene.zig:1563). Fixes gap 6b.
+- s: the saber light only while the form fights with the hand's weapon
+  (shape().weapon == null) (scene.zig:1594). Fixes gap 6a.
+- m: change strips per facing (up, right; left mirrors): blender wolf.py and player.py
+  morph shots, px rasterize, judge (playbooks/3d-pixel.txt), art.zig Look.morph per Dir.
+  Ends the facing snap. Its own art lane.
+- m: the gauge: per px fill, a lag trail and a flash like stamina (scene.zig:1081 reuses
+  bar_px with the wolf cells: 2 new cut cells per piece kind in the sheet), ui.zig Hud
+  fields for it. Then the gauge cues below.
+- s: the form's sign on the hud: a claw sign for the wolf in the weapon sign's slot
+  (scene.zig:1050, ui.zig wield; m5 already lists it), a sign per form later.
+
+the wolf (now)
+
+the change in, 40 ticks (5 frames of 8; tick 0 = the press)
+- t0 (hunch): sound: a sharp inhale (noise 900 -> 2400 hz 0.09 s, soft 0.4, rising vol)
+  and the first heartbeat (triangle 70 -> 45 hz 50 ms, a second 40 ms later, quieter).
+  particles: a dust ring at the feet (kick all round, n 2). light: none. screen: none.
+  hud: the gauge's fill flares one tick (a lit fill frame) and starts its drain.
+- t8 (bulk): sound: heartbeat 2, faster (35 ms apart); cloth straining: noise 2.2 khz in
+  tremolo chunks 18 hz, 0.12 s (the shirt). particles: 3 cloth flecks (rust, sand dots)
+  off the shoulders. screen: none.
+- t16 (fur): sound: the fur bristle, noise 7 -> 9 khz soft 0.5 swelling 0.15 s, over 3
+  bone cracks (noise ticks 3 khz 4 ms, 30 ms apart, falling vol; crackle exempt).
+  particles: tufts now, 8, recolored to the umber fur: wine and ink wide, a rust dot, a
+  pink tip in 1 of 4 (particles.zig tuft steps). light: none.
+- t24 (snout): sound: today's growl (noise 300 -> 600 hz) starts here, under it heartbeat
+  3. light: the eyes ignite, a sand point light at the eye height, radius 8, by night only,
+  from here to the end of the change. screen: none.
+- t32 (wolf): sound: today's snarl (pulse 110 -> 180, vibrato 25 hz) peaking t36, then a
+  short exhale. particles: claws grip: 4 clods at the paws, a second dust ring n 3.
+  light: a warm wine red pulse at the chest, radius 24, 10 ticks fading, by night only.
+  screen: shake 4 ticks at t34 (1 px, the user: subtle); no impact frame.
+- t40: the wolf. world: crickets hush in 1.5x the usual radius for a moment, birds near
+  hush as after a bang with a short hush (reuse Game.scared with its own radius / ticks).
+- cost: m sounds (sounds.zig 5 parts: morph_breath, heart, strain, bristle, snarl split
+  from morph_in), m score + light + particles (Player.zig, Game.zig, scene.zig,
+  particles.zig tuft), s world hush (Game.zig, ambience.zig).
+
+the change out, 30 ticks (5 frames of 6, backward)
+- t0: a long exhale (today's morph_out, kept), tufts fall heavier (gravity up, more
+  lying on the ground, umber), the eye light fades over 10 ticks.
+- t12: soft bone settle (2 cracks, lower, quieter), cloth flecks none.
+- t24: a human gasp (noise 1.2 -> 2.4 khz 0.07 s, then a cough tick), the lantern's light
+  returns over the last ticks.
+- forced (the gauge ran dry): the change out is drawn the same but heard torn: a whimper
+  first (pulse 600 -> 420 hz 0.18 s, vibrato 9 hz, quiet) instead of the exhale, the
+  gauge flashes, double tufts. q forced cost: today none; options: A none (sound and look
+  only), B the human stands winded 30 ticks (no stamina regen), C stamina to 0. Recommend
+  A now, B after a feel test.
+- cost: s sounds (gasp, whimper), s score cues; files as the change in.
+
+the gauge cues
+- running low (under a quarter, 10 s): the fill's last piece pulses (lit fill every 60
+  ticks), the wolf pants a little faster; last 5 s: a soft gauge tick each second, the
+  ticks closing in (60, 50, 40, 30, 24 ticks; pulse 12.5 % 1.9 khz 8 ms, quiet), and the
+  eyes' glow flickers off one tick in 30 at night (glow flag cleared on the strip copy).
+- denied change: the gauge box flashes 8 ticks and shakes like the stamina bar, a dull
+  thunk (triangle 180 -> 120 hz 40 ms) instead of the huff.
+- recharge: ready (passing the quarter while human): a 1 px glint runs along the capsule
+  (ui.zig glint style) and a quiet low chime (triangle 523 hz 0.12 s then 784 hz,
+  quiet); full: the glint again, no sound (a full bar should not nag).
+- cost: m (ui.zig Hud, scene.zig gauge, sounds.zig 3 sounds, Game.zig triggers).
+
+the wolf's sound palette (the kit; human sound -> wolf)
+- steps (contacts on lope frames 1 and 3; run: a flam, the rear paw 2 ticks after):
+  pitch -3 semitones (speed 0.84), gain +1 lu, plus a layer by surface:
+  grass: a pad thump (triangle 95 -> 60 hz 30 ms) and a grass brush (noise 3 khz soft 0.3);
+  path: pad thump + a claw click pair (noise 6 ms 8.5 / 7.6 khz, 14 ms apart);
+  sand: pad + a longer grain hiss (the step_sand tail 1.5x);
+  wood: claw clicks bright (pulse 12.5 % 2.6 khz 5 ms, twice): a dog on boards;
+  wet: a splat pad (noise 1.4 khz soft 0.3, 40 ms); shallows: splash pitched -4, the drop
+  spray n+3. Two variants a / b for each layer. cost m (8 layers), sounds.zig, kit.
+- step effects: kick n+1 on run (a bigger body); on sand and wet ground paw prints that
+  lie 5 s and fade (a new lying particle shape: 2 px ink / rust pair, 1 in 2 steps).
+  cost s (kick), m (print kind: particles.zig, 1 shape cell, rows 7-9 have room).
+- dash: the roll whoosh pitched -5 and shorter, a scrabble at the push (3 claw clicks 20
+  ms apart, from the surface's click layer) and a pad thump at the end tick. cost s.
+- claws: light1 the claw swish, light2 the same +1.5 semitones and panned the other side
+  (the other paw), light3 (maul) -3 semitones plus a bark layer (pulse 25 % 170 -> 110
+  hz 80 ms, a chesty "hra"); sprint and roll attacks +1 (quicker); riposte the maul.
+  cost s (pitch, pan, one bark Sfx).
+- charge (pounce crouch held): a growl building (noise 200 -> 450 hz soft 0.3 in 3
+  segments, crackle exempt), repeated every 30 ticks while held; release cuts it. Dust
+  shivers at the back paws every 8 ticks. cost s.
+- pounce: the crouch plays the charge growl's first part (not the swish); the leap a
+  low air whoosh (roll pitched -7); the landing a thud (triangle 120 -> 50 hz 60 ms +
+  noise 1.5 khz 40 ms) by surface (wood: a knock, shallows: splash -6), with today's clods.
+  cost s.
+- hits given (claws, by what they meet): robots .rake (keep) pitched by hp; rock: a claw
+  scrape (noise 5 -> 7 khz tremolo 40 hz 0.1 s) and 3 sparks, not the sword clink; dummy:
+  thwack + a straw rip (noise 4 khz chunks 25 hz 0.08 s); bush: rustle + rip. cost s.
+- hits taken: a yelp snarl (pulse 25 % 720 -> 420 hz 60 ms, then the growl noise 0.1 s)
+  in place of .hurt; the last heart: a whine after it. cost s.
+- tired: a pant pair (noise 1.6 khz soft 0.3, 90 ms, a 60 ms gap, the second lower) in
+  place of the huff. cost s.
+- idle: a breath on each idle frame swap (in on frame 0, out on 1: noise 700 hz soft 0.2,
+  very quiet, -12 lu under a step), after 3 s of running a fast pant for 3 s (every 18
+  ticks); a low growl in 1 of 6 idle cycles by hash (quiet), a sniff (2 noise ticks 4
+  khz) when idle within a tile of a pickup or flower. cost m (4 sounds, an idle hook in
+  Game.zig by frame swap).
+- howl: keep the cry; add an echo of itself 0.4 s later from the forest side (play it
+  again panned, -8 lu, pitch -1 on a later tick), the birds and crickets hush 3-30 s
+  around it (the cricket hush exists, ambience.zig:76), at night a far fox may answer
+  (calls.fox, 1 in 3, the call system's answer timing). q fox answer (taste). cost s.
+- hop: the landing pad thump on the tick the hop ends. cost s.
+
+the wolf's details nobody asked for
+- breath in cold air: challenged. The land is summer (ambience.zig:453 warmth: 15-27 c,
+  rain -3); breath fogs under ~10 c, so a fog every night would contradict the crickets
+  and cicadas. Option: puffs only below 14 c (rain before dawn), rare, 1 snow dot puff off
+  the snout every breath. q breath (taste). cost s (particles: a mote kind reuse).
+- grass bending: the wolf parts tall plants over 2 tiles today (flora.parted); short grass
+  does not bend for anyone. A trample field (the shader bends grass where feet went, back
+  over 2 s) is l (engine shader, a small texture of recent foot cells); for later, all
+  forms. Cheap part now: 1 blade flicked per wolf step on grass (kick already, n+1). s.
+- shaking off water: leaving shallows after 2 s in them, the wolf stands and shakes: a
+  drop spray both sides 3 times and a brr sound (noise 2.5 khz tremolo 14 hz 0.35 s).
+  needs a shake pose (2 frames, art lane) or the idle frame jittered 1 px. cost m.
+- the shadow leads the change: the sun shadow shows the next change frame a few ticks
+  early (the beast's outline arrives first). Needs a shadow only sprite (engine flag, the
+  shadow pipeline in VkRenderer.zig, scene.zig). cost m, after the art lane. q shadow.
+- eyes in the dark: at night a 1 px sand afterimage trails the eyes 2 ticks while
+  running (a glow speck particle at the eye point). cost s.
+- fur on thorns: running through the brambles (when placed, open.txt flora) leaves a tuft
+  caught for 3 s. cost s after the brambles exist.
+- the gauge's tick (above) and the gauge piece that empties sheds one tuft particle on
+  the hud. cost s.
+- step panning by foot and pitch wander (shared, above).
+- the ripple centered under wide forms (scene.zig:876: me.x + overhang). cost s.
+
+the cyborg (after its sheet cells and move set; kb/morphs.txt dawn a)
+- the change in, 40 ticks: t0 the arm's plates unlock (3 relay clacks, pulse 12.5 % 1.1
+  khz 6 ms, 40 ms apart), a vent puff off the arm (steam particle as the banger's,
+  Game.zig:1343); t10 servo spin up (pulse 12.5 % 180 -> 900 hz 0.3 s with a tremolo 30
+  hz, never the robots' whine register: kept an octave apart from robot_whine and the
+  crab's whirr); t20 plates seat (two metal tinks, triangle 1180 hz detune 1758 cents as
+  the crab shell, shorter, pitched up 3); t28 the lens boots: 3 blinks of its red glass
+  (a red point light radius 6, at night, on 2 ticks off 3) and a rising blip; t36 a power
+  chord (pulse 25 % 220 + detune 702 cents, 0.2 s) and a 1 px shake; sparks 4 at the
+  arm. hud: the gauge's fill flickers in (2 ticks on, 1 off, then on). cost m.
+- the change out: servo spin down, plates unlock clacks reversed, a last vent sigh, the
+  lens dies (light off with a falling blip). cost s.
+- palette: steps: the human step + a boot plate clank on the armored side (the triangle
+  tink pitched -8, 20 ms) on path and wood, a tiny servo tick (pulse 12.5 % 1.4 khz 8 ms,
+  -14 lu) on the arm side's step; grass softens it. dash (thruster): a jet burst (noise 2
+  -> 6 khz 0.15 s over a pulse 80 hz hum), 3 exhaust puffs behind, a skid at the end (noise
+  5 khz soft 0.5). swings: the beam saber hum (swing_saber pitched -2) over an arm servo
+  whir at the wind up; jabs: a piston chunk (triangle 140 -> 70 hz 30 ms + noise tick).
+  hits given: sizzle + a dull clank; parry: today's clang -2 semitones with a metal
+  ring tail. hits taken: a dent (triangle 300 -> 180 hz 50 ms with detune) + a grunt
+  (the human hurt -2). tired: a vent hiss (noise 6 khz soft 0.4, 0.2 s) + a steam puff.
+  idle: a faint hum every 4 s (-16 lu), a relay click 1 in 8 idles, the lens glints. cost
+  m (about 10 sounds), kit row.
+- details: the lens' light at night is the cyborg's lantern (radius 20, red; kb/morphs
+  "the visor lights the night") with a 1 tick flicker every few s; rain hisses on the arm
+  (a quiet sizzle 1 in 40 ticks in rain); the arm's shadow heavier (none: the sprite
+  casts it). q lens light (does it replace the lantern?).
+
+the vampire (look h with the red collar; moves from the concept round, kb/morphs.txt A)
+- the change in, 40 ticks: t0 the heartbeat (2 beats, the third missing: silence where
+  it should fall, a detail that tells); t8 the coat rises from below (cloth flutter: noise
+  1.2 khz soft 0.3 tremolo 22 hz swelling), mist pools at the feet (a new mist particle:
+  sky / snow blobs, slow, low, 24 ticks); t20 a cold inhale reversed (noise swell 400 ->
+  1.8 khz then a cut, no exhale); t30 the eyes light (orange point radius 6 at night),
+  the collar flares with a cloth snap (noise 3 khz 15 ms); t36 the mist drains away
+  outward. No light from above, no symbols (hard rules). Light: the lantern fades out
+  (as the wolf), the surroundings unchanged. cost m (mist kind, 5 sounds).
+- the change out: the heartbeat returns (1, then 2 beats), a breath out, mist none.
+- palette: steps: the human step gain -3 lu, soft 0.6 (darker), and every second step a
+  coat swish (noise 1.2 khz soft 0.3 60 ms); running: coat flaps (tremolo noise 18 hz
+  under the steps). mist step (dash): a breathy swell up and a cut (no whoosh tail), no
+  landing, mist trail, the body hidden. talons: a thin high swish (noise 9 -> 12 khz
+  soft 0.6, 50 ms) and a cloth snap; drain grab: a hum siphon (pulse 12.5 % 220 hz with
+  a 6 hz tremolo, the pod signal, kb/morphs lore) rising as it heals. hits taken: a
+  hiss (noise 6 khz, sharp attack) not a grunt. tired: silent (it does not pant), a
+  faint cloth settle. idle: no breath; the coat stirs in gusts (the wind, already). cost
+  m (8 sounds), kit row.
+- details: no breath fog even when others would show it; by day (if the gauge drains
+  faster) faint smoke wisps off the shoulders 1 in 20 ticks; steps on wood quieter than
+  anyone's; the sun shadow a step lighter (needs a shadow strength per sprite: engine,
+  m; q shadow strength).
+
+the leopard (after the cyborg and the vampire; upright striker, the roll on all fours)
+- the change in, 40 ticks: t0 a crouch and a chuff (noise 600 hz soft 0.25 two puffs);
+  t10 the spots come in (frames) with a fur ripple (noise 8 khz soft 0.5 tremolo 30 hz);
+  t20 the tail lashes (a whip swish, noise 5 -> 2 khz 40 ms); t28 claws slide out (a
+  soft tick pair, not metal); t34 the stance: a short saw rasp (pulse 12.5 % 95 hz with
+  noise, 3 strokes, the leopard's sawing call, quiet), eyes light (sand radius 6 at
+  night). Dust a small ring. cost m.
+- palette: steps: the human step gain -5 lu, pitch -1, soft 0.5; no claw clicks
+  (retracted: the contrast to the wolf); on wood a soft pad only. run: lighter and
+  quicker. roll on all fours, 1-2 bounds: a pad thump at each bound, a claw scrabble only
+  at the push, a tail swish. strikes: a punch thump (noise 400 -> 150 hz 40 ms + a
+  triangle 110 hz 30 ms), kicks lower; hits taken: a cat hiss (noise 4 -> 7 khz, sharp
+  attack, 0.12 s) into a snarl; tired: a chuff pair. idle: the tail flicks (art) with a
+  faint swish, a saw rasp 1 in 10 idles. cost m (8 sounds), kit row.
+- details: the quietest steps of all forms (crickets hush only in the human radius
+  halved: it stalks); paw prints like the wolf's but rounder (no claw dots).
+
+form to form (kb/morphs.txt rules: plays out, then in): the scores chain; the hud sign
+swaps between them; a change light carries over between the two (no double flash).
+
+loudness targets (momentary lufs, against a human step on grass, sfx.zig tests): wolf step
++1, cyborg +1, vampire -3, leopard -5; the change's loudest cue at the howl's level; gauge
+ticks -12; idle breath -12; every kit layer 3-6 lu under its step.
+
+part 4, the wolf pass as lanes (playbooks/lanes.txt; first the q kit, then the lanes)
+
+before: one q round in ask.txt (kit A or B, forced cost, fox answer, breath, shadow);
+the change score and kit shapes follow the answers.
+
+- lane wolf-sound (owns sounds.zig, sfx.zig, Player.zig Form kit, Game.zig footfall /
+  roll / started / strike / hurt / tired / hop / idle sites): the shared step contacts and
+  wander, the kit, all wolf palette sounds and layers, charge growl, pounce land, howl
+  echo; tests: sfx click and loudness lines, Game.zig tests per event (the wolf's layer on
+  its tick, two contacts a lope); tests/wolf.zig like tests/crab.zig: wolf_<moment>_today
+  and _new clips (walk grass / path / wood, run, dash, swipe chain, pounce, hurt, tired,
+  idle 10 s) for zig build listen; a review page today | new per moment. m-l, 2-3 days of
+  agent time.
+- lane wolf-change (owns Game.zig:396-423 and the gauge, scene.zig lights / hud, ui.zig,
+  particles.zig): the change score (sounds from the sound lane's names: start it after
+  the kit lands, or it adds the 6 change Sfx itself and the sound lane takes the rest),
+  change light, lantern fade, saber light fix, tuft recolor, dust rings, world hush, the
+  gauge per px with trail, flash, low pulse, ticks, ready glint and chime, the claw sign,
+  the ripple fix; tests: Game.zig (cues on their ticks, light on and off, gauge cues),
+  scene.zig lights tests, a live capture of the change at night (tests/live, gate --gpu);
+  a review page with the change as captured frames today | new. m-l.
+- lane wolf-art (blender, owns art.zig Look.morph, sheet rows, agent/blender wolf.py and
+  player.py): change strips facing up and right, the shake off pose (optional), then the
+  judge and a page. l; it can run beside the two above (no shared files but art.zig's
+  morph line).
+- merge order: wolf-sound, then wolf-change (both touch Game.zig; the split above keeps
+  their hunks apart), wolf-art last. Then cyborg, vampire, leopard each get their kit row
+  and score inside their own move set lanes (m each), the shared parts already built.
+- skipped: rumble (glfw has none, kb/design.txt pad), a reshade or extra colors for the
+  change (the 16 colors are final), full screen tints (the user: hit stop and shake
+  subtle).
