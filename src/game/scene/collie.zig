@@ -4,11 +4,12 @@ const Game = @import("../Game.zig");
 const robots_mod = @import("../robots.zig");
 const sfx = @import("../sfx.zig");
 const common = @import("frames.zig");
+const sounds = @import("../robots/sounds.zig");
 const collie = @import("collie.zig");
 const Dir = art.Dir;
 const tile_px = art.tile_px;
 
-const run_ticks = 4;
+const run_ticks = sounds.collie_run_ticks;
 const gallop_ticks = 3;
 
 comptime {
@@ -18,7 +19,7 @@ comptime {
     }
 }
 
-pub const Move = enum(u8) { nip, drive };
+pub const Move = sounds.CollieMove;
 
 pub const on_feet = blk: {
     const c = art.collie;
@@ -67,25 +68,4 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const cell = art.strip_cell(anim, frame);
     const at = robots.pos[i][1];
     return art.feet_up(art.sprite(x, at, cell, collie_art.w, 2), collie_art.feet_up);
-}
-
-pub fn sound(
-    robots: *const robots_mod.Robots,
-    i: usize,
-    e: ?robots_mod.Event,
-    tick: u32,
-) ?sfx.Sfx {
-    const move: Move = @fromBackingInt(@intCast(robots.pick[i]));
-    const foot_ticks = 2 * run_ticks;
-    const event = e orelse {
-        if (robots.state[i] != .chase or tick % foot_ticks != 0) return null;
-        return if (tick / foot_ticks % 2 == 0) .collie_trot else .collie_trot_b;
-    };
-
-    return switch (event) {
-        .alert => .collie_whistle,
-        .windup => if (move == .nip) .collie_tell else .collie_gather,
-        .lunge => if (move == .nip) .collie_snap else .collie_gallop,
-        .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
-    };
 }

@@ -32,7 +32,7 @@ pub const talk_size: ui.Size = .{ .w = 208, .h = plate.even(talk_text_dy + (dial
     art.font.line + art.font.cap + art.font.descender + 10) };
 
 const talk_margin = 6;
-pub const bag_pitch = [2]i16{ 22, 22 };
+pub const bag_pitch = ui.bag_pitch;
 const bag_heads = [_][]const u8{ "Kept", "Food" };
 const bag_heading_w = 30;
 const bag_slot_gap = 6;
@@ -154,7 +154,7 @@ fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
         const sy = grid_y + @as(f32, @floatFromInt(index / ui.bag_cols * bag_pitch[1]));
         out[n] = art.hud(sx, sy, art.items.slot);
         n += 1;
-        const it = game.bag_item(@intCast(index)) orelse continue;
+        const it = Game.Reach.bag_item(game, @intCast(index)) orelse continue;
         const count: u8 = if (index >= ui.bag_cols) inv.count[index - ui.bag_cols] else 0;
         const hopping = index == cursor.slot and cursor.used < ui.hop_ticks;
         const hop: f32 = @floatFromInt(@intFromBool(hopping));
@@ -178,7 +178,7 @@ fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     const line_y = grid_y + ui.bag_rows * bag_pitch[1] + 1;
     n += plate.rule(out[n..], at.x + rule_inset, line_y, bag_size.w - 2 * rule_inset);
 
-    if (game.bag_item(cursor_slot)) |it| {
+    if (Game.Reach.bag_item(game, cursor_slot)) |it| {
         const info = items.info.get(it);
         const text_y = line_y + bag_line_dy;
         n += ink.text_at(out[n..], info.name, at.x + inset, text_y, .{ .plain = .gild });

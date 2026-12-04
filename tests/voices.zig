@@ -127,9 +127,11 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
             }
         } else if (page_was) |p| pages[base + p].to = tick;
         g.hear(&mixer);
-        var it = g.sounds.intersectWith(v.sounds).iterator();
+        var it = g.sounds.as_set().intersectWith(v.sounds).iterator();
         while (it.next()) |s| {
-            alone.play(sim.sfx.samples.get(s), g.gain.get(s), g.pan.get(s), g.pitch.get(s));
+            const fired = &g.sounds;
+            const sample = sim.sfx.samples.get(s);
+            alone.play(sample, fired.gain_of(s), fired.pan_of(s), fired.pitch_of(s));
         }
         const frames: usize = @intCast(g.tick * rate / tps - (g.tick - 1) * rate / tps);
         const out = pcm[0 .. frames * channels];

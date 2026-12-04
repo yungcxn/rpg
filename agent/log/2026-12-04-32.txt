@@ -1,0 +1,5 @@
+done: style-fixes-1 (0.32 usd): the gate lists every fail line before the tail; ctl sets
+  close on exec on the lock fds before the game spawns; the post hook skips compound
+  calls without a named part and any call under the heavy lock. Merged. Then 59 camelCase
+  functions in 11 files (crew, judge, lane, hook, debt, gate, linecap, tests/explore)
+  renamed to snake_case by script, 4 long lines wrapped; gate green.

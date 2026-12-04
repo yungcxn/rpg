@@ -1,8 +1,8 @@
-// gate: every gate of agent/README.txt in parallel, one line per step, the tail of a failing
-// step's output, slow steps noted as debt (debt.zig). The live golden run joins when src,
-// assets or tests changed, a changed agent tool runs its tests; --gpu adds the gpu live
-// tests (after render changes). All green: the tree's fingerprint goes to stamp_path, the
-// Stop hook (hook.zig) compares against it.
+// gate: every gate of agent/README.txt in parallel, one line per step, the fail lines and
+// the tail of a failing step's output, slow steps noted as debt (debt.zig). The live golden
+// run joins when src, assets or tests changed, a changed agent tool runs its tests; --gpu
+// adds the gpu live tests (after render changes). All green: the tree's fingerprint goes to
+// stamp_path, the Stop hook (hook.zig) compares against it.
 // usage: zig run agent/tools/gate.zig -- [--gpu]
 const std = @import("std");
 const Io = std.Io;
@@ -47,7 +47,7 @@ pub fn main(init: std.process.Init) !void {
 
     var cmds: std.ArrayList([]const u8) = .empty;
     try cmds.appendSlice(arena, &always);
-    const changed = try changedPaths(io, arena);
+    const changed = try changed_paths(io, arena);
     var live = false;
     for (changed) |p| {
         const app = std.mem.startsWith(u8, p, "src/") or std.mem.startsWith(u8, p, "assets/") or
@@ -91,7 +91,11 @@ pub fn main(init: std.process.Init) !void {
     for (steps) |s| {
         green = green and s.ok;
         try out.print("{s} {d:>6.1}s {s}\n", .{ if (s.ok) "ok  " else "FAIL", s.secs, s.cmd });
-        if (!s.ok) try out.print("{s}\n", .{tail(s.out, tail_lines)});
+        if (!s.ok) {
+            const t = tail(s.out, tail_lines);
+            try print_fail_lines(out, s.out, t);
+            try out.print("{s}\n", .{t});
+        }
         try debt.check(io, arena, root, s.cmd, s.secs);
     }
     if (green) {
@@ -129,6 +133,18 @@ fn standalone(io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) bo
         !std.mem.startsWith(u8, path, "agent/tools/px/");
 }
 
+/// Every reply line of a red golden or frame ("fail ..." or "err ..." as ctl.zig judges them)
+/// that the tail does not show; one tail would hide 25 of 26 red images.
+fn print_fail_lines(out: *Io.Writer, text: []const u8, shown: []const u8) !void {
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |line| {
+        if (!std.mem.startsWith(u8, line, "fail") and !std.mem.startsWith(u8, line, "err"))
+            continue;
+        if (std.mem.indexOf(u8, shown, line) != null) continue;
+        try out.print("{s}\n", .{line});
+    }
+}
+
 fn tail(text: []const u8, n: usize) []const u8 {
     const t = std.mem.trimEnd(u8, text, "\n");
     var seen: usize = 0;
@@ -141,7 +157,7 @@ fn tail(text: []const u8, n: usize) []const u8 {
 }
 
 /// Paths git reports as changed or untracked.
-pub fn changedPaths(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
+pub fn changed_paths(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
     const r = try std.process.run(gpa, io, .{
         .argv = &.{ "git", "status", "--porcelain=v1", "-z", "--untracked-files=all" },
     });
@@ -167,8 +183,8 @@ pub fn fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !u64 {
     var h = std.hash.Wyhash.init(0);
     const head = try std.process.run(gpa, io, .{ .argv = &.{ "git", "rev-parse", "HEAD^{tree}" } });
     h.update(head.stdout);
-    for (try changedPaths(io, gpa)) |p| {
-        if (isStatus(p)) continue;
+    for (try changed_paths(io, gpa)) |p| {
+        if (is_status(p)) continue;
         h.update(p);
         const st = root.statFile(io, p, .{}) catch {
             h.update("gone");
@@ -180,7 +196,7 @@ pub fn fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !u64 {
     return h.final();
 }
 
-fn isStatus(p: []const u8) bool {
+fn is_status(p: []const u8) bool {
     if (std.mem.startsWith(u8, p, "agent/log/")) return true;
     for (status_files) |f| if (std.mem.eql(u8, p, f)) return true;
     return false;
@@ -191,10 +207,20 @@ test "tail keeps the last lines" {
     try std.testing.expectEqualStrings("a\nb", tail("a\nb", 5));
 }
 
+test "every fail line is printed, not only the tail's" {
+    var buf: [256]u8 = undefined;
+    var w: Io.Writer = .fixed(&buf);
+    try print_fail_lines(&w, "fail golden a\nok x\nfail golden b\nok y\nok z", "ok z");
+    try std.testing.expectEqualStrings("fail golden a\nfail golden b\n", w.buffered());
+    w = .fixed(&buf);
+    try print_fail_lines(&w, "fail a\nok\nfail b", "ok\nfail b");
+    try std.testing.expectEqualStrings("fail a\n", w.buffered());
+}
+
 test "status files do not count as code" {
-    try std.testing.expect(isStatus("agent/log/2026-12-02-1.txt"));
-    try std.testing.expect(isStatus("agent/open.txt"));
-    try std.testing.expect(!isStatus("agent/tools/gate.zig"));
+    try std.testing.expect(is_status("agent/log/2026-12-02-1.txt"));
+    try std.testing.expect(is_status("agent/open.txt"));
+    try std.testing.expect(!is_status("agent/tools/gate.zig"));
 }
 
 test {

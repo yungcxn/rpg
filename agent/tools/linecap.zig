@@ -42,11 +42,11 @@ fn scan(io: Io, gpa: std.mem.Allocator, out: *Io.Writer, path: []const u8) !usiz
 
     var hits: usize = 0;
     while (try walker.next(io)) |e| switch (e.kind) {
-        .directory => if (!isSkipped(e.basename) and !(in_agent and is_crew_scratch(e.path)))
+        .directory => if (!is_skipped(e.basename) and !(in_agent and is_crew_scratch(e.path)))
             try walker.enter(io, e),
-        .file => if (hasExt(e.basename)) {
+        .file => if (has_ext(e.basename)) {
             const txt = std.mem.endsWith(u8, e.basename, ".txt");
-            if (txt and !(in_agent and isDoc(e.path))) continue;
+            if (txt and !(in_agent and is_doc(e.path))) continue;
             const full = try std.fs.path.join(gpa, &.{ path, e.path });
             defer gpa.free(full);
             hits += try check(io, gpa, out, e.dir, e.basename, full);
@@ -72,11 +72,11 @@ fn check(
     var n: usize = 1;
     const doc = std.mem.endsWith(u8, shown, ".txt");
     while (it.next()) |line| : (n += 1) {
-        if (isConflict(line)) {
+        if (is_conflict(line)) {
             try out.print("{s}:{d}: merge conflict marker\n", .{ shown, n });
             hits += 1;
         }
-        if (doc) if (markdownIn(line)) |m| {
+        if (doc) if (markdown_in(line)) |m| {
             try out.print("{s}:{d}: markdown {s}\n", .{ shown, n, m });
             hits += 1;
         };
@@ -92,51 +92,51 @@ fn check(
     return hits;
 }
 
-fn markdownIn(line: []const u8) ?[]const u8 {
+fn markdown_in(line: []const u8) ?[]const u8 {
     if (std.mem.startsWith(u8, line, "#")) return "heading";
     if (std.mem.startsWith(u8, line, "|")) return "table";
     for (markdown) |m| if (std.mem.indexOf(u8, line, m) != null) return m;
     return null;
 }
 
-fn isConflict(line: []const u8) bool {
+fn is_conflict(line: []const u8) bool {
     return std.mem.startsWith(u8, line, "<<<<<<< ") or std.mem.eql(u8, line, "=======") or
         std.mem.startsWith(u8, line, ">>>>>>> ") or std.mem.startsWith(u8, line, "||||||| ");
 }
 
 /// A path below agent/: status files at the top, kb, playbooks and log entries.
-fn isDoc(sub: []const u8) bool {
+fn is_doc(sub: []const u8) bool {
     if (std.mem.indexOfScalar(u8, sub, '/') == null) return true;
     for (doc_dirs) |d| if (std.mem.startsWith(u8, sub, d)) return true;
     return false;
 }
 
-fn isSkipped(name: []const u8) bool {
+fn is_skipped(name: []const u8) bool {
     for (skip_dirs) |d| if (std.mem.eql(u8, name, d)) return true;
     return false;
 }
 
-fn hasExt(name: []const u8) bool {
+fn has_ext(name: []const u8) bool {
     for (exts) |x| if (std.mem.endsWith(u8, name, x)) return true;
     return false;
 }
 
 test "agent docs: markdown is reported, art specs and scenarios are not docs" {
-    try std.testing.expect(isDoc("open.txt"));
-    try std.testing.expect(isDoc("kb/perf.txt"));
-    try std.testing.expect(!isDoc("art/player/sheet.txt"));
-    try std.testing.expectEqualStrings("heading", markdownIn("## x").?);
-    try std.testing.expectEqualStrings("`", markdownIn("run `zig`").?);
-    try std.testing.expect(markdownIn("- plain, a | b") == null);
+    try std.testing.expect(is_doc("open.txt"));
+    try std.testing.expect(is_doc("kb/perf.txt"));
+    try std.testing.expect(!is_doc("art/player/sheet.txt"));
+    try std.testing.expectEqualStrings("heading", markdown_in("## x").?);
+    try std.testing.expectEqualStrings("`", markdown_in("run `zig`").?);
+    try std.testing.expect(markdown_in("- plain, a | b") == null);
 }
 
 test "merge conflict markers are reported, look alikes are not" {
-    try std.testing.expect(isConflict("<<<<<<< main"));
-    try std.testing.expect(isConflict("======="));
-    try std.testing.expect(isConflict(">>>>>>> lane"));
-    try std.testing.expect(isConflict("||||||| base"));
-    try std.testing.expect(!isConflict("========"));
-    try std.testing.expect(!isConflict("a <<<<<<< b"));
+    try std.testing.expect(is_conflict("<<<<<<< main"));
+    try std.testing.expect(is_conflict("======="));
+    try std.testing.expect(is_conflict(">>>>>>> lane"));
+    try std.testing.expect(is_conflict("||||||| base"));
+    try std.testing.expect(!is_conflict("========"));
+    try std.testing.expect(!is_conflict("a <<<<<<< b"));
 }
 
 test "line over cap is reported, codepoints not bytes" {

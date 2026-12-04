@@ -4,6 +4,7 @@
 // pickup toast, the weapon sign flipping on a swap. what is shown comes from the game; this
 // only remembers how it changed.
 const std = @import("std");
+const items = @import("items.zig");
 
 pub const line_ticks = 4;
 pub const unroll_ticks = 6;
@@ -86,6 +87,7 @@ fn unrolled(full: u32, step: u32, steps: u32) u32 {
 }
 
 // the bag: 4 slots a row, the key items' row, then two rows of stacks
+pub const bag_pitch = [2]i16{ 22, 22 };
 pub const bag_cols = 4;
 pub const bag_rows = 3;
 pub const bag_slots = bag_cols * bag_rows;
@@ -138,6 +140,7 @@ pub const flip_ticks = 6;
 pub const Pose = enum(u2) { full, half, edge };
 
 pub const Hud = struct {
+    counts: std.enums.EnumArray(items.Item, u8) = .initFill(0),
     // the stamina fill's px last tick, the trail's end px, ticks it held, ticks it may hold
     fill: u8 = unseen,
     trail: u8 = 0,
@@ -190,6 +193,12 @@ pub const Hud = struct {
             self.heart_t = 0;
         }
         self.health = health;
+    }
+
+    pub fn stock(self: *Hud, item: items.Item, n: u8) void {
+        const was = self.counts.get(item);
+        if (n > was) self.got(@backingInt(item), n - was);
+        self.counts.set(item, n);
     }
 
     pub fn got(self: *Hud, item: u8, count: u8) void {

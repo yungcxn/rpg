@@ -1,0 +1,202 @@
+// the machines' turn: their sounds, steam, bangs and tripod beams over the game state.
+const std = @import("std");
+const sfx = @import("../sfx.zig");
+const robots_mod = @import("../robots.zig");
+const sounds = @import("../robots/sounds.zig");
+const tripod = @import("../tripod.zig");
+const sight = @import("../sight.zig");
+const Game = @import("../Game.zig");
+const Effects = @import("Effects.zig");
+const impact_ticks = Game.impact_ticks;
+const overlap = Game.overlap;
+const parry_stop_ticks = Game.parry_stop_ticks;
+const robot_feet_dy = Game.robot_feet_dy;
+const shake_ticks = Game.shake_ticks;
+pub const banger_from = 6;
+pub const banger_until = 20;
+pub const banger_mouth_px: f32 = 10;
+pub const banger_mouth_z: f32 = 20;
+pub const banger_dust_speed: f32 = 4.5;
+pub const banger_front_rings = 3;
+pub const banger_front_rays = 5;
+pub const banger_blast = robots_mod.creatures.get(.banger).blast.?;
+pub const tripod_dust_px = 16;
+pub const tripod_chest = 12;
+
+pub fn step(self: *Game) void {
+    const me = self.player.feet_middle();
+    const h = self.hour();
+    self.robots.quiet = h < banger_from or h >= banger_until;
+    self.robots.track(me);
+    for (0..self.robots.n) |i| {
+        const e = self.robots.update(i, me, self.tick, &self.solid);
+        if (sounds.machine_sound(&self.robots, i, e, self.tick + 1)) |hd| {
+            const m = self.robots.middle(i);
+            const d = [2]f32{ m[0] - me[0], m[1] - me[1] };
+            const falls = switch (self.robots.kind[i]) {
+                .tripod, .collie, .banger => true,
+                .grazer, .crab => false,
+            };
+            const gain = if (falls) sfx.gain_of(@sqrt(d[0] * d[0] + d[1] * d[1])) else sfx.full;
+            if (gain > 0) {
+                self.sounds.put(hd.s, gain, sfx.pan_of(d[0]), hd.pitch);
+            }
+            if (e) |ev| if (ev == .bang or ev == .ring) blast(self, i, ev == .ring);
+        }
+        steam(self, i);
+        if (self.robots.kind[i] == .tripod) tripod_tick(self, i, e);
+        if (self.robots.state[i] == .bang and self.robots.in_blast(i, me)) {
+            if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
+            self.hurt(self.robots.row(i).blast.?.harm, self.robots.middle(i));
+            continue;
+        }
+        if (!self.robots.lunging(i)) continue;
+        if (!overlap(self.robots.strike_box(i), self.player.feet())) continue;
+        if (self.player.parrying() and self.robots.strike(i).parry) {
+            const m = self.robots.middle(i);
+            self.robots.parried(i, self.player.feet_middle());
+            self.player.set_mode(.idle);
+            const foot = m[1] + robot_feet_dy;
+            self.parts.burst(.spark, .{ m[0], foot + 1 }, robot_feet_dy, 12, 1.8, 1.4);
+            self.play_at(.parry, m[0]);
+            self.hit_stop = parry_stop_ticks;
+            self.shake = shake_ticks;
+            self.impact = impact_ticks;
+            continue;
+        }
+        if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
+        self.hurt(self.robots.strike(i).harm, self.robots.middle(i));
+        self.robots.landed(i);
+    }
+}
+
+pub fn blast(self: *Game, i: usize, ring: bool) void {
+    const r = &self.robots;
+    const b = r.row(i).blast.?;
+    const m = r.middle(i);
+    const harm = if (ring) b.ring_harm else b.harm;
+    for (0..r.n) |j| {
+        if (j == i or !r.alive(j)) continue;
+        const at = r.middle(j);
+        if (!(if (ring) r.in_ring(i, at) else r.in_blast(i, at))) continue;
+        const foot = at[1] + robot_feet_dy;
+        Effects.spark_off(self, at, foot, m, 6);
+        const down = r.hit(j, m, harm, r.row(j).poise) == .down;
+        if (down) Effects.burst_off(self, .scrap, at, foot, 8, 1.4);
+    }
+    const foot = m[1] + robot_feet_dy;
+    self.shake = shake_ticks;
+    if (ring) {
+        self.parts.burst(.dust, .{ m[0], foot }, 1, 18, banger_dust_speed / 2, 0.3);
+        self.parts.burst(.zap, .{ m[0], foot }, banger_mouth_z / 2, 10, 1.6, 1.4);
+        const open = self.hurt_cool == 0 and !self.player.invulnerable();
+        if (open and r.in_ring(i, self.player.feet_middle())) self.hurt(harm, m);
+        return;
+    }
+    const c = r.blasters.cone(i);
+    const dir = std.math.atan2(c[1], c[0]);
+    const half_cone_angle: f32 = std.math.pi / 4.0;
+    const mouth = [2]f32{ m[0] + c[0] * banger_mouth_px, foot + c[1] * banger_mouth_px };
+    self.parts.spray(.dust, mouth, 1, 8, dir, half_cone_angle, banger_dust_speed, 0.2);
+    for (1..banger_front_rings + 1) |k| for (0..banger_front_rays) |j| {
+        const out = b.depth * @as(f32, @floatFromInt(k)) / banger_front_rings;
+        const spread = @as(f32, @floatFromInt(j)) / (banger_front_rays - 1) * 2 - 1;
+        const a = dir + spread * half_cone_angle;
+        const at = [2]f32{ m[0] + @cos(a) * out, foot + @sin(a) * out * 0.6 };
+        self.parts.emit(.dust, at, 1, .{ @cos(a) * 0.8, @sin(a) * 0.5, 0.15 });
+    };
+    self.parts.spray(.zap, mouth, banger_mouth_z, 10, dir, half_cone_angle * 0.5, 2.4, 0.6);
+    self.parts.burst(.arc, mouth, banger_mouth_z, 2, 0.2, 0);
+    self.hush.start(m);
+}
+
+pub fn tripod_tick(self: *Game, i: usize, e: ?robots_mod.Event) void {
+    const r = &self.robots;
+    const f = r.feet(i);
+    const p = &self.parts;
+    if (e == .plant) for (tripod.feet_px) |o| {
+        p.burst(.dust, .{ f[0] + o[0], f[1] + o[1] }, 1, 2, 0.35, 0.15);
+    };
+    if (tripod.stepped(r, i, self.tick + 1)) |leg| {
+        const o = tripod.feet_px[leg];
+        p.burst(.dust, .{ f[0] + o[0], f[1] + o[1] }, 1, 1, 0.3, 0.1);
+    }
+    const lens = tripod.lens_at(r, i);
+    const height = f[1] - lens[1];
+    if (r.state[i] == .cool and r.timer[i] > tripod.beam.cool / 3 and self.tick % 5 == 0) {
+        const v = [3]f32{ p.range(-0.1, 0.1), 0, p.range(0.15, 0.3) };
+        p.emit(.dust, .{ lens[0] + p.range(-3, 3), f[1] }, height + 4, v);
+    }
+    if (r.state[i] != .burst) return;
+    if (!r.tripods.of(i).spent) tripod_hit(self, i);
+    if (e != .burst) return;
+    const line = r.beam_line(i);
+    const d = [2]f32{ line[1][0] - line[0][0], line[1][1] - line[0][1] };
+    const len = @sqrt(d[0] * d[0] + d[1] * d[1]);
+    var s: f32 = tripod_dust_px;
+    while (s < len) : (s += tripod_dust_px) {
+        const at = [2]f32{ line[0][0] + d[0] * s / len, line[0][1] + d[1] * s / len };
+        p.emit(.dust, at, 1, .{ d[0] / len * 0.3, d[1] / len * 0.2, 0.12 });
+    }
+    p.burst(.spark, line[1], 2, 10, 1.6, 1.2);
+    p.burst(.zap, .{ f[0], f[1] }, height, 6, 1.2, 0.4);
+    self.shake = shake_ticks;
+}
+
+pub fn tripod_hit(self: *Game, i: usize) void {
+    const r = &self.robots;
+    const f = r.feet(i);
+    const line = r.beam_line(i);
+    var first: f32 = 2;
+    var machine: ?usize = null;
+    for (0..r.n) |j| {
+        if (j == i or !r.alive(j)) continue;
+        const s = sight.enters(line[0], line[1], r.body_of(j)) orelse continue;
+        if (s >= first) continue;
+        first = s;
+        machine = j;
+    }
+    const feet = self.player.feet();
+    const open = self.hurt_cool == 0 and !self.player.invulnerable();
+    const grown = [4]f32{ feet[0] - 2, feet[1] - 2, feet[2] + 4, feet[3] + 4 };
+    const on_player = if (open) sight.enters(line[0], line[1], grown) else null;
+    const player = if (on_player) |s| s < first else false;
+    if (!player and machine == null) return;
+    const d = [2]f32{ line[1][0] - line[0][0], line[1][1] - line[0][1] };
+    const at_s = if (player) on_player.? else first;
+    r.tripods.at(i).beam = .{ line[0][0] + d[0] * at_s, line[0][1] + d[1] * at_s };
+    r.tripods.at(i).spent = true;
+    if (player) {
+        const me = self.player.feet_middle();
+        const u = 1 / @max(@sqrt(d[0] * d[0] + d[1] * d[1]), 0.01);
+        self.parts.burst(.spark, me, tripod_chest, 8, 1.4, 1);
+        self.hurt(tripod.beam.harm, .{ me[0] - d[0] * u, me[1] - d[1] * u });
+        return;
+    }
+    const j = machine.?;
+    const at = r.middle(j);
+    const foot = at[1] + robot_feet_dy;
+    Effects.spark_off(self, at, foot, f, 8);
+    const down = r.hit(j, f, tripod.beam.harm, r.row(j).poise) == .down;
+    if (down) Effects.burst_off(self, .scrap, at, foot, 8, 1.4);
+}
+
+pub fn steam(self: *Game, i: usize) void {
+    const r = &self.robots;
+    const b = r.row(i).blast orelse return;
+    const every: u32 = switch (r.state[i]) {
+        .hiss => if (r.timer[i] <= b.hiss / 3) 3 else 8,
+        .vent => 8,
+        .down => if (r.timer[i] > 0) 3 else return,
+        else => return,
+    };
+    if (self.tick % every != 0) return;
+    const m = r.middle(i);
+    const face = r.blasters.cone(i);
+    const c = if (r.state[i] == .vent) [2]f32{ -face[0], -face[1] } else face;
+    const out: f32 = if (r.state[i] == .down) 0 else banger_mouth_px;
+    const at = [2]f32{ m[0] + c[0] * out, m[1] + robot_feet_dy + c[1] * out };
+    const p = &self.parts;
+    const v = [3]f32{ c[0] * 0.4 + p.range(-0.2, 0.2), c[1] * 0.3, p.range(0.1, 0.3) };
+    p.emit(.dust, at, banger_mouth_z, v);
+}

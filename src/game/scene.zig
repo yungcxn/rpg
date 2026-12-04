@@ -25,9 +25,6 @@ const player_sprites = @import("scene/player.zig");
 const night = @import("scene/night.zig");
 const lights_mod = @import("scene/lights.zig");
 
-pub const crab_sound = crab.sound;
-pub const collie_sound = collie.sound;
-pub const banger_sound = banger.sound;
 pub const death_frame = common.death_frame;
 pub const facing = common.facing;
 pub const text_at = ink.text_at;
@@ -35,8 +32,8 @@ pub const stamina_px = hud.stamina_px;
 pub const bag_pitch = screens.bag_pitch;
 pub const Ink = ink.Ink;
 pub const lights = lights_mod.lights;
-pub const lantern_flame = player_sprites.lantern_flame;
-pub const Flame = player_sprites.Flame;
+pub const lantern_flame = @import("Game/Lantern.zig").lantern_flame;
+pub const Flame = @import("Game/Lantern.zig").Flame;
 
 pub fn windows(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     return screens.draw(out, game, view);
@@ -133,12 +130,12 @@ fn add_bolts(dyn: *Dynamic, game: *const Game) void {
 }
 
 fn add_nova(dyn: *Dynamic, game: *const Game) void {
-    if (game.nova_age >= Game.nova_ticks) return;
+    if (game.ring.age >= Game.Ring.ticks) return;
 
-    const frame = @as(usize, game.nova_age) * art.nova.len / Game.nova_ticks;
-    const center = game.nova_at;
+    const frame = @as(usize, game.ring.age) * art.nova.len / Game.Ring.ticks;
+    const center = game.ring.at;
     const at = [2]f32{ center[0] - 1.5 * tile_px, center[1] - 1.5 * tile_px - bolt_lift };
-    const nova_frames = if (game.nova_howl) art.howl else art.nova;
+    const nova_frames = if (game.ring.is_howl) art.howl else art.nova;
     const ring = art.sprite(at[0], at[1], nova_frames[frame], 3, 3);
     dyn.add_keyed(art.flat(ring), center[1] + tile_px);
 }
@@ -161,12 +158,12 @@ fn add_objects(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void
 fn add_dummy(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const dummy_at = game.world.dummy;
     var cell: art.Cell = @bitCast(art.dummy.stand);
-    if (game.dummy_wobble >= dummy_back_from) {
+    if (game.dummy.wobble >= dummy_back_from) {
         cell = @bitCast(art.dummy.lean);
-        cell.flip = game.dummy_side < 0;
-    } else if (game.dummy_wobble >= dummy_still_from) {
+        cell.flip = game.dummy.side < 0;
+    } else if (game.dummy.wobble >= dummy_still_from) {
         cell = @bitCast(art.dummy.lean_back);
-        cell.flip = game.dummy_side < 0;
+        cell.flip = game.dummy.side < 0;
     }
     const sp = art.sprite(dummy_at[0], dummy_at[1], @bitCast(cell), 1, 2);
     if (cull.casts_in(sp, cam, view)) dyn.add(sp);
@@ -247,7 +244,7 @@ fn add_princess(dyn: *Dynamic, game: *const Game) void {
     const princess_facing = common.facing(toward);
     dyn.add(art.sprite(princess[0], princess[1], art.princess.get(princess_facing), 1, 2));
 
-    if (game.talk == null and game.can_talk()) {
+    if (game.talk == null and Game.Reach.can_talk(game)) {
         dyn.add(art.sprite(princess[0], princess[1] + bubble_dy, art.talk_bubble, 1, 1));
     }
 }

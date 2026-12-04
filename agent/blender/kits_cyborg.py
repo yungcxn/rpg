@@ -6,6 +6,7 @@
 #         /tmp/kits_cyborg.tri (cyborg.py itself is loaded, never changed)
 
 import importlib.util
+import math
 import os
 
 _spec = importlib.util.spec_from_file_location(
@@ -20,7 +21,8 @@ pose = C.pose
 
 STEP = 6
 BASES = {"ram": 30000, "hover": 31000, "rail": 32000, "saber": 33000, "cannon": 34000,
-         "punch": 35000, "dash": 36000, "hop": 37000, "grapple": 38000, "skate": 39000}
+         "punch": 35000, "dash": 36000, "hop": 37000, "grapple": 38000, "skate": 39000,
+         "run": 40000, "brace": 41000}
 
 
 def D(**kw):
@@ -310,9 +312,41 @@ def skate(i):
 
 SKATE = [skate(i) for i in range(10)]
 
+# round 3 (review 2026-12-04-cyborg-levels-2): charging on the move and a charge brace.
+# the run: 8 keys a stride pair, the cannon arm held level ahead the whole time, the free
+# arm pumping; keys 8 to 15 repeat the stride with the shot's recoil on keys 8 and 9.
+def run(i, kick=0.0):
+    phase = 2 * math.pi * (i % 8) / 8
+    right = math.sin(phase)
+    swing_r = max(0.0, math.cos(phase))
+    swing_l = max(0.0, -math.cos(phase))
+    return D(pivot=(16 - 10 * kick, 0, 0), spine=(0, -12, 0),
+             thigh_R=(-36 * right, 0, 0), shin_R=(14 + 58 * swing_r, 0, 0),
+             thigh_L=(36 * right, 0, 0), shin_L=(14 + 58 * swing_l, 0, 0),
+             upperarm_R=(-90 - 16 * kick, 0, 0), forearm_R=(-2 + 6 * kick, 0, 0),
+             upperarm_L=(30 * right, 0, 0), forearm_L=(-50, 0, 0),
+             cape=(34 + 8 * math.sin(2 * phase) - 12 * kick, 0, 0), cape_low=(16, 0, 0),
+             root=("loc", -0.5 * kick, 0, -1.0 + 0.7 * abs(math.cos(phase))))
+
+
+RUN = [run(i) for i in range(8)] + [run(i, (1.0, 0.6) [i] if i < 2 else 0.0)
+                                    for i in range(8)]
+
+# the brace: feet wide, the cannon arm low and forward, the free hand on it; key 1 sinks
+BRACE = [
+    D(pivot=(10, 0, 0), spine=(0, -16, 0), thigh_L=(20, 0, 0), shin_L=(22, 0, 0),
+      thigh_R=(-26, 0, 0), shin_R=(20, 0, 0), upperarm_R=(-50, 0, 0), forearm_R=(-24, 0, 0),
+      upperarm_L=(-40, 0, -10), forearm_L=(-70, 0, 0), cape=(10, 0, 0),
+      root=("loc", 0, 0, -1.2)),
+    D(pivot=(12, 0, 0), spine=(0, -18, 0), thigh_L=(24, 0, 0), shin_L=(30, 0, 0),
+      thigh_R=(-28, 0, 0), shin_R=(28, 0, 0), upperarm_R=(-52, 0, 0), forearm_R=(-26, 0, 0),
+      upperarm_L=(-42, 0, -10), forearm_L=(-72, 0, 0), cape=(16, 0, 0),
+      root=("loc", 0, 0, -1.7)),
+]
+
 LISTS = {"ram": RAM, "hover": HOVER, "rail": RAIL, "saber": SABER, "cannon": CANNON,
          "punch": PUNCH, "dash": DASH, "hop": HOP, "grapple": GRAPPLE,
-         "skate": SKATE}
+         "skate": SKATE, "run": RUN, "brace": BRACE}
 ACTIONS = dict(C.ACTIONS)
 SHOTS = []
 for name, frames in LISTS.items():

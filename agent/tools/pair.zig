@@ -294,7 +294,7 @@ pub fn run_diff(
     return outside == 0;
 }
 
-fn testStrip(gpa: std.mem.Allocator, frames: []const []const u8, cw: u32, ch: u32) !Strip {
+fn test_strip(gpa: std.mem.Allocator, frames: []const []const u8, cw: u32, ch: u32) !Strip {
     const w: u32 = cw * @as(u32, @intCast(frames.len));
     const img: png.Rgba = .{ .w = w, .h = ch, .px = try gpa.alloc(u8, w * ch * 4) };
     for (frames, 0..) |f, k| for (0..ch) |y| for (0..cw) |x| {
@@ -308,8 +308,8 @@ test "keys: held frames drop, a change on either side keeps the frame" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const a = try testStrip(gpa, &.{ &.{ 1, 1 }, &.{ 1, 1 }, &.{ 2, 1 }, &.{ 2, 1 } }, 2, 1);
-    const b = try testStrip(gpa, &.{ &.{ 1, 1 }, &.{ 1, 3 }, &.{ 1, 3 }, &.{ 1, 3 } }, 2, 1);
+    const a = try test_strip(gpa, &.{ &.{ 1, 1 }, &.{ 1, 1 }, &.{ 2, 1 }, &.{ 2, 1 } }, 2, 1);
+    const b = try test_strip(gpa, &.{ &.{ 1, 1 }, &.{ 1, 3 }, &.{ 1, 3 }, &.{ 1, 3 } }, 2, 1);
     try std.testing.expectEqualSlices(u32, &.{ 0, 2 }, try keys(gpa, &.{a}));
     try std.testing.expectEqualSlices(u32, &.{ 0, 1, 2 }, try keys(gpa, &.{ a, b }));
 }
@@ -318,12 +318,12 @@ test "pair: base bar gold, diff row dims what stayed, fits the critic's size" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const a = try testStrip(gpa, &.{&.{ 10, 10, 10, 10 }}, 2, 2);
-    const b = try testStrip(gpa, &.{&.{ 10, 200, 10, 10 }}, 2, 2);
+    const a = try test_strip(gpa, &.{&.{ 10, 10, 10, 10 }}, 2, 2);
+    const b = try test_strip(gpa, &.{&.{ 10, 200, 10, 10 }}, 2, 2);
     const img = try pair(gpa, &.{&.{ a, b }}, .right);
     try std.testing.expect(img.w <= max_w and img.w * img.h <= max_px);
     const wide_px: [300]u8 = @splat(0);
-    const wide = try testStrip(gpa, &.{&wide_px}, 300, 1);
+    const wide = try test_strip(gpa, &.{&wide_px}, 300, 1);
     try std.testing.expect((try pair(gpa, &.{&.{ wide, wide }}, .none)).w <= max_w);
     const big_px: [96 * 96]u8 = @splat(0);
     var big_frames: [8][]const u8 = undefined;
@@ -332,7 +332,7 @@ test "pair: base bar gold, diff row dims what stayed, fits the critic's size" {
         px[i] = 9;
         f.* = px;
     }
-    const big = try testStrip(gpa, &big_frames, 96, 96);
+    const big = try test_strip(gpa, &big_frames, 96, 96);
     const p = plan(&.{&.{ big, big }}, &.{8}, true);
     try std.testing.expectEqual(@as(u32, min_zoom), p.zoom);
     try std.testing.expect(p.cap < 8 and p.w * p.h <= max_px);
@@ -343,7 +343,7 @@ test "pair: base bar gold, diff row dims what stayed, fits the critic's size" {
     try std.testing.expectEqualSlices(u8, &dim(.{ 10, 10, 10, 255 }), img.at(right_x, diff_y));
     try std.testing.expectEqualSlices(u8, &.{ 200, 200, 200, 255 }, img.at(right_x + 8, diff_y));
     try std.testing.expectEqualSlices(u8, &.{ 10, 10, 10, 255 }, img.at(8, diff_y));
-    try std.testing.expectError(error.Cell, pair(gpa, &.{&.{ a, try testStrip(
+    try std.testing.expectError(error.Cell, pair(gpa, &.{&.{ a, try test_strip(
         gpa,
         &.{&.{ 1, 1, 1 }},
         3,
@@ -355,8 +355,8 @@ test "changes: counted per frame, outside the allowed rects flagged, box around 
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const base = try testStrip(gpa, &.{ &.{ 0, 0, 0, 0 }, &.{ 0, 0, 0, 0 } }, 2, 2);
-    const cand = try testStrip(gpa, &.{ &.{ 0, 5, 0, 0 }, &.{ 5, 0, 0, 5 } }, 2, 2);
+    const base = try test_strip(gpa, &.{ &.{ 0, 0, 0, 0 }, &.{ 0, 0, 0, 0 } }, 2, 2);
+    const cand = try test_strip(gpa, &.{ &.{ 0, 5, 0, 0 }, &.{ 5, 0, 0, 5 } }, 2, 2);
     const c = try changes(gpa, base, cand, &.{.{ .x = 1, .y = 0, .w = 1, .h = 2 }});
     try std.testing.expectEqual(@as(u32, 1), c[0].changed);
     try std.testing.expectEqual(@as(u32, 0), c[0].outside);

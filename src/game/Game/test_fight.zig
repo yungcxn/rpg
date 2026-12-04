@@ -1,0 +1,295 @@
+// the player fights: swings, stamina, spells and juice.
+const std = @import("std");
+const art = @import("../art.zig");
+const world_mod = @import("../world.zig");
+const Player = @import("../Player.zig");
+const input = @import("../input.zig");
+const lighting = @import("../lighting.zig");
+const dialogue = @import("../dialogue.zig");
+const voice = @import("../voice.zig");
+const items = @import("../items.zig");
+const sfx = @import("../sfx.zig");
+const ambience = @import("../ambience.zig");
+const combat = @import("../combat.zig");
+const spells = @import("../spells.zig");
+const particles = @import("../particles.zig");
+const tripod = @import("../tripod.zig");
+const Game = @import("../Game.zig");
+const stamina_rest_ticks = Game.stamina_rest_ticks;
+const Hits = @import("Hits.zig");
+const hit_stop_ticks = Game.hit_stop_ticks;
+const max_health = Game.max_health;
+const max_stamina = Game.max_stamina;
+const impact_ticks = Game.impact_ticks;
+const util = @import("test_util.zig");
+const light1 = util.light1;
+const press = util.press;
+const robot_target = util.robot_target;
+const until_lunge = util.until_lunge;
+const grazer = util.grazer;
+
+test "a sword swing: wind up, the blade out for its middle ticks, then back to idle" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.step(press(.attack));
+    try t.expectEqual(Player.Mode.attack, g.player.mode);
+    try t.expect(g.sounds.contains(.swing));
+    var out: u32 = 0;
+    for (0..light1.total()) |_| {
+        if (g.player.sword_box() != null) out += 1;
+        g.step(.empty);
+    }
+    try t.expectEqual(@as(u32, light1.active), out);
+    try t.expectEqual(Player.Mode.idle, g.player.mode);
+    g.player.dir = .right;
+    g.step(.empty);
+    g.step(press(.attack));
+    for (0..light1.windup) |_| g.step(.empty);
+    const box = g.player.sword_box().?;
+    const f = g.player.feet();
+    try t.expect(box[0] >= f[0] + f[2] - 0.01);
+}
+
+test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refills it" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.step(press(.attack));
+    try t.expectEqual(@as(f32, max_stamina - light1.stamina), g.stamina);
+    for (0..light1.total()) |_| g.step(.empty);
+    g.stamina = 10;
+    g.step(press(.attack));
+    try t.expectEqual(@as(f32, 0), g.stamina);
+    for (0..light1.total()) |_| g.step(.empty);
+    g.step(press(.attack));
+    try t.expect(g.player.mode != .attack);
+    try t.expect(g.sounds.contains(.tired));
+    g.step(.empty);
+    g.step(press(.roll));
+    try t.expect(g.player.mode != .roll);
+    for (0..stamina_rest_ticks + 100) |_| g.step(.empty);
+    try t.expectEqual(@as(f32, max_stamina), g.stamina);
+    g.step(press(.roll));
+    try t.expectEqual(@as(f32, max_stamina - Player.forms.get(.human).dash_cost), g.stamina);
+}
+
+test "rolling through thorns: the middle of the roll takes no harm" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const r = g.world.hazards[0];
+    g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
+    g.player.mode = .roll;
+    g.player.mode_ticks = 5;
+    g.player.roll_vel = .{ 0, 0 };
+    g.step(.empty);
+    try t.expectEqual(@as(u8, max_health), g.health);
+}
+
+test "the sword hits the dummy once a swing: it leans, sheds straw, the world holds a moment" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const d = g.world.dummy;
+    g.player.place(.{ d[0] - 18, d[1] });
+    g.player.dir = .right;
+    g.step(press(.attack));
+    var stops: u32 = 0;
+    var heard_hit = false;
+    for (0..light1.total() + hit_stop_ticks + 2) |_| {
+        if (g.hit_stop > 0) stops += 1;
+        g.step(.empty);
+        heard_hit = heard_hit or g.sounds.contains(.thwack);
+    }
+    try t.expectEqual(@as(u32, 1), g.dummy.hits);
+    try t.expect(heard_hit);
+    try t.expectEqual(@as(i8, 1), g.dummy.side);
+    try t.expectEqual(@as(u32, hit_stop_ticks), stops);
+    var straw: u32 = 0;
+    straw += @intCast(g.parts.count(.straw));
+    try t.expect(straw > 0);
+    g.player.place(.{ d[0] - 80, d[1] });
+    g.step(press(.attack));
+    for (0..light1.total() + 2) |_| g.step(.empty);
+    try t.expectEqual(@as(u32, 1), g.dummy.hits);
+}
+
+test "the sword cuts bushes and breaks pots in its sweep" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    for ([_]world_mod.Object{ .bush, .pot }) |kind| {
+        const i = std.mem.indexOfScalar(world_mod.Object, g.world.obj_kind, kind).?;
+        const p = g.world.obj_pos[i];
+        g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
+        g.player.dir = .right;
+        g.step(.empty);
+        g.step(press(.attack));
+        for (0..light1.total() + hit_stop_ticks) |_| g.step(.empty);
+        try t.expect(g.gone.isSet(i));
+    }
+}
+
+test "the sword rings off a rock: sparks and a clink, once a swing, the rock stays" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    const i = std.mem.indexOfScalar(world_mod.Object, g.world.obj_kind, .rock).?;
+    const p = g.world.obj_pos[i];
+    g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
+    g.player.dir = .right;
+    g.step(press(.attack));
+    var sparks: usize = 0;
+    var clinks: u32 = 0;
+    for (0..light1.total() + 4) |_| {
+        g.step(.empty);
+        clinks += @intFromBool(g.sounds.contains(.clink));
+        sparks = @max(sparks, g.parts.count(.spark));
+    }
+    try t.expectEqual(@as(u32, 1), clinks);
+    try t.expect(!g.gone.isSet(i));
+    try t.expect(sparks > 0);
+}
+
+test "the light chain spends stamina per hit; the heavy key swings heavy" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.step(press(.attack));
+    for (0..light1.chain_from - 1) |_| g.step(.empty);
+    g.step(press(.attack));
+    g.step(.empty);
+    try t.expectEqual(Player.Move.light2, g.player.move);
+    try t.expect(g.sounds.contains(.swing));
+    const l2 = combat.spec(.rusty, .light2).stamina;
+    try t.expectEqual(@as(f32, max_stamina - light1.stamina - l2), g.stamina);
+    var h = Game.init(&world_mod.overworld);
+    h.step(press(.heavy));
+    try t.expectEqual(Player.Move.heavy, h.player.move);
+    try t.expectEqual(@as(f32, max_stamina - combat.spec(.rusty, .heavy).stamina), h.stamina);
+}
+
+test "a bolt flies from the hand and hits a robot down the line; it costs mana" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    _ = robot_target(&g, 70);
+    g.step(press(.spell));
+    try t.expectEqual(Player.Move.bolt1, g.player.move);
+    try t.expectEqual(@as(f32, combat.max_mana - combat.spec(.rusty, .bolt1).mana), g.mana);
+    var flew = false;
+    for (0..60) |_| {
+        g.step(.empty);
+        flew = flew or g.bolts.n > 0;
+        if (g.robots.hp[0] < grazer.hp) break;
+    }
+    try t.expect(flew);
+    try t.expectEqual(@as(u8, grazer.hp - 1), g.robots.hp[0]);
+    try t.expectEqual(@as(usize, 0), g.bolts.n);
+}
+
+test "blade hits fill mana; the saber takes more from robots" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    _ = robot_target(&g, 26);
+    g.mana = 0;
+    g.player.weapon = .saber;
+    g.step(press(.attack));
+    for (0..30) |_| g.step(.empty);
+    const dealt = combat.spec(.saber, .light1).damage + combat.classes.get(.saber).robot_bonus;
+    try t.expectEqual(@as(u8, grazer.hp - dealt), g.robots.hp[0]);
+    const dealt_f: f32 = @floatFromInt(dealt);
+    try t.expectEqual(dealt_f * combat.mana_per_damage, g.mana);
+}
+
+test "the nova hits every robot around the player" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    _ = robot_target(&g, 20);
+    g.player.mode = .attack;
+    g.player.move = .nova;
+    g.player.mode_ticks = combat.spec(.rusty, .nova).windup;
+    Hits.cast(&g, .nova);
+    const left = grazer.hp - combat.spec(.rusty, .nova).damage;
+    try t.expectEqual(@as(u8, left), g.robots.hp[0]);
+}
+
+test "hit during a greatsword swing: hearts lost, the swing goes on; swaps keep on respawn" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.step(press(.swap));
+    try t.expect(g.sounds.contains(.switch_item) and g.player.weapon == .great);
+    g.step(.empty);
+    g.step(press(.attack));
+    g.hurt(1, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
+    try t.expectEqual(@as(u8, max_health - 1), g.health);
+    try t.expect(g.player.mode == .attack and !g.player.flinching());
+    g.hurt(max_health, .{ 0, 0 });
+    try t.expectEqual(Player.Weapon.great, g.player.weapon);
+}
+
+test "juice: harder hits hold longer and flash; a robot going down bursts into scrap" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    _ = robot_target(&g, 20);
+    g.robots.hp[0] = 100;
+    _ = Hits.hit_robot(&g, 0, 1, 0, .{ 0, 0 }, .clank);
+    const light_stop = g.hit_stop;
+    try t.expect(g.impact == 0 and g.sounds.contains(.clank));
+    _ = Hits.hit_robot(&g, 0, 3, 0, .{ 0, 0 }, .clank_heavy);
+    try t.expect(g.hit_stop > light_stop and g.impact == impact_ticks);
+    try t.expect(g.sounds.contains(.clank_heavy));
+    var oil: usize = 0;
+    oil += g.parts.count(.oil);
+    try t.expect(oil > 0);
+    g.robots.hp[0] = 1;
+    g.impact = 0;
+    _ = Hits.hit_robot(&g, 0, 1, 0, .{ 0, 0 }, .clank);
+    try t.expect(!g.robots.alive(0) and g.impact == impact_ticks);
+    try t.expect(g.sounds.contains(.robot_down) and g.sounds.contains(.scrap));
+    var scrap: usize = 0;
+    scrap += g.parts.count(.scrap);
+    try t.expect(scrap >= 6);
+}
+
+test "juice: each weapon swings and hits robots with its own sound" {
+    const t = std.testing;
+    const want = [_][3]sfx.Sfx{
+        .{ .swing, .clank, .clank },
+        .{ .swing_great, .clank_heavy, .clank_heavy },
+        .{ .swing_saber, .sizzle_hit, .sizzle_hit },
+    };
+    for (std.enums.values(Player.Weapon)[0..combat.weapons], want) |w, snd| {
+        var g = Game.init(&world_mod.overworld);
+        _ = robot_target(&g, 22);
+        g.robots.hp[0] = 100;
+        g.player.weapon = w;
+        g.step(press(.attack));
+        try t.expect(g.sounds.contains(snd[0]));
+        var heard = false;
+        for (0..40) |_| {
+            g.step(.empty);
+            heard = heard or g.sounds.contains(snd[1]);
+        }
+        try t.expect(heard);
+    }
+}
+
+test "juice: a parry clangs and flashes, a bolt bursts where it lands, the nova rings" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    until_lunge(&g);
+    g.step(press(.parry));
+    var flashed = false;
+    var clang = false;
+    for (0..20) |_| {
+        g.step(.empty);
+        flashed = flashed or g.impact > 0;
+        clang = clang or g.sounds.contains(.parry);
+        if (g.robots.open(0)) break;
+    }
+    try t.expect(flashed and clang);
+    var b = Game.init(&world_mod.overworld);
+    b.step(press(.spell));
+    var popped = false;
+    for (0..80) |_| {
+        b.step(.empty);
+        popped = popped or b.sounds.contains(.bolt_hit);
+    }
+    try t.expect(popped and b.bolts.n == 0);
+    Hits.cast(&b, .nova);
+    try t.expect(b.ring.age == 0 and b.sounds.contains(.nova));
+}

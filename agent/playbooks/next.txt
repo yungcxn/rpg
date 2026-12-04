@@ -40,7 +40,8 @@ orchestrates, no subagents, no forks, no resumes).
   (agent/crew/<job>/crew/<sub>/), reads their results and sums them up in its own; the
   main session reads only its direct jobs' result.txt. Depth 2 at most.
 - start: zig run agent/tools/crew.zig -- <job dir> [--opus] [--turns n] [--tools ...] in a
-  background shell, one job a shell. Sonnet by default; read only (Read,Grep,Glob) unless
+  background shell, one job a shell (two zig runs of crew.zig at once raced: one never
+  started, 2026-12-04). Sonnet by default; read only (Read,Grep,Glob) unless
   it must write. Writing jobs run in their own worktree (playbooks/lanes.txt) in auto
   permission mode (the user 2026-12-04): tool names to --tools, rules (Bash(zig fmt:*)) to
   --allowedTools.

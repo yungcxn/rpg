@@ -20,6 +20,7 @@ const Io = std.Io;
 
 const connect_tries = 100;
 const retry_ms = 50;
+const lock_path = "/tmp/rpg-heavy.lock";
 const game_exe = "./rpg";
 const test_title = "rpg-test";
 const i3_mark = "mark --add rpg-prev";
@@ -86,8 +87,8 @@ pub fn main(init: std.process.Init) !void {
     if (float) try game_args.append(arena, "--quiet-window");
     const where = if (leftmost(io, arena)) |m|
         try std.fmt.allocPrint(arena, "move position {d} px {d} px", .{
-            m[0] + @divTrunc(m[2] - try sizePart(size, 0), 2),
-            m[1] + @divTrunc(m[3] - try sizePart(size, 1), 2),
+            m[0] + @divTrunc(m[2] - try size_part(size, 0), 2),
+            m[1] + @divTrunc(m[3] - try size_part(size, 1), 2),
         })
     else
         i3_center;
@@ -116,16 +117,16 @@ fn commands(io: Io, arena: std.mem.Allocator, args: []const [:0]const u8) ![]con
 fn leftmost(io: Io, arena: std.mem.Allocator) ?[4]i32 {
     const r = std.process.run(arena, io, .{ .argv = &.{ "xrandr", "--listactivemonitors" } }) catch
         return null;
-    return parseLeftmost(r.stdout);
+    return parse_leftmost(r.stdout);
 }
 
-fn parseLeftmost(text: []const u8) ?[4]i32 {
+fn parse_leftmost(text: []const u8) ?[4]i32 {
     var best: ?[4]i32 = null;
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |line| {
         var words = std.mem.tokenizeScalar(u8, line, ' ');
         while (words.next()) |w| {
-            const m = parseGeometry(w) orelse continue;
+            const m = parse_geometry(w) orelse continue;
             if (best == null or m[0] < best.?[0]) best = m;
         }
     }
@@ -133,7 +134,7 @@ fn parseLeftmost(text: []const u8) ?[4]i32 {
 }
 
 // `W/mmxH/mm+X+Y` to x, y, w, h
-fn parseGeometry(w: []const u8) ?[4]i32 {
+fn parse_geometry(w: []const u8) ?[4]i32 {
     const x_at = std.mem.indexOfScalar(u8, w, 'x') orelse return null;
     const plus = std.mem.indexOfScalar(u8, w, '+') orelse return null;
     const plus2 = std.mem.indexOfScalarPos(u8, w, plus + 1, '+') orelse return null;
@@ -147,10 +148,27 @@ fn parseGeometry(w: []const u8) ?[4]i32 {
 }
 
 // the w (0) or h (1) of a "W H" size
-fn sizePart(size: []const u8, i: usize) !i32 {
+fn size_part(size: []const u8, i: usize) !i32 {
     var it = std.mem.tokenizeScalar(u8, size, ' ');
     if (i == 1) _ = it.next();
     return std.fmt.parseInt(i32, it.next() orelse return error.BadSize, 10);
+}
+
+test "the fd of the lock file closes on exec" {
+    const io = std.testing.io;
+    const linux = std.os.linux;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const f = try tmp.dir.createFile(io, "x.lock", .{});
+    defer f.close(io);
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    const link = try std.fmt.bufPrintSentinel(&buf, "/proc/self/fd/{d}", .{f.handle}, 0);
+    var target: [std.fs.max_path_bytes]u8 = undefined;
+    const n = linux.readlink(link, &target, target.len);
+    _ = linux.fcntl(f.handle, linux.F.SETFD, 0);
+    try std.testing.expectEqual(0, linux.fcntl(f.handle, linux.F.GETFD, 0));
+    lock_fds_cloexec(target[0..n]);
+    try std.testing.expectEqual(linux.FD_CLOEXEC, linux.fcntl(f.handle, linux.F.GETFD, 0));
 }
 
 test "the leftmost monitor from xrandr" {
@@ -160,13 +178,27 @@ test "the leftmost monitor from xrandr" {
         \\ 1: +HDMI-1 1920/527x1080/296+4480+0  HDMI-1
         \\ 2: +DP-2 1920/527x1080/296+0+180  DP-2
     ;
-    try std.testing.expectEqual([4]i32{ 0, 180, 1920, 1080 }, parseLeftmost(text).?);
-    try std.testing.expect(parseLeftmost("no monitors") == null);
+    try std.testing.expectEqual([4]i32{ 0, 180, 1920, 1080 }, parse_leftmost(text).?);
+    try std.testing.expect(parse_leftmost("no monitors") == null);
 }
 
 // an i3 command; no i3 (another window manager): nothing happens
 fn i3_run(io: Io, arena: std.mem.Allocator, cmd: []const u8) void {
     _ = std.process.run(arena, io, .{ .argv = &.{ "i3-msg", "-q", cmd } }) catch {};
+}
+
+// flock leaves the lock's fd open in everything it starts: the game would keep the lock minutes
+// after the run. close-on-exec on those fds; this process still holds the lock until it exits.
+fn lock_fds_cloexec(target: []const u8) void {
+    const linux = std.os.linux;
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    for (0..1024) |fd| {
+        const link = std.fmt.bufPrintSentinel(&buf, "/proc/self/fd/{d}", .{fd}, 0) catch return;
+        var out: [std.fs.max_path_bytes]u8 = undefined;
+        const n: isize = @bitCast(linux.readlink(link, &out, out.len));
+        if (n <= 0 or !std.mem.eql(u8, out[0..@intCast(n)], target)) continue;
+        _ = linux.fcntl(@intCast(fd), linux.F.SETFD, linux.FD_CLOEXEC);
+    }
 }
 
 // one full live run, true if every reply passed, the game exited 0 and validation was clean
@@ -197,6 +229,7 @@ fn launch(
     // paused from the start: a script's ticks never depend on when its first line arrives
     try argv.appendSlice(arena, &.{ game_exe, "--ctl", sock, "--title", test_title, "--paused" });
     try argv.appendSlice(arena, game_args);
+    lock_fds_cloexec(lock_path);
     var child = try std.process.spawn(io, .{
         .argv = argv.items,
         .stdout = .{ .file = log },

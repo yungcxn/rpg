@@ -175,3 +175,8 @@
 2026-12-04-29 tools lane done: naming rest, px page replaces the python composer
 2026-12-04-30 cyborg movement round 2 page: seven options in one grid
 2026-12-04-31 robots and world lane merged; audit holds only the game section
+2026-12-04-32 tool fixes merged; every camelCase function renamed
+2026-12-04-33 debt: slow zig run -O ReleaseFast agent/tools/linecap.zig
+2026-12-04-34 vampire and werewolf mockup page; cyborg levels page; rock tiers
+2026-12-04-35 style pass round 2 complete: game lane merged (Game.zig 2932 to 569)
+2026-12-04-36 mix lane ready for the ear; tree plan drafted; human kit decisions

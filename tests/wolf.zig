@@ -193,7 +193,7 @@ fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
             }
             while (true) {
                 game.step(ctl.actions());
-                game.sounds = game.sounds.differenceWith(ambient);
+                game.sounds = game.sounds.without(ambient);
                 try log(&game, events);
                 game.hear(Dry{ .mixer = &mixer });
                 const t: u64 = game.tick;
@@ -213,7 +213,7 @@ fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
 fn log(game: *const Game, w: *std.Io.Writer) !void {
     var it = game.sounds.iterator();
     while (it.next()) |s| try w.print("{d} {t} gain={d} pitch={d} pan={d}\n", .{
-        game.tick, s, game.gain.get(s), game.pitch.get(s), game.pan.get(s),
+        game.tick, s, game.sounds.gain_of(s), game.sounds.pitch_of(s), game.sounds.pan_of(s),
     });
     for (game.calls.slice()) |c| if (std.mem.eql(u8, sim.ambience.call_name(c.call), "fox"))
         try w.print("{d} fox far={d}\n", .{ game.tick, c.far });

@@ -89,13 +89,4 @@ fn turn(ticks: u16, timer: u16, dir: Dir) struct { art.Strip, u32 } {
     };
 }
 
-pub fn sound(e: ?robots_mod.Event) ?sfx.Sfx {
-    const event = e orelse return null;
-    return switch (event) {
-        .windup => .banger_kick,
-        .lunge => .banger_stomp,
-        else => Game.robot_sounds.get(event),
-    };
-}
-
 const turn_frames = 3;

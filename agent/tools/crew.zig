@@ -64,12 +64,12 @@ pub fn main(init: std.process.Init) !void {
     }
     // its own process group, so kill -- -<pid> stops this job and its claude, nothing else
     _ = std.os.linux.setpgid(0, 0);
-    const parsed = try runJob(io, arena, &env, args[1], try parse(args[2..]));
+    const parsed = try run_job(io, arena, &env, args[1], try parse(args[2..]));
     if (parsed.is_error) std.process.exit(1);
 }
 
 /// One job: task.txt in, result.txt and meta.txt out.
-pub fn runJob(
+pub fn run_job(
     io: Io,
     arena: std.mem.Allocator,
     env: *const std.process.Environ.Map,
