@@ -8,4 +8,6 @@ agent/crew/*
 !agent/crew/judge.txt
 !agent/crew/calibrate/
 proofs/.lake/
-agent/reference/
+agent/reference/*
+!agent/reference/README.txt
+!agent/reference/sounds.txt

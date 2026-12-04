@@ -1,15 +1,14 @@
 next: the self-planning loop (the user drops wishes, answers q and taste tests, nothing else)
 
-session start (the SessionStart hook prints open, ask, debt and the last log lines):
-1. ask.txt not empty: one AskUserQuestion batch (up to 4) with the highest value items,
-   each self contained (what, how to see it, the options, the agent's pick). Taste
-   tests the user cannot judge right now stay.
-2. answers: taste -> taste.txt (the user's words), q -> kb/design.txt (decision, date,
-   why), delete the ask line, adjust open.txt.
+session start (the hook prints the in flight block, ask, debt, crew jobs, the last log):
+1. ask.txt holds taste tests only (what to look at or play): offer them when the user can
+   judge; a stale one (its subject changed) is reshot or dropped.
+2. a decision is asked at once in chat (AskUserQuestion, up to 4, each self contained with
+   options and a recommendation; grep kb/design.txt hard rules first), never parked; the
+   answer goes to kb/design.txt (decision, date, why) and the plan into open.txt.
 
-a wish from the user: write it to open.txt at the place its priority puts it, a design
-decision in it goes to ask.txt as a q with options and a recommendation (code-dev rule),
-then work.
+a wish from the user: into open.txt where its priority puts it; its design decisions asked
+at once as above, then work.
 
 work: the top open item that is not blocked by ask.txt.
 1. plan in a few lines; matching playbook (art, sound, verify, play-test, 3d-pixel).

@@ -10,16 +10,26 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      Each merged section leaves kb/style-audit.txt (107 KB, read by every lane job)
   2. mix pass: ambience louder against the foreground (the user); measure the buses, a
      listen page before | after
-  3. reference sounds: real recordings and game sounds as tool input, gitignored, a
-     committed fetch script plus manifest (url, license, sha256); propose sources with
-     size and license first; the roar lesson (kb/sfx-design.txt) wants a real reference
+  3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
+     (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
+     user's freesound token for the first search; ~25 files (animals, steps, machinery,
+     ambience); decoding ogg for measurement still open (no decoder in std)
   4. mother 1 and 2 sheets into agent/reference (by hand: the site refuses scripts)
-  5. the queue: death screen still air, wolf-change, wolf-art, hands and tree
-     (kb/hands-tree.txt); forms and combat wait on ask.txt
-- generic features after the queue (kb/features.txt): title and main menu, settings (volume
-  per bus, shake, flash, text speed), fullscreen, key rebinding, pause with quit confirm and
-  focus pause, use prompts, map screen, soft lock on
-- cleanup: /tmp/rpg-cleanup.sh waits on the user to run it (~9 GB); q in ask.txt
+  5. combat overhaul (kb/design.txt combat overhaul): a) the three weapons of today get a
+     name, story and specialties (options, the user picks), b) the same for spear, twin
+     daggers, maul, chain, c) the branch table and movement in code, d) a lane per class
+  6. forms (kb/design.txt forms): a review page of the cyborg and vampire kit options in
+     motion (blender mockups), the user picks; the shared bar; then cyborg, vampire,
+     leopard lanes
+  7. the queue: death screen still air, wolf-change, wolf-art, hands and tree
+     (kb/hands-tree.txt)
+- generic features after the queue (kb/design.txt generic features): a string table for
+  every visible text and name (english default; the sign texts are placeholders the user
+  writes into it), title and main menu, settings (volume per bus, shake, flash, text
+  speed), fullscreen, key rebinding, pause with quit confirm and focus pause, use prompts,
+  soft lock on
+- house3 at night (the user: yes): a lamp by the barn door, warmer window light pools
+  (they read green on grass); after the scene lane merges
 
 noticed (fix or decide; one line each)
 - gate prints only a failure's tail: it hid 25 of 26 changed golden images; list every red
@@ -45,6 +55,8 @@ noticed (fix or decide; one line each)
 - engine leftovers: R.Frame_pixels (main.zig) wants FramePixels; &base into Queue,
   SwapChain, Resources init; Audio chunk_frames beside Mixer.block_frames
 - the q playbook should grep kb/design.txt hard rules before offering options
+- debt got "slow zig build test 600.1s" (2026-12-04) that no run of mine took: likely a
+  flock wait timed as the build; the post hook should skip calls that waited on the lock
 
 milestones (the user may reorder)
 - m5 ui: no text turns a page yet; controls menu action icons; stacks hold 9; the wolf form
@@ -59,13 +71,7 @@ milestones (the user may reorder)
   picked), then buzzard and stag looks, baler, condenser, shrike, lamp heron, burning
   glass, murmuration, the mower reworked, the pike; collie night bedding and the drive's
   curve; the banger's cone in the debug view
-- combat overhaul (kb/combat-plan.txt, q in ask.txt): weapons and classes, branching
-  combos, weapon arts, tree branches, movement (backstep, sidestep, slide, plunge), every
-  form on the same table, each move its own frames, smear, particles, sounds
 - m1 left: the wolf's howl and pounce keep the 3d face; its up attack swings to one side
-- m2 forms (kb/morphs.txt, kb/forms-plan.txt, q in ask.txt): cyborg a into the sheet (no
-  cells yet) and its move set; vampire A; leopard after them (an upright striker, look
-  lane then moves); each form a movement and an attack of its own
 - m4 ambience (kb/ambience-plan.txt): step 5 (cicadas, frogs, woodpecker as live calls);
   scene's screen space leaves ignore the gusts; particle sounds
 

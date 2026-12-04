@@ -455,3 +455,37 @@ werewolf mode (the user, 2026-11-29):
   wolf details: a forced change back costs nothing yet, torn in look and sound (a winded
   stand after a feel test); a far fox answers the howl at night; breath puffs only below
   14 c, rare; the shadow leading the change after the art lane.
+
+forms (the user 2026-12-04, kb/forms-plan.txt):
+- one shared bar for every form (like the wolf's timer); empty changes back.
+- leopard: its roll two bounds on all fours, turning on the second; sand coat; stalk mode
+  later as a tree node. Build order cyborg, vampire, leopard.
+- cyborg and vampire kits: the user picks on a review page that shows the options side by
+  side in motion (cyborg: thruster ram, hover run, rail step; saber chain, arm cannon,
+  overdrive punch. vampire: mist step, shadow step; latch grab or heal hit).
+
+combat overhaul (the user 2026-12-04, kb/combat-plan.txt):
+- new classes, all four: spear, twin daggers, maul, chain.
+- every weapon is unique: a creative name, a small story, its own specialties, never a
+  generic "broadsword". First the three of today (rusty sword, great sword, saber), then
+  the new ones; the user picks names and stories (no polytheistic content).
+- combos: a branch table per class (delayed press, direction, heavy at a step lead to
+  another string; finishers need a hit); cancels: into a roll on hit plus the late cancel.
+- movement: roll with no stick a backstep; sprint roll a longer roll; roll weight by class;
+  soft lock assist now, hard lock later; knockback and wall slams now, launches later;
+  plunge off ledges later; guard brace for great and maul.
+- arts and tree: one weapon art a class (hold the spell key, mana), a second by a tree
+  node; the blade branch gets class twigs, 14 nodes, each a new move or rule, never a bare
+  percent; about 12 moves a class, at most 5 new body motions; the forms use the same table.
+
+generic features (the user 2026-12-04, kb/features.txt):
+- one difficulty, no assists; tutorial by signs in the world only.
+- linux only; a string table for everything visible in game (names and all text),
+  english the default.
+- no minimap; a full map screen later (like skyrim's), not planned yet.
+- lock on: the soft assist now.
+
+reference sounds (the user 2026-12-04): real recordings by the freesound api, cc0 first,
+previews (ogg), the user's token in ~/.config/rpg/freesound.token (never read out, never
+in the repo); a committed zig fetch tool and manifest (id, license, author, sha256), the
+files gitignored. Game rips: only what the user fetches by hand; the tooling only reads.
