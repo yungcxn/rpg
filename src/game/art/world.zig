@@ -1,0 +1,97 @@
+const cell_file = @import("cell.zig");
+const Stamp = @import("ground.zig").Stamp;
+
+const cell = cell_file.cell;
+const glowing = cell_file.glowing;
+const swaying = cell_file.swaying;
+const shimmering = cell_file.shimmering;
+const anim = cell_file.anim;
+
+pub const weather = struct {
+    pub const drop = cell(3, 43);
+    pub const splash = [3]u32{ cell(4, 43), cell(5, 43), cell(6, 43) };
+    pub const puddle = [2]u32{ shimmering(cell(7, 43)), shimmering(cell(8, 43)) };
+    pub const leaf_frames = 4;
+    pub const leaf = [2]u8{ 9, 13 };
+    pub const leaf_ty = 43;
+};
+
+pub const items = struct {
+    pub const lantern = glowing(cell(0, 47));
+    pub const apple = cell(1, 47);
+    pub const lantern_held = glowing(cell(2, 47));
+    pub const slot = cell(3, 47);
+    pub const soda = cell(4, 47);
+};
+
+pub const objects = struct {
+    pub const pot = cell(0, 55);
+    pub const rock = cell(1, 55);
+    pub const bush = swaying(cell(2, 55));
+    pub const leaf = cell(3, 55);
+    pub const shard = cell(4, 55);
+    pub const ripple = anim(5, 55, 2, 10, false);
+    pub const fence = [3]u32{ cell(7, 55), cell(8, 55), cell(9, 55) };
+    pub const ledge = [3]u32{ cell(0, 56), cell(1, 56), cell(2, 56) };
+    pub const bridge = [3]u32{ cell(3, 56), cell(4, 56), cell(5, 56) };
+    pub const well = cell(4, 57);
+    pub const dish = glowing(cell(6, 57));
+};
+
+pub const House = struct { stamp: Stamp, door: u8, windows: []const Window };
+pub const Window = struct {
+    tx: u8,
+    ty: u8,
+    tiles: u8 = 1,
+    x: u8,
+    y: u8,
+    light: [3]u8,
+    radius: u8 = 26,
+};
+pub const houses = struct {
+    pub const a: House = .{
+        .stamp = .{ .tx = 80, .ty = 55, .w = 8, .h = 8 },
+        .door = 4,
+        .windows = &.{
+            .{ .tx = 79, .ty = 3, .x = 27, .y = 100, .light = .{ 35, 127, 19 }, .radius = 14 },
+            .{ .tx = 79, .ty = 3, .x = 87, .y = 100, .light = .{ 95, 127, 19 }, .radius = 14 },
+        },
+    };
+    pub const b: House = .{
+        .stamp = .{ .tx = 62, .ty = 54, .w = 7, .h = 8 },
+        .door = 3,
+        .windows = &.{
+            .{ .tx = 76, .ty = 3, .tiles = 2, .x = 18, .y = 94, .light = .{ 26, 127, 16 } },
+            .{ .tx = 76, .ty = 3, .tiles = 2, .x = 78, .y = 94, .light = .{ 86, 127, 16 } },
+            .{ .tx = 77, .ty = 3, .x = 20, .y = 54, .light = .{ 28, 115, 53 } },
+            .{ .tx = 77, .ty = 3, .x = 76, .y = 54, .light = .{ 84, 115, 53 } },
+        },
+    };
+    pub const c: House = .{
+        .stamp = .{ .tx = 69, .ty = 55, .w = 10, .h = 7 },
+        .door = 3,
+        .windows = &.{
+            .{ .tx = 78, .ty = 3, .x = 18, .y = 85, .light = .{ 26, 111, 18 } },
+            .{ .tx = 78, .ty = 3, .x = 78, .y = 85, .light = .{ 86, 111, 18 } },
+        },
+    };
+    pub const barn: House = .{
+        .stamp = .{ .tx = 89, .ty = 55, .w = 8, .h = 10 },
+        .door = 4,
+        .windows = &.{},
+    };
+};
+
+pub const things = struct {
+    pub const sign = cell(0, 50);
+    pub const chest = cell(1, 50);
+    pub const chest_open = cell(2, 50);
+    pub const thorns = cell(3, 50);
+    pub const mushrooms = glowing(cell(4, 50));
+    pub const firefly = glowing(cell(5, 50));
+    pub const cable = glowing(anim(6, 50, 2, 6, false));
+    pub const lamp = glowing(cell(0, 51));
+    pub const vending = glowing(cell(1, 51));
+    pub const pole = cell(2, 51);
+    pub const car = cell(3, 51);
+};

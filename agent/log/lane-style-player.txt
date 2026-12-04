@@ -41,3 +41,29 @@ patch 5n: segments built at comptime from the family files (@hasDecl, exactly on
   compile error otherwise), the 130-row table deleted, unused aliases pruned; sounds.zig 200 lines;
   gate green, sfx.pcm sha256 83d6a3f9... unchanged, Sfx enum untouched
 noticed: sounds/*.zig moved code keeps its 'pub' only on tags; gust joined recipe.zig (shared)
+patch 6a: art/sheet.zig (blobs, ramps, tile_empty, pixel) and art/cell.zig (cell helpers,
+  block), art.zig re-exports; gate green
+patch 6b: art/strip.zig (Dir, Strip, Strips, Arc, Look, strip_cell); gate green
+patch 6c: art/ground.zig (ground, ways, stamps, decor, flora, blooms); gate green
+patch 6d: art/bodies.zig (player, wolf, sword); gate green
+patch 6e: art/creatures.zig (princess, dummy, robot, crab, collie, banger, tripod,
+  projectiles); gate green
+patch 6f: art/world.zig (weather, items, objects, houses, things); gate green
+patch 6g: art/ui.zig (hearts, font, plate, pad, stamina, signs); gate green
+patch 6h: art.zig imports hoisted, unused import dropped; gate green
+patch 7a: ambience/roll.zig (mix, hash, chance, poisson, since_slotted, ticks_per_second);
+  gate green
+patch 7b: ambience/Heard.zig as a file struct (Heard, Calls, gain_of, scatter, within, falloff,
+  closeness, the jitter and call consts); ambience.zig aliases them; gate green
+patch 7c: ambience/beds.zig (Bed, Levels, Room, beds table, rooms, set_beds, set_crickets,
+  nightness and their consts); Hours pub in ambience.zig; gate green
+patch 7d: ambience/callers.zig (Habitat, Caller, day and night callers, chorus, habitats,
+  side_of, callers); gate green
+patch 7e: ambience/probe.zig (test helpers) and test_calls.zig, test_beds.zig; the tests left
+  ambience.zig (310 lines); the consts the tests read are pub; gate green
+patch 8: Heard.shots (Shot = sound, gain, pan, pitch; Shots list of 16, put replaces a repeat of
+  the same sound) replaces the set and three arrays; readers in Game.zig (one put per shot),
+  fog loop, probe, tests; Game.zig comments cut; goldens identical, no bless; gate green
+patch 9: Player/Form.zig (file struct, FormId, forms), Player/Pose.zig (file struct, lunge, still,
+  poses), Player/tests.zig (the tests and their helpers); Player.zig re-exports Form, FormId,
+  forms; box_y, frame ticks, inv_sqrt2 pub; gate green

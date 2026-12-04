@@ -1,0 +1,168 @@
+pub const std = @import("std");
+pub const call = @import("engine").call;
+pub const calls = @import("../calls.zig");
+pub const sfx = @import("../sfx.zig");
+pub const world = @import("../world.zig");
+pub const ambience = @import("../ambience.zig");
+pub const roll = @import("roll.zig");
+
+pub const Heard = ambience.Heard;
+pub const Where = ambience.Where;
+pub const Hours = ambience.Hours;
+pub const closeness = Heard.closeness;
+pub const scatter = Heard.scatter;
+pub const hash = roll.hash;
+pub const poisson = roll.poisson;
+pub const since_slotted = roll.since_slotted;
+pub const ticks_per_second = roll.ticks_per_second;
+
+pub const forest_callers_heard = 16;
+pub const pond_callers_heard = 14;
+
+pub fn chorus(hour: f32) f32 {
+    const knots = [_]f32{
+        0,   0.15, 0.8, 1.9, 2.4, 2.4, 2.0, 1.6, 1.3, 1.1, 1.0, 1.0, 0.9, 0.7, 0.55, 0.5, 0.5,
+        0.5, 0.5,  0.5, 0.6, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.3, 1.3, 1.1, 0.7, 0.3,  0.1, 0,
+    };
+    const at = (hour - Hours.chorus_from) * 2;
+    if (at < 0 or at >= knots.len - 1) return 0;
+    const i: usize = @intFromFloat(at);
+    const t = at - @as(f32, @floatFromInt(i));
+    return knots[i] + (knots[i + 1] - knots[i]) * t;
+}
+
+pub const Habitat = enum { field, forest, pond, any };
+
+pub const Caller = struct {
+    call: *const call.Call,
+    habitat: Habitat,
+    per_minute: f32,
+    far: [2]u8,
+    answered: u8 = 0,
+    answers: u8 = 1,
+    steady: bool = false,
+};
+pub const steady_slot = 30 * ticks_per_second;
+
+pub const day_callers = [_]Caller{
+    .{
+        .call = &calls.lark,
+        .habitat = .field,
+        .per_minute = 1.8,
+        .far = .{ 110, 200 },
+        .steady = true,
+    },
+    .{
+        .call = &calls.yellowhammer,
+        .habitat = .field,
+        .per_minute = 1.6,
+        .far = .{ 80, 190 },
+        .steady = true,
+    },
+    .{ .call = &calls.pipit, .habitat = .field, .per_minute = 1.2, .far = .{ 80, 200 } },
+    .{ .call = &calls.quail, .habitat = .field, .per_minute = 0.8, .far = .{ 70, 190 } },
+    .{
+        .call = &calls.wren,
+        .habitat = .forest,
+        .per_minute = 2.4,
+        .far = .{ 70, 180 },
+        .answered = 45,
+    },
+    .{ .call = &calls.chaffinch, .habitat = .forest, .per_minute = 2.0, .far = .{ 70, 200 } },
+    .{
+        .call = &calls.great_tit,
+        .habitat = .forest,
+        .per_minute = 1.8,
+        .far = .{ 70, 200 },
+        .answered = 30,
+    },
+    .{ .call = &calls.blackbird, .habitat = .forest, .per_minute = 1.4, .far = .{ 60, 200 } },
+    .{ .call = &calls.pigeon, .habitat = .forest, .per_minute = 1.2, .far = .{ 60, 200 } },
+    .{
+        .call = &calls.reed_warbler,
+        .habitat = .pond,
+        .per_minute = 2.6,
+        .far = .{ 70, 170 },
+        .steady = true,
+    },
+    .{
+        .call = &calls.coot,
+        .habitat = .pond,
+        .per_minute = 1.6,
+        .far = .{ 70, 180 },
+        .answered = 35,
+    },
+    .{
+        .call = &calls.crow,
+        .habitat = .any,
+        .per_minute = 1.0,
+        .far = .{ 90, 230 },
+        .answered = 50,
+        .answers = 2,
+    },
+};
+
+pub const night_callers = [_]Caller{
+    .{
+        .call = &calls.owl,
+        .habitat = .forest,
+        .per_minute = 0.9,
+        .far = .{ 70, 190 },
+        .answered = 40,
+    },
+    .{
+        .call = &calls.ke_wick,
+        .habitat = .forest,
+        .per_minute = 0.7,
+        .far = .{ 80, 200 },
+        .answered = 85,
+        .answers = 3,
+    },
+    .{
+        .call = &calls.fox,
+        .habitat = .any,
+        .per_minute = 0.3,
+        .far = .{ 170, 240 },
+        .answered = 25,
+    },
+    .{ .call = &calls.nightjar, .habitat = .field, .per_minute = 1.0, .far = .{ 110, 200 } },
+    .{ .call = &calls.steps, .habitat = .forest, .per_minute = 1.0, .far = .{ 90, 170 } },
+    .{ .call = &calls.quail, .habitat = .field, .per_minute = 0.6, .far = .{ 90, 200 } },
+    .{ .call = &calls.reed_warbler, .habitat = .pond, .per_minute = 0.8, .far = .{ 60, 170 } },
+    .{ .call = &calls.coot, .habitat = .pond, .per_minute = 0.5, .far = .{ 60, 180 } },
+};
+
+pub fn habitats(where: Where) std.enums.EnumArray(Habitat, f32) {
+    const forest = closeness(where.near[@backingInt(world.Place.forest)], forest_callers_heard);
+    const pond = closeness(where.near[@backingInt(world.Place.water)], pond_callers_heard);
+    return .init(.{ .field = 1 - @max(forest, pond), .forest = forest, .pond = pond, .any = 1 });
+}
+
+pub fn side_of(habitat: Habitat, where: Where, bits: u32) i8 {
+    if (habitat != .forest or where.forest_pan == 0) return scatter(bits);
+    const off: i32 = @as(i32, @intCast(bits % 41)) - 20;
+    return @intCast(std.math.clamp(@as(i32, where.forest_pan) + off, -sfx.side, sfx.side));
+}
+
+pub fn callers(out: *Heard, where: Where, list: []const Caller, rate: f32, salt: u32) void {
+    const around = habitats(where);
+    const here = hash(@bitCast(where.near), salt);
+    for (list, 0..) |c, i| {
+        const slot_salt: u32 = here +% @as(u32, @intCast(i));
+        const busy = if (c.steady and rate > 0) @max(rate, 1) else rate;
+        const per_minute = c.per_minute * busy * around.get(c.habitat);
+        const slots_a_minute = 60.0 * ticks_per_second / @as(f32, steady_slot);
+        const percent: u32 = @intFromFloat(@min(100, per_minute / slots_a_minute * 100));
+        const starts = if (c.steady)
+            since_slotted(where.tick, slot_salt, steady_slot, percent) == 0
+        else
+            poisson(where.tick, slot_salt, per_minute);
+        if (!starts) continue;
+        const bits = hash(where.tick, slot_salt +% 1000);
+        const away: u8 = @intCast(c.far[0] + (bits >> 8) % (@as(u32, c.far[1] - c.far[0]) + 1));
+        const more: u8 = @intCast((bits >> 20) % c.answers);
+        const answers: u8 = if (bits % 100 < c.answered) 1 + more else 0;
+        const side = side_of(c.habitat, where, bits >> 4);
+        out.call_from(c.call, hash(where.tick, slot_salt +% 2000), side, away, answers);
+    }
+}

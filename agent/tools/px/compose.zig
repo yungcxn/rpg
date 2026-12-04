@@ -7,7 +7,7 @@ const args = @import("args.zig");
 const rect_arg = args.rect;
 const read = Sheet.read;
 
-fn compose(c: *Ctx, text: []const u8) !Grid {
+fn compose(ctx: *Ctx, text: []const u8) !Grid {
     var w: usize = 0;
     var h: usize = 0;
     var frames: std.ArrayList([]u8) = .empty;
@@ -27,44 +27,44 @@ fn compose(c: *Ctx, text: []const u8) !Grid {
             w = try cli.number(usize, words[1]);
             h = try cli.number(usize, words[2]);
         } else if (std.mem.eql(u8, op, "frame")) {
-            const f = try c.arena.alloc(u8, w * h);
-            @memset(f, 0);
-            try frames.append(c.arena, f);
+            const frame_px = try ctx.arena.alloc(u8, w * h);
+            @memset(frame_px, 0);
+            try frames.append(ctx.arena, frame_px);
         } else {
             if (frames.items.len == 0) return error.Usage;
             const sheet_layer = std.mem.eql(u8, op, "sheet");
-            const at: usize = if (sheet_layer) 5 else 2;
-            const g = if (sheet_layer)
-                try read(c.arena, try c.sheet(), try rect_arg(words[1..5]))
+            const offset_at: usize = if (sheet_layer) 5 else 2;
+            const layer = if (sheet_layer)
+                try read(ctx.arena, try ctx.sheet(), try rect_arg(words[1..5]))
             else
-                try c.grid_file(words[1]);
-            const dx = try std.fmt.parseInt(isize, words[at], 10);
-            const dy = try std.fmt.parseInt(isize, words[at + 1], 10);
-            const flip = n > at + 2 and std.mem.eql(u8, words[at + 2], "flip");
+                try ctx.grid_file(words[1]);
+            const dx = try std.fmt.parseInt(isize, words[offset_at], 10);
+            const dy = try std.fmt.parseInt(isize, words[offset_at + 1], 10);
+            const flip = n > offset_at + 2 and std.mem.eql(u8, words[offset_at + 2], "flip");
             const dst = frames.items[frames.items.len - 1];
-            for (0..g.h) |y| for (0..g.w) |x| {
-                const v = g.at(if (flip) g.w - 1 - x else x, y);
+            for (0..layer.h) |y| for (0..layer.w) |x| {
+                const value = layer.at(if (flip) layer.w - 1 - x else x, y);
                 const fx = @as(isize, @intCast(x)) + dx;
                 const fy = @as(isize, @intCast(y)) + dy;
-                if (v == 0 or fx < 0 or fy < 0 or fx >= w or fy >= h) continue;
-                dst[@as(usize, @intCast(fy)) * w + @as(usize, @intCast(fx))] = v;
+                if (value == 0 or fx < 0 or fy < 0 or fx >= w or fy >= h) continue;
+                dst[@as(usize, @intCast(fy)) * w + @as(usize, @intCast(fx))] = value;
             };
         }
     }
     if (frames.items.len == 0) return error.Usage;
-    const nf = frames.items.len;
-    const px = try c.arena.alloc(u8, w * nf * h);
-    for (frames.items, 0..) |f, i| for (0..h) |y| {
-        @memcpy(px[y * w * nf + i * w ..][0..w], f[y * w ..][0..w]);
+    const frame_count = frames.items.len;
+    const px = try ctx.arena.alloc(u8, w * frame_count * h);
+    for (frames.items, 0..) |frame_px, i| for (0..h) |y| {
+        @memcpy(px[y * w * frame_count + i * w ..][0..w], frame_px[y * w ..][0..w]);
     };
-    return .{ .w = w * nf, .h = h, .px = px };
+    return .{ .w = w * frame_count, .h = h, .px = px };
 }
 
-pub fn command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void {
-    const arena = c.arena;
-    const io = c.io;
+pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
+    const io = ctx.io;
     const cwd = std.Io.Dir.cwd();
-    if (a.len != 1) return args.usage(out);
-    const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
-    try Grid.print(out, try compose(c, text));
+    if (words.len != 1) return error.Usage;
+    const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
+    try Grid.print(out, try compose(ctx, text));
 }

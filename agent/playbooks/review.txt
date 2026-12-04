@@ -6,13 +6,10 @@ the answers in chat.
    cell + panes: label, src, text; review.js heads the schema), review.css and review.js
    copied from agent/review/, 1x frame strips in strips/ (frames cells of cell px on
    grass, one strip per pane).
-2. one numbered step on screen, at most two panes: LEFT | RIGHT, playing in sync (an A/B
-   flip), tabs per facing, next / previous. A question with more panes (candidates)
-   becomes one step per candidate: left the current, right the candidate (pane text says
-   what it is). No form on the page: the user answers in chat ("1 right, 2 left" or the
-   step numbers). The user 2026-12-02: "the preview note and answer through the preview
-   site does not make any sense! i wanna answer through chat just say left right or
-   numbers, and no multi preview only step by step or topic by topic".
+2. one numbered step on screen, its panes playing in sync: two are LEFT | RIGHT (before |
+   after), more are all the options of one slot side by side, lettered a b c (the user
+   2026-12-04: compare all on one page); the flip cycles them in one spot (f); tabs per
+   facing. No form on the page: the user answers in chat ("1 b", "1 a c", "2 right").
 3. show: the review server (review.zig on ../rpg-review, 127.0.0.1:47319, started by the
    SessionStart hook) serves every page; the ask.txt line names the page dir
    (~/Documents/rpg-review/<page>) and the board's waits on you links it. Never open

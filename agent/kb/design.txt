@@ -504,3 +504,27 @@ files gitignored. Game rips: only what the user fetches by hand; the tooling onl
   knockback, an enemy hurled into a wall or rock takes a wall slam hit). The chain is Well
   Chain (the village well's chain with its bucket hook; pulls small machines and pickups
   to the player).
+- forms kits review (the user 2026-12-04, page 2026-12-04-forms-kits): cyborg movement not
+  picked: a new page with more movement options, all of a slot on one page. Cyborg weapons:
+  all three (beam saber, arm cannon, overdrive punch), cycled through; cannon and punch
+  charge while the button is held like mega man x's buster, with spectacular charge
+  animations, through 5 levels (1, 2, 3, 4, 5 in turn; each level changes colors,
+  particles, everything visible; a level 5 release at endgame must be extremely
+  satisfying). The saber is a sword: 3 permanent levels changing look and stats, the last
+  green (inspired by zero's saber, own names and look, never x, y or z saber). Mega man
+  zero sheets as inspiration for the cyborg's combos (study only). Vampire: the mist step,
+  its sideways look gets red; latch and heal hit both in; new: a drain over enemies in
+  range that costs mana; the latch costs mana too.
+- form levels (the user 2026-12-04): a skill tree branch per form, bought with enhancers.
+  Werewolf: upgrades raise a scariness level (3 levels, read as three ever scarier
+  werewolf looks: confirm on their look page): full visuals, base stats a bit and the
+  wolf state's endurance; the howl attack upgraded in look and range; the claws add a
+  staggering armor degrade, 2 upgrade levels. Vampire: red eyes; a bat swarm (base and
+  enhanced) and a blood shield (base and enhanced: a faint light sphere around the
+  vampire, growing and shrinking, its size the armor it adds; it fades over time, new
+  drained blood adds to it for a while).
+- skill tree, development start (the user 2026-12-04): no debug mode; while the game is in
+  development the normal start puts the upgrade items (enhancers, heart and stamina
+  pieces) in the player's inventory, so every level can be bought and checked; out before
+  release. The tree menu, its items and the forms branches are built right after the
+  style pass's game lane.

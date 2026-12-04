@@ -1,0 +1,71 @@
+const std = @import("std");
+const engine = @import("engine");
+const Renderer = engine.Renderer;
+
+const Cell = Renderer.Cell;
+const Size = Renderer.Size;
+const Sprite = Renderer.Sprite;
+
+pub fn cell(tx: u8, ty: u8) u32 {
+    return @bitCast(Cell{ .tx = tx, .ty = ty });
+}
+
+pub const empty: u32 = @bitCast(Cell.empty);
+
+pub fn anim(tx: u8, ty: u8, frames: u3, ticks: u8, axis_y: bool) u32 {
+    return @bitCast(Cell{
+        .tx = tx,
+        .ty = ty,
+        .frames_minus1 = @intCast(frames - 1),
+        .axis_y = axis_y,
+        .ticks = ticks,
+    });
+}
+
+pub fn glowing(cell_bits: u32) u32 {
+    var flagged: Cell = @bitCast(cell_bits);
+    flagged.glow = true;
+    return @bitCast(flagged);
+}
+
+pub fn swaying(cell_bits: u32) u32 {
+    var flagged: Cell = @bitCast(cell_bits);
+    flagged.sway = true;
+    return @bitCast(flagged);
+}
+
+pub fn shimmering(cell_bits: u32) u32 {
+    var flagged: Cell = @bitCast(cell_bits);
+    flagged.shimmer = true;
+    return @bitCast(flagged);
+}
+
+pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) Sprite {
+    std.debug.assert(w <= Renderer.max_sprite_tiles and h <= Renderer.max_sprite_tiles);
+    return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .w = w, .h = h }) };
+}
+
+pub fn feet_up(s: Sprite, px: u4) Sprite {
+    var out = s;
+    var size: Size = @bitCast(s.size);
+    size.feet_up = px;
+    out.size = @bitCast(size);
+    return out;
+}
+
+pub fn flat(s: Sprite) Sprite {
+    var out = s;
+    var size: Size = @bitCast(s.size);
+    size.flat = true;
+    out.size = @bitCast(size);
+    return out;
+}
+
+pub fn hud(x: f32, y: f32, c: u32) Sprite {
+    return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .screen = true }) };
+}
+
+pub fn block(x: f32, y: f32, w: u12, h: u12, top: u8) Sprite {
+    const b: Renderer.Block = .{ .w = w, .h = h, .top = top };
+    return .{ .x = x, .y = y, .cell = @bitCast(b), .size = @bitCast(Size{ .block = true }) };
+}
