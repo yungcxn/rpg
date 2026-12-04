@@ -144,3 +144,4 @@
 2026-12-03-35 flora and house kit merged; picks: flowers, all houses; ground, collie in
 2026-12-03-36 collie merged; ground rejected, judge calibration started; banger in
 2026-12-03-37 banger merged; robots.max 16; collie and banger lists joined
+2026-12-04-1 linecap catches merge markers; q rounds: mobs, tripod, leopard, features

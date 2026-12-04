@@ -1,0 +1,159 @@
+features: generic and qol gap scan (critic, 2026-12-04); step 2 of open.txt works it.
+
+How: a checklist from what release action rpgs of this kind ship (alttp, minish cap, hyper
+light drifter, tunic, death's door, souls games), each held against the code at HEAD d2b4716
+(read only, the game not run). Line form: feature: evidence; why for this game; size (s m l);
+planned and where, if so. Sizes are the agent's guess.
+
+present (17):
+- fixed 60 tick sim, frames blended between ticks, catch up capped at 5: main.zig:348,
+  main.zig:369; smooth on 60-240 hz screens, deterministic replays; -
+- vsync: SwapChain.zig:176 (fifo always); no tearing; a toggle is not needed; -
+- integer scale fit with bars, resizable window: Renderer.zig:258, Base.zig:228; crisp pixels
+  at any size; -
+- minimized window waits instead of spinning: SwapChain.zig:270; -
+- one binary, shaders and sheet embedded: VkRenderer.zig:22, art.zig:18; nothing to lose on
+  install; -
+- no loading screens (the world is built at comptime): world.zig:264; -
+- pad: every joystick polled each tick (hot plug works by that), radial dead zone with
+  hysteresis: VkRenderer.zig:367, pad.zig:134; planned: hardware test (open.txt:69)
+- menus on the pad (bag and menu contexts): pad.zig:41; -
+- input buffer 10 ticks: Player.zig:178, kb/design.txt:199; souls feel; -
+- dialogue: a press types the rest of the page, the next press turns it; speaker tab and
+  voice: Game.zig:113, Game.zig:354; -
+- pickup feedback: toast and sound: ui.zig:121, scene.zig:1122, Game.zig:376; -
+- hud: hearts, stamina with lag, mana, wolf gauge, held item, weapon sign: scene.zig:1013; -
+- enemy feedback: poise bar over a chipped robot, lamp tells and servo whine: scene.zig:67,
+  kb/design.txt:39, kb/design.txt:296; no damage numbers, right for a zelda base; -
+- healing items: apple, soda; the well heals fully: items.zig:31, Game.zig:1119; -
+- no sound device: the game runs silent instead of failing: Audio.zig:81; -
+- controls reference, keycaps or pad glyphs by the last device: input.zig:121,
+  scene.zig:1141; -
+- captions: no speech or music to caption (blips only), tells have a look and a sound; -
+
+partial (18):
+- pause: Esc opens the controls menu and the world holds (Game.zig:1007); no resume,
+  settings or quit to title entries, no pause on focus loss; s
+- quit: window close (main.zig:326) or Q in the menu quits at once (Game.zig:1016), no
+  confirm; harmless now, loses progress once saves exist; s
+- death and respawn: 0 hearts puts the player back at world.spawn at once with full hearts,
+  mana and wolf time (Game.zig:1206); no death pose, fade or card, robots and world as they
+  were; the central beat of a souls-like loop has no weight; m
+- checkpoints: the well heals fully (Game.zig:1119) yet respawn is always the start; with a
+  bigger world the walk back grows; m; decision below
+- interaction prompts: the "press E" bubble shows over the princess only (scene.zig:941);
+  signs, chests, pots, pickups, machines show nothing; players miss what can be used; s
+- controller prompts in world: none; planned (open.txt:72)
+- bag full: pickups and chests fail silently when full (Game.zig:376, Game.zig:1115); the
+  player thinks it is broken; s
+- photosensitivity: impact frames have an off switch over ctl only (control.zig:72), the
+  lightning flashes the whole sky (weather.zig:104), shake has no switch (scene.zig:672);
+  s; planned for impact only: a settings toggle once a menu exists (kb/design.txt:222)
+- colorblind: tells are brightness and sound (lamps to snow white, whine), hearts by shape
+  (kb/design.txt:296, kb/design.txt:39); a check of the 16 colors under a cvd filter; s
+- text speed: per speaker and fixed (voice.zig rows, kb/ui.txt dialogue); no player
+  setting; s
+- equipment: three weapons cycled with V from the start (input.zig:41), the bag holds key
+  items and 8 stacks (items.zig:59); no view of weapons or forms; fine at today's count, s
+- healing use: food is eaten only inside the bag, which stops the world (Game.zig:360,
+  Game.zig:1071): a free paused heal mid fight; decision below
+- crash handling: init and render errors log the error name and exit 1 (main.zig:259); no
+  panic handler, no crash log file, no emergency save; s
+- pad glyphs: playstation only (kb/ui.txt pad glyphs); xbox, switch and steam deck players
+  see the wrong buttons; glfwGetGamepadName unused; s-m
+- display modes: windowed only (Base.zig:228), no fullscreen or borderless (no
+  glfwSetWindowMonitor), size and place not remembered; most players expect alt+enter; s
+- platforms: linux only: alsa (Audio.zig:3), std.os.linux.getpid (main.zig:176,
+  main.zig:230); steam deck fits as is; m-l; decision below
+- tutorial: the controls menu only; no first time hint for charge, parry, riposte, morph,
+  lift and throw; signs exist to teach with (dialogue.zig:31); s-m; decision below
+- release dressing: window title "RPG" (main.zig:19), no window icon (no
+  glfwSetWindowIcon), the mouse cursor shows over the game (no glfwSetInputMode), the debug
+  view on F3 in every build and in the menu footer (input.zig:126, main.zig:330); s
+
+missing (26):
+- save and load: none found (the only file io is goldens and recordings); the core of any
+  release rpg; Game is fixed size data (Game.zig:178-268: inventory, taken, used, gone, day,
+  health), so a versioned binary file is cheap; m; planned: a lean model of save files once
+  they land (open.txt:180)
+- autosave and suspend on quit: none; a closed window loses everything; s on top of save
+- save slots and new game: none; s once save exists; decision below
+- title screen and main menu (continue, new game, settings, credits, quit): main.zig:299
+  drops straight into the world; m
+- settings menu and settings file: none found; holds volume, display, accessibility, text
+  speed, bindings; m
+- volume per bus (master, effects, ambience, voices) and mute: none (Audio.zig:111 gains per
+  sound only); no music, so four buses; s
+- key rebinding: bindings are comptime constants (input.zig:24) and the menu is built from
+  them at compile time (input.zig:121); azerty players get zqsd broken (wasd fixed); m
+- pad rebinding: pad.zig:50 constant; s with the keys
+- pause on focus loss, quiet in the background: none (no focus callback); alt+tab mid fight
+  keeps the robots swinging; s
+- player facing shake and flash switches: none (see partial); s; planned for impact only
+  (kb/design.txt:222)
+- run as toggle: run is held (input.zig:29, pad circle hold); hand strain on long walks; s
+- death beat: a pose, a fade to a short card, a respawn sound exists (Game.zig:1213) but
+  nothing to look at; s-m
+- respawn of the world on death or rest: robots reset only when far (robots.zig:633),
+  bushes and pots never regrow (Game.zig:825 sets gone, nothing clears it), apples finite;
+  s; decision with checkpoints
+- map screen: none; the world is 96x64 tiles (world.zig:9), about 5x6 screens, growing with
+  the ruins and interiors (open.txt:185); world.map_image exists for the gpu (world.zig:226);
+  m
+- map markers (player, rest points, found places): none; s with the map
+- lock-on or target assist: none; 8 way aim against moving robots; kb/design.txt:36 says
+  later, right stick and R3 are free (kb/design.txt:134); m; decision below
+- difficulty or assist options: none; m; decision below
+- progression: max hearts fixed at 3 (Game.zig:26), no heart pieces, upgrades, xp or
+  currency; the long term pull of the genre; l; decision below
+- shops and currency: none; the vending machine gives one soda free (Game.zig:1128); m;
+  decision below
+- quick heal: none (bag only); decision below
+- credits: none; licenses of glfw and the like noted somewhere; s
+- localisation readiness: strings inline in code (dialogue.zig:27, items.zig:31,
+  input.zig:51), font of 70 ascii glyphs (art.zig:479), no umlauts; l; decision below
+- release build and packaging: build.zig takes the standard optimize option only; no
+  release step, .desktop file, icon, install layout; s-m
+- quest or hint log: none; no quests yet (no lore, no npcs for now, open.txt:78); later
+- fast travel: none; the world is small; later, with the map
+- ui scale: fixed by the pixel font and integer scale (kb/ui.txt); most pixel games skip it;
+  l, skip unless asked
+
+top 10 by value for the player:
+1. save and load with autosave and a suspend save on quit (nothing persists today)
+2. death and checkpoint flow: a rest point, a death beat, respawn there
+3. title screen and main menu: continue, new game, settings, credits, quit
+4. settings menu and file: volume per bus, fullscreen, shake and flash, text speed
+5. fullscreen or borderless and the remembered window
+6. key rebinding (azerty, left handed), pad rebinding after
+7. a real pause menu: resume, settings, quit with confirm; pause on focus loss
+8. prompts: what can be used, in the last device's glyphs; first time combat hints
+9. map screen with markers
+10. lock-on or target assist
+
+decisions for the user (two options each, the agent's recommendation):
+- save model: a) save at rest points (a well, bench or campfire; no shrine) plus a suspend
+  save on quit, souls style; b) save anywhere from the menu, respawn at the last entrance,
+  zelda style. Rec a: the souls loop needs a fixed point, suspend covers quitting.
+- slots: a) one; b) three. Rec b: cheap once one slot exists, families share machines.
+- death: a) souls: back to the rest, enemies reset, a drop to recover (needs a currency);
+  b) back to the rest, enemies reset, nothing lost. Rec b now, a once progression lands.
+- healing in a fight: a) eat in the paused bag as today; b) a quick use slot with a short
+  eat that a hit can punish (estus), the bag only arranges. Rec b: a free pause heal breaks
+  the souls fights.
+- lock-on: a) hard lock on a key and R3, souls style; b) soft assist: an attack turns to the
+  nearest enemy in a cone, alttp and hyper light drifter style. Rec b first, a for big
+  creatures later.
+- progression: a) zelda: heart pieces, tools that open places; b) souls: a currency from
+  machines buys levels. Rec a on the zelda base, scrap as a shop currency beside it.
+- difficulty: a) one difficulty, accessibility switches only; b) assist switches in settings,
+  off by default (less damage, free stamina, slower tells; tunic's no fail mode). Rec b.
+- tutorial: a) teach in the world only (signs, the princess); b) one time prompts with the
+  device's glyphs for the moves. Rec both: b for controls, a for the world.
+- platforms: a) linux and steam deck; b) windows too (an audio backend, no os.linux calls).
+  Rec a first, b before a store release.
+- localisation: a) english only, strings stay in code; b) strings in one table per language,
+  the font grows (umlauts, accents). Rec b's table now (cheap while text is small), more
+  languages and glyphs later.
+- minimap: a) none, a map screen only (alttp); b) a corner minimap. Rec a: the 320x180 view
+  has no room to spare.
