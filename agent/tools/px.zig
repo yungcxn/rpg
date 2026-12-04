@@ -6,6 +6,7 @@ const rake = @import("px/rake.zig");
 const blade = @import("px/blade.zig");
 const pose = @import("px/pose.zig");
 const compose = @import("px/compose.zig");
+const page = @import("px/page.zig");
 const shape = @import("px/shape.zig");
 const synth = @import("px/synth.zig");
 const shadows = @import("px/shadows.zig");
@@ -132,6 +133,16 @@ const commands = [_]Command{
         \\order: `sheet <tx> <ty> <w> <h> <dx> <dy> [flip]` or `grid <file> <dx> <dy> [flip]`
         ,
         .run = compose.command,
+    },
+    .{
+        .name = "page",
+        .args = "<grid dir> <out dir> [name ...]",
+        .help =
+        \\build the review strips s_<name>.txt of the forms kits (ram hover rail saber cannon punch
+        \\mist shadow latch heal) from the rendered frames r_<name>.txt of the blender kits
+        \\(frames placed on grass with a target dummy and 2d overlays); `px view` makes the png
+        ,
+        .run = page.command,
     },
     .{
         .name = "smear",

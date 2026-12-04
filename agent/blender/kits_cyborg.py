@@ -1,7 +1,7 @@
 # kit mockups for the cyborg (review 2026-12-04-forms-kits, kb/forms-plan.txt): short moves
 # facing right on cyborg.py's rig, one action per option, one shot per action with a key at
 # every game frame (6 ticks apart). poses only: travel, flames, beams, bolts and the target
-# dummy are 2d overlays composed by agent/blender/kits_page.py. mockups, not final art.
+# dummy are 2d overlays composed by px page (agent/tools/px/page.zig). mockups, not final art.
 # export: blender -b --factory-startup -P agent/blender/export.py -- agent/blender/kits_cyborg.py
 #         /tmp/kits_cyborg.tri (cyborg.py itself is loaded, never changed)
 

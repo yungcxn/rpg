@@ -76,3 +76,14 @@ noticed: not done in 11: draw.zig C alias, film/grade/flora/pair names, tests/ro
   names
   (audit finding 10 rest); comments of files outside px/ and raster/ untouched
 noticed: pair.zig still has camelCase runPair, runDiff (patch 0 left them; callers in px/pair.zig)
+patch 12: pair.zig run_pair, run_diff (callers in px/pair.zig); gate green
+patch 13: tests root, runner, grades: comments cut, names renamed (single letters, tps, ctl,
+  camel fns); gate green
+patch 14: draw, film, grade, flora: names renamed (Color alias, Body.count, grade locals),
+  100 col wraps; pub fields (Rake.cx, Frame.cx) kept; gate green
+patch 15: px page (px/page.zig, px/page/{Canvas,Rig,Env,cyborg,vampire}.zig) replaces
+  agent/blender/kits_page.py (deleted): proved on the ten r_*.txt grids of crew forms-kits: the
+  s_*.txt strips are byte identical to the python's, px view pngs of ram, shadow, heal too;
+  draw.half_even is pub; README px line names the command; gate green
+noticed: the review dir 2026-12-04-forms-kits is gone from ~/Documents/rpg-review, the grids
+  came from agent/crew/forms-kits/s in the main checkout (read only)

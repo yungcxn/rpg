@@ -1,7 +1,7 @@
 # kit mockups for the vampire (review 2026-12-04-forms-kits, kb/forms-plan.txt): short moves
 # on vampire.py's rig (h with the red collar, the user's pick), one action per option, one shot
 # per action with a key at every game frame (6 ticks apart). poses only: mist, wisps, the
-# drain, the dummy and travel are 2d overlays composed by agent/blender/kits_page.py. the
+# drain, the dummy and travel are 2d overlays composed by px page (agent/tools/px/page.zig). the
 # shadow step ends facing left (behind the dummy, which faces the hero). mockups, not final.
 # export: blender -b --factory-startup -P agent/blender/export.py -- agent/blender/kits_vampire.py
 #         /tmp/kits_vampire.tri (vampire.py itself is loaded, never changed)
