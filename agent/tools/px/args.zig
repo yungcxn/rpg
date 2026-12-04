@@ -1,3 +1,4 @@
+const std = @import("std");
 const Grid = @import("../Grid.zig");
 const cli = @import("../cli.zig");
 
@@ -14,4 +15,8 @@ pub fn rect(words: []const []const u8) !Rect {
     const x = try cli.number(usize, words[0]);
     const y = try cli.number(usize, words[1]);
     return tiles(x, y, try cli.number(usize, words[2]), try cli.number(usize, words[3]));
+}
+
+pub fn usage(out: *std.Io.Writer) !void {
+    return cli.usage(out, "usage: zig build px -- get|put|view|lint|turn|shape|synth\n");
 }

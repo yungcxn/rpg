@@ -153,6 +153,7 @@ pub fn build(b: *std.Build) void {
         },
     });
     const listen = b.addExecutable(.{ .name = "listen", .root_module = listen_mod });
+    b.installArtifact(listen);
     const run_listen = b.addRunArtifact(listen);
     run_listen.setCwd(b.path("."));
     run_listen.addPassthruArgs();
@@ -171,7 +172,10 @@ pub fn build(b: *std.Build) void {
     px_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
     // the beam chunks px beam writes and the game strings (one definition)
     px_mod.addAnonymousImport("chunk", .{ .root_source_file = b.path("src/game/chunk.zig") });
-    const run_px = b.addRunArtifact(b.addExecutable(.{ .name = "px", .root_module = px_mod }));
+    const px = b.addExecutable(.{ .name = "px", .root_module = px_mod });
+    // installed so zig build install compiles it: a tool only run on demand broke unseen
+    b.installArtifact(px);
+    const run_px = b.addRunArtifact(px);
     run_px.setCwd(b.path("."));
     run_px.addPassthruArgs();
     run_px.has_side_effects = true;
@@ -185,6 +189,7 @@ pub fn build(b: *std.Build) void {
         .imports = &.{.{ .name = "png", .module = png }},
     });
     const lane = b.addExecutable(.{ .name = "lane", .root_module = lane_mod });
+    b.installArtifact(lane);
     const run_lane = b.addRunArtifact(lane);
     run_lane.setCwd(b.path("."));
     run_lane.addPassthruArgs();
@@ -200,6 +205,7 @@ pub fn build(b: *std.Build) void {
         .imports = &.{.{ .name = "meter", .module = meter }},
     });
     const loud = b.addExecutable(.{ .name = "loud", .root_module = loud_mod });
+    b.installArtifact(loud);
     const run_loud = b.addRunArtifact(loud);
     run_loud.setCwd(b.path("."));
     run_loud.addPassthruArgs();

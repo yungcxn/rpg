@@ -497,3 +497,10 @@ files gitignored. Game rips: only what the user fetches by hand; the tooling onl
   the crab's tuck and the banger's brace open in one blow). The saber is Wren (a courier's
   saber of the old post road, so light it flew ahead of the rider; a parry with it refunds
   stamina, the lunge reaches further after a parry).
+- new classes (the user's picks 2026-12-04): the spear is Shepherd's Reach (a herder's
+  crook re-forged with a blade; its sweep pushes enemies apart, breaking herds). The twin
+  daggers are Shears (a sheep shear split in two, ground to points; hits from behind cut
+  twice as deep). The maul is Boulderhead (a field stone bound to a ship's mast; huge
+  knockback, an enemy hurled into a wall or rock takes a wall slam hit). The chain is Well
+  Chain (the village well's chain with its bucket hook; pulls small machines and pickups
+  to the player).

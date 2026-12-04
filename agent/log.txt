@@ -168,3 +168,5 @@
 2026-12-04-22 lean files rule: skill 17 to 9 KB, open.txt 22 to 6 KB, start dump 4 KB
 2026-12-04-23 q round in chat: forms, combat, features; refsound tool; ask.txt for looking only
 2026-12-04-24 style lanes merged: tools 1-7, player 1-5; weapon identities picked
+2026-12-04-25 new class identities picked; three style lanes and the forms kits job running
+2026-12-04-26 px build was broken and unseen: tool exes now built by install; forms kits page up

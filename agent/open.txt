@@ -5,8 +5,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   1. style pass round 2 (kb/design.txt code, kb/style-audit.txt): lanes as chains of crew
      jobs (agent/crew/style-<lane>-<n>, rules crew/_shared/lane.txt), worktrees
      ~/Documents/rpg-lanes/<lane>. Merged: tools ORDER 1-7, player 1-5 (log 2026-12-04-24).
-     Next, after the user's save point: style-tools-3 (7b-11), style-player-3 (6-9),
-     style-scene-1 (1-9) in parallel; then robots and world; game last. Each fully merged
+     Running from ac1868a: style-tools-3 (7b-11), style-player-3 (6-9), style-scene-1
+     (1-9); then robots and world; game last. Each fully merged
      section leaves kb/style-audit.txt
   2. mix pass: ambience louder against the foreground (the user); measure the buses, a
      listen page before | after
@@ -15,12 +15,13 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      user's freesound token for the first search; ~25 files (animals, steps, machinery,
      ambience); decoding ogg for measurement still open (no decoder in std)
   4. mother 1 and 2 sheets into agent/reference (by hand: the site refuses scripts)
-  5. combat overhaul (kb/design.txt combat overhaul): a) the three weapons of today get a
-     name, story and specialties (options, the user picks), b) the same for spear, twin
-     daggers, maul, chain, c) the branch table and movement in code, d) a lane per class
-  6. forms (kb/design.txt forms): a review page of the cyborg and vampire kit options in
-     motion (blender mockups), the user picks; the shared bar; then cyborg, vampire,
-     leopard lanes
+  5. combat overhaul (kb/design.txt combat overhaul): a) done: Hedgecutter, Bridgebreaker,
+     Wren, b) done: Shepherd's Reach, Shears, Boulderhead, Well Chain, c) the branch
+     table and movement in code (after the game lane: Game, combat, Player), d) a lane per
+     class (frames, smear, particles, sounds, the specialty)
+  6. forms (kb/design.txt forms): crew forms-kits builds the review page of the cyborg and
+     vampire kit options in motion (2026-12-04-forms-kits, in ask.txt); the user picks; the
+     shared bar; then cyborg, vampire, leopard lanes
   7. the queue: death screen still air, wolf-change, wolf-art, hands and tree
      (kb/hands-tree.txt)
 - generic features after the queue (kb/design.txt generic features): a string table for
@@ -55,6 +56,10 @@ noticed (fix or decide; one line each)
 - engine leftovers: R.Frame_pixels (main.zig) wants FramePixels; &base into Queue,
   SwapChain, Resources init; Audio chunk_frames beside Mixer.block_frames
 - the q playbook should grep kb/design.txt hard rules before offering options
+- crew forms-kits wrote agent/blender/kits_page.py in plain python (no bpy): against the
+  tool rule (python for blender only); port it to zig or into px compose
+- crew forms-kits had one Bash call denied (curl to the local review server, its guess)
+- at the style-tools-3 merge: main changed px.zig and px/args.zig (usage moved to args)
 - debt got "slow zig build test 600.1s" (2026-12-04) that no run of mine took: likely a
   flock wait timed as the build; the post hook should skip calls that waited on the lock
 
