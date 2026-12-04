@@ -1,0 +1,7 @@
+done: crew forms-kits (2.08 usd) built the review page of the cyborg and vampire kit
+  options (6 steps, blender mockups; checked: page and two strips). It found zig build px
+  broken at ac1868a (the tools lane's args.usage did not exist): px's usage moved to
+  px/args.zig, one for all 23 callers; build.zig installs px, lane, loud and listen so
+  zig build install (the gate) compiles every tool exe.
+why: zig analyses only referenced code and px was built only when run: the lane's gate
+  and mine were green on a tool that did not compile.

@@ -201,7 +201,7 @@ pub fn main(init: std.process.Init) !void {
     var stdout = std.Io.File.stdout().writer(io, &obuf);
     const out = &stdout.interface;
     defer out.flush() catch {};
-    if (argv.len < 2) return usage(out);
+    if (argv.len < 2) return args_lib.usage(out);
     const cmd = argv[1];
     const a = argv[2..];
 
@@ -214,7 +214,7 @@ pub fn main(init: std.process.Init) !void {
         try Sheet.put_command(&c, out, a);
     } else if (std.mem.eql(u8, cmd, "view")) {
         const g = try c.area(a, &rest);
-        if (rest.len == 0) return usage(out);
+        if (rest.len == 0) return args_lib.usage(out);
         const scale = if (rest.len > 1) try cli.number(usize, rest[1]) else 4;
         const repeat = if (rest.len > 2) try cli.number(usize, rest[2]) else 1;
         const p = try preview(arena, g, scale, repeat);
@@ -225,8 +225,8 @@ pub fn main(init: std.process.Init) !void {
     } else if (std.mem.eql(u8, cmd, "unshadow")) {
         try shadows.unshadow_command(&c, out, a);
     } else if (std.mem.eql(u8, cmd, "turn")) {
-        if (a.len != 2) return usage(out);
-        const t = std.meta.stringToEnum(Turn, a[1]) orelse return usage(out);
+        if (a.len != 2) return args_lib.usage(out);
+        const t = std.meta.stringToEnum(Turn, a[1]) orelse return args_lib.usage(out);
         try Grid.print(out, try turned(arena, try c.grid_file(a[0]), t));
     } else if (std.mem.eql(u8, cmd, "shape")) {
         try shape.command(&c, out, a);
@@ -234,7 +234,7 @@ pub fn main(init: std.process.Init) !void {
         try synth.command(&c, out, a);
     } else if (std.mem.eql(u8, cmd, "film")) {
         const g = try c.area(a, &rest);
-        if (rest.len < 3) return usage(out);
+        if (rest.len < 3) return args_lib.usage(out);
         const ground = try read(arena, try c.sheet(), tiles(1, 0, 1, 1));
         const scale = if (rest.len > 3) try cli.number(usize, rest[3]) else 6;
         const film_w = try cli.number(usize, rest[0]);
@@ -244,13 +244,13 @@ pub fn main(init: std.process.Init) !void {
         try out.print("wrote {s} {d}x{d}\n", .{ rest[2], p.w, p.h });
     } else if (std.mem.eql(u8, cmd, "grade")) {
         const g = try c.area(a, &rest);
-        if (rest.len < 2) return usage(out);
+        if (rest.len < 2) return args_lib.usage(out);
         const ground: u8 = if (rest.len > 2) try cli.number(u8, rest[2]) else grass;
         const min: u8 = if (rest.len > 3) try cli.number(u8, rest[3]) else 0;
         const cw = try cli.number(usize, rest[0]);
         const ch = try cli.number(usize, rest[1]);
         const mode = if (rest.len > 4)
-            std.meta.stringToEnum(film.Mode, rest[4]) orelse return usage(out)
+            std.meta.stringToEnum(film.Mode, rest[4]) orelse return args_lib.usage(out)
         else
             .anim;
         const lowest = try film.report(arena, out, g, cw, ch, ground, mode);
@@ -259,7 +259,7 @@ pub fn main(init: std.process.Init) !void {
             std.process.exit(1);
         }
     } else if (std.mem.eql(u8, cmd, "pair")) {
-        if (a.len != 1) return usage(out);
+        if (a.len != 1) return args_lib.usage(out);
         try pairs.runPair(io, arena, out, a[0]);
     } else if (std.mem.eql(u8, cmd, "diff")) {
         if (!try pairs.runDiff(io, arena, out, a)) {
@@ -269,14 +269,14 @@ pub fn main(init: std.process.Init) !void {
     } else if (std.mem.eql(u8, cmd, "compose")) {
         try compose.command(&c, out, a);
     } else if (std.mem.eql(u8, cmd, "smear")) {
-        if (a.len < 8) return usage(out);
+        if (a.len < 8) return args_lib.usage(out);
         var f: [10]f32 = undefined;
         for (a[0..@min(a.len, 10)], 0..) |s, i| {
-            f[i] = std.fmt.parseFloat(f32, s) catch return usage(out);
+            f[i] = std.fmt.parseFloat(f32, s) catch return args_lib.usage(out);
         }
         var bands: std.ArrayList(u8) = .empty;
         for (if (a.len > 10) a[10] else "Wyb") |ch| {
-            try bands.append(arena, Grid.glyph_index(ch) orelse return usage(out));
+            try bands.append(arena, Grid.glyph_index(ch) orelse return args_lib.usage(out));
         }
         const g = try draw.smear(arena, .{
             .w = @intFromFloat(f[0]),
@@ -297,22 +297,28 @@ pub fn main(init: std.process.Init) !void {
     } else if (std.mem.eql(u8, cmd, "pose")) {
         try pose.command(&c, out, a);
     } else if (std.mem.eql(u8, cmd, "rot")) {
-        if (a.len != 2 and a.len != 4) return usage(out);
+        if (a.len != 2 and a.len != 4) return args_lib.usage(out);
         const g = try c.grid_file(a[0]);
-        const deg = std.fmt.parseFloat(f32, a[1]) catch return usage(out);
+        const deg = std.fmt.parseFloat(f32, a[1]) catch return args_lib.usage(out);
         const fw: f32 = @floatFromInt(g.w);
         const fh: f32 = @floatFromInt(g.h);
         const pivot = a.len == 4;
-        const pvx = if (pivot) std.fmt.parseFloat(f32, a[2]) catch return usage(out) else fw / 2;
-        const pvy = if (pivot) std.fmt.parseFloat(f32, a[3]) catch return usage(out) else fh / 2;
+        const pvx = if (pivot)
+            std.fmt.parseFloat(f32, a[2]) catch return args_lib.usage(out)
+        else
+            fw / 2;
+        const pvy = if (pivot)
+            std.fmt.parseFloat(f32, a[3]) catch return args_lib.usage(out)
+        else
+            fh / 2;
         const r = try draw.rotate(arena, g, deg, pvx, pvy);
         try Grid.print(out, r);
     } else if (std.mem.eql(u8, cmd, "grow")) {
         try Sheet.grow_command(&c, out, a);
     } else if (std.mem.eql(u8, cmd, "font")) {
-        if (a.len < 2) return usage(out);
+        if (a.len < 2) return args_lib.usage(out);
         const fnt = try c.font_file(a[0]);
-        const style = std.meta.stringToEnum(font.Style, a[1]) orelse return usage(out);
+        const style = std.meta.stringToEnum(font.Style, a[1]) orelse return args_lib.usage(out);
         const redrawn: ?font.Font = if (a.len > 2) try c.font_file(a[2]) else null;
         const g: Grid = .{
             .w = fnt.glyphs.len * tile_px,
@@ -331,7 +337,7 @@ pub fn main(init: std.process.Init) !void {
         try Grid.print(out, g);
         return;
     } else if (std.mem.eql(u8, cmd, "beam")) {
-        if (a.len != 0) return usage(out);
+        if (a.len != 0) return args_lib.usage(out);
         try beam_cells(try c.sheet());
         try save(io, arena, try c.sheet());
         try out.print("beam chunks at tile {d},{d}\n", .{ chunk.tx, chunk.ty });
@@ -350,14 +356,14 @@ pub fn main(init: std.process.Init) !void {
     } else if (std.mem.eql(u8, cmd, "rasterize")) {
         try shot.rasterize_command(&c, out, a);
     } else if (std.mem.eql(u8, cmd, "outline")) {
-        if (a.len < 1) return usage(out);
+        if (a.len < 1) return args_lib.usage(out);
         const g = try c.grid_file(a[0]);
         const selective = a.len > 1 and std.mem.eql(u8, a[1], "selective");
         const r = try draw.outline(arena, g, selective);
         try Grid.print(out, r);
     } else if (std.mem.eql(u8, cmd, "elevate")) {
         try elevate.command(&c, out, a);
-    } else return usage(out);
+    } else return args_lib.usage(out);
 }
 
 fn beam_cells(img: png.Rgba) !void {
@@ -402,10 +408,6 @@ test "beam cells: one px per step along the major axis, all in the chunk's color
             try std.testing.expectEqual(@as(usize, 1), on);
         }
     };
-}
-
-fn usage(out: *std.Io.Writer) !void {
-    return cli.usage(out, "usage: zig build px -- get|put|view|lint|turn|shape|synth\n");
 }
 
 test {
