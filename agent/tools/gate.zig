@@ -125,7 +125,8 @@ fn standalone(io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) bo
     const src = root.readFileAlloc(io, path, gpa, .unlimited) catch return false;
     for ([_][]const u8{ "@import(\"palette\")", "@import(\"png\")", "@import(\"meter\")" }) |m|
         if (std.mem.indexOf(u8, src, m) != null) return false;
-    return !std.mem.eql(u8, path, "agent/tools/px.zig");
+    return !std.mem.eql(u8, path, "agent/tools/px.zig") and
+        !std.mem.startsWith(u8, path, "agent/tools/px/");
 }
 
 fn tail(text: []const u8, n: usize) []const u8 {

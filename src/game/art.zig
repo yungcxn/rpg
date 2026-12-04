@@ -1,17 +1,16 @@
-// everything the game uses from assets/sheet.png, by sheet tile coordinates.
 const std = @import("std");
 const engine = @import("engine");
-const R = engine.Renderer;
+const Renderer = engine.Renderer;
 
-pub const Cell = R.Cell;
-pub const Size = R.Size;
-pub const Block = R.Block;
-pub const Sprite = R.Sprite;
-pub const Light = R.Light;
-pub const max_lights = R.max_lights;
-pub const cast_reach = R.cast_reach;
-pub const max_sun_shadow = R.max_sun_shadow;
-pub const tile_px = R.tile_px;
+pub const Cell = Renderer.Cell;
+pub const Size = Renderer.Size;
+pub const Block = Renderer.Block;
+pub const Sprite = Renderer.Sprite;
+pub const Light = Renderer.Light;
+pub const max_lights = Renderer.max_lights;
+pub const cast_reach = Renderer.cast_reach;
+pub const max_sun_shadow = Renderer.max_sun_shadow;
+pub const tile_px = Renderer.tile_px;
 
 const palette = @import("palette");
 pub const chunk = @import("chunk.zig");
@@ -20,8 +19,7 @@ const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
 const material_blob align(@alignOf(u32)) = @embedFile("material").*;
 const sheet_w_texels = std.mem.readInt(u32, sheet_blob[0..4], .little);
 
-// a build tool texel file: u32 width in texels, u32 height, then the texels
-fn image_of(comptime blob: []align(@alignOf(u32)) const u8) R.Image {
+fn image_of(comptime blob: []align(@alignOf(u32)) const u8) Renderer.Image {
     const words = std.mem.bytesAsSlice(u32, blob[0 .. blob.len / 4 * 4]);
     return .{ .w = words[0], .h = words[1], .texels = words[2..] };
 }
@@ -30,30 +28,29 @@ pub const sheet = image_of(&sheet_blob);
 pub const material = image_of(&material_blob);
 
 const elevation_shift = 7;
+const elevation_bits = 7;
+const elevation_mask = (1 << elevation_bits) - 1;
+const bits_per_material_pixel = 16;
 
-// art px a sheet pixel stands above its ground point (plateau tops, cliffs; from
-// assets/elevation.png)
 pub fn elevation(x: u32, y: u32) u32 {
-    const t = material.texels[y * material.w + x / 2];
-    return t >> @intCast(x % 2 * 16 + elevation_shift) & 127;
+    const word = material.texels[y * material.w + x / 2];
+    return word >> @intCast(x % 2 * bits_per_material_pixel + elevation_shift) & elevation_mask;
 }
 
-// a terrain block: ground footprint w x h at x, y, its top `top` px up; never drawn, throws
-// the sun shadow of the terrain
 pub fn block(x: f32, y: f32, w: u12, h: u12, top: u8) Sprite {
-    const b: R.Block = .{ .w = w, .h = h, .top = top };
+    const b: Renderer.Block = .{ .w = w, .h = h, .top = top };
     return .{ .x = x, .y = y, .cell = @bitCast(b), .size = @bitCast(Size{ .block = true }) };
 }
 
-pub const ramps: [16]R.Ramp = blk: {
-    var out: [16]R.Ramp = undefined;
+pub const ramps: [palette.ramps.len]Renderer.Ramp = blk: {
+    var out: [palette.ramps.len]Renderer.Ramp = undefined;
     for (&out, palette.ramps) |*o, r| {
         o.* = .{ .down = @backingInt(r.down), .up = @backingInt(r.up) };
     }
     break :blk out;
 };
 
-pub const warm: [16]u4 = blk: {
+pub const warm: [palette.warm.len]u4 = blk: {
     var out: [16]u4 = undefined;
     for (&out, palette.warm) |*o, c| o.* = @backingInt(c);
     break :blk out;
@@ -65,24 +62,27 @@ pub const glow_mask: u16 = blk: {
     break :blk m;
 };
 
-// true if the sheet tile has no visible pixel (comptime)
+const header_bytes = 8;
+const bytes_per_word = 4;
+const pixels_per_word = 8;
+const bits_per_pixel = 4;
+
 pub fn tile_empty(tx: usize, ty: usize) bool {
-    const texels_per_row = tile_px / 8;
+    const words_per_row = tile_px / pixels_per_word;
     for (0..tile_px) |row| {
-        for (0..texels_per_row) |k| {
-            const word = (ty * tile_px + row) * sheet_w_texels + tx * texels_per_row + k;
-            const off = 8 + word * 4;
-            if (std.mem.readInt(u32, sheet_blob[off..][0..4], .little) != 0) return false;
+        for (0..words_per_row) |k| {
+            const word = (ty * tile_px + row) * sheet_w_texels + tx * words_per_row + k;
+            const offset = header_bytes + word * bytes_per_word;
+            if (std.mem.readInt(u32, sheet_blob[offset..][0..4], .little) != 0) return false;
         }
     }
     return true;
 }
 
-// the palette index of a sheet pixel, 0 clear
 pub fn pixel(x: usize, y: usize) u8 {
-    const off = 8 + (y * sheet_w_texels + x / 8) * 4;
-    const t = std.mem.readInt(u32, sheet_blob[off..][0..4], .little);
-    return @intCast(t >> @intCast(x % 8 * 4) & 0xf);
+    const offset = header_bytes + (y * sheet_w_texels + x / pixels_per_word) * bytes_per_word;
+    const word = std.mem.readInt(u32, sheet_blob[offset..][0..4], .little);
+    return @intCast(word >> @intCast(x % pixels_per_word * bits_per_pixel) & 0xf);
 }
 
 pub fn cell(tx: u8, ty: u8) u32 {
@@ -91,7 +91,6 @@ pub fn cell(tx: u8, ty: u8) u32 {
 
 pub const empty: u32 = @bitCast(Cell.empty);
 
-// gpu animated cell: `frames` tiles along x (or y), `ticks` per frame
 pub fn anim(tx: u8, ty: u8, frames: u3, ticks: u8, axis_y: bool) u32 {
     return @bitCast(Cell{
         .tx = tx,
@@ -102,30 +101,29 @@ pub fn anim(tx: u8, ty: u8, frames: u3, ticks: u8, axis_y: bool) u32 {
     });
 }
 
-pub fn glowing(c: u32) u32 {
-    var cl: Cell = @bitCast(c);
-    cl.glow = true;
-    return @bitCast(cl);
+pub fn glowing(cell_bits: u32) u32 {
+    var flagged: Cell = @bitCast(cell_bits);
+    flagged.glow = true;
+    return @bitCast(flagged);
 }
 
-pub fn swaying(c: u32) u32 {
-    var cl: Cell = @bitCast(c);
-    cl.sway = true;
-    return @bitCast(cl);
+pub fn swaying(cell_bits: u32) u32 {
+    var flagged: Cell = @bitCast(cell_bits);
+    flagged.sway = true;
+    return @bitCast(flagged);
 }
 
-pub fn shimmering(c: u32) u32 {
-    var cl: Cell = @bitCast(c);
-    cl.shimmer = true;
-    return @bitCast(cl);
+pub fn shimmering(cell_bits: u32) u32 {
+    var flagged: Cell = @bitCast(cell_bits);
+    flagged.shimmer = true;
+    return @bitCast(flagged);
 }
 
 pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) Sprite {
-    std.debug.assert(w <= R.max_sprite_tiles and h <= R.max_sprite_tiles);
+    std.debug.assert(w <= Renderer.max_sprite_tiles and h <= Renderer.max_sprite_tiles);
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .w = w, .h = h }) };
 }
 
-// a sprite whose feet stand `px` above its bottom edge (an overlay hanging below its holder)
 pub fn feet_up(s: Sprite, px: u4) Sprite {
     var out = s;
     var size: Size = @bitCast(s.size);
@@ -134,7 +132,6 @@ pub fn feet_up(s: Sprite, px: u4) Sprite {
     return out;
 }
 
-// a sprite lying flat on the ground (grass, flowers)
 pub fn flat(s: Sprite) Sprite {
     var out = s;
     var size: Size = @bitCast(s.size);
@@ -152,34 +149,28 @@ pub const ground = struct {
     pub const water = glowing(shimmering(anim(10, 1, 3, 18, true)));
 };
 
-// path tiles by open sides, index = n | e << 1 | s << 2 | w << 3
 pub const path_by_sides = blk: {
-    const n = 1;
-    const e = 2;
-    const s = 4;
-    const w = 8;
+    const north = 1;
+    const east = 2;
+    const south = 4;
+    const west = 8;
     var t: [16]u32 = @splat(cell(3, 0));
-    t[n | s] = cell(3, 0);
-    t[n] = cell(3, 4);
-    t[s] = cell(3, 2);
-    t[e | w] = cell(3, 1);
-    t[e] = cell(3, 5);
-    t[w] = cell(3, 3);
-    t[w | s] = cell(4, 0);
-    t[n | w] = cell(4, 1);
-    t[n | e] = cell(4, 2);
-    t[e | s] = cell(4, 3);
-    t[e | w | n] = cell(3, 1);
-    t[e | w | s] = cell(3, 1);
+    t[north | south] = cell(3, 0);
+    t[north] = cell(3, 4);
+    t[south] = cell(3, 2);
+    t[east | west] = cell(3, 1);
+    t[east] = cell(3, 5);
+    t[west] = cell(3, 3);
+    t[west | south] = cell(4, 0);
+    t[north | west] = cell(4, 1);
+    t[north | east] = cell(4, 2);
+    t[east | south] = cell(4, 3);
+    t[east | west | north] = cell(3, 1);
+    t[east | west | south] = cell(3, 1);
     break :blk t;
 };
 
-// the wide road and the track (agent/art/ground2/recipe.txt): the user's path tiles with
-// quadrants refilled by their own sand, found by the case of each quadrant (nw, ne, sw, se);
-// the worn middle (their sparse sand rows) in three ways along x and along y
 pub const way = struct {
-    // grass on neither side, across y (an edge running along x), across x, both; inside:
-    // the diagonal too is road, concave: only the diagonal is grass
     pub const Quad = enum(u8) { inside, along_x, along_y, convex, concave };
     pub const tiles = [_]struct { [4]Quad, u32 }{
         .{ .{ .along_x, .along_x, .inside, .inside }, cell(64, 33) },
@@ -199,14 +190,12 @@ pub const way = struct {
     pub const middle_y = [_]u32{ cell(79, 33), cell(80, 33), cell(81, 33) };
 };
 
-// sand patch 9-slice, [row][col] with row/col 0 = top/left edge, 1 = inside, 2 = bottom/right
 pub const sand = [3][3]u32{
     .{ cell(5, 0), cell(6, 0), cell(7, 0) },
     .{ cell(5, 1), cell(6, 1), cell(7, 1) },
     .{ cell(5, 2), cell(6, 2), cell(7, 2) },
 };
 
-// rectangles copied verbatim from the sheet onto the overlay layer
 pub const Stamp = struct { tx: u8, ty: u8, w: u8, h: u8 };
 pub const stamps = struct {
     pub const pond: Stamp = .{ .tx = 9, .ty = 0, .w = 3, .h = 6 };
@@ -220,15 +209,12 @@ pub const stamps = struct {
     pub const plateau_4: Stamp = .{ .tx = 86, .ty = 65, .w = 9, .h = 11 };
     pub const plateau_5: Stamp = .{ .tx = 95, .ty = 65, .w = 9, .h = 11 };
 };
-// the water column of the pond stamp, drawn animated instead of still
 pub const pond_water = struct {
     pub const tx = 10;
     pub const ty_first = 1;
     pub const ty_last = 4;
 };
 
-// grass tufts, a sprout and flowers standing on grass tiles: 1x1 swaying sprites with a
-// clear background, their lowest pixel on the bottom row
 pub const decor = struct {
     pub const tall_grass = swaying(cell(0, 46));
     pub const sprout = swaying(cell(1, 46));
@@ -241,38 +227,29 @@ pub const props = struct {
     pub const sunflower = swaying(glowing(anim(0, 11, 3, 30, false)));
 };
 
-// flora from the user's pieces (agent/art/flora: recipe.txt, sheet.txt): their tree recombined
-// and in whole ramp swaps, flower patches from their heads, tall plants from their tall grass
-// mark that you walk through (flora.zig)
 pub const flora = struct {
     pub const Ramp = enum { autumn, gold, blossom, dark };
-    // the user's 2x4 tree with its crown in another ramp
     pub const trees = std.enums.EnumArray(Ramp, u32).init(.{
         .autumn = swaying(cell(40, 54)),
         .gold = swaying(cell(42, 54)),
         .blossom = swaying(cell(44, 54)),
         .dark = swaying(cell(46, 54)),
     });
-    // their crown on the root flare (2x3), the same in gold; a tall one (2x5); a broad oak:
-    // two trunks grown into one under three crowns (3x5)
     pub const short = swaying(cell(48, 54));
     pub const short_gold = swaying(cell(50, 54));
     pub const tall = swaying(cell(52, 54));
     pub const broad = swaying(cell(54, 54));
 
     pub const Mix = enum { meadow, poppy, buttercup, lavender };
-    // per mix four patches lying flat, 2 tiles high: 4, 4, 3 and 2 wide
     pub const patch_w = [4]u8{ 4, 4, 3, 2 };
-    pub fn patch(m: Mix, i: usize) u32 {
-        const at = [4][2]u8{ .{ 35, 46 }, .{ 48, 46 }, .{ 61, 46 }, .{ 35, 48 } };
-        const off = [4]u8{ 0, 4, 8, 11 };
-        const base = at[@backingInt(m)];
-        return swaying(cell(base[0] + off[i], base[1]));
+    pub fn patch(mix: Mix, index: usize) u32 {
+        const first_tile = [4][2]u8{ .{ 35, 46 }, .{ 48, 46 }, .{ 61, 46 }, .{ 35, 48 } };
+        const x_offset = [4]u8{ 0, 4, 8, 11 };
+        const base = first_tile[@backingInt(mix)];
+        return swaying(cell(base[0] + x_offset[index], base[1]));
     }
 
     pub const Plant = enum(u8) { none, wheat, reeds, foxglove };
-    // a tall plant, 1x2 on its tile: standing variants, parted (someone in it), leaning
-    // right (someone beside it; flipped for the left), the leg overlay's two step frames
     pub const Tall = struct { stand: []const u32, parted: u32, lean: u32, front: [2]u32 };
     pub const tall_plants = std.enums.EnumArray(Plant, Tall).init(.{
         .none = undefined,
@@ -293,12 +270,9 @@ pub const flora = struct {
             .front = .{ swaying(cell(front_tx, 50)), swaying(cell(front_tx + 1, 50)) },
         };
     }
-    // every tall plant cell lies in this sheet rect (tx0, ty0, tx1, ty1 inclusive)
     pub const tall_rect = [4]u8{ 48, 48, 60, 48 };
 };
 
-// big flowers at the user's sunflower size, standing and swaying as it does (agent/art/flora2):
-// its stem and leaves under new heads, or its own head in another ramp; 3 frames each
 pub const blooms = struct {
     pub const Kind = enum(u8) {
         marguerite,
@@ -317,26 +291,18 @@ pub const blooms = struct {
 
 pub const Dir = enum(u2) { down, up, right, left };
 
-// a run of animation frames, one tile apart along x (or y)
-// frames side by side (or down with `axis_y`), `w` tiles apart
 pub const Strip = struct {
     tx: u8,
     ty: u8,
     frames: u8,
     flip: bool = false,
-    axis_y: bool = false,
     w: u8 = 1,
-    // tiles high, on the feet of a body 2 tiles high (taller cells give room above it)
     h: u8 = 2,
-    // the frames' glowing colors shine at night (the werewolf's eyes)
     glow: bool = false,
 };
 pub const Strips = std.enums.EnumArray(Dir, Strip);
-// the player's blade arcs: a move's motion shows one (Player.poses), its body strips and blades
 pub const Arc = enum { swing, back, chop, thrust, sweep, stab };
 
-// a form's strips per facing (`swing`: its plain strike; Player.poses has the motions);
-// `steps`: the walk and run frames a foot comes down on, the left foot first
 pub const Look = struct {
     idle: Strips,
     move: Strips,
@@ -349,10 +315,6 @@ pub const Look = struct {
 };
 
 pub const player = struct {
-    // 3d bodies with the drawn heads pasted on (agent/blender/player.py, rendered by `px
-    // rasterize` from agent/art/player/sheet.txt); every facing has its own frames. strips
-    // with poses past the 16 px cell sit in 48 px cells (`wide`, rows 11-18), the body in
-    // the middle tile: the sprite spreads to both sides of the feet (Player.body)
     pub const idle = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 57, .ty = 0, .frames = 2 },
         .up = .{ .tx = 59, .ty = 0, .frames = 2 },
@@ -365,46 +327,36 @@ pub const player = struct {
         .right = .{ .tx = 45, .ty = 0, .frames = 6 },
         .left = .{ .tx = 51, .ty = 0, .frames = 6 },
     });
-    // the run (cmu 09_01): per step stance, push off, flight; leaning, the cape flaring
     pub const run = std.enums.EnumArray(Dir, Strip).init(.{
         .down = wide(10, 11, 6),
         .up = wide(28, 11, 6),
         .right = wide(46, 11, 6),
         .left = wide(64, 11, 6),
     });
-    // a sword swing: wind up (crouch, arm back), slash (stride, arm out, the cape trailing),
-    // follow through (arm low across), recover
     pub const swing = std.enums.EnumArray(Dir, Strip).init(.{
         .down = wide(0, 15, 4),
         .up = wide(12, 15, 4),
         .right = wide(24, 15, 4),
         .left = wide(36, 15, 4),
     });
-    // a flinch while a hit pushes the player back: leaning back, arms up, eyes shut
     pub const hurt = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 65, .ty = 0, .frames = 1 },
         .up = .{ .tx = 66, .ty = 0, .frames = 1 },
         .right = .{ .tx = 67, .ty = 0, .frames = 1 },
         .left = .{ .tx = 68, .ty = 0, .frames = 1 },
     });
-    // the same poses flashing white the moment the hit lands
     pub const hurt_flash = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 69, .ty = 0, .frames = 1 },
         .up = .{ .tx = 70, .ty = 0, .frames = 1 },
         .right = .{ .tx = 71, .ty = 0, .frames = 1 },
         .left = .{ .tx = 72, .ty = 0, .frames = 1 },
     });
-    // the user's tuck roll: crouch, the ball turning along the ground, unroll, rise; 9
-    // frames at 3 ticks, drawn in 16 px cells (row 39); left is the mirrored right roll
     pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 9, .ty = 39, .frames = 9 },
         .up = .{ .tx = 0, .ty = 39, .frames = 9 },
         .right = .{ .tx = 18, .ty = 39, .frames = 9 },
         .left = .{ .tx = 18, .ty = 39, .frames = 9, .flip = true },
     });
-    // the other attack arcs, 4 frames like the swing (row 4, wide ones rows 13 and 17): a
-    // backhand rising across, an overhead chop with a stride, a lunging thrust, the second
-    // heavy's wide flat sweep, the saber's fencing stab
     pub const arcs = std.enums.EnumArray(Arc, Strips).init(.{
         .swing = swing,
         .back = .init(.{
@@ -455,24 +407,18 @@ pub const player = struct {
         .swing = swing,
         .hurt = hurt,
         .hurt_flash = hurt_flash,
-        // the weight coming down after each contact (player.py walk_pose "down", bob -0.6)
         .steps = .{ 1, 4 },
     };
 };
 
-// the werewolf on the player's feet, centered on the player's sprite: 2x3 tile frames (the
-// 2x2 body with room for the ears), rows 26..28 per facing (down 0, up 32, right 64; left
-// mirrors right); the pounce leap is wider, 4x3 in rows 29..31 (down 0, up 12, right 24);
-// the change 2x2 at 36,52. per facing: idle 2, lope 4, claws 4 (wind up, swipe, follow,
-// recover), howl 2 (rear, howl), dash 2, hurt, hurt flash; pounce 3 (crouch, leap, land)
 pub const wolf = struct {
-    fn strips(at: [3]u8, ty: u8, frames: u8, w: u8) Strips {
+    fn strips(first_tx_per_facing: [3]u8, ty: u8, frames: u8, w: u8) Strips {
         var out: Strips = undefined;
         for (std.enums.values(Dir)) |d| {
             const tx = switch (d) {
-                .down => at[0],
-                .up => at[1],
-                .right, .left => at[2],
+                .down => first_tx_per_facing[0],
+                .up => first_tx_per_facing[1],
+                .right, .left => first_tx_per_facing[2],
             };
             var s: Strip = .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .h = 3, .glow = true };
             s.flip = d == .left;
@@ -493,20 +439,12 @@ pub const wolf = struct {
         .roll = body(24, dash_frames),
         .hurt = body(28, 1),
         .hurt_flash = body(30, 1),
-        // the lope's low frames, each lead paw down (wolf.py lope pose 0, bob -0.6)
         .steps = .{ 0, 2 },
     };
     pub const pounce = strips(.{ 0, 12, 24 }, 29, 3, 4);
     pub const howl = body(20, 2);
     pub const dash_frames = 2;
-    // the change, facing down: the player hunching, bulking, fur, the snout, the wolf
-    pub const morph = glowing_strip(.{ .tx = 36, .ty = 52, .frames = 5, .w = 2 });
-
-    fn glowing_strip(s: Strip) Strip {
-        var out = s;
-        out.glow = true;
-        return out;
-    }
+    pub const morph = Strip{ .tx = 36, .ty = 52, .frames = 5, .w = 2, .glow = true };
 };
 
 pub const princess = std.enums.EnumArray(Dir, u32).init(.{
@@ -520,11 +458,6 @@ pub const heart_full = cell(0, 22);
 pub const heart_half = cell(1, 22);
 pub const heart_empty = cell(2, 22);
 
-// the one font (agent/art/ui/font_b.txt, baked by `px font`): mixed case, cap 7, x-height
-// 5, descenders 2, one cell per glyph at the cell's top left, a row per face: plain, bold
-// (agent/art/ui/font_b_bold.txt redraws the glyphs whose counters closed) and cursive
-// (sheared, drawn `cursive_lead` px left of the pen) in snow with an ink shadow, gild
-// (bold in sand) and dark (navy, no shadow, on sand labels and sky keys)
 pub const font = struct {
     pub const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'-:+";
     pub const Face = enum { plain, bold, cursive, gild, dark };
@@ -540,8 +473,6 @@ pub const font = struct {
     pub const descender = 2;
     pub const space = 3;
     pub const cursive_lead = 1;
-    // drawn px width of each glyph: upright (plain, dark, the cursive pen), bold (gild) and
-    // cursive (with its lean)
     pub const upright = widths(.plain);
     pub const cursive = widths(.cursive);
     pub const bold = widths(.bold);
@@ -575,12 +506,6 @@ pub fn is_glyph(c: u32) bool {
     return false;
 }
 
-// ui windows (agent/art/ui/pieces, row 45 from col 41): an enamel plate of any even size
-// from overlapping pieces: a top band (rows 0-5; its rim glinting), a bottom band (rows
-// 8-13 of its cells, a 2 px checker shadow below), the middle in rows of 16, 4 or 2 px
-// (left edge, fill, right edge with the shadow); right pieces sit 14 px before the right
-// edge. the signal line a window opens from, label tabs (sand, red for people) and
-// keycaps from end pieces 4 px wide and middles 8 px wide.
 pub const plate = struct {
     pub const top = row3(41);
     pub const glint = row3(44);
@@ -603,24 +528,17 @@ pub const plate = struct {
         return .{ cell(tx, 45), cell(tx + 1, 45), cell(tx + 2, 45) };
     }
 };
-// the bag cursor's corner brackets (top left, top right, bottom left, bottom right), 5 px
 pub const cursor = [4]u32{ cell(71, 45), cell(72, 45), cell(73, 45), cell(74, 45) };
 pub const cursor_px = 5;
-// machine static ahead of typed text, blue noise in the x-height rows
 pub const static = [4]u32{ cell(75, 45), cell(76, 45), cell(77, 45), cell(78, 45) };
-// a 1 px blue rule
 pub const separator = cell(79, 45);
 pub const heart_flash = cell(80, 45);
 pub const heart_chips = [2]u32{ cell(81, 45), cell(82, 45) };
-// the hud's weapon sign per class in `combat.Weapon` order (rusty, great, saber): the icon,
-// half turned, edge on (the flip on a swap; agent/art/ui/pieces/weapon_*.txt)
 pub const weapon_sign = [3][3]u32{
     .{ cell(83, 45), cell(84, 45), cell(85, 45) },
     .{ cell(86, 45), cell(87, 45), cell(88, 45) },
     .{ cell(89, 45), cell(90, 45), cell(91, 45) },
 };
-// pad glyphs (agent/art/ui/pieces/pad_*.txt; rows 84-85 from col 90): playstation buttons
-// 9 px high like the keycaps, drawn from the cell's top left; named as pad.Control
 pub const pad = struct {
     pub const cross = cell(90, 84);
     pub const circle = cell(91, 84);
@@ -638,7 +556,6 @@ pub const pad = struct {
     pub const dpad_left = cell(95, 85);
     pub const dpad_right = cell(96, 85);
 
-    // drawn px width of a glyph
     pub fn width(c: u32) u8 {
         @setEvalBranchQuota(100_000);
         const at: Cell = @bitCast(c);
@@ -651,10 +568,6 @@ pub const pad = struct {
     }
 };
 
-// items: icons (also how they lie in the world), the lantern in hand, an inventory slot
-// weather (row 43): a tile with two falling streaks; a splash: crown, ring, the ring breaking
-// with droplets; two puddle shapes that sparkle like water; leaves (green, rust) tumbling in
-// 4 frames: face, turning, edge on, back
 pub const weather = struct {
     pub const drop = cell(3, 43);
     pub const splash = [3]u32{ cell(4, 43), cell(5, 43), cell(6, 43) };
@@ -672,8 +585,6 @@ pub const items = struct {
     pub const soda = cell(4, 47);
 };
 
-// world pieces (rows 50-54): interactables, ruins, lights, hazards
-// world pieces of the second batch (rows 55-58)
 pub const objects = struct {
     pub const pot = cell(0, 55);
     pub const rock = cell(1, 55);
@@ -681,7 +592,6 @@ pub const objects = struct {
     pub const leaf = cell(3, 55);
     pub const shard = cell(4, 55);
     pub const ripple = anim(5, 55, 2, 10, false);
-    // left end, middle, right end: a post on each tile, rails joining them
     pub const fence = [3]u32{ cell(7, 55), cell(8, 55), cell(9, 55) };
     pub const ledge = [3]u32{ cell(0, 56), cell(1, 56), cell(2, 56) };
     pub const bridge = [3]u32{ cell(3, 56), cell(4, 56), cell(5, 56) };
@@ -689,15 +599,7 @@ pub const objects = struct {
     pub const dish = glowing(cell(6, 57));
 };
 
-// houses rendered whole by agent/blender/house.py (px rasterize ... relief: their elevation
-// and normals come from the render), placed as stamps; door: the door's column in the
-// bottom row; windows: lit at night
 pub const House = struct { stamp: Stamp, door: u8, windows: []const Window };
-// a window's glass lit from inside (house.py LIT): a glowing overlay of `tiles` tiles high
-// at sheet tile tx, ty, its top left x, y px in the stamp; its warm light stands on the
-// wall's ground line light[0], light[1] (stamp px), light[2] px up (the glass's middle),
-// reaching `radius` px (the light lifts every surface it reaches, the roof over it too: a
-// low eave close above the glass wants a short reach)
 pub const Window = struct {
     tx: u8,
     ty: u8,
@@ -708,7 +610,6 @@ pub const Window = struct {
     radius: u8 = 26,
 };
 pub const houses = struct {
-    // the thatched cottage over a timber frame and plaster, the dark straw
     pub const a: House = .{
         .stamp = .{ .tx = 80, .ty = 55, .w = 8, .h = 8 },
         .door = 4,
@@ -717,7 +618,6 @@ pub const houses = struct {
             .{ .tx = 79, .ty = 3, .x = 87, .y = 100, .light = .{ 95, 127, 19 }, .radius = 14 },
         },
     };
-    // the slate cottage over fieldstone, the user's cliff px on its stones and chimneys
     pub const b: House = .{
         .stamp = .{ .tx = 62, .ty = 54, .w = 7, .h = 8 },
         .door = 3,
@@ -728,8 +628,6 @@ pub const houses = struct {
             .{ .tx = 77, .ty = 3, .x = 76, .y = 54, .light = .{ 84, 115, 53 } },
         },
     };
-    // the farmhouse of old world parts: corrugated sheets, a solar panel, a stovepipe, a
-    // woodshed
     pub const c: House = .{
         .stamp = .{ .tx = 69, .ty = 55, .w = 10, .h = 7 },
         .door = 3,
@@ -738,8 +636,6 @@ pub const houses = struct {
             .{ .tx = 78, .ty = 3, .x = 78, .y = 85, .light = .{ 86, 111, 18 } },
         },
     };
-    // the barn, its gable end to the viewer: boards on a stone plinth, a red double door, an
-    // open hay loft, slates
     pub const barn: House = .{
         .stamp = .{ .tx = 89, .ty = 55, .w = 8, .h = 10 },
         .door = 4,
@@ -747,13 +643,6 @@ pub const houses = struct {
     };
 };
 
-// a sword in a swing, 3x3 overlays centered on the player sprite (it sits at 1,0.5 tiles):
-// wind up, slash (crescent smear), contact, follow through, recover. left is the mirrored
-// right. one block of 15 x 9 tiles (right, down, up strips 3 tiles apart) per weapon class
-// in `combat.Weapon` order (rusty, great, saber, claws) and arc, from `px blade` specs
-// (agent/art, agent/art/blades); the claws have one block for every arc, the pounce its own
-// (agent/art/claws_*.txt, pounce_*.txt). the sweep is the sword's and greatsword's, the stab
-// the saber's (no move of the others shows it: their thrust and swing blocks stand in)
 pub const sword = struct {
     pub const frames = 5;
     const Blocks = std.enums.EnumArray(Arc, [2]u8);
@@ -776,7 +665,6 @@ pub const sword = struct {
         });
     }
 
-    // top left tile of the block a weapon class (`combat.Weapon` as a number) swings in an arc
     pub fn block(class: u8, arc: Arc) [2]u8 {
         return classes[class].get(arc);
     }
@@ -799,23 +687,15 @@ pub const sword = struct {
         return out;
     }
 };
-// the stamina gauge from the user's capsule pieces (sheet 0,25, copied apart): left cap,
-// middles, right cap; the green fill draws over the empty box piece by piece
 pub const stamina = struct {
     pub const box = [3]u32{ cell(5, 42), cell(6, 42), cell(7, 42) };
     pub const fill = [3]u32{ cell(8, 42), cell(9, 42), cell(10, 42) };
-    // the mana gauge: the same capsule, the fill recolored blue
     pub const mana_fill = [3]u32{ cell(11, 42), cell(12, 42), cell(13, 42) };
-    // the wolf gauge: a brown capsule, a red fill shaded purple
     pub const wolf_box = [3]u32{ cell(18, 42), cell(19, 42), cell(20, 42) };
     pub const wolf_fill = [3]u32{ cell(21, 42), cell(22, 42), cell(23, 42) };
-    // px each piece takes along the bar
     pub const width = [3]u8{ 5, 3, 5 };
     pub const middles = 8;
     pub const pieces = middles + 2;
-    // the stamina bar per px (agent/art/ui/pieces, row 44 from col 70): fill px per piece
-    // (the left cap's starts 1 px in), the fill and the sand lag trail cut to their first
-    // 1..n-1 px ([kind][px - 1]), the whole trail pieces, the capsule outlined red
     pub const fill_px = [3]u8{ 4, 3, 4 };
     pub const fill_in = [3]u8{ 1, 0, 0 };
     pub const fill_total = fill_px[0] + middles * fill_px[1] + fill_px[2];
@@ -835,18 +715,12 @@ pub const stamina = struct {
     }
 };
 
-// the training dummy (row 42, 1x2): a straw man on a post with a painted target, standing,
-// leaning away from a hit, swinging back past upright (flip for the other side); straw bits
 pub const dummy = struct {
     pub const stand = cell(0, 42);
     pub const lean = cell(1, 42);
     pub const lean_back = cell(2, 42);
     pub const straw = cell(3, 42);
 };
-// the rogue robot, a grazer (an old lawn bot gone wild; agent/blender/robot.py), facing
-// right (flip for left): its lamp eye glows warm, hot before a lunge, dark when stunned or
-// wrecked. every frame is 3x1 tiles centered on the robot (the snout and the wreck's feeler
-// reach past one tile): the walk at 36,29, the rest in row 1 from 77
 pub const robot = struct {
     pub const walk = [4]u32{ at(36, 29), at(39, 29), at(42, 29), at(45, 29) };
     pub const w = 3;
@@ -861,11 +735,6 @@ pub const robot = struct {
         return glowing(cell(tx, ty));
     }
 };
-// the wreck crab (agent/blender/crab.py, agent/art/crab/sheet.txt): 4x2 tile cells centered
-// on its body, its feet `feet_up` px over the cell's bottom, its lamp eyes glowing; facings
-// down, up, right (left mirrors right). per facing: walk 4, idle 2 (the alert too), jab 4,
-// clamp 4 (one snap frame for both snaps), hurt 3 (the hit, a dazed sway); facing free: the
-// spin 4 (tucked facing down, right, up, left: the guard), on its back 2, the death 3
 pub const crab = struct {
     pub const w = 4;
     pub const feet_up = 7;
@@ -896,11 +765,6 @@ pub const crab = struct {
         return out;
     }
 };
-// the collie (agent/blender/collie.py look b, agent/art/collie/sheet.txt): 4x2 tile cells as
-// the crab's, its lamp glowing; facings down, up, right (left mirrors right). per facing: trot
-// 4, the herding crouch 2 (the nip's tell, its shiver), the nip 2 (dart, recover), the drive 3
-// (its roll only wind up, two gallop frames), hurt 2 (hit, dazed), the whistle 2 (lamp on,
-// off: the alert and the call's blinks); facing free: the death 3
 pub const collie = struct {
     pub const w = crab.w;
     pub const feet_up = 7;
@@ -918,12 +782,6 @@ pub const collie = struct {
     const strips = crab.strips;
 };
 
-// the banger (agent/blender/banger.py look b, agent/art/banger/sheet.txt): the crab's cells,
-// facings down, up, right (left mirrors right), the horn pointing the facing. per facing:
-// walk 4, hiss 2 (braced: also its stand; the snow lamp), bang 2 (the bang; the vent: also
-// its sleep), shove 2 (the cock, the kick), hurt 1; facing free: the quarter turn from down
-// to right and from right to up 3 each (mirrored or reversed for the rest), toppled 2, the
-// death 3 (cracked and hissing 2, the wreck)
 pub const banger = struct {
     pub const w = crab.w;
     pub const feet_up = 4;
@@ -940,18 +798,11 @@ pub const banger = struct {
     pub const Bang = enum(u8) { bang, vent };
     pub const Shove = enum(u8) { cock, kick };
 };
-// the survey tripod (agent/blender/tripod.py, agent/art/tripod/sheet.txt): 3x3 tile cells, its
-// feet 4 px over the cell's bottom. its legs are facing free: the walk 3 (the front, back right
-// and back left leg swinging), planted 1, toppled 2, the death 3 and folded asleep 1 (these
-// with the head); per facing the kick 2 (lift, stab) and the head drawn over the legs in the
-// same cell 3 (idle, drooped cooling, hurt); left mirrors right. the lens core is the game's
-// dot in the state's color
 pub const tripod = struct {
     pub const w = 3;
     pub const feet_up = 4;
     pub const walk = one(60, 3, 3);
     pub const plant = one(82, 3, 1);
-    // its stance is three quarter: the kick left is its own shot, not the right mirrored
     pub const kick = Strips.init(.{
         .down = one(85, 3, 2),
         .up = one(91, 3, 2),
@@ -980,8 +831,6 @@ pub const tripod = struct {
         return out;
     }
 
-    // the beam chunk of color `c` (chunk.colors) rising `r` (flat: down as x goes right;
-    // steep: right as y goes down); flipped it rises the other way, glowing
     pub fn chunk_cell(c: usize, r: u32, steep: bool, flip: bool) u32 {
         const at = cell(@intCast(chunk.tx + r), @intCast(chunk.ty + 2 * c + @intFromBool(steep)));
         var out: Cell = @bitCast(glowing(at));
@@ -989,11 +838,8 @@ pub const tripod = struct {
         return @bitCast(out);
     }
 };
-// robot innards flying off a hit: a glossy oil drop, a piece of blue shell
 pub const oil = cell(14, 42);
 pub const scrap = cell(15, 42);
-// a spell bolt (2 frames of a shimmering orb) and the nova's ring growing (3x3, 3 frames,
-// centered on the caster's middle); the howl's ring the same in red
 pub const bolt = [2]u32{ glowing(cell(16, 42)), glowing(cell(17, 42)) };
 pub const nova = [3]u32{ glowing(cell(11, 45)), glowing(cell(14, 45)), glowing(cell(17, 45)) };
 pub const howl = [3]u32{ cell(11, 55), cell(14, 55), cell(17, 55) };
@@ -1005,7 +851,6 @@ pub const things = struct {
     pub const thorns = cell(3, 50);
     pub const mushrooms = glowing(cell(4, 50));
     pub const firefly = glowing(cell(5, 50));
-    // a broken power cable, sparking: 2 frames along x
     pub const cable = glowing(anim(6, 50, 2, 6, false));
     pub const lamp = glowing(cell(0, 51));
     pub const vending = glowing(cell(1, 51));
@@ -1013,13 +858,9 @@ pub const things = struct {
     pub const car = cell(3, 51);
 };
 
-// blinks in the dialogue box when the next page waits
 pub const next_arrow = cell(10, 45);
-// "press E" bubble over someone you can talk to; snow glows so it reads at night
 pub const talk_bubble = glowing(cell(9, 45));
 
-// the debug view's lines (debug.zig), a cell per palette color: row 2 from col 64 a 16 px
-// row along the cell's top, from col 80 a 16 px column along its left
 pub fn debug_line(c: palette.Color, down: bool) u32 {
     const first: u8 = if (down) 80 else 64;
     return cell(first + @backingInt(c), 2);
@@ -1027,9 +868,7 @@ pub fn debug_line(c: palette.Color, down: bool) u32 {
 
 pub fn strip_cell(s: Strip, frame: u32) u32 {
     const f: u8 = @intCast(frame % s.frames);
-    const dx: u8 = if (s.axis_y) 0 else f * s.w;
-    const dy: u8 = if (s.axis_y) f else 0;
-    return @bitCast(Cell{ .tx = s.tx + dx, .ty = s.ty + dy, .flip = s.flip, .glow = s.glow });
+    return @bitCast(Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow });
 }
 
 test "sheet header and emptiness" {
@@ -1115,15 +954,12 @@ test "the wolf's claw blocks: marks on strike, contact and fade, clear on wind u
     };
 }
 
-const sheet_rows: u8 = @intCast(1536 / tile_px);
+const sheet_rows: u8 = @intCast(sheet.h / tile_px);
 
-// a frame shows art somewhere in its w x h tiles
 fn check_strip(path: []const u8, s: Strip) !void {
     for (0..s.frames) |f| {
-        const dx: usize = if (s.axis_y) 0 else f * s.w;
-        const dy: usize = if (s.axis_y) f else 0;
-        const tx = s.tx + dx;
-        const ty = s.ty + dy;
+        const tx = s.tx + f * s.w;
+        const ty: usize = s.ty;
         if (block_drawn(tx, ty, s.w, @min(s.h, sheet_rows - ty))) continue;
         std.debug.print("{s}: frame {d} at {d},{d} is empty\n", .{ path, f, tx, ty });
         return error.EmptyFrame;

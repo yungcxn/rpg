@@ -119,10 +119,11 @@ fn fail(comptime what: []const u8, p: Player, in: Player.Input, n: Player) Fail 
 
 // every transition: what a tick may do
 fn checkStep(p: Player, in: Player.Input, n: Player) Fail!void {
-    if (n.started == null and n.spend != 0) return fail("spend without a start", p, in, n);
-    if (n.spend < 0) return fail("negative spend", p, in, n);
+    const unstarted_spend = n.events.started == null and n.events.spend != 0;
+    if (unstarted_spend) return fail("spend without a start", p, in, n);
+    if (n.events.spend < 0) return fail("negative spend", p, in, n);
     // nothing costs stamina on an empty bar, a charge let go included
-    if (in.tired and n.spend > 0) return fail("stamina spent on an empty bar", p, in, n);
+    if (in.tired and n.events.spend > 0) return fail("stamina spent on an empty bar", p, in, n);
     if (n.buffered != .none and n.buffer_age > combat.buffer_ticks)
         return fail("a press older than the buffer waits", p, in, n);
     if (n.mode == .attack) {
@@ -134,7 +135,7 @@ fn checkStep(p: Player, in: Player.Input, n: Player) Fail!void {
     }
     if (n.mode == .roll and n.mode_ticks >= Player.roll_ticks)
         return fail("a roll past its end", p, in, n);
-    if (n.started) |m| {
+    if (n.events.started) |m| {
         const s = combat.spec(n.fighter(), m);
         const upgrade = p.mode == .attack and p.move == .charge;
         if (!upgrade and s.mana > in.mana) return fail("a spell without mana", p, in, n);
@@ -142,13 +143,13 @@ fn checkStep(p: Player, in: Player.Input, n: Player) Fail!void {
             return fail("a paid move on an empty bar", p, in, n);
     }
     // a swap happens only once the player is free this tick (a move may end on it)
-    const freed = free(n.mode) or n.started != null or n.mode == .roll;
-    if (n.swapped and (p.shape().weapon != null or !freed))
+    const freed = free(n.mode) or n.events.started != null or n.mode == .roll;
+    if (n.events.swapped and (p.shape().weapon != null or !freed))
         return fail("a swap outside a free stance", p, in, n);
 }
 
 // the longest any move, roll or change can keep the player busy with no input
-const busy_max = combat.charge_max + 200 + Player.morph_in + Player.roll_ticks;
+const busy_max = combat.charge_max + 200 + Player.morph_in_ticks + Player.roll_ticks;
 
 const KeySet = std.AutoHashMapUnmanaged(Key, void);
 
@@ -176,7 +177,7 @@ fn checkFreePress(p: Player) Fail!void {
         if (press == .none or (press == .parry and !p.shape().can_parry)) continue;
         const in: Player.Input = .{ .press = press, .mana = combat.max_mana };
         const n = step(p, in);
-        if (n.started == null and n.mode != .roll)
+        if (n.events.started == null and n.mode != .roll)
             return fail("a press from a free stance dropped", p, in, n);
     }
 }

@@ -167,3 +167,4 @@
 2026-12-04-21 roar brush was a synth bug: chest passed white noise; brightness test
 2026-12-04-22 lean files rule: skill 17 to 9 KB, open.txt 22 to 6 KB, start dump 4 KB
 2026-12-04-23 q round in chat: forms, combat, features; refsound tool; ask.txt for looking only
+2026-12-04-24 style lanes merged: tools 1-7, player 1-5; weapon identities picked

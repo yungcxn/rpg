@@ -1,0 +1,43 @@
+patch 1: cli.zig and image_file.zig added with tests, px test block references them,
+  px comments cut (usage manual kept); gate green
+patch 2: px, pair, lane read and write pngs through image_file (comments cut in pair,
+  lane); gate green
+patch 3: Grid.zig (file struct: glyphs, parse, print, orphans, with their tests), px
+  uses it; gate green
+patch 4: draw, film, grade, flora on Grid.zig, px field copies gone, palette conversion
+  in palette_rgba.zig (index_of, rgba_of, opaque_of for film); comments cut in draw,
+  film, grade, flora; gate green
+noticed: flora builds standalone, so Grid.zig stays palette-free (palette_rgba.zig apart)
+noticed: grade tests used const arrays; now var since Grid.px is mutable
+patch 0: flagValue, readPng, writePng renamed to snake_case with callers; gate green
+patch 5: px num, num_u8, float, usage and flora parse, int on cli.zig (number, float, choice,
+  usage); rect_arg stays in px until patch 6 (needs Rect); flora read_grid kept; gate green
+noticed: flora read_grid differs from Grid.parse: glyph chars not indices, ? rejected, \r skipped
+  anywhere (parse trims line end only), empty text gives an empty grid (parse: EmptyGrid), error
+  names Ragged vs RaggedGrid; sharing would change behaviour, so kept
+noticed: flora usage flushes out then exits 2, kept as is (cli.usage returns the error)
+patch 6: px/args.zig (Rect, tiles, rect, tile_px), px/Ctx.zig (lazy sheet via *Ctx, grid_file,
+  font_file, area), px/Sheet.zig started (paths, read, write; rest in patch 7); sheet loads on
+  first use; gate.zig skips px/ files standalone (tested through px_mod); gate green
+patch 7a: px/elevate.zig (elevate, climb, ramps, runs, its 3 tests, command); gate green
+patch 7b: px/shadows.zig (lint, unshadow, ground_shadows, sprite_regions test), save moved to
+  px/Sheet.zig; gate green
+patch 7c: px/synth.zig (synth, best_match, 2 tests); gate green
+patch 7d: px/shape.zig (materials, patterns, Part, parse_spec, render_shapes); gate green
+patch 7e: px/compose.zig (compose, command); gate green
+patch 7f: px/pose.zig (pose, print_strokes, command); gate green
+patch 7g: px/overlay.zig (overlay_x, y, feet, px, turn, unit, turn test) shared by blade and rake;
+  gate green
+patch 7h: px/blade.zig (blade and bladespec commands, blades, blade_spec, 2 tests); gate green
+patch 7i: px/rake.zig (rakespec command, paw arcs, print helpers, 2 tests); gate green
+patch 7j-pre: Turn, turned and their test moved into Grid.zig (needed by shot); gate green
+patch 7j: px/shot.zig (raster, rasterize, shots commands, paste, textures, crops, 4 tests);
+  write_relief, print_legend and their tests moved to Sheet.zig; gate green
+patch 7k: px/Sheet.zig (get, put, free, grow, flatnormals commands, pad_rows, tile_clear,
+  rect_clear, flat_normals, write_relief, print_legend, 3 tests); gate green
+patch 7 done: px.zig is the dispatch plus the 130 line manual, beam, view, film, grade, pair,
+  diff, smear, rot, outline, font, turn, preview, usage still inline
+noticed: overlay_px 48 and pose_size 48 still two constants (audit finding 8); Part not a tagged
+  union (finding 7); both left for a design call
+noticed: gate.zig standalone check now skips agent/tools/px/ (files import across the tree, tested
+  through px_mod)

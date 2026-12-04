@@ -1,24 +1,13 @@
-// art grading for px: numbers about a sprite or an animation strip that catch amateur
-// work before anyone looks at it. calibrated on the user's own art (agent/kb/art-grading.txt)
 const std = @import("std");
 const palette = @import("palette");
 
-// a sprite: palette indices row major, 0 clear (px grids pass straight in)
-pub const Image = struct {
-    w: usize,
-    h: usize,
-    px: []const u8,
+pub const Grid = @import("Grid.zig");
 
-    fn at(g: Image, x: usize, y: usize) u8 {
-        return g.px[y * g.w + x];
-    }
-
-    fn solid(g: Image, x: isize, y: isize) bool {
-        if (x < 0 or y < 0 or x >= g.w or y >= g.h) return false;
-        const i = g.px[@as(usize, @intCast(y)) * g.w + @as(usize, @intCast(x))];
-        return i != 0 and i < palette.rgb.len;
-    }
-};
+fn solid(g: Grid, x: isize, y: isize) bool {
+    if (x < 0 or y < 0 or x >= g.w or y >= g.h) return false;
+    const i = g.px[@as(usize, @intCast(y)) * g.w + @as(usize, @intCast(x))];
+    return i != 0 and i < palette.rgb.len;
+}
 
 pub const luma: [palette.rgb.len]f32 = blk: {
     var out: [palette.rgb.len]f32 = undefined;
@@ -31,7 +20,6 @@ pub const luma: [palette.rgb.len]f32 = blk: {
     break :blk out;
 };
 
-// outline colors: ink, wine, navy, purple
 const dark_luma = 0.3;
 const max_depth = 4;
 
@@ -39,25 +27,18 @@ pub const Still = struct {
     pixels: usize = 0,
     colors: usize = 0,
     orphans: usize = 0,
-    // pixels in same color 8 connected clusters of 1 or 2 px (noise, pixel soup)
     specks: usize = 0,
     edge: usize = 0,
     edge_dark: usize = 0,
-    // correlation of brightness with depth into the silhouette (pillow shading when high)
     pillow: f32 = 0,
-    // correlation of brightness with the upper left light axis (lit form when high)
     lit: f32 = 0,
-    // mean brightness gap between the silhouette edge and the ground color
     contrast: f32 = 0,
-    // same color clusters: shapes and features the eye can find
     clusters: usize = 0,
     solidity: f32 = 1,
-    // lumps in the silhouette's outer lines: a step run between two that differ by 2+ the
-    // wrong way (5,2,1,2,1), lospec's curve rule
     jaggies: usize = 0,
 };
 
-pub fn still(gpa: std.mem.Allocator, g: Image, ground: u8) !Still {
+pub fn still(gpa: std.mem.Allocator, g: Grid, ground: u8) !Still {
     var s: Still = .{};
     var used: [palette.rgb.len]bool = @splat(false);
     const depth = try gpa.alloc(u8, g.px.len);
@@ -81,8 +62,8 @@ pub fn still(gpa: std.mem.Allocator, g: Image, ground: u8) !Still {
         const l = luma[c];
         const ix: isize = @intCast(x);
         const iy: isize = @intCast(y);
-        const open = !g.solid(ix - 1, iy) or !g.solid(ix + 1, iy) or !g.solid(ix, iy - 1) or
-            !g.solid(ix, iy + 1);
+        const open = !solid(g, ix - 1, iy) or !solid(g, ix + 1, iy) or !solid(g, ix, iy - 1) or
+            !solid(g, ix, iy + 1);
         if (open) {
             s.edge += 1;
             if (l < dark_luma) s.edge_dark += 1;
@@ -125,10 +106,9 @@ fn corr(n: f32, sa: f32, sb: f32, saa: f32, sbb: f32, sab: f32) f32 {
     return cov / @sqrt(va * vb);
 }
 
-// chebyshev steps to the nearest clear pixel (outside counts clear), capped
-fn depth_map(g: Image, depth: []u8) void {
+fn depth_map(g: Grid, depth: []u8) void {
     for (0..g.h) |y| for (0..g.w) |x| {
-        if (!g.solid(@intCast(x), @intCast(y))) {
+        if (!solid(g, @intCast(x), @intCast(y))) {
             depth[y * g.w + x] = 0;
             continue;
         }
@@ -141,7 +121,7 @@ fn depth_map(g: Image, depth: []u8) void {
                 while (dx <= r) : (dx += 1) {
                     const ix: isize = @as(isize, @intCast(x)) + dx;
                     const iy: isize = @as(isize, @intCast(y)) + dy;
-                    if (!g.solid(ix, iy)) break :search;
+                    if (!solid(g, ix, iy)) break :search;
                 }
             }
         }
@@ -149,7 +129,7 @@ fn depth_map(g: Image, depth: []u8) void {
     };
 }
 
-pub fn orphans(g: Image) usize {
+pub fn orphans(g: Grid) usize {
     var n: usize = 0;
     for (0..g.h) |y| for (0..g.w) |x| {
         const c = g.at(x, y);
@@ -159,7 +139,7 @@ pub fn orphans(g: Image) usize {
     return n;
 }
 
-fn same_neighbors(g: Image, x: usize, y: usize, c: u8) usize {
+fn same_neighbors(g: Grid, x: usize, y: usize, c: u8) usize {
     var n: usize = 0;
     for (0..3) |dy| for (0..3) |dx| {
         if (dx == 1 and dy == 1) continue;
@@ -171,8 +151,7 @@ fn same_neighbors(g: Image, x: usize, y: usize, c: u8) usize {
 
 const Clusters = struct { count: usize = 0, specks: usize = 0 };
 
-// 8 connected same color clusters, and the pixels in clusters of at most 2 px
-fn clusters(gpa: std.mem.Allocator, g: Image) !Clusters {
+fn clusters(gpa: std.mem.Allocator, g: Grid) !Clusters {
     const seen = try gpa.alloc(bool, g.px.len);
     defer gpa.free(seen);
     @memset(seen, false);
@@ -207,18 +186,15 @@ fn clusters(gpa: std.mem.Allocator, g: Image) !Clusters {
     return out;
 }
 
-// opaque pixels over the area of their convex hull: 1 for a plain blob, lower for a shape
-// with limbs, notches and overhangs
-fn solidity(gpa: std.mem.Allocator, g: Image, area: usize) !f32 {
+fn solidity(gpa: std.mem.Allocator, g: Grid, area: usize) !f32 {
     var pts: std.ArrayList([2]i32) = .empty;
     defer pts.deinit(gpa);
     for (0..g.h) |y| for (0..g.w) |x| {
-        if (!g.solid(@intCast(x), @intCast(y))) continue;
+        if (!solid(g, @intCast(x), @intCast(y))) continue;
         const ix: i32 = @intCast(x);
         const iy: i32 = @intCast(y);
-        // corners of pixels on the silhouette edge are enough for the hull
-        if (g.solid(ix - 1, iy) and g.solid(ix + 1, iy) and g.solid(ix, iy - 1) and
-            g.solid(ix, iy + 1)) continue;
+        if (solid(g, ix - 1, iy) and solid(g, ix + 1, iy) and solid(g, ix, iy - 1) and
+            solid(g, ix, iy + 1)) continue;
         for ([_][2]i32{ .{ 0, 0 }, .{ 1, 0 }, .{ 0, 1 }, .{ 1, 1 } }) |d| {
             try pts.append(gpa, .{ ix + d[0], iy + d[1] });
         }
@@ -261,11 +237,7 @@ fn cross(o: [2]i32, a: [2]i32, b: [2]i32) i64 {
     return @as(i64, a[0] - o[0]) * (b[1] - o[1]) - @as(i64, a[1] - o[1]) * (b[0] - o[0]);
 }
 
-// the silhouette seen from each side: per column the top and bottom row, per row the left
-// and right column (-1 where empty); the steps of each profile split into runs of equal
-// value, and in a stretch going one way a run that is a local extreme next to a run
-// differing by 2 or more is a lump
-fn jaggies(gpa: std.mem.Allocator, g: Image) !usize {
+fn jaggies(gpa: std.mem.Allocator, g: Grid) !usize {
     const n = @max(g.w, g.h);
     const prof = try gpa.alloc(i32, n);
     defer gpa.free(prof);
@@ -279,7 +251,7 @@ fn jaggies(gpa: std.mem.Allocator, g: Image) !usize {
                 const j = if (side % 2 == 0) k else other - 1 - k;
                 const x = if (side < 2) i else j;
                 const y = if (side < 2) j else i;
-                if (g.solid(@intCast(x), @intCast(y))) {
+                if (solid(g, @intCast(x), @intCast(y))) {
                     prof[i] = @intCast(j);
                     break;
                 }
@@ -293,7 +265,6 @@ fn jaggies(gpa: std.mem.Allocator, g: Image) !usize {
 const max_runs = 64;
 
 fn lumps(prof: []const i32) usize {
-    // runs of equal profile value, with the direction of the step that ends each run
     var runs: [max_runs]i32 = undefined;
     var dirs: [max_runs]i32 = undefined;
     var n: usize = 0;
@@ -309,7 +280,6 @@ fn lumps(prof: []const i32) usize {
         while (j + 1 < prof.len and prof[j + 1] == prof[i]) j += 1;
         const next = if (j + 1 < prof.len) prof[j + 1] else -1;
         const step = if (next < 0) 0 else next - prof[i];
-        // only single px steps make a line; bigger jumps are corners and start over
         if (@abs(step) != 1) {
             if (n < max_runs) {
                 runs[n] = @intCast(j - i + 1);
@@ -330,8 +300,6 @@ fn lumps(prof: []const i32) usize {
 }
 
 fn scan(runs: []const i32, dirs: []const i32) usize {
-    // the first and last run of a line are clipped by corners; judge the inner ones in
-    // stretches of one direction
     var count: usize = 0;
     if (runs.len < 4) return 0;
     for (2..runs.len - 2) |k| {
@@ -347,10 +315,8 @@ fn scan(runs: []const i32, dirs: []const i32) usize {
     return count;
 }
 
-// one frame of a strip, as numbers for motion checks
 pub const Frame = struct {
     area: usize = 0,
-    // lowest and highest opaque rows, leftmost and rightmost columns
     top: usize = 0,
     foot: usize = 0,
     left: usize = 0,
@@ -359,12 +325,12 @@ pub const Frame = struct {
     cy: f32 = 0,
 };
 
-pub fn frame(g: Image) Frame {
+pub fn frame(g: Grid) Frame {
     var f: Frame = .{ .top = g.h, .left = g.w };
     var sx: f32 = 0;
     var sy: f32 = 0;
     for (0..g.h) |y| for (0..g.w) |x| {
-        if (!g.solid(@intCast(x), @intCast(y))) continue;
+        if (!solid(g, @intCast(x), @intCast(y))) continue;
         f.area += 1;
         f.top = @min(f.top, y);
         f.foot = @max(f.foot, y);
@@ -380,11 +346,9 @@ pub fn frame(g: Image) Frame {
     return f;
 }
 
-// how two frames differ: changed pixels over the union of both silhouettes, and the share of
-// that change in the top, middle and bottom third of the union's rows
 pub const Change = struct { ratio: f32 = 0, thirds: [3]f32 = @splat(0) };
 
-pub fn change(a: Image, b: Image) Change {
+pub fn change(a: Grid, b: Grid) Change {
     var top: usize = a.h;
     var bottom: usize = 0;
     for (0..a.h) |y| for (0..a.w) |x| {
@@ -416,7 +380,6 @@ fn ratio(a: usize, b: usize) f32 {
     return @as(f32, @floatFromInt(a)) / @as(f32, @floatFromInt(b));
 }
 
-// limits from the user's art (agent/kb/art-grading.txt); a sprite past one loses points
 pub const Limits = struct {
     specks_share: f32 = 0.13,
     orphans_per_100: f32 = 4.0,
@@ -431,7 +394,6 @@ pub const Limits = struct {
     jaggies: usize = 5,
 };
 
-// effects (smears, sparks, blades): bright and unoutlined by design, but still no strays
 pub const fx_limits: Limits = .{
     .specks_share = 0.08,
     .orphans_per_100 = 2.5,
@@ -517,8 +479,7 @@ pub fn score(list: []const Issue) u8 {
 
 test "still: an outlined lit ball beats a pillow shaded one" {
     const gpa = std.testing.allocator;
-    // 1 ink, 11 blue, 13 sky, 3 navy; lit: light upper left, dark lower right
-    const lit_px = [_]u8{
+    var lit_px = [_]u8{
         0, 1,  1,  1,  1,  0,
         1, 13, 13, 11, 11, 1,
         1, 13, 11, 11, 3,  1,
@@ -526,7 +487,7 @@ test "still: an outlined lit ball beats a pillow shaded one" {
         1, 11, 3,  3,  3,  1,
         0, 1,  1,  1,  1,  0,
     };
-    const pillow_px = [_]u8{
+    var pillow_px = [_]u8{
         0, 1, 1,  1,  1, 0,
         1, 3, 3,  3,  3, 1,
         1, 3, 13, 13, 3, 1,
@@ -545,7 +506,7 @@ test "still: an outlined lit ball beats a pillow shaded one" {
 
 test "specks count pixels in clusters of one or two" {
     const gpa = std.testing.allocator;
-    const px = [_]u8{
+    var px = [_]u8{
         5, 0, 7, 7,
         0, 0, 7, 0,
         9, 9, 0, 4,
@@ -558,10 +519,10 @@ test "specks count pixels in clusters of one or two" {
 
 test "solidity: a square is solid, an L is not" {
     const gpa = std.testing.allocator;
-    const sq = [_]u8{ 1, 1, 1, 1 };
+    var sq = [_]u8{ 1, 1, 1, 1 };
     const full = try solidity(gpa, .{ .w = 2, .h = 2, .px = &sq }, 4);
     try std.testing.expectApproxEqAbs(@as(f32, 1), full, 1e-4);
-    const l = [_]u8{
+    var l = [_]u8{
         1, 0, 0,
         1, 0, 0,
         1, 1, 1,
@@ -581,7 +542,7 @@ test "jaggies: a steady curve passes, a lump is found" {
 }
 
 test "change: a moved head only changes the top third" {
-    const a = [_]u8{
+    var a = [_]u8{
         1, 1, 0,
         5, 5, 0,
         5, 5, 0,
@@ -589,7 +550,7 @@ test "change: a moved head only changes the top third" {
         7, 7, 0,
         9, 9, 0,
     };
-    const b = [_]u8{
+    var b = [_]u8{
         0, 1, 1,
         5, 5, 0,
         5, 5, 0,

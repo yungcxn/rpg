@@ -4,10 +4,10 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
 - next, top first:
   1. style pass round 2 (kb/design.txt code, kb/style-audit.txt): lanes as chains of crew
      jobs (agent/crew/style-<lane>-<n>, rules crew/_shared/lane.txt), worktrees
-     ~/Documents/rpg-lanes/<lane>. style-tools (ORDER 1-10) and style-player (1-9) first,
-     then scene, robots and world, game. Jobs 1 done and verified; jobs 2 running. At the
-     player merge: main's paw and roar fixes in sounds.zig conflict (comments cut there).
-     Each merged section leaves kb/style-audit.txt (107 KB, read by every lane job)
+     ~/Documents/rpg-lanes/<lane>. Merged: tools ORDER 1-7, player 1-5 (log 2026-12-04-24).
+     Next, after the user's save point: style-tools-3 (7b-11), style-player-3 (6-9),
+     style-scene-1 (1-9) in parallel; then robots and world; game last. Each fully merged
+     section leaves kb/style-audit.txt
   2. mix pass: ambience louder against the foreground (the user); measure the buses, a
      listen page before | after
   3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig

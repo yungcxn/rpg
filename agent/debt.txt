@@ -21,19 +21,12 @@ gets a log entry. Fix or accept (the user) and delete the line.
 - lane.zig: a capture the lane deleted (tests/golden/frames) stays in main: the merge skips
   frames/ both ways (field_noon_8.bin, 2026-12-02; field_noon_16.bin, 2026-12-02-41);
   delete such captures with the image
-- slow zig build test: 600.1s, budget 20s (2026-12-04)
 - shortcut: every sealed crew job dir leaves an empty memory dir in the claude config
   (~/.claude-kalo/projects/-home-can-Documents-rpg-crew-<run>-<job>, 8 KB, 2026-12-03);
   clear them now and then, or one cwd per run once claude can read a job's files elsewhere
-- shortcut: a tucked crab's clink plays the rock's clink (Game.hit_robot, lane crab
-  2026-12-03) until the crab sounds land (open.txt m3: skitter, clacks, clink, whirr, ring).
 - likely (lane voice, not proven): the ambience one-shots' jitter is seeded by the sfx
   enum index (ambience.zig add_pitched): any sound added or removed moves the scenario
   goldens' sound lines; seed by a stable id per sound
-- robots.max 8 is full with the collie (4 grazers, 3 crabs, the collie): the banger (lane
-  banger) needs max 16 and Game.swing_robots u16 (kb/creatures.txt planned it)
 - the ui uses 751 of max_ui 768 sprites with every window open (lane font2, keys mode):
   17 left; raise max_ui or count before the next window grows
-- slow zig build install test: 20.6s, budget 20s (2026-12-04)
-- slow ls fl-*: 47.4s, budget 30s (2026-12-03)
-- slow firefox --new-tab http://127.0.0.1:47321/: 120.0s, budget 30s (2026-12-04)
+- slow zig build install test: 20.0s, budget 20s (2026-12-04)

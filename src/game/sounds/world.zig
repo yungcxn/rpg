@@ -1,0 +1,117 @@
+const recipe = @import("recipe.zig");
+
+const a6 = recipe.a6;
+const e6 = recipe.e6;
+const c6 = recipe.c6;
+const a5 = recipe.a5;
+const Seg = recipe.Seg;
+
+pub const pickup: []const Seg = &.{
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.06, .freq = c6, .vol = 0.45, .vol_end = 0.32 },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.24, .freq = c6 * 1.335, .vol = 0.32 },
+};
+pub const page: []const Seg = &.{
+    .{ .wave = .triangle, .dur = 0.07, .freq = 660, .freq_end = 990, .vol = 0.4 },
+};
+pub const bag_open: []const Seg = &.{
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.04, .freq = a5, .vol = 0.22, .vol_end = 0.22 },
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.07, .freq = e6, .vol = 0.22 },
+};
+pub const bag_close: []const Seg = &.{
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.04, .freq = e6, .vol = 0.22, .vol_end = 0.22 },
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.07, .freq = a5, .vol = 0.22 },
+};
+pub const switch_item: []const Seg = &.{
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.025, .freq = a6, .vol = 0.2, .vol_end = 0.2 },
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.03, .freq = 1320, .vol = 0.2 },
+};
+
+pub const hurt: []const Seg = &.{
+    .{
+        .wave = .pulse,
+        .duty = 0.5,
+        .dur = 0.03,
+        .freq = 900,
+        .freq_end = 300,
+        .vol = 0.35,
+        .vol_end = 0.3,
+    },
+    .{ .wave = .noise, .dur = 0.12, .freq = 2000, .freq_end = 200, .vol = 0.3 },
+};
+pub const eat: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.04, .freq = 3500, .vol = 0.2 },
+    .{ .wave = .noise, .dur = 0.03, .freq = 3500, .vol = 0 },
+    .{ .wave = .noise, .dur = 0.04, .freq = 3000, .vol = 0.2 },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.12, .freq = 660, .freq_end = 1320, .vol = 0.25 },
+};
+pub const respawn: []const Seg = &.{
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.08, .freq = 660, .vol = 0.25, .vol_end = 0.25 },
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.08, .freq = 440, .vol = 0.25, .vol_end = 0.25 },
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.08, .freq = 660, .vol = 0.25, .vol_end = 0.25 },
+    .{ .wave = .pulse, .duty = 0.5, .dur = 0.2, .freq = 880, .vol = 0.25 },
+};
+
+pub const clunk: []const Seg = &.{
+    .{ .wave = .triangle, .dur = 0.06, .freq = 140, .freq_end = 70, .vol = 0.45 },
+    .{ .wave = .noise, .dur = 0.08, .freq = 1800, .vol = 0.12 },
+};
+pub const buzz: []const Seg = &.{
+    .{
+        .wave = .pulse,
+        .duty = 0.3,
+        .dur = 0.4,
+        .freq = 120,
+        .vol = 0,
+        .vol_end = 0.07,
+        .detune = 1200,
+        .soft = 0.2,
+        .attack = 0.05,
+    },
+};
+
+pub const splash: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.05, .freq = 2600, .freq_end = 1200, .vol = 0.14 },
+};
+pub const lift: []const Seg = &.{
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.06, .freq = 330, .freq_end = 520, .vol = 0.25 },
+};
+pub const throw: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.09, .freq = 1200, .freq_end = 3000, .vol = 0.05, .vol_end = 0.18 },
+};
+pub const thud: []const Seg = &.{
+    .{ .wave = .triangle, .dur = 0.1, .freq = 110, .freq_end = 55, .vol = 0.5 },
+    .{ .wave = .noise, .dur = 0.05, .freq = 900, .vol = 0.15 },
+};
+pub const shatter: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.04, .freq = 9000, .vol = 0.35, .vol_end = 0.3 },
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.05, .freq = 1800, .freq_end = 600, .vol = 0.2 },
+    .{ .wave = .noise, .dur = 0.1, .freq = 6000, .freq_end = 3000, .vol = 0.18 },
+};
+pub const rustle: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.05, .freq = 3500, .vol = 0.1, .vol_end = 0.2 },
+    .{ .wave = .noise, .dur = 0.12, .freq = 2800, .freq_end = 1500, .vol = 0.2 },
+};
+pub const bucket: []const Seg = &.{
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.12,
+        .freq = 260,
+        .freq_end = 330,
+        .vol = 0.15,
+        .vol_end = 0.15,
+    },
+    .{ .wave = .noise, .dur = 0.2, .freq = 2200, .freq_end = 900, .vol = 0.22 },
+};
+
+pub const tired: []const Seg = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.12,
+        .freq = 1800,
+        .freq_end = 700,
+        .vol = 0.08,
+        .soft = 0.15,
+        .attack = 0.02,
+    },
+};

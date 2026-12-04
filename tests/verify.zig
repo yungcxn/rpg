@@ -44,7 +44,7 @@ fn inside(r: [4]f32) bool {
 
 // against the game's grid (pots and rocks block until lifted); mid hop a ledge is passed
 pub fn feet_clear(g: *const sim.Game) Error!void {
-    if (g.player.hop > 0) return;
+    if (g.player.hop != null) return;
     if (sim.world.first_solid_in(&g.solid, g.player.feet())) |t| {
         std.log.err("tick {d}: feet {any} overlap solid tile {d},{d}", .{
             g.tick, g.player.feet(), t[0], t[1],

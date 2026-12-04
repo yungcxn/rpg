@@ -489,3 +489,11 @@ reference sounds (the user 2026-12-04): real recordings by the freesound api, cc
 previews (ogg), the user's token in ~/.config/rpg/freesound.token (never read out, never
 in the repo); a committed zig fetch tool and manifest (id, license, author, sha256), the
 files gitignored. Game rips: only what the user fetches by hand; the tooling only reads.
+- weapons of today (the user's picks 2026-12-04): the rusty sword is Hedgecutter (a farm's
+  boundary blade, notched from fence wire and brambles, handed down from before the
+  machines; cuts tall plants and brambles in one sweep; a finished 3 hit chain hones it:
+  +1 damage on the next hit until the player is hit). The great sword is Bridgebreaker (a
+  girder of the collapsed old-world bridge hammered to an edge; its heavy breaks guards:
+  the crab's tuck and the banger's brace open in one blow). The saber is Wren (a courier's
+  saber of the old post road, so light it flew ahead of the rider; a parry with it refunds
+  stamina, the lunge reaches further after a parry).
