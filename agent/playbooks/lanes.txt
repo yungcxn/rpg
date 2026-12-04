@@ -16,7 +16,10 @@ worktree (Agent tool, isolation worktree, background), the main session merges.
 3. the lane never commits, never takes a log id (debt.zig notes nothing in a worktree),
    and leaves tests/golden/frames alone (captures are rewritten after the merge). Its log
    text goes to agent/log/lane-<name>.txt (the main session numbers it); open, debt, ask,
-   kb edits are fine (three way merged).
+   kb edits are fine (three way merged). Noticed is logged (the user 2026-12-04, always):
+   anything off or worth bettering the lane sees, even outside its goal, goes into its lane
+   log under "noticed:" at once; the main session moves each line into open.txt on merge.
+   Every brief says so, and says to keep the lane log updated after every step.
    Visual choices: a page dir ~/Documents/rpg-review/<date>-<lane>/ (playbooks/review.txt),
    not served; the main session opens it.
 4. done: the lane's gate green (with --gpu after render changes), a short report: what,

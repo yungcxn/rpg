@@ -25,4 +25,4 @@ tick=1320 hour=9.47 x=640.0 y=576.0 tile=40,37 dir=down mode=idle move=heavy wea
 tick=1380 hour=9.53 x=640.0 y=576.0 tile=40,37 dir=down mode=idle move=heavy weapon=saber mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=488.0,502.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=75.4
 tick=1440 hour=9.60 x=640.0 y=576.0 tile=40,37 dir=down mode=idle move=heavy weapon=saber mana=100.0 wolf=0 wolf_time=2400 frame=1 cam=488.0,502.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=1467 hour=9.63 x=640.0 y=576.0 tile=40,37 dir=down mode=idle move=heavy weapon=saber mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=488.0,502.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
-sound rms_db=-28.4 peak_db=-8.7 silent=0.00 clipped=0 clicks=0
+sound rms_db=-28.1 peak_db=-7.7 silent=0.00 clipped=0 clicks=0

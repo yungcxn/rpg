@@ -190,3 +190,6 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   Thatch: the roof faces the raster's light (level = base + 0.44 on a 42 degree hip), so
   a darker straw needs a base near 0.1-0.2, and then the flutes vanish (flat rust): the
   user's tall grass strokes as a tex give the straw back.
+  A ridge along y (the barn, gable to the viewer): its slopes face sideways, away from
+  the raster light, and slate at base 0.2 went near black navy; slate_side (base 0.45)
+  gives them b's blue (lane house3, 2026-12-04).

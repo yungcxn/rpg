@@ -1,0 +1,2 @@
+# c's night glass: see lit_a.txt
+w0_0 78 3

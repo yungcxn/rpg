@@ -35,6 +35,10 @@ const lamp_light_radius = 60;
 const firefly_height = 12;
 const sunflower_head_height = 23;
 const lamp_color = 0xffb060;
+// house windows (art.Window): a warm light each from dusk to dawn, the glass glowing once
+// the light burns at `glass_from` of its full strength (by_night on a 255 channel)
+const window_color = 0xc07838;
+const glass_from = 0x80;
 const blink_ticks = 4;
 const robot_eye_radius = 18;
 const robot_eye_color = 0xff7040;
@@ -690,6 +694,24 @@ fn arc_flash(tick: u32) ?f32 {
     return null;
 }
 
+// the houses' window glass lit from inside, flat over the house (drawn before anything
+// standing in front of it), from dusk to dawn
+fn window_glass(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+    if (lighting.by_night(0xff, game.hour()) < glass_from) return 0;
+    var n: usize = 0;
+    for (game.world.houses) |house| for (house.windows) |win| {
+        const x = house.at[0] + @as(f32, @floatFromInt(win.x));
+        const y = house.at[1] + @as(f32, @floatFromInt(win.y));
+        const cell = art.glowing(art.cell(win.tx, win.ty));
+        const s = art.flat(art.sprite(x, y, cell, 1, win.tiles));
+        if (!visible(s, cam, view)) continue;
+        if (n == out.len) return n;
+        out[n] = s;
+        n += 1;
+    };
+    return n;
+}
+
 fn visible(s: art.Sprite, cam: [2]f32, view: [2]f32) bool {
     return overlaps(s, .{ cam[0], cam[1], cam[0] + view[0], cam[1] + view[1] });
 }
@@ -953,6 +975,7 @@ pub fn sprites(
         out[n] = prop;
         n += 1;
     }
+    n += window_glass(out[n..room], game, cam, view);
     const wx = game.weather();
     const rain = wx.rain();
     // storms pour harder than rain
@@ -1590,6 +1613,23 @@ pub fn lights(
         };
         n += 1;
     }
+    houses: for (game.world.houses) |house| for (house.windows) |win| {
+        if (n == out.len) break :houses;
+        const r: f32 = @floatFromInt(win.radius);
+        const x = house.at[0] + @as(f32, @floatFromInt(win.light[0]));
+        const y = house.at[1] + @as(f32, @floatFromInt(win.light[1]));
+        const near = x > cam[0] - r and x < cam[0] + view[0] + r and
+            y > cam[1] - r and y < cam[1] + view[1] + r + @as(f32, @floatFromInt(win.light[2]));
+        if (!near) continue;
+        out[n] = .{
+            .x = x,
+            .y = y,
+            .radius = r,
+            .color = lighting.by_night(window_color, game.hour()),
+            .height = @floatFromInt(win.light[2]),
+        };
+        n += 1;
+    };
     // the light saber glows from the hand, bolts as they fly
     if (game.player.weapon == .saber and n < out.len) {
         out[n] = .{

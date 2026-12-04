@@ -23,6 +23,17 @@ const patch_h = 2 * tile_px;
 const patch_rows = 18;
 const patch_overlap = tile_px;
 
+// the hatch (ground2): a cluster in `hatch_chance` % of the cells of `hatch_cell` tiles, its
+// radius and lattice gap in px picked from these (gaps over the sprite's 16 px plus the
+// jitter: copies never overlap into a smudge), `hatch_rim_thin` % fewer at its rim than in
+// its middle; lone ones on `hatch_lone` % of free grass tiles
+const hatch_cell = 7;
+const hatch_chance = 40;
+const hatch_radius = [_]i32{ 18, 30, 44, 60 };
+const hatch_gap = [_]i32{ 18, 20, 23 };
+const hatch_rim_thin = 75;
+const hatch_lone = 2;
+
 fn is_ramp_tree(c: u32) bool {
     for (art.flora.trees.values) |t| if (t == c) return true;
     return false;
@@ -31,6 +42,8 @@ fn is_ramp_tree(c: u32) bool {
 // coarse: a rendered stamp (a house) whose heights change every row and column: its blocks
 // span `coarse_px` columns at the highest of them, heights floored to `coarse_step`
 pub const Placed = struct { stamp: art.Stamp, x: i32, y: i32, coarse: bool = false };
+pub const PlacedHouse = struct { at: [2]f32, windows: []const art.Window };
+const max_houses = 8;
 const coarse_px = 4;
 const coarse_step = 4;
 
@@ -180,6 +193,8 @@ pub const World = struct {
     props: []const art.Sprite,
     // stamps placed on the map, for their terrain (`terrain_blocks`)
     stamps: []const Placed,
+    // houses on the map: the stamp's top left in world px, their windows (lit at night)
+    houses: []const PlacedHouse,
     spawn: [2]f32,
     princess: [2]f32,
     // things you use with E, struct of arrays: sprite top left in world px, kind, argument
@@ -279,6 +294,8 @@ const Builder = struct {
     n_props: usize = 0,
     stamps: [max_stamps]Placed = undefined,
     n_stamps: usize = 0,
+    houses: [max_houses]PlacedHouse = undefined,
+    n_houses: usize = 0,
     dummy_at: [2]i32 = .{ 0, 0 },
     robot_at: [max_robots][2]f32 = undefined,
     robot_kind: [max_robots]robots.Kind = undefined,
@@ -489,6 +506,7 @@ const Builder = struct {
     fn ground_cell(b: *const Builder, x: i32, y: i32) u32 {
         switch (b.kind[@intCast(y)][@intCast(x)]) {
             .path => {
+                if (b.wide(x, y)) return b.way_cell(x, y);
                 var sides: usize = 0;
                 if (b.is(x, y - 1, .path)) sides |= 1;
                 if (b.is(x + 1, y, .path)) sides |= 2;
@@ -695,6 +713,9 @@ const Builder = struct {
         const y0 = y - (s.stamp.h - 1);
         b.stamp(s.stamp, x0, y0);
         b.stamps[b.n_stamps - 1].coarse = true;
+        if (b.n_houses == max_houses) @compileError("map: too many houses");
+        b.houses[b.n_houses] = .{ .at = .{ tile_pos(x0), tile_pos(y0) }, .windows = s.windows };
+        b.n_houses += 1;
         // no cliff for sound (its wind and room); a house place is the sound's to add
         for (0..s.stamp.h) |j| for (0..s.stamp.w) |i| {
             const mx: usize = @intCast(x0 + @as(i32, @intCast(i)));
@@ -729,14 +750,17 @@ const Builder = struct {
 
     // tall grass, sprouts and flowers on free grass tiles, as swaying sprites
     fn decorate(b: *Builder) void {
+        b.hatch_clusters();
         for (0..h) |y| for (0..w) |x| {
             if (b.kind[y][x] != .grass or b.solid[y][x] or b.over[y][x] != art.empty) continue;
             if (b.has_pickup(@intCast(x), @intCast(y))) continue;
             if (b.has_thing(@intCast(x), @intCast(y))) continue;
             if (b.has_object(@intCast(x), @intCast(y))) continue;
             const r = hash(@intCast(x), @intCast(y)) % 100;
-            const c = if (r < 6)
+            const c = if (r < hatch_lone)
                 art.decor.tall_grass
+            else if (r < 6)
+                continue
             else if (r < 10)
                 art.decor.sprout
             else if (r < 13)
@@ -748,6 +772,152 @@ const Builder = struct {
         };
     }
 
+    // ground2 (agent/art/ground2): the old road and the track as rects of path tiles, wider
+    // than one tile, cut from the user's path (art.way); the user's tall grass hatch in
+    // clusters
+
+    // path tiles on x0..x1, y0..y1; in the forest band they run on under its trees
+    fn way(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32) void {
+        var y = y0;
+        while (y <= y1) : (y += 1) {
+            var x = x0;
+            while (x <= x1) : (x += 1) {
+                const band = x < forest_band or y < forest_band or
+                    x >= w - forest_band or y >= h - forest_band;
+                if (!band) b.require_free(x, y);
+                b.kind[@intCast(y)][@intCast(x)] = .path;
+            }
+        }
+    }
+
+    // path beyond the map's edge is the path at the edge: ways run out of the map
+    fn road_at(b: *const Builder, x: i32, y: i32) bool {
+        const cx: usize = @intCast(std.math.clamp(x, 0, w - 1));
+        const cy: usize = @intCast(std.math.clamp(y, 0, h - 1));
+        return b.kind[cy][cx] == .path;
+    }
+
+    // no grass on two opposite sides: a way, not a one tile footpath
+    fn wide(b: *const Builder, x: i32, y: i32) bool {
+        const across_y = b.road_at(x, y - 1) or b.road_at(x, y + 1);
+        const across_x = b.road_at(x - 1, y) or b.road_at(x + 1, y);
+        return across_y and across_x;
+    }
+
+    fn quad(b: *const Builder, x: i32, y: i32, dx: i32, dy: i32) art.way.Quad {
+        const vertical = b.road_at(x, y + dy);
+        const horizontal = b.road_at(x + dx, y);
+        if (!vertical and !horizontal) return .convex;
+        if (!vertical) return .along_x;
+        if (!horizontal) return .along_y;
+        return if (b.road_at(x + dx, y + dy)) .inside else .concave;
+    }
+
+    // path tiles in a row from x, y along dx, dy
+    fn run(b: *const Builder, x: i32, y: i32, dx: i32, dy: i32) i32 {
+        var n: i32 = 0;
+        var cx = x + dx;
+        var cy = y + dy;
+        while (cx >= 0 and cy >= 0 and cx < w and cy < h and b.road_at(cx, cy)) : ({
+            cx += dx;
+            cy += dy;
+            n += 1;
+        }) {}
+        return n;
+    }
+
+    fn way_cell(b: *const Builder, x: i32, y: i32) u32 {
+        const q = [4]art.way.Quad{
+            b.quad(x, y, -1, -1), b.quad(x, y, 1, -1), b.quad(x, y, -1, 1), b.quad(x, y, 1, 1),
+        };
+        if (std.mem.allEqual(art.way.Quad, &q, .inside)) {
+            const along_x = b.run(x, y, -1, 0) + b.run(x, y, 1, 0) >=
+                b.run(x, y, 0, -1) + b.run(x, y, 0, 1);
+            const middle = if (along_x) &art.way.middle_x else &art.way.middle_y;
+            return middle[hash(@intCast(x), @intCast(y)) % middle.len];
+        }
+        for (art.way.tiles) |t| if (std.mem.eql(art.way.Quad, &t[0], &q)) return t[1];
+        @compileError(std.fmt.comptimePrint("map: no way tile for {d},{d}: {any}", .{ x, y, q }));
+    }
+
+    // the hatch in clusters: one in some cells of `hatch_cell` tiles, its size and spacing
+    // hashed, sprites whole px off the grid on a staggered lattice, thinning out to the rim
+    fn hatch_clusters(b: *Builder) void {
+        var under_patch: [h][w]bool = @splat(@splat(false));
+        for (b.props[0..b.n_props]) |s| {
+            const size: art.Size = @bitCast(s.size);
+            if (!size.flat or (size.w == 1 and size.h == 1)) continue;
+            const x0: usize = @intFromFloat(@max(0, s.x / tile_px));
+            const y0: usize = @intFromFloat(@max(0, s.y / tile_px));
+            for (y0..@min(h, y0 + size.h + 1)) |ty| for (x0..@min(w, x0 + size.w + 1)) |tx| {
+                under_patch[ty][tx] = true;
+            };
+        }
+        const span = hatch_cell * tile_px;
+        var cy: i32 = 0;
+        while (cy * hatch_cell < h) : (cy += 1) {
+            var cx: i32 = 0;
+            while (cx * hatch_cell < w) : (cx += 1) {
+                const r = hash(@intCast(cx + 101), @intCast(cy + 211));
+                if (r % 100 >= hatch_chance) continue;
+                const mx = cx * span + @as(i32, @intCast(r / 100 % span));
+                const my = cy * span + @as(i32, @intCast(r / 100 / span % span));
+                const size = hatch_radius[r / 7919 % hatch_radius.len];
+                const gap = hatch_gap[r / 104729 % hatch_gap.len];
+                b.hatch_cluster(&under_patch, mx, my, size, gap);
+            }
+        }
+    }
+
+    fn hatch_cluster(
+        b: *Builder,
+        under: *const [h][w]bool,
+        mx: i32,
+        my: i32,
+        radius: i32,
+        gap: i32,
+    ) void {
+        var row: i32 = 0;
+        var y = my - radius;
+        while (y <= my + radius) : ({
+            y += gap;
+            row += 1;
+        }) {
+            var x = mx - radius + @mod(row, 2) * @divTrunc(gap, 2);
+            while (x <= mx + radius) : (x += gap) {
+                const r = hash(@bitCast(x), @bitCast(y +% 4441));
+                const px = x + @as(i32, @intCast(r % 3)) - 1;
+                const py = y + @as(i32, @intCast(r / 3 % 3)) - 1;
+                const d2 = (px - mx) * (px - mx) + (py - my) * (py - my);
+                if (d2 > radius * radius) continue;
+                const keep = 100 - @divTrunc(d2 * hatch_rim_thin, radius * radius);
+                if (@as(i32, @intCast(r / 9 % 100)) >= keep) continue;
+                b.hatch_at(under, px - tile_px / 2, py - tile_px / 2);
+            }
+        }
+    }
+
+    // a hatch sprite with its top left at world px x, y when every tile under it is free grass
+    fn hatch_at(b: *Builder, under: *const [h][w]bool, x: i32, y: i32) void {
+        if (x < 0 or y < 0) return;
+        const tx0 = @divFloor(x, tile_px);
+        const ty0 = @divFloor(y, tile_px);
+        for (0..2) |j| for (0..2) |i| {
+            const tx = tx0 + @as(i32, @intCast(i));
+            const ty = ty0 + @as(i32, @intCast(j));
+            if (tx >= w or ty >= h) return;
+            const ux: usize = @intCast(tx);
+            const uy: usize = @intCast(ty);
+            if (b.kind[uy][ux] != .grass or b.solid[uy][ux] or b.over[uy][ux] != art.empty or
+                b.tall[uy][ux] != .none or under[uy][ux]) return;
+            if (b.has_pickup(tx, ty) or b.has_thing(tx, ty) or b.has_object(tx, ty)) return;
+        };
+        b.prop(0, 0, art.decor.tall_grass, 1, 1);
+        b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+        b.props[b.n_props - 1].x = @floatFromInt(x);
+        b.props[b.n_props - 1].y = @floatFromInt(y);
+    }
+
     fn finish(b: *Builder, spawn: [2]i32, princess: [2]i32) World {
         b.decorate();
         var out: World = .{
@@ -755,6 +925,7 @@ const Builder = struct {
             .solid = undefined,
             .props = undefined,
             .stamps = undefined,
+            .houses = undefined,
             .spawn = .{ tile_pos(spawn[0]), tile_pos(spawn[1]) },
             .princess = .{ tile_pos(princess[0]), tile_pos(princess[1]) },
             .pickup_pos = undefined,
@@ -863,6 +1034,8 @@ const Builder = struct {
         out.trees = &trees;
         const stamps = b.stamps[0..b.n_stamps].*;
         out.stamps = &stamps;
+        const houses = b.houses[0..b.n_houses].*;
+        out.houses = &houses;
         var seeds: [places][h][w]bool = undefined;
         for (0..h) |y| for (0..w) |x| {
             const edge = @min(@min(x, y), @min(w - 1 - x, h - 1 - y));
@@ -966,10 +1139,16 @@ fn build() World {
 
     b.forest();
 
-    b.area(12, 31, 70, 31, .path);
-    b.area(70, 12, 70, 30, .path);
-    b.area(30, 34, 30, 52, .path);
-    b.area(31, 52, 50, 52, .path);
+    // the old road from the west forest to the bend and north into the forest, 3 and 4 tiles
+    // wide by turns; the farm track 2 wide off it, south and east
+    b.way(0, 30, 9, 32);
+    b.way(10, 30, 24, 33);
+    b.way(25, 31, 47, 33);
+    b.way(48, 30, 72, 33);
+    b.way(69, 20, 72, 29);
+    b.way(70, 0, 72, 19);
+    b.way(30, 34, 31, 53);
+    b.way(32, 52, 50, 53);
     b.area(12, 8, 20, 14, .sand);
 
     b.stamp(st.pond, 50, 12);
@@ -983,7 +1162,7 @@ fn build() World {
     b.stamp(st.plateau_5, 80, 44);
 
     for ([_][2]i32{
-        .{ 34, 8 }, .{ 44, 22 }, .{ 36, 46 }, .{ 86, 34 }, .{ 66, 22 }, .{ 26, 36 },
+        .{ 31, 5 }, .{ 44, 22 }, .{ 36, 46 }, .{ 86, 34 }, .{ 66, 22 }, .{ 26, 36 },
     }) |t| b.tree(t[0], t[1]);
 
     // flora: the user's tree in other ramps and recombined (a blossom by the cottage, a
@@ -1021,8 +1200,8 @@ fn build() World {
     }) |t| b.tall_plant(t[0], t[1], .foxglove);
 
     for ([_][2]i32{
-        .{ 36, 26 }, .{ 37, 27 }, .{ 38, 26 }, .{ 56, 34 }, .{ 57, 35 }, .{ 64, 16 },
-        .{ 65, 16 }, .{ 66, 17 }, .{ 18, 34 }, .{ 19, 35 }, .{ 48, 56 }, .{ 49, 57 },
+        .{ 36, 26 }, .{ 37, 27 }, .{ 38, 26 }, .{ 56, 34 }, .{ 57, 35 }, .{ 63, 20 },
+        .{ 64, 20 }, .{ 68, 20 }, .{ 18, 34 }, .{ 19, 35 }, .{ 48, 56 }, .{ 49, 57 },
     }) |f| b.sunflower(f[0], f[1]);
 
     const princess = [2]i32{ 46, 28 };
@@ -1030,10 +1209,11 @@ fn build() World {
     b.set_solid(princess[0], princess[1] + 1);
 
     // the old road: streetlamps, a sign at the bend, a vending machine, a pole whose cable
-    // snapped; a wreck to the west, a chest behind thorns in the north west
-    for ([_]i32{ 18, 29, 52, 64 }) |x| b.lamp_at(x, 32);
-    b.sign(43, 33, 0);
-    b.vending(58, 33);
+    // snapped; a wreck to the west, a chest behind thorns in the north west; the lamps, the
+    // sign and the machine on the road's south verge
+    for ([_]i32{ 16, 29, 52, 64 }) |x| b.lamp_at(x, 34);
+    b.sign(43, 34, 0);
+    b.vending(58, 34);
     b.pole_with_cable(61, 27);
     b.sign(60, 29, 1);
     b.car(24, 26);
@@ -1043,7 +1223,7 @@ fn build() World {
     b.thorns(14, 23);
     b.thorns(16, 23);
     b.sign(15, 24, 2);
-    b.mushrooms(36, 12);
+    b.mushrooms(37, 13);
     b.mushrooms(21, 24);
     b.mushrooms(60, 23);
     b.mushrooms(55, 19);
@@ -1053,11 +1233,15 @@ fn build() World {
     b.house(art.houses.b, 25, 17, 4);
     // the old world farmhouse at the east edge, by the forest and the crashed dish
     b.house(art.houses.c, 85, 24, 4);
+    // the thatched cottage, b's neighbour in the village
+    b.house(art.houses.a, 33, 16, 4);
+    // the barn on the farm track, the wheat and the farmhouse across it
+    b.house(art.houses.barn, 66, 19, 4);
     b.fence(20, 22, 18);
     b.fence(28, 30, 18);
     b.object(21, 16, .pot);
-    b.object(29, 15, .pot);
-    b.object(29, 16, .pot);
+    b.object(29, 17, .pot);
+    b.object(30, 17, .pot);
     b.used_2x2(19, 19, art.objects.well, .well, 5);
     const bushes = [_][2]i32{
         .{ 12, 26 }, .{ 13, 26 }, .{ 12, 27 }, .{ 20, 29 }, .{ 33, 26 }, .{ 48, 26 },
@@ -1074,7 +1258,7 @@ fn build() World {
     // crab under the car and two in the grass east of the pond (the night walk by the pond
     // stays out of their sight); a collie herds the west grazers
     b.dummy(44, 28);
-    for ([_][2]i32{ .{ 20, 24 }, .{ 26, 33 }, .{ 18, 30 }, .{ 29, 24 } }) |r| {
+    for ([_][2]i32{ .{ 20, 24 }, .{ 26, 35 }, .{ 18, 28 }, .{ 29, 24 } }) |r| {
         b.robot(.grazer, r[0], r[1]);
     }
     for ([_][2]i32{ .{ 24, 28 }, .{ 56, 13 }, .{ 56, 17 } }) |r| b.robot(.crab, r[0], r[1]);
@@ -1103,10 +1287,14 @@ test "map invariants" {
         try t.expect(g.present);
     }
     for (1..o.props.len) |i| try t.expect(bottom(o.props[i - 1]) <= bottom(o.props[i]));
-    // path autotiling: west end, straight, corner
-    try t.expectEqual(art.cell(3, 5), o.cells[31 * w + 12][0]);
-    try t.expectEqual(art.cell(3, 1), o.cells[31 * w + 40][0]);
-    try t.expectEqual(art.cell(4, 1), o.cells[31 * w + 70][0]);
+    // the road's tiles: its north edge, the bend's outer and inner corner, the track's west
+    // edge, the worn middle
+    try t.expectEqual(art.cell(64, 33), o.cells[31 * w + 40][0]);
+    try t.expectEqual(art.cell(69, 33), o.cells[33 * w + 72][0]);
+    try t.expectEqual(art.cell(72, 33), o.cells[30 * w + 69][0]);
+    try t.expectEqual(art.cell(66, 33), o.cells[40 * w + 30][0]);
+    const middle = o.cells[32 * w + 40][0];
+    try t.expect(std.mem.indexOfScalar(u32, &art.way.middle_x, middle) != null);
     // pond water animates
     try t.expectEqual(art.ground.water, o.cells[13 * w + 51][1]);
 }
@@ -1126,8 +1314,8 @@ test "places: forest 0 in the edge band and growing inward, every place somewher
     }
     // the pond's water tile, a lamp's foot
     try t.expectEqual(@as(u8, 0), o.near[13 * w + 51][@backingInt(Place.water)]);
-    try t.expectEqual(@as(u8, 0), o.near[32 * w + 18][@backingInt(Place.relic)]);
-    try t.expectEqual(@as(u8, 2), o.near[34 * w + 18][@backingInt(Place.relic)]);
+    try t.expectEqual(@as(u8, 0), o.near[34 * w + 16][@backingInt(Place.relic)]);
+    try t.expectEqual(@as(u8, 2), o.near[36 * w + 16][@backingInt(Place.relic)]);
 }
 
 const lowest_face = 11;

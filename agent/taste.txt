@@ -157,3 +157,6 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-03 yes banger (review 2026-12-03-banger: B in game, the cycle, the blast, the kick,
   asleep and death; the judge a tie on the look): yes (asked if the agent's view counts for
   the banger too)
+2026-12-04 yes ground2 and house3 (reviews 2026-12-04-ground2, 2026-12-03-house3; the wide
+  road from the user's path, hatch clusters, the road into the west and north forests;
+  night windows b c a, house a in game, the barn): "both previews show nice stuff use them"

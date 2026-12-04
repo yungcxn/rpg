@@ -1,0 +1,13 @@
+done: lanes house3 (night window glass and lights for b c a, house a in game at door
+33,16, the barn at 62..69 x 10..19, slate_side material, slate_slope swap) and ground2
+(road tiles row 33 x 64-81 from the user's path, way() rects 3-4 wide, the road into the
+west and north forests, hatch clusters, lamps sign vending grazers moved to the verges)
+merged on the user's yes (taste.txt 2026-12-04); details in lane-house3.txt and
+lane-ground2.txt. The barn and the north arm both took 69,18: the arm stays 3 wide to
+row 19 and widens from row 20 under the barn's corner. Goldens reblessed (debug_view.png
+had a tile conflict). Gate --gpu green. ground2 raised look.txt's night edge limit 0.3 ->
+0.32 (the wide road crosses both screen edges at the spawn).
+why: moving the road's width step 2 rows keeps both approved looks; moving the barn west
+would have moved the sunflowers and the door yard again.
+noticed: the night road reads loud brick red; sunflower night glow weaker in night_lantern
+(open.txt).
