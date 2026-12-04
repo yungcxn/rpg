@@ -181,3 +181,36 @@ wolf clips (lane wolf-sound, 2026-12-04)
   removed; wolf_<moment>.wav plus wolf_<moment>.sounds.txt (tick, sound, gain, pitch, pan)
   and human_* reference clips. The bridge (3 tiles) needs 25 tick legs. Today's clips were
   rendered before the change into ~/Documents/rpg-crew/wolf-sound/today.
+
+mix pass: ambience against the foreground (lane mix, 2026-12-04; the user: ambience too far
+in the background while playing, "the whole bing and attack and foreground overshadows")
+- measured: zig build listen now also writes parts.txt (runner.Split: a second mixer for the
+  ambience alone = beds, crickets, rustle, live calls and the ambient one shots (water buzz
+  spark woodpecker ping creak drip thunder cicadas frogs), a third for every other sound;
+  per clip integrated lufs and peak of each). The main wav and the golden hash are untouched.
+- 30 s clips, lufs of the ambience alone, today -> new (+5 lu on beds, crickets, rustle, calls):
+  field noon -31.1 -> -26.9, field calm -33.6 -> -29.7, field gusty -31.8 -> -27.5, field dawn
+  -31.6 -> -27.0, field night -29.3 -> -24.3, field rain -27.7 -> -22.7, forest noon -30.2 ->
+  -25.8, forest dawn -27.4 -> -22.5, forest windy -29.8 -> -25.2, forest night -29.7 -> -24.7,
+  pond noon -33.2 -> -29.5, pond dusk -34.3 -> -29.6, pond night -29.4 -> -24.6, cliff noon
+  -30.3 -> -26.0, cliff windy -29.4 -> -25.0, relic noon -31.6 -> -27.6, tripod hunt -31.3 ->
+  -27.3, tripod wake -31.0 -> -26.0. 3.3 to 4.9 lu: the baked one shots (cicadas, frogs,
+  woodpecker, creaks, thunder) stay, they are capped at full gain.
+- the foreground alone, same tool (integrated, gated): grazer fight (12 s) -17.0, tripod wake
+  -18.3, tripod hunt -24.2, field night walk (10 s of 60 walking) -25.9 (peaks -14.6 steps,
+  -1.0 fight, -0.2 tripod wake). The ambience sat 5 to 9 lu under walking steps, 13 to 17
+  under a fight, 19 below a lunge's peak.
+- change: Mixer.ambience_lu = 5.0 (x1.78): noise beds, crickets, rustle and live calls scaled
+  in the mixer (calls, crickets, rustle sum into a side buffer, then into the dry bus and the
+  echo send; noise beds at the bed gain). Foreground gains untouched. Why 5: the walk (the
+  usual state) then has ambience and steps within 0 to 1 lu integrated, a fight still 10 lu
+  above it; the loudest clear place (forest dawn) peaks at -8.5 dbfs, 7.5 lu of headroom
+  left under the -1 dbfs rule; 6 lu would put the forest windy and dawn peaks over -8.
+  Ratios between the beds are unchanged.
+- balance after: night rain 4.2 lu over the noon field (was 3.4), 5.0 lu over the clear
+  median; clear places -29.7 .. -22.5 (spread 7.2 with dawn forest; the kb/testing.txt
+  note's 6 lu rain was the 2026-12-02 tour). clicks 0 in every clip, combined peaks
+  -8.5 or lower in every ambience clip.
+- left as before: the foreground clips that already peak at -1.2 (grazer fight), -2.9 (tripod
+  hunt) and 0.0 (tripod wake); banger_blast_today.wav reads 10 clicks (stand in sound, no
+  ambience). Not the ambience's doing.

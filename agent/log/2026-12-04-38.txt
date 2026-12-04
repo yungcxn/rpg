@@ -1,0 +1,4 @@
+done: the user: "the lane mix sounds really nice". Lane mix merged (Mixer.ambience_lu 5,
+  runner.Split); tests/runner.zig ported to the game lane's sounds API (gain_of, pan_of,
+  pitch_of); zig build test -Dbless: 15 scenario sound lines louder as meant, grades.txt
+  only reordered (scores identical, checked sorted). Gate green; worktree archived.

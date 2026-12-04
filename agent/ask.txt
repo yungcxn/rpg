@@ -6,17 +6,7 @@ chat (playbooks/next.txt). The verdict goes to taste.txt, then the line goes.
   R2 L1 L2, triangle (wolf), options (the menu shows the pad's buttons), share (bag),
   pull the pad out and back in. Do rolls get eaten or the run start late? Does straight
   up on the stick walk up?
-- taste the mix (lane mix, the ambience +5 lu, foreground untouched):
-  ~/Documents/rpg-review/2026-12-04-mix: 1 field noon, 2 forest dawn, 3 pond night, 4 a
-  grazer fight; left today, right new. On a yes the 9 moved scenario sound lines are
-  blessed and the lane merges.
-- taste the cyborg weapon levels, round 2 (opus, mega man x studied; mockups):
-  ~/Documents/rpg-review/2026-12-04-cyborg-levels-2: 1 cannon levels 1-5 (pellet, saw disc,
-  fire comet, lightning helix, rippling beam), 2 punch levels 1-5 (2 and 4 bounce off the
-  next rock tier), 3 charging while running, 4 saber levels (straight, bowed, full
-  crescent), 5 the dash with 5, 7, 9 afterimages. Per step: what fits, what to push.
-- taste the vampire and werewolf, round 2 (mockups):
-  ~/Documents/rpg-review/2026-12-04-vamp-wolf-2: 1 mist mixes of b and c (a b c), 2 eyes
-  with the glow behind (weak, strong, a ring further out; day and night), 3 the hand
-  drain (base, enhanced reach), 4 the red shield, 5 werewolf levels without the block
-  (tabs: umber, ember colors, night colors, round 1 beside the new), 6 the howl detailed.
+- taste the skill tree menu (mockups; names are placeholders):
+  ~/Documents/rpg-review/2026-12-04-tree-menu: 1 four layouts of the blade page (a garden
+  page, b blossom, c named lanes, d the whole bed; my pick c), 2 layout c on the cyborg
+  and body pages, 3 c in motion (cursor, buying a level, a locked and a too dear node).

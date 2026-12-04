@@ -575,3 +575,30 @@ the human (the user 2026-12-04, crew human-kit concept):
   puzzle tools each get their own deeper concept round (opus, a critic).
 - form gates (the user 2026-12-04): the werewolf runs through fire; a mist barrier only
   the vampire's mist passes (any other form is confused and forced to run back).
+- cyborg round 2 verdicts (the user 2026-12-04): a charge level also sets range (a shot
+  ends); far longer charging per level, 4 and 5 more exaggerated; no laser, an exaggerated
+  projectile that may move and animate nonlinearly (slow to fast: weight); the punch the
+  same, its loading animations kept; the saber's level 3 redone, closer to mmx (inspired,
+  never copied); the dash: 5 afterimages, speed 2 levels (base, enhanced), length fixed.
+- affinity (the user 2026-12-04, crew affinity): Fatigue is the first debuff (metal
+  remembers which way it was hit: faces crack from opposite hits, harden from the same,
+  3 cracks crazed, a heavy snaps the plate), shown as stacking debuffs on screen. Hitchers
+  rejected ("hard to do visually"). Wanted: combo sounds and comic style words, numbers or
+  effects that pop off and fall (all proposed); Glut and Drift shown visually with two new
+  local rules; more global system ideas.
+- vampire picks (the user 2026-12-04, page vamp-wolf-2): the mist step is take c (a wide
+  flat dark river with a thin red ribbon and the eyes); the eyes: the weak glow always,
+  the far glow (a soft red ring further out) at night; the hand drain as shown (base and
+  enhanced reach).
+- blood shield (the user 2026-12-05, the vampire's shield): the circle kept, aligned in
+  perspective (an ellipse around the body, centered near head height); colors: the user
+  proposes a greenish base turning red outside; the agent challenged it (green to red
+  reads as health or poison) and offers a pale pink core to a blood red rim beside it:
+  both on the next vampire page.
+- affinity round 2 (the user 2026-12-05, crew affinity-2): Turnabout, Loud Words, Ballast,
+  Wake and Footing interest the user, all to be previewed before any pick (Waterline not
+  chosen).
+- werewolf levels (the user 2026-12-05, page vamp-wolf-2): the mid level werewolf, a bit
+  smaller, is the body of all 3 levels; levels never grow him: they enhance his look,
+  make him scarier and change his colors. The claw attack as shown is okay.
+- the howl as shown on vamp-wolf-2 step 6 (the user closed the review 2026-12-05).

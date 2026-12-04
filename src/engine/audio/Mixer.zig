@@ -31,6 +31,8 @@ const delay_glide: f32 = 4.0 / @as(f32, block_frames);
 const room_glide_s = 1.0;
 
 pub const full = 255;
+pub const ambience_lu = 5.0;
+const ambience_gain: f32 = @exp(ambience_lu * @log(10.0) / 20.0);
 pub const side = pan_split.side;
 // playback speed in 1/`pitch_unit` steps: `pitch` p plays at (pitch_unit + p) / pitch_unit
 pub const pitch_unit = 256;
@@ -140,8 +142,10 @@ fn mix_block(self: *Mixer, out: []i16) void {
         }
     }
     var send: [block_frames]i32 = @splat(0);
+    var wild: [block_frames * channels]i32 = @splat(0);
+    var wild_send: [block_frames]i32 = @splat(0);
     for (&self.calls) |*voice| {
-        if (voice.first != null) voice.add(dry[0..out.len], send[0..frames]);
+        if (voice.first != null) voice.add(wild[0..out.len], wild_send[0..frames]);
     }
     var beds: [block_frames * channels]f32 = @splat(0);
     for (self.beds, self.bed_state[0..self.beds.len], self.bed_level[0..self.beds.len]) |
@@ -150,19 +154,21 @@ fn mix_block(self: *Mixer, out: []i16) void {
         level,
     | switch (spec) {
         .noise => |noise| {
-            const gain = @as(f32, @floatFromInt(level.gain)) / full;
+            const gain = @as(f32, @floatFromInt(level.gain)) / full * ambience_gain;
             const pan = @as(f32, @floatFromInt(level.pan)) / side;
             state.noise.add(noise, beds[0..out.len], gain, pan, level.drive);
         },
         .cricket => |spec_cricket| {
             const gain = level.gain;
-            state.cricket.add(spec_cricket, dry[0..out.len], gain, level.pan, level.drive);
+            state.cricket.add(spec_cricket, wild[0..out.len], gain, level.pan, level.drive);
         },
         .rustle => |spec_rustle| {
             const gain = level.gain;
-            state.rustle.add(spec_rustle, dry[0..out.len], gain, level.pan, level.drive);
+            state.rustle.add(spec_rustle, wild[0..out.len], gain, level.pan, level.drive);
         },
     };
+    for (dry[0..out.len], wild[0..out.len]) |*d, w| d.* += scaled(w);
+    for (send[0..frames], wild_send[0..frames]) |*d, w| d.* += scaled(w);
     const want = self.glide_room(frames);
     const room = self.room_now;
     for (0..frames) |frame| {
@@ -192,6 +198,10 @@ fn mix_block(self: *Mixer, out: []i16) void {
             out[frame * channels + channel] = @intFromFloat(clamped);
         }
     }
+}
+
+fn scaled(v: i32) i32 {
+    return @intFromFloat(@round(@as(f32, @floatFromInt(v)) * ambience_gain));
 }
 
 // the echo `echo_delay_samples` back, linear in between

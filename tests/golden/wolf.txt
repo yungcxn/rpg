@@ -4,4 +4,4 @@ tick=60 hour=8.07 x=640.0 y=469.0 tile=40,30 dir=down mode=idle move=light1 weap
 tick=120 hour=8.13 x=640.0 y=471.0 tile=40,30 dir=down mode=attack move=howl weapon=rusty mana=100.0 wolf=1 wolf_time=2019 frame=1 cam=480.0,397.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=88.0
 tick=180 hour=8.20 x=640.0 y=471.0 tile=40,30 dir=down mode=morph move=howl weapon=rusty mana=100.0 wolf=1 wolf_time=1985 frame=0 cam=480.0,397.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=185 hour=8.21 x=640.0 y=471.0 tile=40,30 dir=down mode=idle move=howl weapon=rusty mana=100.0 wolf=0 wolf_time=1986 frame=0 cam=488.0,397.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
-sound rms_db=-21.6 peak_db=-11.5 silent=0.00 clipped=0 clicks=5
+sound rms_db=-20.8 peak_db=-10.0 silent=0.00 clipped=0 clicks=5

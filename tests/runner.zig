@@ -24,7 +24,62 @@ pub const Outcome = struct {
     mix_ns: u64 = 0,
 };
 
-pub const Sink = struct { pcm: *std.Io.Writer, io: std.Io, calls: ?*std.Io.Writer = null };
+pub const Sink = struct {
+    pcm: *std.Io.Writer,
+    io: std.Io,
+    calls: ?*std.Io.Writer = null,
+    split: ?*Split = null,
+};
+
+pub const Split = struct {
+    ambience: Side = .{},
+    foreground: Side = .{},
+
+    pub const Side = struct {
+        loudness: engine.Meter.Loudness = .init(rate, engine.Mixer.channels),
+        peak: i32 = 0,
+
+        fn add(self: *Side, out: []const i16) void {
+            self.loudness.add(out);
+            for (out) |v| self.peak = @max(self.peak, @as(i32, @intCast(@abs(@as(i32, v)))));
+        }
+    };
+};
+
+const Part = struct {
+    mixer: *engine.Mixer,
+    ambient: bool,
+
+    const ambient_sounds = [_]sim.sfx.Sfx{
+        .water, .buzz,    .spark,        .woodpecker, .ping,         .creak,
+        .drip,  .thunder, .thunder_near, .cicada,     .cicada_abura, .higurashi,
+        .frog,  .frog_b,
+    };
+
+    fn is_ambient(s: sim.sfx.Sfx) bool {
+        return std.mem.indexOfScalar(sim.sfx.Sfx, &ambient_sounds, s) != null;
+    }
+
+    fn hear(self: Part, game: *const sim.Game) void {
+        var it = game.sounds.iterator();
+        while (it.next()) |s| {
+            if (is_ambient(s) != self.ambient) continue;
+            const samples = sim.sfx.samples.get(s);
+            const sounds = &game.sounds;
+            self.mixer.play(samples, sounds.gain_of(s), sounds.pan_of(s), sounds.pitch_of(s));
+        }
+        if (!self.ambient) return;
+        self.mixer.set_levels(&game.beds.values);
+        for (game.calls.slice()) |c| self.mixer.play_call(c);
+    }
+
+    fn mix(self: Part, game: *const sim.Game, side: *Split.Side, out: []i16) void {
+        self.hear(game);
+        self.mixer.set_room(game.room);
+        self.mixer.mix(out);
+        side.add(out);
+    }
+};
 
 pub fn run(gpa: std.mem.Allocator, name: []const u8, script: []const u8) !Outcome {
     return run_into(gpa, name, script, null);
@@ -46,6 +101,10 @@ pub fn run_into(
     var place: Place = .{ .loudness = .init(rate, engine.Mixer.channels) };
     var mixer: engine.Mixer = .{};
     mixer.set_beds(&sim.ambience.beds.values);
+    var amb_mixer: engine.Mixer = .{};
+    amb_mixer.set_beds(&sim.ambience.beds.values);
+    var fg_mixer: engine.Mixer = .{};
+    var split_pcm: [frames_per_tick_max * engine.Mixer.channels]i16 = undefined;
     var meter: engine.Meter = .init(rate, engine.Mixer.channels);
     var hash: std.hash.Wyhash = .init(0);
     var pcm: [frames_per_tick_max * engine.Mixer.channels]i16 = undefined;
@@ -81,6 +140,13 @@ pub fn run_into(
                 mixer.mix(out);
                 mix_ns += @intCast(start.untilNow(out_sink.io, .awake).nanoseconds);
             } else mixer.mix(out);
+            if (sink) |out_sink| if (out_sink.split) |split| {
+                const n = out.len;
+                const amb: Part = .{ .mixer = &amb_mixer, .ambient = true };
+                const fg: Part = .{ .mixer = &fg_mixer, .ambient = false };
+                amb.mix(&game, &split.ambience, split_pcm[0..n]);
+                fg.mix(&game, &split.foreground, split_pcm[0..n]);
+            };
             meter.add(out);
             place.add(&game, out);
             hash.update(std.mem.sliceAsBytes(out));
