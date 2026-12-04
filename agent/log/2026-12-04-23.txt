@@ -1,0 +1,12 @@
+done: the user: decisions are asked at once in chat, never parked in ask.txt (only things
+  to look at or play wait there). Asked: forms (one shared bar; leopard two bounds, sand,
+  after cyborg and vampire; the cyborg and vampire kits on a review page), combat (all four
+  new classes; every weapon a unique name, story and specialties, today's three first;
+  branch table, movement, arts and tree as proposed), features (one difficulty, signs only,
+  linux, a string table for all visible text, no minimap, a full map later), house3 lamp
+  and pools, reference sounds (freesound with the user's token; game rips by hand). All in
+  kb/design.txt and open.txt. Old worktree a57e archived (--binary, checked) and removed.
+  agent/tools/refsound.zig (search, fetch by manifest with sha256; tests); .gitignore lets
+  agent/reference/README.txt and sounds.txt into git.
+why: parked questions were forgotten by both sides (the cyborg and vampire had no code a
+  day after their looks were picked).

@@ -68,6 +68,9 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   the protocol); crew check: jobs still running or lost; crew judge
   <cases> <template> <run dir> [--set s] [--batch k] [--score]: the art judge over cases,
   both orders, scored against the user (playbooks/art.txt step 4, agent/crew/judge.txt).
+- refsound: search <words> | fetch: real cc0 recordings to study (freesound api, the
+  user's token in ~/.config/rpg/freesound.token, never printed); manifest
+  agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
 - linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--size WxH] [--arg x] builds (zig build install), starts the game paused, checks exit
