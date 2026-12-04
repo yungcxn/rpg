@@ -6,7 +6,3 @@ chat (playbooks/next.txt). The verdict goes to taste.txt, then the line goes.
   R2 L1 L2, triangle (wolf), options (the menu shows the pad's buttons), share (bag),
   pull the pad out and back in. Do rolls get eaten or the run start late? Does straight
   up on the stick walk up?
-- taste the forms kits (mockups to pick from, not final art):
-  ~/Documents/rpg-review/2026-12-04-forms-kits, 6 steps: 1 thruster ram | hover run, 2 ram |
-  rail step, 3 beam saber chain | arm cannon, 4 cannon | overdrive punch (cyborg); 5 mist
-  step | shadow step, 6 latch grab | heal hit (vampire). Per step: left, right or both.

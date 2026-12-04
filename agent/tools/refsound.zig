@@ -42,7 +42,8 @@ pub fn main(init: std.process.Init) !void {
     const home = init.environ_map.get("HOME") orelse fail("no HOME", .{});
     const token_file = try std.fs.path.join(arena, &.{ home, token_path });
     const token_raw = Io.Dir.cwd().readFileAlloc(io, token_file, arena, .limited(256)) catch
-        fail("no token: save the freesound api key in ~/{s}", .{token_path});
+        fail("no token: at freesound.org/apiv2/apply make a key (callback url: anything, " ++
+            "no oauth is used), save its client secret / api key in ~/{s}", .{token_path});
     const token = std.mem.trim(u8, token_raw, " \n\r\t");
 
     var client: std.http.Client = .{ .allocator = arena, .io = io };

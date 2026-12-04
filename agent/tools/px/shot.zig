@@ -23,9 +23,14 @@ const save = Sheet.save;
 const elevation_path = Sheet.elevation_path;
 const normals_path = Sheet.normals_path;
 
+const palette_ink = raster.ink;
+const palette_snow = raster.snow;
+
+const Canvas = struct { px: []u8, row: usize, cell_w: usize, cell_h: usize };
+
 const Paste = struct {
     mark: []const u8,
-    g: Grid,
+    grid: Grid,
     ax: f32,
     ay: f32,
     frames: u64 = std.math.maxInt(u64),
@@ -35,19 +40,21 @@ const max_pastes = 8;
 
 const max_textures = 8;
 
-fn texture_of(gpa: std.mem.Allocator, mat: u8, g: Grid) !raster.Texture {
+fn texture_of(gpa: std.mem.Allocator, mat: u8, grid: Grid) !raster.Texture {
     var count: [palette.rgb.len]usize = @splat(0);
-    for (g.px) |p| if (p != 0 and p < count.len) {
-        count[p] += 1;
+    for (grid.px) |color| if (color != 0 and color < count.len) {
+        count[color] += 1;
     };
     var rank: [palette.rgb.len]i8 = @splat(0);
     for (1..count.len) |a| for (1..count.len) |b| {
         if (count[a] > 0 and count[b] > 0 and grade.luma[b] < grade.luma[a]) rank[a] += 1;
     };
     const common = rank[std.mem.indexOfMax(usize, &count)];
-    const step = try gpa.alloc(i8, g.px.len);
-    for (g.px, step) |p, *s| s.* = if (p == 0 or p >= count.len) 0 else rank[p] - common;
-    return .{ .mat = mat, .w = g.w, .h = g.h, .step = step };
+    const step = try gpa.alloc(i8, grid.px.len);
+    for (grid.px, step) |color, *out| {
+        out.* = if (color == 0 or color >= count.len) 0 else rank[color] - common;
+    }
+    return .{ .mat = mat, .w = grid.w, .h = grid.h, .step = step };
 }
 
 fn turned_anchor(w: usize, h: usize, ax: f32, ay: f32, t: Turn) [2]f32 {
@@ -73,25 +80,24 @@ fn frame_set(csv: []const u8) !u64 {
 }
 
 fn paste_part(
-    px: []u8,
-    row: usize,
-    cw: usize,
-    h: usize,
-    f: usize,
-    pa: Paste,
-    m: raster.Mark,
+    canvas: Canvas,
+    frame_index: usize,
+    paste: Paste,
+    mark: raster.Mark,
     pad: f32,
     flash: bool,
 ) void {
-    const ox: isize = @intFromFloat(@round(m.x + pad - pa.ax));
-    const oy: isize = @intFromFloat(@round(m.y - pa.ay));
-    for (0..pa.g.h) |y| for (0..pa.g.w) |x| {
-        const v = pa.g.at(x, y);
-        const cx = ox + @as(isize, @intCast(x));
-        const cy = oy + @as(isize, @intCast(y));
-        if (v == 0 or cx < 0 or cy < 0 or cx >= cw or cy >= h) continue;
-        const at = @as(usize, @intCast(cy)) * row + f * cw + @as(usize, @intCast(cx));
-        px[at] = if (flash and v != 1) 15 else v;
+    const origin_x: isize = @intFromFloat(@round(mark.x + pad - paste.ax));
+    const origin_y: isize = @intFromFloat(@round(mark.y - paste.ay));
+    for (0..paste.grid.h) |y| for (0..paste.grid.w) |x| {
+        const value = paste.grid.at(x, y);
+        const dest_x = origin_x + @as(isize, @intCast(x));
+        const dest_y = origin_y + @as(isize, @intCast(y));
+        if (value == 0 or dest_x < 0 or dest_y < 0) continue;
+        if (dest_x >= canvas.cell_w or dest_y >= canvas.cell_h) continue;
+        const col = frame_index * canvas.cell_w + @as(usize, @intCast(dest_x));
+        const at = @as(usize, @intCast(dest_y)) * canvas.row + col;
+        canvas.px[at] = if (flash and value != palette_ink) palette_snow else value;
     };
 }
 
@@ -103,13 +109,13 @@ test "turned anchor: the chin under a head turned a quarter sits at its left edg
     try std.testing.expectEqual(@as(u64, 0b1010), try frame_set("1,3"));
 }
 
-fn raster_shot(c: *Ctx, text: []const u8, name: []const u8, words: []const []const u8) !struct {
+fn raster_shot(ctx: *Ctx, text: []const u8, name: []const u8, words: []const []const u8) !struct {
     shot: raster.Shot,
     grid: Grid,
     relief: ?[]raster.Relief = null,
 } {
-    const shot = try raster.parse(c.arena, text, name);
-    var opt: raster.Options = .{};
+    const shot = try raster.parse(ctx.arena, text, name);
+    var options: raster.Options = .{};
     var pastes: [max_pastes]Paste = undefined;
     var n_pastes: usize = 0;
     var crop: ?[2]usize = null;
@@ -120,21 +126,21 @@ fn raster_shot(c: *Ctx, text: []const u8, name: []const u8, words: []const []con
         if (std.mem.eql(u8, words[i], "tex")) {
             if (i + 2 >= words.len or n_textures == max_textures) return error.BadTex;
             const mat = raster.material_index(words[i + 1]) orelse return error.NoMaterial;
-            textures[n_textures] = try texture_of(c.arena, mat, try c.grid_file(words[i + 2]));
+            textures[n_textures] = try texture_of(ctx.arena, mat, try ctx.grid_file(words[i + 2]));
             n_textures += 1;
             i += 2;
             continue;
         }
-        if (std.mem.eql(u8, words[i], "flash")) opt.flash = true;
-        if (std.mem.eql(u8, words[i], "nolines")) opt.lines = false;
+        if (std.mem.eql(u8, words[i], "flash")) options.flash = true;
+        if (std.mem.eql(u8, words[i], "nolines")) options.lines = false;
         if (std.mem.eql(u8, words[i], "relief")) {
-            opt.relief = try c.arena.alloc(raster.Relief, shot.w * shot.tris.len * shot.h);
+            options.relief = try ctx.arena.alloc(raster.Relief, shot.w * shot.tris.len * shot.h);
         }
         if (std.mem.eql(u8, words[i], "wide")) {
             if (i + 1 >= words.len) return error.BadWide;
             const px_wide = try cli.number(usize, words[i + 1]) * tile_px;
             if (px_wide < shot.w or (px_wide - shot.w) % 2 != 0) return error.BadWide;
-            opt.pad = (px_wide - shot.w) / 2;
+            options.pad = (px_wide - shot.w) / 2;
             i += 1;
         }
         if (std.mem.eql(u8, words[i], "cell")) {
@@ -144,9 +150,9 @@ fn raster_shot(c: *Ctx, text: []const u8, name: []const u8, words: []const []con
         }
         if (std.mem.eql(u8, words[i], "paste")) {
             if (i + 4 >= words.len or n_pastes == max_pastes) return error.BadPaste;
-            var pa: Paste = .{
+            var paste: Paste = .{
                 .mark = words[i + 1],
-                .g = try c.grid_file(words[i + 2]),
+                .grid = try ctx.grid_file(words[i + 2]),
                 .ax = try std.fmt.parseFloat(f32, words[i + 3]),
                 .ay = try std.fmt.parseFloat(f32, words[i + 4]),
             };
@@ -154,45 +160,50 @@ fn raster_shot(c: *Ctx, text: []const u8, name: []const u8, words: []const []con
             while (i + 2 < words.len) {
                 if (std.mem.eql(u8, words[i + 1], "turn")) {
                     const way = words[i + 2];
-                    const t = std.meta.stringToEnum(Turn, way) orelse return error.BadPaste;
-                    const a = turned_anchor(pa.g.w, pa.g.h, pa.ax, pa.ay, t);
-                    pa.g = try turned(c.arena, pa.g, t);
-                    pa.ax, pa.ay = a;
+                    const kind = std.meta.stringToEnum(Turn, way) orelse return error.BadPaste;
+                    const size = paste.grid;
+                    const anchor = turned_anchor(size.w, size.h, paste.ax, paste.ay, kind);
+                    paste.grid = try turned(ctx.arena, paste.grid, kind);
+                    paste.ax, paste.ay = anchor;
                 } else if (std.mem.eql(u8, words[i + 1], "frames")) {
-                    pa.frames = try frame_set(words[i + 2]);
+                    paste.frames = try frame_set(words[i + 2]);
                 } else break;
                 i += 2;
             }
-            pastes[n_pastes] = pa;
+            pastes[n_pastes] = paste;
             n_pastes += 1;
         }
     }
-    opt.tex = textures[0..n_textures];
-    const px = try raster.render(c.arena, shot, opt);
-    const cw = shot.w + 2 * opt.pad;
-    const row = cw * shot.tris.len;
-    const pad: f32 = @floatFromInt(opt.pad);
-    for (pastes[0..n_pastes]) |pa| for (shot.marks, 0..) |ms, f| for (ms) |m| {
-        const on = f < 64 and pa.frames >> @intCast(f) & 1 == 1;
-        if (!on or !std.mem.eql(u8, m.key, pa.mark)) continue;
-        paste_part(px, row, cw, shot.h, f, pa, m, pad, opt.flash);
+    options.tex = textures[0..n_textures];
+    const px = try raster.render(ctx.arena, shot, options);
+    const cell_w = shot.w + 2 * options.pad;
+    const row = cell_w * shot.tris.len;
+    const canvas: Canvas = .{ .px = px, .row = row, .cell_w = cell_w, .cell_h = shot.h };
+    const pad: f32 = @floatFromInt(options.pad);
+    for (pastes[0..n_pastes]) |paste| for (shot.marks, 0..) |frame_marks, frame| {
+        for (frame_marks) |mark| {
+            const on = frame < 64 and paste.frames >> @intCast(frame) & 1 == 1;
+            if (!on or !std.mem.eql(u8, mark.key, paste.mark)) continue;
+            paste_part(canvas, frame, paste, mark, pad, options.flash);
+        }
     };
     const full: Grid = .{ .w = row, .h = shot.h, .px = px };
-    if (crop != null and opt.pad != 0) return error.BadCell;
-    if (opt.relief != null and (crop != null or opt.pad != 0)) return error.BadRelief;
-    const grid = if (crop) |cr| try cell_crop(c.arena, full, shot, cr) else full;
-    return .{ .shot = shot, .grid = grid, .relief = opt.relief };
+    if (crop != null and options.pad != 0) return error.BadCell;
+    if (options.relief != null and (crop != null or options.pad != 0)) return error.BadRelief;
+    const grid = if (crop) |crop_size| try cell_crop(ctx.arena, full, shot, crop_size) else full;
+    return .{ .shot = shot, .grid = grid, .relief = options.relief };
 }
 
-fn cell_crop(gpa: std.mem.Allocator, g: Grid, shot: raster.Shot, cr: [2]usize) !Grid {
-    if (cr[0] > shot.w or cr[1] > shot.h or (shot.w - cr[0]) % 2 != 0) return error.BadCell;
+fn cell_crop(gpa: std.mem.Allocator, grid: Grid, shot: raster.Shot, crop_size: [2]usize) !Grid {
+    if (crop_size[0] > shot.w or crop_size[1] > shot.h) return error.BadCell;
+    if ((shot.w - crop_size[0]) % 2 != 0) return error.BadCell;
     const frames = shot.tris.len;
-    const x0 = (shot.w - cr[0]) / 2;
-    const y0 = shot.h - cr[1];
-    const w = cr[0] * frames;
-    const out: Grid = .{ .w = w, .h = cr[1], .px = try gpa.alloc(u8, w * cr[1]) };
-    for (0..frames) |f| for (0..cr[1]) |y| for (0..cr[0]) |x| {
-        out.px[y * out.w + f * cr[0] + x] = g.at(f * shot.w + x0 + x, y0 + y);
+    const x0 = (shot.w - crop_size[0]) / 2;
+    const y0 = shot.h - crop_size[1];
+    const w = crop_size[0] * frames;
+    const out: Grid = .{ .w = w, .h = crop_size[1], .px = try gpa.alloc(u8, w * crop_size[1]) };
+    for (0..frames) |f| for (0..crop_size[1]) |y| for (0..crop_size[0]) |x| {
+        out.px[y * out.w + f * crop_size[0] + x] = grid.at(f * shot.w + x0 + x, y0 + y);
     };
     return out;
 }
@@ -233,13 +244,13 @@ fn ppm_crop(ppm: []const u8, at: [2]usize, size: [2]usize, strip: png.Rgba, x0: 
     for (0..size[1]) |y| for (0..size[0]) |x| {
         const sx = at[0] + x;
         const sy = at[1] + y;
-        const px = strip.at(x0 + x, y);
+        const dest = strip.at(x0 + x, y);
         if (sx >= w or sy >= h) {
-            px.* = .{ 0, 0, 0, 0 };
+            dest.* = .{ 0, 0, 0, 0 };
             continue;
         }
-        const s = ppm[i + (sy * w + sx) * 3 ..][0..3];
-        px.* = .{ s[0], s[1], s[2], 255 };
+        const src = ppm[i + (sy * w + sx) * 3 ..][0..3];
+        dest.* = .{ src[0], src[1], src[2], 255 };
     };
 }
 
@@ -258,19 +269,19 @@ test "shots: a ppm crop lands at its column, outside the frame clear" {
     try std.testing.expectError(error.NotPpm, ppm_crop(p5, .{ 0, 0 }, .{ 1, 1 }, strip, 0));
 }
 
-pub fn shots_command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void {
-    const arena = c.arena;
-    const io = c.io;
+pub fn shots_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
+    const io = ctx.io;
     const cwd = std.Io.Dir.cwd();
-    if (a.len < 6) return args.usage(out);
-    const at = [2]usize{ try cli.number(usize, a[1]), try cli.number(usize, a[2]) };
-    const by = std.mem.indexOfScalar(u8, a[3], 'x');
+    if (words.len < 6) return error.Usage;
+    const at = [2]usize{ try cli.number(usize, words[1]), try cli.number(usize, words[2]) };
+    const by = std.mem.indexOfScalar(u8, words[3], 'x');
     const size = if (by) |k|
-        [2]usize{ try cli.number(usize, a[3][0..k]), try cli.number(usize, a[3][k + 1 ..]) }
+        [2]usize{ try cli.number(usize, words[3][0..k]), try cli.number(usize, words[3][k + 1 ..]) }
     else
-        @as([2]usize, @splat(try cli.number(usize, a[3])));
-    const zoom = try cli.number(usize, a[4]);
-    const frames = a[5..];
+        @as([2]usize, @splat(try cli.number(usize, words[3])));
+    const zoom = try cli.number(usize, words[4]);
+    const frames = words[5..];
     const strip: png.Rgba = .{
         .w = @intCast(size[0] * frames.len),
         .h = @intCast(size[1]),
@@ -288,68 +299,68 @@ pub fn shots_command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void 
     for (0..big.h) |y| for (0..big.w) |x| {
         big.at(x, y).* = strip.at(x / zoom, y / zoom).*;
     };
-    try image_file.write_png(io, arena, a[0], big);
-    try out.print("wrote {s} {d}x{d}\n", .{ a[0], big.w, big.h });
+    try image_file.write_png(io, arena, words[0], big);
+    try out.print("wrote {s} {d}x{d}\n", .{ words[0], big.w, big.h });
     return;
 }
 
-pub fn raster_command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void {
-    const arena = c.arena;
-    const io = c.io;
+pub fn raster_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
+    const io = ctx.io;
     const cwd = std.Io.Dir.cwd();
-    if (a.len < 2) return args.usage(out);
-    const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
-    const r = try raster_shot(c, text, a[1], a[2..]);
-    for (r.shot.marks, 0..) |ms, f| for (ms) |m| {
+    if (words.len < 2) return error.Usage;
+    const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
+    const result = try raster_shot(ctx, text, words[1], words[2..]);
+    for (result.shot.marks, 0..) |frame_marks, frame| for (frame_marks) |mark| {
         try out.print("# mark {s} {d} {d:.1} {d:.1} {d:.0}\n", .{
-            m.key, f, m.x + overlay_x, m.y + overlay_y, m.ang,
+            mark.key, frame, mark.x + overlay_x, mark.y + overlay_y, mark.ang,
         });
     };
     try print_legend(out);
-    try Grid.print(out, r.grid);
+    try Grid.print(out, result.grid);
 }
 
-pub fn rasterize_command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void {
-    const arena = c.arena;
-    const io = c.io;
+pub fn rasterize_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
+    const io = ctx.io;
     const cwd = std.Io.Dir.cwd();
-    if (a.len != 2) return args.usage(out);
-    const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
-    const spec = try cwd.readFileAlloc(io, a[1], arena, .unlimited);
+    if (words.len != 2) return error.Usage;
+    const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
+    const spec = try cwd.readFileAlloc(io, words[1], arena, .unlimited);
     var lines = std.mem.tokenizeScalar(u8, spec, '\n');
     var n: usize = 0;
     var maps: ?[2]png.Rgba = null;
     while (lines.next()) |line| {
         const t = std.mem.trim(u8, line, " \r");
         if (t.len == 0 or t[0] == '#') continue;
-        var words: std.ArrayList([]const u8) = .empty;
+        var fields_list: std.ArrayList([]const u8) = .empty;
         var it = std.mem.tokenizeScalar(u8, t, ' ');
-        while (it.next()) |word| try words.append(arena, word);
-        const w = words.items;
-        if (w.len < 3) return error.BadSpecLine;
-        var opts = w[3..];
+        while (it.next()) |word| try fields_list.append(arena, word);
+        const fields = fields_list.items;
+        if (fields.len < 3) return error.BadSpecLine;
+        var opts = fields[3..];
         var shift: [2]usize = .{ 0, 0 };
         if (opts.len >= 3 and std.mem.eql(u8, opts[0], "shift")) {
             shift = .{ try cli.number(usize, opts[1]), try cli.number(usize, opts[2]) };
             opts = opts[3..];
         }
-        const r = try raster_shot(c, text, w[0], opts);
-        const x = try cli.number(usize, w[1]) * tile_px + shift[0];
-        const y = try cli.number(usize, w[2]) * tile_px + shift[1];
-        try write(try c.sheet(), x, y, r.grid);
-        if (r.relief) |rel| {
+        const result = try raster_shot(ctx, text, fields[0], opts);
+        const x = try cli.number(usize, fields[1]) * tile_px + shift[0];
+        const y = try cli.number(usize, fields[2]) * tile_px + shift[1];
+        try write(try ctx.sheet(), x, y, result.grid);
+        if (result.relief) |relief| {
             if (maps == null) {
                 const elevation = try image_file.read_png(io, arena, elevation_path);
                 const normals = try image_file.read_png(io, arena, normals_path);
                 maps = .{ elevation, normals };
             }
-            try write_relief(maps.?, x, y, r.grid.w, rel);
+            try write_relief(maps.?, x, y, result.grid.w, relief);
         }
         n += 1;
     }
     if (maps) |m| for ([_][]const u8{ elevation_path, normals_path }, m) |path, img| {
         try image_file.write_png(io, arena, path, img);
     };
-    try save(io, arena, try c.sheet());
+    try save(io, arena, try ctx.sheet());
     try out.print("rasterized {d} shots into the sheet\n", .{n});
 }

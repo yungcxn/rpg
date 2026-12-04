@@ -1,0 +1,149 @@
+const std = @import("std");
+const chunk = @import("../chunk.zig");
+const engine = @import("engine");
+
+const cell_file = @import("cell.zig");
+const strip_file = @import("strip.zig");
+
+const cell = cell_file.cell;
+const glowing = cell_file.glowing;
+const Dir = strip_file.Dir;
+const Strip = strip_file.Strip;
+const Strips = strip_file.Strips;
+const Cell = engine.Renderer.Cell;
+
+pub const princess = std.enums.EnumArray(Dir, u32).init(.{
+    .down = cell(0, 33),
+    .up = cell(1, 33),
+    .right = cell(2, 33),
+    .left = cell(3, 33),
+});
+
+pub const dummy = struct {
+    pub const stand = cell(0, 42);
+    pub const lean = cell(1, 42);
+    pub const lean_back = cell(2, 42);
+    pub const straw = cell(3, 42);
+};
+pub const robot = struct {
+    pub const walk = [4]u32{ at(36, 29), at(39, 29), at(42, 29), at(45, 29) };
+    pub const w = 3;
+    pub const alert = at(77, 1);
+    pub const windup = [2]u32{ at(80, 1), at(83, 1) };
+    pub const lunge = at(86, 1);
+    pub const recover = at(89, 1);
+    pub const stagger = at(92, 1);
+    pub const wreck = at(95, 1);
+
+    fn at(tx: u8, ty: u8) u32 {
+        return glowing(cell(tx, ty));
+    }
+};
+pub const crab = struct {
+    pub const w = 4;
+    pub const feet_up = 7;
+    pub const walk = strips(.{ .{ 48, 86 }, .{ 64, 86 }, .{ 80, 86 } }, 4);
+    pub const idle = strips(.{ .{ 96, 86 }, .{ 96, 88 }, .{ 88, 92 } }, 2);
+    pub const jab = strips(.{ .{ 48, 88 }, .{ 64, 88 }, .{ 80, 88 } }, 4);
+    pub const clamp = strips(.{ .{ 48, 90 }, .{ 64, 90 }, .{ 48, 92 } }, 4);
+    pub const hurt = strips(.{ .{ 80, 90 }, .{ 92, 90 }, .{ 64, 92 } }, 3);
+    pub const spin = one(48, 33, 4);
+    pub const back = one(96, 92, 2);
+    pub const death = one(76, 92, 3);
+    pub const Jab = enum(u8) { wind, shiver, snap, recover };
+    pub const Clamp = enum(u8) { wind, snap, gap, recover };
+    pub const Hurt = enum(u8) { hit, dazed };
+
+    fn one(tx: u8, ty: u8, frames: u8) Strip {
+        return .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .glow = true };
+    }
+
+    fn strips(at: [3][2]u8, frames: u8) Strips {
+        var out: Strips = undefined;
+        for (std.enums.values(Dir)) |d| {
+            const a = at[@min(@backingInt(d), 2)];
+            var s = one(a[0], a[1], frames);
+            s.flip = d == .left;
+            out.set(d, s);
+        }
+        return out;
+    }
+};
+pub const collie = struct {
+    pub const w = crab.w;
+    pub const feet_up = 7;
+    pub const trot = strips(.{ .{ 8, 22 }, .{ 68, 22 }, .{ 32, 24 } }, 4);
+    pub const crouch = strips(.{ .{ 24, 22 }, .{ 96, 22 }, .{ 48, 24 } }, 2);
+    pub const nip = strips(.{ .{ 32, 22 }, .{ 8, 24 }, .{ 56, 24 } }, 2);
+    pub const drive = strips(.{ .{ 40, 22 }, .{ 84, 22 }, .{ 64, 24 } }, 3);
+    pub const hurt = strips(.{ .{ 52, 22 }, .{ 16, 24 }, .{ 76, 24 } }, 2);
+    pub const whistle = strips(.{ .{ 60, 22 }, .{ 24, 24 }, .{ 84, 24 } }, 2);
+    pub const death = crab.one(92, 24, 3);
+    pub const Nip = enum(u8) { dart, recover };
+    pub const Drive = enum(u8) { wind, gallop };
+    pub const Hurt = enum(u8) { hit, dazed };
+    pub const Whistle = enum(u8) { lit, dark };
+    const strips = crab.strips;
+};
+
+pub const banger = struct {
+    pub const w = crab.w;
+    pub const feet_up = 4;
+    pub const walk = crab.strips(.{ .{ 0, 74 }, .{ 16, 74 }, .{ 32, 74 } }, 4);
+    pub const hiss = crab.strips(.{ .{ 48, 74 }, .{ 56, 74 }, .{ 64, 74 } }, 2);
+    pub const bang = crab.strips(.{ .{ 48, 29 }, .{ 56, 29 }, .{ 64, 29 } }, 2);
+    pub const shove = crab.strips(.{ .{ 72, 29 }, .{ 80, 29 }, .{ 88, 29 } }, 2);
+    pub const hurt = crab.strips(.{ .{ 72, 74 }, .{ 96, 29 }, .{ 100, 29 } }, 1);
+    pub const turn_down_right = crab.one(5, 33, 3);
+    pub const turn_right_up = crab.one(17, 33, 3);
+    pub const topple = crab.one(29, 33, 2);
+    pub const death = crab.one(37, 33, 3);
+    pub const Hiss = enum(u8) { braced, snow };
+    pub const Bang = enum(u8) { bang, vent };
+    pub const Shove = enum(u8) { cock, kick };
+};
+pub const tripod = struct {
+    pub const w = 3;
+    pub const feet_up = 4;
+    pub const walk = one(60, 3, 3);
+    pub const plant = one(82, 3, 1);
+    pub const kick = Strips.init(.{
+        .down = one(85, 3, 2),
+        .up = one(91, 3, 2),
+        .right = one(97, 3, 2),
+        .left = one(66, 7, 2),
+    });
+    pub const topple = one(73, 6, 2);
+    pub const death = one(79, 6, 3);
+    pub const fold = one(97, 6, 1);
+    pub const head = strips(.{ .{ 88, 6 }, .{ 48, 7 }, .{ 57, 7 } }, 3);
+    pub const Kick = enum(u8) { lift, stab };
+    pub const Head = enum(u8) { idle, droop, hurt };
+
+    fn one(tx: u8, ty: u8, frames: u8) Strip {
+        return .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .h = 3 };
+    }
+
+    fn strips(at: [3][2]u8, frames: u8) Strips {
+        var out: Strips = undefined;
+        for (std.enums.values(Dir)) |d| {
+            const a = at[@min(@backingInt(d), 2)];
+            var s = one(a[0], a[1], frames);
+            s.flip = d == .left;
+            out.set(d, s);
+        }
+        return out;
+    }
+
+    pub fn chunk_cell(c: usize, r: u32, steep: bool, flip: bool) u32 {
+        const at = cell(@intCast(chunk.tx + r), @intCast(chunk.ty + 2 * c + @intFromBool(steep)));
+        var out: Cell = @bitCast(glowing(at));
+        out.flip = flip;
+        return @bitCast(out);
+    }
+};
+pub const oil = cell(14, 42);
+pub const scrap = cell(15, 42);
+pub const bolt = [2]u32{ glowing(cell(16, 42)), glowing(cell(17, 42)) };
+pub const nova = [3]u32{ glowing(cell(11, 45)), glowing(cell(14, 45)), glowing(cell(17, 45)) };
+pub const howl = [3]u32{ cell(11, 55), cell(14, 55), cell(17, 55) };

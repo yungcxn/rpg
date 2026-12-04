@@ -11,59 +11,62 @@ const radius = 2;
 
 const fix_passes = 3;
 
+const group_words = 4;
+
 fn weight(dx: isize, dy: isize) u32 {
     return if (@max(@abs(dx), @abs(dy)) == 1) 2 else 1;
 }
 
 const Candidate = struct { src: usize, x: usize, y: usize };
 
-pub fn synth(gpa: std.mem.Allocator, dst: Grid, srcs: []const Grid, seed: u64) !void {
-    var cands: std.ArrayList(Candidate) = .empty;
-    defer cands.deinit(gpa);
-    for (srcs, 0..) |s, si| {
-        if (s.w <= 2 * radius or s.h <= 2 * radius) continue;
-        for (radius..s.h - radius) |y| for (radius..s.w - radius) |x| {
-            if (s.at(x, y) != 0) try cands.append(gpa, .{ .src = si, .x = x, .y = y });
+pub fn synth(gpa: std.mem.Allocator, target: Grid, sources: []const Grid, seed: u64) !void {
+    var candidates: std.ArrayList(Candidate) = .empty;
+    defer candidates.deinit(gpa);
+    for (sources, 0..) |source, source_index| {
+        if (source.w <= 2 * radius or source.h <= 2 * radius) continue;
+        for (radius..source.h - radius) |y| for (radius..source.w - radius) |x| {
+            if (source.at(x, y) == 0) continue;
+            try candidates.append(gpa, .{ .src = source_index, .x = x, .y = y });
         };
     }
-    if (cands.items.len == 0) return error.NoSourcePixels;
+    if (candidates.items.len == 0) return error.NoSourcePixels;
 
-    const fill = try gpa.alloc(bool, dst.px.len);
+    const fill = try gpa.alloc(bool, target.px.len);
     defer gpa.free(fill);
-    const known = try gpa.alloc(bool, dst.px.len);
+    const known = try gpa.alloc(bool, target.px.len);
     defer gpa.free(known);
-    for (dst.px, fill, known) |p, *f, *k| {
-        f.* = p == Grid.hole;
-        k.* = p != Grid.hole;
+    for (target.px, fill, known) |color, *is_fill, *is_known| {
+        is_fill.* = color == Grid.hole;
+        is_known.* = color != Grid.hole;
     }
     var prng: std.Random.DefaultPrng = .init(seed);
-    const rand = prng.random();
+    const random = prng.random();
 
     for (0..1 + fix_passes) |pass| {
-        for (0..dst.h) |y| for (0..dst.w) |x| {
-            const i = y * dst.w + x;
+        for (0..target.h) |y| for (0..target.w) |x| {
+            const i = y * target.w + x;
             if (!fill[i]) continue;
-            dst.px[i] = best_match(dst, known, x, y, srcs, cands.items, rand);
+            target.px[i] = best_match(target, known, x, y, sources, candidates.items, random);
             if (pass == 0) known[i] = true;
         };
     }
 }
 
 fn best_match(
-    dst: Grid,
+    target: Grid,
     known: []const bool,
     x: usize,
     y: usize,
-    srcs: []const Grid,
-    cands: []const Candidate,
-    rand: std.Random,
+    sources: []const Grid,
+    candidates: []const Candidate,
+    random: std.Random,
 ) u8 {
     var best: u32 = std.math.maxInt(u32);
     var ties: u32 = 0;
     var pick: u8 = 0;
-    for (cands) |c| {
-        const s = srcs[c.src];
-        var d: u32 = 0;
+    for (candidates) |candidate| {
+        const source = sources[candidate.src];
+        var mismatch: u32 = 0;
         var dy: isize = -radius;
         while (dy <= radius) : (dy += 1) {
             var dx: isize = -radius;
@@ -71,21 +74,21 @@ fn best_match(
                 if (dx == 0 and dy == 0) continue;
                 const tx: isize = @as(isize, @intCast(x)) + dx;
                 const ty: isize = @as(isize, @intCast(y)) + dy;
-                const kx: usize = @intCast(@mod(tx, @as(isize, @intCast(dst.w))));
-                const ky: usize = @intCast(@mod(ty, @as(isize, @intCast(dst.h))));
-                if (!known[ky * dst.w + kx]) continue;
-                const sx: usize = @intCast(@as(isize, @intCast(c.x)) + dx);
-                const sy: usize = @intCast(@as(isize, @intCast(c.y)) + dy);
-                if (dst.wrap(tx, ty) != s.at(sx, sy)) d += weight(dx, dy);
+                const kx: usize = @intCast(@mod(tx, @as(isize, @intCast(target.w))));
+                const ky: usize = @intCast(@mod(ty, @as(isize, @intCast(target.h))));
+                if (!known[ky * target.w + kx]) continue;
+                const sx: usize = @intCast(@as(isize, @intCast(candidate.x)) + dx);
+                const sy: usize = @intCast(@as(isize, @intCast(candidate.y)) + dy);
+                if (target.wrap(tx, ty) != source.at(sx, sy)) mismatch += weight(dx, dy);
             }
         }
-        if (d < best) {
-            best = d;
+        if (mismatch < best) {
+            best = mismatch;
             ties = 1;
-            pick = s.at(c.x, c.y);
-        } else if (d == best) {
+            pick = source.at(candidate.x, candidate.y);
+        } else if (mismatch == best) {
             ties += 1;
-            if (rand.uintLessThan(u32, ties) == 0) pick = s.at(c.x, c.y);
+            if (random.uintLessThan(u32, ties) == 0) pick = source.at(candidate.x, candidate.y);
         }
     }
     return pick;
@@ -99,11 +102,11 @@ test "synth continues a stripe pattern seamlessly and keeps fixed pixels" {
     var dst_px: [8 * 8]u8 = @splat(Grid.hole);
     dst_px[0] = 8;
     dst_px[1] = 8;
-    const dst: Grid = .{ .w = 8, .h = 8, .px = &dst_px };
-    try synth(gpa, dst, &.{src}, 7);
+    const target: Grid = .{ .w = 8, .h = 8, .px = &dst_px };
+    try synth(gpa, target, &.{src}, 7);
     for (0..8) |y| for (0..8) |x| {
         const want: u8 = if (x % 4 < 2) 8 else 6;
-        try std.testing.expectEqual(want, dst.at(x, y));
+        try std.testing.expectEqual(want, target.at(x, y));
     };
 }
 
@@ -122,15 +125,15 @@ test "synth fills only holes and is deterministic per seed" {
     try std.testing.expect(std.mem.indexOfScalar(u8, &a, Grid.hole) == null);
 }
 
-pub fn command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void {
-    const arena = c.arena;
-    if (a.len < 6 or (a.len - 2) % 4 != 0) return args.usage(out);
-    const g = try c.grid_file(a[0]);
-    var srcs: std.ArrayList(Grid) = .empty;
-    var k: usize = 2;
-    while (k < a.len) : (k += 4) {
-        try srcs.append(arena, try read(arena, try c.sheet(), try rect_arg(a[k..])));
+pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
+    if (words.len < 6 or (words.len - 2) % group_words != 0) return error.Usage;
+    const grid = try ctx.grid_file(words[0]);
+    var sources: std.ArrayList(Grid) = .empty;
+    var at: usize = 2;
+    while (at < words.len) : (at += group_words) {
+        try sources.append(arena, try read(arena, try ctx.sheet(), try rect_arg(words[at..])));
     }
-    try synth(arena, g, srcs.items, try cli.number(usize, a[1]));
-    try Grid.print(out, g);
+    try synth(arena, grid, sources.items, try cli.number(usize, words[1]));
+    try Grid.print(out, grid);
 }

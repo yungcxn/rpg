@@ -5,13 +5,13 @@ pub const overlay_y = 8;
 pub const overlay_feet = 40;
 pub const overlay_px = 48;
 
-pub fn turn(a: f32, b: f32) f32 {
-    return @mod(b - a + 540, 360) - 180;
+pub fn turn(from_deg: f32, to_deg: f32) f32 {
+    return @mod(to_deg - from_deg + 540, 360) - 180;
 }
 
 pub fn unit(deg: f32) [2]f32 {
-    const a = deg * std.math.pi / 180;
-    return .{ @cos(a), @sin(a) };
+    const rad = deg * std.math.pi / 180;
+    return .{ @cos(rad), @sin(rad) };
 }
 
 test "turn takes the short way" {

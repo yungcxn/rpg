@@ -18,21 +18,27 @@ const navy = 3;
 
 const ground_rows = 5;
 
-pub fn ground_shadows(gpa: std.mem.Allocator, g: Grid, cw: usize, ch: usize, mask: []bool) !usize {
+pub fn ground_shadows(
+    gpa: std.mem.Allocator,
+    grid: Grid,
+    cell_w: usize,
+    cell_h: usize,
+    mask: []bool,
+) !usize {
     @memset(mask, false);
-    const seen = try gpa.alloc(bool, g.px.len);
+    const seen = try gpa.alloc(bool, grid.px.len);
     defer gpa.free(seen);
     @memset(seen, false);
-    const pending = try gpa.alloc(usize, g.px.len);
+    const pending = try gpa.alloc(usize, grid.px.len);
     defer gpa.free(pending);
-    const area = try gpa.alloc(usize, g.px.len);
+    const area = try gpa.alloc(usize, grid.px.len);
     defer gpa.free(area);
     var n: usize = 0;
-    for (0..g.h) |y| for (0..g.w) |x| {
-        const start = y * g.w + x;
-        if (seen[start] or g.px[start] != navy) continue;
-        const x0 = x / cw * cw;
-        const y0 = y / ch * ch;
+    for (0..grid.h) |y| for (0..grid.w) |x| {
+        const start = y * grid.w + x;
+        if (seen[start] or grid.px[start] != navy) continue;
+        const x0 = x / cell_w * cell_w;
+        const y0 = y / cell_h * cell_h;
         var top: usize = 1;
         pending[0] = start;
         seen[start] = true;
@@ -44,49 +50,55 @@ pub fn ground_shadows(gpa: std.mem.Allocator, g: Grid, cw: usize, ch: usize, mas
             const i = pending[top];
             area[len] = i;
             len += 1;
-            const px = i % g.w;
-            const py = i / g.w;
-            lowest = @max(lowest, py - y0);
+            const col = i % grid.w;
+            const row = i / grid.w;
+            lowest = @max(lowest, row - y0);
             for (0..3) |dy| for (0..3) |dx| {
                 if (dx == 1 and dy == 1) continue;
-                if (px + dx < x0 + 1 or py + dy < y0 + 1) continue;
-                if (px + dx > x0 + cw or py + dy > y0 + ch) continue;
-                const q = (py + dy - 1) * g.w + px + dx - 1;
-                if (g.px[q] == 0 and (dx == 1 or dy == 1)) touches_clear = true;
-                if (g.px[q] == navy and !seen[q]) {
-                    seen[q] = true;
-                    pending[top] = q;
+                if (col + dx < x0 + 1 or row + dy < y0 + 1) continue;
+                if (col + dx > x0 + cell_w or row + dy > y0 + cell_h) continue;
+                const neighbor = (row + dy - 1) * grid.w + col + dx - 1;
+                if (grid.px[neighbor] == 0 and (dx == 1 or dy == 1)) touches_clear = true;
+                if (grid.px[neighbor] == navy and !seen[neighbor]) {
+                    seen[neighbor] = true;
+                    pending[top] = neighbor;
                     top += 1;
                 }
             };
         }
-        if (!touches_clear or lowest + ground_rows < ch) continue;
+        if (!touches_clear or lowest + ground_rows < cell_h) continue;
         for (area[0..len]) |i| mask[i] = true;
         n += len;
     };
     return n;
 }
 
-fn lint(gpa: std.mem.Allocator, out: *std.Io.Writer, g: Grid, cw: usize, ch: usize) !void {
+fn lint(
+    gpa: std.mem.Allocator,
+    out: *std.Io.Writer,
+    grid: Grid,
+    cell_w: usize,
+    cell_h: usize,
+) !void {
     var listed: [max_orphans_listed]usize = undefined;
-    const n = Grid.orphans(g, &listed);
+    const n = Grid.orphans(grid, &listed);
     try out.print("orphans {d}", .{n});
-    for (listed[0..@min(n, listed.len)]) |i| try out.print(" {d},{d}", .{ i % g.w, i / g.w });
+    for (listed[0..@min(n, listed.len)]) |i| try out.print(" {d},{d}", .{ i % grid.w, i / grid.w });
     try out.writeAll("\ncolors");
     var count: [Grid.glyphs.len]usize = @splat(0);
-    for (g.px) |p| count[p] += 1;
-    for (count, 0..) |c, i| if (c > 0) try out.print(" {c}={d}", .{ Grid.glyphs[i], c });
-    const mask = try gpa.alloc(bool, g.px.len);
+    for (grid.px) |p| count[p] += 1;
+    for (count, 0..) |used, i| if (used > 0) try out.print(" {c}={d}", .{ Grid.glyphs[i], used });
+    const mask = try gpa.alloc(bool, grid.px.len);
     defer gpa.free(mask);
-    const fits = g.w % cw == 0 and g.h % ch == 0;
-    const shadows = if (fits) try ground_shadows(gpa, g, cw, ch, mask) else 0;
+    const fits = grid.w % cell_w == 0 and grid.h % cell_h == 0;
+    const shadows = if (fits) try ground_shadows(gpa, grid, cell_w, cell_h, mask) else 0;
     try out.print("\nground shadow px {d}\n", .{shadows});
 }
 
 test "ground shadows: navy touching clear at the bottom goes, enclosed navy stays" {
     const gpa = std.testing.allocator;
     var line: usize = 0;
-    const g = try Grid.parse(gpa,
+    const grid = try Grid.parse(gpa,
         \\..kk..
         \\.kuuk.
         \\.kunk.
@@ -96,76 +108,81 @@ test "ground shadows: navy touching clear at the bottom goes, enclosed navy stay
         \\nkkkkn
         \\.nnnn.
     , &line);
-    defer gpa.free(g.px);
+    defer gpa.free(grid.px);
     var mask: [6 * 8]bool = undefined;
-    try std.testing.expectEqual(@as(usize, 6), try ground_shadows(gpa, g, 6, 8, &mask));
+    try std.testing.expectEqual(@as(usize, 6), try ground_shadows(gpa, grid, 6, 8, &mask));
     try std.testing.expect(!mask[2 * 6 + 3]);
     try std.testing.expect(mask[7 * 6 + 1] and mask[6 * 6]);
 }
 
 const sprite_regions = [_][6]usize{
-    .{ 0, 33, 4, 2, 1, 2 }, // princess
-    .{ 0, 35, 5, 2, 1, 2 }, // player idle
-    .{ 0, 37, 24, 2, 1, 2 }, // player walk
-    .{ 0, 39, 36, 2, 1, 2 }, // player rolls
-    .{ 0, 11, 3, 2, 1, 2 }, // sunflower
-    .{ 4, 11, 4, 4, 2, 4 }, // tree, forest
-    .{ 0, 46, 5, 1, 1, 1 }, // grass tufts, sprout, flowers
-    .{ 0, 47, 3, 1, 1, 1 }, // lantern, apple, lantern in hand
-    .{ 4, 47, 1, 1, 1, 1 }, // soda
-    .{ 0, 50, 8, 1, 1, 1 }, // sign, chests, thorns, mushrooms, firefly, cable
-    .{ 0, 51, 1, 3, 1, 3 }, // streetlamp
-    .{ 1, 51, 1, 2, 1, 2 }, // vending machine
-    .{ 2, 51, 1, 4, 1, 4 }, // power pole
-    .{ 3, 51, 3, 2, 3, 2 }, // car
-    .{ 0, 55, 3, 1, 1, 1 }, // pot, rock, bush
-    .{ 7, 55, 3, 1, 1, 1 }, // fence: left end, middle, right end
-    .{ 4, 57, 2, 2, 2, 2 }, // well
-    .{ 6, 57, 2, 2, 2, 2 }, // dish
-    .{ 0, 59, 5, 4, 5, 4 }, // house
-    .{ 24, 63, 16, 2, 1, 2 }, // player swing
-    .{ 0, 63, 8, 2, 1, 2 }, // player hurt, hurt flash
-    .{ 0, 41, 11, 1, 1, 1 }, // rogue robot
-    .{ 0, 42, 3, 2, 1, 2 }, // training dummy
+    .{ 0, 33, 4, 2, 1, 2 },
+    .{ 0, 35, 5, 2, 1, 2 },
+    .{ 0, 37, 24, 2, 1, 2 },
+    .{ 0, 39, 36, 2, 1, 2 },
+    .{ 0, 11, 3, 2, 1, 2 },
+    .{ 4, 11, 4, 4, 2, 4 },
+    .{ 0, 46, 5, 1, 1, 1 },
+    .{ 0, 47, 3, 1, 1, 1 },
+    .{ 4, 47, 1, 1, 1, 1 },
+    .{ 0, 50, 8, 1, 1, 1 },
+    .{ 0, 51, 1, 3, 1, 3 },
+    .{ 1, 51, 1, 2, 1, 2 },
+    .{ 2, 51, 1, 4, 1, 4 },
+    .{ 3, 51, 3, 2, 3, 2 },
+    .{ 0, 55, 3, 1, 1, 1 },
+    .{ 7, 55, 3, 1, 1, 1 },
+    .{ 4, 57, 2, 2, 2, 2 },
+    .{ 6, 57, 2, 2, 2, 2 },
+    .{ 0, 59, 5, 4, 5, 4 },
+    .{ 24, 63, 16, 2, 1, 2 },
+    .{ 0, 63, 8, 2, 1, 2 },
+    .{ 0, 41, 11, 1, 1, 1 },
+    .{ 0, 42, 3, 2, 1, 2 },
 };
 
 test "sprites carry no baked ground shadows" {
     const gpa = std.testing.allocator;
     const img = try png.decode(gpa, @embedFile("sheet_png"));
     defer gpa.free(img.px);
-    for (sprite_regions) |r| {
-        const g = try read(gpa, img, tiles(r[0], r[1], r[2], r[3]));
-        defer gpa.free(g.px);
-        const mask = try gpa.alloc(bool, g.px.len);
+    for (sprite_regions) |region| {
+        const grid = try read(gpa, img, tiles(region[0], region[1], region[2], region[3]));
+        defer gpa.free(grid.px);
+        const mask = try gpa.alloc(bool, grid.px.len);
         defer gpa.free(mask);
-        const n = try ground_shadows(gpa, g, r[4] * tile_px, r[5] * tile_px, mask);
-        if (n != 0) std.debug.print("baked shadow at tiles {d},{d}: {d} px\n", .{ r[0], r[1], n });
+        const n = try ground_shadows(gpa, grid, region[4] * tile_px, region[5] * tile_px, mask);
+        if (n != 0) {
+            std.debug.print("baked shadow at tiles {d},{d}: {d} px\n", .{
+                region[0], region[1], n,
+            });
+        }
         try std.testing.expectEqual(@as(usize, 0), n);
     }
 }
 
-pub fn lint_command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void {
-    const arena = c.arena;
+pub fn lint_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
     var rest: []const []const u8 = &.{};
-    const g = try c.area(a, &rest);
-    const cw = if (rest.len > 0) try cli.number(usize, rest[0]) * tile_px else tile_px;
-    const ch = if (rest.len > 1) try cli.number(usize, rest[1]) * tile_px else 2 * tile_px;
-    try lint(arena, out, g, cw, ch);
+    const grid = try ctx.area(words, &rest);
+    const cell_w = if (rest.len > 0) try cli.number(usize, rest[0]) * tile_px else tile_px;
+    const cell_h = if (rest.len > 1) try cli.number(usize, rest[1]) * tile_px else 2 * tile_px;
+    try lint(arena, out, grid, cell_w, cell_h);
 }
 
-pub fn unshadow_command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void {
-    const arena = c.arena;
-    const io = c.io;
-    if (a.len != 6) return args.usage(out);
-    const r = try rect_arg(a);
-    const g = try read(arena, try c.sheet(), r);
-    const mask = try arena.alloc(bool, g.px.len);
-    const cw = try cli.number(usize, a[4]) * tile_px;
-    const n = try ground_shadows(arena, g, cw, try cli.number(usize, a[5]) * tile_px, mask);
-    for (g.px, mask) |*p, m| if (m) {
-        p.* = 0;
+pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
+    const io = ctx.io;
+    if (words.len != 6) return error.Usage;
+    const rect = try rect_arg(words);
+    const grid = try read(arena, try ctx.sheet(), rect);
+    const mask = try arena.alloc(bool, grid.px.len);
+    const cell_w = try cli.number(usize, words[4]) * tile_px;
+    const cell_h = try cli.number(usize, words[5]) * tile_px;
+    const n = try ground_shadows(arena, grid, cell_w, cell_h, mask);
+    for (grid.px, mask) |*pixel, masked| if (masked) {
+        pixel.* = 0;
     };
-    try write(try c.sheet(), r.x, r.y, g);
-    try save(io, arena, try c.sheet());
+    try write(try ctx.sheet(), rect.x, rect.y, grid);
+    try save(io, arena, try ctx.sheet());
     try out.print("cleared {d} ground shadow px\n", .{n});
 }

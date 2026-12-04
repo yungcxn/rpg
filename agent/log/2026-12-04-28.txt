@@ -1,0 +1,8 @@
+done: review.js: a step shows all its panes (two left | right, more lettered a b c, in
+  sync), the flip cycles them in one spot, sound panes the same (checked on a 3 pane test
+  page); playbook and skill updated. The user's forms kits verdicts and form levels in
+  kb/design.txt (cyborg weapons cycled and charged through 5 levels, saber 3 levels, mist
+  step with red, latch and heal hit, drain aura and latch on mana, werewolf scariness
+  levels, howl, claw armor degrade, bat swarm and blood shield, a tree branch per form).
+  Skill tree with the upgrade items in the start inventory (no debug mode) right after
+  the game lane. Kits page closed.

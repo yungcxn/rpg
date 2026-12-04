@@ -1,0 +1,107 @@
+// plates, bands, tabs and rules: the pieces windows are built from
+const art = @import("../art.zig");
+const tile_px = art.tile_px;
+const text = @import("../text.zig");
+const ui = @import("../ui.zig");
+const ink = @import("ink.zig");
+
+pub const inset = 9;
+const tab_pad = 5;
+const tab_dx = 6;
+const tab_overlap = 6;
+const tab_rise = art.plate.tab_h - tab_overlap;
+pub const rule_inset = 4;
+
+pub fn even(v: u32) u32 {
+    return (v + 1) & ~@as(u32, 1);
+}
+
+pub const Placed = struct { x: f32, y: f32, n: usize };
+
+pub fn window(out: []art.Sprite, w: ui.Window, full: ui.Size, view: [2]f32, mid: f32) Placed {
+    const size = w.shape(full).?;
+    const x0 = @floor((view[0] - @as(f32, @floatFromInt(full.w))) / 2);
+    const y0 = @floor(mid - @as(f32, @floatFromInt(full.h / 2)));
+    const x = @floor((view[0] - @as(f32, @floatFromInt(size.w))) / 2);
+    const y = @floor(mid - @as(f32, @floatFromInt(size.h / 2)));
+    const ly = if (size.h == 0) y - 1 else y;
+    return .{ .x = x0, .y = y0, .n = draw(out, x, ly, size, w.glint()) };
+}
+
+pub fn draw(out: []art.Sprite, x: f32, y: f32, size: ui.Size, glint: bool) usize {
+    const P = art.plate;
+    const w: f32 = @floatFromInt(size.w);
+    if (size.h == 0) return stretch(out, P.line, x, y, w, tile_px, tile_px);
+    const h: f32 = @floatFromInt(size.h);
+    var n: usize = 0;
+    const middle = size.h - P.min_h;
+    if (middle > 0) {
+        const k: usize = for (P.middle_px, 0..) |px, i| {
+            if (middle >= px) break i;
+        } else P.middle_px.len - 1;
+        const px: f32 = @floatFromInt(P.middle_px[k]);
+        const end = y + P.band + @as(f32, @floatFromInt(middle));
+        var my = y + P.band;
+        while (true) : (my += px) {
+            const row_y = @min(my, end - px);
+            n += band(out[n..], P.middle[k], x, row_y, w);
+            if (row_y + px >= end) break;
+        }
+    }
+
+    n += band(out[n..], if (glint) P.glint else P.top, x, y, w);
+    n += band(out[n..], P.bottom, x, y + h - tile_px + 2, w);
+    return n;
+}
+
+fn band(out: []art.Sprite, cells: [3]u32, x: f32, y: f32, w: f32) usize {
+    out[0] = art.hud(x, y, cells[0]);
+    var n: usize = 1;
+    const right = x + w - art.plate.right_in;
+    var fx = x + tile_px;
+    while (fx < right) : (fx += tile_px) {
+        out[n] = art.hud(@min(fx, right - tile_px), y, cells[1]);
+        n += 1;
+    }
+
+    out[n] = art.hud(right, y, cells[2]);
+    return n + 1;
+}
+
+fn stretch(out: []art.Sprite, cells: [3]u32, x: f32, y: f32, w: f32, end: f32, mid: f32) usize {
+    out[0] = art.hud(x, y, cells[0]);
+    var n: usize = 1;
+    const right = x + w - end;
+    var mx = x + end;
+    while (mx < right) : (mx += mid) {
+        out[n] = art.hud(@min(mx, right - mid), y, cells[1]);
+        n += 1;
+    }
+
+    out[n] = art.hud(right, y, cells[2]);
+    return n + 1;
+}
+
+pub fn strip(out: []art.Sprite, cells: [3]u32, x: f32, y: f32, w: u16) usize {
+    return stretch(out, cells, x, y, @floatFromInt(w), art.plate.end_px, art.plate.mid_px);
+}
+
+pub fn tab(out: []art.Sprite, x: f32, y: f32, label: []const u8, person: bool) usize {
+    const w = text.line_px(label) + 2 * tab_pad;
+    const cells = if (person) art.plate.tab_red else art.plate.tab;
+    var n = strip(out, cells, x + tab_dx, y - tab_rise, w);
+    const setting: ink.Ink = .{ .plain = if (person) .plain else .dark };
+    n += ink.text_at(out[n..], label, x + tab_dx + tab_pad, y - tab_rise + 2, setting);
+    return n;
+}
+
+pub fn rule(out: []art.Sprite, x: f32, y: f32, w: u32) usize {
+    var n: usize = 0;
+    var px: u32 = 0;
+    while (px < w) : (px += tile_px) {
+        out[n] = art.hud(x + @as(f32, @floatFromInt(@min(px, w - tile_px))), y, art.separator);
+        n += 1;
+    }
+
+    return n;
+}

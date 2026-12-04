@@ -2,27 +2,35 @@ open: the backlog, top first (playbooks/next.txt). One line each with pointers; 
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
 - next, top first:
-  1. style pass round 2 (kb/design.txt code, kb/style-audit.txt): lanes as chains of crew
-     jobs (agent/crew/style-<lane>-<n>, rules crew/_shared/lane.txt), worktrees
-     ~/Documents/rpg-lanes/<lane>. Merged: tools ORDER 1-7, player 1-5 (log 2026-12-04-24).
-     Running from ac1868a: style-tools-3 (7b-11), style-player-3 (6-9), style-scene-1
-     (1-9); then robots and world; game last. Each fully merged
-     section leaves kb/style-audit.txt
-  2. mix pass: ambience louder against the foreground (the user); measure the buses, a
+  1. style pass round 2 (kb/design.txt code, kb/style-audit.txt: game and robots left):
+     lanes as chains of crew jobs (agent/crew/style-<lane>-<n>, rules crew/_shared/
+     lane.txt), worktrees ~/Documents/rpg-lanes/<lane>. Merged: tools 1-11 (px, raster),
+     player 1-9, scene 1-9. Next after the user's save point: style-robots-1 (ORDER 1-11,
+     poise.zig, scene constant groups) and style-tools-4 (naming rest, kits_page.py to
+     zig); then the game lane last.
+  2. skill tree right after the game lane (kb/hands-tree.txt, kb/design.txt skill tree):
+     the menu, enhancers and heart and stamina pieces, a branch per form with the levels
+     decided (cyborg weapons and saber, vampire, werewolf); in development the start
+     inventory holds the upgrade items (no debug mode)
+  3. mix pass: ambience louder against the foreground (the user); measure the buses, a
      listen page before | after
-  3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
+  4. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
      (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
      user's freesound token for the first search; ~25 files (animals, steps, machinery,
      ambience); decoding ogg for measurement still open (no decoder in std)
-  4. mother 1 and 2 sheets into agent/reference (by hand: the site refuses scripts)
-  5. combat overhaul (kb/design.txt combat overhaul): a) done: Hedgecutter, Bridgebreaker,
+  5. mother 1 and 2 sheets into agent/reference (by hand: the site refuses scripts)
+  6. combat overhaul (kb/design.txt combat overhaul): a) done: Hedgecutter, Bridgebreaker,
      Wren, b) done: Shepherd's Reach, Shears, Boulderhead, Well Chain, c) the branch
      table and movement in code (after the game lane: Game, combat, Player), d) a lane per
      class (frames, smear, particles, sounds, the specialty)
-  6. forms (kb/design.txt forms): crew forms-kits builds the review page of the cyborg and
-     vampire kit options in motion (2026-12-04-forms-kits, in ask.txt); the user picks; the
-     shared bar; then cyborg, vampire, leopard lanes
-  7. the queue: death screen still air, wolf-change, wolf-art, hands and tree
+  7. forms (kb/design.txt forms, kits review, form levels): a) review grid (all options
+     of a slot on one page), b) cyborg movement page round 2 with more options, c) the
+     cyborg charge (5 levels for cannon and punch, mmx style charge anims) and saber (3
+     levels, own names, last green) concepts as pages, d) vampire: red mist, red eyes,
+     drain aura and latch on mana, bat swarm and blood shield 2 levels each, e) werewolf
+     3 scariness levels, howl range, claw armor degrade, f) a tree branch per form, g)
+     lanes: cyborg, vampire, leopard. Mega man zero sheets into agent/reference (by hand)
+  8. the queue: death screen still air, wolf-change, wolf-art, hands and tree
      (kb/hands-tree.txt)
 - generic features after the queue (kb/design.txt generic features): a string table for
   every visible text and name (english default; the sign texts are placeholders the user
@@ -56,10 +64,7 @@ noticed (fix or decide; one line each)
 - engine leftovers: R.Frame_pixels (main.zig) wants FramePixels; &base into Queue,
   SwapChain, Resources init; Audio chunk_frames beside Mixer.block_frames
 - the q playbook should grep kb/design.txt hard rules before offering options
-- crew forms-kits wrote agent/blender/kits_page.py in plain python (no bpy): against the
-  tool rule (python for blender only); port it to zig or into px compose
 - crew forms-kits had one Bash call denied (curl to the local review server, its guess)
-- at the style-tools-3 merge: main changed px.zig and px/args.zig (usage moved to args)
 - debt got "slow zig build test 600.1s" (2026-12-04) that no run of mine took: likely a
   flock wait timed as the build; the post hook should skip calls that waited on the lock
 

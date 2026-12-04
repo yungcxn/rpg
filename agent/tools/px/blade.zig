@@ -21,7 +21,7 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
     var h: usize = 0;
     var frames: std.ArrayList([]u8) = .empty;
     var bands: [blade_bands.len]u8 = undefined;
-    for (blade_bands, &bands) |ch, *b| b.* = Grid.glyph_index(ch).?;
+    for (blade_bands, &bands) |glyph, *band| band.* = Grid.glyph_index(glyph).?;
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |raw| {
         const line = std.mem.trim(u8, raw, " \r\t");
@@ -34,76 +34,80 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
             continue;
         }
         if (!std.mem.eql(u8, op, "frame") or w == 0) return error.Usage;
-        const f = try gpa.alloc(u8, w * h);
-        @memset(f, 0);
-        var b: draw.Blade = .{ .hand = .{ 0, 0 }, .deg = 0 };
+        const frame_px = try gpa.alloc(u8, w * h);
+        @memset(frame_px, 0);
+        var sword: draw.Blade = .{ .hand = .{ 0, 0 }, .deg = 0 };
         var held = false;
         var behind: ?f64 = null;
-        const g: Grid = .{ .w = w, .h = h, .px = f };
+        const grid: Grid = .{ .w = w, .h = h, .px = frame_px };
         while (it.next()) |key| {
             if (std.mem.eql(u8, key, "hand")) {
                 const hx = try cli.float(f64, it.next() orelse return error.Usage);
-                b.hand = .{ hx, try cli.float(f64, it.next() orelse return error.Usage) };
+                sword.hand = .{ hx, try cli.float(f64, it.next() orelse return error.Usage) };
                 held = true;
             } else if (std.mem.eql(u8, key, "rake")) {
-                var v: [8]f64 = undefined;
-                for (&v) |*x| x.* = try cli.float(f64, it.next() orelse return error.Usage);
+                var params: [8]f64 = undefined;
+                for (&params) |*value| {
+                    value.* = try cli.float(f64, it.next() orelse return error.Usage);
+                }
                 const names = it.next() orelse return error.Usage;
                 const colors = try gpa.alloc(u8, names.len);
-                for (names, colors) |ch, *c| c.* = Grid.glyph_index(ch) orelse return error.Usage;
+                for (names, colors) |glyph, *color| {
+                    color.* = Grid.glyph_index(glyph) orelse return error.Usage;
+                }
                 const erode = std.fmt.parseFloat(f64, it.peek() orelse "") catch null;
                 if (erode != null) _ = it.next();
-                draw.rake(g, .{
+                draw.rake(grid, .{
                     .erode = erode orelse 0,
-                    .cx = v[0],
-                    .cy = v[1],
-                    .radius = v[2],
-                    .from = v[3],
-                    .to = v[4],
-                    .thick = v[5],
-                    .gap = v[6],
-                    .stagger = v[7],
+                    .cx = params[0],
+                    .cy = params[1],
+                    .radius = params[2],
+                    .from = params[3],
+                    .to = params[4],
+                    .thick = params[5],
+                    .gap = params[6],
+                    .stagger = params[7],
                     .bands = colors,
                 });
             } else if (std.mem.eql(u8, key, "glint")) {
                 const gx = try cli.float(f64, it.next() orelse return error.Usage);
-                draw.glint(g, .{ gx, try cli.float(f64, it.next() orelse return error.Usage) });
+                draw.glint(grid, .{ gx, try cli.float(f64, it.next() orelse return error.Usage) });
             } else if (std.mem.eql(u8, key, "ang")) {
-                b.deg = try cli.float(f64, it.next() orelse return error.Usage);
+                sword.deg = try cli.float(f64, it.next() orelse return error.Usage);
             } else if (std.mem.eql(u8, key, "style")) {
                 const name = it.next() orelse return error.Usage;
-                b.style = std.meta.stringToEnum(draw.Style, name) orelse return error.Usage;
+                sword.style = std.meta.stringToEnum(draw.Style, name) orelse return error.Usage;
             } else if (std.mem.eql(u8, key, "len")) {
-                b.len = try cli.number(usize, it.next() orelse return error.Usage);
+                sword.len = try cli.number(usize, it.next() orelse return error.Usage);
             } else if (std.mem.eql(u8, key, "streak")) {
                 behind = try cli.float(f64, it.next() orelse return error.Usage);
             } else if (std.mem.eql(u8, key, "smear")) {
-                var v: [6]f32 = undefined;
-                for (&v) |*x| {
-                    x.* = @floatCast(try cli.float(f64, it.next() orelse return error.Usage));
+                var params: [6]f32 = undefined;
+                for (&params) |*value| {
+                    value.* = @floatCast(try cli.float(f64, it.next() orelse return error.Usage));
                 }
-                const sm = try draw.smear(gpa, .{
+                const smear_grid = try draw.smear(gpa, .{
                     .w = w,
                     .h = h,
-                    .cx = v[0],
-                    .cy = v[1],
-                    .radius = v[2],
-                    .from = v[3],
-                    .to = v[4],
-                    .thick = v[5],
+                    .cx = params[0],
+                    .cy = params[1],
+                    .radius = params[2],
+                    .from = params[3],
+                    .to = params[4],
+                    .thick = params[5],
                     .tail = blade_smear_tail,
                     .bands = &bands,
                 });
-                for (f, sm.px) |*d, sp| if (sp != 0) {
-                    d.* = sp;
+                for (frame_px, smear_grid.px) |*dest, smear_px| if (smear_px != 0) {
+                    dest.* = smear_px;
                 };
             } else return error.Usage;
         }
         if (held) {
-            draw.blade(g, b);
-            if (behind) |px_back| draw.streak(g, b, px_back);
+            draw.blade(grid, sword);
+            if (behind) |px_back| draw.streak(grid, sword, px_back);
         }
-        try frames.append(gpa, f);
+        try frames.append(gpa, frame_px);
     }
     const n = frames.items.len;
     if (n == 0) return error.Usage;
@@ -122,59 +126,73 @@ const min_smear_deg = 40;
 
 const min_stab_px = 3;
 
+const great_len = 14;
+
+const great_smear_radius = 18;
+
+const sword_smear_radius = 14;
+
+const great_thick = 6;
+
+const sword_thick = 5;
+
+const phase_contact = 1;
+
+const phase_follow = 2;
+
 const max_stab_px = 12;
 
 const default_len = (draw.Blade{ .hand = .{ 0, 0 }, .deg = 0 }).len;
 
-fn overflow(hand: [2]f32, u: [2]f32, reach: f32) f32 {
+fn overflow(hand: [2]f32, dir: [2]f32, reach: f32) f32 {
     const last = @as(f32, overlay_px) - 0.5;
     var over: f32 = 0;
     for (0..2) |i| {
-        const end = hand[i] + u[i] * reach;
-        if (end > last) over = @max(over, (end - last) / u[i]);
-        if (end < -0.5) over = @max(over, (end + 0.5) / u[i]);
+        const end = hand[i] + dir[i] * reach;
+        if (end > last) over = @max(over, (end - last) / dir[i]);
+        if (end < -0.5) over = @max(over, (end + 0.5) / dir[i]);
     }
     return @ceil(over);
 }
 
-fn blade_spec(out: *std.Io.Writer, hands: [4]raster.Mark, w: BladeWeapon) !void {
-    const look: draw.Blade = switch (w) {
+fn blade_spec(out: *std.Io.Writer, hands: [4]raster.Mark, weapon: BladeWeapon) !void {
+    const look: draw.Blade = switch (weapon) {
         .sword => .{ .hand = .{ 0, 0 }, .deg = 0 },
-        .great => .{ .hand = .{ 0, 0 }, .deg = 0, .len = 14, .style = .great },
+        .great => .{ .hand = .{ 0, 0 }, .deg = 0, .len = great_len, .style = .great },
         .saber => .{ .hand = .{ 0, 0 }, .deg = 0, .style = .saber },
     };
-    const smear_r: u32 = if (w == .great) 18 else 14;
-    const thick: u32 = if (w == .great) 6 else 5;
+    const smear_radius: u32 = if (weapon == .great) great_smear_radius else sword_smear_radius;
+    const thick: u32 = if (weapon == .great) great_thick else sword_thick;
     const aim = unit(hands[1].ang);
     const drive = (hands[1].x - hands[0].x) * aim[0] + (hands[1].y - hands[0].y) * aim[1];
     const stab = @abs(turn(hands[0].ang, hands[1].ang)) < min_smear_deg and
         drive >= min_stab_px;
     const tip: f32 = @floatCast(draw.tip(look));
     const grip: f32 = @floatCast(draw.grip(look.style));
-    for (phase_body, 0..) |b, phase| {
-        const h = hands[b];
-        var ang = @round(h.ang);
-        if (phase == 2) ang = if (stab)
+    for (phase_body, 0..) |body_frame, phase| {
+        const hand_mark = hands[body_frame];
+        var ang = @round(hand_mark.ang);
+        if (phase == phase_follow) ang = if (stab)
             @round(hands[1].ang)
         else
-            @round(h.ang + turn(h.ang, hands[2].ang) / 2);
-        const u = unit(ang);
-        const hand = [2]f32{ @round(h.x + overlay_x), @round(h.y + overlay_y) };
-        const over = if (stab) overflow(hand, u, tip + 1) else 0;
+            @round(hand_mark.ang + turn(hand_mark.ang, hands[2].ang) / 2);
+        const dir = unit(ang);
+        const hand = [2]f32{ @round(hand_mark.x + overlay_x), @round(hand_mark.y + overlay_y) };
+        const over = if (stab) overflow(hand, dir, tip + 1) else 0;
         const slide = @min(over, grip - 1);
-        const x = @round(hand[0] - u[0] * slide);
-        const y = @round(hand[1] - u[1] * slide);
+        const x = @round(hand[0] - dir[0] * slide);
+        const y = @round(hand[1] - dir[1] * slide);
         const len = look.len - @as(usize, @intFromFloat(over - slide));
         try out.print("frame hand {d} {d} ang {d}", .{ x, y, ang });
         if (len != default_len) try out.print(" len {d}", .{len});
         if (look.style != .rusty) try out.print(" style {t}", .{look.style});
         const streak = @round(@min(drive, max_stab_px));
-        if (phase == 1 and stab) try out.print(" streak {d}", .{streak});
-        const swept = turn(hands[0].ang, h.ang);
-        if (phase == 1 and @abs(swept) >= min_smear_deg) {
+        if (phase == phase_contact and stab) try out.print(" streak {d}", .{streak});
+        const swept = turn(hands[0].ang, hand_mark.ang);
+        if (phase == phase_contact and @abs(swept) >= min_smear_deg) {
             const from = @round(hands[0].ang);
             try out.print(" smear {d} {d} {d} {d} {d} {d}", .{
-                x, y, smear_r, from, from + @round(swept), thick,
+                x, y, smear_radius, from, from + @round(swept), thick,
             });
         }
         try out.writeByte('\n');
@@ -231,32 +249,32 @@ test "blade spec: frames side by side, the smear under the blade, bad lines reje
     try std.testing.expectError(error.Usage, blades(arena, "size 8 8\nframe ang\n"));
 }
 
-pub fn blade_command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void {
-    const arena = c.arena;
-    const io = c.io;
+pub fn blade_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
+    const io = ctx.io;
     const cwd = std.Io.Dir.cwd();
-    if (a.len != 1) return args.usage(out);
-    const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
+    if (words.len != 1) return error.Usage;
+    const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
     try Grid.print(out, try blades(arena, text));
 }
 
-pub fn spec_command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void {
-    const arena = c.arena;
-    const io = c.io;
+pub fn spec_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
+    const io = ctx.io;
     const cwd = std.Io.Dir.cwd();
-    if (a.len != 3) return args.usage(out);
-    const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
-    const shot = try raster.parse(arena, text, a[1]);
-    const weapon = std.meta.stringToEnum(BladeWeapon, a[2]) orelse return args.usage(out);
+    if (words.len != 3) return error.Usage;
+    const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
+    const shot = try raster.parse(arena, text, words[1]);
+    const weapon = std.meta.stringToEnum(BladeWeapon, words[2]) orelse return error.Usage;
     var hands: [4]raster.Mark = undefined;
     if (shot.marks.len != hands.len) return error.NeedFourFrames;
-    for (shot.marks, &hands) |ms, *hd| {
-        for (ms) |m| if (std.mem.eql(u8, m.key, "hand")) {
-            hd.* = m;
+    for (shot.marks, &hands) |frame_marks, *slot| {
+        for (frame_marks) |mark| if (std.mem.eql(u8, mark.key, "hand")) {
+            slot.* = mark;
         };
     }
-    try out.print("# {s} from {s} hand marks (`px bladespec`)\nsize 48 48\n", .{
-        @tagName(weapon), a[1],
+    try out.print("# {s} from {s} hand marks (`px bladespec`)\nsize {d} {d}\n", .{
+        @tagName(weapon), words[1], overlay_px, overlay_px,
     });
     try blade_spec(out, hands, weapon);
 }

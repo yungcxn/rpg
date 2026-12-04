@@ -37,8 +37,8 @@ pub const Facing = enum { front, top, left, right, slope_left, slope_right, dome
 
 const light = [3]f32{ -0.55, -0.65, 0.53 };
 
-fn facing_normal(f: Facing) [3]f32 {
-    return switch (f) {
+fn facing_normal(facing: Facing) [3]f32 {
+    return switch (facing) {
         .front => .{ 0, 0.25, 1 },
         .top => .{ 0, -0.8, 0.6 },
         .left => .{ -0.85, 0, 0.5 },
@@ -49,16 +49,20 @@ fn facing_normal(f: Facing) [3]f32 {
     };
 }
 
+fn dot(a: [3]f32, b: [3]f32) f32 {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
 fn cell_hash(x: usize, y: usize, salt: u32) u32 {
     const ux: u32 = @intCast(x);
     const uy: u32 = @intCast(y);
-    var v = ux *% 0x8da6b343 ^ uy *% 0xd8163841 ^ salt *% 0xcb1ab31f;
-    v = (v ^ v >> 13) *% 0x5bd1e995;
-    return v ^ v >> 15;
+    var hash = ux *% 0x8da6b343 ^ uy *% 0xd8163841 ^ salt *% 0xcb1ab31f;
+    hash = (hash ^ hash >> 13) *% 0x5bd1e995;
+    return hash ^ hash >> 15;
 }
 
-fn pattern_offset(p: Pattern, lx: usize, ly: usize) i32 {
-    return switch (p) {
+fn pattern_offset(pattern: Pattern, lx: usize, ly: usize) i32 {
+    return switch (pattern) {
         .none => 0,
         .shingles => blk: {
             const row = ly % 4;
@@ -97,6 +101,10 @@ fn pattern_offset(p: Pattern, lx: usize, ly: usize) i32 {
     };
 }
 
+const max_poly_points = 16;
+
+const Ellipse = struct { cx: f32, cy: f32, rx: f32, ry: f32 };
+
 const Part = struct {
     material: Material,
     pattern: Pattern,
@@ -105,37 +113,31 @@ const Part = struct {
     y0: i32,
     x1: i32,
     y1: i32,
-    kind: enum { rect, poly, ellipse },
-    pts: [16][2]f32 = undefined,
-    n_pts: usize = 0,
+    shape: union(enum) { rect, ellipse: Ellipse, poly: []const [2]f32 },
 };
 
-fn inside(part: *const Part, px: f32, py: f32) bool {
-    switch (part.kind) {
+fn inside(part: *const Part, sample_x: f32, sample_y: f32) bool {
+    switch (part.shape) {
         .rect => {
             const x0: f32 = @floatFromInt(part.x0);
             const x1: f32 = @floatFromInt(part.x1);
             const y0: f32 = @floatFromInt(part.y0);
             const y1: f32 = @floatFromInt(part.y1);
-            return px >= x0 and px < x1 and py >= y0 and py < y1;
+            return sample_x >= x0 and sample_x < x1 and sample_y >= y0 and sample_y < y1;
         },
-        .ellipse => {
-            const cx = part.pts[0][0];
-            const cy = part.pts[0][1];
-            const rx = part.pts[1][0];
-            const ry = part.pts[1][1];
-            const dx = (px - cx) / rx;
-            const dy = (py - cy) / ry;
+        .ellipse => |ellipse| {
+            const dx = (sample_x - ellipse.cx) / ellipse.rx;
+            const dy = (sample_y - ellipse.cy) / ellipse.ry;
             return dx * dx + dy * dy <= 1;
         },
-        .poly => {
+        .poly => |pts| {
             var in = false;
-            var j = part.n_pts - 1;
-            for (0..part.n_pts) |i| {
-                const a = part.pts[i];
-                const b = part.pts[j];
-                const crosses = (a[1] > py) != (b[1] > py);
-                if (crosses and px < (b[0] - a[0]) * (py - a[1]) / (b[1] - a[1]) + a[0]) in = !in;
+            var j = pts.len - 1;
+            for (pts, 0..) |a, i| {
+                const b = pts[j];
+                const crosses = (a[1] > sample_y) != (b[1] > sample_y);
+                const cross_x = (b[0] - a[0]) * (sample_y - a[1]) / (b[1] - a[1]) + a[0];
+                if (crosses and sample_x < cross_x) in = !in;
                 j = i;
             }
             return in;
@@ -143,19 +145,25 @@ fn inside(part: *const Part, px: f32, py: f32) bool {
     }
 }
 
-fn normal_at(part: *const Part, px: f32, py: f32) [3]f32 {
+fn normal_at(part: *const Part, sample_x: f32, sample_y: f32) [3]f32 {
     if (part.facing != .dome) return facing_normal(part.facing);
     const cx = (@as(f32, @floatFromInt(part.x0)) + @as(f32, @floatFromInt(part.x1))) / 2;
     const cy = (@as(f32, @floatFromInt(part.y0)) + @as(f32, @floatFromInt(part.y1))) / 2;
     const rx = @max(@as(f32, @floatFromInt(part.x1 - part.x0)) / 2, 1);
     const ry = @max(@as(f32, @floatFromInt(part.y1 - part.y0)) / 2, 1);
-    const nx = std.math.clamp((px - cx) / rx, -1, 1);
-    const ny = std.math.clamp((py - cy) / ry, -1, 1);
+    const nx = std.math.clamp((sample_x - cx) / rx, -1, 1);
+    const ny = std.math.clamp((sample_y - cy) / ry, -1, 1);
     const nz = @sqrt(@max(1 - nx * nx - ny * ny, 0.05));
     return .{ nx, ny, nz };
 }
 
-fn parse_spec(text: []const u8, parts: []Part, n_parts: *usize, size: *[2]usize) !void {
+fn parse_spec(
+    arena: std.mem.Allocator,
+    text: []const u8,
+    parts: []Part,
+    n_parts: *usize,
+    size: *[2]usize,
+) !void {
     var lines = std.mem.splitScalar(u8, text, '\n');
     n_parts.* = 0;
     while (lines.next()) |raw| {
@@ -179,7 +187,7 @@ fn parse_spec(text: []const u8, parts: []Part, n_parts: *usize, size: *[2]usize)
             .y0 = 0,
             .x1 = 0,
             .y1 = 0,
-            .kind = .rect,
+            .shape = .rect,
         };
         const kind = it.next() orelse return error.BadSpec;
         var nums: [32]f32 = undefined;
@@ -194,30 +202,28 @@ fn parse_spec(text: []const u8, parts: []Part, n_parts: *usize, size: *[2]usize)
         }
         if (std.mem.eql(u8, kind, "rect")) {
             if (n != 4) return error.BadSpec;
-            part.kind = .rect;
             part.x0 = @intFromFloat(nums[0]);
             part.y0 = @intFromFloat(nums[1]);
             part.x1 = part.x0 + @as(i32, @intFromFloat(nums[2]));
             part.y1 = part.y0 + @as(i32, @intFromFloat(nums[3]));
         } else if (std.mem.eql(u8, kind, "ellipse")) {
             if (n != 4) return error.BadSpec;
-            part.kind = .ellipse;
-            part.pts[0] = .{ nums[0], nums[1] };
-            part.pts[1] = .{ nums[2], nums[3] };
+            const radii: Ellipse = .{ .cx = nums[0], .cy = nums[1], .rx = nums[2], .ry = nums[3] };
+            part.shape = .{ .ellipse = radii };
             part.x0 = @intFromFloat(@floor(nums[0] - nums[2]));
             part.y0 = @intFromFloat(@floor(nums[1] - nums[3]));
             part.x1 = @intFromFloat(@ceil(nums[0] + nums[2]));
             part.y1 = @intFromFloat(@ceil(nums[1] + nums[3]));
         } else if (std.mem.eql(u8, kind, "poly")) {
-            if (n < 6 or n % 2 != 0 or n / 2 > 16) return error.BadSpec;
-            part.kind = .poly;
-            part.n_pts = n / 2;
+            if (n < 6 or n % 2 != 0 or n / 2 > max_poly_points) return error.BadSpec;
+            const pts = try arena.alloc([2]f32, n / 2);
+            part.shape = .{ .poly = pts };
             var minx: f32 = 1e9;
             var miny: f32 = 1e9;
             var maxx: f32 = -1e9;
             var maxy: f32 = -1e9;
-            for (0..part.n_pts) |i| {
-                part.pts[i] = .{ nums[2 * i], nums[2 * i + 1] };
+            for (pts, 0..) |*pt, i| {
+                pt.* = .{ nums[2 * i], nums[2 * i + 1] };
                 minx = @min(minx, nums[2 * i]);
                 maxx = @max(maxx, nums[2 * i]);
                 miny = @min(miny, nums[2 * i + 1]);
@@ -237,7 +243,9 @@ pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !Grid {
     var parts: [64]Part = undefined;
     var n_parts: usize = 0;
     var size: [2]usize = .{ 16, 16 };
-    try parse_spec(text, &parts, &n_parts, &size);
+    var spec_arena: std.heap.ArenaAllocator = .init(gpa);
+    defer spec_arena.deinit();
+    try parse_spec(spec_arena.allocator(), text, &parts, &n_parts, &size);
     const w = size[0];
     const h = size[1];
     const px = try gpa.alloc(u8, w * h);
@@ -245,25 +253,25 @@ pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !Grid {
     const owner = try gpa.alloc(u8, w * h);
     defer gpa.free(owner);
     @memset(owner, 255);
-    const ll = @sqrt(light[0] * light[0] + light[1] * light[1] + light[2] * light[2]);
-    for (parts[0..n_parts], 0..) |*part, pi| {
+    const light_len = @sqrt(dot(light, light));
+    for (parts[0..n_parts], 0..) |*part, part_index| {
         const ramp = ramps.get(part.material);
         for (0..h) |y| for (0..w) |x| {
             const fx = @as(f32, @floatFromInt(x)) + 0.5;
             const fy = @as(f32, @floatFromInt(y)) + 0.5;
             if (!inside(part, fx, fy)) continue;
-            const n = normal_at(part, fx, fy);
-            const nl = @sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
-            const b = (n[0] * light[0] + n[1] * light[1] + n[2] * light[2]) / (nl * ll);
+            const normal = normal_at(part, fx, fy);
+            const normal_len = @sqrt(dot(normal, normal));
+            const brightness = dot(normal, light) / (normal_len * light_len);
             const steps: f32 = @floatFromInt(ramp.len - 1);
-            const level = std.math.clamp(b * 0.45 + 0.3, 0, 1);
-            var idx: i32 = @intFromFloat(@round(level * steps));
+            const level = std.math.clamp(brightness * 0.45 + 0.3, 0, 1);
+            var step: i32 = @intFromFloat(@round(level * steps));
             const lx: usize = x -| @as(usize, @intCast(@max(part.x0, 0)));
             const ly: usize = y -| @as(usize, @intCast(@max(part.y0, 0)));
-            idx += pattern_offset(part.pattern, lx, ly) + bias.get(part.material);
-            idx = std.math.clamp(idx, 0, @as(i32, @intCast(ramp.len - 1)));
-            px[y * w + x] = ramp[@intCast(idx)];
-            owner[y * w + x] = @intCast(pi);
+            step += pattern_offset(part.pattern, lx, ly) + bias.get(part.material);
+            step = std.math.clamp(step, 0, @as(i32, @intCast(ramp.len - 1)));
+            px[y * w + x] = ramp[@intCast(step)];
+            owner[y * w + x] = @intCast(part_index);
         };
     }
     var out = try gpa.dupe(u8, px);
@@ -288,11 +296,25 @@ pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !Grid {
     return .{ .w = w, .h = h, .px = out };
 }
 
-pub fn command(c: *Ctx, out: *std.Io.Writer, a: []const []const u8) !void {
-    const arena = c.arena;
-    const io = c.io;
+pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
+    const io = ctx.io;
     const cwd = std.Io.Dir.cwd();
-    if (a.len != 1) return args.usage(out);
-    const text = try cwd.readFileAlloc(io, a[0], arena, .unlimited);
+    if (words.len != 1) return error.Usage;
+    const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
     try Grid.print(out, try render_shapes(arena, text));
+}
+
+test "a part is a box plus a small tagged shape" {
+    try std.testing.expect(@sizeOf(Part) <= 48);
+}
+
+test "poly and ellipse parts render inside their shapes only" {
+    const text = "stone none front poly 1,1 7,1 4,7\nwood none front ellipse 12,4,2,2\nsize 16 8\n";
+    const g = try render_shapes(std.testing.allocator, text);
+    defer std.testing.allocator.free(g.px);
+    try std.testing.expect(g.at(4, 3) != 0);
+    try std.testing.expectEqual(@as(u8, 0), g.at(0, 7));
+    try std.testing.expect(g.at(12, 4) != 0);
+    try std.testing.expectEqual(@as(u8, 0), g.at(15, 0));
 }

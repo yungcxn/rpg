@@ -41,3 +41,38 @@ noticed: overlay_px 48 and pose_size 48 still two constants (audit finding 8); P
   union (finding 7); both left for a design call
 noticed: gate.zig standalone check now skips agent/tools/px/ (files import across the tree, tested
   through px_mod)
+patch 7b+8: px/beam.zig (beam_cells, test), view.zig (preview, test), film.zig, grade.zig,
+  pair.zig (pair, diff), smear.zig, grid_ops.zig (turn, rot, outline), font.zig; px.zig is the
+  command table (name, args, help, run) and main; usage printed from the table (all, or the one
+  command after error.Usage); the 130 line manual is the help strings; args.usage(out) calls
+  became error.Usage; gate green
+noticed: the px exe did not compile since patch 6 (compose etc. called args.usage, missing) and
+  the gate never saw it: zig build install test does not analyze main; px.zig test now has
+  _ = main so the gate covers it
+patch 9: shape.Part is a box (x0..y1) plus shape: union(enum) { rect, ellipse: Ellipse, poly:
+  []const [2]f32 }; poly points come from an arena in render_shapes; sizeOf(Part) 160 bytes
+  before (pts [16][2]f32 128 + n_pts 8 + box 16 + tags), 40 after (test: <= 48), the 64 part
+  array 10 KB to 2.5 KB; 2 tests added (size, poly and ellipse render); pose_size and pose_feet
+  are overlay.overlay_px and {overlay_px / 2, overlay_feet}: same 48 frame and same feet point
+  (pose guides sit on the sword overlay frame), merged; gate green
+patch 10: raster.zig split: raster/materials.zig (Material, materials, material_index, renders_as,
+  is_inked, ink, snow now pub there, 2 material tests moved with it), raster/shot.zig (Vertex, Tri,
+  Mark, Shot, parse, parse test), raster/render.zig (the rest, 707 lines with its tests);
+  raster.zig re-exports ss, max_cell, Material, materials, material_index, Vertex, Tri, Mark, Shot,
+  parse, Texture, Options, Relief, render (24 lines); importers unchanged; gate green
+patch 11: px/* and raster/* only (px.zig, px/*.zig, raster.zig, raster/*.zig): comments cut
+  (raster 100,
+  shadows labels 23; px.zig and the other px files had none left); command fns take (ctx, out,
+    words),
+  g/r/p/e/gl/fnt/s/cw/ch/tw/th/nf/pvx/pvy/rel/ms/hd/opt renamed to full names; paste_part takes a
+    Canvas
+  (px, row, cell_w, cell_h), frame_index, paste, mark; raster edge/fill/resolve/relief names and
+    dot,
+  length helpers; named constants: great_len, great/sword_smear_radius, great/sword_thick,
+  phase_contact, phase_follow, rake_thin, default_min_speed, max_free_listed, group_words,
+  shade_swing, min_area, palette_ink/snow (raster.ink and raster.snow pub); every rename
+  keeps goldens identical, no camel switch; 100 col wraps; gate green
+noticed: not done in 11: draw.zig C alias, film/grade/flora/pair names, tests/root, runner, grades
+  names
+  (audit finding 10 rest); comments of files outside px/ and raster/ untouched
+noticed: pair.zig still has camelCase runPair, runDiff (patch 0 left them; callers in px/pair.zig)

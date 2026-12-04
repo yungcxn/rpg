@@ -1,9 +1,10 @@
 // compare page for the user's visual choices (playbooks/review.txt). The user answers in
 // chat ("2 right", "3 left"), the page has no form. The page sets `title` and `questions`:
 // { id, title, look, why, cell, frames, names, ms, hold, tabs: [{ name, cell, panes:
-// [{ label, src, text }] }] }. A question with more than two panes per tab becomes one
-// step per candidate: left the first pane, right the candidate. Every step is numbered;
-// one step on screen, left | right, playing in sync. A pane is a strip of `frames` cells
+// [{ label, src, text }] }] }. Every step is numbered; one step on screen, its panes
+// playing in sync: two are left | right, more are the options of one slot side by side,
+// lettered a, b, c (the user 2026-12-04: all options of a slot on one page); the flip
+// cycles through them in one spot. A pane is a strip of `frames` cells
 // (`cell` px square, 1x; a tab's cell wins). ms: a frame's time at game speed, hold: the
 // last frame's extra ms (350). cell may be [w, h]; a tab may set frames, ms, cols
 // (frames per strip row; strips wrap into rows) and zoom (a fixed integer zoom, 1 or the
@@ -38,14 +39,15 @@ const clip = (src) => clips[src] ??= fetch(src).then(r => r.arrayBuffer())
 // at one instant with a 3 ms glide: no click); a click on the side playing stops
 function listen(panes, stage, controls) {
   const st = { side: 0, sources: null, busy: false, gone: false, at: 0, end: 0, raf: 0 };
-  const two = panes.length === 2;
+  const choice = panes.length >= 2;
   const gains = [];
   const typers = [];
   const boxes = panes.map((p, i) => {
     const b = el('button', 'ctl');
     b.style.minWidth = '300px';
-    const tag = el('div', 'tag' + (i ? ' b' : ''));
-    tag.append(el('b', null, two ? (i ? 'right' : 'left') : 'clip'), el('span', null, p.label));
+    const tag = el('div', 'tag' + (i % 2 ? ' b' : ''));
+    tag.append(el('b', null, choice ? side_name(i, panes.length) : 'clip'),
+      el('span', null, p.label));
     const text = el('p', 'why', p.text ?? '');
     b.append(tag, text);
     if (p.typing) {
@@ -61,7 +63,7 @@ function listen(panes, stage, controls) {
   });
   function hear(i) {
     st.side = i;
-    boxes.forEach((b, j) => b.classList.toggle('on', two && j === i));
+    boxes.forEach((b, j) => b.classList.toggle('on', choice && j === i));
     if (!st.sources) return;
     gains.forEach((g, j) => g.gain.setTargetAtTime(j === i ? 1 : 0, ctx.currentTime, 0.003));
   }
@@ -123,27 +125,23 @@ function listen(panes, stage, controls) {
     boxes.forEach((b, j) => b.classList.toggle('playing', !!st.sources && j === st.side));
   }
   stop_sound = () => { st.gone = true; stop(); };
-  const flip = el('button', 'ctl', 'A/B flip');
-  flip.title = 'left and right switch at the same instant';
-  flip.onclick = () => pick(st.side ^ 1);
-  if (two) controls.append(flip);
+  const flip = el('button', 'ctl', panes.length > 2 ? 'cycle' : 'A/B flip');
+  flip.title = 'the next one at the same instant';
+  flip.onclick = () => pick((st.side + 1) % panes.length);
+  if (choice) controls.append(flip);
   hear(0);
-  return { toggle, flip: two ? flip.onclick : () => {} };
+  return { toggle, flip: choice ? flip.onclick : () => {} };
 }
 
-// one step per left | right pair
+// one step per question, all its panes together
 const steps = [];
 function flatten() {
-  for (const q of questions) {
-    const k = Math.max(...q.tabs.map(t => t.panes.length));
-    if (k <= 2) { steps.push({ q, tabs: q.tabs, sub: null }); continue; }
-    for (let i = 1; i < k; i++) {
-      const tabs = q.tabs.filter(t => t.panes[i]).map(t => ({ ...t,
-        panes: [t.panes[0], t.panes[i]] }));
-      steps.push({ q, tabs, sub: q.tabs[0].panes[i] });
-    }
-  }
+  for (const q of questions) steps.push({ q, tabs: q.tabs, sub: null });
 }
+
+// a pane's name: left | right for two, letters for the options of a slot
+const side_name = (i, count) => count === 2 ? (i ? 'right' : 'left') :
+  String.fromCharCode(97 + i);
 
 let current = 0, timer = null;
 
@@ -175,10 +173,11 @@ function show(si) {
   main.append(stage, controls);
   if (qtabs[0].panes[0].audio) {
     const a = listen(qtabs[0].panes, stage, controls);
-    const flips = qtabs[0].panes.length === 2;
-    const { prev, next } = navigation(si, main, (flips ? `answer in chat: "${si + 1} left" or ` +
-      `"${si + 1} right" · click a side to hear it · f flip · ` : 'click to hear · ') +
-      'space stop · n / p step');
+    const count = qtabs[0].panes.length;
+    const hint = count > 2 ? `answer in chat: "${si + 1} b" (or several) · click one to ` +
+      'hear it · f cycle · ' : count === 2 ? `answer in chat: "${si + 1} left" or ` +
+      `"${si + 1} right" · click a side to hear it · f flip · ` : 'click to hear · ';
+    const { prev, next } = navigation(si, main, hint + 'space stop · n / p step');
     document.onkeydown = (e) => {
       if (e.key === ' ') { e.preventDefault(); a.toggle(); }
       else if (e.key === 'f') a.flip();
@@ -211,9 +210,8 @@ function show(si) {
     panes = [];
     for (const [i, p] of list.entries()) {
       const pane = el('div', 'pane');
-      const right = sides[i] === 1;
-      const tag = el('div', 'tag' + (right ? ' b' : ''));
-      tag.append(el('b', null, right ? 'right' : 'left'), el('span', null, p.label));
+      const tag = el('div', 'tag' + (sides[i] % 2 ? ' b' : ''));
+      tag.append(el('b', null, side_name(sides[i], t.panes.length)), el('span', null, p.label));
       const c = el('canvas');
       c.width = cell[0] * zoom;
       c.height = cell[1] * zoom;
@@ -239,7 +237,9 @@ function show(si) {
   function tick() {
     clearTimeout(timer);
     if (st.flip) {
-      timer = setTimeout(() => { st.side ^= 1; build().then(tick); }, flip_ms);
+      const count = qtabs[st.tab].panes.length;
+      timer = setTimeout(() => { st.side = (st.side + 1) % count; build().then(tick); },
+        flip_ms);
       return;
     }
     if (!st.play || n < 2) return;
@@ -290,8 +290,9 @@ function show(si) {
       frames.append(b);
     }
   }
-  const flip = el('button', 'ctl', 'A/B flip');
-  flip.title = 'one spot, left and right alternate';
+  const many = qtabs[0].panes.length > 2;
+  const flip = el('button', 'ctl', many ? 'cycle' : 'A/B flip');
+  flip.title = many ? 'one spot, the options in turn' : 'one spot, left and right alternate';
   flip.onclick = () => {
     st.flip = !st.flip;
     flip.classList.toggle('on', st.flip);
@@ -299,10 +300,12 @@ function show(si) {
     build().then(tick);
   };
   if (qtabs.some(t => (t.frames ?? q.frames ?? 5) > 1)) controls.append(play, speed, frames);
-  if (qtabs[0].panes.length === 2) controls.append(flip);
+  if (qtabs[0].panes.length >= 2) controls.append(flip);
 
-  const { prev, next } = navigation(si, main, `answer in chat: "${si + 1} left" or ` +
-    `"${si + 1} right" · space play · ← → frame · f flip · n / p step`);
+  const pick_hint = many ? `"${si + 1} b" (or several: "${si + 1} a c")` :
+    `"${si + 1} left" or "${si + 1} right"`;
+  const { prev, next } = navigation(si, main, `answer in chat: ${pick_hint} · space play ` +
+    `· ← → frame · f ${many ? 'cycle' : 'flip'} · n / p step`);
 
   document.onkeydown = (e) => {
     if (e.key === ' ') { e.preventDefault(); toggle_play(); }
