@@ -296,6 +296,24 @@ pub const flora = struct {
     pub const tall_rect = [4]u8{ 48, 48, 60, 48 };
 };
 
+// big flowers at the user's sunflower size, standing and swaying as it does (agent/art/flora2):
+// its stem and leaves under new heads, or its own head in another ramp; 3 frames each
+pub const blooms = struct {
+    pub const Kind = enum(u8) {
+        marguerite,
+        coneflower,
+        poppy,
+        allium,
+        hollyhock,
+        foxglove,
+        lupin,
+        iris,
+    };
+    pub fn of(k: Kind) u32 {
+        return swaying(anim(20 + 3 * @backingInt(k), 58, 3, 30, false));
+    }
+};
+
 pub const Dir = enum(u2) { down, up, right, left };
 
 // a run of animation frames, one tile apart along x (or y)

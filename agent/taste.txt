@@ -160,3 +160,9 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-04 yes ground2 and house3 (reviews 2026-12-04-ground2, 2026-12-03-house3; the wide
   road from the user's path, hatch clusters, the road into the west and north forests;
   night windows b c a, house a in game, the barn): "both previews show nice stuff use them"
+2026-12-04 yes flora2 (review 2026-12-03-flora2: eight big species at the sunflower's size,
+  hollyhock, foxglove, marguerite, coneflower, poppy, allium, lupin, iris, and their
+  clusters): "all proposed flowers are nice"
+2026-12-04 mix (playing): "id like background sounds louder than currently so its not so
+  much in the bg when playing. the whole bing and attack and foreground seems to overshadow
+  the nice ambients"

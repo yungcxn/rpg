@@ -1,0 +1,11 @@
+# name head cut split stem_from stem_to flip head_from head_to
+# head: heads/<head>.txt, or sun (the user's own head, frame by frame, head_from -> head_to)
+# cut: the sunflower's stem kept from this row; split: head rows above it lean and nod
+marguerite sun 13 0 - - no sowu WWos
+coneflower sun 13 0 - - no sowu eiuo
+poppy poppy 13 6 - - no - -
+allium allium 17 6 - - no - -
+hollyhock hollyhock 17 8 - - no - -
+foxglove foxglove 17 8 - - no - -
+lupin lupin 17 8 - - no - -
+iris iris 13 5 - - flip - -
