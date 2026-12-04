@@ -237,7 +237,7 @@ fn load(io: std.Io, gpa: std.mem.Allocator, path: []const u8, cell: []const u8) 
     return .{ .img = img, .cw = cw, .ch = ch };
 }
 
-pub fn runPair(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, list: []const u8) !void {
+pub fn run_pair(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, list: []const u8) !void {
     const text = try std.Io.Dir.cwd().readFileAlloc(io, list, gpa, .unlimited);
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
@@ -260,7 +260,7 @@ pub fn runPair(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, list: []
     }
 }
 
-pub fn runDiff(
+pub fn run_diff(
     io: std.Io,
     gpa: std.mem.Allocator,
     out: *std.Io.Writer,

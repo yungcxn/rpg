@@ -172,3 +172,4 @@
 2026-12-04-26 px build was broken and unseen: tool exes now built by install; forms kits page up
 2026-12-04-27 style lanes merged: tools 7b-11, scene 1-9, player 6-9; audit cut to 26 KB
 2026-12-04-28 review grid; forms kits verdicts and levels; tree after the game lane
+2026-12-04-29 tools lane done: naming rest, px page replaces the python composer

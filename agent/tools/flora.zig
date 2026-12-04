@@ -24,8 +24,8 @@ const bud_purple: Head = .{ .px = &.{"p"} };
 const Pick = struct { head: Head, weight: u32 };
 const Mix = enum { meadow, poppy, buttercup, lavender };
 
-fn picks(m: Mix) []const Pick {
-    return switch (m) {
+fn picks(mix_kind: Mix) []const Pick {
+    return switch (mix_kind) {
         .meadow => &.{
             .{ .head = daisy, .weight = 6 },      .{ .head = rose, .weight = 2 },
             .{ .head = cornflower, .weight = 1 }, .{ .head = forget, .weight = 1 },
@@ -47,43 +47,43 @@ fn picks(m: Mix) []const Pick {
 }
 
 const Rng = struct {
-    s: u64,
-    fn next(r: *Rng) u32 {
-        r.s = r.s *% 6364136223846793005 +% 1442695040888963407;
-        return @truncate(r.s >> 33);
+    state: u64,
+    fn next(self: *Rng) u32 {
+        self.state = self.state *% 6364136223846793005 +% 1442695040888963407;
+        return @truncate(self.state >> 33);
     }
-    fn below(r: *Rng, n: u32) u32 {
-        return r.next() % n;
+    fn below(self: *Rng, limit: u32) u32 {
+        return self.next() % limit;
     }
-    fn unit(r: *Rng) f32 {
-        return @as(f32, @floatFromInt(r.next() & 0xffff)) / 0xffff;
+    fn unit(self: *Rng) f32 {
+        return @as(f32, @floatFromInt(self.next() & 0xffff)) / 0xffff;
     }
 };
 
-fn blank(gpa: std.mem.Allocator, w: usize, h: usize) !Grid {
-    const px = try gpa.alloc(u8, w * h);
+fn blank(gpa: std.mem.Allocator, width: usize, height: usize) !Grid {
+    const px = try gpa.alloc(u8, width * height);
     @memset(px, clear);
-    return .{ .w = w, .h = h, .px = px };
+    return .{ .w = width, .h = height, .px = px };
 }
 
-fn set(g: Grid, x: i32, y: i32, c: u8) void {
-    if (x < 0 or y < 0 or x >= g.w or y >= g.h) return;
-    g.px[@as(usize, @intCast(y)) * g.w + @as(usize, @intCast(x))] = c;
+fn set(grid: Grid, x: i32, y: i32, glyph: u8) void {
+    if (x < 0 or y < 0 or x >= grid.w or y >= grid.h) return;
+    grid.px[@as(usize, @intCast(y)) * grid.w + @as(usize, @intCast(x))] = glyph;
 }
 
-fn print_rows(g: Grid, out: *std.Io.Writer) !void {
-    for (0..g.h) |y| try out.print("{s}\n", .{g.px[y * g.w ..][0..g.w]});
+fn print_rows(grid: Grid, out: *std.Io.Writer) !void {
+    for (0..grid.h) |y| try out.print("{s}\n", .{grid.px[y * grid.w ..][0..grid.w]});
 }
 
-fn density(x: f32, y: f32, w: f32, h: f32, phase: f32) f32 {
-    const dx = (x - w / 2) / (w / 2);
-    const dy = (y - h / 2) / (h / 2);
-    const r = @sqrt(dx * dx + dy * dy);
-    const ang = std.math.atan2(dy, dx);
-    const rim = 1 - wobble * (0.5 + 0.5 * @sin(lobes * ang + phase));
+fn density(x: f32, y: f32, width: f32, height: f32, phase: f32) f32 {
+    const dx = (x - width / 2) / (width / 2);
+    const dy = (y - height / 2) / (height / 2);
+    const dist = @sqrt(dx * dx + dy * dy);
+    const angle = std.math.atan2(dy, dx);
+    const rim = 1 - wobble * (0.5 + 0.5 * @sin(lobes * angle + phase));
     const fade_from = rim * (1 - fade);
-    if (r <= fade_from) return 1;
-    return std.math.clamp((rim - r) / (rim - fade_from), 0, 1);
+    if (dist <= fade_from) return 1;
+    return std.math.clamp((rim - dist) / (rim - fade_from), 0, 1);
 }
 const wobble = 0.22;
 const lobes = 3;
@@ -95,216 +95,231 @@ const tries_per_px = 4;
 
 const Placed = struct { x: i32, y: i32, head: Head, stem: i32 };
 
-fn head_w(h: Head) i32 {
-    return @intCast(h.px[0].len);
+fn head_width(head: Head) i32 {
+    return @intCast(head.px[0].len);
 }
 
-fn head_h(h: Head) i32 {
-    return @intCast(h.px.len);
+fn head_height(head: Head) i32 {
+    return @intCast(head.px.len);
 }
 
-fn pick(r: *Rng, list: []const Pick) Head {
+fn pick(rng: *Rng, list: []const Pick) Head {
     var total: u32 = 0;
-    for (list) |p| total += p.weight;
-    var k = r.below(total);
-    for (list) |p| {
-        if (k < p.weight) return p.head;
-        k -= p.weight;
+    for (list) |option| total += option.weight;
+    var roll = rng.below(total);
+    for (list) |option| {
+        if (roll < option.weight) return option.head;
+        roll -= option.weight;
     }
     unreachable;
 }
 
-fn overlaps(a: Placed, b: Placed) bool {
-    const ax1 = a.x + head_w(a.head) + gap;
-    const bx1 = b.x + head_w(b.head) + gap;
-    const ay1 = a.y + head_h(a.head) + a.stem;
-    const by1 = b.y + head_h(b.head) + b.stem;
-    return a.x < bx1 and b.x < ax1 and a.y < by1 and b.y < ay1;
+fn overlaps(first: Placed, second: Placed) bool {
+    const first_right = first.x + head_width(first.head) + gap;
+    const second_right = second.x + head_width(second.head) + gap;
+    const first_bottom = first.y + head_height(first.head) + first.stem;
+    const second_bottom = second.y + head_height(second.head) + second.stem;
+    return first.x < second_right and second.x < first_right and
+        first.y < second_bottom and second.y < first_bottom;
 }
 
-fn patch(gpa: std.mem.Allocator, w: usize, h: usize, seed: u64, mix: Mix) !Grid {
-    const g = try blank(gpa, w, h);
-    var r: Rng = .{ .s = seed *% 0x9E3779B97F4A7C15 +% 1 };
-    const phase = r.unit() * 2 * std.math.pi;
+fn patch(gpa: std.mem.Allocator, width: usize, height: usize, seed: u64, mix: Mix) !Grid {
+    const grid = try blank(gpa, width, height);
+    var rng: Rng = .{ .state = seed *% 0x9E3779B97F4A7C15 +% 1 };
+    const phase = rng.unit() * 2 * std.math.pi;
     var placed: std.ArrayList(Placed) = .empty;
     defer placed.deinit(gpa);
-    const wf: f32 = @floatFromInt(w);
-    const hf: f32 = @floatFromInt(h);
-    for (0..w * h * tries_per_px / 8) |_| {
-        const head = pick(&r, picks(mix));
-        const stem: i32 = @intCast(stem_min + r.below(stem_max - stem_min + 1));
-        const hw = head_w(head);
-        const tall = head_h(head) + stem;
-        const room_x = @as(i32, @intCast(w)) - hw - 2;
-        const room_y = @as(i32, @intCast(h)) - tall - 2;
+    const width_f: f32 = @floatFromInt(width);
+    const height_f: f32 = @floatFromInt(height);
+    for (0..width * height * tries_per_px / 8) |_| {
+        const head = pick(&rng, picks(mix));
+        const stem: i32 = @intCast(stem_min + rng.below(stem_max - stem_min + 1));
+        const head_w = head_width(head);
+        const tall = head_height(head) + stem;
+        const room_x = @as(i32, @intCast(width)) - head_w - 2;
+        const room_y = @as(i32, @intCast(height)) - tall - 2;
         if (room_x < 0 or room_y < 0) continue;
-        const p: Placed = .{
-            .x = 1 + @as(i32, @intCast(r.below(@intCast(room_x + 1)))),
-            .y = 1 + @as(i32, @intCast(r.below(@intCast(room_y + 1)))),
+        const spot: Placed = .{
+            .x = 1 + @as(i32, @intCast(rng.below(@intCast(room_x + 1)))),
+            .y = 1 + @as(i32, @intCast(rng.below(@intCast(room_y + 1)))),
             .head = head,
             .stem = stem,
         };
-        const cx: f32 = @floatFromInt(p.x * 2 + hw);
-        const cy: f32 = @floatFromInt(p.y * 2 + tall);
-        if (r.unit() > density(cx / 2, cy / 2, wf, hf, phase)) continue;
-        for (placed.items) |q| {
-            if (overlaps(p, q)) break;
-        } else try placed.append(gpa, p);
+        const center_x: f32 = @floatFromInt(spot.x * 2 + head_w);
+        const center_y: f32 = @floatFromInt(spot.y * 2 + tall);
+        if (rng.unit() > density(center_x / 2, center_y / 2, width_f, height_f, phase)) continue;
+        for (placed.items) |other| {
+            if (overlaps(spot, other)) break;
+        } else try placed.append(gpa, spot);
     }
     std.mem.sort(Placed, placed.items, {}, struct {
-        fn lt(_: void, a: Placed, b: Placed) bool {
-            return a.y + head_h(a.head) + a.stem < b.y + head_h(b.head) + b.stem;
+        fn lt(_: void, first: Placed, second: Placed) bool {
+            const first_bottom = first.y + head_height(first.head) + first.stem;
+            const second_bottom = second.y + head_height(second.head) + second.stem;
+            return first_bottom < second_bottom;
         }
     }.lt);
-    for (placed.items) |p| draw_flower(g, p, &r);
-    return g;
+    for (placed.items) |spot| draw_flower(grid, spot, &rng);
+    return grid;
 }
 
-fn draw_flower(g: Grid, p: Placed, r: *Rng) void {
-    const hw = head_w(p.head);
-    const hh = head_h(p.head);
-    const mid = p.x + @divFloor(hw, 2);
-    var s: i32 = 0;
-    while (s < p.stem) : (s += 1) set(g, mid, p.y + hh + s, 'g');
-    if (p.stem >= 3 and r.below(3) == 0) {
-        const side: i32 = if (r.below(2) == 0) -1 else 1;
-        set(g, mid + side, p.y + hh + 1, 'g');
+fn draw_flower(grid: Grid, spot: Placed, rng: *Rng) void {
+    const head_w = head_width(spot.head);
+    const head_h = head_height(spot.head);
+    const mid = spot.x + @divFloor(head_w, 2);
+    var step: i32 = 0;
+    while (step < spot.stem) : (step += 1) set(grid, mid, spot.y + head_h + step, 'g');
+    if (spot.stem >= 3 and rng.below(3) == 0) {
+        const side: i32 = if (rng.below(2) == 0) -1 else 1;
+        set(grid, mid + side, spot.y + head_h + 1, 'g');
     }
-    for (p.head.px, 0..) |row, j| for (row, 0..) |c, i| {
-        if (c == clear) continue;
-        set(g, p.x + @as(i32, @intCast(i)), p.y + @as(i32, @intCast(j)), c);
+    for (spot.head.px, 0..) |row, row_index| for (row, 0..) |glyph, column_index| {
+        if (glyph == clear) continue;
+        const at_x = spot.x + @as(i32, @intCast(column_index));
+        const at_y = spot.y + @as(i32, @intCast(row_index));
+        set(grid, at_x, at_y, glyph);
     };
 }
 
 const Spike = enum { foxglove, cattail };
 
-fn spikes(gpa: std.mem.Allocator, w: usize, h: usize, seed: u64, k: Spike, n: u32) !Grid {
-    const g = try blank(gpa, w, h);
-    var r: Rng = .{ .s = seed *% 0x9E3779B97F4A7C15 +% 7 };
-    const wf: f32 = @floatFromInt(w);
-    const hf: f32 = @floatFromInt(h);
-    const bottom: i32 = @as(i32, @intCast(h)) - 1;
-    for (0..n) |i| {
-        const slot = (@as(f32, @floatFromInt(i)) + 0.5) * wf / @as(f32, @floatFromInt(n));
-        const x: i32 = @as(i32, @intFromFloat(slot)) + @as(i32, @intCast(r.below(3))) - 1;
-        const len: i32 = @intFromFloat(hf * (spike_low + (1 - spike_low) * r.unit()) - 1);
-        const side: i32 = if (r.below(2) == 0) -1 else 1;
+fn spikes(
+    gpa: std.mem.Allocator,
+    width: usize,
+    height: usize,
+    seed: u64,
+    kind: Spike,
+    count: u32,
+) !Grid {
+    const grid = try blank(gpa, width, height);
+    var rng: Rng = .{ .state = seed *% 0x9E3779B97F4A7C15 +% 7 };
+    const width_f: f32 = @floatFromInt(width);
+    const height_f: f32 = @floatFromInt(height);
+    const bottom: i32 = @as(i32, @intCast(height)) - 1;
+    for (0..count) |index| {
+        const index_f: f32 = @floatFromInt(index);
+        const slot = (index_f + 0.5) * width_f / @as(f32, @floatFromInt(count));
+        const x: i32 = @as(i32, @intFromFloat(slot)) + @as(i32, @intCast(rng.below(3))) - 1;
+        const len: i32 = @intFromFloat(height_f * (spike_low + (1 - spike_low) * rng.unit()) - 1);
+        const side: i32 = if (rng.below(2) == 0) -1 else 1;
         var up: i32 = 0;
         while (up < len) : (up += 1) {
             const y = bottom - up;
             const from_top = len - 1 - up;
-            const t = @as(f32, @floatFromInt(up)) / @as(f32, @floatFromInt(len));
-            switch (k) {
+            const fraction = @as(f32, @floatFromInt(up)) / @as(f32, @floatFromInt(len));
+            switch (kind) {
                 .foxglove => {
-                    set(g, x, y, if (from_top == 0) 'l' else 'g');
-                    if (t > 0.42 and from_top > 1 and @mod(from_top, 2) == 0) {
-                        const s = if (@mod(from_top, 4) == 0) side else -side;
-                        set(g, x + s, y, 'i');
-                        set(g, x + s, y + 1, 'p');
+                    set(grid, x, y, if (from_top == 0) 'l' else 'g');
+                    if (fraction > 0.42 and from_top > 1 and @mod(from_top, 2) == 0) {
+                        const offset = if (@mod(from_top, 4) == 0) side else -side;
+                        set(grid, x + offset, y, 'i');
+                        set(grid, x + offset, y + 1, 'p');
                     }
                 },
                 .cattail => {
-                    set(g, x, y, if (from_top == 0) 'l' else if (t < 0.4) 'g' else 'l');
+                    set(grid, x, y, if (from_top == 0) 'l' else if (fraction < 0.4) 'g' else 'l');
                     if (from_top >= 2 and from_top < 7) {
-                        set(g, x, y, if (from_top == 2) 'u' else 'w');
-                        set(g, x + 1, y, 'u');
+                        set(grid, x, y, if (from_top == 2) 'u' else 'w');
+                        set(grid, x + 1, y, 'u');
                     }
                 },
             }
         }
     }
-    return g;
+    return grid;
 }
 const spike_low = 0.6;
 
 const Bend = enum { parted, lean };
 
 fn bend(gpa: std.mem.Allocator, src: Grid, how: Bend, most: i32) !Grid {
-    const g = try blank(gpa, src.w, src.h);
-    const hf: f32 = @floatFromInt(src.h);
+    const grid = try blank(gpa, src.w, src.h);
+    const height_f: f32 = @floatFromInt(src.h);
     for (0..src.h) |y| for (0..src.w) |x| {
-        const c = src.at(x, y);
-        if (c == clear) continue;
-        const up = 1 - @as(f32, @floatFromInt(y)) / hf;
+        const glyph = src.at(x, y);
+        if (glyph == clear) continue;
+        const up = 1 - @as(f32, @floatFromInt(y)) / height_f;
         const away: i32 = @intFromFloat(@round(@as(f32, @floatFromInt(most)) * up * up));
         const left = how == .parted and x * 2 < src.w;
-        const dx: i32 = if (left) -away else away;
-        set(g, @as(i32, @intCast(x)) + dx, @intCast(y), c);
+        const shift: i32 = if (left) -away else away;
+        set(grid, @as(i32, @intCast(x)) + shift, @intCast(y), glyph);
     };
-    return g;
+    return grid;
 }
 
 fn front(gpa: std.mem.Allocator, src: Grid, rows: usize, frame: u32) !Grid {
-    const g = try blank(gpa, src.w, src.h);
+    const grid = try blank(gpa, src.w, src.h);
     for (src.h - rows..src.h) |y| for (0..src.w) |x| {
-        const c = src.at(x, y);
-        if (c == clear) continue;
+        const glyph = src.at(x, y);
+        if (glyph == clear) continue;
         const lift: i32 = @intFromBool(frame % 2 == 1 and x % 2 == 1 and y + 1 < src.h);
-        set(g, @intCast(x), @as(i32, @intCast(y)) - lift, c);
+        set(grid, @intCast(x), @as(i32, @intCast(y)) - lift, glyph);
     };
-    return g;
+    return grid;
 }
 
 fn read_grid(gpa: std.mem.Allocator, text: []const u8) !Grid {
-    var w: usize = 0;
-    var h: usize = 0;
+    var width: usize = 0;
+    var height: usize = 0;
     var px: std.ArrayList(u8) = .empty;
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |raw| {
         if (raw.len > 0 and raw[0] == '#') continue;
         const before = px.items.len;
-        for (raw) |c| {
-            if (c == ' ' or c == '\r') continue;
-            if (std.mem.indexOfScalar(u8, glyphs, c) == null) return error.BadGlyph;
-            try px.append(gpa, c);
+        for (raw) |glyph| {
+            if (glyph == ' ' or glyph == '\r') continue;
+            if (std.mem.indexOfScalar(u8, glyphs, glyph) == null) return error.BadGlyph;
+            try px.append(gpa, glyph);
         }
         const row = px.items.len - before;
         if (row == 0) continue;
-        if (w != 0 and row != w) return error.Ragged;
-        w = row;
-        h += 1;
+        if (width != 0 and row != width) return error.Ragged;
+        width = row;
+        height += 1;
     }
-    return .{ .w = w, .h = h, .px = try px.toOwnedSlice(gpa) };
+    return .{ .w = width, .h = height, .px = try px.toOwnedSlice(gpa) };
 }
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const argv = try init.minimal.args.toSlice(arena);
-    var buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writer(io, &buf);
-    const out = &fw.interface;
-    const a = argv[1..];
-    if (a.len < 3) return usage(out);
-    const cmd = a[0];
-    const g = if (std.mem.eql(u8, cmd, "patch") and a.len == 5) try patch(
+    var write_buf: [4096]u8 = undefined;
+    var stdout_writer = std.Io.File.stdout().writer(io, &write_buf);
+    const out = &stdout_writer.interface;
+    const words = argv[1..];
+    if (words.len < 3) return usage(out);
+    const command = words[0];
+    const grid = if (std.mem.eql(u8, command, "patch") and words.len == 5) try patch(
         arena,
-        try cli.number(usize, a[1]),
-        try cli.number(usize, a[2]),
-        try cli.number(u64, a[3]),
-        try cli.choice(Mix, a[4]),
-    ) else if (std.mem.eql(u8, cmd, "spikes") and a.len == 6) try spikes(
+        try cli.number(usize, words[1]),
+        try cli.number(usize, words[2]),
+        try cli.number(u64, words[3]),
+        try cli.choice(Mix, words[4]),
+    ) else if (std.mem.eql(u8, command, "spikes") and words.len == 6) try spikes(
         arena,
-        try cli.number(usize, a[1]),
-        try cli.number(usize, a[2]),
-        try cli.number(u64, a[3]),
-        try cli.choice(Spike, a[4]),
-        try cli.number(u32, a[5]),
+        try cli.number(usize, words[1]),
+        try cli.number(usize, words[2]),
+        try cli.number(u64, words[3]),
+        try cli.choice(Spike, words[4]),
+        try cli.number(u32, words[5]),
     ) else blk: {
-        const text = try std.Io.Dir.cwd().readFileAlloc(io, a[1], arena, .limited(1 << 20));
+        const text = try std.Io.Dir.cwd().readFileAlloc(io, words[1], arena, .limited(1 << 20));
         const src = try read_grid(arena, text);
-        if (std.mem.eql(u8, cmd, "bend") and a.len == 4)
-            break :blk try bend(arena, src, try cli.choice(Bend, a[2]), try cli.number(i32, a[3]));
-        if (std.mem.eql(u8, cmd, "front") and a.len == 4) {
-            const rows = try cli.number(usize, a[2]);
-            break :blk try front(arena, src, rows, try cli.number(u32, a[3]));
+        if (std.mem.eql(u8, command, "bend") and words.len == 4) {
+            const how = try cli.choice(Bend, words[2]);
+            break :blk try bend(arena, src, how, try cli.number(i32, words[3]));
+        }
+        if (std.mem.eql(u8, command, "front") and words.len == 4) {
+            const rows = try cli.number(usize, words[2]);
+            break :blk try front(arena, src, rows, try cli.number(u32, words[3]));
         }
         return usage(out);
     };
     try out.writeAll("# flora");
-    for (a) |s| try out.print(" {s}", .{s});
+    for (words) |word| try out.print(" {s}", .{word});
     try out.writeAll("\n");
-    try print_rows(g, out);
+    try print_rows(grid, out);
     try out.flush();
 }
 

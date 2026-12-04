@@ -3,19 +3,19 @@ const palette = @import("palette");
 
 pub const Grid = @import("Grid.zig");
 
-fn solid(g: Grid, x: isize, y: isize) bool {
-    if (x < 0 or y < 0 or x >= g.w or y >= g.h) return false;
-    const i = g.px[@as(usize, @intCast(y)) * g.w + @as(usize, @intCast(x))];
-    return i != 0 and i < palette.rgb.len;
+fn solid(grid: Grid, x: isize, y: isize) bool {
+    if (x < 0 or y < 0 or x >= grid.w or y >= grid.h) return false;
+    const cell = grid.px[@as(usize, @intCast(y)) * grid.w + @as(usize, @intCast(x))];
+    return cell != 0 and cell < palette.rgb.len;
 }
 
 pub const luma: [palette.rgb.len]f32 = blk: {
     var out: [palette.rgb.len]f32 = undefined;
-    for (&out, palette.rgb) |*o, c| {
-        const r: f32 = @floatFromInt(c >> 16 & 0xff);
-        const g: f32 = @floatFromInt(c >> 8 & 0xff);
-        const b: f32 = @floatFromInt(c & 0xff);
-        o.* = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    for (&out, palette.rgb) |*entry, rgb| {
+        const red: f32 = @floatFromInt(rgb >> 16 & 0xff);
+        const green: f32 = @floatFromInt(rgb >> 8 & 0xff);
+        const blue: f32 = @floatFromInt(rgb & 0xff);
+        entry.* = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
     }
     break :blk out;
 };
@@ -38,145 +38,145 @@ pub const Still = struct {
     jaggies: usize = 0,
 };
 
-pub fn still(gpa: std.mem.Allocator, g: Grid, ground: u8) !Still {
-    var s: Still = .{};
+pub fn still(gpa: std.mem.Allocator, grid: Grid, ground: u8) !Still {
+    var result: Still = .{};
     var used: [palette.rgb.len]bool = @splat(false);
-    const depth = try gpa.alloc(u8, g.px.len);
+    const depth = try gpa.alloc(u8, grid.px.len);
     defer gpa.free(depth);
-    depth_map(g, depth);
-    var n: f32 = 0;
-    var sum_l: f32 = 0;
-    var sum_d: f32 = 0;
-    var sum_t: f32 = 0;
-    var sum_ll: f32 = 0;
-    var sum_dd: f32 = 0;
-    var sum_tt: f32 = 0;
-    var sum_ld: f32 = 0;
-    var sum_lt: f32 = 0;
+    depth_map(grid, depth);
+    var count: f32 = 0;
+    var sum_luma: f32 = 0;
+    var sum_depth: f32 = 0;
+    var sum_slope: f32 = 0;
+    var sum_luma_sq: f32 = 0;
+    var sum_depth_sq: f32 = 0;
+    var sum_slope_sq: f32 = 0;
+    var sum_luma_depth: f32 = 0;
+    var sum_luma_slope: f32 = 0;
     var gap: f32 = 0;
-    for (0..g.h) |y| for (0..g.w) |x| {
-        const c = g.at(x, y);
-        if (c == 0 or c >= palette.rgb.len) continue;
-        s.pixels += 1;
-        used[c] = true;
-        const l = luma[c];
-        const ix: isize = @intCast(x);
-        const iy: isize = @intCast(y);
-        const open = !solid(g, ix - 1, iy) or !solid(g, ix + 1, iy) or !solid(g, ix, iy - 1) or
-            !solid(g, ix, iy + 1);
+    for (0..grid.h) |y| for (0..grid.w) |x| {
+        const color = grid.at(x, y);
+        if (color == 0 or color >= palette.rgb.len) continue;
+        result.pixels += 1;
+        used[color] = true;
+        const light = luma[color];
+        const cell_x: isize = @intCast(x);
+        const cell_y: isize = @intCast(y);
+        const open = !solid(grid, cell_x - 1, cell_y) or !solid(grid, cell_x + 1, cell_y) or
+            !solid(grid, cell_x, cell_y - 1) or !solid(grid, cell_x, cell_y + 1);
         if (open) {
-            s.edge += 1;
-            if (l < dark_luma) s.edge_dark += 1;
-            gap += @abs(l - luma[ground]);
+            result.edge += 1;
+            if (light < dark_luma) result.edge_dark += 1;
+            gap += @abs(light - luma[ground]);
             continue;
         }
-        const d: f32 = @floatFromInt(depth[y * g.w + x]);
-        const fx: f32 = @floatFromInt(x);
-        const fy: f32 = @floatFromInt(y);
-        const t = -(fx * 0.6 + fy * 0.8);
-        n += 1;
-        sum_l += l;
-        sum_d += d;
-        sum_t += t;
-        sum_ll += l * l;
-        sum_dd += d * d;
-        sum_tt += t * t;
-        sum_ld += l * d;
-        sum_lt += l * t;
+        const depth_value: f32 = @floatFromInt(depth[y * grid.w + x]);
+        const x_f: f32 = @floatFromInt(x);
+        const y_f: f32 = @floatFromInt(y);
+        const slope = -(x_f * 0.6 + y_f * 0.8);
+        count += 1;
+        sum_luma += light;
+        sum_depth += depth_value;
+        sum_slope += slope;
+        sum_luma_sq += light * light;
+        sum_depth_sq += depth_value * depth_value;
+        sum_slope_sq += slope * slope;
+        sum_luma_depth += light * depth_value;
+        sum_luma_slope += light * slope;
     };
-    for (used[1..]) |u| s.colors += @intFromBool(u);
-    s.orphans = orphans(g);
-    const cl = try clusters(gpa, g);
-    s.specks = cl.specks;
-    s.clusters = cl.count;
-    s.solidity = try solidity(gpa, g, s.pixels);
-    s.jaggies = try jaggies(gpa, g);
-    if (s.edge > 0) s.contrast = gap / @as(f32, @floatFromInt(s.edge));
-    s.pillow = corr(n, sum_l, sum_d, sum_ll, sum_dd, sum_ld);
-    s.lit = corr(n, sum_l, sum_t, sum_ll, sum_tt, sum_lt);
-    return s;
+    for (used[1..]) |in_use| result.colors += @intFromBool(in_use);
+    result.orphans = orphans(grid);
+    const cluster_info = try clusters(gpa, grid);
+    result.specks = cluster_info.specks;
+    result.clusters = cluster_info.count;
+    result.solidity = try solidity(gpa, grid, result.pixels);
+    result.jaggies = try jaggies(gpa, grid);
+    if (result.edge > 0) result.contrast = gap / @as(f32, @floatFromInt(result.edge));
+    result.pillow = corr(count, sum_luma, sum_depth, sum_luma_sq, sum_depth_sq, sum_luma_depth);
+    result.lit = corr(count, sum_luma, sum_slope, sum_luma_sq, sum_slope_sq, sum_luma_slope);
+    return result;
 }
 
-fn corr(n: f32, sa: f32, sb: f32, saa: f32, sbb: f32, sab: f32) f32 {
-    if (n < 4) return 0;
-    const cov = sab - sa * sb / n;
-    const va = saa - sa * sa / n;
-    const vb = sbb - sb * sb / n;
-    if (va <= 1e-6 or vb <= 1e-6) return 0;
-    return cov / @sqrt(va * vb);
+fn corr(count: f32, sum_a: f32, sum_b: f32, sum_aa: f32, sum_bb: f32, sum_ab: f32) f32 {
+    if (count < 4) return 0;
+    const covariance = sum_ab - sum_a * sum_b / count;
+    const variance_a = sum_aa - sum_a * sum_a / count;
+    const variance_b = sum_bb - sum_b * sum_b / count;
+    if (variance_a <= 1e-6 or variance_b <= 1e-6) return 0;
+    return covariance / @sqrt(variance_a * variance_b);
 }
 
-fn depth_map(g: Grid, depth: []u8) void {
-    for (0..g.h) |y| for (0..g.w) |x| {
-        if (!solid(g, @intCast(x), @intCast(y))) {
-            depth[y * g.w + x] = 0;
+fn depth_map(grid: Grid, depth: []u8) void {
+    for (0..grid.h) |y| for (0..grid.w) |x| {
+        if (!solid(grid, @intCast(x), @intCast(y))) {
+            depth[y * grid.w + x] = 0;
             continue;
         }
-        var d: u8 = 1;
-        search: while (d < max_depth) : (d += 1) {
-            const r: isize = d;
-            var dy: isize = -r;
-            while (dy <= r) : (dy += 1) {
-                var dx: isize = -r;
-                while (dx <= r) : (dx += 1) {
-                    const ix: isize = @as(isize, @intCast(x)) + dx;
-                    const iy: isize = @as(isize, @intCast(y)) + dy;
-                    if (!solid(g, ix, iy)) break :search;
+        var reach: u8 = 1;
+        search: while (reach < max_depth) : (reach += 1) {
+            const radius: isize = reach;
+            var dy: isize = -radius;
+            while (dy <= radius) : (dy += 1) {
+                var dx: isize = -radius;
+                while (dx <= radius) : (dx += 1) {
+                    const cell_x: isize = @as(isize, @intCast(x)) + dx;
+                    const cell_y: isize = @as(isize, @intCast(y)) + dy;
+                    if (!solid(grid, cell_x, cell_y)) break :search;
                 }
             }
         }
-        depth[y * g.w + x] = d;
+        depth[y * grid.w + x] = reach;
     };
 }
 
-pub fn orphans(g: Grid) usize {
-    var n: usize = 0;
-    for (0..g.h) |y| for (0..g.w) |x| {
-        const c = g.at(x, y);
-        if (c == 0 or c >= palette.rgb.len) continue;
-        if (same_neighbors(g, x, y, c) == 0) n += 1;
+pub fn orphans(grid: Grid) usize {
+    var count: usize = 0;
+    for (0..grid.h) |y| for (0..grid.w) |x| {
+        const color = grid.at(x, y);
+        if (color == 0 or color >= palette.rgb.len) continue;
+        if (same_neighbors(grid, x, y, color) == 0) count += 1;
     };
-    return n;
+    return count;
 }
 
-fn same_neighbors(g: Grid, x: usize, y: usize, c: u8) usize {
-    var n: usize = 0;
+fn same_neighbors(grid: Grid, x: usize, y: usize, color: u8) usize {
+    var count: usize = 0;
     for (0..3) |dy| for (0..3) |dx| {
         if (dx == 1 and dy == 1) continue;
-        if (x + dx < 1 or y + dy < 1 or x + dx > g.w or y + dy > g.h) continue;
-        if (g.at(x + dx - 1, y + dy - 1) == c) n += 1;
+        if (x + dx < 1 or y + dy < 1 or x + dx > grid.w or y + dy > grid.h) continue;
+        if (grid.at(x + dx - 1, y + dy - 1) == color) count += 1;
     };
-    return n;
+    return count;
 }
 
 const Clusters = struct { count: usize = 0, specks: usize = 0 };
 
-fn clusters(gpa: std.mem.Allocator, g: Grid) !Clusters {
-    const seen = try gpa.alloc(bool, g.px.len);
+fn clusters(gpa: std.mem.Allocator, grid: Grid) !Clusters {
+    const seen = try gpa.alloc(bool, grid.px.len);
     defer gpa.free(seen);
     @memset(seen, false);
-    const stack = try gpa.alloc(usize, g.px.len);
+    const stack = try gpa.alloc(usize, grid.px.len);
     defer gpa.free(stack);
     var out: Clusters = .{};
-    for (0..g.px.len) |start| {
-        const c = g.px[start];
-        if (seen[start] or c == 0 or c >= palette.rgb.len) continue;
+    for (0..grid.px.len) |start| {
+        const color = grid.px[start];
+        if (seen[start] or color == 0 or color >= palette.rgb.len) continue;
         var members: usize = 0;
         var top: usize = 1;
         stack[0] = start;
         seen[start] = true;
         while (top > 0) {
             top -= 1;
-            const i = stack[top];
+            const index = stack[top];
             members += 1;
-            const x = i % g.w;
-            const y = i / g.w;
+            const x = index % grid.w;
+            const y = index / grid.w;
             for (0..3) |dy| for (0..3) |dx| {
-                if (x + dx < 1 or y + dy < 1 or x + dx > g.w or y + dy > g.h) continue;
-                const q = (y + dy - 1) * g.w + x + dx - 1;
-                if (g.px[q] != c or seen[q]) continue;
-                seen[q] = true;
-                stack[top] = q;
+                if (x + dx < 1 or y + dy < 1 or x + dx > grid.w or y + dy > grid.h) continue;
+                const neighbor = (y + dy - 1) * grid.w + x + dx - 1;
+                if (grid.px[neighbor] != color or seen[neighbor]) continue;
+                seen[neighbor] = true;
+                stack[top] = neighbor;
                 top += 1;
             };
         }
@@ -186,131 +186,137 @@ fn clusters(gpa: std.mem.Allocator, g: Grid) !Clusters {
     return out;
 }
 
-fn solidity(gpa: std.mem.Allocator, g: Grid, area: usize) !f32 {
-    var pts: std.ArrayList([2]i32) = .empty;
-    defer pts.deinit(gpa);
-    for (0..g.h) |y| for (0..g.w) |x| {
-        if (!solid(g, @intCast(x), @intCast(y))) continue;
-        const ix: i32 = @intCast(x);
-        const iy: i32 = @intCast(y);
-        if (solid(g, ix - 1, iy) and solid(g, ix + 1, iy) and solid(g, ix, iy - 1) and
-            solid(g, ix, iy + 1)) continue;
-        for ([_][2]i32{ .{ 0, 0 }, .{ 1, 0 }, .{ 0, 1 }, .{ 1, 1 } }) |d| {
-            try pts.append(gpa, .{ ix + d[0], iy + d[1] });
+fn solidity(gpa: std.mem.Allocator, grid: Grid, area: usize) !f32 {
+    var points: std.ArrayList([2]i32) = .empty;
+    defer points.deinit(gpa);
+    for (0..grid.h) |y| for (0..grid.w) |x| {
+        if (!solid(grid, @intCast(x), @intCast(y))) continue;
+        const cell_x: i32 = @intCast(x);
+        const cell_y: i32 = @intCast(y);
+        if (solid(grid, cell_x - 1, cell_y) and solid(grid, cell_x + 1, cell_y) and
+            solid(grid, cell_x, cell_y - 1) and solid(grid, cell_x, cell_y + 1)) continue;
+        for ([_][2]i32{ .{ 0, 0 }, .{ 1, 0 }, .{ 0, 1 }, .{ 1, 1 } }) |offset| {
+            try points.append(gpa, .{ cell_x + offset[0], cell_y + offset[1] });
         }
     };
-    if (pts.items.len < 3) return 1;
-    std.mem.sort([2]i32, pts.items, {}, less);
-    const hull = try gpa.alloc([2]i32, pts.items.len * 2);
+    if (points.items.len < 3) return 1;
+    std.mem.sort([2]i32, points.items, {}, less);
+    const hull = try gpa.alloc([2]i32, points.items.len * 2);
     defer gpa.free(hull);
-    var k: usize = 0;
-    for (pts.items) |p| {
-        while (k >= 2 and cross(hull[k - 2], hull[k - 1], p) <= 0) k -= 1;
-        hull[k] = p;
-        k += 1;
+    var hull_len: usize = 0;
+    for (points.items) |point| {
+        while (hull_len >= 2 and cross(hull[hull_len - 2], hull[hull_len - 1], point) <= 0) {
+            hull_len -= 1;
+        }
+        hull[hull_len] = point;
+        hull_len += 1;
     }
-    const lower = k + 1;
-    var i = pts.items.len - 1;
-    while (i > 0) {
-        i -= 1;
-        const p = pts.items[i];
-        while (k >= lower and cross(hull[k - 2], hull[k - 1], p) <= 0) k -= 1;
-        hull[k] = p;
-        k += 1;
+    const lower = hull_len + 1;
+    var index = points.items.len - 1;
+    while (index > 0) {
+        index -= 1;
+        const point = points.items[index];
+        while (hull_len >= lower and cross(hull[hull_len - 2], hull[hull_len - 1], point) <= 0) {
+            hull_len -= 1;
+        }
+        hull[hull_len] = point;
+        hull_len += 1;
     }
     var twice: i64 = 0;
-    for (0..k - 1) |j| {
-        const a = hull[j];
-        const b = hull[j + 1];
-        twice += @as(i64, a[0]) * b[1] - @as(i64, b[0]) * a[1];
+    for (0..hull_len - 1) |edge| {
+        const from = hull[edge];
+        const to = hull[edge + 1];
+        twice += @as(i64, from[0]) * to[1] - @as(i64, to[0]) * from[1];
     }
     const hull_area = @as(f32, @floatFromInt(@abs(twice))) / 2;
     if (hull_area <= 0) return 1;
     return @as(f32, @floatFromInt(area)) / hull_area;
 }
 
-fn less(_: void, a: [2]i32, b: [2]i32) bool {
-    return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]);
+fn less(_: void, left: [2]i32, right: [2]i32) bool {
+    return left[0] < right[0] or (left[0] == right[0] and left[1] < right[1]);
 }
 
-fn cross(o: [2]i32, a: [2]i32, b: [2]i32) i64 {
-    return @as(i64, a[0] - o[0]) * (b[1] - o[1]) - @as(i64, a[1] - o[1]) * (b[0] - o[0]);
+fn cross(origin: [2]i32, first: [2]i32, second: [2]i32) i64 {
+    const along_first = @as(i64, first[0] - origin[0]) * (second[1] - origin[1]);
+    const along_second = @as(i64, first[1] - origin[1]) * (second[0] - origin[0]);
+    return along_first - along_second;
 }
 
-fn jaggies(gpa: std.mem.Allocator, g: Grid) !usize {
-    const n = @max(g.w, g.h);
-    const prof = try gpa.alloc(i32, n);
-    defer gpa.free(prof);
+fn jaggies(gpa: std.mem.Allocator, grid: Grid) !usize {
+    const longest = @max(grid.w, grid.h);
+    const profile = try gpa.alloc(i32, longest);
+    defer gpa.free(profile);
     var total: usize = 0;
     for (0..4) |side| {
-        const len = if (side < 2) g.w else g.h;
-        for (0..len) |i| {
-            prof[i] = -1;
-            const other = if (side < 2) g.h else g.w;
-            for (0..other) |k| {
-                const j = if (side % 2 == 0) k else other - 1 - k;
-                const x = if (side < 2) i else j;
-                const y = if (side < 2) j else i;
-                if (solid(g, @intCast(x), @intCast(y))) {
-                    prof[i] = @intCast(j);
+        const len = if (side < 2) grid.w else grid.h;
+        for (0..len) |index| {
+            profile[index] = -1;
+            const other = if (side < 2) grid.h else grid.w;
+            for (0..other) |step| {
+                const depth = if (side % 2 == 0) step else other - 1 - step;
+                const x = if (side < 2) index else depth;
+                const y = if (side < 2) depth else index;
+                if (solid(grid, @intCast(x), @intCast(y))) {
+                    profile[index] = @intCast(depth);
                     break;
                 }
             }
         }
-        total += lumps(prof[0..len]);
+        total += lumps(profile[0..len]);
     }
     return total;
 }
 
 const max_runs = 64;
 
-fn lumps(prof: []const i32) usize {
+fn lumps(profile: []const i32) usize {
     var runs: [max_runs]i32 = undefined;
     var dirs: [max_runs]i32 = undefined;
-    var n: usize = 0;
+    var run_count: usize = 0;
     var count: usize = 0;
-    var i: usize = 0;
-    while (i < prof.len) {
-        if (prof[i] < 0) {
-            n = 0;
-            i += 1;
+    var index: usize = 0;
+    while (index < profile.len) {
+        if (profile[index] < 0) {
+            run_count = 0;
+            index += 1;
             continue;
         }
-        var j = i;
-        while (j + 1 < prof.len and prof[j + 1] == prof[i]) j += 1;
-        const next = if (j + 1 < prof.len) prof[j + 1] else -1;
-        const step = if (next < 0) 0 else next - prof[i];
+        var run_end = index;
+        while (run_end + 1 < profile.len and profile[run_end + 1] == profile[index]) run_end += 1;
+        const next = if (run_end + 1 < profile.len) profile[run_end + 1] else -1;
+        const step = if (next < 0) 0 else next - profile[index];
         if (@abs(step) != 1) {
-            if (n < max_runs) {
-                runs[n] = @intCast(j - i + 1);
-                dirs[n] = 0;
-                n += 1;
+            if (run_count < max_runs) {
+                runs[run_count] = @intCast(run_end - index + 1);
+                dirs[run_count] = 0;
+                run_count += 1;
             }
-            count += scan(runs[0..n], dirs[0..n]);
-            n = 0;
-        } else if (n < max_runs) {
-            runs[n] = @intCast(j - i + 1);
-            dirs[n] = step;
-            n += 1;
+            count += scan(runs[0..run_count], dirs[0..run_count]);
+            run_count = 0;
+        } else if (run_count < max_runs) {
+            runs[run_count] = @intCast(run_end - index + 1);
+            dirs[run_count] = step;
+            run_count += 1;
         }
-        i = j + 1;
+        index = run_end + 1;
     }
-    count += scan(runs[0..n], dirs[0..n]);
+    count += scan(runs[0..run_count], dirs[0..run_count]);
     return count;
 }
 
 fn scan(runs: []const i32, dirs: []const i32) usize {
     var count: usize = 0;
     if (runs.len < 4) return 0;
-    for (2..runs.len - 2) |k| {
-        if (dirs[k - 1] != dirs[k] or dirs[k] == 0) continue;
-        const a = runs[k - 1];
-        const b = runs[k];
-        const c = runs[k + 1];
-        const z = runs[k - 2];
-        const extreme = (b < a and b < c) or (b > a and b > c);
-        const trend = (z > a and a > b) or (z < a and a < b);
-        if (extreme and (trend or @abs(a - b) >= 2 or @abs(c - b) >= 2)) count += 1;
+    for (2..runs.len - 2) |index| {
+        if (dirs[index - 1] != dirs[index] or dirs[index] == 0) continue;
+        const before = runs[index - 1];
+        const at = runs[index];
+        const after = runs[index + 1];
+        const earlier = runs[index - 2];
+        const extreme = (at < before and at < after) or (at > before and at > after);
+        const trend = (earlier > before and before > at) or (earlier < before and before < at);
+        if (extreme and (trend or @abs(before - at) >= 2 or @abs(after - at) >= 2)) count += 1;
     }
     return count;
 }
@@ -325,34 +331,34 @@ pub const Frame = struct {
     cy: f32 = 0,
 };
 
-pub fn frame(g: Grid) Frame {
-    var f: Frame = .{ .top = g.h, .left = g.w };
-    var sx: f32 = 0;
-    var sy: f32 = 0;
-    for (0..g.h) |y| for (0..g.w) |x| {
-        if (!solid(g, @intCast(x), @intCast(y))) continue;
-        f.area += 1;
-        f.top = @min(f.top, y);
-        f.foot = @max(f.foot, y);
-        f.left = @min(f.left, x);
-        f.right = @max(f.right, x);
-        sx += @floatFromInt(x);
-        sy += @floatFromInt(y);
+pub fn frame(grid: Grid) Frame {
+    var result: Frame = .{ .top = grid.h, .left = grid.w };
+    var sum_x: f32 = 0;
+    var sum_y: f32 = 0;
+    for (0..grid.h) |y| for (0..grid.w) |x| {
+        if (!solid(grid, @intCast(x), @intCast(y))) continue;
+        result.area += 1;
+        result.top = @min(result.top, y);
+        result.foot = @max(result.foot, y);
+        result.left = @min(result.left, x);
+        result.right = @max(result.right, x);
+        sum_x += @floatFromInt(x);
+        sum_y += @floatFromInt(y);
     };
-    if (f.area > 0) {
-        f.cx = sx / @as(f32, @floatFromInt(f.area));
-        f.cy = sy / @as(f32, @floatFromInt(f.area));
+    if (result.area > 0) {
+        result.cx = sum_x / @as(f32, @floatFromInt(result.area));
+        result.cy = sum_y / @as(f32, @floatFromInt(result.area));
     }
-    return f;
+    return result;
 }
 
 pub const Change = struct { ratio: f32 = 0, thirds: [3]f32 = @splat(0) };
 
-pub fn change(a: Grid, b: Grid) Change {
-    var top: usize = a.h;
+pub fn change(previous: Grid, current: Grid) Change {
+    var top: usize = previous.h;
     var bottom: usize = 0;
-    for (0..a.h) |y| for (0..a.w) |x| {
-        if (a.at(x, y) == 0 and b.at(x, y) == 0) continue;
+    for (0..previous.h) |y| for (0..previous.w) |x| {
+        if (previous.at(x, y) == 0 and current.at(x, y) == 0) continue;
         top = @min(top, y);
         bottom = @max(bottom, y);
     };
@@ -360,24 +366,24 @@ pub fn change(a: Grid, b: Grid) Change {
     const span = bottom - top + 1;
     var union_px: usize = 0;
     var changed: usize = 0;
-    var per: [3]usize = @splat(0);
-    for (0..a.h) |y| for (0..a.w) |x| {
-        const p = a.at(x, y);
-        const q = b.at(x, y);
-        if (p == 0 and q == 0) continue;
+    var per_third: [3]usize = @splat(0);
+    for (0..previous.h) |y| for (0..previous.w) |x| {
+        const old_px = previous.at(x, y);
+        const new_px = current.at(x, y);
+        if (old_px == 0 and new_px == 0) continue;
         union_px += 1;
-        if (p == q) continue;
+        if (old_px == new_px) continue;
         changed += 1;
-        per[@min(2, (y - top) * 3 / span)] += 1;
+        per_third[@min(2, (y - top) * 3 / span)] += 1;
     };
-    var c: Change = .{ .ratio = ratio(changed, union_px) };
-    for (&c.thirds, per) |*t, v| t.* = ratio(v, changed);
-    return c;
+    var result: Change = .{ .ratio = ratio(changed, union_px) };
+    for (&result.thirds, per_third) |*third, moved| third.* = ratio(moved, changed);
+    return result;
 }
 
-fn ratio(a: usize, b: usize) f32 {
-    if (b == 0) return 0;
-    return @as(f32, @floatFromInt(a)) / @as(f32, @floatFromInt(b));
+fn ratio(part: usize, whole: usize) f32 {
+    if (whole == 0) return 0;
+    return @as(f32, @floatFromInt(part)) / @as(f32, @floatFromInt(whole));
 }
 
 pub const Limits = struct {
@@ -421,60 +427,71 @@ const Issues = struct {
 
 pub fn issues_still(
     gpa: std.mem.Allocator,
-    s: Still,
-    lim: Limits,
-    i: usize,
+    measured: Still,
+    limits: Limits,
+    frame_index: usize,
     out: *std.ArrayList(Issue),
 ) !void {
     const add: Issues = .{ .gpa = gpa, .list = out };
-    const px: f32 = @floatFromInt(@max(1, s.pixels));
-    const speck_share = @as(f32, @floatFromInt(s.specks)) / px;
-    if (speck_share > lim.specks_share) try add.add(10, "specks (noisy clusters)", i, speck_share);
-    const orph = @as(f32, @floatFromInt(s.orphans)) * 100 / px;
-    if (orph > lim.orphans_per_100) try add.add(8, "orphan pixels per 100", i, orph);
-    const dark = ratio(s.edge_dark, s.edge);
-    if (dark < lim.edge_dark_share) try add.add(8, "edge not dark (outline)", i, dark);
-    const pillow = s.pillow - s.lit;
-    if (pillow > lim.pillow_margin) try add.add(10, "pillow shading", i, pillow);
-    if (s.contrast < lim.contrast) try add.add(6, "low contrast to ground", i, s.contrast);
-    if (s.colors > lim.max_colors) try add.add(4, "too many colors", i, @floatFromInt(s.colors));
-    if (s.jaggies > lim.jaggies) try add.add(4, "lumpy outline", i, @floatFromInt(s.jaggies));
+    const pixels: f32 = @floatFromInt(@max(1, measured.pixels));
+    const speck_share = @as(f32, @floatFromInt(measured.specks)) / pixels;
+    if (speck_share > limits.specks_share) {
+        try add.add(10, "specks (noisy clusters)", frame_index, speck_share);
+    }
+    const orphan_rate = @as(f32, @floatFromInt(measured.orphans)) * 100 / pixels;
+    if (orphan_rate > limits.orphans_per_100) {
+        try add.add(8, "orphan pixels per 100", frame_index, orphan_rate);
+    }
+    const dark = ratio(measured.edge_dark, measured.edge);
+    if (dark < limits.edge_dark_share) try add.add(8, "edge not dark (outline)", frame_index, dark);
+    const pillow = measured.pillow - measured.lit;
+    if (pillow > limits.pillow_margin) try add.add(10, "pillow shading", frame_index, pillow);
+    if (measured.contrast < limits.contrast) {
+        try add.add(6, "low contrast to ground", frame_index, measured.contrast);
+    }
+    if (measured.colors > limits.max_colors) {
+        try add.add(4, "too many colors", frame_index, @floatFromInt(measured.colors));
+    }
+    if (measured.jaggies > limits.jaggies) {
+        try add.add(4, "lumpy outline", frame_index, @floatFromInt(measured.jaggies));
+    }
 }
 
 pub fn issues_motion(
     gpa: std.mem.Allocator,
     frames: []const Frame,
     changes: []const Change,
-    lim: Limits,
+    limits: Limits,
     out: *std.ArrayList(Issue),
 ) !void {
     const add: Issues = .{ .gpa = gpa, .list = out };
     if (frames.len < 2) return;
-    var lo: usize = std.math.maxInt(usize);
-    var hi: usize = 0;
-    for (frames) |f| {
-        lo = @min(lo, f.area);
-        hi = @max(hi, f.area);
+    var smallest: usize = std.math.maxInt(usize);
+    var largest: usize = 0;
+    for (frames) |frame_item| {
+        smallest = @min(smallest, frame_item.area);
+        largest = @max(largest, frame_item.area);
     }
-    const drift = ratio(hi - lo, hi);
-    if (drift > lim.area_drift) try add.add(6, "volume drift", 0, drift);
-    for (changes, 1..) |c, i| {
-        if (c.ratio < lim.min_change) {
-            try add.add(6, "frame barely changes", i, c.ratio);
-        } else if (c.ratio > lim.max_change) {
-            try add.add(4, "frame pops", i, c.ratio);
+    const drift = ratio(largest - smallest, largest);
+    if (drift > limits.area_drift) try add.add(6, "volume drift", 0, drift);
+    for (changes, 1..) |change_item, index| {
+        if (change_item.ratio < limits.min_change) {
+            try add.add(6, "frame barely changes", index, change_item.ratio);
+        } else if (change_item.ratio > limits.max_change) {
+            try add.add(4, "frame pops", index, change_item.ratio);
         }
-        const most = @max(c.thirds[0], @max(c.thirds[1], c.thirds[2]));
-        if (c.ratio >= lim.min_change and most > lim.one_third) {
-            try add.add(6, "only one third moves (stiff pose)", i, most);
+        const thirds = change_item.thirds;
+        const most = @max(thirds[0], @max(thirds[1], thirds[2]));
+        if (change_item.ratio >= limits.min_change and most > limits.one_third) {
+            try add.add(6, "only one third moves (stiff pose)", index, most);
         }
     }
 }
 
 pub fn score(list: []const Issue) u8 {
-    var s: i32 = 100;
-    for (list) |i| s -= i.cost;
-    return @intCast(@max(0, s));
+    var points: i32 = 100;
+    for (list) |issue| points -= issue.cost;
+    return @intCast(@max(0, points));
 }
 
 test "still: an outlined lit ball beats a pillow shaded one" {

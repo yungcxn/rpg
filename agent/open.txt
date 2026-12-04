@@ -5,9 +5,9 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   1. style pass round 2 (kb/design.txt code, kb/style-audit.txt: game and robots left):
      lanes as chains of crew jobs (agent/crew/style-<lane>-<n>, rules crew/_shared/
      lane.txt), worktrees ~/Documents/rpg-lanes/<lane>. Merged: tools 1-11 (px, raster),
-     player 1-9, scene 1-9. Next after the user's save point: style-robots-1 (ORDER 1-11,
-     poise.zig, scene constant groups) and style-tools-4 (naming rest, kits_page.py to
-     zig); then the game lane last.
+     player 1-9, scene 1-9, tools 12-15 (naming rest, px page replaces kits_page.py).
+     Running from 7258ac9: style-robots-1 (ORDER 1-11, poise.zig, scene constant groups);
+     then the game lane last.
   2. skill tree right after the game lane (kb/hands-tree.txt, kb/design.txt skill tree):
      the menu, enhancers and heart and stamina pieces, a branch per form with the levels
      decided (cyborg weapons and saber, vampire, werewolf); in development the start

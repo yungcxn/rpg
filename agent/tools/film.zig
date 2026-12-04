@@ -6,14 +6,21 @@ const palette_rgba = @import("palette_rgba.zig");
 
 const Grid = @import("Grid.zig");
 
-const bg = [4]u8{ 90, 90, 90, 255 };
+const background = [4]u8{ 90, 90, 90, 255 };
 const gap_px = 2;
 
-fn cell(gpa: std.mem.Allocator, g: Grid, cx: usize, cy: usize, cw: usize, ch: usize) ![]u8 {
-    const px = try gpa.alloc(u8, cw * ch);
-    for (0..ch) |y| for (0..cw) |x| {
-        const v = g.px[(cy * ch + y) * g.w + cx * cw + x];
-        px[y * cw + x] = if (v >= palette.rgb.len) 0 else v;
+fn cell(
+    gpa: std.mem.Allocator,
+    grid: Grid,
+    cell_x: usize,
+    cell_y: usize,
+    cell_w: usize,
+    cell_h: usize,
+) ![]u8 {
+    const px = try gpa.alloc(u8, cell_w * cell_h);
+    for (0..cell_h) |y| for (0..cell_w) |x| {
+        const value = grid.px[(cell_y * cell_h + y) * grid.w + cell_x * cell_w + x];
+        px[y * cell_w + x] = if (value >= palette.rgb.len) 0 else value;
     };
     return px;
 }
@@ -21,65 +28,73 @@ fn cell(gpa: std.mem.Allocator, g: Grid, cx: usize, cy: usize, cw: usize, ch: us
 const Canvas = struct {
     img: png.Rgba,
 
-    fn put(c: Canvas, x: usize, y: usize, v: [4]u8) void {
-        if (x < c.img.w and y < c.img.h) c.img.at(x, y).* = v;
+    fn put(self: Canvas, x: usize, y: usize, value: [4]u8) void {
+        if (x < self.img.w and y < self.img.h) self.img.at(x, y).* = value;
     }
 
     fn blit(
-        c: Canvas,
+        self: Canvas,
         px: []const u8,
         under: ?[]const u8,
         ground: ?[]const u8,
-        cw: usize,
-        ch: usize,
-        x0: usize,
-        y0: usize,
-        s: usize,
+        cell_w: usize,
+        cell_h: usize,
+        origin_x: usize,
+        origin_y: usize,
+        scale: usize,
     ) void {
-        for (0..ch * s) |y| for (0..cw * s) |x| {
-            const i = y / s * cw + x / s;
-            var v = bg;
-            if (ground) |gr| v = palette_rgba.opaque_of(gr[(y / s % 16) * 16 + x / s % 16]);
-            if (under) |u| if (u[i] != 0) {
-                const g = palette_rgba.opaque_of(u[i]);
-                for (0..3) |k| v[k] = @intCast((@as(u16, g[k]) + @as(u16, v[k]) * 3) / 4);
+        for (0..cell_h * scale) |y| for (0..cell_w * scale) |x| {
+            const index = y / scale * cell_w + x / scale;
+            var value = background;
+            if (ground) |ground_px| {
+                value = palette_rgba.opaque_of(ground_px[(y / scale % 16) * 16 + x / scale % 16]);
+            }
+            if (under) |under_px| if (under_px[index] != 0) {
+                const under_rgb = palette_rgba.opaque_of(under_px[index]);
+                for (0..3) |channel| {
+                    const mixed = @as(u16, under_rgb[channel]) + @as(u16, value[channel]) * 3;
+                    value[channel] = @intCast(mixed / 4);
+                }
             };
-            if (px[i] != 0) v = palette_rgba.opaque_of(px[i]);
-            c.put(x0 + x, y0 + y, v);
+            if (px[index] != 0) value = palette_rgba.opaque_of(px[index]);
+            self.put(origin_x + x, origin_y + y, value);
         };
     }
 };
 
 pub fn film(
     gpa: std.mem.Allocator,
-    g: Grid,
-    cw: usize,
-    ch: usize,
+    grid: Grid,
+    cell_w: usize,
+    cell_h: usize,
     ground: []const u8,
-    s: usize,
+    scale: usize,
 ) !png.Rgba {
-    const nx = g.w / cw;
-    const ny = g.h / ch;
-    const band_w = nx * (cw * s + gap_px);
-    const strip_h = 2 * (ch * s + gap_px) + ch * 2 + gap_px + ch + 3 * gap_px;
+    const columns = grid.w / cell_w;
+    const rows = grid.h / cell_h;
+    const band_w = columns * (cell_w * scale + gap_px);
+    const strip_h = 2 * (cell_h * scale + gap_px) + cell_h * 2 + gap_px + cell_h + 3 * gap_px;
     const img: png.Rgba = .{
         .w = @intCast(band_w),
-        .h = @intCast(ny * strip_h),
-        .px = try gpa.alloc(u8, band_w * ny * strip_h * 4),
+        .h = @intCast(rows * strip_h),
+        .px = try gpa.alloc(u8, band_w * rows * strip_h * 4),
     };
-    const c: Canvas = .{ .img = img };
-    for (0..img.w * img.h) |i| img.px[i * 4 ..][0..4].* = .{ 40, 40, 48, 255 };
-    for (0..ny) |sy| {
-        const y0 = sy * strip_h;
-        for (0..nx) |fx| {
-            const cur = try cell(gpa, g, fx, sy, cw, ch);
-            const prev = try cell(gpa, g, (fx + nx - 1) % nx, sy, cw, ch);
-            const x0 = fx * (cw * s + gap_px);
-            c.blit(cur, null, null, cw, ch, x0, y0, s);
-            c.blit(cur, prev, null, cw, ch, x0, y0 + ch * s + gap_px, s);
-            const yc = y0 + 2 * (ch * s + gap_px);
-            c.blit(cur, null, ground, cw, ch, fx * cw * 2, yc, 2);
-            c.blit(cur, null, ground, cw, ch, fx * cw, yc + ch * 2 + gap_px, 1);
+    const canvas: Canvas = .{ .img = img };
+    for (0..img.w * img.h) |index| img.px[index * 4 ..][0..4].* = .{ 40, 40, 48, 255 };
+    for (0..rows) |row| {
+        const origin_y = row * strip_h;
+        for (0..columns) |column| {
+            const current = try cell(gpa, grid, column, row, cell_w, cell_h);
+            const before = (column + columns - 1) % columns;
+            const previous = try cell(gpa, grid, before, row, cell_w, cell_h);
+            const origin_x = column * (cell_w * scale + gap_px);
+            canvas.blit(current, null, null, cell_w, cell_h, origin_x, origin_y, scale);
+            const diff_y = origin_y + cell_h * scale + gap_px;
+            canvas.blit(current, previous, null, cell_w, cell_h, origin_x, diff_y, scale);
+            const zoom_y = origin_y + 2 * (cell_h * scale + gap_px);
+            canvas.blit(current, null, ground, cell_w, cell_h, column * cell_w * 2, zoom_y, 2);
+            const small_y = zoom_y + cell_h * 2 + gap_px;
+            canvas.blit(current, null, ground, cell_w, cell_h, column * cell_w, small_y, 1);
         }
     }
     return img;
@@ -87,63 +102,82 @@ pub fn film(
 
 pub const Mode = enum { anim, props, fx };
 
-fn report_issue(out: *std.Io.Writer, i: grade.Issue) !void {
-    try out.print("  -{d:<2} frame {d}: {s} ({d:.2})\n", .{ i.cost, i.frame, i.what, i.value });
+fn report_issue(out: *std.Io.Writer, issue: grade.Issue) !void {
+    try out.print("  -{d:<2} frame {d}: {s} ({d:.2})\n", .{
+        issue.cost, issue.frame, issue.what, issue.value,
+    });
 }
 
 pub fn report(
     gpa: std.mem.Allocator,
     out: *std.Io.Writer,
-    g: Grid,
-    cw: usize,
-    ch: usize,
+    grid: Grid,
+    cell_w: usize,
+    cell_h: usize,
     ground: u8,
     mode: Mode,
 ) !u8 {
-    const lim: grade.Limits = if (mode == .fx) grade.fx_limits else .{};
-    const nx = g.w / cw;
-    const ny = g.h / ch;
+    const limits: grade.Limits = if (mode == .fx) grade.fx_limits else .{};
+    const columns = grid.w / cell_w;
+    const rows = grid.h / cell_h;
     var lowest: u8 = 100;
-    for (0..ny) |sy| {
+    for (0..rows) |row| {
         var frames: std.ArrayList(grade.Frame) = .empty;
         var changes: std.ArrayList(grade.Change) = .empty;
         var issues: std.ArrayList(grade.Issue) = .empty;
-        var prev: ?[]u8 = null;
-        try out.print("strip {d}\n", .{sy});
-        for (0..nx) |fx| {
-            const px = try cell(gpa, g, fx, sy, cw, ch);
-            const img: Grid = .{ .w = cw, .h = ch, .px = px };
-            const f = grade.frame(img);
-            if (f.area == 0) continue;
-            const st = try grade.still(gpa, img, ground);
+        var previous: ?[]u8 = null;
+        try out.print("strip {d}\n", .{row});
+        for (0..columns) |column| {
+            const px = try cell(gpa, grid, column, row, cell_w, cell_h);
+            const img: Grid = .{ .w = cell_w, .h = cell_h, .px = px };
+            const frame_grade = grade.frame(img);
+            if (frame_grade.area == 0) continue;
+            const still = try grade.still(gpa, img, ground);
             try out.print(
                 "  f{d} px={d} colors={d} orphans={d} specks={d} edge_dark={d}/{d} " ++
                     "pillow={d:.2} lit={d:.2} contrast={d:.2} clusters={d} solid={d:.2} " ++
                     "jag={d} box={d},{d}..{d},{d} com={d:.1},{d:.1}",
                 .{
-                    fx,         st.pixels, st.colors, st.orphans,  st.specks,   st.edge_dark,
-                    st.edge,    st.pillow, st.lit,    st.contrast, st.clusters, st.solidity,
-                    st.jaggies, f.left,    f.top,     f.right,     f.foot,      f.cx,
-                    f.cy,
+                    column,
+                    still.pixels,
+                    still.colors,
+                    still.orphans,
+                    still.specks,
+                    still.edge_dark,
+                    still.edge,
+                    still.pillow,
+                    still.lit,
+                    still.contrast,
+                    still.clusters,
+                    still.solidity,
+                    still.jaggies,
+                    frame_grade.left,
+                    frame_grade.top,
+                    frame_grade.right,
+                    frame_grade.foot,
+                    frame_grade.cx,
+                    frame_grade.cy,
                 },
             );
-            if (prev) |p| {
-                const chg = grade.change(.{ .w = cw, .h = ch, .px = p }, img);
+            if (previous) |previous_px| {
+                const change = grade.change(.{ .w = cell_w, .h = cell_h, .px = previous_px }, img);
                 try out.print(" change={d:.2} thirds={d:.2}/{d:.2}/{d:.2}", .{
-                    chg.ratio, chg.thirds[0], chg.thirds[1], chg.thirds[2],
+                    change.ratio, change.thirds[0], change.thirds[1], change.thirds[2],
                 });
-                try changes.append(gpa, chg);
+                try changes.append(gpa, change);
             }
             try out.writeByte('\n');
-            try grade.issues_still(gpa, st, lim, fx, &issues);
-            try frames.append(gpa, f);
-            prev = px;
+            try grade.issues_still(gpa, still, limits, column, &issues);
+            try frames.append(gpa, frame_grade);
+            previous = px;
         }
-        if (mode == .anim) try grade.issues_motion(gpa, frames.items, changes.items, lim, &issues);
-        for (issues.items) |i| try report_issue(out, i);
-        const sc = grade.score(issues.items);
-        try out.print("  score {d}\n", .{sc});
-        lowest = @min(lowest, sc);
+        if (mode == .anim) {
+            try grade.issues_motion(gpa, frames.items, changes.items, limits, &issues);
+        }
+        for (issues.items) |issue| try report_issue(out, issue);
+        const score = grade.score(issues.items);
+        try out.print("  score {d}\n", .{score});
+        lowest = @min(lowest, score);
     }
     return lowest;
 }
