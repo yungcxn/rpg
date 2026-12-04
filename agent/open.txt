@@ -5,9 +5,9 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   1. style pass round 2 (kb/design.txt code, kb/style-audit.txt: game and robots left):
      lanes as chains of crew jobs (agent/crew/style-<lane>-<n>, rules crew/_shared/
      lane.txt), worktrees ~/Documents/rpg-lanes/<lane>. Merged: tools 1-11 (px, raster),
-     player 1-9, scene 1-9, tools 12-15 (naming rest, px page replaces kits_page.py).
-     Running from 7258ac9: style-robots-1 (ORDER 1-11, poise.zig, scene constant groups);
-     then the game lane last.
+     player 1-9, scene 1-9, tools 12-15, robots and world 1-10 plus poise.zig and scene
+     constant groups. Next: the game lane (brief agent/crew/style-game-1), after the
+     user's save point.
   2. skill tree right after the game lane (kb/hands-tree.txt, kb/design.txt skill tree):
      the menu, enhancers and heart and stamina pieces, a branch per form with the levels
      decided (cyborg weapons and saber, vampire, werewolf); in development the start
@@ -24,7 +24,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      table and movement in code (after the game lane: Game, combat, Player), d) a lane per
      class (frames, smear, particles, sounds, the specialty)
   7. forms (kb/design.txt forms, kits review, form levels): a) review grid (all options
-     of a slot on one page), b) cyborg movement page round 2 with more options, c) the
+     of a slot on one page: done), b) cyborg movement round 2 (crew cyborg-move-2: 7
+     options on one page, in ask.txt), c) the
      cyborg charge (5 levels for cannon and punch, mmx style charge anims) and saber (3
      levels, own names, last green) concepts as pages, d) vampire: red mist, red eyes,
      drain aura and latch on mana, bat swarm and blood shield 2 levels each, e) werewolf
@@ -61,6 +62,10 @@ noticed (fix or decide; one line each)
 - crew jobs wrote /tmp scratch and answered in markdown against their frame
 - the crab's alert, jab and windup play the grazer's robot_*; grazer and crab sounds play
   full at any distance (one fall for every kind: a q)
+- world tile flags (style audit finding 8): ledge, shallow, tall as one flags table;
+  only if a measurement of their readers shows a gain
+- robots.zig: the tripod's Lookout and tile helpers in scene/robot.zig could be a
+  robots/tripod file; circle, braced, in_blast, in_ring still in robots.zig
 - engine leftovers: R.Frame_pixels (main.zig) wants FramePixels; &base into Queue,
   SwapChain, Resources init; Audio chunk_frames beside Mixer.block_frames
 - the q playbook should grep kb/design.txt hard rules before offering options

@@ -5,12 +5,12 @@ const world_mod = @import("../world.zig");
 const particles = @import("../particles.zig");
 const robots_mod = @import("../robots.zig");
 const tripod = @import("../tripod.zig");
-const robot = @import("robot.zig");
+const poise = @import("poise.zig");
 
 const Dynamic = @This();
 pub const Keyed = struct { s: art.Sprite, key: f32 };
 
-pub const max = 192 + particles.max + robots_mod.max * (robot.poise_bar_w + 2) +
+pub const max = 192 + particles.max + robots_mod.max * (poise.bar_w + 2) +
     tripod.max_sprites;
 
 items: [max]Keyed = undefined,

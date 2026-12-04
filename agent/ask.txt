@@ -6,3 +6,7 @@ chat (playbooks/next.txt). The verdict goes to taste.txt, then the line goes.
   R2 L1 L2, triangle (wolf), options (the menu shows the pad's buttons), share (bag),
   pull the pad out and back in. Do rolls get eaten or the run start late? Does straight
   up on the stick walk up?
+- taste the cyborg movement, round 2 (mockups to pick from, not final art):
+  ~/Documents/rpg-review/2026-12-04-cyborg-move-2: step 1 seven moves side by side (a ram,
+  b hover run, c rail step, d afterimage dash, e jet hop, f grapple line, g booster skate),
+  step 2 the same with a robot in the path. Answer with letters, several allowed.

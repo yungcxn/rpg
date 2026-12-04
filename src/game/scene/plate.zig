@@ -6,11 +6,12 @@ const ui = @import("../ui.zig");
 const ink = @import("ink.zig");
 
 pub const inset = 9;
+pub const rule_inset = 4;
+
 const tab_pad = 5;
 const tab_dx = 6;
 const tab_overlap = 6;
 const tab_rise = art.plate.tab_h - tab_overlap;
-pub const rule_inset = 4;
 
 pub fn even(v: u32) u32 {
     return (v + 1) & ~@as(u32, 1);

@@ -16,13 +16,16 @@ const hud = @import("hud.zig");
 const scene = @import("../scene.zig");
 const inset = plate.inset;
 const rule_inset = plate.rule_inset;
+
 const arrow_blink_ticks = 20;
 const footer_label_gap = 3;
 const footer_item_gap = 10;
 const arrow_dx = 6;
+
 const bag_heading_dy = 5;
 const bag_line_dy = 4;
 const cursor_gap = 2;
+
 const talk_text_dy = inset + 1;
 
 pub const talk_size: ui.Size = .{ .w = 208, .h = plate.even(talk_text_dy + (dialogue.rows - 1) *

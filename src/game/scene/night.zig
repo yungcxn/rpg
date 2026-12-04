@@ -5,18 +5,23 @@ const lighting = @import("../lighting.zig");
 const cull = @import("cull.zig");
 
 pub const max_fireflies = 8;
+
 const night_from = 20.5;
 const night_to = 5;
+
 const firefly_fade_below = -0.4;
 const firefly_fade_rate = 1.3;
 const firefly_fade_phase = 2.1;
+
 const firefly_drift_rate = [2]f32{ 0.6, 0.9 };
 const firefly_drift_phase = [2]f32{ 1.7, 2.3 };
-pub const firefly_glow_dy = 1;
 const firefly_drift = [2]f32{ 14, 8 };
+
+pub const firefly_glow_dy = 1;
 pub const firefly_light_radius = 14;
 pub const firefly_color = 0x9c8a30;
 pub const firefly_height = 12;
+
 pub const lamp_light_radius = 60;
 pub const lamp_color = 0xffb060;
 pub const window_color = 0xc07838;

@@ -8,6 +8,7 @@ const common = @import("frames.zig");
 const crab = @import("crab.zig");
 const Dir = art.Dir;
 const tile_px = art.tile_px;
+
 const idle_ticks = 30;
 const chase_ticks = 6;
 const spin_ticks = 2;

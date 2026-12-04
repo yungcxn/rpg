@@ -1,0 +1,6 @@
+done: style-robots-1 (2.80 usd): world/ (grid, types, terrain, Builder, roads, fields,
+  bake, map, tests; world.zig 40 lines of re-exports, the world hash checked identical),
+  robots/ (vec, types, creatures, Herd, Blasters, Tripods tables, tests), scene/poise.zig
+  ends the scene cycle, scene constants grouped. Merged, gate --gpu green, worktree
+  archived. No Robots.zig or World.zig rename (neither file is a struct); flag tables
+  wait on a measurement (open.txt).
