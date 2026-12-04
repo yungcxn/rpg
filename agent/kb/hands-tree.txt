@@ -1,7 +1,8 @@
 hands-tree: left / right hand and the skill tree, concept (agent, 2026-12-04)
 
-Doc only, read against HEAD d2b4716 (the game not run). The user's decisions: kb/design.txt
-2026-12-04 (generic features q round: hands, progression). Numbers are proposals, untuned.
+Hands: doc only, read against HEAD d2b4716 (the game not run); the tree part is built (tree.zig).
+The user's decisions: kb/design.txt 2026-12-04 (generic features q round: hands,
+progression). Numbers are proposals, untuned.
 Line refs: file:line at d2b4716. Picks marked "rec" are the agent's; the q's at the end decide.
 
 today (what the two systems replace or grow from):
@@ -127,96 +128,133 @@ progression, for the player:
   cell, a capsule like the stamina bar's with a pink core that pulses, a low hum close by;
   a tool, nothing revered. Found: a toast with the count; the bag's tree tab gets a sand dot
   while one is unspent.
-- where (for the full world, placed as regions land; fewer if the world stays small): 40
-  enhancers: 14 secrets (hidden spots, behind tools, ruins), 14 the first fall of each
-  creature kind (crab, collie, banger, kite, pigeonhole, heron, glass, buzzard, baler,
-  condenser, shrike, stag, tripod, pike: each new kind teaches and pays once), 8 chests deep
-  in ruins, 4 chores (the herd drive, a kite reel). Heart pieces: secrets 12, chores 4, big
-  creatures 4. Stamina pieces: places hard to reach on foot (ledge routes, timed crossings).
+- where (placed as regions land): the world holds 96 enhancers; the whole tree costs 91, so
+  everything is buyable (a test checks the count) and 5 are spare for the leopard's branch.
+  Spread: 32 secrets (hidden spots, behind tools, ruins), 14 the first fall of each creature
+  kind (crab, collie, banger, kite, pigeonhole, heron, glass, buzzard, baler, condenser,
+  shrike, stag, tripod, pike: each new kind teaches and pays once), 28 chests deep in ruins,
+  10 chores (the herd drive, a kite reel), 4 form gains, 8 spare. Heart pieces: secrets 12,
+  chores 4, big creatures 4. Stamina pieces: places hard to reach on foot (ledge routes,
+  timed crossings).
 
-tree, for the player:
-- 5 branches (rec, q6): Blade, Body, Signal (spells), Forms, Hands. A branch: a root, two
-  twigs of two, a tip that needs either twig's end (6 nodes); Forms: a root, a gauge node,
-  then a twig of two per form, shown once the form is gained (10 with all four forms). 34
-  nodes. Costs by depth (rec, q8): root 1, twig 1 then 2, tip 3; 54 in all; 40 enhancers buy
-  about three quarters: a full run cannot take everything, so a build matters.
-- every node changes a move or a rule, never a bare percent (skyrim's weak half). Nodes:
-  Blade: root Hold fast (a charge is full at 32 ticks, not 45); twig Long chain (sword
-  chain 4, greatsword 3), Roll cut (roll attack from 14 ticks after a roll, its wind up
-  invulnerable); twig Planted (armor through the charge stance and every heavy's wind up),
-  Open wound (a riposte refills half the stamina bar); tip Breaker (a full charge breaks
-  any poise bar at once).
+tree, for the player (the user's rules 2026-12-04: design.txt skill tree economy, form
+levels, the human, development start):
+- everything is buyable: the world holds more enhancers than the whole tree costs (96 against
+  91). A build is the order and the choice of branch, not a missing node.
+- 8 pages: Blade, Body, Signal, Hands, Forms (the 2 common nodes), Cyborg, Vampire, Werewolf;
+  54 nodes. A node of a class or form shows only once that class or form (or tool) is in hand.
+- every node adds a visible change or a new rule, never a bare percent.
+- every ability's first level is a found tool item (overdrive punch, beam saber, bat swarm,
+  blood shield, howl). Each form's first base attack is free (the werewolf's scratch, the
+  cyborg's blaster = cannon level 1). Later levels are tree nodes bought with enhancers.
+- a chain of levels: each node's parent is the level below; the first node has no parent
+  (its tool or form is the gate, not a node). No cross parents.
+- names: every node below is an idea only; node names: the user picks (ids in tree/nodes.zig
+  are placeholders).
+- no story or side path split: a gate (a big rock too) may block the way on; the player stays
+  locked out until they find out how (discovery is enforced).
+
+nodes (id; cost; idea). Costs: a root 1; a twig's first 1, its second 2; a tip 3; a chain of
+N levels 1, then 2s, the last 3 (a chain of 2: 1 and 3; a lone level 2).
+- Blade (22): blade_root 1 (a charge is full at 32 ticks, not 45) and 7 classes, each a
+  twig of 2 under the root: a rule on the class's base specialty (1), then the class's
+  second weapon art (2; the first art is base on the spell key with mana):
+  Hedgecutter rule: the hone stacks to +2 and survives one hit; art: a spinning sweep that
+  clears brush in a ring. Bridgebreaker rule: the heavy after a roll is a ground slam, a
+  32 px stagger ring; art: a vertical smash that cracks a tier 1 rock gate. Wren rule: the
+  lunge after a parry chains into a second lunge through the target; art: a fast dash cut
+  through a line of enemies. Shepherd's Reach rule: the thrust pins a small machine for 40
+  ticks; art: a wide sweep pushing all within 56 px out, chipping poise. Shears rule: a roll
+  through an enemy leaves you behind it, the next hit lands from behind; art: both daggers
+  cross, an open robot loses a plate. Boulderhead rule: a slam shoves the target into a
+  second enemy, which takes the wall slam hit; art: a ground pound with a 48 px crack line.
+  Well Chain rule: 40 percent more reach, pulls an enemy off a ledge; art: the bucket spins
+  overhead, a ring that pulls everything inward, 1 damage.
+- Body (10), Signal (10), Hands (10): each a root (1), two twigs of two (1 then 2) and a tip
+  (3) that needs either twig's end (the alt parent). Ideas as in the old plan below.
   Body: root Second breath (stamina back after 24 ticks, not 40); twig Tumble (a second roll
-  in the last 6 ticks of one at half cost), Long stride (sprint attack after 10 ticks of
-  running, not 20); twig Turn the blow (a clean parry refills 30 stamina), Sure foot (half
-  knockback, no flinch from a half heart hit); tip Hang on (a killing hit leaves half a
-  heart, once per rest at the well).
-  Signal: root Static (a clean parry gives 20 mana); twig Arc (a bolt that hits jumps once
-  to another machine within 40 px), Twin bolt (bolt then bolt is one press: a double cast);
-  twig Ground (the nova shoves 16 px and chips 2 poise), Feedback (a parried lunge sends a
-  free bolt back); tip Overload (the nova on a full bar empties it for a double ring that
-  staggers all within 56 px).
-  Forms: root Quick change (in 24 ticks, not 40; the change shoves robots back); Kept heat
-  (the gauge refills in 90 s; an empty gauge waits for the move to end before the change
-  back). Wolf: Pack pounce (a pounce that lands chains into the maul), Long howl (the howl
-  reaches 72 px and gives 30 stamina). Cyborg: Overclock (the thruster dash rams for 2 and
-  breaks poise), Steady lens (an open robot glints in the lens's red). Vampire: Thirst (the
-  drain grab heals a full heart), Mist walk (the mist step passes robots, leaves a slowing
-  haze). Leopard: with its move set.
+  in the last 6 ticks at half cost), Long stride (sprint attack after 10 ticks of running);
+  twig Turn the blow (a clean parry refills 30 stamina), Sure foot (half knockback, no
+  flinch from a half heart hit); tip Hang on (a killing hit leaves half a heart, once per
+  rest at the well).
+  Signal: root Static (a clean parry gives 20 mana); twig Arc (a bolt jumps once to a machine
+  within 40 px), Twin bolt (one press, a double cast); twig Ground (the nova shoves 16 px and
+  chips 2 poise), Feedback (a parried lunge sends a free bolt back); tip Overload (the nova on
+  a full bar empties it for a double ring staggering all within 56 px).
   Hands: root Quick bite (a use in 26 ticks, not 40); twig Walk and eat (full walk speed
-  while using; a roll cancels before the bite and keeps the item), Second helping (every
-  heal item gives half a heart more); twig Belt lantern (the lantern hangs at the belt
-  with a blade in hand, 48 px light, drawn at the hip), Forager (cut bushes drop food 1 in
-  2, not 1 in 4); tip Quick hands (a use cancels a move's recovery like a roll).
-- respec (rec, q7): free at the well (Game.zig:1119; a rest point later): every node back,
-  every enhancer back. Elsewhere bought is bought.
-- how it differs from skyrim (system kept: points, parents, branches, can not take all):
-  points only found (no levels, no xp, no skill use), 5 branches by play style instead of
-  one per skill, no level gates (a parent is the only gate), every node a play change, a
-  free respec at the well, the screen a plain garden tree in the bag (no stars, no
-  constellations, no night sky).
+  while using), Second helping (every heal item gives half a heart more); twig Belt lantern
+  (the lantern at the belt with a blade in hand, 48 px light), Forager (cut bushes drop food
+  1 in 2, not 1 in 4); tip Quick hands (a use cancels a move's recovery like a roll).
+- Forms (2): change_fast 1 (change in 24 ticks, not 40; the change shoves robots back);
+  change_kept 1, child of it (the shared bar refills in 90 s; an empty bar waits for the move
+  to end before the change back). For any form.
+- Cyborg (20): cannon levels 2 to 5 (1, 2, 2, 3 = 8), punch levels 2 to 5 (8), saber levels
+  2 and 3 (1, 3 = 4). Hold the attack button during anything; release fires the cannon or
+  throws the punch; each level needs clearly longer charging; looks per level are the art
+  lane's. Cannon 2: a bright core, a wider shot; 3: sparks along the arm, pierces one
+  machine; 4: a halo, a recoil step, a split shot; 5: the whole sprite flares, a beam across
+  the view through every machine on the line (the full effect budget). Punch 2: a fist glow,
+  a stronger shove; 3: lightning, a short dash with the throw, breaks rock tier 2; 4: a
+  shock ring staggering all within 40 px; 5: the arm glows white, a big ground burst, breaks
+  rock tier 3 (tier 1 is level 1). Saber 2: more curved, a longer smear, a new color; 3:
+  fully curved, an extreme smear, green (own names), the chain's finisher sends a thin wave
+  forward. Dash and movement: base kit, no node.
+- Vampire (5): red_eyes 1 (red eyes, a faint glow behind the head, less to the front);
+  swarm_2 2 (more bats, a wider fan, the bats return and heal); shield_2 2 (a bigger sphere,
+  a slower fade, a push when it breaks). Level 1 of swarm and shield are found tools. Base
+  kit: mist step, the hand drain over one enemy in range for mana, the latch (drains
+  nothing). The draft's Mist walk and Wide drain are not in: q.
+- Werewolf (12): scariness 2 and 3 (1, 3; three ever scarier looks, base stats up a bit, the
+  wolf state's endurance longer; the look page decides the looks), howl 2 and 3 (1, 3; a
+  bigger look, range up to 72 px at level 3, stamina back at 3; level 1 is the found howl),
+  claws 1 and 2 (1, 3; claw hits strip armor in a stagger; level 2 spreads to the next
+  enemy in the swing). Base: the scratch.
+- Leopard: no node until its move set exists (the 5 spare enhancers).
+- the sum: Blade 22, Body, Signal and Hands 30, Forms 2, Cyborg 20, Vampire 5, Werewolf 12 =
+  91; 54 nodes.
+- respec (rec, q7): free at the well (a rest point later): every node back, every enhancer
+  back. Elsewhere bought is bought.
 
-tree screen at 320x180 in the 16 colors (rec look, q9):
-- a tab of the bag window (paused like the bag): tabs Bag | Tree on the plate's top edge,
-  turned with L1 / R1 on the pad (every playstation menu) and Tab on the keys (the bag then
-  opens on I only). Inside the narrowest view (240 x 180), a comptime check as for every
-  window.
-- a plain garden tree: a trunk from the bottom middle, five boughs fanning up, twigs off
-  them (rust, brown, ink lines 1-2 px, drawn as sheet cells). Nodes are buds on 16 px cells
-  at a 20 px pitch: about 11 columns by 4 rows = 220 x 80, the trunk 16 below, the item line
-  two rows (24) at the bottom, the tab 13 on top: about 150 high.
-- states by color and shape, no alpha: locked (its parent not owned) a closed bud in navy
-  and ink; buyable a closed bud in its bough's green with a sand rim that breathes (the ui
-  breathe, 1 px per 20 ticks); owned an open flower in its branch's color with a small
-  icon of what it does (Blade snow and sky, Body green and lime, Signal pink and purple,
-  Forms red and wine, Hands orange and sand). Not enough enhancers: the cost glyphs show in
-  red.
-- the cursor: the bag's corner brackets, the d-pad / WASD jumps to the nearest node in that
-  direction (a comptime neighbour table, 4 per node). The item line: the name in gild, the
-  about in font b, the cost as enhancer glyphs, "have n" right.
-- buy: hold confirm 20 ticks (a ring of 8 px closes round the bud), then the bud swells 2
-  ticks and opens over 6 with a burst of petals (particles in its color), a soft pop and a
-  rustle, the toast-like glint along the twig to its children. At the well the tab shows
-  "regrow" on square / Q: every flower closes back to a bud from the tips down.
+the menu (part 2, not built):
+- pages: one per branch; the pad's L1 and R1 turn the page. The Forms page has the 2 common
+  nodes at the trunk and one portrait bud per gained form that opens its page. Inside the
+  240 x 180 view, a comptime check as for every window. Look: a plain garden tree, buds
+  that open into flowers (pastoral; never a sacred or world tree), 16 colors, no alpha.
+- node states: locked (no parent: a closed navy bud), buyable (a green bud, a sand rim that
+  breathes), owned (an open flower with an icon in the branch color; a form page uses the
+  form's color), too dear (cost glyphs red). A cursor of the bag's corner brackets, jumping
+  to the nearest node in the d-pad's direction (a comptime neighbour table).
+- the item line: the name in gild, the about in font b, the cost as enhancer glyphs, "have n"
+  right; a chain node also shows its level ("Cannon 3 of 5").
+- buy: hold confirm 20 ticks (a ring closes round the bud), the bud swells and opens with a
+  burst of petals, a soft pop, a glint along the twig to its children. A level then plays a
+  short demo in the world (no pause): a cannon level its charge and release once, a saber
+  level one swing, a scariness level the new look for 1 s, a rock level the fist glow; the
+  toast names the level.
 
-tree, data model:
-- src/game/tree.zig (new): Node = enum(u8) of the 34; Branch = enum(u3) of 5; nodes =
-  comptime EnumArray(Node, Info{ branch, parent: ?Node, alt: ?Node (the tip's second
-  parent), cost: u2, at: [2]u4 (grid column, row), name, about, icon }); Owned =
-  EnumSet(Node) (34 bits, one u64). A comptime check: every parent sits nearer the root,
-  costs sum to 54, no two nodes share a cell, every node reachable.
-- effects as data, folded once per buy or respec, never per frame: Build = a packed struct
-  of the numbers and flags the nodes touch (charge_full, stamina_rest, roll_attack_grace,
-  sprint_min, use_ticks, heal_bonus, drop_every, flags: breaker, hang_on, belt_lantern,
-  ...); build(owned) folds each owned node's delta over base. The code reads Build where it
-  reads the constant today (Game.zig:59-60, combat.zig:708-714, items use).
-- moves a node changes (Long chain, Roll cut): flattened at comptime like m1 architecture
-  B: per class a [2]Class (with and without the class's node), chosen by one bit of Owned;
-  combat.spec(w, m) takes the variant. Tiny (classes x 2 x 16 Specs).
-- Game: owned: tree.Owned, build: tree.Build, enhancers: u8, hearts: u8 (max, half
-  hearts), heart_pieces: u2, stamina_max: f32, stamina_pieces: u2; the world's pickups
-  gain heart_piece, stamina_piece, enhancer (items.Item, kind progress: counted, never in
-  the bag).
+tree, data and code (built, src/game/tree.zig and tree/nodes.zig):
+- Node = enum(u8) of the 54; the table is comptime (EnumArray(Node, Info{ branch, parent,
+  alt (the tip's second parent), cost: u2, needs: none, class, form, any_form or tool,
+  unlocks: rule, class_rule, class_art or level{track, at} })); the comptime checks:
+  parents before children in the same branch, no free node, a level above its base.
+  base_level says where each track starts (cannon 1, claws 0).
+- Tree (the file struct, Game.tree): owned = EnumSet(Node) (one u64), tools =
+  EnumSet(Tool), the counted items enhancers, heart_pieces, stamina_pieces, and max_health
+  (half hearts, 6 to 16) and stamina_max (100 to 200) which the pieces raise (4 a heart,
+  4 a vessel of 25; they combine by themselves). The items are counters, not bag slots.
+- buy(node) checks the parent (or the alt) and the cost, spends the enhancers, sets the bit;
+  it returns bought, owned, locked or too_dear. needs is for the menu (what shows) and is not
+  checked by buy. level(track) is the highest owned level over the base, has_class_rule and
+  has_class_art read the class nodes: each lane reads these where its levels apply.
+- the development start: Tree.start() puts the upgrade items in the normal start (96
+  enhancers, 20 heart pieces, 16 stamina pieces, every tool) while dev_start is true; one
+  const, listed in debt.txt, out before release. No debug mode.
+- not wired yet: Game.health and max_stamina still read the old constants (the readers in
+  the list below move later), no node has an effect, no pickup in the world gives the items.
+- rock gates (later): a tile kind rock(tier) 1 to 3; the punch breaks it if level(.punch) is
+  at least 1, 3 or 5. Every gate may block the way on (see above).
+- Build as one folded struct is not planned: lanes read level, has_class_rule and owned.contains
+  where their move or rule is (kb/combat-plan.txt perks note).
 
 progression, what changes (file:line):
 - Game.zig:26 max_health stays the start, max per game (hearts); its readers 1077, 1120,
@@ -225,8 +263,8 @@ progression, what changes (file:line):
 - items.zig:12 Kind gains progress; Game.zig:376, 858 route progress pickups to the counters
   and the toast (ui.zig toast with quarters).
 - pad.zig:41-44 Context gains tree (or the bag context with a page); ui.zig a tree cursor.
-- tests: a tree.zig unit test per comptime check, Build folds; tests/explore.zig walks use
-  and its cancels with the other modes; a scenario for pieces combining.
+- tests: tree.zig has its own (buying, pieces, the start, the whole tree); tests/explore.zig
+  walks use and its cancels with the other modes.
 
 open choices (q, the agent's recommendation each):
 - q1 left hand: a) one ring of weapons and specials, a special replaces the blade (the
@@ -251,24 +289,10 @@ open choices (q, the agent's recommendation each):
   you change); c) per form as data: wolf fast, cyborg as human, vampire none (it drains).
   c costs one field and gives each form a flavor; b is simplest but punishes long wolf
   fights. Rec c.
-- q6 branches: a) 5 by play style (Blade, Body, Signal, Forms, Hands), 34 nodes; b) one per
-  class and form, skyrim's per skill (rusty, great, saber, spells, wolf, cyborg, vampire,
-  leopard, body, hands: 10 branches, ~60 nodes, more with each class); c) 3 (ori: combat,
-  body, forms), about 18 nodes. a fits the 240 px window and grows only with forms; b is
-  closest to skyrim but too wide for the screen and costs nodes per class; c is thin for a
-  full tree. Rec a.
 - q7 respec: a) none, bought is bought (skyrim before legendary); b) free at the well (a rest
   point later; hollow knight benches, hades); c) a rare found item resets one branch (elden
   ring tears). a punishes trying the forms that come late; c adds a fourth find. Rec b: the
   limit is the enhancer count, not the undo.
-- q8 counts and costs: a) costs 1 / 1-2 / 3 by depth, 54 in all, 40 enhancers (about three
-  quarters); b) every node 1, 34 in all, 26 enhancers (the same share, simpler); c) enough
-  enhancers for all (ori: a full run completes the tree). a gives tips weight and early
-  nodes come fast; b reads simplest; c removes the build. Rec a.
-- q9 look: a) a plain garden tree, buds that open into flowers (pastoral, the user's flower
-  style; never a sacred or world tree); b) a wiring board from a pod, pads that light up
-  (old world tech, the pod signal); c) roots under the ground. a matches "zweige" and the
-  land; b ties to the lore but reads as a menu of circuits. Rec a.
 
 not drafted (named only): ranks on a node (skyrim's), a 9+ two digit count, more than 4
 left hand things in the bag's left row (4 columns today, ui.zig:76), the leopard's twig,

@@ -1,0 +1,5 @@
+tree 1: kb hands-tree tree part replaced (54 nodes, cost 91, world 96); tree.zig and
+  tree/nodes.zig (table, Tree state, buy, pieces, dev start) wired as Game.tree, 7 tests; gate green
+noticed: Game.health and max_stamina still read the old constants, not Tree.max_health and
+  stamina_max (the 8 heart dev start would change goldens)
+noticed: hands-tree's file:line refs are at d2b4716 and stale

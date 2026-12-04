@@ -566,3 +566,12 @@ the human (the user 2026-12-04, crew human-kit concept):
   14 class nodes; node names: options per branch, the user picks. No split into story
   and side paths: every gate (big rocks included) may block the way on; players stay
   locked out until they find out themselves (a game that enforces discovery).
+- human tools round 1 (the user 2026-12-04, crew human-tools brainstorm): no special human
+  traversal for now (grapple, climb, jump, glide all out). In: Ram Boots (a charged run
+  shove that breaks wood and thin metal, stuns on a bonk), Pop Caps (timed small blasts
+  that crack brick and concrete, set off fuse lines), fire (lights fuses and torches,
+  burns brambles and webs). Wanted: a way to walk through fire, and a passage only the
+  vampire can pass (suggestions asked). The brainstorm's level was "lame": elements and
+  puzzle tools each get their own deeper concept round (opus, a critic).
+- form gates (the user 2026-12-04): the werewolf runs through fire; a mist barrier only
+  the vampire's mist passes (any other form is confused and forced to run back).

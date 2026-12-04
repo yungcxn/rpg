@@ -1,0 +1,7 @@
+done: crew cyborg-levels-2 (opus, 6.77 usd): mega man x measured first (shots double per
+  level, a hue ramp a shot, zero's slash a banded smear), page of cannon, punch, running
+  charge, saber, dash levels. Crew vamp-wolf-2 (2.24 usd): the big block was camera
+  facing spikes and a navy ruff merging on the back; page of mist mixes, eyes, hand drain,
+  red shield, wolf sets, howl. Tree part 1 (0.69 usd): kb plan and src/game/tree.zig with
+  tests, merged, gate green. Werewolf runs through fire; the mist barrier is the
+  vampire's (the user). Crews affinity and puzzle-tools (opus) and tree-menu running.
