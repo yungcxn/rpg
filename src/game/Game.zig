@@ -17,13 +17,18 @@ const spells = @import("spells.zig");
 const particles = @import("particles.zig");
 const air = @import("air.zig");
 const scene = @import("scene.zig");
+const tripod = @import("tripod.zig");
+const sight = @import("sight.zig");
 const ui_mod = @import("ui.zig");
+const kit_mod = @import("kit.zig");
 
 const Game = @This();
 
 pub const ticks_per_second = 60;
 // health in half hearts
 pub const max_health = 6;
+// half hearts in the last heart
+const last_heart = 2;
 // after a hit: no more hits for this long (the player blinks)
 pub const hurt_ticks = 60;
 const knock_speed = 3.0;
@@ -62,6 +67,39 @@ const stamina_regen = 1.2;
 const wet_ground = 0.3;
 const soak_per_tick = 1.0 / 600.0;
 const dry_per_tick = 1.0 / (2.0 * lighting.ticks_per_hour);
+// footfalls: each a little off in pitch (1/256 either way), from its foot's side; a form's
+// paw layer on the second foot lower
+const step_wander = 5;
+const step_pan = 6;
+const foot_b_pitch = 6;
+// a turn's or a stop's footfall: a planted foot, quieter; none this soon after a footfall
+const turn_gain = 170;
+const settle_gain = 140;
+const pivot_gain = 90;
+const step_quiet = 6;
+// every hit a little off in pitch and speed (1/256 either way: about a semitone)
+const hit_wander = 16;
+// the pounce lands: shake ticks (a hit shakes 6)
+const leap_shake = 4;
+const leap_shake_charged = 7;
+// the charge's growl comes again this often while held, each a little higher, up to a top
+const growl_every = 30;
+const growl_rise = 10;
+const growl_top = 40;
+const growl_gain = 200;
+// the idle's rare growl: one breath in `idle_growl_odds`, quieter and lower
+const idle_growl_odds = 6;
+const idle_growl_gain = 110;
+const idle_growl_pitch = -20;
+// a form that pants does so after this long a run, for `winded_ticks`, a pant each
+// `pant_every`
+const winded_after = 3 * ticks_per_second;
+const winded_ticks = 3 * ticks_per_second;
+const pant_every = 18;
+// the howl's echo off the trees: this late, this quiet (-8 lu), a semitone down
+const echo_ticks = 24;
+const echo_gain = 101;
+const echo_pitch = -15;
 // how far in front of the feet the player reaches to talk
 const reach = 12;
 
@@ -158,6 +196,15 @@ const banger_dust_speed: f32 = 4.5;
 const banger_front_rings = 3;
 const banger_front_rays = 5;
 const banger_blast = robots_mod.creatures.get(.banger).blast.?;
+// the tripod's burst throws dust every this many px along its line; a hit sparks this high
+const tripod_dust_px = 16;
+const tripod_chest = 12;
+// a beam that running cannot shake and a roll can (kb/enemy-concepts.txt)
+comptime {
+    const follow = tripod.beam.follow;
+    if (!(follow > Player.run_speed and follow < Player.roll_speed))
+        @compileError("the beam must outrun a run and lose a roll");
+}
 const drip_reach = [2]f32{ 240, 140 };
 const drip_rate = 0.08;
 // a lone tree's crown ends this far below its top; drips fall past the trunk off its rim
@@ -250,6 +297,11 @@ menu_open: bool = false,
 quit: bool = false,
 health: u8 = max_health,
 hurt_cool: u16 = 0,
+// ticks left of panting after a long run (a form that pants)
+winded: u16 = 0,
+// the tick the last footfall sounded and the foot to come down next (a turn's, a stop's)
+stepped_at: u32 = 0,
+foot_next: u1 = 0,
 // sounds the last tick set off (the loop plays them, tests check them) and how loud
 sounds: sfx.Set = .empty,
 gain: sfx.Gains = .initFill(sfx.full),
@@ -269,11 +321,13 @@ pad_glyphs: bool = false,
 pub fn init(world: *const world_mod.World) Game {
     var solid = world.solid;
     for (world.obj_pos) |p| solid[tile_index(p)] = true;
+    var robots: robots_mod.Robots = .init(world.robot_homes, world.robot_kinds);
+    robots.cover = &world.cover;
     return .{
         .world = world,
         .player = .init(world.spawn),
         .solid = solid,
-        .robots = .init(world.robot_homes, world.robot_kinds),
+        .robots = robots,
     };
 }
 
@@ -397,41 +451,53 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const changed = self.player.form != .human;
     if (in.morph and !changed and self.wolf_time < wolf_min) {
         in.morph = false;
-        self.sounds.insert(.tired);
+        self.cue(.tired, self.kit().tired, 0);
     }
-    if (changed and self.wolf_time <= 0 and self.player.mode != .morph) in.morph = true;
+    const forced = changed and self.wolf_time <= 0 and self.player.mode != .morph;
+    if (forced) in.morph = true;
     const fe = self.player.feet();
     in.wade = self.world.shallow[tile_index(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
     if (in.y > 0 and self.player.hop == 0 and self.player.mode != .roll) self.ledge_hop();
     const frame = self.player.frame();
+    const strode = self.player.mode == .walk or self.player.mode == .run;
+    const was_facing = self.player.dir;
+    const rolling = self.player.mode == .roll;
+    const hopping = self.player.hop > 0;
+    const ran = self.player.running;
     self.player.update(in, &self.solid);
+    const k = self.kit();
     if (self.player.mode == .roll) self.cut_bush();
     self.fly();
+    // a dash or a hop comes down: a form that lands on its feet is heard landing
+    const dash_over = rolling and (self.player.mode != .roll or self.player.rolled);
+    if (k.lands and (dash_over or (hopping and self.player.hop == 0))) self.step_sound(1, sfx.full);
     if (self.player.rolled) {
-        self.sounds.insert(.roll);
+        self.cue(.roll, k.roll, 0);
         self.spend(self.player.shape().dash_cost);
         self.kick(self.ear(), self.behind_roll(), 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
         self.kick(self.ear(), self.behind_roll(), 0.5, 1);
     }
     if (self.player.morphing) {
-        self.sounds.insert(if (self.player.morph_to == .human) .morph_out else .morph_in);
+        // a change back the gauge forced is heard torn (the form's own), a chosen one not
+        const change: sfx.Sfx = if (self.player.morph_to == .human) .morph_out else .morph_in;
+        self.sounds.insert((if (forced) k.torn else null) orelse change);
         const me = self.player.sprite();
         const mid = [2]f32{ me.x + art.tile_px / 2, me.y + art.tile_px };
         self.shed(.tuft, mid, world_mod.bottom(me), 10, 0.8);
     }
     self.wolf_gauge();
     // a huff: the player wanted to, the bar is empty
-    if (self.player.denied) self.sounds.insert(.tired);
+    if (self.player.denied) self.cue(.tired, k.tired, 0);
     if (self.player.swapped) self.sounds.insert(.switch_item);
     if (self.player.started) |m| {
         const sp = self.player.spec();
-        if (m != .parry and sp.cast == .none) self.sounds.insert(switch (self.player.fighter()) {
+        if (m != .parry and sp.cast == .none) self.cue(switch (self.player.fighter()) {
             .rusty => .swing,
             .great => .swing_great,
             .saber => .swing_saber,
             .claws => .claw,
-        });
+        }, k.strike.get(m), 0);
         if (self.player.spend > 0) self.spend(self.player.spend);
         self.mana -= sp.mana;
         self.swing_landed = false;
@@ -442,35 +508,51 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const blade = self.player.sword_box();
     if (blade) |box| self.strike(box);
     const pounce = self.player.spec().motion == .pounce;
-    if (self.blade_was_out and blade == null and pounce) {
+    if (pounce and blade != null and !self.blade_was_out) {
+        if (k.leap) |c| self.cue(.roll, c, 0);
+        const roar = if (self.player.move == .charged) k.roar else null;
+        if (roar) |r| self.put(r, sfx.full, 0, self.wander(hit_wander));
+    }
+    // (a light held into the charge had its blade out a tick: no landing)
+    const charging = self.player.move == .charge;
+    if (self.blade_was_out and blade == null and pounce and !charging) {
         // the pounce lands: earth and dust all around the paws
         const f = self.player.feet();
         const paws = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
         self.kick(paws, 0, std.math.pi, 4);
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
+        if (k.landing) |c| self.cue(.thud, c, 0);
+        if (k.lands) self.step_sound(0, sfx.full);
+        // the weight comes down: the view jolts, more off the charged leap
+        const jolt: u8 = if (self.player.move == .charged) leap_shake_charged else leap_shake;
+        self.shake = @max(self.shake, jolt);
     }
     self.blade_was_out = blade != null;
+    self.charge_growl();
     self.cast(self.player.cast_now());
     self.fly_bolts();
     self.machines();
     self.rest();
-    // footfalls on the two contact frames of the walk and run cycle
+    self.breathe(ran);
+    // footfalls on the strip's contact frames (art.Look.steps), the left foot first
     const moving = self.player.mode == .walk or self.player.mode == .run;
     const now = self.player.frame();
-    if (moving and now != frame and (now == 1 or now == 4)) {
-        const second = now == 4;
+    const contacts = self.player.shape().look.steps;
+    const footfall = moving and strode and now != frame and
+        (now == contacts[0] or now == contacts[1]);
+    const quiet = self.tick -% self.stepped_at >= step_quiet;
+    // a turn on the move plants a foot to pivot on (a form's claws dig in); a stop brings
+    // the trailing foot down: both unless a footfall just sounded
+    if (!footfall and quiet and moving and strode and self.player.dir != was_facing) {
+        self.step_sound(self.foot_next, turn_gain);
+        if (k.pivot) |p| self.put(p, pivot_gain, self.body_pan(0), self.wander(step_wander));
+    }
+    if (!footfall and quiet and strode and !moving and self.player.mode == .idle)
+        self.step_sound(self.foot_next, settle_gain);
+    if (footfall) {
+        const second = now == contacts[1];
+        self.step_sound(@intFromBool(second), sfx.full);
         const f2 = self.player.feet();
-        const under = self.world.surface[tile_index(.{ f2[0] + f2[2] / 2, f2[1] + f2[3] / 2 })];
-        const wet = self.wetness > wet_ground and under != .wood;
-        const s: sfx.Sfx = if (in.wade) .splash else if (wet)
-            (if (second) .step_wet_b else .step_wet)
-        else switch (under) {
-            .grass => if (second) .step_b else .step,
-            .path => if (second) .step_path_b else .step_path,
-            .sand => if (second) .step_sand_b else .step_sand,
-            .wood => if (second) .step_wood_b else .step_wood,
-        };
-        self.sounds.insert(s);
         // the foot coming down kicks up the ground behind it, a little off the middle
         const side: f32 = if (second) 2 else -2;
         const across = self.player.dir == .up or self.player.dir == .down;
@@ -487,6 +569,9 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, world_mod.w - 1));
     const ty: usize = @intFromFloat(std.math.clamp(f[1] / art.tile_px, 0, world_mod.h - 1));
     const listener = self.ear();
+    // the howl comes back off the trees
+    if (self.nova_howl and self.nova_age == echo_ticks)
+        self.put(.howl, echo_gain, forest_side(tx, ty), echo_pitch);
     const heard = ambience.sounds(.{
         .tick = self.tick,
         .hour = self.hour(),
@@ -499,6 +584,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .still = self.player.mode == .idle,
         .crowns = crowns,
         .scared = self.scared(listener),
+        .howled = if (self.nova_howl) self.nova_age else ambience.long_ago,
     });
     self.sounds = self.sounds.unionWith(heard.set);
     var it = heard.set.iterator();
@@ -577,8 +663,7 @@ fn hit_dummy(self: *Game, side: i8, damage: u8) void {
     const from = [2]f32{ at[0] - @as(f32, @floatFromInt(side)) * art.tile_px, at[1] };
     self.fling(.straw, at, foot, from, 4 + 2 * @as(usize, damage));
     self.fling(.chaff, at, foot, from, 3 + @as(usize, damage));
-    self.sounds.insert(.thwack);
-    self.pan.set(.thwack, sfx.pan_of(d[0] + 8 - self.ear()[0]));
+    self.hit_cue(.thwack, self.kit().hit.get(.dummy), sfx.pan_of(d[0] + 8 - self.ear()[0]));
 }
 
 // robot i takes `damage` hp and `poise` from a hit coming from `from`: sparks and oil by
@@ -602,15 +687,21 @@ fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sound: 
     self.impact_by(taken, down or hit == .broke);
     self.spark_off(m, foot, from, 5 + taken);
     self.fling(.oil, m, foot, from, 2 + @as(usize, taken));
-    const snd: sfx.Sfx = if (down) .robot_down else sound;
-    self.sounds.insert(snd);
-    self.pan.set(snd, sfx.pan_of(m[0] - self.ear()[0]));
-    if (!down) return taken;
+    const pan = sfx.pan_of(m[0] - self.ear()[0]);
+    if (!down) {
+        self.hit_cue(sound, self.kit().hit.get(.robot), pan);
+        return taken;
+    }
+    self.put(.robot_down, sfx.full, pan, 0);
     self.shed(.scrap, m, foot, 8, 1.4);
     self.shed(.oil, m, foot, 4, 1.1);
     self.parts.burst(.spark, .{ m[0], foot + 1 }, foot - m[1], 10, 1.4, 1.6);
-    // the crab's hubcap pops off and rings out instead of the scrap
-    const wreck: sfx.Sfx = if (self.robots.kind[i] == .crab) .crab_ring else .scrap;
+    const wreck = wreck_sound(self.robots.kind[i]);
+    if (self.robots.kind[i] == .tripod) {
+        const lens = tripod.lens_at(&self.robots, i);
+        const ground = self.robots.feet(i);
+        self.parts.burst(.fleck, ground, ground[1] - lens[1], 9, 1.3, 1.2);
+    }
     self.sounds.insert(wreck);
     self.pan.set(wreck, sfx.pan_of(m[0] - self.ear()[0]));
     if (i % 2 == 0) self.drop(.{ m[0] - 8, m[1] - 8 }, .soda);
@@ -634,7 +725,7 @@ fn hit_object(self: *Game, i: usize) bool {
         .bush => {
             self.remove_object(i);
             self.bush_bits(p);
-            self.sounds.insert(.rustle);
+            self.hit_cue(.rustle, self.kit().hit.get(.bush), 0);
             if (i % 4 == 0) self.drop(p, .apple);
         },
         .pot => {
@@ -647,8 +738,7 @@ fn hit_object(self: *Game, i: usize) bool {
             // sparks, a clink, a tiny hold
             const at = [2]f32{ p[0] + 8, p[1] + 8 };
             self.spark_off(at, p[1] + art.tile_px - 1, self.ear(), 8);
-            self.sounds.insert(.clink);
-            self.pan.set(.clink, sfx.pan_of(p[0] + 8 - self.ear()[0]));
+            self.hit_cue(.clink, self.kit().hit.get(.rock), sfx.pan_of(p[0] + 8 - self.ear()[0]));
             self.hit_stop = clink_stop_ticks;
             return false;
         },
@@ -709,6 +799,9 @@ fn cast(self: *Game, c: combat.Cast) void {
             self.nova_age = 0;
             self.nova_howl = true;
             self.sounds.insert(.howl);
+            // the birds around fall quiet as after a bang
+            self.bang_at = mid;
+            self.bang_age = 0;
             self.shake = shake_ticks;
             self.wolf_time = @max(0, self.wolf_time - howl_cost);
             const r2 = howl_radius * howl_radius;
@@ -997,7 +1090,7 @@ fn cut_bush(self: *Game) void {
         if (k != .bush or self.gone.isSet(i) or !in_tile(ahead, p)) continue;
         self.remove_object(i);
         self.bush_bits(p);
-        self.sounds.insert(.rustle);
+        self.hit_cue(.rustle, self.kit().hit.get(.bush), 0);
         if (i % 4 == 0) self.drop(p, .apple);
     }
 }
@@ -1090,7 +1183,7 @@ fn ledge_hop(self: *Game) void {
     const ty: f32 = @floatFromInt(i / world_mod.w);
     const land_feet_top = (ty + 1) * art.tile_px + 1;
     self.player.start_hop(land_feet_top - 24);
-    self.sounds.insert(.hop);
+    self.cue(.hop, self.kit().hop, 0);
 }
 
 // a thing whose standing tile is in front of the player (signs, chests, machines)
@@ -1139,6 +1232,106 @@ fn use_thing(self: *Game, i: usize) void {
 fn ear(self: *const Game) [2]f32 {
     const f = self.player.feet();
     return .{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
+}
+
+// the sounds of the form the player is in
+fn kit(self: *const Game) *const kit_mod.Kit {
+    return self.player.shape().kit;
+}
+
+fn put(self: *Game, s: sfx.Sfx, gain: u8, pan: i8, pitch: i8) void {
+    self.sounds.insert(s);
+    self.gain.set(s, gain);
+    self.pan.set(s, pan);
+    self.pitch.set(s, pitch);
+}
+
+// `base` through the form's cue `c`: re-pitched and re-gained (or the form's own in its
+// place), from where it happens (`pan`) toward the body's side, the layer on the same tick
+fn cue(self: *Game, base: sfx.Sfx, c: kit_mod.Cue, pan: i8) void {
+    self.cue_off(base, c, pan, 0);
+}
+
+// a hit's cue: the sound and its layer `hit_wander` off in pitch, each hit its own
+fn hit_cue(self: *Game, base: sfx.Sfx, c: kit_mod.Cue, pan: i8) void {
+    self.cue_off(base, c, pan, self.wander(hit_wander));
+}
+
+fn cue_off(self: *Game, base: sfx.Sfx, c: kit_mod.Cue, pan: i8, off: i8) void {
+    const side = @as(i16, pan) + self.body_pan(c.pan);
+    const p: i8 = @intCast(std.math.clamp(side, -sfx.side, sfx.side));
+    const pitch: i8 = @intCast(std.math.clamp(@as(i16, c.pitch) + off, -127, 127));
+    if (c.gain > 0) self.put(c.own orelse base, c.gain, p, pitch);
+    if (c.layer) |l| self.put(l, sfx.full, p, off);
+}
+
+// a pitch off by up to `most` either way, by the tick and the sounds already set off on it
+// (two hits on one tick differ)
+fn wander(self: *const Game, comptime most: u8) i8 {
+    const v = std.hash.int(self.tick *% 31 +% @as(u32, @intCast(self.sounds.count())));
+    return @intCast(@as(i16, @intCast(v % (2 * most + 1))) - most);
+}
+
+// `p` toward the body's right as heard: mirrored facing the screen, none side on (the two
+// sides are one behind the other)
+fn body_pan(self: *const Game, p: i8) i8 {
+    return switch (self.player.dir) {
+        .up => p,
+        .down => -p,
+        .left, .right => 0,
+    };
+}
+
+// a foot (0 the left) comes down on the ground under the feet: its step through the form's
+// kit, a little off in pitch each time (by the tick), from the foot's side
+fn step_sound(self: *Game, foot: u1, scale: u8) void {
+    self.stepped_at = self.tick;
+    self.foot_next = ~foot;
+    const f = self.player.feet();
+    const t = tile_index(.{ f[0] + f[2] / 2, f[1] + f[3] / 2 });
+    const wet = self.wetness > wet_ground;
+    const g = kit_mod.ground_of(self.world.surface[t], wet, self.world.shallow[t]);
+    const c = self.kit().step.get(g);
+    const off: i16 = self.wander(step_wander);
+    const pan = self.body_pan(if (foot == 0) -step_pan else step_pan);
+    const pitch: i8 = @intCast(std.math.clamp(c.pitch + off, -127, 127));
+    const gain: u8 = @intCast(@as(u16, c.gain) * scale / sfx.full);
+    if (gain > 0) self.put(c.own orelse kit_mod.steps.get(g)[foot], gain, pan, pitch);
+    const low = @as(i16, foot) * foot_b_pitch;
+    if (c.layer) |l| self.put(l, scale, pan, @intCast(off - low));
+}
+
+// the charge held: the form's growl, again every `growl_every` ticks a little higher
+fn charge_growl(self: *Game) void {
+    const p = &self.player;
+    const growl = self.kit().growl orelse return;
+    if (p.mode != .attack or p.move != .charge) return;
+    const held = p.mode_ticks - combat.spec(p.fighter(), p.charge_from).windup;
+    if (held % growl_every != 0) return;
+    self.put(growl, growl_gain, 0, @intCast(@min(held / growl_every * growl_rise, growl_top)));
+}
+
+// standing: a form that breathes is heard on its idle frame swaps (in, out), now and then a
+// low growl instead; after a long run (`ran` ticks, ended this tick) it pants a while
+fn breathe(self: *Game, ran: u16) void {
+    const k = self.kit();
+    if (self.player.mode != .idle) {
+        self.winded = 0;
+        return;
+    }
+    if (k.pants and ran >= winded_after) self.winded = winded_ticks;
+    if (self.winded > 0) {
+        self.winded -= 1;
+        if (self.winded % pant_every == 0) self.cue(.tired, k.tired, 0);
+        return;
+    }
+    const t = self.player.mode_ticks;
+    const per = self.player.shape().idle_ticks;
+    if (t == 0 or t % per != 0) return;
+    const out = t / per % 2 == 1;
+    if (!out and std.hash.int(self.tick) % idle_growl_odds == 0) if (k.growl) |g|
+        return self.put(g, idle_growl_gain, 0, idle_growl_pitch);
+    if (k.breath[@intFromBool(out)]) |b| self.put(b, sfx.full, 0, 0);
 }
 
 // a bang this near the listener a short while ago: the birds keep quiet
@@ -1194,7 +1387,10 @@ fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     const f = self.player.feet();
     self.health -|= half_hearts;
     self.hurt_cool = hurt_ticks;
-    self.sounds.insert(.hurt);
+    const k = self.kit();
+    self.cue(.hurt, k.hurt, 0);
+    const last = self.health > 0 and self.health <= last_heart;
+    if (last) if (k.hurt_last) |l| self.put(l, sfx.full, 0, 0);
     const dx = (f[0] + f[2] / 2) - from[0];
     const dy = (f[1] + f[3] / 2) - from[1];
     const len = @max(@sqrt(dx * dx + dy * dy), 0.01);
@@ -1234,16 +1430,51 @@ fn riposte_target(self: *const Game) ?usize {
 }
 
 // a robot's beep when it spots you, the servo whine of a wind up, the lunge (a kind's own
-// sounds over them: scene.crab_sound)
+// sounds over them: scene.crab_sound, collie_sound, banger_sound)
 pub const robot_sounds = std.EnumArray(robots_mod.Event, sfx.Sfx).init(.{
     .alert = .robot_beep,
     .windup = .robot_whine,
     .lunge = .robot_lunge,
-    // shortcut: stand ins until the banger's own hiss, bang and ring land
-    .hiss = .dish_hiss,
-    .bang = .thunder_near,
-    .ring = .nova,
+    // the banger's blast
+    .hiss = .banger_hiss,
+    .bang = .banger_bang,
+    .vent = .banger_vent,
+    .ring = .banger_ring,
+    // the tripod's own (tripod.sound)
+    .plant = .tripod_plant,
+    .burst = .tripod_crack,
+    .lost = .tripod_lost,
+    .cool = .tripod_cool,
+    .fold = .tripod_fold,
+    .wake = .tripod_unfold,
 });
+
+// a machine going down: the scrap; the crab's hubcap pops off and rings out instead, the
+// tripod's lens cracks
+pub fn wreck_sound(kind: robots_mod.Kind) sfx.Sfx {
+    return switch (kind) {
+        .crab => .crab_ring,
+        .tripod => .tripod_death,
+        .grazer, .collie, .banger => .scrap,
+    };
+}
+
+// a machine's sound this tick by its kind (`tick` the one its frame shows)
+pub fn machine_sound(
+    r: *const robots_mod.Robots,
+    i: usize,
+    e: ?robots_mod.Event,
+    tick: u32,
+) ?tripod.Heard {
+    const s = switch (r.kind[i]) {
+        .tripod => return tripod.sound(r, i, e, tick),
+        .crab => scene.crab_sound(r, i, e, tick),
+        .collie => scene.collie_sound(r, i, e, tick),
+        .banger => scene.banger_sound(e),
+        .grazer => if (e) |ev| robot_sounds.get(ev) else null,
+    } orelse return null;
+    return .{ .s = s };
+}
 
 // the robots move; a lunging one that meets the player (its claw reaching on) costs its
 // attack's harm (not through a roll's i-frames, a riposte or the blink after a hurt) and
@@ -1254,18 +1485,29 @@ fn machines(self: *Game) void {
     const me = self.ear();
     const h = self.hour();
     self.robots.quiet = h < banger_from or h >= banger_until;
+    self.robots.track(me);
     for (0..self.robots.n) |i| {
         const e = self.robots.update(i, me, self.tick, &self.solid);
-        const heard = switch (self.robots.kind[i]) {
-            .crab => scene.crab_sound(&self.robots, i, e, self.tick + 1),
-            else => if (e) |ev| robot_sounds.get(ev) else null,
-        };
-        if (heard) |s| {
-            self.sounds.insert(s);
-            self.pan.set(s, sfx.pan_of(self.robots.middle(i)[0] - me[0]));
+        if (machine_sound(&self.robots, i, e, self.tick + 1)) |hd| {
+            const m = self.robots.middle(i);
+            const d = [2]f32{ m[0] - me[0], m[1] - me[1] };
+            // shortcut: the grazer and the crab play full anywhere (debt.txt); one fall for
+            // every kind once the user picks it
+            const falls = switch (self.robots.kind[i]) {
+                .tripod, .collie, .banger => true,
+                .grazer, .crab => false,
+            };
+            const gain = if (falls) sfx.gain_of(@sqrt(d[0] * d[0] + d[1] * d[1])) else sfx.full;
+            if (gain > 0) {
+                self.sounds.insert(hd.s);
+                self.gain.set(hd.s, gain);
+                self.pan.set(hd.s, sfx.pan_of(d[0]));
+                self.pitch.set(hd.s, hd.pitch);
+            }
             if (e) |ev| if (ev == .bang or ev == .ring) self.blast(i, ev == .ring);
         }
         self.steam(i);
+        if (self.robots.kind[i] == .tripod) self.tripod_tick(i, e);
         if (self.robots.state[i] == .bang and self.robots.in_blast(i, me)) {
             if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
             self.hurt(self.robots.row(i).blast.?.harm, self.robots.middle(i));
@@ -1336,6 +1578,82 @@ fn blast(self: *Game, i: usize, ring: bool) void {
     self.parts.burst(.arc, mouth, banger_mouth_z, 2, 0.2, 0);
     self.bang_at = m;
     self.bang_age = 0;
+}
+
+// the tripod's moments: dust as its feet set and as a leg lands, steam off its head while it
+// cools; each tick of the burst the first body on the line takes it once (tripod_hit), then
+// its first tick throws dust along the line, sparks where it ends and shakes the view
+fn tripod_tick(self: *Game, i: usize, e: ?robots_mod.Event) void {
+    const r = &self.robots;
+    const f = r.feet(i);
+    const p = &self.parts;
+    if (e == .plant) for (tripod.feet_px) |o| {
+        p.burst(.dust, .{ f[0] + o[0], f[1] + o[1] }, 1, 2, 0.35, 0.15);
+    };
+    if (tripod.stepped(r, i, self.tick + 1)) |leg| {
+        const o = tripod.feet_px[leg];
+        p.burst(.dust, .{ f[0] + o[0], f[1] + o[1] }, 1, 1, 0.3, 0.1);
+    }
+    const lens = tripod.lens_at(r, i);
+    const height = f[1] - lens[1];
+    if (r.state[i] == .cool and r.timer[i] > tripod.beam.cool / 3 and self.tick % 5 == 0) {
+        const v = [3]f32{ p.range(-0.1, 0.1), 0, p.range(0.15, 0.3) };
+        p.emit(.dust, .{ lens[0] + p.range(-3, 3), f[1] }, height + 4, v);
+    }
+    if (r.state[i] != .burst) return;
+    if (!r.spent[i]) self.tripod_hit(i);
+    if (e != .burst) return;
+    const line = r.beam_line(i);
+    const d = [2]f32{ line[1][0] - line[0][0], line[1][1] - line[0][1] };
+    const len = @sqrt(d[0] * d[0] + d[1] * d[1]);
+    var s: f32 = tripod_dust_px;
+    while (s < len) : (s += tripod_dust_px) {
+        const at = [2]f32{ line[0][0] + d[0] * s / len, line[0][1] + d[1] * s / len };
+        p.emit(.dust, at, 1, .{ d[0] / len * 0.3, d[1] / len * 0.2, 0.12 });
+    }
+    p.burst(.spark, line[1], 2, 10, 1.6, 1.2);
+    p.burst(.zap, .{ f[0], f[1] }, height, 6, 1.2, 0.4);
+    self.shake = shake_ticks;
+}
+
+// the first body on tripod i's burst line takes it and stops it there (beam_line ends on it):
+// a machine its harm and whole bar, the player its harm, knocked along the beam (a roll's
+// i-frames let it through)
+fn tripod_hit(self: *Game, i: usize) void {
+    const r = &self.robots;
+    const f = r.feet(i);
+    const line = r.beam_line(i);
+    var first: f32 = 2;
+    var machine: ?usize = null;
+    for (0..r.n) |j| {
+        if (j == i or !r.alive(j)) continue;
+        const s = sight.enters(line[0], line[1], r.body_of(j)) orelse continue;
+        if (s >= first) continue;
+        first = s;
+        machine = j;
+    }
+    const fe = self.player.feet();
+    const open = self.hurt_cool == 0 and !self.player.invulnerable();
+    const grown = [4]f32{ fe[0] - 2, fe[1] - 2, fe[2] + 4, fe[3] + 4 };
+    const on_player = if (open) sight.enters(line[0], line[1], grown) else null;
+    const player = if (on_player) |s| s < first else false;
+    if (!player and machine == null) return;
+    const d = [2]f32{ line[1][0] - line[0][0], line[1][1] - line[0][1] };
+    const at_s = if (player) on_player.? else first;
+    r.beam[i] = .{ line[0][0] + d[0] * at_s, line[0][1] + d[1] * at_s };
+    r.spent[i] = true;
+    if (player) {
+        const me = self.ear();
+        const u = 1 / @max(@sqrt(d[0] * d[0] + d[1] * d[1]), 0.01);
+        self.parts.burst(.spark, me, tripod_chest, 8, 1.4, 1);
+        self.hurt(tripod.beam.harm, .{ me[0] - d[0] * u, me[1] - d[1] * u });
+        return;
+    }
+    const j = machine.?;
+    const at = r.middle(j);
+    const foot = at[1] + robot_feet_dy;
+    self.spark_off(at, foot, f, 8);
+    if (r.hit(j, f, tripod.beam.harm, r.row(j).poise) == .down) self.shed(.scrap, at, foot, 8, 1.4);
 }
 
 // a banger's steam: puffs at the horn's mouth through the hiss (thicker at its end), off the
@@ -2431,6 +2749,242 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     try t.expect(g.wolf_time > low);
 }
 
+// the sounds of `ticks` steps holding `a`, by how often each was heard
+fn heard_over(g: *Game, a: input.Actions, ticks: usize) std.enums.EnumArray(sfx.Sfx, u32) {
+    var n: std.enums.EnumArray(sfx.Sfx, u32) = .initFill(0);
+    for (0..ticks) |_| {
+        g.step(a);
+        var it = g.sounds.iterator();
+        while (it.next()) |s| n.getPtr(s).* += 1;
+    }
+    return n;
+}
+
+test "the wolf's kit: two paws a lope on its contact frames, each over the step pitched down" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.player.form = .wolf;
+    var cycles: u32 = 0;
+    var steps: u32 = 0;
+    for (0..4 * 32) |_| {
+        g.step(press(.right));
+        // a footfall on whatever ground the walk crosses (the spawn's road and grass)
+        const ground, const foot = for (std.enums.values(kit_mod.Ground)) |ground| {
+            const pair = kit_mod.steps.get(ground);
+            if (g.sounds.contains(pair[0])) break .{ ground, pair[0] };
+            if (g.sounds.contains(pair[1])) break .{ ground, pair[1] };
+        } else continue;
+        steps += 1;
+        // the paw layer rides on the step, the step pitched down give or take the wander
+        const paw = kit_mod.wolf.step.get(ground);
+        try t.expect(g.sounds.contains(paw.layer.?));
+        try t.expect(@abs(g.pitch.get(foot) - paw.pitch) <= step_wander);
+        try t.expect(Player.forms.get(.wolf).look.steps[0] == g.player.frame() or
+            Player.forms.get(.wolf).look.steps[1] == g.player.frame());
+        if (foot == kit_mod.steps.get(ground)[0]) cycles += 1;
+    }
+    // a lope is 4 frames of 8 ticks: two footfalls a 32 ticks, both feet
+    try t.expect(steps >= 7 and steps <= 8 and cycles >= 3);
+    // two steps alike in pitch would be one sound repeated: the wander tells them apart
+    var h = Game.init(&world_mod.overworld);
+    var pitches: std.StaticBitSet(2 * step_wander + 1) = .empty;
+    for (0..600) |_| {
+        h.step(press(.right));
+        if (h.sounds.contains(.step)) pitches.set(@intCast(h.pitch.get(.step) + step_wander));
+    }
+    try t.expect(pitches.count() >= 3);
+}
+
+test "the wolf's kit: its own yelp, pant, swipes from alternate paws, the maul's roar" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.player.form = .wolf;
+    g.robots.n = 0;
+    g.health = 4;
+    g.hurt(1, .{ 0, 0 });
+    try t.expect(g.sounds.contains(.wolf_yelp) and !g.sounds.contains(.hurt));
+    try t.expect(!g.sounds.contains(.wolf_whine));
+    g.hurt_cool = 0;
+    g.hurt(1, .{ 0, 0 });
+    try t.expect(g.sounds.contains(.wolf_whine));
+    g.player.knock = .{ 0, 0 };
+    g.player.dir = .up;
+    for (0..20) |_| g.step(.empty);
+    g.step(press(.attack));
+    try t.expect(g.sounds.contains(.claw) and g.pan.get(.claw) > 0);
+    _ = heard_over(&g, .empty, 9);
+    g.step(press(.attack));
+    try t.expect(g.sounds.contains(.claw) and g.pan.get(.claw) < 0 and g.pitch.get(.claw) > 0);
+    _ = heard_over(&g, .empty, 9);
+    g.step(press(.attack));
+    try t.expect(g.sounds.contains(.wolf_roar) and g.pitch.get(.claw) < 0);
+    for (0..60) |_| g.step(.empty);
+    g.stamina = 0;
+    g.step(press(.attack));
+    try t.expect(g.sounds.contains(.wolf_pant) and !g.sounds.contains(.tired));
+    // the human keeps its own
+    var h = Game.init(&world_mod.overworld);
+    h.hurt(1, .{ 0, 0 });
+    try t.expect(h.sounds.contains(.hurt) and !h.sounds.contains(.wolf_yelp));
+}
+
+test "the wolf's kit: the pounce growls, rushes and lands; the charge growls rising" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.player.form = .wolf;
+    g.robots.n = 0;
+    g.step(press(.heavy));
+    try t.expect(g.sounds.contains(.wolf_growl) and !g.sounds.contains(.claw));
+    const pounce = heard_over(&g, .empty, 60);
+    try t.expectEqual(@as(u32, 1), pounce.get(.roll));
+    try t.expectEqual(@as(u32, 1), pounce.get(.thud));
+    var paws: u32 = 0;
+    for ([_]sfx.Sfx{ .wolf_paw_grass, .wolf_paw_path, .wolf_paw_sand, .wolf_paw_wood }) |s|
+        paws += pounce.get(s);
+    try t.expect(paws >= 1);
+    var c = Game.init(&world_mod.overworld);
+    c.player.form = .wolf;
+    c.robots.n = 0;
+    var last: i8 = -1;
+    var growls: u32 = 0;
+    for (0..combat.charge_max - 4) |_| {
+        c.step(press(.attack));
+        if (!c.sounds.contains(.wolf_growl)) continue;
+        growls += 1;
+        try t.expect(c.pitch.get(.wolf_growl) >= last);
+        last = c.pitch.get(.wolf_growl);
+    }
+    try t.expect(growls >= 3 and last == growl_top);
+}
+
+test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.player.form = .wolf;
+    g.robots.n = 0;
+    g.step(press(.heavy));
+    var jolted = false;
+    for (0..60) |_| {
+        g.step(.empty);
+        if (g.sounds.contains(.thud)) jolted = g.shake >= leap_shake;
+    }
+    try t.expect(jolted);
+    var c = Game.init(&world_mod.overworld);
+    c.player.form = .wolf;
+    c.robots.n = 0;
+    var roars: u32 = 0;
+    for (0..combat.charge_max + 40) |k| {
+        c.step(if (k < combat.charge_max) press(.attack) else .empty);
+        if (c.sounds.contains(.wolf_roar)) roars += 1;
+    }
+    try t.expectEqual(@as(u32, 1), roars);
+}
+
+test "a turn on the move plants a foot (the wolf's claws dig in), a stop the trailing one" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.player.form = .wolf;
+    g.robots.n = 0;
+    var right: input.Actions = .empty;
+    right.insert(.right);
+    var up: input.Actions = .empty;
+    up.insert(.up);
+    for (0..40) |_| g.step(right);
+    while (g.tick -% g.stepped_at < step_quiet) g.step(right);
+    g.step(up);
+    try t.expect(g.sounds.contains(.wolf_scrabble));
+    try t.expectEqual(g.tick - 1, g.stepped_at);
+    for (0..20) |_| g.step(up);
+    while (g.tick -% g.stepped_at < step_quiet) g.step(up);
+    const before = g.stepped_at;
+    for (0..3) |_| g.step(.empty);
+    try t.expect(g.stepped_at != before);
+}
+
+test "every hit a little off in pitch: within a semitone, many values" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    var seen: std.StaticBitSet(2 * hit_wander + 1) = .empty;
+    for (0..200) |k| {
+        g.tick = @intCast(k);
+        const w = g.wander(hit_wander);
+        try t.expect(w >= -hit_wander and w <= hit_wander);
+        seen.set(@intCast(@as(i16, w) + hit_wander));
+    }
+    try t.expect(seen.count() > hit_wander);
+}
+
+test "the wolf breathes at rest, pants after a long run; the human is silent" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.player.form = .wolf;
+    g.robots.n = 0;
+    const still = heard_over(&g, .empty, 10 * ticks_per_second);
+    const breaths = still.get(.wolf_breath_in) + still.get(.wolf_breath_out);
+    try t.expect(breaths >= 7 and still.get(.wolf_breath_out) >= 4);
+    var run = input.Actions.empty;
+    run.insert(.right);
+    run.insert(.run);
+    _ = heard_over(&g, run, winded_after + 10);
+    const after = heard_over(&g, .empty, winded_ticks);
+    try t.expect(after.get(.wolf_pant) >= 8 and after.get(.wolf_breath_out) == 0);
+    var h = Game.init(&world_mod.overworld);
+    const human = heard_over(&h, .empty, 10 * ticks_per_second);
+    try t.expect(human.get(.wolf_breath_in) + human.get(.tired) == 0);
+}
+
+test "the forced change back is torn, a chosen one is not" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.player.form = .wolf;
+    g.wolf_time = 1;
+    g.step(.empty);
+    g.step(.empty);
+    try t.expect(g.player.mode == .morph and g.sounds.contains(.wolf_torn));
+    try t.expect(!g.sounds.contains(.morph_out));
+    var c = Game.init(&world_mod.overworld);
+    c.player.form = .wolf;
+    c.step(press(.morph));
+    try t.expect(c.player.mode == .morph and c.sounds.contains(.morph_out));
+}
+
+test "the howl comes back off the trees; at night a far fox answers one in three" {
+    const t = std.testing;
+    var answered: u32 = 0;
+    var howls: u32 = 0;
+    for (0..12) |i| {
+        var g = Game.init(&world_mod.overworld);
+        g.set_hour(23);
+        g.weather_forced = .{};
+        g.player.form = .wolf;
+        g.robots.n = 0;
+        g.tick = @intCast(1000 + i * 977);
+        g.step(press(.spell));
+        var echo = false;
+        var fox = false;
+        for (0..240) |_| {
+            g.step(.empty);
+            echo = echo or (g.sounds.contains(.howl) and g.gain.get(.howl) == echo_gain);
+            for (g.calls.slice()) |c| fox = fox or c.call == &@import("calls.zig").fox;
+        }
+        try t.expect(echo);
+        howls += 1;
+        answered += @intFromBool(fox);
+    }
+    try t.expect(answered >= 2 and answered <= 7);
+    // by day no fox
+    var d = Game.init(&world_mod.overworld);
+    d.set_hour(12);
+    d.weather_forced = .{};
+    d.player.form = .wolf;
+    d.robots.n = 0;
+    d.step(press(.spell));
+    for (0..240) |_| {
+        d.step(.empty);
+        for (d.calls.slice()) |c| try t.expect(c.call != &@import("calls.zig").fox);
+    }
+}
+
 test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     const t = std.testing;
     var g = Game.init(&world_mod.overworld);
@@ -2585,4 +3139,43 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     m.weather_forced = .{ .kind = .rain, .strength = 1 };
     for (0..400) |_| m.step(.empty);
     try t.expectEqual(@as(usize, 0), m.parts.count(.mote));
+}
+
+// the map's tripod alone, the player `d` px from its feet, its count one short of the burst
+fn lone_tripod(g: *Game, d: [2]f32) void {
+    const k = std.mem.indexOfScalar(robots_mod.Kind, g.world.robot_kinds, .tripod).?;
+    g.robots = .init(g.world.robot_homes[k .. k + 1], &.{.tripod});
+    g.robots.cover = &g.world.cover;
+    const f = g.robots.feet(0);
+    g.player.place(f);
+    const e = g.ear();
+    g.player.place(.{ 2 * f[0] - e[0] + d[0], 2 * f[1] - e[1] + d[1] });
+    g.robots.state[0] = .count;
+    g.robots.count[0] = tripod.beam.count - 1;
+    g.robots.beam[0] = g.ear();
+}
+
+test "a tripod's burst hurts the player on its line once; a machine on the line takes it" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    lone_tripod(&g, .{ -96, 0 });
+    g.step(.empty);
+    try t.expect(g.robots.state[0] == .burst and g.sounds.contains(.tripod_crack));
+    try t.expectEqual(@as(u8, max_health - tripod.beam.harm), g.health);
+    for (0..tripod.beam.active) |_| g.step(.empty);
+    try t.expectEqual(@as(u8, max_health - tripod.beam.harm), g.health);
+    var m = Game.init(&world_mod.overworld);
+    lone_tripod(&m, .{ -96, 0 });
+    const f = m.robots.feet(0);
+    const home = m.robots.home[0];
+    m.robots = .init(&.{ home, f }, &.{ .tripod, .grazer });
+    m.robots.cover = &m.world.cover;
+    const mid = m.robots.middle(1);
+    m.robots.pos[1] = .{ 2 * f[0] - mid[0] - 48, 2 * f[1] - mid[1] };
+    m.robots.state[0] = .count;
+    m.robots.count[0] = tripod.beam.count - 1;
+    m.robots.beam[0] = m.ear();
+    const hp = m.robots.hp[1];
+    m.step(.empty);
+    try t.expect(m.robots.hp[1] < hp and m.health == max_health);
 }

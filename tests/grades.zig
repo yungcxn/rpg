@@ -67,6 +67,7 @@ fn walk(
         const at = path ++ "." ++ name;
         if (V == art.Look) {
             inline for (comptime std.meta.fieldNames(art.Look)) |field| {
+                if (@TypeOf(@field(v, field)) != art.Strips) continue;
                 for (std.enums.values(art.Dir)) |d| {
                     const p = try std.fmt.allocPrint(gpa, at ++ "." ++ field ++ ".{t}", .{d});
                     try out.append(gpa, try entry(gpa, p, @field(v, field).get(d)));

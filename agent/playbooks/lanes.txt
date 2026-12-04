@@ -1,13 +1,14 @@
 lanes: disjoint feature requests at once (the user 2026-12-02: "spawn subsessions to do
-disjunct feature requests at the same time"). One lane = one fresh agent in its own git
-worktree (Agent tool, isolation worktree, background), the main session merges.
+disjunct feature requests at the same time"). One lane = one crew writing job in its own
+git worktree (~/Documents/rpg-lanes/<lane>, git worktree add from HEAD), its job dir
+agent/crew/<lane>/ in that worktree, started from the worktree (playbooks/next.txt crew);
+the main session checks it, reviews it and merges.
 
 1. start: only from a committed HEAD (the user's xgit), so HEAD is the exact merge base;
-   uncommitted text in main merges three way. How many lanes: the amount the user states
-   at session start, else only where a lane clearly pays off (code-dev skill, agent use,
-   2026-12-04; disk: ~7 GB of zig cache a lane), disjoint by contract: each
-   brief names the lane's goal, its owned files and sheet rows, what it must not touch,
-   and points at kb/playbooks instead of retyping them (short briefs, fewer tokens).
+   uncommitted text in main merges three way. As many lanes as pay off and the heavy lock
+   lets work (disk: ~7 GB of zig cache a lane), disjoint by contract: each brief names the
+   lane's goal, its owned files and sheet rows, what it must not touch, and points at
+   kb/playbooks instead of retyping them (short briefs, fewer tokens).
 2. heavy steps take one machine lock (the user's system, memory no stress tests): every
    zig build, gate, blender, game run, firefox screenshot runs as
    flock /tmp/rpg-heavy.lock <cmd>; light steps (reads, edits, zig fmt, linecap) free.

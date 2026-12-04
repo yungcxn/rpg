@@ -1,5 +1,9 @@
 // hook: claude code hooks for this project (.claude/settings.json), run from the root.
-//   start: the status files as context (open, ask, debt, the last log lines)
+//   start: the status as short context (open.txt's in flight block without its noticed
+//          entries, ask and debt one line an entry, crew jobs running or lost, the last log
+//          lines; the files hold the rest); brings up the
+//          worklog board (agent/board, review.zig serving agent/ on board_port) and opens
+//          it once when it was down
 //   post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms;
 //          not while another build, blender or the game runs (an agent's: shared cpu)
 //   stop:  once per tree state, sends the agent back when code changed and the gate did not
@@ -7,13 +11,20 @@
 // usage: zig run -O ReleaseFast agent/tools/hook.zig -- start|post|stop < hook json
 const std = @import("std");
 const Io = std.Io;
+const crew = @import("crew.zig");
 const debt = @import("debt.zig");
 const gate = @import("gate.zig");
 const log = @import("log.zig");
 
 const nagged_path = ".zig-cache/agent-gate-nagged";
 const log_tail = 5;
-const start_files = [_][]const u8{ "agent/open.txt", "agent/ask.txt", "agent/debt.txt" };
+const board_port = 47320;
+const board_url = "http://127.0.0.1:47320/board/index.html";
+// the board's server compiles on a cold cache: wait this long for it before giving up
+const board_wait_ms = 20_000;
+const board_poll_ms = 100;
+const open_path = "agent/open.txt";
+const heads_of = [_][]const u8{ "agent/ask.txt", "agent/debt.txt" };
 
 const Input = struct {
     tool_name: []const u8 = "",
@@ -49,7 +60,10 @@ pub fn main(init: std.process.Init) !void {
     const out = &fw.interface;
     defer out.flush() catch {};
 
-    if (std.mem.eql(u8, args[1], "start")) return start(io, arena, root, out);
+    if (std.mem.eql(u8, args[1], "start")) {
+        board(io) catch |err| try out.print("board: {s}\n", .{@errorName(err)});
+        return start(io, arena, root, out);
+    }
 
     var in_buf: [4096]u8 = undefined;
     var in = Io.File.stdin().reader(io, &in_buf);
@@ -125,11 +139,55 @@ fn codeChanged(io: Io, gpa: std.mem.Allocator) !bool {
     return false;
 }
 
-fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
-    for (start_files) |f| {
-        const text = root.readFileAlloc(io, f, gpa, .unlimited) catch continue;
-        try out.print("== {s}\n{s}\n", .{ f, std.mem.trimEnd(u8, text, "\n") });
+fn board_up(io: Io) bool {
+    const addr = Io.net.IpAddress.parseIp4("127.0.0.1", board_port) catch return false;
+    const stream = addr.connect(io, .{ .mode = .stream }) catch return false;
+    stream.close(io);
+    return true;
+}
+
+// the board's server and its firefox tab outlive the hook: their own process group, no stdio
+fn board(io: Io) !void {
+    if (board_up(io)) return;
+    const quiet: std.process.SpawnOptions = .{
+        .argv = &.{},
+        .pgid = 0,
+        .stdin = .ignore,
+        .stdout = .ignore,
+        .stderr = .ignore,
+    };
+    const port = std.fmt.comptimePrint("{d}", .{board_port});
+    var server = quiet;
+    server.argv = &.{
+        "zig", "run", "-O", "ReleaseFast", "agent/tools/review.zig", "--", "agent", port,
+    };
+    _ = try std.process.spawn(io, server);
+    var waited: u32 = 0;
+    while (!board_up(io)) : (waited += board_poll_ms) {
+        if (waited >= board_wait_ms) return error.BoardDidNotStart;
+        try io.sleep(.fromMilliseconds(board_poll_ms), .awake);
     }
+    var tab = quiet;
+    tab.argv = &.{ "firefox", "--new-tab", board_url };
+    _ = try std.process.spawn(io, tab);
+}
+
+fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
+    if (root.readFileAlloc(io, open_path, gpa, .unlimited)) |text| {
+        try out.print("== {s} (in flight; noticed, milestones, the rest: in the file)\n", .{
+            open_path,
+        });
+        try in_flight(text, out);
+    } else |_| {}
+    for (heads_of) |f| {
+        const text = root.readFileAlloc(io, f, gpa, .unlimited) catch continue;
+        try out.print("== {s} (one line an entry, the rest in the file)\n", .{f});
+        var lines = std.mem.splitScalar(u8, text, '\n');
+        while (lines.next()) |line| if (std.mem.startsWith(u8, line, "- ")) {
+            try out.print("{s}\n", .{line});
+        };
+    }
+    try crew.check(io, gpa, crew.crew_dir, out);
     const index = root.readFileAlloc(io, log.index_path, gpa, .unlimited) catch return;
     const t = std.mem.trimEnd(u8, index, "\n");
     var seen: usize = 0;
@@ -141,6 +199,43 @@ fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
     try out.print("== {s} (last {d}, details in agent/log/<id>.txt)\n{s}\n", .{
         log.index_path, log_tail, t[from..],
     });
+}
+
+// open.txt from its in flight block to the milestones, without the noticed entries
+fn in_flight(open: []const u8, out: *Io.Writer) !void {
+    var lines = std.mem.splitScalar(u8, open, '\n');
+    var on = false;
+    var noticed = false;
+    while (lines.next()) |line| {
+        if (std.mem.startsWith(u8, line, "in flight")) on = true;
+        if (std.mem.startsWith(u8, line, "milestones")) return;
+        if (!on) continue;
+        if (std.mem.startsWith(u8, line, "- ")) noticed = std.mem.startsWith(u8, line, "- noticed");
+        if (!noticed) try out.print("{s}\n", .{line});
+    }
+}
+
+test "the start shows the in flight block without noticed entries or milestones" {
+    const open =
+        \\open: header
+        \\
+        \\in flight (rules)
+        \\- merged a
+        \\  more of a
+        \\- noticed b
+        \\  more of b
+        \\- next c
+        \\
+        \\milestones, in order:
+        \\- m1
+    ;
+    var buf: [256]u8 = undefined;
+    var w: Io.Writer = .fixed(&buf);
+    try in_flight(open, &w);
+    try std.testing.expectEqualStrings(
+        "in flight (rules)\n- merged a\n  more of a\n- next c\n\n",
+        w.buffered(),
+    );
 }
 
 test "hook input parses the fields it needs, ignores the rest" {

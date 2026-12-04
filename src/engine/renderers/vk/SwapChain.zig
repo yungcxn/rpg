@@ -2,7 +2,7 @@ const std = @import("std");
 const c = @import("c_vk_glfw");
 const Base = @import("Base.zig");
 const util = @import("util.zig");
-const req_vksuc = util.req_vksuc;
+const require_success = util.require_success;
 const ZVkError = util.ZVkError;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 
@@ -20,7 +20,7 @@ pub const SupportDetails = struct {
             .capabilities = undefined,
         };
 
-        try req_vksuc(
+        try require_success(
             c.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
                 physdevice,
                 surface,
@@ -29,7 +29,7 @@ pub const SupportDetails = struct {
         );
         var formatc: u32 = 0;
 
-        try req_vksuc(
+        try require_success(
             c.vkGetPhysicalDeviceSurfaceFormatsKHR(
                 physdevice,
                 surface,
@@ -43,7 +43,7 @@ pub const SupportDetails = struct {
                 return ZVkError.ErrorOutOfHostMemory;
             errdefer alloc.free(details.formats.?);
 
-            try req_vksuc(
+            try require_success(
                 c.vkGetPhysicalDeviceSurfaceFormatsKHR(
                     physdevice,
                     surface,
@@ -54,7 +54,7 @@ pub const SupportDetails = struct {
         }
 
         var present_modec: u32 = 0;
-        try req_vksuc(
+        try require_success(
             c.vkGetPhysicalDeviceSurfacePresentModesKHR(
                 physdevice,
                 surface,
@@ -69,7 +69,7 @@ pub const SupportDetails = struct {
                 present_modec,
             ) catch return ZVkError.ErrorOutOfHostMemory;
             errdefer alloc.free(details.present_modes.?);
-            try req_vksuc(
+            try require_success(
                 c.vkGetPhysicalDeviceSurfacePresentModesKHR(
                     physdevice,
                     surface,
@@ -145,7 +145,7 @@ pub const Data = struct {
                 },
             };
 
-            try req_vksuc(
+            try require_success(
                 c.vkCreateImageView(device, &img_v_ci, null, &img_views[i]),
             );
 
@@ -160,7 +160,20 @@ pub const Data = struct {
         return img_views;
     }
 
-    pub fn init(
+    pub fn init(alloc: std.mem.Allocator, base: *const Base) ZVkError!@This() {
+        return create(
+            alloc,
+            base.sc_sup,
+            base.window,
+            base.surface,
+            base.qf_ids,
+            base.device,
+            base.phys_device,
+        );
+    }
+
+    // reinit has no Base, only the handles this kept
+    fn create(
         alloc: std.mem.Allocator,
         support_details: SupportDetails,
         window: ?*c.GLFWwindow,
@@ -224,18 +237,18 @@ pub const Data = struct {
         swap_chain_ci.oldSwapchain = null;
 
         var swap_chain: c.VkSwapchainKHR = undefined;
-        try req_vksuc(
+        try require_success(
             c.vkCreateSwapchainKHR(device, &swap_chain_ci, null, &swap_chain),
         );
 
-        try req_vksuc(
+        try require_success(
             c.vkGetSwapchainImagesKHR(device, swap_chain, &imgc, null),
         );
 
         // free'd in global deinit of this
         const imgs = alloc.alloc(c.VkImage, imgc) catch return ZVkError.ErrorOutOfHostMemory;
         errdefer alloc.free(imgs);
-        try req_vksuc(
+        try require_success(
             c.vkGetSwapchainImagesKHR(device, swap_chain, &imgc, imgs.ptr),
         );
 
@@ -274,7 +287,7 @@ pub const Data = struct {
             c.glfwWaitEvents();
         }
 
-        try req_vksuc(c.vkDeviceWaitIdle(self.device));
+        try require_success(c.vkDeviceWaitIdle(self.device));
 
         self.deinit(alloc);
         self.support_details.deinit(alloc);
@@ -285,7 +298,7 @@ pub const Data = struct {
             self.surface,
         );
 
-        self.* = try @This().init(
+        self.* = try create(
             alloc,
             self.support_details,
             self.window,

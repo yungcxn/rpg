@@ -603,23 +603,40 @@ test "every live call is click free, ends, and stays under clipping, near and fa
     const std = @import("std");
     const rate = engine.synth.rate;
     const seconds = 90;
-    const dry = try std.testing.allocator.alloc(i32, 2 * seconds * rate);
+    const block = 256;
+    const stereo = 2;
+    const full_gain = 255;
+    const far_values = [_]u8{ 0, 255 };
+    const seed_stride = 7919;
+    const test_pan = 40;
+    const peak_limit_db = -6;
+
+    const dry = try std.testing.allocator.alloc(i32, stereo * seconds * rate);
     defer std.testing.allocator.free(dry);
-    const out = try std.testing.allocator.alloc(i16, 2 * seconds * rate);
+    const out = try std.testing.allocator.alloc(i16, stereo * seconds * rate);
     defer std.testing.allocator.free(out);
-    var send: [256]i32 = undefined;
-    for (all) |c| for ([_]u8{ 0, 255 }) |far| for (1..4) |seed| {
+    var send: [block]i32 = undefined;
+
+    for (all) |call| for (far_values) |far| for (1..4) |seed| {
         @memset(dry, 0);
-        var v: engine.call.Voice = .{};
-        v.start(.{ .call = c, .seed = @intCast(seed * 7919), .gain = 255, .pan = 40, .far = far });
-        var at: usize = 0;
-        while (v.first != null) : (at += 256) {
-            try std.testing.expect(at + 256 <= seconds * rate);
-            v.add(dry[2 * at ..][0 .. 2 * 256], &send);
+
+        var voice: engine.call.Voice = .{};
+        voice.start(.{
+            .call = call,
+            .seed = @intCast(seed * seed_stride),
+            .gain = full_gain,
+            .pan = test_pan,
+            .far = far,
+        });
+        var frame: usize = 0;
+        while (voice.first != null) : (frame += block) {
+            try std.testing.expect(frame + block <= seconds * rate);
+            voice.add(dry[stereo * frame ..][0 .. stereo * block], &send);
         }
-        for (out, dry) |*o, d| o.* = @intCast(d);
-        const m = engine.Meter.measure(out[0 .. 2 * at], rate, 2);
-        try std.testing.expectEqual(@as(u64, 0), m.clicks);
-        try std.testing.expect(m.peak_db < -6);
+
+        for (out, dry) |*sample, wide| sample.* = @intCast(wide);
+        const meter = engine.Meter.measure(out[0 .. stereo * frame], rate, stereo);
+        try std.testing.expectEqual(@as(u64, 0), meter.clicks);
+        try std.testing.expect(meter.peak_db < peak_limit_db);
     };
 }

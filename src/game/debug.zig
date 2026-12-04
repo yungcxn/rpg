@@ -12,6 +12,7 @@ const robots_mod = @import("robots.zig");
 const particles = @import("particles.zig");
 const scene = @import("scene.zig");
 const text = @import("text.zig");
+const sight = @import("sight.zig");
 
 const C = palette.Color;
 const Box = [4]f32;
@@ -33,6 +34,12 @@ const ledge: C = .wine;
 const hazard: C = .red;
 const parry: C = .snow;
 const safe: C = .sand;
+const low: C = .green;
+const sees: C = .lime;
+const blocked: C = .red;
+const beam_end: C = .orange;
+const goal: C = .snow;
+const ahead: C = .pink;
 
 // px of rim between two dots of a circle, of a line between two dots; px an aim line reaches
 const circle_gap = 4;
@@ -107,6 +114,10 @@ pub fn overlay(
 fn the_world(cv: *Canvas, game: *const Game) void {
     const w = game.world;
     cv.edges(&game.solid, wall);
+    // solid but low (signs, fences, ledges, posts): sight passes over them
+    var under: world_mod.Solid = undefined;
+    for (&under, game.solid, w.cover) |*u, s, c| u.* = s and !c;
+    cv.edges(&under, low);
     cv.edges(&w.shallow, water);
     cv.edges(&w.ledge, ledge);
     for (w.hazards) |r| cv.rect(r, hazard);
@@ -142,14 +153,57 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
         cv.rect(strike_box(r, i), winding);
         cv.line(mid, aim, winding);
     } else if (state == .alert or state == .chase) cv.line(mid, ear(game), chases);
-    var rows: [2][32]u8 = undefined;
+    var rows: [3][32]u8 = undefined;
     const name = @tagName(state);
     const now = if (r.timer[i] == 0) name else std.fmt.bufPrint(&rows[0], "{s} {d}", .{
         name,
         r.timer[i],
     }) catch name;
     const bar = std.fmt.bufPrint(&rows[1], "hp {d} po {d}", .{ r.hp[i], r.poise[i] }) catch "";
-    cv.label(head, &.{ now, bar });
+    const b = r.row(i).beam orelse return cv.label(head, &.{ now, bar });
+    beam_kind(cv, game, i, b);
+    const n = std.fmt.bufPrint(&rows[2], "count {d} of {d} lost {d}", .{
+        r.count[i],
+        b.count,
+        r.lost[i],
+    }) catch "";
+    cv.label(head, &.{ now, bar, n });
+}
+
+// a beam kind's sight: the ray from its feet to the player within its range (lime clear; red
+// to where a tile blocks it, that tile rimmed), its beam's end while it counts or bursts; while
+// it seeks, the tiles it rated (lime: they see the player, sand: they do not), its goal tile
+// and where it expects the player to be
+fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: robots_mod.Beam) void {
+    const r = &game.robots;
+    const f = r.feet(i);
+    const me = ear(game);
+    const d = [2]f32{ me[0] - f[0], me[1] - f[1] };
+    if (d[0] * d[0] + d[1] * d[1] <= b.range * b.range) {
+        if (sight.cast(r.cover, f, me)) |s| {
+            const at = [2]f32{ f[0] + d[0] * s, f[1] + d[1] * s };
+            cv.line(f, at, blocked);
+            // just past the border it meets: inside the tile that blocks
+            const len = @max(@sqrt(d[0] * d[0] + d[1] * d[1]), 1);
+            const in = [2]f32{ at[0] + d[0] / len, at[1] + d[1] / len };
+            cv.rect(tile_around(in), blocked);
+        } else cv.line(f, me, sees);
+    }
+    switch (r.state[i]) {
+        .count, .burst => cv.plus(r.beam[i], beam_end),
+        .chase => {
+            var rated: sight.Scores = .{};
+            _ = r.plan(i, me, &game.solid, &rated);
+            for (rated.tile[0..rated.n], rated.score[0..rated.n]) |t, v| {
+                if (v <= robots_mod.Lookout.closing / 2) continue;
+                const m = robots_mod.tile_mid(t);
+                cv.dot(m, if (sight.clear(r.cover, m, me)) sees else spots);
+            }
+            cv.rect(tile_around(robots_mod.tile_mid(robots_mod.tile_xy(r.goal[i]))), goal);
+            cv.plus(r.lookout(i, me).ahead, ahead);
+        },
+        else => {},
+    }
 }
 
 // what a lunging robot hurts with
@@ -229,6 +283,11 @@ fn ear(game: *const Game) [2]f32 {
 
 fn tile(p: [2]f32) Box {
     return .{ p[0], p[1], tile_px, tile_px };
+}
+
+// the tile `p` lies in
+fn tile_around(p: [2]f32) Box {
+    return tile(.{ @floor(p[0] / tile_px) * tile_px, @floor(p[1] / tile_px) * tile_px });
 }
 
 fn moved(b: Box, d: [2]f32) Box {

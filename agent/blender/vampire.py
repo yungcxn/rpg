@@ -22,8 +22,8 @@ _spec.loader.exec_module(P)
 # h: the user's pick of round 2 (2026-12-03: "A small, your hair"), A brought down beside
 # the player with the player's own hair; round 3 (the user: "make the inside of the upper
 # kragen in another colour"; picked red): VAMPIRE_COLLAR names the fan collar's inside
-# material, the points' fronts carry it too
-CONCEPT = os.environ.get("VAMPIRE", "a")
+# material, the points' fronts carry it too; h with the red collar is the default (the pick)
+CONCEPT = os.environ.get("VAMPIRE", "h")
 COLLAR = os.environ.get("VAMPIRE_COLLAR", "vampire_collar_red")
 
 CELL = (64, 48)

@@ -14,6 +14,7 @@ pub const max_sun_shadow = R.max_sun_shadow;
 pub const tile_px = R.tile_px;
 
 const palette = @import("palette");
+pub const chunk = @import("chunk.zig");
 
 const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
 const material_blob align(@alignOf(u32)) = @embedFile("material").*;
@@ -334,7 +335,8 @@ pub const Strips = std.enums.EnumArray(Dir, Strip);
 // the player's blade arcs: a move's motion shows one (Player.poses), its body strips and blades
 pub const Arc = enum { swing, back, chop, thrust, sweep, stab };
 
-// a form's strips per facing (`swing`: its plain strike; Player.poses has the motions)
+// a form's strips per facing (`swing`: its plain strike; Player.poses has the motions);
+// `steps`: the walk and run frames a foot comes down on, the left foot first
 pub const Look = struct {
     idle: Strips,
     move: Strips,
@@ -343,6 +345,7 @@ pub const Look = struct {
     swing: Strips,
     hurt: Strips,
     hurt_flash: Strips,
+    steps: [2]u8,
 };
 
 pub const player = struct {
@@ -452,6 +455,8 @@ pub const player = struct {
         .swing = swing,
         .hurt = hurt,
         .hurt_flash = hurt_flash,
+        // the weight coming down after each contact (player.py walk_pose "down", bob -0.6)
+        .steps = .{ 1, 4 },
     };
 };
 
@@ -488,6 +493,8 @@ pub const wolf = struct {
         .roll = body(24, dash_frames),
         .hurt = body(28, 1),
         .hurt_flash = body(30, 1),
+        // the lope's low frames, each lead paw down (wolf.py lope pose 0, bob -0.6)
+        .steps = .{ 0, 2 },
     };
     pub const pounce = strips(.{ 0, 12, 24 }, 29, 3, 4);
     pub const howl = body(20, 2);
@@ -933,6 +940,55 @@ pub const banger = struct {
     pub const Bang = enum(u8) { bang, vent };
     pub const Shove = enum(u8) { cock, kick };
 };
+// the survey tripod (agent/blender/tripod.py, agent/art/tripod/sheet.txt): 3x3 tile cells, its
+// feet 4 px over the cell's bottom. its legs are facing free: the walk 3 (the front, back right
+// and back left leg swinging), planted 1, toppled 2, the death 3 and folded asleep 1 (these
+// with the head); per facing the kick 2 (lift, stab) and the head drawn over the legs in the
+// same cell 3 (idle, drooped cooling, hurt); left mirrors right. the lens core is the game's
+// dot in the state's color
+pub const tripod = struct {
+    pub const w = 3;
+    pub const feet_up = 4;
+    pub const walk = one(60, 3, 3);
+    pub const plant = one(82, 3, 1);
+    // its stance is three quarter: the kick left is its own shot, not the right mirrored
+    pub const kick = Strips.init(.{
+        .down = one(85, 3, 2),
+        .up = one(91, 3, 2),
+        .right = one(97, 3, 2),
+        .left = one(66, 7, 2),
+    });
+    pub const topple = one(73, 6, 2);
+    pub const death = one(79, 6, 3);
+    pub const fold = one(97, 6, 1);
+    pub const head = strips(.{ .{ 88, 6 }, .{ 48, 7 }, .{ 57, 7 } }, 3);
+    pub const Kick = enum(u8) { lift, stab };
+    pub const Head = enum(u8) { idle, droop, hurt };
+
+    fn one(tx: u8, ty: u8, frames: u8) Strip {
+        return .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .h = 3 };
+    }
+
+    fn strips(at: [3][2]u8, frames: u8) Strips {
+        var out: Strips = undefined;
+        for (std.enums.values(Dir)) |d| {
+            const a = at[@min(@backingInt(d), 2)];
+            var s = one(a[0], a[1], frames);
+            s.flip = d == .left;
+            out.set(d, s);
+        }
+        return out;
+    }
+
+    // the beam chunk of color `c` (chunk.colors) rising `r` (flat: down as x goes right;
+    // steep: right as y goes down); flipped it rises the other way, glowing
+    pub fn chunk_cell(c: usize, r: u32, steep: bool, flip: bool) u32 {
+        const at = cell(@intCast(chunk.tx + r), @intCast(chunk.ty + 2 * c + @intFromBool(steep)));
+        var out: Cell = @bitCast(glowing(at));
+        out.flip = flip;
+        return @bitCast(out);
+    }
+};
 // robot innards flying off a hit: a glossy oil drop, a piece of blue shell
 pub const oil = cell(14, 42);
 pub const scrap = cell(15, 42);
@@ -1013,6 +1069,20 @@ test "the debug lines: 16 px of one color along the cell's top or left, the rest
             const px = pixel(@as(usize, at.tx) * tile_px + x, @as(usize, at.ty) * tile_px + y);
             try std.testing.expectEqual(if (on) c else 0, px);
         };
+    };
+}
+
+test "the beam chunks: px k of a chunk rising r at its offset, the rest clear" {
+    for (chunk.colors, 0..) |c, row| for ([_]bool{ false, true }) |steep| {
+        for (0..chunk.rises) |r| {
+            const at: Cell = @bitCast(tripod.chunk_cell(row, @intCast(r), steep, false));
+            for (0..tile_px) |major| for (0..tile_px) |minor| {
+                const o = chunk.offset(@intCast(major), @intCast(r));
+                const x, const y = if (steep) .{ minor, major } else .{ major, minor };
+                const p = pixel(@as(usize, at.tx) * tile_px + x, @as(usize, at.ty) * tile_px + y);
+                try std.testing.expectEqual(if (minor == o) @as(u8, c) else 0, p);
+            };
+        }
     };
 }
 

@@ -1,7 +1,7 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");
-const req_vksuc = util.req_vksuc;
+const require_success = util.require_success;
 const ZVkError = util.ZVkError;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const L = @import("spirv/layout.zig");
@@ -24,7 +24,7 @@ pub fn init(
     };
 
     var cmd_pool: c.VkCommandPool = undefined;
-    try req_vksuc(c.vkCreateCommandPool(device, &pool_ci, null, &cmd_pool));
+    try require_success(c.vkCreateCommandPool(device, &pool_ci, null, &cmd_pool));
 
     const alloc_info = c.VkCommandBufferAllocateInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
@@ -34,7 +34,7 @@ pub fn init(
     };
 
     var cmd_bufs: [max_flightframes]c.VkCommandBuffer = undefined;
-    try req_vksuc(c.vkAllocateCommandBuffers(device, &alloc_info, &cmd_bufs));
+    try require_success(c.vkAllocateCommandBuffers(device, &alloc_info, &cmd_bufs));
     return @This(){
         .cmd_pool = cmd_pool,
         .cmd_bufs = cmd_bufs,
@@ -83,25 +83,25 @@ pub fn begin_one_shot(self: @This()) ZVkError!c.VkCommandBuffer {
         .commandBufferCount = 1,
     };
     var cmd: c.VkCommandBuffer = null;
-    try req_vksuc(c.vkAllocateCommandBuffers(self.device, &alloc_info, &cmd));
+    try require_success(c.vkAllocateCommandBuffers(self.device, &alloc_info, &cmd));
     const begin_info = c.VkCommandBufferBeginInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
         .flags = c.VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
     };
-    try req_vksuc(c.vkBeginCommandBuffer(cmd, &begin_info));
+    try require_success(c.vkBeginCommandBuffer(cmd, &begin_info));
     return cmd;
 }
 
 pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) ZVkError!void {
     defer c.vkFreeCommandBuffers(self.device, self.cmd_pool, 1, &cmd);
-    try req_vksuc(c.vkEndCommandBuffer(cmd));
+    try require_success(c.vkEndCommandBuffer(cmd));
     const submit = c.VkSubmitInfo{
         .sType = c.VK_STRUCTURE_TYPE_SUBMIT_INFO,
         .commandBufferCount = 1,
         .pCommandBuffers = &cmd,
     };
-    try req_vksuc(c.vkQueueSubmit(queue, 1, &submit, null));
-    try req_vksuc(c.vkQueueWaitIdle(queue));
+    try require_success(c.vkQueueSubmit(queue, 1, &submit, null));
+    try require_success(c.vkQueueWaitIdle(queue));
 }
 
 // shadow pass into the sun's shadow map, scene pass into the gbuf, then the light pass
@@ -118,7 +118,7 @@ pub fn record_command_buffer(
     const begin_info = c.VkCommandBufferBeginInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
     };
-    try req_vksuc(c.vkBeginCommandBuffer(cmd, &begin_info));
+    try require_success(c.vkBeginCommandBuffer(cmd, &begin_info));
     c.vkCmdResetQueryPool(cmd, draw.queries, draw.query_first, 2);
     c.vkCmdWriteTimestamp2(cmd, c.VK_PIPELINE_STAGE_2_NONE, draw.queries, draw.query_first);
 
@@ -159,14 +159,16 @@ pub fn record_command_buffer(
     } else transition_image_layout(
         cmd,
         img,
-        c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-        c.VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
-        c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-        0,
-        c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        c.VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
+        .{
+            .old_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+            .new_layout = c.VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+            .src_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+            .dst_access = 0,
+            .src_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+            .dst_stage = c.VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
+        },
     );
-    try req_vksuc(c.vkEndCommandBuffer(cmd));
+    try require_success(c.vkEndCommandBuffer(cmd));
 }
 
 // previous contents are not needed: every frame clears its attachments
@@ -174,13 +176,15 @@ fn to_attachment(cmd: c.VkCommandBuffer, img: c.VkImage) void {
     transition_image_layout(
         cmd,
         img,
-        c.VK_IMAGE_LAYOUT_UNDEFINED,
-        c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-        c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
-        c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-        c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT |
-            c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+        .{
+            .old_layout = c.VK_IMAGE_LAYOUT_UNDEFINED,
+            .new_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+            .src_access = c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+            .dst_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+            .src_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT |
+                c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+            .dst_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+        },
     );
 }
 
@@ -188,12 +192,14 @@ fn to_sampled(cmd: c.VkCommandBuffer, img: c.VkImage) void {
     transition_image_layout(
         cmd,
         img,
-        c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-        c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-        c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-        c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
-        c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+        .{
+            .old_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+            .new_layout = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+            .src_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+            .dst_access = c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+            .src_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+            .dst_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+        },
     );
 }
 
@@ -264,12 +270,14 @@ fn copy_to_buffer(
     transition_image_layout(
         cmd_buf,
         img,
-        c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-        c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-        c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-        c.VK_ACCESS_2_TRANSFER_READ_BIT,
-        c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+        .{
+            .old_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+            .new_layout = c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+            .src_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+            .dst_access = c.VK_ACCESS_2_TRANSFER_READ_BIT,
+            .src_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+            .dst_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+        },
     );
     const region = c.VkBufferImageCopy{
         .imageSubresource = .{ .aspectMask = c.VK_IMAGE_ASPECT_COLOR_BIT, .layerCount = 1 },
@@ -280,34 +288,36 @@ fn copy_to_buffer(
     transition_image_layout(
         cmd_buf,
         img,
-        c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-        c.VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
-        c.VK_ACCESS_2_TRANSFER_READ_BIT,
-        0,
-        c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
-        c.VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
+        .{
+            .old_layout = c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+            .new_layout = c.VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+            .src_access = c.VK_ACCESS_2_TRANSFER_READ_BIT,
+            .dst_access = 0,
+            .src_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+            .dst_stage = c.VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
+        },
     );
 }
 
-pub fn transition_image_layout(
-    cmd_buf: c.VkCommandBuffer,
-    img: c.VkImage,
+pub const Transition = struct {
     old_layout: c.VkImageLayout,
     new_layout: c.VkImageLayout,
-    src_access_mask: c.VkAccessFlags2,
-    dst_access_mask: c.VkAccessFlags2,
-    src_stage_mask: c.VkPipelineStageFlags2,
-    dst_stage_mask: c.VkPipelineStageFlags2,
-) void {
+    src_access: c.VkAccessFlags2,
+    dst_access: c.VkAccessFlags2,
+    src_stage: c.VkPipelineStageFlags2,
+    dst_stage: c.VkPipelineStageFlags2,
+};
+
+pub fn transition_image_layout(cmd_buf: c.VkCommandBuffer, img: c.VkImage, t: Transition) void {
     const barrier = c.VkImageMemoryBarrier2{
         .sType = c.VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
         .pNext = null,
-        .srcStageMask = src_stage_mask,
-        .dstStageMask = dst_stage_mask,
-        .srcAccessMask = src_access_mask,
-        .dstAccessMask = dst_access_mask,
-        .oldLayout = old_layout,
-        .newLayout = new_layout,
+        .srcStageMask = t.src_stage,
+        .dstStageMask = t.dst_stage,
+        .srcAccessMask = t.src_access,
+        .dstAccessMask = t.dst_access,
+        .oldLayout = t.old_layout,
+        .newLayout = t.new_layout,
         .srcQueueFamilyIndex = c.VK_QUEUE_FAMILY_IGNORED,
         .dstQueueFamilyIndex = c.VK_QUEUE_FAMILY_IGNORED,
         .image = img,

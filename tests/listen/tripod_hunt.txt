@@ -1,0 +1,12 @@
+# the survey tripod's hunt at noon, 26 s: it spots the player 96 px off, counts, the first
+# burst hits, the player rolls the second, runs west out of its give up
+clock 12
+weather clear
+tp 46 54
+step 429
+tap roll
+step 60
+hold left
+step 500
+release
+step 600

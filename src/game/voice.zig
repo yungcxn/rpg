@@ -114,7 +114,17 @@ pub fn blip(row: *const Row, page: []const u8, i: usize) ?Blip {
     if (!std.ascii.isAlphabetic(page[i])) return null;
     const w = word_at(page, i);
     const said = switch (row.on) {
-        .letter => row.of(class_of(page, w, i)),
+        .letter => row.of(switch (std.ascii.toLower(page[i])) {
+            'a' => .a,
+            'e' => .e,
+            'i' => .i,
+            'o' => .o,
+            'u' => .u,
+            'y' => if (i == w.first) .hum else .i,
+            'b', 'c', 'd', 'g', 'k', 'p', 'q', 't' => .stop,
+            'f', 'h', 'j', 's', 'v', 'x', 'z' => .hiss,
+            else => .hum,
+        }),
         .word => if (w.first == i) row.vowels[0] else return null,
     };
     const s = sentence_at(page, i);
@@ -147,7 +157,12 @@ fn lilt(row: *const Row, page: []const u8, w: Word, s: Sentence, i: usize, style
         @as(f32, @floatFromInt(i - w.first)) / @as(f32, @floatFromInt(w.last - w.first))
     else
         1;
-    const shape: f32 = switch (end_mark(page, w)) {
+    var end_mark: u8 = 0;
+    for (page[w.start..w.end]) |ch| switch (ch) {
+        ',', '.', '!', '?' => end_mark = ch,
+        else => {},
+    };
+    const shape: f32 = switch (end_mark) {
         '?' => 4 * along,
         ',' => 1 * along,
         '.' => -1.5 * along,
@@ -164,28 +179,12 @@ fn lilt(row: *const Row, page: []const u8, w: Word, s: Sentence, i: usize, style
 
 const Class = enum { a, e, i, o, u, stop, hiss, hum };
 
-fn class_of(page: []const u8, w: Word, i: usize) Class {
-    return switch (std.ascii.toLower(page[i])) {
-        'a' => .a,
-        'e' => .e,
-        'i' => .i,
-        'o' => .o,
-        'u' => .u,
-        'y' => if (i == w.first) .hum else .i,
-        'b', 'c', 'd', 'g', 'k', 'p', 'q', 't' => .stop,
-        'f', 'h', 'j', 's', 'v', 'x', 'z' => .hiss,
-        else => .hum,
-    };
-}
-
 // a word: a run without spaces, its first and last letter and a hash of its letters
 const Word = struct { start: usize, end: usize, first: usize, last: usize, hash: u32 };
 
 fn word_at(page: []const u8, i: usize) Word {
-    var start = i;
-    while (start > 0 and !gap(page[start - 1])) start -= 1;
-    var end = i;
-    while (end < page.len and !gap(page[end])) end += 1;
+    const start = if (std.mem.findLastAny(u8, page[0..i], " \n")) |gap| gap + 1 else 0;
+    const end = std.mem.findAnyPos(u8, page, i, " \n") orelse page.len;
     var w: Word = .{ .start = start, .end = end, .first = i, .last = i, .hash = 2166136261 };
     var seen = false;
     for (page[start..end], start..) |ch, k| {
@@ -198,33 +197,13 @@ fn word_at(page: []const u8, i: usize) Word {
     return w;
 }
 
-fn gap(ch: u8) bool {
-    return ch == ' ' or ch == '\n';
-}
-
-// the punctuation that ends a word: the last of , . ! ? in it, 0 for none
-fn end_mark(page: []const u8, w: Word) u8 {
-    var mark: u8 = 0;
-    for (page[w.start..w.end]) |ch| switch (ch) {
-        ',', '.', '!', '?' => mark = ch,
-        else => {},
-    };
-    return mark;
-}
-
 const Sentence = struct { start: usize, end: usize, mark: u8 };
-
-fn stop(ch: u8) bool {
-    return ch == '.' or ch == '!' or ch == '?';
-}
 
 // the sentence around `i`: from after the last . ! ? to the next one (its mark, 0 at the
 // page's end)
 fn sentence_at(page: []const u8, i: usize) Sentence {
-    var start = i;
-    while (start > 0 and !stop(page[start - 1])) start -= 1;
-    var end = i;
-    while (end < page.len and !stop(page[end])) end += 1;
+    const start = if (std.mem.findLastAny(u8, page[0..i], ".!?")) |stop| stop + 1 else 0;
+    const end = std.mem.findAnyPos(u8, page, i, ".!?") orelse page.len;
     return .{ .start = start, .end = end, .mark = if (end < page.len) page[end] else 0 };
 }
 

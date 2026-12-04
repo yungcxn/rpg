@@ -189,6 +189,10 @@ pub const World = struct {
     // ground and overlay cell per tile, row major
     cells: [w * h][2]u32,
     solid: Solid,
+    // what blocks sight: the solid tiles but the low ones (pond water, ledges, fences, signs,
+    // chests, streetlamps, the pole, the dummy, the princess, thorns); pots, rocks, bushes and
+    // machines never do
+    cover: Solid,
     // static sprites sorted by their bottom edge
     props: []const art.Sprite,
     // stamps placed on the map, for their terrain (`terrain_blocks`)
@@ -290,6 +294,7 @@ const Builder = struct {
     kind: [h][w]Kind = @splat(@splat(.grass)),
     over: [h][w]u32 = @splat(@splat(art.empty)),
     solid: [h][w]bool = @splat(@splat(false)),
+    low: [h][w]bool = @splat(@splat(false)),
     props: [max_props]art.Sprite = undefined,
     n_props: usize = 0,
     stamps: [max_stamps]Placed = undefined,
@@ -338,6 +343,12 @@ const Builder = struct {
     fn set_solid(b: *Builder, x: i32, y: i32) void {
         if (x < 0 or y < 0 or x >= w or y >= h) return;
         b.solid[@intCast(y)][@intCast(x)] = true;
+    }
+
+    // solid, but low: sight passes over it (World.cover)
+    fn set_low(b: *Builder, x: i32, y: i32) void {
+        b.set_solid(x, y);
+        b.low[@intCast(y)][@intCast(x)] = true;
     }
 
     fn area(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, k: Kind) void {
@@ -548,13 +559,13 @@ const Builder = struct {
     // signs and chests stand on their tile (solid)
     fn sign(b: *Builder, x: i32, y: i32, text: u8) void {
         b.require_free(x, y);
-        b.set_solid(x, y);
+        b.set_low(x, y);
         b.thing(x, y, .sign, text);
     }
 
     fn chest(b: *Builder, x: i32, y: i32, apples: u8) void {
         b.require_free(x, y);
-        b.set_solid(x, y);
+        b.set_low(x, y);
         b.thing(x, y, .chest, apples);
     }
 
@@ -570,7 +581,7 @@ const Builder = struct {
     fn lamp_at(b: *Builder, x: i32, foot: i32) void {
         if (b.n_lamps == max_lamps) @compileError("map: too many lamps");
         b.require_free(x, foot);
-        b.set_solid(x, foot);
+        b.set_low(x, foot);
         b.prop(x, foot - 2, art.things.lamp, 1, 3);
         b.mark_relic(x, foot);
         b.lamp[b.n_lamps] = .{ tile_pos(x) + 8, tile_pos(foot) + tile_px - 1 };
@@ -581,7 +592,7 @@ const Builder = struct {
     fn pole_with_cable(b: *Builder, x: i32, foot: i32) void {
         if (b.n_buzz == max_buzz) @compileError("map: too many cables");
         b.require_free(x, foot);
-        b.set_solid(x, foot);
+        b.set_low(x, foot);
         b.prop(x, foot - 3, art.things.pole, 1, 4);
         b.mark_relic(x, foot);
         b.require_free(x + 1, foot);
@@ -604,7 +615,7 @@ const Builder = struct {
 
     fn thorns(b: *Builder, x: i32, y: i32) void {
         b.require_free(x, y);
-        b.set_solid(x, y);
+        b.set_low(x, y);
         b.prop(x, y, art.things.thorns, 1, 1);
         b.hazard_tile(x, y);
     }
@@ -652,7 +663,7 @@ const Builder = struct {
     fn dummy(b: *Builder, x: i32, y: i32) void {
         b.require_free(x, y);
         b.require_free(x, y + 1);
-        b.set_solid(x, y + 1);
+        b.set_low(x, y + 1);
         b.dummy_at = .{ x, y };
     }
 
@@ -672,7 +683,7 @@ const Builder = struct {
             b.require_free(x, y);
             const piece: usize = if (x == x0) 0 else if (x == x1) 2 else 1;
             b.over[@intCast(y)][@intCast(x)] = art.objects.ledge[piece];
-            b.set_solid(x, y);
+            b.set_low(x, y);
             b.ledge[@intCast(y)][@intCast(x)] = true;
         }
     }
@@ -736,7 +747,7 @@ const Builder = struct {
         var x = x0;
         while (x <= x1) : (x += 1) {
             b.require_free(x, y);
-            b.set_solid(x, y);
+            b.set_low(x, y);
             const piece: usize = if (x == x0) 0 else if (x == x1) 2 else 1;
             b.prop(x, y, art.objects.fence[piece], 1, 1);
         }
@@ -929,6 +940,7 @@ const Builder = struct {
         var out: World = .{
             .cells = undefined,
             .solid = undefined,
+            .cover = undefined,
             .props = undefined,
             .stamps = undefined,
             .houses = undefined,
@@ -1027,6 +1039,8 @@ const Builder = struct {
         for (0..h) |y| for (0..w) |x| {
             out.cells[y * w + x] = .{ b.ground_cell(@intCast(x), @intCast(y)), b.over[y][x] };
             out.solid[y * w + x] = b.solid[y][x];
+            const pond = b.over[y][x] == art.ground.water;
+            out.cover[y * w + x] = b.solid[y][x] and !b.low[y][x] and !pond;
         };
         const sorted = sort_by_bottom(b.props[0..b.n_props].*);
         out.props = &sorted;
@@ -1224,7 +1238,7 @@ fn build() World {
 
     const princess = [2]i32{ 46, 28 };
     b.require_free(princess[0], princess[1] + 1);
-    b.set_solid(princess[0], princess[1] + 1);
+    b.set_low(princess[0], princess[1] + 1);
 
     // the old road: streetlamps, a sign at the bend, a vending machine, a pole whose cable
     // snapped; a wreck to the west, a chest behind thorns in the north west; the lamps, the
@@ -1284,6 +1298,9 @@ fn build() World {
     // a banger braced in the open meadow in the far east, south of the farmhouse c (out of
     // earshot of the listen spots)
     b.robot(.banger, 86, 30);
+    // a survey tripod in the south meadow by the west face of plateau 2: long lines of sight
+    // north to plateau 1 and the ring, out of sight of the cliff's listen spot (42,47)
+    b.robot(.tripod, 51, 52);
 
     // the lantern waits by the spawn, apples under the tree south of it
     b.pickup(37, 30, .lantern);
@@ -1315,6 +1332,28 @@ test "map invariants" {
     try t.expect(std.mem.indexOfScalar(u32, &art.way.middle_x, middle) != null);
     // pond water animates
     try t.expectEqual(art.ground.water, o.cells[13 * w + 51][1]);
+}
+
+test "cover: trunks, houses, cliffs and the forest block sight; low solid tiles do not" {
+    const t = std.testing;
+    const o = &overworld;
+    for (o.cover, o.solid) |c, s| try t.expect(!c or s);
+    // a tree's trunk row, the cottage's door, the forest band, a plateau's face
+    for ([_][2]usize{ .{ 34, 11 }, .{ 25, 17 }, .{ 0, 30 } }) |p| {
+        try t.expect(o.cover[p[1] * w + p[0]]);
+    }
+    var plateau: usize = 0;
+    for (o.stamps) |p| if (std.meta.eql(p.stamp, art.stamps.plateau_1)) {
+        for (0..p.stamp.h) |j| for (0..p.stamp.w) |i| {
+            const k = (@as(usize, @intCast(p.y)) + j) * w + @as(usize, @intCast(p.x)) + i;
+            plateau += @intFromBool(o.cover[k]);
+        };
+    };
+    try t.expect(plateau > 0);
+    // a sign, the garden fence, the ledge, pond water: solid, seen over
+    for ([_][2]usize{ .{ 43, 34 }, .{ 21, 18 }, .{ 62, 36 }, .{ 51, 13 } }) |p| {
+        try t.expect(o.solid[p[1] * w + p[0]] and !o.cover[p[1] * w + p[0]]);
+    }
 }
 
 test "places: forest 0 in the edge band and growing inward, every place somewhere" {

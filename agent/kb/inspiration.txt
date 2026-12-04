@@ -14,3 +14,8 @@ Sources from a research pass 2026-12-02; reviews are opinions, not facts.
 - gdc 2026: no top down or hit stop talk found; nearest "battlefield 6: game feel is the
   message", "honing the blade: evolving combat for ghost of yotei", "grappling with
   success: smooth movement on an indie budget".
+- mother 1 and mother 2 (earthbound) (the user 2026-12-04: "id like to add the mother 1 and
+  2 as inspiration for game graphics"). Study only. What to look at (agent's read, not the
+  user's words yet): flat bright fills with few shades, the oblique three quarter view of
+  houses and towns, everyday props in a strange world, readable small enemy sprites.
+  Reference sheets: agent/reference (the spriters resource refuses scripts: saved by hand).

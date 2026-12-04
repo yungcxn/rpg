@@ -9,7 +9,8 @@ const bed = @import("bed.zig");
 
 const Audio = @This();
 
-const chunk_frames = 256;
+// frames per write to the device (not the mixer's block)
+const device_write_frames = 256;
 const latency_us = 40_000;
 const queue_len = 32;
 const call_queue_len = 16;
@@ -39,16 +40,15 @@ const Api = struct {
     close: *const fn (*Pcm) callconv(.c) c_int,
 };
 
+const Played = struct { samples: []const i16, gain: u8, pan: i8, pitch: i8 };
+
 lib: ?std.DynLib = null,
 api: Api = undefined,
 pcm: ?*Pcm = null,
 thread: ?std.Thread = null,
 quit: std.atomic.Value(bool) = .init(false),
 // single producer (game), single consumer (mixer thread)
-queue: [queue_len][]const i16 = undefined,
-queue_gain: [queue_len]u8 = undefined,
-queue_pan: [queue_len]i8 = undefined,
-queue_pitch: [queue_len]i8 = undefined,
+queue: [queue_len]Played = undefined,
 bed_level: [bed.max]std.atomic.Value(u32) = @splat(.init(0)),
 room: std.atomic.Value(u32) = .init(pack_room(.{})),
 head: std.atomic.Value(u32) = .init(0),
@@ -67,15 +67,10 @@ pub fn start(self: *Audio, beds: []const Bed) void {
         std.log.info("audio: no libasound.so.2, sound off", .{});
         return;
     };
-    self.api = .{
-        .open = lib.lookup(@FieldType(Api, "open"), "snd_pcm_open") orelse return lib.close(),
-        .set_params = lib.lookup(@FieldType(Api, "set_params"), "snd_pcm_set_params") orelse
-            return lib.close(),
-        .writei = lib.lookup(@FieldType(Api, "writei"), "snd_pcm_writei") orelse return lib.close(),
-        .recover = lib.lookup(@FieldType(Api, "recover"), "snd_pcm_recover") orelse
-            return lib.close(),
-        .close = lib.lookup(@FieldType(Api, "close"), "snd_pcm_close") orelse return lib.close(),
-    };
+    inline for (comptime std.meta.fieldNames(Api)) |name| {
+        @field(self.api, name) = lib.lookup(@FieldType(Api, name), "snd_pcm_" ++ name) orelse
+            return lib.close();
+    }
     var pcm: ?*Pcm = null;
     if (self.api.open(&pcm, "default", stream_playback, 0) < 0 or pcm == null) {
         std.log.info("audio: no sound device, sound off", .{});
@@ -100,11 +95,11 @@ pub fn start(self: *Audio, beds: []const Bed) void {
 
 pub fn stop(self: *Audio) void {
     self.quit.store(true, .release);
-    if (self.thread) |t| t.join();
+    if (self.thread) |thread| thread.join();
     self.thread = null;
-    if (self.pcm) |p| _ = self.api.close(p);
+    if (self.pcm) |pcm| _ = self.api.close(pcm);
     self.pcm = null;
-    if (self.lib) |*l| l.close();
+    if (self.lib) |*lib| lib.close();
     self.lib = null;
 }
 
@@ -114,10 +109,7 @@ pub fn play(self: *Audio, samples: []const i16, gain: u8, pan: i8, pitch: i8) vo
     if (self.thread == null) return;
     const h = self.head.load(.monotonic);
     if (h -% self.tail.load(.acquire) == queue_len) return;
-    self.queue[h % queue_len] = samples;
-    self.queue_gain[h % queue_len] = gain;
-    self.queue_pan[h % queue_len] = pan;
-    self.queue_pitch[h % queue_len] = pitch;
+    self.queue[h % queue_len] = .{ .samples = samples, .gain = gain, .pan = pan, .pitch = pitch };
     self.head.store(h +% 1, .release);
 }
 
@@ -147,54 +139,52 @@ fn byte(share: f32) u32 {
     return @intFromFloat(@round(std.math.clamp(share, 0, 1) * 255));
 }
 
+fn share_of(packed_byte: u32) f32 {
+    return @as(f32, @floatFromInt(packed_byte & 0xff)) / 255;
+}
+
 fn pack_room(r: Room) u32 {
     const delay: u32 = @intFromFloat(@round(std.math.clamp(r.delay_ms / delay_step_ms, 0, 255)));
     return delay | byte(r.feedback) << 8 | byte(r.wet) << 16 | byte(r.damp) << 24;
 }
 
 fn unpack_room(v: u32) Room {
-    const share = struct {
-        fn of(b: u32) f32 {
-            return @as(f32, @floatFromInt(b & 0xff)) / 255;
-        }
-    }.of;
     return .{
         .delay_ms = @floatFromInt((v & 0xff) * delay_step_ms),
-        .feedback = share(v >> 8),
-        .wet = share(v >> 16),
-        .damp = share(v >> 24),
+        .feedback = share_of(v >> 8),
+        .wet = share_of(v >> 16),
+        .damp = share_of(v >> 24),
     };
 }
 
 fn run(self: *Audio) void {
-    var buf: [chunk_frames * Mixer.channels]i16 = undefined;
+    var buf: [device_write_frames * Mixer.channels]i16 = undefined;
     while (!self.quit.load(.acquire)) {
-        var t = self.tail.load(.monotonic);
-        const h = self.head.load(.acquire);
-        while (t != h) : (t +%= 1) {
-            const i = t % queue_len;
-            const m = &self.mixer;
-            m.play(self.queue[i], self.queue_gain[i], self.queue_pan[i], self.queue_pitch[i]);
+        var sound_tail = self.tail.load(.monotonic);
+        const sound_head = self.head.load(.acquire);
+        while (sound_tail != sound_head) : (sound_tail +%= 1) {
+            const played = self.queue[sound_tail % queue_len];
+            self.mixer.play(played.samples, played.gain, played.pan, played.pitch);
         }
-        self.tail.store(t, .release);
-        var c = self.call_tail.load(.monotonic);
-        const ch = self.call_head.load(.acquire);
-        while (c != ch) : (c +%= 1) self.mixer.play_call(self.calls[c % call_queue_len]);
-        self.call_tail.store(c, .release);
-        var levels: [bed.max]Level = undefined;
-        for (&levels, &self.bed_level) |*l, *a| {
-            const v = a.load(.monotonic);
-            l.* = .{
-                .gain = @truncate(v),
-                .pan = @bitCast(@as(u8, @truncate(v >> 8))),
-                .drive = @truncate(v >> 16),
+        self.tail.store(sound_tail, .release);
+        var call_tail = self.call_tail.load(.monotonic);
+        const call_head = self.call_head.load(.acquire);
+        while (call_tail != call_head) : (call_tail +%= 1) {
+            self.mixer.play_call(self.calls[call_tail % call_queue_len]);
+        }
+        self.call_tail.store(call_tail, .release);
+        for (&self.mixer.bed_level, &self.bed_level) |*level, *packed_level| {
+            const word = packed_level.load(.monotonic);
+            level.* = .{
+                .gain = @truncate(word),
+                .pan = @bitCast(@as(u8, @truncate(word >> 8))),
+                .drive = @truncate(word >> 16),
             };
         }
-        self.mixer.set_levels(&levels);
         self.mixer.room = unpack_room(self.room.load(.monotonic));
         self.mixer.mix(&buf);
         const pcm = self.pcm.?;
-        const wrote = self.api.writei(pcm, &buf, chunk_frames);
+        const wrote = self.api.writei(pcm, &buf, device_write_frames);
         if (wrote < 0 and self.api.recover(pcm, @intCast(wrote), 1) < 0) {
             std.log.info("audio: device lost, sound off", .{});
             return;

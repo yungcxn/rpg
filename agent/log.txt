@@ -147,3 +147,17 @@
 2026-12-04-1 linecap catches merge markers; q rounds: mobs, tripod, leopard, features
 2026-12-04-2 house3 and ground2 merged: night windows, house a, barn, wide road, hatch clusters
 2026-12-04-3 flora2 merged: eight big flower species in clusters
+2026-12-04-4 session end: wolf-sound and tripod lanes done, pages wait on the user
+2026-12-04-5 debt: slow firefox --new-tab http://127.0.0.1:47321/
+2026-12-04-6 tripod round 2: red laser stops on the player; music removed; enemy sounds goofy
+2026-12-04-7 wolf round 2: heavy paws, roar, turns, hit pitch; skill: btw, style rules; set point
+2026-12-04-8 wolf round 3: tonal roar and growl, crackle only for fire; tremolo duty bug
+2026-12-04-9 crew round 1: style audits, combat and forms plans, enemy sound direction a page
+2026-12-04-10 direction a in lane tripod; roar round 5 with synth formants; crew writes blocked
+2026-12-04-11 style pass: eng-1, eng-2, par-1, par-2 done in worktrees; crew auto mode; roar round 6
+2026-12-04-12 merged: wolf-sound, tripod, style-eng, style-par on the user's proceed
+2026-12-04-13 collie and banger sounds in direction a; machine_sound shared; vent event
+2026-12-04-14 debt: slow zig fmt
+2026-12-04-15 worklog board: agent/board live on 47320, started by the SessionStart hook
+2026-12-04-16 taste: collie and banger sounds nice; board reads only, now from the next list
+2026-12-04-17 sub sessions are the way of work: crew check, board jobs, short start dump

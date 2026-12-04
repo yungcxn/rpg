@@ -1,0 +1,8 @@
+done: crew.zig: tool names to --tools, rules to --allowedTools, every job in auto mode (the
+  user); smoke job proved writes. Style pass in worktrees style-eng (synth, Mixer, rng.zig,
+  pan.zig, bed_level, Played queue, comptime lookups, names) and style-par (particles, air,
+  voice, dialogue, pad, control, main): reviewed, gated by me, goldens untouched; merge on a
+  yes after wolf-sound and tripod. eng-3 (renderer) running. Roar round 6 (an octave lower,
+  a voice an octave under, chest kept), page 2026-12-04-wolf-sound6.
+why: crew jobs plain gate only, the gpu live tests stay with the main session so no window
+  opens on the user's screen from a sub session.

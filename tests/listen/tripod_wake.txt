@@ -1,0 +1,13 @@
+# the survey tripod asleep at night, 16 s: the player walks up to it (it wakes within 32 px),
+# steps back west; it unfolds, plants and counts, the burst
+clock 23
+weather clear
+tp 46 54
+step 30
+hold right
+step 165
+release
+hold left
+step 90
+release
+step 700

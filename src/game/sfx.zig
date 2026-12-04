@@ -25,6 +25,23 @@ pub fn pan_of(dx: f32) i8 {
     return @intFromFloat(@round(p));
 }
 
+// a source this near sounds full, past `hear_px` it is gone (a squared fall between)
+const near_px = 96.0;
+pub const hear_px = 288.0;
+
+// gain of a source `d` world px from the listener
+pub fn gain_of(d: f32) u8 {
+    const t = std.math.clamp((hear_px - d) / (hear_px - near_px), 0, 1);
+    return @intFromFloat(@round(t * t * full));
+}
+
+test "gain: full up close, falling with the distance, gone past hear_px" {
+    try std.testing.expectEqual(@as(u8, full), gain_of(0));
+    try std.testing.expectEqual(@as(u8, full), gain_of(near_px));
+    try std.testing.expect(gain_of(150) > gain_of(200) and gain_of(200) > 0);
+    try std.testing.expectEqual(@as(u8, 0), gain_of(hear_px));
+}
+
 test "pan: middle at the listener, sides grow with the offset, capped" {
     try std.testing.expectEqual(@as(i8, 0), pan_of(0));
     try std.testing.expect(pan_of(-40) < 0 and pan_of(40) > 0);
@@ -54,11 +71,11 @@ pub const samples = struct {
     }
 };
 
-test "every sound has samples, all short but calls and thunder" {
+test "every sound has samples, all short but calls, thunder and the tripod's wake" {
     for (std.enums.values(Sfx)) |s| {
         const n = samples.get(s).len;
         const long = switch (s) {
-            .cicada, .cicada_abura, .higurashi, .thunder, .thunder_near => true,
+            .cicada, .cicada_abura, .higurashi, .thunder, .thunder_near, .tripod_wake => true,
             else => false,
         };
         const most: usize = if (long) synth.rate * 3 else synth.rate * 11 / 10;
@@ -74,6 +91,22 @@ test "tremolo keeps the length and swings the volume" {
     try std.testing.expectApproxEqAbs(base.dur, dur, 0.0001);
     try std.testing.expectEqual(@as(f32, 0.06), t[0].vol);
     try std.testing.expectApproxEqAbs(@as(f32, 0.03), t[0].vol_end, 0.0001);
+}
+
+test "tremolo carries a duty sweep through its pieces, no restart at a seam" {
+    const base: Seg = .{
+        .wave = .pulse,
+        .dur = 0.5,
+        .freq = 100,
+        .duty = 0.5,
+        .duty_end = 0.25,
+        .vol = 0.1,
+        .vol_end = 0.1,
+    };
+    const t = comptime tremolo(base, 20, 0.5);
+    try std.testing.expectEqual(@as(f32, 0.5), t[0].duty);
+    for (t[0 .. t.len - 1], t[1..]) |a, b| try std.testing.expectEqual(a.duty_end.?, b.duty);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.25), t[t.len - 1].duty_end.?, 0.0001);
 }
 
 test "the min-min and abura calls never fall silent inside a call" {
@@ -109,8 +142,6 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
         .{ .s = .respawn, .from = 0, .to = 0.08, .hz = 660 },
         .{ .s = .respawn, .from = 0.08, .to = 0.16, .hz = 440 },
         .{ .s = .respawn, .from = 0.24, .to = 0.44, .hz = 880 },
-        .{ .s = .robot_beep, .from = 0, .to = 0.05, .hz = 1400 },
-        .{ .s = .robot_beep, .from = 0.08, .to = 0.15, .hz = 2100 },
         .{ .s = .drip, .from = 0.03, .to = 0.05, .hz = 3000 },
         .{ .s = .crab_clink, .from = 0.02, .to = 0.2, .hz = 1175 },
     };
@@ -127,14 +158,16 @@ test "every sound is click free by the meter, its tail into silence too" {
     const Meter = @import("engine").Meter;
     const silence: [synth.rate / 50]i16 = @splat(0);
     for (std.enums.values(Sfx)) |s| {
-        // low clocked noise steps (growl, rumble) read as clicks to the meter: lone steps,
+        // low clocked noise steps (the change, rumble) read as clicks to the meter: lone steps,
         // not pulses; the user wants the crackle (2026-12-03)
         if (s == .morph_in or s == .thunder or s == .thunder_near) continue;
         var m: Meter = .init(synth.rate, 1);
         m.add(&silence);
         m.add(samples.get(s));
         m.add(&silence);
-        try std.testing.expectEqual(@as(u64, 0), m.result().clicks);
+        const clicks = m.result().clicks;
+        if (clicks != 0) std.debug.print("{t}: {d} clicks\n", .{ s, clicks });
+        try std.testing.expectEqual(@as(u64, 0), clicks);
     }
 }
 
@@ -151,21 +184,99 @@ fn lufs_of(s: Sfx) f32 {
     return l.integrated().?;
 }
 
+// a sound pinned `over` lu above the sound it sits beside, within 1 lu
+const Pin = struct { s: Sfx, like: Sfx, over: f32 = 0 };
+fn pinned(pins: []const Pin) !void {
+    var bad = false;
+    for (pins) |p| {
+        const gap = lufs_of(p.s) - lufs_of(p.like) - p.over;
+        if (@abs(gap) >= 1) {
+            std.debug.print("{t}: {d:.1} lu off\n", .{ p.s, gap });
+            bad = true;
+        }
+    }
+    try std.testing.expect(!bad);
+}
+
 // lu over the sound they stand in for: a skitter plays every chase step (6 ticks), four in a
 // step's 400 ms; the clamp's second clack and the hubcap's ring a little over
 test "the crab's sounds sit as loud as the robot sounds they stand in for" {
-    const Pair = struct { crab: Sfx, like: Sfx, over: f32 = 0 };
-    const pairs = [_]Pair{
-        .{ .crab = .crab_skitter, .like = .step, .over = -6 },
-        .{ .crab = .crab_skitter_b, .like = .step, .over = -6 },
-        .{ .crab = .crab_clack, .like = .robot_lunge },
-        .{ .crab = .crab_clack_b, .like = .robot_lunge, .over = 1 },
-        .{ .crab = .crab_whirr, .like = .robot_whine },
-        .{ .crab = .crab_clink, .like = .clink },
-        .{ .crab = .crab_ring, .like = .scrap, .over = 1 },
-    };
-    for (pairs) |p| {
-        const gap = lufs_of(p.crab) - lufs_of(p.like) - p.over;
-        try std.testing.expect(@abs(gap) < 1);
-    }
+    try pinned(&.{
+        .{ .s = .crab_skitter, .like = .step, .over = -6 },
+        .{ .s = .crab_skitter_b, .like = .step, .over = -6 },
+        .{ .s = .crab_clack, .like = .robot_lunge },
+        .{ .s = .crab_clack_b, .like = .robot_lunge, .over = 1 },
+        .{ .s = .crab_whirr, .like = .robot_whine },
+        .{ .s = .crab_clink, .like = .clink },
+        .{ .s = .crab_ring, .like = .scrap, .over = 1 },
+    });
+}
+
+// lu against what they ride on or stand in for (kb/morph-detail.txt loudness): a paw layer
+// about as loud as the step it rides on (heavy: the user 2026-12-04), the roar over a swipe,
+// what stands in for the human's a lu under it, the breath far under a step, the growl under
+// the swipe
+test "the wolf's sounds sit by the sounds they ride on or stand in for" {
+    try pinned(&.{
+        .{ .s = .wolf_paw_grass, .like = .step, .over = 0 },
+        .{ .s = .wolf_paw_path, .like = .step_path, .over = -1.5 },
+        .{ .s = .wolf_paw_sand, .like = .step_sand, .over = 2.5 },
+        .{ .s = .wolf_paw_wood, .like = .step_wood, .over = -3.5 },
+        .{ .s = .wolf_paw_wet, .like = .step_wet, .over = -1 },
+        .{ .s = .wolf_scrabble, .like = .roll, .over = -8 },
+        .{ .s = .wolf_roar, .like = .claw, .over = 5 },
+        .{ .s = .wolf_growl, .like = .claw, .over = -4 },
+        .{ .s = .wolf_scrape, .like = .clink, .over = -1 },
+        .{ .s = .wolf_rip, .like = .thwack, .over = -5 },
+        .{ .s = .wolf_yelp, .like = .hurt, .over = -2 },
+        .{ .s = .wolf_whine, .like = .hurt, .over = -6 },
+        .{ .s = .wolf_pant, .like = .tired, .over = -1 },
+        .{ .s = .wolf_breath_in, .like = .step, .over = -12 },
+        .{ .s = .wolf_breath_out, .like = .step, .over = -12 },
+        .{ .s = .wolf_torn, .like = .morph_out, .over = -1 },
+    });
+}
+
+// lu over the robot sound each stands beside: the spot and the stab as loud as the beep and the
+// lunge, the count's beeps (every 15 ticks, then 8) and the kick's ratchet a little under, the
+// feet under the player's steps, the burst well over a lunge, the death over the scrap
+test "the tripod's sounds sit where they should beside the robot sounds" {
+    try pinned(&.{
+        .{ .s = .tripod_step, .like = .step, .over = -4.5 },
+        .{ .s = .tripod_step_b, .like = .step, .over = -4.5 },
+        .{ .s = .tripod_spot, .like = .robot_beep, .over = -1 },
+        .{ .s = .tripod_plant, .like = .robot_lunge, .over = -7 },
+        .{ .s = .tripod_tick, .like = .robot_beep, .over = -5 },
+        .{ .s = .tripod_whine, .like = .robot_whine, .over = 0 },
+        .{ .s = .tripod_crack, .like = .robot_lunge, .over = 6 },
+        .{ .s = .tripod_lost, .like = .robot_beep, .over = -6.5 },
+        .{ .s = .tripod_cool, .like = .robot_whine, .over = -6 },
+        .{ .s = .tripod_cock, .like = .robot_whine, .over = -4 },
+        .{ .s = .tripod_stab, .like = .robot_lunge, .over = 0 },
+        .{ .s = .tripod_fold, .like = .clink, .over = -4 },
+        .{ .s = .tripod_unfold, .like = .clink, .over = -5 },
+        .{ .s = .tripod_wake, .like = .robot_whine, .over = 2 },
+        .{ .s = .tripod_death, .like = .scrap, .over = 4 },
+    });
+}
+
+// lu over the robot sound each stands beside: the herd's whistle carries over the beep, the
+// nip's snap a parry cue as loud as a lunge, the trot under the player's steps; the bang the
+// loudest machine sound, over the tripod's burst, the hiss a clear tell over a wind up
+test "the collie's and the banger's sounds sit where they should beside the robot sounds" {
+    try pinned(&.{
+        .{ .s = .collie_whistle, .like = .robot_beep, .over = 1 },
+        .{ .s = .collie_tell, .like = .robot_whine, .over = -4 },
+        .{ .s = .collie_snap, .like = .robot_lunge },
+        .{ .s = .collie_gather, .like = .robot_whine },
+        .{ .s = .collie_gallop, .like = .robot_lunge, .over = -2 },
+        .{ .s = .collie_trot, .like = .step, .over = -5 },
+        .{ .s = .collie_trot_b, .like = .step, .over = -5 },
+        .{ .s = .banger_hiss, .like = .robot_whine, .over = 1 },
+        .{ .s = .banger_bang, .like = .tripod_crack, .over = 1 },
+        .{ .s = .banger_vent, .like = .robot_whine, .over = -3 },
+        .{ .s = .banger_kick, .like = .robot_whine, .over = -3 },
+        .{ .s = .banger_stomp, .like = .robot_lunge, .over = -1 },
+        .{ .s = .banger_ring, .like = .nova, .over = -1 },
+    });
 }

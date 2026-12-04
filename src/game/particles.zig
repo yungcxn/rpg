@@ -10,7 +10,7 @@ const wind = @import("engine").wind;
 const art = @import("art.zig");
 const palette = @import("palette");
 
-const C = palette.Color;
+const Color = palette.Color;
 
 pub const max = 160;
 
@@ -21,11 +21,11 @@ const first_row = 6;
 pub const origin = [2]f32{ 2, 13 };
 
 // shapes 8.. sit right of the first eight, in the same four rows
-pub fn shape_cell(s: Shape, c: C, glow: bool) u32 {
-    const i: u8 = @backingInt(s);
-    const col = i / 8 * 32 + i % 2 * 16 + @backingInt(c);
-    const cl = art.cell(@intCast(col), @intCast(first_row + i % 8 / 2));
-    return if (glow) art.glowing(cl) else cl;
+pub fn shape_cell(shape: Shape, color: Color, glow: bool) u32 {
+    const index: u8 = @backingInt(shape);
+    const column = index / 8 * 32 + index % 2 * 16 + @backingInt(color);
+    const cell = art.cell(@intCast(column), @intCast(first_row + index % 8 / 2));
+    return if (glow) art.glowing(cell) else cell;
 }
 
 // the one wind at a world spot (`engine.wind.blow`: what the grass and crowns sway in and
@@ -69,10 +69,10 @@ pub const Kind = enum(u8) {
 };
 
 // a palette color and a shape in one byte
-const Step = packed struct(u8) { color: C, shape: Shape };
+const Step = packed struct(u8) { color: Color, shape: Shape };
 
-fn st(c: C, s: Shape) Step {
-    return .{ .color = c, .shape = s };
+fn look(color: Color, shape: Shape) Step {
+    return .{ .color = color, .shape = shape };
 }
 
 // how a kind looks and moves. steps share its life evenly; a cell kind shows `cell` instead.
@@ -112,13 +112,48 @@ const wind_px = 0.5;
 // up through the middle and turns to a rise at the ends (a share of `fall`)
 const swing_step = 4;
 const swing_lift = 1.2;
+// a turn is 256 steps; a quarter of it offsets sine to cosine
+const turn_steps = 256;
+// the sine table's amplitude
+const sine_scale = 256;
+const quarter_turn = 64;
+// shares (drag, bounce, grip, wind, lift) are fixed point with 8 fractional bits
+const share_bits = 8;
+const share_one = 1 << share_bits;
+// each leaf sinks at 7/8 to 9/8 of its kind's pace: a base plus the pick's top six bits / 4
+const pace_base = 224;
+const pace_pick_shift = 2;
+// a pose is an eighth of a swing: 32 steps, rounded from 16 in
+const pose_round = 16;
+const pose_bits = 5;
+// pick bits: the low one makes a leaf a tumbler, the next one mirrors it lying
+const tumbler_bit = 1;
+const flip_bit = 2;
+// ground motion is squashed in y like the view
+const view_squash = 0.6;
+// a spray's picks are a third either side of what was asked
+const spray_low = 0.67;
+const spray_high = 1.33;
+const range_steps = 1024;
+// a landed drop's flecks: sideways and up, px a tick
+const fleck_speed = 0.3;
+const fleck_up = 0.6;
+// a shape runs along its motion when one axis beats the other by this factor
+const streak_ratio = 2;
+const seed_salt = 0x5eed;
+const rand_salt = 0x2545;
 
 // a leaf off a crown: it lies a while where it lands, then shrinks away, a darker speck
 // last (its life outlasts a fall from the crown)
-fn leaf(comptime c: C) Spec {
-    const d = palette.ramps[@backingInt(c)].down;
-    const lying: [12]Step = @splat(st(c, .leaf));
-    const steps = lying ++ [_]Step{ st(c, .tilt), st(c, .edge), st(c, .edge), st(d, .dot) };
+fn leaf(comptime color: Color) Spec {
+    const darker = palette.ramps[@backingInt(color)].down;
+    const lying: [12]Step = @splat(look(color, .leaf));
+    const steps = lying ++ [_]Step{
+        look(color, .tilt),
+        look(color, .edge),
+        look(color, .edge),
+        look(darker, .dot),
+    };
     return .{
         .steps = &steps,
         .life = .{ 205, 245 },
@@ -151,14 +186,14 @@ const tumbling = [8]Pose{
     .{ .shape = .tilt },
 };
 
-// sin of a 1/256 turn, times 256
+// sin of a 1/256 turn, times `sine_scale`
 const sine = blk: {
-    var t: [256]i32 = undefined;
-    for (&t, 0..) |*v, i| {
-        const a = @as(f64, @floatFromInt(i)) * std.math.tau / 256;
-        v.* = @intFromFloat(@round(@sin(a) * 256));
+    var table: [turn_steps]i32 = undefined;
+    for (&table, 0..) |*entry, i| {
+        const a = @as(f64, @floatFromInt(i)) * std.math.tau / turn_steps;
+        entry.* = @intFromFloat(@round(@sin(a) * sine_scale));
     }
-    break :blk t;
+    break :blk table;
 };
 
 // where a leaf is in its swing, a 1/256 turn: 0 the middle going right, 64 the right end
@@ -167,10 +202,12 @@ fn swing(age: u8, vary: u8) u8 {
 }
 
 fn pose(age: u8, vary: u8) Pose {
-    const s = swing(age, vary);
+    const phase = swing(age, vary);
     // the low bit picks a tumbler
-    if (vary & 1 == 1) return tumbling[(s *% 2 +% 16) >> 5];
-    return rocking[(s +% 16) >> 5];
+    if (vary & tumbler_bit == tumbler_bit) {
+        return tumbling[(phase *% 2 +% pose_round) >> pose_bits];
+    }
+    return rocking[(phase +% pose_round) >> pose_bits];
 }
 
 pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
@@ -178,8 +215,8 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // (snow: shade turns it the gray blue of the sky; peach turned pink there)
     .dust = .{
         .steps = &.{
-            st(.snow, .blob), st(.snow, .blob), st(.snow, .blob),
-            st(.snow, .blob), st(.snow, .dot),  st(.sand, .dot),
+            look(.snow, .blob), look(.snow, .blob), look(.snow, .blob),
+            look(.snow, .blob), look(.snow, .dot),  look(.sand, .dot),
         },
         .life = .{ 14, 22 },
         .gravity = -0.01,
@@ -187,13 +224,13 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     },
     // sand flicked by a boot: a short arc of pale grains settling darker
     .grain = .{
-        .steps = &.{ st(.peach, .dot), st(.peach, .dot), st(.orange, .dot) },
+        .steps = &.{ look(.peach, .dot), look(.peach, .dot), look(.orange, .dot) },
         .life = .{ 16, 24 },
         .grip = 0,
     },
     // earth torn up by claws
     .clod = .{
-        .steps = &.{ st(.rust, .blob), st(.rust, .dot), st(.wine, .dot) },
+        .steps = &.{ look(.rust, .blob), look(.rust, .dot), look(.wine, .dot) },
         .life = .{ 18, 26 },
         .bounce = 0.3,
         .grip = 0.3,
@@ -201,8 +238,8 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // a grass blade flicked or cut, turning over as it flutters down
     .blade = .{
         .steps = &.{
-            st(.green, .slash), st(.green, .tall),  st(.green, .lash),
-            st(.green, .wide),  st(.green, .slash), st(.green, .dot),
+            look(.green, .slash), look(.green, .tall),  look(.green, .lash),
+            look(.green, .wide),  look(.green, .slash), look(.green, .dot),
         },
         .life = .{ 24, 34 },
         .gravity = 0.05,
@@ -211,31 +248,31 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     },
     // water thrown up by a foot in the shallows or on a wet road
     .drop = .{
-        .steps = &.{ st(.snow, .dot), st(.sky, .dot), st(.blue, .dot) },
+        .steps = &.{ look(.snow, .dot), look(.sky, .dot), look(.blue, .dot) },
         .life = .{ 12, 18 },
         .gravity = 0.18,
         .grip = 0,
         .splash = .fleck,
     },
     // a droplet bursting from a landing drop
-    .fleck = .{ .steps = &.{ st(.snow, .dot), st(.sky, .dot) }, .life = .{ 5, 8 }, .grip = 0 },
+    .fleck = .{ .steps = &.{ look(.snow, .dot), look(.sky, .dot) }, .life = .{ 5, 8 }, .grip = 0 },
     // a drop falling off a wet crown
     .drip = .{
-        .steps = &.{ st(.sky, .tall), st(.sky, .tall), st(.snow, .dot) },
+        .steps = &.{ look(.sky, .tall), look(.sky, .tall), look(.snow, .dot) },
         .life = .{ 40, 40 },
         .gravity = 0.1,
         .splash = .fleck,
     },
     // where a blade meets metal or stone: a white star, then a dot
     .glint = .{
-        .steps = &.{ st(.snow, .plus), st(.sand, .plus), st(.sand, .dot) },
+        .steps = &.{ look(.snow, .plus), look(.sand, .plus), look(.sand, .dot) },
         .life = .{ 6, 6 },
         .gravity = 0,
         .glow = true,
     },
     // hot metal off a blade: white, cooling through sand and orange to rust, bouncing
     .spark = .{
-        .steps = &.{ st(.snow, .dot), st(.sand, .dot), st(.orange, .dot), st(.rust, .dot) },
+        .steps = &.{ look(.snow, .dot), look(.sand, .dot), look(.orange, .dot), look(.rust, .dot) },
         .life = .{ 14, 22 },
         .gravity = 0.12,
         .drag = 0.96,
@@ -247,8 +284,8 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // the snapped cable's crackle: a white hot star, then a 2 px core cooling in place
     .arc = .{
         .steps = &.{
-            st(.snow, .plus), st(.snow, .blob), st(.snow, .blob),  st(.sand, .blob),
-            st(.sand, .blob), st(.sand, .dot),  st(.orange, .dot),
+            look(.snow, .plus), look(.snow, .blob), look(.snow, .blob),  look(.sand, .blob),
+            look(.sand, .blob), look(.sand, .dot),  look(.orange, .dot),
         },
         .life = .{ 12, 14 },
         .gravity = 0,
@@ -257,8 +294,8 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // the crackle's sparks: high arcs that bounce once and cool through the warm ramp
     .zap = .{
         .steps = &.{
-            st(.snow, .dot),   st(.snow, .dot),   st(.sand, .dot), st(.sand, .dot),
-            st(.orange, .dot), st(.orange, .dot), st(.red, .dot),  st(.wine, .dot),
+            look(.snow, .dot),   look(.snow, .dot),   look(.sand, .dot), look(.sand, .dot),
+            look(.orange, .dot), look(.orange, .dot), look(.red, .dot),  look(.wine, .dot),
         },
         .life = .{ 28, 38 },
         .gravity = 0.15,
@@ -272,11 +309,11 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // drifts and dims over a long life
     .ember = .{
         .steps = &.{
-            st(.snow, .tall), st(.sand, .tall),   st(.snow, .tall),   st(.red, .tall),
-            st(.sand, .tall), st(.orange, .tall), st(.red, .tall),    st(.sand, .tall),
-            st(.red, .tall),  st(.orange, .tall), st(.red, .tall),    st(.sand, .tall),
-            st(.red, .tall),  st(.red, .tall),    st(.orange, .tall), st(.red, .tall),
-            st(.red, .dot),   st(.wine, .dot),    st(.red, .dot),     st(.wine, .dot),
+            look(.snow, .tall), look(.sand, .tall),   look(.snow, .tall),   look(.red, .tall),
+            look(.sand, .tall), look(.orange, .tall), look(.red, .tall),    look(.sand, .tall),
+            look(.red, .tall),  look(.orange, .tall), look(.red, .tall),    look(.sand, .tall),
+            look(.red, .tall),  look(.red, .tall),    look(.orange, .tall), look(.red, .tall),
+            look(.red, .dot),   look(.wine, .dot),    look(.red, .dot),     look(.wine, .dot),
         },
         .life = .{ 80, 110 },
         .gravity = -0.012,
@@ -289,12 +326,12 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // the sun now and then (a star for a few ticks), faint as it comes and goes
     .mote = .{
         .steps = &.{
-            st(.peach, .dot), st(.snow, .seed), st(.snow, .seed),  st(.snow, .seed),
-            st(.snow, .seed), st(.snow, .plus), st(.snow, .seed),  st(.snow, .seed),
-            st(.snow, .seed), st(.snow, .seed), st(.snow, .seed),  st(.snow, .seed),
-            st(.snow, .seed), st(.snow, .seed), st(.snow, .seed),  st(.snow, .plus),
-            st(.snow, .seed), st(.snow, .seed), st(.snow, .seed),  st(.snow, .seed),
-            st(.snow, .seed), st(.snow, .seed), st(.peach, .seed), st(.peach, .dot),
+            look(.peach, .dot), look(.snow, .seed), look(.snow, .seed),  look(.snow, .seed),
+            look(.snow, .seed), look(.snow, .plus), look(.snow, .seed),  look(.snow, .seed),
+            look(.snow, .seed), look(.snow, .seed), look(.snow, .seed),  look(.snow, .seed),
+            look(.snow, .seed), look(.snow, .seed), look(.snow, .seed),  look(.snow, .plus),
+            look(.snow, .seed), look(.snow, .seed), look(.snow, .seed),  look(.snow, .seed),
+            look(.snow, .seed), look(.snow, .seed), look(.peach, .seed), look(.peach, .dot),
         },
         .life = .{ 160, 230 },
         .gravity = 0,
@@ -304,10 +341,10 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     // a mote of dust or pollen hanging in the sun, a pixel, glinting as it turns
     .speck = .{
         .steps = &.{
-            st(.peach, .dot), st(.snow, .dot), st(.snow, .dot),  st(.sand, .dot),
-            st(.snow, .dot),  st(.snow, .dot), st(.peach, .dot), st(.snow, .dot),
-            st(.sand, .dot),  st(.snow, .dot), st(.snow, .dot),  st(.peach, .dot),
-            st(.snow, .dot),  st(.sand, .dot), st(.snow, .dot),  st(.peach, .dot),
+            look(.peach, .dot), look(.snow, .dot), look(.snow, .dot),  look(.sand, .dot),
+            look(.snow, .dot),  look(.snow, .dot), look(.peach, .dot), look(.snow, .dot),
+            look(.sand, .dot),  look(.snow, .dot), look(.snow, .dot),  look(.peach, .dot),
+            look(.snow, .dot),  look(.sand, .dot), look(.snow, .dot),  look(.peach, .dot),
         },
         .life = .{ 150, 230 },
         .gravity = 0,
@@ -316,7 +353,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     },
     // the glow a bolt leaves behind
     .trail = .{
-        .steps = &.{ st(.snow, .dot), st(.sky, .dot), st(.blue, .dot) },
+        .steps = &.{ look(.snow, .dot), look(.sky, .dot), look(.blue, .dot) },
         .life = .{ 8, 12 },
         .gravity = 0,
         .drag = 0.85,
@@ -324,7 +361,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     },
     // straw dust from the dummy, slow to settle
     .chaff = .{
-        .steps = &.{ st(.sand, .dot), st(.orange, .dot) },
+        .steps = &.{ look(.sand, .dot), look(.orange, .dot) },
         .life = .{ 24, 34 },
         .gravity = 0.02,
         .drag = 0.9,
@@ -332,7 +369,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     },
     // fur shed in a change
     .tuft = .{
-        .steps = &.{ st(.pink, .wide), st(.purple, .dot), st(.wine, .dot) },
+        .steps = &.{ look(.pink, .wide), look(.purple, .dot), look(.wine, .dot) },
         .life = .{ 20, 30 },
         .gravity = 0.03,
         .drag = 0.9,
@@ -392,38 +429,38 @@ const Motion = struct {
     fall: i32,
 };
 const motion = blk: {
-    var m: std.enums.EnumArray(Kind, Motion) = undefined;
-    const swing_rad = std.math.tau * swing_step / 256.0;
-    for (std.enums.values(Kind)) |k| {
-        const s = specs.get(k);
-        m.set(k, .{
-            .gravity = @round(s.gravity * vel_one),
-            .drag = @round(s.drag * 256),
-            .bounce = @round(s.bounce * 256),
-            .grip = @round(s.grip * 256),
-            .splash = s.splash,
-            .wind = @round(s.wind * 256),
-            .flutter = @round(s.flutter * swing_rad * vel_one),
-            .fall = @round(s.fall * vel_one),
+    var table: std.enums.EnumArray(Kind, Motion) = undefined;
+    const swing_rad = std.math.tau * swing_step / @as(f64, turn_steps);
+    for (std.enums.values(Kind)) |kind| {
+        const spec = specs.get(kind);
+        table.set(kind, .{
+            .gravity = @round(spec.gravity * vel_one),
+            .drag = @round(spec.drag * share_one),
+            .bounce = @round(spec.bounce * share_one),
+            .grip = @round(spec.grip * share_one),
+            .splash = spec.splash,
+            .wind = @round(spec.wind * share_one),
+            .flutter = @round(spec.flutter * swing_rad * vel_one),
+            .fall = @round(spec.fall * vel_one),
         });
     }
-    break :blk m;
+    break :blk table;
 };
 const min_bounce_q: i32 = @round(min_bounce * vel_one);
-const swing_lift_q: i32 = @round(swing_lift * 256);
+const swing_lift_q: i32 = @round(swing_lift * share_one);
 
 fn to_pos(v: f32) u16 {
     return @intFromFloat(std.math.clamp(@round(v * pos_one), 0, std.math.maxInt(u16)));
 }
 
 fn to_vel(v: f32) i16 {
-    const lim: f32 = std.math.maxInt(i16);
-    return @intFromFloat(std.math.clamp(@round(v * vel_one), -lim, lim));
+    const limit: f32 = std.math.maxInt(i16);
+    return @intFromFloat(std.math.clamp(@round(v * vel_one), -limit, limit));
 }
 
-fn moved(p: u16, v: i32) u16 {
-    const to = @as(i32, p) + @divTrunc(v, vel_per_pos);
-    return @intCast(std.math.clamp(to, 0, std.math.maxInt(u16)));
+fn moved(pos: u16, speed: i32) u16 {
+    const target = @as(i32, pos) + @divTrunc(speed, vel_per_pos);
+    return @intCast(std.math.clamp(target, 0, std.math.maxInt(u16)));
 }
 
 // a compact struct of arrays: 16 bytes a particle
@@ -447,7 +484,7 @@ pub const Pool = struct {
     gusts: f32 = 1,
 
     pub fn seed(self: *Pool, tick: u32) void {
-        self.rng = mix(tick, 0x5eed);
+        self.rng = mix(tick, seed_salt);
         self.tick = tick;
     }
 
@@ -456,14 +493,14 @@ pub const Pool = struct {
     }
 
     pub fn rand(self: *Pool) u32 {
-        self.rng = mix(self.rng, 0x2545);
+        self.rng = mix(self.rng, rand_salt);
         return self.rng;
     }
 
     // a pick in lo..hi
     pub fn range(self: *Pool, lo: f32, hi: f32) f32 {
-        const u: f32 = @floatFromInt(self.rand() % 1024);
-        return lo + (hi - lo) * u / 1023;
+        const pick: f32 = @floatFromInt(self.rand() % range_steps);
+        return lo + (hi - lo) * pick / (range_steps - 1);
     }
 
     // true about once in `n` calls
@@ -475,7 +512,7 @@ pub const Pool = struct {
     // pool drops it
     pub fn emit(self: *Pool, kind: Kind, at: [2]f32, z: f32, vel: [3]f32) void {
         if (self.n == max) return;
-        const s = specs.get(kind);
+        const spec = specs.get(kind);
         const i = self.n;
         self.x[i] = to_pos(at[0]);
         self.y[i] = to_pos(at[1]);
@@ -484,7 +521,8 @@ pub const Pool = struct {
         self.vy[i] = to_vel(vel[1]);
         self.vz[i] = to_vel(vel[2]);
         self.age[i] = 0;
-        self.life[i] = s.life[0] + @as(u8, @intCast(self.rand() % (s.life[1] - s.life[0] + 1)));
+        const life_span = spec.life[1] - spec.life[0] + 1;
+        self.life[i] = spec.life[0] + @as(u8, @intCast(self.rand() % life_span));
         self.kind[i] = kind;
         self.vary[i] = @truncate(self.rand());
         self.n += 1;
@@ -505,10 +543,10 @@ pub const Pool = struct {
         up: f32,
     ) void {
         for (0..n) |_| {
-            const a = dir + self.range(-spread, spread);
-            const v = speed * self.range(0.67, 1.33);
-            const vz = up * self.range(0.67, 1.33);
-            self.emit(kind, at, z, .{ @cos(a) * v, @sin(a) * v * 0.6, vz });
+            const angle = dir + self.range(-spread, spread);
+            const along = speed * self.range(spray_low, spray_high);
+            const vz = up * self.range(spray_low, spray_high);
+            self.emit(kind, at, z, .{ @cos(angle) * along, @sin(angle) * along * view_squash, vz });
         }
     }
 
@@ -542,53 +580,65 @@ pub const Pool = struct {
         var landed_kind: [max]Kind = undefined;
         var n_landed: usize = 0;
         var keep: u8 = 0;
+
         for (0..self.n) |i| {
-            const m = motion.get(self.kind[i]);
+            const moves = motion.get(self.kind[i]);
             const airborne = self.z[i] > 0;
-            var vx = @as(i32, self.vx[i]) * m.drag >> 8;
-            var vy = @as(i32, self.vy[i]) * m.drag >> 8;
-            var vz = (@as(i32, self.vz[i]) * m.drag >> 8) - m.gravity;
-            if (m.wind > 0 and airborne) vx += (self.wind_speed(i) - vx) * m.wind >> 8;
-            var sideways: i32 = 0;
-            if (m.flutter > 0 and airborne) {
-                const s = swing(self.age[i], self.vary[i]);
-                sideways = @divTrunc(m.flutter * sine[s +% 64], 256);
-                // each leaf its own pace, 7/8 to 9/8 of the kind's
-                const fall = m.fall * (224 + @as(i32, self.vary[i] >> 2)) >> 8;
-                const lift = swing_lift_q * sine[s *% 2 +% 64] >> 8;
-                vz = -(fall * (256 + lift) >> 8);
+
+            var vx = @as(i32, self.vx[i]) * moves.drag >> share_bits;
+            var vy = @as(i32, self.vy[i]) * moves.drag >> share_bits;
+            var vz = (@as(i32, self.vz[i]) * moves.drag >> share_bits) - moves.gravity;
+
+            if (moves.wind > 0 and airborne) {
+                vx += (self.wind_speed(i) - vx) * moves.wind >> share_bits;
             }
+
+            var sideways: i32 = 0;
+            if (moves.flutter > 0 and airborne) {
+                const phase = swing(self.age[i], self.vary[i]);
+                sideways = @divTrunc(moves.flutter * sine[phase +% quarter_turn], sine_scale);
+                // each leaf its own pace, 7/8 to 9/8 of the kind's
+                const pace = pace_base + @as(i32, self.vary[i] >> pace_pick_shift);
+                const fall = moves.fall * pace >> share_bits;
+                const lift = swing_lift_q * sine[phase *% 2 +% quarter_turn] >> share_bits;
+                vz = -(fall * (share_one + lift) >> share_bits);
+            }
+
             self.x[i] = moved(self.x[i], vx + sideways);
             self.y[i] = moved(self.y[i], vy);
             const z = @as(i32, self.z[i]) + @divTrunc(vz, vel_per_pos);
             self.age[i] += 1;
             var alive = self.age[i] < self.life[i];
-            if (z <= 0 and (m.gravity > 0 or m.flutter > 0)) {
-                if (m.splash) |sp| {
+
+            if (z <= 0 and (moves.gravity > 0 or moves.flutter > 0)) {
+                if (moves.splash) |splash_kind| {
                     landed[n_landed] = .{ self.x[i], self.y[i] };
-                    landed_kind[n_landed] = sp;
+                    landed_kind[n_landed] = splash_kind;
                     n_landed += 1;
                     alive = false;
                 }
-                const bounces = m.bounce > 0 and vz < -min_bounce_q;
-                vx = vx * m.grip >> 8;
-                vy = vy * m.grip >> 8;
-                vz = if (bounces) -vz * m.bounce >> 8 else 0;
+                const bounces = moves.bounce > 0 and vz < -min_bounce_q;
+                vx = vx * moves.grip >> share_bits;
+                vy = vy * moves.grip >> share_bits;
+                vz = if (bounces) -vz * moves.bounce >> share_bits else 0;
             }
+
             self.z[i] = @intCast(std.math.clamp(z, 0, std.math.maxInt(u16)));
             self.vx[i] = @intCast(vx);
             self.vy[i] = @intCast(vy);
             self.vz[i] = @intCast(std.math.clamp(vz, -std.math.maxInt(i16), std.math.maxInt(i16)));
+
             if (!alive) continue;
             self.move(keep, i);
             keep += 1;
         }
         self.n = keep;
-        for (landed[0..n_landed], landed_kind[0..n_landed]) |at, k| {
-            const g = [2]f32{ @floatFromInt(at[0]), @floatFromInt(at[1]) };
-            const p = [2]f32{ g[0] / pos_one, g[1] / pos_one };
-            self.emit(k, p, 0, .{ -0.3, 0, 0.6 });
-            self.emit(k, p, 0, .{ 0.3, 0, 0.6 });
+
+        for (landed[0..n_landed], landed_kind[0..n_landed]) |pos, kind| {
+            const ground_px = [2]f32{ @floatFromInt(pos[0]), @floatFromInt(pos[1]) };
+            const spot = [2]f32{ ground_px[0] / pos_one, ground_px[1] / pos_one };
+            self.emit(kind, spot, 0, .{ -fleck_speed, 0, fleck_up });
+            self.emit(kind, spot, 0, .{ fleck_speed, 0, fleck_up });
         }
     }
 
@@ -601,36 +651,36 @@ pub const Pool = struct {
 
     // particle i as a flat sprite on whole art px (its key: the ground y)
     pub fn sprite(self: *const Pool, i: usize) art.Sprite {
-        const s = specs.get(self.kind[i]);
+        const spec = specs.get(self.kind[i]);
         const age: f32 = @floatFromInt(self.age[i]);
         const phase: f32 = @floatFromInt(self.vary[i]);
-        const wob = if (s.sway > 0) @sin(age * sway_rate + phase) * s.sway else 0;
-        const g = self.ground(i);
-        const x = @floor(g[0] + wob);
-        const y = @floor(g[1] - self.height(i));
-        if (s.steps.len == 0) {
-            var c: art.Cell = @bitCast(s.cell);
-            c.flip = s.tumble and (self.age[i] / tumble_ticks +% self.vary[i]) % 2 == 0;
+        const wobble = if (spec.sway > 0) @sin(age * sway_rate + phase) * spec.sway else 0;
+        const ground_xy = self.ground(i);
+        const x = @floor(ground_xy[0] + wobble);
+        const y = @floor(ground_xy[1] - self.height(i));
+        if (spec.steps.len == 0) {
+            var cell: art.Cell = @bitCast(spec.cell);
+            cell.flip = spec.tumble and (self.age[i] / tumble_ticks +% self.vary[i]) % 2 == 0;
             const half = art.tile_px / 2;
-            return art.flat(art.sprite(x - half, y - half, @bitCast(c), 1, 1));
+            return art.flat(art.sprite(x - half, y - half, @bitCast(cell), 1, 1));
         }
-        const at = @as(usize, self.age[i]) * s.steps.len / self.life[i];
-        var now = s.steps[@min(at, s.steps.len - 1)];
+        const at = @as(usize, self.age[i]) * spec.steps.len / self.life[i];
+        var now = spec.steps[@min(at, spec.steps.len - 1)];
         // a leaf turns with its swing in the air and lies either way round
-        var flip = self.vary[i] & 2 != 0;
-        if (s.flutter > 0 and self.z[i] > 0) {
-            const p = pose(self.age[i], self.vary[i]);
-            now.shape = p.shape;
-            flip = p.flip;
-            if (p.back) now.color = palette.ramps[@backingInt(now.color)].up;
+        var flip = self.vary[i] & flip_bit != 0;
+        if (spec.flutter > 0 and self.z[i] > 0) {
+            const swing_pose = pose(self.age[i], self.vary[i]);
+            now.shape = swing_pose.shape;
+            flip = swing_pose.flip;
+            if (swing_pose.back) now.color = palette.ramps[@backingInt(now.color)].up;
         }
-        const v = [3]i32{ self.vx[i], self.vy[i], self.vz[i] };
-        const shape = if (s.streak) streak(v) orelse now.shape else now.shape;
-        var c: art.Cell = @bitCast(shape_cell(shape, now.color, s.glow));
-        c.flip = flip and s.flutter > 0;
+        const velocity = [3]i32{ self.vx[i], self.vy[i], self.vz[i] };
+        const shape = if (spec.streak) streak(velocity) orelse now.shape else now.shape;
+        var cell: art.Cell = @bitCast(shape_cell(shape, now.color, spec.glow));
+        cell.flip = flip and spec.flutter > 0;
         // a mirrored cell puts the origin pixel at the far side
-        const ox = if (c.flip) art.tile_px - 1 - origin[0] else origin[0];
-        return art.flat(art.sprite(x - ox, y - origin[1], @bitCast(c), 1, 1));
+        const origin_x = if (cell.flip) art.tile_px - 1 - origin[0] else origin[0];
+        return art.flat(art.sprite(x - origin_x, y - origin[1], @bitCast(cell), 1, 1));
     }
 };
 
@@ -640,8 +690,8 @@ fn streak(v: [3]i32) ?Shape {
     const sy = v[1] - v[2];
     const fast: i32 = @round(streak_speed * vel_one);
     if (sx * sx + sy * sy < fast * fast) return null;
-    if (@abs(sx) > 2 * @abs(sy)) return .wide;
-    if (@abs(sy) > 2 * @abs(sx)) return .tall;
+    if (@abs(sx) > streak_ratio * @abs(sy)) return .wide;
+    if (@abs(sy) > streak_ratio * @abs(sx)) return .tall;
     return if ((sx > 0) == (sy > 0)) .slash else .lash;
 }
 
@@ -707,7 +757,7 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
             if (z > 0) {
                 flips[@intFromBool(c.flip)] = true;
                 edges += @intFromBool(c.tx == edge.tx and c.ty == edge.ty);
-                backs += @intFromBool(c.tx % 16 == @backingInt(C.snow));
+                backs += @intFromBool(c.tx % 16 == @backingInt(Color.snow));
                 lo = @min(lo, p.ground(0)[0]);
                 hi = @max(hi, p.ground(0)[0]);
             } else if (landed == null) landed = p.age[0];
@@ -729,8 +779,8 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
     const first: art.Cell = @bitCast(q.sprite(0).cell);
     q.age[0] = q.life[0] - 1;
     const last: art.Cell = @bitCast(q.sprite(0).cell);
-    try t.expectEqual(@as(u8, @backingInt(C.lime)), first.tx % 16);
-    try t.expectEqual(@as(u8, @backingInt(C.green)), last.tx % 16);
+    try t.expectEqual(@as(u8, @backingInt(Color.lime)), first.tx % 16);
+    try t.expectEqual(@as(u8, @backingInt(Color.green)), last.tx % 16);
 }
 
 test "light things ride the one wind: west on the breeze, faster in a gust" {
@@ -828,7 +878,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
         .edge = 3,
     });
     for (std.enums.values(Shape)) |s| for (1..16) |ci| {
-        const color: C = @fromBackingInt(@intCast(ci));
+        const color: Color = @fromBackingInt(@intCast(ci));
         const c: art.Cell = @bitCast(shape_cell(s, color, false));
         const left = @as(usize, c.tx) * art.tile_px;
         const top = @as(usize, c.ty) * art.tile_px;

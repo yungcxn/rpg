@@ -59,17 +59,18 @@ fn remote_view(game: *const Game, view: [2]f32) control.View {
 }
 
 // a frame of bgra rows as a binary ppm (p6, rgb)
-fn write_ppm(io: std.Io, path: []const u8, f: R.Frame_pixels) !void {
+fn write_ppm(io: std.Io, path: []const u8, frame: R.Frame_pixels) !void {
     const file = try std.Io.Dir.cwd().createFile(io, path, .{});
     defer file.close(io);
-    var buf: [64 * 1024]u8 = undefined;
-    var w = file.writer(io, &buf);
-    try w.interface.print("P6\n{d} {d}\n255\n", .{ f.w, f.h });
-    var i: usize = 0;
-    while (i + 4 <= f.bgra.len) : (i += 4) {
-        try w.interface.writeAll(&.{ f.bgra[i + 2], f.bgra[i + 1], f.bgra[i] });
+    var buffer: [64 * 1024]u8 = undefined;
+    var writer = file.writer(io, &buffer);
+    try writer.interface.print("P6\n{d} {d}\n255\n", .{ frame.w, frame.h });
+    var offset: usize = 0;
+    while (offset + 4 <= frame.bgra.len) : (offset += 4) {
+        const pixel = frame.bgra[offset..][0..4];
+        try writer.interface.writeAll(&.{ pixel[2], pixel[1], pixel[0] });
     }
-    try w.interface.flush();
+    try writer.interface.flush();
 }
 
 // a failed recording stops recording, never the game
@@ -215,7 +216,7 @@ fn replay_all(io: std.Io, arena: std.mem.Allocator, renderer: *R, setup: Setup) 
     while (try it.next(io)) |e| if (std.mem.endsWith(u8, e.name, ".bin"))
         try names.append(arena, try arena.dupe(u8, e.name[0 .. e.name.len - 4]));
     if (names.items.len == 0) return "fail replay: no captures in " ++ frames_dir;
-    std.mem.sortUnstable([]const u8, names.items, {}, less);
+    std.mem.sortUnstable([]const u8, names.items, {}, name_before);
     var fails: std.Io.Writer.Allocating = .init(arena);
     var failed: usize = 0;
     for (names.items) |name| {
@@ -252,8 +253,8 @@ fn replay_one(
     return "no frame";
 }
 
-fn less(_: void, a: []const u8, b: []const u8) bool {
-    return std.mem.lessThan(u8, a, b);
+fn name_before(_: void, left: []const u8, right: []const u8) bool {
+    return std.mem.lessThan(u8, left, right);
 }
 
 fn crash(err: anyerror) noreturn {

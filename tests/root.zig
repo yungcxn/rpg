@@ -60,6 +60,10 @@ test "scenario wolf" {
     try scenario("wolf");
 }
 
+test "scenario stalker" {
+    try scenario("stalker");
+}
+
 test "scenario ambience" {
     try scenario("ambience");
 }

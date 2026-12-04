@@ -1,0 +1,11 @@
+done: crew robot-sound-a (sonnet, 0.80 usd) drafted, the main session wired and tuned: 13
+  sounds (collie whistle, tell, snap, gather, gallop, trot a b; banger hiss, bang, vent,
+  kick, stomp, ring), scene.collie_sound and banger_sound, robots Event.vent (the bang's
+  end, tested), Game.machine_sound and wreck_sound (one dispatch for the game and the
+  clips), collie and banger fall with the distance. sfx.zig pin tests merged into Pin +
+  pinned(); the new pins green. tests/crab.zig is tests/machines.zig (crab, collie, banger;
+  lufs.txt lists each clip's sounds). Page 2026-12-04-robot-sound-a on 47330. Gate green.
+why: the vent as an event, not a timer peek: the timer's decrement order made the peek
+  fragile. The draft guessed the valve air (pulse, breath 1, two band passes) quiet; it
+  measured 8 to 13 lu loud: the air vols cut to a quarter. Bang and stomp pins eased (bang
+  +1 over the tripod's crack, stomp -1 under a lunge) to keep every segment vol <= 0.5.

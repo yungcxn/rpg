@@ -59,35 +59,37 @@ pub const bag_slots = 8;
 pub const Inventory = struct {
     keys: std.EnumSet(Item) = .empty,
     held: ?Item = null,
-    // consumables: slot i holds count[i] of item[i], slots 0..len are used
+    // consumables: slot s holds count[s] of item[s], slots 0..len are used
     item: [bag_slots]Item = undefined,
     count: [bag_slots]u8 = @splat(0),
     len: u8 = 0,
 
-    // all or nothing: false (and no change) when the bag has no room for all n
-    pub fn add(self: *Inventory, it: Item, n: u8) bool {
-        const i = info.get(it);
-        if (i.kind == .key) {
-            self.keys.insert(it);
-            if (self.held == null) self.held = it;
+    // all or nothing: false (and no change) when the bag has no room for all of amount
+    pub fn add(self: *Inventory, item: Item, amount: u8) bool {
+        const about = info.get(item);
+        if (about.kind == .key) {
+            self.keys.insert(item);
+            if (self.held == null) self.held = item;
             return true;
         }
-        var room: usize = (bag_slots - @as(usize, self.len)) * i.stack;
-        for (self.item[0..self.len], self.count[0..self.len]) |s, c| {
-            if (s == it) room += i.stack - c;
+
+        var room: usize = (bag_slots - @as(usize, self.len)) * about.stack;
+        for (self.item[0..self.len], self.count[0..self.len]) |slot_item, slot_count| {
+            if (slot_item == item) room += about.stack - slot_count;
         }
-        if (room < n) return false;
-        var left = n;
-        for (self.item[0..self.len], self.count[0..self.len]) |s, *c| {
-            if (s != it or c.* == i.stack) continue;
-            const put = @min(left, i.stack - c.*);
-            c.* += put;
+        if (room < amount) return false;
+
+        var left = amount;
+        for (self.item[0..self.len], self.count[0..self.len]) |slot_item, *slot_count| {
+            if (slot_item != item or slot_count.* == about.stack) continue;
+            const put = @min(left, about.stack - slot_count.*);
+            slot_count.* += put;
             left -= put;
         }
         while (left > 0) {
             if (self.len == bag_slots) return false;
-            const put = @min(left, i.stack);
-            self.item[self.len] = it;
+            const put = @min(left, about.stack);
+            self.item[self.len] = item;
             self.count[self.len] = put;
             self.len += 1;
             left -= put;
@@ -96,16 +98,16 @@ pub const Inventory = struct {
     }
 
     // takes one consumable from the last stack holding it, false when there is none
-    pub fn take(self: *Inventory, it: Item) bool {
-        var i: usize = self.len;
-        while (i > 0) {
-            i -= 1;
-            if (self.item[i] != it) continue;
-            self.count[i] -= 1;
-            if (self.count[i] == 0) {
-                for (i..self.len - 1) |j| {
-                    self.item[j] = self.item[j + 1];
-                    self.count[j] = self.count[j + 1];
+    pub fn take(self: *Inventory, item: Item) bool {
+        var slot: usize = self.len;
+        while (slot > 0) {
+            slot -= 1;
+            if (self.item[slot] != item) continue;
+            self.count[slot] -= 1;
+            if (self.count[slot] == 0) {
+                for (slot..self.len - 1) |next| {
+                    self.item[next] = self.item[next + 1];
+                    self.count[next] = self.count[next + 1];
                 }
                 self.len -= 1;
             }
@@ -115,25 +117,27 @@ pub const Inventory = struct {
     }
 
     // how many of an item: a key item 1 when owned, a consumable over all its stacks
-    pub fn count_of(self: *const Inventory, it: Item) u8 {
-        if (info.get(it).kind == .key) return @intFromBool(self.keys.contains(it));
-        var n: u8 = 0;
-        for (self.item[0..self.len], self.count[0..self.len]) |s, c| n += if (s == it) c else 0;
-        return n;
+    pub fn count_of(self: *const Inventory, item: Item) u8 {
+        if (info.get(item).kind == .key) return @intFromBool(self.keys.contains(item));
+        var total: u8 = 0;
+        for (self.item[0..self.len], self.count[0..self.len]) |slot_item, slot_count| {
+            total += if (slot_item == item) slot_count else 0;
+        }
+        return total;
     }
 
-    pub fn has(self: *const Inventory, it: Item) bool {
-        if (info.get(it).kind == .key) return self.keys.contains(it);
-        return std.mem.indexOfScalar(Item, self.item[0..self.len], it) != null;
+    pub fn has(self: *const Inventory, item: Item) bool {
+        if (info.get(item).kind == .key) return self.keys.contains(item);
+        return std.mem.indexOfScalar(Item, self.item[0..self.len], item) != null;
     }
 
     // the next owned key item in hand, after the last one empty hands
     pub fn cycle_held(self: *Inventory) void {
-        const start: usize = if (self.held) |h| @backingInt(h) + 1 else 0;
-        for (start..std.enums.values(Item).len) |i| {
-            const it: Item = @fromBackingInt(@intCast(i));
-            if (self.keys.contains(it)) {
-                self.held = it;
+        const start: usize = if (self.held) |held| @backingInt(held) + 1 else 0;
+        for (start..std.enums.values(Item).len) |index| {
+            const item: Item = @fromBackingInt(@intCast(index));
+            if (self.keys.contains(item)) {
+                self.held = item;
                 return;
             }
         }
@@ -142,8 +146,8 @@ pub const Inventory = struct {
 
     // the light of the held item, if it gives one
     pub fn light(self: *const Inventory) ?Light {
-        const h = self.held orelse return null;
-        return info.get(h).light;
+        const held = self.held orelse return null;
+        return info.get(held).light;
     }
 };
 

@@ -82,13 +82,17 @@ fn back_of(ctx: Context) Action {
 }
 
 fn in_window(back: Action) Binds {
-    var b = world;
-    for (std.enums.values(Action)) |a| {
+    var window = world;
+    for (std.enums.values(Action)) |action| {
         var kept: []const Control = &.{};
-        for (b.get(a)) |c| if (c != .circle and !is_dpad(c)) {
-            kept = kept ++ .{c};
-        };
-        b.set(a, kept);
+        for (window.get(action)) |control| {
+            const keeps = switch (control) {
+                .circle, .dpad_up, .dpad_down, .dpad_left, .dpad_right => false,
+                else => true,
+            };
+            if (keeps) kept = kept ++ .{control};
+        }
+        window.set(action, kept);
     }
     const dirs = .{
         .{ Action.up, Control.dpad_up },
@@ -96,9 +100,9 @@ fn in_window(back: Action) Binds {
         .{ Action.left, Control.dpad_left },
         .{ Action.right, Control.dpad_right },
     };
-    inline for (dirs) |d| b.set(d[0], b.get(d[0]) ++ .{d[1]});
-    b.set(back, &[_]Control{.circle} ++ b.get(back));
-    return b;
+    inline for (dirs) |dir| window.set(dir[0], window.get(dir[0]) ++ .{dir[1]});
+    window.set(back, &[_]Control{.circle} ++ window.get(back));
+    return window;
 }
 
 // per pair of contexts the controls that give other actions in the second (circle has its
@@ -116,19 +120,14 @@ const changes = blk: {
     break :blk out;
 };
 
-fn actions_of(ctx: Context, c: Control) Actions {
+fn actions_of(ctx: Context, control: Control) Actions {
     var out: Actions = .empty;
-    for (std.enums.values(Action)) |a| {
-        if (std.mem.indexOfScalar(Control, binds.get(ctx).get(a), c) != null) out.insert(a);
+    for (std.enums.values(Action)) |action| {
+        if (std.mem.indexOfScalar(Control, binds.get(ctx).get(action), control) != null) {
+            out.insert(action);
+        }
     }
     return out;
-}
-
-fn is_dpad(c: Control) bool {
-    return switch (c) {
-        .dpad_up, .dpad_down, .dpad_left, .dpad_right => true,
-        else => false,
-    };
 }
 
 // the stick engages past `dead_on` of full tilt and lets go under `dead_off`, so a worn

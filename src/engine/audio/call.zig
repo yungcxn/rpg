@@ -6,11 +6,13 @@
 // its mate's, from the other side.
 const std = @import("std");
 const synth = @import("synth");
+const Rng = @import("../util/rng.zig");
 
 const rate = synth.rate;
+const block_frames = @import("Mixer.zig").block_frames;
 pub const voices = 12;
-// pan range as in the mixer: -`side` hard left, `side` hard right
-const side = 127;
+const pan_split = @import("pan.zig");
+const side = pan_split.side;
 const one = 32767;
 // samples every note fades out over at its end (against clicks), a power of two
 const release_bits = 7;
@@ -107,7 +109,7 @@ pub const Voice = struct {
     first: ?*const Call = null,
     now: *const Call = undefined,
     note: *const Note = undefined,
-    rng: u32 = 0,
+    rng: Rng = .{ .state = 0 },
     // the oscillator and its sweep, the wobble, the noise register
     phase: u32 = 0,
     inc: u32 = 0,
@@ -141,28 +143,21 @@ pub const Voice = struct {
     gain: u8 = 0,
     pan: i8 = 0,
 
-    fn rand(v: *Voice) u32 {
-        v.rng ^= v.rng << 13;
-        v.rng ^= v.rng >> 17;
-        v.rng ^= v.rng << 5;
-        return v.rng;
-    }
-
     // a share off by up to `by`/256, as 256 +- that
     fn off(v: *Voice, by: u8) u32 {
         if (by == 0) return 256;
-        return 256 - @as(u32, by) + v.rand() % (2 * @as(u32, by) + 1);
+        return 256 - @as(u32, by) + v.rng.next() % (2 * @as(u32, by) + 1);
     }
 
     fn within(v: *Voice, r: [2]u8) u8 {
-        return r[0] + @as(u8, @intCast(v.rand() % (@as(u32, r[1] - r[0]) + 1)));
+        return r[0] + @as(u8, @intCast(v.rng.next() % (@as(u32, r[1] - r[0]) + 1)));
     }
 
     pub fn start(v: *Voice, e: Event) void {
         v.* = .{
             .first = e.call,
             .now = e.call,
-            .rng = e.seed | 1,
+            .rng = .{ .state = e.seed | 1 },
             .lfsr = @as(u16, @truncate(e.seed >> 7)) | 1,
             .answers = e.answers,
             .gain = e.gain,
@@ -185,7 +180,7 @@ pub const Voice = struct {
     fn again(v: *Voice) void {
         const c = v.now;
         v.draws = if (c.draws[1] == 0) 0 else v.within(c.draws);
-        v.phrase = if (v.draws == 0) 0 else @intCast(v.rand() % c.phrases.len);
+        v.phrase = if (v.draws == 0) 0 else @intCast(v.rng.next() % c.phrases.len);
         v.times = v.within(c.phrases[v.phrase].times);
         v.at = 0;
     }
@@ -210,10 +205,9 @@ pub const Voice = struct {
         v.fall = if (n.decay == 0) 0 else @intCast(65536 / @max(samples_of(n.decay), 1));
         v.lp = 0;
         const vol: i32 = @intCast(@as(u32, v.now.level) * n.level / 255 * v.gain / 255);
-        const p: i32 = v.pan;
-        const sides = [2]i32{ @min(side, side - p), @min(side, side + p) };
-        for (&v.dry, sides) |*d, s| d.* = @divTrunc(vol * s * v.dry_share, side);
-        v.send = @divTrunc(vol * (sides[0] + sides[1]) * (256 - v.dry_share), 2 * side);
+        const shares = pan_split.sides(v.pan);
+        for (&v.dry, shares) |*d, s| d.* = @divTrunc(vol * s * v.dry_share, side);
+        v.send = @divTrunc(vol * (shares[0] + shares[1]) * (256 - v.dry_share), 2 * side);
     }
 
     // the next note or silence; false when the call and its answers are over
@@ -233,7 +227,7 @@ pub const Voice = struct {
         v.gap += samples_of(ph.rest) * v.tempo / 256;
         if (v.draws > 1) {
             v.draws -= 1;
-            v.phrase = @intCast(v.rand() % c.phrases.len);
+            v.phrase = @intCast(v.rng.next() % c.phrases.len);
         } else if (v.draws == 0 and v.phrase + 1 < c.phrases.len) {
             v.phrase += 1;
         } else if (v.songs > 1) {
@@ -252,10 +246,10 @@ pub const Voice = struct {
         const first = v.first.?;
         v.now = if (v.now == first) first.mate orelse first else first;
         const spread: i32 = side / 4;
-        const jitter = @as(i32, @intCast(v.rand() % (2 * spread + 1))) - spread;
+        const jitter = @as(i32, @intCast(v.rng.next() % (2 * spread + 1))) - spread;
         const mirrored = -@as(i32, v.pan) + jitter;
         v.pan = @intCast(std.math.clamp(mirrored, -side, side));
-        v.gap = samples_of(answer_ms[0] + v.rand() % (answer_ms[1] - answer_ms[0]));
+        v.gap = samples_of(answer_ms[0] + v.rng.next() % (answer_ms[1] - answer_ms[0]));
         v.begin();
         return true;
     }
@@ -331,10 +325,9 @@ pub const Voice = struct {
 fn solo(e: Event, dry: []i32, send: []i32) usize {
     var v: Voice = .{};
     v.start(e);
-    const block = 256;
     var at: usize = 0;
-    while (v.first != null and at + block <= send.len) : (at += block) {
-        v.add(dry[2 * at ..][0 .. 2 * block], send[at..][0..block]);
+    while (v.first != null and at + block_frames <= send.len) : (at += block_frames) {
+        v.add(dry[2 * at ..][0 .. 2 * block_frames], send[at..][0..block_frames]);
     }
     return at;
 }

@@ -64,6 +64,8 @@ pub const Material = struct {
     recolors: ?[]const u8 = null,
     // pieces of it (stones, slates, boards) line where they step in depth, as two materials
     seam: bool = false,
+    // grows no outline: a 1 px ink string stays 1 px (the tripod's plumb line)
+    bare: bool = false,
 };
 
 pub const materials = [_]Material{
@@ -184,6 +186,21 @@ pub const materials = [_]Material{
     // the barn's slates: its slopes face sideways, away from the light, so a higher base
     // gives them b's blue
     .{ .name = "slate_side", .ramp = &.{ 1, 3, 3, 11, 13 }, .base = 0.45, .seam = true },
+    // lane tripod (tripod.py): wine and rust wooden legs, sand clamp bands, ink spiked
+    // shoes, a navy lens (the game draws its core), the orange bob on a bare ink string,
+    // the sky level vial with a snow bubble, the death's snow crack (details listed before
+    // the ones they sit on: the first detail with enough samples wins)
+    .{ .name = "tripod_leg", .ramp = &.{ 2, 5, 5 }, .base = 0.2 },
+    // brass whose front faces show orange, top faces sand, the far side rust, undersides wine
+    .{ .name = "tripod_brass", .ramp = &.{ 2, 5, 7, 9 }, .base = 0.52 },
+    .{ .name = "tripod_band", .ramp = &.{9}, .detail = true },
+    .{ .name = "tripod_shoe", .ramp = &.{1}, .base = 0.5 },
+    .{ .name = "tripod_crack", .ramp = &.{15}, .detail = true },
+    .{ .name = "tripod_lens", .ramp = &.{3}, .detail = true },
+    .{ .name = "tripod_bob", .ramp = &.{ 7, 9 }, .base = 0.55 },
+    .{ .name = "tripod_string", .ramp = &.{1}, .detail = true, .bare = true },
+    .{ .name = "tripod_bubble", .ramp = &.{15}, .detail = true },
+    .{ .name = "tripod_vial", .ramp = &.{13}, .detail = true },
 };
 
 pub fn material_index(name: []const u8) ?u8 {
@@ -477,7 +494,7 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, opt: Options) ![]u8 {
                 c.* = snow;
             };
         }
-        outline(color, w, h);
+        outline(color, pix, w, h);
         for (0..h) |y| @memcpy(out[y * w * nf + f * w ..][0..w], color[y * w ..][0..w]);
         if (opt.relief) |r| {
             const g = shot.ground orelse return error.NoGround;
@@ -645,14 +662,16 @@ fn texture(pix: []const Pixel, color: []u8, bands: []const u8, h: usize, t: Text
     };
 }
 
-// clear pixels touching the figure on a side become ink
-fn outline(color: []u8, w: usize, h: usize) void {
+// clear pixels touching the figure on a side become ink (bare materials' px grow none)
+fn outline(color: []u8, pix: []const Pixel, w: usize, h: usize) void {
     var buf: [max_cell]u8 = undefined;
     const copy = buf[0 .. w * h];
-    @memcpy(copy, color);
+    for (copy, color, pix) |*c, src, p| {
+        c.* = if (p.mat != none and materials[p.mat].bare) 0 else src;
+    }
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
-        if (copy[i] != 0) continue;
+        if (color[i] != 0) continue;
         const touches = (x > 0 and copy[i - 1] != 0) or (x + 1 < w and copy[i + 1] != 0) or
             (y > 0 and copy[i - w] != 0) or (y + 1 < h and copy[i + w] != 0);
         if (touches) color[i] = ink;
@@ -691,6 +710,29 @@ test "a square fills its pixels, gets an ink outline outside, nothing else" {
         if (ring) try t.expectEqual(@as(u8, ink), c);
         if (!inside and !ring) try t.expectEqual(@as(u8, 0), c);
     };
+}
+
+test "a bare string grows no outline, the square under it keeps its own" {
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const skin = material_index("skin").?;
+    const string = material_index("tripod_string").?;
+    var tris: [4]Tri = undefined;
+    tris[0..2].* = square(0, string, 3, 0, 4, 5, 0);
+    tris[2..4].* = square(1, skin, 2, 5, 6, 7, 0);
+    var frames = [_][]Tri{&tris};
+    var marks = [_][]Mark{&.{}};
+    const shot: Shot = .{ .w = 8, .h = 8, .tris = &frames, .marks = &marks };
+    const px = try render(gpa, shot, .{});
+    for (0..4) |y| {
+        try t.expectEqual(@as(u8, ink), px[y * 8 + 3]);
+        try t.expectEqual(@as(u8, 0), px[y * 8 + 2]);
+        try t.expectEqual(@as(u8, 0), px[y * 8 + 4]);
+    }
+    try t.expectEqual(@as(u8, ink), px[4 * 8 + 2]);
+    try t.expectEqual(@as(u8, ink), px[5 * 8 + 1]);
 }
 
 test "a pupil shows with a quarter of a pixel, nearer parts win, flash is snow" {

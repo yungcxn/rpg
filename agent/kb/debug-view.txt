@@ -21,6 +21,13 @@ what it draws (screen sprites after the hud and windows: unlit, over everything,
   player (both at once covered the screen); pink dotted line to the player's feet middle in
   alert and chase; label: state and timer, hp and poise. Any kind: the numbers come from its
   row (r.row(i)), state names from @tagName, so new kinds and states show without edits.
+- beam kinds (the tripod, lane tripod 2026-12-04): the ray from its feet to the player within
+  its range, lime clear, red to where a cover tile blocks it (that tile rimmed red); orange
+  plus at the beam's end while it counts or bursts; seeking (chase): a dot on every tile it
+  rated (lime: it sees the player, sand: not), its goal tile rimmed snow, a pink plus where
+  it expects the player (the lead); a third label row: count n of 150 lost n (the font
+  has no slash). World layer: green rims on solid tiles that do not block sight (signs,
+  fences, ledges, posts).
 - the player: snow rim around the body in the parry window, sand rim while invulnerable
   (roll i-frames, riposte, the change); label: mode, move, mode ticks. Its boxes ride with the
   drawn body (sprite_at draw_t); robots are drawn at their tick position anyway.

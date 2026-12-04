@@ -1,0 +1,356 @@
+// line of sight over the tile grid and a bounded search for a tile to see from (the survey
+// tripod's lock; the lamp heron and the burning glass score tiles the same way). a ray walks
+// the tiles it touches (amanatides and woo, in integers): points in half px are odd, so no
+// point lies on a tile border and the walk is exact and symmetric; a ray through a tile
+// corner is blocked by either side tile, no sight slips between two diagonal trunks. pure,
+// no allocation
+const std = @import("std");
+const world = @import("world.zig");
+
+pub const Grid = world.Solid;
+const tile_px = 16;
+// a tile in half px
+const span_half = 2 * tile_px;
+
+// where the segment from `a` to `b` (world px) first touches a tile of `cover`, as a share of
+// its length (0: it starts in one); null: it sees through. outside the map blocks
+pub fn cast(cover: *const Grid, a: [2]f32, b: [2]f32) ?f32 {
+    const p = half(a);
+    const q = half(b);
+    var t = tile_of(p);
+    const end = tile_of(q);
+    if (world.is_solid_in(cover, t[0], t[1])) return 0;
+    const d = [2]i64{ q[0] - p[0], q[1] - p[1] };
+    const n = [2]i64{ @intCast(@abs(d[0])), @intCast(@abs(d[1])) };
+    const s = [2]i32{ @intCast(std.math.sign(d[0])), @intCast(std.math.sign(d[1])) };
+    // half px along each axis from the start to the next tile border the ray crosses
+    var next: [2]i64 = undefined;
+    inline for (0..2) |k| {
+        const t0: i64 = t[k];
+        next[k] = if (s[k] > 0) (t0 + 1) * span_half - p[k] else p[k] - t0 * span_half;
+    }
+    const most = @abs(end[0] - t[0]) + @abs(end[1] - t[1]);
+    var steps: u32 = 0;
+    while (t[0] != end[0] or t[1] != end[1]) {
+        steps += 1;
+        std.debug.assert(steps <= most);
+        // the border met first: next x / n x against next y / n y, cross multiplied
+        const order: std.math.Order = if (n[0] == 0)
+            .gt
+        else if (n[1] == 0)
+            .lt
+        else
+            std.math.order(next[0] * n[1], next[1] * n[0]);
+        const at: f32 = if (order == .gt) share(next[1], n[1]) else share(next[0], n[0]);
+        switch (order) {
+            .lt => t[0] += s[0],
+            .gt => t[1] += s[1],
+            .eq => {
+                // an exact corner: both tiles beside it touch the ray
+                if (world.is_solid_in(cover, t[0] + s[0], t[1]) or
+                    world.is_solid_in(cover, t[0], t[1] + s[1])) return at;
+                t = .{ t[0] + s[0], t[1] + s[1] };
+            },
+        }
+        if (order != .gt) next[0] += span_half;
+        if (order != .lt) next[1] += span_half;
+        if (world.is_solid_in(cover, t[0], t[1])) return at;
+    }
+    return null;
+}
+
+pub fn clear(cover: *const Grid, a: [2]f32, b: [2]f32) bool {
+    return cast(cover, a, b) == null;
+}
+
+fn share(part: i64, whole: i64) f32 {
+    return @as(f32, @floatFromInt(part)) / @as(f32, @floatFromInt(whole));
+}
+
+// a world px point in half px: the middle of its px, an odd number
+fn half(v: [2]f32) [2]i64 {
+    const x: i64 = @intFromFloat(@floor(v[0]));
+    const y: i64 = @intFromFloat(@floor(v[1]));
+    return .{ 2 * x + 1, 2 * y + 1 };
+}
+
+fn tile_of(p: [2]i64) [2]i32 {
+    return .{ @intCast(@divFloor(p[0], span_half)), @intCast(@divFloor(p[1], span_half)) };
+}
+
+// where the segment from `a` to `b` enters `box` (x, y, w, h, closed), as a share of its
+// length; null: it misses
+pub fn enters(a: [2]f32, b: [2]f32, box: [4]f32) ?f32 {
+    var lo: f32 = 0;
+    var hi: f32 = 1;
+    inline for (0..2) |k| {
+        const d = b[k] - a[k];
+        const min = box[k];
+        const max = box[k] + box[k + 2];
+        if (d == 0) {
+            if (a[k] < min or a[k] > max) return null;
+        } else {
+            const t0 = (min - a[k]) / d;
+            const t1 = (max - a[k]) / d;
+            lo = @max(lo, @min(t0, t1));
+            hi = @min(hi, @max(t0, t1));
+        }
+    }
+    return if (lo <= hi) lo else null;
+}
+
+// the search: tiles a walker reaches in `reach` steps (8 neighbours, no corner cut past a
+// wall), in a fixed order (N E S W, then the diagonals), each rated by `score.cell(tile,
+// steps)` (null: not a candidate); the best wins, a tie goes to the one found first
+pub const reach = 8;
+pub const side = 2 * reach + 1;
+pub const nodes = side * side;
+const dirs = [8][2]i32{
+    .{ 0, -1 }, .{ 1, 0 }, .{ 0, 1 }, .{ -1, 0 }, .{ 1, -1 }, .{ 1, 1 }, .{ -1, 1 }, .{ -1, -1 },
+};
+const unseen = std.math.maxInt(u8);
+
+// the best tile, and the first step toward it (the walker's tile when it is the best)
+pub const Pick = struct { goal: [2]i32, first: [2]i32, score: i32 };
+
+// every rated tile of one search, in search order (the debug view draws them)
+pub const Scores = struct {
+    n: usize = 0,
+    tile: [nodes][2]i32 = undefined,
+    score: [nodes]i32 = undefined,
+};
+
+pub fn seek(walk: *const Grid, from: [2]i32, score: anytype, out: ?*Scores) ?Pick {
+    var steps: [nodes]u8 = @splat(unseen);
+    var first: [nodes]u16 = undefined;
+    var queue: [nodes]u16 = undefined;
+    const origin = [2]i32{ from[0] - reach, from[1] - reach };
+    const start = reach * side + reach;
+    steps[start] = 0;
+    first[start] = start;
+    queue[0] = start;
+    var len: usize = 1;
+    var best: ?Pick = null;
+    if (out) |o| o.n = 0;
+    for (0..nodes) |head| {
+        if (head == len) break;
+        const at = queue[head];
+        const t = [2]i32{ origin[0] + at % side, origin[1] + at / side };
+        if (score.cell(t, steps[at])) |v| {
+            if (out) |o| {
+                o.tile[o.n] = t;
+                o.score[o.n] = v;
+                o.n += 1;
+            }
+            if (best == null or v > best.?.score) {
+                const f = first[at];
+                const step = [2]i32{ origin[0] + f % side, origin[1] + f / side };
+                best = .{ .goal = t, .first = step, .score = v };
+            }
+        }
+        if (steps[at] == reach) continue;
+        for (dirs) |d| {
+            const x = t[0] + d[0];
+            const y = t[1] + d[1];
+            const wx = x - origin[0];
+            const wy = y - origin[1];
+            if (wx < 0 or wy < 0 or wx >= side or wy >= side) continue;
+            const k: u16 = @intCast(wy * side + wx);
+            if (steps[k] != unseen or world.is_solid_in(walk, x, y)) continue;
+            if (d[0] != 0 and d[1] != 0 and (world.is_solid_in(walk, x, t[1]) or
+                world.is_solid_in(walk, t[0], y))) continue;
+            steps[k] = steps[at] + 1;
+            first[k] = if (at == start) k else first[at];
+            queue[len] = k;
+            len += 1;
+        }
+    }
+    return best;
+}
+
+const testing = std.testing;
+
+fn open_grid() Grid {
+    return @splat(false);
+}
+
+fn block(g: *Grid, x: usize, y: usize) void {
+    g[y * world.w + x] = true;
+}
+
+fn mid(tx: f32, ty: f32) [2]f32 {
+    return .{ tx * tile_px + 8, ty * tile_px + 8 };
+}
+
+test "sight: open ground sees, a tile on the line blocks, one beside it does not" {
+    var g = open_grid();
+    try testing.expect(clear(&g, mid(10, 10), mid(20, 14)));
+    block(&g, 15, 10);
+    try testing.expect(!clear(&g, mid(10, 10), mid(20, 10)));
+    try testing.expect(clear(&g, mid(10, 11), mid(20, 11)));
+    try testing.expectEqual(@as(?f32, 0), cast(&g, mid(15, 10), mid(20, 10)));
+    try testing.expect(!clear(&g, mid(20, 10), mid(15, 10)));
+    // where it touches: the near border of tile 15, 4.5 tiles of 10 along
+    const at = cast(&g, mid(10, 10), mid(20, 10)).?;
+    try testing.expectApproxEqAbs(@as(f32, 72.5 / 160.0), at, 0.01);
+    // outside the map blocks
+    try testing.expect(!clear(&g, mid(1, 1), .{ -20, 8 }));
+}
+
+test "sight: an exact corner pass is blocked by either side tile, open with neither" {
+    var g = open_grid();
+    // tile middles on a diagonal pass exactly through the tile corners
+    try testing.expect(clear(&g, mid(10, 10), mid(13, 13)));
+    block(&g, 11, 10);
+    try testing.expect(!clear(&g, mid(10, 10), mid(13, 13)));
+    try testing.expect(!clear(&g, mid(13, 13), mid(10, 10)));
+    var h = open_grid();
+    block(&h, 10, 11);
+    try testing.expect(!clear(&h, mid(10, 10), mid(13, 13)));
+}
+
+test "sight: symmetric for every pair of points on a lattice over a seeded pattern" {
+    var g = open_grid();
+    var rng = std.Random.DefaultPrng.init(17);
+    for (8..14) |y| for (8..14) |x| if (rng.random().uintLessThan(u8, 4) == 0) block(&g, x, y);
+    var x0: f32 = 128;
+    while (x0 < 224) : (x0 += 11) {
+        var y0: f32 = 128;
+        while (y0 < 224) : (y0 += 11) {
+            var x1: f32 = 128;
+            while (x1 < 224) : (x1 += 13) {
+                var y1: f32 = 128;
+                while (y1 < 224) : (y1 += 13) {
+                    const a = [2]f32{ x0, y0 };
+                    const b = [2]f32{ x1, y1 };
+                    try testing.expectEqual(clear(&g, a, b), clear(&g, b, a));
+                }
+            }
+        }
+    }
+}
+
+// the twin: the segment meets a cover tile's closed square, every tile tried, in exact integers
+fn brute(cover: *const Grid, a: [2]f32, b: [2]f32) bool {
+    const p = half(a);
+    const q = half(b);
+    const lo = tile_of(.{ @min(p[0], q[0]), @min(p[1], q[1]) });
+    const hi = tile_of(.{ @max(p[0], q[0]), @max(p[1], q[1]) });
+    var y = lo[1];
+    while (y <= hi[1]) : (y += 1) {
+        var x = lo[0];
+        while (x <= hi[0]) : (x += 1) {
+            if (world.is_solid_in(cover, x, y) and meets(p, q, .{ x, y })) return true;
+        }
+    }
+    return false;
+}
+
+// the segment's share inside the tile's closed square per axis, as fractions over a positive
+// denominator, intersected: not empty
+fn meets(p: [2]i64, q: [2]i64, t: [2]i32) bool {
+    var lo = [2]i64{ 0, 1 };
+    var hi = [2]i64{ 1, 1 };
+    for (0..2) |k| {
+        const min = @as(i64, t[k]) * span_half;
+        const d = q[k] - p[k];
+        if (d == 0) {
+            if (p[k] < min or p[k] > min + span_half) return false;
+            continue;
+        }
+        const sign: i64 = if (d < 0) -1 else 1;
+        const n0 = (min - p[k]) * sign;
+        const n1 = (min + span_half - p[k]) * sign;
+        const den = d * sign;
+        if (@min(n0, n1) * lo[1] > lo[0] * den) lo = .{ @min(n0, n1), den };
+        if (@max(n0, n1) * hi[1] < hi[0] * den) hi = .{ @max(n0, n1), den };
+    }
+    return lo[0] * hi[1] <= hi[0] * lo[1];
+}
+
+test "sight: the walk blocks exactly where a cover tile's closed square meets the segment" {
+    var g = open_grid();
+    var rng = std.Random.DefaultPrng.init(29);
+    for (8..15) |y| for (8..15) |x| if (rng.random().uintLessThan(u8, 3) == 0) block(&g, x, y);
+    // tile middles (exact corner passes on the diagonals) and an odd lattice between them
+    var points: [64][2]f32 = undefined;
+    var n: usize = 0;
+    for (0..4) |j| for (0..4) |i| {
+        const k: f32 = @floatFromInt(i);
+        const l: f32 = @floatFromInt(j);
+        points[n] = mid(8 + 2 * k, 8 + 2 * l);
+        points[n + 1] = .{ 130 + 23 * k, 131 + 19 * l };
+        points[n + 2] = .{ 128 + 16 * k, 136 + 32 * l };
+        points[n + 3] = .{ 141 + 29 * k, 129 + 7 * l };
+        n += 4;
+    };
+    for (points) |a| for (points) |b| {
+        try testing.expectEqual(!brute(&g, a, b), clear(&g, a, b));
+    };
+}
+
+test "enters: a segment's share where it meets a box, null past it" {
+    const box = [4]f32{ 40, 0, 10, 10 };
+    try testing.expectApproxEqAbs(@as(f32, 0.4), enters(.{ 0, 5 }, .{ 100, 5 }, box).?, 1e-5);
+    try testing.expectEqual(@as(?f32, null), enters(.{ 0, 15 }, .{ 100, 15 }, box));
+    try testing.expectEqual(@as(?f32, null), enters(.{ 0, 5 }, .{ 30, 5 }, box));
+    try testing.expectEqual(@as(?f32, 0), enters(.{ 45, 5 }, .{ 100, 5 }, box));
+}
+
+// rates a tile by how near it is to `to`, only tiles that see it
+const Near = struct {
+    cover: *const Grid,
+    to: [2]f32,
+    goal: ?[2]i32 = null,
+    fn cell(s: Near, tile: [2]i32, steps: u8) ?i32 {
+        const at = mid(@floatFromInt(tile[0]), @floatFromInt(tile[1]));
+        if (!clear(s.cover, at, s.to)) return null;
+        const kept = if (s.goal) |g| std.meta.eql(g, tile) else false;
+        return 10 * @as(i32, @intFromBool(kept)) - steps;
+    }
+};
+
+test "seek: bounded, deterministic, a seeing tile within reach wins, walls are walked round" {
+    var walk = open_grid();
+    var cover = open_grid();
+    // a wall between the walker and the target, open to the south
+    for (5..15) |y| {
+        block(&walk, 20, y);
+        block(&cover, 20, y);
+    }
+    const target = mid(24, 10);
+    var out: Scores = .{};
+    const p = seek(&walk, .{ 17, 10 }, Near{ .cover = &cover, .to = target }, &out).?;
+    try testing.expect(out.n > 0 and out.n <= nodes);
+    for (out.tile[0..out.n]) |tl| {
+        try testing.expect(@abs(tl[0] - 17) <= reach and @abs(tl[1] - 10) <= reach);
+    }
+    // the nearest tiles that see past the wall's end, the first step toward them
+    const goal_mid = mid(@floatFromInt(p.goal[0]), @floatFromInt(p.goal[1]));
+    try testing.expect(clear(&cover, goal_mid, target));
+    try testing.expectEqual(1, @max(@abs(p.first[0] - 17), @abs(p.first[1] - 10)));
+    for (out.tile[0..out.n], out.score[0..out.n]) |tl, v| {
+        if (v > p.score) return error.TestUnexpectedResult;
+        if (v == p.score and !std.meta.eql(tl, p.goal)) {
+            // a tie: the pick was found first
+            for (out.tile[0..out.n]) |u| {
+                if (std.meta.eql(u, p.goal)) break;
+                if (std.meta.eql(u, tl)) return error.TestUnexpectedResult;
+            }
+        }
+    }
+    const q = seek(&walk, .{ 17, 10 }, Near{ .cover = &cover, .to = target }, null).?;
+    try testing.expectEqual(p, q);
+    // the current goal wins its tie: the last one found of the best
+    var last = p.goal;
+    for (out.tile[0..out.n], out.score[0..out.n]) |tl, v| if (v == p.score) {
+        last = tl;
+    };
+    const keep: Near = .{ .cover = &cover, .to = target, .goal = last };
+    try testing.expectEqual(last, seek(&walk, .{ 17, 10 }, keep, null).?.goal);
+    // walled in: only its own tile
+    var cell_walls = open_grid();
+    for (dirs) |d| block(&cell_walls, @intCast(30 + d[0]), @intCast(30 + d[1]));
+    const s = seek(&cell_walls, .{ 30, 30 }, Near{ .cover = &cover, .to = mid(30, 33) }, &out).?;
+    try testing.expect(out.n == 1 and s.goal[0] == 30 and s.first[1] == 30);
+}

@@ -14,14 +14,17 @@ const release_n = 0.003 * rate;
 
 pub const Wave = enum { pulse, triangle, noise };
 
-// one sine period in 256 steps at full 16 bit scale, for the live integer generators
+const full_scale = 32767;
+const sine_steps = 256;
+
+// one sine period in `sine_steps` steps at full 16 bit scale, for the live integer generators
 pub const sine = blk: {
-    var t: [256]i16 = undefined;
-    for (&t, 0..) |*s, i| {
-        const turn = @as(f32, @floatFromInt(i)) / 256.0;
-        s.* = @intFromFloat(@round(@sin(std.math.tau * turn) * 32767));
+    var table: [sine_steps]i16 = undefined;
+    for (&table, 0..) |*entry, step| {
+        const turn = @as(f32, @floatFromInt(step)) / sine_steps;
+        entry.* = @intFromFloat(@round(@sin(std.math.tau * turn) * full_scale));
     }
-    break :blk t;
+    break :blk table;
 };
 
 pub const Segment = struct {
@@ -48,6 +51,14 @@ pub const Segment = struct {
     soft: f32 = 1,
     // seconds to glide in from the level the sound is at (0 at its start), against clicks
     attack: f32 = 0.003,
+    // a voice's throat: the wave goes through two band pass resonances at these hz (0: off),
+    // `formant_q` sharp, as a mouth shapes a vowel; `breath` is the share of noise in the
+    // wave before them (a rough, airy voice: a roar, a growl); `chest` keeps that share of
+    // the unshaped wave beside the mouth (the depth the band passes take away)
+    formants: [2]f32 = .{ 0, 0 },
+    formant_q: f32 = 5,
+    breath: f32 = 0,
+    chest: f32 = 0,
 };
 
 pub fn samples_of(segments: []const Segment) usize {
@@ -71,47 +82,81 @@ fn wave_at(w: Wave, phase: f32, duty: f32, noise: f32) f32 {
 // the sound as signed 16 bit samples at `rate`, `out` holds samples_of(segments)
 pub fn render(segments: []const Segment, out: []i16) void {
     std.debug.assert(out.len == samples_of(segments));
-    var i: usize = 0;
+    var sample_at: usize = 0;
     var phase: f32 = 0;
-    var phase2: f32 = 0;
-    var vib: f32 = 0;
-    var lp: f32 = 0;
+    var detuned_phase: f32 = 0;
+    var vibrato_phase: f32 = 0;
+    var lowpass: f32 = 0;
     var lfsr: u16 = noise_seed;
     var noise_clock: f32 = 0;
     var level: f32 = 0;
-    for (segments, 0..) |s, si| {
-        const n: usize = @intFromFloat(@round(s.dur * rate));
-        const nf: f32 = @floatFromInt(n);
+    // the throat's resonators (state variable filters): low and band per formant
+    var throat_low: [2]f32 = .{ 0, 0 };
+    var throat_band: [2]f32 = .{ 0, 0 };
+    for (segments, 0..) |segment, segment_index| {
+        const length: usize = @intFromFloat(@round(segment.dur * rate));
+        const length_f: f32 = @floatFromInt(length);
         const from = level;
-        const last = si + 1 == segments.len;
-        const attack_n = @max(s.attack * rate, 1);
-        const cents = std.math.pow(f32, 2, s.detune / 1200);
-        const soft = soft_at_rate(s.soft);
-        for (0..n) |k| {
-            const kf: f32 = @floatFromInt(k);
-            const t = kf / nf;
-            vib += s.vibrato_hz / rate;
-            const wobble = 1 + @sin(vib * std.math.tau) * s.vibrato;
-            const f = (s.freq + ((s.freq_end orelse s.freq) - s.freq) * t) * wobble;
-            const duty = s.duty + ((s.duty_end orelse s.duty) - s.duty) * t;
-            const target = std.math.clamp(s.vol + (s.vol_end - s.vol) * t, 0, 1);
-            level = from + (target - from) * @min(kf / attack_n, 1);
-            const fade = if (last) @min((nf - 1 - kf) / release_n, 1) else 1;
-            phase = @mod(phase + f / rate, 1.0);
-            phase2 = @mod(phase2 + f * cents / rate, 1.0);
-            if (s.wave == .noise) {
-                noise_clock += f / rate;
+        const last = segment_index + 1 == segments.len;
+        const attack_samples = @max(segment.attack * rate, 1);
+        const cents = std.math.pow(f32, 2, segment.detune / 1200);
+        const soft = soft_at_rate(segment.soft);
+        var tuning: [2]f32 = undefined;
+        for (&tuning, segment.formants) |*tune, hz| tune.* = 2 * @sin(std.math.pi * hz / rate);
+        const damping = 1 / segment.formant_q;
+        for (0..length) |step| {
+            const step_f: f32 = @floatFromInt(step);
+            const progress = step_f / length_f;
+            vibrato_phase += segment.vibrato_hz / rate;
+            const wobble = 1 + @sin(vibrato_phase * std.math.tau) * segment.vibrato;
+            const frequency = (segment.freq +
+                ((segment.freq_end orelse segment.freq) - segment.freq) * progress) * wobble;
+            const duty = segment.duty +
+                ((segment.duty_end orelse segment.duty) - segment.duty) * progress;
+            const target = std.math.clamp(
+                segment.vol + (segment.vol_end - segment.vol) * progress,
+                0,
+                1,
+            );
+            level = from + (target - from) * @min(step_f / attack_samples, 1);
+            const fade = if (last) @min((length_f - 1 - step_f) / release_n, 1) else 1;
+
+            phase = @mod(phase + frequency / rate, 1.0);
+            detuned_phase = @mod(detuned_phase + frequency * cents / rate, 1.0);
+
+            if (segment.breath > 0 and segment.wave != .noise) {
+                const bit = (lfsr ^ (lfsr >> 1)) & 1;
+                lfsr = (lfsr >> 1) | (bit << 14);
+            }
+            if (segment.wave == .noise) {
+                noise_clock += frequency / rate;
                 while (noise_clock >= 1) : (noise_clock -= 1) {
                     const bit = (lfsr ^ (lfsr >> 1)) & 1;
                     lfsr = (lfsr >> 1) | (bit << 14);
                 }
             }
             const noise: f32 = if (lfsr & 1 == 0) 1.0 else -1.0;
-            var v = wave_at(s.wave, phase, duty, noise);
-            if (s.detune != 0) v = (v + 0.5 * wave_at(s.wave, phase2, duty, noise)) / 1.5;
-            lp += soft * (v - lp);
-            out[i] = sixteen_bit(lp * level * fade);
-            i += 1;
+
+            var voice = wave_at(segment.wave, phase, duty, noise);
+            if (segment.detune != 0) {
+                voice = (voice + 0.5 * wave_at(segment.wave, detuned_phase, duty, noise)) / 1.5;
+            }
+            voice = voice * (1 - segment.breath) + noise * segment.breath;
+
+            if (segment.formants[0] > 0) {
+                var voiced: f32 = 0;
+                for (segment.formants, tuning, &throat_low, &throat_band) |hz, tune, *low, *band| {
+                    if (hz == 0) continue;
+                    low.* += tune * band.*;
+                    const high = voice - low.* - damping * band.*;
+                    band.* += tune * high;
+                    voiced += band.* * damping;
+                }
+                voice = voiced + voice * segment.chest;
+            }
+            lowpass += soft * (voice - lowpass);
+            out[sample_at] = sixteen_bit(lowpass * level * fade);
+            sample_at += 1;
         }
     }
 }
@@ -122,7 +167,35 @@ fn soft_at_rate(a: f32) f32 {
 }
 
 fn sixteen_bit(v: f32) i16 {
-    return @intFromFloat(@round(std.math.clamp(v, -1, 1) * 32767));
+    return @intFromFloat(@round(std.math.clamp(v, -1, 1) * full_scale));
+}
+
+// goertzel: the power of `hz` in `x` (the meter has one, but the synth is its own module)
+fn power_at(x: []const i16, hz: f32) f32 {
+    const w = std.math.tau * hz / rate;
+    const k = 2 * @cos(w);
+    var s1: f32 = 0;
+    var s2: f32 = 0;
+    for (x) |v| {
+        const s0 = @as(f32, @floatFromInt(v)) + k * s1 - s2;
+        s2 = s1;
+        s1 = s0;
+    }
+    return s1 * s1 + s2 * s2 - k * s1 * s2;
+}
+
+test "formants: a buzz through a throat peaks at its resonances" {
+    const buzz: Segment = .{ .wave = .pulse, .duty = 0.2, .dur = 0.3, .freq = 110, .vol = 0.5 };
+    const open = sound(&.{buzz});
+    const shaped = sound(&.{comptime blk: {
+        var throat = buzz;
+        throat.formants = .{ 660, 1100 };
+        break :blk throat;
+    }});
+    // the 6th harmonic (660 hz) gains on the 20th (2200 hz) through the throat
+    const ratio_open = power_at(&open, 660) / power_at(&open, 2200);
+    const ratio_shaped = power_at(&shaped, 660) / power_at(&shaped, 2200);
+    try std.testing.expect(ratio_shaped > 4 * ratio_open);
 }
 
 test "attack: no click, the first sample is silent" {

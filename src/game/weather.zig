@@ -12,19 +12,19 @@ pub const State = struct {
     // 0 = none yet, 1 = full
     strength: f32 = 0,
 
-    pub fn of(s: State, k: Kind) f32 {
-        return if (s.kind == k) s.strength else 0;
+    pub fn of(self: State, kind: Kind) f32 {
+        return if (self.kind == kind) self.strength else 0;
     }
 
     // rain falls in rain and in storms
-    pub fn rain(s: State) f32 {
-        return s.of(.rain) + s.of(.storm);
+    pub fn rain(self: State) f32 {
+        return self.of(.rain) + self.of(.storm);
     }
 
     // the wind's strength, times the usual gusts: 1 on a calm day, 2 in a full windy spell
     // (what the shaders sway the grass and crowns by)
-    pub fn gusts(s: State) f32 {
-        return 1 + s.of(.windy);
+    pub fn gusts(self: State) f32 {
+        return 1 + self.of(.windy);
     }
 };
 
@@ -37,15 +37,37 @@ const storm_percent = 8;
 const fog_percent = 12;
 const windy_percent = 10;
 
-fn mix(v0: u32, salt: u32) u32 {
-    var v = v0 *% 0x9E3779B1 +% salt *% 0x85EBCA77;
-    v = (v ^ v >> 15) *% 0x2C1B3C6D;
-    return v ^ v >> 12;
+const hash_seed_mul = 0x9E3779B1;
+const hash_salt_mul = 0x85EBCA77;
+const hash_fold_mul = 0x2C1B3C6D;
+const hash_shift_first = 15;
+const hash_shift_last = 12;
+
+const day_salt = 21;
+const strike_salt = 22;
+const thunder_salt = 23;
+
+const hours_per_day = 24;
+const byte_max = 255;
+const start_shift = 8;
+const length_shift = 16;
+
+const fog_start_hour = 3;
+const fog_start_span = 2;
+const fog_length_min = 3;
+const fog_length_span = 2;
+const spell_length_min = 2;
+const spell_length_span = 4;
+
+fn mix(seed: u32, salt: u32) u32 {
+    var hash = seed *% hash_seed_mul +% salt *% hash_salt_mul;
+    hash = (hash ^ hash >> hash_shift_first) *% hash_fold_mul;
+    return hash ^ hash >> hash_shift_last;
 }
 
 fn spell_of(day: u32) Spell {
-    const v = mix(day, 21);
-    const roll = v % 100;
+    const hash = mix(day, day_salt);
+    const roll = hash % 100;
     const kind: Kind = if (roll < rain_percent)
         .rain
     else if (roll < rain_percent + storm_percent)
@@ -56,11 +78,20 @@ fn spell_of(day: u32) Spell {
         .windy
     else
         .clear;
-    const a: f32 = @floatFromInt(v >> 8 & 255);
-    const b: f32 = @floatFromInt(v >> 16 & 255);
+    const start_roll: f32 = @floatFromInt(hash >> start_shift & byte_max);
+    const length_roll: f32 = @floatFromInt(hash >> length_shift & byte_max);
+
     // fog lies in the early morning, the rest comes any time
-    if (kind == .fog) return .{ .kind = kind, .start = 3 + a / 255 * 2, .hours = 3 + b / 255 * 2 };
-    return .{ .kind = kind, .start = a / 255 * 24, .hours = 2 + b / 255 * 4 };
+    if (kind == .fog) return .{
+        .kind = kind,
+        .start = fog_start_hour + start_roll / byte_max * fog_start_span,
+        .hours = fog_length_min + length_roll / byte_max * fog_length_span,
+    };
+    return .{
+        .kind = kind,
+        .start = start_roll / byte_max * hours_per_day,
+        .hours = spell_length_min + length_roll / byte_max * spell_length_span,
+    };
 }
 
 // the weather on day `day` at `hour`: today's spell, or yesterday's running past midnight
@@ -68,12 +99,14 @@ pub fn at(day: u32, hour: f32) State {
     var best: State = .{};
     for ([_]u32{ 0, 1 }) |back| {
         if (back > day) continue;
-        const s = spell_of(day - back);
-        if (s.kind == .clear) continue;
-        const t = hour + @as(f32, @floatFromInt(back)) * 24 - s.start;
-        if (t < 0 or t > s.hours) continue;
-        const k = std.math.clamp(@min(t, s.hours - t) / fade_hours, 0, 1);
-        if (k > best.strength) best = .{ .kind = s.kind, .strength = k };
+        const spell = spell_of(day - back);
+        if (spell.kind == .clear) continue;
+
+        const into = hour + @as(f32, @floatFromInt(back)) * 24 - spell.start;
+        if (into < 0 or into > spell.hours) continue;
+
+        const fade = std.math.clamp(@min(into, spell.hours - into) / fade_hours, 0, 1);
+        if (fade > best.strength) best = .{ .kind = spell.kind, .strength = fade };
     }
     return best;
 }
@@ -86,22 +119,26 @@ const rain_dim = 0.15;
 const storm_dim = 0.22;
 const fog_dim = 0.15;
 const gray_share = 0.6;
+const fog_cover_share = 0.5;
 const flash_sky: Rgb = .{ 0.95, 0.95, 1.0 };
 
 pub const Light = struct { sky: Rgb, sun: Rgb };
 
 // the day's light under the weather; a lightning flash lights everything for a moment
-pub fn light(s: State, tick: u32, sky: Rgb, sun: Rgb) Light {
-    const dim = s.of(.rain) * rain_dim + s.of(.storm) * storm_dim + s.of(.fog) * fog_dim;
-    const cover = s.rain() + s.of(.fog) * 0.5;
+pub fn light(state: State, tick: u32, sky: Rgb, sun: Rgb) Light {
+    const dim = state.of(.rain) * rain_dim + state.of(.storm) * storm_dim +
+        state.of(.fog) * fog_dim;
+    const cover = state.rain() + state.of(.fog) * fog_cover_share;
     const gray = (sky[0] + sky[1] + sky[2]) / 3;
+
     var out: Light = undefined;
-    for (&out.sky, sky, &out.sun, sun) |*o, c, *os, cs| {
-        const grayed = c + (gray - c) * gray_share * @min(cover, 1);
-        o.* = grayed * (1 - dim);
-        os.* = cs * (1 - @min(cover, 1));
+    for (&out.sky, sky, &out.sun, sun) |*out_sky, sky_channel, *out_sun, sun_channel| {
+        const grayed = sky_channel + (gray - sky_channel) * gray_share * @min(cover, 1);
+        out_sky.* = grayed * (1 - dim);
+        out_sun.* = sun_channel * (1 - @min(cover, 1));
     }
-    if (flashing(s, tick)) out.sky = flash_sky;
+
+    if (flashing(state, tick)) out.sky = flash_sky;
     return out;
 }
 
@@ -109,31 +146,37 @@ pub fn light(s: State, tick: u32, sky: Rgb, sun: Rgb) Light {
 const strike_window = 600;
 const flash_ticks = 5;
 const storm_strikes = 0.6;
+const strike_margin = 120;
+const thunder_delay_min = 24;
+const thunder_delay_span = 126;
 
 fn strike_in(window: u32) u32 {
-    return mix(window, 22) % (strike_window - 120);
+    return mix(window, strike_salt) % (strike_window - strike_margin);
 }
 
 // ticks from the flash to its thunder: 0.4 s (overhead) to 2.5 s (far)
 pub fn thunder_delay(window: u32) u32 {
-    return 24 + mix(window, 23) % 126;
+    return thunder_delay_min + mix(window, thunder_salt) % thunder_delay_span;
 }
 
-pub fn flashing(s: State, tick: u32) bool {
-    if (s.of(.storm) < storm_strikes) return false;
-    const off = tick % strike_window;
-    const at_ = strike_in(tick / strike_window);
-    return off >= at_ and off < at_ + flash_ticks;
+pub fn flashing(state: State, tick: u32) bool {
+    if (state.of(.storm) < storm_strikes) return false;
+
+    const offset = tick % strike_window;
+    const strike = strike_in(tick / strike_window);
+    return offset >= strike and offset < strike + flash_ticks;
 }
 
 // the thunder heard this tick, if any: how near it struck (1 = overhead, 0 = far)
-pub fn thunder(s: State, tick: u32) ?f32 {
-    if (s.of(.storm) < storm_strikes) return null;
+pub fn thunder(state: State, tick: u32) ?f32 {
+    if (state.of(.storm) < storm_strikes) return null;
+
     const window = tick / strike_window;
-    const off = tick % strike_window;
-    const d = thunder_delay(window);
-    if (off != strike_in(window) + d) return null;
-    return 1 - @as(f32, @floatFromInt(d - 24)) / 126;
+    const offset = tick % strike_window;
+    const delay = thunder_delay(window);
+    if (offset != strike_in(window) + delay) return null;
+
+    return 1 - @as(f32, @floatFromInt(delay - thunder_delay_min)) / thunder_delay_span;
 }
 
 test "most days are clear, every kind comes, spells fade in and out" {

@@ -161,6 +161,34 @@ creatures-a; specs kb/enemy-concepts.txt 3.4, 3.5):
 - the banger's 22.5 degree turn steps read as a turn at 1x; the lying bottle (a) and the
   upright one (b) differ most from the side; facing down the bell's ink mouth is the read.
 
+survey tripod art notes (lane tripod 2026-12-04, agent/blender/tripod.py, look b picked by the
+judge in both orders, rpg-crew/tripod/judge-1):
+- a symmetric tripod stance puts a leg in the middle column, exactly where the plumb string
+  hangs (a front leg hides the bob, a back leg makes the bob read as a knee): the stance is
+  three quarter, so mirrored leg frames flip it (kick_left is its own shot).
+- no joints: a leg lifts by telescoping its lower section under the clamp band; poses are
+  solved from foot and hub points (planted feet never drift); a leg slid past its band
+  hides its shoe (tripod.py prints a warning).
+- raster.zig Material.bare: a material that grows no outline (the 1 px ink string).
+- read risks seen: a scope across the top of a narrow box read as a cross from the side; a
+  round lens ring or a side disc on a box face read as one big eye (a's lens, judge-1).
+- the head is a turret bone over the hub, so every facing's head shares the hub point.
+
+survey tripod in game (lane tripod 2026-12-04, kb/enemy-concepts.txt 895-1183): robots
+.creatures.tripod (hp 8, poise 5, size 48, spot 128, give up 224, run 0.6), Beam row (range
+144, near 48, prefer 96, plant 8, count 150, focus 90, snow 126, blink 136 for 2, grace 8,
+burst 6 harm 3, cool 90 soft 2), kick (reach 24, wind up 16, lock 10, 5, recover 24, harm
+1, parryable; it keeps the count, lost cleared). Sight: sight.zig (integer DDA in half px,
+a corner blocks by either side tile; twin tested against closed squares) over World.cover
+(solid but not low: signs, fences, ledges, posts, water never block). Seeking: a BFS of 8
+steps (17x17) scored by robots.Lookout (sees the player +100, sees the lead +40, near the
+prefer, steps -6, the current goal +10). Home 51,52 (48,45 sat in sight of the cliff
+listen spot 42,47). Explorer: 42982 states, count and lost counted exactly, quiet an input.
+Drawn: legs and head in one 48x48 cell (the head on the leg frame's hub, seat()), the lens a
+particle dot in the lamp code, the beam 1 px chunk layers (chunk.zig, sheet 82..98 x 34..41:
+dashes, sand, 3 px snow, off on the blink), an edge marker for an off screen lock. Its
+sounds fall with the distance (sfx.gain_of; the other kinds do not yet).
+
 collie and the herd in game (lane collie 2026-12-03, kb/enemy-concepts.txt 3.5): robots.creatures
 .collie over the grazer: hp 6, poise 3, size 32, run 1.2 (Creature.run, the chase speed, 0.7
 for the rest), senses 88 / 160, death 30, leads. Nip (reach 46, wind up 18, lock 10, dart 6
@@ -183,7 +211,9 @@ Explorer: the lone collie 1039 states (the herd branch needs members, the robots
 cover it: one at a time, calls only, placed strikes, scatter). Placed in world.zig at
 (22,25) with the four west grazers (all within 160 px).
 Skipped (spec): the night bedding (lamp open at the edge), the drive's curve (a straight run
-locked at 16 ticks), the bull's stampede, sounds (the whistle returns the alert beep).
+locked at 16 ticks), the bull's stampede. Sounds (2026-12-04, scene.collie_sound):
+collie_whistle on the alert, nip tell and snap, drive gather and gallop, a trot every 8
+chase ticks; they fall with the distance (sfx.gain_of).
 
 collie moves (lane collie 2026-12-03, agent/blender/collie.py look b, agent/art/collie/
 sheet.txt): cell 64x32, root at 32,25; extremes in the cell: the down crouch's paws at y 30,
@@ -224,9 +254,11 @@ the shake;
 steam() puffs dust at the mouth in the hiss (every 3 ticks in its last third), off the back
 in the vent, all over in the death's hiss; Game.scared (a bang within 160 px in the last 1200
 ticks) sets ambience Where.scared: the day callers keep quiet (cicadas and the rest go on).
-Sounds are stand ins (shortcut in machines): hiss dish_hiss, bang thunder_near (full gain at
-any distance), ring nova. Scene: banger_sprite, the snow lamp light the last 20 ticks of the
-hiss and a 36 px flash light in the bang, both through lighting.by_night (it sleeps at night,
+Sounds (2026-12-04, Game.robot_sounds and scene.banger_sound): banger_hiss (pressure and a
+regulator ticking faster, a hush before the bang), banger_bang, banger_vent (robots event
+vent, the bang's end), banger_kick and banger_stomp, banger_ring; they fall with the
+distance. Scene: banger_sprite, the snow lamp light the last 20 ticks of the hiss and a 36
+px flash light in the bang, both through lighting.by_night (it sleeps at night,
 so they show at dusk: at noon the light's dither read as a pink halo, the judge's first reason
 against it). Explorer: 5459 states, invariants added (a hiss only out of a whole wait, a bang
 only out of a whole hiss, then its vent unless knocked off, a turn only after a whole vent).

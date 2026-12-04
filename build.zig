@@ -169,6 +169,8 @@ pub fn build(b: *std.Build) void {
         },
     });
     px_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
+    // the beam chunks px beam writes and the game strings (one definition)
+    px_mod.addAnonymousImport("chunk", .{ .root_source_file = b.path("src/game/chunk.zig") });
     const run_px = b.addRunArtifact(b.addExecutable(.{ .name = "px", .root_module = px_mod }));
     run_px.setCwd(b.path("."));
     run_px.addPassthruArgs();

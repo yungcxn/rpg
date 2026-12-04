@@ -1,6 +1,6 @@
 // review: a local page for the user's visual choices (playbooks/review.txt). Serves one
-// page dir on 127.0.0.1 only; a click on a choice posts to /answer, appended as one line to
-// <dir>/answers.txt for the agent to read.
+// page dir on 127.0.0.1 only (a path ending in / lists its subdirs); a click on a choice
+// posts to /answer, appended as one line to <dir>/answers.txt for the agent to read.
 // usage: zig run agent/tools/review.zig -- <page dir> [port]
 const std = @import("std");
 const Io = std.Io;
@@ -63,10 +63,28 @@ fn serve(io: Io, dir: Io.Dir, stream: Io.net.Stream) !void {
         .status = .not_found,
         .keep_alive = false,
     });
+    if (std.mem.endsWith(u8, path, "/")) return list(io, arena, dir, path, &req);
     const data = dir.readFileAlloc(io, path, arena, .limited(64 << 20)) catch
         return req.respond("not found", .{ .status = .not_found, .keep_alive = false });
     try req.respond(data, .{ .keep_alive = false, .extra_headers = &.{
         .{ .name = "content-type", .value = mime(path) },
+        .{ .name = "cache-control", .value = "no-store" },
+    } });
+}
+
+// a dir's subdirs, one name a line (the board reads agent/crew/ this way)
+fn list(io: Io, arena: std.mem.Allocator, dir: Io.Dir, path: []const u8, req: anytype) !void {
+    var sub = dir.openDir(io, path, .{ .iterate = true }) catch
+        return req.respond("not found", .{ .status = .not_found, .keep_alive = false });
+    defer sub.close(io);
+    var names: std.ArrayList(u8) = .empty;
+    var it = sub.iterate();
+    while (try it.next(io)) |e| if (e.kind == .directory) {
+        try names.appendSlice(arena, e.name);
+        try names.append(arena, '\n');
+    };
+    try req.respond(names.items, .{ .keep_alive = false, .extra_headers = &.{
+        .{ .name = "content-type", .value = "text/plain; charset=utf-8" },
         .{ .name = "cache-control", .value = "no-store" },
     } });
 }

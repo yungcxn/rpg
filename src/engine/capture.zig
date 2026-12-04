@@ -158,21 +158,21 @@ pub fn decode(gpa: std.mem.Allocator, bytes: []const u8) !Capture {
 // and how many items differ, with the first differing item and its fields
 pub fn diff(a: *const Capture, b: *const Capture, w: *std.Io.Writer) !void {
     inline for (comptime std.meta.fieldNames(Head)) |name| {
-        if (!bitEql(@field(a.head, name), @field(b.head, name))) try w.print(" {s}", .{name});
+        if (!bit_eql(@field(a.head, name), @field(b.head, name))) try w.print(" {s}", .{name});
     }
-    try listDiff("sprites", a.sprites, b.sprites, w);
-    try listDiff("lights", a.lights, b.lights, w);
+    try list_diff("sprites", a.sprites, b.sprites, w);
+    try list_diff("lights", a.lights, b.lights, w);
 }
 
-fn bitEql(x: anytype, y: @TypeOf(x)) bool {
+fn bit_eql(x: anytype, y: @TypeOf(x)) bool {
     return std.mem.eql(u8, std.mem.asBytes(&x), std.mem.asBytes(&y));
 }
 
-fn listDiff(comptime list: []const u8, a: anytype, b: @TypeOf(a), w: *std.Io.Writer) !void {
+fn list_diff(comptime list: []const u8, a: anytype, b: @TypeOf(a), w: *std.Io.Writer) !void {
     var count: usize = 0;
     var first: ?usize = null;
     for (a[0..@min(a.len, b.len)], b[0..@min(a.len, b.len)], 0..) |x, y, i| {
-        if (bitEql(x, y)) continue;
+        if (bit_eql(x, y)) continue;
         count += 1;
         if (first == null) first = i;
     }
@@ -182,7 +182,7 @@ fn listDiff(comptime list: []const u8, a: anytype, b: @TypeOf(a), w: *std.Io.Wri
         try w.print(", first #{d}:", .{i});
         const T = @TypeOf(a[0]);
         inline for (comptime std.meta.fieldNames(T)) |name| {
-            if (!bitEql(@field(a[i], name), @field(b[i], name))) try w.print(" {s}", .{name});
+            if (!bit_eql(@field(a[i], name), @field(b[i], name))) try w.print(" {s}", .{name});
         }
     }
     try w.writeAll(")");
