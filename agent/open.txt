@@ -1,259 +1,85 @@
-open: the agent's backlog, top first; the agent works it top down (playbooks/next.txt).
-One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. Debt: debt.txt.
+open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
-in flight (sub sessions by the crew tool, the main session orchestrates: code-dev skill,
-playbooks/next.txt crew; writing jobs in worktrees per playbooks/lanes.txt)
-- next, top first (2026-12-04 after the merges):
-  1. style pass round 2 (the user's picks 2026-12-04, kb/design.txt code): lanes as chains
-     of short crew jobs (briefs agent/crew/style-<lane>-<n>, rules crew/_shared/lane.txt),
-     worktrees ~/Documents/rpg-lanes/<lane>: style-tools (tools ORDER 1-10) and
-     style-player (player ORDER 1-9) first, then scene, robots and world, game (shared call
-     sites: after those merge); briefs 1 written, start after the user's save point
-  2. the mix pass (the user: ambience louder against the foreground; the wolf's heavier
-     paws and the roar now in): measure the buses, a listen page before | after
-  3. reference sounds tooling (below), then mother sheets
-  4. the queue: death screen still air, wolf-change, hands; forms and combat wait on
-     ask.txt
-- reference sounds (the user 2026-12-04): real recordings and game sounds of the games we
-  draw from, ready in the tooling (download or api), gitignored like agent/reference
-  sprites; reproducible on a fresh clone: a committed fetch script plus a manifest (url,
-  license, sha256), never the files. Propose sources with size and license first (the
-  rule); same rule for every gitignored tool input (check agent/reference/fetch.py does
-  it).
-- noticed by the style pass 2026-12-04: src/engine/util/hack.zig unused now (has_func had
-  one caller, gone): delete on the user's yes; R.Frame_pixels (main.zig:62, 91, 108, 161)
-  wants FramePixels; finding 18's &base into Queue, SwapChain, Resources init not done;
-  Audio.zig chunk_frames beside Mixer.block_frames (finding 7) and its short run locals;
-  particles.zig Spec carries niche comptime fields (no runtime cost); crew eng-3 wrote
-  scratch to /tmp (deleted; crew's frame now forbids it).
-- set point: code style pass (the user 2026-12-04, early so no debt piles up; code-dev skill
-  Design and Style, agent/README.txt zig rules): audit the code base for names and spacing,
-  file structs, huge files split into x.zig plus x/ (Game 2588 lines, px 2575, scene 2461,
-  robots 1490, world 1466, ambience 1282, Player 1179, art 1084, sounds 1021), structs with
-  niche fields riding on every entry (robots.zig Robots: per kind fields such as count,
-  lost, beam, goal, step, spent, cone, scatter for the tripod, banger, collie), helper
-  swarms around one responsibility. Iterative, parallel in crew sub sessions (a brief and a
-  file each, no shared context, never full agents): one file or area per job, each proposes
-  its split and renames as a patch plus a note; the main session reviews, the user decides
-  big splits (an architecture call), the gate stays green after each; first after the
-  merges of wolf-sound and tripod
-- enemy sounds "too goofy in general" (the user 2026-12-04, taste.txt): stop tuning enemy
-  sounds one by one; the cause seen: alerts are pulse wave pitch sweeps and two tone beeps
-  (robot_whine 300 to 1500 hz, tripod_spot 520 to 1900, robot_beep 1400 then 2100); the
-  crab's metal clinks the liked base. Next: direction q (ask.txt), one enemy redone as the
-  calibration page, the user's verdict, then every kind (robot, grazer, collie, banger,
-  crab, tripod) and a rule in kb/sfx-design.txt
-- mother 1 and 2 as graphics inspiration (the user 2026-12-04, kb/inspiration.txt): add
-  their sheets to agent/reference (by hand: the site refuses scripts), read them in the
-  next art plan
-- generic game features (the user 2026-12-04: "many generic game features are missing"):
-  step 1 done (critic, code scan, kb/features.txt: 17 present, 18 partial, 26 missing,
-  evidence spot checked). Step 2 now, the user's picks (kb/design.txt 2026-12-04): no
-  saving for now; a death screen, original: concepts proposed, the user picks, then a
-  restart; left hand (weapon, special items) and right hand (consumables, stacks, not on
-  the sprite); heart and stamina pieces plus a skill tree spent with found enhancers
-  (branches). Picked 2026-12-04 (kb/design.txt): death screen still air; hands and tree
-  per kb/hands-tree.txt with all agent picks. Lanes: death, hands, tree; then from the
-  top 10: title and main menu, settings file and menu (volume per bus, shake, flash, text
-  speed), fullscreen, key rebinding, pause menu with quit confirm and focus pause, use
-  prompts, map screen, soft lock on; the rest of the q in ask.txt
-- morph effects and sounds (the user 2026-12-04): much better morph effects and morphed
-  sound effects, every small detail (love in the detail): a pass per form (wolf now,
-  cyborg, vampire, leopard as they land): the change itself (particles, light, body, the
-  hud), and every move's sound morphed per form (steps, roll, swings, hits, breath, voice)
-  audit done (kb/morph-detail.txt): wolf steps are the human's on 2 of 4 frames
-  (Game.zig:460), the change is one sound and one tuft on tick 1, a forced change back
-  reads as a chosen one, claws share one swish, the saber light glows on the wolf
-  (scene.zig:1594), the lantern light lags the change. Picked: kit A as form data, the
-  wolf details (kb/design.txt 2026-12-04). Next: lanes wolf-sound, wolf-change, wolf-art,
-  merged in that order
-- noticed (the rule 2026-12-04: anything off seen at work lands here), from today's lanes:
-  the gate prints only a failure's tail, it hid 25 of 26 changed golden images (flora2):
-  list every red name; review pages stack the panes under ~1500 px window width (house3):
-  keep LEFT | RIGHT side by side, scale down instead; px grade has no house stamps, houses
-  are judged only (house3); shot scripts let crabs hit the player mid shot (flora2): a ctl
-  hold for creatures in shots; review pages for world art lack a night and a motion step
-  (ground2); most death screens need a fall pose per form (kb/death-screen.txt); fixed
-  key bindings leave azerty without wasd (kb/features.txt, input.zig:24)
-- noticed at the merge 2026-12-04: the wide sand road at night reads a loud brick red, the
-  brightest mass on screen (shots ~/Documents/rpg-crew/merge-0412); the sunflowers' night
-  glow looks weaker in golden night_lantern after the merge than before: find why
-- noticed by lane wolf-sound 2026-12-04: a light attack held into the charge has its
-  blade out for one tick and can hit (Player.zig:272); step dust from foot a always kicks
-  at x-2 whatever the facing (Game.zig:475); README's 36 s sfx comptime note is stale (the
-  render takes 38 ms now); game processes started by ctl under flock inherit the lock's
-  fd and held /tmp/rpg-heavy.lock ~7 min after their runs (close the fd before exec in
-  ctl.zig, or flock -o); claws on robots still play the sword's guard clink
-- noticed 2026-12-04 c: the post hook names a compound Bash call by its first word (debt
-  "slow zig fmt 33.7s" was zig fmt; zig test hook.zig; log 2026-12-04-14, line removed):
-  time only single commands, or name the slowest part
-- noticed 2026-12-04 c: nine old review servers still listen (127.0.0.1:47321-47329, past
-  sessions' pages): stop the ones whose answers are in (playbooks/review.txt step 3);
-  the crab's alert, jab and windup still play the grazer's robot_* (fine in direction a,
-  but not its own); the grazer and the crab play full at any distance (Game.machines
-  shortcut, a q once the user wants one fall for every kind)
-- noticed 2026-12-04 b: i offered music against kb/design.txt's hard rule (not checked
-  first): the q playbook (playbooks/next.txt) should grep kb/design.txt before options
-- noticed 2026-12-04 b: the tripod woken at night clip peaks at 0 dbfs in today's tree too
-  (tests/listen/tripod_wake.txt in the tripod worktree, its burst and the hurt together):
-  check the burst's headroom
-- noticed by lane tripod 2026-12-04: hit sparks land ~11 px above the ground on the
-  tripod (Game.zig uses robot_feet_dy for every kind); the explorer never tests the banger
-  at night; zig build test -Dbless rewrites the sound line of 8 passing goldens (0.1-0.7
-  db drift: bless only the failing ones, a bless filter); linecap flags the # header lines
-  of agent/art sheet.txt files when they are passed by name
-- px free knows no reserved blank frames (claws recover, pounce wind up, plateau stamp
-  rects): four lanes hit them, the art test caught each; teach px free the reserved
-  rects (art.zig strips and stamps) so bands are right before a lane starts
+in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
+- next, top first:
+  1. style pass round 2 (kb/design.txt code, kb/style-audit.txt): lanes as chains of crew
+     jobs (agent/crew/style-<lane>-<n>, rules crew/_shared/lane.txt), worktrees
+     ~/Documents/rpg-lanes/<lane>. style-tools (ORDER 1-10) and style-player (1-9) first,
+     then scene, robots and world, game. Jobs 1 done and verified; jobs 2 running. At the
+     player merge: main's paw and roar fixes in sounds.zig conflict (comments cut there).
+     Each merged section leaves kb/style-audit.txt (107 KB, read by every lane job)
+  2. mix pass: ambience louder against the foreground (the user); measure the buses, a
+     listen page before | after
+  3. reference sounds: real recordings and game sounds as tool input, gitignored, a
+     committed fetch script plus manifest (url, license, sha256); propose sources with
+     size and license first; the roar lesson (kb/sfx-design.txt) wants a real reference
+  4. mother 1 and 2 sheets into agent/reference (by hand: the site refuses scripts)
+  5. the queue: death screen still air, wolf-change, wolf-art, hands and tree
+     (kb/hands-tree.txt); forms and combat wait on ask.txt
+- generic features after the queue (kb/features.txt): title and main menu, settings (volume
+  per bus, shake, flash, text speed), fullscreen, key rebinding, pause with quit confirm and
+  focus pause, use prompts, map screen, soft lock on
+- cleanup: /tmp/rpg-cleanup.sh waits on the user to run it (~9 GB); q in ask.txt
 
-milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user may reorder):
-- m5 ui finish: font b less squeezed (the user 2026-12-03 on review 2026-12-03-ui-build:
-  the new ui is nice, the font "not readable", too "eingequetscht"; animated bold needed,
-  cursive nice): the user picked C, taller letters (taste.txt 2026-12-03); lane font2
-  bakes it: five faces, widths, wrap vectors, goldens. Left after: no text turns a page
-  yet (tested only); small action icons in the controls menu skipped; counts single
-  digits (a stack holds 9); to build: wolf form hides the weapon sign (2026-12-04)
-- speech voices (the user 2026-12-03: "speak mumbling for npcs and the princess, in fitting
-  pitch and speed ... in sync with the speech scrolling. so speech text scroll is relative
-  to npcs"): lane voice, a voice and a text speed per speaker as data, blips in sync with
-  the letters, rests on the pauses; the user picked babble for people and the princess,
-  faster than the preview, the rest nice (taste.txt 2026-12-03): the lane finishes it
-- pad built (the user 2026-12-03: "ps4/5 controller support"; lane pad, log
-  2026-12-03-29, kb/design.txt pad, kb/pad.txt): waits on the user's real pad (ask.txt);
-  left: the share glyph (bag) reads weakly, stick y and hot plug untested on hardware,
-  pad glyphs only in the controls menu (no in world prompts yet)
-- m6 world immersion (the user 2026-12-03): "way more immersion on worldbuilding";
-  houses huge and composed of sprite parts, not one sprite; the main world as it is now
-  made way nicer; way more props; immersive flower fields, more plant and flower variety
-  in the user's style, wood and tree variety (the same style and other styles, more
-  alternatives); the grass less chunky, with variety, bigger and smaller fields, better
-  fades; roads much wider and varied (taste.txt 2026-12-03); no lore and no npcs for now.
-  Research and q round done (kb/world-plan.txt, kb/design.txt m6 world decisions); lanes
-  per part: ground, grass and roads; flora; house kit; props after. Houses (lane house,
-  merged): picked (kb/design.txt m6 houses): plain c farmhouse, plain b with the cliff
-  stones, a after a thatch rework. Lane house 2 (agent/log/lane-house.txt): b and c in
-  game as stamps (px rasterize relief: elevation and normals from the render; art.houses,
-  world Builder.house, a test), b at the cottage's site (plateau_4 moved east), c at the
-  east edge; merged; the user: all houses nice and can be used (taste.txt). Next (lane
-  house3): the night windows (b and c go black, today's cottage glowed: a warm Light per
-  window, keeps today's feature), a in game with the dark straw (the judge's pick of the
-  two; its chimney 91 px: lower it under max_lift 80), the barn.
-  Taste rule: agent props drawn on grids read amateur (taste.txt 2026-11-28); 3d renders
-  of the user's design pass.
-  Flora (lane flora, agent/log/lane-flora.txt): the user's tree recombined and ramp
-  swapped, flower fields, wheat, reeds and foxgloves you wade through: merged; the user:
-  the new flowers and fields are nice. Next (lane flora2): big flower species at the
-  sunflower's size and stylization (the user: "in my style" means sized like the
-  sunflowers, many other flowers like them); then new 3d tree species
-  beside them (pine, birch, willow at the pond; kb/world-plan.txt 3e), undergrowth (the
-  user's brambles 3,11..14 unused, logs, stumps), the south forest band mixed with the
-  variants; left: robots and crabs walk tall plants with their legs showing, no rustle
-  sound in them yet (sound lane)
-- m3 creatures (art overhaul top priority, the user 2026-11-30; kb/creatures.txt):
-  creatures as data, A (kb/design.txt 2026-12-03): grazer row (log 2026-12-03-15),
-  explorer refill model (log 2026-12-03-16), the crab row merged (lane crab, log
-  2026-12-03-30; the user: "crab got really nice!"); its sounds built (lane crabsound:
-  skitter, two clacks, shell clink, spin whirr, hubcap ring; review 2026-12-03-crabsound
-  waits on the user, ask.txt), robot_feet_dy.
-  wish (the user 2026-12-04): a sight stalker, like a botw guardian in its attack only: a
-  laser locks on, bursts after a few seconds, a broken line of sight restarts the count;
-  it moves cleverly to win sight. Own look (no guardian copy). New systems: tile line of
-  sight, a path or flow field toward cells with sight (reusable: lamp heron, burning
-  glass). Decided (kb/design.txt 2026-12-04): a survey tripod, roll only (no reflect),
-  first in line after the running lanes; concept done (kb/enemy-concepts.txt 895-1183:
-  48x48, count 150 ticks in 3 phases, 12 tick roll window, amanatides woo sight, a 17x17
-  bounded search every 12 ticks; numbers proposals); q answered (kb/design.txt); then 3d
-  look (agent/blender/tripod.py), lane (px free for ~33 3x3 cells + beam tiles first)
-  Next enemies decided (kb/design.txt m3 / m6 enemies, specs in kb/enemy-concepts.txt):
-  collie (leads the herd), banger, kite and reel, pigeonhole, murmuration, lamp heron,
-  burning glass, the mower reworked, the pike. Looks: collie B and banger B picked (the
-  user 2026-12-03, taste.txt; blender collie.py, banger.py merged); the collie row and the
-  herd step built (lane collie, kb/creatures.txt; the user: nice; next its sounds: the two
-  note whistle, the nip whine; left: night bedding, the drive's curve); the banger row
-  built (lane banger, kb/creatures.txt; the user: yes; robots.max 16; next its own sounds
-  (debt.txt) and its cone in the debug view); kite B and
-  pigeonhole B picked (lane creatures-b, the user: all b). The user: "we can even get more
-  creative here with more mobs": round 2 decided:
-  buzzard, baler, condenser, shrike, stag join; buzzard and stag looks first (kb/design.txt
-  2026-12-04, specs kb/enemy-concepts.txt)
-- combat overhaul (the user 2026-12-04: "a generic combat with more weapon and combo
-  variance and trees and movements"; kb/design.txt combat, kb/hands-tree.txt): one concept
-  round (research soulslikes and zeldalikes, a critic, q's in ask.txt), then a lane per part.
-  Parts: weapons, more per class and new classes, each its own comptime move table and
-  frames (sword: rusty, longsword, rapier; great: greataxe, hammer; new: spear with reach and
-  sweeps, twin daggers in quick chains, a whip or chain; ranged as a special item);
-  combos that branch (a delayed press, a heavy ender, directional and running enders, roll
-  and backstep attacks, finishers with their own hit stop, sound and roar), a weapon art
-  per class; the skill tree's combat branches paid with found enhancers, every node a new
-  move or a changed rule, never a bare percent (hands-tree.txt); movement: a backstep when
-  standing, a sidestep, roll weight by load, a sprint slide, a plunge off ledges, a guard
-  walk, strafing on the lock on, knockback and launches, cancels into a roll; every form on
-  the same rules with its own table. Love in the detail: every move its frames, smear,
-  particles, sounds and hit feel
-- m1 combat polish (rules built, the user: souls-right, keep; kb/design.txt combat
-  2026-11-29): own frames merged (lane player-art): heavy2 a wide flat sweep (sword,
-  greatsword), the saber's stab a fencer's lunge (light4, heavy2), the run strip (6 frames
-  at 5 ticks per facing); the user: the right side is really good (taste.txt). Left: the
-  werewolf's howl and pounce keep the 3d face, its up attack's body still swings to one side
-- m2 forms (the user 2026-12-03, kb/morphs.txt): cyborg round 3 merged (lane cyborg3, log
-  2026-12-03-27: round 1's A, a red glass lens, the arm's ramps swapped whole by raster.zig
-  recolors: violet, venom, dawn); the user picked dawn, the lens to the other eye, the
-  other side a tiny bit of machine (taste.txt 2026-12-03): lane cyborg-dawn built it
-  (kb/morphs.txt dawn: the lens on the left eye, touches a b c, a the default; the judge:
-  a and b over today); the user: a, "all look really extremely nice" (merged); then into
-  the sheet (no cyborg cells yet, 8 frames of 32x48 so far) and the move set (no walk
-  yet); vampire: A small, the player's hair, the collar's inside red (picked, lane
-  vampire, taste.txt 2026-12-03); each
-  its own form, morph animation and move set on m1's combat
-  the user 2026-12-04: "the other two morphs also need movement and attack specialties"
-  (like the wolf has run and pounce): vampire and cyborg each a movement and an attack
-  of their own beyond the drafts (vampire mist step, drain grab in kb/morphs.txt; the
-  cyborg's beam saber and short ranged weapons, kb/design.txt m1 rules); next: one
-  concept round (research, critic) for cyborg, vampire and leopard with options per
-  form as q in ask.txt, then build on m1 (sheet cells, moves) as a lane per form
-  wish (the user 2026-12-04): a leopard morph, a hybrid like rob lucci's (one piece)
-  hybrid form, as inspiration only: own look, none of his traits (top hat, pigeon, suit,
-  his technique names). Decided (kb/design.txt 2026-12-04): an upright striker, its roll
-  on all fours for 1-2 bounds; specialties from the concept round below; after the cyborg
-  and the vampire: then a look lane (blender, kb/morphs.txt) and its move set
-- m4 ambience realism (the user 2026-12-03, kb/ambience-plan.txt; steps 1, 3, 4, 4b built,
-  the user: new sounds are better): step 2 (one wind for shaders, particles and beds,
-  gust events) and the leaf rustle merged (lane wind, log 2026-12-03-26; the user: wind new
-  is nice); then step 5 (cicadas, frogs, woodpecker as live calls
-  so distance dulls them); the scene's screen-space windy leaves (scene.zig) ignore the
-  gusts: tie them to the wind or replace them with air leaves; particle sounds
+noticed (fix or decide; one line each)
+- gate prints only a failure's tail: it hid 25 of 26 changed golden images; list every red
+- review pages stack panes under ~1500 px width: keep LEFT | RIGHT, scale down
+- px grade has no house stamps (houses judged only); world art pages lack night and motion
+- shot scripts let crabs hit the player mid shot: a ctl hold for creatures
+- fixed key bindings leave azerty without wasd (input.zig:24)
+- the wide sand road at night reads loud brick red; sunflowers' night glow weaker after the
+  flora2 merge (golden night_lantern)
+- a light attack held into the charge has its blade out one tick (Player.zig:272); step
+  dust from foot a always at x-2 (Game.zig:475); claws on robots play the sword's guard
+  clink; hit sparks ~11 px high on the tripod (robot_feet_dy for every kind)
+- ctl's game processes inherit the flock fd and hold /tmp/rpg-heavy.lock (close it before
+  exec or flock -o)
+- the tripod wake clip peaks at 0 dbfs (burst and hurt together): headroom
+- the explorer never tests the banger at night; zig build test -Dbless rewrites 8 passing
+  goldens' sound lines (a bless filter); linecap flags # lines of agent/art sheet.txt
+- px free knows no reserved blank frames (claws recover, pounce wind up, stamp rects)
+- the post hook names a compound Bash call by its first word: time single commands only
+- crew jobs wrote /tmp scratch and answered in markdown against their frame
+- the crab's alert, jab and windup play the grazer's robot_*; grazer and crab sounds play
+  full at any distance (one fall for every kind: a q)
+- engine leftovers: R.Frame_pixels (main.zig) wants FramePixels; &base into Queue,
+  SwapChain, Resources init; Audio chunk_frames beside Mixer.block_frames
+- the q playbook should grep kb/design.txt hard rules before offering options
 
-the rest:
-- art judge (kb/art-grading.txt): every new picture verdict becomes a held case in
-  agent/crew/calibrate/cases.txt; rescore once 10 new cases exist; the user decides how hard
-  it gates (ask.txt q art method)
-- player 3d weak spots (agent, 2026-11-30): murky front body (sleeves over the torso); the
-  thrusts still have a weak wind back (right frame 0 near idle), a small down travel, the
-  up facing hides the hand, swing_down's contact frame jumps from the slash
-  (kb/3d-pixel.txt, 2026-12-02); lane player-art may take them if they share its frames
-- old drawn player frames (rows 35-40, 63 x 0-39): 3d is the base (kb/design.txt
-  2026-12-03); clear them except row 39 (the roll) once nothing reads them (art.zig grep)
-- player and wolf fixes wait on the user's look: ~/Documents/rpg-review/2026-12-02-fixes;
-  the wolf pounce up crouch and landing grade 86 from the fresh export (lumpy outline):
-  retune the pose if the user minds
-- reference sheets (the user 2026-12-03: "use the reference spreadsheets from the games
-  for really nice sprites"): agent/reference/<game> (gitignored, study only, never copied):
-  chrono-trigger 84, mega-man-x 1-3 47 (colors), zelda-link-to-the-past 7, final-fantasy-6
-  5, secret-of-mana 1. Every new sprite or animation starts there. Missing:
-  seiken-densetsu-3, zelda-minish-cap, zelda-links-awakening-dx (the spriters resource
-  refuses scripts: the user saves them by hand or skips)
-- sprites cut by their cell (the user 2026-12-02): tests/grades.zig clip ratchet,
-  tests/golden/clipped.txt at 0; every new sprite stays in the ratchet
-- 16 colors final (the user 2026-12-03, kb/design.txt): finish the art in the user's 16
-- particles (log 2026-12-02-37): ambient redo (log 2026-12-02-38) waits on the review
-  ~/Documents/rpg-review/2026-12-02-ambient; embers stay small on the lantern's halo
-- constraints audit (kb/perf.txt 2026-12-03): next material 8 bit; sfx adpcm and an integer
-  mixer wait on the user's ear; gains need a measure load: ask before any stress run
-- bed balance (kb/testing.txt, log 2026-12-02-24): night rain 6 lu over every other place;
-  clear places spread 4.5 lu: retune only against the user's taste
-- lean: no current target; model save files, quests, crafting counts in lean when they land
-- local ai: all removed (the user 2026-12-03); outputs stay in ~/Documents/ai/results
-- lanes cleanup: 2 old worktrees kept (bases c7586f8, 1ee80cc; patches of the 12 removed in
-  ~/Documents/rpg-lane-archive): remove once the user says so
-- later: sprites on plateaus need a height once plateaus are walkable; indoor room echo
-  once interiors exist; a ruins area; a zig spir-v store checker if mistyped stores return
+milestones (the user may reorder)
+- m5 ui: no text turns a page yet; controls menu action icons; stacks hold 9; the wolf form
+  hides the weapon sign
+- pad: waits on the user's real pad (ask.txt); share glyph weak; pad glyphs only in the
+  controls menu
+- m6 world (kb/world-plan.txt, kb/design.txt m6): next 3d tree species (pine, birch,
+  willow at the pond), undergrowth (the user's brambles 3,11..14, logs, stumps), the south
+  forest band; house3 follow ups in ask.txt; props after; robots walk tall plants with legs
+  showing and no rustle. Taste: grid drawn props read amateur, 3d renders pass
+- m3 creatures (kb/creatures.txt, kb/enemy-concepts.txt): next kite and pigeonhole (B
+  picked), then buzzard and stag looks, baler, condenser, shrike, lamp heron, burning
+  glass, murmuration, the mower reworked, the pike; collie night bedding and the drive's
+  curve; the banger's cone in the debug view
+- combat overhaul (kb/combat-plan.txt, q in ask.txt): weapons and classes, branching
+  combos, weapon arts, tree branches, movement (backstep, sidestep, slide, plunge), every
+  form on the same table, each move its own frames, smear, particles, sounds
+- m1 left: the wolf's howl and pounce keep the 3d face; its up attack swings to one side
+- m2 forms (kb/morphs.txt, kb/forms-plan.txt, q in ask.txt): cyborg a into the sheet (no
+  cells yet) and its move set; vampire A; leopard after them (an upright striker, look
+  lane then moves); each form a movement and an attack of its own
+- m4 ambience (kb/ambience-plan.txt): step 5 (cicadas, frogs, woodpecker as live calls);
+  scene's screen space leaves ignore the gusts; particle sounds
+
+the rest
+- art judge (kb/art-grading.txt): each picture verdict a held case; rescore at 10 new
+- player 3d weak spots (kb/3d-pixel.txt): murky front body, weak thrust wind back, up
+  facing hides the hand, swing_down's contact frame jumps
+- old drawn player rows 35-40 (63 x 0-39): clear them except row 39 once nothing reads them
+- the wolf pounce up crouch and landing grade 86 (lumpy outline): retune if the user minds
+- reference sheets agent/reference/<game>: every new sprite starts there; missing seiken 3,
+  minish cap, links awakening dx (by hand)
+- sprite clip ratchet tests/golden/clipped.txt stays 0; art in the user's 16 colors
+- perf (kb/perf.txt): next material 8 bit; sfx adpcm and an integer mixer wait on the
+  user's ear; ask before any stress run
+- bed balance (kb/testing.txt): night rain 6 lu over the rest; retune only on the user's
+  taste
+- later: plateau sprite heights, indoor echo, a ruins area, a spir-v store checker

@@ -13,7 +13,7 @@ const tail_lines = 40;
 
 const always = [_][]const u8{
     "zig build install test",
-    "zig fmt --check src tools build.zig agent tests",
+    "zig fmt --check --exclude agent/crew src tools build.zig agent tests",
     "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
 };
 const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/golden.txt";

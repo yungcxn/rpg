@@ -280,3 +280,28 @@ test "the collie's and the banger's sounds sit where they should beside the robo
         .{ .s = .banger_ring, .like = .nova, .over = -1 },
     });
 }
+
+// a throat (roar, growl) under this; the roar read as a brush at 0.73 (the user 2026-12-04)
+const voice_brightness = 0.05;
+
+// how bright a sound is: the energy of its sample to sample steps over its energy (a low
+// tone near 0, white noise near 2): hiss under a voice shows here, not in its loudness
+fn brightness(s: Sfx) f32 {
+    const x = samples.get(s);
+    var steps: f64 = 0;
+    var energy: f64 = 0;
+    for (x[1..], x[0 .. x.len - 1]) |a, b| {
+        const d: f64 = @as(f64, @floatFromInt(a)) - @as(f64, @floatFromInt(b));
+        steps += d * d;
+        energy += @as(f64, @floatFromInt(a)) * @as(f64, @floatFromInt(a));
+    }
+    return @floatCast(steps / energy);
+}
+
+test "a voice carries no hiss: the roar and the growl stay dark" {
+    for ([_]Sfx{ .wolf_roar, .wolf_growl }) |s| {
+        if (brightness(s) < voice_brightness) continue;
+        std.debug.print("{t}: brightness {d:.3}\n", .{ s, brightness(s) });
+        return error.TestUnexpectedResult;
+    }
+}

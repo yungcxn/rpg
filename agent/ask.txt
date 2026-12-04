@@ -2,37 +2,11 @@ ask: what waits on the user, asked in one batch at session start (playbooks/next
 taste = the user looks or plays and judges; q = a decision. The verdict goes to taste.txt
 (taste) or kb/design.txt (q), then the line goes.
 
-- taste the wolf sounds (lane wolf-sound): ~/Documents/rpg-review/2026-12-04-wolf-sound, 19
-  steps, left today, right the wolf's kit (steps per ground, run and pant, dash, claws,
-  pounce, charge, hits on rock / dummy / bush, hurt, tired, idle breath, howl with echo
-  and a far fox, the forced change back torn). Per step: left or right.
-- taste the collie in game (lane collie): ~/Documents/rpg-review/2026-12-03-collie, steps 1-7
-  its moves at 1x per facing (trot, whistle, nip, drive, hit, dazed, death), 8 the herd at
-  the west wrecks (left today, right led by the collie; a debug view tab). Do the moves
-  keep look B and read at 1x; does the herd fight read (one at a time, the blink)? Also
-  play: zig build run, walk west to the car.
 - taste the pad (lane pad, kb/design.txt pad has the layout and why): plug in the ps4/5
   pad, zig build run; walk, tap circle (roll on release), hold it (run after 1/3 s), R1
   R2 L1 L2, triangle (wolf), options (the menu shows the pad's buttons), share (bag),
   pull the pad out and back in. Do rolls get eaten or the run start late? Does straight
   up on the stick walk up?
-- taste the grazer robot rendered fresh (log 2026-12-02-40): every shot from the model,
-  48x16, whole outlines (the cut 16 px cells lost them), in the 16 colors (the page shows
-  the dropped 32). see: zig build run, the wrecks; ~/Documents/rpg-review/2026-12-02-chars
-- taste wolf idle (2026-12-02): 60 ticks a pose (was 40), in game already.
-  see: ~/Documents/rpg-review/2026-12-02-roll, question 2
-- taste down / up attacks (2026-12-02): swing, backhand and thrust facing down and up got
-  their own keys, the hand travels a big arc now (the right facing is unchanged). Two
-  critics: swing up and both backhands better; swing down and thrusts split. Better than
-  before? see: zig build run, face down / up, attack; films in tests/golden/img/arc_*
-- taste grazer robot (2026-11-30): shell, moss, legs, lamp eye moods. see: zig build run,
-  the wrecks in the west
-- taste combat feel, weapons (rusty, great, saber: v or n), juice, the four attack arcs
-  (swing, backhand, chop, thrust), plateau shadows. see: zig build run
-- taste sound after the click fixes (2026-12-02): noise sounds got a new seed, grass steps
-  -2.4 db, sand -1.5, tired -1.4, others -0.5 (step vol up?); note changes are legato
-  (respawn, bag, pickup); ends fade 3 ms (throw, tee, buzz). see: zig build run, walk
-  grass and sand
 - q the sign texts are agent placeholders: the user writes the real ones
 - q generic features, the rest (kb/features.txt, critic 2026-12-04; agent pick in brackets):
   lock on: a hard lock key, or attacks turn to the nearest enemy [the soft assist first];
@@ -65,3 +39,6 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   only, later [yes]; tree: class twigs on the blade branch, 14 nodes [yes]; roll weight
   by class [yes]; cancels: hit confirm plus today's late cancel [yes]; forms on the same
   table fields [yes]; art budget about 12 moves a class, 5 new body motions at most [yes]
+- q cleanup: the old worktree .claude/worktrees/agent-a57e2077affa74c32 (1.4 GB) has 56
+  uncommitted files and no archived patch: archive its diff to ~/Documents/rpg-lane-archive
+  and remove it, or keep it [archive and remove]

@@ -1,0 +1,10 @@
+done: the user still heard a brush in the roar: synth.zig's chest kept the breath mix
+  (white noise at the sample rate) unfiltered beside the mouth; it keeps the throat only
+  now. The roar's brightness 0.73 to 0.02 (the growl 0.0006, a gas hiss 0.79); its vols
+  x1.2 for the pin; sfx.zig brightness() and a test (roar, growl under 0.05). Wolf page
+  reshot. Lesson in kb/sfx-design.txt; the skill: a big backlash or a repeated complaint
+  stops tuning, trace the cause and the method's blind spot first. Lanes: jobs 1 verified
+  green (player lane log line wrapped), jobs 2 started with snake_case for new names and
+  scratch in the worktree. Cleanup script reviewed (zig cache line dropped), /tmp.
+why: six roar rounds tuned pitch and formants by guess; no check measured hiss, so the
+  bug stayed invisible to every meter used.

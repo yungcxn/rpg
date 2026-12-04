@@ -105,7 +105,7 @@ pub const Sfx = enum {
     crab_whirr,
     crab_clink,
     crab_ring,
-    // the werewolf's own (kit.zig): paws by ground (a front and a rear paw), claws scrabbling
+    // the werewolf's own (kit.zig): paws by ground, claws scrabbling
     // off in a dash, a roar on the maul and the charged leap, a growl (the charge, the
     // crouch, idling),
     // claws on stone, straw and leaves ripping, a yelp when hit and a whine on the last
@@ -1210,8 +1210,8 @@ const crab_ring: []const Seg = &(cap_pop ++ [_]Seg{
 // paw: a heavy beast's footfall (the user 2026-12-04: "way harder and harsher as he weighs a
 // lot"): a hard crack of the claws hitting first, a deep rough pad thump (a second voice
 // detuned: grit in the weight), then what the ground adds (grass brushing, claws clicking on
-// the path, grain hissing, claws on boards, a wet splat); the rear paw the same, quieter and
-// lower 12 ms after: four feet heard as a gait, not one foot
+// the path, grain hissing, claws on boards, a wet splat); one paw a footfall: a rear paw
+// 12 ms after read as an unclean double step (the user 2026-12-04)
 const pad: Seg = .{
     .wave = .triangle,
     .dur = 0.05,
@@ -1221,7 +1221,7 @@ const pad: Seg = .{
     .detune = 45,
     .attack = 0.002,
 };
-const heavy = 1.25;
+const heavy = 1.45;
 const crack: Seg = .{
     .wave = .noise,
     .dur = 0.008,
@@ -1230,23 +1230,9 @@ const crack: Seg = .{
     .soft = 0.7,
     .attack = 0.001,
 };
-const rear_gap = 0.012;
 fn paw(comptime thump: Seg, comptime over: []const Seg) []const Seg {
-    var rear: [over.len]Seg = undefined;
-    for (&rear, over) |*r, o| r.* = with(o, .{
-        .freq = o.freq * 0.9,
-        .vol = o.vol * 0.7,
-        .vol_end = o.vol_end * 0.7,
-    });
     const front = with(thump, .{ .vol = @min(thump.vol * heavy, 1) });
-    const back = with(thump, .{
-        .freq = thump.freq * 0.88,
-        .freq_end = (thump.freq_end orelse thump.freq) * 0.88,
-        .vol = @min(thump.vol * heavy * 0.65, 1),
-    });
-    const rear_crack = with(crack, .{ .freq = crack.freq * 0.85, .vol = crack.vol * 0.6 });
-    return &([_]Seg{ crack, front } ++ over[0..over.len].* ++
-        [_]Seg{ silent(rear_gap), rear_crack, back } ++ rear);
+    return &([_]Seg{ crack, front } ++ over[0..over.len].*);
 }
 fn silent(comptime dur: f32) Seg {
     return .{ .wave = .noise, .dur = dur, .freq = 1000, .vol = 0 };
@@ -1301,8 +1287,8 @@ const roar_burst: Seg = .{
     .dur = 0.07,
     .freq = 70,
     .freq_end = 95,
-    .vol = 0.08,
-    .vol_end = 0.34,
+    .vol = 0.1,
+    .vol_end = 0.41,
     .detune = -1200,
     .breath = 0.6,
     .formants = roar_mouth,
@@ -1316,8 +1302,8 @@ const roar_body: Seg = .{
     .dur = 0.32,
     .freq = 95,
     .freq_end = 74,
-    .vol = 0.34,
-    .vol_end = 0.28,
+    .vol = 0.41,
+    .vol_end = 0.34,
     .detune = -1200,
     .vibrato_hz = 13,
     .vibrato = 0.05,
@@ -1332,7 +1318,7 @@ const roar_close: Seg = .{
     .dur = 0.21,
     .freq = 74,
     .freq_end = 52,
-    .vol = 0.28,
+    .vol = 0.34,
     .vol_end = 0,
     .detune = -1200,
     .vibrato_hz = 9,

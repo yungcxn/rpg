@@ -63,3 +63,5 @@ h2 { margin: 6px 0 8px; font-size: 26px; font-weight: 650; letter-spacing: -.2px
 .typing { width: 400px; height: 92px; margin: 6px auto 0; padding: 10px 12px; text-align: left;
   white-space: pre-wrap; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg);
   border: 1px solid var(--line); border-radius: 8px; }
+.ctl.playing { box-shadow: inset 0 0 0 2px var(--accent); }
+.ctl.playing .tag b::after { content: ' ▶'; }

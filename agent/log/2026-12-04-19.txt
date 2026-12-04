@@ -1,0 +1,9 @@
+done: the 19 step wolf-sound page still played its 01:56 clips (before roar rounds 3-6):
+  reshot from today's code (the roar logged in claws at tick 22, charge at 101), texts
+  fixed (no bark, no crackle), lufs updated, a roar alone step (20 steps). ask.txt: the
+  collie taste answered (nice), five stale 2026-12-02 / 11-30 taste lines and the combat
+  feel line dropped; 60 stale review pages to the trash (gio trash), open.txt pointers
+  fixed; the start hook lists pages no ask line names; review.js: a click on a side plays
+  it, on the playing side stops, no play button (56 pages updated, then most trashed).
+why: a page must follow the code it shows; the roar rounds only made their own pages, so
+  the main page went stale while its ask line waited.

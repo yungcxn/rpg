@@ -1,7 +1,7 @@
 // hook: claude code hooks for this project (.claude/settings.json), run from the root.
-//   start: the status as short context (open.txt's in flight block without its noticed
-//          entries, ask and debt one line an entry, crew jobs running or lost, the last log
-//          lines; the files hold the rest); brings up the worklog board (agent/board,
+//   start: the status as short context (open.txt's in flight block, ask and debt one
+//          line an entry, crew jobs running or lost, the last log lines; the files hold
+//          the rest); brings up the worklog board (agent/board,
 //          review.zig serving agent/ on board_port) and the review pages (../rpg-review on
 //          47319), and opens the board once when it was down
 //   post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms;
@@ -19,6 +19,7 @@ const log = @import("log.zig");
 const nagged_path = ".zig-cache/agent-gate-nagged";
 const log_tail = 5;
 const board_port = 47320;
+const review_dir = "../rpg-review";
 const board_url = "http://127.0.0.1:47320/board/index.html";
 // the board's server compiles on a cold cache: wait this long for it before giving up
 const board_wait_ms = 20_000;
@@ -151,7 +152,7 @@ const Served = struct { dir: []const u8, port: []const u8 };
 const served = [_]Served{
     .{ .dir = "agent", .port = "47320" },
     // every review page, linked from the board's waits on you
-    .{ .dir = "../rpg-review", .port = "47319" },
+    .{ .dir = review_dir, .port = "47319" },
 };
 
 // the servers and the board's firefox tab outlive the hook: their own process group, no
@@ -187,7 +188,7 @@ fn board(io: Io) !void {
 
 fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
     if (root.readFileAlloc(io, open_path, gpa, .unlimited)) |text| {
-        try out.print("== {s} (in flight; noticed, milestones, the rest: in the file)\n", .{
+        try out.print("== {s} (in flight; the rest in the file)\n", .{
             open_path,
         });
         try in_flight(text, out);
@@ -201,6 +202,7 @@ fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
         };
     }
     try crew.check(io, gpa, crew.crew_dir, out);
+    try stale_pages(io, gpa, root, out);
     const index = root.readFileAlloc(io, log.index_path, gpa, .unlimited) catch return;
     const t = std.mem.trimEnd(u8, index, "\n");
     var seen: usize = 0;
@@ -214,41 +216,46 @@ fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
     });
 }
 
-// open.txt from its in flight block to the milestones, without the noticed entries
-fn in_flight(open: []const u8, out: *Io.Writer) !void {
-    var lines = std.mem.splitScalar(u8, open, '\n');
-    var on = false;
-    var noticed = false;
-    while (lines.next()) |line| {
-        if (std.mem.startsWith(u8, line, "in flight")) on = true;
-        if (std.mem.startsWith(u8, line, "milestones")) return;
-        if (!on) continue;
-        if (std.mem.startsWith(u8, line, "- ")) noticed = std.mem.startsWith(u8, line, "- noticed");
-        if (!noticed) try out.print("{s}\n", .{line});
+// review pages no ask.txt line names: answered or stale, they go (playbooks/review.txt)
+fn stale_pages(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
+    const ask = root.readFileAlloc(io, "agent/ask.txt", gpa, .unlimited) catch return;
+    var dir = root.openDir(io, review_dir, .{ .iterate = true }) catch return;
+    defer dir.close(io);
+    var it = dir.iterate();
+    while (try it.next(io)) |e| {
+        if (e.kind != .directory or e.name[0] == '.') continue;
+        if (std.mem.indexOf(u8, ask, e.name) != null) continue;
+        try out.print("stale review page (no ask line): {s}/{s}\n", .{ review_dir, e.name });
     }
 }
 
-test "the start shows the in flight block without noticed entries or milestones" {
+// open.txt's in flight block (to its blank line)
+fn in_flight(open: []const u8, out: *Io.Writer) !void {
+    var lines = std.mem.splitScalar(u8, open, '\n');
+    var on = false;
+    while (lines.next()) |line| {
+        if (std.mem.startsWith(u8, line, "in flight")) on = true;
+        if (!on) continue;
+        if (line.len == 0) return;
+        try out.print("{s}\n", .{line});
+    }
+}
+
+test "the start shows only the in flight block" {
     const open =
         \\open: header
         \\
         \\in flight (rules)
-        \\- merged a
+        \\- next a
         \\  more of a
-        \\- noticed b
-        \\  more of b
-        \\- next c
         \\
-        \\milestones, in order:
-        \\- m1
+        \\noticed
+        \\- b
     ;
     var buf: [256]u8 = undefined;
     var w: Io.Writer = .fixed(&buf);
     try in_flight(open, &w);
-    try std.testing.expectEqualStrings(
-        "in flight (rules)\n- merged a\n  more of a\n- next c\n\n",
-        w.buffered(),
-    );
+    try std.testing.expectEqualStrings("in flight (rules)\n- next a\n  more of a\n", w.buffered());
 }
 
 test "hook input parses the fields it needs, ignores the rest" {
