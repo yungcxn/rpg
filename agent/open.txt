@@ -7,14 +7,20 @@ then remove its worktree; the next step of its item starts at once.
 - merged today: ui-build, artsetup, wind, cyborg3, pad (log 2026-12-03-24..27, 29), debug,
   crab, creatures-a, font2, voice, player-art, creatures-b, house (log 30, 31),
   cyborg-dawn, crabsound, vampire round 3 (log 33); the crab sounds: the user picked
-  new on all four steps (taste.txt); more creative mobs drafted (q in ask.txt)
+  new on all four steps (taste.txt); mobs round 2 decided (kb/design.txt 2026-12-04)
 - lanes from a6ff87c: flora, house, collie, banger merged (log 35-37). Ground
   rejected (the user: "the other road review looks fucked"; not merged, worktree
   agent-a57e.. kept for parts): the judge picked it in both orders, calibration running
   (lane judge-cal, rule 8, kb/art-grading.txt v5). Lanes from dec7f4e working: flora2
   (big flowers at sunflower size), house3 (night windows, a in game, the barn), ground2
   (the user's path wider, their hatch in clusters; kb/design.txt m6 ground round 2).
-  The user 2026-12-03: finish what runs, start no new work. Waiting: the mobs q
+  The user 2026-12-03: finish what runs, start no new work.
+- session 2026-12-04 (HEAD d2b4716): /tmp scratch is gone (reboot); one background agent
+  per lane resumed from its lane log, each writes its lane log after every step (the
+  user: "keep worklog syncd always so session abrupt is not destructive"). A cut session:
+  read the three lane logs below, they hold the exact state; then resume the same way.
+  Running: flora2 (gate, judge, page shot), house3 (gate, barn, page, judge), ground2
+  (test bless, shots, page 2026-12-04-ground2, judge, gate); scratch in ~/Documents/rpg-crew.
 - resume here (session end 2026-12-03, HEAD 6c9f70a): three lanes from dec7f4e, each told
   to finish or halt with its exact state in its own agent/log/lane-<name>.txt:
   flora2 .claude/worktrees/agent-a0ba871a7115b59ef (big flowers at sunflower size),
@@ -35,8 +41,24 @@ then remove its worktree; the next step of its item starts at once.
   lamps, sign, vending, grazers; house3 moved b's tree, mushrooms, pots).
   Merged, kept as parts only: ground round 1 agent-a57e.. (rejected); merged and archived
   in ~/Documents/rpg-lane-archive: agent-a635.. collie, agent-aaa1.. banger, agent-acf9..
-  house2 (locked by the old session: git worktree remove --force --force after it ends);
+  house2 (worktrees removed 2026-12-04, patches checked complete);
   kept on the user's call: agent-a117.. ramps, agent-ab01.. palette
+- generic game features (the user 2026-12-04: "many generic game features are missing"):
+  step 1 done (critic, code scan, kb/features.txt: 17 present, 18 partial, 26 missing,
+  evidence spot checked). Step 2 now, the user's picks (kb/design.txt 2026-12-04): no
+  saving for now; a death screen, original: concepts proposed, the user picks, then a
+  restart; left hand (weapon, special items) and right hand (consumables, stacks, not on
+  the sprite); heart and stamina pieces plus a skill tree spent with found enhancers
+  (branches). Concept rounds running (2026-12-04): death screens kb/death-screen.txt,
+  hands and tree kb/hands-tree.txt; then q rounds. Lanes after, from the
+  top 10: title and main menu, settings file and menu (volume per bus, shake, flash, text
+  speed), fullscreen, key rebinding, pause menu with quit confirm and focus pause, use
+  prompts, map screen, soft lock on; the rest of the q in ask.txt
+- morph effects and sounds (the user 2026-12-04): much better morph effects and morphed
+  sound effects, every small detail (love in the detail): a pass per form (wolf now,
+  cyborg, vampire, leopard as they land): the change itself (particles, light, body, the
+  hud), and every move's sound morphed per form (steps, roll, swings, hits, breath, voice)
+  audit and plan running (2026-12-04, kb/morph-detail.txt), then a wolf pass lane
 - px free knows no reserved blank frames (claws recover, pounce wind up, plateau stamp
   rects): four lanes hit them, the art test caught each; teach px free the reserved
   rects (art.zig strips and stamps) so bands are right before a lane starts
@@ -47,7 +69,7 @@ milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user
   cursive nice): the user picked C, taller letters (taste.txt 2026-12-03); lane font2
   bakes it: five faces, widths, wrap vectors, goldens. Left after: no text turns a page
   yet (tested only); small action icons in the controls menu skipped; counts single
-  digits (a stack holds 9); q weapon sign in wolf form (ask.txt)
+  digits (a stack holds 9); to build: wolf form hides the weapon sign (2026-12-04)
 - speech voices (the user 2026-12-03: "speak mumbling for npcs and the princess, in fitting
   pitch and speed ... in sync with the speech scrolling. so speech text scroll is relative
   to npcs"): lane voice, a voice and a text speed per speaker as data, blips in sync with
@@ -90,6 +112,15 @@ milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user
   2026-12-03-30; the user: "crab got really nice!"); its sounds built (lane crabsound:
   skitter, two clacks, shell clink, spin whirr, hubcap ring; review 2026-12-03-crabsound
   waits on the user, ask.txt), robot_feet_dy.
+  wish (the user 2026-12-04): a sight stalker, like a botw guardian in its attack only: a
+  laser locks on, bursts after a few seconds, a broken line of sight restarts the count;
+  it moves cleverly to win sight. Own look (no guardian copy). New systems: tile line of
+  sight, a path or flow field toward cells with sight (reusable: lamp heron, burning
+  glass). Decided (kb/design.txt 2026-12-04): a survey tripod, roll only (no reflect),
+  first in line after the running lanes; concept done (kb/enemy-concepts.txt 895-1183:
+  48x48, count 150 ticks in 3 phases, 12 tick roll window, amanatides woo sight, a 17x17
+  bounded search every 12 ticks; numbers proposals); q answered (kb/design.txt); then 3d
+  look (agent/blender/tripod.py), lane (px free for ~33 3x3 cells + beam tiles first)
   Next enemies decided (kb/design.txt m3 / m6 enemies, specs in kb/enemy-concepts.txt):
   collie (leads the herd), banger, kite and reel, pigeonhole, murmuration, lamp heron,
   burning glass, the mower reworked, the pike. Looks: collie B and banger B picked (the
@@ -99,8 +130,9 @@ milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user
   built (lane banger, kb/creatures.txt; the user: yes; robots.max 16; next its own sounds
   (debt.txt) and its cone in the debug view); kite B and
   pigeonhole B picked (lane creatures-b, the user: all b). The user: "we can even get more
-  creative here with more mobs": round 2 in
-  kb/enemy-concepts.txt, q in ask.txt
+  creative here with more mobs": round 2 decided:
+  buzzard, baler, condenser, shrike, stag join; buzzard and stag looks first (kb/design.txt
+  2026-12-04, specs kb/enemy-concepts.txt)
 - m1 combat polish (rules built, the user: souls-right, keep; kb/design.txt combat
   2026-11-29): own frames merged (lane player-art): heavy2 a wide flat sweep (sword,
   greatsword), the saber's stab a fencer's lunge (light4, heavy2), the run strip (6 frames
@@ -116,6 +148,17 @@ milestones, in order (agent order 2026-12-03, sorted on the user's ask; the user
   yet); vampire: A small, the player's hair, the collar's inside red (picked, lane
   vampire, taste.txt 2026-12-03); each
   its own form, morph animation and move set on m1's combat
+  the user 2026-12-04: "the other two morphs also need movement and attack specialties"
+  (like the wolf has run and pounce): vampire and cyborg each a movement and an attack
+  of their own beyond the drafts (vampire mist step, drain grab in kb/morphs.txt; the
+  cyborg's beam saber and short ranged weapons, kb/design.txt m1 rules); next: one
+  concept round (research, critic) for cyborg, vampire and leopard with options per
+  form as q in ask.txt, then build on m1 (sheet cells, moves) as a lane per form
+  wish (the user 2026-12-04): a leopard morph, a hybrid like rob lucci's (one piece)
+  hybrid form, as inspiration only: own look, none of his traits (top hat, pigeon, suit,
+  his technique names). Decided (kb/design.txt 2026-12-04): an upright striker, its roll
+  on all fours for 1-2 bounds; specialties from the concept round below; after the cyborg
+  and the vampire: then a look lane (blender, kb/morphs.txt) and its move set
 - m4 ambience realism (the user 2026-12-03, kb/ambience-plan.txt; steps 1, 3, 4, 4b built,
   the user: new sounds are better): step 2 (one wind for shaders, particles and beds,
   gust events) and the leaf rustle merged (lane wind, log 2026-12-03-26; the user: wind new

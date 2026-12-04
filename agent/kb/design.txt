@@ -385,3 +385,44 @@ werewolf mode (the user, 2026-11-29):
   path pixels (their edge, a worn middle, a few width changes), the user's tall grass hatch
   kept, in clusters of varied size and density (less chunky); no asphalt, no new colors, no
   noise shader, no speckle. Why: round 1 replaced the user's pixels (judge rule 8 now).
+- decisions 2026-12-04 (the user picked the agent's recommendation on each):
+  art judge as advice (option a): its verdict shows in each review step, a tie means the
+  user decides; it gates nothing; rescore after 10 new verdicts. Why: it would have hidden
+  3 of the user's 5 past yeses as a hard gate.
+  mobs round 2 (kb/enemy-concepts.txt): buzzard, baler, condenser, shrike, stag join the
+  order after the decided ones; buzzard and stag get 3d looks first. Rules, all three
+  yes: a creature may add an m1 state (the stag's antler bind); fire may change the
+  ground for a day (the burner); creatures eat each other while the player is away.
+  wolf form hides the weapon sign (the wolf gauge shows; the sword would mislead).
+- sight stalker (the user 2026-12-04, a wish; picks the same day): the attack like a botw
+  guardian's only: a laser locks on, bursts after a few seconds, a broken line of sight
+  restarts the count; it moves cleverly to win sight. Look: a survey tripod (a walking
+  theodolite on three long legs, a boxy brass head, the laser its rangefinder), own look,
+  no guardian traits. Counterplay: roll at the burst or break sight; no parry reflect (the
+  user picked roll only over the agent's roll + parry). Order: first in line after the
+  running lanes; its tile line of sight and sight seeking path serve later enemies.
+- leopard morph (the user 2026-12-04, a wish: "a leopard morph like the one piece character
+  (rob lucci) in his hybrid form"): a fourth form, inspiration only, own look (none of his
+  top hat, pigeon, suit or technique names). Picks the same day: an upright striker (tall,
+  lean, muscular, stands like a fighter, long tail), apart from the hunched wolf; its roll
+  drops to all fours for 1-2 bounds (the user: "his roll is with him using his fours in
+  1-2 steps"). Specialties: the concept round with cyborg and vampire proposes options.
+  Order: after the cyborg and the vampire.
+- generic features q round (the user 2026-12-04, on kb/features.txt):
+  saving is not a target now (no save, slots or autosave work).
+  death: a death screen, creative and original, not like other games; the agent proposes
+  several different ones, the user picks; then the game restarts; the rest (checkpoints,
+  losses) is planned later.
+  hands: a constant left hand (the weapon and special items) and right hand (items, e.g.
+  consumables, stacking); the right hand never shows on the sprite. Replaces healing from
+  the paused bag as the use path (details: a q round when it is drafted).
+  progression: zelda style heart and stamina pieces, plus a full skill tree. A third
+  findable resource, the enhancer, is the skill point: the player spends enhancers and
+  unlocks branches (the user: "zweige"), like skyrim's perk trees in system, not in look.
+- morphs (the user 2026-12-04): much better morph effects and morphed sound effects, down
+  to every small detail; love in the detail is a working maxim (code-dev skill).
+- survey tripod details (the user 2026-12-04, all agent picks; kb/enemy-concepts.txt
+  895-1183): machines block only the burst (it hits the first body on the line, sight and
+  count go on); up close a parryable kick that pauses the count; spot range 128 kept, an
+  edge marker shows an off screen lock; day only (6-20), it sleeps folded at night. Burst
+  harm 3 half hearts stays the agent's proposal, tuned in play.

@@ -29,19 +29,11 @@ taste = the user looks or plays and judges; q = a decision. The verdict goes to 
   -2.4 db, sand -1.5, tired -1.4, others -0.5 (step vol up?); note changes are legato
   (respawn, bag, pickup); ends fade 3 ms (throw, tee, buzz). see: zig build run, walk
   grass and sand
-- q the weapon sign in wolf form: it keeps showing the sword in hand (built), or hide it
-  while the wolf fights with its claws? recommendation: hide it (the wolf gauge shows)
 - q the sign texts are agent placeholders: the user writes the real ones
-- q art method after the judge (lane artsetup, kb/art-grading.txt): on 12 held past picks
-  the old critic agreed 7 (it picks the change every time: kept base 0 of 5), the new
-  judge 5 with 6 ties and 1 wrong (when it commits, right 5 of 6). Neither predicts you
-  well yet. Options: (a) the judge as advice, its verdict in each review step, a tie means
-  you decide (fewest surprises); (b) a hard gate: only candidates it picks reach you (it
-  would hide 3 of your 5 past yeses); (c) an opus pass on ties (~5x a job). Recommendation:
-  (a), and rescore after 10 new verdicts
-- q more creative mobs (kb/enemy-concepts.txt round 2: 15 concepts, critique, shortlist):
-  which join the order after the decided ones, which two as 3d looks first, and three
-  rules: a creature may add an m1 state (the stag's antler bind), fire may change the
-  ground for a day (the burner), creatures eat each other while you are away. (agent:
-  buzzard, baler, condenser, shrike, stag join; buzzard and stag as looks first; yes to
-  all three rules)
+- q generic features, the rest (kb/features.txt, critic 2026-12-04; agent pick in brackets):
+  lock on: a hard lock key, or attacks turn to the nearest enemy [the soft assist first];
+  difficulty: one level, or assist switches off by default [assist switches]; tutorial:
+  signs in the world, or one time button prompts [both]; platforms: linux and steam deck,
+  or windows too (a new audio backend, linux only calls out) [linux and deck first];
+  languages: english in the code, or all text in a table per language [the table now];
+  minimap: none, the map screen only, or a corner minimap [none]

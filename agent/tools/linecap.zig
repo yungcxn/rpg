@@ -71,6 +71,10 @@ fn check(
     var n: usize = 1;
     const doc = std.mem.endsWith(u8, shown, ".txt");
     while (it.next()) |line| : (n += 1) {
+        if (isConflict(line)) {
+            try out.print("{s}:{d}: merge conflict marker\n", .{ shown, n });
+            hits += 1;
+        }
         if (doc) if (markdownIn(line)) |m| {
             try out.print("{s}:{d}: markdown {s}\n", .{ shown, n, m });
             hits += 1;
@@ -92,6 +96,11 @@ fn markdownIn(line: []const u8) ?[]const u8 {
     if (std.mem.startsWith(u8, line, "|")) return "table";
     for (markdown) |m| if (std.mem.indexOf(u8, line, m) != null) return m;
     return null;
+}
+
+fn isConflict(line: []const u8) bool {
+    return std.mem.startsWith(u8, line, "<<<<<<< ") or std.mem.eql(u8, line, "=======") or
+        std.mem.startsWith(u8, line, ">>>>>>> ") or std.mem.startsWith(u8, line, "||||||| ");
 }
 
 /// A path below agent/: status files at the top, kb, playbooks and log entries.
@@ -118,6 +127,15 @@ test "agent docs: markdown is reported, art specs and scenarios are not docs" {
     try std.testing.expectEqualStrings("heading", markdownIn("## x").?);
     try std.testing.expectEqualStrings("`", markdownIn("run `zig`").?);
     try std.testing.expect(markdownIn("- plain, a | b") == null);
+}
+
+test "merge conflict markers are reported, look alikes are not" {
+    try std.testing.expect(isConflict("<<<<<<< main"));
+    try std.testing.expect(isConflict("======="));
+    try std.testing.expect(isConflict(">>>>>>> lane"));
+    try std.testing.expect(isConflict("||||||| base"));
+    try std.testing.expect(!isConflict("========"));
+    try std.testing.expect(!isConflict("a <<<<<<< b"));
 }
 
 test "line over cap is reported, codepoints not bytes" {

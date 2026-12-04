@@ -890,3 +890,294 @@ crab.py's legs, the safest of the six.
 2. may fire change the ground for a game day (the burner)? (yes, dry grass only)
 3. may creatures eat each other while you are away (scrap gone by morning, the shrike's larder,
    the pike and the swan's young)? (yes: the land keeps living)
+
+
+sight stalker: build ready spec (agent draft 2026-12-04 for its lane; the user's picks in
+kb/design.txt "sight stalker" 2026-12-04: the attack of a botw guardian, never its look; roll
+at the burst or break sight, no parry reflect). Every number is a proposal (p) unless it is
+the code's (cited) or the user's. Seed 17 (surveyor) is used up by this body.
+
+look
+- a walking survey tripod: three long straight legs (2 px poles, no joints) meeting under a
+  boxy brass head (12x9 px), a horizontal scope tube across the head with a lens dot at its
+  front end (the laser's source, the rangefinder), a plumb bob on a 1 px string hanging
+  between the legs to 6 px over the ground, a level vial on the head's top.
+- size at 1x: 48 tall, legs spread 28 wide and 10 deep at the feet; cell 48x48 (3x3 tiles),
+  root at 24,44; Creature.size 48, body (the hit box: head and legs) 16,6,16,38, base (one
+  tile wide so it passes every gap a tile wide) 17,39,14,6; lens 36 px over the feet.
+- palette (palette.zig indices): legs wine 2 shaded, rust 5 lit, a sand 9 clamp band each;
+  shoes ink 1; head brass rust 5, orange 7, sand 9, sand 9 (the banger's brass ramp); seams
+  and outline ink 1; lens navy 3 ring, snow 15 core; bob orange 7 / sand 9; vial sky 13.
+  Seven to eight colors a frame. No blue 11 mass (grazers' read), no red 4 anywhere (the
+  red laser line is the guardian's read).
+- lamp code at the lens: sand calm, orange counting, snow roll only (the last 24 ticks of
+  the count), navy dark cooling (open: hits take double poise).
+- silhouette: the only tall, thin, top heavy body (mass at the top over a see through
+  triangle of legs). Grazer 16 low lawn bot, crab 32 low wide hubcap with a claw, collie low
+  long quadruped with an aerial, banger squat upright bottle with a horn: all bottom heavy.
+  The harvestman seed (round 2, not built) would have 8 hairline legs and a hanging body:
+  if built, it must stay apart (a round body, no head box). Guardian (my knowledge): dome
+  head, one big glowing eye, six jointed legs, stone with blue glow, a red pink laser line.
+  Ours: a box head, no eye (a tube and a lens dot), three straight poles, a plumb bob, warm
+  brass, the beam a dashed tape that closes up, never a plain red line.
+- the head turns on its own (a theodolite head turns on its base): legs facing free (near
+  symmetric), the head an overlay in down, up, right (left mirrored) like the banger's barrel.
+
+habitat and hours
+- open ground with long lines and some cover: first home the south meadow between plateau_1
+  (38,38), plateau_2 (54,50) and the ring (58,42), e.g. tile 48,45 (p: check require_free
+  and its lines in the debug view); later the road east. Never the forest band (no lines).
+- works 6-20 (the banger's hours, one rule: Robots.quiet); at night folded at home (legs
+  closed into one pole, head bowed, lens dark): a hit or the player within 32 px wakes it.
+- calm by day: it wanders its patrol radius (shared), plants every 150 ticks and pans its
+  head over the land, lens warm, no beam: it reads as measuring, not hunting.
+
+the state machine (robots.zig: a Beam row field like Blast; new states seek, plant, count,
+burst, cool; new per robot fields count u8, lost u8, beam [2]f32 (the beam's end), goal u16
+(a tile); Robots.drift [2]f32, the player's last tick move, set by Game like quiet)
+- seen (per tick, the one test every state uses): alive, the player's ear (Game.ear, feet
+  middle) within 144 px of the stalker's base middle, the lens inside the 320x180 reference
+  view about the ear less 8 px (air.zig's view_half 160,90 and in_view, the sim never reads
+  the window), and sight.clear over the sight grid from the base middle to the ear.
+- patrol (shared, 0.35 px a tick): seen and within spot 128 -> alert. Quiet: folded, no test.
+- alert (shared 22): the head swings to the player, the bob jerks -> plant.
+- seek (0.6 px a tick, Creature.run): every 12 ticks (on (tick + i) % 12 == 0, so two never
+  plan on one tick) sight.seek picks goal and the first step; it walks that step. Seen and
+  48..144 px from the ear -> plant. Beyond give up 224 -> patrol (home). Within the kick's
+  24 -> kick.
+- plant 8: all three feet down, the bob settles (the tell that a count comes); seen at the
+  end -> count (count = 0, beam snaps to the ear), else seek.
+- count 150 (the lock): counts only on seen ticks; the beam's end follows the ear at most
+  2.0 px a tick (over the run 1.75, under the roll 2.5: running cannot shake it). Phases by
+  count: sight 0-89 (dashes), focus 90-125 (solid sand), snow 126-149 (roll only, 24 ticks
+  >= roll_only_told 20), blink at 136-137 (beam and tone off two ticks: the roll cue).
+  count reaches 150 on a seen tick -> burst, the beam frozen.
+- what restarts the count exactly: an unseen tick adds 1 to lost (the count holds, the beam
+  flickers every other tick at the last seen end); a seen tick sets lost 0. lost 9 (8 ticks
+  of grace, so a corner flicker or a 1 tile post never resets it) -> seek, count 0, beam off,
+  the lost blip. In the snow phase any unseen tick also drops count to 126, so every burst
+  follows 24 seen snow ticks with the blink whole (no trap from rolling behind a trunk and
+  out). Out of range or out of view counts as unseen. A broken bar (stagger, flipped), the
+  quiet or a reset set count 0. A chip does not.
+- burst 6: a hitscan along the frozen line (below); -> cool.
+- cool 90: head drooped, lens navy, steam off the head; hits take 2x poise (Beam.soft 2);
+  at its end, seen -> plant (reacquire: a whole new count), else seek.
+- kick (shared windup / lunge / recover, the attack row): reach 24, wind up 16 (lock 10),
+  active 5 at 0.6, recover 24, harm 1, claw 10, parryable (the forward leg's spiked shoe;
+  a parry opens it 60, shared). It pauses the count: count and phase come back after the
+  recover if still seen (else the lost rule), so hugging it does not stop the laser.
+- stagger 14, open 60 (shared); flipped 75 (Creature.flip: toppled on its side, open);
+  down: death 45. hp 8, poise 5, back 2 (from behind its head looks away: double poise).
+- timeline at best: plant 8 + count 150 + burst 6 + cool 90 = 254 ticks a shot (4.2 s).
+- comptime checks (robots.creature): snow >= roll_only_told, blink inside the snow and >= 3
+  ticks before the burst, grace < snow, beam speed between Player run and roll_speed.
+
+telegraph (beam look in the 16 colors, sound)
+- the beam is drawn from the lens to the beam's end and on to the first sight blocking tile
+  or 160 px; cells: 16 px chunks (below), each with an ink 1 underline px (under the core
+  for flat beams, right of it for steep ones): ink gives the contrast on lime 8 at noon
+  (lime luma ~165, orange ~159: hue only; ink ~8), and orange 7, sand 9, snow 15 are the
+  palette's glowing colors, so the core shines at night on navy ground.
+- sight 0-29: orange core, chunks on 1 off 1; 30-59 on 2 off 1; 60-89 all on; the pattern
+  marches one chunk toward the player every 10 ticks (a tape being read). focus: sand solid.
+  snow: 3 px (orange, snow, orange) plus the underline; blink: nothing. burst: the snow look
+  with the glow flag, a 32 px snow light at the lens and at the end (lighting.by_night, as
+  the banger: its day light dither read as a pink halo), dust every 16 px along the line, a
+  spark burst at the end, the shake. lost grace: the look of its phase every other tick.
+- sound (sfx.Pitches per tick exists): tick, a short rangefinder beep every 15 ticks in
+  sight, every 8 in focus, pitch rising with the count; snow: a whine rising over its 24
+  ticks; blink: silence; burst: a dry crack; lost: two falling notes. Stand ins first
+  (shortcut in machines, a debt line) as the banger did, then the sound lane.
+
+damage and the roll window
+- burst: the segment from the base middle along the frozen aim to the first sight blocking
+  tile or 160 px; it takes the first body along it by distance: another machine's body box
+  (harm 3 and its whole bar, as the banger's blast) or the player's feet box grown 2 px;
+  one hit a burst. The player: harm 3 (half hearts, of 6), knock 32 px along the beam;
+  through i-frames (Player.invulnerable) nothing.
+- the roll (Player.zig: i_frames_from 3, i_frames_to 20, roll_speed 2.5): a roll pressed at
+  s is untouchable s+3..s+19; the burst is b..b+5. Untouchable over all of it for s in
+  b-14 .. b-3: a 12 tick window that opens on the blink (b-14). Earlier rolls may still
+  clear the line by moving (2.5 against the beam's 2.0), not by i-frames. Breaking sight
+  for 9+ ticks at any time restarts the count; in the snow it costs the blink.
+
+line of sight (src/game/sight.zig, pure, no allocation)
+- the grid: World.sight, [w*h]bool built at comptime (same shape as Solid, so debug.edges
+  and is_solid_in work on it): solid minus the low tiles; low = pond water, ledges, fences,
+  signs, chests, streetlamps, the cable pole, the dummy, the princess's tile, thorns. Blocks:
+  plateau and terrain stamps (cliffs), houses, tree and rooted trunk rows (the ground
+  footprint; a player north of a trunk is behind it), the forest band, the car wreck, the
+  well, the vending machine, the dish; outside the map. Pots, rocks, bushes and machines do
+  not block sight (static grid, one rule); machines do stop the burst (above).
+- why ground points: the grid is ground footprints, so the ray runs from the base middle to
+  the ear; the beam is drawn at height (lens to chest). The debug view draws the ground ray.
+- the walk: Amanatides and Woo's grid traversal (1987) in integers, supercover at corners.
+  Points in half px as odd integers (2 * floor(x) + 1): a point never lies on a tile border
+  (borders are multiples of 32), so the result is symmetric and exact. Tile t = p / 32. If
+  t of a is blocking: blocked. nx, ny: half px to the next border along x and y (both > 0).
+  While t != tile of b: compare nx * |dy| with ny * |dx| (i32, under 2^20): less: step x
+  (nx += 32), greater: step y, equal (an exact corner): test both side tiles, blocked if
+  either, then step both; after each step blocked if the new tile blocks. dx == 0 steps
+  only y (and the same for dy). Steps <= |dtx| + |dty| <= 2 * 144 / 16 + 2 = 20 (assert).
+- equal by construction to the brute force rule: blocked iff the closed segment touches the
+  closed square of a blocking tile (the test twin below). The corner rule makes hiding
+  generous: no beam slips between two diagonal trunks.
+- cost: <= 20 steps of a few integer ops and a byte read: tens of ns. Runs: one ray a tick
+  per awake stalker in seek, plant, count, burst (and at the cool's end), patrol only when
+  the player is within spot (one compare first); seek's rays every 12 ticks (below).
+
+sight seeking (research and pick)
+- what games do (my knowledge unless a source is named): tactical position selection:
+  generate candidate points, filter (reachable, range, visibility by a ray), score by a
+  weighted sum, take the best (CryEngine's Tactical Point System, a query language over
+  points: cryengine.com docs; M. Jack, "Tactical Position Selection: an architecture and
+  query language", Game AI Pro 2013; Unreal's EQS the same pattern). Killzone (Straatman,
+  van der Sterren, Beij, GDC Europe 2005, guerrilla-games.com) evaluates waypoints by
+  precomputed lines of fire and picks by weights. Influence maps (D. Mark, "Modular Tactical
+  Influence Maps", Game AI Pro 2 ch. 30): grids of propagated values (threat, visibility)
+  that agents query. Cover systems (gears, uncharted): annotated cover edges picked against
+  the threat. Roguelikes: field of view by shadowcasting from the viewer.
+- pick: the query pattern on the tile grid: a bounded BFS from the stalker generates cells,
+  cheap filters first, one DDA ray tests, a weighted integer sum scores, the best wins.
+  Why: one target and one or two stalkers on a 96x64 static grid. A whole map influence map
+  (6144 cells, a ray each, again on every player move) is ~30x the work for the same answer;
+  Killzone's precomputed lines need a pair table (6144^2 is out, a waypoint table is map
+  authoring for nothing); cover systems need annotations, our cover is any blocking tile;
+  shadowcasting from the player gives every seeing cell in one pass, but its tiles must
+  match the lock's ray exactly or the stalker plants where the lock is blind and dithers:
+  one DDA for both is exact by construction, and ~100 rays cost microseconds.
+- sight.seek(comptime Score, walk: *const Solid, from tile, ctx, out: ?*Scores) Pick: a BFS
+  over walkable tiles (Game.solid, 8 neighbours, no diagonal past a solid side, fixed order
+  N E S W NE SE SW NW) in a 17x17 window around the stalker (<= 289 nodes, depth <= 8
+  steps); the window's depth and first step u8 arrays and a u16 queue on the stack (~1.2 KB,
+  no allocation). Score.cell(ctx, tile, depth) ?i32 rates a node (null: no candidate).
+  Pick = the best tile and the first step toward it; ties: the earlier in BFS order
+  (deterministic). The stalker walks only the first step: at 0.6 px a tick a 12 tick plan
+  moves under half a tile, so no path is stored.
+- the stalker's score (from the tile's middle, d = px to the ear): no candidate if d > 144,
+  d < 24 or the lens would be out of view; +100 if it sees the ear, else +40 if it sees the
+  predicted point (the ear plus drift * 30, clamped to 48 px: the side the player will come
+  out of their cover; a standing player predicts nothing); - |d - 96| / 4 (the preferred
+  range 96); -60 if d < 48 (inside a roll and a kick); -6 a BFS step; +10 if it is the
+  current goal (no dithering). No candidate at all: the reachable node nearest the
+  predicted point (closing in), give up past 224.
+- cost: rays only for candidates (the annulus 24..144, usually under 100 nodes), 1-2 each:
+  at most 578 rays x 20 steps ~ 12k steps a plan, ~10-25 us (estimate, measure in the lane),
+  once per 12 ticks: under 2 us a tick per stalker on average.
+- reuse: the burning glass scores tiles whose ring (40 px) holds the player on sunlit
+  ground; the lamp heron scores lamp tiles whose pool reaches the player. Same BFS, bounds,
+  ray; only Score differs (comptime, so no indirection).
+
+how it walks
+- rotary gait: one leg swings at a time, front, back right, back left, 10 ticks a swing
+  (30 a cycle), the body glides 6 px a swing at seek speed; the head leans 1 px over the two
+  planted legs and dips 1 px at each plant; the bob swings against the travel and hangs
+  still once planted (the plant tell). Patrol the same frames slower (17 ticks a swing).
+- frames: legs (facing free) walk 3 (one per swinging leg), planted 1, kick 2 per facing
+  (lift, stab), topple 2, death 3, folded 1; head overlay per facing (down, up, right) idle,
+  lens lit, drooped (cool), hurt: 4 x 3. About 33 cells of 48x48.
+
+interplay (ecology, nothing in text)
+- its burst takes the first machine in line: harm 3 and the whole bar (a banger topples, a
+  crab flips, the collie can go down and its herd scatter): lead it to shoot them.
+- grazers walking through the line take the burst for you (moving cover); they do not stop
+  the count (sight ignores machines), so the read stays simple.
+- the banger's bang cone takes its whole bar (the shared blast rule): toppled, open 75.
+- one beam on the player at a time (p, the critique's one attacker rule): a second stalker
+  seeks and plants but holds count 0 until the first's burst ends.
+- calm, it plants on open ground and pans over the far landmarks; at dusk it folds at home.
+- hard rules checked: an instrument gone feral, no reverence, no light pillar into the sky
+  (its death flickers the lens, never a beam upward), no lore text.
+
+how it dies
+- hp 0: death 45: the legs splay out (2 frames), the head drops between them (frame 3), the
+  lens cracks (a snow spark burst, a falling whine), the bob keeps swinging 60 ticks; scrap
+  as the others (Game.shed). A count or a burst in progress stops at once. The fallen head
+  stays as the down sprite until the reset.
+
+debug view (debug.zig; any kind's numbers already show from its row)
+- actors: the ground ray from the base middle to the ear: lime dotted when clear, red up to
+  the first blocking tile and that tile rimmed red (2 px); the beam's end an orange plus;
+  the label adds count n/150 and lost n; the goal tile rimmed snow; the predicted point a
+  pink plus; the last plan's scored cells as dots (snow the pick, sand sees the ear, rust
+  sees only the predicted point, wine blind), recomputed by calling sight.seek with a Scores
+  buffer on the const game (pure, same inputs), only while the view is on.
+- world: green rims on solid tiles the sight passes over (the low list), so a level edit
+  that turns a wall low shows at once.
+
+tests
+- sight.zig units: open grid clear; one blocking tile on the line blocked, beside it clear;
+  an exact corner pass with one side blocking blocked, with none clear; a blocking start or
+  end tile blocked; outside the map blocked; the step bound asserted. Symmetry: clear(a, b)
+  == clear(b, a) for all pairs. Twin: the DDA equals the brute force closed segment vs
+  closed square test (integer cross products and box overlap, i64) for every pair of points
+  on a 5 px lattice in a 5x5 tile window (256 points, 65k pairs) over 16 seeded patterns,
+  ~1M walks, ~50 ms ReleaseSafe (estimate).
+- world: every trunk, plateau and house tile blocks sight; pond, ledge, fence, sign tiles
+  do not; sight implies solid.
+- seek units: bounds (<= 289 nodes, depth <= 8, <= 2 rays a node), deterministic picks, a
+  seeing cell within reach is always picked over a blind one, a cell under 48 px loses to a
+  seeing one in range, the current goal kept on a tie.
+- robots units: 8 unseen ticks hold the count, the 9th resets it; an unseen snow tick drops
+  to 126; a kick pauses the count and gives it back; one burst a count; a break resets.
+- explorer (tests/explore.zig, playbooks/verify.txt): inputs seen or not x distance band
+  (in the kick, the plant band 48..144, beyond spot, beyond give up, away) x hit classes.
+  count and lost are counters read only where they run out (count at 126 and 150, lost at
+  9): pinned like rest and hp, with the exact twin walk on a small row. Invariants: the
+  count never grows on an unseen tick; a burst only out of 150 with 24 seen snow ticks and
+  the blink; a burst always followed by its whole cool unless broken or down; lost 9 always
+  leaves count states with count 0; no beam in cool, plant or seek; a kick gives the count
+  back; calms home whole. Plant each check's bug once. Expect a few thousand states (the
+  banger 5459; measure).
+- scenario tests/scenarios/stalker.txt (golden text): open meadow, plant, count, roll on the
+  blink: no harm; stand: harm 3; hide behind a trunk 8 ticks: count holds, 9: restarts;
+  the stalker walks round a trunk and wins sight within 240 ticks; a grazer in the line
+  takes the burst. Live frames (tests/live/golden.txt): the count at noon on lime, the snow
+  at noon, the snow at dusk.
+
+lane plan (two lanes from one base; logic first, art waits on the user's look pick)
+- stalker-logic owns: src/game/sight.zig (new), robots.zig (Beam, states, fields, the row,
+  kick), world.zig (World.sight, the low list, the placement), Game.zig (drift, burst hits,
+  knock, stand in sounds, the one beam rule), debug.zig, tests/explore.zig,
+  tests/scenarios/stalker.txt, tests/golden/stalker.txt.
+- stalker-art owns: agent/blender/tripod.py, agent/art/tripod/sheet.txt, assets/sheet.png
+  (its cells), art.zig (strips, beam cells), scene.zig (legs, head overlay, the beam chunks
+  over the actors, lights), sounds.zig (tick, whine, crack, lost; 36 s a compile),
+  tests/live/golden.txt entries.
+- beam cells: 16 px chunks of an exact Bresenham line, rises 0..16 for flat beams and
+  0..15 for steep ones (33 cells a look, signs by the horizontal flip and drawing from the
+  lower end); looks orange, sand, snow wide: 99 cells; each chunk starts on the exact line
+  pixel, so the error stays under 1 px; a 160 px beam is <= 11 sprites (max_dynamic grows
+  by 11: one beam at a time). Written by a new px beam command, checked pixel by pixel like
+  the debug lines test. Rejected: one sprite a pixel (~200 a beam), a gpu line primitive
+  (an engine change for one enemy).
+- sheet space to check (zig build px -- free in the lane; not run here): ~33 cells of 3x3
+  tiles (~300 tiles) plus 99 beam tiles. Candidate: right of col 40 above row 65
+  (playbooks/pixel-art.txt) minus what collie (rows 22-25), flora2 (rows 58-59 x 20-43),
+  house3 and ground2 took since.
+- tripod.py (like banger.py): TRIPOD=a|b: a, a wide brass box with the scope across the top
+  (a classic theodolite); b, a taller narrow head, the scope through it under a sun hood.
+  Cell 48x48, ground 24,44, TILT 0.4, legs and head exported as separate shots (the head
+  hidden for leg cells, the legs for head cells, as banger's fx shots). Materials:
+  tripod_leg 2,5,5, leg_band 9 (detail), shoe 1, brass 5,7,9,9, lens 3,15 (detail), bob
+  7,9 with an ink string (detail: a 1 px line stays whole).
+- steps: 1 sight.zig with its units, twin and symmetry; 2 World.sight and its test; 3 seek
+  and its units; 4 the robots row, states, explorer and plants; 5 Game: burst, knock, the
+  one beam rule, stand in sounds, the scenario; 6 debug items; gate. Art in parallel after
+  step 1: tripod.py looks a and b on a review page beside the four enemies at 1x on lime
+  (playbooks/art.txt, the judge), the user's pick, rasterize, beam cells, scene; then
+  sounds; gate --gpu, the page, the user's yes, merge (playbooks/lanes.txt).
+
+open choices for the user (agent picks in brackets)
+1. burst harm 3 (half the bar, a rare long count) or 2 like the banger's bang (3).
+2. machines block the burst but not sight (as above), block both, or neither (as above: the
+   count stays one simple read, grazers become moving cover at the burst).
+3. a close kick (parryable, pauses the count) or no melee, it walks away (the kick: it fits
+   the creature row, ends hugging as a safe spot, gives the parry a use; the laser itself
+   stays roll only, no reflect).
+4. the view rule: the sim's 320x180 reference view (air.zig's) lets a 4:3 window (213 wide
+   at 160 rows) be locked from up to ~40 px off screen at the sides; or the smallest view
+   (|dx| <= 96, |dy| <= 72: fair on every window, a short range) (320x180, with a lens
+   marker at the screen edge when it counts from off screen).
+5. hours: day 6-20 folded at night (the banger's rule) or around the clock (the beam reads
+   best at night) (day: the night has the heron and the owls).
