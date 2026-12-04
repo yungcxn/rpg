@@ -1,11 +1,7 @@
-// lane: merge a lane's worktree into the main checkout (playbooks/lanes.txt step 5). The base
-// is the worktree's HEAD; files main did not touch since are copied, text merges three way
-// (git merge-file, markers left), png tile by tile (16 px), golden frame captures are never
-// copied but marked for rewrite. status prints the same decisions and writes nothing.
-// usage (from the main checkout): zig build lane -- <status|merge> <worktree>
 const std = @import("std");
 const Io = std.Io;
 const png = @import("png");
+const image_file = @import("image_file.zig");
 
 const tile = 16;
 const base_tmp = ".zig-cache/lane-base";
@@ -15,8 +11,6 @@ const skipped_dirs = [_][]const u8{ "zig-out/", ".zig-cache/", "__pycache__/" };
 
 pub const Action = enum { same, copy, delete, text, tiles, capture, conflict };
 
-/// What to do with one changed path from its base, ours (main checkout) and lane bytes
-/// (null: no file).
 pub fn decide(path: []const u8, base: ?[]const u8, ours: ?[]const u8, lane: ?[]const u8) Action {
     if (std.mem.startsWith(u8, path, "tests/golden/frames/") and
         std.mem.endsWith(u8, path, ".bin")) return .capture;
@@ -36,16 +30,12 @@ fn eql(a: ?[]const u8, b: ?[]const u8) bool {
     return std.mem.eql(u8, a.?, b.?);
 }
 
-// git's test: a nul byte in the first 8000 bytes
 fn binary(bytes: []const u8) bool {
     return std.mem.indexOfScalar(u8, bytes[0..@min(bytes.len, 8000)], 0) != null;
 }
 
 pub const Tile = struct { x: u32, y: u32 };
 
-/// Main's pixels with every tile only the lane changed taken from the lane; a tile both
-/// changed differently stays main's and goes to conflicts. Sizes may differ (a grown sheet):
-/// the result is the larger, missing pixels count as clear.
 pub fn mergeTiles(
     gpa: std.mem.Allocator,
     base: png.Rgba,
@@ -136,7 +126,6 @@ pub fn main(init: std.process.Init) !void {
     while (it.next()) |e| {
         if (e.len < 4) continue;
         try one(&c, e[3..]);
-        // a rename names its old path next, gone in the lane
         if (e[0] == 'R' or e[0] == 'C') if (it.next()) |old| try one(&c, old);
     }
     try report(&c);
@@ -179,7 +168,6 @@ fn conflict(c: *Ctx, path: []const u8, why: []const u8) !void {
     try c.conflicts.append(c.arena, try std.fmt.allocPrint(c.arena, "{s}: {s}", .{ path, why }));
 }
 
-/// The conflict count, null when clean; main's file holds the result (markers on conflict).
 fn mergeText(c: *Ctx, path: []const u8, base: []const u8) !?u32 {
     try Io.Dir.cwd().createDirPath(c.io, ".zig-cache");
     try Io.Dir.cwd().writeFile(c.io, .{ .sub_path = base_tmp, .data = base });
@@ -190,23 +178,18 @@ fn mergeText(c: *Ctx, path: []const u8, base: []const u8) !?u32 {
     } });
     const code = if (r.term == .exited) r.term.exited else 255;
     if (code == 0) return null;
-    // git exits with the conflict count up to 127, higher on an error
     if (code > 127) return error.MergeFileFailed;
     return code;
 }
 
-/// False when a tile conflicts (listed, main's kept) or a png is not rgba8.
 fn mergePng(c: *Ctx, path: []const u8, base: []const u8, ours: []const u8, lane: []const u8) !bool {
     const a = c.arena;
-    const b = png.decode(a, base) catch return conflictFalse(c, path, "png not 8 bit rgba");
-    const m = png.decode(a, ours) catch return conflictFalse(c, path, "png not 8 bit rgba");
-    const l = png.decode(a, lane) catch return conflictFalse(c, path, "png not 8 bit rgba");
+    const b = png.decode(a, base) catch return conflictFalse(c, path, image_file.not_rgba8);
+    const m = png.decode(a, ours) catch return conflictFalse(c, path, image_file.not_rgba8);
+    const l = png.decode(a, lane) catch return conflictFalse(c, path, image_file.not_rgba8);
     var tiles: std.ArrayList(Tile) = .empty;
     const out = try mergeTiles(a, b, m, l, &tiles);
-    if (!c.dry) try Io.Dir.cwd().writeFile(c.io, .{
-        .sub_path = path,
-        .data = try png.encode(a, out),
-    });
+    if (!c.dry) try image_file.write_png(c.io, a, path, out);
     if (tiles.items.len == 0) return true;
     var why: std.Io.Writer.Allocating = .init(a);
     try why.writer.writeAll("tiles (main kept)");
@@ -227,7 +210,6 @@ fn read(c: *Ctx, dir: Io.Dir, path: []const u8) !?[]const u8 {
     };
 }
 
-/// Stdout of a git command, null when it failed.
 fn git(arena: std.mem.Allocator, io: Io, argv: []const []const u8) !?[]const u8 {
     const r = try std.process.run(arena, io, .{ .argv = argv });
     return if (r.term == .exited and r.term.exited == 0) r.stdout else null;

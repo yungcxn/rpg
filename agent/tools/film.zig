@@ -1,19 +1,13 @@
-// px film and grade: look at animation strips and score them before anyone else does.
-// an area holds strips: each row of cells is one strip, frames left to right
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 const grade = @import("grade.zig");
+const palette_rgba = @import("palette_rgba.zig");
 
-pub const Grid = struct { w: usize, h: usize, px: []const u8 };
+const Grid = @import("Grid.zig");
 
 const bg = [4]u8{ 90, 90, 90, 255 };
 const gap_px = 2;
-
-fn rgba(i: u8) [4]u8 {
-    const c = palette.rgb[i];
-    return .{ @truncate(c >> 16), @truncate(c >> 8), @truncate(c), 255 };
-}
 
 fn cell(gpa: std.mem.Allocator, g: Grid, cx: usize, cy: usize, cw: usize, ch: usize) ![]u8 {
     const px = try gpa.alloc(u8, cw * ch);
@@ -31,7 +25,6 @@ const Canvas = struct {
         if (x < c.img.w and y < c.img.h) c.img.at(x, y).* = v;
     }
 
-    // a cell at scale; ghost: pixels of `under` show faintly where the cell is clear
     fn blit(
         c: Canvas,
         px: []const u8,
@@ -46,19 +39,17 @@ const Canvas = struct {
         for (0..ch * s) |y| for (0..cw * s) |x| {
             const i = y / s * cw + x / s;
             var v = bg;
-            if (ground) |gr| v = rgba(gr[(y / s % 16) * 16 + x / s % 16]);
+            if (ground) |gr| v = palette_rgba.opaque_of(gr[(y / s % 16) * 16 + x / s % 16]);
             if (under) |u| if (u[i] != 0) {
-                const g = rgba(u[i]);
+                const g = palette_rgba.opaque_of(u[i]);
                 for (0..3) |k| v[k] = @intCast((@as(u16, g[k]) + @as(u16, v[k]) * 3) / 4);
             };
-            if (px[i] != 0) v = rgba(px[i]);
+            if (px[i] != 0) v = palette_rgba.opaque_of(px[i]);
             c.put(x0 + x, y0 + y, v);
         };
     }
 };
 
-// rows per strip: frames big, onion skin (the previous frame faint underneath), then the
-// strip at 2x and 1x on the ground tile, frames side by side as they play in place
 pub fn film(
     gpa: std.mem.Allocator,
     g: Grid,
@@ -94,14 +85,12 @@ pub fn film(
     return img;
 }
 
-// anim: a strip of frames; props: separate things; fx: effects, no outline rules
 pub const Mode = enum { anim, props, fx };
 
 fn report_issue(out: *std.Io.Writer, i: grade.Issue) !void {
     try out.print("  -{d:<2} frame {d}: {s} ({d:.2})\n", .{ i.cost, i.frame, i.what, i.value });
 }
 
-// prints every strip's frame numbers, issues and a score; returns the lowest strip score
 pub fn report(
     gpa: std.mem.Allocator,
     out: *std.Io.Writer,
@@ -123,7 +112,7 @@ pub fn report(
         try out.print("strip {d}\n", .{sy});
         for (0..nx) |fx| {
             const px = try cell(gpa, g, fx, sy, cw, ch);
-            const img: grade.Image = .{ .w = cw, .h = ch, .px = px };
+            const img: Grid = .{ .w = cw, .h = ch, .px = px };
             const f = grade.frame(img);
             if (f.area == 0) continue;
             const st = try grade.still(gpa, img, ground);

@@ -944,7 +944,7 @@ pub fn sprites(
     }
     const fe = game.player.feet();
     const wading = game.world.shallow[tile_of_point(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
-    if (wading and game.player.hop == 0) {
+    if (wading and game.player.hop == null) {
         dyn.add_keyed(art.sprite(me.x, me.y + tile_px, art.objects.ripple, 1, 1), feet_key + 0.2);
     }
     for (game.world.obj_pos, game.world.obj_kind, 0..) |p, k, i| {
@@ -1839,7 +1839,7 @@ fn object_cell(k: world_mod.Object) u32 {
 
 // the tall plant under the player's feet (none while they hop down a ledge)
 fn wade_under(game: *const Game) flora.Wade {
-    if (game.player.hop != 0) return .none;
+    if (game.player.hop != null) return .none;
     const f = game.player.feet();
     return flora.wade_at(&game.world.tall, world_mod.w, .{ f[0] + f[2] / 2, f[1] + f[3] / 2 });
 }

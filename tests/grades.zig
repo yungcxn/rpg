@@ -19,13 +19,11 @@ fn entry(gpa: std.mem.Allocator, path: []const u8, s: art.Strip) !Graded {
     };
 }
 
-fn frameImage(gpa: std.mem.Allocator, s: art.Strip, f: usize) !grade.Image {
-    const dx: usize = if (s.axis_y) 0 else f * s.w;
-    const dy: usize = if (s.axis_y) f else 0;
-    const x0 = (s.tx + dx) * tile;
-    const y0 = (s.ty + dy) * tile;
+fn frameImage(gpa: std.mem.Allocator, s: art.Strip, f: usize) !grade.Grid {
+    const x0 = (s.tx + f * s.w) * tile;
+    const y0 = @as(usize, s.ty) * tile;
     const w = @as(usize, s.w) * tile;
-    const rows_left: usize = sheet_rows - (s.ty + dy);
+    const rows_left: usize = sheet_rows - @as(usize, s.ty);
     const tiles_high: usize = @min(s.h, rows_left);
     const h = tiles_high * tile;
     const px = try gpa.alloc(u8, w * h);
@@ -39,7 +37,7 @@ fn score(gpa: std.mem.Allocator, s: art.Strip) !u8 {
     var issues: std.ArrayList(grade.Issue) = .empty;
     var frames: std.ArrayList(grade.Frame) = .empty;
     var changes: std.ArrayList(grade.Change) = .empty;
-    var prev: ?grade.Image = null;
+    var prev: ?grade.Grid = null;
     for (0..s.frames) |f| {
         const img = try frameImage(gpa, s, f);
         const fr = grade.frame(img);
@@ -103,7 +101,7 @@ fn clippedFrames(gpa: std.mem.Allocator, s: art.Strip) !u8 {
     return n;
 }
 
-fn clipped(img: grade.Image) bool {
+fn clipped(img: grade.Grid) bool {
     const outline = [_]u8{ 1, 2, 3, 10 };
     for (0..img.h - 1) |y| for ([_]usize{ 0, img.w - 1 }) |x| {
         const c = img.px[y * img.w + x];

@@ -1,11 +1,8 @@
-// drawing helpers for px on palette index grids (0 clear): rotsprite rotation, outlines,
-// slash smears, blades
 const std = @import("std");
 const palette = @import("palette");
 
-pub const Grid = struct { w: usize, h: usize, px: []u8 };
+const Grid = @import("Grid.zig");
 
-// scale2x (epx): doubles a grid, keeping edges crisp instead of blocky
 fn scale2x(gpa: std.mem.Allocator, g: Grid) !Grid {
     const w = g.w * 2;
     const h = g.h * 2;
@@ -31,8 +28,6 @@ fn scale2x(gpa: std.mem.Allocator, g: Grid) !Grid {
 
 const up_steps = 3;
 
-// rotsprite: scale2x three times, then sample the 8x image at each output pixel's rotated
-// center. `deg` clockwise around (px, py) in grid pixels; the output keeps the grid size
 pub fn rotate(gpa: std.mem.Allocator, g: Grid, deg: f32, px: f32, py: f32) !Grid {
     var big = g;
     var owned: ?[]u8 = null;
@@ -51,7 +46,6 @@ pub fn rotate(gpa: std.mem.Allocator, g: Grid, deg: f32, px: f32, py: f32) !Grid
     for (0..g.h) |y| for (0..g.w) |x| {
         const dx = @as(f32, @floatFromInt(x)) + 0.5 - px;
         const dy = @as(f32, @floatFromInt(y)) + 0.5 - py;
-        // inverse rotation: where this pixel came from
         const sx = (dx * cs + dy * sn + px) * k;
         const sy = (-dx * sn + dy * cs + py) * k;
         const ix: isize = @intFromFloat(@floor(sx));
@@ -65,8 +59,6 @@ pub fn rotate(gpa: std.mem.Allocator, g: Grid, deg: f32, px: f32, py: f32) !Grid
 
 const ink = 1;
 
-// a 1 px outline on the clear pixels around the art. selective: where the art faces the
-// upper left light the outline takes the touching color's darker ramp step instead of ink
 pub fn outline(gpa: std.mem.Allocator, g: Grid, selective: bool) !Grid {
     const out = try gpa.dupe(u8, g.px);
     for (0..g.h) |y| for (0..g.w) |x| {
@@ -76,7 +68,6 @@ pub fn outline(gpa: std.mem.Allocator, g: Grid, selective: bool) !Grid {
         const left = if (x > 0) g.px[y * g.w + x - 1] else 0;
         const above = if (y > 0) g.px[(y - 1) * g.w + x] else 0;
         if (right == 0 and below == 0 and left == 0 and above == 0) continue;
-        // art to the right or below: this pixel sits on the art's lit side
         const lit = if (right != 0) right else below;
         const on_lit_side = left == 0 and above == 0 and lit != 0 and lit != ink;
         out[y * g.w + x] = if (selective and on_lit_side)
@@ -110,7 +101,6 @@ test "rotate by 0 is the identity, by 90 a quarter turn" {
     try std.testing.expectEqualSlices(u8, &px, same.px);
     const q = try rotate(gpa, g, 90, 2, 2);
     defer gpa.free(q.px);
-    // the vertical bar lies horizontal now, the foot points down
     for ([_]usize{ 1 * 4 + 1, 1 * 4 + 2, 1 * 4 + 3, 2 * 4 + 1 }) |i| {
         try std.testing.expectEqual(@as(u8, 5), q.px[i]);
     }
@@ -136,30 +126,21 @@ test "outline wraps the art, selective lightens the lit side" {
 pub const Smear = struct {
     w: usize,
     h: usize,
-    // arc center (the shoulder or hand), outer radius (the blade tip's path)
     cx: f32,
     cy: f32,
     radius: f32,
-    // the swing runs from `from` to `to` degrees, clockwise from the right when to > from
     from: f32,
     to: f32,
-    // thickness at the widest point, where along the arc it is (0 trailing end, 1 the
-    // blade), and the share of it left at the blade
     thick: f32,
     peak: f32 = 0.7,
     lead: f32 = 0.6,
-    // set: a band instead, this share of `thick` at the trailing end, full from 1 - tail on
     tail: ?f32 = null,
-    // colors from the outer rim inward, the last fills the rest
     bands: []const u8 = &.{ 15, 13, 11 },
 };
 
-// a slash smear: a crescent along the blade tip's path, tapering to a point behind the
-// blade, banded from the bright rim inward
 pub fn smear(gpa: std.mem.Allocator, s: Smear) !Grid {
     const out = try gpa.alloc(u8, s.w * s.h);
     @memset(out, 0);
-    // f64: pixels on the rim must land where the first (python) drawings put them
     const from: f64 = s.from;
     const to: f64 = s.to;
     const span = to - from;
@@ -169,7 +150,6 @@ pub fn smear(gpa: std.mem.Allocator, s: Smear) !Grid {
         const r = @sqrt(dx * dx + dy * dy);
         if (r > s.radius or r < 1) continue;
         var ang = std.math.atan2(dy, dx) * 180 / std.math.pi;
-        // the angle's turn nearest the arc
         while (ang < @min(from, to) - 180) ang += 360;
         while (ang > @max(from, to) + 180) ang -= 360;
         const t = (ang - from) / span;
@@ -212,10 +192,6 @@ test "smear: thick in the middle, thin at the trailing end, rim bright" {
     try std.testing.expectEqual(@as(u8, 15), g.px[16 * 32 + 30]);
 }
 
-// a claw rake: three parallel marks on the claws' path, an arc around (cx, cy), the outer
-// mark's rim at `radius`, from the tail (`from` deg, clockwise from the right when to >
-// from) to the head at the paw (`to`); `gap` px between the marks' rims, all as long as the
-// outer one (no fan of shrinking arcs), each inner mark `stagger` px further back
 pub const Rake = struct {
     cx: f64,
     cy: f64,
@@ -225,19 +201,15 @@ pub const Rake = struct {
     thick: f64,
     gap: f64,
     stagger: f64 = 0,
-    // colors from a mark's rim inward; the thin ends (under 2 px) take the rim's
     bands: []const u8,
-    // fading: this share of every mark is gone from its tail, the rest tapers anew
     erode: f64 = 0,
 };
 
 const claws = 3;
-// a mark is widest this far along, its head keeps this share: a tear, pointed at both ends
 const rake_peak = 0.6;
 const rake_head = 0.3;
 const full_mark = 2;
 
-// marks go on clear pixels only, the outer mark first
 pub fn rake(g: Grid, r: Rake) void {
     const deg = 180.0 / std.math.pi;
     const mid = (r.from + r.to) / 2;
@@ -289,7 +261,6 @@ test "rake: three parallel marks, a white core in the middle, thin ends in the r
         .gap = 4,
         .bands = &bands,
     });
-    // down the diagonal: three marks, rim outside, each two px, clear between
     var marks: usize = 0;
     var was: u8 = 0;
     var i: usize = 39;
@@ -300,12 +271,10 @@ test "rake: three parallel marks, a white core in the middle, thin ends in the r
     }
     try std.testing.expectEqual(@as(usize, claws), marks);
     try std.testing.expect(std.mem.indexOfScalar(u8, &px, W) != null);
-    // the tail end at the right edge is thin: the rim color only
     var tail: [16]usize = @splat(0);
     for (0..40) |y| tail[px[y * 40 + 33]] += 1;
     try std.testing.expectEqual(@as(usize, 0), tail[W]);
     try std.testing.expect(tail[P] > 0);
-    // eroded: the tail half is gone, the head end stays where it was
     var faded: [40 * 40]u8 = @splat(0);
     rake(.{ .w = 40, .h = 40, .px = &faded }, .{
         .cx = 4,
@@ -322,8 +291,6 @@ test "rake: three parallel marks, a white core in the middle, thin ends in the r
     try std.testing.expect(faded[33 * 40 + 4] != 0 and px[33 * 40 + 4] != 0);
 }
 
-// a hit glint where claws bite, the game's spark in the claw colors: a snow core, a pink
-// pixel each side, over what is there
 pub fn glint(g: Grid, at: [2]f64) void {
     const c = [2]i32{ @intFromFloat(@floor(at[0])), @intFromFloat(@floor(at[1])) };
     put(g, c, @backingInt(C.snow));
@@ -343,7 +310,6 @@ test "glint: a snow core with four pink arms" {
 }
 
 pub const Blade = struct {
-    // the hand (grip end) in grid px, the blade's angle clockwise from the right, its length
     hand: [2]f64,
     deg: f64,
     len: usize = 11,
@@ -354,20 +320,15 @@ pub const Style = enum { rusty, great, saber };
 
 const C = palette.Color;
 
-// rows beside the core: which side (1: lower right, the shade; -1: upper left), color,
-// and the blade px (from the grip end) that are rust instead
 const Row = struct { side: i32, color: C, flecks: []const usize = &.{} };
 
 const Look = struct {
     grip: usize,
     grip_color: C,
-    // the px where the guard crosses (rusty, great) or the emitter (saber)
     hub: C,
     core: C,
     rows: []const Row,
-    // the guard bar: px out from the core on each side (upper left orange, lower right rust)
     guard: []const f64,
-    // around the clear side of everything: ink, or a glow rim
     outline: C = .ink,
 };
 
@@ -391,7 +352,6 @@ const looks = std.enums.EnumArray(Style, Look).init(.{
         },
         .guard = &.{ 2.5, 2, 1.5, 1 },
     },
-    // the relic: a dark hilt, a beam glowing sky on both sides of a white core
     .saber = .{
         .grip = 3,
         .grip_color = .navy,
@@ -403,8 +363,6 @@ const looks = std.enums.EnumArray(Style, Look).init(.{
     },
 });
 
-// a sword from the hand out: grip, the guard bar across it, the blade (core and its rows,
-// rust flecks), the tip; outlined where clear
 pub fn blade(g: Grid, b: Blade) void {
     const look = looks.get(b.style);
     const a = b.deg * std.math.pi / 180;
@@ -446,7 +404,6 @@ pub fn blade(g: Grid, b: Blade) void {
     };
 }
 
-// px from the hand to the blade's last pixel along its axis, and the grip's length
 pub fn tip(b: Blade) f64 {
     return @floatFromInt(looks.get(b.style).grip + 1 + b.len);
 }
@@ -455,9 +412,6 @@ pub fn grip(style: Style) f64 {
     return @floatFromInt(looks.get(style).grip);
 }
 
-// a stab's motion: the blade's afterimage `behind` px back from the hand (a sky core, blue
-// edges on its nearer half), drawn after the blade on clear pixels only, so its outline
-// stays (the speed lines went: noisy at 1x, 2026-12-03)
 pub fn streak(g: Grid, b: Blade, behind: f64) void {
     const a = b.deg * std.math.pi / 180;
     const u = [2]f64{ @cos(a), @sin(a) };
@@ -473,7 +427,6 @@ pub fn streak(g: Grid, b: Blade, behind: f64) void {
     }
 }
 
-// a clear pixel `along` the blade from the hand and `across` it gets `c`
 fn mark(g: Grid, hand: [2]f64, u: [2]f64, n: [2]f64, along: f64, across: f64, c: C) void {
     const p = [2]i32{
         half_even(hand[0] + u[0] * along + n[0] * across),
@@ -501,8 +454,6 @@ test "streak: an afterimage behind the hand, no speed lines, the blade outline k
 
 const max_body = 128;
 
-// the blade's pixels in the order they were laid down; the first color at a spot stays,
-// the guard overwrites
 const Body = struct {
     at: [max_body][2]i32 = undefined,
     color: [max_body]C = undefined,
@@ -541,7 +492,6 @@ fn pixel(g: Grid, p: [2]i32) u8 {
     return g.px[@as(usize, @intCast(p[1])) * g.w + @as(usize, @intCast(p[0]))];
 }
 
-// halves to the even neighbour (ieee, and how the first drawings rounded)
 fn half_even(v: f64) i32 {
     const r = @round(v);
     const even = if (@abs(v - @trunc(v)) == 0.5) 2 * @round(v / 2) else r;
@@ -563,10 +513,8 @@ test "blade: grip, guard across, a lit core with a shadow row and a fleck, outli
     for (7..18) |x| try std.testing.expectEqual(@backingInt(C.snow), row[x]);
     try std.testing.expectEqual(@backingInt(C.ink), row[3]);
     try std.testing.expectEqual(@backingInt(C.ink), row[19]);
-    // the shadow row below the core (lower right side), the fleck in it
     try std.testing.expectEqual(@backingInt(C.sky), px[13 * 24 + 7]);
     try std.testing.expectEqual(@backingInt(C.rust), px[13 * 24 + 8]);
-    // the guard crosses at the third pixel: orange above, rust below
     try std.testing.expectEqual(@backingInt(C.orange), px[11 * 24 + 6]);
     try std.testing.expectEqual(@backingInt(C.rust), px[13 * 24 + 6]);
 }

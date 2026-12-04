@@ -457,28 +457,29 @@ pub fn step(self: *Game, actions: input.Actions) void {
     if (forced) in.morph = true;
     const fe = self.player.feet();
     in.wade = self.world.shallow[tile_index(.{ fe[0] + fe[2] / 2, fe[1] + fe[3] / 2 })];
-    if (in.y > 0 and self.player.hop == 0 and self.player.mode != .roll) self.ledge_hop();
+    if (in.y > 0 and self.player.hop == null and self.player.mode != .roll) self.ledge_hop();
     const frame = self.player.frame();
     const strode = self.player.mode == .walk or self.player.mode == .run;
     const was_facing = self.player.dir;
     const rolling = self.player.mode == .roll;
-    const hopping = self.player.hop > 0;
+    const hopping = self.player.hop != null;
     const ran = self.player.running;
     self.player.update(in, &self.solid);
     const k = self.kit();
     if (self.player.mode == .roll) self.cut_bush();
     self.fly();
     // a dash or a hop comes down: a form that lands on its feet is heard landing
-    const dash_over = rolling and (self.player.mode != .roll or self.player.rolled);
-    if (k.lands and (dash_over or (hopping and self.player.hop == 0))) self.step_sound(1, sfx.full);
-    if (self.player.rolled) {
+    const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
+    const hop_over = hopping and self.player.hop == null;
+    if (k.lands and (dash_over or hop_over)) self.step_sound(1, sfx.full);
+    if (self.player.events.rolled) {
         self.cue(.roll, k.roll, 0);
         self.spend(self.player.shape().dash_cost);
         self.kick(self.ear(), self.behind_roll(), 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
         self.kick(self.ear(), self.behind_roll(), 0.5, 1);
     }
-    if (self.player.morphing) {
+    if (self.player.events.morphing) {
         // a change back the gauge forced is heard torn (the form's own), a chosen one not
         const change: sfx.Sfx = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) k.torn else null) orelse change);
@@ -488,9 +489,9 @@ pub fn step(self: *Game, actions: input.Actions) void {
     }
     self.wolf_gauge();
     // a huff: the player wanted to, the bar is empty
-    if (self.player.denied) self.cue(.tired, k.tired, 0);
-    if (self.player.swapped) self.sounds.insert(.switch_item);
-    if (self.player.started) |m| {
+    if (self.player.events.denied) self.cue(.tired, k.tired, 0);
+    if (self.player.events.swapped) self.sounds.insert(.switch_item);
+    if (self.player.events.started) |m| {
         const sp = self.player.spec();
         if (m != .parry and sp.cast == .none) self.cue(switch (self.player.fighter()) {
             .rusty => .swing,
@@ -498,7 +499,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
             .saber => .swing_saber,
             .claws => .claw,
         }, k.strike.get(m), 0);
-        if (self.player.spend > 0) self.spend(self.player.spend);
+        if (self.player.events.spend > 0) self.spend(self.player.events.spend);
         self.mana -= sp.mana;
         self.swing_landed = false;
         self.swing_rang = false;
@@ -1120,7 +1121,7 @@ fn step_ui(self: *Game) void {
     u.bag.set(self.bag_open);
     u.menu.set(self.menu_open);
     u.step();
-    u.hud.stamina(scene.stamina_px(self.stamina), self.player.denied);
+    u.hud.stamina(scene.stamina_px(self.stamina), self.player.events.denied);
     u.hud.hearts(self.health);
     u.hud.wield(@backingInt(self.player.weapon));
     for (std.enums.values(items.Item)) |it| {
@@ -2733,7 +2734,7 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     g.step(.empty);
     g.step(press(.morph));
     try t.expect(g.player.mode == .morph and g.sounds.contains(.morph_in));
-    for (0..Player.morph_in) |_| g.step(.empty);
+    for (0..Player.morph_in_ticks) |_| g.step(.empty);
     try t.expect(g.player.form == .wolf);
     const before = g.wolf_time;
     for (0..60) |_| g.step(.empty);
@@ -2742,7 +2743,7 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     g.step(.empty);
     g.step(.empty);
     try t.expect(g.player.mode == .morph and g.player.morph_to == .human);
-    for (0..Player.morph_out + 1) |_| g.step(.empty);
+    for (0..Player.morph_out_ticks + 1) |_| g.step(.empty);
     try t.expect(g.player.form == .human);
     const low = g.wolf_time;
     g.step(.empty);

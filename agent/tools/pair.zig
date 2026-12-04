@@ -1,14 +1,6 @@
-// px pair and px diff: the judge's pictures and the change guard (playbooks/art.txt).
-// pair: strips (frames of cw x ch left to right, rows wrap) of one or two sides become one
-// png the critic reads: per tab the key frames (a frame where any side changes) at game size
-// (2x), at zoom, and with a base a diff row (unchanged pixels dimmed, changed ones in full
-// color). A gold bar marks the approved base, a blue one the candidate. Sized for the
-// critic's eyes: at most 1560 px wide and ~1.15 mpx, the zoom picked as large as fits, key
-// frames dropped before the zoom goes under 2.
-// diff: which pixels a candidate changed against its base, per frame, inside and outside
-// the rectangles the brief named.
 const std = @import("std");
 const png = @import("png");
+const image_file = @import("image_file.zig");
 
 pub const Strip = struct {
     img: png.Rgba,
@@ -34,14 +26,12 @@ pub const Strip = struct {
     }
 };
 
-/// One tab: one strip per side (1 or 2), the same cell on both.
 pub const Tab = []const Strip;
 pub const Base = enum { none, left, right };
 
 const max_w = 1560;
 const max_px = 1_150_000;
 const max_keys = 8;
-// below this zoom key frames drop (to 2) first: particles and 1 px parts vanish at 1x
 const min_zoom = 2;
 const gap = 12;
 const bar = 6;
@@ -51,8 +41,6 @@ const gold = [4]u8{ 232, 184, 40, 255 };
 const blue = [4]u8{ 60, 140, 230, 255 };
 const gray = [4]u8{ 150, 150, 150, 255 };
 
-/// The frames worth showing: the first and every one where a side changes, at most max_keys
-/// (evenly sampled when more).
 pub fn keys(gpa: std.mem.Allocator, tab: Tab) ![]u32 {
     return sample(gpa, try changed(gpa, tab), max_keys);
 }
@@ -86,7 +74,6 @@ fn block(n: u32, cw: u32, ch: u32, scale: u32, sides: u32) Block {
     return .{ .cols = cols, .rows = rows, .w = cols * cw * scale, .h = rows * ch * scale };
 }
 
-// a tab: the bar, then each row (game size from zoom 4 up, zoom, diff) followed by a gap
 const Rows = struct {
     zoom: Block,
     game: ?Block,
@@ -113,8 +100,6 @@ const Rows = struct {
 
 const Plan = struct { zoom: u32, cap: u32, w: u32, h: u32 };
 
-// the largest zoom that fits with the most key frames per tab, at least min_zoom unless
-// even two keys a tab do not fit
 fn plan(tabs: []const Tab, key_counts: []const u32, diff: bool) Plan {
     const sides: u32 = @intCast(tabs[0].len);
     var cap: u32 = max_keys;
@@ -144,7 +129,6 @@ const Canvas = struct {
         };
     }
 
-    // the key frames of one side in a block's layout; other: the side a diff compares with
     fn frames(c: Canvas, s: Strip, ks: []const u32, b: Block, at: [2]u32, other: ?Strip) void {
         const scale = b.w / (b.cols * s.cw);
         for (ks, 0..) |k, i| {
@@ -169,8 +153,6 @@ fn dim(v: [4]u8) [4]u8 {
     return o;
 }
 
-/// One picture of all tabs: per tab a bar (gold over the base, blue over a candidate, gray
-/// with no base), the game size row, the zoom row, the diff row when a base is named.
 pub fn pair(gpa: std.mem.Allocator, tabs: []const Tab, base: Base) !png.Rgba {
     const counts = try gpa.alloc(u32, tabs.len);
     const key_lists = try gpa.alloc([]u32, tabs.len);
@@ -217,8 +199,6 @@ pub const Rect = struct { x: u32, y: u32, w: u32, h: u32 };
 
 pub const Change = struct { changed: u32 = 0, outside: u32 = 0, box: ?Rect = null };
 
-/// Per frame: the pixels that differ from the base, those outside every allowed rect, and
-/// the box around all changes.
 pub fn changes(gpa: std.mem.Allocator, base: Strip, cand: Strip, allow: []const Rect) ![]Change {
     if (base.cw != cand.cw or base.ch != cand.ch) return error.Cell;
     const out = try gpa.alloc(Change, @min(base.frames(), cand.frames()));
@@ -250,19 +230,13 @@ pub fn changes(gpa: std.mem.Allocator, base: Strip, cand: Strip, allow: []const 
 
 fn load(io: std.Io, gpa: std.mem.Allocator, path: []const u8, cell: []const u8) !Strip {
     const x = std.mem.indexOfScalar(u8, cell, 'x') orelse return error.Cell;
-    const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
-    const img = png.decode(gpa, bytes) catch |e| {
-        std.log.err("{s}: {s}", .{ path, @errorName(e) });
-        return e;
-    };
+    const img = try image_file.read_png(io, gpa, path);
     const cw = try std.fmt.parseInt(u32, cell[0..x], 10);
     const ch = try std.fmt.parseInt(u32, cell[x + 1 ..], 10);
     if (cw == 0 or ch == 0 or img.w < cw or img.h < ch) return error.Cell;
     return .{ .img = img, .cw = cw, .ch = ch };
 }
 
-/// px pair <list>: one picture per line `<out.png> <left|right|none> <tab>...`, a tab
-/// `<cw>x<ch>:<left.png>[+<right.png>]` (the base side named second).
 pub fn runPair(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, list: []const u8) !void {
     const text = try std.Io.Dir.cwd().readFileAlloc(io, list, gpa, .unlimited);
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
@@ -281,13 +255,11 @@ pub fn runPair(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, list: []
         }
         if (tabs.items.len == 0) return error.Line;
         const img = try pair(gpa, tabs.items, base);
-        try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = try png.encode(gpa, img) });
+        try image_file.write_png(io, gpa, path, img);
         try out.print("wrote {s} {d}x{d}\n", .{ path, img.w, img.h });
     }
 }
 
-/// px diff <base.png> <cand.png> <cw>x<ch> [x,y,w,h ...]: per frame the changed pixels and
-/// those outside the allowed rects; false when any change lies outside.
 pub fn runDiff(
     io: std.Io,
     gpa: std.mem.Allocator,
@@ -350,11 +322,9 @@ test "pair: base bar gold, diff row dims what stayed, fits the critic's size" {
     const b = try testStrip(gpa, &.{&.{ 10, 200, 10, 10 }}, 2, 2);
     const img = try pair(gpa, &.{&.{ a, b }}, .right);
     try std.testing.expect(img.w <= max_w and img.w * img.h <= max_px);
-    // a wide cell (a ui window) drops its zoom until both sides fit the width
     const wide_px: [300]u8 = @splat(0);
     const wide = try testStrip(gpa, &.{&wide_px}, 300, 1);
     try std.testing.expect((try pair(gpa, &.{&.{ wide, wide }}, .none)).w <= max_w);
-    // a big cell with many frames keeps zoom 2 and drops key frames
     const big_px: [96 * 96]u8 = @splat(0);
     var big_frames: [8][]const u8 = undefined;
     for (&big_frames, 0..) |*f, i| {
@@ -366,7 +336,6 @@ test "pair: base bar gold, diff row dims what stayed, fits the critic's size" {
     const p = plan(&.{&.{ big, big }}, &.{8}, true);
     try std.testing.expectEqual(@as(u32, min_zoom), p.zoom);
     try std.testing.expect(p.cap < 8 and p.w * p.h <= max_px);
-    // zoom 8 for a 2x2 cell: each side's pane 16 px wide, the right one the base
     const right_x = 16 + gap;
     try std.testing.expectEqualSlices(u8, &blue, img.at(0, 0));
     try std.testing.expectEqualSlices(u8, &gold, img.at(right_x, 0));
