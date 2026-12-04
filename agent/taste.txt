@@ -183,3 +183,11 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   the synth had no mouth: formants and breath added, round 5)
 2026-12-04 collie and banger sounds (page 2026-12-04-robot-sound-a): "the new sounds are
   nice!" (every step right: whistle, nip, drive, blast, kick, death as built)
+2026-12-04 review pages: "i dont like the start stop button, when i click one of the buttons in
+  review it should autoplay" (built: a click on a side plays it, on the playing side stops)
+2026-12-04 collie in game (page 2026-12-03-collie): "collie looks nice"
+2026-12-04 reviews: "the review 2026-12-02-chars does not show any change between the morphs.
+  really bad work here"; "the 2026-12-02-roll review is old? ... old reviews should not be
+  kept" (stale pages dropped, see playbooks/review.txt)
+2026-12-04 wolf sounds (page 2026-12-04-wolf-sound, after the chest fix and one paw a
+  footfall): "NOW wolf sound review is nice, approved"

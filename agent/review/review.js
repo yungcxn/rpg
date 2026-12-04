@@ -27,14 +27,15 @@ const load = (src) => images[src] ??= new Promise(ok => {
   i.src = src;
 });
 
-// clips decode ahead (an AudioContext may start suspended, play resumes it on the key)
+// clips decode ahead (an AudioContext may start suspended: a click on a side resumes it)
 let ctx = null, stop_sound = () => {};
 const clips = {};
 const clip = (src) => clips[src] ??= fetch(src).then(r => r.arrayBuffer())
   .then(b => (ctx ??= new AudioContext()).decodeAudioData(b));
 
 // sound panes: every clip through its own gain, started at the same time, looping at the
-// shortest clip's length; the flip moves both gains at one instant (3 ms glide: no click)
+// shortest clip's length; a click on a side plays it (both start if stopped, the gains move
+// at one instant with a 3 ms glide: no click); a click on the side playing stops
 function listen(panes, stage, controls) {
   const st = { side: 0, sources: null, busy: false, gone: false, at: 0, end: 0, raf: 0 };
   const two = panes.length === 2;
@@ -52,7 +53,7 @@ function listen(panes, stage, controls) {
       b.append(cap);
       typers.push({ cap, data: fetch(p.typing).then(r => r.json()), shown: '' });
     }
-    b.onclick = () => hear(i);
+    b.onclick = () => pick(i);
     stage.append(b);
     clip(p.audio).then(c => text.textContent += ` · ${Math.round(c.duration)} s`,
       () => text.textContent += ' · could not load');
@@ -103,25 +104,28 @@ function listen(panes, stage, controls) {
     }
     if (st.sources) st.raf = requestAnimationFrame(type_on);
   }
-  const play = el('button', 'ctl', '▶ play');
   function stop() {
     st.sources?.forEach(s => s.stop());
     st.sources = null;
     cancelAnimationFrame(st.raf);
-    play.textContent = '▶ play';
+    boxes.forEach(b => b.classList.remove('playing'));
   }
   async function toggle() {
     if (st.busy) return;
     st.busy = true;
     try { if (st.sources) stop(); else await start(); } finally { st.busy = false; }
-    play.textContent = st.sources ? '■ stop' : '▶ play';
+    boxes.forEach((b, j) => b.classList.toggle('playing', !!st.sources && j === st.side));
+  }
+  async function pick(i) {
+    if (st.sources && i === st.side) return toggle();
+    hear(i);
+    if (!st.sources) await toggle();
+    boxes.forEach((b, j) => b.classList.toggle('playing', !!st.sources && j === st.side));
   }
   stop_sound = () => { st.gone = true; stop(); };
-  play.onclick = toggle;
   const flip = el('button', 'ctl', 'A/B flip');
   flip.title = 'left and right switch at the same instant';
-  flip.onclick = () => hear(st.side ^ 1);
-  controls.append(play);
+  flip.onclick = () => pick(st.side ^ 1);
   if (two) controls.append(flip);
   hear(0);
   return { toggle, flip: two ? flip.onclick : () => {} };
@@ -173,7 +177,8 @@ function show(si) {
     const a = listen(qtabs[0].panes, stage, controls);
     const flips = qtabs[0].panes.length === 2;
     const { prev, next } = navigation(si, main, (flips ? `answer in chat: "${si + 1} left" or ` +
-      `"${si + 1} right" · f flip · ` : 'listen · ') + 'space play / stop · n / p step');
+      `"${si + 1} right" · click a side to hear it · f flip · ` : 'click to hear · ') +
+      'space stop · n / p step');
     document.onkeydown = (e) => {
       if (e.key === ' ') { e.preventDefault(); a.toggle(); }
       else if (e.key === 'f') a.flip();

@@ -162,3 +162,7 @@
 2026-12-04-16 taste: collie and banger sounds nice; board reads only, now from the next list
 2026-12-04-17 sub sessions are the way of work: crew check, board jobs, short start dump
 2026-12-04-18 style round 2 decisions; review pages linked on the board, no firefox
+2026-12-04-19 wolf page reshot with the roar; stale reviews dropped; review autoplay
+2026-12-04-20 wolf paws one clean hit; gate skips crew dirs; cleanup job started
+2026-12-04-21 roar brush was a synth bug: chest passed white noise; brightness test
+2026-12-04-22 lean files rule: skill 17 to 9 KB, open.txt 22 to 6 KB, start dump 4 KB

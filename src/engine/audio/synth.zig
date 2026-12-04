@@ -141,6 +141,7 @@ pub fn render(segments: []const Segment, out: []i16) void {
             if (segment.detune != 0) {
                 voice = (voice + 0.5 * wave_at(segment.wave, detuned_phase, duty, noise)) / 1.5;
             }
+            const throat = voice;
             voice = voice * (1 - segment.breath) + noise * segment.breath;
 
             if (segment.formants[0] > 0) {
@@ -152,7 +153,7 @@ pub fn render(segments: []const Segment, out: []i16) void {
                     band.* += tune * high;
                     voiced += band.* * damping;
                 }
-                voice = voiced + voice * segment.chest;
+                voice = voiced + throat * segment.chest;
             }
             lowpass += soft * (voice - lowpass);
             out[sample_at] = sixteen_bit(lowpass * level * fade);

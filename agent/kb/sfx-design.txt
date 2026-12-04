@@ -165,3 +165,10 @@ texture variance (the user 2026-12-04: the fire like sound "overused, i hear it 
   passes, hz and formant_q) and breath (noise share) make vowels; without them a throat is
   a buzz and reads as a whoosh under other sounds (round 5, 2026-12-04). Judge a new sound
   alone first (tests/wolf.zig solos), then in its clip.
+- hiss hides from the meters (the roar, 2026-12-04, after rounds 3-6 the user still heard
+  "a brush like sound"): synth.zig's chest passed the breath mix (white noise at the
+  sample rate) unfiltered beside the mouth; the roar measured brightness 0.73, as bright
+  as a gas hiss (0.79), against the growl's 0.0006. Fixed (chest keeps the throat only).
+  Judge a voice by brightness (sfx.zig brightness: step energy over energy; a test keeps
+  roar and growl under 0.05), not only lufs, clicks and pitch. A user word (brush, buzz,
+  hiss, thin) maps to a measure: find it before retuning by ear.

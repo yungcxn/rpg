@@ -34,6 +34,6 @@ gets a log entry. Fix or accept (the user) and delete the line.
   banger) needs max 16 and Game.swing_robots u16 (kb/creatures.txt planned it)
 - the ui uses 751 of max_ui 768 sprites with every window open (lane font2, keys mode):
   17 left; raise max_ui or count before the next window grows
-- slow zig build install test: 26.9s, budget 20s (2026-12-04)
+- slow zig build install test: 20.6s, budget 20s (2026-12-04)
 - slow ls fl-*: 47.4s, budget 30s (2026-12-03)
 - slow firefox --new-tab http://127.0.0.1:47321/: 120.0s, budget 30s (2026-12-04)
