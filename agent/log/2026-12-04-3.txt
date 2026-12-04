@@ -1,0 +1,9 @@
+done: lane flora2 merged on the user's yes ("all proposed flowers are nice", taste.txt):
+hollyhock, foxglove, marguerite, coneflower, poppy, allium, lupin, iris at the
+sunflower's size (sheet rows 58-59 x 20-43, art.blooms, world.zig bloom clusters); details
+in lane-flora2.txt. The spawn cluster stood on the wide road (40,33): moved a row south to
+the verge (40,34 41,35 40,36), shot and checked. Goldens reblessed (image tile conflicts
+only). Gate --gpu green on the rerun; the first red was a gpu test window the user closed
+while testing.
+noticed and queued (open.txt): vampire.py defaults to VAMPIRE=a, the user's pick is h;
+the user's mix verdict (ambience louder against the foreground, taste.txt).

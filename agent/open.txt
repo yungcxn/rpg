@@ -1,9 +1,9 @@
 open: the agent's backlog, top first; the agent works it top down (playbooks/next.txt).
 One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. Debt: debt.txt.
 
-in flight (the user 2026-12-03: "parallelize as much as possible ... without ANY quality
-loss", pipeline what can be): merge each lane as it reports (playbooks/lanes.txt step 5),
-then remove its worktree; the next step of its item starts at once.
+in flight (agent use: the amount the user states at session start, else cost efficient
+only; code-dev skill 2026-12-04, replaces "parallelize as much as possible"): merge each
+lane on the user's yes (playbooks/lanes.txt step 5), then remove its worktree.
 - merged today: ui-build, artsetup, wind, cyborg3, pad (log 2026-12-03-24..27, 29), debug,
   crab, creatures-a, font2, voice, player-art, creatures-b, house (log 30, 31),
   cyborg-dawn, crabsound, vampire round 3 (log 33); the crab sounds: the user picked
@@ -15,14 +15,29 @@ then remove its worktree; the next step of its item starts at once.
   (big flowers at sunflower size), house3 (night windows, a in game, the barn), ground2
   (the user's path wider, their hatch in clusters; kb/design.txt m6 ground round 2).
   The user 2026-12-03: finish what runs, start no new work.
-- session 2026-12-04 (HEAD 5d537c3): /tmp scratch is gone (reboot); one background agent
+- stop point (the user 2026-12-04: "dont start new jobs. finish what youre currently on.
+  when all is done stop for now"): flora2 merge finished (log 2026-12-04-3);
+  the tripod and wolf-sound lanes to their reports
+  and pages; then stop. Next session: their pages to the user, merge on a yes, then the
+  queue in the line below (death screen, wolf-change, hands), and beside it (docs only)
+  the m2 concept round for cyborg, vampire and leopard specialties, then their sheet
+  cells and move sets, cyborg first (the user asked where they stand, 2026-12-04).
+  The sheet cells render from the picked models the user liked in the reviews: cyborg.py
+  defaults are the pick (dawn, touch a); vampire.py defaults to VAMPIRE=a but the pick is
+  h (small, the player's hair, red collar inside): set the default to h first (noticed).
+  Mix (the user 2026-12-04, taste.txt): ambience beds and calls louder against the
+  foreground (ui blips, attacks, hits overshadow them): measure today's bus levels (zig
+  build listen, loud), then lift the ambience or lower ui and combat, a listen page
+  before | after; after lane wolf-sound merges (it adds foreground sounds).
+- session 2026-12-04 (HEAD ec6bcaa): /tmp scratch is gone (reboot); one background agent
   per lane resumed from its lane log, each writes its lane log after every step (the
   user: "keep worklog syncd always so session abrupt is not destructive"). A cut session:
   read the three lane logs below, they hold the exact state; then resume the same way.
-  Scratch in ~/Documents/rpg-crew. flora2 done (lane log; gate --gpu green but the two
-  capture checks; 26 golden images blessed; judge new on all 8 after a north reshoot and
-  the lupins moved to 54..56 x 5..6): page ~/Documents/rpg-review/2026-12-03-flora2 served
-  on 47323, waits on the user's verdicts. house3 and ground2 merged
+  Scratch in ~/Documents/rpg-crew. flora2 merged 2026-12-04 on the user's yes ("all
+  proposed flowers are nice"): the spawn cluster moved a row south (40,34 41,35 40,36) off
+  the wide road; goldens reblessed; gate --gpu green (log 2026-12-04-3); worktree removed,
+  patch in ~/Documents/rpg-lane-archive.
+  house3 and ground2 merged
   2026-12-04 on the user's yes (taste.txt): debug_view.png tile conflict settled by the
   rebless; the barn (62..69 x 10..19) and the road arm met at 69,18: the arm stays 3
   wide (70..72) to row 19, 4 wide from row 20 (world.zig way calls); goldens reblessed;

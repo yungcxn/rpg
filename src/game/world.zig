@@ -393,6 +393,12 @@ const Builder = struct {
         b.prop(x, y, art.props.sunflower, 1, 2);
     }
 
+    fn bloom(b: *Builder, x: i32, y: i32, k: art.blooms.Kind) void {
+        b.require_free(x, y);
+        b.require_free(x, y + 1);
+        b.prop(x, y, art.blooms.of(k), 1, 2);
+    }
+
     // flora (agent/art/flora): the user's tree in another ramp and their recombined trees,
     // flower fields lying flat, tall plants you wade through (flora.zig)
     fn ramp_tree(b: *Builder, x: i32, y: i32, r: art.flora.Ramp) void {
@@ -1203,6 +1209,18 @@ fn build() World {
         .{ 36, 26 }, .{ 37, 27 }, .{ 38, 26 }, .{ 56, 34 }, .{ 57, 35 }, .{ 63, 20 },
         .{ 64, 20 }, .{ 68, 20 }, .{ 18, 34 }, .{ 19, 35 }, .{ 48, 56 }, .{ 49, 57 },
     }) |f| b.sunflower(f[0], f[1]);
+
+    // big flowers in clusters at the flower fields' rims, the cottage garden and the farmhouse
+    for ([_]struct { i32, i32, art.blooms.Kind }{
+        .{ 40, 34, .hollyhock },  .{ 41, 35, .foxglove },   .{ 40, 36, .hollyhock },
+        .{ 55, 5, .lupin },       .{ 56, 6, .lupin },       .{ 54, 6, .allium },
+        .{ 54, 11, .iris },       .{ 55, 12, .iris },       .{ 36, 54, .allium },
+        .{ 37, 55, .allium },     .{ 36, 56, .marguerite }, .{ 80, 38, .poppy },
+        .{ 81, 39, .poppy },      .{ 80, 40, .poppy },      .{ 43, 16, .marguerite },
+        .{ 44, 17, .marguerite }, .{ 43, 18, .coneflower }, .{ 23, 18, .hollyhock },
+        .{ 27, 18, .hollyhock },  .{ 31, 19, .coneflower }, .{ 32, 20, .coneflower },
+        .{ 79, 21, .marguerite }, .{ 80, 22, .coneflower },
+    }) |f| b.bloom(f[0], f[1], f[2]);
 
     const princess = [2]i32{ 46, 28 };
     b.require_free(princess[0], princess[1] + 1);

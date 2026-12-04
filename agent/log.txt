@@ -146,3 +146,4 @@
 2026-12-03-37 banger merged; robots.max 16; collie and banger lists joined
 2026-12-04-1 linecap catches merge markers; q rounds: mobs, tripod, leopard, features
 2026-12-04-2 house3 and ground2 merged: night windows, house a, barn, wide road, hatch clusters
+2026-12-04-3 flora2 merged: eight big flower species in clusters

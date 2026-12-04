@@ -18,7 +18,7 @@ work: the top open item that is not blocked by ask.txt.
 4. a taste line in ask.txt when the user's eye or ear decides (art, sound, feel).
 5. log entry (agent/tools/log.zig add), open.txt updated, then the user's save point
    line (the user commits, one author; code-dev step 7):
-   ! eval "$(sed -n '/^xgit()/,/^}/p' ~/.bashrc)" && xgit "<message>"
+   ! xgit "<message>"
 6. challenge: one line on what the agent would do differently, as a proposal in ask.txt
    only if it changes the plan.
 
