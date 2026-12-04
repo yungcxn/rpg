@@ -1,0 +1,2 @@
+done:
+- noted as debt: slow zig run -O ReleaseFast agent/tools/linecap.zig: 20.1s, budget 10s (2026-12-04)

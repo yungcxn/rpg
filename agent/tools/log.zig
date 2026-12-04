@@ -110,7 +110,7 @@ pub fn migrate(io: Io, gpa: std.mem.Allocator, root: Io.Dir, md: []const u8) !us
             }
             const l = next orelse break;
             var rest = l[3..];
-            if (isDate(rest)) {
+            if (is_date(rest)) {
                 date = rest[0..10];
                 rest = std.mem.trimStart(u8, rest[10..], " ");
             }
@@ -124,7 +124,7 @@ pub fn migrate(io: Io, gpa: std.mem.Allocator, root: Io.Dir, md: []const u8) !us
     return count;
 }
 
-fn isDate(s: []const u8) bool {
+fn is_date(s: []const u8) bool {
     if (s.len < 10) return false;
     for (s[0..10], 0..) |c, i| {
         const want_dash = i == 4 or i == 7;
@@ -195,7 +195,7 @@ test "a gap in a day's numbers never gives a used id" {
 }
 
 test "today is a date" {
-    try std.testing.expect(isDate(&today(std.testing.io)));
+    try std.testing.expect(is_date(&today(std.testing.io)));
 }
 
 test {

@@ -1,0 +1,20 @@
+patch 1: Game.zig renames (listener_pos, step_robots, ring_*, spawn_drop...) and consts; green
+patch 2: cut_bush(i), play_at, Player.feet_middle, tile_under_feet, facing_vec, overlap; green
+patch 3: inlined lift, wolf_gauge, first_filled_slot; bolt_hits folded; collect_drops; axis; green
+patch 4: Game/Talk.zig file struct, re-exported as Game.Talk; green
+patch 5: 61 tests to Game/test_{world,fight,robots,wolf,particles,util}.zig; green
+patch 6a: Game/Robots.zig (step, blast, steam, tripod beams, sounds, banger consts); green
+patch 6b: Game/Carry.zig (carry, throw, shot, drops, cut_bush); green
+patch 7: Game/Effects.zig, ambient_particles split in three spawns; green
+patch 8a: scene import cycle gone (Game/Lantern, robots/sounds, ui.bag_pitch, stamina_px); green
+patch 8b: Game/Hits.zig (strike, hit_*, cast, bolts, overlap, riposte); green
+patch 8c: Game/Steps.zig (step sounds, footfalls, growls, breath); green
+patch 8d: Game/Reach.zig (reach, things, pickups, bag); step_ui and menu stay in Game; green
+patch 9a: Game/Dummy.zig file struct (wobble, side, hits, body); green
+patch 9b: Game/Ring.zig and Game/Hush.zig file structs; green
+patch 9c: Game/Swing.zig file struct reset in one assignment; green
+patch 9d: item counts diff moved into ui.Hud.stock; green
+patch 10a: Game/Sounds.zig bounded list replaces gain, pan, pitch arrays; green
+patch 10b: unused imports and dead apple_heals cut from Game files; green
+noticed: view struct (draw_t, pad_glyphs) not done: needs a design choice (see result q)
+noticed: ui.zig (33), tests/wolf.zig (23), tests/voices.zig (13), debug.zig (5) keep their comments

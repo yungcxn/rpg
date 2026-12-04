@@ -5,6 +5,7 @@ const scene = @import("../scene.zig");
 const tile_px = art.tile_px;
 const world_mod = @import("../world.zig");
 const Game = @import("../Game.zig");
+const Lantern = @import("../Game/Lantern.zig");
 const lighting = @import("../lighting.zig");
 const items = @import("../items.zig");
 const ambience = @import("../ambience.zig");
@@ -54,8 +55,8 @@ pub fn lights(
     const lantern = if (game.player.shape().lantern) game.inventory.light() else null;
     if (lantern) |held| {
         const ground = [2]f32{ me.x + tile_px / 2, world_mod.bottom(me) - foot_row };
-        const height = if (player.held_lantern(game, me)) |s|
-            ground[1] - (s.y + player.flame[1])
+        const height = if (Lantern.held_lantern(game, me)) |s|
+            ground[1] - (s.y + Lantern.flame[1])
         else
             tile_px;
         const color = lighting.by_night(held.color, game.hour());

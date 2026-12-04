@@ -42,7 +42,7 @@ const Input = struct {
 
 // a call from a lane or subagent: its timings wait on the shared lock and it takes no log
 // ids; the hook runs in the main checkout, so it must not note them here
-fn fromLane(in: Input) bool {
+fn from_lane(in: Input) bool {
     return in.agent_id.len > 0 or std.mem.indexOf(u8, in.cwd, "/.claude/worktrees/") != null;
 }
 
@@ -75,12 +75,12 @@ pub fn main(init: std.process.Init) !void {
     if (std.mem.eql(u8, args[1], "post")) {
         const ms = input.duration_ms orelse return;
         if (input.tool_input.run_in_background or input.tool_input.command.len == 0) return;
-        if (fromLane(input)) return;
-        if (try sharedCpu(io, arena)) return;
+        if (from_lane(input)) return;
+        if (try shared_cpu(io, arena)) return;
         try debt.check(io, arena, root, input.tool_input.command, ms / 1000);
     } else if (std.mem.eql(u8, args[1], "stop")) {
         if (input.stop_hook_active) return;
-        if (!try codeChanged(io, arena)) return;
+        if (!try code_changed(io, arena)) return;
         const fp = try gate.fingerprint(io, arena, root);
         var hex: [16]u8 = undefined;
         _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{fp});
@@ -102,7 +102,7 @@ pub fn main(init: std.process.Init) !void {
 // not the command's own, so it is no debt (2026-12-02: noise lines from parallel agents)
 const heavy = [_][]const u8{ "zig", "blender", "rpg" };
 
-fn sharedCpu(io: Io, gpa: std.mem.Allocator) !bool {
+fn shared_cpu(io: Io, gpa: std.mem.Allocator) !bool {
     const parent = std.os.linux.getppid();
     var proc = try Io.Dir.openDirAbsolute(io, "/proc", .{ .iterate = true });
     defer proc.close(io);
@@ -112,23 +112,23 @@ fn sharedCpu(io: Io, gpa: std.mem.Allocator) !bool {
         if (pid == parent) continue;
         const path = try std.fmt.allocPrint(gpa, "{s}/comm", .{e.name});
         const comm = proc.readFileAlloc(io, path, gpa, .limited(64)) catch continue;
-        if (isHeavy(std.mem.trimEnd(u8, comm, "\n"))) return true;
+        if (is_heavy(std.mem.trimEnd(u8, comm, "\n"))) return true;
     }
     return false;
 }
 
-fn isHeavy(name: []const u8) bool {
+fn is_heavy(name: []const u8) bool {
     for (heavy) |h| if (std.mem.eql(u8, name, h)) return true;
     return false;
 }
 
 test "builds, blender and the game share the cpu, the shell does not" {
-    try std.testing.expect(isHeavy("zig") and isHeavy("blender") and isHeavy("rpg"));
-    try std.testing.expect(!isHeavy("bash") and !isHeavy("hook"));
+    try std.testing.expect(is_heavy("zig") and is_heavy("blender") and is_heavy("rpg"));
+    try std.testing.expect(!is_heavy("bash") and !is_heavy("hook"));
 }
 
-fn codeChanged(io: Io, gpa: std.mem.Allocator) !bool {
-    for (try gate.changedPaths(io, gpa)) |p| {
+fn code_changed(io: Io, gpa: std.mem.Allocator) !bool {
+    for (try gate.changed_paths(io, gpa)) |p| {
         if (std.mem.startsWith(u8, p, "agent/log/")) continue;
         if (std.mem.startsWith(u8, p, "agent/review/")) continue;
         // docs and specs (kb, playbooks, art specs): text the build does not read
@@ -269,9 +269,9 @@ test "hook input parses the fields it needs, ignores the rest" {
         .ignore_unknown_fields = true,
     });
     try std.testing.expectEqualStrings("zig build", in.tool_input.command);
-    try std.testing.expect(!fromLane(in));
-    try std.testing.expect(fromLane(.{ .cwd = "/r/.claude/worktrees/agent-x" }));
-    try std.testing.expect(fromLane(.{ .agent_id = "a1" }));
+    try std.testing.expect(!from_lane(in));
+    try std.testing.expect(from_lane(.{ .cwd = "/r/.claude/worktrees/agent-x" }));
+    try std.testing.expect(from_lane(.{ .agent_id = "a1" }));
     try std.testing.expectEqual(45000.5, in.duration_ms.?);
 }
 

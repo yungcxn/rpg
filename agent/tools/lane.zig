@@ -36,7 +36,7 @@ fn binary(bytes: []const u8) bool {
 
 pub const Tile = struct { x: u32, y: u32 };
 
-pub fn mergeTiles(
+pub fn merge_tiles(
     gpa: std.mem.Allocator,
     base: png.Rgba,
     ours: png.Rgba,
@@ -54,10 +54,10 @@ pub fn mergeTiles(
         var tx: u32 = 0;
         while (tx * tile < w) : (tx += 1) {
             const t: Tile = .{ .x = tx, .y = ty };
-            if (sameTile(lane, base, t, w, h)) continue;
-            if (sameTile(ours, base, t, w, h)) {
-                copyTile(out, lane, t);
-            } else if (!sameTile(ours, lane, t, w, h)) {
+            if (same_tile(lane, base, t, w, h)) continue;
+            if (same_tile(ours, base, t, w, h)) {
+                copy_tile(out, lane, t);
+            } else if (!same_tile(ours, lane, t, w, h)) {
                 try conflicts.append(gpa, t);
             }
         }
@@ -70,7 +70,7 @@ fn pixel(img: png.Rgba, x: usize, y: usize) u32 {
     return @bitCast(img.at(x, y).*);
 }
 
-fn sameTile(a: png.Rgba, b: png.Rgba, t: Tile, w: u32, h: u32) bool {
+fn same_tile(a: png.Rgba, b: png.Rgba, t: Tile, w: u32, h: u32) bool {
     for (t.y * tile..@min(h, (t.y + 1) * tile)) |y| {
         for (t.x * tile..@min(w, (t.x + 1) * tile)) |x|
             if (pixel(a, x, y) != pixel(b, x, y)) return false;
@@ -78,7 +78,7 @@ fn sameTile(a: png.Rgba, b: png.Rgba, t: Tile, w: u32, h: u32) bool {
     return true;
 }
 
-fn copyTile(out: png.Rgba, src: png.Rgba, t: Tile) void {
+fn copy_tile(out: png.Rgba, src: png.Rgba, t: Tile) void {
     for (t.y * tile..@min(out.h, (t.y + 1) * tile)) |y| {
         for (t.x * tile..@min(out.w, (t.x + 1) * tile)) |x|
             out.at(x, y).* = @bitCast(pixel(src, x, y));
@@ -153,11 +153,11 @@ fn one(c: *Ctx, path: []const u8) !void {
             "deleted on one side"
         else
             "binary, main kept"),
-        .text => if (try mergeText(c, path, base.?)) |n| {
+        .text => if (try merge_text(c, path, base.?)) |n| {
             try conflict(c, path, try std.fmt.allocPrint(c.arena, "hunks {d}, markers left", .{n}));
             action = .conflict;
         },
-        .tiles => if (!try mergePng(c, path, base.?, ours.?, lane.?)) {
+        .tiles => if (!try merge_png(c, path, base.?, ours.?, lane.?)) {
             action = .conflict;
         },
     }
@@ -168,7 +168,7 @@ fn conflict(c: *Ctx, path: []const u8, why: []const u8) !void {
     try c.conflicts.append(c.arena, try std.fmt.allocPrint(c.arena, "{s}: {s}", .{ path, why }));
 }
 
-fn mergeText(c: *Ctx, path: []const u8, base: []const u8) !?u32 {
+fn merge_text(c: *Ctx, path: []const u8, base: []const u8) !?u32 {
     try Io.Dir.cwd().createDirPath(c.io, ".zig-cache");
     try Io.Dir.cwd().writeFile(c.io, .{ .sub_path = base_tmp, .data = base });
     const lane = try std.fs.path.join(c.arena, &.{ c.wt, path });
@@ -182,13 +182,19 @@ fn mergeText(c: *Ctx, path: []const u8, base: []const u8) !?u32 {
     return code;
 }
 
-fn mergePng(c: *Ctx, path: []const u8, base: []const u8, ours: []const u8, lane: []const u8) !bool {
+fn merge_png(
+    c: *Ctx,
+    path: []const u8,
+    base: []const u8,
+    ours: []const u8,
+    lane: []const u8,
+) !bool {
     const a = c.arena;
-    const b = png.decode(a, base) catch return conflictFalse(c, path, image_file.not_rgba8);
-    const m = png.decode(a, ours) catch return conflictFalse(c, path, image_file.not_rgba8);
-    const l = png.decode(a, lane) catch return conflictFalse(c, path, image_file.not_rgba8);
+    const b = png.decode(a, base) catch return conflict_false(c, path, image_file.not_rgba8);
+    const m = png.decode(a, ours) catch return conflict_false(c, path, image_file.not_rgba8);
+    const l = png.decode(a, lane) catch return conflict_false(c, path, image_file.not_rgba8);
     var tiles: std.ArrayList(Tile) = .empty;
-    const out = try mergeTiles(a, b, m, l, &tiles);
+    const out = try merge_tiles(a, b, m, l, &tiles);
     if (!c.dry) try image_file.write_png(c.io, a, path, out);
     if (tiles.items.len == 0) return true;
     var why: std.Io.Writer.Allocating = .init(a);
@@ -198,7 +204,7 @@ fn mergePng(c: *Ctx, path: []const u8, base: []const u8, ours: []const u8, lane:
     return false;
 }
 
-fn conflictFalse(c: *Ctx, path: []const u8, why: []const u8) !bool {
+fn conflict_false(c: *Ctx, path: []const u8, why: []const u8) !bool {
     try conflict(c, path, why);
     return false;
 }
@@ -265,19 +271,19 @@ test "decide: captures never copied, lane logs always" {
     try testing.expectEqual(Action.copy, decide("agent/log/lane-a.txt", null, null, "z"));
 }
 
-fn testImage(gpa: std.mem.Allocator, w: u32, h: u32) !png.Rgba {
+fn test_image(gpa: std.mem.Allocator, w: u32, h: u32) !png.Rgba {
     const img: png.Rgba = .{ .w = w, .h = h, .px = try gpa.alloc(u8, w * h * 4) };
     @memset(img.px, 0);
     return img;
 }
 
-test "mergeTiles: lane only tiles taken, both changed differently kept as main" {
+test "merge_tiles: lane only tiles taken, both changed differently kept as main" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const base = try testImage(a, 48, 32);
-    const ours = try testImage(a, 48, 32);
-    const lane = try testImage(a, 48, 32);
+    const base = try test_image(a, 48, 32);
+    const ours = try test_image(a, 48, 32);
+    const lane = try test_image(a, 48, 32);
     lane.at(3, 3).* = .{ 1, 2, 3, 255 };
     ours.at(17, 0).* = .{ 9, 9, 9, 255 };
     ours.at(33, 20).* = .{ 5, 5, 5, 255 };
@@ -285,7 +291,7 @@ test "mergeTiles: lane only tiles taken, both changed differently kept as main" 
     ours.at(20, 20).* = .{ 7, 7, 7, 255 };
     lane.at(20, 20).* = .{ 7, 7, 7, 255 };
     var conflicts: std.ArrayList(Tile) = .empty;
-    const out = try mergeTiles(a, base, ours, lane, &conflicts);
+    const out = try merge_tiles(a, base, ours, lane, &conflicts);
     try testing.expectEqual([4]u8{ 1, 2, 3, 255 }, out.at(3, 3).*);
     try testing.expectEqual([4]u8{ 9, 9, 9, 255 }, out.at(17, 0).*);
     try testing.expectEqual([4]u8{ 5, 5, 5, 255 }, out.at(33, 20).*);
@@ -294,17 +300,17 @@ test "mergeTiles: lane only tiles taken, both changed differently kept as main" 
     try testing.expectEqualSlices(Tile, &.{.{ .x = 2, .y = 1 }}, conflicts.items);
 }
 
-test "mergeTiles: a lane that grew the sheet brings its new rows" {
+test "merge_tiles: a lane that grew the sheet brings its new rows" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const base = try testImage(a, 16, 16);
-    const ours = try testImage(a, 16, 16);
+    const base = try test_image(a, 16, 16);
+    const ours = try test_image(a, 16, 16);
     ours.at(0, 0).* = .{ 4, 4, 4, 255 };
-    const lane = try testImage(a, 16, 40);
+    const lane = try test_image(a, 16, 40);
     lane.at(5, 35).* = .{ 8, 8, 8, 255 };
     var conflicts: std.ArrayList(Tile) = .empty;
-    const out = try mergeTiles(a, base, ours, lane, &conflicts);
+    const out = try merge_tiles(a, base, ours, lane, &conflicts);
     try testing.expectEqual(@as(u32, 40), out.h);
     try testing.expectEqual([4]u8{ 4, 4, 4, 255 }, out.at(0, 0).*);
     try testing.expectEqual([4]u8{ 8, 8, 8, 255 }, out.at(5, 35).*);

@@ -25,7 +25,7 @@ code (style pass round 2, the user 2026-12-04):
 - no comments in the project's code (src, tests, agent/tools) unless really necessary;
   then lower case, no full stop ("which code? my code in this project should never have
   comments unless really necessary"). Each file's pass cuts them.
-- the big file splits as the audits plan them (kb/style-audit.txt patch orders), all.
+- the big file splits as the audits planned them, all (done 2026-12-04).
 - snake_case functions stay.
 - metaprogramming is kept to be reused (src/engine/util/hack.zig stays, the user: "zig is
   really advanced wrt that"): reach for comptime reflection where it removes code.
@@ -528,3 +528,41 @@ files gitignored. Game rips: only what the user fetches by hand; the tooling onl
   pieces) in the player's inventory, so every level can be bought and checked; out before
   release. The tree menu, its items and the forms branches are built right after the
   style pass's game lane.
+- cyborg movement (the user 2026-12-04, page 2026-12-04-cyborg-move-2): one dash merging
+  three options: the afterimage dash's afterimages as they are, the booster skate's line
+  on the ground, the rail step's ground circle. No game mechanic of its own (movement
+  only). The cyborg's specialty for progression: the charged overdrive punch destroys rock
+  obstacles (routes that open only to it).
+- rock gates (the user 2026-12-04): three rock tiers, broken by the overdrive punch at
+  charge level 1, 3 and 5 (each from its level up).
+- cyborg charge (the user 2026-12-04): hold the attack button while doing anything
+  (running, dashing, standing) to charge; release fires the cannon or throws the punch
+  (mega man x's buster). Higher levels need clearly longer charging; the effects grow with
+  it. Dash: faster, more afterimages, no line on the ground, the ground circle only on
+  landing.
+- cyborg saber levels (the user 2026-12-04): much more visual change from level to level;
+  the blade ever more curved, level 3 fully curved with an extreme smear.
+- vampire and werewolf round 1 verdicts (the user 2026-12-04): the bat swarm as shown
+  (base and enhanced); the drain is done with the hand, the latch drains nothing; the
+  blood shield red. Round 2: the mist step a mix of takes b and c; the eyes' glow behind,
+  less extreme, less to the front, plus a glow variant further from the eye; the werewolf
+  levels without the big block and a colour variant; the howl more detailed.
+
+the human (the user 2026-12-04, crew human-kit concept):
+- movement: swim (deep water, stamina); a deeper sea where no one can swim (the world's
+  edge); swim animations for each (the human and every form, read as that).
+- weapons and the special right hand items are human only; the left hand (not drawn on
+  the sprite) works in every form. People react to the form the player is in (they know
+  you in it, or take you for someone else).
+- consumables: Scare 'em (a flare: lights a spot, scares night creatures, marks a place),
+  Slowheal (heals over time), Ragebait (draws grazers and the collie's herd).
+- unlocks: every ability's first level is a found tool item; each form's first base
+  attack (the werewolf's scratch, the cyborg's blaster) is there from the start; later
+  levels by the tree.
+- more human tools and specialties: many more ideas (skylanders obstacles, zelda old to
+  new, pokemon and others), asked in q and a rounds.
+- skill tree economy (the user 2026-12-04, crew tree-plan draft): everything is buyable
+  (the world holds at least the tree's whole cost); the blade branch is a root plus the
+  14 class nodes; node names: options per branch, the user picks. No split into story
+  and side paths: every gate (big rocks included) may block the way on; players stay
+  locked out until they find out themselves (a game that enforces discovery).

@@ -385,6 +385,11 @@ pub fn feet(self: *const Player) [4]f32 {
     return .{ self.pos[0] + box_x, self.pos[1] + box_y, box_w, box_h };
 }
 
+pub fn feet_middle(self: *const Player) [2]f32 {
+    const f = self.feet();
+    return .{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
+}
+
 pub fn flinching(self: *const Player) bool {
     return self.mode != .roll and @abs(self.knock[0]) + @abs(self.knock[1]) > flinch_knock;
 }

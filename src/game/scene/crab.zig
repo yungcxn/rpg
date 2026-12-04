@@ -5,12 +5,13 @@ const Game = @import("../Game.zig");
 const robots_mod = @import("../robots.zig");
 const sfx = @import("../sfx.zig");
 const common = @import("frames.zig");
+const sounds = @import("../robots/sounds.zig");
 const crab = @import("crab.zig");
 const Dir = art.Dir;
 const tile_px = art.tile_px;
 
 const idle_ticks = 30;
-const chase_ticks = 6;
+const chase_ticks = sounds.crab_chase_ticks;
 const spin_ticks = 2;
 const sway_ticks = 15;
 pub const kick_ticks = 8;
@@ -23,7 +24,7 @@ comptime {
     }
 }
 
-const Move = enum(u8) { clamp, jab, spin };
+const Move = sounds.CrabMove;
 
 const guard_frame = std.EnumArray(Dir, u32).init(.{
     .down = 0,
@@ -93,30 +94,6 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const x = pos[0] + robots.row(i).size / 2 - crab_art.w * tile_px / 2 + dx;
     const cell = art.strip_cell(anim, frame);
     return art.feet_up(art.sprite(x, pos[1], cell, crab_art.w, 2), crab_art.feet_up);
-}
-
-pub fn sound(
-    robots: *const robots_mod.Robots,
-    i: usize,
-    e: ?robots_mod.Event,
-    tick: u32,
-) ?sfx.Sfx {
-    const move: Move = @fromBackingInt(@intCast(robots.pick[i]));
-    const event = e orelse {
-        if (robots.state[i] != .chase or tick % chase_ticks != 0) return null;
-        return if (tick / chase_ticks % 2 == 0) .crab_skitter else .crab_skitter_b;
-    };
-
-    return switch (event) {
-        .alert => Game.robot_sounds.get(.alert),
-        .windup => if (move == .spin) .crab_whirr else Game.robot_sounds.get(.windup),
-        .lunge => switch (move) {
-            .clamp => if (robots.state[i] == .again) .crab_clack_b else .crab_clack,
-            .jab => Game.robot_sounds.get(.lunge),
-            .spin => null,
-        },
-        .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
-    };
 }
 
 const spin_shiver_px = 1;

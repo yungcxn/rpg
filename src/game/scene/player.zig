@@ -8,19 +8,13 @@ const Player = @import("../Player.zig");
 const flora = @import("../flora.zig");
 const common = @import("frames.zig");
 const Dynamic = @import("dynamic.zig");
+const Lantern = @import("../Game/Lantern.zig");
+const held_lantern = Lantern.held_lantern;
 const Dir = art.Dir;
 
 const sword_offset = [2]f32{ -tile_px, -tile_px / 2 };
 const sword_feet_up = 8;
 
-const hand = std.enums.EnumArray(Dir, [2]f32).init(.{
-    .down = .{ 12, 17 },
-    .up = .{ 1, 15 },
-    .right = .{ 9, 17 },
-    .left = .{ 1, 17 },
-});
-
-pub const flame = [2]f32{ 3, 4 };
 const carry_dy = 11;
 
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
@@ -37,21 +31,6 @@ fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     const x = me.x + p.overhang();
     const at = [2]f32{ x + sword_offset[0], me.y + sword_offset[1] };
     return art.feet_up(art.sprite(at[0], at[1], @bitCast(c), 3, 3), sword_feet_up);
-}
-
-pub const Flame = struct { at: [2]f32, foot: f32 };
-
-pub fn lantern_flame(game: *const Game) ?Flame {
-    const s = held_lantern(game, game.player.sprite()) orelse return null;
-    return .{ .at = .{ s.x + flame[0], s.y + flame[1] }, .foot = world_mod.bottom(s) };
-}
-
-pub fn held_lantern(game: *const Game, me: art.Sprite) ?art.Sprite {
-    const p = &game.player;
-    const hands_free = p.mode != .roll and p.mode != .morph and p.shape().lantern;
-    if (game.inventory.held != .lantern or !hands_free) return null;
-    const o = hand.get(game.player.dir);
-    return art.sprite(me.x + o[0], me.y + o[1], art.items.lantern_held, 1, 1);
 }
 
 test "the sword overlay stands on the player's feet row (its shadow and light count from there)" {

@@ -91,10 +91,7 @@ pub fn draw(out: []art.Sprite, game: *const Game) usize {
     return n;
 }
 
-pub fn stamina_px(stamina: f32) u8 {
-    const share = std.math.clamp(stamina / Game.max_stamina, 0, 1);
-    return @intFromFloat(@round(share * art.stamina.fill_total));
-}
+pub const stamina_px = Game.stamina_px;
 
 fn stamina_bar(out: []art.Sprite, y: f32, game: *const Game) usize {
     const S = art.stamina;

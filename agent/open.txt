@@ -2,36 +2,44 @@ open: the backlog, top first (playbooks/next.txt). One line each with pointers; 
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
 - next, top first:
-  1. style pass round 2 (kb/design.txt code, kb/style-audit.txt: game and robots left):
-     lanes as chains of crew jobs (agent/crew/style-<lane>-<n>, rules crew/_shared/
-     lane.txt), worktrees ~/Documents/rpg-lanes/<lane>. Merged: tools 1-11 (px, raster),
-     player 1-9, scene 1-9, tools 12-15, robots and world 1-10 plus poise.zig and scene
-     constant groups. Next: the game lane (brief agent/crew/style-game-1), after the
-     user's save point.
-  2. skill tree right after the game lane (kb/hands-tree.txt, kb/design.txt skill tree):
+  1. skill tree, next (game lane merged; needs the user's save point): the lane first
+     writes agent/crew/tree-plan/result.txt into kb/hands-tree.txt with the user's rules
+     (everything buyable, first level a found item, form base attacks free, root plus 14
+     blade nodes, names picked by the user later), then builds (crew tree-plan draft;
+     kb/hands-tree.txt, kb/design.txt skill tree):
      the menu, enhancers and heart and stamina pieces, a branch per form with the levels
      decided (cyborg weapons and saber, vampire, werewolf); in development the start
      inventory holds the upgrade items (no debug mode)
-  3. mix pass: ambience louder against the foreground (the user); measure the buses, a
-     listen page before | after
-  4. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
+  2. mix pass: done in lane mix (Mixer.ambience_lu 5, runner.Split parts); its page in
+     ask.txt; on a yes: bless the 9 sound lines, merge, remove the worktree
+  3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
      (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
      user's freesound token for the first search; ~25 files (animals, steps, machinery,
      ambience); decoding ogg for measurement still open (no decoder in std)
-  5. mother 1 and 2 sheets into agent/reference (by hand: the site refuses scripts)
-  6. combat overhaul (kb/design.txt combat overhaul): a) done: Hedgecutter, Bridgebreaker,
+  4. mother 1 and 2 sheets into agent/reference (by hand: the site refuses scripts)
+  5. combat overhaul (kb/design.txt combat overhaul): a) done: Hedgecutter, Bridgebreaker,
      Wren, b) done: Shepherd's Reach, Shears, Boulderhead, Well Chain, c) the branch
      table and movement in code (after the game lane: Game, combat, Player), d) a lane per
      class (frames, smear, particles, sounds, the specialty)
-  7. forms (kb/design.txt forms, kits review, form levels): a) review grid (all options
-     of a slot on one page: done), b) cyborg movement round 2 (crew cyborg-move-2: 7
-     options on one page, in ask.txt), c) the
-     cyborg charge (5 levels for cannon and punch, mmx style charge anims) and saber (3
-     levels, own names, last green) concepts as pages, d) vampire: red mist, red eyes,
-     drain aura and latch on mana, bat swarm and blood shield 2 levels each, e) werewolf
-     3 scariness levels, howl range, claw armor degrade, f) a tree branch per form, g)
-     lanes: cyborg, vampire, leopard. Mega man zero sheets into agent/reference (by hand)
-  8. the queue: death screen still air, wolf-change, wolf-art, hands and tree
+  6. forms (kb/design.txt forms, kits review, form levels): a) review grid (all options
+     of a slot on one page: done), b) cyborg movement picked (one dash: afterimages,
+     skate line, rail ground circle; the punch breaks rocks), c) the
+     cyborg charge (5 levels for cannon and punch) and saber (3 levels) page: crew
+     round 2 (opus, references studied) running; rock tiers at levels 1, 3, 5, d) vampire red mist,
+     red eyes, drain, blood shield, bat swarm
+     and e) werewolf 3 scariness levels, howl: vamp-wolf round 2 running, claw armor
+     degrade in the build, f) a tree branch per form, g)
+     lanes: cyborg, vampire, leopard, each with its own morph in and morph out (the
+     change itself: particles, light, body, the hud, sound; a forced change back torn,
+     kb/morph-detail.txt), shown on a review page first, h) once the feedback is built:
+     a second, wider preview round of more options per form (further levels, fully new paths) on
+     grid
+     pages, i) the unmorphed player's own round (human-kit and human-tools drafts done;
+     q and a rounds on the tools next): movement,
+     specialties and levels beyond
+     the combat overhaul's weapons (the user: "the unmorphed player also has much to
+     do"). Mega man zero sheets into agent/reference (by hand)
+  7. the queue: death screen still air, wolf-change, wolf-art, hands and tree
      (kb/hands-tree.txt)
 - generic features after the queue (kb/design.txt generic features): a string table for
   every visible text and name (english default; the sign texts are placeholders the user
@@ -42,7 +50,6 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   (they read green on grass); after the scene lane merges
 
 noticed (fix or decide; one line each)
-- gate prints only a failure's tail: it hid 25 of 26 changed golden images; list every red
 - review pages stack panes under ~1500 px width: keep LEFT | RIGHT, scale down
 - px grade has no house stamps (houses judged only); world art pages lack night and motion
 - shot scripts let crabs hit the player mid shot: a ctl hold for creatures
@@ -52,13 +59,10 @@ noticed (fix or decide; one line each)
 - a light attack held into the charge has its blade out one tick (Player.zig:272); step
   dust from foot a always at x-2 (Game.zig:475); claws on robots play the sword's guard
   clink; hit sparks ~11 px high on the tripod (robot_feet_dy for every kind)
-- ctl's game processes inherit the flock fd and hold /tmp/rpg-heavy.lock (close it before
-  exec or flock -o)
 - the tripod wake clip peaks at 0 dbfs (burst and hurt together): headroom
 - the explorer never tests the banger at night; zig build test -Dbless rewrites 8 passing
   goldens' sound lines (a bless filter); linecap flags # lines of agent/art sheet.txt
 - px free knows no reserved blank frames (claws recover, pounce wind up, stamp rects)
-- the post hook names a compound Bash call by its first word: time single commands only
 - crew jobs wrote /tmp scratch and answered in markdown against their frame
 - the crab's alert, jab and windup play the grazer's robot_*; grazer and crab sounds play
   full at any distance (one fall for every kind: a q)
@@ -66,12 +70,13 @@ noticed (fix or decide; one line each)
   only if a measurement of their readers shows a gain
 - robots.zig: the tripod's Lookout and tile helpers in scene/robot.zig could be a
   robots/tripod file; circle, braced, in_blast, in_ring still in robots.zig
+- Game still carries draw_t and pad_glyphs (presentation on the sim state): a scene.View
+  passed beside game (style game lane q; threads through sprites, lights, windows, debug)
+- comments left in ui.zig (33), tests/wolf.zig (23), tests/voices.zig (13), debug.zig (5)
 - engine leftovers: R.Frame_pixels (main.zig) wants FramePixels; &base into Queue,
   SwapChain, Resources init; Audio chunk_frames beside Mixer.block_frames
 - the q playbook should grep kb/design.txt hard rules before offering options
 - crew forms-kits had one Bash call denied (curl to the local review server, its guess)
-- debt got "slow zig build test 600.1s" (2026-12-04) that no run of mine took: likely a
-  flock wait timed as the build; the post hook should skip calls that waited on the lock
 
 milestones (the user may reorder)
 - m5 ui: no text turns a page yet; controls menu action icons; stacks hold 9; the wolf form
@@ -81,7 +86,8 @@ milestones (the user may reorder)
 - m6 world (kb/world-plan.txt, kb/design.txt m6): next 3d tree species (pine, birch,
   willow at the pond), undergrowth (the user's brambles 3,11..14, logs, stumps), the south
   forest band; house3 follow ups in ask.txt; props after; robots walk tall plants with legs
-  showing and no rustle. Taste: grid drawn props read amateur, 3d renders pass
+  showing and no rustle. Taste: grid drawn props read amateur, 3d renders pass. Rock
+  obstacles in three tiers the cyborg's punch breaks at charge 1, 3 and 5, gating routes
 - m3 creatures (kb/creatures.txt, kb/enemy-concepts.txt): next kite and pigeonhole (B
   picked), then buzzard and stag looks, baler, condenser, shrike, lamp heron, burning
   glass, murmuration, the mower reworked, the pike; collie night bedding and the drive's

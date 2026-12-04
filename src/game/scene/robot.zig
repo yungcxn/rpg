@@ -9,6 +9,7 @@ const robots_mod = @import("../robots.zig");
 const sfx = @import("../sfx.zig");
 const tripod = @import("../tripod.zig");
 const palette = @import("palette");
+const machine_sounds = @import("../robots/sounds.zig");
 const common = @import("frames.zig");
 const cull = @import("cull.zig");
 const crab = @import("crab.zig");
@@ -261,7 +262,8 @@ fn crab_heard(r: *robots_mod.Robots, at: [2]f32, until: robots_mod.State) [200]?
     for (&out, 0..) |*o, n| {
         if (n > 0 and r.state[0] == until) break;
         const tick: u32 = @intCast(n);
-        o.* = crab.sound(r, 0, r.update(0, at, tick, &world_mod.overworld.solid), tick);
+        const event = r.update(0, at, tick, &world_mod.overworld.solid);
+        o.* = machine_sounds.crab_sound(r, 0, event, tick);
     }
     return out;
 }
@@ -285,7 +287,7 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     const second = clamp.windup + clamp.active + clamp.gap;
     for (heard, 0..) |h, n| {
         var want: ?sfx.Sfx = null;
-        if (n == 0) want = Game.robot_sounds.get(.windup);
+        if (n == 0) want = machine_sounds.robot_sounds.get(.windup);
         if (n == clamp.windup) want = .crab_clack;
         if (n == second) want = .crab_clack_b;
         try t.expectEqual(want, h);

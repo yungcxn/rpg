@@ -191,3 +191,23 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   kept" (stale pages dropped, see playbooks/review.txt)
 2026-12-04 wolf sounds (page 2026-12-04-wolf-sound, after the chest fix and one paw a
   footfall): "NOW wolf sound review is nice, approved"
+2026-12-04 cyborg levels page: the dash "is nice, should be faster and more after images. the
+  line on the ground is ugly and the circle should be there when landing not from start".
+  Weapon levels: "not nice sadly. its not as creative. the detailing is okay. but its not
+  really creative and inspired from mmx across the board"; charging nice but longer; "even
+  the loading anim can be more detailed. especially the projectile should also grow in size
+  and be animated with higher levels having different styles"; end hit effects at high
+  levels nice but need more and better detailing; the punch's load "is shaking at the end
+  thats too much movement"; its end hit and hand anim nice; its load "looks nice at its
+  base but can be quirked a bit"
+2026-12-04 cyborg saber levels: "i want much more visual change than you did. especially the
+  sword from x to z saber should be more curved. z saber should be fully curved with a
+  extreme visual schmiereffekt" (smear)
+2026-12-04 levels in general: "more difference in there between levels so a level up feels
+  rewarding"
+2026-12-04 vampire and werewolf page: mist step "new mix of b and c"; eyes "back glow but not
+  so extrem. not to the front as much. and also show me a glowing variant ... but not so
+  close to eye"; "drain should be with hand. no latch drain anymore didnt like"; shield
+  "circle must be red not blue"; "bat ideas are nice"; werewolf "nice but whats the big
+  block? thats weird. and play more with colors ... so one without this huge block and one
+  with dif colors"; howl "nice but should be more detailed!"

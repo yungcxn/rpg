@@ -1,0 +1,142 @@
+// the particles the world and the player throw up.
+const std = @import("std");
+const art = @import("../art.zig");
+const world_mod = @import("../world.zig");
+const Player = @import("../Player.zig");
+const input = @import("../input.zig");
+const lighting = @import("../lighting.zig");
+const dialogue = @import("../dialogue.zig");
+const voice = @import("../voice.zig");
+const items = @import("../items.zig");
+const sfx = @import("../sfx.zig");
+const ambience = @import("../ambience.zig");
+const combat = @import("../combat.zig");
+const spells = @import("../spells.zig");
+const particles = @import("../particles.zig");
+const tripod = @import("../tripod.zig");
+const Game = @import("../Game.zig");
+const zap_extra = @import("Effects.zig").zap_extra;
+const util = @import("test_util.zig");
+const press = util.press;
+
+test "particles: a run kicks up the ground behind the feet, by what it is made of" {
+    const t = std.testing;
+    const Case = struct { tile: [2]i32, kind: particles.Kind };
+    for ([_]Case{
+        .{ .tile = .{ 26, 30 }, .kind = .dust },
+        .{ .tile = .{ 13, 11 }, .kind = .grain },
+        .{ .tile = .{ 40, 26 }, .kind = .blade },
+        .{ .tile = .{ 32, 17 }, .kind = .drop },
+    }) |c| {
+        var g = Game.init(&world_mod.overworld);
+        g.weather_forced = .{};
+        g.teleport(c.tile[0], c.tile[1]);
+        var run = press(.right);
+        run.insert(.run);
+        var seen: usize = 0;
+        var behind = true;
+        for (0..60) |_| {
+            g.step(run);
+            seen = @max(seen, g.parts.count(c.kind));
+            const x = g.player.feet_middle()[0];
+            for (0..g.parts.n) |i| {
+                const k = g.parts.kind[i];
+                if (k == c.kind and k != .drop) behind = behind and g.parts.ground(i)[0] < x + 4;
+            }
+        }
+        try t.expect(seen > 0);
+        try t.expect(behind);
+    }
+    var g = Game.init(&world_mod.overworld);
+    g.teleport(26, 30);
+    g.step(press(.roll));
+    try t.expect(g.parts.count(.dust) >= 2);
+}
+
+test "particles: the same inputs give the same particles (replays, golden frames)" {
+    var a = Game.init(&world_mod.overworld);
+    var b = Game.init(&world_mod.overworld);
+    for ([_]*Game{ &a, &b }) |g| {
+        g.teleport(26, 30);
+        g.day_tick = 22 * lighting.ticks_per_hour;
+        _ = g.inventory.add(.lantern, 1);
+        g.weather_forced = .{ .kind = .rain, .strength = 1 };
+    }
+    var run = press(.right);
+    run.insert(.run);
+    for (0..240) |i| {
+        const in: input.Actions = if (i % 50 == 10) press(.roll) else if (i < 120) run else .empty;
+        a.step(in);
+        b.step(in);
+        try std.testing.expectEqual(a.parts.n, b.parts.n);
+        for (0..a.parts.n) |k| try std.testing.expectEqual(a.parts.sprite(k), b.parts.sprite(k));
+    }
+}
+
+test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks with its crackle" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
+    g.teleport(40, 26);
+    g.player.form = .wolf;
+    g.step(press(.heavy));
+    var clods: usize = 0;
+    for (0..60) |_| {
+        g.step(.empty);
+        clods = @max(clods, g.parts.count(.clod));
+    }
+    try t.expect(clods >= 4);
+    var h = Game.init(&world_mod.overworld);
+    h.weather_forced = .{};
+    h.teleport(40, 26);
+    h.step(press(.attack));
+    var blades: usize = 0;
+    for (0..20) |_| {
+        h.step(.empty);
+        blades = @max(blades, h.parts.count(.blade));
+    }
+    try t.expect(blades >= 2);
+    var c = Game.init(&world_mod.overworld);
+    c.weather_forced = .{};
+    c.teleport(61, 29);
+    while (!ambience.cable_spark(c.tick)) c.step(.empty);
+    c.step(.empty);
+    try t.expect(c.sounds.contains(.spark));
+    try t.expectEqual(@as(usize, 1), c.parts.count(.arc));
+    try t.expect(c.parts.count(.zap) >= 4 and c.parts.count(.zap) <= 4 + zap_extra);
+}
+
+test "particles: wet crowns drip after rain, the lantern spits embers after dark" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{ .kind = .rain, .strength = 1 };
+    g.teleport(47, 24);
+    for (0..480) |_| g.step(.empty);
+    g.weather_forced = .{};
+    var drips: usize = 0;
+    for (0..72) |_| {
+        g.step(.empty);
+        drips += g.parts.count(.drip);
+    }
+    try t.expect(drips > 0);
+    g.wetness = 0;
+    g.day_tick = 23 * lighting.ticks_per_hour;
+    for (0..60) |_| g.step(.empty);
+    try t.expectEqual(@as(usize, 0), g.parts.count(.ember));
+    _ = g.inventory.add(.lantern, 1);
+    var embers: usize = 0;
+    for (0..120) |_| {
+        g.step(.empty);
+        embers = @max(embers, g.parts.count(.ember));
+    }
+    try t.expect(embers > 0);
+    var m = Game.init(&world_mod.overworld);
+    m.weather_forced = .{};
+    m.teleport(37, 29);
+    m.day_tick = 9 * lighting.ticks_per_hour;
+    for (0..400) |_| m.step(.empty);
+    try t.expect(m.parts.count(.mote) >= 3);
+    m.weather_forced = .{ .kind = .rain, .strength = 1 };
+    for (0..400) |_| m.step(.empty);
+    try t.expectEqual(@as(usize, 0), m.parts.count(.mote));
+}

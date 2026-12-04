@@ -72,7 +72,7 @@ fn rest(line: []const u8, key: []const u8) ?[]const u8 {
 /// `left`, `right`, `base left|right|none`, `tab <w>x<h> <left png> <right png>` lines,
 /// `answer left|right`, `taste <start of a taste.txt entry>` lines; other lines (said, from,
 /// notes) are for people.
-pub fn parseCases(gpa: std.mem.Allocator, text: []const u8, home: []const u8) ![]Case {
+pub fn parse_cases(gpa: std.mem.Allocator, text: []const u8, home: []const u8) ![]Case {
     var cases: std.ArrayList(Case) = .empty;
     var tabs: std.ArrayList(Tab) = .empty;
     var taste: std.ArrayList([]const u8) = .empty;
@@ -86,7 +86,7 @@ pub fn parseCases(gpa: std.mem.Allocator, text: []const u8, home: []const u8) ![
             else
                 r;
         } else if (rest(line, "case")) |r| {
-            try closeLast(gpa, cases.items, &tabs, &taste);
+            try close_last(gpa, cases.items, &tabs, &taste);
             var it = std.mem.tokenizeScalar(u8, r, ' ');
             const id = it.next() orelse return error.Case;
             try cases.append(gpa, .{ .id = id, .set = it.next() orelse return error.Case });
@@ -113,12 +113,12 @@ pub fn parseCases(gpa: std.mem.Allocator, text: []const u8, home: []const u8) ![
             }
         }
     }
-    try closeLast(gpa, cases.items, &tabs, &taste);
+    try close_last(gpa, cases.items, &tabs, &taste);
     for (cases.items) |c| if (c.tabs.len == 0) return error.Case;
     return cases.items;
 }
 
-fn closeLast(
+fn close_last(
     gpa: std.mem.Allocator,
     cases: []Case,
     tabs: *std.ArrayList(Tab),
@@ -159,7 +159,7 @@ fn pictures(gpa: std.mem.Allocator, style: Style, c: Case, job: []const u8) ![2]
 
 /// The verdicts of a taste file (entries start with their date, indented lines continue)
 /// without the entries of the run's cases.
-fn tasteFor(gpa: std.mem.Allocator, text: []const u8, cases: []const Case) ![]const u8 {
+fn taste_for(gpa: std.mem.Allocator, text: []const u8, cases: []const Case) ![]const u8 {
     var out: std.ArrayList(u8) = .empty;
     var keep = false;
     var lines = std.mem.splitScalar(u8, text, '\n');
@@ -178,7 +178,7 @@ fn tasteFor(gpa: std.mem.Allocator, text: []const u8, cases: []const Case) ![]co
 
 const Template = struct { style: Style, head: []const u8, each: []const u8, tail: []const u8 };
 
-fn parseTemplate(text: []const u8) !Template {
+fn parse_template(text: []const u8) !Template {
     const nl = std.mem.indexOfScalar(u8, text, '\n') orelse return error.Template;
     const style = std.meta.stringToEnum(Style, rest(text[0..nl], "images") orelse
         return error.Template) orelse return error.Template;
@@ -225,7 +225,7 @@ const JobCtx = struct {
         if (std.mem.eql(u8, name, "dir")) return j.dir;
         if (!std.mem.eql(u8, name, "file") and !std.mem.eql(u8, name, "taste")) return null;
         const text = try Io.Dir.cwd().readFileAlloc(j.io, arg, j.gpa, .unlimited);
-        return if (name[0] == 'f') text else try tasteFor(j.gpa, text, j.cases);
+        return if (name[0] == 'f') text else try taste_for(j.gpa, text, j.cases);
     }
 };
 
@@ -284,7 +284,7 @@ const Opts = struct {
     crew: crew.Opts = .{ .tools = "Read", .sealed = true },
 };
 
-fn parseOpts(a: []const []const u8) !Opts {
+fn parse_opts(a: []const []const u8) !Opts {
     var o: Opts = .{};
     var i: usize = 0;
     while (i < a.len) : (i += 1) {
@@ -335,10 +335,10 @@ const Job = struct {
     opts: crew.Opts,
 };
 
-fn runOne(j: Job) void {
+fn run_one(j: Job) void {
     var arena: std.heap.ArenaAllocator = .init(std.heap.smp_allocator);
     defer arena.deinit();
-    _ = crew.runJob(j.io, arena.allocator(), j.env, j.dir, j.opts) catch |e|
+    _ = crew.run_job(j.io, arena.allocator(), j.env, j.dir, j.opts) catch |e|
         std.debug.print("{s}: {s}\n", .{ j.dir, @errorName(e) });
 }
 
@@ -352,27 +352,27 @@ pub fn run(
         std.debug.print("usage: crew judge <cases.txt> <template> <run dir> [opts]\n", .{});
         std.process.exit(2);
     }
-    const o = try parseOpts(a[3..]);
+    const o = try parse_opts(a[3..]);
     const cwd = Io.Dir.cwd();
     const text = try cwd.readFileAlloc(io, a[0], gpa, .unlimited);
-    const all = try parseCases(gpa, text, env.get("HOME") orelse "");
+    const all = try parse_cases(gpa, text, env.get("HOME") orelse "");
     var chosen: std.ArrayList(Case) = .empty;
     for (all) |c| if (picked(o, c)) try chosen.append(gpa, c);
-    const tpl = try parseTemplate(try cwd.readFileAlloc(io, a[1], gpa, .unlimited));
+    const tpl = try parse_template(try cwd.readFileAlloc(io, a[1], gpa, .unlimited));
     try cwd.createDirPath(io, a[2]);
     const run_dir = try cwd.realPathFileAlloc(io, a[2], gpa);
-    if (try insideRepo(io, run_dir)) {
+    if (try inside_repo(io, run_dir)) {
         std.debug.print("{s}: inside a git repo, the judge would see its log\n", .{run_dir});
         std.process.exit(2);
     }
     if (!o.score_only) for (o.orders) |order| {
-        try runOrder(io, gpa, env, o, tpl, chosen.items, run_dir, order);
+        try run_order(io, gpa, env, o, tpl, chosen.items, run_dir, order);
     };
     try score(io, gpa, run_dir, chosen.items);
 }
 
 /// A path in a git work tree: a .git entry in it or any dir above.
-fn insideRepo(io: Io, abs: []const u8) !bool {
+fn inside_repo(io: Io, abs: []const u8) !bool {
     var dir: ?[]const u8 = abs;
     var buf: [std.fs.max_path_bytes]u8 = undefined;
     while (dir) |d| : (dir = std.fs.path.dirname(d)) {
@@ -382,7 +382,7 @@ fn insideRepo(io: Io, abs: []const u8) !bool {
     return false;
 }
 
-fn runOrder(
+fn run_order(
     io: Io,
     gpa: std.mem.Allocator,
     env: *std.process.Environ.Map,
@@ -398,7 +398,7 @@ fn runOrder(
     var i: usize = 0;
     while (i < cases.len) : (i += o.batch) {
         const part = cases[i..@min(i + o.batch, cases.len)];
-        const dir = try jobDir(gpa, run_dir, order, i / o.batch);
+        const dir = try job_dir(gpa, run_dir, order, i / o.batch);
         try cwd.createDirPath(io, dir);
         var task: std.ArrayList(u8) = .empty;
         const jc: JobCtx = .{ .io = io, .gpa = gpa, .dir = dir, .cases = cases };
@@ -413,11 +413,11 @@ fn runOrder(
         }
         try task.appendSlice(gpa, try fill(gpa, tpl.tail, jc, JobCtx.look));
         // a job with a result for the same task is done: a run resumes after a stop
-        const same = if (readIn(io, gpa, dir, "task.txt")) |old|
+        const same = if (read_in(io, gpa, dir, "task.txt")) |old|
             std.mem.eql(u8, old, task.items)
         else
             false;
-        if (same and readIn(io, gpa, dir, "result.txt") != null) continue;
+        if (same and read_in(io, gpa, dir, "result.txt") != null) continue;
         const task_path = try std.fs.path.join(gpa, &.{ dir, "task.txt" });
         try cwd.writeFile(io, .{ .sub_path = task_path, .data = task.items });
         try jobs.append(gpa, .{ .dir = dir, .io = io, .env = env, .opts = o.crew });
@@ -436,16 +436,16 @@ fn runOrder(
     while (k < jobs.items.len) : (k += o.par) {
         const wave = jobs.items[k..@min(k + o.par, jobs.items.len)];
         const threads = try gpa.alloc(std.Thread, wave.len);
-        for (wave, threads) |j, *t| t.* = try std.Thread.spawn(.{}, runOne, .{j});
+        for (wave, threads) |j, *t| t.* = try std.Thread.spawn(.{}, run_one, .{j});
         for (threads) |t| t.join();
     }
 }
 
-fn jobDir(gpa: std.mem.Allocator, run_dir: []const u8, order: []const u8, n: usize) ![]u8 {
+fn job_dir(gpa: std.mem.Allocator, run_dir: []const u8, order: []const u8, n: usize) ![]u8 {
     return std.fmt.allocPrint(gpa, "{s}/{s}-{d}", .{ run_dir, order, n });
 }
 
-fn readIn(io: Io, gpa: std.mem.Allocator, dir: []const u8, name: []const u8) ?[]const u8 {
+fn read_in(io: Io, gpa: std.mem.Allocator, dir: []const u8, name: []const u8) ?[]const u8 {
     const path = std.fs.path.join(gpa, &.{ dir, name }) catch return null;
     return Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited) catch null;
 }
@@ -480,15 +480,15 @@ fn score(io: Io, gpa: std.mem.Allocator, run_dir: []const u8, cases: []const Cas
     for ([_][]const u8{ "ab", "ba" }, 0..) |order, oi| {
         var n: usize = 0;
         while (true) : (n += 1) {
-            const dir = try jobDir(gpa, run_dir, order, n);
-            _ = readIn(io, gpa, dir, "task.txt") orelse break;
-            const r = readIn(io, gpa, dir, "result.txt") orelse continue;
+            const dir = try job_dir(gpa, run_dir, order, n);
+            _ = read_in(io, gpa, dir, "task.txt") orelse break;
+            const r = read_in(io, gpa, dir, "result.txt") orelse continue;
             var mine = false;
             for (cases, v) |c, *cv| if (cv[oi] == null) {
                 cv[oi] = verdict(r, c.id);
                 mine = mine or cv[oi] != null;
             };
-            if (mine) t.usd += cost(readIn(io, gpa, dir, "meta.txt") orelse "");
+            if (mine) t.usd += cost(read_in(io, gpa, dir, "meta.txt") orelse "");
         }
     }
     for (cases, v) |c, cv| {
@@ -562,7 +562,7 @@ test "cases: parsed with root, sides swapped for the second order" {
         \\tab 16x32 b/x.png b/y.png
         \\answer right
     ;
-    const cs = try parseCases(gpa, text, "/h");
+    const cs = try parse_cases(gpa, text, "/h");
     try std.testing.expectEqual(@as(usize, 2), cs.len);
     try std.testing.expectEqualStrings("/h/review/a/old.png", cs[0].tabs[0].l);
     try std.testing.expectEqual(Base.left, cs[0].base);
@@ -578,7 +578,7 @@ test "template: case blocks filled, taste entries of the run's own cases left ou
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const t = try parseTemplate(
+    const t = try parse_template(
         "images pair\nhead {dir}\n{each}\ncase {id} {base}: {images}\n{end}\ntail\n",
     );
     try std.testing.expectEqual(Style.pair, t.style);
@@ -595,7 +595,7 @@ test "template: case blocks filled, taste entries of the run's own cases left ou
     try std.testing.expectEqualStrings(want, film[1]);
     const text = "taste: a header\n<date> format\n\n2026-12-03 no crab2 (review x): the\n" ++
         "  case's own verdict\n2026-12-03 yes other\n  goes on\n";
-    const kept = try tasteFor(gpa, text, &.{c});
+    const kept = try taste_for(gpa, text, &.{c});
     try std.testing.expectEqualStrings("2026-12-03 yes other\n  goes on\n", kept);
 }
 
@@ -659,8 +659,8 @@ test "a run dir inside the repo is caught, one outside passes" {
     const io = std.testing.io;
     const abs = try tmp.dir.realPathFileAlloc(io, ".", std.testing.allocator);
     defer std.testing.allocator.free(abs);
-    try std.testing.expect(try insideRepo(io, abs));
-    try std.testing.expect(!try insideRepo(io, "/proc/self"));
+    try std.testing.expect(try inside_repo(io, abs));
+    try std.testing.expect(!try inside_repo(io, "/proc/self"));
 }
 
 test {

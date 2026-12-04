@@ -19,7 +19,8 @@ MARKS = {"face": "face", "hand": "hand.R", "neck": "neck"}
 pose = V.pose
 
 STEP = 6
-BASES = {"mist": 30000, "shadow": 31000, "latch": 32000, "heal": 33000}
+BASES = {"mist": 30000, "shadow": 31000, "latch": 32000, "heal": 33000, "reach": 34000,
+         "reach2": 35000}
 # the closed cloak (idle, hunched: the arms hidden under it) and the open one (arms out)
 NOWINGS = V.HIDDEN + V.WINGS
 WINGED = []
@@ -66,7 +67,26 @@ RAKE = D(root=("loc", 0, 0, -1.4), pivot=(30, 0, 0), neck=(-12, 0, 0),
          forearm_L=(-30, 0, 0), thigh_L=(-52, 0, 0), shin_L=(30, 0, 0), thigh_R=(30, 0, 0),
          shin_R=(20, 0, 0), cape=(-50, 0, 0), cape_low=(-26, 0, 0))
 
+# the drain with the hand (round 2): one arm reaching out, palm open (base); both arms out and
+# the cloak flared (enhanced)
+RISE = D(root=("loc", 0, 0, -0.4), pivot=(10, 0, 0), upperarm_R=(-50, 0, 6),
+         forearm_R=(-40, 0, 0), upperarm_L=(-20, 0, -14), cape=(-8, 0, 0))
+REACH = D(root=("loc", 0, 0, -0.8), pivot=(16, 0, 0), neck=(-10, 0, 0), upperarm_R=(-96, 0, 0),
+          forearm_R=(-2, 0, 0), upperarm_L=(18, 0, -26), forearm_L=(-30, 0, 0),
+          thigh_L=(-24, 0, 0), shin_L=(16, 0, 0), thigh_R=(14, 0, 0), shin_R=(10, 0, 0),
+          cape=(-24, 0, 0), cape_low=(-12, 0, 0))
+REACH_B = dict(REACH, upperarm_R=(-102, 0, 0), pivot=(20, 0, 0), cape=(-30, 0, 0))
+REACH2 = D(root=("loc", 0, 0, -0.6), pivot=(16, 0, 0), neck=(-12, 0, 0),
+           upperarm_R=(-96, 0, 4), forearm_R=(-2, 0, 0), upperarm_L=(-96, 0, -4),
+           forearm_L=(-2, 0, 0), thigh_L=(-26, 0, 0), shin_L=(18, 0, 0), thigh_R=(16, 0, 0),
+           shin_R=(10, 0, 0), cape=(-40, 0, 0), cape_low=(-20, 0, 0), drape=("scale", 1.08))
+REACH2_B = dict(REACH2, pivot=(20, 0, 0), cape=(-48, 0, 0), neck=(-16, 0, 0))
+
 LISTS = {
+    "reach": ([STAND, RISE, REACH, REACH_B, REACH, REACH_B, REACH, RISE, SETTLE, STAND], "right",
+              [NOWINGS] + [WINGED] * 8 + [NOWINGS]),
+    "reach2": ([STAND, RISE, REACH2, REACH2_B, REACH2, REACH2_B, REACH2, RISE, SETTLE, STAND],
+               "right", [NOWINGS] + [WINGED] * 8 + [NOWINGS]),
     "mist": ([STAND, HUNCH, FLARE, STAND, STAND, FLARE, SETTLE, STAND], "right",
              [NOWINGS, NOWINGS, WINGED, NOWINGS, NOWINGS, WINGED, WINGED, NOWINGS]),
     "latch": ([STAND, COIL, LUNGE, HOLD, HOLD2, HOLD, HOLD2, HOLD, dict(HOLD, neck=(-6, 0, 0)),

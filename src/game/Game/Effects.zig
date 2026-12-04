@@ -1,0 +1,142 @@
+// the particle recipes: sprays and bursts off bodies, the ground, the cables and the trees.
+const std = @import("std");
+const art = @import("../art.zig");
+const ambience = @import("../ambience.zig");
+const particles = @import("../particles.zig");
+const Lantern = @import("Lantern.zig");
+const Game = @import("../Game.zig");
+const facing_angle = Game.facing_angle;
+const tile_index = Game.tile_index;
+const wet_ground = Game.wet_ground;
+pub const drip_reach = [2]f32{ 240, 140 };
+pub const drip_rate = 0.08;
+pub const crown_bottom = 31;
+pub const ember_every = 30;
+pub const zap_extra = 4;
+pub const arc_z = 5;
+pub const contact_px = 6;
+pub const heel_px = 3;
+pub const crown_rim_left = [2]f32{ 1, 8 };
+pub const crown_rim_right = [2]f32{ 25, 31 };
+pub const crown_drip_rows = [2]f32{ 56, 66 };
+pub const dusk_hour = 19.5;
+pub const dawn_hour = 5.5;
+pub const cable_end = [2]f32{ 5, 4 };
+
+pub fn burst_off(
+    self: *Game,
+    kind: particles.Kind,
+    at: [2]f32,
+    foot: f32,
+    n: usize,
+    speed: f32,
+) void {
+    self.parts.burst(kind, .{ at[0], foot + 1 }, foot - at[1], n, speed, 1.2);
+}
+
+pub fn spray_off(
+    self: *Game,
+    kind: particles.Kind,
+    at: [2]f32,
+    foot: f32,
+    from: [2]f32,
+    n: usize,
+) void {
+    const dir = std.math.atan2(at[1] - from[1], at[0] - from[0]);
+    self.parts.spray(kind, .{ at[0], foot + 1 }, foot - at[1], n, dir, 0.9, 1.1, 1.2);
+}
+
+pub fn spark_off(self: *Game, at: [2]f32, foot: f32, from: [2]f32, n: usize) void {
+    const dir = std.math.atan2(from[1] - at[1], from[0] - at[0]);
+    const meet = [2]f32{ at[0] + @cos(dir) * contact_px, at[1] + @sin(dir) * contact_px / 2 };
+    const ground = [2]f32{ meet[0], foot + 3 };
+    self.parts.emit(.glint, ground, foot - meet[1], .{ 0, 0, 0 });
+    self.parts.spray(.spark, ground, foot - meet[1], n, dir + std.math.pi, 1.3, 1.5, 1.7);
+}
+
+pub fn kick_up_ground(self: *Game, at: [2]f32, dir: f32, spread: f32, n: usize) void {
+    const t = tile_index(at);
+    const p = &self.parts;
+    const heel = [2]f32{ at[0] + @cos(dir) * heel_px, at[1] + @sin(dir) * heel_px / 2 };
+    if (self.world.shallow[t]) return p.spray(.drop, heel, 1, n + 4, dir, spread + 0.9, 0.7, 1.8);
+    const under = self.world.surface[t];
+    if (under == .wood) return;
+    if (self.wetness > wet_ground) return p.spray(.drop, heel, 0, n, dir, spread, 0.5, 0.9);
+    switch (under) {
+        .path => p.spray(.dust, heel, 0.5, n + 2, dir, spread + 0.3, 0.9, 0.35),
+        .sand => {
+            p.spray(.grain, heel, 0, n + 3, dir, spread, 1.0, 1.1);
+            p.spray(.dust, heel, 0.5, 1, dir, spread, 0.6, 0.3);
+        },
+        .grass => if (n >= 2 or p.chance(3))
+            p.spray(.blade, heel, 0, 1 + n / 3, dir, spread, 0.6, 1.3),
+        .wood => {},
+    }
+}
+
+pub fn behind_roll(self: *const Game) f32 {
+    const v = self.player.roll_vel;
+    if (v[0] == 0 and v[1] == 0) return facing_angle(self.player.dir) + std.math.pi;
+    return std.math.atan2(-v[1], -v[0]);
+}
+
+pub fn graze(self: *Game, box: [4]f32) void {
+    const at = [2]f32{ box[0] + box[2] / 2, box[1] + box[3] / 2 };
+    const t = tile_index(at);
+    if (self.solid[t] or self.world.shallow[t]) return;
+    const out = facing_angle(self.player.dir);
+    if (self.player.shape().digs) {
+        self.parts.spray(.clod, at, 1, 3, out, 0.8, 0.7, 1.1);
+        kick_up_ground(self, at, out, 0.8, 2);
+        return;
+    }
+    if (self.world.surface[t] != .grass) return;
+    self.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
+}
+
+pub fn bush_bits(self: *Game, p: [2]f32) void {
+    const foot = p[1] + art.tile_px - 1;
+    burst_off(self, .leaf, .{ p[0] + 8, p[1] + 9 }, foot, 6, 1);
+    burst_off(self, .blade, .{ p[0] + 8, p[1] + 9 }, foot, 4, 0.7);
+}
+
+pub fn spawn_cable_sparks(self: *Game) void {
+    const me = self.player.feet_middle();
+    const p = &self.parts;
+    if (!ambience.cable_spark(self.tick)) return;
+    for (self.world.buzz) |b| {
+        if (!close_by(b, me, drip_reach)) continue;
+        const end = [2]f32{ b[0] + cable_end[0], b[1] + cable_end[1] };
+        p.emit(.arc, end, arc_z, .{ 0, 0, 0 });
+        p.burst(.zap, end, arc_z, 4 + p.rand() % (zap_extra + 1), 1, 2.3);
+    }
+}
+
+pub fn spawn_drips(self: *Game) void {
+    const me = self.player.feet_middle();
+    const p = &self.parts;
+    const wet = @max(self.weather().rain(), self.wetness);
+    if (wet <= 0) return;
+    for (self.world.trees) |t| {
+        if (!close_by(.{ t[0] + art.tile_px, t[1] + 3 * art.tile_px }, me, drip_reach)) continue;
+        if (p.range(0, 1) > wet * drip_rate) continue;
+        const rim = if (p.chance(2)) crown_rim_left else crown_rim_right;
+        const edge = p.range(rim[0], rim[1]);
+        const at = [2]f32{ t[0] + edge, t[1] + p.range(crown_drip_rows[0], crown_drip_rows[1]) };
+        p.emit(.drip, at, at[1] - t[1] - crown_bottom, .{ 0, 0, 0 });
+    }
+}
+
+pub fn spawn_embers(self: *Game) void {
+    const p = &self.parts;
+    const h = self.hour();
+    const dark = h >= dusk_hour or h < dawn_hour;
+    if (!dark or self.tick % ember_every != 0) return;
+    const fl = Lantern.lantern_flame(self) orelse return;
+    const v = [3]f32{ p.range(-0.2, 0.2), 0, p.range(0.25, 0.4) };
+    p.emit(.ember, .{ fl.at[0] + p.range(-1, 1), fl.foot }, fl.foot - fl.at[1], v);
+}
+
+fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
+    return @abs(a[0] - b[0]) < box[0] and @abs(a[1] - b[1]) < box[1];
+}

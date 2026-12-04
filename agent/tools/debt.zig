@@ -9,6 +9,7 @@ const log = @import("log.zig");
 pub const debt_path = "agent/debt.txt";
 pub const budgets_path = "agent/budgets.txt";
 const default_budget = 30.0;
+const lock_path = "/tmp/rpg-heavy.lock";
 
 pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
@@ -22,28 +23,34 @@ pub fn main(init: std.process.Init) !void {
     try check(init.io, arena, Io.Dir.cwd(), cmd, secs);
 }
 
-pub const Budget = struct { key: []const u8, secs: f64, named: bool = true };
+pub const Budget = struct {
+    key: []const u8,
+    secs: f64,
+    named: bool = true,
+    compound: bool = false,
+};
 
 /// The first budget line whose prefix starts the command; `*` matches all, its key is the
 /// command's first three words.
-pub fn budgetFor(budgets: []const u8, cmd: []const u8) Budget {
+pub fn budget_for(budgets: []const u8, cmd: []const u8) Budget {
     var lines = std.mem.splitScalar(u8, budgets, '\n');
     while (lines.next()) |line| {
         const sp = std.mem.indexOfScalar(u8, line, ' ') orelse continue;
         const secs = std.fmt.parseFloat(f64, line[0..sp]) catch continue;
         const prefix = line[sp + 1 ..];
         if (std.mem.eql(u8, prefix, "*"))
-            return .{ .key = firstWords(cmd, 3), .secs = secs, .named = false };
+            return .{ .key = first_words(cmd, 3), .secs = secs, .named = false };
         if (std.mem.startsWith(u8, cmd, prefix)) return .{ .key = prefix, .secs = secs };
     }
-    return .{ .key = firstWords(cmd, 3), .secs = default_budget, .named = false };
+    return .{ .key = first_words(cmd, 3), .secs = default_budget, .named = false };
 }
 
 /// A compound command (lines, &&, ;, |) is judged by its part with a named budget, the
-/// largest if several match; with none, by its first part under `*`.
-pub fn budgetForCompound(budgets: []const u8, cmd: []const u8) Budget {
+/// largest if several match; with none it is no debt (check skips it: which part was slow?).
+pub fn budget_for_compound(budgets: []const u8, cmd: []const u8) Budget {
     var best: ?Budget = null;
     var first: ?[]const u8 = null;
+    var count: usize = 0;
     var lines = std.mem.splitScalar(u8, cmd, '\n');
     while (lines.next()) |line| {
         var parts = std.mem.tokenizeAny(u8, line, "&;|");
@@ -51,16 +58,20 @@ pub fn budgetForCompound(budgets: []const u8, cmd: []const u8) Budget {
             const c = unwrap(part);
             if (c.len == 0 or std.mem.startsWith(u8, c, "cd ")) continue;
             if (first == null) first = c;
-            const b = budgetFor(budgets, c);
+            count += 1;
+            const b = budget_for(budgets, c);
             if (b.named and (best == null or b.secs > best.?.secs)) best = b;
         }
     }
-    return best orelse budgetFor(budgets, first orelse cmd);
+    var b = best orelse budget_for(budgets, first orelse cmd);
+    b.compound = count > 1;
+    return b;
 }
 
 /// A shell loop runs its body many times on purpose, flock waits on the lanes' shared lock
 /// (playbooks/lanes.txt): either total is no single runtime.
 fn looped(cmd: []const u8) bool {
+    if (std.mem.indexOf(u8, cmd, lock_path) != null) return true;
     var lines = std.mem.splitScalar(u8, cmd, '\n');
     while (lines.next()) |line| {
         var parts = std.mem.tokenizeAny(u8, line, "&;|");
@@ -87,7 +98,7 @@ fn unwrap(part: []const u8) []const u8 {
     }
 }
 
-fn firstWords(s: []const u8, n: usize) []const u8 {
+fn first_words(s: []const u8, n: usize) []const u8 {
     var seen: usize = 0;
     for (s, 0..) |c, i| if (c == ' ') {
         seen += 1;
@@ -110,8 +121,8 @@ pub fn core(cmd: []const u8) []const u8 {
 pub fn check(io: Io, gpa: std.mem.Allocator, root: Io.Dir, cmd: []const u8, secs: f64) !void {
     if (looped(cmd) or lane(io, root)) return;
     const budgets = root.readFileAlloc(io, budgets_path, gpa, .unlimited) catch "";
-    const b = budgetForCompound(budgets, cmd);
-    if (secs <= b.secs) return;
+    const b = budget_for_compound(budgets, cmd);
+    if (secs <= b.secs or (b.compound and !b.named)) return;
     try note(io, gpa, root, b.key, secs, b.secs);
 }
 
@@ -136,7 +147,7 @@ pub fn note(
     const line = try std.fmt.allocPrint(gpa, "{s} {d:.1}s, budget {d:.0}s ({s})", .{
         head, secs, budget, &date,
     });
-    const updated, const fresh = try replaceLine(gpa, text, head, line);
+    const updated, const fresh = try replace_line(gpa, text, head, line);
     try root.writeFile(io, .{ .sub_path = debt_path, .data = updated });
     if (!fresh) return;
     const body = try std.fmt.allocPrint(gpa, "done:\n- noted as debt: {s}\n", .{line[2..]});
@@ -146,7 +157,7 @@ pub fn note(
 
 /// The text with the line starting with `head` swapped for `line`, or `line` appended;
 /// true when it was appended.
-fn replaceLine(
+fn replace_line(
     gpa: std.mem.Allocator,
     text: []const u8,
     head: []const u8,
@@ -177,9 +188,9 @@ fn replaceLine(
 
 test "budget: first matching prefix, star keys on three words, cd stripped" {
     const b = "x\n20 zig build test\n10 zig build\n30 *\n";
-    try std.testing.expectEqualStrings("zig build test", budgetFor(b, "zig build test -Dx").key);
-    try std.testing.expectEqual(10, budgetFor(b, "zig build check").secs);
-    const star = budgetFor(b, core("cd /a b && cd c && blender -b -P x.py"));
+    try std.testing.expectEqualStrings("zig build test", budget_for(b, "zig build test -Dx").key);
+    try std.testing.expectEqual(10, budget_for(b, "zig build check").secs);
+    const star = budget_for(b, core("cd /a b && cd c && blender -b -P x.py"));
     try std.testing.expectEqualStrings("blender -b -P", star.key);
     try std.testing.expectEqual(30, star.secs);
 }
@@ -187,11 +198,26 @@ test "budget: first matching prefix, star keys on three words, cd stripped" {
 test "compound commands: the part with a named budget decides" {
     const b = "20 zig build test\n10 zig fmt\n30 *\n";
     const cmd = "python3 -I - <<'X'\nprint(1)\nX\nzig fmt x; zig build test 2>&1 | tail";
-    const c = budgetForCompound(b, cmd);
+    const c = budget_for_compound(b, cmd);
     try std.testing.expectEqualStrings("zig build test", c.key);
-    try std.testing.expectEqualStrings("python3 -I -", budgetForCompound(b, "python3 -I - x").key);
+    const python = budget_for_compound(b, "python3 -I - x");
+    try std.testing.expectEqualStrings("python3 -I -", python.key);
     const wrapped = "sed -i x f && time (timeout 600 zig build test 2>&1 | head)";
-    try std.testing.expectEqualStrings("zig build test", budgetForCompound(b, wrapped).key);
+    try std.testing.expectEqualStrings("zig build test", budget_for_compound(b, wrapped).key);
+}
+
+test "an unnamed compound command is no debt, a named part still is" {
+    const b = "20 zig build test\n30 *\n";
+    const unnamed = budget_for_compound(b, "make a && ls; sleep 99");
+    try std.testing.expect(unnamed.compound and !unnamed.named);
+    try std.testing.expect(!budget_for_compound(b, "sleep 99").compound);
+    const named = budget_for_compound(b, "ls; zig build test");
+    try std.testing.expect(named.compound and named.named);
+}
+
+test "a call under the shared lock is never timed" {
+    try std.testing.expect(looped("nice -n5 sh -c 'flock -w 9 /tmp/rpg-heavy.lock zig build'"));
+    try std.testing.expect(looped("cd /x && L=/tmp/rpg-heavy.lock; exec 9>$L"));
 }
 
 test "loops are not judged as one command" {

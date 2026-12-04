@@ -189,11 +189,11 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
             idle = if (talk.done()) idle + 1 else 0;
         } else tail += 1;
         game.step(if (idle == 20) .initOne(.interact) else .empty);
-        var iterator = game.sounds.intersectWith(sim.voice.sounds).iterator();
+        var iterator = game.sounds.as_set().intersectWith(sim.voice.sounds).iterator();
         while (iterator.next()) |sound| {
             const sample = sim.sfx.samples.get(sound);
-            const pitch: i32 = game.pitch.get(sound);
-            mixer.play(sample, game.gain.get(sound), 0, game.pitch.get(sound));
+            const pitch: i32 = game.sounds.pitch_of(sound);
+            mixer.play(sample, game.sounds.gain_of(sound), 0, game.sounds.pitch_of(sound));
             var live: u32 = 1;
             for (ends) |end_at| live += @intFromBool(end_at > sample_at);
             most = @max(most, live);
