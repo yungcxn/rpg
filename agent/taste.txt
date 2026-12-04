@@ -215,3 +215,23 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   thats also compliant with weaknesses and strengths, buffs and debuffs ... many different
   fully original and crazy systems"; puzzle tools: "needs more thinking than such this is
   lame"
+2026-12-04 mix (page 2026-12-04-mix, ambience +5 lu): "the lane mix sounds really nice thats done"
+2026-12-04 cyborg levels round 2: cannon "1. level also means range ... the projectile is
+  ending. the charge anim is nice but levels need to be way longer. then no laser thats
+  ugly. just a way more exaggerated projectile. and it can be also nonlinearly animated and
+  nonlinearly moving forward (slow to fast to emphasize heavyness). and levels 4 and 5 can
+  be chargedwise more exaggerated"; punch the same, "but loading anims for it are really
+  nice"; "the sword is extremely screwed at end. look more at mmx!! not directly a copy but
+  inspired"; "dash is nice. 5 afterimages", speed levelable (base, enhanced), not length
+2026-12-04 affinity concepts: "i want fatigue as stacking debufs visually displayed somehow.
+  id also like combo sounds and words like in comics that drop off and fall idk if words
+  or numbers or effects propose all"; "hitchers is horrible idea idk its hard to do
+  visually. more suggestions"
+2026-12-04 vampire round 2: "vamp c wide flat dark river is nice, id like weak glow but the
+  far glow sometimes to appear thats nice, not always" (then: at night)
+2026-12-04 vampire round 2: "the vampire drain looks rly nice" (the hand drain, base and
+  enhanced reach)
+2026-12-05 werewolf levels: "the attack is okay but id like to adjust the sizing and visuals
+  the mid level werewolf should be the werewolf of all 3 levels but a bit smaller. and then
+  the different levels do not grow him but enhance him visually and make him more scaries,
+  also change color. but no growth"

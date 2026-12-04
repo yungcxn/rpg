@@ -1,0 +1,327 @@
+puzzle tools: the crew puzzle-tools concept (opus, 2026-12-04), postponed: the user
+assesses later (open.txt postponed). As written by the crew, wrapped.
+
+findings
+
+Concept for the human's puzzle tools. I read design.txt (hard rules, the human, forms), taste.txt
+  and human-tools/result.txt, and wrote nothing.
+
+What the best tools teach (my reading; mostly from memory, details checked online only for TOEM
+  and Lethal Company):
+- A great tool relabels what is already in the room. After the hookshot, every post looks like a
+  target. After Recall, every falling thing looks like a path. A lock and key relabels nothing.
+- It has one rule with a relation inside it. Portal links two places. Talos connectors chain
+  beams. Baba turns rules into objects you push.
+- Knowledge can be the tool. Outer Wilds, Tunic and The Witness gate on what you have understood,
+  not on what you carry.
+- Mundane tools work best when they react to the world's own systems. Lethal Company's tools only
+  matter because of the monsters, the dark and the radar.
+- How to go past them here: tie each tool to a system the game already has. That means the robots'
+  AI, the old machines, the one wind, the herds, the particles, the ambient sound, the forms and the
+  day/night cycle. The ruin then becomes the puzzle language.
+- Hard limits I kept to: no traversal (no tool ever moves the human), no music, nothing honored or
+  revered. Ram Boots, Pop Caps and fire are already picked, so I use them only as combo partners.
+
+1. TOOLS (11)
+
+1 SIGN WRENCH. It unbolts the old world's road signs and bolts them onto any post. Old machines
+  (robots, carts, conveyors, drones) obey the sign in its reach as law.
+Verb: "which rule do the machines follow here, and where do I move it?" This is Baba's rules as
+  objects, but in the world and read as pictograms.
+Rooms:
+- A banger patrols through the only door. Bolt a STOP sign at the door and it halts there. Then
+  move the sign so it halts on a pressure plate instead.
+- A conveyor yard: swap the ONE WAY arrows so crates ride into the gap and fill it as floor.
+- A tripod field: an ANIMAL CROSSING sign makes machines yield to grazers. Ragebait a herd across
+  and walk inside it.
+Levels:
+- L1 a plain wrench. Small signs (STOP, arrow) on bare posts, reach 3 tiles.
+- L2 a socket set with an orange grip. Big signs: NO ENTRY (machines path around the zone as if it
+  were walled) and YIELD (they wait while the human is in sight). Signs also turn in place.
+- L3 a spray can. A paint stroke crosses a sign out and inverts it: a struck STOP means "must
+  move", a struck NO ENTRY means "must enter" and pulls machines in. Two signs can stack on one
+  post.
+At 1x: 6-8 px pictograms in fixed colors (red octagon, blue disc, yellow triangle). A dotted 1 px
+  reach ring while carried. A robot that obeys shows a tiny sign over its head for 20 ticks.
+Risk: every sign needs an AI hook (stop, path, wait). Combat could get trivial, so only old-world
+  machines obey; wild creatures and bosses ignore signs.
+
+2 SPLICE LEADS. Two-clamp cables that join any machine's output to any input, so one thing's state
+  drives another.
+Verb: "what moves by itself here, and what could it run?" Cause and effect, wired from what the
+  room already has.
+- Outputs: a windmill turning, a robot's lamp eye (lit while it sees you), a weather vane, a day
+  lamp (lit at night), a plate, a gate counter.
+- Inputs: doors, lifts, conveyors, lamps, a sleeping robot's wake.
+Rooms:
+- A door that needs a held switch: clip the windmill to it. It opens on each gust, so watch the
+  wind and time the dash.
+- A vault that opens only when "seen": clip the patrol robot's eye to it, then make it look at you.
+- A night door: clip the day lamp to it. The door is open only at night, when the tripod sleeps.
+Levels:
+- L1 one lead, 6 tiles; on is on.
+- L2 two leads and a brass inverter clip (on becomes off). The cables turn copper.
+- L3 a latch spool: the first pulse locks the target on until you pull the lead. Leads reach 12
+  tiles and a pulse runs visibly along the cable.
+At 1x: a 1 px sagging line between 2 px clamps. A lit pixel travels along it on each pulse. An
+  output blinks once when a clamp hovers over it.
+Risk: the biggest systems cost, since every object needs an out and an in. Many cables get hard to
+  read. Keep it apart from Pop Cap fuse lines: fuses fire once, leads repeat.
+
+3 POST STAMP. The courier's franking stamp (a sister to Wren). Stamp an address mark on an object,
+  and the old post network (wall tubes, sorting arms, an overhead hook line) delivers it to the box
+  with that mark.
+Verb: "what has to get where I can't go, and which route is open?" Portal's topology, but for
+  things, along routes you discover.
+Rooms:
+- A sealed room with a cracked wall inside: stamp a lit Pop Cap, drop it in the tube, and it blows
+  inside.
+- A sorting hall: a key, a water bucket and a crate each need the right mark. Wrong ones go to the
+  dead-letter pit.
+- A crab guards a plate. Stamp it while it is tucked (it counts as cargo now) and a sorting arm
+  carries it off.
+Levels:
+- L1 a hand stamp with red ink. Small parcels into wall tubes, one address (the nearest box).
+- L2 a date wheel. Choose 1 of 3 marks (circle, bar, cross), each its own ink color, and big
+  parcels ride the hook line.
+- L3 registered mail. You can stamp stunned, tucked or sleeping creatures and robots. "Return to
+  sender" brings an item back after its trip, with whatever was in the box.
+At 1x: a 2 px ink mark on the object. Tubes rattle in the walls. Parcels ride the line as 4 px
+  boxes with shadows.
+Risk: the network costs level art in many places. Never post the player, because that would be
+  traversal. Deliveries must be quick to read.
+
+4 STORM KITE. Flies downwind on a line from the human's hand. It carries a hook, an ember or a Pop
+  Cap over walls and water, and can be tied off to a post.
+Verb: "where is the wind going, and where must I stand?" The puzzle is reading the one wind
+  (leaves and gust streams already show it).
+Rooms:
+- Brambles behind a high wall: fly an ember over and drop it.
+- A cracked pillar across a pond: wait for the gust to turn, then fly a cap to it.
+- A tripod: tie the kite off so its shadow crosses the laser's path. The tripod tracks the kite
+  instead of you.
+Levels:
+- L1 paper kite, 6 tiles. The hook snags a lever or a loose plate and yanks it. Flies downwind only.
+- L2 box kite with a red tail, 10 tiles. A payload slot (ember, cap or bait). Tie it off and leave
+  it.
+- L3 storm kite with copper wire and a rudder. It flies 45 degrees off the wind. In a storm or
+  near a live cable it catches a strike that runs down the line into a socket or a robot, and you
+  must let go in time.
+At 1x: a 5 px diamond with a 1 px tail and its own ground shadow; the shadow offset shows its
+  height. The line is a 1 px curve.
+Risk: gusts must be telegraphed. A room with no wind is dead, so indoors needs vents or drafts. It
+  never lifts the human. The L3 lightning may clash with the elements round.
+
+5 FENCE REEL. Sets stakes with tape between them. Animals and machines treat the line as a wall;
+  the human steps over it.
+Verb: "how do I cut this room into parts?" Drawing territory: funnels, pens, safe lanes.
+Rooms:
+- A herd must cover two plates: fence a funnel and put Ragebait at its end.
+- A banger charges anything it sees: fence a lane, and it bounces off the tape while you cross.
+- A rolling crab: a fenced loop sends it round and round past a switch.
+Levels:
+- L1 4 stakes of white twine. Grazers and the collie's herd respect it.
+- L2 yellow electric tape with a battery box. Machines respect it too; a touch zaps and stuns, and
+  sparks crackle on the tape.
+- L3 orange tape on a ratchet post. When the loop closes, a crank tightens it and drags everything
+  inside to the middle (corral robots for a Pop Cap). A gate post can be opened by a Splice Lead.
+At 1x: 2x5 px stakes and a 1 px tape that sags when hit, with crackle pixels at L2.
+Risk: needs a collider that blocks everything except the player (likely cheap). Can trivialize
+  fights, so stakes are limited and robots trample L1 twine.
+
+6 FLOUR PUFF. A farm flour puffer whose pale cloud shows what is invisible: beams, drafts, wind,
+  footsteps, live current.
+Verb: "what is here that I cannot see?" The Witness's "look again", as a cheap tool.
+Rooms:
+- A corridor of invisible alarm beams: puff, the beams show as lines, step between them.
+- A hall with no exit: flour gets sucked into a crack. That draft marks a secret wall for Ram
+  Boots or Pop Caps.
+- Something unseen walks a field: flour on the floor keeps its tracks, so follow them to its den.
+Levels:
+- L1 a 2 tile puff by hand; beams and drafts show for 4 s.
+- L2 a thrown sack bursts 3 tiles away, and the flour stays on floors keeping prints. That shows
+  the room's traffic: patrol routes, or a hatch where the steps stop.
+- L3 iron filings in the flour. They line up on live current in walls and floors and on the fields
+  around cables, which shows where a Splice Lead can draw power.
+At 1x: pale 1 px motes from the existing particle system, drifting with the wind. Beams show as
+  dots where motes cross them; prints are 1 px pairs.
+Risk: hunting for hidden things gets tedious, so rooms must hint where to puff. Invisible beams
+  need a reason in the world (old security). Flour plus fire is a dust blast: a good combo, but it
+  must not replace Pop Caps.
+
+7 REEL RECORDER. A portable tape recorder. It records one sound of the world and plays it back
+  where you put it, and machines and creatures react as if it were real.
+Verb: "which sound makes this happen, and where do I play it?" Capture first (knowledge), use later.
+Rooms:
+- A panel opens to the courier horn's beep, which you heard elsewhere on the post line: record it
+  there, play it here.
+- Record the collie's whistle and use it to drive its own herd into a pen.
+- A banger sleeps by a chest: play a crab's clack across the room and it walks off toward the sound.
+Levels:
+- L1 record and play in hand: 3 s, one sound.
+- L2 set it down on a 3 s delay (a lure you leave, then hide or morph). Two slots; the reels spin.
+- L3 a red case and reverse play: a sound played backwards does the reverse. An alarm played
+  backwards calms a robot to sleep; a door's closing clunk played backwards opens it.
+At 1x: a 5x4 px box with two turning reel pixels. Playback is a 1 px ring that walls stop and hay
+  and wool soak up.
+Risk: the no-music rule. It records world sounds only: no tunes, no note sequences. It needs a
+  reaction table per creature, and the visible ring keeps it playable without sound.
+
+8 WRECK FOB. An old car key fob that wakes the wrecks in range: blink, unlock, alarm, lights,
+  handbrake.
+Verb: "which wreck is useful here?" The world's wrecked cars become devices.
+Rooms:
+- Five wrecks; the one that blinks back has a cache in its boot.
+- A dark underpass: aim a wreck's headlights at the far wall to read the marks. Lamp-eyed robots
+  that look into the beam are stunned.
+- A sloped yard: release a handbrake and the car rolls onto a plate, through a wooden gate or into
+  a laser's path.
+Levels:
+- L1 blink and unlock (caches, car doors).
+- L2 the fob gets a red button: alarm and lights. The alarm draws robots for 6 s; the lights light
+  a cone and stun.
+- L3 the starter: the engine coughs and the car creeps 4 tiles forward or back on command. You set
+  the wheel angle before, so it is a block you drive from outside.
+At 1x: 2 px blinkers flashing orange, the body wiggling and a pulsing ring during the alarm, a
+  dithered light cone.
+Risk: art for many wreck states. The creep must never become riding (traversal is out). Its alarm
+  overlaps the Recorder as a lure: keep the alarm loud and fixed, the Recorder precise.
+
+9 SCARECROW. A straw stand-in wearing the human's old coat. Machines and creatures take it for the
+  human.
+Verb: "where am I, to them?" It stands in for you on plates, in sight lines, for aggro, and across
+  the forms.
+Rooms:
+- A plate that must stay down while you leave: plant it there.
+- A tripod's laser locks onto it while you cross.
+- The forms: plant it as the human and morph to the wolf. The gate guards keep talking to "you"
+  while the wolf goes round the back.
+Levels:
+- L1 a straw dummy (the training dummy's build). It weighs down a plate, draws lamp-eyed gaze and
+  falls after 3 hits.
+- L2 coat and hat in the human's colors. Robots and night creatures go for it, and it can hold the
+  lantern or a Scare 'em, which then works from where it stands.
+- L3 a wind-up key on its back and a red hat. It walks the path you walked in the last 5 s, then
+  stops.
+At 1x: a 12x24 px figure beside the 16x32 human.
+Risk: hard rule. It is a farm tool and nobody honors it or leaves anything for it; check every
+  name and line. L3 is close to known time-clone mechanics, so keep it short. Machines see through
+  it after a timer, so decoying is not free.
+
+10 RUBBING SHEETS. Charcoal and thin paper. Rub any raised surface (plaques, manhole covers, panel
+  faces, tracks) and keep the pattern.
+Verb: "I have seen this before." A knowledge gate (Tunic, Outer Wilds) for a game that enforces
+  discovery.
+Rooms:
+- A manhole cover shows an old town plan. Rubbed and laid over the land, it reveals the drain
+  under the village.
+- A raised dial door is answered by a rubbing from a plaque three areas away.
+- Two halves of a broken sign, rubbed and overlaid, show the whole picture.
+Levels:
+- L1 one sheet: rub and view.
+- L2 a folder of 6, and you can overlay two thin sheets so their lines add up.
+- L3 a wax crayon. A rubbing of treads or prints lights those tracks on the ground while you hold
+  it. A sheet pressed on a dial lock solves it.
+At 1x: in the world only a crouch and a scratch sound. The sheets are a full view screen with
+  pictures only, no text.
+Risk: needs real hidden-information design across the map. The least flashy tool. Needs overlay UI.
+
+11 SIGHTING RODS. Two striped survey rods. Set them up and the line through them runs across the
+  land to the edge of view.
+Verb: "where do these lines cross?" Triangulating old survey marks (carved arrows on old walls
+  each point along a line).
+Rooms:
+- One mark on a pylon, one on a well: where their lines cross under a field lies a buried hatch.
+- A beam room: the line shows where the beam continues past a wall, to a socket.
+- On a hill, align a rod with the dish's mast to find a cache in the forest.
+Levels:
+- L1 two rods, a 16 tile line.
+- L2 a third rod: two lines at once, the crossing marked with a small x, 32 tiles.
+- L3 a level glass: lines also show height (where ground drops: dug caches, sunken rooms), and
+  lines stay on the map screen.
+At 1x: 2x10 px red and white rods and a dotted 1 px line that fades at its end.
+Risk: it shines only with the map screen, which is planned for later. Can feel like homework.
+
+2. COMBINATIONS (three tools, puzzles none of them makes alone)
+
+Sign Wrench + Splice Leads + Scarecrow:
+- The vault opens only while a robot looks at you. A STOP sign parks the patrol robot. A lead
+  clips its lamp eye to the vault door. The scarecrow stands in its view. The robot stares at "you"
+  forever and the door stays open. The sign holds the robot, the lead turns its gaze into power, and
+  the scarecrow feeds the gaze.
+- Morph heist: as the human, plant the scarecrow, bolt a struck NO ENTRY beside it (this pulls
+  machines in) and clip a lead from the cluster's eyes to a far gate. Morph to the wolf: the
+  machines crowd round the scarecrow while the gate stands open for the wolf. Right hand tools are
+  human only, but what the human set up keeps working.
+- Two robots and one door: one STOP, one YIELD. The scarecrow decides which robot sees "the
+  human", and the lead decides which robot's eye opens the door. Swap the two to find the order.
+
+Storm Kite + Flour Puff + Splice Leads:
+- L3 flour shows a dead socket's wire running out under a pond. The kite catches a storm strike
+  over the water, and a lead carries it from the kite's tie-off post to the socket.
+- The kite carries a flour sack over a wall. The wind spreads the cloud across the room behind it,
+  the hidden beams show, and an ember on a second flight makes a dust blast there.
+
+Post Stamp + Reel Recorder + Fence Reel:
+- Fence the robots of a yard into a pen with L3 ratchet tape. Set the recorder to the reversed
+  alarm on a delay, stamp it and post it into the pen's box. It plays inside and they fall asleep.
+
+With the picked items: a stamped Pop Cap; a kite-carried ember; a car rolled through a wooden gate
+  like a Ram; flour plus fire.
+
+3. RECOMMENDED SET (6)
+
+Find order: Flour Puff, Fence Reel, Sign Wrench, Storm Kite, Scarecrow, Splice Leads.
+Why:
+- Six different verbs: seeing (flour), territory (fence), rules (signs), wind and space (kite),
+  identity (scarecrow), cause and effect (leads).
+- Each reads a system that already exists: particles, herds and the collie, robot AI, the one
+  wind, forms and the training dummy, the machines. So they relabel the world instead of adding
+  locks.
+- The scarecrow and the leads give the "human sets up, the form acts" loop.
+- Cheap first (flour, fence), deep last (leads).
+- Second wave: Reel Recorder (it uses the sound work the user likes) and Post Stamp (strong old-
+  post-road lore, but it needs network art). Third: Wreck Fob, Rubbing Sheets, Sighting Rods (Rods
+  after the map screen).
+
+Risks:
+- Code: AI hooks per sign, a non-player collider for fences, an output/input table on objects for
+  leads. The leads cost the most, so build them last.
+- Readability of 1 px lines (leads, tape, kite line) in 16 colors next to grass hatching; needs a
+  look test.
+- Fights getting trivial (signs, fences, decoys). The fix is that only old-world machines obey,
+  plus timers.
+- Ring size: 6 tools plus the specials in one right ring may cycle slowly.
+- Hard rules: the scarecrow (nothing honored) and the recorder (no tunes).
+- Overlap with the elements round (the kite's lightning, the flour blast) and with the traversal
+  ban (the kite, the stamp and the fob never move the human).
+- Art cost: guessed at 1-3 strips per tool plus world pieces. Highest for signs, the post network
+  and the wrecks.
+
+noticed
+- design.txt says right hand specials are human only. I assumed these puzzle tools are right hand
+  items, so what the human sets up keeps working after a morph. If they go on the left ring instead,
+  the forms could use them, and the setup-then-morph combos weaken.
+- The tripod verdict "laser pierces through" affects kite-shadow and scarecrow blocking: the laser
+  may need a "tracks the first target" rule rather than being blocked.
+- I read the uncommitted working copy of design.txt (git status shows it modified).
+
+q
+- Are the puzzle tools right hand (human only) or left ring?
+- Should sign law apply to every old-world machine, or only to marked kinds (the collie, the
+  banger, conveyors)?
+
+not checked
+- The code: robot AI hooks, the wind system's interface, the particle and sound ring systems, the
+  object model.
+- forms-plan, hands-tree, features and combat-plan.
+- Art and code costs are guesses.
+- I checked only TOEM and Lethal Company online. Everything about the other games is from memory,
+  so details may be slightly off.
+
+Sources:
+- https://gamedeveloper.com/design/q-a-designing-the-photogenic-vignettes-and-camera-play-in-snap-
+  happy-adventure-i-toem-i-
+- https://www.pcgamer.com/games/adventure/toem-2-review/
+- https://primagames.com/gaming/lethal-company-all-items-and-how-to-use-them
+- https://game8.co/games/Lethal-Company/archives/436695

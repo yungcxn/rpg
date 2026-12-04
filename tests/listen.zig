@@ -70,6 +70,7 @@ pub fn main(init: std.process.Init) !void {
     std.mem.sort([]const u8, names.items, {}, less);
 
     var lines: std.Io.Writer.Allocating = .init(arena);
+    var parts: std.Io.Writer.Allocating = .init(arena);
     for (names.items) |name| {
         const file = try std.fmt.allocPrint(arena, "{s}.txt", .{name});
         const script = try scenes.readFileAlloc(io, file, arena, .unlimited);
@@ -78,7 +79,13 @@ pub fn main(init: std.process.Init) !void {
         try wav.writer.splatByteAll(0, @sizeOf(Wav));
         var heard: std.Io.Writer.Allocating = .init(gpa);
         defer heard.deinit();
-        const sink: runner.Sink = .{ .pcm = &wav.writer, .io = io, .calls = &heard.writer };
+        var split: runner.Split = .{};
+        const sink: runner.Sink = .{
+            .pcm = &wav.writer,
+            .io = io,
+            .calls = &heard.writer,
+            .split = &split,
+        };
         const o = try runner.run_into(gpa, name, script, sink);
         const calls_name = try std.fmt.allocPrint(arena, "{s}.calls.txt", .{name});
         try out.writeFile(io, .{ .sub_path = calls_name, .data = heard.written() });
@@ -105,12 +112,27 @@ pub fn main(init: std.process.Init) !void {
             if (o.places.len == 0) " moved" else "",
         });
         std.debug.print("{s}", .{lines.written()[at..]});
+        const split_line = "{s} ambience_lufs={d:.1} foreground_lufs={d:.1} " ++
+            "ambience_peak={d:.1} fg_peak={d:.1}\n";
+        try parts.writer.print(split_line, .{
+            name,
+            split.ambience.loudness.integrated() orelse -std.math.inf(f32),
+            split.foreground.loudness.integrated() orelse -std.math.inf(f32),
+            db_of(split.ambience.peak),
+            db_of(split.foreground.peak),
+        });
     }
+    try out.writeFile(io, .{ .sub_path = "parts.txt", .data = parts.written() });
     try @import("voices.zig").write(gpa, io, out, &lines.writer);
     try @import("machines.zig").write(gpa, io, out, &lines.writer);
     try @import("wolf.zig").write(gpa, io, out, &lines.writer);
     try out.writeFile(io, .{ .sub_path = "lufs.txt", .data = lines.written() });
     std.debug.print("listen: {d} clips in {s}\n", .{ names.items.len, out_path });
+}
+
+fn db_of(peak: i32) f32 {
+    if (peak == 0) return -std.math.inf(f32);
+    return 20 * @log10(@as(f32, @floatFromInt(peak)) / 32768);
 }
 
 fn less(_: void, a: []const u8, b: []const u8) bool {

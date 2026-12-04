@@ -4,10 +4,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
 - next, top first:
   1. skill tree: part 1 merged (kb/hands-tree.txt, src/game/tree.zig: 54 nodes, 91 cost,
      96 in the world, dev start inventory); add a vampire wide drain node (the enhanced
-     reach); part 2 the menu: crew tree-menu draws layout options (running), the user
+     reach); part 2 the menu: crew tree-menu drew layout options (checking), the user
      picks, then the menu in code; then each form's lane wires its levels
-  2. mix pass: done in lane mix (Mixer.ambience_lu 5, runner.Split parts); its page in
-     ask.txt; on a yes: bless the 9 sound lines, merge, remove the worktree
   3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
      (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
      user's freesound token for the first search; ~25 files (animals, steps, machinery,
@@ -23,7 +21,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      cyborg charge (5 levels for cannon and punch) and saber (3 levels) page: crew
      round 2 (opus, references studied) running; rock tiers at levels 1, 3, 5, d) vampire red mist,
      red eyes, drain, blood shield, bat swarm
-     and e) werewolf 3 scariness levels, howl: vamp-wolf round 2 running, claw armor
+     and e) werewolf 3 scariness levels, howl: round 2 closed (decisions in kb), round
+     3 (crew vamp-wolf-3: shield in perspective, two colors; werewolf one body) running, claw armor
      degrade in the build, f) a tree branch per form, g)
      lanes: cyborg, vampire, leopard, each with its own morph in and morph out (the
      change itself: particles, light, body, the hud, sound; a forced change back torn,
@@ -35,12 +34,11 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      specialties and levels beyond
      the combat overhaul's weapons (the user: "the unmorphed player also has much to
      do"). Mega man zero sheets into agent/reference (by hand)
-  7. affinity system (the user: not plain elements): a concept round of many fully
-     original, crazy systems of strengths and weaknesses, buffs and debuffs, for every
-     form, weapon, tool and enemy; opus, an unanchored critic, then q and a rounds
-  8. puzzle tools: a deeper concept round (opus, a critic; the sonnet brainstorm was
-     "lame"), then q and a rounds
-  9. the queue: death screen still air, wolf-change, wolf-art, hands and tree
+  7. affinity system: Fatigue picked as the first debuff (stacking, shown on screen),
+     Hitchers out; running: crew affinity-look (page: fatigue displays, comic hit words,
+     numbers or effects, Glut, Drift, two new local rules) and affinity-look-2 (previews of
+     Turnabout, Loud Words, Ballast, Wake, Footing: the user wants to see them first)
+  8. the queue: death screen still air, wolf-change, wolf-art, hands and tree
      (kb/hands-tree.txt)
 - generic features after the queue (kb/design.txt generic features): a string table for
   every visible text and name (english default; the sign texts are placeholders the user
@@ -111,3 +109,12 @@ the rest
 - bed balance (kb/testing.txt): night rain 6 lu over the rest; retune only on the user's
   taste
 - later: plateau sprite heights, indoor echo, a ruins area, a spir-v store checker
+
+postponed (the user assesses later, not in the current steps)
+- puzzle tools (crew puzzle-tools, opus; all 11 written down, none picked yet): Sign
+  Wrench (road signs as law for machines), Fence Reel (staked tape walls for creatures),
+  Flour Puff (shows invisible beams, drafts, prints), Storm Kite (carries items downwind),
+  Scarecrow (a decoy with an identity), Splice Leads (wire outputs to inputs), Reel
+  Recorder (replays a world sound), Post Stamp (the old post network delivers objects),
+  Wreck Fob, Rubbing Sheets, Sighting Rods (details in kb/puzzle-tools.txt)
+
