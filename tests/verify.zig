@@ -25,7 +25,7 @@ pub fn all(g: *const sim.Game) Error!void {
 
 pub fn finite(g: *const sim.Game) Error!void {
     for (g.player.pos) |v| if (!std.math.isFinite(v)) return error.NotFinite;
-    for (sim.scene.focus(g)) |v| if (!std.math.isFinite(v)) return error.NotFinite;
+    for (sim.scene.focus(g, .{})) |v| if (!std.math.isFinite(v)) return error.NotFinite;
     for (g.drops) |d| for (d.pos) |v| if (!std.math.isFinite(v)) return error.NotFinite;
 }
 
@@ -42,7 +42,6 @@ fn inside(r: [4]f32) bool {
     return r[0] >= 0 and r[1] >= 0 and r[0] + r[2] <= m[0] and r[1] + r[3] <= m[1];
 }
 
-// against the game's grid (pots and rocks block until lifted); mid hop a ledge is passed
 pub fn feet_clear(g: *const sim.Game) Error!void {
     if (g.player.hop != null) return;
     if (sim.world.first_solid_in(&g.solid, g.player.feet())) |t| {
@@ -53,7 +52,6 @@ pub fn feet_clear(g: *const sim.Game) Error!void {
     }
 }
 
-// every gauge within its range
 pub fn stats(g: *const sim.Game) Error!void {
     const ok = g.health <= sim.Game.max_health and
         in(g.stamina, sim.Game.max_stamina) and
@@ -71,7 +69,6 @@ fn in(v: f32, max: f32) bool {
     return std.math.isFinite(v) and v >= 0 and v <= max;
 }
 
-// used slots hold at least one and at most a stack, unused ones nothing
 pub fn bag(g: *const sim.Game) Error!void {
     const inv = &g.inventory;
     if (inv.len > sim.items.bag_slots) return error.BadBag;
@@ -82,8 +79,6 @@ pub fn bag(g: *const sim.Game) Error!void {
     }
 }
 
-// every robot finite, on the map, its hp at most full, its poise bar never empty and
-// chipped exactly while it rests, its base clear of walls, in an attack its row has
 pub fn robots(g: *const sim.Game) Error!void {
     const r = &g.robots;
     for (0..r.n) |i| {
@@ -99,20 +94,18 @@ pub fn robots(g: *const sim.Game) Error!void {
     }
 }
 
-// the lights handed to the renderer: finite, a positive reach
 pub fn lights(g: *const sim.Game) Error!void {
     var buf: [sim.art.max_lights]sim.art.Light = undefined;
     const view = [2]f32{ 320, 180 };
-    const f = sim.scene.focus(g);
+    const f = sim.scene.focus(g, .{});
     const cam = [2]f32{ f[0] - view[0] / 2, f[1] - view[1] / 2 };
-    for (sim.scene.lights(&buf, g, cam, view, .{})) |l| {
+    for (sim.scene.lights(&buf, g, .{}, cam, view, .{})) |l| {
         const ok = std.math.isFinite(l.x) and std.math.isFinite(l.y) and
             std.math.isFinite(l.height) and std.math.isFinite(l.radius) and l.radius > 0;
         if (!ok) return error.NotFinite;
     }
 }
 
-// one tick never asks for more sounds than the mixer has voices
 pub fn sounds(g: *const sim.Game) Error!void {
     if (g.sounds.count() > engine.Mixer.voices) return error.TooManySounds;
 }

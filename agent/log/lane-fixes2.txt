@@ -1,0 +1,13 @@
+1 draw_t, pad_glyphs left Game for scene.View (param look beside game; scene, debug, main,
+  tests); gate green
+2 comments cut in ui.zig, wolf.zig, voices.zig, debug.zig (headers kept); gate green
+3 FramePixels rename; Audio device_write_frames is Mixer.block_frames; Queue, SwapChain, Resources
+  already take &base (nothing to move); noticed: Base is still copied once into VkRenderer
+4 debug.zig strike_box calls Robots.strike_box plainly, debt line dropped; gate green (gpu below)
+5 job 2: light held into the charge shows no blade (Player.swing_out; test); gate green
+6 step dust mirrored by facing (Steps.dust_at; test); claws guard-glance plays wolf_scrape, not
+  the sword's clink (Hits.hit_robot; test); hit sparks use a tripod foot offset 17 (Game.feet_dy;
+  test); gate green
+7 comments cut in Renderer.zig, main.zig, VkRenderer.zig, Audio.zig, Probe.zig, verify.zig
+  (headers kept; two TODO comments went with them: better allocator, unhandled error);
+  noticed: tripod_crack retune moves golden stalker (peak_db -3.0 to -5.1), not applied

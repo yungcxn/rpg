@@ -4,6 +4,7 @@ const art = @import("../art.zig");
 const tile_px = art.tile_px;
 const world_mod = @import("../world.zig");
 const Game = @import("../Game.zig");
+const View = @import("View.zig");
 const Player = @import("../Player.zig");
 const flora = @import("../flora.zig");
 const common = @import("frames.zig");
@@ -46,16 +47,16 @@ test "the sword overlay stands on the player's feet row (its shadow and light co
 const blink_ticks = 4;
 const Stance = struct { me: art.Sprite, feet_key: f32 };
 
-fn stance(game: *const Game) Stance {
-    const on_ground = game.player.sprite_at(game.draw_t);
+fn stance(game: *const Game, look: View) Stance {
+    const on_ground = game.player.sprite_at(look.draw_t);
     var me = on_ground;
     me.y -= game.player.hop_lift();
     return .{ .me = me, .feet_key = world_mod.bottom(on_ground) };
 }
 
-pub fn add(dyn: *Dynamic, game: *const Game) flora.Wade {
+pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
     const bias = Dynamic.key_bias;
-    const here = stance(game);
+    const here = stance(game, look);
     const me = here.me;
     const feet_key = here.feet_key;
     const shown = game.hurt_cool == 0 or game.hurt_cool / blink_ticks % 2 == 0;
@@ -98,9 +99,9 @@ pub fn add(dyn: *Dynamic, game: *const Game) flora.Wade {
     return wade;
 }
 
-pub fn add_ripple(dyn: *Dynamic, game: *const Game) void {
+pub fn add_ripple(dyn: *Dynamic, game: *const Game, look: View) void {
     const bias = Dynamic.key_bias;
-    const me = stance(game).me;
+    const me = stance(game, look).me;
     const feet_box = game.player.feet();
     const max_tile = [2]f32{ world_mod.w - 1, world_mod.h - 1 };
     const feet_tile = [2]usize{
@@ -111,6 +112,6 @@ pub fn add_ripple(dyn: *Dynamic, game: *const Game) void {
 
     if (wading and game.player.hop == null) {
         const ripple = art.sprite(me.x, me.y + tile_px, art.objects.ripple, 1, 1);
-        dyn.add_keyed(ripple, stance(game).feet_key + bias.ripple);
+        dyn.add_keyed(ripple, stance(game, look).feet_key + bias.ripple);
     }
 }

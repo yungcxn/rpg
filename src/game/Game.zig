@@ -76,6 +76,11 @@ const Hush = @import("Game/Hush.zig");
 pub const Dummy = @import("Game/Dummy.zig");
 
 pub const robot_feet_dy = 8;
+pub const tripod_feet_dy = 17;
+
+pub fn feet_dy(kind: robots_mod.Kind) f32 {
+    return if (kind == .tripod) tripod_feet_dy else robot_feet_dy;
+}
 comptime {
     const follow = tripod.beam.follow;
     if (!(follow > Player.run_speed and follow < Player.roll_speed))
@@ -129,8 +134,6 @@ sounds: Sounds = .empty,
 beds: ambience.Levels = .initFill(.{}),
 room: ambience.Room = .{},
 calls: ambience.Calls = .{},
-draw_t: f32 = 1,
-pad_glyphs: bool = false,
 
 pub fn init(world: *const world_mod.World) Game {
     var solid = world.solid;

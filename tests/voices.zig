@@ -24,8 +24,6 @@ fn person(comptime pages: []const []const u8, row: *const v.Row) d.Speech {
     return .{ .who = "Person", .voice = .person, .speaker = row, .pages = pages };
 }
 
-// the princess (her line, then the cable sign in her voice), then another person a fifth
-// lower (the thorns sign and the dish)
 const low: v.Row = blk: {
     var r = v.person;
     r.semis = -7;
@@ -68,8 +66,6 @@ const Result = struct { lufs: f32, voice_lufs: f32, sound: engine.Meter.Stretch 
 
 const Page = struct { from: u64 = 0, to: u64 = 0, at: [256]u64 = @splat(0) };
 
-// a second of ambience, then each speech in turn (E at the princess opens a talk, the speech
-// is swapped in), half a second between them, a second after the last
 fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.Writer) !Result {
     var all_pages: usize = 0;
     for (said) |sp| all_pages += sp.pages.len;
@@ -91,7 +87,6 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
     var solo: [(rate / tps + 1) * channels]i16 = undefined;
     var tick: u64 = 0;
     var idle: u32 = 0;
-    // ticks without a talk, the speeches opened, the first page of the open one
     var gap: u32 = 0;
     var next: usize = 0;
     var base: usize = 0;
@@ -151,7 +146,6 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
     };
 }
 
-// {"tps":60,"pages":[{"from":t,"to":t,"text":"..","style":"pb..","at":[t,..]},..]}
 fn json(w: *std.Io.Writer, said: []const *const d.Speech, pages: *const [max_pages]Page) !void {
     try w.print("{{\"tps\":{d},\"pages\":[", .{tps});
     var k: usize = 0;

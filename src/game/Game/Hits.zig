@@ -15,7 +15,6 @@ const facing_vec = Game.facing_vec;
 const hit_stop_ticks = Game.hit_stop_ticks;
 const howl_radius = Game.howl_radius;
 const impact_ticks = Game.impact_ticks;
-const robot_feet_dy = Game.robot_feet_dy;
 const shake_ticks = Game.shake_ticks;
 const wreck_sound = Game.wreck_sound;
 pub const stop_per_hp = 1;
@@ -91,9 +90,10 @@ pub fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sou
     const before = self.robots.hp[i];
     const hit = self.robots.hit(i, from, damage, poise);
     const taken = before - self.robots.hp[i];
-    const foot = m[1] + robot_feet_dy;
+    const foot = m[1] + Game.feet_dy(self.robots.kind[i]);
     if (hit == .clink) {
-        const clink: sfx.Sfx = if (self.robots.kind[i] == .crab) .crab_clink else .clink;
+        const clink: sfx.Sfx = if (self.player.fighter() == .claws) .wolf_scrape else if (self
+            .robots.kind[i] == .crab) .crab_clink else .clink;
         Effects.spark_off(self, m, foot, from, 8);
         self.play_at(clink, m[0]);
         self.hit_stop = clink_stop_ticks;

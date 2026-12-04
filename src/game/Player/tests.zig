@@ -555,3 +555,15 @@ test "the wolf: no parry, the spell key howls, no weapon swap, quicker on foot" 
     run_ticks(&h, .{ .x = 1 }, 10);
     try testing.expect(w.pos[0] - overworld.spawn[0] > h.pos[0] - overworld.spawn[0]);
 }
+
+test "a light held into the charge never shows its blade" {
+    const testing = std.testing;
+    var p = Player.init(overworld.spawn);
+    const held: Input = .{ .attack_held = true };
+    p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
+    for (0..combat.spec(.rusty, .light1).windup + 3) |_| {
+        p.update(held, &overworld.solid);
+        try testing.expect(p.sword_box() == null);
+    }
+    try testing.expectEqual(Move.charge, p.move);
+}

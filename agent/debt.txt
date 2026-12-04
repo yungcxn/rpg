@@ -16,8 +16,6 @@ gets a log entry. Fix or accept (the user) and delete the line.
   Watch: a frame not yet presented when probed under load?
 - shortcut: two px raster options for poses past the cell (2026-12-02 merge): wide <tiles>
   pads the export (player), cell <w> <h> crops a bigger export (wolf, robot); one would do
-- shortcut: debug.zig strike_box reads Robots.strike_box only if it exists (@hasDecl), the
-  body before; drop the fallback once lane crab's strike_box is merged
 - lane.zig: a capture the lane deleted (tests/golden/frames) stays in main: the merge skips
   frames/ both ways (field_noon_8.bin, 2026-12-02; field_noon_16.bin, 2026-12-02-41);
   delete such captures with the image
@@ -29,7 +27,7 @@ gets a log entry. Fix or accept (the user) and delete the line.
   goldens' sound lines; seed by a stable id per sound
 - the ui uses 751 of max_ui 768 sprites with every window open (lane font2, keys mode):
   17 left; raise max_ui or count before the next window grows
-- slow zig build install test: 20.5s, budget 20s (2026-12-04)
+- slow zig build install test: 50.7s, budget 20s (2026-12-04)
 - slow zig run -O ReleaseFast agent/tools/linecap.zig: 20.1s, budget 10s (2026-12-04)
 - shortcut: tree.dev_start (src/game/tree.zig) puts 96 enhancers, 20 heart pieces, 16 stamina
   pieces and every tool in the normal start; out before release (the user, 2026-12-04)

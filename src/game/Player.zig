@@ -422,6 +422,7 @@ pub fn blade_block(self: *const Player) [2]u8 {
 
 pub fn swing_out(self: *const Player) bool {
     const s = self.spec();
+    if (self.hold and combat.is_light(self.move) and self.mode_ticks == s.windup) return false;
     return self.mode == .attack and s.blade() and s.out(self.mode_ticks);
 }
 

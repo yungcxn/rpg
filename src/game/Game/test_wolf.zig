@@ -2,6 +2,7 @@
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");
+const robots_mod = @import("../robots.zig");
 const Player = @import("../Player.zig");
 const input = @import("../input.zig");
 const lighting = @import("../lighting.zig");
@@ -319,4 +320,20 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     }
     try t.expect(raked);
     try t.expectEqual(@as(u8, 100 - combat.spec(.claws, .light1).damage), c.robots.hp[0]);
+}
+
+test "claws that glance off a guard scrape, they do not ring like the sword" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.robots = .init(g.world.robot_homes[0..1], &.{.crab});
+    _ = robot_target(&g, 22);
+    g.player.form = .wolf;
+    const from = g.player.feet_middle();
+    _ = Hits.hit_robot(&g, 0, 1, 1, from, .rake);
+    _ = Hits.hit_robot(&g, 0, 1, 1, from, .rake);
+    try t.expectEqual(robots_mod.State.guard, g.robots.state[0]);
+    g.sounds = .empty;
+    try t.expectEqual(@as(u8, 0), Hits.hit_robot(&g, 0, 1, 1, from, .rake));
+    try t.expect(g.sounds.contains(.wolf_scrape));
+    try t.expect(!g.sounds.contains(.crab_clink) and !g.sounds.contains(.clink));
 }

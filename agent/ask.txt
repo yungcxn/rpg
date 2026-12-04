@@ -6,7 +6,18 @@ chat (playbooks/next.txt). The verdict goes to taste.txt, then the line goes.
   R2 L1 L2, triangle (wolf), options (the menu shows the pad's buttons), share (bag),
   pull the pad out and back in. Do rolls get eaten or the run start late? Does straight
   up on the stick walk up?
-- taste the skill tree menu (mockups; names are placeholders):
-  ~/Documents/rpg-review/2026-12-04-tree-menu: 1 four layouts of the blade page (a garden
-  page, b blossom, c named lanes, d the whole bed; my pick c), 2 layout c on the cyborg
-  and body pages, 3 c in motion (cursor, buying a level, a locked and a too dear node).
+- taste the skill tree menu, round 2 (opus, a rendered great tree):
+  ~/Documents/rpg-review/2026-12-05-tree-menu-2: 1 the view at the blade, cyborg, vampire
+  boughs (tab: the other boughs), 2 motion: gliding between boughs, buying a node (the bud
+  blooms, light runs along the twig), 3 the whole tree small.
+- taste the cyborg levels, round 4 (opus): ~/Documents/rpg-review/2026-12-05-cyborg-levels-4:
+  1 cannon, 2 punch (no pip bar, level 4 purple and blue, 5 purple and red, more
+  exaggerated, "before" tabs), 3 the saber built the real way (hand marks, bladespec,
+  blade). Note: the job recolored the saber sky, gold, red with a purple edge, against the
+  decided green last level: say which you want.
+- taste the vampire shield and werewolf, round 4: ~/Documents/rpg-review/2026-12-05-vamp-
+  wolf-4: 1 the shield a, lighter and more transparent (takes side by side), 2 the werewolf
+  level 1 = round 2's level 2 look a bit smaller, levels 2 and 3 more on top.
+- taste the master bus limiter (merged; only the loudest clip changes):
+  ~/Documents/rpg-review/2026-12-05-limiter: the tripod wake today | limited (peak 0.0 to
+  -0.8 dbfs); the grazer fight and the banger bang never reach it (identical).

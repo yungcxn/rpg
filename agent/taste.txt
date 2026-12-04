@@ -235,3 +235,25 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   the mid level werewolf should be the werewolf of all 3 levels but a bit smaller. and then
   the different levels do not grow him but enhance him visually and make him more scaries,
   also change color. but no growth"
+2026-12-05 skill tree menu page: "idk how i feel about your skill tree its not a tree its ugly";
+  "visually, but functionwise okay. the blue ui is fucked somehow its ugly" (the tree
+  menu's navy plate only)
+2026-12-05 affinity page 1: "fatigue looks nice"; "numbers, but not soo huge for the bigger
+  ones"; "glut is not nice, id say weaknesses are better"; "drift as a natural effect is
+  really extremely nice but i dont want placeable items for such"; "quench is bad"; "kin hum
+  is bad"; "how about a system where if i knock enemies into each other they also get
+  damage? or if they get knocked into me i get more damage? is more immersive"
+2026-12-05 cyborg levels round 3: "the cyborg loading should not need a bar at top thats
+  ugly"; "blue should not be top level ... purple x red should be 5 purple x blue should be
+  4, and the levels before you think yourself"; "exaggerate 3 a bit more ... 4 and 5 ...
+  a bit more exaggerated. the loading anim is nice"; the punch the same; "sword still
+  extremely odd. why? is something odd with your setup?" (it was: the saber was a free 2d
+  overlay, not the game's blade pipeline)
+2026-12-05 affinity page 2: "turnabout is nice"; "lets keep ballast not exaggerated like
+  currently but base idea is nice"; "i think every mob should have its own custom single
+  special fighting specialty ... thats a game gimmick now globally"; wake "should be a
+  effect through a worn item ... 3 items at a time ... cards like from yu gi oh or hunter x
+  hunter ... the first card we have is wake id name it slow soul"
+2026-12-05 vamp-wolf round 3: "vampire circle left side is better, but can we make it not so
+  dense and more transparent? i did not want the base werewolf tho! the mid level not end
+  level nor the base level. you chose base"

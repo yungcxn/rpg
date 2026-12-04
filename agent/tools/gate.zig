@@ -184,7 +184,7 @@ pub fn fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !u64 {
     const head = try std.process.run(gpa, io, .{ .argv = &.{ "git", "rev-parse", "HEAD^{tree}" } });
     h.update(head.stdout);
     for (try changed_paths(io, gpa)) |p| {
-        if (is_status(p)) continue;
+        if (!counts(p)) continue;
         h.update(p);
         const st = root.statFile(io, p, .{}) catch {
             h.update("gone");
@@ -200,6 +200,28 @@ fn is_status(p: []const u8) bool {
     if (std.mem.startsWith(u8, p, "agent/log/")) return true;
     for (status_files) |f| if (std.mem.eql(u8, p, f)) return true;
     return false;
+}
+
+/// whether a changed path needs a gate run: not the status files, the log, docs and
+/// specs (agent .txt), review pages, or blender scripts (no build step reads them); one
+/// rule for the stamp and the stop hook
+pub fn counts(p: []const u8) bool {
+    if (is_status(p)) return false;
+    if (std.mem.startsWith(u8, p, "agent/review/")) return false;
+    if (std.mem.startsWith(u8, p, "agent/blender/")) return false;
+    if (std.mem.startsWith(u8, p, "agent/") and std.mem.endsWith(u8, p, ".txt")) return false;
+    const agent_top = std.mem.startsWith(u8, p, "agent/") and
+        std.mem.indexOfScalar(u8, p["agent/".len..], '/') == null;
+    return !agent_top;
+}
+
+test "only code counts for the gate" {
+    try std.testing.expect(counts("src/game/Game.zig"));
+    try std.testing.expect(counts("agent/tools/gate.zig"));
+    try std.testing.expect(!counts("agent/open.txt"));
+    try std.testing.expect(!counts("agent/kb/design.txt"));
+    try std.testing.expect(!counts("agent/blender/kits_wolf.py"));
+    try std.testing.expect(!counts("agent/review/review.js"));
 }
 
 test "tail keeps the last lines" {

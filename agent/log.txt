@@ -183,3 +183,6 @@
 2026-12-04-37 cyborg levels round 2 (opus), vamp-wolf round 2, tree part 1 merged
 2026-12-04-38 mix merged on the user's yes: ambience +5 lu, sound lines blessed
 2026-12-04-39 q rounds: puzzle tools postponed, vampire picks, affinity previews
+2026-12-04-40 affinity page 1 decided; cyborg round 4 started (saber via the real pipeline)
+2026-12-04-41 fixes2 merged; affinity page 2 decided; cards; concept rounds started
+2026-12-04-42 cards decided; limiter merged; tree, cyborg, vamp-wolf round pages up

@@ -239,7 +239,7 @@ fn trace_line(
 }
 
 fn view_of(game: *const sim.Game) sim.control.View {
-    return .{ .cam = sim.scene.camera(sim.scene.focus(game), view), .view = view };
+    return .{ .cam = sim.scene.camera(sim.scene.focus(game, .{}), view), .view = view };
 }
 
 fn frames_in(tick: u64) usize {

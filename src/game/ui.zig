@@ -11,23 +11,18 @@ pub const unroll_ticks = 6;
 pub const open_ticks = line_ticks + unroll_ticks;
 pub const glint_ticks = 2;
 pub const close_ticks = 6;
-// a page turn: the arrow dips, then the old rows scroll out
 pub const dip_ticks = 2;
 pub const scroll_ticks = 6;
 pub const turn_ticks = dip_ticks + scroll_ticks;
 pub const scroll_px = 2;
-// a tick count that has run out (the counters saturate), and a value not seen yet
 const long_ago: u8 = 255;
 const unseen: u8 = 255;
-// the smallest plate: a width of the opening line, two bands tall
 const min_plate_width = 16;
 const min_plate_height = 12;
-// the fold of a closing plate: the line holds this tick, the rest is the unroll back
 const fold_tick = close_ticks - 2;
 
 pub const Window = struct {
     open: bool = false,
-    // ticks since it last opened or closed (saturates)
     t: u8 = long_ago,
 
     pub fn set(self: *Window, open: bool) void {
@@ -40,7 +35,6 @@ pub const Window = struct {
         self.t +|= 1;
     }
 
-    // its content shows: open and unrolled
     pub fn ready(self: Window) bool {
         return self.open and self.t >= open_ticks;
     }
@@ -49,8 +43,6 @@ pub const Window = struct {
         return self.open and self.t >= open_ticks and self.t < open_ticks + glint_ticks;
     }
 
-    // how much of the plate shows: the line's width and the plate's height out of `of`,
-    // both null when nothing shows
     pub fn shape(self: Window, of: Size) ?Size {
         const ticks: u32 = self.t;
         const line: Size = .{ .w = of.w, .h = 0 };
@@ -72,21 +64,18 @@ pub const Window = struct {
     }
 };
 
-// a plate size in px; h 0 is the opening line
 pub const Size = struct { w: u32, h: u32 };
 
 fn even(width: u32) u32 {
     return @max(min_plate_width, width & ~@as(u32, 1));
 }
 
-// the height after `step` of `steps` unroll steps, eased out, even, at least a plate's two bands
 fn unrolled(full: u32, step: u32, steps: u32) u32 {
     const rest = steps - @min(step, steps);
     const left = full * rest * rest / (steps * steps);
     return @max(min_plate_height, (full - left) & ~@as(u32, 1));
 }
 
-// the bag: 4 slots a row, the key items' row, then two rows of stacks
 pub const bag_pitch = [2]i16{ 22, 22 };
 pub const bag_cols = 4;
 pub const bag_rows = 3;
@@ -97,10 +86,8 @@ pub const breathe_ticks = 20;
 
 pub const Cursor = struct {
     slot: u8 = 0,
-    // drawn offset from the slot in px, halved each tick toward 0
     dx: i16 = 0,
     dy: i16 = 0,
-    // ticks since the last use (the used icon hops)
     used: u8 = long_ago,
 
     pub fn move(self: *Cursor, dir: [2]i8, pitch: [2]i16) void {
@@ -121,42 +108,33 @@ pub const Cursor = struct {
     }
 };
 
-// the stamina bar per px: the trail holds where a spend began, then drains
 pub const trail_hold = 16;
 pub const trail_max_hold = 30;
 pub const trail_drain = 2;
 pub const empty_flash = 8;
 pub const shake_ticks = 5;
-// a heart that lost a half: flash, then the chips fly
 pub const heart_flash = 3;
 pub const heart_chips = 13;
-// the pickup toast slides in, holds, slides out
 pub const toast_in = 6;
 pub const toast_hold = 90;
 pub const toast_out = 6;
 pub const toast_ticks = toast_in + toast_hold + toast_out;
-// a weapon swap flips the sign: the old one turns half and edge on, the new one comes back
 pub const flip_ticks = 6;
 pub const Pose = enum(u2) { full, half, edge };
 
 pub const Hud = struct {
     counts: std.enums.EnumArray(items.Item, u8) = .initFill(0),
-    // the stamina fill's px last tick, the trail's end px, ticks it held, ticks it may hold
     fill: u8 = unseen,
     trail: u8 = 0,
     held: u8 = 0,
     hold: u8 = 0,
-    // ticks left of the red empty flash
     red: u8 = 0,
-    // health last tick, the heart that lost a half (index) and ticks since
     health: u8 = unseen,
     heart: u8 = 0,
     heart_t: u8 = long_ago,
-    // the last pickup: item (as its number), how many, ticks since
     toast_item: u8 = 0,
     toast_n: u8 = 0,
     toast_t: u8 = long_ago,
-    // the weapon class shown (as its number), the one before a swap, ticks since the swap
     weapon: u8 = unseen,
     old_weapon: u8 = 0,
     flip_t: u8 = long_ago,
@@ -173,7 +151,6 @@ pub const Hud = struct {
             return;
         }
         if (px < was) {
-            // a new spend: a fresh trail holds, one already up holds on, both capped
             self.hold = if (was == self.trail)
                 trail_hold
             else
@@ -225,7 +202,6 @@ pub const Hud = struct {
         self.weapon = class;
     }
 
-    // the class the sign shows (`now` in hand) and how far it is turned
     pub fn sign(self: Hud, now: u8) struct { class: u8, pose: Pose } {
         const ticks = self.flip_t;
         if (ticks >= flip_ticks) return .{ .class = now, .pose = .full };
@@ -235,7 +211,6 @@ pub const Hud = struct {
         return .{ .class = if (ticks < half) self.old_weapon else self.weapon, .pose = pose };
     }
 
-    // px the toast is pushed out of the view to the left, null when gone
     pub fn toast_out_px(self: Hud, width: u32) ?u32 {
         const ticks = self.toast_t;
         if (ticks >= toast_ticks) return null;
@@ -244,7 +219,6 @@ pub const Hud = struct {
         return width * (ticks - toast_in - toast_hold + 1) / toast_out;
     }
 
-    // px the bar is pushed sideways while it flashes red
     pub fn shake(self: Hud) i8 {
         if (self.red <= empty_flash - shake_ticks) return 0;
         return if (self.red % 2 == 0) 1 else -1;
@@ -335,7 +309,6 @@ test "the lag trail holds 16, drains 2 a tick, holds at most 30 over spends" {
     try t.expectEqual(@as(u8, 30), h.trail);
     for (0..5) |_| h.stamina(20, false);
     try t.expectEqual(@as(u8, 20), h.trail);
-    // spends one after another: the trail stays up at most 30 ticks
     h.stamina(32, false);
     var ticks: usize = 0;
     var px: u8 = 32;
@@ -344,7 +317,6 @@ test "the lag trail holds 16, drains 2 a tick, holds at most 30 over spends" {
         h.stamina(px, false);
     }
     try t.expectEqual(@as(usize, trail_max_hold + 1), ticks);
-    // regained stamina eats the trail at once
     h.stamina(32, false);
     try t.expectEqual(@as(u8, 32), h.trail);
 }

@@ -4,7 +4,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
 - next, top first:
   1. skill tree: part 1 merged (kb/hands-tree.txt, src/game/tree.zig: 54 nodes, 91 cost,
      96 in the world, dev start inventory); add a vampire wide drain node (the enhanced
-     reach); part 2 the menu: crew tree-menu drew layout options (checking), the user
+     reach); part 2 the menu: round 1 rejected ("not a tree, ugly"; logic fine): round 2
+     page in ask.txt (a rendered great tree, themed boughs, gliding view, bloom); the user
      picks, then the menu in code; then each form's lane wires its levels
   3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
      (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
@@ -19,10 +20,12 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      of a slot on one page: done), b) cyborg movement picked (one dash: afterimages,
      skate line, rail ground circle; the punch breaks rocks), c) the
      cyborg charge (5 levels for cannon and punch) and saber (3 levels) page: crew
-     round 2 (opus, references studied) running; rock tiers at levels 1, 3, 5, d) vampire red mist,
+     round 4 page in ask.txt (the saber now through the blade pipeline; its colors left
+     green: the user decides); the dash approved; rock tiers at 1, 3, 5, d) vampire
+     red mist,
      red eyes, drain, blood shield, bat swarm
      and e) werewolf 3 scariness levels, howl: round 2 closed (decisions in kb), round
-     3 (crew vamp-wolf-3: shield in perspective, two colors; werewolf one body) running, claw armor
+     4 page in ask.txt, claw armor
      degrade in the build, f) a tree branch per form, g)
      lanes: cyborg, vampire, leopard, each with its own morph in and morph out (the
      change itself: particles, light, body, the hud, sound; a forced change back torn,
@@ -34,11 +37,14 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      specialties and levels beyond
      the combat overhaul's weapons (the user: "the unmorphed player also has much to
      do"). Mega man zero sheets into agent/reference (by hand)
-  7. affinity system: Fatigue picked as the first debuff (stacking, shown on screen),
-     Hitchers out; running: crew affinity-look (page: fatigue displays, comic hit words,
-     numbers or effects, Glut, Drift, two new local rules) and affinity-look-2 (previews of
-     Turnabout, Loud Words, Ballast, Wake, Footing: the user wants to see them first)
-  8. the queue: death screen still air, wolf-change, wolf-art, hands and tree
+  7. affinity: decided (kb/design.txt affinity lines): Fatigue (pips), hit numbers,
+     Drift natural, knock collisions, Ballast subtle; Turnabout the banger's, Footing the
+     tripod's. Running: crew mob-specialties (opus, each other mob's own specialty), then
+     a preview page
+  8. cards (the user 2026-12-05): 3 worn cards, each a perk; the first is Slow Soul
+     (wake); deck and system picked (kb/cards.txt: 21 cards with Haki and Afterclap);
+     next: a binder and card look page
+  9. the queue: death screen still air, wolf-change, wolf-art, hands and tree
      (kb/hands-tree.txt)
 - generic features after the queue (kb/design.txt generic features): a string table for
   every visible text and name (english default; the sign texts are placeholders the user
@@ -55,10 +61,8 @@ noticed (fix or decide; one line each)
 - fixed key bindings leave azerty without wasd (input.zig:24)
 - the wide sand road at night reads loud brick red; sunflowers' night glow weaker after the
   flora2 merge (golden night_lantern)
-- a light attack held into the charge has its blade out one tick (Player.zig:272); step
-  dust from foot a always at x-2 (Game.zig:475); claws on robots play the sword's guard
-  clink; hit sparks ~11 px high on the tripod (robot_feet_dy for every kind)
-- the tripod wake clip peaks at 0 dbfs (burst and hurt together): headroom
+- master bus limiter merged (src/engine/audio/Limiter.zig, -1 dbfs, no look ahead; quiet
+  clips bit identical); its page in ask.txt
 - the explorer never tests the banger at night; zig build test -Dbless rewrites 8 passing
   goldens' sound lines (a bless filter); linecap flags # lines of agent/art sheet.txt
 - px free knows no reserved blank frames (claws recover, pounce wind up, stamp rects)

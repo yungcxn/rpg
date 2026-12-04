@@ -13,6 +13,7 @@ const synth = @import("synth");
 const bed = @import("bed.zig");
 const cricket = @import("cricket.zig");
 const rustle = @import("rustle.zig");
+const Limiter = @import("Limiter.zig");
 const pan_split = @import("pan.zig");
 pub const call = @import("call.zig");
 
@@ -70,6 +71,7 @@ beds: []const Bed = &.{},
 bed_state: [bed.max]BedState = undefined,
 bed_level: [bed.max]Level = @splat(.{}),
 calls: [call.voices]call.Voice = @splat(.{}),
+limiter: Limiter = .{},
 
 pub fn set_beds(self: *Mixer, specs: []const Bed) void {
     std.debug.assert(specs.len <= bed.max);
@@ -188,10 +190,14 @@ fn mix_block(self: *Mixer, out: []i16) void {
             @as(f32, @floatFromInt(send[frame]));
         self.echo[self.echo_write_at] = mid + room.feedback * self.echo_lowpass;
         self.echo_write_at = (self.echo_write_at + 1) % echo_cap;
-        for (self.lowpass_state, 0..) |state, channel| {
-            const mixed = state + room.wet * delayed + beds[frame * channels + channel];
+        var pair: [channels]f32 = undefined;
+        for (self.lowpass_state, &pair, 0..) |state, *slot, channel| {
+            slot.* = @round(state + room.wet * delayed + beds[frame * channels + channel]);
+        }
+        self.limiter.frame(&pair);
+        for (pair, 0..) |value, channel| {
             const clamped = std.math.clamp(
-                @round(mixed),
+                @round(value),
                 std.math.minInt(i16),
                 std.math.maxInt(i16),
             );
@@ -225,24 +231,50 @@ fn glide_room(self: *Mixer, frames: usize) f32 {
     return std.math.clamp(target.delay_ms, 1, longest_echo_ms - 1) * synth.rate / 1000;
 }
 
-test "mix sums voices on both sides, clamps, and voices end" {
+test "mix sums voices on both sides and voices end" {
     const t = std.testing;
     var m: Mixer = .{};
     const steady: [400]i16 = @splat(1000);
-    const loud: [400]i16 = @splat(30000);
+    const loud: [400]i16 = @splat(20000);
     m.play(&steady, full, 0, 0);
     m.play(&loud, full, 0, 0);
     var out: [800 * channels]i16 = undefined;
     m.mix(&out);
     // the low pass settles on the sum within a few samples
-    try t.expectEqual(@as(i16, 31000), out[300 * channels]);
-    try t.expectEqual(@as(i16, 31000), out[300 * channels + 1]);
+    try t.expectEqual(@as(i16, 21000), out[300 * channels]);
+    try t.expectEqual(@as(i16, 21000), out[300 * channels + 1]);
     // both voices ended (the echo is still quiet this early)
     try t.expect(@abs(out[600 * channels]) < 100);
-    m.play(&loud, full, 0, 0);
-    m.play(&loud, full, 0, 0);
-    m.mix(out[0 .. 400 * channels]);
-    try t.expectEqual(@as(i16, std.math.maxInt(i16)), out[300 * channels]);
+}
+
+test "a stack of loud sounds stays under the limiter's top, a quiet clip is untouched" {
+    const t = std.testing;
+    const Meter = @import("meter.zig");
+    var tone: [3000]i16 = undefined;
+    for (&tone, 0..) |*s, i| {
+        const x: f32 = @floatFromInt(i);
+        const hann = 0.5 - 0.5 * @cos(std.math.tau * x / tone.len);
+        s.* = @intFromFloat(30000 * @sin(x * 0.07) * hann);
+    }
+    var m: Mixer = .{};
+    for (0..8) |_| m.play(&tone, full, 0, 0);
+    var out: [6000 * channels]i16 = undefined;
+    m.mix(&out);
+    var loudest: u32 = 0;
+    for (out) |s| loudest = @max(loudest, @abs(@as(i32, s)));
+    try t.expect(loudest <= 30000);
+    try t.expect(loudest > @as(u32, @intFromFloat(Limiter.ceiling)) - 1000);
+    var meter: Meter = .init(synth.rate, channels);
+    meter.add(&out);
+    try t.expectEqual(@as(u64, 0), meter.result().clicks);
+    var quiet: Mixer = .{};
+    quiet.play(&tone, full / 2, 0, 0);
+    var a: [6000 * channels]i16 = undefined;
+    quiet.mix(&a);
+    try t.expectEqual(@as(f32, 1), quiet.limiter.gain);
+    var peak: u32 = 0;
+    for (a) |s| peak = @max(peak, @abs(@as(i32, s)));
+    try t.expect(peak < @as(u32, @intFromFloat(Limiter.ceiling)));
 }
 
 test "the echo comes back late and softer" {

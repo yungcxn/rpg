@@ -9,25 +9,18 @@ const bed = @import("bed.zig");
 
 const Audio = @This();
 
-// frames per write to the device (not the mixer's block)
-const device_write_frames = 256;
 const latency_us = 40_000;
 const queue_len = 32;
 const call_queue_len = 16;
-// gain of a sound played as rendered
 pub const full_gain = Mixer.full;
-// pan of a sound: -`side` hard left, 0 middle, `side` hard right
 pub const side = Mixer.side;
-// pitch of a sound: playback speed (`pitch_unit` + pitch) / `pitch_unit`
 pub const pitch_unit = Mixer.pitch_unit;
 pub const Room = Mixer.Room;
 pub const Level = Mixer.Level;
 pub const Bed = Mixer.Bed;
 pub const call = Mixer.call;
-// the room travels packed: delay in `delay_step_ms`, the rest in 1/255
 const delay_step_ms = 2;
 
-// the few alsa calls used, as in alsa/pcm.h
 const Pcm = opaque {};
 const stream_playback = 0;
 const format_s16_le = 2;
@@ -47,7 +40,6 @@ api: Api = undefined,
 pcm: ?*Pcm = null,
 thread: ?std.Thread = null,
 quit: std.atomic.Value(bool) = .init(false),
-// single producer (game), single consumer (mixer thread)
 queue: [queue_len]Played = undefined,
 bed_level: [bed.max]std.atomic.Value(u32) = @splat(.init(0)),
 room: std.atomic.Value(u32) = .init(pack_room(.{})),
@@ -58,8 +50,6 @@ call_head: std.atomic.Value(u32) = .init(0),
 call_tail: std.atomic.Value(u32) = .init(0),
 mixer: Mixer = .{},
 
-// opens the default device and starts mixing; leaves `self` silent on any failure. `self`
-// must not move afterwards (the thread holds it). `beds` stay alive while it plays
 pub fn start(self: *Audio, beds: []const Bed) void {
     self.* = .{};
     self.mixer.set_beds(beds);
@@ -103,8 +93,6 @@ pub fn stop(self: *Audio) void {
     self.lib = null;
 }
 
-// queues a sound (static samples at `synth.rate`) at a volume (`full_gain` = as rendered),
-// a pan and a pitch; dropped when the queue is full or the sound is off
 pub fn play(self: *Audio, samples: []const i16, gain: u8, pan: i8, pitch: i8) void {
     if (self.thread == null) return;
     const h = self.head.load(.monotonic);
@@ -113,7 +101,6 @@ pub fn play(self: *Audio, samples: []const i16, gain: u8, pan: i8, pitch: i8) vo
     self.head.store(h +% 1, .release);
 }
 
-// queues a live call; dropped when the queue is full or the sound is off
 pub fn play_call(self: *Audio, e: call.Event) void {
     if (self.thread == null) return;
     const h = self.call_head.load(.monotonic);
@@ -122,7 +109,6 @@ pub fn play_call(self: *Audio, e: call.Event) void {
     self.call_head.store(h +% 1, .release);
 }
 
-// the beds' targets, in the order of the specs given to `start`
 pub fn set_levels(self: *Audio, levels: []const Level) void {
     for (levels, self.bed_level[0..levels.len]) |l, *a| a.store(pack_level(l), .monotonic);
 }
@@ -158,7 +144,7 @@ fn unpack_room(v: u32) Room {
 }
 
 fn run(self: *Audio) void {
-    var buf: [device_write_frames * Mixer.channels]i16 = undefined;
+    var buf: [Mixer.block_frames * Mixer.channels]i16 = undefined;
     while (!self.quit.load(.acquire)) {
         var sound_tail = self.tail.load(.monotonic);
         const sound_head = self.head.load(.acquire);
@@ -184,7 +170,7 @@ fn run(self: *Audio) void {
         self.mixer.room = unpack_room(self.room.load(.monotonic));
         self.mixer.mix(&buf);
         const pcm = self.pcm.?;
-        const wrote = self.api.writei(pcm, &buf, device_write_frames);
+        const wrote = self.api.writei(pcm, &buf, Mixer.block_frames);
         if (wrote < 0 and self.api.recover(pcm, @intCast(wrote), 1) < 0) {
             std.log.info("audio: device lost, sound off", .{});
             return;
