@@ -55,12 +55,13 @@ passed on it.
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
-- review: <page dir> [port]: a local page for the user's visual choices (127.0.0.1:47321),
-  picks to <page dir>/answers.txt; pages from agent/review/ (playbooks/review.txt).
-- board: agent/board/index.html, a live view of open.txt (now = the next list's top item,
-  in flight, the rest folded), ask.txt and log.txt; it only reads them (the files are the
-  single source, nothing is kept for the board). review.zig serves agent/ on
-  127.0.0.1:47320; the SessionStart hook starts it when down and opens it once.
+- review: <dir> [port]: serves a dir on 127.0.0.1 (a path ending in / lists its subdirs);
+  the hook runs it for ../rpg-review on 47319 (every review page) and agent/ on 47320
+  (the board); pages from agent/review/ (playbooks/review.txt).
+- board: agent/board/index.html (127.0.0.1:47320/board/index.html), a live view of
+  open.txt (now = the next list's top item, plus every running crew job), ask.txt (review
+  pages named in a line become links) and log.txt; it only reads them (the files are the
+  single source). The SessionStart hook opens it once when it was down.
 - log: add <title> < body (log.txt line + log/<id>.txt), migrate <old.md>.
 - crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b]: a headless claude for one
   job (a sub session), task.txt in, result.txt + meta.txt out (playbooks/next.txt crew:
