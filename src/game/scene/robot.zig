@@ -242,19 +242,19 @@ test "a chipped robot shows its poise bar over it, dimming at the end, gone when
     const cam = [2]f32{ p[0] - view[0] / 2, p[1] - view[1] / 2 };
     var buf: [2048]art.Sprite = undefined;
     const row = p[1] + tops.get(g.robots.kind[0]) - poise.bar_dy;
-    try t.expectEqual(0, bar_dots(scene.sprites(&buf, &g, cam, view, &.{}, .{}), row, .ink));
+    try t.expectEqual(0, bar_dots(scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{}), row, .ink));
     _ = g.robots.hit(0, .{ p[0] - 20, p[1] }, 0, 1);
     const whole: usize = g.robots.row(0).poise;
     const fill = poise.bar_w * (whole - 1) / whole;
-    var list = scene.sprites(&buf, &g, cam, view, &.{}, .{});
+    var list = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
     try t.expectEqual(fill, bar_dots(list, row, .sand));
     try t.expectEqual(poise.bar_w - fill, bar_dots(list, row, .ink));
     g.robots.poise_rest[0] = poise.fade_ticks / 2;
-    list = scene.sprites(&buf, &g, cam, view, &.{}, .{});
+    list = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
     try t.expectEqual(fill, bar_dots(list, row, .rust));
     g.robots.poise_rest[0] = 0;
     g.robots.poise[0] = g.robots.row(0).poise;
-    try t.expectEqual(0, bar_dots(scene.sprites(&buf, &g, cam, view, &.{}, .{}), row, .ink));
+    try t.expectEqual(0, bar_dots(scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{}), row, .ink));
 }
 
 fn crab_heard(r: *robots_mod.Robots, at: [2]f32, until: robots_mod.State) [200]?sfx.Sfx {

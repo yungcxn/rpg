@@ -4,6 +4,7 @@ const art = @import("../art.zig");
 const tile_px = art.tile_px;
 const world_mod = @import("../world.zig");
 const Game = @import("../Game.zig");
+const View = @import("View.zig");
 const dialogue = @import("../dialogue.zig");
 const text = @import("../text.zig");
 const ui = @import("../ui.zig");
@@ -92,17 +93,17 @@ pub const menu_size: ui.Size = .{
     .h = plate.even(menu_footer_dy + art.plate.key_h + inset - 2),
 };
 
-pub fn draw(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+pub fn draw(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     var n: usize = 0;
     if (game.ui.bag.shape(bag_size) != null) n += bag(out[n..], game, view);
 
     if (game.ui.talk.shape(talk_size) != null) n += talk_box(out[n..], game, view);
 
-    if (game.ui.menu.shape(menu_size) != null) n += controls(out[n..], game, view);
+    if (game.ui.menu.shape(menu_size) != null) n += controls(out[n..], game, look, view);
     return n;
 }
 
-fn controls(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+fn controls(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     const w = &game.ui.menu;
     const at = plate.window(out, w.*, menu_size, view, @floor(view[1] / 2));
     var n = at.n;
@@ -114,7 +115,7 @@ fn controls(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
         for (g.entries, 0..) |e, r| {
             const y = at.y + menu_rows_dy + @as(f32, @floatFromInt(r * menu_row));
             n += ink.text_at(out[n..], e.label, col_x, y + 1, .{});
-            n += keycaps.caps(out[n..], e, .world, game.pad_glyphs, col_x + menu_label_w, y);
+            n += keycaps.caps(out[n..], e, .world, look.pad_glyphs, col_x + menu_label_w, y);
         }
         col_x += @floatFromInt(cw + menu_col_gap);
     }
@@ -124,8 +125,8 @@ fn controls(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     var x = at.x + inset;
     const y = at.y + menu_footer_dy;
     for (input.menu_footer) |e| {
-        n += keycaps.caps(out[n..], e, .menu, game.pad_glyphs, x, y);
-        const caps_w = keycaps.caps_px(e, .menu, game.pad_glyphs);
+        n += keycaps.caps(out[n..], e, .menu, look.pad_glyphs, x, y);
+        const caps_w = keycaps.caps_px(e, .menu, look.pad_glyphs);
         x += @floatFromInt(caps_w + footer_label_gap);
         n += ink.text_at(out[n..], e.label, x, y + 1, .{});
         x += @floatFromInt(text.line_px(e.label) + footer_item_gap);
@@ -239,7 +240,8 @@ test "talking: every glyph of the page and the label inside the narrowest view" 
     g.ui.talk = .{ .open = true };
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ scene.min_view_w, scene.view_h };
-    const list = scene.sprites(&buf, &g, scene.camera(scene.focus(&g), view), view, &.{}, .{});
+    const cam = scene.camera(scene.focus(&g, .{}), view);
+    const list = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
     var want: usize = 0;
     for (dialogue.princess.pages[0] ++ dialogue.princess.who) |ch| {
         want += @intFromBool(art.glyph_index(ch) != null);
@@ -260,7 +262,7 @@ test "windows: all open at once stay under scene.max_ui, inside the narrowest vi
 
 fn all_windows(glyphs: bool) !void {
     var g = Game.init(&world_mod.overworld);
-    g.pad_glyphs = glyphs;
+    const look: View = .{ .pad_glyphs = glyphs };
     _ = g.inventory.add(.lantern, 1);
     for (0..items.bag_slots) |_| _ = g.inventory.add(.apple, 9);
     const all = dialogue.signs ++ [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
@@ -274,7 +276,7 @@ fn all_windows(glyphs: bool) !void {
     var buf: [scene.max_ui]art.Sprite = undefined;
     const view = [2]f32{ scene.min_view_w, scene.view_h };
     const h = hud.draw(&buf, &g);
-    const w = draw(buf[h..], &g, view);
+    const w = draw(buf[h..], &g, look, view);
     try std.testing.expect(h + w <= scene.max_ui);
     for (buf[h..][0..w]) |s| {
         try std.testing.expect(s.x >= 0 and s.y >= 0 and s.x < view[0] and s.y < view[1]);
@@ -286,6 +288,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     var inks: Inks = .{};
     defer inks.map.deinit(std.testing.allocator);
     var buf: [scene.max_ui]art.Sprite = undefined;
+    var look: View = .{};
     const view = [2]f32{ scene.min_view_w, scene.view_h };
     var g = Game.init(&world_mod.overworld);
     const tall = comptime blk: {
@@ -308,7 +311,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
         for (0..dialogue.type_ticks(page, sp.pace()) + ink.wave_every * ink.wave_step) |t| {
             g.talk = .{ .speech = sp, .page = @intCast(k), .ticks = @intCast(t), .wait = 0 };
             g.tick = @intCast(t);
-            try text_inside(buf[0..draw(&buf, &g, view)], &inks);
+            try text_inside(buf[0..draw(&buf, &g, look, view)], &inks);
         }
     };
     g.ui.talk = .{};
@@ -317,15 +320,14 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     g.ui.bag = .{ .open = true };
     for (0..ui.bag_slots) |s| {
         g.ui.cursor.slot = @intCast(s);
-        try text_inside(buf[0..draw(&buf, &g, view)], &inks);
+        try text_inside(buf[0..draw(&buf, &g, look, view)], &inks);
     }
     g.ui.bag = .{};
     g.ui.menu = .{ .open = true };
     for ([_]bool{ false, true }) |glyphs| {
-        g.pad_glyphs = glyphs;
-        try text_inside(buf[0..draw(&buf, &g, view)], &inks);
+        look = .{ .pad_glyphs = glyphs };
+        try text_inside(buf[0..draw(&buf, &g, look, view)], &inks);
     }
-    g.pad_glyphs = false;
     g.ui.hud.toast_t = ui.toast_in;
     g.ui.hud.toast_n = 9;
     for (std.enums.values(items.Item)) |it| {

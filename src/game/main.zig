@@ -15,25 +15,14 @@ const golden = @import("golden.zig");
 
 const Options = struct {
     ctl: []const u8 = "",
-    // the window title (test runs use their own, so window rules can keep them out of the way)
     title: []const u8 = "RPG",
-    // window size at start (a window manager may change it; test runs on a hidden workspace
-    // never get resized)
     width: u32 = 1280,
     height: u32 = 720,
-    // write the session as a scenario file (sim.Recorder) to replay headless
     record: []const u8 = "",
-    // no window (a VK_EXT_headless_surface, ctl --headless runs it on lavapipe): frames are
-    // only rendered for probes, `golden` checks are on
     headless: bool = false,
-    // `golden` writes the frame as the new golden image and capture instead of checking them
     bless: bool = false,
-    // `golden` writes the capture when the image still matches (the render input changed,
-    // the picture did not)
     capture: bool = false,
-    // start paused: a control script begins at tick 0, not wherever its first line landed
     paused: bool = false,
-    // a test window (ctl --float): shown without taking focus, on the leftmost monitor
     quiet_window: bool = false,
 };
 const usage = "usage: rpg [--ctl <socket path>] [--title <window title>] [--width <px>] " ++
@@ -42,9 +31,7 @@ const usage = "usage: rpg [--ctl <socket path>] [--title <window title>] [--widt
 const Write = enum { check, bless, capture };
 const golden_dir = "tests/golden/img";
 const frames_dir = "tests/golden/frames";
-// renders of one capture before `replay` gives up on its probe
 const replay_tries = 4;
-// headless and idle: wait this long between looks at the control socket
 const idle_ms = 1;
 
 const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
@@ -54,12 +41,11 @@ var sprite_buf: [R.max_sprites]art.Sprite = undefined;
 var light_buf: [R.max_lights]art.Light = undefined;
 var block_buf: [world.max_blocks]art.Sprite = undefined;
 
-fn remote_view(game: *const Game, view: [2]f32) control.View {
-    return .{ .cam = scene.camera(scene.focus(game), view), .view = view };
+fn remote_view(game: *const Game, look: scene.View, view: [2]f32) control.View {
+    return .{ .cam = scene.camera(scene.focus(game, look), view), .view = view };
 }
 
-// a frame of bgra rows as a binary ppm (p6, rgb)
-fn write_ppm(io: std.Io, path: []const u8, frame: R.Frame_pixels) !void {
+fn write_ppm(io: std.Io, path: []const u8, frame: R.FramePixels) !void {
     const file = try std.Io.Dir.cwd().createFile(io, path, .{});
     defer file.close(io);
     var buffer: [64 * 1024]u8 = undefined;
@@ -73,7 +59,6 @@ fn write_ppm(io: std.Io, path: []const u8, frame: R.Frame_pixels) !void {
     try writer.interface.flush();
 }
 
-// a failed recording stops recording, never the game
 fn record(rec: *?sim.Recorder, err: anyerror!void) void {
     err catch |e| {
         std.log.err("record: {s}, recording stopped", .{@errorName(e)});
@@ -81,15 +66,12 @@ fn record(rec: *?sim.Recorder, err: anyerror!void) void {
     };
 }
 
-// what a golden frame was rendered with besides its Frame (the capture's view and assets)
 const Setup = struct { view: [2]f32, assets: [3]u64 };
 
-// the probed frame against tests/golden/img/<name>.png and its render input against
-// tests/golden/frames/<name>.bin (written there by `write`), the reply line in `buf`
 fn check_golden(
     io: std.Io,
     name: []const u8,
-    f: R.Frame_pixels,
+    f: R.FramePixels,
     frame: R.Frame,
     setup: Setup,
     write: Write,
@@ -106,7 +88,7 @@ fn golden_reply(
     io: std.Io,
     arena: std.mem.Allocator,
     name: []const u8,
-    f: R.Frame_pixels,
+    f: R.FramePixels,
     frame: R.Frame,
     setup: Setup,
     write: Write,
@@ -153,13 +135,11 @@ fn golden_reply(
     });
 }
 
-// the frame against tests/golden/img/<name>.png: null when equal, else what differs (the
-// frame and a diff image go to /tmp)
 fn image_check(
     io: std.Io,
     arena: std.mem.Allocator,
     name: []const u8,
-    f: R.Frame_pixels,
+    f: R.FramePixels,
 ) !?[]const u8 {
     const cwd = std.Io.Dir.cwd();
     const path = try std.fmt.allocPrint(arena, golden_dir ++ "/{s}.png", .{name});
@@ -195,8 +175,6 @@ fn image_check(
     });
 }
 
-// `replay`: every capture in tests/golden/frames rendered alone (no game state in the frame)
-// and held against its golden image: a sim change leaves it green, a renderer change not
 fn replay(io: std.Io, renderer: *R, setup: Setup, buf: []u8) []const u8 {
     var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
     defer arena_state.deinit();
@@ -298,6 +276,7 @@ pub fn main(init: std.process.Init) !void {
     defer if (ctl) |*c| c.deinit();
 
     var game = Game.init(&world.overworld);
+    var look: scene.View = .{};
     var rec_buf: [4096]u8 = undefined;
     var rec_file: ?std.Io.File = null;
     var rec_writer: std.Io.File.Writer = undefined;
@@ -319,7 +298,6 @@ pub fn main(init: std.process.Init) !void {
     var reply_buf: [1024]u8 = undefined;
     var last = renderer.seconds();
     var pending: f64 = 0;
-    // the debug view's key was down last frame; its frame time and the last frame it drew
     var debug_key_was = false;
     var debug_clock: sim.debug.Clock = .{};
     var debug_last: ?f64 = null;
@@ -340,7 +318,7 @@ pub fn main(init: std.process.Init) !void {
                     "ok replay skipped: golden frames are checked headless only");
                 continue;
             }
-            const v = remote_view(&game, view);
+            const v = remote_view(&game, look, view);
             if (rec) |*r| record(&rec, r.command(line));
             if (remote.command(line, &game, v, &reply_buf)) |reply| c.reply(reply);
         };
@@ -356,37 +334,36 @@ pub fn main(init: std.process.Init) !void {
             const keys = input.sample(&renderer);
             const ctx = pad.context(game.menu_open, game.bag_open);
             const pads = pad_reader.sample(remote.pad orelse renderer.pad(), ctx, keys);
-            game.pad_glyphs = pad_reader.device == .pad;
+            look.pad_glyphs = pad_reader.device == .pad;
             const actions = keys.unionWith(pads).unionWith(remote.actions());
             if (rec) |*r| record(&rec, r.tick(actions));
             game.step(actions);
             game.hear(&audio);
             if (remote.ticked()) if (ctl) |*c| {
-                c.reply(control.state(&game, &remote, remote_view(&game, view), &reply_buf));
+                c.reply(control.state(&game, &remote, remote_view(&game, look, view), &reply_buf));
             };
         }
 
-        // paused (scripted runs) shows the exact state; running blends toward the next tick
-        game.draw_t = if (remote.paused) 1 else @floatCast(pending / tick_seconds);
+        look.draw_t = if (remote.paused) 1 else @floatCast(pending / tick_seconds);
         if (opts.headless and !remote.probe_pending) {
             init.io.sleep(.fromMilliseconds(idle_ms), .awake) catch {};
             continue;
         }
         if (remote.probe_pending) renderer.request_probe();
-        const still = scene.camera(scene.focus(&game), view);
+        const still = scene.camera(scene.focus(&game, look), view);
         const jolt = scene.shake(&game);
         const cam: [2]f32 = .{ still[0] + jolt[0], still[1] + jolt[1] };
         const wx = game.weather();
         const day = .{ sim.lighting.ambient(game.hour()), sim.lighting.sun(game.hour()) };
         const lit = sim.weather.light(wx, game.tick, day[0], day[1]);
-        var sprites = scene.sprites(&sprite_buf, &game, cam, view, blocks, remote.stress);
+        var sprites = scene.sprites(&sprite_buf, &game, look, cam, view, blocks, remote.stress);
         if (remote.debug.on) {
             if (debug_last) |l| debug_clock.follow(@floatCast((now - l) * 1000));
             debug_last = now;
             const paused: sim.debug.Clock = .{ .frame_ms = null };
             const clock = if (remote.paused) paused else debug_clock;
             const over = sprite_buf[sprites.len..];
-            const n = sim.debug.overlay(over, &game, cam, view, remote.debug.layer, clock);
+            const n = sim.debug.overlay(over, &game, look, cam, view, remote.debug.layer, clock);
             sprites = sprite_buf[0 .. sprites.len + n];
         } else if (debug_last != null) {
             debug_last = null;
@@ -404,7 +381,7 @@ pub fn main(init: std.process.Init) !void {
             .ambient = lit.sky,
             .sun = if (remote.fx.sun) lit.sun else .{ 0, 0, 0 },
             .sun_shadow = sim.lighting.sun_shadow(game.hour()),
-            .lights = scene.lights(&light_buf, &game, cam, view, remote.stress),
+            .lights = scene.lights(&light_buf, &game, look, cam, view, remote.stress),
             .shadows = remote.fx.shadows,
             .normals = remote.fx.normals,
             .clouds = remote.fx.clouds,

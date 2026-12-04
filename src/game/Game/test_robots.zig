@@ -331,3 +331,19 @@ test "a tripod's burst hurts the player on its line once; a machine on the line 
     m.step(.empty);
     try t.expect(m.robots.hp[1] < hp and m.health == max_health);
 }
+
+test "hit sparks land on the tripod's own ground, not eleven px above it" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    lone_tripod(&g, .{ 0, 0 });
+    g.robots.hp[0] = 100;
+    const base = g.robots.base_of(0);
+    _ = Hits.hit_robot(&g, 0, 1, 0, g.player.feet_middle(), .clank);
+    var seen = false;
+    for (0..g.parts.n) |i| {
+        if (g.parts.kind[i] != .glint) continue;
+        seen = true;
+        try t.expect(@abs(g.parts.ground(i)[1] - (base[1] + base[3])) <= 3);
+    }
+    try t.expect(seen);
+}

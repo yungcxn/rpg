@@ -602,3 +602,39 @@ the human (the user 2026-12-04, crew human-kit concept):
   smaller, is the body of all 3 levels; levels never grow him: they enhance his look,
   make him scarier and change his colors. The claw attack as shown is okay.
 - the howl as shown on vamp-wolf-2 step 6 (the user closed the review 2026-12-05).
+- skill tree menu (the user 2026-12-05): an actual great old tree, rendered in 3d like the
+  world's trees (no grid drawn ui, no navy plate); each branch themed by whose it is (the
+  cyborg's bough metal and cables, the vampire's dark and red, the werewolf's furred and
+  clawed, the blade's by weapon); the view shows a part of the tree and moves through it
+  with smooth scrolling; a satisfying level up sound on buying. The layout c logic stays
+  (node states, the info line, refusals naming what is missing).
+- affinity page 1 verdicts (the user 2026-12-05): Fatigue in, on top of the health math
+  (hp unchanged; cracks build per face, a snapped plate leaves the body taking more);
+  shown as b, 3 pips above the machine (the agent's pick, the user: fitting and not too
+  complex; the pips show the most cracked face). Hit feedback: numbers, the big ones not
+  so huge. Glut out (weaknesses preferred; no elements for now). Drift in as a natural
+  world effect only, no placeable cloud items (they would break line of sight). Quench
+  and Kin Hum out. New rule (the user): bodies knocked into each other both take damage,
+  and an enemy knocked into the player deals extra (immersive; Boulderhead, Turnabout).
+- cyborg round 3 verdicts (the user 2026-12-05): no pip bar over the head; level colors:
+  5 purple and red, 4 purple and blue, blue never the top, 1 to 3 the agent's choice; level
+  3 more exaggerated, 4 and 5 more again; the loading animation kept; the punch the same.
+  The saber failed twice because it bypassed the blade pipeline (a 2d overlay with a
+  guessed pivot on poses not made for swinging): it is built with the cyborg's own swing
+  poses, its hand marks, px bladespec and px blade (kb/3d-pixel.txt, playbooks/3d-pixel.txt).
+- the cyborg dash as on round 3 (5 afterimages, base and enhanced speed): the user 2026-12-05
+  "cyborg dash is okay".
+- affinity page 2 verdicts (the user 2026-12-05): hit words out (numbers instead, page 1);
+  every mob has its own single custom fighting specialty, a global game gimmick: the
+  banger's is Turnabout (side hits turn it; turned, it fires into its own herd), the
+  tripod's is Footing (knock its legs away and it topples); the other mobs get theirs in
+  a concept round. Ballast stays as a subtle base idea (weight sets knockback and wind
+  push, never exaggerated). Cards: the player wears 3 cards at a time, each a perk
+  (inspired by yu-gi-oh and hunter x hunter's cards, own design); the first card is Slow
+  Soul (Wake: your afterimages repeat an action or take a hit).
+- vampire shield and werewolf round 3 verdicts (the user 2026-12-05): the shield is a (green
+  heart to red rim), less dense and more transparent. The werewolf: level 1 is round 2's
+  level 2 look (ridge, slashes, eye) and size, only a bit smaller; levels 2 and 3 add more
+  on top, never grow (round 3 shrank it to base size and stripped level 1: wrong).
+- master bus limiter (the user 2026-12-05): a soft limiter on the final mix catches every
+  stack of loud sounds; single sounds stay as approved; a listen page before | after.

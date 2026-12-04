@@ -5,6 +5,7 @@ const scene = @import("../scene.zig");
 const tile_px = art.tile_px;
 const world_mod = @import("../world.zig");
 const Game = @import("../Game.zig");
+const View = @import("View.zig");
 const Lantern = @import("../Game/Lantern.zig");
 const lighting = @import("../lighting.zig");
 const items = @import("../items.zig");
@@ -45,13 +46,14 @@ fn arc_flash(tick: u32) ?f32 {
 pub fn lights(
     out: []art.Light,
     game: *const Game,
+    look: View,
     cam: [2]f32,
     view: [2]f32,
     stress: scene.Stress,
 ) []art.Light {
     if (out.len == 0) return out[0..0];
     var n: usize = 0;
-    const me = game.player.sprite_at(game.draw_t);
+    const me = game.player.sprite_at(look.draw_t);
     const lantern = if (game.player.shape().lantern) game.inventory.light() else null;
     if (lantern) |held| {
         const ground = [2]f32{ me.x + tile_px / 2, world_mod.bottom(me) - foot_row };
@@ -147,7 +149,7 @@ pub fn lights(
     }
 
     var flies: [night.max_fireflies][2]f32 = undefined;
-    for (night.fireflies(game, &flies)) |fly| {
+    for (night.fireflies(game, look, &flies)) |fly| {
         if (n == out.len) break;
         out[n] = .{
             .x = fly[0] + night.firefly_glow_dy,
@@ -191,10 +193,10 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
     var g = Game.init(&world_mod.overworld);
     var buf: [art.max_lights]art.Light = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = scene.camera(scene.focus(&g), view);
-    const without = lights(&buf, &g, cam, view, .{}).len;
+    const cam = scene.camera(scene.focus(&g, .{}), view);
+    const without = lights(&buf, &g, .{}, cam, view, .{}).len;
     _ = g.inventory.add(.lantern, 1);
-    const ls = lights(&buf, &g, cam, view, .{});
+    const ls = lights(&buf, &g, .{}, cam, view, .{});
     try std.testing.expectEqual(without + 1, ls.len);
     try std.testing.expectEqual(items.info.get(.lantern).light.?.radius, ls[0].radius);
     try std.testing.expect(ls.len >= 4);
@@ -203,7 +205,7 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
         try std.testing.expect(on_screen);
     }
     g.inventory.cycle_held();
-    try std.testing.expectEqual(without, lights(&buf, &g, cam, view, .{}).len);
+    try std.testing.expectEqual(without, lights(&buf, &g, .{}, cam, view, .{}).len);
 }
 
 test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
@@ -220,11 +222,11 @@ test "lights: the saber glows from the player at night, every bolt in flight" {
     g.day_tick = 21 * lighting.ticks_per_hour;
     var buf: [art.max_lights]art.Light = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = scene.camera(scene.focus(&g), view);
-    const without = lights(&buf, &g, cam, view, .{}).len;
+    const cam = scene.camera(scene.focus(&g, .{}), view);
+    const without = lights(&buf, &g, .{}, cam, view, .{}).len;
     g.player.weapon = .saber;
     g.bolts.spawn(.{ 100, 100 }, .{ 1, 0 }, 1);
-    const ls = lights(&buf, &g, cam, view, .{});
+    const ls = lights(&buf, &g, .{}, cam, view, .{});
     try std.testing.expectEqual(without + 2, ls.len);
     var saber = false;
     for (ls) |l| saber = saber or (l.radius == saber_light_radius and l.color != 0);
@@ -234,15 +236,15 @@ test "lights: the saber glows from the player at night, every bolt in flight" {
 test "stress adds sprites before the hud and lights up to the cap" {
     const g = Game.init(&world_mod.overworld);
     const view = [2]f32{ 427, 180 };
-    const cam = scene.camera(scene.focus(&g), view);
+    const cam = scene.camera(scene.focus(&g, .{}), view);
     var sbuf: [2048]art.Sprite = undefined;
-    const plain = scene.sprites(&sbuf, &g, cam, view, &.{}, .{}).len;
-    const loaded = scene.sprites(&sbuf, &g, cam, view, &.{}, .{ .sprites = 100 });
+    const plain = scene.sprites(&sbuf, &g, .{}, cam, view, &.{}, .{}).len;
+    const loaded = scene.sprites(&sbuf, &g, .{}, cam, view, &.{}, .{ .sprites = 100 });
     try std.testing.expectEqual(plain + 100, loaded.len);
     const last: art.Size = @bitCast(loaded[loaded.len - 1].size);
     try std.testing.expect(last.screen);
     var lbuf: [art.max_lights]art.Light = undefined;
-    const many = lights(&lbuf, &g, cam, view, .{ .lights = 99 });
+    const many = lights(&lbuf, &g, .{}, cam, view, .{ .lights = 99 });
     try std.testing.expectEqual(art.max_lights, many.len);
 }
 

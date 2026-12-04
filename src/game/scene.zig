@@ -32,11 +32,12 @@ pub const stamina_px = hud.stamina_px;
 pub const bag_pitch = screens.bag_pitch;
 pub const Ink = ink.Ink;
 pub const lights = lights_mod.lights;
+pub const View = @import("scene/View.zig");
 pub const lantern_flame = @import("Game/Lantern.zig").lantern_flame;
 pub const Flame = @import("Game/Lantern.zig").Flame;
 
-pub fn windows(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
-    return screens.draw(out, game, view);
+pub fn windows(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
+    return screens.draw(out, game, look, view);
 }
 
 const tile_px = art.tile_px;
@@ -76,30 +77,31 @@ pub fn shake(game: *const Game) [2]f32 {
     return .{ side, if (game.shake > 3) side * 0.5 else 0 };
 }
 
-pub fn focus(game: *const Game) [2]f32 {
-    const p = game.player.sprite_at(game.draw_t);
+pub fn focus(game: *const Game, look: View) [2]f32 {
+    const p = game.player.sprite_at(look.draw_t);
     return .{ p.x + tile_px / 2, p.y + tile_px };
 }
 
 pub fn sprites(
     out: []art.Sprite,
     game: *const Game,
+    look: View,
     cam: [2]f32,
     view: [2]f32,
     blocks: []const art.Sprite,
     stress: Stress,
 ) []art.Sprite {
     var dyn: Dynamic = .{};
-    const wade = player_sprites.add(&dyn, game);
+    const wade = player_sprites.add(&dyn, game, look);
     add_bolts(&dyn, game);
     add_nova(&dyn, game);
-    player_sprites.add_ripple(&dyn, game);
+    player_sprites.add_ripple(&dyn, game, look);
     add_objects(&dyn, game, cam, view);
     add_dummy(&dyn, game, cam, view);
     add_robots(&dyn, game, cam, view);
     add_loose(&dyn, game, cam, view);
     add_things(&dyn, game, cam, view);
-    add_fireflies(&dyn, game);
+    add_fireflies(&dyn, game, look);
     add_pickups(&dyn, game, cam, view);
     add_princess(&dyn, game);
     dyn.sort();
@@ -109,7 +111,7 @@ pub fn sprites(
     var n = merge_world(out[0..room], &dyn, game, wade, sky.rain(), cam, view);
 
     const pour = sky.of(.rain) + sky.of(.storm) * weather.storm_pour;
-    const now = @as(f32, @floatFromInt(game.tick)) + game.draw_t;
+    const now = @as(f32, @floatFromInt(game.tick)) + look.draw_t;
     n += weather.drops(out[n..room], pour, now, cam, view);
     n += weather.leaves(out[n..room], sky.of(.windy), now, cam, view);
     n += add_blocks(out[n..room], blocks, cam, view);
@@ -117,7 +119,7 @@ pub fn sprites(
     n += add_markers(out[n..room], game, cam, view);
 
     n += hud.draw(out[n..], game);
-    n += screens.draw(out[n..], game, view);
+    n += screens.draw(out[n..], game, look, view);
     return out[0..n];
 }
 
@@ -221,9 +223,9 @@ fn add_things(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void 
     }
 }
 
-fn add_fireflies(dyn: *Dynamic, game: *const Game) void {
+fn add_fireflies(dyn: *Dynamic, game: *const Game, look: View) void {
     var flies: [night.max_fireflies][2]f32 = undefined;
-    for (night.fireflies(game, &flies)) |fly| {
+    for (night.fireflies(game, look, &flies)) |fly| {
         dyn.add(art.sprite(fly[0], fly[1], art.things.firefly, 1, 1));
     }
 }
@@ -335,9 +337,9 @@ test "props just outside the view stay in the list for their sun shadows" {
     g.teleport(56, 24);
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 329, 180 };
-    const cam = camera(focus(&g), view);
+    const cam = camera(focus(&g, .{}), view);
     var off_screen: usize = 0;
-    for (sprites(&buf, &g, cam, view, &.{}, .{})) |s| {
+    for (sprites(&buf, &g, .{}, cam, view, &.{}, .{})) |s| {
         if (@as(art.Size, @bitCast(s.size)).screen) continue;
         try std.testing.expect(cull.casts_in(s, cam, view));
         off_screen += @intFromBool(!cull.visible(s, cam, view));
@@ -359,7 +361,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     g.weather_forced = .{};
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const list = sprites(&buf, &g, camera(focus(&g), view), view, &.{}, .{});
+    const list = sprites(&buf, &g, .{}, camera(focus(&g, .{}), view), view, &.{}, .{});
     var world_part: usize = 0;
     for (list) |s| {
         const size: art.Size = @bitCast(s.size);
@@ -386,9 +388,9 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
     try std.testing.expect(g.parts.n > 0);
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    const cam = camera(focus(&g), view);
+    const cam = camera(focus(&g, .{}), view);
     var drawn: usize = 0;
-    for (sprites(&buf, &g, cam, view, &.{}, .{})) |s| {
+    for (sprites(&buf, &g, .{}, cam, view, &.{}, .{})) |s| {
         const c: art.Cell = @bitCast(s.cell);
         if (c.ty < 6 or c.ty > 9 or @as(art.Size, @bitCast(s.size)).screen) continue;
         drawn += 1;

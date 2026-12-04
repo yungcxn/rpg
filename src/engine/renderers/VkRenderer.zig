@@ -1,7 +1,7 @@
 const c = @import("c_vk_glfw");
 const std = @import("std");
 const Renderer = @import("../Renderer.zig");
-const alloc = std.heap.page_allocator; // TODO: better allocator
+const alloc = std.heap.page_allocator;
 const vk_util = @import("vk/util.zig");
 const Base = @import("vk/Base.zig");
 const Queue = @import("vk/Queue.zig");
@@ -16,7 +16,6 @@ const frame_stats = @import("../frame_stats.zig");
 const io = @import("../util/io.zig");
 const require_success = vk_util.require_success;
 
-// this is used by Renderer as a subtrait
 pub const Error = vk_util.ZVkError;
 
 const channel_max = 255;
@@ -47,14 +46,12 @@ resized: bool = false,
 view_h: u32,
 max_aspect: [2]u32,
 min_aspect: [2]u32,
-// gpu timestamps, two per frame slot
 timestamp_pool: c.VkQueryPool,
 ms_per_timestamp_tick: f32,
 gpu_ms: f32 = 0,
 probe: Probe = .{},
 
 pub fn init(config: Renderer.Config) Error!@This() {
-    // the shadow map is sized for the widest view
     const widest = config.view_h * config.max_aspect[0] / config.max_aspect[1];
     if (config.view_h > layout.max_view[1] or widest > layout.max_view[0]) {
         std.log.err("view {d}x{d} exceeds the shadow map", .{ widest, config.view_h });
@@ -136,7 +133,6 @@ pub fn init(config: Renderer.Config) Error!@This() {
 }
 
 pub fn deinit(self: *@This()) Error!void {
-    // before deinit ANYTHING, sync with gpu
     try require_success(c.vkDeviceWaitIdle(self.base.device));
 
     self.probe.deinit(self.base.device);
@@ -160,17 +156,15 @@ fn init_timestamp_pool(device: c.VkDevice, command: Command, queue: c.VkQueue) E
     var pool: c.VkQueryPool = null;
     try require_success(c.vkCreateQueryPool(device, &create_info, null, &pool));
     errdefer c.vkDestroyQueryPool(device, pool, null);
-    // reset once so reading slots that never ran yet is valid
     const cmd = try command.begin_one_shot();
     c.vkCmdResetQueryPool(cmd, pool, 0, create_info.queryCount);
     try command.end_one_shot(cmd, queue);
     return pool;
 }
 
-// folds finished timestamp pairs into the smoothed gpu frame time
 fn read_queries(self: *@This()) void {
     for (0..Command.max_flightframes) |slot| {
-        var stamps: [4]u64 = undefined; // start, available, end, available
+        var stamps: [4]u64 = undefined;
         const flags = c.VK_QUERY_RESULT_64_BIT | c.VK_QUERY_RESULT_WITH_AVAILABILITY_BIT;
         const first: u32 = @intCast(slot * timestamps_per_frame);
         const result = c.vkGetQueryPoolResults(
@@ -199,7 +193,7 @@ pub fn take_probe(self: *@This()) ?frame_stats.Stats {
     return self.probe.take();
 }
 
-pub fn last_frame(self: *const @This()) Renderer.Frame_pixels {
+pub fn last_frame(self: *const @This()) Renderer.FramePixels {
     return self.probe.last_frame();
 }
 
@@ -226,7 +220,6 @@ pub fn view(self: *const @This()) [2]f32 {
     return self.fit().view;
 }
 
-// every key maps to the glfw code of its upper case name: .left_control is GLFW_KEY_LEFT_CONTROL
 const key_codes = blk: {
     var codes = std.enums.EnumArray(Renderer.Key, c_int).initUndefined();
     for (std.enums.values(Renderer.Key)) |key| {
@@ -269,7 +262,6 @@ const pad_axes = std.enums.EnumArray(Renderer.PadAxis, c_int).init(.{
     .r2 = c.GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER,
 });
 
-// glfw finds pads plugged in or out while polling events; triggers come as -1..1
 pub fn pad(self: *const @This()) ?Renderer.Pad {
     if (self.base.window == null) return null;
     var st: c.GLFWgamepadstate = undefined;
@@ -294,7 +286,6 @@ pub fn seconds(self: *const @This()) f64 {
     return @as(f64, @floatFromInt(ns)) / std.time.ns_per_s;
 }
 
-// light 0..1 per channel as 0xRRGGBB, lights' color word (the shaders take its luma)
 fn rgb_word(rgb: [3]f32) u32 {
     var word: u32 = 0;
     for (rgb) |channel| {
@@ -304,7 +295,6 @@ fn rgb_word(rgb: [3]f32) u32 {
     return word;
 }
 
-// one frame: acquire, record, submit, present; false when nothing was submitted
 fn draw_frame(
     self: *@This(),
     push: *layout.Push,
@@ -316,7 +306,7 @@ fn draw_frame(
     readback: ?c.VkBuffer,
 ) Error!bool {
     const frame_idx = self.frame_counter;
-    try self.sync.draw_fence_wait(frame_idx); // syncs CPU and GPU
+    try self.sync.draw_fence_wait(frame_idx);
 
     var img_idx: u32 = 0;
     if (vk_util.check(c.vkAcquireNextImageKHR(
@@ -328,12 +318,12 @@ fn draw_frame(
         &img_idx,
     ))) |ok| switch (ok) {
         .Success, .SuboptimalKHR => {},
-        else => return Error.Unhandled, // TODO Unhandled Error
+        else => return Error.Unhandled,
     } else |err| switch (err) {
         Error.ErrorOutOfDateKHR => {
             std.log.debug("Swap chain out of date or surface lost - recreating", .{});
             try self.recreate_swap_chain();
-            return false; // nothing submitted this frame
+            return false;
         },
         else => return err,
     }
@@ -404,7 +394,7 @@ fn draw_frame(
             resize = true;
         },
         .Success => {},
-        else => return Error.Unhandled, // TODO Unhandled Error
+        else => return Error.Unhandled,
     } else |err| switch (err) {
         Error.ErrorOutOfDateKHR => {
             std.log.debug("Swap chain out of date or surface lost - recreating", .{});
@@ -428,8 +418,6 @@ fn recreate_swap_chain(self: *@This()) Error!void {
     try self.resources.resize_targets(self.swap_chain_data.extent);
 }
 
-// must catch all errors, since this is a "subtrait" of Renderer.render
-// and error union return is expensive for every loop it.
 pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
     const framebuffer = Base.framebuffer_size(self.base.window);
     const swap_extent = self.extent();
@@ -507,7 +495,6 @@ test "rgb word" {
     try std.testing.expectEqual(@as(u32, 0x0000ff), rgb_word(.{ -1, 0, 7 }));
 }
 
-// a 0..1 share as a whole level of `most`
 fn level(share: f32, comptime most: u32) u32 {
     return @intFromFloat(@round(std.math.clamp(share, 0, 1) * most));
 }

@@ -129,7 +129,7 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
     var g = Game.init(&world_mod.overworld);
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = scene.camera(scene.focus(&g), view);
+    const cam = scene.camera(scene.focus(&g, .{}), view);
     const count = struct {
         fn f(list: []const art.Sprite, c: u32) usize {
             var n: usize = 0;
@@ -138,10 +138,10 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
         }
     }.f;
     g.weather_forced = .{};
-    const dry = scene.sprites(&buf, &g, cam, view, &.{}, .{});
+    const dry = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
     try t.expectEqual(@as(usize, 0), count(dry, art.weather.drop));
     g.weather_forced = .{ .kind = .rain, .strength = 1 };
-    const wet = scene.sprites(&buf, &g, cam, view, &.{}, .{});
+    const wet = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
     try t.expectEqual(@as(usize, max_drops), count(wet, art.weather.drop));
     var splashed: usize = 0;
     for (art.weather.splash) |c| splashed += count(wet, c);
@@ -177,15 +177,15 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
             return n;
         }
     }.f;
-    const dry = scene.sprites(&buf, &g, cam, view, &.{}, .{});
+    const dry = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
     try t.expectEqual(@as(usize, 0), count(dry));
     g.wetness = 0.5;
-    const some = count(scene.sprites(&buf, &g, cam, view, &.{}, .{}));
+    const some = count(scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{}));
     g.wetness = 1;
-    const all = count(scene.sprites(&buf, &g, cam, view, &.{}, .{}));
+    const all = count(scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{}));
     try t.expect(some > 0 and some < all and all == world_mod.overworld.puddle_pos.len);
     var leaves_seen: usize = 0;
-    for (scene.sprites(&buf, &g, cam, view, &.{}, .{})) |s| {
+    for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{})) |s| {
         const c: art.Cell = @bitCast(s.cell);
         leaves_seen += @intFromBool(c.ty == art.weather.leaf_ty and c.tx >= art.weather.leaf[0] and
             c.tx < art.weather.leaf[1] + art.weather.leaf_frames);
@@ -193,7 +193,7 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
     try t.expectEqual(@as(usize, 0), leaves_seen);
     g.weather_forced = .{ .kind = .windy, .strength = 1 };
     leaves_seen = 0;
-    for (scene.sprites(&buf, &g, cam, view, &.{}, .{})) |s| {
+    for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{})) |s| {
         const c: art.Cell = @bitCast(s.cell);
         leaves_seen += @intFromBool(c.ty == art.weather.leaf_ty and c.tx >= art.weather.leaf[0] and
             c.tx < art.weather.leaf[1] + art.weather.leaf_frames);

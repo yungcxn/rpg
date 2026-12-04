@@ -79,6 +79,7 @@ pub const Clock = struct {
 pub fn overlay(
     out: []art.Sprite,
     game: *const Game,
+    look: scene.View,
     cam: [2]f32,
     view: [2]f32,
     layer: Layer,
@@ -90,7 +91,7 @@ pub fn overlay(
         cv.rect(Game.Dummy.body(game.world.dummy), hurt);
         for (0..game.bolts.n) |i| cv.bold(game.bolts.box(i), striking);
         for (0..game.robots.n) |i| robot(&cv, game, i);
-        the_player(&cv, game);
+        the_player(&cv, game, look);
     }
     corner(&cv, game, layer, clock);
     return cv.n;
@@ -128,10 +129,10 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
     cv.rect(r.body_of(i), hurt);
     const aim = [2]f32{ mid[0] + r.aim[i][0] * aim_px, mid[1] + r.aim[i][1] * aim_px };
     if (r.lunging(i)) {
-        cv.bold(strike_box(r, i), striking);
+        cv.bold(r.strike_box(i), striking);
         cv.line(mid, aim, striking);
     } else if (state == .windup) {
-        cv.rect(strike_box(r, i), winding);
+        cv.rect(r.strike_box(i), winding);
         cv.line(mid, aim, winding);
     } else if (state == .alert or state == .chase) cv.line(mid, ear(game), chases);
     var rows: [3][32]u8 = undefined;
@@ -183,15 +184,10 @@ fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: robots_mod.Beam) void 
     }
 }
 
-fn strike_box(r: *const robots_mod.Robots, i: usize) Box {
-    if (comptime @hasDecl(robots_mod.Robots, "strike_box")) return r.strike_box(i);
-    return r.body_of(i);
-}
-
-fn the_player(cv: *Canvas, game: *const Game) void {
+fn the_player(cv: *Canvas, game: *const Game, look: scene.View) void {
     const p = &game.player;
     const now = p.sprite();
-    const drawn = p.sprite_at(game.draw_t);
+    const drawn = p.sprite_at(look.draw_t);
     const lag = [2]f32{ drawn.x - now.x, drawn.y - now.y };
     const f = moved(p.feet(), lag);
     const top = drawn.y + body_top;
@@ -485,9 +481,9 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
     for (0..900) |k| {
         drawn.step(fight(k));
         plain.step(fight(k));
-        const cam = scene.camera(scene.focus(&drawn), view);
+        const cam = scene.camera(scene.focus(&drawn, .{}), view);
         for (std.enums.values(Layer)) |l| {
-            most = @max(most, overlay(&buf, &drawn, cam, view, l, .{ .frame_ms = 16 }));
+            most = @max(most, overlay(&buf, &drawn, .{}, cam, view, l, .{ .frame_ms = 16 }));
         }
         for (0..drawn.robots.n) |i| lunges += @intFromBool(drawn.robots.lunging(i));
     }
@@ -501,11 +497,11 @@ test "layers: walls only in world and all, the robots' boxes only in actors and 
     g.teleport(21, 23);
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    const cam = scene.camera(scene.focus(&g), view);
+    const cam = scene.camera(scene.focus(&g, .{}), view);
     const walls = [_]u32{ art.debug_line(wall, false), art.debug_line(wall, true) };
     const bodies = [_]u32{particles.shape_cell(.dot, hurt, false)};
     for (std.enums.values(Layer)) |l| {
-        const list = buf[0..overlay(&buf, &g, cam, view, l, .{})];
+        const list = buf[0..overlay(&buf, &g, .{}, cam, view, l, .{})];
         var seen = [2]bool{ false, false };
         for (list) |s| {
             try t.expect(@as(art.Size, @bitCast(s.size)).screen);

@@ -115,6 +115,16 @@ pub fn forest_side(tx: usize, ty: usize) i8 {
     return sfx.pan_of(if (tx < world_mod.w / 2) -1000 else 1000);
 }
 
+pub fn dust_at(f2: [4]f32, middle: [2]f32, dir: art.Dir, second: bool) [2]f32 {
+    var side: f32 = if (second) 2 else -2;
+    if (dir == .down) side = -side;
+    const across = dir == .up or dir == .down;
+    return .{
+        middle[0] + (if (across) side else 0),
+        f2[1] + f2[3] - 1 + (if (across) 0 else side / 2),
+    };
+}
+
 pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) void {
     const k = self.kit();
     const moving = self.player.mode == .walk or self.player.mode == .run;
@@ -132,16 +142,19 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) voi
     if (footfall) {
         const second = now == contacts[1];
         step_sound(self, @intFromBool(second), sfx.full);
-        const f2 = self.player.feet();
-        const middle = self.player.feet_middle();
-        const side: f32 = if (second) 2 else -2;
-        const across = self.player.dir == .up or self.player.dir == .down;
-        const foot = [2]f32{
-            middle[0] + (if (across) side else 0),
-            f2[1] + f2[3] - 1 + (if (across) 0 else side / 2),
-        };
+        const pl = &self.player;
+        const foot = dust_at(pl.feet(), pl.feet_middle(), pl.dir, second);
         const back = facing_angle(self.player.dir) + std.math.pi;
         const n: usize = if (self.player.mode == .run) 2 else 1;
         Effects.kick_up_ground(self, foot, back, 0.6, n);
     }
+}
+
+test "step dust kicks from the side the foot is on, mirrored for walking down" {
+    const f = [4]f32{ 0, 0, 4, 4 };
+    const m = [2]f32{ 10, 2 };
+    try std.testing.expectEqual(@as(f32, 8), dust_at(f, m, .up, false)[0]);
+    try std.testing.expectEqual(@as(f32, 12), dust_at(f, m, .up, true)[0]);
+    try std.testing.expectEqual(@as(f32, 12), dust_at(f, m, .down, false)[0]);
+    try std.testing.expectEqual(@as(f32, 8), dust_at(f, m, .down, true)[0]);
 }

@@ -15,9 +15,7 @@ buffer: ?mem.Buffer = null,
 buffer_bytes: usize = 0,
 prev_pixels: []u8 = &.{},
 prev2_pixels: []u8 = &.{},
-// size of the last probed frame
 prev_size: [2]u32 = .{ 0, 0 },
-// screen px offset of the camera at the last two probes, to undo scrolling for flicker
 prev_cam: [2]f32 = .{ 0, 0 },
 prev2_cam: [2]f32 = .{ 0, 0 },
 stats: ?frame_stats.Stats = null,
@@ -37,12 +35,10 @@ pub fn take(self: *@This()) ?frame_stats.Stats {
     return self.stats;
 }
 
-// the last probed frame: bgra rows, width, height (empty before the first probe)
-pub fn last_frame(self: *const @This()) Renderer.Frame_pixels {
+pub fn last_frame(self: *const @This()) Renderer.FramePixels {
     return .{ .bgra = self.prev_pixels, .w = self.prev_size[0], .h = self.prev_size[1] };
 }
 
-// host buffer for one frame of bgra pixels, regrown when the window grew
 pub fn target(
     self: *@This(),
     device: c.VkDevice,
@@ -64,7 +60,6 @@ pub fn target(
     return self.buffer.?.buf;
 }
 
-// waits for the probed frame and turns its pixels into stats
 pub fn finish(
     self: *@This(),
     device: c.VkDevice,
@@ -92,7 +87,6 @@ pub fn finish(
     self.prev2_cam = self.prev_cam;
     self.prev_cam = cam_px;
 
-    // keep the last two frames: the older buffer becomes the newest
     if (self.prev_pixels.len != bytes) {
         alloc.free(self.prev2_pixels);
         self.prev2_pixels = &.{};
@@ -110,7 +104,6 @@ pub fn finish(
     self.wanted = false;
 }
 
-// how far the world moved on screen between two camera positions in screen px
 fn shift_since(then: [2]f32, now: [2]f32) [2]i32 {
     return .{ @intFromFloat(@round(then[0] - now[0])), @intFromFloat(@round(then[1] - now[1])) };
 }

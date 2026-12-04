@@ -56,8 +56,8 @@ pub fn step(self: *Game) void {
             const m = self.robots.middle(i);
             self.robots.parried(i, self.player.feet_middle());
             self.player.set_mode(.idle);
-            const foot = m[1] + robot_feet_dy;
-            self.parts.burst(.spark, .{ m[0], foot + 1 }, robot_feet_dy, 12, 1.8, 1.4);
+            const dy = Game.feet_dy(self.robots.kind[i]);
+            self.parts.burst(.spark, .{ m[0], m[1] + dy + 1 }, dy, 12, 1.8, 1.4);
             self.play_at(.parry, m[0]);
             self.hit_stop = parry_stop_ticks;
             self.shake = shake_ticks;
@@ -79,7 +79,7 @@ pub fn blast(self: *Game, i: usize, ring: bool) void {
         if (j == i or !r.alive(j)) continue;
         const at = r.middle(j);
         if (!(if (ring) r.in_ring(i, at) else r.in_blast(i, at))) continue;
-        const foot = at[1] + robot_feet_dy;
+        const foot = at[1] + Game.feet_dy(r.kind[j]);
         Effects.spark_off(self, at, foot, m, 6);
         const down = r.hit(j, m, harm, r.row(j).poise) == .down;
         if (down) Effects.burst_off(self, .scrap, at, foot, 8, 1.4);
@@ -175,7 +175,7 @@ pub fn tripod_hit(self: *Game, i: usize) void {
     }
     const j = machine.?;
     const at = r.middle(j);
-    const foot = at[1] + robot_feet_dy;
+    const foot = at[1] + Game.feet_dy(r.kind[j]);
     Effects.spark_off(self, at, foot, f, 8);
     const down = r.hit(j, f, tripod.beam.harm, r.row(j).poise) == .down;
     if (down) Effects.burst_off(self, .scrap, at, foot, 8, 1.4);

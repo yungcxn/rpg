@@ -214,3 +214,26 @@ in the background while playing, "the whole bing and attack and foreground overs
 - left as before: the foreground clips that already peak at -1.2 (grazer fight), -2.9 (tripod
   hunt) and 0.0 (tripod wake); banger_blast_today.wav reads 10 clicks (stand in sound, no
   ambience). Not the ambience's doing.
+
+limiter: soft limiter on the master bus (lane limiter, 2026-12-05; the user picked it: loud
+sounds landing together, the tripod's crack and the hurt, pushed the mix to 0 dbfs)
+- code: src/engine/audio/Limiter.zig, called per frame in Mixer.mix_block after the mix, the
+  last step before the s16 round. Stereo linked peak, ceiling 29205 (-1 dbfs), top 30000
+  (-0.8 dbfs).
+- choice: no look ahead. A look ahead limiter (delay line, the gain ramps down before the
+  peak) is the textbook clean one, but its delay shifts every sample: no clip would render
+  bit identical, and a hit sound would come late. Instead: below the ceiling the gain is
+  exactly 1 and the frame returns at once (bit identical, proven below). Over it the gain
+  follows the needed gain with a 0.25 ms attack and a 120 ms release (one pole each, no
+  pumping: slow release, no attack overshoot into the next peak), and what the attack lets
+  through is bent into the 0.8 db above the ceiling by a tanh knee (smooth, slope 1 at the
+  ceiling, never wraps or hard clips). Cost: one max, compare and early out a frame while
+  quiet (listen mix_us 290 us -> 262 us summed over 21 clips: noise, not measurable), tanh
+  only on the frames over the ceiling. A look ahead version stays possible if the knee ever
+  sounds rough (a q for the user: it costs 1 to 2 ms of latency and all clip hashes).
+- proof: zig build listen before and after, 21 clips plus the voices, machines and wolf
+  clips: every wav hash identical but tripod_wake (0.0 -> -0.8 dbfs peak, lufs -19.0 ->
+  -19.1, clicks 0). grazer fight (-1.3) and the banger bang near (-5.2) never reach the
+  ceiling. Tests in Mixer.zig and Limiter.zig: quiet passes exactly, a stack of eight loud
+  voices stays under 30000 with 0 clicks.
+- page: ~/Documents/rpg-review/2026-12-05-limiter.

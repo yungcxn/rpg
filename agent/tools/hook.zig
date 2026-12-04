@@ -128,15 +128,7 @@ test "builds, blender and the game share the cpu, the shell does not" {
 }
 
 fn code_changed(io: Io, gpa: std.mem.Allocator) !bool {
-    for (try gate.changed_paths(io, gpa)) |p| {
-        if (std.mem.startsWith(u8, p, "agent/log/")) continue;
-        if (std.mem.startsWith(u8, p, "agent/review/")) continue;
-        // docs and specs (kb, playbooks, art specs): text the build does not read
-        if (std.mem.startsWith(u8, p, "agent/") and std.mem.endsWith(u8, p, ".txt")) continue;
-        if (std.mem.startsWith(u8, p, "agent/") and std.mem.indexOfScalar(u8, p[6..], '/') == null)
-            continue;
-        return true;
-    }
+    for (try gate.changed_paths(io, gpa)) |p| if (gate.counts(p)) return true;
     return false;
 }
 

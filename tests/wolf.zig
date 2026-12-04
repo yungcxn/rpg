@@ -15,7 +15,6 @@ const Game = sim.Game;
 const world = sim.world;
 const Sfx = sim.sfx.Sfx;
 const tile = sim.art.tile_px;
-// ticks mixed after the script, so the last sound rings out
 const tail_ticks = tps;
 const view = [2]f32{ 320, 180 };
 
@@ -26,19 +25,14 @@ const Clip = struct {
     name: []const u8,
     at: Place = .{ .ground = .grass },
     hour: f32 = 12,
-    // control commands, one a line (src/game/control.zig)
     script: []const u8,
     gauge: f32 = Game.wolf_max,
     stamina: ?f32 = null,
     health: ?u8 = null,
-    // the human instead (a reference: how loud the wolf may be)
     human: bool = false,
-    // start on a tick whose howl (10 ticks in) a far fox answers at night
     answered: bool = false,
 };
 
-// back and forth from the stretch's left end, `leg` ticks a way (the wolf walks 1.4 px a
-// tick): 300 ticks
 fn walk(comptime leg: u32) []const u8 {
     const way = std.fmt.comptimePrint("step {d}\nrelease\n", .{leg});
     return times("hold right\n" ++ way ++ "hold left\n" ++ way, 150 / leg);
@@ -48,18 +42,14 @@ const clips = [_]Clip{
     .{ .name = "walk_grass", .script = walk_legs },
     .{ .name = "walk_path", .at = .{ .ground = .path }, .script = walk_legs },
     .{ .name = "walk_sand", .at = .{ .ground = .sand }, .script = walk_legs },
-    // the bridge is 3 tiles long
     .{ .name = "walk_wood", .at = .{ .ground = .wood }, .script = walk(25) },
     .{ .name = "walk_wet", .at = .{ .ground = .wet }, .script = walk_legs },
     .{ .name = "wade", .at = .{ .ground = .shallow }, .script = walk_legs },
-    // a square walked twice: a turn every half second, then a stop
     .{ .name = "turns", .script = times("hold right\nstep 30\nrelease\nhold up\nstep 30\n" ++
         "release\nhold left\nstep 30\nrelease\nhold down\nstep 30\nrelease\n", 2) ++ "step 60" },
-    // a long run, then standing: winded
     .{ .name = "run_stop", .script = "hold right run\nstep 200\nrelease\nstep 240" },
     .{ .name = "dash", .at = .{ .ground = .path }, .script = "hold right\n" ++
         times("tap roll\nstep 45\n", 3) ++ "release\nstep 30" },
-    // swipe, swipe, maul; a sprint attack; a roll attack
     .{ .name = "claws", .script = "tap up\nstep 1\ntap attack\nstep 10\ntap attack\nstep 10\n" ++
         "tap attack\nstep 50\nhold right run\nstep 40\ntap attack\nstep 40\nrelease\n" ++
         "hold left\ntap roll\nstep 24\ntap attack\nstep 40\nrelease\nstep 20" },
@@ -72,7 +62,6 @@ const clips = [_]Clip{
     .{ .name = "tired", .stamina = 0, .script = three_swipes },
     .{ .name = "idle", .script = "step 600" },
     .{ .name = "howl_night", .hour = 23, .answered = true, .script = "tap spell\nstep 280" },
-    // the gauge runs dry: the change back is forced
     .{ .name = "forced_back", .gauge = 20, .script = "step 90" },
     .{ .name = "human_walk_grass", .human = true, .script = walk_legs },
     .{ .name = "human_walk_path", .human = true, .at = .{ .ground = .path }, .script = walk_legs },
@@ -89,7 +78,6 @@ fn times(comptime s: []const u8, comptime n: usize) []const u8 {
     return out;
 }
 
-// the ambience's one shots (the player's own sounds are the rest)
 const ambient: std.EnumSet(Sfx) = .initMany(&.{
     .spark,      .water, .cicada, .cicada_abura, .higurashi, .frog,         .frog_b,
     .woodpecker, .creak, .ping,   .drip,         .thunder,   .thunder_near, .buzz,
@@ -120,8 +108,6 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
     try write_solos(gpa, io, out);
 }
 
-// sounds heard alone (solo_<name>.wav, as rendered, both sides): a sound judged inside a
-// busy clip gets lost under the others (the user 2026-12-04 did not hear the roar)
 const solos = [_]Sfx{ .wolf_roar, .wolf_growl };
 
 fn write_solos(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir) !void {
@@ -145,7 +131,6 @@ fn write_solos(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir) !void {
 
 const Result = struct { lufs: f32, sound: engine.Meter.Stretch };
 
-// the player's sounds, the fox's answer, the open field's echo
 const Dry = struct {
     mixer: *engine.Mixer,
 
@@ -159,7 +144,6 @@ const Dry = struct {
     }
 };
 
-// the mix to `pcm_out`, a line a sound to `events` (tick, name, gain, pitch, pan)
 fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
     var game = Game.init(&world.overworld);
     game.set_hour(clip.hour);
@@ -184,7 +168,7 @@ fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
         while (lines.next()) |raw| {
             const line = sim.control.script_command(raw) orelse continue;
             const v: sim.control.View = .{
-                .cam = sim.scene.camera(sim.scene.focus(&game), view),
+                .cam = sim.scene.camera(sim.scene.focus(&game, .{}), view),
                 .view = view,
             };
             if (ctl.command(line, &game, v, &buf)) |reply| {
@@ -222,7 +206,6 @@ fn log(game: *const Game, w: *std.Io.Writer) !void {
 const howl_in = 10;
 const tail = std.fmt.comptimePrint("{d}", .{tail_ticks});
 
-// the player's feet on tile (tx, ty), facing right
 fn stand(game: *Game, tx: usize, ty: usize) void {
     const x: f32 = @floatFromInt(tx * tile);
     const y: f32 = @floatFromInt(ty * tile);
@@ -258,7 +241,6 @@ fn place(game: *Game, at: Place) void {
     }
 }
 
-// the longest free run of tiles of ground `g` along a row: its first tile and row
 fn stretch(game: *const Game, g: Ground) [2]usize {
     const wd = game.world;
     var best = [3]usize{ 0, 0, 0 };
