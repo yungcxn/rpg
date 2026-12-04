@@ -211,3 +211,7 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   "circle must be red not blue"; "bat ideas are nice"; werewolf "nice but whats the big
   block? thats weird. and play more with colors ... so one without this huge block and one
   with dif colors"; howl "nice but should be more detailed!"
+2026-12-04 human tools brainstorm: traversal tools "all bad"; elements: "i want a whole system
+  thats also compliant with weaknesses and strengths, buffs and debuffs ... many different
+  fully original and crazy systems"; puzzle tools: "needs more thinking than such this is
+  lame"

@@ -180,3 +180,4 @@
 2026-12-04-34 vampire and werewolf mockup page; cyborg levels page; rock tiers
 2026-12-04-35 style pass round 2 complete: game lane merged (Game.zig 2932 to 569)
 2026-12-04-36 mix lane ready for the ear; tree plan drafted; human kit decisions
+2026-12-04-37 cyborg levels round 2 (opus), vamp-wolf round 2, tree part 1 merged

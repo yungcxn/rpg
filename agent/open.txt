@@ -2,14 +2,10 @@ open: the backlog, top first (playbooks/next.txt). One line each with pointers; 
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
 - next, top first:
-  1. skill tree, next (game lane merged; needs the user's save point): the lane first
-     writes agent/crew/tree-plan/result.txt into kb/hands-tree.txt with the user's rules
-     (everything buyable, first level a found item, form base attacks free, root plus 14
-     blade nodes, names picked by the user later), then builds (crew tree-plan draft;
-     kb/hands-tree.txt, kb/design.txt skill tree):
-     the menu, enhancers and heart and stamina pieces, a branch per form with the levels
-     decided (cyborg weapons and saber, vampire, werewolf); in development the start
-     inventory holds the upgrade items (no debug mode)
+  1. skill tree: part 1 merged (kb/hands-tree.txt, src/game/tree.zig: 54 nodes, 91 cost,
+     96 in the world, dev start inventory); add a vampire wide drain node (the enhanced
+     reach); part 2 the menu: crew tree-menu draws layout options (running), the user
+     picks, then the menu in code; then each form's lane wires its levels
   2. mix pass: done in lane mix (Mixer.ambience_lu 5, runner.Split parts); its page in
      ask.txt; on a yes: bless the 9 sound lines, merge, remove the worktree
   3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
@@ -39,7 +35,12 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      specialties and levels beyond
      the combat overhaul's weapons (the user: "the unmorphed player also has much to
      do"). Mega man zero sheets into agent/reference (by hand)
-  7. the queue: death screen still air, wolf-change, wolf-art, hands and tree
+  7. affinity system (the user: not plain elements): a concept round of many fully
+     original, crazy systems of strengths and weaknesses, buffs and debuffs, for every
+     form, weapon, tool and enemy; opus, an unanchored critic, then q and a rounds
+  8. puzzle tools: a deeper concept round (opus, a critic; the sonnet brainstorm was
+     "lame"), then q and a rounds
+  9. the queue: death screen still air, wolf-change, wolf-art, hands and tree
      (kb/hands-tree.txt)
 - generic features after the queue (kb/design.txt generic features): a string table for
   every visible text and name (english default; the sign texts are placeholders the user

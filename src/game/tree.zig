@@ -1,0 +1,217 @@
+const std = @import("std");
+const nodes = @import("tree/nodes.zig");
+
+const Tree = @This();
+pub const Node = nodes.Node;
+pub const Branch = nodes.Branch;
+pub const Class = nodes.Class;
+pub const Form = nodes.Form;
+pub const Tool = nodes.Tool;
+pub const Track = nodes.Track;
+pub const Info = nodes.Info;
+pub const info = nodes.info;
+pub const total_cost = nodes.total_cost;
+
+pub const Owned = std.EnumSet(Node);
+
+pub const dev_start = true;
+pub const world_enhancers = 96;
+pub const pieces_per = 4;
+pub const heart_cap = 16;
+pub const vessel_cap = 200;
+pub const vessel_step = 25;
+
+pub const Buy = enum { bought, owned, locked, too_dear };
+
+owned: Owned = .empty,
+tools: std.EnumSet(Tool) = .empty,
+enhancers: u16 = 0,
+max_health: u8 = 6,
+heart_pieces: u8 = 0,
+stamina_max: u16 = 100,
+stamina_pieces: u8 = 0,
+
+pub fn start() Tree {
+    var tree: Tree = .{};
+    if (dev_start) tree.dev_items();
+    return tree;
+}
+
+fn dev_items(self: *Tree) void {
+    self.enhancers = world_enhancers;
+    self.heart_pieces = 0;
+    for (0..20) |_| self.add_heart_piece();
+    for (0..16) |_| self.add_stamina_piece();
+    self.tools = .initMany(std.enums.values(Tool));
+}
+
+pub fn can_buy(self: *const Tree, node: Node) Buy {
+    if (self.owned.contains(node)) return .owned;
+    const i = info(node);
+    if (i.parent) |p| {
+        const alt = if (i.alt) |a| self.owned.contains(a) else false;
+        if (!self.owned.contains(p) and !alt) return .locked;
+    }
+    if (self.enhancers < i.cost) return .too_dear;
+    return .bought;
+}
+
+pub fn buy(self: *Tree, node: Node) Buy {
+    const result = self.can_buy(node);
+    if (result != .bought) return result;
+    self.enhancers -= info(node).cost;
+    self.owned.insert(node);
+    return .bought;
+}
+
+pub fn add_heart_piece(self: *Tree) void {
+    self.heart_pieces += 1;
+    if (self.heart_pieces < pieces_per) return;
+    self.heart_pieces = 0;
+    self.max_health = @min(self.max_health + 2, heart_cap);
+}
+
+pub fn add_stamina_piece(self: *Tree) void {
+    self.stamina_pieces += 1;
+    if (self.stamina_pieces < pieces_per) return;
+    self.stamina_pieces = 0;
+    self.stamina_max = @min(self.stamina_max + vessel_step, vessel_cap);
+}
+
+pub fn level(self: *const Tree, track: Track) u3 {
+    var best = nodes.base_level.get(track);
+    var it = self.owned.iterator();
+    while (it.next()) |node| {
+        switch (info(node).unlocks) {
+            .level => |l| if (l.track == track) {
+                best = @max(best, l.at);
+            },
+            else => {},
+        }
+    }
+    return best;
+}
+
+pub fn has_class_rule(self: *const Tree, class: Class) bool {
+    return self.has_unlock(.{ .class_rule = class });
+}
+
+pub fn has_class_art(self: *const Tree, class: Class) bool {
+    return self.has_unlock(.{ .class_art = class });
+}
+
+fn has_unlock(self: *const Tree, want: nodes.Unlock) bool {
+    var it = self.owned.iterator();
+    while (it.next()) |node| {
+        if (std.meta.eql(info(node).unlocks, want)) return true;
+    }
+    return false;
+}
+
+fn reaches(owned: Owned, node: Node) bool {
+    const i = info(node);
+    if (i.parent) |p| return owned.contains(p) or (i.alt != null and owned.contains(i.alt.?));
+    return true;
+}
+
+test "buying checks the parent, then the cost, and refuses a second time" {
+    const t = std.testing;
+    var tree: Tree = .{ .enhancers = 4 };
+    try t.expectEqual(Buy.locked, tree.buy(.body_a2));
+    try t.expectEqual(@as(u16, 4), tree.enhancers);
+    try t.expectEqual(Buy.bought, tree.buy(.body_root));
+    try t.expectEqual(@as(u16, 3), tree.enhancers);
+    try t.expectEqual(Buy.owned, tree.buy(.body_root));
+    try t.expectEqual(@as(u16, 3), tree.enhancers);
+    try t.expectEqual(Buy.bought, tree.buy(.body_a1));
+    try t.expectEqual(Buy.too_dear, tree.buy(.body_tip));
+    try t.expectEqual(Buy.bought, tree.buy(.body_a2));
+    try t.expectEqual(@as(u16, 0), tree.enhancers);
+    try t.expectEqual(Buy.too_dear, tree.buy(.body_tip));
+    try t.expect(!tree.owned.contains(.body_tip));
+}
+
+test "a tip opens from either twig" {
+    const t = std.testing;
+    var tree: Tree = .{ .enhancers = 20 };
+    _ = tree.buy(.signal_root);
+    try t.expectEqual(Buy.locked, tree.buy(.signal_tip));
+    _ = tree.buy(.signal_b1);
+    try t.expectEqual(Buy.bought, tree.buy(.signal_tip));
+}
+
+test "levels read the highest owned node over the base" {
+    const t = std.testing;
+    var tree: Tree = .{ .enhancers = 20 };
+    try t.expectEqual(@as(u3, 1), tree.level(.cannon));
+    try t.expectEqual(Buy.locked, tree.buy(.cannon_3));
+    try t.expectEqual(Buy.bought, tree.buy(.cannon_2));
+    try t.expectEqual(Buy.bought, tree.buy(.cannon_3));
+    try t.expectEqual(@as(u3, 3), tree.level(.cannon));
+    try t.expectEqual(@as(u3, 0), tree.level(.claws));
+    try t.expect(!tree.has_class_rule(.wren));
+    _ = tree.buy(.blade_root);
+    _ = tree.buy(.wren_rule);
+    try t.expect(tree.has_class_rule(.wren) and !tree.has_class_art(.wren));
+}
+
+test "pieces combine: 4 a heart, 4 a vessel, with caps" {
+    const t = std.testing;
+    var tree: Tree = .{};
+    for (0..3) |_| tree.add_heart_piece();
+    try t.expectEqual(@as(u8, 6), tree.max_health);
+    tree.add_heart_piece();
+    try t.expectEqual(@as(u8, 8), tree.max_health);
+    try t.expectEqual(@as(u8, 0), tree.heart_pieces);
+    for (0..40) |_| tree.add_heart_piece();
+    try t.expectEqual(@as(u8, heart_cap), tree.max_health);
+    for (0..3) |_| tree.add_stamina_piece();
+    try t.expectEqual(@as(u16, 100), tree.stamina_max);
+    tree.add_stamina_piece();
+    try t.expectEqual(@as(u16, 125), tree.stamina_max);
+    for (0..40) |_| tree.add_stamina_piece();
+    try t.expectEqual(@as(u16, vessel_cap), tree.stamina_max);
+}
+
+test "the development start holds every upgrade item" {
+    const t = std.testing;
+    const tree = start();
+    try t.expect(dev_start);
+    try t.expectEqual(@as(u16, world_enhancers), tree.enhancers);
+    try t.expectEqual(@as(u8, 16), tree.max_health);
+    try t.expectEqual(@as(u16, vessel_cap), tree.stamina_max);
+    try t.expectEqual(@as(usize, std.enums.values(Tool).len), tree.tools.count());
+}
+
+test "the world's count buys the whole tree, parents first" {
+    const t = std.testing;
+    try t.expect(total_cost <= world_enhancers);
+    var tree: Tree = .{ .enhancers = world_enhancers };
+    for (std.enums.values(Node)) |node| {
+        try t.expect(reaches(tree.owned, node));
+        try t.expectEqual(Buy.bought, tree.buy(node));
+    }
+    try t.expectEqual(@as(usize, std.enums.values(Node).len), tree.owned.count());
+    try t.expectEqual(@as(u16, world_enhancers - total_cost), tree.enhancers);
+    try t.expectEqual(@as(u3, 5), tree.level(.punch));
+}
+
+test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
+    const t = std.testing;
+    var blade: usize = 0;
+    for (std.enums.values(Node)) |node| {
+        const i = info(node);
+        blade += @intFromBool(i.branch == .blade);
+        switch (i.unlocks) {
+            .level => |l| if (l.at > nodes.base_level.get(l.track) + 1) {
+                const p = info(i.parent.?);
+                try t.expectEqual(l.track, p.unlocks.level.track);
+                try t.expectEqual(l.at - 1, p.unlocks.level.at);
+            },
+            else => {},
+        }
+    }
+    try t.expectEqual(@as(usize, 15), blade);
+    try t.expectEqual(@as(u32, 91), total_cost);
+    try t.expectEqual(@as(usize, 54), std.enums.values(Node).len);
+}

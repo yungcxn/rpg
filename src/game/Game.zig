@@ -19,6 +19,7 @@ const tripod = @import("tripod.zig");
 const sight = @import("sight.zig");
 const ui_mod = @import("ui.zig");
 const kit_mod = @import("kit.zig");
+const Tree = @import("tree.zig");
 
 const Game = @This();
 pub const Reach = @import("Game/Reach.zig");
@@ -112,6 +113,7 @@ player: Player,
 prev: input.Actions = .empty,
 talk: ?Talk = null,
 inventory: items.Inventory = .{},
+tree: Tree = .start(),
 taken: std.StaticBitSet(world_mod.max_pickups) = .empty,
 used: std.StaticBitSet(world_mod.max_things) = .empty,
 bag_open: bool = false,
