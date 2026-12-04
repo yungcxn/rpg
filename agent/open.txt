@@ -4,10 +4,11 @@ One line each, pointers to kb or log ids. Questions and taste tests: ask.txt. De
 in flight (sub sessions by the crew tool, the main session orchestrates: code-dev skill,
 playbooks/next.txt crew; writing jobs in worktrees per playbooks/lanes.txt)
 - next, top first (2026-12-04 after the merges):
-  1. style pass round 2, unblocked now (the lanes held these files): kb/style-audit.txt
-     sections game, scene, robots, player, tools in their patch orders, crew writing jobs
-     in worktrees (auto mode), the main session reviews and runs --gpu; hack.zig deleted on
-     the user's yes
+  1. style pass round 2 (the user's picks 2026-12-04, kb/design.txt code): lanes as chains
+     of short crew jobs (briefs agent/crew/style-<lane>-<n>, rules crew/_shared/lane.txt),
+     worktrees ~/Documents/rpg-lanes/<lane>: style-tools (tools ORDER 1-10) and
+     style-player (player ORDER 1-9) first, then scene, robots and world, game (shared call
+     sites: after those merge); briefs 1 written, start after the user's save point
   2. the mix pass (the user: ambience louder against the foreground; the wolf's heavier
      paws and the roar now in): measure the buses, a listen page before | after
   3. reference sounds tooling (below), then mother sheets

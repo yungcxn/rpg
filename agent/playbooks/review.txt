@@ -13,12 +13,13 @@ the answers in chat.
    step numbers). The user 2026-12-02: "the preview note and answer through the preview
    site does not make any sense! i wanna answer through chat just say left right or
    numbers, and no multi preview only step by step or topic by topic".
-3. serve: zig run agent/tools/review.zig -- <page dir> (127.0.0.1:47321, background),
-   then firefox --new-tab http://127.0.0.1:47321/, also after every reshoot, never a
-   "reload" note (the user 2026-12-03) (the user's own browser; the one window
-   that may take focus, the user asked for it). In the reply: the steps in one line each
-   (number, what left and right are). Record the chat answers (taste.txt / kb/design.txt),
-   stop the server.
+3. show: the review server (review.zig on ../rpg-review, 127.0.0.1:47319, started by the
+   SessionStart hook) serves every page; the ask.txt line names the page dir
+   (~/Documents/rpg-review/<page>) and the board's waits on you links it. Never open
+   firefox for the user (the user 2026-12-04: links on the board instead); in chat a line
+   starting with an orange dot (🟠 waits on you: ...) says a new page is up. In the reply:
+   the steps in one line each (number, what left and right are). Record the chat answers
+   (taste.txt / kb/design.txt) and delete the ask line.
 sound: a pane { label, audio: clips/<name>.wav, text: its lufs }, the wavs copied into the
 page dir (zig build listen writes today's ambience and the voices, kb/audio.txt); a voice
 pane also sets typing: clips/voice_<name>.typing.json, its text types in time with the
@@ -42,7 +43,6 @@ MOZ_CRASHREPORTER_DISABLE=1 firefox --headless --no-remote --profile <kept dir> 
 <png> <url> (#n opens step n), and look at the shot. A fresh empty profile crashes at
 shutdown ("No database found") and its crash dumps and reporter land in the user's
 ~/.mozilla/firefox/Crash Reports (the user 2026-12-03: "firefox always crashs"): keep one
-profile dir per lane and the env var always. Lanes
-serve on their own port (review.zig <dir> <port>). Game timing: per question ms (a frame
+profile dir per lane and the env var always. Game timing: per question ms (a frame
 at game speed) and hold (the last frame's extra ms; 0 for loops like breathing); a tab's
 cell can be bigger (the dodge crossing the ground at 2.5 px a tick).

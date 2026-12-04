@@ -1,0 +1,7 @@
+done: the user's picks for style round 2 (kb/design.txt code): all splits, no comments
+  unless really necessary (lower case, no full stop; skill updated), snake_case stays,
+  hack.zig stays (metaprogramming to reuse). Review pages: one review.zig on ../rpg-review
+  (47319) started by the hook beside the board; the board links the pages named in
+  ask.txt (checked: 4 links resolve); the agent no longer opens firefox, chat marks new
+  waits with an orange dot. Nine stale page servers stopped (the user approved).
+why: the user wants every wait in one place to click, without windows popping up.

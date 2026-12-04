@@ -161,3 +161,4 @@
 2026-12-04-15 worklog board: agent/board live on 47320, started by the SessionStart hook
 2026-12-04-16 taste: collie and banger sounds nice; board reads only, now from the next list
 2026-12-04-17 sub sessions are the way of work: crew check, board jobs, short start dump
+2026-12-04-18 style round 2 decisions; review pages linked on the board, no firefox

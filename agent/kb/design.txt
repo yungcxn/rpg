@@ -21,6 +21,15 @@ hard rules:
   (kb/art-tools.txt); the user runs downloads and root steps (curl to github was blocked
   for the agent).
 
+code (style pass round 2, the user 2026-12-04):
+- no comments in the project's code (src, tests, agent/tools) unless really necessary;
+  then lower case, no full stop ("which code? my code in this project should never have
+  comments unless really necessary"). Each file's pass cuts them.
+- the big file splits as the audits plan them (kb/style-audit.txt patch orders), all.
+- snake_case functions stay.
+- metaprogramming is kept to be reused (src/engine/util/hack.zig stays, the user: "zig is
+  really advanced wrt that"): reach for comptime reflection where it removes code.
+
 identity:
 
 - 2d top down action adventure, snes zelda like base, genre mixup (old world tech ruins in

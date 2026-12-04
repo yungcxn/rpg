@@ -94,6 +94,12 @@ section h2 .count {
 }
 .tag.taste { background: rgba(255, 184, 107, .15); color: var(--warm); }
 .tag.q { background: rgba(143, 168, 255, .15); color: var(--accent); }
+a.open {
+  display: inline-block; margin: 6px 8px 0 0; padding: 2px 10px; border-radius: 99px;
+  background: rgba(143, 168, 255, .14); color: var(--accent); text-decoration: none;
+  font-size: 12px; font-weight: 600;
+}
+a.open:hover { background: rgba(143, 168, 255, .28); }
 .log { padding: 8px 18px; border-bottom: 1px solid #1d2028; display: flex; gap: 12px; }
 .log:last-child { border-bottom: none; }
 .log .id { color: var(--dim); font: 12px ui-monospace, monospace; flex: 0 0 auto; }
@@ -150,6 +156,8 @@ function entry(e, key, extra = '') {
   const tag = e.tag ? `<span class="tag ${e.tag}">${e.tag}</span>` : '';
   return `<div class="${cls}" data-key="${esc(key)}">${num}<div class="body">` +
     `<div class="head">${tag}${esc(head)}</div>` +
+    (e.links || []).map(l => `<a class="open" href="${esc(l.href)}" target="_blank">` +
+      `${esc(l.name)} ↗</a>`).join('') +
     (rest ? `<div class="more">more</div><div class="rest">${esc(rest)}</div>` : '') +
     `</div></div>`;
 }
@@ -169,6 +177,17 @@ function blocks(text) {
     cur.lines.push(line);
   }
   return out;
+}
+
+// review pages named in an entry, as links: ~/Documents/rpg-review/<page> on the review
+// server, and plain local urls
+const review = 'http://127.0.0.1:47319/';
+function links(text) {
+  const pages = [...text.matchAll(/~\/Documents\/rpg-review\/([\w.-]+)/g)]
+    .map(m => ({ href: `${review}${m[1]}/index.html`, name: m[1] }));
+  const urls = [...text.matchAll(/https?:\/\/127\.0\.0\.1:\d+\/\S*/g)]
+    .map(m => ({ href: m[0].replace(/[),.]+$/, ''), name: m[0] }));
+  return [...pages, ...urls];
 }
 
 const get = p => fetch('/' + p, { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
@@ -205,7 +224,8 @@ function render([open, ask, log, crew]) {
 
   const asks = entries(ask.split('\n'), false).map(e => {
     const m = e.text.match(/^(taste|q)\s+(.*)/s);
-    return m ? { ...e, tag: m[1], text: m[2] } : e;
+    const tagged = m ? { ...e, tag: m[1], text: m[2] } : e;
+    return { ...tagged, links: links(e.text) };
   });
   const logs = log.trim().split('\n').slice(-8).reverse().map(l => {
     const sp = l.indexOf(' ');
@@ -238,6 +258,7 @@ function render([open, ask, log, crew]) {
 }
 
 document.addEventListener('click', ev => {
+  if (ev.target.closest('a')) return;
   const el = ev.target.closest('.entry');
   if (!el) return;
   const key = el.dataset.key;

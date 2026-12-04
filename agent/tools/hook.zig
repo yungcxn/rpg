@@ -1,9 +1,9 @@
 // hook: claude code hooks for this project (.claude/settings.json), run from the root.
 //   start: the status as short context (open.txt's in flight block without its noticed
 //          entries, ask and debt one line an entry, crew jobs running or lost, the last log
-//          lines; the files hold the rest); brings up the
-//          worklog board (agent/board, review.zig serving agent/ on board_port) and opens
-//          it once when it was down
+//          lines; the files hold the rest); brings up the worklog board (agent/board,
+//          review.zig serving agent/ on board_port) and the review pages (../rpg-review on
+//          47319), and opens the board once when it was down
 //   post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms;
 //          not while another build, blender or the game runs (an agent's: shared cpu)
 //   stop:  once per tree state, sends the agent back when code changed and the gate did not
@@ -139,16 +139,24 @@ fn codeChanged(io: Io, gpa: std.mem.Allocator) !bool {
     return false;
 }
 
-fn board_up(io: Io) bool {
-    const addr = Io.net.IpAddress.parseIp4("127.0.0.1", board_port) catch return false;
+fn up(io: Io, port: u16) bool {
+    const addr = Io.net.IpAddress.parseIp4("127.0.0.1", port) catch return false;
     const stream = addr.connect(io, .{ .mode = .stream }) catch return false;
     stream.close(io);
     return true;
 }
 
-// the board's server and its firefox tab outlive the hook: their own process group, no stdio
+// a local server (review.zig) for a dir, started when its port is closed
+const Served = struct { dir: []const u8, port: []const u8 };
+const served = [_]Served{
+    .{ .dir = "agent", .port = "47320" },
+    // every review page, linked from the board's waits on you
+    .{ .dir = "../rpg-review", .port = "47319" },
+};
+
+// the servers and the board's firefox tab outlive the hook: their own process group, no
+// stdio; the tab opens only when the board itself was down
 fn board(io: Io) !void {
-    if (board_up(io)) return;
     const quiet: std.process.SpawnOptions = .{
         .argv = &.{},
         .pgid = 0,
@@ -156,17 +164,22 @@ fn board(io: Io) !void {
         .stdout = .ignore,
         .stderr = .ignore,
     };
-    const port = std.fmt.comptimePrint("{d}", .{board_port});
-    var server = quiet;
-    server.argv = &.{
-        "zig", "run", "-O", "ReleaseFast", "agent/tools/review.zig", "--", "agent", port,
-    };
-    _ = try std.process.spawn(io, server);
-    var waited: u32 = 0;
-    while (!board_up(io)) : (waited += board_poll_ms) {
-        if (waited >= board_wait_ms) return error.BoardDidNotStart;
-        try io.sleep(.fromMilliseconds(board_poll_ms), .awake);
+    const board_was_up = up(io, board_port);
+    for (served) |s| {
+        const port = try std.fmt.parseInt(u16, s.port, 10);
+        if (up(io, port)) continue;
+        var server = quiet;
+        server.argv = &.{
+            "zig", "run", "-O", "ReleaseFast", "agent/tools/review.zig", "--", s.dir, s.port,
+        };
+        _ = try std.process.spawn(io, server);
+        var waited: u32 = 0;
+        while (!up(io, port)) : (waited += board_poll_ms) {
+            if (waited >= board_wait_ms) return error.ServerDidNotStart;
+            try io.sleep(.fromMilliseconds(board_poll_ms), .awake);
+        }
     }
+    if (board_was_up) return;
     var tab = quiet;
     tab.argv = &.{ "firefox", "--new-tab", board_url };
     _ = try std.process.spawn(io, tab);
