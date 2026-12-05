@@ -17,7 +17,8 @@ pub const atlas_w = 960;
 pub const atlas_h = 720;
 const view_up = 70;
 const board_gap = 2;
-const cursor_half = [2]f32{ 10, 11 };
+const cursor_half = [2]f32{ 14, 13 };
+const cursor_dy = 9;
 const bud_dy = 2;
 const bloom_dy = 9;
 const twig_step = 1.5;
@@ -35,6 +36,28 @@ pub fn camera(menu: *const Menu, view: [2]f32) [2]f32 {
     const x = std.math.clamp(menu.focus[0] - view[0] / 2, 0, @max(0, atlas_w - view[0]));
     const y = std.math.clamp(menu.focus[1] - view_up, 0, @max(0, atlas_h - view[1]));
     return .{ @round(x), @round(y) };
+}
+
+const ring_table = blk: {
+    var rings = std.EnumArray(Node, u8).initFill(0);
+    var tops = std.EnumArray(Tree.Track, u8).initFill(0);
+    for (std.enums.values(Node)) |node| switch (Tree.info(node).unlocks) {
+        .level => |l| tops.set(l.track, @max(tops.get(l.track), l.at)),
+        else => {},
+    };
+    for (std.enums.values(Node)) |node| switch (Tree.info(node).unlocks) {
+        .level => |l| {
+            const count = tops.get(l.track);
+            const step: u8 = if (count <= 3) 2 else 1;
+            rings.set(node, parts.level_rings - step * (count - l.at));
+        },
+        else => {},
+    };
+    break :blk rings;
+};
+
+pub fn ring_of(node: Node) u8 {
+    return ring_table.get(node);
 }
 
 fn branch_of(node: Node) u8 {
@@ -112,13 +135,19 @@ fn nodes(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize 
         if (sx < -20 or sy < -30 or sx > view[0] + 20 or sy > view[1] + 20) continue;
         const branch = branch_of(node);
         const slot: u8 = blk: {
+            const ring = ring_of(node);
+            const settled = if (ring == 0)
+                parts.stage_slot(Menu.stages - 1)
+            else
+                parts.level_slot(ring);
             if (menu.anim) |a| if (a.node == node) {
-                break :blk parts.stage_slot(Menu.stage_of(a) orelse 0);
+                const stage = Menu.stage_of(a) orelse 0;
+                break :blk if (stage == Menu.stages - 1) settled else parts.stage_slot(stage);
             };
             break :blk switch (Menu.status(&game.tree, node)) {
-                .owned => parts.stage_slot(Menu.stages - 1),
+                .owned => settled,
                 .locked, .no_tool => parts.slot_locked,
-                .too_dear => parts.stage_slot(0),
+                .too_dear => parts.slot_dear,
                 .buyable => if (breathe) parts.slot_rim else parts.stage_slot(0),
             };
         };
@@ -200,7 +229,7 @@ fn cursor(out: []art.Sprite, game: *const Game, cam: [2]f32) usize {
     const menu = &game.tree_menu;
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     const cx = menu.cursor[0] - cam[0];
-    const cy = menu.cursor[1] + bud_dy - cam[1] - 8;
+    const cy = menu.cursor[1] + bud_dy - cam[1] - cursor_dy;
     const size: f32 = art.cursor_px;
     const left = cx - cursor_half[0] - breathe;
     const right = cx + cursor_half[0] + breathe - size;
@@ -366,4 +395,19 @@ test "the board's lines stay on the planks: about inside, the name clear of the 
         const name_end = parts.board_text_x[0] + text.bold_px(words.table.get(node).name);
         try std.testing.expect(name_end + 4 <= right);
     }
+}
+
+test "a chain's top level shows the full look and the lower ones spread evenly" {
+    const t = std.testing;
+    try t.expectEqual(@as(u8, 5), ring_of(.cannon_5));
+    try t.expectEqual(@as(u8, 4), ring_of(.cannon_4));
+    try t.expectEqual(@as(u8, 2), ring_of(.cannon_2));
+    try t.expectEqual(@as(u8, 5), ring_of(.punch_5));
+    try t.expectEqual(@as(u8, 3), ring_of(.saber_2));
+    try t.expectEqual(@as(u8, 5), ring_of(.saber_3));
+    try t.expectEqual(@as(u8, 3), ring_of(.claws_1));
+    try t.expectEqual(@as(u8, 5), ring_of(.claws_2));
+    try t.expectEqual(@as(u8, 5), ring_of(.red_eyes));
+    try t.expectEqual(@as(u8, 0), ring_of(.blade_root));
+    for (std.enums.values(Node)) |node| try t.expect(ring_of(node) <= parts.level_rings);
 }

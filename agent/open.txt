@@ -19,15 +19,16 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   Hand-me-down and Nose for Trouble (1 px short, a q); Featherweight's hyphen stopgap;
   font_b.txt's metrics line unread. noticed: Homesick, a gold card, shows a peach trigger
   face with a dark plate in the binder: is it gold enough (the pick: far more obvious)?
-- ui round 2 picked (kb/design.txt ui round 2 picks); 2b the build (the hud two rows, the
-  talk window 316 wide 2 px from the edges, ink and tin plates on every window, word space
-  2, line 10) starts once the user's save point holds the text-fit merge. Gold 2 row names
-  fit at a row pitch of 9 (text-fit). noticed: ctl cannot hide the hud; ctl --launch leaves
-  sockets and logs in /tmp
-- crew tree-bud-2 (lane tree-bud, worktree rpg-lanes/tree-bud): the picked buds and flowers
-  in blender and the game (kb/hands-tree.txt buds and flowers), realistic level rings for
-  every chain kind, cursor box 13, locked bud contrast, the cannon_2 punch_2 overlap; page
-  2026-12-05-tree-bud-2 (mockup | game, fullscreen)
+- crew ui-build-1 (lane ui-build): item 2b, the round 2 picks built (word space 2, line 10
+  with the lean model, ink and tin windows, talk 316 wide, the hud two rows bare, small
+  hearts, the unrouted texts through fit.zig); page 2026-12-05-ui-build. Waits on the user:
+  pause menu vs hud corner, gold plate height, card margin waivers, card-off motion, gold
+  card look. noticed: ctl cannot hide the hud; ctl --launch leaves sockets and logs in /tmp
+- tree-bud merged (buds b, 8 flower kinds, level rings, cursor box 14x13, purple locked pod);
+  its page 2026-12-05-tree-bud-2 held back (the seamed tree): reshoot on the welded tree after
+  tree-weld, then ask. Weak: rings follow each kind's petal count (not the mockup's 5, 8, 8);
+  bloom frame 5 of a chain node is the plain flower; frame 4 reads flat; vampire level 5's
+  center dark and busy; the tree-menu-2 materials never reached raster/materials.zig
 - noticed (lane tools-fix): werewolf and vampire page strips need r_ kit frames that exist
   in no dir on disk (only cyborg-levels-4/5, forms-kits), so they cannot be rebuilt; px page
   aborts at the first missing rig file with FileNotFound and no file name.
@@ -44,10 +45,7 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      Tree row and open animation b done (tree-open: rise 24 ticks, slide 8, tree_rise and
      tree_breath; rise_from_y 612 tuned to a 180 high view, a taller one shows dead frames;
      the rise lands on the last node, not the trunk); open: a hold sound, the light run
-     brightening the wood; then each form's lane wires its levels; visuals (the user
-     2026-12-05): the bud bigger and better looking, the states told apart more clearly, the
-     unclear notch on top of the bud reworked or cut; the flower its own per branch (wolf one
-     kind, cyborg another) and per level; a review page first
+     brightening the wood; then each form's lane wires its levels; buds and flowers merged
   2. ui overhaul (kb/design.txt ui round 1 verdicts and round 2 picks): a) picked; b) the
      build over every window, the hud, the tree menu's plates and the binder (after
      text-fit and ui-skin); c) text fit: lane text-fit; d) face take 2: lane ui-skin; every
