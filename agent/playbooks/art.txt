@@ -4,6 +4,20 @@ The user's bar is a release title; the agent's own art has been judged far below
 (taste.txt). The goal of this playbook: nothing reaches the user that the agent's own
 checks would reject, and every user verdict sharpens those checks.
 
+0. the method (the user 2026-12-05, after the tree seam survived three rounds: "why do you
+   take so long on such easy tasks? your tooling is weak"; picks graded A to C in chat):
+- real references first: agent/reference holds many games' sheets; kb/references.txt
+  catalogs them (what each shows and does well, measured); every brief picks its
+  inspirations from the catalog with a reason, analysed before chosen.
+- every spot the user named is a check: a complaint list per asset (where, size, the user's
+  words); a job's result shows each spot before | after at 6x; the main session opens those
+  crops itself before any merge; a named spot not fixed is no merge.
+- one defect, one small job: a sonnet job on that spot (15 to 20 min), never a whole new round.
+- then (agreed): hand fixes recorded as a patch reapplied after every render; critics get the
+  6x crops of the named spots, the complaint list and taste.txt; an outline kink check
+  (steps, notches); the tree bake as a repo tool.
+- the user does no visual work (no marking, no drawing): the agent locates every spot.
+
 1. brief (before any pixel):
 - what it must say in play, its size, the cells it sits next to; for motion its timing
   in ticks (the sim's constants) mapped to phases: anticipation, action (smear), contact
@@ -26,7 +40,8 @@ checks would reject, and every user verdict sharpens those checks.
   feminine ... more like a cat"): a style study of the approved ones first (the morphs: 3d
   heads, dark muted values, heavy natural anatomy), every take shown beside them at the same
   scale; never a hand drawn face pasted on a 3d body; a take the main session's own look
-  finds below a hard rule (dark fantasy, not goofy) is iterated, never shown with a caveat.
+  finds below a hard rule (dark fantasy, not goofy; the leopard is the comic form, the user
+  2026-12-05) is iterated, never shown with a caveat.
 - before any art job (the user 2026-12-05, after the old wolf was polished while a newer pick
   waited): check the asset is the one the game shows and still the latest pick (kb/design.txt,
   taste.txt, the sheet); a pick not yet in the game is ported first; the brief and the page
