@@ -41,6 +41,12 @@ frame, binary ppm); never import or screen grabs. --size WxH opens the game at t
 - pause first: ticks then only advance by step, so results are exact and repeatable.
 - step n runs n ticks in real time (60 per second, the user can watch) and replies with
   the state line when done. Keep n small enough to stay in the tool timeout.
+- step rule: every tap is followed by a step. Taps with no step between them (tap a, tap b)
+  union into the same next tick, and the same action tapped twice is one press. Press then
+  release is two ticks: tap x, step 1 (the release tick), then the next tap. Scripts that
+  combine actions on purpose write one line (tap left attack). A rule, not a queue in
+  control.zig (outside the cards lane; no script has back to back taps, so a queue would
+  also need a release gap tick per tap: a design call, 2026-12-05).
 - tap roll presses for exactly one tick. tp tx ty moves the player to a tile.
   pad circle lx=1 plugs in a fake pad holding those (pad: the buttons up, pad off: out);
   it goes through the same pad.Reader as a real one (kb/pad.txt).

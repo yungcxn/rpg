@@ -89,6 +89,10 @@ const luma_green = 0.59;
 const luma_blue = 0.11;
 const channel_max = 255;
 
+pub fn is_night(hour: f32) bool {
+    return std.mem.eql(f32, &sun(hour), &dark);
+}
+
 // a carried light's color at an hour: full at night, fading out as the sun comes up, so it
 // does not wash out the shadows of the day
 pub fn by_night(color: u32, hour: f32) u32 {
@@ -108,6 +112,12 @@ pub const sunflower_glow = struct {
     pub const radius = 22;
     pub const color = 0x806820;
 };
+
+test "night is where the sun is down" {
+    try std.testing.expect(is_night(0) and is_night(4.9) and is_night(21) and is_night(23.5));
+    try std.testing.expect(!is_night(12) and !is_night(6.5) and !is_night(19));
+    try std.testing.expect(is_night(20.5) and !is_night(20.4));
+}
 
 test "sky and sun keyframes" {
     const t = std.testing;

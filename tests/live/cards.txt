@@ -52,3 +52,102 @@ expect diff>25 palette=100.00
 step 1
 probe
 expect diff<0.5 palette=100.00
+# every binder page shows: down twice a page, each page settles and differs from the last
+tap menu
+step 12
+tap cards
+step 3
+probe
+tap down
+step 2
+tap down
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap down
+step 2
+tap down
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap down
+step 2
+tap down
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap down
+step 2
+tap down
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap down
+step 2
+tap down
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap up
+step 2
+tap up
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 12
+probe
+# the slot pick: three worn, a fourth asks which slot, right moves it, menu backs out
+step 12
+tap interact
+step 40
+tap right
+step 2
+tap interact
+step 40
+tap down
+step 2
+tap down
+step 2
+tap left
+step 2
+tap interact
+step 40
+tap down
+step 2
+tap down
+step 2
+tap down
+step 2
+tap right
+step 12
+tap interact
+step 6
+probe
+expect diff>0.1 palette=100.00
+tap right
+step 3
+probe
+expect diff>0.1 palette=100.00
+tap menu
+step 3
+tap menu
+step 14
+tap menu
+step 14
+probe
+expect diff>25 palette=100.00

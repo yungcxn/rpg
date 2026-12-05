@@ -20,6 +20,7 @@ const sight = @import("sight.zig");
 const ui_mod = @import("ui.zig");
 const kit_mod = @import("kit.zig");
 const Tree = @import("tree.zig");
+const flora = @import("flora.zig");
 pub const Cards = @import("cards.zig");
 
 const Game = @This();
@@ -510,10 +511,16 @@ pub fn near_well(self: *const Game) bool {
     return false;
 }
 
+pub fn wade(self: *const Game) flora.Wade {
+    if (self.player.hop != null) return .none;
+
+    return flora.wade_at(&self.world.tall, world_mod.w, self.player.feet_middle());
+}
+
 pub fn card_context(self: *const Game) Cards.Context {
-    const h = self.hour();
     return .{
-        .night = h < 5 or h >= 21,
+        .night = lighting.is_night(self.hour()),
+        .tall_plants = self.wade().kind != .none,
         .wolf = self.player.form == .wolf,
         .blades = self.player.form == .human and self.player.weapon != .claws,
         .lantern = self.inventory.held == .lantern,
