@@ -74,13 +74,15 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - review: <dir> [port]: serves a dir on 127.0.0.1 (a path ending in / lists its subdirs);
   the hook runs it for ../rpg-review on 47319 (every review page) and agent/ on 47320
   (the board); pages from agent/review/ (playbooks/review.txt).
-- board: agent/board/index.html (127.0.0.1:47320/board/index.html), a live view of
+- board: agent/board/index.html (127.0.0.1:47320/board/index.html), every running crew job's
+  chat live (a pane each from its run.jsonl, Range polled, review.zig answers 206), a live view of
   open.txt (now = the next list's top item, plus every running crew job), ask.txt (review
   pages named in a line become links) and log.txt; it only reads them (the files are the
   single source). The SessionStart hook opens it once when it was down.
 - log: add <title> < body (log.txt line + log/<id>.txt), migrate <old.md>.
 - crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b]: a headless claude for one
-  job (a sub session), task.txt in, result.txt + meta.txt out (playbooks/next.txt crew:
+  job (a sub session), task.txt in, result.txt + meta.txt out, run.jsonl (stream-json, board
+  only; playbooks/next.txt crew:
   the protocol); crew check: jobs still running or lost; crew judge
   <cases> <template> <run dir> [--set s] [--batch k] [--score]: the art judge over cases,
   both orders, scored against the user (playbooks/art.txt step 4, agent/crew/judge.txt).

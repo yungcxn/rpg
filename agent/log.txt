@@ -217,3 +217,4 @@
 2026-12-05-28 lane ui-build merged: ink and tin windows, two row hud, line 10
 2026-12-05-29 debt: slow zig run agent/tools/ctl.zig -- --launch --headless
 2026-12-05-30 no orphan test windows, gpu gate mostly headless
+2026-12-05-31 tree weld 2 and live crew chat merged
