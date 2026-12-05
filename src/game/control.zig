@@ -20,7 +20,7 @@
 //                         its attack k (robots.Creature.attack), down: no hp left; it goes
 //                         on by its own rules (review pages, frame tests)
 //   stress <sprites> <lights>  extra render load spread over the view (perf tests)
-//   fx <shadows|normals|sun|clouds|wind|impact> <on|off>  switch an effect, for comparing
+//   fx <shadows|normals|sun|clouds|wind|impact|menu> <on|off>  switch an effect, for comparing
 //                         frames
 //   debug [on|off|all|actors|world]  the debug view (F3, debug.zig): on (the last layer,
 //                         `debug` alone too), off, or on with that layer
@@ -70,6 +70,8 @@ pub const Fx = struct {
     wind: bool = true,
     // impact frames on big hits (off for photosensitive players and frame tests)
     impact: bool = true,
+    // draws the menu atlas over the frame (frame tests of the second texture)
+    menu: bool = false,
 };
 
 pub const Control = struct {
@@ -261,7 +263,7 @@ pub const Control = struct {
                 @field(self.fx, name) = on;
                 return "ok";
             };
-            return "err fx shadows normals sun clouds wind impact";
+            return "err fx shadows normals sun clouds wind impact menu";
         }
         if (eql(cmd, "debug")) {
             const word = it.next() orelse "on";

@@ -43,7 +43,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const y: i32 = @intFromFloat(@floor(p[1]));
     const at = sprite.sheet_pos(x, y, org_in.*, quad, origin_in.*);
     var index: u32 = 0;
-    if (at != sprite.outside) index = sprite.sheet_index(at & 0xffff, at >> 16);
+    if (at != sprite.outside) index = sprite.quad_index(quad, at & 0xffff, at >> 16);
     const flat = L.get(L.Quad, "flat", quad) != 0;
     const lift = sun.cast_lift(@floatFromInt(sprite.lift(y, quad)), flat);
     out.* = if (index == 0) @splat(0) else .{ sun.key(lift, feet_in.*), sun.near(lift), 0, 0 };

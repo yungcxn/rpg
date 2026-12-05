@@ -33,6 +33,7 @@ pub const Config = struct {
     sheet: Image,
     material: Image,
     map: Image,
+    menu: Image,
     window: [2]u32 = .{ 1280, 720 },
     headless: bool = false,
     quiet_window: bool = false,

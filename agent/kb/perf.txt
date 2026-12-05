@@ -104,3 +104,10 @@ loads stay at low clocks, a showing load is a stress run that needs the user's O
   px in one frame: float noise between the passes at art pixel edges); goldens: 6 px in
   wolf_claws / wolf_pounce_down now lit by their own art pixel (the old gbuf used the
   neighbour's); gpu_ms light_fx 0.088-0.115, day_fx 0.09-0.22 (noise)
+2026-12-05 menu atlas (lane tree): a second image (binding 7, R32_UINT 4 bit indices like the
+  sheet, menu.png 960x720 = 0.35 MB) beside the world sheet. Picked over a texture array or
+  a sheet taller than 4096 px: one more descriptor, no layer index in the Cell (it has no free
+  bit) and no new vertex data; Size.menu (a spare bit) rides the existing Quad word to the
+  fragment shaders, which pick the image by an if on a flat per quad value (every pixel of a
+  quad takes the same side), the world side one extra bit test and a branch; menu sprites
+  skip the material fetch (no normals). capture hash and Cell/Sprite layout unchanged.

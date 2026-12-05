@@ -65,6 +65,17 @@ pub fn hud(x: f32, y: f32, c: u32) Sprite {
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .screen = true }) };
 }
 
+// the whole menu atlas as one unlit screen sprite, its top left at screen x, y
+pub fn menu_atlas(x: f32, y: f32, w_px: u32, h_px: u32) Sprite {
+    const size: Size = .{
+        .w = @intCast(w_px / Renderer.tile_px),
+        .h = @intCast(h_px / Renderer.tile_px),
+        .screen = true,
+        .menu = true,
+    };
+    return .{ .x = x, .y = y, .cell = @bitCast(Cell{ .tx = 0, .ty = 0 }), .size = @bitCast(size) };
+}
+
 pub fn block(x: f32, y: f32, w: u12, h: u12, top: u8) Sprite {
     const b: Renderer.Block = .{ .w = w, .h = h, .top = top };
     return .{ .x = x, .y = y, .cell = @bitCast(b), .size = @bitCast(Size{ .block = true }) };

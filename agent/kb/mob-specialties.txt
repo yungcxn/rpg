@@ -67,7 +67,8 @@ B LOPSIDED. Verb: make it pivot.
 
 COLLIE (herding machine, beacon lamp, whistles the herd one at a time)
 A SHED (pick). Verb: split the herd.
-  rule: the collie must keep every member inside its herd circle. A grazer knocked past the edge
+  rule: the collie must keep every member inside its herd circle (a faint dotted ring, shown only
+  while a stray is out, the user 2026-12-05). A grazer knocked past the edge
   is a stray. The collie breaks off, beacon blinking at the stray, and drives it back. Its back
   is to you and its path is fixed. With two strays it fetches the nearer one; the other goes off
   on its own as a lone grazer.
@@ -91,8 +92,9 @@ B THE EYE. Verb: stare it down, step into it.
 
 KITE AND REEL (the wire is taut only in gusts)
 A WINDING (pick). Verb: wind it down.
-  rule: the reel's drum turns like a crank under hits. A hit from the reel's left winds the wire
-  in, a hit from its right pays it out. Wound in, the kite flies lower, the sweep arc gets
+  rule: the reel's drum turns like a crank under hits. A hit from the crank's side winds the
+  wire in (by the reel's facing; the crank drawn to read at 1x, the user 2026-12-05), a hit
+  from the other side pays it out. Wound in, the kite flies lower, the sweep arc gets
   smaller and the kite comes into reach. Fully wound, it is hauled onto the drum and tangles (open).
   Paid out, the arc and the dive grow.
   screen: the kite's gap over its shadow, the wire's length, the crank arm turning, a ratchet
@@ -114,8 +116,9 @@ C SNAG. The taut line flings whatever it touches (grazers, the collie) toward th
 PIGEONHOLE (mail sorter, catches throws, grabs and throws the player)
 A DECOY PARCEL (pick). Verb: throw it a parcel.
   rule: anything thrown into its open V during the post wind-up (lamp snow) is caught instead of
-  you and filed: 20 ticks with its back turned and its slot grid weak (2x). A knocked grazer
-  flying into the V counts too: too big to file, it jams the tongs, open for 40 ticks.
+  you and filed: 40 ticks (the user 2026-12-05) with its back turned and its slot grid weak
+  (2x). A knocked grazer flying into the V counts too: too big to file, it jams the tongs, open for
+  40 ticks.
   Fatigue: every filing turns its back to you, a free back face.
   nature: a sorter cannot leave a parcel unsorted.
   answers: Well Chain (pulls pots and scrap to you as parcels), any throw, Boulderhead (knock a

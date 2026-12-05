@@ -7,6 +7,7 @@ const tile_px = Renderer.tile_px;
 
 const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
 const material_blob align(@alignOf(u32)) = @embedFile("material").*;
+const menu_blob align(@alignOf(u32)) = @embedFile("menu").*;
 const sheet_w_texels = std.mem.readInt(u32, sheet_blob[0..4], .little);
 
 fn image_of(comptime blob: []align(@alignOf(u32)) const u8) Renderer.Image {
@@ -16,6 +17,7 @@ fn image_of(comptime blob: []align(@alignOf(u32)) const u8) Renderer.Image {
 
 pub const sheet = image_of(&sheet_blob);
 pub const material = image_of(&material_blob);
+pub const menu = image_of(&menu_blob);
 
 const elevation_shift = 7;
 const elevation_bits = 7;

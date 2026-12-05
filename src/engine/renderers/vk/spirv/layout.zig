@@ -11,6 +11,7 @@ pub const binding_lights = 3;
 pub const binding_material = 4;
 pub const binding_gbuf = 5;
 pub const binding_shadow_map = 6;
+pub const binding_menu = 7;
 
 // the sun's shadow map (rg16 unorm, one texel per world art px from `shadow_origin`
 // on): every sprite is drawn as its silhouette projected onto the ground along the sun,
@@ -74,7 +75,9 @@ pub const Size = packed struct(u32) {
     // its feet stand this many px above the quad's bottom (an overlay hanging below its
     // holder's feet): heights and shadows count from there
     feet_up: u4 = 0,
-    _: u9 = 0,
+    // its art is in the menu atlas (own image, no material), not the world sheet
+    menu: bool = false,
+    _: u8 = 0,
 };
 
 // a terrain block's footprint size in art px and its top `top` px above the ground
@@ -238,7 +241,7 @@ pub const Quad = packed struct(u32) {
     flat: bool = false,
     block: bool = false,
     feet_up: u4 = 0,
-    _: u1 = 0,
+    menu: bool = false,
 };
 
 // the widest and tallest sprite in tiles (`Quad` sizes in art px)

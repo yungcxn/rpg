@@ -1,13 +1,18 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
+- running crew jobs, on their end: cyborg-6 (lane cyborg; pages: check one
+  strip each, add an ask line, a 🟠 line in chat). crew check lists them.
 - next, top first:
   1. skill tree: part 1 merged (kb/hands-tree.txt, src/game/tree.zig: 54 nodes, 91 cost,
      96 in the world, dev start inventory); add a vampire wide drain node (the enhanced
      reach); part 2 the menu: round 2 approved (a rendered great tree; its style kept,
-     only enhanced); lane tree job A running (a second atlas for menu art, the tree baked),
-     job B next (the menu, smooth scroll, bloom, a level up sound); the user
-     picks, then the menu in code; then each form's lane wires its levels
+     only enhanced); job A merged (assets/menu.png in a second atlas, binding 7, Quad.menu;
+     tree.spots with twig polylines; tests/live/menu.txt in gate --gpu); job B next, after
+     the user's commit (lane tree, crew tree-3: the menu in code, smooth scroll, bloom, a
+     level up sound, the drain node and its spot, the menu atlas in the capture asset hash);
+     then each form's lane wires its levels; px view paints an opaque off palette grey (its
+     png not usable as an asset; menu.png came from a scratch converter)
   3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
      (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
      user's freesound token for the first search; ~25 files (animals, steps, machinery,
@@ -21,14 +26,16 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      of a slot on one page: done), b) cyborg movement picked (one dash: afterimages,
      skate line, rail ground circle; the punch breaks rocks), c) the
      cyborg charge (5 levels for cannon and punch) and saber (3 levels) page: crew
-     round 4 page in ask.txt (the saber now through the blade pipeline; its colors left
-     green: the user decides); the dash approved; rock tiers at 1, 3, 5, d) vampire
-     red mist,
+     round 6 running (lane cyborg, crew cyborg-6, opus): scratch of rounds 2 to 5 into
+     agent/tools, cannon 5 the comet and orbits merge (no page); a saber page (levels
+     differ beyond color, the thrust an ease out dash); the dash approved; rock tiers at
+     1, 3, 5; rounds 4 and 5 scratch (250 MB) to trash after the merge; the chop's
+     follow-through still lays the blade flat (the scythe), d) vampire red mist,
      red eyes, drain, blood shield, bat swarm
      and e) werewolf 3 scariness levels, howl: round 2 closed (decisions in kb), round
-     5 running (opus: werewolf levels dark fantasy in grey, purple, blue; 4 vampire
-     recolors, eyes red), claw armor
-     degrade in the build, f) a tree branch per form, g)
+     5 page in ask.txt (werewolf ash or dusk, 4 vampire recolors; scratch 334 MB to trash
+     after the pick); the claw smear onto the paw (kb, it sat 16 px ahead: rig marks in the
+     64 px export frame); claw armor degrade in the build, f) a tree branch per form, g)
      lanes: cyborg, vampire, leopard, each with its own morph in and morph out (the
      change itself: particles, light, body, the hud, sound; a forced change back torn,
      kb/morph-detail.txt), shown on a review page first, h) once the feedback is built:
@@ -43,10 +50,14 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      Drift natural, knock collisions, Ballast subtle; Turnabout the banger's, Footing the
      tripod's; grazer Boundary, crab Freewheel, collie Shed, kite Winding, pigeonhole Decoy
      Parcel picked (kb/mob-specialties.txt; planned mobs confirmed at their build); crew
-     specialties-look draws the five (running), then each into its mob's code
+     specialties-look drew the five (the user: nice; scratch 71 MB to trash), then each
+     into its mob's code; the human has no throw or lift frames
+     (the decoy pot floats); review.js labels two scene panes LEFT | RIGHT as a before |
+     after flip (needs a scenes mode); blender pose marks sit in a 16 px padded cell
   8. cards (the user 2026-12-05): 3 worn cards, each a perk; the first is Slow Soul
      (wake); deck and system picked (kb/cards.txt: 21 cards with Haki and Afterclap);
-     next: a binder and card look page
+     crew cards-look page in ask.txt (scratch 105 MB to trash after the pick; menu code
+     needs its 27 materials and max_cell 1024 x 800; pocket numbers are placeholders)
   9. the queue: death screen still air, wolf-change, wolf-art, hands and tree
      (kb/hands-tree.txt)
 - generic features after the queue (kb/design.txt generic features): a string table for

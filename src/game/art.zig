@@ -26,6 +26,7 @@ const ui_file = @import("art/ui.zig");
 
 pub const sheet = sheet_file.sheet;
 pub const material = sheet_file.material;
+pub const menu = sheet_file.menu;
 pub const elevation = sheet_file.elevation;
 pub const ramps = sheet_file.ramps;
 pub const warm = sheet_file.warm;
@@ -44,6 +45,7 @@ pub const feet_up = cell_file.feet_up;
 pub const flat = cell_file.flat;
 pub const hud = cell_file.hud;
 pub const block = cell_file.block;
+pub const menu_atlas = cell_file.menu_atlas;
 
 pub const Dir = strip_file.Dir;
 pub const Strip = strip_file.Strip;

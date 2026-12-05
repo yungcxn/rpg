@@ -1,5 +1,5 @@
-// gpu data of the renderer: sheet colors, sheet material and map images, the scene pass
-// target (gbuf, sized like the window), the sun's shadow map (fixed size), per frame
+// gpu data of the renderer: sheet colors, sheet material, map and menu atlas images, the
+// scene pass target (gbuf, sized like the window), the sun's shadow map (fixed size), per frame
 // sprite and light ubos, and the one descriptor set all passes use.
 const std = @import("std");
 const c = @import("c_vk_glfw");
@@ -49,6 +49,7 @@ const bindings = [_]c.VkDescriptorSetLayoutBinding{
     binding(L.binding_material, sampled, fragment),
     binding(L.binding_gbuf, sampled, fragment),
     binding(L.binding_shadow_map, sampled, fragment),
+    binding(L.binding_menu, sampled, fragment),
 };
 
 pub const Targets = struct {
@@ -59,6 +60,7 @@ pub const Targets = struct {
 sheet: mem.Image,
 material: mem.Image,
 map: mem.Image,
+menu: mem.Image,
 map_size: [2]u32,
 targets: Targets,
 shadow_map: mem.Image,
@@ -77,6 +79,7 @@ pub fn init(
     sheet: Renderer.Image,
     material: Renderer.Image,
     map: Renderer.Image,
+    menu: Renderer.Image,
     extent: c.VkExtent2D,
 ) ZVkError!@This() {
     const device = base.device;
@@ -88,8 +91,10 @@ pub fn init(
     errdefer mat_img.deinit(device);
     const map_img = try static_image(device, phys, c.VK_FORMAT_R32G32_UINT, map);
     errdefer map_img.deinit(device);
-    const imgs = [_]mem.Image{ sheet_img, mat_img, map_img };
-    try upload(device, phys, queue, command, &imgs, &.{ sheet, material, map });
+    const menu_img = try static_image(device, phys, c.VK_FORMAT_R32_UINT, menu);
+    errdefer menu_img.deinit(device);
+    const imgs = [_]mem.Image{ sheet_img, mat_img, map_img, menu_img };
+    try upload(device, phys, queue, command, &imgs, &.{ sheet, material, map, menu });
 
     const targets = try init_targets(device, phys, extent);
     errdefer deinit_targets(device, targets);
@@ -116,7 +121,7 @@ pub fn init(
     errdefer c.vkDestroyDescriptorSetLayout(device, set_layout, null);
 
     const sizes = [_]c.VkDescriptorPoolSize{
-        .{ .type = sampled, .descriptorCount = 5 },
+        .{ .type = sampled, .descriptorCount = 6 },
         .{ .type = dynamic_ubo, .descriptorCount = 2 },
     };
     const pci = c.VkDescriptorPoolCreateInfo{
@@ -142,6 +147,7 @@ pub fn init(
         .sheet = sheet_img,
         .material = mat_img,
         .map = map_img,
+        .menu = menu_img,
         .map_size = .{ map.w, map.h },
         .targets = targets,
         .shadow_map = shadow_map,
@@ -164,6 +170,7 @@ pub fn deinit(self: @This()) void {
     self.sprites.deinit(self.device);
     self.shadow_map.deinit(self.device);
     deinit_targets(self.device, self.targets);
+    self.menu.deinit(self.device);
     self.map.deinit(self.device);
     self.material.deinit(self.device);
     self.sheet.deinit(self.device);
@@ -210,6 +217,7 @@ fn write_set(self: @This()) void {
         .{ L.binding_material, self.material.view },
         .{ L.binding_gbuf, self.targets.gbuf.view },
         .{ L.binding_shadow_map, self.shadow_map.view },
+        .{ L.binding_menu, self.menu.view },
     };
     var image_infos: [images.len]c.VkDescriptorImageInfo = undefined;
     var writes: [images.len + 2]c.VkWriteDescriptorSet = undefined;
