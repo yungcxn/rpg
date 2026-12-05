@@ -139,9 +139,9 @@ const commands = [_]Command{
         .args = "<grid dir> <out dir> [name ...]",
         .help =
         \\build the review strips s_<name>.txt of the forms kits (ram hover rail saber cannon punch
-        \\mist shadow latch heal) and the cyborg levels (cannon_1..5, punch_1..5, saber_<level><take
-        \\a|b>_<chop|thrust>) from the rendered frames r_<name>.txt of the blender kits (frames
-        \\placed on grass with a target dummy and 2d overlays); `px view` makes the png
+        \\mist shadow latch heal) and the cyborg levels (cannon_1..5, punch_1..5,
+        \\saber_<level>_<chop|thrust>) from the rendered frames r_<name>.txt of the blender kits
+        \\(frames placed on grass with a target dummy and 2d overlays); `px view` makes the png
         ,
         .run = page.command,
     },

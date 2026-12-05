@@ -283,3 +283,8 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   but gold should be even more obv. the font should be gold as else its always
   white/silver. and B tan stitched folio is really nice then again b tossed tug. then right
   minis rim."
+2026-12-05 saber round 6: "ribbon and lance. but lance should not be so weird at the edge so
+  much. effects are enough. maybe one pixel distanz arrow like rounding, and for level 3 2
+  pixels. thats perfect. no review fore that needed ship directly"
+2026-12-05 vamp-wolf round 6: "werewrolf with brown, not lesser brown and from the vampire
+  unlit i like the snow blend really. ship them all now"

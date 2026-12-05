@@ -1,9 +1,11 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
-- no crew job running (2026-12-05). Open q for the user: the vampire's night look (unlit,
-  a light floor, its own light, or eyes only) and its switch time (the light's night
-  factor, sunset 20.0, or the ambience dusk); tree menu: a Tree row in the pause menu, an
+- no crew job running (2026-12-05). Next: port the vamp-wolf round 6 picks (werewolf take
+  b, the vampire unlit with the blend; agent/crew/vamp-wolf-6 scratch: kits_wolf6.py,
+  vw6.zig, the f6 t6 m6 p6 ramps) into agent/blender and agent/tools as cyborg-6 did (a
+  lane). Open q: the vampire's switch time (the light's night factor (my pick), sunset
+  20.0, or the ambience dusk); tree menu: a Tree row in the pause menu, an
   open animation; card q: art without player
   sprites (object, old-world pictogram (my pick), scenes), long names (2 lines my pick),
   the back; tool answers 1 to 5 of 2026-12-05 (herd ring, kite crank side, file 40 ticks,
@@ -30,17 +32,17 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      skate line, rail ground circle; the punch breaks rocks), c) the
      cyborg charge (5 levels for cannon and punch) and saber (3 levels) page: crew
      round 6 merged (rounds 2 to 5 in agent/tools/px/page: cannon, punch, fx, saber,
-     slash; cannon 5 the comet and orbits merge, done); the saber page in ask.txt; the
+     slash; cannon 5 the comet and orbits merge, done); the saber done (ribbon, lance); the
      dash approved; rock tiers at 1, 3, 5; cannon.zig 888 lines (split into cannon/);
      rounds 4 and 5 scratch (250 MB) to trash; the chop's follow-through still lays the
      blade flat (the scythe); the stab sits 5 px high; no zero sheets in agent/reference;
      px page with no names builds every strip (pass names per set), d) vampire red mist,
      red eyes, drain, blood shield, bat swarm
      and e) werewolf 3 scariness levels, howl: round 2 closed (decisions in kb), round
-     6 page in ask.txt (werewolf brown a or b, the claw smear on the paw; the vampire's
-     sunset change; scratch 334 MB and 145 MB to trash after the pick); at night the light
-     steps every color 2 down, so violet dusk and the whole world go ink (the user's q:
-     the vampire's night look, every form's night readability); claw armor degrade in the
+     6 picked (kb: werewolf more brown, the vampire unlit with the blend; the port is in
+     flight above; scratch 334 MB and 145 MB to trash after it); at night the light steps
+     every color 2 down, the whole world goes ink (every other form's night readability is
+     open); claw armor degrade in the
      build, f) a tree branch per form, g)
      lanes: cyborg, vampire, leopard, each with its own morph in and morph out (the
      change itself: particles, light, body, the hud, sound; a forced change back torn,

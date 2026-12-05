@@ -1,0 +1,5 @@
+done: the saber picks shipped in agent/tools/px/page/saber.zig: chop ribbon, thrust lance
+  with a rounded tip (slash.Lance.round: 1 px, level 3 2 px; tested), the fan and rings
+  takes and edge_ghost cut, strips now saber_<level>_<move>. Vamp-wolf round 6 picked:
+  werewolf more brown, the vampire unlit with the slow blend; the port into the repo is the
+  next lane. Gate green.

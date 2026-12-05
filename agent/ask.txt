@@ -9,15 +9,3 @@ chat (playbooks/next.txt). The verdict goes to taste.txt, then the line goes.
 - play the skill tree menu: zig build run, pause, T (pad triangle) opens the tree; walk the
   nodes, hold use to buy one (bloom, level up sound), try a locked one (the knock). Does
   the scroll feel smooth, is the buy satisfying?
-- taste the saber, round 6 (opus): ~/Documents/rpg-review/2026-12-05-cyborg-saber-6
-  per level a round 5, then two new takes; 1 chop: b ribbon (a tapering crescent), c fan
-  (afterimage blades); 2 thrust as an ease out dash (level 1 14 px cubic, 2 22 px
-  quartic, 3 32 px expo): b lance, c rings. Answer per step and level (1 b, 2 c, or a
-  mix). Its q: keep the 1 frame dark screen on the level 3 hit; after the dash stay
-  forward or step back?
-- taste the vampire and werewolf, round 6 (opus):
-  ~/Documents/rpg-review/2026-12-05-vamp-wolf-6
-  1 werewolf dusk with brown: a less (a rust band), b more (two bands, rust muzzle and
-  paws), round 5 as reference; the claw smear now on the paw. 2 the vampire: the two
-  looks, in the game's light, the sunset change a slow blend or b a short shiver (tab 3
-  unlit, tab 4 lit as today). Answer per step (1 a, 2 b).
