@@ -1,0 +1,250 @@
+const std = @import("std");
+const Canvas = @import("../Canvas.zig");
+const fx = @import("../fx.zig");
+const cannon = @import("../cannon.zig");
+
+const f = fx.f;
+const noise = fx.noise;
+const ground = fx.ground;
+const prism = cannon.prism;
+
+pub fn charge(cv: Canvas, t: usize, c: usize, stage: usize, x: f64, y: f64, bx: f64, gy: f64) void {
+    const cs = f(c - cannon.reach[stage]);
+    switch (stage) {
+        0 => {
+            if (c >= 3) {
+                if (t % 2 == 0) cv.put(x, y, 'W');
+                fx.converge(cv, t, 3, 6, 9, x, y, 0, "y", 1);
+            }
+        },
+        1 => {
+            fx.converge(cv, t, 8, 7, 18, x, y, 3, "yWy", 2);
+            cv.disc(x, y, 1.3, 'y', 1.0);
+            cv.put(x, y, 'W');
+        },
+        2 => {
+            fx.converge(cv, t, 5, 8, 22, x, y, 1, "os", 3);
+            fx.converge(cv, t + 3, 5, 8, 18, x, y, 0, "sW", 4);
+            for (0..9) |e| {
+                const climb = @mod(f(t) * (1.2 + noise(e, 21)) + noise(e, 22) * 26, 26);
+                const ex = bx - 9 + noise(e, 23) * 18 + @sin(f(t) * 0.5 + f(e)) * 1.2;
+                cv.put(ex, gy - 2 - climb, if (climb < 8) 's' else if (climb < 17) 'o' else 'r');
+            }
+            const pulse = f(t % 6) / 6.0;
+            fx.loop(cv, bx, gy, 8 + pulse * 4, 2.2 + pulse, 'o', 0, 0);
+            if (t % 3 == 0) fx.ray(
+                cv,
+                x,
+                y,
+                -std.math.pi / 2.0 + (noise(t, 31) - 0.5) * 2,
+                6,
+                "so",
+            );
+            const grow = @min(1.4, cs * 0.06);
+            const r: f64 = (if (t % 4 < 2) @as(f64, 3.4) else 2.8) + grow;
+            fx.ragged(cv, x, y, r + 1.2, 0.8, 'r', t, 1.0);
+            fx.orb(cv, x, y, r, "osW", 0.6);
+        },
+        3 => {
+            wind(cv, t, x, y, 6 + @as(usize, @intFromFloat(@min(8.0, cs * 0.25))), 40, "eip", 11);
+            for (0..5) |p| {
+                const lift = @mod(f(t) * 0.7 + noise(p, 13) * 8, 8);
+                cv.put(bx - 12 + noise(p, 14) * 26, gy - lift, if (p % 2 == 0) 'u' else 'w');
+            }
+            for (0..2) |o| {
+                for (0..4) |j| {
+                    const a = f(t) * 0.75 - f(j) * 0.32 + f(o) * std.math.pi;
+                    const ox = x - 2 + @cos(a) * 10;
+                    const oy = y + @sin(a) * 4.5;
+                    if (j == 0) {
+                        fx.orb(cv, ox, oy, 1.8, "ieW", 0);
+                    } else cv.put(ox, oy, if (j == 1) 'e' else if (j == 2) 'i' else 'p');
+                }
+            }
+            fx.converge(cv, t, 6, 9, 27, x, y, 1, "ie", 5);
+            fx.converge(cv, t + 4, 6, 9, 22, x, y, 0, "eW", 6);
+            if (t % 2 == 0) bolt(
+                cv,
+                x,
+                y,
+                x + (noise(t, 1) - 0.5) * 30,
+                y + 4 + noise(t, 2) * 10,
+                t,
+                "eW",
+            );
+            if (t % 4 == 1) bolt(cv, x, y, bx + (noise(t, 8) - 0.5) * 24, gy, t + 5, "iW");
+            const pulse = f(t % 6) / 6.0;
+            fx.loop(cv, bx, gy, 10 + pulse * 5, 2.8 + pulse, 'i', 0, 0);
+            fx.loop(cv, bx, gy, 7 + pulse * 3, 2 + pulse * 0.6, 'p', 6, f(t) * 0.2);
+            const grow = @min(3.0, cs * 0.1);
+            const r = (if (t % 4 < 2) @as(f64, 4.6) else 4.0) + grow;
+            fx.ragged(cv, x, y, r + 1.4, 1.0, 'p', t, 1.0);
+            fx.orb(cv, x, y, r, "pieW", 0.6);
+        },
+        else => {
+            fx.loop(cv, bx, gy - 12, 22, 17, 'y', 9, f(t) * 0.12);
+            fx.loop(cv, bx, gy - 12, 26, 20, 'n', 13, -f(t) * 0.08);
+            for (0..14) |s| {
+                const sx = bx - 18 + f(s) * 2.8 + (noise(s, 9) - 0.5) * 2;
+                const len = 3 + noise(s, 2) * 6;
+                const climb = @mod(f(t) * (2.4 + noise(s, 4)) + noise(s, 7) * 40, 40);
+                const sy = gy - climb;
+                const g = prism[(s + t / 2) % prism.len];
+                var d: f64 = 0;
+                while (d < len) : (d += 1) cv.put(sx, sy - d, if (d == 0) 'W' else g);
+            }
+            wind(cv, t, x, y, 12, 56, "Wyb", 17);
+            for (0..8) |r| {
+                const a = f(r) * std.math.tau / 8 + f(t) * 0.18;
+                const len: f64 = if (r % 2 == 0) @as(f64, 11) else 6;
+                fx.ray(
+                    cv,
+                    x + @cos(a) * 4,
+                    y + @sin(a) * 4,
+                    a,
+                    len,
+                    if (r % 2 == 0) "Wyb" else "e.",
+                );
+            }
+            fx.converge(cv, t, 12, 8, 34, x, y, 2, "yesl", 7);
+            if (t % 2 == 0) {
+                const side: f64 = if (t % 4 == 0) -1 else 1;
+                bolt(cv, bx + side * (10 + noise(t, 5) * 8), gy, x, y, t, "yW");
+            }
+            const pulse = f(t % 4) / 4.0;
+            fx.loop(cv, bx, gy, 13 + pulse * 6, 3.4 + pulse, 'W', 0, 0);
+            fx.loop(cv, bx, gy, 9 + pulse * 3, 2.4, prism[t % prism.len], 5, f(t) * 0.3);
+            const grow = @min(4.0, cs * 0.16);
+            const r = (if (t % 2 == 0) @as(f64, 6.2) else 5.4) + grow;
+            fx.ragged(cv, x, y, r + 1.6, 1.0, 'n', t, 1.0);
+            fx.orb(cv, x, y, r, "byWW", 0.8);
+            cv.put(x + 2, y - 1, 'W');
+        },
+    }
+    for (cannon.reach[1..], 1..) |r, s| {
+        if (s > stage or c < r or c - r > 6) continue;
+        const k = f(c - r);
+        const ramp = cannon.ramps[s];
+        const big = 2.5 + f(s) * (if (s >= 2) @as(f64, 2.4) else 1.6);
+        fx.loop(
+            cv,
+            x,
+            y,
+            3 + k * big,
+            2 + k * big * 0.75,
+            if (k < 1) 'W' else ramp[2],
+            if (k >= 3) 5 else 0,
+            0,
+        );
+        if (k < 3) fx.loop(cv, x, y, 2 + k * big * 0.7, 1.5 + k * big * 0.5, ramp[3], 0, 0);
+        if (k < 2) {
+            const w = 5 + f(s) * 4 - k * 3;
+            fx.star(cv, x, y, w, w * 0.7, &[_]u8{ 'W', 'W', ramp[2] });
+        }
+        if (s >= 3 and k >= 1) {
+            fx.loop(
+                cv,
+                bx,
+                gy,
+                6 + k * f(s) * 3,
+                2 + k * f(s) * 0.7,
+                if (k < 3) 'W' else ramp[2],
+                if (k > 3) 7 else 0,
+                0,
+            );
+        }
+    }
+}
+
+fn wind(
+    cv: Canvas,
+    t: usize,
+    x: f64,
+    y: f64,
+    n: usize,
+    r0: f64,
+    glyphs: []const u8,
+    seed: usize,
+) void {
+    for (0..n) |p| {
+        const life: usize = 7;
+        const shifted = t + p * life / n;
+        const age = shifted % life;
+        const round = shifted / life;
+        const a = noise(p + seed * 31, round) * std.math.tau;
+        const r = r0 * (1 - f(age) / f(life)) + 3;
+        const len = 3 + r * 0.12;
+        const ax = x + @cos(a) * r;
+        const ay = y + @sin(a) * r * 0.75;
+        const bx = x + @cos(a) * (r + len);
+        const by = y + @sin(a) * (r + len) * 0.75;
+        cv.line(ax, ay, bx, by, glyphs[(p + round) % glyphs.len .. (p + round) % glyphs.len + 1]);
+    }
+}
+
+fn bolt(cv: Canvas, ax: f64, ay: f64, bx: f64, by: f64, t: usize, glyphs: []const u8) void {
+    const n: usize = 5;
+    var px = ax;
+    var py = ay;
+    for (1..n + 1) |i| {
+        const u = f(i) / f(n);
+        const jitter = if (i == n) 0 else (noise(i, t) - 0.5) * 6;
+        const qx = ax + (bx - ax) * u + jitter;
+        const qy = ay + (by - ay) * u + (noise(t, i) - 0.5) * 3;
+        cv.line(px, py, qx, qy, glyphs[i % glyphs.len .. i % glyphs.len + 1]);
+        px = qx;
+        py = qy;
+    }
+}
+
+pub fn gloom(cv: Canvas, cx: f64, cy: f64, r: f64, amount: f64) void {
+    for (0..cv.h) |yi| for (0..cv.w) |xi| {
+        const x = f(xi);
+        const y = f(yi);
+        const d = std.math.hypot(x - cx, (y - cy) * 2.6) / r;
+        if (d > 1) continue;
+        const g = cv.cells[yi * cv.w + xi];
+        if (g != 'g' and g != 'l') continue;
+        if (d > 0.7 and !Canvas.keep_at(x, y, amount * (1 - d) / 0.3)) continue;
+        cv.cells[yi * cv.w + xi] = if (g == 'g') 'n' else 'b';
+    };
+}
+
+pub fn pool(cv: Canvas, c: usize, stage: usize, cx: f64) void {
+    if (stage == 4) {
+        gloom(cv, cx + 2, ground - 1, @min(44.0, 18 + f(c - cannon.reach[4]) * 1.8), 1.0);
+    } else if (stage == 3 and c > 70) gloom(cv, cx + 2, ground - 1, @min(20.0, f(c - 70)), 1.0);
+}
+
+pub fn flash_of(stage: usize, t: usize, c: usize, x: f64, y: f64) ?fx.Tint {
+    if (stage > 0 and c - cannon.reach[stage] < 2) return .{ .solid = 'W', .x = x, .y = y };
+    return switch (stage) {
+        0 => null,
+        1 => if (t % 4 < 2) .{
+            .ramp = "nbyW",
+            .shift = 1,
+            .x = x,
+            .y = y,
+            .radius = 4.5,
+        } else null,
+        2 => if (t % 2 == 0) .{ .ramp = "rosW", .x = x, .y = y, .radius = 99 } else .{
+            .ramp = "rosW",
+            .shift = 1,
+            .x = x,
+            .y = y,
+            .radius = 5,
+        },
+        3 => if (t % 2 == 0) .{
+            .ramp = "pieW",
+            .shift = 1,
+            .x = x,
+            .y = y,
+            .radius = 99,
+        } else .{ .ramp = "pieW", .shift = 2, .x = x, .y = y, .radius = 7 },
+        else => switch (t % 3) {
+            0 => .{ .solid = 'W', .x = x, .y = y },
+            1 => .{ .ramp = "nbyW", .shift = 1, .x = x, .y = y, .radius = 99 },
+            else => .{ .ramp = "nbyW", .shift = 2, .x = x, .y = y, .radius = 9 },
+        },
+    };
+}

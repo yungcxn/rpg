@@ -51,7 +51,7 @@ pub const view_h = 180;
 pub const bolt_lift = 10;
 pub const bolt_frame_ticks = 4;
 const bubble_dy = 4;
-pub const max_ui = 768;
+pub const max_ui = 832;
 
 pub const Stress = struct {
     sprites: u32 = 0,

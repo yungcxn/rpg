@@ -115,7 +115,6 @@ const strips = [_]Strip{
     .{ .name = "saber", .frames = 10, .make = cyborg.saber },
     .{ .name = "cannon", .frames = 10, .make = cyborg.cannon },
     .{ .name = "punch", .frames = 10, .make = cyborg.punch },
-    .{ .name = "mist", .frames = 8, .make = vampire.mist_step },
     .{ .name = "shadow", .frames = 8, .make = vampire.shadow_step },
     .{ .name = "latch", .frames = 10, .make = vampire.latch },
     .{ .name = "heal", .frames = 10, .make = vampire.heal },

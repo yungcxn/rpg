@@ -1,8 +1,9 @@
 lanes: disjoint feature requests at once (the user 2026-12-02: "spawn subsessions to do
 disjunct feature requests at the same time"). One lane = one crew writing job in its own
-git worktree (~/Documents/rpg-lanes/<lane>, git worktree add from HEAD), its job dir
-agent/crew/<lane>/ in that worktree, started from the worktree (playbooks/next.txt crew);
-the main session checks it, reviews it and merges.
+git worktree (~/Documents/rpg-lanes/<lane>, git worktree add from HEAD); its job dir is
+always in the main checkout (/home/can/Documents/rpg/agent/crew/<lane>/, the board lists only
+those), crew started from the worktree with that absolute dir (playbooks/next.txt crew);
+the code work happens in the worktree; the main session checks it, reviews it and merges.
 
 1. start: only from a committed HEAD (the user's xgit), so HEAD is the exact merge base;
    uncommitted text in main merges three way. As many lanes as pay off and the heavy lock

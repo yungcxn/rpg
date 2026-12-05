@@ -112,7 +112,10 @@ fn entry(comptime action: Action) Entry {
 
 pub const menu_groups = [_]Group{
     .{ .title = "Move", .entries = entries(&.{ .up, .run, .roll, .interact, .item, .bag }) },
-    .{ .title = "Fight", .entries = entries(&.{ .attack, .heavy, .parry, .spell, .swap, .morph }) },
+    .{
+        .title = "Fight",
+        .entries = entries(&.{ .attack, .heavy, .parry, .spell, .swap, .morph, .tree }),
+    },
 };
 pub const debug_key: Key = .f3;
 pub const menu_footer = [_]Entry{
@@ -139,7 +142,6 @@ test "the menu lists every action with its bound keys" {
     try t.expectEqualStrings("Arrows", menu_groups[0].entries[0].keys[1]);
     for (std.enums.values(Action)) |action| {
         if (std.mem.indexOfScalar(Action, &moves, action) != null) continue;
-        if (action == .tree) continue;
         var found = false;
         for (menu_groups) |group| for (group.entries) |entry_item| {
             found = found or std.mem.eql(u8, entry_item.label, labels.get(action));
