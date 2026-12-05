@@ -1,3 +1,0 @@
-done: Game.add_heart_piece and add_stamina_piece: when the piece completes a heart or vessel,
-health or stamina fill to the new max; a lone piece and a capped max do not (the user: yes).
-Test in Game/test_world.zig. Pieces have no world pickup yet (tests and the dev start only).

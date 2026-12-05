@@ -1,5 +1,0 @@
-mix 1: Mixer.ambience_lu 5 (beds, crickets, rustle, calls), runner.Split and parts.txt in
-  zig build listen, kb/audio.txt mix section, page 2026-12-04-mix; goldens: 9 sound lines moved
-  (not blessed), gate red on those only
-noticed: tripod_wake peaks 0.0 dbfs and grazer_fight -1.2 (foreground, old); banger_blast_today
-  has 10 clicks

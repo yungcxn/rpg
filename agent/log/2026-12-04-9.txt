@@ -1,6 +1,0 @@
-done: 7 crew jobs in parallel (sonnet, ~3.5 usd): kb/style-audit.txt, kb/combat-plan.txt,
-  kb/forms-plan.txt (q's in ask.txt); enemy direction a recipes built in a scratch tree
-  outside git, matched to today's loudness by a probe, rendered beside today (grazer fight,
-  tripod hunt, tripod wake), page 2026-12-04-enemy-sound-a (47327). Roar round 4 (log 8
-  after). vampire.py default h.
-why: a scratch copy outside git keeps both lanes clean while the user judges a direction.

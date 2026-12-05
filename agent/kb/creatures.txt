@@ -128,13 +128,13 @@ then jab (reach 32, 18 / 12 / 6 / 24, claw 14), guard 40 ticks holding 4, then t
 death 30. New shared states gap, again, guard, flipped; Hit gains clink (a light in front
 of a tucked crab: 0 damage, the rock's clink sound, a spark). Placed (world.zig): one under
 the car at the west wrecks (24,28), two in the grass east of the pond (56,13 and 56,17;
-the pond has no sand bank: q in ask.txt). Explorer (tests/explore.zig): crab 2759 states
+the pond has no sand bank: a waits entry). Explorer (tests/explore.zig): crab 2759 states
 64 ms with rest and hp pinned, every check fired on its plant (playbooks/verify.txt).
 Kept from the draft: all numbers above. Seen while building: the clamp's gap outlasts a
 roll only when the roll ends in reach (a roll carries ~67 px: rolling through or away
 beats it, a roll in place does not); a crab still chipped from an earlier hit (its bar
 refills after 90 quiet ticks) tucks on the first hit of the next punish: that opening is
-one hit, not a chain (the explorer counts the guard as the opening's end; q in ask.txt).
+one hit, not a chain (the explorer counts the guard as the opening's end; a waits entry).
 
 collie and banger art notes (lane creatures-a 2026-12-03, page rpg-review/2026-12-03-
 creatures-a; specs kb/enemy-concepts.txt 3.4, 3.5):

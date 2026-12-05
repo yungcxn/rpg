@@ -1,8 +1,0 @@
-done:
-- [x] present mode fifo (vsync) instead of mailbox: rendering capped to the display refresh,
-  7% cpu while running; the fixed 60 tick sim is unaffected
-- [x] zls: no 0.17.1 release exists upstream (newest tag 0.17.0), 0.17.0 matches zig 0.17.x
-- skill: save point suggestion is one ! line (commit and push together)
-open:
-- [ ] high res shading effects (light, shadows): the fragment shader runs at native
-  resolution; which effects is the user's call

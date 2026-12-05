@@ -1,8 +1,0 @@
-done: cards (crew cards, opus 1.01 usd; kb/cards.txt): swaps at the well, one gold, 21
-  cards incl. the user's Haki and Afterclap, Running on Fumes a quarter heart (hearts are
-  numbers shown rounded down), Short Fuse 1.5x and 0.75 heart. Lane limiter (0.41 usd)
-  merged: Limiter.zig on the master bus, -1 dbfs, quiet clips bit identical (sha256), only
-  tripod_wake moved. Pages: tree menu round 2 (opus 9.01 usd: a rendered great tree),
-  cyborg round 4 (opus 5.30 usd: the saber via the blade pipeline; it recolored the saber
-  against the decided green, flagged), vamp-wolf round 4 (0.84 usd), the limiter.
-  Mob specialties concept (opus 1.15 usd) done, its q and a next.

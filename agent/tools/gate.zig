@@ -15,6 +15,7 @@ const always = [_][]const u8{
     "zig build install test",
     "zig fmt --check --exclude agent/crew src tools build.zig agent tests",
     "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
+    "zig run agent/tools/work.zig -- lint",
     "zig build px -- structure assets/menu.png 0 0 960 720 13 15",
     "zig build px -- structure assets/menu.png 0 0 960 470 13 15 wood 2 5 leaf 6 8 9 edge 1 3",
 };
@@ -28,7 +29,7 @@ const gpu_live = [_][]const u8{
 };
 
 const status_files = [_][]const u8{
-    "agent/debt.txt", "agent/log.txt", "agent/open.txt", "agent/ask.txt", "agent/taste.txt",
+    "agent/debt.json", "agent/done.jsonl", "agent/open.json", "agent/taste.txt",
 };
 
 const Step = struct {
@@ -193,7 +194,6 @@ pub fn fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !u64 {
 }
 
 fn is_status(p: []const u8) bool {
-    if (std.mem.startsWith(u8, p, "agent/log/")) return true;
     for (status_files) |f| if (std.mem.eql(u8, p, f)) return true;
     return false;
 }
@@ -211,7 +211,7 @@ pub fn counts(p: []const u8) bool {
 test "only code counts for the gate" {
     try std.testing.expect(counts("src/game/Game.zig"));
     try std.testing.expect(counts("agent/tools/gate.zig"));
-    try std.testing.expect(!counts("agent/open.txt"));
+    try std.testing.expect(!counts("agent/open.json"));
     try std.testing.expect(!counts("agent/kb/design.txt"));
     try std.testing.expect(!counts("agent/blender/kits_wolf.py"));
     try std.testing.expect(!counts("agent/review/review.js"));
@@ -233,8 +233,8 @@ test "every fail line is printed, not only the tail's" {
 }
 
 test "status files do not count as code" {
-    try std.testing.expect(is_status("agent/log/2026-12-02-1.txt"));
-    try std.testing.expect(is_status("agent/open.txt"));
+    try std.testing.expect(is_status("agent/done.jsonl"));
+    try std.testing.expect(is_status("agent/open.json"));
     try std.testing.expect(!is_status("agent/tools/gate.zig"));
 }
 

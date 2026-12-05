@@ -1,2 +1,0 @@
-done:
-- noted as debt: slow zig build install test: 20.4s, budget 20s (2026-12-03)

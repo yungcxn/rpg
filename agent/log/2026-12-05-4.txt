@@ -1,5 +1,0 @@
-done: lane tree job B merged: the tree menu (pause, T or triangle), cursor walk, eased
-  scroll, hold to buy with the bloom, level_up and tree_knock sounds, the vampire wide
-  drain node (55 nodes, 93 cost), the menu atlas in the capture hash (captures rewritten),
-  gate --gpu green. Crew tree-3 sonnet 4.18 usd.
-why: the lane cannot rewrite tests/golden/frames, so its replay stayed red until the merge.

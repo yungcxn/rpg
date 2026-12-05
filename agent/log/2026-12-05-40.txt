@@ -1,5 +1,0 @@
-done: lane tree-seam merged (crew tree-seam-1, sonnet, $0.36, 12 min): tree_menu.py trunk tube
-taper (24, 16) ends inside the leader; menu.png 371 px changed in x 458-524, y 296-326, 0
-outside. Looked at 6x before merge (art.txt 0): shelf gone, a slight bend and a short right
-shoulder left. Captures rewritten, gate --gpu green.
-why: first run of the art method (one defect, one small job, the named spot checked at 6x).

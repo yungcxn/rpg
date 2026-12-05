@@ -1,2 +1,0 @@
-done:
-- noted as debt: slow zig run agent/tools/gate.zig: 78.1s, budget 60s (2026-12-02)

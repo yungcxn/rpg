@@ -95,7 +95,7 @@ organisation
 - tiers: test (units, scenarios, fuzz corpus, sound features, lint: seconds),
   test-golden (lavapipe images + hashes: < 1 min), live (real gpu, smoke only),
   fuzz / syncval opt-in and bounded.
-- flakes: a quarantine list that reports without gating, an owner line in open.txt; dump
+- flakes: a quarantine list that reports without gating, an owner line in open.json; dump
   seed, commit, scenario and frame / buffer on failure.
 
 built (2026-12-01, "proceed": the agent's recommendation 3, 2, then 1):

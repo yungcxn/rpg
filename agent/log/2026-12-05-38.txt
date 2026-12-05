@@ -1,3 +1,0 @@
-done: fit.zig Space.limit clamps at 0, so a box narrower than its margins wraps into
-WordTooWide (wrap's error names the box) instead of a bare @intCast comptime panic. Test in
-the wrap test.

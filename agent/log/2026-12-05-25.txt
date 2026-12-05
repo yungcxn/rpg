@@ -1,2 +1,0 @@
-done:
-- noted as debt: slow zig run agent/tools/ctl.zig -- --launch: 244.0s, budget 90s (2026-12-05)

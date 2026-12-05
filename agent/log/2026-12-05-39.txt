@@ -1,7 +1,0 @@
-done: lane tree-grow merged (crew tree-grow-1, opus, $12.56): agent/tools/raster/botany.zig
-(hole, pole, tip) in px raster renders with bark and px structure's botany mode (gate line on
-menu.png rows 0 to 470); tree_menu.py grows the crown from ~55 clump sites joined to the
-nearest wood (no crossings, forks 20 to 55 deg, thickness by tips carried), the three loops
-opened, blunt ends tapered; spots identical. Today's tree failed the checks (7 holes, 10
-poles, 2 tips), the grown one passes. Captures rewritten, gate --gpu green. Page tree-grow in
-ask.txt. Lane log: agent/log/lane-tree-grow.txt.

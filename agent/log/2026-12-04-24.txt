@@ -1,9 +1,0 @@
-done: tools lane (jobs 1-2, 2.6 usd): cli.zig, image_file.zig, palette_rgba.zig, Grid.zig,
-  px split into agent/tools/px/ (14 files), snake_case fixed, gate skips px/ standalone.
-  player lane (jobs 1-2, 1.9 usd): renames and constants, Pose.block gone, Player events
-  and hop groups, sounds split into src/game/sounds/ (13 families, comptime lookup), the
-  sfx.pcm bytes unchanged throughout. Merged by lane.zig; conflicts resolved by hand:
-  tests/grades.zig (both lanes), sounds.zig (the lane's side, main's paw and roar fixes
-  re-applied in sounds/wolf.zig). Gate green; worktrees archived and removed. Weapons:
-  Hedgecutter, Bridgebreaker, Wren (kb/design.txt). Stale debt lines dropped.
-why: merged at a clean point so main's sound fixes and the split meet once, early.

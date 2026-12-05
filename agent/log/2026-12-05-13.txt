@@ -1,9 +1,0 @@
-done: lane tree-open merged (sonnet 0.52 usd): view rises from the roots, tag and board slide
-  in, tree_rise + tree_breath; module headers it cut restored (_shared/lane.txt keeps them now).
-done: tree texts (the user: misaligned, out of box): tag text centered by bold_px (gild draws
-  bold) and 2 px lower; the tag built from its atlas tiles, widened at comptime to the widest
-  branch line (Werewolf 6 of 6: 79 px vs 66); board name and about placed from the measured
-  planks (x 22 to 232, y 10 and 26), max_about_px 210 (one placeholder about shortened);
-  tests pin both; new golden tree_menu (golden.txt). Gate green with --gpu.
-why: line_px measured plain widths for bold glyphs; board_dx 12 sat on the border and nails;
-  no tree golden existed, so no check ever looked at the plates.

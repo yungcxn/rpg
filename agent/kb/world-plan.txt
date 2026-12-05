@@ -468,7 +468,7 @@ ground style; all judged beside their art before the user sees them)
   shadow reach and the tallest prop) replaces today's loop over every prop; max_props and
   max_sprites (4096 a frame) checked against the new density.
 - build cost: world.zig builds at comptime (eval quota 100 M); a big scatter may cost
-  compile seconds (sounds already cost 36 s): a build step tool that writes the map data
+  compile seconds: a build step tool that writes the map data
   (as tools/sheet.zig bakes the sheet) is the fallback.
 - collision per footprint (sub tile boxes for posts and stones later; tiles now).
 - raster outputs elevation and normals for 3d world cells (houses, slabs, wrecks).

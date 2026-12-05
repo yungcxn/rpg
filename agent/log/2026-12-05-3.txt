@@ -1,9 +1,0 @@
-done: lane tree job A merged (menu atlas, gate --gpu green, the user's commit 258973f);
-  verdicts: cyborg round 5 (cannon 5 a comet and orbits merge, no page; sabers must differ
-  beyond color; thrust an ease out dash), werewolf dusk with more brown and shading,
-  vampire cold noble and violet dusk switched by the world, cards look picks (tin, gold
-  name font, tan folio, tossed slot-in, minis; no player sprites in card art).
-  Started: cyborg-6 (lane cyborg, opus), tree-3 (lane tree, sonnet, the menu in code),
-  vamp-wolf-6 (opus page).
-why: six question tool answers came back as my recommended picks; the user had not given
-  the vampire one (memory question-tool-unanswered); answers 1 to 5 stand unconfirmed.

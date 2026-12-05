@@ -1,8 +1,0 @@
-lane tree-weld merged (opus): raster structure checks (islands by 3d contact, seams; fail the
-render), px structure on menu.png in the gate, weld groups, the tree welded (collars,
-leaves on twigs, canopies on limbs); materials merged by hand (main's bud materials kept,
-the tree's appended, sepal and budscale once); tree_menu golden reblessed after a look.
-lane heavy-slots: agent/tools/heavy.zig, 4 cpu slots and 1 gpu slot, ctl, judge, debt follow.
-lane lane-tool: a merge rerun with markers left is refused, a property test of 200 cases.
-gate --gpu green.
-why: the user's backlash on the tree's seams and floating parts; the user's machine okay.

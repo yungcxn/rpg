@@ -1,0 +1,60 @@
+{
+  "budgets": [
+    {
+      "prefix": "zig build install test",
+      "secs": 20
+    },
+    {
+      "prefix": "zig build test",
+      "secs": 20
+    },
+    {
+      "prefix": "zig build check",
+      "secs": 20
+    },
+    {
+      "prefix": "zig build",
+      "secs": 20
+    },
+    {
+      "prefix": "zig fmt",
+      "secs": 10
+    },
+    {
+      "prefix": "zig test",
+      "secs": 10
+    },
+    {
+      "prefix": "zig run -O ReleaseFast agent/tools/linecap.zig",
+      "secs": 10
+    },
+    {
+      "prefix": "zig run agent/tools/ctl.zig -- --launch --headless",
+      "secs": 60
+    },
+    {
+      "prefix": "zig run agent/tools/ctl.zig -- --launch",
+      "secs": 90
+    },
+    {
+      "prefix": "zig run agent/tools/gate.zig -- --gpu",
+      "secs": 180
+    },
+    {
+      "prefix": "zig run agent/tools/gate.zig",
+      "secs": 60
+    },
+    {
+      "prefix": "blender",
+      "secs": 30
+    },
+    {
+      "prefix": "zig run agent/tools/crew.zig",
+      "secs": 900
+    },
+    {
+      "prefix": "*",
+      "secs": 30
+    }
+  ]
+}

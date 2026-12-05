@@ -1,7 +1,0 @@
-Lights Out night is lighting.is_night (sun fully down); Field Mouse tall_plants
-  fed by Game.wade (shared with scene/player.zig); tests in lighting.zig, Game/test_world.zig
-live/cards.txt walks all six pages and the slot pick; golden.txt gets
-  binder_page_1..6 and binder_pick_slot (new images only); taps need step 2 between them
-play-test.txt documents the step rule (taps with no step union into one tick)
-  cards.txt and golden.txt use step 2
-why: one source for night and for tall plants (the lighting, Game.wade).

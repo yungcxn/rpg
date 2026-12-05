@@ -1,3 +1,0 @@
-done: the Stop hook sends the agent back while a review page on disk has no ask.txt line (a
-running job's own page excepted); planted once, it blocked.
-why: the user: pages were sometimes forgotten on the board.

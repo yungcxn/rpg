@@ -1,7 +1,0 @@
-tree open: eased 24 tick rise from the roots (Menu.rise_t, start y 612), then 8 tick slide of
-tag and board; any dir or confirm during the rise skips to the settled frame (like the bag
-and menu windows, which never block input); sounds tree_rise (triangle 130 to 260 and pulse
-523 at 25%) and tree_breath (noise swell), both inserted on open; tests menu.zig, test_world
-and live menu.txt mid rise probe; comments cut in touched files; gate green with --gpu
-noticed: segments of one sound run in sequence only, so the breath under the triangle is a
-second Sfx played with it

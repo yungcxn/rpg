@@ -1,0 +1,92 @@
+{
+  "entries": [
+    {
+      "at": "2026-12-02 00:00",
+      "what": "golden.txt failed 4 frames once while it ran beside the build (2026-12-02); the gate runs it after the build and scripts start paused at tick 0 now. Watch for a real flake.",
+      "note": ""
+    },
+    {
+      "at": "2026-12-02 00:00",
+      "what": ".zig-cache grows without pruning: 22 GB cleared 2026-12-02 (disk at 88%); a cold gate then took 73 s for the build step. Clear it when the disk runs short.",
+      "note": ""
+    },
+    {
+      "at": "2026-12-05 00:00",
+      "what": "shortcut: the charge, the parry and casts hold their arc's wind up (Player.swing_phase), a parried robot its stagger frame; the swing arc's greatsword and saber overlays are px blade output with no hand pass",
+      "note": ""
+    },
+    {
+      "at": "2026-12-02 00:00",
+      "what": "crew jobs cost ~0.02 usd minimum (startup context, 2026-12-02); --bare would cut it but skips CLAUDE.md and may skip the KALO rules: not used",
+      "note": ""
+    },
+    {
+      "at": "2026-12-02 00:00",
+      "what": "flake: tests/live/light_fx.txt failed twice on 2026-12-02 (a step's probe diff=0.00 where > 5 or > 0.1 was expected), both beside a parallel agent build; reruns green. Watch: a frame not yet presented when probed under load?",
+      "note": ""
+    },
+    {
+      "at": "2026-12-02 00:00",
+      "what": "shortcut: two px raster options for poses past the cell (2026-12-02 merge): wide <tiles> pads the export (player), cell <w> <h> crops a bigger export (wolf, robot); one would do",
+      "note": ""
+    },
+    {
+      "at": "2026-12-02 00:00",
+      "what": "lane.zig: a capture the lane deleted (tests/golden/frames) stays in main: the merge skips frames/ both ways (field_noon_8.bin, 2026-12-02; field_noon_16.bin, 2026-12-02-41); delete such captures with the image",
+      "note": ""
+    },
+    {
+      "at": "2026-12-03 00:00",
+      "what": "shortcut: every sealed crew job dir leaves an empty memory dir in the claude config (~/.claude-kalo/projects/-home-can-Documents-rpg-crew-<run>-<job>, 8 KB, 2026-12-03); clear them now and then, or one cwd per run once claude can read a job's files elsewhere",
+      "note": ""
+    },
+    {
+      "at": "2026-12-05 00:00",
+      "what": "likely (lane voice, not proven): the ambience one-shots' jitter is seeded by the sfx enum index (ambience.zig add_pitched): any sound added or removed moves the scenario goldens' sound lines; seed by a stable id per sound",
+      "note": ""
+    },
+    {
+      "at": "2026-12-05 00:00",
+      "what": "the ui uses 751 of max_ui 768 sprites with every window open (lane font2, keys mode): 17 left; raise max_ui or count before the next window grows",
+      "note": ""
+    },
+    {
+      "at": "2026-12-05 00:00",
+      "secs": 102.1,
+      "budget": 20,
+      "cmd": "zig build install test",
+      "note": ""
+    },
+    {
+      "at": "2026-12-04 00:00",
+      "secs": 20.1,
+      "budget": 10,
+      "cmd": "zig run -O ReleaseFast agent/tools/linecap.zig",
+      "note": ""
+    },
+    {
+      "at": "2026-12-04 00:00",
+      "what": "shortcut: tree.dev_start (src/game/tree.zig) puts 96 enhancers, 20 heart pieces, 16 stamina pieces and every tool in the normal start; out before release (the user, 2026-12-04)",
+      "note": ""
+    },
+    {
+      "at": "2026-12-05 00:00",
+      "what": "shortcut: assets/menu.png has no builder in the repo (tree-2 and tree-3 used a scratch converter, sources kept in agent/crew/tree-3/atlas-builder); port it into px before the next menu art change",
+      "note": ""
+    },
+    {
+      "at": "2026-12-05 00:00",
+      "secs": 93.7,
+      "budget": 90,
+      "cmd": "zig run agent/tools/ctl.zig -- --launch",
+      "note": ""
+    },
+    {
+      "at": "2026-12-05 00:00",
+      "secs": 121.2,
+      "budget": 60,
+      "cmd": "zig run agent/tools/ctl.zig -- --launch --headless",
+      "note": ""
+    }
+  ]
+}

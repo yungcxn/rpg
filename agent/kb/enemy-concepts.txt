@@ -1142,7 +1142,7 @@ lane plan (two lanes from one base; logic first, art waits on the user's look pi
   tests/scenarios/stalker.txt, tests/golden/stalker.txt.
 - stalker-art owns: agent/blender/tripod.py, agent/art/tripod/sheet.txt, assets/sheet.png
   (its cells), art.zig (strips, beam cells), scene.zig (legs, head overlay, the beam chunks
-  over the actors, lights), sounds.zig (tick, whine, crack, lost; 36 s a compile),
+  over the actors, lights), sounds.zig (tick, whine, crack, lost),
   tests/live/golden.txt entries.
 - beam cells: 16 px chunks of an exact Bresenham line, rises 0..16 for flat beams and
   0..15 for steep ones (33 cells a look, signs by the horizontal flip and drawing from the

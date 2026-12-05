@@ -1,4 +1,0 @@
-done: the user picked Shepherd's Reach (spear), Shears (twin daggers), Boulderhead (maul),
-  Well Chain (chain), kb/design.txt. Lanes from ac1868a: style-tools-3, style-player-3,
-  style-scene-1. Crew forms-kits renders the cyborg and vampire kit options as a review
-  page (blender mockups, agent/blender new files only).

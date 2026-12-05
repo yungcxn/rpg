@@ -1,5 +1,5 @@
 puzzle tools: the crew puzzle-tools concept (opus, 2026-12-04), postponed: the user
-assesses later (open.txt postponed). As written by the crew, wrapped.
+assesses later (open.json postponed). As written by the crew, wrapped.
 
 findings
 

@@ -1,8 +1,0 @@
-done:
-- three chip cicada calls in sfx.zig (min-min, abura, higurashi), tremolo from volume
-  ramped pieces (sfx.tremolo), recipes in kb/sfx-design.md
-- ambience.cicada: choruses per 30 s window (45%), 2-5 calls, min-min/abura 8-16.5 h,
-  higurashi at dawn and dusk, none at night; tests for choruses, quiet stretches, no
-  overlap, call length, no silence inside a call (the abura swell first started at 0)
-why:
-- the user wants cicadas in waves, not constant, like summer in japanese anime

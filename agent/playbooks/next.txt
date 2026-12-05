@@ -1,30 +1,32 @@
 next: the self-planning loop (the user drops wishes, answers q and taste tests, nothing else)
 
-session start (the hook prints the in flight block, ask, debt, crew jobs, the last log):
-1. ask.txt holds taste tests only (what to look at or play): offer them when the user can
-   judge; a stale one (its subject changed) is reshot or dropped.
-2. a decision is asked at once in chat (AskUserQuestion, up to 4, each self contained with
-   options and a recommendation; grep kb/design.txt hard rules first), never parked; the
-   answer goes to kb/design.txt (decision, date, why) and the plan into open.txt.
+session start (the hook prints work tree --short, debt, crew jobs, the last done lines):
+1. review and play entries are what the user looks at or plays: offer them when the user
+   can judge; a stale one (its subject changed) is reshot or dropped.
+2. a decision is asked at once in chat (each self contained with options and a
+   recommendation; grep kb/design.txt hard rules first); until answered it is a waits
+   entry; the answer goes to kb/design.txt (decision, date, why), then work done on it.
 
-a wish from the user: into open.txt where its priority puts it; its design decisions asked
-at once as above, then work.
+a wish from the user: an open.json entry with its after list (what it needs first); its
+design decisions asked at once as above, then work.
 
-work: the top open item that is not blocked by ask.txt.
+work: level A entries, in board order; independent ones in parallel (crew jobs, lanes).
+After every step the entry's state, at and notes are updated (open.json stays the truth
+of what runs, waits or is merged); a finished one leaves by work done <id> <how>.
 1. plan in a few lines; matching playbook (art, sound, verify, play-test, 3d-pixel).
 2. build; verify per playbooks/verify.txt when logic changed.
 3. zig run agent/tools/heavy.zig -- zig run agent/tools/gate.zig (--gpu after render changes);
    red: fix, never hand back.
-4. a taste line in ask.txt when the user's eye or ear decides (art, sound, feel).
-5. log entry (agent/tools/log.zig add), open.txt updated, then the user's save point
-   line (the user commits, one author; code-dev step 7):
+4. a review or play entry when the user's eye or ear decides (art, sound, feel).
+5. work done <id> "<how>" (merged lane x, built in main, answered), then the user's save
+   point line (the user commits, one author; code-dev step 7):
    ! xgit "<message>"
-6. challenge: one line on what the agent would do differently, as a proposal in ask.txt
-   only if it changes the plan.
+6. challenge: one line on what the agent would do differently, as a waits entry only if
+   it changes the plan.
 
 improve the setup: a playbook step that was wrong gets fixed in that playbook; a check
 done by hand twice becomes a tool or a gate line; a slow tool gets a debt line by itself
-(budgets.txt).
+(budgets.json).
 
 crew: the sub sessions (code-dev skill: sub sessions, not agents; the main session
 orchestrates, no subagents, no forks, no resumes).
@@ -48,12 +50,14 @@ orchestrates, no subagents, no forks, no resumes).
   write. Writing jobs run in their own worktree, job dir in main (playbooks/lanes.txt), in auto
   permission mode (the user 2026-12-04): tool names to --tools, rules (Bash(zig fmt:*)) to
   --allowedTools. A job that writes or runs anything needs --tools
-  Read,Grep,Glob,Bash,Write,Edit (without it the job ends in 3 turns, 2026-12-05). A new job
+  Read,Grep,Glob,Bash,Write,Edit (without it the job ends in 3 turns, 2026-12-05).
+  The turn cap defaults to 30: art pages and lanes need --turns 300 (leopard-7 died at 30
+  with no result, 2026-12-05; round 6 took 233). A new job
   dir by plain mkdir (no -p): an old job's name fails instead of being overwritten.
 - long jobs (the user 2026-12-05: "really long sessions should be checked by you"): past
   its kind's usual time (a page 15 to 40 min, a lane 30 to 90 min, opus art up to 2 h) the
   main session reads a job's progress, not only its pid: its newest files in the worktree,
-  its lane log and result.txt, and what it waits on (fuser on the slot locks: a waiter on
+  its open.json entry and result.txt, and what it waits on (fuser on the slot locks: a waiter on
   slot 1 while slots 2 to 4 idle is a job from before heavy.zig). Stuck (no file touched in
   30 min, no lock wait): stop it and restart fresh with what it found.
 - check at every step: zig run agent/tools/crew.zig -- check (the start hook prints it

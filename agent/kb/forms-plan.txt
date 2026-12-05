@@ -1,5 +1,5 @@
 forms-plan: cyborg, vampire, leopard specialties (crew job forms-concept, sonnet, 2026-12-04;
-frame and code costs estimates; q's in ask.txt)
+frame and code costs estimates; q.s as waits entries)
 
 Concept round: specialties for cyborg, vampire and leopard. All frame and code costs are
 estimates and are not tuned.

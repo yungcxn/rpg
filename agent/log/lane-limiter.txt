@@ -1,5 +1,0 @@
-limiter: Limiter.zig on the master bus (no look ahead, 0.25 ms attack, 120 ms release,
-tanh knee over -1 dbfs), tests in Mixer.zig and Limiter.zig, kb/audio.txt limiter section.
-listen: only tripod_wake moves (peak 0.0 -> -0.8); page 2026-12-05-limiter. gate green.
-noticed: tripod_wake was the only clip over -1 dbfs; grazer fight and banger bang near are
-under the ceiling and render bit identical.

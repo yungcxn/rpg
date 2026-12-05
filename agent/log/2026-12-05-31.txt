@@ -1,6 +1,0 @@
-lane tree-weld2: buds on twigs at every spot (55 of 55, was 44), werewolf and vampire boughs
-leave the trunk in bark, leaf masses as clumps on sprigs, vampire spurs tapered; menu spots'
-paths for 6 nodes follow the new twigs. lane crew-live: crew streams each job to
-<job>/run.jsonl (no prompt or token change), the board shows every running job's chat at
-once, review.zig serves byte ranges; the board server restarted on the new build.
-tree_menu golden reblessed after a look, captures rewritten, gate --gpu green.

@@ -1,7 +1,0 @@
-done:
-- robot lunge one row lower (squashed) with the antenna trailing; wreck darker by one ramp
-  step, cracked shell, top bumps gone, antenna lying beside it, a smoke puff
-- hurt down and up: feet spread 1 px each way (flash poses too)
-- all gates green, all 7 live tests pass (motion included)
-why:
-- the critic read the wreck as a robot lying on its side and the bumps as ears

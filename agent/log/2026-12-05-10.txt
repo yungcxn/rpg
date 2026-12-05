@@ -1,5 +1,0 @@
-done: lanes.txt and next.txt say job dirs live in main agent/crew always (the code work in
-  the worktree); cards-2 job dir moved into main, its worktree (no changes) removed.
-done: open.txt and ask.txt caught up with 2026-12-05-9: vamp-wolf in-flight item gone, tools-fix
-  noticed lines in, tree-open and cards-2 pages as ask lines (the board links them).
-why: bgIsolation none is set now, so the main checkout takes edits directly.

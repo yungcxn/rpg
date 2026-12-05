@@ -41,7 +41,11 @@ checks would reject, and every user verdict sharpens those checks.
   heads, dark muted values, heavy natural anatomy), every take shown beside them at the same
   scale; never a hand drawn face pasted on a 3d body; a take the main session's own look
   finds below a hard rule (dark fantasy, not goofy; the leopard is the comic form, the user
-  2026-12-05) is iterated, never shown with a caveat.
+  2026-12-05) is iterated, never shown with a caveat. Comparison panes show each approved
+  one as the user picked it (the game sheet, or px page's picked look with its 2d overlays:
+  eyes, glow), never a raw model render (leopard round 6 showed a faceless vampire, the
+  user 2026-12-05). Motion: the references' frame count per cycle, still parts pixel still,
+  changed px per frame step at most the references' median (round 6 read as a 3d render).
 - before any art job (the user 2026-12-05, after the old wolf was polished while a newer pick
   waited): check the asset is the one the game shows and still the latest pick (kb/design.txt,
   taste.txt, the sheet); a pick not yet in the game is ported first; the brief and the page
@@ -100,7 +104,7 @@ checks would reject, and every user verdict sharpens those checks.
   ~/Documents/rpg-crew/<run> --batch 6 (both orders, sealed: the judge sees only its
   pictures and the user's verdicts, never the repo, git log or memory, which hold the
   answers; run dirs inside a repo are refused). Its verdict is the side both orders pick.
-- grade must pass; the judge advises until the user decides how hard it gates (ask.txt q
+- grade must pass; the judge advises until the user decides how hard it gates (a waits entry
   art method): keep base or a tie, iterate on what its reason names first; what still
   reaches the user carries the judge's verdict in the step text. The free critic
   (describe, score per line) still finds defects (cut outlines, stray px, a part off the
@@ -108,7 +112,7 @@ checks would reject, and every user verdict sharpens those checks.
   picked look.
 
 5. ship: art.zig cells and timing, px regions, live tests, a golden image if the look is
-   meant to stay. Then a taste line in ask.txt: what, how to see it (exact command or
+   meant to stay. Then a review or play entry in open.json: what, how to see it (exact command or
    keys), the one question. The verdict goes to taste.txt in the user's words.
 
 6. learn: every verdict on a review page becomes a case in agent/crew/calibrate/cases.txt

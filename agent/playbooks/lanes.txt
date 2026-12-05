@@ -22,13 +22,12 @@ the code work happens in the worktree; the main session checks it, reviews it an
    slot) see what an enclosing heavy holds (RPG_HEAVY_HELD) and take only the rest, so they
    run under it or free. Never flock /tmp/rpg-heavy.lock directly any more (it is cpu slot 1
    only, kept for runs started before).
-3. the lane never commits, never takes a log id (debt.zig notes nothing in a worktree),
-   and leaves tests/golden/frames alone (captures are rewritten after the merge). Its log
-   text goes to agent/log/lane-<name>.txt (the main session numbers it); open, debt, ask,
-   kb edits are fine (three way merged). Noticed is logged (the user 2026-12-04, always):
-   anything off or worth bettering the lane sees, even outside its goal, goes into its lane
-   log under "noticed:" at once; the main session moves each line into open.txt on merge.
-   Every brief says so, and says to keep the lane log updated after every step.
+3. the lane never commits (debt.zig notes nothing in a worktree) and leaves
+   tests/golden/frames alone (captures are rewritten after the merge). It keeps its own
+   open.json entry current after every step (state, at, notes) and adds an idea entry at
+   once for anything off it sees, even outside its goal (the user 2026-12-04, always);
+   open.json, debt.json and kb edits merge three way as text, then work fmt and work lint.
+   It never runs work done: the main session does at the merge. Every brief says so.
    Visual choices: a page dir ~/Documents/rpg-review/<date>-<lane>/ (playbooks/review.txt),
    not served; the main session opens it.
 4. done: the lane's gate green (with --gpu after render changes), a short report: what,

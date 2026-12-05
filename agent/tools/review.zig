@@ -198,10 +198,11 @@ fn append_answer(io: Io, dir: Io.Dir, body: []const u8) !void {
 
 fn mime(path: []const u8) []const u8 {
     const types = [_][2][]const u8{
-        .{ ".html", "text/html; charset=utf-8" }, .{ ".css", "text/css" },
-        .{ ".js", "text/javascript" },            .{ ".png", "image/png" },
-        .{ ".wav", "audio/wav" },                 .{ ".txt", "text/plain; charset=utf-8" },
-        .{ ".gif", "image/gif" },
+        .{ ".html", "text/html; charset=utf-8" },   .{ ".css", "text/css" },
+        .{ ".js", "text/javascript" },              .{ ".png", "image/png" },
+        .{ ".wav", "audio/wav" },                   .{ ".txt", "text/plain; charset=utf-8" },
+        .{ ".gif", "image/gif" },                   .{ ".json", "application/json" },
+        .{ ".jsonl", "text/plain; charset=utf-8" },
     };
     for (types) |t| if (std.mem.endsWith(u8, path, t[0])) return t[1];
     return "application/octet-stream";
@@ -225,6 +226,7 @@ test "only files inside the page dir" {
 test "mime by extension" {
     try std.testing.expectEqualStrings("image/png", mime("a/b.png"));
     try std.testing.expectEqualStrings("application/octet-stream", mime("a"));
+    try std.testing.expectEqualStrings("application/json", mime("agent/open.json"));
 }
 
 test "ranges: from, bounded, suffix, past the end, junk" {

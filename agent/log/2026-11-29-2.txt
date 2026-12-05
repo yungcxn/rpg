@@ -1,9 +1,0 @@
-- ctl --launch --float puts the game (title rpg-test, new --title option) on the hidden
-  i3 workspace rpg-tests and gives focus back; --visible shows it; shot <path> writes
-  the last probed frame as ppm
-- the light pass stipples band edges only where lights or sun add to the night sky; plain
-  night ambient sat near a ramp step and stippled the whole ground at 0-2 h
-why:
-- the user wants test runs fully in the background without losing focus
-- dusk sun shadows were a navy checker for the same reason; now solid dark green. look and
-  day_fx edge limits moved with measured values (0.255, 0.598)

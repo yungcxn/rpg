@@ -1,7 +1,0 @@
-done: agent/board/index.html (one file: now card, next, in flight, the other open.txt blocks
-  folded, waits on you from ask.txt with taste / q tags, the last 8 log lines, noticed),
-  polls the three files every 2 s and redraws only on a change. review.zig serves agent/ on
-  47320 (no new server code); hook.zig start spawns it in its own process group when the
-  port is closed, waits for it, opens one firefox tab. open.txt got a now: line.
-why: a page over a status line: the user asked for a designed ui with the whole worklog;
-  serving agent/ statically keeps it zero tokens to run and one server implementation.
