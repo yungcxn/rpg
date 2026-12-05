@@ -460,8 +460,10 @@ werewolf mode (the user, 2026-11-29):
 forms (the user 2026-12-04, kb/forms-plan.txt):
 - one shared bar for every form (like the wolf's timer); empty changes back.
 - leopard (the user 2026-12-05, page leopard-4): take a's clear gold coat with black
-  rosettes; the comic form: exaggerated and funny where the wolf and the vampire are scary
-  (round 5: a wide variety of visually different comic leopards to pick from).
+  rosettes; the comic form: funny where the wolf and the vampire are scary, but not goofy
+  (round 5 was too goofy): no huge head, no fat body, a real walk, arms that swing naturally.
+  Face (the user 2026-12-05: "yes and no suggest both"): after the body pick, a page with the
+  3d face and a hand drawn face stamp side by side.
 - leopard: its roll two bounds on all fours, turning on the second; sand coat; stalk mode
   later as a tree node. Build order cyborg, vampire, leopard.
 - cyborg and vampire kits: the user picks on a review page that shows the options side by
@@ -711,7 +713,8 @@ the human (the user 2026-12-04, crew human-kit concept):
   out, a beat, flies back to its pocket in a small arc with one flip, about 14 ticks, crinkle
   then card_snap); the gold card whole bright gold with sparkle pixels (cards round 2), its
   effect still in the art; stamina vessels make the bar longer (100 to 200), and the hud
-  follows max health and max stamina from the tree.
+  follows max health and max stamina from the tree. A whole new heart or vessel refills health
+  or stamina to the new max; a lone piece does not (the user 2026-12-05, Game.add_heart_piece).
 - narrow screens (the user 2026-12-05): the view keeps its 320 px width; 4:3 and 16:10 screens
   get a taller view instead of a narrower one, so every layout is checked at one width (built
   2026-12-05, kb/ui.txt our frame).

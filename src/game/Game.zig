@@ -166,6 +166,18 @@ fn init_with(world: *const world_mod.World, tree: Tree) Game {
     };
 }
 
+pub fn add_heart_piece(self: *Game) void {
+    const was = self.tree.max_health;
+    self.tree.add_heart_piece();
+    if (self.tree.max_health > was) self.health = self.tree.max_health;
+}
+
+pub fn add_stamina_piece(self: *Game) void {
+    const was = self.tree.stamina_max;
+    self.tree.add_stamina_piece();
+    if (self.tree.stamina_max > was) self.stamina = @floatFromInt(self.tree.stamina_max);
+}
+
 pub fn bar_fill_total(stamina_max: u16) u8 {
     const middles = health_rules.bar_middles(stamina_max);
     return art.stamina.fill_px[0] + art.stamina.fill_px[2] + middles * art.stamina.fill_px[1];

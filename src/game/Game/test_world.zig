@@ -569,6 +569,30 @@ test "card context: night is the lighting's night, tall plants are the tile unde
     try t.expect(!g.card_context().tall_plants);
 }
 
+test "a whole new heart or vessel refills to the new max; a lone piece does not" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    g.health = 1;
+    g.stamina = 10;
+    for (0..Tree.pieces_per - 1) |_| {
+        g.add_heart_piece();
+        g.add_stamina_piece();
+    }
+    try t.expectEqual(@as(u8, 1), g.health);
+    try t.expectEqual(@as(f32, 10), g.stamina);
+    g.add_heart_piece();
+    try t.expectEqual(g.tree.max_health, g.health);
+    try t.expectEqual(@as(f32, 10), g.stamina);
+    g.add_stamina_piece();
+    try t.expectEqual(@as(f32, @floatFromInt(g.tree.stamina_max)), g.stamina);
+    try t.expect(g.tree.max_health > Tree.start_health);
+
+    g.tree.max_health = Tree.heart_cap;
+    g.health = 1;
+    for (0..Tree.pieces_per) |_| g.add_heart_piece();
+    try t.expectEqual(@as(u8, 1), g.health);
+}
+
 test "health and stamina cap at the tree: pieces bought, hurt, heal, well, apple, regen" {
     const t = std.testing;
     const kinds = world_mod.overworld.thing_kind;
@@ -578,8 +602,8 @@ test "health and stamina cap at the tree: pieces bought, hurt, heal, well, apple
     for (0..21) |pieces| {
         var g = Game.init_plain(&world_mod.overworld);
         for (0..pieces) |_| {
-            g.tree.add_heart_piece();
-            g.tree.add_stamina_piece();
+            g.add_heart_piece();
+            g.add_stamina_piece();
         }
         const full = g.tree.max_health;
         const vessel: f32 = @floatFromInt(g.tree.stamina_max);

@@ -353,3 +353,8 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-05 werewolf front face (page wolf-front): "C is nice. but change the color of the eye.
   i dont like the red sclera. only the sclera then were done with it" (levels 2 and 3: the
   eye's red body becomes yellow, the white glint stays; no new page)
+2026-12-05 leopard round 5 (page leopard-5): "the leos are not really nice, its too goofy. it
+  can be comically and a bit funny but not too goofy. the fat ones and weird looking ones are
+  fully weird. i want you to come up with another wave of tries. suggest ones like A and ones
+  like F and ones likes E but different ofc and then 3 you think about. no huge heads or fat
+  ones. and no unreal looking walking. arms should move not fully abnormally like the swagger."
