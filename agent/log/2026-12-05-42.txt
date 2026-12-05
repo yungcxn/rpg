@@ -1,0 +1,6 @@
+done: lane wolf-face merged (crew wolf-front-1 diagnosis and options, wolf-face-apply-1 and 2,
+sonnet, $3.04 in all): face c on every level's down idle, lope, claws, dash, hurt, flash (1399
+px), eyes sand with the glint (the user: no red sclera), level 1's pink ears kept; kits_wolf.py
+eyefur hides the render's slits facing down. Looked at 6x before merge (apply-1 had dropped
+the pink ears: apply-2). wolf_claws_down golden reblessed (32 px, the face), gate --gpu green.
+why: the old face had two eye sets (render slits plus the pasted eye a row lower).

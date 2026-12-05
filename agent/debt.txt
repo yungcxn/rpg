@@ -27,7 +27,7 @@ gets a log entry. Fix or accept (the user) and delete the line.
   goldens' sound lines; seed by a stable id per sound
 - the ui uses 751 of max_ui 768 sprites with every window open (lane font2, keys mode):
   17 left; raise max_ui or count before the next window grows
-- slow zig build install test: 101.6s, budget 20s (2026-12-05)
+- slow zig build install test: 101.2s, budget 20s (2026-12-05)
 - slow zig run -O ReleaseFast agent/tools/linecap.zig: 20.1s, budget 10s (2026-12-04)
 - shortcut: tree.dev_start (src/game/tree.zig) puts 96 enhancers, 20 heart pieces, 16 stamina
   pieces and every tool in the normal start; out before release (the user, 2026-12-04)
@@ -35,4 +35,4 @@ gets a log entry. Fix or accept (the user) and delete the line.
   converter, sources kept in agent/crew/tree-3/atlas-builder); port it into px before the
   next menu art change
 - slow zig run agent/tools/ctl.zig -- --launch: 93.7s, budget 90s (2026-12-05)
-- slow zig run agent/tools/ctl.zig -- --launch --headless: 120.5s, budget 60s (2026-12-05)
+- slow zig run agent/tools/ctl.zig -- --launch --headless: 121.2s, budget 60s (2026-12-05)

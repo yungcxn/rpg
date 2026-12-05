@@ -90,6 +90,11 @@ if LV >= 3:
              MANE)
     pair("gash", "spine", "box", (0.3, 0.3, 3.2), (flank_x(-2.6, 16.0), -2.6, 16.0), "gash", (40, 0, 0))
 
+# the drawn face (agent/art/werewolf/face_down_<n>.txt) has its own eyes: facing down the
+# render's eye slits give way to fur patches of the same size (shown only there)
+pair("eyefur", "head", "sphere", (0.85 * 1.35, 0.4, 0.6 * 1.5), (2.1, -3.3, 25.5), "wolf_fur_umber",
+     shade=W.HEAD)
+
 HUNCH = {1: (0, 0), 2: (3, -2), 3: (7, -5)}[LV]
 
 
@@ -107,15 +112,18 @@ def shaped(p):
 ACTIONS = {n: [(t, shaped(p)) for t, p in keys] for n, keys in W.ACTIONS.items()}
 FLANK = [name for name, *_ in PARTS if name.startswith(("slash", "gash"))]
 ELBOWS = [name for name, *_ in PARTS if name.startswith("elbow_tuft")]
+EYES = [name for name, *_ in PARTS if name.startswith("eye.")]
+PATCHES = [name for name, *_ in PARTS if name.startswith("eyefur")]
 EVERY = [name for name, *_ in PARTS]
 
 
 def hidden_parts(shot, facing):
     if shot == "wolf_blank":
         return EVERY
-    if facing not in ("down", "up"):
-        return []
-    return FLANK + (ELBOWS if shot.startswith("wolf_howl") else [])
+    howl = shot.startswith("wolf_howl")
+    drawn = facing == "down" and not shot.startswith(("wolf_howl", "wolf_pounce", "wolf_morph"))
+    flank = FLANK + (ELBOWS if howl else []) if facing in ("down", "up") else []
+    return flank + (EYES if drawn else PATCHES)
 
 
 SHOTS = [(shot, action, facing, ticks, hidden_parts(shot, facing))
