@@ -1,6 +1,16 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
+- crew tree-seam-1 (sonnet, lane tree-seam): the seam, measured: the trunk ends in two flat
+  shelves at (463, 297) and (519, 302), the leader starts inside it; taper into one outline,
+  nothing else changes (crop before in its job dir). Leaves: better (the user)
+- refs (the user 2026-12-05: "i would work more with real refs ... enhance the amount of
+  inspiration sheets and then analyze before you choose inspos"): 29 games added to
+  agent/reference/fetch.py (fetching); next a catalog job: kb/references.txt, per sheet what
+  it shows, measured traits, which of our assets it serves; briefs pick from it (art.txt 0)
+- visual method (art.txt 0, the user's picks): next build the complaint list per asset as a
+  check (spots, 6x before | after in each result); then recorded hand fix patches, critics
+  with crops and complaints, an outline kink check, the tree bake as a px subcommand
 - tree-grow merged (crown grown by rule, botany checks hole, pole, tip in px raster and px
   structure, gate line to row 470; page 2026-12-05-tree-grow in ask.txt). Weak: the blade node
   twigs read as lollipops (q: clumps along the twig?), the right crown's lower clumps show little
