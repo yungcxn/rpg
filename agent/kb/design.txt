@@ -708,3 +708,6 @@ the human (the user 2026-12-04, crew human-kit concept):
   then card_snap); the gold card whole bright gold with sparkle pixels (cards round 2), its
   effect still in the art; stamina vessels make the bar longer (100 to 200), and the hud
   follows max health and max stamina from the tree.
+- narrow screens (the user 2026-12-05): the view keeps its 320 px width; 4:3 and 16:10 screens
+  get a taller view instead of a narrower one, so every layout is checked at one width. After
+  lane offscreen (it owns Renderer.zig).

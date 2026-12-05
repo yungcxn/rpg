@@ -52,6 +52,14 @@ checks would reject, and every user verdict sharpens those checks.
   structure on the final png; the free critic is asked these two questions word for word
   at fullscreen (6x) before anything else: where do two parts meet with a seam, which part
   floats. Grade, judges and goldens never measured this (the blind spot): never skip it.
+- botany, not only topology (the user 2026-12-05, a second tree backlash: leaves in the sky,
+  a seam at the top): a connectivity check is met by poles and sticks, which looks less real.
+  A tree or plant is grown by rule: branches taper and never rejoin, foliage wraps the branch
+  ends into one crown (no blob on a pole, no sky between a mass and its branch), tips end
+  inside foliage or taper out; measured on the render (no hole inside wood, no thin bare
+  stick over open sky leading to a mass, no tip ending in front of foliage) and judged whole
+  at 1x and fullscreen beside reference trees by a sealed critic asked: does it read as a
+  real tree.
 - zig build px -- film <area|grid> <cw> <ch> out.png [scale]: frames, onion skin, 2x and
   1x on grass. Look every iteration.
 - zig build px -- grade <area|grid> <cw> <ch> [ground] 90 [props]: must pass 90 (catches

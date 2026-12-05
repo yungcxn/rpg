@@ -64,6 +64,8 @@ hooks (.claude/settings.json, agent/tools/hook.zig): SessionStart prints open, a
 and the last log lines and brings up the board; PostToolUse notes slow Bash calls as debt;
 Stop sends the agent back once per tree state when code changed and the gate has not
 passed on it.
+  Stop also sends the agent back while a review page on disk has no ask.txt line (a
+  running job's own page excepted: the user 2026-12-05, pages were forgotten).
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
 - heavy: [--gpu] <cmd> [args...]: runs a heavy step (zig build, gate, blender, game run,
