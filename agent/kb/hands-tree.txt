@@ -223,7 +223,11 @@ the menu (part 2, built 2026-12-05, lane tree: src/game/tree/menu.zig, scene/tre
   use 20 ticks to buy: light along the twig 18 ticks, 7 bloom stages of 3, petals and a ring,
   the children's wake ring; a refusal names what is missing (parent, tool, enhancers) and
   knocks; the view's focus eases 1/8 a tick, the cursor 1/2; names and about lines are
-  placeholders (tree/words.zig). Below is the first concept.
+  placeholders (tree/words.zig). Open animation (the user 2026-12-05, page tree-open, take
+  b): the view rises from the roots up to the trunk, then the tag and board slide in; sound
+  tree_rise: a low noise breath swelling and fading over 0.4 s under a triangle sliding up
+  130 to 260 Hz, one soft pulse (25%, 523 Hz, 0.1 s) when the view lands. Below is the first
+  concept.
 - pages: one per branch; the pad's L1 and R1 turn the page. The Forms page has the 2 common
   nodes at the trunk and one portrait bud per gained form that opens its page. Inside the
   240 x 180 view, a comptime check as for every window. Look: a plain garden tree, buds
