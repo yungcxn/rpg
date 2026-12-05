@@ -4,12 +4,56 @@ const Env = @import("page/Env.zig");
 const Canvas = @import("page/Canvas.zig");
 const cyborg = @import("page/cyborg.zig");
 const vampire = @import("page/vampire.zig");
+const cannon = @import("page/cannon.zig");
+const punch = @import("page/punch.zig");
+const saber = @import("page/saber.zig");
 
 const Strip = struct {
     name: []const u8,
     frames: usize,
     make: *const fn (Env) anyerror![]Canvas,
     cycle: bool = false,
+    w: usize = Canvas.width,
+};
+
+fn cannon_at(comptime lv: usize) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return cannon.standing(env, lv);
+        }
+    }.make;
+    const name = std.fmt.comptimePrint("cannon_{d}", .{lv});
+    return .{ .name = name, .frames = cannon.frames, .make = make, .w = cannon.width };
+}
+
+fn punch_at(comptime lv: usize) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return punch.level(env, lv);
+        }
+    }.make;
+    const name = std.fmt.comptimePrint("punch_{d}", .{lv});
+    return .{ .name = name, .frames = punch.frames, .make = make, .w = punch.width };
+}
+
+fn saber_at(comptime lv: usize, comptime take: saber.Take, comptime move: saber.Move) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return saber.level(env, lv, take, move);
+        }
+    }.make;
+    const name = std.fmt.comptimePrint("saber_{d}{t}_{t}", .{ lv, take, move });
+    return .{ .name = name, .frames = saber.frames, .make = make, .w = saber.width };
+}
+
+const levels = blk: {
+    var out: []const Strip = &.{};
+    for (1..6) |lv| out = out ++ .{cannon_at(lv)};
+    for (1..6) |lv| out = out ++ .{punch_at(lv)};
+    for ([_]saber.Move{ .chop, .thrust }) |move| for (1..4) |lv| {
+        for ([_]saber.Take{ .a, .b }) |take| out = out ++ .{saber_at(lv, take, move)};
+    };
+    break :blk out;
 };
 
 const strips = [_]Strip{
@@ -23,7 +67,7 @@ const strips = [_]Strip{
     .{ .name = "shadow", .frames = 8, .make = vampire.shadow_step },
     .{ .name = "latch", .frames = 10, .make = vampire.latch },
     .{ .name = "heal", .frames = 10, .make = vampire.heal },
-};
+} ++ levels[0..levels.len].*;
 
 fn padded(env: Env, strip: Strip) ![]const Canvas {
     const made = try strip.make(env);
@@ -47,10 +91,11 @@ fn strip_text(env: Env, canvases: []const Canvas) ![]u8 {
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len < 2) return error.Usage;
-    const env: Env = .{ .io = ctx.io, .arena = ctx.arena, .dir = words[0] };
+    var env: Env = .{ .io = ctx.io, .arena = ctx.arena, .dir = words[0] };
     const out_dir = words[1];
     for (strips) |strip| {
         if (words.len > 2 and !listed(words[2..], strip.name)) continue;
+        env.width = strip.w;
         const canvases = try padded(env, strip);
         const file = try std.fmt.allocPrint(ctx.arena, "{s}/s_{s}.txt", .{ out_dir, strip.name });
         const data = try strip_text(env, canvases);

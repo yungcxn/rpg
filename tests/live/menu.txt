@@ -1,7 +1,6 @@
-# the menu atlas is a second texture: a menu sprite shows its art over the world, and the world
-# draws as before once it is gone (run: ctl --launch --float @tests/live/menu.txt)
-# wind and clouds off, so only the menu changes the frame between two probes (the sprite shows
-# the tree's crown and trunk, about half the frame)
+# the skill tree menu: open it from the pause menu, walk the cursor, let the view glide, buy a
+# node by holding use and watch it bloom, close it again (run: ctl --launch --float
+# @tests/live/menu.txt); the world draws again as before once it is closed
 pause
 fx impact off
 fx wind off
@@ -9,15 +8,43 @@ fx clouds off
 clock 11
 step 2
 probe
-fx menu on
-step 1
+tap menu
+step 12
+tap tree
+step 3
 probe
 expect diff>25 palette=100.00
+step 2
+probe
+expect diff<0.5 palette=100.00
+tap right
+step 3
+probe
+expect diff>0.5 palette=100.00
+step 60
+probe
 step 1
 probe
 expect diff<0.5 palette=100.00
-fx menu off
+tap left
+step 60
+hold interact
+step 12
+probe
+expect diff>0.1 palette=100.00
+step 14
+probe
+expect diff>0.1 palette=100.00
+release
+step 50
+probe
 step 1
+probe
+expect diff<0.5 palette=100.00
+tap menu
+step 14
+tap menu
+step 14
 probe
 expect diff>25 palette=100.00
 step 1

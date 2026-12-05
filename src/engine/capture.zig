@@ -5,7 +5,7 @@ const std = @import("std");
 const builtin = @import("builtin");
 const R = @import("Renderer.zig");
 
-pub const version: u32 = 1;
+pub const version: u32 = 2;
 const magic = "rpgf".*;
 
 comptime {
@@ -16,8 +16,8 @@ comptime {
 pub const Head = extern struct {
     magic: [4]u8 = magic,
     version: u32 = version,
-    // wyhash of the sheet, material and map images (Renderer.Config)
-    assets: [3]u64,
+    // wyhash of the sheet, material, map and menu images (Renderer.Config)
+    assets: [4]u64,
     view: [2]f32,
     cam: [2]f32,
     time: u32,
@@ -85,9 +85,9 @@ pub const Capture = struct {
     }
 };
 
-pub fn assets(sheet: R.Image, material: R.Image, map: R.Image) [3]u64 {
-    var out: [3]u64 = undefined;
-    for (&out, [_]R.Image{ sheet, material, map }) |*o, img| {
+pub fn assets(sheet: R.Image, material: R.Image, map: R.Image, menu: R.Image) [4]u64 {
+    var out: [4]u64 = undefined;
+    for (&out, [_]R.Image{ sheet, material, map, menu }) |*o, img| {
         var h = std.hash.Wyhash.init(0);
         h.update(std.mem.asBytes(&[2]u32{ img.w, img.h }));
         h.update(std.mem.sliceAsBytes(img.texels));
@@ -96,7 +96,7 @@ pub fn assets(sheet: R.Image, material: R.Image, map: R.Image) [3]u64 {
     return out;
 }
 
-pub fn encode(gpa: std.mem.Allocator, f: R.Frame, view: [2]f32, hashes: [3]u64) ![]u8 {
+pub fn encode(gpa: std.mem.Allocator, f: R.Frame, view: [2]f32, hashes: [4]u64) ![]u8 {
     var head: Head = .{
         .assets = hashes,
         .view = view,
@@ -219,7 +219,7 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
         .fog = 0.5,
         .impact = true,
     };
-    const bytes = try encode(arena, f, .{ 320, 180 }, .{ 1, 2, 3 });
+    const bytes = try encode(arena, f, .{ 320, 180 }, .{ 1, 2, 3, 4 });
     try t.expectEqual(@sizeOf(Head) + 2 * 16 + 32, bytes.len);
     const c = try decode(arena, bytes);
     const g = c.frame();
@@ -230,7 +230,7 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     try t.expectEqualSlices(R.Light, f.lights, g.lights);
     try t.expectEqual(f.cam, g.cam);
     try t.expect(g.impact and g.shadows and g.fog == 0.5 and g.clear_color == 3);
-    try t.expectEqualSlices(u8, bytes, try encode(arena, g, .{ 320, 180 }, .{ 1, 2, 3 }));
+    try t.expectEqualSlices(u8, bytes, try encode(arena, g, .{ 320, 180 }, .{ 1, 2, 3, 4 }));
 
     try t.expectError(error.BadLength, decode(arena, bytes[0 .. bytes.len - 1]));
     try t.expectError(error.NotACapture, decode(arena, bytes[0..8]));
@@ -243,9 +243,20 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     var f2 = f;
     f2.sprites = &moved;
     f2.time = 78;
-    const c2 = try decode(arena, try encode(arena, f2, .{ 320, 180 }, .{ 1, 2, 3 }));
+    const c2 = try decode(arena, try encode(arena, f2, .{ 320, 180 }, .{ 1, 2, 3, 4 }));
     var buf: [256]u8 = undefined;
     var w: std.Io.Writer = .fixed(&buf);
     try diff(&c, &c2, &w);
     try t.expectEqualStrings(" time sprites(2->2, 1 differ, first #1: y)", w.buffered());
+}
+
+test "the hash covers the menu atlas: another menu image is another capture" {
+    const a: [1]u32 = .{1};
+    const b: [1]u32 = .{2};
+    const img = R.Image{ .w = 1, .h = 1, .texels = &a };
+    const other = R.Image{ .w = 1, .h = 1, .texels = &b };
+    const same = assets(img, img, img, img);
+    const changed = assets(img, img, img, other);
+    try std.testing.expectEqual(same[2], changed[2]);
+    try std.testing.expect(same[3] != changed[3]);
 }

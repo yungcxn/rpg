@@ -1,0 +1,178 @@
+const std = @import("std");
+const Canvas = @import("Canvas.zig");
+const fx = @import("fx.zig");
+
+const f = fx.f;
+const rad = std.math.pi / 180.0;
+
+pub const Sweep = struct {
+    cx: f64,
+    cy: f64,
+    r0: f64,
+    r1: f64,
+    a0: f64,
+    a1: f64,
+    thick: f64,
+    bands: []const u8,
+    eat: f64 = 0,
+    breaks: usize = 0,
+    feather: usize = 0,
+    floor: f64,
+};
+
+pub fn width_at(t: f64, thick: f64) f64 {
+    const grow = std.math.pow(f64, @min(1.0, t / 0.78), 1.1);
+    const head = if (t > 0.78) 1 - (t - 0.78) / 0.22 * 0.6 else 1;
+    return @max(0.6, thick * grow * head);
+}
+
+pub fn sweep(cv: Canvas, s: Sweep) void {
+    const span = s.a1 - s.a0;
+    const steps: usize = @intFromFloat(@ceil(@abs(span) * rad * @max(s.r0, s.r1) * 2.5));
+    const n: f64 = @floatFromInt(@max(steps, 2));
+    for (0..steps + 1) |i| {
+        const t = f(i) / n;
+        if (t < s.eat) continue;
+        if (s.breaks > 0 and t < 0.4) {
+            const cell = @trunc(t / 0.4 * f(s.breaks * 2 + 1));
+            if (@mod(cell, 2) == 1) continue;
+        }
+        const a = (s.a0 + span * t) * rad;
+        const r = s.r0 + (s.r1 - s.r0) * t;
+        const w = width_at((t - s.eat) / (1 - s.eat), s.thick);
+        const ux = @cos(a);
+        const uy = @sin(a);
+        var d: f64 = 0;
+        while (d < w) : (d += 0.5) {
+            put_above(
+                cv,
+                s.cx + ux * (r - d),
+                s.cy + uy * (r - d),
+                band_at(s.bands, d, w),
+                s.floor,
+            );
+        }
+        if (s.feather > 0 and i % s.feather == 0 and t > 0.25) {
+            const out = 1 + f(i / s.feather % 3);
+            const back = (s.a0 + span * (t - 0.04)) * rad;
+            const ex = s.cx + @cos(back) * (r + out);
+            const ey = s.cy + @sin(back) * (r + out);
+            put_above(cv, ex, ey, s.bands[@min(1, s.bands.len - 1)], s.floor);
+            put_above(cv, s.cx + ux * (r + 1), s.cy + uy * (r + 1), s.bands[0], s.floor);
+        }
+    }
+}
+
+pub fn band_at(bands: []const u8, d: f64, w: f64) u8 {
+    if (bands.len < 3 or d < 1) return bands[if (d < 1 or bands.len == 1) 0 else bands.len - 1];
+    if (d >= w - 1) return bands[bands.len - 1];
+    const middle = (d - 1) / @max(1.0, w - 2) * f(bands.len - 2);
+    return bands[1 + @min(bands.len - 3, @as(usize, @intFromFloat(@trunc(middle))))];
+}
+
+pub fn put_above(cv: Canvas, x: f64, y: f64, g: u8, floor: f64) void {
+    if (y > floor) return;
+    cv.put(x, y, g);
+}
+
+pub fn speed_lines(cv: Canvas, s: Sweep, n: usize, glyph: u8) void {
+    for (0..n) |q| {
+        const t = 0.15 + f(q) * 0.22;
+        if (t < s.eat) continue;
+        const a = (s.a0 + (s.a1 - s.a0) * t) * rad;
+        const r = s.r0 + (s.r1 - s.r0) * t + 3 + f(q % 2) * 2;
+        const dir: f64 = if (s.a1 > s.a0) -1 else 1;
+        const tx = -@sin(a) * dir;
+        const ty = @cos(a) * dir;
+        const x = s.cx + @cos(a) * r;
+        const y = s.cy + @sin(a) * r;
+        const len = 5 + f(q % 3) * 2;
+        var d: f64 = 0;
+        while (d < len) : (d += 0.5) put_above(cv, x + tx * d, y + ty * d, glyph, s.floor);
+    }
+}
+
+pub fn ghost_line(
+    cv: Canvas,
+    x: f64,
+    y: f64,
+    deg: f64,
+    from: f64,
+    to: f64,
+    g: u8,
+    floor: f64,
+) void {
+    const ux = @cos(deg * rad);
+    const uy = @sin(deg * rad);
+    var d = from;
+    while (d <= to) : (d += 0.5) put_above(cv, x + ux * d, y + uy * d, g, floor);
+}
+
+pub const Lance = struct {
+    x0: f64,
+    x1: f64,
+    y: f64,
+    thick: f64,
+    bands: []const u8,
+    eat: f64 = 0,
+    breaks: usize = 0,
+    floor: f64,
+};
+
+pub fn lance(cv: Canvas, l: Lance) void {
+    const len = l.x1 - l.x0;
+    if (len <= 0) return;
+    var x = l.x0;
+    while (x <= l.x1) : (x += 1) {
+        const t = (x - l.x0) / len;
+        if (t < l.eat) continue;
+        if (l.breaks > 0 and t < 0.6) {
+            const cell = @trunc(t / 0.6 * f(l.breaks * 2 + 1));
+            if (@mod(cell, 2) == 1) continue;
+        }
+        const half = @max(0.5, l.thick * std.math.pow(f64, t, 1.4) / 2);
+        var d: f64 = 0;
+        while (d <= half) : (d += 0.5) {
+            const depth = (1 - d / (half + 0.5)) * f(l.bands.len);
+            const g = l.bands[@min(l.bands.len - 1, @as(usize, @intFromFloat(@trunc(depth))))];
+            put_above(cv, x, l.y - d, g, l.floor);
+            put_above(cv, x, l.y + d, g, l.floor);
+        }
+    }
+}
+
+test "the sweep tapers: thin at the tail, widest past the middle, narrower at the head" {
+    const thick = 10.0;
+    try std.testing.expect(width_at(0.05, thick) < 1.5);
+    try std.testing.expect(width_at(0.78, thick) > 9.9);
+    try std.testing.expect(width_at(1.0, thick) < 5);
+    try std.testing.expect(width_at(0.4, thick) < width_at(0.7, thick));
+}
+
+test "the bands: a one px rim, a one px inner edge, the body between" {
+    try std.testing.expectEqual(@as(u8, 'W'), band_at("Wlln", 0.5, 8));
+    try std.testing.expectEqual(@as(u8, 'l'), band_at("Wlln", 4, 8));
+    try std.testing.expectEqual(@as(u8, 'n'), band_at("Wlln", 7.5, 8));
+    try std.testing.expectEqual(@as(u8, 'y'), band_at("Wy", 2, 3));
+}
+
+test "the lance is thin at its start, wide at the tip, and its breaks cut the tail" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const cv = try Canvas.init(arena_state.allocator(), 0, 64);
+    @memset(cv.cells, '.');
+    lance(
+        cv,
+        .{ .x0 = 10, .x1 = 40, .y = 30, .thick = 8, .bands = "nyW", .breaks = 2, .floor = 60 },
+    );
+    var column_tip: usize = 0;
+    var column_start: usize = 0;
+    for (0..Canvas.height) |y| {
+        column_tip += @intFromBool(cv.cells[y * cv.w + 40] != '.');
+        column_start += @intFromBool(cv.cells[y * cv.w + 10] != '.');
+    }
+    try std.testing.expect(column_tip >= 7);
+    try std.testing.expect(column_start <= 1);
+    try std.testing.expectEqual(@as(u8, 'W'), cv.cells[30 * cv.w + 40]);
+    try std.testing.expectEqual(@as(u8, '.'), cv.cells[30 * cv.w + 14]);
+}

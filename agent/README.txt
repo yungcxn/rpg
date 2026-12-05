@@ -17,8 +17,10 @@ layout (the code says the rest; module headers say what each file does):
   part (module sim) the tests build on.
 - assets/: sheet.png, normals.png, elevation.png; tools/sheet.zig bakes them at build.
   menu.png (big menu art, the skill tree, 16 colors) is the second atlas: tools/menu.zig bakes
-  it, a Size.menu sprite samples it (no material); menu_spots.txt the 54 node spots + twigs
+  it, a Size.menu sprite samples it (no material); menu_spots.txt the 55 node spots + twigs
   (src/game/tree/spots.zig reads it at comptime; the tree model: agent/blender/tree_menu.py).
+  The atlas is 960 wide: the tree (sky baked in) 720 high, under it the node buds per branch,
+  rings, hold arcs and the info boards (src/game/art/tree_parts.zig says where; a test checks).
   tools/sfx.zig renders src/game/sounds.zig at build (comptime cost 36 s a compile).
 - tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
   golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),

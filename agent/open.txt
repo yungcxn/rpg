@@ -1,25 +1,21 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
-- handover 2026-12-05 (session ended by the user): open card q: art without player
+- no crew job running (2026-12-05). Open q for the user: the vampire's night look (unlit,
+  a light floor, its own light, or eyes only) and its switch time (the light's night
+  factor, sunset 20.0, or the ambience dusk); tree menu: a Tree row in the pause menu, an
+  open animation; card q: art without player
   sprites (object, old-world pictogram (my pick), scenes), long names (2 lines my pick),
   the back; tool answers 1 to 5 of 2026-12-05 (herd ring, kite crank side, file 40 ticks,
   claw on paw, hunch) unconfirmed by the user's own words.
-- cyborg-6 done (opus 6.59 usd, the job's gate green, not reviewed): read its result, check
-  s_cannon_5, ask line for the saber page, gate --gpu, merge the lane.
-- vamp-wolf-6 done (page, not reviewed): check one strip, an ask line, a 🟠 line in chat.
-- tree-3 done (lane tree, sonnet 4.18 usd, not reviewed): read its result, merge, then
-  recapture (the menu atlas joined the capture hash: replay is red until then), gate --gpu.
 - next, top first:
-  1. skill tree: part 1 merged (kb/hands-tree.txt, src/game/tree.zig: 54 nodes, 91 cost,
-     96 in the world, dev start inventory); add a vampire wide drain node (the enhanced
-     reach); part 2 the menu: round 2 approved (a rendered great tree; its style kept,
-     only enhanced); job A merged (assets/menu.png in a second atlas, binding 7, Quad.menu;
-     tree.spots with twig polylines; tests/live/menu.txt in gate --gpu); job B running (lane
-     tree, crew tree-3, sonnet: the menu in code, smooth scroll, bloom, a
-     level up sound, the drain node and its spot, the menu atlas in the capture asset hash);
-     then each form's lane wires its levels; px view paints an opaque off palette grey (its
-     png not usable as an asset; menu.png came from a scratch converter)
+  1. skill tree: the menu is built (lane tree, crew tree-3: Game.tree_open from the pause menu
+     with T or pad triangle, src/game/tree/menu.zig logic, scene/tree_menu.zig draw, art/
+     tree_parts.zig atlas layout, level_up and tree_knock sounds, the vampire wide drain node
+     55 of 93 cost; merged, captures rewritten); names and about lines are placeholders; open:
+     a Tree row in the pause menu (blesses controls goldens, max_ui 832), an open animation,
+     a hold sound, the light run brightening the wood; then each form's lane wires its
+     levels; px view paints an opaque off palette grey
   3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
      (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
      user's freesound token for the first search; ~25 files (animals, steps, machinery,
@@ -33,16 +29,19 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      of a slot on one page: done), b) cyborg movement picked (one dash: afterimages,
      skate line, rail ground circle; the punch breaks rocks), c) the
      cyborg charge (5 levels for cannon and punch) and saber (3 levels) page: crew
-     round 6 running (lane cyborg, crew cyborg-6, opus): scratch of rounds 2 to 5 into
-     agent/tools, cannon 5 the comet and orbits merge (no page); a saber page (levels
-     differ beyond color, the thrust an ease out dash); the dash approved; rock tiers at
-     1, 3, 5; rounds 4 and 5 scratch (250 MB) to trash after the merge; the chop's
-     follow-through still lays the blade flat (the scythe), d) vampire red mist,
+     round 6 merged (rounds 2 to 5 in agent/tools/px/page: cannon, punch, fx, saber,
+     slash; cannon 5 the comet and orbits merge, done); the saber page in ask.txt; the
+     dash approved; rock tiers at 1, 3, 5; cannon.zig 888 lines (split into cannon/);
+     rounds 4 and 5 scratch (250 MB) to trash; the chop's follow-through still lays the
+     blade flat (the scythe); the stab sits 5 px high; no zero sheets in agent/reference;
+     px page with no names builds every strip (pass names per set), d) vampire red mist,
      red eyes, drain, blood shield, bat swarm
      and e) werewolf 3 scariness levels, howl: round 2 closed (decisions in kb), round
-     5 page in ask.txt (werewolf ash or dusk, 4 vampire recolors; scratch 334 MB to trash
-     after the pick); the claw smear onto the paw (kb, it sat 16 px ahead: rig marks in the
-     64 px export frame); claw armor degrade in the build, f) a tree branch per form, g)
+     6 page in ask.txt (werewolf brown a or b, the claw smear on the paw; the vampire's
+     sunset change; scratch 334 MB and 145 MB to trash after the pick); at night the light
+     steps every color 2 down, so violet dusk and the whole world go ink (the user's q:
+     the vampire's night look, every form's night readability); claw armor degrade in the
+     build, f) a tree branch per form, g)
      lanes: cyborg, vampire, leopard, each with its own morph in and morph out (the
      change itself: particles, light, body, the hud, sound; a forced change back torn,
      kb/morph-detail.txt), shown on a review page first, h) once the feedback is built:

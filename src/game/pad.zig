@@ -10,7 +10,6 @@ const Actions = input.Actions;
 
 pub const Pad = R.Pad;
 
-// what the layout binds and the controls menu draws (art.pad has a glyph for each)
 pub const Control = enum {
     cross,
     circle,
@@ -29,7 +28,6 @@ pub const Control = enum {
     dpad_right,
 };
 pub const Controls = std.enums.EnumSet(Control);
-// the pad button of the same name (the triggers and the stick are axes)
 const button_of = blk: {
     @setEvalBranchQuota(10_000);
     var out: std.enums.EnumArray(Control, ?R.PadButton) = undefined;
@@ -37,16 +35,15 @@ const button_of = blk: {
     break :blk out;
 };
 
-// where a press goes: the world, the bag, the controls menu (over either)
-pub const Context = enum { world, bag, menu };
+pub const Context = enum { world, bag, menu, tree };
 
-pub fn context(menu_open: bool, bag_open: bool) Context {
+pub fn context(menu_open: bool, bag_open: bool, tree_open: bool) Context {
+    if (tree_open) return .tree;
     return if (menu_open) .menu else if (bag_open) .bag else .world;
 }
 
 pub const Binds = std.enums.EnumArray(Action, []const Control);
 
-// the touchpad is no glfw gamepad button, so the bag sits on share (create)
 const world: Binds = .initDefault(@as([]const Control, &.{}), .{
     .up = &.{.stick},
     .down = &.{.stick},
@@ -66,18 +63,29 @@ const world: Binds = .initDefault(@as([]const Control, &.{}), .{
     .menu = &.{.options},
 });
 
-// in a window the d-pad moves the cursor too and circle backs out of it
 pub const binds = std.enums.EnumArray(Context, Binds).init(.{
     .world = world,
     .bag = in_window(back_of(.bag)),
-    .menu = in_window(back_of(.menu)),
+    .menu = with_tree(in_window(back_of(.menu))),
+    .tree = with_tree(in_window(back_of(.tree))),
 });
+
+fn with_tree(window: Binds) Binds {
+    var out = window;
+    var kept: []const Control = &.{};
+    for (window.get(.morph)) |control| {
+        if (control != .triangle) kept = kept ++ .{control};
+    }
+    out.set(.morph, kept);
+    out.set(.tree, &.{.triangle});
+    return out;
+}
 
 fn back_of(ctx: Context) Action {
     return switch (ctx) {
         .world => unreachable,
         .bag => .bag,
-        .menu => .menu,
+        .menu, .tree => .menu,
     };
 }
 
@@ -105,8 +113,6 @@ fn in_window(back: Action) Binds {
     return window;
 }
 
-// per pair of contexts the controls that give other actions in the second (circle has its
-// own rule): one held across the change waits for its release
 const changes = blk: {
     @setEvalBranchQuota(100_000);
     var out = std.enums.EnumArray(Context, std.enums.EnumArray(Context, Controls)).initUndefined();
@@ -130,21 +136,13 @@ fn actions_of(ctx: Context, control: Control) Actions {
     return out;
 }
 
-// the stick engages past `dead_on` of full tilt and lets go under `dead_off`, so a worn
-// stick resting near the edge never drifts. 8 directions of 45 degrees: a direction is on
-// while the tilt's share along it passes cos 67.5 = 0.383, from `dir_on`, until under
-// `dir_off` (65 to 70 degrees: about 2.5 either side of the border)
 const dead_on = 0.25;
 const dead_off = 0.18;
 const dir_on = 0.42;
 const dir_off = 0.34;
-// a trigger is down from `trigger_on` of its travel until it is back under `trigger_off`
 const trigger_on = 0.4;
 const trigger_off = 0.25;
-// circle held this many ticks runs, let go sooner it rolls: 1/3 s (kb/design.txt pad)
 pub const run_ticks = 20;
-// the roll stays pressed this long after the release, like a key tap: it outlasts the
-// longest hit stop (a felling riposte, 14 ticks), which drops presses that start in it
 pub const roll_ticks = 16;
 
 pub const Device = enum { keys, pad };
@@ -154,18 +152,14 @@ pub const Reader = struct {
     l2: bool = false,
     r2: bool = false,
     circle: Circle(run_ticks, roll_ticks) = .{},
-    // controls held into a plug in (a stuck or unmapped trigger reads as held) or across a
-    // context change that gives them another action: nothing until let go
     spent: Controls = .empty,
     fresh: bool = true,
     ctx_was: Context = .world,
     held: Controls = .empty,
-    // last tick's live controls and keyboard actions: the newest press picks the device
     was: Controls = .empty,
     keys_was: Actions = .empty,
     device: Device = .keys,
 
-    // the pad's actions this tick (null: no pad; pulled out mid press it sets off nothing)
     pub fn sample(self: *Reader, src: ?Pad, ctx: Context, keys: Actions) Actions {
         const p = src orelse {
             self.* = .{ .keys_was = keys };
@@ -242,15 +236,10 @@ fn trigger(on: bool, travel: f32) bool {
 
 pub const Tap = enum { none, roll, run, back };
 
-// circle: in the world a tap rolls when let go (the souls way: a hold can still become a
-// run), the roll pressed `pulse` ticks or until the next press; held `hold` ticks it runs
-// until let go; in a window a press backs out once. a press carried into another context
-// waits for its release
 pub fn Circle(comptime hold: u16, comptime pulse: u16) type {
     return struct {
         state: State = .{ .up = 0 },
 
-        // up: ticks of roll left
         const State = union(enum) { up: u16, world: u16, window: Context, spent };
 
         pub fn step(self: *@This(), held: bool, ctx: Context) Tap {
@@ -316,7 +305,6 @@ fn tilt(x: f32, y: f32) Pad {
     return p;
 }
 
-// a reader whose pad was plugged in at rest a tick ago
 fn plugged(ctx: Context) Reader {
     var r: Reader = .{};
     _ = r.sample(.{}, ctx, .empty);
@@ -347,8 +335,6 @@ test "the layout: each control's action in the world, the d-pad and circle in wi
     p.axes.set(.l2, 0.5);
     var r = plugged(.world);
     try testing.expect(r.sample(p, .world, .empty).eql(.initMany(&.{ .heavy, .spell })));
-    // a press does one thing: every control but circle (tap or hold) and the stick (its
-    // directions) is bound once in each context
     for (binds.values) |b| for (std.enums.values(Control)) |c| {
         if (c == .circle or c == .stick) continue;
         var uses: usize = 0;
@@ -369,16 +355,13 @@ test "triggers: down from 0.4 of the travel, up under 0.25" {
 }
 
 test "plugged in holding something (an unmapped trigger reads half pulled): nothing till let go" {
-    // glfw leaves an axis the pad's mapping lacks at 0, a trigger's middle
     var half: Pad = .{};
     half.axes.set(.l2, 0.5);
     half.axes.set(.r2, 0.5);
     var r: Reader = .{};
     for (0..30) |_| try testing.expect(r.sample(half, .world, .empty).eql(.empty));
     try testing.expectEqual(Device.keys, r.device);
-    // the keys still give heavy, the pad adds nothing that hides a new press
     try testing.expect(r.sample(half, .world, .initOne(.heavy)).eql(.empty));
-    // a button held through the plug in counts once it is pressed again
     r = .{};
     const x = pad_of(&.{.cross});
     try testing.expect(r.sample(x, .world, .empty).eql(.empty));
@@ -388,22 +371,18 @@ test "plugged in holding something (an unmapped trigger reads half pulled): noth
 }
 
 test "a control held across a context change that gives it another action waits" {
-    // d-pad down held in the bag (the cursor), the bag closes: no item cycle
     var r = plugged(.bag);
     const dd = pad_of(&.{.dpad_down});
     try testing.expect(r.sample(dd, .bag, .empty).eql(.initOne(.down)));
     try testing.expect(r.sample(dd, .world, .empty).eql(.empty));
     try testing.expect(r.sample(.{}, .world, .empty).eql(.empty));
     try testing.expect(r.sample(dd, .world, .empty).eql(.initOne(.item)));
-    // pressed on the tick the context changed it acts at once
     r = plugged(.world);
     try testing.expect(r.sample(dd, .bag, .empty).eql(.initOne(.down)));
-    // cross means the same everywhere: held into the bag it stays down
     r = plugged(.world);
     const x = pad_of(&.{.cross});
     _ = r.sample(x, .world, .empty);
     try testing.expect(r.sample(x, .bag, .empty).eql(.initOne(.interact)));
-    // the stick walks on through a window
     r = plugged(.world);
     _ = r.sample(tilt(1, 0), .world, .empty);
     try testing.expect(r.sample(tilt(1, 0), .menu, .empty).eql(.initOne(.right)));
@@ -411,20 +390,17 @@ test "a control held across a context change that gives it another action waits"
 
 test "the stick: nothing at rest or drifting, 8 directions, no flicker on a border" {
     var r = plugged(.world);
-    // a worn stick wandering up to 0.24 never engages
     for (0..200) |i| {
         const a: f32 = @floatFromInt(i);
         const len = 0.24 * @abs(@sin(a * 0.37));
         const got = r.sample(tilt(len * @cos(a), len * @sin(a)), .world, .empty);
         try testing.expect(got.eql(.empty));
     }
-    // engaged at 0.3, held down to 0.18, let go under it
     const lens = [_]f32{ 0.3, 0.2, 0.18, 0.17, 0.2, 0.25 };
     const on = [_]bool{ true, true, true, false, false, true };
     for (lens, on) |len, o| {
         try testing.expectEqual(o, r.sample(tilt(len, 0), .world, .empty).contains(.right));
     }
-    // at full tilt all around: one direction or two neighbours, never opposite ones
     r = plugged(.world);
     for (0..720) |i| {
         const deg = @as(f32, @floatFromInt(i)) * 0.5;
@@ -434,7 +410,6 @@ test "the stick: nothing at rest or drifting, 8 directions, no flicker on a bord
         try testing.expect(!(got.contains(.left) and got.contains(.right)));
         try testing.expect(!(got.contains(.up) and got.contains(.down)));
     }
-    // jitter of 2 degrees across each border (22.5 + k 45) changes nothing after the first
     for (0..8) |k| {
         const border = 22.5 + 45 * @as(f32, @floatFromInt(k));
         r = plugged(.world);
@@ -447,15 +422,10 @@ test "the stick: nothing at rest or drifting, 8 directions, no flicker on a bord
             try testing.expect(r.sample(tilt(@cos(a), @sin(a)), .world, .empty).eql(first));
         }
     }
-    // straight up is up (y down)
     r = plugged(.world);
     try testing.expect(r.sample(tilt(0, -1), .world, .empty).eql(.initOne(.up)));
 }
 
-// what circle should give at sample `i`, read off the whole sequence: a press held in one
-// context all along backs out (a window) or runs from its `hold`th tick (the world); let go
-// in the world after a press that stayed there, sooner than `hold`, it rolls for `pulse`
-// ticks while circle stays up
 fn circle_spec(held: []const bool, ctx: []const Context, i: usize, hold: u16, pulse: u16) Tap {
     if (held[i]) {
         var s = i;
@@ -525,21 +495,16 @@ test "the last device used: the newest press, a pad pulled out gives the keys ba
     var r: Reader = .{};
     const w: Actions = .initOne(.up);
     try testing.expectEqual(Device.keys, r.device);
-    // a connected pad at rest changes nothing
     _ = r.sample(.{}, .world, .empty);
     try testing.expectEqual(Device.keys, r.device);
     _ = r.sample(pad_of(&.{.cross}), .world, .empty);
     try testing.expectEqual(Device.pad, r.device);
-    // a key pressed while the pad holds cross
     _ = r.sample(pad_of(&.{.cross}), .world, w);
     try testing.expectEqual(Device.keys, r.device);
-    // both held, nothing new: stays
     _ = r.sample(pad_of(&.{.cross}), .world, w);
     try testing.expectEqual(Device.keys, r.device);
-    // the stick pushed while the key stays down
     _ = r.sample(tilt(1, 0), .world, w);
     try testing.expectEqual(Device.pad, r.device);
-    // a new press on each at once: stays
     _ = r.sample(pad_of(&.{.square}), .world, w.unionWith(.initOne(.run)));
     try testing.expectEqual(Device.pad, r.device);
     _ = r.sample(null, .world, .empty);
@@ -564,14 +529,10 @@ test "hot plug: a fake pad pulled mid press and plugged back sets off nothing st
         rolls += @intFromBool(r.sample(src.pad(), .world, .empty).contains(.roll));
         d.* = r.device;
     }
-    // the tap cut by the pull never rolls; the tap after the replug does (frame 7) until
-    // the next press
     try testing.expectEqual(@as(usize, 1), rolls);
     try testing.expectEqualSlices(Device, &.{
         .keys, .pad, .pad, .keys, .keys, .keys, .pad, .pad, .pad, .pad, .keys,
     }, &device);
-    // a run held while the pad drops out stops; back with circle still held it neither
-    // runs nor rolls until circle is let go and pressed anew
     r = plugged(.world);
     for (0..run_ticks) |_| _ = r.sample(c, .world, .empty);
     try testing.expect(r.sample(c, .world, .empty).contains(.run));

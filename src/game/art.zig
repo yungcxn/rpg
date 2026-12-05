@@ -46,6 +46,7 @@ pub const flat = cell_file.flat;
 pub const hud = cell_file.hud;
 pub const block = cell_file.block;
 pub const menu_atlas = cell_file.menu_atlas;
+pub const tree_parts = @import("art/tree_parts.zig");
 
 pub const Dir = strip_file.Dir;
 pub const Strip = strip_file.Strip;

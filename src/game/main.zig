@@ -66,7 +66,7 @@ fn record(rec: *?sim.Recorder, err: anyerror!void) void {
     };
 }
 
-const Setup = struct { view: [2]f32, assets: [3]u64 };
+const Setup = struct { view: [2]f32, assets: [4]u64 };
 
 fn check_golden(
     io: std.Io,
@@ -262,7 +262,7 @@ pub fn main(init: std.process.Init) !void {
         .map = map,
         .menu = art.menu,
     }) catch |err| crash(err);
-    const assets = engine.capture.assets(art.sheet, art.material, map);
+    const assets = engine.capture.assets(art.sheet, art.material, map, art.menu);
     const write: Write = if (opts.bless) .bless else if (opts.capture) .capture else .check;
 
     var audio: engine.Audio = .{};
@@ -333,7 +333,7 @@ pub fn main(init: std.process.Init) !void {
                 break;
             }
             const keys = input.sample(&renderer);
-            const ctx = pad.context(game.menu_open, game.bag_open);
+            const ctx = pad.context(game.menu_open, game.bag_open, game.tree_open);
             const pads = pad_reader.sample(remote.pad orelse renderer.pad(), ctx, keys);
             look.pad_glyphs = pad_reader.device == .pad;
             const actions = keys.unionWith(pads).unionWith(remote.actions());
@@ -358,10 +358,6 @@ pub fn main(init: std.process.Init) !void {
         const day = .{ sim.lighting.ambient(game.hour()), sim.lighting.sun(game.hour()) };
         const lit = sim.weather.light(wx, game.tick, day[0], day[1]);
         var sprites = scene.sprites(&sprite_buf, &game, look, cam, view, blocks, remote.stress);
-        if (remote.fx.menu) {
-            sprite_buf[sprites.len] = art.menu_atlas(-320, -120, art.menu.w * 8, art.menu.h);
-            sprites = sprite_buf[0 .. sprites.len + 1];
-        }
         if (remote.debug.on) {
             if (debug_last) |l| debug_clock.follow(@floatCast((now - l) * 1000));
             debug_last = now;

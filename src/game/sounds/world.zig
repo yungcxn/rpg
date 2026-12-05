@@ -115,3 +115,58 @@ pub const tired: []const Seg = &.{
         .attack = 0.02,
     },
 };
+
+pub const level_up: []const Seg = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.3,
+        .freq = 1800,
+        .freq_end = 4800,
+        .vol = 0.08,
+        .vol_end = 0.3,
+        .soft = 0.5,
+    },
+    .{
+        .wave = .triangle,
+        .dur = 0.2,
+        .freq = 180,
+        .freq_end = 330,
+        .vol = 0.3,
+        .vol_end = 0.4,
+        .detune = 12,
+    },
+    .{ .wave = .noise, .dur = 0.012, .freq = 4500, .vol = 0.45, .soft = 0.8 },
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.025,
+        .freq = 620,
+        .freq_end = 300,
+        .vol = 0.45,
+        .vol_end = 0.35,
+    },
+    .{
+        .wave = .triangle,
+        .dur = 0.12,
+        .freq = 1318.5,
+        .freq_end = 2637,
+        .vol = 0.45,
+        .vol_end = 0.42,
+        .detune = 10,
+    },
+    .{
+        .wave = .triangle,
+        .dur = 0.24,
+        .freq = 2637,
+        .freq_end = 4186,
+        .vol = 0.42,
+        .vibrato_hz = 14,
+        .vibrato = 0.008,
+        .detune = 14,
+    },
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.18, .freq = 3136, .vol = 0.16 },
+};
+pub const tree_knock: []const Seg = &.{
+    .{ .wave = .triangle, .dur = 0.05, .freq = 170, .freq_end = 110, .vol = 0.45 },
+    .{ .wave = .noise, .dur = 0.03, .freq = 1400, .vol = 0.3, .soft = 0.5 },
+};

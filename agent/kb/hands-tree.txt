@@ -199,7 +199,8 @@ N levels 1, then 2s, the last 3 (a chain of 2: 1 and 3; a lone level 2).
   rock tier 3 (tier 1 is level 1). Saber 2: more curved, a longer smear, a new color; 3:
   fully curved, an extreme smear, green (own names), the chain's finisher sends a thin wave
   forward. Dash and movement: base kit, no node.
-- Vampire (5): red_eyes 1 (red eyes, a faint glow behind the head, less to the front);
+- Vampire (6; Wide drain 2 is the hand drain's reach, vampire_drain on track drain): red_eyes 1
+  (red eyes, a faint glow behind the head, less to the front);
   swarm_2 2 (more bats, a wider fan, the bats return and heal); shield_2 2 (a bigger sphere,
   a slower fade, a push when it breaks). Level 1 of swarm and shield are found tools. Base
   kit: mist step, the hand drain over one enemy in range for mana, the latch (drains
@@ -210,12 +211,19 @@ N levels 1, then 2s, the last 3 (a chain of 2: 1 and 3; a lone level 2).
   claws 1 and 2 (1, 3; claw hits strip armor in a stagger; level 2 spreads to the next
   enemy in the swing). Base: the scratch.
 - Leopard: no node until its move set exists (the 5 spare enhancers).
-- the sum: Blade 22, Body, Signal and Hands 30, Forms 2, Cyborg 20, Vampire 5, Werewolf 12 =
-  91; 54 nodes.
+- the sum: Blade 22, Body, Signal and Hands 30, Forms 2, Cyborg 20, Vampire 7, Werewolf 12 =
+  93; 55 nodes (3 spare of 96).
 - respec (rec, q7): free at the well (a rest point later): every node back, every enhancer
   back. Elsewhere bought is bought.
 
-the menu (part 2, not built):
+the menu (part 2, built 2026-12-05, lane tree: src/game/tree/menu.zig, scene/tree_menu.zig):
+- as built: one tree, no pages (the pad's L1 R1 do nothing there); the pause menu's Tree row (T,
+  pad triangle) opens it, the menu key or triangle closes it back to the pause menu; the d-pad
+  or keys jump to the nearest node that way (a comptime table, graph links count half); hold
+  use 20 ticks to buy: light along the twig 18 ticks, 7 bloom stages of 3, petals and a ring,
+  the children's wake ring; a refusal names what is missing (parent, tool, enhancers) and
+  knocks; the view's focus eases 1/8 a tick, the cursor 1/2; names and about lines are
+  placeholders (tree/words.zig). Below is the first concept.
 - pages: one per branch; the pad's L1 and R1 turn the page. The Forms page has the 2 common
   nodes at the trunk and one portrait bud per gained form that opens its page. Inside the
   240 x 180 view, a comptime check as for every window. Look: a plain garden tree, buds

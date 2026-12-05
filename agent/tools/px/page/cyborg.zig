@@ -47,16 +47,16 @@ pub fn hover(env: Env) ![]Canvas {
     for (out, 0..) |*c, i| {
         c.* = try env.canvas(2);
         const pond = ground - 6;
-        for (pond..Canvas.height) |y| for (0..Canvas.width) |x| {
-            c.cells[y * Canvas.width + x] = if ((y + x / 9) % 7 != 0) 'b' else 'y';
+        for (pond..c.h) |y| for (0..c.w) |x| {
+            c.cells[y * c.w + x] = if ((y + x / 9) % 7 != 0) 'b' else 'y';
         };
         var y: usize = pond;
-        while (y < Canvas.height) : (y += 3) for (0..Canvas.width) |x| {
+        while (y < c.h) : (y += 3) for (0..c.w) |x| {
             if ((x + i * 6 + y * 5) % 24 < 5) {
-                c.cells[y * Canvas.width + x] = if (y % 2 != 0) 'y' else 'W';
+                c.cells[y * c.w + x] = if (y % 2 != 0) 'y' else 'W';
             }
         };
-        for (0..Canvas.width) |x| c.cells[pond * Canvas.width + x] = 'y';
+        for (0..c.w) |x| c.cells[pond * c.w + x] = 'y';
         const cx = 54;
         const gy: f64 = ground - 4 + (if (i % 2 == 1) @as(f64, -1) else 0);
         try env.put(rig, c.*, i, cx, gy, .{});

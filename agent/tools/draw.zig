@@ -318,11 +318,11 @@ pub const Blade = struct {
     style: Style = .rusty,
 };
 
-pub const Style = enum { rusty, great, saber };
+pub const Style = enum { rusty, great, saber, beam1, beam2, beam3 };
 
 const Color = palette.Color;
 
-const Row = struct { side: i32, color: Color, flecks: []const usize = &.{} };
+const Row = struct { side: i32, color: Color, flecks: []const usize = &.{}, stop: usize = 0 };
 
 const Look = struct {
     grip: usize,
@@ -331,6 +331,7 @@ const Look = struct {
     core: Color,
     rows: []const Row,
     guard: []const f64,
+    guard_colors: [2]Color = .{ .orange, .rust },
     outline: Color = .ink,
 };
 
@@ -363,6 +364,45 @@ const looks = std.enums.EnumArray(Style, Look).init(.{
         .guard = &.{},
         .outline = .blue,
     },
+    .beam1 = .{
+        .grip = 3,
+        .grip_color = .navy,
+        .hub = .sky,
+        .core = .snow,
+        .rows = &.{.{ .side = 1, .color = .sky, .stop = 1 }},
+        .guard = &.{1},
+        .guard_colors = .{ .blue, .blue },
+        .outline = .blue,
+    },
+    .beam2 = .{
+        .grip = 3,
+        .grip_color = .wine,
+        .hub = .snow,
+        .core = .snow,
+        .rows = &.{
+            .{ .side = -1, .color = .pink, .stop = 1 },
+            .{ .side = 1, .color = .red },
+            .{ .side = 2, .color = .red, .stop = 5 },
+        },
+        .guard = &.{ 1.5, 1 },
+        .guard_colors = .{ .pink, .red },
+        .outline = .wine,
+    },
+    .beam3 = .{
+        .grip = 4,
+        .grip_color = .navy,
+        .hub = .snow,
+        .core = .snow,
+        .rows = &.{
+            .{ .side = -1, .color = .lime },
+            .{ .side = 1, .color = .lime },
+            .{ .side = -2, .color = .lime, .stop = 6 },
+            .{ .side = 2, .color = .green, .stop = 3 },
+        },
+        .guard = &.{ 2.5, 2, 1.5, 1 },
+        .guard_colors = .{ .lime, .snow },
+        .outline = .navy,
+    },
 });
 
 pub fn blade(grid: Grid, spec: Blade) void {
@@ -386,6 +426,7 @@ pub fn blade(grid: Grid, spec: Blade) void {
         body.first(point, core);
         if (step < first_blade or step >= spec.len + first_blade) continue;
         for (look.rows) |row| {
+            if (step + row.stop >= spec.len + first_blade) continue;
             const fleck = std.mem.indexOfScalar(usize, row.flecks, step) != null;
             const neighbor = [2]i32{
                 point[0] + shade[0] * row.side,
@@ -401,7 +442,7 @@ pub fn blade(grid: Grid, spec: Blade) void {
         @floatFromInt(half_even(guard[1])),
     };
     for ([2]f64{ -1, 1 }) |sign| {
-        const color: Color = if (sign < 0) .orange else .rust;
+        const color = look.guard_colors[if (sign < 0) 0 else 1];
         for (look.guard) |offset| {
             const point = [2]f64{
                 guard_center[0] + side[0] * sign * offset,

@@ -16,6 +16,7 @@ pub const Track = enum(u4) {
     swarm,
     shield,
     eyes,
+    drain,
 };
 
 pub const Needs = union(enum) { none, class: Class, form: Form, any_form, tool: Tool };
@@ -76,6 +77,7 @@ pub const Node = enum(u8) {
     red_eyes,
     swarm_2,
     shield_2,
+    vampire_drain,
     scariness_2,
     scariness_3,
     howl_2,
@@ -103,6 +105,7 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
     .swarm = 1,
     .shield = 1,
     .eyes = 0,
+    .drain = 1,
 });
 
 fn class_twig(class: Class, rule: Node) [2]Info {
@@ -198,6 +201,7 @@ pub const table = blk: {
     t.set(.red_eyes, level(.eyes, 1, .vampire, null, 1, .{ .form = .vampire }));
     t.set(.swarm_2, level(.swarm, 2, .vampire, null, 2, .{ .tool = .bat_swarm }));
     t.set(.shield_2, level(.shield, 2, .vampire, null, 2, .{ .tool = .blood_shield }));
+    t.set(.vampire_drain, level(.drain, 2, .vampire, null, 2, .{ .form = .vampire }));
 
     const wolf: Needs = .{ .form = .werewolf };
     const howl: Needs = .{ .tool = .howl };

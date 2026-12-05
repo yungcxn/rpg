@@ -16,6 +16,7 @@ const particles = @import("../particles.zig");
 const tripod = @import("../tripod.zig");
 const ui_mod = @import("../ui.zig");
 const Game = @import("../Game.zig");
+const Tree = @import("../tree.zig");
 const Reach = @import("Reach.zig");
 const max_health = Game.max_health;
 const tile_index = Game.tile_index;
@@ -391,6 +392,44 @@ test "the ground soaks up in rain and dries slowly after" {
     try t.expect(g.wetness > 0.3 and g.wetness < 0.7);
     for (0..2 * lighting.ticks_per_hour) |_| g.step(.empty);
     try t.expectEqual(@as(f32, 0), g.wetness);
+}
+
+fn tap(g: *Game, a: input.Action) void {
+    g.step(.initOne(a));
+    g.step(.empty);
+}
+
+test "the tree opens from the controls menu, walks, refuses, buys by holding and closes" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    tap(&g, .tree);
+    try t.expect(!g.tree_open and !g.menu_open);
+    tap(&g, .menu);
+    try t.expect(g.menu_open and !g.tree_open);
+    const tick = g.tick;
+    tap(&g, .tree);
+    try t.expect(g.tree_open and g.menu_open);
+    tap(&g, .right);
+    try t.expect(g.tree_menu.node != .blade_root);
+    g.tree_menu.node = .hedgecutter_rule;
+    g.step(.initOne(.interact));
+    try t.expect(g.sounds.contains(.tree_knock));
+    try t.expectEqual(@as(?Tree.Menu.Status, .locked), g.tree_menu.note);
+    g.step(.empty);
+    g.tree_menu.node = .blade_root;
+    const before = g.tree.enhancers;
+    for (0..Tree.Menu.hold_ticks - 1) |_| g.step(.initOne(.interact));
+    try t.expectEqual(before, g.tree.enhancers);
+    g.step(.initOne(.interact));
+    try t.expect(g.sounds.contains(.level_up));
+    try t.expectEqual(before - 1, g.tree.enhancers);
+    try t.expect(g.tree.owned.contains(.blade_root));
+    g.step(.empty);
+    tap(&g, .menu);
+    try t.expect(!g.tree_open and g.menu_open);
+    tap(&g, .menu);
+    try t.expect(!g.menu_open);
+    try t.expectEqual(tick + 1, g.tick);
 }
 
 test "the controls menu holds the world, closes on its key, quits on the item key" {
