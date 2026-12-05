@@ -226,3 +226,5 @@
 2026-12-05-37 a bought vessel no longer reads as a spend
 2026-12-05-38 wrap names the box when it has no room
 2026-12-05-39 tree crown grown by rule, botany checks
+2026-12-05-40 tree seam: trunk tapers into the leader
+2026-12-05-41 reference sheets catalogued, picks per asset

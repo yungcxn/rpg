@@ -11,3 +11,6 @@ proofs/.lake/
 agent/reference/*
 !agent/reference/README.txt
 !agent/reference/sounds.txt
+agent/scratch/
+!agent/reference/catalog.txt
+!agent/reference/fetch.py

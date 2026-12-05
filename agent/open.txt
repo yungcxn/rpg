@@ -1,13 +1,17 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
-- crew tree-seam-1 (sonnet, lane tree-seam): the seam, measured: the trunk ends in two flat
-  shelves at (463, 297) and (519, 302), the leader starts inside it; taper into one outline,
-  nothing else changes (crop before in its job dir). Leaves: better (the user)
-- refs (the user 2026-12-05: "i would work more with real refs ... enhance the amount of
-  inspiration sheets and then analyze before you choose inspos"): 29 games added to
-  agent/reference/fetch.py (fetching); next a catalog job: kb/references.txt, per sheet what
-  it shows, measured traits, which of our assets it serves; briefs pick from it (art.txt 0)
+- tree-seam merged (tree-seam-1, sonnet, $0.36, 12 min: the method works): the trunk tapers
+  into the leader (taper 24, 16), 371 px changed, all in the box, 0 outside; looked at 6x by
+  the main session: the shelf gone, a slight bend left at (460, 312), a short diagonal shoulder
+  on the right at y 320 (a longer taper would let the leader's start cap poke out). A bake
+  takes 3 min.
+- refs (the user 2026-12-05: "i would work more with real refs ... analyze before you choose
+  inspos"): 29 games fetched (269 sheets in all), catalogued (refs-catalog-1, sonnet, $1.83):
+  kb/references.txt picks per asset, agent/reference/catalog.txt per sheet. Gaps: tilesets and
+  terrain, trees and flora, the skill tree art, ui and menus, a real vampire, top down ruins
+  (sprite pages skip tiles and menus; Castlevania, Soul Blazer, Secret of Evermore are not on
+  the site): a second source for maps and tilesets is the user's call (q)
 - visual method (art.txt 0, the user's picks): next build the complaint list per asset as a
   check (spots, 6x before | after in each result); then recorded hand fix patches, critics
   with crops and complaints, an outline kink check, the tree bake as a px subcommand
@@ -68,9 +72,11 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   swagger, b big head, c noodle, d bruiser, e showman, f its own) with smaller front ears, more
   dots, a comic walk; page 2026-12-05-leopard-5. Round 4's weak spots: kb in its result. Rounds
   1 to 3 scratch and the leopard, leopard3 worktrees to trash after round 5's pick
-- crew wolf-front-1 (sonnet): the user: the werewolf's front face does not read as a face (the
-  eyes); cause measured, three face options on page 2026-12-05-wolf-front (agent/art/werewolf/
-  face_down_<n>.txt)
+- crew wolf-face-apply-1 (sonnet, lane wolf-face): the user picked c, levels 2 and 3 eyes
+  yellow instead of red (taste.txt); into the sheet through the repo pipeline, changed px only
+  in the down faces. Cause found by wolf-front-1: two eye sets (render slits plus the paste).
+  Later: howl and pounce, up and side faces unchecked; px grade takes px cell sizes though its
+  help says tiles; log 2026-12-05-35 omits the render slits
 - noticed (lane cards-fix): taps with step 1 between lose the second press (no release
   tick; tests/live/cards.txt still has one: tap right, step 1, tap left); the tap union lives
   in control.zig (a queue with a release tick per tap would end it); the slot pick golden
