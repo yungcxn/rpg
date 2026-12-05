@@ -19,6 +19,7 @@ const pair = @import("px/pair.zig");
 const smear = @import("px/smear.zig");
 const grid_ops = @import("px/grid_ops.zig");
 const font = @import("px/font.zig");
+const cards = @import("px/cards.zig");
 
 const Command = struct {
     name: []const u8,
@@ -28,6 +29,15 @@ const Command = struct {
 };
 
 const commands = [_]Command{
+    .{
+        .name = "cards",
+        .args = "[atlas.png] [preview.png]",
+        .help =
+        \\draw the card binder's art (folio, 21 card faces, halves, thumbs, edges, the back, the
+        \\hud minis) and set it into the menu atlas under the skill tree, rows 81 on
+        ,
+        .run = cards.command,
+    },
     .{
         .name = "get",
         .args = "<tx> <ty> <w> <h>",

@@ -35,10 +35,11 @@ const button_of = blk: {
     break :blk out;
 };
 
-pub const Context = enum { world, bag, menu, tree };
+pub const Context = enum { world, bag, menu, tree, cards };
 
-pub fn context(menu_open: bool, bag_open: bool, tree_open: bool) Context {
+pub fn context(menu_open: bool, bag_open: bool, tree_open: bool, cards_open: bool) Context {
     if (tree_open) return .tree;
+    if (cards_open) return .cards;
     return if (menu_open) .menu else if (bag_open) .bag else .world;
 }
 
@@ -66,9 +67,21 @@ const world: Binds = .initDefault(@as([]const Control, &.{}), .{
 pub const binds = std.enums.EnumArray(Context, Binds).init(.{
     .world = world,
     .bag = in_window(back_of(.bag)),
-    .menu = with_tree(in_window(back_of(.menu))),
+    .menu = with_cards(with_tree(in_window(back_of(.menu)))),
     .tree = with_tree(in_window(back_of(.tree))),
+    .cards = with_cards(in_window(back_of(.cards))),
 });
+
+fn with_cards(window: Binds) Binds {
+    var out = window;
+    var kept: []const Control = &.{};
+    for (window.get(.attack)) |control| {
+        if (control != .r1) kept = kept ++ .{control};
+    }
+    out.set(.attack, kept);
+    out.set(.cards, &.{.r1});
+    return out;
+}
 
 fn with_tree(window: Binds) Binds {
     var out = window;
@@ -85,7 +98,7 @@ fn back_of(ctx: Context) Action {
     return switch (ctx) {
         .world => unreachable,
         .bag => .bag,
-        .menu, .tree => .menu,
+        .menu, .tree, .cards => .menu,
     };
 }
 
@@ -114,7 +127,7 @@ fn in_window(back: Action) Binds {
 }
 
 const changes = blk: {
-    @setEvalBranchQuota(100_000);
+    @setEvalBranchQuota(400_000);
     var out = std.enums.EnumArray(Context, std.enums.EnumArray(Context, Controls)).initUndefined();
     for (std.enums.values(Context)) |from| for (std.enums.values(Context)) |to| {
         var set: Controls = .empty;

@@ -161,6 +161,8 @@ pub const Sfx = enum {
     tree_knock,
     tree_rise,
     tree_breath,
+    sleeve_crinkle,
+    card_snap,
 };
 
 const families = .{

@@ -1,0 +1,7 @@
+done: lane cards merged (sonnet 4.23 usd): 21 cards' data and rules, the binder menu, Cards
+  row (B, pad R1), sleeve_crinkle and card_snap, hud minis, px cards atlas with 21 faces and
+  the lattice back; conflicts in sounds.zig, sounds/world.zig, Game.zig resolved by hand (both
+  sides); captures rewritten, controls images gain the Cards row. Gate green with --gpu.
+done: the user's wishes into open.txt and taste.txt: tree bud and flower visuals (item 1), ui
+  overhaul with design patterns to pick, the hud composition and one text fit routine (item
+  2), card text overflow (item 8), the leopard morph reminder (item 6).

@@ -1,8 +1,11 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
-- lane cards (job dir agent/crew/cards-binder-1, brief written, worktree ~/Documents/rpg-lanes/
-  cards): binder part A with all 21 silhouettes (kb/cards.txt opening).
+- noticed (lane cards): ctl taps with no step between land in one tick; Lights Out's night is
+  hard hours (under 5, from 21) instead of the lighting's own night; Field Mouse's tall plants
+  field never goes live (no wheat or reed check); taking a card off is instant (crinkle only);
+  Featherweight and Afterclap break with a forced hyphen; Homesick's text reaches 4 px above
+  the folio edge; binder pages 2 to 6 and the slot pick never rendered; cards-2 scratch.
 - noticed (lane tools-fix): werewolf and vampire page strips need r_ kit frames that exist
   in no dir on disk (only cyborg-levels-4/5, forms-kits), so they cannot be rebuilt; px page
   aborts at the first missing rig file with FileNotFound and no file name.
@@ -19,7 +22,20 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      Tree row and open animation b done (tree-open: rise 24 ticks, slide 8, tree_rise and
      tree_breath; rise_from_y 612 tuned to a 180 high view, a taller one shows dead frames;
      the rise lands on the last node, not the trunk); open: a hold sound, the light run
-     brightening the wood; then each form's lane wires its levels
+     brightening the wood; then each form's lane wires its levels; visuals (the user
+     2026-12-05): the bud bigger and better looking, the states told apart more clearly, the
+     unclear notch on top of the bud reworked or cut; the flower its own per branch (wolf one
+     kind, cyborg another) and per level; a review page first
+  2. ui overhaul (the user 2026-12-05, taste.txt): a) ui design patterns proposed as a review
+     page (several whole looks, the blue window bg replaced), the user picks one; b) the pick
+     built over every window, the hud, the tree menu's plates and the binder; the hud's
+     weapon beside the bars and the held item do not fit together: one composition; c) text
+     layout math in general: one fit and align routine every text box goes through (measured
+     in the face it draws in, wrap, a box's inner edges from the art, comptime check of the
+     widest content per box, no overflow anywhere; kb/ui.txt plate rule); d) the text in
+     general too big (the user): a smaller font face offered on the pattern page (the
+     current cap 6 px of a 180 px view); every ui look judged at the real fullscreen scale,
+     not only 320x180 goldens and upscaled crops (that blind spot let the size pass)
   3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
      (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
      user's freesound token for the first search; ~25 files (animals, steps, machinery,
@@ -29,8 +45,10 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      Wren, b) done: Shepherd's Reach, Shears, Boulderhead, Well Chain, c) the branch
      table and movement in code (after the game lane: Game, combat, Player), d) a lane per
      class (frames, smear, particles, sounds, the specialty)
-  6. forms (kb/design.txt forms, kits review, form levels): a) review grid (all options
-     of a slot on one page: done), b) cyborg movement picked (one dash: afterimages,
+  6. forms (kb/design.txt forms, kits review, form levels): the leopard morph (the user's
+     wish 2026-12-04, kb/design.txt leopard, kb/morph-detail.txt) has had no round yet, the
+     user reminded 2026-12-05: its first draft round after the vampire lane; a) review grid
+     (all options of a slot on one page: done), b) cyborg movement picked (one dash: afterimages,
      skate line, rail ground circle; the punch breaks rocks), c) the
      cyborg charge (5 levels for cannon and punch) and saber (3 levels) page: crew
      round 6 merged (rounds 2 to 5 in agent/tools/px/page: cannon, punch, fx, saber,
@@ -67,7 +85,12 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   8. cards (the user 2026-12-05): 3 worn cards, each a perk; the first is Slow Soul
      (wake); deck and system picked (kb/cards.txt: 21 cards with Haki and Afterclap);
      look, art (solid silhouette) and 2 line names picked (kb/cards.txt); body whole and
-     the lattice back picked (kb/cards.txt); next the binder in code (its
+     the lattice back picked (kb/cards.txt); binder part A merged 2026-12-05 (lane cards, crew
+     cards-binder-1: cards.zig rules, cards/info.zig 21 cards, cards/menu.zig, scene/binder.zig,
+     zig build px -- cards, atlas rows 81 to 110; dev start owns 5); the 17 new silhouettes
+     and the folio not reviewed yet (a page); the
+     card texts too big and overflowing (the user: "i hate overflow"): fit them (with 2c);
+     next the binder in code (its
      27 materials, max_cell 1024 x 800; pocket numbers placeholders); cards-look scratch
      105 MB to trash
   9. the queue: death screen still air, wolf-change, wolf-art, hands and tree

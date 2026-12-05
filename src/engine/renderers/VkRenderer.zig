@@ -534,6 +534,7 @@ test "key codes are the glfw codes" {
         .{ .n, c.GLFW_KEY_N },
         .{ .t, c.GLFW_KEY_T },
         .{ .u, c.GLFW_KEY_U },
+        .{ .b, c.GLFW_KEY_B },
     };
     try std.testing.expectEqual(std.enums.values(Renderer.Key).len, expected.len);
     inline for (expected) |pair| {

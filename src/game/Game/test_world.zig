@@ -468,3 +468,70 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
     h.step(input.Actions.initOne(.item));
     try t.expect(!h.quit);
 }
+
+test "the controls menu lists a Cards row bound to the cards action" {
+    var found = false;
+    for (input.menu_groups) |g| for (g.entries) |e| {
+        found = found or e.act == .cards;
+    };
+    try std.testing.expect(found);
+}
+
+test "the binder opens from the pause menu, wears a card at the well, and the hud shows it" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
+    tap(&g, .cards);
+    try t.expect(!g.cards_open and !g.menu_open);
+    g.teleport(20, 21);
+    try t.expect(g.near_well());
+    tap(&g, .menu);
+    tap(&g, .cards);
+    try t.expect(g.cards_open and g.menu_open);
+    try t.expectEqual(@as(u8, 0), g.cards.worn_count());
+    g.step(.initOne(.interact));
+    try t.expect(g.sounds.contains(.sleeve_crinkle));
+    g.step(.empty);
+    var snapped = false;
+    for (0..Game.Cards.Menu.anim_ticks) |_| {
+        g.step(.empty);
+        snapped = snapped or g.sounds.contains(.card_snap);
+    }
+    try t.expect(snapped);
+    try t.expectEqual(@as(?Game.Cards.Card, .slow_soul), g.cards.worn[0]);
+    try t.expectEqual(Game.Cards.Mini.lit, g.cards.mini_of(0, g.card_context()));
+    tap(&g, .menu);
+    try t.expect(!g.cards_open and g.menu_open);
+    tap(&g, .menu);
+    try t.expect(!g.menu_open);
+}
+
+test "away from the well the binder refuses a swap" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.teleport(40, 30);
+    try t.expect(!g.near_well());
+    tap(&g, .menu);
+    tap(&g, .cards);
+    g.step(.initOne(.interact));
+    try t.expect(g.sounds.contains(.tree_knock));
+    try t.expectEqual(@as(u8, 0), g.cards.worn_count());
+    try t.expectEqual(@as(?Game.Cards.Menu.Note, .not_here), g.cards_menu.note);
+}
+
+test "two cards worn one after the other through the game" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.teleport(20, 21);
+    tap(&g, .menu);
+    tap(&g, .cards);
+    tap(&g, .interact);
+    for (0..Game.Cards.Menu.anim_ticks + 10) |_| g.step(.empty);
+    try t.expectEqual(@as(?Game.Cards.Card, .slow_soul), g.cards.worn[0]);
+    tap(&g, .right);
+    try t.expectEqual(@as(u8, 1), g.cards_menu.pocket);
+    tap(&g, .interact);
+    try t.expect(g.cards_menu.anim != null);
+    for (0..Game.Cards.Menu.anim_ticks + 10) |_| g.step(.empty);
+    try t.expectEqual(@as(?Game.Cards.Card, .homesick), g.cards.worn[1]);
+}

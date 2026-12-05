@@ -20,6 +20,7 @@ const sight = @import("sight.zig");
 const ui_mod = @import("ui.zig");
 const kit_mod = @import("kit.zig");
 const Tree = @import("tree.zig");
+pub const Cards = @import("cards.zig");
 
 const Game = @This();
 pub const Reach = @import("Game/Reach.zig");
@@ -64,6 +65,7 @@ const echo_ticks = 24;
 pub const echo_gain = 101;
 const echo_pitch = -15;
 pub const talk_reach_px = 12;
+pub const well_reach_px = 40;
 const hop_height = 24;
 pub const apple_every_bush = 4;
 pub const apple_every_pot = 3;
@@ -126,6 +128,9 @@ ui: ui_mod.State = .{},
 menu_open: bool = false,
 tree_open: bool = false,
 tree_menu: Tree.Menu = .{},
+cards: Cards = .start(),
+cards_open: bool = false,
+cards_menu: Cards.Menu = .{},
 quit: bool = false,
 health: u8 = max_health,
 hurt_cool: u16 = 0,
@@ -430,11 +435,14 @@ fn menu(self: *Game, actions: input.Actions) bool {
     const toggle = actions.contains(.menu) and !self.prev.contains(.menu);
     const quit = actions.contains(.item) and !self.prev.contains(.item);
     const tree = actions.contains(.tree) and !self.prev.contains(.tree);
+    const binder = actions.contains(.cards) and !self.prev.contains(.cards);
     if (!toggle and !self.menu_open) return false;
     self.sounds = .empty;
     self.calls = .{};
     if (self.tree_open) {
         self.step_tree(actions, toggle or tree);
+    } else if (self.cards_open) {
+        self.step_cards(actions, toggle or binder);
     } else if (toggle) {
         self.menu_open = !self.menu_open;
         self.sounds.insert(if (self.menu_open) .bag_open else .bag_close);
@@ -443,6 +451,10 @@ fn menu(self: *Game, actions: input.Actions) bool {
         self.tree_menu.open();
         self.sounds.insert(.tree_rise);
         self.sounds.insert(.tree_breath);
+    } else if (binder) {
+        self.cards_open = true;
+        self.cards_menu.open();
+        self.sounds.insert(.bag_open);
     } else if (quit) {
         self.quit = true;
     }
@@ -465,6 +477,47 @@ fn step_tree(self: *Game, actions: input.Actions, leave: bool) void {
     if (ev.moved) self.sounds.insert(.switch_item);
     if (ev.refused) self.sounds.insert(.tree_knock);
     if (ev.bought != null) self.sounds.insert(.level_up);
+}
+
+fn step_cards(self: *Game, actions: input.Actions, leave: bool) void {
+    const picking = self.cards_menu.picking != null;
+    if (leave and !picking) {
+        self.cards_open = false;
+        self.sounds.insert(.bag_close);
+        return;
+    }
+    const confirm = actions.contains(.interact) and !self.prev.contains(.interact);
+    const ev = self.cards_menu.step(&self.cards, self.near_well(), .{
+        .dir = .{ axis(actions, self.prev, .left, .right), axis(actions, self.prev, .up, .down) },
+        .confirm = confirm,
+        .back = leave,
+    });
+    if (ev.moved) self.sounds.insert(if (ev.page_turned) .page else .switch_item);
+    if (ev.lifted or ev.took_off) self.sounds.insert(.sleeve_crinkle);
+    if (ev.snapped) self.sounds.insert(.card_snap);
+    if (ev.refused) self.sounds.insert(.tree_knock);
+}
+
+pub fn near_well(self: *const Game) bool {
+    const feet = self.player.feet_middle();
+    for (self.world.thing_pos, self.world.thing_kind) |p, k| {
+        if (k != .well) continue;
+        const r = world_mod.thing_foot(k, p);
+        const dx = feet[0] - (r[0] + r[2] / 2);
+        const dy = feet[1] - (r[1] + r[3] / 2);
+        if (dx * dx + dy * dy <= well_reach_px * well_reach_px) return true;
+    }
+    return false;
+}
+
+pub fn card_context(self: *const Game) Cards.Context {
+    const h = self.hour();
+    return .{
+        .night = h < 5 or h >= 21,
+        .wolf = self.player.form == .wolf,
+        .blades = self.player.form == .human and self.player.weapon != .claws,
+        .lantern = self.inventory.held == .lantern,
+    };
 }
 
 fn step_ui(self: *Game) void {

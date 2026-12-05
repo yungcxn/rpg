@@ -45,8 +45,8 @@ gates (all green before done): zig run agent/tools/gate.zig
   zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
   the lean vectors check, the headless golden run and its replay when src, assets or
   tests changed.
-- --gpu after render changes: also the nine gpu live tests (look, light_fx, day_fx,
-  motion, weather, sword, robot, particles, menu) with --float, one after another. If the gpu
+- --gpu after render changes: also the ten gpu live tests (look, light_fx, day_fx,
+  motion, weather, sword, robot, particles, menu, cards) with --float, one after another. If the gpu
   is unwell, run them with --headless and say so.
 - prints one line per step and the tail of a failure; green writes the stamp the Stop
   hook checks. Over budget (budgets.txt): a debt line by itself.
