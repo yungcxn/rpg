@@ -31,6 +31,14 @@ const pad_notes = std.enums.EnumArray(input.Action, []const u8).initDefault("", 
 
 const note_gap = 3;
 
+comptime {
+    for (pad_notes.values) |note| {
+        if (note.len == 0) continue;
+        const box: fit.Space = .{ .w = text.line_px(note) + 3, .h = art.plate.key_h + 2 };
+        box.require_at(1, 1, note, .{}, "pad note");
+    }
+}
+
 pub fn caps_px(e: input.Entry, ctx: pad.Context, glyphs: bool) u16 {
     @setEvalBranchQuota(100_000);
     const a = e.act orelse return keys_px(e.keys);

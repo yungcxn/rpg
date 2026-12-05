@@ -115,7 +115,7 @@ def joinOpt : Option Ext → Ext → Option Ext
 def apart (above : Option Ext) (p : Ext) : Bool :=
   match above with
   | none => true
-  | some a => decide (a.b + 1 ≤ p.t)
+  | some a => decide (a.b ≤ p.t)
 
 def push (w edge line : Int) (how : Align) (s : Acc) : Option Ext → Acc
   | none => { s with above := none, idx := s.idx + 1 }
@@ -138,7 +138,8 @@ def stackFits (w h edge line : Int) (how : Align) (rows : List (Option Ext)) : B
 
 
 /-- the rows the stack accepts, row by row: each row lies within the box with the margin, and
-no row touches the nearest non blank row above it (a blank row ends the check, as in zig) -/
+no row overlaps the nearest non blank row above it; they may touch (a descender's shadow on
+the next row's cap at line 10, the user's pick); a blank row ends the check, as in zig -/
 def Good (w edge line : Int) (how : Align) : Option Ext → Int → List (Option Ext) → Prop
   | _, _, [] => True
   | _, i, none :: rest => Good w edge line how none (i + 1) rest
@@ -174,7 +175,7 @@ theorem good_iff (w edge line : Int) (how : Align) (rows : List (Option Ext)) :
     ∀ (a : Option Ext) (i : Int), Good w edge line how a i rows ↔
       ∀ (k : Nat) (e : Ext), rows[k]? = some (some e) →
         across w edge (xAt w edge how e) e ∧
-        ∀ p, prevBottom a i line rows k = some p → p + 1 ≤ e.t + (i + k) * line := by
+        ∀ p, prevBottom a i line rows k = some p → p ≤ e.t + (i + k) * line := by
   induction rows with
   | nil => intro a i; simp [Good]
   | cons o rest ih =>
@@ -328,12 +329,12 @@ theorem whole_cover (w edge line : Int) (how : Align) (rows : List (Option Ext))
           simp only [Int.add_mul, Int.one_mul] at h1 h2 ⊢ <;> omega
 
 /-- require accepts a stack of rows exactly when every row is across with the margin, no
-row touches the one right above it and the whole block's height plus both margins fits -/
+row overlaps the one right above it and the whole block's height plus both margins fits -/
 theorem stack_fits_iff (w h edge line : Int) (how : Align) (rows : List (Option Ext)) :
     stackFits w h edge line how rows = true ↔
       (∀ (k : Nat) (e : Ext), rows[k]? = some (some e) →
         across w edge (xAt w edge how e) e ∧
-        ∀ p, prevBottom none 0 line rows k = some p → p + 1 ≤ e.t + (0 + k) * line) ∧
+        ∀ p, prevBottom none 0 line rows k = some p → p ≤ e.t + (0 + k) * line) ∧
       (h = 0 ∨ wholeH (run w edge line how {} rows).whole + 2 * edge ≤ h) := by
   have hr := run_ok w edge line how rows {}
   have hg := good_iff w edge line how rows none 0

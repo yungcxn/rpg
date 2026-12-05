@@ -12,8 +12,8 @@ pub const rim: Rims = blk: {
     const P = art.plate;
     const left = fit.flat_rect(.sheet, P.middle[0][0], 15, 8);
     const right = fit.flat_rect(.sheet, P.middle[0][2], 0, 8);
-    const top = fit.flat_rect(.sheet, P.top[0], 7, 4);
-    const bottom = fit.flat_rect(.sheet, P.bottom[0], 8, 9);
+    const top = fit.flat_rect(.sheet, P.top[0], 7, 5);
+    const bottom = fit.flat_rect(.sheet, P.bottom[0], 8, 8);
     break :blk .{
         .left = left.x,
         .top = top.y,
@@ -36,8 +36,8 @@ pub fn in_inner(x: u32, y: u32) [2]i32 {
 pub const inset = 9;
 pub const rule_inset = 4;
 
-const tab_pad = 5;
-const tab_dx = 6;
+pub const tab_pad = 5;
+pub const tab_dx = 6;
 const tab_overlap = 6;
 const tab_rise = art.plate.tab_h - tab_overlap;
 
@@ -116,10 +116,11 @@ pub fn strip(out: []art.Sprite, cells: [3]u32, x: f32, y: f32, w: u16) usize {
 }
 
 pub fn tab(out: []art.Sprite, x: f32, y: f32, label: []const u8, person: bool) usize {
-    const w = text.line_px(label) + 2 * tab_pad;
+    const label_px = if (person) text.line_px(label) else text.bold_px(label);
+    const w = label_px + 2 * tab_pad;
     const cells = if (person) art.plate.tab_red else art.plate.tab;
     var n = strip(out, cells, x + tab_dx, y - tab_rise, w);
-    const setting: ink.Ink = .{ .plain = if (person) .plain else .dark };
+    const setting: ink.Ink = .{ .plain = if (person) .plain else .gild };
     n += ink.text_at(out[n..], label, x + tab_dx + tab_pad, y - tab_rise + 2, setting);
     return n;
 }
@@ -135,10 +136,10 @@ pub fn rule(out: []art.Sprite, x: f32, y: f32, w: u32) usize {
     return n;
 }
 
-test "plate: the navy inside sits 3 px from the sides and 4 from the top and bottom" {
+test "plate: the ink inside sits 5 px from every side, inside the wine hairline" {
     const t = @import("std").testing;
-    try t.expectEqual(Rims{ .left = 3, .top = 4, .right = 3, .bottom = 4 }, rim);
+    try t.expectEqual(Rims{ .left = 5, .top = 5, .right = 5, .bottom = 5 }, rim);
     const space = inner(.{ .w = 208, .h = 54 });
-    try t.expectEqual(@as(u16, 202), space.w);
-    try t.expectEqual(@as(u16, 46), space.h);
+    try t.expectEqual(@as(u16, 198), space.w);
+    try t.expectEqual(@as(u16, 44), space.h);
 }

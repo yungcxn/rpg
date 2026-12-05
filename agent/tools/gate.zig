@@ -21,9 +21,12 @@ const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/g
 const replay = "zig run agent/tools/ctl.zig -- --launch --headless replay";
 const lake = "~/.elan/bin/lake -d proofs build";
 const vectors = "proofs/.lake/build/bin/vectors check tests/vectors";
-const gpu_live = [_][]const u8{
-    "look",  "light_fx", "day_fx", "motion", "weather", "sword", "robot", "particles", "menu",
-    "cards",
+// the live tests on the real gpu in a window: frame time and validation (look), and the two
+// whose bounds hold at 1280x720 only (day_fx luma, motion flicker); the rest pass on lavapipe
+// headless too and run there in parallel, no window (the user 2026-12-05: no pile of windows)
+const gpu_window = [_][]const u8{ "look", "day_fx", "motion" };
+const gpu_headless = [_][]const u8{
+    "light_fx", "weather", "sword", "robot", "particles", "menu", "cards",
 };
 
 const status_files = [_][]const u8{
@@ -61,7 +64,14 @@ pub fn main(init: std.process.Init) !void {
     const parallel = cmds.items.len;
     if (proofs) try cmds.append(arena, vectors);
     if (live) try cmds.appendSlice(arena, &.{ golden, replay });
-    if (gpu) for (gpu_live) |name| try cmds.append(arena, try std.fmt.allocPrint(
+    const second = cmds.items.len;
+    if (gpu) for (gpu_headless) |name| try cmds.append(arena, try std.fmt.allocPrint(
+        arena,
+        "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/{s}.txt",
+        .{name},
+    ));
+    const second_end = cmds.items.len;
+    if (gpu) for (gpu_window) |name| try cmds.append(arena, try std.fmt.allocPrint(
         arena,
         "zig run agent/tools/ctl.zig -- --launch --float @tests/live/{s}.txt",
         .{name},
@@ -78,7 +88,12 @@ pub fn main(init: std.process.Init) !void {
         if (i < parallel) threads[i] = try std.Thread.spawn(.{}, run, .{ io, s });
     }
     for (threads[0..parallel]) |t| t.join();
-    for (steps[parallel..]) |*s| run(io, s);
+    for (steps[parallel..second]) |*s| run(io, s);
+    for (steps[second..second_end], second..) |*s, i| {
+        threads[i] = try std.Thread.spawn(.{}, run, .{ io, s });
+    }
+    for (threads[second..second_end]) |t| t.join();
+    for (steps[second_end..]) |*s| run(io, s);
 
     var buf: [4096]u8 = undefined;
     var fw = Io.File.stdout().writer(io, &buf);

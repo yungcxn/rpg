@@ -80,26 +80,27 @@ def randomCase (limit seed : Nat) : List Word := Id.run do
 
 def run (n w : Nat) (s := Style.plain) : Word := List.replicate n (w, s)
 
-def full : Word := run 31 5 ++ run 1 4
-def half : Word := run 15 5 ++ run 1 3
-def half' : Word := run 15 5 ++ run 1 4
+def full : Word := run 49 5 ++ run 1 4
+def half : Word := run 24 5 ++ run 1 3
+def half' : Word := run 24 5 ++ run 1 4
+def half'' : Word := run 24 5 ++ run 1 5
 def bold97 : Word := run 12 7 .bold ++ run 1 1 .bold
-def cursive89 : Word := run 14 5 .cursive ++ run 1 3 .cursive
-def cursive90 : Word := run 14 5 .cursive ++ run 1 4 .cursive
+def cursiveFit : Word := run 32 5 .cursive ++ run 1 4 .cursive
+def cursiveOver : Word := run 32 5 .cursive ++ run 1 5 .cursive
 def cursiveMid : Word := [(3, .plain), (4, .cursive), (2, .cursive), (5, .plain), (3, .bold)]
 def cursiveEnd : Word := [(2, .plain), (3, .cursive), (4, .cursive)]
 def boldWord : Word := run 2 7 .bold ++ run 1 2 .bold
 
 example : wordPx full = cols := rfl
-example : wordPx half + space + wordPx half = cols := rfl
-example : wordPx half + space + wordPx half' = cols + 1 := rfl
-example : wordPx bold97 + space + wordPx cursive89 = cols := rfl
-example : wordPx bold97 + space + wordPx cursive90 = cols + 1 := rfl
+example : wordPx half + space + wordPx half' = cols := rfl
+example : wordPx half + space + wordPx half'' = cols + 1 := rfl
+example : wordPx bold97 + space + wordPx cursiveFit = cols := rfl
+example : wordPx bold97 + space + wordPx cursiveOver = cols + 1 := rfl
 example : wordPx cursiveMid = 22 ∧ wordPx cursiveEnd = 13 ∧ wordPx boldWord = 18 := ⟨rfl, rfl, rfl⟩
 
 def edges : List (List Word) :=
-  [[], [run 1 1], [full], [full, full], [half, half], [half, half'], [bold97, cursive89],
-   [bold97, cursive90], [cursiveMid], [cursiveEnd], [boldWord],
+  [[], [run 1 1], [full], [full, full], [half, half'], [half, half''], [bold97, cursiveFit],
+   [bold97, cursiveOver], [cursiveMid], [cursiveEnd], [boldWord],
    [cursiveMid, cursiveEnd, boldWord, cursiveEnd, cursiveMid], List.replicate 150 (run 1 1),
    [full, full, full], [full, full, full, run 1 1],
    List.replicate 6 half, List.replicate 6 half ++ [run 1 1]]

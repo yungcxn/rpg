@@ -1,8 +1,8 @@
 # plate middle, fill, 4 rows
-nnnnnnnnnnnnnnnn
-nnnnnnnnnnnnnnnn
-nnnnnnnnnnnnnnnn
-nnnnnnnnnnnnnnnn
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
 ................
 ................
 ................

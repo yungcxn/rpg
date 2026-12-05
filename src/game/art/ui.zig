@@ -25,10 +25,10 @@ pub const font = struct {
         .gild = 95,
         .dark = 94,
     });
-    pub const line = 12;
+    pub const line = 10;
     pub const cap = 7;
     pub const descender = 2;
-    pub const space = 3;
+    pub const space = 2;
     pub const cursive_lead = 1;
     pub const upright = widths(.plain);
     pub const cursive = widths(.cursive);
@@ -78,7 +78,7 @@ pub const plate = struct {
     pub const key = row3(68);
     pub const end_px = 4;
     pub const mid_px = 8;
-    pub const tab_h = 13;
+    pub const tab_h = 15;
     pub const key_h = 10;
 
     fn row3(tx: u8) [3]u32 {
@@ -153,5 +153,6 @@ pub const stamina = struct {
     }
 };
 
+pub const ground_shadow = [2]u32{ cell(0, 45), cell(1, 45) };
 pub const next_arrow = cell(10, 45);
 pub const talk_bubble = glowing(cell(9, 45));

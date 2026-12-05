@@ -214,3 +214,6 @@
 2026-12-05-25 debt: slow zig run agent/tools/ctl.zig -- --launch
 2026-12-05-26 structure-fix, verify2 merged; one game window at a time
 2026-12-05-27 lane specialties merged: Boundary, Freewheel, Shed, Turnabout, Footing
+2026-12-05-28 lane ui-build merged: ink and tin windows, two row hud, line 10
+2026-12-05-29 debt: slow zig run agent/tools/ctl.zig -- --launch --headless
+2026-12-05-30 no orphan test windows, gpu gate mostly headless

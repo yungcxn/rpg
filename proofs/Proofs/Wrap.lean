@@ -10,8 +10,8 @@ namespace Wrap
 def gap := 1
 def slant := 2
 def kern := 1
-def space := 4
-def cols := 190
+def space := 3
+def cols := 298
 def perPage := 3
 
 inductive Style

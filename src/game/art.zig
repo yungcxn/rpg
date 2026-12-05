@@ -73,6 +73,7 @@ pub const heart_chips = ui_file.heart_chips;
 pub const weapon_sign = ui_file.weapon_sign;
 pub const pad = ui_file.pad;
 pub const stamina = ui_file.stamina;
+pub const ground_shadow = ui_file.ground_shadow;
 pub const next_arrow = ui_file.next_arrow;
 pub const talk_bubble = ui_file.talk_bubble;
 
