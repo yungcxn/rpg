@@ -36,6 +36,19 @@ pub fn build(b: *std.Build) void {
     const sheet_bin = run_sheet.addOutputFileArg("colors.bin");
     const material_bin = run_sheet.addOutputFileArg("material.bin");
 
+    const menu_tool_mod = b.createModule(.{
+        .root_source_file = b.path("tools/menu.zig"),
+        .target = b.graph.host,
+        .optimize = .fast,
+        .imports = &tool_imports,
+    });
+    const menu_png = b.path("assets/menu.png");
+    const menu_tool = b.addExecutable(.{ .name = "menu", .root_module = menu_tool_mod });
+    const run_menu = b.addRunArtifact(menu_tool);
+    run_menu.addFileArg(menu_png);
+    const menu_bin = run_menu.addOutputFileArg("menu.bin");
+    const menu_spots = b.path("assets/menu_spots.txt");
+
     const engine = b.createModule(.{
         .root_source_file = b.path("src/engine/root.zig"),
         .target = target,
@@ -82,6 +95,8 @@ pub fn build(b: *std.Build) void {
         .imports = &game_imports,
     });
     game.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
+    game.addAnonymousImport("menu", .{ .root_source_file = menu_bin });
+    game.addAnonymousImport("menu_spots", .{ .root_source_file = menu_spots });
     // golden frames are png files (tools/png.zig, also the sheet and px tools' codec)
     const png = b.createModule(.{ .root_source_file = b.path("tools/png.zig") });
     game.addImport("png", png);
@@ -94,6 +109,8 @@ pub fn build(b: *std.Build) void {
         .imports = &game_imports,
     });
     sim.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
+    sim.addAnonymousImport("menu", .{ .root_source_file = menu_bin });
+    sim.addAnonymousImport("menu_spots", .{ .root_source_file = menu_spots });
     sim.addAnonymousImport("material", .{ .root_source_file = material_bin });
     sim.addAnonymousImport("sfx_pcm", .{ .root_source_file = sfx_pcm });
 
@@ -121,6 +138,8 @@ pub fn build(b: *std.Build) void {
         .imports = &tool_imports,
     });
     tool_tests_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
+    menu_tool_mod.addAnonymousImport("menu_png", .{ .root_source_file = menu_png });
+    menu_tool_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
     // the art grader (agent/tools/grade.zig) for the grade ratchet (tests/grades.zig)
     const grade = b.createModule(.{
         .root_source_file = b.path("agent/tools/grade.zig"),
@@ -217,6 +236,7 @@ pub fn build(b: *std.Build) void {
         engine,
         game,
         tool_tests_mod,
+        menu_tool_mod,
         scenario_tests_mod,
         listen_mod,
         px_mod,

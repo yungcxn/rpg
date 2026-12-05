@@ -260,6 +260,7 @@ pub fn main(init: std.process.Init) !void {
         .sheet = art.sheet,
         .material = art.material,
         .map = map,
+        .menu = art.menu,
     }) catch |err| crash(err);
     const assets = engine.capture.assets(art.sheet, art.material, map);
     const write: Write = if (opts.bless) .bless else if (opts.capture) .capture else .check;
@@ -357,6 +358,10 @@ pub fn main(init: std.process.Init) !void {
         const day = .{ sim.lighting.ambient(game.hour()), sim.lighting.sun(game.hour()) };
         const lit = sim.weather.light(wx, game.tick, day[0], day[1]);
         var sprites = scene.sprites(&sprite_buf, &game, look, cam, view, blocks, remote.stress);
+        if (remote.fx.menu) {
+            sprite_buf[sprites.len] = art.menu_atlas(-320, -120, art.menu.w * 8, art.menu.h);
+            sprites = sprite_buf[0 .. sprites.len + 1];
+        }
         if (remote.debug.on) {
             if (debug_last) |l| debug_clock.follow(@floatCast((now - l) * 1000));
             debug_last = now;

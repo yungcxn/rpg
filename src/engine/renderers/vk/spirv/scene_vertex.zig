@@ -64,7 +64,8 @@ export fn main() callconv(.spirv_vertex) void {
             L.put(L.Quad, "glow", L.get(L.Cell, "glow", s.cell)) |
             L.put(L.Quad, "sway", L.get(L.Cell, "sway", s.cell)) |
             L.put(L.Quad, "flat", L.get(L.Size, "flat", s.size)) |
-            L.put(L.Quad, "feet_up", L.get(L.Size, "feet_up", s.size));
+            L.put(L.Quad, "feet_up", L.get(L.Size, "feet_up", s.size)) |
+            L.put(L.Quad, "menu", L.get(L.Size, "menu", s.size));
         origin = .{ s.x, s.y };
         const block = L.get(L.Size, "block", s.size) != 0;
         on = if (block) 0.0 else @floatFromInt(L.get(L.Cell, "present", s.cell));

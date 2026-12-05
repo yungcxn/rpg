@@ -1,0 +1,25 @@
+# the menu atlas is a second texture: a menu sprite shows its art over the world, and the world
+# draws as before once it is gone (run: ctl --launch --float @tests/live/menu.txt)
+# wind and clouds off, so only the menu changes the frame between two probes (the sprite shows
+# the tree's crown and trunk, about half the frame)
+pause
+fx impact off
+fx wind off
+fx clouds off
+clock 11
+step 2
+probe
+fx menu on
+step 1
+probe
+expect diff>25 palette=100.00
+step 1
+probe
+expect diff<0.5 palette=100.00
+fx menu off
+step 1
+probe
+expect diff>25 palette=100.00
+step 1
+probe
+expect diff<0.5 palette=100.00

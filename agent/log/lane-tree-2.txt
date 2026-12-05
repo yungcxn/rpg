@@ -1,0 +1,7 @@
+tree-2 a: menu atlas: layout binding 7, Size.menu and Quad.menu, sprite.quad_index, scene and
+  shadow fragments, Config.menu, Resources image and descriptor, tools/menu.zig bake,
+  assets/menu.png, assets/menu_spots.txt, src/game/tree/spots.zig (comptime), fx menu hook,
+  tests/live/menu.txt; gate below
+noticed: assets/menu.png came from the tree-menu-2 grid by a scratch tool (px view paints an
+  opaque grey that is not on the palette); the capture asset hash does not cover the menu
+  gate --gpu green (spots test now runs: tree.zig refs it)

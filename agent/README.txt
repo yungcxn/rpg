@@ -16,6 +16,9 @@ layout (the code says the rest; module headers say what each file does):
 - src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
   part (module sim) the tests build on.
 - assets/: sheet.png, normals.png, elevation.png; tools/sheet.zig bakes them at build.
+  menu.png (big menu art, the skill tree, 16 colors) is the second atlas: tools/menu.zig bakes
+  it, a Size.menu sprite samples it (no material); menu_spots.txt the 54 node spots + twigs
+  (src/game/tree/spots.zig reads it at comptime; the tree model: agent/blender/tree_menu.py).
   tools/sfx.zig renders src/game/sounds.zig at build (comptime cost 36 s a compile).
 - tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
   golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),
@@ -40,8 +43,8 @@ gates (all green before done): zig run agent/tools/gate.zig
   zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
   the lean vectors check, the headless golden run and its replay when src, assets or
   tests changed.
-- --gpu after render changes: also the eight gpu live tests (look, light_fx, day_fx,
-  motion, weather, sword, robot, particles) with --float, one after another. If the gpu
+- --gpu after render changes: also the nine gpu live tests (look, light_fx, day_fx,
+  motion, weather, sword, robot, particles, menu) with --float, one after another. If the gpu
   is unwell, run them with --headless and say so.
 - prints one line per step and the tail of a failure; green writes the stamp the Stop
   hook checks. Over budget (budgets.txt): a debt line by itself.

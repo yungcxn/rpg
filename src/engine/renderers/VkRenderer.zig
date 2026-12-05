@@ -76,6 +76,7 @@ pub fn init(config: Renderer.Config) Error!@This() {
         config.sheet,
         config.material,
         config.map,
+        config.menu,
         swap_chain_data.extent,
     );
 

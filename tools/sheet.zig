@@ -51,7 +51,7 @@ pub fn main(init: std.process.Init) !void {
     try write(io, argv[5], mat);
 }
 
-fn load(io: std.Io, gpa: std.mem.Allocator, path: []const u8) !Rgba {
+pub fn load(io: std.Io, gpa: std.mem.Allocator, path: []const u8) !Rgba {
     const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
     defer gpa.free(bytes);
     return png.decode(gpa, bytes) catch |err| {
@@ -60,7 +60,7 @@ fn load(io: std.Io, gpa: std.mem.Allocator, path: []const u8) !Rgba {
     };
 }
 
-fn write(io: std.Io, path: []const u8, t: Texels) !void {
+pub fn write(io: std.Io, path: []const u8, t: Texels) !void {
     const f = try std.Io.Dir.cwd().createFile(io, path, .{});
     defer f.close(io);
     var buf: [4096]u8 = undefined;

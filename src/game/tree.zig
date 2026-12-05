@@ -1,5 +1,6 @@
 const std = @import("std");
 const nodes = @import("tree/nodes.zig");
+const spots_file = @import("tree/spots.zig");
 
 const Tree = @This();
 pub const Node = nodes.Node;
@@ -11,6 +12,8 @@ pub const Track = nodes.Track;
 pub const Info = nodes.Info;
 pub const info = nodes.info;
 pub const total_cost = nodes.total_cost;
+pub const Spot = spots_file.Spot;
+pub const spots = spots_file.spots;
 
 pub const Owned = std.EnumSet(Node);
 
@@ -214,4 +217,8 @@ test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
     try t.expectEqual(@as(usize, 15), blade);
     try t.expectEqual(@as(u32, 91), total_cost);
     try t.expectEqual(@as(usize, 54), std.enums.values(Node).len);
+}
+
+test {
+    _ = spots_file;
 }

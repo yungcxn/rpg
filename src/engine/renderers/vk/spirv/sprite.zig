@@ -10,10 +10,22 @@ pub const sheet = @extern(*addrspace(.constant) fetch.Image, .{
     .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_sheet } },
 });
 
+const menu = @extern(*addrspace(.constant) fetch.Image, .{
+    .name = "menu",
+    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_menu } },
+});
+
 pub const outside: u32 = 0xffff_ffff;
 
 pub fn sheet_index(x: u32, y: u32) u32 {
     const t = fetch.texel(sheet, .{ @bitCast(x >> 3), @bitCast(y) })[0];
+    return t >> @intCast((x & 7) * 4) & 15;
+}
+
+// the index at atlas pixel x, y of the quad's own image: the world sheet, or the menu atlas
+pub fn quad_index(quad: u32, x: u32, y: u32) u32 {
+    if (L.get(L.Quad, "menu", quad) == 0) return sheet_index(x, y);
+    const t = fetch.texel(menu, .{ @bitCast(x >> 3), @bitCast(y) })[0];
     return t >> @intCast((x & 7) * 4) & 15;
 }
 
