@@ -459,6 +459,9 @@ werewolf mode (the user, 2026-11-29):
 
 forms (the user 2026-12-04, kb/forms-plan.txt):
 - one shared bar for every form (like the wolf's timer); empty changes back.
+- leopard (the user 2026-12-05, page leopard-4): take a's clear gold coat with black
+  rosettes; the comic form: exaggerated and funny where the wolf and the vampire are scary
+  (round 5: a wide variety of visually different comic leopards to pick from).
 - leopard: its roll two bounds on all fours, turning on the second; sand coat; stalk mode
   later as a tree node. Build order cyborg, vampire, leopard.
 - cyborg and vampire kits: the user picks on a review page that shows the options side by

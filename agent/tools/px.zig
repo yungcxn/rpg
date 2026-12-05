@@ -68,8 +68,8 @@ const commands = [_]Command{
     },
     .{
         .name = "structure",
-        .args = "<png> <x y w h> <background colors>",
-        .help = "islands in a region of a final image (colors: index or glyph, clear is too)",
+        .args = "<png> <x y w h> <background colors> [wood c..] [leaf c..] [edge c..]",
+        .help = "islands in a final image region; with wood colors: holes, poles, blunt tips",
         .run = structure.command,
     },
     .{

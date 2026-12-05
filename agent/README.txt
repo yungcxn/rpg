@@ -102,9 +102,12 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
   shape synth elevate film grade compose smear blade pose rot outline grow bladespec font
-  rakespec raster rasterize free shots pair diff page (playbooks/pixel-art.txt, art.txt,
-  3d-pixel.txt). page <grid dir> <out dir> [name ...]: the review strips s_<name>.txt of
-  the forms kits from the blender kit frames r_<name>.txt (px view makes the png).
+  rakespec raster rasterize free shots pair diff page structure (playbooks/pixel-art.txt,
+  art.txt, 3d-pixel.txt). structure: islands and seams of a png region; naming wood colors adds
+  the botany checks (hole, pole, tip: agent/tools/raster/botany.zig, also in every px raster
+  render with bark); the gate runs it on the tree (assets/menu.png rows 0 to 470).
+  page <grid dir> <out dir> [name ...]: the review strips s_<name>.txt of the forms kits from
+  the blender kit frames r_<name>.txt (px view makes the png).
 - loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
   clicks. listen (zig build listen [-- <dir>]): tests/listen/*.txt as wav clips (kb/audio.txt).
 - same_frame: the offscreen frame equals the window's, pixel for pixel (tests/live/

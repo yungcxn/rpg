@@ -1,7 +1,9 @@
 // px structure: islands on a final image (playbooks/art.txt step 4 structure). The background
 // is every px of the given colors (or clear) reached from the region's border; what is left is
-// drawn, and every drawn region apart from the largest one is an island
+// drawn, and every drawn region apart from the largest one is an island. With wood colors named
+// it runs the botany checks instead (raster/botany.zig): holes in wood, poles, blunt tips in sky
 const std = @import("std");
+const botany = @import("../raster/botany.zig");
 const cli = @import("../cli.zig");
 const Grid = @import("../Grid.zig");
 const image_file = @import("../image_file.zig");
@@ -95,30 +97,115 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const w = try cli.number(usize, words[3]);
     const h = try cli.number(usize, words[4]);
     if (x0 + w > img.w or y0 + h > img.h) return error.Region;
-    var background: u16 = 1;
+    var masks: [4]u16 = .{ 1, 0, 0, 0 };
+    var list: usize = 0;
     for (words[5..]) |word| {
+        const named = for ([_][]const u8{ "wood", "leaf", "edge" }, 1..) |name, i| {
+            if (std.mem.eql(u8, word, name)) break i;
+        } else 0;
+        if (named != 0) {
+            list = named;
+            continue;
+        }
         const index = std.fmt.parseInt(u8, word, 10) catch
             (if (word.len == 1) Grid.glyph_index(word[0]) else null) orelse return error.Color;
         if (index >= 16) return error.Color;
-        background |= @as(u16, 1) << @intCast(index);
+        masks[list] |= @as(u16, 1) << @intCast(index);
     }
     const px = try ctx.arena.alloc(u8, w * h);
     for (0..h) |y| for (0..w) |x| {
         const rgba = img.at(x0 + x, y0 + y);
         px[y * w + x] = if (rgba[3] == 0) 0 else try palette_rgba.index_of(rgba);
     };
-    const found = try islands(ctx.arena, px, w, h, background);
+    const found = if (masks[1] != 0) &.{} else try islands(ctx.arena, px, w, h, masks[0]);
     for (found) |island| {
         try out.print("island at {d},{d} to {d},{d} ({d} px)\n", .{
             x0 + island.box[0], y0 + island.box[1], x0 + island.box[2], y0 + island.box[3],
             island.px,
         });
     }
-    if (found.len > 0) {
+
+    var problems: std.ArrayList(botany.Found) = .empty;
+    if (masks[1] != 0) {
+        const classes = try ctx.arena.alloc(botany.Class, w * h);
+        for (classes, px) |*class, color| {
+            const bit = @as(u16, 1) << @intCast(color);
+            class.* = for (masks[1..], [_]botany.Class{ .wood, .leaf, .edge }) |mask, named| {
+                if (mask & bit != 0) break named;
+            } else if (masks[0] & bit != 0) .sky else .other;
+        }
+        try sky_specks_are_other(ctx.arena, classes, w, h);
+        try botany.check(ctx.arena, classes, w, h, .{ .max_stick = png_stick }, &problems);
+    }
+    for (problems.items) |problem| {
+        try out.print("{s} at {d},{d} to {d},{d} ({d} px)\n", .{
+            @tagName(problem.kind), x0 + problem.box[0], y0 + problem.box[1],
+            x0 + problem.box[2],    y0 + problem.box[3], problem.px,
+        });
+    }
+    if (found.len + problems.items.len > 0) {
         try out.flush();
         return error.Structure;
     }
-    try out.print("whole: one body in {d},{d} {d}x{d}\n", .{ x0, y0, w, h });
+    const verdict = if (masks[1] != 0) "grown: no holes, poles or tips" else "whole: one body";
+    try out.print("{s} in {d},{d} {d}x{d}\n", .{ verdict, x0, y0, w, h });
+}
+
+const png_stick = 5;
+const max_speck = 16;
+
+fn sky_specks_are_other(gpa: std.mem.Allocator, classes: []botany.Class, w: usize, h: usize) !void {
+    const open = try gpa.alloc(bool, w * h);
+    defer gpa.free(open);
+    @memset(open, false);
+    var queue: std.ArrayList(usize) = .empty;
+    defer queue.deinit(gpa);
+    for (0..h) |y| for (0..w) |x| {
+        if (x != 0 and y != 0 and x + 1 != w and y + 1 != h) continue;
+        if (classes[y * w + x] != .sky) continue;
+        open[y * w + x] = true;
+        try queue.append(gpa, y * w + x);
+    };
+    var head: usize = 0;
+    while (head < queue.items.len) : (head += 1) {
+        const at = queue.items[head];
+        const x = at % w;
+        const y = at / w;
+        const near = [_]?usize{
+            if (x > 0) at - 1 else null, if (x + 1 < w) at + 1 else null,
+            if (y > 0) at - w else null, if (y + 1 < h) at + w else null,
+        };
+        for (near) |maybe| {
+            const n = maybe orelse continue;
+            if (open[n] or classes[n] != .sky) continue;
+            open[n] = true;
+            try queue.append(gpa, n);
+        }
+    }
+    for (0..w * h) |start| {
+        if (open[start] or classes[start] != .sky) continue;
+        open[start] = true;
+        queue.clearRetainingCapacity();
+        try queue.append(gpa, start);
+        head = 0;
+        while (head < queue.items.len) : (head += 1) {
+            const at = queue.items[head];
+            const x = at % w;
+            const y = at / w;
+            const near = [_]?usize{
+                if (x > 0) at - 1 else null, if (x + 1 < w) at + 1 else null,
+                if (y > 0) at - w else null, if (y + 1 < h) at + w else null,
+            };
+            for (near) |maybe| {
+                const n = maybe orelse continue;
+                if (open[n] or classes[n] != .sky) continue;
+                open[n] = true;
+                try queue.append(gpa, n);
+            }
+        }
+        if (queue.items.len >= max_speck) continue;
+        for (queue.items) |at| classes[at] = .other;
+    }
 }
 
 test "structure: a body with a hole is whole, a detached blob is an island" {
@@ -137,4 +224,21 @@ test "structure: a body with a hole is whole, a detached blob is an island" {
     defer gpa.free(apart);
     try std.testing.expectEqual(@as(usize, 1), apart.len);
     try std.testing.expectEqual([4]usize{ 7, 4, 7, 4 }, apart[0].box);
+}
+
+test "structure: sky specks inside a part are not sky, a hole of sky is" {
+    const gpa = std.testing.allocator;
+    const w = 12;
+    var classes: [w * 10]botany.Class = @splat(.sky);
+    for (1..9) |y| for (1..11) |x| {
+        classes[y * w + x] = .wood;
+    };
+    classes[2 * w + 2] = .sky;
+    for (4..8) |y| for (4..10) |x| {
+        classes[y * w + x] = .sky;
+    };
+    try sky_specks_are_other(gpa, &classes, w, 10);
+    try std.testing.expectEqual(botany.Class.other, classes[2 * w + 2]);
+    try std.testing.expectEqual(botany.Class.sky, classes[5 * w + 5]);
+    try std.testing.expectEqual(botany.Class.sky, classes[0]);
 }

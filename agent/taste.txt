@@ -337,3 +337,12 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   in the picture but its fine." (the held item shows beside the weapon only while held)
 2026-12-05 werewolf in the game (page werewolf-game): "wolf review is done - it looks really
   nice now" (the drawn down faces and levels 2, 3 hurt and dash accepted with it)
+2026-12-05 leopard round 4 (page leopard-4): "the A leo is nice, from the front his ears look
+  too big and he misses dots a bit ... the leo is walking unnaturally but in general its nice
+  so we dont need that much adjustments" then "i fear that the leo is boring when compared
+  with the others" and "exaggerate it more. i'd like to have the leo in the game as a more
+  comic character. as wolf and vamp are more scary, the leo should be comic like and
+  exaggerated. maybe you could also adjust visually different leos? with more changes? i wanna
+  have a big variety to consider in my decision."
+2026-12-05 werewolf front: "the frontal sprites of the wolf look weird, the face is weird. not
+  really like a face the eyes."

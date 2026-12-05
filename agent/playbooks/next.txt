@@ -47,7 +47,9 @@ orchestrates, no subagents, no forks, no resumes).
   default; read only (Read,Grep,Glob) unless it must
   write. Writing jobs run in their own worktree, job dir in main (playbooks/lanes.txt), in auto
   permission mode (the user 2026-12-04): tool names to --tools, rules (Bash(zig fmt:*)) to
-  --allowedTools.
+  --allowedTools. A job that writes or runs anything needs --tools
+  Read,Grep,Glob,Bash,Write,Edit (without it the job ends in 3 turns, 2026-12-05). A new job
+  dir by plain mkdir (no -p): an old job's name fails instead of being overwritten.
 - long jobs (the user 2026-12-05: "really long sessions should be checked by you"): past
   its kind's usual time (a page 15 to 40 min, a lane 30 to 90 min, opus art up to 2 h) the
   main session reads a job's progress, not only its pid: its newest files in the worktree,
