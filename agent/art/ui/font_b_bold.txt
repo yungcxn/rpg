@@ -23,15 +23,15 @@ WW..WW
 ......
 ......
 glyph V
-WW..WW
-WW..WW
-WW..WW
-WW..WW
-.WWWW.
-.WWWW.
-..WW..
-......
-......
+WW.WW
+WW.WW
+WW.WW
+WW.WW
+WW.WW
+.WWW.
+..W..
+.....
+.....
 glyph W
 WW...WW
 WW...WW
@@ -53,15 +53,15 @@ WW..WW
 ......
 ......
 glyph Y
-WW..WW
-WW..WW
-.WWWW.
-..WW..
-..WW..
-..WW..
-..WW..
-......
-......
+WW.WW
+WW.WW
+.WWW.
+..W..
+..W..
+..W..
+..W..
+.....
+.....
 glyph K
 WW..W
 WW..W

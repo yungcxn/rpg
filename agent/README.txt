@@ -40,6 +40,11 @@ performance; a huge x.zig splits into x.zig plus an x/ folder beside it with its
 files (the code-dev skill, the user 2026-12-04); analysis is lazy: a test must reference
 code for it to compile (refAllDecls in tools).
 
+verify (the user 2026-12-05, permanent): every logic change, mine and every sub session's,
+is verified per playbooks/verify.txt before it counts as done: lean wherever zig tests do
+not hold (unbounded input), the explorer or comptime only for finite logic walked whole;
+the main session checks each sub session's verify before the merge.
+
 gates (all green before done): zig run agent/tools/gate.zig
 - runs in parallel: zig build install test (no check: install does the same analysis),
   zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then

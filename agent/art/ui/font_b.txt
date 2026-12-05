@@ -1,6 +1,7 @@
 # font b (lane ui concept, 2026-12-03; taller in lane font2, the user's pick C 2026-12-03:
 # "c: taller letters"): mixed case, variable width 1-5, cap 7, x-height 5, descender 2, 1 px
-# gap, space 3, line 12. rows 0-6 caps (row 6 the baseline row), x-height rows 2-6,
+# gap, space 3, line 12 (take 2, the user 2026-12-05: T V Y 3 wide; text.zig sets space 2, line
+# 10). rows 0-6 caps (row 6 the baseline row), x-height rows 2-6,
 # descenders rows 7-8. W = glyph px; the shadow or outline is added when drawn.
 cap 7 x 5 desc 2 line 12 gap 1 space 3
 # cursive: caps lean 2 px over 7 rows (as over 6 before), x-height letters 1 (1 px per 2
@@ -197,15 +198,15 @@ WWW.
 ....
 ....
 glyph T
-WWWWW
-..W..
-..W..
-..W..
-..W..
-..W..
-..W..
-.....
-.....
+WWW
+.W.
+.W.
+.W.
+.W.
+.W.
+.W.
+...
+...
 glyph U
 W..W
 W..W
@@ -217,15 +218,15 @@ W..W
 ....
 ....
 glyph V
-W...W
-W...W
-W...W
-W...W
-.W.W.
-.W.W.
-..W..
-.....
-.....
+W.W
+W.W
+W.W
+W.W
+W.W
+.W.
+.W.
+...
+...
 glyph W
 W...W
 W...W
@@ -247,15 +248,15 @@ W...W
 .....
 .....
 glyph Y
-W...W
-W...W
-.W.W.
-..W..
-..W..
-..W..
-..W..
-.....
-.....
+W.W
+W.W
+W.W
+.W.
+.W.
+.W.
+.W.
+...
+...
 glyph Z
 WWWW
 ...W

@@ -1,6 +1,11 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
+- crew tree-weld-1 (lane tree-weld, opus): the user's backlash on the skill tree's seams and
+  floating parts: raster checks (islands, seams) failing the render, px structure on final
+  pngs in the gate, the tree welded (flared joins, twigs and leaves attached); page
+  2026-12-05-tree-weld; other renders failing the checks listed for later
+- crew verify-1 (lane verify): tree.buy and health in lean, the cards' rules walked
 - crew leopard-1 (worktree rpg-lanes/leopard): the leopard's first draft page (body 3 takes,
   the roll, 3 specialty options, night), page 2026-12-05-leopard
 - crew text-fit-1 (lane text-fit): item 2c, one fit and align routine for every text box,
@@ -9,15 +14,14 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   tick; tests/live/cards.txt still has one: tap right, step 1, tap left); the tap union lives
   in control.zig (a queue with a release tick per tap would end it); the slot pick golden
   depends on the start deck (cards.zig:50)
-- crew ui-skin-1 (lane ui-skin): face take 2 rebaked (T V Y narrowed) and the constant
-  cards' navy edge; the word space 2 and line 10 go into text.zig after lane text-fit
+- ui-skin merged (face take 2, navy constant edge); text.zig word space 2 and line 10 go in
+  with lane text-fit (font_b.txt's metrics line still says line 12 space 3: unread)
 - ui round 2 picked (kb/design.txt ui round 2 picks); 2b the build (the hud two rows, the
   talk window 316 wide 2 px from the edges, ink and tin plates on every window) starts after
   text-fit and ui-skin merge (they own text.zig, windows, plate). noticed: gold 2 row names
   reach past the plate bottom (Don't Stop 2 px): rows need the check too (text-fit: check at
   merge; an 11 px row pitch for gold names, a q); ctl cannot hide the hud; ctl --launch
-  leaves sockets and logs in /tmp; worktree rpg-lanes/ui-look (round 1 and 2 scratch, 157
-  MB) to remove once ui-skin is merged
+  leaves sockets and logs in /tmp
 - crew tree-bud-2 (lane tree-bud, worktree rpg-lanes/tree-bud): the picked buds and flowers
   in blender and the game (kb/hands-tree.txt buds and flowers), realistic level rings for
   every chain kind, cursor box 13, locked bud contrast, the cannon_2 punch_2 overlap; page
@@ -109,6 +113,11 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   rule from the code-dev skill and the memory files (no stress tests, no gods, palette, review
   links, crew rules, ...) into agent/ (README, playbooks, kb); the skill keeps only the
   generic method and points at the project's agent/ for the rest
+- verify catch up (the user 2026-12-05: lean wherever zig tests do not hold, permanent,
+  verify.txt): crew verify-1 (lane verify): tree.buy in lean (any buy sequence keeps every
+  owned child's parent owned and the enhancers never below zero), the cards' rules in the
+  explorer or lean, the hearts' quarter math in lean; text-fit's routine checked at its
+  merge; later a gate line for src logic changes with no verify line
 - generic features after the queue (kb/design.txt generic features): a string table for
   every visible text and name (english default; the sign texts are placeholders the user
   writes into it), title and main menu, settings (volume per bus, shake, flash, text
