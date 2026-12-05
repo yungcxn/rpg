@@ -232,9 +232,20 @@ the menu (part 2, built 2026-12-05, lane tree: src/game/tree/menu.zig, scene/tre
   nodes at the trunk and one portrait bud per gained form that opens its page. Inside the
   240 x 180 view, a comptime check as for every window. Look: a plain garden tree, buds
   that open into flowers (pastoral; never a sacred or world tree), 16 colors, no alpha.
-- node states: locked (no parent: a closed navy bud), buyable (a green bud, a sand rim that
-  breathes), owned (an open flower with an icon in the branch color; a form page uses the
-  form's color), too dear (cost glyphs red). A cursor of the bag's corner brackets, jumping
+- buds and flowers (the user 2026-12-05, page tree-bud): the bud a round ball in a leaf cup, a
+  lens of branch color in the seam, no tip (the old notch gone), about 14 x 20 px; locked a dark
+  seam pod, too dear the leaves hanging and no lens. The flower one radial family, petal
+  count, shape and hub tell the branch: blade 8 lances, body 6 round, signal a 5 point star,
+  hands 14 thin with a seed hub, forms 3 broad (trillium), cyborg 6 square teeth round a hub,
+  vampire a 5 point star with a dark heart, werewolf 14 thorns. A level adds petal rings: 5
+  petals, 8, a bigger 8, a second inner ring in snow, a third in sand; a chain's top level
+  shows the full look, lower ones spread evenly (saber 1 3 5, claws 3 5; the agent's rule).
+  Realistic (the user 2026-12-05): the rings grow like a real double flower (inner petals
+  smaller, overlapping, shaded, cupped), never speckle; drawn for all 8 kinds, not only the
+  cyborg's (the page showed only that).
+- node states (first concept): locked (no parent: a closed navy bud), buyable (a green bud, a
+  sand rim that breathes), owned (an open flower with an icon in the branch color; a form page
+  uses the form's color), too dear (cost glyphs red). A cursor of the bag's corner brackets, jumping
   to the nearest node in the d-pad's direction (a comptime neighbour table).
 - the item line: the name in gild, the about in font b, the cost as enhancer glyphs, "have n"
   right; a chain node also shows its level ("Cannon 3 of 5").

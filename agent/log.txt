@@ -201,3 +201,5 @@
 2026-12-05-12 tree open b and cards picks recorded; lanes tree-open and cards started
 2026-12-05-13 tree open animation merged; tree tag and board texts fixed
 2026-12-05-14 cards binder part A merged; the user's tree, ui, cards and leopard wishes sorted in
+2026-12-05-15 tree bud and ui look pages
+2026-12-05-16 card names fit, gold names always gild

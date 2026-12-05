@@ -685,3 +685,11 @@ the human (the user 2026-12-04, crew human-kit concept):
   levels 2 and 3 redone dark fantasy, not goofy: grey, purple, blue, brown only in the
   starting levels. The vampire: 4 recolor directions to preview (base look only).
 - vampire recolors keep the red eyes (the user 2026-12-05).
+- ui round 1 verdicts (the user 2026-12-05, page ui-look; the three window looks rejected):
+  the hearts keep their design, a bit smaller; the bars a bit thinner (not much) and on no
+  plate or widget; the weapon and held item part a new design; the talk window much wider
+  and a bit lower, never touching the screen's left, right or bottom edge; the text a middle
+  way between font b (cap 7) and face f (cap 6): font b's letters (the agent's reading of
+  "the font of above") restyled to fit better, the line gaps a bit tighter. Cards: the
+  images fit; Homesick breaks (Home- sick); Running on Fumes renamed Don't Stop; the
+  constant kind's blue edge is dull: other colors offered. Gold names always gild (a fix).
