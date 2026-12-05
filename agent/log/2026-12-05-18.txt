@@ -1,0 +1,6 @@
+done: the verify rule made permanent (the user): lean wherever zig tests do not hold, the
+explorer or comptime only for finite logic walked whole; the main session verifies every sub
+session result before the merge (README verify, verify.txt standing rule, lanes.txt step 5,
+_shared/lane.txt). cards-fix checked after the fact: is_night and wade are float logic
+(property tests, tier 3); the card name check is a comptime walk of the finite table.
+why: since Wrap.lean no model or walk was added; briefs never named verify.txt.

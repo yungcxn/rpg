@@ -1,0 +1,7 @@
+2026-12-05 ui-skin 1: font b take 2: T V Y 3 wide (font_b.txt), bold V Y redrawn 5 wide
+  (font_b_bold.txt); five faces rebaked bit for bit, sheet tiles col 19 21 24 of rows 19 20 44 94
+  95 only; constant cards navy edge in px/cards/card.zig look 1 (light navy, main wine, dark ink),
+  menu.png faces, halves, thumbs, edge, minis of kind 1 redrawn.
+gate: only goldens controls_menu and controls_pad move (text), rest asset-hash captures.
+merged: controls_menu, controls_pad and binder pages 1 2 5 reblessed after a look (T V Y
+narrower, the navy edge); gate --gpu green. Word space 2 and line 10 wait for text-fit.

@@ -314,3 +314,7 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-05 ui round 2: "UI: Bis nice. but lets keep hearts and bars in one row, then sword and
   card in next row. for font: c 2 cap 7 narrower is nice. and then D c 2 px gaps 316 wide.
   then for cards: D navy"
+2026-12-05 skill tree (backlash): "i see your tree still does not look realistic wrt the seems
+  and floating elements. this is a backlash and shout mean to you to permanently alter your
+  setup wrt that. such gaps should not exist" (the skill tree menu: dark polygon seams where
+  the boughs enter the trunk, twig stubs stuck on, leaf masses floating with a twig poking in)

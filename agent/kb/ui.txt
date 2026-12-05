@@ -25,8 +25,9 @@ our frame (src/engine/Renderer.zig fit):
 - 180 rows / snes 224 = 0.80: an 8 px snes text row is 6.4 px here.
 
 as built:
-- one font, b: mixed case, cap 7, x-height 5, descender 2, widths 1-5, gap 1, space 3 (a
-  word gap 4 with the glyph gap), line 12, 70 glyphs (art.font.chars). Faces, one sheet row
+- one font, b: mixed case, cap 7, x-height 5, descender 2, widths 1-5 (T V Y 3 since take 2),
+  gap 1, space 3
+  (a word gap 4 with the glyph gap), line 12, 70 glyphs (art.font.chars). Faces, one sheet row
   each, cols 0-69: plain 44 (snow, ink shadow down right), bold 19 (stems 2 px), cursive 20
   (sheared by the font's shear line: caps 2 px over 7 rows, x-height letters 1, descenders
   1 back; drawn 1 px left of the pen, leans at most 2 px past its box, a comptime check in

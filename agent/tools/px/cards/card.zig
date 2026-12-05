@@ -14,7 +14,7 @@ const Look = struct { main: u8, light: u8, dark: u8, ground: u8, plate: u8 };
 
 const looks = [kinds]Look{
     .{ .main = C.red, .light = C.pink, .dark = C.wine, .ground = C.pink, .plate = C.snow },
-    .{ .main = C.blue, .light = C.sky, .dark = C.navy, .ground = C.blue, .plate = C.snow },
+    .{ .main = C.wine, .light = C.navy, .dark = C.ink, .ground = C.blue, .plate = C.snow },
     .{ .main = C.green, .light = C.lime, .dark = C.navy, .ground = C.green, .plate = C.snow },
     .{ .main = C.purple, .light = C.pink, .dark = C.ink, .ground = C.purple, .plate = C.snow },
     .{ .main = C.sand, .light = C.peach, .dark = C.orange, .ground = C.orange, .plate = C.peach },

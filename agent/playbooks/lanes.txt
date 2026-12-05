@@ -27,7 +27,10 @@ the code work happens in the worktree; the main session checks it, reviews it an
    not served; the main session opens it.
 4. done: the lane's gate green (with --gpu after render changes), a short report: what,
    files, sheet tiles changed, grades, weak spots.
-5. merge (main session): zig build lane -- merge <worktree> (agent/tools/lane.zig):
+5. before the merge (main session): the verify check of playbooks/verify.txt standing rule
+   (each logic change has its tier, the model or walk bites, the gate runs it); missing:
+   verify first, merge after.
+6. merge (main session): zig build lane -- merge <worktree> (agent/tools/lane.zig):
    files main did not touch since the base are copied, text three way (conflicts listed),
    png sheets tile by tile (a tile both sides changed is a conflict), captures marked for
    rewrite; then ctl --headless --arg --capture @tests/live/golden.txt, the gate, the
