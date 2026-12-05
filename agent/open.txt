@@ -34,8 +34,12 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   needless serializing): a real gpu offscreen mode in the engine (headless today needs
   VK_EXT_headless_surface, lavapipe only; the nvidia gpu fails ErrorExtensionNotPresent):
   render to an image with no surface, then the gate's gpu runs need no window at all
-- crew specialties-1 (lane specialties): Boundary, Freewheel, Shed, Turnabout, Footing in code
-  with explorer walks and lean; kite and pigeonhole not built
+- specialties merged (Boundary, Freewheel, Shed, Turnabout, Footing; kite and pigeonhole not
+  built). Left as art: the lawn patch, the grazer's dark lamp blink, the edge-on rim glint, the
+  collie's dotted ring, the tripod stumble pose; effects and sounds unheard by eye and ear.
+  noticed: the ctl state line has no robot fields (scenarios assert hp and sounds only); collie
+  back now 2. q: neighbour lawn shove (two owners)? roll 4 or 8 ways? a rolling crab clinks?
+  Footing read as two hits on a walking tripod within 90 ticks?
 - machine (the user 2026-12-05: "we can use my machine better ... its fully okay"):
   agent/tools/heavy.zig (merged): 4 cpu slots, 1 gpu slot (game windows); stress tests and
   local ai on the gpu stay banned unless the user says so

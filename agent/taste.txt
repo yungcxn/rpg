@@ -326,3 +326,7 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-05 windows: "i had many rpg windows at once open pls fix that such doesn ot happen
   anymore" and "reviews ofc should not be blocking tho so dont unnecessarily slow down lanes
   by serialing tests"
+2026-12-05 structure page: "you did a horrible mistake on the structure fixes. they all show
+  certain old state graphic like the werewolf. i thought we had a new werewolf? why whas there
+  being worked on? i want much better detection of how jobs are structurally worked on. this
+  does not make sense? i dont even understand what that was for. readjust and restate"

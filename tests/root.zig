@@ -61,6 +61,22 @@ test "scenario stalker" {
     try scenario("stalker");
 }
 
+test "scenario grazer_lawn" {
+    try scenario("grazer_lawn");
+}
+
+test "scenario crab_roll" {
+    try scenario("crab_roll");
+}
+
+test "scenario banger_turn" {
+    try scenario("banger_turn");
+}
+
+test "scenario collie_shed" {
+    try scenario("collie_shed");
+}
+
 test "scenario ambience" {
     try scenario("ambience");
 }

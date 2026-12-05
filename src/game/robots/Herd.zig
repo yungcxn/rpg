@@ -19,6 +19,8 @@ robot: [max]u8 = undefined,
 lead: [max]u8 = undefined,
 call: [max]u8 = @splat(0),
 scatter: [max]u8 = @splat(0),
+stray: [max]bool = @splat(false),
+lone: [max]bool = @splat(false),
 slot: [max]u8 = @splat(no_slot),
 
 pub fn join(h: *Herd, i: usize, lead: usize) void {
@@ -52,16 +54,56 @@ pub fn reset(h: *Herd, i: usize) void {
     if (h.slot[i] == no_slot) return;
     h.call[h.slot[i]] = 0;
     h.scatter[h.slot[i]] = 0;
+    h.stray[h.slot[i]] = false;
+    h.lone[h.slot[i]] = false;
+}
+
+pub fn set_stray(h: *Herd, i: usize, on: bool) void {
+    if (h.slot[i] != no_slot) h.stray[h.slot[i]] = on;
+}
+
+pub fn is_stray(h: *const Herd, i: usize) bool {
+    return h.slot[i] != no_slot and h.stray[h.slot[i]];
+}
+
+pub fn drive(h: *Herd, i: usize, ticks: u8) void {
+    if (h.slot[i] != no_slot) h.scatter[h.slot[i]] = ticks;
+}
+
+pub fn release(h: *Herd, i: usize) void {
+    if (h.slot[i] == no_slot) return;
+    h.stray[h.slot[i]] = false;
+    h.lone[h.slot[i]] = true;
+}
+
+pub fn nearest_stray(h: *const Herd, r: anytype, l: usize) ?usize {
+    var pick: ?usize = null;
+    var near: f32 = std.math.floatMax(f32);
+    for (0..h.n) |s| {
+        const j = h.robot[s];
+        if (h.lead[s] != l or !h.stray[s] or !r.alive(j)) continue;
+        const d = vec.distance(r.middle(j), r.middle(l));
+        if (d >= near) continue;
+        near = d;
+        pick = j;
+    }
+    return pick;
+}
+
+pub fn release_others(h: *Herd, l: usize, keep: usize) void {
+    for (0..h.n) |s| {
+        if (h.lead[s] == l and h.stray[s] and h.robot[s] != keep) h.release(h.robot[s]);
+    }
 }
 
 pub fn leader(h: *const Herd, r: anytype, i: usize) ?usize {
-    if (h.slot[i] == no_slot) return null;
+    if (h.slot[i] == no_slot or h.lone[h.slot[i]]) return null;
     const l = h.lead[h.slot[i]];
     return if (r.alive(l)) l else null;
 }
 
 fn member(h: *const Herd, r: anytype, s: usize, l: usize) bool {
-    return h.lead[s] == l and r.alive(h.robot[s]) and h.scatter[s] == 0;
+    return h.lead[s] == l and r.alive(h.robot[s]) and h.scatter[s] == 0 and !h.lone[s];
 }
 
 pub fn busy(h: *const Herd, r: anytype, l: usize) bool {

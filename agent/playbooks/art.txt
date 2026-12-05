@@ -27,6 +27,10 @@ checks would reject, and every user verdict sharpens those checks.
   heads, dark muted values, heavy natural anatomy), every take shown beside them at the same
   scale; never a hand drawn face pasted on a 3d body; a take the main session's own look
   finds below a hard rule (dark fantasy, not goofy) is iterated, never shown with a caveat.
+- before any art job (the user 2026-12-05, after the old wolf was polished while a newer pick
+  waited): check the asset is the one the game shows and still the latest pick (kb/design.txt,
+  taste.txt, the sheet); a pick not yet in the game is ported first; the brief and the page
+  say what the asset is and why it is touched. No tracking files for this.
 2. route:
 - character or creature: playbooks/3d-pixel.txt (blender model -> raster), drawn heads.
 - prop or building: px shape specs (agent/art/<name>.txt, kb/art-tools.txt), kitbash

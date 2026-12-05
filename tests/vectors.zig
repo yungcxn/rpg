@@ -13,6 +13,7 @@ const pieces_cases = @embedFile("vectors/pieces.txt");
 const health_cases = @embedFile("vectors/health.txt");
 const fit_cases = @embedFile("vectors/fit.txt");
 const flat_cases = @embedFile("vectors/flat.txt");
+const roll_cases = @embedFile("vectors/roll.txt");
 
 test "text.Pen and dialogue.Rows match the proven lean model on every vector" {
     var total: usize = 0;
@@ -319,4 +320,31 @@ test "fit.runs_around matches the proven lean walks on every grid" {
         n += 1;
     }
     try std.testing.expect(n >= 800);
+}
+
+test "Knock.step, travelled and slam_tick match the proven lean model of the roll" {
+    const knock = sim.robots.Knock;
+    var lines = std.mem.splitScalar(u8, roll_cases, '\n');
+    _ = lines.next().?;
+    var n: usize = 0;
+    while (lines.next()) |line| {
+        if (line.len == 0) continue;
+        var fields = std.mem.tokenizeAny(u8, line, " =>");
+        var args: [6]i32 = undefined;
+        for (&args) |*a| a.* = try std.fmt.parseInt(i32, fields.next().?, 10);
+        const speed, const gap, const ticks, const total, const left, const slam = args;
+        try std.testing.expectEqual(total, knock.travelled(speed, gap, ticks));
+        try std.testing.expectEqual(gap - total, left);
+        try std.testing.expectEqual(slam, knock.slam_tick(speed, gap));
+        var rest = gap;
+        var k: i32 = 0;
+        while (k < slam + 3) : (k += 1) {
+            const s = knock.step(speed, rest);
+            try std.testing.expectEqual(k >= slam, s.stopped);
+            if (k > slam) try std.testing.expectEqual(@as(i32, 0), s.moved);
+            rest -= s.moved;
+        }
+        n += 1;
+    }
+    try std.testing.expect(n >= 500);
 }

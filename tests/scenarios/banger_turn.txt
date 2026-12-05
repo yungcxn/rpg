@@ -1,0 +1,14 @@
+# banger Turnabout (src/game/robots/Moves.zig): a hit from its east side turns its cone west;
+# the bang a moment later hits the player standing 2 tiles west of it for 2 half hearts
+pause
+clock 12
+weather clear
+tp 88 30
+tap left
+step 1
+tap attack
+step 12
+tp 84 30
+robot 8 hiss 1
+step 12
+expect hp=4

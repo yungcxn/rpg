@@ -263,3 +263,41 @@ NOT CHECKED
 - kb/combat-plan.txt and kb/forms-plan.txt. Of kb/enemy-concepts.txt I read only the
   kite/pigeonhole/burning glass, lamp heron, murmuration, mower/pike notes and the 15 concepts.
 - Web search for prior art.
+
+BUILT (lane specialties, crew specialties-1, 2026-12-05): code in src/game/robots/Moves.zig (the
+rules), Knock.zig (the roll's integer step), creatures.zig rows (lawn, freewheel, shed, footing,
+turnabout, comptime checked), Game/Robots.zig and Hits.zig (effects and sounds),
+sounds/specials.zig.
+Kite and pigeonhole are not built in code: not done. Tuning numbers, as built:
+- grazer Boundary: lawn = a circle around its home mid: 56 px alone, 96 px (the herd circle) around
+  a living collie's home. Its own steps (chase) never go outward past the line; a lunge whose next
+  step would cross brakes: open 30 ticks, event brake. A grazer in a knocked state (stagger, open,
+  flipped) outside the line goes blind 60 ticks (open, turns in place every 12 ticks, event blind),
+  then patrols back. In a herd it is also a stray until it is inside again. Not built: the
+  neighbour's lawn shove (two owners), the drawn lawn patch (art), the dark lamp blink (art).
+- crab Freewheel: a hit on the tucked crab whose line is within 0.7 (dot) of the crab's face
+  normal, i.e. from the side (a front hit still clinks, a back hit hurts as before), stands it on
+  edge: roll along the hit's dominant axis (four ways), 2 px a tick, up to 120 ticks, then recover.
+  A wall or solid stops it flush (integer step, Knock.step), a machine under it is a bump: both take
+  2 hp, the other takes 2 poise (a grazer's bar breaks), the crab stands open 30 ticks. Into the
+  player: 3 half hearts (a clamp is 2), a player roll passes. Hits on a rolling crab hurt normally.
+- collie Shed: a grazer that goes blind outside the herd circle is a stray. The collie (patrol,
+  alert or chase) breaks off at 1.9 px a tick (fetch, up to 240 ticks), drives into it at 18 px:
+  both take 1 hp, the stray is sent home (a drive for as many ticks as it needs to be 6 px inside)
+  and the collie recovers 30 ticks. With two strays the nearer is fetched, the other is released
+  as a lone grazer (its own lawn). A fetch that never arrives ends after 240 ticks, the stray
+  goes lone.
+  The collie's back takes 2x poise now (back 2, was 1): it shows its back while fetching.
+  The faint dotted ring is 12 speck particles around the collie's home, one every 3 ticks, while a
+  stray is out (not a drawn ring).
+- banger Turnabout: a hit on a braced or hissing banger from its side (within 0.7 of the cone's
+  normal) turns the cone a quarter away from the hitter: 20 tick turn, then braced again with the
+  usual wait; the bang then hits whatever stands in the new cone, machines too (poise full: it
+  breaks them), as it always did (Game/Robots.zig blast). A front hit and the vent do not turn it.
+- tripod Footing: a hit while the tripod walks (it moved that tick) is a knocked leg; a second
+  within 90 ticks topples it (flipped 75, bar refilled, the count dropped). A hit while it stands
+  is a normal hit.
+Left (art, not drawn here): the lawn patch, the lamp blink, the edge-on rolling rim (the spin
+frames are reused), the collie's drawn ring, the tripod's stumble pose (the plant pose is reused).
+Left (design): the neighbour lawn shove; whether a rolling crab should clink hits; collie fetch
+pace; roll along eight directions.

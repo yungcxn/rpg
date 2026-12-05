@@ -99,6 +99,18 @@ pub fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sou
         self.hit_stop = clink_stop_ticks;
         return 0;
     }
+    const heard: ?sfx.Sfx = switch (hit) {
+        .rolled => .wheel_roll,
+        .turned => .banger_turn,
+        .slipped, .toppled => .tripod_slip,
+        else => null,
+    };
+    if (heard) |s| self.play_at(s, m[0]);
+    if (hit == .rolled) {
+        self.parts.burst(.dust, .{ m[0], foot + 1 }, 1, 6, 1.0, 0.2);
+        self.hit_stop = clink_stop_ticks;
+        return 0;
+    }
     const down = hit == .down;
     impact_by(self, taken, down or hit == .broke);
     Effects.spark_off(self, m, foot, from, 5 + taken);
