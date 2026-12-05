@@ -5,6 +5,7 @@ const util = @import("util.zig");
 const require_success = util.require_success;
 const ZVkError = util.ZVkError;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
+const mem = @import("mem.zig");
 
 pub const SupportDetails = struct {
     capabilities: c.VkSurfaceCapabilitiesKHR,
@@ -99,21 +100,22 @@ pub const SupportDetails = struct {
     }
 };
 
+const offscreen_format = c.VK_FORMAT_B8G8R8A8_UNORM;
+
 pub const Data = struct {
     swap_chain: c.VkSwapchainKHR,
     imgs: []c.VkImage,
     img_format: c.VkFormat = 0,
-    // images can be copied out, for frame probes in tests
     readable: bool = false,
     extent: c.VkExtent2D = .{ .width = 0, .height = 0 },
     img_views: []c.VkImageView,
     device: c.VkDevice,
-    // these are for reinit needed
     support_details: SupportDetails,
     window: ?*c.GLFWwindow = null,
     surface: c.VkSurfaceKHR,
     qf_ids: QueueFamilyIds,
     phys_device: c.VkPhysicalDevice,
+    owned: []mem.Image = &.{},
 
     fn init_image_views(
         alloc: std.mem.Allocator,
@@ -172,7 +174,45 @@ pub const Data = struct {
         );
     }
 
-    // reinit has no Base, only the handles this kept
+    pub fn init_offscreen(
+        alloc: std.mem.Allocator,
+        base: *const Base,
+        size: [2]u32,
+        count: u32,
+    ) ZVkError!@This() {
+        const usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+        const owned = alloc.alloc(mem.Image, count) catch return ZVkError.ErrorOutOfHostMemory;
+        const imgs = alloc.alloc(c.VkImage, count) catch return ZVkError.ErrorOutOfHostMemory;
+        const img_views = alloc.alloc(c.VkImageView, count) catch
+            return ZVkError.ErrorOutOfHostMemory;
+        for (owned, imgs, img_views) |*image, *img, *img_view| {
+            image.* = try mem.Image.init(
+                base.device,
+                base.phys_device,
+                offscreen_format,
+                size[0],
+                size[1],
+                usage,
+            );
+            img.* = image.img;
+            img_view.* = image.view;
+        }
+        return .{
+            .swap_chain = null,
+            .imgs = imgs,
+            .img_format = offscreen_format,
+            .extent = .{ .width = size[0], .height = size[1] },
+            .readable = true,
+            .img_views = img_views,
+            .device = base.device,
+            .support_details = base.sc_sup,
+            .surface = null,
+            .qf_ids = base.qf_ids,
+            .phys_device = base.phys_device,
+            .owned = owned,
+        };
+    }
+
     fn create(
         alloc: std.mem.Allocator,
         support_details: SupportDetails,
@@ -185,7 +225,6 @@ pub const Data = struct {
         const surface_format: c.VkSurfaceFormatKHR = choose_swap_surface_format(
             support_details.formats.?,
         );
-        // fifo: vsync, always supported, caps rendering to the display refresh rate
         const present_mode: c.VkPresentModeKHR = c.VK_PRESENT_MODE_FIFO_KHR;
 
         const img_format = surface_format.format;
@@ -245,7 +284,6 @@ pub const Data = struct {
             c.vkGetSwapchainImagesKHR(device, swap_chain, &imgc, null),
         );
 
-        // free'd in global deinit of this
         const imgs = alloc.alloc(c.VkImage, imgc) catch return ZVkError.ErrorOutOfHostMemory;
         errdefer alloc.free(imgs);
         try require_success(
@@ -280,7 +318,6 @@ pub const Data = struct {
         alloc: std.mem.Allocator,
         window: ?*c.GLFWwindow,
     ) ZVkError!void {
-        // a minimized window has no size: wait until it comes back
         while (true) {
             const wh = Base.framebuffer_size(window);
             if (wh[0] != 0 and wh[1] != 0) break;
@@ -309,7 +346,6 @@ pub const Data = struct {
         );
     }
 
-    // final teardown, also frees the support details this owns
     pub fn destroy(self: *@This(), alloc: std.mem.Allocator) void {
         self.deinit(alloc);
         self.support_details.deinit(alloc);
@@ -319,10 +355,16 @@ pub const Data = struct {
         self: *@This(),
         alloc: std.mem.Allocator,
     ) void {
-        for (self.img_views) |iv| {
-            c.vkDestroyImageView(self.device, iv, null);
+        if (self.owned.len > 0) {
+            for (self.owned) |image| image.deinit(self.device);
+            alloc.free(self.owned);
+            self.owned = &.{};
+        } else {
+            for (self.img_views) |iv| {
+                c.vkDestroyImageView(self.device, iv, null);
+            }
+            c.vkDestroySwapchainKHR(self.device, self.swap_chain, null);
         }
-        c.vkDestroySwapchainKHR(self.device, self.swap_chain, null);
         self.swap_chain = null;
         alloc.free(self.img_views);
         alloc.free(self.imgs);
@@ -333,7 +375,6 @@ fn choose_swap_surface_format(
     available_formats: []c.VkSurfaceFormatKHR,
 ) c.VkSurfaceFormatKHR {
     for (available_formats) |f| {
-        // unorm: palette bytes reach the screen unchanged
         if (f.format == c.VK_FORMAT_B8G8R8A8_UNORM and
             f.colorSpace == c.VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
         {

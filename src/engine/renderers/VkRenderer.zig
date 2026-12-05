@@ -24,6 +24,7 @@ const ns_per_ms = 1e6;
 const timestamps_per_frame = 2;
 const gpu_keep = 0.9;
 const gpu_blend = 0.1;
+const offscreen_frame_s = 1.0 / 60.0;
 
 const scene_vert align(@alignOf(u32)) = @embedFile("scene_vertex_shader").*;
 const scene_frag align(@alignOf(u32)) = @embedFile("scene_fragment_shader").*;
@@ -43,6 +44,7 @@ sync: Sync,
 resources: Resources,
 frame_counter: u32 = 0,
 resized: bool = false,
+next_frame_s: f64 = 0,
 view_h: u32,
 max_aspect: [2]u32,
 min_aspect: [2]u32,
@@ -61,12 +63,15 @@ pub fn init(config: Renderer.Config) Error!@This() {
         alloc,
         config.title,
         config.window,
-        config.headless,
+        Base.Mode.choose(config.headless, config.offscreen),
         config.quiet_window,
     );
     const queue = try Queue.init(&base);
 
-    const swap_chain_data = try SwapChain.Data.init(alloc, &base);
+    const swap_chain_data = if (base.mode == .offscreen)
+        try SwapChain.Data.init_offscreen(alloc, &base, config.window, Command.max_flightframes)
+    else
+        try SwapChain.Data.init(alloc, &base);
 
     const command = try Command.init(base.device, base.qf_ids);
     const resources = try Resources.init(
@@ -309,8 +314,11 @@ fn draw_frame(
     const frame_idx = self.frame_counter;
     try self.sync.draw_fence_wait(frame_idx);
 
+    const offscreen = self.base.mode == .offscreen;
     var img_idx: u32 = 0;
-    if (vk_util.check(c.vkAcquireNextImageKHR(
+    if (offscreen) {
+        img_idx = frame_idx;
+    } else if (vk_util.check(c.vkAcquireNextImageKHR(
         self.sync.device,
         self.swap_chain_data.swap_chain,
         std.math.maxInt(u64),
@@ -358,6 +366,7 @@ fn draw_frame(
             .queries = self.timestamp_pool,
             .query_first = frame_idx * timestamps_per_frame,
             .readback = readback,
+            .present = !offscreen,
             .targets = resources.targets,
             .shadow_img = resources.shadow_map.img,
             .shadow_view = resources.shadow_map.view,
@@ -367,17 +376,21 @@ fn draw_frame(
     const wait_mask: c.VkPipelineStageFlags = c.VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
     const submit_info = c.VkSubmitInfo{
         .sType = c.VK_STRUCTURE_TYPE_SUBMIT_INFO,
-        .waitSemaphoreCount = 1,
+        .waitSemaphoreCount = @intFromBool(!offscreen),
         .pWaitSemaphores = &self.sync.present_complete_sems[frame_idx],
         .pWaitDstStageMask = &wait_mask,
         .commandBufferCount = 1,
         .pCommandBuffers = &self.command.cmd_bufs[frame_idx],
-        .signalSemaphoreCount = 1,
+        .signalSemaphoreCount = @intFromBool(!offscreen),
         .pSignalSemaphores = &self.sync.render_finished_sems[img_idx],
     };
     try vk_util.require_success(
         c.vkQueueSubmit(self.queue.graphics, 1, &submit_info, self.sync.fences_d[frame_idx]),
     );
+    if (offscreen) {
+        self.frame_counter = (frame_idx + 1) % Command.max_flightframes;
+        return true;
+    }
 
     const present_info = c.VkPresentInfoKHR{
         .sType = c.VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
@@ -419,7 +432,17 @@ fn recreate_swap_chain(self: *@This()) Error!void {
     try self.resources.resize_targets(self.swap_chain_data.extent);
 }
 
+fn pace_offscreen(self: *@This()) void {
+    const now = self.seconds();
+    if (now < self.next_frame_s) {
+        const wait_ns: u64 = @intFromFloat((self.next_frame_s - now) * std.time.ns_per_s);
+        io.get().sleep(.fromNanoseconds(wait_ns), .awake) catch {};
+    }
+    self.next_frame_s = @max(self.next_frame_s + offscreen_frame_s, now);
+}
+
 pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
+    defer if (self.base.mode == .offscreen) self.pace_offscreen();
     const framebuffer = Base.framebuffer_size(self.base.window);
     const swap_extent = self.extent();
     if (framebuffer[0] != swap_extent[0] or framebuffer[1] != swap_extent[1]) self.resized = true;

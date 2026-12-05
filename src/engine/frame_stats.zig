@@ -22,12 +22,16 @@ pub const Earlier = struct {
     px: []const u8,
     shift: [2]i32 = .{ 0, 0 },
 
-    // the pixel showing the same world spot as screen pixel x, y now, if on screen then
-    fn at(e: Earlier, x: usize, y: usize, w: usize, h: usize) ?*const [4]u8 {
+    // the byte index of the pixel showing the same world spot as screen pixel x, y now
+    fn index(e: Earlier, x: usize, y: usize, w: usize, h: usize) ?usize {
         const sx = @as(isize, @intCast(x)) - e.shift[0];
         const sy = @as(isize, @intCast(y)) - e.shift[1];
         if (sx < 0 or sy < 0 or sx >= w or sy >= h) return null;
-        const i = (@as(usize, @intCast(sy)) * w + @as(usize, @intCast(sx))) * 4;
+        return (@as(usize, @intCast(sy)) * w + @as(usize, @intCast(sx))) * 4;
+    }
+
+    fn at(e: Earlier, x: usize, y: usize, w: usize, h: usize) ?*const [4]u8 {
+        const i = e.index(x, y, w, h) orelse return null;
         return e.px[i..][0..4];
     }
 };
@@ -66,9 +70,13 @@ pub fn compute(
             const fixed = if (prev2) |q| std.mem.eql(u8, p.px[i..][0..3], px[0..3]) and
                 std.mem.eql(u8, q.px[i..][0..3], px[0..3]) else false;
             const counted = !in_center and !fixed;
-            if (counted) if (prev2) |q| if (p.at(x, y, w, h)) |b| if (q.at(x, y, w, h)) |a| {
+            if (counted) if (prev2) |q| if (p.index(x, y, w, h)) |bi| if (q.at(x, y, w, h)) |a| {
+                const b = p.px[bi..][0..4];
                 const back = std.mem.eql(u8, a[0..3], px[0..3]);
-                if (back and !std.mem.eql(u8, b[0..3], px[0..3])) flickered += 1;
+                // the world spot sat under a pixel fixed on screen (the hud) a frame ago
+                const covered = std.mem.eql(u8, bgra[bi..][0..3], b[0..3]) and
+                    std.mem.eql(u8, q.px[bi..][0..3], b[0..3]);
+                if (back and !covered and !std.mem.eql(u8, b[0..3], px[0..3])) flickered += 1;
             };
         }
         const l = luma(px);
@@ -148,4 +156,18 @@ test "palette share, brightness regions and diff" {
         .shift = .{ -1, 0 },
     }, .{ .px = &stripes[2], .shift = .{ -2, 0 } });
     try t.expectEqual(@as(f32, 0), hud.flicker);
+
+    // a world scrolling under an opaque hud column: a spot that sat under the column for the
+    // middle frame is covered, not world flicker
+    var world: [3][w * h * 4]u8 = undefined;
+    for (&world, 0..) |*f, k| for (0..h) |y| for (0..w) |x| {
+        const v: u8 = if ((x + k) % 3 == 0) 200 else 40;
+        @memset(f[(y * w + x) * 4 ..][0..4], v);
+        if (x == 5) @memset(f[(y * w + x) * 4 ..][0..4], 99);
+    };
+    const under = compute(&world[2], w, h, &pal, .{ .px = &world[1], .shift = .{ -1, 0 } }, .{
+        .px = &world[0],
+        .shift = .{ -2, 0 },
+    });
+    try t.expectEqual(@as(f32, 0), under.flicker);
 }

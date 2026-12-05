@@ -1,4 +1,4 @@
-# the day's effects change the frame (run: ctl --launch --float @tests/live/day_fx.txt). morning near the sunflowers and the tree:
+# the day's effects change the frame (run: ctl --launch --offscreen @tests/live/day_fx.txt). morning near the sunflowers and the tree:
 # sun shadows and cloud shadows must darken the frame, wind must move pixels. measured
 # 2026-11-28: shadows 8.0% changed, luma 0.628 -> 0.614; clouds 17.3%, luma -> 0.584
 pause
@@ -12,7 +12,8 @@ probe
 fx shadows on
 step 2
 probe
-expect diff>5 luma<0.62
+# 1280x720 offscreen: 0.641 -> 0.624; the old window, 1276x698, read 0.614 (2026-12-05)
+expect diff>5 luma<0.63
 fx clouds on
 step 2
 probe

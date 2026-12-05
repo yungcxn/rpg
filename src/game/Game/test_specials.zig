@@ -3,10 +3,11 @@ const std = @import("std");
 const world_mod = @import("../world.zig");
 const robots_mod = @import("../robots.zig");
 const Game = @import("../Game.zig");
+const Tree = @import("../tree.zig");
 const sfx = @import("../sfx.zig");
 const Hits = @import("Hits.zig");
 const util = @import("test_util.zig");
-const max_health = Game.max_health;
+const max_health = Tree.start_health;
 const creatures = robots_mod.creatures;
 const t = std.testing;
 
@@ -26,7 +27,7 @@ fn heard(g: *const Game, s: sfx.Sfx) bool {
 }
 
 test "a grazer on its lawn skids at the line and never crosses it; the player stays unhurt" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const h = g.world.robot_homes[0];
     arena(&g, &.{h}, &.{.grazer});
     const lawn = creatures.get(.grazer).lawn.?;
@@ -47,7 +48,7 @@ test "a grazer on its lawn skids at the line and never crosses it; the player st
 }
 
 test "a hit that knocks a grazer over its line blinds it: lost signal sound and a spark" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const h = g.world.robot_homes[0];
     arena(&g, &.{h}, &.{.grazer});
     const lawn = creatures.get(.grazer).lawn.?;
@@ -69,7 +70,7 @@ test "a hit that knocks a grazer over its line blinds it: lost signal sound and 
 }
 
 test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a roll passes it" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const h = g.world.robot_homes[0];
     arena(&g, &.{h}, &.{.crab});
     const roll = creatures.get(.crab).freewheel.?;
@@ -95,7 +96,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     try t.expect(hurt_at != null);
     try t.expectEqual(@as(u8, max_health - roll.hit_harm), g.health);
     try t.expectEqual(robots_mod.State.recover, g.robots.state[0]);
-    var r = Game.init(&world_mod.overworld);
+    var r = Game.init_plain(&world_mod.overworld);
     arena(&r, &.{h}, &.{.crab});
     r.robots.state[0] = .roll;
     r.robots.timer[0] = roll.ticks;
@@ -107,7 +108,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
 }
 
 test "a bowled crab into a grazer: both hurt, sparks and the slam sound" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const h = g.world.robot_homes[0];
     arena(&g, &.{ h, .{ h[0] + 40, h[1] } }, &.{ .crab, .grazer });
     const roll = creatures.get(.crab).freewheel.?;
@@ -134,7 +135,7 @@ test "a bowled crab into a grazer: both hurt, sparks and the slam sound" {
 }
 
 test "a collie breaks off for a stray, drives into it, and the stray goes home" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const h = g.world.robot_homes[0];
     arena(&g, &.{ h, .{ h[0] + 60, h[1] } }, &.{ .collie, .grazer });
     const lawn = creatures.get(.grazer).lawn.?;
@@ -169,7 +170,7 @@ test "a collie breaks off for a stray, drives into it, and the stray goes home" 
 }
 
 test "a side hit turns a banger and its next bang fires into its own herd" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const h = g.world.robot_homes[0];
     arena(&g, &.{ h, .{ h[0] - 44, h[1] } }, &.{ .banger, .grazer });
     g.robots.state[0] = .brace;
@@ -194,7 +195,7 @@ test "a side hit turns a banger and its next bang fires into its own herd" {
 }
 
 test "a tripod knocked off its stepping legs slips, then topples on the second knock" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const h = g.world.robot_homes[0];
     arena(&g, &.{h}, &.{.tripod});
     const m = g.robots.middle(0);

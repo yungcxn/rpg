@@ -1,0 +1,12 @@
+health-hud: caps follow the tree: Game init, hurt respawn, regen, Reach well and apples read
+  tree.max_health and stamina_max; Game.max_health and max_stamina gone (Tree.start_health,
+  start_stamina); init_plain for tests on the plain tree
+health-hud: hud hearts up to 8, bars shift right by heart count, stamina bar 8 middles per 100 (2
+  a vessel), px from the bar length, comptime fit over every heart and vessel count; scene.max_ui
+  832 to 872
+health-hud: tests: cap scenario over 0 to 20 pieces (well, apple, hurt, regen), hud at every max,
+  stamina px walk; lean barMiddles and heal_full_stays, vectors health.txt appended (heal at fulls
+  6 to 16, bar)
+  (hud.stamina has no max); a bought piece does not refill health or stamina
+merged; sword and robot live bounds moved to the dev start (200 stamina, 16 half hearts);
+goldens reblessed after a look at the hud (8 hearts, the long bar), gate --gpu green.

@@ -53,8 +53,8 @@ pub fn feet_clear(g: *const sim.Game) Error!void {
 }
 
 pub fn stats(g: *const sim.Game) Error!void {
-    const ok = g.health <= sim.Game.max_health and
-        in(g.stamina, sim.Game.max_stamina) and
+    const ok = g.health <= g.tree.max_health and
+        in(g.stamina, @floatFromInt(g.tree.stamina_max)) and
         in(g.mana, sim.combat.max_mana) and
         in(g.wolf_time, sim.Game.wolf_max);
     if (!ok) {

@@ -50,13 +50,15 @@ gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/to
   zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
   the lean vectors check, the headless golden run and its replay when src, assets or
   tests changed.
-- --gpu after render changes: also the gpu live tests: light_fx, weather, sword, robot,
-  particles, menu, cards headless on lavapipe in parallel; look (gpu time, validation),
-  day_fx and motion (bounds set at 1280x720) in a --float window, one after another. If the
-  gpu is unwell, run them with --headless and say so.
+- --gpu after render changes: also the gpu live tests: look, day_fx, motion, light_fx,
+  weather, sword, robot, particles, menu, cards, all ctl --offscreen on the real gpu (no
+  window, 1280x720, a cpu slot each) in parallel. If the gpu is unwell, run them with
+  --headless and say so. A window run (--float) only for the user's eyes; same_frame (a
+  window once, then offscreen) proves both draw the same pixels.
 - prints one line per step and the tail of a failure; green writes the stamp the Stop
   hook checks. Over budget (budgets.txt): a debt line by itself.
-- ctl --launch takes the gpu slot itself for a window (--float), a cpu slot for --headless.
+- ctl --launch takes the gpu slot itself for a window (--float), a cpu slot for --headless
+  and --offscreen.
 - never run tests/live/stress.txt or big stress loads unless the user asks (a heavy run
   crashed the user's system, 2026-11-28).
 
@@ -93,8 +95,10 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
 - linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
-  [--size WxH] [--arg x] builds (zig build install), starts the game paused, checks exit
-  and validation log (playbooks/play-test.txt). debug [on|off|all|actors|world]: the debug
+  [--offscreen] [--size WxH] [--arg x] builds (zig build install), starts the game paused,
+  checks exit and validation log (playbooks/play-test.txt). --offscreen: the real gpu, no
+  window (RPG_OFFSCREEN: own images, no surface or swap chain), a cpu slot only.
+  debug [on|off|all|actors|world]: the debug
   view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
   shape synth elevate film grade compose smear blade pose rot outline grow bladespec font
@@ -103,6 +107,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   the forms kits from the blender kit frames r_<name>.txt (px view makes the png).
 - loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
   clicks. listen (zig build listen [-- <dir>]): tests/listen/*.txt as wav clips (kb/audio.txt).
+- same_frame: the offscreen frame equals the window's, pixel for pixel (tests/live/
+  same_frame.txt, a window once; --driver <icd json> for another vulkan driver).
 - lane (zig build lane -- <status|merge> <worktree>, from the main checkout): merges a lane
   (playbooks/lanes.txt); status writes nothing, merge exits 1 on conflicts.
 - flora: patch | spikes | bend | front: flower patches from the user's heads, tall

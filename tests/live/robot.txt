@@ -8,7 +8,7 @@ step 2
 probe
 expect palette=100.00
 step 150
-expect hp<6
+expect hp<16
 probe
 expect palette=100.00
 weather auto

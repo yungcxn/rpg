@@ -5,9 +5,13 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   top; flowers nice): botany checks (a hole inside wood, a pole into a leaf mass, a tip in
   open sky), the crown grown by rule around the branch ends, no rejoining boughs, a sealed
   realism critic; page 2026-12-05-tree-grow
-- crew werewolf-game-1: the round 6 werewolf into the game (levels by scariness)
-- crew health-hud-1: health and stamina follow the tree, hearts up to 8, the bar longer
-- crew offscreen-1: the real gpu without a window, the gate's last 3 window tests offscreen
+- werewolf-game merged (the round 6 werewolf is the wolf form, levels by scariness; page in
+  ask.txt). Weak: grades under 90 on swing up, pounce down and up, the morph (lumpy outline,
+  volume drift in the 3d render); the elbow tufts sit at the body centre (a model slip); px
+  free lists 20 rects only; the tree menu's wolf previews unchecked against the new cells
+- health-hud merged (caps follow the tree, 8 hearts, the bar longer per vessel). Left: a
+  bought vessel rescales the bar and the lag trail reads it as a spend (Hud.stamina has no
+  max); q to the user: refill on a new heart or vessel (the agent: yes)
 - live crew chat merged: the board shows every running job's chat (run.jsonl); cap the ended
   list at the 10 newest
 - structure-fix merged (wolf, player, tripod, crab whole; page 2026-12-05-structure in
@@ -35,10 +39,6 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   lower, done). Weak: the gold thumb on the belt mostly dark plate; Short Fuse's bars faint
   on gold; no ctl command gives cards. q: a gold card on a free slot while another gold is
   worn: refused with a note, or open the slot pick to swap it in place (the agent: swap)?
-- game windows: orphans came from ctl leaving the game open on a failed connect (fixed); the
-  gate's gpu stage runs 7 tests headless in parallel, 3 in a window (look, day_fx, motion).
-  Later: a real gpu offscreen mode (brief agent/crew/offscreen-1/task.txt) so those 3 need
-  no window either (headless needs VK_EXT_headless_surface today, lavapipe only)
 - specialties merged (Boundary, Freewheel, Shed, Turnabout, Footing; kite and pigeonhole not
   built). Left as art: the lawn patch, the grazer's dark lamp blink, the edge-on rim glint, the
   collie's dotted ring, the tripod stumble pose; effects and sounds unheard by eye and ear.
@@ -48,7 +48,7 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
 - machine (the user 2026-12-05: "we can use my machine better ... its fully okay"):
   agent/tools/heavy.zig (merged): 4 cpu slots, 1 gpu slot (game windows); stress tests and
   local ai on the gpu stay banned unless the user says so
-- bug (lane verify found): Tree.max_health (6 to 16 from heart pieces) and Tree.stamina_max
+- fixed (lane health-hud): Tree.max_health (6 to 16 from heart pieces) and Tree.stamina_max
   (100 to 200) are read nowhere: Game.max_health 6 and Game.max_stamina 100 cap hurt, heal,
   the well, apples and regen; the dev start's 16 shows nothing. Fix with the hud after lane
   ui-build merges: the hearts follow max health, the bar grows longer per vessel (the user)
@@ -67,11 +67,10 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   hyphen stopgap;
   font_b.txt's metrics line unread.
 - ui-build merged (ink and tin windows, two row hud, small hearts, line 10, word gap 3; rows
-  may touch, Fit.lean relaxed). The user: nice (2026-12-05). Left: the
-  flicker measure (engine frame_stats) should skip the hud's box: the walk bound went 0.06 to
-  0.08 for the bare hud's edges (0.067); stale agent/art/ui/pieces stamina and weapon txt;
-  views under 320 wide: the view keeps 320 wide, taller on 4:3 and 16:10 (the user; after
-  lane offscreen, Renderer.zig fit). noticed: ctl cannot hide the hud; ctl --launch leaves
+  may touch, Fit.lean relaxed). The user: nice (2026-12-05). Left: stale agent/art/ui/pieces
+  stamina and weapon txt; views under 320 wide: the view keeps 320 wide, taller on 4:3 and
+  16:10 (the user; Renderer.zig fit, offscreen merged: now free to do). noticed: ctl cannot hide
+  the hud; ctl --launch leaves
   /tmp files
 - tree-bud and tree-weld2 merged (page tree-weld2: the user's second backlash, lane
   tree-grow; weak: the new twigs

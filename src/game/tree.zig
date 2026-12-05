@@ -27,15 +27,17 @@ pub const pieces_per = 4;
 pub const heart_cap = 16;
 pub const vessel_cap = 200;
 pub const vessel_step = 25;
+pub const start_health = 6;
+pub const start_stamina = 100;
 
 pub const Buy = enum { bought, owned, locked, too_dear };
 
 owned: Owned = .empty,
 tools: std.EnumSet(Tool) = .empty,
 enhancers: u16 = 0,
-max_health: u8 = 6,
+max_health: u8 = start_health,
 heart_pieces: u8 = 0,
-stamina_max: u16 = 100,
+stamina_max: u16 = start_stamina,
 stamina_pieces: u8 = 0,
 
 pub fn start() Tree {

@@ -111,3 +111,7 @@ loads stay at low clocks, a showing load is a stress run that needs the user's O
   fragment shaders, which pick the image by an if on a flat per quad value (every pixel of a
   quad takes the same side), the world side one extra bit test and a branch; menu sprites
   skip the material fetch (no normals). capture hash and Cell/Sprite layout unchanged.
+
+offscreen vs window, 2026-12-05: same_frame state (noon, tile 47 15), probe gpu_ms 0.148 in a
+1276x698 window and 0.148 offscreen at 1280x720 (rtx 3070 ti); the frames are pixel
+identical at equal size. Offscreen paces by timer at 60 frames a second, no vsync wait.

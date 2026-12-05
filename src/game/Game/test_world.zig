@@ -17,7 +17,7 @@ const ui_mod = @import("../ui.zig");
 const Game = @import("../Game.zig");
 const Tree = @import("../tree.zig");
 const Reach = @import("Reach.zig");
-const max_health = Game.max_health;
+const max_health = Tree.start_health;
 const tile_index = Game.tile_index;
 const nearest = @import("Steps.zig").nearest;
 const hurt = Game.hurt;
@@ -26,7 +26,7 @@ const press = util.press;
 
 test "roll needs a fresh press" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     var roll: input.Actions = .empty;
     roll.insert(.roll);
     g.step(roll);
@@ -37,7 +37,7 @@ test "roll needs a fresh press" {
 
 test "talk to the princess: E opens, finishes the typing, pages on, closes" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.step(press(.interact));
     try t.expect(g.talk == null);
     g.step(.empty);
@@ -75,7 +75,7 @@ test "talk: a voice blips on the tick its letter types, rests on spaces and paus
         &dialogue.signs[3], &dialogue.signs[5], &dialogue.vending_empty,
     };
     for (all) |line| {
-        var g = Game.init(&world_mod.overworld);
+        var g = Game.init_plain(&world_mod.overworld);
         g.talk = .{ .speech = line, .wait = 0 };
         const every = line.speaker.on == .letter;
         var blips: usize = 0;
@@ -93,7 +93,7 @@ test "talk: a voice blips on the tick its letter types, rests on spaces and paus
         }
         try t.expect(blips > 0);
     }
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.talk = .{ .speech = &dialogue.signs[0], .wait = 0 };
     for (0..10) |_| g.step(.empty);
     g.step(press(.interact));
@@ -106,7 +106,7 @@ test "talk: a voice blips on the tick its letter types, rests on spaces and paus
 
 test "pick up the lantern: E takes it into the hand, Q puts it away and back" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const i = std.mem.indexOfScalar(items.Item, g.world.pickup_item, .lantern).?;
     g.player.place(.{ g.world.pickup_pos[i][0] - 2, g.world.pickup_pos[i][1] - 16 });
     try t.expectEqual(@as(?usize, i), Reach.pickup_in_reach(&g));
@@ -122,7 +122,7 @@ test "pick up the lantern: E takes it into the hand, Q puts it away and back" {
 
 test "the bag opens and closes with I, the world waits meanwhile" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.step(press(.bag));
     try t.expect(g.bag_open);
     const before = g.player.pos;
@@ -137,7 +137,7 @@ test "the bag opens and closes with I, the world waits meanwhile" {
 
 test "the bag: the cursor opens on the first item, arrows move it, E uses what it is on" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     _ = g.inventory.add(.lantern, 1);
     _ = g.inventory.add(.apple, 2);
     g.inventory.held = null;
@@ -165,7 +165,7 @@ test "the bag: the cursor opens on the first item, arrows move it, E uses what i
 
 test "sounds: steps while walking, roll, pickup, bag, item switch" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     var heard: sfx.Set = .empty;
     for (0..60) |_| {
         g.step(press(.right));
@@ -191,7 +191,7 @@ test "sounds: steps while walking, roll, pickup, bag, item switch" {
 
 test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const r = g.world.hazards[0];
     g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
     g.step(.empty);
@@ -210,7 +210,7 @@ test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal"
 
 test "a hit breaks a swing and the player flinches, then stands again" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.step(press(.attack));
     try t.expectEqual(Player.Mode.attack, g.player.mode);
     g.hurt(1, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
@@ -221,7 +221,7 @@ test "a hit breaks a swing and the player flinches, then stands again" {
 
 test "falling to 0 hearts: back at the start, full health" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const r = g.world.hazards[0];
     g.health = 1;
     g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
@@ -233,7 +233,7 @@ test "falling to 0 hearts: back at the start, full health" {
 
 test "things: a sign talks, a chest gives apples once, the machine one soda" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const kinds = g.world.thing_kind;
     for ([_]world_mod.Thing{ .sign, .chest, .vending }) |kind| {
         const i = std.mem.indexOfScalar(world_mod.Thing, kinds, kind).?;
@@ -272,7 +272,7 @@ fn face_from_below(g: *Game, p: [2]f32) void {
 
 test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const i = first_object(&g, .pot);
     const p = g.world.obj_pos[i];
     try t.expect(g.solid[tile_index(p)]);
@@ -296,7 +296,7 @@ test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays"
 
 test "rolling into a bush cuts it, leaves fly, the way opens" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const i = first_object(&g, .bush);
     const p = g.world.obj_pos[i];
     face_from_below(&g, p);
@@ -311,7 +311,7 @@ test "rolling into a bush cuts it, leaves fly, the way opens" {
 
 test "a ledge: walking south hops down it, from below it is a wall" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const li = std.mem.indexOfScalar(bool, &g.world.ledge, true).?;
     const lx: f32 = @floatFromInt(li % world_mod.w * art.tile_px);
     const ly: f32 = @floatFromInt(li / world_mod.w * art.tile_px);
@@ -328,7 +328,7 @@ test "a ledge: walking south hops down it, from below it is a wall" {
 
 test "shallow water slows the player down" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const si = std.mem.indexOfScalar(bool, &g.world.shallow, true).?;
     const sx: f32 = @floatFromInt(si % world_mod.w * art.tile_px);
     const sy: f32 = @floatFromInt(si / world_mod.w * art.tile_px);
@@ -344,7 +344,7 @@ test "shallow water slows the player down" {
 
 test "the well heals fully" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const i = std.mem.indexOfScalar(world_mod.Thing, g.world.thing_kind, .well).?;
     const p = g.world.thing_pos[i];
     g.health = 1;
@@ -355,8 +355,8 @@ test "the well heals fully" {
 }
 
 test "same input, same result" {
-    var a = Game.init(&world_mod.overworld);
-    var b = Game.init(&world_mod.overworld);
+    var a = Game.init_plain(&world_mod.overworld);
+    var b = Game.init_plain(&world_mod.overworld);
     var acts: input.Actions = .empty;
     for (0..300) |i| {
         acts = .empty;
@@ -382,7 +382,7 @@ test "the pond is heard from its nearest water tile, nothing without sources" {
 
 test "the ground soaks up in rain and dries slowly after" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.weather_forced = .{ .kind = .rain, .strength = 1 };
     for (0..700) |_| g.step(.empty);
     try t.expect(g.wetness > 0.95);
@@ -444,7 +444,7 @@ test "the tree opens from the controls menu, walks, refuses, buys by holding and
 
 test "the controls menu holds the world, closes on its key, quits on the item key" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const esc = input.Actions.initOne(.menu);
     const right = input.Actions.initOne(.right);
     g.step(esc);
@@ -464,7 +464,7 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
     g.step(.empty);
     g.step(input.Actions.initOne(.item));
     try t.expect(g.quit);
-    var h = Game.init(&world_mod.overworld);
+    var h = Game.init_plain(&world_mod.overworld);
     h.step(input.Actions.initOne(.item));
     try t.expect(!h.quit);
 }
@@ -479,7 +479,7 @@ test "the controls menu lists a Cards row bound to the cards action" {
 
 test "the binder opens from the pause menu, wears a card at the well, and the hud shows it" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.weather_forced = .{};
     tap(&g, .cards);
     try t.expect(!g.cards_open and !g.menu_open);
@@ -508,7 +508,7 @@ test "the binder opens from the pause menu, wears a card at the well, and the hu
 
 test "away from the well the binder refuses a swap" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.teleport(40, 30);
     try t.expect(!g.near_well());
     tap(&g, .menu);
@@ -521,7 +521,7 @@ test "away from the well the binder refuses a swap" {
 
 test "two cards worn one after the other through the game" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.teleport(20, 21);
     tap(&g, .menu);
     tap(&g, .cards);
@@ -538,7 +538,7 @@ test "two cards worn one after the other through the game" {
 
 test "card context: night is the lighting's night, tall plants are the tile under the feet" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
 
     g.day_tick = @intFromFloat(20.6 * lighting.ticks_per_hour);
     try t.expect(g.card_context().night);
@@ -567,4 +567,48 @@ test "card context: night is the lighting's night, tall plants are the tile unde
     try t.expect(g.card_context().tall_plants);
     g.teleport(0, 0);
     try t.expect(!g.card_context().tall_plants);
+}
+
+test "health and stamina cap at the tree: pieces bought, hurt, heal, well, apple, regen" {
+    const t = std.testing;
+    const kinds = world_mod.overworld.thing_kind;
+    const well = for (kinds, 0..) |kind, i| {
+        if (kind == .well) break i;
+    } else unreachable;
+    for (0..21) |pieces| {
+        var g = Game.init_plain(&world_mod.overworld);
+        for (0..pieces) |_| {
+            g.tree.add_heart_piece();
+            g.tree.add_stamina_piece();
+        }
+        const full = g.tree.max_health;
+        const vessel: f32 = @floatFromInt(g.tree.stamina_max);
+        try t.expect(full >= Tree.start_health and full <= Tree.heart_cap);
+
+        g.health = 1;
+        Reach.use_thing(&g, well);
+        try t.expectEqual(full, g.health);
+
+        g.health = full - 1;
+        _ = g.inventory.add(.apple, 2);
+        g.ui.cursor.slot = ui_mod.bag_cols;
+        Reach.use_slot(&g);
+        try t.expectEqual(full, g.health);
+        const left = g.inventory.count_of(.apple);
+        g.ui.cursor.slot = ui_mod.bag_cols;
+        Reach.use_slot(&g);
+        try t.expectEqual(left, g.inventory.count_of(.apple));
+        try t.expectEqual(full, g.health);
+
+        g.hurt(full, .{ 0, 0 });
+        try t.expectEqual(full, g.health);
+
+        g.stamina = 0;
+        g.stamina_rest = 0;
+        for (0..400) |_| {
+            g.step(.empty);
+            try t.expect(g.stamina <= vessel);
+        }
+        try t.expectEqual(vessel, g.stamina);
+    }
 }

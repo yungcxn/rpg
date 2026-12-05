@@ -115,7 +115,7 @@ test "the run shows its own strip, six frames at five ticks, the walk its own" {
     try testing.expectEqual(art.player.move.get(.right), p.strip());
     p.form = .wolf;
     p.update(.{ .x = 1, .run = true }, &overworld.solid);
-    try testing.expectEqual(art.wolf.look.run.get(.right), p.strip());
+    try testing.expectEqual(art.wolf.level_1.look.run.get(.right), p.strip());
 }
 
 test "the wolf idles slower than the traveler" {
@@ -208,7 +208,7 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
         try testing.expectEqual(art.sword.block(@backingInt(p.weapon), a), p.blade_block());
     }
     p.form = .wolf;
-    try testing.expectEqual(art.wolf.look.swing.get(.right), p.strip());
+    try testing.expectEqual(art.wolf.level_1.look.swing.get(.right), p.strip());
 }
 
 test "own frames: the second heavy sweeps wide, the saber's stab lunges" {
@@ -249,7 +249,6 @@ test "every move of every form and class shows frames its body strip has" {
     };
     for (std.enums.values(FormId)) |id| {
         const f = forms.get(id);
-        try std.testing.expect((f.morph == null) == (id == .human));
         if (f.weapon) |w| try std.testing.expect(@backingInt(w) >= combat.weapons);
     }
 }
@@ -269,7 +268,7 @@ test "a parry and a cast hold the overlay's wind up; the howl rears, then howls"
     p.mode_ticks = p.spec().windup;
     try testing.expectEqual(@as(u32, 0), p.swing_phase());
     try testing.expectEqual(@as(u32, 1), p.frame());
-    try testing.expectEqual(art.wolf.howl.get(.down), p.strip());
+    try testing.expectEqual(art.wolf.level_1.howl.get(.down), p.strip());
 }
 
 test "the wolf's overlays: claws for its claws and howl, a two paw rake for the pounce" {
@@ -566,4 +565,26 @@ test "a light held into the charge never shows its blade" {
         try testing.expect(p.sword_box() == null);
     }
     try testing.expectEqual(Move.charge, p.move);
+}
+
+test "the wolf draws the cells of the tree's scariness level in every action" {
+    inline for (0..8) |scariness| {
+        const cells = art.wolf.at(scariness);
+        var p = Player.init(overworld.spawn);
+        p.form = .wolf;
+        p.scariness = scariness;
+        p.mode = .idle;
+        try std.testing.expectEqual(cells.look.idle.get(.down), p.strip());
+        p.mode = .roll;
+        try std.testing.expectEqual(cells.look.roll.get(.down), p.strip());
+        p.mode = .morph;
+        try std.testing.expectEqual(cells.morph, p.strip());
+        p.mode = .attack;
+        p.move = .howl;
+        try std.testing.expectEqual(cells.howl.get(.down), p.strip());
+        p.move = .heavy;
+        try std.testing.expectEqual(cells.pounce.get(.down), p.strip());
+        p.move = .light1;
+        try std.testing.expectEqual(cells.look.swing.get(.down), p.strip());
+    }
 }

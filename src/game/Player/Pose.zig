@@ -22,7 +22,7 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .stab = .{ .body = arcs.get(.stab), .arc = .stab },
     .guard = .{ .body = arcs.get(.swing), .frames = still, .held = true },
     .cast = .{ .body = arcs.get(.thrust), .frames = still, .arc = .thrust, .held = true },
-    .claw = .{ .body = art.wolf.look.swing },
-    .pounce = .{ .body = art.wolf.pounce, .frames = .{ 0, 1, 1, 2, 2 } },
-    .howl = .{ .body = art.wolf.howl, .frames = .{ 0, 1, 1, 1, 1 }, .held = true },
+    .claw = .{ .body = art.wolf.level_1.look.swing },
+    .pounce = .{ .body = art.wolf.level_1.pounce, .frames = .{ 0, 1, 1, 2, 2 } },
+    .howl = .{ .body = art.wolf.level_1.howl, .frames = .{ 0, 1, 1, 1, 1 }, .held = true },
 });

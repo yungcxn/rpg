@@ -1,0 +1,8 @@
+# the frame the offscreen path draws equals the window's (run: zig run agent/tools/same_frame.zig)
+# a fixed state, probed, the probed frame written as a ppm for the tool to compare
+pause
+clock 12
+tp 47 15
+step 5
+probe
+shot .zig-cache/same_frame.ppm

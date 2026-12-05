@@ -18,7 +18,6 @@ drain: f32,
 can_parry: bool,
 lantern: bool,
 digs: bool,
-morph: ?art.Strip,
 kit: *const kits.Kit,
 
 pub const FormId = enum(u8) { human, wolf };
@@ -37,12 +36,11 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .can_parry = true,
         .lantern = true,
         .digs = false,
-        .morph = null,
         .kit = &kits.human,
     },
     .wolf = .{
         .weapon = .claws,
-        .look = art.wolf.look,
+        .look = art.wolf.level_1.look,
         .tiles_wide = 2,
         .walk = 1.4,
         .run = 2.4,
@@ -53,7 +51,6 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .can_parry = false,
         .lantern = false,
         .digs = true,
-        .morph = art.wolf.morph,
         .kit = &kits.wolf,
     },
 });

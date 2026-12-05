@@ -14,8 +14,10 @@ const ink = @import("ink.zig");
 const plate = @import("plate.zig");
 const fit = @import("../fit.zig");
 const scene = @import("../scene.zig");
+const Tree = @import("../tree.zig");
+const health_rules = @import("../health.zig");
 
-pub const hearts = 3;
+pub const max_hearts = Tree.heart_cap / 2;
 pub const hud_margin = 4;
 const heart_w = 11;
 const heart_h = 10;
@@ -24,7 +26,15 @@ const heart_bar_gap = 5;
 const bar_pitch = 6;
 const bar_count = 3;
 const bar_stack_h = bar_pitch * bar_count + 1;
-const bars_x = hud_margin + (hearts - 1) * heart_pitch + heart_w + heart_bar_gap;
+
+fn bars_x_for(hearts: usize) i32 {
+    return hud_margin + @as(i32, @intCast(hearts - 1)) * heart_pitch + heart_w + heart_bar_gap;
+}
+
+pub fn bar_pieces(stamina_max: u16) usize {
+    return health_rules.bar_middles(stamina_max) + 2;
+}
+
 const hearts_y = hud_margin + (bar_stack_h - heart_h) / 2;
 const row_gap = 4;
 const row2_y = hud_margin + bar_stack_h + row_gap;
@@ -55,6 +65,7 @@ const toast_y = row2_y + tile_px + 6;
 pub fn draw(out: []art.Sprite, game: *const Game) usize {
     const h = &game.ui.hud;
     var n: usize = 0;
+    const hearts = game.tree.max_health / 2;
     for (0..hearts) |i| {
         var x: f32 = @floatFromInt(hud_margin + i * heart_pitch);
         var y: f32 = hearts_y;
@@ -90,13 +101,15 @@ pub fn draw(out: []art.Sprite, game: *const Game) usize {
         }
     }
 
-    n += stamina_bar(out[n..], hud_margin, game);
+    const bars_x = bars_x_for(hearts);
+    n += stamina_bar(out[n..], bars_x, hud_margin, game);
     const mana_share = game.mana / combat.max_mana;
     const mana_y = hud_margin + bar_pitch;
-    n += gauge_in(out[n..], mana_y, mana_share, art.stamina.box, art.stamina.mana_fill);
+    n += gauge_in(out[n..], bars_x, mana_y, mana_share, art.stamina.box, art.stamina.mana_fill);
     const wolf_share = game.wolf_time / Game.wolf_max;
     const wolf_y = hud_margin + 2 * bar_pitch;
-    n += gauge_in(out[n..], wolf_y, wolf_share, art.stamina.wolf_box, art.stamina.wolf_fill);
+    const wolf_box = art.stamina.wolf_box;
+    n += gauge_in(out[n..], bars_x, wolf_y, wolf_share, wolf_box, art.stamina.wolf_fill);
 
     const sign = h.sign(@backingInt(game.player.weapon));
     const sign_cell = art.weapon_sign[sign.class][@backingInt(sign.pose)];
@@ -138,36 +151,45 @@ fn minis(out: []art.Sprite, game: *const Game, x0: f32) usize {
 
 pub const stamina_px = Game.stamina_px;
 
-fn stamina_bar(out: []art.Sprite, y: f32, game: *const Game) usize {
+fn stamina_bar(out: []art.Sprite, bars_x: i32, y: f32, game: *const Game) usize {
     const S = art.stamina;
     const h = &game.ui.hud;
-    const fill = stamina_px(game.stamina);
+    const pieces = bar_pieces(game.tree.stamina_max);
+    const fill = stamina_px(game.stamina, game.tree.stamina_max);
     const box = if (h.red > 0) S.red_box else S.box;
     const x0: f32 = @floatFromInt(bars_x + @as(i32, h.shake()));
     var n: usize = 0;
     var x = x0;
-    for (0..S.pieces) |i| {
-        const kind = piece_kind(i);
+    for (0..pieces) |i| {
+        const kind = piece_kind(i, pieces);
         out[n] = art.hud(x, y, box[kind]);
         n += 1;
         x += @floatFromInt(S.width[kind]);
     }
 
-    if (h.trail > fill) n += bar_px(out[n..], x0, y, h.trail, S.trail, S.trail_cut);
-    n += bar_px(out[n..], x0, y, fill, S.fill, S.fill_cut);
+    if (h.trail > fill) n += bar_px(out[n..], pieces, x0, y, h.trail, S.trail, S.trail_cut);
+    n += bar_px(out[n..], pieces, x0, y, fill, S.fill, S.fill_cut);
     return n;
 }
 
-fn piece_kind(i: usize) usize {
-    return if (i == 0) 0 else if (i + 1 == art.stamina.pieces) 2 else 1;
+fn piece_kind(i: usize, pieces: usize) usize {
+    return if (i == 0) 0 else if (i + 1 == pieces) 2 else 1;
 }
 
-fn bar_px(out: []art.Sprite, x0: f32, y: f32, px: u8, whole: [3]u32, cuts: [3][3]u32) usize {
+fn bar_px(
+    out: []art.Sprite,
+    pieces: usize,
+    x0: f32,
+    y: f32,
+    px: u8,
+    whole: [3]u32,
+    cuts: [3][3]u32,
+) usize {
     var n: usize = 0;
     var x = x0;
     var at: u8 = 0;
-    for (0..art.stamina.pieces) |i| {
-        const kind = piece_kind(i);
+    for (0..pieces) |i| {
+        const kind = piece_kind(i, pieces);
         const w = art.stamina.fill_px[kind];
         if (px <= at) break;
         out[n] = art.hud(x, y, if (px >= at + w) whole[kind] else cuts[kind][px - at - 1]);
@@ -179,12 +201,19 @@ fn bar_px(out: []art.Sprite, x0: f32, y: f32, px: u8, whole: [3]u32, cuts: [3][3
     return n;
 }
 
-fn gauge_in(out: []art.Sprite, y: f32, share: f32, box: [3]u32, fill: [3]u32) usize {
+fn gauge_in(
+    out: []art.Sprite,
+    bars_x: i32,
+    y: f32,
+    share: f32,
+    box: [3]u32,
+    fill: [3]u32,
+) usize {
     const pieces: f32 = art.stamina.pieces;
     var n: usize = 0;
-    var x: f32 = bars_x;
+    var x: f32 = @floatFromInt(bars_x);
     for (0..art.stamina.pieces) |i| {
-        const kind = piece_kind(i);
+        const kind = piece_kind(i, art.stamina.pieces);
         out[n] = art.hud(x, y, box[kind]);
         n += 1;
         if (share * pieces >= @as(f32, @floatFromInt(i)) + 0.5) {
@@ -213,9 +242,21 @@ comptime {
     if (bottom > @import("engine").Renderer.min_view_h) {
         @compileError("the hud under the smallest view");
     }
-    var bars_w: u32 = 0;
-    for (0..art.stamina.pieces) |i| bars_w += art.stamina.width[piece_kind(i)];
-    if (bars_x + bars_w + hud_margin > scene.min_view_w) @compileError("the bars off the view");
+    var hearts_n: usize = 3;
+    while (hearts_n <= max_hearts) : (hearts_n += 1) {
+        var vessel: u16 = Tree.start_stamina;
+        while (vessel <= Tree.vessel_cap) : (vessel += Tree.vessel_step) {
+            const pieces = bar_pieces(vessel);
+            var bars_w: u32 = 0;
+            for (0..pieces) |i| bars_w += art.stamina.width[piece_kind(i, pieces)];
+            const edge = bars_x_for(hearts_n) + bars_w + hud_margin;
+            if (edge > scene.min_view_w) @compileError("the bars off the narrowest view");
+            if (Game.bar_fill_total(vessel) > std.math.maxInt(u8)) @compileError("fill over u8");
+        }
+    }
+    if (bars_x_for(max_hearts) + 34 + hud_margin > scene.min_view_w) {
+        @compileError("the gauges off the narrowest view");
+    }
     const digit_space: fit.Space = .{ .w = count_w, .h = tile_px };
     for ("0123456789") |digit| {
         digit_space.require_at(1, digit_dy, &.{digit}, .{}, "stack digit");
@@ -285,13 +326,78 @@ test "stamina per px: whole pieces, then the last one cut" {
     const t = std.testing;
     const S = art.stamina;
     var buf: [S.pieces]art.Sprite = undefined;
-    try t.expectEqual(@as(usize, 0), bar_px(&buf, 0, 0, 0, S.fill, S.fill_cut));
-    try t.expectEqual(@as(usize, 2), bar_px(&buf, 0, 0, S.fill_px[0] + 1, S.fill, S.fill_cut));
+    try t.expectEqual(@as(usize, 0), bar_px(&buf, S.pieces, 0, 0, 0, S.fill, S.fill_cut));
+    const first = S.fill_px[0] + 1;
+    try t.expectEqual(@as(usize, 2), bar_px(&buf, S.pieces, 0, 0, first, S.fill, S.fill_cut));
     try t.expectEqual(S.fill[0], buf[0].cell);
     try t.expectEqual(S.fill_cut[1][0], buf[1].cell);
     try t.expectEqual(@as(f32, @floatFromInt(S.width[0])), buf[1].x);
-    try t.expectEqual(@as(usize, S.pieces), bar_px(&buf, 0, 0, S.fill_total, S.fill, S.fill_cut));
+    const whole = bar_px(&buf, S.pieces, 0, 0, S.fill_total, S.fill, S.fill_cut);
+    try t.expectEqual(@as(usize, S.pieces), whole);
     try t.expectEqual(S.fill[2], buf[S.pieces - 1].cell);
-    try t.expectEqual(@as(u8, S.fill_total), stamina_px(Game.max_stamina));
-    try t.expectEqual(@as(u8, 0), stamina_px(-1));
+    try t.expectEqual(@as(u8, S.fill_total), stamina_px(Tree.start_stamina, Tree.start_stamina));
+    try t.expectEqual(@as(u8, 0), stamina_px(-1, Tree.start_stamina));
+}
+
+test "stamina px: every vessel, whole bar at full, monotone, never past the bar" {
+    const t = std.testing;
+    var vessel: u16 = Tree.start_stamina;
+    while (vessel <= Tree.vessel_cap) : (vessel += Tree.vessel_step) {
+        const total = Game.bar_fill_total(vessel);
+        try t.expectEqual(total, stamina_px(@floatFromInt(vessel), vessel));
+        try t.expectEqual(@as(u8, 0), stamina_px(0, vessel));
+        try t.expectEqual(total, stamina_px(@floatFromInt(vessel + 50), vessel));
+        var last: u8 = 0;
+        for (0..vessel + 1) |stamina| {
+            const px = stamina_px(@floatFromInt(stamina), vessel);
+            try t.expect(px >= last and px <= total);
+            last = px;
+        }
+    }
+}
+
+test "the hud at every max: hearts, bar pieces, trail, red box and flash at each length" {
+    const t = std.testing;
+    var buf: [256]art.Sprite = undefined;
+    var health_max: u8 = Tree.start_health;
+    while (health_max <= Tree.heart_cap) : (health_max += 2) {
+        var vessel: u16 = Tree.start_stamina;
+        while (vessel <= Tree.vessel_cap) : (vessel += Tree.vessel_step) {
+            var g = Game.init_plain(&world_mod.overworld);
+            g.tree.max_health = health_max;
+            g.tree.stamina_max = vessel;
+            g.health = health_max;
+            g.stamina = @floatFromInt(vessel);
+            g.step(.empty);
+            const pieces = bar_pieces(vessel);
+
+            const full = buf[0..draw(&buf, &g)];
+            var hearts_seen: usize = 0;
+            var fills: usize = 0;
+            for (full) |s| {
+                if (s.cell == art.heart_full) hearts_seen += 1;
+                if (s.cell == art.stamina.fill[0] or s.cell == art.stamina.fill[1] or
+                    s.cell == art.stamina.fill[2]) fills += 1;
+            }
+            try t.expectEqual(@as(usize, health_max / 2), hearts_seen);
+            try t.expect(fills >= pieces);
+
+            g.hurt(1, .{ 0, 0 });
+            g.stamina = @as(f32, @floatFromInt(vessel)) / 2;
+            g.step(.empty);
+            g.ui.hud.red = 3;
+            const part = buf[0..draw(&buf, &g)];
+            var edge: f32 = 0;
+            var box_cells: usize = 0;
+            var trail_cells: usize = 0;
+            for (part) |s| {
+                edge = @max(edge, s.x);
+                for (art.stamina.red_box) |cell| box_cells += @intFromBool(s.cell == cell);
+                for (art.stamina.trail) |cell| trail_cells += @intFromBool(s.cell == cell);
+            }
+            try t.expectEqual(pieces, box_cells);
+            try t.expect(trail_cells > 0);
+            try t.expect(edge < scene.min_view_w);
+        }
+    }
 }

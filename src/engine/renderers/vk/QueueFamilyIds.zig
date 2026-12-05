@@ -58,10 +58,14 @@ fn find_ids(
             indices.graphics = idx;
         }
 
-        var present_support: c.VkBool32 = c.VK_FALSE;
-        _ = c.vkGetPhysicalDeviceSurfaceSupportKHR(physdevice, idx, surface, &present_support);
-        if (present_support == c.VK_TRUE) {
-            indices.present = idx;
+        if (surface == null) {
+            if (indices.graphics != null) indices.present = indices.graphics;
+        } else {
+            var present_support: c.VkBool32 = c.VK_FALSE;
+            _ = c.vkGetPhysicalDeviceSurfaceSupportKHR(physdevice, idx, surface, &present_support);
+            if (present_support == c.VK_TRUE) {
+                indices.present = idx;
+            }
         }
 
         if (indices.complete()) break;

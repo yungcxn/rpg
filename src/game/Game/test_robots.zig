@@ -16,11 +16,12 @@ const spells = @import("../spells.zig");
 const particles = @import("../particles.zig");
 const tripod = @import("../tripod.zig");
 const Game = @import("../Game.zig");
+const Tree = @import("../tree.zig");
 const Steps = @import("Steps.zig");
 const Hits = @import("Hits.zig");
 const hit_stop_ticks = Game.hit_stop_ticks;
-const max_health = Game.max_health;
-const max_stamina = Game.max_stamina;
+const max_health = Tree.start_health;
+const max_stamina: f32 = Tree.start_stamina;
 const util = @import("test_util.zig");
 const light1 = util.light1;
 const press = util.press;
@@ -30,7 +31,7 @@ const grazer = util.grazer;
 
 test "a robot's lunge costs a full heart; a roll through it costs nothing" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const h = g.world.robot_homes[0];
     g.player.place(.{ h[0] + 24, h[1] - 14 });
     var hurt_at: ?usize = null;
@@ -45,7 +46,7 @@ test "a robot's lunge costs a full heart; a roll through it costs nothing" {
     try t.expectEqual(@as(u8, max_health - grazer.attacks[0].harm), g.health);
     try t.expectEqual(robots_mod.State.recover, g.robots.state[0]);
     try t.expect(g.player.flinching());
-    var r = Game.init(&world_mod.overworld);
+    var r = Game.init_plain(&world_mod.overworld);
     r.player.place(.{ h[0] + 24, h[1] - 14 });
     var rolled = false;
     for (0..200) |_| {
@@ -61,7 +62,7 @@ test "a robot's lunge costs a full heart; a roll through it costs nothing" {
 
 test "four sword hits put a robot down with a clank each and a power down" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.robots.n = 1;
     g.robots.state[0] = .recover;
     g.robots.timer[0] = 60_000;
@@ -92,7 +93,7 @@ test "four sword hits put a robot down with a clank each and a power down" {
 
 test "two light hits break a grazer's bar: it stands open, the riposte puts it down" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     _ = robot_target(&g, 26);
     g.mana = 0;
     g.step(press(.attack));
@@ -120,7 +121,7 @@ test "two light hits break a grazer's bar: it stands open, the riposte puts it d
 
 test "a parried lunge costs nothing and leaves the robot open; the riposte puts it down" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     until_lunge(&g);
     g.step(press(.parry));
     for (0..20) |_| {
@@ -145,7 +146,7 @@ test "a parried lunge costs nothing and leaves the robot open; the riposte puts 
 }
 
 test "a parry too early is no parry: the lunge lands in its recovery" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     const h = g.world.robot_homes[0];
     g.player.place(.{ h[0] + 24, h[1] - 14 });
     for (0..200) |_| {
@@ -172,7 +173,7 @@ fn lone_crab(g: *Game) void {
 
 test "a crab's first snap parried costs nothing, opens it and the second never comes" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     lone_crab(&g);
     for (0..200) |_| {
         if (g.robots.state[0] == .windup and g.robots.timer[0] <= 3) break;
@@ -201,7 +202,7 @@ test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hur
         p.update(.{}, &world_mod.overworld.solid);
     }
     try t.expect(safe > 0 and safe < crab.attacks[0].gap);
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     lone_crab(&g);
     for (0..200) |_| {
         if (g.health < max_health) break;
@@ -213,7 +214,7 @@ test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hur
 
 test "a crab's chain: the second hit tucks it, a light clinks off its shell, its hubcap rings" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.robots = .init(g.world.robot_homes[0..1], &.{.crab});
     _ = robot_target(&g, 22);
     const from = g.player.feet_middle();
@@ -251,16 +252,16 @@ fn bang(g: *Game, roll: bool) void {
 
 test "a banger's bang hurts the player in its cone once; beside it or rolling, nothing" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     lone_banger(&g, .{ 0, 40 });
     bang(&g, false);
     try t.expectEqual(@as(u8, max_health - banger_harm), g.health);
     try t.expect(g.hush.age < 10);
-    var side = Game.init(&world_mod.overworld);
+    var side = Game.init_plain(&world_mod.overworld);
     lone_banger(&side, .{ 40, 0 });
     bang(&side, false);
     try t.expectEqual(@as(u8, max_health), side.health);
-    var rolled = Game.init(&world_mod.overworld);
+    var rolled = Game.init_plain(&world_mod.overworld);
     lone_banger(&rolled, .{ 0, 40 });
     bang(&rolled, true);
     try t.expectEqual(@as(u8, max_health), rolled.health);
@@ -268,7 +269,7 @@ test "a banger's bang hurts the player in its cone once; beside it or rolling, n
 
 test "a bang breaks the bar of a machine in its cone and hurts it; the birds keep quiet" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     lone_banger(&g, .{ 60, 0 });
     const h = g.world.robot_homes[0];
     g.robots = .init(&.{ h, .{ h[0], h[1] + 40 } }, &.{ .banger, .grazer });
@@ -287,7 +288,7 @@ test "a bang breaks the bar of a machine in its cone and hurts it; the birds kee
 
 test "at night a banger holds its fire" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.day_tick = 23 * lighting.ticks_per_hour;
     lone_banger(&g, .{ 0, 40 });
     for (0..400) |_| g.step(.empty);
@@ -309,14 +310,14 @@ fn lone_tripod(g: *Game, d: [2]f32) void {
 
 test "a tripod's burst hurts the player on its line once; a machine on the line takes it" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     lone_tripod(&g, .{ -96, 0 });
     g.step(.empty);
     try t.expect(g.robots.state[0] == .burst and g.sounds.contains(.tripod_crack));
     try t.expectEqual(@as(u8, max_health - tripod.beam.harm), g.health);
     for (0..tripod.beam.active) |_| g.step(.empty);
     try t.expectEqual(@as(u8, max_health - tripod.beam.harm), g.health);
-    var m = Game.init(&world_mod.overworld);
+    var m = Game.init_plain(&world_mod.overworld);
     lone_tripod(&m, .{ -96, 0 });
     const f = m.robots.feet(0);
     const home = m.robots.home[0];
@@ -334,7 +335,7 @@ test "a tripod's burst hurts the player on its line once; a machine on the line 
 
 test "hit sparks land on the tripod's own ground, not eleven px above it" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     lone_tripod(&g, .{ 0, 0 });
     g.robots.hp[0] = 100;
     const base = g.robots.base_of(0);

@@ -13,6 +13,13 @@ Starts the game with its own socket and log, runs the commands, quits, and print
 live: failed= exit_ok= validation= log=; exit 1 on any problem. Use the manual steps
 below only for interactive sessions.
 
+No window needed: ctl --launch --offscreen @tests/live/look.txt renders on the real gpu into
+the device's own images (no surface, no swap chain, 60 frames a second by timer, no vsync),
+1280x720 or --size, a cpu slot only so runs go in parallel, the same pixels as a window
+(agent/tools/same_frame.zig proves it). Use it for every frame check; golden checks stay on
+--headless (lavapipe). Windows only for what needs one (resize, present timing) or the
+user's eyes. VK_DRIVER_FILES=<icd json> in front of ctl picks another driver for offscreen.
+
 Test windows never take the user's focus (the user asked, 2026-11-29) and run in the
 foreground (2026-12-02: visible, on the leftmost monitor, no hardcoded i3 setup). --float
 starts the game with --quiet-window (GLFW: no focus on show, centered on the monitor with

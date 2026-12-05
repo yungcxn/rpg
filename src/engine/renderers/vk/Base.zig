@@ -25,24 +25,41 @@ const device_extensions = hack.conditioned_build_arr(
         (true),                     .{c.VK_KHR_SWAPCHAIN_EXTENSION_NAME},
     },
 );
+const offscreen_device_extensions = hack.conditioned_build_arr(
+    [*c]const u8,
+    .{ (builtin.os.tag == .macos), .{"VK_KHR_portability_subset"} },
+);
 
-// null when headless
+pub const Mode = enum {
+    window,
+    headless_surface,
+    offscreen,
+
+    pub fn choose(headless: bool, offscreen: bool) Mode {
+        if (offscreen) return .offscreen;
+        return if (headless) .headless_surface else .window;
+    }
+
+    fn device_exts(self: Mode) []const [*c]const u8 {
+        return if (self == .offscreen) &offscreen_device_extensions else &device_extensions;
+    }
+};
+
 window: ?*c.GLFWwindow,
 vk_instance: c.VkInstance,
-debug_messenger: c.VkDebugUtilsMessengerEXT = null, // only for debug
+debug_messenger: c.VkDebugUtilsMessengerEXT = null,
+mode: Mode,
 surface: c.VkSurfaceKHR,
 phys_device: c.VkPhysicalDevice,
-// handed to SwapChain.Data, which owns and frees it from then on
 sc_sup: SwapChainSupportDetails,
 qf_ids: QueueFamilyIds,
-device: c.VkDevice, // gpu device *handle*
+device: c.VkDevice,
 
-// headless (tests): no window, the frames go to a VK_EXT_headless_surface of this size
-var headless_size: ?[2]u32 = null;
+var fixed_size: ?[2]u32 = null;
+var active_mode: Mode = .window;
 
-// the window's framebuffer size, or the headless surface's
 pub fn framebuffer_size(window: ?*c.GLFWwindow) [2]u32 {
-    if (headless_size) |s| return s;
+    if (fixed_size) |s| return s;
     var wh: [2]c_int = .{ 0, 0 };
     c.glfwGetFramebufferSize(window, &wh[0], &wh[1]);
     return .{ @intCast(wh[0]), @intCast(wh[1]) };
@@ -52,12 +69,14 @@ pub fn init(
     alloc: std.mem.Allocator,
     appname: [:0]const u8,
     window_size: [2]u32,
-    headless: bool,
+    mode: Mode,
     quiet: bool,
 ) ZVkError!@This() {
     var self: @This() = undefined;
-    headless_size = if (headless) window_size else null;
-    self.window = if (headless) null else try init_window(appname, window_size, quiet);
+    self.mode = mode;
+    active_mode = mode;
+    fixed_size = if (mode == .window) null else window_size;
+    self.window = if (mode == .window) try init_window(appname, window_size, quiet) else null;
     self.vk_instance = try init_vk_instance(alloc, appname);
 
     self.debug_messenger = if (comptime enable_validation_layers)
@@ -65,7 +84,10 @@ pub fn init(
     else
         null;
 
-    self.surface = try init_surface(self.vk_instance, self.window);
+    self.surface = if (mode == .offscreen)
+        null
+    else
+        try init_surface(self.vk_instance, self.window);
     const physdevices = try alloc_physdevice_slice(alloc, self.vk_instance);
     defer alloc.free(physdevices);
 
@@ -77,9 +99,10 @@ pub fn init(
         physdevices,
         qf_lists,
         self.surface,
+        mode,
     );
 
-    self.device = try init_device(alloc, self.phys_device, self.qf_ids);
+    self.device = try init_device(alloc, self.phys_device, self.qf_ids, mode);
 
     return self;
 }
@@ -94,7 +117,7 @@ pub fn deinit(self: *@This()) void {
     }
 
     c.vkDestroyDevice(self.device, null);
-    c.vkDestroySurfaceKHR(self.vk_instance, self.surface, null);
+    if (self.mode != .offscreen) c.vkDestroySurfaceKHR(self.vk_instance, self.surface, null);
     c.vkDestroyInstance(self.vk_instance, null);
     if (self.window == null) return;
     c.glfwDestroyWindow(self.window);
@@ -104,6 +127,7 @@ pub fn deinit(self: *@This()) void {
 fn supports_dev_extensions(
     alloc: std.mem.Allocator,
     physdevice: c.VkPhysicalDevice,
+    mode: Mode,
 ) ZVkError!bool {
     var extc: u32 = 0;
     try require_success(
@@ -118,7 +142,7 @@ fn supports_dev_extensions(
         c.vkEnumerateDeviceExtensionProperties(physdevice, null, &extc, supported_exts.ptr),
     );
 
-    for (device_extensions) |d| {
+    for (mode.device_exts()) |d| {
         var is_supported = false;
         for (supported_exts) |s| {
             if (std.mem.eql(
@@ -157,10 +181,11 @@ fn alloc_req_extensions(
         c.VK_EXT_HEADLESS_SURFACE_EXTENSION_NAME,
     };
     var count: u32 = 0;
-    const glfw_exts = if (headless_size != null)
-        &headless_exts
-    else
-        c.glfwGetRequiredInstanceExtensions(&count)[0..count];
+    const glfw_exts: []const [*c]const u8 = switch (active_mode) {
+        .offscreen => &.{},
+        .headless_surface => &headless_exts,
+        .window => c.glfwGetRequiredInstanceExtensions(&count)[0..count],
+    };
 
     const all_exts: [][*c]const u8 = alloc.alloc(
         [*c]const u8,
@@ -178,7 +203,7 @@ fn init_surface(
     window: ?*c.GLFWwindow,
 ) ZVkError!c.VkSurfaceKHR {
     var surface: c.VkSurfaceKHR = undefined;
-    if (headless_size == null) {
+    if (active_mode == .window) {
         try require_success(c.glfwCreateWindowSurface(vk_instance, window, null, &surface));
         return surface;
     }
@@ -208,10 +233,12 @@ fn init_device(
     alloc: std.mem.Allocator,
     physdevice: c.VkPhysicalDevice,
     qf_ids: QueueFamilyIds,
+    mode: Mode,
 ) ZVkError!c.VkDevice {
     const fdev_create_info = FeatDeviceCreateInfo.init(
         alloc,
         qf_ids,
+        mode,
     ) catch return ZVkError.ErrorInitializationFailed;
     defer FeatDeviceCreateInfo.deinit(fdev_create_info, alloc);
 
@@ -239,7 +266,6 @@ fn init_window(appname: [:0]const u8, size: [2]u32, quiet: bool) ZVkError!*c.GLF
     return window;
 }
 
-// centers the window on the monitor with the smallest x (the leftmost screen)
 fn place_leftmost(window: *c.GLFWwindow, w: c_int, h: c_int) void {
     var n: c_int = 0;
     const monitors = c.glfwGetMonitors(&n) orelse return;
@@ -293,7 +319,7 @@ fn init_vk_instance(
         create_info.pNext = &dbg_create_info;
     }
 
-    if (builtin.os.tag == .macos) { // since we added the port. extension
+    if (builtin.os.tag == .macos) {
         create_info.flags |= c.VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
     }
 
@@ -308,16 +334,35 @@ fn pick_phys_device_and_props(
     physdevices: []c.VkPhysicalDevice,
     qf_lists: []QueueFamilyIds,
     surface: c.VkSurfaceKHR,
+    mode: Mode,
 ) ZVkError!struct {
     c.VkPhysicalDevice,
     SwapChainSupportDetails,
     QueueFamilyIds,
 } {
+    if (mode == .offscreen) {
+        var best: ?usize = null;
+        var best_rank: u32 = std.math.maxInt(u32);
+        for (physdevices, 0..) |pd, i| {
+            if (!try supports_dev_extensions(alloc, pd, mode) or !qf_lists[i].complete()) continue;
+            var props: c.VkPhysicalDeviceProperties = undefined;
+            c.vkGetPhysicalDeviceProperties(pd, &props);
+            const rank = device_rank(props.deviceType);
+            if (rank < best_rank) {
+                best = i;
+                best_rank = rank;
+            }
+        }
+        const i = best orelse return ZVkError.Unhandled;
+        return .{ physdevices[i], .{ .capabilities = undefined }, qf_lists[i] };
+    }
+
     var swap_chain_support: ?SwapChainSupportDetails = null;
     for (physdevices, 0..) |pd, i| {
         const dev_ext_support: bool = try supports_dev_extensions(
             alloc,
             pd,
+            mode,
         );
 
         if (dev_ext_support) {
@@ -335,7 +380,35 @@ fn pick_phys_device_and_props(
             }
         }
     }
-    return ZVkError.Unhandled; // since we _could_ dynamically reduce features later
+    return ZVkError.Unhandled;
+}
+
+fn device_rank(device_type: c.VkPhysicalDeviceType) u32 {
+    return switch (device_type) {
+        c.VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU => 0,
+        c.VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU => 1,
+        c.VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU => 2,
+        c.VK_PHYSICAL_DEVICE_TYPE_CPU => 3,
+        else => 4,
+    };
+}
+
+test "the path: offscreen wins, then headless, else a window" {
+    const t = std.testing;
+    try t.expectEqual(Mode.window, Mode.choose(false, false));
+    try t.expectEqual(Mode.headless_surface, Mode.choose(true, false));
+    try t.expectEqual(Mode.offscreen, Mode.choose(false, true));
+    try t.expectEqual(Mode.offscreen, Mode.choose(true, true));
+}
+
+test "offscreen prefers the real gpu to a cpu rasterizer" {
+    const t = std.testing;
+    try t.expect(device_rank(c.VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) <
+        device_rank(c.VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU));
+    try t.expect(device_rank(c.VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU) <
+        device_rank(c.VK_PHYSICAL_DEVICE_TYPE_CPU));
+    try t.expect(device_rank(c.VK_PHYSICAL_DEVICE_TYPE_CPU) <
+        device_rank(c.VK_PHYSICAL_DEVICE_TYPE_OTHER));
 }
 
 const FeatDeviceCreateInfo = struct {
@@ -347,13 +420,14 @@ const FeatDeviceCreateInfo = struct {
     queue_create_infos: std.ArrayList(c.VkDeviceQueueCreateInfo),
     dev_create_info: c.VkDeviceCreateInfo,
 
-    // alloc is needed since feature pointers are kept in fields, which render invalid on return
     pub fn init(
         alloc: std.mem.Allocator,
         qf_ids: QueueFamilyIds,
+        mode: Mode,
     ) ZVkError!*@This() {
+        const exts = mode.device_exts();
         var unique_ids: std.ArrayList(u32) = try qf_ids.alloc_unique_set(alloc);
-        defer unique_ids.deinit(alloc); // values are copied, so freeing is ok
+        defer unique_ids.deinit(alloc);
 
         var queue_create_infos = std.ArrayList(c.VkDeviceQueueCreateInfo).empty;
 
@@ -386,18 +460,18 @@ const FeatDeviceCreateInfo = struct {
         };
         self.vk13f = c.VkPhysicalDeviceVulkan13Features{
             .sType = c.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
-            .pNext = null, // defered
+            .pNext = null,
             .synchronization2 = c.VK_TRUE,
             .dynamicRendering = c.VK_TRUE,
         };
         self.queue_create_infos = queue_create_infos;
         self.dev_create_info = c.VkDeviceCreateInfo{
             .sType = c.VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
-            .pNext = null, // defered
+            .pNext = null,
             .queueCreateInfoCount = @intCast(queue_create_infos.items.len),
             .pQueueCreateInfos = queue_create_infos.items.ptr,
-            .enabledExtensionCount = @intCast(device_extensions.len),
-            .ppEnabledExtensionNames = &device_extensions,
+            .enabledExtensionCount = @intCast(exts.len),
+            .ppEnabledExtensionNames = exts.ptr,
             .pEnabledFeatures = &self.vk10f,
         };
 
@@ -418,7 +492,6 @@ const debug = struct {
         "VK_LAYER_KHRONOS_validation",
     };
 
-    // should only be called when enable_validation_layers!
     pub fn init_debug_messenger(instance: c.VkInstance) ZVkError!c.VkDebugUtilsMessengerEXT {
         var debug_messenger: c.VkDebugUtilsMessengerEXT = undefined;
 
@@ -489,7 +562,6 @@ const debug = struct {
         return true;
     }
 
-    // not done globally so we can change the args later on runtime
     pub fn get_debug_utils_messenger_create_info() c.VkDebugUtilsMessengerCreateInfoEXT {
         return c.VkDebugUtilsMessengerCreateInfoEXT{
             .sType = c.VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT,
@@ -500,7 +572,7 @@ const debug = struct {
                 c.VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
                 c.VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT,
             .pfnUserCallback = &debug_callback,
-            .pUserData = null, // optional
+            .pUserData = null,
         };
     }
 
@@ -531,7 +603,6 @@ const debug = struct {
         pUserData: ?*anyopaque,
     ) callconv(.c) c.VkBool32 {
         _ = .{ message_severity, message_type, pUserData };
-        // the id name (a VUID or SYNC-HAZARD-*) first: ctl counts validation lines by it
         const id: [*:0]const u8 = pCallbackData.*.pMessageIdName orelse "";
         std.log.debug("[VALIDATE] {s} {s}", .{ id, pCallbackData.*.pMessage });
         return c.VK_FALSE;

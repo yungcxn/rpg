@@ -8,7 +8,6 @@ const ui_mod = @import("../ui.zig");
 const Game = @import("../Game.zig");
 const health_rules = @import("../health.zig");
 const facing_vec = Game.facing_vec;
-const max_health = Game.max_health;
 const talk_reach_px = Game.talk_reach_px;
 
 pub fn feet_and_reach(self: *const Game) [2][2]f32 {
@@ -59,7 +58,7 @@ pub fn use_thing(self: *Game, i: usize) void {
             self.sounds.insert(.pickup);
         },
         .well => {
-            self.health = max_health;
+            self.health = self.tree.max_health;
             self.talk = .{ .speech = &dialogue.signs[arg] };
             self.sounds.insert(.bucket);
         },
@@ -98,8 +97,8 @@ pub fn use_slot(self: *Game) void {
     if (info.kind == .key) {
         self.inventory.held = if (self.inventory.held == it) null else it;
         self.sounds.insert(.switch_item);
-    } else if (info.heals > 0 and self.health < max_health and self.inventory.take(it)) {
-        self.health = health_rules.heal(self.health, info.heals, max_health);
+    } else if (info.heals > 0 and self.health < self.tree.max_health and self.inventory.take(it)) {
+        self.health = health_rules.heal(self.health, info.heals, self.tree.max_health);
         self.sounds.insert(.eat);
     } else return;
     self.ui.cursor.used = 0;

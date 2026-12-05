@@ -184,6 +184,13 @@ test "health.hit and health.heal match the proven lean model" {
         if (line.len == 0) continue;
         var fields = std.mem.tokenizeAny(u8, line, " =>");
         const kind = fields.next().?;
+        if (std.mem.eql(u8, kind, "bar")) {
+            const stamina_max = try std.fmt.parseInt(u16, fields.next().?, 10);
+            const want = try std.fmt.parseInt(u8, fields.next().?, 10);
+            try std.testing.expectEqual(want, health.bar_middles(stamina_max));
+            n += 1;
+            continue;
+        }
         var args: [3]u8 = undefined;
         const is_hit = std.mem.eql(u8, kind, "hit");
         const count: usize = if (is_hit) 2 else 3;
