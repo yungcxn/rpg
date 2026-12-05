@@ -666,6 +666,13 @@ the human (the user 2026-12-04, crew human-kit concept):
   silver hair, bone collar) and violet dusk (violet sheen and hair, violet to gold
   collar), red eyes in both; the world switches them for now (the user 2026-12-05): cold
   noble by day and in shade, violet dusk from sunset through the night.
+- picks of 2026-12-05 (the user, settled): the saber chop is the ribbon (a tapering
+  crescent), the thrust the lance dash (ease out: level 1 14 px cubic, 2 22 px quartic, 3
+  32 px expo) with a rounded tip (1 px at levels 1 and 2, 2 px at level 3; built in
+  agent/tools/px/page/saber.zig, the other takes cut). The werewolf levels: dusk with more
+  brown (round 6 take b: wide wine shadow, two rust bands, rust muzzle and paws). The
+  vampire is drawn unlit (full color at night) and changes by the slow blend (round 6
+  take a, a dither from cold noble to violet dusk as night falls).
 - menu art (the user 2026-12-05): a second atlas, loaded once, for big menu images (the
   skill tree's rendered tree, later the card binder, a title screen); the world sheet stays.
 - vamp-wolf round 4 verdicts (the user 2026-12-05): the blood shield the airier take (a,

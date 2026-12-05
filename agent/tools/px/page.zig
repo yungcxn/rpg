@@ -36,13 +36,13 @@ fn punch_at(comptime lv: usize) Strip {
     return .{ .name = name, .frames = punch.frames, .make = make, .w = punch.width };
 }
 
-fn saber_at(comptime lv: usize, comptime take: saber.Take, comptime move: saber.Move) Strip {
+fn saber_at(comptime lv: usize, comptime move: saber.Move) Strip {
     const make = struct {
         fn make(env: Env) anyerror![]Canvas {
-            return saber.level(env, lv, take, move);
+            return saber.level(env, lv, move);
         }
     }.make;
-    const name = std.fmt.comptimePrint("saber_{d}{t}_{t}", .{ lv, take, move });
+    const name = std.fmt.comptimePrint("saber_{d}_{t}", .{ lv, move });
     return .{ .name = name, .frames = saber.frames, .make = make, .w = saber.width };
 }
 
@@ -51,7 +51,7 @@ const levels = blk: {
     for (1..6) |lv| out = out ++ .{cannon_at(lv)};
     for (1..6) |lv| out = out ++ .{punch_at(lv)};
     for ([_]saber.Move{ .chop, .thrust }) |move| for (1..4) |lv| {
-        for ([_]saber.Take{ .a, .b }) |take| out = out ++ .{saber_at(lv, take, move)};
+        out = out ++ .{saber_at(lv, move)};
     };
     break :blk out;
 };

@@ -116,6 +116,7 @@ pub const Lance = struct {
     bands: []const u8,
     eat: f64 = 0,
     breaks: usize = 0,
+    round: usize = 0,
     floor: f64,
 };
 
@@ -130,7 +131,12 @@ pub fn lance(cv: Canvas, l: Lance) void {
             const cell = @trunc(t / 0.6 * f(l.breaks * 2 + 1));
             if (@mod(cell, 2) == 1) continue;
         }
-        const half = @max(0.5, l.thick * std.math.pow(f64, t, 1.4) / 2);
+        const from_tip = l.x1 - x;
+        const half = if (from_tip < f(l.round))
+            @max(0.5, l.thick * std.math.pow(f64, (len - f(l.round)) / len, 1.4) / 2 -
+                (f(l.round) - @trunc(from_tip)))
+        else
+            @max(0.5, l.thick * std.math.pow(f64, t, 1.4) / 2);
         var d: f64 = 0;
         while (d <= half) : (d += 0.5) {
             const depth = (1 - d / (half + 0.5)) * f(l.bands.len);
@@ -175,4 +181,27 @@ test "the lance is thin at its start, wide at the tip, and its breaks cut the ta
     try std.testing.expect(column_start <= 1);
     try std.testing.expectEqual(@as(u8, 'W'), cv.cells[30 * cv.w + 40]);
     try std.testing.expectEqual(@as(u8, '.'), cv.cells[30 * cv.w + 14]);
+}
+
+test "the lance tip rounds off: each of its last round columns is shorter than the one behind" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const cv = try Canvas.init(arena_state.allocator(), 0, 64);
+    for ([_]usize{ 0, 1, 2 }) |round| {
+        @memset(cv.cells, '.');
+        lance(cv, .{
+            .x0 = 10,
+            .x1 = 40,
+            .y = 30,
+            .thick = 12,
+            .bands = "W",
+            .round = round,
+            .floor = 60,
+        });
+        var heights: [3]usize = .{ 0, 0, 0 };
+        for (0..3) |k| for (0..Canvas.height) |y| {
+            heights[k] += @intFromBool(cv.cells[y * cv.w + 40 - k] != '.');
+        };
+        for (0..round) |k| try std.testing.expect(heights[k] < heights[k + 1]);
+    }
 }

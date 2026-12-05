@@ -15,7 +15,6 @@ const rad = std.math.pi / 180.0;
 const tau = std.math.tau;
 
 pub const Move = enum { chop, thrust };
-pub const Take = enum { a, b };
 pub const frames = 26;
 pub const width = 150;
 
@@ -40,6 +39,7 @@ const Level = struct {
     ease: Ease,
     bands: []const u8,
     lance: []const u8,
+    tip_round: usize,
     ghosts: []const u8,
     glow: ?u8,
     outline: u8,
@@ -57,6 +57,7 @@ const levels = [3]Level{
         .ease = .cubic,
         .bands = "Wyb",
         .lance = "byW",
+        .tip_round = 1,
         .ghosts = "yb",
         .glow = null,
         .outline = 'b',
@@ -72,6 +73,7 @@ const levels = [3]Level{
         .ease = .quart,
         .bands = "Wiirrw",
         .lance = "wrriW",
+        .tip_round = 1,
         .ghosts = "irw",
         .glow = null,
         .outline = 'w',
@@ -87,6 +89,7 @@ const levels = [3]Level{
         .ease = .expo,
         .bands = "Wllllnn",
         .lance = "nlllWW",
+        .tip_round = 2,
         .ghosts = "Wllnn",
         .glow = 'l',
         .outline = 'n',
@@ -222,21 +225,6 @@ fn beam(env: Env, cv: Canvas, lv: Level, hand: [2]f64, deg: f64, len: usize) !vo
     };
 }
 
-fn edge_ghost(cv: Canvas, rig: Rig, frame: usize, cx: f64, g: u8) void {
-    const rows = rig.frames[frame];
-    const ox = @round(cx - rig.spec.center);
-    const oy = @round(ground - rig.spec.ground);
-    for (rows, 0..) |row, j| for (row, 0..) |src, i| {
-        if (src == '.' or src == '?') continue;
-        var edge = i == 0 or j == 0 or i + 1 == row.len or j + 1 == rows.len;
-        if (!edge) {
-            edge = row[i - 1] == '.' or row[i + 1] == '.' or
-                rows[j - 1][i] == '.' or rows[j + 1][i] == '.';
-        }
-        if (edge) cv.put(ox + f(i), oy + f(j), g);
-    };
-}
-
 fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
     const kf = f(k);
     switch (li) {
@@ -315,7 +303,7 @@ fn cut_mark(cv: Canvas, k: usize, x: f64, y: f64) void {
 
 const Swing = struct { ph: [5]Phase, r: f64, a0: f64 };
 
-fn chop_smear(cv: Canvas, lv: Level, li: usize, take: Take, sw: Swing, age: usize) void {
+fn chop_smear(cv: Canvas, lv: Level, li: usize, sw: Swing, age: usize) void {
     const c = sw.ph[1];
     const head = [4]f64{ sw.ph[1].deg + 12, sw.ph[2].deg, sw.ph[3].deg, sw.ph[3].deg };
     const eats = [4]f64{ 0, 0.4, 0.72, 0.9 };
@@ -331,95 +319,44 @@ fn chop_smear(cv: Canvas, lv: Level, li: usize, take: Take, sw: Swing, age: usiz
         .eat = eats[age],
         .floor = floor,
     };
-    switch (take) {
-        .a => {
-            var s = base;
-            s.breaks = if (li == 0) @as(usize, @min(age, 1)) else 1;
-            s.feather = if (li == 0) 0 else 4 - li;
-            if (li == 0) s.bands = if (age == 0) "Wyb" else "yb";
-            slash.sweep(cv, s);
-            if (li >= 1) {
-                var inner = base;
-                inner.r0 = base.r0 - 5;
-                inner.r1 = base.r1 - lv.thick - 2;
-                inner.thick = 1.5;
-                inner.bands = if (li == 1) "i" else "W";
-                inner.eat = @min(0.95, base.eat + 0.3);
-                slash.sweep(cv, inner);
-            }
-            if (li == 2) {
-                var line2 = base;
-                line2.r0 = base.r0 - 2;
-                line2.r1 = base.r1 - 4;
-                line2.thick = 1;
-                line2.bands = "W";
-                line2.eat = @min(0.95, base.eat + 0.15);
-                slash.sweep(cv, line2);
-                for ([2]f64{ 0.38, 0.66 }, 0..) |t, q| {
-                    if (t < base.eat) continue;
-                    const deg = sw.a0 + (head[age] - sw.a0) * t;
-                    slash.ghost_line(
-                        cv,
-                        c.hand[0],
-                        c.hand[1],
-                        deg,
-                        6,
-                        sw.r * (0.75 + t * 0.2),
-                        if (q == 0) 'n' else 'l',
-                        floor,
-                    );
-                }
-            }
-            slash.speed_lines(cv, base, li * 2 + 1, if (li == 0) 'y' else 'W');
-        },
-        .b => {
-            const count = ([3]usize{ 2, 3, 5 })[li];
-            for (0..count) |q| {
-                const t = 0.25 + 0.7 * f(q) / f(count);
-                if (t < base.eat) continue;
-                const deg = sw.a0 + (head[age] - sw.a0) * t;
-                const g = lv.ghosts[@min(lv.ghosts.len - 1, count - 1 - q)];
-                const len = sw.r * (0.8 + 0.2 * t);
-                slash.ghost_line(cv, c.hand[0], c.hand[1], deg, 5, len, g, floor);
-                if (li >= 1) slash.ghost_line(
-                    cv,
-                    c.hand[0],
-                    c.hand[1],
-                    deg + 2.5,
-                    7,
-                    len - 1,
-                    g,
-                    floor,
-                );
-                if (li == 2) slash.ghost_line(
-                    cv,
-                    c.hand[0],
-                    c.hand[1],
-                    deg - 2.5,
-                    7,
-                    len - 1,
-                    g,
-                    floor,
-                );
-            }
-            var s = base;
-            s.r0 = sw.r * 0.9;
-            s.thick = ([3]f64{ 2, 4, 6 })[li] * (1 - f(age) * 0.25);
-            s.breaks = count;
-            s.bands = ([3][]const u8{ "Wy", "Wiir", "WWlln" })[li];
-            slash.sweep(cv, s);
-            if (li == 2) {
-                var shards = base;
-                shards.r0 = sw.r * 0.95 + 3;
-                shards.r1 = sw.r + 3;
-                shards.thick = 1;
-                shards.breaks = 6;
-                shards.bands = "W";
-                slash.sweep(cv, shards);
-                slash.speed_lines(cv, base, 4, 'W');
-            }
-        },
+    var s = base;
+    s.breaks = if (li == 0) @as(usize, @min(age, 1)) else 1;
+    s.feather = if (li == 0) 0 else 4 - li;
+    if (li == 0) s.bands = if (age == 0) "Wyb" else "yb";
+    slash.sweep(cv, s);
+    if (li >= 1) {
+        var inner = base;
+        inner.r0 = base.r0 - 5;
+        inner.r1 = base.r1 - lv.thick - 2;
+        inner.thick = 1.5;
+        inner.bands = if (li == 1) "i" else "W";
+        inner.eat = @min(0.95, base.eat + 0.3);
+        slash.sweep(cv, inner);
     }
+    if (li == 2) {
+        var line2 = base;
+        line2.r0 = base.r0 - 2;
+        line2.r1 = base.r1 - 4;
+        line2.thick = 1;
+        line2.bands = "W";
+        line2.eat = @min(0.95, base.eat + 0.15);
+        slash.sweep(cv, line2);
+        for ([2]f64{ 0.38, 0.66 }, 0..) |t, q| {
+            if (t < base.eat) continue;
+            const deg = sw.a0 + (head[age] - sw.a0) * t;
+            slash.ghost_line(
+                cv,
+                c.hand[0],
+                c.hand[1],
+                deg,
+                6,
+                sw.r * (0.75 + t * 0.2),
+                if (q == 0) 'n' else 'l',
+                floor,
+            );
+        }
+    }
+    slash.speed_lines(cv, base, li * 2 + 1, if (li == 0) 'y' else 'W');
 }
 
 const Layer = enum { behind, front };
@@ -428,7 +365,6 @@ fn thrust_smear(
     cv: Canvas,
     lv: Level,
     li: usize,
-    take: Take,
     path: [3]f64,
     age: usize,
     layer: Layer,
@@ -445,51 +381,24 @@ fn thrust_smear(
             const from = back + (end - back) * eat;
             if (end - from < 2) continue;
             const g = lv.ghosts[@min(lv.ghosts.len - 1, q % 2 + age)];
-            if (take == .a) cv.line(from, y, end, y, &.{g}) else {
-                var x = from;
-                while (x < end) : (x += 6) cv.line(x, y, @min(end, x + 3), y, &.{g});
-            }
+            cv.line(from, y, end, y, &.{g});
         }
         return;
     }
-    switch (take) {
-        .a => slash.lance(cv, .{
-            .x0 = tip[0] - 14 - f(li) * 4,
-            .x1 = tip[0] + lead * (1 - f(age) * 0.3),
-            .y = tip[1],
-            .thick = lv.thick * 0.75 * (1 - f(age) * 0.2),
-            .bands = lv.lance,
-            .eat = eat,
-            .breaks = @min(age, 1),
-            .floor = floor,
-        }),
-        .b => {
-            if (age < 2) cv.line(
-                tip[0] - 10,
-                tip[1],
-                tip[0] + lead,
-                tip[1],
-                lv.lance[lv.lance.len - 1 ..],
-            );
-            for (0..li + 1) |q| {
-                const at = tip[0] + lead - 2 - f(q) * 7 - f(age) * 3;
-                const ry = (4 + f(li) * 2.5) * (1 - f(q) * 0.2) + f(age);
-                const g = lv.ghosts[@min(lv.ghosts.len - 1, q + age)];
-                fx.loop(cv, at, tip[1], 1.5 + f(li) * 0.5, ry, g, 0, 0);
-            }
-            if (age == 0) {
-                var a: f64 = -1.1;
-                while (a <= 1.1) : (a += 0.1) {
-                    const r = 4 + f(li) * 2.5;
-                    const g = if (@abs(a) < 0.5) 'W' else lv.lance[1];
-                    cv.put(tip[0] + lead + @cos(a) * r * 0.6, tip[1] + @sin(a) * r, g);
-                }
-            }
-        },
-    }
+    slash.lance(cv, .{
+        .x0 = tip[0] - 14 - f(li) * 4,
+        .x1 = tip[0] + lead * (1 - f(age) * 0.3),
+        .y = tip[1],
+        .thick = lv.thick * 0.75 * (1 - f(age) * 0.2),
+        .bands = lv.lance,
+        .eat = eat,
+        .breaks = @min(age, 1),
+        .round = lv.tip_round,
+        .floor = floor,
+    });
 }
 
-pub fn level(env: Env, lv_n: usize, take: Take, move: Move) ![]Canvas {
+pub fn level(env: Env, lv_n: usize, move: Move) ![]Canvas {
     const lv = levels[lv_n - 1];
     const li = lv_n - 1;
     const arc = try env.rig(if (move == .chop) "sab_chop" else "sab_thrust", Env.cyborg_spec);
@@ -529,15 +438,7 @@ pub fn level(env: Env, lv_n: usize, take: Take, move: Move) ![]Canvas {
                 const g = lv.ghosts[@min(lv.ghosts.len - 1, drawn)];
                 const gx = cx + history[back];
                 const fr = plan[back].frame;
-                if (take == .a) fx.ghost(
-                    cv.*,
-                    arc,
-                    fr,
-                    gx,
-                    ground,
-                    g,
-                    1.0,
-                ) else edge_ghost(cv.*, arc, fr, gx, g);
+                fx.ghost(cv.*, arc, fr, gx, ground, g, 1.0);
                 drawn += 1;
             }
         }
@@ -545,13 +446,13 @@ pub fn level(env: Env, lv_n: usize, take: Take, move: Move) ![]Canvas {
         const path = [3]f64{ ph[0].hand[0] - 10, tip[0] + pose.dash, tip[1] };
         const smear = if (pose.phase != null) pose.smear else null;
         if (smear) |age| {
-            if (move == .chop) chop_smear(cv.*, lv, li, take, sw, age) else {
-                thrust_smear(cv.*, lv, li, take, path, age, .behind);
+            if (move == .chop) chop_smear(cv.*, lv, li, sw, age) else {
+                thrust_smear(cv.*, lv, li, path, age, .behind);
             }
         }
         const rig = if (pose.arc) arc else idle;
         fx.body(cv.*, rig, pose.frame, bx, ground, null);
-        if (smear) |age| if (move == .thrust) thrust_smear(cv.*, lv, li, take, path, age, .front);
+        if (smear) |age| if (move == .thrust) thrust_smear(cv.*, lv, li, path, age, .front);
         const len: usize = @intFromFloat(@round(f(lv.len) * pose.beam));
         if (pose.phase) |p| {
             const hand = [2]f64{ ph[p].hand[0] + pose.dash, ph[p].hand[1] };
