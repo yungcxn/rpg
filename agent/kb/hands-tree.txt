@@ -271,7 +271,7 @@ tree, data and code (built, src/game/tree.zig and tree/nodes.zig):
   has_class_art read the class nodes: each lane reads these where its levels apply.
 - the development start: Tree.start() puts the upgrade items in the normal start (96
   enhancers, 20 heart pieces, 16 stamina pieces, every tool) while dev_start is true; one
-  const, listed in debt.txt, out before release. No debug mode.
+  const, listed in debt.json, out before release. No debug mode.
 - not wired yet: Game.health and max_stamina still read the old constants (the readers in
   the list below move later), no node has an effect, no pickup in the world gives the items.
 - rock gates (later): a tile kind rock(tier) 1 to 3; the punch breaks it if level(.punch) is

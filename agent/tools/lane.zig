@@ -16,7 +16,6 @@ pub const Action = enum { same, copy, delete, text, tiles, capture, conflict };
 pub fn decide(path: []const u8, base: ?[]const u8, ours: ?[]const u8, lane: ?[]const u8) Action {
     if (std.mem.startsWith(u8, path, "tests/golden/frames/") and
         std.mem.endsWith(u8, path, ".bin")) return .capture;
-    if (std.mem.startsWith(u8, path, "agent/log/lane-") and lane != null) return .copy;
     if (eql(ours, lane)) return .same;
     if (eql(ours, base)) return if (lane == null) .delete else .copy;
     const b = base orelse return .conflict;
@@ -303,7 +302,7 @@ test "decide: untouched main takes the lane, both sides merge by kind" {
     try testing.expectEqual(Action.copy, decide("src/new.zig", null, null, "y"));
     try testing.expectEqual(Action.delete, decide("src/a.zig", "x", "x", null));
     try testing.expectEqual(Action.same, decide("src/a.zig", "x", "y", "y"));
-    try testing.expectEqual(Action.text, decide("agent/open.txt", "x", "y", "z"));
+    try testing.expectEqual(Action.text, decide("agent/open.json", "x", "y", "z"));
     try testing.expectEqual(Action.tiles, decide("assets/sheet.png", "x", "y", "z"));
     try testing.expectEqual(Action.conflict, decide("a.wav", "x\x00", "y\x00", "z\x00"));
     try testing.expectEqual(Action.conflict, decide("src/a.zig", null, "y", "z"));
@@ -311,11 +310,9 @@ test "decide: untouched main takes the lane, both sides merge by kind" {
     try testing.expectEqual(Action.conflict, decide("src/a.zig", "x", null, "z"));
 }
 
-test "decide: captures never copied, lane logs always" {
+test "decide: captures never copied" {
     try testing.expectEqual(Action.capture, decide("tests/golden/frames/a.bin", "x", "x", "y"));
     try testing.expectEqual(Action.capture, decide("tests/golden/frames/a.bin", null, null, "y"));
-    try testing.expectEqual(Action.copy, decide("agent/log/lane-a.txt", null, "y", "z"));
-    try testing.expectEqual(Action.copy, decide("agent/log/lane-a.txt", null, null, "z"));
 }
 
 fn test_image(gpa: std.mem.Allocator, w: u32, h: u32) !png.Rgba {

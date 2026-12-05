@@ -1,5 +1,0 @@
-done:
-- kb/directions.md: three directions (A last summer, B the levy, C the signal)
-- hard rules from the user: no polytheistic content at all, no angels, demons ok
-  (kb/design.md, B reworked without worship, C's boss renamed)
-- kb/art-plan.md: the blender 3d -> pixel plan and what waits on the user

@@ -1,6 +1,0 @@
-done: the user picked enemy direction a: its recipes and the tripod wake in lane tripod
-  (step 21, tests fit). Roar round 5: the clips logged the roar (it played), the synth
-  lacked a mouth: Segment formants and breath, the roar a voice; solo clips; page
-  2026-12-04-wolf-sound5. The two crew writing jobs were blocked (no Bash, Edit denied):
-  reported, asked (ask.txt), nothing worked around.
-why: formants live in the build time synth, so a voice costs nothing in game.

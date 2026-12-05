@@ -1,8 +1,0 @@
-done:
-- swing body frames (wind up, strike, follow through) per direction at sheet (24..35, 63),
-  derived from the idle and stride frames: the head leans back, then forward into the step;
-  art.player.swing, Player.frame picks them by phase
-- the blade on a rock: glowing spark bits (BitKind.spark, art at 19,59), a metal clink,
-  a 2 tick hold, once a swing; tests
-why:
-- a cape flare by pixel shifting broke the ink outline; dropped for the second stride frame

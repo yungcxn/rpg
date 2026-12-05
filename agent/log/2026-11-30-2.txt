@@ -1,6 +1,0 @@
-done:
-- the user: release quality; agent art and ideas far below it. chosen: blender 3d -> pixel
-  pipeline, player stays 16x32, a creative direction round before any art (kb/design.md)
-why:
-- more grading on hand placed frames did not raise depth; 3d keeps volume across frames
-  and facings, and numbers are where the agent is strong

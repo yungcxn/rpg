@@ -1,9 +1,0 @@
-done:
-- skill section Tests: code tests stay in-file, bigger tests in tests/ with reusable
-  verifiers, headless deterministic in-game runs, parallel per-area test binaries
-
-open:
-- [ ] build the suite: zig build test running in-file tests and tests/, one artifact per
-  area (replaces the open zig build test item above)
-- [ ] first verifiers, once there is game state to check (sim is not separated from render yet)
-- [ ] zls is 0.17.0 while zig is 0.17.1

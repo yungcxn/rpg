@@ -1,4 +1,0 @@
-done: crew cyborg-move-2 (0.80 usd): page 2026-12-04-cyborg-move-2, two steps of seven
-  panes (ram, hover, rail, afterimage dash, jet hop, grapple line, booster skate; then
-  with a robot in the path); poses in agent/blender/kits_cyborg.py; its overlays stay in
-  the job's scratch (mockup code, not into px). Checked: page and the dash strip.

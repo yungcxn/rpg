@@ -1,2 +1,0 @@
-done:
-- noted as debt: slow zig fmt: 33.7s, budget 10s (2026-12-04)

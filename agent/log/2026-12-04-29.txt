@@ -1,4 +1,0 @@
-done: style-tools-4 (1.88 usd): pair snake_case, naming and comments in draw, film, grade,
-  flora and tests root, runner, grades; px page (px/page.zig and px/page/) replaces
-  agent/blender/kits_page.py, proven byte identical on all ten strips. Merged, gate
-  green, worktree archived and removed. The tools lane is complete.

@@ -1,3 +1,3 @@
 Use the `code-dev` skill for all work in this repo.
-Start every task with `agent/README.txt` and `agent/open.txt` (the SessionStart hook prints
-open, ask and debt; the log is history, not a start read).
+Start every task with `agent/README.txt` (the SessionStart hook prints the short work tree,
+debt and the last done lines; the board shows the whole tree of `agent/open.json`).

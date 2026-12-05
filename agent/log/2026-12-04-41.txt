@@ -1,7 +1,0 @@
-done: lane fixes2 (0.47 + 0.96 usd): scene.View carries draw_t and pad_glyphs, comments
-  cut, FramePixels, one audio block size, debug strike_box plain; the charge's stray blade
-  tick, dust by facing, claws scrape machines, the tripod's spark height (tests for each);
-  merged, gate --gpu green, archived. The tripod wake headroom left open (a master bus
-  limiter proposed). Affinity page 2: Turnabout the banger's, Footing the tripod's, every
-  mob its own specialty (crew mob-specialties, opus), Ballast subtle, hit words out;
-  cards: 3 worn, the first Slow Soul (crew cards, opus). Vamp-wolf round 4 running.

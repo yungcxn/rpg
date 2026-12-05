@@ -1,4 +1,0 @@
-gate.zig: prints every fail/err line of a red step before the tail; gate green
-ctl.zig: lock fds get close-on-exec before the game spawns; gate green
-debt.zig: unnamed compound calls and calls naming rpg-heavy.lock are no debt; gate green
-noticed: debt.zig and hook.zig still use camelCase names (budgetFor, sharedCpu); not renamed

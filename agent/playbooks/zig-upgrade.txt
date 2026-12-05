@@ -14,4 +14,4 @@ Move the project to another zig version. Source: our own port to 0.17.1 on 2026-
 5. Also move off deprecated aliases (grep std for Deprecated near the names you use).
 6. Run the gates from agent/README.txt, including the short run of the binary.
 7. Update the zig line in README.txt, write new findings to agent/kb/zig-<version>.txt,
-   add a log entry (agent/log.txt).
+   work done the upgrade entry.

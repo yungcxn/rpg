@@ -40,5 +40,5 @@ then, in order:
    frames; the user judges before anything else is redone.
 4. after the user's ok: robots and creatures of the chosen direction, the wolf (its
    python rig is retired: done 2026-11-30, agent/blender/wolf.py), the combat move frames
-   (the shortcut: placeholders in open.txt), effects drawn against the new bodies.
+   (the shortcut: placeholders in open.json), effects drawn against the new bodies.
 5. props and buildings stay the user's style; redo only what the user names.

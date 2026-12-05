@@ -1,6 +1,0 @@
-done: crew cyborg-levels (1.11 usd): page of cannon and punch charge levels 1-5, saber
-  3 levels, the merged dash. Crew vamp-wolf (1.48 usd): page of red mist takes, red eyes,
-  drains, blood shield and bat swarm (base | enhanced), werewolf scariness levels 1-3,
-  howl levels. Both checked (page and a strip a step sampled); overlays stay in their
-  scratch. Rock tiers at punch levels 1, 3, 5 (the user). Howl range 84 px placeholder;
-  shield stays light (the user's words).

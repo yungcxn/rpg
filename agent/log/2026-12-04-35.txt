@@ -1,6 +1,0 @@
-done: style-game-1 (3.57 usd): renames, dedupes, Game/Talk, tests split into Game/test_*,
-  Robots, Carry, Effects, Lantern, Hits, Steps, Reach, Dummy, Ring, Hush, Swing, the
-  sounds list (Game/Sounds.zig), robots/sounds.zig; Game.zig 2932 to 569 lines, goldens
-  and sound lines identical. Merged, gate --gpu green, worktree archived. The style pass
-  round 2 is complete (about 25 usd over 12 jobs); kb/style-audit.txt deleted (all done;
-  the view struct and a few comment leftovers in open.txt noticed).

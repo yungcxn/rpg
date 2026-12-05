@@ -1,5 +1,0 @@
-done: crew specialties-look (opus 4.93 usd) page approved ("nice"); herd ring only while a
-  stray is out, kite winds from the crank's side, pigeonhole files 40 ticks
-  (kb/mob-specialties.txt). Crew cyborg-levels-5 (opus 2.68 usd) page in ask.txt. Crew
-  cards-look (opus) started.
-why: the ask line lacked the ~/Documents/rpg-review/<page> form, so the board showed no link.

@@ -117,7 +117,7 @@ how the synth shapes this (sounds.zig, playbooks/sound.txt)
 - every sound gets a test line: click free (sfx.zig:128, growls and crackles on the
   exempt list, the user wants crackle), loudness against what it stands beside (sfx.zig
   crab table style: .like and .over in lu).
-- cost: tools/sfx.zig renders at comptime, 36 s a compile already (README); ~25 new short
+- cost: tools/sfx.zig renders in a build step, only on a sound change; ~25 new short
   sounds: measure, a debt line if the build grows past its budget.
 - voices: 16 in the mixer; a step plus its layer is 2, the change peaks at 3 at once.
 
@@ -260,7 +260,7 @@ the wolf's details nobody asked for
   shadow pipeline in VkRenderer.zig, scene.zig). cost m, after the art lane. q shadow.
 - eyes in the dark: at night a 1 px sand afterimage trails the eyes 2 ticks while
   running (a glow speck particle at the eye point). cost s.
-- fur on thorns: running through the brambles (when placed, open.txt flora) leaves a tuft
+- fur on thorns: running through the brambles (when placed, open.json flora) leaves a tuft
   caught for 3 s. cost s after the brambles exist.
 - the gauge's tick (above) and the gauge piece that empties sheds one tuft particle on
   the hud. cost s.
@@ -345,7 +345,7 @@ ticks -12; idle breath -12; every kit layer 3-6 lu under its step.
 
 part 4, the wolf pass as lanes (playbooks/lanes.txt; first the q kit, then the lanes)
 
-before: one q round in ask.txt (kit A or B, forced cost, fox answer, breath, shadow);
+before: one q round in open.json (kit A or B, forced cost, fox answer, breath, shadow);
 the change score and kit shapes follow the answers.
 
 - lane wolf-sound (owns sounds.zig, sfx.zig, Player.zig Form kit, Game.zig footfall /

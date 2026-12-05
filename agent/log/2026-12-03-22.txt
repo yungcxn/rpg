@@ -1,4 +1,0 @@
-done:
-- the user ran out of credits: lanes artsetup, ui-build, cyborg3 and wind stopped unfinished;
-  open.txt resume line says relaunch from HEAD with the briefs (crab2 brief removed: merged and
-  rejected, log 2026-12-03-21; its case added to the artsetup brief)

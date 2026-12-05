@@ -1,0 +1,6 @@
+{
+  "cases": [
+    {"entries": [{"id": "a", "after": []}, {"id": "b", "after": ["a"]}, {"id": "c", "after": ["a", "b"]}], "levels": [0, 1, 2]},
+    {"entries": [{"id": "x", "after": ["y"]}, {"id": "y", "after": []}, {"id": "z", "after": []}], "levels": [1, 0, 0]}
+  ]
+}

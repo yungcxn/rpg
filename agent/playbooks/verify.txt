@@ -90,4 +90,4 @@ tier 3, floats: property tests and std.testing.fuzz (bounded in zig build test, 
 with --fuzz) against invariants (tests/verify.zig).
 
 findings: a broken invariant in game logic is a bug (fix with a test); one that is a
-design gap (the rules allow something odd) goes to ask.txt as a q.
+design gap (the rules allow something odd) goes to open.json as a waits entry.

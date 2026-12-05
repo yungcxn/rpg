@@ -11,17 +11,16 @@ the answers in chat.
    2026-12-04: compare all on one page); the flip cycles them in one spot (f); tabs per
    facing. No form on the page: the user answers in chat ("1 b", "1 a c", "2 right").
 3. show: the review server (review.zig on ../rpg-review, 127.0.0.1:47319, started by the
-   SessionStart hook) serves every page; the ask.txt line names the page dir
-   (~/Documents/rpg-review/<page>, on a line of its own: never split a page path when
-   wrapping, a split path links nowhere) and the board's waits on you links it. Never open
+   SessionStart hook) serves every page; a review entry in open.json names the page dir
+   in its page field (the dir name under ~/Documents/rpg-review) and the board links it. Never open
    firefox for the user (the user 2026-12-04: links on the board instead); in chat a line
    starting with an orange dot (🟠 waits on you: ...) says a new page is up. In the reply:
    the steps in one line each (number, what left and right are). Record the chat answers
-   (taste.txt / kb/design.txt) and delete the ask line.
-   A page lives only while its ask line waits (the user 2026-12-04: "old reviews should
+   (taste.txt / kb/design.txt) and work done the entry.
+   A page lives only while its review entry waits (the user 2026-12-04: "old reviews should
    not be kept"): answered, its dir goes to the trash (gio trash); when its subject changes
-   (a later round, a merge), reshoot it the same step or drop the line and trash it. The
-   start hook lists pages no ask line names.
+   (a later round, a merge), reshoot it the same step or drop the entry and trash it. The
+   start hook lists pages no entry names.
 sound: a pane { label, audio: clips/<name>.wav, text: its lufs }, the wavs copied into the
 page dir (zig build listen writes today's ambience and the voices, kb/audio.txt); a voice
 pane also sets typing: clips/voice_<name>.typing.json, its text types in time with the

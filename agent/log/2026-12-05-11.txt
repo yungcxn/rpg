@@ -1,4 +1,0 @@
-done: ask.txt names tree-open and cards-2 by ~/Documents/rpg-review/<page> (the board links
-  only that form); hook.zig stale_pages now counts a page as asked only by that full path
-  (names_page, a test), so a bare name shows as stale at start.
-why: bare page names passed the old substring check but the board never linked them.

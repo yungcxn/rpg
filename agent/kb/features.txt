@@ -1,4 +1,4 @@
-features: generic and qol gap scan (critic, 2026-12-04); step 2 of open.txt works it.
+features: generic and qol gap scan (critic, 2026-12-04); step 2 of open.json works it.
 
 How: a checklist from what release action rpgs of this kind ship (alttp, minish cap, hyper
 light drifter, tunic, death's door, souls games), each held against the code at HEAD d2b4716
@@ -16,7 +16,7 @@ present (17):
   install; -
 - no loading screens (the world is built at comptime): world.zig:264; -
 - pad: every joystick polled each tick (hot plug works by that), radial dead zone with
-  hysteresis: VkRenderer.zig:367, pad.zig:134; planned: hardware test (open.txt:69)
+  hysteresis: VkRenderer.zig:367, pad.zig:134; planned: hardware test (open.json)
 - menus on the pad (bag and menu contexts): pad.zig:41; -
 - input buffer 10 ticks: Player.zig:178, kb/design.txt:199; souls feel; -
 - dialogue: a press types the rest of the page, the next press turns it; speaker tab and
@@ -43,7 +43,7 @@ partial (18):
   bigger world the walk back grows; m; decision below
 - interaction prompts: the "press E" bubble shows over the princess only (scene.zig:941);
   signs, chests, pots, pickups, machines show nothing; players miss what can be used; s
-- controller prompts in world: none; planned (open.txt:72)
+- controller prompts in world: none; planned (open.json)
 - bag full: pickups and chests fail silently when full (Game.zig:376, Game.zig:1115); the
   player thinks it is broken; s
 - photosensitivity: impact frames have an off switch over ctl only (control.zig:72), the
@@ -75,7 +75,7 @@ missing (26):
 - save and load: none found (the only file io is goldens and recordings); the core of any
   release rpg; Game is fixed size data (Game.zig:178-268: inventory, taken, used, gone, day,
   health), so a versioned binary file is cheap; m; planned: a lean model of save files once
-  they land (open.txt:180)
+  they land (open.json)
 - autosave and suspend on quit: none; a closed window loses everything; s on top of save
 - save slots and new game: none; s once save exists; decision below
 - title screen and main menu (continue, new game, settings, credits, quit): main.zig:299
@@ -98,7 +98,7 @@ missing (26):
   bushes and pots never regrow (Game.zig:825 sets gone, nothing clears it), apples finite;
   s; decision with checkpoints
 - map screen: none; the world is 96x64 tiles (world.zig:9), about 5x6 screens, growing with
-  the ruins and interiors (open.txt:185); world.map_image exists for the gpu (world.zig:226);
+  the ruins and interiors (open.json); world.map_image exists for the gpu (world.zig:226);
   m
 - map markers (player, rest points, found places): none; s with the map
 - lock-on or target assist: none; 8 way aim against moving robots; kb/design.txt:36 says
@@ -114,7 +114,7 @@ missing (26):
   input.zig:51), font of 70 ascii glyphs (art.zig:479), no umlauts; l; decision below
 - release build and packaging: build.zig takes the standard optimize option only; no
   release step, .desktop file, icon, install layout; s-m
-- quest or hint log: none; no quests yet (no lore, no npcs for now, open.txt:78); later
+- quest or hint log: none; no quests yet (no lore, no npcs for now, open.json:78); later
 - fast travel: none; the world is small; later, with the map
 - ui scale: fixed by the pixel font and integer scale (kb/ui.txt); most pixel games skip it;
   l, skip unless asked

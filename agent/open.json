@@ -1,0 +1,707 @@
+{
+  "entries": [
+    {
+      "id": "leopard-7",
+      "title": "leopard round 7: the four kept takes, shorter and calmer",
+      "state": "review",
+      "at": "2026-12-05 23:38",
+      "after": [],
+      "notes": [
+        "33 px, walk 4 frames, idle 2, head torso and tail pixel still",
+        "q: keep a 1 px shoulder roll in the walk? (rec yes)",
+        "no vampire pane (its frames are lost), no sealed critic run"
+      ],
+      "page": "2026-12-05-leopard-7"
+    },
+    {
+      "id": "play-pad",
+      "title": "play the pad (ps4/5): roll, run, buttons, replug",
+      "state": "play",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "zig build run; tap circle rolls on release, hold runs after 1/3 s",
+        "R1 R2 L1 L2, triangle wolf, options menu, share bag, pull out and back in",
+        "q: rolls eaten, run late, does straight up on the stick walk up?"
+      ]
+    },
+    {
+      "id": "play-tree-menu",
+      "title": "play the skill tree menu: open, walk, buy, the locked knock",
+      "state": "play",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "pause, T or triangle: the rise from the roots and its breath (too loud?)",
+        "hold use to buy a node (bloom, level up), try a locked one (knock)",
+        "q: does the scroll feel smooth, is the buy satisfying?"
+      ]
+    },
+    {
+      "id": "q-gold-swap",
+      "title": "a gold card on a free slot while another gold is worn",
+      "state": "waits",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "refuse with a note, or open the slot pick to swap in place (rec swap)"
+      ]
+    },
+    {
+      "id": "q-ref-sources",
+      "title": "a second reference source for tilesets, maps and menus?",
+      "state": "waits",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "sprite sheets lack tiles, terrain, trees, ui, top down ruins, a vampire",
+        "rec yes: a short list of sheets for you to fetch by hand",
+        "by hand too: mother 1 and 2, mega man zero, seiken 3, minish cap, la dx"
+      ]
+    },
+    {
+      "id": "q-specialties",
+      "title": "specialties: four design questions",
+      "state": "waits",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "lawn shove into a neighbour's lawn? (rec no); crab roll 4 or 8 ways? (rec 4)",
+        "a rolling crab clinks? (rec yes); Footing two hits in 90 ticks? (rec yes)",
+        "grazer and crab play at any distance: one fall for every kind?"
+      ]
+    },
+    {
+      "id": "ref-sounds",
+      "title": "reference sounds: the first freesound search",
+      "state": "waits",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "refsound.zig built; ~/.config/rpg/freesound.token is missing (yours)",
+        "~25 files: animals, steps, machinery, ambience; no ogg decoder in std"
+      ]
+    },
+    {
+      "id": "q-agent-lean",
+      "title": "agent/ cut: three questions before the cut",
+      "state": "waits",
+      "at": "2026-12-05 23:20",
+      "after": [],
+      "notes": [
+        "research from memory sections: one why line each? (rec yes)",
+        "one //! header line per src file despite no comments? (rec yes)",
+        "unpicked ideas to playbooks/ideas.txt, decided plans stay in kb? (rec yes)"
+      ]
+    },
+    {
+      "id": "ambience-5",
+      "title": "ambience step 5: cicadas, frogs, woodpecker as live calls",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "kb/ambience-plan.txt; screen space leaves ignore the gusts",
+        "particle sounds"
+      ]
+    },
+    {
+      "id": "cards-review",
+      "title": "cards page: the 17 new silhouettes and the folio",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "drawn, never reviewed"
+      ]
+    },
+    {
+      "id": "combat-branch",
+      "title": "combat: the branch table and movement in code",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "classes picked (kb/design.txt combat overhaul)"
+      ]
+    },
+    {
+      "id": "creatures-next",
+      "title": "creatures: kite and pigeonhole",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "picked B (kb/creatures.txt, kb/mob-specialties.txt)",
+        "collie night bedding, the drive's curve; the banger's cone in debug view"
+      ]
+    },
+    {
+      "id": "cyborg-game",
+      "title": "the cyborg form in the game",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "dash, cannon and punch 5 levels, saber 3 (picked); morph in and out",
+        "fix first: the chop lays the blade flat, the stab sits 5 px high",
+        "cannon.zig 888 lines: split into cannon/"
+      ]
+    },
+    {
+      "id": "heart-pickup",
+      "title": "heart pieces as a world pickup",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "only tests and the dev start call Game.add_heart_piece"
+      ]
+    },
+    {
+      "id": "house3-night",
+      "title": "house3 at night: a barn door lamp, warmer window pools",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "the user: yes; the window pools read green on grass"
+      ]
+    },
+    {
+      "id": "human-round",
+      "title": "the unmorphed player's round: movement, specialties, levels",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "human-kit and human-tools drafts done; q and a rounds on the tools next",
+        "the user: the unmorphed player also has much to do",
+        "no throw or lift frames yet (the decoy pot floats)"
+      ]
+    },
+    {
+      "id": "patch-tool",
+      "title": "recorded hand fix patches: a rasterize keeps hand edits",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "px rasterize of the wolf loses 248 to 492 px of pounce rakes",
+        "re-exports flip tie pixels; only diffs laid onto the sheet (art.txt 0)"
+      ]
+    },
+    {
+      "id": "perf-material",
+      "title": "perf: material 8 bit",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "sfx adpcm and an integer mixer wait on the user's ear (kb/perf.txt)"
+      ]
+    },
+    {
+      "id": "specialties-art",
+      "title": "specialties: art and sound pass",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "lawn patch, the grazer's dark lamp blink, rim glint, collie dotted ring",
+        "the tripod stumble pose; effects and sounds unchecked by eye and ear",
+        "the ctl state line has no robot fields"
+      ]
+    },
+    {
+      "id": "structure-left",
+      "title": "structure check: drafts fail, the weld drops small lines",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "tripod look a, crab looks a and c fail the check (drafts)",
+        "a group weld drops lines under 5 px: weld per pair"
+      ]
+    },
+    {
+      "id": "tap-queue",
+      "title": "input: a tap queue with a release tick per tap",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "taps with step 1 between lose the second press (tests/live/cards.txt)",
+        "the slot pick golden depends on the start deck (cards.zig)"
+      ]
+    },
+    {
+      "id": "tree-bake-tool",
+      "title": "the tree bake as a px subcommand",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "still scratch-tree-grow/bake.py (grid and sky); render with bark textures",
+        "tree_menu.py lines over 100 cols; tube() tapers on i*step, not length"
+      ]
+    },
+    {
+      "id": "tree-buds",
+      "title": "tree buds polish",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "rings follow petal count (mockup 5, 8, 8); bloom frame 5 plain, 4 flat",
+        "vampire level 5's centre dark and busy",
+        "tree-menu-2 materials never reached raster/materials.zig"
+      ]
+    },
+    {
+      "id": "tree-menu",
+      "title": "skill tree menu: hold sound, light run, real names",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "names and about lines are placeholders",
+        "the rise lands on the last node, not the trunk; a taller view shows dead frames"
+      ]
+    },
+    {
+      "id": "ui-2b",
+      "title": "ui build 2b: every text through fit.zig",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "hud toast, stack digits, tab labels, pad notes, tree menu texts",
+        "plate seeds hard coded; Featherweight's hyphen stopgap; font_b metrics",
+        "stale agent/art/ui/pieces txt; judge every look at fullscreen"
+      ]
+    },
+    {
+      "id": "ui-gaps",
+      "title": "ui gaps: page turns, action icons, stacks of 9, wolf sign",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "no text turns a page yet; the controls menu lacks action icons",
+        "the wolf form hides the weapon sign; pad glyphs only in controls",
+        "the share glyph weak"
+      ]
+    },
+    {
+      "id": "verify-catchup",
+      "title": "verify catch up: a gate line for logic with no verify",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "health follows the tree in the lean model (full as a parameter)",
+        "flat_rect: a comptime check per real plate"
+      ]
+    },
+    {
+      "id": "visual-method",
+      "title": "the complaint list per asset as a check",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "named spots, 6x before | after in each result (art.txt 0)",
+        "then critics with crops and complaints, an outline kink check"
+      ]
+    },
+    {
+      "id": "world-m6",
+      "title": "world: 3d tree species, undergrowth, the south forest band",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "pine, birch, willow at the pond; brambles 3,11..14, logs, stumps",
+        "props after; robots walk tall plants with legs showing, no rustle",
+        "taste: grid drawn props read amateur, 3d renders pass"
+      ]
+    },
+    {
+      "id": "comptime-small",
+      "title": "comptime small wins: one tile_empty, a sheet size assert",
+      "state": "ready",
+      "at": "2026-12-05 23:00",
+      "after": [],
+      "notes": [
+        "three tile_empty copies (art/sheet, card_parts, tree_parts) into one",
+        "the sheet size test as a comptime assert; a glyph table only if measured"
+      ]
+    },
+    {
+      "id": "watch-loop",
+      "title": "an incremental watch dev loop",
+      "state": "ready",
+      "at": "2026-12-05 23:30",
+      "after": [],
+      "notes": [
+        "an edit 93 s full, 16 ms with -fincremental --watch, map edit 11 s",
+        "ctl --launch and the gate must not race the watcher's cache",
+        "the gate stays a full build"
+      ]
+    },
+    {
+      "id": "vampire-frames",
+      "title": "re-render the vampire's picked look frames",
+      "state": "ready",
+      "at": "2026-12-05 23:40",
+      "after": [],
+      "notes": [
+        "r_vampire_cold_idle and _mist (px page vampire_night.zig) are on no disk",
+        "render from kits_vampire.py; the werewolf's r_ kit frames are missing too",
+        "keep them in a durable ignored dir; px page must name a missing file"
+      ]
+    },
+    {
+      "id": "churn-check",
+      "title": "px churn: changed px per frame step against references",
+      "state": "ready",
+      "at": "2026-12-05 23:45",
+      "after": [],
+      "notes": [
+        "art.txt motion rule; leopard-7 measured by hand (refs median 274 px)",
+        "measure the game's werewolf and player too"
+      ]
+    },
+    {
+      "id": "code-structure",
+      "title": "code structure: robots/tripod, scene.View, engine names",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "tripod Lookout and tile helpers from scene/robot.zig to robots/tripod",
+        "Game draw_t, pad_glyphs into a scene.View; R.Frame_pixels to FramePixels",
+        "&base into Queue, SwapChain, Resources; chunk_frames vs block_frames"
+      ]
+    },
+    {
+      "id": "crew-protocol",
+      "title": "crew protocol gaps",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "jobs wrote /tmp and markdown; an early result.txt is not enforced",
+        "a hand resolved lane merge rerun merges again",
+        "zig build test failed once with no test name (a seed flake?)"
+      ]
+    },
+    {
+      "id": "death-screen",
+      "title": "death screen (still air), hands and tree",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "kb/death-screen.txt, kb/hands-tree.txt"
+      ]
+    },
+    {
+      "id": "night-readability",
+      "title": "night readability: the forms and the world go ink",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "the light steps every color 2 down at night",
+        "the sand road reads loud brick red; sunflowers' night glow weak"
+      ]
+    },
+    {
+      "id": "player-3d",
+      "title": "player 3d weak spots",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "murky front body, weak thrust wind back, up facing hides the hand",
+        "swing_down's contact frame jumps; old drawn rows 35-40 to clear"
+      ]
+    },
+    {
+      "id": "review-nits",
+      "title": "review pages and board nits",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "panes stack under ~1500 px: keep LEFT | RIGHT, scale down",
+        "review.js scenes mode; px grade lacks house stamps; no night or motion",
+        "the board's ended chat list: cap at the 10 newest"
+      ]
+    },
+    {
+      "id": "tool-nits",
+      "title": "tool nits: px free, ctl, bless",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "px free: no reserved blank frames, 20 rects only; ctl cannot hide hud",
+        "ctl --launch leaves /tmp files; shot scripts need a creature hold",
+        "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
+      ]
+    },
+    {
+      "id": "tree-crown",
+      "title": "tree crown fixes, then one combined reshoot",
+      "state": "waits",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "tree-bake-tool"
+      ],
+      "notes": [
+        "q: blade node twigs as clumps along the twig, not lollipops? (rec yes)",
+        "lower right clumps lack wood; trunk top notch x 460-525 y 295-320",
+        "twigs dark wedges, vampire spurs low contrast; a sealed critic at the end"
+      ]
+    },
+    {
+      "id": "binder-code",
+      "title": "the card binder in code",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "cards-review"
+      ],
+      "notes": [
+        "27 materials, max_cell 1024 x 800; pocket numbers placeholders",
+        "gold thumb mostly dark plate; Short Fuse's bars faint on gold",
+        "no ctl command gives cards"
+      ]
+    },
+    {
+      "id": "combat-classes",
+      "title": "combat: a lane per class",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "combat-branch"
+      ],
+      "notes": [
+        "frames, smear, particles, sounds, the specialty"
+      ]
+    },
+    {
+      "id": "scratch-cleanup",
+      "title": "trash finished scratch, about 2.5 GB",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "vampire-frames",
+        "leopard-7"
+      ],
+      "notes": [
+        "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
+        "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
+        "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
+      ]
+    },
+    {
+      "id": "vampire-game",
+      "title": "the vampire form in the game",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "vampire-frames"
+      ],
+      "notes": [
+        "two sprites a frame: cold noble, dusk over it by dusk_keep(by_night)",
+        "eyes and glow as 2d overlays; mist, drain, shield, bats (kb/design.txt)",
+        "morph in and out on a page first; its tree branch levels wired"
+      ]
+    },
+    {
+      "id": "werewolf-polish",
+      "title": "werewolf polish: faces, grades, tree previews",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "patch-tool"
+      ],
+      "notes": [
+        "howl, pounce, up and side faces; the up attack swings to one side",
+        "grades under 90: swing up, pounce, the morph; elbow tufts at body centre",
+        "tree menu wolf previews against the new cells; claw armor degrade"
+      ]
+    },
+    {
+      "id": "agent-lean-cut",
+      "title": "agent/ cut against the code: 117k to 63k words",
+      "state": "ready",
+      "at": "2026-12-05 23:20",
+      "after": [
+        "q-agent-lean"
+      ],
+      "notes": [
+        "audit: agent/crew/agent-lean-1/result.txt; 11 files still unread",
+        "code fixes: raster.zig named consts, px help, a sheet map test",
+        "docs saying 15 colors to 16; file:line refs to function names"
+      ]
+    },
+    {
+      "id": "comments-pass",
+      "title": "src comment pass: ~1177 comment lines in 139 files",
+      "state": "ready",
+      "at": "2026-12-05 23:20",
+      "after": [
+        "q-agent-lean"
+      ],
+      "notes": [
+        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5"
+      ]
+    },
+    {
+      "id": "leopard-face",
+      "title": "leopard face page: 3d face | drawn stamp",
+      "state": "ready",
+      "at": "2026-12-05 23:38",
+      "after": [
+        "leopard-7"
+      ],
+      "notes": [
+        "the user: show both"
+      ]
+    },
+    {
+      "id": "creatures-later",
+      "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "creatures-next"
+      ],
+      "notes": [
+        "lamp heron, burning glass, murmuration, the mower reworked, the pike"
+      ]
+    },
+    {
+      "id": "rock-tiers",
+      "title": "rock obstacles in three tiers the cyborg punch breaks",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "cyborg-game"
+      ],
+      "notes": [
+        "charge 1, 3, 5; they gate routes"
+      ]
+    },
+    {
+      "id": "map-host-tool",
+      "title": "the map as a host tool running map.zig natively",
+      "state": "idea",
+      "at": "2026-12-05 23:30",
+      "after": [
+        "watch-loop"
+      ],
+      "notes": [
+        "only if 11 s a map edit still hurts"
+      ]
+    },
+    {
+      "id": "leopard-game",
+      "title": "the leopard form in the game",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "leopard-face"
+      ],
+      "notes": [
+        "roll and strike chain, night look, sound, wiring",
+        "morph in and out on a page first; its tree branch levels wired"
+      ]
+    },
+    {
+      "id": "agent-transfer",
+      "title": "move the code-dev method and memory rules into agent/",
+      "state": "ready",
+      "at": "2026-12-05 23:25",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "the skill becomes a pointer to agent/README.txt (the user)",
+        "memory rules: no stress tests, no gods, palette, review links, crew"
+      ]
+    },
+    {
+      "id": "forms-round-2",
+      "title": "a wider preview round per form: further levels, new paths",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "vampire-game",
+        "leopard-game",
+        "cyborg-game"
+      ],
+      "notes": [
+        "grid pages, once the morph feedback is built"
+      ]
+    },
+    {
+      "id": "art-judge",
+      "title": "art judge: rescore at 10 new held cases",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "kb/art-grading.txt"
+      ],
+      "postponed": "at 10 new verdicts"
+    },
+    {
+      "id": "generic-features",
+      "title": "generic features: strings, menus, settings, rebinding",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "a string table for every visible text; title and main menu",
+        "settings (volume per bus, shake, flash, text speed), fullscreen",
+        "key rebinding (azerty lacks wasd), quit confirm, use prompts, soft lock"
+      ],
+      "postponed": "after the queue"
+    },
+    {
+      "id": "later-world",
+      "title": "plateau heights, indoor echo, a ruins area, a spir-v checker",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [],
+      "postponed": "later"
+    },
+    {
+      "id": "puzzle-tools",
+      "title": "puzzle tools: 11 written, none picked",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "kb/puzzle-tools.txt"
+      ],
+      "postponed": "the user assesses later"
+    },
+    {
+      "id": "tile-flags",
+      "title": "world tile flags as one table",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [],
+      "postponed": "only if a measurement of their readers shows a gain"
+    }
+  ]
+}

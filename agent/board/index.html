@@ -32,12 +32,7 @@ header .sub { color: var(--dim); font-size: 12px; }
 }
 .flash { animation: flash 1.2s ease-out; }
 @keyframes flash { from { background: rgba(143, 168, 255, .18); } to { background: none; } }
-main {
-  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px;
-  padding: 22px 28px 60px; max-width: 1500px; margin: 0 auto;
-}
-@media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
-.col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+main { display: flex; flex-direction: column; gap: 20px; padding: 22px 28px 60px; }
 .now {
   grid-column: 1 / -1; padding: 18px 22px; border-radius: 14px;
   background: linear-gradient(135deg, #1c2340, #16181e 60%); border: 1px solid #2e3866;
@@ -70,47 +65,45 @@ section h2 .count {
   background: #232733; color: var(--text); border-radius: 99px; padding: 1px 9px;
   font-size: 11px; letter-spacing: 0;
 }
-.entry {
-  padding: 10px 18px; border-bottom: 1px solid #1d2028; cursor: pointer; display: flex;
-  gap: 12px;
+.tree { display: flex; gap: 14px; overflow-x: auto; align-items: flex-start; }
+.level { flex: 0 0 300px; display: flex; flex-direction: column; gap: 10px; }
+.level h2 {
+  margin: 0 0 2px; font-size: 12px; font-weight: 600; color: var(--mute);
+  text-transform: uppercase; letter-spacing: .1em;
 }
-.entry:last-child { border-bottom: none; }
-.entry:hover { background: #1a1d24; }
-.entry .num {
-  flex: 0 0 22px; height: 22px; border-radius: 6px; background: #232733; color: var(--mute);
-  font-size: 12px; display: grid; place-items: center; font-weight: 600; margin-top: 1px;
+.level h2 .count { color: var(--dim); margin-left: 6px; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 14px;
 }
-.entry.top .num { background: var(--accent); color: #0e0f13; }
-.entry .body { min-width: 0; flex: 1; }
-.entry .head { color: var(--text); }
-.entry .rest { color: var(--mute); white-space: pre-wrap; display: none; margin-top: 4px; }
-.entry.open .rest { display: block; }
-.entry .more { color: var(--dim); font-size: 12px; }
-.entry.open .more { display: none; }
-.tag {
-  display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; border-radius: 4px; padding: 0 6px; margin-right: 6px;
-  vertical-align: 1px;
+.card.you { border-color: var(--warm); }
+.card.running { border-color: var(--good); }
+.card .top { display: flex; gap: 8px; align-items: baseline; }
+.card .title { flex: 1; min-width: 0; }
+.card .at { color: var(--dim); font: 11px ui-monospace, monospace; }
+.card ul { margin: 6px 0 0; padding-left: 16px; color: var(--mute); font-size: 12.5px; }
+.card .meta { color: var(--dim); font: 11px ui-monospace, monospace; margin-top: 6px; }
+.chip {
+  font-size: 11px; border-radius: 99px; padding: 0 8px; background: #232733; color: var(--mute);
 }
-.tag.taste { background: rgba(255, 184, 107, .15); color: var(--warm); }
-.tag.q { background: rgba(143, 168, 255, .15); color: var(--accent); }
+.chip.review, .chip.play, .chip.waits { background: rgba(255, 184, 107, .15); color: var(--warm); }
+.chip.running { background: rgba(122, 211, 160, .15); color: var(--good); }
+.chip.ready { background: rgba(143, 168, 255, .15); color: var(--accent); }
 a.open {
-  display: inline-block; margin: 6px 8px 0 0; padding: 2px 10px; border-radius: 99px;
-  background: rgba(143, 168, 255, .14); color: var(--accent); text-decoration: none;
-  font-size: 12px; font-weight: 600;
+  display: inline-block; margin-top: 6px; color: var(--accent); text-decoration: none;
+  font-size: 12px; background: rgba(143, 168, 255, .14); border-radius: 6px; padding: 1px 8px;
 }
-a.open:hover { background: rgba(143, 168, 255, .28); }
-.log { padding: 8px 18px; border-bottom: 1px solid #1d2028; display: flex; gap: 12px; }
-.log:last-child { border-bottom: none; }
+section {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  overflow: hidden;
+}
+section h2 {
+  margin: 0; padding: 12px 18px; font-size: 12px; font-weight: 600; color: var(--mute);
+  text-transform: uppercase; letter-spacing: .1em; border-bottom: 1px solid var(--line);
+}
+.log { padding: 6px 18px; border-bottom: 1px solid #1d2028; display: flex; gap: 12px; }
 .log .id { color: var(--dim); font: 12px ui-monospace, monospace; flex: 0 0 auto; }
 .log .t { color: var(--mute); }
-details summary {
-  cursor: pointer; padding: 12px 18px; color: var(--mute); font-size: 12px;
-  text-transform: uppercase; letter-spacing: .1em; font-weight: 600; list-style: none;
-}
-details summary::before { content: "▸ "; }
-details[open] summary::before { content: "▾ "; }
-
 #live { padding: 16px 28px 0; max-width: 1500px; margin: 0 auto; }
 #live:empty { display: none; }
 .panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
@@ -146,80 +139,67 @@ details[open] summary::before { content: "▾ "; }
 <header>
   <span class="dot" id="dot"></span>
   <h1>rpg · worklog</h1>
-  <span class="sub" id="sub">agent/open.txt · ask.txt · log.txt</span>
+  <span class="sub" id="sub">agent/open.json · done.jsonl</span>
 </header>
 <div id="live"></div>
 <main id="main"></main>
 <script>
-// the board: agent/open.txt, ask.txt, log.txt and the crew jobs (agent/crew/<job>/meta.txt,
-// task.txt's first line) read live (2 s), every running job's chat from run.jsonl (3 s),
-// nothing written back
-const files = ['open.txt', 'ask.txt', 'log.txt'];
+// the board: agent/open.json as the leveled tree (work.zig's levels and order, computed again
+// here; tools/work_levels.json is the shared vector), done.jsonl's newest lines and the crew
+// jobs (agent/crew/<job>/meta.txt, task.txt's first line) read live (2 s), every running
+// job's chat from run.jsonl (3 s), nothing written back
+const files = ['open.json', 'done.jsonl'];
 // a job running this long is worth a look (crew check tells running from lost)
 const stale_min = 30;
-const opened = new Set();
+const done_shown = 15;
+const review = 'http://127.0.0.1:47319/';
+const you = ['review', 'play', 'waits'];
+const rank = { review: 0, play: 1, waits: 2, running: 3, ready: 4, idea: 5 };
 let last = '';
 
-const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
-// entries: a line starting "- " (or "  1.") opens one, deeper lines continue it
-function entries(lines, numbered) {
-  const out = [];
-  for (const line of lines) {
-    const m = numbered ? line.match(/^\s{2}(\d+)\.\s(.*)/) : line.match(/^- (.*)/);
-    if (m) out.push({ n: numbered ? m[1] : '', text: numbered ? m[2] : m[1] });
-    else if (out.length && line.trim()) out[out.length - 1].text += '\n' + line.trim();
+// level 0 (A) with an empty after list, else one more than its deepest after entry
+function levels(entries) {
+  const at = new Map(entries.map((e, i) => [e.id, i]));
+  const lv = entries.map(() => 0);
+  for (let pass = 0, changed = true; changed && pass <= entries.length; pass++) {
+    changed = false;
+    entries.forEach((e, i) => (e.after || []).forEach(a => {
+      const j = at.get(a);
+      if (j !== undefined && lv[j] + 1 > lv[i]) { lv[i] = lv[j] + 1; changed = true; }
+    }));
   }
-  return out;
+  return lv;
 }
 
-// the head: the text up to its first colon or stop, the rest folds open on a click
-function split(text) {
-  const flat = text.replace(/\n/g, ' ');
-  const cut = flat.search(/[:;.](\s|$)/);
-  const at = cut > 20 && cut < 140 ? cut + 1 : Math.min(flat.length, 120);
-  return { head: flat.slice(0, at), rest: flat.slice(at).trim() };
+function card(e) {
+  const cls = you.includes(e.state) ? ' you' : e.state === 'running' ? ' running' : '';
+  const page = e.page ? `<a class="open" href="${review}${esc(e.page)}/index.html" ` +
+    `target="_blank">${esc(e.page)} ↗</a>` : '';
+  const meta = [e.id, e.after?.length ? 'after ' + e.after.join(', ') : '', e.job, e.lane,
+    e.postponed].filter(Boolean).map(esc).join(' · ');
+  return `<div class="card${cls}"><div class="top"><span class="title">${esc(e.title)}</span>` +
+    `<span class="chip ${e.state}">${e.state}</span></div><div class="at">${esc(e.at)}</div>` +
+    (e.notes?.length ? `<ul>${e.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') +
+    page + `<div class="meta">${meta}</div></div>`;
 }
 
-function entry(e, key, extra = '') {
-  const { head, rest } = split(e.text);
-  const cls = ['entry', opened.has(key) ? 'open' : '', extra].join(' ');
-  const num = e.n ? `<div class="num">${e.n}</div>` : '';
-  const tag = e.tag ? `<span class="tag ${e.tag}">${e.tag}</span>` : '';
-  return `<div class="${cls}" data-key="${esc(key)}">${num}<div class="body">` +
-    `<div class="head">${tag}${esc(head)}</div>` +
-    (e.links || []).map(l => `<a class="open" href="${esc(l.href)}" target="_blank">` +
-      `${esc(l.name)} ↗</a>`).join('') +
-    (rest ? `<div class="more">more</div><div class="rest">${esc(rest)}</div>` : '') +
-    `</div></div>`;
-}
-
-function section(title, list, count = list.length) {
-  if (!list.length) return '';
-  return `<section><h2>${title}<span class="count">${count}</span></h2>${list.join('')}</section>`;
-}
-
-// open.txt's blocks: a header line, then its entries; "next" holds the numbered list
-function blocks(text) {
-  const out = [];
-  let cur = null;
-  for (const line of text.split('\n')) {
-    if (!line.trim()) { cur = null; continue; }
-    if (!cur) { cur = { title: line, lines: [] }; out.push(cur); continue; }
-    cur.lines.push(line);
-  }
-  return out;
-}
-
-// review pages named in an entry, as links: ~/Documents/rpg-review/<page> on the review
-// server, and plain local urls
-const review = 'http://127.0.0.1:47319/';
-function links(text) {
-  const pages = [...text.matchAll(/~\/Documents\/rpg-review\/([\w.-]+)/g)]
-    .map(m => ({ href: `${review}${m[1]}/index.html`, name: m[1] }));
-  const urls = [...text.matchAll(/https?:\/\/127\.0\.0\.1:\d+\/\S*/g)]
-    .map(m => ({ href: m[0].replace(/[),.]+$/, ''), name: m[0] }));
-  return [...pages, ...urls];
+function tree(entries) {
+  const lv = levels(entries);
+  const cols = new Map();
+  entries.forEach((e, i) => {
+    const key = e.postponed ? 'postponed' : String.fromCharCode(65 + lv[i]);
+    if (!cols.has(key)) cols.set(key, []);
+    cols.get(key).push(e);
+  });
+  const order = [...cols.keys()].sort((a, b) =>
+    a === 'postponed' ? 1 : b === 'postponed' ? -1 : a.localeCompare(b));
+  const by = (a, b) => rank[a.state] - rank[b.state] || a.at.localeCompare(b.at) ||
+    a.id.localeCompare(b.id);
+  return `<div class="tree">` + order.map(k => `<div class="level"><h2>${k}` +
+    `<span class="count">${cols.get(k).length}</span></h2>` +
+    cols.get(k).sort(by).map(card).join('') + `</div>`).join('') + `</div>`;
 }
 
 const get = p => fetch('/' + p, { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
@@ -440,64 +420,23 @@ function poll_panes() {
   for (const j of job_list) if (j.state === 'running' && panes.has(j.name)) read_more(j.name);
 }
 
-function render([open, ask, log, crew]) {
+function render([open, done, crew]) {
   crew = crew.filter(j => j.state === 'running');
-  const all = blocks(open);
-  const flight = all.find(b => b.title.startsWith('in flight')) || { lines: [] };
-  const top = entries(flight.lines, false);
-  const nextAt = flight.lines.findIndex(l => l.startsWith('- next'));
-  const nextLines = [];
-  for (let i = nextAt + 1; nextAt >= 0 && i < flight.lines.length; i++) {
-    if (flight.lines[i].startsWith('- ')) break;
-    nextLines.push(flight.lines[i]);
-  }
-  const next = entries(nextLines, true);
-  const noticed = top.filter(e => e.text.startsWith('noticed'));
-  const work = top.filter(e => !e.text.startsWith('noticed') && !e.text.startsWith('next'));
-
-  const asks = entries(ask.split('\n'), false).map(e => {
-    const m = e.text.match(/^(taste|q)\s+(.*)/s);
-    const tagged = m ? { ...e, tag: m[1], text: m[2] } : e;
-    return { ...tagged, links: links(e.text) };
-  });
-  const logs = log.trim().split('\n').slice(-8).reverse().map(l => {
-    const sp = l.indexOf(' ');
-    return `<div class="log"><span class="id">${esc(l.slice(0, sp))}</span>` +
-      `<span class="t">${esc(l.slice(sp + 1))}</span></div>`;
-  });
-  const rest = all.filter(b => !b.title.startsWith('in flight') && !b.title.startsWith('open:'));
-
-  // now: the top of the next list (the agent works it top down)
-  const now = next[0] ? split(next[0].text).head : '';
+  const entries = JSON.parse(open || '{"entries": []}').entries;
+  const waits = entries.filter(e => you.includes(e.state)).length;
+  const dones = done.trim().split('\n').filter(Boolean).map(l => JSON.parse(l));
+  const recent = dones.slice(-done_shown).reverse().map(d =>
+    `<div class="log"><span class="id">${esc(d.at)}</span>` +
+    `<span class="t">${esc(d.title)} · ${esc(d.how)}</span></div>`);
   document.getElementById('main').innerHTML =
-    `<div class="now"><div class="label">now · ${1 + crew.length} in work</div>` +
-    `<div class="text">${esc(now)}</div>` +
+    `<div class="now"><div class="label">${waits} wait on you · ${crew.length} running</div>` +
     crew.map(j => `<div class="job${j.min >= stale_min ? ' stale' : ''}">` +
       `<span class="who">${esc(j.name)} · ${esc(j.model)}</span>` +
       `<span class="what">${esc(j.task.slice(0, 160))}</span>` +
       `<span class="age">${j.min === null ? '' : j.min + ' min'}</span></div>`).join('') +
-    `</div>` +
-    `<div class="col">` +
-    section('next, top first', next.map((e, i) => entry(e, 'n' + e.n, i ? '' : 'top'))) +
-    section('in flight', work.map((e, i) => entry(e, 'w' + split(e.text).head))) +
-    rest.map(b => `<section><details><summary>${esc(b.title.replace(/[:(].*/, ''))}` +
-      `</summary>${entries(b.lines, false).map(e => entry(e, 'r' + split(e.text).head))
-        .join('')}</details></section>`).join('') +
-    `</div><div class="col">` +
-    section('waits on you', asks.map(e => entry(e, 'a' + split(e.text).head))) +
-    section('recent', logs, log.trim().split('\n').length) +
-    section('noticed', noticed.map(e => entry(e, 'x' + split(e.text).head))) +
-    `</div>`;
+    `</div>` + tree(entries) +
+    `<section><h2>done, newest first (${dones.length} kept)</h2>${recent.join('')}</section>`;
 }
-
-document.addEventListener('click', ev => {
-  if (ev.target.closest('a')) return;
-  const el = ev.target.closest('.entry');
-  if (!el) return;
-  const key = el.dataset.key;
-  opened.has(key) ? opened.delete(key) : opened.add(key);
-  el.classList.toggle('open');
-});
 
 async function tick() {
   const dot = document.getElementById('dot');
@@ -512,9 +451,9 @@ async function tick() {
     if (joined === last) return;
     const first = last === '';
     last = joined;
-    render([...texts.slice(0, 3), crew]);
+    render([...texts.slice(0, 2), crew]);
     document.getElementById('sub').textContent =
-      'agent/open.txt · ask.txt · log.txt · changed ' + new Date().toLocaleTimeString();
+      'agent/open.json · done.jsonl · changed ' + new Date().toLocaleTimeString();
     if (!first) document.querySelector('.now').classList.add('flash');
   } catch {
     dot.classList.add('off');

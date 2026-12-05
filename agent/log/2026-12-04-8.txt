@@ -1,6 +1,0 @@
-done: the roar deeper (a square 96 to 52 hz, beating, rattling), the growl tonal; the low
-  clocked noise crackle kept to thunder and the change; tremolo carries duty sweeps across
-  its pieces (bug, test); the roar exempt from the click meter (under its 100 hz scope);
-  kb/sfx-design.txt texture variance; page 2026-12-04-wolf-sound3 (47325); gate green.
-why: the user hears one texture everywhere: a grep before each new sound keeps textures
-  spread.

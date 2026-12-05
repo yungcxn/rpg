@@ -358,3 +358,9 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   fully weird. i want you to come up with another wave of tries. suggest ones like A and ones
   like F and ones likes E but different ofc and then 3 you think about. no huge heads or fat
   ones. and no unreal looking walking. arms should move not fully abnormally like the swagger."
+2026-12-05 leopard round 6: "where tf is my vampire face? why is it away in the preview of
+  leo" (the page used the raw vampire.py render, no eyes); "the leos are way nicer. keep them
+  adjust them only a little. 1: make them lesser tall. then, dont make so many movement frame
+  in one type of movement its not fitting to the style really. then: moving changes way too
+  much pixels it looks to much like a 3d render ... the rest is nice. only for wagger sneak
+  showman and boxer i like those 4."

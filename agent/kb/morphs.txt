@@ -1,6 +1,6 @@
 morphs: m2 draft for the vampire and cyborg (Plan agent 2026-12-03, read only, claims spot
 checked against input.zig:43, palette glowing, Player.zig:289, kb/directions.txt:58).
-Numbers are proposals, untuned. Decisions: ask.txt q m2; the picks below are the agent's.
+Numbers are proposals, untuned. Decisions: a waits entry m2; the picks below are the agent's.
 
 lore: all forms are strains of the pod signal (kb/directions.txt C: the pods change what
 they touch; the wolf is the pod's signal in you): no curse, nothing unholy, no worship.

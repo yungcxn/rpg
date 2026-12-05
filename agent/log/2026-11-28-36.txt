@@ -1,6 +1,0 @@
-done:
-- open items moved to agent/open.md (edited in place, done items deleted); this file only
-  appends short history, read never as routine; 796 lines of history archived to
-  worklog-archive/2026-11.md; the code-dev skill, CLAUDE.md and README follow
-why:
-- user: carrying done items forward in every entry wasted credits; a generic fix in the skill

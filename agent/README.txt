@@ -9,6 +9,11 @@ project:
   only (agent/blender/, 2026-11-30); lean 4 core for proofs (proofs/, 2026-12-02).
 - agent docs are plain .txt: no headings, bold, tables or backticks, 100 cols (linecap
   checks). Only what costs time to find again; no history (that is the log).
+- the code is the first source of truth (the user 2026-12-05, permanent): what the code can
+  say (structure, names, numbers, mechanics) it says, made clear by its names and layout;
+  agent/ docs hold only what code cannot (decisions and verdicts, hard rules, measurements,
+  procedures, plans), concise. A doc line restating code is cut, or the code is fixed so
+  it explains itself.
 
 layout (the code says the rest; module headers say what each file does):
 - src/engine/: reusable systems, module engine (renderer vk + spirv shaders, audio).
@@ -21,7 +26,7 @@ layout (the code says the rest; module headers say what each file does):
   (src/game/tree/spots.zig reads it at comptime; the tree model: agent/blender/tree_menu.py).
   The atlas is 960 wide: the tree (sky baked in) 720 high, under it the node buds per branch,
   rings, hold arcs and the info boards (src/game/art/tree_parts.zig says where; a test checks).
-  tools/sfx.zig renders src/game/sounds.zig at build (comptime cost 36 s a compile).
+  tools/sfx.zig renders src/game/sounds.zig in a build step (only on a sound change).
 - tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
   golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),
   vectors.zig (lean model cases replayed), grades.zig (px grade per strip, never under
@@ -39,6 +44,13 @@ zig rules: comptime first; MultiArrayList for hot data; file structs: a file is 
 performance; a huge x.zig splits into x.zig plus an x/ folder beside it with its inner
 files (the code-dev skill, the user 2026-12-04); analysis is lazy: a test must reference
 code for it to compile (refAllDecls in tools).
+sources stay what a human edits (png sheets, txt grids, zig recipes; the user 2026-12-05):
+never replace them with a lower form for build speed, never commit or hand sync a derived
+form. A derived form exists only as a zig build run step output in .zig-cache (as
+colors.bin, menu.bin, sfx.pcm: addFileArg inputs, addDepFileOutputArg for files a tool
+finds itself), rebuilt by the cache on change. A slow comptime moves to a host tool that
+runs the same zig source natively (sounds module shared by tools/sfx.zig), never to a new
+format. Measure first: zig build --time-report (webui on loopback).
 
 verify (the user 2026-12-05, permanent): every logic change, mine and every sub session's,
 is verified per playbooks/verify.txt before it counts as done: lean wherever zig tests do
@@ -56,17 +68,17 @@ gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/to
   --headless and say so. A window run (--float) only for the user's eyes; same_frame (a
   window once, then offscreen) proves both draw the same pixels.
 - prints one line per step and the tail of a failure; green writes the stamp the Stop
-  hook checks. Over budget (budgets.txt): a debt line by itself.
+  hook checks. Over budget (budgets.json): a debt entry by itself.
 - ctl --launch takes the gpu slot itself for a window (--float), a cpu slot for --headless
   and --offscreen.
 - never run tests/live/stress.txt or big stress loads unless the user asks (a heavy run
   crashed the user's system, 2026-11-28).
 
-hooks (.claude/settings.json, agent/tools/hook.zig): SessionStart prints open, ask, debt
-and the last log lines and brings up the board; PostToolUse notes slow Bash calls as debt;
+hooks (.claude/settings.json, agent/tools/hook.zig): SessionStart prints work tree --short,
+debt and the last done lines and brings up the board; PostToolUse notes slow Bash calls as debt;
 Stop sends the agent back once per tree state when code changed and the gate has not
 passed on it.
-  Stop also sends the agent back while a review page on disk has no ask.txt line (a
+  Stop also sends the agent back while a review page on disk has no open.json entry (a
   running job's own page excepted: the user 2026-12-05, pages were forgotten).
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
@@ -78,12 +90,14 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - review: <dir> [port]: serves a dir on 127.0.0.1 (a path ending in / lists its subdirs);
   the hook runs it for ../rpg-review on 47319 (every review page) and agent/ on 47320
   (the board); pages from agent/review/ (playbooks/review.txt).
-- board: agent/board/index.html (127.0.0.1:47320/board/index.html), every running crew job's
-  chat live (a pane each from its run.jsonl, Range polled, review.zig answers 206), a live view of
-  open.txt (now = the next list's top item, plus every running crew job), ask.txt (review
-  pages named in a line become links) and log.txt; it only reads them (the files are the
-  single source). The SessionStart hook opens it once when it was down.
-- log: add <title> < body (log.txt line + log/<id>.txt), migrate <old.md>.
+- board: agent/board/index.html (127.0.0.1:47320/board/index.html): every running crew
+  job's chat live (a pane each from its run.jsonl, Range polled, review.zig answers 206),
+  open.json as the leveled tree (columns A, B, ... then postponed, a card per entry, review
+  pages as links) and done.jsonl's newest lines; it only reads them. The SessionStart hook
+  opens it once when it was down.
+- work: lint | fmt | tree [--short] | done <id> <how> | now: the worklog (status below);
+  levels are computed from after lists, the board computes them too (work_levels.json is
+  the shared test vector).
 - crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b]: a headless claude for one
   job (a sub session), task.txt in, result.txt + meta.txt out, run.jsonl (stream-json, board
   only; playbooks/next.txt crew:
@@ -120,10 +134,22 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - blender: agent/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 
 status (agent/):
-- open.txt: the agent's backlog, top first. ask.txt: q and taste tests for the user.
-- debt.txt: slow runtimes and shortcuts. taste.txt: the user's verdicts.
-- log.txt: one line per entry, details in log/<id>.txt; read only for history.
-- budgets.txt: seconds per command before it is debt.
+- open.json, the worklog (the user 2026-12-05/06): only entries, each with id, title (70
+  chars), state, at (YYYY-MM-DD HH:MM, set when made or its state changed), after (ids it
+  waits on), at most 3 notes (90 chars); page (state review), job (running), lane,
+  postponed (a reason). States: idea, ready, running, review (a page waits on the user's
+  look), play (a taste test to play), waits (a question in notes). Level A = after empty:
+  startable now, in parallel; done entries leave with work done, so B becomes A by itself.
+  Sorted by level, then review, play, waits, running, ready, idea, then time. Noticed items
+  and milestones are entries; no other sections. Edit it by hand, then work fmt; the gate
+  runs work lint.
+- done.jsonl: one finished entry a line (at, id, title, how: merged lane x, answered,
+  built in main, dropped), the newest 100; details live in commit messages, whys in the kb.
+- debt.json: slow runtimes (written by debt.zig) and shortcuts. budgets.json: seconds per
+  command prefix before it is debt (first match wins; tight on purpose: slow is debt, also
+  in tooling; a run beside a build shares the cpu: confirm a new slow entry alone).
+- taste.txt: the user's verdicts in their words (text: quotes).
+- json files are pretty printed, one field a line, so diffs and lane merges stay small.
 
 playbooks: next (the self-planning loop, crew), art (every visual, the judge, guards),
 3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (explorer, lean,

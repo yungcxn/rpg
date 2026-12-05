@@ -32,7 +32,7 @@ system (the user's picks):
 - binder rules (the user 2026-12-05, took the agent's picks): Lights Out a green field frame,
   face down after it fires; swaps within 40 px of a well, rest points count once built; the
   hud minis show only once a card is worn. Name faces and plate colors wait on the ui look
-  (open.txt item 2).
+  (open.json item 2).
 - hearts are numbers inside (quarter hearts and less), shown rounded down (the user).
 
 the deck (picked 2026-12-05):

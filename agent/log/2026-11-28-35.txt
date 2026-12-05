@@ -1,8 +1,0 @@
-done:
-- decision (user): local aseprite headless pipeline (no cloud): learn ramps, outlines and
-  texture patches from the user's tiles, shape specs -> silhouettes + normals -> faces
-  shaded from the material ramp by normal (upper left light), the user's texture patches,
-  selective outline, stricter lint, contact sheets next to the user's art
-open:
-- [ ] build the aseprite headless pipeline (playbooks/art-pipeline.md option 2), then the
-  bigger houses and the batch 1 and 2 redo with it

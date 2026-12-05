@@ -1,8 +1,0 @@
-done:
-- tests/explore.zig: robots (793 states, all 9 states reached): hp and down agree, timers
-  bounded, a wind up starts full, a lunge only out of a finished wind up, a lunge is
-  followed by an opening, every robot calms with the player past give up. Inputs:
-  distance bands (near, mid, spotted, past give up, past reset) and the game's events
-  with its guards (hit on the living, damage 0-4; parried / landed only when lunging)
-- checked the check: a lunge planted half way through its wind up fails it
-- .zig-cache cleared (22 GB); cold gate 73 s for the build step

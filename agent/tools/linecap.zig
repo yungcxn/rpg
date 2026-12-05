@@ -6,7 +6,7 @@ const skip_dirs = [_][]const u8{ ".git", ".zig-cache", "zig-out" };
 const exts = [_][]const u8{ ".zig", ".zon", ".h", ".txt" };
 // agent docs are plain text: none of these (markdown costs tokens and invites formatting)
 const markdown = [_][]const u8{ "`", "**", "```" };
-const doc_dirs = [_][]const u8{ "kb/", "playbooks/", "log/" };
+const doc_dirs = [_][]const u8{ "kb/", "playbooks/" };
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;

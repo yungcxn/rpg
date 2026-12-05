@@ -50,4 +50,4 @@ how and cost:
 - golden: debug_view in tests/live/golden.txt (a robot chasing mid swing, all layers).
 
 left: no cones (no kind has one; Senses gets a cone field first); crab's strike_box is read
-once it lands (debug.zig strike_box, debt.txt); the drop pickup radius is not drawn.
+once it lands (debug.zig strike_box, debt.json); the drop pickup radius is not drawn.

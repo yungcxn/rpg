@@ -9,5 +9,5 @@ ideas: design ideas and inspiration from other games
    ticks, chip sound, direction C, the hard rules (kb/design.txt), performance.
 4. propose a better fit, not a copy: the idea, its cost, what it replaces, the risk.
    Bold beats safe when the user's bar is a release title; name the safe fallback.
-5. the user decides: an ask.txt q with options and a recommendation; the decision goes
-   to kb/design.txt, the work to open.txt.
+5. the user decides: a waits entry and a chat q with options and a recommendation; the
+   decision goes to kb/design.txt, the work to open.json.

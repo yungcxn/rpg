@@ -115,3 +115,10 @@ loads stay at low clocks, a showing load is a stress run that needs the user's O
 offscreen vs window, 2026-12-05: same_frame state (noon, tile 47 15), probe gpu_ms 0.148 in a
 1276x698 window and 0.148 offscreen at 1280x720 (rtx 3070 ti); the frames are pixel
 identical at equal size. Offscreen paces by timer at 60 frames a second, no vsync wait.
+
+compile loop, 2026-12-05 (zig 0.17.1, worktree at 725c5ce, one heavy slot, debug):
+zig build install cold 101 s; a one line game edit 93 s (compile exe rpg 1 m, listen 13 s,
+the rest cached). zig build install -fincremental --watch: first build 2 m (rpg), then a
+runtime constant edit 16 ms and a map.zig road edit 11 s (the comptime map reruns), the
+./rpg binary changed both times; a whitespace edit 3 ms. So comptime map is ~11 s of an
+edit that touches it; most of the 60 s full rpg compile is codegen of the whole program.

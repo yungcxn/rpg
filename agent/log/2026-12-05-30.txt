@@ -1,7 +1,0 @@
-done: 20 orphaned rpg-test windows (some 1.5 h old) closed: ctl left the game running when a
-run failed to connect; ctl now kills its game on any error after the start (errdefer, kill
-idempotent). The gate gpu stage: 7 live tests headless on lavapipe in parallel, only look,
-day_fx and motion in a window (their bounds hold at 1280x720); gpu stage about 1 min, was 3 to
-4. The debt tool wraps its log body (it broke linecap). windows.zig local renamed (my wrap
-shadowed talk_size).
-why: the user saw many rpg windows; the gate ran very long.

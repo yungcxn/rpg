@@ -1,9 +1,9 @@
 combat-plan: the combat overhaul concept (crew job combat-concept, sonnet, 2026-12-04; memory
-research, no web; numbers proposals; q's in ask.txt)
+research, no web; numbers proposals; q.s as waits entries)
 
 Combat overhaul concept round: research, options, data, q list and lane plan. I wrote no file.
 Everything about other games comes from my memory, and I checked no sources. Everything about
-this repo comes from design.txt, hands-tree.txt, features.txt, open.txt, combat.zig and
+this repo comes from design.txt, hands-tree.txt, features.txt, open.json, combat.zig and
 Player.zig at the working tree. I did not run the game.
 
 RESEARCH (memory, unverified; the why is what I trust, not the numbers)
@@ -244,7 +244,7 @@ L3 hit feel and events (parallel with L1 and L2 after L0): the Event table fires
 L4 spear and L5 twin daggers (parallel with each other after L1; art lanes in blender, one
    module per class): each: moves, motions, blades, smears, sounds, art, a page for the
    user's look. Both add Weapon rows and strips, so sheet.txt cells conflict: assign bands
-   first with px free (open.txt noticed: reserved rects).
+   first with px free (open.json noticed: reserved rects).
 L6 arts (after L4 and L5): the hold on the spell key, the art per class (three old classes
    first, then spear and daggers), mana cost, its smear and sound.
 L7 tree combat nodes (needs the tree lane from hands-tree.txt, which is not built yet): the

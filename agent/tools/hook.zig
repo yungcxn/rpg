@@ -1,9 +1,8 @@
 // hook: claude code hooks for this project (.claude/settings.json), run from the root.
-//   start: the status as short context (open.txt's in flight block, ask and debt one
-//          line an entry, crew jobs running or lost, the last log lines; the files hold
-//          the rest); brings up the worklog board (agent/board,
-//          review.zig serving agent/ on board_port) and the review pages (../rpg-review on
-//          47319), and opens the board once when it was down
+//   start: the status as short context (work tree --short, debt one line an entry, crew
+//          jobs running or lost, the last done lines; the files hold the rest); brings up
+//          the worklog board (agent/board, review.zig serving agent/ on board_port) and the
+//          review pages (../rpg-review on 47319), and opens the board once when it was down
 //   post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms;
 //          not while another build, blender or the game runs (an agent's: shared cpu)
 //   stop:  once per tree state, sends the agent back when code changed and the gate did not
@@ -14,18 +13,16 @@ const Io = std.Io;
 const crew = @import("crew.zig");
 const debt = @import("debt.zig");
 const gate = @import("gate.zig");
-const log = @import("log.zig");
+const work = @import("work.zig");
 
 const nagged_path = ".zig-cache/agent-gate-nagged";
-const log_tail = 5;
+const done_tail = 5;
 const board_port = 47320;
 const review_dir = "../rpg-review";
 const board_url = "http://127.0.0.1:47320/board/index.html";
 // the board's server compiles on a cold cache: wait this long for it before giving up
 const board_wait_ms = 20_000;
 const board_poll_ms = 100;
-const open_path = "agent/open.txt";
-const heads_of = [_][]const u8{ "agent/ask.txt", "agent/debt.txt" };
 
 const Input = struct {
     tool_name: []const u8 = "",
@@ -82,8 +79,8 @@ pub fn main(init: std.process.Init) !void {
         if (input.stop_hook_active) return;
         if (try unlisted_page(io, arena, root)) |page| {
             std.debug.print(
-                "review page {s}/{s} has no ask.txt line, so the board does not link it: " ++
-                    "add its line (playbooks/review.txt) or trash it, then say so.\n",
+                "review page {s}/{s} has no open.json entry, so the board does not link " ++
+                    "it: add a review entry with its page, or trash it, then say so.\n",
                 .{ review_dir, page },
             );
             std.process.exit(2);
@@ -187,60 +184,76 @@ fn board(io: Io) !void {
 }
 
 fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
-    if (root.readFileAlloc(io, open_path, gpa, .unlimited)) |text| {
-        try out.print("== {s} (in flight; the rest in the file)\n", .{
-            open_path,
+    if (work.load(work.Open, io, gpa, root, work.open_path)) |open| {
+        try out.print("== {s} (work tree --short; the board shows the whole tree)\n", .{
+            work.open_path,
         });
-        try in_flight(text, out);
+        work.tree(gpa, open, true, out) catch |e| try out.print("{s}\n", .{@errorName(e)});
+    } else |e| try out.print("{s}: {s}\n", .{ work.open_path, @errorName(e) });
+    if (work.load(work.Debt, io, gpa, root, work.debt_path)) |d| {
+        try out.print("== {s}\n", .{work.debt_path});
+        for (d.entries) |e| if (e.cmd) |cmd| {
+            try out.print("- slow {s}: {d:.0}s ({s})\n", .{ cmd, e.secs orelse 0, e.at[0..10] });
+        } else try out.print("- {s}\n", .{clip(e.what orelse e.note, 96)});
     } else |_| {}
-    for (heads_of) |f| {
-        const text = root.readFileAlloc(io, f, gpa, .unlimited) catch continue;
-        try out.print("== {s} (one line an entry, the rest in the file)\n", .{f});
-        var lines = std.mem.splitScalar(u8, text, '\n');
-        while (lines.next()) |line| if (std.mem.startsWith(u8, line, "- ")) {
-            try out.print("{s}\n", .{line});
-        };
-    }
     try crew.check(io, gpa, crew.crew_dir, out);
     try stale_pages(io, gpa, root, out);
-    const index = root.readFileAlloc(io, log.index_path, gpa, .unlimited) catch return;
-    const t = std.mem.trimEnd(u8, index, "\n");
-    var seen: usize = 0;
-    var i = t.len;
-    while (i > 0 and seen < log_tail) : (i -= 1) {
-        if (t[i - 1] == '\n') seen += 1;
+    const done = root.readFileAlloc(io, work.done_path, gpa, .unlimited) catch return;
+    try out.print("== {s} (last {d})\n", .{ work.done_path, done_tail });
+    var lines = std.mem.tokenizeScalar(u8, tail(done, done_tail), '\n');
+    while (lines.next()) |l| {
+        const d = std.json.parseFromSliceLeaky(work.Done, gpa, l, .{}) catch continue;
+        try out.print("{s} {s} ({s})\n", .{ d.at, d.title, d.how });
     }
-    const from = if (seen == log_tail) i + 1 else 0;
-    try out.print("== {s} (last {d}, details in agent/log/<id>.txt)\n{s}\n", .{
-        log.index_path, log_tail, t[from..],
-    });
 }
 
-// review pages no ask.txt line names: answered or stale, they go (playbooks/review.txt)
+// at most n bytes, cut at a char boundary
+fn clip(text: []const u8, n: usize) []const u8 {
+    if (text.len <= n) return text;
+    var end = n;
+    while (end > 0 and (text[end] & 0xc0) == 0x80) end -= 1;
+    return text[0..end];
+}
+
+// the last n lines of a text that ends in a newline
+fn tail(text: []const u8, n: usize) []const u8 {
+    var seen: usize = 0;
+    var i = std.mem.trimEnd(u8, text, "\n").len;
+    while (i > 0) : (i -= 1) if (text[i - 1] == '\n') {
+        seen += 1;
+        if (seen == n) break;
+    };
+    return text[i..];
+}
+
+test "tail keeps the last lines" {
+    try std.testing.expectEqualStrings("c\nd\n", tail("a\nb\nc\nd\n", 2));
+    try std.testing.expectEqualStrings("a\nb\n", tail("a\nb\n", 5));
+}
+
+// review pages no open.json entry names: answered or stale, they go (playbooks/review.txt)
 fn stale_pages(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
-    const ask = root.readFileAlloc(io, "agent/ask.txt", gpa, .unlimited) catch return;
+    const open = work.load(work.Open, io, gpa, root, work.open_path) catch return;
     var dir = root.openDir(io, review_dir, .{ .iterate = true }) catch return;
     defer dir.close(io);
     var it = dir.iterate();
     while (try it.next(io)) |e| {
         if (e.kind != .directory or e.name[0] == '.') continue;
-        if (names_page(ask, e.name)) continue;
-        try out.print("stale review page (no ask line): {s}/{s}\n", .{ review_dir, e.name });
+        if (names_page(open, e.name)) continue;
+        try out.print("stale review page (no entry): {s}/{s}\n", .{ review_dir, e.name });
     }
 }
-
-const board_page_prefix = "~/Documents/rpg-review/";
 
 // a page on disk the board does not link (the user 2026-12-05: pages were forgotten), unless
 // a running crew job still builds it (its brief names the page)
 fn unlisted_page(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !?[]const u8 {
-    const ask = root.readFileAlloc(io, "agent/ask.txt", gpa, .unlimited) catch return null;
+    const open = work.load(work.Open, io, gpa, root, work.open_path) catch return null;
     var dir = root.openDir(io, review_dir, .{ .iterate = true }) catch return null;
     defer dir.close(io);
     var it = dir.iterate();
     while (try it.next(io)) |e| {
         if (e.kind != .directory or e.name[0] == '.') continue;
-        if (names_page(ask, e.name)) continue;
+        if (names_page(open, e.name)) continue;
         if (try being_built(io, gpa, root, e.name)) continue;
         return try gpa.dupe(u8, e.name);
     }
@@ -263,52 +276,18 @@ fn being_built(io: Io, gpa: std.mem.Allocator, root: Io.Dir, page: []const u8) !
     return false;
 }
 
-fn names_page(ask: []const u8, page: []const u8) bool {
-    var rest = ask;
-    while (std.mem.indexOf(u8, rest, board_page_prefix)) |at| {
-        rest = rest[at + board_page_prefix.len ..];
-        const end = std.mem.indexOfNone(u8, rest, page_name_chars) orelse rest.len;
-        if (std.mem.eql(u8, rest[0..end], page)) return true;
-    }
+fn names_page(open: work.Open, page: []const u8) bool {
+    for (open.entries) |e| if (e.page) |p| if (std.mem.eql(u8, p, page)) return true;
     return false;
 }
 
-const page_name_chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-";
-
-test "a page counts as asked only by the full path the board links" {
-    const ask = "- a\n  ~/Documents/rpg-review/2026-12-05-cards-2\n- b 2026-12-05-tree-open\n";
-    try std.testing.expect(names_page(ask, "2026-12-05-cards-2"));
-    try std.testing.expect(!names_page(ask, "2026-12-05-cards"));
-    try std.testing.expect(!names_page(ask, "2026-12-05-tree-open"));
-}
-
-// open.txt's in flight block (to its blank line)
-fn in_flight(open: []const u8, out: *Io.Writer) !void {
-    var lines = std.mem.splitScalar(u8, open, '\n');
-    var on = false;
-    while (lines.next()) |line| {
-        if (std.mem.startsWith(u8, line, "in flight")) on = true;
-        if (!on) continue;
-        if (line.len == 0) return;
-        try out.print("{s}\n", .{line});
-    }
-}
-
-test "the start shows only the in flight block" {
-    const open =
-        \\open: header
-        \\
-        \\in flight (rules)
-        \\- next a
-        \\  more of a
-        \\
-        \\noticed
-        \\- b
-    ;
-    var buf: [256]u8 = undefined;
-    var w: Io.Writer = .fixed(&buf);
-    try in_flight(open, &w);
-    try std.testing.expectEqualStrings("in flight (rules)\n- next a\n  more of a\n", w.buffered());
+test "a page counts as asked only when an entry names it whole" {
+    const entries = [_]work.Entry{
+        .{ .id = "a", .title = "t", .state = .review, .at = "x", .page = "2026-12-05-cards-2" },
+    };
+    const open: work.Open = .{ .entries = &entries };
+    try std.testing.expect(names_page(open, "2026-12-05-cards-2"));
+    try std.testing.expect(!names_page(open, "2026-12-05-cards"));
 }
 
 test "hook input parses the fields it needs, ignores the rest" {
