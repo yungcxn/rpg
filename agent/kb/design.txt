@@ -693,3 +693,11 @@ the human (the user 2026-12-04, crew human-kit concept):
   "the font of above") restyled to fit better, the line gaps a bit tighter. Cards: the
   images fit; Homesick breaks (Home- sick); Running on Fumes renamed Don't Stop; the
   constant kind's blue edge is dull: other colors offered. Gold names always gild (a fix).
+- ui round 2 picks (the user 2026-12-05, page ui-look-2): the hud b (stacked, bare on the
+  world, ink ground shadows) laid out as two rows: the hearts and the bars beside them in one
+  row, the weapon, the held item (with its count) and the worn card minis in the next (the
+  agent's reading of "sword and card"); the hearts the step smaller (11x10, same design: the
+  user's earlier "scale down a bit"); the bars 1 px thinner, no plate. The face take 2: font
+  b at cap 7, x-height 5, T V Y narrowed 5 to 3, word space 2, line 10. The talk window 316
+  wide, 2 px from the left, right and bottom edges, ink and tin plates (round 1's b) for
+  every window. The constant cards' edge navy (navy, wine, ink); the minis' rim follows.

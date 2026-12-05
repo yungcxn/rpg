@@ -535,3 +535,36 @@ test "two cards worn one after the other through the game" {
     for (0..Game.Cards.Menu.anim_ticks + 10) |_| g.step(.empty);
     try t.expectEqual(@as(?Game.Cards.Card, .homesick), g.cards.worn[1]);
 }
+
+test "card context: night is the lighting's night, tall plants are the tile under the feet" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+
+    g.day_tick = @intFromFloat(20.6 * lighting.ticks_per_hour);
+    try t.expect(g.card_context().night);
+    g.day_tick = @intFromFloat(5.5 * lighting.ticks_per_hour);
+    try t.expect(!g.card_context().night);
+    g.day_tick = 12 * lighting.ticks_per_hour;
+    try t.expect(!g.card_context().night);
+
+    var spot: ?usize = null;
+    for (g.world.tall, 0..) |plant, i| {
+        if (plant != .none) {
+            spot = i;
+            break;
+        }
+    }
+    const index = spot orelse return error.NoTallPlantInWorld;
+    const centre = [2]f32{
+        (@as(f32, @floatFromInt(index % world_mod.w)) + 0.5) * art.tile_px,
+        (@as(f32, @floatFromInt(index / world_mod.w)) + 0.5) * art.tile_px,
+    };
+    const offset = g.player.feet_middle();
+    g.player.place(.{
+        centre[0] - (offset[0] - g.player.pos[0]),
+        centre[1] - (offset[1] - g.player.pos[1]),
+    });
+    try t.expect(g.card_context().tall_plants);
+    g.teleport(0, 0);
+    try t.expect(!g.card_context().tall_plants);
+}

@@ -311,3 +311,6 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   nice. the cards are nice. break homesick, and running on fumes should be renamed (suggest
   names in q&a). the blue card edge is not really beautiful its color wise a bit lame, but the
   images conceptwise fit"
+2026-12-05 ui round 2: "UI: Bis nice. but lets keep hearts and bars in one row, then sword and
+  card in next row. for font: c 2 cap 7 narrower is nice. and then D c 2 px gaps 316 wide.
+  then for cards: D navy"

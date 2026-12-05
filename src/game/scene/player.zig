@@ -60,11 +60,7 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
     const me = here.me;
     const feet_key = here.feet_key;
     const shown = game.hurt_cool == 0 or game.hurt_cool / blink_ticks % 2 == 0;
-    const wade: flora.Wade = if (game.player.hop != null) .none else blk: {
-        const feet_box = game.player.feet();
-        const mid = [2]f32{ feet_box[0] + feet_box[2] / 2, feet_box[1] + feet_box[3] / 2 };
-        break :blk flora.wade_at(&game.world.tall, world_mod.w, mid);
-    };
+    const wade = game.wade();
 
     if (wade.kind != .none) {
         dyn.add_keyed(flora.parted(wade), feet_key + bias.wade_back);
