@@ -72,17 +72,6 @@
       ]
     },
     {
-      "id": "ref-sounds",
-      "title": "reference sounds: the first freesound search",
-      "state": "waits",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "refsound.zig built; ~/.config/rpg/freesound.token is missing (yours)",
-        "~25 files: animals, steps, machinery, ambience; no ogg decoder in std"
-      ]
-    },
-    {
       "id": "q-agent-lean",
       "title": "agent/ cut: three questions before the cut",
       "state": "waits",
@@ -92,6 +81,26 @@
         "research from memory sections: one why line each? (rec yes)",
         "one //! header line per src file despite no comments? (rec yes)",
         "unpicked ideas to playbooks/ideas.txt, decided plans stay in kb? (rec yes)"
+      ]
+    },
+    {
+      "id": "q-freesound-token",
+      "title": "your freesound api token in ~/.config/rpg/freesound.token",
+      "state": "waits",
+      "at": "2026-12-06 00:30",
+      "after": [],
+      "notes": [
+        "refsound.zig reads it, never prints it; needed for the first search"
+      ]
+    },
+    {
+      "id": "q-tree-twigs",
+      "title": "tree: blade node twigs as clumps along the twig?",
+      "state": "waits",
+      "at": "2026-12-06 00:30",
+      "after": [],
+      "notes": [
+        "they read as lollipops now; rec yes"
       ]
     },
     {
@@ -454,20 +463,6 @@
       ]
     },
     {
-      "id": "tree-crown",
-      "title": "tree crown fixes, then one combined reshoot",
-      "state": "waits",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "tree-bake-tool"
-      ],
-      "notes": [
-        "q: blade node twigs as clumps along the twig, not lollipops? (rec yes)",
-        "lower right clumps lack wood; trunk top notch x 460-525 y 295-320",
-        "twigs dark wedges, vampire spurs low contrast; a sealed critic at the end"
-      ]
-    },
-    {
       "id": "binder-code",
       "title": "the card binder in code",
       "state": "ready",
@@ -494,6 +489,19 @@
       ]
     },
     {
+      "id": "ref-sounds",
+      "title": "reference sounds: the first freesound search",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "q-freesound-token"
+      ],
+      "notes": [
+        "refsound.zig built; ~25 files: animals, steps, machinery, ambience",
+        "no ogg decoder in std for measuring"
+      ]
+    },
+    {
       "id": "scratch-cleanup",
       "title": "trash finished scratch, about 2.5 GB",
       "state": "ready",
@@ -506,6 +514,21 @@
         "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
         "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
         "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
+      ]
+    },
+    {
+      "id": "tree-crown",
+      "title": "tree crown fixes, then one combined reshoot",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "tree-bake-tool",
+        "q-tree-twigs"
+      ],
+      "notes": [
+        "lower right clumps lack wood; trunk top notch x 460-525 y 295-320",
+        "twigs dark wedges, vampire spurs low contrast",
+        "one combined reshoot, a sealed critic at the end"
       ]
     },
     {

@@ -140,6 +140,9 @@ status (agent/):
   postponed (a reason). States: idea, ready, running, review (a page waits on the user's
   look), play (a taste test to play), waits (a question in notes). Level A = after empty:
   startable now, in parallel; done entries leave with work done, so B becomes A by itself.
+  Every level holds only startable work (the user 2026-12-06): review, play and waits
+  entries keep after empty (lint), work never waits: it lists the question entry in after.
+  The board colors each state its own way.
   Sorted by level, then review, play, waits, running, ready, idea, then time. Noticed items
   and milestones are entries; no other sections. Edit it by hand, then work fmt; the gate
   runs work lint.

@@ -76,19 +76,23 @@ section h2 .count {
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
   padding: 10px 14px;
 }
-.card.you { border-color: var(--warm); }
-.card.running { border-color: var(--good); }
+/* one color per state, chip and card edge alike */
+.idea { --state: #8b92a1; }
+.ready { --state: #8fa8ff; }
+.running { --state: #7ad3a0; }
+.review { --state: #ffb86b; }
+.play { --state: #e88ad6; }
+.waits { --state: #f2d75c; }
+.card { border-left: 4px solid var(--state, var(--line)); }
 .card .top { display: flex; gap: 8px; align-items: baseline; }
 .card .title { flex: 1; min-width: 0; }
 .card .at { color: var(--dim); font: 11px ui-monospace, monospace; }
 .card ul { margin: 6px 0 0; padding-left: 16px; color: var(--mute); font-size: 12.5px; }
 .card .meta { color: var(--dim); font: 11px ui-monospace, monospace; margin-top: 6px; }
 .chip {
-  font-size: 11px; border-radius: 99px; padding: 0 8px; background: #232733; color: var(--mute);
+  font-size: 11px; border-radius: 99px; padding: 0 8px; color: var(--state);
+  background: color-mix(in srgb, var(--state) 16%, transparent);
 }
-.chip.review, .chip.play, .chip.waits { background: rgba(255, 184, 107, .15); color: var(--warm); }
-.chip.running { background: rgba(122, 211, 160, .15); color: var(--good); }
-.chip.ready { background: rgba(143, 168, 255, .15); color: var(--accent); }
 a.open {
   display: inline-block; margin-top: 6px; color: var(--accent); text-decoration: none;
   font-size: 12px; background: rgba(143, 168, 255, .14); border-radius: 6px; padding: 1px 8px;
@@ -174,12 +178,11 @@ function levels(entries) {
 }
 
 function card(e) {
-  const cls = you.includes(e.state) ? ' you' : e.state === 'running' ? ' running' : '';
   const page = e.page ? `<a class="open" href="${review}${esc(e.page)}/index.html" ` +
     `target="_blank">${esc(e.page)} ↗</a>` : '';
   const meta = [e.id, e.after?.length ? 'after ' + e.after.join(', ') : '', e.job, e.lane,
     e.postponed].filter(Boolean).map(esc).join(' · ');
-  return `<div class="card${cls}"><div class="top"><span class="title">${esc(e.title)}</span>` +
+  return `<div class="card ${e.state}"><div class="top"><span class="title">${esc(e.title)}</span>` +
     `<span class="chip ${e.state}">${e.state}</span></div><div class="at">${esc(e.at)}</div>` +
     (e.notes?.length ? `<ul>${e.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') +
     page + `<div class="meta">${meta}</div></div>`;
