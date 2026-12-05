@@ -661,3 +661,7 @@ test "robot abstraction: every concrete step of the grazer has its twin in the m
     const reached = try explore_robot(std.testing.allocator, .grazer, .exact);
     try std.testing.expectEqual(grazer_exact_states, reached);
 }
+
+test {
+    _ = @import("explore/cards.zig");
+}

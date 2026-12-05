@@ -1,4 +1,7 @@
 import Proofs.Wrap
+import Proofs.TreeBuy
+import Proofs.Pieces
+import Proofs.Health
 
 /-! test vectors for tests/vectors.zig: `vectors <dir>` writes one file per model,
 `vectors check <dir>` fails when a file differs (the model or the cases changed without
@@ -108,9 +111,107 @@ def boxFile (b : String × Nat × Nat) : String × String :=
   (b.1, header b.2.1 b.2.2 ++ "\n" ++
     "\n".intercalate (((List.range 200).map (randomCase b.2.1)).map (render b.2.1 b.2.2)) ++ "\n")
 
+/-! tree.txt: `# table` with every node as `parent,alt,cost` (-1 for none) in enum order, then
+one buy sequence per line: `enhancers n,n,... => <code><enhancers left>,... / owned`, the codes
+b bought, o owned, l locked, d too dear. pieces.txt: the state after n heart and stamina pieces.
+health.txt: `hit h d => left died` and `heal h a full => value`. -/
+
+def tableSpec : String :=
+  "-1,-1,1 0,-1,1 1,-1,2 0,-1,1 3,-1,2 0,-1,1 5,-1,2 0,-1,1 7,-1,2 0,-1,1 9,-1,2 0,-1,1 11,-1,2 0,-1,1 13,-1,2 -1,-1,1 15,-1,1 16,-1,2 15,-1,1 18,-1,2 16,18,3 -1,-1,1 21,-1,1 22,-1,2 21,-1,1 24,-1,2 22,24,3 -1,-1,1 27,-1,1 28,-1,2 27,-1,1 30,-1,2 28,30,3 -1,-1,1 33,-1,1 -1,-1,1 35,-1,2 36,-1,2 37,-1,3 -1,-1,1 39,-1,2 40,-1,2 41,-1,3 -1,-1,1 43,-1,3 -1,-1,1 -1,-1,2 -1,-1,2 -1,-1,2 -1,-1,1 49,-1,3 -1,-1,1 51,-1,3 -1,-1,1 53,-1,3"
+
+def optNat (s : String) : Option Nat := if s == "-1" then none else s.toNat?
+
+def parseEntry (tok : String) : TreeBuy.Entry :=
+  match tok.splitOn "," with
+  | [p, a, c] => { parent := optNat p, alt := optNat a, cost := c.toNat! }
+  | _ => { parent := none, alt := none, cost := 1 }
+
+def realTable : TreeBuy.Table := (tableSpec.splitOn " ").map parseEntry
+
+def codeChar : TreeBuy.Buy → String
+  | .bought => "b" | .owned => "o" | .locked => "l" | .tooDear => "d"
+
+def commas (xs : List Nat) : String := if xs.isEmpty then "-" else ",".intercalate (xs.map toString)
+
+def treeLine (enh : Nat) (ns : List Nat) : String := Id.run do
+  let mut s : TreeBuy.State := ⟨[], enh⟩
+  let mut steps : List String := []
+  for n in ns do
+    let (s', r) := TreeBuy.buy realTable s n
+    s := s'
+    steps := steps ++ [codeChar r ++ toString s.enhancers]
+  s!"{enh} {commas ns} => {",".intercalate steps} / {commas s.owned}"
+
+def nodeCount : Nat := realTable.length
+
+def randomBuys (seed : Nat) : Nat × List Nat := Id.run do
+  let mut s := lcg seed
+  let enh := if high s % 3 = 0 then high s / 3 % 111 else high s / 3 % 25
+  s := lcg s
+  let len := 1 + high s % 80
+  let mode := high s / 80 % 3
+  let mut ns := []
+  for i in [0:len] do
+    s := lcg s
+    let a := high s % nodeCount
+    s := lcg s
+    let b := high s % nodeCount
+    ns := ns ++ [match mode with
+      | 0 => a
+      | 1 => min a b
+      | _ => (i * 3 + a % 4) % nodeCount]
+  return (enh, ns)
+
+def treeCases : List (Nat × List Nat) :=
+  let all := List.range nodeCount
+  [(96, all), (93, all), (92, all), (96, all.reverse), (20, [21, 24, 26]), (20, [21, 22, 26]),
+   (20, [21, 26, 21, 26]), (6, [15, 16, 17, 18, 19, 20]), (0, [0]), (1, [0, 0, 1]),
+   (96, all ++ all)] ++
+  all.map (fun n => (100, [n])) ++ all.map (fun n => (0, [n])) ++
+  (List.range 300).map randomBuys
+
+def piecesLine (n : Nat) : String :=
+  let h := Pieces.addN 4 2 16 ⟨6, 0⟩ n
+  let v := Pieces.addN 4 25 200 ⟨100, 0⟩ n
+  s!"{n} => {h.value} {h.pieces} {v.value} {v.pieces}"
+
+def piecesText : String :=
+  "# per=4 heart cap=16 step=2 start=6 stamina cap=200 step=25 start=100\n" ++
+  "\n".intercalate ((List.range 81).map piecesLine) ++ "\n"
+
+def byteEdges : List Nat := [0, 1, 2, 5, 6, 16, 127, 128, 254, 255]
+
+def healthLine (kind : Nat) (a b c : Nat) : String :=
+  if kind = 0 then
+    let (left, died) := Health.hit a b
+    s!"hit {a} {b} => {left} {if died then 1 else 0}"
+  else s!"heal {a} {b} {c} => {Health.heal a b c}"
+
+def healthText : String := Id.run do
+  let mut out := ["# hit health damage => left died; heal health amount full => value"]
+  for a in byteEdges do
+    for b in byteEdges do
+      out := out ++ [healthLine 0 a b 0]
+  for a in byteEdges do
+    for b in byteEdges do
+      out := out ++ [healthLine 1 a b 16, healthLine 1 a b 6, healthLine 1 a b 255]
+  let mut s := 7
+  for _ in [0:300] do
+    s := lcg s
+    let a := high s % 256
+    s := lcg s
+    let b := (if high s % 2 = 0 then high s / 2 % 8 else high s / 2 % 256)
+    s := lcg s
+    let c := high s % 256
+    out := out ++ [healthLine 0 a b 0, healthLine 1 a b c]
+  return "\n".intercalate out ++ "\n"
+
 def files : List (String × String) :=
   ("wrap.txt", header cols perPage ++ "\n" ++
-    "\n".intercalate (cases.map (render cols perPage)) ++ "\n") :: boxes.map boxFile
+    "\n".intercalate (cases.map (render cols perPage)) ++ "\n") :: boxes.map boxFile ++
+  [("tree.txt", "# table " ++ tableSpec ++ "\n" ++
+     "\n".intercalate (treeCases.map fun (e, ns) => treeLine e ns) ++ "\n"),
+   ("pieces.txt", piecesText), ("health.txt", healthText)]
 
 def main (args : List String) : IO UInt32 := do
   match args with
