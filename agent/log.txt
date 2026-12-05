@@ -189,3 +189,4 @@
 2026-12-04-43 mob specialties picked for the five built mobs; their preview running
 2026-12-05-1 vamp-wolf round 4 verdicts; round 5 (stopped and restarted for the red eyes rule)
 2026-12-05-2 specialties preview approved, its three rules decided; cyborg round 5 page up
+2026-12-05-3 tree atlas merged; vamp-wolf, cards, cyborg verdicts; three jobs running
