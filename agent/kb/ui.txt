@@ -26,8 +26,8 @@ our frame (src/engine/Renderer.zig fit):
 
 as built:
 - one font, b: mixed case, cap 7, x-height 5, descender 2, widths 1-5 (T V Y 3 since take 2),
-  gap 1, space 3
-  (a word gap 4 with the glyph gap), line 12, 70 glyphs (art.font.chars). Faces, one sheet row
+  gap 1, space 2
+  (a word gap 3 with the glyph gap), line 10, 70 glyphs (art.font.chars). Faces, one sheet row
   each, cols 0-69: plain 44 (snow, ink shadow down right), bold 19 (stems 2 px), cursive 20
   (sheared by the font's shear line: caps 2 px over 7 rows, x-height letters 1, descenders
   1 back; drawn 1 px left of the pen, leans at most 2 px past its box, a comptime check in
@@ -74,7 +74,19 @@ as built:
 - bag: a column of headings (Kept, Food), 4 x 3 slots 22 px apart (a row of key items,
   two rows of stacks), counts beside the slot, corner brackets as the cursor, a rule and
   the selected item's line (name in gild, about); use acts on the selected slot.
-- hud: stamina per px (32 fill px) with a sand lag trail (holds 16, at most 30 over
+- round 2 build (2026-12-05, lane ui-build): line 10 (a descender's shadow touches the next row's
+  cap row, fit.zig allows touching, not overlap), word gap 3, lean space 3 and cols 298. Plates:
+  ink inside, a tin (sky, snow glint, blue shade) rim 3 px, a wine hairline 4 px in, sand corner
+  rivets; the flat ink inside starts at the hairline (plate.rim 5 on every side; the tree boards
+  and the binder keep their own looks). Tabs ink with a tin rim (red rim for people), gild
+  text at bold widths, 15 high. Talk 316 wide, 2 px from left, right and bottom on a 320 view
+  (windows.talk_size_in: centered 316 on wider views; on views under 320 the window shrinks to
+  the view less 4 but the 298 px rows do not: open q). Bag slots wine with a rust rim, rules
+  wine. hud: hearts 11x10 pitch 14 beside three bars (6 px pitch, 5 px inside, shared outline)
+  in row 1, row 2 the weapon, the held item with its count and the card minis, no plates, ink
+  ground shadows (art.ground_shadow) under the weapon and the item. Comptime checks: hud and
+  windows inside the 240x160 view, the talk window on every width 240-420.
+- hud (before round 2): stamina per px (32 fill px) with a sand lag trail (holds 16, at most 30 over
   spends, drains 2 px a tick), an empty bar outlined red 8 ticks and shaking 1 px in the
   first 5; a lost half flashes its heart 3 ticks, jolts it 1 px, then 3 chips fly 13;
   pickup toast in 6, hold 90, out 6; the weapon sign right of the bars (cells 83-91: per

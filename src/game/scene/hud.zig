@@ -12,38 +12,52 @@ const input = @import("../input.zig");
 const combat = @import("../combat.zig");
 const ink = @import("ink.zig");
 const plate = @import("plate.zig");
+const fit = @import("../fit.zig");
+const scene = @import("../scene.zig");
 
 pub const hearts = 3;
 pub const hud_margin = 4;
-const heart_pitch = tile_px + 2;
-const bar_gap = 2;
-const slot_gap = 4;
-
-const mana_dy = 7;
+const heart_w = 11;
+const heart_h = 10;
+const heart_pitch = 14;
+const heart_bar_gap = 5;
+const bar_pitch = 6;
+const bar_count = 3;
+const bar_stack_h = bar_pitch * bar_count + 1;
+const bars_x = hud_margin + (hearts - 1) * heart_pitch + heart_w + heart_bar_gap;
+const hearts_y = hud_margin + (bar_stack_h - heart_h) / 2;
+const row_gap = 4;
+const row2_y = hud_margin + bar_stack_h + row_gap;
+const item_gap = 6;
+const item_x = hud_margin + tile_px + item_gap;
+const count_w = 7;
+const digit_dy = tile_px - art.font.cap - 2;
+const shadow_dy = 14;
 
 const chip_v = [3][2]f32{ .{ -0.8, -1.6 }, .{ 0.9, -1.3 }, .{ 0.2, -2.0 } };
 const chip_fall = 0.22;
 
-const mini_gap = 5;
+const mini_gap = 6;
 const mini_pitch = 12;
 const mini_dy = 1;
+const minis_x = item_x + tile_px + count_w + mini_gap;
 
-const weapon_sign_at = [2]f32{ 40, 25 };
+const weapon_sign_at = [2]f32{ hud_margin, row2_y };
 
 const toast_min_w = 48;
-const toast_pad = 4;
+const toast_pad = 7;
 const toast_icon_gap = 3;
-const toast_icon_dy = 2;
-const toast_text_dy = 7;
-const toast_h = plate.even(toast_text_dy + art.font.cap + art.font.descender + 5);
-const toast_y = 48;
+const toast_icon_dy = 6;
+const toast_text_dy = 10;
+const toast_h = plate.even(toast_text_dy + art.font.cap + art.font.descender + 9);
+const toast_y = row2_y + tile_px + 6;
 
 pub fn draw(out: []art.Sprite, game: *const Game) usize {
     const h = &game.ui.hud;
     var n: usize = 0;
     for (0..hearts) |i| {
         var x: f32 = @floatFromInt(hud_margin + i * heart_pitch);
-        var y: f32 = hud_margin;
+        var y: f32 = hearts_y;
         const hit = i == h.heart and h.heart_t < ui.heart_flash + ui.heart_chips;
         if (hit and h.heart_t == ui.heart_flash) y += 1;
         const left = @as(i32, game.health) - @as(i32, @intCast(i * 2));
@@ -65,8 +79,8 @@ pub fn draw(out: []art.Sprite, game: *const Game) usize {
             n += 1;
             continue;
         }
-        x += tile_px / 2;
-        y += tile_px / 2;
+        x += heart_w / 2;
+        y += heart_h / 2;
         const age: f32 = @floatFromInt(h.heart_t - ui.heart_flash);
         for (chip_v, 0..) |v, k| {
             const cx = x + v[0] * age;
@@ -76,23 +90,27 @@ pub fn draw(out: []art.Sprite, game: *const Game) usize {
         }
     }
 
-    const bar_y = hud_margin + tile_px + bar_gap;
-    n += stamina_bar(out[n..], bar_y, game);
+    n += stamina_bar(out[n..], hud_margin, game);
     const mana_share = game.mana / combat.max_mana;
-    n += gauge_in(out[n..], bar_y + mana_dy, mana_share, art.stamina.box, art.stamina.mana_fill);
+    const mana_y = hud_margin + bar_pitch;
+    n += gauge_in(out[n..], mana_y, mana_share, art.stamina.box, art.stamina.mana_fill);
     const wolf_share = game.wolf_time / Game.wolf_max;
-    const wolf_y = bar_y + 2 * mana_dy;
+    const wolf_y = hud_margin + 2 * bar_pitch;
     n += gauge_in(out[n..], wolf_y, wolf_share, art.stamina.wolf_box, art.stamina.wolf_fill);
+
     const sign = h.sign(@backingInt(game.player.weapon));
     const sign_cell = art.weapon_sign[sign.class][@backingInt(sign.pose)];
-    out[n] = art.hud(weapon_sign_at[0], weapon_sign_at[1], sign_cell);
-    n += 1;
-    const slot_x: f32 = @floatFromInt(hud_margin + hearts * heart_pitch + slot_gap);
-    out[n] = art.hud(slot_x, hud_margin, art.items.slot);
-    n += 1;
+    out[n] = art.hud(weapon_sign_at[0], weapon_sign_at[1] + shadow_dy, art.ground_shadow[0]);
+    out[n + 1] = art.hud(weapon_sign_at[0], weapon_sign_at[1], sign_cell);
+    n += 2;
 
-    if (game.inventory.held) |held| n += stack(out[n..], slot_x, hud_margin, held, 0, 0);
-    n += minis(out[n..], game, slot_x + tile_px + mini_gap);
+    if (game.inventory.held) |held| {
+        out[n] = art.hud(item_x, row2_y + shadow_dy, art.ground_shadow[1]);
+        n += 1;
+        n += stack(out[n..], item_x, row2_y, held, game.inventory.count_of(held), 0);
+    }
+
+    n += minis(out[n..], game, minis_x);
     n += toast(out[n..], game);
     return n;
 }
@@ -125,7 +143,7 @@ fn stamina_bar(out: []art.Sprite, y: f32, game: *const Game) usize {
     const h = &game.ui.hud;
     const fill = stamina_px(game.stamina);
     const box = if (h.red > 0) S.red_box else S.box;
-    const x0: f32 = @floatFromInt(hud_margin + @as(i32, h.shake()));
+    const x0: f32 = @floatFromInt(bars_x + @as(i32, h.shake()));
     var n: usize = 0;
     var x = x0;
     for (0..S.pieces) |i| {
@@ -164,7 +182,7 @@ fn bar_px(out: []art.Sprite, x0: f32, y: f32, px: u8, whole: [3]u32, cuts: [3][3
 fn gauge_in(out: []art.Sprite, y: f32, share: f32, box: [3]u32, fill: [3]u32) usize {
     const pieces: f32 = art.stamina.pieces;
     var n: usize = 0;
-    var x: f32 = hud_margin;
+    var x: f32 = bars_x;
     for (0..art.stamina.pieces) |i| {
         const kind = piece_kind(i);
         out[n] = art.hud(x, y, box[kind]);
@@ -184,7 +202,36 @@ pub fn stack(out: []art.Sprite, x: f32, y: f32, it: items.Item, count: u8, lift:
 
     if (count <= 1) return 1;
     const digits = [1]u8{'0' + @as(u8, @min(count, 9))};
-    return 1 + ink.text_at(out[1..], &digits, x + tile_px + 1, y + tile_px - art.font.cap - 1, .{});
+    return 1 + ink.text_at(out[1..], &digits, x + tile_px + 1, y + digit_dy, .{});
+}
+
+comptime {
+    @setEvalBranchQuota(1_000_000);
+    const right = minis_x + Cards.slots * mini_pitch + hud_margin;
+    const bottom = toast_y + toast_h + hud_margin;
+    if (right > scene.min_view_w) @compileError("the hud wider than the smallest view");
+    if (bottom > @import("engine").Renderer.min_view_h) {
+        @compileError("the hud under the smallest view");
+    }
+    var bars_w: u32 = 0;
+    for (0..art.stamina.pieces) |i| bars_w += art.stamina.width[piece_kind(i)];
+    if (bars_x + bars_w + hud_margin > scene.min_view_w) @compileError("the bars off the view");
+    const digit_space: fit.Space = .{ .w = count_w, .h = tile_px };
+    for ("0123456789") |digit| {
+        digit_space.require_at(1, digit_dy, &.{digit}, .{}, "stack digit");
+    }
+
+    const icon_w = toast_pad + tile_px + toast_icon_gap;
+    const toast_room = scene.min_view_w - 2 * hud_margin;
+    const text_space: fit.Space = .{
+        .w = toast_room - icon_w - plate.rim.right,
+        .h = toast_h - plate.rim.top - plate.rim.bottom,
+        .edge = 0,
+    };
+    for (items.info.values) |info| {
+        const line = std.fmt.comptimePrint("*+{d}* {s}", .{ 255, info.name });
+        text_space.require_at(0, toast_text_dy - plate.rim.top, line, .{ .bold = .gild }, "toast");
+    }
 }
 
 pub fn toast(out: []art.Sprite, game: *const Game) usize {

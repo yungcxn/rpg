@@ -30,16 +30,25 @@ const cursor_gap = 2;
 
 const talk_text_dy = inset + 1;
 
-pub const talk_size: ui.Size = .{ .w = 208, .h = plate.even(talk_text_dy + (dialogue.rows - 1) *
+pub const talk_w = 316;
+const talk_edge = 2;
+const max_view_w = 420;
+const min_view_h = @import("engine").Renderer.min_view_h;
+const tab_overhang = art.plate.tab_h;
+
+pub const talk_size: ui.Size = .{ .w = talk_w, .h = plate.even(talk_text_dy + (dialogue.rows - 1) *
     art.font.line + art.font.cap + art.font.descender + 10) };
 
-const talk_margin = 6;
+pub fn talk_size_in(view_w: u32) ui.Size {
+    return .{ .w = @min(talk_w, view_w - 2 * talk_edge), .h = talk_size.h };
+}
 pub const bag_pitch = ui.bag_pitch;
 const bag_heads = [_][]const u8{ "Kept", "Food" };
 const bag_heading_w = 30;
 const bag_slot_gap = 6;
 const bag_grid_w: u32 = bag_heading_w + ui.bag_cols * bag_pitch[0] - bag_slot_gap;
 const bag_name_gap = 2;
+const bag_count_room = 4;
 
 const bag_line_w = blk: {
     @setEvalBranchQuota(100_000);
@@ -52,7 +61,7 @@ const bag_line_w = blk: {
 };
 
 pub const bag_size: ui.Size = .{
-    .w = plate.even(2 * inset + @as(u32, @max(bag_grid_w, bag_line_w))),
+    .w = plate.even(2 * inset + @as(u32, @max(bag_grid_w + bag_count_room, bag_line_w))),
     .h = inset + ui.bag_rows * bag_pitch[1] + 4 + art.font.line + inset - 1,
 };
 
@@ -98,7 +107,8 @@ pub fn draw(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usiz
     var n: usize = 0;
     if (game.ui.bag.shape(bag_size) != null) n += bag(out[n..], game, view);
 
-    if (game.ui.talk.shape(talk_size) != null) n += talk_box(out[n..], game, view);
+    const talk_here = talk_size_in(@intFromFloat(view[0]));
+    if (game.ui.talk.shape(talk_here) != null) n += talk_box(out[n..], game, view);
 
     if (game.ui.menu.shape(menu_size) != null) n += controls(out[n..], game, look, view);
     return n;
@@ -193,8 +203,9 @@ fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
 
 fn talk_box(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     const w = &game.ui.talk;
-    const mid = view[1] - talk_margin - @as(f32, talk_size.h / 2);
-    const at = plate.window(out, w.*, talk_size, view, mid);
+    const size = talk_size_in(@intFromFloat(view[0]));
+    const mid = view[1] - talk_edge - @as(f32, @floatFromInt(size.h / 2));
+    const at = plate.window(out, w.*, size, view, mid);
     var n = at.n;
     const talk = game.talk orelse return n;
     if (!w.ready()) return n;
@@ -208,7 +219,7 @@ fn talk_box(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
         else
             (turn_tick - ui.dip_ticks + 1) * ui.scroll_px;
         n += ink.text_at(out[n..], old, text_x, text_y, .{ .tick = game.tick, .scroll = scroll });
-        n += arrow(out[n..], at, @intFromBool(turn_tick < ui.dip_ticks));
+        n += arrow(out[n..], at, size.w, @intFromBool(turn_tick < ui.dip_ticks));
         return n;
     }
 
@@ -222,25 +233,25 @@ fn talk_box(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     n += ink.text_at(out[n..], page, text_x, text_y, .{ .tick = game.tick, .typing = typing });
 
     if (talk.done() and !talk.last_page() and game.tick / arrow_blink_ticks % 2 == 0) {
-        n += arrow(out[n..], at, 0);
+        n += arrow(out[n..], at, size.w, 0);
     }
 
     return n;
 }
 
-fn arrow(out: []art.Sprite, at: plate.Placed, dip: u1) usize {
-    const x = at.x + @as(f32, talk_size.w) - inset - arrow_dx;
+fn arrow(out: []art.Sprite, at: plate.Placed, width: u32, dip: u1) usize {
+    const x = at.x + @as(f32, @floatFromInt(width)) - inset - arrow_dx;
     const y = at.y + @as(f32, talk_size.h) - inset + @as(f32, @floatFromInt(dip));
     out[0] = art.hud(x, y, art.next_arrow);
     return 1;
 }
 
-test "talking: every glyph of the page and the label inside the narrowest view" {
+test "talking: every glyph of the page and the label inside the 320 view" {
     var g = Game.init(&world_mod.overworld);
     g.talk = .{ .speech = &dialogue.princess, .ticks = 10_000, .wait = 0 };
     g.ui.talk = .{ .open = true };
     var buf: [2048]art.Sprite = undefined;
-    const view = [2]f32{ scene.min_view_w, scene.view_h };
+    const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
     const cam = scene.camera(scene.focus(&g, .{}), view);
     const list = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
     var want: usize = 0;
@@ -275,7 +286,7 @@ fn all_windows(glyphs: bool) !void {
     g.ui = .{ .talk = .{ .open = true }, .bag = .{ .open = true }, .menu = .{ .open = true } };
     g.ui.hud.toast_t = ui.toast_in;
     var buf: [scene.max_ui]art.Sprite = undefined;
-    const view = [2]f32{ scene.min_view_w, scene.view_h };
+    const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
     const h = hud.draw(&buf, &g);
     const w = draw(buf[h..], &g, look, view);
     try std.testing.expect(h + w <= scene.max_ui);
@@ -290,10 +301,11 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     defer inks.map.deinit(std.testing.allocator);
     var buf: [scene.max_ui]art.Sprite = undefined;
     var look: View = .{};
-    const view = [2]f32{ scene.min_view_w, scene.view_h };
+    const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
     var g = Game.init(&world_mod.overworld);
     const tall = comptime blk: {
-        const row: [dialogue.width / (art.font.upright[art.glyph_index('y').?] + text.gap)]u8 =
+        const y_advance = art.font.upright[art.glyph_index('y').?] + text.gap;
+        const row: [@as(u16, dialogue.width) / y_advance]u8 =
             @splat('y');
         break :blk row ++ "\n" ++ row ++ "\n" ++ row;
     };
@@ -339,10 +351,10 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
 
 fn text_inside(list: []const art.Sprite, inks: *Inks) !void {
     const P = art.plate;
-    const faces = [_]struct { cells: [3]u32, h: f32 }{
-        .{ .cells = P.tab, .h = P.tab_h - 1 },
-        .{ .cells = P.tab_red, .h = P.tab_h - 1 },
-        .{ .cells = P.key, .h = P.key_h },
+    const faces = [_]struct { cells: [3]u32, h: f32, rim: f32 }{
+        .{ .cells = P.tab, .h = P.tab_h - 5, .rim = 2 },
+        .{ .cells = P.tab_red, .h = P.tab_h - 5, .rim = 2 },
+        .{ .cells = P.key, .h = P.key_h - 1, .rim = 1 },
     };
     var boxes: [32][4]f32 = undefined;
     var after: [32]usize = undefined;
@@ -353,13 +365,19 @@ fn text_inside(list: []const art.Sprite, inks: *Inks) !void {
         if (s.cell == art.next_arrow) arrow_ink = try inks.at(s);
         if (s.cell == P.top[0] or s.cell == P.glint[0]) {
             const end = try next_piece(rest, P.bottom[2]);
-            boxes[n] = .{ s.x + 3, s.y + 4, end.x + P.right_in - 3, end.y + tile_px - 6 };
+            const rim = plate.rim;
+            boxes[n] = .{
+                s.x + rim.left,
+                s.y + rim.top,
+                end.x + P.right_in - rim.right,
+                end.y + tile_px - 2 - rim.bottom,
+            };
             after[n] = i;
             n += 1;
         }
         for (faces) |f| if (s.cell == f.cells[0]) {
             const end = try next_piece(rest, f.cells[2]);
-            boxes[n] = .{ s.x + 1, s.y + 1, end.x + P.end_px - 1, s.y + f.h };
+            boxes[n] = .{ s.x + f.rim, s.y + f.rim, end.x + P.end_px - f.rim, s.y + f.rim + f.h };
             after[n] = i;
             n += 1;
         };
@@ -409,13 +427,34 @@ const Inks = struct {
     }
 };
 
+fn tab_names(comptime speeches: anytype) [speeches.len][]const u8 {
+    var out: [speeches.len][]const u8 = undefined;
+    for (speeches, &out) |speech, *name| name.* = speech.who;
+    return out;
+}
+
 comptime {
     @setEvalBranchQuota(10_000_000);
-    for ([_]ui.Size{ talk_size, bag_size, menu_size }) |sz| {
-        if (sz.w + 2 > scene.min_view_w or sz.h + 2 > scene.view_h) {
-            @compileError("a window wider than a view");
+    if (talk_w + 2 * talk_edge > 320) @compileError("the talk window wider than the 320 view");
+    for ([_]ui.Size{ bag_size, menu_size }) |sz| {
+        if (sz.w + 2 > scene.min_view_w or sz.h + tab_overhang + 2 > min_view_h) {
+            @compileError("a window bigger than the smallest view");
         }
     }
+
+    for (scene.min_view_w..max_view_w + 1) |view_w| {
+        const size = talk_size_in(view_w);
+        const left = (view_w - size.w) / 2;
+        const right = view_w - left - size.w;
+        if (left < talk_edge or right < talk_edge) @compileError("the talk window off its edges");
+        if (view_w >= talk_w + 2 * talk_edge and size.w != talk_w) {
+            @compileError("the talk window not 316 wide on a 320 view or wider");
+        }
+        if (view_w >= talk_w + 2 * talk_edge and size.w - 2 * inset < dialogue.width) {
+            @compileError("a talk row wider than the window");
+        }
+    }
+    if (talk_size.h + tab_overhang + 2 > min_view_h) @compileError("the talk window too high");
 
     const talk_space = plate.inner(talk_size);
     const talk_at = plate.in_inner(inset, talk_text_dy);
@@ -425,6 +464,18 @@ comptime {
     for (speeches) |speech| for (speech.pages) |page| {
         talk_space.require_at(talk_at[0], talk_at[1], page, talk_look, "talk page");
     };
+
+    const tab_face_h = art.plate.tab_h - 5;
+    const labels = [_][]const u8{ "Bag", "Controls" };
+    for (labels ++ tab_names(speeches)) |label| {
+        const face_w = text.bold_px(label) + 2 * plate.tab_pad - 4;
+        const face: fit.Space = .{ .w = face_w, .h = tab_face_h, .edge = 0 };
+        face.require_at(plate.tab_pad - 2, 0, label, .{ .plain = .gild }, "tab label");
+        const narrowest: u32 = @min(scene.min_view_w - 2 * talk_edge, talk_w);
+        if (plate.tab_dx + face_w + 4 > narrowest) {
+            @compileError("a tab wider than its window: " ++ label);
+        }
+    }
 
     const bag_space = plate.inner(bag_size);
     const bag_pen = plate.in_inner(inset, 0);

@@ -6,7 +6,7 @@ const std = @import("std");
 const text = @import("text.zig");
 const voice = @import("voice.zig");
 
-pub const width = 190;
+pub const width = 298;
 pub const rows = 3;
 pub const page_break = '\x0c';
 

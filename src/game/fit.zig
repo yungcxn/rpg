@@ -202,7 +202,7 @@ pub const Space = struct {
                 .bottom = e.bottom + self.index * line,
             };
             const apart = if (self.above) |prev|
-                e.empty() or prev.bottom + 1 <= placed.top
+                e.empty() or prev.bottom <= placed.top
             else
                 true;
             self.above = if (e.empty()) null else placed;
@@ -444,8 +444,8 @@ test "space: left, center and right put the drawn px to the margin, the middle, 
     try std.testing.expect(room_top == room_bottom or room_top + 1 == room_bottom);
 }
 
-test "space: rows are apart, a tight pitch that touches does not fit" {
-    const tight: Look = .{ .line = 6 };
+test "space: rows do not overlap, a tight pitch does not fit" {
+    const tight: Look = .{ .line = 9 };
     try std.testing.expect(!(Space{ .w = 99 }).fits("Ag\nAg", tight, .left));
     try std.testing.expect((Space{ .w = 99 }).fits("Ag\nAg", .{}, .left));
 }
@@ -466,5 +466,5 @@ test "wrap: rows within the box by the proven rows, a long word or too many rows
 test "flat_rect: the run of one color around a seed, in sprite px" {
     const P = art.plate;
     const left = comptime flat_rect(.sheet, P.middle[0][0], 15, 8);
-    try std.testing.expectEqual(@as(u16, 3), left.x);
+    try std.testing.expectEqual(@as(u16, 5), left.x);
 }

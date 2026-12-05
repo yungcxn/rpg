@@ -28,12 +28,10 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   lower, done). Weak: the gold thumb on the belt mostly dark plate; Short Fuse's bars faint
   on gold; no ctl command gives cards. q: a gold card on a free slot while another gold is
   worn: refused with a note, or open the slot pick to swap it in place (the agent: swap)?
-- game windows (the user: many rpg windows at once): every window run now holds cpu slot 1
-  plus the gpu slot (heavy.zig, ctl), so lanes from before heavy.zig (plain flock on slot 1)
-  and new ones never open two windows; headless runs stay on 4 slots. Next (the user: no
-  needless serializing): a real gpu offscreen mode in the engine (headless today needs
-  VK_EXT_headless_surface, lavapipe only; the nvidia gpu fails ErrorExtensionNotPresent):
-  render to an image with no surface, then the gate's gpu runs need no window at all
+- game windows: orphans came from ctl leaving the game open on a failed connect (fixed); the
+  gate's gpu stage runs 7 tests headless in parallel, 3 in a window (look, day_fx, motion).
+  Later: a real gpu offscreen mode (brief agent/crew/offscreen-1/task.txt) so those 3 need
+  no window either (headless needs VK_EXT_headless_surface today, lavapipe only)
 - specialties merged (Boundary, Freewheel, Shed, Turnabout, Footing; kite and pigeonhole not
   built). Left as art: the lawn patch, the grazer's dark lamp blink, the edge-on rim glint, the
   collie's dotted ring, the tripod stumble pose; effects and sounds unheard by eye and ear.
@@ -63,11 +61,12 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   row) after lane tree-bud; plate seeds are hard coded flood fill pixels; Featherweight's
   hyphen stopgap;
   font_b.txt's metrics line unread.
-- crew ui-build-1 (lane ui-build): item 2b, the round 2 picks built (word space 2, line 10
-  with the lean model, ink and tin windows, talk 316 wide, the hud two rows bare, small
-  hearts, the unrouted texts through fit.zig); page 2026-12-05-ui-build. The pause menu
-  draws over the hud (the user: no problem). noticed: ctl cannot hide the hud; ctl --launch
-  leaves sockets and logs in /tmp
+- ui-build merged (ink and tin windows, two row hud, small hearts, line 10, word gap 3; rows
+  may touch, Fit.lean relaxed). Page 2026-12-05-ui-build to show after the gate. Left: the
+  flicker measure (engine frame_stats) should skip the hud's box: the walk bound went 0.06 to
+  0.08 for the bare hud's edges (0.067); stale agent/art/ui/pieces stamina and weapon txt; q
+  to the user: views under 320 wide overflow the talk text (min view 320, the agent's pick,
+  or a wrap per view). noticed: ctl cannot hide the hud; ctl --launch leaves /tmp files
 - tree-bud merged (buds b, 8 flower kinds, level rings, cursor box 14x13, purple locked pod);
   its page 2026-12-05-tree-bud-2 held back (the seamed tree): reshoot on the welded tree after
   tree-weld, then ask. Weak: rings follow each kind's petal count (not the mockup's 5, 8, 8);
@@ -132,7 +131,13 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      specialties and levels beyond
      the combat overhaul's weapons (the user: "the unmorphed player also has much to
      do"). Mega man zero sheets into agent/reference (by hand)
-  7. affinity: decided (kb/design.txt affinity lines): Fatigue (pips), hit numbers,
+  7. comptime and build time (the user 2026-12-05: tech debt, not forced, only where it wins):
+     a) analyze the code base for what could be generated at comptime or by build steps
+     (tables, layouts, art and sound bakes, checks, tool code that only feeds the build), a
+     list with the gain each (code size, tool usage cut, flexibility); b) address: the user
+     picks; c) the refactor in lanes; then the rule into agent/README.txt zig rules (comptime
+     and build time generation first where it wins)
+  8. affinity: decided (kb/design.txt affinity lines): Fatigue (pips), hit numbers,
      Drift natural, knock collisions, Ballast subtle; Turnabout the banger's, Footing the
      tripod's; grazer Boundary, crab Freewheel, collie Shed, kite Winding, pigeonhole Decoy
      Parcel picked (kb/mob-specialties.txt; planned mobs confirmed at their build); crew
@@ -140,7 +145,7 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      into its mob's code; the human has no throw or lift frames
      (the decoy pot floats); review.js labels two scene panes LEFT | RIGHT as a before |
      after flip (needs a scenes mode); blender pose marks sit in a 16 px padded cell
-  8. cards (the user 2026-12-05): 3 worn cards, each a perk; the first is Slow Soul
+  9. cards (the user 2026-12-05): 3 worn cards, each a perk; the first is Slow Soul
      (wake); deck and system picked (kb/cards.txt: 21 cards with Haki and Afterclap);
      look, art (solid silhouette) and 2 line names picked (kb/cards.txt); body whole and
      the lattice back picked (kb/cards.txt); binder part A merged 2026-12-05 (lane cards, crew
@@ -151,7 +156,7 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      next the binder in code (its
      27 materials, max_cell 1024 x 800; pocket numbers placeholders); cards-look scratch
      105 MB to trash
-  9. the queue: death screen still air, wolf-change, wolf-art, hands and tree
+  10. the queue: death screen still air, wolf-change, wolf-art, hands and tree
      (kb/hands-tree.txt)
 - setup for other devs (the user 2026-12-05, after the current steps): move every project
   rule from the code-dev skill and the memory files (no stress tests, no gods, palette, review

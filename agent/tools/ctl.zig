@@ -249,6 +249,8 @@ fn launch(
         .stderr = .{ .file = log },
         .environ_map = env,
     });
+    // a run that fails after the start (no connect, a broken talk) never leaves its game open
+    errdefer child.kill(io);
 
     const stream = try connect(io, sock);
     if (float_cmd) |f| {

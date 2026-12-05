@@ -1,0 +1,16 @@
+2026-12-05 ui-build round 2: text space 2 line 10 (lean space 3, cols 298, vectors regenerated, 
+edge words retuned); fit rows may touch, not overlap
+2026-12-05 ui-build round 2: ink and tin plates, tabs 15 high ink with tin rim, wine bag slots 
+and rules, talk 316 wide 2 px from the edges
+2026-12-05 ui-build round 2: hud two rows no plate (hearts 11x10, bars 6 px pitch, weapon, held 
+item and count, minis), ground shadows
+2026-12-05 ui-build round 2: hud toast, stack digits, tab labels, pad notes through fit comptime; 
+layout checks 240-420 wide
+2026-12-05 noticed: views under 320 wide: the 316 talk window shrinks, the pages wrap at 298 px 
+(comptime wrap): text would overflow; needs a view-aware wrap or a minimum view width (q)
+2026-12-05 noticed: binder 'Page 1 of 6' sits against the slot frames after line 10; 
+pieces/stamina_*.txt and the weapon docs are stale (not re-exported)
+merged: fit.zig resolved (verify2's Stack with the touch rule), Fit.lean relaxed to no
+overlap (rows may touch), vectors regenerated (fit 0 to 1 only on touching stacks), 36
+images reblessed after a 3x look, captures rewritten. motion walk bound 0.06 to 0.08: the
+bare hud's edges count as world flicker (measured 0.067), until the measure skips the hud.

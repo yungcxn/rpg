@@ -151,7 +151,8 @@ pub fn note(
     const updated, const fresh = try replace_line(gpa, text, head, line);
     try root.writeFile(io, .{ .sub_path = debt_path, .data = updated });
     if (!fresh) return;
-    const body = try std.fmt.allocPrint(gpa, "done:\n- noted as debt: {s}\n", .{line[2..]});
+    const body_format = "done:\n- noted as debt: slow {s}\n  {d:.1}s, budget {d:.0}s ({s})\n";
+    const body = try std.fmt.allocPrint(gpa, body_format, .{ key, secs, budget, &date });
     const title = try std.fmt.allocPrint(gpa, "debt: slow {s}", .{key});
     _ = try log.add(io, gpa, root, &date, title, body);
 }
