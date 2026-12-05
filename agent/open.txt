@@ -4,8 +4,9 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
 - next, top first:
   1. skill tree: part 1 merged (kb/hands-tree.txt, src/game/tree.zig: 54 nodes, 91 cost,
      96 in the world, dev start inventory); add a vampire wide drain node (the enhanced
-     reach); part 2 the menu: round 1 rejected ("not a tree, ugly"; logic fine): round 2
-     page in ask.txt (a rendered great tree, themed boughs, gliding view, bloom); the user
+     reach); part 2 the menu: round 2 approved (a rendered great tree; its style kept,
+     only enhanced); lane tree job A running (a second atlas for menu art, the tree baked),
+     job B next (the menu, smooth scroll, bloom, a level up sound); the user
      picks, then the menu in code; then each form's lane wires its levels
   3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
      (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
@@ -25,7 +26,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      red mist,
      red eyes, drain, blood shield, bat swarm
      and e) werewolf 3 scariness levels, howl: round 2 closed (decisions in kb), round
-     4 page in ask.txt, claw armor
+     5 running (opus: werewolf levels dark fantasy in grey, purple, blue; 4 vampire
+     recolors, eyes red), claw armor
      degrade in the build, f) a tree branch per form, g)
      lanes: cyborg, vampire, leopard, each with its own morph in and morph out (the
      change itself: particles, light, body, the hud, sound; a forced change back torn,
@@ -39,8 +41,9 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      do"). Mega man zero sheets into agent/reference (by hand)
   7. affinity: decided (kb/design.txt affinity lines): Fatigue (pips), hit numbers,
      Drift natural, knock collisions, Ballast subtle; Turnabout the banger's, Footing the
-     tripod's. Running: crew mob-specialties (opus, each other mob's own specialty), then
-     a preview page
+     tripod's; grazer Boundary, crab Freewheel, collie Shed, kite Winding, pigeonhole Decoy
+     Parcel picked (kb/mob-specialties.txt; planned mobs confirmed at their build); crew
+     specialties-look draws the five (running), then each into its mob's code
   8. cards (the user 2026-12-05): 3 worn cards, each a perk; the first is Slow Soul
      (wake); deck and system picked (kb/cards.txt: 21 cards with Haki and Afterclap);
      next: a binder and card look page

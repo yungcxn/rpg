@@ -1,0 +1,4 @@
+done: the user picked grazer Boundary, crab Freewheel, collie Shed, kite Winding, pigeonhole
+  Decoy Parcel (crew mob-specialties, opus 1.15 usd; kept whole in kb/mob-specialties.txt,
+  the planned mobs' proposals confirmed at their build). Crew specialties-look (opus)
+  previews the five in motion.

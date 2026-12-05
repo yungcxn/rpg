@@ -638,3 +638,24 @@ the human (the user 2026-12-04, crew human-kit concept):
   on top, never grow (round 3 shrank it to base size and stripped level 1: wrong).
 - master bus limiter (the user 2026-12-05): a soft limiter on the final mix catches every
   stack of loud sounds; single sounds stay as approved; a listen page before | after.
+- mob specialties (the user's picks 2026-12-05, crew mob-specialties, details in
+  kb/mob-specialties.txt): grazer Boundary (keeps to its lawn: brakes open at the edge,
+  knocked out of bounds it loses signal), crab Freewheel (a side hit on the tucked rim rolls
+  it along the line: a bowling collision), collie Shed (knock a grazer out of its herd
+  circle and the collie turns its back to fetch it), kite Winding (hits on the reel wind
+  the wire in or out), pigeonhole Decoy Parcel (a throw into its open sorter is filed
+  instead of you, back turned; a knocked grazer jams it); banger Turnabout, tripod Footing.
+  The planned mobs' specialties are proposals, confirmed when each mob is built.
+- tree menu (the user 2026-12-05): round 2 approved (page 2026-12-05-tree-menu-2: the
+  rendered great tree, themed boughs, wooden boards, the gliding view, the bloom); its
+  style is kept when the tree grows, only enhanced, never broken.
+- cyborg weapons (the user 2026-12-05): round 4 approved; the level 5 projectile more
+  complex; the saber levels blue, red, green; the blade straight, the curve only in the
+  smear (round 4's bent blade read as a banana). The limiter approved.
+- menu art (the user 2026-12-05): a second atlas, loaded once, for big menu images (the
+  skill tree's rendered tree, later the card binder, a title screen); the world sheet stays.
+- vamp-wolf round 4 verdicts (the user 2026-12-05): the blood shield the airier take (a,
+  green heart to red rim, light and transparent). The werewolf: take A's base eyes kept;
+  levels 2 and 3 redone dark fantasy, not goofy: grey, purple, blue, brown only in the
+  starting levels. The vampire: 4 recolor directions to preview (base look only).
+- vampire recolors keep the red eyes (the user 2026-12-05).

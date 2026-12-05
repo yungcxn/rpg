@@ -257,3 +257,13 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-05 vamp-wolf round 3: "vampire circle left side is better, but can we make it not so
   dense and more transparent? i did not want the base werewolf tho! the mid level not end
   level nor the base level. you chose base"
+2026-12-05 tree menu round 2: "the tree menu is extremly nice, its style should not be broken
+  when expanding it only enhanced"
+2026-12-05 cyborg round 4: "cyborg weapons are nice now. id like the projectile to be more
+  complex for level 5 and the saber levels to be blue, red, green. its still not really
+  clean more like a banana. its the smear thats looking the bend not the sword per se"
+2026-12-05 limiter: "the sounds are nice"
+2026-12-05 vamp-wolf round 4: shield "so airier it is"; werewolf "the base eyes from A should
+  be kept, the later werewolves somehow look goofy and not dark fantasy. redo. play more with
+  grey purple blue colors ofc brown should be there but in starting levels"; "could we also
+  do previews on a vamp recolor? id like you suggest me 4 recolors, only base directions"
