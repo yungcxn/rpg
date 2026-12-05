@@ -72,11 +72,11 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   swagger, b big head, c noodle, d bruiser, e showman, f its own) with smaller front ears, more
   dots, a comic walk; page 2026-12-05-leopard-5. Round 4's weak spots: kb in its result. Rounds
   1 to 3 scratch and the leopard, leopard3 worktrees to trash after round 5's pick
-- crew wolf-face-apply-1 (sonnet, lane wolf-face): the user picked c, levels 2 and 3 eyes
-  yellow instead of red (taste.txt); into the sheet through the repo pipeline, changed px only
-  in the down faces. Cause found by wolf-front-1: two eye sets (render slits plus the paste).
-  Later: howl and pounce, up and side faces unchecked; px grade takes px cell sizes though its
-  help says tiles; log 2026-12-05-35 omits the render slits
+- wolf face merged (the user's pick c, sand eyes; done: "then were done with it"): kits_wolf.py
+  eyefur patches cover the render slits facing down; the hurt flash has its own face file. Left:
+  howl, pounce, up and side faces, the tree menu wolf previews; a plain rasterize still loses
+  248 px of pounce rakes per level (only diffs laid onto the sheet: a recorded patch tool,
+  art.txt 0)
 - noticed (lane cards-fix): taps with step 1 between lose the second press (no release
   tick; tests/live/cards.txt still has one: tap right, step 1, tap left); the tap union lives
   in control.zig (a queue with a release tick per tap would end it); the slot pick golden

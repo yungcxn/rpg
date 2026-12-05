@@ -1,0 +1,33 @@
+2026-12-05 wolf-face-1: the picked werewolf front face (option c of crew wolf-front-1) into the
+  game
+- pipeline: the down faces are paste face lines in agent/art/wolf/sheet_<n>.txt (jaw mark) over
+  the 3d render; its eye meshes (wolf.py pair eye) draw slits under the paste
+- patch 1: agent/art/werewolf/face_down_<n>.txt = c (anchor 5 4 instead of 4 8; the old paste
+  footprint is no longer painted), face_down_<n>_flash.txt for the hurt flash without the brow bar
+  (level 3 flash graded 90 with it: pillow shading); sheet_<n>.txt lines for idle, lope, claws,
+  dash, hurt, flash
+- patch 2: kits_wolf.py: part eyefur (fur patch, same size as the eye); hidden_parts: the eye
+  slits hidden and the patch shown facing down except howl, pounce, morph; the patch hidden
+  everywhere else. Plain hiding of the eyes fails px structure (3 px seam skull/cheek_ruff under
+  the eye, level 3 claws frame 1) and welding cheek_ruff moves 1500 px on every head, so the fur
+  patch
+- patch 3: sheet.png: rebuild from the exports of base (HEAD model) and new, only the pixels that
+  differ between the two rebuilds laid onto HEAD's sheet (a plain rebuild would rewrite 248 px a
+  level of hand edited pounce rakes): 1427 px changed, all inside the head boxes of the down
+  frames (x 10..24, y 14..37 of a 32x48 cell), none in howl, pounce, up, side, morph
+- the sclera: the brief said yellow y, but the grid glyph y is sky blue (Grid.glyphs); sand s is
+  the yellow (ffc76e): E is s on every level (level 1 had it), the glint G stays W (levels 2 3)
+  and o (level 1)
+- gate: unit tests, fmt, linecap green after the flash file; live captures red as expected (assets
+  hash, wolf images): not blessed
+noticed:
+- level 1 loses its pink inner ears with the old paste (the render's ears show brown now): a pink
+  inner ear in the model (ear_in is M tip) would bring them back
+  not in its list)
+- hurt_flash.down grades 90 on levels 1 and 2 (stored), 100 on level 3 only with the no brow flash
+  face
+done: changed px 1427 (gate rerun green except captures)
+patch 4 (wolf-face-apply-2): level 1 ears back: face_down_1 and _flash get 4 blank rows above
+  and the pink i ears on row 0 (cols 1 and 8), anchor 5 8 (the paste anchor is subtracted from the
+  jaw mark, so the old 4 8 put the ears 8 up); sheet.png: rasterize of new1.tri with and without,
+  only the 28 differing px laid onto the lane sheet (2 per frame, equal to HEAD's ear px)

@@ -5,13 +5,13 @@
 # the dash facing right are 3 tiles wide), the pounce 64x48 in rows 108..110 (down 0, up 12,
 # right 24), the change 32x48 from tile 0 in rows 111..113. Drawn faces go on at the jaw mark
 # (face_down_2.txt, face_2.txt), not on the howl (its jaw opens) nor the pounce
-wolf_idle_down 0 105 cell 32 48 paste face agent/art/werewolf/face_down_2.txt 4 8
-wolf_lope_down 4 105 cell 32 48 paste face agent/art/werewolf/face_down_2.txt 4 8
-wolf_claws_down 12 105 cell 32 48 paste face agent/art/werewolf/face_down_2.txt 4 8
+wolf_idle_down 0 105 cell 32 48 paste face agent/art/werewolf/face_down_2.txt 5 4
+wolf_lope_down 4 105 cell 32 48 paste face agent/art/werewolf/face_down_2.txt 5 4
+wolf_claws_down 12 105 cell 32 48 paste face agent/art/werewolf/face_down_2.txt 5 4
 wolf_howl_down 20 105 cell 48 48
-wolf_dash_down 26 105 cell 32 48 paste face agent/art/werewolf/face_down_2.txt 4 8
-wolf_hurt_down 30 105 cell 32 48 paste face agent/art/werewolf/face_down_2.txt 4 8
-wolf_hurt_down 32 105 cell 32 48 flash paste face agent/art/werewolf/face_down_2.txt 4 8
+wolf_dash_down 26 105 cell 32 48 paste face agent/art/werewolf/face_down_2.txt 5 4
+wolf_hurt_down 30 105 cell 32 48 paste face agent/art/werewolf/face_down_2.txt 5 4
+wolf_hurt_down 32 105 cell 32 48 flash paste face agent/art/werewolf/face_down_2_flash.txt 5 4
 wolf_idle_up 34 105 cell 32 48
 wolf_lope_up 38 105 cell 32 48
 wolf_claws_up 46 105 cell 32 48
