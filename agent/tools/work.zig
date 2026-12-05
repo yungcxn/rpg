@@ -360,6 +360,12 @@ fn lint_entries(
             if (index_of(open.entries, a) == null) try p.say("after {s} does not exist", .{a});
         }
         if (e.postponed) |why| if (why.len == 0) try p.say("postponed with no reason", .{});
+        // every level holds only startable work: what waits on the user is always level A,
+        // and work blocked on the user lists the question entry in its after list
+        const on_user = e.state == .review or e.state == .play or e.state == .waits;
+        if (on_user and e.after.len != 0)
+            try p.say("a {s} entry waits on the user alone: its after stays empty, work that " ++
+                "needs the answer lists this entry instead", .{@tagName(e.state)});
         if ((e.state == .review) != (e.page != null))
             try p.say("a page goes with state review, and only there", .{});
         if (e.job != null and e.state != .running) try p.say("a job goes with state running", .{});
@@ -540,6 +546,13 @@ test "lint names the entry and the problem" {
     try t.expect(std.mem.indexOf(u8, text, "a: duplicate id") != null);
     try t.expect(std.mem.indexOf(u8, text, "a: title empty or over 70") != null);
     try t.expect(std.mem.indexOf(u8, text, "a: a page goes with state review") != null);
+    var blocked = [_]Entry{ entry("w", &.{"x"}), entry("x", &.{}) };
+    blocked[0].state = .waits;
+    const blocked_text = try render(gpa, Open{ .entries = &blocked });
+    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = blocked_text });
+    w = .fixed(&buf);
+    _ = try lint(gpa, io, tmp.dir, null, &w);
+    try t.expect(std.mem.indexOf(u8, w.buffered(), "w: a waits entry waits on the user") != null);
     var good = [_]Entry{ entry("a", &.{}), entry("b", &.{"a"}) };
     const good_text = try render(gpa, Open{ .entries = &good });
     try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = good_text });
