@@ -1,7 +1,9 @@
 // the structure checks of a render (playbooks/art.txt step 4 structure): islands, parts with no
 // 3d contact to the main body (the depth spans of every part per px overlap or they float), and
-// seams, contour lines where two parts of one material meet without an occlusion
+// seams, contour lines where two parts of one material meet without an occlusion, and the
+// botany checks of wood among leaves (botany.zig: holes, poles, tips)
 const std = @import("std");
+const botany_lib = @import("botany.zig");
 const shot_lib = @import("shot.zig");
 const materials_lib = @import("materials.zig");
 const Tri = shot_lib.Tri;
@@ -12,7 +14,8 @@ pub const contact_depth = 2.5;
 pub const min_seam = 3;
 pub const no_part = std.math.maxInt(u16);
 
-pub const Kind = enum { island, seam };
+pub const Kind = enum { island, seam, hole, pole, tip };
+pub const render_stick = 5;
 
 pub const Problem = struct {
     kind: Kind,
@@ -189,6 +192,65 @@ pub fn islands(
             .box = boxes[root],
             .px = px,
             .parts = members.items,
+        });
+    }
+}
+
+pub fn botany(
+    gpa: std.mem.Allocator,
+    tris: []const Tri,
+    pad: f32,
+    h: usize,
+    seen: Seen,
+    frame: usize,
+    problems: *std.ArrayList(Problem),
+) !void {
+    const w = seen.w;
+    var part_count: usize = 0;
+    for (tris) |tri| part_count = @max(part_count, @as(usize, tri.part) + 1);
+    const class_of = try gpa.alloc(botany_lib.Class, part_count);
+    defer gpa.free(class_of);
+    @memset(class_of, .other);
+    var wood_tris: std.ArrayList(Tri) = .empty;
+    defer wood_tris.deinit(gpa);
+    for (tris) |tri| {
+        const material = materials[tri.mat];
+        class_of[tri.part] = if (material.wood) .wood else if (material.clumps) .leaf else .other;
+        if (material.wood) try wood_tris.append(gpa, tri);
+    }
+    if (wood_tris.items.len == 0) return;
+
+    const classes = try gpa.alloc(botany_lib.Class, w * h);
+    defer gpa.free(classes);
+    for (classes, seen.part) |*class, part| {
+        class.* = if (part == no_part or part >= part_count) .sky else class_of[part];
+    }
+    const hidden = try gpa.alloc(bool, w * h);
+    defer gpa.free(hidden);
+    @memset(hidden, false);
+    const frags = try fragments(gpa, wood_tris.items, pad, w, h);
+    defer gpa.free(frags);
+    for (frags) |frag| {
+        const at: usize = @intCast(frag.key >> 16);
+        if (classes[at] != .wood) hidden[at] = true;
+    }
+
+    var found: std.ArrayList(botany_lib.Found) = .empty;
+    defer found.deinit(gpa);
+    const options: botany_lib.Options = .{ .max_stick = render_stick, .hidden_wood = hidden };
+    try botany_lib.check(gpa, classes, w, h, options, &found);
+    for (found.items) |problem| {
+        const kind: Kind = switch (problem.kind) {
+            .hole => .hole,
+            .pole => .pole,
+            .tip => .tip,
+        };
+        try problems.append(gpa, .{
+            .kind = kind,
+            .frame = frame,
+            .box = problem.box,
+            .px = problem.px,
+            .parts = &.{},
         });
     }
 }

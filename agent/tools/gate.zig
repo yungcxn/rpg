@@ -16,6 +16,7 @@ const always = [_][]const u8{
     "zig fmt --check --exclude agent/crew src tools build.zig agent tests",
     "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
     "zig build px -- structure assets/menu.png 0 0 960 720 13 15",
+    "zig build px -- structure assets/menu.png 0 0 960 470 13 15 wood 2 5 leaf 6 8 9 edge 1 3",
 };
 const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/golden.txt";
 const replay = "zig run agent/tools/ctl.zig -- --launch --headless replay";

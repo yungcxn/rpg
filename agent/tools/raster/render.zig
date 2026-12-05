@@ -257,6 +257,7 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
             const seen: structure.Seen = .{ .part = visible, .depth = visible_depth, .w = w };
             try structure.islands(gpa, tris, pad, h, seen, frame, &problems);
             try structure.seams(gpa, seams.items, w, frame, &problems);
+            try structure.botany(gpa, tris, pad, h, seen, frame, &problems);
         }
         for (0..h) |y| {
             @memcpy(out[y * w * frame_count + frame * w ..][0..w], color[y * w ..][0..w]);

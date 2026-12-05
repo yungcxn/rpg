@@ -28,4 +28,5 @@ test {
     _ = shot;
     _ = render_lib;
     _ = @import("raster/structure.zig");
+    _ = @import("raster/botany.zig");
 }

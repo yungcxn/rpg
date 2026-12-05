@@ -47,6 +47,7 @@ pub const Material = struct {
     bare: bool = false,
     free: bool = false,
     clumps: bool = false,
+    wood: bool = false,
 };
 
 pub const materials = [_]Material{
@@ -217,10 +218,10 @@ pub const materials = [_]Material{
     .{ .name = "stem", .ramp = &.{ 3, 6, 6 }, .base = 0.5 },
     .{ .name = "ball", .ramp = &.{ 3, 6, 6, 8 }, .base = 0.5 },
     .{ .name = "pod", .ramp = &.{ 3, 10, 10, 12 }, .base = 0.45 },
-    .{ .name = "bark", .ramp = &.{ 3, 2, 5, 5 }, .base = 0.42 },
-    .{ .name = "bark_root", .ramp = &.{ 3, 2, 2, 5 }, .base = 0.4 },
-    .{ .name = "bark_dark", .ramp = &.{ 1, 3, 3, 2, 5 }, .base = 0.4 },
-    .{ .name = "bark_fur", .ramp = &.{ 1, 3, 2, 2, 5 }, .base = 0.42 },
+    .{ .name = "bark", .ramp = &.{ 3, 2, 5, 5 }, .base = 0.42, .wood = true },
+    .{ .name = "bark_root", .ramp = &.{ 3, 2, 2, 5 }, .base = 0.4, .wood = true },
+    .{ .name = "bark_dark", .ramp = &.{ 1, 3, 3, 2, 5 }, .base = 0.4, .wood = true },
+    .{ .name = "bark_fur", .ramp = &.{ 1, 3, 2, 2, 5 }, .base = 0.42, .wood = true },
     .{ .name = "leaf", .ramp = &.{ 3, 6, 6, 6, 8, 9 }, .base = 0.42, .clumps = true },
     .{ .name = "leaf_deep", .ramp = &.{ 3, 3, 6, 6, 8 }, .base = 0.42, .clumps = true },
     .{ .name = "leaf_red", .ramp = &.{ 1, 3, 2, 2, 4 }, .base = 0.45, .clumps = true },
@@ -235,7 +236,7 @@ pub const materials = [_]Material{
     .{ .name = "pistil", .ramp = &.{ 7, 9 }, .base = 0.6, .detail = true },
     .{ .name = "plank", .ramp = &.{ 2, 5, 5, 7 }, .base = 0.5, .seam = true },
     .{ .name = "rope", .ramp = &.{ 2, 5, 9 }, .base = 0.5 },
-    .{ .name = "bark_h", .ramp = &.{ 3, 2, 5, 5 }, .base = 0.42 },
+    .{ .name = "bark_h", .ramp = &.{ 3, 2, 5, 5 }, .base = 0.42, .wood = true },
     .{ .name = "band_metal", .ramp = &.{ 1, 3, 3, 11, 13 }, .base = 0.5 },
     .{ .name = "scar", .ramp = &.{ 2, 13, 15 }, .base = 0.55 },
     .{ .name = "apple", .ramp = &.{ 2, 4, 4, 7 }, .base = 0.5 },

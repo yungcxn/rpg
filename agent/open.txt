@@ -1,10 +1,13 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
-- crew tree-grow-1 (opus): the user's second tree backlash (leaves in the sky, a seam at the
-  top; flowers nice): botany checks (a hole inside wood, a pole into a leaf mass, a tip in
-  open sky), the crown grown by rule around the branch ends, no rejoining boughs, a sealed
-  realism critic; page 2026-12-05-tree-grow
+- tree-grow merged (crown grown by rule, botany checks hole, pole, tip in px raster and px
+  structure, gate line to row 470; page 2026-12-05-tree-grow in ask.txt). Weak: the blade node
+  twigs read as lollipops (q: clumps along the twig?), the right crown's lower clumps show little
+  wood, a stair notch at the trunk top (x 460-525, y 295-320), thresholds tuned on this tree
+  only, no snes tree references, no critic on the final render. q: the bake as a px subcommand
+  (still scratch-tree-grow/bake.py)? noticed: tree_menu.py lines over 100
+  cols; tube() tapers on i*step, not the real length
 - werewolf-game merged (the round 6 werewolf is the wolf form, levels by scariness; the user:
   really nice). Weak: grades under 90 on swing up, pounce down and up, the morph (lumpy outline,
   volume drift in the 3d render); the elbow tufts sit at the body centre (a model slip); px
@@ -50,16 +53,14 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   (100 to 200) are read nowhere: Game.max_health 6 and Game.max_stamina 100 cap hurt, heal,
   the well, apples and regen; the dev start's 16 shows nothing. Fix with the hud after lane
   ui-build merges: the hearts follow max health, the bar grows longer per vessel (the user)
-- leopard-4 done (page 2026-12-05-leopard-4 in ask.txt: the palette pick). Every take fails
-  the leopard read (5 sealed critics, 2/5: cheetah, bear, fox; thin reads feminine, wide reads
-  teddy bear): the head is the constant failure (ear base ink reads as brows, face marks merge
-  into one ink row, rosettes 2-3 px blobs, a flat profile snout, the shorts split the body, the
-  ear spots read as eyes from behind); roll grades 86 right, 40 down. q to the user: a hand
-  tuned face stamp (the playbook forbids it for new forms)? tear lines (a cheetah mark) or eye
-  rims and cheek spots? noticed: render.zig merge_lone merges a lone px unless its material is
-  detail (pupil beats wolf_eye); small parts over the skull draw contours inside the head even
-  welded; kb/design.txt's sand coat is take a's way. scratch-leopard-4 (539 MB) and rounds 1
-  to 3 to trash after the pick
+- crew leopard-5 (opus): the user picked take a's gold and wants the leopard comic and
+  exaggerated (the wolf and the vampire are the scary ones), six visually different takes (a
+  swagger, b big head, c noodle, d bruiser, e showman, f its own) with smaller front ears, more
+  dots, a comic walk; page 2026-12-05-leopard-5. Round 4's weak spots: kb in its result. Rounds
+  1 to 3 scratch and the leopard, leopard3 worktrees to trash after round 5's pick
+- crew wolf-front-1 (sonnet): the user: the werewolf's front face does not read as a face (the
+  eyes); cause measured, three face options on page 2026-12-05-wolf-front (agent/art/werewolf/
+  face_down_<n>.txt)
 - noticed (lane cards-fix): taps with step 1 between lose the second press (no release
   tick; tests/live/cards.txt still has one: tap right, step 1, tap left); the tap union lives
   in control.zig (a queue with a release tick per tap would end it); the slot pick golden
