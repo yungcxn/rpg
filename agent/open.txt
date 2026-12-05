@@ -1,22 +1,25 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
-- no crew job running (2026-12-05). Next: port the vamp-wolf round 6 picks (werewolf take
-  b, the vampire unlit with the blend; agent/crew/vamp-wolf-6 scratch: kits_wolf6.py,
-  vw6.zig, the f6 t6 m6 p6 ramps) into agent/blender and agent/tools as cyborg-6 did (a
-  lane). Open q: the vampire's switch time (the light's night factor (my pick), sunset
-  20.0, or the ambience dusk); tree menu: a Tree row in the pause menu, an
-  open animation; card q: art without player
-  sprites (object, old-world pictogram (my pick), scenes), long names (2 lines my pick),
-  the back; tool answers 1 to 5 of 2026-12-05 (herd ring, kite crank side, file 40 ticks,
-  claw on paw, hunch) unconfirmed by the user's own words.
+- lane vamp-wolf done (crew vamp-wolf-7, sonnet 1.34 usd; ~/Documents/rpg-lanes/vamp-wolf):
+  round 6 picks ported, 0 px diff, gate green; waits on the merge into main (this bg
+  session may write the main checkout once the user sets worktree bgIsolation none in
+  .claude/settings.json; the user picked that). Open q: the card back.
+- noticed (lane vamp-wolf): raster resolve() ties go by material index, so a reorder of
+  materials.zig moves pixels silently (a test pinning the order, or ties by name); the old
+  mist_step in px/page/vampire.zig differs from the picked mist (vampire_night.zig): cut it;
+  round 6 scratch to trash (s/.zig-cache 145 MB, and vamp-wolf-5's 334 MB).
+- the vampire form in the game (6g lane): two sprites a frame, cold noble then dusk over it
+  with keep = vampire_night.dusk_keep(lighting.by_night); the eyes and glow are 2d overlays
+  the game must redo.
 - next, top first:
   1. skill tree: the menu is built (lane tree, crew tree-3: Game.tree_open from the pause menu
      with T or pad triangle, src/game/tree/menu.zig logic, scene/tree_menu.zig draw, art/
      tree_parts.zig atlas layout, level_up and tree_knock sounds, the vampire wide drain node
-     55 of 93 cost; merged, captures rewritten); names and about lines are placeholders; open:
-     a Tree row in the pause menu (blesses controls goldens, max_ui 832), an open animation,
-     a hold sound, the light run brightening the wood; then each form's lane wires its
+     55 of 93 cost; merged, captures rewritten); names and about lines are placeholders;
+     picked: a Tree row in the pause menu (blesses controls goldens, max_ui 832) and an open
+     animation (a review page first); open: a hold sound, the light run brightening the
+     wood; then each form's lane wires its
      levels; px view paints an opaque off palette grey
   3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
      (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
@@ -64,8 +67,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      after flip (needs a scenes mode); blender pose marks sit in a 16 px padded cell
   8. cards (the user 2026-12-05): 3 worn cards, each a perk; the first is Slow Soul
      (wake); deck and system picked (kb/cards.txt: 21 cards with Haki and Afterclap);
-     look picked (kb/cards.txt look picks); open: the card art without player sprites,
-     long names (12 of 21 too wide for one line), the back; then the binder in code (its
+     look, art (solid silhouette) and 2 line names picked (kb/cards.txt); open: the back;
+     then the silhouettes drawn (a page), the binder in code (its
      27 materials, max_cell 1024 x 800; pocket numbers placeholders); cards-look scratch
      105 MB to trash
   9. the queue: death screen still air, wolf-change, wolf-art, hands and tree

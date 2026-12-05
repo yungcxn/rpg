@@ -16,14 +16,18 @@ cells: []u8,
 remap: ?*const [128]u8 = null,
 
 pub fn init(arena: std.mem.Allocator, seed: usize, w: usize) !Canvas {
-    const cells = try arena.alloc(u8, w * height);
+    return init_size(arena, seed, w, height);
+}
+
+pub fn init_size(arena: std.mem.Allocator, seed: usize, w: usize, h: usize) !Canvas {
+    const cells = try arena.alloc(u8, w * h);
     @memset(cells, 'g');
-    for (0..height) |y| for (0..w) |x| {
+    for (0..h) |y| for (0..w) |x| {
         if ((x * 7 + y * 13 + seed * 5) % fleck_period == 0 and (x + 2 * y) % 3 == 0) {
             cells[y * w + x] = 'l';
         }
     };
-    return .{ .w = w, .h = height, .cells = cells };
+    return .{ .w = w, .h = h, .cells = cells };
 }
 
 pub fn keep_at(x: f64, y: f64, fraction: f64) bool {

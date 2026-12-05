@@ -194,3 +194,4 @@
 2026-12-05-5 cyborg lane merged: weapon tools ported, cannon 5 final; saber page
 2026-12-05-6 vamp-wolf round 6 page up; night light hides the violet look
 2026-12-05-7 saber final (ribbon, lance with rounded tip); vamp-wolf 6 picked
+2026-12-05-8 vamp-wolf round 6 picks ported and merged (lane vamp-wolf)

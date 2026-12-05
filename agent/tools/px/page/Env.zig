@@ -8,6 +8,7 @@ io: std.Io,
 arena: std.mem.Allocator,
 dir: []const u8,
 width: usize = Canvas.width,
+height: usize = Canvas.height,
 
 pub const cyborg_spec: Rig.Spec = .{
     .frame_w = 48,
@@ -32,7 +33,7 @@ pub fn rig(env: Env, name: []const u8, spec: Rig.Spec) !Rig {
 }
 
 pub fn canvas(env: Env, seed: usize) !Canvas {
-    return Canvas.init(env.arena, seed, env.width);
+    return Canvas.init_size(env.arena, seed, env.width, env.height);
 }
 
 pub fn dummy(env: Env, c: Canvas, x: f64, y: f64, how: Canvas.Dummy) !void {

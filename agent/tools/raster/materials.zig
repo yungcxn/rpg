@@ -15,12 +15,23 @@ const inked_vampire = [_][2][]const u8{
     .{ "vampire_hair_dim", "vampire_collar_red" }, .{ "vampire_skin", "vampire_collar_red" },
 };
 
+fn same_material(listed: []const u8, name: []const u8) bool {
+    if (std.mem.eql(u8, listed, name)) return true;
+    const stem = "vampire_";
+    if (!std.mem.startsWith(u8, listed, stem)) return false;
+    for ([_][]const u8{ "vampire_cold_", "vampire_dusk_" }) |look| {
+        if (std.mem.startsWith(u8, name, look) and
+            std.mem.eql(u8, listed[stem.len..], name[look.len..])) return true;
+    }
+    return false;
+}
+
 pub fn is_inked(first: u8, second: u8) bool {
     const name_a = materials[first].name;
     const name_b = materials[second].name;
     for (inked ++ inked_vampire) |pair| {
-        const fwd = std.mem.eql(u8, pair[0], name_a) and std.mem.eql(u8, pair[1], name_b);
-        const back = std.mem.eql(u8, pair[0], name_b) and std.mem.eql(u8, pair[1], name_a);
+        const fwd = same_material(pair[0], name_a) and same_material(pair[1], name_b);
+        const back = same_material(pair[0], name_b) and same_material(pair[1], name_a);
         if (fwd or back) return true;
     }
     return false;
@@ -131,6 +142,48 @@ pub const materials = [_]Material{
     .{ .name = "tripod_string", .ramp = &.{1}, .detail = true, .bare = true },
     .{ .name = "tripod_bubble", .ramp = &.{15}, .detail = true },
     .{ .name = "tripod_vial", .ramp = &.{13}, .detail = true },
+    .{ .name = "wolf_l1_tip", .ramp = &.{ 1, 2, 5 }, .base = 0.5 },
+    .{ .name = "wolf_l1_fur", .ramp = &.{ 1, 2, 2, 5, 5, 7 }, .base = 0.4 },
+    .{ .name = "wolf_l1_eye", .ramp = &.{ 4, 7 }, .base = 0.8, .detail = true },
+    .{ .name = "wolf_l1_spike", .ramp = &.{ 1, 2, 2, 5 }, .base = 0.5 },
+    .{ .name = "wolf_l1_scar", .ramp = &.{ 7, 9 }, .base = 0.7, .detail = true },
+    .{ .name = "wolf_dusk2_eye", .ramp = &.{ 4, 15 }, .base = 0.85, .detail = true },
+    .{ .name = "wolf_dusk2_scar", .ramp = &.{ 1, 2 }, .base = 0.7, .detail = true },
+    .{ .name = "wolf_dusk2_bone", .ramp = &.{ 1, 3, 13 }, .base = 0.55 },
+    .{
+        .name = "wolf_dusk2_fur",
+        .ramp = &.{ 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 5, 5, 10, 10, 10 },
+        .base = 0.4,
+    },
+    .{ .name = "wolf_dusk2_tip", .ramp = &.{ 1, 2, 5, 10 }, .base = 0.5 },
+    .{ .name = "wolf_dusk2_muzzle", .ramp = &.{ 1, 2, 5, 5 }, .base = 0.45 },
+    .{ .name = "wolf_dusk2_paw", .ramp = &.{ 1, 2, 2 }, .base = 0.4 },
+    .{ .name = "wolf_dusk3_eye", .ramp = &.{ 4, 15 }, .base = 0.9, .detail = true },
+    .{ .name = "wolf_dusk3_scar", .ramp = &.{ 1, 2 }, .base = 0.75, .detail = true },
+    .{ .name = "wolf_dusk3_bone", .ramp = &.{ 1, 1, 15 }, .base = 0.55 },
+    .{ .name = "wolf_dusk3_gash", .ramp = &.{4}, .base = 0.8, .detail = true },
+    .{
+        .name = "wolf_dusk3_fur",
+        .ramp = &.{ 1, 1, 1, 1, 1, 1, 2, 3, 3, 3, 5, 5, 10, 10, 10 },
+        .base = 0.42,
+    },
+    .{ .name = "wolf_dusk3_tip", .ramp = &.{ 1, 1, 2, 10 }, .base = 0.5 },
+    .{ .name = "wolf_dusk3_muzzle", .ramp = &.{ 1, 1, 2, 5 }, .base = 0.45 },
+    .{ .name = "wolf_dusk3_paw", .ramp = &.{ 1, 1, 2 }, .base = 0.4 },
+    .{ .name = "vampire_cold_coat", .ramp = &.{ 1, 1, 1, 3 }, .base = 0.4 },
+    .{ .name = "vampire_cold_lining", .ramp = &.{ 3, 13, 15, 15 }, .base = 0.5 },
+    .{ .name = "vampire_cold_skin", .ramp = &.{ 13, 15, 15 }, .base = 0.55 },
+    .{ .name = "vampire_cold_hair", .ramp = &.{ 3, 13, 15 }, .base = 0.45 },
+    .{ .name = "vampire_cold_ink", .ramp = &.{ 1, 1, 3 }, .base = 0.45 },
+    .{ .name = "vampire_cold_hair_dim", .ramp = &.{ 3, 3, 13, 15 }, .base = 0.5 },
+    .{ .name = "vampire_cold_collar_red", .ramp = &.{ 1, 3, 13, 15 }, .base = 0.5 },
+    .{ .name = "vampire_dusk_coat", .ramp = &.{ 1, 1, 3, 10 }, .base = 0.4 },
+    .{ .name = "vampire_dusk_lining", .ramp = &.{ 2, 10, 10, 12 }, .base = 0.45 },
+    .{ .name = "vampire_dusk_skin", .ramp = &.{ 13, 15, 15 }, .base = 0.55 },
+    .{ .name = "vampire_dusk_hair", .ramp = &.{ 1, 1, 3 }, .base = 0.45 },
+    .{ .name = "vampire_dusk_ink", .ramp = &.{ 1, 1, 1 }, .base = 0.45 },
+    .{ .name = "vampire_dusk_hair_dim", .ramp = &.{ 1, 1, 3, 10 }, .base = 0.5 },
+    .{ .name = "vampire_dusk_collar_red", .ramp = &.{ 2, 10, 10, 9 }, .base = 0.5 },
 };
 
 pub fn material_index(name: []const u8) ?u8 {
@@ -179,4 +232,15 @@ test "the vampire's materials come after the older ones, dark ramps on the palet
     try t.expect(is_inked(material_index("vampire_hair_dim").?, material_index("vampire_coat").?));
     const red = material_index("vampire_collar_red").?;
     try t.expect(is_inked(material_index("vampire_skin").?, red));
+}
+
+test "the vampire's cold and dusk looks keep the base look's inked pairs" {
+    for ([_][]const u8{ "cold", "dusk" }) |look| {
+        var buf: [3][48]u8 = undefined;
+        const hair = try std.fmt.bufPrint(&buf[0], "vampire_{s}_hair", .{look});
+        const coat = try std.fmt.bufPrint(&buf[1], "vampire_{s}_coat", .{look});
+        const plain = try std.fmt.bufPrint(&buf[2], "vampire_{s}_ink", .{look});
+        try std.testing.expect(is_inked(material_index(hair).?, material_index(coat).?));
+        try std.testing.expect(!is_inked(material_index(hair).?, material_index(plain).?));
+    }
 }
