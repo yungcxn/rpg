@@ -13,6 +13,12 @@ system (the user's picks):
   (three small cards beside the hand slots). Cards stay worn through morphs.
 - the binder menu: a rendered leather binder (no navy plate), the card lifts, turns, slides
   into a worn pocket; a sleeve crinkle and a card snap.
+- look picks (the user 2026-12-05, page 2026-12-05-cards): the tin card (whole card in the
+  kind color, tin corners, a plate under the art); no player sprite in any card art (a
+  new player look must not force a card redo); the gold card far more obvious, its name
+  font gold (every other card's name white or silver); the binder the tan stitched folio
+  with brass corner caps and the belt strip of 3 worn slots; the slot-in the tug and
+  tossed arc with one flip; the hud the right minis (a kind rim around each).
 - hearts are numbers inside (quarter hearts and less), shown rounded down (the user).
 
 the deck (picked 2026-12-05):

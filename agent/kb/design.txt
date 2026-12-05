@@ -662,9 +662,10 @@ the human (the user 2026-12-04, crew human-kit concept):
   never bigger).
 - vamp-wolf round 5 picks (the user 2026-12-05): the werewolf takes dusk (grey violet to
   violet black) for levels 2 and 3, with a bit more brown kept and more shading in both, so
-  the change from level 1 is gradual. The vampire keeps two recolors as levels: cold noble
-  (black coat, silver hair, bone collar) the base, violet dusk (violet sheen and hair,
-  violet to gold collar) at the vampire branch's top level; red eyes in both.
+  the change from level 1 is gradual. The vampire keeps both cold noble (black coat,
+  silver hair, bone collar) and violet dusk (violet sheen and hair, violet to gold
+  collar), red eyes in both; the world switches them for now (the user 2026-12-05): cold
+  noble by day and in shade, violet dusk from sunset through the night.
 - menu art (the user 2026-12-05): a second atlas, loaded once, for big menu images (the
   skill tree's rendered tree, later the card binder, a title screen); the world sheet stays.
 - vamp-wolf round 4 verdicts (the user 2026-12-05): the blood shield the airier take (a,
