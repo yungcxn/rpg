@@ -186,3 +186,5 @@
 2026-12-04-40 affinity page 1 decided; cyborg round 4 started (saber via the real pipeline)
 2026-12-04-41 fixes2 merged; affinity page 2 decided; cards; concept rounds started
 2026-12-04-42 cards decided; limiter merged; tree, cyborg, vamp-wolf round pages up
+2026-12-04-43 mob specialties picked for the five built mobs; their preview running
+2026-12-05-1 vamp-wolf round 4 verdicts; round 5 (stopped and restarted for the red eyes rule)

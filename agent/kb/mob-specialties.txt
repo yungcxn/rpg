@@ -1,0 +1,262 @@
+mob specialties: crew mob-specialties concept (opus, 2026-12-05). The user picked the built
+five (kb/design.txt); the planned ones are proposals, confirmed when each mob is built.
+
+Mob specialties concept, 2026-12-05. I only read files and wrote nothing. I picked these names;
+  the user picks the final ones.
+
+Rules every specialty follows: one rule per mob, shown by the body, the lamp or the ground (the
+  lamp keeps warm, hot = parryable, snow = roll only, dark). No feed-it-till-it-bursts (Glut), no
+  water-on-hot (Quench), no herd buffs (Kin Hum), no small riders (Hitchers), no fill bands
+  (Waterline), no words. Ballast stays subtle. Nothing here is about gods or worship. Each mob gets
+  its own verb, different from the banger's Turnabout (turn it) and the tripod's Footing (knock its
+  legs away).
+
+My picks in short: grazer Boundary, crab Freewheel, collie Shed, kite Winding, pigeonhole Decoy
+  Parcel. Planned: buzzard Carrion, baler Rebale, condenser Nearest Metal, shrike Flush, stag Bind,
+  lamp heron Narrowing Pool, burning glass Focal Ring, murmuration Strike the Ball, mower Stripes,
+  pike Shadow Strike.
+
+BUILT FIVE (two or three options each, my pick first)
+
+GRAZER (an old lawn bot gone wild)
+A BOUNDARY (pick). Verb: lure it to its edge, knock it out of bounds.
+  rule: each grazer keeps to the lawn its old buried wire marks. It never crosses the edge by
+  itself. A lunge that would cross brakes hard at the line (skid, dust) and it rocks there,
+  open for 30 ticks. Knocked over the line it loses the signal: it turns in place with its lamp
+  blinking dark, open for 60 ticks, then crawls back.
+  screen: its lawn is a patch of shorter, lighter grass with a clear edge (a ground read, big at
+    1x).
+  Fatigue: the brake loads its front face forward; your hit from across the line is the reverse
+    load,
+  so every baited lunge is one crack cycle.
+  knock: a grazer knocked into a neighbour's lawn gets shoved out by the owner (both take
+  collision damage).
+  nature: machines still doing their last job, too literally (kb/directions.txt:18). Real robot
+  mowers do stop at a perimeter wire.
+  answers: Boulderhead and Shepherd's Reach (knock it out), Ram Boots (shove), Wren (punish the
+    brake).
+B STARTLE. Verb: catch it unaware, aim it.
+  rule: a hit from behind, or while it grazes (head down, lamp warm), makes it bolt straight
+  along its facing (lamp snow, roll only) until it hits a wall or a body. Every stop is a
+  collision (both take damage; if it hits you, extra).
+  screen: a stretched run pose and a dust trail. Fatigue: the stop at a wall is a front crack.
+  nature: herd animals bolt. answers: Shears (from behind), leopard stalk, Hedgecutter (cut the
+    grass to see it graze).
+  risk: close to Turnabout (a machine aimed into its own herd).
+
+CRAB (hubcap shell, fiddler claw, tucks after a chain's second hit)
+A FREEWHEEL (pick). Verb: bowl it.
+  rule: the tucked crab is a hubcap again. A front hit still clinks (as built). A side hit on
+  the rim stands it on edge and it rolls along the hit's line (about 2 px a tick, a snow rim
+  glint) until something stops it. Walls, wrecks, rocks and bodies are all collisions, with
+  extra damage if it rolls into you. Bridgebreaker's heavy still opens the tuck as decided.
+  screen: the edge-on spin frames that already exist (spin 4) plus a dust line.
+  Fatigue: a side hit plus the stop at the far side is one cycle, so one crack per roll; batting it
+  twice from the same side peens.
+  nature: a hubcap is a wheel's face, so tucked it becomes the wheel.
+  answers: Shepherd's Reach (its sweep is a side hit), Boulderhead (long rolls, wall slams), wolf
+    claws left and right.
+  risk: the Mario shell trope. Ours differs: the crab chooses to tuck and you choose the side.
+B LOPSIDED. Verb: make it pivot.
+  rule: the big claw shields its side (hits there clink). It sidesteps fast to keep that claw
+  toward you but pivots slowly (20 ticks a quarter turn). Cross its front line to catch it mid-
+    pivot.
+  screen: the lopsided silhouette, which is already the facing read.
+  Fatigue: the claw side peens and the small side cracks.
+  answers: leopard's turning bound, cyborg dash behind it, Wren's lunge. risk: overlaps Turnabout.
+
+COLLIE (herding machine, beacon lamp, whistles the herd one at a time)
+A SHED (pick). Verb: split the herd.
+  rule: the collie must keep every member inside its herd circle. A grazer knocked past the edge
+  is a stray. The collie breaks off, beacon blinking at the stray, and drives it back. Its back
+  is to you and its path is fixed. With two strays it fetches the nearer one; the other goes off
+  on its own as a lone grazer.
+  screen: the beacon aimed at the stray, a gallop out and back.
+  Fatigue: it passes you going out and coming back, so side hits from opposite sides are free
+    cycles.
+  knock: its drive into the stray is a collision; both take damage.
+  nature: "shedding" (separating sheep from the flock) is a real sheepdog trial task, here turned
+    into the collie's weakness.
+  answers: Shepherd's Reach (built for breaking herds), Well Chain (pull a member out of the
+  circle), Boulderhead. Ragebait does the opposite and pulls the herd tight.
+B THE EYE. Verb: stare it down, step into it.
+  rule: while you face it, it freezes in its crouch and creeps closer (1 px every 8 ticks,
+  beacon steady). Turn your back, for example to fight a grazer, and it drives at once (snow).
+    Within
+  16 px of creeping it nips (hot).
+  screen: crouch plus steady beacon against the gallop, both poses already exist.
+  knock: a drive into your back knocks you into the herd (extra damage under the decided rule).
+  nature: real collies hold sheep with a stare and a creep.
+  answers: the soft lock (keep facing it), the wolf howl (breaks the stare), vampire mist step.
+
+KITE AND REEL (the wire is taut only in gusts)
+A WINDING (pick). Verb: wind it down.
+  rule: the reel's drum turns like a crank under hits. A hit from the reel's left winds the wire
+  in, a hit from its right pays it out. Wound in, the kite flies lower, the sweep arc gets
+  smaller and the kite comes into reach. Fully wound, it is hauled onto the drum and tangles (open).
+  Paid out, the arc and the dive grow.
+  screen: the kite's gap over its shadow, the wire's length, the crank arm turning, a ratchet
+    click per notch.
+  Fatigue: winding in and out alternately cracks the drum. Winding one way only peens it, and
+    winds it down faster.
+  knock: a kite hauled down hits whatever is under it.
+  nature: a winch's one job is to wind.
+  answers: Hedgecutter (alternates by itself), Well Chain (hooks the slack wire), cyborg cannon
+    from range.
+B SLACK CUT (already in the spec). Verb: cut it in the lull.
+  rule: the wire can only be cut while it is slack (dotted wine). Cut, the kite drifts west and
+    the reel fights alone.
+  answers: Hedgecutter, Shears, saber.
+C SNAG. The taut line flings whatever it touches (grazers, the collie) toward the reel, and they
+  collide
+  with it. Verb: lure. Risk: a third "use the herd against itself" next to Turnabout.
+
+PIGEONHOLE (mail sorter, catches throws, grabs and throws the player)
+A DECOY PARCEL (pick). Verb: throw it a parcel.
+  rule: anything thrown into its open V during the post wind-up (lamp snow) is caught instead of
+  you and filed: 20 ticks with its back turned and its slot grid weak (2x). A knocked grazer
+  flying into the V counts too: too big to file, it jams the tongs, open for 40 ticks.
+  Fatigue: every filing turns its back to you, a free back face.
+  nature: a sorter cannot leave a parcel unsorted.
+  answers: Well Chain (pulls pots and scrap to you as parcels), any throw, Boulderhead (knock a
+  grazer into the V).
+  note: the spec's "six slots full, it leaves" is Glut shaped. I suggest dropping it or keeping it
+    quiet.
+B MIS-SORT. Each slot row takes one kind (sand = pots and apples, haze = rocks, sky = scrap). The
+  right kind is filed cleanly; the wrong kind jams it (60 ticks, sparks from the slots).
+  risk: a 2x2 slot lamp may not tell three kinds apart at 1x.
+
+PLANNED (one each)
+
+BUZZARD: CARRION. Verb: bait it.
+  rule: it stoops only on the broken: a machine whose poise bar you broke, a snapped plate lying
+  on the ground (Fatigue debris is food), or you on an empty stamina bar.
+  screen: its cross shadow shrinks onto the target (64 to 16 px). Grounded, it mantles with wings
+    wide.
+  Fatigue: its mantled front clinks and peens; the flanks crack. Snapping a plate calls it in.
+  knock: knock it off its food and the buzzard is the one that collides.
+  answers: Shears on the flanks, Well Chain (pull the food away so it follows), keeping some
+    stamina.
+
+BALER: REBALE. Verb: deny it the hay.
+  rule: its hay is its armour and poise. Hits tear off flakes, which lie on the ground. Bare
+  (24x12) it runs for loose hay and rebales in 60 ticks. Scatter, burn or pull the hay away.
+  Fatigue: hay takes no cracks; only the bare machine has faces, so the fight has two phases.
+  knock: its roll unrolls on solids; a rolling bale is a collision.
+  answers: fire (human tool), werewolf (runs through the burning bale), Shepherd's Reach (scatters
+    flakes),
+  Well Chain. risk: Hedgecutter's cut grass is hay, so cutting near it feeds it (keep that or not).
+
+CONDENSER: NEAREST METAL. Verb: stand behind metal.
+  rule: each charged can fires one arc at the nearest conductor within 48 px: lamp posts, the
+  car, fence wire, machines, you. The target sparks 16 ticks before.
+  screen: the firing can turns snow, the spark at the target.
+  knock: knock a grazer between you and it to make a lightning rod. Knocked into metal, it
+  dumps every can at once and runs home empty.
+  weakness: the cyborg is always the nearest metal, so this is the cyborg's bad matchup. The
+  wolf and the vampire's mist do not draw arcs.
+  answers: werewolf, vampire mist step, Boulderhead (knock it into the car).
+
+SHRIKE: FLUSH. Verb: flush its prey.
+  rule: running through long grass lifts specks (the murmuration's day feeders). It dives on a
+  speck instead of you and lands spiking it on its bramble larder: your opening of about 40 ticks.
+    With
+  no prey up, it dives at you.
+  Fatigue: too small to matter. knock: knock it into its own bramble and the thorns hit it.
+  answers: any form running through grass, Hedgecutter (but cut grass flushes nothing).
+
+STAG: BIND. Verb: out-stamina it.
+  rule: parry its antler thrust and the antlers lock on your blade. Both stamina bars drain; the
+  first one empty is thrown 32 px (it: riposte; you: huffing). The wolf's howl challenges it.
+  screen: its stamina shows as the lit crossbars of its yagi antlers (snow to dark), not a bar
+  over its head.
+  Fatigue: the bind pushes one way (peens); breaking out sideways is the reverse load.
+  knock: the throw is a knock, so a thrown stag hitting a tree or another body is a collision.
+  answers: Wren (its parry refunds stamina, so it wins binds), stamina pieces, werewolf.
+
+LAMP HERON: NARROWING POOL. Verb: step out of the light, hide your light.
+  rule: its light pool shrinks onto you and marks where the stab will land. It hunts the brightest
+    light:
+  lantern off and it loses you; a Scare 'em flare draws its stab.
+  Fatigue: its head stuck in the ground can be hit from both sides, a free cycle.
+  knock: knocked while stuck, its pole rocks into a real streetlamp, a collision.
+  answers: lantern off (q), Scare 'em, Wren parry (cracks its glass), vampire at night.
+
+BURNING GLASS: FOCAL RING. Verb: hug it or stand in shade.
+  rule: the burn spot sits on a ring at its focal distance, on sunlit ground only. Inside the
+  ring is safe, and shade turns the spot off.
+  Fatigue: shell faces as usual; flipped, its belly takes double (spec).
+  knock: a grazer knocked onto the spot burns, and it burns machines too.
+  answers: shade, cloudy weather, Boulderhead (flips it), werewolf (fire-proof, if the burn counts
+    as fire:
+  your call).
+
+MURMURATION: STRIKE THE BALL. Verb: hit it at its densest.
+  rule: its hp is a head count, thinned most where the flock is tight: the ball is the
+  opening, the ribbon pour is roll only.
+  Fatigue: none, a flock has no plates. knock: a grazer knocked through the ball thins it like a
+    hit.
+  answers: wolf howl (scatters it), charged cyborg cannon, vampire bat swarm, Boulderhead (a body
+    as a club).
+
+MOWER: STRIPES. Verb: stand on the mown.
+  rule: it mows like a lawn. Each charge is one straight stripe; the next comes back the opposite
+  way one deck width over, and it never charges a mown stripe twice. Each pass costs the field its
+    cover
+  (tall grass hides you from it).
+  screen: the field's light and dark stripes, easy to read at 1x.
+  Fatigue: its passes alternate direction, so side hits as it passes each way are free cycles. It
+    is the
+  Fatigue teacher.
+  knock: anything in a stripe is flung out sideways (grazers into each other).
+  answers: leopard (bounds across stripes), Pop Caps timed on the next stripe, Bridgebreaker on
+    the skid.
+
+PIKE: SHADOW STRIKE. Verb: bait it with your shadow.
+  rule: it strikes at what darkens the water: your sun shadow (long at evening, short at noon),
+  the lantern's glow at night. Show your shadow from the bank, step back, and it lands stranded.
+  Fatigue: its stranded flops alternate sides, a free cycle per flop.
+  knock: knocked back into the water, the opening ends; knocked into bank rocks, a wall slam.
+  answers: the human at evening, cyborg cannon on the stranded fish. Idea (not decided): the vampire
+  casts no shadow, so the pike ignores it.
+
+WHICH FORMS AND WEAPONS FIT BEST
+- Boulderhead and Shepherd's Reach: Boundary, Freewheel, Shed, Decoy Parcel (knocks are the verb).
+- Well Chain: Shed, Winding, Decoy Parcel, Carrion, Rebale (pulls things into place).
+- Hedgecutter: Winding and Stripes (it alternates by itself); careful with the baler and the shrike.
+- Wren: Bind and Narrowing Pool (parries). Shears: Startle, Carrion (flanks).
+- werewolf: the howl answers The Eye, the stag and the murmuration; fire-proof against the baler
+  and the burning glass.
+- cyborg: weak against the condenser, strong at range against the kite and the pike.
+- vampire: mist step against the condenser and The Eye; dark at night against the heron.
+- leopard: Lopsided, Stripes, Startle (stalk).
+
+RISKS
+- Boundary needs visible lawn patches. I did not check whether the grass system draws cut grass.
+  Herd members wander around their leader, which clashes with fixed lawns (one shared herd lawn?).
+- Four specialties lean on knocking machines into each other (Startle, Snag, Freewheel, Stripes)
+  next to Turnabout. Keep at most two as picks so it doesn't get samey.
+- The pigeonhole's six-slot exit and the baler's rebale both sit near Glut. Rebale is armour, not
+  feeding, but the user may read it as feeding.
+- Freewheel is close to the Mario shell; Shadow Strike and Focal Ring need shadows the game sim
+  computes that match the drawn ones exactly.
+- Mis-sort and the stag's antler lamps rely on 2-4 px lamps reading at 1x. Unproven.
+- No web search was done, so how original these are is my own judgement.
+
+NOTICED
+- The brief calls the kite and the pigeonhole built, but I found no kite or pigeonhole in
+  src/game. The built kinds I saw in code are grazer, crab, collie, banger and tripod.
+- Annealing by fire (affinity result:108) is not in the decided Fatigue lines (design.txt:611).
+  I did not use it.
+
+Q (left open, did not ask anyone)
+- Grazer: Boundary or Startle; collie: Shed or The Eye? (my picks: Boundary, Shed)
+- Pigeonhole: keep "six full, it leaves" or drop it as Glut-like?
+- Does the vampire cast a shadow (for the pike)? Does the burning glass's heat count as fire
+  for the werewolf?
+
+NOT CHECKED
+- No code read beyond greps: cut grass state, shadow tests, robot slots, the herd circle radius.
+- kb/combat-plan.txt and kb/forms-plan.txt. Of kb/enemy-concepts.txt I read only the
+  kite/pigeonhole/burning glass, lamp heron, murmuration, mower/pike notes and the 15 concepts.
+- Web search for prior art.
