@@ -2,7 +2,9 @@
 // share or a tool-started job (critic, research, proof loop) pays. The job is a dir:
 // task.txt in (the whole brief: the crew member knows nothing else), result.txt and meta.txt
 // out (meta.txt: state running with the pid while it runs, then done or error, cost, turns;
-// stop a job: kill -- -<pid>). Sonnet by default; --opus only for hard work sonnet failed at.
+// stop a job: kill -- -<pid>). run.jsonl: claude's stream-json events as they arrive, one line
+// each, for the board (the main session never reads it). Sonnet by default; --opus only for
+// hard work sonnet failed at.
 // usage: zig run agent/tools/crew.zig -- <job dir> [--opus] [--usd n] [--turns n]
 //        [--tools Read,Grep,Glob] [--sealed]
 //        crew check [dir]: every job (agent/crew and below) still marked running: alive and
@@ -25,7 +27,6 @@ pub const Opts = struct {
     sealed: bool = false,
 };
 
-// the crew member's frame: what holds for every job
 const rules =
     \\You are a crew member started by a tool, not talking to a person. Your whole brief is
     \\the prompt. Write files only where the brief allows, by default only inside the job
@@ -52,7 +53,6 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
     if (args.len < 2) usage();
-    // the project hooks are for the main session: a crew member skips them (hook.zig)
     var env = try init.environ_map.clone(arena);
     try env.put("AGENT_CREW", "1");
     if (std.mem.eql(u8, args[1], "judge")) return judge.run(io, arena, &env, args[2..]);
@@ -62,13 +62,11 @@ pub fn main(init: std.process.Init) !void {
         try check(io, arena, if (args.len > 2) args[2] else crew_dir, &w.interface);
         return w.interface.flush();
     }
-    // its own process group, so kill -- -<pid> stops this job and its claude, nothing else
     _ = std.os.linux.setpgid(0, 0);
     const parsed = try run_job(io, arena, &env, args[1], try parse(args[2..]));
     if (parsed.is_error) std.process.exit(1);
 }
 
-/// One job: task.txt in, result.txt and meta.txt out.
 pub fn run_job(
     io: Io,
     arena: std.mem.Allocator,
@@ -79,7 +77,6 @@ pub fn run_job(
     const root = Io.Dir.cwd();
     const task_path = try std.fs.path.join(arena, &.{ job, "task.txt" });
     const task = try root.readFileAlloc(io, task_path, arena, .unlimited);
-    // sealed, claude starts inside the job dir: the brief names it by its whole path
     const named = if (opts.sealed) try root.realPathFileAlloc(io, job, arena) else job;
     const prompt = try std.fmt.allocPrint(arena, "job dir: {s}\n\n{s}", .{ named, task });
     const meta_path = try std.fs.path.join(arena, &.{ job, "meta.txt" });
@@ -90,18 +87,46 @@ pub fn run_job(
             opts.model, pid, Io.Timestamp.now(io, .real).toSeconds(),
         }),
     });
-    const r = try std.process.run(arena, io, .{
+    const run_path = try std.fs.path.join(arena, &.{ job, "run.jsonl" });
+    const stderr_path = try std.fs.path.join(arena, &.{ job, "stderr.tmp" });
+    const run_file = try root.createFile(io, run_path, .{});
+    defer run_file.close(io);
+    const stderr_file = try root.createFile(io, stderr_path, .{});
+    defer stderr_file.close(io);
+    var child = try std.process.spawn(io, .{
         .argv = try argv(arena, opts, prompt),
         .environ_map = env,
         .cwd = if (opts.sealed) .{ .path = job } else .inherit,
+        .stdin = .ignore,
+        .stdout = .pipe,
+        .stderr = .{ .file = stderr_file },
     });
-    const parsed = std.json.parseFromSliceLeaky(Result, arena, r.stdout, .{
-        .ignore_unknown_fields = true,
-    }) catch Result{ .result = r.stdout, .is_error = true };
+    defer child.kill(io);
+    var stream: Stream = .{};
+    var read_buf: [64 * 1024]u8 = undefined;
+    var reader = child.stdout.?.reader(io, &read_buf);
+    var offset: u64 = 0;
+    while (true) {
+        reader.interface.fill(1) catch break;
+        const chunk = reader.interface.buffered();
+        try run_file.writePositionalAll(io, chunk, offset);
+        offset += chunk.len;
+        try stream.feed(arena, chunk);
+        reader.interface.toss(chunk.len);
+    }
+    try stream.finish(arena);
+    _ = try child.wait(io);
+    const parsed = stream.result orelse Result{
+        .result = "no result event in run.jsonl",
+        .is_error = true,
+    };
+    var stderr_buf: [4096]u8 = undefined;
+    const stderr_text = root.readFile(io, stderr_path, &stderr_buf) catch "";
+    root.deleteFile(io, stderr_path) catch {};
     const result_path = try std.fs.path.join(arena, &.{ job, "result.txt" });
     try root.writeFile(io, .{ .sub_path = result_path, .data = parsed.result });
     const state = if (parsed.is_error) "error" else "done";
-    const stderr = std.mem.trim(u8, r.stderr, "\n");
+    const stderr = std.mem.trim(u8, stderr_text, "\n");
     const meta = try std.fmt.allocPrint(
         arena,
         "state {s}\nmodel {s}\ncost_usd {d:.3}\nturns {d}\nsecs {d}\nstderr {s}\n",
@@ -117,11 +142,134 @@ pub fn run_job(
     return parsed;
 }
 
+pub const Stream = struct {
+    line: std.ArrayList(u8) = .empty,
+    too_long: bool = false,
+    result: ?Result = null,
+
+    const max_line = 16 << 20;
+    const Event = struct {
+        type: []const u8 = "",
+        result: []const u8 = "",
+        is_error: bool = false,
+        total_cost_usd: f64 = 0,
+        num_turns: u32 = 0,
+        duration_ms: u64 = 0,
+    };
+
+    pub fn feed(self: *Stream, gpa: std.mem.Allocator, chunk: []const u8) !void {
+        var rest = chunk;
+        while (std.mem.indexOfScalar(u8, rest, '\n')) |at| {
+            try self.append(gpa, rest[0..at]);
+            try self.end_line(gpa);
+            rest = rest[at + 1 ..];
+        }
+        try self.append(gpa, rest);
+    }
+
+    pub fn finish(self: *Stream, gpa: std.mem.Allocator) !void {
+        try self.end_line(gpa);
+    }
+
+    fn append(self: *Stream, gpa: std.mem.Allocator, part: []const u8) !void {
+        if (self.too_long) return;
+        if (self.line.items.len + part.len > max_line) {
+            self.too_long = true;
+            self.line.clearRetainingCapacity();
+            return;
+        }
+        try self.line.appendSlice(gpa, part);
+    }
+
+    fn end_line(self: *Stream, gpa: std.mem.Allocator) !void {
+        defer {
+            self.line.clearRetainingCapacity();
+            self.too_long = false;
+        }
+        const text = std.mem.trim(u8, self.line.items, " \r");
+        if (self.too_long or std.mem.indexOf(u8, text, "\"result\"") == null) return;
+        const event = std.json.parseFromSliceLeaky(Event, gpa, text, .{
+            .ignore_unknown_fields = true,
+        }) catch return;
+        if (!std.mem.eql(u8, event.type, "result")) return;
+        self.result = .{
+            .result = try gpa.dupe(u8, event.result),
+            .is_error = event.is_error,
+            .total_cost_usd = event.total_cost_usd,
+            .num_turns = event.num_turns,
+            .duration_ms = event.duration_ms,
+        };
+    }
+};
+
+fn feed_all(gpa: std.mem.Allocator, pieces: []const []const u8) !?Result {
+    var stream: Stream = .{};
+    for (pieces) |piece| try stream.feed(gpa, piece);
+    try stream.finish(gpa);
+    return stream.result;
+}
+
+test "stream: the result event is found however the bytes are cut" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const text =
+        \\{"type":"system","subtype":"init","result":"x"}
+        \\{"type":"assistant","message":{"content":[{"type":"text","text":"result"}]}}
+        \\{"type":"result","subtype":"success","is_error":false,"duration_ms":125000,
+        \\ "num_turns":7,"result":"done\nfine","total_cost_usd":0.5}
+    ;
+    const flat = try std.mem.replaceOwned(u8, arena.allocator(), text, ",\n \"num", ",\"num");
+    var cut: usize = 0;
+    while (cut <= flat.len) : (cut += 1) {
+        const r = (try feed_all(arena.allocator(), &.{ flat[0..cut], flat[cut..] })).?;
+        try std.testing.expectEqualStrings("done\nfine", r.result);
+        try std.testing.expectEqual(@as(u32, 7), r.num_turns);
+        try std.testing.expectEqual(@as(u64, 125000), r.duration_ms);
+        try std.testing.expect(!r.is_error);
+    }
+}
+
+test "stream: a partial last line, no newline, still parses at the end" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const r = (try feed_all(arena.allocator(), &.{
+        "{\"type\":\"result\",\"result\":\"ok\",\"num_turns\":1}",
+    })).?;
+    try std.testing.expectEqualStrings("ok", r.result);
+    const cut = try feed_all(arena.allocator(), &.{"{\"type\":\"result\",\"resu"});
+    try std.testing.expect(cut == null);
+}
+
+test "stream: an error result keeps is_error, no result event gives null" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const r = (try feed_all(arena.allocator(), &.{
+        "{\"type\":\"result\",\"subtype\":\"error_max_turns\",\"is_error\":true,",
+        "\"num_turns\":30,\"total_cost_usd\":1.25}\n",
+    })).?;
+    try std.testing.expect(r.is_error);
+    try std.testing.expectEqual(@as(u32, 30), r.num_turns);
+    try std.testing.expectEqualStrings("", r.result);
+    const none = try feed_all(arena.allocator(), &.{
+        "{\"type\":\"system\"}\n{\"type\":\"assistant\",\"x\":\"result\"}\nnot json result\n\n",
+    });
+    try std.testing.expect(none == null);
+}
+
+test "stream: a line over the cap is dropped, the next one still parses" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    var stream: Stream = .{};
+    const big = try arena.allocator().alloc(u8, Stream.max_line / 2 + 1);
+    @memset(big, 'a');
+    try stream.feed(arena.allocator(), big);
+    try stream.feed(arena.allocator(), big);
+    try stream.feed(arena.allocator(), "\n{\"type\":\"result\",\"result\":\"after\"}\n");
+    try std.testing.expectEqualStrings("after", stream.result.?.result);
+}
+
 pub const crew_dir = "agent/crew";
 
-/// One line per job under `root_path` whose meta.txt still says running: alive with its
-/// minutes since the start, or lost (its process gone, no end reported). Nothing when all
-/// ended.
 pub fn check(io: Io, gpa: std.mem.Allocator, root_path: []const u8, out: *Io.Writer) !void {
     var dir = Io.Dir.cwd().openDir(io, root_path, .{ .iterate = true }) catch return;
     defer dir.close(io);
@@ -201,8 +349,6 @@ pub fn parse(args: []const []const u8) !Opts {
     return o;
 }
 
-// --tools takes tool names, --allowedTools the rules: "Read,Bash(zig fmt:*),Bash(git diff:*)"
-// gives the names "Read,Bash" (each once) and the rules as written
 fn tool_names(gpa: std.mem.Allocator, rules_list: []const u8) ![]const u8 {
     var names: std.ArrayList(u8) = .empty;
     var it = std.mem.splitScalar(u8, rules_list, ',');
@@ -222,14 +368,15 @@ fn tool_names(gpa: std.mem.Allocator, rules_list: []const u8) ![]const u8 {
 fn argv(gpa: std.mem.Allocator, o: Opts, prompt: []const u8) ![]const []const u8 {
     var out: std.ArrayList([]const u8) = .empty;
     try out.appendSlice(gpa, &.{
-        "claude",               "-p",
-        "--model",              o.model,
-        "--output-format",      "json",
-        "--max-turns",          o.turns,
-        "--max-budget-usd",     o.usd,
-        "--tools",              try tool_names(gpa, o.tools),
-        "--allowedTools",       o.tools,
-        "--permission-prompts", "none",
+        "claude",                     "-p",
+        "--model",                    o.model,
+        "--output-format",            "stream-json",
+        "--verbose",                  "--max-turns",
+        o.turns,                      "--max-budget-usd",
+        o.usd,                        "--tools",
+        try tool_names(gpa, o.tools), "--allowedTools",
+        o.tools,                      "--permission-prompts",
+        "none",
     });
     try out.appendSlice(gpa, &.{ "--permission-mode", "auto" });
     try out.appendSlice(gpa, &.{
@@ -254,6 +401,15 @@ test "options: sonnet and read only by default, opus and caps on request" {
     defer arena.deinit();
     const a = try argv(arena.allocator(), o, "p");
     try std.testing.expectEqualStrings("p", a[a.len - 1]);
+    var streamed = false;
+    var persisted = false;
+    for (a, 0..) |x, i| {
+        if (std.mem.eql(u8, x, "--output-format")) {
+            streamed = std.mem.eql(u8, a[i + 1], "stream-json");
+        }
+        if (std.mem.eql(u8, x, "--no-session-persistence")) persisted = true;
+    }
+    try std.testing.expect(streamed and persisted);
     const auto = for (a, 0..) |x, i| {
         if (std.mem.eql(u8, x, "--permission-mode")) break std.mem.eql(u8, a[i + 1], "auto");
     } else false;

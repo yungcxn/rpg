@@ -110,6 +110,36 @@ details summary {
 }
 details summary::before { content: "▸ "; }
 details[open] summary::before { content: "▾ "; }
+
+#live { padding: 16px 28px 0; max-width: 1500px; margin: 0 auto; }
+#live:empty { display: none; }
+.panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
+.pane { display: flex; flex-direction: column; min-width: 0; height: 380px; }
+.pane .bar {
+  display: flex; gap: 10px; align-items: baseline; padding: 8px 14px;
+  border-bottom: 1px solid var(--line); font: 12px ui-monospace, monospace; color: var(--accent);
+}
+.pane .bar .min { margin-left: auto; color: var(--mute); }
+.pane.done .bar { color: var(--mute); }
+.pane .feed { flex: 1; overflow-y: auto; padding: 6px 14px 10px; font-size: 12.5px; }
+.pane .feed > div { padding: 2px 0; overflow-wrap: anywhere; }
+.pane .msg { color: var(--text); white-space: pre-wrap; padding: 4px 0; }
+.pane .tool { color: var(--accent); font: 12px ui-monospace, monospace; }
+.pane .tool b { color: var(--warm); font-weight: 600; }
+.pane .res { color: var(--dim); font: 12px ui-monospace, monospace; cursor: pointer; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.pane .res.open { white-space: pre-wrap; color: var(--mute); }
+.pane .res.err { color: #e06c75; }
+.pane .note { color: var(--dim); font-size: 11px; }
+.pane .end { color: var(--good); font: 12px ui-monospace, monospace; }
+.folded { margin-top: 10px; }
+.folded .one {
+  display: flex; gap: 12px; padding: 5px 14px; color: var(--mute); cursor: pointer;
+  font: 12px ui-monospace, monospace;
+}
+.folded .one:hover { background: #1a1d24; }
+.folded .one.open { color: var(--accent); }
+.folded .one .info { margin-left: auto; color: var(--dim); }
 </style>
 </head>
 <body>
@@ -118,10 +148,12 @@ details[open] summary::before { content: "▾ "; }
   <h1>rpg · worklog</h1>
   <span class="sub" id="sub">agent/open.txt · ask.txt · log.txt</span>
 </header>
+<div id="live"></div>
 <main id="main"></main>
 <script>
 // the board: agent/open.txt, ask.txt, log.txt and the crew jobs (agent/crew/<job>/meta.txt,
-// task.txt's first line) read live (2 s), nothing written back
+// task.txt's first line) read live (2 s), every running job's chat from run.jsonl (3 s),
+// nothing written back
 const files = ['open.txt', 'ask.txt', 'log.txt'];
 // a job running this long is worth a look (crew check tells running from lost)
 const stale_min = 30;
@@ -192,23 +224,224 @@ function links(text) {
 
 const get = p => fetch('/' + p, { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
 
-// the crew jobs still marked running: name, model, minutes since the start, the brief's
-// first line
+// every crew job: name, state, model, minutes since the start (running), the brief's first
+// line (running), cost, turns and seconds (ended), run.jsonl known to exist (cached once ended)
+const has_run = new Map();
 async function jobs() {
   const names = (await get('crew/')).split('\n').filter(Boolean);
   const metas = await Promise.all(names.map(n => get(`crew/${n}/meta.txt`)));
-  const running = names.map((n, i) => ({ n, meta: metas[i] }))
-    .filter(j => j.meta.startsWith('state running'));
-  return Promise.all(running.map(async j => {
+  const all = names.map((n, i) => ({ n, meta: metas[i] })).filter(j => j.meta);
+  return Promise.all(all.map(async j => {
     const field = k => (j.meta.match(new RegExp(`^${k} (.*)$`, 'm')) || [])[1] || '';
-    const task = (await get(`crew/${j.n}/task.txt`)).split('\n')[0].replace(/^Job:\s*/, '');
-    const started = Number(field('started'));
-    const min = started ? Math.floor((Date.now() / 1000 - started) / 60) : null;
-    return { name: j.n, model: field('model'), min, task };
+    const state = j.meta.startsWith('state running') ? 'running' : field('state');
+    const out = { name: j.n, state, model: field('model'), min: null, task: '',
+      cost: field('cost_usd'), turns: field('turns'), secs: field('secs') };
+    if (state === 'running') {
+      out.task = (await get(`crew/${j.n}/task.txt`)).split('\n')[0].replace(/^Job:\s*/, '');
+      const started = Number(field('started'));
+      out.min = started ? Math.floor((Date.now() / 1000 - started) / 60) : null;
+      has_run.set(j.n, true);
+    } else if (!has_run.has(j.n)) {
+      const r = await fetch(`/crew/${j.n}/run.jsonl`, { headers: { Range: 'bytes=0-0' },
+        cache: 'no-store' });
+      has_run.set(j.n, r.status === 206 || r.status === 200);
+    }
+    out.run = has_run.get(j.n);
+    return out;
   }));
 }
 
+// run.jsonl (claude's stream-json, one event a line) as pane items: text messages, one short
+// line per tool call, tool results folded to their first line
+const cut = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+const input_keys = ['description', 'command', 'file_path', 'path', 'pattern', 'url', 'prompt',
+  'query'];
+function tool_input(input) {
+  if (!input || typeof input !== 'object') return '';
+  const key = input_keys.find(k => typeof input[k] === 'string' && input[k]);
+  const text = key ? input[key] : Object.values(input).find(v => typeof v === 'string') || '';
+  return cut(text.replace(/\s+/g, ' ').trim(), 110);
+}
+function result_text(content) {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content.map(c => c && c.type === 'text' ? c.text : '').join('\n');
+}
+function parse_event(line) {
+  let ev;
+  try { ev = JSON.parse(line); } catch { return []; }
+  const parts = ev.message && Array.isArray(ev.message.content) ? ev.message.content : [];
+  const items = [];
+  if (ev.type === 'assistant') {
+    for (const c of parts) {
+      if (c.type === 'text' && c.text && c.text.trim()) {
+        items.push({ kind: 'msg', text: cut(c.text.trim(), 4000) });
+      } else if (c.type === 'tool_use') {
+        items.push({ kind: 'tool', name: c.name || '?', text: tool_input(c.input) });
+      }
+    }
+  } else if (ev.type === 'user') {
+    for (const c of parts) {
+      if (c.type !== 'tool_result') continue;
+      const full = result_text(c.content).trim();
+      const first = full.split('\n').find(l => l.trim()) || '(empty)';
+      items.push({ kind: 'res', text: cut(first.trim(), 140), full: cut(full, 3000),
+        err: !!c.is_error });
+    }
+  } else if (ev.type === 'result') {
+    const cost = typeof ev.total_cost_usd === 'number' ? ev.total_cost_usd.toFixed(2) : '?';
+    items.push({ kind: 'end', text: `${ev.is_error ? 'error' : 'done'} · $${cost} · ` +
+      `${ev.num_turns || 0} turns` });
+  }
+  return items;
+}
+
+// the panes: a running job's pane is always there, an ended job's opens from its folded line.
+// A pane reads run.jsonl by Range requests: the first one the last 256 KB, then only the bytes
+// past what it has (review.zig answers 206; 416 means nothing new)
+const first_tail = 262144;
+const max_items = 500;
+const decoder = new TextDecoder();
+const panes = new Map();
+const shown = new Set();
+let job_list = [];
+
+function pane_for(job) {
+  let p = panes.get(job.name);
+  if (p) return p;
+  const el = document.createElement('section');
+  el.className = 'pane';
+  el.innerHTML = '<div class="bar"><span class="who"></span><span class="min"></span></div>' +
+    '<div class="feed"></div>';
+  p = { el, feed: el.querySelector('.feed'), offset: 0, pending: new Uint8Array(0),
+    started: false, busy: false, finished_read: false, count: 0 };
+  panes.set(job.name, p);
+  return p;
+}
+
+function add_item(p, item) {
+  const d = document.createElement('div');
+  if (item.kind === 'tool') {
+    d.className = 'tool';
+    const b = document.createElement('b');
+    b.textContent = item.name;
+    d.append(b, ' ' + item.text);
+  } else {
+    d.className = item.kind;
+    d.textContent = item.text;
+    if (item.kind === 'res') {
+      if (item.err) d.classList.add('err');
+      d.title = 'click: whole result';
+      d.addEventListener('click', () => {
+        const open = d.classList.toggle('open');
+        d.textContent = open ? item.full : item.text;
+      });
+    }
+  }
+  p.feed.append(d);
+  if (++p.count > max_items) { p.feed.firstChild.remove(); p.count--; }
+}
+
+function note(p, text) {
+  const d = document.createElement('div');
+  d.className = 'note';
+  d.textContent = text;
+  p.feed.append(d);
+}
+
+async function read_more(name) {
+  const p = panes.get(name);
+  if (!p || p.busy) return;
+  p.busy = true;
+  try {
+    const range = p.started ? `bytes=${p.offset + p.pending.length}-` : `bytes=-${first_tail}`;
+    const r = await fetch(`/crew/${name}/run.jsonl`, { headers: { Range: range },
+      cache: 'no-store' });
+    if (r.status === 416) {
+      p.started = true;
+      return;
+    }
+    if (!r.ok) return;
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    let start = 0;
+    const m = (r.headers.get('content-range') || '').match(/^bytes (\d+)-\d+\/(\d+)$/);
+    if (r.status === 206 && m) start = Number(m[1]);
+    const skip = !p.started && start > 0;
+    const joined = new Uint8Array(p.pending.length + bytes.length);
+    joined.set(p.pending);
+    joined.set(bytes, p.pending.length);
+    if (!p.started) p.offset = start;
+    const stick = p.feed.scrollTop + p.feed.clientHeight >= p.feed.scrollHeight - 30;
+    let from = 0;
+    if (skip) {
+      const first_nl = joined.indexOf(10);
+      from = first_nl < 0 ? joined.length : first_nl + 1;
+      note(p, `… ${start} earlier bytes not shown`);
+    }
+    let end = joined.lastIndexOf(10) + 1;
+    if (end < from) end = from;
+    const text = decoder.decode(joined.subarray(from, end));
+    for (const line of text.split('\n')) if (line) parse_event(line).forEach(i => add_item(p, i));
+    p.offset += end;
+    p.pending = joined.subarray(end);
+    p.started = true;
+    if (stick) p.feed.scrollTop = p.feed.scrollHeight;
+  } finally {
+    p.busy = false;
+  }
+}
+
+function sync_panes(list) {
+  job_list = list;
+  const live = document.getElementById('live');
+  const visible = list.filter(j => j.state === 'running' || (j.run && shown.has(j.name)));
+  let grid = live.querySelector('.panes');
+  let folded = live.querySelector('.folded');
+  if (!grid) {
+    live.innerHTML = '<div class="panes"></div><div class="folded"></div>';
+    grid = live.querySelector('.panes');
+    folded = live.querySelector('.folded');
+  }
+  visible.forEach((j, i) => {
+    const p = pane_for(j);
+    p.el.classList.toggle('done', j.state !== 'running');
+    p.el.querySelector('.who').textContent = `${j.name} · ${j.model}`;
+    p.el.querySelector('.min').textContent = j.state === 'running'
+      ? (j.min === null ? '' : j.min + ' min')
+      : `${j.state} · $${j.cost} · ${j.turns} turns · ${Math.round(j.secs / 60)} min`;
+    if (grid.children[i] !== p.el) grid.insertBefore(p.el, grid.children[i] || null);
+  });
+  while (grid.children.length > visible.length) grid.lastChild.remove();
+  const ended = list.filter(j => j.state !== 'running' && j.run).reverse();
+  folded.innerHTML = '';
+  for (const j of ended) {
+    const one = document.createElement('div');
+    one.className = 'one' + (shown.has(j.name) ? ' open' : '');
+    const a = document.createElement('span');
+    a.textContent = `${shown.has(j.name) ? '▾' : '▸'} ${j.name} · ${j.model}`;
+    const b = document.createElement('span');
+    b.className = 'info';
+    b.textContent = `${j.state} · $${j.cost} · ${j.turns} turns · ${Math.round(j.secs / 60)} min`;
+    one.append(a, b);
+    one.addEventListener('click', () => {
+      shown.has(j.name) ? shown.delete(j.name) : shown.add(j.name);
+      sync_panes(job_list);
+    });
+    folded.append(one);
+  }
+  for (const j of visible) {
+    const p = panes.get(j.name);
+    if (j.state === 'running' || !p.finished_read) read_more(j.name);
+    if (j.state !== 'running') p.finished_read = true;
+  }
+}
+
+function poll_panes() {
+  for (const j of job_list) if (j.state === 'running' && panes.has(j.name)) read_more(j.name);
+}
+
 function render([open, ask, log, crew]) {
+  crew = crew.filter(j => j.state === 'running');
   const all = blocks(open);
   const flight = all.find(b => b.title.startsWith('in flight')) || { lines: [] };
   const top = entries(flight.lines, false);
@@ -270,7 +503,9 @@ async function tick() {
   const dot = document.getElementById('dot');
   try {
     const texts = await Promise.all(files.map(get));
-    const crew = await jobs();
+    const all = await jobs();
+    sync_panes(all);
+    const crew = all.map(j => ({ ...j, run: undefined }));
     texts.push(JSON.stringify(crew));
     dot.classList.remove('off');
     const joined = texts.join('\u0000');
@@ -287,6 +522,7 @@ async function tick() {
 }
 tick();
 setInterval(tick, 2000);
+setInterval(poll_panes, 3000);
 </script>
 </body>
 </html>

@@ -1,6 +1,11 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
+- crew werewolf-game-1: the round 6 werewolf into the game (levels by scariness)
+- crew health-hud-1: health and stamina follow the tree, hearts up to 8, the bar longer
+- crew offscreen-1: the real gpu without a window, the gate's last 3 window tests offscreen
+- live crew chat merged: the board shows every running job's chat (run.jsonl); cap the ended
+  list at the 10 newest
 - structure-fix merged (wolf, player, tripod, crab whole; page 2026-12-05-structure in
   ask.txt). Left: tripod look a and crab looks a and c (drafts) fail the check; a group weld
   drops lines under 5 px in unflagged shots too (q: a per pair weld?); px rasterize of the
@@ -9,8 +14,6 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
 - noticed (lane verify2): fit.zig Space.limit @intCasts a negative limit (a box narrower
   than its margins gives a comptime error that names no box); flat_rect finds the whole plate
   only for solid rectangles: a comptime check per real plate
-- crew crew-live-2 (lane crew-live): every job's chat live on the board at once (stream-json
-  into <job>/run.jsonl, no token change; the main session never reads it)
 - tree-weld merged (structure checks, welded tree); next after the save point: crew
   tree-weld-2 (bud stems on the trunk, the werewolf bough's bark to fur taper, lobed leaf
   masses, vampire spurs grown) and crew structure-fix-1 (wolf 15, player 4, tripod 4, crab 2,
@@ -67,9 +70,10 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   0.08 for the bare hud's edges (0.067); stale agent/art/ui/pieces stamina and weapon txt; q
   to the user: views under 320 wide overflow the talk text (min view 320, the agent's pick,
   or a wrap per view). noticed: ctl cannot hide the hud; ctl --launch leaves /tmp files
-- tree-bud merged (buds b, 8 flower kinds, level rings, cursor box 14x13, purple locked pod);
-  its page 2026-12-05-tree-bud-2 held back (the seamed tree): reshoot on the welded tree after
-  tree-weld, then ask. Weak: rings follow each kind's petal count (not the mockup's 5, 8, 8);
+- tree-bud and tree-weld2 merged (page 2026-12-05-tree-weld2 in ask.txt; weak: the new twigs
+  dark wedges with no highlight, vampire spurs low contrast, the bark to dark streaks at 6x,
+  the tree bake a scratch tool); buds b, 8 flower kinds, level rings, cursor box 14x13,
+  purple locked pod. Weak: rings follow each kind's petal count (not the mockup's 5, 8, 8);
   bloom frame 5 of a chain node is the plain flower; frame 4 reads flat; vampire level 5's
   center dark and busy; the tree-menu-2 materials never reached raster/materials.zig
 - noticed (lane tools-fix): werewolf and vampire page strips need r_ kit frames that exist

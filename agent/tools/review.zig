@@ -64,15 +64,94 @@ fn serve(io: Io, dir: Io.Dir, stream: Io.net.Stream) !void {
         .keep_alive = false,
     });
     if (std.mem.endsWith(u8, path, "/")) return list(io, arena, dir, path, &req);
-    const data = dir.readFileAlloc(io, path, arena, .limited(64 << 20)) catch
+    var file = dir.openFile(io, path, .{}) catch
         return req.respond("not found", .{ .status = .not_found, .keep_alive = false });
-    try req.respond(data, .{ .keep_alive = false, .extra_headers = &.{
-        .{ .name = "content-type", .value = mime(path) },
-        .{ .name = "cache-control", .value = "no-store" },
-    } });
+    defer file.close(io);
+    const total = try file.length(io);
+    const content_type: std.http.Header = .{ .name = "content-type", .value = mime(path) };
+    const no_store: std.http.Header = .{ .name = "cache-control", .value = "no-store" };
+    var range_header: ?[]const u8 = null;
+    var headers = req.iterateHeaders();
+    while (headers.next()) |h| {
+        if (std.ascii.eqlIgnoreCase(h.name, "range")) range_header = h.value;
+    }
+    const range = if (range_header) |value| parse_range(value, total) else .whole;
+    switch (range) {
+        .unsatisfiable => {
+            const star = try std.fmt.allocPrint(arena, "bytes */{d}", .{total});
+            return req.respond("", .{
+                .status = .range_not_satisfiable,
+                .keep_alive = false,
+                .extra_headers = &.{ .{ .name = "content-range", .value = star }, no_store },
+            });
+        },
+        .whole => {
+            if (total > max_file) return req.respond("too big", .{
+                .status = .payload_too_large,
+                .keep_alive = false,
+            });
+            const data = try arena.alloc(u8, @intCast(total));
+            const got = try file.readPositionalAll(io, data, 0);
+            return req.respond(data[0..got], .{
+                .keep_alive = false,
+                .extra_headers = &.{ content_type, no_store },
+            });
+        },
+        .part => |p| {
+            const data = try arena.alloc(u8, @intCast(p.end - p.start));
+            const got = try file.readPositionalAll(io, data, p.start);
+            const content_range = try std.fmt.allocPrint(arena, "bytes {d}-{d}/{d}", .{
+                p.start, p.start + got - 1, total,
+            });
+            return req.respond(data[0..got], .{
+                .status = .partial_content,
+                .keep_alive = false,
+                .extra_headers = &.{
+                    content_type,
+                    no_store,
+                    .{ .name = "content-range", .value = content_range },
+                    .{ .name = "accept-ranges", .value = "bytes" },
+                },
+            });
+        },
+    }
 }
 
-// a dir's subdirs, one name a line (the board reads agent/crew/ this way)
+const max_file = 64 << 20;
+const max_part = 8 << 20;
+
+const Range = union(enum) {
+    whole,
+    unsatisfiable,
+    part: struct { start: u64, end: u64 },
+};
+
+fn parse_range(value: []const u8, total: u64) Range {
+    const prefix = "bytes=";
+    if (!std.mem.startsWith(u8, value, prefix)) return .whole;
+    const spec = value[prefix.len..];
+    if (std.mem.indexOfScalar(u8, spec, ',') != null) return .whole;
+    const dash = std.mem.indexOfScalar(u8, spec, '-') orelse return .whole;
+    const first = spec[0..dash];
+    const last = spec[dash + 1 ..];
+    var start: u64 = undefined;
+    var end: u64 = total;
+    if (first.len == 0) {
+        const wanted = std.fmt.parseInt(u64, last, 10) catch return .whole;
+        if (wanted == 0 or total == 0) return .unsatisfiable;
+        start = total -| wanted;
+    } else {
+        start = std.fmt.parseInt(u64, first, 10) catch return .whole;
+        if (last.len > 0) {
+            const inclusive = std.fmt.parseInt(u64, last, 10) catch return .whole;
+            if (inclusive < start) return .whole;
+            end = @min(total, inclusive +| 1);
+        }
+    }
+    if (start >= total) return .unsatisfiable;
+    return .{ .part = .{ .start = start, .end = @min(end, start + max_part) } };
+}
+
 fn list(io: Io, arena: std.mem.Allocator, dir: Io.Dir, path: []const u8, req: anytype) !void {
     var sub = dir.openDir(io, path, .{ .iterate = true }) catch
         return req.respond("not found", .{ .status = .not_found, .keep_alive = false });
@@ -89,7 +168,6 @@ fn list(io: Io, arena: std.mem.Allocator, dir: Io.Dir, path: []const u8, req: an
     } });
 }
 
-// the file a GET asks for, inside the page dir only (no "..", no absolute, no query)
 fn page_path(target: []const u8) ?[]const u8 {
     const plain = target[0 .. std.mem.indexOfScalar(u8, target, '?') orelse target.len];
     if (plain.len == 0 or plain[0] != '/') return null;
@@ -147,4 +225,24 @@ test "only files inside the page dir" {
 test "mime by extension" {
     try std.testing.expectEqualStrings("image/png", mime("a/b.png"));
     try std.testing.expectEqualStrings("application/octet-stream", mime("a"));
+}
+
+test "ranges: from, bounded, suffix, past the end, junk" {
+    const t = std.testing;
+    const p = parse_range("bytes=10-", 100).part;
+    try t.expectEqual(@as(u64, 10), p.start);
+    try t.expectEqual(@as(u64, 100), p.end);
+    const b = parse_range("bytes=0-9", 100).part;
+    try t.expectEqual(@as(u64, 10), b.end);
+    const tail = parse_range("bytes=-30", 100).part;
+    try t.expectEqual(@as(u64, 70), tail.start);
+    const big = parse_range("bytes=-500", 100).part;
+    try t.expectEqual(@as(u64, 0), big.start);
+    try t.expect(parse_range("bytes=100-", 100) == .unsatisfiable);
+    try t.expect(parse_range("bytes=0-", 0) == .unsatisfiable);
+    try t.expect(parse_range("bytes=5-2", 100) == .whole);
+    try t.expect(parse_range("items=1-2", 100) == .whole);
+    try t.expect(parse_range("bytes=1-2,4-5", 100) == .whole);
+    const capped = parse_range("bytes=0-", 100 << 20).part;
+    try t.expectEqual(@as(u64, max_part), capped.end);
 }
