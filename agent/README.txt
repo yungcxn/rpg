@@ -129,7 +129,8 @@ playbooks: next (the self-planning loop, crew), art (every visual, the judge, gu
 3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (explorer, lean,
 fuzz), ideas, play-test, zig-upgrade.
 
-kb: lean, design (the user's decisions, hard rules), directions, art-plan, art-tools (used and
+kb: lean, design (the user's decisions, hard rules), directions, references (picks per asset
+from agent/reference, its catalog.txt per sheet), art-plan, art-tools (used and
 outside tools, critique methods, audio tools), art-grading, pixel-craft, 3d-pixel, mocap,
 morphs, creatures, ambience-plan, inspiration, sfx-design, audio, particles, ui, pad (glfw
 gamepad facts, the numbers), perf, testing, debug-view, zig-0.17, zig-spirv.

@@ -350,3 +350,6 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   still there. why do you take so long on such easy tasks? your tooling is weak somehow."
   (the seam: the step where the leader leaves the trunk, x 455-525, y 295-330; the job listed
   it as an old notch and left it, the main session merged without checking it)
+2026-12-05 werewolf front face (page wolf-front): "C is nice. but change the color of the eye.
+  i dont like the red sclera. only the sclera then were done with it" (levels 2 and 3: the
+  eye's red body becomes yellow, the white glint stays; no new page)

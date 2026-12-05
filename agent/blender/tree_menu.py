@@ -661,7 +661,8 @@ def crown(starts):
 def trunk_and_roots():
     pts = tube("trunk", [M(486, 744), M(474, 650), M(462, 560), M(470, 470), M(486, 380),
                          M(494, 300)], 84, 26, "bark", seed=2, flare=0.45,
-               power=0.9, step=2.0, bumps=((120, 14, 22), (250, 9, 16), (330, 8, 12)))
+               power=0.9, step=2.0, bumps=((120, 14, 22), (250, 9, 16), (330, 8, 12)),
+               taper=(24, 16))
     face = surface_depth(WOOD[0], M(504, 520))
     blob("hollow_rim", M(504, 520, face + 4), 15, "bark", squash=(0.8, 0.5, 1.1))
     blob("hollow", M(505, 521, face - 5.5), 10, "vampire_ink", squash=(0.62, 0.3, 0.95))

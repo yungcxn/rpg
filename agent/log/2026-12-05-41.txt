@@ -1,0 +1,4 @@
+done: agent/reference/fetch.py +29 games (126 sheets, 269 in all, 11 MB, study only); crew
+refs-catalog-1 measured and looked at every sheet: kb/references.txt (picks per asset, gaps),
+agent/reference/catalog.txt (one line per sheet, grades A 29, B 82, C 158). fetch.py and
+catalog.txt now tracked (were gitignored). art.txt step 0: briefs pick inspirations from it.
