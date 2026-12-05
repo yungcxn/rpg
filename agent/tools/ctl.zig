@@ -95,6 +95,7 @@ pub fn main(init: std.process.Init) !void {
     _ = try heavy.acquire(io, heavy.lock_dir(init.environ_map), .{
         .cpu = !held.cpu,
         .gpu = !headless and !held.gpu,
+        .first = !headless and !held.first,
     });
     if (float) try game_args.append(arena, "--quiet-window");
     const where = if (leftmost(io, arena)) |m|

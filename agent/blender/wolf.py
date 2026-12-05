@@ -7,9 +7,6 @@
 
 import os
 
-# palettes by role (agent/tools/raster.zig materials): umber, dark brown-black fur with red,
-# purple and pink only as accents (the user 2026-12-02), and the sheet's colors before it;
-# WOLF_PALETTE=current on the export brings those back (kb/3d-pixel.txt)
 PALETTES = {
     "current": dict(fur="fur", ruff="mane", tip="mane", paw="mane", brown="snout"),
     "umber": {r: f"wolf_{r}_umber" for r in ("fur", "ruff", "tip", "paw", "brown")},
@@ -22,7 +19,6 @@ TILT = 0.25
 
 BONES = [
     ("root", None, (0, 0, 0), (0, 0, 1)),
-    # scales the whole wolf about its feet (the change grows it out of the player)
     ("grow", "root", (0, 0, 0), (0, 0, 1)),
     ("pivot", "grow", (0, 0, 11.0), (0, 0, 12.0)),
     ("hips", "pivot", (0, 0.4, 10.5), (0, 0.4, 12.0)),
@@ -65,11 +61,9 @@ def pair(name, bone, shape, size, at, mat, rot=(0, 0, 0), shade=None):
     part(f"{name}.R", right, shape, size, mirror(at), mat, (rot[0], -rot[1], -rot[2]), flipped)
 
 
-# body: a deep chest under the mane, a narrow waist, the torn trousers
 part("chest", "spine", "sphere", (5.8, 4.0, 4.6), (0, -0.2, 16.0), M["fur"], shade=BODY)
 part("waist", "hips", "sphere", (4.2, 3.2, 2.8), (0, 0.4, 12.0), M["fur"], shade=BODY)
 part("trousers", "hips", "sphere", (4.4, 3.4, 2.2), (0, 0.4, 10.2), M["brown"])
-# the mane: a purple ruff over the shoulders and up the neck, spiky at the back
 part("mane", "spine", "sphere", (6.6, 4.4, 3.0), (0, 1.0, 19.0), M["ruff"],
      shade=(0, 1.0, 17.0))
 for i, (x, y, z, rx, ry) in enumerate([
@@ -79,7 +73,6 @@ for i, (x, y, z, rx, ry) in enumerate([
 ]):
     part(f"mane_spike{i}", "spine", "cone", (1.3, 1.3, 1.8), (x, y, z), M["tip"], (rx, ry, 0),
          (0, 1.0, 17.0))
-# head: a broad skull, the brown snout and jaw, a black nose, ears, glowing eyes, fangs
 part("skull", "head", "sphere", (4.3, 3.8, 3.6), (0, -0.8, 24.6), M["fur"], shade=HEAD)
 part("snout", "head", "sphere", (2.1, 3.6, 1.7), (0, -4.6, 23.6), M["brown"], shade=HEAD)
 part("nose", "head", "sphere", (1.0, 0.7, 0.7), (0, -8.0, 24.2), "pupil")
@@ -90,7 +83,6 @@ pair("brow", "head", "box", (1.3, 0.5, 0.4), (2.1, -3.2, 26.4), M["fur"], (0, -2
 pair("ear", "head", "cone", (1.6, 1.0, 3.0), (3.0, 0.2, 28.6), M["fur"], (0, 16, 0), HEAD)
 pair("ear_in", "head", "cone", (0.8, 0.5, 1.8), (3.0, -0.6, 28.2), M["tip"], (0, 16, 0))
 part("cheek_ruff", "head", "sphere", (4.6, 2.2, 1.8), (0, -0.4, 22.4), M["ruff"], shade=HEAD)
-# arms: long, furred, dark hands with pale claws
 pair("upperarm", "upperarm", "sphere", (1.8, 1.8, 2.8), (6.8, -0.5, 15.4), M["fur"],
      shade=BODY)
 pair("forearm", "forearm", "sphere", (1.5, 1.5, 2.5), (7.5, -1.0, 11.0), M["fur"], shade=BODY)
@@ -98,15 +90,15 @@ pair("hand", "hand", "sphere", (1.4, 1.3, 1.2), (7.6, -1.7, 7.8), M["paw"])
 for i, dx in enumerate((-0.8, 0.0, 0.8)):
     pair(f"claw{i}", "hand", "cone", (0.35, 0.35, 0.9), (7.6 + dx, -2.4, 6.4), "claw",
          (200, 0, 0))
-# legs: torn trousers on the thighs, furred shins and long feet with claws
 pair("thigh", "thigh", "sphere", (2.0, 2.2, 2.4), (3.4, -0.6, 8.6), M["brown"], shade=BODY)
 pair("tatter", "thigh", "cone", (1.4, 1.0, 1.0), (3.6, -1.0, 6.4), M["brown"], (180, 0, 0))
-pair("shin", "shin", "sphere", (1.2, 1.2, 2.2), (3.6, -0.3, 4.8), M["fur"], shade=BODY)
+pair("shin", "shin", "sphere", (1.2, 1.2, 2.8), (3.6, 0.1, 4.2), M["fur"], shade=BODY)
 pair("foot", "foot", "sphere", (1.3, 2.2, 0.8), (3.6, -0.6, 0.9), M["paw"])
 pair("toe", "foot", "cone", (0.4, 0.4, 0.8), (3.6, -2.8, 0.7), "claw", (90, 0, 0))
-# a bushy tail
 part("tail", "tail", "sphere", (1.6, 2.4, 1.6), (0, 4.8, 9.8), M["fur"], (30, 0, 0), BODY)
 part("tail_tip", "tail_tip", "sphere", (1.3, 1.8, 1.3), (0, 7.4, 9.6), M["tip"], (-10, 0, 0))
+
+WELD = {n: "torso" for n in ("chest", "waist", "upperarm.L", "upperarm.R")}
 
 MOUTH_SHUT = []
 
@@ -114,7 +106,6 @@ REST = {b: (0, 0, 0) for b, *_ in BONES}
 REST["root"] = ("loc", 0, 0, 0)
 REST["grow"] = ("scale", 1.0)
 REST["pivot"] = (8, 0, 0)
-# the head hangs a little: from the front the snout shows as a brown wedge down the face
 REST["head"] = (16, 0, 0)
 
 
@@ -170,7 +161,6 @@ ACTIONS = {
         (LOPE + 18, lope(1, "R")),
         (LOPE + 24, lope(0, "L")),
     ],
-    # claws: the right arm cocked back high, a raking swipe across, through, recover
     "claws": [
         (CLAWS, pose(pivot=(4, -20, 0), upperarm_R=(-130, 0, 30), forearm_R=(-40, 0, 0),
                      upperarm_L=(10, 0, -10), thigh_R=(10, 0, 0), thigh_L=(-14, 0, 0),
@@ -183,8 +173,6 @@ ACTIONS = {
                           head=(8, -20, 0))),
         (CLAWS + 18, pose(pivot=(10, 8, 0), upperarm_R=(-10, 0, -10), forearm_R=(-20, 0, 0))),
     ],
-    # pounce: a deep crouch, the leap stretched long with both arms reaching wide (the paws
-    # clear of the head from every side), the landing
     "pounce": [
         (POUNCE, pose(root=("loc", 0, 0, -2.4), pivot=(30, 0, 0), neck=(-24, 0, 0),
                       thigh_L=(-70, 0, 0), thigh_R=(-70, 0, 0), shin_L=(70, 0, 0),
@@ -200,7 +188,6 @@ ACTIONS = {
                            shin_R=(40, 0, 0), upperarm_L=(-60, 0, -30),
                            upperarm_R=(-60, 0, 30), tail=(20, 0, 0))),
     ],
-    # howl: rearing back, then head thrown up with the jaw open
     "howl": [
         (HOWL, pose(root=("loc", 0, 0, -0.6), pivot=(-6, 0, 0), neck=(-10, 0, 0),
                     upperarm_L=(10, 0, -30), upperarm_R=(10, 0, 30), forearm_L=(-40, 0, 0),
@@ -210,7 +197,6 @@ ACTIONS = {
                          upperarm_R=(20, 0, 50), forearm_L=(-50, 0, 0), forearm_R=(-50, 0, 0),
                          tail=(-30, 0, 0))),
     ],
-    # dash: flat and low, arms swept back
     "dash": [
         (DASH, pose(root=("loc", 0, 0, -1.6), pivot=(48, 0, 0), neck=(-36, 0, 0),
                     upperarm_L=(60, 0, -10), upperarm_R=(60, 0, 10), forearm_L=(20, 0, 0),
@@ -221,8 +207,6 @@ ACTIONS = {
                          forearm_R=(24, 0, 0), thigh_L=(30, 0, 0), thigh_R=(-50, 0, 0),
                          shin_L=(20, 0, 0), shin_R=(60, 0, 0), tail=(-44, 0, 0))),
     ],
-    # the change, after the player's two frames: grown in from small and hunched to the
-    # full wolf standing
     "morph": [
         (MORPH, pose(grow=("scale", 0.75), root=("loc", 0, 0, -0.4), pivot=(34, 0, 0),
                      neck=(-20, 0, 0), upperarm_L=(-20, 0, -40), upperarm_R=(-20, 0, 40),
@@ -255,8 +239,6 @@ for f in ("down", "up", "right"):
         (f"wolf_hurt_{f}", "hurt", f, [HURT], []),
     ]
 SHOTS.append(("wolf_morph", "morph", "down", [MORPH, MORPH + 10, MORPH + 20], []))
-# an empty frame: clears a cell before a smaller sprite goes into it
 SHOTS.append(("wolf_blank", "idle", "down", [IDLE], [n for n, *_ in PARTS]))
-# the paws (wrists) and shoulders per frame: `px rakespec` drives the claw rakes from them
 MARKS = {"paw": "hand.R", "paw_l": "hand.L", "shoulder": "upperarm.R",
          "shoulder_l": "upperarm.L", "face": "jaw"}

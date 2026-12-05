@@ -26,3 +26,16 @@ lean 4 here (2026-12-02)
   (unfold nodup_append by hand); simp only [..., if_true] is deprecated, use ite_true.
 - the cards' rules are walked, not proven (tests/explore/cards.zig): 14428 states exactly for
   the full deck; the deck is 21 cards, three slots, so the state space is finite and small.
+
+- text placement and flat_rect (2026-12-05, proofs/Proofs/Fit.lean, Flat.lean; vectors fit.txt,
+  flat.txt): Fit models x_at (left, center, right), y_at, across and the row Stack over any box,
+  margin and extent in Int: across holds exactly when width + 2 margins fits, for every
+  alignment; center gives the left gap floor(slack / 2), the right gap the ceiling (an odd
+  slack puts the spare px on the right); the stack check is run_ok + good_iff (every row
+  across, no row touching the one above it) and stack_inside_vertically. Out of the model:
+  the extent itself (font sheet, comptime checked) and blank rows' special case lives in zig.
+  Flat: the seed's run along its row and column is the maximal run (start_maximal,
+  end_maximal) given a px of another color after the seed; the rect is the cross of both runs,
+  exactly the plate only for a solid rectangle (run_of_interval), an L or a hole off the cross
+  is not seen; the walk reads past the cell edge when the plate touches it. Gotcha: sed plants
+  in .lean files need a delimiter other than | (the match arms).

@@ -1,6 +1,7 @@
 // the card binder menu's state: the cursor over the numbered pockets (4 a page), the pick of a
-// worn slot when all three are full, the lift, turn and slide of a card into its slot, the
-// refusal note. stepped once a tick, no randomness, nothing allocated
+// worn slot when all three are full, the lift, turn and slide of a card into its slot and the
+// pull, beat, flight and flip of one taken off back to its pocket, the refusal note. stepped
+// once a tick, no randomness, nothing allocated
 const std = @import("std");
 const info_file = @import("info.zig");
 const Cards = @import("../cards.zig");
@@ -17,16 +18,34 @@ pub const turn_ticks = 8;
 pub const slide_ticks = 14;
 pub const snap_ticks = 4;
 pub const anim_ticks = lift_ticks + turn_ticks + slide_ticks + snap_ticks;
+pub const pull_ticks = 4;
+pub const beat_ticks = 2;
+pub const fly_ticks = 6;
+pub const flip_ticks = 2;
+pub const off_ticks = pull_ticks + beat_ticks + fly_ticks + flip_ticks;
 pub const note_ticks = 150;
 
-pub const Phase = enum { lift, turn, slide, snap };
+pub const Phase = enum { lift, turn, slide, snap, pull, beat, fly, flip };
+
+pub const Way = enum { wear, off };
 
 pub const Anim = struct {
     card: Card,
     slot: u8,
     t: u8 = 0,
+    way: Way = .wear,
+
+    pub fn ticks(a: Anim) u8 {
+        return if (a.way == .off) off_ticks else anim_ticks;
+    }
 
     pub fn phase(a: Anim) Phase {
+        if (a.way == .off) {
+            if (a.t < pull_ticks) return .pull;
+            if (a.t < pull_ticks + beat_ticks) return .beat;
+            if (a.t < pull_ticks + beat_ticks + fly_ticks) return .fly;
+            return .flip;
+        }
         if (a.t < lift_ticks) return .lift;
         if (a.t < lift_ticks + turn_ticks) return .turn;
         if (a.t < lift_ticks + turn_ticks + slide_ticks) return .slide;
@@ -95,11 +114,12 @@ pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
     if (timed and self.note_t >= note_ticks) self.note = null;
     if (self.anim) |*a| {
         a.t += 1;
-        if (a.t == lift_ticks + turn_ticks + slide_ticks) {
-            _ = cards.wear(a.card, a.slot, may_swap);
+        if (a.way == .wear and a.t == lift_ticks + turn_ticks + slide_ticks) {
+            _ = cards.wear(a.card, a.slot, true);
             ev.snapped = true;
         }
-        if (a.t >= anim_ticks) self.anim = null;
+        if (a.way == .off and a.t == off_ticks) ev.snapped = true;
+        if (a.t >= a.ticks()) self.anim = null;
         return ev;
     }
     if (self.picking) |card| {
@@ -119,7 +139,10 @@ pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
     if (!cards.owned.contains(card)) return ev;
     if (cards.slot_of(card)) |worn_at| {
         switch (cards.take_off(worn_at, may_swap)) {
-            .worn => ev.took_off = true,
+            .worn => {
+                self.anim = .{ .card = card, .slot = worn_at, .way = .off };
+                ev.took_off = true;
+            },
             else => self.refuse(.not_here, &ev),
         }
         return ev;
@@ -129,7 +152,11 @@ pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
         return ev;
     }
     if (cards.free_slot()) |free| {
-        self.begin(card, free, &ev);
+        switch (cards.can_wear(card, free, may_swap)) {
+            .worn => self.begin(card, free, &ev),
+            .gold_taken => self.refuse(.gold_taken, &ev),
+            else => self.refuse(.not_here, &ev),
+        }
         return ev;
     }
     self.picking = card;
@@ -271,6 +298,31 @@ test "a worn card's pocket takes it off at a well only" {
     try t.expectEqual(@as(u8, 0), cards.worn_count());
 }
 
+test "taking off: pull, beat, fly, flip in 14 ticks, one landing, input ignored meanwhile" {
+    const t = std.testing;
+    var cards: Cards = .{ .owned = .initOne(.slow_soul) };
+    var m: Menu = .{};
+    _ = press(&m, &cards, true, .{ .confirm = true });
+    settle(&m, &cards);
+    const ev = press(&m, &cards, true, .{ .confirm = true });
+    try t.expect(ev.took_off and !ev.snapped);
+    try t.expectEqual(Phase.pull, m.anim.?.phase());
+    var landed: u8 = 0;
+    var ticks: u8 = 0;
+    var last: Phase = .pull;
+    while (m.anim != null) : (ticks += 1) {
+        try t.expect(@backingInt(m.anim.?.phase()) >= @backingInt(last));
+        last = m.anim.?.phase();
+        try t.expectEqual(@as(?Card, null), cards.worn[0]);
+        const e = m.step(&cards, true, .{ .confirm = true, .dir = .{ 1, 0 } });
+        landed += @intFromBool(e.snapped);
+        try t.expectEqual(@as(u8, 0), m.pocket);
+    }
+    try t.expectEqual(@as(u8, 1), landed);
+    try t.expectEqual(@as(u8, off_ticks), ticks);
+    try t.expectEqual(Phase.flip, last);
+}
+
 test "three worn: the next card asks which slot, back cancels, a gold clash is refused" {
     const t = std.testing;
     var cards: Cards = .{ .owned = Cards.full() };
@@ -306,6 +358,17 @@ test "three worn: the next card asks which slot, back cancels, a gold clash is r
     try t.expect(clash.refused);
     try t.expectEqual(@as(?Note, .gold_taken), m.note);
     try t.expect(m.anim == null and m.picking != null);
+}
+
+test "a gold card with a free slot and another gold worn is refused, not lost in flight" {
+    const t = std.testing;
+    var cards: Cards = .{ .owned = .initMany(&.{ .homesick, .short_fuse }) };
+    cards.worn[0] = .homesick;
+    var m: Menu = .{ .pocket = @backingInt(Card.short_fuse) };
+    const ev = press(&m, &cards, true, .{ .confirm = true });
+    try t.expect(ev.refused and !ev.lifted);
+    try t.expectEqual(@as(?Note, .gold_taken), m.note);
+    try t.expect(m.anim == null and cards.worn[1] == null);
 }
 
 test "input is ignored while a card is in flight" {

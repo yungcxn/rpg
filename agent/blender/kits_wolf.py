@@ -73,7 +73,7 @@ if LV >= 2:
              (rx, 0, 0), MANE)
     pair("elbow_tuft", "forearm", "cone", (0.9, 0.9, 2.2), (0.6, 1.6, 12.6), "spike",
          (150, 0, 0))
-    pair("thigh_tuft", "thigh", "cone", (1.0, 1.0, 2.2), (0.0, 1.8, -2.0), "spike",
+    pair("thigh_tuft", "thigh", "cone", (1.0, 1.0, 2.2), (3.4, 1.4, 7.4), "spike",
          (140, 0, 0))
 if LV >= 3:
     for i, (x, y, z, rx, ry) in enumerate([(-2.2, 2.0, 21.0, 40, -24), (2.2, 2.0, 21.0, 40, 24),
@@ -98,3 +98,4 @@ def shaped(p):
 
 ACTIONS = {n: [(t, shaped(p)) for t, p in keys] for n, keys in W.ACTIONS.items()}
 SHOTS = [s for s in W.SHOTS if s[0] in ("wolf_idle_right", "wolf_claws_right")]
+WELD = W.WELD

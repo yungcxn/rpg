@@ -1,0 +1,7 @@
+lanes structure-fix and verify2 merged; window rule (a window holds cpu slot 1 and the gpu
+slot: heavy.zig, ctl; test planted once); binder slot numbers and page text 2 px lower
+(the user); cards-gold's long explore lines wrapped. Captures rewritten, gate --gpu green.
+structure-fix: 27 failing shots all real (wolf shins 0.9 px short, cape, fur and tripod head
+weld groups, crab lid), sheet delta 1312 px, grades held. verify2: fit.zig placement and
+flat_rect proven in lean, 6830 vectors replayed.
+why: the user saw many rpg windows at once; the structure rule is permanent.

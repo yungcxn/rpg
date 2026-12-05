@@ -16,9 +16,10 @@ const parts = art.card_parts;
 
 const lift_px = 4;
 const arc_px = 8;
+const pull_px = 4;
 const band_at = [2]f32{ 11, 10 };
 const band_px = 104;
-const page_y = 156;
+const page_y = 158;
 const cursor_pad = 2;
 
 pub fn origin(view: [2]f32) [2]f32 {
@@ -142,7 +143,7 @@ fn belt(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
         n += 1;
     }
     if (menu.anim) |a| {
-        if (a.phase() == .snap and a.t < Menu.anim_ticks - 2) {
+        if (a.way == .wear and a.phase() == .snap and a.t < Menu.anim_ticks - 2) {
             const p = slot_pos(at, a.slot);
             out[n] = parts.edge(@backingInt(Cards.info(a.card).frame()), p[0] + 10, p[1] + 1);
             n += 1;
@@ -161,7 +162,7 @@ fn pockets(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
         const p = pocket_pos(at, j);
         var buf: [4]u8 = undefined;
         const num = std.fmt.bufPrint(&buf, "{d}", .{index + 1}) catch unreachable;
-        n += ink.text_at(out[n..], num, p[0] + 2, p[1] - 12, .{ .plain = .gild });
+        n += ink.text_at(out[n..], num, p[0] + 2, p[1] - 10, .{ .plain = .gild });
         if (!game.cards.owned.contains(card)) continue;
         if (menu.anim) |a| if (a.card == card) continue;
         const lifted: f32 = if (index == menu.pocket and menu.picking == null) -2 else 0;
@@ -228,6 +229,29 @@ fn flying(out: []art.Sprite, a: Menu.Anim, at: [2]f32) usize {
             return 1;
         },
         .snap => return 0,
+        .pull, .beat => {
+            const s = @as(f32, @floatFromInt(@min(a.t + 1, Menu.pull_ticks))) / Menu.pull_ticks;
+            out[0] = parts.thumb(code, slot[0] + 1, slot[1] + 1 - pull_px * eased(s));
+            return 1;
+        },
+        .fly => {
+            const u = a.t - Menu.pull_ticks - Menu.beat_ticks;
+            const s = @as(f32, @floatFromInt(u + 1)) / Menu.fly_ticks;
+            const e = eased(s);
+            const y0 = slot[1] + 1 - pull_px;
+            const x = slot[0] + 1 + (sx + 11 - slot[0] - 1) * e;
+            const y = y0 + (sy - 2 + 15 - y0) * e - arc_px * @sin(std.math.pi * s);
+            out[0] = parts.thumb(code, @round(x), @round(y));
+            return 1;
+        },
+        .flip => {
+            const u = a.t - Menu.pull_ticks - Menu.beat_ticks - Menu.fly_ticks;
+            out[0] = if (u == 0)
+                parts.edge(@backingInt(Cards.info(a.card).frame()), sx + 20, sy - 2)
+            else
+                parts.half(code, sx + 11, sy - 2);
+            return 1;
+        },
     }
 }
 
@@ -293,6 +317,12 @@ test "the binder draws every state inside the narrowest view" {
         const n = draw(&buf, &g, .{ 240, 180 });
         try t.expect(n > 10);
     }
+    for (0..Menu.off_ticks) |tick| {
+        g.cards_menu.anim = .{ .card = .haki, .slot = 1, .t = @intCast(tick), .way = .off };
+        const n = draw(&buf, &g, .{ 240, 180 });
+        try t.expect(n > 10);
+        for (buf[0..n]) |s| try t.expect(s.x < 240 + 8 and s.y < 180 + 8);
+    }
 }
 
 fn glyph_bounds(list: []const art.Sprite) [4]f32 {
@@ -305,7 +335,7 @@ fn glyph_bounds(list: []const art.Sprite) [4]f32 {
     return all;
 }
 
-test "card names keep a px to their plate; the two waived names still touch it" {
+test "card names keep a px to their plate, every card" {
     const t = std.testing;
     var buf: [64]art.Sprite = undefined;
     for (std.enums.values(Card)) |card| {
@@ -316,10 +346,8 @@ test "card names keep a px to their plate; the two waived names still touch it" 
         const top = 50 + @as(f32, @floatFromInt(plate.y));
         const right = left + @as(f32, @floatFromInt(plate.w));
         const bottom = top + @as(f32, @floatFromInt(plate.h));
-        const waived = card == .hand_me_down or card == .nose_for_trouble;
-        const least: f32 = if (waived) 0 else fit.margin;
-        try t.expect(b[0] - left >= least and right - b[2] >= least);
-        try t.expect(b[1] - top >= least and bottom - b[3] >= least);
+        try t.expect(b[0] - left >= fit.margin and right - b[2] >= fit.margin);
+        try t.expect(b[1] - top >= fit.margin and bottom - b[3] >= fit.margin);
     }
 }
 

@@ -16,6 +16,7 @@ pub const combat = @import("combat.zig");
 pub const dialogue = @import("dialogue.zig");
 pub const voice = @import("voice.zig");
 pub const text = @import("text.zig");
+pub const fit = @import("fit.zig");
 pub const ui = @import("ui.zig");
 pub const weather = @import("weather.zig");
 pub const robots = @import("robots.zig");

@@ -7,8 +7,13 @@ const C = Canvas;
 pub const w = 44;
 pub const h = 60;
 pub const plate_y = 31;
+pub const plate_x = 3;
+pub const plate_w = 38;
 pub const plate_h = 23;
+pub const gold_plate_h = 24;
 pub const kinds = 5;
+
+const sparkle_per_mille = 45;
 
 const Look = struct { main: u8, light: u8, dark: u8, ground: u8, plate: u8 };
 
@@ -17,7 +22,7 @@ const looks = [kinds]Look{
     .{ .main = C.wine, .light = C.navy, .dark = C.ink, .ground = C.blue, .plate = C.snow },
     .{ .main = C.green, .light = C.lime, .dark = C.navy, .ground = C.green, .plate = C.snow },
     .{ .main = C.purple, .light = C.pink, .dark = C.ink, .ground = C.purple, .plate = C.snow },
-    .{ .main = C.sand, .light = C.peach, .dark = C.orange, .ground = C.orange, .plate = C.peach },
+    .{ .main = C.sand, .light = C.peach, .dark = C.orange, .ground = C.orange, .plate = C.sand },
 };
 
 pub fn look_of(kind: usize) Look {
@@ -46,7 +51,7 @@ pub fn face(arena: std.mem.Allocator, index: usize, kind: usize) !Canvas {
     const gold = kind == kinds - 1;
     const c = try C.init(arena, w, h);
     rounded(c, 0, 0, w, h, C.ink);
-    rounded(c, 1, 1, w - 2, h - 2, C.sky);
+    rounded(c, 1, 1, w - 2, h - 2, if (gold) C.peach else C.sky);
     c.rect(2, 2, w - 4, h - 4, look.main);
     c.rect(2, 2, w - 4, 1, look.light);
     c.rect(2, 2, 1, h - 4, look.light);
@@ -58,11 +63,12 @@ pub fn face(arena: std.mem.Allocator, index: usize, kind: usize) !Canvas {
     arts.ground(art, look.ground);
     try arts.scenes[index](arena, art);
     c.blit(art, 4, 4);
-    c.rect(3, 30, w - 6, 25, C.ink);
-    c.rect(4, plate_y, 36, plate_h, if (gold) C.ink else look.plate);
+    const rows: i32 = if (gold) gold_plate_h else plate_h;
+    c.rect(plate_x - 1, plate_y - 1, plate_w + 2, rows + 2, C.ink);
+    c.rect(plate_x, plate_y, plate_w, rows, if (gold) C.ink else look.plate);
     if (gold) {
-        c.rect(4, plate_y, 36, 1, C.sand);
-        c.rect(4, plate_y + plate_h - 1, 36, 1, C.sand);
+        c.rect(plate_x, plate_y, plate_w, 1, C.sand);
+        c.rect(plate_x, plate_y + rows - 1, plate_w, 1, C.sand);
     }
     c.put(3, 56, look.light);
     c.put(w - 4, 56, look.light);
@@ -72,12 +78,25 @@ pub fn face(arena: std.mem.Allocator, index: usize, kind: usize) !Canvas {
         .{ 28, 56 }, .{ 29, 57 }, .{ 30, 56 }, .{ 31, 57 }, .{ 33, 56 }, .{ 34, 57 },
     };
     for (crack) |q| c.put(q[0], q[1], C.snow);
-    if (gold) {
-        for ([_][2]i32{ .{ 8, 56 }, .{ 20, 57 }, .{ 36, 4 }, .{ 40, 20 }, .{ 2, 38 } }) |q| {
-            c.put(q[0], q[1], C.peach);
+    if (gold) sparkle(c, index);
+    return c;
+}
+
+fn sparkle(c: Canvas, seed: usize) void {
+    var marked: [w * h]bool = @splat(false);
+    var y: i32 = 2;
+    while (y < h - 2) : (y += 1) {
+        var x: i32 = 2;
+        while (x < w - 2) : (x += 1) {
+            if (c.at(x, y) != C.sand or marked[@intCast(y * w + x)]) continue;
+            const roll = hash(x, y, @intCast(seed + 41)) % 1000;
+            if (roll >= sparkle_per_mille) continue;
+            c.put(x, y, if (roll % 4 == 0) C.snow else C.peach);
+            for ([_][2]i32{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } }) |d| {
+                marked[@intCast((y + d[1]) * w + x + d[0])] = true;
+            }
         }
     }
-    return c;
 }
 
 pub fn back(arena: std.mem.Allocator) !Canvas {

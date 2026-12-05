@@ -318,3 +318,11 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   and floating elements. this is a backlash and shout mean to you to permanently alter your
   setup wrt that. such gaps should not exist" (the skill tree menu: dark polygon seams where
   the boughs enter the trunk, twig stubs stuck on, leaf masses floating with a twig poking in)
+2026-12-05 leopard round 2: "the leopard movement and hit ideas are okay but the graphics are
+  horrible he looks to feminine and not really like a leopard more like a cat. suggest
+  multiple things and look how the morphs look now to get a styl"
+2026-12-05 cards gold page: "right sides are nice, but page text and the numbers of the card
+  slots are too much above, please vertically but them a bit lower." (done: both 2 px lower)
+2026-12-05 windows: "i had many rpg windows at once open pls fix that such doesn ot happen
+  anymore" and "reviews ofc should not be blocking tho so dont unnecessarily slow down lanes
+  by serialing tests"

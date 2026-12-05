@@ -14,7 +14,6 @@ def mirror(p):
 
 BONES = [
     ("root", None, (0, 0, 0), (0, 0, 1)),
-    # the body turns and rolls about its middle
     ("pivot", "root", (0, 0, 4.6), (0, 0, 5.6)),
     ("hips", "pivot", (0, 0, 2.6), (0, 0, 4.0)),
     ("spine", "hips", (0, 0, 4.0), (0, 0, 9.4)),
@@ -32,13 +31,11 @@ for side, sx in (("L", 1), ("R", -1)):
         (f"forearm.{side}", f"upperarm.{side}", (4.3 * sx, 0, 6.6), (4.4 * sx, -0.3, 4.9)),
         (f"hand.{side}", f"forearm.{side}", (4.4 * sx, -0.3, 4.9), (4.4 * sx, -0.5, 4.2)),
     ]
-# the sword's grip: its head sits in the right hand, it points along the blade
 BONES.append(("blade", "hand.R", (-4.4, -0.5, 4.4), (-4.4, -4.5, 4.4)))
 
 PARTS = []
 
 
-# proxy shading centers (see export.py): the hair, the cape and the body each shade as one
 HAIR = (0, 0.8, 15.4)
 CAPE = (0, 2.6, 6.4)
 BODY = (0, -0.6, 6.0)
@@ -48,7 +45,6 @@ def part(name, bone, shape, size, at, mat, rot=(0, 0, 0), shade=None):
     PARTS.append((name, bone, shape, size, at, rot, mat, shade))
 
 
-# a part on both sides: on the sided bones if the bone has sides, else both on `bone`
 def pair(name, bone, shape, size, at, mat, rot=(0, 0, 0), shade=None):
     sided = any(b[0] == f"{bone}.L" for b in BONES)
     left, right = (f"{bone}.L", f"{bone}.R") if sided else (bone, bone)
@@ -57,34 +53,26 @@ def pair(name, bone, shape, size, at, mat, rot=(0, 0, 0), shade=None):
     part(f"{name}.R", right, shape, size, mirror(at), mat, (rot[0], -rot[1], -rot[2]), flipped)
 
 
-# legs and boots
 pair("leg", "shin", "cylinder", (0.95, 0.95, 1.0), (1.5, 0, 1.5), "trousers")
 pair("boot", "foot", "sphere", (1.15, 1.55, 0.8), (1.5, -0.45, 0.65), "boots")
-# body: tunic, the satchel strap across the chest, the satchel at the left hip
 part("torso", "spine", "sphere", (3.1, 2.2, 3.5), (0, 0, 6.3), "tunic", shade=BODY)
 part("belt", "spine", "cylinder", (3.2, 2.2, 0.35), (0, 0, 4.2), "strap")
 part("strap", "spine", "box", (0.45, 0.35, 3.6), (0.3, -2.15, 6.5), "strap", (0, 38, 0))
 part("satchel", "hips", "box", (1.3, 1.0, 1.1), (3.5, -0.9, 3.6), "strap")
-# arms: sleeves and hands
 pair("upperarm", "upperarm", "sphere", (0.95, 0.95, 1.4), (3.8, 0, 7.6), "tunic", shade=BODY)
 pair("forearm", "forearm", "sphere", (0.85, 0.85, 1.2), (4.0, -0.15, 5.8), "tunic", shade=BODY)
 pair("hand", "hand", "sphere", (0.85, 0.85, 0.85), (4.1, -0.45, 4.4), "skin")
-# the cape: an open a-line shell behind the body (narrow at the shoulders, flared at the
-# hem; its dark inside shows past the body), a short mantle over the shoulders, a hood
-# rolled at the neck
 part("cape_back", "cape", "halfcone", (6.6, 3.0, 3.4), (0, 0.4, 6.2), "cape", shade=CAPE)
 part("cape_hem", "cape_low", "halfcone", (6.9, 3.2, 1.2), (0, 0.6, 2.7), "cape", shade=CAPE)
 part("mantle", "spine", "sphere", (4.5, 2.4, 1.4), (0, 0.8, 9.3), "cape", shade=CAPE)
 part("hood", "neck", "sphere", (3.6, 2.0, 1.7), (0, 2.4, 10.5), "cape", shade=CAPE)
-# head, hair: a cap, the back, sideburns, spiky tufts
+
+WELD = {n: "cape" for n in ("cape_back", "cape_hem", "mantle", "hood")}
 part("head", "head", "sphere", (4.5, 4.1, 4.3), (0, 0, 14.4), "skin")
 part("hair", "head", "sphere", (4.9, 4.4, 2.9), (0, 0.7, 17.5), "hair", shade=HAIR)
 part("hair_back", "head", "sphere", (4.7, 2.6, 4.2), (0, 2.2, 14.8), "hair", shade=HAIR)
 pair("sideburn", "head", "sphere", (0.7, 1.1, 1.8), (4.2, -0.4, 14.6), "hair", shade=HAIR)
-# spikes that break the outline: a fringe over the forehead pointing down and out, a crown
-# up and out, sides, the back
 SPIKES = [
-    # x, y, z, rx, ry, radius, length
     (-3.0, -3.3, 16.3, 160, -35, 1.1, 1.6),
     (-0.8, -3.9, 16.1, 172, 10, 1.2, 1.7),
     (1.6, -3.6, 16.2, 165, 30, 1.1, 1.6),
@@ -100,7 +88,6 @@ SPIKES = [
 ]
 for i, (x, y, z, rx, ry, r, ln) in enumerate(SPIKES):
     part(f"spike{i}", "head", "cone", (r, r, ln), (x, y, z), "hair", (rx, ry, 0), HAIR)
-# face: eye whites, pupils toward the middle, brows; lids show instead when hurt
 pair("eye_white", "head", "sphere", (0.55, 0.3, 0.9), (2.2, -3.85, 13.6), "eye_white")
 pair("pupil", "head", "sphere", (0.5, 0.3, 0.9), (1.25, -4.15, 13.6), "pupil")
 pair("lid", "head", "box", (1.0, 0.3, 0.25), (1.6, -4.25, 13.4), "pupil")
@@ -108,7 +95,6 @@ pair("lid", "head", "box", (1.0, 0.3, 0.25), (1.6, -4.25, 13.4), "pupil")
 EYES_OPEN = ["lid.L", "lid.R"]
 EYES_SHUT = ["eye_white.L", "eye_white.R", "pupil.L", "pupil.R"]
 
-# actions: keyed poses on their own stretch of the timeline (1 tick = 1 frame at 60 fps)
 REST = {
     b: (0, 0, 0) for b, *_ in BONES
 }
@@ -150,7 +136,6 @@ run_frame = 5
 
 
 def walk_pose(t, lead):
-    # contact (t 0), down (t 1/3), passing up (t 2/3) for the leg `lead` forward
     other = "R" if lead == "L" else "L"
     phases = [
         dict(fwd=-28, back=24, knee=8, bob=0.0, arm=26, cape=-4),
@@ -175,9 +160,6 @@ def walk_pose(t, lead):
     )
 
 
-# the run (cmu 09_01, kb/mocap.txt): per step stance (low, the free heel kicked up
-# behind), push off (the free knee driving up), flight (high, the legs spread); the trunk
-# leans forward, elbows bent past 90 pump against the legs, the cape flares and lags the bob
 def run_pose(t, lead):
     other = "R" if lead == "L" else "L"
     p = [
@@ -204,10 +186,6 @@ def run_pose(t, lead):
     )
 
 
-# facing specific attacks: seen from the front or behind the side swings run mostly in
-# depth, so these carry the hand across the screen. HIGH: out at the right shoulder; LOW:
-# across at the left hip, the body turned through. blade keys only set the overlay's
-# angle (px bladespec), the swing's blades are drawn specs (agent/art/<weapon>_<facing>.txt)
 HIGH = dict(spine=(-6, -20, 4), upperarm_R=(10, 0, 140), forearm_R=(30, 0, 0))
 LOW = dict(spine=(16, 50, -14), upperarm_R=(-60, 0, -60))
 
@@ -218,7 +196,6 @@ def keyed(at, frames, blades=None):
             for i, (f, b) in enumerate(zip(frames, blades))]
 
 
-# wind up HIGH, slash through `mid`, follow through LOW, recover
 def front_swing(at, mid):
     return keyed(at, [
         dict(HIGH, root=("loc", 0, 0, -0.6), upperarm_L=(20, 0, -10), thigh_R=(16, 0, 0),
@@ -232,7 +209,6 @@ def front_swing(at, mid):
     ])
 
 
-# the backhand: the swing's path reversed, LOW rising through `mid` to HIGH
 def front_back(at, mid, blades):
     return keyed(at, [
         dict(LOW, root=("loc", 0.5, 0, -0.5), upperarm_L=(10, 0, -10), thigh_L=(-16, 0, 0),
@@ -246,8 +222,6 @@ def front_back(at, mid, blades):
     ], blades)
 
 
-# the thrust: the hand drawn back (`back`), a lunge driving it out (`stab`), the arm
-# pulling back out of the lunge (`pull`), the blade aimed at the target the whole way
 def front_thrust(at, back, stab, pull, blades):
     return keyed(at, [
         dict(back, root=("loc", -0.4, 0, -0.4), spine=(-4, -24, 0), upperarm_L=(-60, 0, -20),
@@ -263,10 +237,6 @@ def front_thrust(at, back, stab, pull, blades):
     ], blades)
 
 
-# the saber's stab, a fencer's lunge with the sword side turned `yaw` toward the target:
-# drawn back low in guard (`guard`, the free hand up behind), the front leg far out and
-# the back leg straight with the arm and blade one line (`out`, the free arm flung back),
-# out of the lunge (`pull`), recover
 def lunge(at, yaw, guard, out, pull):
     return keyed(at, [
         dict(guard, root=("loc", 0, 2.5, -1.0), spine=(-4, yaw, 0), upperarm_L=(-160, 0, -40),
@@ -300,7 +270,6 @@ ACTIONS = {
     ],
     "run": [(RUN + run_frame * i, run_pose(i % 3, "L" if i % 6 < 3 else "R"))
             for i in range(7)],
-    # the right hand swing: wind up, slash, follow through, recover
     "swing": [
         (SWING, pose(root=("loc", 0, 0, -0.6), spine=(-6, -16, 8), head=(-4, 10, 0),
                      upperarm_R=(-150, 0, 30), forearm_R=(-40, 0, 0), blade=(60, 0, 0),
@@ -317,8 +286,6 @@ ACTIONS = {
         (SWING + 30, pose(spine=(6, 12, 0), upperarm_R=(-30, 0, -10), forearm_R=(-30, 0, 0),
                           thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(6, 0, 0))),
     ],
-    # the backhand (light 2, the roll attack): from low on the left, rising across to high
-    # on the right
     "back": [
         (BACK, pose(root=("loc", 0, 0, -0.5), spine=(6, 24, -6), head=(0, -10, 0),
                     upperarm_R=(-50, 0, -60), forearm_R=(-60, 0, 0), blade=(156, 30, 0),
@@ -335,8 +302,6 @@ ACTIONS = {
         (BACK + 30, pose(spine=(2, -10, 0), upperarm_R=(-40, 0, 20), forearm_R=(-30, 0, 0),
                          thigh_R=(-8, 0, 0), cape=(-4, 6, 0))),
     ],
-    # the overhead chop (light 3, heavy, charge, charged): the blade up over the head,
-    # down in front with a stride, through low
     "chop": [
         (CHOP, pose(root=("loc", 0, 0, 0.3), spine=(-14, 0, 0), head=(-10, 0, 0),
                     upperarm_R=(-175, 0, 6), forearm_R=(-30, 0, 0), blade=(-102, 0, 0),
@@ -355,8 +320,6 @@ ACTIONS = {
         (CHOP + 30, pose(spine=(8, 0, 0), upperarm_R=(-30, 0, 0), forearm_R=(-30, 0, 0),
                          thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(6, 0, 0))),
     ],
-    # the thrust (the sprint attack, the riposte, casts): the arm drawn back, a lunging
-    # stab with the arm straight out, the arm pulling back out of the lunge, recover
     "thrust": [
         (THRUST, pose(root=("loc", 0, 0, -0.4), spine=(-4, -24, 0), head=(0, 14, 0),
                       upperarm_R=(45, 0, 10), forearm_R=(-100, 0, 0), blade=(-57, 0, 0),
@@ -396,9 +359,6 @@ ACTIONS = {
                               dict(spine=(8, 0, 0), upperarm_R=(-80, 0, -20),
                                    forearm_R=(-60, 0, 0)),
                               [(168, 0, 138), (-115, -42, 150), (-93, 0, 150), (18, 0, 6)]),
-    # the second heavy (heavy2): the chop's weight carried into a wide flat sweep; coiled
-    # with the blade low and back on the right, a long stride and the body turned through,
-    # the blade out wide on the left, the cape whipped round
     "sweep": [
         (SWEEP, pose(root=("loc", 0, 0.8, -1.2), spine=(12, -35, 4), head=(0, 20, 0),
                      upperarm_R=(50, 0, 60), forearm_R=(-10, 0, 0), blade=(0, 0, -150),
@@ -418,8 +378,6 @@ ACTIONS = {
         (SWEEP + 30, pose(spine=(6, 20, 0), upperarm_R=(-30, 0, -20), forearm_R=(-30, 0, 0),
                           thigh_L=(-12, 0, 0), thigh_R=(8, 0, 0), cape=(6, -6, 0))),
     ],
-    # the saber's stab (light 4, heavy 2): `lunge`; from the front and behind less turned,
-    # the arm out to the side so the blade shows beside the body and head
     "stab": lunge(STAB, 40, dict(upperarm_R=(40, 0, 0), forearm_R=(-120, 0, 0)),
                   dict(upperarm_R=(-90, 0, 0)),
                   dict(upperarm_R=(-80, 0, 0), forearm_R=(-40, 0, 0))),
@@ -429,7 +387,6 @@ ACTIONS = {
     "stab_up": lunge(STAB_UP, 10, dict(upperarm_R=(30, 0, 30), forearm_R=(-110, 0, 0)),
                      dict(upperarm_R=(-100, 0, 30)),
                      dict(upperarm_R=(-80, 0, 30), forearm_R=(-40, 0, 0))),
-    # the change begins: hunched, arms out and clawing, the cape flaring
     "hunch": [
         (MORPH, pose()),
         (MORPH + 10, pose(root=("loc", 0, 0, -0.8), spine=(28, 0, 0), neck=(-14, 0, 0),
@@ -446,8 +403,6 @@ ACTIONS = {
 }
 
 FACINGS = ["down", "up", "right", "left"]
-# the head is a drawn sprite per facing (agent/art/player/head_*.txt) pasted at the neck
-# mark: at 10 px a face is an icon 3d cannot draw
 HEAD = [n for n, b, *_ in PARTS if b == "head"]
 SHOTS = []
 for f in FACINGS:
@@ -460,9 +415,7 @@ for f in FACINGS:
         at = ACTIONS[act][0][0]
         SHOTS.append((f"{arc}_{f}", act, f, [at + 10 * i for i in range(4)], HEAD))
 
-# one shot per frame: each goes centred into its own 32 px cell of the wolf's change
 SHOTS.append(("morph_down0", "hunch", "down", [MORPH], HEAD))
 SHOTS.append(("morph_down1", "hunch", "down", [MORPH + 10], HEAD))
 
-# the neck mark (where the drawn head goes) only on frames without the 3d head
 MARKS = {"hand": "blade", "neck": ("head", "hair")}
