@@ -5,9 +5,11 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   sprites (object, old-world pictogram (my pick), scenes), long names (2 lines my pick),
   the back; tool answers 1 to 5 of 2026-12-05 (herd ring, kite crank side, file 40 ticks,
   claw on paw, hunch) unconfirmed by the user's own words.
-- running crew jobs, on their end: cyborg-6 (lane cyborg), tree-3 (lane tree): gate --gpu,
-  merge, recapture; vamp-wolf-6 and pages: check one strip each, an ask line, a 🟠 line in
-  chat.
+- cyborg-6 done (opus 6.59 usd, the job's gate green, not reviewed): read its result, check
+  s_cannon_5, ask line for the saber page, gate --gpu, merge the lane.
+- vamp-wolf-6 done (page, not reviewed): check one strip, an ask line, a 🟠 line in chat.
+- tree-3 done (lane tree, sonnet 4.18 usd, not reviewed): read its result, merge, then
+  recapture (the menu atlas joined the capture hash: replay is red until then), gate --gpu.
 - next, top first:
   1. skill tree: part 1 merged (kb/hands-tree.txt, src/game/tree.zig: 54 nodes, 91 cost,
      96 in the world, dev start inventory); add a vampire wide drain node (the enhanced
