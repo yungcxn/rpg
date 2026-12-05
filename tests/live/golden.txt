@@ -219,3 +219,15 @@ step 7
 debug on
 golden debug_view
 debug off
+# the skill tree menu settled (tree/menu.zig, scene/tree_menu.zig): the branch tag top left,
+# the cursor on a node, the board with name, cost capsules, have and about; the texts sit
+# inside their plates
+tap menu
+step 12
+tap tree
+step 60
+golden tree_menu
+tap tree
+step 4
+tap menu
+step 12

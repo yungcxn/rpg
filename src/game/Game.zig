@@ -441,7 +441,8 @@ fn menu(self: *Game, actions: input.Actions) bool {
     } else if (tree) {
         self.tree_open = true;
         self.tree_menu.open();
-        self.sounds.insert(.bag_open);
+        self.sounds.insert(.tree_rise);
+        self.sounds.insert(.tree_breath);
     } else if (quit) {
         self.quit = true;
     }

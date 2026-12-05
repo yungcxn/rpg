@@ -19,6 +19,10 @@ pub const burst_ticks = 24;
 pub const wake_ticks = 10;
 pub const anim_ticks = burst_from + burst_ticks;
 pub const note_ticks = 150;
+pub const rise_ticks = 24;
+pub const slide_ticks = 8;
+pub const open_ticks = rise_ticks + slide_ticks;
+pub const rise_from_y = 612;
 pub const glide_div = 8;
 pub const cursor_glide = 2;
 const settled = 0.05;
@@ -35,6 +39,7 @@ anim: ?Anim = null,
 note: ?Status = null,
 note_t: u8 = 0,
 ticks: u32 = 0,
+rise_t: u8 = open_ticks,
 
 pub const Input = struct {
     dir: [2]i8 = .{ 0, 0 },
@@ -69,13 +74,47 @@ pub fn status(tree: *const Tree, node: Node) Status {
 pub fn open(self: *Menu) void {
     self.hold = 0;
     self.note = null;
-    self.focus = spot_of(self.node);
-    self.cursor = self.focus;
+    self.cursor = spot_of(self.node);
+    self.focus = .{ self.cursor[0], rise_from_y };
+    self.rise_t = 0;
+}
+
+pub fn rising(self: *const Menu) bool {
+    return self.rise_t < rise_ticks;
+}
+
+pub fn slide_of(self: *const Menu) f32 {
+    if (self.rise_t <= rise_ticks) return 0;
+    if (self.rise_t >= open_ticks) return 1;
+    return eased(@as(f32, @floatFromInt(self.rise_t - rise_ticks)) / slide_ticks);
+}
+
+pub fn eased(t: f32) f32 {
+    return t * t * (3 - 2 * t);
+}
+
+fn rise(self: *Menu, in: Input) void {
+    const pressed = in.dir[0] != 0 or in.dir[1] != 0 or in.confirm;
+    if (pressed and self.rise_t < rise_ticks) {
+        self.rise_t = open_ticks;
+        self.focus = spot_of(self.node);
+        return;
+    }
+    self.rise_t += 1;
+    if (self.rise_t <= rise_ticks) {
+        const t = @as(f32, @floatFromInt(self.rise_t)) / rise_ticks;
+        const to = spot_of(self.node);
+        self.focus = .{ to[0], rise_from_y + (to[1] - rise_from_y) * eased(t) };
+    }
 }
 
 pub fn step(self: *Menu, tree: *Tree, in: Input) Events {
     var ev: Events = .{};
     self.ticks +%= 1;
+    if (self.rise_t < open_ticks) {
+        self.rise(in);
+        if (self.rising()) return ev;
+    }
     self.glide();
     if (self.anim) |*a| {
         a.t += 1;
@@ -323,6 +362,8 @@ test "the view glides to the cursor's node without a snap and settles" {
     var tree: Tree = .{};
     var m: Menu = .{ .node = .blade_root };
     m.open();
+    m.rise_t = open_ticks;
+    m.focus = spot_of(.blade_root);
     m.node = .cannon_5;
     const goal = spot_of(.cannon_5);
     var last = std.math.inf(f32);
@@ -362,4 +403,43 @@ test "the bloom runs light, then seven stages, then the burst, and the children 
     }
     try t.expect(seen_light and burst and woke);
     try t.expectEqual(@as(u3, stages - 1), top_stage);
+}
+
+test "the rise: eased from the roots, lands on the node, then the slide, input skips it" {
+    const t = std.testing;
+    var tree: Tree = .{};
+    var m: Menu = .{ .node = .blade_root };
+    m.open();
+    const to = spot_of(.blade_root);
+    try t.expect(m.rising() and m.slide_of() == 0);
+    try t.expectEqual(@as(f32, rise_from_y), m.focus[1]);
+    var last = m.focus[1];
+    var first_step: f32 = 0;
+    var biggest: f32 = 0;
+    for (0..rise_ticks) |k| {
+        _ = m.step(&tree, .{});
+        const d = last - m.focus[1];
+        try t.expect(d > 0);
+        if (k == 0) first_step = d;
+        biggest = @max(biggest, d);
+        last = m.focus[1];
+    }
+    try t.expect(first_step < biggest / 2);
+    try t.expect(!m.rising());
+    try t.expectEqual(to, m.focus);
+    try t.expectEqual(@as(f32, 0), m.slide_of());
+    for (0..slide_ticks) |_| _ = m.step(&tree, .{});
+    try t.expectEqual(@as(f32, 1), m.slide_of());
+    try t.expectEqual(to, m.focus);
+
+    m.open();
+    for (0..5) |_| _ = m.step(&tree, .{});
+    try t.expect(m.rising());
+    _ = m.step(&tree, .{ .dir = .{ 1, 0 } });
+    try t.expect(!m.rising() and m.slide_of() == 1);
+    try t.expectEqual(to, m.focus);
+    try t.expect(m.node != .blade_root);
+
+    var fresh: Menu = .{};
+    try t.expect(!fresh.rising() and fresh.slide_of() == 1);
 }

@@ -199,3 +199,4 @@
 2026-12-05-10 setup fixed: job dirs in main, open and ask caught up
 2026-12-05-11 board links fixed: ask lines carry the full page path, hook checks it
 2026-12-05-12 tree open b and cards picks recorded; lanes tree-open and cards started
+2026-12-05-13 tree open animation merged; tree tag and board texts fixed
