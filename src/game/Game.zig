@@ -20,6 +20,7 @@ const sight = @import("sight.zig");
 const ui_mod = @import("ui.zig");
 const kit_mod = @import("kit.zig");
 const Tree = @import("tree.zig");
+const health_rules = @import("health.zig");
 const flora = @import("flora.zig");
 pub const Cards = @import("cards.zig");
 
@@ -595,7 +596,8 @@ fn hazards(self: *Game) void {
 
 pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     const middle = self.player.feet_middle();
-    self.health -|= half_hearts;
+    const struck = health_rules.hit(self.health, half_hearts);
+    self.health = struck.left;
     self.hurt_cool = hurt_ticks;
     const k = self.kit();
     self.cue(.hurt, k.hurt, 0);
@@ -608,7 +610,7 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     if (self.player.armored()) {
         self.player.knock = .{ 0, 0 };
     } else if (self.player.mode == .attack) self.player.set_mode(.idle);
-    if (self.health == 0) {
+    if (struck.died) {
         const w = self.player.weapon;
         self.player = .init(self.world.spawn);
         self.player.weapon = w;

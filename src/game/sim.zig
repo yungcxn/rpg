@@ -26,6 +26,8 @@ pub const debug = @import("debug.zig");
 pub const flora = @import("flora.zig");
 pub const kit = @import("kit.zig");
 pub const tree = @import("tree.zig");
+pub const health = @import("health.zig");
+pub const cards = @import("cards.zig");
 
 test {
     _ = tree;

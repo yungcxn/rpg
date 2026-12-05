@@ -16,3 +16,13 @@ lean 4 here (2026-12-02)
   real floats by property tests (playbooks/verify.txt tier 3).
 - first build of the wrap model: under 1 s after the toolchain download; the vectors exe
   writes 313 cases in 4 ms.
+
+- tree and pieces and health models (2026-12-05, proofs/Proofs/TreeBuy.lean, Pieces.lean,
+  Health.lean): TreeBuy is generic over any table (an index list of parent, alt, cost) that
+  passes the nodes.zig comptime checks; the real table rides in the first line of
+  tests/vectors/tree.txt and vectors.zig compares it with info(), so a changed table fails the
+  replay until Vectors.lean's tableSpec is updated. linter.unusedSimpArgs is switched off in
+  TreeBuy.lean (omega goals after simp made the build noisy). Lean 4.36: List.Disjoint is gone
+  (unfold nodup_append by hand); simp only [..., if_true] is deprecated, use ite_true.
+- the cards' rules are walked, not proven (tests/explore/cards.zig): 14428 states exactly for
+  the full deck; the deck is 21 cards, three slots, so the state space is finite and small.

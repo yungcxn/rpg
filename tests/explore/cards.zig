@@ -1,0 +1,248 @@
+// exhaustive walk of the card binder's rules (playbooks/verify.txt, tier 1): wear, take off,
+// fire and ready over every reachable (worn, face down) state, and live over every world
+// context. The key is the whole Cards struct: nothing is reduced except `owned`, which no rule
+// changes, so it stays fixed per walk and five fixed sets (full, even, odd, golds, none) stand
+// for it. Every transition is checked against a spec written apart from the code's helpers.
+const std = @import("std");
+const sim = @import("sim");
+const Cards = sim.cards;
+const Card = Cards.Card;
+const Wear = Cards.Wear;
+
+const all_cards = std.enums.values(Card);
+const slot_inputs = Cards.slots + 1;
+const wear_inputs = all_cards.len * slot_inputs * 2;
+const take_inputs = slot_inputs * 2;
+const input_total = wear_inputs + take_inputs + 2 * all_cards.len;
+
+const Input = union(enum) {
+    wear: struct { card: Card, slot: u8, may: bool },
+    take_off: struct { slot: u8, may: bool },
+    fire: Card,
+    ready: Card,
+};
+
+const Fail = error{Invariant};
+
+fn input_at(i: usize) Input {
+    if (i < wear_inputs) {
+        return .{ .wear = .{
+            .card = all_cards[i / (slot_inputs * 2)],
+            .slot = @intCast(i / 2 % slot_inputs),
+            .may = i % 2 == 1,
+        } };
+    }
+    const j = i - wear_inputs;
+    if (j < take_inputs) return .{ .take_off = .{ .slot = @intCast(j / 2), .may = j % 2 == 1 } };
+    const k = j - take_inputs;
+    if (k < all_cards.len) return .{ .fire = all_cards[k] };
+    return .{ .ready = all_cards[k - all_cards.len] };
+}
+
+fn fail(comptime what: []const u8, a: Cards, in: Input, b: Cards) Fail {
+    const fmt = "cards invariant: " ++ what ++ "\n  from {any}\n  input {any}\n  to {any}\n";
+    std.debug.print(fmt, .{ a.worn, in, b.worn });
+    return error.Invariant;
+}
+
+fn worn_at(c: Cards, card: Card) bool {
+    for (c.worn) |w| if (w == card) return true;
+    return false;
+}
+
+fn gold_count(c: Cards) usize {
+    var n: usize = 0;
+    for (c.worn) |w| if (w) |card| {
+        n += @intFromBool(Cards.info(card).gold);
+    };
+    return n;
+}
+
+fn check_state(a: Cards, in: Input, b: Cards) Fail!void {
+    for (b.worn, 0..) |w, i| if (w) |card| {
+        if (!b.owned.contains(card)) return fail("a worn card not owned", a, in, b);
+        for (b.worn[i + 1 ..]) |other| {
+            if (other == card) return fail("a card worn twice", a, in, b);
+        }
+    };
+    if (gold_count(b) > 1) return fail("two gold cards worn", a, in, b);
+    for (all_cards) |card| if (b.down.contains(card)) {
+        if (!worn_at(b, card)) return fail("a face down card not worn", a, in, b);
+        if (!Cards.info(card).face_down) return fail("a face down card that never turns", a, in, b);
+    };
+}
+
+fn spec_wear(a: Cards, card: Card, slot: u8, may: bool) Wear {
+    if (slot >= Cards.slots) return .no_slot;
+    if (!a.owned.contains(card)) return .not_owned;
+    if (!may) return .not_here;
+    if (worn_at(a, card)) return .already;
+    if (Cards.info(card).gold) for (a.worn, 0..) |w, i| if (w) |other| {
+        if (i != slot and Cards.info(other).gold) return .gold_taken;
+    };
+    return .worn;
+}
+
+fn check_step(a: Cards, in: Input, b: Cards, got: ?Wear) Fail!void {
+    try check_state(a, in, b);
+    switch (in) {
+        .wear => |w| {
+            const want = spec_wear(a, w.card, w.slot, w.may);
+            if (got.? != want) return fail("a wear result off the spec", a, in, b);
+            var next = a;
+            if (want == .worn) {
+                if (a.worn[w.slot]) |old| next.down.remove(old);
+                next.worn[w.slot] = w.card;
+                next.down.remove(w.card);
+            }
+            if (!std.meta.eql(next, b)) return fail("a wear off the spec", a, in, b);
+        },
+        .take_off => |t| {
+            var next = a;
+            var want: Wear = .worn;
+            if (t.slot >= Cards.slots) {
+                want = .no_slot;
+            } else if (!t.may) {
+                want = .not_here;
+            } else if (a.worn[t.slot]) |card| {
+                next.down.remove(card);
+                next.worn[t.slot] = null;
+            } else want = .no_slot;
+            if (got.? != want) return fail("a take off result off the spec", a, in, b);
+            if (!std.meta.eql(next, b)) return fail("a take off off the spec", a, in, b);
+        },
+        .fire => |card| {
+            var next = a;
+            if (worn_at(a, card) and Cards.info(card).face_down) next.down.insert(card);
+            if (!std.meta.eql(next, b)) return fail("a fire off the spec", a, in, b);
+        },
+        .ready => |card| {
+            var next = a;
+            next.down.remove(card);
+            if (!std.meta.eql(next, b)) return fail("a ready off the spec", a, in, b);
+        },
+    }
+}
+
+fn apply(a: Cards, in: Input) struct { Cards, ?Wear } {
+    var b = a;
+    const got: ?Wear = switch (in) {
+        .wear => |w| b.wear(w.card, w.slot, w.may),
+        .take_off => |t| b.take_off(t.slot, t.may),
+        .fire => |card| blk: {
+            b.fire(card);
+            break :blk null;
+        },
+        .ready => |card| blk: {
+            b.ready(card);
+            break :blk null;
+        },
+    };
+    return .{ b, got };
+}
+
+const flag_names = @typeInfo(Cards.Context).@"struct".field_names;
+
+const contexts = blk: {
+    var list: [2 + flag_names.len]Cards.Context = undefined;
+    list[0] = .{};
+    var all: Cards.Context = .{};
+    for (flag_names, 0..) |name, i| {
+        @field(all, name) = true;
+        var one: Cards.Context = .{};
+        @field(one, name) = true;
+        list[2 + i] = one;
+    }
+    list[1] = all;
+    break :blk list;
+};
+
+fn check_minis(c: Cards) Fail!void {
+    for (contexts) |ctx| for (0..Cards.slots) |slot| {
+        const got = c.mini_of(@intCast(slot), ctx);
+        const want: Cards.Mini = if (c.worn[slot]) |card|
+            (if (c.down.contains(card)) .down else if (Cards.live(card, ctx)) .lit else .dim)
+        else
+            .empty;
+        if (got != want) return fail("a mini state off the spec", c, .{ .ready = all_cards[0] }, c);
+    };
+}
+
+const Walked = struct { states: usize, transitions: usize, golds: usize, downs: usize };
+
+fn walk(gpa: std.mem.Allocator, owned: Cards.Set) !Walked {
+    var seen: std.AutoHashMapUnmanaged(Cards, void) = .empty;
+    defer seen.deinit(gpa);
+    var queue: std.ArrayList(Cards) = .empty;
+    defer queue.deinit(gpa);
+    const start: Cards = .{ .owned = owned };
+    try seen.put(gpa, start, {});
+    try queue.append(gpa, start);
+    var out: Walked = .{ .states = 0, .transitions = 0, .golds = 0, .downs = 0 };
+    var head: usize = 0;
+    while (head < queue.items.len) : (head += 1) {
+        const a = queue.items[head];
+        try check_minis(a);
+        out.golds += gold_count(a);
+        out.downs += @intFromBool(a.down.count() > 0);
+        for (0..input_total) |i| {
+            const in = input_at(i);
+            const b, const got = apply(a, in);
+            try check_step(a, in, b, got);
+            out.transitions += 1;
+            const entry = try seen.getOrPut(gpa, b);
+            if (!entry.found_existing) try queue.append(gpa, b);
+        }
+    }
+    out.states = seen.count();
+    return out;
+}
+
+fn owned_sets() [5]Cards.Set {
+    var even: Cards.Set = .empty;
+    var odd: Cards.Set = .empty;
+    var golds: Cards.Set = .empty;
+    for (all_cards, 0..) |card, i| {
+        if (i % 2 == 0) even.insert(card) else odd.insert(card);
+        if (Cards.info(card).gold) golds.insert(card);
+    }
+    return .{ Cards.full(), even, odd, golds, .empty };
+}
+
+test "card binder: every reachable state keeps the rules, every step matches the spec" {
+    const gpa = std.testing.allocator;
+    for (owned_sets(), 0..) |owned, which| {
+        const walked = try walk(gpa, owned);
+        std.debug.print(
+            "cards walk {d}: {d} states, {d} transitions\n",
+            .{ which, walked.states, walked.transitions },
+        );
+        if (which == 0) {
+            try std.testing.expect(walked.golds > 0 and walked.downs > 0);
+        }
+        if (owned.count() == 0) try std.testing.expectEqual(@as(usize, 1), walked.states);
+    }
+}
+
+test "live: every card in all 128 world contexts reads exactly its own flag" {
+    var ctx_bits: u7 = 0;
+    while (true) : (ctx_bits += 1) {
+        var ctx: Cards.Context = .{};
+        inline for (flag_names, 0..) |name, i| {
+            @field(ctx, name) = (ctx_bits >> i) & 1 == 1;
+        }
+        for (all_cards) |card| {
+            const want = switch (Cards.info(card).rule) {
+                .always, .fires => true,
+                .field => |flag| switch (flag) {
+                    inline else => |tag| @field(ctx, @tagName(tag)),
+                },
+                .bound => |flag| switch (flag) {
+                    inline else => |tag| @field(ctx, @tagName(tag)),
+                },
+            };
+            try std.testing.expectEqual(want, Cards.live(card, ctx));
+        }
+        if (ctx_bits == std.math.maxInt(u7)) break;
+    }
+}

@@ -5,7 +5,12 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   floating parts: raster checks (islands, seams) failing the render, px structure on final
   pngs in the gate, the tree welded (flared joins, twigs and leaves attached); page
   2026-12-05-tree-weld; other renders failing the checks listed for later
-- crew verify-1 (lane verify): tree.buy and health in lean, the cards' rules walked
+- bug (lane verify found): Tree.max_health (6 to 16 from heart pieces) and Tree.stamina_max
+  (100 to 200) are read nowhere: Game.max_health 6 and Game.max_stamina 100 cap hurt, heal,
+  the well, apples and regen; the dev start's 16 shows nothing. Fix with the hud after lane
+  ui-build merges (the hud draws the hearts and the bar; how the bar grows: a q)
+- lane tool bug: zig build lane -- merge rerun after a conflict nests markers and duplicates
+  the lane's hunks (it merges into the already merged text): crew lane-tool-1
 - crew leopard-2 (opus, worktree rpg-lanes/leopard): the leopard draft redo (round 1 failed
   the bar: lumpy dark bodies, no cat read at 1x); page 2026-12-05-leopard
 - noticed (lane cards-fix): taps with step 1 between lose the second press (no release
@@ -113,11 +118,10 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   rule from the code-dev skill and the memory files (no stress tests, no gods, palette, review
   links, crew rules, ...) into agent/ (README, playbooks, kb); the skill keeps only the
   generic method and points at the project's agent/ for the rest
-- verify catch up (the user 2026-12-05: lean wherever zig tests do not hold, permanent,
-  verify.txt): crew verify-1 (lane verify): tree.buy in lean (any buy sequence keeps every
-  owned child's parent owned and the enhancers never below zero), the cards' rules in the
-  explorer or lean, the hearts' quarter math in lean; text-fit's routine checked at its
-  merge; later a gate line for src logic changes with no verify line
+- verify catch up: tree.buy, pieces, health in lean and the cards walked (merged); left:
+  fit.zig's align and margin math in lean (crew verify-2), a gate line for src logic changes
+  with no verify line (after lane tree-weld, which edits gate.zig); health follows the tree
+  once fixed (the lean model takes full as a parameter)
 - generic features after the queue (kb/design.txt generic features): a string table for
   every visible text and name (english default; the sign texts are placeholders the user
   writes into it), title and main menu, settings (volume per bus, shake, flash, text

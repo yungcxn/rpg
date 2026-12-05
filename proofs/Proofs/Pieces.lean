@@ -1,0 +1,100 @@
+/-! tree.add_heart_piece and add_stamina_piece: `per` pieces make one step of the value, the
+value stops at `cap`. Heart: step 2 half hearts, cap 16, start 6; stamina: step 25, cap 200,
+start 100. Both over unbounded counts of pieces. -/
+
+namespace Pieces
+
+structure P where
+  value : Nat
+  pieces : Nat
+  deriving Repr, DecidableEq
+
+def add (per step cap : Nat) (s : P) : P :=
+  if s.pieces + 1 < per then { s with pieces := s.pieces + 1 }
+  else { value := min (s.value + step) cap, pieces := 0 }
+
+def addN (per step cap : Nat) (s : P) : Nat → P
+  | 0 => s
+  | n + 1 => addN per step cap (add per step cap s) n
+
+def Ok (per cap : Nat) (lo : Nat) (s : P) : Prop :=
+  s.pieces < per ∧ lo ≤ s.value ∧ s.value ≤ cap
+
+theorem add_ok (per step cap lo : Nat) (s : P) (h : Ok per cap lo s) (hp : 0 < per) :
+    Ok per cap lo (add per step cap s) ∧ s.value ≤ (add per step cap s).value := by
+  obtain ⟨h1, h2, h3⟩ := h
+  unfold add; split <;> simp_all [Ok] <;> omega
+
+theorem addN_ok (per step cap lo : Nat) (s : P) (h : Ok per cap lo s) (hp : 0 < per) (n : Nat) :
+    Ok per cap lo (addN per step cap s n) ∧ s.value ≤ (addN per step cap s n).value := by
+  induction n generalizing s with
+  | zero => exact ⟨h, Nat.le_refl _⟩
+  | succ n ih =>
+    obtain ⟨a, b⟩ := add_ok per step cap lo s h hp
+    obtain ⟨c, d⟩ := ih _ a
+    exact ⟨c, Nat.le_trans b d⟩
+
+theorem addN_snoc (per step cap : Nat) (s : P) (n : Nat) :
+    addN per step cap s (n + 1) = add per step cap (addN per step cap s n) := by
+  induction n generalizing s with
+  | zero => rfl
+  | succ n ih => exact ih _
+
+theorem addN_partial (per step cap : Nat) (v k : Nat) (hk : k < per) :
+    addN per step cap ⟨v, 0⟩ k = ⟨v, k⟩ := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [addN_snoc, ih (by omega)]
+    simp only [add]
+    rw [ite_eq_left (by omega)]
+
+/-- `per` pieces from an empty set make exactly one step, capped -/
+theorem per_pieces_one_step (per step cap v : Nat) (hp : 0 < per) :
+    addN per step cap ⟨v, 0⟩ per = ⟨min (v + step) cap, 0⟩ := by
+  obtain ⟨k, rfl⟩ : ∃ k, per = k + 1 := ⟨per - 1, by omega⟩
+  rw [addN_snoc, addN_partial _ _ _ _ k (by omega)]
+  simp only [add]
+  rw [ite_eq_right (by omega)]
+
+/-- the u8 and u16 fields never overflow: a step on top of a value within the cap fits -/
+theorem no_overflow (step cap bits v : Nat) (h : v ≤ cap) (hc : cap + step < 2 ^ bits) :
+    v + step < 2 ^ bits := by omega
+
+/-- the hearts: 6 half hearts at the start, 2 a heart, 16 at most, always even -/
+theorem heart_even (n : Nat) :
+    (addN 4 2 16 ⟨6, 0⟩ n).value % 2 = 0 ∧ 6 ≤ (addN 4 2 16 ⟨6, 0⟩ n).value ∧
+    (addN 4 2 16 ⟨6, 0⟩ n).value ≤ 16 := by
+  suffices ∀ s : P, s.value % 2 = 0 → Ok 4 16 6 s → ∀ n,
+      (addN 4 2 16 s n).value % 2 = 0 ∧ Ok 4 16 6 (addN 4 2 16 s n) by
+    have := this ⟨6, 0⟩ (by rfl) (by simp [Ok]) n
+    obtain ⟨a, _, b, c⟩ := this
+    exact ⟨a, b, c⟩
+  intro s he ho n
+  induction n generalizing s with
+  | zero => exact ⟨he, ho⟩
+  | succ n ih =>
+    apply ih
+    · obtain ⟨_, _, _⟩ := ho
+      unfold add; split <;> simp_all <;> omega
+    · exact (add_ok 4 2 16 6 s ho (by omega)).1
+
+/-- the vessels: 100 at the start, 25 a vessel, 200 at most, always a multiple of 25 -/
+theorem vessel_steps (n : Nat) :
+    (addN 4 25 200 ⟨100, 0⟩ n).value % 25 = 0 ∧ 100 ≤ (addN 4 25 200 ⟨100, 0⟩ n).value ∧
+    (addN 4 25 200 ⟨100, 0⟩ n).value ≤ 200 := by
+  suffices ∀ s : P, s.value % 25 = 0 → Ok 4 200 100 s → ∀ n,
+      (addN 4 25 200 s n).value % 25 = 0 ∧ Ok 4 200 100 (addN 4 25 200 s n) by
+    have := this ⟨100, 0⟩ (by rfl) (by simp [Ok]) n
+    obtain ⟨a, _, b, c⟩ := this
+    exact ⟨a, b, c⟩
+  intro s he ho n
+  induction n generalizing s with
+  | zero => exact ⟨he, ho⟩
+  | succ n ih =>
+    apply ih
+    · obtain ⟨_, _, _⟩ := ho
+      unfold add; split <;> simp_all <;> omega
+    · exact (add_ok 4 25 200 100 s ho (by omega)).1
+
+end Pieces
