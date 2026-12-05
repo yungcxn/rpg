@@ -41,4 +41,19 @@ theorem heal_up (h a full : Nat) (hh : h ≤ full) : h ≤ heal h a full := by s
 theorem heal_exact (h a full : Nat) (ha : h + a ≤ full) : heal h a full = h + a := by
   simp [heal]; omega
 
+/-- the stamina bar's middle pieces: 8 per hundred stamina, so one vessel (25) adds two -/
+def barMiddles (stamina_max : Nat) : Nat := stamina_max * 8 / 100
+
+theorem bar_vessel_adds_two (m : Nat) (h : m % 25 = 0) :
+    barMiddles (m + 25) = barMiddles m + 2 := by unfold barMiddles; omega
+
+theorem bar_mono (m n : Nat) (h : m ≤ n) : barMiddles m ≤ barMiddles n := by
+  unfold barMiddles; omega
+
+theorem bar_start : barMiddles 100 = 8 := by decide
+
+/-- a heal at any full of the tree's range lands at or under that full, and a full health
+stays put -/
+theorem heal_full_stays (full a : Nat) : heal full a full = full := by simp [heal]
+
 end Health

@@ -1,8 +1,8 @@
 // gate: every gate of agent/README.txt in parallel, one line per step, the fail lines and
 // the tail of a failing step's output, slow steps noted as debt (debt.zig). The live golden
 // run joins when src, assets or tests changed, a changed agent tool runs its tests; --gpu
-// adds the gpu live tests (after render changes). All green: the tree's fingerprint goes to
-// stamp_path, the Stop hook (hook.zig) compares against it.
+// adds the gpu live tests offscreen on the real gpu (after render changes). All green: the
+// tree's fingerprint goes to stamp_path, the Stop hook (hook.zig) compares against it.
 // usage: zig run agent/tools/gate.zig -- [--gpu]
 const std = @import("std");
 const Io = std.Io;
@@ -21,12 +21,9 @@ const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/g
 const replay = "zig run agent/tools/ctl.zig -- --launch --headless replay";
 const lake = "~/.elan/bin/lake -d proofs build";
 const vectors = "proofs/.lake/build/bin/vectors check tests/vectors";
-// the live tests on the real gpu in a window: frame time and validation (look), and the two
-// whose bounds hold at 1280x720 only (day_fx luma, motion flicker); the rest pass on lavapipe
-// headless too and run there in parallel, no window (the user 2026-12-05: no pile of windows)
-const gpu_window = [_][]const u8{ "look", "day_fx", "motion" };
-const gpu_headless = [_][]const u8{
-    "light_fx", "weather", "sword", "robot", "particles", "menu", "cards",
+const gpu_live = [_][]const u8{
+    "look", "day_fx", "motion", "light_fx", "weather", "sword", "robot", "particles",
+    "menu", "cards",
 };
 
 const status_files = [_][]const u8{
@@ -65,17 +62,12 @@ pub fn main(init: std.process.Init) !void {
     if (proofs) try cmds.append(arena, vectors);
     if (live) try cmds.appendSlice(arena, &.{ golden, replay });
     const second = cmds.items.len;
-    if (gpu) for (gpu_headless) |name| try cmds.append(arena, try std.fmt.allocPrint(
+    if (gpu) for (gpu_live) |name| try cmds.append(arena, try std.fmt.allocPrint(
         arena,
-        "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/{s}.txt",
+        "zig run agent/tools/ctl.zig -- --launch --offscreen @tests/live/{s}.txt",
         .{name},
     ));
     const second_end = cmds.items.len;
-    if (gpu) for (gpu_window) |name| try cmds.append(arena, try std.fmt.allocPrint(
-        arena,
-        "zig run agent/tools/ctl.zig -- --launch --float @tests/live/{s}.txt",
-        .{name},
-    ));
 
     if (init.environ_map.get("HOME")) |h| for (cmds.items) |*c| {
         const dir = try std.fmt.allocPrint(arena, "{s}/", .{h});
@@ -93,7 +85,6 @@ pub fn main(init: std.process.Init) !void {
         threads[i] = try std.Thread.spawn(.{}, run, .{ io, s });
     }
     for (threads[second..second_end]) |t| t.join();
-    for (steps[second_end..]) |*s| run(io, s);
 
     var buf: [4096]u8 = undefined;
     var fw = Io.File.stdout().writer(io, &buf);

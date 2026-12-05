@@ -39,14 +39,12 @@ pub const wreck_sound = robot_sound_table.wreck_sound;
 pub const machine_sound = robot_sound_table.machine_sound;
 
 pub const ticks_per_second = 60;
-pub const max_health = 6;
 const last_heart = 2;
 pub const hurt_ticks = 60;
 const hurt_knock_speed = 3.0;
 pub const hit_stop_ticks = 3;
 pub const impact_ticks = 2;
 pub const shake_ticks = 6;
-pub const max_stamina = 100.0;
 pub const parry_stop_ticks = 5;
 pub const wolf_max = 40.0 * 60.0;
 pub const wolf_min = wolf_max / 4.0;
@@ -105,7 +103,7 @@ tick: u32 = 0,
 day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
 day: u32 = 0,
 weather_forced: ?weather_mod.State = null,
-stamina: f32 = max_stamina,
+stamina: f32 = Tree.start_stamina,
 stamina_rest: u32 = 0,
 mana: f32 = combat.max_mana,
 wolf_time: f32 = wolf_max,
@@ -134,7 +132,7 @@ cards: Cards = .start(),
 cards_open: bool = false,
 cards_menu: Cards.Menu = .{},
 quit: bool = false,
-health: u8 = max_health,
+health: u8 = Tree.start_health,
 hurt_cool: u16 = 0,
 winded: u16 = 0,
 stepped_at: u32 = 0,
@@ -145,6 +143,14 @@ room: ambience.Room = .{},
 calls: ambience.Calls = .{},
 
 pub fn init(world: *const world_mod.World) Game {
+    return init_with(world, .start());
+}
+
+pub fn init_plain(world: *const world_mod.World) Game {
+    return init_with(world, .{});
+}
+
+fn init_with(world: *const world_mod.World, tree: Tree) Game {
     var solid = world.solid;
     for (world.obj_pos) |p| solid[tile_index(p)] = true;
     var robots: robots_mod.Robots = .init(world.robot_homes, world.robot_kinds);
@@ -154,12 +160,20 @@ pub fn init(world: *const world_mod.World) Game {
         .player = .init(world.spawn),
         .solid = solid,
         .robots = robots,
+        .tree = tree,
+        .health = tree.max_health,
+        .stamina = @floatFromInt(tree.stamina_max),
     };
 }
 
-pub fn stamina_px(stamina: f32) u8 {
-    const share = std.math.clamp(stamina / max_stamina, 0, 1);
-    return @intFromFloat(@round(share * art.stamina.fill_total));
+pub fn bar_fill_total(stamina_max: u16) u8 {
+    const middles = health_rules.bar_middles(stamina_max);
+    return art.stamina.fill_px[0] + art.stamina.fill_px[2] + middles * art.stamina.fill_px[1];
+}
+
+pub fn stamina_px(stamina: f32, stamina_max: u16) u8 {
+    const share = std.math.clamp(stamina / @as(f32, @floatFromInt(stamina_max)), 0, 1);
+    return @intFromFloat(@round(share * @as(f32, @floatFromInt(bar_fill_total(stamina_max)))));
 }
 
 pub fn tile_index(p: [2]f32) usize {
@@ -296,6 +310,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const rolling = self.player.mode == .roll;
     const hopping = self.player.hop != null;
     const ran = self.player.running;
+    self.player.scariness = self.tree.level(.scariness);
     self.player.update(in, &self.solid);
     const k = self.kit();
     if (self.player.mode == .roll) Carry.cut_bush_ahead(self);
@@ -430,7 +445,8 @@ fn regen_stamina(self: *Game) void {
         self.stamina_rest -= 1;
         return;
     }
-    self.stamina = @min(max_stamina, self.stamina + stamina_regen);
+    const full: f32 = @floatFromInt(self.tree.stamina_max);
+    self.stamina = @min(full, self.stamina + stamina_regen);
 }
 
 fn menu(self: *Game, actions: input.Actions) bool {
@@ -534,7 +550,7 @@ fn step_ui(self: *Game) void {
     u.bag.set(self.bag_open);
     u.menu.set(self.menu_open);
     u.step();
-    u.hud.stamina(stamina_px(self.stamina), self.player.events.denied);
+    u.hud.stamina(stamina_px(self.stamina, self.tree.stamina_max), self.player.events.denied);
     u.hud.hearts(self.health);
     u.hud.wield(@backingInt(self.player.weapon));
     for (std.enums.values(items.Item)) |it| u.hud.stock(it, self.inventory.count_of(it));
@@ -614,7 +630,7 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
         const w = self.player.weapon;
         self.player = .init(self.world.spawn);
         self.player.weapon = w;
-        self.health = max_health;
+        self.health = self.tree.max_health;
         self.mana = combat.max_mana;
         self.wolf_time = wolf_max;
         self.sounds.insert(.respawn);

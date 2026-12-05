@@ -1,10 +1,10 @@
 const std = @import("std");
 const layout = @import("renderers/vk/spirv/layout.zig");
 const frame_stats = @import("frame_stats.zig");
+const env = @import("util/env.zig");
 
 pub const Stats = frame_stats.Stats;
 
-// chosen implementation; the forwarding functions below fail to compile when it lacks one
 const Backend = @import("renderers/VkRenderer.zig");
 const BackendError = Backend.Error;
 
@@ -36,6 +36,7 @@ pub const Config = struct {
     menu: Image,
     window: [2]u32 = .{ 1280, 720 },
     headless: bool = false,
+    offscreen: bool = false,
     quiet_window: bool = false,
     view_h: u32 = 180,
     max_aspect: [2]u32 = .{ 21, 9 },
@@ -132,8 +133,12 @@ pub const RenderReturn = error{
     ShouldClose,
 };
 
+pub const offscreen_env = "RPG_OFFSCREEN";
+
 pub fn init(config: Config) !@This() {
-    return @This(){ .backend = try Backend.init(config) };
+    var chosen = config;
+    chosen.offscreen = config.offscreen or env.get(offscreen_env) != null;
+    return @This(){ .backend = try Backend.init(chosen) };
 }
 
 pub fn deinit(self: *@This()) BackendError!void {

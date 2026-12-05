@@ -108,42 +108,6 @@ pub const player = struct {
     };
 };
 
-pub const wolf = struct {
-    fn strips(first_tx_per_facing: [3]u8, ty: u8, frames: u8, w: u8) Strips {
-        var out: Strips = undefined;
-        for (std.enums.values(Dir)) |d| {
-            const tx = switch (d) {
-                .down => first_tx_per_facing[0],
-                .up => first_tx_per_facing[1],
-                .right, .left => first_tx_per_facing[2],
-            };
-            var s: Strip = .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .h = 3, .glow = true };
-            s.flip = d == .left;
-            out.set(d, s);
-        }
-        return out;
-    }
-
-    fn body(tx: u8, frames: u8) Strips {
-        return strips(.{ tx, 32 + tx, 64 + tx }, 26, frames, 2);
-    }
-
-    pub const look: Look = .{
-        .idle = body(0, 2),
-        .move = body(4, 4),
-        .run = body(4, 4),
-        .swing = body(12, 4),
-        .roll = body(24, dash_frames),
-        .hurt = body(28, 1),
-        .hurt_flash = body(30, 1),
-        .steps = .{ 0, 2 },
-    };
-    pub const pounce = strips(.{ 0, 12, 24 }, 29, 3, 4);
-    pub const howl = body(20, 2);
-    pub const dash_frames = 2;
-    pub const morph = Strip{ .tx = 36, .ty = 52, .frames = 5, .w = 2, .glow = true };
-};
-
 pub const sword = struct {
     pub const frames = 5;
     const Blocks = std.enums.EnumArray(Arc, [2]u8);

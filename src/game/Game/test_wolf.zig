@@ -17,6 +17,7 @@ const particles = @import("../particles.zig");
 const tripod = @import("../tripod.zig");
 const kit_mod = @import("../kit.zig");
 const Game = @import("../Game.zig");
+const Tree = @import("../tree.zig");
 const Steps = @import("Steps.zig");
 const Hits = @import("Hits.zig");
 const wolf_max = Game.wolf_max;
@@ -38,7 +39,7 @@ const grazer = util.grazer;
 
 test "wolf time: a change needs a quarter, drains as a wolf, forces the change back" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.wolf_time = wolf_min - 1;
     g.step(press(.morph));
     try t.expect(g.player.mode != .morph and g.sounds.contains(.tired));
@@ -74,7 +75,7 @@ fn heard_over(g: *Game, a: input.Actions, ticks: usize) std.enums.EnumArray(sfx.
 
 test "the wolf's kit: two paws a lope on its contact frames, each over the step pitched down" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.player.form = .wolf;
     var cycles: u32 = 0;
     var steps: u32 = 0;
@@ -94,7 +95,7 @@ test "the wolf's kit: two paws a lope on its contact frames, each over the step 
         if (foot == kit_mod.steps.get(ground)[0]) cycles += 1;
     }
     try t.expect(steps >= 7 and steps <= 8 and cycles >= 3);
-    var h = Game.init(&world_mod.overworld);
+    var h = Game.init_plain(&world_mod.overworld);
     var pitches: std.StaticBitSet(2 * step_wander + 1) = .empty;
     for (0..600) |_| {
         h.step(press(.right));
@@ -105,7 +106,7 @@ test "the wolf's kit: two paws a lope on its contact frames, each over the step 
 
 test "the wolf's kit: its own yelp, pant, swipes from alternate paws, the maul's roar" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.player.form = .wolf;
     g.robots.n = 0;
     g.health = 4;
@@ -131,14 +132,14 @@ test "the wolf's kit: its own yelp, pant, swipes from alternate paws, the maul's
     g.stamina = 0;
     g.step(press(.attack));
     try t.expect(g.sounds.contains(.wolf_pant) and !g.sounds.contains(.tired));
-    var h = Game.init(&world_mod.overworld);
+    var h = Game.init_plain(&world_mod.overworld);
     h.hurt(1, .{ 0, 0 });
     try t.expect(h.sounds.contains(.hurt) and !h.sounds.contains(.wolf_yelp));
 }
 
 test "the wolf's kit: the pounce growls, rushes and lands; the charge growls rising" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.player.form = .wolf;
     g.robots.n = 0;
     g.step(press(.heavy));
@@ -150,7 +151,7 @@ test "the wolf's kit: the pounce growls, rushes and lands; the charge growls ris
     for ([_]sfx.Sfx{ .wolf_paw_grass, .wolf_paw_path, .wolf_paw_sand, .wolf_paw_wood }) |s|
         paws += pounce.get(s);
     try t.expect(paws >= 1);
-    var c = Game.init(&world_mod.overworld);
+    var c = Game.init_plain(&world_mod.overworld);
     c.player.form = .wolf;
     c.robots.n = 0;
     var last: i8 = -1;
@@ -167,7 +168,7 @@ test "the wolf's kit: the pounce growls, rushes and lands; the charge growls ris
 
 test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.player.form = .wolf;
     g.robots.n = 0;
     g.step(press(.heavy));
@@ -177,7 +178,7 @@ test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
         if (g.sounds.contains(.thud)) jolted = g.shake >= leap_shake;
     }
     try t.expect(jolted);
-    var c = Game.init(&world_mod.overworld);
+    var c = Game.init_plain(&world_mod.overworld);
     c.player.form = .wolf;
     c.robots.n = 0;
     var roars: u32 = 0;
@@ -190,7 +191,7 @@ test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
 
 test "a turn on the move plants a foot (the wolf's claws dig in), a stop the trailing one" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.player.form = .wolf;
     g.robots.n = 0;
     var right: input.Actions = .empty;
@@ -211,7 +212,7 @@ test "a turn on the move plants a foot (the wolf's claws dig in), a stop the tra
 
 test "every hit a little off in pitch: within a semitone, many values" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     var seen: std.StaticBitSet(2 * hit_wander + 1) = .empty;
     for (0..200) |k| {
         g.tick = @intCast(k);
@@ -224,7 +225,7 @@ test "every hit a little off in pitch: within a semitone, many values" {
 
 test "the wolf breathes at rest, pants after a long run; the human is silent" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.player.form = .wolf;
     g.robots.n = 0;
     const still = heard_over(&g, .empty, 10 * ticks_per_second);
@@ -236,21 +237,21 @@ test "the wolf breathes at rest, pants after a long run; the human is silent" {
     _ = heard_over(&g, run, winded_after + 10);
     const after = heard_over(&g, .empty, winded_ticks);
     try t.expect(after.get(.wolf_pant) >= 8 and after.get(.wolf_breath_out) == 0);
-    var h = Game.init(&world_mod.overworld);
+    var h = Game.init_plain(&world_mod.overworld);
     const human = heard_over(&h, .empty, 10 * ticks_per_second);
     try t.expect(human.get(.wolf_breath_in) + human.get(.tired) == 0);
 }
 
 test "the forced change back is torn, a chosen one is not" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.player.form = .wolf;
     g.wolf_time = 1;
     g.step(.empty);
     g.step(.empty);
     try t.expect(g.player.mode == .morph and g.sounds.contains(.wolf_torn));
     try t.expect(!g.sounds.contains(.morph_out));
-    var c = Game.init(&world_mod.overworld);
+    var c = Game.init_plain(&world_mod.overworld);
     c.player.form = .wolf;
     c.step(press(.morph));
     try t.expect(c.player.mode == .morph and c.sounds.contains(.morph_out));
@@ -261,7 +262,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
     var answered: u32 = 0;
     var howls: u32 = 0;
     for (0..12) |i| {
-        var g = Game.init(&world_mod.overworld);
+        var g = Game.init_plain(&world_mod.overworld);
         g.set_hour(23);
         g.weather_forced = .{};
         g.player.form = .wolf;
@@ -280,7 +281,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
         answered += @intFromBool(fox);
     }
     try t.expect(answered >= 2 and answered <= 7);
-    var d = Game.init(&world_mod.overworld);
+    var d = Game.init_plain(&world_mod.overworld);
     d.set_hour(12);
     d.weather_forced = .{};
     d.player.form = .wolf;
@@ -294,7 +295,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
 
 test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     _ = robot_target(&g, 30);
     g.robots.state[0] = .chase;
     g.player.form = .wolf;
@@ -306,7 +307,7 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     try t.expect(g.robots.open(0));
     try t.expectEqual(@as(u8, grazer.hp), g.robots.hp[0]);
     try t.expect(g.wolf_time < before and g.sounds.contains(.howl) and g.ring.is_howl);
-    var c = Game.init(&world_mod.overworld);
+    var c = Game.init_plain(&world_mod.overworld);
     _ = robot_target(&c, 22);
     c.robots.hp[0] = 100;
     c.player.form = .wolf;
@@ -324,7 +325,7 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
 
 test "claws that glance off a guard scrape, they do not ring like the sword" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init_plain(&world_mod.overworld);
     g.robots = .init(g.world.robot_homes[0..1], &.{.crab});
     _ = robot_target(&g, 22);
     g.player.form = .wolf;

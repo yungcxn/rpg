@@ -16,6 +16,7 @@
 //                         force the weather (full strength by default) or give it back to
 //                         the day's own
 //   give <item> [n]       put an item into the inventory (lantern apple), key items in hand
+//   scariness <1..3>      own the werewolf's scariness upgrades up to that level (the look)
 //   robot <i> <state> <ticks> [attack]  put robot i into a state for that many ticks, in
 //                         its attack k (robots.Creature.attack), down: no hp left; it goes
 //                         on by its own rules (review pages, frame tests)
@@ -48,7 +49,7 @@ const debug = @import("debug.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
     "debug probe " ++
-    "give robot shot golden replay expect quit; " ++
+    "give scariness robot shot golden replay expect quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
 
@@ -223,6 +224,13 @@ pub const Control = struct {
             const item = std.meta.stringToEnum(items.Item, name) orelse return "err no such item";
             const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
             if (!game.inventory.add(item, n)) return "err the bag is full";
+            return "ok";
+        }
+        if (eql(cmd, "scariness")) {
+            const n = std.fmt.parseInt(u8, it.next() orelse "", 10) catch return "err bad level";
+            if (n < 1 or n > 3) return "err level 1 to 3";
+            game.tree.owned.setPresent(.scariness_2, n >= 2);
+            game.tree.owned.setPresent(.scariness_3, n >= 3);
             return "ok";
         }
         if (eql(cmd, "robot")) {

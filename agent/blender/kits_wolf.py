@@ -65,8 +65,16 @@ for i, (y, z, rx) in enumerate([(2.2, 19.6, 55), (2.8, 17.6, 65), (3.0, 15.2, 75
     part(f"ridge{i}", "spine", "cone", (1.5, 1.5, 3.4), (0, y, z), "spike", (rx, 0, 0), MANE)
 for i, (x, y, z, rx, ry) in enumerate([(-3.4, 2.4, 21.8, 30, -30), (3.4, 2.4, 21.8, 30, 30)]):
     part(f"tall{i}", "spine", "cone", (1.7, 1.7, 3.8), (x, y, z), "spike", (rx, ry, 0), MANE)
+
+
+def flank_x(y, z):
+    rest = 1 - ((y + 0.2) / 4.0) ** 2 - ((z - 16.0) / 4.6) ** 2
+    return 5.8 * max(rest, 0.0) ** 0.5 - 0.1
+
+
 for i, (y, z) in enumerate([(-1.4, 16.8), (0.2, 16.2), (1.8, 15.6)]):
-    pair(f"slash{i}", "spine", "box", (0.3, 0.3, 2.4), (5.9, y, z), "wolf_scar", (30, 0, 0))
+    pair(f"slash{i}", "spine", "box", (0.3, 0.3, 2.4), (flank_x(y, z), y, z), "wolf_scar",
+         (30, 0, 0))
 if LV >= 2:
     for i, (y, z, rx) in enumerate([(2.6, 18.6, 62), (3.0, 16.4, 72), (2.9, 14.2, 82)]):
         part(f"rag{i}", "spine", "cone", (0.9, 0.9, 2.6), (0.6 * (-1) ** i, y, z), "spike",
@@ -80,7 +88,7 @@ if LV >= 3:
                                            (-1.0, 2.8, 20.2, 50, -10), (1.0, 2.8, 20.2, 50, 10)]):
         part(f"hackle{i}", "spine", "cone", (0.9, 0.9, 2.6), (x, y, z), "spike", (rx, ry, 0),
              MANE)
-    pair("gash", "spine", "box", (0.3, 0.3, 3.2), (5.95, -2.6, 16.0), "gash", (40, 0, 0))
+    pair("gash", "spine", "box", (0.3, 0.3, 3.2), (flank_x(-2.6, 16.0), -2.6, 16.0), "gash", (40, 0, 0))
 
 HUNCH = {1: (0, 0), 2: (3, -2), 3: (7, -5)}[LV]
 
@@ -97,5 +105,23 @@ def shaped(p):
 
 
 ACTIONS = {n: [(t, shaped(p)) for t, p in keys] for n, keys in W.ACTIONS.items()}
-SHOTS = [s for s in W.SHOTS if s[0] in ("wolf_idle_right", "wolf_claws_right")]
-WELD = W.WELD
+FLANK = [name for name, *_ in PARTS if name.startswith(("slash", "gash"))]
+ELBOWS = [name for name, *_ in PARTS if name.startswith("elbow_tuft")]
+EVERY = [name for name, *_ in PARTS]
+
+
+def hidden_parts(shot, facing):
+    if shot == "wolf_blank":
+        return EVERY
+    if facing not in ("down", "up"):
+        return []
+    return FLANK + (ELBOWS if shot.startswith("wolf_howl") else [])
+
+
+SHOTS = [(shot, action, facing, ticks, hidden_parts(shot, facing))
+         for shot, action, facing, ticks, _ in W.SHOTS]
+WELD = dict(W.WELD)
+for name in ("mane", "skull"):
+    WELD[name] = "torso"
+for side in ("L", "R"):
+    WELD[f"forearm.{side}"] = "torso"

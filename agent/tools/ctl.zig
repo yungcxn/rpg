@@ -15,8 +15,12 @@
 //       handed back to the window that had it).
 //       --headless: no window at all, the game renders on lavapipe (mesa's cpu vulkan,
 //       `lavapipe_icd`) at 320x180 with few threads; `golden` checks are on there.
-//       slots (heavy.zig): a run waits for a free cpu slot, one with a window (not
-//       --headless) for the gpu slot too, unless an enclosing heavy holds them already.
+//       --offscreen: no window either, but the real gpu (RPG_OFFSCREEN: the renderer draws
+//       into its own images, no surface or swap chain) at 1280x720 or --size; `golden`
+//       checks stay off (they hold on lavapipe only). VK_DRIVER_FILES in the environment
+//       still picks the driver.
+//       slots (heavy.zig): a run waits for a free cpu slot, one with a window (--float or
+//       none of the two) for the gpu slot too, unless an enclosing heavy holds them already.
 const std = @import("std");
 const Io = std.Io;
 const heavy = @import("heavy.zig");
@@ -31,9 +35,9 @@ const i3_place = "[title=\"^" ++ test_title ++ "$\"] floating enable, resize set
 const i3_center = "move position center";
 const i3_refocus = "[con_mark=\"rpg-prev\"] focus; unmark rpg-prev";
 const lavapipe_icd = "/usr/share/vulkan/icd.d/lvp_icd.json";
-// lavapipe threads per run: parallel runs stay light (no stress loads on this machine)
 const lavapipe_threads = "2";
 const headless_args = [_][]const u8{ "--headless", "--width", "320", "--height", "180" };
+const offscreen_env = "RPG_OFFSCREEN";
 const validation_marks = [_][]const u8{ "VUID", "SYNC-HAZARD", "spirv-val" };
 
 pub fn main(init: std.process.Init) !void {
@@ -62,6 +66,7 @@ pub fn main(init: std.process.Init) !void {
 
     var float = false;
     var headless = false;
+    var offscreen = false;
     var env: ?std.process.Environ.Map = null;
     var size: []const u8 = "1280 720";
     var game_args: std.ArrayList([]const u8) = .empty;
@@ -76,10 +81,14 @@ pub fn main(init: std.process.Init) !void {
             try e.put("LP_NUM_THREADS", lavapipe_threads);
             env = e;
             try game_args.appendSlice(arena, &headless_args);
+        } else if (std.mem.eql(u8, argv[i], "--offscreen")) {
+            offscreen = true;
+            var e = if (env) |existing| existing else try init.environ_map.clone(arena);
+            try e.put(offscreen_env, "1");
+            env = e;
         } else if (std.mem.eql(u8, argv[i], "--size") and i + 1 < argv.len) {
             i += 1;
             size = try std.mem.replaceOwned(u8, arena, argv[i], "x", " ");
-            // the game opens at this size: the window manager may not resize it
             const x = std.mem.indexOfScalar(u8, argv[i], 'x') orelse return error.BadSize;
             try game_args.appendSlice(arena, &.{ "--width", argv[i][0..x] });
             try game_args.appendSlice(arena, &.{ "--height", argv[i][x + 1 ..] });
@@ -89,14 +98,11 @@ pub fn main(init: std.process.Init) !void {
         } else break;
     }
     const cmds = try commands(io, arena, argv[i..]);
-    // a slot per run (tools/heavy.zig): headless a cpu one, a window the gpu one too; what an
-    // enclosing heavy holds is not taken twice; held until this process exits
     const held = heavy.held_from(init.environ_map);
-    _ = try heavy.acquire(io, heavy.lock_dir(init.environ_map), .{
-        .cpu = !held.cpu,
-        .gpu = !headless and !held.gpu,
-        .first = !headless and !held.first,
-    });
+    _ = try heavy.acquire(io, heavy.lock_dir(init.environ_map), slots_needed(
+        headless or offscreen,
+        held,
+    ));
     if (float) try game_args.append(arena, "--quiet-window");
     const where = if (leftmost(io, arena)) |m|
         try std.fmt.allocPrint(arena, "move position {d} px {d} px", .{
@@ -113,6 +119,27 @@ pub fn main(init: std.process.Init) !void {
     if (!ok) std.process.exit(1);
 }
 
+fn slots_needed(windowless: bool, held: heavy.Need) heavy.Need {
+    return .{
+        .cpu = !held.cpu,
+        .gpu = !windowless and !held.gpu,
+        .first = !windowless and !held.first,
+    };
+}
+
+test "slots: a window takes gpu and slot 1, no window a cpu slot, held ones not twice" {
+    const t = std.testing;
+    const none: heavy.Need = .{ .cpu = false, .gpu = false };
+    const window = slots_needed(false, none);
+    try t.expect(window.cpu and window.gpu and window.first);
+    const bare = slots_needed(true, none);
+    try t.expect(bare.cpu and !bare.gpu and !bare.first);
+    const held = slots_needed(false, .{ .cpu = true, .gpu = true, .first = true });
+    try t.expect(!held.cpu and !held.gpu and !held.first);
+    const held_bare = slots_needed(true, .{ .cpu = true, .gpu = false });
+    try t.expect(!held_bare.cpu and !held_bare.gpu);
+}
+
 fn commands(io: Io, arena: std.mem.Allocator, args: []const [:0]const u8) ![]const []const u8 {
     var cmds: std.ArrayList([]const u8) = .empty;
     for (args) |arg| {
@@ -125,8 +152,6 @@ fn commands(io: Io, arena: std.mem.Allocator, args: []const [:0]const u8) ![]con
     return cmds.items;
 }
 
-// x, y, w, h of the active monitor with the smallest x (xrandr --listactivemonitors lines
-// like ` 1: +DP-2 1920/527x1080/296+0+0  DP-2`), null without xrandr
 fn leftmost(io: Io, arena: std.mem.Allocator) ?[4]i32 {
     const r = std.process.run(arena, io, .{ .argv = &.{ "xrandr", "--listactivemonitors" } }) catch
         return null;
@@ -146,7 +171,6 @@ fn parse_leftmost(text: []const u8) ?[4]i32 {
     return best;
 }
 
-// `W/mmxH/mm+X+Y` to x, y, w, h
 fn parse_geometry(w: []const u8) ?[4]i32 {
     const x_at = std.mem.indexOfScalar(u8, w, 'x') orelse return null;
     const plus = std.mem.indexOfScalar(u8, w, '+') orelse return null;
@@ -160,7 +184,6 @@ fn parse_geometry(w: []const u8) ?[4]i32 {
     return .{ x, y, width, height };
 }
 
-// the w (0) or h (1) of a "W H" size
 fn size_part(size: []const u8, i: usize) !i32 {
     var it = std.mem.tokenizeScalar(u8, size, ' ');
     if (i == 1) _ = it.next();
@@ -195,13 +218,10 @@ test "the leftmost monitor from xrandr" {
     try std.testing.expect(parse_leftmost("no monitors") == null);
 }
 
-// an i3 command; no i3 (another window manager): nothing happens
 fn i3_run(io: Io, arena: std.mem.Allocator, cmd: []const u8) void {
     _ = std.process.run(arena, io, .{ .argv = &.{ "i3-msg", "-q", cmd } }) catch {};
 }
 
-// flock leaves the lock's fd open in everything it starts: the game would keep the lock minutes
-// after the run. close-on-exec on those fds; this process still holds the lock until it exits.
 fn lock_fds_cloexec(target: []const u8) void {
     const linux = std.os.linux;
     var buf: [std.fs.max_path_bytes]u8 = undefined;
@@ -214,7 +234,6 @@ fn lock_fds_cloexec(target: []const u8) void {
     }
 }
 
-// one full live run, true if every reply passed, the game exited 0 and validation was clean
 fn launch(
     io: Io,
     arena: std.mem.Allocator,
@@ -224,7 +243,6 @@ fn launch(
     cmds: []const []const u8,
     out: *Io.Writer,
 ) !bool {
-    // the binary matches the tree: a bless from a stale ./rpg writes old art into goldens
     const build = try std.process.run(arena, io, .{ .argv = &.{ "zig", "build", "install" } });
     if (build.term != .exited or build.term.exited != 0) {
         try out.print("zig build install failed:\n{s}\n", .{build.stderr});
@@ -236,10 +254,8 @@ fn launch(
     const log = try Io.Dir.cwd().createFile(io, log_path, .{});
     defer log.close(io);
 
-    // remember who had the focus, to give it back once the window is placed
     if (float_cmd != null) i3_run(io, arena, i3_mark);
     var argv: std.ArrayList([]const u8) = .empty;
-    // paused from the start: a script's ticks never depend on when its first line arrives
     try argv.appendSlice(arena, &.{ game_exe, "--ctl", sock, "--title", test_title, "--paused" });
     try argv.appendSlice(arena, game_args);
     lock_fds_cloexec(lock_path);
@@ -249,7 +265,6 @@ fn launch(
         .stderr = .{ .file = log },
         .environ_map = env,
     });
-    // a run that fails after the start (no connect, a broken talk) never leaves its game open
     errdefer child.kill(io);
 
     const stream = try connect(io, sock);
@@ -276,7 +291,6 @@ fn launch(
     return !failed and exited_ok and marks == 0;
 }
 
-// same rule as the game's `control.script_command`: trimmed, no blanks, no `#` comments
 fn script_command(raw: []const u8) ?[]const u8 {
     const line = std.mem.trim(u8, raw, " \t\r");
     if (line.len == 0 or line[0] == '#') return null;
@@ -294,7 +308,6 @@ fn connect(io: Io, path: []const u8) !Io.net.Stream {
     }
 }
 
-// true if any reply was a failure
 fn talk(io: Io, stream: Io.net.Stream, cmds: []const []const u8, out: *Io.Writer) !bool {
     var failed = false;
     var wbuf: [512]u8 = undefined;

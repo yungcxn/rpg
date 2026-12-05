@@ -1,9 +1,7 @@
 # motion checks: pixels must not flicker (change and change back within 3 ticks at the same
-# world spot; the camera's move is undone). the player and hud move with the screen, so a
-# little flicker remains from the hud while moving (measured 2026-11-28: walk 0.031, run
-# 0.054, evening walk 0.044; the player in the center box is not counted). The bare hud
-# (no plate, 2026-12-05) adds its edges over the scrolling world: walk 0.067, so the walk
-# bound is the run's 0.08 until the measure skips the hud's box (open.txt).
+# world spot; the camera's move is undone). The hud is not world flicker: a spot that sat
+# under a screen fixed pixel in the middle frame is skipped (2026-12-05; before, the hud's
+# edges made 0.03 to 0.09 and hid real flicker), so walking and running measure 0.000.
 # the standing spot keeps creatures out of view: a walk cycle brings pixels back too.
 # run: ctl --launch --float @tests/live/motion.txt
 pause
@@ -26,42 +24,42 @@ expect flicker<0.01
 hold right
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 hold right run
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 release
 clock 18
 tp 40 24
 hold right
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01
 step 1
 probe
-expect flicker<0.08
+expect flicker<0.01

@@ -219,3 +219,6 @@
 2026-12-05-30 no orphan test windows, gpu gate mostly headless
 2026-12-05-31 tree weld 2 and live crew chat merged
 2026-12-05-32 stop hook: no review page without its board line
+2026-12-05-33 lane health-hud merged: caps follow the tree, the hud grows
+2026-12-05-34 offscreen gpu merged, no gate windows; flicker measure sees past the hud
+2026-12-05-35 the round 6 werewolf is the game's wolf form

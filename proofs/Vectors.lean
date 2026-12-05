@@ -118,7 +118,7 @@ def boxFile (b : String × Nat × Nat) : String × String :=
 /-! tree.txt: `# table` with every node as `parent,alt,cost` (-1 for none) in enum order, then
 one buy sequence per line: `enhancers n,n,... => <code><enhancers left>,... / owned`, the codes
 b bought, o owned, l locked, d too dear. pieces.txt: the state after n heart and stamina pieces.
-health.txt: `hit h d => left died` and `heal h a full => value`. -/
+health.txt: `hit h d => left died`, `heal h a full => value` and `bar max => middles`. -/
 
 def tableSpec : String :=
   "-1,-1,1 0,-1,1 1,-1,2 0,-1,1 3,-1,2 0,-1,1 5,-1,2 0,-1,1 7,-1,2 0,-1,1 9,-1,2 0,-1,1 11,-1,2 0,-1,1 13,-1,2 -1,-1,1 15,-1,1 16,-1,2 15,-1,1 18,-1,2 16,18,3 -1,-1,1 21,-1,1 22,-1,2 21,-1,1 24,-1,2 22,24,3 -1,-1,1 27,-1,1 28,-1,2 27,-1,1 30,-1,2 28,30,3 -1,-1,1 33,-1,1 -1,-1,1 35,-1,2 36,-1,2 37,-1,3 -1,-1,1 39,-1,2 40,-1,2 41,-1,3 -1,-1,1 43,-1,3 -1,-1,1 -1,-1,2 -1,-1,2 -1,-1,2 -1,-1,1 49,-1,3 -1,-1,1 51,-1,3 -1,-1,1 53,-1,3"
@@ -208,6 +208,12 @@ def healthText : String := Id.run do
     s := lcg s
     let c := high s % 256
     out := out ++ [healthLine 0 a b 0, healthLine 1 a b c]
+  for full in [6, 8, 10, 12, 14, 16] do
+    for a in List.range 17 do
+      for b in List.range 17 do
+        out := out ++ [healthLine 0 a b 0, healthLine 1 a b full]
+  for m in [0, 24, 25, 99, 100, 112, 125, 150, 175, 199, 200, 255] do
+    out := out ++ [s!"bar {m} => {Health.barMiddles m}"]
   return "\n".intercalate out ++ "\n"
 
 /-! fit.txt (proofs/Proofs/Fit.lean, src/game/fit.zig Space.x_at, y_at, across, Stack):

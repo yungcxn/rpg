@@ -1,5 +1,5 @@
 # the sword (live): walk up to the training dummy, swing, it lands (stamina spent, the
-# frame changes), the bar refills after a rest
+# frame changes), the bar refills after a rest (the dev start: 200 stamina, 16 half hearts)
 pause
 clock 11
 weather clear
@@ -11,9 +11,9 @@ step 1
 probe
 tap attack
 step 8
-expect mode=attack stamina<81
+expect mode=attack stamina<181
 probe
 expect palette=100.00 diff>0.5
 step 120
-expect mode=idle stamina>99
+expect mode=idle stamina>199
 weather auto

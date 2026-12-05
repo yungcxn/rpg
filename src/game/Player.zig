@@ -80,6 +80,7 @@ roll_vel: [2]f32 = .{ 0, 0 },
 knock: [2]f32 = .{ 0, 0 },
 hop: ?Hop = null,
 form: FormId = .human,
+scariness: u3 = 0,
 morph_to: FormId = .human,
 weapon: Weapon = .rusty,
 move: Move = .light1,
@@ -395,8 +396,9 @@ pub fn flinching(self: *const Player) bool {
 }
 
 pub fn strip(self: *const Player) art.Strip {
-    if (self.mode == .morph) return self.drawn_form().morph.?;
-    const look = self.shape().look;
+    const wolf = art.wolf.at(self.scariness);
+    if (self.mode == .morph) return wolf.morph;
+    const look = if (self.form == .wolf) wolf.look else self.shape().look;
     if (self.flinching()) {
         const flash = @abs(self.knock[0]) + @abs(self.knock[1]) > flash_knock;
         return (if (flash) look.hurt_flash else look.hurt).get(self.dir);
@@ -406,8 +408,20 @@ pub fn strip(self: *const Player) art.Strip {
         .walk => look.move.get(self.dir),
         .run => look.run.get(self.dir),
         .roll => look.roll.get(self.dir),
-        .attack => self.pose().body.get(self.dir),
+        .attack => self.attack_body().get(self.dir),
         .morph => unreachable,
+    };
+}
+
+fn attack_body(self: *const Player) art.Strips {
+    const body = self.pose().body;
+    if (self.form != .wolf) return body;
+    const wolf = art.wolf.at(self.scariness);
+    return switch (self.spec().motion) {
+        .claw => wolf.look.swing,
+        .pounce => wolf.pounce,
+        .howl => wolf.howl,
+        else => body,
     };
 }
 

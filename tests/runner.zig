@@ -91,7 +91,7 @@ pub fn run_into(
     script: []const u8,
     sink: ?Sink,
 ) !Outcome {
-    var game = sim.Game.init(&sim.world.overworld);
+    var game = sim.Game.init_plain(&sim.world.overworld);
     var control: sim.control.Control = .{};
     var reply_buf: [512]u8 = undefined;
     var trace: std.Io.Writer.Allocating = .init(gpa);

@@ -1,0 +1,9 @@
+patch 1: renderer offscreen path (Base.Mode, own images in SwapChain.Data, no present,
+  60 fps timer pace), ctl --offscreen (cpu slot only), same_frame tool and
+  tests/live/same_frame.txt, gate --gpu runs 10 live tests offscreen (no window); lavapipe
+  goldens and replay identical on both paths, same_frame 0 differing pixels on the 3070 ti
+  0.624): bound 0.63 now
+merged; the flicker measure skips world spots under a screen fixed pixel in the middle
+frame (the hud): walking and running measure 0.000 (were 0.03 to 0.09, all hud), the motion
+bounds tightened to 0.01; the test plants the old rule (8 percent) once. Gate --gpu green:
+no game window opens in the gate.

@@ -43,7 +43,6 @@ pub fn init(
 }
 
 pub fn deinit(self: @This()) void {
-    // destroys the cmd_buf aswell
     c.vkDestroyCommandPool(self.device, self.cmd_pool, null);
 }
 
@@ -57,22 +56,18 @@ pub const Draw = struct {
     scene: Pass,
     light: Pass,
     set: c.VkDescriptorSet,
-    // dynamic ubo offsets in binding order: sprites, lights
     ubo_offsets: [2]u32,
-    // map quad + sprites
     instances: u32,
     push: *const L.Push,
-    // the art's screen rect: x, y, w, h
     viewport: [4]f32,
     clear: [4]f32,
     targets: Resources.Targets,
     shadow_img: c.VkImage,
     shadow_view: c.VkImageView,
-    // two timestamps per frame slot: frame start and end
     queries: c.VkQueryPool,
     query_first: u32,
-    // copy the finished image into this buffer (bgra rows) before presenting
     readback: ?c.VkBuffer,
+    present: bool,
 };
 
 pub fn begin_one_shot(self: @This()) ZVkError!c.VkCommandBuffer {
@@ -104,8 +99,6 @@ pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) ZVk
     try require_success(c.vkQueueWaitIdle(queue));
 }
 
-// shadow pass into the sun's shadow map, scene pass into the gbuf, then the light pass
-// onto the swapchain image
 pub fn record_command_buffer(
     self: @This(),
     frame_idx: u32,
@@ -155,8 +148,8 @@ pub fn record_command_buffer(
         draw.query_first + 1,
     );
     if (draw.readback) |buf| {
-        copy_to_buffer(cmd, img, extent, buf);
-    } else transition_image_layout(
+        copy_to_buffer(cmd, img, extent, buf, draw.present);
+    } else if (draw.present) transition_image_layout(
         cmd,
         img,
         .{
@@ -171,7 +164,6 @@ pub fn record_command_buffer(
     try require_success(c.vkEndCommandBuffer(cmd));
 }
 
-// previous contents are not needed: every frame clears its attachments
 fn to_attachment(cmd: c.VkCommandBuffer, img: c.VkImage) void {
     transition_image_layout(
         cmd,
@@ -229,8 +221,6 @@ fn begin(
     c.vkCmdBeginRendering(cmd, &info);
 }
 
-// pipeline, the viewport (x, y, w, h; outside it the bars keep the clear color),
-// descriptors, push constants
 fn bind(cmd: c.VkCommandBuffer, pass: Pass, draw: Draw, vp: [4]f32) void {
     c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, pass.pipeline);
     const viewport = c.VkViewport{
@@ -260,12 +250,12 @@ fn bind(cmd: c.VkCommandBuffer, pass: Pass, draw: Draw, vp: [4]f32) void {
     c.vkCmdPushConstants(cmd, pass.layout, stages, 0, @sizeOf(L.Push), draw.push);
 }
 
-// finished color image -> buffer, then ready to present
 fn copy_to_buffer(
     cmd_buf: c.VkCommandBuffer,
     img: c.VkImage,
     extent: c.VkExtent2D,
     buf: c.VkBuffer,
+    present: bool,
 ) void {
     transition_image_layout(
         cmd_buf,
@@ -285,7 +275,7 @@ fn copy_to_buffer(
     };
     const src = c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
     c.vkCmdCopyImageToBuffer(cmd_buf, img, src, buf, 1, &region);
-    transition_image_layout(
+    if (present) transition_image_layout(
         cmd_buf,
         img,
         .{
