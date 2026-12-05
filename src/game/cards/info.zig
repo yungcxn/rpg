@@ -9,7 +9,7 @@ pub const Card = enum(u8) {
     hush_before,
     field_mouse,
     billardo,
-    running_on_fumes,
+    dont_stop,
     featherweight,
     lights_out,
     pitcher,
@@ -85,6 +85,7 @@ const rows = [_]struct { Card, Info }{
     } },
     .{ .homesick, .{
         .name = "Homesick",
+        .name_break = "Home-\nsick",
         .kind = .trigger,
         .gold = true,
         .rule = .fires,
@@ -120,8 +121,8 @@ const rows = [_]struct { Card, Info }{
         .about = "A body knocked into another passes the knockback on, up to 3 bodies, " ++
             "each taking the collision hit.",
     } },
-    .{ .running_on_fumes, .{
-        .name = "Running on Fumes",
+    .{ .dont_stop, .{
+        .name = "Don't Stop",
         .kind = .constant,
         .gold = true,
         .rule = .always,
@@ -130,7 +131,7 @@ const rows = [_]struct { Card, Info }{
     } },
     .{ .featherweight, .{
         .name = "Featherweight",
-        .name_break = "Feather-\nweight",
+        .name_break = "Feather\nweight",
         .kind = .constant,
         .rule = .always,
         .about = "Knockback taken doubles, but you are untouchable in flight and can roll " ++
@@ -267,57 +268,36 @@ fn wrap_with(comptime words: []const u8, comptime width: u16, comptime bold: boo
     }
 }
 
-fn words_fit(comptime name: []const u8, comptime bold: bool) bool {
-    comptime {
-        var it = std.mem.tokenizeScalar(u8, name, ' ');
-        while (it.next()) |word| if (name_width(word, bold) > gold_name_px) return false;
-        return true;
-    }
-}
-
-fn rows_fit(comptime name: []const u8, comptime bold: bool) bool {
-    comptime {
-        const laid = wrap_with(name, gold_name_px, bold);
-        return std.mem.count(u8, laid, "\n") + 1 <= max_name_rows;
-    }
-}
-
 pub const name_gild = blk: {
     @setEvalBranchQuota(1_000_000);
     var t: std.EnumArray(Card, bool) = .initUndefined();
     for (std.enums.values(Card)) |card| {
         const i = info(card);
-        t.set(card, i.gold and i.name_break.len == 0 and words_fit(i.name, true) and
-            rows_fit(i.name, true));
+        t.set(card, i.gold);
     }
     break :blk t;
 };
 
 pub const name_lines = blk: {
     @setEvalBranchQuota(1_000_000);
+    var t: std.EnumArray(Card, []const u8) = .initUndefined();
     var bad: []const u8 = "";
     for (std.enums.values(Card)) |card| {
         const i = info(card);
-        if (i.name_break.len > 0 or std.mem.indexOfScalar(u8, i.name, '-') != null) continue;
-        var it = std.mem.tokenizeScalar(u8, i.name, ' ');
-        while (it.next()) |word| {
-            const gild = name_gild.get(card);
-            if (word.len > 0 and name_width(word, gild) > name_limit(i.gold)) {
-                const px = std.fmt.comptimePrint("{s} {d}, ", .{ word, name_width(word, gild) });
-                bad = bad ++ px;
-            }
-        }
-    }
-    if (bad.len > 0) @compileError("names too wide: " ++ bad);
-    var t: std.EnumArray(Card, []const u8) = .initUndefined();
-    for (std.enums.values(Card)) |card| {
-        const name = info(card).name;
-        const i = info(card);
-        t.set(card, if (i.name_break.len > 0)
+        const laid = if (i.name_break.len > 0)
             i.name_break
         else
-            break_name(name, name_gild.get(card), i.gold));
+            break_name(i.name, i.gold, i.gold);
+
+        var lines = std.mem.splitScalar(u8, laid, '\n');
+        while (lines.next()) |line| {
+            const px = name_width(line, i.gold);
+            if (px <= name_limit(i.gold)) continue;
+            bad = bad ++ std.fmt.comptimePrint("{s} {d}, ", .{ line, px });
+        }
+        t.set(card, laid);
     }
+    if (bad.len > 0) @compileError("name lines too wide: " ++ bad);
     break :blk t;
 };
 

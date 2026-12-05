@@ -299,3 +299,15 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   like the blue bg."
 2026-12-05 ui text: "the text is in general too big. we could also read smaller sized texts.
   may it be that you dont text at full screen that you deem that font okay?"
+2026-12-05 tree buds page: "B, B, then A (petal rings)" (bud b round in a leaf cup, flower b
+  one radial family, level a petal rings)
+2026-12-05 tree level rings: "try to make them realistic tho, if you did not create the rest
+  of the petal rings."
+2026-12-05 ui look page: "your ui ideas are not good. i wanna keep the hearts, we could scale
+  them down a bit but the design i wanna keep. then the bars could also be made a bit thinner
+  (not so much), but them being in widgets is not good. i want that item and weapon part
+  different. B is better, but id like to make the widget way wider. mustnt be filling fully
+  and touching left right and bottom screan, but making it wider and a bit lower even can be
+  nice. the cards are nice. break homesick, and running on fumes should be renamed (suggest
+  names in q&a). the blue card edge is not really beautiful its color wise a bit lame, but the
+  images conceptwise fit"

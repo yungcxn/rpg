@@ -1,0 +1,3 @@
+done: crew tree-bud-1 (1.55 usd) and ui-look-1 (2.04 usd) built the bud and flower page and
+the ui look page, every pane at 1920x1080; six answered pages trashed.
+why: the user judges at fullscreen only now (the font size slipped through 1x goldens).

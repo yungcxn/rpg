@@ -47,8 +47,8 @@ the deck (picked 2026-12-05):
   first hit out counts as from behind.
 - Billardo (constant; the user's name): a body knocked into another passes the knockback on,
   up to 3 bodies, each taking the collision hit.
-- Running on Fumes (gold, constant): an empty stamina bar still starts a move, paid with a
-  quarter heart.
+- Don't Stop (gold, constant; was Running on Fumes, the user 2026-12-05): an empty stamina
+  bar still starts a move, paid with a quarter heart.
 - Featherweight (constant): knockback taken doubles, but you are untouchable in flight and
   can roll out at once.
 - Lights Out (field, night, trigger): a riposte puts out machine lamps within 48 px for 3 s.

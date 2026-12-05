@@ -1,6 +1,16 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
+- ui-look round 1 answered (kb/design.txt ui round 1 verdicts); round 2 next (crew
+  ui-look-2, worktree rpg-lanes/ui-look). noticed: names touching their plate: Grain
+  Against, Hand-me-down, Nose for Trouble, Short Fuse, Afterclap (2 row names 0 to 2 px
+  margin; Featherweight breaks without a hyphen, Feather- is 37 px on a 36 plate: redo with
+  the round 2 face); the pause window (y 19) overlaps the hud corner; ctl cannot hide the hud for
+  clean shots; ctl --launch leaves sockets and logs in /tmp
+- crew tree-bud-2 (lane tree-bud, worktree rpg-lanes/tree-bud): the picked buds and flowers
+  in blender and the game (kb/hands-tree.txt buds and flowers), realistic level rings for
+  every chain kind, cursor box 13, locked bud contrast, the cannon_2 punch_2 overlap; page
+  2026-12-05-tree-bud-2 (mockup | game, fullscreen)
 - noticed (lane cards): ctl taps with no step between land in one tick; Lights Out's night is
   hard hours (under 5, from 21) instead of the lighting's own night; Field Mouse's tall plants
   field never goes live (no wheat or reed check); taking a card off is instant (crinkle only);
@@ -95,6 +105,10 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      105 MB to trash
   9. the queue: death screen still air, wolf-change, wolf-art, hands and tree
      (kb/hands-tree.txt)
+- setup for other devs (the user 2026-12-05, after the current steps): move every project
+  rule from the code-dev skill and the memory files (no stress tests, no gods, palette, review
+  links, crew rules, ...) into agent/ (README, playbooks, kb); the skill keeps only the
+  generic method and points at the project's agent/ for the rest
 - generic features after the queue (kb/design.txt generic features): a string table for
   every visible text and name (english default; the sign texts are placeholders the user
   writes into it), title and main menu, settings (volume per bus, shake, flash, text
