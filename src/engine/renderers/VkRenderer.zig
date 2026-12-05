@@ -45,20 +45,16 @@ resources: Resources,
 frame_counter: u32 = 0,
 resized: bool = false,
 next_frame_s: f64 = 0,
-view_h: u32,
-max_aspect: [2]u32,
-min_aspect: [2]u32,
 timestamp_pool: c.VkQueryPool,
 ms_per_timestamp_tick: f32,
 gpu_ms: f32 = 0,
 probe: Probe = .{},
 
+comptime {
+    if (!std.meta.eql(Renderer.max_view, layout.max_view)) @compileError("shadow map not the view");
+}
+
 pub fn init(config: Renderer.Config) Error!@This() {
-    const widest = config.view_h * config.max_aspect[0] / config.max_aspect[1];
-    if (config.view_h > layout.max_view[1] or widest > layout.max_view[0]) {
-        std.log.err("view {d}x{d} exceeds the shadow map", .{ widest, config.view_h });
-        return error.ErrorInitializationFailed;
-    }
     const base = try Base.init(
         alloc,
         config.title,
@@ -130,9 +126,6 @@ pub fn init(config: Renderer.Config) Error!@This() {
         .command = command,
         .sync = sync,
         .resources = resources,
-        .view_h = config.view_h,
-        .max_aspect = config.max_aspect,
-        .min_aspect = config.min_aspect,
         .timestamp_pool = timestamp_pool,
         .ms_per_timestamp_tick = props.limits.timestampPeriod / ns_per_ms,
     };
@@ -219,7 +212,7 @@ fn extent(self: *const @This()) [2]u32 {
 }
 
 fn fit(self: *const @This()) Renderer.Fit {
-    return Renderer.fit(self.extent(), self.view_h, self.min_aspect, self.max_aspect);
+    return Renderer.fit(self.extent());
 }
 
 pub fn view(self: *const @This()) [2]f32 {

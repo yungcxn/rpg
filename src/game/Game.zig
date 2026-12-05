@@ -550,7 +550,8 @@ fn step_ui(self: *Game) void {
     u.bag.set(self.bag_open);
     u.menu.set(self.menu_open);
     u.step();
-    u.hud.stamina(stamina_px(self.stamina, self.tree.stamina_max), self.player.events.denied);
+    const bar_max = self.tree.stamina_max;
+    u.hud.stamina(stamina_px(self.stamina, bar_max), bar_max, self.player.events.denied);
     u.hud.hearts(self.health);
     u.hud.wield(@backingInt(self.player.weapon));
     for (std.enums.values(items.Item)) |it| u.hud.stock(it, self.inventory.count_of(it));

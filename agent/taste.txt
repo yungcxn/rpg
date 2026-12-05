@@ -335,3 +335,5 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   there a visual seems at the topmost branch e.g." and "but the flowers on the tree are nice"
 2026-12-05 ui build page: "new ui is nice. i hope you did not forget the other hand as its not
   in the picture but its fine." (the held item shows beside the weapon only while held)
+2026-12-05 werewolf in the game (page werewolf-game): "wolf review is done - it looks really
+  nice now" (the drawn down faces and levels 2, 3 hurt and dash accepted with it)

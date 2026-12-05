@@ -16,8 +16,12 @@ sources:
   (checked 2026-12-03).
 
 our frame (src/engine/Renderer.zig fit):
-- view 320x180 at 1920x1080 (scale 6), 341x180 at 1366x768 (scale 4), narrowest 240x180
-  (4:3), widest 420x180, at least 160 rows.
+- view 320x180 at 1920x1080 (scale 6), 341x180 at 1366x768 (scale 4), never under 320 wide:
+  4:3 320x240 (1600x1200), 16:10 320x200 (1920x1200), widest 420x180, 160 to 240 rows. The
+  scale comes from the height (160 to 180 rows); when that leaves under 320 columns it drops
+  to width / 320 and the rows may grow to 240 (a 1276x698 tiled window: scale 3, 420x232).
+  Under 320 px wide the view crops (the viewport starts left of 0). Renderer.base_view,
+  max_view; the shadow map covers max_view (layout.zig, a comptime check).
 - ui = screen sprites (art.hud): whole 16x16 sheet cells at any px position, no clip rect,
   no alpha, no recolor. So: every style and color of a glyph is its own cell, fades become
   checker dither or palette steps, content appears per whole element (a glyph, a slot), a
@@ -79,9 +83,8 @@ as built:
   ink inside, a tin (sky, snow glint, blue shade) rim 3 px, a wine hairline 4 px in, sand corner
   rivets; the flat ink inside starts at the hairline (plate.rim 5 on every side; the tree boards
   and the binder keep their own looks). Tabs ink with a tin rim (red rim for people), gild
-  text at bold widths, 15 high. Talk 316 wide, 2 px from left, right and bottom on a 320 view
-  (windows.talk_size_in: centered 316 on wider views; on views under 320 the window shrinks to
-  the view less 4 but the 298 px rows do not: open q). Bag slots wine with a rust rim, rules
+  text at bold widths, 15 high. Talk 316 wide, 2 px from left, right and bottom on a 320 view,
+  centered on wider views. Bag slots wine with a rust rim, rules
   wine. hud: hearts 11x10 pitch 14 beside three bars (6 px pitch, 5 px inside, shared outline)
   in row 1, row 2 the weapon, the held item with its count and the card minis, no plates, ink
   ground shadows (art.ground_shadow) under the weapon and the item. Comptime checks: hud and

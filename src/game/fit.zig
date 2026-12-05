@@ -148,7 +148,7 @@ pub const Space = struct {
     pub fn limit(self: Space, look: Look, used: std.EnumSet(text.Style), from: ?u16) u16 {
         const b = bleed(look, used);
         const start: i32 = if (from) |x| x else self.edge + b.left;
-        return @intCast(@as(i32, self.w) - self.edge - b.right - start);
+        return @intCast(@max(0, @as(i32, self.w) - self.edge - b.right - start));
     }
 
     pub fn x_at(self: Space, e: Extent, how: Align) i32 {
@@ -461,6 +461,10 @@ test "wrap: rows within the box by the proven rows, a long word or too many rows
     try std.testing.expectError(error.WordTooWide, long);
     const many = comptime space.try_wrap("one two three four five six seven", look, null, 2);
     try std.testing.expectError(error.TooManyRows, many);
+    const narrow: Space = .{ .w = 1, .edge = 2 };
+    const squeezed = comptime narrow.try_wrap("a", look, null, 6);
+    try std.testing.expectError(error.WordTooWide, squeezed);
+    try std.testing.expectEqual(@as(u16, 0), narrow.limit(look, .initOne(.plain), 40));
 }
 
 test "flat_rect: the run of one color around a seed, in sprite px" {

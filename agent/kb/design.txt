@@ -77,7 +77,8 @@ look:
 
 - the user's own pixel style and 15 color palette; every pixel stays on the palette
   (palette lock lighting only, freeblend removed as ugly, 2026-11-28).
-- old school presentation: whole number scale, bars outside 4:3..21:9, 160-180 rows.
+- old school presentation: whole number scale, bars outside 4:3..21:9, 320 to 420 wide, 160-240
+  rows (taller only on screens narrower than 16:9).
 - light: day/night (6 min per day), sun shadows from standing sprites, clouds, wind; dithered
   light bands at night; lights shine from their ground point and height (a lantern lights
   the ground at the feet); warm lantern light as a dithered reddish yellow blend, only while
@@ -709,5 +710,5 @@ the human (the user 2026-12-04, crew human-kit concept):
   effect still in the art; stamina vessels make the bar longer (100 to 200), and the hud
   follows max health and max stamina from the tree.
 - narrow screens (the user 2026-12-05): the view keeps its 320 px width; 4:3 and 16:10 screens
-  get a taller view instead of a narrower one, so every layout is checked at one width. After
-  lane offscreen (it owns Renderer.zig).
+  get a taller view instead of a narrower one, so every layout is checked at one width (built
+  2026-12-05, kb/ui.txt our frame).

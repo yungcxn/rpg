@@ -38,9 +38,6 @@ pub const Config = struct {
     headless: bool = false,
     offscreen: bool = false,
     quiet_window: bool = false,
-    view_h: u32 = 180,
-    max_aspect: [2]u32 = .{ 21, 9 },
-    min_aspect: [2]u32 = .{ 4, 3 },
 };
 
 pub const Frame = struct {
@@ -193,57 +190,72 @@ pub const Fit = struct {
     viewport: [4]f32,
 };
 
+pub const base_view = [2]u32{ 320, 180 };
+pub const max_view = [2]u32{ 420, 240 };
 pub const min_view_h = 160;
 
-pub fn fit(extent: [2]u32, view_height_max: u32, min_aspect: [2]u32, max_aspect: [2]u32) Fit {
+pub fn fit(extent: [2]u32) Fit {
     const width = extent[0];
     const height = @max(extent[1], 1);
-    const min_width = view_height_max * min_aspect[0] / min_aspect[1];
-    const max_width = view_height_max * max_aspect[0] / max_aspect[1];
 
-    const scale_to_fill = (height + view_height_max - 1) / view_height_max;
-    var scale_int = if (scale_to_fill > 0 and height / scale_to_fill >= min_view_h)
+    const scale_to_fill = (height + base_view[1] - 1) / base_view[1];
+    var scale = if (height / scale_to_fill >= min_view_h)
         scale_to_fill
     else
-        @max(height / view_height_max, 1);
-    if (width / scale_int < min_width) scale_int = @max(width / min_width, 1);
+        @max(height / base_view[1], 1);
+    var rows_max = base_view[1];
+    if (width / scale < base_view[0]) {
+        scale = @max(width / base_view[0], 1);
+        rows_max = max_view[1];
+    }
 
-    const view_w = @min(width / scale_int, max_width);
-    const view_h = @min(height / scale_int, view_height_max);
-    const scale: f32 = @floatFromInt(scale_int);
+    const view_w = std.math.clamp(width / scale, base_view[0], max_view[0]);
+    const view_h = std.math.clamp(height / scale, min_view_h, rows_max);
+    const bar_x = @divFloor(@as(i64, width) - view_w * scale, 2);
+    const bar_y = @divFloor(@as(i64, height) - view_h * scale, 2);
     return .{
-        .scale = scale,
+        .scale = @floatFromInt(scale),
         .view = .{ @floatFromInt(view_w), @floatFromInt(view_h) },
         .viewport = .{
-            @floatFromInt((width - view_w * scale_int) / 2),
-            @floatFromInt((height - view_h * scale_int) / 2),
-            @floatFromInt(view_w * scale_int),
-            @floatFromInt(view_h * scale_int),
+            @floatFromInt(bar_x),
+            @floatFromInt(bar_y),
+            @floatFromInt(view_w * scale),
+            @floatFromInt(view_h * scale),
         },
     };
 }
 
-test "fit: whole pixel scale, height first, width between the aspects, bars around" {
+test "fit: whole pixel scale, 320 wide at least, taller on narrow screens, bars around" {
     const t = std.testing;
-    const wide = [2]u32{ 21, 9 };
-    const narrow = [2]u32{ 4, 3 };
-    const a = fit(.{ 1920, 1080 }, 180, narrow, wide);
+    const a = fit(.{ 1920, 1080 });
     try t.expectEqual(@as(f32, 6), a.scale);
     try t.expectEqual([2]f32{ 320, 180 }, a.view);
     try t.expectEqual([4]f32{ 0, 0, 1920, 1080 }, a.viewport);
-    const b = fit(.{ 1366, 768 }, 180, narrow, wide);
+    const b = fit(.{ 1366, 768 });
     try t.expectEqual(@as(f32, 4), b.scale);
     try t.expectEqual([2]f32{ 341, 180 }, b.view);
     try t.expectEqual(@as(f32, 24), b.viewport[1]);
-    const ultra = fit(.{ 5120, 1440 }, 180, narrow, wide);
+    const ultra = fit(.{ 5120, 1440 });
     try t.expectEqual([2]f32{ 420, 180 }, ultra.view);
     try t.expectEqual(@as(f32, (5120 - 3360) / 2), ultra.viewport[0]);
-    const titled = fit(.{ 1276, 698 }, 180, narrow, wide);
-    try t.expectEqual(@as(f32, 4), titled.scale);
-    try t.expectEqual([2]f32{ 319, 174 }, titled.view);
-    try t.expectEqual(@as(f32, 1), titled.viewport[1]);
-    const tall = fit(.{ 1280, 1440 }, 180, narrow, wide);
-    try t.expectEqual(@as(f32, 5), tall.scale);
-    try t.expectEqual([2]f32{ 256, 180 }, tall.view);
-    try t.expectEqual(@as(f32, (1440 - 900) / 2), tall.viewport[1]);
+    const four_three = fit(.{ 1600, 1200 });
+    try t.expectEqual(@as(f32, 5), four_three.scale);
+    try t.expectEqual([2]f32{ 320, 240 }, four_three.view);
+    const sixteen_ten = fit(.{ 1920, 1200 });
+    try t.expectEqual(@as(f32, 6), sixteen_ten.scale);
+    try t.expectEqual([2]f32{ 320, 200 }, sixteen_ten.view);
+    const small_four_three = fit(.{ 1024, 768 });
+    try t.expectEqual(@as(f32, 3), small_four_three.scale);
+    try t.expectEqual([2]f32{ 341, 240 }, small_four_three.view);
+    try t.expectEqual(@as(f32, 24), small_four_three.viewport[1]);
+    const titled = fit(.{ 1276, 698 });
+    try t.expectEqual(@as(f32, 3), titled.scale);
+    try t.expectEqual([2]f32{ 420, 232 }, titled.view);
+    const tall = fit(.{ 1280, 1440 });
+    try t.expectEqual(@as(f32, 4), tall.scale);
+    try t.expectEqual([2]f32{ 320, 240 }, tall.view);
+    try t.expectEqual(@as(f32, (1440 - 960) / 2), tall.viewport[1]);
+    const tiny = fit(.{ 300, 100 });
+    try t.expectEqual([2]f32{ 320, 160 }, tiny.view);
+    try t.expectEqual([2]f32{ -10, -30 }, .{ tiny.viewport[0], tiny.viewport[1] });
 }
