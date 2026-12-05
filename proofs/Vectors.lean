@@ -5,6 +5,7 @@ import Proofs.Health
 import Proofs.Fit
 import Proofs.Flat
 import Proofs.Roll
+import Proofs.View
 
 /-! test vectors for tests/vectors.zig: `vectors <dir>` writes one file per model,
 `vectors check <dir>` fails when a file differs (the model or the cases changed without
@@ -409,18 +410,40 @@ def rollText : String := Id.run do
 
 def rollFiles : List (String × String) := [("roll.txt", rollText)]
 
+/-! view.txt: the view fit (Proofs/View.lean): `width height => scale viewW viewH barX barY`. -/
+
+def viewLine (w h : Nat) : String :=
+  s!"{w} {h} => {View.scale w h} {View.viewW w h} {View.viewH w h} {View.barX w h} {View.barY w h}"
+
+def viewText : String := Id.run do
+  let mut out : List String := []
+  let sizes : List (Nat × Nat) := [(1920, 1080), (1366, 768), (1280, 720), (2560, 1440),
+    (3840, 2160), (5120, 1440), (3440, 1440), (1600, 1200), (1024, 768), (1920, 1200),
+    (1440, 900), (2560, 1600), (1680, 1050), (1276, 698), (1280, 1440), (1778, 1000),
+    (854, 480), (1024, 576), (320, 160), (319, 159), (300, 100), (0, 0), (1, 1), (640, 360),
+    (960, 540), (1280, 800), (2048, 1536), (1080, 1920), (7680, 4320)]
+  for (w, h) in sizes do out := out ++ [viewLine w h]
+  let mut seed := 23
+  for _ in [0:400] do
+    seed := lcg seed
+    let w := high seed % 8000
+    seed := lcg seed
+    let h := high seed % 5000
+    out := out ++ [viewLine w h]
+  return "# width height => scale viewW viewH barX barY\n" ++ "\n".intercalate out ++ "\n"
+
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["check", dir] =>
     let mut bad := 0
-    for (name, text) in files ++ rollFiles do
+    for (name, text) in files ++ rollFiles ++ [("view.txt", viewText)] do
       let cur ← IO.FS.readFile (dir ++ "/" ++ name)
       if cur != text then
         IO.eprintln s!"{dir}/{name} differs from the model: proofs/.lake/build/bin/vectors {dir}"
         bad := 1
     return bad
   | [dir] =>
-    for (name, text) in files ++ rollFiles do IO.FS.writeFile (dir ++ "/" ++ name) text
+    for (name, text) in files ++ rollFiles ++ [("view.txt", viewText)] do IO.FS.writeFile (dir ++ "/" ++ name) text
     return 0
   | _ =>
     IO.eprintln "usage: vectors [check] <dir>"

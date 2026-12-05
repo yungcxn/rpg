@@ -1,0 +1,9 @@
+done: Renderer.fit: height first scale, under 320 columns it drops to width / 320 and rows
+grow to 240 (4:3 320x240, 16:10 320x200); config view fields gone (Renderer.base_view,
+max_view consts), shadow map max_view 420x240 (comptime tied), scissor clipped at 0 for a
+screen under 320x160 (the view crops); talk_size_in gone (talk always 316), min_view_w 320.
+verify: proofs/Proofs/View.lean (range, inside, bars >= 0, largest narrow scale) + vectors
+view.txt replayed by tests/vectors.zig; a planted rows cap 230 fails both. 4:3 offscreen shot
+looked right. Golden arc_chop_right reblessed: 1 px in a shadow (capture same, shadow map
+taller).
+why: a 1276x698 tiled window now gets scale 3 and 420x232 (was 319x174 at scale 4).

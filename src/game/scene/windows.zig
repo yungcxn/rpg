@@ -32,16 +32,12 @@ const talk_text_dy = inset + 1;
 
 pub const talk_w = 316;
 const talk_edge = 2;
-const max_view_w = 420;
 const min_view_h = @import("engine").Renderer.min_view_h;
 const tab_overhang = art.plate.tab_h;
 
 pub const talk_size: ui.Size = .{ .w = talk_w, .h = plate.even(talk_text_dy + (dialogue.rows - 1) *
     art.font.line + art.font.cap + art.font.descender + 10) };
 
-pub fn talk_size_in(view_w: u32) ui.Size {
-    return .{ .w = @min(talk_w, view_w - 2 * talk_edge), .h = talk_size.h };
-}
 pub const bag_pitch = ui.bag_pitch;
 const bag_heads = [_][]const u8{ "Kept", "Food" };
 const bag_heading_w = 30;
@@ -107,8 +103,7 @@ pub fn draw(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usiz
     var n: usize = 0;
     if (game.ui.bag.shape(bag_size) != null) n += bag(out[n..], game, view);
 
-    const talk_here = talk_size_in(@intFromFloat(view[0]));
-    if (game.ui.talk.shape(talk_here) != null) n += talk_box(out[n..], game, view);
+    if (game.ui.talk.shape(talk_size) != null) n += talk_box(out[n..], game, view);
 
     if (game.ui.menu.shape(menu_size) != null) n += controls(out[n..], game, look, view);
     return n;
@@ -203,7 +198,7 @@ fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
 
 fn talk_box(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     const w = &game.ui.talk;
-    const size = talk_size_in(@intFromFloat(view[0]));
+    const size = talk_size;
     const mid = view[1] - talk_edge - @as(f32, @floatFromInt(size.h / 2));
     const at = plate.window(out, w.*, size, view, mid);
     var n = at.n;
@@ -435,23 +430,11 @@ fn tab_names(comptime speeches: anytype) [speeches.len][]const u8 {
 
 comptime {
     @setEvalBranchQuota(10_000_000);
-    if (talk_w + 2 * talk_edge > 320) @compileError("the talk window wider than the 320 view");
+    if (talk_w + 2 * talk_edge > scene.min_view_w) @compileError("the talk window off its edges");
+    if (talk_w - 2 * inset < dialogue.width) @compileError("a talk row wider than the window");
     for ([_]ui.Size{ bag_size, menu_size }) |sz| {
         if (sz.w + 2 > scene.min_view_w or sz.h + tab_overhang + 2 > min_view_h) {
             @compileError("a window bigger than the smallest view");
-        }
-    }
-
-    for (scene.min_view_w..max_view_w + 1) |view_w| {
-        const size = talk_size_in(view_w);
-        const left = (view_w - size.w) / 2;
-        const right = view_w - left - size.w;
-        if (left < talk_edge or right < talk_edge) @compileError("the talk window off its edges");
-        if (view_w >= talk_w + 2 * talk_edge and size.w != talk_w) {
-            @compileError("the talk window not 316 wide on a 320 view or wider");
-        }
-        if (view_w >= talk_w + 2 * talk_edge and size.w - 2 * inset < dialogue.width) {
-            @compileError("a talk row wider than the window");
         }
     }
     if (talk_size.h + tab_overhang + 2 > min_view_h) @compileError("the talk window too high");
@@ -471,8 +454,7 @@ comptime {
         const face_w = text.bold_px(label) + 2 * plate.tab_pad - 4;
         const face: fit.Space = .{ .w = face_w, .h = tab_face_h, .edge = 0 };
         face.require_at(plate.tab_pad - 2, 0, label, .{ .plain = .gild }, "tab label");
-        const narrowest: u32 = @min(scene.min_view_w - 2 * talk_edge, talk_w);
-        if (plate.tab_dx + face_w + 4 > narrowest) {
+        if (plate.tab_dx + face_w + 4 > talk_w) {
             @compileError("a tab wider than its window: " ++ label);
         }
     }

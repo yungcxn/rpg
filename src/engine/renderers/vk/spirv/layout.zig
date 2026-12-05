@@ -23,8 +23,8 @@ pub const binding_menu = 7;
 pub const max_lift = 80;
 pub const max_sun_shadow = 2.5;
 pub const shadow_margin = [2]u32{ 200, 64 };
-// the widest view: 180 art px high at 21:9
-pub const max_view = [2]u32{ 420, 180 };
+// the biggest view (Renderer.max_view): 420 wide at 21:9, 240 high at 4:3
+pub const max_view = [2]u32{ 420, 240 };
 pub const shadow_w = max_view[0] + 2 * shadow_margin[0];
 pub const shadow_h = max_view[1] + 2 * shadow_margin[1];
 // how far beyond the view a sprite may stand and still shadow the map (cpu culling)

@@ -5,13 +5,12 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   top; flowers nice): botany checks (a hole inside wood, a pole into a leaf mass, a tip in
   open sky), the crown grown by rule around the branch ends, no rejoining boughs, a sealed
   realism critic; page 2026-12-05-tree-grow
-- werewolf-game merged (the round 6 werewolf is the wolf form, levels by scariness; page in
-  ask.txt). Weak: grades under 90 on swing up, pounce down and up, the morph (lumpy outline,
+- werewolf-game merged (the round 6 werewolf is the wolf form, levels by scariness; the user:
+  really nice). Weak: grades under 90 on swing up, pounce down and up, the morph (lumpy outline,
   volume drift in the 3d render); the elbow tufts sit at the body centre (a model slip); px
   free lists 20 rects only; the tree menu's wolf previews unchecked against the new cells
-- health-hud merged (caps follow the tree, 8 hearts, the bar longer per vessel). Left: a
-  bought vessel rescales the bar and the lag trail reads it as a spend (Hud.stamina has no
-  max); q to the user: refill on a new heart or vessel (the agent: yes)
+- health-hud merged (caps follow the tree, 8 hearts, the bar longer per vessel; a new bar max
+  restarts the lag trail). q to the user: refill on a new heart or vessel (the agent: yes)
 - live crew chat merged: the board shows every running job's chat (run.jsonl); cap the ended
   list at the 10 newest
 - structure-fix merged (wolf, player, tripod, crab whole; page 2026-12-05-structure in
@@ -19,9 +18,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   drops lines under 5 px in unflagged shots too (q: a per pair weld?); px rasterize of the
   wolf overwrites 492 px of hand edits (pounce rakes), and re-exports flip tie pixels (q: a
   recorded delta tool?)
-- noticed (lane verify2): fit.zig Space.limit @intCasts a negative limit (a box narrower
-  than its margins gives a comptime error that names no box); flat_rect finds the whole plate
-  only for solid rectangles: a comptime check per real plate
+- noticed (lane verify2): flat_rect finds the whole plate only for solid rectangles: a
+  comptime check per real plate
 - tree-weld merged (structure checks, welded tree); next after the save point: crew
   tree-weld-2 (bud stems on the trunk, the werewolf bough's bark to fur taper, lobed leaf
   masses, vampire spurs grown) and crew structure-fix-1 (wolf 15, player 4, tripod 4, crab 2,
@@ -52,10 +50,16 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   (100 to 200) are read nowhere: Game.max_health 6 and Game.max_stamina 100 cap hurt, heal,
   the well, apples and regen; the dev start's 16 shows nothing. Fix with the hud after lane
   ui-build merges: the hearts follow max health, the bar grows longer per vessel (the user)
-- crew leopard-4 (opus): the palette choice as a page (a gold coat with strong rosettes, b
-  the morphs' muted range, c deep amber) on one lean powerful body beside the morphs, round
-  2's moves on take a; page 2026-12-05-leopard-4 (the user: a visual choice needs a page, not
-  a chat question). Rounds 1 to 3 scratch to trash after the pick
+- leopard-4 done (page 2026-12-05-leopard-4 in ask.txt: the palette pick). Every take fails
+  the leopard read (5 sealed critics, 2/5: cheetah, bear, fox; thin reads feminine, wide reads
+  teddy bear): the head is the constant failure (ear base ink reads as brows, face marks merge
+  into one ink row, rosettes 2-3 px blobs, a flat profile snout, the shorts split the body, the
+  ear spots read as eyes from behind); roll grades 86 right, 40 down. q to the user: a hand
+  tuned face stamp (the playbook forbids it for new forms)? tear lines (a cheetah mark) or eye
+  rims and cheek spots? noticed: render.zig merge_lone merges a lone px unless its material is
+  detail (pupil beats wolf_eye); small parts over the skull draw contours inside the head even
+  welded; kb/design.txt's sand coat is take a's way. scratch-leopard-4 (539 MB) and rounds 1
+  to 3 to trash after the pick
 - noticed (lane cards-fix): taps with step 1 between lose the second press (no release
   tick; tests/live/cards.txt still has one: tap right, step 1, tap left); the tap union lives
   in control.zig (a queue with a release tick per tap would end it); the slot pick golden
@@ -68,10 +72,7 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   font_b.txt's metrics line unread.
 - ui-build merged (ink and tin windows, two row hud, small hearts, line 10, word gap 3; rows
   may touch, Fit.lean relaxed). The user: nice (2026-12-05). Left: stale agent/art/ui/pieces
-  stamina and weapon txt; views under 320 wide: the view keeps 320 wide, taller on 4:3 and
-  16:10 (the user; Renderer.zig fit, offscreen merged: now free to do). noticed: ctl cannot hide
-  the hud; ctl --launch leaves
-  /tmp files
+  stamina and weapon txt; noticed: ctl cannot hide the hud; ctl --launch leaves /tmp files
 - tree-bud and tree-weld2 merged (page tree-weld2: the user's second backlash, lane
   tree-grow; weak: the new twigs
   dark wedges with no highlight, vampire spurs low contrast, the bark to dark streaks at 6x,

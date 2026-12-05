@@ -231,9 +231,14 @@ fn bind(cmd: c.VkCommandBuffer, pass: Pass, draw: Draw, vp: [4]f32) void {
         .maxDepth = 1.0,
     };
     c.vkCmdSetViewport(cmd, 0, 1, &viewport);
+    const x = @max(vp[0], 0);
+    const y = @max(vp[1], 0);
     const scissor = c.VkRect2D{
-        .offset = .{ .x = @intFromFloat(vp[0]), .y = @intFromFloat(vp[1]) },
-        .extent = .{ .width = @intFromFloat(vp[2]), .height = @intFromFloat(vp[3]) },
+        .offset = .{ .x = @intFromFloat(x), .y = @intFromFloat(y) },
+        .extent = .{
+            .width = @intFromFloat(vp[2] + vp[0] - x),
+            .height = @intFromFloat(vp[3] + vp[1] - y),
+        },
     };
     c.vkCmdSetScissor(cmd, 0, 1, &scissor);
     c.vkCmdBindDescriptorSets(

@@ -283,18 +283,20 @@ test "every note, band line and card line fits its page" {
     }
 }
 
+const narrowest = [2]f32{ @import("engine").Renderer.base_view[0], 180 };
+
 test "the folio fits the narrowest view and the pockets sit inside it" {
     const t = std.testing;
-    const at = origin(.{ 240, 180 });
-    try t.expectEqual(@as(f32, 0), at[0]);
+    const at = origin(narrowest);
+    try t.expect(at[0] >= 0 and at[1] >= 0);
     for (0..Menu.per_page) |j| {
         const p = pocket_pos(at, j);
-        try t.expect(p[0] + parts.pocket_w <= parts.folio_w);
-        try t.expect(p[1] + parts.pocket_h <= parts.folio_h);
+        try t.expect(p[0] + parts.pocket_w <= at[0] + parts.folio_w);
+        try t.expect(p[1] + parts.pocket_h <= at[1] + parts.folio_h);
     }
     for (0..Cards.slots) |k| {
         const p = slot_pos(at, k);
-        try t.expect(p[0] + parts.slot_w <= 116);
+        try t.expect(p[0] + parts.slot_w <= at[0] + 116);
     }
 }
 
@@ -306,22 +308,22 @@ test "the binder draws every state inside the narrowest view" {
     var buf: [1024]art.Sprite = undefined;
     for (0..Cards.count) |i| {
         g.cards_menu.pocket = @intCast(i);
-        const n = draw(&buf, &g, .{ 240, 180 });
+        const n = draw(&buf, &g, narrowest);
         try t.expect(n > 10 and n < 700);
         for (buf[0..n]) |s| {
-            try t.expect(s.x < 240 + 8 and s.y < 180 + 8);
+            try t.expect(s.x < narrowest[0] + 8 and s.y < narrowest[1] + 8);
         }
     }
     for (0..Menu.anim_ticks) |tick| {
         g.cards_menu.anim = .{ .card = .haki, .slot = 1, .t = @intCast(tick) };
-        const n = draw(&buf, &g, .{ 240, 180 });
+        const n = draw(&buf, &g, narrowest);
         try t.expect(n > 10);
     }
     for (0..Menu.off_ticks) |tick| {
         g.cards_menu.anim = .{ .card = .haki, .slot = 1, .t = @intCast(tick), .way = .off };
-        const n = draw(&buf, &g, .{ 240, 180 });
+        const n = draw(&buf, &g, narrowest);
         try t.expect(n > 10);
-        for (buf[0..n]) |s| try t.expect(s.x < 240 + 8 and s.y < 180 + 8);
+        for (buf[0..n]) |s| try t.expect(s.x < narrowest[0] + 8 and s.y < narrowest[1] + 8);
     }
 }
 

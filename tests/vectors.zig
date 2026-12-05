@@ -14,6 +14,7 @@ const health_cases = @embedFile("vectors/health.txt");
 const fit_cases = @embedFile("vectors/fit.txt");
 const flat_cases = @embedFile("vectors/flat.txt");
 const roll_cases = @embedFile("vectors/roll.txt");
+const view_cases = @embedFile("vectors/view.txt");
 
 test "text.Pen and dialogue.Rows match the proven lean model on every vector" {
     var total: usize = 0;
@@ -354,4 +355,28 @@ test "Knock.step, travelled and slam_tick match the proven lean model of the rol
         n += 1;
     }
     try std.testing.expect(n >= 500);
+}
+
+test "Renderer.fit matches the proven lean model of the view fit" {
+    const fit = @import("engine").Renderer.fit;
+    var lines = std.mem.splitScalar(u8, view_cases, '\n');
+    _ = lines.next().?;
+    var n: usize = 0;
+    while (lines.next()) |line| {
+        if (line.len == 0) continue;
+        var fields = std.mem.tokenizeAny(u8, line, " =>");
+        var args: [7]i32 = undefined;
+        for (&args) |*a| a.* = try std.fmt.parseInt(i32, fields.next().?, 10);
+        const w, const h, const scale, const view_w, const view_h, const bar_x, const bar_y =
+            args;
+        const got = fit(.{ @intCast(w), @intCast(h) });
+        try std.testing.expectEqual(@as(f32, @floatFromInt(scale)), got.scale);
+        const view = [2]f32{ @floatFromInt(view_w), @floatFromInt(view_h) };
+        try std.testing.expectEqual(view, got.view);
+        try std.testing.expectEqual(@as(f32, @floatFromInt(bar_x)), got.viewport[0]);
+        try std.testing.expectEqual(@as(f32, @floatFromInt(bar_y)), got.viewport[1]);
+        try std.testing.expectEqual(@as(f32, @floatFromInt(view_w * scale)), got.viewport[2]);
+        n += 1;
+    }
+    try std.testing.expect(n >= 400);
 }

@@ -46,7 +46,7 @@ const tile_px = art.tile_px;
 const dummy_back_from = 11;
 const dummy_still_from = 4;
 
-pub const min_view_w = 240;
+pub const min_view_w = @import("engine").Renderer.base_view[0];
 pub const view_h = 180;
 
 pub const bolt_lift = 10;

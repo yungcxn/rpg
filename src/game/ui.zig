@@ -126,6 +126,7 @@ pub const Hud = struct {
     counts: std.enums.EnumArray(items.Item, u8) = .initFill(0),
     fill: u8 = unseen,
     trail: u8 = 0,
+    bar_max: u16 = 0,
     held: u8 = 0,
     hold: u8 = 0,
     red: u8 = 0,
@@ -139,7 +140,12 @@ pub const Hud = struct {
     old_weapon: u8 = 0,
     flip_t: u8 = long_ago,
 
-    pub fn stamina(self: *Hud, px: u8, denied: bool) void {
+    pub fn stamina(self: *Hud, px: u8, max: u16, denied: bool) void {
+        if (max != self.bar_max) {
+            self.bar_max = max;
+            self.fill = px;
+            self.trail = 0;
+        }
         const was = if (self.fill == unseen) px else self.fill;
         self.fill = px;
         if (denied or (px == 0 and was > 0)) self.red = empty_flash else self.red -|= 1;
@@ -300,40 +306,55 @@ test "the bag cursor: clamps to the grid, glides home in 5 ticks" {
 test "the lag trail holds 16, drains 2 a tick, holds at most 30 over spends" {
     const t = std.testing;
     var h: Hud = .{};
-    h.stamina(32, false);
-    h.stamina(20, false);
+    h.stamina(32, 100, false);
+    h.stamina(20, 100, false);
     try t.expectEqual(@as(u8, 32), h.trail);
-    for (0..trail_hold - 1) |_| h.stamina(20, false);
+    for (0..trail_hold - 1) |_| h.stamina(20, 100, false);
     try t.expectEqual(@as(u8, 32), h.trail);
-    h.stamina(20, false);
+    h.stamina(20, 100, false);
     try t.expectEqual(@as(u8, 30), h.trail);
-    for (0..5) |_| h.stamina(20, false);
+    for (0..5) |_| h.stamina(20, 100, false);
     try t.expectEqual(@as(u8, 20), h.trail);
-    h.stamina(32, false);
+    h.stamina(32, 100, false);
     var ticks: usize = 0;
     var px: u8 = 32;
     while (h.trail == 32) : (ticks += 1) {
         px -|= 1;
-        h.stamina(px, false);
+        h.stamina(px, 100, false);
     }
     try t.expectEqual(@as(usize, trail_max_hold + 1), ticks);
-    h.stamina(32, false);
+    h.stamina(32, 100, false);
     try t.expectEqual(@as(u8, 32), h.trail);
+}
+
+test "a new bar max restarts the trail at the fill: a bought vessel is no spend" {
+    const t = std.testing;
+    var h: Hud = .{};
+    h.stamina(50, 100, false);
+    h.stamina(40, 100, false);
+    try t.expectEqual(@as(u8, 50), h.trail);
+    h.stamina(36, 120, false);
+    try t.expectEqual(@as(u8, 36), h.trail);
+    try t.expectEqual(@as(u8, 0), h.red);
+    h.stamina(1, 100, false);
+    h.stamina(0, 140, false);
+    try t.expectEqual(@as(u8, 0), h.red);
+    try t.expectEqual(@as(u8, 0), h.trail);
 }
 
 test "an empty bar flashes red 8 ticks and shakes in the first 5" {
     const t = std.testing;
     var h: Hud = .{};
-    h.stamina(3, false);
-    h.stamina(0, false);
+    h.stamina(3, 100, false);
+    h.stamina(0, 100, false);
     try t.expectEqual(@as(u8, empty_flash), h.red);
     try t.expect(h.shake() != 0);
-    for (0..shake_ticks) |_| h.stamina(0, false);
+    for (0..shake_ticks) |_| h.stamina(0, 100, false);
     try t.expectEqual(@as(i8, 0), h.shake());
     try t.expect(h.red > 0);
-    for (0..empty_flash) |_| h.stamina(0, false);
+    for (0..empty_flash) |_| h.stamina(0, 100, false);
     try t.expectEqual(@as(u8, 0), h.red);
-    h.stamina(0, true);
+    h.stamina(0, 100, true);
     try t.expectEqual(@as(u8, empty_flash), h.red);
 }
 

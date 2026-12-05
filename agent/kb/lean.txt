@@ -39,3 +39,10 @@ lean 4 here (2026-12-02)
   exactly the plate only for a solid rectangle (run_of_interval), an L or a hole off the cross
   is not seen; the walk reads past the cell edge when the plate touches it. Gotcha: sed plants
   in .lean files need a delimiter other than | (the match arms).
+
+- view fit (2026-12-05, proofs/Proofs/View.lean, vectors view.txt): Renderer.fit over any
+  extent: scale >= 1, view 320 to 420 by 160 to 240, inside the screen from 320 x 160 up (bars
+  never negative), the narrow scale the largest with 320 columns, taller than 180 only when
+  narrow. Gotchas: split fails on an if behind a let (inline it, then by_cases + simp only
+  [hc]); a Prop def with its own Decidable instance makes simp fail on the ite (type mismatch
+  of the instance): use abbrev; omega needs named constants unfolded in the hypotheses too.

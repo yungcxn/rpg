@@ -1,0 +1,2 @@
+done: Hud.stamina takes the bar max; a new max sets the fill and restarts the trail there (no
+lag trail, no red flash from a rescale). Test: ui.zig "a new bar max restarts the trail".
