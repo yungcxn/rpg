@@ -21,8 +21,14 @@ system (the user's picks):
   tossed arc with one flip; the hud the right minis (a kind rim around each).
 - art and names (the user 2026-12-05, q and a): the art is a solid silhouette, a generic body
   in ink on the plate (never the player's sprite), the perk's effect in color (Slow Soul: a
-  paler afterimage silhouette behind); a name too wide for one line wraps to 2 lines. Open:
-  the card back.
+  paler afterimage silhouette behind); a name too wide for one line wraps to 2 lines. The body
+  whole in a pose, centered, the effect around it (page cards-2, 1a). The back (2c): a worn
+  diamond lattice in navy and blue, scuffed to bare tin at the edges and where hands rub, one
+  fold crease; raw steel frame, no kind color (a face-down trigger never gives itself away).
+- opening (the user 2026-12-05, took the agent's pick): a Cards row in the pause menu like
+  Tree; key B, pad R1 in the menu context (square quits there; R1 is attack, idle in a
+  window, as triangle stands in for Tree). All 21 silhouettes drawn in the binder lane (part
+  A); perk effects in a later lane.
 - hearts are numbers inside (quarter hearts and less), shown rounded down (the user).
 
 the deck (picked 2026-12-05):

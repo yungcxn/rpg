@@ -1,6 +1,10 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
+- lane tree-open (crew tree-open-1, sonnet, ~/Documents/rpg-lanes/tree-open): open animation
+  b and the tree_rise sound in code.
+- lane cards (job dir agent/crew/cards-binder-1, brief written, worktree ~/Documents/rpg-lanes/
+  cards): binder part A with all 21 silhouettes (kb/cards.txt opening).
 - noticed (lane tools-fix): werewolf and vampire page strips need r_ kit frames that exist
   in no dir on disk (only cyborg-levels-4/5, forms-kits), so they cannot be rebuilt; px page
   aborts at the first missing rig file with FileNotFound and no file name.
@@ -14,9 +18,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      with T or pad triangle, src/game/tree/menu.zig logic, scene/tree_menu.zig draw, art/
      tree_parts.zig atlas layout, level_up and tree_knock sounds, the vampire wide drain node
      55 of 93 cost; merged, captures rewritten); names and about lines are placeholders;
-     Tree row in the pause menu done (tree-4); the open animation waits on the user's pick
-     (ask.txt, page 2026-12-05-tree-open); open: a hold sound, the light run brightening the
-     wood; then each form's lane wires its levels
+     Tree row in the pause menu done (tree-4); open animation b in lane tree-open; open: a
+     hold sound, the light run brightening the wood; then each form's lane wires its levels
   3. reference sounds (kb/design.txt, crew ref-sounds result): agent/tools/refsound.zig
      (search, fetch by manifest, sha256), agent/reference/sounds/ gitignored; waits on the
      user's freesound token for the first search; ~25 files (animals, steps, machinery,
@@ -63,8 +66,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
      after flip (needs a scenes mode); blender pose marks sit in a 16 px padded cell
   8. cards (the user 2026-12-05): 3 worn cards, each a perk; the first is Slow Soul
      (wake); deck and system picked (kb/cards.txt: 21 cards with Haki and Afterclap);
-     look, art (solid silhouette) and 2 line names picked (kb/cards.txt); body take and
-     back wait on the user (ask.txt, page 2026-12-05-cards-2); then the binder in code (its
+     look, art (solid silhouette) and 2 line names picked (kb/cards.txt); body whole and
+     the lattice back picked (kb/cards.txt); next the binder in code (its
      27 materials, max_cell 1024 x 800; pocket numbers placeholders); cards-look scratch
      105 MB to trash
   9. the queue: death screen still air, wolf-change, wolf-art, hands and tree

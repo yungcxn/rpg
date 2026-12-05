@@ -216,9 +216,30 @@ fn stale_pages(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !v
     var it = dir.iterate();
     while (try it.next(io)) |e| {
         if (e.kind != .directory or e.name[0] == '.') continue;
-        if (std.mem.indexOf(u8, ask, e.name) != null) continue;
+        if (names_page(ask, e.name)) continue;
         try out.print("stale review page (no ask line): {s}/{s}\n", .{ review_dir, e.name });
     }
+}
+
+const board_page_prefix = "~/Documents/rpg-review/";
+
+fn names_page(ask: []const u8, page: []const u8) bool {
+    var rest = ask;
+    while (std.mem.indexOf(u8, rest, board_page_prefix)) |at| {
+        rest = rest[at + board_page_prefix.len ..];
+        const end = std.mem.indexOfNone(u8, rest, page_name_chars) orelse rest.len;
+        if (std.mem.eql(u8, rest[0..end], page)) return true;
+    }
+    return false;
+}
+
+const page_name_chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-";
+
+test "a page counts as asked only by the full path the board links" {
+    const ask = "- a\n  ~/Documents/rpg-review/2026-12-05-cards-2\n- b 2026-12-05-tree-open\n";
+    try std.testing.expect(names_page(ask, "2026-12-05-cards-2"));
+    try std.testing.expect(!names_page(ask, "2026-12-05-cards"));
+    try std.testing.expect(!names_page(ask, "2026-12-05-tree-open"));
 }
 
 // open.txt's in flight block (to its blank line)
