@@ -27,7 +27,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   volume drift in the 3d render); the elbow tufts sit at the body centre (a model slip); px
   free lists 20 rects only; the tree menu's wolf previews unchecked against the new cells
 - health-hud merged (caps follow the tree, 8 hearts, the bar longer per vessel; a new bar max
-  restarts the lag trail). q to the user: refill on a new heart or vessel (the agent: yes)
+  restarts the lag trail; a whole heart or vessel refills, the user: yes). Pieces have no world
+  pickup yet: only tests and the dev start call Game.add_heart_piece
 - live crew chat merged: the board shows every running job's chat (run.jsonl); cap the ended
   list at the 10 newest
 - structure-fix merged (wolf, player, tripod, crab whole; page 2026-12-05-structure in
@@ -67,11 +68,12 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   (100 to 200) are read nowhere: Game.max_health 6 and Game.max_stamina 100 cap hurt, heal,
   the well, apples and regen; the dev start's 16 shows nothing. Fix with the hud after lane
   ui-build merges: the hearts follow max health, the bar grows longer per vessel (the user)
-- crew leopard-5 (opus): the user picked take a's gold and wants the leopard comic and
-  exaggerated (the wolf and the vampire are the scary ones), six visually different takes (a
-  swagger, b big head, c noodle, d bruiser, e showman, f its own) with smaller front ears, more
-  dots, a comic walk; page 2026-12-05-leopard-5. Round 4's weak spots: kb in its result. Rounds
-  1 to 3 scratch and the leopard, leopard3 worktrees to trash after round 5's pick
+- crew leopard-6 (opus): round 5 too goofy (the user: no huge heads, no fat ones, a real walk,
+  natural arms; funny but not goofy); six takes: like a (swagger), like f (sneak), like e
+  (showman, clearly male), three of its own, each from named reference sheets; beside the
+  game's current werewolf; page 2026-12-05-leopard-6. After the pick: a face page (3d face |
+  drawn stamp, the user: show both); the roll and strike chain, night, sound, wiring;
+  scratch-leopard-4 to -6, rounds 1 to 3 and the leopard, leopard3, leopard4 worktrees to trash
 - wolf face merged (the user's pick c, sand eyes; done: "then were done with it"): kits_wolf.py
   eyefur patches cover the render slits facing down; the hurt flash has its own face file. Left:
   howl, pounce, up and side faces, the tree menu wolf previews; a plain rasterize still loses

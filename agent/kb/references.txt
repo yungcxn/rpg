@@ -48,9 +48,9 @@ cyborg
 - SuperMetroidSheet1Goemar: armor as plate shapes with dark rich colors (not the Mega Man bright
   blue).
 
-leopard (comic, exaggerated)
-- ChesterCheetahTooCoolToFoolSheet1: cartoon cat with a big head, tiny feet and a tail used as the
-  line of action; 7 colors; the exaggeration level to aim at (then darker and heavier).
+leopard (comic, a bit funny, not goofy: the user on round 5)
+- ChesterCheetahTooCoolToFoolSheet1: cartoon cat, the tail as the line of action; its big head
+  and tiny feet are past the user's line (round 5 too goofy): study the tail and the attitude.
 - LionKingSheet3: natural cat anatomy in a leap and tumble: tail leads, stretch in the air, squash
   on landing; the motion truth under the comic.
 - DonkeyKongCountrySheet1 and Sheet2: heavy natural anatomy rendered 3d to sprite, the user's
