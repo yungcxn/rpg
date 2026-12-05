@@ -4,6 +4,7 @@ const art = @import("../art.zig");
 const tile_px = art.tile_px;
 const world_mod = @import("../world.zig");
 const Game = @import("../Game.zig");
+const Cards = @import("../cards.zig");
 const text = @import("../text.zig");
 const ui = @import("../ui.zig");
 const items = @import("../items.zig");
@@ -22,6 +23,10 @@ const mana_dy = 7;
 
 const chip_v = [3][2]f32{ .{ -0.8, -1.6 }, .{ 0.9, -1.3 }, .{ 0.2, -2.0 } };
 const chip_fall = 0.22;
+
+const mini_gap = 5;
+const mini_pitch = 12;
+const mini_dy = 1;
 
 const weapon_sign_at = [2]f32{ 40, 25 };
 
@@ -87,8 +92,30 @@ pub fn draw(out: []art.Sprite, game: *const Game) usize {
     n += 1;
 
     if (game.inventory.held) |held| n += stack(out[n..], slot_x, hud_margin, held, 0, 0);
+    n += minis(out[n..], game, slot_x + tile_px + mini_gap);
     n += toast(out[n..], game);
     return n;
+}
+
+fn minis(out: []art.Sprite, game: *const Game, x0: f32) usize {
+    if (game.cards.worn_count() == 0) return 0;
+    const ctx = game.card_context();
+    for (0..Cards.slots) |k| {
+        const x = x0 + @as(f32, @floatFromInt(k * mini_pitch));
+        const y: f32 = hud_margin + mini_dy;
+        const card = game.cards.worn[k] orelse {
+            out[k] = art.card_parts.mini_empty(x, y);
+            continue;
+        };
+        const frame: usize = @backingInt(Cards.info(card).frame());
+        out[k] = switch (game.cards.mini_of(@intCast(k), ctx)) {
+            .empty => art.card_parts.mini_empty(x, y),
+            .down => art.card_parts.mini_back(x, y),
+            .lit => art.card_parts.mini(frame, true, x, y),
+            .dim => art.card_parts.mini(frame, false, x, y),
+        };
+    }
+    return Cards.slots;
 }
 
 pub const stamina_px = Game.stamina_px;

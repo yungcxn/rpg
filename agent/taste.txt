@@ -290,3 +290,12 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   unlit i like the snow blend really. ship them all now"
 2026-12-05 tree open and cards 2: "skill tree animation b and cards: a the whole body and c
   worn diamond lattice"
+2026-12-05 tree, cards, ui: "the knospe could be a bit bigger and visually better, i dont
+  know what that top notch is, the difference could be made better. also the flower, i hope
+  that that differs then on each type of skills e.g. wolf has one type, and cyborg. we could
+  also do level different." "i fear that the card texts are too huge and overflow i hate
+  overflow." "the ui is a bit off. we have a weapon besides the bars and a item hold. thats
+  not really fitting to each other. the ui in general should be overworked visually i dont
+  like the blue bg."
+2026-12-05 ui text: "the text is in general too big. we could also read smaller sized texts.
+  may it be that you dont text at full screen that you deem that font okay?"

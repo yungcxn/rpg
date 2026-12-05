@@ -197,3 +197,16 @@ pub const tree_breath: []const Seg = &.{
     },
     .{ .wave = .noise, .dur = 0.2, .freq = 1100, .freq_end = 700, .vol = 0.2, .soft = 0.25 },
 };
+
+pub const sleeve_crinkle: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.018, .freq = 5200, .vol = 0.2, .soft = 0.3 },
+    .{ .wave = .noise, .dur = 0.012, .freq = 3400, .vol = 0.12, .soft = 0.4 },
+    .{ .wave = .noise, .dur = 0.022, .freq = 6100, .vol = 0.24, .soft = 0.3 },
+    .{ .wave = .noise, .dur = 0.014, .freq = 2900, .vol = 0.1, .soft = 0.5 },
+    .{ .wave = .noise, .dur = 0.03, .freq = 4700, .vol = 0.18, .vol_end = 0.02, .soft = 0.4 },
+};
+pub const card_snap: []const Seg = &.{
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.012, .freq = 2400, .freq_end = 1500, .vol = 0.4 },
+    .{ .wave = .noise, .dur = 0.025, .freq = 3000, .vol = 0.3, .vol_end = 0.02, .soft = 0.4 },
+    .{ .wave = .triangle, .dur = 0.04, .freq = 260, .freq_end = 180, .vol = 0.3, .vol_end = 0.02 },
+};

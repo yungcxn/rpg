@@ -23,7 +23,8 @@ const replay = "zig run agent/tools/ctl.zig -- --launch --headless replay";
 const lake = "~/.elan/bin/lake -d proofs build";
 const vectors = "proofs/.lake/build/bin/vectors check tests/vectors";
 const gpu_live = [_][]const u8{
-    "look", "light_fx", "day_fx", "motion", "weather", "sword", "robot", "particles", "menu",
+    "look",  "light_fx", "day_fx", "motion", "weather", "sword", "robot", "particles", "menu",
+    "cards",
 };
 
 /// Bookkeeping files that change without code changing; the fingerprint skips them.

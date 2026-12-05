@@ -333,7 +333,7 @@ pub fn main(init: std.process.Init) !void {
                 break;
             }
             const keys = input.sample(&renderer);
-            const ctx = pad.context(game.menu_open, game.bag_open, game.tree_open);
+            const ctx = pad.context(game.menu_open, game.bag_open, game.tree_open, game.cards_open);
             const pads = pad_reader.sample(remote.pad orelse renderer.pad(), ctx, keys);
             look.pad_glyphs = pad_reader.device == .pad;
             const actions = keys.unionWith(pads).unionWith(remote.actions());

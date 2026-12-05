@@ -1,0 +1,16 @@
+cards 1: cards/info.zig (21 cards: name, kind, gold, rule, about, catch, wrapped names and text at
+  comptime) and cards.zig (owned, 3 worn, face down triggers, wear and swap rules, live, minis), 17
+  tests
+cards 2: cards/menu.zig (pockets 2x2 a page, pick a slot at 3 worn, lift turn slide snap, notes), 9
+  tests; Game wiring: cards_open, step_cards, near_well (40 px), card_context; Cards row (key B, pad
+  R1 in the menu), Renderer.Key.b
+cards 3: px cards command (agent/tools/px/cards*): folio, 21 faces, halves, thumbs, edges, lattice
+  back, minis into menu.png rows 81-110; art/card_parts.zig layout and atlas test
+cards 4: scene/binder.zig draw, hud minis (only when a card is worn), sounds sleeve_crinkle and
+  card_snap, tests/live/cards.txt, gate gpu list gains cards
+noticed: Homesick in the gild face is 46 px, wider than the 38 px gold plate: its name is set in the
+  plain face on the dark plate (a q); Featherweight 60 px and Afterclap 39 px need a hyphen break
+noticed: ctl taps with no step between land in one tick (right and interact together), the
+  binder then only moves; scripts need a step between taps
+cards 5: gate --gpu: goldens red as expected (every capture: assets changed, the atlas grew;
+  controls_menu and controls_pad images: the Cards row), all ten gpu lives green

@@ -19,6 +19,7 @@ pub const Action = enum {
     morph,
     menu,
     tree,
+    cards,
 };
 pub const Actions = std.EnumSet(Action);
 
@@ -40,6 +41,7 @@ pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
     .morph = &.{ .t, .u },
     .menu = &.{.escape},
     .tree = &.{ .t, .u },
+    .cards = &.{.b},
 });
 
 pub const labels = std.enums.EnumArray(Action, []const u8).init(.{
@@ -60,6 +62,7 @@ pub const labels = std.enums.EnumArray(Action, []const u8).init(.{
     .morph = "Wolf",
     .menu = "Close",
     .tree = "Tree",
+    .cards = "Cards",
 });
 const moves = [_]Action{ .up, .left, .down, .right };
 
@@ -114,7 +117,7 @@ pub const menu_groups = [_]Group{
     .{ .title = "Move", .entries = entries(&.{ .up, .run, .roll, .interact, .item, .bag }) },
     .{
         .title = "Fight",
-        .entries = entries(&.{ .attack, .heavy, .parry, .spell, .swap, .morph, .tree }),
+        .entries = entries(&.{ .attack, .heavy, .parry, .spell, .swap, .morph, .tree, .cards }),
     },
 };
 pub const debug_key: Key = .f3;
