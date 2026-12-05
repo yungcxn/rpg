@@ -7,6 +7,7 @@ const Game = @import("../Game.zig");
 const View = @import("View.zig");
 const dialogue = @import("../dialogue.zig");
 const text = @import("../text.zig");
+const fit = @import("../fit.zig");
 const ui = @import("../ui.zig");
 const items = @import("../items.zig");
 const input = @import("../input.zig");
@@ -409,30 +410,58 @@ const Inks = struct {
 };
 
 comptime {
-    for (bag_heads) |h| {
-        if (text.bold_px(h) + 3 > bag_heading_w) @compileError("a bag heading over its slots");
-    }
-}
-
-comptime {
+    @setEvalBranchQuota(10_000_000);
     for ([_]ui.Size{ talk_size, bag_size, menu_size }) |sz| {
         if (sz.w + 2 > scene.min_view_w or sz.h + 2 > scene.view_h) {
             @compileError("a window wider than a view");
         }
     }
 
-    if (talk_size.w < dialogue.width + 2 * inset) {
-        @compileError("the box narrower than its text");
+    const talk_space = plate.inner(talk_size);
+    const talk_at = plate.in_inner(inset, talk_text_dy);
+    const speeches = dialogue.signs ++
+        [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
+    const talk_look: fit.Look = .{ .drop = true };
+    for (speeches) |speech| for (speech.pages) |page| {
+        talk_space.require_at(talk_at[0], talk_at[1], page, talk_look, "talk page");
+    };
+
+    const bag_space = plate.inner(bag_size);
+    const bag_pen = plate.in_inner(inset, 0);
+    for (bag_heads, 0..) |heading, r| {
+        const y = plate.in_inner(0, inset + r * bag_pitch[1] + bag_heading_dy)[1];
+        bag_space.require_at(bag_pen[0], y, heading, .{ .plain = .gild }, "bag heading");
+        if (text.bold_px(heading) + 3 > bag_heading_w) {
+            @compileError("a bag heading over its slots");
+        }
+    }
+    const bag_line_at = plate.in_inner(inset, inset + ui.bag_rows * bag_pitch[1] + 1 + bag_line_dy);
+    for (items.info.values) |it| {
+        const about_x = bag_line_at[0] + text.bold_px(it.name) + text.space + bag_name_gap;
+        const gild: fit.Look = .{ .plain = .gild };
+        bag_space.require_at(bag_line_at[0], bag_line_at[1], it.name, gild, "item name");
+        bag_space.require_at(about_x, bag_line_at[1], it.about, .{}, "item about");
+    }
+
+    const menu_space = plate.inner(menu_size);
+    var col_x: i32 = plate.in_inner(inset, 0)[0];
+    for (input.menu_groups, menu_col_w) |g, cw| {
+        const head_y = plate.in_inner(0, menu_head_dy)[1];
+        menu_space.require_at(col_x, head_y, g.title, .{ .plain = .gild }, "menu title");
+        for (g.entries, 0..) |e, r| {
+            const y = plate.in_inner(0, menu_rows_dy + r * menu_row + 1)[1];
+            menu_space.require_at(col_x, y, e.label, .{}, "menu label");
+        }
+        col_x += cw + menu_col_gap;
     }
 
     for ([_]bool{ false, true }) |glyphs| {
-        var w: u32 = 0;
+        var x: i32 = plate.in_inner(inset, 0)[0];
+        const y = plate.in_inner(0, menu_footer_dy + 1)[1];
         for (input.menu_footer) |e| {
-            w += keycaps.caps_px(e, .menu, glyphs) + footer_label_gap + text.line_px(e.label);
-            w += footer_item_gap;
-        }
-        if (w - footer_item_gap > menu_size.w - 2 * inset) {
-            @compileError("the menu footer wider than its plate");
+            x += keycaps.caps_px(e, .menu, glyphs) + footer_label_gap;
+            menu_space.require_at(x, y, e.label, .{}, "menu footer");
+            x += text.line_px(e.label) + footer_item_gap;
         }
     }
 }

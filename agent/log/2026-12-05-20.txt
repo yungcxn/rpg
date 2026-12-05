@@ -1,0 +1,20 @@
+text-fit lane (2026-12-05): one fit and align routine for every text box
+patch 1: src/game/fit.zig: drawn px of a text per face from the sheet (shadow, cursive lean, wave,
+  drop), Space (inner box, margin edge), x_of and y_of align, fits, require and require_at
+  (comptime), wrap over dialogue.Rows (limit and max_rows are fields now), flat_rect measures
+  plates from the art; tests tie extent to the sprites ink draws
+patch 2: cards: name and about layout through fit (info.zig: plates and folio box measured, names
+  centered by drawn px, gold names pitch 9, plain 11, waivers for Hand-me-down and Nose for
+  Trouble), binder.zig draws them; old wrap_with and break_name gone
+patch 3: windows: plate.rim measured (3 4 3 4), windows.zig comptime checks of every talk page,
+  bag heading, item name and about, menu title, label and footer label against the navy inside;
+  keycaps centered through fit, key names checked
+patch 4: model: Vectors.lean renders three boxes (190x3, 104x8, 34x2), tests/vectors.zig
+  replays all three
+  Featherweight with its hyphen needs about 39; the gold plates are 21 px inside, two rows need
+  pitch 9 (1 px between rows)
+  the plate covers hud pieces; the hud must hide while it is open
+merged: binder goldens reblessed after a look (names centered, Homesick inside its plate).
+verify: wrap model general in cols and rows (theorems for every box), vectors for 190x3,
+104x8, 34x2; every real text checked at comptime (finite: exhaustive); alignment math not
+modelled yet (verify catch up).

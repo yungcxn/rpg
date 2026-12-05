@@ -18,14 +18,14 @@ def token (g : Glyph) : String :=
 
 def word (w : Word) : String := ",".intercalate (w.map token)
 
-def render (ws : List Word) : String :=
-  let ps := pages wordPx space cols perPage ws
+def render (limit rowsPer : Nat) (ws : List Word) : String :=
+  let ps := pages wordPx space limit rowsPer ws
   let out := "|".intercalate (ps.map fun p => "/".intercalate (p.map fun r =>
     " ".intercalate (r.map word)))
   " ".intercalate (ws.map word) ++ " => " ++ out
 
-def header : String :=
-  s!"# cols={cols} space={space} gap={gap} slant={slant} kern={kern} rows={perPage}"
+def header (limit rowsPer : Nat) : String :=
+  s!"# cols={limit} space={space} gap={gap} slant={slant} kern={kern} rows={rowsPer}"
 
 /-- a fixed pseudo random walk over word lists (a linear congruential generator); draws use
 the high bits, the low bits of a power of two modulus repeat with short periods -/
@@ -35,7 +35,7 @@ def high (s : Nat) : Nat := s / 65536
 
 /-- mostly plain words of 1 to 8 glyphs, some up to 35 glyphs, some bold, cursive or mixed;
 a word ends before the glyph that would make it wider than `cols` -/
-def randomWord (seed : Nat) : Word × Nat := Id.run do
+def randomWord (limit seed : Nat) : Word × Nat := Id.run do
   let mut s := lcg seed
   let len := if high s % 6 = 0 then 9 + high s / 6 % 27 else 1 + high s / 6 % 8
   s := lcg s
@@ -58,16 +58,16 @@ def randomWord (seed : Nat) : Word × Nat := Id.run do
       | 9 => if inRun then .bold else .plain
       | _ => .plain
     let g := (1 + high s % (if st = .bold then 7 else 5), st)
-    if wordPx (w ++ [g]) > cols then break
+    if wordPx (w ++ [g]) > limit then break
     w := w ++ [g]
   return (w, s)
 
-def randomCase (seed : Nat) : List Word := Id.run do
+def randomCase (limit seed : Nat) : List Word := Id.run do
   let mut s := lcg seed
   let n := high s % 41
   let mut ws := []
   for _ in [0:n] do
-    let (w, s') := randomWord s
+    let (w, s') := randomWord limit s
     s := s'
     ws := ws ++ [w]
   return ws
@@ -98,10 +98,19 @@ def edges : List (List Word) :=
    [full, full, full], [full, full, full, run 1 1],
    List.replicate 6 half, List.replicate 6 half ++ [run 1 1]]
 
-def cases : List (List Word) := edges ++ (List.range 300).map randomCase
+def cases : List (List Word) := edges ++ (List.range 300).map (randomCase cols)
+
+/-- the card about column (104 px, 8 rows) and a card name plate (34 px, 2 rows): the same
+rows on other boxes, so the fit routine's limits are covered too -/
+def boxes : List (String × Nat × Nat) := [("wrap_about.txt", 104, 8), ("wrap_name.txt", 34, 2)]
+
+def boxFile (b : String × Nat × Nat) : String × String :=
+  (b.1, header b.2.1 b.2.2 ++ "\n" ++
+    "\n".intercalate (((List.range 200).map (randomCase b.2.1)).map (render b.2.1 b.2.2)) ++ "\n")
 
 def files : List (String × String) :=
-  [("wrap.txt", header ++ "\n" ++ "\n".intercalate (cases.map render) ++ "\n")]
+  ("wrap.txt", header cols perPage ++ "\n" ++
+    "\n".intercalate (cases.map (render cols perPage)) ++ "\n") :: boxes.map boxFile
 
 def main (args : List String) : IO UInt32 := do
   match args with

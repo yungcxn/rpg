@@ -1,6 +1,9 @@
 // the 21 cards of the deck (kb/cards.txt): name, kind, gold or not, what it says, when it is live
 const std = @import("std");
-const text = @import("../text.zig");
+const art = @import("../art.zig");
+const fit = @import("../fit.zig");
+
+const parts = art.card_parts;
 
 pub const Card = enum(u8) {
     slow_soul,
@@ -68,11 +71,38 @@ pub const kind_names = std.enums.EnumArray(Kind, []const u8).init(.{
     .gold = "Gold",
 });
 
-pub const text_px = 104;
-pub const max_rows = 8;
-pub const name_px = 36;
-pub const gold_name_px = 38;
 pub const max_name_rows = 2;
+pub const about_rows = 8;
+pub const about_pad = 4;
+pub const gold_name_line = art.font.cap + 2;
+pub const name_line = art.font.cap + 4;
+
+const folio_seed = [2]u16{ 60, 100 };
+const plate_seed = [2]u16{ 24, 44 };
+const card_in_sprite = 2;
+
+pub const about_box = fit.flat_rect(.menu, parts.folio(0, 0).cell, folio_seed[0], folio_seed[1]);
+pub const about_space: fit.Space = .{ .w = about_box.w, .h = about_box.h };
+pub const about_at = [2]u16{ about_box.x + about_pad, about_box.y + 1 };
+
+pub const plates = blk: {
+    var t: std.EnumArray(Card, fit.Rect) = .initUndefined();
+    for (std.enums.values(Card)) |card| {
+        const cell = parts.face(@backingInt(card), 0, 0).cell;
+        var rect = fit.flat_rect(.menu, cell, plate_seed[0], plate_seed[1]);
+        rect.x -= card_in_sprite;
+        rect.y -= card_in_sprite;
+        t.set(card, rect);
+    }
+    break :blk t;
+};
+
+pub fn name_look(gold: bool) fit.Look {
+    return .{
+        .plain = if (gold) .gild else .dark,
+        .line = if (gold) gold_name_line else name_line,
+    };
+}
 
 const rows = [_]struct { Card, Info }{
     .{ .slow_soul, .{
@@ -235,39 +265,6 @@ pub const table = blk: {
     break :blk t;
 };
 
-pub fn wrap(comptime words: []const u8, comptime width: u16) []const u8 {
-    return wrap_with(words, width, false);
-}
-
-fn wrap_with(comptime words: []const u8, comptime width: u16, comptime bold: bool) []const u8 {
-    comptime {
-        @setEvalBranchQuota(1_000_000);
-        var laid: []const u8 = "";
-        var row_px: u16 = 0;
-        var any = false;
-        var it = std.mem.tokenizeScalar(u8, words, ' ');
-        while (it.next()) |word| {
-            const w = name_width(word, bold);
-            if (w > width) {
-                const msg = "word {s} is {d} px, row {d}";
-                @compileError(std.fmt.comptimePrint(msg, .{ word, w, width }));
-            }
-            if (!any) {
-                row_px = w;
-                any = true;
-            } else if (row_px + text.space + w <= width) {
-                row_px += text.space + w;
-                laid = laid ++ " ";
-            } else {
-                row_px = w;
-                laid = laid ++ "\n";
-            }
-            laid = laid ++ word;
-        }
-        return laid;
-    }
-}
-
 pub const name_gild = blk: {
     @setEvalBranchQuota(1_000_000);
     var t: std.EnumArray(Card, bool) = .initUndefined();
@@ -278,54 +275,60 @@ pub const name_gild = blk: {
     break :blk t;
 };
 
+const margin_waivers = [_]Card{ .hand_me_down, .nose_for_trouble };
+
 pub const name_lines = blk: {
-    @setEvalBranchQuota(1_000_000);
+    @setEvalBranchQuota(10_000_000);
     var t: std.EnumArray(Card, []const u8) = .initUndefined();
     var bad: []const u8 = "";
     for (std.enums.values(Card)) |card| {
         const i = info(card);
-        const laid = if (i.name_break.len > 0)
-            i.name_break
-        else
-            break_name(i.name, i.gold, i.gold);
-
-        var lines = std.mem.splitScalar(u8, laid, '\n');
-        while (lines.next()) |line| {
-            const px = name_width(line, i.gold);
-            if (px <= name_limit(i.gold)) continue;
-            bad = bad ++ std.fmt.comptimePrint("{s} {d}, ", .{ line, px });
+        const plate = plates.get(card);
+        const look = name_look(i.gold);
+        const strict: fit.Space = .{ .w = plate.w, .h = plate.h };
+        const loose: fit.Space = .{ .w = plate.w, .h = plate.h, .edge = 0 };
+        const waived = std.mem.indexOfScalar(Card, &margin_waivers, card) != null;
+        const kept = break_name(i.name, i.name_break, strict, look);
+        if (kept) |laid| {
+            if (waived) bad = bad ++ i.name ++ " (waiver not needed), ";
+            t.set(card, laid);
+        } else if (break_name(i.name, i.name_break, loose, look)) |laid| {
+            if (!waived) bad = bad ++ i.name ++ " (no margin), ";
+            t.set(card, laid);
+        } else {
+            bad = bad ++ i.name ++ " (does not fit edge to edge), ";
+            t.set(card, i.name);
         }
-        t.set(card, laid);
     }
-    if (bad.len > 0) @compileError("name lines too wide: " ++ bad);
+    if (bad.len > 0) @compileError("card names against their plates: " ++ bad);
     break :blk t;
 };
 
-fn name_limit(comptime gold: bool) u16 {
-    return if (gold) gold_name_px else name_px;
-}
-
-fn name_width(comptime name: []const u8, comptime gold: bool) u16 {
-    return if (gold) text.bold_px(name) else text.line_px(name);
-}
-
-fn break_name(comptime name: []const u8, comptime gold: bool, comptime wide: bool) []const u8 {
+fn break_name(
+    comptime name: []const u8,
+    comptime forced: []const u8,
+    comptime space: fit.Space,
+    comptime look: fit.Look,
+) ?[]const u8 {
     comptime {
-        if (name_width(name, gold) <= name_limit(wide)) return name;
-        if (std.mem.indexOfScalar(u8, name, '-')) |dash| {
-            const head = name[0 .. dash + 1];
-            const tail = name[dash + 1 ..];
-            if (name_width(head, gold) <= name_limit(wide) and
-                name_width(tail, gold) <= name_limit(wide))
-            {
-                return head ++ "\n" ++ tail;
+        if (forced.len > 0) return if (space.fits(forced, look, .center)) forced else null;
+        if (space.fits(name, look, .center)) return name;
+
+        var best: ?[]const u8 = null;
+        var best_px: i32 = std.math.maxInt(i32);
+        for (name, 0..) |ch, at| {
+            if (ch != '-') continue;
+            const split = name[0 .. at + 1] ++ "\n" ++ name[at + 1 ..];
+            const px = fit.extent(split, look).width();
+            if (space.fits(split, look, .center) and px < best_px) {
+                best = split;
+                best_px = px;
             }
         }
-        const laid = wrap_with(name, name_limit(wide), gold);
-        if (std.mem.count(u8, laid, "\n") + 1 > max_name_rows) {
-            @compileError("name over two lines: " ++ name);
-        }
-        return laid;
+        if (best != null) return best;
+
+        const laid = space.try_wrap(name, look, null, max_name_rows) catch return null;
+        return if (space.fits(laid, look, .center)) laid else null;
     }
 }
 
@@ -356,30 +359,52 @@ pub const kind_lines = blk: {
 };
 
 pub const about_lines = blk: {
-    @setEvalBranchQuota(1_000_000);
+    @setEvalBranchQuota(10_000_000);
     var t: std.EnumArray(Card, []const u8) = .initUndefined();
+    const from: u16 = about_pad;
+    const about_y = about_at[1] - about_box.y + 2 * art.font.line;
     for (std.enums.values(Card)) |card| {
         const i = info(card);
-        text.check(i.name);
-        text.check(i.about);
-        text.check(i.catch_line);
-        const body = wrap(i.about, text_px);
-        const full = if (i.gold) body ++ "\n" ++ wrap(i.catch_line, text_px) else body;
-        if (std.mem.count(u8, full, "\n") + 1 > max_rows) {
-            @compileError("text too long: " ++ i.name);
-        }
+        const body = about_space.wrap(i.about, .{}, from, about_rows);
+        const full = if (i.gold)
+            body ++ "\n" ++ about_space.wrap(i.catch_line, .{}, from, about_rows)
+        else
+            body;
+        about_space.require_at(from, about_y, full, .{}, "card about " ++ i.name);
         if (i.gold != (i.catch_line.len > 0)) @compileError("a catch for gold only: " ++ i.name);
         t.set(card, full);
     }
     break :blk t;
 };
 
+test "a hyphen stopgap goes once the plate holds the hyphenated name with its margin" {
+    const look = name_look(false);
+    const plate = plates.get(.featherweight);
+    const space: fit.Space = .{ .w = plate.w, .h = plate.h };
+    const hyphen = "Feather-\nweight";
+    const needs = fit.extent(hyphen, look).width() + 2 * fit.margin;
+    errdefer std.debug.print("featherweight with its hyphen needs a plate {d} px wide\n", .{needs});
+    try std.testing.expect(!space.fits(hyphen, look, .center));
+    try std.testing.expect(space.fits(info(.featherweight).name_break, look, .center));
+}
+
+test "waived names really need it: the margin does not fit, the edge does" {
+    for (margin_waivers) |card| {
+        const plate = plates.get(card);
+        const look = name_look(info(card).gold);
+        const strict: fit.Space = .{ .w = plate.w, .h = plate.h };
+        const loose: fit.Space = .{ .w = plate.w, .h = plate.h, .edge = 0 };
+        try std.testing.expect(!strict.fits(name_lines.get(card), look, .center));
+        try std.testing.expect(loose.fits(name_lines.get(card), look, .center));
+    }
+}
+
 test "every card has its name, kind, text and a catch if gold" {
     for (std.enums.values(Card)) |card| {
         const i = info(card);
         try std.testing.expect(i.name.len > 0 and i.about.len > 0);
         try std.testing.expectEqual(i.gold, i.catch_line.len > 0);
-        try std.testing.expect(text.line_px(name_lines.get(card)) > 0);
+        try std.testing.expect(name_lines.get(card).len > 0);
     }
 }
 

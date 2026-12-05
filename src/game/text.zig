@@ -5,15 +5,13 @@ const std = @import("std");
 const art = @import("art.zig");
 
 pub const Style = enum { plain, bold, cursive };
-// px between two glyphs of a word, px a cursive glyph leans past its width, the extra px
-// after a cursive run inside a word (its x-height letters lean 1; slant would read as a
-// space), px between two words of a row
 pub const gap = 1;
 pub const slant = 2;
 pub const kern = 1;
+pub const wave_rise = 1;
+pub const drop_px = 1;
 pub const space = gap + art.font.space;
 
-// the baked cursive leans at most `slant` past a glyph's box (the wrap model's overhang)
 comptime {
     for (art.font.cursive, art.font.upright) |cursive, upright| {
         if (cursive > upright + slant + art.font.cursive_lead) {
@@ -23,12 +21,10 @@ comptime {
 }
 
 pub const Pen = struct {
-    // where the next glyph goes, the drawn right edge so far
     x: u16 = 0,
     right: u16 = 0,
     prev: ?Style = null,
 
-    // the x of a glyph `glyph_width` px wide set in `style` after the ones before it
     pub fn put(self: *Pen, glyph_width: u8, style: Style) u16 {
         if (self.prev == .cursive and style != .cursive) self.x += kern;
 
@@ -48,7 +44,6 @@ pub fn marker(ch: u8) ?Style {
     };
 }
 
-// the style after a marker: it opens its run or closes it
 pub fn toggle(current: Style, marked: Style) Style {
     return if (current == marked) .plain else marked;
 }
@@ -57,7 +52,6 @@ pub fn width(glyph: u8, style: Style) u8 {
     return if (style == .bold) art.font.bold[glyph] else art.font.upright[glyph];
 }
 
-// px of a word (no spaces) set from `style`, which markers in it switch
 pub fn word_px(word: []const u8, style: *Style) u16 {
     var pen: Pen = .{};
     for (word) |ch| {
@@ -72,12 +66,10 @@ pub fn word_px(word: []const u8, style: *Style) u16 {
     return pen.right;
 }
 
-// px of a line of words (markup allowed), as the rows lay them
 pub fn line_px(line: []const u8) u16 {
     return line_px_from(line, .plain);
 }
 
-// px of a line set in a bold face throughout (gild headings and names)
 pub fn bold_px(line: []const u8) u16 {
     return line_px_from(line, .bold);
 }
@@ -95,7 +87,6 @@ fn line_px_from(line: []const u8, from: Style) u16 {
     return px;
 }
 
-// every char has a glyph or is a space, a row break or a marker; runs close by the end
 pub fn check(comptime text: []const u8) void {
     comptime var style: Style = .plain;
     inline for (text) |ch| {
