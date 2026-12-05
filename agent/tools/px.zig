@@ -20,6 +20,7 @@ const smear = @import("px/smear.zig");
 const grid_ops = @import("px/grid_ops.zig");
 const font = @import("px/font.zig");
 const cards = @import("px/cards.zig");
+const tree_buds = @import("px/tree_buds.zig");
 
 const Command = struct {
     name: []const u8,
@@ -37,6 +38,14 @@ const commands = [_]Command{
         \\hud minis) and set it into the menu atlas under the skill tree, rows 81 on
         ,
         .run = cards.command,
+    },
+    .{
+        .name = "treebuds",
+        .args = "<buds.tri> [atlas.png]",
+        .help =
+        \\render the skill tree's buds, flowers and bursts (tree_buds.py) into the menu atlas
+        ,
+        .run = tree_buds.command,
     },
     .{
         .name = "get",

@@ -1,0 +1,24 @@
+patch 1 tree buds: tree_buds.py rewritten (round bud in a leaf cup with a lens of the kind's
+  color, dear and locked pods, 8 flower kinds, 7 bloom frames, 5 level flowers, 4 burst petals per
+  kind), raster materials pet_ bk_ hub_ sepal budscale stem ball pod, px treebuds writes the atlas
+  rows (agent/tools/px/tree_buds.zig)
+patch 2 tree_parts.zig: 15 slots (dear 9, levels 10 to 14), petals from tile 30;
+  scene/tree_menu.zig picks dear and level slots (ring_of: a chain's top level ring 5, lower
+  spread by 2 for 3 levels or fewer), cursor box 14 x 13 about the sprite
+  agent/tools/raster/materials.zig, tree_menu.py cannot be rastered from the repo
+  their stem and sepals 2 px up so cannon_2 punch_2 saber_2 (19 and 20.6 apart) never overlap
+  (measured 0 px)
+patch 3 flowers shrunk to 20 to 22 px (chain levels 1 to 3 at 16 to 20), stems and sepals of
+  flowers 2 px higher: no overlap measured for cannon_2 punch_2, punch_2 saber_2, body_a1 body_b1,
+  scariness_2 howl_2, howl_2 claws_1; locked pod purple (value step against the bark); tests:
+  ring_of in scene/tree_menu.zig, the slot layout in art/tree_parts.zig
+patch 4 review page 2026-12-05-tree-bud-2 (3 steps: game frames against the mockups, bloom per
+  kind, levels per kind), checked headless
+  in scene/tree_menu.zig, tree/menu.zig has no box
+  follows on frame 6
+patch 5 blessed tests/golden/img/tree_menu.png only (863 px: the new bud, the locked pod, the
+  cursor box); frames left alone: every capture says assets changed until the main session
+  rewrites them
+merged, captures rewritten, gate --gpu green. verify: ring_of a comptime table over every node
+(finite, its test walks all chains); the layout test. Page held back: its tree still has the
+seams lane tree-weld removes; reshoot on the welded tree.
