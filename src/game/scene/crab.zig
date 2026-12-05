@@ -79,12 +79,14 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
             @backingInt(crab_art.Hurt.dazed) + tick / sway_ticks % 2,
         },
         .guard => .{ crab_art.spin, guard_frame.get(dir) },
+        .roll => .{ crab_art.spin, tick / spin_ticks },
         .flipped => .{ common.mirrored(crab_art.back, dir), tick / kick_ticks },
         .down => .{
             common.mirrored(crab_art.death, dir),
             common.death_frame(robots.row(i).death, robots.timer[i], crab_art.death.frames),
         },
         .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => unreachable,
+        .blind, .fetch => unreachable,
     };
 
     const pos = robots.pos[i];

@@ -393,6 +393,7 @@ const banger = creatures.get(.banger);
 const bang_of = banger.blast.?;
 const banger_mid = [2]f32{ 200 + banger.body[0] + banger.body[2] / 2, 200 + banger.body[1] + 10 };
 const banger_away = [2]f32{ banger_mid[0] + 200, banger_mid[1] };
+const banger_front = [2]f32{ banger_mid[0], banger_mid[1] + 30 };
 
 fn lone_banger() Robots {
     var r = Robots.init(&.{.{ 200, 200 }}, &.{.banger});
@@ -477,14 +478,14 @@ test "up close a braced banger pivots and kicks: wind up 16, kick 5, recover 22,
 test "a banger's bar: 8 braced, venting a light takes 4; broken it lies toppled 60 ticks" {
     const t = std.testing;
     var r = lone_banger();
-    try t.expectEqual(Hit.chip, r.hit(0, banger_away, 1, 1));
+    try t.expectEqual(Hit.chip, r.hit(0, banger_front, 1, 1));
     try t.expect(r.state[0] == .brace and r.poise[0] == 7);
     var s = lone_banger();
     s.state[0] = .vent;
     s.timer[0] = 30;
-    try t.expectEqual(Hit.chip, s.hit(0, banger_away, 1, 1));
+    try t.expectEqual(Hit.chip, s.hit(0, banger_front, 1, 1));
     try t.expect(s.state[0] == .vent and s.poise[0] == 4);
-    try t.expectEqual(Hit.broke, s.hit(0, banger_away, 1, 1));
+    try t.expectEqual(Hit.broke, s.hit(0, banger_front, 1, 1));
     try t.expect(s.state[0] == .flipped and s.timer[0] == 60);
 }
 

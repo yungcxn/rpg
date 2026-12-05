@@ -23,6 +23,11 @@ pub const robot_sounds = std.EnumArray(robots_mod.Event, sfx.Sfx).init(.{
     .cool = .tripod_cool,
     .fold = .tripod_fold,
     .wake = .tripod_unfold,
+    .brake = .grazer_skid,
+    .blind = .grazer_lost,
+    .slam = .slam,
+    .bump = .slam,
+    .fetch = .collie_gallop,
 });
 
 pub fn wreck_sound(kind: robots_mod.Kind) sfx.Sfx {
@@ -53,7 +58,9 @@ pub fn crab_sound(
             .jab => robot_sounds.get(.lunge),
             .spin => null,
         },
+        .slam, .bump => .slam,
         .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
+        .brake, .blind, .fetch => unreachable,
     };
 }
 
@@ -74,7 +81,10 @@ pub fn collie_sound(
         .alert => .collie_whistle,
         .windup => if (move == .nip) .collie_tell else .collie_gather,
         .lunge => if (move == .nip) .collie_snap else .collie_gallop,
+        .fetch => .collie_gallop,
+        .bump => .collie_bump,
         .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
+        .brake, .blind, .slam => unreachable,
     };
 }
 

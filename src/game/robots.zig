@@ -6,6 +6,7 @@ const vec = @import("robots/vec.zig");
 const Herd = @import("robots/Herd.zig");
 const Blasters = @import("robots/Blasters.zig");
 const Tripods = @import("robots/Tripods.zig");
+pub const Moves = @import("robots/Moves.zig");
 const types = @import("robots/types.zig");
 const cre = @import("robots/creatures.zig");
 
@@ -20,6 +21,9 @@ pub const Guard = cre.Guard;
 pub const Blast = cre.Blast;
 pub const Beam = cre.Beam;
 pub const Creature = cre.Creature;
+pub const Footing = cre.Footing;
+pub const no_bump = 255;
+pub const Knock = @import("robots/Knock.zig");
 pub const creatures = cre.creatures;
 pub const reset_px = cre.reset_px;
 const pick_for = cre.pick_for;
@@ -43,7 +47,7 @@ const stagger_ticks = 14;
 const stagger_push = 1.8;
 pub const open_ticks = 60;
 const parry_push = 1.2;
-const push_fade = 0.82;
+const push_fade = Moves.push_fade;
 const bounce = 0.5;
 const wander_ticks = 150;
 const angle_steps = 628;
@@ -68,6 +72,7 @@ pub const Robots = struct {
     blasters: Blasters = .{},
     tripods: Tripods = .{},
     walked: [max]bool = @splat(false),
+    bump: [max]u8 = @splat(no_bump),
     quiet: bool = false,
     cover: *const grid.Solid = &no_cover,
     drift: [2]f32 = .{ 0, 0 },
@@ -162,7 +167,7 @@ pub const Robots = struct {
     }
 
     pub fn open(r: *const Robots, i: usize) bool {
-        return r.state[i] == .open or r.state[i] == .flipped;
+        return r.state[i] == .open or r.state[i] == .flipped or r.state[i] == .blind;
     }
 
     pub fn in_blast(r: *const Robots, i: usize, at: [2]f32) bool {
@@ -273,10 +278,11 @@ pub const Robots = struct {
         const from_home = distance(home_mid, target);
         const calm = switch (r.state[i]) {
             .patrol, .down, .alert, .recover, .stagger, .open, .guard, .flipped, .brace => true,
-            .plant, .cool => true,
+            .plant, .cool, .blind, .fetch => true,
             else => false,
         };
         r.walked[i] = false;
+        r.bump[i] = no_bump;
         if (from_home > reset_px and calm) {
             r.pos[i] = r.home[i];
             r.state[i] = .patrol;
@@ -289,11 +295,20 @@ pub const Robots = struct {
         }
         const before = r.timer[i];
         r.timer[i] -|= 1;
+        if (c.footing != null) Moves.tick_legs(r, i);
+        if (c.lawn != null) Moves.homecoming(r, i);
         if (c.herd == .member) r.herd.tick_call(i);
         if (r.poise_rest[i] > 0) {
             r.poise_rest[i] -= 1;
             if (r.poise_rest[i] == 0) r.poise[i] = c.poise;
         }
+        if (c.shed) |d| switch (r.state[i]) {
+            .patrol, .alert, .chase => if (r.herd.nearest_stray(r, i)) |s| {
+                return Moves.fetch_start(r, i, d, s);
+            },
+            .fetch => return Moves.fetching(r, i, d, solid),
+            else => {},
+        };
         if (c.blast) |b| switch (r.state[i]) {
             .patrol, .alert, .chase => {
                 if (distance(r.pos[i], r.home[i]) > patrol_speed) {
@@ -348,7 +363,7 @@ pub const Robots = struct {
                     if (c.herd == .member) r.herd.set_call(i, 0);
                 } else if (c.herd != .leader) {
                     if (pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
-                    r.move(i, scale(unit(to), c.run), solid);
+                    r.stride(c, i, scale(unit(to), c.run), solid);
                 } else if (r.herd.spot(r, i, target)) |s| {
                     const busy = r.herd.busy(r, i);
                     if (busy) r.timer[i] = circle_ticks;
@@ -379,7 +394,9 @@ pub const Robots = struct {
                 }
             },
             .lunge, .again => {
-                r.move(i, scale(r.aim[i], a.speed), solid);
+                const v = scale(r.aim[i], a.speed);
+                if (c.lawn) |l| if (Moves.lawn_blocks(r, i, v)) return Moves.brake(r, i, l);
+                r.move(i, v, solid);
                 if (r.timer[i] == 0) {
                     if (r.state[i] == .lunge and a.gap > 0) {
                         r.state[i] = .gap;
@@ -399,12 +416,20 @@ pub const Robots = struct {
             .recover, .stagger, .open, .flipped => {
                 r.move(i, r.aim[i], solid);
                 r.aim[i] = scale(r.aim[i], push_fade);
+                if (c.lawn) |l| if (r.state[i] != .recover) {
+                    if (Moves.knocked_out(r, i, l)) |e| return e;
+                };
                 if (r.timer[i] == 0) {
                     r.state[i] = .chase;
                     if (c.herd == .leader and !r.herd.busy(r, i) and r.herd.whistle(r, i, target)) {
                         return .alert;
                     }
                 }
+            },
+            .blind => if (c.lawn) |l| Moves.blind(r, i, l, solid),
+            .roll => if (c.freewheel) |f| {
+                const recover = c.guard.?.then.recover;
+                return Moves.rolling(r, i, f, recover, solid);
             },
             .guard => if (c.guard) |g| if (r.timer[i] == 0) {
                 r.pick[i] = c.attacks.len;
@@ -414,6 +439,7 @@ pub const Robots = struct {
                 return .windup;
             },
             .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => {},
+            .fetch => {},
         }
         return null;
     }
@@ -534,7 +560,7 @@ pub const Robots = struct {
         return null;
     }
 
-    fn drop_count(r: *Robots, i: usize) void {
+    pub fn drop_count(r: *Robots, i: usize) void {
         if (!r.tripods.has(i)) return;
         r.tripods.at(i).count = 0;
         r.tripods.at(i).lost = 0;
@@ -558,6 +584,7 @@ pub const Robots = struct {
     }
 
     fn brace(r: *Robots, i: usize, b: Blast, tick: u32) void {
+        r.blasters.spun[r.blasters.slot[i]] = false;
         r.state[i] = .brace;
         r.timer[i] = b.wait + @as(u16, @intCast(mix(tick, @intCast(i)) % (@as(u32, b.jitter) + 1)));
         r.face[i] = r.blasters.cone(i);
@@ -596,7 +623,7 @@ pub const Robots = struct {
                 r.timer[i] = b.turn;
             },
             .turn => if (done) {
-                r.blasters.turn(i);
+                if (!r.blasters.spun[r.blasters.slot[i]]) r.blasters.turn(i);
                 r.brace(i, b, tick);
             },
             else => unreachable,
@@ -630,6 +657,10 @@ pub const Robots = struct {
         const mid = r.middle(i);
         const away = unit(.{ mid[0] - from[0], mid[1] - from[1] });
         const behind = away[0] * r.face[i][0] + away[1] * r.face[i][1] > 0;
+        if (c.freewheel) |f| if (r.state[i] == .guard and Moves.side_of(away, r.face[i], f.side)) {
+            Moves.roll_start(r, i, f, away);
+            return .rolled;
+        };
         if (r.state[i] == .guard and !behind and poise < c.guard.?.holds) return .clink;
         r.hp[i] -|= damage;
         if (r.hp[i] == 0) {
@@ -666,6 +697,8 @@ pub const Robots = struct {
                 r.face[i] = .{ -away[0], -away[1] };
                 return .chip;
             };
+            if (c.turnabout) |t| if (Moves.turnabout(r, i, t, c.blast.?, away)) return .turned;
+            if (c.footing) |f| if (Moves.footing(r, i, f, c, away)) |h| return h;
             if (r.state[i] == .patrol or r.state[i] == .fold) r.state[i] = .chase;
             return .chip;
         }
@@ -715,7 +748,18 @@ pub const Robots = struct {
         r.move(i, scale(r.face[i], speed), solid);
     }
 
-    fn move(r: *Robots, i: usize, v: [2]f32, solid: *const grid.Solid) void {
+    fn stride(
+        r: *Robots,
+        comptime c: Creature,
+        i: usize,
+        v: [2]f32,
+        solid: *const grid.Solid,
+    ) void {
+        if (c.lawn != null and Moves.lawn_blocks(r, i, v)) return;
+        r.move(i, v, solid);
+    }
+
+    pub fn move(r: *Robots, i: usize, v: [2]f32, solid: *const grid.Solid) void {
         inline for (0..2) |axis| {
             const before = r.pos[i][axis];
             r.pos[i][axis] += v[axis];
@@ -784,4 +828,5 @@ fn tile_at(p: [2]f32) [2]i32 {
 
 test {
     _ = @import("robots/tests.zig");
+    _ = @import("robots/special_tests.zig");
 }

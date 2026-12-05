@@ -68,6 +68,40 @@ pub const Beam = struct {
     wake: f32,
 };
 
+pub const Lawn = struct {
+    lone_px: f32,
+    herd_px: f32,
+    brake: u16,
+    blind: u16,
+    turn_ticks: u8,
+};
+
+pub const Freewheel = struct {
+    speed: f32,
+    ticks: u16,
+    side: f32,
+    slam_harm: u8,
+    slam_poise: u8,
+    hit_harm: u8,
+    stun: u16,
+};
+
+pub const Shed = struct {
+    speed: f32,
+    reach: f32,
+    ticks: u16,
+    stray_harm: u8,
+    self_harm: u8,
+    recover: u16,
+};
+
+pub const Footing = struct {
+    legs: u8,
+    window: u8,
+};
+
+pub const Turnabout = struct { side: f32 };
+
 pub const Creature = struct {
     hp: u8,
     poise: u8,
@@ -85,6 +119,11 @@ pub const Creature = struct {
     herd: types.Role = .none,
     blast: ?Blast = null,
     beam: ?Beam = null,
+    lawn: ?Lawn = null,
+    freewheel: ?Freewheel = null,
+    shed: ?Shed = null,
+    footing: ?Footing = null,
+    turnabout: ?Turnabout = null,
 
     pub fn attack(c: *const Creature, k: u8) *const Attack {
         if (k < c.attacks.len) return &c.attacks[k];
@@ -170,7 +209,10 @@ const collie_drive: Attack = .{
 };
 
 pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
-    .grazer = creature(.{ .herd = .member }),
+    .grazer = creature(.{
+        .herd = .member,
+        .lawn = Lawn{ .lone_px = 56, .herd_px = 96, .brake = 30, .blind = 60, .turn_ticks = 12 },
+    }),
     .crab = creature(.{
         .hp = 10,
         .poise = 6,
@@ -182,6 +224,15 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .guard = Guard{ .ticks = 40, .holds = 4, .then = crab_spin },
         .flip = 75,
         .death = 30,
+        .freewheel = Freewheel{
+            .speed = 2,
+            .ticks = 120,
+            .side = 0.7,
+            .slam_harm = 2,
+            .slam_poise = 2,
+            .hit_harm = 3,
+            .stun = 30,
+        },
     }),
     .collie = creature(.{
         .hp = 6,
@@ -193,7 +244,16 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .attacks = &[_]Attack{ collie_nip, collie_drive },
         .death = 30,
         .run = 1.2,
+        .back = 2,
         .herd = .leader,
+        .shed = Shed{
+            .speed = 1.9,
+            .reach = 18,
+            .ticks = 240,
+            .stray_harm = 1,
+            .self_harm = 1,
+            .recover = 30,
+        },
     }),
     .banger = creature(.{
         .hp = 10,
@@ -205,6 +265,7 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .flip = 60,
         .death = 60,
         .blast = banger_blast,
+        .turnabout = Turnabout{ .side = 0.7 },
     }),
     .tripod = creature(.{
         .hp = 8,
@@ -219,6 +280,7 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .death = 45,
         .run = 0.6,
         .beam = tripod_beam,
+        .footing = Footing{ .legs = 2, .window = 90 },
     }),
 });
 
@@ -332,6 +394,35 @@ pub fn creature(comptime deltas: anytype) Creature {
         if (b.range > sight.reach * 16 + 16) @compileError("a lock past what the search sees");
         if (b.active == 0 or b.cool == 0 or b.harm == 0 or b.plan == 0 or b.plant == 0)
             @compileError("a beam that never plants, bursts, hurts, cools or plans");
+    }
+    if (c.lawn) |l| {
+        if (!(l.lone_px > 0 and l.lone_px < l.herd_px and l.herd_px < reset_px))
+            @compileError("lawns out of order: lone < herd < reset");
+        if (l.brake == 0 or l.blind == 0 or l.turn_ticks == 0)
+            @compileError("a lawn without its brake, blind or turn time");
+        if (l.blind < roll_only_told) @compileError("a blind opening told short");
+    }
+    if (c.freewheel) |f| {
+        if (c.guard == null) @compileError("a freewheel needs a tucked shell");
+        if (f.speed <= 0 or f.ticks == 0 or !(f.side > 0 and f.side < 1))
+            @compileError("a roll that never moves or a side out of range");
+        if (f.slam_harm == 0 or f.hit_harm <= f.slam_harm or f.stun == 0)
+            @compileError("a roll into the player must hurt more than a slam");
+    }
+    if (c.shed) |d| {
+        if (c.herd != .leader) @compileError("only a herd leader sheds");
+        if (d.speed <= c.run or d.reach <= 0 or d.ticks == 0 or d.recover == 0)
+            @compileError("a fetch slower than the chase or without reach, time or recover");
+        if (d.stray_harm == 0 or d.self_harm == 0) @compileError("a drive that hurts no one");
+        if (c.back < 2) @compileError("a fetching collie shows its back: back must be 2 or more");
+    }
+    if (c.footing) |f| {
+        if (c.beam == null or f.legs < 2 or f.window == 0)
+            @compileError("footing needs legs to knock: 2 or more in a window");
+    }
+    if (c.turnabout) |t| {
+        if (c.blast == null or !(t.side > 0 and t.side < 1))
+            @compileError("turnabout needs a blast and a side in range");
     }
     return c;
 }

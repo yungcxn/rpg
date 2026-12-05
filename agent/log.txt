@@ -213,3 +213,4 @@
 2026-12-05-24 lane cards-gold merged
 2026-12-05-25 debt: slow zig run agent/tools/ctl.zig -- --launch
 2026-12-05-26 structure-fix, verify2 merged; one game window at a time
+2026-12-05-27 lane specialties merged: Boundary, Freewheel, Shed, Turnabout, Footing

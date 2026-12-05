@@ -26,3 +26,7 @@ pub fn mix(v0: u32, salt: u32) u32 {
     v = (v ^ v >> 15) *% 0x2C1B3C6D;
     return v ^ v >> 12;
 }
+
+pub fn overlaps(a: [4]f32, b: [4]f32) bool {
+    return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1];
+}

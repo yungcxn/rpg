@@ -4,6 +4,7 @@ import Proofs.Pieces
 import Proofs.Health
 import Proofs.Fit
 import Proofs.Flat
+import Proofs.Roll
 
 /-! test vectors for tests/vectors.zig: `vectors <dir>` writes one file per model,
 `vectors check <dir>` fails when a file differs (the model or the cases changed without
@@ -375,18 +376,44 @@ def files : List (String × String) :=
    ("pieces.txt", piecesText), ("health.txt", healthText), ("fit.txt", fitText),
    ("flat.txt", flatText)]
 
+/-! roll.txt: the crab's roll (Proofs/Roll.lean): `speed gap ticks => travelled left slamTick`,
+the pixels moved in that many ticks, the gap left and the tick the stop comes on. -/
+
+def rollLine (s g n : Nat) : String :=
+  let r := Roll.run s n g
+  s!"{s} {g} {n} => {r.1} {r.2} {g / s}"
+
+def rollText : String := Id.run do
+  let mut out : List String := []
+  for s in [1, 2, 3, 5] do
+    for g in [0, 1, 2, 3, 4, 5, 6, 7, 9, 16, 17, 100] do
+      for n in [0, 1, 2, 3, 5, 8, 50, 120] do
+        out := out ++ [rollLine s g n]
+  let mut seed := 11
+  for _ in [0:200] do
+    seed := lcg seed
+    let s := 1 + high seed % 6
+    seed := lcg seed
+    let g := high seed % 400
+    seed := lcg seed
+    let n := high seed % 200
+    out := out ++ [rollLine s g n]
+  return "# speed gap ticks => travelled left slamTick\n" ++ "\n".intercalate out ++ "\n"
+
+def rollFiles : List (String × String) := [("roll.txt", rollText)]
+
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["check", dir] =>
     let mut bad := 0
-    for (name, text) in files do
+    for (name, text) in files ++ rollFiles do
       let cur ← IO.FS.readFile (dir ++ "/" ++ name)
       if cur != text then
         IO.eprintln s!"{dir}/{name} differs from the model: proofs/.lake/build/bin/vectors {dir}"
         bad := 1
     return bad
   | [dir] =>
-    for (name, text) in files do IO.FS.writeFile (dir ++ "/" ++ name) text
+    for (name, text) in files ++ rollFiles do IO.FS.writeFile (dir ++ "/" ++ name) text
     return 0
   | _ =>
     IO.eprintln "usage: vectors [check] <dir>"

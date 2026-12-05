@@ -1,5 +1,6 @@
 const std = @import("std");
 const synth = @import("synth");
+const specials = @import("sounds/specials.zig");
 const banger = @import("sounds/banger.zig");
 const collie = @import("sounds/collie.zig");
 const tripod = @import("sounds/tripod.zig");
@@ -163,6 +164,13 @@ pub const Sfx = enum {
     tree_breath,
     sleeve_crinkle,
     card_snap,
+    grazer_skid,
+    grazer_lost,
+    wheel_roll,
+    slam,
+    banger_turn,
+    tripod_slip,
+    collie_bump,
 };
 
 const families = .{
@@ -178,6 +186,7 @@ const families = .{
     tripod,
     collie,
     banger,
+    specials,
 };
 
 pub const segments = blk: {

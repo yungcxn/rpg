@@ -1,0 +1,7 @@
+# golden for tests/scenarios/collie_shed.txt: the state every 60 ticks and at the end, then the sound (headless mix)
+# intended? rewrite the golden files: zig build test -Dbless
+tick=60 hour=12.07 x=473.0 y=384.0 tile=30,25 dir=left mode=idle move=light2 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=321.0,310.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=60.0
+tick=120 hour=12.13 x=473.0 y=384.0 tile=30,25 dir=left mode=idle move=light2 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=321.0,310.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
+tick=180 hour=12.20 x=473.0 y=384.0 tile=30,25 dir=left mode=idle move=light2 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=1 cam=321.0,310.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
+tick=208 hour=12.23 x=473.0 y=384.0 tile=30,25 dir=left mode=idle move=light2 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=321.0,310.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
+sound rms_db=-22.2 peak_db=-4.2 silent=0.00 clipped=0 clicks=0

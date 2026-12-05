@@ -81,8 +81,11 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const pos = robots.pos[i];
     const me = game.player.feet();
     const lunge_left = robots.aim[i][0] < 0;
+    const turning = game.tick / robots.row(i).lawn.?.turn_ticks % 2 == 0;
     const left = if (robots.state[i] == .lunge)
         lunge_left
+    else if (robots.state[i] == .blind)
+        turning
     else
         me[0] + me[2] / 2 < pos[0] + grazer_center;
     const step = game.tick / common.walk_ticks % art.robot.walk.len;
@@ -92,14 +95,14 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
             art.robot.windup[0]
         else
             art.robot.walk[step],
-        .alert => art.robot.alert,
+        .alert, .blind => art.robot.alert,
         .windup => art.robot.windup[shiver],
         .lunge => art.robot.lunge,
         .recover => art.robot.recover,
         .stagger, .open => art.robot.stagger,
         .down => art.robot.wreck,
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
-        .plant, .count, .burst, .cool, .fold => unreachable,
+        .plant, .count, .burst, .cool, .fold, .roll, .fetch => unreachable,
     });
 
     cell.flip = left;

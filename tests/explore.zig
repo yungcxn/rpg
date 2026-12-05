@@ -257,14 +257,65 @@ const robot_home = [2]f32{ 40 * 16, 30 * 16 };
 const RobotEvent = enum { none, hit, parried, landed };
 const robot_busy_max = 400;
 const robot_states = std.EnumArray(robots.Kind, usize).init(.{
-    .grazer = 696,
-    .crab = 2759,
-    .collie = 1039,
-    .banger = 5459,
-    .tripod = 42982,
+    .grazer = 817,
+    .crab = 3478,
+    .collie = 2839,
+    .banger = 6828,
+    .tripod = 85964,
 });
-const grazer_exact_states = 73962;
+const grazer_exact_states = 92227;
 const hitter_px = 30;
+
+const Scene = struct {
+    place: enum { inside, edge, out } = .inside,
+    walled: bool = false,
+    touching: bool = false,
+    stray: enum { none, far, near } = .none,
+    low: bool = false,
+};
+const Side = enum { front, back, flank };
+const walled_ground: sim.world.Solid = @splat(true);
+const edge_px = 55;
+const out_px = 68;
+const apart_px = 200;
+const touch_px = 4;
+const no_scenes = [_]Scene{.{}};
+const grazer_scenes = [_]Scene{ .{}, .{ .place = .edge }, .{ .place = .out } };
+const crab_scenes = blk: {
+    var out: [8]Scene = undefined;
+    for (&out, 0..) |*e, i| {
+        e.* = .{ .walled = i & 1 != 0, .touching = i & 2 != 0, .low = i & 4 != 0 };
+    }
+    break :blk out;
+};
+const collie_scenes = blk: {
+    var out: [6]Scene = undefined;
+    for (&out, 0..) |*e, i| {
+        e.* = .{ .stray = @fromBackingInt(@intCast(i % 3)), .low = i / 3 == 1 };
+    }
+    break :blk out;
+};
+
+fn scenes_of(k: robots.Kind) []const Scene {
+    return switch (k) {
+        .grazer => &grazer_scenes,
+        .crab => &crab_scenes,
+        .collie => &collie_scenes,
+        .banger, .tripod => &no_scenes,
+    };
+}
+
+fn start_of(k: robots.Kind) robots.Robots {
+    const partner = [2]f32{ robot_home[0] + apart_px, robot_home[1] };
+    const herded = [2]f32{ robot_home[0] + 40, robot_home[1] };
+    return switch (k) {
+        .crab => robots.Robots.init(&.{ robot_home, partner }, &.{ .crab, .grazer }),
+        .collie => robots.Robots.init(&.{ robot_home, herded }, &.{ .collie, .grazer }),
+        else => robots.Robots.init(&.{robot_home}, &.{k}),
+    };
+}
+
+var last_hit: robots.Hit = .none;
 
 const Bands = struct {
     all: [8]f32 = undefined,
@@ -300,6 +351,9 @@ const RobotKey = struct {
     pick: u8,
     count: u8,
     lost: u8,
+    legs: u8,
+    leg_running: bool,
+    spun: bool,
 };
 
 fn robot_key(r: *const robots.Robots) RobotKey {
@@ -315,10 +369,13 @@ fn robot_key(r: *const robots.Robots) RobotKey {
         .pick = if (attacking) r.pick[0] else 0,
         .count = r.tripods.of(0).count,
         .lost = r.tripods.of(0).lost,
+        .legs = r.tripods.of(0).legs,
+        .leg_running = r.tripods.of(0).leg_clock > 0,
+        .spun = r.row(0).blast != null and r.blasters.spun[r.blasters.slot[0]],
     };
 }
 
-const Blow = struct { damage: u8 = 0, poise: u8 = 0, back: bool = false };
+const Blow = struct { damage: u8 = 0, poise: u8 = 0, side: Side = .front };
 
 fn robot_target(r: *const robots.Robots, band: f32) [2]f32 {
     var n = r.*;
@@ -327,10 +384,33 @@ fn robot_target(r: *const robots.Robots, band: f32) [2]f32 {
     return .{ mid[0] + band, mid[1] };
 }
 
-fn robot_tick(r: robots.Robots, at: [2]f32) robots.Robots {
+fn robot_tick(r: robots.Robots, at: [2]f32, ex: Scene) robots.Robots {
     var n = r;
     n.pos[0] = robot_home;
-    _ = n.update(0, at, 0, &empty);
+    switch (ex.place) {
+        .inside => {},
+        .edge => n.pos[0][0] += edge_px,
+        .out => n.pos[0][0] += out_px,
+    }
+    if (ex.low and (n.state[0] == .roll or n.state[0] == .fetch)) n.hp[0] = 1;
+    if (n.n == 2) {
+        const grazer = robots.creatures.get(.grazer);
+        n.hp[1] = grazer.hp;
+        n.poise[1] = grazer.poise;
+        n.poise_rest[1] = 0;
+        n.state[1] = .blind;
+        n.timer[1] = 30;
+        n.herd.reset(1);
+        n.herd.set_stray(1, ex.stray != .none);
+        if (r.kind[0] == .collie and ex.stray == .none) n.herd.release(1);
+        const touch = (r.kind[0] == .crab and ex.touching) or
+            (r.kind[0] == .collie and ex.stray == .near);
+        n.pos[1] = if (touch)
+            .{ robot_home[0] + touch_px, robot_home[1] + touch_px }
+        else
+            .{ robot_home[0] + apart_px, robot_home[1] };
+    }
+    _ = n.update(0, at, 0, if (ex.walled) &walled_ground else &empty);
     return n;
 }
 
@@ -342,13 +422,18 @@ fn robot_sees(r: robots.Robots, at: [2]f32) bool {
 
 fn robot_event(r: robots.Robots, at: [2]f32, ev: RobotEvent, blow: Blow) robots.Robots {
     var n = r;
+    last_hit = .none;
     switch (ev) {
         .none => {},
         .hit => if (n.alive(0)) {
             const m = n.middle(0);
             const f = n.face[0];
-            const side: f32 = if (blow.back) -hitter_px else hitter_px;
-            _ = n.hit(0, .{ m[0] + f[0] * side, m[1] + f[1] * side }, blow.damage, blow.poise);
+            const way: [2]f32 = switch (blow.side) {
+                .front => .{ f[0] * hitter_px, f[1] * hitter_px },
+                .back => .{ -f[0] * hitter_px, -f[1] * hitter_px },
+                .flank => .{ -f[1] * hitter_px, f[0] * hitter_px },
+            };
+            last_hit = n.hit(0, .{ m[0] + way[0], m[1] + way[1] }, blow.damage, blow.poise);
         },
         .parried => if (n.lunging(0) and n.strike(0).parry) n.parried(0, at),
         .landed => if (n.lunging(0)) n.landed(0),
@@ -356,15 +441,24 @@ fn robot_event(r: robots.Robots, at: [2]f32, ev: RobotEvent, blow: Blow) robots.
     return n;
 }
 
-fn robot_step(r: robots.Robots, band: f32, ev: RobotEvent, blow: Blow) robots.Robots {
+fn robot_step(
+    r: robots.Robots,
+    band: f32,
+    ev: RobotEvent,
+    blow: Blow,
+    ex: Scene,
+) robots.Robots {
     const at = robot_target(&r, band);
-    return robot_event(robot_tick(r, at), at, ev, blow);
+    return robot_event(robot_tick(r, at, ex), at, ev, blow);
 }
 
 fn pinned(c: *const robots.Creature, r: robots.Robots) robots.Robots {
     var n = r;
     if (n.poise_rest[0] > 0) n.poise_rest[0] = c.rest;
     if (n.hp[0] > 0) n.hp[0] = c.hp;
+    if (c.footing) |f| if (n.tripods.of(0).leg_clock > 0) {
+        n.tripods.at(0).leg_clock = f.window;
+    };
     return n;
 }
 
@@ -386,6 +480,9 @@ fn robot_fail(
 
 fn longest(c: *const robots.Creature) u16 {
     var m: u16 = @max(robots.open_ticks, c.flip, c.death);
+    if (c.lawn) |l| m = @max(m, l.brake, l.blind);
+    if (c.freewheel) |f| m = @max(m, f.ticks, f.stun);
+    if (c.shed) |d| m = @max(m, d.ticks, d.recover);
     if (c.guard) |g| m = @max(m, g.ticks);
     if (c.blast) |b| m = @max(m, b.wait + b.jitter, b.hiss, b.active, b.vent, b.turn);
     if (c.beam) |b| m = @max(m, b.plant, b.active, b.cool);
@@ -439,7 +536,7 @@ fn check_robot_step(
         return robot_fail("a lunge not followed by an opening", a, band, ev, b);
     if (b.state == .guard and a.state != .guard and (ev != .hit or a.rest == 0))
         return robot_fail("a guard without a chain", a, band, ev, b);
-    if (a.state == .guard and b.state == .guard and ev == .hit and !blow.back and
+    if (a.state == .guard and b.state == .guard and ev == .hit and blow.side == .front and
         blow.poise < c.guard.?.holds and b.hp != a.hp)
         return robot_fail("a guard that lets a light through", a, band, ev, b);
     if (b.state == .flipped and a.state != .flipped and
@@ -452,9 +549,120 @@ fn check_robot_step(
     const off_brace = b.state == .flipped or b.state == .stagger or b.state == .down;
     if (a.state == .bang and b.state != .bang and b.state != .vent and !off_brace)
         return robot_fail("a bang not followed by its vent", a, band, ev, b);
-    if (b.state == .turn and a.state != .turn and !(a.state == .vent and a.timer <= 1))
+    const turned_by_hit = ev == .hit and blow.side == .flank and turnable(c, a, band);
+    if (b.state == .turn and a.state != .turn and !turned_by_hit and
+        !(a.state == .vent and a.timer <= 1))
         return robot_fail("a turn without its whole vent", a, band, ev, b);
     if (c.beam) |m| try check_beam_step(m, a, seen, band, ev, b);
+}
+
+fn turnable(c: *const robots.Creature, a: RobotKey, band: f32) bool {
+    const out_of_reach = band >= c.attacks[c.attacks.len - 1].reach;
+    const near = band < robots.reset_px;
+    return switch (a.state) {
+        .chase => true,
+        .patrol, .alert => near,
+        .brace => out_of_reach and near,
+        .hiss => a.timer > 1,
+        .turn => a.timer <= 1,
+        else => false,
+    };
+}
+
+const Step = struct { a: RobotKey, ex: Scene, ev: RobotEvent, blow: Blow, band: f32 };
+
+fn special_fail(comptime what: []const u8, st: Step, hit: robots.Hit, b: RobotKey) Fail {
+    const fmt = "specialty: " ++ what ++
+        "\n  from {any}\n  band {d} event {s} hit {s}\n  {any}\n  to {any}\n";
+    std.debug.print(fmt, .{ st.a, st.band, @tagName(st.ev), @tagName(hit), st.ex, b });
+    return error.Invariant;
+}
+
+fn check_special_step(c: *const robots.Creature, st: Step, hit: robots.Hit, b: RobotKey) Fail!void {
+    const a = st.a;
+    const idle = st.ev == .none;
+    const hits = st.ev == .hit;
+    const near = st.band < robots.reset_px;
+    if (c.lawn) |l| {
+        const lunging = a.state == .lunge or a.state == .again;
+        const knocked = a.state == .stagger or a.state == .open or a.state == .flipped;
+        if (idle and lunging and st.ex.place != .inside and
+            !(b.state == .open and b.timer == l.brake))
+            return special_fail("a lunge at the line that does not brake", st, hit, b);
+        if (b.state == .blind and a.state != .blind and
+            !((knocked and st.ex.place == .out and b.timer == l.blind) or !near))
+            return special_fail("blind away from the line or its time wrong", st, hit, b);
+        if (idle and near and knocked and st.ex.place == .out and b.state != .blind)
+            return special_fail("knocked over the line but not blind", st, hit, b);
+        if (a.state == .blind and near and !hits) {
+            const done = a.timer <= 1;
+            if (done and b.state != .patrol)
+                return special_fail("blind past its time", st, hit, b);
+            if (!done and !(b.state == .blind and b.timer == a.timer - 1))
+                return special_fail("blind cut short", st, hit, b);
+        }
+    }
+    if (c.freewheel) |f| {
+        if (hit == .rolled and !(a.state == .guard and st.blow.side == .flank and
+            b.state == .roll and b.timer == f.ticks))
+            return special_fail("a roll not from a side hit on the tuck", st, hit, b);
+        if (b.state == .roll and a.state != .roll and hit != .rolled)
+            return special_fail("a roll without a side hit", st, hit, b);
+        if (a.state == .roll and idle and near) {
+            if (st.ex.walled or st.ex.touching) {
+                const ends: robots.State = if (st.ex.low) .down else .open;
+                if (b.state != ends or (ends == .open and b.timer != f.stun))
+                    return special_fail("a roll that ignores a body or a wall", st, hit, b);
+            } else if (a.timer > 1 and !(b.state == .roll and b.timer == a.timer - 1)) {
+                return special_fail("a free roll that stops early", st, hit, b);
+            } else if (a.timer <= 1 and b.state != .recover) {
+                return special_fail("a roll that never runs out", st, hit, b);
+            }
+        }
+    }
+    if (c.shed) |d| {
+        const loose = a.state == .patrol or a.state == .alert or a.state == .chase;
+        if (b.state == .fetch and a.state != .fetch and !(loose and st.ex.stray != .none))
+            return special_fail("a fetch without a stray", st, hit, b);
+        if (loose and near and idle and st.ex.stray != .none and
+            !(b.state == .fetch and b.timer == d.ticks))
+            return special_fail("a stray the collie does not fetch", st, hit, b);
+        if (a.state == .fetch and near and idle) {
+            const ok = switch (st.ex.stray) {
+                .none => b.state == .chase,
+                .far => if (a.timer <= 1)
+                    b.state == .chase
+                else
+                    b.state == .fetch and b.timer == a.timer - 1,
+                .near => if (st.ex.low) b.state == .down else b.state == .recover and
+                    b.timer == d.recover,
+            };
+            if (!ok) return special_fail("a fetch that ends wrong", st, hit, b);
+        }
+    }
+    if (c.turnabout != null) {
+        const braced = turnable(c, a, st.band);
+        if (hit == .turned and !(braced and st.blow.side == .flank and b.state == .turn and
+            b.spun and b.timer == c.blast.?.turn))
+            return special_fail("a turn not from a side hit while braced", st, hit, b);
+        if (braced and hits and st.blow.side == .flank and
+            !(b.state == .turn or b.state == .flipped or b.state == .down))
+            return special_fail("a side hit on a braced banger that does not turn it", st, hit, b);
+        if (b.spun and (b.state == .hiss or b.state == .bang or b.state == .vent))
+            return special_fail("a turn left over into the next blast", st, hit, b);
+    }
+    if (c.footing) |f| {
+        if (b.legs >= f.legs or (b.legs > 0) != b.leg_running)
+            return special_fail("legs out of their window", st, hit, b);
+        if (hit == .slipped and !((b.legs == a.legs + 1 or b.legs == 1) and b.leg_running))
+            return special_fail("a slip that does not count a leg", st, hit, b);
+        if (hit == .toppled and !(a.legs + 1 == f.legs and b.state == .flipped and b.legs == 0))
+            return special_fail("a topple without its legs", st, hit, b);
+        if (b.legs > a.legs and hit != .slipped)
+            return special_fail("a leg counted without a slip", st, hit, b);
+        if (b.legs < a.legs and hit != .toppled and !a.leg_running)
+            return special_fail("a leg forgiven before its window ran out", st, hit, b);
+    }
 }
 
 fn check_beam_step(
@@ -497,7 +705,7 @@ fn check_robot_calms(c: *const robots.Creature, r: robots.Robots) Fail!void {
     for (0..robot_busy_max) |_| {
         const calm = n.state[0] == rest or n.state[0] == .down;
         if (calm and n.poise[0] == c.poise) return;
-        n = robot_step(n, away, .none, .{});
+        n = robot_step(n, away, .none, .{}, .{});
     }
     const what = "never calms with the player away";
     return robot_fail(what, robot_key(&r), away, .none, robot_key(&n));
@@ -509,14 +717,15 @@ fn check_twin(
     band: f32,
     ev: RobotEvent,
     blow: Blow,
+    ex: Scene,
     n: robots.Robots,
 ) Fail!void {
     var from = pinned(c, r);
     if (r.poise_rest[0] == 1) from.poise_rest[0] = 1;
     const at = robot_target(&r, band);
     var b = blow;
-    b.damage = damage_class(c, robot_tick(r, at).hp[0], blow.damage);
-    const twin = pinned(c, robot_step(from, band, ev, b));
+    b.damage = damage_class(c, robot_tick(r, at, ex).hp[0], blow.damage);
+    const twin = pinned(c, robot_step(from, band, ev, b, ex));
     const end = pinned(c, n);
     if (!std.meta.eql(robot_key(&twin), robot_key(&end)))
         return robot_fail("a step the main walk misses", robot_key(&r), band, ev, robot_key(&n));
@@ -533,6 +742,9 @@ fn reachable(c: *const robots.Creature) std.EnumSet(robots.State) {
     }
     if (c.guard == null) s.remove(.guard);
     if (c.flip == 0) s.remove(.flipped);
+    if (c.lawn == null) s.remove(.blind);
+    if (c.freewheel == null) s.remove(.roll);
+    if (c.shed == null) s.remove(.fetch);
     if (c.blast == null) {
         for ([_]robots.State{ .brace, .hiss, .bang, .vent, .turn }) |b| s.remove(b);
     } else s.remove(.alert);
@@ -549,11 +761,12 @@ fn explore_robot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !u
     defer seen.deinit(gpa);
     var queue: std.ArrayList(robots.Robots) = .empty;
     defer queue.deinit(gpa);
-    const start = robots.Robots.init(&.{robot_home}, &.{k});
+    const start = start_of(k);
     try seen.put(gpa, robot_key(&start), {});
     try queue.append(gpa, start);
     const bnd = bands(c);
-    const sides: usize = if (c.back > 1 or c.guard != null) 2 else 1;
+    const flanks = c.freewheel != null or c.turnabout != null;
+    const sides: usize = if (flanks) 3 else if (c.back > 1 or c.guard != null) 2 else 1;
     const bar = @as(usize, c.poise) + 1;
     const damages: usize = if (walk == .main) 3 else @as(usize, c.hp) + 1;
     const blows = damages * bar * sides;
@@ -562,37 +775,77 @@ fn explore_robot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !u
     while (head < queue.items.len) : (head += 1) {
         const r = queue.items[head];
         if (walk == .main) try check_robot_calms(c, r);
-        const refills: usize = if (walk == .main and r.poise_rest[0] > 0) 2 else 1;
-        for (bnd.all[0..bnd.n]) |band| for (0..refills) |refill| for (0..nights) |night| {
-            var from = r;
-            if (refill == 1) from.poise_rest[0] = 1;
-            from.quiet = night == 1;
-            const at = robot_target(&r, band);
-            const sighted = robot_sees(from, at);
-            const ticked = robot_tick(from, at);
-            for (std.enums.values(RobotEvent)) |ev| for (0..if (ev == .hit) blows else 1) |x| {
-                const d: u8 = @intCast(x / sides / bar);
-                const blow: Blow = .{
-                    .damage = if (walk == .main) ([3]u8{ 0, 1, c.hp })[d] else d,
-                    .poise = @intCast(x / sides % bar),
-                    .back = x % sides == 1,
+        var refills: [3]Refill = .{ .none, .none, .none };
+        var n_refills: usize = 1;
+        if (walk == .main and r.poise_rest[0] > 0) {
+            refills[n_refills] = .rest;
+            n_refills += 1;
+        }
+        if (walk == .main and r.tripods.of(0).leg_clock > 0) {
+            refills[n_refills] = .legs;
+            n_refills += 1;
+        }
+        const variants = refills[0..n_refills];
+        for (bnd.all[0..bnd.n]) |band| for (variants) |refill| for (0..nights) |night| {
+            for (scenes_of(k)) |ex| {
+                var from = r;
+                switch (refill) {
+                    .none => {},
+                    .rest => from.poise_rest[0] = 1,
+                    .legs => from.tripods.at(0).leg_clock = 1,
+                }
+                from.quiet = night == 1;
+                const at = robot_target(&r, band);
+                const sighted = robot_sees(from, at);
+                const ticked = robot_tick(from, at, ex);
+                for (std.enums.values(RobotEvent)) |ev| for (0..if (ev == .hit) blows else 1) |x| {
+                    const d: u8 = @intCast(x / sides / bar);
+                    const blow: Blow = .{
+                        .damage = if (walk == .main) ([3]u8{ 0, 1, c.hp })[d] else d,
+                        .poise = @intCast(x / sides % bar),
+                        .side = @fromBackingInt(@intCast(x % sides)),
+                    };
+                    const n = robot_event(ticked, at, ev, blow);
+                    const hit = last_hit;
+                    if (walk == .exact) try check_twin(c, r, band, ev, blow, ex, n);
+                    const a = robot_key(&r);
+                    try check_robot_step(c, a, sighted, band, ev, blow, robot_key(&n));
+                    const stepped: Step = .{
+                        .a = a,
+                        .ex = ex,
+                        .ev = ev,
+                        .blow = blow,
+                        .band = band,
+                    };
+                    try check_special_step(c, stepped, hit, robot_key(&n));
+                    var kept = if (walk == .main) pinned(c, n) else n;
+                    kept.quiet = false;
+                    const gop = try seen.getOrPut(gpa, robot_key(&kept));
+                    if (!gop.found_existing) try queue.append(gpa, kept);
                 };
-                const n = robot_event(ticked, at, ev, blow);
-                if (walk == .exact) try check_twin(c, r, band, ev, blow, n);
-                try check_robot_step(c, robot_key(&r), sighted, band, ev, blow, robot_key(&n));
-                var kept = if (walk == .main) pinned(c, n) else n;
-                kept.quiet = false;
-                const gop = try seen.getOrPut(gpa, robot_key(&kept));
-                if (!gop.found_existing) try queue.append(gpa, kept);
-            };
+            }
         };
     }
     var states: std.EnumSet(robots.State) = .empty;
     var it = seen.keyIterator();
     while (it.next()) |s| states.insert(s.state);
-    try std.testing.expect(states.eql(reachable(c)));
+    const want = reachable(c);
+    if (!states.eql(want)) {
+        var missing = want;
+        missing.setIntersection(states.complement());
+        var extra = states;
+        extra.setIntersection(want.complement());
+        std.debug.print("{t}: states never reached {any}, reached but unexpected {any}\n", .{
+            k,
+            missing.bits.mask,
+            extra.bits.mask,
+        });
+        return error.Invariant;
+    }
     return seen.count();
 }
+
+const Refill = enum { none, rest, legs };
 
 fn bar_rule(c: *const robots.Creature, poise: u8, rest: u8, q: u8) [2]u8 {
     const p = if (rest == 1) c.poise else poise;
@@ -609,7 +862,7 @@ fn bar_fail(comptime what: []const u8, from: [2]u8, q: usize, to: [2]u8) Fail {
 fn explore_bar(gpa: std.mem.Allocator, k: robots.Kind) !usize {
     const c = robots.creatures.getPtrConst(k);
     const b = bands(c);
-    const start = robots.Robots.init(&.{robot_home}, &.{k});
+    const start = start_of(k);
     var seen: std.AutoHashMapUnmanaged([2]u8, void) = .empty;
     defer seen.deinit(gpa);
     var queue: std.ArrayList([2]u8) = .empty;
@@ -625,9 +878,9 @@ fn explore_bar(gpa: std.mem.Allocator, k: robots.Kind) !usize {
         for (0..@as(usize, c.poise) + 2) |q| {
             const reset = q > c.poise;
             const n = if (reset)
-                robot_step(r, b.far, .none, .{})
+                robot_step(r, b.far, .none, .{}, .{})
             else
-                robot_step(r, b.away, .hit, .{ .poise = @intCast(q) });
+                robot_step(r, b.away, .hit, .{ .poise = @intCast(q) }, .{});
             const to = [2]u8{ n.poise[0], n.poise_rest[0] };
             const want: [2]u8 =
                 if (reset) .{ c.poise, 0 } else bar_rule(c, from[0], from[1], @intCast(q));
@@ -643,10 +896,14 @@ fn explore_bar(gpa: std.mem.Allocator, k: robots.Kind) !usize {
 }
 
 test "robot logic: every reachable state keeps the telegraph, the opening, and calms down" {
+    var wrong = false;
     for (std.enums.values(robots.Kind)) |k| {
         const reached = try explore_robot(std.testing.allocator, k, .main);
-        try std.testing.expectEqual(robot_states.get(k), reached);
+        if (reached == robot_states.get(k)) continue;
+        std.debug.print("{t}: {d} states\n", .{ k, reached });
+        wrong = true;
     }
+    try std.testing.expect(!wrong);
 }
 
 test "robot bar: every pair reached keeps the rules, and every pinned class is reached" {
@@ -660,6 +917,56 @@ test "robot bar: every pair reached keeps the rules, and every pinned class is r
 test "robot abstraction: every concrete step of the grazer has its twin in the main walk" {
     const reached = try explore_robot(std.testing.allocator, .grazer, .exact);
     try std.testing.expectEqual(grazer_exact_states, reached);
+}
+
+const LegPair = [2]u8;
+
+fn legs_rule(f: robots.Footing, p: LegPair, hit: bool) LegPair {
+    if (hit) {
+        if (p[0] + 1 >= f.legs) return .{ 0, 0 };
+        return .{ p[0] + 1, f.window };
+    }
+    if (p[1] == 0) return p;
+    if (p[1] == 1) return .{ 0, 0 };
+    return .{ p[0], p[1] - 1 };
+}
+
+fn explore_legs(gpa: std.mem.Allocator) !usize {
+    const f = robots.creatures.get(.tripod).footing.?;
+    var seen: std.AutoHashMapUnmanaged(LegPair, void) = .empty;
+    defer seen.deinit(gpa);
+    var queue: std.ArrayList(LegPair) = .empty;
+    defer queue.deinit(gpa);
+    try seen.put(gpa, .{ 0, 0 }, {});
+    try queue.append(gpa, .{ 0, 0 });
+    var head: usize = 0;
+    while (head < queue.items.len) : (head += 1) {
+        const from = queue.items[head];
+        for ([_]bool{ false, true }) |hit| {
+            var r = robots.Robots.init(&.{robot_home}, &.{.tripod});
+            r.tripods.at(0).legs = from[0];
+            r.tripods.at(0).leg_clock = from[1];
+            if (hit) {
+                r.walked[0] = true;
+                _ = r.hit(0, .{ robot_home[0] + hitter_px, robot_home[1] }, 0, 0);
+            } else robots.Moves.tick_legs(&r, 0);
+            const to = LegPair{ r.tripods.of(0).legs, r.tripods.of(0).leg_clock };
+            if (!std.meta.eql(to, legs_rule(f, from, hit))) {
+                std.debug.print("legs: {any} hit {} gave {any}\n", .{ from, hit, to });
+                return error.Invariant;
+            }
+            if ((to[0] > 0) != (to[1] > 0) or to[0] >= f.legs or to[1] > f.window)
+                return error.Invariant;
+            if ((try seen.getOrPut(gpa, to)).found_existing) continue;
+            try queue.append(gpa, to);
+        }
+    }
+    return queue.items.len;
+}
+
+test "tripod legs: every pair reached keeps the window, the topple and the forgiving" {
+    const f = robots.creatures.get(.tripod).footing.?;
+    try std.testing.expectEqual(@as(usize, 1 + f.window), try explore_legs(std.testing.allocator));
 }
 
 test {

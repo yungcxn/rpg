@@ -1,0 +1,9 @@
+# crab Freewheel (src/game/robots/Moves.zig): a crab standing on its rim rolls 2 px a tick; the
+# one at (56,13) rolls north into the player 3 tiles up and hurts for 3 half hearts
+pause
+clock 12
+weather clear
+tp 56 10
+robot 5 roll 120
+step 40
+expect hp=3

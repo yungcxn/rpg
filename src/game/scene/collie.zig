@@ -53,6 +53,7 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
             .nip => .{ collie_art.nip.get(dir), @backingInt(collie_art.Nip.dart) },
             .drive => .{ collie_art.drive.get(dir), @backingInt(collie_art.Drive.gallop) + gallop },
         },
+        .fetch => .{ collie_art.drive.get(dir), @backingInt(collie_art.Drive.gallop) + gallop },
         .recover => .{ collie_art.nip.get(dir), @backingInt(collie_art.Nip.recover) },
         .stagger => .{ collie_art.hurt.get(dir), @backingInt(collie_art.Hurt.hit) },
         .open => .{ collie_art.hurt.get(dir), @backingInt(collie_art.Hurt.dazed) },
@@ -61,7 +62,7 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
             common.death_frame(robots.row(i).death, robots.timer[i], collie_art.death.frames),
         },
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
-        .plant, .count, .burst, .cool, .fold => unreachable,
+        .plant, .count, .burst, .cool, .fold, .blind, .roll => unreachable,
     };
 
     const x = robots.pos[i][0] + robots.row(i).size / 2 - collie_art.w * tile_px / 2;

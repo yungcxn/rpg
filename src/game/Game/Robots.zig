@@ -22,6 +22,12 @@ pub const banger_front_rays = 5;
 pub const banger_blast = robots_mod.creatures.get(.banger).blast.?;
 pub const tripod_dust_px = 16;
 pub const tripod_chest = 12;
+pub const roll_dust_ticks = 3;
+pub const roll_glint_ticks = 6;
+pub const blind_spark_ticks = 12;
+pub const lamp_z: f32 = 10;
+pub const stray_dots = 12;
+pub const crab_roll = robots_mod.creatures.get(.crab).freewheel.?;
 
 pub fn step(self: *Game) void {
     const me = self.player.feet_middle();
@@ -44,7 +50,16 @@ pub fn step(self: *Game) void {
             if (e) |ev| if (ev == .bang or ev == .ring) blast(self, i, ev == .ring);
         }
         steam(self, i);
+        special_effects(self, i, e);
         if (self.robots.kind[i] == .tripod) tripod_tick(self, i, e);
+        if (self.robots.state[i] == .roll) {
+            if (!overlap(self.robots.body_of(i), self.player.feet())) continue;
+            if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
+            self.hurt(crab_roll.hit_harm, self.robots.middle(i));
+            const recover = self.robots.row(i).guard.?.then.recover;
+            robots_mod.Moves.rolled_into(&self.robots, i, recover);
+            continue;
+        }
         if (self.robots.state[i] == .bang and self.robots.in_blast(i, me)) {
             if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
             self.hurt(self.robots.row(i).blast.?.harm, self.robots.middle(i));
@@ -67,6 +82,56 @@ pub fn step(self: *Game) void {
         if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
         self.hurt(self.robots.strike(i).harm, self.robots.middle(i));
         self.robots.landed(i);
+    }
+}
+
+pub fn special_effects(self: *Game, i: usize, e: ?robots_mod.Event) void {
+    const r = &self.robots;
+    const m = r.middle(i);
+    const foot = m[1] + Game.feet_dy(r.kind[i]);
+    const p = &self.parts;
+    if (e) |ev| switch (ev) {
+        .brake => p.burst(.dust, .{ m[0], foot + 1 }, 1, 8, 1.2, 0.2),
+        .blind => p.burst(.zap, .{ m[0], foot }, lamp_z, 5, 1.2, 1.4),
+        .slam, .bump => bumped(self, i, ev == .bump),
+        else => {},
+    };
+    if (r.state[i] == .blind and r.timer[i] % blind_spark_ticks == 0) {
+        p.burst(.spark, .{ m[0], foot }, lamp_z, 2, 0.8, 0.6);
+    }
+    if (r.state[i] == .roll) {
+        const back = [2]f32{ -r.aim[i][0] * 0.2, -r.aim[i][1] * 0.15 };
+        const trail = [3]f32{ back[0], back[1], 0.1 };
+        if (self.tick % roll_dust_ticks == 0) p.emit(.dust, .{ m[0], foot }, 1, trail);
+        if (self.tick % roll_glint_ticks == 0) p.emit(.glint, .{ m[0], foot }, 8, .{ 0, 0, 0 });
+    }
+    if (r.kind[i] == .collie and self.tick % robots_mod.Moves.stray_dot_ticks == 0) {
+        if (r.herd.nearest_stray(r, i) == null) return;
+        const ring = robots_mod.creatures.get(.grazer).lawn.?.herd_px;
+        const home = robots_mod.Moves.home_middle(r, i);
+        const dot: f32 = @floatFromInt(self.tick / robots_mod.Moves.stray_dot_ticks % stray_dots);
+        const angle = dot * std.math.tau / stray_dots;
+        const at = [2]f32{ home[0] + @cos(angle) * ring, home[1] + @sin(angle) * ring };
+        p.emit(.speck, at, 1, .{ 0, 0, 0 });
+    }
+}
+
+pub fn bumped(self: *Game, i: usize, partner: bool) void {
+    const r = &self.robots;
+    const m = r.middle(i);
+    const foot = m[1] + Game.feet_dy(r.kind[i]);
+    Effects.spark_off(self, m, foot, m, 6);
+    self.parts.burst(.dust, .{ m[0], foot + 1 }, 1, 6, 1.0, 0.3);
+    self.shake = shake_ticks;
+    if (r.state[i] == .down) Effects.burst_off(self, .scrap, m, foot, 8, 1.4);
+    if (!partner or r.bump[i] == robots_mod.no_bump) return;
+    const j = r.bump[i];
+    const at = r.middle(j);
+    const at_foot = at[1] + Game.feet_dy(r.kind[j]);
+    Effects.spark_off(self, at, at_foot, m, 6);
+    if (r.state[j] == .down) {
+        Effects.burst_off(self, .scrap, at, at_foot, 8, 1.4);
+        self.play_at(.robot_down, at[0]);
     }
 }
 

@@ -1,0 +1,21 @@
+lane specialties: the picked mob specialties in code (open item 7), crew specialties-1.
+patch 1: robots/Moves.zig and Knock.zig (the rules, the roll's integer step), states blind roll
+  fetch, events brake blind slam bump fetch, Hit turned rolled slipped toppled, creature rows 
+(lawn,
+  freewheel, shed, footing, turnabout, comptime checked), 7 sounds in sounds/specials.zig,
+  effects in Game/Robots.zig, sounds in Hits.zig; scene frames mapped to existing frames (grazer
+  alert, crab spin, collie gallop); robots/special_tests.zig. Gate green at the end.
+patch 2: tests/explore.zig walks the new states (a scene per kind: grazer place, crab ground x 
+body
+  x low hp, collie stray x low hp; flank hits; the leg clock pinned with a refill variant),
+  explore_legs exact walk, proofs/Proofs/Roll.lean plus roll vectors (tests/vectors/roll.txt),
+  Game/test_specials.zig, four scenarios registered in tests/root.zig with goldens.
+  The explorer found two bugs, fixed: the fetch gave up on its last tick while touching the
+  stray; a banger's turn flag left over after a broken turn (cleared in brace()). Counts now:
+  grazer 817 crab 3478 collie 2839 banger 6828 tripod 85964, exact grazer 92227.
+  Planted once each, all bite: brake, blind, roll into a body, fetch timing, turn left over, leg
+  window, leg forgiving, a roll from any hit, Knock.step tampered (vectors), Roll.lean tampered.
+  sound summary; the tripod and the collie have no scenario that asserts their rule (Game tests
+  and the explorer do).
+merged by hand (Proofs.lean, Vectors.lean, vectors.zig: both sides kept); captures rewritten;
+gate --gpu green. Collie back is now 2 (its poise math in fights changes).

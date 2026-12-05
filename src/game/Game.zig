@@ -658,6 +658,7 @@ test {
     _ = @import("Game/test_world.zig");
     _ = @import("Game/test_fight.zig");
     _ = @import("Game/test_robots.zig");
+    _ = @import("Game/test_specials.zig");
     _ = @import("Game/test_wolf.zig");
     _ = @import("Game/test_particles.zig");
 }

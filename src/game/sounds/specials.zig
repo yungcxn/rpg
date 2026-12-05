@@ -1,0 +1,97 @@
+const recipe = @import("recipe.zig");
+
+const gust = recipe.gust;
+const ting = recipe.ting;
+const rest = recipe.rest;
+const relay = recipe.relay;
+const Seg = recipe.Seg;
+
+pub const grazer_skid: []const Seg = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.2,
+        .freq = 6500,
+        .freq_end = 1800,
+        .vol = 0.3,
+        .vol_end = 0.05,
+        .soft = 0.45,
+    },
+    .{ .wave = .triangle, .dur = 0.12, .freq = 190, .freq_end = 120, .vol = 0.22, .vol_end = 0.02 },
+};
+
+pub const grazer_lost: []const Seg = &.{
+    .{ .wave = .pulse, .dur = 0.07, .freq = 1500, .freq_end = 1480, .vol = 0.22, .duty = 0.25 },
+    rest(0.03),
+    .{ .wave = .pulse, .dur = 0.07, .freq = 1100, .freq_end = 1080, .vol = 0.2, .duty = 0.25 },
+    rest(0.03),
+    .{
+        .wave = .pulse,
+        .dur = 0.16,
+        .freq = 720,
+        .freq_end = 380,
+        .vol = 0.2,
+        .vol_end = 0.01,
+        .duty = 0.25,
+    },
+};
+
+pub const wheel_roll: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.05, .freq = 3800, .vol = 0.3, .vol_end = 0.1, .soft = 0.5 },
+    ting(2300, 0.28),
+    .{
+        .wave = .triangle,
+        .dur = 0.22,
+        .freq = 140,
+        .freq_end = 210,
+        .vol = 0.1,
+        .vol_end = 0.3,
+        .soft = 0.5,
+    },
+};
+
+pub const slam: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.006, .freq = 9000, .vol = 0.45, .attack = 0.0008 },
+    .{
+        .wave = .noise,
+        .dur = 0.06,
+        .freq = 2600,
+        .freq_end = 900,
+        .vol = 0.4,
+        .vol_end = 0.08,
+        .soft = 0.5,
+    },
+    .{ .wave = .triangle, .dur = 0.12, .freq = 150, .freq_end = 70, .vol = 0.45, .vol_end = 0.02 },
+};
+
+pub const banger_turn: []const Seg = &.{
+    gust(900, 0.26, 0.1, 0.34),
+    .{
+        .wave = .triangle,
+        .dur = 0.14,
+        .freq = 95,
+        .freq_end = 60,
+        .vol = 0.3,
+        .vol_end = 0.03,
+        .attack = 0.01,
+    },
+};
+
+pub const tripod_slip: []const Seg = &(relay(1500, 0.3) ++ [_]Seg{rest(0.03)} ++
+    relay(1150, 0.34) ++
+    [_]Seg{rest(0.02)} ++ [_]Seg{
+    .{
+        .wave = .noise,
+        .dur = 0.14,
+        .freq = 5200,
+        .freq_end = 1400,
+        .vol = 0.2,
+        .vol_end = 0.02,
+        .soft = 0.5,
+    },
+});
+
+pub const collie_bump: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.004, .freq = 8000, .vol = 0.4, .attack = 0.0008 },
+    .{ .wave = .triangle, .dur = 0.08, .freq = 420, .freq_end = 260, .vol = 0.4, .vol_end = 0.02 },
+    gust(1800, 0.06, 0.12, 0),
+};

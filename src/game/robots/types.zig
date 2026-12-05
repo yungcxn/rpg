@@ -24,6 +24,9 @@ pub const State = enum(u8) {
     burst,
     cool,
     fold,
+    blind,
+    roll,
+    fetch,
 };
 pub const Kind = enum { grazer, crab, collie, banger, tripod };
 pub const Event = enum {
@@ -40,7 +43,12 @@ pub const Event = enum {
     cool,
     fold,
     wake,
+    brake,
+    blind,
+    slam,
+    bump,
+    fetch,
 };
-pub const Hit = enum { none, clink, chip, broke, down };
+pub const Hit = enum { none, clink, chip, broke, down, turned, rolled, slipped, toppled };
 
 pub const Role = enum { none, member, leader };

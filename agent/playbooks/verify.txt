@@ -56,6 +56,17 @@ tier 1, finite logic: tests/explore.zig (own test artifact, ReleaseSafe).
   from the chase, the second snap 5 ticks early, a guard on the first hit, a parry
   flipping it, 2026-12-03), then restore.
 
+- the specialties (lane specialties, 2026-12-05): every rule that needs a place or a body is an
+  input class of the walk (a scene per kind: the grazer at home, at the line, over it; the crab
+  on open or walled ground, a machine under it or not, low hp so a slam kills; the collie with no
+  stray, a far one, a touching one), hits as front, back or flank. Counters read only as 0, 1 or
+  more and written to constants or one less (the tripod's leg clock) are pinned to their slowest
+  value like the poise rest, with a refill variant for the tick they run out; tied to the code by
+  an exact walk over the counter's own machine (explore_legs: legs x clock, 91 pairs). The
+  roll's integer step is lean (proofs/Proofs/Roll.lean, vectors tests/vectors/roll.txt).
+  Found by the walks: a fetch that gave up on its last tick while touching the stray, a banger turn
+  flag left over after a broken turn.
+
 tier 2, unbounded integer logic: lean 4.36 core in proofs/ (lake, warnings are errors, so
 no sorry and no deprecated names pass). Facts and gotchas: kb/lean.txt.
 - an executable lean model of the zig function in proofs/Proofs/<Name>.lean (imported by
