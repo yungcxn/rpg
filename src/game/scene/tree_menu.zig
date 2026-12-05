@@ -16,7 +16,6 @@ const Node = Tree.Node;
 pub const atlas_w = 960;
 pub const atlas_h = 720;
 const view_up = 70;
-const board_dx = 12;
 const board_gap = 2;
 const cursor_half = [2]f32{ 10, 11 };
 const bud_dy = 2;
@@ -83,10 +82,6 @@ fn lead_at(lead: []const [2]u16, along: f32) [2]f32 {
     return .{ @floatFromInt(last[0]), @floatFromInt(last[1]) };
 }
 
-fn eased(t: f32) f32 {
-    return t * t * (3 - 2 * t);
-}
-
 pub fn draw(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     const menu = &game.tree_menu;
     const tree = &game.tree;
@@ -97,9 +92,12 @@ pub fn draw(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     n += nodes(out[n..], game, cam, view);
     if (menu.anim) |a| n += bloom(out[n..], a, cam);
     n += hold_ring(out[n..], game, cam);
-    n += cursor(out[n..], game, cam);
-    n += tag(out[n..], tree, menu.node);
-    n += board(out[n..], game, view);
+    if (!menu.rising()) n += cursor(out[n..], game, cam);
+    const slide = menu.slide_of();
+    if (slide > 0) {
+        n += tag(out[n..], tree, menu.node, @round((slide - 1) * (parts.tag_size[1] + tag_at[1])));
+        n += board(out[n..], game, view, @round((1 - slide) * (parts.board_size[1] + board_gap)));
+    }
     return n;
 }
 
@@ -138,7 +136,7 @@ fn bloom(out: []art.Sprite, a: Menu.Anim, cam: [2]f32) usize {
     const cy = at[1] + bud_dy - cam[1] - bloom_dy;
     if (Menu.light_of(a)) |t| {
         const lead = Tree.spots.get(a.node).twig;
-        const head = eased(t) * lead_len(lead);
+        const head = Menu.eased(t) * lead_len(lead);
         for (trail) |k| {
             const along = head - @as(f32, @floatFromInt(k)) * twig_step;
             if (along < 0) break;
@@ -218,9 +216,33 @@ fn cursor(out: []art.Sprite, game: *const Game, cam: [2]f32) usize {
     return 4;
 }
 
-fn tag(out: []art.Sprite, tree: *const Tree, node: Node) usize {
+const tag_middles = blk: {
+    @setEvalBranchQuota(200_000);
+    var widest: u32 = 0;
+    for (std.enums.values(Tree.Branch)) |branch| {
+        const all = owned_in(&.{}, branch)[1];
+        const name = branch_names[@backingInt(branch)];
+        widest = @max(widest, text.bold_px(std.fmt.comptimePrint("{s} {d} of {d}", .{
+            name, all, all,
+        })));
+    }
+    const room = parts.tag_size[0] - 2 * parts.tag_text_inset;
+    break :blk parts.tag_middles + (widest -| room + 15) / 16;
+};
+const tag_w = 16 + tag_middles * 16 + parts.tag_end_w;
+
+fn tag(out: []art.Sprite, tree: *const Tree, node: Node, dy: f32) usize {
     const branch = Tree.info(node).branch;
-    out[0] = parts.tag(tag_at[0], tag_at[1]);
+    const y = tag_at[1] + dy;
+    out[0] = parts.tag_piece(tag_at[0], y, 0, 1);
+    for (0..tag_middles) |k| {
+        const mx = tag_at[0] + 16 + @as(f32, @floatFromInt(k * 16));
+        out[1 + k] = parts.tag_piece(mx, y, 1 + @as(u8, @intCast(k % 2)), 1);
+    }
+    const end_x = tag_at[0] + 16 + tag_middles * 16;
+    out[1 + tag_middles] = parts.tag_piece(end_x, y, 1 + parts.tag_middles, 3);
+    var n: usize = 2 + tag_middles;
+
     const count = owned_in(tree, branch);
     var buf: [40]u8 = undefined;
     const line = std.fmt.bufPrint(&buf, "{s} {d} of {d}", .{
@@ -228,26 +250,27 @@ fn tag(out: []art.Sprite, tree: *const Tree, node: Node) usize {
         count[0],
         count[1],
     }) catch unreachable;
-    const w: f32 = @floatFromInt(text.line_px(line));
-    const x = tag_at[0] + @floor((parts.tag_size[0] - w) / 2);
-    return 1 + ink.text_at(out[1..], line, x, tag_at[1] + 2, .{ .plain = .gild });
+    const w: f32 = @floatFromInt(text.bold_px(line));
+    const x = tag_at[0] + @floor((tag_w - w) / 2);
+    n += ink.text_at(out[n..], line, x, y + parts.tag_text_y, .{ .plain = .gild });
+    return n;
 }
 
-fn board(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+fn board(out: []art.Sprite, game: *const Game, view: [2]f32, dy: f32) usize {
     const menu = &game.tree_menu;
     const tree = &game.tree;
     const bx = @floor((view[0] - parts.board_size[0]) / 2);
-    const by = view[1] - parts.board_size[1] - board_gap;
+    const by = view[1] - parts.board_size[1] - board_gap + dy;
     out[0] = parts.board(bx, by);
     var n: usize = 1;
     const node = menu.node;
     const w = words.table.get(node);
     const state = Menu.status(tree, node);
-    const x0 = bx + board_dx;
-    const y1 = by + parts.board_top + 3;
-    const y2 = by + parts.board_top + 18;
+    const x0 = bx + parts.board_text_x[0];
+    const y1 = by + parts.board_name_y;
+    const y2 = by + parts.board_about_y;
     n += ink.text_at(out[n..], w.name, x0, y1, .{ .plain = .gild });
-    const xr = bx + parts.board_size[0] - board_dx;
+    const xr = bx + parts.board_text_x[1];
     var have_buf: [16]u8 = undefined;
     const have = std.fmt.bufPrint(&have_buf, "have {d}", .{tree.enhancers}) catch unreachable;
     const have_w: f32 = @floatFromInt(text.line_px(have));
@@ -319,5 +342,28 @@ test "every refusal names what is missing and fits the board" {
         const line = refusal(&buf, &tree, node, why);
         try std.testing.expect(line.len > 0);
         try std.testing.expect(text.line_px(line) <= words.max_about_px);
+    }
+}
+
+test "the tag's line fits between its nails at every branch's full count" {
+    var buf: [40]u8 = undefined;
+    for (std.enums.values(Tree.Branch)) |branch| {
+        const all = owned_in(&.{}, branch)[1];
+        const line = try std.fmt.bufPrint(&buf, "{s} {d} of {d}", .{
+            branch_names[@backingInt(branch)], all, all,
+        });
+        try std.testing.expect(text.bold_px(line) <= tag_w - 2 * parts.tag_text_inset);
+    }
+}
+
+test "the board's lines stay on the planks: about inside, the name clear of the cost" {
+    try std.testing.expect(words.max_about_px <= parts.board_text_x[1] - parts.board_text_x[0]);
+    var have_buf: [16]u8 = undefined;
+    const have = try std.fmt.bufPrint(&have_buf, "have {d}", .{999});
+    for (std.enums.values(Node)) |node| {
+        const cost: u32 = Tree.info(node).cost;
+        const right = parts.board_text_x[1] - text.line_px(have) - 8 - cost * capsule_pitch;
+        const name_end = parts.board_text_x[0] + text.bold_px(words.table.get(node).name);
+        try std.testing.expect(name_end + 4 <= right);
     }
 }

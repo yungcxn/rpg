@@ -8,7 +8,7 @@ const Node = nodes.Node;
 
 pub const Words = struct { name: []const u8, about: []const u8 };
 
-pub const max_about_px = 216;
+pub const max_about_px = 210;
 pub const max_name_px = 110;
 
 pub const table = blk: {
@@ -52,7 +52,7 @@ pub const table = blk: {
         .{ .cannon_2, "Cannon 2 of 5", "A bright core and a wider shot." },
         .{ .cannon_3, "Cannon 3 of 5", "Sparks along the arm, pierces one machine." },
         .{ .cannon_4, "Cannon 4 of 5", "A halo, a recoil step and a split shot." },
-        .{ .cannon_5, "Cannon 5 of 5", "The whole sprite flares, a beam crosses the view." },
+        .{ .cannon_5, "Cannon 5 of 5", "The sprite flares, a beam crosses the view." },
         .{ .punch_2, "Punch 2 of 5", "A fist glow and a stronger shove." },
         .{ .punch_3, "Punch 3 of 5", "Lightning, a short dash, breaks tier 2 rock." },
         .{ .punch_4, "Punch 4 of 5", "A shock ring staggers all within 40 px." },

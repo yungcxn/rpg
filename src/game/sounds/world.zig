@@ -170,3 +170,30 @@ pub const tree_knock: []const Seg = &.{
     .{ .wave = .triangle, .dur = 0.05, .freq = 170, .freq_end = 110, .vol = 0.45 },
     .{ .wave = .noise, .dur = 0.03, .freq = 1400, .vol = 0.3, .soft = 0.5 },
 };
+
+pub const tree_rise: []const Seg = &.{
+    .{
+        .wave = .triangle,
+        .dur = 0.4,
+        .freq = 130,
+        .freq_end = 260,
+        .vol = 0.3,
+        .vol_end = 0.36,
+        .detune = 8,
+    },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.1, .freq = 523, .vol = 0.11 },
+};
+
+pub const tree_breath: []const Seg = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.2,
+        .freq = 600,
+        .freq_end = 1100,
+        .vol = 0.03,
+        .vol_end = 0.2,
+        .soft = 0.25,
+        .attack = 0.02,
+    },
+    .{ .wave = .noise, .dur = 0.2, .freq = 1100, .freq_end = 700, .vol = 0.2, .soft = 0.25 },
+};

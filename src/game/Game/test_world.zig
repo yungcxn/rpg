@@ -1,4 +1,3 @@
-// the world: talk, bag, things, objects, ground and water.
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");
@@ -415,9 +414,12 @@ test "the tree opens from the controls menu, walks, refuses, buys by holding and
     tap(&g, .menu);
     try t.expect(g.menu_open and !g.tree_open);
     const tick = g.tick;
-    tap(&g, .tree);
-    try t.expect(g.tree_open and g.menu_open);
+    g.step(.initOne(.tree));
+    try t.expect(g.tree_open and g.menu_open and g.tree_menu.rising());
+    try t.expect(g.sounds.contains(.tree_rise) and g.sounds.contains(.tree_breath));
+    g.step(.empty);
     tap(&g, .right);
+    try t.expect(!g.tree_menu.rising());
     try t.expect(g.tree_menu.node != .blade_root);
     g.tree_menu.node = .hedgecutter_rule;
     g.step(.initOne(.interact));

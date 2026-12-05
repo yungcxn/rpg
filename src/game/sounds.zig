@@ -159,6 +159,8 @@ pub const Sfx = enum {
     banger_ring,
     level_up,
     tree_knock,
+    tree_rise,
+    tree_breath,
 };
 
 const families = .{

@@ -134,3 +134,7 @@ why it fits our constraints:
   S 5 collide in 4 rows.
 - 16 colors, no alpha: transitions are geometry (unroll, slide, glide), palette swaps
   (glint, flash) and checker dither (shadow, crumble), never fades.
+- text on a plate (tree tag and board fix, 2026-12-05): measure in the face it draws in
+  (plain gild draws bold widths: text.bold_px); place it from the art's measured inner edges
+  and nails (tree_parts board_text_x, board_name_y), never a guessed inset; a test pins the
+  widest possible line inside; every plate screen has a golden image (golden.txt).

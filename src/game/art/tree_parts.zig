@@ -33,8 +33,14 @@ pub const arc_frames = 20;
 pub const Small = enum(u8) { glint, light_big, light_mid, light_dot, capsule_pink, capsule_red };
 
 pub const board_size = [2]u8{ 243, 38 };
-pub const board_top = 5;
+pub const board_name_y = 10;
+pub const board_about_y = 26;
+pub const board_text_x = [2]u8{ 22, 232 };
 pub const tag_size = [2]u8{ 82, 16 };
+pub const tag_text_y = 5;
+pub const tag_text_inset = 8;
+pub const tag_middles = 2;
+pub const tag_end_w = tag_size[0] - 16 - tag_middles * 16;
 
 pub fn part(x: f32, y: f32, tx: u8, ty: u8, w: u8, h: u8) Sprite {
     const size: Size = .{ .w = w, .h = h, .screen = true, .menu = true };
@@ -70,8 +76,8 @@ pub fn board(x: f32, y: f32) Sprite {
     return part(x, y, 0, base_ty + 9, 16, 3);
 }
 
-pub fn tag(x: f32, y: f32) Sprite {
-    return part(x, y, 16, base_ty + 9, 6, 1);
+pub fn tag_piece(x: f32, y: f32, tile: u8, tiles: u8) Sprite {
+    return part(x, y, 16 + tile, base_ty + 9, tiles, 1);
 }
 
 fn tile_empty(tx: usize, ty: usize) bool {
