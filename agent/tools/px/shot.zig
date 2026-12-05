@@ -109,13 +109,19 @@ test "turned anchor: the chin under a head turned a quarter sits at its left edg
     try std.testing.expectEqual(@as(u64, 0b1010), try frame_set("1,3"));
 }
 
-fn raster_shot(ctx: *Ctx, text: []const u8, name: []const u8, words: []const []const u8) !struct {
+fn raster_shot(
+    ctx: *Ctx,
+    text: []const u8,
+    name: []const u8,
+    words: []const []const u8,
+    check: raster.Check,
+) !struct {
     shot: raster.Shot,
     grid: Grid,
     relief: ?[]raster.Relief = null,
 } {
     const shot = try raster.parse(ctx.arena, text, name);
-    var options: raster.Options = .{};
+    var options: raster.Options = .{ .check = check };
     var pastes: [max_pastes]Paste = undefined;
     var n_pastes: usize = 0;
     var crop: ?[2]usize = null;
@@ -310,7 +316,8 @@ pub fn raster_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8)
     const cwd = std.Io.Dir.cwd();
     if (words.len < 2) return error.Usage;
     const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
-    const result = try raster_shot(ctx, text, words[1], words[2..]);
+    var problems: std.ArrayList(raster.Problem) = .empty;
+    const result = try raster_shot(ctx, text, words[1], words[2..], .{ .into = &problems });
     for (result.shot.marks, 0..) |frame_marks, frame| for (frame_marks) |mark| {
         try out.print("# mark {s} {d} {d:.1} {d:.1} {d:.0}\n", .{
             mark.key, frame, mark.x + overlay_x, mark.y + overlay_y, mark.ang,
@@ -318,6 +325,10 @@ pub fn raster_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8)
     };
     try print_legend(out);
     try Grid.print(out, result.grid);
+    if (problems.items.len == 0) return;
+    try out.flush();
+    raster.print_problems(problems.items, result.shot.parts);
+    return error.Structure;
 }
 
 pub fn rasterize_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
@@ -344,7 +355,7 @@ pub fn rasterize_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const 
             shift = .{ try cli.number(usize, opts[1]), try cli.number(usize, opts[2]) };
             opts = opts[3..];
         }
-        const result = try raster_shot(ctx, text, fields[0], opts);
+        const result = try raster_shot(ctx, text, fields[0], opts, .fail);
         const x = try cli.number(usize, fields[1]) * tile_px + shift[0];
         const y = try cli.number(usize, fields[2]) * tile_px + shift[1];
         try write(try ctx.sheet(), x, y, result.grid);

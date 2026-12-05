@@ -17,10 +17,15 @@ pub const parse = shot.parse;
 pub const Texture = render_lib.Texture;
 pub const Options = render_lib.Options;
 pub const Relief = render_lib.Relief;
+pub const Problem = render_lib.Problem;
+pub const Check = render_lib.Check;
+pub const Part = shot.Part;
+pub const print_problems = @import("raster/structure.zig").print;
 pub const render = render_lib.render;
 
 test {
     _ = material_lib;
     _ = shot;
     _ = render_lib;
+    _ = @import("raster/structure.zig");
 }

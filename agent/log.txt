@@ -209,3 +209,4 @@
 2026-12-05-20 lane text-fit merged
 2026-12-05-21 lane tree-bud merged
 2026-12-05-22 lane verify merged: tree.buy, pieces, health in lean, cards walked
+2026-12-05-23 tree weld, heavy slots, lane tool merged

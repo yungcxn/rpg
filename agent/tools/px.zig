@@ -13,6 +13,7 @@ const shadows = @import("px/shadows.zig");
 const elevate = @import("px/elevate.zig");
 const beam = @import("px/beam.zig");
 const view = @import("px/view.zig");
+const structure = @import("px/structure.zig");
 const film = @import("px/film.zig");
 const grade = @import("px/grade.zig");
 const pair = @import("px/pair.zig");
@@ -64,6 +65,12 @@ const commands = [_]Command{
         .args = "<area> <out.png> [scale] [repeat]",
         .help = "preview: scaled (4), repeated n x n (1)",
         .run = view.command,
+    },
+    .{
+        .name = "structure",
+        .args = "<png> <x y w h> <background colors>",
+        .help = "islands in a region of a final image (colors: index or glyph, clear is too)",
+        .run = structure.command,
     },
     .{
         .name = "lint",
@@ -392,6 +399,7 @@ test {
     _ = elevate;
     _ = beam;
     _ = view;
+    _ = structure;
     _ = @import("px/page/saber.zig");
     _ = @import("px/page/slash.zig");
     _ = @import("px/page/top_shot.zig");

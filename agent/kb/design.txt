@@ -701,3 +701,10 @@ the human (the user 2026-12-04, crew human-kit concept):
   b at cap 7, x-height 5, T V Y narrowed 5 to 3, word space 2, line 10. The talk window 316
   wide, 2 px from the left, right and bottom edges, ink and tin plates (round 1's b) for
   every window. The constant cards' edge navy (navy, wine, ink); the minis' rim follows.
+- ui and cards answers (the user 2026-12-05, chat): the card name plate 2 px wider (the
+  margin waivers go); the pause menu draws over the hud corner (no problem); the gold name
+  plate 1 px taller (2 px between two name rows); taking a card off: the reverse tug (pulls
+  out, a beat, flies back to its pocket in a small arc with one flip, about 14 ticks, crinkle
+  then card_snap); the gold card whole bright gold with sparkle pixels (cards round 2), its
+  effect still in the art; stamina vessels make the bar longer (100 to 200), and the hud
+  follows max health and max stamina from the tree.

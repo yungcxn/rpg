@@ -1,7 +1,7 @@
 // crew judge: the art judge (playbooks/art.txt) over cases, from a template. A case is two
 // sides as the user sees them on a review page (agent/crew/calibrate/cases.txt has the format);
 // every case is judged twice, as written (ab) and with left and right swapped (ba), its
-// pictures made by px pair under the machine lock. A case's verdict is the side both orders
+// pictures made by px pair in a cpu slot (heavy.zig). A case's verdict is the side both orders
 // pick, a tie when they differ. Cases with the user's answer are scored: agreement, each order
 // alone, how often the left side won (position bias), and the spend.
 // usage: zig run agent/tools/crew.zig -- judge <cases.txt> <template> <run dir> [--set s]
@@ -16,6 +16,7 @@
 const std = @import("std");
 const Io = std.Io;
 const crew = @import("crew.zig");
+const heavy = @import("heavy.zig");
 
 pub const Side = enum { left, right, tie };
 pub const Base = enum { none, left, right };
@@ -425,11 +426,15 @@ fn run_order(
     if (jobs.items.len == 0) return;
     const list_path = try std.fmt.allocPrint(gpa, "{s}/{s}.pairs", .{ run_dir, order });
     try cwd.writeFile(io, .{ .sub_path = list_path, .data = list.items });
-    const px = try std.process.run(gpa, io, .{ .argv = &.{
-        "flock", "/tmp/rpg-heavy.lock", "zig", "build", "px", "--", "pair", list_path,
+    const held = heavy.held_from(env);
+    var slot = try heavy.acquire(io, heavy.lock_dir(env), .{ .cpu = !held.cpu });
+    const px = std.process.run(gpa, io, .{ .argv = &.{
+        "zig", "build", "px", "--", "pair", list_path,
     } });
-    if (px.term != .exited or px.term.exited != 0) {
-        std.debug.print("px pair failed:\n{s}{s}\n", .{ px.stdout, px.stderr });
+    slot.release(io);
+    const made = try px;
+    if (made.term != .exited or made.term.exited != 0) {
+        std.debug.print("px pair failed:\n{s}{s}\n", .{ made.stdout, made.stderr });
         return error.Pictures;
     }
     var k: usize = 0;

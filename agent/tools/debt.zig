@@ -5,11 +5,11 @@
 const std = @import("std");
 const Io = std.Io;
 const log = @import("log.zig");
+const heavy = @import("heavy.zig");
 
 pub const debt_path = "agent/debt.txt";
 pub const budgets_path = "agent/budgets.txt";
 const default_budget = 30.0;
-const lock_path = "/tmp/rpg-heavy.lock";
 
 pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
@@ -71,7 +71,8 @@ pub fn budget_for_compound(budgets: []const u8, cmd: []const u8) Budget {
 /// A shell loop runs its body many times on purpose, flock waits on the lanes' shared lock
 /// (playbooks/lanes.txt): either total is no single runtime.
 fn looped(cmd: []const u8) bool {
-    if (std.mem.indexOf(u8, cmd, lock_path) != null) return true;
+    for (heavy.lock_names ++ .{heavy.tool_path}) |slot|
+        if (std.mem.indexOf(u8, cmd, slot) != null) return true;
     var lines = std.mem.splitScalar(u8, cmd, '\n');
     while (lines.next()) |line| {
         var parts = std.mem.tokenizeAny(u8, line, "&;|");
@@ -218,6 +219,9 @@ test "an unnamed compound command is no debt, a named part still is" {
 test "a call under the shared lock is never timed" {
     try std.testing.expect(looped("nice -n5 sh -c 'flock -w 9 /tmp/rpg-heavy.lock zig build'"));
     try std.testing.expect(looped("cd /x && L=/tmp/rpg-heavy.lock; exec 9>$L"));
+    try std.testing.expect(looped("L=/tmp/rpg-heavy-3.lock; exec 9>$L"));
+    try std.testing.expect(looped("zig run agent/tools/heavy.zig -- --gpu zig build"));
+    try std.testing.expect(looped("exec 9>/tmp/rpg-gpu.lock"));
 }
 
 test "loops are not judged as one command" {

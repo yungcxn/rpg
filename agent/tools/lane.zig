@@ -4,7 +4,9 @@ const png = @import("png");
 const image_file = @import("image_file.zig");
 
 const tile = 16;
-const base_tmp = ".zig-cache/lane-base";
+const scratch_dir = ".zig-cache/lane-merge";
+const marker_main = "<<<<<<<" ++ " main";
+const marker_lane = ">>>>>>>" ++ " lane";
 const recapture_cmd = "zig run agent/tools/ctl.zig -- --launch --headless --arg --capture " ++
     "@tests/live/golden.txt";
 const skipped_dirs = [_][]const u8{ "zig-out/", ".zig-cache/", "__pycache__/" };
@@ -153,9 +155,22 @@ fn one(c: *Ctx, path: []const u8) !void {
             "deleted on one side"
         else
             "binary, main kept"),
-        .text => if (try merge_text(c, path, base.?)) |n| {
-            try conflict(c, path, try std.fmt.allocPrint(c.arena, "hunks {d}, markers left", .{n}));
-            action = .conflict;
+        .text => switch (try text_step(c.arena, c.io, scratch_dir, base.?, ours.?, lane.?)) {
+            .refused => {
+                try conflict(c, path, "markers of a prior merge remain, resolve them and rerun");
+                action = .conflict;
+            },
+            .unchanged => action = .same,
+            .merged => |m| {
+                if (!c.dry) try Io.Dir.cwd().writeFile(c.io, .{ .sub_path = path, .data = m.text });
+                if (m.hunks > 0) {
+                    const why = try std.fmt.allocPrint(c.arena, "hunks {d}, markers left", .{
+                        m.hunks,
+                    });
+                    try conflict(c, path, why);
+                    action = .conflict;
+                }
+            },
         },
         .tiles => if (!try merge_png(c, path, base.?, ours.?, lane.?)) {
             action = .conflict;
@@ -168,18 +183,50 @@ fn conflict(c: *Ctx, path: []const u8, why: []const u8) !void {
     try c.conflicts.append(c.arena, try std.fmt.allocPrint(c.arena, "{s}: {s}", .{ path, why }));
 }
 
-fn merge_text(c: *Ctx, path: []const u8, base: []const u8) !?u32 {
-    try Io.Dir.cwd().createDirPath(c.io, ".zig-cache");
-    try Io.Dir.cwd().writeFile(c.io, .{ .sub_path = base_tmp, .data = base });
-    const lane = try std.fs.path.join(c.arena, &.{ c.wt, path });
-    const r = try std.process.run(c.arena, c.io, .{ .argv = &.{
-        "git",  "merge-file", if (c.dry) "-p" else "-q", "-L", "main", "-L", "base", "-L",
-        "lane", path,         base_tmp,                  lane,
+pub const TextStep = union(enum) {
+    refused,
+    unchanged,
+    merged: struct { text: []const u8, hunks: u32 },
+};
+
+fn has_markers(text: []const u8) bool {
+    var open = false;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |line| {
+        if (std.mem.startsWith(u8, line, marker_main)) open = true;
+        if (open and std.mem.startsWith(u8, line, marker_lane)) return true;
+    }
+    return false;
+}
+
+pub fn text_step(
+    arena: std.mem.Allocator,
+    io: Io,
+    scratch: []const u8,
+    base: []const u8,
+    ours: []const u8,
+    lane: []const u8,
+) !TextStep {
+    if (has_markers(ours) and !has_markers(base)) return .refused;
+
+    const cwd = Io.Dir.cwd();
+    try cwd.createDirPath(io, scratch);
+    const names = [_][]const u8{ "ours", "base", "lane" };
+    const texts = [_][]const u8{ ours, base, lane };
+    var paths: [3][]const u8 = undefined;
+    for (names, texts, &paths) |name, text, *path| {
+        path.* = try std.fs.path.join(arena, &.{ scratch, name });
+        try cwd.writeFile(io, .{ .sub_path = path.*, .data = text });
+    }
+
+    const r = try std.process.run(arena, io, .{ .argv = &.{
+        "git",    "merge-file", "-p",     "-L", "main", "-L", "base", "-L", "lane",
+        paths[0], paths[1],     paths[2],
     } });
     const code = if (r.term == .exited) r.term.exited else 255;
-    if (code == 0) return null;
     if (code > 127) return error.MergeFileFailed;
-    return code;
+    if (code == 0 and std.mem.eql(u8, r.stdout, ours)) return .unchanged;
+    return .{ .merged = .{ .text = r.stdout, .hunks = code } };
 }
 
 fn merge_png(
@@ -315,6 +362,212 @@ test "merge_tiles: a lane that grew the sheet brings its new rows" {
     try testing.expectEqual([4]u8{ 4, 4, 4, 255 }, out.at(0, 0).*);
     try testing.expectEqual([4]u8{ 8, 8, 8, 255 }, out.at(5, 35).*);
     try testing.expectEqual(@as(usize, 0), conflicts.items.len);
+}
+
+const Edit = enum { none, replace, insert };
+
+const Slot = struct { main: Edit = .none, lane: Edit = .none };
+
+const slot_gap = 4;
+const slot_count_max = 6;
+const case_count = 200;
+
+fn render_side(
+    out: *Io.Writer,
+    slots: []const Slot,
+    side: enum { base, main, lane },
+) !void {
+    for (slots, 0..) |slot, index| {
+        const edit = switch (side) {
+            .base => Edit.none,
+            .main => slot.main,
+            .lane => slot.lane,
+        };
+        const tag: u8 = if (side == .main) 'M' else 'L';
+        for (0..slot_gap) |step| {
+            if (step != 1) {
+                try out.print("keep {d} {d}\n", .{ index, step });
+                continue;
+            }
+            if (edit == .replace) try out.print("{c}{d}_r\n", .{ tag, index }) else {
+                try out.print("pivot {d}\n", .{index});
+            }
+            if (edit == .insert) for (0..2) |extra| {
+                try out.print("{c}{d}_i{d}\n", .{ tag, index, extra });
+            };
+        }
+    }
+}
+
+fn render_text(arena: std.mem.Allocator, slots: []const Slot, side: anytype) ![]const u8 {
+    var out: Io.Writer.Allocating = .init(arena);
+    try render_side(&out.writer, slots, side);
+    return out.written();
+}
+
+fn render_expected(arena: std.mem.Allocator, slots: []const Slot) ![]const u8 {
+    var out: Io.Writer.Allocating = .init(arena);
+    for (slots, 0..) |slot, index| {
+        for (0..slot_gap) |step| {
+            if (step != 1) {
+                try out.writer.print("keep {d} {d}\n", .{ index, step });
+                continue;
+            }
+            const edits = [_]Edit{ slot.main, slot.lane };
+            const tags = [_]u8{ 'M', 'L' };
+            var replaced = false;
+            for (edits, tags) |edit, tag| if (edit == .replace) {
+                try out.writer.print("{c}{d}_r\n", .{ tag, index });
+                replaced = true;
+            };
+            if (!replaced) try out.writer.print("pivot {d}\n", .{index});
+            for (edits, tags) |edit, tag| if (edit == .insert) {
+                for (0..2) |extra| try out.writer.print("{c}{d}_i{d}\n", .{ tag, index, extra });
+            };
+        }
+    }
+    return out.written();
+}
+
+fn count_lines_with(text: []const u8, needle: []const u8) usize {
+    var count: usize = 0;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |line| {
+        if (std.mem.startsWith(u8, line, needle)) count += 1;
+    }
+    return count;
+}
+
+fn expect_markers_flat(text: []const u8, hunks: usize) !void {
+    var depth: usize = 0;
+    var opened: usize = 0;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |line| {
+        if (std.mem.startsWith(u8, line, marker_main)) {
+            try testing.expectEqual(@as(usize, 0), depth);
+            depth = 1;
+            opened += 1;
+        } else if (std.mem.startsWith(u8, line, marker_lane)) {
+            try testing.expectEqual(@as(usize, 1), depth);
+            depth = 0;
+        }
+    }
+    try testing.expectEqual(@as(usize, 0), depth);
+    try testing.expectEqual(hunks, opened);
+}
+
+fn tmp_scratch(tmp: *testing.TmpDir, arena: std.mem.Allocator) ![]const u8 {
+    return std.fs.path.join(arena, &.{ ".zig-cache", "tmp", &tmp.sub_path });
+}
+
+test "text_step: a rerun after a conflict is refused, after a clean merge unchanged" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var tmp = testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const scratch = try tmp_scratch(&tmp, a);
+    const slots = [_]Slot{
+        .{ .main = .insert, .lane = .insert },
+        .{ .lane = .insert },
+        .{ .main = .replace },
+    };
+    const base = try render_text(a, &slots, .base);
+    const ours = try render_text(a, &slots, .main);
+    const lane = try render_text(a, &slots, .lane);
+
+    const first = try text_step(a, testing.io, scratch, base, ours, lane);
+    try testing.expectEqual(@as(u32, 1), first.merged.hunks);
+    try expect_markers_flat(first.merged.text, 1);
+    try testing.expectEqual(@as(usize, 1), count_lines_with(first.merged.text, "L1_i0"));
+
+    const second = try text_step(a, testing.io, scratch, base, first.merged.text, lane);
+    try testing.expect(second == .refused);
+
+    const clean_slots = [_]Slot{
+        .{ .main = .insert },
+        .{ .lane = .insert },
+        .{ .lane = .replace },
+    };
+    const clean_base = try render_text(a, &clean_slots, .base);
+    const clean_ours = try render_text(a, &clean_slots, .main);
+    const clean_lane = try render_text(a, &clean_slots, .lane);
+    const clean = try text_step(a, testing.io, scratch, clean_base, clean_ours, clean_lane);
+    try testing.expectEqual(@as(u32, 0), clean.merged.hunks);
+    const again = try text_step(a, testing.io, scratch, clean_base, clean.merged.text, clean_lane);
+    try testing.expect(again == .unchanged);
+}
+
+test "text_step: seeded three way cases, hunks once, markers flat, disjoint equals textbook" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var tmp = testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const scratch = try tmp_scratch(&tmp, a);
+    var prng: std.Random.DefaultPrng = .init(0x1a4e);
+    const random = prng.random();
+
+    for (0..case_count) |_| {
+        var slots: [slot_count_max]Slot = undefined;
+        const count = random.intRangeAtMost(usize, 1, slot_count_max);
+        var overlaps: u32 = 0;
+        for (slots[0..count]) |*slot| {
+            slot.* = .{};
+            switch (random.uintLessThan(u8, 5)) {
+                0 => slot.main = random.enumValue(Edit),
+                1 => slot.lane = random.enumValue(Edit),
+                2 => {
+                    slot.main = .insert;
+                    slot.lane = .insert;
+                },
+                3 => {
+                    slot.main = .replace;
+                    slot.lane = .replace;
+                },
+                else => {},
+            }
+            if (slot.main != .none and slot.lane != .none) overlaps += 1;
+        }
+        const live = slots[0..count];
+        const base = try render_text(a, live, .base);
+        const ours = try render_text(a, live, .main);
+        const lane = try render_text(a, live, .lane);
+
+        const first = try text_step(a, testing.io, scratch, base, ours, lane);
+        if (eql(ours, lane)) {
+            try testing.expect(first == .unchanged);
+            continue;
+        }
+        const text = switch (first) {
+            .merged => |m| m.text,
+            .unchanged => ours,
+            .refused => return error.TestUnexpectedResult,
+        };
+        const hunks: u32 = switch (first) {
+            .merged => |m| m.hunks,
+            else => 0,
+        };
+        try expect_markers_flat(text, hunks);
+        try testing.expectEqual(hunks, count_lines_with(text, marker_main));
+
+        for (live, 0..) |slot, index| {
+            if (slot.lane == .none) continue;
+            const needle = try std.fmt.allocPrint(a, "L{d}_", .{index});
+            const expected: usize = if (slot.lane == .insert) 2 else 1;
+            try testing.expectEqual(expected, count_lines_with(text, needle));
+        }
+
+        if (overlaps == 0) {
+            try testing.expectEqual(@as(u32, 0), hunks);
+            try testing.expectEqualStrings(try render_expected(a, live), text);
+        }
+
+        const rerun = try text_step(a, testing.io, scratch, base, text, lane);
+        if (hunks > 0) try testing.expect(rerun == .refused) else {
+            try testing.expect(rerun == .unchanged);
+        }
+    }
 }
 
 test {

@@ -28,7 +28,6 @@ def M(sx, sy, d=0.0):
     return (sx - GROUND[0], d, GROUND[1] - sy)
 
 
-# ---- small math
 def add(a, b):
     return tuple(x + y for x, y in zip(a, b))
 
@@ -83,7 +82,6 @@ def smooth(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-# ---- paths: control points (model) -> dense points by catmull-rom, by arc length
 def spline(ctrl, step=2.0):
     pts = [ctrl[0]] + list(ctrl) + [ctrl[-1]]
     dense = []
@@ -124,9 +122,58 @@ def at_s(pts, s):
     return pts[-1], norm(sub(pts[-1], pts[-2]))
 
 
-# ---- tubes: rings along the path, bark ridges by displacement (grooves shade dark)
+WOOD = []  # (name, pts, radius at s) of the bark tubes, the hosts later tubes grow out of
+BARK = ("bark", "bark_h", "bark_root", "bark_dark", "bark_fur")
+
+
+def host_radius(r0, r1, power, flare, total):
+    def at(s):
+        t = s / total if total else 0
+        return (r0 + (r1 - r0) * (t ** power)) * (1 + flare * math.exp(-s / max(4.0, r0 * 0.8)))
+    return at
+
+
+def inside(p, host):
+    _, pts, radius = host
+    best, best_s, acc = None, 0.0, 0.0
+    for a, b in zip(pts, pts[1:]):
+        ab = sub(b, a)
+        ll = dot(ab, ab) or 1e-9
+        t = max(0.0, min(1.0, dot(sub(p, a), ab) / ll))
+        d = math.dist(p, add(a, mul(ab, t)))
+        if best is None or d < best:
+            best, best_s = d, acc + t * math.sqrt(ll)
+        acc += math.sqrt(ll)
+    return best is not None and best < radius(best_s) * 0.92
+
+
+def surface_depth(host, p):
+    _, pts, radius = host
+    acc, best = 0.0, None
+    for a, b in zip(pts, pts[1:]):
+        d = math.hypot(b[0] - p[0], b[2] - p[2])
+        if best is None or d < best[0]:
+            best = (d, b, radius(acc))
+        acc += math.dist(a, b)
+    d, centre, r = best
+    return centre[1] - math.sqrt(max(0.0, r * r - d * d))
+
+
+def exit_s(pts):
+    hosts = [h for h in WOOD if inside(pts[0], h)]
+    if not hosts:
+        return None
+    acc = 0.0
+    for a, b in zip(pts, pts[1:]):
+        acc += math.dist(a, b)
+        if not any(inside(b, h) for h in hosts):
+            return acc
+    return acc
+
+
 def tube(name, ctrl, r0, r1, mat, bark=1.0, seed=1, flare=0.0, power=1.0, bumps=(),
-         flat=1.0, cap=True, step=2.0, segs=None, front_only=None, gnarl=0.0):
+         flat=1.0, cap=True, step=2.0, segs=None, front_only=None, gnarl=0.0, collar=0.18,
+         sink=None):
     if gnarl > 0 and len(ctrl) > 2:
         kinked = [ctrl[0]]
         for i in range(1, len(ctrl) - 1):
@@ -135,15 +182,22 @@ def tube(name, ctrl, r0, r1, mat, bark=1.0, seed=1, flare=0.0, power=1.0, bumps=
                                         (hash1(i, seed + 91) - 0.5) * seg * gnarl)))
         kinked.append(ctrl[-1])
         ctrl = kinked
-    pts = spline(ctrl, step)
+    at = spline(ctrl, step)
+    if sink is not None:
+        ctrl = [(ctrl[0][0], sink, ctrl[0][2])] + list(ctrl[1:])
+    pts = spline(ctrl, step) if sink is not None else at
     total = length(pts)
     if mat == "bark":
-        # the user's bark texture runs along screen y: steep tubes take it as it is, flat ones
-        # take it turned (bark_h)
         d = sub(pts[-1], pts[0])
         if abs(d[2]) < abs(d[0]):
             mat = "bark_h"
-    rmax = max(r0, r1) * (1 + flare)
+    grown = mat.startswith("bark") and WOOD
+    s_exit = exit_s(pts) if grown else None
+    if grown and s_exit is None:
+        print("tree_menu: " + name + " starts in the air", file=sys.stderr)
+    widen = collar if s_exit is not None else 0.0
+    reach = max(3.0, r0 * 0.6)
+    rmax = max(r0, r1) * (1 + flare) * (1 + widen)
     n = segs or max(8, min(420, int(2 * math.pi * rmax / 1.6)))
     ridges = max(3, round(2 * math.pi * rmax / 9.0))
 
@@ -151,6 +205,8 @@ def tube(name, ctrl, r0, r1, mat, bark=1.0, seed=1, flare=0.0, power=1.0, bumps=
         t = s / total if total else 0
         r = r0 + (r1 - r0) * (t ** power)
         r *= 1 + flare * math.exp(-s / max(4.0, r0 * 0.8))
+        if widen:
+            r *= 1 + widen * (1.0 if s < s_exit else math.exp(-((s - s_exit) / reach) ** 2))
         for bs, br, bw in bumps:
             r += br * math.exp(-((s - bs) / bw) ** 2) * max(0.0, math.cos(th - 4.2)) ** 0.5
         if bark > 0 and r > 2.2:
@@ -204,7 +260,9 @@ def tube(name, ctrl, r0, r1, mat, bark=1.0, seed=1, flare=0.0, power=1.0, bumps=
         bm.normal_update()
 
     PARTS.append((name, "root", build, (1, 1, 1), (0, 0, 0), (0, 0, 0), mat, None))
-    return pts
+    if mat.startswith("bark") and front_only is None:
+        WOOD.append((name, pts, host_radius(r0, r1, power, flare, total)))
+    return at
 
 
 def blob(name, c, r, mat, shade=None, squash=(1.0, 0.75, 1.0), rot=(0, 0, 0)):
@@ -213,7 +271,6 @@ def blob(name, c, r, mat, shade=None, squash=(1.0, 0.75, 1.0), rot=(0, 0, 0)):
 
 
 def euler_to(w):
-    # rotation (deg, export.py's Rz Ry Rx) turning +z onto w
     w = norm(w)
     u = norm(cross((0, 0, 1) if abs(w[2]) < 0.9 else (0, 1, 0), w))
     n = cross(w, u)
@@ -258,26 +315,43 @@ def node(nid, branch, pts, s, prev=None):
     lead.append((round(sx), round(sy)))
     if prev is not None:
         px_, py_ = next((x, y) for n, _, x, y in NODES if n == prev)
-        # from the parent along the bough: keep the part of this tube past the parent's spot
         best = min(range(len(lead)), key=lambda i: (lead[i][0] - px_) ** 2 + (lead[i][1] - py_) ** 2)
         lead = [(px_, py_)] + lead[best:]
     LEADS[nid] = lead
     return p
 
 
-# ---- foliage: masses of lobes like the user's crown. A mass shades as one shape (proxy
-# normals at its center: lit lobes upper left, navy lower right), each lobe its own part so
-# the lobe edges get their lines.
 FOLIAGE = []  # (name, model center, r, mat, shade)
 
 
-def mass(name, sx, sy, R, depth, mat, seed, lobe=None, flat=0.55):
+def hold(name, c, R, seed, start=None):
+    c = add(c, (0, -R * 0.45, 0))
+    if start is not None:
+        tube(f"{name}_stem", [start, lerp(start, c, 0.5), c], 2.4, 1.8, "bark", seed=seed)
+        return
+    best = None
+    for host, pts, radius in WOOD:
+        acc = 0.0
+        for a, b in zip(pts, pts[1:]):
+            d = math.hypot(b[0] - c[0], b[2] - c[2]) + 0.25 * abs(b[1] - c[1])
+            if radius(acc) >= 5.0 and b[2] < c[2] - R * 0.3 and (best is None or d < best[0]):
+                best = (d, b, radius(acc))
+            acc += math.dist(a, b)
+    d, start, r_host = best
+    back = (start[0], c[1] + R * 0.45, start[2])
+    bend = add(lerp(back, c, 0.5), (0, 0, 0.12 * d))
+    tube(f"{name}_stem", [start, back, bend, c], min(7.0, r_host * 0.5), 2.2, "bark", seed=seed,
+         gnarl=0.12, power=0.7)
+
+
+def mass(name, sx, sy, R, depth, mat, seed, lobe=None, flat=0.55, held=True, start=None):
     lobe = lobe or min(15.0, max(9.0, R * 0.24))
     c = M(sx, sy, depth)
+    if held:
+        hold(name, c, R, seed, start)
     n = max(4, int((R / lobe) ** 2 * 2.4))
     golden = math.pi * (3 - math.sqrt(5))
     for i in range(n):
-        # points on the front half of an ellipsoid, by a sunflower spiral
         t = (i + 0.5) / n
         rad = math.sqrt(t) * R * 0.92
         a = i * golden + hash1(seed, 3) * 6.28
@@ -286,8 +360,6 @@ def mass(name, sx, sy, R, depth, mat, seed, lobe=None, flat=0.55):
         bulge = math.sqrt(max(0.0, 1 - (rad / R) ** 2)) * R * flat
         r = lobe * (0.8 + 0.45 * hash1(i, seed + 2)) * (1.15 - 0.3 * t)
         at = add(c, (x, -bulge, z))
-        # the proxy point half way between the lobe and the mass: each lobe gets its own
-        # crescent, the mass still darkens to the lower right
         FOLIAGE.append((f"{name}_{i}", at, r, mat, lerp(at, add(c, (0, R * 0.5, 0)), 0.5)))
 
 
@@ -297,26 +369,38 @@ def emit_foliage():
 
 
 def crown():
-    # the big canopy, masses behind the upper boughs (depth > 0), gaps of sky between
     masses = [
         (150, 210, 70, 90), (95, 300, 46, 80), (250, 150, 86, 110), (390, 95, 84, 120),
         (330, 230, 60, 70), (560, 80, 92, 125), (520, 200, 66, 100), (690, 110, 80, 110),
         (800, 190, 76, 95), (870, 280, 50, 80), (700, 240, 58, 60), (410, 300, 44, 52),
         (60, 190, 40, 100), (900, 170, 44, 110), (630, 320, 40, 50),
     ]
+    group = list(range(len(masses)))
+
+    def top(i):
+        while group[i] != i:
+            i = group[i]
+        return i
+    for i, (ax, ay, ar, ad) in enumerate(masses):
+        for j, (bx, by, br, bd) in enumerate(masses[:i]):
+            if math.dist((ax, ay, ad), (bx, by, bd)) < (ar + br) * 0.7:
+                group[top(i)] = top(j)
+    lowest = {}
     for i, (sx, sy, R, d) in enumerate(masses):
-        mass(f"crown{i}", sx, sy, R, d, "leaf_deep" if R < 50 else "leaf", 500 + i * 7)
+        if top(i) not in lowest or sy + R > masses[lowest[top(i)]][1] + masses[lowest[top(i)]][2]:
+            lowest[top(i)] = i
+    for i, (sx, sy, R, d) in enumerate(masses):
+        mass(f"crown{i}", sx, sy, R, d, "leaf_deep" if R < 50 else "leaf", 500 + i * 7,
+             held=lowest[top(i)] == i)
 
 
-# ---- the tree
 def trunk_and_roots():
-    # the trunk rises into the signal leader; the other boughs leave it lower down
     pts = tube("trunk", [M(486, 744), M(474, 650), M(462, 560), M(470, 470), M(486, 380),
                          M(494, 300)], 84, 26, "bark", seed=2, flare=0.45,
                power=0.9, step=2.0, bumps=((120, 14, 22), (250, 9, 16), (330, 8, 12)))
-    # a hollow in the trunk's face: a dark cavity with a rim of bark round it
-    blob("hollow_rim", M(504, 520, -66), 15, "bark", squash=(0.8, 0.5, 1.1))
-    blob("hollow", M(505, 521, -74), 10, "vampire_ink", squash=(0.62, 0.3, 0.95))
+    face = surface_depth(WOOD[0], M(504, 520))
+    blob("hollow_rim", M(504, 520, face + 4), 15, "bark", squash=(0.8, 0.5, 1.1))
+    blob("hollow", M(505, 521, face - 5.5), 10, "vampire_ink", squash=(0.62, 0.3, 0.95))
     roots = [
         ([M(430, 668, -12), M(370, 692, -20), M(300, 708, -16), M(210, 724, -8)], 30, 5),
         ([M(530, 668, -12), M(600, 690, -18), M(680, 706, -14), M(770, 724, -6)], 30, 5),
@@ -329,7 +413,6 @@ def trunk_and_roots():
         tube(f"root{i}", ctrl, r0, r1, "bark_root", seed=20 + i, power=0.7, flat=0.75, gnarl=0.12)
     PARTS.append(("ground", "root", "sphere", (520, 160, 80), M(480, 790, 60), (0, 0, 0),
                   "moss_ground", None))
-    # forms: the two common nodes on short spurs from the trunk's front
     for i, (sx, sy) in enumerate(((452, 640), (494, 600))):
         sp = tube(f"spur_forms{i}", [M(sx - 4, sy + 12, -56), M(sx, sy + 4, -80), M(sx + 2, sy, -88)],
                   8, 3, "bark", seed=60 + i, flare=0.5)
@@ -338,9 +421,8 @@ def trunk_and_roots():
 
 
 def blade():
-    # a long limb up and left, seven twigs along it (up, down, ...), each themed by its weapon
     pts = tube("bough_blade", [M(470, 446, -8), M(420, 404, -14), M(350, 368, -18), M(270, 346, -20),
-                               M(200, 340, -20), M(146, 348, -20)], 34, 8, "bark", seed=3, flare=0.3,
+                               M(200, 340, -20), M(146, 348, -20)], 34, 8, "bark", seed=3, flare=0.3, sink=4,
                power=0.8, bumps=((150, 4, 10),), gnarl=0.1)
     node("blade_root", "blade", pts, 46)
     twigs = [("hedgecutter", 74, 1), ("bridgebreaker", 106, -1), ("wren", 138, 1),
@@ -348,7 +430,6 @@ def blade():
     for i, (cls, s0, up) in enumerate(twigs):
         base, t = at_s(pts, s0)
         bx, by = base[0] + GROUND[0], GROUND[1] - base[2]
-        # leave the limb at 50-70 degrees from it, up twigs longer than down twigs
         ang = math.atan2(t[2], t[0]) - up * math.radians(50 + 10 * hash1(i, 9))
         dx, dy = math.cos(ang), -math.sin(ang)
         L = 72 if up > 0 else 56
@@ -417,8 +498,6 @@ def blade():
                          squash=(1, 1, 1))
         elif cls == "wren":
             p, tt = at_s(main, Lm * 0.6)
-            # a red ribbon tied round the twig: a band, a knot, two flat tails hanging, one lifted
-            # by the wind
             for k, (dx_, dz_) in enumerate(((-3.5, -9), (4.5, -7))):
                 c = add(p, (dx_ * 0.6, -7, dz_ * 0.6 - 1))
                 PARTS.append((f"{name}_tail{k}", "root", "sphere", (2.2, 0.6, 5.0), c,
@@ -439,19 +518,18 @@ def blade():
             box(f"{name}_bail", add(bc, (0, -1, 7.5)), (6.0, 0.6, 0.6), "brass")
         node(f"{cls}_rule", "blade", main, Lm * 0.47, prev="blade_root")
         tipx, tipy = bx + dx * (L + 10), by + dy * (L + 10)
-        mass(f"{name}_leaves", tipx, tipy, 17, 6, "leaf" if up > 0 else "leaf_deep", 700 + i)
+        mass(f"{name}_leaves", tipx, tipy, 17, -20, "leaf" if up > 0 else "leaf_deep", 700 + i,
+             start=main[-1])
         node(f"{cls}_art", "blade", main, Lm - 3, prev=f"{cls}_rule")
-    # a few leaf masses at the limb's far end and between the twigs, behind
-    mass("blade_end", 130, 316, 34, 10, "leaf", 600)
+    mass("blade_end", 130, 316, 34, -14, "leaf", 600, start=pts[-1])
     mass("blade_low", 250, 380, 30, 30, "leaf_deep", 601)
     return pts
 
 
-def loop(branch, base_ctrl, root, tip, width, seed=0, r_bough=22):
-    """a root node; the main twig runs on through a1, a2 to the tip; a side arm leaves at the
-    root (b1, b2) and grows back into the main twig just before the tip (the alt parent)"""
-    pts = tube(f"bough_{branch}", base_ctrl + [M(*root, -20)], r_bough, 9, "bark", seed=seed, flare=0.3,
-               power=0.75, gnarl=0.08)
+def loop(branch, base_ctrl, root, tip, width, seed=0, r_bough=22, lead=False):
+    pts = tube(f"bough_{branch}", base_ctrl + [M(*root, -20)], r_bough, 9, "bark", seed=seed,
+               flare=0.0 if lead else 0.3, power=0.75, gnarl=0.08, collar=0.0 if lead else 0.18,
+               sink=None if lead else 4)
     node(f"{branch}_root", branch, pts, length(pts) - 3)
     dx, dy = tip[0] - root[0], tip[1] - root[1]
     L = math.hypot(dx, dy)
@@ -479,31 +557,31 @@ def loop(branch, base_ctrl, root, tip, width, seed=0, r_bough=22):
 
 def body_signal_hands():
     arms = loop("signal", [M(494, 316, -8), M(500, 270, -14), M(504, 232, -16)], (506, 214), (488, 84), 30,
-                seed=80, r_bough=26)
+                seed=80, r_bough=26, lead=True)
     scar = [M(498 + 3 * math.sin(k * 1.3), 300 - k * 14, -14) for k in range(7)]
     tube("signal_scar", scar, 15, 8, "scar", bark=0, segs=10, cap=False,
          front_only=(-0.32, 0.28))
-    loop("body", [M(492, 400, -8), M(552, 356, -12), M(604, 316, -16)], (620, 300), (750, 182), -30,
+    body = loop("body", [M(492, 400, -8), M(552, 356, -12), M(604, 316, -16)], (620, 300), (750, 182), -30,
          seed=90)
     arms = loop("hands", [M(500, 450, -8), M(578, 428, -12), M(650, 410, -16)], (666, 404), (846, 384), 26,
                 seed=100)
     p, _ = at_s(arms[1], length(arms[1]) * 0.5)
     lantern = add(p, (0, -14, -24))
-    rod("hands_hook", add(p, (0, -14, -6)), add(lantern, (0, 0, 7)), 0.8, "iron")
+    rod("hands_hook", add(p, (0, -2, -2)), add(lantern, (0, 0, 7)), 0.8, "iron")
     box("hands_lamp_cap", add(lantern, (0, 0, 6)), (4, 4, 1.5), "iron")
     blob("hands_lamp_glass", lantern, 4.5, "lamp", squash=(0.9, 0.9, 1.2))
     box("hands_lamp_base", add(lantern, (0, 0, -6)), (4, 4, 1.2), "iron")
     for k, (a, s) in enumerate(((0, 0.84), (0, 0.16))):
         q, _ = at_s(arms[a], length(arms[a]) * s)
-        blob(f"hands_apple{k}", add(q, (0, -10, -9)), 4.4, "apple", squash=(1, 1, 0.95))
-        rod(f"hands_stalk{k}", add(q, (0, -10, -1)), add(q, (0, -10, -5)), 0.6, "timber")
-    mass("hands_end", 868, 360, 34, 30, "leaf", 610)
-    mass("body_end", 770, 150, 36, 30, "leaf", 611)
+        blob(f"hands_apple{k}", add(q, (0, -6, -9)), 4.4, "apple", squash=(1, 1, 0.95))
+        rod(f"hands_stalk{k}", add(q, (0, -3, -1)), add(q, (0, -6, -5)), 0.6, "timber")
+    mass("hands_end", 868, 360, 34, -14, "leaf", 610, start=arms[0][-1])
+    mass("body_end", 770, 150, 36, -14, "leaf", 611, start=body[0][-1])
 
 
 def cyborg():
     pts = tube("bough_cyborg", [M(498, 540, -12), M(560, 538, -16), M(630, 524, -20), M(684, 516, -22)],
-               26, 11, "bark", seed=110, flare=0.3, power=0.7, gnarl=0.1)
+               26, 11, "bark", seed=110, flare=0.3, sink=4, power=0.7, gnarl=0.1)
     L0 = length(pts)
     for k, (s0, s1) in enumerate(((30, 44), (88, 100), (136, 146))):
         seg = [at_s(pts, s)[0] for s in range(s0, s1 + 1, 3)]
@@ -511,8 +589,8 @@ def cyborg():
         tube(f"cyb_plate{k}", seg, r, r - 1.5, "band_metal", bark=0, segs=20,
              front_only=(-math.pi * 0.55, math.pi * 0.55), cap=False)
         for j in range(3):
-            q, t = at_s(pts, s0 + (s1 - s0) * (0.15 + 0.35 * j))
-            blob(f"cyb_bolt{k}_{j}", add(q, (0, -r - 0.6, 0)), 1.5, "iron", squash=(1, 1, 1))
+            q, t = at_s(pts, s0 + (s1 - s0) * (0.15 + 0.3 * j))
+            blob(f"cyb_bolt{k}_{j}", add(q, (0, -r - 0.2, 0)), 1.5, "iron", squash=(1, 1, 1))
     tips = {
         "cannon": [(684, 516), (722, 488), (768, 464), (816, 448), (856, 442)],
         "punch": [(684, 516), (734, 518), (786, 524), (836, 530), (874, 536)],
@@ -565,9 +643,8 @@ def cyborg():
 
 def werewolf():
     pts = tube("bough_wolf", [M(452, 494, -12), M(392, 476, -16), M(330, 462, -20), M(272, 452, -22)],
-               26, 11, "bark_fur", seed=130, flare=0.3, power=0.7, gnarl=0.1)
+               26, 11, "bark_fur", seed=130, flare=0.3, sink=4, power=0.7, gnarl=0.1)
     L0 = length(pts)
-    # fur grown along the limb's top, flowing back toward the trunk
     for k in range(15):
         s = 14 + k * 11
         q, t = at_s(pts, s)
@@ -579,7 +656,6 @@ def werewolf():
             ln = 14 + 6 * hash1(k * 3 + j, 8)
             tipp = add(base, add(mul(t, -ln), (0, -2, 4 - 3 * j)))
             cone(f"wolf_tuft{k}_{j}", base, tipp, 4.2 - 0.6 * j, "tuft")
-    # claw marks: three gouges raked across the limb's face, twice
     for g, s in enumerate((52, 128)):
         q, t = at_s(pts, s)
         r = 26 + (11 - 26) * ((s / L0) ** 0.7)
@@ -617,8 +693,9 @@ def werewolf():
 
 def vampire():
     pts = tube("bough_vamp", [M(444, 600, -10), M(380, 616, -14), M(310, 612, -18), M(250, 624, -20),
-                              M(200, 646, -20)], 24, 7, "bark_dark", seed=150, flare=0.35, power=0.6, gnarl=0.1)
-    spurs = [("red_eyes", 74, (-6, -30)), ("swarm_2", 134, (-2, -34)), ("shield_2", 196, (-8, -26))]
+                              M(200, 646, -20)], 24, 7, "bark_dark", seed=150, flare=0.35, sink=4, power=0.6, gnarl=0.1)
+    spurs = [("red_eyes", 74, (-6, -30)), ("vampire_drain", 108, (-2, -37)), ("swarm_2", 134, (-2, -34)),
+             ("shield_2", 196, (-8, -26))]
     for nid, s, (ox, oy) in spurs:
         q, t = at_s(pts, s)
         end = add(q, (ox, -6, -oy))
@@ -650,9 +727,8 @@ def build():
 
 build()
 SHOTS = [("tree", "rest", "down", [0], [])]
+WELD = {part[0]: "tree" for part in PARTS if part[6] in BARK}
 
-# TREE_SCALE=0.25: the whole tree small (the zoomed out view), same model scaled about the
-# ground point, nodes with it
 SCALE = float(os.environ.get("TREE_SCALE", "1"))
 if SCALE != 1:
     def scaled(fn, k):
