@@ -6,8 +6,10 @@ const input = @import("../input.zig");
 const pad = @import("../pad.zig");
 const ink = @import("ink.zig");
 const plate = @import("plate.zig");
+const fit = @import("../fit.zig");
 
 const key_pad = 2;
+const key_rim = 2;
 pub const key_gap = 2;
 
 const pad_cells = blk: {
@@ -82,10 +84,25 @@ fn keycaps(out: []art.Sprite, keys: []const []const u8, x0: f32, y: f32) usize {
     for (keys) |k| {
         const w = key_w(k);
         n += plate.strip(out[n..], art.plate.key, x, y, w);
-        const in: f32 = @floatFromInt((w - text.line_px(k)) / 2);
-        n += ink.text_at(out[n..], k, x + in, y + 1, .{ .plain = .dark });
+        const space: fit.Space = .{ .w = w };
+        const look: fit.Look = .{ .plain = .dark };
+        const in: f32 = @floatFromInt(space.x_of(k, look, .center));
+        n += ink.text_at(out[n..], k, x + in, y + 1, .{ .plain = look.plain });
         x += @floatFromInt(w + key_gap);
     }
 
     return n;
+}
+
+comptime {
+    @setEvalBranchQuota(1_000_000);
+    const look: fit.Look = .{ .plain = .dark };
+    for (input.menu_groups) |group| for (group.entries) |e| for (e.keys) |k| {
+        const space: fit.Space = .{ .w = key_w(k) - key_rim };
+        space.require(k, look, .center, "keycap " ++ k);
+    };
+    for (input.menu_footer) |e| for (e.keys) |k| {
+        const space: fit.Space = .{ .w = key_w(k) - key_rim };
+        space.require(k, look, .center, "keycap " ++ k);
+    };
 }

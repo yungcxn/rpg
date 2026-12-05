@@ -6,7 +6,6 @@ const std = @import("std");
 const text = @import("text.zig");
 const voice = @import("voice.zig");
 
-// px of a text row, rows of a page
 pub const width = 190;
 pub const rows = 3;
 pub const page_break = '\x0c';
@@ -26,7 +25,6 @@ pub const Speech = struct {
 
 pub const princess = speech("Princess", .person, &voice.person, .{"Hey, how are _you_?"});
 
-// signs and machines, by the index a world thing carries
 pub const signs = [_]Speech{
     speech("Sign", .machine, &voice.sign, .{
         "*East:* the old road and the pond. *West:* wrecks from the old days.",
@@ -45,8 +43,6 @@ pub const signs = [_]Speech{
 };
 pub const vending_empty = speech("Machine", .machine, &voice.machine, .{"*Clunk...* sold out."});
 
-// letters type one every `pace.letter` ticks, a comma holds `pace.comma` more, an end of a
-// sentence `pace.stop` more; markers show with the char before them
 pub const Pace = voice.Pace;
 pub const letter_ticks = (Pace{}).letter;
 
@@ -62,7 +58,6 @@ pub fn pause(ch: u8, pace: Pace) u16 {
     };
 }
 
-// chars of `page` shown `ticks` after it began typing
 pub fn shown(page: []const u8, ticks: u32, pace: Pace) usize {
     var elapsed: u32 = 0;
     for (page, 0..) |ch, i| {
@@ -73,7 +68,6 @@ pub fn shown(page: []const u8, ticks: u32, pace: Pace) usize {
     return page.len;
 }
 
-// ticks until the whole page shows
 pub fn type_ticks(page: []const u8, pace: Pace) u16 {
     var total: u16 = 0;
     for (page, 0..) |ch, i| {
@@ -82,34 +76,32 @@ pub fn type_ticks(page: []const u8, pace: Pace) u16 {
     return total;
 }
 
-// greedy row breaks over word widths in px, rows grouped into pages (proofs/Proofs/Wrap.lean)
 pub const Break = enum { first, space, row, page };
 pub const Rows = struct {
     px: u16 = 0,
     open: bool = false,
-    // rows done on this page
     done: u8 = 0,
+    limit: u16 = width,
+    max_rows: u8 = rows,
 
-    // where a word `w` px wide goes: the first, on the open row, a new row or a new page
     pub fn place(r: *Rows, w: u16) Break {
         if (!r.open) {
             r.open = true;
             r.px = w;
             return .first;
         }
-        if (r.px + text.space + w <= width) {
+        if (r.px + text.space + w <= r.limit) {
             r.px += text.space + w;
             return .space;
         }
         r.px = w;
         r.done += 1;
-        if (r.done < rows) return .row;
+        if (r.done < r.max_rows) return .row;
         r.done = 0;
         return .page;
     }
 };
 
-// each string starts a new page and runs over as many pages as it needs
 fn speech(
     comptime who: []const u8,
     ink: Voice,
@@ -186,15 +178,12 @@ test "typing: two ticks a letter, pauses after commas and sentence ends" {
     const page = "Hi, a.b";
     try std.testing.expectEqual(@as(usize, 0), shown(page, 1, p));
     try std.testing.expectEqual(@as(usize, 1), shown(page, 2, p));
-    // the comma shows at 6, then holds 6 more
     try std.testing.expectEqual(@as(usize, 3), shown(page, 6, p));
     try std.testing.expectEqual(@as(usize, 3), shown(page, 13, p));
     try std.testing.expectEqual(@as(usize, 4), shown(page, 14, p));
-    // "a" at 16, "." at 18, then the stop: "b" at 32
     try std.testing.expectEqual(@as(usize, 6), shown(page, 31, p));
     try std.testing.expectEqual(page.len, shown(page, 32, p));
     try std.testing.expectEqual(@as(u16, 32), type_ticks(page, p));
-    // markers take no time: they show with the char before them
     try std.testing.expectEqual(@as(usize, 2), shown("a*b*", 2, p));
     try std.testing.expectEqual(@as(usize, 4), shown("a*b*", 4, p));
 }

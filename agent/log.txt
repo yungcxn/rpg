@@ -206,3 +206,4 @@
 2026-12-05-17 lane cards-fix merged
 2026-12-05-18 verify rule permanent
 2026-12-05-19 lane ui-skin merged
+2026-12-05-20 lane text-fit merged

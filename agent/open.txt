@@ -6,22 +6,24 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   pngs in the gate, the tree welded (flared joins, twigs and leaves attached); page
   2026-12-05-tree-weld; other renders failing the checks listed for later
 - crew verify-1 (lane verify): tree.buy and health in lean, the cards' rules walked
-- crew leopard-1 (worktree rpg-lanes/leopard): the leopard's first draft page (body 3 takes,
-  the roll, 3 specialty options, night), page 2026-12-05-leopard
-- crew text-fit-1 (lane text-fit): item 2c, one fit and align routine for every text box,
-  overflow a compile error, 1 px margin; tree texts left for after lane tree-bud
+- crew leopard-2 (opus, worktree rpg-lanes/leopard): the leopard draft redo (round 1 failed
+  the bar: lumpy dark bodies, no cat read at 1x); page 2026-12-05-leopard
 - noticed (lane cards-fix): taps with step 1 between lose the second press (no release
   tick; tests/live/cards.txt still has one: tap right, step 1, tap left); the tap union lives
   in control.zig (a queue with a release tick per tap would end it); the slot pick golden
   depends on the start deck (cards.zig:50)
-- ui-skin merged (face take 2, navy constant edge); text.zig word space 2 and line 10 go in
-  with lane text-fit (font_b.txt's metrics line still says line 12 space 3: unread)
+- text-fit and ui-skin merged (fit.zig routes card names, about texts, windows, keycaps).
+  Left for 2b: text.zig word space 2 and line 10 (the pick); the hud toast, stack digits,
+  tab labels, pad notes not routed; tree menu texts (tag, board, about cap 110, have, capsule
+  row) after lane tree-bud; plate seeds are hard coded flood fill pixels; margin waivers
+  Hand-me-down and Nose for Trouble (1 px short, a q); Featherweight's hyphen stopgap;
+  font_b.txt's metrics line unread. noticed: Homesick, a gold card, shows a peach trigger
+  face with a dark plate in the binder: is it gold enough (the pick: far more obvious)?
 - ui round 2 picked (kb/design.txt ui round 2 picks); 2b the build (the hud two rows, the
-  talk window 316 wide 2 px from the edges, ink and tin plates on every window) starts after
-  text-fit and ui-skin merge (they own text.zig, windows, plate). noticed: gold 2 row names
-  reach past the plate bottom (Don't Stop 2 px): rows need the check too (text-fit: check at
-  merge; an 11 px row pitch for gold names, a q); ctl cannot hide the hud; ctl --launch
-  leaves sockets and logs in /tmp
+  talk window 316 wide 2 px from the edges, ink and tin plates on every window, word space
+  2, line 10) starts once the user's save point holds the text-fit merge. Gold 2 row names
+  fit at a row pitch of 9 (text-fit). noticed: ctl cannot hide the hud; ctl --launch leaves
+  sockets and logs in /tmp
 - crew tree-bud-2 (lane tree-bud, worktree rpg-lanes/tree-bud): the picked buds and flowers
   in blender and the game (kb/hands-tree.txt buds and flowers), realistic level rings for
   every chain kind, cursor box 13, locked bud contrast, the cannon_2 punch_2 overlap; page

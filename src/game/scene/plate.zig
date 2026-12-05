@@ -4,6 +4,34 @@ const tile_px = art.tile_px;
 const text = @import("../text.zig");
 const ui = @import("../ui.zig");
 const ink = @import("ink.zig");
+const fit = @import("../fit.zig");
+
+pub const Rims = struct { left: u16, top: u16, right: u16, bottom: u16 };
+
+pub const rim: Rims = blk: {
+    const P = art.plate;
+    const left = fit.flat_rect(.sheet, P.middle[0][0], 15, 8);
+    const right = fit.flat_rect(.sheet, P.middle[0][2], 0, 8);
+    const top = fit.flat_rect(.sheet, P.top[0], 7, 4);
+    const bottom = fit.flat_rect(.sheet, P.bottom[0], 8, 9);
+    break :blk .{
+        .left = left.x,
+        .top = top.y,
+        .right = P.right_in - (right.x + right.w),
+        .bottom = tile_px - 2 - (bottom.y + bottom.h),
+    };
+};
+
+pub fn inner(size: ui.Size) fit.Space {
+    return .{
+        .w = @intCast(size.w - rim.left - rim.right),
+        .h = @intCast(size.h - rim.top - rim.bottom),
+    };
+}
+
+pub fn in_inner(x: u32, y: u32) [2]i32 {
+    return .{ @as(i32, @intCast(x)) - rim.left, @as(i32, @intCast(y)) - rim.top };
+}
 
 pub const inset = 9;
 pub const rule_inset = 4;
@@ -105,4 +133,12 @@ pub fn rule(out: []art.Sprite, x: f32, y: f32, w: u32) usize {
     }
 
     return n;
+}
+
+test "plate: the navy inside sits 3 px from the sides and 4 from the top and bottom" {
+    const t = @import("std").testing;
+    try t.expectEqual(Rims{ .left = 3, .top = 4, .right = 3, .bottom = 4 }, rim);
+    const space = inner(.{ .w = 208, .h = 54 });
+    try t.expectEqual(@as(u16, 202), space.w);
+    try t.expectEqual(@as(u16, 46), space.h);
 }

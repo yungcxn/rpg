@@ -139,3 +139,25 @@ why it fits our constraints:
   (plain gild draws bold widths: text.bold_px); place it from the art's measured inner edges
   and nails (tree_parts board_text_x, board_name_y), never a guessed inset; a test pins the
   widest possible line inside; every plate screen has a golden image (golden.txt).
+
+text fit (lane text-fit, 2026-12-05): src/game/fit.zig is the one routine
+- a text's drawn px come from the font sheet per face at comptime (fit.extent: shadow down
+  right on plain, bold and gild, none on dark, the cursive lean and lead, the wave 1 up, a
+  person's drop 1 down); a test ties extent to the sprites ink draws. No glyph width is
+  hard coded: a new face rebakes every limit.
+- fit.Space is a box's inner size, taken from the art (plate.rim measures the window navy,
+  3 4 3 4; cards/info.zig measures the card plate and the folio left page with
+  fit.flat_rect); edge = margin 1 px between any drawn px (shadow included) and the box edge.
+  x_of aligns a row left, center or right by its drawn px, y_of centers a block; wrap puts
+  words on rows with the proven dialogue.Rows (limit and max_rows are fields; the model's
+  vectors cover 190x3, 104x8 and 34x2); require and require_at turn an overflow into a
+  compile error, fits is the same as a bool for tests.
+- what is checked at comptime: every talk page, bag heading, item name and about, menu title,
+  label and footer label against the window navy; every card name against its plate, every
+  card about (and name, kind line) against the folio page; every key name against its keycap.
+- waivers: cards/info.zig margin_waivers lists the card names that cannot keep the margin at
+  the current face (a test checks each still needs it, so a smaller face makes it a compile
+  error to leave one in).
+- not routed yet: the tree menu's boxes and tree_parts (lane tree-bud), the hud toast and digits,
+  tab labels (their strip is sized from the text, pad 5).
+

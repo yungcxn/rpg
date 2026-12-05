@@ -88,11 +88,11 @@ pub fn text_at(out: []art.Sprite, words: []const u8, x: f32, y: f32, setting: In
                 face = .cursive;
                 draw_x -= art.font.cursive_lead;
                 const wave = @mod(@as(i64, setting.tick / wave_step) - glyph_count, wave_every);
-                if (wave < wave_len) draw_y -= 1;
+                if (wave < wave_len) draw_y -= text.wave_rise;
             },
         }
         const person = setting.typing != null and setting.typing.?.voice == .person;
-        if (person and age.? < drop_ticks) draw_y += 1;
+        if (person and age.? < drop_ticks) draw_y += text.drop_px;
         out[n] = art.hud(draw_x, draw_y, art.glyph(glyph_id, face));
         n += 1;
     }

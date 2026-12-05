@@ -7,6 +7,8 @@ const Game = @import("../Game.zig");
 const Cards = @import("../cards.zig");
 const text = @import("../text.zig");
 const ink = @import("ink.zig");
+const fit = @import("../fit.zig");
+const info_file = Cards.info_mod;
 
 const Menu = Cards.Menu;
 const Card = Cards.Card;
@@ -14,7 +16,6 @@ const parts = art.card_parts;
 
 const lift_px = 4;
 const arc_px = 8;
-const text_at = [2]f32{ 10, 62 };
 const band_at = [2]f32{ 11, 10 };
 const band_px = 104;
 const page_y = 156;
@@ -54,22 +55,24 @@ fn centered(out: []art.Sprite, line: []const u8, cx: f32, y: f32, setting: ink.I
     return ink.text_at(out, line, cx - @floor(w / 2), y, setting);
 }
 
+const about_at = [2]f32{ info_file.about_at[0], info_file.about_at[1] };
+
 fn card_name(out: []art.Sprite, card: Card, x: f32, y: f32) usize {
-    const gold = Cards.info_mod.name_gild.get(card);
     const lines = Cards.name_lines.get(card);
-    const plate_gold = Cards.info(card).gold;
-    const setting: ink.Ink = .{
-        .plain = if (gold) .gild else if (plate_gold) .plain else .dark,
-    };
-    const rows: f32 = @floatFromInt(std.mem.count(u8, lines, "\n") + 1);
-    const top = y + parts.plate_at[1] + (if (rows == 1) @as(f32, 7) else 2);
-    const cx = x + parts.plate_at[0] + parts.plate_size[0] / 2;
+    const plate = info_file.plates.get(card);
+    const space: fit.Space = .{ .w = plate.w, .h = plate.h };
+    const look = info_file.name_look(Cards.info(card).gold);
+    const dy: f32 = @floatFromInt(plate.y + space.y_of(lines, look));
+    const top = y + dy;
+    const pitch: f32 = @floatFromInt(look.line);
+    const left = x + @as(f32, @floatFromInt(plate.x));
     var n: usize = 0;
     var it = std.mem.splitScalar(u8, lines, '\n');
     var row: f32 = 0;
     while (it.next()) |line| : (row += 1) {
-        const px: f32 = @floatFromInt(if (gold) text.bold_px(line) else text.line_px(line));
-        n += ink.text_at(out[n..], line, cx - @floor(px / 2), top + row * art.font.line, setting);
+        const dx: f32 = @floatFromInt(space.x_of(line, look, .center));
+        const row_y = top + row * pitch;
+        n += ink.text_at(out[n..], line, left + dx, row_y, .{ .plain = look.plain });
     }
     return n;
 }
@@ -169,8 +172,8 @@ fn pockets(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
 
 fn words(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.cards_menu;
-    const x = at[0] + text_at[0];
-    var y = at[1] + text_at[1];
+    const x = at[0] + about_at[0];
+    var y = at[1] + about_at[1];
     const card = Menu.card_at(menu.pocket) orelse return 0;
     var n: usize = 0;
     if (!game.cards.owned.contains(card)) {
@@ -182,7 +185,7 @@ fn words(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
     }
     n += ink.text_at(out[n..], Cards.info(card).name, x, y, .{ .plain = .gild });
     y += art.font.line;
-    n += ink.text_at(out[n..], Cards.info_mod.kind_lines.get(card), x, y, .{});
+    n += ink.text_at(out[n..], info_file.kind_lines.get(card), x, y, .{});
     y += art.font.line;
     n += ink.text_at(out[n..], Cards.about_lines.get(card), x, y, .{});
     return n;
@@ -251,7 +254,7 @@ test "every note, band line and card line fits its page" {
     }
     try t.expect(text.line_px("Worn 3 of 3") <= band_px);
     for (std.enums.values(Card)) |card| {
-        try t.expect(text.line_px(Cards.info_mod.kind_lines.get(card)) <= Cards.info_mod.text_px);
+        try t.expect(text.line_px(info_file.kind_lines.get(card)) <= info_file.about_space.w);
         try t.expect(text.bold_px(Cards.info(card).name) <= band_px);
     }
 }
@@ -290,4 +293,52 @@ test "the binder draws every state inside the narrowest view" {
         const n = draw(&buf, &g, .{ 240, 180 });
         try t.expect(n > 10);
     }
+}
+
+fn glyph_bounds(list: []const art.Sprite) [4]f32 {
+    var all = [4]f32{ 1e9, 1e9, -1e9, -1e9 };
+    for (list) |s| {
+        if (!art.is_glyph(s.cell)) continue;
+        const b = fit.px_bounds(s);
+        all = .{ @min(all[0], b[0]), @min(all[1], b[1]), @max(all[2], b[2]), @max(all[3], b[3]) };
+    }
+    return all;
+}
+
+test "card names keep a px to their plate; the two waived names still touch it" {
+    const t = std.testing;
+    var buf: [64]art.Sprite = undefined;
+    for (std.enums.values(Card)) |card| {
+        const n = card_name(&buf, card, 100, 50);
+        const b = glyph_bounds(buf[0..n]);
+        const plate = info_file.plates.get(card);
+        const left = 100 + @as(f32, @floatFromInt(plate.x));
+        const top = 50 + @as(f32, @floatFromInt(plate.y));
+        const right = left + @as(f32, @floatFromInt(plate.w));
+        const bottom = top + @as(f32, @floatFromInt(plate.h));
+        const waived = card == .hand_me_down or card == .nose_for_trouble;
+        const least: f32 = if (waived) 0 else fit.margin;
+        try t.expect(b[0] - left >= least and right - b[2] >= least);
+        try t.expect(b[1] - top >= least and bottom - b[3] >= least);
+    }
+}
+
+test "the card words keep a px to the left page, every card" {
+    const t = std.testing;
+    var g = Game.init(&@import("../world.zig").overworld);
+    g.cards.owned = Cards.full();
+    var buf: [512]art.Sprite = undefined;
+    const box = info_file.about_box;
+    var worst: f32 = 1e9;
+    for (std.enums.values(Card)) |card| {
+        g.cards_menu.pocket = @intCast(@backingInt(card));
+        const n = words(&buf, &g, .{ 0, 0 });
+        const b = glyph_bounds(buf[0..n]);
+        const bottom: f32 = @floatFromInt(box.y + box.h);
+        const right: f32 = @floatFromInt(box.x + box.w);
+        worst = @min(worst, bottom - b[3]);
+        try t.expect(b[0] - @as(f32, @floatFromInt(box.x)) >= fit.margin);
+        try t.expect(right - b[2] >= fit.margin and bottom - b[3] >= fit.margin);
+    }
+    try t.expect(worst >= fit.margin);
 }
