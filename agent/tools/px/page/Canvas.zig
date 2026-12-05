@@ -4,8 +4,8 @@ const draw = @import("../../draw.zig");
 const Canvas = @This();
 
 pub const width = 112;
-pub const height = 56;
-pub const ground_y = 50;
+pub const height = 64;
+pub const ground_y = 56;
 
 const bayer = [4][4]u8{ .{ 0, 8, 2, 10 }, .{ 12, 4, 14, 6 }, .{ 3, 11, 1, 9 }, .{ 15, 7, 13, 5 } };
 const fleck_period = 29;
@@ -13,16 +13,17 @@ const fleck_period = 29;
 w: usize,
 h: usize,
 cells: []u8,
+remap: ?*const [128]u8 = null,
 
-pub fn init(arena: std.mem.Allocator, seed: usize) !Canvas {
-    const cells = try arena.alloc(u8, width * height);
+pub fn init(arena: std.mem.Allocator, seed: usize, w: usize) !Canvas {
+    const cells = try arena.alloc(u8, w * height);
     @memset(cells, 'g');
-    for (0..height) |y| for (0..width) |x| {
+    for (0..height) |y| for (0..w) |x| {
         if ((x * 7 + y * 13 + seed * 5) % fleck_period == 0 and (x + 2 * y) % 3 == 0) {
-            cells[y * width + x] = 'l';
+            cells[y * w + x] = 'l';
         }
     };
-    return .{ .w = width, .h = height, .cells = cells };
+    return .{ .w = w, .h = height, .cells = cells };
 }
 
 pub fn keep_at(x: f64, y: f64, fraction: f64) bool {
@@ -32,6 +33,11 @@ pub fn keep_at(x: f64, y: f64, fraction: f64) bool {
 }
 
 pub fn put(canvas: Canvas, x: f64, y: f64, glyph: u8) void {
+    const map = canvas.remap orelse return canvas.put_raw(x, y, glyph);
+    canvas.put_raw(x, y, if (glyph < map.len) map[glyph] else glyph);
+}
+
+pub fn put_raw(canvas: Canvas, x: f64, y: f64, glyph: u8) void {
     const cell_x = draw.half_even(x);
     const cell_y = draw.half_even(y);
     if (cell_x < 0 or cell_y < 0 or cell_x >= canvas.w or cell_y >= canvas.h or glyph == '.') {

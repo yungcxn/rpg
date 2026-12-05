@@ -305,3 +305,13 @@ test "a voice carries no hiss: the roar and the growl stay dark" {
         return error.TestUnexpectedResult;
     }
 }
+
+test "level up: a second long, nearly as loud as a pickup, no clipping, the knock softer" {
+    const x = samples.get(.level_up);
+    try std.testing.expect(x.len > synth.rate * 8 / 10 and x.len < synth.rate * 12 / 10);
+    var peak: u16 = 0;
+    for (x) |v| peak = @max(peak, @abs(v));
+    try std.testing.expect(peak < 30000);
+    try pinned(&.{.{ .s = .level_up, .like = .pickup, .over = -1.5 }});
+    try std.testing.expect(lufs_of(.tree_knock) < lufs_of(.level_up) - 6);
+}

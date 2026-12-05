@@ -21,6 +21,7 @@ const robot = @import("scene/robot.zig");
 const ink = @import("scene/ink.zig");
 const hud = @import("scene/hud.zig");
 const screens = @import("scene/windows.zig");
+const tree_menu = @import("scene/tree_menu.zig");
 const player_sprites = @import("scene/player.zig");
 const night = @import("scene/night.zig");
 const lights_mod = @import("scene/lights.zig");
@@ -91,6 +92,7 @@ pub fn sprites(
     blocks: []const art.Sprite,
     stress: Stress,
 ) []art.Sprite {
+    if (game.tree_open) return out[0..tree_menu.draw(out, game, view)];
     var dyn: Dynamic = .{};
     const wade = player_sprites.add(&dyn, game, look);
     add_bolts(&dyn, game);
@@ -396,4 +398,8 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
         drawn += 1;
     }
     try std.testing.expect(drawn > 0);
+}
+
+test {
+    _ = tree_menu;
 }

@@ -124,6 +124,8 @@ used: std.StaticBitSet(world_mod.max_things) = .empty,
 bag_open: bool = false,
 ui: ui_mod.State = .{},
 menu_open: bool = false,
+tree_open: bool = false,
+tree_menu: Tree.Menu = .{},
 quit: bool = false,
 health: u8 = max_health,
 hurt_cool: u16 = 0,
@@ -427,17 +429,41 @@ fn regen_stamina(self: *Game) void {
 fn menu(self: *Game, actions: input.Actions) bool {
     const toggle = actions.contains(.menu) and !self.prev.contains(.menu);
     const quit = actions.contains(.item) and !self.prev.contains(.item);
+    const tree = actions.contains(.tree) and !self.prev.contains(.tree);
     if (!toggle and !self.menu_open) return false;
     self.sounds = .empty;
     self.calls = .{};
-    if (toggle) {
+    if (self.tree_open) {
+        self.step_tree(actions, toggle or tree);
+    } else if (toggle) {
         self.menu_open = !self.menu_open;
         self.sounds.insert(if (self.menu_open) .bag_open else .bag_close);
+    } else if (tree) {
+        self.tree_open = true;
+        self.tree_menu.open();
+        self.sounds.insert(.bag_open);
     } else if (quit) {
         self.quit = true;
     }
     self.prev = actions;
     return self.menu_open or toggle;
+}
+
+fn step_tree(self: *Game, actions: input.Actions, leave: bool) void {
+    if (leave) {
+        self.tree_open = false;
+        self.sounds.insert(.bag_close);
+        return;
+    }
+    const confirm = actions.contains(.interact);
+    const ev = self.tree_menu.step(&self.tree, .{
+        .dir = .{ axis(actions, self.prev, .left, .right), axis(actions, self.prev, .up, .down) },
+        .confirm = confirm,
+        .confirm_edge = confirm and !self.prev.contains(.interact),
+    });
+    if (ev.moved) self.sounds.insert(.switch_item);
+    if (ev.refused) self.sounds.insert(.tree_knock);
+    if (ev.bought != null) self.sounds.insert(.level_up);
 }
 
 fn step_ui(self: *Game) void {

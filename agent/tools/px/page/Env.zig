@@ -7,6 +7,7 @@ const Env = @This();
 io: std.Io,
 arena: std.mem.Allocator,
 dir: []const u8,
+width: usize = Canvas.width,
 
 pub const cyborg_spec: Rig.Spec = .{
     .frame_w = 48,
@@ -31,7 +32,7 @@ pub fn rig(env: Env, name: []const u8, spec: Rig.Spec) !Rig {
 }
 
 pub fn canvas(env: Env, seed: usize) !Canvas {
-    return Canvas.init(env.arena, seed);
+    return Canvas.init(env.arena, seed, env.width);
 }
 
 pub fn dummy(env: Env, c: Canvas, x: f64, y: f64, how: Canvas.Dummy) !void {

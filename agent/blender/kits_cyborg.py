@@ -14,8 +14,11 @@ _spec = importlib.util.spec_from_file_location(
 C = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(C)
 
-CELL, GROUND, TILT, BONES, PARTS = C.CELL, C.GROUND, C.TILT, C.BONES, C.PARTS
-MARKS = dict(C.MARKS)
+CELL, GROUND, TILT, PARTS = C.CELL, C.GROUND, C.TILT, C.PARTS
+GRIP = (C.WRIST[0], C.WRIST[1] - 0.2, C.WRIST[2] - 0.8 * C.K)
+BONES = list(C.BONES) + [("blade", "hand.R", GRIP, (GRIP[0], GRIP[1] - 4.0, GRIP[2]))]
+SABER_BONES = {b for b, *_ in BONES}
+MARKS = dict(C.MARKS, hand="blade")
 HEAD = C.HEAD
 pose = C.pose
 
@@ -29,18 +32,14 @@ def D(**kw):
     return kw
 
 
-# every frame is a dict of bone rotations; root=("loc", x, y, z) lifts or sinks the body
 GUARD = D(upperarm_L=(30, 0, -10), forearm_L=(-60, 0, 0), upperarm_R=(-30, 0, 14),
           forearm_R=(-70, 0, 0))
-# the dash body: leaning far forward from the hips, the legs trailing, the machine arm
-# leading, the cape thrown back
 BURST = D(pivot=(52, 0, 0), spine=(4, 0, 0), thigh_L=(34, 0, 0), shin_L=(24, 0, 0),
           thigh_R=(46, 0, 0), shin_R=(34, 0, 0), upperarm_R=(-150, 0, 0),
           forearm_R=(-6, 0, 0), upperarm_L=(36, 0, -6), forearm_L=(-30, 0, 0),
           cape=(64, 0, 0), cape_low=(30, 0, 0), root=("loc", 0, 0, 2.0))
 
 RAM = [
-    # crouch, the arm cocked
     D(pivot=(18, 0, 0), thigh_L=(-34, 0, 0), shin_L=(54, 0, 0), thigh_R=(-30, 0, 0),
       shin_R=(50, 0, 0), upperarm_R=(40, 0, 10), forearm_R=(-100, 0, 0),
       upperarm_L=(34, 0, 0), forearm_L=(-40, 0, 0), cape=(10, 0, 0),
@@ -48,16 +47,13 @@ RAM = [
     dict(BURST, pivot=(40, 0, 0), root=("loc", 0, 0, 0.5)),
     BURST,
     dict(BURST, root=("loc", 0, 0, 2.6)),
-    # coasting between the bursts, upright again
     D(pivot=(24, 0, 0), thigh_L=(10, 0, 0), shin_L=(20, 0, 0), thigh_R=(22, 0, 0),
       shin_R=(40, 0, 0), upperarm_R=(-110, 0, 0), forearm_R=(-12, 0, 0),
       upperarm_L=(20, 0, 0), forearm_L=(-30, 0, 0), cape=(40, 0, 0), cape_low=(16, 0, 0),
       root=("loc", 0, 0, 1.4)),
-    # the second burst, steered up and away (the page lifts it 45 degrees)
     dict(BURST, pivot=(46, 0, 0), spine=(4, 0, 0), root=("loc", 0, 0, 1.5)),
     dict(BURST, pivot=(50, 0, 0), spine=(4, 8, 0), root=("loc", 0, 0, 2.0)),
     dict(BURST, pivot=(50, 0, 0), spine=(4, 8, 0), root=("loc", 0, 0, 2.0)),
-    # the skid
     D(pivot=(16, 0, 0), thigh_L=(-36, 0, 0), shin_L=(30, 0, 0), thigh_R=(24, 0, 0),
       shin_R=(40, 0, 0), upperarm_R=(-50, 0, 0), forearm_R=(-30, 0, 0),
       upperarm_L=(46, 0, 0), forearm_L=(-20, 0, 0), cape=(30, 0, 0),
@@ -67,8 +63,6 @@ RAM = [
 
 
 def hover(i):
-    # the run's flight pose all the way: the trunk leaned, the boots lifted behind, the arms
-    # swinging little (the stride is a glide), a small bob
     sw = (-1, 1)[i % 2]
     return D(pivot=(22, 0, 0), spine=(4, 0, 0), thigh_L=(20 + 10 * sw, 0, 0),
              shin_L=(80, 0, 0), thigh_R=(20 - 10 * sw, 0, 0), shin_R=(80, 0, 0),
@@ -84,14 +78,11 @@ STAND = D(pivot=(6, 0, 0), thigh_L=(-8, 0, 0), thigh_R=(8, 0, 0), upperarm_R=(-2
           forearm_R=(-60, 0, 0), upperarm_L=(20, 0, 0), forearm_L=(-40, 0, 0))
 RAIL = [
     dict(STAND),
-    # the lens flares, the body coils
     D(pivot=(22, 0, 0), thigh_L=(-30, 0, 0), shin_L=(50, 0, 0), thigh_R=(-24, 0, 0),
       shin_R=(46, 0, 0), upperarm_R=(30, 0, 10), forearm_R=(-90, 0, 0),
       upperarm_L=(30, 0, 0), forearm_L=(-40, 0, 0), root=("loc", 0, 0, -2.0)),
-    # stretched along the line, the instant before the blink
     dict(BURST, pivot=(78, 0, 0), thigh_L=(10, 0, 0), thigh_R=(20, 0, 0),
          root=("loc", 0, 0, 4.0), cape=(80, 0, 0)),
-    # (gone) the pose that arrives
     dict(BURST, pivot=(70, 0, 0), root=("loc", 0, 0, 3.0)),
     D(pivot=(30, 0, 0), thigh_L=(-26, 0, 0), shin_L=(36, 0, 0), thigh_R=(20, 0, 0),
       shin_R=(30, 0, 0), upperarm_R=(-40, 0, 0), forearm_R=(-50, 0, 0),
@@ -104,14 +95,12 @@ RAIL = [
     dict(STAND),
 ]
 
-# the fighting stance: the machine arm forward at the waist, the near foot ahead
 SET = D(pivot=(10, 0, 0), spine=(0, -10, 0), thigh_L=(14, 0, 0), thigh_R=(-24, 0, 0),
         shin_R=(20, 0, 0), upperarm_R=(-60, 0, 0), forearm_R=(-60, 0, 0),
         upperarm_L=(40, 0, 0), forearm_L=(-50, 0, 0), cape=(10, 0, 0),
         root=("loc", 0, 0, -0.6))
 SABER = [
     dict(SET),
-    # slash 1: raised over the shoulder, then cut down and through
     dict(SET, spine=(-4, 20, 0), upperarm_R=(-170, 0, 0), forearm_R=(10, 0, 0),
          pivot=(2, 0, 0), thigh_R=(-14, 0, 0), cape=(-10, 0, 0)),
     dict(SET, spine=(10, -28, 0), pivot=(24, 0, 0), upperarm_R=(-96, 0, 0),
@@ -120,14 +109,12 @@ SABER = [
     dict(SET, spine=(10, -20, 0), pivot=(22, 0, 0), upperarm_R=(-60, 0, 0),
          forearm_R=(-10, 0, 0), thigh_L=(28, 0, 0), thigh_R=(-28, 0, 0), shin_R=(26, 0, 0),
          cape=(30, 0, 0), root=("loc", 0, 0, -1.0)),
-    # slash 2: the back cut, from low at the hip up through
     dict(SET, spine=(10, 26, 0), pivot=(12, 0, 0), upperarm_R=(-20, 0, 0),
          forearm_R=(-10, 0, 0), thigh_L=(20, 0, 0), thigh_R=(-30, 0, 0), shin_R=(30, 0, 0),
          root=("loc", 0, 0, -1.0)),
     dict(SET, spine=(0, -30, 0), pivot=(26, 0, 0), upperarm_R=(-140, 0, 0),
          forearm_R=(-4, 0, 0), thigh_L=(34, 0, 0), thigh_R=(-36, 0, 0), shin_R=(36, 0, 0),
          cape=(46, 0, 0), root=("loc", 0, 0, -1.0)),
-    # hit 3, the armored thrust: coil with the beam back, then the long drive
     dict(SET, spine=(0, 34, 0), pivot=(18, 0, 0), upperarm_R=(30, 0, 8),
          forearm_R=(-100, 0, 0), thigh_L=(-30, 0, 0), shin_L=(40, 0, 0), thigh_R=(24, 0, 0),
          cape=(-6, 0, 0), root=("loc", 0, 0, -2.0)),
@@ -145,12 +132,10 @@ AIM = D(pivot=(0, 0, 0), spine=(-2, -14, 0), thigh_L=(10, 0, 0), thigh_R=(-14, 0
         forearm_L=(-40, 0, 0))
 CANNON = [
     dict(STAND),
-    # the arm swings up level, the feet set
     D(pivot=(8, 0, 0), spine=(0, -10, 0), thigh_L=(12, 0, 0), thigh_R=(-18, 0, 0),
       upperarm_R=(-60, 0, 0), forearm_R=(-30, 0, 0), upperarm_L=(30, 0, 0),
       forearm_L=(-40, 0, 0)),
     dict(AIM, root=("loc", 0, 0, -0.8)),
-    # the shot: the arm kicks up, the body rocks back
     dict(AIM, pivot=(-8, 0, 0), upperarm_R=(-104, 0, 0), thigh_L=(14, 0, 0),
          thigh_R=(-18, 0, 0), cape=(-14, 0, 0), root=("loc", -0.8, 0, -0.4)),
     dict(AIM, pivot=(-6, 0, 0), upperarm_R=(-100, 0, 0), cape=(-8, 0, 0),
@@ -160,7 +145,6 @@ CANNON = [
     dict(AIM, upperarm_R=(-80, 0, 0), forearm_R=(-14, 0, 0), spine=(0, -6, 0)),
 ]
 
-# the punch: sunk deep, the arm drawn far back; then the whole body goes with the fist
 PUNCH = [
     dict(SET, pivot=(14, 0, 0), spine=(0, 24, 0), upperarm_R=(50, 0, 6),
          forearm_R=(-96, 0, 0), thigh_L=(-14, 0, 0), thigh_R=(20, 0, 0),
@@ -174,7 +158,6 @@ PUNCH = [
     dict(SET, pivot=(26, 0, 0), spine=(2, 38, 0), upperarm_R=(62, 0, 8),
          forearm_R=(-106, 0, 0), thigh_L=(-36, 0, 0), shin_L=(42, 0, 0), thigh_R=(28, 0, 0),
          root=("loc", 0, 0, -2.5), cape=(-6, 0, 0)),
-    # release
     dict(SET, pivot=(40, 0, 0), spine=(14, -40, 0), upperarm_R=(-90, 0, 0),
          forearm_R=(-2, 0, 0), thigh_L=(50, 0, 0), thigh_R=(-56, 0, 0), shin_R=(14, 0, 0),
          cape=(66, 0, 0), cape_low=(30, 0, 0), root=("loc", 0, 0, -1.2)),
@@ -193,17 +176,13 @@ PUNCH = [
     dict(SET),
 ]
 
-# round 2 (review 2026-12-04-cyborg-move-2): afterimage dash, jet hop, grapple line, booster skate
 DASH = [
-    # the draw: low, leaning back into it
     D(pivot=(24, 0, 0), thigh_L=(-30, 0, 0), shin_L=(52, 0, 0), thigh_R=(-24, 0, 0),
       shin_R=(46, 0, 0), upperarm_R=(30, 0, 10), forearm_R=(-90, 0, 0), upperarm_L=(30, 0, 0),
       forearm_L=(-50, 0, 0), cape=(8, 0, 0), root=("loc", 0, 0, -2.0)),
-    # the push: stretched out low and flat, the machine arm back along the body
     D(pivot=(44, 0, 0), thigh_L=(52, 0, 0), shin_L=(30, 0, 0), thigh_R=(-30, 0, 0),
       shin_R=(60, 0, 0), upperarm_R=(40, 0, 6), forearm_R=(-30, 0, 0), upperarm_L=(60, 0, 0),
       forearm_L=(-20, 0, 0), cape=(70, 0, 0), cape_low=(34, 0, 0), root=("loc", 0, 0, -0.6)),
-    # the dash proper: x's run in the air, one leg ahead, the arm swept back, hair and cape flat
     D(pivot=(40, 0, 0), thigh_L=(60, 0, 0), shin_L=(36, 0, 0), thigh_R=(-24, 0, 0),
       shin_R=(70, 0, 0), upperarm_R=(50, 0, 6), forearm_R=(-20, 0, 0), upperarm_L=(50, 0, 0),
       forearm_L=(-30, 0, 0), cape=(80, 0, 0), cape_low=(40, 0, 0), root=("loc", 0, 0, -0.4)),
@@ -216,7 +195,6 @@ DASH = [
     D(pivot=(42, 0, 0), thigh_L=(56, 0, 0), shin_L=(30, 0, 0), thigh_R=(-30, 0, 0),
       shin_R=(66, 0, 0), upperarm_R=(48, 0, 6), forearm_R=(-24, 0, 0), upperarm_L=(52, 0, 0),
       forearm_L=(-30, 0, 0), cape=(82, 0, 0), cape_low=(42, 0, 0), root=("loc", 0, 0, -0.4)),
-    # the brake: heels dug in, the body thrown back upright, the cape catches up
     D(pivot=(10, 0, 0), thigh_L=(30, 0, 0), shin_L=(10, 0, 0), thigh_R=(-40, 0, 0),
       shin_R=(40, 0, 0), upperarm_R=(-40, 0, 0), forearm_R=(-50, 0, 0), upperarm_L=(40, 0, 0),
       forearm_L=(-40, 0, 0), cape=(-14, 0, 0), root=("loc", 0, 0, -1.0)),
@@ -227,19 +205,16 @@ DASH = [
     dict(SET),
 ]
 
-# the hop: crouch, boots fire, tucked over the top, legs reaching down, a soft landing
 HOP = [
     D(pivot=(20, 0, 0), thigh_L=(-34, 0, 0), shin_L=(56, 0, 0), thigh_R=(-30, 0, 0),
       shin_R=(52, 0, 0), upperarm_R=(36, 0, 10), forearm_R=(-70, 0, 0), upperarm_L=(30, 0, 0),
       forearm_L=(-50, 0, 0), cape=(8, 0, 0), root=("loc", 0, 0, -2.4)),
-    # the boots fire: the body stretches up, the arms trail
     D(pivot=(10, 0, 0), thigh_L=(6, 0, 0), shin_L=(10, 0, 0), thigh_R=(-6, 0, 0),
       shin_R=(14, 0, 0), upperarm_R=(-20, 0, 10), forearm_R=(-30, 0, 0), upperarm_L=(10, 0, -10),
       forearm_L=(-20, 0, 0), cape=(-16, 0, 0), cape_low=(-6, 0, 0), root=("loc", 0, 0, 1.4)),
     D(pivot=(18, 0, 0), thigh_L=(30, 0, 0), shin_L=(50, 0, 0), thigh_R=(40, 0, 0),
       shin_R=(60, 0, 0), upperarm_R=(-70, 0, 0), forearm_R=(-60, 0, 0), upperarm_L=(50, 0, 0),
       forearm_L=(-60, 0, 0), cape=(-20, 0, 0), root=("loc", 0, 0, 2.0)),
-    # over the top: tucked, leaning into the landing
     D(pivot=(28, 0, 0), thigh_L=(60, 0, 0), shin_L=(70, 0, 0), thigh_R=(70, 0, 0),
       shin_R=(80, 0, 0), upperarm_R=(-90, 0, 0), forearm_R=(-40, 0, 0), upperarm_L=(60, 0, 0),
       forearm_L=(-70, 0, 0), cape=(30, 0, 0), root=("loc", 0, 0, 2.4)),
@@ -249,7 +224,6 @@ HOP = [
     D(pivot=(22, 0, 0), thigh_L=(40, 0, 0), shin_L=(40, 0, 0), thigh_R=(30, 0, 0),
       shin_R=(30, 0, 0), upperarm_R=(-70, 0, 0), forearm_R=(-50, 0, 0), upperarm_L=(40, 0, 0),
       forearm_L=(-50, 0, 0), cape=(50, 0, 0), root=("loc", 0, 0, 2.0)),
-    # the landing thrusters flare: legs out, cape up
     D(pivot=(10, 0, 0), thigh_L=(20, 0, 0), shin_L=(10, 0, 0), thigh_R=(10, 0, 0),
       shin_R=(10, 0, 0), upperarm_R=(-30, 0, 10), forearm_R=(-40, 0, 0), upperarm_L=(30, 0, -10),
       forearm_L=(-30, 0, 0), cape=(60, 0, 0), cape_low=(30, 0, 0), root=("loc", 0, 0, 1.0)),
@@ -262,7 +236,6 @@ HOP = [
     dict(STAND),
 ]
 
-# the grapple: aim up and forward, fire, hang from the line and be reeled in, release
 GRAPPLE = [
     dict(STAND),
     D(pivot=(6, 0, 0), spine=(0, -10, 0), thigh_L=(8, 0, 0), thigh_R=(-14, 0, 0),
@@ -271,11 +244,9 @@ GRAPPLE = [
     D(pivot=(2, 0, 0), spine=(0, -14, 0), thigh_L=(10, 0, 0), thigh_R=(-16, 0, 0),
       upperarm_R=(-124, 0, 0), forearm_R=(-2, 0, 0), upperarm_L=(36, 0, 0),
       forearm_L=(-40, 0, 0), cape=(-8, 0, 0), root=("loc", -0.4, 0, -0.4)),
-    # the line is out: the arm holds it, the feet leave the ground
     D(pivot=(14, 0, 0), spine=(0, -14, 0), thigh_L=(30, 0, 0), thigh_R=(-10, 0, 0),
       shin_R=(40, 0, 0), upperarm_R=(-124, 0, 0), forearm_R=(-2, 0, 0), upperarm_L=(50, 0, 0),
       forearm_L=(-50, 0, 0), cape=(30, 0, 0), root=("loc", 0, 0, 1.0)),
-    # reeled along the line: the body hangs and swings forward, trailing legs
     D(pivot=(36, 0, 0), spine=(0, -10, 0), thigh_L=(50, 0, 0), shin_L=(20, 0, 0),
       thigh_R=(14, 0, 0), shin_R=(50, 0, 0), upperarm_R=(-130, 0, 0), forearm_R=(-2, 0, 0),
       upperarm_L=(60, 0, 0), forearm_L=(-30, 0, 0), cape=(70, 0, 0), cape_low=(34, 0, 0),
@@ -288,7 +259,6 @@ GRAPPLE = [
       thigh_R=(14, 0, 0), shin_R=(50, 0, 0), upperarm_R=(-130, 0, 0), forearm_R=(-2, 0, 0),
       upperarm_L=(60, 0, 0), forearm_L=(-30, 0, 0), cape=(76, 0, 0), cape_low=(38, 0, 0),
       root=("loc", 0, 0, 1.8)),
-    # at the post: the line lets go, the body swings up and over, legs reaching down
     D(pivot=(10, 0, 0), thigh_L=(40, 0, 0), shin_L=(30, 0, 0), thigh_R=(20, 0, 0),
       shin_R=(30, 0, 0), upperarm_R=(-70, 0, 0), forearm_R=(-30, 0, 0), upperarm_L=(40, 0, 0),
       forearm_L=(-50, 0, 0), cape=(20, 0, 0), root=("loc", 0, 0, 1.0)),
@@ -298,8 +268,6 @@ GRAPPLE = [
     dict(STAND),
 ]
 
-# the skate: low and long, the knees bent, the arms out for the balance; lean 1 left bank,
-# lean 2 right bank (the spine's y turn) while steering
 def skate(i):
     sw = (-1, 1)[i % 2]
     lean = (0, -8, -14, -8, 0, 8, 14, 8, 0, 0)[i]
@@ -312,9 +280,6 @@ def skate(i):
 
 SKATE = [skate(i) for i in range(10)]
 
-# round 3 (review 2026-12-04-cyborg-levels-2): charging on the move and a charge brace.
-# the run: 8 keys a stride pair, the cannon arm held level ahead the whole time, the free
-# arm pumping; keys 8 to 15 repeat the stride with the shot's recoil on keys 8 and 9.
 def run(i, kick=0.0):
     phase = 2 * math.pi * (i % 8) / 8
     right = math.sin(phase)
@@ -332,7 +297,6 @@ def run(i, kick=0.0):
 RUN = [run(i) for i in range(8)] + [run(i, (1.0, 0.6) [i] if i < 2 else 0.0)
                                     for i in range(8)]
 
-# the brace: feet wide, the cannon arm low and forward, the free hand on it; key 1 sinks
 BRACE = [
     D(pivot=(10, 0, 0), spine=(0, -16, 0), thigh_L=(20, 0, 0), shin_L=(22, 0, 0),
       thigh_R=(-26, 0, 0), shin_R=(20, 0, 0), upperarm_R=(-50, 0, 0), forearm_R=(-24, 0, 0),
@@ -354,3 +318,10 @@ for name, frames in LISTS.items():
     ACTIONS[name] = [(base + STEP * i, pose(**f)) for i, f in enumerate(frames)]
     SHOTS.append((f"kit_{name}", name, "right", [base + STEP * i for i in range(len(frames))],
                   HEAD))
+
+for arc in ("chop", "thrust"):
+    ACTIONS[f"sab_{arc}"] = [(t, {b: v for b, v in p.items() if b in SABER_BONES})
+                             for t, p in C.P.ACTIONS[arc]]
+    at = ACTIONS[f"sab_{arc}"][0][0]
+    SHOTS.append((f"kit_sab_{arc}", f"sab_{arc}", "right", [at + 10 * i for i in range(4)], HEAD))
+SHOTS.append(("kit_sab_idle", "idle_side", "right", [C.IDLE_SIDE, C.IDLE_SIDE + 40], HEAD))

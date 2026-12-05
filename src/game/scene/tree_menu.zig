@@ -1,0 +1,323 @@
+// the skill tree menu: the menu atlas as a view through the tree, the nodes at their spots in
+// their states, the bloom after a buy, the cursor, the branch's tag and the info line on its
+// board. screen sprites in this order, the world is not drawn behind it
+const std = @import("std");
+const art = @import("../art.zig");
+const Game = @import("../Game.zig");
+const Tree = @import("../tree.zig");
+const Menu = Tree.Menu;
+const text = @import("../text.zig");
+const words = Tree.words;
+const ink = @import("ink.zig");
+
+const parts = art.tree_parts;
+const Node = Tree.Node;
+
+pub const atlas_w = 960;
+pub const atlas_h = 720;
+const view_up = 70;
+const board_dx = 12;
+const board_gap = 2;
+const cursor_half = [2]f32{ 10, 11 };
+const bud_dy = 2;
+const bloom_dy = 9;
+const twig_step = 1.5;
+const trail = [_]u8{ 0, 2, 4, 6, 9, 12, 16 };
+const glints = [4][2]f32{ .{ -13, -6 }, .{ 12, -9 }, .{ 15, 5 }, .{ -10, 8 } };
+const petals = 9;
+const capsule_pitch = 6;
+const tag_at = [2]f32{ 4, 3 };
+
+const branch_names = [_][]const u8{
+    "Blade", "Body", "Signal", "Hands", "Forms", "Cyborg", "Vampire", "Werewolf",
+};
+
+pub fn camera(menu: *const Menu, view: [2]f32) [2]f32 {
+    const x = std.math.clamp(menu.focus[0] - view[0] / 2, 0, @max(0, atlas_w - view[0]));
+    const y = std.math.clamp(menu.focus[1] - view_up, 0, @max(0, atlas_h - view[1]));
+    return .{ @round(x), @round(y) };
+}
+
+fn branch_of(node: Node) u8 {
+    return @intCast(@backingInt(Tree.info(node).branch));
+}
+
+fn owned_in(tree: *const Tree, branch: Tree.Branch) [2]u32 {
+    var have: u32 = 0;
+    var all: u32 = 0;
+    for (std.enums.values(Node)) |node| {
+        if (Tree.info(node).branch != branch) continue;
+        all += 1;
+        have += @intFromBool(tree.owned.contains(node));
+    }
+    return .{ have, all };
+}
+
+fn lead_len(lead: []const [2]u16) f32 {
+    var total: f32 = 0;
+    for (lead[0 .. lead.len - 1], lead[1..]) |a, b| total += dist(a, b);
+    return total;
+}
+
+fn dist(a: [2]u16, b: [2]u16) f32 {
+    const dx = @as(f32, @floatFromInt(b[0])) - @as(f32, @floatFromInt(a[0]));
+    const dy = @as(f32, @floatFromInt(b[1])) - @as(f32, @floatFromInt(a[1]));
+    return @sqrt(dx * dx + dy * dy);
+}
+
+fn lead_at(lead: []const [2]u16, along: f32) [2]f32 {
+    var acc: f32 = 0;
+    for (lead[0 .. lead.len - 1], lead[1..]) |a, b| {
+        const d = dist(a, b);
+        if (acc + d >= along and d > 0) {
+            const t = (along - acc) / d;
+            const ax: f32 = @floatFromInt(a[0]);
+            const ay: f32 = @floatFromInt(a[1]);
+            const bx: f32 = @floatFromInt(b[0]);
+            const by: f32 = @floatFromInt(b[1]);
+            return .{ @round(ax + (bx - ax) * t), @round(ay + (by - ay) * t) };
+        }
+        acc += d;
+    }
+    const last = lead[lead.len - 1];
+    return .{ @floatFromInt(last[0]), @floatFromInt(last[1]) };
+}
+
+fn eased(t: f32) f32 {
+    return t * t * (3 - 2 * t);
+}
+
+pub fn draw(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+    const menu = &game.tree_menu;
+    const tree = &game.tree;
+    const cam = camera(menu, view);
+    var n: usize = 0;
+    out[n] = art.menu_atlas(-cam[0], -cam[1], atlas_w, atlas_h);
+    n += 1;
+    n += nodes(out[n..], game, cam, view);
+    if (menu.anim) |a| n += bloom(out[n..], a, cam);
+    n += hold_ring(out[n..], game, cam);
+    n += cursor(out[n..], game, cam);
+    n += tag(out[n..], tree, menu.node);
+    n += board(out[n..], game, view);
+    return n;
+}
+
+fn nodes(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+    const menu = &game.tree_menu;
+    const breathe = menu.ticks / 15 % 2 == 0;
+    var n: usize = 0;
+    for (std.enums.values(Node)) |node| {
+        const at = Menu.spot_of(node);
+        const sx = at[0] - cam[0];
+        const sy = at[1] + bud_dy - cam[1];
+        if (sx < -20 or sy < -30 or sx > view[0] + 20 or sy > view[1] + 20) continue;
+        const branch = branch_of(node);
+        const slot: u8 = blk: {
+            if (menu.anim) |a| if (a.node == node) {
+                break :blk parts.stage_slot(Menu.stage_of(a) orelse 0);
+            };
+            break :blk switch (Menu.status(&game.tree, node)) {
+                .owned => parts.stage_slot(Menu.stages - 1),
+                .locked, .no_tool => parts.slot_locked,
+                .too_dear => parts.stage_slot(0),
+                .buyable => if (breathe) parts.slot_rim else parts.stage_slot(0),
+            };
+        };
+        out[n] = parts.node(branch, slot, sx, sy);
+        n += 1;
+    }
+    return n;
+}
+
+fn bloom(out: []art.Sprite, a: Menu.Anim, cam: [2]f32) usize {
+    var n: usize = 0;
+    const at = Menu.spot_of(a.node);
+    const branch = branch_of(a.node);
+    const cx = at[0] - cam[0];
+    const cy = at[1] + bud_dy - cam[1] - bloom_dy;
+    if (Menu.light_of(a)) |t| {
+        const lead = Tree.spots.get(a.node).twig;
+        const head = eased(t) * lead_len(lead);
+        for (trail) |k| {
+            const along = head - @as(f32, @floatFromInt(k)) * twig_step;
+            if (along < 0) break;
+            const p = lead_at(lead, along);
+            const which: parts.Small = if (k < 3)
+                .light_big
+            else if (k < 9)
+                .light_mid
+            else
+                .light_dot;
+            out[n] = parts.small(which, p[0] - cam[0], p[1] - cam[1]);
+            n += 1;
+        }
+    }
+    if (Menu.burst_of(a)) |t| {
+        for (0..petals) |k| {
+            const kf: f32 = @floatFromInt(k);
+            const angle = kf / petals * std.math.tau + 0.4;
+            const speed = 14 + @as(f32, @floatFromInt(k % 3)) * 5;
+            const px = @round(cx + @cos(angle) * speed * t);
+            const py = @round(cy + @sin(angle) * speed * t * 0.8 + 18 * t * t);
+            if (t < 0.9) {
+                out[n] = parts.petal(branch, k % 2 == 1, t < 0.55, px, py);
+                n += 1;
+            }
+        }
+        if (t < 0.3) {
+            const r: u8 = @intFromFloat(@round(9 + t * 30));
+            out[n] = parts.ring(r, t >= 0.15, cx, cy);
+            n += 1;
+        }
+        if (t < 0.6) {
+            const step: usize = @intFromFloat(t * 20);
+            for (glints, 0..) |q, gk| {
+                if ((step + gk) % 3 == 0) continue;
+                out[n] = parts.small(.glint, @round(cx + q[0]), @round(cy + q[1] - t * 6));
+                n += 1;
+            }
+        }
+    }
+    for (std.enums.values(Node)) |child| {
+        const t = Menu.waking(a, child) orelse continue;
+        const spot = Menu.spot_of(child);
+        const r: u8 = @intFromFloat(@round(6 + t * 10));
+        out[n] = parts.ring(r, t >= 0.5, spot[0] - cam[0], spot[1] + bud_dy - cam[1] - 7);
+        n += 1;
+    }
+    return n;
+}
+
+fn hold_ring(out: []art.Sprite, game: *const Game, cam: [2]f32) usize {
+    const menu = &game.tree_menu;
+    if (menu.hold == 0) return 0;
+    const at = Menu.spot_of(menu.node);
+    const step = @min(menu.hold, parts.arc_frames);
+    out[0] = parts.arc(step, at[0] - cam[0], at[1] + bud_dy - cam[1] - 8);
+    return 1;
+}
+
+fn cursor(out: []art.Sprite, game: *const Game, cam: [2]f32) usize {
+    const menu = &game.tree_menu;
+    const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
+    const cx = menu.cursor[0] - cam[0];
+    const cy = menu.cursor[1] + bud_dy - cam[1] - 8;
+    const size: f32 = art.cursor_px;
+    const left = cx - cursor_half[0] - breathe;
+    const right = cx + cursor_half[0] + breathe - size;
+    const top = cy - cursor_half[1] - breathe;
+    const bottom = cy + cursor_half[1] + breathe - size;
+    const corners = [4][2]f32{
+        .{ left, top },
+        .{ right, top },
+        .{ left, bottom },
+        .{ right, bottom },
+    };
+    for (art.cursor, corners, 0..) |cell, c, i| out[i] = art.hud(@round(c[0]), @round(c[1]), cell);
+    return 4;
+}
+
+fn tag(out: []art.Sprite, tree: *const Tree, node: Node) usize {
+    const branch = Tree.info(node).branch;
+    out[0] = parts.tag(tag_at[0], tag_at[1]);
+    const count = owned_in(tree, branch);
+    var buf: [40]u8 = undefined;
+    const line = std.fmt.bufPrint(&buf, "{s} {d} of {d}", .{
+        branch_names[@backingInt(branch)],
+        count[0],
+        count[1],
+    }) catch unreachable;
+    const w: f32 = @floatFromInt(text.line_px(line));
+    const x = tag_at[0] + @floor((parts.tag_size[0] - w) / 2);
+    return 1 + ink.text_at(out[1..], line, x, tag_at[1] + 2, .{ .plain = .gild });
+}
+
+fn board(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+    const menu = &game.tree_menu;
+    const tree = &game.tree;
+    const bx = @floor((view[0] - parts.board_size[0]) / 2);
+    const by = view[1] - parts.board_size[1] - board_gap;
+    out[0] = parts.board(bx, by);
+    var n: usize = 1;
+    const node = menu.node;
+    const w = words.table.get(node);
+    const state = Menu.status(tree, node);
+    const x0 = bx + board_dx;
+    const y1 = by + parts.board_top + 3;
+    const y2 = by + parts.board_top + 18;
+    n += ink.text_at(out[n..], w.name, x0, y1, .{ .plain = .gild });
+    const xr = bx + parts.board_size[0] - board_dx;
+    var have_buf: [16]u8 = undefined;
+    const have = std.fmt.bufPrint(&have_buf, "have {d}", .{tree.enhancers}) catch unreachable;
+    const have_w: f32 = @floatFromInt(text.line_px(have));
+    n += ink.text_at(out[n..], have, xr - have_w, y1, .{});
+    if (state != .owned) {
+        const cost = Tree.info(node).cost;
+        const first = xr - have_w - 8 - @as(f32, @floatFromInt(@as(u32, cost) * capsule_pitch));
+        for (0..cost) |k| {
+            const short = state == .too_dear and k >= tree.enhancers;
+            const which: parts.Small = if (short) .capsule_red else .capsule_pink;
+            const kx: f32 = @floatFromInt(k * capsule_pitch);
+            out[n] = parts.small(which, first + kx + 3, y1 + 5);
+            n += 1;
+        }
+    }
+    var note_buf: [64]u8 = undefined;
+    const about = if (menu.note) |why| refusal(&note_buf, tree, node, why) else w.about;
+    n += ink.text_at(out[n..], about, x0, y2, .{});
+    return n;
+}
+
+pub fn refusal(buf: []u8, tree: *const Tree, node: Node, why: Menu.Status) []const u8 {
+    const i = Tree.info(node);
+    return switch (why) {
+        .locked => if (i.alt) |alt|
+            std.fmt.bufPrint(buf, "Needs {s} or {s} first", .{
+                words.name_of(i.parent.?),
+                words.name_of(alt),
+            }) catch unreachable
+        else
+            std.fmt.bufPrint(buf, "Needs {s} first", .{
+                words.name_of(i.parent.?),
+            }) catch unreachable,
+        .no_tool => switch (i.needs) {
+            .tool => |tool| std.fmt.bufPrint(buf, "Find the {s} first", .{
+                words.tool_name(tool),
+            }) catch unreachable,
+            else => "Not yet",
+        },
+        .too_dear => blk: {
+            const short = i.cost - @min(i.cost, tree.enhancers);
+            break :blk std.fmt.bufPrint(buf, "Needs {d} more enhancer{s}", .{
+                short,
+                if (short == 1) "" else "s",
+            }) catch unreachable;
+        },
+        .owned, .buyable => "",
+    };
+}
+
+test "the camera follows the focus and stays inside the atlas" {
+    var m: Menu = .{};
+    for ([_][2]f32{ .{ 0, 0 }, .{ 480, 360 }, .{ 960, 720 } }) |f| {
+        m.focus = f;
+        for ([_][2]f32{ .{ 240, 180 }, .{ 320, 180 }, .{ 420, 180 } }) |view| {
+            const cam = camera(&m, view);
+            try std.testing.expect(cam[0] >= 0 and cam[0] + view[0] <= atlas_w);
+            try std.testing.expect(cam[1] >= 0 and cam[1] + view[1] <= atlas_h);
+        }
+    }
+}
+
+test "every refusal names what is missing and fits the board" {
+    var buf: [64]u8 = undefined;
+    for (std.enums.values(Node)) |node| {
+        var tree: Tree = .{ .enhancers = 0 };
+        const why = Menu.status(&tree, node);
+        if (why == .owned or why == .buyable) continue;
+        const line = refusal(&buf, &tree, node, why);
+        try std.testing.expect(line.len > 0);
+        try std.testing.expect(text.line_px(line) <= words.max_about_px);
+    }
+}
