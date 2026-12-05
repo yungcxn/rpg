@@ -1,6 +1,16 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
+- structure-fix merged (wolf, player, tripod, crab whole; page 2026-12-05-structure in
+  ask.txt). Left: tripod look a and crab looks a and c (drafts) fail the check; a group weld
+  drops lines under 5 px in unflagged shots too (q: a per pair weld?); px rasterize of the
+  wolf overwrites 492 px of hand edits (pounce rakes), and re-exports flip tie pixels (q: a
+  recorded delta tool?)
+- noticed (lane verify2): fit.zig Space.limit @intCasts a negative limit (a box narrower
+  than its margins gives a comptime error that names no box); flat_rect finds the whole plate
+  only for solid rectangles: a comptime check per real plate
+- crew crew-live-2 (lane crew-live): every job's chat live on the board at once (stream-json
+  into <job>/run.jsonl, no token change; the main session never reads it)
 - tree-weld merged (structure checks, welded tree); next after the save point: crew
   tree-weld-2 (bud stems on the trunk, the werewolf bough's bark to fur taper, lobed leaf
   masses, vampire spurs grown) and crew structure-fix-1 (wolf 15, player 4, tripod 4, crab 2,
@@ -9,9 +19,21 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   tree was rendered without bark textures and its bake (grid and sky) lives only in a
   scratch tool: a repo tool; zig build test failed once with no test name (seen by two
   lanes, a seed dependent flake?); a hand resolved merge rerun merges again (git decides)
-- crew verify-2 (lane verify2): fit.zig's placement math in lean, vectors replayed
-- crew cards-gold-1 (lane cards-gold): name plate +2 px (waivers go), gold plate +1 px, the
-  gold card bright gold, the reverse tug take-off; page 2026-12-05-cards-gold
+- checked 2026-12-05 (the user: long sessions checked): all five long jobs edit files within
+  30 min; leopard-2, ui-build-1, specialties-1, cards-gold-1, verify-2 queue on slot 1
+  with plain flock (started before heavy.zig) while slots 2 to 4 idle; none wrote its lane
+  log during the work though every brief asks it (a protocol gap: the lane log or result
+  written early is not enforced)
+- cards-gold merged and answered (the user: right sides nice; slot numbers and page text 2 px
+  lower, done). Weak: the gold thumb on the belt mostly dark plate; Short Fuse's bars faint
+  on gold; no ctl command gives cards. q: a gold card on a free slot while another gold is
+  worn: refused with a note, or open the slot pick to swap it in place (the agent: swap)?
+- game windows (the user: many rpg windows at once): every window run now holds cpu slot 1
+  plus the gpu slot (heavy.zig, ctl), so lanes from before heavy.zig (plain flock on slot 1)
+  and new ones never open two windows; headless runs stay on 4 slots. Next (the user: no
+  needless serializing): a real gpu offscreen mode in the engine (headless today needs
+  VK_EXT_headless_surface, lavapipe only; the nvidia gpu fails ErrorExtensionNotPresent):
+  render to an image with no surface, then the gate's gpu runs need no window at all
 - crew specialties-1 (lane specialties): Boundary, Freewheel, Shed, Turnabout, Footing in code
   with explorer walks and lean; kite and pigeonhole not built
 - machine (the user 2026-12-05: "we can use my machine better ... its fully okay"):
@@ -21,8 +43,12 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   (100 to 200) are read nowhere: Game.max_health 6 and Game.max_stamina 100 cap hurt, heal,
   the well, apples and regen; the dev start's 16 shows nothing. Fix with the hud after lane
   ui-build merges: the hearts follow max health, the bar grows longer per vessel (the user)
-- crew leopard-2 (opus, worktree rpg-lanes/leopard): the leopard draft redo (round 1 failed
-  the bar: lumpy dark bodies, no cat read at 1x); page 2026-12-05-leopard
+- leopard-3 done (opus, 10.5 usd), not shown: style now matches the morphs (style sheet in
+  its result), but all 4 takes read as bears front on (critics 2 to 3 of 5 as a leopard). Cause:
+  the brief's heavy build and a muted palette that hides the gold coat and rosettes. Waits on
+  the user: how far the leopard may break the morphs' muted palette (the agent: a gold coat
+  with strong black rosettes, a lean powerful build, a small head, a longer muzzle). Page
+  2026-12-05-leopard-3 and scratch (316 MB) to trash after round 4 starts
 - noticed (lane cards-fix): taps with step 1 between lose the second press (no release
   tick; tests/live/cards.txt still has one: tap right, step 1, tap left); the tap union lives
   in control.zig (a queue with a release tick per tap would end it); the slot pick golden
@@ -128,7 +154,7 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   links, crew rules, ...) into agent/ (README, playbooks, kb); the skill keeps only the
   generic method and points at the project's agent/ for the rest
 - verify catch up: tree.buy, pieces, health in lean and the cards walked (merged); left:
-  fit.zig's align and margin math in lean (crew verify-2, running), a gate line for src logic
+  fit.zig and flat_rect proven (merged); left: a gate line for src logic
   changes with no verify line (after lane tree-weld, which edits gate.zig); health follows the tree
   once fixed (the lean model takes full as a parameter)
 - generic features after the queue (kb/design.txt generic features): a string table for

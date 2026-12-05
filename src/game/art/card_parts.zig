@@ -31,7 +31,7 @@ pub const pocket_pitch = [2]f32{ 52, 76 };
 pub const pocket_w = 46;
 pub const pocket_h = 62;
 pub const plate_at = [2]f32{ 4, 31 };
-pub const plate_size = [2]f32{ 36, 23 };
+pub const plate_size = [2]f32{ 38, 23 };
 
 const face_per_row = 20;
 

@@ -1,6 +1,7 @@
 # the card binder: open it from the pause menu beside the well, wear the first card (lift, turn,
-# slide into the belt strip), take it off, close it again (run: ctl --launch --float
-# @tests/live/cards.txt); the world draws again as before once it is closed
+# slide into the belt strip), take it off (pull, beat, flight back to its pocket, flip), close
+# it again (run: ctl --launch --float @tests/live/cards.txt); the world draws again as before
+# once it is closed
 pause
 fx impact off
 fx wind off
@@ -39,6 +40,12 @@ tap left
 step 3
 tap interact
 step 3
+probe
+expect diff>0.1 palette=100.00
+step 7
+probe
+expect diff>0.1 palette=100.00
+step 6
 probe
 step 1
 probe

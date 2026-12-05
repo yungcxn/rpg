@@ -74,7 +74,7 @@ pub const kind_names = std.enums.EnumArray(Kind, []const u8).init(.{
 pub const max_name_rows = 2;
 pub const about_rows = 8;
 pub const about_pad = 4;
-pub const gold_name_line = art.font.cap + 2;
+pub const gold_name_line = art.font.cap + 3;
 pub const name_line = art.font.cap + 4;
 
 const folio_seed = [2]u16{ 60, 100 };
@@ -275,8 +275,6 @@ pub const name_gild = blk: {
     break :blk t;
 };
 
-const margin_waivers = [_]Card{ .hand_me_down, .nose_for_trouble };
-
 pub const name_lines = blk: {
     @setEvalBranchQuota(10_000_000);
     var t: std.EnumArray(Card, []const u8) = .initUndefined();
@@ -286,17 +284,10 @@ pub const name_lines = blk: {
         const plate = plates.get(card);
         const look = name_look(i.gold);
         const strict: fit.Space = .{ .w = plate.w, .h = plate.h };
-        const loose: fit.Space = .{ .w = plate.w, .h = plate.h, .edge = 0 };
-        const waived = std.mem.indexOfScalar(Card, &margin_waivers, card) != null;
-        const kept = break_name(i.name, i.name_break, strict, look);
-        if (kept) |laid| {
-            if (waived) bad = bad ++ i.name ++ " (waiver not needed), ";
-            t.set(card, laid);
-        } else if (break_name(i.name, i.name_break, loose, look)) |laid| {
-            if (!waived) bad = bad ++ i.name ++ " (no margin), ";
+        if (break_name(i.name, i.name_break, strict, look)) |laid| {
             t.set(card, laid);
         } else {
-            bad = bad ++ i.name ++ " (does not fit edge to edge), ";
+            bad = bad ++ i.name ++ " (no margin), ";
             t.set(card, i.name);
         }
     }
@@ -386,17 +377,6 @@ test "a hyphen stopgap goes once the plate holds the hyphenated name with its ma
     errdefer std.debug.print("featherweight with its hyphen needs a plate {d} px wide\n", .{needs});
     try std.testing.expect(!space.fits(hyphen, look, .center));
     try std.testing.expect(space.fits(info(.featherweight).name_break, look, .center));
-}
-
-test "waived names really need it: the margin does not fit, the edge does" {
-    for (margin_waivers) |card| {
-        const plate = plates.get(card);
-        const look = name_look(info(card).gold);
-        const strict: fit.Space = .{ .w = plate.w, .h = plate.h };
-        const loose: fit.Space = .{ .w = plate.w, .h = plate.h, .edge = 0 };
-        try std.testing.expect(!strict.fits(name_lines.get(card), look, .center));
-        try std.testing.expect(loose.fits(name_lines.get(card), look, .center));
-    }
 }
 
 test "every card has its name, kind, text and a catch if gold" {

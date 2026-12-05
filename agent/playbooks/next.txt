@@ -48,6 +48,12 @@ orchestrates, no subagents, no forks, no resumes).
   write. Writing jobs run in their own worktree, job dir in main (playbooks/lanes.txt), in auto
   permission mode (the user 2026-12-04): tool names to --tools, rules (Bash(zig fmt:*)) to
   --allowedTools.
+- long jobs (the user 2026-12-05: "really long sessions should be checked by you"): past
+  its kind's usual time (a page 15 to 40 min, a lane 30 to 90 min, opus art up to 2 h) the
+  main session reads a job's progress, not only its pid: its newest files in the worktree,
+  its lane log and result.txt, and what it waits on (fuser on the slot locks: a waiter on
+  slot 1 while slots 2 to 4 idle is a job from before heavy.zig). Stuck (no file touched in
+  30 min, no lock wait): stop it and restart fresh with what it found.
 - check at every step: zig run agent/tools/crew.zig -- check (the start hook prints it
   too): running jobs with their minutes, lost ones (no end reported, process gone). A job
   running far over its kind's usual time or lost: stop it (kill -- -<pid>, its own process

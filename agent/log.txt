@@ -210,3 +210,6 @@
 2026-12-05-21 lane tree-bud merged
 2026-12-05-22 lane verify merged: tree.buy, pieces, health in lean, cards walked
 2026-12-05-23 tree weld, heavy slots, lane tool merged
+2026-12-05-24 lane cards-gold merged
+2026-12-05-25 debt: slow zig run agent/tools/ctl.zig -- --launch
+2026-12-05-26 structure-fix, verify2 merged; one game window at a time

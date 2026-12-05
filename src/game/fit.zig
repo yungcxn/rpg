@@ -151,9 +151,7 @@ pub const Space = struct {
         return @intCast(@as(i32, self.w) - self.edge - b.right - start);
     }
 
-    pub fn x_of(self: Space, row: []const u8, look: Look, how: Align) i32 {
-        const e = extent(row, look);
-        if (e.empty()) return 0;
+    pub fn x_at(self: Space, e: Extent, how: Align) i32 {
         const room: i32 = self.w;
         return switch (how) {
             .left => self.edge - e.left,
@@ -162,10 +160,20 @@ pub const Space = struct {
         };
     }
 
+    pub fn x_of(self: Space, row: []const u8, look: Look, how: Align) i32 {
+        const e = extent(row, look);
+        if (e.empty()) return 0;
+        return self.x_at(e, how);
+    }
+
+    pub fn y_at(self: Space, e: Extent) i32 {
+        return @divFloor(@as(i32, self.h) - e.height(), 2) - e.top;
+    }
+
     pub fn y_of(self: Space, block: []const u8, look: Look) i32 {
         const e = extent(block, look);
         if (e.empty()) return 0;
-        return @divFloor(@as(i32, self.h) - e.height(), 2) - e.top;
+        return self.y_at(e);
     }
 
     pub fn fits_at(self: Space, x: i32, y: i32, block: []const u8, look: Look) bool {
@@ -176,30 +184,44 @@ pub const Space = struct {
         return y + e.top >= self.edge and y + e.bottom <= @as(i32, self.h) - self.edge;
     }
 
-    fn across(self: Space, x: i32, e: Extent) bool {
+    pub fn across(self: Space, x: i32, e: Extent) bool {
         return x + e.left >= self.edge and x + e.right <= @as(i32, self.w) - self.edge;
     }
 
-    pub fn fits(self: Space, block: []const u8, look: Look, how: Align) bool {
-        var rows = std.mem.splitScalar(u8, block, '\n');
-        var above: ?Extent = null;
-        var index: i32 = 0;
-        while (rows.next()) |row| : (index += 1) {
-            const e = extent(row, look);
-            if (!self.across(self.x_of(row, look, how), e)) return false;
+    pub const Stack = struct {
+        above: ?Extent = null,
+        index: i32 = 0,
+        whole: Extent = .{},
 
-            if (above) |prev| {
-                if (!e.empty() and prev.bottom + 1 > e.top + index * look.line) return false;
-            }
-            above = if (e.empty()) null else .{
+        pub fn push(self: *Stack, space: Space, e: Extent, how: Align, line: i32) bool {
+            const x = if (e.empty()) 0 else space.x_at(e, how);
+            const placed: Extent = if (e.empty()) .{} else .{
                 .left = e.left,
                 .right = e.right,
-                .top = e.top + index * look.line,
-                .bottom = e.bottom + index * look.line,
+                .top = e.top + self.index * line,
+                .bottom = e.bottom + self.index * line,
             };
+            const apart = if (self.above) |prev|
+                e.empty() or prev.bottom + 1 <= placed.top
+            else
+                true;
+            self.above = if (e.empty()) null else placed;
+            self.index += 1;
+            if (!e.empty()) self.whole.take(placed.left, placed.right, placed.top, placed.bottom);
+            return space.across(x, e) and apart;
         }
-        const e = extent(block, look);
-        return self.h == 0 or e.height() + 2 * self.edge <= self.h;
+
+        pub fn done(self: Stack, space: Space) bool {
+            return space.h == 0 or self.whole.height() + 2 * space.edge <= space.h;
+        }
+    };
+
+    pub fn fits(self: Space, block: []const u8, look: Look, how: Align) bool {
+        var rows = std.mem.splitScalar(u8, block, '\n');
+        var stack: Stack = .{};
+        var ok = true;
+        while (rows.next()) |row| ok = stack.push(self, extent(row, look), how, look.line) and ok;
+        return ok and stack.done(self);
     }
 
     pub fn require(
@@ -297,6 +319,28 @@ fn atlas_pixel(comptime atlas: Atlas, x: usize, y: usize) u8 {
     return @intCast(word >> @intCast(x % 8 * 4) & 0xf);
 }
 
+pub fn runs_around(pixels: anytype, seed_x: usize, seed_y: usize) Rect {
+    const color = pixels.at(seed_x, seed_y);
+    var x0: usize = seed_x;
+    while (x0 > 0 and pixels.at(x0 - 1, seed_y) == color) x0 -= 1;
+
+    var x1: usize = seed_x + 1;
+    while (pixels.at(x1, seed_y) == color) x1 += 1;
+
+    var y0: usize = seed_y;
+    while (y0 > 0 and pixels.at(seed_x, y0 - 1) == color) y0 -= 1;
+
+    var y1: usize = seed_y + 1;
+    while (pixels.at(seed_x, y1) == color) y1 += 1;
+
+    return .{
+        .x = @intCast(x0),
+        .y = @intCast(y0),
+        .w = @intCast(x1 - x0),
+        .h = @intCast(y1 - y0),
+    };
+}
+
 pub fn flat_rect(
     comptime atlas: Atlas,
     comptime cell: u32,
@@ -304,23 +348,20 @@ pub fn flat_rect(
     comptime seed_y: u16,
 ) Rect {
     @setEvalBranchQuota(1_000_000);
-    const at: art.Cell = @bitCast(cell);
-    const left = @as(usize, at.tx) * tile_px;
-    const top = @as(usize, at.ty) * tile_px;
-    const color = atlas_pixel(atlas, left + seed_x, top + seed_y);
-    var x0: usize = seed_x;
-    while (x0 > 0 and atlas_pixel(atlas, left + x0 - 1, top + seed_y) == color) x0 -= 1;
+    const origin: art.Cell = @bitCast(cell);
+    const Pixels = struct {
+        left: usize,
+        top: usize,
 
-    var x1: usize = seed_x + 1;
-    while (atlas_pixel(atlas, left + x1, top + seed_y) == color) x1 += 1;
-
-    var y0: usize = seed_y;
-    while (y0 > 0 and atlas_pixel(atlas, left + seed_x, top + y0 - 1) == color) y0 -= 1;
-
-    var y1: usize = seed_y + 1;
-    while (atlas_pixel(atlas, left + seed_x, top + y1) == color) y1 += 1;
-
-    return .{ .x = x0, .y = y0, .w = x1 - x0, .h = y1 - y0 };
+        fn at(self: @This(), x: usize, y: usize) u8 {
+            return atlas_pixel(atlas, self.left + x, self.top + y);
+        }
+    };
+    const pixels: Pixels = .{
+        .left = @as(usize, origin.tx) * tile_px,
+        .top = @as(usize, origin.ty) * tile_px,
+    };
+    return runs_around(pixels, seed_x, seed_y);
 }
 
 pub fn px_bounds(s: art.Sprite) [4]f32 {

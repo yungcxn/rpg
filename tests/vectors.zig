@@ -11,6 +11,8 @@ const wrap_files = [_][]const u8{
 const tree_cases = @embedFile("vectors/tree.txt");
 const pieces_cases = @embedFile("vectors/pieces.txt");
 const health_cases = @embedFile("vectors/health.txt");
+const fit_cases = @embedFile("vectors/fit.txt");
+const flat_cases = @embedFile("vectors/flat.txt");
 
 test "text.Pen and dialogue.Rows match the proven lean model on every vector" {
     var total: usize = 0;
@@ -196,4 +198,125 @@ test "health.hit and health.heal match the proven lean model" {
         n += 1;
     }
     try std.testing.expect(n >= 500);
+}
+
+fn parse_ints(comptime count: usize, text: []const u8) ![count]i32 {
+    var out: [count]i32 = undefined;
+    var fields = std.mem.tokenizeAny(u8, text, " ,");
+    for (&out) |*value| value.* = try std.fmt.parseInt(i32, fields.next().?, 10);
+    return out;
+}
+
+test "fit placement: x_at, y_at, across and the row stack match the proven lean model" {
+    const fit = sim.fit;
+    var lines = std.mem.splitScalar(u8, fit_cases, '\n');
+    _ = lines.next().?;
+    var counts: [4]usize = @splat(0);
+    var accepted: usize = 0;
+    while (lines.next()) |line| {
+        if (line.len == 0) continue;
+        const arrow = std.mem.find(u8, line, " => ").?;
+        const space = std.mem.find(u8, line, " ").?;
+        const kind = line[0..space];
+        const head = line[space + 1 .. arrow];
+        const answer = line[arrow + 4 ..];
+        if (std.mem.eql(u8, kind, "x")) {
+            const v = try parse_ints(5, head);
+            const want = try parse_ints(2, answer);
+            const how: fit.Align = @fromBackingInt(@intCast(v[2]));
+            const box: fit.Space = .{ .w = @intCast(v[0]), .edge = @intCast(v[1]) };
+            const e: fit.Extent = .{ .left = v[3], .right = v[4], .top = 0, .bottom = 0 };
+            const x = box.x_at(e, how);
+            try std.testing.expectEqual(want[0], x);
+            try std.testing.expectEqual(want[1] == 1, box.across(x, e));
+            counts[0] += 1;
+        } else if (std.mem.eql(u8, kind, "y")) {
+            const v = try parse_ints(4, head);
+            const want = try parse_ints(2, answer);
+            const box: fit.Space = .{ .w = 0, .h = @intCast(v[0]), .edge = @intCast(v[1]) };
+            const e: fit.Extent = .{ .left = 0, .right = 0, .top = v[2], .bottom = v[3] };
+            const y = box.y_at(e);
+            try std.testing.expectEqual(want[0], y);
+            const inside = y + e.top >= v[1] and y + e.bottom <= v[0] - v[1];
+            try std.testing.expectEqual(want[1] == 1, inside);
+            counts[1] += 1;
+        } else if (std.mem.eql(u8, kind, "across")) {
+            const v = try parse_ints(5, head);
+            const box: fit.Space = .{ .w = @intCast(v[0]), .edge = @intCast(v[1]) };
+            const e: fit.Extent = .{ .left = v[3], .right = v[4], .top = 0, .bottom = 0 };
+            try std.testing.expectEqual(answer[0] == '1', box.across(v[2], e));
+            counts[2] += 1;
+        } else {
+            var fields = std.mem.tokenizeScalar(u8, head, ' ');
+            var numbers: [5]i32 = undefined;
+            for (&numbers) |*value| {
+                value.* = try std.fmt.parseInt(i32, fields.next().?, 10);
+            }
+            const box: fit.Space = .{
+                .w = @intCast(numbers[0]),
+                .h = @intCast(numbers[1]),
+                .edge = @intCast(numbers[2]),
+            };
+            const how: fit.Align = @fromBackingInt(@intCast(numbers[4]));
+            var stack: fit.Space.Stack = .{};
+            var ok = true;
+            var rows = std.mem.splitScalar(u8, fields.next().?, ';');
+            while (rows.next()) |token| {
+                const e: fit.Extent = if (std.mem.eql(u8, token, "-")) .{} else blk: {
+                    const v = try parse_ints(4, token);
+                    break :blk .{ .left = v[0], .right = v[1], .top = v[2], .bottom = v[3] };
+                };
+                ok = stack.push(box, e, how, numbers[3]) and ok;
+            }
+            ok = ok and stack.done(box);
+            try std.testing.expectEqual(answer[0] == '1', ok);
+            accepted += @intFromBool(ok);
+            counts[3] += 1;
+        }
+    }
+    try std.testing.expect(counts[0] >= 1000 and counts[1] >= 1000 and counts[2] >= 1000);
+    try std.testing.expect(counts[3] >= 600 and accepted >= 100 and accepted + 100 <= counts[3]);
+}
+
+const Grid = struct {
+    cols: usize,
+    rows: usize,
+    cells: []const u8,
+
+    pub fn at(self: Grid, x: usize, y: usize) u8 {
+        if (x >= self.cols or y >= self.rows) return 255;
+        return self.cells[y * self.cols + x];
+    }
+};
+
+test "fit.runs_around matches the proven lean walks on every grid" {
+    var lines = std.mem.splitScalar(u8, flat_cases, '\n');
+    _ = lines.next().?;
+    var n: usize = 0;
+    var cells: [128]u8 = undefined;
+    while (lines.next()) |line| {
+        if (line.len == 0) continue;
+        const arrow = std.mem.find(u8, line, " => ").?;
+        var head = std.mem.tokenizeScalar(u8, line[0..arrow], ' ');
+        const cols = try std.fmt.parseInt(usize, head.next().?, 10);
+        const rows = try std.fmt.parseInt(usize, head.next().?, 10);
+        var len: usize = 0;
+        for (head.next().?) |ch| {
+            if (ch == '/') continue;
+            cells[len] = ch - '0';
+            len += 1;
+        }
+        try std.testing.expectEqual(cols * rows, len);
+        const seed_x = try std.fmt.parseInt(usize, head.next().?, 10);
+        const seed_y = try std.fmt.parseInt(usize, head.next().?, 10);
+        const grid: Grid = .{ .cols = cols, .rows = rows, .cells = cells[0..len] };
+        const got = sim.fit.runs_around(grid, seed_x, seed_y);
+        const want = try parse_ints(4, line[arrow + 4 ..]);
+        try std.testing.expectEqual(want[0], got.x);
+        try std.testing.expectEqual(want[1], got.y);
+        try std.testing.expectEqual(want[2], got.w);
+        try std.testing.expectEqual(want[3], got.h);
+        n += 1;
+    }
+    try std.testing.expect(n >= 800);
 }

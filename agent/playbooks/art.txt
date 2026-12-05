@@ -22,6 +22,11 @@ checks would reject, and every user verdict sharpens those checks.
   stays pixel for pixel. No fixes the user did not ask for (critics' weak spots lost
   twice: cyborg2, crab2).
 
+- a new form, creature or character (the user 2026-12-05, leopard round 2 "horrible ... to
+  feminine ... more like a cat"): a style study of the approved ones first (the morphs: 3d
+  heads, dark muted values, heavy natural anatomy), every take shown beside them at the same
+  scale; never a hand drawn face pasted on a 3d body; a take the main session's own look
+  finds below a hard rule (dark fantasy, not goofy) is iterated, never shown with a caveat.
 2. route:
 - character or creature: playbooks/3d-pixel.txt (blender model -> raster), drawn heads.
 - prop or building: px shape specs (agent/art/<name>.txt, kb/art-tools.txt), kitbash

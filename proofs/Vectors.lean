@@ -2,6 +2,8 @@ import Proofs.Wrap
 import Proofs.TreeBuy
 import Proofs.Pieces
 import Proofs.Health
+import Proofs.Fit
+import Proofs.Flat
 
 /-! test vectors for tests/vectors.zig: `vectors <dir>` writes one file per model,
 `vectors check <dir>` fails when a file differs (the model or the cases changed without
@@ -206,12 +208,172 @@ def healthText : String := Id.run do
     out := out ++ [healthLine 0 a b 0, healthLine 1 a b c]
   return "\n".intercalate out ++ "\n"
 
+/-! fit.txt (proofs/Proofs/Fit.lean, src/game/fit.zig Space.x_at, y_at, across, Stack):
+`x w edge how l r => x across` (how 0 left, 1 center, 2 right), `y h edge t b => y inside`,
+`across w edge x l r => 0 or 1`, `stack w h edge line how rows => 0 or 1` (rows
+`l,r,t,b` joined by `;`, `-` a blank row). flat.txt (Flat.lean, fit.zig runs_around):
+`cols rows grid sx sy => x y w h` (grid rows of color digits joined by `/`, a px outside the
+grid is another color than any inside). -/
+
+def alignOf : Nat → Fit.Align
+  | 0 => .left
+  | 1 => .center
+  | _ => .right
+
+def b2 (b : Bool) : String := if b then "1" else "0"
+
+def xLine (w edge how : Nat) (e : Fit.Ext) : String :=
+  let x := Fit.xAt w edge (alignOf how) e
+  s!"x {w} {edge} {how} {e.l} {e.r} => {x} {b2 (decide (Fit.across w edge x e))}"
+
+def yLine (h edge : Nat) (e : Fit.Ext) : String :=
+  let y := Fit.yAt h e
+  s!"y {h} {edge} {e.t} {e.b} => {y} {b2 (decide (edge ≤ y + e.t ∧ y + e.b ≤ (h : Int) - edge))}"
+
+def acrossLine (w edge : Nat) (x : Int) (e : Fit.Ext) : String :=
+  s!"across {w} {edge} {x} {e.l} {e.r} => {b2 (decide (Fit.across w edge x e))}"
+
+def rowTok : Option Fit.Ext → String
+  | none => "-"
+  | some e => s!"{e.l},{e.r},{e.t},{e.b}"
+
+def stackLine (w h edge line how : Nat) (rows : List (Option Fit.Ext)) : String :=
+  let ok := Fit.stackFits w h edge line (alignOf how) rows
+  s!"stack {w} {h} {edge} {line} {how} {";".intercalate (rows.map rowTok)} => {b2 ok}"
+
+/-- a signed draw in [-n, n] -/
+def signed (s n : Nat) : Int := Int.ofNat (high s % (2 * n + 1)) - n
+
+def fitEdges : List Nat := [0, 1, 2, 3]
+def fitWidths : List Nat := [0, 1, 2, 3, 8, 9]
+def fitLefts : List Int := [-3, 0, 2]
+
+def fitText : String := Id.run do
+  let mut out := ["# placement vectors: x, y, across, stack (Fit.lean)"]
+  for edge in fitEdges do
+    for width in fitWidths do
+      for l in fitLefts do
+        for delta in [-2, -1, 0, 1, 2, 3] do
+          let w := (width : Int) + 2 * edge + delta
+          if w ≥ 0 then
+            let e : Fit.Ext := ⟨l, l + width, 1, 1 + width⟩
+            for how in [0, 1, 2] do
+              out := out ++ [xLine w.toNat edge how e, yLine w.toNat edge e]
+            for x in [-1, 0, 1, 4] do
+              out := out ++ [acrossLine w.toNat edge x e]
+  let mut s := 11
+  for _ in [0:400] do
+    s := lcg s
+    let w := high s % 65536
+    s := lcg s
+    let edge := high s % 256
+    s := lcg s
+    let l := signed s 524288
+    s := lcg s
+    let width := high s % 70000
+    s := lcg s
+    let top := signed s 524288
+    s := lcg s
+    let tall := high s % 70000
+    s := lcg s
+    let e : Fit.Ext := ⟨l, l + width, top, top + tall⟩
+    s := lcg s
+    out := out ++ [xLine w edge (high s % 3) e, yLine w edge e,
+      acrossLine w edge (signed s 70000) e]
+  for _ in [0:600] do
+    s := lcg s
+    let n := 1 + high s % 6
+    let mut rows : List (Option Fit.Ext) := []
+    for _ in [0:n] do
+      s := lcg s
+      if high s % 5 = 0 then rows := rows ++ [none]
+      else
+        s := lcg s
+        let l := signed s 4
+        s := lcg s
+        let width := 1 + high s % 40
+        s := lcg s
+        let t := signed s 2
+        s := lcg s
+        let tall := 1 + high s % 9
+        rows := rows ++ [some ⟨l, l + width, t, t + tall⟩]
+    s := lcg s
+    let edge := high s % 3
+    s := lcg s
+    let line := 4 + high s % 9
+    s := lcg s
+    let how := high s % 3
+    let widest := rows.foldl (fun m o => match o with | none => m | some e => max m e.w) 0
+    s := lcg s
+    let w := (widest + 2 * edge + signed s 2).toNat
+    let whole := Fit.wholeH (Fit.run w edge line (alignOf how) {} rows).whole
+    s := lcg s
+    let h := if high s % 4 = 0 then 0 else (whole + 2 * edge + signed s 2).toNat
+    out := out ++ [stackLine w h edge line how rows]
+  return "\n".intercalate out ++ "\n"
+
+def gridText (g : List (List Nat)) : String := "/".intercalate (g.map fun r =>
+  "".intercalate (r.map toString))
+
+def pxAt (g : List (List Nat)) (x y : Nat) : Nat := ((g[y]?).bind (·[x]?)).getD 255
+
+def flatLine (g : List (List Nat)) (sx sy : Nat) : String :=
+  let c := pxAt g sx sy
+  let fuel := 64
+  let x0 := Flat.runStart (fun x => pxAt g x sy) c sx
+  let x1 := Flat.runEnd (fun x => pxAt g x sy) c (sx + 1) fuel
+  let y0 := Flat.runStart (fun y => pxAt g sx y) c sy
+  let y1 := Flat.runEnd (fun y => pxAt g sx y) c (sy + 1) fuel
+  s!"{(g.head?.map List.length).getD 0} {g.length} {gridText g} {sx} {sy} => " ++
+    s!"{x0} {y0} {x1 - x0} {y1 - y0}"
+
+/-- plates drawn as solid rectangles (the walks must give exactly the rectangle) and noise -/
+def flatText : String := Id.run do
+  let mut out := ["# cols rows grid sx sy => x y w h (flat_rect runs, Flat.lean)"]
+  let mut s := 5
+  for _ in [0:500] do
+    s := lcg s
+    let cols := 1 + high s % 9
+    s := lcg s
+    let rows := 1 + high s % 9
+    let mut g : List (List Nat) := []
+    for _ in [0:rows] do
+      let mut row : List Nat := []
+      for _ in [0:cols] do
+        s := lcg s
+        row := row ++ [if high s % 3 = 0 then high s / 3 % 3 else 0]
+      g := g ++ [row]
+    s := lcg s
+    let sx := high s % cols
+    s := lcg s
+    let sy := high s % rows
+    out := out ++ [flatLine g sx sy]
+  for _ in [0:300] do
+    s := lcg s
+    let cols := 3 + high s % 8
+    s := lcg s
+    let rows := 3 + high s % 8
+    s := lcg s
+    let x0 := high s % cols
+    s := lcg s
+    let x1 := x0 + 1 + high s % (cols - x0)
+    s := lcg s
+    let y0 := high s % rows
+    s := lcg s
+    let y1 := y0 + 1 + high s % (rows - y0)
+    let g := (List.range rows).map fun y => (List.range cols).map fun x =>
+      if x0 ≤ x ∧ x < x1 ∧ y0 ≤ y ∧ y < y1 then 1 else 0
+    s := lcg s
+    out := out ++ [flatLine g (x0 + high s % (x1 - x0)) (y0 + high s / 7 % (y1 - y0))]
+  return "\n".intercalate out ++ "\n"
+
 def files : List (String × String) :=
   ("wrap.txt", header cols perPage ++ "\n" ++
     "\n".intercalate (cases.map (render cols perPage)) ++ "\n") :: boxes.map boxFile ++
   [("tree.txt", "# table " ++ tableSpec ++ "\n" ++
      "\n".intercalate (treeCases.map fun (e, ns) => treeLine e ns) ++ "\n"),
-   ("pieces.txt", piecesText), ("health.txt", healthText)]
+   ("pieces.txt", piecesText), ("health.txt", healthText), ("fit.txt", fitText),
+   ("flat.txt", flatText)]
 
 def main (args : List String) : IO UInt32 := do
   match args with

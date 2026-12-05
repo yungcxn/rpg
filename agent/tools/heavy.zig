@@ -34,16 +34,22 @@ pub const lock_names = [_][]const u8{
 
 pub const tool_path = "agent/tools/heavy.zig";
 
-pub const Need = struct { cpu: bool = true, gpu: bool = false };
+pub const Need = struct { cpu: bool = true, gpu: bool = false, first: bool = false };
 
 /// The slots a process holds: files stay open (and flocked) until release or exit.
 pub const Slots = struct {
     cpu: ?Io.File = null,
     gpu: ?Io.File = null,
+    first: ?Io.File = null,
     cpu_index: usize = 0,
+
+    pub fn holds_first(self: Slots) bool {
+        return self.first != null or (self.cpu != null and self.cpu_index == 0);
+    }
 
     pub fn release(self: *Slots, io: Io) void {
         if (self.gpu) |f| f.close(io);
+        if (self.first) |f| f.close(io);
         if (self.cpu) |f| f.close(io);
         self.* = .{};
     }
@@ -55,10 +61,13 @@ pub fn held_from(env: *const std.process.Environ.Map) Need {
     return .{
         .cpu = std.mem.indexOf(u8, text, "cpu") != null,
         .gpu = std.mem.indexOf(u8, text, "gpu") != null,
+        .first = std.mem.indexOf(u8, text, "cpu1") != null,
     };
 }
 
 pub fn held_text(held: Need) []const u8 {
+    if (held.first and held.gpu) return "cpu1,gpu";
+    if (held.first) return "cpu1";
     if (held.cpu and held.gpu) return "cpu,gpu";
     if (held.cpu) return "cpu";
     if (held.gpu) return "gpu";
@@ -100,12 +109,17 @@ pub fn try_gpu(io: Io, dir: []const u8) !?Io.File {
     return got[0];
 }
 
-/// Waits (poll) until every needed slot is held; the cpu slot is always taken before the gpu.
+/// Waits (poll) until every needed slot is held, always in the order any cpu slot, cpu slot 1,
+/// gpu: a window holds cpu slot 1 too, so it also excludes callers that only know the plain
+/// flock on rpg-heavy.lock (lanes from before this tool), and no wait can close a cycle.
 pub fn acquire(io: Io, dir: []const u8, need: Need) !Slots {
     var slots: Slots = .{};
     errdefer slots.release(io);
     while (need.cpu and slots.cpu == null) {
         if (try try_cpu(io, dir)) |got| slots = got else try nap(io);
+    }
+    while (need.first and !slots.holds_first()) {
+        if (try try_files(io, dir, lock_names[0..1])) |got| slots.first = got[0] else try nap(io);
     }
     while (need.gpu and slots.gpu == null) {
         if (try try_gpu(io, dir)) |file| slots.gpu = file else try nap(io);
@@ -141,11 +155,19 @@ pub fn main(init: std.process.Init) !void {
 
     const held = held_from(init.environ_map);
     const dir = lock_dir(init.environ_map);
-    var slots = try acquire(io, dir, .{ .cpu = !held.cpu, .gpu = need.gpu and !held.gpu });
+    var slots = try acquire(io, dir, .{
+        .cpu = !held.cpu,
+        .gpu = need.gpu and !held.gpu,
+        .first = need.gpu and !held.first,
+    });
     defer slots.release(io);
 
     var env = try init.environ_map.clone(arena);
-    const now: Need = .{ .cpu = true, .gpu = held.gpu or need.gpu };
+    const now: Need = .{
+        .cpu = true,
+        .gpu = held.gpu or need.gpu,
+        .first = held.first or slots.holds_first(),
+    };
     try env.put(held_env, held_text(now));
 
     var child = try std.process.spawn(io, .{ .argv = argv[at..], .environ_map = &env });
@@ -270,4 +292,29 @@ test "the slot fds close on exec and an old flock caller holds slot one" {
 
 test {
     std.testing.refAllDecls(@This());
+}
+
+test "a window holds cpu slot one too: an old plain flock caller and a window exclude each other" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    const dir = try tmp_dir_path(&tmp, &buf);
+
+    var other = (try try_cpu(io, dir)).?;
+    var cpu_two = (try try_cpu(io, dir)).?;
+    try std.testing.expectEqual(1, cpu_two.cpu_index);
+    try std.testing.expect(try try_files(io, dir, lock_names[0..1]) == null);
+    other.release(io);
+
+    var window = try acquire(io, dir, .{ .cpu = false, .gpu = true, .first = true });
+    try std.testing.expect(window.holds_first());
+    try std.testing.expect(try try_files(io, dir, lock_names[0..1]) == null);
+    try std.testing.expect(try try_gpu(io, dir) == null);
+    window.release(io);
+    cpu_two.release(io);
+
+    var plain = (try try_files(io, dir, lock_names[0..1])).?[0];
+    try std.testing.expect(try try_files(io, dir, lock_names[0..1]) == null);
+    plain.close(io);
 }

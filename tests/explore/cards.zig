@@ -246,3 +246,171 @@ test "live: every card in all 128 world contexts reads exactly its own flag" {
         if (ctx_bits == std.math.maxInt(u7)) break;
     }
 }
+
+const Menu = Cards.Menu;
+
+const MenuKey = struct {
+    cards: Cards,
+    pocket: u8,
+    picking: ?Card,
+    slot: u8,
+    anim: ?Menu.Anim,
+};
+
+const MenuInput = struct {
+    dir: [2]i8 = .{ 0, 0 },
+    confirm: bool = false,
+    back: bool = false,
+    may: bool,
+};
+
+const menu_actions = [_]Menu.Input{
+    .{},
+    .{ .dir = .{ -1, 0 } },
+    .{ .dir = .{ 1, 0 } },
+    .{ .dir = .{ 0, -1 } },
+    .{ .dir = .{ 0, 1 } },
+    .{ .confirm = true },
+    .{ .back = true },
+};
+
+fn menu_of(key: MenuKey) Menu {
+    return .{ .pocket = key.pocket, .picking = key.picking, .slot = key.slot, .anim = key.anim };
+}
+
+fn key_of(cards: Cards, m: Menu) MenuKey {
+    return .{
+        .cards = cards,
+        .pocket = m.pocket,
+        .picking = m.picking,
+        .slot = m.slot,
+        .anim = m.anim,
+    };
+}
+
+fn menu_fail(comptime what: []const u8, a: MenuKey, b: MenuKey, may: bool) Fail {
+    const fmt = "menu invariant: " ++ what ++ "\n  from {any} {any} pocket {d}\n  to {any} {any}" ++
+        " may {any}\n";
+    std.debug.print(fmt, .{ a.cards.worn, a.anim, a.pocket, b.cards.worn, b.anim, may });
+    return error.Invariant;
+}
+
+fn in_the_air(anim: Menu.Anim) bool {
+    return switch (anim.way) {
+        .wear => anim.t < Menu.lift_ticks + Menu.turn_ticks + Menu.slide_ticks,
+        .off => anim.t < Menu.off_ticks,
+    };
+}
+
+fn check_places(k: MenuKey) Fail!void {
+    for (all_cards) |card| {
+        if (!k.cards.owned.contains(card)) continue;
+        const flying = k.anim != null and k.anim.?.card == card;
+        const pocket = !flying;
+        const belt = worn_at(k.cards, card);
+        const air = flying and in_the_air(k.anim.?);
+        const places = @as(u8, @intFromBool(pocket)) + @intFromBool(belt) + @intFromBool(air);
+        if (places == 0) return menu_fail("a card nowhere", k, k, true);
+        if (air and belt) return menu_fail("a flying card also on the belt", k, k, true);
+        if (flying and k.anim.?.way == .off and belt) {
+            return menu_fail("a card taken off still on the belt", k, k, true);
+        }
+        if (flying and k.anim.?.way == .wear and !air and !belt) {
+            return menu_fail("a card landed but not on the belt", k, k, true);
+        }
+    }
+}
+
+fn check_menu_step(a: MenuKey, in: Menu.Input, may: bool, b: MenuKey) Fail!void {
+    try check_places(b);
+    try check_state(a.cards, .{ .ready = all_cards[0] }, b.cards);
+    if (a.anim) |anim| {
+        if (a.pocket != b.pocket or a.picking != b.picking or a.slot != b.slot) {
+            return menu_fail("input moved the menu during a flight", a, b, may);
+        }
+        const next = anim.t + 1;
+        if (next >= anim.ticks()) {
+            if (b.anim != null) return menu_fail("a flight that never ends", a, b, may);
+        } else if (b.anim == null or b.anim.?.t != next or b.anim.?.card != anim.card or
+            b.anim.?.slot != anim.slot or b.anim.?.way != anim.way)
+        {
+            return menu_fail("a flight off its timeline", a, b, may);
+        }
+        var want = a.cards;
+        const landing = Menu.lift_ticks + Menu.turn_ticks + Menu.slide_ticks;
+        if (anim.way == .wear and next == landing) {
+            if (want.worn[anim.slot]) |old| want.down.remove(old);
+            want.worn[anim.slot] = anim.card;
+        }
+        if (!std.meta.eql(want, b.cards)) {
+            return menu_fail("cards moved off the timeline", a, b, may);
+        }
+        return;
+    }
+    const off_start = blk: {
+        if (a.picking != null or !in.confirm) break :blk false;
+        const card = Menu.card_at(a.pocket) orelse break :blk false;
+        break :blk a.cards.owned.contains(card) and worn_at(a.cards, card) and may;
+    };
+    if (!off_start and !std.meta.eql(a.cards, b.cards)) {
+        return menu_fail("cards changed outside a take off", a, b, may);
+    }
+    if (!in.confirm and b.anim != null) return menu_fail("a flight without a confirm", a, b, may);
+    if (a.picking == null and in.confirm) {
+        const card = Menu.card_at(a.pocket);
+        const owned = card != null and a.cards.owned.contains(card.?);
+        if (owned and worn_at(a.cards, card.?) and may) {
+            const slot = a.cards.slot_of(card.?).?;
+            var want = a.cards;
+            want.worn[slot] = null;
+            want.down.remove(card.?);
+            if (!std.meta.eql(want, b.cards)) {
+                return menu_fail("a take off off the spec", a, b, may);
+            }
+            const anim = b.anim orelse return menu_fail("a take off without a flight", a, b, may);
+            if (anim.way != .off or anim.card != card.? or anim.slot != slot or anim.t != 0) {
+                return menu_fail("a take off flight off the spec", a, b, may);
+            }
+        } else if (b.anim) |anim| {
+            if (!owned or !may or anim.way != .wear) return menu_fail("a stray flight", a, b, may);
+            if (anim.t != 0 or !std.meta.eql(a.cards, b.cards)) {
+                return menu_fail("a wear began off the spec", a, b, may);
+            }
+        }
+    }
+}
+
+fn walk_menu(gpa: std.mem.Allocator, owned: Cards.Set) !usize {
+    var seen: std.AutoHashMapUnmanaged(MenuKey, void) = .empty;
+    defer seen.deinit(gpa);
+    var queue: std.ArrayList(MenuKey) = .empty;
+    defer queue.deinit(gpa);
+    const start = key_of(.{ .owned = owned }, .{});
+    try seen.put(gpa, start, {});
+    try queue.append(gpa, start);
+    var head: usize = 0;
+    var offs: usize = 0;
+    while (head < queue.items.len) : (head += 1) {
+        const a = queue.items[head];
+        try check_places(a);
+        for (menu_actions) |in| for ([_]bool{ false, true }) |may| {
+            var cards = a.cards;
+            var m = menu_of(a);
+            _ = m.step(&cards, may, in);
+            const b = key_of(cards, m);
+            try check_menu_step(a, in, may, b);
+            offs += @intFromBool(b.anim != null and b.anim.?.way == .off and b.anim.?.t == 0);
+            const entry = try seen.getOrPut(gpa, b);
+            if (!entry.found_existing) try queue.append(gpa, b);
+        };
+    }
+    return if (offs == 0) 0 else seen.count();
+}
+
+test "card menu: a card is never in two places or lost, belt and binder agree at every tick" {
+    const gpa = std.testing.allocator;
+    const owned: Cards.Set = .initMany(&.{ .slow_soul, .homesick, .short_fuse, .haki });
+    const states = try walk_menu(gpa, owned);
+    std.debug.print("cards menu walk: {d} states\n", .{states});
+    try std.testing.expect(states > 1000);
+}
