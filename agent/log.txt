@@ -218,3 +218,4 @@
 2026-12-05-29 debt: slow zig run agent/tools/ctl.zig -- --launch --headless
 2026-12-05-30 no orphan test windows, gpu gate mostly headless
 2026-12-05-31 tree weld 2 and live crew chat merged
+2026-12-05-32 stop hook: no review page without its board line

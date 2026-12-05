@@ -80,6 +80,14 @@ pub fn main(init: std.process.Init) !void {
         try debt.check(io, arena, root, input.tool_input.command, ms / 1000);
     } else if (std.mem.eql(u8, args[1], "stop")) {
         if (input.stop_hook_active) return;
+        if (try unlisted_page(io, arena, root)) |page| {
+            std.debug.print(
+                "review page {s}/{s} has no ask.txt line, so the board does not link it: " ++
+                    "add its line (playbooks/review.txt) or trash it, then say so.\n",
+                .{ review_dir, page },
+            );
+            std.process.exit(2);
+        }
         if (!try code_changed(io, arena)) return;
         const fp = try gate.fingerprint(io, arena, root);
         var hex: [16]u8 = undefined;
@@ -222,6 +230,38 @@ fn stale_pages(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !v
 }
 
 const board_page_prefix = "~/Documents/rpg-review/";
+
+// a page on disk the board does not link (the user 2026-12-05: pages were forgotten), unless
+// a running crew job still builds it (its brief names the page)
+fn unlisted_page(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !?[]const u8 {
+    const ask = root.readFileAlloc(io, "agent/ask.txt", gpa, .unlimited) catch return null;
+    var dir = root.openDir(io, review_dir, .{ .iterate = true }) catch return null;
+    defer dir.close(io);
+    var it = dir.iterate();
+    while (try it.next(io)) |e| {
+        if (e.kind != .directory or e.name[0] == '.') continue;
+        if (names_page(ask, e.name)) continue;
+        if (try being_built(io, gpa, root, e.name)) continue;
+        return try gpa.dupe(u8, e.name);
+    }
+    return null;
+}
+
+fn being_built(io: Io, gpa: std.mem.Allocator, root: Io.Dir, page: []const u8) !bool {
+    var jobs = root.openDir(io, crew.crew_dir, .{ .iterate = true }) catch return false;
+    defer jobs.close(io);
+    var it = jobs.iterate();
+    while (try it.next(io)) |e| {
+        if (e.kind != .directory) continue;
+        const meta_path = try std.fmt.allocPrint(gpa, "{s}/meta.txt", .{e.name});
+        const meta = jobs.readFileAlloc(io, meta_path, gpa, .limited(4096)) catch continue;
+        if (!std.mem.startsWith(u8, meta, "state running")) continue;
+        const task_path = try std.fmt.allocPrint(gpa, "{s}/task.txt", .{e.name});
+        const task = jobs.readFileAlloc(io, task_path, gpa, .unlimited) catch continue;
+        if (std.mem.indexOf(u8, task, page) != null) return true;
+    }
+    return false;
+}
 
 fn names_page(ask: []const u8, page: []const u8) bool {
     var rest = ask;

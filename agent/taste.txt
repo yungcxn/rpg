@@ -330,3 +330,8 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   certain old state graphic like the werewolf. i thought we had a new werewolf? why whas there
   being worked on? i want much better detection of how jobs are structurally worked on. this
   does not make sense? i dont even understand what that was for. readjust and restate"
+2026-12-05 skill tree, second backlash (page tree-weld2): "looks still completely fucked wrt
+  realism. the form and graphics is okay but e.g. the leaves are fully off and in sky and
+  there a visual seems at the topmost branch e.g." and "but the flowers on the tree are nice"
+2026-12-05 ui build page: "new ui is nice. i hope you did not forget the other hand as its not
+  in the picture but its fine." (the held item shows beside the weapon only while held)

@@ -1,6 +1,10 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
+- crew tree-grow-1 (opus): the user's second tree backlash (leaves in the sky, a seam at the
+  top; flowers nice): botany checks (a hole inside wood, a pole into a leaf mass, a tip in
+  open sky), the crown grown by rule around the branch ends, no rejoining boughs, a sealed
+  realism critic; page 2026-12-05-tree-grow
 - crew werewolf-game-1: the round 6 werewolf into the game (levels by scariness)
 - crew health-hud-1: health and stamina follow the tree, hearts up to 8, the bar longer
 - crew offscreen-1: the real gpu without a window, the gate's last 3 window tests offscreen
@@ -48,12 +52,10 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   (100 to 200) are read nowhere: Game.max_health 6 and Game.max_stamina 100 cap hurt, heal,
   the well, apples and regen; the dev start's 16 shows nothing. Fix with the hud after lane
   ui-build merges: the hearts follow max health, the bar grows longer per vessel (the user)
-- leopard-3 done (opus, 10.5 usd), not shown: style now matches the morphs (style sheet in
-  its result), but all 4 takes read as bears front on (critics 2 to 3 of 5 as a leopard). Cause:
-  the brief's heavy build and a muted palette that hides the gold coat and rosettes. Waits on
-  the user: how far the leopard may break the morphs' muted palette (the agent: a gold coat
-  with strong black rosettes, a lean powerful build, a small head, a longer muzzle). Page
-  2026-12-05-leopard-3 and scratch (316 MB) to trash after round 4 starts
+- crew leopard-4 (opus): the palette choice as a page (a gold coat with strong rosettes, b
+  the morphs' muted range, c deep amber) on one lean powerful body beside the morphs, round
+  2's moves on take a; page 2026-12-05-leopard-4 (the user: a visual choice needs a page, not
+  a chat question). Rounds 1 to 3 scratch to trash after the pick
 - noticed (lane cards-fix): taps with step 1 between lose the second press (no release
   tick; tests/live/cards.txt still has one: tap right, step 1, tap left); the tap union lives
   in control.zig (a queue with a release tick per tap would end it); the slot pick golden
@@ -65,12 +67,14 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   hyphen stopgap;
   font_b.txt's metrics line unread.
 - ui-build merged (ink and tin windows, two row hud, small hearts, line 10, word gap 3; rows
-  may touch, Fit.lean relaxed). Page 2026-12-05-ui-build to show after the gate. Left: the
+  may touch, Fit.lean relaxed). The user: nice (2026-12-05). Left: the
   flicker measure (engine frame_stats) should skip the hud's box: the walk bound went 0.06 to
-  0.08 for the bare hud's edges (0.067); stale agent/art/ui/pieces stamina and weapon txt; q
-  to the user: views under 320 wide overflow the talk text (min view 320, the agent's pick,
-  or a wrap per view). noticed: ctl cannot hide the hud; ctl --launch leaves /tmp files
-- tree-bud and tree-weld2 merged (page 2026-12-05-tree-weld2 in ask.txt; weak: the new twigs
+  0.08 for the bare hud's edges (0.067); stale agent/art/ui/pieces stamina and weapon txt;
+  views under 320 wide: the view keeps 320 wide, taller on 4:3 and 16:10 (the user; after
+  lane offscreen, Renderer.zig fit). noticed: ctl cannot hide the hud; ctl --launch leaves
+  /tmp files
+- tree-bud and tree-weld2 merged (page tree-weld2: the user's second backlash, lane
+  tree-grow; weak: the new twigs
   dark wedges with no highlight, vampire spurs low contrast, the bark to dark streaks at 6x,
   the tree bake a scratch tool); buds b, 8 flower kinds, level rings, cursor box 14x13,
   purple locked pod. Weak: rings follow each kind's petal count (not the mockup's 5, 8, 8);
