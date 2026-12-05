@@ -1,0 +1,149 @@
+const std = @import("std");
+const Canvas = @import("../Canvas.zig");
+const fx = @import("../fx.zig");
+
+const f = fx.f;
+const noise = fx.noise;
+
+pub fn open(cv: Canvas, level: usize, k: usize, x: f64, y: f64, t: usize) void {
+    const kf = f(k);
+    switch (level) {
+        1 => if (k == 0) {
+            fx.star(cv, x, y, 4, 3, "Wso");
+            cv.disc(x, y, 1.2, 'W', 1.0);
+        } else {
+            fx.loop(cv, x + 1, y, 3, 3, 's', 0, 0);
+            cv.put(x + 1, y, 'W');
+        },
+        2 => {
+            fx.loop(
+                cv,
+                x + 2,
+                y,
+                4 + kf * 3,
+                4 + kf * 3,
+                if (k == 0) 'W' else 'y',
+                if (k == 1) 6 else 0,
+                kf,
+            );
+            fx.oval(cv, x + 2, y, 3.5 - kf, 4.5 - kf, 'y', 1.0);
+            fx.oval(cv, x + 2, y, 2.2 - kf * 0.5, 3 - kf, 'W', 1.0);
+            fx.star(cv, x + 2, y, 7 - kf * 2, 5 - kf, "Wy");
+        },
+        3 => {
+            for (0..8) |r| {
+                const a = f(r) * std.math.tau / 8 + kf * 0.4;
+                fx.ray(cv, x + 1, y, a, 6 + kf * 4 + f(r % 2) * 3, "Wso");
+            }
+            fx.ragged(cv, x + 1, y, 3.5 + kf * 2.2, 1.2, 'o', t, 1.0);
+            fx.orb(cv, x + 1, y, 1.5 + kf, "sW", 0);
+        },
+        4 => {
+            const w = 6 + kf * 3;
+            fx.ray(cv, x, y, -0.7, w, "Wei");
+            fx.ray(cv, x, y, 0.7, w, "Wei");
+            fx.ray(cv, x, y, std.math.pi - 0.7, w * 0.6, "ei");
+            fx.ray(cv, x, y, std.math.pi + 0.7, w * 0.6, "ei");
+            fx.loop(cv, x + 2, y, 4 + kf * 3, 3 + kf * 3, 'i', if (k > 0) 6 else 0, 0);
+            fx.orb(cv, x + 1, y, 4 - kf * 0.8, "pieW", 0);
+            if (k >= 1) {
+                fx.orb(cv, x + 3 + kf, y - kf * 2.5, 3, "pieW", 0.6);
+                fx.orb(cv, x + 3 + kf, y + kf * 2.5, 2.4, "pi", 0);
+            }
+        },
+        else => {
+            const r = 4 + kf * 2;
+            for (0..8) |q| {
+                const a = f(q) * std.math.tau / 8 + kf * 0.25;
+                fx.ray(cv, x + 2, y, a, r + 6 + f(q % 2) * 5, "Wyb.");
+            }
+            fx.loop(cv, x + 2, y, r + 3, r + 3, 'y', if (k > 0) 8 else 0, 0);
+            fx.orb(cv, x + 2, y, r, "byWW", 1);
+        },
+    }
+}
+
+pub fn comet(cv: Canvas, x: f64, y: f64, k: usize, s: f64, tail: f64) void {
+    var d: f64 = 1;
+    while (d <= tail) : (d += 1) {
+        const t = d / tail;
+        const h = s * 3.8 * std.math.pow(f64, 1 - t, 0.7) + (noise(
+            @intFromFloat(d),
+            k,
+        ) - 0.5) * 1.6;
+        var dy = -h;
+        while (dy <= h) : (dy += 1) {
+            const e = @abs(dy) / @max(h, 0.6);
+            const g: u8 = if (e < 0.3 and d < 6)
+                'W'
+            else if (e < 0.55) 's' else if (e < 0.85) 'o' else 'r';
+            if (t > 0.6 and !Canvas.keep_at(x - d, y + dy, 1.4 - t)) continue;
+            cv.put(x - d, y + dy, g);
+        }
+    }
+    fx.ragged(cv, x, y, s * 4.2, 0.9, 'r', k, 1.0);
+    cv.disc(x + 0.5, y, s * 3.3, 'o', 1.0);
+    cv.disc(x + 1, y, s * 2.3, 's', 1.0);
+    cv.disc(x + 1.5, y, s * 1.2, 'W', 1.0);
+}
+
+fn helix_pos(x: f64, y: f64, k: f64, o: usize) [3]f64 {
+    const ph = k * 0.8 + f(o) * std.math.pi;
+    return .{ x, y + @sin(ph) * 10, @cos(ph) };
+}
+
+pub fn helix(cv: Canvas, x: f64, y: f64, k: usize, sp: f64) void {
+    var d: f64 = 0;
+    while (d < 30) : (d += 1) {
+        const h = 5.4 * std.math.pow(
+            f64,
+            1 - d / 30,
+            0.7,
+        ) + (noise(@intFromFloat(d), k) - 0.5) * 1.2;
+        var dy = -h;
+        while (dy <= h) : (dy += 1) {
+            const e = @abs(dy) / @max(h, 0.5);
+            cv.put(
+                x - d,
+                y + dy,
+                if (e < 0.4 and d < 8) 'W' else if (e < 0.7) 'e' else if (e < 0.9) 'i' else 'p',
+            );
+        }
+    }
+    fx.orb(cv, x + 1, y, 4.6, "pieW", 1.2);
+    var j: usize = 12;
+    while (j >= 1) : (j -= 1) {
+        for (0..2) |o| {
+            const p = helix_pos(x - f(j) * sp * 0.4, y, f(k) - f(j) * 0.4, o);
+            const q = helix_pos(x - f(j - 1) * sp * 0.4, y, f(k) - f(j - 1) * 0.4, o);
+            if (j > 9 and !Canvas.keep_at(p[0], p[1], 0.5)) continue;
+            if (j < 7) {
+                cv.line(p[0], p[1], q[0], q[1], "ii");
+                cv.line(p[0], p[1], q[0], q[1], if (j < 4) "W" else "e");
+            } else cv.line(p[0], p[1], q[0], q[1], "p");
+        }
+    }
+    const a = helix_pos(x, y, f(k), 0);
+    const b = helix_pos(x, y, f(k), 1);
+    if (@abs(a[1] - b[1]) > 3) {
+        const top = @min(a[1], b[1]);
+        const bot = @max(a[1], b[1]);
+        var yy = top + 2;
+        while (yy < bot - 1) : (yy += 1) {
+            const jx = (noise(@intFromFloat(yy + 40), k) - 0.5) * 3;
+            cv.put(x + 1 + jx, yy, if (noise(k, @intFromFloat(yy + 40)) > 0.5) 'W' else 'e');
+        }
+    } else fx.star(cv, x + 1, y, 6, 4, "We");
+    const back = if (a[2] < b[2]) a else b;
+    const fore = if (a[2] < b[2]) b else a;
+    fx.orb(cv, back[0], back[1], 5.0, "pie", 0.6);
+    fx.orb(cv, fore[0], fore[1], 6.6, "pieW", 1.4);
+    for (0..6) |m| {
+        const age = f((k + m * 3) % 8);
+        cv.put(
+            x - 6 - age * 3 - f(m),
+            y + (noise(m, k / 2) - 0.5) * (8 + age * 2),
+            if (m % 2 == 0) 'W' else 'e',
+        );
+    }
+}

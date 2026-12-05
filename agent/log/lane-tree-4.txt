@@ -1,0 +1,10 @@
+step 1: Tree row added to the Fight group in input.zig, test added
+step 2: scene.max_ui 768 -> 832 (the windows test overflowed with the 7th row)
+step 3: zig build test -Dbless changed no golden txt (the controls goldens are live images)
+step 4: blessed controls_menu.png and controls_pad.png only (7th Fight row Tree); frames
+  restored for the main session's capture pass
+step 5: page 2026-12-05-tree-open (open animation takes a b c; strips from crops of real
+  captures and the atlas, scratch gen.zig); headless shot ok via .../index.html
+noticed: the review server lists only "strips" for a bare page dir url; index.html works
+noticed: ctl has no plain screenshot command (a settled frame needed a scratch bless run)
+noticed: the controls menu groups are fixed at 6+6; a 7th row makes the window taller

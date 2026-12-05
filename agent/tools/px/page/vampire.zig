@@ -13,44 +13,6 @@ fn in_range(value: usize, low: usize, high: usize) bool {
     return value >= low and value <= high;
 }
 
-const Cloud = struct { x: f64, w: f64, h: f64, keep: f64 };
-const Step = struct { body_x: ?f64, keep: f64, cloud: ?Cloud };
-
-pub fn mist_step(env: Env) ![]Canvas {
-    const rig = try env.rig("mist", Env.vampire_spec);
-    const plan = [_]Step{
-        .{ .body_x = 20, .keep = 1.0, .cloud = null },
-        .{ .body_x = 20, .keep = 0.65, .cloud = .{ .x = 20, .w = 7, .h = 3, .keep = 0.7 } },
-        .{ .body_x = 21, .keep = 0.25, .cloud = .{ .x = 22, .w = 10, .h = 6, .keep = 0.9 } },
-        .{ .body_x = null, .keep = 0, .cloud = .{ .x = 38, .w = 13, .h = 8, .keep = 1.0 } },
-        .{ .body_x = null, .keep = 0, .cloud = .{ .x = 58, .w = 13, .h = 8, .keep = 1.0 } },
-        .{ .body_x = 80, .keep = 0.35, .cloud = .{ .x = 78, .w = 11, .h = 7, .keep = 0.9 } },
-        .{ .body_x = 82, .keep = 0.8, .cloud = .{ .x = 82, .w = 8, .h = 3, .keep = 0.7 } },
-        .{ .body_x = 82, .keep = 1.0, .cloud = null },
-    };
-    const out = try env.arena.alloc(Canvas, plan.len);
-    for (out, plan, 0..) |*c, step, i| {
-        c.* = try env.canvas(7);
-        try env.dummy(c.*, 50, dummy_top, .{});
-        if (step.body_x) |bx| {
-            if (step.keep > 0.7) c.shadow(bx, ground + 1);
-            try env.put(rig, c.*, i, bx, ground, .{ .keep = step.keep });
-        }
-        if (step.cloud) |cloud| {
-            const lift: f64 = if (cloud.w > 9) ground - 8 else ground - 3;
-            c.mist(cloud.x, lift, cloud.w, cloud.h, cloud.keep, f(i));
-            if (in_range(i, 3, 5)) {
-                try env.dummy(c.*, 50, dummy_top, .{});
-                c.mist(cloud.x, ground - 8, cloud.w, cloud.h, 0.5, f(i + 3));
-            }
-            if (i == 3 or i == 4) {
-                for (0..5) |k| c.mist(cloud.x - 8 + f(k) * 4, ground - 1, 3, 1.6, 0.9, f(i + k));
-            }
-        }
-    }
-    return out;
-}
-
 pub fn shadow_step(env: Env) ![]Canvas {
     const right = try env.rig("shadow_r", Env.vampire_spec);
     const left = try env.rig("shadow_l", Env.vampire_spec);

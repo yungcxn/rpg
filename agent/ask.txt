@@ -9,3 +9,7 @@ chat (playbooks/next.txt). The verdict goes to taste.txt, then the line goes.
 - play the skill tree menu: zig build run, pause, T (pad triangle) opens the tree; walk the
   nodes, hold use to buy one (bloom, level up sound), try a locked one (the knock). Does
   the scroll feel smooth, is the buy satisfying?
+- 2026-12-05-tree-open: the skill tree's open animation (a wood wakes, b view rises, c page
+  lifted). Which one?
+- 2026-12-05-cards-2: 1 card art whole body (a) or cropped (b); 2 the back: stamp (a),
+  stitched leather (b), lattice (c).

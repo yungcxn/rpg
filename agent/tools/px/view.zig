@@ -1,12 +1,11 @@
 const std = @import("std");
 const png = @import("png");
+const palette = @import("palette");
 const cli = @import("../cli.zig");
 const Grid = @import("../Grid.zig");
 const image_file = @import("../image_file.zig");
 const palette_rgba = @import("../palette_rgba.zig");
 const Ctx = @import("Ctx.zig");
-
-const preview_bg = [4]u8{ 90, 90, 90, 255 };
 
 pub fn preview(gpa: std.mem.Allocator, g: Grid, scale: usize, repeat: usize) !png.Rgba {
     const w = g.w * repeat * scale;
@@ -19,8 +18,7 @@ pub fn preview(gpa: std.mem.Allocator, g: Grid, scale: usize, repeat: usize) !pn
     for (0..h) |y| for (0..w) |x| {
         const i = g.at(x / scale % g.w, y / scale % g.h);
         const clear = i == 0 or i == Grid.hole;
-        const shown = if (clear) preview_bg else palette_rgba.rgba_of(@intCast(i));
-        img.at(x, y).* = shown;
+        img.at(x, y).* = if (clear) palette_rgba.rgba_of(0) else palette_rgba.rgba_of(@intCast(i));
     };
     return img;
 }
@@ -42,7 +40,26 @@ test "preview scales and repeats" {
     const p = try preview(gpa, .{ .w = 2, .h = 1, .px = &px }, 2, 2);
     defer gpa.free(p.px);
     try std.testing.expectEqual(@as(u32, 8), p.w);
-    try std.testing.expectEqual(preview_bg, p.at(1, 0).*);
+    try std.testing.expectEqual(palette_rgba.rgba_of(0), p.at(1, 0).*);
     try std.testing.expectEqual(palette_rgba.rgba_of(15), p.at(2, 3).*);
-    try std.testing.expectEqual(preview_bg, p.at(4, 0).*);
+    try std.testing.expectEqual(palette_rgba.rgba_of(0), p.at(4, 0).*);
+}
+
+test "preview shows only clear pixels or palette colors, never an opaque off palette color" {
+    const gpa = std.testing.allocator;
+    var px: [palette.rgb.len + 1]u8 = undefined;
+    for (px[0..palette.rgb.len], 0..) |*v, i| v.* = @intCast(i);
+    px[palette.rgb.len] = Grid.hole;
+    const g: Grid = .{ .w = px.len, .h = 1, .px = &px };
+    const p = try preview(gpa, g, 1, 1);
+    defer gpa.free(p.px);
+    for (0..px.len) |x| {
+        const shown = p.at(x, 0).*;
+        if (shown[3] == 0) {
+            try std.testing.expect(px[x] == 0 or px[x] == Grid.hole);
+        } else {
+            _ = try palette_rgba.index_of(&shown);
+        }
+    }
+    try std.testing.expectEqual(@as(u8, 0), p.at(px.len - 1, 0)[3]);
 }

@@ -244,3 +244,38 @@ test "the vampire's cold and dusk looks keep the base look's inked pairs" {
         try std.testing.expect(!is_inked(material_index(hair).?, material_index(plain).?));
     }
 }
+
+test "the order of the existing materials never changes: raster ties go by lowest index" {
+    const pinned =
+        \\ skin hair cape tunic trousers boots strap eye_white pupil metal fur mane snout
+        \\ claw wolf_eye fang wolf_fur_umber wolf_ruff_umber wolf_tip_umber wolf_paw_umber
+        \\ wolf_brown_umber shell moss rust joint plate lamp lamp_hot lamp_off armor_night
+        \\ armor_plum armor_orchid plate_violet plate_venom plate_dawn joint_violet
+        \\ collie_coat collie_patch aerial bottle bottle_band brass iron flash flash_core
+        \\ puff lamp_snow kite_canvas kite_strut kite_ribbon reel_coil sorter_wood
+        \\ sorter_shutter sorter_hole sorter_lamp thatch plaster timber stone stone_dark
+        \\ slate glass paint_blue paint_red paint_snow sheet sheet_rust solar glint flower
+        \\ wood_end vampire_coat vampire_lining vampire_skin vampire_hair vampire_ink
+        \\ vampire_hair_dim vampire_collar_red thatch_rust thatch_old thatch_dark glass_lit
+        \\ hole slate_side tripod_leg tripod_brass tripod_band tripod_shoe tripod_crack
+        \\ tripod_lens tripod_bob tripod_string tripod_bubble tripod_vial wolf_l1_tip
+        \\ wolf_l1_fur wolf_l1_eye wolf_l1_spike wolf_l1_scar wolf_dusk2_eye
+        \\ wolf_dusk2_scar wolf_dusk2_bone wolf_dusk2_fur wolf_dusk2_tip wolf_dusk2_muzzle
+        \\ wolf_dusk2_paw wolf_dusk3_eye wolf_dusk3_scar wolf_dusk3_bone wolf_dusk3_gash
+        \\ wolf_dusk3_fur wolf_dusk3_tip wolf_dusk3_muzzle wolf_dusk3_paw vampire_cold_coat
+        \\ vampire_cold_lining vampire_cold_skin vampire_cold_hair vampire_cold_ink
+        \\ vampire_cold_hair_dim vampire_cold_collar_red vampire_dusk_coat
+        \\ vampire_dusk_lining vampire_dusk_skin vampire_dusk_hair vampire_dusk_ink
+        \\ vampire_dusk_hair_dim vampire_dusk_collar_red
+    ;
+    var names = std.mem.tokenizeAny(u8, pinned, " \n");
+    var i: usize = 0;
+    while (names.next()) |name| : (i += 1) {
+        try std.testing.expect(i < materials.len);
+        std.testing.expectEqualStrings(name, materials[i].name) catch |err| {
+            std.debug.print("material {d}: {s} became {s}\n", .{ i, name, materials[i].name });
+            return err;
+        };
+    }
+    try std.testing.expectEqual(@as(usize, 128), i);
+}

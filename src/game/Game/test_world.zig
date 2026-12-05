@@ -399,6 +399,14 @@ fn tap(g: *Game, a: input.Action) void {
     g.step(.empty);
 }
 
+test "the controls menu lists a Tree row bound to the tree action" {
+    var found = false;
+    for (input.menu_groups) |g| for (g.entries) |e| {
+        found = found or e.act == .tree;
+    };
+    try std.testing.expect(found);
+}
+
 test "the tree opens from the controls menu, walks, refuses, buys by holding and closes" {
     const t = std.testing;
     var g = Game.init(&world_mod.overworld);
