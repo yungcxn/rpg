@@ -15,11 +15,10 @@ const always = [_][]const u8{
     "zig build install test",
     "zig fmt --check --exclude agent/crew src tools build.zig agent tests",
     "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
+    "zig build px -- structure assets/menu.png 0 0 960 720 13 15",
 };
 const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/golden.txt";
-// the golden captures rendered alone: green here and red above is a sim change
 const replay = "zig run agent/tools/ctl.zig -- --launch --headless replay";
-// lean proofs (playbooks/verify.txt): the build checks them, the model's vectors must match
 const lake = "~/.elan/bin/lake -d proofs build";
 const vectors = "proofs/.lake/build/bin/vectors check tests/vectors";
 const gpu_live = [_][]const u8{
@@ -27,7 +26,6 @@ const gpu_live = [_][]const u8{
     "cards",
 };
 
-/// Bookkeeping files that change without code changing; the fingerprint skips them.
 const status_files = [_][]const u8{
     "agent/debt.txt", "agent/log.txt", "agent/open.txt", "agent/ask.txt", "agent/taste.txt",
 };
@@ -61,7 +59,6 @@ pub fn main(init: std.process.Init) !void {
     const proofs = if (root.statFile(io, "proofs/lakefile.toml", .{})) |_| true else |_| false;
     if (proofs) try cmds.append(arena, lake);
     const parallel = cmds.items.len;
-    // after the builds, never alongside: the vectors exe and the binary the live runs start
     if (proofs) try cmds.append(arena, vectors);
     if (live) try cmds.appendSlice(arena, &.{ golden, replay });
     if (gpu) for (gpu_live) |name| try cmds.append(arena, try std.fmt.allocPrint(
@@ -70,7 +67,6 @@ pub fn main(init: std.process.Init) !void {
         .{name},
     ));
 
-    // ~/ is $HOME/ (the lean toolchain is not on PATH)
     if (init.environ_map.get("HOME")) |h| for (cmds.items) |*c| {
         const dir = try std.fmt.allocPrint(arena, "{s}/", .{h});
         c.* = try std.mem.replaceOwned(u8, arena, c.*, "~/", dir);
@@ -82,7 +78,6 @@ pub fn main(init: std.process.Init) !void {
         if (i < parallel) threads[i] = try std.Thread.spawn(.{}, run, .{ io, s });
     }
     for (threads[0..parallel]) |t| t.join();
-    // gpu live runs share the screen and the gpu: one after another
     for (steps[parallel..]) |*s| run(io, s);
 
     var buf: [4096]u8 = undefined;
@@ -125,7 +120,6 @@ fn run(io: Io, s: *Step) void {
     s.out = std.mem.concat(gpa, u8, &.{ r.stdout, r.stderr }) catch "";
 }
 
-/// A tool built through build.zig (named module imports) is tested by zig build test.
 fn standalone(io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) bool {
     const src = root.readFileAlloc(io, path, gpa, .unlimited) catch return false;
     for ([_][]const u8{ "@import(\"palette\")", "@import(\"png\")", "@import(\"meter\")" }) |m|
@@ -134,8 +128,6 @@ fn standalone(io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) bo
         !std.mem.startsWith(u8, path, "agent/tools/px/");
 }
 
-/// Every reply line of a red golden or frame ("fail ..." or "err ..." as ctl.zig judges them)
-/// that the tail does not show; one tail would hide 25 of 26 red images.
 fn print_fail_lines(out: *Io.Writer, text: []const u8, shown: []const u8) !void {
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |line| {
@@ -157,7 +149,6 @@ fn tail(text: []const u8, n: usize) []const u8 {
     return t;
 }
 
-/// Paths git reports as changed or untracked.
 pub fn changed_paths(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
     const r = try std.process.run(gpa, io, .{
         .argv = &.{ "git", "status", "--porcelain=v1", "-z", "--untracked-files=all" },
@@ -171,15 +162,12 @@ pub fn changed_paths(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
             continue;
         }
         if (e.len < 4) continue;
-        // a rename lists the old path as the next entry
         if (e[0] == 'R' or e[0] == 'C') skip_next = true;
         try paths.append(gpa, e[3..]);
     }
     return paths.items;
 }
 
-/// The commit's tree (a reworded commit keeps it) plus every changed path with its size
-/// and mtime, status files left out.
 pub fn fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !u64 {
     var h = std.hash.Wyhash.init(0);
     const head = try std.process.run(gpa, io, .{ .argv = &.{ "git", "rev-parse", "HEAD^{tree}" } });
@@ -203,9 +191,6 @@ fn is_status(p: []const u8) bool {
     return false;
 }
 
-/// whether a changed path needs a gate run: not the status files, the log, docs and
-/// specs (agent .txt), review pages, or blender scripts (no build step reads them); one
-/// rule for the stamp and the stop hook
 pub fn counts(p: []const u8) bool {
     if (is_status(p)) return false;
     if (std.mem.startsWith(u8, p, "agent/review/")) return false;

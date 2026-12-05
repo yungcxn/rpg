@@ -5,6 +5,7 @@ const material_index = materials_lib.material_index;
 pub const Vertex = struct { x: f32, y: f32, d: f32, n: [3]f32 };
 pub const Tri = struct { part: u16, mat: u8, v: [3]Vertex };
 pub const Mark = struct { key: []const u8, x: f32, y: f32, ang: f32 };
+pub const Part = struct { name: []const u8, weld: u16 = 0 };
 
 pub const Shot = struct {
     w: usize,
@@ -12,6 +13,7 @@ pub const Shot = struct {
     ground: ?[3]f32 = null,
     tris: [][]Tri,
     marks: [][]Mark,
+    parts: []const Part = &.{},
 };
 
 fn floats(it: *std.mem.TokenIterator(u8, .scalar), out: []f32) !void {
@@ -26,6 +28,8 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
     var marks: std.ArrayList([]Mark) = .empty;
     var cur_tris: std.ArrayList(Tri) = .empty;
     var cur_marks: std.ArrayList(Mark) = .empty;
+    var parts: std.ArrayList(Part) = .empty;
+    var welds: std.ArrayList([]const u8) = .empty;
     var in_shot = false;
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
@@ -38,6 +42,18 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
             var point: [3]f32 = undefined;
             try floats(&it, &point);
             ground = point;
+        } else if (std.mem.eql(u8, kind, "part")) {
+            const index = try std.fmt.parseInt(u16, it.next() orelse "", 10);
+            if (index != parts.items.len) return error.PartOrder;
+            var part: Part = .{ .name = it.next() orelse return error.Short };
+            if (it.next()) |group| {
+                const known = for (welds.items, 1..) |name, n| {
+                    if (std.mem.eql(u8, name, group)) break n;
+                } else null;
+                if (known == null) try welds.append(gpa, group);
+                part.weld = @intCast(known orelse welds.items.len);
+            }
+            try parts.append(gpa, part);
         } else if (std.mem.eql(u8, kind, "frame")) {
             if (in_shot) {
                 try tris.append(gpa, try cur_tris.toOwnedSlice(gpa));
@@ -68,15 +84,25 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
         try marks.append(gpa, try cur_marks.toOwnedSlice(gpa));
     }
     if (tris.items.len == 0) return error.NoSuchShot;
-    return .{ .w = w, .h = h, .ground = ground, .tris = tris.items, .marks = marks.items };
+    return .{
+        .w = w,
+        .h = h,
+        .ground = ground,
+        .tris = tris.items,
+        .marks = marks.items,
+        .parts = parts.items,
+    };
 }
 
-test "parse picks one shot's frames and marks" {
+test "parse picks one shot's frames and marks, the part names and weld groups" {
     const t = std.testing;
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const text =
         \\cell 8 8
+        \\part 0 body trunk
+        \\part 1 cap
+        \\part 2 bough trunk
         \\frame a 0
         \\mark hand 1 2 30
         \\tri 0 skin 0 0 0 0 0 1 4 0 0 0 0 1 0 4 0 0 0 1
@@ -89,4 +115,8 @@ test "parse picks one shot's frames and marks" {
     try t.expectEqual(@as(usize, 2), s.tris.len);
     try t.expectEqual(@as(f32, 30), s.marks[0][0].ang);
     try t.expectEqual(material_index("hair").?, s.tris[1][0].mat);
+    try t.expectEqualStrings("cap", s.parts[1].name);
+    try t.expectEqual(@as(u16, 0), s.parts[1].weld);
+    try t.expectEqual(s.parts[0].weld, s.parts[2].weld);
+    try t.expect(s.parts[0].weld != 0);
 }

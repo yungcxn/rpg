@@ -23,6 +23,8 @@
 #                                  ("scale", s)}), ...]}
 #   SHOTS = [(shot, action, facing, [ticks], hidden)]   facing: down up right left;
 #           hidden: part names to leave out, one list for all frames or a list per frame
+#   WELD = {part: group}          optional: parts of one group grow together, no line where
+#                                 they meet (an occlusion keeps its line; px raster structure)
 #   MARKS = {key: bone | (bone, part)}   per frame: the bone's head in cell px and its
 #                                 angle (deg, clockwise from the right, head to tail); with
 #                                 a part: only in frames that hide it (a drawn stand-in)
@@ -33,10 +35,7 @@ import math
 import sys
 from mathutils import Matrix, Vector
 
-# half shapes keep the back and wrap this far around the front (unit radius): a cape
-# opening in the front, its panels showing at the sides
 OPEN = 0.0
-# share of a proxy normal against the surface's own
 PROXY = 0.8
 FACING_DEG = {"down": 0.0, "up": 180.0, "right": 90.0, "left": -90.0}
 
@@ -90,7 +89,6 @@ def part_mesh(name, shape, size):
     elif shape == "halfsphere":
         bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1.0)
     elif shape == "halfcone":
-        # wide at the bottom: radius 1 at z -1, 0.55 at z 1 (an a-line)
         bmesh.ops.create_cone(bm, cap_ends=False, segments=16, radius1=1.0, radius2=0.55,
                               depth=2.0)
     else:
@@ -137,8 +135,6 @@ def key_actions(ch, arm):
             for bone, value in pose.items():
                 pb = arm.pose.bones[bone]
                 if value[0] == "loc":
-                    # a pose location is in the bone's own axes; keys are in the
-                    # character's (z up), so turn them by the bone's rest orientation
                     rest = pb.bone.matrix_local.to_3x3()
                     pb.location = rest.inverted() @ Vector(value[1:])
                     pb.keyframe_insert("location", frame=tick)
@@ -211,6 +207,10 @@ def main():
     with open(out_path, "w") as out:
         out.write(f"cell {ch.CELL[0]} {ch.CELL[1]}\n")
         out.write(f"ground {ch.GROUND[0]} {ch.GROUND[1]} {getattr(ch, 'TILT', 0.25)}\n")
+        weld = getattr(ch, "WELD", {})
+        for pi, o in enumerate(objs):
+            group = weld.get(o.name)
+            out.write(f"part {pi} {o.name}" + (f" {group}" if group else "") + "\n")
         for shot, _action, facing, ticks, hidden in ch.SHOTS:
             arm.rotation_euler = (0.0, 0.0, math.radians(FACING_DEG[facing]))
             for i, tick in enumerate(ticks):

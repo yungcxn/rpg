@@ -1,6 +1,7 @@
 const std = @import("std");
 const materials_lib = @import("materials.zig");
 const shot_lib = @import("shot.zig");
+const structure = @import("structure.zig");
 const materials = materials_lib.materials;
 const Material = materials_lib.Material;
 const material_index = materials_lib.material_index;
@@ -12,6 +13,10 @@ const Vertex = shot_lib.Vertex;
 const Tri = shot_lib.Tri;
 const Shot = shot_lib.Shot;
 const Mark = shot_lib.Mark;
+const Part = shot_lib.Part;
+const SeamPixel = structure.SeamPixel;
+pub const Problem = structure.Problem;
+pub const Check = structure.Check;
 
 pub const ss = 4;
 const none = 255;
@@ -24,6 +29,7 @@ const hold = 0.2;
 const line_depth = 2.0;
 const ink_depth = 0.6;
 const seam_depth = 0.15;
+const weld_depth = 5.0;
 const light = [3]f32{ -0.5, -0.6, 0.75 };
 
 const Samples = struct {
@@ -163,7 +169,7 @@ fn band(material: Material, level: f32, prev: ?u8) u8 {
     return @intFromFloat(@round(position));
 }
 
-pub const max_cell = 256 * 192;
+pub const max_cell = 1024 * 800;
 
 pub const Texture = struct { mat: u8, w: usize, h: usize, step: []const i8 };
 
@@ -173,6 +179,7 @@ pub const Options = struct {
     pad: usize = 0,
     tex: []const Texture = &.{},
     relief: ?[]Relief = null,
+    check: Check = .fail,
 };
 
 pub const Relief = struct { drawn: bool = false, lift: u8 = 0, normal: [3]f32 = .{ 0, 0, 1 } };
@@ -192,6 +199,16 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
     const pix = try gpa.alloc(Pixel, w * h);
     const color = try gpa.alloc(u8, w * h);
     const before = try gpa.alloc(u8, w * h);
+    const spare = try gpa.alloc(u8, w * h);
+    const visible = try gpa.alloc(u16, w * h);
+    var problems: std.ArrayList(Problem) = .empty;
+    var seams: std.ArrayList(SeamPixel) = .empty;
+    const visible_depth = try gpa.alloc(f32, w * h);
+    const lines: Lines = .{
+        .gpa = gpa,
+        .parts = shot.parts,
+        .seams = if (options.check == .off) null else &seams,
+    };
     for (shot.tris, 0..) |tris, frame| {
         var samples = try Samples.init(gpa, w, h);
         for (tris) |tri| {
@@ -215,14 +232,15 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
             prev_band[i] = step;
             color[i] = material.ramp[step];
         }
-        if (options.lines) contour(pix, color, w, h);
-        merge_lone(pix, color, w, h, null);
+        seams.clearRetainingCapacity();
+        if (options.lines) try contour(pix, color, w, h, lines);
+        merge_lone(pix, color, spare, w, h, null);
         for (options.tex) |tex| texture(pix, color, prev_band, h, tex);
         for (pix) |pixel| {
             if (pixel.tint == none) continue;
             @memcpy(before, color);
             recolor(pix, color, w, h);
-            merge_lone(pix, color, w, h, before);
+            merge_lone(pix, color, spare, w, h, before);
             break;
         }
         if (options.flash) {
@@ -230,7 +248,16 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
                 cell.* = snow;
             };
         }
-        outline(color, pix, w, h);
+        outline(color, pix, spare, w, h);
+        if (options.check != .off) {
+            for (pix, visible, visible_depth) |pixel, *part, *depth| {
+                part.* = if (pixel.mat == none) structure.no_part else pixel.part;
+                depth.* = pixel.depth;
+            }
+            const seen: structure.Seen = .{ .part = visible, .depth = visible_depth, .w = w };
+            try structure.islands(gpa, tris, pad, h, seen, frame, &problems);
+            try structure.seams(gpa, seams.items, w, frame, &problems);
+        }
         for (0..h) |y| {
             @memcpy(out[y * w * frame_count + frame * w ..][0..w], color[y * w ..][0..w]);
         }
@@ -238,6 +265,14 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
             const ground = shot.ground orelse return error.NoGround;
             relief(pix, color, w, h, ground, relief_out[frame * w ..], w * frame_count);
         }
+    }
+    switch (options.check) {
+        .off => {},
+        .into => |list| try list.appendSlice(gpa, problems.items),
+        .fail => if (problems.items.len > 0) {
+            structure.print(problems.items, shot.parts);
+            return error.Structure;
+        },
     }
     return out;
 }
@@ -286,7 +321,51 @@ fn relief(
     };
 }
 
-fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
+const Lines = struct {
+    gpa: std.mem.Allocator,
+    parts: []const Part,
+    seams: ?*std.ArrayList(SeamPixel),
+
+    fn weld(lines: Lines, part: u16) u16 {
+        return if (part < lines.parts.len) lines.parts[part].weld else 0;
+    }
+};
+
+fn one_material(first: u8, second: u8) bool {
+    const drawn_apart = materials[first].seam or materials[second].seam;
+    if (drawn_apart or materials[first].clumps or materials[second].clumps) return false;
+    if (renders_as[first] == renders_as[second]) return true;
+    return std.mem.eql(u8, materials[first].ramp, materials[second].ramp);
+}
+
+fn depth_on(pix: []const Pixel, w: usize, h: usize, x: isize, y: isize, part: u16) ?f32 {
+    if (x < 0 or y < 0 or x >= w or y >= h) return null;
+    const pixel = pix[@as(usize, @intCast(y)) * w + @as(usize, @intCast(x))];
+    return if (pixel.mat != none and pixel.part == part) pixel.depth else null;
+}
+
+fn occludes(
+    pix: []const Pixel,
+    w: usize,
+    h: usize,
+    x: usize,
+    y: usize,
+    offset: [2]isize,
+    apart: f32,
+) bool {
+    const far = pix[y * w + x];
+    const fx: isize = @intCast(x);
+    const fy: isize = @intCast(y);
+    const near_at = (fy + offset[1]) * @as(isize, @intCast(w)) + fx + offset[0];
+    const near = pix[@intCast(near_at)];
+    const far_back = depth_on(pix, w, h, fx - offset[0], fy - offset[1], far.part) orelse far.depth;
+    const near_on = depth_on(pix, w, h, fx + 2 * offset[0], fy + 2 * offset[1], near.part);
+    const far_at_near = 2 * far.depth - far_back;
+    const near_at_far = 2 * near.depth - (near_on orelse near.depth);
+    return near.depth - far_at_near > apart and near_at_far - far.depth > apart;
+}
+
+fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize, lines: Lines) !void {
     for (0..h) |y| for (0..w) |x| {
         const pixel = pix[y * w + x];
         if (pixel.mat == none or materials[pixel.mat].detail) continue;
@@ -301,14 +380,21 @@ fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
             const gap = neighbor.depth - pixel.depth;
             const apart = neighbor.mat != pixel.mat or materials[pixel.mat].seam;
             const other = apart and !materials[neighbor.mat].detail;
-            if (other and gap > ink_depth and is_inked(pixel.mat, neighbor.mat)) {
-                color[y * w + x] = ink;
-                break;
-            }
-            if ((other and gap > seam_depth) or gap > line_depth) {
-                color[y * w + x] = materials[pixel.mat].ramp[0];
-                break;
-            }
+            const inked = other and gap > ink_depth and is_inked(pixel.mat, neighbor.mat);
+            if (!inked and !((other and gap > seam_depth) or gap > line_depth)) continue;
+            const group = lines.weld(pixel.part);
+            const welded = group != 0 and group == lines.weld(neighbor.part);
+            const kin = welded or one_material(pixel.mat, neighbor.mat);
+            const needed: f32 = if (welded) weld_depth else line_depth;
+            const meets = kin and !occludes(pix, w, h, x, y, offset, needed);
+            if (welded and meets) continue;
+            color[y * w + x] = if (inked) ink else materials[pixel.mat].ramp[0];
+            if (meets) if (lines.seams) |found| try found.append(lines.gpa, .{
+                .at = @intCast(y * w + x),
+                .first = @min(pixel.part, neighbor.part),
+                .second = @max(pixel.part, neighbor.part),
+            });
+            break;
         }
     };
 }
@@ -320,9 +406,14 @@ fn at_edge(pix: []const Pixel, w: usize, h: usize, x: usize, y: usize) bool {
         pix[i + w].mat == none;
 }
 
-fn merge_lone(pix: []const Pixel, color: []u8, w: usize, h: usize, before: ?[]const u8) void {
-    var buf: [max_cell]u8 = undefined;
-    const copy = buf[0 .. w * h];
+fn merge_lone(
+    pix: []const Pixel,
+    color: []u8,
+    copy: []u8,
+    w: usize,
+    h: usize,
+    before: ?[]const u8,
+) void {
     @memcpy(copy, color);
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
@@ -383,9 +474,7 @@ fn texture(pix: []const Pixel, color: []u8, bands: []const u8, h: usize, tex: Te
     };
 }
 
-fn outline(color: []u8, pix: []const Pixel, w: usize, h: usize) void {
-    var buf: [max_cell]u8 = undefined;
-    const copy = buf[0 .. w * h];
+fn outline(color: []u8, pix: []const Pixel, copy: []u8, w: usize, h: usize) void {
     for (copy, color, pix) |*dest, src, pixel| {
         dest.* = if (pixel.mat != none and materials[pixel.mat].bare) 0 else src;
     }
@@ -601,7 +690,7 @@ test "materials added later leave the older ones' output byte equal (base 19f207
     var frames = [_][]Tri{&tris};
     var marks = [_][]Mark{&.{}};
     const shot: Shot = .{ .w = 22, .h = 10, .tris = &frames, .marks = &marks };
-    const px = try render(arena.allocator(), shot, .{});
+    const px = try render(arena.allocator(), shot, .{ .check = .off });
     const want = "0111111111111111111000" ++ "1777999fff999333bbb100" ++
         "1777999fff999333bbb100" ++ "1771791ff1991331bb1000" ++ "0111111111111111111000" ++
         "1755dddfff111888fff100" ++ "1775dddfff111888fff100" ++ "1551dd1ff1111881ff1000" ++
@@ -674,4 +763,101 @@ test "px the recolored ones enclose or lend their color to go with them" {
         try t.expectEqual(@as(u8, 7), px[0][i]);
         try t.expectEqual(@as(u8, 12), px[1][i]);
     }
+}
+
+fn slab(part: u16, mat: u8, x0: f32, x1: f32, near_left: f32, near_right: f32) [2]Tri {
+    const n: [3]f32 = .{ 0, -1, 0 };
+    const a: Vertex = .{ .x = x0, .y = 1, .d = near_left, .n = n };
+    const b: Vertex = .{ .x = x1, .y = 1, .d = near_right, .n = n };
+    const c: Vertex = .{ .x = x1, .y = 9, .d = near_right, .n = n };
+    const e: Vertex = .{ .x = x0, .y = 9, .d = near_left, .n = n };
+    return .{
+        .{ .part = part, .mat = mat, .v = .{ a, b, c } },
+        .{ .part = part, .mat = mat, .v = .{ a, c, e } },
+    };
+}
+
+test "structure: a detached part is an island naming its part, unless it is a free effect" {
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const parts = [_]Part{ .{ .name = "body" }, .{ .name = "ball" } };
+    for ([_][]const u8{ "skin", "puff" }) |ball| {
+        var tris: [4]Tri = undefined;
+        tris[0..2].* = square(0, material_index("skin").?, 1, 1, 8, 9, 0);
+        tris[2..4].* = square(1, material_index(ball).?, 11, 3, 14, 6, 0);
+        var frames = [_][]Tri{&tris};
+        var marks = [_][]Mark{&.{}};
+        const shot: Shot = .{ .w = 16, .h = 10, .tris = &frames, .marks = &marks, .parts = &parts };
+        var problems: std.ArrayList(Problem) = .empty;
+        _ = try render(gpa, shot, .{ .check = .{ .into = &problems } });
+        if (std.mem.eql(u8, ball, "puff")) {
+            try t.expectEqual(@as(usize, 0), problems.items.len);
+            continue;
+        }
+        try t.expectEqual(@as(usize, 1), problems.items.len);
+        const island = problems.items[0];
+        try t.expectEqual(structure.Kind.island, island.kind);
+        try t.expectEqual([4]usize{ 11, 3, 13, 5 }, island.box);
+        try t.expectEqualSlices(u16, &.{1}, island.parts);
+        try t.expectError(error.Structure, render(gpa, shot, .{}));
+    }
+}
+
+test "structure: two parts of one material crossing draw a seam; welded they grow together" {
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const bark = material_index("bark").?;
+    const loose = [_]Part{ .{ .name = "trunk" }, .{ .name = "bough" } };
+    const welded = [_]Part{ .{ .name = "trunk", .weld = 1 }, .{ .name = "bough", .weld = 1 } };
+    const ramp_dark = materials[bark].ramp[0];
+    for ([_][]const Part{ &loose, &welded }) |parts| {
+        var tris: [4]Tri = undefined;
+        tris[0..2].* = slab(0, bark, 1, 11, -15, 15);
+        tris[2..4].* = square(1, bark, 1, 1, 11, 9, 0);
+        var frames = [_][]Tri{&tris};
+        var marks = [_][]Mark{&.{}};
+        const shot: Shot = .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks, .parts = parts };
+        var problems: std.ArrayList(Problem) = .empty;
+        const px = try render(gpa, shot, .{ .check = .{ .into = &problems } });
+        var dark_at_join: usize = 0;
+        for (2..8) |y| for (5..7) |x| {
+            if (px[y * 12 + x] == ramp_dark) dark_at_join += 1;
+        };
+        if (parts[0].weld == 0) {
+            try t.expect(dark_at_join >= 3);
+            try t.expectEqual(@as(usize, 1), problems.items.len);
+            try t.expectEqual(structure.Kind.seam, problems.items[0].kind);
+            try t.expectEqualSlices(u16, &.{ 0, 1 }, problems.items[0].parts);
+        } else {
+            try t.expectEqual(@as(usize, 0), dark_at_join);
+            try t.expectEqual(@as(usize, 0), problems.items.len);
+        }
+    }
+}
+
+test "structure: a welded part in front of another keeps its line, it is a real occlusion" {
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const bark = material_index("bark").?;
+    const welded = [_]Part{ .{ .name = "trunk", .weld = 1 }, .{ .name = "bough", .weld = 1 } };
+    var tris: [4]Tri = undefined;
+    tris[0..2].* = square(0, bark, 1, 1, 11, 9, 0);
+    tris[2..4].* = slab(1, bark, 4, 8, -1, 12);
+    var frames = [_][]Tri{&tris};
+    var marks = [_][]Mark{&.{}};
+    const shot: Shot = .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks, .parts = &welded };
+    var problems: std.ArrayList(Problem) = .empty;
+    const px = try render(gpa, shot, .{ .check = .{ .into = &problems } });
+    const dark = materials[bark].ramp[0];
+    for (2..8) |y| {
+        try t.expectEqual(dark, px[y * 12 + 8]);
+        try t.expect(px[y * 12 + 4] != dark);
+    }
+    try t.expectEqual(@as(usize, 0), problems.items.len);
 }

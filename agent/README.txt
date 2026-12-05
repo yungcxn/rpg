@@ -45,7 +45,7 @@ is verified per playbooks/verify.txt before it counts as done: lean wherever zig
 not hold (unbounded input), the explorer or comptime only for finite logic walked whole;
 the main session checks each sub session's verify before the merge.
 
-gates (all green before done): zig run agent/tools/gate.zig
+gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/tools/gate.zig
 - runs in parallel: zig build install test (no check: install does the same analysis),
   zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
   the lean vectors check, the headless golden run and its replay when src, assets or
@@ -55,6 +55,7 @@ gates (all green before done): zig run agent/tools/gate.zig
   is unwell, run them with --headless and say so.
 - prints one line per step and the tail of a failure; green writes the stamp the Stop
   hook checks. Over budget (budgets.txt): a debt line by itself.
+- ctl --launch takes the gpu slot itself for a window (--float), a cpu slot for --headless.
 - never run tests/live/stress.txt or big stress loads unless the user asks (a heavy run
   crashed the user's system, 2026-11-28).
 
@@ -64,6 +65,10 @@ Stop sends the agent back once per tree state when code changed and the gate has
 passed on it.
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
+- heavy: [--gpu] <cmd> [args...]: runs a heavy step (zig build, gate, blender, game run,
+  firefox) in one of 4 cpu slots (flocks /tmp/rpg-heavy.lock, -2 to -4), --gpu also in the
+  gpu slot /tmp/rpg-gpu.lock (one game window at a time); waits polling, passes the exit
+  code; ctl and judge take slots themselves and see what heavy holds (RPG_HEAVY_HELD).
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
 - review: <dir> [port]: serves a dir on 127.0.0.1 (a path ending in / lists its subdirs);
   the hook runs it for ../rpg-review on 47319 (every review page) and agent/ on 47320

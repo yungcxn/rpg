@@ -13,7 +13,8 @@ at once as above, then work.
 work: the top open item that is not blocked by ask.txt.
 1. plan in a few lines; matching playbook (art, sound, verify, play-test, 3d-pixel).
 2. build; verify per playbooks/verify.txt when logic changed.
-3. zig run agent/tools/gate.zig (--gpu after render changes); red: fix, never hand back.
+3. zig run agent/tools/heavy.zig -- zig run agent/tools/gate.zig (--gpu after render changes);
+   red: fix, never hand back.
 4. a taste line in ask.txt when the user's eye or ear decides (art, sound, feel).
 5. log entry (agent/tools/log.zig add), open.txt updated, then the user's save point
    line (the user commits, one author; code-dev step 7):

@@ -1,16 +1,26 @@
 open: the backlog, top first (playbooks/next.txt). One line each with pointers; done goes.
 
 in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes.txt)
-- crew tree-weld-1 (lane tree-weld, opus): the user's backlash on the skill tree's seams and
-  floating parts: raster checks (islands, seams) failing the render, px structure on final
-  pngs in the gate, the tree welded (flared joins, twigs and leaves attached); page
-  2026-12-05-tree-weld; other renders failing the checks listed for later
+- tree-weld merged (structure checks, welded tree); next after the save point: crew
+  tree-weld-2 (bud stems on the trunk, the werewolf bough's bark to fur taper, lobed leaf
+  masses, vampire spurs grown) and crew structure-fix-1 (wolf 15, player 4, tripod 4, crab 2,
+  kits_wolf 2 shots fail: real or false, fixed in the model); the tree pages 2026-12-05-
+  tree-weld and tree-bud-2 to trash, one combined reshoot after tree-weld-2. noticed: the
+  tree was rendered without bark textures and its bake (grid and sky) lives only in a
+  scratch tool: a repo tool; zig build test failed once with no test name (seen by two
+  lanes, a seed dependent flake?); a hand resolved merge rerun merges again (git decides)
+- crew verify-2 (lane verify2): fit.zig's placement math in lean, vectors replayed
+- crew cards-gold-1 (lane cards-gold): name plate +2 px (waivers go), gold plate +1 px, the
+  gold card bright gold, the reverse tug take-off; page 2026-12-05-cards-gold
+- crew specialties-1 (lane specialties): Boundary, Freewheel, Shed, Turnabout, Footing in code
+  with explorer walks and lean; kite and pigeonhole not built
+- machine (the user 2026-12-05: "we can use my machine better ... its fully okay"):
+  agent/tools/heavy.zig (merged): 4 cpu slots, 1 gpu slot (game windows); stress tests and
+  local ai on the gpu stay banned unless the user says so
 - bug (lane verify found): Tree.max_health (6 to 16 from heart pieces) and Tree.stamina_max
   (100 to 200) are read nowhere: Game.max_health 6 and Game.max_stamina 100 cap hurt, heal,
   the well, apples and regen; the dev start's 16 shows nothing. Fix with the hud after lane
-  ui-build merges (the hud draws the hearts and the bar; how the bar grows: a q)
-- lane tool bug: zig build lane -- merge rerun after a conflict nests markers and duplicates
-  the lane's hunks (it merges into the already merged text): crew lane-tool-1
+  ui-build merges: the hearts follow max health, the bar grows longer per vessel (the user)
 - crew leopard-2 (opus, worktree rpg-lanes/leopard): the leopard draft redo (round 1 failed
   the bar: lumpy dark bodies, no cat read at 1x); page 2026-12-05-leopard
 - noticed (lane cards-fix): taps with step 1 between lose the second press (no release
@@ -20,15 +30,14 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
 - text-fit and ui-skin merged (fit.zig routes card names, about texts, windows, keycaps).
   Left for 2b: text.zig word space 2 and line 10 (the pick); the hud toast, stack digits,
   tab labels, pad notes not routed; tree menu texts (tag, board, about cap 110, have, capsule
-  row) after lane tree-bud; plate seeds are hard coded flood fill pixels; margin waivers
-  Hand-me-down and Nose for Trouble (1 px short, a q); Featherweight's hyphen stopgap;
-  font_b.txt's metrics line unread. noticed: Homesick, a gold card, shows a peach trigger
-  face with a dark plate in the binder: is it gold enough (the pick: far more obvious)?
+  row) after lane tree-bud; plate seeds are hard coded flood fill pixels; Featherweight's
+  hyphen stopgap;
+  font_b.txt's metrics line unread.
 - crew ui-build-1 (lane ui-build): item 2b, the round 2 picks built (word space 2, line 10
   with the lean model, ink and tin windows, talk 316 wide, the hud two rows bare, small
-  hearts, the unrouted texts through fit.zig); page 2026-12-05-ui-build. Waits on the user:
-  pause menu vs hud corner, gold plate height, card margin waivers, card-off motion, gold
-  card look. noticed: ctl cannot hide the hud; ctl --launch leaves sockets and logs in /tmp
+  hearts, the unrouted texts through fit.zig); page 2026-12-05-ui-build. The pause menu
+  draws over the hud (the user: no problem). noticed: ctl cannot hide the hud; ctl --launch
+  leaves sockets and logs in /tmp
 - tree-bud merged (buds b, 8 flower kinds, level rings, cursor box 14x13, purple locked pod);
   its page 2026-12-05-tree-bud-2 held back (the seamed tree): reshoot on the welded tree after
   tree-weld, then ask. Weak: rings follow each kind's petal count (not the mockup's 5, 8, 8);
@@ -119,8 +128,8 @@ in flight (crew sub sessions, playbooks/next.txt crew; lanes per playbooks/lanes
   links, crew rules, ...) into agent/ (README, playbooks, kb); the skill keeps only the
   generic method and points at the project's agent/ for the rest
 - verify catch up: tree.buy, pieces, health in lean and the cards walked (merged); left:
-  fit.zig's align and margin math in lean (crew verify-2), a gate line for src logic changes
-  with no verify line (after lane tree-weld, which edits gate.zig); health follows the tree
+  fit.zig's align and margin math in lean (crew verify-2, running), a gate line for src logic
+  changes with no verify line (after lane tree-weld, which edits gate.zig); health follows the tree
   once fixed (the lean model takes full as a parameter)
 - generic features after the queue (kb/design.txt generic features): a string table for
   every visible text and name (english default; the sign texts are placeholders the user

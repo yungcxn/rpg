@@ -6,16 +6,22 @@ those), crew started from the worktree with that absolute dir (playbooks/next.tx
 the code work happens in the worktree; the main session checks it, reviews it and merges.
 
 1. start: only from a committed HEAD (the user's xgit), so HEAD is the exact merge base;
-   uncommitted text in main merges three way. As many lanes as pay off and the heavy lock
-   lets work (disk: ~7 GB of zig cache a lane), disjoint by contract: each brief names the
+   uncommitted text in main merges three way. As many lanes as pay off and the heavy slots
+   let work (disk: ~7 GB of zig cache a lane), disjoint by contract: each brief names the
    lane's goal, its owned files and sheet rows, what it must not touch, and points at
    kb/playbooks instead of retyping them (short briefs, fewer tokens).
-2. heavy steps take one machine lock (the user's system, memory no stress tests): every
-   zig build, gate, blender, game run, firefox screenshot runs as
-   flock /tmp/rpg-heavy.lock <cmd>; light steps (reads, edits, zig fmt, linecap) free.
-   A tool that takes the lock itself (crew judge for px pair) never runs under it (the
-   inner flock waits forever): flock ... zig build-exe agent/tools/crew.zig
-   -femit-bin=/tmp/<lane>-crew, then /tmp/<lane>-crew judge ... unlocked.
+2. heavy steps take a machine slot (the user 2026-12-05: "we can use my machine better",
+   20 cores, 62 GB; still no stress tests): 4 cpu slots and 1 gpu slot. Every zig build,
+   gate, blender, game run, firefox screenshot runs as
+   zig run agent/tools/heavy.zig -- [--gpu] <cmd> [args...] (agent/tools/heavy.zig: waits for
+   the first free cpu slot, polling every 100 ms; --gpu also takes the gpu slot, one game
+   window at a time: the gpu crashed with two, 2026-12-02); light steps (reads, edits, zig
+   fmt, linecap) free. A cached call costs 0.2 s; a built exe (zig build-exe
+   agent/tools/heavy.zig -femit-bin=<scratch>/heavy) 5 ms. Tools that take slots themselves
+   (ctl --launch: a cpu slot, a window also the gpu one; crew judge for px pair: a cpu
+   slot) see what an enclosing heavy holds (RPG_HEAVY_HELD) and take only the rest, so they
+   run under it or free. Never flock /tmp/rpg-heavy.lock directly any more (it is cpu slot 1
+   only, kept for runs started before).
 3. the lane never commits, never takes a log id (debt.zig notes nothing in a worktree),
    and leaves tests/golden/frames alone (captures are rewritten after the merge). Its log
    text goes to agent/log/lane-<name>.txt (the main session numbers it); open, debt, ask,
@@ -33,5 +39,7 @@ the code work happens in the worktree; the main session checks it, reviews it an
 6. merge (main session): zig build lane -- merge <worktree> (agent/tools/lane.zig):
    files main did not touch since the base are copied, text three way (conflicts listed),
    png sheets tile by tile (a tile both sides changed is a conflict), captures marked for
-   rewrite; then ctl --headless --arg --capture @tests/live/golden.txt, the gate, the
+   rewrite; a rerun is safe: a text file still holding the markers of a prior merge is refused
+   (named, main kept as is, resolve then rerun), a text file the lane adds nothing to is same;
+   then ctl --headless --arg --capture @tests/live/golden.txt, the gate, the
    review page, the user's xgit line, the worktree removed.

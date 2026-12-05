@@ -15,12 +15,15 @@
 //       handed back to the window that had it).
 //       --headless: no window at all, the game renders on lavapipe (mesa's cpu vulkan,
 //       `lavapipe_icd`) at 320x180 with few threads; `golden` checks are on there.
+//       slots (heavy.zig): a run waits for a free cpu slot, one with a window (not
+//       --headless) for the gpu slot too, unless an enclosing heavy holds them already.
 const std = @import("std");
 const Io = std.Io;
+const heavy = @import("heavy.zig");
 
 const connect_tries = 100;
 const retry_ms = 50;
-const lock_path = "/tmp/rpg-heavy.lock";
+const lock_path = "/tmp/" ++ heavy.lock_names[0];
 const game_exe = "./rpg";
 const test_title = "rpg-test";
 const i3_mark = "mark --add rpg-prev";
@@ -58,6 +61,7 @@ pub fn main(init: std.process.Init) !void {
     }
 
     var float = false;
+    var headless = false;
     var env: ?std.process.Environ.Map = null;
     var size: []const u8 = "1280 720";
     var game_args: std.ArrayList([]const u8) = .empty;
@@ -66,6 +70,7 @@ pub fn main(init: std.process.Init) !void {
         if (std.mem.eql(u8, argv[i], "--float")) {
             float = true;
         } else if (std.mem.eql(u8, argv[i], "--headless")) {
+            headless = true;
             var e = try init.environ_map.clone(arena);
             try e.put("VK_DRIVER_FILES", lavapipe_icd);
             try e.put("LP_NUM_THREADS", lavapipe_threads);
@@ -84,6 +89,13 @@ pub fn main(init: std.process.Init) !void {
         } else break;
     }
     const cmds = try commands(io, arena, argv[i..]);
+    // a slot per run (tools/heavy.zig): headless a cpu one, a window the gpu one too; what an
+    // enclosing heavy holds is not taken twice; held until this process exits
+    const held = heavy.held_from(init.environ_map);
+    _ = try heavy.acquire(io, heavy.lock_dir(init.environ_map), .{
+        .cpu = !held.cpu,
+        .gpu = !headless and !held.gpu,
+    });
     if (float) try game_args.append(arena, "--quiet-window");
     const where = if (leftmost(io, arena)) |m|
         try std.fmt.allocPrint(arena, "move position {d} px {d} px", .{
