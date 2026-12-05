@@ -376,6 +376,7 @@ test {
     _ = @import("px/page/saber.zig");
     _ = @import("px/page/slash.zig");
     _ = @import("px/page/top_shot.zig");
+    _ = @import("px/page/vampire_night.zig");
     _ = film;
     _ = grade;
     _ = pair;

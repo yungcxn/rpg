@@ -7,6 +7,8 @@ const vampire = @import("page/vampire.zig");
 const cannon = @import("page/cannon.zig");
 const punch = @import("page/punch.zig");
 const saber = @import("page/saber.zig");
+const werewolf = @import("page/werewolf.zig");
+const vampire_night = @import("page/vampire_night.zig");
 
 const Strip = struct {
     name: []const u8,
@@ -14,6 +16,7 @@ const Strip = struct {
     make: *const fn (Env) anyerror![]Canvas,
     cycle: bool = false,
     w: usize = Canvas.width,
+    h: usize = Canvas.height,
 };
 
 fn cannon_at(comptime lv: usize) Strip {
@@ -46,6 +49,52 @@ fn saber_at(comptime lv: usize, comptime move: saber.Move) Strip {
     return .{ .name = name, .frames = saber.frames, .make = make, .w = saber.width };
 }
 
+fn werewolf_at(comptime lv: usize) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return werewolf.level(env, lv);
+        }
+    }.make;
+    const name = std.fmt.comptimePrint("werewolf_{d}", .{lv});
+    return .{
+        .name = name,
+        .frames = werewolf.frames,
+        .make = make,
+        .w = werewolf.width,
+        .h = werewolf.height,
+    };
+}
+
+fn vampire_look(comptime look: vampire_night.Look) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return vampire_night.look_strip(env, look);
+        }
+    }.make;
+    return .{
+        .name = "vampire_" ++ @tagName(look),
+        .frames = vampire_night.frames,
+        .make = make,
+        .w = vampire_night.width,
+        .h = vampire_night.height,
+    };
+}
+
+fn vampire_blend(comptime percent: usize, comptime from: usize) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return vampire_night.blend(env, @as(f64, percent) / 100.0, from);
+        }
+    }.make;
+    return .{
+        .name = std.fmt.comptimePrint("vampire_blend_{d}", .{percent}),
+        .frames = vampire_night.blend_frames,
+        .make = make,
+        .w = vampire_night.blend_width,
+        .h = vampire_night.height,
+    };
+}
+
 const levels = blk: {
     var out: []const Strip = &.{};
     for (1..6) |lv| out = out ++ .{cannon_at(lv)};
@@ -53,6 +102,9 @@ const levels = blk: {
     for ([_]saber.Move{ .chop, .thrust }) |move| for (1..4) |lv| {
         out = out ++ .{saber_at(lv, move)};
     };
+    for (1..4) |lv| out = out ++ .{werewolf_at(lv)};
+    out = out ++ .{ vampire_look(.cold), vampire_look(.dusk) };
+    out = out ++ .{ vampire_blend(0, 0), vampire_blend(50, 14), vampire_blend(100, 24) };
     break :blk out;
 };
 
@@ -82,7 +134,7 @@ fn padded(env: Env, strip: Strip) ![]const Canvas {
 
 fn strip_text(env: Env, canvases: []const Canvas) ![]u8 {
     var text: std.ArrayList(u8) = .empty;
-    for (0..Canvas.height) |y| {
+    for (0..canvases[0].h) |y| {
         for (canvases) |canvas| try text.appendSlice(env.arena, canvas.row_text(y));
         try text.append(env.arena, '\n');
     }
@@ -96,6 +148,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     for (strips) |strip| {
         if (words.len > 2 and !listed(words[2..], strip.name)) continue;
         env.width = strip.w;
+        env.height = strip.h;
         const canvases = try padded(env, strip);
         const file = try std.fmt.allocPrint(ctx.arena, "{s}/s_{s}.txt", .{ out_dir, strip.name });
         const data = try strip_text(env, canvases);

@@ -19,6 +19,10 @@ system (the user's picks):
   font gold (every other card's name white or silver); the binder the tan stitched folio
   with brass corner caps and the belt strip of 3 worn slots; the slot-in the tug and
   tossed arc with one flip; the hud the right minis (a kind rim around each).
+- art and names (the user 2026-12-05, q and a): the art is a solid silhouette, a generic body
+  in ink on the plate (never the player's sprite), the perk's effect in color (Slow Soul: a
+  paler afterimage silhouette behind); a name too wide for one line wraps to 2 lines. Open:
+  the card back.
 - hearts are numbers inside (quarter hearts and less), shown rounded down (the user).
 
 the deck (picked 2026-12-05):

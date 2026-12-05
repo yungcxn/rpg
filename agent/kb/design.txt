@@ -673,6 +673,11 @@ the human (the user 2026-12-04, crew human-kit concept):
   brown (round 6 take b: wide wine shadow, two rust bands, rust muzzle and paws). The
   vampire is drawn unlit (full color at night) and changes by the slow blend (round 6
   take a, a dither from cold noble to violet dusk as night falls).
+- q and a of 2026-12-05 (the user): the vampire's blend follows the light's night factor
+  (lighting.by_night, as the lamps; no fixed hour); the skill tree gets a Tree row in the
+  pause menu and an open animation; card art a solid silhouette, long names on 2 lines
+  (kb/cards.txt). The tool answers of 2026-12-05 confirmed: herd ring, kite crank side,
+  file 40 ticks, claw on paw, hunch.
 - menu art (the user 2026-12-05): a second atlas, loaded once, for big menu images (the
   skill tree's rendered tree, later the card binder, a title screen); the world sheet stays.
 - vamp-wolf round 4 verdicts (the user 2026-12-05): the blood shield the airier take (a,
