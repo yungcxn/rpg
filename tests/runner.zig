@@ -53,9 +53,7 @@ const Part = struct {
     ambient: bool,
 
     const ambient_sounds = [_]sim.sfx.Sfx{
-        .water, .buzz,    .spark,        .woodpecker, .ping,         .creak,
-        .drip,  .thunder, .thunder_near, .cicada,     .cicada_abura, .higurashi,
-        .frog,  .frog_b,
+        .water, .buzz, .spark, .ping, .creak, .drip, .thunder, .thunder_near,
     };
 
     fn is_ambient(s: sim.sfx.Sfx) bool {

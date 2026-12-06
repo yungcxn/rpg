@@ -1,0 +1,22 @@
+# the cyborg form (live): walk, then the dash (a roll with its afterimages, line and ring)
+# and the walk after it; probe frames must draw (palette) and change while it dashes
+pause
+fx impact off
+weather clear
+clock 12
+tp 40 30
+step 1
+form cyborg
+hold right
+step 6
+expect mode=walk
+probe
+tap roll
+step 9
+expect mode=roll
+probe
+expect palette=100.00 diff>0.5
+step 20
+expect mode=walk
+release
+quit

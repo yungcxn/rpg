@@ -33,6 +33,11 @@ the code work happens in the worktree; the main session checks it, reviews it an
    not served; the main session opens it.
 4. done: the lane's quick gate green (gate.zig sees the worktree; --gpu after render
    changes), a short report: what, files, sheet tiles changed, grades, weak spots.
+5. agreed vs built (the user 2026-12-06: "what we agree upon differs on what you implement",
+   the cyborg afterimages shipped as plain copies against the picked page): before the merge
+   the main session puts the lane's result beside every decision line and picked page it
+   touches (kb/design.txt, the page) and checks each by eye; a lane that cannot build what was
+   agreed stops and says so in result.txt (never files the difference as an idea and ships).
 5. before the merge (main session): the verify check of playbooks/verify.txt standing rule
    (each logic change has its tier, the model or walk bites, the gate runs it); missing:
    verify first, merge after.

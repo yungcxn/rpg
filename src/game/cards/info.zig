@@ -387,12 +387,12 @@ test "a hyphen stopgap goes once the plate holds the hyphenated name with its ma
     try std.testing.expect(space.fits(info(.featherweight).name_break, look, .center));
 }
 
-test "every card has its name, kind, text and a catch if gold" {
+comptime {
     for (std.enums.values(Card)) |card| {
         const i = info(card);
-        try std.testing.expect(i.name.len > 0 and i.about.len > 0);
-        try std.testing.expectEqual(i.gold, i.catch_line.len > 0);
-        try std.testing.expect(name_lines.get(card).len > 0);
+        if (i.name.len == 0 or i.about.len == 0) @compileError(@tagName(card) ++ " has no words");
+        if (i.gold != (i.catch_line.len > 0)) @compileError(@tagName(card) ++ ": gold/catch");
+        if (name_lines.get(card).len == 0) @compileError(@tagName(card) ++ " has no name lines");
     }
 }
 

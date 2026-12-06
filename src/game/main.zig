@@ -299,8 +299,8 @@ pub fn main(init: std.process.Init) !void {
     var last = renderer.seconds();
     var pending: f64 = 0;
     var debug_key_was = false;
-    var debug_clock: sim.debug.Clock = .{};
-    var debug_last: ?f64 = null;
+    var frame_clock: sim.debug.Clock = .{};
+    var frame_last: ?f64 = null;
 
     while (!renderer.poll() and !remote.quit and !game.quit) {
         const view = renderer.view();
@@ -345,6 +345,11 @@ pub fn main(init: std.process.Init) !void {
         }
 
         look.draw_t = if (remote.paused) 1 else @floatCast(pending / control.tick_seconds);
+        if (frame_last) |l| frame_clock.follow(@floatCast((now - l) * 1000));
+        frame_last = now;
+        const frame_ms = frame_clock.frame_ms orelse 0;
+        const shows_rate = !remote.paused and !renderer.windowless() and frame_ms > 0;
+        look.fps = if (shows_rate) 1000 / frame_ms else null;
         if (opts.headless and !remote.probe_pending) {
             if (due == 0) init.io.sleep(.fromMilliseconds(idle_ms), .awake) catch {};
             continue;
@@ -358,16 +363,11 @@ pub fn main(init: std.process.Init) !void {
         const lit = sim.weather.light(wx, game.tick, day[0], day[1]);
         var sprites = scene.sprites(&sprite_buf, &game, look, cam, view, blocks, remote.stress);
         if (remote.debug.on) {
-            if (debug_last) |l| debug_clock.follow(@floatCast((now - l) * 1000));
-            debug_last = now;
             const paused: sim.debug.Clock = .{ .frame_ms = null };
-            const clock = if (remote.paused) paused else debug_clock;
+            const clock = if (remote.paused) paused else frame_clock;
             const over = sprite_buf[sprites.len..];
             const n = sim.debug.overlay(over, &game, look, cam, view, remote.debug.layer, clock);
             sprites = sprite_buf[0 .. sprites.len + n];
-        } else if (debug_last != null) {
-            debug_last = null;
-            debug_clock = .{};
         }
         const frame: R.Frame = .{
             .cam = cam,

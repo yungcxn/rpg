@@ -55,6 +55,26 @@ fn stance(game: *const Game, look: View) Stance {
     return .{ .me = me, .feet_key = world_mod.bottom(on_ground) };
 }
 
+const afterimage_dither_from = 3;
+const behind_player = 0.01;
+
+// the dash's afterimages: the body's cell where it was, shining; the oldest flicker
+fn add_afterimages(dyn: *Dynamic, game: *const Game, me: art.Sprite, feet_key: f32) void {
+    var found: [Player.trail_ticks / Player.trail_gap][2]f32 = undefined;
+    for (game.player.afterimages(&found), 0..) |was, i| {
+        if (i >= afterimage_dither_from and (game.tick + i) % 2 == 1) continue;
+        var ghost = me;
+        ghost.x += was[0] - game.player.pos[0];
+        ghost.y += was[1] - game.player.pos[1];
+        var cell: art.Cell = @bitCast(ghost.cell);
+        cell.glow = true;
+        ghost.cell = @bitCast(cell);
+        const age: f32 = @floatFromInt(i + 1);
+        const key = feet_key + was[1] - game.player.pos[1] - behind_player * age;
+        dyn.add_keyed(game.player.drawn(ghost), key);
+    }
+}
+
 pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
     const bias = Dynamic.key_bias;
     const here = stance(game, look);
@@ -78,6 +98,7 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
     }
 
     if (shown) {
+        add_afterimages(dyn, game, me, feet_key);
         dyn.add_keyed(game.player.drawn(me), feet_key);
         if (sword_sprite(&game.player, me)) |sw| {
             const side = game.player.dir == .left or game.player.dir == .right;

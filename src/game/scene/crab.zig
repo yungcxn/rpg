@@ -34,19 +34,9 @@ const guard_frame = std.EnumArray(Dir, u32).init(.{
     .left = 3,
 });
 
-pub const on_feet = blk: {
-    const c = art.crab;
-    var out: []const u32 = &.{};
-    for (0..c.spin.frames) |f| out = out ++ [_]u32{art.strip_cell(c.spin, f)};
-
-    for ([_]art.Strips{ c.walk, c.idle, c.jab, c.clamp, c.hurt }) |m| {
-        for ([_]Dir{ .down, .up, .right }) |d| for (0..m.get(d).frames) |f| {
-            out = out ++ [_]u32{art.strip_cell(m.get(d), f)};
-        };
-    }
-
-    break :blk out[0..out.len].*;
-};
+pub const on_feet = common.feet_cells(&.{art.crab.spin}, &.{
+    art.crab.walk, art.crab.idle, art.crab.jab, art.crab.clamp, art.crab.hurt,
+});
 
 pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const crab_art = art.crab;

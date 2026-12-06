@@ -42,18 +42,8 @@ pub const tops = std.EnumArray(robots_mod.Kind, f32).init(.{
     .crab = top_of(.crab, &crab.on_feet, art.crab.w, 2),
     .collie = top_of(.collie, &collie.on_feet, art.collie.w, 2),
     .banger = top_of(.banger, &banger.on_feet, art.banger.w, 2),
-    .tripod = top_of(.tripod, &tripod_on_feet, art.tripod.w, 3),
+    .tripod = top_of(.tripod, &common.feet_cells(&.{}, &.{art.tripod.head}), art.tripod.w, 3),
 });
-
-const tripod_on_feet = blk: {
-    const h = art.tripod.head;
-    var out: [9]u32 = undefined;
-    for ([_]Dir{ .down, .up, .right }, 0..) |d, k| for (0..3) |f| {
-        out[k * 3 + f] = art.strip_cell(h.get(d), f);
-    };
-
-    break :blk out;
-};
 
 fn top_of(comptime k: robots_mod.Kind, comptime frames: []const u32, w: usize, h: usize) f32 {
     @setEvalBranchQuota(4_000_000);

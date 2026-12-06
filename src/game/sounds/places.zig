@@ -1,4 +1,4 @@
-//! chip recipes of places: sparks, water, frogs, woodpecker, creaks, drips, thunder
+//! chip recipes of places: sparks, water, creaks, drips, thunder
 
 const recipe = @import("recipe.zig");
 
@@ -26,46 +26,6 @@ pub const water: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.2, .freq = 500, .freq_end = 300, .vol = 0.05, .soft = 0.06 },
 };
 
-fn croak(comptime pitch: f32) [3]Seg {
-    const rasp: Seg = .{
-        .wave = .pulse,
-        .duty = 0.25,
-        .dur = 0.06,
-        .freq = pitch,
-        .freq_end = pitch * 0.7,
-        .vol = 0.12,
-        .vol_end = 0.08,
-        .vibrato_hz = 60,
-        .vibrato = 0.15,
-        .soft = 0.6,
-    };
-    return .{
-        rasp,
-        .{ .wave = .pulse, .dur = 0.05, .freq = pitch, .vol = 0 },
-        with(rasp, .{ .dur = 0.08, .freq = pitch * 0.9, .freq_end = pitch * 0.6 }),
-    };
-}
-pub const frog: []const Seg = &croak(380);
-pub const frog_b: []const Seg = &croak(300);
-pub const woodpecker: []const Seg = &knocks();
-
-fn knocks() [2 * knock_count]Seg {
-    var out: [2 * knock_count]Seg = undefined;
-    for (0..knock_count) |knock| {
-        const knock_f: f32 = @floatFromInt(knock);
-        const volume = 0.14 * (1 - knock_f / knock_count * 0.7);
-        out[2 * knock] = .{
-            .wave = .noise,
-            .dur = 0.012,
-            .freq = 3000,
-            .vol = volume,
-            .soft = 0.6,
-        };
-        out[2 * knock + 1] = .{ .wave = .noise, .dur = 0.043, .freq = 3000, .vol = 0 };
-    }
-    return out;
-}
-const knock_count = 12;
 pub const creak: []const Seg = &.{
     .{
         .wave = .pulse,

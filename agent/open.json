@@ -1,43 +1,6 @@
 {
   "entries": [
     {
-      "id": "ambience-5-listen",
-      "title": "ambience 5: cicadas, frogs, woodpecker live, before | after",
-      "state": "review",
-      "at": "2026-12-06 13:07",
-      "after": [],
-      "notes": [
-        "6 steps, clips matched within 1 lu",
-        "page not checked in a browser (lane, main: permission)"
-      ],
-      "page": "2026-12-06-ambience-5"
-    },
-    {
-      "id": "ui-2b-look",
-      "title": "ui 2b: tree menu texts through fit, 1 px shifts",
-      "state": "review",
-      "at": "2026-12-06 13:07",
-      "after": [],
-      "notes": [
-        "only the tree menu moves, at most 1 px (tag text, have n)",
-        "page not checked headless by main (permission)"
-      ],
-      "page": "2026-12-06-ui-2b"
-    },
-    {
-      "id": "house3-night",
-      "title": "house3 at night: a barn door lamp, warmer window pools",
-      "state": "review",
-      "at": "2026-12-06 13:11",
-      "after": [],
-      "notes": [
-        "barn door lamp; window colour warmer: pools still partly green (luma only lights)",
-        "a truly warm pool needs a shader change (warm_max or a warm share per light)",
-        "lane done, not merged yet: merge after your look"
-      ],
-      "page": "2026-12-06-house3-night"
-    },
-    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -59,6 +22,18 @@
         "pause, T or triangle: the rise from the roots and its breath (too loud?)",
         "hold use to buy a node (bloom, level up), try a locked one (knock)",
         "q: does the scroll feel smooth, is the buy satisfying?"
+      ]
+    },
+    {
+      "id": "cyborg-game",
+      "title": "play the cyborg: morph choice (tap, hold and push), dash",
+      "state": "play",
+      "at": "2026-12-06 14:00",
+      "after": [],
+      "notes": [
+        "play: zig build run; T taps the wolf, hold T and push right = cyborg; console: form cyborg",
+        "roll key = dash; no attacks yet (phase 2); weapon sign and swap hidden (fixed)",
+        "tap = last form at once; hold + push re-aims for 30 ticks: or push first?"
       ]
     },
     {
@@ -84,27 +59,48 @@
       ]
     },
     {
-      "id": "cyborg-game",
-      "title": "the cyborg form in the game",
-      "state": "running",
-      "at": "2026-12-06 12:51",
+      "id": "morph-ux",
+      "title": "morph as a worn left hand item, found in the world, tree greyed",
+      "state": "waits",
+      "at": "2026-12-06 13:54",
       "after": [],
       "notes": [
-        "dash, cannon and punch 5 levels, saber 3 (picked); morph in and out",
-        "fix first: the chop lays the blade flat, the stab sits 5 px high",
-        "cannon.zig 888 lines: split into cannon/"
-      ],
-      "job": "cyborg-game-2",
-      "lane": "cyborg-game"
+        "concept: agent/crew/morph-ux-1/result.txt (strain cuff, strain cells, tap to change)",
+        "asked in chat: q1 slot vs ring, q2 strain key, q3 wolf found, q4 name, q5 tree, q6 pad"
+      ]
     },
     {
-      "id": "leopard-12",
-      "title": "leopard round 12: swagger, style by technique, dots and parts kept",
+      "id": "design-cut",
+      "title": "design.txt cut to the current state, removed list for the user",
       "state": "running",
-      "at": "2026-12-06 13:12",
+      "at": "2026-12-06 13:45",
       "after": [],
       "notes": [],
-      "job": "leopard-12-2",
+      "job": "design-cut-1",
+      "lane": "design-cut"
+    },
+    {
+      "id": "perf-overview",
+      "title": "perf: cost per system (F3, ctl perf), a perf gate, find the cause",
+      "state": "running",
+      "at": "2026-12-06 13:56",
+      "after": [],
+      "notes": [
+        "the user: performance got horrible; we need an overview where costs go",
+        "gate measures no frame cost; lanes ran heavy builds while the user played",
+        "also: heavy.zig waits while a game window is open; bisect 74e54ee..HEAD"
+      ],
+      "job": "perf-1",
+      "lane": "perf"
+    },
+    {
+      "id": "leopard-14",
+      "title": "leopard round 14: a real leopard coat pattern, shoulders and edges",
+      "state": "running",
+      "at": "2026-12-06 14:34",
+      "after": [],
+      "notes": [],
+      "job": "leopard-14-1",
       "lane": "leopard11"
     },
     {
@@ -326,17 +322,6 @@
       ]
     },
     {
-      "id": "sfx-baked-calls",
-      "title": "drop the baked cicada, frog, woodpecker sfx now unused",
-      "state": "ready",
-      "at": "2026-12-06 13:07",
-      "after": [],
-      "notes": [
-        "ambience-5 made them live calls; enum lines, recipes, sfx tests name them",
-        "deletion beats keeping (code-dev); relic ping and creak stay baked for now"
-      ]
-    },
-    {
       "id": "code-structure",
       "title": "code structure: robots/tripod, scene.View, engine names",
       "state": "idea",
@@ -524,6 +509,42 @@
       ]
     },
     {
+      "id": "cyborg-afterimage-tint",
+      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [],
+      "notes": [
+        "picked page: sky, blue, purple afterimages; the sprite has no tint (Cell: glow only)",
+        "bake three recolored dash strips or give Cell a ramp shift",
+        "now plain glowing copies: scene/player.zig add_afterimages"
+      ]
+    },
+    {
+      "id": "cyborg-walk-right-grade",
+      "title": "cyborg walk right grades 34 (pillow shading on the big arm plate)",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [],
+      "notes": [
+        "art.cyborg.look.move.right grades 34 (grades.txt): pillow shading on the arm plate",
+        "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
+        "then rerun agent/blender/cyborg_game.py and px rasterize (agent/art/cyborg/sheet.txt)"
+      ]
+    },
+    {
+      "id": "verify-explore-numbers",
+      "title": "kb: verify.txt player walk numbers are stale",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [],
+      "notes": [
+        "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
+        "2026-12-06 with the cyborg form; over 20 s: find a reduction",
+        "the explorer prints the line now (tests/explore.zig)"
+      ]
+    },
+    {
       "id": "binder-code",
       "title": "the card binder in code",
       "state": "ready",
@@ -588,6 +609,34 @@
       "notes": [
         "index per asset kind (tiles, maps, ui, characters, beasts), crops, picks",
         "kb/references.txt and churn refs updated; ask the user which refs per visual job"
+      ]
+    },
+    {
+      "id": "cyborg-phase-2",
+      "title": "cyborg phase 2: blaster, cannon, punch, saber, sounds",
+      "state": "ready",
+      "at": "2026-12-06 13:30",
+      "after": [
+        "morph-ux"
+      ],
+      "notes": [
+        "fix first: afterimages as picked (sky, blue, purple, smooth), not plain copies",
+        "levels: cannon and punch 5, saber 3; charge by holding attack (design.txt)",
+        "sound kit is still the human's"
+      ]
+    },
+    {
+      "id": "comptime-settle",
+      "title": "comptime settle: measure the big candidates, one overview",
+      "state": "ready",
+      "at": "2026-12-06 14:16",
+      "after": [
+        "perf-overview"
+      ],
+      "notes": [
+        "comptime-1 built 4 small wins; unmeasured: map build as a host step, fit.zig",
+        "ctl state line, debug rows by reflection (perf files); robots MultiArrayList",
+        "deliver: considered not done with numbers; kb/comptime.txt the one overview"
       ]
     },
     {

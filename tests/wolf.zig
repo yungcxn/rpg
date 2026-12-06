@@ -76,8 +76,7 @@ fn times(comptime s: []const u8, comptime n: usize) []const u8 {
 }
 
 const ambient: std.EnumSet(Sfx) = .initMany(&.{
-    .spark,      .water, .cicada, .cicada_abura, .higurashi, .frog,         .frog_b,
-    .woodpecker, .creak, .ping,   .drip,         .thunder,   .thunder_near, .buzz,
+    .spark, .water, .creak, .ping, .drip, .thunder, .thunder_near, .buzz,
 });
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {

@@ -42,13 +42,14 @@ pub const objects = struct {
 
 pub const House = struct { stamp: Stamp, door: u8, windows: []const Window };
 pub const Window = struct {
-    tx: u8,
-    ty: u8,
+    tx: u8 = 0,
+    ty: u8 = 0,
+    // 0: a light without glass (the barn's door lamp)
     tiles: u8 = 1,
     x: u8,
     y: u8,
     light: [3]u8,
-    radius: u8 = 26,
+    radius: u8 = 18,
 };
 pub const houses = struct {
     pub const a: House = .{
@@ -80,7 +81,9 @@ pub const houses = struct {
     pub const barn: House = .{
         .stamp = .{ .tx = 89, .ty = 55, .w = 8, .h = 10 },
         .door = 4,
-        .windows = &.{},
+        .windows = &.{
+            .{ .tiles = 0, .x = 0, .y = 0, .light = .{ 64, 152, 30 }, .radius = 44 },
+        },
     };
 };
 

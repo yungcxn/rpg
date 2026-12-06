@@ -261,6 +261,7 @@ const tag_middles = blk: {
 const tag_w = 16 + tag_middles * 16 + parts.tag_end_w;
 
 const plank: fit.Space = .{ .w = parts.board_text_x[1] - parts.board_text_x[0], .edge = 0 };
+const count_space: fit.Space = .{ .w = plank.w - capsule_pitch, .edge = 0 };
 const board_name_look: fit.Look = .{ .plain = .gild };
 
 const tag_space: fit.Space = .{ .w = tag_w, .edge = parts.tag_text_inset };
@@ -304,10 +305,12 @@ fn board(out: []art.Sprite, game: *const Game, view: [2]f32, dy: f32) usize {
     const y2 = by + parts.board_about_y;
     n += ink.text_at(out[n..], w.name, x0, y1, .{ .plain = board_name_look.plain });
     var have_buf: [16]u8 = undefined;
-    const have = std.fmt.bufPrint(&have_buf, "have {d}", .{tree.enhancers}) catch unreachable;
-    const have_x = x0 + @as(f32, @floatFromInt(plank.x_of(have, .{}, .right)));
+    const have = std.fmt.bufPrint(&have_buf, "{d} x", .{tree.enhancers}) catch unreachable;
+    const have_x = x0 + @as(f32, @floatFromInt(count_space.x_of(have, .{}, .right)));
     const have_left = have_x + @as(f32, @floatFromInt(fit.extent(have, .{}).left));
     n += ink.text_at(out[n..], have, have_x, y1, .{});
+    out[n] = parts.small(.capsule_pink, x0 + @as(f32, @floatFromInt(plank.w)) - 2, y1 + 5);
+    n += 1;
     if (state != .owned) {
         const cost = Tree.info(node).cost;
         const first = have_left - 8 - @as(f32, @floatFromInt(@as(u32, cost) * capsule_pitch));
@@ -392,10 +395,10 @@ test "the tag's line fits between its nails at every branch's full count" {
 test "the board's lines stay on the planks: about inside, the name clear of the cost" {
     try std.testing.expect(words.max_about_px <= plank.w);
     var have_buf: [16]u8 = undefined;
-    const have = try std.fmt.bufPrint(&have_buf, "have {d}", .{999});
+    const have = try std.fmt.bufPrint(&have_buf, "{d} x", .{999});
     for (std.enums.values(Node)) |node| {
         const cost: i32 = Tree.info(node).cost;
-        const have_left = plank.x_of(have, .{}, .right) + fit.extent(have, .{}).left;
+        const have_left = count_space.x_of(have, .{}, .right) + fit.extent(have, .{}).left;
         const room = have_left - 8 - cost * capsule_pitch - 4;
         const name_space: fit.Space = .{ .w = @intCast(room), .edge = 0 };
         try std.testing.expect(name_space.fits(words.table.get(node).name, board_name_look, .left));

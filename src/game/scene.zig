@@ -125,6 +125,7 @@ pub fn sprites(
     n += add_markers(out[n..room], game, cam, view);
 
     n += hud.draw(out[n..], game);
+    if (look.fps) |rate| n += hud.fps(out[n..], view[0], rate);
     n += screens.draw(out[n..], game, look, view);
     return out[0..n];
 }

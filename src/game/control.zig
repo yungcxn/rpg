@@ -20,6 +20,8 @@
 //                         the day's own
 //   give <item> [n]       put an item into the inventory (lantern apple), key items in hand
 //   scariness <1..3>      own the werewolf's scariness upgrades up to that level (the look)
+//   form <human|wolf|cyborg>  the player is that form at once (the morph key changes by the
+//                         rules, with the gauge and the change; this is for play and tests)
 //   robot <i> <state> <ticks> [attack]  put robot i into a state for that many ticks, in
 //                         its attack k (robots.Creature.attack), down: no hp left; it goes
 //                         on by its own rules (review pages, frame tests)
@@ -49,10 +51,11 @@ const items = @import("items.zig");
 const weather = @import("weather.zig");
 const R = @import("engine").Renderer;
 const debug = @import("debug.zig");
+const Player = @import("Player.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
     "debug probe " ++
-    "give scariness robot shot golden replay expect quit; " ++
+    "give scariness form robot shot golden replay expect quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
 
@@ -271,6 +274,13 @@ pub const Control = struct {
             if (n < 1 or n > 3) return "err level 1 to 3";
             game.tree.owned.setPresent(.scariness_2, n >= 2);
             game.tree.owned.setPresent(.scariness_3, n >= 3);
+            return "ok";
+        }
+        if (eql(cmd, "form")) {
+            const form = std.meta.stringToEnum(Player.FormId, it.next() orelse "") orelse
+                return "err no such form";
+            game.player.form = form;
+            if (form != .human) game.player.last_form = form;
             return "ok";
         }
         if (eql(cmd, "robot")) {

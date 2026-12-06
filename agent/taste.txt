@@ -389,3 +389,27 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   then "i mean the one in the preview wether its swagger or showman" (the swagger take with the
   showman head) and "the (1) style, but the body shading is extremely off"
   and "and bad and neither comic style nor fitting into the game"
+2026-12-06 ambience 5 (page ambience-5): "new ambient sounds are extremely nice" (live cicadas,
+  frogs, woodpecker)
+2026-12-06 ui-2b tree menu (page ui-2b): "tree review is nice. id not want to have there "have 96"
+  written, just 96 x and thne the item."
+2026-12-06 house3 night (page house3-night): "house at night is good" (pools as they are: no
+  shader change)
+2026-12-06 big issues (after playing the cyborg): "#1: the performance got horrible somehow. we
+  need bettere overview of where costs go. #2: when i playtest, i want a full playtest on the
+  particular thing. #3 sometimes what we agree upon differs on what you implement. the
+  "afterimage dash" from the cyborg looks laggy and just copies the player sprite. thats not
+  what we agreed upon #4 i fear that you dont satisfy user experience much.. why is it that the
+  way of morphing is #1 undocumented #2 really unintuitive?! that shouldve not happened.
+  multiple morphs? suggest clean ui principles, fitting into the game, not breaking game flow.
+  or whatever. a worn item allowing that morph? then we could make morphs in the first way
+  achievable. and then the tree would need variants where those branches are blacked/greyed
+  out. id like that more. and the morph is then the left hand item."
+2026-12-06 leopard round 12 (page leopard-12): "leo is now way better. i fear the dots are mainly
+  on the chest and stomach, its not well distributed. then i fear that front movement shows 2
+  tails? one behind head one on the side. we can make use of the tail movement her. fix the
+  tails and lets the tail on the side move a lil bit more. lets do the left face, not the right
+  one. but the sclera is green."
+2026-12-06 leopard round 13 (page leopard-13): "i meant green iris sorry. either green or 2c
+  eyes. and you did not sadly do the distribution right. it looks bad. what about the shoulders
+  and dots around the edges? why do i need to tell you such?!"

@@ -26,7 +26,7 @@ pub const firefly_height = 12;
 
 pub const lamp_light_radius = 60;
 pub const lamp_color = 0xffb060;
-pub const window_color = 0xc07838;
+pub const window_color = 0xffd070;
 const glass_from = 0x80;
 
 pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][2]f32 {
@@ -51,6 +51,7 @@ pub fn window_glass(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]
     if (lighting.by_night(0xff, game.hour()) < glass_from) return 0;
     var n: usize = 0;
     for (game.world.houses) |house| for (house.windows) |win| {
+        if (win.tiles == 0) continue;
         const x = house.at[0] + @as(f32, @floatFromInt(win.x));
         const y = house.at[1] + @as(f32, @floatFromInt(win.y));
         const cell = art.glowing(art.cell(win.tx, win.ty));

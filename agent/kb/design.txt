@@ -761,3 +761,13 @@ the human (the user 2026-12-04, crew human-kit concept):
   (a checklist from the round log and taste lines, pass or fail per item, measured checks that
   block the page), the main session walks the same list before a page reaches the user.
   Why: a reviewer loop makes the setup more complex and the critics were never calibrated.
+- morphs by ring items (the user 2026-12-06, morph-ux; concept agent/crew/morph-ux-1): "1. left
+  hand slot. yes, lantern is not usable then ... 2. d pad left and arrow keys should cycle left
+  quickslots. quickslots: 3 slots. right hand cycles through them 3. recommended 4. its ring
+  items. moon-ring, blood-ring, animal-ring and plated-ring. 5. just blacked out. 6. yes ... we
+  cycle quickslots. morph key exists still ofc". So: a ring worn in a left hand quickslot
+  allows its morph, the morph key changes into it; every form is found (the wolf's ring the
+  first find); unowned tree branches blacked out; the hold and push pick goes. Replaces m2's
+  "t / u tap = last form, hold + direction picks".
+- magic (the user 2026-12-06): "the whole mage setup is also screwed, we need scrolls and not
+  mage attacks available all the time": spells come from scrolls, not always available.

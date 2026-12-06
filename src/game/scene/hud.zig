@@ -63,6 +63,13 @@ const toast_text_dy = 10;
 const toast_h = plate.even(toast_text_dy + art.font.cap + art.font.descender + 9);
 const toast_y = row2_y + tile_px + 6;
 
+pub fn fps(out: []art.Sprite, view_w: f32, rate: f32) usize {
+    var buf: [16]u8 = undefined;
+    const line = std.fmt.bufPrint(&buf, "{d:.0} fps", .{rate}) catch return 0;
+    const w: f32 = @floatFromInt(text.line_px(line));
+    return ink.text_at(out, line, view_w - hud_margin - w, hud_margin, .{});
+}
+
 pub fn draw(out: []art.Sprite, game: *const Game) usize {
     const h = &game.ui.hud;
     var n: usize = 0;
@@ -112,11 +119,13 @@ pub fn draw(out: []art.Sprite, game: *const Game) usize {
     const wolf_box = art.stamina.wolf_box;
     n += gauge_in(out[n..], bars_x, wolf_y, wolf_share, wolf_box, art.stamina.wolf_fill);
 
-    const sign = h.sign(@backingInt(game.player.weapon));
-    const sign_cell = art.weapon_sign[sign.class][@backingInt(sign.pose)];
-    out[n] = art.hud(weapon_sign_at[0], weapon_sign_at[1] + shadow_dy, art.ground_shadow[0]);
-    out[n + 1] = art.hud(weapon_sign_at[0], weapon_sign_at[1], sign_cell);
-    n += 2;
+    if (game.player.shape().armed) {
+        const sign = h.sign(@backingInt(game.player.weapon));
+        const sign_cell = art.weapon_sign[sign.class][@backingInt(sign.pose)];
+        out[n] = art.hud(weapon_sign_at[0], weapon_sign_at[1] + shadow_dy, art.ground_shadow[0]);
+        out[n + 1] = art.hud(weapon_sign_at[0], weapon_sign_at[1], sign_cell);
+        n += 2;
+    }
 
     if (game.inventory.held) |held| {
         out[n] = art.hud(item_x, row2_y + shadow_dy, art.ground_shadow[1]);

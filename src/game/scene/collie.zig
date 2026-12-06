@@ -22,17 +22,10 @@ comptime {
 
 pub const Move = sounds.CollieMove;
 
-pub const on_feet = blk: {
-    const c = art.collie;
-    var out: []const u32 = &.{};
-    for ([_]art.Strips{ c.trot, c.crouch, c.nip, c.drive, c.hurt, c.whistle }) |m| {
-        for ([_]Dir{ .down, .up, .right }) |d| for (0..m.get(d).frames) |f| {
-            out = out ++ [_]u32{art.strip_cell(m.get(d), f)};
-        };
-    }
-
-    break :blk out[0..out.len].*;
-};
+pub const on_feet = common.feet_cells(&.{}, &.{
+    art.collie.trot,    art.collie.crouch, art.collie.nip, art.collie.drive, art.collie.hurt,
+    art.collie.whistle,
+});
 
 pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const collie_art = art.collie;
