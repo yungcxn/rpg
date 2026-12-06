@@ -1,10 +1,3 @@
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-27","title":"style lanes merged: tools 7b-11, scene 1-9, player 6-9; audit cut to 26 KB","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-28","title":"review grid; forms kits verdicts and levels; tree after the game lane","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-29","title":"tools lane done: naming rest, px page replaces the python composer","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-30","title":"cyborg movement round 2 page: seven options in one grid","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-31","title":"robots and world lane merged; audit holds only the game section","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-32","title":"tool fixes merged; every camelCase function renamed","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-33","title":"debt: slow zig run -O ReleaseFast agent/tools/linecap.zig","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-34","title":"vampire and werewolf mockup page; cyborg levels page; rock tiers","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-35","title":"style pass round 2 complete: game lane merged (Game.zig 2932 to 569)","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-36","title":"mix lane ready for the ear; tree plan drafted; human kit decisions","how":"log"}
@@ -98,3 +91,10 @@
 {"at":"2026-12-06 13:07","id":"ui-2b","title":"ui build 2b: every text through fit.zig","how":"merged lane ui-2b: tree menu texts through fit, plate seeds derived, stale ui txt gone"}
 {"at":"2026-12-06 13:07","id":"ambience-5","title":"ambience step 5: cicadas, frogs, woodpecker as live calls","how":"merged lane ambience-5: cicadas, frogs, woodpecker as live calls, loudness matched"}
 {"at":"2026-12-06 13:11","id":"leopard-11","title":"leopard round 11: body shading renders, style pass, faces now and c","how":"answered: keep swagger; variants only colour, style off, dots gone, hand and tail merged: round 12"}
+{"at":"2026-12-06 13:18","id":"ambience-5-listen","title":"ambience 5: cicadas, frogs, woodpecker live, before | after","how":"answered: extremely nice"}
+{"at":"2026-12-06 13:19","id":"ui-2b-look","title":"ui 2b: tree menu texts through fit, 1 px shifts","how":"answered: nice; have n becomes n x and the item"}
+{"at":"2026-12-06 13:20","id":"house3-night","title":"house3 at night: a barn door lamp, warmer window pools","how":"answered: good; merged lane house3-night (door lamp, warmer window colour)"}
+{"at":"2026-12-06 13:50","id":"sfx-baked-calls","title":"drop the baked cicada, frog, woodpecker sfx now unused","how":"merged lane sfx-baked-calls: six baked ambience sfx deleted, goldens unchanged"}
+{"at":"2026-12-06 14:07","id":"leopard-12","title":"leopard round 12: swagger, calm coat, bold rosettes, ink lines","how":"answered: way better; spread dots, one tail moving more, face now, sclera not green: round 13"}
+{"at":"2026-12-06 14:16","id":"comptime-reassess","title":"reassess exploiting zig metaprogramming, build the top wins","how":"merged lane comptime: Slots(Row) side table, feet_cells, comptime asserts, kb/comptime.txt; settle next"}
+{"at":"2026-12-06 14:33","id":"leopard-13","title":"leopard round 13: dots spread, one moving tail, face now, sclera fixed","how":"answered: green iris or 2c eyes; distribution bad (shoulders, edges): round 14"}

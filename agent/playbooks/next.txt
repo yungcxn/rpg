@@ -39,7 +39,9 @@ orchestrates, no subagents, no forks, no resumes).
   gets the git log, CLAUDE.md and memory, which hold the user's verdicts, 2026-12-03).
   task.txt in: the whole brief (goal, files to read, what is ruled out, what to deliver,
   where it may write); the parent writes it, nothing else. result.txt out: findings first,
-  then noticed (anything off), then q (questions for the user, never asked by the job),
+  then considered not done (every possible strategy and why not, the user 2026-12-06: the
+  main session's review needs the whole overview), then noticed (anything off), then q
+  (questions for the user, never asked by the job),
   then what was not checked (the job's own file when it wrote one; its final message then
   in final.txt: read both). meta.txt: state running (pid, started) then done or error
   (cost, turns, secs). Files the brief names are copied in when a job is sealed; reads of

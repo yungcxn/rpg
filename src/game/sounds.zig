@@ -6,7 +6,6 @@ const specials = @import("sounds/specials.zig");
 const banger = @import("sounds/banger.zig");
 const collie = @import("sounds/collie.zig");
 const tripod = @import("sounds/tripod.zig");
-const cicadas = @import("sounds/cicadas.zig");
 const places = @import("sounds/places.zig");
 const crab = @import("sounds/crab.zig");
 const wolf = @import("sounds/wolf.zig");
@@ -96,12 +95,6 @@ pub const Sfx = enum {
     bucket,
     spark,
     water,
-    cicada,
-    cicada_abura,
-    higurashi,
-    frog,
-    frog_b,
-    woodpecker,
     creak,
     ping,
     drip,
@@ -185,7 +178,6 @@ const families = .{
     wolf,
     crab,
     places,
-    cicadas,
     tripod,
     collie,
     banger,

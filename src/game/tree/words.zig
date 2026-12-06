@@ -92,6 +92,7 @@ comptime {
     @setEvalBranchQuota(1_000_000);
     for (std.enums.values(Node)) |node| {
         const w = table.get(node);
+        if (w.name.len == 0 or w.about.len == 0) @compileError(@tagName(node) ++ " has no words");
         text.check(w.name);
         text.check(w.about);
         if (text.bold_px(w.name) > max_name_px) @compileError("name too wide: " ++ w.name);
@@ -104,12 +105,5 @@ comptime {
                 if (text.line_px(need) > max_about_px) @compileError("refusal too wide: " ++ need);
             }
         }
-    }
-}
-
-test "every node has a name and an about line" {
-    for (std.enums.values(Node)) |node| {
-        const w = table.get(node);
-        try std.testing.expect(w.name.len > 0 and w.about.len > 0);
     }
 }

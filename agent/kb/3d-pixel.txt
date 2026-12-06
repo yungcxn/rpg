@@ -193,3 +193,9 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   A ridge along y (the barn, gable to the viewer): its slopes face sideways, away from
   the raster light, and slate at base 0.2 went near black navy; slate_side (base 0.45)
   gives them b's blue (lane house3, 2026-12-04).
+  Night (lane house3-night, 2026-12-06): a light counts by its luma alone and warm is red over
+  blue, so a window pool's color is only brightness: lit grass is the palette's green, and the
+  warm dither (warm_max 0.5 x luma x falloff) paints at most half of it rust. Window color
+  0xffd070 (luma .83, most orange) at radius 18 gave the least green; a dimmer light shrinks
+  the pool but it stays green. A true warm pool needs the shader (warm_max or a per light
+  warm share), not the light list. The barn's door lamp is a glassless Window (tiles 0).

@@ -1,0 +1,32 @@
+comptime: where zig metaprogramming still removes code (reassessed 2026-12-06, lane comptime).
+Verdict: the code already derives most tables (Sfx recipes by @hasDecl, key codes, pad binds,
+input labels, creature rows, text fit asserts). What is left is small; each line says what.
+Compile cost is measured with zig build check (analysis only, heavy slot): baseline 104 s,
+after each change 93 to 97 s (noise, under the 5 % bar). Never read embedded blobs through
+a comptime slice view (perf.txt).
+
+built:
+- robots/Slots.zig: Slots(Row) generic sparse side table (n, rows, slot, add, has, at, of,
+  used) for Herd (six parallel arrays indexed by slot become one Row) and Tripods (file now
+  only its Row). Blasters keeps its own (it has the cone methods the generic cannot carry).
+- scene/frames.zig feet_cells: one comptime helper for the four on_feet blocks (crab, collie,
+  banger, tripod) of the sprite top-ink scan; each call site is 2 to 5 lines.
+- tests restating data became comptime asserts (fail every compile, not only in the gate):
+  Form (levels, own pick, morph strip), tree words (name and about not empty), card info (words,
+  gold matches catch line). Test bodies removed.
+- VkRenderer key codes test (36 hand typed rows restating the derived key_codes) removed:
+  the derivation already fails the compile on a missing GLFW_KEY_<NAME>.
+
+ranked, not built (lines saved, risk):
+1. Blasters onto Slots with a row struct {quarter, spun}: about 8 lines; the methods stay as
+   wrappers, so little gain. Low risk.
+2. scene/robot.zig sprite(): the if ladder over kind (lines 75-81) as a switch with inline else
+   over per-kind sprite functions: 6 lines, makes a new kind a compile error. Low risk.
+3. State and Event unreachable lists in robots/sounds.zig and scene/crab,collie,banger (the
+   .gap, .again ... => unreachable rows): a per-kind allowed-state set would drop about 12
+   lines but adds a set to keep; skip.
+4. art/wolf.zig:161 and art/cyborg.zig:84 frame count tests as comptime asserts: about 0 lines,
+   safer; reads strip data only (cheap). Do when the art files are next touched.
+5. pad_buttons in VkRenderer: names are not mechanical (l1 is LEFT_BUMPER), keep the table.
+6. Robots hot arrays as MultiArrayList: no line gain, risk to the perf lane; skip.
+7. control.zig ctl state line and debug.zig rows: perf lane files, not looked at.

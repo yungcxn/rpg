@@ -18,21 +18,10 @@ const shiver_ticks = 4;
 const kick_ticks = 8;
 const flicker_ticks = 4;
 
-pub const on_feet = blk: {
-    const c = art.banger;
-    var out: []const u32 = &.{};
-    for ([_]art.Strip{ c.turn_down_right, c.turn_right_up }) |s| for (0..s.frames) |f| {
-        out = out ++ [_]u32{art.strip_cell(s, f)};
-    };
-
-    for ([_]art.Strips{ c.walk, c.hiss, c.bang, c.shove, c.hurt }) |m| {
-        for ([_]Dir{ .down, .up, .right }) |d| for (0..m.get(d).frames) |f| {
-            out = out ++ [_]u32{art.strip_cell(m.get(d), f)};
-        };
-    }
-
-    break :blk out[0..out.len].*;
-};
+pub const on_feet = common.feet_cells(
+    &.{ art.banger.turn_down_right, art.banger.turn_right_up },
+    &.{ art.banger.walk, art.banger.hiss, art.banger.bang, art.banger.shove, art.banger.hurt },
+);
 
 pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const banger_art = art.banger;

@@ -22,6 +22,10 @@ checks would reject, and every user verdict sharpens those checks.
    beside the accepted sprites (shading, frame changes, separation, kept features), and
    writes pass or fail per item in result.txt; a fail is fixed before a page exists. The
    main session walks the same list on the page before the user sees it.
+   The real thing first (the user 2026-12-06, leopard 13: "what about the shoulders and dots
+   around the edges? why do i need to tell you such?!"): before placing a pattern or detail,
+   write how the real subject shows it (where, how dense, how it meets the silhouette) and
+   check the result against that note; a check that a placement only has to "fit" is not one.
 0. the method (the user 2026-12-05, after the tree seam survived three rounds: "why do you
    take so long on such easy tasks? your tooling is weak"; picks graded A to C in chat):
 - real references first: agent/reference holds many games' sheets; kb/references.txt

@@ -71,11 +71,11 @@ pub const samples = struct {
     }
 };
 
-test "every sound has samples, all short but calls, thunder and the tripod's wake" {
+test "every sound has samples, all short but thunder and the tripod's wake" {
     for (std.enums.values(Sfx)) |s| {
         const n = samples.get(s).len;
         const long = switch (s) {
-            .cicada, .cicada_abura, .higurashi, .thunder, .thunder_near, .tripod_wake => true,
+            .thunder, .thunder_near, .tripod_wake => true,
             else => false,
         };
         const most: usize = if (long) synth.rate * 3 else synth.rate * 11 / 10;
@@ -107,19 +107,6 @@ test "tremolo carries a duty sweep through its pieces, no restart at a seam" {
     try std.testing.expectEqual(@as(f32, 0.5), t[0].duty);
     for (t[0 .. t.len - 1], t[1..]) |a, b| try std.testing.expectEqual(a.duty_end.?, b.duty);
     try std.testing.expectApproxEqAbs(@as(f32, 0.25), t[t.len - 1].duty_end.?, 0.0001);
-}
-
-test "the min-min and abura calls never fall silent inside a call" {
-    const window = synth.rate / 4;
-    for ([_]Sfx{ .cicada, .cicada_abura }) |s| {
-        const x = samples.get(s);
-        var at: usize = 0;
-        while (at + window <= x.len) : (at += window) {
-            var peak: u16 = 0;
-            for (x[at..][0..window]) |v| peak = @max(peak, @abs(v));
-            try std.testing.expect(peak > 300);
-        }
-    }
 }
 
 // goertzel power at `hz` over the louder semitone neighbor

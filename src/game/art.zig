@@ -23,6 +23,7 @@ const strip_file = @import("art/strip.zig");
 const ground_file = @import("art/ground.zig");
 const bodies_file = @import("art/bodies.zig");
 const wolf_file = @import("art/wolf.zig");
+const cyborg_file = @import("art/cyborg.zig");
 const creatures_file = @import("art/creatures.zig");
 const world_file = @import("art/world.zig");
 const ui_file = @import("art/ui.zig");
@@ -104,6 +105,7 @@ pub const howl = creatures_file.howl;
 
 pub const player = bodies_file.player;
 pub const wolf = wolf_file;
+pub const cyborg = cyborg_file;
 pub const sword = bodies_file.sword;
 
 pub const ground = ground_file.ground;

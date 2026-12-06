@@ -3,4 +3,5 @@
 const View = @This();
 
 draw_t: f32 = 1,
+fps: ?f32 = null,
 pad_glyphs: bool = false,

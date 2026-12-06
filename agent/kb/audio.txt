@@ -186,7 +186,7 @@ mix pass: ambience against the foreground (lane mix, 2026-12-04; the user: ambie
 in the background while playing, "the whole bing and attack and foreground overshadows")
 - measured: zig build listen now also writes parts.txt (runner.Split: a second mixer for the
   ambience alone = beds, crickets, rustle, live calls and the ambient one shots (water buzz
-  spark woodpecker ping creak drip thunder cicadas frogs), a third for every other sound;
+  spark ping creak drip thunder), a third for every other sound;
   per clip integrated lufs and peak of each). The main wav and the golden hash are untouched.
 - 30 s clips, lufs of the ambience alone, today -> new (+5 lu on beds, crickets, rustle, calls):
   field noon -31.1 -> -26.9, field calm -33.6 -> -29.7, field gusty -31.8 -> -27.5, field dawn
@@ -194,8 +194,8 @@ in the background while playing, "the whole bing and attack and foreground overs
   -25.8, forest dawn -27.4 -> -22.5, forest windy -29.8 -> -25.2, forest night -29.7 -> -24.7,
   pond noon -33.2 -> -29.5, pond dusk -34.3 -> -29.6, pond night -29.4 -> -24.6, cliff noon
   -30.3 -> -26.0, cliff windy -29.4 -> -25.0, relic noon -31.6 -> -27.6, tripod hunt -31.3 ->
-  -27.3, tripod wake -31.0 -> -26.0. 3.3 to 4.9 lu: the baked one shots (cicadas, frogs,
-  woodpecker, creaks, thunder) stay, they are capped at full gain.
+  -27.3, tripod wake -31.0 -> -26.0. 3.3 to 4.9 lu: the baked one shots (creaks, thunder) stay,
+  they are capped at full gain.
 - the foreground alone, same tool (integrated, gated): grazer fight (12 s) -17.0, tripod wake
   -18.3, tripod hunt -24.2, field night walk (10 s of 60 walking) -25.9 (peaks -14.6 steps,
   -1.0 fight, -0.2 tripod wake). The ambience sat 5 to 9 lu under walking steps, 13 to 17
@@ -241,8 +241,7 @@ sounds landing together, the tripod's crack and the hurt, pushed the mix to 0 db
 cicadas, frogs and woodpecker as live calls (lane ambience-5, 2026-12-06)
 - calls.zig: cicada (min-min: a 45 hz pulse buzz swelling in, a longer one falling),
   cicada_abura (13 khz noise sizzle, slow rattle), higurashi (ka-na runs, each lower), frog,
-  frog_trill, woodpecker (7-11 noise knocks). The baked Sfx of the same names stay in the
-  enum (enum lines are append only) but ambience no longer plays them.
+  frog_trill, woodpecker (7-11 noise knocks). The baked Sfx of those names are deleted.
 - distance: a chorus is one place: away 70-200 from its hash, its calls each a new seed
   (own pitch and pace); frogs away = distance / 96 * 190; the woodpecker 40 + 18 a forest
   tile. Far ones go duller and wetter through the call far path.

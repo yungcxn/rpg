@@ -216,6 +216,8 @@ mistakes: run 1 did not re-open agent/reference or catalog, faces from notes onl
 - critics passed faces the user called uncanny (8): the user's pick is the only gate.
 
 == never again (mistake, round it cost) ==
+- a pattern placed by what fits a check instead of how the real animal looks (13): study the
+  real pattern first, marks run off the silhouette edges and cover shoulders and back
 - variants that differ only in colour when the user asks for style (11); a kept feature
   (the dots) dropped by a cleanup rule (11); parts merging where they overlap (11)
 - a page shown with a known kept-feature loss (11, main session): send it back instead
@@ -309,3 +311,12 @@ mistakes: run 1 did not re-open agent/reference or catalog, faces from notes onl
   one renderer's colour sweep (same drawing technique); a 3.2 px thinning rule removed the
   dots against the brief's keep list; no check measured kept features (dots) or part
   separation (arm over tail); the main session saw the dots gone and showed the page anyway.
+- the user's verdict: "leo is now way better"; dots only on chest and stomach (spread them);
+  facing down shows 2 tails (one behind the head, one at the side): one tail, the side one
+  moving a little more; the left face (now) not face c; its sclera is green (fix).
+- the user's verdict: "i meant green iris ... either green or 2c eyes"; the distribution "looks
+  bad. what about the shoulders and dots around the edges? why do i need to tell you such?!"
+  Cause: marks placed only where a whole mark fits inside a part (none on edges or the narrow
+  shoulders), the check asked one per region (met minimally); nobody compared the coat with a
+  real leopard's pattern (rosettes on shoulders, back, flanks, thighs, spots cut by the
+  silhouette edge, small solid spots on limbs and head).

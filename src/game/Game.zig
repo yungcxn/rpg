@@ -29,6 +29,7 @@ pub const Cards = @import("cards.zig");
 const Game = @This();
 pub const Reach = @import("Game/Reach.zig");
 const Steps = @import("Game/Steps.zig");
+const DashFx = @import("Game/DashFx.zig");
 const Hits = @import("Game/Hits.zig");
 pub const overlap = Hits.overlap;
 const Effects = @import("Game/Effects.zig");
@@ -247,6 +248,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .attack_held = actions.contains(.attack),
         .swap = actions.contains(.swap) and !self.prev.contains(.swap),
         .morph = actions.contains(.morph) and !self.prev.contains(.morph),
+        .morph_held = actions.contains(.morph),
     };
     self.prev = actions;
     self.sounds = .empty;
@@ -328,6 +330,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const ran = self.player.running;
     self.player.scariness = self.tree.level(.scariness);
     self.player.update(in, &self.solid);
+    DashFx.step(self, rolling);
     const k = self.kit();
     if (self.player.mode == .roll) Carry.cut_bush_ahead(self);
     Carry.collect_drops(self);
@@ -695,5 +698,6 @@ test {
     _ = @import("Game/test_robots.zig");
     _ = @import("Game/test_specials.zig");
     _ = @import("Game/test_wolf.zig");
+    _ = @import("Game/test_cyborg.zig");
     _ = @import("Game/test_particles.zig");
 }
