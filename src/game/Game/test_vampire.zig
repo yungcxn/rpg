@@ -82,3 +82,19 @@ test "the vampire's change is untouchable and the wolf's change keeps its own cu
     try t.expect(w.sounds.contains(.morph_in) and !VampireChange.active(&w));
     try t.expect(VampireChange.light(&w, w.player.sprite()) == null);
 }
+
+test "the change's mist is drawn in front of the body, not behind its opaque coat" {
+    var g = ready();
+    g.step(util.press(.morph));
+    var fresh: usize = 0;
+    while (g.player.mode == .morph) {
+        const key = world_mod.bottom(g.player.sprite());
+        for (0..g.parts.n) |i| {
+            if (g.parts.kind[i] != .mist or g.parts.age[i] > 1) continue;
+            fresh += 1;
+            try t.expect(g.parts.ground(i)[1] > key);
+        }
+        g.step(.empty);
+    }
+    try t.expect(fresh > 0);
+}

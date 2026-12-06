@@ -127,30 +127,6 @@
       "lane": "kite-in-world"
     },
     {
-      "id": "recorder-sim-commands",
-      "title": "recorder drops fresh dev form robot kind: their replay diverges",
-      "state": "running",
-      "at": "2026-12-06 19:40",
-      "after": [],
-      "notes": [
-        "a live session using them replays from another state (Recorder.sim_commands)"
-      ],
-      "job": "recorder-sim-1",
-      "lane": "recorder-sim"
-    },
-    {
-      "id": "vampire-mist-hidden",
-      "title": "vampire change: the mist at the feet spawns but never shows",
-      "state": "running",
-      "at": "2026-12-06 19:40",
-      "after": [],
-      "notes": [
-        "morph-vampire-1: counted by the test, invisible in captures even at z 2"
-      ],
-      "job": "vampire-mist-1",
-      "lane": "vampire-mist"
-    },
-    {
       "id": "leopard-game",
       "title": "the leopard form in the game",
       "state": "running",
@@ -277,6 +253,122 @@
         "no text turns a page yet; the controls menu lacks action icons"
       ],
       "lane": "ui-bag"
+    },
+    {
+      "id": "ambience-unbake",
+      "title": "relic ping and creak still baked against \"no baked variants\"",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "kb/ambience-plan.txt 50-51",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "card-perks",
+      "title": "card perks in play: each worn card changes the game, Slow Soul first",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "kb/cards.txt deck; cards.fire has no caller outside tests and ctl",
+        "card sources too: vending machines, mastery drops, people (cards.txt 5-7)",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "drift-natural",
+      "title": "Drift: a natural world cloud effect, no placeable items",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "taste 2026-12-05 \"drift as a natural effect is really extremely nice\"",
+        "kb/mob-specialties.txt 322-323",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "fatigue",
+      "title": "Fatigue: per-face cracks and hardening on machines, 3 pips above",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "accepted 2026-12-05 \"fatigue looks nice\"; kb/mob-specialties.txt 309-321",
+        "only the kite drum crack exists (Reel.zig)",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "hit-numbers",
+      "title": "hit numbers that pop off and fall, the big ones not huge",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
+        "design.txt affinity line",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "human-tools",
+      "title": "human tools: Ram Boots, Pop Caps, fire",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "decided 2026-12-04 design.txt human; detail in kb/puzzle-tools.txt",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "npc-form-react",
+      "title": "people react to the player's form (know you, or take you for another)",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "decided 2026-12-04 kb/features.txt 166-167",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "specialties-rest",
+      "title": "mob specialties left: lawn patch art, lamp blink, stumble, lawn shove",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "kb/mob-specialties.txt 279-305; check what specialties-art drew",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "swim",
+      "title": "swim in deep water on stamina; a deeper sea edge; swim strips per form",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "decided 2026-12-04 kb/features.txt 163-164",
+        "strips for human, wolf, cyborg, vampire, leopard",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "vampire-eyes",
+      "title": "vampire red eye glow always, the far soft ring at night",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "accepted 2026-12-04; kb/forms-plan.txt 337-340",
+        "tree red_eyes node unread (tree/nodes.zig 203)",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
     },
     {
       "id": "code-structure",
@@ -760,6 +852,17 @@
       ]
     },
     {
+      "id": "kb-stale-lines",
+      "title": "stale or cut kb lines found by the lost-work audit",
+      "state": "idea",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
       "id": "ref-sounds",
       "title": "reference sounds: the first freesound search",
       "state": "ready",
@@ -823,7 +926,71 @@
       "notes": [
         "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
         "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
-        "needs the combat-spec form hooks; its own band"
+        "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
+      ]
+    },
+    {
+      "id": "consumables-3",
+      "title": "consumables: Scare 'em flare, Slowheal, Ragebait",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [
+        "bag-kept-5"
+      ],
+      "notes": [
+        "decided 2026-12-04 kb/features.txt 168-169",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "form-gates",
+      "title": "form gates: fire the werewolf runs through, mist only vampires pass",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [
+        "leopard-game"
+      ],
+      "notes": [
+        "design.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "knock-collide",
+      "title": "any knocked body hurts what it hits; knocked into you deals extra",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [
+        "combat-classes"
+      ],
+      "notes": [
+        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "tree-node-effects",
+      "title": "tree nodes take effect: body, signal and hands branches",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [
+        "combat-classes"
+      ],
+      "notes": [
+        "only scariness and the pieces read the tree today",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "combo-sounds",
+      "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
+      "state": "ready",
+      "at": "2026-12-07 01:15",
+      "after": [
+        "hit-numbers"
+      ],
+      "notes": [
+        "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
       ]
     },
     {

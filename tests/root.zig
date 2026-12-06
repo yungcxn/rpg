@@ -137,6 +137,45 @@ test "a recorded session replays headless to the same tick and place" {
     }
 }
 
+test "every sim command a live session uses replays to the same state" {
+    const gpa = std.testing.allocator;
+    const commands = [_][]const u8{
+        "dev",              "fresh",              "tp 30 24",    "clock 5",
+        "weather rain 0.5", "give lantern",       "scariness 2", "cards all",
+        "form wolf",        "robot 0 stagger 30", "kind 0 crab", "form human",
+    };
+    var out: std.Io.Writer.Allocating = .init(gpa);
+    defer out.deinit();
+    var rec: sim.Recorder = .{ .out = &out.writer };
+    try rec.start();
+    var game = sim.Game.init(&sim.world.overworld);
+    var control: sim.control.Control = .{};
+    var reply_buf: [512]u8 = undefined;
+    const right: sim.input.Actions = .initMany(&.{.right});
+    _ = control.command("hold right", &game, view_of(&game), &reply_buf);
+    for (commands) |line| {
+        try rec.command(line);
+        const reply = control.command(line, &game, view_of(&game), &reply_buf).?;
+        try std.testing.expectEqualStrings("ok", reply);
+        for (0..20) |_| {
+            try rec.tick(right);
+            game.step(right);
+        }
+    }
+    try rec.finish(&game);
+    const live = sim.control.state(&game, &control, view_of(&game), &reply_buf);
+    const replay = try runner.run(gpa, "recorded commands", out.written());
+    defer gpa.free(replay.trace);
+    const last = std.mem.lastIndexOfScalar(u8, replay.trace[0 .. replay.trace.len - 1], '\n');
+    const replayed = std.mem.trimEnd(u8, replay.trace[if (last) |i| i + 1 else 0..], "\n");
+    try std.testing.expectEqualStrings(live, replayed);
+}
+
+fn view_of(game: *const sim.Game) sim.control.View {
+    const view = runner.view;
+    return .{ .cam = sim.scene.camera(sim.scene.focus(game, .{}), view), .view = view };
+}
+
 test "random walk keeps every invariant" {
     const seeds = [_]u64{ 1, 2, 3, 42, 1337 };
     for (seeds) |seed| {
