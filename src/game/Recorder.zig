@@ -7,7 +7,10 @@ const Game = @import("Game.zig");
 const Recorder = @This();
 
 // commands that change the sim (the rest only read it or drive the window)
-const sim_commands = [_][]const u8{ "tp", "clock", "weather", "give" };
+const sim_commands = [_][]const u8{
+    "tp",   "clock", "weather", "give",  "scariness", "cards",
+    "form", "fresh", "dev",     "robot", "kind",
+};
 
 out: *std.Io.Writer,
 held: input.Actions = .empty,

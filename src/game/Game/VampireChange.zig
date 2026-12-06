@@ -37,6 +37,8 @@ const flare_mist = 14;
 const flash_mist = 6;
 const chest_up = 20;
 const mist_up = 2;
+// the mist sorts by its ground row: below the sprite's bottom row it is drawn over the coat
+const mist_front = 3;
 const eyes_up = 33;
 const flash_radius = 56;
 const flash_color = 0xd8e4ff;
@@ -72,15 +74,16 @@ pub fn step(game: *Game) void {
 
     const feet = game.player.feet_middle();
     const f = frame(game);
+    const pool = [2]f32{ feet[0], world_mod.bottom(game.player.sprite()) + mist_front };
     const pooling = f == .curl or f == .deep or (!into and f == .deep_flash);
-    if (pooling and t % pool_every == 0) game.parts.burst(.mist, feet, mist_up, 2, 0.35, 0.02);
+    if (pooling and t % pool_every == 0) game.parts.burst(.mist, pool, mist_up, 2, 0.35, 0.02);
     if (into and t == flare_tick) {
-        game.parts.burst(.mist, feet, mist_up, flare_mist, 1.1, 0.05);
+        game.parts.burst(.mist, pool, mist_up, flare_mist, 1.1, 0.05);
         game.parts.burst(.blood, feet, chest_up, flare_blood, 1.3, 0.35);
         game.shake = @max(game.shake, flare_shake);
     }
     const sink_flash = !into and t == out_cues[1].tick;
-    if (sink_flash) game.parts.burst(.mist, feet, mist_up, flash_mist, 0.8, 0.05);
+    if (sink_flash) game.parts.burst(.mist, pool, mist_up, flash_mist, 0.8, 0.05);
 }
 
 // the change's light: white on the flashes, the eyes' red from the flare on (into the form)

@@ -478,3 +478,5 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   throw arms are nice. btw you have that one job twice in worklog. the rest of robots-verdicts
   is nice review!"
 2026-12-07 leopard round 18 (page leopard-full-2): "leo is done is nice"
+2026-12-07 audit q and a: Homesick "i guess its fine now" (the name stays, it wraps); combo sounds
+  on hits: yes, with the hit numbers
