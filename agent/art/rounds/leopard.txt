@@ -366,3 +366,64 @@ round 16 (lane leopard-ears, job agent/crew/leopard-ears-1, 2026-12-06): the sid
   3x3 dome standing proud of the skull.
 - page rpg-review/2026-12-06-leopard-ears: A now | B | C | D, walk and idle at 4x and 1x.
 - the user's verdict: pending.
+
+== round 17 (2026-12-06, opus, lane rpg-lanes/leopard-full, job agent/crew/leopard-full-1) ==
+- ask (the user on leopard-ears): "leo round single ear, but sprie is messed up like outline.
+  finally suggest full leo"; main picked ear D (pane D of leopard-ears = ears.py option e, the
+  ears job's page relabelled its options: d there is pane C).
+- diagnosis: round 15's side body is 6-8 px deep and half its px are ink (part lines, marks and
+  outline in one colour), so it reads as a jumble; the head is flat topped and long (lizard).
+  Up: the right arm, hand and thighs are wine, so the arm reads as a dark blob; head spots 1 px.
+- method: right drawn by hand as layered glyph specs (job d/: side_head, side_body, arm_mid/
+  fwd/back, marks_side, mk.sh, build.py over round 15 frames): head, torso, arm and hips new
+  above row 47-48; lower legs, tail and the walk's bob and stride from round 15. Deeper chest
+  (12 px), back lit sand, chest orange, the arm a sand shape with no line inside, round skull
+  with ear D, eye with a 2 px ink lid, short blunt muzzle, rust nose. Up: s/upfix.py (wine
+  below the head and above the knees to orange), s/pair.py (lone head spots 2 px), one tail
+  spot by hand. s/despeck.py: single inner ink px take their neighbour colour.
+- checks: s/checks17.py (checks15's items on the png alone: outline gaps, marks >= 6, edge
+  marks >= 1/3, shoulder band marked, bare patch <= 12, calm and m100 range, px grade, kinks,
+  islands, churn). Down (accepted) fails it narrowly (gaps 1-2, marks 5, one bare shoulder):
+  the bar is near the down's own numbers. Pass on right and up, idle and walk: gaps 0, grade
+  100, specks 0, islands 0, churn walk right 179 (round 15: 195), up 150. Kinks: walk right
+  18/9 (round 15 21/13), up same as round 15; idle right notches 9 (round 15: 5): 4 new.
+- strike drafts (agent/art/leopard/draft_strike_right.png): jab and front kick key poses on the
+  side body, checks17 pass. Bound roll draft (all fours) read as a sausage/ferret, grade 78,
+  gaps 22: not shown. No down or up move drafts.
+- judge: calibration on calibrate/negatives.txt (round 8 rejections) caught 0/3 (misses all):
+  miscalibrated; then it picked round 17 over round 15 in both orders for side and up.
+- page rpg-review/2026-12-06-leopard-full: step 1 before | after beside down, 4x, 1x, crop 8x;
+  step 2 down, right, left (mirror), up, strike drafts. The user's verdict: pending.
+- never again: apply a picked option by its page letter only after mapping it to the script
+  option (round 17 applied the wrong ear first, caught before the page).
+
+== round 18 (2026-12-06, opus, lane rpg-lanes/leopard-full, job agent/crew/leopard-full-2) ==
+- ask (the user, agent/taste.txt 2026-12-06 reviews): "leo side ways ears are okay but could be
+  a bit more on the side of the neck visible, or even dots as its blank. nevertheless nice
+  work. kick and jab could mean move movement not just them sticking out of the side."
+- neck: s/neck.py paints 3 wine 2 px spots (cheek behind the eye, jaw, nape) on every right
+  frame, placed off the head top; left is the mirror. Wine as the down view's neck spots. A
+  first try put a spot right under the eye: it read as a mouth, moved behind the eye.
+- strikes, right: s/strike.py rebuilds each frame from round 17's layers (side_body, side_head,
+  marks_side, arm specs) over the idle or walk 2 legs, then shears rows 23-44 (lean: head moves
+  k px, the hips 0), sink (drops the body 1 px, legs shorten), tail shift, close (exposed px to
+  ink), tidy (lone inner ink to its neighbour; a 2 px rosette at the centre of any bare patch
+  over 12 or when marks < 6). Jab: lean back k-2 + sink + arm back (wind), walk 2 stride + k+4
+  + sink + arm out + squint + tail up (hit), k+1 + arm forward (recover). Kick: k-1 + sink +
+  knee chamber + arm forward, k-4 + 4 px thigh 3 px shin kick + arm thrown back + squint, k-1
+  + lower knee + arm hanging. Lean by row shear keeps the outline whole.
+- strikes, down and up (s/facing.py): parts of the accepted idle moved (rect shifts, sink, rise):
+  down jab fist toward the viewer (6x6 with wine knuckle grooves), down kick the paw sole with
+  peach pads at the viewer; up jab the arm 5 px up past the head, up kick the leg 6 px up.
+  Weaker than the side: no redraw.
+- never again: a part shift with dx moves a whole column slab and splits the body (down kick
+  arms); move side parts vertically or draw them.
+- checks17 + px grade: idle/walk right and left PASS (as round 17, the neck adds no kinks).
+  Strikes: all gaps 0, grade 100, specks 0; down and up PASS; side jab and kick fail only churn
+  (328, 332 against the walk's 280 bar: a lunge and a lean move the whole body by design).
+- judge (judge.txt unchanged since round 17's 0/3 on the negatives, so still miscalibrated):
+  round 18 over round 17 in both orders for neck, jab and kick; it named the kick's thin leg
+  (thickened after) and a slightly noisy torso. Spend 0.216 usd, run dir
+  ~/Documents/rpg-crew/leopard-full-2.
+- page rpg-review/2026-12-06-leopard-full-2: step 1 neck before | after (4x, 8x crop, 1x, left),
+  step 2 jab and kick before | after per facing, 4x and 1x. The user's verdict: pending.
