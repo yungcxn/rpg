@@ -324,3 +324,28 @@ mistakes: run 1 did not re-open agent/reference or catalog, faces from notes onl
   green between the eyes should go away ... done FINALLY!"): the main session painted the 2 px
   between the eyes coat gold; frames in agent/art/leopard/idle_down.png, walk_down.png.
   Next: right and up facings by the same method (pattern texture, face, checks, self review).
+
+== round 15 (2026-12-06, opus, lane rpg-lanes/leopard-facings, job agent/crew/leopard-facings-1) ==
+- ask: right and up facings by the accepted method (rounds 12-14); side head with a real snout,
+  back of the head with spots.
+- method: round 14's scripts copied to the job dir s/ and run per facing (env LEO_FACE: render.py
+  reads round 7's idle/walk_right and _up tris of take a); make16.py: make15's base (round 7
+  swagger body, lock, tail sway, one tail, style pass) with the 3d head cleared and a hand drawn
+  stamp (s/heads16.txt) pasted on the 3d head's box (right: back of head on its left edge; up:
+  centred on the median, 1 px lower so the nape runs into the shoulders); pattern15 with SIDE=1
+  (right: 2 px dots and diagonals on a 3 px lattice, the body is 6 px wide) or BACK=1 (up: rosettes
+  all over the back). No hand edits (hand_g14 is facing down only).
+- heads: side drafts A-F drawn and looked at 12x beside the down head (s/look3-5.png); A, B rodent or
+  otter, D, E long croc muzzle; F picked: round cranium, two ears with rust insides, lime eye with
+  the pupil to the front, a short blunt muzzle with a rust nose at the front, mouth line, chin.
+  Up: wine ear backs, spots on crown and nape (a first symmetric draft read as a smiley face).
+- checks15 (blocking in round 14): FAIL on both facings. Up: rosettes 2-5 (bar 6), walk f0 no mark on
+  legR, px specks 3-5; edge and bare pass. Right: armL and legL hidden (0 px) yet required, rosettes
+  0-1, shoulder armR bare, edge 2/8 on walk f2, px grade 84-92, specks 3. Shoulder check now skips a
+  hidden arm; the other bars are facing down bars (idea-leo-side-checks).
+- own look (8-10x): up reads as the down leopard from behind; the head back with spots. Right: the
+  head reads as a cat profile with a snout at 4x, but the round 7 side body is thin and the coat is
+  sparse; the body reads less leopard than down.
+- drafts: agent/art/leopard/{idle,walk}_{right,up}.png (unreviewed); page
+  rpg-review/2026-12-06-leopard-facings (down | right | up, walk and idle at 4x and 1x).
+- the user's verdict: pending.

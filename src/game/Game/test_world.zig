@@ -139,7 +139,7 @@ test "the bag opens and closes with I, the world waits meanwhile" {
     try t.expect(!g.bag_open);
 }
 
-test "the bag: the cursor opens on the first item, arrows move it, E uses what it is on" {
+test "the bag: opens on the first kept thing, E lifts it onto a slot, food is eaten, Esc closes" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     _ = g.inventory.add(.lantern, 1);
@@ -147,15 +147,22 @@ test "the bag: the cursor opens on the first item, arrows move it, E uses what i
     g.inventory.left = @splat(null);
     g.health = 1;
     g.step(press(.bag));
-    try t.expectEqual(@as(u8, 0), g.ui.cursor.slot);
+    try t.expectEqual(@as(u8, Game.Bag.first_kept), g.bag.at);
     try t.expectEqual(@as(u8, 2), g.ui.hud.toast_n);
     g.step(.empty);
     g.step(press(.interact));
-    try t.expectEqual(@as(?items.Item, .lantern), g.inventory.held());
+    try t.expectEqual(@as(?u8, Game.Bag.first_kept), g.bag.lift);
+    g.step(.empty);
+    g.step(press(.up));
+    try t.expect(g.ui.cursor.dy != 0);
+    g.step(.empty);
+    g.step(press(.interact));
+    try t.expectEqual([3]?items.Item{ null, .lantern, null }, g.inventory.left);
     g.step(.empty);
     g.step(press(.down));
-    try t.expectEqual(@as(u8, ui_mod.bag_cols), g.ui.cursor.slot);
-    try t.expect(g.ui.cursor.dy != 0);
+    g.step(.empty);
+    g.step(press(.down));
+    try t.expectEqual(@as(u8, Game.Bag.first_food), g.bag.at);
     g.step(.empty);
     g.step(press(.interact));
     try t.expect(g.sounds.contains(.eat) and g.ui.cursor.used == 1);
@@ -165,6 +172,9 @@ test "the bag: the cursor opens on the first item, arrows move it, E uses what i
     g.step(.empty);
     g.step(press(.interact));
     try t.expect(!g.sounds.contains(.eat) and g.inventory.count_of(.apple) == 1);
+    g.step(.empty);
+    g.step(press(.menu));
+    try t.expect(!g.bag_open and !g.menu_open and g.sounds.contains(.bag_close));
 }
 
 test "sounds: steps while walking, roll, pickup, bag, item switch" {
@@ -296,6 +306,28 @@ test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays"
         if (g.sounds.contains(.shatter)) broke = true;
     }
     try t.expect(broke and g.shot == null);
+}
+
+test "a lift holds the player still, then the carry walks; a throw plays its frames out" {
+    const t = std.testing;
+    const Carry = @import("Carry.zig");
+    var g = Game.init_plain(&world_mod.overworld);
+    const p = g.world.obj_pos[first_object(&g, .pot)];
+    face_from_below(&g, p);
+    g.step(press(.interact));
+    try t.expectEqual(Carry.lift_ticks - 1, g.hold.lift);
+    var walk: input.Actions = .empty;
+    walk.insert(.down);
+    const still = g.player.pos;
+    for (0..Carry.lift_ticks - 1) |_| g.step(walk);
+    try t.expect(g.hold.lift == 0 and g.player.pos[1] == still[1]);
+    for (0..4) |_| g.step(walk);
+    try t.expect(g.player.pos[1] > still[1] and g.carry != null);
+    g.step(.empty);
+    g.step(press(.interact));
+    try t.expect(g.carry == null and g.hold.throw == Carry.throw_ticks - 1);
+    for (0..Carry.throw_ticks) |_| g.step(.empty);
+    try t.expectEqual(0, g.hold.throw);
 }
 
 test "rolling into a bush cuts it, leaves fly, the way opens" {
@@ -619,12 +651,10 @@ test "health and stamina cap at the tree: pieces bought, hurt, heal, well, apple
 
         g.health = full - 1;
         _ = g.inventory.add(.apple, 2);
-        g.ui.cursor.slot = ui_mod.bag_cols;
-        Reach.use_slot(&g);
+        Reach.eat(&g, 0);
         try t.expectEqual(full, g.health);
         const left = g.inventory.count_of(.apple);
-        g.ui.cursor.slot = ui_mod.bag_cols;
-        Reach.use_slot(&g);
+        Reach.eat(&g, 0);
         try t.expectEqual(left, g.inventory.count_of(.apple));
         try t.expectEqual(full, g.health);
 

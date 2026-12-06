@@ -51,6 +51,31 @@ pub fn build(b: *std.Build) void {
     const menu_bin = run_menu.addOutputFileArg("menu.bin");
     const menu_spots = b.path("assets/menu_spots.txt");
 
+    // comptime data as blobs (tools/blob.zig): a host tool writes, the game reads with readInt
+    const blob = b.createModule(.{ .root_source_file = b.path("tools/blob.zig") });
+    const blob_tests_mod = b.createModule(.{
+        .root_source_file = b.path("tools/blob.zig"),
+        .target = b.graph.host,
+        .optimize = optimize,
+    });
+    const ink_layout = b.createModule(.{
+        .root_source_file = b.path("src/game/art/ink.zig"),
+        .imports = &.{.{ .name = "blob", .module = blob }},
+    });
+    const ink_tool_mod = b.createModule(.{
+        .root_source_file = b.path("tools/ink.zig"),
+        .target = b.graph.host,
+        .optimize = .debug,
+        .imports = &.{
+            .{ .name = "blob", .module = blob },
+            .{ .name = "ink_layout", .module = ink_layout },
+        },
+    });
+    const ink_tool = b.addExecutable(.{ .name = "ink", .root_module = ink_tool_mod });
+    const run_ink = b.addRunArtifact(ink_tool);
+    run_ink.addFileArg(sheet_bin);
+    const ink_bin = run_ink.addOutputFileArg("ink.bin");
+
     const engine = b.createModule(.{
         .root_source_file = b.path("src/engine/root.zig"),
         .target = target,
@@ -84,6 +109,41 @@ pub fn build(b: *std.Build) void {
     }, target, optimize);
     build_spirv.build(b, engine, optimize);
 
+    // the overworld: map.zig runs at comptime in this tool, the game embeds its blob
+    const engine_host = b.createModule(.{
+        .root_source_file = b.path("src/engine/root.zig"),
+        .target = b.graph.host,
+        .optimize = .debug,
+        .imports = &.{.{ .name = "synth", .module = synth }},
+    });
+    const world_mod = b.createModule(.{
+        .root_source_file = b.path("src/game/world.zig"),
+        .imports = &.{
+            .{ .name = "engine", .module = engine_host },
+            .{ .name = "palette", .module = palette },
+            .{ .name = "sounds", .module = sounds },
+            .{ .name = "blob", .module = blob },
+        },
+    });
+    world_mod.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
+    world_mod.addAnonymousImport("material", .{ .root_source_file = material_bin });
+    world_mod.addAnonymousImport("menu", .{ .root_source_file = menu_bin });
+    world_mod.addAnonymousImport("ink", .{ .root_source_file = ink_bin });
+    world_mod.addAnonymousImport("sfx_pcm", .{ .root_source_file = sfx_pcm });
+    world_mod.addAnonymousImport("menu_spots", .{ .root_source_file = menu_spots });
+    const world_tool_mod = b.createModule(.{
+        .root_source_file = b.path("tools/world.zig"),
+        .target = b.graph.host,
+        .optimize = .debug,
+        .imports = &.{
+            .{ .name = "blob", .module = blob },
+            .{ .name = "world", .module = world_mod },
+        },
+    });
+    const world_tool = b.addExecutable(.{ .name = "world", .root_module = world_tool_mod });
+    const run_world = b.addRunArtifact(world_tool);
+    const overworld_bin = run_world.addOutputFileArg("overworld.bin");
+
     // the game binary roots at main.zig, the headless tests at sim.zig (sim, no window)
     const game_imports = [_]std.Build.Module.Import{
         .{ .name = "engine", .module = engine },
@@ -104,6 +164,9 @@ pub fn build(b: *std.Build) void {
     game.addImport("png", png);
     game.addAnonymousImport("material", .{ .root_source_file = material_bin });
     game.addAnonymousImport("sfx_pcm", .{ .root_source_file = sfx_pcm });
+    game.addImport("blob", blob);
+    game.addAnonymousImport("ink", .{ .root_source_file = ink_bin });
+    game.addAnonymousImport("overworld", .{ .root_source_file = overworld_bin });
     const sim = b.createModule(.{
         .root_source_file = b.path("src/game/sim.zig"),
         .target = target,
@@ -115,6 +178,9 @@ pub fn build(b: *std.Build) void {
     sim.addAnonymousImport("menu_spots", .{ .root_source_file = menu_spots });
     sim.addAnonymousImport("material", .{ .root_source_file = material_bin });
     sim.addAnonymousImport("sfx_pcm", .{ .root_source_file = sfx_pcm });
+    sim.addImport("blob", blob);
+    sim.addAnonymousImport("ink", .{ .root_source_file = ink_bin });
+    sim.addAnonymousImport("overworld", .{ .root_source_file = overworld_bin });
 
     const exe = b.addExecutable(.{ .name = name, .root_module = game });
     // the game binary lands in the repo root as ./rpg, not in zig-out/bin
@@ -180,6 +246,21 @@ pub fn build(b: *std.Build) void {
     run_listen.addPassthruArgs();
     run_listen.has_side_effects = true;
     b.step("listen", "Ambience clips as wav, see tests/listen.zig").dependOn(&run_listen.step);
+    // the sfx adpcm and int mixer trial page: zig build ab -- <dir> (tests/ab.zig)
+    const ab_mod = b.createModule(.{
+        .root_source_file = b.path("tests/ab.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "engine", .module = engine },
+            .{ .name = "sounds", .module = sounds },
+        },
+    });
+    ab_mod.addAnonymousImport("sfx_pcm", .{ .root_source_file = sfx_pcm });
+    const run_ab = b.addRunArtifact(b.addExecutable(.{ .name = "ab", .root_module = ab_mod }));
+    run_ab.addPassthruArgs();
+    run_ab.has_side_effects = true;
+    b.step("ab", "Blind a/b page: sfx pcm | adpcm, mixer float | int").dependOn(&run_ab.step);
     // the pixel art tool: zig build px -- <cmd> (agent/tools/px.zig)
     const px_mod = b.createModule(.{
         .root_source_file = b.path("agent/tools/px.zig"),
@@ -239,6 +320,8 @@ pub fn build(b: *std.Build) void {
         game,
         tool_tests_mod,
         menu_tool_mod,
+        blob_tests_mod,
+        ink_tool_mod,
         scenario_tests_mod,
         listen_mod,
         px_mod,

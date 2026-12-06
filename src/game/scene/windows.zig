@@ -10,11 +10,14 @@ const dialogue = @import("../dialogue.zig");
 const text = @import("../text.zig");
 const fit = @import("../fit.zig");
 const ui = @import("../ui.zig");
+const Bag = @import("../Bag.zig");
+const combat = @import("../combat.zig");
 const items = @import("../items.zig");
 const input = @import("../input.zig");
 const ink = @import("ink.zig");
 const plate = @import("plate.zig");
 const keycaps = @import("keycaps.zig");
+const pad = @import("../pad.zig");
 const hud = @import("hud.zig");
 const scene = @import("../scene.zig");
 const inset = plate.inset;
@@ -25,8 +28,6 @@ const footer_label_gap = 3;
 const footer_item_gap = 10;
 const arrow_dx = 6;
 
-const bag_heading_dy = 5;
-const bag_line_dy = 4;
 const cursor_gap = 2;
 
 const talk_text_dy = inset + 1;
@@ -39,30 +40,82 @@ const tab_overhang = art.plate.tab_h;
 pub const talk_size: ui.Size = .{ .w = talk_w, .h = plate.even(talk_text_dy + (dialogue.rows - 1) *
     art.font.line + art.font.cap + art.font.descender + 10) };
 
-pub const bag_pitch = ui.bag_pitch;
+const bag_hands_heads = [_][]const u8{ "Left hand", "Right hand" };
 const bag_heads = [_][]const u8{ "Kept", "Food" };
-const bag_heading_w = 30;
-const bag_slot_gap = 6;
-const bag_grid_w: u32 = bag_heading_w + ui.bag_cols * bag_pitch[0] - bag_slot_gap;
-const bag_name_gap = 2;
-const bag_count_room = 4;
-
-const bag_line_w = blk: {
-    @setEvalBranchQuota(100_000);
-    var w: u32 = 0;
-    for (items.info.values) |i| {
-        w = @max(w, text.bold_px(i.name) + text.space + bag_name_gap + text.line_px(i.about));
-    }
-
-    break :blk w;
-};
+const bag_head_dy = 5;
+const bag_rule_dy = 8;
+const bag_mark_dx = 6;
+const bag_mark_dy = 18;
+const lift_px = 4;
+const shadow_dy = 14;
+const bag_line_x = Bag.heading_w + (Bag.cols - 1) * Bag.pitch + Bag.slot_px + 12;
+const bag_line_w = Bag.inner_w - bag_line_x;
+const bag_about_dy = 11;
+const bag_about_rows = 3;
+const bag_grid_bottom = inset + Bag.grid_y + (Bag.grid_rows - 1) * Bag.pitch + Bag.slot_px;
+const bag_footer_rule_dy = bag_grid_bottom + 4;
+const bag_footer_dy = bag_footer_rule_dy + 5;
 
 pub const bag_size: ui.Size = .{
-    .w = plate.even(2 * inset + @as(u32, @max(bag_grid_w + bag_count_room, bag_line_w))),
-    .h = inset + ui.bag_rows * bag_pitch[1] + 4 + art.font.line + inset - 1,
+    .w = 2 * inset + Bag.inner_w,
+    .h = plate.even(bag_footer_dy + art.plate.key_h + inset - 2),
 };
 
-const bag_grid_dx = (bag_size.w - 2 * inset - bag_grid_w) / 2;
+const blade_names = [combat.blades][]const u8{ "Sword", "Greatsword", "Saber" };
+
+// what the bag's item line says of a thing: its name and the about wrapped beside the grid
+const Line = struct { name: []const u8, about: []const u8 = "" };
+
+const item_lines = blk: {
+    @setEvalBranchQuota(1_000_000);
+    var out: std.enums.EnumArray(items.Item, Line) = undefined;
+    const space: fit.Space = .{ .w = bag_line_w, .edge = 0 };
+    for (std.enums.values(items.Item)) |it| {
+        const i = items.info.get(it);
+        out.set(it, .{ .name = i.name, .about = space.wrap(i.about, .{}, null, bag_about_rows) });
+    }
+    break :blk out;
+};
+
+fn line_of(thing: Bag.Thing) Line {
+    return switch (thing) {
+        .item => |it| item_lines.get(it),
+        .weapon => |w| if (combat.is_scroll(w))
+            item_lines.get(scroll_item(w))
+        else
+            .{ .name = blade_names[@backingInt(w)] },
+    };
+}
+
+fn about_rows(about: []const u8) usize {
+    return if (about.len == 0) 0 else std.mem.count(u8, about, "\n") + 1;
+}
+
+fn scroll_item(w: combat.Weapon) items.Item {
+    for (std.enums.values(items.Item)) |it| if (items.info.get(it).scroll == w) return it;
+    unreachable;
+}
+
+const ordinals = [_][]const u8{ "1st", "2nd", "3rd", "4th", "5th" };
+const left_where = blk: {
+    var out: [Bag.left_n][]const u8 = undefined;
+    for (&out, 0..) |*w, k| w.* = std.fmt.comptimePrint("Left hand, slot {d}", .{k + 1});
+    break :blk out;
+};
+const right_where = blk: {
+    var out: [Bag.right_n][]const u8 = undefined;
+    for (&out, ordinals) |*w, o| w.* = "Right hand, " ++ o;
+    break :blk out;
+};
+
+fn where_of(p: u8) []const u8 {
+    return switch (Bag.row_of(p)) {
+        .left => left_where[Bag.index_in_row(p)],
+        .right => right_where[Bag.index_in_row(p)],
+        .kept, .food => "",
+    };
+}
+
 const menu_row = art.plate.key_h + 2;
 const menu_col_gap = 10;
 
@@ -102,7 +155,7 @@ pub const menu_size: ui.Size = .{
 
 pub fn draw(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     var n: usize = 0;
-    if (game.ui.bag.shape(bag_size) != null) n += bag(out[n..], game, view);
+    if (game.ui.bag.shape(bag_size) != null) n += bag(out[n..], game, look, view);
 
     if (game.ui.talk.shape(talk_size) != null) n += talk_box(out[n..], game, view);
 
@@ -129,51 +182,81 @@ fn controls(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usiz
 
     const rule_w = menu_size.w - 2 * rule_inset;
     n += plate.rule(out[n..], at.x + rule_inset, at.y + menu_rule_dy, rule_w);
-    var x = at.x + inset;
     const y = at.y + menu_footer_dy;
-    for (input.menu_footer) |e| {
-        n += keycaps.caps(out[n..], e, .menu, look.pad_glyphs, x, y);
-        const caps_w = keycaps.caps_px(e, .menu, look.pad_glyphs);
-        x += @floatFromInt(caps_w + footer_label_gap);
-        n += ink.text_at(out[n..], e.label, x, y + 1, .{});
-        x += @floatFromInt(text.line_px(e.label) + footer_item_gap);
-    }
-
+    n += footer(out[n..], &input.menu_footer, .menu, look.pad_glyphs, at.x + inset, y);
     return n;
 }
 
-fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+fn footer(
+    out: []art.Sprite,
+    entries: []const input.Entry,
+    ctx: pad.Context,
+    glyphs: bool,
+    x0: f32,
+    y: f32,
+) usize {
+    var n: usize = 0;
+    var x = x0;
+    for (entries) |e| {
+        n += keycaps.caps(out[n..], e, ctx, glyphs, x, y);
+        x += @floatFromInt(keycaps.caps_px(e, ctx, glyphs) + footer_label_gap);
+        n += ink.text_at(out[n..], e.label, x, y + 1, .{});
+        x += @floatFromInt(text.line_px(e.label) + footer_item_gap);
+    }
+    return n;
+}
+
+fn bag(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     const w = &game.ui.bag;
     const at = plate.window(out, w.*, bag_size, view, @floor(view[1] / 2));
     var n = at.n;
     if (!w.ready()) return n;
     n += plate.tab(out[n..], at.x, at.y, "Bag", false);
-    const grid_x = at.x + inset + bag_heading_w + bag_grid_dx;
-    const grid_y = at.y + inset;
+    const ix = at.x + inset;
+    const iy = at.y + inset;
+    const gild: ink.Ink = .{ .plain = .gild };
+    n += ink.text_at(out[n..], bag_hands_heads[0], ix, iy, gild);
+    const right_w: f32 = @floatFromInt(text.bold_px(bag_hands_heads[1]));
+    n += ink.text_at(out[n..], bag_hands_heads[1], ix + Bag.inner_w - right_w, iy, gild);
+    const rule_w = bag_size.w - 2 * rule_inset;
+    n += plate.rule(out[n..], at.x + rule_inset, iy + Bag.grid_y - bag_rule_dy, rule_w);
     for (bag_heads, 0..) |heading, r| {
-        const y = grid_y + @as(f32, @floatFromInt(r * bag_pitch[1])) + bag_heading_dy;
-        n += ink.text_at(out[n..], heading, at.x + inset, y, .{ .plain = .gild });
+        const y = iy + Bag.grid_y + @as(f32, @floatFromInt(r * Bag.pitch)) + bag_head_dy;
+        n += ink.text_at(out[n..], heading, ix, y, gild);
     }
 
-    const cursor = &game.ui.cursor;
     const inv = &game.inventory;
-    for (0..ui.bag_slots) |index| {
-        const sx = grid_x + @as(f32, @floatFromInt(index % ui.bag_cols * bag_pitch[0]));
-        const sy = grid_y + @as(f32, @floatFromInt(index / ui.bag_cols * bag_pitch[1]));
+    const bg = &game.bag;
+    const cursor = &game.ui.cursor;
+    for (0..Bag.places) |i| {
+        const p: u8 = @intCast(i);
+        const row = Bag.row_of(p);
+        const k = Bag.index_in_row(p);
+        if (row == .right and k >= inv.right.len) continue;
+        const px = Bag.px_of(p);
+        const sx = ix + @as(f32, @floatFromInt(px[0]));
+        const sy = iy + @as(f32, @floatFromInt(px[1]));
         out[n] = art.hud(sx, sy, art.items.slot);
         n += 1;
-        const it = Game.Reach.bag_item(game, @intCast(index)) orelse continue;
-        const count: u8 = if (index >= ui.bag_cols) inv.count[index - ui.bag_cols] else 0;
-        const hopping = index == cursor.slot and cursor.used < ui.hop_ticks;
+        const mark: ?usize = switch (row) {
+            .left => if (k == inv.left_at) 2 else @intFromBool(inv.left[k] != null),
+            .right => if (inv.right.order[k] == game.player.weapon) 2 else 1,
+            .kept, .food => null,
+        };
+        if (mark) |m| {
+            out[n] = art.hud(sx + bag_mark_dx, sy + bag_mark_dy, art.items.pips[m]);
+            n += 1;
+        }
+        if (bg.lift == p) continue;
+        const thing = Bag.thing_at(inv, p) orelse continue;
+        const hopping = p == bg.at and cursor.used < ui.hop_ticks;
         const hop: f32 = @floatFromInt(@intFromBool(hopping));
-        n += hud.stack(out[n..], sx, sy, it, count, hop);
+        n += thing_px(out[n..], thing, inv, k, sx, sy, hop);
     }
 
-    const cursor_slot = cursor.slot;
-    const cursor_col: f32 = @floatFromInt(cursor_slot % ui.bag_cols * bag_pitch[0] + cursor.dx);
-    const cursor_x = grid_x + cursor_col;
-    const cursor_row: f32 = @floatFromInt(cursor_slot / ui.bag_cols * bag_pitch[1] + cursor.dy);
-    const cursor_y = grid_y + cursor_row;
+    const cpx = Bag.px_of(bg.at);
+    const cursor_x = ix + @as(f32, @floatFromInt(cpx[0] + cursor.dx));
+    const cursor_y = iy + @as(f32, @floatFromInt(cpx[1] + cursor.dy));
     const breathe: f32 = @floatFromInt(game.tick / ui.breathe_ticks % 2);
     const lo = -2 - breathe;
     const hi = tile_px + cursor_gap - art.cursor_px + breathe;
@@ -183,18 +266,52 @@ fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
         n += 1;
     }
 
-    const line_y = grid_y + ui.bag_rows * bag_pitch[1] + 1;
-    n += plate.rule(out[n..], at.x + rule_inset, line_y, bag_size.w - 2 * rule_inset);
-
-    if (Game.Reach.bag_item(game, cursor_slot)) |it| {
-        const info = items.info.get(it);
-        const text_y = line_y + bag_line_dy;
-        n += ink.text_at(out[n..], info.name, at.x + inset, text_y, .{ .plain = .gild });
-        const name_w: f32 = @floatFromInt(text.bold_px(info.name) + text.space + bag_name_gap);
-        n += ink.text_at(out[n..], info.about, at.x + inset + name_w, text_y, .{});
+    const shown = if (bg.lift) |from| Bag.thing_at(inv, from) else Bag.thing_at(inv, bg.at);
+    if (bg.lift) |from| if (shown) |thing| {
+        const shadow = art.ground_shadow[@intFromBool(thing == .item)];
+        out[n] = art.hud(cursor_x, cursor_y + shadow_dy, shadow);
+        n += 1;
+        n += thing_px(out[n..], thing, inv, Bag.index_in_row(from), cursor_x, cursor_y, lift_px);
+    };
+    if (shown) |thing| {
+        const l = line_of(thing);
+        const lx = ix + bag_line_x;
+        const ly = iy + Bag.grid_y + 2;
+        n += ink.text_at(out[n..], l.name, lx, ly, gild);
+        n += ink.text_at(out[n..], l.about, lx, ly + bag_about_dy, .{});
+        const rows: f32 = @floatFromInt(about_rows(l.about));
+        const where = where_of(bg.lift orelse bg.at);
+        const where_y = ly + bag_about_dy + rows * art.font.line;
+        if (where.len > 0) n += ink.text_at(out[n..], where, lx, where_y, .{});
     }
 
+    n += plate.rule(out[n..], at.x + rule_inset, at.y + bag_footer_rule_dy, rule_w);
+    const fy = at.y + bag_footer_dy;
+    n += footer(out[n..], &input.bag_footer, .bag, look.pad_glyphs, ix, fy);
     return n;
+}
+
+// a thing in its slot: an item with its count (food only), a right hand class by its sign
+fn thing_px(
+    out: []art.Sprite,
+    thing: Bag.Thing,
+    inv: *const items.Inventory,
+    k: u8,
+    x: f32,
+    y: f32,
+    lift: f32,
+) usize {
+    switch (thing) {
+        .item => |it| {
+            const food = items.info.get(it).kind == .consumable;
+            const count: u8 = if (food) inv.count[k] else 0;
+            return hud.stack(out, x, y, it, count, lift);
+        },
+        .weapon => |wp| {
+            out[0] = art.hud(x, y - lift, art.weapon_sign[@backingInt(wp)][0]);
+            return 1;
+        },
+    }
 }
 
 fn talk_box(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
@@ -264,11 +381,16 @@ test "talking: every glyph of the page and the label inside the 320 view" {
     try std.testing.expectEqual(want, glyphs);
 }
 
-test "windows: all open at once stay under scene.max_ui, inside the narrowest view" {
-    for ([_]bool{ false, true }) |glyphs| try all_windows(glyphs);
+// the bag opens only with no talk and no menu, and Esc in it is its back key, so the windows
+// ready at once are the talk under the menu, or the bag alone
+test "windows: the ones ready at once stay under scene.max_ui, inside the narrowest view" {
+    for ([_]bool{ false, true }) |glyphs| {
+        try all_windows(glyphs, .{ .talk = .{ .open = true }, .menu = .{ .open = true } });
+        try all_windows(glyphs, .{ .bag = .{ .open = true } });
+    }
 }
 
-fn all_windows(glyphs: bool) !void {
+fn all_windows(glyphs: bool, open: ui.State) !void {
     var g = Game.init(&world_mod.overworld);
     const look: View = .{ .pad_glyphs = glyphs };
     _ = g.inventory.add(.lantern, 1);
@@ -279,8 +401,9 @@ fn all_windows(glyphs: bool) !void {
         most = page.len;
         g.talk = .{ .speech = &all[i], .page = @intCast(k), .ticks = 10_000, .wait = 0 };
     };
-    g.ui = .{ .talk = .{ .open = true }, .bag = .{ .open = true }, .menu = .{ .open = true } };
+    g.ui = open;
     g.ui.hud.toast_t = ui.toast_in;
+    g.hint_t = ui.toast_in;
     var buf: [scene.max_ui]art.Sprite = undefined;
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
     const h = hud.draw(&buf, &g, false);
@@ -326,11 +449,20 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     g.ui.talk = .{};
     _ = g.inventory.add(.lantern, 1);
     while (g.inventory.add(.apple, 9) and g.inventory.add(.soda, 9)) {}
-    g.ui.bag = .{ .open = true };
-    for (0..ui.bag_slots) |s| {
-        g.ui.cursor.slot = @intCast(s);
-        try text_inside(buf[0..draw(&buf, &g, look, view)], &inks);
+    for ([_]items.Item{ .moon_ring, .plated_ring, .blood_ring, .animal_ring }) |it| {
+        _ = g.inventory.add(it, 1);
     }
+    for ([_]items.Item{ .spark_scroll, .burst_scroll }) |it| _ = g.inventory.add(it, 1);
+    g.ui.bag = .{ .open = true };
+    for ([_]bool{ false, true }) |glyphs| for (0..Bag.places) |p| {
+        look = .{ .pad_glyphs = glyphs };
+        g.bag = .{ .at = @intCast(p) };
+        try text_inside(buf[0..draw(&buf, &g, look, view)], &inks);
+        g.bag.lift = @intCast(p);
+        if (Bag.thing_at(&g.inventory, g.bag.lift.?) == null) continue;
+        try text_inside(buf[0..draw(&buf, &g, look, view)], &inks);
+    };
+    look = .{};
     g.ui.bag = .{};
     g.ui.menu = .{ .open = true };
     for ([_]bool{ false, true }) |glyphs| {
@@ -461,20 +593,42 @@ comptime {
     }
 
     const bag_space = plate.inner(bag_size);
-    const bag_pen = plate.in_inner(inset, 0);
+    const bag_pen = plate.in_inner(inset, inset);
+    const gild: fit.Look = .{ .plain = .gild };
+    bag_space.require_at(bag_pen[0], bag_pen[1], bag_hands_heads[0], gild, "bag hands head");
+    const right_head_x = bag_pen[0] + Bag.inner_w - text.bold_px(bag_hands_heads[1]);
+    bag_space.require_at(right_head_x, bag_pen[1], bag_hands_heads[1], gild, "bag hands head");
+    if (text.bold_px(bag_hands_heads[0]) + 4 > Bag.right_x) @compileError("hands heads meet");
     for (bag_heads, 0..) |heading, r| {
-        const y = plate.in_inner(0, inset + r * bag_pitch[1] + bag_heading_dy)[1];
-        bag_space.require_at(bag_pen[0], y, heading, .{ .plain = .gild }, "bag heading");
-        if (text.bold_px(heading) + 3 > bag_heading_w) {
+        const y = bag_pen[1] + Bag.grid_y + r * Bag.pitch + bag_head_dy;
+        bag_space.require_at(bag_pen[0], y, heading, gild, "bag heading");
+        if (text.bold_px(heading) + 3 > Bag.heading_w) {
             @compileError("a bag heading over its slots");
         }
     }
-    const bag_line_at = plate.in_inner(inset, inset + ui.bag_rows * bag_pitch[1] + 1 + bag_line_dy);
-    for (items.info.values) |it| {
-        const about_x = bag_line_at[0] + text.bold_px(it.name) + text.space + bag_name_gap;
-        const gild: fit.Look = .{ .plain = .gild };
-        bag_space.require_at(bag_line_at[0], bag_line_at[1], it.name, gild, "item name");
-        bag_space.require_at(about_x, bag_line_at[1], it.about, .{}, "item about");
+    const line_x = bag_pen[0] + bag_line_x;
+    const line_y = bag_pen[1] + Bag.grid_y + 2;
+    var lines: []const Line = &.{};
+    for (item_lines.values) |l| lines = lines ++ .{l};
+    for (blade_names) |name| lines = lines ++ .{Line{ .name = name }};
+    for (lines) |l| {
+        bag_space.require_at(line_x, line_y, l.name, gild, "item name");
+        bag_space.require_at(line_x, line_y + bag_about_dy, l.about, .{}, "item about");
+        const rows = about_rows(l.about);
+        const where_y = line_y + bag_about_dy + rows * art.font.line;
+        for (left_where ++ right_where) |where| {
+            bag_space.require_at(line_x, where_y, where, .{}, "item where");
+        }
+    }
+    if (bag_grid_bottom + 2 > bag_footer_rule_dy) @compileError("the footer rule on the grid");
+    for ([_]bool{ false, true }) |glyphs| {
+        var x: i32 = bag_pen[0];
+        const y = plate.in_inner(0, bag_footer_dy + 1)[1];
+        for (input.bag_footer) |e| {
+            x += keycaps.caps_px(e, .bag, glyphs) + footer_label_gap;
+            bag_space.require_at(x, y, e.label, .{}, "bag footer");
+            x += text.line_px(e.label) + footer_item_gap;
+        }
     }
 
     const menu_space = plate.inner(menu_size);

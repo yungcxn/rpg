@@ -78,6 +78,7 @@ pub fn status(tree: *const Tree, node: Node) Status {
 pub fn open(self: *Menu) void {
     self.hold = 0;
     self.note = null;
+    self.node = .blade_root;
     self.cursor = spot_of(self.node);
     self.focus = .{ self.cursor[0], rise_from_y };
     self.rise_t = 0;
@@ -85,6 +86,11 @@ pub fn open(self: *Menu) void {
 
 pub fn rising(self: *const Menu) bool {
     return self.rise_t < rise_ticks;
+}
+
+pub fn rise_of(self: *const Menu) f32 {
+    if (self.rise_t >= rise_ticks) return 1;
+    return eased(@as(f32, @floatFromInt(self.rise_t)) / rise_ticks);
 }
 
 pub fn slide_of(self: *const Menu) f32 {
@@ -438,9 +444,10 @@ test "the bloom runs light, then seven stages, then the burst, and the children 
 test "the rise: eased from the roots, lands on the node, then the slide, input skips it" {
     const t = std.testing;
     var tree: Tree = .{};
-    var m: Menu = .{ .node = .blade_root };
+    var m: Menu = .{ .node = .punch_2 };
     m.open();
     const to = spot_of(.blade_root);
+    try t.expectEqual(Node.blade_root, m.node);
     try t.expect(m.rising() and m.slide_of() == 0);
     try t.expectEqual(@as(f32, rise_from_y), m.focus[1]);
     var last = m.focus[1];
@@ -455,7 +462,7 @@ test "the rise: eased from the roots, lands on the node, then the slide, input s
         last = m.focus[1];
     }
     try t.expect(first_step < biggest / 2);
-    try t.expect(!m.rising());
+    try t.expect(!m.rising() and m.rise_of() == 1);
     try t.expectEqual(to, m.focus);
     try t.expectEqual(@as(f32, 0), m.slide_of());
     for (0..slide_ticks) |_| _ = m.step(&tree, .{});

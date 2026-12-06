@@ -109,12 +109,12 @@ test "afterimages: five behind the cyborg's dash a stride apart, none for the ot
     var p = Player.init(overworld.spawn);
     var found: [Player.trail_ticks / Player.trail_gap][2]f32 = undefined;
     p.form = .cyborg;
-    try std.testing.expectEqual(@as(usize, 0), p.afterimages(&found).len);
+    try std.testing.expectEqual(@as(usize, 0), p.afterimages(&found, 1).len);
     p.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
-    try std.testing.expectEqual(@as(usize, 0), p.afterimages(&found).len);
+    try std.testing.expectEqual(@as(usize, 0), p.afterimages(&found, 1).len);
     var most: usize = 0;
     while (p.mode == .roll) : (p.update(.{ .x = 1 }, &overworld.solid)) {
-        const shown = p.afterimages(&found);
+        const shown = p.afterimages(&found, 1);
         most = @max(most, shown.len);
         for (shown, 0..) |at, i| {
             const gap = p.pos[0] - at[0];
@@ -122,15 +122,20 @@ test "afterimages: five behind the cyborg's dash a stride apart, none for the ot
             const want = forms.get(.cyborg).dash * strides;
             try std.testing.expectApproxEqAbs(want, gap, 0.001);
         }
+        if (shown.len == 5) for (p.afterimages(&found, 0), 0..) |at, i| {
+            const strides: f32 = @floatFromInt((i + 1) * Player.trail_gap);
+            const gap = p.prev_pos[0] - at[0];
+            try std.testing.expectApproxEqAbs(forms.get(.cyborg).dash * strides, gap, 0.001);
+        };
     }
     try std.testing.expectEqual(@as(usize, 5), most);
-    try std.testing.expectEqual(@as(usize, 0), p.afterimages(&found).len);
+    try std.testing.expectEqual(@as(usize, 0), p.afterimages(&found, 1).len);
     for ([_]FormId{ .human, .wolf }) |id| {
         var q = Player.init(overworld.spawn);
         q.form = id;
         q.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
         run(&q, .{ .x = 1 }, 8);
-        try std.testing.expectEqual(@as(usize, 0), q.afterimages(&found).len);
+        try std.testing.expectEqual(@as(usize, 0), q.afterimages(&found, 1).len);
     }
 }
 

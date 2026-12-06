@@ -334,7 +334,7 @@ pub const Lines = struct {
     parts: []const Part,
     seams: ?*std.ArrayList(SeamPixel),
 
-    fn weld(lines: Lines, part: u16) u16 {
+    fn weld(lines: Lines, part: u16) u64 {
         return if (part < lines.parts.len) lines.parts[part].weld else 0;
     }
 };
@@ -390,8 +390,7 @@ pub fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize, lines: Lines
             const other = apart and !materials[neighbor.mat].detail;
             const inked = other and gap > ink_depth and is_inked(pixel.mat, neighbor.mat);
             if (!inked and !((other and gap > seam_depth) or gap > line_depth)) continue;
-            const group = lines.weld(pixel.part);
-            const welded = group != 0 and group == lines.weld(neighbor.part);
+            const welded = lines.weld(pixel.part) & lines.weld(neighbor.part) != 0;
             const kin = welded or one_material(pixel.mat, neighbor.mat);
             const needed: f32 = if (welded) weld_depth else line_depth;
             const meets = kin and !occludes(pix, w, h, x, y, offset, needed);

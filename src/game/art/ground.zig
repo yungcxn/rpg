@@ -105,6 +105,13 @@ pub const flora = struct {
     pub const short_gold = swaying(cell(50, 54));
     pub const tall = swaying(cell(52, 54));
     pub const broad = swaying(cell(54, 54));
+    pub const pine = swaying(cell(92, 16));
+    pub const birch = swaying(cell(94, 16));
+    pub const willow = swaying(cell(96, 16));
+    pub const forest_trees = [_]u32{ pine, birch, willow };
+    pub const stump = cell(99, 16);
+    pub const log = cell(100, 16);
+    pub const brambles = [_]u32{ cell(3, 11), cell(3, 12), cell(3, 13), cell(3, 14) };
 
     pub const Mix = enum { meadow, poppy, buttercup, lavender };
     pub const patch_w = [4]u8{ 4, 4, 3, 2 };

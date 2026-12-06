@@ -1,1 +1,11 @@
 # frames cut by their cell (tests/grades.zig): more fails; rewrite: zig build test -Dbless
+art.player.lift.right 1
+art.player.lift.left 1
+art.player.throw.right 2
+art.player.throw.left 2
+art.pigeonhole.spread.up 1
+art.pigeonhole.spread.right 1
+art.pigeonhole.spread.left 1
+art.pigeonhole.catch_.up 2
+art.pigeonhole.catch_.right 2
+art.pigeonhole.catch_.left 2

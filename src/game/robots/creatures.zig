@@ -21,6 +21,7 @@ pub const Attack = struct {
     harm: u8,
     claw: f32 = 0,
     parry: bool = true,
+    curve: f32 = 0,
 };
 
 pub const Senses = struct { spot: f32, give_up: f32 };
@@ -103,6 +104,15 @@ pub const Footing = struct {
 
 pub const Turnabout = struct { side: f32 };
 
+pub const Decoy = struct {
+    mouth_px: f32,
+    mouth_out: f32,
+    file: u16,
+    weak: u8,
+    jam: u16,
+    knocked: f32,
+};
+
 pub const Creature = struct {
     hp: u8,
     poise: u8,
@@ -125,6 +135,8 @@ pub const Creature = struct {
     shed: ?Shed = null,
     footing: ?Footing = null,
     turnabout: ?Turnabout = null,
+    winding: bool = false,
+    decoy: ?Decoy = null,
 
     pub fn attack(c: *const Creature, k: u8) *const Attack {
         if (k < c.attacks.len) return &c.attacks[k];
@@ -207,6 +219,7 @@ const collie_drive: Attack = .{
     .harm = 2,
     .claw = 4,
     .parry = false,
+    .curve = 0.7,
 };
 
 pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
@@ -283,7 +296,59 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .beam = tripod_beam,
         .footing = Footing{ .legs = 2, .window = 90 },
     }),
+    .kite = creature(.{
+        .hp = 6,
+        .poise = 3,
+        .senses = .{ .spot = 96, .give_up = 160 },
+        .size = 32,
+        .body = .{ 9, 9, 14, 18 },
+        .base = .{ 9, 23, 14, 6 },
+        .attacks = &[_]Attack{kite_snap},
+        .run = 0.4,
+        .winding = true,
+    }),
+    .pigeonhole = creature(.{
+        .hp = 9,
+        .poise = 4,
+        .back = 2,
+        .senses = .{ .spot = 80, .give_up = 160 },
+        .size = 32,
+        .body = .{ 5, 2, 22, 26 },
+        .base = .{ 7, 22, 18, 8 },
+        .attacks = &[_]Attack{pigeon_post},
+        .death = 30,
+        .run = 0.5,
+        .decoy = Decoy{
+            .mouth_px = 18,
+            .mouth_out = 14,
+            .file = 40,
+            .weak = 2,
+            .jam = 40,
+            .knocked = 0.8,
+        },
+    }),
 });
+
+const kite_snap: Attack = .{
+    .reach = 16,
+    .windup = 16,
+    .lock = 10,
+    .active = 5,
+    .recover = 24,
+    .speed = 0.4,
+    .harm = 2,
+};
+
+const pigeon_post: Attack = .{
+    .reach = 32,
+    .windup = 28,
+    .lock = 18,
+    .active = 8,
+    .recover = 30,
+    .speed = 0.5,
+    .harm = 2,
+    .parry = false,
+};
 
 const tripod_kick: Attack = .{
     .reach = 24,
@@ -421,6 +486,16 @@ pub fn creature(comptime deltas: anytype) Creature {
     if (c.footing) |f| {
         if (c.beam == null or f.legs < 2 or f.window == 0)
             @compileError("footing needs legs to knock: 2 or more in a window");
+    }
+    if (c.decoy) |d| {
+        if (c.attacks.len != 1 or c.attacks[0].parry or c.guard != null)
+            @compileError("a decoy kind has one post, told roll only, and no tuck");
+        const reach = c.attacks[0].reach;
+        if (!(d.mouth_px > 0 and d.mouth_out >= 0 and d.mouth_out + d.mouth_px <= reach))
+            @compileError("the V past the post's reach or empty");
+        if (d.file < roll_only_told or d.jam < roll_only_told or d.weak < 2 or c.back < 2)
+            @compileError("a filing or jam opening told short or a slot grid not weak");
+        if (d.knocked <= 0) @compileError("a jam that every drift sets off");
     }
     if (c.turnabout) |t| {
         if (c.blast == null or !(t.side > 0 and t.side < 1))

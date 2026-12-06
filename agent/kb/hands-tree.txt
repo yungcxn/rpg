@@ -318,7 +318,7 @@ open choices (q, the agent's recommendation each):
   limit is the enhancer count, not the undo.
 
 not drafted (named only): ranks on a node (skyrim's), a 9+ two digit count, more than 4
-left hand things in the bag's left row (4 columns today, ui.zig:76), the leopard's twig,
+left hand things out of the hand at once (Kept has 4 places, Bag.zig), the leopard's twig,
 the respec screen's motion beyond the closing buds, sounds beyond the named ones.
 
 decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
@@ -353,3 +353,7 @@ animal-rings exist (dev start only, no world spot): the key says they cannot cha
 Rings: moon-ring at 38,30 by the lantern, plated-ring at 85,31 by the banger (provisional).
 A form branch without its ring: no buds, "Unknown", "Find its ring first"; buy refused in
 the menu (Tree.can_buy itself unchanged, the lean model holds).
+bag lift and drop (lane hud-bag, 2026-12-06): the right hand's order is Inventory.right
+(combat.Cycle: blades first, a found scroll joins at the end); the bag reorders it by lift and
+drop and Right arrow cycles in it (Player.Input.cycle). Left items go to a chosen slot
+(put_left_at), the slot's old item back to Kept.

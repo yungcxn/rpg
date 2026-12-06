@@ -73,29 +73,20 @@ fn unrolled(full: u32, step: u32, steps: u32) u32 {
     return @max(min_plate_height, (full - left) & ~@as(u32, 1));
 }
 
-pub const bag_pitch = [2]i16{ 22, 22 };
-pub const bag_cols = 4;
-pub const bag_rows = 3;
-pub const bag_slots = bag_cols * bag_rows;
 pub const glide_ticks = 5;
 pub const hop_ticks = 2;
 pub const breathe_ticks = 20;
 
+// the bag cursor's motion: the place is the bag's (Bag.at), this only glides and hops
 pub const Cursor = struct {
-    slot: u8 = 0,
     dx: i16 = 0,
     dy: i16 = 0,
     used: u8 = long_ago,
 
-    pub fn move(self: *Cursor, dir: [2]i8, pitch: [2]i16) void {
-        const col: i16 = self.slot % bag_cols;
-        const row: i16 = self.slot / bag_cols;
-        const next_col = std.math.clamp(col + dir[0], 0, bag_cols - 1);
-        const next_row = std.math.clamp(row + dir[1], 0, bag_rows - 1);
-
-        self.dx += (col - next_col) * pitch[0];
-        self.dy += (row - next_row) * pitch[1];
-        self.slot = @intCast(next_row * bag_cols + next_col);
+    // the place moved by `by` px: the cursor glides there from where it was drawn
+    pub fn glide(self: *Cursor, by: [2]i16) void {
+        self.dx -= by[0];
+        self.dy -= by[1];
     }
 
     pub fn step(self: *Cursor) void {
@@ -284,20 +275,14 @@ test "a window: a line widens 4 ticks, the plate unrolls 6, glints 2, closes in 
     try t.expectEqual(@as(?Size, null), w.shape(full));
 }
 
-test "the bag cursor: clamps to the grid, glides home in 5 ticks" {
+test "the bag cursor glides home in 5 ticks" {
     const t = std.testing;
     var c: Cursor = .{};
-    c.move(.{ -1, -1 }, .{ 22, 22 });
-    try t.expectEqual(@as(u8, 0), c.slot);
-    c.move(.{ 1, 0 }, .{ 22, 22 });
-    try t.expectEqual(@as(u8, 1), c.slot);
+    c.glide(.{ 22, 0 });
     try t.expectEqual(@as(i16, -22), c.dx);
     var n: usize = 0;
     while (c.dx != 0) : (n += 1) c.step();
     try t.expectEqual(@as(usize, glide_ticks), n);
-    c.move(.{ 0, 1 }, .{ 22, 22 });
-    c.move(.{ 9, 9 }, .{ 22, 22 });
-    try t.expectEqual(@as(u8, bag_slots - 1), c.slot);
 }
 
 test "the lag trail holds 16, drains 2 a tick, holds at most 30 over spends" {

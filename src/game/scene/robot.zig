@@ -16,6 +16,8 @@ const cull = @import("cull.zig");
 const crab = @import("crab.zig");
 const collie = @import("collie.zig");
 const banger = @import("banger.zig");
+const kite = @import("kite.zig");
+const pigeonhole = @import("pigeonhole.zig");
 const Dynamic = @import("dynamic.zig");
 const poise = @import("poise.zig");
 const scene = @import("../scene.zig");
@@ -32,6 +34,8 @@ pub const eye = std.EnumArray(robots_mod.Kind, [3]f32).init(.{
     .collie = .{ 16, 25, 8 },
     .banger = .{ 16, 29, 22 },
     .tripod = .{ 24, 42, 33 },
+    .kite = .{ 16, 16, 9 },
+    .pigeonhole = .{ 16, 28, 33 },
 });
 
 pub const tops = std.EnumArray(robots_mod.Kind, f32).init(.{
@@ -43,18 +47,18 @@ pub const tops = std.EnumArray(robots_mod.Kind, f32).init(.{
     .collie = top_of(.collie, &collie.on_feet, art.collie.w, 2),
     .banger = top_of(.banger, &banger.on_feet, art.banger.w, 2),
     .tripod = top_of(.tripod, &common.feet_cells(&.{}, &.{art.tripod.head}), art.tripod.w, 3),
+    .kite = top_of(.kite, &kite.on_feet, art.kite.w, 2),
+    .pigeonhole = top_of(.pigeonhole, &pigeonhole.on_feet, art.pigeonhole.w, art.pigeonhole.h),
 });
 
 fn top_of(comptime k: robots_mod.Kind, comptime frames: []const u32, w: usize, h: usize) f32 {
-    @setEvalBranchQuota(4_000_000);
+    @setEvalBranchQuota(100_000);
     const size: usize = @intFromFloat(robots_mod.creatures.get(k).size);
     var top: usize = h * tile_px;
     for (frames) |f| {
         const c: art.Cell = @bitCast(f);
         const left = @as(usize, c.tx) * tile_px + (w * tile_px - size) / 2;
-        for (0..h * tile_px) |y| for (0..size) |x| {
-            if (art.pixel(left + x, @as(usize, c.ty) * tile_px + y) != 0) top = @min(top, y);
-        };
+        top = @min(top, art.ink.top_of(left, left + size, c.ty, h));
     }
 
     return @floatFromInt(top);
@@ -68,7 +72,10 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
 
     if (robots.kind[i] == .banger) return banger.sprite(game, i);
 
+    if (robots.kind[i] == .pigeonhole) return pigeonhole.sprite(game, i);
+
     if (robots.kind[i] == .tripod) return tripod.drawn(game, i).legs;
+    if (robots.kind[i] == .kite) return kite.sprite(game, i);
     const pos = robots.pos[i];
     const me = game.player.feet();
     const lunge_left = robots.aim[i][0] < 0;
@@ -84,21 +91,32 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
     var cell: art.Cell = @bitCast(switch (robots.state[i]) {
         .patrol, .chase => if (called_lit(robots, i))
             art.robot.windup[0]
+        else if (robots.quiet and !robots.walked[i])
+            art.robot.walk[0]
         else
             art.robot.walk[step],
-        .alert, .blind => art.robot.alert,
+        .alert => art.robot.alert,
+        .blind => if (lamp_lost_dark(game.tick)) art.robot.alert_dark else art.robot.alert,
         .windup => art.robot.windup[shiver],
         .lunge => art.robot.lunge,
         .recover => art.robot.recover,
         .stagger, .open => art.robot.stagger,
         .down => art.robot.wreck,
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
-        .plant, .count, .burst, .cool, .fold, .roll, .fetch => unreachable,
+        .plant, .count, .burst, .cool, .fold, .roll, .fetch, .file => unreachable,
     });
 
     cell.flip = left;
     const width = art.robot.w;
     return art.sprite(pos[0] - (width - 1) * tile_px / 2, pos[1], @bitCast(cell), width, 1);
+}
+
+// lost its wire's signal, the lamp only catches a short flicker of every blink
+pub const lost_blink_ticks = 10;
+pub const lost_lit_ticks = 3;
+
+pub fn lamp_lost_dark(tick: u32) bool {
+    return tick % lost_blink_ticks >= lost_lit_ticks;
 }
 
 pub fn called_lit(robots: *const robots_mod.Robots, i: usize) bool {
@@ -132,6 +150,23 @@ fn bar_dots(list: []const art.Sprite, row: f32, c: palette.Color) usize {
         n += @intFromBool(dot and s.y + particles.origin[1] == row);
     }
     return n;
+}
+
+test "a grazer out of its lawn blinks its lamp dark, lit only a short flicker of each blink" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.robots = .init(&.{g.world.robot_homes[0]}, &.{.grazer});
+    g.robots.state[0] = .blind;
+    var lit: u32 = 0;
+    for (0..lost_blink_ticks) |k| {
+        g.tick = @intCast(k);
+        var cell: art.Cell = @bitCast(sprite(&g, 0).cell);
+        cell.flip = false;
+        const bits: u32 = @bitCast(cell);
+        try t.expect(bits == art.robot.alert or bits == art.robot.alert_dark);
+        if (bits == art.robot.alert) lit += 1;
+    }
+    try t.expectEqual(@as(u32, lost_lit_ticks), lit);
 }
 
 test "a crab shows its move's frame on its feet, left mirroring right, its death held" {
@@ -319,13 +354,16 @@ pub fn eye_light(game: *const Game, i: usize) ?art.Light {
     const winding = robots.state[i] == .windup;
     const snow = robots.state[i] == .hiss and robots.timer[i] <= banger.snow_ticks;
     const flash = robots.state[i] == .bang;
-    if (!winding and !called_lit(robots, i) and !snow and !flash) return null;
+    const watching = collie.lamp_open(robots, i);
+    if (!winding and !called_lit(robots, i) and !snow and !flash and !watching) return null;
 
     const pos = robots.pos[i];
     const at = eye.get(robots.kind[i]);
     const lamp: u32 = if (flash) banger.flash_color else banger.snow_color;
     const color: u32 = if (snow or flash)
         lighting.by_night(lamp, game.hour())
+    else if (watching)
+        lighting.by_night(eye_color, game.hour())
     else if (winding and !robots.strike(i).parry) snow_color else eye_color;
     if (color == 0) return null;
 
@@ -336,4 +374,35 @@ pub fn eye_light(game: *const Game, i: usize) ?art.Light {
         .color = color,
         .height = at[2],
     };
+}
+
+test "the robot tops from the ink blob match a scan of every frame's pixels" {
+    const Row = struct { k: robots_mod.Kind, frames: []const u32, w: usize, h: usize };
+    const rows = comptime [_]Row{
+        .{ .k = .grazer, .frames = &(art.robot.walk ++ [_]u32{
+            art.robot.alert,   art.robot.windup[0], art.robot.windup[1],
+            art.robot.recover, art.robot.stagger,
+        }), .w = art.robot.w, .h = 1 },
+        .{ .k = .crab, .frames = &crab.on_feet, .w = art.crab.w, .h = 2 },
+        .{ .k = .collie, .frames = &collie.on_feet, .w = art.collie.w, .h = 2 },
+        .{ .k = .banger, .frames = &banger.on_feet, .w = art.banger.w, .h = 2 },
+        .{
+            .k = .tripod,
+            .frames = &common.feet_cells(&.{}, &.{art.tripod.head}),
+            .w = art.tripod.w,
+            .h = 3,
+        },
+    };
+    for (rows) |r| {
+        const size: usize = @intFromFloat(robots_mod.creatures.get(r.k).size);
+        var top: usize = r.h * tile_px;
+        for (r.frames) |f| {
+            const c: art.Cell = @bitCast(f);
+            const left = @as(usize, c.tx) * tile_px + (r.w * tile_px - size) / 2;
+            for (0..r.h * tile_px) |y| for (0..size) |x| {
+                if (art.pixel(left + x, @as(usize, c.ty) * tile_px + y) != 0) top = @min(top, y);
+            };
+        }
+        try std.testing.expectEqual(@as(f32, @floatFromInt(top)), tops.get(r.k));
+    }
 }

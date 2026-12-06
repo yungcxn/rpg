@@ -14,7 +14,8 @@ session start (the hook prints work tree --short, debt, crew jobs, the last done
 a wish from the user: an open.json entry with its after list (what it needs first); its
 design decisions asked at once as above, then work.
 
-work: level A entries, in board order; independent ones in parallel (crew jobs, lanes).
+work: level A entries, in board order; independent ones always in parallel (crew jobs, lanes);
+A busy (running, merging) means pull B forward (the user 2026-12-06).
 After every step the entry's state, at and notes are updated (open.json stays the truth
 of what runs, waits or is merged); a finished one leaves by work done <id> <how>.
 1. plan in a few lines; matching playbook (art, sound, verify, play-test, 3d-pixel).

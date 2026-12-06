@@ -28,8 +28,9 @@ pub const State = enum(u8) {
     blind,
     roll,
     fetch,
+    file,
 };
-pub const Kind = enum { grazer, crab, collie, banger, tripod };
+pub const Kind = enum { grazer, crab, collie, banger, tripod, kite, pigeonhole };
 pub const Event = enum {
     alert,
     windup,
@@ -49,7 +50,22 @@ pub const Event = enum {
     slam,
     bump,
     fetch,
+    caught,
+    jammed,
 };
-pub const Hit = enum { none, clink, chip, broke, down, turned, rolled, slipped, toppled };
+pub const Hit = enum {
+    none,
+    clink,
+    chip,
+    broke,
+    down,
+    turned,
+    rolled,
+    slipped,
+    toppled,
+    wound,
+    cracked,
+    hauled,
+};
 
 pub const Role = enum { none, member, leader };

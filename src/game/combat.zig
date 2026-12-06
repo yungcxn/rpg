@@ -17,16 +17,30 @@ pub fn is_scroll(w: Weapon) bool {
     return classes.get(w).casts;
 }
 
-// the class after `w` in the right hand's cycle among `arms`, back to the first blade
-pub fn next_in_hand(w: Weapon, arms: Arms) Weapon {
-    var k: u8 = @backingInt(w);
-    for (0..in_hand) |_| {
-        k = (k + 1) % in_hand;
-        const next: Weapon = @fromBackingInt(k);
-        if (arms.contains(next)) return next;
+// the right hand's cycle: the owned in hand classes in the order the bag set, blades first
+// until the player moves them
+pub const Cycle = struct {
+    order: [in_hand]Weapon = .{ .rusty, .great, .saber, .spark, .burst },
+    len: u8 = blades,
+
+    pub fn owned(self: *const Cycle) []const Weapon {
+        return self.order[0..self.len];
     }
-    return w;
-}
+
+    pub fn arms(self: *const Cycle) Arms {
+        var out: Arms = .empty;
+        for (self.owned()) |w| out.insert(w);
+        return out;
+    }
+
+    // the class after `w` in the order, back to the first; one not in the order: the first
+    pub fn next(self: *const Cycle, w: Weapon) Weapon {
+        const k = std.mem.indexOfScalar(Weapon, self.owned(), w) orelse return self.order[0];
+        return self.order[(k + 1) % self.len];
+    }
+};
+
+pub const all_in_hand: Cycle = .{ .len = in_hand };
 
 pub const Move = enum(u8) {
     light1,
@@ -947,17 +961,17 @@ test "spells only from scrolls: the attack keys cast, blades have no spell link"
     try t.expectEqual(bolt_poise, spec(.spark, .light2).poise);
 }
 
-test "the right hand cycles the blades, then the owned scrolls, back to the sword" {
+test "the right hand cycles its order, back to the first; a new class from the first" {
     const t = std.testing;
-    try t.expectEqual(Weapon.great, next_in_hand(.rusty, blade_arms));
-    try t.expectEqual(Weapon.rusty, next_in_hand(.saber, blade_arms));
-    var arms = blade_arms;
-    arms.insert(.burst);
-    try t.expectEqual(Weapon.burst, next_in_hand(.saber, arms));
-    try t.expectEqual(Weapon.rusty, next_in_hand(.burst, arms));
-    arms.insert(.spark);
-    try t.expectEqual(Weapon.spark, next_in_hand(.saber, arms));
-    try t.expectEqual(Weapon.burst, next_in_hand(.spark, arms));
+    const blades_only: Cycle = .{};
+    try t.expectEqual(Weapon.great, blades_only.next(.rusty));
+    try t.expectEqual(Weapon.rusty, blades_only.next(.saber));
+    try t.expectEqual(Weapon.rusty, blades_only.next(.spark));
+    const moved: Cycle = .{ .order = .{ .rusty, .spark, .great, .saber, .burst }, .len = 4 };
+    try t.expectEqual(Weapon.spark, moved.next(.rusty));
+    try t.expectEqual(Weapon.great, moved.next(.spark));
+    try t.expectEqual(Weapon.rusty, moved.next(.saber));
+    try t.expect(moved.arms().eql(blade_arms.unionWith(.initOne(.spark))));
 }
 
 test "swing phases follow the move's own timing" {

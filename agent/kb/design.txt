@@ -292,6 +292,7 @@ ui (kb/ui.txt, kb/cards.txt):
   top (left hand 3 slots, right hand weapons in their cycle order), E / cross lifts an item, it
   rides the cursor, E / cross drops it on a slot (the old item goes back), Esc / circle puts it
   back; the right row orders the cycle the same way.
+  Kept holds 5 places, one per left item (the user 2026-12-06, q and a: no refusal clunk).
 - lane pages 2026-12-06 (the user, taste.txt): hud one row and bag accepted; cards accepted; tree
   reshoot accepted; specialties and creature bits accepted; scroll rolls done. Cyborg dash: 2 or 3
   afterimages, not more, dithered between tints (not plain blue), a satisfying dash sound and a

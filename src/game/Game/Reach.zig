@@ -5,7 +5,6 @@ const art = @import("../art.zig");
 const world_mod = @import("../world.zig");
 const dialogue = @import("../dialogue.zig");
 const items = @import("../items.zig");
-const ui_mod = @import("../ui.zig");
 const Game = @import("../Game.zig");
 const health_rules = @import("../health.zig");
 const facing_vec = Game.facing_vec;
@@ -77,31 +76,13 @@ pub fn use_thing(self: *Game, i: usize) void {
     }
 }
 
-pub fn bag_item(self: *const Game, s: u8) ?items.Item {
-    const inv = &self.inventory;
-    if (s < ui_mod.bag_cols) {
-        var k: u8 = 0;
-        for (std.enums.values(items.Item)) |it| {
-            if (items.info.get(it).hand != .left or !inv.keys.contains(it)) continue;
-            if (inv.slotted(it)) continue;
-            if (k == s) return it;
-            k += 1;
-        }
-        return null;
-    }
-    const i = s - ui_mod.bag_cols;
-    return if (i < inv.len) inv.item[i] else null;
-}
-
-pub fn use_slot(self: *Game) void {
-    const it = bag_item(self, self.ui.cursor.slot) orelse return;
+// E on a food slot of the bag: eat one when it heals and health is not full
+pub fn eat(self: *Game, slot: u8) void {
+    if (slot >= self.inventory.len) return;
+    const it = self.inventory.item[slot];
     const info = items.info.get(it);
-    if (info.kind == .key) {
-        self.inventory.put_left(it);
-        self.sounds.insert(.switch_item);
-    } else if (info.heals > 0 and self.health < self.tree.max_health and self.inventory.take(it)) {
-        self.health = health_rules.heal(self.health, info.heals, self.tree.max_health);
-        self.sounds.insert(.eat);
-    } else return;
+    if (info.heals == 0 or self.health >= self.tree.max_health or !self.inventory.take(it)) return;
+    self.health = health_rules.heal(self.health, info.heals, self.tree.max_health);
+    self.sounds.insert(.eat);
     self.ui.cursor.used = 0;
 }

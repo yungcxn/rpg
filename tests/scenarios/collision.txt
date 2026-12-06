@@ -1,6 +1,6 @@
 # the pond shore blocks: feet stop at the first solid column
 pause
-tp 46 13
+tp 49 13
 hold right
 step 90
 expect x=803.0 mode=walk

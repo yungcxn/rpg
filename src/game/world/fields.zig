@@ -112,12 +112,43 @@ pub fn forest(b: *Builder) void {
             const odd_row = @mod(@divFloor(y, 2), 2) == 1;
             const inner = x > forest_band and x + 3 <= w - forest_band;
             const tx = if (odd_row and inner) x + 1 else x;
-            b.prop(tx, y, art.props.tree, 2, 4);
             const r = bake.hash(@intCast(tx), @intCast(y + 2));
+            b.prop(tx, y, south_species[(r >> species_shift) % south_species.len], 2, 4);
             const nudge = @as(i32, @intCast(r % nudge_span)) - nudge_span / 2;
             b.props[b.n_props - 1].x += @floatFromInt(nudge);
             b.props[b.n_props - 1].y -= @floatFromInt((r / 7) % 6);
         }
+    }
+}
+
+// the south band mixes the user's tree with pine and birch, the user's tree the most
+const south_species = [_]u32{
+    art.props.tree, art.flora.pine, art.props.tree, art.flora.birch, art.flora.pine,
+};
+const species_shift = 11;
+const bramble_pct = 16;
+const stump_pct = 21;
+const log_pct = 25;
+
+// the undergrowth margin at the band's foot: their brambles, stumps and fallen logs, each
+// solid, on the first row the band's crowns leave in sight
+const crown_overhang = 2;
+pub fn undergrowth(b: *Builder) void {
+    const y: i32 = h - forest_band - 1 - crown_overhang;
+    var x: i32 = forest_band;
+    while (x < w - forest_band) : (x += 1) {
+        const r = bake.hash(@intCast(x), @intCast(y)) % 100;
+        const wide: i32 = if (r >= stump_pct and r < log_pct) 2 else 1;
+        if (r >= log_pct or x + wide > w - forest_band) continue;
+        if (b.occupied(x, y) or b.solid[@intCast(y)][@intCast(x)]) continue;
+        if (wide == 2 and (b.occupied(x + 1, y) or b.solid[@intCast(y)][@intCast(x + 1)])) continue;
+        const c = if (r < bramble_pct)
+            art.flora.brambles[r % art.flora.brambles.len]
+        else if (r < stump_pct) art.flora.stump else art.flora.log;
+        b.prop(x, y, c, @intCast(wide), 1);
+        b.set_solid(x, y);
+        if (wide == 2) b.set_solid(x + 1, y);
+        x += wide - 1;
     }
 }
 

@@ -118,8 +118,10 @@ def reel_spool():
     part("flange.t", "spool", "cylinder", (4.6, 4.6, 0.35), (0, 0.6, top - 0.35), "rust",
          shade=sh)
     part("cap", "spool", "cylinder", (1.2, 1.2, 0.3), (0, 0.6, top + 0.2), "joint")
-    rod("crank", "crank", (0, 0.6, top + 0.3), (2.8, 0.6, top + 0.3), 0.42, "rust")
-    rod("knob", "crank", (2.8, 0.6, top + 0.2), (2.8, 0.6, top + 1.7), 0.48, "joint")
+    # the crank rests pointing back, past the flange: its side is the reel's back (a hit from
+    # behind winds in), the brass knob reads at 1x against the rust and the sky coil
+    rod("crank", "crank", (0, 0.6, top + 0.3), (0, 6.4, top + 0.3), 0.5, "iron")
+    rod("knob", "crank", (0, 6.4, top + 0.2), (0, 6.4, top + 2.4), 0.65, "brass")
     # the boom out front: the wire leaves through its eyelet under the hooded lamp
     rod("boom", "neck", (0, -2.2, 4.4), (0, -6.0, 9.8), 0.55, "joint")
     part("hood", "eye", "sphere", (1.3, 1.4, 0.85), (0, -6.4, 10.4), "rust",
@@ -236,7 +238,7 @@ def pose(**bones):
     return p
 
 
-CRAWL, CALM, RIDE, GUST = 0, 200, 300, 400
+CRAWL, CALM, RIDE, GUST, WIND, HAUL, STALL, DIVE = 0, 200, 300, 400, 500, 600, 700, 800
 
 
 # a crawl step i of 4: the drum rolls half a turn over four steps (its two bolts come
@@ -262,7 +264,30 @@ def calm():
                     shin_L=(100, 0, 0), shin_R=(100, 0, 0), neck=(50, 0, 0), eye=(20, 0, 0))
     splay = {f"thigh_{k}": (0, 45 if k in ("fl", "bl") else -45, 0)
              for k in ("fl", "fr", "bl", "br")}
-    return pose(body=("loc", 0, 0, -1.8), neck=(70, 0, 0), eye=(-30, 0, 0), **splay)
+    return pose(body=("loc", 0, 0, -1.8), neck=(70, 0, 0), eye=(-30, 0, 0), crank=(0, 180, 0),
+                **splay)
+
+
+# winding: the crank a quarter turn a frame (a ratchet click per notch), the body straining
+# down on every other one, the lamp out front nodding with it
+def wind(i):
+    k = i % 2
+    return pose(body=("loc", 0, 0.4 * k, -0.5 - 0.9 * k), crank=(0, -90 * i, 0),
+                neck=(-8 + 14 * k, 0, 0), eye=(-6 * k, 0, 0), thigh_fl=(-12 - 10 * k, 0, 0),
+                thigh_fr=(-12 - 10 * k, 0, 0), thigh_bl=(12 + 10 * k, 0, 0),
+                thigh_br=(12 + 10 * k, 0, 0), shin_fl=(14 * k, 0, 0), shin_fr=(14 * k, 0, 0))
+
+
+# hauled: the kite pulled down onto the spool and tangled there, the reel on its feet, the
+# crank turned out of its way
+def haul():
+    return pose(crank=(0, 180, 0), neck=(-14, 0, 0))
+
+
+# cracked: the drum stalls, the crank stuck across, the reel sags, its lamp out
+def stall():
+    return pose(body=("loc", 0, 0, -1.0), crank=(0, 90, 0), neck=(40, 0, 0), eye=(-10, 0, 0),
+                thigh_fl=(10, 0, 0), thigh_fr=(10, 0, 0))
 
 
 # the kite in the air: nose up (deg; the box pitches its side, the diamond leans its top
@@ -298,6 +323,12 @@ ACTIONS = {
     "ride": [(RIDE + 20 * i, fly(*RIDE_POSE[i], BENDS["ride"][i])) for i in range(4)],
     # a gust holds the wire taut: the kite leans back and climbs, the ribbon streams
     "gust": [(GUST + 10 * i, fly(*GUST_POSE[i], BENDS["gust"][i])) for i in range(4)],
+    "wind": [(WIND + 6 * i, wind(i)) for i in range(5)],
+    "haul": [(HAUL, haul())],
+    "stall": [(STALL, stall())],
+    # reeled in a dive: the kite tips its top into the wire's pull, the ribbon trails up
+    "dive": [(DIVE, fly(-28, 0, -1.0, (-40, -10, 6, 4))), (DIVE + 10, fly(-40, 3, -1.8,
+                                                                       (-55, -14, 8, 6)))],
 }
 
 FACINGS = ("down", "up", "right")
@@ -307,9 +338,14 @@ for f in FACINGS:
     SHOTS.append((f"reel_crawl_{f}", "crawl", f, [CRAWL + 8 * i for i in range(4)],
                   REEL_HIDE + LAMP_WARM))
     SHOTS.append((f"reel_calm_{f}", "calm", f, [CALM], KITE_PARTS + LAMP_DARK))
+    SHOTS.append((f"reel_wind_{f}", "wind", f, [WIND + 6 * i for i in range(4)],
+                  REEL_HIDE + ["lamp", "lamp_off"]))
+    SHOTS.append((f"reel_haul_{f}", "haul", f, [HAUL], KITE_PARTS + ["lamp", "lamp_off"]))
+    SHOTS.append((f"reel_stall_{f}", "stall", f, [STALL], REEL_HIDE + LAMP_DARK))
 KITE_HIDE = REEL_PARTS + CALM_PARTS
 SHOTS += [
     ("kite_ride", "ride", "right", [RIDE + 20 * i for i in range(4)], KITE_HIDE),
     ("kite_gust", "gust", "right", [GUST + 10 * i for i in range(4)], KITE_HIDE),
+    ("kite_dive", "dive", "right", [DIVE, DIVE + 10], KITE_HIDE),
 ]
 MARKS = {"eyelet": "eyelet", "bridle": "bridle"}

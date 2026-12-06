@@ -15,13 +15,13 @@ how to read:
   Warriors and Brutal Paws are 40 to 170 px: study their shading, not their size.
 - the theme lists at the end are keyword hits on sheet names, not a judgement: open them to judge.
 
-status: complete from the site: animaniacs, breath-of-fire-2, brutal-paws-of-fury, chester-cheetah, chrono-trigger, demons-crest, donkey-kong-country, donkey-kong-country-2, earthbound, evo-search-for-eden, final-fantasy-4, final-fantasy-5, final-fantasy-6, goemon-2, illusion-of-gaia, killer-instinct, kirby-super-star, lion-king, mega-man-x, mega-man-x2.
+status: complete from the site: animaniacs, breath-of-fire-2, brutal-paws-of-fury, chester-cheetah, chrono-trigger, demons-crest, donkey-kong-country, donkey-kong-country-2, earthbound, evo-search-for-eden, final-fantasy-4, final-fantasy-5, final-fantasy-6, goemon-2, illusion-of-gaia, killer-instinct, kirby-super-star, lion-king, mega-man-x, mega-man-x2, mega-man-x3, metal-warriors, nosferatu.
 still the old partial rips (nes-snes-sprites.com, flat SheetN files) plus the hand picked
-tilesets and menus where listed: mega-man-x3, metal-warriors, nosferatu, ogre-battle, pocky-rocky, romancing-saga-3, secret-of-mana, seiken-densetsu-3, super-ghouls-n-ghosts, super-mario-rpg, super-metroid, swat-kats, taz-mania, terranigma, tiny-toon-adventures, zelda-link-to-the-past, zelda-links-awakening-dx, zelda-minish-cap, zombies-ate-my-neighbors.
+tilesets and menus where listed: ogre-battle, pocky-rocky, romancing-saga-3, secret-of-mana, seiken-densetsu-3, super-ghouls-n-ghosts, super-mario-rpg, super-metroid, swat-kats, taz-mania, terranigma, tiny-toon-adventures, zelda-link-to-the-past, zelda-links-awakening-dx, zelda-minish-cap, zombies-ate-my-neighbors.
 the site cut the browser off twice on 2026-12-06: a 403 in final-fantasy-6 (filled in a second
 run), then a network error in kirby-super-star, where the second run stopped.
 
-1916 sheets in 41 game folders.
+1987 sheets in 41 game folders.
 
 animaniacs (14 sheets)  source: https://www.spriters-resource.com/snes/animaniacs/
   bosses/
@@ -1986,19 +1986,79 @@ mega-man-x2 (69 sheets)  source: https://www.spriters-resource.com/snes/megamanx
     - Wheel Gator Stage.png  4096x1760 97c  #574330
     - Wire Sponge Stage.png  6400x1280 105c  #574270
 
-mega-man-x3 (9 sheets)
-  belial/
-    - MegaManX3Sheet2.gif  310x169 35c
-    - MegaManX3Sheet3.gif  582x287 29c
-    - MegaManX3Sheet4.gif  522x375 16c
-    - MegaManX3Sheet5.gif  370x218 21c
-    - MegaManX3Sheet6.gif  242x621 84c
-    - MegaManX3Sheet7.gif  350x1200 144c
-    - MegaManX3Sheet8.gif  286x1120 123c
-  new/
-    - MegaManX3Sheet1.gif  475x2507 160c
-  old/
-    - MegaManX3OriginalSheet.gif  800x1000 256c
+mega-man-x3 (64 sheets)  source: https://www.spriters-resource.com/snes/megamanx3/
+  backgrounds/
+    - Blast Hornet Stage.png  7948x4124 355c  #90988
+    - Blizzard Buffalo Stage.png  6156x4390 239c  #90989
+    - Crush Crawfish Stage.png  6358x3606 298c  #90990
+    - Gravity Beetle Stage.png  8028x4630 298c  #90991
+    - Intro Stage.png  4894x2172 280c  #86465
+    - Neon Tiger Stage.png  7436x3100 252c  #90992
+    - Toxic Seahorse Stage.png  6156x4754 293c  #90993
+    - Tunnel Rhino Stage.png  6028x2066 235c  #90994
+    - Vile Stage.png  4962x2718 457c  #90996
+    - Volt Catfish Stage.png  4632x3358 303c  #90995
+  enemies/
+    - Enemies Part 1.png  282x1169 186c  #46995
+    - Enemies Part 2.png  348x1186 207c  #47154
+    - Hell Crusher.png  305x182 17c  #85206
+    - Hotareeca.png  1202x450 25c  #85207
+    - Intro Enemies.png  232x621 85c  #46979
+    - REX-2000.png  662x336 26c  #85210
+    - Spycopter.png  575x291 92c  #46875
+    - Worm Seeker-R.png  297x200 17c  #85213
+  mavericks/
+    - Blast Hornet.png  538x308 66c  #1743
+    - Blizzard Buffalo.png  2598x740 35c  #1742
+    - Crush Crawfish.png  526x718 20c  #45313
+    - Gravity Beetle.png  1041x429 143c  #45592
+    - Neon Tiger.png  539x873 74c  #50801
+    - Toxic Seahorse.png  790x457 380c  #45413
+    - Tunnel Rhino.png  1123x330 37c  #45233
+    - Volt Catfish.png  690x574 77c  #50802
+  miscellaneous/
+    - Boss Intro Screen.png  274x369 30c  #509028
+    - Chimera Ride Armor.png  910x670 35c  #1741
+    - Font.png  312x195 44c  #137133
+    - Frog Ride Armor.png  970x620 34c  #133613
+    - Hawk Ride Armor.png  980x890 34c  #133614
+    - Intermission.png  7892x526 302c  #90997
+    - Kangaroo Ride Armor.png  1135x960 57c  #133615
+    - Password Screen.png  453x449 90c  #33979
+    - Stage Select Screen.gif  984x247 205c  #1746
+    - Weapons Menu.png  880x590 148c  #44790
+    - Weapons and Items.png  914x1744 377c  #21392
+  other-bosses/
+    - Bit.png  368x220 84c  #47068
+    - Byte.png  531x383 79c  #47155
+    - Dr. Doppler.png  1180x1180 45c  #134822
+    - GodKarMachine.png  500x918 8321c  #1745
+    - Kaiser Sigma.png  920x310 32c  #85208
+    - Mac.png  292x230 39c  #46874
+    - Maoh the Giant.png  352x269 47c  #1744
+    - Press Disposer.png  226x173 25c  #85209
+    - Sigma.png  585x385 57c  #85211
+    - Vile MK-II.png  960x735 105c  #133821
+    - Volt Kurageil.png  297x229 19c  #85212
+  playable-characters/
+    - X.png  1420x3294 436c  #1223
+    - Zero.png  920x922 95c  #1739
+  prototype-content/
+    - Bit (Sample Version, August 9).png  329x387 86c  #107068
+    - Blast Hornet Background (August Prototype).png  800x550 29c  #639325
+    - Blizzard Buffalo (Sample Version, August 9).png  649x398 25c  #107077
+    - Byte (Sample Version).png  518x773 19c  #84931
+    - Dr. Doppler (Sample Version).png  960x870 44c  #138532
+    - Ending (August Prototype).png  530x170 36c  #639235
+    - Godkarmachine O Inary (Sample Version).png  471x658 42c  #84932
+    - Kaiser Sigma (Sample Version, August 9).png  324x202 31c  #107073
+    - Neon Tiger (Sample Version).png  597x876 70c  #84933
+    - Sigma (Sample Version, August 9).png  553x647 30c  #107072
+    - Vile MK-II (Sample Version, August 9).png  820x625 59c  #140626
+    - Volt Catfish (Sample Version).png  508x713 56c  #84934
+  tilesets/
+    - Blizzard Buffalo Tileset.png  1317x1387 283c  #52198
+    - Toxic Seahorse Tileset.png  382x230 82c  #36750
 
 mega-man-zero (4 sheets)
   ./
@@ -2007,14 +2067,33 @@ mega-man-zero (4 sheets)
     - MegaManZero3 - Backgrounds - Introduction Level.png  3133x1958 255c
     - MegaManZero4 - Stages - Ragnarok Core.png  4500x2850 1153c
 
-metal-warriors (1 sheets)
-  ./
-    - MetalWarriorSheet1.gif  747x959 256c
+metal-warriors (16 sheets)  source: https://www.spriters-resource.com/snes/metalwarriors/
+  miscellaneous/
+    - 2 Players HUD.png  128x48 14c  #55817
+    - Cutscene.png  896x1408 206c  #55818
+    - Font.png  128x80 6c  #55819
+    - Title Screen.png  984x744 157c  #55812
+  playable-characters/
+    - Ballistic (Red).png  614x634 266c  #55815
+    - Ballistic.png  614x634 272c  #55816
+    - Drache (Red).png  848x1038 129c  #11083
+    - Drache.png  848x1038 127c  #11078
+    - Havoc (Red).png  564x1616 154c  #11084
+    - Havoc.png  564x1616 155c  #11079
+    - Nitro (Red).png  626x1381 152c  #11085
+    - Nitro.png  626x1381 152c  #11080
+    - Prometheus (Red).png  897x1615 205c  #11086
+    - Prometheus.png  897x1615 200c  #11081
+    - Spider (Red).png  710x1001 145c  #11087
+    - Spider.png  710x1001 142c  #11082
 
-nosferatu (2 sheets)
-  ./
-    - NosferatuSheet1.gif  560x573 100c
-    - NosferatuSheet2.gif  412x234 22c
+nosferatu (3 sheets)  source: https://www.spriters-resource.com/snes/nosferatu/
+  miscellaneous/
+    - Introduction.gif  412x234 22c  #23953
+  playable-characters/
+    - Kyle.gif  881x545 37c  #23952
+  stages-areas/
+    - Stage 1 Boss.png  782x467 99c  #615147
 
 ogre-battle (1 sheets)
   ./
@@ -2215,7 +2294,7 @@ zombies-ate-my-neighbors (1 sheets)
 
 where to look (keyword hits on names)
 
-tilesets and maps (terrain, towns, forests, ruins) (500)
+tilesets and maps (terrain, towns, forests, ruins) (513)
   - animaniacs/stages/Studio Interior.png
   - animaniacs/stages/Studio Secret Area.png
   - breath-of-fire-2/maps/Bleu's Cave.png
@@ -2668,6 +2747,19 @@ tilesets and maps (terrain, towns, forests, ruins) (500)
   - mega-man-x2/backgrounds/Wire Sponge Background 2.png
   - mega-man-x2/stages/Wheel Gator Stage.png
   - mega-man-x2/stages/Wire Sponge Stage.png
+  - mega-man-x3/backgrounds/Blast Hornet Stage.png
+  - mega-man-x3/backgrounds/Blizzard Buffalo Stage.png
+  - mega-man-x3/backgrounds/Crush Crawfish Stage.png
+  - mega-man-x3/backgrounds/Gravity Beetle Stage.png
+  - mega-man-x3/backgrounds/Intro Stage.png
+  - mega-man-x3/backgrounds/Neon Tiger Stage.png
+  - mega-man-x3/backgrounds/Toxic Seahorse Stage.png
+  - mega-man-x3/backgrounds/Tunnel Rhino Stage.png
+  - mega-man-x3/backgrounds/Vile Stage.png
+  - mega-man-x3/backgrounds/Volt Catfish Stage.png
+  - mega-man-x3/tilesets/Blizzard Buffalo Tileset.png
+  - mega-man-x3/tilesets/Toxic Seahorse Tileset.png
+  - nosferatu/stages-areas/Stage 1 Boss.png
   - secret-of-mana/tilesets/Forest of Seasons (Autumn).png
   - secret-of-mana/tilesets/Forest of Seasons (Spring).png
   - secret-of-mana/tilesets/Forest of Seasons (Summer).png
@@ -2717,7 +2809,7 @@ tilesets and maps (terrain, towns, forests, ruins) (500)
   - zelda-minish-cap/maps/South Hyrule Field.png
   - zelda-minish-cap/tilesets/Link's House Tiles.png
 
-ui: menus, windows, hud, ring menus, fonts (43)
+ui: menus, windows, hud, ring menus, fonts (47)
   - chester-cheetah/miscellaneous/Font & HUD.png
   - chrono-trigger/miscellaneous/Fonts.png
   - chrono-trigger/miscellaneous/Menu.png
@@ -2754,6 +2846,10 @@ ui: menus, windows, hud, ring menus, fonts (43)
   - mega-man-x/miscellaneous/Weapons Menu.png
   - mega-man-x2/miscellaneous/Font.png
   - mega-man-x2/miscellaneous/Weapons Menu.png
+  - mega-man-x3/miscellaneous/Font.png
+  - mega-man-x3/miscellaneous/Weapons Menu.png
+  - metal-warriors/miscellaneous/2 Players HUD.png
+  - metal-warriors/miscellaneous/Font.png
   - secret-of-mana/miscellaneous/Ring Menu & Message Boxes.png
   - zelda-link-to-the-past/miscellaneous/HUD.png
   - zelda-link-to-the-past/miscellaneous/Status Screen (JPN - USA).png
@@ -2762,18 +2858,16 @@ ui: menus, windows, hud, ring menus, fonts (43)
   - zelda-minish-cap/miscellaneous/File Select.png
   - zelda-minish-cap/miscellaneous/Text.png
 
-vampire (5)
+vampire (3)
   - chrono-trigger/enemies-and-bosses/Mad Bat & Vamp.png
   - goemon-2/bosses/Dracula.png
-  - nosferatu/NosferatuSheet1.gif
-  - nosferatu/NosferatuSheet2.gif
   - vampire-savior/fighters/Demitri Maximoff.png
 
 werewolf, wolves, dogs (2)
   - illusion-of-gaia/non-playable-characters/The Jackal.png
   - mega-man-x/other-bosses/Wolf Sigma.png
 
-big cats and comic animals (10)
+big cats and comic animals (14)
   - breath-of-fire-2/enemies/Ifeleet & Hellion.png
   - brutal-paws-of-fury/fighters/Foxy Roxy.gif
   - brutal-paws-of-fury/fighters/Kung-Fu Bunny.png
@@ -2784,8 +2878,12 @@ big cats and comic animals (10)
   - goemon-2/backgrounds/Bunny Valley.png
   - goemon-2/non-playable-characters/Bunny General A.png
   - killer-instinct/backgrounds/Tiger Shrine (Jago).png
+  - mega-man-x3/backgrounds/Neon Tiger Stage.png
+  - mega-man-x3/mavericks/Neon Tiger.png
+  - mega-man-x3/miscellaneous/Kangaroo Ride Armor.png
+  - mega-man-x3/prototype-content/Neon Tiger (Sample Version).png
 
-machines, robots, old tech (46)
+machines, robots, old tech (48)
   - chrono-trigger/effects/Ayla's Techs.png
   - chrono-trigger/effects/Crono's Techs.png
   - chrono-trigger/effects/Dual Techs.png
@@ -2818,6 +2916,8 @@ machines, robots, old tech (46)
   - goemon-2/vehicles/Fish Robot.png
   - mega-man-x2/enemies/Pararoid S-38 & Old Robot.png
   - mega-man-x2/other-bosses/Giant Mechaniloid CF-0.png
+  - mega-man-x3/other-bosses/GodKarMachine.png
+  - mega-man-x3/prototype-content/Godkarmachine O Inary (Sample Version).png
   - secret-of-mana/tilesets/Mana Fortress (Exterior).png
   - secret-of-mana/tilesets/Mana Fortress (Interior).png
   - secret-of-mana/tilesets/Mandala Ruins (Exterior).png

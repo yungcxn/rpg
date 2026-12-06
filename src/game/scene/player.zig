@@ -8,16 +8,14 @@ const Game = @import("../Game.zig");
 const View = @import("View.zig");
 const Player = @import("../Player.zig");
 const flora = @import("../flora.zig");
-const common = @import("frames.zig");
 const Dynamic = @import("dynamic.zig");
 const Lantern = @import("../Game/Lantern.zig");
 const held_lantern = Lantern.held_lantern;
+const carry = @import("carry.zig");
 const Dir = art.Dir;
 
 const sword_offset = [2]f32{ -tile_px, -tile_px / 2 };
 const sword_feet_up = 8;
-
-const carry_dy = 11;
 
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack) return null;
@@ -55,23 +53,22 @@ fn stance(game: *const Game, look: View) Stance {
     return .{ .me = me, .feet_key = world_mod.bottom(on_ground) };
 }
 
-const afterimage_dither_from = 3;
 const behind_player = 0.01;
 
-// the dash's afterimages: the body's cell where it was, shining; the oldest flicker
-fn add_afterimages(dyn: *Dynamic, game: *const Game, me: art.Sprite, feet_key: f32) void {
+// the dash's afterimages as picked: tinted silhouettes of the lean where the body was, drawn
+// between ticks like the body; the dither that thins the older ones is baked in their cells
+fn add_afterimages(dyn: *Dynamic, game: *const Game, draw_t: f32, feet_key: f32) void {
+    const player = &game.player;
+    if (player.form != .cyborg) return;
     var found: [Player.trail_ticks / Player.trail_gap][2]f32 = undefined;
-    for (game.player.afterimages(&found), 0..) |was, i| {
-        if (i >= afterimage_dither_from and (game.tick + i) % 2 == 1) continue;
-        var ghost = me;
-        ghost.x += was[0] - game.player.pos[0];
-        ghost.y += was[1] - game.player.pos[1];
-        var cell: art.Cell = @bitCast(ghost.cell);
-        cell.glow = true;
-        ghost.cell = @bitCast(cell);
+    const w = art.cyborg.afterimage_w;
+    const centered = @as(f32, @floatFromInt(w - 1)) * tile_px / 2;
+    for (player.afterimages(&found, draw_t), 0..) |was, i| {
+        const cell = art.cyborg.afterimage(player.dir, i);
+        const ghost = art.sprite(was[0] - centered, was[1] - tile_px, cell, w, w);
         const age: f32 = @floatFromInt(i + 1);
-        const key = feet_key + was[1] - game.player.pos[1] - behind_player * age;
-        dyn.add_keyed(game.player.drawn(ghost), key);
+        const key = feet_key + was[1] - player.pos[1] - behind_player * age;
+        dyn.add_keyed(ghost, key);
     }
 }
 
@@ -98,8 +95,8 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
     }
 
     if (shown) {
-        add_afterimages(dyn, game, me, feet_key);
-        dyn.add_keyed(game.player.drawn(me), feet_key);
+        add_afterimages(dyn, game, look.draw_t, feet_key);
+        dyn.add_keyed(carry.body(game, me) orelse game.player.drawn(me), feet_key);
         if (sword_sprite(&game.player, me)) |sw| {
             const side = game.player.dir == .left or game.player.dir == .right;
             const behind = game.player.dir == .up or (side and game.player.swing_phase() == 0);
@@ -107,11 +104,7 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
             dyn.add_keyed(sw, feet_key + shift);
         }
         if (held_lantern(game, me)) |s| dyn.add(s);
-        if (game.carry) |i| {
-            const cell = common.object_cell(game.world.obj_kind[i]);
-            const at = [2]f32{ me.x, me.y - carry_dy };
-            dyn.add_keyed(art.sprite(at[0], at[1], cell, 1, 1), feet_key + bias.carried);
-        }
+        if (game.carry) |i| carry.add_object(dyn, game, me, feet_key, i);
     }
 
     return wade;

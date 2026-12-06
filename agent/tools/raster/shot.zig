@@ -7,7 +7,8 @@ const material_index = materials_lib.material_index;
 pub const Vertex = struct { x: f32, y: f32, d: f32, n: [3]f32 };
 pub const Tri = struct { part: u16, mat: u8, v: [3]Vertex };
 pub const Mark = struct { key: []const u8, x: f32, y: f32, ang: f32 };
-pub const Part = struct { name: []const u8, weld: u16 = 0 };
+/// weld: a bit per weld group the part is in; two parts sharing a bit grow together.
+pub const Part = struct { name: []const u8, weld: u64 = 0 };
 
 pub const Shot = struct {
     w: usize,
@@ -48,12 +49,16 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
             const index = try std.fmt.parseInt(u16, it.next() orelse "", 10);
             if (index != parts.items.len) return error.PartOrder;
             var part: Part = .{ .name = it.next() orelse return error.Short };
-            if (it.next()) |group| {
-                const known = for (welds.items, 1..) |name, n| {
+            var groups = std.mem.tokenizeScalar(u8, it.next() orelse "", ',');
+            while (groups.next()) |group| {
+                const known = for (welds.items, 0..) |name, n| {
                     if (std.mem.eql(u8, name, group)) break n;
                 } else null;
-                if (known == null) try welds.append(gpa, group);
-                part.weld = @intCast(known orelse welds.items.len);
+                if (known == null) {
+                    if (welds.items.len == 64) return error.TooManyWelds;
+                    try welds.append(gpa, group);
+                }
+                part.weld |= @as(u64, 1) << @intCast(known orelse welds.items.len - 1);
             }
             try parts.append(gpa, part);
         } else if (std.mem.eql(u8, kind, "frame")) {
@@ -104,7 +109,8 @@ test "parse picks one shot's frames and marks, the part names and weld groups" {
         \\cell 8 8
         \\part 0 body trunk
         \\part 1 cap
-        \\part 2 bough trunk
+        \\part 2 bough trunk,twig
+        \\part 3 twig twig
         \\frame a 0
         \\mark hand 1 2 30
         \\tri 0 skin 0 0 0 0 0 1 4 0 0 0 0 1 0 4 0 0 0 1
@@ -118,7 +124,8 @@ test "parse picks one shot's frames and marks, the part names and weld groups" {
     try t.expectEqual(@as(f32, 30), s.marks[0][0].ang);
     try t.expectEqual(material_index("hair").?, s.tris[1][0].mat);
     try t.expectEqualStrings("cap", s.parts[1].name);
-    try t.expectEqual(@as(u16, 0), s.parts[1].weld);
-    try t.expectEqual(s.parts[0].weld, s.parts[2].weld);
-    try t.expect(s.parts[0].weld != 0);
+    try t.expectEqual(@as(u64, 0), s.parts[1].weld);
+    try t.expect(s.parts[0].weld & s.parts[2].weld != 0);
+    try t.expect(s.parts[2].weld & s.parts[3].weld != 0);
+    try t.expect(s.parts[0].weld & s.parts[3].weld == 0);
 }

@@ -129,6 +129,9 @@ SWEEP_UP = 19000
 STAB = 20000
 STAB_DOWN = 21000
 STAB_UP = 22000
+LIFT = 23000
+CARRY = 24000
+THROW = 25000
 
 walk_cycle = 48
 step = walk_cycle // 2
@@ -402,6 +405,35 @@ ACTIONS = {
     ],
 }
 
+HOLD = dict(spine=(-4, 0, 0), neck=(4, 0, 0), upperarm_L=(-168, 0, 14),
+            upperarm_R=(-168, 0, -14), forearm_L=(-30, 0, 0), forearm_R=(-30, 0, 0))
+
+
+def holding(p):
+    return {**p, **pose(**HOLD, **{k: v for k, v in p.items() if k in ("root", "cape")})}
+
+
+ACTIONS["lift"] = [
+    (LIFT, pose(root=("loc", 0, 0, -2.2), spine=(34, 0, 0), neck=(-18, 0, 0),
+                upperarm_L=(-56, 0, 10), upperarm_R=(-56, 0, -10), forearm_L=(-24, 0, 0),
+                forearm_R=(-24, 0, 0), thigh_L=(-56, 0, 0), thigh_R=(-40, 0, 0),
+                shin_L=(76, 0, 0), shin_R=(70, 0, 0), cape=(-26, 0, 0),
+                cape_low=(-18, 0, 0))),
+    (LIFT + 10, pose(root=("loc", 0, 0, 0.3), **HOLD, cape=(2, 0, 0))),
+]
+ACTIONS["carry"] = [(CARRY + t - WALK, holding(p)) for t, p in ACTIONS["walk"]]
+ACTIONS["throw"] = [
+    (THROW, pose(root=("loc", 0, -0.6, -0.4), spine=(16, 0, 0), upperarm_L=(-120, 0, 12),
+                 upperarm_R=(-120, 0, -12), forearm_L=(-8, 0, 0), forearm_R=(-8, 0, 0),
+                 thigh_L=(-34, 0, 0), shin_L=(8, 0, 0), thigh_R=(22, 0, 0),
+                 shin_R=(24, 0, 0), cape=(16, 0, 0), cape_low=(10, 0, 0))),
+    (THROW + 10, pose(root=("loc", 0, -0.8, -0.6), spine=(24, 0, 0), neck=(-6, 0, 0),
+                      upperarm_L=(-66, 0, 10), upperarm_R=(-66, 0, -10),
+                      forearm_L=(-12, 0, 0), forearm_R=(-12, 0, 0), thigh_L=(-34, 0, 0),
+                      shin_L=(10, 0, 0), thigh_R=(24, 0, 0), shin_R=(30, 0, 0),
+                      cape=(22, 0, 0), cape_low=(14, 0, 0))),
+]
+
 FACINGS = ["down", "up", "right", "left"]
 HEAD = [n for n, b, *_ in PARTS if b == "head"]
 SHOTS = []
@@ -410,6 +442,9 @@ for f in FACINGS:
     SHOTS.append((f"walk_{f}", "walk", f, [WALK + 8 * i for i in range(6)], HEAD))
     SHOTS.append((f"run_{f}", "run", f, [RUN + run_frame * i for i in range(6)], HEAD))
     SHOTS.append((f"hurt_{f}", "hurt", f, [HURT], HEAD))
+    SHOTS.append((f"lift_{f}", "lift", f, [LIFT, LIFT + 10], HEAD))
+    SHOTS.append((f"carry_{f}", "carry", f, [CARRY + 8 * i for i in range(6)], HEAD))
+    SHOTS.append((f"throw_{f}", "throw", f, [THROW, THROW + 10], HEAD))
     for arc in ("swing", "back", "chop", "thrust", "sweep", "stab"):
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]

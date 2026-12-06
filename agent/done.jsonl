@@ -1,25 +1,3 @@
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-42","title":"cards decided; limiter merged; tree, cyborg, vamp-wolf round pages up","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-43","title":"mob specialties picked for the five built mobs; their preview running","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-1","title":"vamp-wolf round 4 verdicts; round 5 (stopped and restarted for the red eyes rule)","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-2","title":"specialties preview approved, its three rules decided; cyborg round 5 page up","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-3","title":"tree atlas merged; vamp-wolf, cards, cyborg verdicts; three jobs running","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-4","title":"tree menu merged (lane tree, tree-3)","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-5","title":"cyborg lane merged: weapon tools ported, cannon 5 final; saber page","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-6","title":"vamp-wolf round 6 page up; night light hides the violet look","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-7","title":"saber final (ribbon, lance with rounded tip); vamp-wolf 6 picked","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-8","title":"vamp-wolf round 6 picks ported and merged (lane vamp-wolf)","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-9","title":"tree row, open animation page, tool fixes merged; cards 2 page","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-10","title":"setup fixed: job dirs in main, open and ask caught up","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-11","title":"board links fixed: ask lines carry the full page path, hook checks it","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-12","title":"tree open b and cards picks recorded; lanes tree-open and cards started","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-13","title":"tree open animation merged; tree tag and board texts fixed","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-14","title":"cards binder part A merged; the user's tree, ui, cards and leopard wishes sorted in","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-15","title":"tree bud and ui look pages","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-16","title":"card names fit, gold names always gild","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-17","title":"lane cards-fix merged","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-18","title":"verify rule permanent","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-19","title":"lane ui-skin merged","how":"log"}
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-20","title":"lane text-fit merged","how":"log"}
 {"at":"2026-12-05 00:00","id":"log-2026-12-05-21","title":"lane tree-bud merged","how":"log"}
 {"at":"2026-12-05 00:00","id":"log-2026-12-05-22","title":"lane verify merged: tree.buy, pieces, health in lean, cards walked","how":"log"}
 {"at":"2026-12-05 00:00","id":"log-2026-12-05-23","title":"tree weld, heavy slots, lane tool merged","how":"log"}
@@ -98,3 +76,25 @@
 {"at":"2026-12-06 15:46","id":"hands-play","title":"play the hands: quickslots, rings, scrolls, the morph","how":"played (rings): overall nice; hud spacing and hand sides, inventory overhaul as new entries"}
 {"at":"2026-12-06 16:46","id":"hands-icons","title":"hands: ring and scroll icons, before | after","how":"answered: rings nice for now; scrolls bad (too alike, weirdly aligned): scroll-icons"}
 {"at":"2026-12-06 16:48","id":"hud-inventory","title":"hud: less white space, right hand on the right; inventory overhaul","how":"answered: hud one row, hands side by side after hearts and bars, 1-2 px higher; bag lift and drop: hud-bag-build"}
+{"at":"2026-12-06 18:34","id":"cards-review","title":"cards page: the 17 new silhouettes and the folio","how":"merged lane cards-review"}
+{"at":"2026-12-06 18:34","id":"scroll-icons","title":"scroll icons phase 2: the rolls on the sheet, hud signs turn","how":"merged lane scroll-icons-2"}
+{"at":"2026-12-06 18:34","id":"kite","title":"the kite and reel in the game: art, wiring, Winding, sounds, page","how":"merged lane kite"}
+{"at":"2026-12-06 18:34","id":"perf-material","title":"perf: material 8 bit","how":"merged lane perf-material"}
+{"at":"2026-12-06 18:34","id":"creature-bits","title":"creature bits: collie night bedding, the drive's curve, the banger's c","how":"merged lane creature-bits"}
+{"at":"2026-12-06 18:34","id":"hud-bag-build","title":"build the one row hud and the lift and drop bag","how":"merged lane hud-bag"}
+{"at":"2026-12-06 18:34","id":"structure-left","title":"structure check: drafts fail, the weld drops small lines","how":"merged lane px-tools"}
+{"at":"2026-12-06 18:34","id":"patch-tool","title":"recorded hand fix patches: a rasterize keeps hand edits","how":"merged lane px-tools"}
+{"at":"2026-12-06 18:34","id":"tree-buds","title":"tree buds polish","how":"merged lane tree-pass"}
+{"at":"2026-12-06 18:34","id":"tree-crown","title":"tree crown fixes, then one combined reshoot","how":"merged lane tree-pass"}
+{"at":"2026-12-06 18:34","id":"tree-dark-art","title":"tree: black out an unowned form branch's wood in the menu art","how":"merged lane tree-pass"}
+{"at":"2026-12-06 18:34","id":"tree-menu","title":"skill tree menu: hold sound, light run, real names","how":"merged lane tree-pass"}
+{"at":"2026-12-06 18:34","id":"build-time","title":"build time WAY too slow (the user): a real plan, not 15 % trims","how":"merged its kb lines; built by bin-reps"}
+{"at":"2026-12-06 18:34","id":"bin-reps","title":"build time: comptime data as binary representations, the gate guard","how":"merged lane bin-reps (sema 26 s to 2.5 s, release edit 42 to 20 s)"}
+{"at":"2026-12-06 18:34","id":"specialties-art","title":"specialties: art and sound pass","how":"merged lane specialties-art"}
+{"at":"2026-12-06 18:34","id":"leopard-facings","title":"leopard right and up facings by the accepted method","how":"merged lane leopard-facings"}
+{"at":"2026-12-06 18:34","id":"world-m6","title":"world: 3d tree species, undergrowth, the south forest band","how":"merged lane world-m6 (shore tests start east of the willow)"}
+{"at":"2026-12-06 18:34","id":"human-round","title":"the unmorphed player's round: movement, specialties, levels","how":"merged lane human-round"}
+{"at":"2026-12-06 18:34","id":"vampire-game","title":"the vampire form in the game","how":"merged lane vampire-game"}
+{"at":"2026-12-06 18:34","id":"cyborg-phase-2","title":"cyborg phase 2: blaster, cannon, punch, saber, sounds","how":"merged lane cyborg-2 (moves left: cyborg-phase-2-moves)"}
+{"at":"2026-12-06 18:34","id":"bag-kept-room","title":"bag: Kept holds 4, five left items exist: refuse or grow Kept?","how":"answered: a 5th Kept place (bag-kept-5)"}
+{"at":"2026-12-06 18:39","id":"pigeonhole","title":"the pigeonhole in the game: art, wiring, Decoy Parcel, sounds, page","how":"merged lane pigeonhole (down strips moved to new sheet rows 123-125: cyborg-2 had 29-31)"}

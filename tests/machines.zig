@@ -97,7 +97,7 @@ fn stand_in(e: robots.Event) ?Sfx {
         .bang => .thunder_near,
         .ring => .nova,
         .vent, .plant, .burst, .lost, .cool, .fold, .wake => null,
-        .brake, .blind, .slam, .bump, .fetch => null,
+        .brake, .blind, .slam, .bump, .fetch, .caught, .jammed => null,
     };
 }
 
@@ -156,7 +156,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
                         heard.insert(if (side == .new) sim.Game.wreck_sound(move.kind) else .scrap);
                     },
                     .chip, .broke => heard.insert(.clank),
-                    .turned, .rolled, .slipped, .toppled, .none => {},
+                    .turned, .rolled, .slipped, .toppled, .wound, .cracked, .hauled, .none => {},
                 }
             };
             const e = r.update(0, at, tick, &world.solid);

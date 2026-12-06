@@ -49,7 +49,7 @@ pub fn step(self: *Game) void {
             const m = self.robots.middle(i);
             const d = [2]f32{ m[0] - me[0], m[1] - me[1] };
             const falls = switch (self.robots.kind[i]) {
-                .tripod, .collie, .banger => true,
+                .tripod, .collie, .banger, .kite, .pigeonhole => true,
                 .grazer, .crab => false,
             };
             const gain = if (falls) sfx.gain_of(@sqrt(d[0] * d[0] + d[1] * d[1])) else sfx.full;

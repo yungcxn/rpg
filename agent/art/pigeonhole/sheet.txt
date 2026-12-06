@@ -1,0 +1,23 @@
+# the pigeonhole on the sheet (agent/blender/pigeonhole.py, look b the carousel, picked
+# 2026-12-03): `blender -b --factory-startup -P agent/blender/export.py --
+# agent/blender/pigeonhole.py <dir>/pigeon.tri`, then `zig build px -- rasterize
+# <dir>/pigeon.tri agent/art/pigeonhole/sheet.txt`. every shot keeps the export's 64x48 cell
+# (4x3 tiles, ground at 32,44). facings down, up, right (the game mirrors right for left);
+# the shut night form is facing free. spread is the post's wind up (lamp snow, roll only),
+# catch is the tongs on the thing (also the post's close), file the filing after it.
+pigeon_catch_down 0 123
+pigeon_file_down 8 123
+pigeon_spread_down 28 123
+pigeon_jam_down 32 123
+pigeon_catch_up 41 50
+pigeon_file_up 49 50
+pigeon_spread_up 69 50
+pigeon_jam_up 73 62
+pigeon_roll_down 5 60
+pigeon_roll_up 21 60
+pigeon_roll_right 37 60
+pigeon_shut 53 60
+pigeon_spread_right 57 60
+pigeon_catch_right 61 62
+pigeon_file_right 20 55
+pigeon_jam_right 69 62

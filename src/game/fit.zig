@@ -21,20 +21,13 @@ pub const Look = struct {
 const Inked = struct { x0: u8, x1: u8, y0: u8, y1: u8 };
 
 const inked = blk: {
-    @setEvalBranchQuota(10_000_000);
+    @setEvalBranchQuota(100_000);
     var table: std.EnumArray(art.font.Face, [glyph_count]Inked) = .initUndefined();
     for (std.enums.values(art.font.Face)) |face| {
         var row: [glyph_count]Inked = undefined;
-        const top = @as(usize, art.font.rows.get(face)) * tile_px;
         for (&row, 0..) |*box, i| {
-            box.* = .{ .x0 = tile_px, .x1 = 0, .y0 = tile_px, .y1 = 0 };
-            for (0..tile_px) |y| for (0..tile_px) |x| {
-                if (art.pixel(i * tile_px + x, top + y) == 0) continue;
-                box.x0 = @min(box.x0, x);
-                box.x1 = @max(box.x1, x + 1);
-                box.y0 = @min(box.y0, y);
-                box.y1 = @max(box.y1, y + 1);
-            };
+            const t = art.ink.tile(i, art.font.rows.get(face));
+            box.* = .{ .x0 = t.x0, .x1 = t.x1, .y0 = t.y0, .y1 = t.y1 };
         }
         table.set(face, row);
     }
@@ -311,9 +304,7 @@ pub const Atlas = enum { sheet, menu };
 
 fn atlas_pixel(comptime atlas: Atlas, x: usize, y: usize) u8 {
     if (atlas == .sheet) return art.pixel(x, y);
-
-    const word = art.menu.texels[y * art.menu.w + x / 8];
-    return @intCast(word >> @intCast(x % 8 * 4) & 0xf);
+    return art.menu_pixel(x, y);
 }
 
 pub fn runs_around(pixels: anytype, seed_x: usize, seed_y: usize) Rect {

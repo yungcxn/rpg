@@ -27,7 +27,8 @@ pub const roll_speed = 2.5;
 pub const morph_in_ticks = 40;
 pub const morph_out_ticks = 30;
 pub const trail_gap = 3;
-pub const trail_ticks = 16;
+// one tick past the oldest afterimage, which is drawn between it and the tick before
+pub const trail_ticks = 17;
 const roll_frames = art.player.roll.get(.down).frames;
 pub const roll_ticks: u32 = roll_frames * roll_frame_ticks;
 const roll_frame_ticks = 3;
@@ -57,7 +58,7 @@ pub const Input = struct {
     mana: f32 = 0,
     // the right hand's cycle key and what it cycles through (blades and owned scrolls)
     swap: bool = false,
-    arms: combat.Arms = combat.blade_arms,
+    cycle: combat.Cycle = .{},
     morph: bool = false,
     // the form the ring in the active left quickslot allows, none: the morph key only
     // changes back
@@ -172,12 +173,18 @@ fn remember_trail(self: *Player) void {
     self.trail_len = @min(self.trail_len + 1, trail_ticks);
 }
 
-// where the body was one afterimage back, newest first; as many as the form shows and the dash
-// has been running for
-pub fn afterimages(self: *const Player, out: *[trail_ticks / trail_gap][2]f32) [][2]f32 {
+// where the body was one afterimage back, newest first, `alpha` of the way into this tick like
+// the drawn body (smooth at any frame rate); as many as the form shows and the dash has run for
+pub fn afterimages(
+    self: *const Player,
+    out: *[trail_ticks / trail_gap][2]f32,
+    alpha: f32,
+) [][2]f32 {
     var n: usize = 0;
-    while (n < self.shape().trail.images and (n + 1) * trail_gap < self.trail_len) : (n += 1) {
-        out[n] = self.trail[(n + 1) * trail_gap];
+    while (n < self.shape().trail.images and (n + 1) * trail_gap + 1 < self.trail_len) : (n += 1) {
+        const at = self.trail[(n + 1) * trail_gap];
+        const older = self.trail[(n + 1) * trail_gap + 1];
+        out[n] = .{ older[0] + (at[0] - older[0]) * alpha, older[1] + (at[1] - older[1]) * alpha };
     }
     return out[0..n];
 }
@@ -296,7 +303,7 @@ fn free(self: *Player, input: Input, solid: *const Solid) void {
     }
 
     if (input.swap and self.shape().weapon == null and self.shape().armed) {
-        self.weapon = combat.next_in_hand(self.weapon, input.arms);
+        self.weapon = input.cycle.next(self.weapon);
         self.events.swapped = true;
     }
 

@@ -1,4 +1,4 @@
-//! the hud: hearts, gauges, the right hand's sign, the left quickslots, pickup toast, hints
+//! the hud in one row: hearts, gauges, the left and right hand, card minis; toast and hints
 
 const std = @import("std");
 const art = @import("../art.zig");
@@ -21,13 +21,16 @@ const health_rules = @import("../health.zig");
 
 pub const max_hearts = Tree.heart_cap / 2;
 pub const hud_margin = 4;
+// the row sits 2 px over the margin: less empty screen above it (the user 2026-12-06)
+const row_y = hud_margin - 2;
 const heart_w = 11;
 const heart_h = 10;
-const heart_pitch = 14;
-const heart_bar_gap = 5;
+const heart_pitch = 13;
+const heart_bar_gap = 3;
 const bar_pitch = 6;
 const bar_count = 3;
 const bar_stack_h = bar_pitch * bar_count + 1;
+const hand_gap = 4;
 
 fn bars_x_for(hearts: usize) i32 {
     return hud_margin + @as(i32, @intCast(hearts - 1)) * heart_pitch + heart_w + heart_bar_gap;
@@ -37,11 +40,29 @@ pub fn bar_pieces(stamina_max: u16) usize {
     return health_rules.bar_middles(stamina_max) + 2;
 }
 
-const hearts_y = hud_margin + (bar_stack_h - heart_h) / 2;
-const row_gap = 4;
-const row2_y = hud_margin + bar_stack_h + row_gap;
-const item_gap = 6;
-const item_x = hud_margin + tile_px + item_gap;
+fn bars_w_for(stamina_max: u16) u32 {
+    const pieces = bar_pieces(stamina_max);
+    var stamina_w: u32 = 0;
+    for (0..pieces) |i| stamina_w += art.stamina.width[piece_kind(i, pieces)];
+    var gauge_w: u32 = 0;
+    for (0..art.stamina.pieces) |i| gauge_w += art.stamina.width[piece_kind(i, art.stamina.pieces)];
+    return @max(stamina_w, gauge_w);
+}
+
+// the left hand's x after the bars; the right hand's sign beside it, the minis after that
+fn left_x_for(hearts: usize, stamina_max: u16) i32 {
+    return bars_x_for(hearts) + @as(i32, @intCast(bars_w_for(stamina_max))) + hand_gap;
+}
+
+fn sign_x_for(hearts: usize, stamina_max: u16) i32 {
+    return left_x_for(hearts, stamina_max) + tile_px + hand_gap;
+}
+
+fn minis_x_for(hearts: usize, stamina_max: u16) i32 {
+    return sign_x_for(hearts, stamina_max) + tile_px + mini_gap;
+}
+
+const hearts_y = row_y + (bar_stack_h - heart_h) / 2;
 const count_w = 7;
 const digit_dy = tile_px - art.font.cap - 2;
 const shadow_dy = 14;
@@ -52,9 +73,6 @@ const chip_fall = 0.22;
 const mini_gap = 6;
 const mini_pitch = 12;
 const mini_dy = 1;
-const minis_x = item_x + tile_px + count_w + mini_gap;
-
-const weapon_sign_at = [2]f32{ hud_margin, row2_y };
 
 const toast_min_w = 48;
 const toast_pad = 7;
@@ -62,7 +80,7 @@ const toast_icon_gap = 3;
 const toast_icon_dy = 6;
 const toast_text_dy = 10;
 const toast_h = plate.even(toast_text_dy + art.font.cap + art.font.descender + 9);
-const toast_y = row2_y + tile_px + 6;
+const toast_y = row_y + tile_px + 6;
 const pips_dy = tile_px;
 const pip_pitch = 5;
 const pip_dx = 2;
@@ -117,25 +135,27 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool) usize {
     }
 
     const bars_x = bars_x_for(hearts);
-    n += stamina_bar(out[n..], bars_x, hud_margin, game);
+    n += stamina_bar(out[n..], bars_x, row_y, game);
     const mana_share = game.mana / combat.max_mana;
-    const mana_y = hud_margin + bar_pitch;
+    const mana_y = row_y + bar_pitch;
     n += gauge_in(out[n..], bars_x, mana_y, mana_share, art.stamina.box, art.stamina.mana_fill);
     const wolf_share = game.wolf_time / Game.wolf_max;
-    const wolf_y = hud_margin + 2 * bar_pitch;
+    const wolf_y = row_y + 2 * bar_pitch;
     const wolf_box = art.stamina.wolf_box;
     n += gauge_in(out[n..], bars_x, wolf_y, wolf_share, wolf_box, art.stamina.wolf_fill);
 
+    const vessel = game.tree.stamina_max;
+    n += left_hand(out[n..], game, @floatFromInt(left_x_for(hearts, vessel)));
     if (game.player.shape().armed) {
         const sign = h.sign(@backingInt(game.player.weapon));
         const sign_cell = art.weapon_sign[sign.class][@backingInt(sign.pose)];
-        out[n] = art.hud(weapon_sign_at[0], weapon_sign_at[1] + shadow_dy, art.ground_shadow[0]);
-        out[n + 1] = art.hud(weapon_sign_at[0], weapon_sign_at[1], sign_cell);
+        const sign_x: f32 = @floatFromInt(sign_x_for(hearts, vessel));
+        out[n] = art.hud(sign_x, row_y + shadow_dy, art.ground_shadow[0]);
+        out[n + 1] = art.hud(sign_x, row_y, sign_cell);
         n += 2;
     }
 
-    n += left_hand(out[n..], game);
-    n += minis(out[n..], game, minis_x);
+    n += minis(out[n..], game, @floatFromInt(minis_x_for(hearts, vessel)));
     n += toast(out[n..], game);
     n += hint(out[n..], game, glyphs);
     return n;
@@ -143,20 +163,20 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool) usize {
 
 // the active left quickslot's item over three marks (empty, filled, active); it blinks when
 // the morph key found no ring there
-fn left_hand(out: []art.Sprite, game: *const Game) usize {
+fn left_hand(out: []art.Sprite, game: *const Game, x0: f32) usize {
     const inv = &game.inventory;
     var n: usize = 0;
     const refused = game.hint == .no_ring or game.hint == .cold_ring;
     const blink = refused and game.hint_t < blink_ticks and game.hint_t / 4 % 2 == 0;
     if (inv.held()) |held| if (!blink) {
-        out[n] = art.hud(item_x, row2_y + shadow_dy, art.ground_shadow[1]);
+        out[n] = art.hud(x0, row_y + shadow_dy, art.ground_shadow[1]);
         n += 1;
-        n += stack(out[n..], item_x, row2_y, held, inv.count_of(held), 0);
+        n += stack(out[n..], x0, row_y, held, inv.count_of(held), 0);
     };
     for (inv.left, 0..) |slot, k| {
         const mark: usize = if (k == inv.left_at) 2 else @intFromBool(slot != null);
-        const x: f32 = @floatFromInt(item_x + pip_dx + k * pip_pitch);
-        out[n] = art.hud(x, row2_y + pips_dy, art.items.pips[if (blink) 0 else mark]);
+        const x = x0 + @as(f32, @floatFromInt(pip_dx + k * pip_pitch));
+        out[n] = art.hud(x, row_y + pips_dy, art.items.pips[if (blink) 0 else mark]);
         n += 1;
     }
     return n;
@@ -209,7 +229,7 @@ fn minis(out: []art.Sprite, game: *const Game, x0: f32) usize {
     const ctx = game.card_context();
     for (0..Cards.slots) |k| {
         const x = x0 + @as(f32, @floatFromInt(k * mini_pitch));
-        const y: f32 = hud_margin + mini_dy;
+        const y: f32 = row_y + mini_dy;
         const card = game.cards.worn[k] orelse {
             out[k] = art.card_parts.mini_empty(x, y);
             continue;
@@ -312,9 +332,7 @@ pub fn stack(out: []art.Sprite, x: f32, y: f32, it: items.Item, count: u8, lift:
 
 comptime {
     @setEvalBranchQuota(1_000_000);
-    const right = minis_x + Cards.slots * mini_pitch + hud_margin;
     const bottom = hint_y + toast_h + hud_margin;
-    if (right > scene.min_view_w) @compileError("the hud wider than the smallest view");
     if (bottom > @import("engine").Renderer.min_view_h) {
         @compileError("the hud under the smallest view");
     }
@@ -322,16 +340,10 @@ comptime {
     while (hearts_n <= max_hearts) : (hearts_n += 1) {
         var vessel: u16 = Tree.start_stamina;
         while (vessel <= Tree.vessel_cap) : (vessel += Tree.vessel_step) {
-            const pieces = bar_pieces(vessel);
-            var bars_w: u32 = 0;
-            for (0..pieces) |i| bars_w += art.stamina.width[piece_kind(i, pieces)];
-            const edge = bars_x_for(hearts_n) + bars_w + hud_margin;
-            if (edge > scene.min_view_w) @compileError("the bars off the narrowest view");
+            const edge = minis_x_for(hearts_n, vessel) + Cards.slots * mini_pitch + hud_margin;
+            if (edge > scene.min_view_w) @compileError("the hud row off the narrowest view");
             if (Game.bar_fill_total(vessel) > std.math.maxInt(u8)) @compileError("fill over u8");
         }
-    }
-    if (bars_x_for(max_hearts) + 34 + hud_margin > scene.min_view_w) {
-        @compileError("the gauges off the narrowest view");
     }
     const digit_space: fit.Space = .{ .w = count_w, .h = tile_px };
     for ("0123456789") |digit| {
@@ -374,15 +386,14 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
     var g = Game.init(&world_mod.overworld);
     g.step(.empty);
     var buf: [128]art.Sprite = undefined;
+    const at: f32 = @floatFromInt(sign_x_for(g.tree.max_health / 2, g.tree.stamina_max));
     const sign_cell = struct {
-        fn of(list: []const art.Sprite) u32 {
-            for (list) |s| if (s.x == weapon_sign_at[0] and s.y == weapon_sign_at[1]) {
-                return s.cell;
-            };
+        fn of(list: []const art.Sprite, x: f32) u32 {
+            for (list) |s| if (s.x == x and s.y == row_y) return s.cell;
             return art.empty;
         }
     }.of;
-    try t.expectEqual(art.weapon_sign[0][0], sign_cell(buf[0..draw(&buf, &g, false)]));
+    try t.expectEqual(art.weapon_sign[0][0], sign_cell(buf[0..draw(&buf, &g, false)], at));
     var swap: input.Actions = .empty;
     swap.insert(.swap);
     g.step(swap);
@@ -393,7 +404,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
         art.weapon_sign[1][0],
     };
     for (want) |c| {
-        try t.expectEqual(c, sign_cell(buf[0..draw(&buf, &g, false)]));
+        try t.expectEqual(c, sign_cell(buf[0..draw(&buf, &g, false)], at));
         g.step(.empty);
     }
 }

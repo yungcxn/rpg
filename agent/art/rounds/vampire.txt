@@ -1,0 +1,18 @@
+vampire round log (game frames; the look rounds 1-3 and the kits are in kb/morphs.txt and
+taste.txt). Look h with the red collar, the cold materials (vampire_cold_*, the user 2026-12-05
+"from the vampire unlit i like the snow blend really. ship them all now").
+round g1 (2026-12-06, lane vampire-game, page ~/Documents/rpg-review/2026-12-06-vampire-game):
+  the change in and out, body frames facing down, 4 frames at 10 ticks (the 40 tick change of
+  kb/morph-detail.txt), 32x48 cells on grass. Method: KITS_VLOOK=cold blender export of
+  agent/blender/vampire_game.py (kits_vampire.py's rig, vampire.py's idle, walk, flare per
+  facing plus the hunch facing down), px raster cell 32 48 with the face pasted at the face
+  mark (anchor 3 1.4); faces for the page in the job dir: eyes dark (brows, hollows, lips of
+  face_down.txt, the eye px left 3d) before the eyes light, one red px eye after (design.txt:
+  red eyes always; face_down.txt still draws orange). Flash frames: px raster flash.
+  Strips by an awk script in the job dir (agent/crew/vampire-game-1/scratch/strip.awk).
+  in: a rise (hunch, hunch flash, idle flash, idle), b flare (hunch, flare dark, settle red,
+  idle), c flash flare (hunch, hunch flash, flare red, idle); out: a sink (a reversed), b fold
+  (idle, settle, flare dark, hunch). Not on the page: the mist pool (game particles), the
+  heartbeat and cloth sounds (kb/morph-detail.txt), the dusk layer (night only).
+  Weak spots: the flash frames are a white silhouette (the cyborg's way); the flare's coat
+  points sit near the 32 px cell's edge; no judge run (budget).

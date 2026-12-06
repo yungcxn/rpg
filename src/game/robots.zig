@@ -7,9 +7,11 @@ const vec = @import("robots/vec.zig");
 const Herd = @import("robots/Herd.zig");
 const Blasters = @import("robots/Blasters.zig");
 const Tripods = @import("robots/Tripods.zig").Tripods;
+const Reel = @import("robots/Reel.zig");
 pub const Moves = @import("robots/Moves.zig");
 const types = @import("robots/types.zig");
 const cre = @import("robots/creatures.zig");
+const bend = @import("robots/bend.zig");
 
 pub const max = types.max;
 pub const State = types.State;
@@ -25,6 +27,7 @@ pub const Creature = cre.Creature;
 pub const Footing = cre.Footing;
 pub const no_bump = 255;
 pub const Knock = @import("robots/Knock.zig");
+pub const Decoy = @import("robots/Decoy.zig");
 pub const creatures = cre.creatures;
 pub const Band = @import("Band.zig");
 const pick_for = cre.pick_for;
@@ -69,9 +72,11 @@ pub const Robots = struct {
     pick: [max]u8 = @splat(0),
     aim: [max][2]f32 = @splat(.{ 0, 0 }),
     face: [max][2]f32 = @splat(.{ 0, 1 }),
+    bend: [max]f32 = @splat(0),
     herd: Herd = .{},
     blasters: Blasters = .{},
     tripods: Tripods = .{},
+    reels: [max]Reel = @splat(.{}),
     walked: [max]bool = @splat(false),
     bump: [max]u8 = @splat(no_bump),
     quiet: bool = false,
@@ -309,6 +314,7 @@ pub const Robots = struct {
         r.timer[i] -|= 1;
         if (c.footing != null) Moves.tick_legs(r, i);
         if (c.lawn != null) Moves.homecoming(r, i);
+        if (c.winding) _ = r.reels[i].tick();
         if (c.herd == .member) r.herd.tick_call(i);
         if (r.poise_rest[i] > 0) {
             r.poise_rest[i] -= 1;
@@ -335,6 +341,11 @@ pub const Robots = struct {
             .down => return if (b.ring_harm > 0 and before == 1) .ring else null,
             else => {},
         };
+        if (c.decoy) |d| switch (r.state[i]) {
+            .windup => if (Decoy.flying_in(r, i, d)) |_| return Decoy.jam(r, i, d),
+            .file => return Decoy.filing(r, i),
+            else => {},
+        };
         if (c.beam) |b| switch (r.state[i]) {
             .patrol, .alert, .chase, .plant, .count, .burst, .cool, .fold => {
                 return r.stalk(c, b, i, target, tick, solid);
@@ -359,7 +370,9 @@ pub const Robots = struct {
                     r.middle(l)[0] - c.size / 2,
                     r.middle(l)[1] - c.size / 2,
                 } else r.home[i];
-                r.wander(i, center, tick, solid);
+                if (if (r.quiet) r.herd.bed(r, i) else null) |b| {
+                    r.lie(i, b, solid);
+                } else r.wander(i, center, tick, solid);
                 if (herd == null and dist < c.senses.spot) return r.spots(i, target);
             },
             .alert => {
@@ -402,10 +415,12 @@ pub const Robots = struct {
                 if (r.timer[i] == 0) {
                     r.state[i] = .lunge;
                     r.timer[i] = a.active;
+                    if (a.curve > 0) bend.start(r, i, a.curve, a.active);
                     return .lunge;
                 }
             },
             .lunge, .again => {
+                if (a.curve > 0) bend.step(r, i);
                 const v = scale(r.aim[i], a.speed);
                 if (c.lawn) |l| if (Moves.lawn_blocks(r, i, v)) return Moves.brake(r, i, l);
                 r.move(i, v, solid);
@@ -451,7 +466,7 @@ pub const Robots = struct {
                 return .windup;
             },
             .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => {},
-            .fetch => {},
+            .fetch, .file => {},
         }
         return null;
     }
@@ -688,7 +703,11 @@ pub const Robots = struct {
         };
         const venting = c.blast != null and r.state[i] == .vent;
         const cooling = c.beam != null and r.state[i] == .cool;
-        const soft = if (venting) c.blast.?.soft else if (cooling) c.beam.?.soft else 1;
+        const filing = c.decoy != null and r.state[i] == .file;
+        const soft = if (venting) c.blast.?.soft else if (cooling) c.beam.?.soft else if (filing)
+            c.decoy.?.weak
+        else
+            1;
         const taken = (if (behind) poise *| c.back else poise) *| soft;
         const chipped = r.poise[i] < c.poise;
         r.poise[i] -|= taken;
@@ -712,6 +731,7 @@ pub const Robots = struct {
             };
             if (c.turnabout) |t| if (Moves.turnabout(r, i, t, c.blast.?, away)) return .turned;
             if (c.footing) |f| if (Moves.footing(r, i, f, c, away)) |h| return h;
+            if (c.winding) if (Reel.wind(r, i, behind)) |h| return h;
             if (r.state[i] == .patrol or r.state[i] == .fold) r.state[i] = .chase;
             return .chip;
         }
@@ -746,6 +766,11 @@ pub const Robots = struct {
         const out = (circle_px - d) / circle_px * circle_steer;
         const v = unit(.{ -u[1] * turn + u[0] * out, u[0] * turn + u[1] * out });
         r.move(i, scale(v, @min(speed, left)), solid);
+    }
+
+    fn lie(r: *Robots, i: usize, bed: [2]f32, solid: *const grid.Solid) void {
+        r.step_toward(i, bed, patrol_speed, solid);
+        if (!r.walked[i] and r.row(i).herd == .leader) r.face[i] = Herd.watch;
     }
 
     fn step_toward(
@@ -842,4 +867,6 @@ fn tile_at(p: [2]f32) [2]i32 {
 test {
     _ = @import("robots/tests.zig");
     _ = @import("robots/special_tests.zig");
+    _ = @import("robots/Reel.zig");
+    _ = @import("robots/collie_tests.zig");
 }

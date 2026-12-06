@@ -1,6 +1,7 @@
 //! lifting, throwing and dropping: the carried object, shots in flight and drops
 
 const items = @import("../items.zig");
+const Decoy = @import("../robots.zig").Decoy;
 const sfx = @import("../sfx.zig");
 const Game = @import("../Game.zig");
 const Reach = @import("Reach.zig");
@@ -26,6 +27,23 @@ pub const throw_lift = 0.7;
 pub const carry_height = 18.0;
 pub const throw_gravity = 0.12;
 pub const drop_reach = 10;
+pub const lift_ticks = 16;
+pub const throw_ticks = 12;
+
+pub const Hold = struct { lift: u8 = 0, throw: u8 = 0 };
+
+pub fn lift(self: *Game, i: usize) void {
+    remove_object(self, i);
+    self.carry = i;
+    self.hold = .{ .lift = lift_ticks };
+    self.sounds.insert(.lift);
+}
+
+pub fn step(self: *Game) void {
+    self.hold.lift -|= 1;
+    self.hold.throw -|= 1;
+    step_shot(self);
+}
 
 pub fn object_in_reach(self: *const Game) ?usize {
     const ahead = Reach.feet_and_reach(self)[1];
@@ -45,6 +63,7 @@ pub fn remove_object(self: *Game, i: usize) void {
 pub fn throw(self: *Game) void {
     const i = self.carry.?;
     self.carry = null;
+    self.hold = .{ .throw = throw_ticks };
     const at = Reach.feet_and_reach(self);
     const dir = [2]f32{
         (at[1][0] - at[0][0]) / talk_reach_px,
@@ -72,11 +91,17 @@ pub fn collect_drops(self: *Game) void {
     };
 }
 
-pub fn step_shot(self: *Game) void {
+fn step_shot(self: *Game) void {
     var s = &(self.shot orelse return);
     s.pos = .{ s.pos[0] + s.vel[0], s.pos[1] + s.vel[1] };
     s.z += s.vz;
     s.vz -= throw_gravity;
+    const from = self.player.feet_middle();
+    for (0..self.robots.n) |r| if (Decoy.catches(&self.robots, r, s.pos, from) != null) {
+        self.play_at(.pigeon_catch, s.pos[0]);
+        self.shot = null;
+        return;
+    };
     if (s.z > 0 and !self.solid[tile_index(s.pos)]) return;
     const kind = self.world.obj_kind[s.obj];
     self.parts.burst(.shard, s.pos, 1, 6, 1, 1.2);

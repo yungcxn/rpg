@@ -381,12 +381,14 @@ def mass(name, sx, sy, R, depth, mat, seed, lobe=None, flat=0.55, held=True, sta
         turn = hash1(seed, 5) * 6.28
         for k in range(clumps):
             a = turn + 2 * math.pi * (k + 0.3 * (hash1(k, seed + 6) - 0.5)) / clumps
-            reach = R * (0.36 + 0.14 * hash1(k, seed + 7))
-            cr = R * (0.5 + 0.14 * hash1(k, seed + 8))
+            reach = R * (0.5 + 0.14 * hash1(k, seed + 7))
+            cr = R * (0.44 + 0.12 * hash1(k, seed + 8))
             cc = add(c, (math.cos(a) * reach, R * 0.1, math.sin(a) * reach * 0.8))
-            tube(f"{name}_sprig{k}", [hub, add(lerp(hub, cc, 0.5), (0, R * 0.1, 0)), cc], 1.9, 1.2,
+            mid = add(lerp(hub, cc, 0.5), (0, -R * 0.1, 0))
+            tube(f"{name}_sprig{k}", [hub, mid, cc], 2.6, 1.1,
                  wood, seed=seed + k, gnarl=0.2)
             lobes(f"{name}_{k}", cc, cr, mat, seed + 11 * k, min(9.0, max(5.0, cr * 0.36)), flat)
+        lobes(f"{name}_hub", hub, R * 0.32, mat, seed + 99, min(7.0, max(4.0, R * 0.12)), flat)
         return
     lobes(name, c, R, mat, seed, lobe or min(15.0, max(9.0, R * 0.24)), flat)
 
@@ -664,7 +666,7 @@ def trunk_and_roots():
     pts = tube("trunk", [M(486, 744), M(474, 650), M(462, 560), M(470, 470), M(486, 380),
                          M(494, 300)], 84, 26, "bark", seed=2, flare=0.45,
                power=0.9, step=2.0, bumps=((120, 14, 22), (250, 9, 16), (330, 8, 12)),
-               taper=(24, 16))
+               taper=(60, 16))
     face = surface_depth(WOOD[0], M(504, 520))
     blob("hollow_rim", M(504, 520, face + 4), 15, "bark", squash=(0.8, 0.5, 1.1))
     blob("hollow", M(505, 521, face - 5.5), 10, "vampire_ink", squash=(0.62, 0.3, 0.95))
@@ -791,8 +793,14 @@ def blade():
             box(f"{name}_bail", add(bc, (0, -1, 7.5)), (6.0, 0.6, 0.6), "brass")
         node(f"{cls}_rule", "blade", main, Lm * 0.47, prev="blade_root")
         tipx, tipy = bx + dx * (L + 8), by + dy * (L + 8)
-        mass(f"{name}_leaves", tipx, tipy, 18, -10, "leaf" if up > 0 else "leaf_deep", 700 + i,
-             start=main[-1], clumps=3)
+        mat = "leaf" if up > 0 else "leaf_deep"
+        mass(f"{name}_leaves", tipx, tipy, 18, -10, mat, 700 + i, start=main[-1], clumps=3)
+        sprays = () if cls == "shears" else ((0.64, up), (0.84, -up))
+        for k, (f, side) in enumerate(sprays):
+            p, tt = at_s(main, Lm * f)
+            n = norm(cross(tt, (0, 1, 0)))
+            cc = add(p, add(mul(n, side * 6), (0, -2, 0)))
+            lobes(f"{name}_spray{k}_leaf", cc, 8.5, mat, 770 + 7 * i + k, 5.0, 0.55)
         node(f"{cls}_art", "blade", main, Lm - 3, prev=f"{cls}_rule")
     mass("blade_end", 136, 328, 34, -14, "leaf", 600, start=pts[-1], clumps=3)
     low = (fork_end[0] + GROUND[0] - 6, GROUND[1] - fork_end[2] + 16)
@@ -822,9 +830,9 @@ def start_from(name, end, t, r, grow_t=None):
     return (name, sx, sy, end[1], norm((toward[0], -toward[2])), r, sub(end, mul(t, 6)))
 
 
-def loop(branch, base_ctrl, root, tip, width, seed=0, r_bough=22, lead=False):
+def loop(branch, base_ctrl, root, tip, width, seed=0, r_bough=22, lead=False, power=0.75):
     pts = tube(f"bough_{branch}", base_ctrl + [M(*root, -20)], r_bough, 9, "bark", seed=seed,
-               flare=0.0 if lead else 0.3, power=0.75, gnarl=0.08, collar=0.0 if lead else 0.18,
+               flare=0.0 if lead else 0.3, power=power, gnarl=0.08, collar=0.0 if lead else 0.18,
                sink=None if lead else 4)
     node(f"{branch}_root", branch, pts, length(pts) - 3)
     dx, dy = tip[0] - root[0], tip[1] - root[1]
@@ -857,8 +865,9 @@ def loop(branch, base_ctrl, root, tip, width, seed=0, r_bough=22, lead=False):
 
 
 def body_signal_hands():
-    signal = loop("signal", [M(494, 316, -8), M(500, 270, -14), M(504, 232, -16)], (506, 214),
-                  (488, 84), 30, seed=80, r_bough=26, lead=True)
+    signal = loop("signal", [M(476, 440, 10), M(486, 380, 2), M(494, 316, -8), M(500, 270, -14),
+                             M(504, 232, -16)], (506, 214), (488, 84), 30, seed=80, r_bough=40,
+                  lead=True, power=1.6)
     scar = [M(498 + 3 * math.sin(k * 1.3), 300 - k * 14, -14) for k in range(7)]
     tube("signal_scar", scar, 15, 8, "scar", bark=0, segs=10, cap=False,
          front_only=(-0.32, 0.28))
@@ -986,20 +995,20 @@ def werewolf():
     }
     for name, ctrl in tips.items():
         p = tube(f"wolf_{name}", [M(x, y, -22) for x, y in ctrl], 8.5, 3, "bark_fur",
-                 seed=140 + len(name))
+                 seed=140 + len(name), taper=(10, 1.0))
         L = length(p)
         first, second = ((f"{name}_2", f"{name}_3") if name != "claws" else ("claws_1", "claws_2"))
         node(first, "werewolf", p, 32)
         node(second, "werewolf", p, L - 3, prev=first)
-        for k in range(int(L / 8)):
-            sk = 6 + k * 8
+        for k in range(int(L / 13)):
+            sk = 8 + k * 13
             q, t = at_s(p, sk)
             r = 8.5 - 5.5 * sk / L
-            for j in range(2):
-                base = add(q, (0, -r * (0.3 + 0.4 * j), r * (0.9 - 0.5 * j)))
-                ln = 8 + 4 * hash1(k * 2 + j, len(name))
-                tip = add(base, add(mul(t, -ln), (0, -2, 3 - 2 * j)))
-                cone(f"wolf_{name}_tuft{k}_{j}", base, tip, 2.8 - 0.5 * j, "tuft")
+            j = k % 2
+            base = add(q, (0, -r * (0.3 + 0.4 * j), r * (0.7 - 0.5 * j)))
+            ln = 5 + 2 * hash1(k, len(name))
+            tip = add(base, add(mul(t, -ln), (0, -1, 2 - 2 * j)))
+            cone(f"wolf_{name}_tuft{k}", base, tip, 1.9, "tuft")
         q, t = at_s(p, L * 0.5)
         for k in range(3):
             a = add(q, (-4 + k * 3.5, -9, 5))
@@ -1024,7 +1033,7 @@ def vampire():
         bow = 4 if ox < -4 else -3
         sp = tube(f"vamp_{nid}", [q, add(q, (ox * 0.3 + bow, -3, -oy * 0.4)),
                                   add(q, (ox * 0.7 + bow * 0.6, -5, -oy * 0.75)), end], 8.5, 2.6,
-                  "bark_dark", seed=160 + s, flare=0.9, power=0.5, taper=(10, 0.8))
+                  "bark", seed=160 + s, flare=0.9, power=0.5, taper=(10, 0.8))
         Ls = length(sp)
         for k, (f, side) in enumerate(((0.28, -1), (0.48, 1), (0.68, -1))):
             c, tt = at_s(sp, Ls * f)

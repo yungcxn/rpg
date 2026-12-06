@@ -56,7 +56,7 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
             if (timer > 0) tick / flicker_ticks % 2 else banger_art.death.frames - 1,
         },
         .gap, .again, .guard, .plant, .count, .burst, .cool, .fold => unreachable,
-        .blind, .roll, .fetch => unreachable,
+        .blind, .roll, .fetch, .file => unreachable,
     };
 
     const pos = robots.pos[i];

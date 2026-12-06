@@ -27,6 +27,10 @@ pub const on_feet = common.feet_cells(&.{}, &.{
     art.collie.whistle,
 });
 
+pub fn lamp_open(robots: *const robots_mod.Robots, i: usize) bool {
+    return robots.kind[i] == .collie and robots.quiet and robots.state[i] == .patrol;
+}
+
 pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const collie_art = art.collie;
     const robots = &game.robots;
@@ -36,7 +40,10 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const blink = (robots_mod.call_ticks -| robots.timer[i]) / common.call_blink_ticks % 2;
     const gallop = tick / gallop_ticks % 2;
     const anim: art.Strip, const frame: u32 = switch (robots.state[i]) {
-        .patrol => .{ collie_art.trot.get(dir), tick / common.walk_ticks },
+        .patrol => if (lamp_open(robots, i) and !robots.walked[i])
+            .{ collie_art.crouch.get(dir), 0 }
+        else
+            .{ collie_art.trot.get(dir), tick / common.walk_ticks },
         .chase => .{ collie_art.trot.get(dir), tick / run_ticks },
         .alert => .{ collie_art.whistle.get(dir), @backingInt(collie_art.Whistle.lit) + blink },
         .windup => switch (move) {
@@ -56,7 +63,7 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
             common.death_frame(robots.row(i).death, robots.timer[i], collie_art.death.frames),
         },
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
-        .plant, .count, .burst, .cool, .fold, .blind, .roll => unreachable,
+        .plant, .count, .burst, .cool, .fold, .blind, .roll, .file => unreachable,
     };
 
     const x = robots.pos[i][0] + robots.row(i).size / 2 - collie_art.w * tile_px / 2;

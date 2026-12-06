@@ -29,6 +29,7 @@ pub const Cards = @import("cards.zig");
 
 const Game = @This();
 pub const Reach = @import("Game/Reach.zig");
+pub const Bag = @import("Bag.zig");
 const Steps = @import("Game/Steps.zig");
 const DashFx = @import("Game/DashFx.zig");
 const Hits = @import("Game/Hits.zig");
@@ -100,6 +101,7 @@ solid: world_mod.Solid,
 gone: std.StaticBitSet(world_mod.max_objects) = .empty,
 carry: ?usize = null,
 shot: ?Carry.Shot = null,
+hold: Carry.Hold = .{},
 drops: [Carry.max_drops]Carry.Drop = @splat(.{}),
 parts: particles.Pool = .{},
 blade_was_out: bool = false,
@@ -135,6 +137,7 @@ taken: std.StaticBitSet(world_mod.max_pickups) = .empty,
 pieces_taken: std.StaticBitSet(world_mod.max_heart_pieces) = .empty,
 used: std.StaticBitSet(world_mod.max_things) = .empty,
 bag_open: bool = false,
+bag: Bag = .{},
 ui: ui_mod.State = .{},
 menu_open: bool = false,
 tree_open: bool = false,
@@ -201,6 +204,44 @@ fn with_arrows(self: *const Game, raw: input.Actions) input.Actions {
     if (raw.contains(.browse_up)) out.insert(.up);
     if (raw.contains(.browse_down)) out.insert(.down);
     return out;
+}
+
+// the bag key opens it; in it the bag key and Esc go back (a carried thing first), the
+// arrows move the cursor, E lifts and drops or eats food
+fn step_bag(self: *Game, key: bool, esc: bool, nav: [2]i8, use: bool) void {
+    if (!self.bag_open) {
+        self.bag_open = true;
+        self.bag = .opened(&self.inventory);
+        self.ui.cursor = .{};
+        self.sounds.insert(.bag_open);
+        return;
+    }
+    const was = Bag.px_of(self.bag.at);
+    const ev: Bag.Event = if (key or esc)
+        self.bag.back()
+    else if (nav[0] != 0 or nav[1] != 0)
+        self.bag.nav(nav, &self.inventory)
+    else if (use)
+        self.bag.press(&self.inventory)
+    else
+        .none;
+    switch (ev) {
+        .none => {},
+        .moved => {
+            const now = Bag.px_of(self.bag.at);
+            self.ui.cursor.glide(.{ now[0] - was[0], now[1] - was[1] });
+        },
+        .lifted, .dropped, .put_back => {
+            self.sounds.insert(.switch_item);
+            self.ui.cursor.used = 0;
+        },
+        .refused => self.sounds.insert(.clunk),
+        .use => Reach.eat(self, Bag.index_in_row(self.bag.at)),
+        .close => {
+            self.bag_open = false;
+            self.sounds.insert(.bag_close);
+        },
+    }
 }
 
 pub fn init_plain(world: *const world_mod.World) Game {
@@ -290,6 +331,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     const interact = actions.contains(.interact) and !self.prev.contains(.interact);
     const cycle = actions.contains(.left_hand) and !self.prev.contains(.left_hand);
     const bag = actions.contains(.bag) and !self.prev.contains(.bag);
+    const esc = actions.contains(.menu) and !self.prev.contains(.menu);
     const nav = [2]i8{
         axis(actions, self.prev, .left, .right),
         axis(actions, self.prev, .up, .down),
@@ -301,7 +343,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         .press = self.pressed(actions),
         .attack_held = actions.contains(.attack),
         .swap = actions.contains(.swap) and !self.prev.contains(.swap),
-        .arms = self.inventory.arms(),
+        .cycle = self.inventory.right,
         .morph = actions.contains(.morph) and !self.prev.contains(.morph),
         .ring = if (self.inventory.ring()) |r| r.form else null,
     };
@@ -327,28 +369,13 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         }
     } else if (bag or self.bag_open) {
         in = .{};
-        if (bag) {
-            self.bag_open = !self.bag_open;
-            self.sounds.insert(if (self.bag_open) .bag_open else .bag_close);
-            if (self.bag_open) {
-                const first = for (0..ui_mod.bag_slots) |slot| {
-                    if (Reach.bag_item(self, @intCast(slot)) != null) break slot;
-                } else 0;
-                self.ui.cursor = .{ .slot = @intCast(first) };
-            }
-        } else if (nav[0] != 0 or nav[1] != 0) {
-            self.ui.cursor.move(nav, ui_mod.bag_pitch);
-        } else if (interact) {
-            Reach.use_slot(self);
-        }
+        self.step_bag(bag, esc, nav, interact);
     } else if (interact and self.carry != null) {
         Carry.throw(self);
         in = .{};
     } else if (interact) {
         if (Carry.object_in_reach(self)) |i| {
-            Carry.remove_object(self, i);
-            self.carry = i;
-            self.sounds.insert(.lift);
+            Carry.lift(self, i);
             in = .{};
         } else if (Reach.pickup_in_reach(self)) |i| {
             const it = self.world.pickup_item[i];
@@ -370,6 +397,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         }
     }
     if (self.carry != null) in.press = .none;
+    if (self.hold.lift > 0) in = .{ .x = 0, .y = 0, .wade = in.wade };
     in.tired = self.stamina <= 0;
     in.mana = self.mana;
     in.riposte_ok = Hits.riposte_target(self) != null;
@@ -396,7 +424,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     if (self.player.mode == .roll) Carry.cut_bush_ahead(self);
     Carry.collect_drops(self);
     HeartPieces.touch(self);
-    Carry.step_shot(self);
+    Carry.step(self);
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.hop == null;
     if (k.lands and (dash_over or hop_over)) Steps.step_sound(self, 1, sfx.full);
@@ -541,6 +569,8 @@ fn regen_stamina(self: *Game) void {
 fn menu(self: *Game, actions: input.Actions) bool {
     const toggle = actions.contains(.menu) and !self.prev.contains(.menu);
     const quit = actions.contains(.quit) and !self.prev.contains(.quit);
+    // in the bag Esc / options is its back key
+    if (self.bag_open and !self.menu_open) return false;
     const tree = actions.contains(.tree) and !self.prev.contains(.tree);
     const binder = actions.contains(.cards) and !self.prev.contains(.cards);
     if (!toggle and !self.menu_open) return false;
@@ -761,11 +791,13 @@ pub fn teleport(self: *Game, tx: i32, ty: i32) void {
 }
 
 test {
+    _ = Bag;
     _ = @import("Game/test_util.zig");
     _ = @import("Game/test_world.zig");
     _ = @import("Game/HeartPieces.zig");
     _ = @import("Game/test_fight.zig");
     _ = @import("Game/test_robots.zig");
+    _ = @import("Game/test_pigeonhole.zig");
     _ = @import("Game/test_specials.zig");
     _ = @import("Game/test_wolf.zig");
     _ = @import("Game/test_cyborg.zig");
