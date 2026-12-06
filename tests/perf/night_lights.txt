@@ -1,0 +1,10 @@
+# perf scene: night, lantern, embers and the lights of the place around (40 30)
+pause
+fx impact off
+weather clear
+clock 23
+give lantern
+tp 40 30
+step 30
+perf 300
+quit

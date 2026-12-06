@@ -28,6 +28,11 @@ pub const default_dir = "/tmp";
 pub const dir_env = "RPG_HEAVY_DIR";
 pub const held_env = "RPG_HEAVY_HELD";
 const gpu_name = "rpg-gpu.lock";
+/// where window_running looks (tests point it elsewhere: the user may be playing)
+pub var proc_dir: []const u8 = "/proc";
+const window_exe = "rpg";
+const offscreen_env_line = "RPG_OFFSCREEN=";
+const headless_arg = "--headless";
 const poll_ms = 100;
 const lock_ex_nb: i32 = 2 | 4;
 const forwarded = [_]linux.SIG{ .TERM, .INT, .HUP };
@@ -123,6 +128,10 @@ pub fn acquire(io: Io, dir: []const u8, need: Need) !Slots {
     var slots: Slots = .{};
     errdefer slots.release(io);
     while (need.cpu and slots.cpu == null) {
+        if (window_running(io, proc_dir)) {
+            try nap(io);
+            continue;
+        }
         if (free_kib(io) < min_free_kib) {
             try nap(io);
             continue;
@@ -136,6 +145,39 @@ pub fn acquire(io: Io, dir: []const u8, need: Need) !Slots {
         if (try try_gpu(io, dir)) |file| slots.gpu = file else try nap(io);
     }
     return slots;
+}
+
+/// A game window runs: a process whose argv0 is rpg, with no --headless argument and no
+/// RPG_OFFSCREEN in its environment (a window of a test or the user's play: the user's play is
+/// not started through heavy, so no slot shows it). Unreadable /proc entries (other users,
+/// processes gone) count as no window.
+pub fn window_running(io: Io, root: []const u8) bool {
+    var dir = Io.Dir.cwd().openDir(io, root, .{ .iterate = true }) catch return false;
+    defer dir.close(io);
+    var it = dir.iterate();
+    while (it.next(io) catch return false) |entry| {
+        if (entry.kind != .directory) continue;
+        if (!std.ascii.isDigit(entry.name[0])) continue;
+        if (is_window(io, dir, entry.name)) return true;
+    }
+    return false;
+}
+
+fn is_window(io: Io, proc: Io.Dir, pid: []const u8) bool {
+    var path_buf: [64]u8 = undefined;
+    var text: [4096]u8 = undefined;
+    const cmd_path = std.fmt.bufPrint(&path_buf, "{s}/cmdline", .{pid}) catch return false;
+    const cmdline = proc.readFile(io, cmd_path, &text) catch return false;
+    var args = std.mem.splitScalar(u8, cmdline, 0);
+    const exe = args.next() orelse return false;
+    if (!std.mem.eql(u8, std.fs.path.basename(exe), window_exe)) return false;
+    while (args.next()) |arg| if (std.mem.eql(u8, arg, headless_arg)) return false;
+    const env_path = std.fmt.bufPrint(&path_buf, "{s}/environ", .{pid}) catch return false;
+    var env_text: [65536]u8 = undefined;
+    const env = proc.readFile(io, env_path, &env_text) catch return true;
+    var vars = std.mem.splitScalar(u8, env, 0);
+    while (vars.next()) |v| if (std.mem.startsWith(u8, v, offscreen_env_line)) return false;
+    return true;
 }
 
 /// MemAvailable from /proc/meminfo in KiB; unreadable counts as plenty (never blocks forever).
@@ -283,6 +325,8 @@ test "a waiter in acquire takes the slot the moment it frees" {
     var buf: [std.fs.max_path_bytes]u8 = undefined;
     const dir = try tmp_dir_path(&tmp, &buf);
 
+    proc_dir = "/nonexistent";
+    defer proc_dir = "/proc";
     var holders: [cpu_slots]Slots = undefined;
     for (&holders) |*h| h.* = (try try_cpu(io, dir)).?;
     const Waiter = struct {
@@ -338,6 +382,8 @@ test "a window holds cpu slot one too: an old plain flock caller and a window ex
     try std.testing.expect(try try_files(io, dir, lock_names[0..1]) == null);
     other.release(io);
 
+    proc_dir = "/nonexistent";
+    defer proc_dir = "/proc";
     var window = try acquire(io, dir, .{ .cpu = false, .gpu = true, .first = true });
     try std.testing.expect(window.holds_first());
     try std.testing.expect(try try_files(io, dir, lock_names[0..1]) == null);
@@ -348,4 +394,33 @@ test "a window holds cpu slot one too: an old plain flock caller and a window ex
     var plain = (try try_files(io, dir, lock_names[0..1])).?[0];
     try std.testing.expect(try try_files(io, dir, lock_names[0..1]) == null);
     plain.close(io);
+}
+
+test "a window is an rpg process without --headless and without RPG_OFFSCREEN" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    const proc = try tmp_dir_path(&tmp, &buf);
+
+    try std.testing.expect(!window_running(io, proc));
+    const fakes = [_]struct { pid: []const u8, cmd: []const u8, env: []const u8, window: bool }{
+        .{ .pid = "11", .cmd = "./rpg\x00--headless\x00", .env = "A=1\x00", .window = false },
+        .{ .pid = "12", .cmd = "./rpg\x00", .env = "RPG_OFFSCREEN=1\x00", .window = false },
+        .{ .pid = "13", .cmd = "zig\x00build\x00run\x00", .env = "", .window = false },
+        .{ .pid = "14", .cmd = "/x/rpg-lanes/rpgx\x00", .env = "", .window = false },
+        .{ .pid = "15", .cmd = "/h/rpg/./rpg\x00--ctl\x00", .env = "A=1\x00", .window = true },
+    };
+    for (fakes) |f| {
+        try tmp.dir.createDirPath(io, f.pid);
+        var sub = try tmp.dir.openDir(io, f.pid, .{});
+        defer sub.close(io);
+        try sub.writeFile(io, .{ .sub_path = "cmdline", .data = f.cmd });
+        try sub.writeFile(io, .{ .sub_path = "environ", .data = f.env });
+        try std.testing.expectEqual(f.window, window_running(io, proc));
+        if (f.window) {
+            try sub.writeFile(io, .{ .sub_path = "cmdline", .data = "sleep\x001\x00" });
+            try std.testing.expect(!window_running(io, proc));
+        }
+    }
 }

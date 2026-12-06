@@ -1,0 +1,13 @@
+# perf scene: the skill tree menu open and settled
+pause
+fx impact off
+weather clear
+clock 11
+tp 40 30
+step 2
+tap menu
+step 12
+tap tree
+step 60
+perf 300
+quit

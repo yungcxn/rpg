@@ -7,7 +7,9 @@
 // worktree (a lane) the quick set runs: each step only when its inputs changed, no golden
 // (--full runs all). All green: the tree's fingerprint goes to stamp_path, the Stop hook
 // (hook.zig) compares against it.
-// usage: zig run agent/tools/gate.zig -- [--gpu] [--full]
+// --perf adds the perf check (tools/perf.zig: both builds, the tests/perf scenes, against
+// tests/perf/baseline.txt) after the golden run, alone (takes minutes, so never by default).
+// usage: zig run agent/tools/gate.zig -- [--gpu] [--full] [--perf]
 const std = @import("std");
 const Io = std.Io;
 const debt = @import("debt.zig");
@@ -28,6 +30,7 @@ const structure = [_][]const u8{
 };
 const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/golden.txt";
 const replay = "zig run agent/tools/ctl.zig -- --launch --headless replay";
+const perf_check = "zig run agent/tools/perf.zig -- check";
 const lake = "~/.elan/bin/lake -d proofs build";
 const vectors = "proofs/.lake/build/bin/vectors check tests/vectors";
 const gpu_live = [_][]const u8{
@@ -56,6 +59,9 @@ pub fn main(init: std.process.Init) !void {
     const full = for (args[1..]) |a| {
         if (std.mem.eql(u8, a, "--full")) break true;
     } else false;
+    const with_perf = for (args[1..]) |a| {
+        if (std.mem.eql(u8, a, "--perf")) break true;
+    } else false;
     const changed = try changed_paths(io, arena);
     var tool_tests: std.ArrayList([]const u8) = .empty;
     for (changed) |p| if (std.mem.startsWith(u8, p, "agent/tools/") and
@@ -68,6 +74,7 @@ pub fn main(init: std.process.Init) !void {
         .quick = quick,
         .gpu = gpu,
         .proofs = proofs,
+        .perf = with_perf,
     });
     const cmds = p.cmds;
     const parallel = p.parallel;
@@ -117,7 +124,7 @@ pub fn main(init: std.process.Init) !void {
 }
 
 const Plan = struct { cmds: std.ArrayList([]const u8), parallel: usize, second: usize };
-const Options = struct { quick: bool, gpu: bool, proofs: bool };
+const Options = struct { quick: bool, gpu: bool, proofs: bool, perf: bool = false };
 
 fn plan(
     arena: std.mem.Allocator,
@@ -152,6 +159,7 @@ fn plan(
     const parallel = cmds.items.len;
     if (with_lean) try cmds.append(arena, vectors);
     if (app and !o.quick) try cmds.appendSlice(arena, &.{ golden, replay });
+    if (o.perf) try cmds.append(arena, perf_check);
     const second = cmds.items.len;
     if (o.gpu) for (gpu_live) |name| try cmds.append(arena, try std.fmt.allocPrint(
         arena,
@@ -317,6 +325,19 @@ test "the main checkout runs every step, a lane only what its changes reach" {
     try std.testing.expectEqual(docs.len + 1, lane_tool.cmds.items.len);
     const lane_px = try plan(arena, &.{"agent/tools/px.zig"}, &.{}, lane);
     try std.testing.expectEqual(1 + docs.len + structure.len, lane_px.cmds.items.len);
+}
+
+test "--perf adds the perf check to the lone steps, before the gpu tests" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const o: Options = .{ .quick = true, .gpu = true, .proofs = false, .perf = true };
+    const p = try plan(arena, &.{"agent/kb/perf.txt"}, &.{}, o);
+    try std.testing.expectEqualStrings(perf_check, p.cmds.items[p.second - 1]);
+    try std.testing.expect(p.second < p.cmds.items.len);
+    const quiet: Options = .{ .quick = true, .gpu = false, .proofs = false };
+    const plain = try plan(arena, &.{"agent/kb/perf.txt"}, &.{}, quiet);
+    for (plain.cmds.items) |c| try std.testing.expect(!std.mem.eql(u8, c, perf_check));
 }
 
 test "tail keeps the last lines" {

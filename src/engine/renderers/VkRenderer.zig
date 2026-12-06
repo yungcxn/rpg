@@ -16,6 +16,7 @@ const layout = @import("vk/spirv/layout.zig");
 const Probe = @import("vk/Probe.zig");
 const frame_stats = @import("../frame_stats.zig");
 const io = @import("../util/io.zig");
+const perf = @import("../perf.zig");
 const require_success = vk_util.require_success;
 
 pub const Error = vk_util.ZVkError;
@@ -311,10 +312,13 @@ fn draw_frame(
     readback: ?c.VkBuffer,
 ) Error!bool {
     const frame_idx = self.frame_counter;
+    const fence_from = perf.now();
     try self.sync.draw_fence_wait(frame_idx);
+    perf.waited_since(fence_from);
 
     const offscreen = self.base.mode == .offscreen;
     var img_idx: u32 = 0;
+    const acquire_from = perf.now();
     if (offscreen) {
         img_idx = frame_idx;
     } else if (vk_util.check(c.vkAcquireNextImageKHR(
@@ -336,6 +340,7 @@ fn draw_frame(
         else => return err,
     }
 
+    perf.waited_since(acquire_from);
     try self.sync.draw_fence_reset(frame_idx);
 
     const resources = &self.resources;
@@ -401,7 +406,10 @@ fn draw_frame(
     };
 
     var resize = self.resized;
-    if (vk_util.check(c.vkQueuePresentKHR(self.queue.present, &present_info))) |ok| switch (ok) {
+    const present_from = perf.now();
+    const presented = vk_util.check(c.vkQueuePresentKHR(self.queue.present, &present_info));
+    perf.waited_since(present_from);
+    if (presented) |ok| switch (ok) {
         .SuboptimalKHR => {
             std.log.debug("Swap chain suboptimal - recreating", .{});
             resize = true;
@@ -435,7 +443,9 @@ fn pace_offscreen(self: *@This()) void {
     const now = self.seconds();
     if (now < self.next_frame_s) {
         const wait_ns: u64 = @intFromFloat((self.next_frame_s - now) * std.time.ns_per_s);
+        const from = perf.now();
         io.get().sleep(.fromNanoseconds(wait_ns), .awake) catch {};
+        perf.waited_since(from);
     }
     self.next_frame_s = @max(self.next_frame_s + offscreen_frame_s, now);
 }

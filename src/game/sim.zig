@@ -24,6 +24,7 @@ pub const sight = @import("sight.zig");
 pub const particles = @import("particles.zig");
 pub const Recorder = @import("Recorder.zig");
 pub const debug = @import("debug.zig");
+pub const perf = @import("perf.zig");
 pub const flora = @import("flora.zig");
 pub const kit = @import("kit.zig");
 pub const tree = @import("tree.zig");
@@ -55,6 +56,7 @@ test {
     _ = particles;
     _ = Recorder;
     _ = debug;
+    _ = perf;
     _ = flora;
     _ = kit;
 }

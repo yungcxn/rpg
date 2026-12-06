@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const Mixer = @import("Mixer.zig");
+const perf = @import("../perf.zig");
 const synth = @import("synth");
 const bed = @import("bed.zig");
 
@@ -166,7 +167,9 @@ fn run(self: *Audio) void {
             };
         }
         self.mixer.room = unpack_room(self.room.load(.monotonic));
+        const started = perf.now();
         self.mixer.mix(&buf);
+        perf.add_mix(perf.now() - started);
         const pcm = self.pcm.?;
         const wrote = self.api.writei(pcm, &buf, Mixer.block_frames);
         if (wrote < 0 and self.api.recover(pcm, @intCast(wrote), 1) < 0) {

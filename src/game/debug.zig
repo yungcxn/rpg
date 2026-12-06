@@ -12,6 +12,7 @@ const particles = @import("particles.zig");
 const scene = @import("scene.zig");
 const text = @import("text.zig");
 const sight = @import("sight.zig");
+const perf = @import("perf.zig");
 
 const C = palette.Color;
 const Box = [4]f32;
@@ -232,7 +233,11 @@ fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
         game.parts.n,
         gust,
     }) catch "";
-    for ([_][]const u8{ first, second }, 0..) |row, k| {
+    var c: [80]u8 = undefined;
+    var d: [80]u8 = undefined;
+    var e: [80]u8 = undefined;
+    const costs = perf.rows(&c, &d, &e);
+    for ([_][]const u8{ first, second, costs[0], costs[1], costs[2] }, 0..) |row, k| {
         const w: f32 = @floatFromInt(text.line_px(row));
         const y: f32 = @floatFromInt(margin + k * art.font.line);
         cv.write(row, cv.view[0] - margin - w, y);
@@ -518,4 +523,19 @@ test "the corner lines fit the narrowest view at their longest" {
         "bots 8 of 8, parts 160, wind -2.00",
     };
     for (longest) |s| try std.testing.expect(text.line_px(s) + 2 * margin <= scene.min_view_w);
+}
+
+test "the cost rows fit the narrowest view and use only glyphs the font has" {
+    perf.laps.avg = @splat(99.9);
+    perf.laps.peak = @splat(99.9);
+    perf.gpu_ms = 99.9;
+    defer perf.laps.reset();
+    var a: [80]u8 = undefined;
+    var b: [80]u8 = undefined;
+    var c: [80]u8 = undefined;
+    for (perf.rows(&a, &b, &c)) |s| {
+        try std.testing.expect(text.line_px(s) + 2 * margin <= scene.min_view_w);
+        for (s) |ch| try std.testing.expect(ch == ' ' or
+            std.mem.indexOfScalar(u8, art.font.chars, ch) != null);
+    }
 }

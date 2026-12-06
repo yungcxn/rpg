@@ -25,6 +25,8 @@
 //   robot <i> <state> <ticks> [attack]  put robot i into a state for that many ticks, in
 //                         its attack k (robots.Creature.attack), down: no hp left; it goes
 //                         on by its own rules (review pages, frame tests)
+//   perf [frames|off]  cost per system: frames runs that many unpaced frames (a tick, scene and
+//                      render each) then replies one line avg/max ms per part; none: the line now
 //   stress <sprites> <lights>  extra render load spread over the view (perf tests)
 //   fx <shadows|normals|sun|clouds|wind|impact> <on|off>  switch an effect, for comparing
 //                         frames
@@ -51,6 +53,7 @@ const items = @import("items.zig");
 const weather = @import("weather.zig");
 const R = @import("engine").Renderer;
 const debug = @import("debug.zig");
+const perf = @import("perf.zig");
 const Player = @import("Player.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
@@ -100,6 +103,9 @@ pub const Control = struct {
     pad: ?R.Pad = null,
     quit: bool = false,
     probe_pending: bool = false,
+    // `perf <frames>`: frames left to run unpaced with scene and render, one tick each
+    perf_left: u32 = 0,
+    perf_on: bool = false,
     // `shot`: write the probed frame here once it arrives
     shot_path: [256]u8 = undefined,
     shot_len: usize = 0,
@@ -110,6 +116,7 @@ pub const Control = struct {
     fx: Fx = .{},
     debug: debug.Toggle = .{},
     probe_buf: [max_state]u8 = undefined,
+    perf_buf: [perf.max_line]u8 = undefined,
     probe_len: usize = 0,
     last_center: ?f32 = null,
 
@@ -132,7 +139,7 @@ pub const Control = struct {
 
     // a step or probe command is running, its reply is pending
     pub fn busy(self: *const Control) bool {
-        return self.steps_left > 0 or self.probe_pending;
+        return self.steps_left > 0 or self.probe_pending or self.perf_left > 0;
     }
 
     // keeps the probe result for `expect` and returns it as the reply
@@ -332,6 +339,18 @@ pub const Control = struct {
             self.debug = .{ .on = true, .layer = layer };
             return "ok";
         }
+        if (eql(cmd, "perf")) {
+            const word = it.next() orelse return perf.line(&self.perf_buf);
+            if (eql(word, "off")) {
+                self.perf_on = false;
+                return "ok";
+            }
+            self.perf_left = std.fmt.parseInt(u32, word, 10) catch return "err perf frames|off";
+            if (self.perf_left == 0) return "err perf frames|off";
+            self.perf_on = true;
+            perf.laps.reset();
+            return null;
+        }
         if (eql(cmd, "probe")) {
             self.probe_pending = true;
             return null;
@@ -480,6 +499,14 @@ test "commands drive the sim" {
     const miss = c.command("expect dir=left x<0", &g, v, &buf).?;
     try t.expectEqualStrings("fail dir=left got dir=right", miss);
     try t.expect(std.mem.startsWith(u8, c.command("expect magic=3", &g, v, &buf).?, "err"));
+    try t.expect(std.mem.startsWith(u8, c.command("perf", &g, v, &buf).?, "perf player="));
+    try t.expect(std.mem.startsWith(u8, c.command("perf lots", &g, v, &buf).?, "err"));
+    try t.expect(std.mem.startsWith(u8, c.command("perf 0", &g, v, &buf).?, "err"));
+    try t.expect(c.command("perf 3", &g, v, &buf) == null);
+    try t.expect(c.busy() and c.perf_left == 3 and c.perf_on);
+    c.perf_left = 0;
+    try t.expectEqualStrings("ok", c.command("perf off", &g, v, &buf).?);
+    try t.expect(!c.perf_on);
     try t.expect(c.command("probe", &g, v, &buf) == null);
     try t.expect(c.busy());
     const stats = .{

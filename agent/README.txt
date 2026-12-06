@@ -57,6 +57,9 @@ is verified per playbooks/verify.txt before it counts as done: lean wherever zig
 not hold (unbounded input), the explorer or comptime only for finite logic walked whole;
 the main session checks each sub session's verify before the merge.
 
+play: zig build run is a debug build (vulkan validation layers on, safety checks); play with
+zig build run -Doptimize=ReleaseFast (kb/perf.txt).
+
 gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/tools/gate.zig
 - runs in parallel: zig build install test (no check: install does the same analysis),
   zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
@@ -98,7 +101,11 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   firefox) in one of 8 cpu slots (flocks /tmp/rpg-heavy.lock, -2 to -8; a new one waits
   while under 8 GB are free), --gpu also in the
   gpu slot /tmp/rpg-gpu.lock (one game window at a time); waits polling, passes the exit
-  code; ctl and judge take slots themselves and see what heavy holds (RPG_HEAVY_HELD).
+  code; a new slot also waits while a game window runs (an rpg process with no --headless
+  and no RPG_OFFSCREEN in its environment, read from /proc: the user's play counts, though
+  it holds no slot); ctl and judge take slots themselves and see what heavy holds (RPG_HEAVY_HELD).
+- perf: check|bless|show [--mode fast|debug] [--runs N]: builds both modes, runs the
+  tests/perf scenes (ctl perf), compares to tests/perf/baseline.txt; gate --perf runs it.
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
 - review: <dir> [port]: serves a dir on 127.0.0.1 (a path ending in / lists its subdirs);
   the hook runs it for ../rpg-review on 47319 (every review page) and agent/ on 47320

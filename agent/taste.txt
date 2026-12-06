@@ -413,3 +413,6 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-06 leopard round 13 (page leopard-13): "i meant green iris sorry. either green or 2c
   eyes. and you did not sadly do the distribution right. it looks bad. what about the shoulders
   and dots around the edges? why do i need to tell you such?!"
+2026-12-06 leopard round 14 (page leopard-14): "leo c is nice, walk is r14 and idle aswell. then
+  green is nice but pls the green between the eyes should go away. no extra review needed just
+  paint the center to pixels yellow. done FINALLY!"
