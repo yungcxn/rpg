@@ -1,3 +1,5 @@
+//! px shot commands: shot strips, rasterized frames and normals under drawn pixels
+
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");

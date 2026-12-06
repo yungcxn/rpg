@@ -1,3 +1,5 @@
+//! px view: a scaled or repeated preview of a grid
+
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");

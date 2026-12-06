@@ -1,10 +1,5 @@
-// short lived bits of the world: dust, grains, grass blades, droplets, sparks, embers, motes,
-// leaves and the chips things shed. a fixed pool (no allocation), stepped once a tick, drawn
-// as 1-4 px shapes from sheet rows 6..9 (a shape per half row of 16 cells, a column per
-// palette color, the shape's origin pixel at `origin` of its cell) or as small sheet cells;
-// each particle sorts with the sprites by its ground y and flies `z` px above it. light ones
-// ride the wind the grass sways in (`wind_at`). deterministic: the game seeds the pool with
-// its tick, every random pick hashes on from there.
+//! short lived bits of the world in a fixed pool: dust, droplets, sparks, leaves, chips
+
 const std = @import("std");
 const wind = @import("engine").wind;
 const art = @import("art.zig");

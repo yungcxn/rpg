@@ -1,3 +1,5 @@
+//! what is heard this tick: sounds with gain, pan and pitch from their distance
+
 const std = @import("std");
 const call = @import("engine").call;
 const sfx = @import("../sfx.zig");

@@ -1,3 +1,5 @@
+//! crew judge: the art judge over cases from a template
+
 // crew judge: the art judge (playbooks/art.txt) over cases, from a template. A case is two
 // sides as the user sees them on a review page (agent/crew/calibrate/cases.txt has the format);
 // every case is judged twice, as written (ab) and with left and right swapped (ba), its

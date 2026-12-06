@@ -1,3 +1,5 @@
+//! one body pose per combat motion: strips, frames and the blade's arc
+
 const std = @import("std");
 const art = @import("../art.zig");
 const combat = @import("../combat.zig");

@@ -1,3 +1,5 @@
+//! px synth: fills the grid's question marks in the style of the source tiles
+
 const std = @import("std");
 const cli = @import("../cli.zig");
 const Grid = @import("../Grid.zig");

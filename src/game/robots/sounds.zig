@@ -1,4 +1,5 @@
-// what the machines sound like: one sound per event, by kind and move.
+//! what the machines sound like: one sound per event, by kind and move
+
 const std = @import("std");
 const robots_mod = @import("../robots.zig");
 const sfx = @import("../sfx.zig");

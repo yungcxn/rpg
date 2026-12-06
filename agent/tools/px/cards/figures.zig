@@ -1,3 +1,5 @@
+//! small posed figures for the card art
+
 const std = @import("std");
 const Canvas = @import("Canvas.zig");
 

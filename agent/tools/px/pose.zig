@@ -1,3 +1,5 @@
+//! px pose: mocap pose guides from a bvh file
+
 const std = @import("std");
 const draw = @import("../draw.zig");
 const bvh = @import("../bvh.zig");

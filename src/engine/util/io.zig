@@ -1,4 +1,5 @@
-// io.zig
+//! the std io instance made global
+
 const std = @import("std");
 
 // "bad" wrapper to get io globally.

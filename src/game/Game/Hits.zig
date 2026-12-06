@@ -1,4 +1,5 @@
-// what the player's blows, bolts and spells hit: the dummy, machines, objects, with the juice.
+//! what the player's blows, bolts and spells hit: dummy, machines and objects
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");

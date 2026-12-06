@@ -1,4 +1,5 @@
-// the overworld under construction: a stamp board of tiles, props and placed things at comptime.
+//! the overworld under construction: a stamp board of tiles, props and things at comptime
+
 const std = @import("std");
 const art = @import("../art.zig");
 const items = @import("../items.zig");

@@ -1,3 +1,5 @@
+//! one player form (human or wolf): weapon, look and speeds
+
 const std = @import("std");
 const art = @import("../art.zig");
 const combat = @import("../combat.zig");

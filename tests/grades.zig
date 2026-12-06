@@ -1,3 +1,5 @@
+//! pixel grade per sheet strip, never under the floor in golden/grades.txt
+
 const std = @import("std");
 const sim = @import("sim");
 const grade = @import("grade");

@@ -1,7 +1,5 @@
-// tall plants you walk through (wheat, reeds, foxgloves; kb/design.txt m6 world decisions):
-// the plant each tile shows, and around the player wading in them the stalks part (the one
-// they stand in bends apart behind them, its row neighbors bend away) while a low band of
-// stalks hides their legs, stepping with the walk (alttp's tall grass).
+//! tall plants you walk through: the plant of each tile and the stalks parting around the player
+
 const std = @import("std");
 const art = @import("art.zig");
 

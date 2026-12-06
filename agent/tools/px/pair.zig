@@ -1,3 +1,5 @@
+//! px pair and diff: judge pictures and changed px against a base
+
 const std = @import("std");
 const pair_lib = @import("../pair.zig");
 const Ctx = @import("Ctx.zig");

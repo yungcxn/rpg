@@ -1,6 +1,5 @@
-// where the skill tree menu's pieces sit in the menu atlas under the tree (tiles of 16 px):
-// per branch a row of node slots, then rings, hold arcs, small cells and the two boards. built
-// with the atlas by the scratch converter, checked against the image by the test below
+//! where the skill tree menu's pieces sit in the menu atlas under the tree
+
 const std = @import("std");
 const engine = @import("engine");
 const sheet = @import("sheet.zig");
@@ -90,16 +89,7 @@ pub fn tag_piece(x: f32, y: f32, tile: u8, tiles: u8) Sprite {
 }
 
 fn tile_empty(tx: usize, ty: usize) bool {
-    const img = @import("sheet.zig").menu;
-    const words = tile_words(img);
-    for (0..16) |row| for (0..2) |k| {
-        if (img.texels[(ty * 16 + row) * words + tx * 2 + k] != 0) return false;
-    };
-    return true;
-}
-
-fn tile_words(img: Renderer.Image) usize {
-    return img.w;
+    return sheet.tile_empty(sheet.menu, tx, ty);
 }
 
 test "the atlas holds every piece where the layout says" {

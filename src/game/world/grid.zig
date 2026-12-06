@@ -1,4 +1,5 @@
-// the tile grid of the world: its size, the collision grid and the box tests over it.
+//! the tile grid of the world: its size, the collision grid and the box tests over it
+
 const art = @import("../art.zig");
 
 pub const w = 96;

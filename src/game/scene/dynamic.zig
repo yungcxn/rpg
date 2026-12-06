@@ -1,4 +1,5 @@
-// moving and changing sprites with the y they sort by (their feet, unless said otherwise)
+//! moving and changing sprites with the y they sort by
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");

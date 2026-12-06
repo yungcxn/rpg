@@ -1,3 +1,5 @@
+//! crew: a headless claude for one job in a dir, capped in turns and money
+
 // crew: a headless claude for one job, capped in turns and money, when a subagent's context
 // share or a tool-started job (critic, research, proof loop) pays. The job is a dir:
 // task.txt in (the whole brief: the crew member knows nothing else), result.txt and meta.txt

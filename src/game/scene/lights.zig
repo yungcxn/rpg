@@ -1,4 +1,5 @@
-// the lights of the frame: lantern, lamps, windows, saber, bolts, cable, robot eyes, glows
+//! the lights of the frame: lantern, lamps, windows, saber, bolts, cable, robot eyes, glows
+
 const std = @import("std");
 const art = @import("../art.zig");
 const scene = @import("../scene.zig");

@@ -1,4 +1,5 @@
-// the particles the world and the player throw up.
+//! tests: the particles the world and the player throw up
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");

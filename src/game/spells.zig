@@ -1,5 +1,5 @@
-// spell bolts in flight, struct of arrays: they fly straight at `speed` until they hit
-// something (the game decides what, `kill`) or run out of `life` ticks. deterministic.
+//! spell bolts in flight, struct of arrays, deterministic
+
 const std = @import("std");
 
 pub const max = 8;

@@ -1,3 +1,5 @@
+//! px page: builds the review strips of the forms kits
+
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
 const Env = @import("page/Env.zig");

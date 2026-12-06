@@ -1,6 +1,5 @@
-// shadow pass: the sprite pixel thrown onto this ground texel as a key (height above its
-// feet, its sprite's feet row; `sun.key`) and how near it is (`sun.near`); clear pixels give
-// 0, the max blend keeps the highest key and the nearest point.
+//! shadow pass fragment shader: writes the key and nearness of a thrown sprite pixel
+
 const std = @import("std");
 const L = @import("layout.zig");
 const sprite = @import("sprite.zig");

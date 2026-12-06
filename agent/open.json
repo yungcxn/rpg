@@ -1,17 +1,18 @@
 {
   "entries": [
     {
-      "id": "leopard-7",
-      "title": "leopard round 7: the four kept takes, shorter and calmer",
+      "id": "leopard-8",
+      "title": "leopard round 8: swagger and boxer with the showman head",
       "state": "review",
-      "at": "2026-12-05 23:38",
+      "at": "2026-12-06 03:00",
       "after": [],
       "notes": [
-        "33 px, walk 4 frames, idle 2, head torso and tail pixel still",
-        "q: keep a 1 px shoulder roll in the walk? (rec yes)",
-        "no vampire pane (its frames are lost), no sealed critic run"
+        "critic picks 4 then 3; 1 and 2 keep round 7 eyes (as asked)",
+        "still weak: take 4 walk right a bit hunched, take 2 neck a black wedge",
+        "churn all pass (132 to 167 against 280)"
       ],
-      "page": "2026-12-05-leopard-7"
+      "page": "2026-12-06-leopard-8",
+      "lane": "leopard4"
     },
     {
       "id": "play-pad",
@@ -38,52 +39,6 @@
       ]
     },
     {
-      "id": "q-gold-swap",
-      "title": "a gold card on a free slot while another gold is worn",
-      "state": "waits",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "refuse with a note, or open the slot pick to swap in place (rec swap)"
-      ]
-    },
-    {
-      "id": "q-ref-sources",
-      "title": "a second reference source for tilesets, maps and menus?",
-      "state": "waits",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "sprite sheets lack tiles, terrain, trees, ui, top down ruins, a vampire",
-        "rec yes: a short list of sheets for you to fetch by hand",
-        "by hand too: mother 1 and 2, mega man zero, seiken 3, minish cap, la dx"
-      ]
-    },
-    {
-      "id": "q-specialties",
-      "title": "specialties: four design questions",
-      "state": "waits",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "lawn shove into a neighbour's lawn? (rec no); crab roll 4 or 8 ways? (rec 4)",
-        "a rolling crab clinks? (rec yes); Footing two hits in 90 ticks? (rec yes)",
-        "grazer and crab play at any distance: one fall for every kind?"
-      ]
-    },
-    {
-      "id": "q-agent-lean",
-      "title": "agent/ cut: three questions before the cut",
-      "state": "waits",
-      "at": "2026-12-05 23:20",
-      "after": [],
-      "notes": [
-        "research from memory sections: one why line each? (rec yes)",
-        "one //! header line per src file despite no comments? (rec yes)",
-        "unpicked ideas to playbooks/ideas.txt, decided plans stay in kb? (rec yes)"
-      ]
-    },
-    {
       "id": "q-freesound-token",
       "title": "your freesound api token in ~/.config/rpg/freesound.token",
       "state": "waits",
@@ -94,13 +49,14 @@
       ]
     },
     {
-      "id": "q-tree-twigs",
-      "title": "tree: blade node twigs as clumps along the twig?",
+      "id": "ref-redo",
+      "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
-      "at": "2026-12-06 00:30",
+      "at": "2026-12-06 01:55",
       "after": [],
       "notes": [
-        "they read as lollipops now; rec yes"
+        "say \"art reference folder done\" when finished",
+        "keep kitframes/ (rendered frames), README.txt, fetch.py; leopard-8, churn-2 read it now"
       ]
     },
     {
@@ -303,6 +259,18 @@
       ]
     },
     {
+      "id": "vampire-game",
+      "title": "the vampire form in the game",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "two sprites a frame: cold noble, dusk over it by dusk_keep(by_night)",
+        "eyes and glow as 2d overlays; mist, drain, shield, bats (kb/design.txt)",
+        "morph in and out on a page first; its tree branch levels wired"
+      ]
+    },
+    {
       "id": "verify-catchup",
       "title": "verify catch up: a gate line for logic with no verify",
       "state": "ready",
@@ -337,14 +305,27 @@
       ]
     },
     {
-      "id": "comptime-small",
-      "title": "comptime small wins: one tile_empty, a sheet size assert",
+      "id": "agent-lean-cut",
+      "title": "agent/ cut against the code: 117k to 63k words",
       "state": "ready",
-      "at": "2026-12-05 23:00",
+      "at": "2026-12-05 23:20",
       "after": [],
       "notes": [
-        "three tile_empty copies (art/sheet, card_parts, tree_parts) into one",
-        "the sheet size test as a comptime assert; a glyph table only if measured"
+        "audit: agent/crew/agent-lean-1/result.txt; 11 files still unread",
+        "code fixes: raster.zig named consts, px help, a sheet map test",
+        "unpicked ideas to a decided against kb (the user 2026-12-06)"
+      ]
+    },
+    {
+      "id": "comments-pass",
+      "title": "src comment pass: ~1177 comment lines in 139 files",
+      "state": "ready",
+      "at": "2026-12-05 23:20",
+      "after": [],
+      "notes": [
+        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
+        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
+        "why lines allowed (the user 2026-12-06)"
       ]
     },
     {
@@ -360,26 +341,34 @@
       ]
     },
     {
-      "id": "vampire-frames",
-      "title": "re-render the vampire's picked look frames",
+      "id": "gold-swap",
+      "title": "a gold card on a free slot opens the slot pick to swap",
       "state": "ready",
-      "at": "2026-12-05 23:40",
+      "at": "2026-12-06 01:10",
       "after": [],
       "notes": [
-        "r_vampire_cold_idle and _mist (px page vampire_night.zig) are on no disk",
-        "render from kits_vampire.py; the werewolf's r_ kit frames are missing too",
-        "keep them in a durable ignored dir; px page must name a missing file"
+        "the user 2026-12-06; kb/design.txt"
       ]
     },
     {
-      "id": "churn-check",
-      "title": "px churn: changed px per frame step against references",
+      "id": "mob-padding",
+      "title": "actors load only in the view plus a fixed padding",
       "state": "ready",
-      "at": "2026-12-05 23:45",
+      "at": "2026-12-06 01:10",
       "after": [],
       "notes": [
-        "art.txt motion rule; leopard-7 measured by hand (refs median 274 px)",
-        "measure the game's werewolf and player too"
+        "the user 2026-12-06: one padding for every kind; outside nothing simulated",
+        "find what the sim does now; verify per playbooks/verify.txt"
+      ]
+    },
+    {
+      "id": "specialties-rules",
+      "title": "specialties as answered: lawn edge, crab 4 ways, clink, Footing",
+      "state": "ready",
+      "at": "2026-12-06 01:10",
+      "after": [],
+      "notes": [
+        "check the code against kb/design.txt 2026-12-06; build what differs"
       ]
     },
     {
@@ -463,6 +452,17 @@
       ]
     },
     {
+      "id": "dusk-mist-seam",
+      "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
+      "state": "idea",
+      "at": "2026-12-06 00:30",
+      "after": [],
+      "notes": [
+        "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
+        "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
+      ]
+    },
+    {
       "id": "binder-code",
       "title": "the card binder in code",
       "state": "ready",
@@ -489,6 +489,19 @@
       ]
     },
     {
+      "id": "leopard-game",
+      "title": "the leopard form in the game",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "leopard-8"
+      ],
+      "notes": [
+        "roll and strike chain, night look, sound, wiring",
+        "morph in and out on a page first; its tree branch levels wired"
+      ]
+    },
+    {
       "id": "ref-sounds",
       "title": "reference sounds: the first freesound search",
       "state": "ready",
@@ -507,8 +520,7 @@
       "state": "ready",
       "at": "2026-12-05 00:00",
       "after": [
-        "vampire-frames",
-        "leopard-7"
+        "leopard-8"
       ],
       "notes": [
         "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
@@ -522,27 +534,12 @@
       "state": "ready",
       "at": "2026-12-05 00:00",
       "after": [
-        "tree-bake-tool",
-        "q-tree-twigs"
+        "tree-bake-tool"
       ],
       "notes": [
         "lower right clumps lack wood; trunk top notch x 460-525 y 295-320",
         "twigs dark wedges, vampire spurs low contrast",
-        "one combined reshoot, a sealed critic at the end"
-      ]
-    },
-    {
-      "id": "vampire-game",
-      "title": "the vampire form in the game",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "vampire-frames"
-      ],
-      "notes": [
-        "two sprites a frame: cold noble, dusk over it by dusk_keep(by_night)",
-        "eyes and glow as 2d overlays; mist, drain, shield, bats (kb/design.txt)",
-        "morph in and out on a page first; its tree branch levels wired"
+        "twigs as clumps along the twig (the user 2026-12-06); one reshoot"
       ]
     },
     {
@@ -560,41 +557,29 @@
       ]
     },
     {
-      "id": "agent-lean-cut",
-      "title": "agent/ cut against the code: 117k to 63k words",
+      "id": "agent-transfer",
+      "title": "move the code-dev method and memory rules into agent/",
       "state": "ready",
-      "at": "2026-12-05 23:20",
+      "at": "2026-12-05 23:25",
       "after": [
-        "q-agent-lean"
+        "agent-lean-cut"
       ],
       "notes": [
-        "audit: agent/crew/agent-lean-1/result.txt; 11 files still unread",
-        "code fixes: raster.zig named consts, px help, a sheet map test",
-        "docs saying 15 colors to 16; file:line refs to function names"
+        "the skill becomes a pointer to agent/README.txt (the user)",
+        "memory rules: no stress tests, no gods, palette, review links, crew"
       ]
     },
     {
-      "id": "comments-pass",
-      "title": "src comment pass: ~1177 comment lines in 139 files",
+      "id": "ref-rescan",
+      "title": "rescan agent/reference into a workable reference",
       "state": "ready",
-      "at": "2026-12-05 23:20",
+      "at": "2026-12-06 01:55",
       "after": [
-        "q-agent-lean"
+        "ref-redo"
       ],
       "notes": [
-        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5"
-      ]
-    },
-    {
-      "id": "leopard-face",
-      "title": "leopard face page: 3d face | drawn stamp",
-      "state": "ready",
-      "at": "2026-12-05 23:38",
-      "after": [
-        "leopard-7"
-      ],
-      "notes": [
-        "the user: show both"
+        "index per asset kind (tiles, maps, ui, characters, beasts), crops, picks",
+        "kb/references.txt and churn refs updated; ask the user which refs per visual job"
       ]
     },
     {
@@ -631,32 +616,6 @@
       ],
       "notes": [
         "only if 11 s a map edit still hurts"
-      ]
-    },
-    {
-      "id": "leopard-game",
-      "title": "the leopard form in the game",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "leopard-face"
-      ],
-      "notes": [
-        "roll and strike chain, night look, sound, wiring",
-        "morph in and out on a page first; its tree branch levels wired"
-      ]
-    },
-    {
-      "id": "agent-transfer",
-      "title": "move the code-dev method and memory rules into agent/",
-      "state": "ready",
-      "at": "2026-12-05 23:25",
-      "after": [
-        "agent-lean-cut"
-      ],
-      "notes": [
-        "the skill becomes a pointer to agent/README.txt (the user)",
-        "memory rules: no stress tests, no gods, palette, review links, crew"
       ]
     },
     {

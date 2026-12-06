@@ -1,3 +1,5 @@
+//! build helper: compiles the shader files to spirv, each importable as <name>_shader
+
 const std = @import("std");
 
 // shaders in src/engine/renderers/vk/spirv/, each becomes the import "<name>_shader"

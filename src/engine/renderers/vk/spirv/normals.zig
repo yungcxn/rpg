@@ -1,7 +1,5 @@
-// the normal palette: every art pixel's normal is one of 17 directions, like colors come from
-// the 16 color palette. 0 is flat (facing the viewer), 1..8 tilt gently, 9..16 steeply,
-// toward right, down-right, down, down-left, left, up-left, up, up-right (y points down).
-// shared by the sheet build tool (quantizing) and the light shader (decoding).
+//! the 17 normal directions of the art pixels, shared by the sheet bake and the light shader
+
 const std = @import("std");
 
 pub const count = 17;

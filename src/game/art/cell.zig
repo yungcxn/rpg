@@ -1,3 +1,5 @@
+//! cell and animation packing helpers for sheet tiles
+
 const std = @import("std");
 const engine = @import("engine");
 const Renderer = engine.Renderer;

@@ -1,3 +1,5 @@
+//! the menu spots of the nodes, read at comptime from menu_spots.txt
+
 const std = @import("std");
 const nodes = @import("nodes.zig");
 

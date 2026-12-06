@@ -1,4 +1,5 @@
-// lifting, throwing and dropping: the carried object, the shot in flight and the drops.
+//! lifting, throwing and dropping: the carried object, shots in flight and drops
+
 const items = @import("../items.zig");
 const sfx = @import("../sfx.zig");
 const Game = @import("../Game.zig");

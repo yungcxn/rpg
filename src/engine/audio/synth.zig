@@ -1,8 +1,5 @@
-// chip sound synthesis, pure (the build renders the game's sounds once, tools/sfx.zig): a
-// sound is a run of segments, each one voice (pulse, triangle or noise) sliding from one
-// pitch and volume to another, with optional vibrato, duty sweep, a detuned second voice
-// and a soft low pass. 16 bit samples (the user found 8 bit flat), smooth envelopes with a
-// short attack against clicks.
+//! chip sound synthesis: a sound is a run of pitch sliding segments, pure
+
 const std = @import("std");
 
 // the snes rate (22050 before 2026-11-30)

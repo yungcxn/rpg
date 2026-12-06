@@ -1,4 +1,5 @@
-// the herd table: the grazers that follow a leading robot, a slot each, in robot order.
+//! the herd table: the grazers that follow a leading robot, a slot each, in robot order
+
 const std = @import("std");
 const types = @import("types.zig");
 const vec = @import("vec.zig");

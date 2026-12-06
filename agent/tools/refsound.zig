@@ -1,3 +1,5 @@
+//! refsound: real recordings to study beside the synth sounds
+
 // refsound: real recordings to study beside the synth sounds (never shipped), by the
 // freesound api with the user's token (~/.config/rpg/freesound.token, never printed).
 //   search <words...>: cc0 sounds for the words (id, seconds, author, name)

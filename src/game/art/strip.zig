@@ -1,3 +1,5 @@
+//! a strip of animation frames on the sheet, per facing
+
 const std = @import("std");
 const engine = @import("engine");
 

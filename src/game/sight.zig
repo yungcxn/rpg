@@ -1,9 +1,8 @@
-// line of sight over the tile grid and a bounded search for a tile to see from (the survey
-// tripod's lock; the lamp heron and the burning glass score tiles the same way). a ray walks
-// the tiles it touches (amanatides and woo, in integers): points in half px are odd, so no
-// point lies on a tile border and the walk is exact and symmetric; a ray through a tile
-// corner is blocked by either side tile, no sight slips between two diagonal trunks. pure,
-// no allocation
+//! line of sight over the tile grid and a bounded search for a tile to see from
+
+// a ray walks the tiles it touches in integers (amanatides and woo): points in half px are odd,
+// so none lies on a tile border and the walk is exact and symmetric; a ray through a tile
+// corner is blocked by either side tile, no sight slips between two diagonal trunks; pure
 const std = @import("std");
 const world = @import("world.zig");
 

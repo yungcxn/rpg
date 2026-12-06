@@ -1,3 +1,5 @@
+//! chip recipes of the cicadas
+
 const recipe = @import("recipe.zig");
 
 const pieces_in = recipe.pieces_in;

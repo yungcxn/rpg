@@ -1,4 +1,5 @@
-// words in the one font: markup picks a style (*bold*, _cursive_), the pen places glyphs.
+//! words in the one font: markup picks a style, the pen places glyphs
+
 // the pen and the row breaks over its widths are proven in proofs/Proofs/Wrap.lean
 // (tests/vectors.zig ties the model to this code).
 const std = @import("std");

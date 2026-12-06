@@ -1,3 +1,5 @@
+//! renders posed triangles to px frames with the material ramps
+
 const std = @import("std");
 const materials_lib = @import("materials.zig");
 const shot_lib = @import("shot.zig");

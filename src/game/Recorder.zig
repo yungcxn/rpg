@@ -1,7 +1,5 @@
-// a live session written as a scenario file (`rpg --record <path>`), replayed headless by
-// tests/runner.zig: the held actions as `release` / `hold` lines between `step` counts,
-// the commands that change the sim as they came, and an `expect` on where it ended. the
-// game starts fresh at tick 0, so the same lines give the same run
+//! writes a live session as a scenario file that tests/runner.zig replays headless
+
 const std = @import("std");
 const input = @import("input.zig");
 const Game = @import("Game.zig");

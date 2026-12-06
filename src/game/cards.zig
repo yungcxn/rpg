@@ -1,6 +1,5 @@
-// the card binder's rules: the cards owned, the 3 worn slots, which triggers lie face down, and
-// what is live. one gold card worn at a time, swaps only where the player may (the well, rest
-// points). perk effects come later
+//! the card binder's rules: cards owned, worn slots, face down triggers, what is live
+
 const std = @import("std");
 const info_file = @import("cards/info.zig");
 const menu_file = @import("cards/menu.zig");

@@ -1,4 +1,5 @@
-// invariants that must hold after every simulation tick, shared by all headless runs
+//! invariants that must hold after every simulation tick, shared by all headless runs
+
 const std = @import("std");
 const sim = @import("sim");
 const engine = @import("engine");

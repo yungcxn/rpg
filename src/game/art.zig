@@ -1,3 +1,5 @@
+//! the sheet's cells as the game names them: sprites, sizes and lights over the renderer
+
 const std = @import("std");
 const engine = @import("engine");
 const Renderer = engine.Renderer;
@@ -32,8 +34,11 @@ pub const elevation = sheet_file.elevation;
 pub const ramps = sheet_file.ramps;
 pub const warm = sheet_file.warm;
 pub const glow_mask = sheet_file.glow_mask;
-pub const tile_empty = sheet_file.tile_empty;
 pub const pixel = sheet_file.pixel;
+
+pub fn tile_empty(tx: usize, ty: usize) bool {
+    return sheet_file.tile_empty(sheet, tx, ty);
+}
 
 pub const cell = cell_file.cell;
 pub const empty = cell_file.empty;
@@ -123,9 +128,8 @@ pub fn debug_line(c: palette.Color, down: bool) u32 {
 test "sheet header and emptiness" {
     try std.testing.expectEqual(@as(u32, 208), sheet.w);
     try std.testing.expectEqual(@as(u32, 1968), sheet.h);
-    try std.testing.expectEqual(@as(usize, 208 * 1968), sheet.texels.len);
     try std.testing.expectEqual(@as(u32, 1664 / 2), material.w);
-    try std.testing.expectEqual(@as(usize, 832 * 1968), material.texels.len);
+    try std.testing.expectEqual(sheet.h, material.h);
     comptime {
         std.debug.assert(!tile_empty(1, 0));
         std.debug.assert(tile_empty(14, 1));

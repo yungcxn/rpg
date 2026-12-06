@@ -1,3 +1,5 @@
+//! chip recipes of the banger: hiss, bang and their parts
+
 const std = @import("std");
 const recipe = @import("recipe.zig");
 

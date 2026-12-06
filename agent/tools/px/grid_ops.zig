@@ -1,3 +1,5 @@
+//! px turn, rot and outline: grid turns, rotsprite and outline commands
+
 const std = @import("std");
 const cli = @import("../cli.zig");
 const draw = @import("../draw.zig");

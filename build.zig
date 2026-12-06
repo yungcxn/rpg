@@ -1,3 +1,5 @@
+//! the build: engine, sim and game modules, shaders, baked assets, tests and tool steps
+
 const std = @import("std");
 
 const build_spirv = @import("tools/build_spirv.zig");

@@ -1,4 +1,5 @@
-// glyph sprites of text: markup, the proven word wrap, typing, static, glint and wave
+//! glyph sprites of text: markup, word wrap, typing, static, glint and wave
+
 const std = @import("std");
 const art = @import("../art.zig");
 const dialogue = @import("../dialogue.zig");

@@ -1,3 +1,5 @@
+//! the game palette as rgba and back to indices
+
 const std = @import("std");
 const palette = @import("palette");
 

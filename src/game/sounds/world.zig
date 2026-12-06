@@ -1,3 +1,5 @@
+//! chip recipes of the world and interface: pickup, page, bag, hurt, eat, splash
+
 const recipe = @import("recipe.zig");
 
 const a6 = recipe.a6;

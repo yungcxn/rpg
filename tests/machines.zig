@@ -1,10 +1,5 @@
-// the machines' moves as clips for zig build listen (tests/listen.zig): a lone machine (crab,
-// collie, banger) at the first robot home against a player standing still (never hurt: the
-// robots alone, no game), each move twice: <kind>_<move>_today.wav with the stand ins it had
-// (the robots' shared beep, whine and lunge, the dish's hiss, thunder, the nova, the rock's
-// clink, the scrap) and <kind>_<move>_new.wav with its own (Game.machine_sound and the hit's
-// picks), the open field's echo, no ambience under it, every sound at full gain. a line each
-// in lufs.txt (the clip's lufs, peak, clicks).
+//! the machines' moves as clips for zig build listen, today's and new sounds
+
 const std = @import("std");
 const engine = @import("engine");
 const sim = @import("sim");

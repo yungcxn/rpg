@@ -1,3 +1,5 @@
+//! the scenario, replay and fuzz tests of the headless game
+
 const std = @import("std");
 const sim = @import("sim");
 const engine = @import("engine");

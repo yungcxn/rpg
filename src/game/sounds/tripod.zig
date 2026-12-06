@@ -1,3 +1,5 @@
+//! chip recipes of the survey tripod: steps, spot, plant, whine, blink, crack
+
 const recipe = @import("recipe.zig");
 
 const with = recipe.with;

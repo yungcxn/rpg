@@ -1,8 +1,5 @@
-// light pass, once per screen pixel: sky light, the sun (cast shadows from the shadow map,
-// drifting cloud shadows) and point lights shaped by the art pixel's normal with
-// short stepped shadows through the height buffer, emissive pixels. light moves each color
-// along its palette ramp, so every pixel stays on the palette. light is evaluated at the
-// center of the art pixel under the screen pixel, so it steps with the art.
+//! light pass fragment shader: sky, sun, point lights and shadows per art pixel
+
 const std = @import("std");
 const spv = std.spirv;
 const L = @import("layout.zig");

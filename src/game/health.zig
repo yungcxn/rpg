@@ -1,5 +1,6 @@
-// the player's health in half hearts: a hit takes away saturating, a death is a hit that
-// leaves nothing, healing stops at the full mark (proofs/Proofs/Health.lean)
+//! the player's health in half hearts: hits, death and healing
+
+// proofs/Proofs/Health.lean models it
 pub const Hit = struct { left: u8, died: bool };
 
 pub fn hit(health: u8, damage: u8) Hit {

@@ -1,5 +1,5 @@
-// the sounds the sim fires this tick, each once, with its gain, pan and pitch (the last write
-// wins). heard in enum order, as the sets were, so replays and sound lines stay the same.
+//! the sounds the sim fires in one tick, each once with its gain, pan and pitch
+
 const std = @import("std");
 const sfx = @import("../sfx.zig");
 

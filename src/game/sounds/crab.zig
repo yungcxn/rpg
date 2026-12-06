@@ -1,3 +1,5 @@
+//! chip recipes of the crab: skitters and clamps
+
 const recipe = @import("recipe.zig");
 
 const pieces_of = recipe.pieces_of;

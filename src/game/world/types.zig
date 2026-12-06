@@ -1,4 +1,5 @@
-// the world's data types: the baked map and the things placed on it.
+//! the world's data types: the baked map and the things placed on it
+
 const std = @import("std");
 const engine = @import("engine");
 const art = @import("../art.zig");

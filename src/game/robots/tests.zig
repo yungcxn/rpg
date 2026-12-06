@@ -1,4 +1,5 @@
-// robot tests: every kind's timings, tick by tick.
+//! tests: every robot kind's timings, tick by tick
+
 const std = @import("std");
 const robots = @import("../robots.zig");
 const grid = @import("../world/grid.zig");

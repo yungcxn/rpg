@@ -1,3 +1,5 @@
+//! command line helpers of the agent tools: fail, number and flag parsing
+
 const std = @import("std");
 
 pub fn fail(comptime fmt: []const u8, args: anytype) noreturn {

@@ -1,8 +1,5 @@
-// sun shadow math shared by the shadow pass, the light pass and cpu tests: no gpu state.
-// a sprite pixel u art px right of the sprite's middle and h px above its feet is thrown to
-// feet + u * across + h * shadow (the sprite turned to face the sun). the shadow map keeps,
-// per ground texel, the highest such point with the feet row of its sprite, so a receiver
-// can skip its own sprite.
+//! sun shadow math shared by the shadow pass, the light pass and cpu tests
+
 const L = @import("layout.zig");
 
 const feet_bits = 9;

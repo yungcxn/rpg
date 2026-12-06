@@ -1,4 +1,5 @@
-// roads and paths over the builder's tiles: the way brush and the road lookups.
+//! roads and paths over the builder's tiles: the way brush and road lookups
+
 const std = @import("std");
 const art = @import("../art.zig");
 const grid = @import("grid.zig");

@@ -1,3 +1,5 @@
+//! pixel grades of an art strip: numbers, issues and a score
+
 const std = @import("std");
 const palette = @import("palette");
 

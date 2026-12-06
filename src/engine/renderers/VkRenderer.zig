@@ -1,3 +1,5 @@
+//! the vulkan renderer: window, device, swap chain and the draw of one frame
+
 const c = @import("c_vk_glfw");
 const std = @import("std");
 const Renderer = @import("../Renderer.zig");

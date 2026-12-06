@@ -1,3 +1,5 @@
+//! lane merge tool: merges a lane worktree into main, text three way and sheet by tile
+
 const std = @import("std");
 const Io = std.Io;
 const png = @import("png");

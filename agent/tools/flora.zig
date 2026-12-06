@@ -1,3 +1,5 @@
+//! draws seeded flower and grass patches as glyph grids
+
 const std = @import("std");
 
 const Grid = @import("Grid.zig");

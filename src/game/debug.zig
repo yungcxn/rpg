@@ -1,8 +1,7 @@
-// the debug view (F3 in main.zig, shift+F3 the next layer, ctl `debug`): hit, hurt and
-// collision boxes, the robots' senses, homes, aims and states, the player's parry and safe
-// windows, walls, water, ledges, hazards and what E reaches, two corner lines of numbers.
-// screen sprites over everything (unlit, 1 px), read from the game and never written to it:
-// off, the frame is the one without it to the byte (kb/debug-view.txt)
+//! the debug view: hit and hurt boxes, robot senses, walls, water, ledges and numbers
+
+// read from the game, never written to it: off, the frame is the one without it to the byte
+// (kb/debug-view.txt)
 const std = @import("std");
 const palette = @import("palette");
 const art = @import("art.zig");

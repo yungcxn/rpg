@@ -1,4 +1,4 @@
-// data layout shared by the cpu side and the shaders (separate compilations).
+//! data layout shared by the cpu side and the shaders
 
 pub const tile_px = 16;
 pub const max_sprites = 4096;

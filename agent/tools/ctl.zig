@@ -1,4 +1,5 @@
-// talks to the game over its control socket (`rpg --ctl <socket>`).
+//! talks to the game over its control socket, one command line and one reply each
+
 // sends each argument as one command line and prints the one reply line per command.
 // `@file` sends a scenario file line by line (blank lines and `#` comments skipped).
 // retries the connect for a few seconds so it can run right after the game starts.

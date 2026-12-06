@@ -1,3 +1,5 @@
+//! the material table of the rasterizer: ink, snow and the shaded ramps
+
 const std = @import("std");
 
 pub const ink = 1;

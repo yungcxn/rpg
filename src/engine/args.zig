@@ -1,3 +1,5 @@
+//! unix style command line options parsed into the fields of a struct
+
 const std = @import("std");
 
 pub const Error = error{

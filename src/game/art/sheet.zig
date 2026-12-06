@@ -1,3 +1,5 @@
+//! the baked sheet, material and menu images embedded as renderer images
+
 const std = @import("std");
 const engine = @import("engine");
 const palette = @import("palette");
@@ -12,6 +14,7 @@ const sheet_w_texels = std.mem.readInt(u32, sheet_blob[0..4], .little);
 
 fn image_of(comptime blob: []align(@alignOf(u32)) const u8) Renderer.Image {
     const words = std.mem.bytesAsSlice(u32, blob[0 .. blob.len / 4 * 4]);
+    std.debug.assert(words.len - 2 == words[0] * words[1]);
     return .{ .w = words[0], .h = words[1], .texels = words[2..] };
 }
 
@@ -54,15 +57,11 @@ const bytes_per_word = 4;
 const pixels_per_word = 8;
 const bits_per_pixel = 4;
 
-pub fn tile_empty(tx: usize, ty: usize) bool {
+pub fn tile_empty(img: Renderer.Image, tx: usize, ty: usize) bool {
     const words_per_row = tile_px / pixels_per_word;
-    for (0..tile_px) |row| {
-        for (0..words_per_row) |k| {
-            const word = (ty * tile_px + row) * sheet_w_texels + tx * words_per_row + k;
-            const offset = header_bytes + word * bytes_per_word;
-            if (std.mem.readInt(u32, sheet_blob[offset..][0..4], .little) != 0) return false;
-        }
-    }
+    for (0..tile_px) |row| for (0..words_per_row) |k| {
+        if (img.texels[(ty * tile_px + row) * img.w + tx * words_per_row + k] != 0) return false;
+    };
     return true;
 }
 

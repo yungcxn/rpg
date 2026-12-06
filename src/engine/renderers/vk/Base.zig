@@ -1,4 +1,4 @@
-// this is for every step up until device retrieval
+//! vulkan setup up to the device: instance, surface, physical device, debug messenger
 
 const std = @import("std");
 const builtin = @import("builtin");

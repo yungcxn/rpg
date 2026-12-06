@@ -1,3 +1,5 @@
+//! the queue family indices a device offers, and their unique set
+
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");

@@ -1,3 +1,5 @@
+//! the pixel canvas of a form's review strip frame
+
 const std = @import("std");
 const draw = @import("../../draw.zig");
 

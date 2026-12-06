@@ -1,6 +1,5 @@
-// the beam kinds' state, one row each: the seen ticks counted, the unseen ticks in a row, where
-// the beam ends, the tile it seeks and the first step there, the burst spent on a body,
-// the legs knocked and the ticks left to knock a second.
+//! the tripod beam state, one row each: seen ticks, beam end, seek tile, burst and leg knocks
+
 const types = @import("types.zig");
 
 const Tripods = @This();

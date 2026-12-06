@@ -1,4 +1,5 @@
-// build step: the sprite sheet png (and its normal and elevation pngs) -> gpu texel files.
+//! build step: the sprite sheet png and its normal and elevation pngs to gpu texel files
+
 // colors:   4 bit palette indices, 8 pixels per little endian u32 texel
 // material: 16 bits per pixel (normal index | height << 5 | elevation << 7), 2 pixels per
 //           u32 texel; normal and height computed from each tile's silhouette, overridden

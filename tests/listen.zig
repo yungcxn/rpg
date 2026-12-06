@@ -1,10 +1,5 @@
-// listen: the still scenarios in tests/listen/ (the player standing at a place, an hour, a
-// weather) run headless as the golden runs do; each mix becomes a wav (s16 stereo at the
-// game's rate) in ~/Documents/rpg-review/listen/<name>.wav, with a line of how loud it is
-// (also in lufs.txt there; "moved": the player did not stand still the whole clip; alike:
-// the two most alike 5 s windows' envelope correlation, near 1 an audible repeat; mix_us:
-// the mixer's time per tick, build with -Doptimize=ReleaseFast for real numbers), and the
-// live calls it holds in <name>.calls.txt (second, name, how far, answers).
+//! still scenarios run headless, each mix written as a wav with loudness numbers
+
 // usage: zig build listen [-- <dir>] (dir: where the clips go instead)
 const std = @import("std");
 const builtin = @import("builtin");

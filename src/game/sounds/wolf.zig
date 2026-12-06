@@ -1,3 +1,5 @@
+//! chip recipes of the wolf: claws, howl, morph, paws and roar
+
 const recipe = @import("recipe.zig");
 
 const tremolo = recipe.tremolo;

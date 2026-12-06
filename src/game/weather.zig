@@ -1,8 +1,5 @@
-// the weather: a spell per in game day, picked from the day number (deterministic, no rng
-// state): rain, a thunderstorm, morning fog or a windy spell, most days clear. a spell
-// fades in and out over `fade_hours`. it only changes the look and the sound: the sky dims
-// and grays, the sun goes behind clouds, lightning flashes in storms and thunder follows
-// later the farther away it struck.
+//! the weather: a spell per in game day picked from the day number, no rng state
+
 const std = @import("std");
 
 pub const Kind = enum { clear, rain, storm, fog, windy };

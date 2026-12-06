@@ -1,3 +1,5 @@
+//! a glyph grid of sheet pixels: parse, print, wrap and orphan checks
+
 const std = @import("std");
 
 const Grid = @This();

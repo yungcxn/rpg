@@ -1,3 +1,5 @@
+//! comptime type helpers: sub structs, struct mixes, function checks
+
 const std = @import("std");
 const ContainerLayout = std.lang.Type.ContainerLayout;
 const Endian = std.lang.Endian;

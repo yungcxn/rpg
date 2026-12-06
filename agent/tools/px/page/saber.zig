@@ -1,3 +1,5 @@
+//! the saber form's strip frames
+
 const std = @import("std");
 const draw = @import("../../draw.zig");
 const Grid = @import("../../Grid.zig");

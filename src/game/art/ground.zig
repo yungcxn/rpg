@@ -1,3 +1,5 @@
+//! sheet cells of the ground: grass, water, paths and ways
+
 const std = @import("std");
 
 const cell_file = @import("cell.zig");

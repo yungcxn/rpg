@@ -1,4 +1,5 @@
-// which sprites the view and its sun shadows reach, and the sort key of a sprite
+//! which sprites the view and its sun shadows reach, and the sort key of a sprite
+
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");
 

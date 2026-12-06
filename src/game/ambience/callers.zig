@@ -1,3 +1,5 @@
+//! the callers: which live calls sing where and when, and their answers
+
 pub const std = @import("std");
 pub const call = @import("engine").call;
 pub const calls = @import("../calls.zig");

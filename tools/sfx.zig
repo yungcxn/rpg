@@ -1,8 +1,7 @@
-// build step: every sound of src/game/sounds.zig rendered (engine synth) into one file of
-// little endian s16 samples in Sfx order; src/game/sfx.zig embeds it and slices it with
-// lengths it computes at comptime. Rendering at comptime cost ~36 s of every compile
-// (2026-12-02); here it runs once per change of the sounds or the synth.
-// usage: sfx <out.pcm>
+//! build step: every sound of the game rendered once into one file of s16 samples
+
+// rendering at comptime cost ~36 s of every compile (2026-12-02); here it runs once per
+// change of the sounds or the synth
 const std = @import("std");
 const synth = @import("synth");
 const sounds = @import("sounds");

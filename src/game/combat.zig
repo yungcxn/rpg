@@ -1,10 +1,5 @@
-// the player's moves as data, in ticks at 60 per second: wind up, active (the blade is out,
-// the parry window is open, a spell goes off), recover. `chain_from`: a buffered attack
-// starts the next move from this tick on (`chain` for the light key, `chain_heavy` for the
-// heavy key, `spell` for the spell key); `cancel_from`: a buffered roll or parry cuts the
-// recovery from here. heavier moves wind up longer and recover longer. a weapon class is the
-// archetype (the plain sword's moves, spells in every one) with the class's deltas, its
-// light chain as long as the class says, flattened at comptime.
+//! the player's moves as data in ticks: wind up, active, recover, chains and weapon classes
+
 const std = @import("std");
 
 // the classes the human swaps through (the first `weapons`), then the forms' own

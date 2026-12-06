@@ -1,3 +1,5 @@
+//! judge pictures built from png strips: tabs, zoom and keyed pairs
+
 const std = @import("std");
 const png = @import("png");
 const image_file = @import("image_file.zig");

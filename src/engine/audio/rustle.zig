@@ -1,9 +1,5 @@
-// leaves rustling in the wind, live and integer: short noise grains (`short_ms`..`long_ms`)
-// in the leaves' band (`lo_hz`..`hi_hz`), each its own pitch, loudness and side, starting at
-// random samples (poisson) at the rate the bed's drive sets (`most` grains a second at 255).
-// the rate jumps up at once and eases down over about half a second, so a drive spike for a
-// tick (a crown tipping in a gust) swells it for a moment. no drive, no grains: still air is
-// silent. a grain is xorshift noise through its own q15 state variable band pass.
+//! leaves rustling in the wind: live integer noise grains at a rate the bed's drive sets
+
 const std = @import("std");
 const synth = @import("synth");
 const Rng = @import("../util/rng.zig");

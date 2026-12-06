@@ -1,3 +1,5 @@
+//! debt: slow runtimes noted as tech debt against per command budgets
+
 // debt: slow runtimes as tech debt. Budgets per command prefix in agent/budgets.json; a run
 // over its budget updates its entry in agent/debt.json (work.zig types) in place. Used by
 // gate.zig and hook.zig.

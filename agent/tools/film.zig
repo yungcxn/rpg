@@ -1,3 +1,5 @@
+//! film strips of animation frames: onion skin and the frames on grass at 2x and 1x
+
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");

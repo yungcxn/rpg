@@ -1,4 +1,4 @@
-// texel fetch from a sampled uint image, no sampler (OpImageFetch, lod 0).
+//! texel fetch from a sampled uint image without a sampler
 
 pub const Image = @SpirvType(.{ .image = .{
     .usage = .{ .sampled = u32 },

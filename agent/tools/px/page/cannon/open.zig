@@ -1,3 +1,5 @@
+//! the cannon's opening frames
+
 const std = @import("std");
 const Canvas = @import("../Canvas.zig");
 const fx = @import("../fx.zig");

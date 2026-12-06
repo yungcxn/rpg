@@ -1,3 +1,5 @@
+//! comptime map helpers over arrays and tuples
+
 const std = @import("std");
 const hack = @import("hack.zig");
 

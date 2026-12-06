@@ -1,9 +1,5 @@
-// live calls: a bird's song, an owl's hoot, a fox's scream, a twig snapping, a bubble. a
-// call is data (phrases of note shapes and the ranges a singer and each note draw from); a
-// voice plays one from a seed, integer only, so no two songs are alike and none is stored.
-// far calls play duller (a one pole low pass) and wetter (less dry, the same echo send). a
-// call may be answered: the voice waits a moment and plays the answer, the call again or
-// its mate's, from the other side.
+//! live calls (bird song, owl, fox, twig, bubble) played from data and a seed, integer only
+
 const std = @import("std");
 const synth = @import("synth");
 const Rng = @import("../util/rng.zig");

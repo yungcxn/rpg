@@ -1,7 +1,5 @@
-// the land's live calls as data (`engine.call`): birds by habitat, the night's owls, fox and
-// nightjar, what moves in the forest, creaking trunks, bubbles at the pond. shapes follow
-// the real animals (sources in kb/ambience-plan.txt); every singer and note draws its own
-// pitch, tempo and gaps, so no two songs match.
+//! the land's live calls as data: birds by habitat, night callers, forest, trunks, ponds
+
 const engine = @import("engine");
 const Call = engine.call.Call;
 

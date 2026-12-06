@@ -1,6 +1,5 @@
-// frame capture: everything one rendered frame got (Renderer.Frame, the view, hashes of the
-// sheet, material and map it was set up with) as a little endian file without pointers, so a
-// golden frame can be replayed by the renderer alone. Head, then the sprites, then the lights.
+//! one rendered frame as a pointer free little endian file, replayable by the renderer alone
+
 const std = @import("std");
 const builtin = @import("builtin");
 const R = @import("Renderer.zig");

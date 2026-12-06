@@ -1,3 +1,5 @@
+//! the tree's branches and nodes as a comptime table with costs
+
 const std = @import("std");
 
 pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, werewolf };

@@ -1,5 +1,5 @@
-// the lean models' test vectors (proofs/, playbooks/verify.txt tier 2) replayed against the
-// zig code at runtime: a proof covers the model, these tie the model to the code.
+//! the lean models' test vectors replayed against the zig code
+
 const std = @import("std");
 const sim = @import("sim");
 

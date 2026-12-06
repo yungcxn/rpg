@@ -1,5 +1,5 @@
-// the mobs' specialties over the robot table: the grazer's lawn, the crab's roll, the collie's
-// fetch, the banger's turn and the tripod's legs; each takes the robots as its first argument.
+//! the mobs' specialties over the robot table: lawn, roll, fetch, turn and tripod legs
+
 const std = @import("std");
 const grid = @import("../world/grid.zig");
 const vec = @import("vec.zig");

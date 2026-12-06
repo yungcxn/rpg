@@ -1,3 +1,5 @@
+//! checks the offscreen frame equals the window's frame, pixel for pixel
+
 // same_frame: the offscreen frame equals the window's frame, pixel for pixel. Runs
 // tests/live/same_frame.txt once in a window (ctl --float, on the real gpu) and once
 // offscreen at the size the window really got, compares both ppm files, exit 1 on a

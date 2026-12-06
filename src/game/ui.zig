@@ -1,8 +1,5 @@
-// ui motion state, stepped once a tick at 60 a second, fixed size, deterministic: windows
-// opening (a line, then the plate unrolls, a rim glint) and closing, the bag cursor gliding
-// between slots, the stamina bar's lag trail and empty flash, hearts flashing into chips, the
-// pickup toast, the weapon sign flipping on a swap. what is shown comes from the game; this
-// only remembers how it changed.
+//! ui motion state stepped once a tick: windows opening, cursors gliding, bars lagging
+
 const std = @import("std");
 const items = @import("items.zig");
 

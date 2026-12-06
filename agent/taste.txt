@@ -364,3 +364,7 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   in one type of movement its not fitting to the style really. then: moving changes way too
   much pixels it looks to much like a 3d render ... the rest is nice. only for wagger sneak
   showman and boxer i like those 4."
+2026-12-06 leopard round 7: "i need leopard round 8 with swagger and boxer both with the
+  showman head sprites. but also have 2 extra versions with a adjusted head+face as the eyes
+  look weird they are not looking good when you just downscale, faces will look weird and
+  uncanny"; the leopard face page: "probably drop that old one".

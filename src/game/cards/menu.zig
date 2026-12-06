@@ -1,7 +1,5 @@
-// the card binder menu's state: the cursor over the numbered pockets (4 a page), the pick of a
-// worn slot when all three are full, the lift, turn and slide of a card into its slot and the
-// pull, beat, flight and flip of one taken off back to its pocket, the refusal note. stepped
-// once a tick, no randomness, nothing allocated
+//! the card binder menu's state: cursor, slot pick, card lift and flight, refusal note
+
 const std = @import("std");
 const info_file = @import("info.zig");
 const Cards = @import("../cards.zig");

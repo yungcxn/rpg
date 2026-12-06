@@ -1,6 +1,5 @@
-// the skill tree menu's state: the cursor walking the twig graph, the view gliding after it,
-// the confirm hold, the bloom after a buy and what the info line says. stepped once a tick, no
-// randomness, nothing allocated
+//! the skill tree menu's state: cursor, view glide, confirm hold, bloom and info line
+
 const std = @import("std");
 const nodes = @import("nodes.zig");
 const spots_file = @import("spots.zig");

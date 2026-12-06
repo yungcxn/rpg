@@ -1,4 +1,5 @@
-// the wolf: its kit, its time, its howl.
+//! tests: the wolf's kit, its time and its howl
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");

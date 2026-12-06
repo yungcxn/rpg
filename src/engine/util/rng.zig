@@ -1,4 +1,5 @@
-// xorshift32: a few shifts a draw, no allocation, the same stream for the same seed
+//! xorshift32 random numbers, allocation free and seed repeatable
+
 const Rng = @This();
 
 const seed_mix = 0x9E3779B1;

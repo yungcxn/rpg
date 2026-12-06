@@ -1,3 +1,5 @@
+//! px blade: sword overlay frames from a spec and a shot
+
 const std = @import("std");
 const draw = @import("../draw.zig");
 const raster = @import("../raster.zig");

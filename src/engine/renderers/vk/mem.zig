@@ -1,3 +1,5 @@
+//! gpu memory: buffer and image allocation helpers
+
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");

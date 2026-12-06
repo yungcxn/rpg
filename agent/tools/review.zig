@@ -1,3 +1,5 @@
+//! review: a local page server for the user's visual choices
+
 // review: a local page for the user's visual choices (playbooks/review.txt). Serves one
 // page dir on 127.0.0.1 only (a path ending in / lists its subdirs); a click on a choice
 // posts to /answer, appended as one line to <dir>/answers.txt for the agent to read.

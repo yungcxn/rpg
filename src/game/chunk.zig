@@ -1,9 +1,9 @@
-// the beam's 1 px chunks (the survey tripod's lock): straight runs `len` px along the major
-// axis, one sheet tile each, that px beam writes and the scene strings along a beam. a chunk
-// that rises `r` px over its run has px k at minor offset `offset(k, r)` (r 0..len, a whole
-// diagonal at len), so each chunk starts on the exact line px and none strays a px off it.
-// per color two tile rows from tile `tx`, `ty`: flat (the minor y down as x goes right),
-// then steep (the minor x right as y goes down); the tile x is `tx + r`
+//! the beam's 1 px chunks: straight runs along the major axis, one sheet tile each
+
+// a chunk that rises `r` px over its run (0..len, a whole diagonal at len) has px k at minor
+// offset `offset(k, r)`, so each chunk starts on the exact line px and none strays a px off it.
+// per color two tile rows from tile `tx`, `ty`: flat (minor y down as x goes right), then steep
+// (minor x right as y goes down); the tile x is `tx + r`
 pub const len = 16;
 pub const rises = len + 1;
 pub const tx = 82;

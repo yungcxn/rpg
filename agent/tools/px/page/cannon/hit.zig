@@ -1,3 +1,5 @@
+//! the cannon's hit frames: embers and sparks
+
 const std = @import("std");
 const Canvas = @import("../Canvas.zig");
 const fx = @import("../fx.zig");

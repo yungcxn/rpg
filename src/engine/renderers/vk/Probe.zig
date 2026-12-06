@@ -1,3 +1,5 @@
+//! frame probe for tests: copies the next frame back and computes its stats
+
 const c = @import("c_vk_glfw");
 const std = @import("std");
 const Renderer = @import("../../Renderer.zig");

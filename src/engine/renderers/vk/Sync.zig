@@ -1,3 +1,5 @@
+//! per frame fences and semaphores of the draw loop
+
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");

@@ -1,3 +1,5 @@
+//! chip recipes of places: sparks, water, frogs, woodpecker, creaks, drips, thunder
+
 const recipe = @import("recipe.zig");
 
 const tremolo = recipe.tremolo;

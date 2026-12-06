@@ -1,3 +1,5 @@
+//! the cyborg form's strip frames: ram, hover, rail and saber
+
 const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");

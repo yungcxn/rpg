@@ -1,3 +1,5 @@
+//! chip recipes of the mob specialties: skid, roll, slam, turn, slip, bump
+
 const recipe = @import("recipe.zig");
 
 const gust = recipe.gust;

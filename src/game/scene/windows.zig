@@ -1,4 +1,5 @@
-// the windows: the bag, the dialogue box and the controls menu
+//! the windows: the bag, the dialogue box and the controls menu
+
 const std = @import("std");
 const art = @import("../art.zig");
 const tile_px = art.tile_px;

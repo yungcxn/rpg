@@ -1,4 +1,5 @@
-// the ring of a nova or a howl: where it began and how old it is.
+//! the ring of a nova or a howl: where it began and how old it is
+
 const Ring = @This();
 
 pub const ticks = 12;

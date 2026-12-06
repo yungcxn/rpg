@@ -1,4 +1,5 @@
-// the hud: hearts, stamina, mana and wolf gauges, the held item, the pickup toast
+//! the hud: hearts, stamina, mana and wolf gauges, the held item, the pickup toast
+
 const std = @import("std");
 const art = @import("../art.zig");
 const tile_px = art.tile_px;
