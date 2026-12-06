@@ -133,6 +133,7 @@ fn nodes(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize 
         const sy = at[1] + bud_dy - cam[1];
         if (sx < -20 or sy < -30 or sx > view[0] + 20 or sy > view[1] + 20) continue;
         const branch = branch_of(node);
+        if (Menu.status(&game.tree, node) == .dark) continue;
         const slot: u8 = blk: {
             const ring = ring_of(node);
             const settled = if (ring == 0)
@@ -145,7 +146,7 @@ fn nodes(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize 
             };
             break :blk switch (Menu.status(&game.tree, node)) {
                 .owned => settled,
-                .locked, .no_tool => parts.slot_locked,
+                .dark, .locked, .no_tool => parts.slot_locked,
                 .too_dear => parts.slot_dear,
                 .buyable => if (breathe) parts.slot_rim else parts.stage_slot(0),
             };
@@ -264,6 +265,9 @@ const plank: fit.Space = .{ .w = parts.board_text_x[1] - parts.board_text_x[0], 
 const count_space: fit.Space = .{ .w = plank.w - capsule_pitch, .edge = 0 };
 const board_name_look: fit.Look = .{ .plain = .gild };
 
+// a dark branch's tag and board: no name until its ring is found
+const unknown = "Unknown";
+
 const tag_space: fit.Space = .{ .w = tag_w, .edge = parts.tag_text_inset };
 
 fn tag(out: []art.Sprite, tree: *const Tree, node: Node, dy: f32) usize {
@@ -280,7 +284,8 @@ fn tag(out: []art.Sprite, tree: *const Tree, node: Node, dy: f32) usize {
 
     const count = owned_in(tree, branch);
     var buf: [40]u8 = undefined;
-    const line = std.fmt.bufPrint(&buf, "{s} {d} of {d}", .{
+    const named = "{s} {d} of {d}";
+    const line = if (!tree.branch_open(branch)) unknown else std.fmt.bufPrint(&buf, named, .{
         branch_names[@backingInt(branch)],
         count[0],
         count[1],
@@ -303,7 +308,9 @@ fn board(out: []art.Sprite, game: *const Game, view: [2]f32, dy: f32) usize {
     const x0 = bx + parts.board_text_x[0];
     const y1 = by + parts.board_name_y;
     const y2 = by + parts.board_about_y;
-    n += ink.text_at(out[n..], w.name, x0, y1, .{ .plain = board_name_look.plain });
+    const dark = state == .dark;
+    const name = if (dark) unknown else w.name;
+    n += ink.text_at(out[n..], name, x0, y1, .{ .plain = board_name_look.plain });
     var have_buf: [16]u8 = undefined;
     const have = std.fmt.bufPrint(&have_buf, "{d} x", .{tree.enhancers}) catch unreachable;
     const have_x = x0 + @as(f32, @floatFromInt(count_space.x_of(have, .{}, .right)));
@@ -323,7 +330,9 @@ fn board(out: []art.Sprite, game: *const Game, view: [2]f32, dy: f32) usize {
         }
     }
     var note_buf: [64]u8 = undefined;
-    const about = if (menu.note) |why| refusal(&note_buf, tree, node, why) else w.about;
+    const about = if (menu.note) |why|
+        refusal(&note_buf, tree, node, why)
+    else if (dark) refusal(&note_buf, tree, node, .dark) else w.about;
     n += ink.text_at(out[n..], about, x0, y2, .{});
     return n;
 }
@@ -340,10 +349,12 @@ pub fn refusal(buf: []u8, tree: *const Tree, node: Node, why: Menu.Status) []con
             std.fmt.bufPrint(buf, "Needs {s} first", .{
                 words.name_of(i.parent.?),
             }) catch unreachable,
+        .dark => "Find its ring first",
         .no_tool => switch (i.needs) {
             .tool => |tool| std.fmt.bufPrint(buf, "Find the {s} first", .{
                 words.tool_name(tool),
             }) catch unreachable,
+            .form, .any_form => "Find a ring first",
             else => "Not yet",
         },
         .too_dear => blk: {

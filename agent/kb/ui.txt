@@ -217,3 +217,8 @@ decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
   effect still in the art; stamina vessels make the bar longer (100 to 200), and the hud
   follows max health and max stamina from the tree. A whole new heart or vessel refills health
   or stamina to the new max; a lone piece does not (the user 2026-12-05, Game.add_heart_piece).
+
+hands hud (2026-12-06): the right hand's sign as before; the left hand's active item at the
+old held item spot with three 4 px marks under it (empty, filled, active); a hint plate under
+the pickup toast (keycap or pad glyph plus a line): first ring, first scroll, first left
+cycle once each; the morph key without a working ring every time (the slot blinks 16 ticks).

@@ -11,13 +11,13 @@ pub const Action = enum {
     run,
     roll,
     interact,
-    item,
+    quit,
     bag,
     attack,
     heavy,
     parry,
-    spell,
     swap,
+    left_hand,
     morph,
     menu,
     tree,
@@ -28,18 +28,18 @@ pub const Actions = std.EnumSet(Action);
 pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
     .up = &.{ .w, .up },
     .down = &.{ .s, .down },
-    .left = &.{ .a, .left },
-    .right = &.{ .d, .right },
+    .left = &.{.a},
+    .right = &.{.d},
     .run = &.{ .left_control, .right_control },
     .roll = &.{.space},
     .interact = &.{ .e, .enter },
-    .item = &.{.q},
+    .quit = &.{.q},
     .bag = &.{ .i, .tab },
     .attack = &.{ .f, .j },
     .heavy = &.{ .r, .k },
     .parry = &.{ .c, .l },
-    .spell = &.{ .g, .h },
-    .swap = &.{ .v, .n },
+    .swap = &.{.right},
+    .left_hand = &.{.left},
     .morph = &.{ .t, .u },
     .menu = &.{.escape},
     .tree = &.{ .t, .u },
@@ -54,14 +54,14 @@ pub const labels = std.enums.EnumArray(Action, []const u8).init(.{
     .run = "Run",
     .roll = "Roll",
     .interact = "Use",
-    .item = "Item",
+    .quit = "Quit",
     .bag = "Bag",
     .attack = "Attack",
     .heavy = "Heavy",
     .parry = "Parry",
-    .spell = "Spell",
-    .swap = "Weapon",
-    .morph = "Morph",
+    .swap = "Right hand",
+    .left_hand = "Left hand",
+    .morph = "Change form",
     .menu = "Close",
     .tree = "Tree",
     .cards = "Cards",
@@ -84,7 +84,7 @@ pub fn key_name(comptime key: Key) []const u8 {
 pub fn keys_of(comptime action: Action) []const []const u8 {
     comptime var out: []const []const u8 = &.{};
     if (comptime std.mem.indexOfScalar(Action, &moves, action) != null) {
-        inline for (0..bindings.get(.up).len) |slot| {
+        inline for (0..bindings.get(.left).len) |slot| {
             comptime var word: []const u8 = "";
             inline for (moves) |move| word = word ++ comptime key_name(bindings.get(move)[slot]);
             const arrows = comptime std.mem.eql(u8, word, "UpLeftDownRight");
@@ -116,16 +116,16 @@ fn entry(comptime action: Action) Entry {
 }
 
 pub const menu_groups = [_]Group{
-    .{ .title = "Move", .entries = entries(&.{ .up, .run, .roll, .interact, .item, .bag }) },
+    .{ .title = "Move", .entries = entries(&.{ .up, .run, .roll, .interact, .bag, .tree }) },
     .{
         .title = "Fight",
-        .entries = entries(&.{ .attack, .heavy, .parry, .spell, .swap, .morph, .tree, .cards }),
+        .entries = entries(&.{ .attack, .heavy, .parry, .swap, .left_hand, .morph, .cards }),
     },
 };
 pub const debug_key: Key = .f3;
 pub const menu_footer = [_]Entry{
     entry(.menu),
-    .{ .label = "Quit", .keys = keys_of(.item), .act = .item },
+    entry(.quit),
     .{ .label = "Debug", .keys = &.{key_name(debug_key)} },
 };
 
@@ -144,7 +144,9 @@ pub fn parse(name: []const u8) ?Action {
 test "the menu lists every action with its bound keys" {
     const t = std.testing;
     try t.expectEqualStrings("WASD", menu_groups[0].entries[0].keys[0]);
-    try t.expectEqualStrings("Arrows", menu_groups[0].entries[0].keys[1]);
+    try t.expectEqual(@as(usize, 1), menu_groups[0].entries[0].keys.len);
+    try t.expectEqualStrings("Right", menu_groups[1].entries[3].keys[0]);
+    try t.expectEqualStrings("Left", menu_groups[1].entries[4].keys[0]);
     for (std.enums.values(Action)) |action| {
         if (std.mem.indexOfScalar(Action, &moves, action) != null) continue;
         var found = false;

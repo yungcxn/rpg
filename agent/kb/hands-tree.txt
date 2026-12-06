@@ -342,3 +342,14 @@ decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
 - tree menu (the user 2026-12-05): round 2 approved (page 2026-12-05-tree-menu-2: the
   rendered great tree, themed boughs, wooden boards, the gliding view, the bloom); its
   style is kept when the tree grows, only enhanced, never broken.
+
+built 2026-12-06 (lane hands, morphs by ring items): left hand 3 quickslots (lantern, rings),
+Left arrow / d-pad left cycles them, a new left item fills the first free slot, the rest wait
+in the bag's key row (E puts one into the active slot); right hand cycles blades then owned
+scrolls (Right arrow / d-pad right; V/N and the spell key G/H/L2 gone, Q only quits menus).
+A scroll is a weapon class (spark: bolt, bolt, nova, heavy nova; burst: nova, big nova): no
+parry, riposte, charge or branch with it. The wolf howls on the parry key. The blood- and
+animal-rings exist (dev start only, no world spot): the key says they cannot change yet.
+Rings: moon-ring at 38,30 by the lantern, plated-ring at 85,31 by the banger (provisional).
+A form branch without its ring: no buds, "Unknown", "Find its ring first"; buy refused in
+the menu (Tree.can_buy itself unchanged, the lean model holds).

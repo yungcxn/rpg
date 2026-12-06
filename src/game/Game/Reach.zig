@@ -82,7 +82,8 @@ pub fn bag_item(self: *const Game, s: u8) ?items.Item {
     if (s < ui_mod.bag_cols) {
         var k: u8 = 0;
         for (std.enums.values(items.Item)) |it| {
-            if (items.info.get(it).kind != .key or !inv.keys.contains(it)) continue;
+            if (items.info.get(it).hand != .left or !inv.keys.contains(it)) continue;
+            if (inv.slotted(it)) continue;
             if (k == s) return it;
             k += 1;
         }
@@ -96,7 +97,7 @@ pub fn use_slot(self: *Game) void {
     const it = bag_item(self, self.ui.cursor.slot) orelse return;
     const info = items.info.get(it);
     if (info.kind == .key) {
-        self.inventory.held = if (self.inventory.held == it) null else it;
+        self.inventory.put_left(it);
         self.sounds.insert(.switch_item);
     } else if (info.heals > 0 and self.health < self.tree.max_health and self.inventory.take(it)) {
         self.health = health_rules.heal(self.health, info.heals, self.tree.max_health);

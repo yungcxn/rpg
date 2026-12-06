@@ -1,15 +1,32 @@
-//! items: one enum, a comptime table of what each is, and the inventory
+//! items: one enum, a comptime table of what each is, the inventory and the left quickslots
 
 const std = @import("std");
 const art = @import("art.zig");
+const combat = @import("combat.zig");
+const nodes = @import("tree/nodes.zig");
+const FormId = @import("Player/Form.zig").FormId;
 
 pub const Item = enum(u8) {
     lantern,
     apple,
     soda,
+    moon_ring,
+    plated_ring,
+    blood_ring,
+    animal_ring,
+    spark_scroll,
+    burst_scroll,
 };
 
 pub const Kind = enum { key, consumable };
+
+// where a key item is used: the left hand's quickslots (lantern, rings), the right hand's
+// cycle (scrolls beside the blades), or neither
+pub const Hand = enum { none, left, right };
+
+// a ring worn in the active left quickslot: the tree branch it opens and the form it allows
+// (none: the form does not exist in play yet, the morph key says so)
+pub const Ring = struct { strain: nodes.Form, form: ?FormId };
 
 pub const Light = struct { radius: f32, color: u32 };
 
@@ -25,6 +42,10 @@ pub const Info = struct {
     light: ?Light = null,
     // half hearts it gives back when eaten (consumables)
     heals: u8 = 0,
+    hand: Hand = .none,
+    ring: ?Ring = null,
+    // the weapon class a scroll is in the right hand
+    scroll: ?combat.Weapon = null,
 };
 
 pub const info = std.enums.EnumArray(Item, Info).init(.{
@@ -34,6 +55,7 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
         .icon = art.items.lantern,
         .kind = .key,
         .light = .{ .radius = 72, .color = 0xffb060 },
+        .hand = .left,
     },
     .apple = .{
         .name = "Apple",
@@ -52,13 +74,71 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
         .stack = 9,
         .heals = 1,
     },
+    .moon_ring = ring("Moon-ring", "Worn: change into the wolf.", art.items.moon_ring, .{
+        .strain = .werewolf,
+        .form = .wolf,
+    }),
+    .plated_ring = ring("Plated-ring", "Worn: change into the cyborg.", art.items.plated_ring, .{
+        .strain = .cyborg,
+        .form = .cyborg,
+    }),
+    .blood_ring = ring("Blood-ring", "Cold. It cannot change you yet.", art.items.blood_ring, .{
+        .strain = .vampire,
+        .form = null,
+    }),
+    .animal_ring = ring("Animal-ring", "Cold. It cannot change you yet.", art.items.animal_ring, .{
+        .strain = .leopard,
+        .form = null,
+    }),
+    .spark_scroll = scroll("Spark scroll", "In hand: attack casts bolts.", .spark),
+    .burst_scroll = scroll("Burst scroll", "In hand: attack casts bursts.", .burst),
 });
+
+fn ring(name: []const u8, about: []const u8, icon: u32, r: Ring) Info {
+    return .{ .name = name, .about = about, .icon = icon, .kind = .key, .hand = .left, .ring = r };
+}
+
+fn scroll(name: []const u8, about: []const u8, w: combat.Weapon) Info {
+    const icon = if (w == .spark) art.items.spark_scroll else art.items.burst_scroll;
+    return .{
+        .name = name,
+        .about = about,
+        .icon = icon,
+        .kind = .key,
+        .hand = .right,
+        .scroll = w,
+    };
+}
+
+pub const quickslots = 3;
+
+// the ring item of a tree strain
+pub fn ring_of(strain: nodes.Form) Item {
+    for (std.enums.values(Item)) |it| {
+        if (info.get(it).ring) |r| if (r.strain == strain) return it;
+    }
+    unreachable;
+}
+
+comptime {
+    for (std.enums.values(nodes.Form)) |strain| _ = ring_of(strain);
+    for (std.enums.values(Item)) |it| {
+        const i = info.get(it);
+        if ((i.ring != null or i.scroll != null) and i.kind != .key)
+            @compileError(@tagName(it) ++ ": a ring or scroll is a key item");
+        if (i.ring != null and i.hand != .left) @compileError(@tagName(it) ++ ": a ring not left");
+        if (i.scroll) |w| if (!combat.is_scroll(w) or i.hand != .right)
+            @compileError(@tagName(it) ++ ": a scroll that is no scroll class");
+    }
+}
 
 pub const bag_slots = 8;
 
 pub const Inventory = struct {
     keys: std.EnumSet(Item) = .empty,
-    held: ?Item = null,
+    // the left hand: three quickslots of lantern and rings, the active one is in hand
+    left: [quickslots]?Item = @splat(null),
+    left_at: u8 = 0,
     // consumables: slot s holds count[s] of item[s], slots 0..len are used
     item: [bag_slots]Item = undefined,
     count: [bag_slots]u8 = @splat(0),
@@ -68,8 +148,12 @@ pub const Inventory = struct {
     pub fn add(self: *Inventory, item: Item, amount: u8) bool {
         const about = info.get(item);
         if (about.kind == .key) {
+            const new = !self.keys.contains(item);
             self.keys.insert(item);
-            if (self.held == null) self.held = item;
+            if (new and about.hand == .left) {
+                const free = std.mem.indexOfScalar(?Item, &self.left, null);
+                if (free) |slot| self.left[slot] = item;
+            }
             return true;
         }
 
@@ -132,38 +216,94 @@ pub const Inventory = struct {
         return std.mem.indexOfScalar(Item, self.item[0..self.len], item) != null;
     }
 
-    // the next owned key item in hand, after the last one empty hands
+    // the item in the active left quickslot
+    pub fn held(self: *const Inventory) ?Item {
+        return self.left[self.left_at];
+    }
+
+    // the next left quickslot becomes the active one (an empty one: empty hands)
     pub fn cycle_held(self: *Inventory) void {
-        const start: usize = if (self.held) |held| @backingInt(held) + 1 else 0;
-        for (start..std.enums.values(Item).len) |index| {
-            const item: Item = @fromBackingInt(@intCast(index));
-            if (self.keys.contains(item)) {
-                self.held = item;
-                return;
-            }
+        self.left_at = (self.left_at + 1) % quickslots;
+    }
+
+    // a left item from the bag into the active quickslot, what was there back to the bag;
+    // the one already there: the slot empties
+    pub fn put_left(self: *Inventory, item: Item) void {
+        if (info.get(item).hand != .left or !self.keys.contains(item)) return;
+        const here = &self.left[self.left_at];
+        if (here.* == item) {
+            here.* = null;
+            return;
         }
-        self.held = null;
+        if (std.mem.indexOfScalar(?Item, &self.left, item)) |slot| self.left[slot] = here.*;
+        here.* = item;
+    }
+
+    pub fn slotted(self: *const Inventory, item: Item) bool {
+        return std.mem.indexOfScalar(?Item, &self.left, item) != null;
     }
 
     // the light of the held item, if it gives one
     pub fn light(self: *const Inventory) ?Light {
-        const held = self.held orelse return null;
-        return info.get(held).light;
+        const it = self.held() orelse return null;
+        return info.get(it).light;
+    }
+
+    // the ring in the active quickslot
+    pub fn ring(self: *const Inventory) ?Ring {
+        const it = self.held() orelse return null;
+        return info.get(it).ring;
+    }
+
+    // what the right hand cycles: the blades and every owned scroll
+    pub fn arms(self: *const Inventory) combat.Arms {
+        var out = combat.blade_arms;
+        var it = self.keys.iterator();
+        while (it.next()) |item| if (info.get(item).scroll) |w| out.insert(w);
+        return out;
     }
 };
 
-test "key items: owned once, the first one goes in hand, Q cycles to empty hands" {
+test "left items: owned once, into the first free quickslot; cycling walks the three" {
     const t = std.testing;
     var inv: Inventory = .{};
     try t.expect(!inv.has(.lantern));
     try t.expect(inv.add(.lantern, 1));
-    try t.expect(inv.has(.lantern) and inv.held == .lantern);
-    try t.expect(inv.light() != null);
+    try t.expect(inv.has(.lantern) and inv.held() == .lantern);
+    try t.expect(inv.light() != null and inv.ring() == null);
+    try t.expect(inv.add(.moon_ring, 1) and inv.add(.moon_ring, 1));
+    try t.expectEqual([3]?Item{ .lantern, .moon_ring, null }, inv.left);
     inv.cycle_held();
-    try t.expectEqual(@as(?Item, null), inv.held);
-    try t.expect(inv.light() == null);
+    try t.expectEqual(@as(?Item, .moon_ring), inv.held());
+    try t.expect(inv.light() == null and inv.ring().?.form == .wolf);
     inv.cycle_held();
-    try t.expectEqual(@as(?Item, .lantern), inv.held);
+    try t.expectEqual(@as(?Item, null), inv.held());
+    inv.cycle_held();
+    try t.expectEqual(@as(?Item, .lantern), inv.held());
+}
+
+test "a fourth left item waits in the bag; put_left swaps it into the active slot" {
+    const t = std.testing;
+    var inv: Inventory = .{};
+    for ([_]Item{ .moon_ring, .lantern, .plated_ring, .blood_ring }) |it| _ = inv.add(it, 1);
+    try t.expect(!inv.slotted(.blood_ring) and inv.has(.blood_ring));
+    inv.put_left(.blood_ring);
+    try t.expectEqual([3]?Item{ .blood_ring, .lantern, .plated_ring }, inv.left);
+    inv.put_left(.plated_ring);
+    try t.expectEqual([3]?Item{ .plated_ring, .lantern, .blood_ring }, inv.left);
+    inv.put_left(.plated_ring);
+    try t.expectEqual([3]?Item{ null, .lantern, .blood_ring }, inv.left);
+    inv.put_left(.apple);
+    try t.expectEqual(@as(?Item, null), inv.held());
+}
+
+test "the right hand: blades always, scrolls once found" {
+    const t = std.testing;
+    var inv: Inventory = .{};
+    try t.expect(inv.arms().eql(combat.blade_arms));
+    _ = inv.add(.burst_scroll, 1);
+    try t.expect(inv.arms().contains(.burst) and !inv.arms().contains(.spark));
+    try t.expect(!inv.slotted(.burst_scroll));
 }
 
 test "take: one at a time, empty stacks close up" {
@@ -183,7 +323,7 @@ test "the bag stacks consumables and refuses when full" {
     try t.expect(inv.add(.apple, 6));
     try t.expectEqual(@as(u8, 2), inv.len);
     try t.expectEqual([2]u8{ 9, 2 }, inv.count[0..2].*);
-    try t.expect(inv.has(.apple) and inv.held == null);
+    try t.expect(inv.has(.apple) and inv.held() == null);
     try t.expectEqual(@as(u8, 11), inv.count_of(.apple));
     try t.expectEqual(@as(u8, 0), inv.count_of(.lantern));
     try t.expect(inv.add(.apple, 9 * (bag_slots - 2) + 7));

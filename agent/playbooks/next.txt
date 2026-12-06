@@ -56,9 +56,14 @@ orchestrates, no subagents, no forks, no resumes).
   (crew --entry titles a new entry from it); one start at a time, one job a shell (two
   zig runs of crew.zig at once raced: one never started, 2026-12-04; never detached with
   setsid or &: only a tracked background shell shows in the session's task list and tells
-  when it ends, the user 2026-12-05). Sonnet by default; read only (Read,Grep,Glob) unless
-  it must
-  write. Writing jobs run in their own worktree, job dir in main (playbooks/lanes.txt), in auto
+  when it ends, the user 2026-12-05).
+  Model (the user 2026-12-06: "prioritise opus usage more in subsessions especially for
+  graphics and sound. but still dont forget sonnet may be used still intelligently"): opus
+  for art, sound, ux and design concepts, and code where judgment decides (forms, combat,
+  hands); sonnet for read only scans, measurements, mechanical ports and small tools, and
+  where a clear brief leaves no taste call (pass --opus, the tool default is sonnet).
+  Read only (Read,Grep,Glob) unless it must write. Writing jobs run in their own worktree, job
+  dir in main (playbooks/lanes.txt), in auto
   permission mode (the user 2026-12-04): tool names to --tools, rules (Bash(zig fmt:*)) to
   --allowedTools. A job that writes or runs anything needs --tools
   Read,Grep,Glob,Bash,Write,Edit,Monitor (without it the job ends in 3 turns, 2026-12-05).

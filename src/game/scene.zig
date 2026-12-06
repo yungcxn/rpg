@@ -53,7 +53,7 @@ pub const view_h = 180;
 pub const bolt_lift = 10;
 pub const bolt_frame_ticks = 4;
 const bubble_dy = 4;
-pub const max_ui = 872;
+pub const max_ui = 928;
 
 pub const Stress = struct {
     sprites: u32 = 0,
@@ -124,7 +124,7 @@ pub fn sprites(
     n += add_stress(out[n..room], stress.sprites, cam, view);
     n += add_markers(out[n..room], game, cam, view);
 
-    n += hud.draw(out[n..], game);
+    n += hud.draw(out[n..], game, look.pad_glyphs);
     if (look.fps) |rate| n += hud.fps(out[n..], view[0], rate);
     n += screens.draw(out[n..], game, look, view);
     return out[0..n];
@@ -385,7 +385,8 @@ test "sprites: flat ground first, standing back to front, the hud last" {
         world_part += 1;
     }
     const hearts = g.tree.max_health / 2;
-    const hud_count = hearts + 2 * hud.bar_pieces(g.tree.stamina_max) + 4 * art.stamina.pieces + 2;
+    const hud_count = hearts + 2 * hud.bar_pieces(g.tree.stamina_max) + 4 * art.stamina.pieces +
+        4 + art.items.pips.len;
     try std.testing.expectEqual(list.len - hud_count, world_part);
     var flats: usize = 0;
     while (flats < world_part and cull.is_flat(list[flats])) flats += 1;

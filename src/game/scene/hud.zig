@@ -1,4 +1,4 @@
-//! the hud: hearts, stamina, mana and wolf gauges, the held item, the pickup toast
+//! the hud: hearts, gauges, the right hand's sign, the left quickslots, pickup toast, hints
 
 const std = @import("std");
 const art = @import("../art.zig");
@@ -16,6 +16,7 @@ const plate = @import("plate.zig");
 const fit = @import("../fit.zig");
 const scene = @import("../scene.zig");
 const Tree = @import("../tree.zig");
+const keycaps = @import("keycaps.zig");
 const health_rules = @import("../health.zig");
 
 pub const max_hearts = Tree.heart_cap / 2;
@@ -62,6 +63,12 @@ const toast_icon_dy = 6;
 const toast_text_dy = 10;
 const toast_h = plate.even(toast_text_dy + art.font.cap + art.font.descender + 9);
 const toast_y = row2_y + tile_px + 6;
+const pips_dy = tile_px;
+const pip_pitch = 5;
+const pip_dx = 2;
+const hint_y = toast_y + toast_h + 2;
+const hint_key_dy = 6;
+const blink_ticks = 16;
 
 pub fn fps(out: []art.Sprite, view_w: f32, rate: f32) usize {
     var buf: [16]u8 = undefined;
@@ -70,7 +77,7 @@ pub fn fps(out: []art.Sprite, view_w: f32, rate: f32) usize {
     return ink.text_at(out, line, view_w - hud_margin - w, hud_margin, .{});
 }
 
-pub fn draw(out: []art.Sprite, game: *const Game) usize {
+pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool) usize {
     const h = &game.ui.hud;
     var n: usize = 0;
     const hearts = game.tree.max_health / 2;
@@ -127,14 +134,73 @@ pub fn draw(out: []art.Sprite, game: *const Game) usize {
         n += 2;
     }
 
-    if (game.inventory.held) |held| {
-        out[n] = art.hud(item_x, row2_y + shadow_dy, art.ground_shadow[1]);
-        n += 1;
-        n += stack(out[n..], item_x, row2_y, held, game.inventory.count_of(held), 0);
-    }
-
+    n += left_hand(out[n..], game);
     n += minis(out[n..], game, minis_x);
     n += toast(out[n..], game);
+    n += hint(out[n..], game, glyphs);
+    return n;
+}
+
+// the active left quickslot's item over three marks (empty, filled, active); it blinks when
+// the morph key found no ring there
+fn left_hand(out: []art.Sprite, game: *const Game) usize {
+    const inv = &game.inventory;
+    var n: usize = 0;
+    const refused = game.hint == .no_ring or game.hint == .cold_ring;
+    const blink = refused and game.hint_t < blink_ticks and game.hint_t / 4 % 2 == 0;
+    if (inv.held()) |held| if (!blink) {
+        out[n] = art.hud(item_x, row2_y + shadow_dy, art.ground_shadow[1]);
+        n += 1;
+        n += stack(out[n..], item_x, row2_y, held, inv.count_of(held), 0);
+    };
+    for (inv.left, 0..) |slot, k| {
+        const mark: usize = if (k == inv.left_at) 2 else @intFromBool(slot != null);
+        const x: f32 = @floatFromInt(item_x + pip_dx + k * pip_pitch);
+        out[n] = art.hud(x, row2_y + pips_dy, art.items.pips[if (blink) 0 else mark]);
+        n += 1;
+    }
+    return n;
+}
+
+const Line = struct { act: ?input.Action, text: []const u8 };
+
+pub const hint_lines = std.enums.EnumArray(Game.Hint, Line).init(.{
+    .ring = .{ .act = .morph, .text = "changes form, again: back" },
+    .scroll = .{ .act = .swap, .text = "takes it: attack casts" },
+    .cycle = .{ .act = .left_hand, .text = "next of 3 left slots" },
+    .no_ring = .{ .act = .morph, .text = "needs a ring in hand" },
+    .cold_ring = .{ .act = null, .text = "This ring cannot change you yet" },
+});
+
+fn entry_of(act: input.Action) input.Entry {
+    inline for (comptime std.enums.values(input.Action)) |a| if (a == act) {
+        return .{ .label = input.labels.get(a), .keys = comptime input.keys_of(a), .act = a };
+    };
+    unreachable;
+}
+
+fn slide_px(ticks: u32, width: u32) ?u32 {
+    if (ticks >= ui.toast_ticks) return null;
+    if (ticks < ui.toast_in) return width * (ui.toast_in - ticks) / ui.toast_in;
+    if (ticks < ui.toast_in + ui.toast_hold) return 0;
+    return width * (ticks - ui.toast_in - ui.toast_hold + 1) / ui.toast_out;
+}
+
+// the one line hint under the toast: the key (or pad glyph) and what it does now
+fn hint(out: []art.Sprite, game: *const Game, glyphs: bool) usize {
+    const line = hint_lines.get(game.hint);
+    const key_w: u32 = if (line.act) |a| keycaps.caps_px(entry_of(a), .world, glyphs) + 4 else 0;
+    const w = plate.even(@max(toast_min_w, toast_pad + key_w + text.line_px(line.text) +
+        plate.inset));
+    const out_px = slide_px(game.hint_t, w + hud_margin) orelse return 0;
+    const x = @as(f32, hud_margin) - @as(f32, @floatFromInt(out_px));
+    var n = plate.draw(out, x, hint_y, .{ .w = w, .h = toast_h }, false);
+    if (line.act) |a| {
+        const kx = x + toast_pad;
+        n += keycaps.caps(out[n..], entry_of(a), .world, glyphs, kx, hint_y + hint_key_dy);
+    }
+    const tx = x + toast_pad + @as(f32, @floatFromInt(key_w));
+    n += ink.text_at(out[n..], line.text, tx, hint_y + toast_text_dy, .{ .tick = game.tick });
     return n;
 }
 
@@ -247,7 +313,7 @@ pub fn stack(out: []art.Sprite, x: f32, y: f32, it: items.Item, count: u8, lift:
 comptime {
     @setEvalBranchQuota(1_000_000);
     const right = minis_x + Cards.slots * mini_pitch + hud_margin;
-    const bottom = toast_y + toast_h + hud_margin;
+    const bottom = hint_y + toast_h + hud_margin;
     if (right > scene.min_view_w) @compileError("the hud wider than the smallest view");
     if (bottom > @import("engine").Renderer.min_view_h) {
         @compileError("the hud under the smallest view");
@@ -316,7 +382,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
             return art.empty;
         }
     }.of;
-    try t.expectEqual(art.weapon_sign[0][0], sign_cell(buf[0..draw(&buf, &g)]));
+    try t.expectEqual(art.weapon_sign[0][0], sign_cell(buf[0..draw(&buf, &g, false)]));
     var swap: input.Actions = .empty;
     swap.insert(.swap);
     g.step(swap);
@@ -327,7 +393,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
         art.weapon_sign[1][0],
     };
     for (want) |c| {
-        try t.expectEqual(c, sign_cell(buf[0..draw(&buf, &g)]));
+        try t.expectEqual(c, sign_cell(buf[0..draw(&buf, &g, false)]));
         g.step(.empty);
     }
 }
@@ -381,7 +447,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             g.step(.empty);
             const pieces = bar_pieces(vessel);
 
-            const full = buf[0..draw(&buf, &g)];
+            const full = buf[0..draw(&buf, &g, false)];
             var hearts_seen: usize = 0;
             var fills: usize = 0;
             for (full) |s| {
@@ -396,7 +462,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             g.stamina = @as(f32, @floatFromInt(vessel)) / 2;
             g.step(.empty);
             g.ui.hud.red = 3;
-            const part = buf[0..draw(&buf, &g)];
+            const part = buf[0..draw(&buf, &g, false)];
             var edge: f32 = 0;
             var box_cells: usize = 0;
             var trail_cells: usize = 0;

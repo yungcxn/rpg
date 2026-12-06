@@ -58,7 +58,7 @@ pub fn strike(self: *Game, box: [4]f32) void {
             .rusty => .clank,
             .great => .clank_heavy,
             .saber => .sizzle_hit,
-            .claws => .rake,
+            .spark, .burst, .claws => .rake,
         };
         const from = self.player.feet_middle();
         gain_mana(self, @floatFromInt(hit_robot(self, i, damage, s.poise, from, sound)));

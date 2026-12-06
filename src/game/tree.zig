@@ -36,6 +36,8 @@ pub const Buy = enum { bought, owned, locked, too_dear };
 
 owned: Owned = .empty,
 tools: std.EnumSet(Tool) = .empty,
+// the forms whose ring is owned: their branches open, the rest stay blacked out
+strains: std.EnumSet(Form) = .empty,
 enhancers: u16 = 0,
 max_health: u8 = start_health,
 heart_pieces: u8 = 0,
@@ -54,6 +56,26 @@ fn dev_items(self: *Tree) void {
     for (0..20) |_| self.add_heart_piece();
     for (0..16) |_| self.add_stamina_piece();
     self.tools = .initMany(std.enums.values(Tool));
+    self.strains = .full;
+}
+
+// a branch of a form stays blacked out (no name, no nodes) until its ring is owned
+pub fn branch_open(self: *const Tree, branch: Branch) bool {
+    const strain: Form = switch (branch) {
+        .cyborg => .cyborg,
+        .vampire => .vampire,
+        .werewolf => .werewolf,
+        else => return true,
+    };
+    return self.strains.contains(strain);
+}
+
+pub fn needs_met(self: *const Tree, needs: nodes.Needs) bool {
+    return switch (needs) {
+        .form => |f| self.strains.contains(f),
+        .any_form => self.strains.count() > 0,
+        else => true,
+    };
 }
 
 pub fn can_buy(self: *const Tree, node: Node) Buy {

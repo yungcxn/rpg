@@ -1,7 +1,12 @@
-# werewolf mode: t / u changes into the wolf (40 ticks, untouchable), its own moves (the
-# spell key howls, no parry), wolf time drains, t / u changes back
+# werewolf mode: with the moon-ring in the left hand t / u changes into the wolf (40 ticks,
+# untouchable), its own moves (the parry key howls), wolf time drains, t / u changes back
 pause
 expect wolf=0 wolf_time=2400
+tap morph
+step 1
+expect mode=idle
+give moon_ring
+step 1
 tap morph
 step 1
 expect mode=morph
@@ -12,10 +17,6 @@ step 1
 expect move=light1 stamina=88.0
 step 30
 tap parry
-step 1
-expect mode=idle
-step 20
-tap spell
 step 1
 expect move=howl
 step 60

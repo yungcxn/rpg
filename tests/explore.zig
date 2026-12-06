@@ -27,7 +27,6 @@ const Key = struct {
     running: u16,
     form: Player.FormId,
     morph_to: Player.FormId,
-    last_form: Player.FormId,
     weapon: combat.Weapon,
 };
 
@@ -46,11 +45,7 @@ fn key(p: *const Player) Key {
         .running = if (p.mode == .run) @min(p.running, combat.sprint_min) else 0,
         .form = p.form,
         .morph_to = if (p.mode == .morph) p.morph_to else .human,
-        // read only when a free human starts a change and written only when a change ends in
-        // a form, where it equals that form: pinned to the wolf everywhere else (no other
-        // step reads it, so an attack state stands for both values); the dash trail is
-        // read by drawing only
-        .last_form = if (p.form == .human and free(p.mode)) p.last_form else .wolf,
+        // the dash trail is read by drawing only
         .weapon = p.weapon,
     };
 }
@@ -62,10 +57,13 @@ fn free(m: Player.Mode) bool {
 // the stick as the branch rows read it, against a player always facing down (`step` turns
 // it back: the facing is read only through `Player.stick`, and a diagonal counts by its part
 // along the facing, so these four stand for every stick): none, forward, back, side
-// plus left, which only a change in progress tells from right (the pick of a form by its side)
-const dirs = [_][2]i2{ .{ 0, 0 }, .{ 0, 1 }, .{ 0, -1 }, .{ 1, 0 }, .{ -1, 0 } };
+const dirs = [_][2]i2{ .{ 0, 0 }, .{ 0, 1 }, .{ 0, -1 }, .{ 1, 0 } };
 const presses = std.enums.values(Press);
-const Extra = enum { none, swap, morph, morph_held };
+// the ring is read only with the morph key, so it rides on it: no ring, the wolf's, the
+// cyborg's (a ring that cannot change yet reaches the player as no ring)
+const Extra = enum { none, swap, morph, morph_wolf, morph_cyborg };
+// the right hand cycles every blade and both scrolls
+const all_arms: combat.Arms = .initMany(&.{ .rusty, .great, .saber, .spark, .burst });
 const Bars = struct { tired: bool, mana: f32 };
 const bars = [_]Bars{
     .{ .tired = false, .mana = 100 },
@@ -74,7 +72,7 @@ const bars = [_]Bars{
 };
 
 fn input_count() usize {
-    return dirs.len * 2 * presses.len * 2 * bars.len * 2 * 4 * 2;
+    return dirs.len * 2 * presses.len * 2 * bars.len * 2 * std.enums.values(Extra).len * 2;
 }
 
 fn input_at(i: usize) Player.Input {
@@ -91,8 +89,9 @@ fn input_at(i: usize) Player.Input {
     r /= bars.len;
     const riposte = r % 2 == 1;
     r /= 2;
-    const extra: Extra = @fromBackingInt(@intCast(r % 4));
-    r /= 4;
+    const extras = std.enums.values(Extra).len;
+    const extra: Extra = @fromBackingInt(@intCast(r % extras));
+    r /= extras;
     const landed = r % 2 == 1;
     return .{
         .landed = landed,
@@ -105,8 +104,13 @@ fn input_at(i: usize) Player.Input {
         .mana = b.mana,
         .riposte_ok = riposte,
         .swap = extra == .swap,
-        .morph = extra == .morph,
-        .morph_held = extra == .morph_held,
+        .arms = all_arms,
+        .morph = extra == .morph or extra == .morph_wolf or extra == .morph_cyborg,
+        .ring = switch (extra) {
+            .morph_wolf => .wolf,
+            .morph_cyborg => .cyborg,
+            else => null,
+        },
     };
 }
 
@@ -127,7 +131,6 @@ fn relevant(p: Player, in: Player.Input) bool {
     const midway = (attack and (p.move == .charge or p.mode_ticks + 1 < p.spec().total())) or
         p.mode == .morph;
     if (midway and (in.run or in.swap or in.morph)) return false;
-    if (p.mode != .morph and (in.morph_held or in.x < 0)) return false;
     return attack or !in.landed;
 }
 
@@ -169,44 +172,34 @@ fn check_step(p: Player, in: Player.Input, n: Player) Fail!void {
         return fail("a swap outside a free stance", p, in, n);
 }
 
-fn stick_side(in: Player.Input) ?sim.art.Dir {
-    if ((in.x == 0) == (in.y == 0)) return null;
-    if (in.x != 0) return if (in.x > 0) .right else .left;
-    return if (in.y > 0) .down else .up;
-}
-
 // the form rules: a form changes only where a change ends; a tap starts the change into the
-// last form (the human back from any form); a change is re-aimed only with the key held, inside
-// the pick window and toward the side of a form, restarting; a form with no weapon starts no
-// move; the dash trail lives only inside a dash
+// active ring's form (none: nothing changes, the no ring cue), the human back from any form;
+// a change is never turned or called off; a scroll starts only casts and never charges; a
+// form with no weapon starts no move; the dash trail lives only inside a dash
 fn check_forms(p: Player, in: Player.Input, n: Player) Fail!void {
     if (n.form != p.form and !(p.mode == .morph and n.events.morphed and n.form == p.morph_to))
         return fail("a form changed outside the end of a change", p, in, n);
-    if (n.events.morphed and n.form != .human and n.last_form != n.form)
-        return fail("the last form is not the one just changed into", p, in, n);
-    if (n.last_form == .human) return fail("the last form is the human", p, in, n);
-    if (n.events.morphing and p.mode != .morph) {
-        const want: Player.FormId = if (p.form == .human) p.last_form else .human;
-        if (n.morph_to != want) return fail("a tap changed into the wrong form", p, in, n);
+    if (n.events.morphing) {
+        if (p.mode == .morph) return fail("a change turned mid change", p, in, n);
+        const want: ?Player.FormId = if (p.form == .human) in.ring else .human;
+        if (!in.morph or want == null or n.morph_to != want.?)
+            return fail("a tap changed into the wrong form", p, in, n);
         if (n.mode != .morph or n.mode_ticks != 1)
             return fail("a change started wrongly", p, in, n);
     }
-    if (p.mode == .morph and n.mode == .idle and !n.events.morphed) {
-        const side = stick_side(in) orelse
-            return fail("a change called off with no push", p, in, n);
-        const picked = Player.Form.picked(side);
-        if (!in.morph_held or picked == null or picked.? != p.form or p.morph_to == p.form)
-            return fail("a change called off wrongly", p, in, n);
-    }
-    if (p.mode == .morph and n.mode == .morph and n.morph_to != p.morph_to) {
-        const side = stick_side(in) orelse return fail("a change re-aimed with no push", p, in, n);
-        const picked = Player.Form.picked(side);
-        if (!in.morph_held or picked == null or picked.? != n.morph_to)
-            return fail("a change re-aimed without the key held toward that form", p, in, n);
-        const in_window = p.mode_ticks >= Player.pick_from_tick and
-            p.mode_ticks < Player.pick_until_tick;
-        if (!in_window or n.mode_ticks != 2 or !n.events.morphing)
-            return fail("a re-aim outside its window or without a restart", p, in, n);
+    if (n.mode == .morph and p.mode != .morph and p.form == .human and in.ring == null)
+        return fail("a change with no ring in the left hand", p, in, n);
+    if (n.events.no_ring and (p.form != .human or in.ring != null or !in.morph))
+        return fail("the no ring cue without its cause", p, in, n);
+    if (p.mode == .morph and n.mode != .morph and !n.events.morphed)
+        return fail("a change called off", p, in, n);
+    if (p.mode == .morph and n.mode == .morph and n.morph_to != p.morph_to)
+        return fail("a change re-aimed", p, in, n);
+    if (n.casts()) {
+        if (n.events.started != null and n.spec().cast == .none)
+            return fail("a scroll started a blade move", p, in, n);
+        if (n.mode == .attack and n.move == .charge)
+            return fail("a scroll held into a charge", p, in, n);
     }
     const same_change = p.mode == .morph and n.mode == .morph and n.morph_to == p.morph_to;
     if (same_change and n.mode_ticks != p.mode_ticks + 1)
@@ -293,7 +286,9 @@ fn check_settles(gpa: std.mem.Allocator, settled: *KeySet, p: Player) !void {
 fn check_free_press(p: Player) Fail!void {
     if (!free(p.mode)) return;
     for (presses) |press| {
-        if (press == .none or (press == .parry and !p.shape().can_parry)) continue;
+        if (press == .none or (press == .parry and p.casts())) continue;
+        const no_spell = combat.classes.get(p.fighter()).spell == null;
+        if (press == .spell and no_spell) continue;
         if (press != .roll and !p.shape().armed) continue;
         const in: Player.Input = .{ .press = press, .mana = combat.max_mana };
         const n = step(p, in);

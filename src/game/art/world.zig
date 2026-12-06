@@ -24,6 +24,14 @@ pub const items = struct {
     pub const lantern_held = glowing(cell(2, 47));
     pub const slot = cell(3, 47);
     pub const soda = cell(4, 47);
+    pub const moon_ring = cell(5, 47);
+    pub const plated_ring = cell(6, 47);
+    pub const blood_ring = cell(7, 47);
+    pub const animal_ring = cell(8, 47);
+    pub const spark_scroll = cell(9, 47);
+    pub const burst_scroll = cell(10, 47);
+    // the left hand's quickslot marks under its icon: empty, filled, the active one
+    pub const pips = [3]u32{ cell(4, 48), cell(5, 48), cell(6, 48) };
 };
 
 pub const objects = struct {

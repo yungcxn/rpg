@@ -251,7 +251,7 @@ test "every move of every form and class shows frames its body strip has" {
     };
     for (std.enums.values(FormId)) |id| {
         const f = forms.get(id);
-        if (f.weapon) |w| try std.testing.expect(@backingInt(w) >= combat.weapons);
+        if (f.weapon) |w| try std.testing.expect(@backingInt(w) >= combat.in_hand);
     }
 }
 
@@ -259,8 +259,12 @@ test "a parry and a cast hold the overlay's wind up; the howl rears, then howls"
     const testing = std.testing;
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
-    for ([_]Move{ .parry, .bolt1, .nova }) |m| {
-        p.move = m;
+    const cases = [_]struct { Weapon, Move }{
+        .{ .rusty, .parry }, .{ .spark, .light1 }, .{ .burst, .heavy },
+    };
+    for (cases) |c| {
+        p.weapon = c[0];
+        p.move = c[1];
         p.mode_ticks = p.spec().windup;
         try testing.expectEqual(@as(u32, 0), p.swing_phase());
         try testing.expectEqual(@as(u32, 0), p.frame());
@@ -280,7 +284,7 @@ test "the wolf's overlays: claws for its claws and howl, a two paw rake for the 
     p.form = .wolf;
     for ([_]Move{ .light1, .light2, .light3, .howl }) |m| {
         p.move = m;
-        const claws = art.sword.block(@backingInt(Weapon.claws), .swing);
+        const claws = art.sword.block(combat.blades, .swing);
         try testing.expectEqual(claws, p.blade_block());
     }
     for ([_]Move{ .heavy, .charge, .charged }) |m| {
@@ -327,7 +331,7 @@ fn chain_press(p: *Player, press: Press) Move {
 
 test "each class chains its own number of lights, then starts over; heavy into heavy" {
     const testing = std.testing;
-    for (std.enums.values(Weapon)[0..combat.weapons]) |w| {
+    for (std.enums.values(Weapon)[0..combat.blades]) |w| {
         var p = Player.init(overworld.spawn);
         p.weapon = w;
         p.update(.{ .press = .light }, &overworld.solid);
@@ -450,7 +454,7 @@ test "a riposte goes on an empty bar and cannot be hurt; other moves need stamin
     try testing.expect(p.invulnerable() and p.events.spend == 0);
 }
 
-test "the weapon swaps only while free, round the three" {
+test "the right hand swaps only while free, round the blades and the owned scrolls" {
     const testing = std.testing;
     var p = Player.init(overworld.spawn);
     p.update(.{ .swap = true }, &overworld.solid);
@@ -462,42 +466,44 @@ test "the weapon swaps only while free, round the three" {
     p.update(.{ .swap = true }, &overworld.solid);
     p.update(.{ .swap = true }, &overworld.solid);
     try testing.expectEqual(Weapon.rusty, p.weapon);
+    var arms = combat.blade_arms;
+    arms.insert(.spark);
+    for ([_]Weapon{ .great, .saber, .spark, .rusty }) |want| {
+        p.update(.{ .swap = true, .arms = arms }, &overworld.solid);
+        try testing.expectEqual(want, p.weapon);
+    }
 }
 
-test "spells: bolt, bolt, nova; a light press weaves back; a finisher goes to the nova" {
+test "a scroll in hand: attack casts bolt, bolt, nova; heavy a nova; no parry or charge" {
     const testing = std.testing;
-    const full: Input = .{ .mana = combat.max_mana };
+    const full: Input = .{ .mana = combat.max_mana, .attack_held = true };
     var p = Player.init(overworld.spawn);
-    var spell = full;
-    spell.press = .spell;
-    p.update(spell, &overworld.solid);
-    try testing.expectEqual(Move.bolt1, p.move);
-    for ([_]Move{ .bolt2, .nova }) |want| {
-        while (p.mode_ticks < p.spec().chain_from) p.update(full, &overworld.solid);
-        p.update(spell, &overworld.solid);
-        try testing.expectEqual(want, p.move);
-    }
-    while (p.mode_ticks < p.spec().chain_from) p.update(full, &overworld.solid);
+    p.weapon = .spark;
     var light = full;
     light.press = .light;
-    p.update(light, &overworld.solid);
-    try testing.expectEqual(Move.light1, p.move);
-    for ([_]Move{ .light2, .light3 }) |_| {
-        while (p.mode_ticks < p.spec().chain_from) p.update(full, &overworld.solid);
+    for ([_]combat.Cast{ .bolt, .bolt, .nova }, 0..) |want, k| {
+        if (k > 0) while (p.mode_ticks < p.spec().chain_from) p.update(full, &overworld.solid);
         p.update(light, &overworld.solid);
+        try testing.expectEqual(want, p.spec().cast);
     }
-    try testing.expectEqual(Move.light3, p.move);
-    while (p.mode_ticks < p.spec().chain_from) p.update(full, &overworld.solid);
-    p.update(spell, &overworld.solid);
-    try testing.expectEqual(Move.nova, p.move);
+    _ = until_free(&p, .{}, 200);
+    p.update(.{ .press = .heavy, .mana = combat.max_mana }, &overworld.solid);
+    try testing.expectEqual(combat.Cast.nova, p.spec().cast);
+    _ = until_free(&p, .{}, 200);
+    p.update(.{ .press = .parry }, &overworld.solid);
+    try testing.expect(p.mode != .attack);
+    p.update(.{ .press = .light, .riposte_ok = true, .mana = combat.max_mana }, &overworld.solid);
+    try testing.expectEqual(Move.light1, p.move);
+    try testing.expect(p.move != .charge);
 }
 
 test "a spell without the mana for it is turned down; the cast comes as the wind up ends" {
     const testing = std.testing;
     var p = Player.init(overworld.spawn);
-    p.update(.{ .press = .spell, .mana = 5 }, &overworld.solid);
+    p.weapon = .spark;
+    p.update(.{ .press = .light, .mana = 5 }, &overworld.solid);
     try testing.expect(p.events.denied and p.mode != .attack);
-    p.update(.{ .press = .spell, .mana = 50 }, &overworld.solid);
+    p.update(.{ .press = .light, .mana = 50 }, &overworld.solid);
     var casts: u32 = 0;
     var at: u32 = 0;
     while (p.mode == .attack) {
@@ -508,7 +514,13 @@ test "a spell without the mana for it is turned down; the cast comes as the wind
         }
     }
     try testing.expectEqual(@as(u32, 1), casts);
-    try testing.expectEqual(@as(u32, combat.spec(.rusty, .bolt1).windup), at);
+    try testing.expectEqual(@as(u32, combat.spec(.spark, .light1).windup), at);
+}
+
+test "a blade has no spell: the spell press alone does nothing" {
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .spell, .mana = combat.max_mana }, &overworld.solid);
+    try std.testing.expect(p.mode != .attack and p.mode != .roll);
 }
 
 test "the greatsword is armored while its blade comes, not in its recovery" {
@@ -527,7 +539,7 @@ test "the greatsword is armored while its blade comes, not in its recovery" {
 test "morph: the change plays out untouchable, then the wolf fights with its own moves" {
     const testing = std.testing;
     var p = Player.init(overworld.spawn);
-    p.update(.{ .morph = true }, &overworld.solid);
+    p.update(.{ .morph = true, .ring = .wolf }, &overworld.solid);
     try testing.expect(p.events.morphing and p.mode == .morph and p.invulnerable());
     var n: u32 = 1;
     while (p.mode == .morph) : (n += 1) p.update(.{ .press = .light }, &overworld.solid);
@@ -539,15 +551,13 @@ test "morph: the change plays out untouchable, then the wolf fights with its own
     try testing.expectEqual(@as(u8, 2), @as(art.Size, @bitCast(p.sprite().size)).w);
 }
 
-test "the wolf: no parry, the spell key howls, no weapon swap, quicker on foot" {
+test "the wolf: no parry, the parry key howls, no weapon swap, quicker on foot" {
     const testing = std.testing;
     var p = Player.init(overworld.spawn);
     p.form = .wolf;
-    p.update(.{ .press = .parry }, &overworld.solid);
-    try testing.expect(p.mode != .attack);
     p.update(.{ .swap = true }, &overworld.solid);
     try testing.expect(!p.events.swapped and p.weapon == .rusty);
-    p.update(.{ .press = .spell }, &overworld.solid);
+    p.update(.{ .press = .parry }, &overworld.solid);
     try testing.expectEqual(Move.howl, p.move);
     var w = Player.init(overworld.spawn);
     w.form = .wolf;

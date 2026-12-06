@@ -1,4 +1,4 @@
-//! tests: the cyborg form and the morph choice (tap, hold with a push)
+//! tests: the cyborg form and the morph key with the ring in the left hand
 
 const std = @import("std");
 const art = @import("../art.zig");
@@ -16,82 +16,40 @@ fn run(p: *Player, input: Input, n: usize) void {
 
 fn change_into(p: *Player, target: FormId) void {
     p.form = if (target == .human) .wolf else .human;
-    p.last_form = target;
-    p.update(.{ .morph = true }, &overworld.solid);
+    p.update(.{ .morph = true, .ring = target }, &overworld.solid);
     while (p.mode == .morph) p.update(.{}, &overworld.solid);
 }
 
-test "a tap changes into the last form and back: first the wolf, then the cyborg once chosen" {
+test "no ring in the left hand: the morph key changes nothing and says so" {
     var p = Player.init(overworld.spawn);
     p.update(.{ .morph = true }, &overworld.solid);
-    try std.testing.expectEqual(FormId.wolf, p.morph_to);
-    while (p.mode == .morph) p.update(.{}, &overworld.solid);
-    try std.testing.expectEqual(FormId.wolf, p.form);
-    p.update(.{ .morph = true }, &overworld.solid);
-    try std.testing.expectEqual(FormId.human, p.morph_to);
-    while (p.mode == .morph) p.update(.{}, &overworld.solid);
-
-    change_into(&p, .cyborg);
-    try std.testing.expectEqual(FormId.cyborg, p.form);
-    p.update(.{ .morph = true }, &overworld.solid);
-    while (p.mode == .morph) p.update(.{}, &overworld.solid);
-    try std.testing.expectEqual(FormId.human, p.form);
-    try std.testing.expectEqual(FormId.cyborg, p.last_form);
-    p.update(.{ .morph = true }, &overworld.solid);
-    try std.testing.expectEqual(FormId.cyborg, p.morph_to);
+    try std.testing.expect(p.events.no_ring and p.mode == .idle and p.form == .human);
+    try std.testing.expect(!p.events.morphing);
 }
 
-test "hold with a push picks the form of that side, once the hold has lasted" {
-    for (std.enums.values(FormId)) |id| {
-        const dir = forms.get(id).pick;
-        const x: i2 = switch (dir) {
-            .left => -1,
-            .right => 1,
-            else => 0,
-        };
-        const y: i2 = if (dir == .down) 1 else 0;
+test "a tap with a ring changes into its form, a tap changes back, ring or not" {
+    for ([_]FormId{ .wolf, .cyborg }) |id| {
         var p = Player.init(overworld.spawn);
-        p.form = if (id == .human) .wolf else .human;
-        p.update(.{ .morph = true, .morph_held = true }, &overworld.solid);
-        run(&p, .{ .morph_held = true, .x = x, .y = y }, Player.pick_from_tick + 2);
+        p.update(.{ .morph = true, .ring = id }, &overworld.solid);
         try std.testing.expectEqual(id, p.morph_to);
+        try std.testing.expect(p.invulnerable());
         while (p.mode == .morph) p.update(.{}, &overworld.solid);
         try std.testing.expectEqual(id, p.form);
+        p.update(.{ .morph = true }, &overworld.solid);
+        try std.testing.expect(!p.events.no_ring);
+        try std.testing.expectEqual(FormId.human, p.morph_to);
+        while (p.mode == .morph) p.update(.{}, &overworld.solid);
+        try std.testing.expectEqual(FormId.human, p.form);
     }
 }
 
-test "a quick tap or a push without the key held leaves the choice alone" {
+test "a ring changed mid change, or a push, never turns the change" {
     var p = Player.init(overworld.spawn);
-    p.update(.{ .morph = true, .morph_held = true, .x = 1 }, &overworld.solid);
-    run(&p, .{ .x = 1 }, Player.pick_until_tick);
+    p.update(.{ .morph = true, .ring = .wolf }, &overworld.solid);
+    run(&p, .{ .ring = .cyborg, .x = 1, .morph = true }, 5);
     try std.testing.expectEqual(FormId.wolf, p.morph_to);
-    run(&p, .{ .morph_held = true, .x = 1 }, 3);
-    try std.testing.expectEqual(FormId.wolf, p.morph_to);
-
-    var q = Player.init(overworld.spawn);
-    q.update(.{ .morph = true, .morph_held = true }, &overworld.solid);
-    run(&q, .{ .morph_held = true, .x = 1, .y = 1 }, Player.pick_until_tick);
-    try std.testing.expectEqual(FormId.wolf, q.morph_to);
-    run(&q, .{ .morph_held = true, .y = -1 }, 2);
-    try std.testing.expectEqual(FormId.wolf, q.morph_to);
-}
-
-test "a pick restarts the change, never past its window, and the change is untouchable" {
-    var p = Player.init(overworld.spawn);
-    p.update(.{ .morph = true, .morph_held = true }, &overworld.solid);
-    run(&p, .{ .morph_held = true, .x = 1 }, Player.pick_from_tick);
-    try std.testing.expect(p.events.morphing and p.mode == .morph and p.invulnerable());
-    try std.testing.expectEqual(@as(u32, 2), p.mode_ticks);
-    run(&p, .{ .morph_held = true }, Player.pick_until_tick);
-    try std.testing.expect(p.mode == .morph or p.form == .cyborg);
-}
-
-test "a push toward the form being left calls the change off" {
-    var p = Player.init(overworld.spawn);
-    p.update(.{ .morph = true, .morph_held = true }, &overworld.solid);
-    run(&p, .{ .morph_held = true, .y = 1 }, Player.pick_from_tick);
-    try std.testing.expect(p.mode == .idle and p.form == .human and !p.events.morphed);
-    try std.testing.expect(!p.invulnerable());
+    while (p.mode == .morph) p.update(.{ .ring = .cyborg }, &overworld.solid);
+    try std.testing.expectEqual(FormId.wolf, p.form);
 }
 
 test "the cyborg draws its own cells in every mode and keeps the morph strip of its change" {

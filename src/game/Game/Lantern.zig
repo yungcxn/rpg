@@ -25,7 +25,7 @@ pub fn lantern_flame(game: *const Game) ?Flame {
 pub fn held_lantern(game: *const Game, me: art.Sprite) ?art.Sprite {
     const p = &game.player;
     const hands_free = p.mode != .roll and p.mode != .morph and p.shape().lantern;
-    if (game.inventory.held != .lantern or !hands_free) return null;
+    if (game.inventory.held() != .lantern or !hands_free) return null;
     const o = hand.get(game.player.dir);
     return art.sprite(me.x + o[0], me.y + o[1], art.items.lantern_held, 1, 1);
 }

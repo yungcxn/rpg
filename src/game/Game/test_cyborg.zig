@@ -34,16 +34,55 @@ test "the human roll and the wolf dash leave no line and no ring" {
     }
 }
 
-test "the morph key held with a push picks the cyborg, the gauge is shared" {
+test "the plated-ring in the active left slot: a tap changes into the cyborg, gauge shared" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
+    _ = g.inventory.add(.moon_ring, 1);
+    _ = g.inventory.add(.plated_ring, 1);
+    g.step(util.press(.left_hand));
+    try t.expectEqual(@as(?@import("../items.zig").Item, .plated_ring), g.inventory.held());
+    try t.expectEqual(Game.Hint.cycle, g.hint);
+    g.step(.empty);
     g.step(util.press(.morph));
-    var held: input.Actions = .empty;
-    held.insert(.morph);
-    held.insert(.right);
-    for (0..12) |_| g.step(held);
     try t.expectEqual(Player.FormId.cyborg, g.player.morph_to);
     while (g.player.mode == .morph) g.step(.empty);
     try t.expect(g.player.form == .cyborg and g.wolf_time < Game.wolf_max);
-    try t.expect(g.sounds.contains(.morph_in) or g.player.mode == .idle);
+    g.step(util.press(.morph));
+    try t.expectEqual(Player.FormId.human, g.player.morph_to);
+}
+
+test "no ring in hand: the morph key huffs, the left slot blinks, a hint says why" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    _ = g.inventory.add(.lantern, 1);
+    g.step(util.press(.morph));
+    try t.expect(g.player.mode != .morph and g.player.form == .human);
+    try t.expect(g.sounds.contains(.tired) and g.hint == .no_ring and g.hint_t <= 1);
+    _ = g.inventory.add(.blood_ring, 1);
+    g.step(util.press(.left_hand));
+    g.step(.empty);
+    g.step(util.press(.morph));
+    try t.expect(g.player.mode != .morph and g.hint == .cold_ring);
+}
+
+test "dev start: every ring and scroll, the moon-ring active; a fresh start owns none" {
+    const t = std.testing;
+    const g = Game.init(&world_mod.overworld);
+    if (!@import("../tree.zig").dev_start) return;
+    try t.expectEqual(@as(?@import("../items.zig").Item, .moon_ring), g.inventory.held());
+    try t.expect(g.inventory.arms().contains(.spark) and g.inventory.arms().contains(.burst));
+    try t.expect(g.tree.branch_open(.vampire));
+    var f = Game.init_plain(&world_mod.overworld);
+    f.step(.empty);
+    try t.expect(f.inventory.ring() == null and !f.tree.branch_open(.werewolf));
+    try t.expect(f.tree.branch_open(.blade));
+}
+
+test "the moon-ring lies by the lantern near the spawn, the plated-ring by the banger" {
+    const t = std.testing;
+    const w = &world_mod.overworld;
+    for ([_]@import("../items.zig").Item{ .moon_ring, .plated_ring }) |it| {
+        const i = std.mem.indexOfScalar(@import("../items.zig").Item, w.pickup_item, it).?;
+        try t.expect(!w.solid[Game.tile_index(w.pickup_pos[i])]);
+    }
 }

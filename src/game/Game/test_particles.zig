@@ -61,6 +61,7 @@ test "particles: the same inputs give the same particles (replays, golden frames
         g.teleport(26, 30);
         g.day_tick = 22 * lighting.ticks_per_hour;
         _ = g.inventory.add(.lantern, 1);
+        if (g.inventory.held() != .lantern) g.inventory.put_left(.lantern);
         g.weather_forced = .{ .kind = .rain, .strength = 1 };
     }
     var run = press(.right);
@@ -126,6 +127,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     for (0..60) |_| g.step(.empty);
     try t.expectEqual(@as(usize, 0), g.parts.count(.ember));
     _ = g.inventory.add(.lantern, 1);
+    if (g.inventory.held() != .lantern) g.inventory.put_left(.lantern);
     var embers: usize = 0;
     for (0..120) |_| {
         g.step(.empty);

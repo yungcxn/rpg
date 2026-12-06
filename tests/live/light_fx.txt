@@ -20,8 +20,8 @@ fx shadows on
 step 2
 probe
 expect diff>0.4 dcenter<-0.015
-# the lantern only lights while in hand: Q puts it away, the center goes dark (-0.285)
-tap item
+# the lantern only lights while in hand: Left cycles it away, the center goes dark (-0.285)
+tap left_hand
 step 2
 probe
 expect dcenter<-0.15 diff>5

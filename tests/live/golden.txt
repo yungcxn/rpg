@@ -82,7 +82,8 @@ step 5
 golden arc_thrust_right
 release
 step 60
-# the werewolf after its change
+# the werewolf after its change (the moon-ring worn in the active left slot)
+give moon_ring
 tap morph
 step 120
 golden wolf

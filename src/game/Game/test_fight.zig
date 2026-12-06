@@ -165,13 +165,14 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
     try t.expectEqual(@as(f32, max_stamina - combat.spec(.rusty, .heavy).stamina), h.stamina);
 }
 
-test "a bolt flies from the hand and hits a robot down the line; it costs mana" {
+test "a bolt flies from the spark scroll and hits a robot down the line; it costs mana" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     _ = robot_target(&g, 70);
-    g.step(press(.spell));
-    try t.expectEqual(Player.Move.bolt1, g.player.move);
-    try t.expectEqual(@as(f32, combat.max_mana - combat.spec(.rusty, .bolt1).mana), g.mana);
+    g.player.weapon = .spark;
+    g.step(press(.attack));
+    try t.expectEqual(combat.Cast.bolt, g.player.spec().cast);
+    try t.expectEqual(@as(f32, combat.max_mana - combat.spec(.spark, .light1).mana), g.mana);
     var flew = false;
     for (0..60) |_| {
         g.step(.empty);
@@ -202,10 +203,11 @@ test "the nova hits every robot around the player" {
     var g = Game.init_plain(&world_mod.overworld);
     _ = robot_target(&g, 20);
     g.player.mode = .attack;
-    g.player.move = .nova;
-    g.player.mode_ticks = combat.spec(.rusty, .nova).windup;
+    g.player.weapon = .burst;
+    g.player.move = .light1;
+    g.player.mode_ticks = combat.spec(.burst, .light1).windup;
     Hits.cast(&g, .nova);
-    const left = grazer.hp - combat.spec(.rusty, .nova).damage;
+    const left = grazer.hp - combat.spec(.burst, .light1).damage;
     try t.expectEqual(@as(u8, left), g.robots.hp[0]);
 }
 
@@ -254,7 +256,7 @@ test "juice: each weapon swings and hits robots with its own sound" {
         .{ .swing_great, .clank_heavy, .clank_heavy },
         .{ .swing_saber, .sizzle_hit, .sizzle_hit },
     };
-    for (std.enums.values(Player.Weapon)[0..combat.weapons], want) |w, snd| {
+    for (std.enums.values(Player.Weapon)[0..combat.blades], want) |w, snd| {
         var g = Game.init_plain(&world_mod.overworld);
         _ = robot_target(&g, 22);
         g.robots.hp[0] = 100;
@@ -285,7 +287,8 @@ test "juice: a parry clangs and flashes, a bolt bursts where it lands, the nova 
     }
     try t.expect(flashed and clang);
     var b = Game.init_plain(&world_mod.overworld);
-    b.step(press(.spell));
+    b.player.weapon = .spark;
+    b.step(press(.attack));
     var popped = false;
     for (0..80) |_| {
         b.step(.empty);

@@ -93,10 +93,12 @@ pub const static = [4]u32{ cell(75, 45), cell(76, 45), cell(77, 45), cell(78, 45
 pub const separator = cell(79, 45);
 pub const heart_flash = cell(80, 45);
 pub const heart_chips = [2]u32{ cell(81, 45), cell(82, 45) };
-pub const weapon_sign = [3][3]u32{
+pub const weapon_sign = [5][3]u32{
     .{ cell(83, 45), cell(84, 45), cell(85, 45) },
     .{ cell(86, 45), cell(87, 45), cell(88, 45) },
     .{ cell(89, 45), cell(90, 45), cell(91, 45) },
+    .{ cell(92, 45), cell(93, 45), cell(94, 45) },
+    .{ cell(95, 45), cell(96, 45), cell(97, 45) },
 };
 pub const pad = struct {
     pub const cross = cell(90, 84);
