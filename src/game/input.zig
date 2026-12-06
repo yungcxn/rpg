@@ -22,12 +22,14 @@ pub const Action = enum {
     menu,
     tree,
     cards,
+    browse_up,
+    browse_down,
 };
 pub const Actions = std.EnumSet(Action);
 
 pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
-    .up = &.{ .w, .up },
-    .down = &.{ .s, .down },
+    .up = &.{.w},
+    .down = &.{.s},
     .left = &.{.a},
     .right = &.{.d},
     .run = &.{ .left_control, .right_control },
@@ -44,6 +46,8 @@ pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
     .menu = &.{.escape},
     .tree = &.{ .t, .u },
     .cards = &.{.b},
+    .browse_up = &.{.up},
+    .browse_down = &.{.down},
 });
 
 pub const labels = std.enums.EnumArray(Action, []const u8).init(.{
@@ -65,6 +69,8 @@ pub const labels = std.enums.EnumArray(Action, []const u8).init(.{
     .menu = "Close",
     .tree = "Tree",
     .cards = "Cards",
+    .browse_up = "Browse",
+    .browse_down = "Browse",
 });
 const moves = [_]Action{ .up, .left, .down, .right };
 
@@ -116,7 +122,13 @@ fn entry(comptime action: Action) Entry {
 }
 
 pub const menu_groups = [_]Group{
-    .{ .title = "Move", .entries = entries(&.{ .up, .run, .roll, .interact, .bag, .tree }) },
+    .{
+        .title = "Move",
+        .entries = entries(&.{ .up, .run, .roll, .interact, .bag, .tree }) ++ &[_]Entry{.{
+            .label = labels.get(.browse_up),
+            .keys = &.{ key_name(.up), key_name(.down) },
+        }},
+    },
     .{
         .title = "Fight",
         .entries = entries(&.{ .attack, .heavy, .parry, .swap, .left_hand, .morph, .cards }),

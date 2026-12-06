@@ -286,7 +286,8 @@ fn check_settles(gpa: std.mem.Allocator, settled: *KeySet, p: Player) !void {
 fn check_free_press(p: Player) Fail!void {
     if (!free(p.mode)) return;
     for (presses) |press| {
-        if (press == .none or (press == .parry and p.casts())) continue;
+        const no_parry = p.casts() or !p.shape().can_parry;
+        if (press == .none or (press == .parry and no_parry)) continue;
         const no_spell = combat.classes.get(p.fighter()).spell == null;
         if (press == .spell and no_spell) continue;
         if (press != .roll and !p.shape().armed) continue;

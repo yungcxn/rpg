@@ -58,7 +58,7 @@ const clips = [_]Clip{
     .{ .name = "hurt", .at = .hazard, .health = 4, .script = into_thorns },
     .{ .name = "tired", .stamina = 0, .script = three_swipes },
     .{ .name = "idle", .script = "step 600" },
-    .{ .name = "howl_night", .hour = 23, .answered = true, .script = "tap parry\nstep 280" },
+    .{ .name = "howl_night", .hour = 23, .answered = true, .script = "tap heavy\nstep 280" },
     .{ .name = "forced_back", .gauge = 20, .script = "step 90" },
     .{ .name = "human_walk_grass", .human = true, .script = walk_legs },
     .{ .name = "human_walk_path", .human = true, .at = .{ .ground = .path }, .script = walk_legs },

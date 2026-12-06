@@ -192,12 +192,14 @@ pub fn step(self: *Game, raw: input.Actions) void {
     self.step_hands(self.with_arrows(raw));
 }
 
-// in a window the left and right arrows browse, as the d-pad does
+// in a window the arrows browse, as the d-pad does; in the world up and down do nothing yet
 fn with_arrows(self: *const Game, raw: input.Actions) input.Actions {
     if (!(self.menu_open or self.bag_open or self.tree_open or self.cards_open)) return raw;
     var out = raw;
     if (raw.contains(.left_hand)) out.insert(.left);
     if (raw.contains(.swap)) out.insert(.right);
+    if (raw.contains(.browse_up)) out.insert(.up);
+    if (raw.contains(.browse_down)) out.insert(.down);
     return out;
 }
 

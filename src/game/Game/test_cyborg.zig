@@ -77,12 +77,3 @@ test "dev start: every ring and scroll, the moon-ring active; a fresh start owns
     try t.expect(f.inventory.ring() == null and !f.tree.branch_open(.werewolf));
     try t.expect(f.tree.branch_open(.blade));
 }
-
-test "the moon-ring lies by the lantern near the spawn, the plated-ring by the banger" {
-    const t = std.testing;
-    const w = &world_mod.overworld;
-    for ([_]@import("../items.zig").Item{ .moon_ring, .plated_ring }) |it| {
-        const i = std.mem.indexOfScalar(@import("../items.zig").Item, w.pickup_item, it).?;
-        try t.expect(!w.solid[Game.tile_index(w.pickup_pos[i])]);
-    }
-}

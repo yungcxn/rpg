@@ -182,9 +182,10 @@ pub fn afterimages(self: *const Player, out: *[trail_ticks / trail_gap][2]f32) [
     return out[0..n];
 }
 
-// a form that cannot parry howls on the parry key (the claws' spell; none: dropped in `begin`)
+// heavy outside a run casts the class's spell when it has one (the wolf howls, pounces in a run)
 fn own_press(self: *const Player, press: Press) Press {
-    return if (press == .parry and !self.shape().can_parry) .spell else press;
+    const spell = combat.classes.get(self.fighter()).spell != null;
+    return if (press == .heavy and spell and self.mode != .run) .spell else press;
 }
 
 fn remember(self: *Player, press: Press) void {
