@@ -59,6 +59,131 @@
       ]
     },
     {
+      "id": "bag-kept-5",
+      "title": "bag: Kept holds 5 places, the refusal clunk goes",
+      "state": "running",
+      "at": "2026-12-06 18:42",
+      "after": [],
+      "notes": [
+        "kb/design.txt bag; src/game/Bag.zig, scene/windows.zig"
+      ],
+      "job": "ui-bag-1",
+      "lane": "ui-bag"
+    },
+    {
+      "id": "f3-coverage",
+      "title": "F3 coverage enforced: exhaustive switch over creature kinds",
+      "state": "running",
+      "at": "2026-12-06 18:42",
+      "after": [],
+      "notes": [
+        "kb/debug-view.txt F3 coverage; lanes add their F3 entry"
+      ],
+      "job": "f3-coverage-1",
+      "lane": "f3-coverage"
+    },
+    {
+      "id": "human-lift",
+      "title": "human lift and carry held realistically: a new round",
+      "state": "running",
+      "at": "2026-12-06 18:42",
+      "after": [],
+      "notes": [
+        "the user: not on top of the sprite, more realistic"
+      ],
+      "job": "human-lift-1",
+      "lane": "human-lift"
+    },
+    {
+      "id": "leopard-ears",
+      "title": "leopard side view ears: a small round",
+      "state": "running",
+      "at": "2026-12-06 18:42",
+      "after": [],
+      "notes": [
+        "the rest of right and up accepted"
+      ],
+      "job": "leopard-ears-1",
+      "lane": "leopard-ears"
+    },
+    {
+      "id": "map-native",
+      "title": "map edit 31 s: run map.build natively in tools/world.zig",
+      "state": "running",
+      "at": "2026-12-06 18:42",
+      "after": [],
+      "notes": [
+        "the user: yes, with the tree spots as a blob too (kb/perf.txt next)",
+        "needs @compileError checks as a fail helper, bake.finish without comptime slices"
+      ],
+      "job": "map-native-1",
+      "lane": "map-native"
+    },
+    {
+      "id": "sfx-adpcm",
+      "title": "sounds to adpcm, int mixer and the pcm sfx path deleted",
+      "state": "running",
+      "at": "2026-12-06 18:42",
+      "after": [],
+      "notes": [
+        "kb/audio.txt sfx format 2026-12-06"
+      ],
+      "job": "sfx-adpcm-1",
+      "lane": "sfx-adpcm"
+    },
+    {
+      "id": "bag-scrolls-hidden",
+      "title": "the bag lists no scrolls: their item icons are never seen",
+      "state": "running",
+      "at": "2026-12-06 20:30",
+      "after": [],
+      "notes": [
+        "ctl give spark_scroll and burst_scroll: bag shows only rings (Kept) and food",
+        "hud-bag lane owns the bag; decide if scrolls get a bag row"
+      ],
+      "job": "ui-bag-1",
+      "lane": "ui-bag"
+    },
+    {
+      "id": "hud-card-minis-over-hearts",
+      "title": "hud: the worn card minis cover hearts 4 to 6",
+      "state": "running",
+      "at": "2026-12-06 20:30",
+      "after": [],
+      "notes": [
+        "seen in a headless frame with 3 worn and 8 hearts (cards-review-1 shots/hudx6.png);",
+        "the hud-bag lane redraws the hud, check there first"
+      ],
+      "job": "ui-bag-1",
+      "lane": "ui-bag"
+    },
+    {
+      "id": "sfx-clicks-pcm",
+      "title": "morph_in, thunder_near, thunder read 5, 7, 2 clicks in pcm",
+      "state": "running",
+      "at": "2026-12-06 20:30",
+      "after": [],
+      "notes": [
+        "the meter through the float mixer, lane perf-material; the sounds test should catch it"
+      ],
+      "job": "sfx-adpcm-1",
+      "lane": "sfx-adpcm"
+    },
+    {
+      "id": "ui-gaps",
+      "title": "ui gaps: page turns, action icons, stacks of 9, wolf sign",
+      "state": "running",
+      "at": "2026-12-06 20:30",
+      "after": [],
+      "notes": [
+        "no text turns a page yet; the controls menu lacks action icons",
+        "the wolf form hides the weapon sign; pad glyphs only in controls",
+        "the share glyph weak"
+      ],
+      "job": "ui-bag-1",
+      "lane": "ui-bag"
+    },
+    {
       "id": "binder-code",
       "title": "the card binder in code",
       "state": "ready",
@@ -101,18 +226,6 @@
         "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
         "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
         "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
-      ]
-    },
-    {
-      "id": "ui-gaps",
-      "title": "ui gaps: page turns, action icons, stacks of 9, wolf sign",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "no text turns a page yet; the controls menu lacks action icons",
-        "the wolf form hides the weapon sign; pad glyphs only in controls",
-        "the share glyph weak"
       ]
     },
     {
@@ -188,26 +301,6 @@
       ]
     },
     {
-      "id": "f3-coverage",
-      "title": "F3 coverage enforced: exhaustive switch over creature kinds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "kb/debug-view.txt F3 coverage; lanes add their F3 entry"
-      ]
-    },
-    {
-      "id": "human-lift",
-      "title": "human lift and carry held realistically: a new round",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "the user: not on top of the sprite, more realistic"
-      ]
-    },
-    {
       "id": "kite-verdict",
       "title": "kite: drop calm and ride and the dive, gust flight only",
       "state": "ready",
@@ -215,16 +308,6 @@
       "after": [],
       "notes": [
         "kb/mob-specialties.txt kite and pigeonhole verdicts"
-      ]
-    },
-    {
-      "id": "leopard-ears",
-      "title": "leopard side view ears: a small round",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "the rest of right and up accepted"
       ]
     },
     {
@@ -249,16 +332,6 @@
       ]
     },
     {
-      "id": "sfx-adpcm",
-      "title": "sounds to adpcm, int mixer and the pcm sfx path deleted",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "kb/audio.txt sfx format 2026-12-06"
-      ]
-    },
-    {
       "id": "tree-clusters",
       "title": "trees: clustered sprite variants, the willow reworked",
       "state": "ready",
@@ -266,27 +339,6 @@
       "after": [],
       "notes": [
         "kb/world-plan.txt trees 2026-12-06: no big air gaps between trunks"
-      ]
-    },
-    {
-      "id": "bag-kept-5",
-      "title": "bag: Kept holds 5 places, the refusal clunk goes",
-      "state": "ready",
-      "at": "2026-12-06 19:40",
-      "after": [],
-      "notes": [
-        "kb/design.txt bag; src/game/Bag.zig, scene/windows.zig"
-      ]
-    },
-    {
-      "id": "map-native",
-      "title": "map edit 31 s: run map.build natively in tools/world.zig",
-      "state": "ready",
-      "at": "2026-12-06 19:40",
-      "after": [],
-      "notes": [
-        "the user: yes, with the tree spots as a blob too (kb/perf.txt next)",
-        "needs @compileError checks as a fail helper, bake.finish without comptime slices"
       ]
     },
     {
@@ -600,17 +652,6 @@
       ]
     },
     {
-      "id": "hud-card-minis-over-hearts",
-      "title": "hud: the worn card minis cover hearts 4 to 6",
-      "state": "idea",
-      "at": "2026-12-06 17:12",
-      "after": [],
-      "notes": [
-        "seen in a headless frame with 3 worn and 8 hearts (cards-review-1 shots/hudx6.png);",
-        "the hud-bag lane redraws the hud, check there first"
-      ]
-    },
-    {
       "id": "review-nav-wide",
       "title": "review.js: 140 step buttons run off the page width",
       "state": "idea",
@@ -618,16 +659,6 @@
       "after": [],
       "notes": [
         "the step row does not wrap (perf-material page, 5395 px wide shot)"
-      ]
-    },
-    {
-      "id": "sfx-clicks-pcm",
-      "title": "morph_in, thunder_near, thunder read 5, 7, 2 clicks in pcm",
-      "state": "idea",
-      "at": "2026-12-06 17:20",
-      "after": [],
-      "notes": [
-        "the meter through the float mixer, lane perf-material; the sounds test should catch it"
       ]
     },
     {
@@ -663,17 +694,6 @@
         "forms-plan.txt: no bats; design.txt (later): a bat swarm, and the tree has swarm_2",
         "faces agent/art/vampire/face_*.txt draw orange eyes; design.txt: red eyes always",
         "morphs.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
-      ]
-    },
-    {
-      "id": "bag-scrolls-hidden",
-      "title": "the bag lists no scrolls: their item icons are never seen",
-      "state": "idea",
-      "at": "2026-12-06 17:31",
-      "after": [],
-      "notes": [
-        "ctl give spark_scroll and burst_scroll: bag shows only rings (Kept) and food",
-        "hud-bag lane owns the bag; decide if scrolls get a bag row"
       ]
     },
     {
