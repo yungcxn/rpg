@@ -1,3 +1,5 @@
+//! the swap chain: support query, creation and recreation, image views
+
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const Base = @import("Base.zig");

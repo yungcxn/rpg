@@ -1,6 +1,6 @@
-// card art for the binder: the folio, the 21 card faces (generic ink bodies, the perk's effect
-// in color), halves, thumbs, edges, the lattice back and the hud minis, drawn in code and set
-// into the menu atlas under the skill tree (src/game/art/card_parts.zig says where)
+//! px cards: draws the card binder's art into the menu atlas under the skill tree
+
+// src/game/art/card_parts.zig says where the parts sit
 const std = @import("std");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");

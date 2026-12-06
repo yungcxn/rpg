@@ -1,8 +1,5 @@
-// the soft limiter on the master bus, after the mix: stereo linked, no latency. below the
-// ceiling the gain is exactly 1 and the signal passes untouched. a peak over it pulls the gain
-// down with a fast attack (a quarter of a millisecond) and lets it back over a slow release;
-// what the attack lets through meanwhile is bent into the headroom above the ceiling by a
-// tanh knee, so the output never reaches full scale and never wraps or hard clips.
+//! the soft limiter on the master bus: untouched below the ceiling, a tanh knee above
+
 const std = @import("std");
 const synth = @import("synth");
 

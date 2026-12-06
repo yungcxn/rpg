@@ -1,5 +1,5 @@
-// items: one enum, a comptime table of what each item is, and the inventory. key items
-// (unique, held in hand) live in a bitset, consumables in a small fixed bag of stacks.
+//! items: one enum, a comptime table of what each is, and the inventory
+
 const std = @import("std");
 const art = @import("art.zig");
 

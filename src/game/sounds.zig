@@ -1,3 +1,5 @@
+//! the game's sounds as chip segment recipes, collected into the build's sfx set
+
 const std = @import("std");
 const synth = @import("synth");
 const specials = @import("sounds/specials.zig");

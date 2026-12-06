@@ -1,3 +1,5 @@
+//! integer hash rolls shared by the ambience, so a replay hears the same
+
 pub const ticks_per_second = 60;
 
 pub fn mix(v0: u32, salt: u32) u32 {

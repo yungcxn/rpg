@@ -1,4 +1,5 @@
-// the particle recipes: sprays and bursts off bodies, the ground, the cables and the trees.
+//! particle recipes: sprays and bursts off bodies, ground, cables and trees
+
 const std = @import("std");
 const art = @import("../art.zig");
 const ambience = @import("../ambience.zig");

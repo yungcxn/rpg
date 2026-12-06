@@ -1,3 +1,5 @@
+//! chip recipes of the player's footsteps by ground, roll and hop
+
 const recipe = @import("recipe.zig");
 
 const Seg = recipe.Seg;

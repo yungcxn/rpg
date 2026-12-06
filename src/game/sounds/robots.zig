@@ -1,3 +1,5 @@
+//! chip recipes of the robots: beeps, whines and their parts
+
 const recipe = @import("recipe.zig");
 
 const Seg = recipe.Seg;

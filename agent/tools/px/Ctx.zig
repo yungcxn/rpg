@@ -1,3 +1,5 @@
+//! the context of one px command: io, the sheet and the grid and font files
+
 const std = @import("std");
 const png = @import("png");
 const font = @import("../font.zig");

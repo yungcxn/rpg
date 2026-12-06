@@ -1,5 +1,5 @@
-// control socket for scripted play: a unix stream socket, one client, nonblocking, polled
-// once per frame. the client sends commands as lines, every command gets one reply line.
+//! control socket for scripted play: one client, polled once per frame, a reply line per command
+
 const std = @import("std");
 const c = std.c;
 

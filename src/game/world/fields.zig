@@ -1,4 +1,5 @@
-// flora fields, forests, decor and the hatch clusters over the builder.
+//! flora fields, forests, decor and hatch clusters over the builder
+
 const std = @import("std");
 const art = @import("../art.zig");
 const flora = @import("../flora.zig");

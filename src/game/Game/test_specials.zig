@@ -1,4 +1,5 @@
-// the mob specialties in the whole game: sounds, particles and the player's hurt around each.
+//! tests: the mob specialties across the game: sounds, particles and the player's hurt
+
 const std = @import("std");
 const world_mod = @import("../world.zig");
 const robots_mod = @import("../robots.zig");

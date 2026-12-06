@@ -1,3 +1,5 @@
+//! counts the sounds a stretch of ticks fires, for tests and tools
+
 const std = @import("std");
 const engine = @import("engine");
 const call = engine.call;

@@ -1,8 +1,5 @@
-// the werewolf's moments as clips for zig build listen (tests/listen.zig): the game with the
-// player changed into the wolf on a stretch of one ground or beside a thing, a scripted few
-// seconds each (control commands), and only the player's own sounds mixed: the ambience's
-// one shots left out, no beds, of the live calls only a fox (the howl's answer), the open
-// field's echo. wolf_<moment>.wav and a line each in lufs.txt (lufs, peak, clicks).
+//! the werewolf's moments as clips for zig build listen
+
 const std = @import("std");
 const engine = @import("engine");
 const sim = @import("sim");

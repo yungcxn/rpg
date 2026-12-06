@@ -1,4 +1,5 @@
-// rogue robots: per kind comptime rows (creatures), struct of arrays, deterministic.
+//! rogue robots: per kind comptime rows, struct of arrays, deterministic
+
 const std = @import("std");
 const grid = @import("world/grid.zig");
 const sight = @import("sight.zig");

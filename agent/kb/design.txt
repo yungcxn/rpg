@@ -718,3 +718,18 @@ the human (the user 2026-12-04, crew human-kit concept):
 - narrow screens (the user 2026-12-05): the view keeps its 320 px width; 4:3 and 16:10 screens
   get a taller view instead of a narrower one, so every layout is checked at one width (built
   2026-12-05, kb/ui.txt our frame).
+- answers (the user 2026-12-06, chat): a gold card put on a free slot while another gold is
+  worn opens the slot pick to swap in place. Specialties as recommended: the lawn shove stops
+  at the grazer's own lawn, the crab rolls 4 ways, a rolling crab clinks, Footing topples at
+  two hits within 90 ticks. Tree blade node twigs: clumps along the twig (not lollipops).
+- actors load only inside the view plus a fixed padding past its edges (the user 2026-12-06):
+  outside it no mob is simulated, so no kind plays at a distance; one padding for every kind.
+- a second reference source: yes (the user 2026-12-06); the user fetches the sheets by hand
+  (the spriters resource refuses scripts) into agent/reference/hand/<game>/.
+- agent docs: unpicked ideas go to a decided against kb, not kept as open ideas (the user
+  2026-12-06, "i want reduced compatibility", read as less to keep in sync).
+- every .zig file opens with one //! line saying what it is; a // why line the code cannot
+  show is fine (the user 2026-12-06; linecap checks the header).
+- agent/reference is rebuilt by hand by the user, who writes its catalog (2026-12-06); after
+  "art reference folder done" it is rescanned into a workable reference, and visual work
+  starts by asking the user which references to draw from.

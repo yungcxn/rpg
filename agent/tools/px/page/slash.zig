@@ -1,3 +1,5 @@
+//! a slash sweep drawn as a band with speed lines and a ghost line
+
 const std = @import("std");
 const Canvas = @import("Canvas.zig");
 const fx = @import("fx.zig");

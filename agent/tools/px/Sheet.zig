@@ -1,3 +1,5 @@
+//! reading, writing and listing the sheet's tiles and rects for px
+
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");

@@ -15,7 +15,7 @@ project:
   procedures, plans), concise. A doc line restating code is cut, or the code is fixed so
   it explains itself.
 
-layout (the code says the rest; module headers say what each file does):
+layout (the code says the rest; each .zig opens with one //! line, linecap checks):
 - src/engine/: reusable systems, module engine (renderer vk + spirv shaders, audio).
   Never imports game code (zig rejects imports outside a module root).
 - src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
@@ -107,6 +107,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - refsound: search <words> | fetch: real cc0 recordings to study (freesound api, the
   user's token in ~/.config/rpg/freesound.token, never printed); manifest
   agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
+- kitframes: [names...]: the blender kit frames px page reads (r_<name>.txt, vampire looks,
+  werewolf levels) into agent/reference/kitframes (ignored); run under heavy.zig.
 - linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--offscreen] [--size WxH] [--arg x] builds (zig build install), starts the game paused,
@@ -116,12 +118,15 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
   shape synth elevate film grade compose smear blade pose rot outline grow bladespec font
-  rakespec raster rasterize free shots pair diff page structure (playbooks/pixel-art.txt,
+  rakespec raster rasterize free shots pair diff churn page structure (playbooks/pixel-art.txt,
   art.txt, 3d-pixel.txt). structure: islands and seams of a png region; naming wood colors adds
   the botany checks (hole, pole, tip: agent/tools/raster/botany.zig, also in every px raster
   render with bark); the gate runs it on the tree (assets/menu.png rows 0 to 470).
   page <grid dir> <out dir> [name ...]: the review strips s_<name>.txt of the forms kits from
   the blender kit frames r_<name>.txt (px view makes the png).
+  churn <strip --cell WxH | frames... | sheet --rect x,y,w,h --frames N | --refs>: changed px per
+  frame step of a cycle, min, median, max; pass or over (exit 1) against the median of the
+  reference cycles (kb/churn-refs.txt; numbers kb/art-grading.txt; playbooks/art.txt motion).
 - loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
   clicks. listen (zig build listen [-- <dir>]): tests/listen/*.txt as wav clips (kb/audio.txt).
 - same_frame: the offscreen frame equals the window's, pixel for pixel (tests/live/

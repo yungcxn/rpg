@@ -1,8 +1,5 @@
-// the botany checks of a tree on a class map (playbooks/art.txt step 4, botany, not only
-// topology): holes (sky or leaves enclosed by wood: a branch that rejoins), poles (a bare
-// stick over open sky running into a leaf mass) and tips (a blunt branch end in open sky, or in
-// front of foliage when the wood hidden behind the leaves is known). Used by raster's
-// structure check (classes from the visible parts) and px structure (classes from colors)
+//! the botany checks of a tree on a class map: holes, poles and blunt tips
+
 const std = @import("std");
 
 pub const Class = enum(u8) { sky, wood, leaf, edge, other };

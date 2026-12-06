@@ -1,5 +1,5 @@
-// what the info line says about each node: its name, one line about it, placeholders until
-// the user picks the names (kb/hands-tree.txt)
+//! what the info line says about each node: its name and one line
+
 const std = @import("std");
 const nodes = @import("nodes.zig");
 const text = @import("../text.zig");

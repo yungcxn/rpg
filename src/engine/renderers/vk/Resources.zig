@@ -1,6 +1,5 @@
-// gpu data of the renderer: sheet colors, sheet material, map and menu atlas images, the
-// scene pass target (gbuf, sized like the window), the sun's shadow map (fixed size), per frame
-// sprite and light ubos, and the one descriptor set all passes use.
+//! gpu data of the renderer: atlases, scene and shadow targets, per frame ubos, descriptor set
+
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");

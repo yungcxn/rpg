@@ -1,3 +1,5 @@
+//! building blocks of chip sound recipes: tremolo, relay, gust, rest and more
+
 const std = @import("std");
 const synth = @import("synth");
 

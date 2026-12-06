@@ -1,3 +1,5 @@
+//! the whole game state of one run: player, world, machines, menus and the tick that steps them
+
 const std = @import("std");
 const art = @import("art.zig");
 const world_mod = @import("world.zig");

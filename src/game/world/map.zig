@@ -1,4 +1,5 @@
-// the overworld's map: every stamp, road, field, house and thing placed, then baked.
+//! the overworld's map: every stamp, road, field, house and thing placed, then baked
+
 const art = @import("../art.zig");
 const types = @import("types.zig");
 const Builder = @import("Builder.zig");

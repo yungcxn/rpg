@@ -1,3 +1,5 @@
+//! one graphics pipeline built from spirv shader modules
+
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const util = @import("util.zig");

@@ -1,3 +1,5 @@
+//! the sound of the land as the sim fires it: beds, calls and the room, by place and hour
+
 const std = @import("std");
 const engine = @import("engine");
 const wind = engine.wind;

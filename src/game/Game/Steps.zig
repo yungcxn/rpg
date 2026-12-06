@@ -1,4 +1,5 @@
-// the player's own sounds: footfalls, growls, breath, and where the world is heard from.
+//! the player's own sounds: footfalls, growls, breath, and where the world is heard from
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");

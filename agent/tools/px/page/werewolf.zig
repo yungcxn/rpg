@@ -1,3 +1,5 @@
+//! the werewolf form's strip frames
+
 const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");

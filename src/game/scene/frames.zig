@@ -1,4 +1,5 @@
-// frames and timings the actors share
+//! frames and timings the actors share
+
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");
 const robots_mod = @import("../robots.zig");

@@ -1,3 +1,5 @@
+//! the software rasterizer of the art tools: materials, shots and renders
+
 const material_lib = @import("raster/materials.zig");
 const shot = @import("raster/shot.zig");
 const render_lib = @import("raster/render.zig");

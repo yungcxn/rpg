@@ -1,10 +1,5 @@
-// the voices as clips for zig build listen (tests/listen.zig): each demo one or more speakers
-// typing their pages in the game, one after another, the player facing the princess at noon
-// in clear weather, E pressed half a second after a page is done. writes voice_<name>.wav
-// (the whole mix, ambience under the voice), a line in lufs.txt with the voice alone
-// measured (voice_lufs, for matching candidates), and voice_<name>.typing.json: per page
-// the ticks it is up and the tick each char shows (markers dropped, style per char: p
-// plain, b bold, c cursive), so a review page can type the text in time with the clip.
+//! the voices as clips for zig build listen, with typing timings for review pages
+
 const std = @import("std");
 const engine = @import("engine");
 const sim = @import("sim");

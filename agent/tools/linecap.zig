@@ -1,3 +1,5 @@
+//! checks line lengths, markdown in docs, merge markers and the //! line of every .zig file
+
 const std = @import("std");
 const Io = std.Io;
 
@@ -71,6 +73,10 @@ fn check(
     var it = std.mem.splitScalar(u8, data, '\n');
     var n: usize = 1;
     const doc = std.mem.endsWith(u8, shown, ".txt");
+    if (std.mem.endsWith(u8, shown, ".zig")) if (header_problem(data)) |why| {
+        try out.print("{s}:1: {s}\n", .{ shown, why });
+        hits += 1;
+    };
     while (it.next()) |line| : (n += 1) {
         if (is_conflict(line)) {
             try out.print("{s}:{d}: merge conflict marker\n", .{ shown, n });
@@ -90,6 +96,16 @@ fn check(
         hits += 1;
     }
     return hits;
+}
+
+/// Every .zig file opens with exactly one `//!` line saying what the file is or does, so
+/// `grep -h '^//!'` maps the code. Nothing is exempt: build.zig has one, cdeps/ holds no zig.
+fn header_problem(data: []const u8) ?[]const u8 {
+    var it = std.mem.splitScalar(u8, data, '\n');
+    const first = it.next() orelse "";
+    if (!std.mem.startsWith(u8, first, "//! ") or first.len == 4) return "no //! first line";
+    if (it.next()) |next| if (std.mem.startsWith(u8, next, "//!")) return "second //! line";
+    return null;
 }
 
 fn markdown_in(line: []const u8) ?[]const u8 {
@@ -145,13 +161,38 @@ test "line over cap is reported, codepoints not bytes" {
     const io = std.testing.io;
     const ok = comptime rep("ä", max_cols);
     const bad = comptime rep("a", max_cols + 1);
-    try tmp.dir.writeFile(io, .{ .sub_path = "t.zig", .data = ok ++ "\n" ++ bad ++ "\n" });
+    const body = "//! t\n" ++ ok ++ "\n" ++ bad ++ "\n";
+    try tmp.dir.writeFile(io, .{ .sub_path = "t.zig", .data = body });
 
     var buf: [256]u8 = undefined;
     var w: Io.Writer = .fixed(&buf);
     const hits = try check(io, std.testing.allocator, &w, tmp.dir, "t.zig", "t.zig");
     try std.testing.expectEqual(1, hits);
-    try std.testing.expectEqualStrings("t.zig:2: 101 cols\n", w.buffered());
+    try std.testing.expectEqualStrings("t.zig:3: 101 cols\n", w.buffered());
+}
+
+test "a .zig file must open with exactly one //! line" {
+    try std.testing.expect(header_problem("//! what it is\nconst x = 1;\n") == null);
+    try std.testing.expect(header_problem("//! what it is\n\n// why\nconst x = 1;\n") == null);
+    try std.testing.expect(header_problem("// old header\nconst x = 1;\n") != null);
+    try std.testing.expect(header_problem("const x = 1;\n//! late\n") != null);
+    try std.testing.expect(header_problem("//!\nconst x = 1;\n") != null);
+    try std.testing.expect(header_problem("") != null);
+    try std.testing.expect(header_problem("//! one\n//! two\n") != null);
+
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const io = std.testing.io;
+    try tmp.dir.writeFile(io, .{ .sub_path = "bad.zig", .data = "const x = 1;\n" });
+    try tmp.dir.writeFile(io, .{ .sub_path = "good.zig", .data = "//! ok\nconst x = 1;\n" });
+    try tmp.dir.writeFile(io, .{ .sub_path = "doc.txt", .data = "no header needed\n" });
+    var buf: [256]u8 = undefined;
+    var w: Io.Writer = .fixed(&buf);
+    const gpa = std.testing.allocator;
+    try std.testing.expectEqual(1, try check(io, gpa, &w, tmp.dir, "bad.zig", "bad.zig"));
+    try std.testing.expectEqual(0, try check(io, gpa, &w, tmp.dir, "good.zig", "good.zig"));
+    try std.testing.expectEqual(0, try check(io, gpa, &w, tmp.dir, "doc.txt", "doc.txt"));
+    try std.testing.expectEqualStrings("bad.zig:1: no //! first line\n", w.buffered());
 }
 
 fn rep(comptime s: []const u8, comptime n: usize) []const u8 {

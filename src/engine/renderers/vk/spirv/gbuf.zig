@@ -1,3 +1,5 @@
+//! the material buffer the scene pass writes and the light pass reads, and its screen mapping
+
 // the material buffer written by the scene pass and read by the light pass, rg16 unorm:
 // r: the surface bits below, g: `Place`. a pixel is covered when its index is not 0 (the
 // scene pass blends with alpha 0 or 1, the clear is 0). the light pass rebuilds the art pixel
@@ -5,7 +7,6 @@
 // 1/16 art px and the screen point pushed `slack` forward, so a screen pixel lands in its art
 // pixel or the next one, never the one before (float noise between the passes included):
 // `back` moves it back (the scene pass maps the screen pixel to the world like the light
-// pass), so every screen pixel of an art pixel gets that art pixel's center.
 const L = @import("layout.zig");
 const pc = @import("push.zig").pc;
 

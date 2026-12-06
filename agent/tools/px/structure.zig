@@ -1,7 +1,5 @@
-// px structure: islands on a final image (playbooks/art.txt step 4 structure). The background
-// is every px of the given colors (or clear) reached from the region's border; what is left is
-// drawn, and every drawn region apart from the largest one is an island. With wood colors named
-// it runs the botany checks instead (raster/botany.zig): holes in wood, poles, blunt tips in sky
+//! px structure: islands on a final image, botany checks with wood colors named
+
 const std = @import("std");
 const botany = @import("../raster/botany.zig");
 const cli = @import("../cli.zig");

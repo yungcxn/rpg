@@ -1,4 +1,5 @@
-// the banger: its frames by what it does, its lamp and flash, and its sound
+//! the banger as a sprite: its frames by what it does, its lamp and flash, and its sound
+
 const art = @import("../art.zig");
 const Game = @import("../Game.zig");
 const robots_mod = @import("../robots.zig");

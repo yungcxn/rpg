@@ -1,7 +1,5 @@
-// the gamepad as the actions the keyboard gives, sampled once a tick so the sim, recordings
-// and goldens never see a pad: the souls layout (kb/design.txt pad), the stick through a
-// radial dead zone with hysteresis, circle's tap (a roll on release) and hold (run), and
-// which device was used last (the controls menu shows its glyphs)
+//! the gamepad as the same actions the keyboard gives, sampled once a tick
+
 const std = @import("std");
 const R = @import("engine").Renderer;
 const input = @import("input.zig");

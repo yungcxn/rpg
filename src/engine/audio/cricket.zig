@@ -1,8 +1,5 @@
-// one field cricket, live and integer: chirps of a few syllables on its own carrier, at a pace
-// the bed's drive sets (chirps a minute, from the warmth: Dolbear's law, the game's side),
-// its own share off that pace and drifting chirp by chirp. hushed (gain 0) it finishes its
-// chirp and falls silent; let sing again it waits its own while first, so a chorus comes
-// back one by one.
+//! one live field cricket: chirps at a pace the bed's drive sets
+
 const std = @import("std");
 const synth = @import("synth");
 const Rng = @import("../util/rng.zig");

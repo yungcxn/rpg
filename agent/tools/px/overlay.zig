@@ -1,3 +1,5 @@
+//! the overlay frame geometry shared by the blade and rake commands
+
 const std = @import("std");
 
 pub const overlay_x = 16;

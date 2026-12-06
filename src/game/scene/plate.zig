@@ -1,4 +1,5 @@
-// plates, bands, tabs and rules: the pieces windows are built from
+//! plates, bands, tabs and rules: the pieces windows are built from
+
 const art = @import("../art.zig");
 const tile_px = art.tile_px;
 const text = @import("../text.zig");

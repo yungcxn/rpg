@@ -1,4 +1,5 @@
-// a robot as a sprite: the grazer, the dispatch to the kinds, the poise bar over a chipped one
+//! a robot as a sprite: the grazer, the dispatch to the kinds, the poise bar
+
 const std = @import("std");
 const art = @import("../art.zig");
 const lighting = @import("../lighting.zig");

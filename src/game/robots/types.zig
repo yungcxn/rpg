@@ -1,4 +1,5 @@
-// the robot kinds, states, events and hit results.
+//! the robot kinds, states, events and hit results
+
 pub const max = 16;
 pub const State = enum(u8) {
     patrol,

@@ -1,5 +1,5 @@
-// scene pass: instance 0 is one quad over the whole view for the map, instance 1.. are the
-// sprites. writes color and surface data, the light pass shades them afterwards.
+//! scene pass vertex shader: one quad for the map, one per sprite
+
 const std = @import("std");
 const spv = std.spirv;
 const L = @import("layout.zig");

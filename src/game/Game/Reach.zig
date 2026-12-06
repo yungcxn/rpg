@@ -1,4 +1,5 @@
-// what is in the player's reach: things, pickups, the bag and the use of both.
+//! what is in the player's reach: things, pickups, the bag and the use of both
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");

@@ -45,7 +45,9 @@ checks would reject, and every user verdict sharpens those checks.
   one as the user picked it (the game sheet, or px page's picked look with its 2d overlays:
   eyes, glow), never a raw model render (leopard round 6 showed a faceless vampire, the
   user 2026-12-05). Motion: the references' frame count per cycle, still parts pixel still,
-  changed px per frame step at most the references' median (round 6 read as a 3d render).
+  changed px per frame step at most the references' median: px churn <strip> --cell WxH
+  says pass or over against kb/churn-refs.txt, our numbers kb/art-grading.txt (round 6 read as a
+  3d render).
 - before any art job (the user 2026-12-05, after the old wolf was polished while a newer pick
   waited): check the asset is the one the game shows and still the latest pick (kb/design.txt,
   taste.txt, the sheet); a pick not yet in the game is ported first; the brief and the page

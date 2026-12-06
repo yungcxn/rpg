@@ -1,3 +1,5 @@
+//! build helper: a C dependency translated to a zig module
+
 const std = @import("std");
 
 pub const CDependency = struct {

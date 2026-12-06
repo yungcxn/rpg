@@ -1,3 +1,5 @@
+//! the renderer front: shared sprite, light, frame, config and input key types
+
 const std = @import("std");
 const layout = @import("renderers/vk/spirv/layout.zig");
 const frame_stats = @import("frame_stats.zig");

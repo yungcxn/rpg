@@ -1,3 +1,5 @@
+//! the layout of one card face: plate, gold plate and parts
+
 const std = @import("std");
 const Canvas = @import("Canvas.zig");
 const arts = @import("arts.zig");

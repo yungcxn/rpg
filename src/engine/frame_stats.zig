@@ -1,4 +1,5 @@
-// numbers about a rendered frame, so tests can check the look without screenshots.
+//! numbers about a rendered frame, so tests can check the look without screenshots
+
 const std = @import("std");
 
 pub const Stats = struct {

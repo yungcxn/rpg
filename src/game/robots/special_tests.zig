@@ -1,5 +1,5 @@
-// the mob specialties: the grazer's lawn, the crab's roll, the collie's fetch, the banger's turn,
-// the tripod's legs, each rule on one scene.
+//! tests: the mob specialties, each rule on one scene
+
 const std = @import("std");
 const robots = @import("../robots.zig");
 const grid = @import("../world/grid.zig");

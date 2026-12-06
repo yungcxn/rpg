@@ -1,3 +1,5 @@
+//! chip recipes of the collie: whistle and tell
+
 const recipe = @import("recipe.zig");
 
 const gust = recipe.gust;

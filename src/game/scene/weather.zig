@@ -1,4 +1,5 @@
-// rain streaks and splashes, puddles and windblown leaves over the view
+//! rain streaks and splashes, puddles and windblown leaves over the view
+
 const std = @import("std");
 const art = @import("../art.zig");
 const tile_px = art.tile_px;

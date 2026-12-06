@@ -1,3 +1,5 @@
+//! chip recipes of the weapons: swings, hits, bolts, nova and parry
+
 const recipe = @import("recipe.zig");
 
 const Seg = recipe.Seg;

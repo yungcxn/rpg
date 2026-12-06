@@ -1,4 +1,5 @@
-// the integer rule of a roll: whole pixels a tick, cut short by the gap ahead.
+//! the integer rule of a roll: whole pixels a tick, cut short by the gap ahead
+
 const Knock = @This();
 
 moved: i32,

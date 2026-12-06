@@ -1,7 +1,5 @@
-// sound out: alsa, stereo, loaded at run time (no headers, no link dependency). a thread mixes and
-// writes small chunks; the game queues sounds lock free from its own thread and sets the
-// beds' levels and the room through atomics. without alsa (or without a sound device) the
-// game stays silent.
+//! sound out through alsa loaded at run time: a mixing thread fed lock free by the game
+
 const std = @import("std");
 const Mixer = @import("Mixer.zig");
 const synth = @import("synth");

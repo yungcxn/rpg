@@ -1,3 +1,5 @@
+//! the layout of the card binder's folio: belt slots and pockets
+
 const std = @import("std");
 const Canvas = @import("Canvas.zig");
 

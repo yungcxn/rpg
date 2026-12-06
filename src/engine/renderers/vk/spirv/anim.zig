@@ -1,4 +1,5 @@
-// sheet pixel origin of the current animation frame of a cell, packed x | y << 16.
+//! sheet pixel origin of a cell's current animation frame, shared by both shaders
+
 // shared by both shaders; returns an int because the backend mis-stores returned arrays.
 const L = @import("layout.zig");
 

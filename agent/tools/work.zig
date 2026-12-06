@@ -1,3 +1,5 @@
+//! work: the worklog as json, entries, levels, done history and debt
+
 // work: the worklog as json. open.json holds the entries (id, state, after, notes) whose
 // levels are computed from their after lists; done.jsonl is the finished history (100 lines);
 // debt.json and budgets.json are the slow runtimes. Pretty printed, one field a line, so

@@ -1,4 +1,5 @@
-// what the renderer sees each frame: camera and the y sorted sprite list
+//! what the renderer sees each frame: camera and the y sorted sprite list
+
 const std = @import("std");
 const art = @import("art.zig");
 const world_mod = @import("world.zig");

@@ -1,8 +1,5 @@
-// the one fit and align routine every text box goes through: a text's drawn px read from the
-// font sheet per face (shadow, cursive lean, wave), the box's inner size taken from the art's
-// own edges, a margin of `margin` px between any drawn px and the box edge, the proven rows
-// (dialogue.Rows) for the wrap, left, center or right alignment, and a comptime check of the
-// widest content: an overflow is a compile error, never a runtime clip
+//! the one fit and align routine every text box goes through; an overflow is a compile error
+
 const std = @import("std");
 const art = @import("art.zig");
 const text = @import("text.zig");

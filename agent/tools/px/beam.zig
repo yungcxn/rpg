@@ -1,3 +1,5 @@
+//! px beam: writes the beam's 1 px chunk cells into the sheet
+
 const std = @import("std");
 const png = @import("png");
 const chunk = @import("chunk");

@@ -44,3 +44,7 @@ agent/blender/export.py, zig build px -- raster | rasterize | free | view | film
    + px put the same way; the claw swipe specs are placed by hand (kb/3d-pixel.txt).
 7. Check: px film and px grade on the strips, the gates, the live tests, a fresh critic
    on the films (playbooks/art.txt step 4), then the user.
+8. Kit frames for px page (the vampire kits, both looks, the werewolf levels): zig run
+   agent/tools/heavy.zig -- zig run agent/tools/kitframes.zig [-- vampire vampire_cold
+   werewolf_2 ...] writes r_<name>.txt into agent/reference/kitframes (gitignored, 230 KB,
+   one blender at a time); then px page agent/reference/kitframes <out dir> [strip ...].

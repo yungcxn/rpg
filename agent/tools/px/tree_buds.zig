@@ -1,7 +1,5 @@
-// the skill tree menu's node sprites: renders the shots of agent/blender/tree_buds.py (a .tri
-// from export.py) through the game's rasterizer and sets them into the menu atlas, per branch:
-// the locked pod, the bloom frames, the sand rimmed bud, the dear bud, the five level flowers
-// and the four burst petals (src/game/art/tree_parts.zig says where each one sits)
+//! px treebuds: the skill tree's node sprites rendered into the menu atlas
+
 const std = @import("std");
 const png = @import("png");
 const raster = @import("../raster.zig");

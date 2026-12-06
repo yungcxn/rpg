@@ -1,4 +1,5 @@
-// the 21 cards of the deck (kb/cards.txt): name, kind, gold or not, what it says, when it is live
+//! the 21 cards of the deck: name, kind, gold or not, text and when it is live
+
 const std = @import("std");
 const art = @import("../art.zig");
 const fit = @import("../fit.zig");

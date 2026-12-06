@@ -1,4 +1,5 @@
-// the machines: lunges, parries, crabs, bangers and tripods.
+//! tests: the machines' lunges, parries, crabs, bangers and tripods
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");

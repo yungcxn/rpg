@@ -1,7 +1,5 @@
-// what people and machines say: sentences with markup (*bold*, _cursive_, text.zig),
-// wrapped at compile time by px width into pages of up to `rows` rows (rows split by
-// '\n', pages by `page_break`), and how fast they type: each speaker at its own pace
-// (voice.zig).
+//! what people and machines say: marked up sentences wrapped at compile time into pages
+
 const std = @import("std");
 const text = @import("text.zig");
 const voice = @import("voice.zig");

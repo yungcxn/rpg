@@ -1,4 +1,5 @@
-// the overworld's invariants: the map, sight cover, places, terrain blocks, houses, puddles.
+//! tests: the overworld's map, sight cover, places, terrain blocks, houses and puddles
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world = @import("../world.zig");

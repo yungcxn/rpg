@@ -1,10 +1,5 @@
-// what the air carries near the player, picked each tick from the world, the hour, the
-// weather and the wind (`particles.wind_at`, the one wind the grass and crowns sway in):
-// leaves let go of the crowns as a gust tips them, seed fluff drifts over the meadows,
-// motes hang in the sun by day and the gusts blow streams of them across open ground. the
-// crowns around and the ones tipping are handed on (`Crowns`): the leaves' rustle swells on
-// the very tick they let go. every pick comes from the pool's tick seeded rng, so a replay
-// sees the same air.
+//! what the air carries near the player: leaves, seed fluff and motes, picked each tick
+
 const std = @import("std");
 const wind = @import("engine").wind;
 const art = @import("art.zig");

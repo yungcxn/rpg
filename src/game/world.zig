@@ -1,4 +1,4 @@
-// the overworld, built at comptime: gpu map cells, collision grid and y sorted props.
+//! the overworld built at comptime: gpu map cells, collision grid and y sorted props
 
 const grid = @import("world/grid.zig");
 const types = @import("world/types.zig");

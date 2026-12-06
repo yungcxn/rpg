@@ -1,4 +1,5 @@
-// helpers the test files share.
+//! helpers the game tests share
+
 const std = @import("std");
 const input = @import("../input.zig");
 const combat = @import("../combat.zig");

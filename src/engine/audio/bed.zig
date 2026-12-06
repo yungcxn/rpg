@@ -1,8 +1,5 @@
-// a bed: a steady sound made live from noise, so it never loops (wind, water, rain, an
-// insect chorus). each side gets its own noise for width, a state variable filter shapes
-// it (band or low pass), the level wanders in slow random swells (or, driven, follows the
-// drive byte: the wind) and can flutter; the filter can follow the swell (a moaning wind).
-// gain and pan glide to their targets.
+//! a bed: a steady sound made live from shaped noise, so it never loops
+
 const std = @import("std");
 const synth = @import("synth");
 const Rng = @import("../util/rng.zig");

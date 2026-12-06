@@ -1,3 +1,5 @@
+//! sheet cells of the world: weather, items and objects
+
 const cell_file = @import("cell.zig");
 const Stamp = @import("ground.zig").Stamp;
 

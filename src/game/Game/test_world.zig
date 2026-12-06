@@ -1,3 +1,5 @@
+//! tests: the world around the player: things, items, ledges, water, rain, menus, cards and health
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");

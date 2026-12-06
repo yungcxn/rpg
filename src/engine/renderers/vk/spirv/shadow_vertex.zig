@@ -1,9 +1,5 @@
-// shadow pass: each sprite (instance i = sprite i - 1) as its silhouette thrown onto the
-// ground by the sun. a sprite pixel at column offset u from the sprite's middle and h px
-// above its feet lands at feet + u * across + h * shadow: the sprite turned to face the sun
-// (`across` is perpendicular to the shadow), so the shadow is as wide as the sprite from any
-// sun direction. the map is affine in the sprite's pixels, so the quad's corners carry it
-// and uv still runs over the sprite. screen sprites and night cast nothing.
+//! shadow pass vertex shader: each sprite's silhouette thrown onto the ground by the sun
+
 const std = @import("std");
 const spv = std.spirv;
 const L = @import("layout.zig");

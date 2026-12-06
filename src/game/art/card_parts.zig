@@ -1,6 +1,5 @@
-// where the card binder's art sits in the menu atlas under the skill tree (tiles of 16 px, from
-// tile row first_ty): the folio, the 21 faces, halves, thumbs, kind edges, the lattice back and
-// the hud minis. drawn by agent/tools/px/cards.zig (zig build px -- cards), checked below
+//! where the card binder's art sits in the menu atlas under the skill tree
+
 const std = @import("std");
 const engine = @import("engine");
 const sheet = @import("sheet.zig");
@@ -84,11 +83,7 @@ pub fn mini_empty(x: f32, y: f32) Sprite {
 }
 
 fn tile_empty(tx: usize, ty: usize) bool {
-    const img = sheet.menu;
-    for (0..16) |row| for (0..2) |k| {
-        if (img.texels[((first_ty + ty) * 16 + row) * img.w + tx * 2 + k] != 0) return false;
-    };
-    return true;
+    return sheet.tile_empty(sheet.menu, tx, first_ty + ty);
 }
 
 fn area_filled(tx: usize, ty: usize, w: usize, h: usize) bool {

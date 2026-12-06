@@ -1,3 +1,5 @@
+//! px film: the film strips command
+
 const std = @import("std");
 const cli = @import("../cli.zig");
 const film_lib = @import("../film.zig");

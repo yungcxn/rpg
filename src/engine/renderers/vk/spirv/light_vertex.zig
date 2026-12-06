@@ -1,4 +1,5 @@
-// light pass: one triangle covering the viewport, the fragment shader does the work
+//! light pass vertex shader: one triangle covering the viewport
+
 const spv = @import("std").spirv;
 
 export fn main() callconv(.spirv_vertex) void {

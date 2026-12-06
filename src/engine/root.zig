@@ -1,3 +1,5 @@
+//! module engine: the renderer, control socket, capture, audio and shared helpers the game imports
+
 pub const Renderer = @import("Renderer.zig");
 pub const Ctl = @import("Ctl.zig");
 pub const capture = @import("capture.zig");

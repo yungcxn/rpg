@@ -1,3 +1,5 @@
+//! the headless scenario runner: plays a script and checks it against golden/<name>.txt
+
 const std = @import("std");
 const sim = @import("sim");
 const engine = @import("engine");

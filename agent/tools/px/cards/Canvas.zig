@@ -1,3 +1,5 @@
+//! the pixel canvas the card art is drawn on, with the card colors
+
 const std = @import("std");
 
 const Canvas = @This();

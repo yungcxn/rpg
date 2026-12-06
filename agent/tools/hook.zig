@@ -1,4 +1,5 @@
-// hook: claude code hooks for this project (.claude/settings.json), run from the root.
+//! hook: the claude code hooks of this project
+
 //   start: the status as short context (work tree --short, debt one line an entry, crew
 //          jobs running or lost, the last done lines; the files hold the rest); brings up
 //          the worklog board (agent/board, review.zig serving agent/ on board_port) and the

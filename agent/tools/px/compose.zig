@@ -1,3 +1,5 @@
+//! px compose: frames composed from layers, side by side
+
 const std = @import("std");
 const cli = @import("../cli.zig");
 const Grid = @import("../Grid.zig");

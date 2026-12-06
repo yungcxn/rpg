@@ -1,6 +1,5 @@
-// the skill tree menu: the menu atlas as a view through the tree, the nodes at their spots in
-// their states, the bloom after a buy, the cursor, the branch's tag and the info line on its
-// board. screen sprites in this order, the world is not drawn behind it
+//! the skill tree menu: the atlas as a view through the tree, nodes, bloom, cursor, board
+
 const std = @import("std");
 const art = @import("../art.zig");
 const Game = @import("../Game.zig");

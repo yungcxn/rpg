@@ -1,4 +1,5 @@
-// the only 16 colors of the game. art pixels are 4 bit indices into this table, 0 is clear.
+//! the only 16 colors of the game; art pixels are 4 bit indices into this table
+
 pub const Color = enum(u4) {
     clear,
     ink,

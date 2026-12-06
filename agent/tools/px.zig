@@ -1,3 +1,5 @@
+//! px: the pixel art tool, one command table over the sheet and the art helpers
+
 const std = @import("std");
 const Ctx = @import("px/Ctx.zig");
 const Sheet = @import("px/Sheet.zig");
@@ -17,6 +19,7 @@ const structure = @import("px/structure.zig");
 const film = @import("px/film.zig");
 const grade = @import("px/grade.zig");
 const pair = @import("px/pair.zig");
+const churn = @import("px/churn.zig");
 const smear = @import("px/smear.zig");
 const grid_ops = @import("px/grid_ops.zig");
 const font = @import("px/font.zig");
@@ -149,6 +152,17 @@ const commands = [_]Command{
         \\rects (cell px)
         ,
         .run = pair.diff_command,
+    },
+    .{
+        .name = "churn",
+        .args = "<strip --cell WxH | frame.png... | sheet --rect x,y,w,h --frames N | --refs>",
+        .help =
+        \\changed px per frame step of a cycle (closed; colour or cover differs), min, median, max;
+        \\pass or over (exit 1) against the median of the reference cycles in kb/churn-refs.txt;
+        \\--rect cuts the first N blobs of a sheet region (png or gif) as aligned frames, --blobs
+        \\lists them, --refs re-measures the manifest (agent/tools/churn.zig)
+        ,
+        .run = churn.command,
     },
     .{
         .name = "compose",
@@ -379,6 +393,8 @@ test {
     _ = @import("grade.zig");
     _ = @import("raster.zig");
     _ = @import("pair.zig");
+    _ = @import("churn.zig");
+    _ = @import("gif.zig");
     _ = @import("cli.zig");
     _ = @import("image_file.zig");
     _ = @import("Grid.zig");
@@ -407,6 +423,7 @@ test {
     _ = film;
     _ = grade;
     _ = pair;
+    _ = churn;
     _ = smear;
     _ = grid_ops;
     _ = font;

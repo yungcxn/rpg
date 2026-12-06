@@ -1,5 +1,5 @@
-// golden frames: a rendered frame (bgra rows) against its stored image (rgba), exact. the
-// diff shows the frame dimmed with every changed pixel in full red, for a person to look at
+//! golden frames: a rendered frame against its stored image, exact, with a red diff
+
 const std = @import("std");
 
 const bytes_per_pixel = 4;

@@ -1,4 +1,5 @@
-// exhaustive state exploration of the player's move logic (playbooks/verify.txt, tier 1):
+//! exhaustive state exploration of the player's move logic, every reachable state checked
+
 // every state reachable from the start under every input class, each one checked. A finite
 // abstraction of Player (position, the drawing clock and fields the logic never reads in a
 // state left out, counters clamped where the logic stops telling them apart), so a pass is

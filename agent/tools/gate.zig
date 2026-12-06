@@ -1,3 +1,5 @@
+//! gate: every gate of agent/README.txt in parallel, one line per step
+
 // gate: every gate of agent/README.txt in parallel, one line per step, the fail lines and
 // the tail of a failing step's output, slow steps noted as debt (debt.zig). The live golden
 // run joins when src, assets or tests changed, a changed agent tool runs its tests; --gpu

@@ -1,5 +1,5 @@
-// the headless part of the game: simulation, world and control protocol, no window or gpu.
-// the game binary and the scenario tests in `tests/` both build on this.
+//! the headless part of the game: simulation, world and control, no window or gpu
+
 pub const art = @import("art.zig");
 pub const world = @import("world.zig");
 pub const input = @import("input.zig");

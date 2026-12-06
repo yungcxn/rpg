@@ -1,4 +1,5 @@
-// the night: fireflies, the lit window glass and the colours of lamps and windows
+//! the night: fireflies, the lit window glass and the colours of lamps and windows
+
 const art = @import("../art.zig");
 const Game = @import("../Game.zig");
 const View = @import("View.zig");

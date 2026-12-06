@@ -1,8 +1,5 @@
-// how loud a stream of interleaved s16 samples is: rms and peak in db (0 db = full scale),
-// the share of 10 ms windows under `quiet_db` (silence), samples at full scale (clipped),
-// clicks (a jump between neighbor samples that stands out from the jumps around it).
-// fed in pieces of any length (`add`), so a whole run needs no buffer. `Tone` measures
-// the power of one pitch (goertzel), `Loudness` the integrated loudness (bs.1770, lufs).
+//! loudness measurement of an s16 sample stream: rms, peak, silence, clips, clicks, lufs
+
 const std = @import("std");
 
 const Meter = @This();

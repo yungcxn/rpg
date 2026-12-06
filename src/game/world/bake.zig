@@ -1,4 +1,5 @@
-// the builder's last step: the baked World, its distance fields and the tile hash.
+//! the builder's last step: the baked world, its distance fields and the tile hash
+
 const art = @import("../art.zig");
 const grid = @import("grid.zig");
 const types = @import("types.zig");

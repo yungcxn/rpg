@@ -1,9 +1,5 @@
-// the one wind, shared by the shaders (grass and crowns sway), the particles and the sound:
-// pure math of the tick and the spot, no state. a light breeze blows west, its strength
-// drifting slowly (value noise knots); gusts come as events on it: each hashed slot may hold
-// one, rising over 0.5-2 s, falling over 2-6 s, a patch rolling west across the land, most
-// of them weak, so a calm day stays calm and a windy spell (the same wind times its
-// strength) bends everything.
+//! the one wind shared by shaders, particles and sound: pure math of tick and spot
+
 pub const ticks_per_second = 60.0;
 // a lean past this tips a row one art pixel
 const lean_tip = 0.45;

@@ -1,4 +1,5 @@
-// scripted play over the control socket. one reply line per command, `step` replies when done.
+//! scripted play over the control socket: the command set, one reply line each
+
 //   state                 one line of game state
 //   hold <action..>       keep actions pressed (up down left right run roll interact attack
 //                         heavy parry spell swap morph item bag)

@@ -1,4 +1,5 @@
-// 2d float vector helpers and the tick hash of the robots.
+//! 2d float vector helpers and the tick hash of the robots
+
 pub const min_len = 0.001;
 
 pub fn toward(from: [2]f32, to: [2]f32, most: f32) [2]f32 {

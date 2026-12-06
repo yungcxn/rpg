@@ -1,3 +1,5 @@
+//! the game binary: window, loop, input sampling and the control socket
+
 const std = @import("std");
 const engine = @import("engine");
 const palette = @import("palette");

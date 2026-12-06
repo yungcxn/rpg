@@ -1,5 +1,5 @@
-// the sound effects: chip voices (sounds.zig) rendered at build time (tools/sfx.zig) into
-// one embedded file, no audio files in the repo. the sim marks which ones fire each tick.
+//! the sound effects: chip voices rendered at build time into one embedded file
+
 const std = @import("std");
 const synth = @import("engine").synth;
 const sounds = @import("sounds");

@@ -1,4 +1,5 @@
-// the player fights: swings, stamina, spells and juice.
+//! tests: the player fights with swings, stamina, spells and juice
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");

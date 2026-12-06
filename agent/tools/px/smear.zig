@@ -1,3 +1,5 @@
+//! px smear: a slash smear crescent along the blade tip's path
+
 const std = @import("std");
 const cli = @import("../cli.zig");
 const draw = @import("../draw.zig");

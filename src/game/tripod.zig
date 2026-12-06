@@ -1,8 +1,5 @@
-// the survey tripod drawn and heard (its rules: robots.zig, its sight: sight.zig): the legs
-// by what it does and the head over them turned its own way, the lens a dot in the lamp code
-// (sand calm, red counting, snow roll only, navy cooling), the beam strung from 1 px
-// chunks (chunk.zig: dashes marching to the player, solid, then the snow, dark on the blink),
-// a marker at the screen's edge for a lock from off screen, its lights, its sounds
+//! the survey tripod drawn and heard: legs, head, lens, beam, edge marker, lights, sounds
+
 const std = @import("std");
 const art = @import("art.zig");
 const palette = @import("palette");

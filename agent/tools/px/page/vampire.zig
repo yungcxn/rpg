@@ -1,3 +1,5 @@
+//! the vampire form's strip frames: shadow step, latch and heal
+
 const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");

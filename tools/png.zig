@@ -1,6 +1,5 @@
-// png, non interlaced: decode for the sheet build and the art tools (8 bit rgba, rgb, gray,
-// gray alpha, palettes of 1-8 bits with trns: review strips come in all of them) to rgba;
-// encode writes 8 bit rgba.
+//! png decode to rgba and encode of 8 bit rgba, for the sheet build and the art tools
+
 const std = @import("std");
 const flate = std.compress.flate;
 

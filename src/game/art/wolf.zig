@@ -1,5 +1,5 @@
-// the werewolf's cells on the sheet, one set per scariness level (agent/art/wolf/sheet_<n>.txt):
-// the tree's level picks the set (a pure pick, tested whole), tiles_wide 2 bodies 3 tiles high
+//! the werewolf's cells on the sheet, one set per scariness level
+
 const std = @import("std");
 
 const strip_file = @import("strip.zig");

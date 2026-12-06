@@ -90,3 +90,21 @@ batch 6, verdict = the side both orders pick, else a tie):
   patches"); ground-road stays right; took the candidate 10/13, kept base 1/1; left 23 of
   40 picks. v4 on the same 20: 5/20; v2 never ran on them. 0.636 usd. The 29 older tune
   cases were not rerun on v5 (budget).
+
+churn (px churn, 2026-12-06, changed px per frame step of a closed cycle, frames aligned by
+the best shift within 2 px, held frames counted once; the bar is a median step):
+- references (kb/churn-refs.txt, illusion of gaia hero walks, 4, 4 and 8 frames, 36 px tall):
+  medians 280 (down), 346 (up), 272 (right); bar 280, the median of the three. Secret of mana
+  (22x33) holds poses by weapon set, no walk cycle told apart; zelda 3 is 16x24 (npc 2 frame
+  walks 36 to 59): none set a bar for 33 px sprites. Round 7's 274 was the mean of other cycles.
+- our werewolf (assets/sheet.png, 32x48 cells, level 0 unless named): idle down 107, up 118,
+  right 177; walk down 191 (level 1 195, level 2 178), up 150, right 255.
+- our player (16x32 cells, a smaller sprite): idle down 46, up 28, right 33; walk (6 frames)
+  down 55, up 39, right 44.
+- leopard round 7 takes a to d (scratch-leopard-7 out/<take>/*_lock.png, 64x56 cells; the
+  review strips are comparison panes, not cycles): walk right 172, 146, 182, 133; walk down
+  145, 112, 119, 115; walk up 143, 97, 114, 106; idle down 60, 122, 75, 115. All pass.
+- shift 0 (no alignment) reads far higher on a bobbing body (leopard a walk right 297 against
+  172): a take is judged aligned, as the references are.
+- a sprite's step is at most about its own area twice (old px gone, new px drawn): the bar is
+  for sprites of 30 to 40 px; a smaller one is judged against its own references.

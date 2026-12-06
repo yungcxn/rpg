@@ -1,3 +1,5 @@
+//! px grade: the strip grades command
+
 const std = @import("std");
 const cli = @import("../cli.zig");
 const film_lib = @import("../film.zig");

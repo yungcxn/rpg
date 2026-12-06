@@ -1,7 +1,5 @@
-// the structure checks of a render (playbooks/art.txt step 4 structure): islands, parts with no
-// 3d contact to the main body (the depth spans of every part per px overlap or they float), and
-// seams, contour lines where two parts of one material meet without an occlusion, and the
-// botany checks of wood among leaves (botany.zig: holes, poles, tips)
+//! the structure checks of a render: islands, floating parts and seams
+
 const std = @import("std");
 const botany_lib = @import("botany.zig");
 const shot_lib = @import("shot.zig");

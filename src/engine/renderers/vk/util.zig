@@ -1,3 +1,5 @@
+//! vulkan result codes as a zig error set
+
 const c = @import("c_vk_glfw");
 const std = @import("std");
 

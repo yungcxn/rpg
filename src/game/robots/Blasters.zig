@@ -1,4 +1,5 @@
-// the blast table: the braced face of each blast kind as a quarter turn, a slot each.
+//! the blast table: the braced face of each blast kind as a quarter turn, a slot each
+
 const types = @import("types.zig");
 
 const Blasters = @This();

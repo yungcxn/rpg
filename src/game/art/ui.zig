@@ -1,3 +1,5 @@
+//! sheet cells of the hud: hearts, the font and the menu pieces
+
 const std = @import("std");
 const engine = @import("engine");
 

@@ -1,3 +1,5 @@
+//! the player's actions, their key bindings, labels and the controls menu groups
+
 const std = @import("std");
 const Key = @import("engine").Renderer.Key;
 

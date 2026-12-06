@@ -1,4 +1,5 @@
-// the creature rows of the robot kinds, checked at comptime.
+//! the creature rows of the robot kinds, checked at comptime
+
 const std = @import("std");
 const sight = @import("../sight.zig");
 const types = @import("types.zig");

@@ -52,7 +52,8 @@ orchestrates, no subagents, no forks, no resumes).
   --allowedTools. A job that writes or runs anything needs --tools
   Read,Grep,Glob,Bash,Write,Edit (without it the job ends in 3 turns, 2026-12-05).
   The turn cap defaults to 30: art pages and lanes need --turns 300 (leopard-7 died at 30
-  with no result, 2026-12-05; round 6 took 233). A new job
+  with no result, 2026-12-05; round 6 took 233) and --usd 3 (the cap defaults to 1 usd:
+  churn-1 died at it with no result, leopard-8 left critic fixes undone, 2026-12-06). A new job
   dir by plain mkdir (no -p): an old job's name fails instead of being overwritten.
 - long jobs (the user 2026-12-05: "really long sessions should be checked by you"): past
   its kind's usual time (a page 15 to 40 min, a lane 30 to 90 min, opus art up to 2 h) the

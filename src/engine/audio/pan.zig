@@ -1,5 +1,6 @@
-// stereo balance: the middle plays at full on both sides, a hard side silences the other
-// pan range: -`side` hard left, 0 middle, `side` hard right
+//! stereo balance range shared by the audio code
+
+// -`side` hard left, 0 middle, `side` hard right
 pub const side = 127;
 
 // the left and right share of a pan, each 0..`side`

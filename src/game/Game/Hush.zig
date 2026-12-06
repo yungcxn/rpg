@@ -1,4 +1,5 @@
-// the hush after a bang or a howl: where it came from and how long ago.
+//! the hush after a bang or a howl: where it came from and how long ago
+
 const std = @import("std");
 
 const Hush = @This();

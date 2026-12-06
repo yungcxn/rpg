@@ -1,4 +1,5 @@
-// time of day and the light it casts: ambient color keyframes over 24 hours, light sources.
+//! time of day and the light it casts: ambient color keyframes over 24 hours, light sources
+
 const std = @import("std");
 const art = @import("art.zig");
 

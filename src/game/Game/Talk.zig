@@ -1,4 +1,5 @@
-// the talk state: one speech, typed out page by page.
+//! the talk state: one speech, typed out page by page
+
 const dialogue = @import("../dialogue.zig");
 const ui = @import("../ui.zig");
 

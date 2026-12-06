@@ -1,4 +1,5 @@
-// the raised pixels of the placed stamps as terrain blocks, and the y sort of the props.
+//! the raised pixels of the placed stamps as terrain blocks, and the y sort of the props
+
 const std = @import("std");
 const art = @import("../art.zig");
 const grid = @import("grid.zig");

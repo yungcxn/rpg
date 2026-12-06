@@ -1,744 +1,2128 @@
-reference catalog (2026-12-05, job refs-catalog-1): what each sheet in agent/reference shows,
-  measured,
-and which of our assets it serves. Study only, never copied into the game.
+reference catalog (2026-12-06): every sheet in agent/reference, study only, never copied into the game.
+
+source: The Spriters Resource (spriters-resource.com), the complete set of each game's page, saved
+through the user's Firefox (foxmcp) as the site serves them (original bytes, png or gif). Extra:
+mega-man-zero (stage sheets of Zero 2 to 4; Zero 1 has none), vampire-savior (Demitri Maximoff),
+zelda-link-to-the-past/vgmaps (full Light World map from vgmaps.com). kitframes is ours, not a rip.
 
 how to read:
-- path is relative to agent/reference. numbers: sheet size, colors on the whole sheet (magick
-  identify), bg = the corner pixel (the colour keyed out), sprite = median box of the connected
-  blobs after a 1 px dilate (minus 2): a rough cell size, pulled down by effects and fragments, n/a
-  where the corner was no flat background (kirby 2, metroid samus, ct 26 and 64, kirby 18).
-- what the sprite measurements say: SNES sprites use 7 to 20 colors each (one 15 color palette),
-  the genre sprites are 16 to 35 px tall, our player 16x32 sits in the same band. KI, DKC, Metal
+- layout: <game>/<section>/<sheet name>.<ext>; sections are the site's own (playable-characters,
+  enemies, bosses, tilesets, maps, effects, miscellaneous, ...).
+- numbers: sheet size, colors on the whole sheet (alpha counted), frames when a gif is animated,
+  #id = the site's asset id (https://www.spriters-resource.com/<platform>/<game>/asset/<id>/).
+- measured before (2026-12-05, still true): SNES sprites use 7 to 20 colors each (one 15 color
+  palette), genre sprites are 16 to 35 px tall, our player 16x32 sits in that band. KI, DKC, Metal
   Warriors and Brutal Paws are 40 to 170 px: study their shading, not their size.
-- traits come from my own look at 2x to 4x crops (the best sheets) or contact views (the rest;
-  marked "seen in contact view" where the detail is a guess). Outline words: black = near black on
-  all edges; selective = dark tone of the fill; none = no line.
-- grades: A = study first for a named asset (matches size, palette, mood or the user's taste.txt);
-  B = useful for one part; C = marginal or too small, big or rich. 269 sheets: A 29, B 82, C 158.
-- the user's rules that shaped the grades (taste.txt): 3d heads on dark muted values with accent
-  colors; werewolf umber, color only as accent; cyborg like Zero, not like Mega Man; leopard is the
-  comic form; no gods or idols, no angels. 16 colors final.
+- the theme lists at the end are keyword hits on sheet names, not a judgement: open them to judge.
 
-animaniacs (1 sheets)
-one sheet.
-- animaniacs/AnimaniacsSheet1.gif: 535x1213 44c bg(255,0,255)  sprite ~38x47 | Yakko, Wakko, Dot:
-  slide, kick, hurt frames, stretchy limbs, thick outline, 44 colors | serves: leopard comic motion
-  | B
+status: complete from the site: animaniacs, breath-of-fire-2, brutal-paws-of-fury, chester-cheetah, chrono-trigger, demons-crest, donkey-kong-country, donkey-kong-country-2, earthbound, evo-search-for-eden, final-fantasy-4, final-fantasy-5.
+still the old partial rips (nes-snes-sprites.com, flat SheetN files) plus the hand picked
+tilesets and menus where listed: final-fantasy-6, goemon-2, illusion-of-gaia, killer-instinct, kirby-super-star, lion-king, mega-man-x, mega-man-x2, mega-man-x3, metal-warriors, nosferatu, ogre-battle, pocky-rocky, romancing-saga-3, secret-of-mana, seiken-densetsu-3, super-ghouls-n-ghosts, super-mario-rpg, super-metroid, swat-kats, taz-mania, terranigma, tiny-toon-adventures, zelda-link-to-the-past, zelda-links-awakening-dx, zelda-minish-cap, zombies-ate-my-neighbors.
+the site refused further requests (403) on 2026-12-06 partway through final-fantasy-6.
 
-breath-of-fire-2 (1 sheets)
-one sheet.
-- breath-of-fire-2/BreathOfFire2Sheet1.gif: 277x220 139c bg(255,0,255)  sprite ~16x21 | a dragon,
-  a giant eye, small party sprites, 139 colors | serves: none | C
+1320 sheets in 41 game folders.
 
-brutal-paws-of-fury (5 sheets)
-animal fighters with digitized smooth shading, large 60 to 80 px, long move strings.
-- brutal-paws-of-fury/foxyroxy/BrutalPawsofFurySheet1.gif: 648x1901 33c bg(0,128,128)  sprite
-  ~72x70 | fox fighter, 648x1901, 33 colors, 100 frames: kicks, strikes, hurt | serves: leopard
-  (anthropomorphic motion) | B
-- brutal-paws-of-fury/kungfubunny/BrutalPawsofFurySheet2.gif: 694x868 21c bg(0,128,128)  sprite
-  ~62x71 | white rabbit fighter in many poses with purple gray shading | serves: leopard motion | B
-- brutal-paws-of-fury/kungfubunny/BrutalPawsofFurySheet3.gif: 622x891 16c bg(0,128,128)  sprite
-  ~72x62 | same rabbit, kicks, flips, ground moves, slash arcs | serves: leopard motion | B
-- brutal-paws-of-fury/princeleon/BrutalPawsofFurySheet4.gif: 816x933 30c bg(0,128,128)  sprite
-  ~59x70 | lion fighter: thick mane, red trousers, fist forward stances, shaded by 4 to 5 steps,
-  hair as a few big shapes | serves: leopard (maned big cat body, readable face with a few pixels) |
-  B
-- brutal-paws-of-fury/princeleon/BrutalPawsofFurySheet5.gif: 980x945 16c bg(0,128,128)  sprite
-  ~74x68 | lion fighter combos and sweeps with trail arcs | serves: leopard motion, smear arcs | B
+animaniacs (14 sheets)  source: https://www.spriters-resource.com/snes/animaniacs/
+  bosses/
+    - Pinky and The Brain.png  224x288 33c  #102942
+  miscellaneous/
+    - Anvils.png  331x492 3822c  #74427
+    - Captured BG (Prototype).png  256x224 14c  #474481
+    - Captured BG.png  256x224 49c  #475042
+    - Intro.png  764x851 179c  #2492
+    - NPCs.png  380x702 50c  #2493
+    - Password and Slot Portraits.png  264x81 67c  #102742
+    - Studio HQ.png  643x632 441c  #2494
+    - Title Screen.png  772x451 169c  #224276
+  playable-characters/
+    - Dot Warner.png  183x1579 41c  #2491
+    - Wakko Warner.png  207x1648 30c  #2495
+    - Yakko Warner.png  207x1884 38c  #2496
+  stages/
+    - Studio Interior.png  2050x387 82c  #168857
+    - Studio Secret Area.png  514x244 32c  #168879
 
-chester-cheetah (1 sheets)
-one sheet, 552x859, 28 colors.
-- chester-cheetah/ChesterCheetahTooCoolToFoolSheet1.gif: 552x859 28c bg(255,0,255)  sprite ~35x51
-  | cartoon cheetah about 38x53, 7 colors on a sprite: yellow, white muzzle, black spots and
-  outline, sunglasses; huge head, tiny feet, tail used as a pose line; spin, jump, hurt, run in 8
-  frame cycles | serves: leopard comic form (exaggeration, head to body ratio, tail) | A
+breath-of-fire-2 (137 sheets)  source: https://www.spriters-resource.com/snes/breathfire2/
+  battle-backgrounds/
+    - Battle Background (Algernon, Danielle & Suiky).png  1104x720 46c  #259689
+    - Battle Backgrounds (Animated).png  2464x2024 391c  #259688
+    - Battle Backgrounds (Nature Ability).png  1104x720 188c  #264199
+    - Battle Backgrounds (Oversize & Scrolling).png  1088x560 76c  #259687
+    - Battle Backgrounds (Spell Effects).png  1136x1424 521c  #259686
+    - Battle Backgrounds (Static).png  1120x1248 415c  #259685
+  bosses/
+    - Algernon (Danielle and Suiky).png  160x289 52c  #15081
+    - Aruhamel.png  491x580 57c  #15082
+    - Augus.png  569x312 81c  #19902
+    - Baba.png  370x85 31c  #99028
+    - Barubary.png  921x444 98c  #18907
+    - Chiroru & Villagrs.png  368x76 33c  #99038
+    - Deathevan.png  425x745 54c  #19914
+    - Dir. HR.png  272x126 36c  #99025
+    - Footman, Jailer, Paladin, Soldier, DPaladin & D.Crsdr.png  498x197 44c  #99033
+    - Guard Eyes & Old Man.png  255x196 111c  #19924
+    - Guardian.png  643x308 120c  #15088
+    - Habaruku.png  220x483 49c  #15089
+    - J. Worm.png  477x1032 67c  #19930
+    - Joker.png  603x174 33c  #99027
+    - Kuwadora.png  612x252 52c  #99031
+    - Munmar.png  137x275 43c  #19934
+    - Necroman.png  393x325 58c  #19935
+    - Nimufu - Witch.png  502x96 38c  #99030
+    - Portal.png  92x116 25c  #99029
+    - Ray Branford & E. Dragon.png  420x622 46c  #19937
+    - Shupukay & Humus.png  598x399 39c  #99036
+    - Terrapin.png  237x435 36c  #20131
+    - Tiga.png  289x329 54c  #20132
+    - Torubo.png  443x472 48c  #20134
+    - Trout.png  570x247 38c  #99034
+    - Uparupa.png  582x135 36c  #99035
+    - Wildcat.png  274x278 46c  #20138
+  enemies/
+    - A. Sludge.png  536x239 18c  #99135
+    - Amom & Gargoyle.png  406x145 26c  #99194
+    - Basilisk & Cotris.png  249x489 44c  #19903
+    - Beak, Sniphead & V. Head.png  131x294 45c  #19906
+    - Biruburu & W. Bear.png  486x92 33c  #99131
+    - Bugbear, Grizzly & C. Bear.png  564x118 42c  #15084
+    - Cancer & H. Crab.png  302x100 31c  #99177
+    - Carm & Headhutr.png  387x385 46c  #19922
+    - Catfish, G. Shaker and Darious.png  134x474 53c  #19907
+    - Chorking.png  412x247 32c  #19908
+    - Conch & C. Kameo.png  198x352 44c  #19909
+    - Corpse, Zombie & Ghoul.png  521x56 38c  #99133
+    - Creon.png  183x61 27c  #99140
+    - Crodword & Kiyhood.png  203x123 33c  #99190
+    - Cuttlecb & Amonica.png  134x320 43c  #19911
+    - Cyclops.png  266x354 32c  #19912
+    - D. Brngr & N. Rider.png  248x461 40c  #19913
+    - D. Fly and Rapider.png  171x480 38c  #15085
+    - Deathpede & Ralooba.png  243x433 46c  #19916
+    - Devil Kid & Aruban.png  270x508 46c  #19918
+    - DinaFung & Dinabehm.png  420x134 26c  #99179
+    - Docaden and Meedid.png  260x233 32c  #15086
+    - E. Sludge, K. Sludge, C. Sludge & Pepshun.png  128x343 47c  #19920
+    - Eaterman & Venusfly.png  290x131 28c  #99138
+    - Fastman & Magicmas.png  557x248 30c  #99178
+    - Ganet.png  135x176 45c  #19921
+    - GoldFly, Tsi. Fly, & H. Fly.png  282x52 37c  #99032
+    - Gonghead.png  227x331 43c  #19923
+    - Hunchbak and Beetle.png  141x211 46c  #19928
+    - Ifeleet & Hellion.png  599x113 38c  #99195
+    - J. Fish & Fatty.png  181x70 30c  #99176
+    - Kimaira.png  271x345 49c  #19931
+    - Kimoto, Archer, Dragoon & G. Lizard.png  388x176 52c  #99141
+    - Leech, Bloodskr and Hemoglod.png  113x245 60c  #19932
+    - Lyverma & Racegude.png  516x206 29c  #99197
+    - M. Mummy, Pharaoh, & Anubus.png  454x235 46c  #99142
+    - M.C. Tusk, Big Hand and Mamot.png  217x1385 61c  #19933
+    - Mimic & P. Eater.png  336x87 22c  #99174
+    - Monoped, Titong, & Atlas.png  546x311 34c  #99143
+    - Ogre & B. Ogre.png  412x189 29c  #99169
+    - Palo, Peach, Puti, Harpy, Sireen & Barucuda.png  201x635 55c  #19926
+    - Pima & Gallop.png  510x104 32c  #99180
+    - Pollen & Ryusight.png  327x82 31c  #99171
+    - Poltrgst & Maindstr.png  524x181 30c  #99175
+    - Roach, Pest, B. Roach & G. Roach.png  249x274 66c  #20121
+    - RoadSlug & R. Slug.png  408x546 40c  #20128
+    - S Goblin, K Goblin, & R. Guard.png  138x361 60c  #20125
+    - S. Golem, M. Golem and Dadelous.png  277x673 58c  #15087
+    - S. Idol, Ganga, & S. Golem.png  306x72 28c  #99170
+    - Seenates, Jacky, & M. Knight.png  625x404 39c  #99172
+    - Skeleton.png  460x246 32c  #20127
+    - Stamen.png  502x103 15c  #99173
+    - Stinger & Needle.png  136x257 41c  #20129
+    - Stooly & Banbhand.png  129x314 29c  #20130
+    - Stump, Stone & Bush.png  225x80 34c  #99193
+    - Tri. eye.png  502x125 18c  #99191
+    - Trikster, Hood, Assassin & Sheef.png  351x193 58c  #99139
+    - Widow, D. Spider, & Arachnod.png  570x46 40c  #99137
+    - Willowsp, Soulflik and D. Spirit.png  205x977 51c  #20139
+  maps/
+    - Bleu's Cave.png  832x496 79c  #257036
+    - Bo & Karn's House.png  736x496 112c  #257309
+    - Capitan (Exterior).png  1552x448 98c  #258228
+    - Cotland (Exterior).png  2368x640 60c  #258192
+    - Coursair (Exterior).png  2096x1328 100c  #256989
+    - Dologany.png  1218x810 124c  #6664
+    - Evrai & Grand Church (Exterior).png  4176x1312 102c  #258424
+    - Farmtown (Exterior).png  976x1072 63c  #258189
+    - Gate (Withered Exterior).png  2000x864 77c  #258297
+    - Grand Church (Interior).png  1218x2938 256c  #6698
+    - Granny's House & Ryu's Awakening (Cutscene).png  560x816 103c  #258584
+    - Guntz (Exterior).png  1984x608 62c  #258493
+    - Hometown (Exterior).png  1904x704 94c  #257704
+    - Hunter's Lodge.png  976x976 101c  #257310
+    - Hunting Grounds.png  522x623 47c  #19929
+    - Infinity Part 1.png  1177x2810 104c  #22841
+    - Infinity Part 2.png  1104x6306 188c  #22842
+    - Inn Near Evrai.png  1504x912 150c  #257314
+    - Lone Armory.png  832x528 118c  #257621
+    - Mind of the Great Wise Tree (Overworld).png  464x688 48c  #257705
+    - Namanda.png  1392x1040 221c  #258410
+    - Queen's Body.png  1253x4047 116c  #6701
+    - Surfy, Akky & Lone Man's House.png  1264x816 198c  #257308
+    - Township (Ruined).png  1072x1200 103c  #258490
+    - Township.png  1658x4773 559c  #23082
+    - Whale Cape.png  1824x752 112c  #257620
+    - Windia (Exterior).png  1584x1360 160c  #256982
+    - Wise Tree & Great Wise Tree.png  1216x544 36c  #257499
+  miscellaneous/
+    - Barubary's Eye.png  135x615 43c  #19917
+    - Boulders.png  503x223 24c  #15083
+    - Crystal Prison.png  216x464 24c  #19910
+    - Dragon's Tear.png  266x622 171c  #6665
+    - Ending Sprites.png  498x1217 154c  #19919
+    - Hero Statues.png  128x218 30c  #19927
+    - Portraits.png  864x400 303c  #261673
+    - Ryu's Dragon Transformations (Battle).png  394x1379 150c  #20123
+    - Township Falls (Cutscene).png  1251x923 84c  #20136
+    - Vehicles.png  960x792 156c  #261375
+  non-playable-characters/
+    - Animals.png  648x656 154c  #261616
+    - Enemies & Bosses.png  1720x1128 471c  #261302
+    - NPCs.png  1512x1040 332c  #260540
+    - Ryu, Jean & Valerie (Transformed).png  504x520 48c  #261953
+  playable-characters/
+    - Fused Protagonists (Battle).png  1688x1128 258c  #264145
+    - Protagonists (Battle).png  1400x1312 270c  #263551
+    - Protagonists (Overworld).png  1104x704 283c  #261840
 
-chrono-trigger (84 sheets)
-battle sprites in 3/4 front, side, back rows; 12 to 51 colors per sheet, thin outline in a darker
-  tone of the fill, 4 to 5 shade steps, bright rim, strong palette swap families. Teal background
-  on all sheets. Sheets seen in contact views, the best ones at 3x.
-- chrono-trigger/enemies/ChronoTriggerSheet25.gif: 256x120 48c bg(0,128,128)  sprite ~31x27 |
-  olive green mech walkers, 33x29, 8 frames: crouch, step, electric zaps, one upright pose; 19
-  colors with yellow joint lights and a single blue eye | serves: old world machines (grazer,
-  banger), sparks on a hit | A
-- chrono-trigger/enemies/ChronoTriggerSheet27.gif: 185x395 51c bg(0,128,128)  sprite ~27x30 |
-  olive and gray robots with arms and electric hits, 185x395, 51 colors | serves: old world machines
-  (biped robots) | B
-- chrono-trigger/enemies/ChronoTriggerSheet35.gif: 307x503 30c bg(0,128,128)  sprite ~32x33 | blue
-  gray insect robots, many turns, 307x503 | serves: machines (tripod like legs) | B
-- chrono-trigger/enemies/ChronoTriggerSheet14.gif: 203x271 21c bg(0,128,128)  sprite ~30x23 |
-  spider, beetle and crab like critters, 3 views and a wing out view, 21 colors | serves: crab (leg
-  splay, 3 views from front to back) | B
-- chrono-trigger/enemies/ChronoTriggerSheet7.gif: 175x114 20c bg(0,128,128)  sprite ~21x21 | brown
-  bats and crawlers, 3 flap frames | serves: kite and pigeonhole (bat flap) | B
-- chrono-trigger/enemies/ChronoTriggerSheet11.gif: 202x77 22c bg(0,128,128)  sprite ~29x31 | gold
-  and blue birds, 6 frames | serves: kite and pigeonhole (bird flap) | B
-- chrono-trigger/enemies/ChronoTriggerSheet19.gif: 271x213 33c bg(0,128,128)  sprite ~23x28 |
-  winged imps in 8 turned views | serves: kite | C
-- chrono-trigger/enemies/ChronoTriggerSheet30.gif: 191x126 30c bg(0,128,128)  sprite ~28x23 |
-  gargoyle bats in 4 palettes, 191x126 | serves: kite, palette swaps | C
-- chrono-trigger/enemies/ChronoTriggerSheet41.gif: 370x256 20c bg(0,128,128)  sprite ~45x39 | gold
-  and purple wyverns, 8 views, 370x256 | serves: kite, scary wing shapes | B
-- chrono-trigger/enemies/ChronoTriggerSheet13.gif: 203x71 23c bg(0,128,128)  sprite ~28x30 |
-  mushroom caps in 3 palettes | serves: flora monsters | C
-- chrono-trigger/enemies/ChronoTriggerSheet21.gif: 170x100 27c bg(0,128,128)  sprite ~29x28 |
-  flower faced plant monsters in 3 palettes | serves: flora | B
-- chrono-trigger/enemies/ChronoTriggerSheet72.gif: 220x121 13c bg(0,128,128)  sprite ~30x32 |
-  green tentacle plants | serves: flora | C
-- chrono-trigger/enemies/ChronoTriggerSheet38.gif: 146x134 14c bg(0,128,128)  sprite ~18x28 |
-  white round beasts with ears, 4 poses and a spin | serves: leopard comic shapes (round fur, ears)
-  | C
-- chrono-trigger/enemies/ChronoTriggerSheet54.gif: 300x216 16c bg(0,128,128)  sprite ~32x32 |
-  white yeti like brutes with claw arcs, 300x216 | serves: werewolf (heavy body, claw arcs) | B
-- chrono-trigger/enemies/ChronoTriggerSheet47.gif: 304x374 18c bg(0,128,128)  sprite ~39x33 |
-  green armored brutes with white slash arcs, 304x374 | serves: slashes (white crescent as a smear)
-  | B
-- chrono-trigger/enemies/ChronoTriggerSheet48.gif: 297x361 19c bg(0,128,128)  sprite ~26x32 |
-  skeleton fighters with white slash arcs, 297x361 | serves: slashes | B
-- chrono-trigger/enemies/ChronoTriggerSheet79.gif: 328x432 22c bg(0,128,128)  sprite ~34x39 | bone
-  creatures with scythe arcs, 328x432, 13 colors | serves: slashes, death | B
-- chrono-trigger/enemies/ChronoTriggerSheet53.gif: 201x223 27c bg(0,128,128)  sprite ~31x32 | blue
-  and gray ogres, drill spins, 201x223 | serves: scary mass | C
-- chrono-trigger/enemies/ChronoTriggerSheet68.gif: 370x883 21c bg(0,128,128)  sprite ~53x57 |
-  purple and red winged imps, 370x883 | serves: vampire like wings | C
-- chrono-trigger/enemies/ChronoTriggerSheet69.gif: 245x141 12c bg(0,128,128)  sprite ~57x63 | gold
-  winged gargoyles, 245x141 | serves: scary wings | C
-- chrono-trigger/bosses/ChronoTriggerSheet26.gif: 321x202 29c bg(0,0,0)  sprite n/a | boss: a
-  large gray gold machine, 120 px, with blue glints and probe drones; 29 colors, hard planes with 1
-  px light seams, one red slot | serves: old world machine at boss scale (plate seams, light
-  direction) | A
-- chrono-trigger/bosses/ChronoTriggerSheet43.gif: 328x338 22c bg(0,128,128)  sprite ~46x47 | boss:
-  olive claw and pincer machine in 8 poses, 22 colors | serves: crab (big claw, pincer open and
-  shut) | B
-- chrono-trigger/bosses/ChronoTriggerSheet58.gif: 341x320 40c bg(0,128,128)  sprite ~46x64 | boss:
-  a horned armored beast, front and heads in two palettes, 40 colors, 90 px | serves: werewolf and
-  vampire (horn, jaw, mass in few colors) | B
-- chrono-trigger/bosses/ChronoTriggerSheet32.gif: 414x372 14c bg(0,128,128)  sprite ~45x39 | olive
-  scorpion machines in 9 turns, 414x372 | serves: machines (turn views) | B
-- chrono-trigger/bosses/ChronoTriggerSheet33.gif: 471x289 17c bg(0,128,128)  sprite ~25x31 | small
-  blue robots and knights, 471x289, 17 colors | serves: machines (small) | C
-- chrono-trigger/bosses/ChronoTriggerSheet76.gif: 273x261 27c bg(0,128,128)  sprite ~26x53 | a
-  final boss with masks and hands | serves: scary shapes | C
-- chrono-trigger/bosses/ChronoTriggerSheet81.gif: 390x262 13c bg(0,128,128)  sprite ~43x47 |
-  horned caped knights, 390x262 | serves: vampire (cape) | C
-- chrono-trigger/maincharacters/ChronoTriggerSheet85.gif: 397x958 18c bg(0,128,128)  sprite ~20x33
-  | Crono: 8 facings, run, sword strings with white arcs, hurt, magic; 397x958, 18 colors, about
-  16x30 | serves: player (16x32 matches), slashes | A
-- chrono-trigger/maincharacters/ChronoTriggerSheet86.gif: 365x937 17c bg(0,128,128)  sprite ~18x32
-  | a second hero (same layout), 365x937, 17 colors | serves: player | A
-- chrono-trigger/old/ChronoTriggerSheet1.gif: 308x317 119c bg(255,0,255)  sprite ~15x28 | old rip:
-  portraits, a cat, dog, tiny castle and town on the overworld, birds | serves: houses (tiny town
-  roofs), animals | C
-- skipped, grade C (54): ChronoTriggerSheet42 (skeleton set, 250x393); ChronoTriggerSheet10 (gold
-  golem, 19 colors); ChronoTriggerSheet84 (tiny gold humanoids); ChronoTriggerSheet80 (rainbow
-  cyclops); ChronoTriggerSheet83 (horned crab like boss with arms); ChronoTriggerSheet82 (cave mouth
-  soldiers); ChronoTriggerSheet34 (urns); ChronoTriggerSheet36 (blue gold monsters);
-  ChronoTriggerSheet37 (gold lizards); ChronoTriggerSheet31 (water creatures); ChronoTriggerSheet39
-  (brown bugs); ChronoTriggerSheet9 (snakes); ChronoTriggerSheet59 (green orc mages);
-  ChronoTriggerSheet8 (round helmet bugs); ChronoTriggerSheet56 (gold bat bears);
-  ChronoTriggerSheet57 (pink white knights); ChronoTriggerSheet6 (small imps); ChronoTriggerSheet5
-  (small slimes); ChronoTriggerSheet55 (red blobs); ChronoTriggerSheet4 (pink haired dancers);
-  ChronoTriggerSheet52 (frog king); ChronoTriggerSheet2 (tiny monsters in 4 colors);
-  ChronoTriggerSheet50 (frog men); ChronoTriggerSheet51 (green plant dragons); ChronoTriggerSheet78
-  (humanoid boss, many frames); ChronoTriggerSheet70 (spiky hedgehogs); ChronoTriggerSheet71 (gold
-  masks); ChronoTriggerSheet73 (spiky gold); ChronoTriggerSheet74 (tall gray strip);
-  ChronoTriggerSheet75 (pink orcs); ChronoTriggerSheet77 (frog king set); ChronoTriggerSheet24
-  (volcano rocks); ChronoTriggerSheet23 (pink imps); ChronoTriggerSheet22 (plant plumes);
-  ChronoTriggerSheet20 (octopus); ChronoTriggerSheet29 (round hat heads); ChronoTriggerSheet40
-  (boulder shells); ChronoTriggerSheet45 (frog mages, ice); ChronoTriggerSheet44 (small penguin
-  likes); ChronoTriggerSheet46 (blue green beasts); ChronoTriggerSheet49 (tiny gold humanoids);
-  ChronoTriggerSheet18 (masks and shields); ChronoTriggerSheet12 (small winged sprites);
-  ChronoTriggerSheet16 (red crouching beast); ChronoTriggerSheet17 (small imps);
-  ChronoTriggerSheet15 (hooded mages); ChronoTriggerSheet63 (dark scorpions); ChronoTriggerSheet62
-  (purple spiked demon); ChronoTriggerSheet61 (spiky crown monsters); ChronoTriggerSheet60 (warrior
-  stubs); ChronoTriggerSheet67 (orb pods); ChronoTriggerSheet66 (tiny winged); ChronoTriggerSheet65
-  (dark orbs); ChronoTriggerSheet64 (purple orbs)
+brutal-paws-of-fury (4 sheets)  source: https://www.spriters-resource.com/snes/brutal/
+  fighters/
+    - Foxy Roxy.gif  648x1901 33c  #22877
+    - Kung-Fu Bunny.png  694x1744 21c  #88385
+    - Prince Leon.gif  816x933 30c  #88384
+  stages/
+    - Stages.png  1408x2344 589c  #48206
 
-demons-crest (7 sheets)
-black background, 14 colors per sprite, blue and violet fur or skin with gold claws as the accent,
-  thin light edge; wings in 5 poses. Muted base plus one accent: matches the user's color rule.
-- demons-crest/DemonsCrestSheet1.gif: 318x288 22c bg(0,0,0)  sprite ~39x42 | Firebrand the
-  gargoyle in blue gray with gold feet: idle, hover, cast, crouch, dissolve into bone pile, 58x44 |
-  serves: vampire and werewolf (dark muted body, one accent, wing and cloak silhouette) | A
-- demons-crest/DemonsCrestSheet2.gif: 269x295 24c bg(0,0,0)  sprite ~32x38 | gold armored golem
-  demons | serves: scary mass | B
-- demons-crest/DemonsCrestSheet3.gif: 317x365 35c bg(0,0,0)  sprite ~32x41 | crimson winged
-  knight, many attack poses, 35 colors | serves: vampire (wings, blade) | B
-- demons-crest/DemonsCrestSheet4.gif: 222x327 73c bg(0,0,0)  sprite ~32x49 | fat ogre variants in
-  4 palettes (orange, pink, yellow, green) | serves: palette swap of one body | C
-- demons-crest/DemonsCrestSheet6.gif: 317x293 35c bg(0,0,0)  sprite ~29x40 | green lizard demon
-  with death into fragments | serves: death effect | B
-- demons-crest/DemonsCrestSheet5.gif: 360x526 40c bg(0,0,0)  sprite ~35x42 | orange gargoyle with
-  wing strokes, 40 colors | serves: werewolf and vampire (second palette on the same silhouette) | B
-- demons-crest/DemonsCrestSheet7.gif: 317x449 31c bg(0,0,0)  sprite ~34x42 | violet winged demon,
-  31 colors | serves: vampire (wing and cloak read) | B
+chester-cheetah (13 sheets)  source: https://www.spriters-resource.com/snes/chestercheetahtoocooltofool/
+  backgrounds/
+    - Bird Houses.png  1588x256 73c  #188735
+    - Bonus Stage.png  553x375 285c  #128156
+    - Four Corners Zoo.png  5410x532 112c  #188736
+    - Gator Valley.png  308x364 69c  #188737
+    - Hidden Caves.png  3751x1824 45c  #188738
+    - Monkey Pits.png  390x512 96c  #188739
+  enemies/
+    - Enemies.png  781x517 323c  #125184
+  miscellaneous/
+    - Continue Screen.png  172x258 262c  #125182
+    - Ending.png  726x370 306c  #125183
+    - Font & HUD.png  317x229 28c  #188934
+    - Stage Clear Screen.png  569x336 265c  #125181
+    - Title Screen.png  570x452 264c  #122618
+  playable-characters/
+    - Chester Cheetah.png  502x1419 54c  #188941
 
-donkey-kong-country (3 sheets)
-pre rendered 3d turned to sprites: soft ramps with 4 to 6 steps and dithering, thin dark outline,
-  heavy natural anatomy. The best sample of the user's liked 3d heads.
-- donkey-kong-country/new/DonkeyKongCountrySheet1.gif: 600x1614 30c bg(255,0,255)  sprite ~38x45 |
-  gorilla in turning frames (idle and walk, 8 views), about 39x40, 17 colors on one sprite, warm
-  brown ramp with black core shadow, pink face reads | serves: werewolf and leopard (mass, turns,
-  rim of warm light), the 3d to sprite method | A
-- donkey-kong-country/new/DonkeyKongCountrySheet2.gif: 675x1655 70c bg(255,0,255)  sprite ~41x40 |
-  the second kong, rolls, swings, many frames, 70 colors | serves: leopard (acrobatic poses), motion
-  frames | B
-- donkey-kong-country/old/DonkeyKongCountryOriginalSheet.gif: 585x448 222c bg(255,0,255)  sprite
-  ~30x37 | the 1994 compiled sheet: kongs, rhino, rare animals, barrels, signs, 222 colors | serves:
-  style overview | C
+chrono-trigger (260 sheets)  source: https://www.spriters-resource.com/snes/chronotrigger/
+  cutscenes/
+    - Apocalypse Ending.png  400x400 498c  #57978
+    - Blackbird.png  408x710 60c  #54439
+    - Epoch Crash Cutscene.png  368x240 49c  #57031
+    - Guardia (Ending).png  1280x1024 302c  #53787
+    - Lavos Interior.png  1024x512 23c  #53786
+    - Lavos's Arrival Cutscene.png  102x180 20c  #53854
+    - Magus's Castle Cutscene Gate.png  288x127 10c  #241945
+    - Prehistoric Mountains Cutscene.png  256x310 18c  #54396
+    - Standard Ending Cutscene.png  433x247 218c  #53788
+  effects/
+    - Ayla's Techs.png  560x288 119c  #56838
+    - Crono's Techs.png  592x1136 270c  #56837
+    - Crono's Weapons.png  888x1264 216c  #56917
+    - Delta Storm.png  960x9216 177c  #69045
+    - Dual Techs.png  624x640 301c  #56904
+    - Enemy Attacks.png  1184x1152 471c  #58091
+    - Frog's Techs.png  576x368 221c  #56845
+    - Frog's Weapons.png  632x1120 169c  #56960
+    - Lucca's Techs.png  544x688 206c  #56840
+    - Lucca's Weapons.png  336x608 393c  #56947
+    - Magus's Techs.png  464x304 240c  #56843
+    - Magus's Weapons.png  496x464 179c  #56928
+    - Marle's Techs.png  544x272 211c  #56842
+    - Marle's Weapons.png  352x352 305c  #56919
+    - Robo's Techs.png  848x256 192c  #56846
+    - Robo's Weapons.png  576x720 191c  #57226
+    - Triple Techs.png  544x432 216c  #56905
+  enemies-and-bosses/
+    - Alien.png  157x193 15c  #3104
+    - Avian Chaos & Bellbird.png  285x223 50c  #16904
+    - Avian Rex & Lizardactyl.png  266x340 24c  #2529
+    - Basher, Thrasher & Lasher.png  595x369 24c  #2530
+    - Beast, Red Beast & Blue Beast.png  772x348 34c  #2524
+    - Bit & Byte.png  171x55 14c  #54413
+    - Black Tyrano - Rust Tyrano.png  532x321 59c  #53800
+    - Blob.png  196x256 15c  #3107
+    - Blue Eaglet, Gold Eaglet, & Red Eaglet.png  448x217 56c  #54082
+    - Blue Imp, Green Imp, Mud Imp & Stone Imp.png  384x682 32c  #3589
+    - Blue Shield & Incognito.png  358x378 22c  #3144
+    - Boss Orb and Side Kick.png  134x196 15c  #3108
+    - Bug & Beetle.png  226x396 23c  #3110
+    - Bugger, Debugger, & Debuggest.png  124x476 31c  #3112
+    - Croaker, Rain Frog, Amphibite, T'Pole, & Bullfrog.png  363x561 28c  #53941
+    - Cybot.png  467x413 15c  #120411
+    - Deceased, Defunct, Decedent, & Departed.png  580x379 33c  #3351
+    - Dragon Tank.png  469x608 23c  #3560
+    - Egder & Krakker.png  189x365 21c  #3118
+    - Evilweevil & Tempurite.png  365x630 24c  #3549
+    - Free Lancer & Outlaw.png  258x305 19c  #3569
+    - Ghost of Cyrus.png  219x530 15c  #3554
+    - Giga Gaia.png  621x769 36c  #3576
+    - Gigasaur, Megasaur & Terrasaur.png  341x299 15c  #3619
+    - Gnawer & Gnasher.png  239x419 23c  #3577
+    - Goblin, Ogan, Flunky & Groupie.png  558x657 64c  #3579
+    - Golem & Golem Boss.png  300x309 46c  #3580
+    - Goon.png  264x299 15c  #3124
+    - Grimalkin, Diablos & Gargoyle.png  548x609 32c  #3117
+    - Guard & Sentry.png  268x453 22c  #3125
+    - Guardian.png  841x1110 57c  #3584
+    - Heckran & Tubster.png  912x288 23c  #3587
+    - Hench.png  285x652 22c  #3127
+    - Hetake & Shitake.png  104x218 24c  #3146
+    - Imp Ace & Bantam Imp.png  218x192 41c  #16907
+    - Jinn Bottle.png  170x201 15c  #3134
+    - Jinn, Barghest, & Sorcerer.png  392x345 29c  #3133
+    - Juggler.png  112x201 15c  #3135
+    - Kilwala.png  110x272 15c  #3138
+    - Krawlie & Hexapod.png  425x465 19c  #3596
+    - Laser Guard.png  139x157 15c  #3139
+    - Lavos (Body).png  804x749 74c  #3606
+    - Lavos (Shell).png  789x288 56c  #19449
+    - Lavos Core.png  440x588 39c  #3605
+    - Lavos Parts.png  316x590 22c  #3140
+    - Lavos Spawn.png  387x214 24c  #16909
+    - Macabre & Reaper.png  385x458 22c  #3206
+    - Mad Bat & Vamp.png  142x239 23c  #3141
+    - Mage.png  124x529 15c  #3142
+    - Man-Eater, Fly Trap & Meat Eater.png  104x313 30c  #3119
+    - Martello & Turret.png  144x240 26c  #3547
+    - Masamune.png  309x382 17c  #16911
+    - Mega Mutant, Giga Mutant, & Terra Mutant.png  832x992 121c  #57991
+    - Mother Brain.gif  400x891 225c  #23027
+    - Mutant & Metal Mute.png  588x685 24c  #3147
+    - Naga-ette.png  179x408 14c  #3623
+    - Nereid & Mohavor.png  255x401 22c  #3148
+    - Nizbel & Nizbel II.png  821x373 24c  #3624
+    - Nu.png  207x267 53c  #16912
+    - Octopod & Octoblush.png  340x213 13c  #3638
+    - Omnicrone.png  180x580 15c  #3171
+    - Proto 2, Proto 3, & Proto 4.png  555x436 31c  #3176
+    - R-Series.png  437x874 13c  #31554
+    - Rat & Gremlin.png  256x245 18c  #3193
+    - Reptite.png  202x279 24c  #3650
+    - Roly Rider.png  172x276 14c  #3096
+    - Roly, Poly, Rolypoly & Roly Bomber.png  384x610 28c  #3646
+    - Ruminator.png  184x405 15c  #3233
+    - Runner & Leaper.png  181x220 14c  #3653
+    - Scouter, Red Scout, Blue Scout & Flyclops.png  109x513 32c  #3339
+    - Shadow, Acid, Base, Alkaline, Anion & Ion.png  473x436 48c  #3451
+    - Shist & Rubble.png  110x249 20c  #3212
+    - Son of the Sun.png  217x180 57c  #3656
+    - Synchrite.png  295x151 13c  #31551
+    - The Mammon Machine.png  267x111 39c  #53801
+    - Volcano, Crater, & Pahoehoe.png  114x335 31c  #3548
+    - Winged Ape, Cave Ape, & Fossil Ape.png  595x600 31c  #3550
+    - Yakra & Yakra XIII.png  673x346 23c  #3664
+    - Zombor & Retinite.png  517x264 40c  #3669
+  maps/
+    - Arris Dome.png  1107x2306 138c  #3105
+    - Bangor Dome.png  563x302 47c  #2526
+    - Cathedral.png  1493x2959 119c  #54209
+    - Caves (Zeal Kingdom).png  347x479 85c  #120552
+    - Choras Residences (120768).png  779x638 129c  #120768
+    - Choras Residences.png  741x454 162c  #54038
+    - Commons.png  263x521 31c  #120761
+    - Crono's House.png  774x452 135c  #2527
+    - Cursed Woods.png  256x790 67c  #53942
+    - Dactyl Nest.png  780x1017 119c  #54072
+    - Death Peak.png  1584x1584 158c  #57051
+    - Denadoro Mountains.png  1088x2880 283c  #57096
+    - Dorino Residences.png  776x679 166c  #54075
+    - Earthbound Island Cave.png  256x243 22c  #54080
+    - Enhasa.png  783x649 137c  #3562
+    - Factory.png  1453x1782 105c  #54232
+    - Fiona's Forest.png  560x416 76c  #57147
+    - Fiona's Shrine.png  256x597 50c  #54008
+    - Fiona's Villa.png  314x256 111c  #3663
+    - Forest Maze.png  1024x1056 230c  #57086
+    - Forest Ruins.png  824x514 313c  #3572
+    - Frog's House.png  256x264 100c  #53943
+    - Geno Dome.png  1024x1312 65c  #57085
+    - Giant's Claw.png  1709x2639 86c  #54078
+    - Guardia Castle (1,000 AD).png  2048x2048 96c  #57040
+    - Guardia Castle (600 AD).gif  2512x1104 129c  #54033
+    - Guardia Castle Court Room.gif  710x327 224c  #3098
+    - Guardia Forest (54208).png  768x848 53c  #54208
+    - Guardia Forest.png  1036x751 63c  #54034
+    - Heckran Cave.png  1792x1024 52c  #57066
+    - Kajar.png  1042x549 152c  #3593
+    - Keeper's Dome.png  750x1096 70c  #3136
+    - Lab 16.png  1036x1026 315c  #19451
+    - Lab 32.png  1554x500 76c  #3603
+    - Land Bridge - Skyway.png  516x490 103c  #53940
+    - Laruba Ruins.png  256x729 65c  #54035
+    - Last Village.png  693x592 76c  #57093
+    - Lavos Battlefield.png  832x864 113c  #56946
+    - Lavos Interior.png  512x1024 108c  #57146
+    - Leene Square - Millennial Fair.png  1293x975 381c  #54007
+    - Lucca's House.png  727x614 166c  #54114
+    - Magic Cave.png  1040x738 53c  #54389
+    - Magus's Lair.png  2000x2463 331c  #54392
+    - Medina Residences.png  881x453 179c  #54028
+    - Medina Square.png  256x517 68c  #54027
+    - Meeting Site.png  912x1024 136c  #57065
+    - Melchior's Hut.png  512x223 140c  #54029
+    - Mt. Woe.png  1285x1024 104c  #3145
+    - Mystic Mountains.png  560x1328 57c  #57099
+    - North Cape.png  262x648 52c  #54005
+    - Northern Ruins - Hero's Grave.png  1024x1024 55c  #57092
+    - Ocean Palace.png  1344x3408 124c  #57098
+    - Ozzie's Fort.png  519x2387 100c  #54036
+    - Porre Residences (54076).png  788x708 161c  #54076
+    - Porre Residences.png  1000x733 189c  #3647
+    - Prison.png  1440x1917 482c  #54224
+    - Proto Dome.png  530x801 44c  #3183
+    - Reptite Lair.png  1984x1024 75c  #57088
+    - Sewer Access.png  1280x768 54c  #57089
+    - Sun Keep.png  303x482 57c  #120763
+    - Sun Palace.png  771x762 71c  #3658
+    - Sunken Desert.png  1024x816 134c  #57989
+    - Terra Cave - Algetty - Beasts' Nest.png  1088x1056 76c  #57087
+    - The Black Omen.png  1680x4864 567c  #57049
+    - The Blackbird (Dock).png  256x725 38c  #53939
+    - The Blackbird (Exterior).png  913x652 33c  #54006
+    - The Blackbird (Interior).png  2080x1501 85c  #53944
+    - The End of Time.png  604x826 97c  #54231
+    - Trann Dome.png  711x608 109c  #3543
+    - Truce Canyon.png  800x512 60c  #57097
+    - Truce Residences (54032).png  969x525 137c  #54032
+    - Truce Residences.png  772x717 187c  #54030
+    - Tyrano Lair.png  2374x1534 103c  #54395
+    - Tyrano Ruins.png  256x242 15c  #54081
+    - West Cape.png  258x458 62c  #54083
+    - Zeal Palace.png  1174x2221 269c  #3667
+    - Zenan Bridge.png  1031x613 334c  #19453
+  miscellaneous/
+    - Fonts.png  640x520 226c  #57477
+    - Gate Interior.png  1024x1245 117c  #26539
+    - Gate.png  859x525 94c  #3121
+    - Items & Effects.png  283x352 193c  #58159
+    - Lab 32 (Race).png  1024x1094 69c  #53821
+    - Lightning Effect.png  600x800 48c  #57476
+    - Menu.png  392x338 247c  #57290
+    - Sealed Door.png  221x98 60c  #87298
+    - Status Ailments.png  128x120 137c  #57980
+    - Text Windows.png  344x792 953c  #26682
+    - The Epoch.png  443x349 62c  #53798
+    - Title Screen.png  416x240 84c  #56950
+  non-playable-characters/
+    - Alfador & Cats.png  436x75 32c  #31555
+    - Atropos XR.png  359x378 14c  #16916
+    - Azala.png  220x203 14c  #16917
+    - Belthasar.png  62x187 22c  #120407
+    - Chancellor.png  188x247 44c  #120401
+    - Chef.png  62x161 11c  #120410
+    - Cyrus.png  145x277 28c  #120392
+    - Dalton.png  255x219 45c  #16918
+    - Fiona.png  110x252 22c  #120403
+    - Flea.png  147x199 16c  #16905
+    - Frog King.png  162x237 13c  #16906
+    - Gaspar.png  89x118 22c  #120408
+    - Gato.png  467x417 15c  #3123
+    - Glenn.png  229x181 12c  #120409
+    - Janus.png  76x197 10c  #120395
+    - Johnny.png  170x221 14c  #120405
+    - King Guardia XXI.png  107x190 22c  #120397
+    - King Guardia XXXII.png  89x220 23c  #120400
+    - Kino.png  103x182 13c  #120393
+    - Masa & Mune.png  321x469 21c  #16910
+    - Melchior.png  93x218 26c  #120406
+    - NPCs.png  769x1095 239c  #57538
+    - Norstein Bekkler.png  46x106 11c  #120402
+    - Ozzie.png  485x341 39c  #16913
+    - Queen Leene.png  100x184 13c  #120398
+    - Queen Zeal.png  229x456 59c  #16919
+    - Schala.png  119x213 23c  #120394
+    - Slash.png  323x677 18c  #16914
+    - Spekkio.png  828x360 87c  #16915
+    - Tata.png  86x115 24c  #120404
+    - The Prophet.png  103x205 13c  #120396
+    - Toma.png  230x211 66c  #120399
+  overworld/
+    - Apocalypse Map.png  592x560 73c  #57037
+    - Characters.png  352x551 95c  #3642
+    - Dark Ages Map (Post-Disaster).png  1536x1199 100c  #57041
+    - Dark Ages Map (Pre-Disaster).png  1536x1196 113c  #57038
+    - Dark Ages Map (Zeal Kingdom).png  800x1092 83c  #57044
+    - Future Map.png  1536x1185 100c  #57036
+    - Lavos.png  155x152 36c  #87299
+    - Map Tiles.png  832x1072 360c  #57105
+    - Middle Ages Map.png  1536x1288 137c  #57035
+    - Prehistoric Map.png  1536x1175 81c  #57039
+    - Present Map.png  1536x1313 123c  #57034
+  playable-characters/
+    - Ayla.png  419x765 97c  #2511
+    - Crono.png  497x780 174c  #2514
+    - Frog.png  500x620 107c  #3570
+    - Lucca.png  419x844 114c  #3614
+    - Magus.png  811x370 111c  #3615
+    - Marle.png  480x757 95c  #3617
+    - Robo.png  715x299 73c  #3651
+  tilesets/
+    - Castles.png  1120x1600 555c  #58027
+    - Cathedral & Fiona's Shrine.png  560x480 112c  #58030
+    - Caves.png  560x1072 104c  #58057
+    - Factories & Ruins.png  560x1600 257c  #58028
+    - Forests & Jungles.png  832x1072 288c  #57103
+    - Kingdom of Zeal.png  560x1072 185c  #58056
+    - Millenial Fair.png  560x912 223c  #58029
+    - Mountains.png  1104x1072 564c  #57104
+    - Prehistoric Village.png  832x496 218c  #58031
+    - The Black Omen.png  832x1072 207c  #58055
+    - The Blackbird.png  560x544 102c  #58054
+    - Town Interiors.png  832x544 155c  #58032
+  unused-content/
+    - Octo Rider.png  174x402 12c  #3164
+    - Reunion Ending Art (JPN).png  172x182 52c  #86665
+    - Triceratops.png  248x219 23c  #120534
+    - Unused Enemy Variants.png  602x759 147c  #3561
 
-donkey-kong-country-2 (18 sheets)
-same render style, 16 to 33 colors per sheet.
-- donkey-kong-country-2/bosses/DiddyKongQuestSheet16.gif: 730x768 31c bg(0,128,128)  sprite ~73x89
-  | pirate vulture boss, flap and dive cycles, 8 frame wing rows, black body with colored beak and
-  talons | serves: kite and pigeonhole (bird mob flap cycle) | A
-- donkey-kong-country-2/bosses/DiddyKongQuestSheet17.gif: 1054x1896 39c bg(0,128,128)  sprite
-  ~72x91 | a big boss with very many small frames (1054x1896) | serves: boss frame count study | C
-- donkey-kong-country-2/enemies/DiddyKongQuestSheet13.gif: 220x224 16c bg(0,128,128)  sprite
-  ~30x31 | a starfish turning in a 12 frame ring: shows a full rotation as one clean ring | serves:
-  rotation frame planning (crab, tripod turns) | B
-- donkey-kong-country-2/enemies/DiddyKongQuestSheet4.gif: 655x248 16c bg(24,136,104)  sprite
-  ~52x51 | lizard grunts walking and attacking, 16 colors | serves: mob walk cycle | B
-- donkey-kong-country-2/enemies/DiddyKongQuestSheet5.gif: 605x235 17c bg(0,128,128)  sprite ~54x46
-  | more lizard grunts with swings | serves: mob attack frames | B
-- donkey-kong-country-2/enemies/DiddyKongQuestSheet7.gif: 689x465 25c bg(0,128,128)  sprite ~53x48
-  | big apes in teal and red, arm slams, pounds | serves: grazer or brute attacks | B
-- donkey-kong-country-2/enemies/DiddyKongQuestSheet10.gif: 553x348 18c bg(0,128,128)  sprite
-  ~36x46 | green frog jumpers in 7 frames | serves: mob jump | C
-- donkey-kong-country-2/enemies/DiddyKongQuestSheet9.gif: 731x114 16c bg(0,128,128)  sprite ~36x27
-  | beetles and ants, 16 colors, strip of 3 tiny walks | serves: collie or crab tiny walk cycle | C
-- donkey-kong-country-2/enemies/DiddyKongQuestSheet14.gif: 864x110 18c bg(0,128,128)  sprite
-  ~46x37 | dragonfly like flyers, purple | serves: kite flap | C
-- donkey-kong-country-2/enemies/DiddyKongQuestSheet15.gif: 848x121 17c bg(0,128,128)  sprite
-  ~48x44 | bees | serves: kite flap | C
-- donkey-kong-country-2/items/DiddyKongQuestSheet3.gif: 366x940 123c bg(255,0,255)  sprite ~24x35
-  | items, barrels, coins, bananas, 123 colors | serves: pickups | C
-- skipped, grade C (7): DiddyKongQuestSheet8 (barrel riding lizards, 10 poses);
-  DiddyKongQuestSheet6 (rats and mice, 16 colors, tiny); DiddyKongQuestSheet1 (Diddy, 2636 px tall,
-  many frames); DiddyKongQuestSheet2 (Dixie, many frames); DonkeyKongCountry2FozzySheet2 (items and
-  barrels rings); DiddyKongQuestSheet11 (fish, 16 frame swims); DiddyKongQuestSheet12 (small red
-  shrimps)
+demons-crest (59 sheets)  source: https://www.spriters-resource.com/snes/demonscrest/
+  backgrounds/
+    - Bridge.png  1979x785 119c  #32341
+    - Canyon Stage.png  877x1175 72c  #32342
+    - Cathedral Boss.png  1941x392 80c  #32343
+    - Cathedral Crypt.png  2540x843 85c  #32344
+    - Cathedral Entrance.png  1800x524 90c  #32345
+    - Cathedral Roof.png  2054x691 50c  #32346
+    - Cathedral Towers.png  792x1503 62c  #32347
+    - Cavern Boss.png  797x785 57c  #32340
+    - Cavern.png  844x984 72c  #32348
+    - Cemetery.png  2027x941 79c  #32349
+    - Coloseum.png  789x305 35c  #32350
+    - Dark Cavern.png  1027x846 115c  #32351
+    - Final Castle Boss.png  400x459 24c  #32352
+    - Final Castle Entrance.png  1027x546 39c  #32353
+    - First Tower Bridge.png  724x596 101c  #32354
+    - First Tower.png  1251x906 103c  #32355
+    - Forest Background.png  1110x703 38c  #32356
+    - Forest Boss.png  2048x384 42c  #32357
+    - Forest Lake Background.png  573x581 39c  #32358
+    - Forest Lake.png  1537x470 47c  #32359
+    - Forest Stage.png  1280x677 83c  #29313
+    - Ice Castle Dark.png  1101x980 132c  #32360
+    - Ice Castle.png  2032x986 60c  #32361
+    - Ice Mountain Entrance.png  2053x1043 78c  #32362
+    - Ice Mountain.png  2052x910 78c  #32363
+    - Mountain.png  1650x834 94c  #32364
+    - Second Tower Bridge.png  1102x2011 131c  #32365
+    - Second Tower.png  1044x1583 79c  #32366
+    - Swamp.png  2048x699 148c  #32367
+    - Town.png  1603x798 136c  #13702
+    - Water Castle.png  1570x733 71c  #32368
+    - Water Stage Entrance.png  2331x477 121c  #32369
+  enemies-and-bosses/
+    - Arma.gif  424x1067 124c  #13669
+    - Belth.gif  862x547 251c  #13671
+    - Crawler.gif  795x493 52c  #13673
+    - Dark Demon.gif  659x743 127c  #13675
+    - Enemies 1.gif  807x1454 256c  #13676
+    - Enemies 2.gif  793x1103 228c  #13678
+    - Flame Lord.gif  667x412 65c  #13680
+    - Grewon.gif  476x1087 96c  #13687
+    - Hipogriff.gif  785x571 111c  #13688
+    - Holothurion.gif  621x569 87c  #13689
+    - Ovnunu.gif  369x675 93c  #13690
+    - Phalanx.gif  687x1145 99c  #13691
+    - Scula.gif  923x682 60c  #13692
+    - Somulo.gif  677x1366 53c  #13694
+    - Ultimate Arma.gif  419x894 104c  #13695
+    - Ultimate Phalanx.gif  702x759 82c  #13696
+  miscellaneous/
+    - Fonts.png  144x352 10c  #65066
+    - NPCs.png  155x496 72c  #13699
+    - Password Menu.png  251x276 26c  #13700
+    - Prologue.png  648x666 109c  #13703
+    - Unused Assets.png  395x272 53c  #146449
+  playable-characters/
+    - Firebrand (Aerial).gif  527x531 85c  #13681
+    - Firebrand (Ground).gif  531x420 87c  #13682
+    - Firebrand (Legendary).gif  699x529 95c  #13683
+    - Firebrand (Tidal).gif  412x486 87c  #13685
+    - Firebrand (Ultimate).gif  699x649 99c  #13686
+    - Firebrand.gif  697x851 145c  #13684
 
-earthbound (5 sheets)
-flat bright fills, 3 to 4 steps, 1 px dark outline tinted by the fill (selective), oblique 3/4
-  view, objects of the everyday world in a strange place. Readable at 17 to 30 px.
-- earthbound/EarthBoundSheet1.gif: 350x250 63c bg(255,0,255)  sprite ~16x24 | party hero frames, a
-  wooden barn-like house, bulldozer, cactus, bed | serves: houses, props | B
-- earthbound/EarthBoundSheet2.gif: 355x2566 172c bg(255,0,255)  sprite ~32x53 | npcs: 4 facings, 2
-  frame walks, strong clothes colors, about 17x25 | serves: player and npc humans | B
-- earthbound/EarthBoundSheet3.gif: 472x327 57c bg(255,0,255)  sprite ~30x27 | vehicles: taxis,
-  buses, police cars, vans, trucks, a ufo, a submarine; 5 to 8 views each, 1 px dark outline, a flat
-  gray ground shadow, 4 step ramp, text and stripes as detail; about 40 to 60 px wide | serves: old
-  world machines (wrecks, cars), the shadow trick | A
-- earthbound/EarthBoundSheet4.gif: 361x623 46c bg(255,0,255)  sprite ~16x23 | enemy animals at
-  about 30x30: bear, dog, bison, goat, dinosaurs, snakes, slimes; each as front, back, side, walk;
-  thick shapes, 3 step shading | serves: collie (dog), grazer (bison, goat), creature readability |
-  A
-- earthbound/EarthBoundSheet6.gif: 444x413 56c bg(255,0,255)  sprite ~16x16 | world objects: lamp
-  post, bus stop, bench, mailbox, bins, signs, doors open and shut, old tv, phone, sparks and star
-  glints, dirt piles; 15 to 30 px | serves: props and ruins, particles (glints) | A
+donkey-kong-country (128 sheets)  source: https://www.spriters-resource.com/snes/dkc/
+  animal-buddies/
+    - Enguarde the Swordfish.png  706x204 83c  #122
+    - Expresso the Ostrich.png  1240x352 64c  #15675
+    - Rambi the Rhinoceros.png  582x478 54c  #15673
+    - Squawks the Parrot.png  296x135 40c  #15674
+    - Winky the Frog.png  491x425 56c  #124
+  backgrounds-and-foregrounds/
+    - Cave Backgrounds.png  528x537 53c  #45120
+    - Cave Foregrounds.png  1081x1062 11c  #45300
+    - Jungle Backgrounds.png  512x524 79c  #189768
+    - Miscellaneous Foregrounds & Backgrounds.png  1072x1122 174c  #45121
+    - Treehouse Backgrounds.png  537x541 130c  #45122
+    - Underwater Backgrounds.png  787x245 45c  #45123
+  bosses/
+    - Dumb Drum.png  327x190 18c  #135
+    - King K. Rool.png  1066x595 41c  #133
+    - Master Necky & Master Necky Sr..png  753x329 52c  #15568
+    - Queen B.png  944x277 102c  #136
+    - Very Gnawty & Really Gnawty.png  616x747 49c  #134
+  chimp-caverns-stages/
+    - Loopy Lights - Bonus 1.png  1024x256 23c  #24383
+    - Loopy Lights - Bonus 2.png  1536x512 38c  #24384
+    - Loopy Lights.png  12032x512 61c  #15579
+    - Manic Mincers.png  10368x512 68c  #15580
+    - Misty Mine - Bonus 1.png  1728x256 23c  #24392
+    - Misty Mine - Bonus 2.png  256x256 55c  #24393
+    - Misty Mine.png  12672x512 60c  #15582
+    - Platform Perils - Bonus 1.png  256x256 61c  #24399
+    - Platform Perils.png  12416x512 62c  #15633
+    - Tanked Up Trouble - Bonus 1.png  256x256 61c  #24416
+    - Tanked Up Trouble.png  12288x512 62c  #15640
+  enemies/
+    - Aquatic Enemies.png  944x884 115c  #45619
+    - Ground Enemies.png  929x686 197c  #45618
+    - Kremlings.png  819x1382 228c  #45617
+  gorilla-glacier-stages/
+    - Croctopus Chase.png  2048x4384 60c  #24372
+    - Ice Age Alley - Bonus 1.png  512x512 44c  #24379
+    - Ice Age Alley - Bonus 2.png  256x256 65c  #24380
+    - Ice Age Alley.png  10656x512 65c  #15577
+    - Rope Bridge Rumble - Bonus 1.png  1024x256 33c  #24404
+    - Rope Bridge Rumble - Bonus 2.png  256x256 29c  #24405
+    - Rope Bridge Rumble.png  8960x512 42c  #15636
+    - Slipslide Ride - Bonus 1.png  256x256 47c  #24408
+    - Slipslide Ride - Bonus 3.png  512x512 47c  #24409
+    - Slipslide Ride.png  2048x2944 47c  #24410
+    - Snow Barrel Blast - Bonus 1.png  256x256 65c  #24411
+    - Snow Barrel Blast - Bonus 2.png  1024x256 44c  #24412
+    - Snow Barrel Blast - Bonus 3.png  256x512 43c  #24413
+    - Snow Barrel Blast.png  14048x512 65c  #15638
+    - Torchlight Trouble.png  5376x512 67c  #15641
+  kongo-jungle-stages/
+    - Barrel Cannon Canyon - Bonus 1.png  1024x256 43c  #24364
+    - Barrel Cannon Canyon - Bonus 2.png  256x512 51c  #24365
+    - Barrel Cannon Canyon.png  10720x512 87c  #15569
+    - Coral Capers.png  2048x1920 52c  #24371
+    - Jungle Hijinks.png  5376x512 88c  #15578
+    - Jungle Hijinxs - Bonus 1.png  1024x256 57c  #24381
+    - Jungle Hijinxs - Bonus 2.png  256x256 67c  #24382
+    - Reptile Rumble - Bonus 1.png  768x256 60c  #24401
+    - Reptile Rumble - Bonus 2.png  512x512 57c  #24402
+    - Reptile Rumble - Bonus 3.png  512x512 58c  #24403
+    - Reptile Rumble.png  6656x512 68c  #15635
+    - Ropey Rampage - Bonus 1.png  1024x256 80c  #24406
+    - Ropey Rampage - Bonus 2.png  256x256 30c  #24407
+    - Ropey Rampage.png  8320x512 88c  #15637
+  kremkroc-industries-inc-stages/
+    - Blackout Basement - Bonus 1.png  512x512 43c  #24366
+    - Blackout Basement - Bonus 2.png  256x256 43c  #24367
+    - Blackout Basement.png  10496x512 43c  #15632
+    - Elevator Antics - Bonus 2.png  1024x256 43c  #24374
+    - Elevator Antics - Bonus 3.png  256x512 29c  #24375
+    - Elevator Antics.png  10496x512 80c  #15573
+    - Mine Cart Madness - Bonus 1.png  1024x256 43c  #24389
+    - Mine Cart Madness - Bonus 2.png  256x256 61c  #24390
+    - Mine Cart Madness - Bonus 3.png  512x512 60c  #24391
+    - Mine Cart Madness.png  14848x512 74c  #15581
+    - Oil Drum Alley - Bonus 1.png  256x512 18c  #24394
+    - Oil Drum Alley - Bonus 2.png  256x256 43c  #24396
+    - Oil Drum Alley - Bonus 4.png  1024x256 43c  #24395
+    - Oil Drum Alley.png  11616x512 43c  #15583
+    - Poison Pond.png  2048x3104 58c  #24400
+    - Trick Track Trek - Bonus 1.png  512x512 60c  #24422
+    - Trick Track Trek - Bonus 2.png  256x256 61c  #24423
+    - Trick Track Trek.png  11776x512 62c  #15643
+  miscellaneous-stages/
+    - Banana Hoard, Tree House & NPC Locations.png  1064x608 401c  #15938
+    - Bonus (Enguarde).png  1408x1440 51c  #24376
+    - Bonus (Expresso).png  3936x512 76c  #15574
+    - Bonus (Rambi).png  2240x512 65c  #15634
+    - Bonus (Winky).png  2560x512 47c  #15645
+    - Boss Rooms.png  512x512 61c  #15570
+    - Gang-Plank Galleon.png  512x403 104c  #15576
+  miscellaneous/
+    - Bonus Timer Numbers.png  262x450 64c  #82638
+    - HUD Numbers (Competition Cartridge).png  93x43 10c  #151570
+    - HUD Numbers.png  278x361 80c  #81934
+    - Intro Backgrounds.png  536x320 88c  #186468
+    - Life Counter Icon.png  232x88 18c  #487566
+    - Main Menu.png  592x608 82c  #19464
+    - Objects & Effects.png  859x1747 494c  #45630
+    - Overworld Maps.png  1036x969 808c  #138
+    - Text (Japanese).png  184x287 3c  #276228
+    - Text.png  255x254 133c  #137
+    - Title & Game Over Screens.png  256x800 426c  #44891
+  monkey-mines-stages/
+    - Bouncy Bonanza - Bonus 1.png  256x256 56c  #24368
+    - Bouncy Bonanza - Bonus 2.png  256x512 25c  #24369
+    - Bouncy Bonanza.png  9344x512 58c  #15572
+    - Millstone Mayhem - Bonus 1.png  256x512 14c  #24386
+    - Millstone Mayhem - Bonus 2.png  256x256 41c  #24387
+    - Millstone Mayhem.png  11264x566 50c  #15677
+    - Mine Cart Carnage.png  18688x512 67c  #24388
+    - Stop & Go Station - Bonus 1.png  256x512 13c  #24414
+    - Stop & Go Station - Bonus 2.png  512x512 23c  #24415
+    - Stop & Go Station.png  9856x512 61c  #15639
+    - Winky's Walkway - Bonus 1.png  256x256 61c  #24426
+    - Winky's Walkway.png  5056x512 62c  #15646
+  non-playable-characters/
+    - Candy Kong.png  699x175 41c  #117
+    - Cranky Kong.png  1204x490 40c  #45629
+    - Funky Kong.png  681x238 59c  #118
+  playable-characters/
+    - Diddy Kong.png  1137x3675 300c  #45683
+    - Donkey Kong.png  1510x2588 176c  #45659
+  vine-valley-stages/
+    - Clam City.png  2048x1632 52c  #24370
+    - Forest Frenzy - Bonus 1.png  256x256 66c  #24377
+    - Forest Frenzy - Bonus 2.png  512x512 66c  #24378
+    - Forest Frenzy.png  10496x512 66c  #15575
+    - Orang-utan Gang - Bonus 1.png  521x516 67c  #24397
+    - Orang-utan Gang - Bonus 5.png  1024x256 80c  #24398
+    - Orang-utan Gang.png  9696x512 88c  #15584
+    - Temple Tempest - Bonus 1.png  1024x256 35c  #24417
+    - Temple Tempest - Bonus 2.png  256x256 41c  #24418
+    - Temple Tempest.png  12800x512 50c  #15678
+    - Tree Top Town - Bonus 1.png  256x256 34c  #24420
+    - Tree Top Town - Bonus 2.png  256x512 21c  #24421
+    - Tree Top Town.png  10496x512 46c  #15642
+    - Vulture Culture - Bonus 1.png  256x256 66c  #24424
+    - Vulture Culture - Bonus 3.png  1024x256 66c  #24425
+    - Vulture Culture.png  10752x512 66c  #15644
 
-evo-search-for-eden (2 sheets)
-two sheets.
-- evo-search-for-eden/EvoSheet2.gif: 562x754 256c bg(255,0,255)  sprite ~37x21 | animal evolution
-  set: fish, dinos, mammals, a big cat row, insects, side view, 256 colors, small 20 to 40 px
-  animals | serves: leopard and wolf anatomy at small size (seen in contact view) | B
-- skipped, grade C (1): EvoSheet1 (fish, jelly, a painterly anime portrait, 77 colors)
+donkey-kong-country-2 (187 sheets)  source: https://www.spriters-resource.com/snes/dkc2/
+  animal-buddies/
+    - Clapper the Seal.png  599x163 72c  #11582
+    - Enguarde the Swordfish.png  748x204 73c  #11577
+    - Glimmer the Angler Fish.png  512x229 24c  #44609
+    - Rambi the Rhinoceros.png  661x503 77c  #11578
+    - Rattly the Rattlesnake.png  590x153 30c  #11579
+    - Squawks & Quawks the Parrot.png  697x502 94c  #11581
+    - Squitter the Spider.png  452x291 54c  #11580
+  backgrounds-and-foregrounds/
+    - Bramble Backgrounds.png  528x793 69c  #45270
+    - Haunted Forest Background.png  788x280 19c  #174099
+    - Haunted House Background.png  518x280 242c  #180611
+    - Hive Background.png  262x262 10c  #180702
+    - Hold Ship Backgrounds.png  721x904 220c  #84066
+    - Ice Cave Background.png  262x280 18c  #268659
+    - Jungle Backgrounds.png  788x791 224c  #45271
+    - Kremland Backgrounds.png  536x256 49c  #186354
+    - Mine Backgrounds.png  268x794 47c  #45272
+    - Rigging Backgrounds.png  788x280 44c  #174258
+    - Ship Deck Backgrounds.png  772x260 1826c  #215486
+    - Swamp Backgrounds & Foregrounds.png  787x420 48c  #45273
+    - Volcano Back & Foregrounds.png  1048x813 94c  #45307
+    - Water Foregrounds.png  782x276 29c  #45306
+  bosses/
+    - Kaptain K. Rool.png  838x874 188c  #45415
+    - King Zing.png  721x883 78c  #45647
+    - Kleever.png  765x967 83c  #44607
+    - Krow & Kreepy Krow.png  709x508 105c  #44606
+    - Kudgel & Klubba.png  1382x1455 94c  #11590
+  crocodile-cauldron-stages/
+    - Hot Head Hop Bonus 1.png  576x768 65c  #644243
+    - Hot Head Hop Bonus 2 & Area Warp 4.png  256x624 47c  #644244
+    - Hot Head Hop Bonus 3.png  640x784 66c  #644245
+    - Hot Head Hop.png  9088x736 80c  #643012
+    - Kannon's Klaim Bonus 1.png  512x1856 82c  #26820
+    - Kannon's Klaim Bonus 2.png  352x1120 82c  #26821
+    - Kannon's Klaim Bonus 3.png  768x256 82c  #26822
+    - Kannon's Klaim.png  768x4736 82c  #26819
+    - Lava Lagoon Bonus 1.png  896x512 81c  #26825
+    - Lava Lagoon.png  2560x1888 81c  #26824
+    - Squawks's Shaft Bonus 1.png  768x6688 73c  #26827
+    - Squawks's Shaft Bonus 2.png  352x1120 73c  #26829
+    - Squawks's Shaft Bonus 3.png  768x512 73c  #26830
+    - Squawks's Shaft.png  768x6688 73c  #26826
+  enemies/
+    - Aquatic Enemies.png  550x1100 199c  #45632
+    - Enemies.png  1038x455 154c  #45631
+    - Kremling Kuthroats.png  1947x3945 369c  #44719
+    - Screech.png  322x182 5212c  #11586
+  gangplank-galleon-stages/
+    - Gangplank Galley Bonus.png  512x512 63c  #26811
+    - Gangplank Galley.png  8192x512 79c  #26810
+    - Krow's Nest.png  384x256 56c  #26818
+    - Lockjaw's Locker Bonus 1.png  768x896 81c  #26813
+    - Lockjaw's Locker.png  2560x1792 81c  #26812
+    - Mainbrace Mayhem Bonus 1.png  576x1120 58c  #26806
+    - Mainbrace Mayhem Bonus 2.png  416x416 43c  #26807
+    - Mainbrace Mayhem Bonus 3.png  320x832 58c  #26808
+    - Mainbrace Mayhem.png  768x2816 58c  #26805
+    - Pirate Panic Bonus 1.png  512x512 69c  #26802
+    - Pirate Panic Bonus 2.png  1280x256 74c  #26803
+    - Pirate Panic.png  7168x512 79c  #24733
+    - Topsail Trouble Bonus 1.png  480x416 58c  #26816
+    - Topsail Trouble Bonus 2.png  320x832 58c  #26817
+    - Topsail Trouble.png  768x4032 58c  #26815
+  gloomy-gulch-stages/
+    - Ghostly Grove Bonus 1.png  256x256 66c  #26874
+    - Ghostly Grove Bonus 2.png  992x512 70c  #26875
+    - Ghostly Grove.png  10464x512 75c  #26873
+    - Gusty Glade Bonus 1.png  992x512 72c  #26881
+    - Gusty Glade Bonus 2.png  928x512 74c  #26882
+    - Gusty Glade.png  12544x512 78c  #26880
+    - Haunted Hall Bonus 1.png  1664x512 42c  #26876
+    - Haunted Hall Bonus 2.png  4256x512 42c  #26877
+    - Haunted Hall Bonus 3.png  5152x512 42c  #26878
+    - Haunted Hall End.png  480x512 41c  #26879
+    - Haunted Hall.png  21824x512 78c  #26987
+    - Kreepy Krow.png  384x2880 71c  #26890
+    - Parrot Chute Panic Bonus 1.png  288x768 50c  #26884
+    - Parrot Chute Panic Bonus 2.png  1152x256 62c  #26885
+    - Parrot Chute Panic Room.png  256x256 59c  #26886
+    - Parrot Chute Panic.png  512x13056 65c  #26883
+    - Web Woods Bonus 1.png  928x352 69c  #26888
+    - Web Woods Bonus 2.png  416x512 68c  #26889
+    - Web Woods.png  12032x512 74c  #26887
+  k-rool-s-keep-stages/
+    - Arctic Abyss Bonus 1.png  384x1408 46c  #26892
+    - Arctic Abyss Bonus 2.png  960x704 46c  #26893
+    - Arctic Abyss.png  2560x1664 46c  #26891
+    - Castle Crush Bonus 1.png  384x768 69c  #26897
+    - Castle Crush Bonus 2.png  384x2976 70c  #26898
+    - Castle Crush.png  512x12256 71c  #26896
+    - Chain Link Chamber Bonus 1.png  512x960 71c  #26903
+    - Chain Link Chamber Bonus 2.png  256x1312 71c  #26904
+    - Chain Link Chamber.png  512x9952 71c  #26902
+    - Clapper's Cavern Bonus 1.png  864x672 46c  #26900
+    - Clapper's Cavern Bonus 2.png  1472x736 46c  #26901
+    - Clapper's Cavern.png  2560x1984 46c  #26899
+    - Stronghold Showdown.png  512x256 69c  #26907
+    - Toxic Tower Bonus 1.png  640x992 69c  #26906
+    - Toxic Tower.png  512x9952 72c  #26905
+    - Windy Well Bonus 1.png  768x512 77c  #26894
+    - Windy Well Bonus 2.png  384x288 69c  #26895
+  krazy-kremland-stages/
+    - Bramble Scramble Bonus 1.png  896x704 67c  #26861
+    - Bramble Scramble.png  3008x2560 67c  #26860
+    - Hornet Hole Bonus 1.png  1408x256 64c  #26854
+    - Hornet Hole Bonus 2.png  256x608 64c  #26855
+    - Hornet Hole Bonus 3.png  256x512 58c  #26856
+    - Hornet Hole.png  2560x3168 65c  #26853
+    - King Zing Sting.png  512x544 64c  #26872
+    - Mudhole Marsh Bonus 1.png  512x512 54c  #26866
+    - Mudhole Marsh Bonus 2.png  1024x512 54c  #26867
+    - Mudhole Marsh.png  13184x512 54c  #26865
+    - Rambi Rumble Bonus 1.png  256x768 65c  #26869
+    - Rambi Rumble Bonus 2.png  608x960 65c  #26870
+    - Rambi Rumble Rambi Room.png  256x256 63c  #26871
+    - Rambi Rumble.png  2560x2592 65c  #26868
+    - Rickety Race Bonus 1.png  2208x512 42c  #26863
+    - Rickety Race End.png  352x512 39c  #26864
+    - Rickety Race.png  24320x512 50c  #26862
+    - Target Terror Bonus 1.png  672x896 69c  #26857
+    - Target Terror Bonus 2.png  3488x512 42c  #26858
+    - Target Terror End.png  352x512 39c  #26859
+    - Target Terror.png  17216x512 69c  #26988
+  krem-quay-stages/
+    - Barrel Bayou Bonus 1.png  256x256 50c  #26833
+    - Barrel Bayou Bonus 2.png  1024x512 55c  #26834
+    - Barrel Bayou.png  11904x512 55c  #26832
+    - Bramble Blast Bonus 1.png  1120x864 69c  #26850
+    - Bramble Blast Bonus 2.png  1376x1120 69c  #26851
+    - Bramble Blast.png  2144x2816 69c  #26849
+    - Glimmer's Galleon Bonus 1.png  896x384 81c  #26837
+    - Glimmer's Galleon Bonus 2.png  704x704 81c  #26838
+    - Glimmer's Galleon End.png  256x256 66c  #26839
+    - Glimmer's Galleon.png  2560x2208 81c  #26836
+    - Krockhead Klamber Bonus 1.png  384x512 55c  #26841
+    - Krockhead Klamber.png  10528x512 59c  #26840
+    - Kudgel's Kontest.png  384x512 51c  #26852
+    - Rattle Battle Bonus 1.png  768x512 55c  #26843
+    - Rattle Battle Bonus 2.png  960x512 58c  #26844
+    - Rattle Battle Bonus 3.png  480x512 64c  #26845
+    - Rattle Battle.png  10400x512 76c  #26842
+    - Slime Climb Bonus 1.png  256x288 55c  #26847
+    - Slime Climb Bonus 2.png  256x864 58c  #26848
+    - Slime Climb.png  1024x5760 57c  #26846
+  lost-world-stages/
+    - Animal Antics (1-4).png  2720x512 80c  #26916
+    - Animal Antics (2-4).png  2560x1248 46c  #26919
+    - Animal Antics (3-4).png  3072x1376 69c  #26923
+    - Animal Antics (4-4).png  3104x512 80c  #26924
+    - Animal Antics Bonus 1.png  448x1472 69c  #26922
+    - Black Ice Battle Bonus 1.png  480x1120 46c  #26913
+    - Black Ice Battle.png  512x9312 46c  #26912
+    - Jungle Jinx Bonus 1.png  736x256 82c  #26911
+    - Jungle Jinx.png  11712x512 83c  #26910
+    - Klobber Karnage Bonus 1.png  2048x256 66c  #26915
+    - Klobber Karnage.png  13536x512 66c  #26914
+    - Krocodile Kore.png  1113x306 137c  #83260
+  miscellaneous-stages/
+    - Area Warp 1.png  256x256 73c  #26804
+    - Area Warp 2.png  256x256 57c  #26809
+    - Area Warp 3.png  256x256 74c  #26814
+    - Area Warp 5.png  256x256 73c  #26823
+    - Area Warp 6.png  256x256 64c  #26831
+    - Area Warp 7.png  256x256 50c  #26835
+    - NPC Backgrounds.png  792x722 551c  #45299
+  miscellaneous/
+    - Bonus Level Images.gif  314x199 240c  #11598
+    - Bonus Timer Numbers.png  262x450 64c  #82639
+    - Crocodile Isle Map.png  782x1116 217c  #36673
+    - Death Effects.png  535x473 70c  #45903
+    - Effects.png  1722x1565 265c  #215635
+    - Fireworks.png  479x414 27c  #186353
+    - Fonts.png  184x152 10c  #488910
+    - HUD Numbers.png  278x361 80c  #81933
+    - Intro, Title & Game Over Screens.png  530x507 293c  #44781
+    - Krockhead.png  469x197 96c  #217677
+    - Lost World Map.png  346x878 321c  #11595
+    - Map Icons.png  207x201 99c  #45639
+    - Menu Screen.png  745x457 372c  #45078
+    - Objects & Effects.png  778x1512 390c  #45613
+    - Special Ending.png  1041x224 177c  #45297
+    - Text (Japanese).png  184x287 3c  #276327
+    - Text.png  235x281 153c  #11596
+    - World Maps.png  1064x1032 678c  #186352
+  non-playable-characters/
+    - Cranky Kong.png  512x384 129c  #11573
+    - Donkey Kong.png  1510x2588 176c  #45660
+    - Funky Kong.png  512x542 155c  #11572
+    - Link.png  314x196 17c  #31556
+    - Mario.png  223x120 18c  #44889
+    - Swanky Kong.png  512x532 135c  #11575
+    - Wrinkly Kong.png  512x460 133c  #11574
+    - Yoshi.png  299x187 18c  #44890
+  playable-characters/
+    - Diddy Kong.png  1137x3675 300c  #45684
+    - Dixie Kong.png  1240x3618 394c  #45661
+  the-flying-kroc-stages/
+    - K. Rool Duel.png  783x462 100c  #45298
+    - Screech's Sprint Bonus 1.png  800x1440 48c  #26909
+    - Screech's Sprint.png  2912x2560 48c  #26908
+  tilesets/
+    - Brambles.png  1791x531 126c  #11594
 
-final-fantasy-4 (1 sheets)
-one sheet.
-- final-fantasy-4/FinalFantasy4Sheet1.gif: 553x481 256c bg(255,0,255)  sprite ~14x22 | big
-  monsters in 256 colors, painterly detail, a sword | serves: scary boss mass (shading grit only) |
-  C
+earthbound (138 sheets)  source: https://www.spriters-resource.com/snes/earthbound/
+  effects/
+    - Beam (Enemy).png  1286x901 75c  #112110
+    - Giygas's Attack.png  1286x901 80c  #112112
+    - PSI Brainshock Alpha.png  1286x2476 75c  #112103
+    - PSI Brainshock Omega.png  1286x4276 75c  #112104
+    - PSI Counter Unit (Jeff).png  1286x4726 5c  #112108
+    - PSI Defense Down Alpha.png  1286x2701 78c  #112105
+    - PSI Defense Down Omega.png  1286x3601 79c  #112106
+    - PSI Fire (Enemy).png  1286x676 3c  #112113
+    - PSI Fire Alpha.png  772x465 20c  #3154
+    - PSI Fire Beta.png  772x960 20c  #3155
+    - PSI Fire Gamma.png  772x621 20c  #3156
+    - PSI Fire Omega.png  1286x2701 75c  #112045
+    - PSI Flash Alpha.png  1284x770 14c  #85413
+    - PSI Flash Beta.png  1541x1027 12c  #85751
+    - PSI Flash Gamma.png  1286x1801 73c  #112047
+    - PSI Flash Omega.png  1286x2926 75c  #112046
+    - PSI Freeze Alpha.png  624x323 45c  #29835
+    - PSI Freeze Beta.png  1286x2026 74c  #112048
+    - PSI Freeze Gamma.png  1286x2026 74c  #112050
+    - PSI Freeze Omega.png  1286x3151 75c  #112049
+    - PSI Hypnosis Alpha.png  1037x402 34c  #19465
+    - PSI Hypnosis Omega.png  1798x1541 13c  #85791
+    - PSI Magnet Alpha.png  1284x1798 13c  #85389
+    - PSI Magnet Omega.png  2312x770 13c  #87256
+    - PSI Paralysis Alpha.png  2312x1798 13c  #85732
+    - PSI Paralysis Omega.png  2055x2055 13c  #87333
+    - PSI Rockin Alpha.png  1041x3395 14c  #19466
+    - PSI Rockin Beta.png  1798x3597 13c  #85331
+    - PSI Rockin Gamma.png  1286x4726 75c  #112052
+    - PSI Rockin Omega.png  1286x5626 76c  #112051
+    - PSI Shield Alpha.png  1286x1126 73c  #112044
+    - PSI Shield Beta-Omega (Paula).png  1286x1126 74c  #112042
+    - PSI Shield Beta-Omega (Poo).png  1286x1126 74c  #112043
+    - PSI Shield Sigma.png  1037x1577 13c  #19467
+    - PSI Starstorm (Enemy).png  1286x901 74c  #112111
+    - PSI Starstorm Alpha.png  1286x2926 75c  #112053
+    - PSI Starstorm Omega.png  1286x4276 75c  #112054
+    - PSI Thunder Alpha & Beta.png  2055x1027 14c  #85452
+    - PSI Thunder Gamma (Left).png  1286x1801 76c  #112109
+    - PSI Thunder Gamma (Mid).png  1286x1801 80c  #112061
+    - PSI Thunder Gamma (Right).png  1286x1801 76c  #112060
+    - PSI Thunder Omega (Left).png  1286x1801 77c  #112057
+    - PSI Thunder Omega (Mid).png  1286x1801 80c  #112058
+    - PSI Thunder Omega (Right).png  1286x1801 76c  #112059
+    - Shield Killer (Jeff).png  1286x2026 79c  #112107
+  enemies-and-bosses/
+    - Bosses.png  848x312 164c  #85954
+    - Enemies & Bosses (Overworld).png  277x1027 78c  #146874
+    - Enemies.png  650x710 175c  #3149
+    - Giygas (Overworld).png  160x125 35c  #149720
+    - Giygas.png  1548x1566 71c  #3150
+  maps/
+    - Belch's Factory.png  1972x643 29c  #146463
+    - Brick Road's Maze.png  1024x512 8c  #146462
+    - Dalaam (Exterior).png  837x1125 935c  #3169
+    - Dalaam (Interior).png  899x291 48c  #146563
+    - Deep Darkness.png  2048x1280 30c  #146454
+    - Dungeon Man.png  768x2829 25c  #146461
+    - Dusty Dunes Desert.png  5632x1536 124c  #146458
+    - Fourside (Exterior).png  2048x2048 49c  #20929
+    - Fourside Sewers.png  3594x390 16c  #146564
+    - Giant Step.png  2051x1279 16c  #145777
+    - Grapefruit Falls.png  768x2430 23c  #146464
+    - Happy Happy Village (Exterior, Occupied).png  1025x1124 880c  #3170
+    - Lilliput Steps.png  1535x1026 30c  #146465
+    - Lost Underworld.png  1280x1024 17c  #146459
+    - Lumine Hall.png  1026x773 26c  #139742
+    - Magicant.png  1537x1488 82c  #3159
+    - Moonside.png  1082x1814 79c  #3160
+    - Onett (Exterior).png  6145x3328 131c  #3162
+    - Onett (Interior).png  2420x2020 734c  #3173
+    - Peaceful Rest Valley.png  2048x1792 75c  #146369
+    - Saturn Valley & Milky Well.png  2311x1028 119c  #3175
+    - Scaraba (Exterior).png  1032x2089 39c  #3165
+    - Sea of Eden.png  962x871 100c  #3167
+    - Summers (Exterior).gif  3584x804 56c  #3177
+    - Tenda Village.png  768x778 30c  #146451
+    - The Cave of the Past - The Devil's Machine.png  1136x1833 76c  #3158
+    - The Cliff that Time Forgot.png  739x471 19c  #146460
+    - Threed (Exterior, Invasion).png  2304x1664 69c  #3178
+    - Twoson (Exterior).png  3584x3070 60c  #146452
+    - Twoson (Interior).png  2895x965 685c  #147616
+    - Winters (Exterior).gif  1024x3135 57c  #3179
+    - Winters (Interior).png  870x716 137c  #146562
+  miscellaneous/
+    - Battle Backgrounds.png  3659x6269 786c  #90850
+    - Battle HUD.png  1034x241 133c  #76763
+    - Bonk!.png  778x294 32c  #150329
+    - Camera Shutter.png  780x514 27c  #150008
+    - Crashing Boom Bang.png  870x712 22c  #150009
+    - Debug Menu.png  792x499 20c  #124347
+    - Encounter Swirls.png  1312x2490 4c  #140953
+    - Ending Screen.png  783x302 41c  #150330
+    - Font.png  632x952 19c  #37003
+    - Game Over Screens.png  460x562 15c  #140917
+    - Helicopter.png  135x226 31c  #146828
+    - Introduction & Title (JPN).png  638x748 116c  #112548
+    - Introduction & Title (USA).png  638x429 118c  #87352
+    - Ness's Flashback.png  675x769 19c  #146467
+    - Objects & Effects.png  402x584 144c  #146838
+    - Prototype NPCs & Objects.png  275x130 30c  #150782
+    - Ship to Scaraba Cutscene.png  256x2048 27c  #146466
+    - Sky Runner Cutscene.png  1026x391 23c  #124666
+    - Sound Stone.png  1152x1996 168c  #3168
+    - Starman Jr's Teleport.png  866x746 28c  #150038
+    - Town Maps.png  1024x444 133c  #3157
+    - Vehicles.png  358x467 37c  #146837
+    - Water Effects.png  482x233 39c  #150331
+  non-playable-characters/
+    - Aloysius & Lardna Minch.png  67x99 13c  #146858
+    - Arms Dealer.png  68x72 11c  #146854
+    - Brick Road & Dungeon Man.png  124x132 17c  #146801
+    - Bubble Monkey.png  104x73 10c  #146790
+    - Dr. Andonuts.png  68x50 9c  #146861
+    - Escargo Express Delivery Man.png  68x76 10c  #146855
+    - Everdred.png  102x50 10c  #146817
+    - Frank Fly & The Frankystein Mark II.png  106x50 19c  #146859
+    - Gonzales.png  68x76 12c  #146857
+    - Hint Man.png  130x50 10c  #146827
+    - King.png  135x83 15c  #146789
+    - Mr. Carpainter.png  67x50 9c  #146860
+    - Mr. Saturn.png  68x83 10c  #146862
+    - NPCs (Creatures).png  215x441 66c  #146867
+    - NPCs (People).png  274x1183 22c  #3153
+    - Ness's Mom & Tracy.png  87x101 14c  #146836
+    - Picky Minch.png  105x49 12c  #146792
+    - Pokey - Porky Minch.png  135x90 20c  #146788
+    - Tendas.png  134x74 7c  #146815
+    - The Runaway Five.png  400x193 36c  #146835
+    - The Slot Machine Brothers.png  69x76 14c  #146856
+    - The Star Master.png  117x50 8c  #146826
+    - Tony.png  105x50 10c  #146791
+  playable-characters/
+    - Jeff.png  389x92 60c  #104955
+    - Ness.png  596x567 89c  #104953
+    - Paula.png  353x93 61c  #104954
+    - Poo.png  389x92 60c  #104956
+  tilesets/
+    - Dungeon Man Tileset.png  240x208 25c  #154974
+    - Onett Tileset (Exterior).png  539x1807 52c  #3163
+    - Scaraba Tileset (Exterior).png  667x766 39c  #3166
+    - Tenda Village Tileset.png  256x240 29c  #154955
+    - Twoson - Happy Happy Village Tileset (Exterior).png  1349x641 44c  #124726
+    - Winters Tileset (Exterior).png  1024x161 53c  #88163
 
-final-fantasy-5 (1 sheets)
-one sheet.
-- final-fantasy-5/FinalFantasy5Sheet1.gif: 499x579 256c bg(255,0,255)  sprite ~16x24 | big
-  monsters, dragons, a gnarled tree boss, 256 colors | serves: flora monster texture | C
+evo-search-for-eden (55 sheets)  source: https://www.spriters-resource.com/snes/evosearchforeden/
+  enemies-and-bosses/
+    - Alligator.png  262x143 11c  #260561
+    - Ammonite.png  127x78 10c  #260226
+    - Ankylosaurus.png  498x89 12c  #259922
+    - Balrium.png  364x129 9c  #260233
+    - Bird King.png  734x410 77c  #51014
+    - Bird Soldier.png  205x192 16c  #260232
+    - Bird-Man.png  248x213 16c  #260231
+    - Blue Queen Bee.png  398x331 24c  #260510
+    - Brontosaurus.png  679x302 11c  #259768
+    - Condor.png  229x105 10c  #260566
+    - Cro-Maine.png  800x224 21c  #158403
+    - Deltadium and Paramis.png  240x150 12c  #260511
+    - Diatryma.png  119x193 10c  #260569
+    - Dino-People.png  416x193 18c  #158417
+    - Eohippus.png  229x278 10c  #260565
+    - Eritherium.png  180x150 13c  #260496
+    - Frog.png  389x136 9c  #279352
+    - Grizzly Bear.png  244x186 10c  #260564
+    - Hyaenodon.png  175x119 8c  #260514
+    - King Rogon.png  800x329 48c  #158407
+    - Mammoth.png  451x213 21c  #260230
+    - Monkey Human.png  324x211 25c  #158410
+    - Omosaurus.png  198x218 13c  #260228
+    - Pachycephalosaurus.png  284x106 10c  #260227
+    - Parasaur.png  286x154 10c  #259769
+    - Penguin.png  161x76 11c  #260512
+    - Phamcys.png  180x157 9c  #260490
+    - Piranha.png  79x39 8c  #260560
+    - Plesiosaurus.png  216x175 52c  #260113
+    - Prime Bird.png  237x100 13c  #260489
+    - Prime Frog Mother.png  358x166 16c  #158557
+    - Pterodactyl.png  234x68 11c  #260085
+    - Rogon.png  279x55 13c  #260568
+    - Saber Tiger.png  296x100 9c  #260567
+    - Sea Lion.png  240x73 9c  #260513
+    - Sea Otter.png  214x71 9c  #260562
+    - Sincerous.png  216x252 10c  #260559
+    - Stegosaurus.png  258x191 13c  #259770
+    - Styracosaurus.png  340x114 16c  #259774
+    - Tecodonto.png  299x95 8c  #260086
+    - Triceratops.png  386x142 9c  #259919
+    - Tyrannosaurus.png  427x139 11c  #260229
+    - Yeti Tribe.png  435x476 91c  #51015
+  miscellaneous/
+    - Dinosaurs Extinction.png  428x193 94c  #259913
+    - Font and Evolution Menu.png  800x705 16c  #158863
+    - Introduction.png  750x700 227c  #25313
+    - Maps & Chapter Images.png  1124x2549 432c  #7877
+  playable-characters/
+    - Chapter 1 Creatures.png  861x879 236c  #7875
+    - Chapter 2 Creatures.png  1031x1044 243c  #7876
+    - Chapter 3 Creatures.png  274x483 53c  #279063
+    - Dragon.png  1029x436 76c  #51013
+    - Elephant.png  306x250 11c  #260427
+    - Gargoyle.png  446x257 12c  #260563
+    - Ramothecus - Human.png  771x1423 95c  #27556
+    - Seal - Mermaid.png  287x704 18c  #260615
+
+final-fantasy-4 (50 sheets)  source: https://www.spriters-resource.com/snes/ff4/
+  enemies-and-bosses/
+    - Bosses.png  1043x646 272c  #60563
+    - Enemies.png  702x1242 891c  #5210
+  maps/
+    - Adamant Grotto.png  261x490 19c  #30404
+    - Baron Castle.png  1500x1510 53c  #5201
+    - Cave Bahamut.png  1050x1077 18c  #30372
+    - Cave of Hummingway.png  361x339 18c  #5227
+    - Damcyan.png  1260x890 58c  #5206
+    - Fabul.png  1547x2016 137c  #79795
+    - Giant of Bab-il.png  1174x2682 111c  #19468
+    - Kaipo.png  820x1105 77c  #5213
+    - Kokkol, the Smith's House.gif  655x489 54c  #30405
+    - Land of Monsters (Town).png  1140x1284 26c  #5232
+    - Lunar Core.png  1062x954 31c  #30406
+    - Lunar's Lair.png  922x483 49c  #5228
+    - Mist Village.png  1018x744 83c  #5216
+    - Mt. Ordeals.png  1032x1534 160c  #5218
+    - The Big Whale.png  861x610 58c  #5200
+    - Tomra.png  790x1160 58c  #5230
+    - Toroia.png  1182x1986 100c  #5231
+    - Toroian Castle.png  1660x1735 133c  #79606
+    - Town of Baron.png  1218x1189 101c  #5202
+  miscellaneous/
+    - Battle Backgrounds.png  852x1140 193c  #5199
+    - Black Magic and White Magic.png  936x3992 80c  #5215
+    - Font.png  494x714 323c  #96960
+    - Pig, Frog, & Mini Status.png  802x517 67c  #31557
+    - Space Travel Cutscenes.png  554x320 23c  #53819
+    - Vehicles.png  1221x2094 187c  #5224
+    - Weapons.png  404x401 65c  #31558
+  non-playable-characters/
+    - Anna.png  56x88 59c  #79943
+    - Golbez.png  134x54 50c  #79929
+    - NPCs (Overworld).png  968x405 118c  #5217
+    - Summons.png  240x728 122c  #5229
+  overworld/
+    - Blue Planet.png  4096x4432 70c  #135451
+    - Lunarian Moon.png  1024x1108 51c  #5214
+    - Underworld.png  4096x4432 57c  #135452
+  playable-characters/
+    - Cecil Harvey (Dark Knight).png  159x197 50c  #5207
+    - Cecil Harvey (Paladin).png  175x197 41c  #5204
+    - Cid Pollendina.png  164x209 32c  #5205
+    - Edge Geraldine.png  181x209 32c  #5208
+    - Edward Chris von Muir.png  188x213 43c  #5209
+    - FuSoYa.png  183x201 42c  #5211
+    - Kain Highwind.png  200x221 51c  #5212
+    - Palom.png  186x204 39c  #5219
+    - Porom.png  184x209 38c  #5220
+    - Rosa Farrell.png  191x204 38c  #5221
+    - Rydia (Adult).png  177x193 42c  #5222
+    - Rydia (Child).png  172x192 56c  #5226
+    - Tellah.png  190x195 69c  #5223
+    - Yang Fang Leiden.png  166x191 35c  #5225
+  tilesets/
+    - Blue Planet Overworld.png  224x160 54c  #109519
+
+final-fantasy-5 (67 sheets)  source: https://www.spriters-resource.com/snes/ff5/
+  effects/
+    - Bard Effects.png  176x144 212c  #56199
+    - Black Magic Effects.png  528x592 321c  #56172
+    - Blue Magic Effects.png  272x608 424c  #56185
+    - Chemist Effects.png  240x576 215c  #56201
+    - Dragoon Effects.png  128x160 104c  #56588
+    - Enemy Effects.png  436x832 495c  #56435
+    - Geomancer Effects.png  600x448 212c  #56200
+    - Ninja Effects.png  1000x496 155c  #56202
+    - Ranger's Animal Effects.png  304x176 192c  #56587
+    - Samurai Effects.png  108x144 85c  #56589
+    - Summon Effects.png  528x352 173c  #56197
+    - Time Magic Effects.png  288x448 213c  #56179
+    - Weapons Effects.png  816x768 216c  #56457
+    - White Magic Effects.png  480x432 320c  #56173
+  enemies-and-bosses/
+    - Bosses.png  1128x744 741c  #5181
+    - Enemies.png  1104x1552 1830c  #56180
+  maps/
+    - Airship.png  1021x862 198c  #5172
+    - Faris's Ship (Exterior).png  397x526 57c  #5177
+    - Gohn.png  990x1490 113c  #5180
+    - Interdimensional Rift (Last Floor).png  1341x2449 56c  #5176
+    - Kuza, The Sealed Castle.png  762x1581 276c  #30402
+    - Library of the Ancients.png  1279x1122 158c  #30400
+    - Meteor Crash Sites.png  1170x1898 258c  #19469
+    - Phantom Village.png  1172x1154 168c  #5179
+    - Quelb.png  1128x919 113c  #56198
+    - The Big Bridge.png  727x2024 124c  #5175
+    - The Catapult.png  1209x2105 213c  #5173
+  miscellaneous/
+    - Battle Backgrounds.png  981x1556 543c  #30401
+    - Cutscenes.png  400x320 299c  #56434
+    - Ending Credits.png  765x415 82c  #5169
+    - Font & Menu.png  128x150 8c  #55968
+    - Title Screen.png  400x160 51c  #5185
+    - Void Background.png  501x937 15c  #107067
+  non-playable-characters/
+    - NPCs (Overworld).png  578x1300 202c  #31546
+    - Summons.png  328x472 193c  #5182
+  overworld/
+    - Bartz's World.png  4096x4432 89c  #130689
+    - Galuf's World (Underwater).png  4096x4432 55c  #130691
+    - Galuf's World.png  4096x4432 84c  #130690
+    - Merged World (Underwater).png  4096x4432 61c  #130693
+    - Merged World.png  4096x4432 80c  #130692
+  playable-characters/
+    - Bartz Klauser.png  700x658 175c  #31541
+    - Faris Scherwiz.png  700x655 172c  #31543
+    - Galuf Halm Baldesion.png  695x624 136c  #31544
+    - Krile Mayer Baldesion.png  700x654 125c  #31542
+    - Lenna Charlotte Tycoon.png  754x654 118c  #31545
+  tilesets/
+    - Ancient Library.png  256x512 101c  #107027
+    - Barrier Tower.png  256x208 48c  #107326
+    - Castle Interior - Jail.png  256x512 139c  #107030
+    - Castle.png  256x256 38c  #107039
+    - Cave - Pirate Hideout.png  256x256 50c  #107033
+    - Crystal Room.png  256x256 44c  #107037
+    - Desert.png  256x256 54c  #107325
+    - Exdeath's Castle.png  256x256 52c  #107042
+    - Fire Powered Ship.png  256x256 44c  #107028
+    - Forest.png  256x256 37c  #107035
+    - Gohn.png  256x256 28c  #107043
+    - Indoors.png  256x256 82c  #107036
+    - Interdimensional Rift.png  256x256 43c  #107066
+    - Karnak.png  256x256 63c  #107029
+    - Mountain - Field - Canal.png  256x256 41c  #107034
+    - Mountain Cave.png  256x256 47c  #107031
+    - Overworld.png  282x682 193c  #55969
+    - Pyramid Interior.png  256x256 60c  #107065
+    - Ship Exterior.png  256x256 41c  #107038
+    - Ship Interior.png  256x256 58c  #107041
+    - The Catapult.png  256x256 64c  #107040
+    - Town.png  256x512 94c  #107032
 
 final-fantasy-6 (5 sheets)
-painterly monsters at 256 colors, too rich for our 16.
-- final-fantasy-6/old/FinalFantasy6Sheet1.gif: 800x1029 256c bg(255,0,255)  sprite ~16x24 | old
-  rip: monsters and a magitek truck and walkers at the bottom, 800x1029 | serves: old world machine
-  at battle scale | C
-- skipped, grade C (4): FinalFantasy6Sheet2 (party strip 217x4000, 78 colors); FinalFantasy6Sheet3
-  (monsters, 235x1843); FinalFantasy6Sheet4 (effects strip, 261x819); FinalFantasy6Sheet5 (monsters,
-  250x932)
+  new/
+    - FinalFantasy6Sheet2.gif  217x4000 78c
+    - FinalFantasy6Sheet3.gif  235x1843 256c
+    - FinalFantasy6Sheet4.gif  261x819 99c
+    - FinalFantasy6Sheet5.gif  250x932 256c
+  old/
+    - FinalFantasy6Sheet1.gif  800x1029 256c
 
 goemon-2 (2 sheets)
-comic characters, big heads, thick black outline, bright fills.
-- goemon-2/Goemon2RichardSheet.gif: 770x343 208c bg(255,0,255)  sprite ~33x41 | comic heroes with
-  large heads and clear faces, 208 colors | serves: leopard (comic face, exaggerated pose) | B
-- goemon-2/Goemon2Sheet1.gif: 800x1900 256c bg(255,0,255)  sprite ~32x39 | hero walk in 4 facings,
-  expressions, ropes and fire, also temple and religious figures (the hard rule applies: study the
-  drawing only) | serves: player (comic readability), npc | B
+  ./
+    - Goemon2RichardSheet.gif  770x343 208c
+    - Goemon2Sheet1.gif  800x1900 256c
 
 illusion-of-gaia (3 sheets)
-three quarter view, hero Will about 20x30, 4 facings with a drop shadow, golden hair with a 3 step
-  ramp.
-- illusion-of-gaia/IllusionOfGaiaOriginalSheet.gif: 768x122 19c bg(255,0,255)  sprite ~37x45 | a
-  strip of one dark robed figure frames, 19 colors | serves: player (small) | C
-- illusion-of-gaia/IllusionOfGaiaSheet1.gif: 399x1788 106c bg(255,0,255)  sprite ~18x35 | hero
-  walk, run, dash, hurt in 4 facings, weapon swings, ring effects at the bottom | serves: player | A
-- illusion-of-gaia/IllusionOfGaiaSheet2.gif: 448x1982 209c bg(255,0,255)  sprite ~22x39 | npcs,
-  enemies and bosses small frames (209 colors, many palette copies) | serves: mobs, npc humans | B
+  ./
+    - IllusionOfGaiaOriginalSheet.gif  768x122 19c
+    - IllusionOfGaiaSheet1.gif  399x1788 106c
+    - IllusionOfGaiaSheet2.gif  448x1982 209c
 
 killer-instinct (2 sheets)
-pre rendered 3d fighters turned to sprites, 25 to 33 colors per sheet, mirrored for the other
-  facing.
-- killer-instinct/KillerInstinctSheet1.gif: 1112x1720 33c bg(0,128,128)  sprite ~72x83 | Sabrewulf
-  the werewolf, about 90 px tall (a scale up from ours), 15 colors on one sprite: dark gray fur with
-  silver highlights, one lime green chest accent, red mouth, claws light. 8 poses front and turned;
-  hunched stance, long arms, a snout read from 3 quarter | serves: werewolf (silhouette, hunch, how
-  fur is shaded by 4 steps, one accent color) | A
-- killer-instinct/KillerInstinctSheet2.gif: 1059x2340 25c bg(0,128,128)  sprite ~69x86 | the same
-  werewolf in attack, hurt and taunt frames (rows of 4 to 6) | serves: werewolf attacks, claw
-  swings, hurt | A
+  ./
+    - KillerInstinctSheet1.gif  1112x1720 33c
+    - KillerInstinctSheet2.gif  1059x2340 25c
 
 kirby-super-star (18 sheets)
-round comic hero, 1 px black outline, 40 to 130 colors per sheet.
-- kirby-super-star/metaknight/KirbySuperStarSheet16.gif: 302x241 45c bg(255,0,255)  sprite ~22x24
-  | Meta Knight effects: crescent beams, flame arrows, ice spikes, tornado in 5 frames, lightning |
-  serves: slashes, effects (shape language, growth in frames) | A
-- kirby-super-star/metaknight/KirbySuperStarSheet11.gif: 531x737 34c bg(255,0,255)  sprite ~39x34
-  | Meta Knight: cloak and bat wings, sword sweeps, 34 colors | serves: vampire (cloak, wing
-  silhouette), sword smear | B
-- kirby-super-star/metaknight/KirbySuperStarSheet12.gif: 393x754 42c bg(255,0,255)  sprite ~34x37
-  | Meta Knight attack strings, 42 colors | serves: slash timing | B
-- kirby-super-star/metaknight/KirbySuperStarSheet15.gif: 385x474 37c bg(255,0,255)  sprite ~34x38
-  | Meta Knight multi frame sword arcs, 37 colors | serves: slashes | B
-- kirby-super-star/kingdedede/KirbySuperStarSheet17.gif: 522x970 52c bg(255,0,255)  sprite ~44x48
-  | King Dedede: round heavy brute, hammer swing, belly bounce | serves: squash and stretch of heavy
-  mobs | B
-- kirby-super-star/bruicejuice/KirbySuperStarSheet10.gif: 555x495 50c bg(170,120,45)  sprite
-  ~32x28 | winged boss birds, flap cycles, 50 colors | serves: kite and pigeonhole (flap) | B
-- kirby-super-star/kirby/KirbySuperStarSheet4.gif: 533x1702 69c bg(255,0,255)  sprite ~27x30 |
-  Kirby abilities: fire, ice, spark | serves: effects (ability shots) | B
-- kirby-super-star/kirby/KirbySuperStarSheet6.gif: 480x2145 87c bg(255,0,255)  sprite ~28x32 |
-  Kirby abilities, sword and cutter | serves: slashes | B
-- kirby-super-star/kirby/KirbySuperStarSheet8.gif: 415x1151 73c bg(255,0,255)  sprite ~26x26 |
-  Kirby abilities with stars and sparks | serves: particles | C
-- skipped, grade C (9): KirbySuperStarSheet13 (Meta Knight spin and drill); KirbySuperStarSheet14
-  (Meta Knight flying and dash with trails); KirbySuperStarSheet18 (small helper creatures);
-  KirbySuperStarSheet1 (Kirby ability set 1, 132 colors); KirbySuperStarSheet2 (Kirby big forms,
-  313x1009); KirbySuperStarSheet3 (Kirby abilities strip, 3266 px tall); KirbySuperStarSheet5 (Kirby
-  abilities, red set); KirbySuperStarSheet7 (Kirby abilities); KirbySuperStarSheet9 (Kirby
-  abilities, 660x2672)
+  bruicejuice/
+    - KirbySuperStarSheet10.gif  555x495 50c
+  enemies/
+    - KirbySuperStarSheet18.gif  359x150 62c
+  kingdedede/
+    - KirbySuperStarSheet17.gif  522x970 52c
+  kirby/
+    - KirbySuperStarSheet1.gif  313x2025 132c
+    - KirbySuperStarSheet2.gif  313x1009 256c
+    - KirbySuperStarSheet3.gif  380x3266 67c
+    - KirbySuperStarSheet4.gif  533x1702 69c
+    - KirbySuperStarSheet5.gif  476x1369 43c
+    - KirbySuperStarSheet6.gif  480x2145 87c
+    - KirbySuperStarSheet7.gif  455x2119 93c
+    - KirbySuperStarSheet8.gif  415x1151 73c
+    - KirbySuperStarSheet9.gif  660x2672 92c
+  metaknight/
+    - KirbySuperStarSheet11.gif  531x737 34c
+    - KirbySuperStarSheet12.gif  393x754 42c
+    - KirbySuperStarSheet13.gif  406x682 30c
+    - KirbySuperStarSheet14.gif  446x552 33c
+    - KirbySuperStarSheet15.gif  385x474 37c
+    - KirbySuperStarSheet16.gif  302x241 45c
 
 lion-king (3 sheets)
-a cat built from natural anatomy, 9 colors on a sprite.
-- lion-king/LionKingSheet1.gif: 214x1111 33c bg(255,0,255)  sprite ~65x94 | big cat frames,
-  214x1111, run and attack | serves: leopard (natural gait) | B
-- lion-king/LionKingSheet2.gif: 470x1571 10c bg(255,0,255)  sprite ~46x36 | many small gold frames
-  (10 colors on the sheet), long strips of walk, roar, pounce | serves: leopard (gait in few colors)
-  | B
-- lion-king/LionKingSheet3.gif: 612x1462 16c bg(255,0,255)  sprite ~43x40 | cub: roll, tumble,
-  leap, claw swipe, two tone gold ramp, 18x33; tail leads the line, body stretches in the leap and
-  squashes at landing | serves: leopard (leap smear, squash and stretch, pounce) | A
+  ./
+    - LionKingSheet1.gif  214x1111 33c
+    - LionKingSheet2.gif  470x1571 10c
+    - LionKingSheet3.gif  612x1462 16c
 
 mega-man-x (32 sheets)
-crisp 16 color per sprite machines and effects, black outline with colored inner outline, hard 4
-  step metal ramps with a white highlight.
-- mega-man-x/enemies/MegaManXEnnemies.gif: 594x1408 157c bg(255,0,255)  sprite ~29x36 | enemy set,
-  594x1408, 157 colors | serves: mobs | B
-- mega-man-x/enemies/MegaManXIntroSheet.gif: 216x361 14c bg(255,0,255)  sprite ~30x41 | segmented
-  serpent tube mech in 8 views, 14 colors | serves: cable and snake like ruin machines | B
-- mega-man-x/enemies/MegaManXSheet11.gif: 159x498 65c bg(255,0,255)  sprite ~23x24 | small drones,
-  shots, spark | serves: kite and bangers (explosive drone) | B
-- mega-man-x/enemies/MegaManXSheet13.gif: 214x250 39c bg(255,0,255)  sprite ~32x28 | flying claw
-  drones with 3 legs, cannons on turrets, fire puffs; 40 px | serves: tripod, kite, banger (leg
-  poses, rotor blur) | A
-- mega-man-x/enemies/MegaManXSheet17.gif: 613x396 74c bg(255,0,255)  sprite ~91x46 | highway:
-  trucks, hatchbacks (red, yellow), pylons, lift platforms, 4 views per car, 15 to 25 colors, wheel
-  hubs and window glints at 1 to 2 px | serves: old world machines (wrecked cars, pylons) | A
-- mega-man-x/enemies/MegaManXSheet1.gif: 317x453 43c bg(255,0,255)  sprite ~34x23 | small walkers,
-  hoppers, gun robots 20 to 30 px | serves: mobs | B
-- mega-man-x/enemies/MegaManXSheet7.gif: 256x2301 90c bg(255,0,255)  sprite ~32x24 | missiles,
-  rockets, laser beams | serves: effects (beams) | C
-- mega-man-x/fortressbosses/MegaManXFortBossSheet1.gif: 581x288 16c bg(255,0,255)  sprite ~59x74 |
-  spider legged walker, 12 rotation views, 16 colors | serves: crab and tripod leg walk, view turns
-  | B
-- mega-man-x/fortressbosses/MegaManXFortBossSheet3.gif: 630x850 58c bg(255,0,255)  sprite ~90x119
-  | big walker boss: arms, treads, 58 colors, 600x800 | serves: large machine | B
-- mega-man-x/megamanx/MMXNormal.gif: 559x1588 50c bg(255,0,255)  sprite ~31x36 | X hero, 559x1588,
-  50 colors | serves: cyborg (lens, arm cannon) | B
-- mega-man-x/megamanx/mmxsheet2revised.gif: 651x2473 71c bg(255,0,255)  sprite ~30x35 | X hero,
-  more frames, 71 colors | serves: cyborg | C
-- mega-man-x/objects/MegaManXSheet18.gif: 300x381 40c bg(0,128,128)  sprite ~17x14 | objects:
-  explosions in 6 stages, smoke, dust rings, glints, sparks in many sizes, 40 colors | serves:
-  effects, particles, hit sparks | A
-- mega-man-x/robotmasters/ArmoredArmadilloSheet.gif: 313x621 93c bg(255,0,255)  sprite ~48x42 |
-  armored animal robot, roll ball frames, hit flash silhouettes in white | serves: grazer (armored
-  animal machine), hit flash | B
-- mega-man-x/robotmasters/MegaManXSheet14.gif: 413x1175 33c bg(255,0,255)  sprite ~57x55 | robot
-  master, bird like, wing flap and dive | serves: kite wing frames | B
-- mega-man-x/robotmasters/MegaManXSheet8.gif: 358x1587 67c bg(255,0,255)  sprite ~71x63 | robot
-  master, mammoth like, heavy walk | serves: grazer heavy walk | C
-- mega-man-x/sigma/MegaManXSheet16.gif: 679x844 45c bg(255,0,255)  sprite ~63x60 | Sigma: cape,
-  claw, 45 colors | serves: scary boss | C
-- mega-man-x/vile/MegaManXVileSheet1.gif: 279x606 24c bg(255,0,255)  sprite ~55x73 | Vile: bulky
-  armor, shoulder cannon, 24 colors | serves: cyborg (heavy armor) | B
-- mega-man-x/vile/MegaManXVileSheet2.gif: 588x238 14c bg(255,0,255)  sprite ~43x48 | Vile shots
-  and explosions | serves: effects | C
-- mega-man-x/zero/MegaManXSheet15.gif: 504x356 16c bg(255,0,255)  sprite ~37x40 | Zero: red armor,
-  long hair streaming in 3 frame loops, buster charge, dash with air streak, 16 colors; hair and
-  armor plates read in 30x40 | serves: cyborg (the user said a cyborg like Zero), hair motion, dash
-  streaks | A
-- skipped, grade C (13): MegaManXSheet3 (stage enemies strip, 360x2722, tiny frames);
-  MegaManXSheet4 (stage enemies strip, 254x3536); MegaManXSheet5 (stage enemies, green walkers);
-  MegaManXSheet6 (enemies with tanks and cannon); MegaManXSheet9 (moon blade bots, bone pieces,
-  small enemies); MegaManXFortBossSheet2 (orbs and plates); MegaManXFortBossSheet4 (small bosses);
-  MegaManXOriginalSheet (the compiled original, 800x600); ChillPenguinSheet (penguin robot, slide
-  and breath); LaunchOctopusSheet (octopus robot, 440x992); MegaManXSheet10 (robot master with many
-  frames, 194 colors); MegaManXSheet12 (robot master, chameleon like); MegaManXSheet2 (robot master,
-  2826 px tall, 256 colors)
+  enemies/
+    - MegaManXEnnemies.gif  594x1408 157c
+    - MegaManXIntroSheet.gif  216x361 14c
+    - MegaManXSheet1.gif  317x453 43c
+    - MegaManXSheet11.gif  159x498 65c
+    - MegaManXSheet13.gif  214x250 39c
+    - MegaManXSheet17.gif  613x396 74c
+    - MegaManXSheet3.gif  360x2722 85c
+    - MegaManXSheet4.gif  254x3536 104c
+    - MegaManXSheet5.gif  349x1662 90c
+    - MegaManXSheet6.gif  256x601 43c
+    - MegaManXSheet7.gif  256x2301 90c
+    - MegaManXSheet9.gif  318x707 76c
+  fortressbosses/
+    - MegaManXFortBossSheet1.gif  581x288 16c
+    - MegaManXFortBossSheet2.gif  357x181 60c
+    - MegaManXFortBossSheet3.gif  630x850 58c
+    - MegaManXFortBossSheet4.gif  679x218 13c
+  megamanx/
+    - MMXNormal.gif  559x1588 50c
+    - mmxsheet2revised.gif  651x2473 71c
+  objects/
+    - MegaManXSheet18.gif  300x381 40c
+  old/
+    - MegaManXOriginalSheet.gif  800x600 208c
+  robotmasters/
+    - ArmoredArmadilloSheet.gif  313x621 93c
+    - ChillPenguinSheet.gif  208x444 35c
+    - LaunchOctopusSheet.gif  440x992 73c
+    - MegaManXSheet10.gif  322x1452 194c
+    - MegaManXSheet12.gif  315x1074 53c
+    - MegaManXSheet14.gif  413x1175 33c
+    - MegaManXSheet2.gif  349x2826 256c
+    - MegaManXSheet8.gif  358x1587 67c
+  sigma/
+    - MegaManXSheet16.gif  679x844 45c
+  vile/
+    - MegaManXVileSheet1.gif  279x606 24c
+    - MegaManXVileSheet2.gif  588x238 14c
+  zero/
+    - MegaManXSheet15.gif  504x356 16c
 
 mega-man-x2 (6 sheets)
-same crisp style.
-- mega-man-x2/bubblecrab/MegaManX2Sheet4.gif: 547x1363 50c bg(255,0,255)  sprite ~47x35 | Bubble
-  Crab robot: low wide dome, claws up, 6 walk frames, 4 attack poses with green blade slashes and
-  bubbles; about 45x30, 50 colors | serves: crab (dome and claw silhouette, scuttle frames, claw
-  attack with arcs) | A
-- mega-man-x2/wheelgator/MegaManX2Sheet3.gif: 628x539 25c bg(255,0,255)  sprite ~73x43 | alligator
-  robot, rotating views, bite and tail, 25 colors | serves: grazer or crab (low body walk, rotation
-  turns) | B
-- mega-man-x2/wiresponge/MegaManX2Sheet2.gif: 710x3899 34c bg(255,0,255)  sprite ~52x54 | plant
-  sponge robot, vines, 710x3899 | serves: flora (vine tendrils) | C
-- skipped, grade C (3): MegaManX2Sheet5 (stag robot, 580x1953, 20 colors, flame charges);
-  MegaManX2Sheet6 (stag robot continued); MegaManX2Sheet7 (small enemy and hero strip)
+  bubblecrab/
+    - MegaManX2Sheet4.gif  547x1363 50c
+  enemies/
+    - MegaManX2Sheet7.gif  259x113 56c
+  flamestag/
+    - MegaManX2Sheet5.gif  580x1953 20c
+    - MegaManX2Sheet6.gif  578x1748 23c
+  wheelgator/
+    - MegaManX2Sheet3.gif  628x539 25c
+  wiresponge/
+    - MegaManX2Sheet2.gif  710x3899 34c
 
 mega-man-x3 (9 sheets)
-Zero's sheets carry the best long hair and sword arcs.
-- mega-man-x3/belial/MegaManX3Sheet2.gif: 310x169 35c bg(0,128,128)  sprite ~24x40 | Zero in red,
-  buster shots, a fan of beams, 35 colors | serves: cyborg | B
-- mega-man-x3/belial/MegaManX3Sheet3.gif: 582x287 29c bg(0,128,128)  sprite ~52x44 | propeller bug
-  mechs in 4 turns, 29 colors | serves: kite (rotor, 4 views) | B
-- mega-man-x3/belial/MegaManX3Sheet4.gif: 522x375 16c bg(0,128,128)  sprite ~56x73 | red armored
-  Zero set: sword strings, jumps | serves: cyborg | B
-- mega-man-x3/belial/MegaManX3Sheet5.gif: 370x218 21c bg(0,128,128)  sprite ~38x41 | gold armored
-  with sword slashes: pink white crescent arcs in 6 frame fans | serves: slashes (crescent fan,
-  color shift along the arc) | B
-- mega-man-x3/new/MegaManX3Sheet1.gif: 475x2507 160c bg(255,0,255)  sprite ~38x39 | X with armors,
-  475x2507, 160 colors | serves: cyborg armor | C
-- skipped, grade C (4): MegaManX3Sheet6 (small enemies and fx, 84 colors); MegaManX3Sheet7
-  (enemies, 350x1200, 144 colors); MegaManX3Sheet8 (enemies and hazards, 123 colors);
-  MegaManX3OriginalSheet (compiled, 800x1000)
+  belial/
+    - MegaManX3Sheet2.gif  310x169 35c
+    - MegaManX3Sheet3.gif  582x287 29c
+    - MegaManX3Sheet4.gif  522x375 16c
+    - MegaManX3Sheet5.gif  370x218 21c
+    - MegaManX3Sheet6.gif  242x621 84c
+    - MegaManX3Sheet7.gif  350x1200 144c
+    - MegaManX3Sheet8.gif  286x1120 123c
+  new/
+    - MegaManX3Sheet1.gif  475x2507 160c
+  old/
+    - MegaManX3OriginalSheet.gif  800x1000 256c
+
+mega-man-zero (4 sheets)
+  ./
+    - MegaManZero2 - Backgrounds - Resistance Base Command Room.png  750x1028 142c
+    - MegaManZero2 - Backgrounds - Stage Backgrounds.png  1337x715 583c
+    - MegaManZero3 - Backgrounds - Introduction Level.png  3133x1958 255c
+    - MegaManZero4 - Stages - Ragnarok Core.png  4500x2850 1153c
 
 metal-warriors (1 sheets)
-one sheet 747x959, 256 colors.
-- metal-warriors/MetalWarriorSheet1.gif: 747x959 256c bg(255,0,255)  sprite ~165x116 | pre
-  rendered mechs about 160x170, 38 colors on a sprite: rust brown, purple, gray, orange accents;
-  weapon barrels with specular hits, antennas, hard planes with 1 px light edge, palette swaps in
-  brown and purple | serves: old world machines (mass, rust ramps, plate seams, one specular glint)
-  | A
+  ./
+    - MetalWarriorSheet1.gif  747x959 256c
 
 nosferatu (2 sheets)
-dark rotoscoped look, 15 colors per sprite.
-- nosferatu/NosferatuSheet1.gif: 560x573 100c bg(0,0,0)  sprite ~24x46 | dark clothed hero in a
-  long set of 150 frames: walk, kick, punch, flip, hurt, death; pale skin against dark | serves:
-  vampire (human body motion, dark values) | B
-- nosferatu/NosferatuSheet2.gif: 412x234 22c bg(0,0,0)  sprite ~24x36 | rider on horse in a
-  gallop, red bat shapes, 22 colors | serves: vampire (bats, horse) | C
+  ./
+    - NosferatuSheet1.gif  560x573 100c
+    - NosferatuSheet2.gif  412x234 22c
 
 ogre-battle (1 sheets)
-one sheet.
-- ogre-battle/OgreBattleSheet3.gif: 289x171 20c bg(255,0,255)  sprite ~16x16 | small tactics unit
-  statues in two palettes (white, yellow), 4 facings, 20 colors; tiny, no unique use | serves: none
-  | C
+  ./
+    - OgreBattleSheet3.gif  289x171 20c
 
 pocky-rocky (2 sheets)
-top down shooter hero about 20x24, 14 colors per sprite, black outline, big head.
-- pocky-rocky/PockyAndRockySheet1.gif: 516x725 29c bg(255,0,255)  sprite ~24x30 | hero in 8
-  facings with swing arcs made of dotted cyan and white particles, dust and shot sparks; very clean
-  4 shade ramp | serves: player (swing arcs as dots), slashes, particles | A
-- pocky-rocky/PockyAndRockySheet2.gif: 504x741 28c bg(255,0,255)  sprite ~27x29 | the second hero,
-  same grid and effects, tanuki shaped | serves: player (comic animal form) | B
+  ./
+    - PockyAndRockySheet1.gif  516x725 29c
+    - PockyAndRockySheet2.gif  504x741 28c
 
 romancing-saga-3 (1 sheets)
-one sheet.
-- romancing-saga-3/RomancingSaga3Sheet.gif: 475x790 171c bg(255,0,255)  sprite ~18x30 | many tiny
-  soldiers and riders, 171 colors, small battle units | serves: none | C
+  ./
+    - RomancingSaga3Sheet.gif  475x790 171c
 
-secret-of-mana (1 sheets)
-three quarter view hero, a 20x35 sprite, 62 colors for the whole sheet.
-- secret-of-mana/SecretOfManaSheet1.gif: 410x3360 62c bg(255,0,255)  sprite ~22x33 | Randi with
-  every weapon set: idle, walk, run, charge, hurt, dying, 8 facings; swings drawn with bright
-  crescent smears (white core, yellow rim), wind up poses are clear, outline dark and colored
-  (selective), 4 to 5 shade steps | serves: player (swing poses, smear), slashes | A
+secret-of-mana (19 sheets)
+  ./
+    - SecretOfManaSheet1.gif  410x3360 62c
+  miscellaneous/
+    - Ring Menu & Message Boxes.png  1002x845 933c
+  tilesets/
+    - Forest of Seasons (Autumn).png  288x480 74c
+    - Forest of Seasons (Spring).png  288x480 70c
+    - Forest of Seasons (Summer).png  288x480 70c
+    - Forest of Seasons (Winter).png  288x480 72c
+    - Great Forest.png  288x480 69c
+    - Haunted Forest.png  288x480 65c
+    - Mana Fortress (Exterior).png  288x480 85c
+    - Mana Fortress (Interior).png  288x480 87c
+    - Mandala Ruins (Exterior).png  288x480 79c
+    - Mandala Ruins (Interior).png  288x480 99c
+    - Northtown Ruins (Exterior).png  288x480 79c
+    - Northtown Ruins (Interior).png  288x480 83c
+    - Northtown Ruins (Interior, Furniture Areas).png  288x480 84c
+    - Pandora Ruins (Exterior).png  288x480 85c
+    - Pandora Ruins (Interior).png  288x480 84c
+    - Pandora Ruins (Interior, Furniture Areas).png  288x480 82c
+    - Underground City.png  288x480 87c
+
+seiken-densetsu-3 (7 sheets)
+  items/
+    - Items.png  512x556 706c
+  miscellaneous/
+    - Mana Icons.png  248x172 393c
+  tilesets/
+    - Castle Town (Exterior) Tilesets.png  1120x560 134c
+    - City & Village (Exterior) Tilesets.png  1120x1104 341c
+    - City, Village & Castle Town (Interior) Tilesets.png  560x832 209c
+    - Forest, Cliff & Jungle Tilesets.png  1120x1104 395c
+    - Woods of Wandara Tileset.png  560x288 53c
 
 super-ghouls-n-ghosts (9 sheets)
-dark gothic, 17 to 70 colors per sheet, thick outline, strong colored accents on dark bases.
-- super-ghouls-n-ghosts/arthur/SuperGhoulsNGhostsSheet1.gif: 563x755 61c bg(0,128,128)  sprite
-  ~26x31 | Arthur in armor, 563x755, 61 colors: walk, throw, armor break | serves: player (a knight
-  read in 24 px) | B
-- super-ghouls-n-ghosts/enemies/SuperGhoulsNGhostsSheet3.gif: 837x1639 256c bg(0,128,128)  sprite
-  ~30x32 | enemies strip, 837x1639, 256 colors: zombies, ghouls, bats, bone | serves: mobs, death
-  frames | B
-- super-ghouls-n-ghosts/bosses/SuperGhoulsNGhostsSheet4.gif: 646x610 48c bg(0,128,128)  sprite
-  ~43x46 | bird bosses with wing frames | serves: kite wing frames | C
-- super-ghouls-n-ghosts/bosses/SuperGhoulsNGhostsSheet7.gif: 775x795 17c bg(0,128,128)  sprite
-  ~89x79 | violet winged beast, 17 colors, 6 views | serves: werewolf and vampire (a few colors, one
-  accent) | B
-- super-ghouls-n-ghosts/items/SuperGhoulsNGhostsSheet9.gif: 676x1211 231c bg(0,128,128)  sprite
-  ~16x16 | items and effects, 231 colors: orbs with ring sparkles, flame columns, smoke rises,
-  explosions, hit rings, pickups | serves: effects, particles, light | A
-- skipped, grade C (4): SuperGhoulsNGhostsSheet2 (princess and riders); SuperGhoulsNGhostsSheet5
-  (worm bosses); SuperGhoulsNGhostsSheet6 (ghosts in white, green, red, 33 colors);
-  SuperGhoulsNGhostsSheet8 (skull king, throne, 57 colors)
+  arthur/
+    - SuperGhoulsNGhostsSheet1.gif  563x755 61c
+  bosses/
+    - SuperGhoulsNGhostsSheet4.gif  646x610 48c
+    - SuperGhoulsNGhostsSheet5.gif  831x593 70c
+    - SuperGhoulsNGhostsSheet6.gif  273x267 33c
+    - SuperGhoulsNGhostsSheet7.gif  775x795 17c
+    - SuperGhoulsNGhostsSheet8.gif  683x550 57c
+  enemies/
+    - SuperGhoulsNGhostsSheet3.gif  837x1639 256c
+  items/
+    - SuperGhoulsNGhostsSheet9.gif  676x1211 231c
+  princess/
+    - SuperGhoulsNGhostsSheet2.gif  570x252 67c
 
 super-mario-rpg (6 sheets)
-pre rendered 3d look in isometric view, soft dithered ramps, dark outline, 34 to 73 colors.
-- super-mario-rpg/new/SuperMarioRPGSheet2.gif: 350x321 34c bg(255,0,255)  sprite ~23x32 | princess
-  like character in 8 facings, round shapes | serves: 3d to pixel style (human) | B
-- super-mario-rpg/new/SuperMarioRPGSheet3.gif: 487x749 73c bg(255,0,255)  sprite ~32x32 | cast in
-  8 facings, hit and cheer poses, pre rendered shading | serves: 3d to pixel style | B
-- super-mario-rpg/new/SuperMarioRPGSheet4.gif: 457x383 39c bg(255,0,255)  sprite ~32x39 | bowser
-  like brute and a flail, spiked armor, about 40 px | serves: scary form silhouettes | B
-- super-mario-rpg/new/SuperMarioRPGSheet5.gif: 591x888 57c bg(255,0,255)  sprite ~40x40 | green
-  cast, many frames, 8 facings | serves: 3d to pixel style | C
-- skipped, grade C (2): SuperMArioRpgOriginalSheet (mixed compiled sheet (256 colors): small npcs,
-  a tower statue on a bird); SuperMarioRpgTekStationSheet (two yoshi poses)
+  new/
+    - SuperMarioRPGSheet2.gif  350x321 34c
+    - SuperMarioRPGSheet3.gif  487x749 73c
+    - SuperMarioRPGSheet4.gif  457x383 39c
+    - SuperMarioRPGSheet5.gif  591x888 57c
+  old/
+    - SuperMArioRpgOriginalSheet.gif  570x727 256c
+    - SuperMarioRpgTekStationSheet.gif  74x42 17c
 
 super-metroid (17 sheets)
-dark rich palettes, 15 to 30 colors per sprite, colored outline, hand shaded organic and machine
-  mix.
-- super-metroid/allies/SuperMetroidSheet6.gif: 545x290 37c bg(0,128,128)  sprite ~20x20 | allies
-  and small animals: hoppers and a tortoise like beast | serves: collie and grazer small animal
-  readability | B
-- super-metroid/enemies/SuperMetroidSheet3.gif: 515x1106 127c bg(0,128,128)  sprite ~31x55 |
-  enemies: crabs, crawlers, spiked bugs, 127 colors | serves: crab (side hopper), creature
-  readability | B
-- super-metroid/enemies/SuperMetroidSheet4.gif: 501x1024 41c bg(0,128,128)  sprite ~46x40 | enemy
-  set in red and green, 41 colors | serves: mobs | B
-- super-metroid/enemies/SuperMetroidSheet7.gif: 573x931 173c bg(0,128,128)  sprite ~25x25 |
-  enemies and plants, 173 colors | serves: flora and mobs | B
-- super-metroid/enemies/SuperMetroidSheet8.gif: 592x410 133c bg(0,128,128)  sprite ~16x11 | small
-  fx and hazards, 133 colors: sparks, embers, drips, rings | serves: particles, embers | B
-- super-metroid/metroid/SuperMetroidSheet16.gif: 188x674 30c bg(0,128,128)  sprite ~36x30 |
-  metroid jelly, 3 frame pulse, white hit silhouettes, 30 colors | serves: glow and hit flash | C
-- super-metroid/samus/SuperMetroidSheet1Goemar.gif: 141x889 17c bg(255,255,255)  sprite n/a |
-  Samus armored frames, 141x889, 17 colors | serves: cyborg (armor plates) | B
-- super-metroid/spacepirates/SuperMetroidSheet10.gif: 822x526 15c bg(0,128,128)  sprite ~34x51 |
-  space pirate in gold brown: walk, shoot, hurt; the 6 pirate sheets differ by palette only (same
-  822x526, 15 colors) | serves: dark humanoid mob (palette swap method) | C
-- skipped, grade C (9): SuperMetroidSheet5 (spike walls and fire strips); SuperMetroidSheet9
-  (bosses small part, red birds); SuperMetroidSheet17 (metroid in pulse, feeding, large 70 px);
-  SuperMetroidSheet2Goemar (Samus jump and run strip); SuperMetroidSheet11 (space pirate palette
-  variant of Sheet10); SuperMetroidSheet12 (space pirate palette variant); SuperMetroidSheet13
-  (space pirate palette variant); SuperMetroidSheet14 (space pirate palette variant);
-  SuperMetroidSheet15 (space pirate palette variant)
+  allies/
+    - SuperMetroidSheet6.gif  545x290 37c
+  enemies/
+    - SuperMetroidSheet3.gif  515x1106 127c
+    - SuperMetroidSheet4.gif  501x1024 41c
+    - SuperMetroidSheet5.gif  859x386 65c
+    - SuperMetroidSheet7.gif  573x931 173c
+    - SuperMetroidSheet8.gif  592x410 133c
+    - SuperMetroidSheet9.gif  169x132 82c
+  metroid/
+    - SuperMetroidSheet16.gif  188x674 30c
+    - SuperMetroidSheet17.gif  356x763 69c
+  samus/
+    - SuperMetroidSheet1Goemar.gif  141x889 17c
+    - SuperMetroidSheet2Goemar.gif  592x190 17c
+  spacepirates/
+    - SuperMetroidSheet10.gif  822x526 15c
+    - SuperMetroidSheet11.gif  822x526 15c
+    - SuperMetroidSheet12.gif  822x526 15c
+    - SuperMetroidSheet13.gif  822x526 15c
+    - SuperMetroidSheet14.gif  822x526 15c
+    - SuperMetroidSheet15.gif  822x526 15c
 
 swat-kats (1 sheets)
-one sheet.
-- swat-kats/SWATKatsTheRadicalSquadronSheet1.gif: 419x831 94c bg(255,0,255)  sprite ~37x34 | cat
-  pilots drawn dark, jets and explosion bursts in the lower half; explosions are clean, 94 colors |
-  serves: effects (bursts) | C
+  ./
+    - SWATKatsTheRadicalSquadronSheet1.gif  419x831 94c
 
 taz-mania (1 sheets)
-one sheet.
-- taz-mania/TazManiaOriginalSheet.gif: 780x289 66c bg(255,0,255)  sprite ~44x33 | Taz spinning,
-  hurt, jumping; squash and stretch in 3 to 5 frames, thick outline, 66 colors | serves: leopard
-  comic motion | B
+  ./
+    - TazManiaOriginalSheet.gif  780x289 66c
 
-terranigma (4 sheets)
-three quarter view hero Ark, about 18x32 (the player's size), dark rich palette, selective colored
-  outline.
-- terranigma/TerranigmaSheet1.gif: 364x1840 92c bg(255,0,255)  sprite ~57x70 | a pocket watch
-  turning in about 100 frames: a metal object with a 4 step gray ramp and bright rim light | serves:
-  old world props (metal ramp study) | C
-- terranigma/TerranigmaSheet2.gif: 330x1927 76c bg(255,0,255)  sprite ~17x30 | hero and npcs, 4
-  facings walk, 4 rows of jump arcs with a shadow dot that shrinks (height read), 76 colors on sheet
-  | serves: player (16x32 sized, jump and roll read) | A
-- terranigma/TerranigmaSheet3.gif: 305x1162 47c bg(255,0,255)  sprite ~18x41 | hero in costume
-  variants (green hat, gold flower hat), idle and cast poses, magic puffs | serves: player variants
-  | B
-- terranigma/TerranigmaSheet4.gif: 377x936 42c bg(184,128,184)  sprite ~18x31 | hero with blades:
-  windup, thrust, long blue slash streaks, flame columns, fireball hits, on a lilac backdrop |
-  serves: player attacks, slashes, effects | A
+terranigma (13 sheets)
+  ./
+    - TerranigmaSheet1.gif  364x1840 92c
+    - TerranigmaSheet2.gif  330x1927 76c
+    - TerranigmaSheet3.gif  305x1162 47c
+    - TerranigmaSheet4.gif  377x936 42c
+  maps/
+    - Alaska Regions (Stopover, Ruins & Tent).png  832x1056 133c
+    - Gumin Forest.png  1600x800 43c
+    - Louran (Ruins - Exterior).png  1328x2368 47c
+    - Louran (Ruins - Interior).png  1712x2464 72c
+    - Overworld (Undeveloped).png  4096x4096 72c
+  tilesets/
+    - Conifer Forests Tileset.png  392x256 59c
+    - Nomads Tileset.png  378x416 168c
+    - Ra Tree Exterior 1 Tileset.png  384x384 44c
+    - Sanctuar.png  479x423 34c
 
 tiny-toon-adventures (6 sheets)
-cartoon, thick black outline, flat fills.
-- tiny-toon-adventures/TinyToonsAdventuresBusterBustsLooseSheet1.gif: 625x1745 29c bg(255,0,255)
-  sprite ~32x48 | Buster bunny, 625x1745, 29 colors, big set of run, slide, hurt, jump | serves:
-  leopard comic motion (anticipation, overshoot) | B
-- tiny-toon-adventures/TinyToonsAdventuresBusterBustsLooseSheet4.gif: 312x222 37c bg(255,0,255)
-  sprite ~28x39 | mice, frogs, spring gophers: simple mobs with 2 to 3 frame walks | serves: mob
-  walks | C
-- tiny-toon-adventures/TinyToonsAdventuresBusterBustsLooseSheet6.gif: 224x227 100c bg(255,0,255)
-  sprite ~17x18 | pickups: keys, ice cream, star sparkle sequence, a 16 ton weight, books, 100
-  colors | serves: pickup glints | C
-- skipped, grade C (3): TinyToonsAdventuresBusterBustsLooseSheet2 (carrot and feather pickups with
-  plinths, 114x67); TinyToonsAdventuresBusterBustsLooseSheet3 (Babs bunny, 2 rows of run and idle);
-  TinyToonsAdventuresBusterBustsLooseSheet5 (big white beast boss (many frames), a purple wizard
-  cat, crystals)
+  ./
+    - TinyToonsAdventuresBusterBustsLooseSheet1.gif  625x1745 29c
+    - TinyToonsAdventuresBusterBustsLooseSheet2.gif  114x67 14c
+    - TinyToonsAdventuresBusterBustsLooseSheet3.gif  473x120 16c
+    - TinyToonsAdventuresBusterBustsLooseSheet4.gif  312x222 37c
+    - TinyToonsAdventuresBusterBustsLooseSheet5.gif  645x566 39c
+    - TinyToonsAdventuresBusterBustsLooseSheet6.gif  224x227 100c
 
-zelda-link-to-the-past (7 sheets)
-top down 3/4 oblique, the genre base. Sprites about 16x24 (player 16x32 is close), dark navy
-  outline on everything, 3 shade steps plus 1 highlight, flat bright fills, 8 to 12 colors per
-  sprite, a 1 px dark blob shadow. Faces: front = two eye dots under a hair cap, back = hair mass
-  only. Hit = white flash, death = puff.
-- zelda-link-to-the-past/bruicejuice/Zelda3Sheet1.gif: 400x780 128c bg(144,136,80)  sprite ~16x23
-  | humans and npcs: 4 facings (front, side, back, plus walk) in many palette swaps, hair and cloth
-  read as big colour masses; walk is 2 to 3 frames | serves: player (16x32 proportions, facing
-  reads), npc humans | A
-- zelda-link-to-the-past/bruicejuice/Zelda3Sheet2.gif: 382x1118 120c bg(144,136,80)  sprite ~18x25
-  | enemies: soldiers, snakes, bats, octorok likes, in 4 facings; round bodies, strong silhouette,
-  hurt flash | serves: mobs (grazer, collie silhouettes), hit flash | B
-- zelda-link-to-the-past/bruicejuice/Zelda3Sheet3.gif: 242x1040 193c bg(144,136,80)  sprite ~16x16
-  | objects and interiors; at 3x: plank roofs as 2 tone rows with dark joints, arched doors with a
-  lit lintel, windows as small boxes, furniture with 1 px light edge | serves: houses, props, ruins
-  interiors | A
-- zelda-link-to-the-past/bruicejuice/Zelda3Sheet4.gif: 582x859 69c bg(0,52,116)  sprite ~25x17 |
-  bosses and big effects on blue: lightning bolts, fire orbs, flame bursts (seen in contact view) |
-  serves: effects, light | B
-- zelda-link-to-the-past/bruicejuice/Zelda3Sheet5.gif: 582x2631 106c bg(0,52,116)  sprite ~29x29 |
-  small effects: sparks, stars, ripples, bomb bursts, beams (seen in contact view) | serves:
-  particles, slashes | B
-- zelda-link-to-the-past/lockegb7/Zelda3OriginalSheet.gif: 384x224 109c bg(255,0,255)  sprite
-  ~16x23 | Link in forms (bunny, armors), master sword, triforce, chest; the compact original rip |
-  serves: player variants (forms) | B
-- zelda-link-to-the-past/submatthew/Zelda3SubMattSheet.gif: 387x35 37c bg(255,0,255)  sprite
-  ~19x23 | one strip of Link frames, low use | serves: player | C
+vampire-savior (1 sheets)
+  fighters/
+    - Demitri Maximoff.png  440x21568 197c
+
+zelda-link-to-the-past (19 sheets)
+  bruicejuice/
+    - Zelda3Sheet1.gif  400x780 128c
+    - Zelda3Sheet2.gif  382x1118 120c
+    - Zelda3Sheet3.gif  242x1040 193c
+    - Zelda3Sheet4.gif  582x859 69c
+    - Zelda3Sheet5.gif  582x2631 106c
+  lockegb7/
+    - Zelda3OriginalSheet.gif  384x224 109c
+  miscellaneous/
+    - HUD.png  320x320 34c
+    - Hyrule Map.png  1184x568 133c
+    - Items (Overworld).png  281x384 76c
+    - Status Screen (JPN - USA).png  536x1032 27c
+  overworld/
+    - Light World.png  4110x5136 545c
+  submatthew/
+    - Zelda3SubMattSheet.gif  387x35 37c
+  tilesets/
+    - Dungeon Tiles.png  463x1816 166c
+    - Houses Exterior Tiles.png  371x522 24c
+    - Houses Interior Tiles.png  454x790 116c
+    - Hyrule Castle Dungeon Tiles.png  356x339 45c
+    - Kakariko Village Tiles.png  376x354 38c
+    - Overworld Tiles.png  934x562 70c
+  vgmaps/
+    - VGMaps - Light World (full map).png  4096x4096 111c
+
+zelda-links-awakening-dx (7 sheets)
+  backgrounds/
+    - Koholint Island (GBC).png  2577x2640 128c
+  miscellaneous/
+    - Menu.png  853x528 547c
+    - Overworld Map (GBC).png  418x276 44c
+    - Weapons, Items & HUD.png  510x481 108c
+  tilesets/
+    - House Tileset.png  201x182 19c
+    - Map Objects.png  517x354 88c
+    - Overworld Tileset.png  410x427 76c
+
+zelda-minish-cap (10 sheets)
+  maps/
+    - Hyrule Town.png  1008x1218 178c
+    - Minish Village.png  1008x984 199c
+    - Minish Woods.png  1058x1250 232c
+    - South Hyrule Field.png  1011x848 207c
+  miscellaneous/
+    - Area Maps.png  712x744 165c
+    - File Select.png  485x991 202c
+    - Items.png  614x616 114c
+    - Overworld Map.png  748x311 129c
+    - Text.png  618x494 40c
+  tilesets/
+    - Link's House Tiles.png  512x342 55c
 
 zombies-ate-my-neighbors (1 sheets)
-bright comic horror, black outline, 55 colors, the hero about 20x34.
-- zombies-ate-my-neighbors/ZombiesAteMyNeighborsSheet1.gif: 441x1233 92c bg(0,255,0)  sprite
-  ~19x37 | hero in 3d glasses with 8 facings, shock poses (arms up), zombies with a 8 frame lurch,
-  puffs and bubbles in 3 sizes, explosions with a hot core, a hand held gun | serves: player (top
-  down comic), effects (smoke puffs, bursts) | B
+  ./
+    - ZombiesAteMyNeighborsSheet1.gif  441x1233 92c
 
-picks by asset (the best 3 to 5 sheets, one reason each: what to study, never what to copy)
+where to look (keyword hits on names)
 
-player, a human, top down, 16x32
-- Zelda3Sheet1 (zelda-link-to-the-past/bruicejuice): how a 16x24 human reads in 4 facings with a 2
-  dot face, a hair mass for the back and a 1 px shadow; our genre base.
-- TerranigmaSheet2: an 18x32 hero, the player's size; the jump rows with a shrinking shadow dot
-  show height without extra pixels (the roll and the leap).
-- SecretOfManaSheet1: wind up, strike and follow through of a three quarter hero, with bright
-  crescent smears; compare to our swing keys.
-- PockyAndRockySheet1: swing arcs built from dotted particles around a clean 14 color sprite; a
-  light smear that does not cover the body.
-- ChronoTriggerSheet85: 18 colors for a full 8 facing hero, so how few colors carry hair, tunic
-  and blade.
+tilesets and maps (terrain, towns, forests, ruins) (337)
+  - animaniacs/stages/Studio Interior.png
+  - animaniacs/stages/Studio Secret Area.png
+  - breath-of-fire-2/maps/Bleu's Cave.png
+  - breath-of-fire-2/maps/Bo & Karn's House.png
+  - breath-of-fire-2/maps/Capitan (Exterior).png
+  - breath-of-fire-2/maps/Cotland (Exterior).png
+  - breath-of-fire-2/maps/Coursair (Exterior).png
+  - breath-of-fire-2/maps/Dologany.png
+  - breath-of-fire-2/maps/Evrai & Grand Church (Exterior).png
+  - breath-of-fire-2/maps/Farmtown (Exterior).png
+  - breath-of-fire-2/maps/Gate (Withered Exterior).png
+  - breath-of-fire-2/maps/Grand Church (Interior).png
+  - breath-of-fire-2/maps/Granny's House & Ryu's Awakening (Cutscene).png
+  - breath-of-fire-2/maps/Guntz (Exterior).png
+  - breath-of-fire-2/maps/Hometown (Exterior).png
+  - breath-of-fire-2/maps/Hunter's Lodge.png
+  - breath-of-fire-2/maps/Hunting Grounds.png
+  - breath-of-fire-2/maps/Infinity Part 1.png
+  - breath-of-fire-2/maps/Infinity Part 2.png
+  - breath-of-fire-2/maps/Inn Near Evrai.png
+  - breath-of-fire-2/maps/Lone Armory.png
+  - breath-of-fire-2/maps/Mind of the Great Wise Tree (Overworld).png
+  - breath-of-fire-2/maps/Namanda.png
+  - breath-of-fire-2/maps/Queen's Body.png
+  - breath-of-fire-2/maps/Surfy, Akky & Lone Man's House.png
+  - breath-of-fire-2/maps/Township (Ruined).png
+  - breath-of-fire-2/maps/Township.png
+  - breath-of-fire-2/maps/Whale Cape.png
+  - breath-of-fire-2/maps/Windia (Exterior).png
+  - breath-of-fire-2/maps/Wise Tree & Great Wise Tree.png
+  - brutal-paws-of-fury/stages/Stages.png
+  - chester-cheetah/backgrounds/Bird Houses.png
+  - chester-cheetah/backgrounds/Bonus Stage.png
+  - chester-cheetah/backgrounds/Four Corners Zoo.png
+  - chester-cheetah/backgrounds/Gator Valley.png
+  - chester-cheetah/backgrounds/Hidden Caves.png
+  - chester-cheetah/backgrounds/Monkey Pits.png
+  - chrono-trigger/maps/Arris Dome.png
+  - chrono-trigger/maps/Bangor Dome.png
+  - chrono-trigger/maps/Cathedral.png
+  - chrono-trigger/maps/Caves (Zeal Kingdom).png
+  - chrono-trigger/maps/Choras Residences (120768).png
+  - chrono-trigger/maps/Choras Residences.png
+  - chrono-trigger/maps/Commons.png
+  - chrono-trigger/maps/Crono's House.png
+  - chrono-trigger/maps/Cursed Woods.png
+  - chrono-trigger/maps/Dactyl Nest.png
+  - chrono-trigger/maps/Death Peak.png
+  - chrono-trigger/maps/Denadoro Mountains.png
+  - chrono-trigger/maps/Dorino Residences.png
+  - chrono-trigger/maps/Earthbound Island Cave.png
+  - chrono-trigger/maps/Enhasa.png
+  - chrono-trigger/maps/Factory.png
+  - chrono-trigger/maps/Fiona's Forest.png
+  - chrono-trigger/maps/Fiona's Shrine.png
+  - chrono-trigger/maps/Fiona's Villa.png
+  - chrono-trigger/maps/Forest Maze.png
+  - chrono-trigger/maps/Forest Ruins.png
+  - chrono-trigger/maps/Frog's House.png
+  - chrono-trigger/maps/Geno Dome.png
+  - chrono-trigger/maps/Giant's Claw.png
+  - chrono-trigger/maps/Guardia Castle (1,000 AD).png
+  - chrono-trigger/maps/Guardia Castle (600 AD).gif
+  - chrono-trigger/maps/Guardia Castle Court Room.gif
+  - chrono-trigger/maps/Guardia Forest (54208).png
+  - chrono-trigger/maps/Guardia Forest.png
+  - chrono-trigger/maps/Heckran Cave.png
+  - chrono-trigger/maps/Kajar.png
+  - chrono-trigger/maps/Keeper's Dome.png
+  - chrono-trigger/maps/Lab 16.png
+  - chrono-trigger/maps/Lab 32.png
+  - chrono-trigger/maps/Land Bridge - Skyway.png
+  - chrono-trigger/maps/Laruba Ruins.png
+  - chrono-trigger/maps/Last Village.png
+  - chrono-trigger/maps/Lavos Battlefield.png
+  - chrono-trigger/maps/Lavos Interior.png
+  - chrono-trigger/maps/Leene Square - Millennial Fair.png
+  - chrono-trigger/maps/Lucca's House.png
+  - chrono-trigger/maps/Magic Cave.png
+  - chrono-trigger/maps/Magus's Lair.png
+  - chrono-trigger/maps/Medina Residences.png
+  - chrono-trigger/maps/Medina Square.png
+  - chrono-trigger/maps/Meeting Site.png
+  - chrono-trigger/maps/Melchior's Hut.png
+  - chrono-trigger/maps/Mt. Woe.png
+  - chrono-trigger/maps/Mystic Mountains.png
+  - chrono-trigger/maps/North Cape.png
+  - chrono-trigger/maps/Northern Ruins - Hero's Grave.png
+  - chrono-trigger/maps/Ocean Palace.png
+  - chrono-trigger/maps/Ozzie's Fort.png
+  - chrono-trigger/maps/Porre Residences (54076).png
+  - chrono-trigger/maps/Porre Residences.png
+  - chrono-trigger/maps/Prison.png
+  - chrono-trigger/maps/Proto Dome.png
+  - chrono-trigger/maps/Reptite Lair.png
+  - chrono-trigger/maps/Sewer Access.png
+  - chrono-trigger/maps/Sun Keep.png
+  - chrono-trigger/maps/Sun Palace.png
+  - chrono-trigger/maps/Sunken Desert.png
+  - chrono-trigger/maps/Terra Cave - Algetty - Beasts' Nest.png
+  - chrono-trigger/maps/The Black Omen.png
+  - chrono-trigger/maps/The Blackbird (Dock).png
+  - chrono-trigger/maps/The Blackbird (Exterior).png
+  - chrono-trigger/maps/The Blackbird (Interior).png
+  - chrono-trigger/maps/The End of Time.png
+  - chrono-trigger/maps/Trann Dome.png
+  - chrono-trigger/maps/Truce Canyon.png
+  - chrono-trigger/maps/Truce Residences (54032).png
+  - chrono-trigger/maps/Truce Residences.png
+  - chrono-trigger/maps/Tyrano Lair.png
+  - chrono-trigger/maps/Tyrano Ruins.png
+  - chrono-trigger/maps/West Cape.png
+  - chrono-trigger/maps/Zeal Palace.png
+  - chrono-trigger/maps/Zenan Bridge.png
+  - chrono-trigger/overworld/Apocalypse Map.png
+  - chrono-trigger/overworld/Characters.png
+  - chrono-trigger/overworld/Dark Ages Map (Post-Disaster).png
+  - chrono-trigger/overworld/Dark Ages Map (Pre-Disaster).png
+  - chrono-trigger/overworld/Dark Ages Map (Zeal Kingdom).png
+  - chrono-trigger/overworld/Future Map.png
+  - chrono-trigger/overworld/Lavos.png
+  - chrono-trigger/overworld/Map Tiles.png
+  - chrono-trigger/overworld/Middle Ages Map.png
+  - chrono-trigger/overworld/Prehistoric Map.png
+  - chrono-trigger/overworld/Present Map.png
+  - chrono-trigger/tilesets/Castles.png
+  - chrono-trigger/tilesets/Cathedral & Fiona's Shrine.png
+  - chrono-trigger/tilesets/Caves.png
+  - chrono-trigger/tilesets/Factories & Ruins.png
+  - chrono-trigger/tilesets/Forests & Jungles.png
+  - chrono-trigger/tilesets/Kingdom of Zeal.png
+  - chrono-trigger/tilesets/Millenial Fair.png
+  - chrono-trigger/tilesets/Mountains.png
+  - chrono-trigger/tilesets/Prehistoric Village.png
+  - chrono-trigger/tilesets/The Black Omen.png
+  - chrono-trigger/tilesets/The Blackbird.png
+  - chrono-trigger/tilesets/Town Interiors.png
+  - demons-crest/backgrounds/Bridge.png
+  - demons-crest/backgrounds/Canyon Stage.png
+  - demons-crest/backgrounds/Cathedral Boss.png
+  - demons-crest/backgrounds/Cathedral Crypt.png
+  - demons-crest/backgrounds/Cathedral Entrance.png
+  - demons-crest/backgrounds/Cathedral Roof.png
+  - demons-crest/backgrounds/Cathedral Towers.png
+  - demons-crest/backgrounds/Cavern Boss.png
+  - demons-crest/backgrounds/Cavern.png
+  - demons-crest/backgrounds/Cemetery.png
+  - demons-crest/backgrounds/Coloseum.png
+  - demons-crest/backgrounds/Dark Cavern.png
+  - demons-crest/backgrounds/Final Castle Boss.png
+  - demons-crest/backgrounds/Final Castle Entrance.png
+  - demons-crest/backgrounds/First Tower Bridge.png
+  - demons-crest/backgrounds/First Tower.png
+  - demons-crest/backgrounds/Forest Background.png
+  - demons-crest/backgrounds/Forest Boss.png
+  - demons-crest/backgrounds/Forest Lake Background.png
+  - demons-crest/backgrounds/Forest Lake.png
+  - demons-crest/backgrounds/Forest Stage.png
+  - demons-crest/backgrounds/Ice Castle Dark.png
+  - demons-crest/backgrounds/Ice Castle.png
+  - demons-crest/backgrounds/Ice Mountain Entrance.png
+  - demons-crest/backgrounds/Ice Mountain.png
+  - demons-crest/backgrounds/Mountain.png
+  - demons-crest/backgrounds/Second Tower Bridge.png
+  - demons-crest/backgrounds/Second Tower.png
+  - demons-crest/backgrounds/Swamp.png
+  - demons-crest/backgrounds/Town.png
+  - demons-crest/backgrounds/Water Castle.png
+  - demons-crest/backgrounds/Water Stage Entrance.png
+  - donkey-kong-country/backgrounds-and-foregrounds/Cave Backgrounds.png
+  - donkey-kong-country/backgrounds-and-foregrounds/Cave Foregrounds.png
+  - donkey-kong-country/backgrounds-and-foregrounds/Jungle Backgrounds.png
+  - donkey-kong-country/backgrounds-and-foregrounds/Miscellaneous Foregrounds & Backgrounds.png
+  - donkey-kong-country/backgrounds-and-foregrounds/Treehouse Backgrounds.png
+  - donkey-kong-country/backgrounds-and-foregrounds/Underwater Backgrounds.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Bramble Backgrounds.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Haunted Forest Background.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Haunted House Background.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Hive Background.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Hold Ship Backgrounds.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Ice Cave Background.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Jungle Backgrounds.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Kremland Backgrounds.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Mine Backgrounds.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Rigging Backgrounds.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Ship Deck Backgrounds.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Swamp Backgrounds & Foregrounds.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Volcano Back & Foregrounds.png
+  - donkey-kong-country-2/backgrounds-and-foregrounds/Water Foregrounds.png
+  - donkey-kong-country-2/tilesets/Brambles.png
+  - earthbound/maps/Belch's Factory.png
+  - earthbound/maps/Brick Road's Maze.png
+  - earthbound/maps/Dalaam (Exterior).png
+  - earthbound/maps/Dalaam (Interior).png
+  - earthbound/maps/Deep Darkness.png
+  - earthbound/maps/Dungeon Man.png
+  - earthbound/maps/Dusty Dunes Desert.png
+  - earthbound/maps/Fourside (Exterior).png
+  - earthbound/maps/Fourside Sewers.png
+  - earthbound/maps/Giant Step.png
+  - earthbound/maps/Grapefruit Falls.png
+  - earthbound/maps/Happy Happy Village (Exterior, Occupied).png
+  - earthbound/maps/Lilliput Steps.png
+  - earthbound/maps/Lost Underworld.png
+  - earthbound/maps/Lumine Hall.png
+  - earthbound/maps/Magicant.png
+  - earthbound/maps/Moonside.png
+  - earthbound/maps/Onett (Exterior).png
+  - earthbound/maps/Onett (Interior).png
+  - earthbound/maps/Peaceful Rest Valley.png
+  - earthbound/maps/Saturn Valley & Milky Well.png
+  - earthbound/maps/Scaraba (Exterior).png
+  - earthbound/maps/Sea of Eden.png
+  - earthbound/maps/Summers (Exterior).gif
+  - earthbound/maps/Tenda Village.png
+  - earthbound/maps/The Cave of the Past - The Devil's Machine.png
+  - earthbound/maps/The Cliff that Time Forgot.png
+  - earthbound/maps/Threed (Exterior, Invasion).png
+  - earthbound/maps/Twoson (Exterior).png
+  - earthbound/maps/Twoson (Interior).png
+  - earthbound/maps/Winters (Exterior).gif
+  - earthbound/maps/Winters (Interior).png
+  - earthbound/tilesets/Dungeon Man Tileset.png
+  - earthbound/tilesets/Onett Tileset (Exterior).png
+  - earthbound/tilesets/Scaraba Tileset (Exterior).png
+  - earthbound/tilesets/Tenda Village Tileset.png
+  - earthbound/tilesets/Twoson - Happy Happy Village Tileset (Exterior).png
+  - earthbound/tilesets/Winters Tileset (Exterior).png
+  - final-fantasy-4/maps/Adamant Grotto.png
+  - final-fantasy-4/maps/Baron Castle.png
+  - final-fantasy-4/maps/Cave Bahamut.png
+  - final-fantasy-4/maps/Cave of Hummingway.png
+  - final-fantasy-4/maps/Damcyan.png
+  - final-fantasy-4/maps/Fabul.png
+  - final-fantasy-4/maps/Giant of Bab-il.png
+  - final-fantasy-4/maps/Kaipo.png
+  - final-fantasy-4/maps/Kokkol, the Smith's House.gif
+  - final-fantasy-4/maps/Land of Monsters (Town).png
+  - final-fantasy-4/maps/Lunar Core.png
+  - final-fantasy-4/maps/Lunar's Lair.png
+  - final-fantasy-4/maps/Mist Village.png
+  - final-fantasy-4/maps/Mt. Ordeals.png
+  - final-fantasy-4/maps/The Big Whale.png
+  - final-fantasy-4/maps/Tomra.png
+  - final-fantasy-4/maps/Toroia.png
+  - final-fantasy-4/maps/Toroian Castle.png
+  - final-fantasy-4/maps/Town of Baron.png
+  - final-fantasy-4/overworld/Blue Planet.png
+  - final-fantasy-4/overworld/Lunarian Moon.png
+  - final-fantasy-4/overworld/Underworld.png
+  - final-fantasy-4/tilesets/Blue Planet Overworld.png
+  - final-fantasy-5/maps/Airship.png
+  - final-fantasy-5/maps/Faris's Ship (Exterior).png
+  - final-fantasy-5/maps/Gohn.png
+  - final-fantasy-5/maps/Interdimensional Rift (Last Floor).png
+  - final-fantasy-5/maps/Kuza, The Sealed Castle.png
+  - final-fantasy-5/maps/Library of the Ancients.png
+  - final-fantasy-5/maps/Meteor Crash Sites.png
+  - final-fantasy-5/maps/Phantom Village.png
+  - final-fantasy-5/maps/Quelb.png
+  - final-fantasy-5/maps/The Big Bridge.png
+  - final-fantasy-5/maps/The Catapult.png
+  - final-fantasy-5/overworld/Bartz's World.png
+  - final-fantasy-5/overworld/Galuf's World (Underwater).png
+  - final-fantasy-5/overworld/Galuf's World.png
+  - final-fantasy-5/overworld/Merged World (Underwater).png
+  - final-fantasy-5/overworld/Merged World.png
+  - final-fantasy-5/tilesets/Ancient Library.png
+  - final-fantasy-5/tilesets/Barrier Tower.png
+  - final-fantasy-5/tilesets/Castle Interior - Jail.png
+  - final-fantasy-5/tilesets/Castle.png
+  - final-fantasy-5/tilesets/Cave - Pirate Hideout.png
+  - final-fantasy-5/tilesets/Crystal Room.png
+  - final-fantasy-5/tilesets/Desert.png
+  - final-fantasy-5/tilesets/Exdeath's Castle.png
+  - final-fantasy-5/tilesets/Fire Powered Ship.png
+  - final-fantasy-5/tilesets/Forest.png
+  - final-fantasy-5/tilesets/Gohn.png
+  - final-fantasy-5/tilesets/Indoors.png
+  - final-fantasy-5/tilesets/Interdimensional Rift.png
+  - final-fantasy-5/tilesets/Karnak.png
+  - final-fantasy-5/tilesets/Mountain - Field - Canal.png
+  - final-fantasy-5/tilesets/Mountain Cave.png
+  - final-fantasy-5/tilesets/Overworld.png
+  - final-fantasy-5/tilesets/Pyramid Interior.png
+  - final-fantasy-5/tilesets/Ship Exterior.png
+  - final-fantasy-5/tilesets/Ship Interior.png
+  - final-fantasy-5/tilesets/The Catapult.png
+  - final-fantasy-5/tilesets/Town.png
+  - secret-of-mana/tilesets/Forest of Seasons (Autumn).png
+  - secret-of-mana/tilesets/Forest of Seasons (Spring).png
+  - secret-of-mana/tilesets/Forest of Seasons (Summer).png
+  - secret-of-mana/tilesets/Forest of Seasons (Winter).png
+  - secret-of-mana/tilesets/Great Forest.png
+  - secret-of-mana/tilesets/Haunted Forest.png
+  - secret-of-mana/tilesets/Mana Fortress (Exterior).png
+  - secret-of-mana/tilesets/Mana Fortress (Interior).png
+  - secret-of-mana/tilesets/Mandala Ruins (Exterior).png
+  - secret-of-mana/tilesets/Mandala Ruins (Interior).png
+  - secret-of-mana/tilesets/Northtown Ruins (Exterior).png
+  - secret-of-mana/tilesets/Northtown Ruins (Interior).png
+  - secret-of-mana/tilesets/Northtown Ruins (Interior, Furniture Areas).png
+  - secret-of-mana/tilesets/Pandora Ruins (Exterior).png
+  - secret-of-mana/tilesets/Pandora Ruins (Interior).png
+  - secret-of-mana/tilesets/Pandora Ruins (Interior, Furniture Areas).png
+  - secret-of-mana/tilesets/Underground City.png
+  - seiken-densetsu-3/tilesets/Castle Town (Exterior) Tilesets.png
+  - seiken-densetsu-3/tilesets/City & Village (Exterior) Tilesets.png
+  - seiken-densetsu-3/tilesets/City, Village & Castle Town (Interior) Tilesets.png
+  - seiken-densetsu-3/tilesets/Forest, Cliff & Jungle Tilesets.png
+  - seiken-densetsu-3/tilesets/Woods of Wandara Tileset.png
+  - terranigma/maps/Alaska Regions (Stopover, Ruins & Tent).png
+  - terranigma/maps/Gumin Forest.png
+  - terranigma/maps/Louran (Ruins - Exterior).png
+  - terranigma/maps/Louran (Ruins - Interior).png
+  - terranigma/maps/Overworld (Undeveloped).png
+  - terranigma/tilesets/Conifer Forests Tileset.png
+  - terranigma/tilesets/Nomads Tileset.png
+  - terranigma/tilesets/Ra Tree Exterior 1 Tileset.png
+  - terranigma/tilesets/Sanctuar.png
+  - zelda-link-to-the-past/overworld/Light World.png
+  - zelda-link-to-the-past/tilesets/Dungeon Tiles.png
+  - zelda-link-to-the-past/tilesets/Houses Exterior Tiles.png
+  - zelda-link-to-the-past/tilesets/Houses Interior Tiles.png
+  - zelda-link-to-the-past/tilesets/Hyrule Castle Dungeon Tiles.png
+  - zelda-link-to-the-past/tilesets/Kakariko Village Tiles.png
+  - zelda-link-to-the-past/tilesets/Overworld Tiles.png
+  - zelda-link-to-the-past/vgmaps/VGMaps - Light World (full map).png
+  - zelda-links-awakening-dx/backgrounds/Koholint Island (GBC).png
+  - zelda-links-awakening-dx/tilesets/House Tileset.png
+  - zelda-links-awakening-dx/tilesets/Map Objects.png
+  - zelda-links-awakening-dx/tilesets/Overworld Tileset.png
+  - zelda-minish-cap/maps/Hyrule Town.png
+  - zelda-minish-cap/maps/Minish Village.png
+  - zelda-minish-cap/maps/Minish Woods.png
+  - zelda-minish-cap/maps/South Hyrule Field.png
+  - zelda-minish-cap/tilesets/Link's House Tiles.png
 
-werewolf (scary)
-- KillerInstinctSheet1: the only werewolf here: hunch, long arms, snout read from 3 quarter, 4
-  step gray fur, one lime accent; matches "muted base, color as accent".
-- KillerInstinctSheet2: the same body in attack and hurt rows: claw reach and how the mass leans.
-- DemonsCrestSheet1: 14 colors, blue gray body, one gold accent, wing and tail silhouettes on
-  black; how a dark scary body keeps its edge light.
-- DonkeyKongCountrySheet1: 3d to sprite method on a heavy primate: black core shadow, warm rim,
-  face read with 3 pixels; the user's liked 3d heads look.
-- ChronoTriggerSheet54: heavy white brute with claw arcs (seen in contact view): where the arc
-  starts.
+ui: menus, windows, hud, ring menus, fonts (31)
+  - chester-cheetah/miscellaneous/Font & HUD.png
+  - chrono-trigger/miscellaneous/Fonts.png
+  - chrono-trigger/miscellaneous/Menu.png
+  - chrono-trigger/miscellaneous/Status Ailments.png
+  - chrono-trigger/miscellaneous/Text Windows.png
+  - demons-crest/miscellaneous/Fonts.png
+  - demons-crest/miscellaneous/Password Menu.png
+  - donkey-kong-country/miscellaneous/HUD Numbers (Competition Cartridge).png
+  - donkey-kong-country/miscellaneous/HUD Numbers.png
+  - donkey-kong-country/miscellaneous/Main Menu.png
+  - donkey-kong-country/miscellaneous/Text (Japanese).png
+  - donkey-kong-country/miscellaneous/Text.png
+  - donkey-kong-country-2/miscellaneous/Fonts.png
+  - donkey-kong-country-2/miscellaneous/HUD Numbers.png
+  - donkey-kong-country-2/miscellaneous/Menu Screen.png
+  - donkey-kong-country-2/miscellaneous/Text (Japanese).png
+  - donkey-kong-country-2/miscellaneous/Text.png
+  - earthbound/miscellaneous/Battle HUD.png
+  - earthbound/miscellaneous/Debug Menu.png
+  - earthbound/miscellaneous/Font.png
+  - evo-search-for-eden/miscellaneous/Font and Evolution Menu.png
+  - final-fantasy-4/miscellaneous/Font.png
+  - final-fantasy-4/miscellaneous/Pig, Frog, & Mini Status.png
+  - final-fantasy-5/miscellaneous/Font & Menu.png
+  - secret-of-mana/miscellaneous/Ring Menu & Message Boxes.png
+  - zelda-link-to-the-past/miscellaneous/HUD.png
+  - zelda-link-to-the-past/miscellaneous/Status Screen (JPN - USA).png
+  - zelda-links-awakening-dx/miscellaneous/Menu.png
+  - zelda-links-awakening-dx/miscellaneous/Weapons, Items & HUD.png
+  - zelda-minish-cap/miscellaneous/File Select.png
+  - zelda-minish-cap/miscellaneous/Text.png
 
-vampire (scary)
-- DemonsCrestSheet1 and 3: cloak like wing shapes and a blade, dark values with one accent.
-- KirbySuperStarSheet11: a caped, bat winged knight at 34 colors: a cloak as one flat shape that
-  still turns in 4 views.
-- NosferatuSheet1: pale human body in dark clothes in a 150 frame set: walk, strike, hurt, death.
-- SuperGhoulsNGhostsSheet7: 17 colors, violet beast, 6 views: few colors on a scary winged body.
-- (weak set: no real vampire sheet exists in the folder, see gaps.)
+vampire (4)
+  - chrono-trigger/enemies-and-bosses/Mad Bat & Vamp.png
+  - nosferatu/NosferatuSheet1.gif
+  - nosferatu/NosferatuSheet2.gif
+  - vampire-savior/fighters/Demitri Maximoff.png
 
-cyborg
-- MegaManXSheet15 (Zero): hair as a 3 frame loop, plates on a 30x40 body, dash streak, 16 colors;
-  the user said "like Zero" as inspo only.
-- MegaManXVileSheet1: heavy armor with a shoulder cannon; how bulk and a single lens read.
-- MegaManX3Sheet5 and Sheet4: sword arcs and a gold armor in motion.
-- SuperMetroidSheet1Goemar: armor as plate shapes with dark rich colors (not the Mega Man bright
-  blue).
+werewolf, wolves, dogs (0)
 
-leopard (comic, exaggerated)
-- ChesterCheetahTooCoolToFoolSheet1: cartoon cat with a big head, tiny feet and a tail used as the
-  line of action; 7 colors; the exaggeration level to aim at (then darker and heavier).
-- LionKingSheet3: natural cat anatomy in a leap and tumble: tail leads, stretch in the air, squash
-  on landing; the motion truth under the comic.
-- DonkeyKongCountrySheet1 and Sheet2: heavy natural anatomy rendered 3d to sprite, the user's
-  liked morph style.
-- BrutalPawsofFurySheet4: a maned big cat as a fighter: face from a few big shapes, hair as 3
-  masses.
-- TazManiaOriginalSheet: squash and stretch counts (3 to 5 frames) for a spin.
+big cats and comic animals (10)
+  - breath-of-fire-2/enemies/Ifeleet & Hellion.png
+  - brutal-paws-of-fury/fighters/Foxy Roxy.gif
+  - brutal-paws-of-fury/fighters/Kung-Fu Bunny.png
+  - chester-cheetah/playable-characters/Chester Cheetah.png
+  - chrono-trigger/non-playable-characters/Alfador & Cats.png
+  - evo-search-for-eden/enemies-and-bosses/Saber Tiger.png
+  - evo-search-for-eden/enemies-and-bosses/Sea Lion.png
+  - lion-king/LionKingSheet1.gif
+  - lion-king/LionKingSheet2.gif
+  - lion-king/LionKingSheet3.gif
 
-old world machines as mobs
-- ChronoTriggerSheet25: 33x29 olive mech with yellow joint lights, a blue eye and electric hits:
-  the size and palette discipline of a machine mob.
-- EarthBoundSheet3: cars, buses, vans in 5 to 8 views with a flat gray ground shadow; wrecks and
-  vehicle props at 40 to 60 px.
-- MegaManXSheet17: hatchbacks, trucks, pylons: window glints, wheel hubs, rusty red; 4 views per
-  car.
-- MetalWarriorSheet1: big rusted mechs: plate seams, one specular glint, brown and purple swaps.
-- ChronoTriggerSheet26: boss scale machine, hard planes with 1 px light seams.
+machines, robots, old tech (50)
+  - chrono-trigger/effects/Ayla's Techs.png
+  - chrono-trigger/effects/Crono's Techs.png
+  - chrono-trigger/effects/Dual Techs.png
+  - chrono-trigger/effects/Frog's Techs.png
+  - chrono-trigger/effects/Lucca's Techs.png
+  - chrono-trigger/effects/Magus's Techs.png
+  - chrono-trigger/effects/Marle's Techs.png
+  - chrono-trigger/effects/Robo's Techs.png
+  - chrono-trigger/effects/Triple Techs.png
+  - chrono-trigger/enemies-and-bosses/The Mammon Machine.png
+  - chrono-trigger/maps/Arris Dome.png
+  - chrono-trigger/maps/Bangor Dome.png
+  - chrono-trigger/maps/Factory.png
+  - chrono-trigger/maps/Forest Ruins.png
+  - chrono-trigger/maps/Geno Dome.png
+  - chrono-trigger/maps/Keeper's Dome.png
+  - chrono-trigger/maps/Lab 16.png
+  - chrono-trigger/maps/Lab 32.png
+  - chrono-trigger/maps/Laruba Ruins.png
+  - chrono-trigger/maps/Northern Ruins - Hero's Grave.png
+  - chrono-trigger/maps/Proto Dome.png
+  - chrono-trigger/maps/Trann Dome.png
+  - chrono-trigger/maps/Tyrano Ruins.png
+  - chrono-trigger/miscellaneous/Lab 32 (Race).png
+  - chrono-trigger/tilesets/Factories & Ruins.png
+  - earthbound/maps/Belch's Factory.png
+  - earthbound/maps/The Cave of the Past - The Devil's Machine.png
+  - earthbound/non-playable-characters/The Slot Machine Brothers.png
+  - mega-man-x/robotmasters/ArmoredArmadilloSheet.gif
+  - mega-man-x/robotmasters/ChillPenguinSheet.gif
+  - mega-man-x/robotmasters/LaunchOctopusSheet.gif
+  - mega-man-x/robotmasters/MegaManXSheet10.gif
+  - mega-man-x/robotmasters/MegaManXSheet12.gif
+  - mega-man-x/robotmasters/MegaManXSheet14.gif
+  - mega-man-x/robotmasters/MegaManXSheet2.gif
+  - mega-man-x/robotmasters/MegaManXSheet8.gif
+  - secret-of-mana/tilesets/Mana Fortress (Exterior).png
+  - secret-of-mana/tilesets/Mana Fortress (Interior).png
+  - secret-of-mana/tilesets/Mandala Ruins (Exterior).png
+  - secret-of-mana/tilesets/Mandala Ruins (Interior).png
+  - secret-of-mana/tilesets/Northtown Ruins (Exterior).png
+  - secret-of-mana/tilesets/Northtown Ruins (Interior).png
+  - secret-of-mana/tilesets/Northtown Ruins (Interior, Furniture Areas).png
+  - secret-of-mana/tilesets/Pandora Ruins (Exterior).png
+  - secret-of-mana/tilesets/Pandora Ruins (Interior).png
+  - secret-of-mana/tilesets/Pandora Ruins (Interior, Furniture Areas).png
+  - secret-of-mana/tilesets/Underground City.png
+  - terranigma/maps/Alaska Regions (Stopover, Ruins & Tent).png
+  - terranigma/maps/Louran (Ruins - Exterior).png
+  - terranigma/maps/Louran (Ruins - Interior).png
 
-  per mob:
-  crab: MegaManX2Sheet4 (dome, claws, scuttle, claw arcs), ChronoTriggerSheet43 (pincer open and shut), ChronoTriggerSheet14 (leg splay in 3 views), MegaManXFortBossSheet1 (12 rotation views).
-  collie: EarthBoundSheet4 (the dog in front, back, side, walk), SuperMetroidSheet6 (small animals), LionKingSheet2 (quadruped gait in few colors).
-  grazer: EarthBoundSheet4 (bison and goat: heavy quadrupeds), MegaManXArmoredArmadilloSheet, MegaManX2Sheet3 (low body walk and turn).
-  banger: ChronoTriggerSheet25 (sparks on hit), MegaManXSheet13 (cannon puffs), MegaManXSheet11 (drones).
-  tripod: MegaManXSheet13 (3 leg claw drones), MegaManXFortBossSheet1 (spider legs), ChronoTriggerSheet35 (insect robot turns), ChronoTriggerSheet32 (9 turns of a scorpion machine).
-  kite: DiddyKongQuestSheet16 (wing flap rows), MegaManX3Sheet3 (rotor in 4 views), ChronoTriggerSheet7 and 11 (flap frames), MegaManXSheet14 (wing dive).
-  pigeonhole: the same bird sheets (DiddyKongQuestSheet16, ChronoTriggerSheet11, KirbySuperStarSheet10); I do not know the pigeonhole's design, so these are only for the flap.
+effects: slashes, magic, explosions (91)
+  - breath-of-fire-2/enemies/Fastman & Magicmas.png
+  - chrono-trigger/effects/Ayla's Techs.png
+  - chrono-trigger/effects/Crono's Techs.png
+  - chrono-trigger/effects/Crono's Weapons.png
+  - chrono-trigger/effects/Delta Storm.png
+  - chrono-trigger/effects/Dual Techs.png
+  - chrono-trigger/effects/Enemy Attacks.png
+  - chrono-trigger/effects/Frog's Techs.png
+  - chrono-trigger/effects/Frog's Weapons.png
+  - chrono-trigger/effects/Lucca's Techs.png
+  - chrono-trigger/effects/Lucca's Weapons.png
+  - chrono-trigger/effects/Magus's Techs.png
+  - chrono-trigger/effects/Magus's Weapons.png
+  - chrono-trigger/effects/Marle's Techs.png
+  - chrono-trigger/effects/Marle's Weapons.png
+  - chrono-trigger/effects/Robo's Techs.png
+  - chrono-trigger/effects/Robo's Weapons.png
+  - chrono-trigger/effects/Triple Techs.png
+  - chrono-trigger/maps/Magic Cave.png
+  - chrono-trigger/miscellaneous/Lightning Effect.png
+  - chrono-trigger/non-playable-characters/Slash.png
+  - demons-crest/playable-characters/Firebrand (Aerial).gif
+  - demons-crest/playable-characters/Firebrand (Ground).gif
+  - demons-crest/playable-characters/Firebrand (Legendary).gif
+  - demons-crest/playable-characters/Firebrand (Tidal).gif
+  - demons-crest/playable-characters/Firebrand (Ultimate).gif
+  - demons-crest/playable-characters/Firebrand.gif
+  - donkey-kong-country-2/miscellaneous/Death Effects.png
+  - donkey-kong-country-2/miscellaneous/Fireworks.png
+  - earthbound/effects/Beam (Enemy).png
+  - earthbound/effects/Giygas's Attack.png
+  - earthbound/effects/PSI Brainshock Alpha.png
+  - earthbound/effects/PSI Brainshock Omega.png
+  - earthbound/effects/PSI Counter Unit (Jeff).png
+  - earthbound/effects/PSI Defense Down Alpha.png
+  - earthbound/effects/PSI Defense Down Omega.png
+  - earthbound/effects/PSI Fire (Enemy).png
+  - earthbound/effects/PSI Fire Alpha.png
+  - earthbound/effects/PSI Fire Beta.png
+  - earthbound/effects/PSI Fire Gamma.png
+  - earthbound/effects/PSI Fire Omega.png
+  - earthbound/effects/PSI Flash Alpha.png
+  - earthbound/effects/PSI Flash Beta.png
+  - earthbound/effects/PSI Flash Gamma.png
+  - earthbound/effects/PSI Flash Omega.png
+  - earthbound/effects/PSI Freeze Alpha.png
+  - earthbound/effects/PSI Freeze Beta.png
+  - earthbound/effects/PSI Freeze Gamma.png
+  - earthbound/effects/PSI Freeze Omega.png
+  - earthbound/effects/PSI Hypnosis Alpha.png
+  - earthbound/effects/PSI Hypnosis Omega.png
+  - earthbound/effects/PSI Magnet Alpha.png
+  - earthbound/effects/PSI Magnet Omega.png
+  - earthbound/effects/PSI Paralysis Alpha.png
+  - earthbound/effects/PSI Paralysis Omega.png
+  - earthbound/effects/PSI Rockin Alpha.png
+  - earthbound/effects/PSI Rockin Beta.png
+  - earthbound/effects/PSI Rockin Gamma.png
+  - earthbound/effects/PSI Rockin Omega.png
+  - earthbound/effects/PSI Shield Alpha.png
+  - earthbound/effects/PSI Shield Beta-Omega (Paula).png
+  - earthbound/effects/PSI Shield Beta-Omega (Poo).png
+  - earthbound/effects/PSI Shield Sigma.png
+  - earthbound/effects/PSI Starstorm (Enemy).png
+  - earthbound/effects/PSI Starstorm Alpha.png
+  - earthbound/effects/PSI Starstorm Omega.png
+  - earthbound/effects/PSI Thunder Alpha & Beta.png
+  - earthbound/effects/PSI Thunder Gamma (Left).png
+  - earthbound/effects/PSI Thunder Gamma (Mid).png
+  - earthbound/effects/PSI Thunder Gamma (Right).png
+  - earthbound/effects/PSI Thunder Omega (Left).png
+  - earthbound/effects/PSI Thunder Omega (Mid).png
+  - earthbound/effects/PSI Thunder Omega (Right).png
+  - earthbound/effects/Shield Killer (Jeff).png
+  - earthbound/maps/Magicant.png
+  - final-fantasy-4/miscellaneous/Black Magic and White Magic.png
+  - final-fantasy-5/effects/Bard Effects.png
+  - final-fantasy-5/effects/Black Magic Effects.png
+  - final-fantasy-5/effects/Blue Magic Effects.png
+  - final-fantasy-5/effects/Chemist Effects.png
+  - final-fantasy-5/effects/Dragoon Effects.png
+  - final-fantasy-5/effects/Enemy Effects.png
+  - final-fantasy-5/effects/Geomancer Effects.png
+  - final-fantasy-5/effects/Ninja Effects.png
+  - final-fantasy-5/effects/Ranger's Animal Effects.png
+  - final-fantasy-5/effects/Samurai Effects.png
+  - final-fantasy-5/effects/Summon Effects.png
+  - final-fantasy-5/effects/Time Magic Effects.png
+  - final-fantasy-5/effects/Weapons Effects.png
+  - final-fantasy-5/effects/White Magic Effects.png
+  - final-fantasy-5/tilesets/Fire Powered Ship.png
 
-houses
-- Zelda3Sheet3: plank roofs as 2 tone rows, arched doors, small windows, dark outline; the user
-  already likes the shape language (taste.txt houses).
-- EarthBoundSheet1: a wooden house in oblique view with props (cactus, bed); flat fills.
-- EarthBoundSheet6: doors open and shut, signs, mailbox, bench, lamp: what small props make a
-  house a home.
-- ChronoTriggerSheet1: tiny town roofs from far (the only town view): roof mass and blue shade.
 
-trees and flora
-- none good (see gaps). Nearest: CT 21 (flower faced plants, B), EarthBoundSheet4 (a round green
-  bush monster, 3 step leaf shading), MegaManX2Sheet2 (vines, C), SuperMetroidSheet7 (plants, B).
-
-terrain (grass, sand road, pond, cliffs)
-- none (no tileset sheet was fetched). EarthBoundSheet6 has dirt piles; Zelda3Sheet5 ripples
-  (contact view).
-
-skill tree menu (one big painted tree)
-- none. FinalFantasy5Sheet1 (a tree boss at 256 colors) and EvoSheet1 (painted portrait) only show
-  how painterly 2d looks; both are C.
-
-ui (windows, hud, cards)
-- none. Zelda3Sheet3 and Sheet5 hold pickups and hearts like items (contact view): C. TinyToons
-  Sheet6 (pickups with glints) C.
-
-effects (slashes, particles, light)
-- KirbySuperStarSheet16: crescent beams, flame arrows, ice spikes, tornado in 5 frame growth.
-- SuperGhoulsNGhostsSheet9: orbs with sparkle rings, flame columns, smoke rises, hit rings: light
-  and particle vocabulary at 231 colors (reduce to 16).
-- MegaManXSheet18: explosion in 6 stages, smoke, dust rings, sparks in many sizes.
-- TerranigmaSheet4: long blue slash streaks and flame columns on a 3/4 hero.
-- ZombiesAteMyNeighborsSheet1: smoke puffs in 3 sizes and a hot core burst; also
-  ChronoTriggerSheet47, 48, 79 for white crescent arcs, MegaManX3Sheet5 for a pink fan.
-
-gaps (no sheet serves well; the fetcher reads nes-snes-sprites.com; page names below are my guesses
-from fetch.py's naming, not checked, no network in this job)
-- ui: windows, hud, cards, fonts. The site gives sprites, not menus. Better: manual saves (like
-  earthbound) of menus from chrono trigger, secret of mana (ring menu), final fantasy 6, super mario
-  rpg.
-- terrain and tilesets: grass, sand road, pond, cliffs, tree tiles. Sprite rips skip tilesets.
-  Candidates on the site: Soul Blazer (SoulBlazer.html, top down action rpg, towns, fields), Secret
-  of Mana map tiles (not on a sprite page), Link to the Past tiles (not on a sprite page); the
-  user's own tiles stay the base.
-- trees and flora as props (not monsters): same sources; a painted forest at 16 colors from a game
-  with a big tree (secret of mana's mana tree art, terranigma title) would serve the skill tree
-  menu.
-- skill tree menu: one painted tree with a sky. No sheet. Source idea: terranigma and secret of
-  mana tree and world map art, a manual save.
-- vampire: no real vampire sheet. Super Castlevania IV (SuperCastlevaniaIV.html), Castlevania
-  Dracula X (CastlevaniaDraculaX.html), Castlevania Bloodlines is Genesis (not on the site).
-- werewolf second source: Castlevania games (the werewolf in Super Castlevania IV and Dracula X),
-  Zombies Ate My Neighbors has werewolf enemies in other sheets than the one fetched (the page may
-  list more sheets than Sheet1).
-- collie and other dogs, wolves: Secret of Evermore (SecretofEvermore.html, a dog form), Soul
-  Blazer.
-- ruins and old tech at top down scale: Secret of Evermore (future city), Shadowrun SNES
-  (Shadowrun.html), Chrono Trigger future tiles (not sprite pages). Chrono sheets 25 and 26 are the
-  only close ones.
-- houses with interiors at 16 colors: only Zelda3Sheet3; Earthbound sheets 1 and 6 partly. Soul
-  Blazer and Illusion of Gaia towns would add more.
-- empty folders: seiken-densetsu-3, zelda-links-awakening-dx, zelda-minish-cap; fetch.py has no
-  entry for them (they were made by hand). The site is NES and SNES: Seiken Densetsu 3 is a SNES
-  game (SeikenDensetsu3.html is my guess; a Japanese only title, may be listed as Secret of Mana 2
-  or Trials of Mana), Link's Awakening DX is Game Boy Color and Minish Cap is GBA, probably not on
-  the site.
+failed on the site (0)
+  none

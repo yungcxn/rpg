@@ -1,3 +1,5 @@
+//! heavy: the machine slots every heavy step holds while it runs
+
 // heavy: the machine slots. Every heavy step (zig build, gate, blender, game runs, firefox)
 // runs holding one of 4 cpu slots; a game window also holds the one gpu slot. Each slot is
 // a flock on a file in /tmp: rpg-heavy.lock is cpu slot 1 (so `flock /tmp/rpg-heavy.lock`

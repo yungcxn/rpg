@@ -1,6 +1,5 @@
-// bvh motion capture for pose guides: the joint tree, forward kinematics per frame, and a
-// projection into the game's view (a point at ground x, y and height h shows at x, y - h;
-// depth toward the viewer squashed) scaled to the player. std only.
+//! bvh motion capture for pose guides: joint tree, forward kinematics, view projection
+
 const std = @import("std");
 
 pub const Channel = enum { xpos, ypos, zpos, xrot, yrot, zrot };

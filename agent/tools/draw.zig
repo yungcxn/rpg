@@ -1,3 +1,5 @@
+//! drawing operations on pixel grids: scale, rotate, outline, smear and rake
+
 const std = @import("std");
 const palette = @import("palette");
 

@@ -1,3 +1,5 @@
+//! chip recipes of the speakers' vowels, stops, hums and chirps
+
 const recipe = @import("recipe.zig");
 
 const with = recipe.with;

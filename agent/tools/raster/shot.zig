@@ -1,3 +1,5 @@
+//! a shot file: vertices, triangles, marks and parts, parsed
+
 const std = @import("std");
 const materials_lib = @import("materials.zig");
 const material_index = materials_lib.material_index;

@@ -1,4 +1,5 @@
-// keycaps and pad glyphs of an action, and their widths
+//! keycaps and pad glyphs of an action, and their widths
+
 const std = @import("std");
 const art = @import("../art.zig");
 const text = @import("../text.zig");

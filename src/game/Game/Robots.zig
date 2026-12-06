@@ -1,4 +1,5 @@
-// the machines' turn: their sounds, steam, bangs and tripod beams over the game state.
+//! the machines' turn: their sounds, steam, bangs and tripod beams over the game state
+
 const std = @import("std");
 const sfx = @import("../sfx.zig");
 const robots_mod = @import("../robots.zig");

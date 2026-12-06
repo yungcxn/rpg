@@ -1,13 +1,5 @@
-// sums up to `voices` sounds and the beds into one interleaved stereo stream (left, right),
-// pure and allocation free. each voice has a gain, a pan (balance: the middle plays at full
-// on both sides, a hard side silences the other) and a pitch (played faster or slower,
-// linear in between samples). a new sound takes a free voice or the one closest to its
-// end. the voices go through a one pole low pass (the 16 bit console feel), then a feedback
-// echo of their middle comes back on both sides: the room, whose delay, feedback, wetness
-// and damping glide to the place the listener is in. the beds (shaped noise, `bed.zig`)
-// join after the low pass and skip the echo; crickets (`cricket.zig`) and the leaves' rustle
-// (`rustle.zig`) are beds of their own that sound into the voices. live calls (`call.zig`)
-// join the voices, the far ones with more of them sent to the echo than heard dry.
+//! sums the voices and beds into one stereo stream with a gliding room echo, pure, no allocation
+
 const std = @import("std");
 const synth = @import("synth");
 const bed = @import("bed.zig");

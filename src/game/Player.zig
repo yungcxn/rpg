@@ -1,3 +1,5 @@
+//! the player: mode, form, weapon, stamina and its per tick movement
+
 const std = @import("std");
 const art = @import("art.zig");
 const combat = @import("combat.zig");

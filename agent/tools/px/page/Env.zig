@@ -1,8 +1,12 @@
+//! the rigs and canvas a form's strip is drawn with
+
 const std = @import("std");
 const Rig = @import("Rig.zig");
 const Canvas = @import("Canvas.zig");
 
 const Env = @This();
+
+pub const make_command = "zig run agent/tools/heavy.zig -- zig run agent/tools/kitframes.zig";
 
 io: std.Io,
 arena: std.mem.Allocator,
@@ -28,7 +32,12 @@ pub const vampire_spec: Rig.Spec = .{
 
 pub fn rig(env: Env, name: []const u8, spec: Rig.Spec) !Rig {
     const file = try std.fmt.allocPrint(env.arena, "{s}/r_{s}.txt", .{ env.dir, name });
-    const text = try std.Io.Dir.cwd().readFileAlloc(env.io, file, env.arena, .unlimited);
+    const text = std.Io.Dir.cwd().readFileAlloc(env.io, file, env.arena, .unlimited) catch |e| {
+        std.debug.print("px page: cannot read {s} ({t}); make the kit frames with: {s}\n", .{
+            file, e, make_command,
+        });
+        std.process.exit(1);
+    };
     return Rig.load(env.arena, text, spec);
 }
 

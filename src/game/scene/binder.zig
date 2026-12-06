@@ -1,6 +1,5 @@
-// the card binder menu: the tan folio, the belt strip of 3 worn slots on the left page with the
-// selected card's words under it, 4 numbered pockets on the right page, the lift, turn and slide
-// of a card into its slot, the cursor. screen sprites in this order, the world is not drawn
+//! the card binder menu: folio, worn slots, pockets, the lift and turn of a card, the cursor
+
 const std = @import("std");
 const art = @import("../art.zig");
 const Game = @import("../Game.zig");

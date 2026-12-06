@@ -1,3 +1,5 @@
+//! sheet strips of the player and the sword
+
 const std = @import("std");
 
 const cell_file = @import("cell.zig");

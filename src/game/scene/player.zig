@@ -1,4 +1,5 @@
-// the player as sprites: body, sword overlay, held lantern, carried thing, wading
+//! the player as sprites: body, sword overlay, held lantern, carried thing, wading
+
 const std = @import("std");
 const art = @import("../art.zig");
 const tile_px = art.tile_px;

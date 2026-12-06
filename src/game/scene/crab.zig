@@ -1,4 +1,5 @@
-// the crab: its frames by what it does, and its sounds
+//! the crab as a sprite: its frames by what it does, and its sounds
+
 const std = @import("std");
 const art = @import("../art.zig");
 const Game = @import("../Game.zig");

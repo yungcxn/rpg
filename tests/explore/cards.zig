@@ -1,8 +1,5 @@
-// exhaustive walk of the card binder's rules (playbooks/verify.txt, tier 1): wear, take off,
-// fire and ready over every reachable (worn, face down) state, and live over every world
-// context. The key is the whole Cards struct: nothing is reduced except `owned`, which no rule
-// changes, so it stays fixed per walk and five fixed sets (full, even, odd, golds, none) stand
-// for it. Every transition is checked against a spec written apart from the code's helpers.
+//! exhaustive walk of the card binder's rules over every reachable state and world context
+
 const std = @import("std");
 const sim = @import("sim");
 const Cards = sim.cards;

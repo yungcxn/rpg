@@ -1,3 +1,5 @@
+//! tests: the player's speeds, roll, swing poses, collision, hits and forms
+
 const std = @import("std");
 const art = @import("../art.zig");
 const combat = @import("../combat.zig");

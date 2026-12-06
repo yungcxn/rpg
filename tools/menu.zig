@@ -1,5 +1,5 @@
-// build step: the menu atlas png (big art for the menu, own image beside the sheet) -> colors
-// file, the same texel format as the sheet's: 4 bit palette indices, 8 pixels per u32.
+//! build step: the menu atlas png to a palette index texel file
+
 // usage: menu <menu.png> <menu.bin>
 const std = @import("std");
 const sheet = @import("sheet.zig");

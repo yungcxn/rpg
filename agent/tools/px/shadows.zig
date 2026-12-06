@@ -1,3 +1,5 @@
+//! px unshadow and lint: baked ground shadows and orphan pixels
+
 const std = @import("std");
 const png = @import("png");
 const cli = @import("../cli.zig");

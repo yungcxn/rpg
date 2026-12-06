@@ -1,3 +1,5 @@
+//! the skill tree: nodes, branches, costs and what the player has bought
+
 const std = @import("std");
 const nodes = @import("tree/nodes.zig");
 const spots_file = @import("tree/spots.zig");

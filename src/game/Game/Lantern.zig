@@ -1,4 +1,5 @@
-// the lantern in the player's hand: where it hangs and where its flame burns.
+//! the lantern in the player's hand: where it hangs and where its flame burns
+
 const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");

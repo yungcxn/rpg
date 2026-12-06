@@ -1,5 +1,5 @@
-// scene pass: the surface data of the art pixel under each screen pixel into `gbuf` (palette
-// index, normal, height, emissive, lit, lift, grid offset); the light pass makes the color.
+//! scene pass fragment shader: the surface data of each art pixel into the gbuf
+
 const std = @import("std");
 const L = @import("layout.zig");
 const anim = @import("anim.zig");

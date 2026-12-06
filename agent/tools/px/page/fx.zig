@@ -1,3 +1,5 @@
+//! effect helpers shared by the form strips: noise, dim, put and ranks
+
 const std = @import("std");
 const Canvas = @import("Canvas.zig");
 const Rig = @import("Rig.zig");

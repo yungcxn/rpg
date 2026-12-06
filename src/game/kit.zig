@@ -1,7 +1,8 @@
-// a form's sounds as data (kb/morph-detail.txt, kit A, the user 2026-12-04): every event
-// plays the human's sound through the form's cue, re-pitched and re-gained, with at most one
-// layer of the form's own on the same tick; `own` stands in where the human has no sound
-// that fits (a growl, a breath). Player.Form carries one; Game plays them (Game.cue).
+//! a form's sounds as data: every event re-pitched through the form's cue
+
+// every event plays the human's sound through the form's cue, with at most one layer of the
+// form's own on the same tick; `own` stands in where the human has no sound that fits
+// (kb/morph-detail.txt)
 const std = @import("std");
 const sfx = @import("sfx.zig");
 const combat = @import("combat.zig");

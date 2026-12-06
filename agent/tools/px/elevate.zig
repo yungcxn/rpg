@@ -1,3 +1,5 @@
+//! px elevate: derives a plateau stamp's terrain elevation into elevation.png
+
 const std = @import("std");
 const image_file = @import("../image_file.zig");
 const Grid = @import("../Grid.zig");

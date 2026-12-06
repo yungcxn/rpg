@@ -1,10 +1,5 @@
-// who speaks how: each speaker is a row (how fast its text types, which letters get a blip,
-// its chip sounds, pitch and contour), so a new speaker only adds a row. the game asks for
-// the blip of the letter that typed this tick: vowels open, consonants clip, spaces and
-// punctuation rest (their pauses are the speaker's pace). a person's pitch moves per word
-// by a hash of the word (same text, same mumble), falls over a sentence, rises into a
-// question and at a comma, falls at a full stop, lifts and swells on an !; emphasis
-// (*bold*, _cursive_) speaks up. a machine steps through fixed pitches by the letter's bits.
+//! who speaks how: a row per speaker for typing pace, blips, pitch and contour
+
 const std = @import("std");
 const text = @import("text.zig");
 const sfx = @import("sfx.zig");

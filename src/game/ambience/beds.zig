@@ -1,3 +1,5 @@
+//! the ambience beds: wind, water, rain, crickets and rustle, their levels per place
+
 pub const std = @import("std");
 pub const engine = @import("engine");
 pub const air = @import("../air.zig");

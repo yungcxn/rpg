@@ -1,3 +1,5 @@
+//! the perk scenes drawn on the card faces
+
 const std = @import("std");
 const Canvas = @import("Canvas.zig");
 const figures = @import("figures.zig");

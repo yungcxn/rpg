@@ -1,5 +1,5 @@
-// art of sprite quads, shared by the scene and caster fragment shaders: the sheet, wind sway
-// and flip, so both passes see the same pixels.
+//! sprite art shared by the scene and caster fragment shaders: sheet, wind sway and flip
+
 const L = @import("layout.zig");
 const fetch = @import("fetch.zig");
 const pc = @import("push.zig").pc;

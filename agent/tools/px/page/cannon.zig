@@ -1,3 +1,5 @@
+//! the cannon form's strip frames: charge, shot, hit and the open part
+
 const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");

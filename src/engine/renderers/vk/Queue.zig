@@ -1,3 +1,5 @@
+//! the graphics and present queues of the device
+
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const Base = @import("Base.zig");
