@@ -24,6 +24,7 @@ pub const Near = types.Near;
 pub const places = types.places;
 pub const far = types.far;
 pub const max_pickups = types.max_pickups;
+pub const max_heart_pieces = types.max_heart_pieces;
 pub const max_things = types.max_things;
 pub const max_objects = types.max_objects;
 pub const lamp_height = types.lamp_height;

@@ -25,6 +25,8 @@ const grid_ops = @import("px/grid_ops.zig");
 const font = @import("px/font.zig");
 const cards = @import("px/cards.zig");
 const tree_buds = @import("px/tree_buds.zig");
+const spots = @import("px/spots.zig");
+const kinks = @import("px/kinks.zig");
 
 const Command = struct {
     name: []const u8,
@@ -143,6 +145,24 @@ const commands = [_]Command{
         \\2x or more, base gold, a diff row (agent/tools/pair.zig, crew judge)
         ,
         .run = pair.pair_command,
+    },
+    .{
+        .name = "spots",
+        .args = "<complaints.txt> <before dir> <after dir> <out dir>",
+        .help =
+        \\crop every spot the user named (agent/complaints/<asset>.txt) of strips before | after
+        \\at 6x into out dir, one png per spot; prints the user's words and date
+        ,
+        .run = spots.command,
+    },
+    .{
+        .name = "kinks",
+        .args = "<strip.png> <cw>x<ch> [max specks]",
+        .help =
+        \\per frame: notches (1 px nubs and pits of the silhouette), steps (an edge out one px and
+        \\straight back), specks (single ink px inside a body: noise); exit 1 over max specks (0)
+        ,
+        .run = kinks.command,
     },
     .{
         .name = "diff",
@@ -404,6 +424,8 @@ test {
     _ = Sheet;
     _ = @import("px/args.zig");
     _ = shot;
+    _ = spots;
+    _ = kinks;
     _ = rake;
     _ = blade;
     _ = @import("px/overlay.zig");

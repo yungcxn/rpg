@@ -176,6 +176,7 @@ pub fn rolling(
 }
 
 fn stop(r: anytype, i: usize, f: cre.Freewheel, m: [2]f32, ticks: u16, e: types.Event) types.Event {
+    r.state[i] = .open;
     if (r.hit(i, m, f.slam_harm, 0) != .down) {
         r.state[i] = .open;
         r.timer[i] = ticks;

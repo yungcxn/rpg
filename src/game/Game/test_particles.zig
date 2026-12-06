@@ -100,6 +100,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     var c = Game.init(&world_mod.overworld);
     c.weather_forced = .{};
     c.teleport(61, 29);
+    c.robots.n = 0;
     while (!ambience.cable_spark(c.tick)) c.step(.empty);
     c.step(.empty);
     try t.expect(c.sounds.contains(.spark));

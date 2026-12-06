@@ -1,6 +1,9 @@
 //! the player's moves as data in ticks: wind up, active, recover, chains and weapon classes
 
 const std = @import("std");
+const moves_of = @import("combat/branch_moves.zig");
+
+pub const branches = @import("combat/branches.zig");
 
 // the classes the human swaps through (the first `weapons`), then the forms' own
 pub const Weapon = enum(u8) { rusty, great, saber, claws };
@@ -23,6 +26,13 @@ pub const Move = enum(u8) {
     bolt2,
     nova,
     howl,
+    // only a branch reaches these (branches.zig)
+    late_light,
+    late_heavy,
+    lunge,
+    back_cut,
+    side_cut,
+    finisher,
 };
 
 // the light chain in order; a class uses its first `Class.lights`
@@ -77,6 +87,8 @@ pub const Spec = struct {
     spell: ?Move = null,
     chain_from: u16 = never,
     cancel_from: u16 = never,
+    // the roll or parry cancel opens this early once the blade landed
+    cancel_hit: u16 = never,
     // harm passes through the whole move
     invulnerable: bool = false,
     // a hit while the blade comes and is out does not break the move (greatsword)
@@ -88,6 +100,11 @@ pub const Spec = struct {
 
     pub fn out(s: Spec, ticks: u32) bool {
         return ticks >= s.windup and ticks < s.windup + s.active;
+    }
+
+    // the tick a roll or parry may cut the move
+    pub fn cancel_at(s: Spec, landed: bool) u16 {
+        return if (landed) @min(s.cancel_hit, s.cancel_from) else s.cancel_from;
     }
 
     pub fn blade(s: Spec) bool {
@@ -149,16 +166,23 @@ fn class(comptime c: Class, comptime deltas: anytype) Class {
         if (!used(c, m)) continue;
         const s = out.moves.getPtr(m);
         if (s.blade() and m != .riposte) {
-            const finisher = m == last or m == .heavy or m == .heavy2 or m == .charged;
+            const finisher = m == last or m == .heavy or m == .heavy2 or m == .charged or
+                m == .late_heavy or m == .lunge or m == .finisher;
             s.spell = if (finisher) c.finale else c.spell;
             if (s.chain_from == never) s.chain_from = s.cancel_from;
             s.armor = c.armor;
+            if (s.cancel_from != never) {
+                const blade_end = s.windup + s.active;
+                s.cancel_hit = blade_end + (s.cancel_from - blade_end) / 2;
+            }
             if (s.poise == 0) @compileError(@tagName(m) ++ ": a blade that chips no poise");
         }
         if ((s.chain != null or s.spell != null) and !after_blade(s.*, s.chain_from))
             @compileError(@tagName(m) ++ ": its chain opens outside it or with the blade out");
         if (s.cancel_from != never and !after_blade(s.*, s.cancel_from))
             @compileError(@tagName(m) ++ ": its cancel opens outside it or with the blade out");
+        if (s.cancel_hit != never and !after_blade(s.*, s.cancel_hit))
+            @compileError(@tagName(m) ++ ": its hit cancel opens outside it or with the blade out");
         for ([_]?Move{ s.chain, s.chain_heavy }) |to| if (to) |t| if (!used(c, t))
             @compileError(@tagName(m) ++ ": chains into " ++ @tagName(t) ++ ", not in the class");
         // blade moves cost stamina, spells mana (the howl costs wolf time, `Game`)
@@ -395,6 +419,12 @@ const archetype = Table.init(.{
     .bolt2 = bolt2,
     .nova = nova,
     .howl = howl,
+    .late_light = moves_of.late_light,
+    .late_heavy = moves_of.late_heavy,
+    .lunge = moves_of.lunge,
+    .back_cut = moves_of.back_cut,
+    .side_cut = moves_of.side_cut,
+    .finisher = moves_of.finisher,
 });
 
 // slow and wide, hits hard and breaks bars (lights 2 poise, heavies 6, charged 12), armored
@@ -492,6 +522,9 @@ const great = .{
     },
     .riposte = .{ .windup = 14, .active = 7, .recover = 24, .reach = 24 },
     .parry = .{ .windup = 2, .recover = 22 },
+    .late_heavy = moves_of.great.late_heavy,
+    .lunge = moves_of.great.lunge,
+    .finisher = moves_of.great.finisher,
 };
 
 // the werewolf: claws (swipe, swipe, maul), a long pounce for heavy and charged (a second
@@ -693,6 +726,11 @@ const saber = .{
     },
     .riposte = .{ .windup = 8, .recover = 18 },
     .parry = .{ .recover = 16 },
+    .late_light = moves_of.saber.late_light,
+    .lunge = moves_of.saber.lunge,
+    .back_cut = moves_of.saber.back_cut,
+    .side_cut = moves_of.saber.side_cut,
+    .finisher = moves_of.saber.finisher,
 };
 
 // a press waits this long for its move to be able to start

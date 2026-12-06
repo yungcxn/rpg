@@ -228,7 +228,8 @@ async function jobs() {
     const field = k => (j.meta.match(new RegExp(`^${k} (.*)$`, 'm')) || [])[1] || '';
     const state = j.meta.startsWith('state running') ? 'running' : field('state');
     const out = { name: j.n, state, model: field('model'), min: null, task: '',
-      cost: field('cost_usd'), turns: field('turns'), secs: field('secs') };
+      cost: field('cost_usd'), turns: field('turns'), secs: field('secs'),
+      ended: Number(field('ended')) };
     if (state === 'running') {
       out.task = (await get(`crew/${j.n}/task.txt`)).split('\n')[0].replace(/^Job:\s*/, '');
       const started = Number(field('started'));
@@ -484,7 +485,8 @@ function paint_pane(p) {
   el.classList.toggle('stale', n.stale);
 }
 
-// the panes: a running job's pane is always there, an ended job's opens from its folded line.
+// the panes: a running job's pane is always there, an ended job's opens from its folded line
+// (oldest first, the newest end next to the board; jobs from before the ended field on top).
 // A pane reads run.jsonl by Range requests: the first one the last 1 MB (partial messages
 // make the file mostly deltas), then only the bytes past what it has (review.zig answers 206;
 // 416 means nothing new)
@@ -575,7 +577,8 @@ function sync_panes(list) {
     if (grid.children[i] !== p.el) grid.insertBefore(p.el, grid.children[i] || null);
   });
   while (grid.children.length > visible.length) grid.lastChild.remove();
-  const ended = list.filter(j => j.state !== 'running' && j.run).reverse();
+  const ended = list.filter(j => j.state !== 'running' && j.run)
+    .sort((a, b) => a.ended - b.ended);
   folded.innerHTML = '';
   for (const j of ended) {
     const one = document.createElement('div');

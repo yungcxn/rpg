@@ -33,6 +33,8 @@ pub const Case = struct {
     base: Base = .none,
     tabs: []const Tab = &.{},
     answer: ?Side = null,
+    // the user rejected both sides (uncanny, broken): scored by the judge's reject line
+    rejected: bool = false,
     // the starts of the taste.txt entries that hold this case's verdict
     taste: []const []const u8 = &.{},
 
@@ -52,6 +54,7 @@ pub const Case = struct {
             },
             .tabs = tabs,
             .answer = if (c.answer) |a| flip(a) else null,
+            .rejected = c.rejected,
             .taste = c.taste,
         };
     }
@@ -102,6 +105,7 @@ pub fn parse_cases(gpa: std.mem.Allocator, text: []const u8, home: []const u8) !
                 return error.Case;
             if (rest(line, "answer")) |v| c.answer = std.meta.stringToEnum(Side, v) orelse
                 return error.Case;
+            if (rest(line, "reject")) |v| c.rejected = std.mem.eql(u8, v, "both");
             if (rest(line, "taste")) |v| try taste.append(gpa, v);
             if (rest(line, "tab")) |v| {
                 var it = std.mem.tokenizeScalar(u8, v, ' ');
@@ -264,6 +268,23 @@ pub fn verdict(result: []const u8, id: []const u8) ?Side {
         inline for (sides) |m| if (std.ascii.eqlIgnoreCase(s, m[0])) {
             found = m[1];
         };
+    }
+    return found;
+}
+
+/// The call a result makes for a case: its last `reject <id> yes|no` line.
+pub fn reject_call(result: []const u8, id: []const u8) ?bool {
+    var found: ?bool = null;
+    var lines = std.mem.splitScalar(u8, result, '\n');
+    while (lines.next()) |raw| {
+        const line = std.mem.trimStart(u8, raw, " -*>.");
+        var it = std.mem.tokenizeAny(u8, line, " :*,.");
+        const word = it.next() orelse continue;
+        if (!std.ascii.eqlIgnoreCase(word, "reject")) continue;
+        if (!std.mem.eql(u8, it.next() orelse continue, id)) continue;
+        const s = it.next() orelse continue;
+        if (std.ascii.eqlIgnoreCase(s, "yes")) found = true;
+        if (std.ascii.eqlIgnoreCase(s, "no")) found = false;
     }
     return found;
 }
@@ -484,6 +505,10 @@ fn score(io: Io, gpa: std.mem.Allocator, run_dir: []const u8, cases: []const Cas
     var t: Tally = .{};
     const v = try gpa.alloc([2]?Side, cases.len);
     @memset(v, .{ null, null });
+    const rc = try gpa.alloc([2]?bool, cases.len);
+    @memset(rc, .{ null, null });
+    var caught: u32 = 0;
+    var negatives: u32 = 0;
     for ([_][]const u8{ "ab", "ba" }, 0..) |order, oi| {
         var n: usize = 0;
         while (true) : (n += 1) {
@@ -491,14 +516,29 @@ fn score(io: Io, gpa: std.mem.Allocator, run_dir: []const u8, cases: []const Cas
             _ = read_in(io, gpa, dir, "task.txt") orelse break;
             const r = read_in(io, gpa, dir, "result.txt") orelse continue;
             var mine = false;
-            for (cases, v) |c, *cv| if (cv[oi] == null) {
+            for (cases, v, rc) |c, *cv, *rv| if (cv[oi] == null) {
                 cv[oi] = verdict(r, c.id);
+                rv[oi] = reject_call(r, c.id);
                 mine = mine or cv[oi] != null;
             };
             if (mine) t.usd += cost(read_in(io, gpa, dir, "meta.txt") orelse "");
         }
     }
-    for (cases, v) |c, cv| {
+    for (cases, v, rc) |c, cv, rv| {
+        if (c.rejected) {
+            negatives += 1;
+            const calls = [2]bool{ rv[0] orelse false, rv[1] orelse false };
+            const hit = calls[0] and calls[1];
+            if (hit) caught += 1;
+            try out.print(gpa, "{s} {s} rejected by the user: reject call ab {s} ba {s} {s}\n", .{
+                c.id,
+                c.set,
+                if (rv[0]) |b| (if (b) "yes" else "no") else "-",
+                if (rv[1]) |b| (if (b) "yes" else "no") else "-",
+                if (hit) "caught" else "missed",
+            });
+            continue;
+        }
         for (cv) |s| if (s) |x| if (x != .tie) {
             t.picks += 1;
             if (x == .left) t.lefts += 1;
@@ -543,6 +583,11 @@ fn score(io: Io, gpa: std.mem.Allocator, run_dir: []const u8, cases: []const Cas
         gpa,
         "with a base: the user kept it {d}/{d} agreed, took the candidate {d}/{d} agreed\n",
         .{ t.kept_ok[0], t.kept_n[0], t.kept_ok[1], t.kept_n[1] },
+    );
+    if (negatives > 0) try out.print(
+        gpa,
+        "rejected cases caught (both orders said reject yes): {d}/{d}\n",
+        .{ caught, negatives },
     );
     try out.print(gpa, "spend {d:.3} usd\n", .{t.usd});
     const path = try std.fs.path.join(gpa, &.{ run_dir, "scores.txt" });
@@ -668,6 +713,18 @@ test "a run dir inside the repo is caught, one outside passes" {
     defer std.testing.allocator.free(abs);
     try std.testing.expect(try inside_repo(io, abs));
     try std.testing.expect(!try inside_repo(io, "/proc/self"));
+}
+
+test "reject calls: last line wins, a rejected case is parsed and scored by both orders" {
+    try std.testing.expectEqual(@as(?bool, true), reject_call("reject a no\nReject a: yes\n", "a"));
+    try std.testing.expectEqual(@as(?bool, null), reject_call("reject b yes\n", "a"));
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const text = "case n neg\nleft l\nright r\ntab 8x8 a.png b.png\nreject both\n";
+    const cases = try parse_cases(arena.allocator(), text, "/h");
+    try std.testing.expect(cases[0].rejected);
+    const swapped = try cases[0].swapped(arena.allocator());
+    try std.testing.expect(swapped.rejected);
 }
 
 test {

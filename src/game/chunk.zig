@@ -22,6 +22,9 @@ test "a chunk runs whole: from 0, monotone, ending at its rise rounded" {
         for (0..len) |k| {
             const o = offset(@intCast(k), @intCast(r));
             try std.testing.expect(o >= last and o - last <= 1 and o < len);
+            const ideal: i64 = 2 * @as(i64, @intCast(k)) * @as(i64, @intCast(r));
+            const at: i64 = 2 * len * @as(i64, o);
+            try std.testing.expect(@abs(at - ideal) <= len);
             last = o;
         }
         try std.testing.expectEqual(@as(u32, 0), offset(0, @intCast(r)));

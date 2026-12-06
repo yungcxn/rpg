@@ -47,120 +47,27 @@
       ]
     },
     {
-      "id": "leopard-9",
-      "title": "leopard round 9: raster fix (2) and hand keyed heads (3)",
-      "state": "running",
-      "at": "2026-12-06 01:39",
+      "id": "q-mob-band",
+      "title": "mob band: is 14 tiles past the view right? may a banger bang unseen?",
+      "state": "waits",
+      "at": "2026-12-06 04:30",
       "after": [],
       "notes": [
-        "bodies swagger, boxer: movement kept, pixel bugs fixed",
-        "2: generic raster downscale fix; 3: heads hand pixeled over refs",
-        "read agent/art/rounds/leopard.txt first"
-      ],
-      "job": "leopard-9",
-      "lane": "leopard9"
+        "14 tiles is the least that keeps every give_up awake (the tripod 224 px)",
+        "bangers hiss and bang with no player near: now at the screen edge too",
+        "herd with a sleeping leader and an awake member untested"
+      ]
     },
     {
-      "id": "mob-padding",
-      "title": "actors load only in the view plus a fixed padding",
-      "state": "running",
-      "at": "2026-12-06 03:30",
+      "id": "q-leo-method",
+      "title": "leopard method: round 7 bodies kept, wolf style face, a facing a page",
+      "state": "waits",
+      "at": "2026-12-06 12:33",
       "after": [],
       "notes": [
-        "the user 2026-12-06: one padding for every kind; outside nothing simulated",
-        "find what the sim does now; verify per playbooks/verify.txt"
-      ],
-      "job": "mobs-1",
-      "lane": "mobs"
-    },
-    {
-      "id": "specialties-rules",
-      "title": "specialties as answered: lawn edge, crab 4 ways, clink, Footing",
-      "state": "running",
-      "at": "2026-12-06 03:30",
-      "after": [],
-      "notes": [
-        "check the code against kb/design.txt 2026-12-06; build what differs"
-      ],
-      "job": "mobs-1",
-      "lane": "mobs"
-    },
-    {
-      "id": "watch-loop",
-      "title": "gate speed: measure, incremental build, split golden, test modules",
-      "state": "running",
-      "at": "2026-12-06 03:30",
-      "after": [],
-      "notes": [
-        "a one line edit 93 s full, 16 ms incremental; cold gate ~11 min (all files)",
-        "gate --full stays for save points; watcher must not race the cache",
-        "golden split 2 to 4 ways; fewer test binaries only if measured"
-      ],
-      "job": "gate-speed-1",
-      "lane": "gate-speed"
-    },
-    {
-      "id": "combat-branch",
-      "title": "combat: the branch table and movement in code",
-      "state": "running",
-      "at": "2026-12-06 04:10",
-      "after": [],
-      "notes": [
-        "classes picked (kb/design.txt combat overhaul)"
-      ],
-      "job": "combat-branch-1",
-      "lane": "combat-branch"
-    },
-    {
-      "id": "heart-pickup",
-      "title": "heart pieces as a world pickup",
-      "state": "running",
-      "at": "2026-12-06 04:10",
-      "after": [],
-      "notes": [
-        "only tests and the dev start call Game.add_heart_piece"
-      ],
-      "job": "heart-pickup-1",
-      "lane": "heart-pickup"
-    },
-    {
-      "id": "tap-queue",
-      "title": "input: a tap queue with a release tick per tap",
-      "state": "running",
-      "at": "2026-12-06 04:10",
-      "after": [],
-      "notes": [
-        "taps with step 1 between lose the second press (tests/live/cards.txt)",
-        "the slot pick golden depends on the start deck (cards.zig)"
-      ],
-      "job": "tap-queue-1",
-      "lane": "tap-queue"
-    },
-    {
-      "id": "verify-catchup",
-      "title": "verify catch up: a gate line for logic with no verify",
-      "state": "running",
-      "at": "2026-12-06 04:10",
-      "after": [],
-      "notes": [
-        "health follows the tree in the lean model (full as a parameter)",
-        "flat_rect: a comptime check per real plate"
-      ],
-      "job": "verify-catchup-1",
-      "lane": "verify-catchup"
-    },
-    {
-      "id": "visual-method",
-      "title": "the complaint list per asset as a check",
-      "state": "running",
-      "at": "2026-12-06 04:10",
-      "after": [],
-      "notes": [
-        "named spots, 6x before | after in each result (art.txt 0)",
-        "then critics with crops and complaints, an outline kink check"
-      ],
-      "job": "visual-method-1",
-      "lane": "visual-method"
+        "asked in chat after round 9 (the user: spinning in a circle)",
+        "round log agent/art/rounds/leopard.txt: synthesis and never again"
+      ]
     },
     {
       "id": "ambience-5",
@@ -181,6 +88,16 @@
       "after": [],
       "notes": [
         "drawn, never reviewed"
+      ]
+    },
+    {
+      "id": "combat-classes",
+      "title": "combat: a lane per class",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "frames, smear, particles, sounds, the specialty"
       ]
     },
     {
@@ -387,8 +304,19 @@
       "after": [],
       "notes": [
         "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
-        "every lane result: noticed and q lines; board page browser check; next.txt stale",
-        "gold-swap pick cursor unseen; dusk-mist-seam; crew hung on job shells (fixed)"
+        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
+        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
+      ]
+    },
+    {
+      "id": "golden-unpaced",
+      "title": "headless ctl steps without real time pacing: golden 28 s to a few s",
+      "state": "ready",
+      "at": "2026-12-06 04:45",
+      "after": [],
+      "notes": [
+        "gate-speed: main.zig adds real time to pending even in a paused ctl step",
+        "1617 steps at 60 a second is the whole 28 s"
       ]
     },
     {
@@ -472,6 +400,28 @@
       ]
     },
     {
+      "id": "map-host-tool",
+      "title": "the map as a host tool running map.zig natively",
+      "state": "idea",
+      "at": "2026-12-05 23:30",
+      "after": [],
+      "notes": [
+        "only if 11 s a map edit still hurts"
+      ]
+    },
+    {
+      "id": "combat-frames",
+      "title": "combat: frames the branch moves lack",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [],
+      "notes": [
+        "branch moves reuse the motions back, sweep, thrust, chop; missing frames:",
+        "back cut strip, side cut turn frame, long greatsword lunge pose",
+        "a held frame for a late press, a smear per branch move"
+      ]
+    },
+    {
       "id": "dusk-mist-seam",
       "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
       "state": "idea",
@@ -480,6 +430,17 @@
       "notes": [
         "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
         "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
+      ]
+    },
+    {
+      "id": "heart-pickup-art",
+      "title": "heart piece world sprite (placeholder is the hud heart cell)",
+      "state": "idea",
+      "at": "2026-12-06 04:00",
+      "after": [],
+      "notes": [
+        "scene.add_heart_pieces draws art.heart_full; a piece shaped cell wants the art method",
+        "the new heart_piece chime has no loudness pin in the sfx tests"
       ]
     },
     {
@@ -497,31 +458,6 @@
       ]
     },
     {
-      "id": "combat-classes",
-      "title": "combat: a lane per class",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "combat-branch"
-      ],
-      "notes": [
-        "frames, smear, particles, sounds, the specialty"
-      ]
-    },
-    {
-      "id": "leopard-game",
-      "title": "the leopard form in the game",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "leopard-9"
-      ],
-      "notes": [
-        "roll and strike chain, night look, sound, wiring",
-        "morph in and out on a page first; its tree branch levels wired"
-      ]
-    },
-    {
       "id": "ref-sounds",
       "title": "reference sounds: the first freesound search",
       "state": "ready",
@@ -532,20 +468,6 @@
       "notes": [
         "refsound.zig built; ~25 files: animals, steps, machinery, ambience",
         "no ogg decoder in std for measuring"
-      ]
-    },
-    {
-      "id": "scratch-cleanup",
-      "title": "trash finished scratch, about 2.5 GB",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "leopard-9"
-      ],
-      "notes": [
-        "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
-        "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
-        "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
       ]
     },
     {
@@ -603,17 +525,15 @@
       ]
     },
     {
-      "id": "gate-lanes",
-      "title": "FIRST tomorrow: lanes run a quick gate, main the full gate per merge",
+      "id": "leopard-10",
+      "title": "leopard round 10 per the method answer",
       "state": "ready",
-      "at": "2026-12-06 02:50",
+      "at": "2026-12-06 12:33",
       "after": [
-        "watch-loop"
+        "q-leo-method"
       ],
       "notes": [
-        "the user 2026-12-06: build this before starting any job tomorrow",
-        "lane: fmt, linecap, lint, changed tool tests, zig build check, touched tests",
-        "golden in a lane only on purpose; main: one full gate per merge batch"
+        "one variable a page; bodies untouched unless named"
       ]
     },
     {
@@ -641,15 +561,30 @@
       ]
     },
     {
-      "id": "map-host-tool",
-      "title": "the map as a host tool running map.zig natively",
-      "state": "idea",
-      "at": "2026-12-05 23:30",
+      "id": "leopard-game",
+      "title": "the leopard form in the game",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
       "after": [
-        "watch-loop"
+        "leopard-10"
       ],
       "notes": [
-        "only if 11 s a map edit still hurts"
+        "roll and strike chain, night look, sound, wiring",
+        "morph in and out on a page first; its tree branch levels wired"
+      ]
+    },
+    {
+      "id": "scratch-cleanup",
+      "title": "trash finished scratch, about 2.5 GB",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "leopard-10"
+      ],
+      "notes": [
+        "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
+        "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
+        "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
       ]
     },
     {

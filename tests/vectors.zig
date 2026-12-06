@@ -185,6 +185,11 @@ test "health.hit and health.heal match the proven lean model" {
         if (line.len == 0) continue;
         var fields = std.mem.tokenizeAny(u8, line, " =>");
         const kind = fields.next().?;
+        if (std.mem.eql(u8, kind, "game")) {
+            try replay_game(fields.next().?, &fields);
+            n += 1;
+            continue;
+        }
         if (std.mem.eql(u8, kind, "bar")) {
             const stamina_max = try std.fmt.parseInt(u16, fields.next().?, 10);
             const want = try std.fmt.parseInt(u8, fields.next().?, 10);
@@ -207,6 +212,24 @@ test "health.hit and health.heal match the proven lean model" {
         n += 1;
     }
     try std.testing.expect(n >= 500);
+}
+
+fn replay_game(events: []const u8, want: *std.mem.TokenIterator(u8, .any)) !void {
+    var g = sim.Game.init_plain(&sim.world.overworld);
+    var list = std.mem.tokenizeScalar(u8, events, ',');
+    while (list.next()) |e| {
+        const amount = if (e.len > 1) try std.fmt.parseInt(u8, e[1..], 10) else 0;
+        switch (e[0]) {
+            'h' => g.hurt(amount, .{ 0, 0 }),
+            'a' => g.health = sim.health.heal(g.health, amount, g.tree.max_health),
+            'p' => g.add_heart_piece(),
+            else => return error.UnknownEvent,
+        }
+    }
+    const t = std.testing;
+    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.tree.max_health);
+    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.health);
+    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.tree.heart_pieces);
 }
 
 fn parse_ints(comptime count: usize, text: []const u8) ![count]i32 {

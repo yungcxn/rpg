@@ -185,7 +185,39 @@ mistakes: run 1 did not re-open agent/reference or catalog, faces from notes onl
   24 px), down and up crops seen only with the old crop; left facing (mirrored) never checked;
   head not diffed across all frames in run 1; "bugged" output: cause unknown (sources silent).
 
+== round 9 (2026-12-06, opus, 7.52 usd, lane rpg-lanes/leopard9) ==
+- method (the user: "2 and 3"): A raster crisp option (agent/tools/raster/crisp.zig, off by
+  default: factor 3, 3 tones per material, marks layer clusters, no orphans, closed outline);
+  B round 7 swagger and boxer re-rastered (orphans 25 and 66 to 0, single px ink islands 16
+  and 58 to 0, grade 100 but take 4 walk right 90, churn 120 to 173); C heads: 1, 2 showman 3d
+  head through crisp; 3, 4 hand keyed heads (ink lid over a lime iris, Y nose and mouth smirk,
+  rust inner ears; refs breath of fire 2 Bow, chester cheetah, brutal paws Prince Leon).
+- drafts: scratch rpg-lanes/leopard9/agent/crew/scratch-leopard-9 (260 MB), page
+  rpg-review/2026-12-06-leopard-9.
+- critic (anchored on round 8 as bad, both passes 2/5: valid): ranking 3, 4, 1, 2; take 3
+  natural 3/5, side head closest to a cat; take 4 side head reads hooded.
+- main session look (4x): take 3 front is the first face that reads as a cat; 1 and 2 still
+  blotchy 3d faces; side heads weak.
+- still failing: crisp 3d head (slot or goggle eyes, beak side head); coat spots blotches;
+  white chest blaze reads as a hole; vampire pane idle right only (a never again line again);
+  cyborg idle only; game tab uses round 4's day.ppm.
+- the user's verdict: "the leos in this round look extremely weird ... we're spinning in a
+  circle". Cause (main session, round 9 beside round 7 at 3x): the crisp re-raster replaced
+  every body pixel of the accepted round 7 bodies (block head, no snout, blotch spots, chest
+  hole); the ask was only to fix listed pixel bugs.
+
+== why we spin (2026-12-06, after round 9) ==
+- every round changed several things and rebuilt the accepted base (6 to 7 ok; 8 new heads;
+  9 new raster and new heads), so no change was ever judged alone.
+- open since round 7 is only the head and face; three methods failed (3d downscale, whole
+  drawn head stamp, crisp 3d). The one face the user accepted in this game is the werewolf's:
+  the 3d head shape kept, a small drawn face patch pasted at the jaw (agent/art/werewolf/
+  face_down_1.txt: 2x2 eyes with a glint, wide snout, mouth line).
+- critics passed faces the user called uncanny (8): the user's pick is the only gate.
+
 == never again (mistake, round it cost) ==
+- 3d head downscaled, even with crisp rules: still uncanny eyes (9)
+- vampire pane one facing only (6, 7, 8, 9): render every facing first (kitframes)
 - start without an early result.txt, hit the turn cap with nothing (round 1, again 7 first run)
 - dark/ink coat swallowing the form (1); bright cartoon sand coat + pasted round cartoon face,
   slim pinched waist, feminine read (2, user named)

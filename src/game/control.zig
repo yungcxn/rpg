@@ -4,7 +4,8 @@
 //   hold <action..>       keep actions pressed (up down left right run roll interact attack
 //                         heavy parry spell swap morph item bag)
 //   release [action..]    let go of the given actions, or all
-//   tap <action..>        press for the next tick only
+//   tap <action..>        press for one tick, queued: taps run in order, a release tick between
+//                         two taps that share an action
 //   pad [off|<button|axis=v>..]  plug in a fake pad holding these buttons (cross circle
 //                         square triangle l1 r1 share options ps l3 r3 dpad_up dpad_right
 //                         dpad_down dpad_left), the rest up, axes at v (lx ly rx ry -1..1,
@@ -54,6 +55,12 @@ pub const help = "cmds: state hold release tap pad step pause resume tp clock we
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
 
+pub const max_taps = 16;
+
+fn shares(a: input.Actions, b: input.Actions) bool {
+    return a.intersectWith(b).count() > 0;
+}
+
 pub const View = struct { cam: [2]f32, view: [2]f32 };
 
 // a scenario file line as a command: trimmed, null for blank lines and `#` comments
@@ -78,7 +85,10 @@ pub const Control = struct {
     paused: bool = false,
     steps_left: u32 = 0,
     held: input.Actions = .empty,
-    tap: input.Actions = .empty,
+    taps: [max_taps]input.Actions = undefined,
+    taps_len: u8 = 0,
+    // what the last tick pressed by tap: the next tap sharing an action waits a release tick
+    tapped: input.Actions = .empty,
     // `pad`: a fake pad standing in for a real one (tests: the headless game has none)
     pad: ?R.Pad = null,
     quit: bool = false,
@@ -128,9 +138,15 @@ pub const Control = struct {
 
     // actions for the next tick, consumes taps
     pub fn actions(self: *Control) input.Actions {
-        const a = self.held.unionWith(self.tap);
-        self.tap = .empty;
-        return a;
+        var tap: input.Actions = .empty;
+        if (self.taps_len > 0 and !shares(self.taps[0], self.tapped)) {
+            tap = self.taps[0];
+            const rest = self.taps[1..self.taps_len];
+            std.mem.copyForwards(input.Actions, self.taps[0..rest.len], rest);
+            self.taps_len -= 1;
+        }
+        self.tapped = tap;
+        return self.held.unionWith(tap);
     }
 
     // call after each tick; true when a step just finished and its reply is due
@@ -146,14 +162,20 @@ pub const Control = struct {
         const cmd = it.next() orelse return "err empty";
         if (eql(cmd, "state")) return state(game, self, v, buf);
         if (eql(cmd, "hold") or eql(cmd, "tap") or eql(cmd, "release")) {
-            const set: ?*input.Actions =
-                if (eql(cmd, "hold")) &self.held else if (eql(cmd, "tap")) &self.tap else null;
+            const is_tap = eql(cmd, "tap");
+            const set: ?*input.Actions = if (eql(cmd, "hold")) &self.held else null;
+            var tap: input.Actions = .empty;
             var any = false;
             while (it.next()) |name| {
                 any = true;
                 const a = input.parse(name) orelse
                     return fmt(buf, "err unknown action {s}", .{name});
-                if (set) |s| s.insert(a) else self.held.remove(a);
+                if (is_tap) tap.insert(a) else if (set) |s| s.insert(a) else self.held.remove(a);
+            }
+            if (is_tap and any) {
+                if (self.taps_len == max_taps) return "err tap queue full";
+                self.taps[self.taps_len] = tap;
+                self.taps_len += 1;
             }
             if (set == null and !any) self.held = .empty;
             return "ok";
@@ -487,4 +509,76 @@ test "robot puts a robot into a state, its attack checked against its row" {
     try t.expect(std.mem.startsWith(u8, c.command("robot 0 nap 9", &g, v, &buf).?, "err"));
     try t.expectEqualStrings("ok", c.command("robot 0 down 0", &g, v, &buf).?);
     try t.expect(!g.robots.alive(0) and g.robots.hp[0] == 0);
+}
+
+test "taps run one per tick in order, a release tick between taps sharing an action" {
+    const t = std.testing;
+    var g = Game.init(&@import("world.zig").overworld);
+    var c: Control = .{};
+    var buf: [64]u8 = undefined;
+    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
+    for ([_][]const u8{ "tap attack", "tap attack", "tap roll", "tap up down" }) |cmd| {
+        try t.expectEqualStrings("ok", c.command(cmd, &g, v, &buf).?);
+    }
+    const A = input.Action;
+    const want = [_][]const A{ &.{.attack}, &.{}, &.{.attack}, &.{.roll}, &.{ .up, .down }, &.{} };
+    for (want) |w| {
+        const got = c.actions();
+        try t.expectEqual(w.len, got.count());
+        for (w) |a| try t.expect(got.contains(a));
+    }
+    try t.expectEqual(@as(u8, 0), c.taps_len);
+}
+
+test "a full tap queue refuses the tap, every queued tap still runs" {
+    const t = std.testing;
+    var g = Game.init(&@import("world.zig").overworld);
+    var c: Control = .{};
+    var buf: [64]u8 = undefined;
+    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
+    for (0..max_taps) |_| try t.expectEqualStrings("ok", c.command("tap roll", &g, v, &buf).?);
+    try t.expect(std.mem.startsWith(u8, c.command("tap roll", &g, v, &buf).?, "err"));
+    var pressed: u32 = 0;
+    for (0..2 * max_taps) |_| {
+        if (c.actions().contains(.roll)) pressed += 1;
+    }
+    try t.expectEqual(@as(u32, max_taps), pressed);
+}
+
+test "every tap queue state is walked: presses never lost, never two in a row on one action" {
+    const A = input.Action;
+    const n = @typeInfo(A).@"enum".field_names.len;
+    // all sequences of 4 single-action taps (a set is no new class: `shares` reads any one
+    // action); each run presses every entry in order, none twice in a row without a release
+    {
+        const depth = 4;
+        var total: usize = 1;
+        for (0..depth) |_| total *= n;
+        for (0..total) |code| {
+            var c: Control = .{};
+            var x = code;
+            var seq: [depth]A = undefined;
+            for (&seq) |*s| {
+                s.* = @fromBackingInt(@intCast(x % n));
+                x /= n;
+                var one: input.Actions = .empty;
+                one.insert(s.*);
+                c.taps[c.taps_len] = one;
+                c.taps_len += 1;
+            }
+            var next: usize = 0;
+            var prev: input.Actions = .empty;
+            for (0..2 * depth) |_| {
+                const got = c.actions();
+                if (got.count() > 1) return error.TwoPressesInOneTick;
+                if (got.count() == 1) {
+                    if (shares(got, prev)) return error.PressWithoutRelease;
+                    if (!got.contains(seq[next])) return error.OrderLost;
+                    next += 1;
+                }
+                prev = got;
+            }
+            if (next != depth) return error.PressLost;
+        }
+    }
 }

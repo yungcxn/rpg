@@ -34,6 +34,7 @@ pub const overlap = Hits.overlap;
 const Effects = @import("Game/Effects.zig");
 pub const cable_end = Effects.cable_end;
 const Carry = @import("Game/Carry.zig");
+const HeartPieces = @import("Game/HeartPieces.zig");
 const Robots = @import("Game/Robots.zig");
 const robot_sound_table = @import("robots/sounds.zig");
 pub const robot_sounds = robot_sound_table.robot_sounds;
@@ -124,6 +125,7 @@ talk: ?Talk = null,
 inventory: items.Inventory = .{},
 tree: Tree = .start(),
 taken: std.StaticBitSet(world_mod.max_pickups) = .empty,
+pieces_taken: std.StaticBitSet(world_mod.max_heart_pieces) = .empty,
 used: std.StaticBitSet(world_mod.max_things) = .empty,
 bag_open: bool = false,
 ui: ui_mod.State = .{},
@@ -329,6 +331,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     const k = self.kit();
     if (self.player.mode == .roll) Carry.cut_bush_ahead(self);
     Carry.collect_drops(self);
+    HeartPieces.touch(self);
     Carry.step_shot(self);
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.hop == null;
@@ -687,6 +690,7 @@ pub fn teleport(self: *Game, tx: i32, ty: i32) void {
 test {
     _ = @import("Game/test_util.zig");
     _ = @import("Game/test_world.zig");
+    _ = @import("Game/HeartPieces.zig");
     _ = @import("Game/test_fight.zig");
     _ = @import("Game/test_robots.zig");
     _ = @import("Game/test_specials.zig");

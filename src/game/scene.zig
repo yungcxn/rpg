@@ -108,6 +108,7 @@ pub fn sprites(
     add_things(&dyn, game, cam, view);
     add_fireflies(&dyn, game, look);
     add_pickups(&dyn, game, cam, view);
+    add_heart_pieces(&dyn, game, cam, view);
     add_princess(&dyn, game);
     dyn.sort();
 
@@ -239,6 +240,15 @@ fn add_pickups(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void
     for (game.world.pickup_pos, game.world.pickup_item, 0..) |pos, it, i| {
         if (game.taken.isSet(i)) continue;
         const s = art.sprite(pos[0], pos[1], items.info.get(it).icon, 1, 1);
+        if (!cull.casts_in(s, cam, view)) continue;
+        dyn.add(s);
+    }
+}
+
+fn add_heart_pieces(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.world.heart_piece_pos, 0..) |pos, i| {
+        if (game.pieces_taken.isSet(i)) continue;
+        const s = art.sprite(pos[0], pos[1], art.heart_full, 1, 1);
         if (!cull.casts_in(s, cam, view)) continue;
         dyn.add(s);
     }

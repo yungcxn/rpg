@@ -1,0 +1,200 @@
+//! the moves only a branch reaches (late cuts, lunge, back and side cuts, the finisher), per class
+
+const std = @import("std");
+const combat = @import("../combat.zig");
+
+const Spec = combat.Spec;
+
+// a class's version of a move: `base` with the fields of `delta` replaced
+pub fn tuned(comptime base: Spec, comptime delta: anytype) Spec {
+    var s = base;
+    for (std.meta.fieldNames(@TypeOf(delta))) |f| @field(s, f) = @field(delta, f);
+    return s;
+}
+
+// a light pressed late in a chain's recover: a chop that starts the chain over
+pub const late_light: Spec = .{
+    .windup = 6,
+    .active = 6,
+    .recover = 14,
+    .motion = .chop,
+    .damage = 1,
+    .poise = 1,
+    .reach = 20,
+    .sweep = 28,
+    .step = 0.8,
+    .stamina = 22,
+    .chain = .light1,
+    .chain_from = 12,
+    .cancel_from = 18,
+};
+// a heavy pressed late: the wide sweep a beat after the first blow
+pub const late_heavy: Spec = .{
+    .windup = 12,
+    .active = 7,
+    .recover = 22,
+    .motion = .sweep,
+    .damage = 2,
+    .poise = 4,
+    .reach = 22,
+    .sweep = 36,
+    .step = 1.0,
+    .stamina = 30,
+    .chain = .light1,
+    .chain_from = 22,
+    .cancel_from = 26,
+};
+// heavy with the stick ahead: a long thrust that carries the player forward
+pub const lunge: Spec = .{
+    .windup = 12,
+    .active = 6,
+    .recover = 22,
+    .motion = .thrust,
+    .damage = 2,
+    .poise = 3,
+    .reach = 28,
+    .sweep = 18,
+    .step = 2.4,
+    .stamina = 30,
+    .chain = .light1,
+    .chain_from = 21,
+    .cancel_from = 28,
+};
+// light with the stick back: a backhand that steps away from the target
+pub const back_cut: Spec = .{
+    .windup = 4,
+    .active = 6,
+    .recover = 12,
+    .motion = .back,
+    .damage = 1,
+    .poise = 1,
+    .reach = 20,
+    .sweep = 30,
+    .step = -1.0,
+    .stamina = 20,
+    .chain = .light1,
+    .chain_from = 10,
+    .cancel_from = 14,
+};
+// light with the stick to the side: the body turns into a wide cut
+pub const side_cut: Spec = .{
+    .windup = 5,
+    .active = 6,
+    .recover = 12,
+    .motion = .sweep,
+    .damage = 1,
+    .poise = 1,
+    .reach = 20,
+    .sweep = 34,
+    .step = 0.3,
+    .stamina = 20,
+    .chain = .light1,
+    .chain_from = 11,
+    .cancel_from = 15,
+};
+// after a blow that landed: the big finishing chop
+pub const finisher: Spec = .{
+    .windup = 10,
+    .active = 7,
+    .recover = 22,
+    .motion = .chop,
+    .damage = 3,
+    .poise = 4,
+    .reach = 24,
+    .sweep = 34,
+    .step = 1.2,
+    .stamina = 30,
+    .chain = .light1,
+    .chain_from = 20,
+    .cancel_from = 28,
+};
+
+// the greatsword's: slower, wider, harder
+pub const great = .{
+    .late_heavy = tuned(late_heavy, .{
+        .windup = 18,
+        .recover = 28,
+        .damage = 3,
+        .poise = 6,
+        .reach = 30,
+        .sweep = 44,
+        .stamina = 40,
+        .chain_from = 28,
+        .cancel_from = 36,
+    }),
+    .lunge = tuned(lunge, .{
+        .windup = 18,
+        .active = 7,
+        .recover = 26,
+        .damage = 3,
+        .poise = 6,
+        .reach = 34,
+        .step = 2.6,
+        .stamina = 40,
+        .chain_from = 27,
+        .cancel_from = 36,
+    }),
+    .finisher = tuned(finisher, .{
+        .windup = 16,
+        .active = 8,
+        .recover = 28,
+        .damage = 4,
+        .poise = 8,
+        .reach = 30,
+        .sweep = 44,
+        .stamina = 40,
+        .chain_from = 28,
+        .cancel_from = 38,
+    }),
+};
+
+// the saber's: quick, short to recover, light on poise
+pub const saber = .{
+    .late_light = tuned(late_light, .{
+        .windup = 3,
+        .active = 5,
+        .recover = 10,
+        .reach = 20,
+        .stamina = 15,
+        .chain_from = 8,
+        .cancel_from = 12,
+    }),
+    .lunge = tuned(lunge, .{
+        .windup = 6,
+        .active = 6,
+        .recover = 14,
+        .damage = 2,
+        .poise = 2,
+        .reach = 34,
+        .step = 2.8,
+        .stamina = 20,
+        .chain_from = 12,
+        .cancel_from = 17,
+    }),
+    .back_cut = tuned(back_cut, .{
+        .windup = 3,
+        .active = 5,
+        .recover = 10,
+        .stamina = 15,
+        .chain_from = 8,
+        .cancel_from = 11,
+    }),
+    .side_cut = tuned(side_cut, .{
+        .windup = 3,
+        .active = 5,
+        .recover = 10,
+        .stamina = 15,
+        .chain_from = 8,
+        .cancel_from = 12,
+    }),
+    .finisher = tuned(finisher, .{
+        .windup = 6,
+        .active = 6,
+        .recover = 16,
+        .poise = 3,
+        .reach = 28,
+        .stamina = 20,
+        .chain_from = 12,
+        .cancel_from = 18,
+    }),
+};

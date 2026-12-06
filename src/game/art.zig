@@ -36,9 +36,7 @@ pub const warm = sheet_file.warm;
 pub const glow_mask = sheet_file.glow_mask;
 pub const pixel = sheet_file.pixel;
 
-pub fn tile_empty(tx: usize, ty: usize) bool {
-    return sheet_file.tile_empty(sheet, tx, ty);
-}
+pub const tile_empty = sheet_file.tile_empty;
 
 pub const cell = cell_file.cell;
 pub const empty = cell_file.empty;

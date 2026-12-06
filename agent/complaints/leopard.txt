@@ -1,0 +1,12 @@
+asset leopard (round 8 strips: agent/crew/leopard-8-look/r8-strips; the strips of a new round
+need the same keys). One line per spot: spot <name> <strip key> <cw>x<ch> <frame> <x,y,w,h in
+cell px> <date> <the user's words>. px spots <this file> <before dir> <after dir> <out dir>
+spot side-head-1 face_1_right 260x64 0 50,0,60,40 2026-12-06 the head from the side is screwed (leo 1)
+spot side-head-1-big face_1_right 260x64 0 170,0,70,40 2026-12-06 the head from the side is screwed (leo 1)
+spot side-head-2 face_2_right 260x64 0 50,0,60,40 2026-12-06 the head from the side is screwed (leo 2)
+spot side-head-2-big face_2_right 260x64 0 170,0,70,40 2026-12-06 the head from the side is screwed (leo 2)
+spot face-3-front face_3_down 260x64 0 50,0,60,40 2026-12-06 extremely uncanny what is this (leo 3)
+spot face-3-front-big face_3_down 260x64 0 170,0,70,40 2026-12-06 extremely uncanny what is this (leo 3)
+spot face-4-front face_4_down 260x64 0 50,0,60,40 2026-12-06 extremely uncanny what is this (leo 4)
+spot face-4-front-big face_4_down 260x64 0 170,0,70,40 2026-12-06 extremely uncanny what is this (leo 4)
+spot coat-noise w_3_right 64x41 0 0,0,64,41 2026-12-06 it became bugged somehow, the visual output quality (coat noise, leo 3)

@@ -167,6 +167,7 @@ pub fn hit_object(self: *Game, i: usize) bool {
 }
 
 pub fn gain_mana(self: *Game, damage: f32) void {
+    self.player.landed = true;
     self.mana = @min(combat.max_mana, self.mana + damage * combat.mana_per_damage);
 }
 

@@ -6,7 +6,9 @@ const robots_mod = @import("../robots.zig");
 const sounds = @import("../robots/sounds.zig");
 const tripod = @import("../tripod.zig");
 const sight = @import("../sight.zig");
+const scene = @import("../scene.zig");
 const Game = @import("../Game.zig");
+const max_view = @import("engine").Renderer.max_view;
 const Effects = @import("Effects.zig");
 const impact_ticks = Game.impact_ticks;
 const overlap = Game.overlap;
@@ -35,7 +37,13 @@ pub fn step(self: *Game) void {
     const h = self.hour();
     self.robots.quiet = h < banger_from or h >= banger_until;
     self.robots.track(me);
+    const view = [2]f32{ max_view[0], max_view[1] };
+    self.robots.band = robots_mod.Band.of_view(scene.camera(me, view), view);
     for (0..self.robots.n) |i| {
+        if (self.robots.asleep(i)) {
+            self.robots.rest(i);
+            continue;
+        }
         const e = self.robots.update(i, me, self.tick, &self.solid);
         if (sounds.machine_sound(&self.robots, i, e, self.tick + 1)) |hd| {
             const m = self.robots.middle(i);

@@ -590,3 +590,68 @@ test "the wolf draws the cells of the tree's scariness level in every action" {
         try std.testing.expectEqual(cells.look.swing.get(.down), p.strip());
     }
 }
+
+fn into_recover(p: *Player, input: Input, move: Move) void {
+    p.update(.{ .press = .light }, &overworld.solid);
+    while (p.move != move or p.mode_ticks < p.spec().chain_from) p.update(input, &overworld.solid);
+}
+
+test "back, side and forward sticks with a press at the chain window start a branch" {
+    const t = std.testing;
+    const cases = [_]struct { x: i2, y: i2, press: Press, to: Move }{
+        .{ .x = 0, .y = -1, .press = .light, .to = .back_cut },
+        .{ .x = 1, .y = 0, .press = .light, .to = .side_cut },
+        .{ .x = 0, .y = 1, .press = .heavy, .to = .lunge },
+        .{ .x = 0, .y = 0, .press = .light, .to = .light2 },
+    };
+    for (cases) |c| {
+        var p = Player.init(overworld.spawn);
+        into_recover(&p, .{}, .light1);
+        p.update(.{ .x = c.x, .y = c.y, .press = c.press }, &overworld.solid);
+        try t.expectEqual(c.to, p.move);
+        try t.expectEqual(@as(?Move, c.to), p.events.started);
+    }
+}
+
+test "a side cut turns the body to the stick, a back cut steps away from the facing" {
+    const t = std.testing;
+    var p = Player.init(overworld.spawn);
+    into_recover(&p, .{}, .light1);
+    p.update(.{ .x = 1, .press = .light }, &overworld.solid);
+    try t.expectEqual(Dir.right, p.dir);
+    p = Player.init(overworld.spawn);
+    into_recover(&p, .{}, .light1);
+    p.update(.{ .y = -1, .press = .light }, &overworld.solid);
+    try t.expectEqual(Dir.down, p.dir);
+    const y = p.pos[1];
+    while (p.mode == .attack and !p.spec().out(p.mode_ticks)) p.update(.{}, &overworld.solid);
+    p.update(.{}, &overworld.solid);
+    try t.expect(p.pos[1] < y);
+}
+
+test "a finisher branch waits for a landed blow, a landed blow opens the roll cancel early" {
+    const t = std.testing;
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .heavy }, &overworld.solid);
+    const s = p.spec();
+    while (p.mode_ticks < s.chain_from) p.update(.{}, &overworld.solid);
+    p.update(.{ .press = .light }, &overworld.solid);
+    try t.expectEqual(Move.light1, p.move);
+    p = Player.init(overworld.spawn);
+    p.update(.{ .press = .heavy }, &overworld.solid);
+    p.update(.{ .landed = true }, &overworld.solid);
+    while (p.mode_ticks < s.chain_from) p.update(.{}, &overworld.solid);
+    p.update(.{ .press = .light }, &overworld.solid);
+    try t.expectEqual(Move.finisher, p.move);
+
+    const l = combat.spec(.rusty, .light1);
+    try t.expect(l.cancel_hit < l.cancel_from);
+    for ([_]bool{ false, true }) |landed| {
+        p = Player.init(overworld.spawn);
+        p.update(.{ .press = .light }, &overworld.solid);
+        if (landed) p.update(.{ .landed = true }, &overworld.solid);
+        while (p.mode_ticks < l.cancel_hit) p.update(.{}, &overworld.solid);
+        p.update(.{ .press = .roll }, &overworld.solid);
+        try t.expectEqual(landed, p.mode == .roll);
+    }
+}

@@ -1,14 +1,3 @@
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-7","title":"wolf round 2: heavy paws, roar, turns, hit pitch; skill: btw, style rules; set point","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-8","title":"wolf round 3: tonal roar and growl, crackle only for fire; tremolo duty bug","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-9","title":"crew round 1: style audits, combat and forms plans, enemy sound direction a page","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-10","title":"direction a in lane tripod; roar round 5 with synth formants; crew writes blocked","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-11","title":"style pass: eng-1, eng-2, par-1, par-2 done in worktrees; crew auto mode; roar round 6","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-12","title":"merged: wolf-sound, tripod, style-eng, style-par on the user's proceed","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-13","title":"collie and banger sounds in direction a; machine_sound shared; vent event","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-14","title":"debt: slow zig fmt","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-15","title":"worklog board: agent/board live on 47320, started by the SessionStart hook","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-16","title":"taste: collie and banger sounds nice; board reads only, now from the next list","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-17","title":"sub sessions are the way of work: crew check, board jobs, short start dump","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-18","title":"style round 2 decisions; review pages linked on the board, no firefox","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-19","title":"wolf page reshot with the roar; stale reviews dropped; review autoplay","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-20","title":"wolf paws one clean hit; gate skips crew dirs; cleanup job started","how":"log"}
@@ -98,3 +87,14 @@
 {"at":"2026-12-06 01:39","id":"leopard-log","title":"the leopard round log, rounds 1 to 8","how":"built: agent/art/rounds/leopard.txt"}
 {"at":"2026-12-06 02:15","id":"gold-swap","title":"a gold card on a free slot opens the slot pick to swap","how":"merged lane gold-swap: the slot pick opens on the worn gold's slot"}
 {"at":"2026-12-06 02:25","id":"board-live","title":"the board shows the sub sessions live and deep, not the tip. The user ","how":"merged lane board-live: live deltas, thinking, now line"}
+{"at":"2026-12-06 03:38","id":"tap-queue","title":"input: a tap queue with a release tick per tap","how":"merged lane tap-queue: a 16 slot tap queue, a release tick between same action taps"}
+{"at":"2026-12-06 03:58","id":"heart-pickup","title":"heart pieces as a world pickup","how":"merged lane heart-pickup: a piece at 43,29, chime, glints, taken once"}
+{"at":"2026-12-06 04:10","id":"visual-method","title":"the complaint list per asset as a check","how":"merged lane visual-method: px spots, px kinks, judge rejects 2 of 3 round 8 cases"}
+{"at":"2026-12-06 04:10","id":"combat-branch","title":"combat: the branch table and movement in code","how":"merged lane combat-branch: comptime branch table per class, hit cancel, explorer walks it"}
+{"at":"2026-12-06 04:20","id":"specialties-rules","title":"specialties as answered: lawn edge, crab 4 ways, clink, Footing","how":"merged lane mobs: the rolling crab clinks; lawn edge, 4 way roll, Footing were already in code"}
+{"at":"2026-12-06 04:20","id":"mob-padding","title":"actors load only in the view plus a fixed padding","how":"merged lane mobs: actors outside the largest view plus 14 tiles sleep and reset home"}
+{"at":"2026-12-06 04:27","id":"watch-loop","title":"gate speed: measure, incremental build, split golden, test modules","how":"merged lane gate-speed: found the tile_empty compile regression (fixed in main), watch line, measurements"}
+{"at":"2026-12-06 04:33","id":"verify-catchup","title":"verify catch up: a gate line for logic with no verify","how":"merged lane verify-catchup: lean health model with vectors, bag property test (fixed a stale count)"}
+{"at":"2026-12-06 04:35","id":"visual-method","title":"the complaint list per asset as a check","how":"merged lane visual-method: px spots, px kinks, judge rejects 2 of 3 round 8 cases; kink limits wait on the player measured"}
+{"at":"2026-12-06 12:33","id":"leopard-9","title":"leopard round 9: raster fix (2) and hand keyed heads (3)","how":"answered: extremely weird; method stopped, see q-leo-method"}
+{"at":"2026-12-06 12:33","id":"gate-lanes","title":"FIRST tomorrow: lanes run a quick gate, main the full gate per merge","how":"built in main: gate.zig quick set in a linked worktree, --full; docs, lane brief"}

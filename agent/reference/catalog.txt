@@ -15,13 +15,13 @@ how to read:
   Warriors and Brutal Paws are 40 to 170 px: study their shading, not their size.
 - the theme lists at the end are keyword hits on sheet names, not a judgement: open them to judge.
 
-status: complete from the site: animaniacs, breath-of-fire-2, brutal-paws-of-fury, chester-cheetah, chrono-trigger, demons-crest, donkey-kong-country, donkey-kong-country-2, earthbound, evo-search-for-eden, final-fantasy-4, final-fantasy-5, final-fantasy-6, goemon-2, illusion-of-gaia, killer-instinct.
+status: complete from the site: animaniacs, breath-of-fire-2, brutal-paws-of-fury, chester-cheetah, chrono-trigger, demons-crest, donkey-kong-country, donkey-kong-country-2, earthbound, evo-search-for-eden, final-fantasy-4, final-fantasy-5, final-fantasy-6, goemon-2, illusion-of-gaia, killer-instinct, kirby-super-star, lion-king.
 still the old partial rips (nes-snes-sprites.com, flat SheetN files) plus the hand picked
-tilesets and menus where listed: kirby-super-star, lion-king, mega-man-x, mega-man-x2, mega-man-x3, metal-warriors, nosferatu, ogre-battle, pocky-rocky, romancing-saga-3, secret-of-mana, seiken-densetsu-3, super-ghouls-n-ghosts, super-mario-rpg, super-metroid, swat-kats, taz-mania, terranigma, tiny-toon-adventures, zelda-link-to-the-past, zelda-links-awakening-dx, zelda-minish-cap, zombies-ate-my-neighbors.
+tilesets and menus where listed: mega-man-x, mega-man-x2, mega-man-x3, metal-warriors, nosferatu, ogre-battle, pocky-rocky, romancing-saga-3, secret-of-mana, seiken-densetsu-3, super-ghouls-n-ghosts, super-mario-rpg, super-metroid, swat-kats, taz-mania, terranigma, tiny-toon-adventures, zelda-link-to-the-past, zelda-links-awakening-dx, zelda-minish-cap, zombies-ate-my-neighbors.
 the site cut the browser off twice on 2026-12-06: a 403 in final-fantasy-6 (filled in a second
 run), then a network error in kirby-super-star, where the second run stopped.
 
-1678 sheets in 41 game folders.
+1832 sheets in 41 game folders.
 
 animaniacs (14 sheets)  source: https://www.spriters-resource.com/snes/animaniacs/
   bosses/
@@ -1649,36 +1649,200 @@ killer-instinct (30 sheets)  source: https://www.spriters-resource.com/snes/kill
     - Portraits.png  301x285 185c  #37036
     - Win Portraits.png  2368x2952 1175c  #143733
 
-kirby-super-star (18 sheets)
-  bruicejuice/
-    - KirbySuperStarSheet10.gif  555x495 50c
+kirby-super-star (169 sheets)  source: https://www.spriters-resource.com/snes/kirbysuperstar/
+  backgrounds/
+    - Candy Mountain - Planet Cavios.png  552x664 89c  #548856
+    - Cocoa Cave.png  528x328 41c  #552097
+    - Forest.png  592x376 80c  #548854
+    - Gourmet Race.png  272x280 38c  #552036
+    - Green Greens - Planet Floria.png  592x936 144c  #548853
+    - Jungle.png  528x480 73c  #552057
+    - Woods.png  800x384 98c  #548855
+  bosses-and-mini-bosses/
+    - Bonkers (Miniboss).gif  364x376 32c  #2857
+    - Bugzzy (Miniboss).gif  366x307 42c  #2859
+    - Chameleo Arm.png  761x472 255c  #2863
+    - Chef Kawasaki.gif  420x381 40c  #2864
+    - Combo Cannon.gif  554x271 115c  #2847
+    - Computer Virus.gif  750x602 102c  #2917
+    - Dyna Blade.png  297x367 30c  #2870
+    - Fatty Whale.png  784x1024 99c  #52858
+    - Halberd Reactor.gif  757x229 221c  #2943
+    - Heart of Nova (Background Objects).png  269x1725 338c  #19477
+    - Heart of Nova (Sprites).png  416x344 73c  #193867
+    - Heavy Lobster.png  542x432 151c  #2880
+    - Iron Mam.gif  1219x420 42c  #2858
+    - Jukid.gif  554x273 32c  #2936
+    - King Dedede.png  736x421 83c  #2848
+    - Kracko.gif  528x345 129c  #2850
+    - Lololo and Lalala.png  419x226 109c  #2886
+    - Marx.png  1260x3563 299c  #2938
+    - Meta Army.gif  369x749 81c  #2888
+    - Meta Knight.gif  562x1043 67c  #2939
+    - Mr. Frosty.gif  312x144 30c  #2940
+    - Poppy Bros. Sr..gif  771x334 41c  #2902
+    - Twin Woods.png  1000x677 113c  #2916
+    - Wham Bam Rock.gif  496x1109 168c  #2947
+  cutscenes/
+    - Dyna Blade (Ending).png  640x272 126c  #2877
+    - Gourmet Race Introduction.png  392x240 28c  #185751
+    - Milky Way Wishes (Ending).png  1359x544 241c  #193866
+    - Milky Way Wishes Cutscenes.png  780x623 266c  #2942
+    - Revenge of Meta Knight Cutscenes.png  936x1226 753c  #2889
+    - The Great Cave Offensive Congratulations Screen.png  781x778 67c  #95179
+  dyna-blade-stages/
+    - Dyna Blade Bonus Game.png  405x352 92c  #95139
+    - Enemy Stage.png  1003x196 322c  #96124
+    - Peanut Plains.png  3000x928 562c  #22633
   enemies/
-    - KirbySuperStarSheet18.gif  359x150 62c
-  kingdedede/
-    - KirbySuperStarSheet17.gif  522x970 52c
-  kirby/
-    - KirbySuperStarSheet1.gif  313x2025 132c
-    - KirbySuperStarSheet2.gif  313x1009 256c
-    - KirbySuperStarSheet3.gif  380x3266 67c
-    - KirbySuperStarSheet4.gif  533x1702 69c
-    - KirbySuperStarSheet5.gif  476x1369 43c
-    - KirbySuperStarSheet6.gif  480x2145 87c
-    - KirbySuperStarSheet7.gif  455x2119 93c
-    - KirbySuperStarSheet8.gif  415x1151 73c
-    - KirbySuperStarSheet9.gif  660x2672 92c
-  metaknight/
-    - KirbySuperStarSheet11.gif  531x737 34c
-    - KirbySuperStarSheet12.gif  393x754 42c
-    - KirbySuperStarSheet13.gif  406x682 30c
-    - KirbySuperStarSheet14.gif  446x552 33c
-    - KirbySuperStarSheet15.gif  385x474 37c
-    - KirbySuperStarSheet16.gif  302x241 45c
+    - Biospark (Enemy).png  229x413 57c  #95156
+    - Birdon (Enemy).png  324x367 54c  #95142
+    - Blade Knight (Enemy).png  1015x1289 53c  #95172
+    - Blipper, Slippy, & Glunk.png  481x202 45c  #95169
+    - Bomber.png  203x286 58c  #95153
+    - Bounder.png  460x311 47c  #95149
+    - Bronto Burt.png  288x376 71c  #95161
+    - Broom Hatter.png  233x435 60c  #95170
+    - Burnin' Leo (Enemy).png  306x360 65c  #95159
+    - Cappy.png  186x307 55c  #95152
+    - Capsule J (Enemy).png  226x426 67c  #95167
+    - Chilly (Enemy).png  593x353 61c  #95147
+    - Gator.png  192x308 56c  #95164
+    - Gim (Enemy).png  760x509 61c  #95144
+    - Gordo.png  461x3118 332c  #95178
+    - Grizzo.png  224x251 54c  #95158
+    - Jungle Bomb.png  364x678 60c  #95145
+    - Kabu.png  232x249 46c  #95171
+    - Knuckle Joe (Enemy).png  285x624 65c  #95163
+    - Laser Ball.png  568x310 61c  #95166
+    - Lovely.png  310x414 37c  #95146
+    - Magical Sweeper.png  576x1010 97c  #95176
+    - Moto Shotzo.png  724x997 52c  #95173
+    - Noddy.png  218x281 54c  #95143
+    - Plasma Wisp (Enemy).png  1200x2142 46c  #95177
+    - Poppy Bros. Jr. (Enemy).png  472x1663 81c  #95168
+    - Rocky (Enemy).png  412x363 62c  #95155
+    - Scarfy.png  193x273 53c  #95154
+    - Shotzo.png  345x337 37c  #95151
+    - Simirror (Enemy).png  336x420 57c  #95162
+    - Sir Kibble (Enemy).png  301x324 72c  #95165
+    - Squishy.png  206x243 39c  #95148
+    - TAC (Enemy).png  408x600 72c  #95150
+    - Twizzy & Tookey.png  179x342 52c  #95160
+    - Waddle Dee & Waddle Doo.png  308x817 72c  #95175
+    - Walky.png  208x340 64c  #95141
+    - Wheelie (Enemy).png  197x450 65c  #95174
+  helper-characters/
+    - Biospark.png  776x719 114c  #2845
+    - Birdon.png  184x584 29c  #2846
+    - Blade Knight.png  518x1683 134c  #2854
+    - Bonkers.png  1022x1737 106c  #2856
+    - Bugzzy.png  370x1303 111c  #2860
+    - Burnin' Leo.png  385x1297 123c  #2861
+    - Capsule-J.png  285x1438 129c  #2862
+    - Chilly.png  712x1192 111c  #2865
+    - Gim.png  550x900 104c  #2878
+    - Knuckle Joe.png  405x1118 112c  #2885
+    - Parasol Waddle Dee.png  1118x2693 119c  #2899
+    - Plasma Wisp.png  1071x1794 98c  #2901
+    - Poppy Bros. Jr..png  384x867 111c  #2903
+    - Rocky.png  184x738 52c  #2944
+    - Simirror.png  542x890 121c  #2908
+    - Sir Kibble.png  762x432 106c  #2937
+    - TAC.png  598x984 118c  #2945
+    - Waddle Doo.png  329x874 106c  #2918
+    - Wheelie & Wheelie Rider.png  485x1681 126c  #2948
+  milky-way-wishes-stages/
+    - Inside Nova.png  3501x339 437c  #2895
+    - Marx's Arena.png  604x367 166c  #19478
+    - TAC Planet.png  1304x532 524c  #16474
+  mini-games/
+    - Megaton Punch Results.png  568x272 99c  #2919
+    - Megaton Punch.png  776x690 161c  #2887
+    - Samurai Kirby Foreground Grass (JPN).png  272x296 9c  #185946
+    - Samurai Kirby.png  615x745 161c  #2907
+    - The Arena.png  946x520 150c  #103184
+  miscellaneous/
+    - Ability Icons.png  192x800 1064c  #19479
+    - Chariots.gif  189x134 54c  #2896
+    - Copy Essences.png  960x416 37c  #2915
+    - Corkboard & Game Select.png  944x456 70c  #185764
+    - Dyna Blade Overworld.png  1030x245 208c  #96123
+    - Dyna Chicks.png  155x272 27c  #2851
+    - Font.png  784x936 345c  #2892
+    - Food and Edibles.png  307x120 110c  #2876
+    - Galactic Nova.png  1016x728 52c  #2894
+    - Game Over & Continue Screens.png  782x764 667c  #51098
+    - Interactable Objects.png  310x695 103c  #95140
+    - Intro, Title, & Data Select.png  600x554 614c  #2849
+    - Pause Screen Frames.png  1296x911 158c  #62912
+    - Sound Test.png  408x344 48c  #19480
+    - Splash Screens.png  783x1566 63c  #62911
+    - Status Bars.png  1072x928 188c  #2911
+    - The Beginner's Show.png  1088x712 199c  #68511
+    - The Great Cave Offensive Treasures.png  416x480 117c  #185874
+    - Title Screen.png  1131x539 232c  #106553
+    - Warp Star & Damage Effects.png  160x185 14c  #46072
+    - Warp Star Combinations.png  1251x1185 320c  #2946
+  playable-characters/
+    - Beam Kirby.png  299x1265 76c  #2853
+    - Bomb Kirby.png  435x609 52c  #2855
+    - Cook Kirby.png  875x1269 78c  #2866
+    - Copy Kirby.png  400x288 105c  #2867
+    - Crash Kirby.png  1045x383 48c  #2868
+    - Cutter Kirby.png  410x1057 56c  #2869
+    - Fighter Kirby.png  288x1362 53c  #2874
+    - Fire Kirby.png  290x2162 62c  #2875
+    - Hammer Kirby.png  881x1922 62c  #2879
+    - Ice Kirby.png  297x1977 55c  #2881
+    - Jet Kirby.png  340x1116 48c  #2883
+    - Kirby Palettes.png  338x3808 399c  #95204
+    - Kirby.png  307x3408 631c  #52859
+    - Mike Kirby.png  567x545 116c  #2890
+    - Mirror Kirby.png  923x1077 111c  #2891
+    - Ninja Kirby.png  567x688 60c  #2893
+    - Paint Kirby.png  1173x813 78c  #2897
+    - Parasol Kirby.png  1116x2577 57c  #2898
+    - Plasma Kirby.png  348x2820 98c  #2900
+    - Sleep Kirby.gif  264x139 33c  #2909
+    - Stone Kirby.png  329x994 93c  #2912
+    - Suplex Kirby.png  348x1511 66c  #2913
+    - Sword Kirby.png  383x1256 58c  #2914
+    - Wheel Kirby.png  326x956 67c  #2920
+    - Wing Kirby.png  326x1047 46c  #2922
+    - Yo-Yo Kirby.png  397x1058 52c  #2925
+  spring-breeze-stages/
+    - Bubbly Clouds 1.png  787x641 425c  #2926
+    - Bubbly Clouds 2.png  574x318 248c  #2927
+    - Bubbly Clouds 3.png  547x473 374c  #2928
+    - Bubbly Clouds 4.png  591x587 400c  #2929
+    - Bubbly Clouds 5.png  524x784 155c  #2930
+    - Bubbly Clouds.png  1496x2936 625c  #570498
+    - Float Islands 1.png  962x378 163c  #2931
+    - Float Islands 2.png  727x463 359c  #2932
+    - Float Islands 3.png  806x384 133c  #2933
+    - Float Islands 4.png  259x980 141c  #2934
+    - Float Islands 5.png  681x574 378c  #2935
+    - Float Islands.png  1760x1232 420c  #569817
+    - Green Greens.png  1726x787 215c  #2910
+    - Mt. Dedede Stadium.png  402x1012 80c  #2924
+    - Mt. Dedede.png  762x496 327c  #2941
+  the-great-cave-offensive-stages/
+    - Old Tower Exterior & Interior Tileset.png  1360x737 383c  #51168
+  tilesets/
+    - Castle Interior & Exterior Tileset.png  1362x588 404c  #51162
+    - Grassland Tileset.png  721x238 182c  #93260
 
-lion-king (3 sheets)
-  ./
-    - LionKingSheet1.gif  214x1111 33c
-    - LionKingSheet2.gif  470x1571 10c
-    - LionKingSheet3.gif  612x1462 16c
+lion-king (6 sheets)  source: https://www.spriters-resource.com/snes/lionking/
+  backgrounds/
+    - Backgrounds (Prototype).png  1562x987 4016c  #106523
+    - Backgrounds.png  1592x1103 3124c  #106522
+  playable-characters/
+    - Simba (Adult).png  978x2737 50c  #19482
+    - Simba (Cub).png  918x2647 75c  #19481
+  stages/
+    - Elephant Graveyard (Prototype).png  4160x664 58c  #109445
+    - Pride Rock.png  1669x2000 66c  #106420
 
 mega-man-x (32 sheets)
   enemies/
@@ -1965,7 +2129,7 @@ zombies-ate-my-neighbors (1 sheets)
 
 where to look (keyword hits on names)
 
-tilesets and maps (terrain, towns, forests, ruins) (443)
+tilesets and maps (terrain, towns, forests, ruins) (456)
   - animaniacs/stages/Studio Interior.png
   - animaniacs/stages/Studio Secret Area.png
   - breath-of-fire-2/maps/Bleu's Cave.png
@@ -2361,6 +2525,19 @@ tilesets and maps (terrain, towns, forests, ruins) (443)
   - killer-instinct/backgrounds/The Altar (Riptor).png
   - killer-instinct/backgrounds/Tiger Shrine (Jago).png
   - killer-instinct/backgrounds/Warehouse Basement (Eyedol).png
+  - kirby-super-star/backgrounds/Candy Mountain - Planet Cavios.png
+  - kirby-super-star/backgrounds/Cocoa Cave.png
+  - kirby-super-star/backgrounds/Forest.png
+  - kirby-super-star/backgrounds/Gourmet Race.png
+  - kirby-super-star/backgrounds/Green Greens - Planet Floria.png
+  - kirby-super-star/backgrounds/Jungle.png
+  - kirby-super-star/backgrounds/Woods.png
+  - kirby-super-star/tilesets/Castle Interior & Exterior Tileset.png
+  - kirby-super-star/tilesets/Grassland Tileset.png
+  - lion-king/backgrounds/Backgrounds (Prototype).png
+  - lion-king/backgrounds/Backgrounds.png
+  - lion-king/stages/Elephant Graveyard (Prototype).png
+  - lion-king/stages/Pride Rock.png
   - secret-of-mana/tilesets/Forest of Seasons (Autumn).png
   - secret-of-mana/tilesets/Forest of Seasons (Spring).png
   - secret-of-mana/tilesets/Forest of Seasons (Summer).png
@@ -2410,7 +2587,7 @@ tilesets and maps (terrain, towns, forests, ruins) (443)
   - zelda-minish-cap/maps/South Hyrule Field.png
   - zelda-minish-cap/tilesets/Link's House Tiles.png
 
-ui: menus, windows, hud, ring menus, fonts (36)
+ui: menus, windows, hud, ring menus, fonts (38)
   - chester-cheetah/miscellaneous/Font & HUD.png
   - chrono-trigger/miscellaneous/Fonts.png
   - chrono-trigger/miscellaneous/Menu.png
@@ -2440,6 +2617,8 @@ ui: menus, windows, hud, ring menus, fonts (36)
   - illusion-of-gaia/miscellaneous/Fonts.png
   - illusion-of-gaia/miscellaneous/HUD & Pause Menu.png
   - illusion-of-gaia/miscellaneous/Menu & Items.png
+  - kirby-super-star/miscellaneous/Font.png
+  - kirby-super-star/miscellaneous/Status Bars.png
   - secret-of-mana/miscellaneous/Ring Menu & Message Boxes.png
   - zelda-link-to-the-past/miscellaneous/HUD.png
   - zelda-link-to-the-past/miscellaneous/Status Screen (JPN - USA).png
@@ -2458,7 +2637,7 @@ vampire (5)
 werewolf, wolves, dogs (1)
   - illusion-of-gaia/non-playable-characters/The Jackal.png
 
-big cats and comic animals (13)
+big cats and comic animals (10)
   - breath-of-fire-2/enemies/Ifeleet & Hellion.png
   - brutal-paws-of-fury/fighters/Foxy Roxy.gif
   - brutal-paws-of-fury/fighters/Kung-Fu Bunny.png
@@ -2469,9 +2648,6 @@ big cats and comic animals (13)
   - goemon-2/backgrounds/Bunny Valley.png
   - goemon-2/non-playable-characters/Bunny General A.png
   - killer-instinct/backgrounds/Tiger Shrine (Jago).png
-  - lion-king/LionKingSheet1.gif
-  - lion-king/LionKingSheet2.gif
-  - lion-king/LionKingSheet3.gif
 
 machines, robots, old tech (52)
   - chrono-trigger/effects/Ayla's Techs.png
@@ -2527,7 +2703,7 @@ machines, robots, old tech (52)
   - terranigma/maps/Louran (Ruins - Exterior).png
   - terranigma/maps/Louran (Ruins - Interior).png
 
-effects: slashes, magic, explosions (106)
+effects: slashes, magic, explosions (110)
   - breath-of-fire-2/enemies/Fastman & Magicmas.png
   - chrono-trigger/effects/Ayla's Techs.png
   - chrono-trigger/effects/Crono's Techs.png
@@ -2634,6 +2810,10 @@ effects: slashes, magic, explosions (106)
   - final-fantasy-6/effects/Weapons Effects.gif
   - final-fantasy-6/effects/Weapons.png
   - goemon-2/non-playable-characters/Sparkster.png
+  - kirby-super-star/enemies/Biospark (Enemy).png
+  - kirby-super-star/enemies/Magical Sweeper.png
+  - kirby-super-star/helper-characters/Biospark.png
+  - kirby-super-star/playable-characters/Fire Kirby.png
 
 
 failed on the site (0)

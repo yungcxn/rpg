@@ -21,6 +21,7 @@ pub const PlacedHouse = struct { at: [2]f32, windows: []const art.Window, stamp:
 pub const max_houses = 8;
 
 pub const max_pickups = 32;
+pub const max_heart_pieces = 8;
 
 pub const max_things = 32;
 
@@ -90,6 +91,7 @@ pub const World = struct {
     puddle_fill: []const f32,
     pickup_pos: []const [2]f32,
     pickup_item: []const items.Item,
+    heart_piece_pos: []const [2]f32,
 
     pub fn map_image(self: *const World) engine.Renderer.Image {
         const flat: [*]const u32 = @ptrCast(&self.cells);

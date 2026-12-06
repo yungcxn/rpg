@@ -118,6 +118,13 @@ pub const tired: []const Seg = &.{
     },
 };
 
+pub const heart_piece: []const Seg = &.{
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.07, .freq = c6, .vol = 0.4, .vol_end = 0.3 },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.07, .freq = c6 * 1.26, .vol = 0.4, .vol_end = 0.3 },
+    .{ .wave = .pulse, .duty = 0.25, .dur = 0.07, .freq = c6 * 1.5, .vol = 0.4, .vol_end = 0.3 },
+    .{ .wave = .triangle, .dur = 0.3, .freq = c6 * 2, .vol = 0.35 },
+};
+
 pub const level_up: []const Seg = &.{
     .{
         .wave = .noise,

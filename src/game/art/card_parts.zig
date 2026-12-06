@@ -83,7 +83,7 @@ pub fn mini_empty(x: f32, y: f32) Sprite {
 }
 
 fn tile_empty(tx: usize, ty: usize) bool {
-    return sheet.tile_empty(sheet.menu, tx, first_ty + ty);
+    return sheet.menu_tile_empty(tx, first_ty + ty);
 }
 
 fn area_filled(tx: usize, ty: usize, w: usize, h: usize) bool {

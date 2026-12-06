@@ -110,6 +110,7 @@ pub const Inventory = struct {
                     self.count[next] = self.count[next + 1];
                 }
                 self.len -= 1;
+                self.count[self.len] = 0;
             }
             return true;
         }
