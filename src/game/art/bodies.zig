@@ -50,6 +50,10 @@ pub const player = struct {
         .right = .{ .tx = 71, .ty = 0, .frames = 1 },
         .left = .{ .tx = 72, .ty = 0, .frames = 1 },
     });
+    pub const lift = carrying(48, 2);
+    pub const carry = carrying(50, 6);
+    pub const throw = carrying(56, 2);
+    pub const grip = cell(88, 15);
     pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 9, .ty = 39, .frames = 9 },
         .up = .{ .tx = 0, .ty = 39, .frames = 9 },
@@ -154,3 +158,13 @@ pub const sword = struct {
         return out;
     }
 };
+
+fn carrying(tx: u8, frames: u8) Strips {
+    const facing = 10;
+    return .init(.{
+        .down = .{ .tx = tx, .ty = 15, .frames = frames },
+        .up = .{ .tx = tx + facing, .ty = 15, .frames = frames },
+        .right = .{ .tx = tx + 2 * facing, .ty = 15, .frames = frames },
+        .left = .{ .tx = tx + 3 * facing, .ty = 15, .frames = frames },
+    });
+}

@@ -466,10 +466,9 @@ test "the right hand swaps only while free, round the blades and the owned scrol
     p.update(.{ .swap = true }, &overworld.solid);
     p.update(.{ .swap = true }, &overworld.solid);
     try testing.expectEqual(Weapon.rusty, p.weapon);
-    var arms = combat.blade_arms;
-    arms.insert(.spark);
+    const cycle: combat.Cycle = .{ .order = .{ .rusty, .great, .saber, .spark, .burst }, .len = 4 };
     for ([_]Weapon{ .great, .saber, .spark, .rusty }) |want| {
-        p.update(.{ .swap = true, .arms = arms }, &overworld.solid);
+        p.update(.{ .swap = true, .cycle = cycle }, &overworld.solid);
         try testing.expectEqual(want, p.weapon);
     }
 }

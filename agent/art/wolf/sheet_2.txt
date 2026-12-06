@@ -29,6 +29,6 @@ wolf_hurt_right 98 105 cell 32 48 flash paste face agent/art/werewolf/face_2.txt
 wolf_pounce_down 0 108
 wolf_pounce_up 12 108
 wolf_pounce_right 24 108
-wolf_blank 0 111 cell 32 48
-wolf_blank 2 111 cell 32 48
+wolf_blank 0 111 cell 32 48 patch agent/art/wolf/patch/blank_0.txt
+wolf_blank 2 111 cell 32 48 patch agent/art/wolf/patch/blank_2.txt
 wolf_morph 4 111 cell 32 48

@@ -1,10 +1,12 @@
-//! the overworld built at comptime: gpu map cells, collision grid and y sorted props
+//! the overworld (baked by tools/world.zig): gpu map cells, collision grid and y sorted props
 
+const std = @import("std");
 const grid = @import("world/grid.zig");
 const types = @import("world/types.zig");
 const terrain = @import("world/terrain.zig");
 const bake = @import("world/bake.zig");
 const map = @import("world/map.zig");
+const blob = @import("blob");
 pub const first_fill = bake.first_fill;
 
 pub const w = grid.w;
@@ -34,7 +36,22 @@ pub const max_blocks = terrain.max_blocks;
 pub const terrain_blocks = terrain.terrain_blocks;
 pub const bottom = terrain.bottom;
 
-pub const overworld: World = map.build();
+/// tools/world.zig runs it: the map at comptime cost 10 s of every game compile
+pub const build = map.build;
+
+pub const overworld: World = blk: {
+    @setEvalBranchQuota(10_000_000);
+    break :blk blob.read(World, @embedFile("overworld"), null) catch |e|
+        @compileError("overworld.bin: " ++ @errorName(e) ++ ", rebuild tools/world.zig");
+};
+
+test "the overworld read at comptime equals the blob read at run time, every field" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var bytes: []const u8 = @embedFile("overworld");
+    _ = &bytes;
+    try std.testing.expectEqualDeep(overworld, try blob.read(World, bytes, arena.allocator()));
+}
 
 test {
     _ = @import("world/tests.zig");

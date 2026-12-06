@@ -31,6 +31,7 @@ pub const robot = struct {
     pub const walk = [4]u32{ at(36, 29), at(39, 29), at(42, 29), at(45, 29) };
     pub const w = 3;
     pub const alert = at(77, 1);
+    pub const alert_dark = at(98, 1);
     pub const windup = [2]u32{ at(80, 1), at(83, 1) };
     pub const lunge = at(86, 1);
     pub const recover = at(89, 1);
@@ -118,7 +119,7 @@ pub const tripod = struct {
     pub const topple = one(73, 6, 2);
     pub const death = one(79, 6, 3);
     pub const fold = one(97, 6, 1);
-    pub const head = strips(.{ .{ 88, 6 }, .{ 48, 7 }, .{ 57, 7 } }, 3);
+    pub const head = strips(.{ .{ 88, 6 }, .{ 48, 7 }, .{ 57, 7 } }, 3, w);
     pub const Kick = enum(u8) { lift, stab };
     pub const Head = enum(u8) { idle, droop, hurt };
 
@@ -126,11 +127,12 @@ pub const tripod = struct {
         return .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .h = 3 };
     }
 
-    fn strips(at: [3][2]u8, frames: u8) Strips {
+    fn strips(at: [3][2]u8, frames: u8, width: u8) Strips {
         var out: Strips = undefined;
         for (std.enums.values(Dir)) |d| {
             const a = at[@min(@backingInt(d), 2)];
             var s = one(a[0], a[1], frames);
+            s.w = width;
             s.flip = d == .left;
             out.set(d, s);
         }
@@ -143,6 +145,17 @@ pub const tripod = struct {
         out.flip = flip;
         return @bitCast(out);
     }
+};
+pub const pigeonhole = struct {
+    pub const w = 4;
+    pub const h = 3;
+    pub const feet_up = 4;
+    pub const roll = tripod.strips(.{ .{ 5, 60 }, .{ 21, 60 }, .{ 37, 60 } }, 4, w);
+    pub const spread = tripod.strips(.{ .{ 28, 123 }, .{ 69, 50 }, .{ 57, 60 } }, 1, w);
+    pub const catch_ = tripod.strips(.{ .{ 0, 123 }, .{ 41, 50 }, .{ 61, 62 } }, 2, w);
+    pub const file = tripod.strips(.{ .{ 8, 123 }, .{ 49, 50 }, .{ 20, 55 } }, 5, w);
+    pub const jam = tripod.strips(.{ .{ 32, 123 }, .{ 73, 62 }, .{ 69, 62 } }, 1, w);
+    pub const shut = Strip{ .tx = 53, .ty = 60, .frames = 1, .w = w, .h = h };
 };
 pub const oil = cell(14, 42);
 pub const scrap = cell(15, 42);

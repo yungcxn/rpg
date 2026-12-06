@@ -32,7 +32,6 @@ pub const death_frame = common.death_frame;
 pub const facing = common.facing;
 pub const text_at = ink.text_at;
 pub const stamina_px = hud.stamina_px;
-pub const bag_pitch = screens.bag_pitch;
 pub const Ink = ink.Ink;
 pub const lights = lights_mod.lights;
 pub const View = @import("scene/View.zig");
@@ -420,4 +419,5 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
 test {
     _ = tree_menu;
     _ = binder;
+    _ = robot;
 }

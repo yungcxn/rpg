@@ -36,8 +36,10 @@ pub const ramps = sheet_file.ramps;
 pub const warm = sheet_file.warm;
 pub const glow_mask = sheet_file.glow_mask;
 pub const pixel = sheet_file.pixel;
+pub const menu_pixel = sheet_file.menu_pixel;
 
 pub const tile_empty = sheet_file.tile_empty;
+pub const ink = @import("art/ink.zig");
 
 pub const cell = cell_file.cell;
 pub const empty = cell_file.empty;
@@ -96,7 +98,9 @@ pub const robot = creatures_file.robot;
 pub const crab = creatures_file.crab;
 pub const collie = creatures_file.collie;
 pub const banger = creatures_file.banger;
+pub const pigeonhole = creatures_file.pigeonhole;
 pub const tripod = creatures_file.tripod;
+pub const kite = @import("art/kite.zig");
 pub const oil = creatures_file.oil;
 pub const scrap = creatures_file.scrap;
 pub const bolt = creatures_file.bolt;
@@ -127,7 +131,7 @@ pub fn debug_line(c: palette.Color, down: bool) u32 {
 
 test "sheet header and emptiness" {
     try std.testing.expectEqual(@as(u32, 208), sheet.w);
-    try std.testing.expectEqual(@as(u32, 1968), sheet.h);
+    try std.testing.expectEqual(@as(u32, 2016), sheet.h);
     try std.testing.expectEqual(@as(u32, 1664 / 2), material.w);
     try std.testing.expectEqual(sheet.h, material.h);
     comptime {
@@ -135,6 +139,46 @@ test "sheet header and emptiness" {
         std.debug.assert(tile_empty(14, 1));
         std.debug.assert(!tile_empty(9, 45));
     }
+}
+
+test "the blob reads match the texels views: every menu pixel, every elevation" {
+    for (0..menu.h) |y| for (0..menu.w * 8) |x| {
+        const word = menu.texels[y * menu.w + x / 8];
+        try std.testing.expectEqual(word >> @intCast(x % 8 * 4) & 0xf, menu_pixel(x, y));
+    };
+    for (0..material.h) |y| for (0..material.w * 2) |x| {
+        const word = material.texels[y * material.w + x / 2];
+        const want = word >> @intCast(x % 2 * 16 + 7) & 0x7f;
+        try std.testing.expectEqual(want, elevation(@intCast(x), @intCast(y)));
+    };
+}
+
+test "the ink blob matches a pixel scan: every tile's box and width, every column top" {
+    const tiles_w = sheet.w * 8 / tile_px;
+    const tiles_h = sheet.h / tile_px;
+    comptime std.debug.assert(ink.tile_px == tile_px);
+    for (0..tiles_h) |ty| for (0..tiles_w) |tx| {
+        var want: ink.Tile = .{ .x0 = tile_px, .x1 = 0, .y0 = tile_px, .y1 = 0, .bright_w = 0 };
+        for (0..tile_px) |y| for (0..tile_px) |x| {
+            const p = pixel(tx * tile_px + x, ty * tile_px + y);
+            const xb: u8 = @intCast(x);
+            const yb: u8 = @intCast(y);
+            if (p > 1) want.bright_w = @max(want.bright_w, xb + 1);
+            if (p == 0) continue;
+            want.x0 = @min(want.x0, xb);
+            want.x1 = @max(want.x1, xb + 1);
+            want.y0 = @min(want.y0, yb);
+            want.y1 = @max(want.y1, yb + 1);
+        };
+        try std.testing.expectEqual(want, ink.tile(tx, ty));
+        for (0..tile_px) |x| {
+            const col = tx * tile_px + x;
+            const top: u8 = for (0..tile_px) |y| {
+                if (pixel(col, ty * tile_px + y) != 0) break @intCast(y);
+            } else ink.none;
+            try std.testing.expectEqual(top, ink.column_top(col, ty));
+        }
+    };
 }
 
 test "every face draws every glyph, every ui piece is drawn" {

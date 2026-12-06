@@ -29,13 +29,15 @@ pub const robot_sounds = std.EnumArray(robots_mod.Event, sfx.Sfx).init(.{
     .slam = .slam,
     .bump = .slam,
     .fetch = .collie_gallop,
+    .caught = .pigeon_catch,
+    .jammed = .pigeon_jam,
 });
 
 pub fn wreck_sound(kind: robots_mod.Kind) sfx.Sfx {
     return switch (kind) {
         .crab => .crab_ring,
         .tripod => .tripod_death,
-        .grazer, .collie, .banger => .scrap,
+        .grazer, .collie, .banger, .kite, .pigeonhole => .scrap,
     };
 }
 
@@ -61,7 +63,7 @@ pub fn crab_sound(
         },
         .slam, .bump => .slam,
         .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
-        .brake, .blind, .fetch => unreachable,
+        .brake, .blind, .fetch, .caught, .jammed => unreachable,
     };
 }
 
@@ -85,7 +87,7 @@ pub fn collie_sound(
         .fetch => .collie_gallop,
         .bump => .collie_bump,
         .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
-        .brake, .blind, .slam => unreachable,
+        .brake, .blind, .slam, .caught, .jammed => unreachable,
     };
 }
 
@@ -96,6 +98,13 @@ pub fn banger_sound(e: ?robots_mod.Event) ?sfx.Sfx {
         .lunge => .banger_stomp,
         else => robot_sounds.get(event),
     };
+}
+
+// the filing shuffle sounds halfway through the filing, when the thing goes into its slot
+pub fn pigeon_sound(r: *const robots_mod.Robots, i: usize, e: ?robots_mod.Event) ?sfx.Sfx {
+    if (e) |ev| return robot_sounds.get(ev);
+    const filed_at = r.row(i).decoy.?.file / 2;
+    return if (r.state[i] == .file and r.timer[i] == filed_at) .pigeon_file else null;
 }
 
 pub fn machine_sound(
@@ -109,7 +118,8 @@ pub fn machine_sound(
         .crab => crab_sound(r, i, e, tick),
         .collie => collie_sound(r, i, e, tick),
         .banger => banger_sound(e),
-        .grazer => if (e) |ev| robot_sounds.get(ev) else null,
+        .grazer, .kite => if (e) |ev| robot_sounds.get(ev) else null,
+        .pigeonhole => pigeon_sound(r, i, e),
     } orelse return null;
     return .{ .s = s };
 }

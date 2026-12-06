@@ -77,7 +77,7 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
             common.death_frame(robots.row(i).death, robots.timer[i], crab_art.death.frames),
         },
         .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => unreachable,
-        .blind, .fetch => unreachable,
+        .blind, .fetch, .file => unreachable,
     };
 
     const pos = robots.pos[i];

@@ -347,7 +347,8 @@ pub fn main(init: std.process.Init) !void {
             game.hear(&audio);
             sim.perf.lap(.ambience);
             if (remote.ticked()) if (ctl) |*c| {
-                c.reply(control.state(&game, &remote, remote_view(&game, look, view), &reply_buf));
+                const v = remote_view(&game, look, view);
+                c.reply(control.state_line(&game, &remote, v, &reply_buf));
             };
         }
 

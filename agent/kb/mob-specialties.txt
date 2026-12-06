@@ -349,3 +349,5 @@ no asleep (calm) state, it flies in the gust pose only (ride goes), no dive atta
 the wire sweep, Winding changes height and sweep arc. Pigeonhole (left to the main session): look b
 carousel; it files standing still, back turned (a clear window); grab and throw the player is
 its own next job.
+- pigeonhole filing (main's call, the user left it 2026-12-06): it files standing still, back
+  turned, as built; the post's grab and throw is pigeonhole-grab.

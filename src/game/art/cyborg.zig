@@ -8,6 +8,7 @@ const Dir = strip_file.Dir;
 const Strip = strip_file.Strip;
 const Strips = strip_file.Strips;
 const Look = strip_file.Look;
+const Cell = @import("engine").Renderer.Cell;
 
 pub const dash_frames = 4;
 const band_row = 26;
@@ -61,6 +62,37 @@ pub const look: Look = .{
 };
 
 pub const morph: Strip = .{ .tx = 96, .ty = band_row, .frames = 4, .w = cell_w, .h = cell_h };
+
+// the dash's afterimages as picked: the lean as one color silhouette, ink kept, dithered thinner
+// with age (sky, blue, purple, navy), baked by agent/art/cyborg/afterimages.py below the band
+pub const afterimage_w = dash_w;
+const afterimage_row = band_row + cell_h;
+const afterimage_tints = 4;
+const tint_by_age = [_]u8{ 0, 0, 1, 2, 3 };
+
+pub fn afterimage(d: Dir, age: usize) u32 {
+    const block: u8 = switch (d) {
+        .down => 0,
+        .up => 1,
+        .right, .left => 2,
+    };
+    const tint = tint_by_age[@min(age, tint_by_age.len - 1)];
+    const tx = (tint * 3 + block) * afterimage_w;
+    return @bitCast(Cell{ .tx = tx, .ty = afterimage_row, .flip = d == .left });
+}
+
+test "afterimages: each age and facing has its own cell under the band, left mirrors right" {
+    var seen: [afterimage_tints * 3]bool = @splat(false);
+    for (0..tint_by_age.len) |age| for ([_]Dir{ .down, .up, .right }) |d| {
+        const c: Cell = @bitCast(afterimage(d, age));
+        try std.testing.expect(c.ty == afterimage_row and c.tx + afterimage_w <= 36);
+        try std.testing.expect(c.tx % afterimage_w == 0 and !c.flip);
+        seen[c.tx / afterimage_w] = true;
+        const l: Cell = @bitCast(afterimage(.left, age));
+        try std.testing.expect(l.flip and l.tx == @as(Cell, @bitCast(afterimage(.right, age))).tx);
+    };
+    for (seen) |s| try std.testing.expect(s);
+}
 
 test "the cyborg's band stays inside the sheet's free rows and no strip overlaps another" {
     const strips = [_]Strips{ look.idle, look.move, look.roll, look.hurt, look.hurt_flash };

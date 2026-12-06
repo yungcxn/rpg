@@ -8,6 +8,7 @@ const rustle = @import("rustle.zig");
 const Limiter = @import("Limiter.zig");
 const pan_split = @import("pan.zig");
 pub const call = @import("call.zig");
+pub const adpcm = @import("adpcm.zig");
 
 const Mixer = @This();
 
@@ -31,6 +32,12 @@ pub const side = pan_split.side;
 pub const pitch_unit = 256;
 const frac_bits = 8;
 
+// float: the bus in f32 (today); int: q15 filters, an i16 echo ring, the integer limiter
+pub const Math = enum { float, int };
+const Echo = union { float: [echo_cap]f32, int: [echo_cap]i16 };
+const lowpass_q15: i64 = @intFromFloat(@round(lowpass * 32768));
+const ambience_q12: i32 = @intFromFloat(@round(ambience_gain * 4096));
+
 // a bed's target: gain (`full` = the spec's level), pan and drive (a cricket: chirps a
 // minute; a driven noise bed: its swell; the rustle: grains a second)
 pub const Level = struct { gain: u8 = 0, pan: i8 = 0, drive: u8 = 0 };
@@ -47,13 +54,21 @@ pub const Room = struct {
 };
 
 sound: [voices][]const i16 = @splat(&.{}),
+// a voice plays adpcm when its stream has a length
+stream: [voices]adpcm.Stream = @splat(.{}),
 // fixed point, `frac_bits` below the sample index
 pos: [voices]u32 = @splat(0),
 speed: [voices]u32 = @splat(pitch_unit),
 // per voice and side volume, `full` = as rendered
 gain: [voices][channels]i32 = @splat(.{ full, full }),
 lowpass_state: [channels]f32 = @splat(0),
-echo: [echo_cap]f32 = @splat(0),
+math: Math = .float,
+echo: Echo = .{ .float = @splat(0) },
+// the int bus: in 1/256 of a sample step (delay in 1/256 samples)
+lowpass_q8: [channels]i64 = @splat(0),
+echo_lowpass_q8: i64 = 0,
+echo_delay_q8: i32 = 80 * synth.rate / 1000 * 256,
+limiter_int: Limiter.Int = .{},
 echo_write_at: u32 = 0,
 echo_lowpass: f32 = 0,
 room: Room = .{},
@@ -88,24 +103,45 @@ pub fn set_room(self: *Mixer, room: Room) void {
     self.room = room;
 }
 
+pub fn set_math(self: *Mixer, math: Math) void {
+    self.math = math;
+    self.echo = switch (math) {
+        .float => .{ .float = @splat(0) },
+        .int => .{ .int = @splat(0) },
+    };
+}
+
 pub fn play(self: *Mixer, samples: []const i16, gain: u8, pan: i8, pitch: i8) void {
+    const pick = self.start(gain, pan, pitch);
+    self.sound[pick] = samples;
+}
+
+// an adpcm sound of `len` samples (adpcm.encode), decoded as it plays
+pub fn play_adpcm(self: *Mixer, data: []const u8, len: u32, gain: u8, pan: i8, pitch: i8) void {
+    const pick = self.start(gain, pan, pitch);
+    self.stream[pick] = .init(data, len);
+}
+
+fn start(self: *Mixer, gain: u8, pan: i8, pitch: i8) usize {
     var pick: usize = 0;
     var least: usize = std.math.maxInt(usize);
-    for (self.sound, self.pos, 0..) |sound, position, voice| {
-        const left = sound.len -| (position >> frac_bits);
+    for (self.sound, self.stream, self.pos, 0..) |sound, stream, position, voice| {
+        const left = @max(sound.len, stream.len) -| (position >> frac_bits);
         if (left < least) {
             least = left;
             pick = voice;
         }
     }
     const shares = pan_split.sides(std.math.clamp(pan, -side, side));
-    self.sound[pick] = samples;
+    self.sound[pick] = &.{};
+    self.stream[pick] = .{};
     self.pos[pick] = 0;
     self.speed[pick] = @intCast(pitch_unit + @as(i32, pitch));
     self.gain[pick] = .{
         @divTrunc(@as(i32, gain) * shares[0], side),
         @divTrunc(@as(i32, gain) * shares[1], side),
     };
+    return pick;
 }
 
 // `out` holds left, right pairs
@@ -119,16 +155,31 @@ pub fn mix(self: *Mixer, out: []i16) void {
 }
 
 fn mix_block(self: *Mixer, out: []i16) void {
+    switch (self.math) {
+        inline else => |math| self.mix_block_as(math, out),
+    }
+}
+
+fn mix_block_as(self: *Mixer, comptime math: Math, out: []i16) void {
     const frames = out.len / channels;
     var dry: [block_frames * channels]i32 = @splat(0);
-    for (&self.sound, &self.pos, self.speed, self.gain) |sound, *pos, speed, side_gain| {
+    for (&self.sound, &self.stream, &self.pos, self.speed, self.gain) |
+        sound,
+        *stream,
+        *pos,
+        speed,
+        side_gain,
+    | {
+        const len = @max(sound.len, stream.len);
         for (0..frames) |frame| {
             const sample_at = pos.* >> frac_bits;
-            if (sample_at >= sound.len) break;
+            if (sample_at >= len) break;
             const frac: i32 = @intCast(pos.* & (pitch_unit - 1));
-            const current: i32 = sound[sample_at];
-            const next: i32 = if (sample_at + 1 < sound.len) sound[sample_at + 1] else 0;
-            const value = current + ((next - current) * frac >> frac_bits);
+            const two: [2]i32 = if (stream.len > 0) stream.pair(sample_at) else .{
+                sound[sample_at],
+                if (sample_at + 1 < sound.len) sound[sample_at + 1] else 0,
+            };
+            const value = two[0] + ((two[1] - two[0]) * frac >> frac_bits);
             for (0..channels) |channel| {
                 dry[frame * channels + channel] += @divTrunc(value * side_gain[channel], full);
             }
@@ -161,9 +212,10 @@ fn mix_block(self: *Mixer, out: []i16) void {
             state.rustle.add(spec_rustle, wild[0..out.len], gain, level.pan, level.drive);
         },
     };
-    for (dry[0..out.len], wild[0..out.len]) |*d, w| d.* += scaled(w);
-    for (send[0..frames], wild_send[0..frames]) |*d, w| d.* += scaled(w);
+    for (dry[0..out.len], wild[0..out.len]) |*d, w| d.* += scaled(math, w);
+    for (send[0..frames], wild_send[0..frames]) |*d, w| d.* += scaled(math, w);
     const want = self.glide_room(frames);
+    if (math == .int) return self.bus_int(out, &dry, &send, &beds, want);
     const room = self.room_now;
     for (0..frames) |frame| {
         for (&self.lowpass_state, 0..) |*state, channel| {
@@ -180,7 +232,7 @@ fn mix_block(self: *Mixer, out: []i16) void {
         self.echo_lowpass += room.damp * (delayed - self.echo_lowpass);
         const mid = (self.lowpass_state[0] + self.lowpass_state[1]) / 2 +
             @as(f32, @floatFromInt(send[frame]));
-        self.echo[self.echo_write_at] = mid + room.feedback * self.echo_lowpass;
+        self.echo.float[self.echo_write_at] = mid + room.feedback * self.echo_lowpass;
         self.echo_write_at = (self.echo_write_at + 1) % echo_cap;
         var pair: [channels]f32 = undefined;
         for (self.lowpass_state, &pair, 0..) |state, *slot, channel| {
@@ -198,8 +250,63 @@ fn mix_block(self: *Mixer, out: []i16) void {
     }
 }
 
-fn scaled(v: i32) i32 {
+fn scaled(comptime math: Math, v: i32) i32 {
+    if (math == .int) return (v * ambience_q12 + 2048) >> 12;
     return @intFromFloat(@round(@as(f32, @floatFromInt(v)) * ambience_gain));
+}
+
+fn q15(x: f32) i64 {
+    return @intFromFloat(@round(x * 32768));
+}
+
+fn round_q8(x: i64) i32 {
+    return @intCast(std.math.clamp((x + 128) >> 8, -(1 << 30), 1 << 30));
+}
+
+// the bus after the sums in integers: low pass, gliding echo, limiter (same shape as float)
+fn bus_int(
+    self: *Mixer,
+    out: []i16,
+    dry: []const i32,
+    send: []const i32,
+    beds: []const f32,
+    want: f32,
+) void {
+    const frames = out.len / channels;
+    const room = self.room_now;
+    const feedback = q15(room.feedback);
+    const wet = q15(room.wet);
+    const damp = q15(room.damp);
+    const want_q8: i32 = @intFromFloat(@round(want * 256));
+    const glide_q8: i32 = @intFromFloat(delay_glide * 256);
+    const ring = &self.echo.int;
+    for (0..frames) |frame| {
+        for (&self.lowpass_q8, 0..) |*state, channel| {
+            const input = @as(i64, dry[frame * channels + channel]) << 8;
+            state.* += (input - state.*) * lowpass_q15 >> 15;
+        }
+        self.echo_delay_q8 += std.math.clamp(want_q8 - self.echo_delay_q8, -glide_q8, glide_q8);
+        const back: u32 = @intCast(self.echo_delay_q8 >> 8);
+        const frac: i64 = self.echo_delay_q8 & 255;
+        const newer = (self.echo_write_at + echo_cap - back) % echo_cap;
+        const older = if (newer == 0) echo_cap - 1 else newer - 1;
+        const delayed = @as(i64, ring[newer]) * 256 + (@as(i64, ring[older]) - ring[newer]) * frac;
+        self.echo_lowpass_q8 += damp * (delayed - self.echo_lowpass_q8) >> 15;
+        const avg = @divTrunc(self.lowpass_q8[0] + self.lowpass_q8[1], 2);
+        const mid = avg + (@as(i64, send[frame]) << 8);
+        const back_in = round_q8(mid + (feedback * self.echo_lowpass_q8 >> 15));
+        ring[self.echo_write_at] = @intCast(std.math.clamp(back_in, -32768, 32767));
+        self.echo_write_at = if (self.echo_write_at + 1 == echo_cap) 0 else self.echo_write_at + 1;
+        var pair: [channels]i32 = undefined;
+        for (self.lowpass_q8, &pair, 0..) |state, *slot, channel| {
+            const bed_now: i32 = @intFromFloat(@round(beds[frame * channels + channel]));
+            slot.* = round_q8(state + (wet * delayed >> 15)) + bed_now;
+        }
+        self.limiter_int.frame(&pair);
+        for (pair, 0..) |value, channel| {
+            out[frame * channels + channel] = @intCast(std.math.clamp(value, -32768, 32767));
+        }
+    }
 }
 
 // the echo `echo_delay_samples` back, linear in between
@@ -209,7 +316,7 @@ fn echo_tap(self: *const Mixer) f32 {
     const back_samples: u32 = @intFromFloat(back);
     const newer = (self.echo_write_at + echo_cap - back_samples) % echo_cap;
     const older = (newer + echo_cap - 1) % echo_cap;
-    return self.echo[newer] + (self.echo[older] - self.echo[newer]) * frac;
+    return self.echo.float[newer] + (self.echo.float[older] - self.echo.float[newer]) * frac;
 }
 
 // glides the room values a block on, returns the delay the echo glides to
@@ -384,4 +491,86 @@ test "an echo tail stays click free while its delay glides, in tick sized pieces
         meter.add(&out);
     }
     try std.testing.expectEqual(@as(u64, 0), meter.result().clicks);
+}
+
+test "the int bus: sums exactly, quiet passes the limiter, a loud stack stays clean" {
+    const t = std.testing;
+    const Meter = @import("meter.zig");
+    var m: Mixer = .{};
+    m.set_math(.int);
+    const steady: [400]i16 = @splat(1000);
+    const loud: [400]i16 = @splat(20000);
+    m.play(&steady, full, 0, 0);
+    m.play(&loud, full, 0, 0);
+    var out: [800 * channels]i16 = undefined;
+    m.mix(&out);
+    try t.expectEqual(@as(i16, 21000), out[300 * channels]);
+    try t.expectEqual(@as(i16, 21000), out[300 * channels + 1]);
+    var tone: [3000]i16 = undefined;
+    for (&tone, 0..) |*s, i| {
+        const x: f32 = @floatFromInt(i);
+        const hann = 0.5 - 0.5 * @cos(std.math.tau * x / tone.len);
+        s.* = @intFromFloat(30000 * @sin(x * 0.07) * hann);
+    }
+    var stack: Mixer = .{};
+    stack.set_math(.int);
+    for (0..8) |_| stack.play(&tone, full, 0, 0);
+    var big: [6000 * channels]i16 = undefined;
+    stack.mix(&big);
+    var loudest: u32 = 0;
+    for (big) |s| loudest = @max(loudest, @abs(@as(i32, s)));
+    try t.expect(loudest <= 30000 and loudest > @as(u32, @intFromFloat(Limiter.ceiling)) - 1000);
+    var meter: Meter = .init(synth.rate, channels);
+    meter.add(&big);
+    try t.expectEqual(@as(u64, 0), meter.result().clicks);
+    var quiet: Mixer = .{};
+    quiet.set_math(.int);
+    quiet.play(&tone, full / 2, 0, 0);
+    quiet.mix(&big);
+    try t.expectEqual(Limiter.Int.one, quiet.limiter_int.gain);
+}
+
+test "int and float buses agree within a few steps through a gliding echo and pans" {
+    var tone: [synth.rate / 5]i16 = undefined;
+    for (&tone, 0..) |*s, i| {
+        const x: f32 = @as(f32, @floatFromInt(i)) / tone.len;
+        const hann = 0.5 - 0.5 * @cos(std.math.tau * x);
+        s.* = @intFromFloat(12000 * hann * @sin(std.math.tau * 300 * x));
+    }
+    var pair: [2]Mixer = .{ .{}, .{} };
+    pair[1].set_math(.int);
+    var outs: [2][533 * channels]i16 = undefined;
+    var worst: i32 = 0;
+    for (0..60) |tick| {
+        for (&pair, &outs) |*m, *o| {
+            if (tick == 0) m.play(&tone, full, -side / 2, 0);
+            if (tick == 10) m.play(&tone, full / 2, side, 20);
+            if (tick == 20) m.set_room(.{ .delay_ms = 200, .feedback = 0.6, .wet = 0.5 });
+            m.mix(o);
+        }
+        for (outs[0], outs[1]) |a, b| {
+            worst = @max(worst, @as(i32, @intCast(@abs(@as(i32, a) - b))));
+        }
+    }
+    try std.testing.expect(worst <= 8);
+}
+
+test "an adpcm voice plays what the codec decodes, through pitch and to its end" {
+    var pcm: [700]i16 = undefined;
+    for (&pcm, 0..) |*s, i| s.* = @intFromFloat(9000 * @sin(@as(f32, @floatFromInt(i)) * 0.03));
+    var data: [adpcm.bytes_of(700)]u8 = undefined;
+    adpcm.encode(&pcm, &data);
+    var decoded: [700]i16 = undefined;
+    adpcm.decode_all(&data, &decoded);
+    for ([_]i8{ 0, 100, -60 }) |pitch| {
+        var a: Mixer = .{};
+        var b: Mixer = .{};
+        a.play(&decoded, full, 0, pitch);
+        b.play_adpcm(&data, 700, full, 0, pitch);
+        var oa: [1500 * channels]i16 = undefined;
+        var ob: [1500 * channels]i16 = undefined;
+        a.mix(&oa);
+        b.mix(&ob);
+        try std.testing.expectEqualSlices(i16, &oa, &ob);
+    }
 }

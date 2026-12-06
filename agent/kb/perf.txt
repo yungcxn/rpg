@@ -84,6 +84,14 @@ loads stay at low clocks, a showing load is a stress run that needs the user's O
   with elevation apart, or index + normal + height in one 16 bit texel (one fetch)
 - sfx i16 32 khz (~1.7 MB cached pcm): brr style 4 bit adpcm ~0.48 MB, lossy, the user's
   ear decides; mixer f32 echo ring 32 KB -> i16, q15 filters (clicks test guards)
+2026-12-06 lane perf-material (zig build ab -Doptimize=ReleaseFast -- <dir>, tests/ab.zig):
+- sfx 2426276 bytes pcm -> 682416 adpcm (brr style, 16 samples in 9 bytes, 28.1 %), snr
+  22.9..58.2 db (median 32.6) through the mixer, clicks equal on both sides; an adpcm voice
+  ~1.2 us a tick more than a pcm one (8.10 vs 9.27 us, one voice plus the bus)
+- int bus (q15 low pass, i16 echo ring, integer limiter): 6.87 vs float 6.86 us a tick, at
+  most 1 lsb apart in 3 scenes; only the ring halves (32 -> 16 KB once the f32 path goes)
+- material: an r32 texture, 16 bit a px two to a word, 6.55 MB; 8 bit saves 3.27 MB vram
+  and no fetch (elevation would move to the map): not built
 2026-12-03 light pass on luma (lane audit; gpu_ms from ctl probe, plain loads, noise):
 - PackedLight 16 bytes (x, y, luma f32, Shape: radius 1/32 px u15, height 1/64 px u16,
   warm = red over blue), the frame's Light stays 32 bytes (captures); ambient and sun push
@@ -160,6 +168,30 @@ missed on an identical file (linecap.zig 10.9 s against 0.005 s in its own cache
 the absolute path, so worktrees cannot share; every lane builds cold once.
 - fixed 2026-12-06: tile_empty reads the blob bytes again (sheet.blob_tile_empty, both atlases).
 
+compile loop, 2026-12-06 build-time (lane at 0d9a01c; load average beside each number, 20 cpus):
+how: the compiler's own report without the webui: the rpg build-exe line from zig build
+--verbose, run with --listen=- --time-report -fno-emit-bin and a fresh --cache-dir, stdin
+gets update then exit (two 8 byte headers, tags 1 and 0); the time_report message body is
+Server.Message.TimeReport, then per decl name, file u32, count u32, sema, codegen, link u64
+(lib/build-web/time_report.zig). Decl times are exclusive: they sum to the sema total.
+- 0d9a01c debug: cold install 103 s (load 3); analysis 93 s (load 3.5): cards/info.zig plates
+  59.0 s and about_box 9.7 s, world overworld 10.3, scene/robot tops 6.6, fit inked 2.8,
+  art/sheet material 1.2, art/ui upright+bold+cursive 1.3, tree/spots 0.6, keycaps 0.2; all
+  other decls together 0.7 s. Comptime data is 99 percent of the analysis.
+- cause: fit.atlas_pixel read art.menu.texels (the u32 view, the 03eb82b trap); plates runs
+  flat_rect on the menu atlas per card. Reading the blob with readInt (sheet.menu_pixel):
+  plates 0.16 s; analysis 26 s (load 5, again 26 s at 14); debug install one line edit
+  26 s (load 12).
+- reading a byte per pixel (blob[i] >> shift) instead of readInt of 4 bytes: 69 s, tops 31 s,
+  inked 17 s: element indexing of a big comptime array is ~5x slower; keep readInt.
+- what is left (patched, load 5): overworld 10.6, tops 7.1, inked 3.0, material 1.2, ui 1.4,
+  spots 0.6, the rest under 1 s together. Under load 28 the same overworld took 19.6 s.
+- ReleaseFast (patched): install cold 45 s, one line edit 44 s (load 13); report: sema 28.5 s,
+  llvm emit 19.6 s, codegen 0.3 (load 17). zig build install -Doptimize=ReleaseFast
+  -fincremental --watch works in 0.17.1: first build 137 s (load 36), a comment edit 20.7 s
+  (load 29): sema is incremental, llvm re-emits the whole module each update. It keeps 13
+  compiler processes alive (one per artifact).
+
 cost per system, 2026-12-06 (rtx 3070 ti, offscreen 1280x720, machine load average 4 to 7: other
 lanes' builds ran; not alone, so read the numbers as an upper bound):
 
@@ -212,3 +244,26 @@ build time decisions (the user 2026-12-06, lane build-time result in agent/crew/
   layout struct shared by tool and game, a layout stamp in the blob header the game checks at
   comptime (catches writer and reader drift). A gate guard fails when one decl's analysis
   passes ~2 s.
+- next (the user 2026-12-06, q and a): map-native (map.build runs natively in tools/world.zig,
+  a map edit ~2 s of tool time) and the tree spots as a blob too, one lane.
+
+compile loop, 2026-12-06 bin-reps (zig 0.17.1, 0d9a01c + the menu_pixel fix, load 3.5-5):
+- comptime data moved to host tool blobs (tools/blob.zig codec, a layout stamp per blob):
+  tools/ink.zig (the sheet's ink per tile and pixel column, from colors.bin) feeds robot tops,
+  fit inked, the font widths and the key widths; tools/world.zig runs map.build() at its own
+  comptime and writes the World; the game reads it back at comptime.
+- sema per decl (agent/tools/decls.zig): overworld 10.1 s -> 0.37, tops 7.1 -> 0.36, inked
+  3.0 -> 0, font widths 1.4 -> 0, sheet/material/menu image headers 1.8 -> 0 (the header and
+  its assert went through the u32 view; readInt now). Whole sema 26 s -> 2.5 s. Left: spots
+  0.56 s, cards plates 0.16, about_lines 0.13.
+- reading the World blob element by element with readInt at comptime cost 4.8 s; one
+  @bitCast of a copied byte array per plain array (ints, byte enums, arrays of them) 0.37 s.
+  zig refuses to bitcast bytes to bool: bool arrays copy the bytes and compare each.
+- the user's loop, zig build install after a one line game edit (the run step builds the same):
+  release fast 42.2 s -> 20.4 s (the llvm floor), debug 25.3 s -> 2.9 s. A map.zig edit:
+  release fast 42.1 s -> 31.3 s, debug 13.6 s: the world tool's compile runs the map at
+  comptime (about 10 s) before the game compile. A cold release fast install 52 s -> 31 s.
+- the gate's zig build check test in the lane: 58 s at load 4-7 (perf.txt had 65 s at load 27
+  with the fix alone; not comparable loads).
+- guard: gate step zig run agent/tools/decls.zig (16 s in the lane gate, a sema-only compile
+  in .zig-cache-decls) fails when one decl's sema passes 2000 ms.

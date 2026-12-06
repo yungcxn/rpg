@@ -4,13 +4,11 @@ const std = @import("std");
 const engine = @import("engine");
 
 const cell_file = @import("cell.zig");
-const sheet_file = @import("sheet.zig");
+const ink = @import("ink.zig");
 
 const cell = cell_file.cell;
 const glowing = cell_file.glowing;
 const empty = cell_file.empty;
-const pixel = sheet_file.pixel;
-const tile_px = engine.Renderer.tile_px;
 const Cell = engine.Renderer.Cell;
 
 pub const heart_full = cell(0, 22);
@@ -37,15 +35,8 @@ pub const font = struct {
     pub const bold = widths(.bold);
 
     fn widths(face: Face) [chars.len]u8 {
-        @setEvalBranchQuota(1_000_000);
         var out: [chars.len]u8 = undefined;
-        for (&out, 0..) |*w, i| {
-            w.* = 0;
-            for (0..tile_px) |y| for (0..tile_px) |x| {
-                const p = pixel(i * tile_px + x, @as(usize, rows.get(face)) * tile_px + y);
-                if (p > 1) w.* = @max(w.*, x + 1);
-            };
-        }
+        for (&out, 0..) |*w, i| w.* = ink.tile(i, rows.get(face)).bright_w;
         return out;
     }
 };
@@ -118,14 +109,8 @@ pub const pad = struct {
     pub const dpad_right = cell(96, 85);
 
     pub fn width(c: u32) u8 {
-        @setEvalBranchQuota(100_000);
         const at: Cell = @bitCast(c);
-        var w: u8 = 0;
-        for (0..tile_px) |y| for (0..tile_px) |x| {
-            const p = pixel(@as(usize, at.tx) * tile_px + x, @as(usize, at.ty) * tile_px + y);
-            if (p != 0) w = @max(w, @as(u8, @intCast(x + 1)));
-        };
-        return w;
+        return ink.tile(at.tx, at.ty).x1;
     }
 };
 

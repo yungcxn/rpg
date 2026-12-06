@@ -1,5 +1,6 @@
 .zig-cache/
 .zig-cache-watch/
+.zig-cache-decls/
 zig-out/
 /rpg
 *.o

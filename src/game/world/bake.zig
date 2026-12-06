@@ -222,5 +222,6 @@ pub fn hash(x: u32, y: u32) u32 {
 
 fn is_ramp_tree(c: u32) bool {
     for (art.flora.trees.values) |t| if (t == c) return true;
+    for (art.flora.forest_trees) |t| if (t == c) return true;
     return false;
 }

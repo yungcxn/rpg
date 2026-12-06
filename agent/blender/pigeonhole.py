@@ -23,7 +23,7 @@ LOOKS = {
     # empty slot to the front as it files, the lamp on a bent stalk over its lid
     "b": "carousel",
 }
-LOOK = LOOKS[os.environ.get("PIGEON", "a")]
+LOOK = LOOKS[os.environ.get("PIGEON", "b")]
 
 CELL = (64, 48)
 GROUND = (32.0, 44.0)
@@ -31,6 +31,7 @@ TILT = 0.3
 
 BONES = [("root", None, (0, 0, 0), (0, 0, 1)), ("body", "root", (0, 0, 3), (0, 0, 4))]
 SLOTS = 6
+LAMPS = ("lamp", "lamp_hot", "lamp_off", "lamp_snow")
 # the tongs per state: arm length (px) of five crossed pairs of bars
 REACH = {"fold": 6.0, "half": 16.0, "out": 30.0}
 PAIRS = 5
@@ -45,7 +46,7 @@ def wheel(name, at, r=1.7):
 
 
 def lamps(bone, at, size):
-    for lamp in ("lamp", "lamp_hot", "lamp_off"):
+    for lamp in LAMPS:
         part(lamp, bone, "sphere", size, at, lamp)
 
 
@@ -164,7 +165,7 @@ def hidden(state="fold", full=0, shut=False, lamp="lamp"):
     hide += [f"full{i}" for i in range(full, SLOTS)]
     if not shut:
         hide += [n for n in ALL if n.startswith("slat")]
-    hide += [n for n in ("lamp", "lamp_hot", "lamp_off") if n != lamp]
+    hide += [n for n in LAMPS if n != lamp]
     return hide
 
 
@@ -186,7 +187,7 @@ def arms(lift, turn, **rest):
     return pose(arm_L=(lift, 0, turn), arm_R=(lift, 0, -turn), **rest)
 
 
-ROLL, CATCH, SPREAD, SHUT = 0, 100, 200, 300
+ROLL, CATCH, SPREAD, SHUT, JAM, FILE = 0, 100, 200, 300, 400, 500
 # the catch lift; the turn that brings both tips together over the middle at full reach
 LIFT = 55
 MEET = -math.degrees(math.atan2(TONG_ROOT[0], REACH["out"] * math.cos(math.radians(LIFT))))
@@ -200,38 +201,51 @@ def roll(i):
                 wheel_R=spin, eye=(0, 2 if i % 2 else -2, 0), drum=(0, -120, 0))
 
 
-# the catch with two slots full: the tongs reach up, tips together on the thing (0, 1), draw
-# it in and down (2, 3) to the next free slot, the lamp bows to file it (4); filed (5, 6): the
-# third slot lit, the carousel turns the next empty slot to the front
+# the catch with two slots full: the tongs reach up, tips together on the thing (0), the jaws
+# bite and the drum bobs up (1); the filing: draw it in (0) and down to the next free slot (1),
+# the lamp bows and the drum dips to push it home (2); filed (3, 4): the third slot lit, the
+# carousel turns the next empty slot to the front while the tongs settle
 def catch(i):
-    lift = (LIFT, LIFT, 30, 0, -10, HANG, HANG)[i]
-    turn = (MEET, MEET, MEET * 1.6, -6, -2, 4, 4)[i]
-    spin = -120 - (0, 0, 0, 0, 0, 30, 60)[i]
-    return arms(lift, turn, eye=(14 if i == 4 else 0, 0, 0), drum=(0, spin, 0),
-                body=("loc", 0, 0, 0.3 if i == 1 else 0))
+    return arms(LIFT, (MEET, MEET * 0.9)[i], eye=(0, (0, 4)[i], 0),
+                body=("loc", 0, 0, 0.5 * i), drum=(0, -120, 0))
+
+
+def filing(i):
+    lift = (50, 0, -10, HANG + 12, HANG)[i]
+    turn = (MEET * 1.6, -6, -2, 8, 4)[i]
+    eye = (6, 10, 18, -6, 0)[i]
+    spin = -120 - (0, 0, 0, 30, 60)[i]
+    sink = (0.4, -0.3, -0.7, 0.5, 0)[i]
+    return arms(lift, turn, eye=(eye, 0, 0), drum=(0, spin, 0), body=("loc", 0, 0, sink))
 
 
 ACTIONS = {
     "roll": [(ROLL + 8 * i, roll(i)) for i in range(5)],
-    "catch": [(CATCH + 6 * i, catch(i)) for i in range(7)],
-    # the post's wind up: both arms swing wide into a V, the lamp up
+    "catch": [(CATCH + 6 * i, catch(i)) for i in range(2)],
+    "file": [(FILE + 8 * i, filing(i)) for i in range(5)],
+    # the post's wind up: both arms swing wide into a V, the lamp up and snow (roll only)
     "spread": [(SPREAD, arms(42, 40, eye=(-10, 0, 0), drum=(0, -120, 0)))],
+    # jammed on a thing too big to file: the tongs half out and crossed askew, the drum
+    # wrenched off its turn, the lamp dark and bowed
+    "jam": [(JAM, pose(arm_L=(20, 0, -18), arm_R=(-8, 0, 30), eye=(18, 0, 6),
+                       drum=(0, -138, 0), body=("loc", 0, 0, -0.3)))],
     "shut": [(SHUT, arms(HANG - 20, 0, body=("loc", 0, 0, -0.4), eye=(30, 0, 0),
                          drum=(0, -120, 0)))],
 }
 
 FACINGS = ("down", "up", "right")
-CATCH_STATES = ("out", "out", "half", "fold", "fold", "fold", "fold")
-SHOTS = []
+FILE_STATES = ("half", "fold", "fold", "fold", "fold")
+SHOTS = [("pigeon_shut", "shut", "down", [SHUT], hidden(shut=True, lamp="lamp_off"))]
 for f in FACINGS:
     SHOTS.append((f"pigeon_roll_{f}", "roll", f, [ROLL + 8 * i for i in range(4)],
                   hidden(full=2)))
-    SHOTS.append((f"pigeon_full_{f}", "roll", f, [ROLL + 8 * i for i in range(4)],
-                  hidden(full=6)))
-    SHOTS.append((f"pigeon_shut_{f}", "shut", f, [SHUT], hidden(shut=True, lamp="lamp_off")))
     SHOTS.append((f"pigeon_spread_{f}", "spread", f, [SPREAD],
-                  hidden(state="out", full=2, lamp="lamp_hot")))
-    SHOTS.append((f"pigeon_catch_{f}", "catch", f, [CATCH + 6 * i for i in range(7)],
-                  [hidden(state=s, full=2 if i < 5 else 3) for i, s in enumerate(CATCH_STATES)]))
+                  hidden(state="out", full=2, lamp="lamp_snow")))
+    SHOTS.append((f"pigeon_jam_{f}", "jam", f, [JAM], hidden(state="half", full=2,
+                                                            lamp="lamp_off")))
+    SHOTS.append((f"pigeon_catch_{f}", "catch", f, [CATCH, CATCH + 6],
+                  hidden(state="out", full=2)))
+    SHOTS.append((f"pigeon_file_{f}", "file", f, [FILE + 8 * i for i in range(5)],
+                  [hidden(state=s, full=2 if i < 3 else 3) for i, s in enumerate(FILE_STATES)]))
 MARKS = {f"{s}.{side}": f"tip.{side}.{s}" for s in REACH for side in ("L", "R")}
 MARKS.update({f"slot{i}": f"slot{i}" for i in range(SLOTS)})

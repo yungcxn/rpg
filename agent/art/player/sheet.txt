@@ -52,3 +52,17 @@ stab_down 56 13 wide 3 paste neck agent/art/player/head_down.txt 8 11
 stab_up 68 13 wide 3 paste neck agent/art/player/head_up.txt 8 11
 stab_right 80 13 wide 3 paste neck agent/art/player/head_right.txt 8 11
 stab_left 92 13 wide 3 paste neck agent/art/player/head_left.txt 8 11
+# lift (squat, hold), carry walk and throw (lane human-round-1, 2026-12-06): 10 cells a
+# facing from col 48, row 15; the grip overlay (agent/art/player/grip.txt) is put at 88 15
+lift_down 48 15 paste neck agent/art/player/head_down.txt 8 11
+carry_down 50 15 paste neck agent/art/player/head_down.txt 8 11
+throw_down 56 15 paste neck agent/art/player/head_down.txt 8 11
+lift_up 58 15 paste neck agent/art/player/head_up.txt 8 11
+carry_up 60 15 paste neck agent/art/player/head_up.txt 8 11
+throw_up 66 15 paste neck agent/art/player/head_up.txt 8 11
+lift_right 68 15 paste neck agent/art/player/head_right.txt 8 11
+carry_right 70 15 paste neck agent/art/player/head_right.txt 8 11
+throw_right 76 15 paste neck agent/art/player/head_right.txt 8 11
+lift_left 78 15 paste neck agent/art/player/head_left.txt 8 11
+carry_left 80 15 paste neck agent/art/player/head_left.txt 8 11
+throw_left 86 15 paste neck agent/art/player/head_left.txt 8 11

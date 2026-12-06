@@ -14,6 +14,9 @@ pub const placed_px = 10.0;
 pub const call_ticks = 24;
 pub const circle_ticks = 90;
 pub const scatter_ticks = 180;
+pub const bed_ring_px = 20.0;
+pub const bed_behind_px = 34.0;
+pub const watch = [2]f32{ 0, 1 };
 
 const Row = struct {
     robot: u8 = 0,
@@ -157,5 +160,30 @@ pub fn scatter_from(h: *Herd, r: anytype, l: usize) void {
         row.call = 0;
         row.scatter = scatter_ticks;
         r.aim[j] = vec.unit(.{ m[0] - from[0], m[1] - from[1] });
+    };
+}
+
+// the night: the herd beds in a ring behind its leader's home, the leader at the edge watching
+pub fn bed(h: *const Herd, r: anytype, i: usize) ?[2]f32 {
+    if (r.row(i).herd == .leader) return r.home[i];
+    const l = h.leader(r, i) orelse return null;
+    if (r.state[l] != .patrol) return null;
+    var k: f32 = 0;
+    var n: f32 = 0;
+    for (h.slots.used()) |row| {
+        if (row.lead != l or row.lone) continue;
+        if (row.robot == i) k = n;
+        n += 1;
+    }
+    const half = r.row(l).size / 2;
+    const ring = [2]f32{
+        r.home[l][0] + half - watch[0] * bed_behind_px,
+        r.home[l][1] + half - watch[1] * bed_behind_px,
+    };
+    const angle = 2 * std.math.pi * (k + 0.5) / n;
+    const own = r.row(i).size / 2;
+    return .{
+        ring[0] + @cos(angle) * bed_ring_px - own,
+        ring[1] + @sin(angle) * bed_ring_px - own,
     };
 }

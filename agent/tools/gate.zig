@@ -19,6 +19,8 @@ const tail_lines = 40;
 
 const build = "zig build install test";
 const quick_build = "zig build check test";
+// one comptime decl past 2 s fails the gate (agent/tools/decls.zig)
+const decls = "zig run agent/tools/decls.zig";
 const docs = [_][]const u8{
     "zig fmt --check --exclude agent/crew src tools build.zig agent tests",
     "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
@@ -150,7 +152,9 @@ fn plan(
     }
 
     var cmds: std.ArrayList([]const u8) = .empty;
-    if (!o.quick or compiled) try cmds.append(arena, if (o.quick) quick_build else build);
+    if (!o.quick or compiled) {
+        try cmds.appendSlice(arena, &.{ if (o.quick) quick_build else build, decls });
+    }
     try cmds.appendSlice(arena, &docs);
     if (!o.quick or menu_art) try cmds.appendSlice(arena, &structure);
     for (tool_tests) |t|
@@ -305,27 +309,28 @@ test "the main checkout runs every step, a lane only what its changes reach" {
 
     const docs_only = [_][]const u8{"agent/kb/perf.txt"};
     const main_docs = try plan(arena, &docs_only, &.{}, all);
-    try std.testing.expectEqual(1 + docs.len + structure.len + 2, main_docs.cmds.items.len);
+    try std.testing.expectEqual(2 + docs.len + structure.len + 2, main_docs.cmds.items.len);
     const lane_docs = try plan(arena, &docs_only, &.{}, lane);
     try std.testing.expectEqual(docs.len, lane_docs.cmds.items.len);
 
     const game = [_][]const u8{ "src/game/Game.zig", "agent/tools/work.zig" };
     const lane_game = try plan(arena, &game, &.{"agent/tools/work.zig"}, lane);
     try std.testing.expectEqualStrings(quick_build, lane_game.cmds.items[0]);
-    try std.testing.expectEqual(1 + docs.len + 1, lane_game.cmds.items.len);
+    try std.testing.expectEqualStrings(decls, lane_game.cmds.items[1]);
+    try std.testing.expectEqual(2 + docs.len + 1, lane_game.cmds.items.len);
     try std.testing.expectEqual(lane_game.parallel, lane_game.second);
     const main_game = try plan(arena, &game, &.{"agent/tools/work.zig"}, all);
     try std.testing.expectEqualStrings(golden, main_game.cmds.items[main_game.parallel + 1]);
 
     const art = [_][]const u8{ "assets/menu.png", "proofs/Proofs/Health.lean" };
     const lane_art = try plan(arena, &art, &.{}, lane);
-    try std.testing.expectEqual(1 + docs.len + structure.len + 2, lane_art.cmds.items.len);
+    try std.testing.expectEqual(2 + docs.len + structure.len + 2, lane_art.cmds.items.len);
 
     const tool_only = [_][]const u8{"agent/tools/gate.zig"};
     const lane_tool = try plan(arena, &tool_only, &tool_only, lane);
     try std.testing.expectEqual(docs.len + 1, lane_tool.cmds.items.len);
     const lane_px = try plan(arena, &.{"agent/tools/px.zig"}, &.{}, lane);
-    try std.testing.expectEqual(1 + docs.len + structure.len, lane_px.cmds.items.len);
+    try std.testing.expectEqual(2 + docs.len + structure.len, lane_px.cmds.items.len);
 }
 
 test "--perf adds the perf check to the lone steps, before the gpu tests" {

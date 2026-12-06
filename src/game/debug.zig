@@ -13,6 +13,7 @@ const scene = @import("scene.zig");
 const text = @import("text.zig");
 const sight = @import("sight.zig");
 const perf = @import("perf.zig");
+const bend = @import("robots/bend.zig");
 
 const C = palette.Color;
 const Box = [4]f32;
@@ -39,6 +40,7 @@ const blocked: C = .red;
 const beam_end: C = .orange;
 const goal: C = .snow;
 const ahead: C = .pink;
+const blast_field: C = .sand;
 
 const circle_gap = 4;
 const line_gap = 2;
@@ -116,6 +118,7 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
     const mid = r.middle(i);
     const head = [2]f32{ mid[0], r.body_of(i)[1] - 1 };
     const state = r.state[i];
+    if (r.row(i).blast) |b| blast_area(cv, r, i, b);
     if (!r.alive(i)) return cv.label(head, &.{@tagName(state)});
     const off = [2]f32{ mid[0] - r.pos[i][0], mid[1] - r.pos[i][1] };
     const home = [2]f32{ r.home[i][0] + off[0], r.home[i][1] + off[1] };
@@ -150,6 +153,29 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
         r.tripods.of(i).lost,
     }) catch "";
     cv.label(head, &.{ now, bar, n });
+}
+
+fn blast_area(cv: *Canvas, r: *const robots_mod.Robots, i: usize, b: robots_mod.Blast) void {
+    const mid = r.middle(i);
+    const c: C = switch (r.state[i]) {
+        .down => return if (b.ring_harm > 0 and r.timer[i] > 0) cv.circle(mid, b.ring, winding),
+        .brace, .vent, .turn => blast_field,
+        .hiss => winding,
+        .bang => striking,
+        else => return,
+    };
+    const half = std.math.degreesToRadians(b.cone / 2);
+    const dir = r.blasters.cone(i);
+    for ([2]f32{ -half, half }) |a| {
+        const e = bend.turn(dir, a);
+        cv.line(mid, .{ mid[0] + e[0] * b.depth, mid[1] + e[1] * b.depth }, c);
+    }
+    const n = @max(2, @round(2 * half * b.depth / circle_gap));
+    var k: f32 = 0;
+    while (k <= n) : (k += 1) {
+        const e = bend.turn(dir, -half + 2 * half * k / n);
+        cv.dot(.{ @floor(mid[0] + e[0] * b.depth), @floor(mid[1] + e[1] * b.depth) }, c);
+    }
 }
 
 fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: robots_mod.Beam) void {

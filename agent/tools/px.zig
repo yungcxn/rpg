@@ -348,9 +348,19 @@ const commands = [_]Command{
         .args = "<file.tri> <spec>",
         .help =
         \\render and put many shots: spec lines `<shot> <tx> <ty> [shift <px> <px>] [raster
-        \\options]`
+        \\options]`; patch <file> lays a recorded hand fix over the render (px patch)
         ,
         .run = shot.rasterize_command,
+    },
+    .{
+        .name = "patch",
+        .args = "<file.tri> <spec> <dir>",
+        .help =
+        \\record the hand fixes on the sheet: per spec line the px that differ from its render
+        \\(no patch) into <dir>/<shot>_<x>_<y>.txt, ? keeps the render; run it with the export
+        \\the sheet came from (a re-export's flipped ties would be recorded as fixes)
+        ,
+        .run = shot.patch_command,
     },
     .{
         .name = "raster",
@@ -433,6 +443,7 @@ test {
     _ = Sheet;
     _ = @import("px/args.zig");
     _ = shot;
+    _ = @import("px/patch.zig");
     _ = spots;
     _ = kinks;
     _ = tree_bake;

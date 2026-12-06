@@ -48,6 +48,7 @@ pub fn build() World {
     fields.rooted(&b, 14, 25, art.flora.short, 2, 3);
     fields.rooted(&b, 19, 53, art.flora.broad, 3, 5);
     fields.rooted(&b, 6, 16, art.flora.broad, 3, 5);
+    fields.rooted(&b, 46, 11, art.flora.willow, 3, 4);
     b.tree(9, 19);
     fields.ramp_tree(&b, 4, 22, .dark);
     fields.rooted(&b, 10, 24, art.flora.short_gold, 2, 3);
@@ -136,11 +137,14 @@ pub fn build() World {
     b.robot(.collie, 22, 25);
     b.robot(.banger, 86, 30);
     b.robot(.tripod, 51, 52);
+    b.robot(.pigeonhole, 25, 19);
 
     b.pickup(37, 30, .lantern);
     b.heart_piece(43, 29);
     b.pickup(36, 47, .apple);
     b.pickup(39, 49, .apple);
+
+    fields.undergrowth(&b);
 
     const spawn = [2]i32{ 40, 29 };
     b.require_free(spawn[0], spawn[1] + 1);

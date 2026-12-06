@@ -62,8 +62,6 @@ const presses = std.enums.values(Press);
 // the ring is read only with the morph key, so it rides on it: no ring, the wolf's, the
 // cyborg's (a ring that cannot change yet reaches the player as no ring)
 const Extra = enum { none, swap, morph, morph_wolf, morph_cyborg };
-// the right hand cycles every blade and both scrolls
-const all_arms: combat.Arms = .initMany(&.{ .rusty, .great, .saber, .spark, .burst });
 const Bars = struct { tired: bool, mana: f32 };
 const bars = [_]Bars{
     .{ .tired = false, .mana = 100 },
@@ -104,7 +102,7 @@ fn input_at(i: usize) Player.Input {
         .mana = b.mana,
         .riposte_ok = riposte,
         .swap = extra == .swap,
-        .arms = all_arms,
+        .cycle = combat.all_in_hand,
         .morph = extra == .morph or extra == .morph_wolf or extra == .morph_cyborg,
         .ring = switch (extra) {
             .morph_wolf => .wolf,
@@ -393,7 +391,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
 
 const robots = sim.robots;
 const robot_home = [2]f32{ 40 * 16, 30 * 16 };
-const RobotEvent = enum { none, hit, parried, landed };
+const RobotEvent = enum { none, hit, parried, landed, thrown, knocked };
 const robot_busy_max = 400;
 const robot_states = std.EnumArray(robots.Kind, usize).init(.{
     .grazer = 817,
@@ -401,6 +399,8 @@ const robot_states = std.EnumArray(robots.Kind, usize).init(.{
     .collie = 2839,
     .banger = 6828,
     .tripod = 85957,
+    .kite = 3830,
+    .pigeonhole = 1357,
 });
 const grazer_exact_states = 92227;
 const hitter_px = 30;
@@ -440,7 +440,7 @@ fn scenes_of(k: robots.Kind) []const Scene {
         .grazer => &grazer_scenes,
         .crab => &crab_scenes,
         .collie => &collie_scenes,
-        .banger, .tripod => &no_scenes,
+        .banger, .tripod, .kite, .pigeonhole => &no_scenes,
     };
 }
 
@@ -496,6 +496,7 @@ const RobotKey = struct {
     legs: u8,
     leg_running: bool,
     spun: bool,
+    reel: std.meta.Child(@FieldType(robots.Robots, "reels")),
 };
 
 fn robot_key(r: *const robots.Robots) RobotKey {
@@ -514,6 +515,7 @@ fn robot_key(r: *const robots.Robots) RobotKey {
         .legs = r.tripods.of(0).legs,
         .leg_running = r.tripods.of(0).leg_clock > 0,
         .spun = r.row(0).blast != null and r.blasters.spun[r.blasters.slot[0]],
+        .reel = r.reels[0],
     };
 }
 
@@ -580,6 +582,12 @@ fn robot_event(r: robots.Robots, at: [2]f32, ev: RobotEvent, blow: Blow) robots.
         },
         .parried => if (n.lunging(0) and n.strike(0).parry) n.parried(0, at),
         .landed => if (n.lunging(0)) n.landed(0),
+        .thrown => if (n.row(0).decoy != null) {
+            _ = robots.Decoy.catches(&n, 0, robots.Decoy.mouth(&n, 0, n.row(0).decoy.?), at);
+        },
+        .knocked => if (n.row(0).decoy) |d| if (n.state[0] == .windup) {
+            _ = robots.Decoy.jam(&n, 0, d);
+        },
     }
     return n;
 }
@@ -718,7 +726,15 @@ fn turnable(c: *const robots.Creature, a: RobotKey, band: f32) bool {
     };
 }
 
-const Step = struct { a: RobotKey, ex: Scene, ev: RobotEvent, blow: Blow, band: f32 };
+// met: the state the event meets, after this step's tick
+const Step = struct {
+    a: RobotKey,
+    met: robots.State,
+    ex: Scene,
+    ev: RobotEvent,
+    blow: Blow,
+    band: f32,
+};
 
 fn special_fail(comptime what: []const u8, st: Step, hit: robots.Hit, b: RobotKey) Fail {
     const fmt = "specialty: " ++ what ++
@@ -749,6 +765,22 @@ fn check_special_step(c: *const robots.Creature, st: Step, hit: robots.Hit, b: R
                 return special_fail("blind past its time", st, hit, b);
             if (!done and !(b.state == .blind and b.timer == a.timer - 1))
                 return special_fail("blind cut short", st, hit, b);
+        }
+    }
+    if (c.decoy) |d| {
+        const thrown_in = st.ev == .thrown and st.met == .windup;
+        if (b.state == .file and a.state != .file and !(thrown_in and b.timer == d.file))
+            return special_fail("filing without a throw into the open V", st, hit, b);
+        if (thrown_in and b.state != .file) return special_fail("a throw into the V", st, hit, b);
+        if (st.ev == .thrown and st.met != .windup and b.state == .file and a.state != .file)
+            return special_fail("a catch with the V shut", st, hit, b);
+        if (st.ev == .knocked and st.met == .windup and !(b.state == .open and b.timer == d.jam))
+            return special_fail("a knocked machine in the V that does not jam", st, hit, b);
+        if (a.state == .file and idle and near) {
+            const done = a.timer <= 1;
+            if (done and b.state != .chase) return special_fail("filing past its time", st, hit, b);
+            if (!done and !(b.state == .file and b.timer == a.timer - 1))
+                return special_fail("filing cut short", st, hit, b);
         }
     }
     if (c.freewheel) |f| {
@@ -894,6 +926,7 @@ fn reachable(c: *const robots.Creature) std.EnumSet(robots.State) {
     if (c.lawn == null) s.remove(.blind);
     if (c.freewheel == null) s.remove(.roll);
     if (c.shed == null) s.remove(.fetch);
+    if (c.decoy == null) s.remove(.file);
     if (c.blast == null) {
         for ([_]robots.State{ .brace, .hiss, .bang, .vent, .turn }) |b| s.remove(b);
     } else s.remove(.alert);
@@ -961,6 +994,7 @@ fn explore_robot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !u
                     try check_robot_step(c, a, sighted, band, ev, blow, robot_key(&n));
                     const stepped: Step = .{
                         .a = a,
+                        .met = ticked.state[0],
                         .ex = ex,
                         .ev = ev,
                         .blow = blow,

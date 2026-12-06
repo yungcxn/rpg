@@ -139,6 +139,8 @@ pub const Inventory = struct {
     // the left hand: three quickslots of lantern and rings, the active one is in hand
     left: [quickslots]?Item = @splat(null),
     left_at: u8 = 0,
+    // the right hand: the blades and every owned scroll in the order the bag set
+    right: combat.Cycle = .{},
     // consumables: slot s holds count[s] of item[s], slots 0..len are used
     item: [bag_slots]Item = undefined,
     count: [bag_slots]u8 = @splat(0),
@@ -153,6 +155,10 @@ pub const Inventory = struct {
             if (new and about.hand == .left) {
                 const free = std.mem.indexOfScalar(?Item, &self.left, null);
                 if (free) |slot| self.left[slot] = item;
+            }
+            if (new and about.scroll != null) {
+                self.right.order[self.right.len] = about.scroll.?;
+                self.right.len += 1;
             }
             return true;
         }
@@ -226,17 +232,33 @@ pub const Inventory = struct {
         self.left_at = (self.left_at + 1) % quickslots;
     }
 
-    // a left item from the bag into the active quickslot, what was there back to the bag;
-    // the one already there: the slot empties
-    pub fn put_left(self: *Inventory, item: Item) void {
+    // an owned left item into quickslot k: out of the slot it was in, k's old item back to
+    // the bag
+    pub fn put_left_at(self: *Inventory, item: Item, k: u8) void {
         if (info.get(item).hand != .left or !self.keys.contains(item)) return;
-        const here = &self.left[self.left_at];
-        if (here.* == item) {
-            here.* = null;
-            return;
+        if (std.mem.indexOfScalar(?Item, &self.left, item)) |was| self.left[was] = null;
+        self.left[k] = item;
+    }
+
+    pub fn put_left(self: *Inventory, item: Item) void {
+        self.put_left_at(item, self.left_at);
+    }
+
+    // quickslot k's item back to the bag, the slot empty
+    pub fn unslot(self: *Inventory, k: u8) void {
+        self.left[k] = null;
+    }
+
+    // the right hand's class at place `from` moves to place `to`, the ones between close up
+    pub fn move_right(self: *Inventory, from: u8, to: u8) void {
+        const order = self.right.order[0..self.right.len];
+        const w = order[from];
+        if (from < to) {
+            std.mem.copyForwards(combat.Weapon, order[from..to], order[from + 1 .. to + 1]);
+        } else {
+            std.mem.copyBackwards(combat.Weapon, order[to + 1 .. from + 1], order[to..from]);
         }
-        if (std.mem.indexOfScalar(?Item, &self.left, item)) |slot| self.left[slot] = here.*;
-        here.* = item;
+        order[to] = w;
     }
 
     pub fn slotted(self: *const Inventory, item: Item) bool {
@@ -257,10 +279,7 @@ pub const Inventory = struct {
 
     // what the right hand cycles: the blades and every owned scroll
     pub fn arms(self: *const Inventory) combat.Arms {
-        var out = combat.blade_arms;
-        var it = self.keys.iterator();
-        while (it.next()) |item| if (info.get(item).scroll) |w| out.insert(w);
-        return out;
+        return self.right.arms();
     }
 };
 
@@ -282,19 +301,38 @@ test "left items: owned once, into the first free quickslot; cycling walks the t
     try t.expectEqual(@as(?Item, .lantern), inv.held());
 }
 
-test "a fourth left item waits in the bag; put_left swaps it into the active slot" {
+test "a fourth left item waits in the bag; put_left_at sets a slot, its old item out" {
     const t = std.testing;
     var inv: Inventory = .{};
     for ([_]Item{ .moon_ring, .lantern, .plated_ring, .blood_ring }) |it| _ = inv.add(it, 1);
     try t.expect(!inv.slotted(.blood_ring) and inv.has(.blood_ring));
-    inv.put_left(.blood_ring);
-    try t.expectEqual([3]?Item{ .blood_ring, .lantern, .plated_ring }, inv.left);
-    inv.put_left(.plated_ring);
-    try t.expectEqual([3]?Item{ .plated_ring, .lantern, .blood_ring }, inv.left);
-    inv.put_left(.plated_ring);
-    try t.expectEqual([3]?Item{ null, .lantern, .blood_ring }, inv.left);
-    inv.put_left(.apple);
-    try t.expectEqual(@as(?Item, null), inv.held());
+    inv.put_left_at(.blood_ring, 2);
+    try t.expectEqual([3]?Item{ .moon_ring, .lantern, .blood_ring }, inv.left);
+    try t.expect(!inv.slotted(.plated_ring));
+    inv.put_left_at(.blood_ring, 0);
+    try t.expectEqual([3]?Item{ .blood_ring, .lantern, null }, inv.left);
+    inv.unslot(1);
+    try t.expectEqual([3]?Item{ .blood_ring, null, null }, inv.left);
+    inv.put_left_at(.apple, 1);
+    inv.put_left_at(.spark_scroll, 1);
+    try t.expectEqual([3]?Item{ .blood_ring, null, null }, inv.left);
+}
+
+test "the right order: scrolls join at the end once; a move closes the gap it leaves" {
+    const t = std.testing;
+    var inv: Inventory = .{};
+    _ = inv.add(.burst_scroll, 1);
+    _ = inv.add(.spark_scroll, 1);
+    _ = inv.add(.burst_scroll, 1);
+    const W = combat.Weapon;
+    try t.expectEqualSlices(W, &.{ .rusty, .great, .saber, .burst, .spark }, inv.right.owned());
+    inv.move_right(4, 1);
+    try t.expectEqualSlices(W, &.{ .rusty, .spark, .great, .saber, .burst }, inv.right.owned());
+    inv.move_right(0, 4);
+    try t.expectEqualSlices(W, &.{ .spark, .great, .saber, .burst, .rusty }, inv.right.owned());
+    inv.move_right(2, 2);
+    try t.expectEqualSlices(W, &.{ .spark, .great, .saber, .burst, .rusty }, inv.right.owned());
+    try t.expectEqual(W.great, inv.right.next(.spark));
 }
 
 test "the right hand: blades always, scrolls once found" {

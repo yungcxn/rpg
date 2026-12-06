@@ -33,8 +33,11 @@ const branch_names = [_][]const u8{
 
 pub fn camera(menu: *const Menu, view: [2]f32) [2]f32 {
     const x = std.math.clamp(menu.focus[0] - view[0] / 2, 0, @max(0, atlas_w - view[0]));
-    const y = std.math.clamp(menu.focus[1] - view_up, 0, @max(0, atlas_h - view[1]));
-    return .{ @round(x), @round(y) };
+    const bottom = @max(0, atlas_h - view[1]);
+    const y = std.math.clamp(menu.focus[1] - view_up, 0, bottom);
+    if (!menu.rising()) return .{ @round(x), @round(y) };
+    const land = std.math.clamp(Menu.spot_of(menu.node)[1] - view_up, 0, bottom);
+    return .{ @round(x), @round(bottom + (land - bottom) * menu.rise_of()) };
 }
 
 const ring_table = blk: {
@@ -429,4 +432,25 @@ test "a chain's top level shows the full look and the lower ones spread evenly" 
     try t.expectEqual(@as(u8, 5), ring_of(.red_eyes));
     try t.expectEqual(@as(u8, 0), ring_of(.blade_root));
     for (std.enums.values(Node)) |node| try t.expect(ring_of(node) <= parts.level_rings);
+}
+
+test "the rise moves the camera every tick in a tall view too and lands where it settles" {
+    for ([_][2]f32{ .{ 320, 180 }, .{ 420, 360 }, .{ 640, 600 } }) |view| {
+        var tree: Tree = .{};
+        var m: Menu = .{ .node = .punch_2 };
+        m.open();
+        const start = camera(&m, view);
+        var last = start;
+        var stills: usize = 0;
+        for (0..Menu.rise_ticks) |_| {
+            _ = m.step(&tree, .{});
+            const cam = camera(&m, view);
+            try std.testing.expect(cam[1] <= last[1]);
+            if (cam[1] == last[1]) stills += 1;
+            last = cam;
+        }
+        if (start[1] - last[1] > 4 * Menu.rise_ticks) try std.testing.expect(stills <= 2);
+        try std.testing.expect(!m.rising());
+        try std.testing.expectEqual(last, camera(&m, view));
+    }
 }

@@ -124,7 +124,7 @@ pub fn drawn(game: *const Game, i: usize) Drawn {
             break :blk .{ look.fold, 0 };
         },
         .gap, .again, .guard, .brace, .hiss, .bang, .vent, .turn => unreachable,
-        .blind, .roll, .fetch => unreachable,
+        .blind, .roll, .fetch, .file => unreachable,
     };
     const p = r.pos[i];
     const legs_sp = cell_at(p, art.strip_cell(legs, f));
@@ -324,7 +324,7 @@ pub fn sound(r: *const Robots, i: usize, e: ?robots_mod.Event, tick: u32) ?Heard
             .fold => .tripod_fold,
             .wake => .tripod_wake,
             .hiss, .bang, .vent, .ring => unreachable,
-            .brake, .blind, .slam, .bump, .fetch => unreachable,
+            .brake, .blind, .slam, .bump, .fetch, .caught, .jammed => unreachable,
         },
     };
     const c = r.tripods.of(i).count;

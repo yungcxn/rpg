@@ -23,8 +23,9 @@
 #                                  ("scale", s)}), ...]}
 #   SHOTS = [(shot, action, facing, [ticks], hidden)]   facing: down up right left;
 #           hidden: part names to leave out, one list for all frames or a list per frame
-#   WELD = {part: group}          optional: parts of one group grow together, no line where
-#                                 they meet (an occlusion keeps its line; px raster structure)
+#   WELD = {part: group | (group, ...)}  optional: parts sharing a group grow together, no
+#                                 line where they meet (an occlusion keeps its line; px raster
+#                                 structure); a two part group welds one pair only
 #   MARKS = {key: bone | (bone, part)}   per frame: the bone's head in cell px and its
 #                                 angle (deg, clockwise from the right, head to tail); with
 #                                 a part: only in frames that hide it (a drawn stand-in)
@@ -210,6 +211,7 @@ def main():
         weld = getattr(ch, "WELD", {})
         for pi, o in enumerate(objs):
             group = weld.get(o.name)
+            group = ",".join(group) if isinstance(group, (tuple, list)) else group
             out.write(f"part {pi} {o.name}" + (f" {group}" if group else "") + "\n")
         for shot, _action, facing, ticks, hidden in ch.SHOTS:
             arm.rotation_euler = (0.0, 0.0, math.radians(FACING_DEG[facing]))

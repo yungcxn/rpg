@@ -11,11 +11,15 @@ const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
 const material_blob align(@alignOf(u32)) = @embedFile("material").*;
 const menu_blob align(@alignOf(u32)) = @embedFile("menu").*;
 const sheet_w_texels = std.mem.readInt(u32, sheet_blob[0..4], .little);
+const menu_w_texels = std.mem.readInt(u32, menu_blob[0..4], .little);
+const material_w_texels = std.mem.readInt(u32, material_blob[0..4], .little);
 
+// the header by readInt: reading it through the u32 view cost 1.3 s of every compile
 fn image_of(comptime blob: []align(@alignOf(u32)) const u8) Renderer.Image {
-    const words = std.mem.bytesAsSlice(u32, blob[0 .. blob.len / 4 * 4]);
-    std.debug.assert(words.len - 2 == words[0] * words[1]);
-    return .{ .w = words[0], .h = words[1], .texels = words[2..] };
+    const w = std.mem.readInt(u32, blob[0..4], .little);
+    const h = std.mem.readInt(u32, blob[4..8], .little);
+    std.debug.assert(blob.len == header_bytes + w * h * bytes_per_word);
+    return .{ .w = w, .h = h, .texels = std.mem.bytesAsSlice(u32, blob[header_bytes..]) };
 }
 
 pub const sheet = image_of(&sheet_blob);
@@ -28,7 +32,8 @@ const elevation_mask = (1 << elevation_bits) - 1;
 const bits_per_material_pixel = 16;
 
 pub fn elevation(x: u32, y: u32) u32 {
-    const word = material.texels[y * material.w + x / 2];
+    const offset = header_bytes + (y * material_w_texels + x / 2) * bytes_per_word;
+    const word = std.mem.readInt(u32, material_blob[offset..][0..4], .little);
     return word >> @intCast(x % 2 * bits_per_material_pixel + elevation_shift) & elevation_mask;
 }
 
@@ -79,7 +84,15 @@ fn blob_tile_empty(blob: []const u8, tx: usize, ty: usize) bool {
 }
 
 pub fn pixel(x: usize, y: usize) u8 {
-    const offset = header_bytes + (y * sheet_w_texels + x / pixels_per_word) * bytes_per_word;
-    const word = std.mem.readInt(u32, sheet_blob[offset..][0..4], .little);
+    return blob_pixel(&sheet_blob, sheet_w_texels, x, y);
+}
+
+pub fn menu_pixel(x: usize, y: usize) u8 {
+    return blob_pixel(&menu_blob, menu_w_texels, x, y);
+}
+
+fn blob_pixel(blob: []const u8, w_texels: usize, x: usize, y: usize) u8 {
+    const offset = header_bytes + (y * w_texels + x / pixels_per_word) * bytes_per_word;
+    const word = std.mem.readInt(u32, blob[offset..][0..4], .little);
     return @intCast(word >> @intCast(x % pixels_per_word * bits_per_pixel) & 0xf);
 }

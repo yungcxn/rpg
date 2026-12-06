@@ -59,14 +59,16 @@
       ]
     },
     {
-      "id": "bin-reps",
-      "title": "build time: comptime data as binary representations, the gate guard",
-      "state": "running",
-      "at": "2026-12-06 17:38",
+      "id": "binder-code",
+      "title": "the card binder in code",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
       "after": [],
-      "notes": [],
-      "job": "bin-reps-1",
-      "lane": "bin-reps"
+      "notes": [
+        "27 materials, max_cell 1024 x 800; pocket numbers placeholders",
+        "gold thumb mostly dark plate; Short Fuse's bars faint on gold",
+        "no ctl command gives cards"
+      ]
     },
     {
       "id": "combat-classes",
@@ -79,244 +81,213 @@
       ]
     },
     {
-      "id": "build-time",
-      "title": "build time WAY too slow (the user): a real plan, not 15 % trims",
+      "id": "leopard-game",
+      "title": "the leopard form in the game",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-05 00:00",
       "after": [],
       "notes": [
-        "decided (kb/perf.txt): bin-reps builds it; merge kb lines only",
-        "lane result: agent/crew/build-time-1/result.txt"
-      ],
-      "lane": "build-time"
+        "roll and strike chain, night look, sound, wiring",
+        "morph in and out on a page first; its tree branch levels wired"
+      ]
     },
     {
-      "id": "cards-review",
-      "title": "cards page: the 17 new silhouettes and the folio",
+      "id": "scratch-cleanup",
+      "title": "trash finished scratch, about 2.5 GB",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-05 00:00",
       "after": [],
       "notes": [
-        "verdict: accepted (the user: really nice); merge the entry, no code",
-        "lane result: agent/crew/cards-review-1/result.txt"
-      ],
-      "lane": "cards-review"
+        "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
+        "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
+        "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
+      ]
     },
     {
-      "id": "creature-bits",
-      "title": "creature bits: collie night bedding, the drive's curve, the banger's c",
+      "id": "ui-gaps",
+      "title": "ui gaps: page turns, action icons, stacks of 9, wolf sign",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-05 00:00",
       "after": [],
       "notes": [
-        "verdict: accepted, F3 really nice; merge",
-        "lane result: agent/crew/creature-bits-1/result.txt"
-      ],
-      "lane": "creature-bits"
+        "no text turns a page yet; the controls menu lacks action icons",
+        "the wolf form hides the weapon sign; pad glyphs only in controls",
+        "the share glyph weak"
+      ]
     },
     {
-      "id": "cyborg-phase-2",
-      "title": "cyborg phase 2: blaster, cannon, punch, saber, sounds",
+      "id": "werewolf-polish",
+      "title": "werewolf polish: faces, grades, tree previews",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-05 00:00",
       "after": [],
       "notes": [
-        "verdict: dash: 2-3 afterimages, dithered tints; merge, then cyborg-dash",
-        "lane result: agent/crew/cyborg-2-1/result.txt"
-      ],
-      "lane": "cyborg-2"
+        "howl, pounce, up and side faces; the up attack swings to one side",
+        "grades under 90: swing up, pounce, the morph; elbow tufts at body centre",
+        "tree menu wolf previews against the new cells; claw armor degrade"
+      ]
     },
     {
-      "id": "hud-bag-build",
-      "title": "build the one row hud and the lift and drop bag",
+      "id": "comments-pass",
+      "title": "src comment pass: ~1177 comment lines in 139 files",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-05 23:20",
       "after": [],
       "notes": [
-        "verdict: accepted (the user: finally really nice); merge",
-        "lane result: agent/crew/hud-bag-1/result.txt"
-      ],
-      "lane": "hud-bag"
+        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
+        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
+        "why lines allowed (the user 2026-12-06)"
+      ]
     },
     {
-      "id": "human-round",
-      "title": "the unmorphed player's round: movement, specialties, levels",
+      "id": "agent-lean-cut",
+      "title": "agent/ cut against the code: 117k to 63k words",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-06 02:40",
       "after": [],
       "notes": [
-        "verdict: lift too high: merge, then human-lift",
-        "lane result: agent/crew/human-round-1/result.txt"
+        "lane done unmerged (2.37 usd): 110.6k to 67.8k words; its gate red: linecap, lint",
+        "decision lines dropped: world-plan 44 to 11, enemy 19 to 9: check each",
+        "see followup-12-06"
       ],
-      "lane": "human-round"
+      "lane": "agent-lean"
     },
     {
-      "id": "kite",
-      "title": "the kite and reel in the game: art, wiring, Winding, sounds, page",
+      "id": "followup-12-06",
+      "title": "follow up: open items and questions from the 2026-12-06 lanes",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-06 02:40",
       "after": [],
       "notes": [
-        "verdict: nice; no calm, gust flight, no dive; merge, then kite-verdict",
-        "lane result: agent/crew/kite-1/result.txt"
-      ],
-      "lane": "kite"
+        "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
+        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
+        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
+      ]
     },
     {
-      "id": "leopard-facings",
-      "title": "leopard right and up facings by the accepted method",
+      "id": "cyborg-phase-2-moves",
+      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-06 18:00",
       "after": [],
       "notes": [
-        "verdict: nice but the side ears; merge, then leopard-ears",
-        "lane result: agent/crew/leopard-facings-1/result.txt"
-      ],
-      "lane": "leopard-facings"
+        "not built in lane cyborg-2-1 (budget out): cannon and punch 5, saber 3",
+        "charge by holding attack (design.txt), poses as kb/forms-plan.txt",
+        "the cyborg's own sound kit (still the human's)"
+      ]
     },
     {
-      "id": "patch-tool",
-      "title": "recorded hand fix patches: a rasterize keeps hand edits",
+      "id": "cyborg-dash",
+      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
       "state": "ready",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "lane done: merge with its lane px-tools",
-        "lane result: agent/crew/px-tools-1/result.txt"
-      ],
-      "lane": "px-tools"
+        "kb/design.txt lane pages 2026-12-06; spacing idea cyborg-afterimage-spacing",
+        "satisfying dash sound, a small sfx on landing"
+      ]
     },
     {
-      "id": "perf-material",
-      "title": "perf: material 8 bit",
+      "id": "f3-coverage",
+      "title": "F3 coverage enforced: exhaustive switch over creature kinds",
       "state": "ready",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "verdict: adpcm yes, int mixer dropped; merge, then sfx-adpcm",
-        "lane result: agent/crew/perf-material-1/result.txt"
-      ],
-      "lane": "perf-material"
+        "kb/debug-view.txt F3 coverage; lanes add their F3 entry"
+      ]
     },
     {
-      "id": "pigeonhole",
-      "title": "the pigeonhole in the game: art, wiring, Decoy Parcel, sounds, page",
+      "id": "human-lift",
+      "title": "human lift and carry held realistically: a new round",
       "state": "ready",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "verdict: main decides: files in place; tests red, finish at merge",
-        "lane result: agent/crew/pigeonhole-1/result.txt"
-      ],
-      "lane": "pigeonhole"
+        "the user: not on top of the sprite, more realistic"
+      ]
     },
     {
-      "id": "scroll-icons",
-      "title": "scroll icons phase 2: the rolls on the sheet, hud signs turn",
+      "id": "kite-verdict",
+      "title": "kite: drop calm and ride and the dive, gust flight only",
       "state": "ready",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "verdict: done (the user: nice and done); merge",
-        "lane result: agent/crew/scroll-icons-2/result.txt"
-      ],
-      "lane": "scroll-icons-2"
+        "kb/mob-specialties.txt kite and pigeonhole verdicts"
+      ]
     },
     {
-      "id": "specialties-art",
-      "title": "specialties: art and sound pass",
+      "id": "leopard-ears",
+      "title": "leopard side view ears: a small round",
       "state": "ready",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "verdict: accepted (the user: nice); merge",
-        "lane result: agent/crew/specialties-art-1/result.txt"
-      ],
-      "lane": "specialties-art"
+        "the rest of right and up accepted"
+      ]
     },
     {
-      "id": "structure-left",
-      "title": "structure check: drafts fail, the weld drops small lines",
+      "id": "morph-vampire",
+      "title": "vampire morph in detail: flash flare in, sink back, effects, sounds",
       "state": "ready",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "lane done: merge with its lane px-tools",
-        "lane result: agent/crew/px-tools-1/result.txt"
-      ],
-      "lane": "px-tools"
+        "C flash flare ~70 ticks in, A sink back (kb/morphs.txt)",
+        "frames, particles, light, screen fx; extravagant sound in and back"
+      ]
     },
     {
-      "id": "tree-buds",
-      "title": "tree buds polish",
+      "id": "pigeonhole-grab",
+      "title": "pigeonhole: grab and throw the player",
       "state": "ready",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "lane done: merge with its lane tree-pass",
-        "lane result: agent/crew/tree-pass-1/result.txt"
-      ],
-      "lane": "tree-pass"
+        "kb/mob-specialties.txt: its own job after the merge"
+      ]
     },
     {
-      "id": "tree-crown",
-      "title": "tree crown fixes, then one combined reshoot",
+      "id": "sfx-adpcm",
+      "title": "sounds to adpcm, int mixer and the pcm sfx path deleted",
       "state": "ready",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "verdict: accepted (finally fixed); merge with tree-buds/dark-art/menu",
-        "lane result: agent/crew/tree-pass-1/result.txt"
-      ],
-      "lane": "tree-pass"
+        "kb/audio.txt sfx format 2026-12-06"
+      ]
     },
     {
-      "id": "tree-dark-art",
-      "title": "tree: black out an unowned form branch's wood in the menu art",
+      "id": "tree-clusters",
+      "title": "trees: clustered sprite variants, the willow reworked",
       "state": "ready",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "lane done: merge with its lane tree-pass",
-        "lane result: agent/crew/tree-pass-1/result.txt"
-      ],
-      "lane": "tree-pass"
+        "kb/world-plan.txt trees 2026-12-06: no big air gaps between trunks"
+      ]
     },
     {
-      "id": "tree-menu",
-      "title": "skill tree menu: hold sound, light run, real names",
+      "id": "bag-kept-5",
+      "title": "bag: Kept holds 5 places, the refusal clunk goes",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-06 19:40",
       "after": [],
       "notes": [
-        "lane done: merge with its lane tree-pass",
-        "lane result: agent/crew/tree-pass-1/result.txt"
-      ],
-      "lane": "tree-pass"
+        "kb/design.txt bag; src/game/Bag.zig, scene/windows.zig"
+      ]
     },
     {
-      "id": "vampire-game",
-      "title": "the vampire form in the game",
+      "id": "map-native",
+      "title": "map edit 31 s: run map.build natively in tools/world.zig",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-06 19:40",
       "after": [],
       "notes": [
-        "verdict: in: C flash flare ~70 ticks; back: A sink; merge",
-        "lane result: agent/crew/vampire-game-1/result.txt"
-      ],
-      "lane": "vampire-game"
-    },
-    {
-      "id": "world-m6",
-      "title": "world: 3d tree species, undergrowth, the south forest band",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "verdict: five renders pass; merge, then tree-clusters",
-        "lane result: agent/crew/world-m6-1/result.txt"
-      ],
-      "lane": "world-m6"
+        "the user: yes, with the tree spots as a blob too (kb/perf.txt next)",
+        "needs @compileError checks as a fail helper, bake.finish without comptime slices"
+      ]
     },
     {
       "id": "code-structure",
@@ -328,6 +299,16 @@
         "tripod Lookout and tile helpers from scene/robot.zig to robots/tripod",
         "Game draw_t, pad_glyphs into a scene.View; R.Frame_pixels to FramePixels",
         "&base into Queue, SwapChain, Resources; chunk_frames vs block_frames"
+      ]
+    },
+    {
+      "id": "creatures-later",
+      "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "lamp heron, burning glass, murmuration, the mower reworked, the pike"
       ]
     },
     {
@@ -406,6 +387,17 @@
       "after": [],
       "notes": [
         "only if 11 s a map edit still hurts"
+      ]
+    },
+    {
+      "id": "carry-forms",
+      "title": "forms lift pots with no carry frames: the pot floats over them",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [],
+      "notes": [
+        "human-round-1: carry frames are human only; forms keep the old float",
+        "also: tests/golden/grades.txt wolf hurt_flash.down stored 90, grades 100 now"
       ]
     },
     {
@@ -506,6 +498,17 @@
       ]
     },
     {
+      "id": "px-scratch-sheet",
+      "title": "px: a scratch sheet path, zig build px always writes the root's sheet",
+      "state": "idea",
+      "at": "2026-12-06 13:40",
+      "after": [],
+      "notes": [
+        "zig build --build-file px runs in the build root: a scratch try wrote assets/sheet.png",
+        "lane px-tools hit it (restored); an RPG_SHEET env or --sheet <png> would make it safe"
+      ]
+    },
+    {
       "id": "cyborg-afterimage-tint",
       "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
       "state": "idea",
@@ -575,30 +578,147 @@
       ]
     },
     {
-      "id": "binder-code",
-      "title": "the card binder in code",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "cards-review"
-      ],
+      "id": "idea-leo-side-checks",
+      "title": "leopard checks for side and back views",
+      "state": "idea",
+      "at": "2026-12-06 17:10",
+      "after": [],
       "notes": [
-        "27 materials, max_cell 1024 x 800; pocket numbers placeholders",
-        "gold thumb mostly dark plate; Short Fuse's bars faint on gold",
-        "no ctl command gives cards"
+        "checks14/15 assume facing down: 6 rosettes, a mark on every region",
+        "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
       ]
     },
     {
-      "id": "leopard-game",
-      "title": "the leopard form in the game",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "leopard-facings"
-      ],
+      "id": "ctl-cards-all",
+      "title": "ctl: a command that owns cards (all or by name)",
+      "state": "idea",
+      "at": "2026-12-06 17:12",
+      "after": [],
       "notes": [
-        "roll and strike chain, night look, sound, wiring",
-        "morph in and out on a page first; its tree branch levels wired"
+        "review captures of cards past the 5 dev cards need a scratch build today",
+        "like give and scariness in control.zig"
+      ]
+    },
+    {
+      "id": "hud-card-minis-over-hearts",
+      "title": "hud: the worn card minis cover hearts 4 to 6",
+      "state": "idea",
+      "at": "2026-12-06 17:12",
+      "after": [],
+      "notes": [
+        "seen in a headless frame with 3 worn and 8 hearts (cards-review-1 shots/hudx6.png);",
+        "the hud-bag lane redraws the hud, check there first"
+      ]
+    },
+    {
+      "id": "review-nav-wide",
+      "title": "review.js: 140 step buttons run off the page width",
+      "state": "idea",
+      "at": "2026-12-06 17:20",
+      "after": [],
+      "notes": [
+        "the step row does not wrap (perf-material page, 5395 px wide shot)"
+      ]
+    },
+    {
+      "id": "sfx-clicks-pcm",
+      "title": "morph_in, thunder_near, thunder read 5, 7, 2 clicks in pcm",
+      "state": "idea",
+      "at": "2026-12-06 17:20",
+      "after": [],
+      "notes": [
+        "the meter through the float mixer, lane perf-material; the sounds test should catch it"
+      ]
+    },
+    {
+      "id": "sprite-dither-keep",
+      "title": "a sprite drawn with a 4x4 dither share (vampire dusk)",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [],
+      "notes": [
+        "layout.Sprite is x, y, cell, size: no share; px page vampire_night.zig dithers in 2d",
+        "engine change (renderer sprite field or cell bits + shader); the vampire lane waits on it"
+      ]
+    },
+    {
+      "id": "test-failed-exit-0",
+      "title": "zig build test printed a failed command but exited 0",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [],
+      "notes": [
+        "specialties-art lane: one run printed failed command .../test with heavy exit 0,",
+        "the rerun passed; a flaky test or a heavy exit code passed wrong; unchecked",
+        "seen again in main 2026-12-06 merge: 2 failed command lines, rerun green"
+      ]
+    },
+    {
+      "id": "vampire-kb-drift",
+      "title": "vampire kb lines that disagree with kb/design.txt",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [],
+      "notes": [
+        "forms-plan.txt: no bats; design.txt (later): a bat swarm, and the tree has swarm_2",
+        "faces agent/art/vampire/face_*.txt draw orange eyes; design.txt: red eyes always",
+        "morphs.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
+      ]
+    },
+    {
+      "id": "bag-scrolls-hidden",
+      "title": "the bag lists no scrolls: their item icons are never seen",
+      "state": "idea",
+      "at": "2026-12-06 17:31",
+      "after": [],
+      "notes": [
+        "ctl give spark_scroll and burst_scroll: bag shows only rings (Kept) and food",
+        "hud-bag lane owns the bag; decide if scrolls get a bag row"
+      ]
+    },
+    {
+      "id": "cyborg-afterimage-spacing",
+      "title": "cyborg afterimages overlap: 9 px apart in game, page ~14",
+      "state": "idea",
+      "at": "2026-12-06 18:00",
+      "after": [],
+      "notes": [
+        "Player.trail_gap 3 ticks at dash 3 px: purple and navy hide behind sky",
+        "page spread 5 over the path (travel / 5, at least 7 px)",
+        "trail_gap 4 or 5 (trail_ticks grows) if the user wants them apart"
+      ]
+    },
+    {
+      "id": "bless-drift",
+      "title": "zig build test -Dbless raises unrelated grades (ratchet drift)",
+      "state": "idea",
+      "at": "2026-12-06 18:20",
+      "after": [],
+      "notes": [
+        "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless; reverted by hand"
+      ]
+    },
+    {
+      "id": "ctl-pad-first-press",
+      "title": "ctl pad: a d-pad press just after plugging did not move the cursor",
+      "state": "idea",
+      "at": "2026-12-06 18:30",
+      "after": [],
+      "notes": [
+        "pad dpad_down, step 1, pad: cursor stayed; a later pad cross lifted fine",
+        "unchecked: plug edge in pad.Reader or ctl; seen in lane hud-bag shots"
+      ]
+    },
+    {
+      "id": "sheet-clear-blocks",
+      "title": "sheet: claimed and clear-by-rule tiles look free to px free and lanes",
+      "state": "idea",
+      "at": "2026-12-06 20:10",
+      "after": [],
+      "notes": [
+        "wolf claw blocks (20,46) and (74,46) 15x9 frames 0, 4 clear; pixel-art.txt free list stale",
+        "cyborg-2 and pigeonhole both claimed rows 29-31 cols 0-35 (2026-12-06 merge)",
+        "sheet grew to 126 rows for pigeonhole down; kb/3d-pixel wolf pounce rows 29-31 stale"
       ]
     },
     {
@@ -615,61 +735,16 @@
       ]
     },
     {
-      "id": "scratch-cleanup",
-      "title": "trash finished scratch, about 2.5 GB",
+      "id": "agent-transfer",
+      "title": "move the code-dev method and memory rules into agent/",
       "state": "ready",
-      "at": "2026-12-05 00:00",
+      "at": "2026-12-05 23:25",
       "after": [
-        "hud-bag-build",
-        "scroll-icons"
+        "agent-lean-cut"
       ],
       "notes": [
-        "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
-        "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
-        "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
-      ]
-    },
-    {
-      "id": "ui-gaps",
-      "title": "ui gaps: page turns, action icons, stacks of 9, wolf sign",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "hud-bag-build"
-      ],
-      "notes": [
-        "no text turns a page yet; the controls menu lacks action icons",
-        "the wolf form hides the weapon sign; pad glyphs only in controls",
-        "the share glyph weak"
-      ]
-    },
-    {
-      "id": "werewolf-polish",
-      "title": "werewolf polish: faces, grades, tree previews",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "patch-tool"
-      ],
-      "notes": [
-        "howl, pounce, up and side faces; the up attack swings to one side",
-        "grades under 90: swing up, pounce, the morph; elbow tufts at body centre",
-        "tree menu wolf previews against the new cells; claw armor degrade"
-      ]
-    },
-    {
-      "id": "comments-pass",
-      "title": "src comment pass: ~1177 comment lines in 139 files",
-      "state": "ready",
-      "at": "2026-12-05 23:20",
-      "after": [
-        "vampire-game",
-        "cyborg-phase-2"
-      ],
-      "notes": [
-        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
-        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
-        "why lines allowed (the user 2026-12-06)"
+        "the skill becomes a pointer to agent/README.txt (the user)",
+        "memory rules: no stress tests, no gods, palette, review links, crew"
       ]
     },
     {
@@ -683,185 +758,6 @@
       "notes": [
         "index per asset kind (tiles, maps, ui, characters, beasts), crops, picks",
         "kb/references.txt and churn refs updated; ask the user which refs per visual job"
-      ]
-    },
-    {
-      "id": "agent-lean-cut",
-      "title": "agent/ cut against the code: 117k to 63k words",
-      "state": "ready",
-      "at": "2026-12-06 02:40",
-      "after": [
-        "vampire-game",
-        "cyborg-phase-2"
-      ],
-      "notes": [
-        "lane done unmerged (2.37 usd): 110.6k to 67.8k words; its gate red: linecap, lint",
-        "decision lines dropped: world-plan 44 to 11, enemy 19 to 9: check each",
-        "see followup-12-06"
-      ],
-      "lane": "agent-lean"
-    },
-    {
-      "id": "followup-12-06",
-      "title": "follow up: open items and questions from the 2026-12-06 lanes",
-      "state": "ready",
-      "at": "2026-12-06 02:40",
-      "after": [
-        "vampire-game",
-        "cyborg-phase-2"
-      ],
-      "notes": [
-        "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
-        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
-        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
-      ]
-    },
-    {
-      "id": "cyborg-dash",
-      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "cyborg-phase-2"
-      ],
-      "notes": [
-        "kb/design.txt lane pages 2026-12-06; spacing idea cyborg-afterimage-spacing",
-        "satisfying dash sound, a small sfx on landing"
-      ]
-    },
-    {
-      "id": "f3-coverage",
-      "title": "F3 coverage enforced: exhaustive switch over creature kinds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "creature-bits"
-      ],
-      "notes": [
-        "kb/debug-view.txt F3 coverage; lanes add their F3 entry"
-      ]
-    },
-    {
-      "id": "human-lift",
-      "title": "human lift and carry held realistically: a new round",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "human-round"
-      ],
-      "notes": [
-        "the user: not on top of the sprite, more realistic"
-      ]
-    },
-    {
-      "id": "kite-verdict",
-      "title": "kite: drop calm and ride and the dive, gust flight only",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "kite"
-      ],
-      "notes": [
-        "kb/mob-specialties.txt kite and pigeonhole verdicts"
-      ]
-    },
-    {
-      "id": "leopard-ears",
-      "title": "leopard side view ears: a small round",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "leopard-facings"
-      ],
-      "notes": [
-        "the rest of right and up accepted"
-      ]
-    },
-    {
-      "id": "morph-vampire",
-      "title": "vampire morph in detail: flash flare in, sink back, effects, sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "vampire-game"
-      ],
-      "notes": [
-        "C flash flare ~70 ticks in, A sink back (kb/morphs.txt)",
-        "frames, particles, light, screen fx; extravagant sound in and back"
-      ]
-    },
-    {
-      "id": "pigeonhole-grab",
-      "title": "pigeonhole: grab and throw the player",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "pigeonhole"
-      ],
-      "notes": [
-        "kb/mob-specialties.txt: its own job after the merge"
-      ]
-    },
-    {
-      "id": "sfx-adpcm",
-      "title": "sounds to adpcm, int mixer and the pcm sfx path deleted",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "perf-material"
-      ],
-      "notes": [
-        "kb/audio.txt sfx format 2026-12-06"
-      ]
-    },
-    {
-      "id": "tree-clusters",
-      "title": "trees: clustered sprite variants, the willow reworked",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "world-m6"
-      ],
-      "notes": [
-        "kb/world-plan.txt trees 2026-12-06: no big air gaps between trunks"
-      ]
-    },
-    {
-      "id": "creatures-later",
-      "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "kite",
-        "pigeonhole"
-      ],
-      "notes": [
-        "lamp heron, burning glass, murmuration, the mower reworked, the pike"
-      ]
-    },
-    {
-      "id": "rock-tiers",
-      "title": "rock obstacles in three tiers the cyborg punch breaks",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "cyborg-game"
-      ],
-      "notes": [
-        "charge 1, 3, 5; they gate routes"
-      ]
-    },
-    {
-      "id": "agent-transfer",
-      "title": "move the code-dev method and memory rules into agent/",
-      "state": "ready",
-      "at": "2026-12-05 23:25",
-      "after": [
-        "agent-lean-cut"
-      ],
-      "notes": [
-        "the skill becomes a pointer to agent/README.txt (the user)",
-        "memory rules: no stress tests, no gods, palette, review links, crew"
       ]
     },
     {
@@ -907,12 +803,23 @@
       "state": "idea",
       "at": "2026-12-05 00:00",
       "after": [
-        "vampire-game",
         "leopard-game",
         "cyborg-game"
       ],
       "notes": [
         "grid pages, once the morph feedback is built"
+      ]
+    },
+    {
+      "id": "rock-tiers",
+      "title": "rock obstacles in three tiers the cyborg punch breaks",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "cyborg-game"
+      ],
+      "notes": [
+        "charge 1, 3, 5; they gate routes"
       ]
     },
     {

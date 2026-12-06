@@ -1,6 +1,6 @@
 //! scripted play over the control socket: the command set, one reply line each
 
-//   state                 one line of game state
+//   state                 one line of game state, the nearest awake robot's fields last
 //   hold <action..>       keep actions pressed (up down left right run roll interact attack
 //                         heavy parry spell swap morph item bag)
 //   release [action..]    let go of the given actions, or all
@@ -188,7 +188,7 @@ pub const Control = struct {
     pub fn command(self: *Control, line: []const u8, game: *Game, v: View, buf: []u8) ?[]const u8 {
         var it = std.mem.tokenizeScalar(u8, line, ' ');
         const cmd = it.next() orelse return "err empty";
-        if (eql(cmd, "state")) return state(game, self, v, buf);
+        if (eql(cmd, "state")) return state_line(game, self, v, buf);
         if (eql(cmd, "hold") or eql(cmd, "tap") or eql(cmd, "release")) {
             const is_tap = eql(cmd, "tap");
             const set: ?*input.Actions = if (eql(cmd, "hold")) &self.held else null;
@@ -234,7 +234,7 @@ pub const Control = struct {
         }
         if (eql(cmd, "step")) {
             const n = std.fmt.parseInt(u32, it.next() orelse "1", 10) catch return "err bad count";
-            if (n == 0) return state(game, self, v, buf);
+            if (n == 0) return state_line(game, self, v, buf);
             self.steps_left = n;
             return null;
         }
@@ -381,7 +381,7 @@ pub const Control = struct {
         if (eql(cmd, "expect")) {
             var state_buf: [max_state]u8 = undefined;
             const probe_line = self.probe_buf[0..self.probe_len];
-            return expect(&it, state(game, self, v, &state_buf), probe_line, buf);
+            return expect(&it, state_line(game, self, v, &state_buf), probe_line, buf);
         }
         if (eql(cmd, "quit")) {
             self.quit = true;
@@ -392,7 +392,7 @@ pub const Control = struct {
     }
 };
 
-const max_state = 256;
+const max_state = 384;
 
 // space separated key=value fields, the keys `expect` can check
 pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u8 {
@@ -429,6 +429,35 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         game.health,
         game.stamina,
     });
+}
+
+// the state line plus the nearest awake robot's fields (the runner's traces keep `state` alone)
+pub fn state_line(game: *const Game, c: *const Control, v: View, buf: []u8) []const u8 {
+    const line = state(game, c, v, buf);
+    if (line.ptr != buf.ptr) return line;
+    const i = nearest_awake_robot(game) orelse return line;
+    const r = &game.robots;
+    const robot_format = " robot={t}:{d} rstate={t} rtimer={d} rhp={d} rpoise={d}";
+    const fields = std.fmt.bufPrint(buf[line.len..], robot_format, .{
+        r.kind[i], i, r.state[i], r.timer[i], r.hp[i], r.poise[i],
+    }) catch return line;
+    return buf[0 .. line.len + fields.len];
+}
+
+fn nearest_awake_robot(game: *const Game) ?usize {
+    const me = game.player.feet_middle();
+    var best: ?usize = null;
+    var best_d: f32 = std.math.inf(f32);
+    for (0..game.robots.n) |i| {
+        if (game.robots.asleep(i)) continue;
+        const m = game.robots.middle(i);
+        const d = (m[0] - me[0]) * (m[0] - me[0]) + (m[1] - me[1]) * (m[1] - me[1]);
+        if (d < best_d) {
+            best = i;
+            best_d = d;
+        }
+    }
+    return best;
 }
 
 // each wanted field is `key=text` (exact), `key<number` or `key>number`
@@ -568,6 +597,22 @@ test "robot puts a robot into a state, its attack checked against its row" {
     try t.expect(std.mem.startsWith(u8, c.command("robot 0 nap 9", &g, v, &buf).?, "err"));
     try t.expectEqualStrings("ok", c.command("robot 0 down 0", &g, v, &buf).?);
     try t.expect(!g.robots.alive(0) and g.robots.hp[0] == 0);
+}
+
+test "the state line names the nearest awake robot's kind, state, timer, hp and poise" {
+    const t = std.testing;
+    var g = Game.init(&@import("world.zig").overworld);
+    var c: Control = .{};
+    var buf: [max_state]u8 = undefined;
+    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
+    g.player.pos = g.robots.pos[0];
+    g.step(c.actions());
+    const i = nearest_awake_robot(&g).?;
+    var cmd_buf: [32]u8 = undefined;
+    const put = try std.fmt.bufPrint(&cmd_buf, "robot {d} open 30", .{i});
+    try t.expectEqualStrings("ok", c.command(put, &g, v, &buf).?);
+    try t.expectEqualStrings("ok", c.command("expect rstate=open rtimer=30", &g, v, &buf).?);
+    try t.expect(std.mem.indexOf(u8, state_line(&g, &c, v, &buf), " robot=") != null);
 }
 
 test "taps run one per tick in order, a release tick between taps sharing an action" {

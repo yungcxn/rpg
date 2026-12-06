@@ -124,7 +124,8 @@ fn entry(comptime action: Action) Entry {
 pub const menu_groups = [_]Group{
     .{
         .title = "Move",
-        .entries = entries(&.{ .up, .run, .roll, .interact, .bag, .tree }) ++ &[_]Entry{.{
+        .entries = entries(&.{ .up, .run, .roll, .interact, .bag }) ++ &[_]Entry{bag_lift} ++
+            entries(&.{.tree}) ++ &[_]Entry{.{
             .label = labels.get(.browse_up),
             .keys = &.{ key_name(.up), key_name(.down) },
         }},
@@ -134,6 +135,18 @@ pub const menu_groups = [_]Group{
         .entries = entries(&.{ .attack, .heavy, .parry, .swap, .left_hand, .morph, .cards }),
     },
 };
+// in the bag E lifts the thing under the cursor and sets it down on a slot
+const bag_lift: Entry = .{
+    .label = "Bag: lift, drop",
+    .keys = keys_of(.interact),
+    .act = .interact,
+};
+
+pub const bag_footer = [_]Entry{
+    .{ .label = "Lift, drop", .keys = keys_of(.interact), .act = .interact },
+    .{ .label = "Back", .keys = &.{key_name(.escape)}, .act = .bag },
+};
+
 pub const debug_key: Key = .f3;
 pub const menu_footer = [_]Entry{
     entry(.menu),

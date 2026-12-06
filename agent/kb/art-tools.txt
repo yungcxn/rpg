@@ -13,6 +13,8 @@ used here:
   shingles, planks, bricks, stones, leaves, noise; shade by facing, not edge distance.
   Next: richer textures from the user's patches (synth), selective outline, more lint.
 - px film, grade, smear, blade, pose, rot, outline, compose (README.txt tools).
+- px patch + rasterize option patch <file>: hand fixes over a render kept across re-exports
+  (playbooks/art.txt; tested on the wolf change row 2026-12-06: pixel exact to the sheet).
 - aseprite (~/Documents/aseprite) for manual touch ups: aseprite -b --script x.lua.
 
 cloud generators (retro diffusion, pixellab, ...): not used, the user's rule (kb/design.txt,

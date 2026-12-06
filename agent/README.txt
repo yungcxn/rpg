@@ -27,6 +27,11 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   The atlas is 960 wide: the tree (sky baked in) 720 high, under it the node buds per branch,
   rings, hold arcs and the info boards (src/game/art/tree_parts.zig says where; a test checks).
   tools/sfx.zig renders src/game/sounds.zig in a build step (only on a sound change).
+  Comptime data as blobs (tools/blob.zig: a layout stamp in the header the game checks):
+  tools/ink.zig writes the sheet's ink per tile and pixel column (robot tops, glyph boxes and
+  widths, key widths read it, src/game/art/ink.zig); tools/world.zig runs world/map.zig at
+  its own comptime (map checks fail its compile, so the build) and writes the overworld the
+  game reads at comptime (world.zig). A map edit rebuilds that tool, about 10 s.
 - tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
   golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),
   vectors.zig (lean model cases replayed), grades.zig (px grade per strip, never under
@@ -65,11 +70,14 @@ gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/to
   zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
   the lean vectors check, the headless golden run and its replay when src, assets or
   tests changed.
-- the build step is one plain full build (kb/perf.txt compile loop: analysis is the whole
-  cost, about 2 min; -fincremental only helps inside one running watcher, never across two
+- the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
+  cost; since bin-reps 2026-12-06 sema is about 3 s, a debug edit 3 s, a release fast edit
+  20 s (llvm), a map edit 14 s debug, 31 s release fast; -fincremental only helps inside
+  one running watcher, never across two
   zig build runs, so the gate has no incremental mode). Dev loop, one terminal per checkout:
   zig run agent/tools/heavy.zig -- zig build install -fincremental --watch --cache-dir
-  .zig-cache-watch   (an edit is rebuilt in 0.2 s, a map.zig edit in 2 s; the watcher has its
+  .zig-cache-watch   (an edit is rebuilt in 0.2 s, a map.zig edit in 2 s, both before
+  bin-reps, the map now runs in tools/world.zig: not re-measured; the watcher has its
   own cache, so ctl --launch and the gate never race it; both write ./rpg, so do not run a
   golden run while an edit is rebuilding). A game compile of many minutes is a regression:
   time it alone with -fno-emit-bin.
@@ -104,6 +112,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   code; a new slot also waits while a game window runs (an rpg process with no --headless
   and no RPG_OFFSCREEN in its environment, read from /proc: the user's play counts, though
   it holds no slot); ctl and judge take slots themselves and see what heavy holds (RPG_HEAVY_HELD).
+- decls: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
+  .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step).
 - perf: check|bless|show [--mode fast|debug] [--runs N]: builds both modes, runs the
   tests/perf scenes (ctl perf), compares to tests/perf/baseline.txt; gate --perf runs it.
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
