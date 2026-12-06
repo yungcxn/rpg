@@ -299,6 +299,7 @@ fn check_free_press(p: Player) Fail!void {
 const Worker = struct {
     states: []const Player,
     seen: *const KeySet,
+    stay: bool,
     found: std.ArrayList(Player) = .empty,
     mine: KeySet = .empty,
     steps: usize = 0,
@@ -319,6 +320,7 @@ const Worker = struct {
             for (0..input_count()) |i| {
                 const in = input_at(i);
                 if (!relevant(p, in)) continue;
+                if (w.stay and (in.swap or in.morph)) continue;
                 const n = step(p, in);
                 w.steps += 1;
                 try check_step(p, in, n);
@@ -335,6 +337,25 @@ const Worker = struct {
 const max_workers = 8;
 
 test "player logic: every reachable state keeps the invariants, settles, takes presses" {
+    var cover: Cover = Cover.empty;
+    const start = Player.init(center);
+    const all = try walk_from(start, false, &cover);
+    std.debug.print("player walk: {d} states, {d} transitions\n", .{ all.states, all.steps });
+    try std.testing.expect(all.states > 100_000 and all.steps > 100_000_000);
+    // a class outside the bag walks without swap and morph: both leave it into the cycle
+    // the first walk covers (`Cycle.next` of a class not in the order is the first)
+    for (combat.not_in_bag) |w| {
+        var p = start;
+        p.weapon = w;
+        const own = try walk_from(p, true, &cover);
+        std.debug.print("{t} walk: {d} states, {d} transitions\n", .{ w, own.states, own.steps });
+    }
+    try std.testing.expectEqual(rows_total(), cover.count());
+}
+
+const Walked = struct { states: usize, steps: usize };
+
+fn walk_from(start: Player, stay: bool, cover: *Cover) !Walked {
     const gpa = std.heap.smp_allocator;
     var seen: KeySet = .empty;
     defer seen.deinit(gpa);
@@ -343,7 +364,6 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     var queue: std.ArrayList(Player) = .empty;
     defer queue.deinit(gpa);
 
-    const start = Player.init(center);
     try seen.put(gpa, key(&start), {});
     try queue.append(gpa, start);
     const n_workers = @min(max_workers, std.Thread.getCpuCount() catch 1);
@@ -351,7 +371,6 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     var threads: [max_workers]std.Thread = undefined;
     var level: usize = 0;
     var steps: usize = 0;
-    var cover: Cover = Cover.empty;
     while (level < queue.items.len) {
         const end = queue.items.len;
         for (queue.items[level..end]) |p| try check_settles(gpa, &settled, p);
@@ -359,7 +378,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         for (0..n_workers) |t| {
             const from = @min(end, level + t * share);
             const to = @min(end, from + share);
-            workers[t] = .{ .states = queue.items[from..to], .seen = &seen };
+            workers[t] = .{ .states = queue.items[from..to], .seen = &seen, .stay = stay };
             threads[t] = try std.Thread.spawn(.{}, Worker.run, .{ &workers[t], gpa });
         }
         for (threads[0..n_workers]) |t| t.join();
@@ -384,9 +403,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
             return error.StateSpaceTooBig;
         }
     }
-    std.debug.print("player walk: {d} states, {d} transitions\n", .{ seen.count(), steps });
-    try std.testing.expect(seen.count() > 100_000 and steps > 100_000_000);
-    try std.testing.expectEqual(rows_total(), cover.count());
+    return .{ .states = seen.count(), .steps = steps };
 }
 
 const robots = sim.robots;

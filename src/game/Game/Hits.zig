@@ -4,6 +4,7 @@ const std = @import("std");
 const art = @import("../art.zig");
 const world_mod = @import("../world.zig");
 const sfx = @import("../sfx.zig");
+const sounds = @import("sounds");
 const robots_mod = @import("../robots.zig");
 const combat = @import("../combat.zig");
 const spells = @import("../spells.zig");
@@ -32,8 +33,23 @@ pub const object_size = 12;
 pub const soda_every_robot = 2;
 pub const bolt_glow_z = 20;
 
-pub fn strike(self: *Game, box: [4]f32) void {
+// the sounds of each weapon class (sounds/weapons.zig, a row by the class's name)
+const weapon_sounds = blk: {
+    var t: std.enums.EnumArray(combat.Weapon, sounds.WeaponSounds) = undefined;
+    for (std.enums.values(combat.Weapon)) |w| t.set(w, @field(sounds.weapon_sounds, @tagName(w)));
+    break :blk t;
+};
+
+pub fn sounds_of(w: combat.Weapon) sounds.WeaponSounds {
+    return weapon_sounds.get(w);
+}
+
+pub fn strike(self: *Game, blade: [4]f32) void {
     const s = self.player.spec();
+    const w = self.player.fighter();
+    const box = further(blade, self.player.dir, self.edge.reach(w));
+    const had = self.swing.landed or self.swing.robots != 0;
+    const honed = s.damage + self.edge.bonus(w);
     if (!self.swing.kicked) {
         self.swing.kicked = true;
         Effects.graze(self, box);
@@ -44,7 +60,7 @@ pub fn strike(self: *Game, box: [4]f32) void {
             .left => -1,
             .right => 1,
             else => if (self.dummy.hits % 2 == 0) -1 else 1,
-        }, s.damage);
+        }, honed);
         gain_mana(self, 1);
     }
     for (0..self.robots.n) |i| {
@@ -53,16 +69,14 @@ pub fn strike(self: *Game, box: [4]f32) void {
         if (self.swing.robots & bit != 0 or !self.robots.alive(i)) continue;
         if (!overlap(box, self.robots.body_of(i))) continue;
         self.swing.robots |= bit;
-        const damage = s.damage + combat.classes.get(self.player.fighter()).robot_bonus;
-        const sound: sfx.Sfx = switch (self.player.fighter()) {
-            .rusty => .clank,
-            .great => .clank_heavy,
-            .saber => .sizzle_hit,
-            .spark, .burst, .claws => .rake,
-        };
+        const damage = honed + combat.classes.get(w).robot_bonus;
+        const poise = guard_break(self, i, s.poise);
         const from = self.player.feet_middle();
-        gain_mana(self, @floatFromInt(hit_robot(self, i, damage, s.poise, from, sound)));
+        const sound = sounds_of(w).hit;
+        gain_mana(self, @floatFromInt(hit_robot(self, i, damage, poise, from, sound)));
     }
+    if (!had and (self.swing.landed or self.swing.robots != 0))
+        self.edge.landed(w, self.player.move);
     for (self.world.obj_pos, 0..) |p, i| {
         if (self.gone.isSet(i) or !overlap(box, object_box(p))) continue;
         if (self.world.obj_kind[i] == .rock) {
@@ -93,8 +107,8 @@ pub fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sou
     const taken = before - self.robots.hp[i];
     const foot = m[1] + Game.feet_dy(self.robots.kind[i]);
     if (hit == .clink) {
-        const clink: sfx.Sfx = if (self.player.fighter() == .claws) .wolf_scrape else if (self
-            .robots.kind[i] == .crab) .crab_clink else .clink;
+        const own = sounds_of(self.player.fighter()).clink;
+        const clink: sfx.Sfx = own orelse if (self.robots.kind[i] == .crab) .crab_clink else .clink;
         Effects.spark_off(self, m, foot, from, 8);
         self.play_at(clink, m[0]);
         self.hit_stop = clink_stop_ticks;
@@ -134,6 +148,62 @@ pub fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sou
     self.play_at(wreck, m[0]);
     if (i % soda_every_robot == 0) Carry.spawn_drop(self, .{ m[0] - 8, m[1] - 8 }, .soda);
     return taken;
+}
+
+// `box` reaching `px` further ahead
+fn further(box: [4]f32, dir: art.Dir, px: f32) [4]f32 {
+    return switch (dir) {
+        .right => .{ box[0], box[1], box[2] + px, box[3] },
+        .left => .{ box[0] - px, box[1], box[2] + px, box[3] },
+        .down => .{ box[0], box[1], box[2], box[3] + px },
+        .up => .{ box[0], box[1] - px, box[2], box[3] + px },
+    };
+}
+
+fn guard_break(self: *const Game, i: usize, poise: u8) u8 {
+    const holds = if (self.robots.row(i).guard) |g| g.holds else 0;
+    const w = self.player.fighter();
+    return breaking(w, self.player.move, self.robots.state[i], poise, self.robots.poise[i], holds);
+}
+
+// a guard breaking class's heavy into a tucked or braced robot takes its whole bar and more
+// than its guard holds
+fn breaking(
+    w: combat.Weapon,
+    m: combat.Move,
+    state: robots_mod.State,
+    poise: u8,
+    bar: u8,
+    holds: u8,
+) u8 {
+    if (!combat.classes.get(w).guard_break or !combat.is_heavy(m)) return poise;
+    if (state != .guard and state != .brace) return poise;
+    return @max(poise, bar, holds);
+}
+
+test "guard break: only the class's heavies into a tuck or brace, then the bar breaks whole" {
+    for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
+        for (std.enums.values(robots_mod.State)) |state| for (0..13) |poise| for (0..13) |bar| {
+            for (0..9) |holds| {
+                const p: u8 = @intCast(poise);
+                const out = breaking(w, m, state, p, @intCast(bar), @intCast(holds));
+                const guarded = state == .guard or state == .brace;
+                const breaks = combat.classes.get(w).guard_break and combat.is_heavy(m) and guarded;
+                try std.testing.expect(out >= p);
+                if (!breaks) try std.testing.expectEqual(p, out);
+                if (breaks) try std.testing.expect(out >= bar and out >= holds);
+            }
+        };
+    };
+    try std.testing.expect(combat.classes.get(.great).guard_break);
+}
+
+// a landed parry: the class's stamina back, its lunge reaching further for a while
+pub fn parried(self: *Game) void {
+    const w = self.player.fighter();
+    const full: f32 = @floatFromInt(self.tree.stamina_max);
+    self.stamina = @min(full, self.stamina + combat.classes.get(w).parry_refund);
+    self.edge.parried(w, self.tick);
 }
 
 pub fn impact_by(self: *Game, damage: u8, felled: bool) void {

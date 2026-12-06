@@ -1,4 +1,3 @@
-{"at":"2026-12-05 00:00","id":"log-2026-12-05-41","title":"reference sheets catalogued, picks per asset","how":"log"}
 {"at":"2026-12-05 00:00","id":"log-2026-12-05-42","title":"werewolf front face c, sand eyes","how":"log"}
 {"at":"2026-12-05 00:00","id":"log-2026-12-05-43","title":"a whole new heart or vessel refills","how":"log"}
 {"at":"2026-12-05 00:00","id":"log-2026-12-05-44","title":"comptime scan; stale sfx cost notes","how":"log"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-06 19:50","id":"recorder-sim-commands","title":"recorder drops fresh dev form robot kind: their replay diverges","how":"merged lane recorder-sim; nothing to build"}
 {"at":"2026-12-06 19:54","id":"vampire-mist-hidden","title":"vampire change: the mist at the feet spawns but never shows","how":"merged lane vampire-mist; nothing to build"}
 {"at":"2026-12-06 20:01","id":"kite-in-world","title":"no kite is placed in the overworld: nothing to meet in play","how":"merged lane kite-in-world (two kites); next: kite-flat-order"}
+{"at":"2026-12-06 20:09","id":"combat-classes","title":"combat: a lane per class","how":"merged lane combat-spec (the base); next: combat-old3, combat-spear, combat-daggers, combat-maul, combat-chain, combat-bag-hooks"}

@@ -211,7 +211,7 @@ fn remember(self: *Player, press: Press) void {
 fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
     if (self.move == .charge) return self.charging(input);
     const move_spec = self.spec();
-    if (combat.is_light(self.move) and self.hold and self.mode_ticks == move_spec.windup) {
+    if (move_spec.charges and self.hold and self.mode_ticks == move_spec.windup) {
         self.charge_from = self.move;
         self.move = .charge;
         return true;
@@ -543,13 +543,17 @@ pub fn blade_block(self: *const Player) [2]u8 {
         .rusty, .great, .saber => @backingInt(self.fighter()),
         .spark, .burst => @backingInt(Weapon.rusty),
         .claws => combat.blades,
+        .spear => @backingInt(Weapon.rusty),
+        .daggers => @backingInt(Weapon.rusty),
+        .maul => @backingInt(Weapon.rusty),
+        .chain => @backingInt(Weapon.rusty),
     };
     return art.sword.block(class, self.pose().arc);
 }
 
 pub fn swing_out(self: *const Player) bool {
     const s = self.spec();
-    if (self.hold and combat.is_light(self.move) and self.mode_ticks == s.windup) return false;
+    if (self.hold and s.charges and self.mode_ticks == s.windup) return false;
     return self.mode == .attack and s.blade() and s.out(self.mode_ticks);
 }
 

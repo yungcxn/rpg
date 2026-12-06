@@ -30,6 +30,8 @@ pub const tripod_whine_last = tripod.tripod_whine_last;
 pub const crab_spin_windup = crab.crab_spin_windup;
 pub const crab_spin_active = crab.crab_spin_active;
 pub const crab_cap_lands = crab.crab_cap_lands;
+pub const WeaponSounds = weapons.Pick;
+pub const weapon_sounds = weapons.picks;
 
 pub const Sfx = enum {
     step,

@@ -109,6 +109,7 @@ drops: [Carry.max_drops]Carry.Drop = @splat(.{}),
 parts: particles.Pool = .{},
 blade_was_out: bool = false,
 swing: Swing = .{},
+edge: combat.Edge = .{},
 tick: u32 = 0,
 day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
 day: u32 = 0,
@@ -459,12 +460,9 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     if (self.player.events.swapped) self.sounds.insert(.switch_item);
     if (self.player.events.started) |m| {
         const spec = self.player.spec();
-        if (m != .parry and spec.cast == .none) self.cue(switch (self.player.fighter()) {
-            .rusty => .swing,
-            .great => .swing_great,
-            .saber => .swing_saber,
-            .spark, .burst, .claws => .claw,
-        }, k.strike.get(m), 0);
+        const swing = Hits.sounds_of(self.player.fighter()).swing;
+        if (m != .parry and spec.cast == .none) self.cue(swing, k.strike.get(m), 0);
+        self.edge.started(self.player.fighter(), m, self.tick);
         if (self.player.events.spend > 0) self.spend(self.player.events.spend);
         self.mana -= spec.mana;
         self.swing = .{};
@@ -742,6 +740,7 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     const struck = health_rules.hit(self.health, half_hearts);
     self.health = struck.left;
     self.hurt_cool = hurt_ticks;
+    self.edge.hurt();
     const k = self.kit();
     self.cue(.hurt, k.hurt, 0);
     const last = self.health > 0 and self.health <= last_heart;

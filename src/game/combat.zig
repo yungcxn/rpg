@@ -2,12 +2,29 @@
 
 const std = @import("std");
 const moves_of = @import("combat/branch_moves.zig");
+const spear = @import("combat/spear.zig");
+const daggers = @import("combat/daggers.zig");
+const maul = @import("combat/maul.zig");
+const chain = @import("combat/chain.zig");
 
 pub const branches = @import("combat/branches.zig");
+pub const Edge = @import("combat/Edge.zig");
 
 // the classes the human's right hand cycles: the blades (the first `blades`, always owned),
-// the scrolls (found, `in_hand` in all), then the forms' own
-pub const Weapon = enum(u8) { rusty, great, saber, spark, burst, claws };
+// the scrolls (found, `in_hand` in all), then the forms' own, then the found classes not yet
+// in the bag (after the others so no index the bag, the hud or the blade art keep shifts)
+pub const Weapon = enum(u8) {
+    rusty,
+    great,
+    saber,
+    spark,
+    burst,
+    claws,
+    spear,
+    daggers,
+    maul,
+    chain,
+};
 pub const blades = 3;
 pub const in_hand = 5;
 pub const Arms = std.EnumSet(Weapon);
@@ -41,6 +58,8 @@ pub const Cycle = struct {
 };
 
 pub const all_in_hand: Cycle = .{ .len = in_hand };
+// the classes the bag cannot hold yet: only a test hands them over
+pub const not_in_bag = [_]Weapon{ .spear, .daggers, .maul, .chain };
 
 pub const Move = enum(u8) {
     light1,
@@ -68,6 +87,14 @@ pub const Move = enum(u8) {
 // the light chain in order; a class uses its first `Class.lights`
 pub const lights = [_]Move{ .light1, .light2, .light3, .light4 };
 
+// the heavy key's moves: what a class's guard break opens with
+pub fn is_heavy(m: Move) bool {
+    return switch (m) {
+        .heavy, .heavy2, .charged, .late_heavy => true,
+        else => false,
+    };
+}
+
 pub fn is_light(m: Move) bool {
     return switch (m) {
         .light1, .light2, .light3, .light4 => true,
@@ -93,6 +120,32 @@ pub const Motion = enum(u8) {
     claw,
     pounce,
     howl,
+    // drawn by the class lanes; until then each borrows a rusty pose (Player/Pose.zig)
+    back_cut,
+    turn,
+    long_lunge,
+    held,
+    brace,
+    spear_jab,
+    spear_thrust,
+    spear_sweep,
+    spear_vault,
+    spear_haft,
+    daggers_cross,
+    daggers_slash,
+    daggers_stab,
+    daggers_flurry,
+    daggers_dash,
+    maul_swing,
+    maul_back,
+    maul_slam,
+    maul_spin,
+    maul_brace,
+    chain_lash,
+    chain_back,
+    chain_whirl,
+    chain_cast,
+    chain_reel,
 };
 
 pub const Spec = struct {
@@ -123,6 +176,12 @@ pub const Spec = struct {
     invulnerable: bool = false,
     // a hit while the blade comes and is out does not break the move (greatsword)
     armor: bool = false,
+    // the key held through the wind up turns it into the charge stance
+    charges: bool = false,
+    // 0: the crescent baked into the blade's slash frame, else the class's overlay strip
+    smear: u8 = 0,
+    // px per tick a struck robot is pushed past its own stagger, 0: only the stagger
+    knock: f32 = 0,
 
     pub fn total(s: Spec) u16 {
         return s.windup + s.active + s.recover;
@@ -157,6 +216,15 @@ pub const Class = struct {
     armor: bool = false,
     robot_bonus: u8 = 0,
     casts: bool = false,
+    // roll weight steps (kb/combat-plan.txt), read once the dodge table lands
+    weight: u8 = 0,
+    // the specialties `Edge` runs: robot hp a light chain landed whole adds to the next
+    // landed swing; heavies open a tucked or braced robot in one blow; stamina a landed parry
+    // gives back and px the lunge reaches further soon after it
+    hone: u8 = 0,
+    guard_break: bool = false,
+    parry_refund: f32 = 0,
+    parry_reach: f32 = 0,
 };
 
 pub fn spec(w: Weapon, m: Move) Spec {
@@ -169,12 +237,21 @@ pub fn last_light(w: Weapon) Move {
 }
 
 pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
-    .rusty = class(.{}, .{}),
-    .great = class(.{ .lights = 2, .armor = true }, great),
-    .saber = class(.{ .lights = 4, .robot_bonus = 1 }, saber),
+    .rusty = class(.{ .hone = 1 }, .{}),
+    .great = class(.{ .lights = 2, .armor = true, .guard_break = true }, great),
+    .saber = class(.{
+        .lights = 4,
+        .robot_bonus = 1,
+        .parry_refund = 15,
+        .parry_reach = 8,
+    }, saber),
     .spark = class(.{ .casts = true }, spark),
     .burst = class(.{ .lights = 2, .casts = true }, burst),
     .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
+    .spear = class(spear.class, spear.moves),
+    .daggers = class(daggers.class, daggers.moves),
+    .maul = class(maul.class, maul.moves),
+    .chain = class(chain.class, chain.moves),
 });
 
 // a riposte deals this many of the class's heavies
@@ -192,9 +269,9 @@ fn class(comptime c: Class, comptime deltas: anytype) Class {
         const s = out.moves.getPtr(@field(Move, move));
         for (std.meta.fieldNames(@TypeOf(d))) |field| @field(s, field) = @field(d, field);
     }
-    const chain = lights[0..c.lights];
-    for (chain, 0..) |m, k| out.moves.getPtr(m).chain = chain[(k + 1) % chain.len];
-    const last = chain[chain.len - 1];
+    const own = lights[0..c.lights];
+    for (own, 0..) |m, k| out.moves.getPtr(m).chain = own[(k + 1) % own.len];
+    const last = own[own.len - 1];
     out.moves.getPtr(.riposte).damage = riposte_heavies * out.moves.get(.heavy).damage;
     for (std.enums.values(Move)) |m| {
         if (!used(c, m)) continue;
@@ -217,6 +294,9 @@ fn class(comptime c: Class, comptime deltas: anytype) Class {
             @compileError(@tagName(m) ++ ": its cancel opens outside it or with the blade out");
         if (s.cancel_hit != never and !after_blade(s.*, s.cancel_hit))
             @compileError(@tagName(m) ++ ": its hit cancel opens outside it or with the blade out");
+        // a release before `charge_full` must still be able to come out as the heavy
+        if (s.charges and (!s.blade() or s.windup >= charge_full))
+            @compileError(@tagName(m) ++ ": charges with no blade or past the charge's start");
         for ([_]?Move{ s.chain, s.chain_heavy }) |to| if (to) |t| if (!used(c, t))
             @compileError(@tagName(m) ++ ": chains into " ++ @tagName(t) ++ ", not in the class");
         // blade moves cost stamina, spells mana (the howl costs wolf time, `Game`)
@@ -336,6 +416,7 @@ const archetype = Table.init(.{
         .stamina = 20,
         .chain_from = 11,
         .cancel_from = 15,
+        .charges = true,
     },
     // a backhand, a little quicker
     .light2 = .{
@@ -348,6 +429,7 @@ const archetype = Table.init(.{
         .stamina = 20,
         .chain_from = 10,
         .cancel_from = 14,
+        .charges = true,
     },
     // the sword's finisher: bigger, steps further, recovers longer, then the chain starts over
     .light3 = .{
@@ -363,6 +445,7 @@ const archetype = Table.init(.{
         .stamina = 25,
         .chain_from = 15,
         .cancel_from = 22,
+        .charges = true,
     },
     // a stab to end a long chain (the saber's)
     .light4 = .{
@@ -378,6 +461,7 @@ const archetype = Table.init(.{
         .stamina = 25,
         .chain_from = 12,
         .cancel_from = 20,
+        .charges = true,
     },
     .heavy = .{
         .windup = 14,
@@ -850,6 +934,10 @@ test "light chains per class: saber 4, sword 3, greatsword 2, the last one start
         .spark = 3,
         .burst = 2,
         .claws = 3,
+        .spear = 3,
+        .daggers = 4,
+        .maul = 2,
+        .chain = 3,
     });
     for (std.enums.values(Weapon)) |w| {
         const n = want.get(w);
@@ -972,6 +1060,16 @@ test "the right hand cycles its order, back to the first; a new class from the f
     try t.expectEqual(Weapon.great, moved.next(.spark));
     try t.expectEqual(Weapon.rusty, moved.next(.saber));
     try t.expect(moved.arms().eql(blade_arms.unionWith(.initOne(.spark))));
+}
+
+test {
+    _ = Edge;
+}
+
+test "the classes not in the bag are the ones after the forms' own" {
+    const after = std.enums.values(Weapon)[@backingInt(Weapon.claws) + 1 ..];
+    try std.testing.expectEqualSlices(Weapon, after, &not_in_bag);
+    for (not_in_bag) |w| try std.testing.expect(!is_scroll(w));
 }
 
 test "swing phases follow the move's own timing" {
