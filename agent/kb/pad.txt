@@ -40,3 +40,34 @@ press, one window; a press carried across a window change waits for its release)
 
 testing without a pad: ctl pad [off|<button|axis=v>..] (control.zig) injects a fake pad;
 tests/live/golden.txt ends with a pad block (controls_pad golden, a tap roll, a held run).
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+pad (the user 2026-12-03: "ps4/5 controller support ... use a setup that is most intuitive
+from other games"; the layout delegated to the agent: the dark souls / elden ring playstation
+layout where an action has a souls equivalent, else the most common action game slot;
+src/game/pad.zig, facts kb/pad.txt). The agent's pick, one line of why each:
+- left stick walks (8 ways): every action game; the d-pad moves only in the bag and menu.
+- R1 attack (held: charges): the souls light attack.
+- R2 heavy: the souls heavy attack.
+- L1 parry: ours is a timed parry with no guard, which is sekiro's deflect (L1) and lies of
+  p's perfect guard; souls parries on L2 only because its L1 guards.
+- L2 spell: elden ring's skill slot, the special that costs FP as our spell costs mana.
+- circle tap rolls (on release), circle held runs: souls dodge and dash on one button, the
+  roll on release since demon's souls. Run after 20 ticks (1/3 s): souls publishes no
+  number, one elden ring player counted just over 0.5 s; 1/3 s still lets a slow tap
+  (taps last 0.1-0.2 s) roll and starts the run sooner. The taste test (open.json) decides.
+- cross interacts and confirms (talk, pick up, use in the bag): dark souls' event action
+  (elden ring jumps on cross; we have no jump).
+- circle backs out of the bag and the controls menu: every playstation and souls menu.
+- square and d-pad down: the next key item in hand. souls uses an item on square and cycles
+  them on d-pad down; ours only cycles, so both.
+- d-pad right: the next weapon, the souls right hand swap.
+- triangle: werewolf and back. no souls equivalent; triangle is souls' stance change (the
+  two hand toggle) and the morph is a change of stance; a face button for a fight move.
+- options: the controls menu (the pause menu slot of every playstation game); square quits
+  there, in Q's place.
+- share (create): the bag. the touchpad would be the playstation inventory slot, but it is
+  no glfw gamepad button; share is the select slot action games open inventories with.
+- unbound: right stick (no camera), L3, R3, PS. no rumble: glfw has none.
+- the controls menu shows playstation glyphs when the pad was the last device used (the
+  newest press decides), keycaps otherwise.

@@ -374,3 +374,7 @@ the change score and kit shapes follow the answers.
 - skipped: rumble (glfw has none, kb/design.txt pad), a reshade or extra colors for the
   change (the 16 colors are final), full screen tints (the user: hit stop and shake
   subtle).
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+  morph sound kit A (kb/morph-detail.txt): a kit per form as Form data, the human sound
+  re-pitched plus one form layer on the tick, own sounds only where the human has none.
