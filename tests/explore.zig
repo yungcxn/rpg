@@ -21,6 +21,7 @@ const Key = struct {
     buffered: Press,
     buffer_age: u8,
     hold: bool,
+    landed: bool,
     charge_from: combat.Move,
     since_roll: u16,
     running: u16,
@@ -38,6 +39,7 @@ fn key(p: *const Player) Key {
         .buffered = p.buffered,
         .buffer_age = if (p.buffered == .none) 0 else @min(p.buffer_age, combat.buffer_ticks + 1),
         .hold = attack and p.hold,
+        .landed = attack and p.landed,
         .charge_from = if (attack and p.move == .charge) p.charge_from else .light1,
         .since_roll = @min(p.since_roll, combat.roll_attack_grace + 1),
         .running = if (p.mode == .run) @min(p.running, combat.sprint_min) else 0,
@@ -51,7 +53,10 @@ fn free(m: Player.Mode) bool {
     return m == .idle or m == .walk or m == .run;
 }
 
-const dirs = [_][2]i2{ .{ 0, 0 }, .{ 1, 0 } };
+// the stick as the branch rows read it, against a player always facing down (`step` turns
+// it back: the facing is read only through `Player.stick`, and a diagonal counts by its part
+// along the facing, so these four stand for every stick): none, forward, back, side
+const dirs = [_][2]i2{ .{ 0, 0 }, .{ 0, 1 }, .{ 0, -1 }, .{ 1, 0 } };
 const presses = std.enums.values(Press);
 const Extra = enum { none, swap, morph };
 const Bars = struct { tired: bool, mana: f32 };
@@ -62,7 +67,7 @@ const bars = [_]Bars{
 };
 
 fn input_count() usize {
-    return dirs.len * 2 * presses.len * 2 * bars.len * 2 * 3;
+    return dirs.len * 2 * presses.len * 2 * bars.len * 2 * 3 * 2;
 }
 
 fn input_at(i: usize) Player.Input {
@@ -80,7 +85,10 @@ fn input_at(i: usize) Player.Input {
     const riposte = r % 2 == 1;
     r /= 2;
     const extra: Extra = @fromBackingInt(@intCast(r % 3));
+    r /= 3;
+    const landed = r % 2 == 1;
     return .{
+        .landed = landed,
         .x = d[0],
         .y = d[1],
         .run = run,
@@ -96,10 +104,22 @@ fn input_at(i: usize) Player.Input {
 
 fn step(p: Player, in: Player.Input) Player {
     var n = p;
+    n.dir = .down;
     n.pos = center;
     n.prev_pos = center;
     n.update(in, &empty);
     return n;
+}
+
+// inputs a state never reads are walked once: run, swap and morph only matter where a free
+// stance can start (every tick of a free state, the last tick of a move, a roll's end), a
+// landed blade only inside a move
+fn relevant(p: Player, in: Player.Input) bool {
+    const attack = p.mode == .attack;
+    const midway = (attack and (p.move == .charge or p.mode_ticks + 1 < p.spec().total())) or
+        p.mode == .morph;
+    if (midway and (in.run or in.swap or in.morph)) return false;
+    return attack or !in.landed;
 }
 
 const Fail = error{Invariant};
@@ -139,6 +159,60 @@ fn check_step(p: Player, in: Player.Input, n: Player) Fail!void {
         return fail("a swap outside a free stance", p, in, n);
 }
 
+const branches = combat.branches;
+const weapons = std.enums.values(combat.Weapon);
+const moves = std.enums.values(combat.Move);
+const Cover = std.StaticBitSet(weapons.len * moves.len * branches.max_per_move);
+
+fn cover_index(w: combat.Weapon, m: combat.Move, row: usize) usize {
+    return (@as(usize, @backingInt(w)) * moves.len + @backingInt(m)) * branches.max_per_move + row;
+}
+
+fn rows_total() usize {
+    var n: usize = 0;
+    for (weapons) |w| for (moves) |m| {
+        n += branches.of(w, m).len;
+    };
+    return n;
+}
+
+// a press inside a move starts the first row that fits it (the stick, the tick, the landed
+// blow), whenever the start is not denied or a riposte; a branch move starts by no other
+// way; each row fires by its own press, which `cover` records
+fn check_branch(p: Player, in: Player.Input, n: Player, cover: *Cover) Fail!void {
+    const branch_start = if (n.events.started) |m|
+        std.mem.indexOfScalar(combat.Move, &branches.targets, m) != null
+    else
+        false;
+    const inside = p.mode == .attack and p.move != .charge;
+    if (!inside) {
+        if (branch_start) return fail("a branch move outside a move", p, in, n);
+        return;
+    }
+    const waiting = p.buffer_age + 1 <= combat.buffer_ticks;
+    const press = if (in.press != .none) in.press else if (waiting) p.buffered else .none;
+    const landed = p.landed or in.landed;
+    const w = p.fighter();
+    const row = for (branches.of(w, p.move), 0..) |b, i| {
+        if (branches.fits(b, press, p.stick(in), p.mode_ticks, landed)) break i;
+    } else null;
+    const started = n.events.started;
+    if (row == null) {
+        if (branch_start) return fail("a branch move with no row that fits", p, in, n);
+        return;
+    }
+    const b = branches.of(w, p.move)[row.?];
+    if (started == null) return;
+    const riposte = in.riposte_ok and press == .light;
+    if (started.? == b.to) {
+        cover.set(cover_index(w, p.move, row.?));
+    } else if (!riposte) {
+        return fail("a fitting row not taken", p, in, n);
+    }
+    if (b.turn and started.? == b.to and n.dir == .down)
+        return fail("a turning row did not turn", p, in, n);
+}
+
 const busy_max = combat.charge_max + 200 + Player.morph_in_ticks + Player.roll_ticks;
 
 const KeySet = std.AutoHashMapUnmanaged(Key, void);
@@ -175,6 +249,7 @@ const Worker = struct {
     found: std.ArrayList(Player) = .empty,
     mine: KeySet = .empty,
     steps: usize = 0,
+    cover: Cover = Cover.empty,
     err: ?anyerror = null,
 
     fn run(w: *Worker, gpa: std.mem.Allocator) void {
@@ -184,13 +259,17 @@ const Worker = struct {
     }
 
     fn walk(w: *Worker, gpa: std.mem.Allocator) !void {
-        for (w.states) |p| {
+        for (w.states) |queued| {
+            var p = queued;
+            p.dir = .down;
             try check_free_press(p);
             for (0..input_count()) |i| {
                 const in = input_at(i);
+                if (!relevant(p, in)) continue;
                 const n = step(p, in);
                 w.steps += 1;
                 try check_step(p, in, n);
+                try check_branch(p, in, n, &w.cover);
                 const k = key(&n);
                 if (w.seen.contains(k)) continue;
                 const gop = try w.mine.getOrPut(gpa, k);
@@ -219,6 +298,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     var threads: [max_workers]std.Thread = undefined;
     var level: usize = 0;
     var steps: usize = 0;
+    var cover: Cover = Cover.empty;
     while (level < queue.items.len) {
         const end = queue.items.len;
         for (queue.items[level..end]) |p| try check_settles(gpa, &settled, p);
@@ -236,6 +316,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
             defer w.mine.deinit(gpa);
             if (w.err) |e| return e;
             steps += w.steps;
+            cover.setUnion(w.cover);
             for (w.found.items) |n| {
                 const gop = try seen.getOrPut(gpa, key(&n));
                 if (gop.found_existing) continue;
@@ -251,6 +332,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         }
     }
     try std.testing.expect(seen.count() > 100_000 and steps > 100_000_000);
+    try std.testing.expectEqual(rows_total(), cover.count());
 }
 
 const robots = sim.robots;
@@ -259,10 +341,10 @@ const RobotEvent = enum { none, hit, parried, landed };
 const robot_busy_max = 400;
 const robot_states = std.EnumArray(robots.Kind, usize).init(.{
     .grazer = 817,
-    .crab = 3478,
+    .crab = 3899,
     .collie = 2839,
     .banger = 6828,
-    .tripod = 85964,
+    .tripod = 85957,
 });
 const grazer_exact_states = 92227;
 const hitter_px = 30;
@@ -318,6 +400,9 @@ fn start_of(k: robots.Kind) robots.Robots {
 
 var last_hit: robots.Hit = .none;
 
+const view = [2]f32{ 420, 240 };
+const sleep_px = view[0] / 2 + robots.Band.padding_px;
+
 const Bands = struct {
     all: [8]f32 = undefined,
     n: usize = 0,
@@ -327,7 +412,7 @@ const Bands = struct {
 
 fn bands(c: *const robots.Creature) Bands {
     const s = c.senses;
-    const reset = robots.reset_px;
+    const reset = sleep_px;
     var b: Bands = .{ .away = (s.give_up + reset) / 2, .far = reset * 2 };
     var near: f32 = 0;
     for (c.attacks) |a| {
@@ -387,6 +472,7 @@ fn robot_target(r: *const robots.Robots, band: f32) [2]f32 {
 
 fn robot_tick(r: robots.Robots, at: [2]f32, ex: Scene) robots.Robots {
     var n = r;
+    n.band = robots.Band.of_view(.{ at[0] - view[0] / 2, at[1] - view[1] / 2 }, view);
     n.pos[0] = robot_home;
     switch (ex.place) {
         .inside => {},
@@ -512,6 +598,11 @@ fn check_robot_step(
         return robot_fail("a chipped bar without its rest", a, band, ev, b);
     if (b.rest > c.rest) return robot_fail("a rest too long", a, band, ev, b);
     if (b.timer > longest(c)) return robot_fail("a timer past the longest wait", a, band, ev, b);
+    if (band >= sleep_px) {
+        const whole = b.state == .patrol and b.hp == c.hp and b.poise == c.poise;
+        if (ev == .none and !whole) return robot_fail("a sleeper not at rest", a, band, ev, b);
+        return;
+    }
     const at = c.attack(b.pick);
     if (b.state == .windup and a.state != .windup and b.timer != at.windup)
         return robot_fail("a wind up cut short at its start", a, band, ev, b);
@@ -533,7 +624,8 @@ fn check_robot_step(
         .guard => ev == .hit,
         else => false,
     };
-    if (struck and !goes_on and !opening)
+    const slept = band >= sleep_px;
+    if (struck and !goes_on and !opening and !slept)
         return robot_fail("a lunge not followed by an opening", a, band, ev, b);
     if (b.state == .guard and a.state != .guard and (ev != .hit or a.rest == 0))
         return robot_fail("a guard without a chain", a, band, ev, b);
@@ -559,11 +651,11 @@ fn check_robot_step(
 
 fn turnable(c: *const robots.Creature, a: RobotKey, band: f32) bool {
     const out_of_reach = band >= c.attacks[c.attacks.len - 1].reach;
-    const near = band < robots.reset_px;
+    const near = band < sleep_px;
+    if (!near) return false;
     return switch (a.state) {
-        .chase => true,
-        .patrol, .alert => near,
-        .brace => out_of_reach and near,
+        .chase, .patrol, .alert => true,
+        .brace => out_of_reach,
         .hiss => a.timer > 1,
         .turn => a.timer <= 1,
         else => false,
@@ -583,11 +675,11 @@ fn check_special_step(c: *const robots.Creature, st: Step, hit: robots.Hit, b: R
     const a = st.a;
     const idle = st.ev == .none;
     const hits = st.ev == .hit;
-    const near = st.band < robots.reset_px;
+    const near = st.band < sleep_px;
     if (c.lawn) |l| {
         const lunging = a.state == .lunge or a.state == .again;
         const knocked = a.state == .stagger or a.state == .open or a.state == .flipped;
-        if (idle and lunging and st.ex.place != .inside and
+        if (idle and near and lunging and st.ex.place != .inside and
             !(b.state == .open and b.timer == l.brake))
             return special_fail("a lunge at the line that does not brake", st, hit, b);
         if (b.state == .blind and a.state != .blind and
@@ -661,7 +753,7 @@ fn check_special_step(c: *const robots.Creature, st: Step, hit: robots.Hit, b: R
             return special_fail("a topple without its legs", st, hit, b);
         if (b.legs > a.legs and hit != .slipped)
             return special_fail("a leg counted without a slip", st, hit, b);
-        if (b.legs < a.legs and hit != .toppled and !a.leg_running)
+        if (b.legs < a.legs and hit != .toppled and !a.leg_running and near)
             return special_fail("a leg forgiven before its window ran out", st, hit, b);
     }
 }

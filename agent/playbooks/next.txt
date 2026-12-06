@@ -40,7 +40,8 @@ orchestrates, no subagents, no forks, no resumes).
   task.txt in: the whole brief (goal, files to read, what is ruled out, what to deliver,
   where it may write); the parent writes it, nothing else. result.txt out: findings first,
   then noticed (anything off), then q (questions for the user, never asked by the job),
-  then what was not checked. meta.txt: state running (pid, started) then done or error
+  then what was not checked (the job's own file when it wrote one; its final message then
+  in final.txt: read both). meta.txt: state running (pid, started) then done or error
   (cost, turns, secs). Files the brief names are copied in when a job is sealed; reads of
   /tmp are denied.
 - a job talks only to its parent. A job that starts its own jobs puts them in its own dir

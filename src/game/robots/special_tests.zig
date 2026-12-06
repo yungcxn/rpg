@@ -107,6 +107,16 @@ test "a tucked crab: a front hit still clinks, a side hit on the rim stands it o
     try t.expect(back.hit(0, at_x(&back, -30), 1, 1) != Hit.rolled);
 }
 
+test "a rolling crab clinks every hit and takes no harm" {
+    var r = tucked_crab(null);
+    const m = r.middle(0);
+    _ = r.hit(0, .{ m[0], m[1] - 30 }, 1, 1);
+    try t.expectEqual(Hit.clink, r.hit(0, at_x(&r, 30), 3, 3));
+    try t.expectEqual(Hit.clink, r.hit(0, at_x(&r, -30), 3, 3));
+    try t.expectEqual(robots.State.roll, r.state[0]);
+    try t.expectEqual(crab.hp, r.hp[0]);
+}
+
 test "a bowled crab rolls 2 px a tick along the hit line and runs out after 120 ticks" {
     var r = tucked_crab(null);
     const m = r.middle(0);

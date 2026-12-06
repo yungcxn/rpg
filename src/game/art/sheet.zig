@@ -57,10 +57,23 @@ const bytes_per_word = 4;
 const pixels_per_word = 8;
 const bits_per_pixel = 4;
 
-pub fn tile_empty(img: Renderer.Image, tx: usize, ty: usize) bool {
+pub fn tile_empty(tx: usize, ty: usize) bool {
+    return blob_tile_empty(&sheet_blob, tx, ty);
+}
+
+pub fn menu_tile_empty(tx: usize, ty: usize) bool {
+    return blob_tile_empty(&menu_blob, tx, ty);
+}
+
+// reads the blob bytes, not Image.texels: a u32 view over the blob made the comptime map 6x
+// slower to compile (598 s against 98 s, kb/perf.txt 2026-12-06)
+fn blob_tile_empty(blob: []const u8, tx: usize, ty: usize) bool {
+    const w = std.mem.readInt(u32, blob[0..4], .little);
     const words_per_row = tile_px / pixels_per_word;
     for (0..tile_px) |row| for (0..words_per_row) |k| {
-        if (img.texels[(ty * tile_px + row) * img.w + tx * words_per_row + k] != 0) return false;
+        const word = (ty * tile_px + row) * w + tx * words_per_row + k;
+        const offset = header_bytes + word * bytes_per_word;
+        if (std.mem.readInt(u32, blob[offset..][0..4], .little) != 0) return false;
     };
     return true;
 }

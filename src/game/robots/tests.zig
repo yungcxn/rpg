@@ -124,6 +124,7 @@ test "a downed robot is back at home, whole, once the player is far away" {
     r.hp[0] = 0;
     _ = r.update(0, .{ 210, 210 }, 0, &open_field);
     try t.expect(!r.alive(0));
+    r.band = .{ .lo = .{ 800, 800 }, .hi = .{ 1000, 1000 } };
     _ = r.update(0, .{ 900, 900 }, 1, &open_field);
     try t.expect(r.alive(0) and r.hp[0] == grazer.hp and r.poise[0] == grazer.poise);
     try t.expectEqual([2]f32{ 200, 200 }, r.pos[0]);
@@ -265,6 +266,7 @@ test "a crab goes down with its death's ticks to play; back at home it is whole"
     var r = lone_crab();
     try t.expectEqual(Hit.down, r.hit(0, crab_front, crab.hp, 0));
     try t.expect(!r.alive(0) and r.timer[0] == crab.death);
+    r.band = .{ .lo = .{ 800, 800 }, .hi = .{ 1000, 1000 } };
     _ = r.update(0, .{ 900, 900 }, 1, &open_field);
     try t.expect(r.alive(0) and r.hp[0] == crab.hp and r.poise[0] == crab.poise);
 }
@@ -503,6 +505,7 @@ test "a banger's death hisses 60 ticks, then rings once; far away it is whole ag
         }
     }
     try t.expect(rings == 1 and ticks == banger.death and !r.alive(0));
+    r.band = .{ .lo = .{ 800, 800 }, .hi = .{ 1000, 1000 } };
     _ = r.update(0, .{ 900, 900 }, 1, &open_field);
     try t.expect(r.alive(0) and r.hp[0] == banger.hp);
 }

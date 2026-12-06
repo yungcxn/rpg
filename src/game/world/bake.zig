@@ -44,6 +44,7 @@ pub fn finish(b: *Builder, spawn: [2]i32, princess: [2]i32) World {
         .princess = .{ tile_pos(princess[0]), tile_pos(princess[1]) },
         .pickup_pos = undefined,
         .pickup_item = undefined,
+        .heart_piece_pos = undefined,
         .water = undefined,
         .dummy = .{ tile_pos(b.dummy_at[0]), tile_pos(b.dummy_at[1]) },
         .robot_homes = undefined,
@@ -132,6 +133,12 @@ pub fn finish(b: *Builder, spawn: [2]i32, princess: [2]i32) World {
     const item_const = b.pickup_item[0..b.n_pickups].*;
     out.pickup_pos = &pos_const;
     out.pickup_item = &item_const;
+    var piece_pos: [b.n_heart_pieces][2]f32 = undefined;
+    for (&piece_pos, b.heart_piece_tile[0..b.n_heart_pieces]) |*p, t| {
+        p.* = .{ tile_pos(t[0]), tile_pos(t[1]) };
+    }
+    const piece_const = piece_pos;
+    out.heart_piece_pos = &piece_const;
     for (0..h) |y| for (0..w) |x| {
         out.cells[y * w + x] = .{ roads.ground_cell(b, @intCast(x), @intCast(y)), b.over[y][x] };
         out.solid[y * w + x] = b.solid[y][x];

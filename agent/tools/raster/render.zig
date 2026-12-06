@@ -4,6 +4,8 @@ const std = @import("std");
 const materials_lib = @import("materials.zig");
 const shot_lib = @import("shot.zig");
 const structure = @import("structure.zig");
+const crisp = @import("crisp.zig");
+pub const Crisp = crisp.Crisp;
 const materials = materials_lib.materials;
 const Material = materials_lib.Material;
 const material_index = materials_lib.material_index;
@@ -21,7 +23,7 @@ pub const Problem = structure.Problem;
 pub const Check = structure.Check;
 
 pub const ss = 4;
-const none = 255;
+pub const none = 255;
 const cover_share = 6;
 const detail_share = 3;
 const shade_swing = 0.5;
@@ -34,7 +36,7 @@ const seam_depth = 0.15;
 const weld_depth = 5.0;
 const light = [3]f32{ -0.5, -0.6, 0.75 };
 
-const Samples = struct {
+pub const Samples = struct {
     w: usize,
     h: usize,
     depth: []f32,
@@ -42,7 +44,7 @@ const Samples = struct {
     part: []u16,
     normal: [][3]f32,
 
-    fn init(gpa: std.mem.Allocator, w: usize, h: usize) !Samples {
+    pub fn init(gpa: std.mem.Allocator, w: usize, h: usize) !Samples {
         const n = w * ss * h * ss;
         const s: Samples = .{
             .w = w * ss,
@@ -70,7 +72,7 @@ fn edge(from: Vertex, to: Vertex, x: f32, y: f32) f32 {
     return (to.x - from.x) * (y - from.y) - (to.y - from.y) * (x - from.x);
 }
 
-fn fill(samples: *Samples, tri: Tri) void {
+pub fn fill(samples: *Samples, tri: Tri) void {
     const verts = tri.v;
     const area = edge(verts[0], verts[1], verts[2].x, verts[2].y);
     if (@abs(area) < min_area) return;
@@ -104,7 +106,7 @@ fn fill(samples: *Samples, tri: Tri) void {
     };
 }
 
-const Pixel = struct {
+pub const Pixel = struct {
     mat: u8 = none,
     part: u16 = 0,
     depth: f32 = 0,
@@ -114,7 +116,7 @@ const Pixel = struct {
     n: [3]f32 = .{ 0, 0, 0 },
 };
 
-fn resolve(samples: *const Samples, x: usize, y: usize) Pixel {
+pub fn resolve(samples: *const Samples, x: usize, y: usize) Pixel {
     var count: [materials.len]u8 = @splat(0);
     for (0..ss) |j| for (0..ss) |i| {
         const sample_mat = samples.mat[(y * ss + j) * samples.w + x * ss + i];
@@ -162,7 +164,7 @@ fn resolve(samples: *const Samples, x: usize, y: usize) Pixel {
     return out;
 }
 
-fn band(material: Material, level: f32, prev: ?u8) u8 {
+pub fn band(material: Material, level: f32, prev: ?u8) u8 {
     const steps: f32 = @floatFromInt(material.ramp.len - 1);
     const position = level * steps;
     if (prev) |held| {
@@ -182,6 +184,8 @@ pub const Options = struct {
     tex: []const Texture = &.{},
     relief: ?[]Relief = null,
     check: Check = .fail,
+    // null: the plain 1x render (every older output byte equal); set: crisp.zig's rules
+    crisp: ?Crisp = null,
 };
 
 pub const Relief = struct { drawn: bool = false, lift: u8 = 0, normal: [3]f32 = .{ 0, 0, 1 } };
@@ -189,6 +193,7 @@ const max_lift = 127;
 const relief_tilt = 0.5;
 
 pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
+    if (options.crisp) |rules| return crisp.render(gpa, shot, options, rules);
     const w = shot.w + 2 * options.pad;
     const h = shot.h;
     const pad: f32 = @floatFromInt(options.pad);
@@ -324,7 +329,7 @@ fn relief(
     };
 }
 
-const Lines = struct {
+pub const Lines = struct {
     gpa: std.mem.Allocator,
     parts: []const Part,
     seams: ?*std.ArrayList(SeamPixel),
@@ -368,7 +373,7 @@ fn occludes(
     return near.depth - far_at_near > apart and near_at_far - far.depth > apart;
 }
 
-fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize, lines: Lines) !void {
+pub fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize, lines: Lines) !void {
     for (0..h) |y| for (0..w) |x| {
         const pixel = pix[y * w + x];
         if (pixel.mat == none or materials[pixel.mat].detail) continue;
@@ -440,7 +445,7 @@ fn merge_lone(
     };
 }
 
-fn recolor(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
+pub fn recolor(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
         const pixel = pix[i];
@@ -477,7 +482,7 @@ fn texture(pix: []const Pixel, color: []u8, bands: []const u8, h: usize, tex: Te
     };
 }
 
-fn outline(color: []u8, pix: []const Pixel, copy: []u8, w: usize, h: usize) void {
+pub fn outline(color: []u8, pix: []const Pixel, copy: []u8, w: usize, h: usize) void {
     for (copy, color, pix) |*dest, src, pixel| {
         dest.* = if (pixel.mat != none and materials[pixel.mat].bare) 0 else src;
     }
@@ -490,7 +495,7 @@ fn outline(color: []u8, pix: []const Pixel, copy: []u8, w: usize, h: usize) void
     };
 }
 
-fn square(part: u16, mat: u8, x0: f32, y0: f32, x1: f32, y1: f32, d: f32) [2]Tri {
+pub fn square(part: u16, mat: u8, x0: f32, y0: f32, x1: f32, y1: f32, d: f32) [2]Tri {
     const n: [3]f32 = .{ 0, -1, 0 };
     const a: Vertex = .{ .x = x0, .y = y0, .d = d, .n = n };
     const b: Vertex = .{ .x = x1, .y = y0, .d = d, .n = n };
@@ -863,4 +868,8 @@ test "structure: a welded part in front of another keeps its line, it is a real 
         try t.expect(px[y * 12 + 4] != dark);
     }
     try t.expectEqual(@as(usize, 0), problems.items.len);
+}
+
+test {
+    _ = crisp;
 }

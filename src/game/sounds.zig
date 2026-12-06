@@ -161,6 +161,7 @@ pub const Sfx = enum {
     banger_stomp,
     banger_ring,
     level_up,
+    heart_piece,
     tree_knock,
     tree_rise,
     tree_breath,

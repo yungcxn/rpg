@@ -43,6 +43,21 @@ How this user decides (their verdicts, below, outrank everything here):
    - a ground or base surface the eye should pass over (grass, road, path, floor) turns into
      the darkest or loudest mass on screen. A new object (a house, a creature), a flower
      field or a picked recolor is not such a surface: rules 2 to 7 judge it.
+9. Uncanny and broken beats everything (leopard round 8, 2026-12-06: the user called two
+   drawn faces "extremely uncanny" and two side heads "screwed"; a critic that looked at the
+   small row called all four natural). Look at the zoomed frames of every face and head, not
+   only the small row. A side is uncanny or broken when:
+   - a face is a flat mask on a body of another style: eyes, nose, mouth as separate big
+     dark or white blocks, a stare, features wider than an animal head carries;
+   - a side view head fragments: ink and fill split into pieces, no one readable muzzle, ear
+     and jaw outline, features that sit on the wrong side or float off the skull;
+   - single dark px lie scattered inside a body (a coat of specks) or the outline steps and
+     notches by one px so it reads as noise rather than a shape.
+   Such a side never wins on craft lines; when both sides are like that, say so.
+   Doubt counts: the round 8 critic called the faces "a bit cartoonish, not broken enough to
+   reject" and the side heads "borderline"; the user rejected them all. A face or side head
+   you hesitate over is a yes on the reject line; do not excuse blocks for eyes, a head cut
+   into ink and fill pieces, or a coat of single dark px as style.
 
 The user's verdicts so far (date, yes / no / mixed, what they saw, then their own words;
 the verdicts of the cases below are left out):
@@ -66,4 +81,7 @@ pictures: {images}
 {end}
 Plain text, under 250 words per case. End with one line per case, exactly:
 verdict <case id> left|right|tie
-(tie only when you can see no difference that matters).
+(tie only when you can see no difference that matters), and one more line per case, exactly:
+reject <case id> yes|no
+(yes when the user would reject both sides of the case as uncanny or broken, rule 9, however
+the two compare; no otherwise).

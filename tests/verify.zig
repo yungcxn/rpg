@@ -71,7 +71,10 @@ fn in(v: f32, max: f32) bool {
 }
 
 pub fn bag(g: *const sim.Game) Error!void {
-    const inv = &g.inventory;
+    try bag_of(&g.inventory);
+}
+
+fn bag_of(inv: *const sim.items.Inventory) Error!void {
     if (inv.len > sim.items.bag_slots) return error.BadBag;
     for (inv.count, 0..) |c, i| {
         const used = i < inv.len;
@@ -137,4 +140,49 @@ test "a robot pushed into a wall is caught" {
     const b = g.robots.base_of(0);
     g.robots.pos[0] = .{ at[0] - (b[0] - g.robots.pos[0][0]), at[1] - (b[1] - g.robots.pos[0][1]) };
     try std.testing.expectError(error.FeetInSolid, robots(&g));
+}
+
+test "bag ops: add is all or nothing and exact, take removes one, stacks stay whole" {
+    const items = sim.items;
+    const consumables = [_]items.Item{ .apple, .soda };
+    for (0..8) |seed| {
+        var rng: std.Random.DefaultPrng = .init(seed);
+        const random = rng.random();
+        var inv: items.Inventory = .{};
+        for (0..4000) |_| {
+            const item = consumables[random.uintLessThan(usize, consumables.len)];
+            const before = inv.count_of(item);
+            const stack = items.info.get(item).stack;
+            if (random.boolean()) {
+                const amount = random.uintLessThan(u8, 2 * stack);
+                var room: u16 = (items.bag_slots - @as(u16, inv.len)) * stack;
+                for (inv.item[0..inv.len], inv.count[0..inv.len]) |it, n| {
+                    if (it == item) room += stack - n;
+                }
+                const took = inv.add(item, amount);
+                try std.testing.expectEqual(room >= amount, took);
+                try std.testing.expectEqual(before + if (took) amount else 0, inv.count_of(item));
+            } else {
+                const took = inv.take(item);
+                try std.testing.expectEqual(before > 0, took);
+                try std.testing.expectEqual(before - @intFromBool(took), inv.count_of(item));
+            }
+            try bag_of(&inv);
+        }
+    }
+}
+
+test "flat_rect on the real plates: each card plate and the folio box sit inside their art" {
+    const info = sim.cards.info_mod;
+    const face_w = 3 * sim.art.tile_px;
+    const face_h = 4 * sim.art.tile_px;
+    for (std.enums.values(sim.cards.Card)) |card| {
+        const plate = info.plates.get(card);
+        try std.testing.expect(plate.w > 0 and plate.h > 0);
+        try std.testing.expect(plate.x + plate.w <= face_w and plate.y + plate.h <= face_h);
+    }
+    const box = info.about_box;
+    try std.testing.expect(box.w > 0 and box.h > 0);
+    try std.testing.expect(box.x + box.w <= sim.art.card_parts.folio_w);
+    try std.testing.expect(box.y + box.h <= sim.art.card_parts.folio_h);
 }

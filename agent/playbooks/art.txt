@@ -14,13 +14,20 @@ checks would reject, and every user verdict sharpens those checks.
 - real references first: agent/reference holds many games' sheets; kb/references.txt
   catalogs them (what each shows and does well, measured); every brief picks its
   inspirations from the catalog with a reason, analysed before chosen.
-- every spot the user named is a check: a complaint list per asset (where, size, the user's
-  words); a job's result shows each spot before | after at 6x; the main session opens those
-  crops itself before any merge; a named spot not fixed is no merge.
+- every spot the user named is a check: a complaint list per asset (agent/complaints/<asset>.txt:
+  spot, strip, cell, frame, rect, date, the user's words; every new verdict adds its lines
+  at once); a job's result shows each spot before | after at 6x (px spots <list> <before dir>
+  <after dir> <out dir>); the main session opens those crops itself before any merge; a named
+  spot not fixed is no merge.
 - one defect, one small job: a sonnet job on that spot (15 to 20 min), never a whole new round.
+- every strip passes px kinks <strip> <cw>x<ch> before a critic sees it: specks (single ink px
+  inside a body, the leopard coat: 0 allowed), notches and steps per frame (the numbers of
+  round 8 are in kb/art-grading.txt, no approved baseline yet); a speck is fixed first.
+- the judge scores itself on the user's rejections (agent/crew/calibrate/negatives.txt, leopard
+  round 8): it must answer reject yes there (judge.txt rule 9); run it after every change of
+  judge.txt and report caught n/m.
 - then (agreed): hand fixes recorded as a patch reapplied after every render; critics get the
-  6x crops of the named spots, the complaint list and taste.txt; an outline kink check
-  (steps, notches); the tree bake as a repo tool.
+  6x crops of the named spots, the complaint list and taste.txt; the tree bake as a repo tool.
 - the user does no visual work (no marking, no drawing): the agent locates every spot.
 
 1. brief (before any pixel):

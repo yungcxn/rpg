@@ -108,3 +108,17 @@ the best shift within 2 px, held frames counted once; the bar is a median step):
   172): a take is judged aligned, as the references are.
 - a sprite's step is at most about its own area twice (old px gone, new px drawn): the bar is
   for sprites of 30 to 40 px; a smaller one is judged against its own references.
+
+outline and speck check (px kinks, 2026-12-06, after leopard round 8: coat of single dark px,
+side head in pieces, and the sealed critic saw none of it at 1x). Ground = the colors of every
+cell's top row; body = the rest; ink = luma under 0.3. Per frame: notches (a body px with three
+empty 4-sides, a hole with three body sides), steps (a silhouette edge of a row or column that
+moves one px out and straight back), specks (an ink px with only non-ink body around it).
+- measured on the round 8 walks (64x41 cells, 6 frames, means per frame, notches / steps /
+  specks): down 1: 15.2 / 7.5 / 1.7, 2: 10.2 / 3.3 / 3.0, 3: 14.2 / 6.7 / 1.7, 4: 8.8 / 2.8 /
+  2.7; right 1: 11.5 / 5.7 / 0, 2: 13.5 / 4.7 / 1.5, 3: 12.5 / 6.2 / 0, 4: 13.0 / 4.3 / 2.2.
+  Notches and steps are high everywhere (a spotted tail and coat stripes make natural ones):
+  no limit set until the same numbers are measured on the user's player and a kept leopard;
+  specks 0 is the rule (the command exits 1 over its max, default 0).
+- the check does not see an uncanny face or a side head in pieces (those are the judge's
+  rule 9 and the spot crops); it sees noise.

@@ -26,7 +26,7 @@ pub const Footing = cre.Footing;
 pub const no_bump = 255;
 pub const Knock = @import("robots/Knock.zig");
 pub const creatures = cre.creatures;
-pub const reset_px = cre.reset_px;
+pub const Band = @import("robots/Band.zig");
 const pick_for = cre.pick_for;
 const grazer = cre.grazer;
 
@@ -75,6 +75,7 @@ pub const Robots = struct {
     walked: [max]bool = @splat(false),
     bump: [max]u8 = @splat(no_bump),
     quiet: bool = false,
+    band: Band = Band.everywhere,
     cover: *const grid.Solid = &no_cover,
     drift: [2]f32 = .{ 0, 0 },
     was: ?[2]f32 = null,
@@ -258,9 +259,36 @@ pub const Robots = struct {
         tick: u32,
         solid: *const grid.Solid,
     ) ?Event {
+        if (r.asleep(i)) {
+            r.rest(i);
+            return null;
+        }
         switch (r.kind[i]) {
             inline else => |k| return r.act(creatures.get(k), i, target, tick, solid),
         }
+    }
+
+    pub fn asleep(r: *const Robots, i: usize) bool {
+        const half = r.row(i).size / 2;
+        const home = [2]f32{ r.home[i][0] + half, r.home[i][1] + half };
+        return !r.band.holds(r.middle(i)) and !r.band.holds(home);
+    }
+
+    pub fn rest(r: *Robots, i: usize) void {
+        const c = r.row(i);
+        r.pos[i] = r.home[i];
+        r.state[i] = .patrol;
+        r.hp[i] = c.hp;
+        r.poise[i] = c.poise;
+        r.poise_rest[i] = 0;
+        r.walked[i] = false;
+        r.bump[i] = no_bump;
+        if (c.herd == .member) r.herd.reset(i);
+        if (c.footing != null) {
+            r.tripods.at(i).legs = 0;
+            r.tripods.at(i).leg_clock = 0;
+        }
+        r.drop_count(i);
     }
 
     fn act(
@@ -275,25 +303,8 @@ pub const Robots = struct {
         const mid = r.middle(i);
         const to = [2]f32{ target[0] - mid[0], target[1] - mid[1] };
         const dist = @sqrt(to[0] * to[0] + to[1] * to[1]);
-        const home_mid = [2]f32{ r.home[i][0] + c.size / 2, r.home[i][1] + c.size / 2 };
-        const from_home = distance(home_mid, target);
-        const calm = switch (r.state[i]) {
-            .patrol, .down, .alert, .recover, .stagger, .open, .guard, .flipped, .brace => true,
-            .plant, .cool, .blind, .fetch => true,
-            else => false,
-        };
         r.walked[i] = false;
         r.bump[i] = no_bump;
-        if (from_home > reset_px and calm) {
-            r.pos[i] = r.home[i];
-            r.state[i] = .patrol;
-            r.hp[i] = c.hp;
-            r.poise[i] = c.poise;
-            r.poise_rest[i] = 0;
-            if (c.herd == .member) r.herd.reset(i);
-            r.drop_count(i);
-            return null;
-        }
         const before = r.timer[i];
         r.timer[i] -|= 1;
         if (c.footing != null) Moves.tick_legs(r, i);
@@ -662,6 +673,7 @@ pub const Robots = struct {
             Moves.roll_start(r, i, f, away);
             return .rolled;
         };
+        if (r.state[i] == .roll) return .clink;
         if (r.state[i] == .guard and !behind and poise < c.guard.?.holds) return .clink;
         r.hp[i] -|= damage;
         if (r.hp[i] == 0) {

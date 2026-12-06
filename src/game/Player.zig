@@ -19,6 +19,7 @@ pub const forms = Form.forms;
 const Pose = @import("Player/Pose.zig");
 const poses = Pose.poses;
 const Press = combat.Press;
+const branches = combat.branches;
 
 pub const walk_speed = 1.0;
 pub const run_speed = 1.75;
@@ -49,6 +50,8 @@ pub const Input = struct {
     wade: bool = false,
     tired: bool = false,
     riposte_ok: bool = false,
+    // the blade of the running move landed a hit this tick
+    landed: bool = false,
     mana: f32 = 0,
     swap: bool = false,
     morph: bool = false,
@@ -89,6 +92,7 @@ move: Move = .light1,
 buffered: Press = .none,
 buffer_age: u8 = 0,
 hold: bool = false,
+landed: bool = false,
 charge_from: Move = .light1,
 since_roll: u16 = std.math.maxInt(u16),
 running: u16 = 0,
@@ -125,6 +129,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
 
     self.remember(input.press);
     if (!input.attack_held) self.hold = false;
+    if (input.landed) self.landed = true;
     self.since_roll +|= 1;
 
     switch (self.mode) {
@@ -173,22 +178,53 @@ fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
         self.move_by(.{ ahead[0] * move_spec.step, ahead[1] * move_spec.step }, solid);
     }
     const ticks = self.mode_ticks;
+    const cancel = move_spec.cancel_at(self.landed);
+    const branch = self.branch_row(input);
     const next: ?Move = switch (self.buffered) {
-        .light => if (ticks >= move_spec.chain_from) move_spec.chain else null,
-        .heavy => if (ticks >= move_spec.chain_from) move_spec.chain_heavy else null,
+        .light, .heavy => if (branch) |b|
+            b.to
+        else if (ticks >= move_spec.chain_from)
+            if (self.buffered == .light) move_spec.chain else move_spec.chain_heavy
+        else
+            null,
         .spell => if (ticks >= move_spec.chain_from) move_spec.spell else null,
-        .roll, .parry => if (ticks >= move_spec.cancel_from) self.pick(input) else null,
+        .roll, .parry => if (ticks >= cancel) self.pick(input) else null,
         .none => null,
     };
 
-    if (next != null or (self.buffered == .roll and ticks >= move_spec.cancel_from)) {
-        if (self.begin(input, next, solid)) return true;
+    if (next != null or (self.buffered == .roll and ticks >= cancel)) {
+        if (self.begin(input, next, solid)) {
+            if (branch) |b| if (b.turn and next == b.to) {
+                self.dir = facing(self.dir, input.x, input.y);
+            };
+            return true;
+        }
     }
 
     self.mode_ticks += 1;
     if (self.mode_ticks < move_spec.total()) return true;
     self.set_mode(.idle);
     return false;
+}
+
+fn branch_row(self: *const Player, input: Input) ?branches.Branch {
+    return branches.pick(
+        self.fighter(),
+        self.move,
+        self.buffered,
+        self.stick(input),
+        self.mode_ticks,
+        self.landed,
+    );
+}
+
+// the stick against the facing, by the part of the stick along the facing
+pub fn stick(self: *const Player, input: Input) branches.Stick {
+    if (input.x == 0 and input.y == 0) return .none;
+    const ahead = direction(0, 0, self.dir);
+    const along = ahead[0] * @as(f32, @floatFromInt(input.x)) +
+        ahead[1] * @as(f32, @floatFromInt(input.y));
+    return if (along > 0) .forward else if (along < 0) .back else .side;
 }
 
 fn charging(self: *Player, input: Input) bool {
@@ -296,6 +332,7 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
     self.mode_ticks = 0;
     self.move = move;
     self.hold = light and input.attack_held;
+    self.landed = false;
     self.events.started = move;
     self.events.spend = cost;
     return true;

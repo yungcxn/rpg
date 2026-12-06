@@ -31,8 +31,8 @@ the code work happens in the worktree; the main session checks it, reviews it an
    It never runs work done: the main session does at the merge. Every brief says so.
    Visual choices: a page dir ~/Documents/rpg-review/<date>-<lane>/ (playbooks/review.txt),
    not served; the main session opens it.
-4. done: the lane's gate green (with --gpu after render changes), a short report: what,
-   files, sheet tiles changed, grades, weak spots.
+4. done: the lane's quick gate green (gate.zig sees the worktree; --gpu after render
+   changes), a short report: what, files, sheet tiles changed, grades, weak spots.
 5. before the merge (main session): the verify check of playbooks/verify.txt standing rule
    (each logic change has its tier, the model or walk bites, the gate runs it); missing:
    verify first, merge after.
@@ -41,5 +41,6 @@ the code work happens in the worktree; the main session checks it, reviews it an
    png sheets tile by tile (a tile both sides changed is a conflict), captures marked for
    rewrite; a rerun is safe: a text file still holding the markers of a prior merge is refused
    (named, main kept as is, resolve then rerun), a text file the lane adds nothing to is same;
-   then ctl --headless --arg --capture @tests/live/golden.txt, the gate, the
-   review page, the user's xgit line, the worktree removed.
+   then ctl --headless --arg --capture @tests/live/golden.txt, one full gate for the whole
+   merge batch (lanes merged one after another, then the gate once), the review page, the
+   user's xgit line, the worktree removed.

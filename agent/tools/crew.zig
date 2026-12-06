@@ -7,6 +7,7 @@
 // stop a job: kill -- -<pid>). run.jsonl: claude's stream-json events as they arrive, one line
 // each, for the board (the main session never reads it). Sonnet by default; --opus only for
 // hard work sonnet failed at.
+// result.txt: the job's own when it wrote one (its final message then goes to final.txt).
 // usage: zig run agent/tools/crew.zig -- <job dir> [--opus] [--usd n] [--turns n]
 //        [--tools Read,Grep,Glob] [--sealed] [--lane name] [--entry id]
 //   --lane: runs in ~/Documents/rpg-lanes/<name>, made from HEAD when missing (run from the main
@@ -148,16 +149,24 @@ pub fn run_job(
     var stderr_buf: [4096]u8 = undefined;
     const stderr_text = root.readFile(io, stderr_path, &stderr_buf) catch "";
     root.deleteFile(io, stderr_path) catch {};
+    // a job that kept its own result.txt keeps it (leopard-9 lost its log lines): the final
+    // message goes beside it
     const result_path = try std.fs.path.join(arena, &.{ job, "result.txt" });
-    try root.writeFile(io, .{ .sub_path = result_path, .data = parsed.result });
+    const kept = if (root.access(io, result_path, .{})) |_| true else |_| false;
+    const final_path = if (kept)
+        try std.fs.path.join(arena, &.{ job, "final.txt" })
+    else
+        result_path;
+    try root.writeFile(io, .{ .sub_path = final_path, .data = parsed.result });
     const state = if (parsed.is_error) "error" else "done";
     const stderr = std.mem.trim(u8, stderr_text, "\n");
     const meta = try std.fmt.allocPrint(
         arena,
-        "state {s}\nmodel {s}\ncost_usd {d:.3}\nturns {d}\nsecs {d}\nstderr {s}\n",
+        "state {s}\nmodel {s}\ncost_usd {d:.3}\nturns {d}\nsecs {d}\nended {d}\nstderr {s}\n",
         .{
             state,            opts.model,                parsed.total_cost_usd,
-            parsed.num_turns, parsed.duration_ms / 1000, stderr,
+            parsed.num_turns, parsed.duration_ms / 1000, Io.Timestamp.now(io, .real).toSeconds(),
+            stderr,
         },
     );
     try root.writeFile(io, .{ .sub_path = meta_path, .data = meta });

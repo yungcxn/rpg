@@ -89,7 +89,7 @@ pub fn tag_piece(x: f32, y: f32, tile: u8, tiles: u8) Sprite {
 }
 
 fn tile_empty(tx: usize, ty: usize) bool {
-    return sheet.tile_empty(sheet.menu, tx, ty);
+    return sheet.menu_tile_empty(tx, ty);
 }
 
 test "the atlas holds every piece where the layout says" {

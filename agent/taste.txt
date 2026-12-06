@@ -375,3 +375,6 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-06 leopard method: "2 and 3. 1 is not a generic solution. q2 is a question for the
   future not now. and q3 yes like you think. fix still visual pixel bugs in those bodies but
   movement is fine"
+2026-12-06 leopard round 9 (page leopard-9): "the leos in this round look extremely weird. try
+  to go through our rounds and what i said to get finally what i want we're spinning in a
+  circle" (the crisp re-raster changed every body pixel: block head, blotch spots, chest hole)

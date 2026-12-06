@@ -62,11 +62,23 @@ gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/to
   zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
   the lean vectors check, the headless golden run and its replay when src, assets or
   tests changed.
+- the build step is one plain full build (kb/perf.txt compile loop: analysis is the whole
+  cost, about 2 min; -fincremental only helps inside one running watcher, never across two
+  zig build runs, so the gate has no incremental mode). Dev loop, one terminal per checkout:
+  zig run agent/tools/heavy.zig -- zig build install -fincremental --watch --cache-dir
+  .zig-cache-watch   (an edit is rebuilt in 0.2 s, a map.zig edit in 2 s; the watcher has its
+  own cache, so ctl --launch and the gate never race it; both write ./rpg, so do not run a
+  golden run while an edit is rebuilding). A game compile of many minutes is a regression:
+  time it alone with -fno-emit-bin.
 - --gpu after render changes: also the gpu live tests: look, day_fx, motion, light_fx,
   weather, sword, robot, particles, menu, cards, all ctl --offscreen on the real gpu (no
   window, 1280x720, a cpu slot each) in parallel. If the gpu is unwell, run them with
   --headless and say so. A window run (--float) only for the user's eyes; same_frame (a
   window once, then offscreen) proves both draw the same pixels.
+- in a lane (a linked worktree) it runs the quick set by itself: zig build check test only when
+  compiled files changed, fmt, linecap, work lint, changed tool tests, lake only on proofs/ or
+  tests/vectors/, px structure only on menu.png or px; no golden (--full runs all, on purpose
+  only). Main runs one full gate per merge batch (the user 2026-12-06: no more hours of queues).
 - prints one line per step and the tail of a failure; green writes the stamp the Stop
   hook checks. Over budget (budgets.json): a debt entry by itself.
 - ctl --launch takes the gpu slot itself for a window (--float), a cpu slot for --headless

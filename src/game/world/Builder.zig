@@ -19,6 +19,7 @@ const Thing = types.Thing;
 const Object = types.Object;
 const max_houses = types.max_houses;
 const max_pickups = types.max_pickups;
+const max_heart_pieces = types.max_heart_pieces;
 const max_things = types.max_things;
 const max_objects = types.max_objects;
 
@@ -65,6 +66,8 @@ n_hazards: usize = 0,
 pickup_tile: [max_pickups][2]i32 = undefined,
 pickup_item: [max_pickups]items.Item = undefined,
 n_pickups: usize = 0,
+heart_piece_tile: [max_heart_pieces][2]i32 = undefined,
+n_heart_pieces: usize = 0,
 cliff: [h][w]bool = @splat(@splat(false)),
 relic: [h][w]bool = @splat(@splat(false)),
 tall: [h][w]art.flora.Plant = @splat(@splat(.none)),
@@ -147,6 +150,13 @@ pub fn pickup(b: *Builder, x: i32, y: i32, it: items.Item) void {
     b.pickup_tile[b.n_pickups] = .{ x, y };
     b.pickup_item[b.n_pickups] = it;
     b.n_pickups += 1;
+}
+
+pub fn heart_piece(b: *Builder, x: i32, y: i32) void {
+    if (b.n_heart_pieces == max_heart_pieces) @compileError("map: too many heart pieces");
+    b.require_free(x, y);
+    b.heart_piece_tile[b.n_heart_pieces] = .{ x, y };
+    b.n_heart_pieces += 1;
 }
 
 pub fn thing(b: *Builder, x: i32, y: i32, kind: Thing, arg: u8) void {
@@ -322,6 +332,7 @@ pub fn fence(b: *Builder, x0: i32, x1: i32, y: i32) void {
 
 pub fn occupied(b: *const Builder, x: i32, y: i32) bool {
     for (b.pickup_tile[0..b.n_pickups]) |t| if (t[0] == x and t[1] == y) return true;
+    for (b.heart_piece_tile[0..b.n_heart_pieces]) |t| if (t[0] == x and t[1] == y) return true;
     for (b.thing_pos[0..b.n_things], b.thing_kind[0..b.n_things]) |p, k| {
         const below: f32 = if (k == .vending) tile_px else 0;
         const foot = p[1] + below;

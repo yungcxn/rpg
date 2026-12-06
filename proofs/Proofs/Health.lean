@@ -1,3 +1,5 @@
+import Proofs.Pieces
+
 /-! the player's health in half hearts (src/game/health.zig): a hit takes away saturating,
 a death is a hit that leaves nothing and the respawn refills to full, healing stops at full. -/
 
@@ -55,5 +57,68 @@ theorem bar_start : barMiddles 100 = 8 := by decide
 /-- a heal at any full of the tree's range lands at or under that full, and a full health
 stays put -/
 theorem heal_full_stays (full a : Nat) : heal full a full = full := by simp [heal]
+
+/-! health follows the tree: the game's health and the tree's heart pieces (Game.hurt,
+Game.add_heart_piece, Game.heal). `full` is the tree's max health, a parameter. -/
+
+structure G where
+  full : Nat
+  health : Nat
+  pieces : Nat
+  deriving Repr
+
+inductive Ev where
+  | hurt (damage : Nat)
+  | heal (amount : Nat)
+  | piece
+
+/-- a heart piece: the tree adds (Pieces.add, step 2, cap 16) and a risen max refills -/
+def step (per cap : Nat) (g : G) : Ev → G
+  | .hurt d => { g with health := after g.full g.health d }
+  | .heal a => { g with health := heal g.health a g.full }
+  | .piece =>
+    let t := Pieces.add per 2 cap ⟨g.full, g.pieces⟩
+    { full := t.value, pieces := t.pieces,
+      health := if g.full < t.value then t.value else g.health }
+
+def run (per cap : Nat) (g : G) : List Ev → G
+  | [] => g
+  | e :: es => run per cap (step per cap g e) es
+
+/-- alive and within the max, with the tree's own invariant -/
+def Inv (per cap : Nat) (g : G) : Prop :=
+  0 < g.health ∧ g.health ≤ g.full ∧ g.full ≤ cap ∧ 0 < g.full ∧ g.pieces < per
+
+theorem step_inv (per cap : Nat) (g : G) (e : Ev) (h : Inv per cap g) :
+    Inv per cap (step per cap g e) := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  cases e with
+  | hurt d =>
+    simp only [step, Inv, after, hit]
+    by_cases hd : g.health - d = 0 <;> simp [hd] <;> omega
+  | heal a =>
+    refine ⟨?_, ?_, h3, h4, h5⟩ <;> simp only [step, heal] <;> omega
+  | piece =>
+    simp only [step, Inv, Pieces.add]
+    split
+    · dsimp only; split <;> omega
+    · simp only [Nat.min_def]; split <;> split <;> omega
+
+/-- over every sequence of hits, heals and pieces: never dead at rest, never above the max,
+and the max never above the cap -/
+theorem run_inv (per cap : Nat) (es : List Ev) :
+    ∀ g, Inv per cap g → Inv per cap (run per cap g es) := by
+  induction es with
+  | nil => intro g h; exact h
+  | cons e es ih => intro g h; exact ih _ (step_inv per cap g e h)
+
+/-- a max that rises refills health to it; one that stays (the cap) leaves health alone -/
+theorem piece_refills (per cap : Nat) (g : G) (hlt : g.full < (step per cap g .piece).full) :
+    (step per cap g .piece).health = (step per cap g .piece).full := by
+  simp only [step] at *; simp [hlt]
+
+theorem piece_full_never_lowers (per cap : Nat) (g : G) (h : g.full ≤ cap) :
+    g.full ≤ (step per cap g .piece).full := by
+  simp only [step, Pieces.add]; split <;> simp <;> omega
 
 end Health
