@@ -81,6 +81,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     g.weather_forced = .{};
     g.teleport(40, 26);
     g.player.form = .wolf;
+    g.player.mode = .run;
     g.step(press(.heavy));
     var clods: usize = 0;
     for (0..60) |_| {

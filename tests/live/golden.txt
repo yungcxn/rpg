@@ -99,10 +99,13 @@ tap attack
 step 6
 golden wolf_claws_down
 step 30
-# the pounce facing down: its own two paw rake (agent/art/pounce_*.txt)
+# the pounce facing down out of a run (heavy standing howls): its own two paw rake
+hold down run
+step 20
 tap heavy
 step 16
 golden wolf_pounce_down
+release
 step 30
 # the side roll facing right, upside down (the tumble's frame 3), the traveler again
 tap morph

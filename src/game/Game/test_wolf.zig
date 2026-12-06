@@ -144,6 +144,7 @@ test "the wolf's kit: the pounce growls, rushes and lands; the charge growls ris
     var g = Game.init_plain(&world_mod.overworld);
     g.player.form = .wolf;
     g.robots.n = 0;
+    g.player.mode = .run;
     g.step(press(.heavy));
     try t.expect(g.sounds.contains(.wolf_growl) and !g.sounds.contains(.claw));
     const pounce = heard_over(&g, .empty, 60);
@@ -173,6 +174,7 @@ test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
     var g = Game.init_plain(&world_mod.overworld);
     g.player.form = .wolf;
     g.robots.n = 0;
+    g.player.mode = .run;
     g.step(press(.heavy));
     var jolted = false;
     for (0..60) |_| {
@@ -270,7 +272,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
         g.player.form = .wolf;
         g.robots.n = 0;
         g.tick = @intCast(1000 + i * 977);
-        g.step(press(.parry));
+        g.step(press(.heavy));
         var echo = false;
         var fox = false;
         for (0..240) |_| {

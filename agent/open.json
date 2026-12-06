@@ -1,18 +1,6 @@
 {
   "entries": [
     {
-      "id": "hands-icons",
-      "title": "hands: ring and scroll icons, before | after",
-      "state": "review",
-      "at": "2026-12-06 15:34",
-      "after": [],
-      "notes": [
-        "4 rings, 2 scrolls, slot marks; weak: moon-ring reads a bit like a potion bottle",
-        "the hud in play: see hands-play"
-      ],
-      "page": "2026-12-06-hands"
-    },
-    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -49,18 +37,6 @@
       ]
     },
     {
-      "id": "hands-play",
-      "title": "play the hands: quickslots, rings, scrolls, the morph",
-      "state": "play",
-      "at": "2026-12-06 15:40",
-      "after": [],
-      "notes": [
-        "start: zig build run -Doptimize=ReleaseFast (dev: all rings, scrolls, lantern)",
-        "try: the list in the header of tests/play/hands.txt (hands, T per ring, scrolls)",
-        "fresh start: ctl --launch --float @tests/play/hands_fresh.txt (no rings)"
-      ]
-    },
-    {
       "id": "q-freesound-token",
       "title": "your freesound api token in ~/.config/rpg/freesound.token",
       "state": "waits",
@@ -81,6 +57,30 @@
         "say \"art reference folder done\" when finished",
         "keep kitframes/, README.txt, fetch.py"
       ]
+    },
+    {
+      "id": "scroll-icons",
+      "title": "scroll icons: two clearly different scrolls, aligned, drawn signs",
+      "state": "running",
+      "at": "2026-12-06 16:46",
+      "after": [],
+      "notes": [
+        "the user: scrolls look bad, want them more different, not weirdly aligned icons",
+        "spark and burst: icon, and the hud sign poses (full, half, edge) drawn, not squeezed",
+        "rings kept for now (the user: nice for now)"
+      ],
+      "job": "scroll-icons-1",
+      "lane": "scroll-icons"
+    },
+    {
+      "id": "hud-bag-build",
+      "title": "build the one row hud and the lift and drop bag",
+      "state": "running",
+      "at": "2026-12-06 16:48",
+      "after": [],
+      "notes": [],
+      "job": "hud-bag-1",
+      "lane": "hud-bag"
     },
     {
       "id": "cards-review",
@@ -332,6 +332,18 @@
       "notes": [
         "hands lane: a dark branch hides name and buds, but menu.png's branch wood still shows",
         "the user asked: just blacked out; a mask or a dark variant per branch"
+      ]
+    },
+    {
+      "id": "build-time",
+      "title": "build time WAY too slow (the user): a real plan, not 15 % trims",
+      "state": "ready",
+      "at": "2026-12-06 15:43",
+      "after": [],
+      "notes": [
+        "known: one line edit 94-104 s, all analysis (perf.txt); map 11 s, fit 3 s",
+        "release fast adds llvm codegen of the whole game: unmeasured; watcher 0.2 s",
+        "look at: module split, fewer test artifacts, release cache, watcher to play"
       ]
     },
     {

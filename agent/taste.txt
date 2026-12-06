@@ -417,3 +417,17 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   green is nice but pls the green between the eyes should go away. no extra review needed just
   paint the center to pixels yellow. done FINALLY!"
 2026-12-06 design-cut (page design-cut): "design cut looks good"
+2026-12-06 build time: "log somewhere that buildtime is WAY too slow wtf?" (before playing the
+  hands with zig build run -Doptimize=ReleaseFast)
+2026-12-06 hands play (rings): "the ingame hud has too much white space, the items left and right
+  hand need to change as right hand should be right. and the inventory needs a overhaul to look
+  better and to let me choose quickslots better. bbut overall nice"
+2026-12-06 hands answers: "why would up down walk? it does not make sense wasd does that. then:
+  the game offers 2 attack buttons. where is that doing a problem? scratch and howl. no problem
+  there. sometimes secondary button does nothing ofc. like cyborg projectiles. 3. the rings
+  should be in inv currently for tests"
+2026-12-06 hands icons (page hands): "icons are nice for now but the scrolls look bad i want more
+  different than weirdly aligned icons"
+2026-12-06 hud (page hud-inventory): "id like in the review of the hud one line i guess its nice,
+  we could move it 1-2 pixels to the top even there is a bit too much white screen. but i want
+  left and right hand side by side so hearts and stamina are first."

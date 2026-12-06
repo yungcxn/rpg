@@ -551,14 +551,22 @@ test "morph: the change plays out untouchable, then the wolf fights with its own
     try testing.expectEqual(@as(u8, 2), @as(art.Size, @bitCast(p.sprite().size)).w);
 }
 
-test "the wolf: no parry, the parry key howls, no weapon swap, quicker on foot" {
+test "the wolf: no parry, heavy howls standing and pounces in a run, no swap, quicker" {
     const testing = std.testing;
     var p = Player.init(overworld.spawn);
     p.form = .wolf;
     p.update(.{ .swap = true }, &overworld.solid);
     try testing.expect(!p.events.swapped and p.weapon == .rusty);
     p.update(.{ .press = .parry }, &overworld.solid);
+    try testing.expect(p.mode != .attack);
+    p.update(.{ .press = .heavy }, &overworld.solid);
     try testing.expectEqual(Move.howl, p.move);
+    var r = Player.init(overworld.spawn);
+    r.form = .wolf;
+    run_ticks(&r, .{ .x = 1, .run = true }, 30);
+    r.update(.{ .x = 1, .run = true, .press = .heavy }, &overworld.solid);
+    try testing.expect(r.move != .howl);
+    try testing.expectEqual(combat.Motion.pounce, r.spec().motion);
     var w = Player.init(overworld.spawn);
     w.form = .wolf;
     var h = Player.init(overworld.spawn);

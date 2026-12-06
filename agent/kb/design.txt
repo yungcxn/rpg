@@ -156,6 +156,9 @@ combat:
   mage attack, no mage button anymore"): a scroll is a right hand weapon, the attack keys cast
   its spells; mana by landing blade hits. The saber is an old world relic, quick, more damage
   to robots, glows; the greatsword is armored while its blade comes.
+- arrows never walk, WASD walks (2026-12-06: "why would up down walk?"); in windows the arrows
+  browse. The wolf: scratch on attack, heavy howls standing and pounces in a run (2026-12-06,
+  asked as q and a).
 - hands (2026-12-06, as dark souls): right hand weapons (blades, scrolls) cycled by d-pad right
   / right arrow; left hand 3 quickslots (rings, the lantern) by d-pad left / left arrow, the
   selected one active (a ring there: no lantern).
@@ -198,6 +201,7 @@ forms (kb/forms-plan.txt, kb/morphs.txt, kb/morph-detail.txt):
   (2026-12-06): moon-ring the werewolf, blood-ring the vampire, animal-ring the leopard,
   plated-ring the cyborg; worn in the active left quickslot, the morph key changes into its
   form, a tap changes back; every form is found (the moon-ring first), no hold and push;
+  for tests now the rings start in the inventory, none lies in the world (2026-12-06);
   unowned tree branches blacked out. No worship, no holy symbols (no crosses or altars as
   vampire tells).
 - leopard (2026-12-04/06): upright striker, hybrid form inspiration only; gold coat with
@@ -278,3 +282,11 @@ ui (kb/ui.txt, kb/cards.txt):
 - pad (2026-12-03, kb/pad.txt): ps4/5 controller, the dark souls / elden ring playstation
   layout; the agent's picks with whys in kb/pad.txt, the taste test (open.json) decides the
   run threshold (src/game/pad.zig:156).
+- hud (the user 2026-12-06, page hud-inventory): one row, 1-2 px higher than the option shown
+  (less empty screen at the top): hearts, then the stamina bars, then the left and right hand
+  side by side, then the card minis; the fps readout stays top right. The view is never under
+  320 wide, so the row's width check uses 320.
+- bag (the user 2026-12-06, page hud-inventory, asked as q and a): lift and drop: a hands row on
+  top (left hand 3 slots, right hand weapons in their cycle order), E / cross lifts an item, it
+  rides the cursor, E / cross drops it on a slot (the old item goes back), Esc / circle puts it
+  back; the right row orders the cycle the same way.
