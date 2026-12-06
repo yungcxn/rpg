@@ -43,7 +43,7 @@ const gust_rate = 0.13;
 const kite_root = [2]f32{ 16, 27 };
 const reel_top = 8;
 const wire_gap = 3;
-const max_wire_dots = 48;
+pub const max_wire_dots = 48;
 
 /// the flying kite (the gust pose only), its shadow under it and the taut wire to the reel;
 /// tangled on the drum or wrecked it is the reel's own frame
@@ -64,7 +64,7 @@ pub fn add_flight(dyn: *Dynamic, game: *const Game, i: usize) void {
     dyn.add_keyed(kite, fl.shadow[1] + z);
     const o = particles.origin;
     const shade = particles.shape_cell(.blob, .ink, false);
-    dyn.add_keyed(art.flat(art.sprite(fl.shadow[0] - o[0], fl.shadow[1] - o[1], shade, 1, 1)), 0);
+    dyn.add_ground(art.flat(art.sprite(fl.shadow[0] - o[0], fl.shadow[1] - o[1], shade, 1, 1)));
     const a = [2]f32{ from[0], from[1] - reel_top };
     const b = [2]f32{ fl.shadow[0], fl.shadow[1] - z };
     const len = @sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
@@ -73,10 +73,11 @@ pub fn add_flight(dyn: *Dynamic, game: *const Game, i: usize) void {
     for (1..dots) |k| {
         const f = @as(f32, @floatFromInt(k)) / @as(f32, @floatFromInt(dots));
         const p = [2]f32{ a[0] + (b[0] - a[0]) * f - o[0], a[1] + (b[1] - a[1]) * f - o[1] };
-        dyn.add_keyed(art.flat(art.sprite(p[0], p[1], taut, 1, 1)), @max(a[1], b[1]));
+        dyn.add_ground(art.flat(art.sprite(p[0], p[1], taut, 1, 1)));
     }
 }
 
 comptime {
+    std.debug.assert(max_wire_dots + 1 <= Dynamic.ground_max);
     std.debug.assert(Reel.spread < std.math.pi);
 }

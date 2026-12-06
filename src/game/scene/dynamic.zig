@@ -14,8 +14,21 @@ pub const Keyed = struct { s: art.Sprite, key: f32 };
 pub const max = 192 + particles.max + robots_mod.max * (poise.bar_w + 2) +
     tripod.max_sprites;
 
+pub const ground_max = 128;
+
 items: [max]Keyed = undefined,
 n: usize = 0,
+ground: [ground_max]art.Sprite = undefined,
+n_ground: usize = 0,
+
+/// a flat sprite lying on the ground or standing for it: drawn with the flat props, under
+/// every standing sprite, whatever its y
+pub fn add_ground(d: *Dynamic, s: art.Sprite) void {
+    std.debug.assert(@as(art.Size, @bitCast(s.size)).flat);
+    if (d.n_ground == ground_max) return;
+    d.ground[d.n_ground] = s;
+    d.n_ground += 1;
+}
 
 pub fn add(d: *Dynamic, s: art.Sprite) void {
     d.add_keyed(s, world_mod.bottom(s));
