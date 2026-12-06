@@ -125,6 +125,11 @@ player: Player,
 prev: input.Actions = .empty,
 talk: ?Talk = null,
 inventory: items.Inventory = .{},
+// the one line hint under the pickup toast: what a new hand thing does, or why the morph key
+// did nothing; the teaching ones show once
+hint: Hint = .ring,
+hint_t: u8 = ui_mod.toast_ticks,
+taught: std.EnumSet(Hint) = .empty,
 tree: Tree = .start(),
 taken: std.StaticBitSet(world_mod.max_pickups) = .empty,
 pieces_taken: std.StaticBitSet(world_mod.max_heart_pieces) = .empty,
@@ -148,8 +153,52 @@ beds: ambience.Levels = .initFill(.{}),
 room: ambience.Room = .{},
 calls: ambience.Calls = .{},
 
+pub const Hint = enum { ring, scroll, cycle, no_ring, cold_ring };
+
 pub fn init(world: *const world_mod.World) Game {
-    return init_with(world, .start());
+    var game = init_with(world, .start());
+    if (Tree.dev_start) game.dev_items();
+    return game;
+}
+
+// every hand thing for play and tests: the lantern, all rings (three in the quickslots, the
+// rest in the bag) and the scrolls, no toast for them
+fn dev_items(self: *Game) void {
+    const all = [_]items.Item{
+        .moon_ring,   .plated_ring,  .lantern,      .blood_ring,
+        .animal_ring, .spark_scroll, .burst_scroll,
+    };
+    for (all) |it| _ = self.inventory.add(it, 1);
+    self.sync_strains();
+    for (all) |it| self.ui.hud.counts.set(it, 1);
+}
+
+// the tree opens a form's branch once its ring is owned
+fn sync_strains(self: *Game) void {
+    for (std.enums.values(Tree.Form)) |strain| {
+        self.tree.strains.setPresent(strain, self.inventory.has(items.ring_of(strain)));
+    }
+}
+
+pub fn teach(self: *Game, h: Hint) void {
+    const once = h != .no_ring and h != .cold_ring;
+    if (once and self.taught.contains(h)) return;
+    self.taught.insert(h);
+    self.hint = h;
+    self.hint_t = 0;
+}
+
+pub fn step(self: *Game, raw: input.Actions) void {
+    self.step_hands(self.with_arrows(raw));
+}
+
+// in a window the left and right arrows browse, as the d-pad does
+fn with_arrows(self: *const Game, raw: input.Actions) input.Actions {
+    if (!(self.menu_open or self.bag_open or self.tree_open or self.cards_open)) return raw;
+    var out = raw;
+    if (raw.contains(.left_hand)) out.insert(.left);
+    if (raw.contains(.swap)) out.insert(.right);
+    return out;
 }
 
 pub fn init_plain(world: *const world_mod.World) Game {
@@ -217,7 +266,7 @@ pub fn hear(self: *const Game, sink: anytype) void {
     for (self.calls.slice()) |c| sink.play_call(c);
 }
 
-pub fn step(self: *Game, actions: input.Actions) void {
+fn step_hands(self: *Game, actions: input.Actions) void {
     defer perf.lap(.world);
     defer self.step_ui();
     if (self.menu(actions)) return;
@@ -237,7 +286,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     self.parts.step();
     perf.lap(.particles);
     const interact = actions.contains(.interact) and !self.prev.contains(.interact);
-    const cycle = actions.contains(.item) and !self.prev.contains(.item);
+    const cycle = actions.contains(.left_hand) and !self.prev.contains(.left_hand);
     const bag = actions.contains(.bag) and !self.prev.contains(.bag);
     const nav = [2]i8{
         axis(actions, self.prev, .left, .right),
@@ -250,15 +299,17 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .press = self.pressed(actions),
         .attack_held = actions.contains(.attack),
         .swap = actions.contains(.swap) and !self.prev.contains(.swap),
+        .arms = self.inventory.arms(),
         .morph = actions.contains(.morph) and !self.prev.contains(.morph),
-        .morph_held = actions.contains(.morph),
+        .ring = if (self.inventory.ring()) |r| r.form else null,
     };
     self.prev = actions;
     self.sounds = .empty;
     self.calls = .{};
-    if (cycle and self.talk == null) {
+    if (cycle and self.talk == null and !self.bag_open) {
         self.inventory.cycle_held();
         self.sounds.insert(.switch_item);
+        self.teach(.cycle);
     }
     if (self.talk) |*t| {
         in = .{};
@@ -298,9 +349,13 @@ pub fn step(self: *Game, actions: input.Actions) void {
             self.sounds.insert(.lift);
             in = .{};
         } else if (Reach.pickup_in_reach(self)) |i| {
-            if (self.inventory.add(self.world.pickup_item[i], 1)) {
+            const it = self.world.pickup_item[i];
+            const about = items.info.get(it);
+            if (self.inventory.add(it, 1)) {
                 self.taken.set(i);
                 self.sounds.insert(.pickup);
+                if (about.ring != null) self.teach(.ring);
+                if (about.scroll != null) self.teach(.scroll);
             }
             in = .{};
         } else if (Reach.thing_in_reach(self)) |i| {
@@ -317,7 +372,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     in.mana = self.mana;
     in.riposte_ok = Hits.riposte_target(self) != null;
     const changed = self.player.form != .human;
-    if (in.morph and !changed and self.wolf_time < wolf_min) {
+    if (in.morph and !changed and in.ring != null and self.wolf_time < wolf_min) {
         in.morph = false;
         self.cue(.tired, self.kit().tired, 0);
     }
@@ -362,6 +417,10 @@ pub fn step(self: *Game, actions: input.Actions) void {
         self.wolf_time = std.math.clamp(self.wolf_time - drain, 0, wolf_max);
     }
     if (self.player.events.denied) self.cue(.tired, k.tired, 0);
+    if (self.player.events.no_ring) {
+        self.cue(.tired, k.tired, 0);
+        self.teach(if (self.inventory.ring() != null) .cold_ring else .no_ring);
+    }
     if (self.player.events.swapped) self.sounds.insert(.switch_item);
     if (self.player.events.started) |m| {
         const spec = self.player.spec();
@@ -369,7 +428,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
             .rusty => .swing,
             .great => .swing_great,
             .saber => .swing_saber,
-            .claws => .claw,
+            .spark, .burst, .claws => .claw,
         }, k.strike.get(m), 0);
         if (self.player.events.spend > 0) self.spend(self.player.events.spend);
         self.mana -= spec.mana;
@@ -479,7 +538,7 @@ fn regen_stamina(self: *Game) void {
 
 fn menu(self: *Game, actions: input.Actions) bool {
     const toggle = actions.contains(.menu) and !self.prev.contains(.menu);
-    const quit = actions.contains(.item) and !self.prev.contains(.item);
+    const quit = actions.contains(.quit) and !self.prev.contains(.quit);
     const tree = actions.contains(.tree) and !self.prev.contains(.tree);
     const binder = actions.contains(.cards) and !self.prev.contains(.cards);
     if (!toggle and !self.menu_open) return false;
@@ -567,8 +626,8 @@ pub fn card_context(self: *const Game) Cards.Context {
         .night = lighting.is_night(self.hour()),
         .tall_plants = self.wade().kind != .none,
         .wolf = self.player.form == .wolf,
-        .blades = self.player.form == .human and self.player.weapon != .claws,
-        .lantern = self.inventory.held == .lantern,
+        .blades = self.player.form == .human and !self.player.casts(),
+        .lantern = self.inventory.held() == .lantern,
     };
 }
 
@@ -582,6 +641,8 @@ fn step_ui(self: *Game) void {
     u.hud.stamina(stamina_px(self.stamina, bar_max), bar_max, self.player.events.denied);
     u.hud.hearts(self.health);
     u.hud.wield(@backingInt(self.player.weapon));
+    self.hint_t +|= 1;
+    self.sync_strains();
     for (std.enums.values(items.Item)) |it| u.hud.stock(it, self.inventory.count_of(it));
 }
 
@@ -668,8 +729,7 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
 
 fn pressed(self: *const Game, actions: input.Actions) combat.Press {
     const order = [_]struct { input.Action, combat.Press }{
-        .{ .roll, .roll },   .{ .parry, .parry },  .{ .heavy, .heavy },
-        .{ .spell, .spell }, .{ .attack, .light },
+        .{ .roll, .roll }, .{ .parry, .parry }, .{ .heavy, .heavy }, .{ .attack, .light },
     };
     for (order) |o| if (actions.contains(o[0]) and !self.prev.contains(o[0])) return o[1];
     return .none;

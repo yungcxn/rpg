@@ -51,13 +51,13 @@ const world: Binds = .initDefault(@as([]const Control, &.{}), .{
     .run = &.{.circle},
     .roll = &.{.circle},
     .interact = &.{.cross},
-    .item = &.{ .square, .dpad_down },
+    .quit = &.{.square},
     .bag = &.{.share},
     .attack = &.{.r1},
     .heavy = &.{.r2},
     .parry = &.{.l1},
-    .spell = &.{.l2},
     .swap = &.{.dpad_right},
+    .left_hand = &.{.dpad_left},
     .morph = &.{.triangle},
     .menu = &.{.options},
 });
@@ -324,16 +324,17 @@ fn plugged(ctx: Context) Reader {
 
 test "the layout: each control's action in the world, the d-pad and circle in windows" {
     const cases = [_]struct { R.PadButton, Context, ?Action }{
-        .{ .r1, .world, .attack },       .{ .l1, .world, .parry },
-        .{ .cross, .world, .interact },  .{ .cross, .bag, .interact },
-        .{ .square, .world, .item },     .{ .square, .menu, .item },
-        .{ .dpad_down, .world, .item },  .{ .dpad_down, .bag, .down },
-        .{ .dpad_right, .world, .swap }, .{ .dpad_right, .menu, .right },
-        .{ .dpad_up, .world, null },     .{ .dpad_up, .bag, .up },
-        .{ .triangle, .world, .morph },  .{ .share, .world, .bag },
-        .{ .options, .world, .menu },    .{ .options, .bag, .menu },
-        .{ .circle, .bag, .bag },        .{ .circle, .menu, .menu },
-        .{ .circle, .world, null },      .{ .ps, .world, null },
+        .{ .r1, .world, .attack },           .{ .l1, .world, .parry },
+        .{ .cross, .world, .interact },      .{ .cross, .bag, .interact },
+        .{ .square, .world, .quit },         .{ .square, .menu, .quit },
+        .{ .dpad_down, .world, null },       .{ .dpad_down, .bag, .down },
+        .{ .dpad_left, .world, .left_hand }, .{ .dpad_left, .tree, .left },
+        .{ .dpad_right, .world, .swap },     .{ .dpad_right, .menu, .right },
+        .{ .dpad_up, .world, null },         .{ .dpad_up, .bag, .up },
+        .{ .triangle, .world, .morph },      .{ .share, .world, .bag },
+        .{ .options, .world, .menu },        .{ .options, .bag, .menu },
+        .{ .circle, .bag, .bag },            .{ .circle, .menu, .menu },
+        .{ .circle, .world, null },          .{ .ps, .world, null },
     };
     for (cases) |c| {
         var r = plugged(c[1]);
@@ -345,7 +346,7 @@ test "the layout: each control's action in the world, the d-pad and circle in wi
     p.axes.set(.r2, 1);
     p.axes.set(.l2, 0.5);
     var r = plugged(.world);
-    try testing.expect(r.sample(p, .world, .empty).eql(.initMany(&.{ .heavy, .spell })));
+    try testing.expect(r.sample(p, .world, .empty).eql(.initOne(.heavy)));
     for (binds.values) |b| for (std.enums.values(Control)) |c| {
         if (c == .circle or c == .stick) continue;
         var uses: usize = 0;
@@ -383,13 +384,13 @@ test "plugged in holding something (an unmapped trigger reads half pulled): noth
 
 test "a control held across a context change that gives it another action waits" {
     var r = plugged(.bag);
-    const dd = pad_of(&.{.dpad_down});
-    try testing.expect(r.sample(dd, .bag, .empty).eql(.initOne(.down)));
+    const dd = pad_of(&.{.dpad_left});
+    try testing.expect(r.sample(dd, .bag, .empty).eql(.initOne(.left)));
     try testing.expect(r.sample(dd, .world, .empty).eql(.empty));
     try testing.expect(r.sample(.{}, .world, .empty).eql(.empty));
-    try testing.expect(r.sample(dd, .world, .empty).eql(.initOne(.item)));
+    try testing.expect(r.sample(dd, .world, .empty).eql(.initOne(.left_hand)));
     r = plugged(.world);
-    try testing.expect(r.sample(dd, .bag, .empty).eql(.initOne(.down)));
+    try testing.expect(r.sample(dd, .bag, .empty).eql(.initOne(.left)));
     r = plugged(.world);
     const x = pad_of(&.{.cross});
     _ = r.sample(x, .world, .empty);

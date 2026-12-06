@@ -1,0 +1,11 @@
+# hands playtest from a fresh start (no rings, no scrolls, form branches dark): run
+#   ctl --launch --float @tests/play/hands_fresh.txt (release fast per playbooks/play-test.txt)
+# try: T / triangle first: a huff, the empty left slot blinks, "needs a ring in hand"; the tree
+# shows the cyborg, vampire and werewolf branches dark (no buds, "Unknown", "Find its ring
+# first"). The moon-ring lies one step east of the lantern (tile 38,30), the lantern at
+# 37,30: E takes each (the ring shows "+1 Moon-ring" and the hint "T changes form, again:
+# back"); Left cycles to it (first cycle hint); T: the wolf, T: back; the tree's werewolf
+# branch opens. The plated-ring lies at 85,31 by the banger (provisional spot).
+fresh
+tp 39 30
+resume

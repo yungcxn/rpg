@@ -138,6 +138,8 @@ pub fn build() World {
     b.robot(.tripod, 51, 52);
 
     b.pickup(37, 30, .lantern);
+    b.pickup(38, 30, .moon_ring);
+    b.pickup(85, 31, .plated_ring);
     b.heart_piece(43, 29);
     b.pickup(36, 47, .apple);
     b.pickup(39, 49, .apple);

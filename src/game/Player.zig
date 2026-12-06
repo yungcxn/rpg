@@ -26,9 +26,6 @@ pub const run_speed = 1.75;
 pub const roll_speed = 2.5;
 pub const morph_in_ticks = 40;
 pub const morph_out_ticks = 30;
-// a morph key held this long into the change, with a push, picks that form instead
-pub const pick_from_tick = 10;
-pub const pick_until_tick = 30;
 pub const trail_gap = 3;
 pub const trail_ticks = 16;
 const roll_frames = art.player.roll.get(.down).frames;
@@ -58,10 +55,13 @@ pub const Input = struct {
     // the blade of the running move landed a hit this tick
     landed: bool = false,
     mana: f32 = 0,
+    // the right hand's cycle key and what it cycles through (blades and owned scrolls)
     swap: bool = false,
+    arms: combat.Arms = combat.blade_arms,
     morph: bool = false,
-    // the morph key is down (a hold with a push picks the form, see `retarget`)
-    morph_held: bool = false,
+    // the form the ring in the active left quickslot allows, none: the morph key only
+    // changes back
+    ring: ?FormId = null,
 };
 
 const wade_factor = 0.55;
@@ -76,6 +76,8 @@ pub const Events = struct {
     denied: bool = false,
     swapped: bool = false,
     morphing: bool = false,
+    // the morph key with no working ring in the active left slot: nothing changes
+    no_ring: bool = false,
     rolled: bool = false,
     morphed: bool = false,
 };
@@ -94,7 +96,6 @@ hop: ?Hop = null,
 form: FormId = .human,
 scariness: u3 = 0,
 morph_to: FormId = .human,
-last_form: FormId = .wolf,
 trail: [trail_ticks][2]f32 = undefined,
 trail_len: u8 = 0,
 weapon: Weapon = .rusty,
@@ -137,7 +138,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
         self.knock = .{ self.knock[0] * knock_fade, self.knock[1] * knock_fade };
     }
 
-    self.remember(input.press);
+    self.remember(self.own_press(input.press));
     if (!input.attack_held) self.hold = false;
     if (input.landed) self.landed = true;
     self.since_roll +|= 1;
@@ -153,12 +154,9 @@ pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
         },
         .attack => if (self.attack_tick(input, solid)) return,
         .morph => {
-            self.retarget(input);
-            if (self.mode != .morph) return;
             self.mode_ticks += 1;
             if (self.mode_ticks < self.morph_len()) return;
             self.form = self.morph_to;
-            if (self.form != .human) self.last_form = self.form;
             self.events.morphed = true;
             self.set_mode(.idle);
             return;
@@ -184,24 +182,9 @@ pub fn afterimages(self: *const Player, out: *[trail_ticks / trail_gap][2]f32) [
     return out[0..n];
 }
 
-// the morph key still held, and pushed toward a form's direction: change into that form (the
-// form being left: the change is called off)
-fn retarget(self: *Player, input: Input) void {
-    if (!input.morph_held) return;
-    if (self.mode_ticks < pick_from_tick or self.mode_ticks >= pick_until_tick) return;
-    const dir = stick_dir(input) orelse return;
-    const form = Form.picked(dir) orelse return;
-    if (form == self.morph_to) return;
-    if (form == self.form) return self.set_mode(.idle);
-    self.morph_to = form;
-    self.mode_ticks = 1;
-    self.events.morphing = true;
-}
-
-fn stick_dir(input: Input) ?Dir {
-    if ((input.x == 0) == (input.y == 0)) return null;
-    if (input.x != 0) return if (input.x > 0) .right else .left;
-    return if (input.y > 0) .down else .up;
+// a form that cannot parry howls on the parry key (the claws' spell; none: dropped in `begin`)
+fn own_press(self: *const Player, press: Press) Press {
+    return if (press == .parry and !self.shape().can_parry) .spell else press;
 }
 
 fn remember(self: *Player, press: Press) void {
@@ -299,16 +282,20 @@ fn free(self: *Player, input: Input, solid: *const Solid) void {
     if (moving) self.dir = facing(self.dir, input.x, input.y);
 
     if (input.morph) {
-        self.set_mode(.morph);
-        self.mode_ticks = 1;
-        self.morph_to = if (self.form == .human) self.last_form else .human;
-        self.events.morphing = true;
-        self.buffered = .none;
-        return;
+        const into: ?FormId = if (self.form != .human) .human else input.ring;
+        if (into) |form| {
+            self.set_mode(.morph);
+            self.mode_ticks = 1;
+            self.morph_to = form;
+            self.events.morphing = true;
+            self.buffered = .none;
+            return;
+        }
+        self.events.no_ring = true;
     }
 
     if (input.swap and self.shape().weapon == null and self.shape().armed) {
-        self.weapon = @fromBackingInt(@intCast((@backingInt(self.weapon) + 1) % combat.weapons));
+        self.weapon = combat.next_in_hand(self.weapon, input.arms);
         self.events.swapped = true;
     }
 
@@ -329,7 +316,9 @@ fn free(self: *Player, input: Input, solid: *const Solid) void {
 
 fn pick(self: *const Player, input: Input) ?Move {
     return switch (self.buffered) {
-        .light => if (input.riposte_ok)
+        .light => if (self.casts())
+            .light1
+        else if (input.riposte_ok)
             .riposte
         else if (self.since_roll <= combat.roll_attack_grace)
             .roll_attack
@@ -353,13 +342,19 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
         return false;
     }
 
-    if (press == .parry and !self.shape().can_parry) {
+    if (press == .parry and (!self.shape().can_parry or self.casts())) {
+        self.buffered = .none;
+        return false;
+    }
+
+    if (press == .spell and forced_move == null) {
         self.buffered = .none;
         return false;
     }
 
     const light = press == .light;
-    const chosen_move = if (light and input.riposte_ok) Move.riposte else forced_move;
+    const riposte = light and input.riposte_ok and !self.casts();
+    const chosen_move = if (riposte) Move.riposte else forced_move;
     const chosen_spec = if (chosen_move) |move| combat.spec(self.fighter(), move) else null;
     const roll_costs = 1;
     const cost = if (chosen_spec) |chosen| chosen.stamina else roll_costs;
@@ -386,7 +381,7 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
     self.set_mode(.attack);
     self.mode_ticks = 0;
     self.move = move;
-    self.hold = light and input.attack_held;
+    self.hold = light and input.attack_held and !self.casts();
     self.landed = false;
     self.events.started = move;
     self.events.spend = cost;
@@ -399,6 +394,11 @@ pub fn spec(self: *const Player) combat.Spec {
 
 pub fn fighter(self: *const Player) Weapon {
     return self.shape().weapon orelse self.weapon;
+}
+
+// a scroll in hand: the attack keys cast its spells
+pub fn casts(self: *const Player) bool {
+    return combat.is_scroll(self.fighter());
 }
 
 pub fn shape(self: *const Player) *const Form {
@@ -521,7 +521,12 @@ fn pose(self: *const Player) *const Pose {
 
 pub fn blade_block(self: *const Player) [2]u8 {
     if (self.spec().motion == .pounce) return art.sword.pounce;
-    return art.sword.block(@backingInt(self.fighter()), self.pose().arc);
+    const class: u8 = switch (self.fighter()) {
+        .rusty, .great, .saber => @backingInt(self.fighter()),
+        .spark, .burst => @backingInt(Weapon.rusty),
+        .claws => combat.blades,
+    };
+    return art.sword.block(class, self.pose().arc);
 }
 
 pub fn swing_out(self: *const Player) bool {

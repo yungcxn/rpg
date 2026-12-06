@@ -106,20 +106,22 @@ test "talk: a voice blips on the tick its letter types, rests on spaces and paus
     }
 }
 
-test "pick up the lantern: E takes it into the hand, Q puts it away and back" {
+test "pick up the lantern: E takes it into the hand, Left cycles it away and back" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     const i = std.mem.indexOfScalar(items.Item, g.world.pickup_item, .lantern).?;
     g.player.place(.{ g.world.pickup_pos[i][0] - 2, g.world.pickup_pos[i][1] - 16 });
     try t.expectEqual(@as(?usize, i), Reach.pickup_in_reach(&g));
     g.step(press(.interact));
-    try t.expect(g.taken.isSet(i) and g.inventory.held == .lantern);
+    try t.expect(g.taken.isSet(i) and g.inventory.held() == .lantern);
     try t.expectEqual(@as(?usize, null), Reach.pickup_in_reach(&g));
-    g.step(press(.item));
-    try t.expectEqual(@as(?items.Item, null), g.inventory.held);
+    g.step(press(.left_hand));
+    try t.expectEqual(@as(?items.Item, null), g.inventory.held());
     g.step(.empty);
-    g.step(press(.item));
-    try t.expectEqual(@as(?items.Item, .lantern), g.inventory.held);
+    g.step(press(.left_hand));
+    g.step(.empty);
+    g.step(press(.left_hand));
+    try t.expectEqual(@as(?items.Item, .lantern), g.inventory.held());
 }
 
 test "the bag opens and closes with I, the world waits meanwhile" {
@@ -142,14 +144,14 @@ test "the bag: the cursor opens on the first item, arrows move it, E uses what i
     var g = Game.init_plain(&world_mod.overworld);
     _ = g.inventory.add(.lantern, 1);
     _ = g.inventory.add(.apple, 2);
-    g.inventory.held = null;
+    g.inventory.left = @splat(null);
     g.health = 1;
     g.step(press(.bag));
     try t.expectEqual(@as(u8, 0), g.ui.cursor.slot);
     try t.expectEqual(@as(u8, 2), g.ui.hud.toast_n);
     g.step(.empty);
     g.step(press(.interact));
-    try t.expectEqual(@as(?items.Item, .lantern), g.inventory.held);
+    try t.expectEqual(@as(?items.Item, .lantern), g.inventory.held());
     g.step(.empty);
     g.step(press(.down));
     try t.expectEqual(@as(u8, ui_mod.bag_cols), g.ui.cursor.slot);
@@ -183,7 +185,7 @@ test "sounds: steps while walking, roll, pickup, bag, item switch" {
     g.step(press(.bag));
     try t.expect(g.sounds.contains(.bag_close));
     _ = g.inventory.add(.lantern, 1);
-    g.step(press(.item));
+    g.step(press(.left_hand));
     try t.expect(g.sounds.contains(.switch_item));
     const i = std.mem.indexOfScalar(items.Item, g.world.pickup_item, .apple).?;
     g.player.place(.{ g.world.pickup_pos[i][0] - 2, g.world.pickup_pos[i][1] - 16 });
@@ -464,10 +466,10 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
     try t.expect(!g.quit);
     g.step(esc);
     g.step(.empty);
-    g.step(input.Actions.initOne(.item));
+    g.step(input.Actions.initOne(.quit));
     try t.expect(g.quit);
     var h = Game.init_plain(&world_mod.overworld);
-    h.step(input.Actions.initOne(.item));
+    h.step(input.Actions.initOne(.quit));
     try t.expect(!h.quit);
 }
 

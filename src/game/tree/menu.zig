@@ -26,7 +26,9 @@ pub const glide_div = 8;
 pub const cursor_glide = 2;
 const settled = 0.05;
 
-pub const Status = enum { owned, locked, no_tool, too_dear, buyable };
+// dark: a form's branch before its ring is found (no name, no buds); no_tool: a found thing
+// it needs (a tool, or any ring) is missing
+pub const Status = enum { owned, dark, locked, no_tool, too_dear, buyable };
 
 pub const Anim = struct { node: Node, t: u16 = 0 };
 
@@ -58,6 +60,9 @@ pub fn spot_of(node: Node) [2]f32 {
 }
 
 pub fn status(tree: *const Tree, node: Node) Status {
+    const i = nodes.info(node);
+    if (!tree.branch_open(i.branch)) return .dark;
+    if (!tree.needs_met(i.needs)) return .no_tool;
     switch (tree.can_buy(node)) {
         .owned => return .owned,
         .locked => return .locked,
@@ -137,7 +142,7 @@ pub fn step(self: *Menu, tree: *Tree, in: Input) Events {
     const state = status(tree, self.node);
     switch (state) {
         .owned => {},
-        .locked, .no_tool, .too_dear => if (in.confirm_edge) {
+        .dark, .locked, .no_tool, .too_dear => if (in.confirm_edge) {
             self.note = state;
             self.note_t = 0;
             ev.refused = true;
@@ -317,10 +322,30 @@ test "buying: letting go resets the hold, moving too" {
     try t.expect(tree.owned.count() == 0);
 }
 
+test "a form's branch stays dark until its ring is owned; any ring opens the forms nodes" {
+    const t = std.testing;
+    var tree: Tree = .{ .enhancers = 200, .tools = .initMany(std.enums.values(Tree.Tool)) };
+    try t.expectEqual(Status.dark, status(&tree, .claws_1));
+    try t.expectEqual(Status.dark, status(&tree, .red_eyes));
+    try t.expectEqual(Status.no_tool, status(&tree, .change_fast));
+    try t.expectEqual(Status.buyable, status(&tree, .blade_root));
+    tree.strains.insert(.werewolf);
+    try t.expectEqual(Status.buyable, status(&tree, .claws_1));
+    try t.expectEqual(Status.dark, status(&tree, .red_eyes));
+    try t.expect(status(&tree, .change_fast) != .no_tool);
+    var m: Menu = .{ .node = .red_eyes };
+    try t.expect(m.step(&tree, .{ .confirm = true, .confirm_edge = true }).refused);
+    try t.expect(!tree.owned.contains(.red_eyes));
+}
+
 test "refusals name what is missing, once per press, for every node and state" {
     const t = std.testing;
     for (std.enums.values(Node)) |node| {
-        var tree: Tree = .{ .enhancers = 0, .tools = .initMany(std.enums.values(Tree.Tool)) };
+        var tree: Tree = .{
+            .enhancers = 0,
+            .tools = .initMany(std.enums.values(Tree.Tool)),
+            .strains = .full,
+        };
         var m: Menu = .{ .node = node };
         const state = status(&tree, node);
         const ev = m.step(&tree, .{ .confirm = true, .confirm_edge = true });
@@ -335,7 +360,11 @@ test "refusals name what is missing, once per press, for every node and state" {
 
 test "status: every node in every reachable state of its chain" {
     const t = std.testing;
-    var tree: Tree = .{ .enhancers = 200, .tools = .initMany(std.enums.values(Tree.Tool)) };
+    var tree: Tree = .{
+        .enhancers = 200,
+        .tools = .initMany(std.enums.values(Tree.Tool)),
+        .strains = .full,
+    };
     for (std.enums.values(Node)) |node| {
         const before = status(&tree, node);
         try t.expect(before == .buyable or before == .locked);
@@ -351,6 +380,8 @@ test "status: every node in every reachable state of its chain" {
     poor.enhancers = 1;
     try t.expectEqual(Status.buyable, status(&poor, .hedgecutter_rule));
     poor.tools = .empty;
+    try t.expectEqual(Status.dark, status(&poor, .punch_2));
+    poor.strains.insert(.cyborg);
     try t.expectEqual(Status.no_tool, status(&poor, .punch_2));
     poor.tools.insert(.overdrive_punch);
     try t.expectEqual(Status.buyable, status(&poor, .punch_2));

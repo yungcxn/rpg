@@ -5,9 +5,28 @@ const moves_of = @import("combat/branch_moves.zig");
 
 pub const branches = @import("combat/branches.zig");
 
-// the classes the human swaps through (the first `weapons`), then the forms' own
-pub const Weapon = enum(u8) { rusty, great, saber, claws };
-pub const weapons = 3;
+// the classes the human's right hand cycles: the blades (the first `blades`, always owned),
+// the scrolls (found, `in_hand` in all), then the forms' own
+pub const Weapon = enum(u8) { rusty, great, saber, spark, burst, claws };
+pub const blades = 3;
+pub const in_hand = 5;
+pub const Arms = std.EnumSet(Weapon);
+pub const blade_arms: Arms = .initMany(&.{ .rusty, .great, .saber });
+
+pub fn is_scroll(w: Weapon) bool {
+    return classes.get(w).casts;
+}
+
+// the class after `w` in the right hand's cycle among `arms`, back to the first blade
+pub fn next_in_hand(w: Weapon, arms: Arms) Weapon {
+    var k: u8 = @backingInt(w);
+    for (0..in_hand) |_| {
+        k = (k + 1) % in_hand;
+        const next: Weapon = @fromBackingInt(k);
+        if (arms.contains(next)) return next;
+    }
+    return w;
+}
 
 pub const Move = enum(u8) {
     light1,
@@ -22,9 +41,6 @@ pub const Move = enum(u8) {
     sprint_attack,
     riposte,
     parry,
-    bolt1,
-    bolt2,
-    nova,
     howl,
     // only a branch reaches these (branches.zig)
     late_light,
@@ -115,16 +131,18 @@ pub const Spec = struct {
 const never = std.math.maxInt(u16);
 const Table = std.enums.EnumArray(Move, Spec);
 
-// a weapon class: its moves, how many lights its chain has, the spell key's move from a free
-// stance or after a blade move (`finale` after a finisher), armor while its blade comes,
-// extra robot hp a blade hit takes
+// a weapon class: its moves, how many lights its chain has, the spell press's move from a
+// free stance or after a blade move (`finale` after a finisher; only the claws' howl), armor
+// while its blade comes, extra robot hp a blade hit takes; a scroll casts its spells on the
+// attack keys and has no parry, riposte, charge or branch
 pub const Class = struct {
     moves: Table = archetype,
     lights: u8 = 3,
-    spell: Move = .bolt1,
-    finale: Move = .nova,
+    spell: ?Move = null,
+    finale: ?Move = null,
     armor: bool = false,
     robot_bonus: u8 = 0,
+    casts: bool = false,
 };
 
 pub fn spec(w: Weapon, m: Move) Spec {
@@ -140,6 +158,8 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .rusty = class(.{}, .{}),
     .great = class(.{ .lights = 2, .armor = true }, great),
     .saber = class(.{ .lights = 4, .robot_bonus = 1 }, saber),
+    .spark = class(.{ .casts = true }, spark),
+    .burst = class(.{ .lights = 2, .casts = true }, burst),
     .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
 });
 
@@ -208,9 +228,8 @@ fn after_blade(s: Spec, tick: u16) bool {
     return tick >= s.windup + s.active and tick < s.total();
 }
 
-// spells, the same with every weapon: bolts fly straight, the third spell in a row is a
-// burst around the player; the light key in their chain window goes back to the blade. a
-// bolt chips `bolt_poise` where it lands
+// the scrolls' spells: bolts fly straight, a nova bursts around the player. a bolt chips
+// `bolt_poise` where it lands
 pub const bolt_poise = 1;
 const bolt1: Spec = .{
     .windup = 6,
@@ -221,8 +240,6 @@ const bolt1: Spec = .{
     .poise = bolt_poise,
     .mana = 20,
     .cast = .bolt,
-    .chain = .light1,
-    .spell = .bolt2,
     .chain_from = 8,
     .cancel_from = 12,
 };
@@ -235,8 +252,6 @@ const bolt2: Spec = .{
     .poise = bolt_poise,
     .mana = 20,
     .cast = .bolt,
-    .chain = .light1,
-    .spell = .nova,
     .chain_from = 7,
     .cancel_from = 12,
 };
@@ -262,9 +277,35 @@ const nova: Spec = .{
     .poise = 2,
     .mana = 40,
     .cast = .nova,
-    .chain = .light1,
     .chain_from = 16,
     .cancel_from = 24,
+};
+// the burst scroll's last: a slower, harder nova
+const big_nova: Spec = .{
+    .windup = 16,
+    .active = 4,
+    .recover = 24,
+    .motion = .cast,
+    .damage = 3,
+    .poise = 3,
+    .mana = 50,
+    .cast = .nova,
+    .chain_from = 20,
+    .cancel_from = 28,
+};
+
+// the spark scroll: bolt, bolt, then a nova on the attack key; heavy a nova at once
+const spark = .{
+    .light1 = bolt1,
+    .light2 = bolt2,
+    .light3 = nova,
+    .heavy = nova,
+};
+// the burst scroll: nova, then the big nova on the attack key; heavy the big nova at once
+const burst = .{
+    .light1 = nova,
+    .light2 = big_nova,
+    .heavy = big_nova,
 };
 
 // the plain sword (the rusty blade): damage, poise and motions every class starts from.
@@ -415,9 +456,6 @@ const archetype = Table.init(.{
     },
     // the parry window is the active part; a missed parry recovers in full (no cancel)
     .parry = .{ .windup = 1, .active = 8, .recover = 18, .motion = .guard, .stamina = 15 },
-    .bolt1 = bolt1,
-    .bolt2 = bolt2,
-    .nova = nova,
     .howl = howl,
     .late_light = moves_of.late_light,
     .late_heavy = moves_of.late_heavy,
@@ -770,11 +808,14 @@ test "a riposte never needs a cancel, a whiffed parry is punished in full" {
     try std.testing.expectEqual(@as(?Move, null), spec(.rusty, .parry).chain);
     try std.testing.expect(spec(.rusty, .riposte).invulnerable);
     try std.testing.expect(charge_min < charge_full and charge_full < charge_max);
-    for (std.enums.values(Weapon)) |w| try std.testing.expect(spec(w, .light1).windup < charge_min);
+    for (std.enums.values(Weapon)) |w| {
+        if (!is_scroll(w)) try std.testing.expect(spec(w, .light1).windup < charge_min);
+    }
 }
 
 test "heavier moves wind up and recover longer, hit harder and chip more poise" {
     for (std.enums.values(Weapon)) |w| {
+        if (is_scroll(w)) continue;
         const l = spec(w, .light1);
         const h = spec(w, .heavy);
         const c = spec(w, .charged);
@@ -792,6 +833,8 @@ test "light chains per class: saber 4, sword 3, greatsword 2, the last one start
         .rusty = 3,
         .great = 2,
         .saber = 4,
+        .spark = 3,
+        .burst = 2,
         .claws = 3,
     });
     for (std.enums.values(Weapon)) |w| {
@@ -812,6 +855,7 @@ test "light chains per class: saber 4, sword 3, greatsword 2, the last one start
 
 test "a heavy chains into the second heavy and back; the light key goes to the opener" {
     for (std.enums.values(Weapon)) |w| {
+        if (is_scroll(w)) continue;
         try std.testing.expectEqual(Move.heavy2, spec(w, .heavy).chain_heavy);
         try std.testing.expectEqual(Move.heavy, spec(w, .heavy2).chain_heavy);
         try std.testing.expectEqual(@as(?Move, .light1), spec(w, .heavy2).chain);
@@ -874,21 +918,46 @@ test "a class takes the archetype where its deltas are silent" {
     try std.testing.expectEqual(a.poise, s.poise);
     try std.testing.expectEqual(a.motion, s.motion);
     try std.testing.expect(s.windup != a.windup);
-    for (std.enums.values(Weapon)) |w| try std.testing.expectEqual(bolt1, spec(w, .bolt1));
 }
 
-test "spells chain bolt, bolt, nova; a finisher goes straight to the nova" {
-    for (std.enums.values(Weapon)[0..weapons]) |w| {
-        try std.testing.expectEqual(@as(?Move, .bolt2), spec(w, .bolt1).spell);
-        try std.testing.expectEqual(@as(?Move, .nova), spec(w, .bolt2).spell);
-        try std.testing.expectEqual(@as(?Move, .bolt1), spec(w, .light1).spell);
-        for ([_]Move{ last_light(w), .heavy, .heavy2, .charged }) |m| {
-            try std.testing.expectEqual(@as(?Move, .nova), spec(w, m).spell);
-        }
-        try std.testing.expectEqual(@as(?Move, .light1), spec(w, .nova).chain);
-        try std.testing.expectEqual(@as(?Move, null), spec(w, .riposte).spell);
-        try std.testing.expectEqual(bolt_poise, spec(w, .bolt2).poise);
+test "spells only from scrolls: the attack keys cast, blades have no spell link" {
+    const t = std.testing;
+    for (std.enums.values(Weapon)[0..blades]) |w| {
+        try t.expect(!is_scroll(w));
+        for (std.enums.values(Move)) |m| try t.expectEqual(@as(?Move, null), spec(w, m).spell);
     }
+    try t.expectEqual([3]Cast{ .bolt, .bolt, .nova }, [3]Cast{
+        spec(.spark, .light1).cast, spec(.spark, .light2).cast, spec(.spark, .light3).cast,
+    });
+    try t.expectEqual(Cast.nova, spec(.spark, .heavy).cast);
+    try t.expectEqual([2]Cast{ .nova, .nova }, [2]Cast{
+        spec(.burst, .light1).cast, spec(.burst, .light2).cast,
+    });
+    try t.expect(spec(.burst, .light2).damage > spec(.burst, .light1).damage);
+    for ([_]Weapon{ .spark, .burst }) |w| {
+        try t.expect(is_scroll(w) and @backingInt(w) >= blades and @backingInt(w) < in_hand);
+        try t.expectEqual(@as(?Move, .light1), spec(w, last_light(w)).chain);
+        for (lights[0..classes.get(w).lights]) |m| {
+            const s = spec(w, m);
+            try t.expect(s.cast != .none and s.mana > 0 and s.stamina == 0 and !s.blade());
+            try t.expectEqual(@as(?Move, null), s.spell);
+        }
+        try t.expectEqual(Cast.nova, spec(w, .heavy).cast);
+    }
+    try t.expectEqual(bolt_poise, spec(.spark, .light2).poise);
+}
+
+test "the right hand cycles the blades, then the owned scrolls, back to the sword" {
+    const t = std.testing;
+    try t.expectEqual(Weapon.great, next_in_hand(.rusty, blade_arms));
+    try t.expectEqual(Weapon.rusty, next_in_hand(.saber, blade_arms));
+    var arms = blade_arms;
+    arms.insert(.burst);
+    try t.expectEqual(Weapon.burst, next_in_hand(.saber, arms));
+    try t.expectEqual(Weapon.rusty, next_in_hand(.burst, arms));
+    arms.insert(.spark);
+    try t.expectEqual(Weapon.spark, next_in_hand(.saber, arms));
+    try t.expectEqual(Weapon.burst, next_in_hand(.spark, arms));
 }
 
 test "swing phases follow the move's own timing" {

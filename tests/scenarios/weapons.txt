@@ -1,4 +1,4 @@
-# weapons and spells (src/game/combat.zig): v / n cycles the weapon while free
+# weapons and scrolls (src/game/combat.zig): the right hand cycles while free
 pause
 expect weapon=rusty mana=100.0
 tap swap
@@ -11,25 +11,30 @@ step 80
 tap swap
 step 1
 expect weapon=saber
-# a spell costs mana: bolt, then in its chain window bolt, then the nova
-tap spell
+# a scroll in the right hand casts on the attack key: bolt, bolt in its chain window, nova
+give spark_scroll
 step 1
-expect move=bolt1 mana=80.0
+tap swap
+step 1
+expect weapon=spark
+tap attack
+step 1
+expect move=light1 mana=80.0
 step 7
-tap spell
+tap attack
 step 2
-expect move=bolt2 mana=60.0
+expect move=light2 mana=60.0
 step 6
-tap spell
+tap attack
 step 2
-expect move=nova mana=20.0
+expect move=light3 mana=20.0
 step 60
 # not enough left for another nova chain? a bolt still goes, then the bar is dry
-tap spell
+tap attack
 step 1
-expect move=bolt1 mana=0.0
+expect move=light1 mana=0.0
 step 40
-tap spell
+tap attack
 step 1
 expect mode=idle mana=0.0
 tap swap

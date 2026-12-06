@@ -283,7 +283,7 @@ fn all_windows(glyphs: bool) !void {
     g.ui.hud.toast_t = ui.toast_in;
     var buf: [scene.max_ui]art.Sprite = undefined;
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
-    const h = hud.draw(&buf, &g);
+    const h = hud.draw(&buf, &g, false);
     const w = draw(buf[h..], &g, look, view);
     try std.testing.expect(h + w <= scene.max_ui);
     for (buf[h..][0..w]) |s| {

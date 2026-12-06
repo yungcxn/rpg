@@ -1,4 +1,4 @@
-//! one player form (human, wolf or cyborg) as data: weapon, cells, speeds, gauge and morph key
+//! one player form (human, wolf or cyborg) as data: weapon, cells, speeds and gauge
 
 const std = @import("std");
 const art = @import("../art.zig");
@@ -35,8 +35,6 @@ can_parry: bool,
 lantern: bool,
 digs: bool,
 kit: *const kits.Kit,
-// holding the morph key and pushing this way picks the form
-pick: art.Dir,
 
 pub const FormId = enum(u8) { human, wolf, cyborg };
 
@@ -75,7 +73,6 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .lantern = true,
         .digs = false,
         .kit = &kits.human,
-        .pick = .down,
     },
     .wolf = .{
         .weapon = .claws,
@@ -92,7 +89,6 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .lantern = false,
         .digs = true,
         .kit = &kits.wolf,
-        .pick = .left,
     },
     .cyborg = .{
         .weapon = null,
@@ -111,30 +107,15 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .lantern = true,
         .digs = false,
         .kit = &kits.human,
-        .pick = .right,
     },
 });
 
-// the form a morph key held with a push toward `dir` picks, none when no form sits there
-pub fn picked(dir: art.Dir) ?FormId {
-    for (std.enums.values(FormId)) |id| if (forms.get(id).pick == dir) return id;
-    return null;
-}
-
 comptime {
-    var seen = std.enums.EnumSet(art.Dir).empty;
     for (std.enums.values(FormId)) |id| {
         const f = forms.get(id);
         if (f.levels.len == 0) @compileError(@tagName(id) ++ " has no level");
-        if (seen.contains(f.pick)) @compileError(@tagName(id) ++ " shares a pick direction");
-        seen.insert(f.pick);
-        if (picked(f.pick).? != id) @compileError(@tagName(id) ++ " is not picked by its pick");
         if (id != .human) for (f.levels) |level| {
             if (level.morph == null) @compileError(@tagName(id) ++ " has no morph strip");
         };
     }
-}
-
-test "no form sits where nothing picks" {
-    try std.testing.expectEqual(@as(?FormId, null), picked(.up));
 }

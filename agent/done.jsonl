@@ -1,5 +1,3 @@
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-37","title":"cyborg levels round 2 (opus), vamp-wolf round 2, tree part 1 merged","how":"log"}
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-38","title":"mix merged on the user's yes: ambience +5 lu, sound lines blessed","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-39","title":"q rounds: puzzle tools postponed, vampire picks, affinity previews","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-40","title":"affinity page 1 decided; cyborg round 4 started (saber via the real pipeline)","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-41","title":"fixes2 merged; affinity page 2 decided; cards; concept rounds started","how":"log"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-06 15:05","id":"leopard-14","title":"leopard round 14: a real leopard coat pattern, shoulders and edges","how":"answered: accepted, coat c, green iris (centre px gold): agent/art/leopard"}
 {"at":"2026-12-06 15:11","id":"perf-overview","title":"perf: cost per system (F3, ctl perf), a perf gate, find the cause","how":"merged lane perf: laps per system (F3, ctl perf), gate --perf, heavy waits while a game window runs; the game costs 0.4 ms cpu, the lag was builds beside the window"}
 {"at":"2026-12-06 15:29","id":"design-cut","title":"design.txt cut to the current state, removed list for the user","how":"merged lane design-cut: 763 to 279 lines; later decisions (hands, rings, scrolls, leopard, frame rate) folded in"}
+{"at":"2026-12-06 15:34","id":"morph-ux","title":"hands: quickslots, ring morphs, scrolls as weapons, tree blacked out","how":"merged lane hands: quickslots, ring morphs, scrolls as weapons, spell key and hold-and-push gone"}
+{"at":"2026-12-06 15:40","id":"comptime-settle","title":"comptime settle: measure the big candidates, one overview","how":"merged lane comptime-settle: all candidates measured, none worth building; kb/comptime.txt the one overview"}

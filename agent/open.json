@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "hands-icons",
+      "title": "hands: ring and scroll icons, before | after",
+      "state": "review",
+      "at": "2026-12-06 15:34",
+      "after": [],
+      "notes": [
+        "4 rings, 2 scrolls, slot marks; weak: moon-ring reads a bit like a potion bottle",
+        "the hud in play: see hands-play"
+      ],
+      "page": "2026-12-06-hands"
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -37,6 +49,18 @@
       ]
     },
     {
+      "id": "hands-play",
+      "title": "play the hands: quickslots, rings, scrolls, the morph",
+      "state": "play",
+      "at": "2026-12-06 15:40",
+      "after": [],
+      "notes": [
+        "start: zig build run -Doptimize=ReleaseFast (dev: all rings, scrolls, lantern)",
+        "try: the list in the header of tests/play/hands.txt (hands, T per ring, scrolls)",
+        "fresh start: ctl --launch --float @tests/play/hands_fresh.txt (no rings)"
+      ]
+    },
+    {
       "id": "q-freesound-token",
       "title": "your freesound api token in ~/.config/rpg/freesound.token",
       "state": "waits",
@@ -57,34 +81,6 @@
         "say \"art reference folder done\" when finished",
         "keep kitframes/, README.txt, fetch.py"
       ]
-    },
-    {
-      "id": "morph-ux",
-      "title": "hands: quickslots, ring morphs, scrolls as weapons, tree blacked out",
-      "state": "running",
-      "at": "2026-12-06 14:38",
-      "after": [],
-      "notes": [
-        "decided 2026-12-06 (kb/design.txt rings and hands, morphs by ring items)",
-        "concept agent/crew/morph-ux-1/result.txt; the spell key and hold-and-push go",
-        "ships a full playtest: ready start, every input, the controls menu"
-      ],
-      "job": "hands-1",
-      "lane": "hands"
-    },
-    {
-      "id": "comptime-settle",
-      "title": "comptime settle: measure the big candidates, one overview",
-      "state": "running",
-      "at": "2026-12-06 15:19",
-      "after": [],
-      "notes": [
-        "comptime-1 built 4 small wins; unmeasured: map build as a host step, fit.zig",
-        "ctl state line, debug rows by reflection (perf files); robots MultiArrayList",
-        "deliver: considered not done with numbers; kb/comptime.txt the one overview"
-      ],
-      "job": "comptime-settle-2",
-      "lane": "comptime-settle"
     },
     {
       "id": "cards-review",
@@ -305,6 +301,18 @@
       ]
     },
     {
+      "id": "cyborg-phase-2",
+      "title": "cyborg phase 2: blaster, cannon, punch, saber, sounds",
+      "state": "ready",
+      "at": "2026-12-06 13:30",
+      "after": [],
+      "notes": [
+        "fix first: afterimages as picked (sky, blue, purple, smooth), not plain copies",
+        "levels: cannon and punch 5, saber 3; charge by holding attack (design.txt)",
+        "sound kit is still the human's"
+      ]
+    },
+    {
       "id": "leopard-facings",
       "title": "leopard right and up facings by the accepted method",
       "state": "ready",
@@ -313,6 +321,17 @@
       "notes": [
         "base: agent/art/leopard/*_down.png; method and checks: rounds 12-14 in the round log",
         "side head with a real snout (rounds 5, 6, 8: wedge, beak); back of head with spots"
+      ]
+    },
+    {
+      "id": "tree-dark-art",
+      "title": "tree: black out an unowned form branch's wood in the menu art",
+      "state": "ready",
+      "at": "2026-12-06 15:34",
+      "after": [],
+      "notes": [
+        "hands lane: a dark branch hides name and buds, but menu.png's branch wood still shows",
+        "the user asked: just blacked out; a mask or a dark variant per branch"
       ]
     },
     {
@@ -636,20 +655,6 @@
       "notes": [
         "index per asset kind (tiles, maps, ui, characters, beasts), crops, picks",
         "kb/references.txt and churn refs updated; ask the user which refs per visual job"
-      ]
-    },
-    {
-      "id": "cyborg-phase-2",
-      "title": "cyborg phase 2: blaster, cannon, punch, saber, sounds",
-      "state": "ready",
-      "at": "2026-12-06 13:30",
-      "after": [
-        "morph-ux"
-      ],
-      "notes": [
-        "fix first: afterimages as picked (sky, blue, purple, smooth), not plain copies",
-        "levels: cannon and punch 5, saber 3; charge by holding attack (design.txt)",
-        "sound kit is still the human's"
       ]
     },
     {

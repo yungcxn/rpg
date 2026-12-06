@@ -18,10 +18,11 @@
 //   weather <clear|rain|storm|fog|windy> [strength 0..1] | weather auto
 //                         force the weather (full strength by default) or give it back to
 //                         the day's own
-//   give <item> [n]       put an item into the inventory (lantern apple), key items in hand
+//   give <item> [n]       put an item into the inventory (lantern apple), left items in hand
 //   scariness <1..3>      own the werewolf's scariness upgrades up to that level (the look)
 //   form <human|wolf|cyborg>  the player is that form at once (the morph key changes by the
 //                         rules, with the gauge and the change; this is for play and tests)
+//   fresh                 a new game as a player starts it: no dev items, no rings or scrolls
 //   robot <i> <state> <ticks> [attack]  put robot i into a state for that many ticks, in
 //                         its attack k (robots.Creature.attack), down: no hp left; it goes
 //                         on by its own rules (review pages, frame tests)
@@ -274,6 +275,7 @@ pub const Control = struct {
             const item = std.meta.stringToEnum(items.Item, name) orelse return "err no such item";
             const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
             if (!game.inventory.add(item, n)) return "err the bag is full";
+            if (game.inventory.held() != item) game.inventory.put_left(item);
             return "ok";
         }
         if (eql(cmd, "scariness")) {
@@ -287,7 +289,10 @@ pub const Control = struct {
             const form = std.meta.stringToEnum(Player.FormId, it.next() orelse "") orelse
                 return "err no such form";
             game.player.form = form;
-            if (form != .human) game.player.last_form = form;
+            return "ok";
+        }
+        if (eql(cmd, "fresh")) {
+            game.* = Game.init_plain(game.world);
             return "ok";
         }
         if (eql(cmd, "robot")) {
@@ -419,7 +424,7 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         @intFromBool(c.paused),
         c.held.bits.mask,
         if (game.talk) |t| @as(i32, t.page) else -1,
-        if (game.inventory.held) |h| @tagName(h) else "-",
+        if (game.inventory.held()) |h| @tagName(h) else "-",
         game.inventory.len,
         game.health,
         game.stamina,

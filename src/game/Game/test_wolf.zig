@@ -41,6 +41,7 @@ const grazer = util.grazer;
 test "wolf time: a change needs a quarter, drains as a wolf, forces the change back" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
+    _ = g.inventory.add(.moon_ring, 1);
     g.wolf_time = wolf_min - 1;
     g.step(press(.morph));
     try t.expect(g.player.mode != .morph and g.sounds.contains(.tired));
@@ -269,7 +270,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
         g.player.form = .wolf;
         g.robots.n = 0;
         g.tick = @intCast(1000 + i * 977);
-        g.step(press(.spell));
+        g.step(press(.parry));
         var echo = false;
         var fox = false;
         for (0..240) |_| {
@@ -287,7 +288,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
     d.weather_forced = .{};
     d.player.form = .wolf;
     d.robots.n = 0;
-    d.step(press(.spell));
+    d.step(press(.parry));
     for (0..240) |_| {
         d.step(.empty);
         for (d.calls.slice()) |c| try t.expect(c.call != &@import("../calls.zig").fox);
