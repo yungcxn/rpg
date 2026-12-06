@@ -29,6 +29,20 @@
       "lane": "forest-floor"
     },
     {
+      "id": "cyborg-dash",
+      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
+      "state": "review",
+      "at": "2026-12-07 02:00",
+      "after": [],
+      "notes": [
+        "1 dash pitched down 2 charge (snes buster style, ping at full) 3-5 cannon, punch, saber",
+        "old dash kept as recipes high_jet_dash / high_jet_servo for the vampire",
+        "lane result: agent/crew/cyborg-sounds-1/result.txt"
+      ],
+      "page": "2026-12-06-cyborg-sounds",
+      "lane": "cyborg-3"
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -85,34 +99,6 @@
         "say \"art reference folder done\" when finished",
         "keep kitframes/, README.txt, fetch.py"
       ]
-    },
-    {
-      "id": "cyborg-dash",
-      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
-      "state": "running",
-      "at": "2026-12-06 19:38",
-      "after": [],
-      "notes": [
-        "afterimages accepted; cyborg-sounds-1: dash pitched down, charge and weapons mmx-like",
-        "kb/sfx-design.txt cyborg 2026-12-06",
-        "lane result round 1: agent/crew/cyborg-3-1/result.txt"
-      ],
-      "job": "cyborg-sounds-1",
-      "lane": "cyborg-3"
-    },
-    {
-      "id": "combat-classes",
-      "title": "combat: a lane per class",
-      "state": "running",
-      "at": "2026-12-06 19:40",
-      "after": [],
-      "notes": [
-        "plan: agent/crew/combat-plan-1/result.txt minus arts (design.txt 2026-12-06)",
-        "spec lane first, after cyborg-3, morph-vampire, robots-verdicts merge; cols 104-207 bands",
-        "tree _art nodes need new perks; flexible frame count per strip"
-      ],
-      "job": "combat-spec-1",
-      "lane": "combat-spec"
     },
     {
       "id": "leopard-game",
@@ -243,6 +229,30 @@
       "lane": "ui-bag"
     },
     {
+      "id": "cyborg-phase-2-moves",
+      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
+      "state": "ready",
+      "at": "2026-12-06 23:20",
+      "after": [],
+      "notes": [
+        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
+        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
+        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
+      ]
+    },
+    {
+      "id": "vampire-moves",
+      "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
+      "state": "ready",
+      "at": "2026-12-07 00:20",
+      "after": [],
+      "notes": [
+        "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
+        "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
+        "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
+      ]
+    },
+    {
       "id": "ambience-unbake",
       "title": "relic ping and creak still baked against \"no baked variants\"",
       "state": "ready",
@@ -313,6 +323,17 @@
       ]
     },
     {
+      "id": "knock-collide",
+      "title": "any knocked body hurts what it hits; knocked into you deals extra",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
       "id": "npc-form-react",
       "title": "people react to the player's form (know you, or take you for another)",
       "state": "ready",
@@ -347,6 +368,17 @@
       ]
     },
     {
+      "id": "tree-node-effects",
+      "title": "tree nodes take effect: body, signal and hands branches",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "only scariness and the pieces read the tree today",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
       "id": "vampire-eyes",
       "title": "vampire red eye glow always, the far soft ring at night",
       "state": "ready",
@@ -367,6 +399,17 @@
       "notes": [
         "kite-in-world-1: a kite inside the cast reach broke the scene order test",
         "kites placed away from spawn (79,27 and 26,8) to dodge it: fix the draw, then place freely"
+      ]
+    },
+    {
+      "id": "combat-old3",
+      "title": "old three blades: back cut, turn, long lunge, held frames, smears",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [],
+      "notes": [
+        "band cols 104-207 rows 0-15; no arts (design.txt); flexible frames",
+        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
       ]
     },
     {
@@ -901,34 +944,6 @@
       ]
     },
     {
-      "id": "cyborg-phase-2-moves",
-      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
-      "state": "ready",
-      "at": "2026-12-06 23:20",
-      "after": [
-        "combat-classes"
-      ],
-      "notes": [
-        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
-        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
-        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
-      ]
-    },
-    {
-      "id": "vampire-moves",
-      "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
-      "state": "ready",
-      "at": "2026-12-07 00:20",
-      "after": [
-        "combat-classes"
-      ],
-      "notes": [
-        "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
-        "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
-        "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
-      ]
-    },
-    {
       "id": "consumables-3",
       "title": "consumables: Scare 'em flare, Slowheal, Ragebait",
       "state": "ready",
@@ -955,32 +970,6 @@
       ]
     },
     {
-      "id": "knock-collide",
-      "title": "any knocked body hurts what it hits; knocked into you deals extra",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [
-        "combat-classes"
-      ],
-      "notes": [
-        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "tree-node-effects",
-      "title": "tree nodes take effect: body, signal and hands branches",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [
-        "combat-classes"
-      ],
-      "notes": [
-        "only scariness and the pieces read the tree today",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
       "id": "combo-sounds",
       "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
       "state": "ready",
@@ -990,6 +979,18 @@
       ],
       "notes": [
         "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
+      ]
+    },
+    {
+      "id": "combat-bag-hooks",
+      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "bag-kept-5"
+      ],
+      "notes": [
+        "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)"
       ]
     },
     {
@@ -1015,6 +1016,58 @@
       ],
       "notes": [
         "charge 1, 3, 5; they gate routes"
+      ]
+    },
+    {
+      "id": "combat-chain",
+      "title": "chain class: motions, blades, sounds, pull, the chain drawn",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "combat-bag-hooks"
+      ],
+      "notes": [
+        "band rows 64-79 cols 104-207",
+        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+      ]
+    },
+    {
+      "id": "combat-daggers",
+      "title": "twin daggers class: motions, blades, sounds, back hit x2",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "combat-bag-hooks"
+      ],
+      "notes": [
+        "band rows 32-47 cols 104-207",
+        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+      ]
+    },
+    {
+      "id": "combat-maul",
+      "title": "maul class: motions, blades, sounds, wall slam, armor",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "combat-bag-hooks"
+      ],
+      "notes": [
+        "band rows 48-63 cols 104-207; weight field exists",
+        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+      ]
+    },
+    {
+      "id": "combat-spear",
+      "title": "spear class: 5 body motions, blades, sounds, push-apart specialty",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "combat-bag-hooks"
+      ],
+      "notes": [
+        "band rows 16-31 cols 104-207; Weapon row and motion names exist",
+        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
       ]
     },
     {

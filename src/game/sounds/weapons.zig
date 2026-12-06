@@ -1,8 +1,25 @@
 //! chip recipes of the weapons: swings, hits, bolts, nova and parry
 
 const recipe = @import("recipe.zig");
+const Sfx = @import("../sounds.zig").Sfx;
 
 const Seg = recipe.Seg;
+
+// per weapon class (combat.Weapon, by name): its swing, its blow on a robot, the ring of a
+// blow a guard turns (null: the plain clink, the crab's own)
+pub const Pick = struct { swing: Sfx, hit: Sfx, clink: ?Sfx = null };
+pub const picks = .{
+    .rusty = Pick{ .swing = .swing, .hit = .clank },
+    .great = Pick{ .swing = .swing_great, .hit = .clank_heavy },
+    .saber = Pick{ .swing = .swing_saber, .hit = .sizzle_hit },
+    .spark = Pick{ .swing = .claw, .hit = .rake },
+    .burst = Pick{ .swing = .claw, .hit = .rake },
+    .claws = Pick{ .swing = .claw, .hit = .rake, .clink = .wolf_scrape },
+    .spear = Pick{ .swing = .swing, .hit = .clank },
+    .daggers = Pick{ .swing = .swing, .hit = .clank },
+    .maul = Pick{ .swing = .swing, .hit = .clank },
+    .chain = Pick{ .swing = .swing, .hit = .clank },
+};
 
 pub const swing: []const Seg = &.{
     .{

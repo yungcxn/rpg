@@ -11,6 +11,7 @@ const Game = @import("../Game.zig");
 const max_view = @import("engine").Renderer.max_view;
 const Effects = @import("Effects.zig");
 const Carry = @import("Carry.zig");
+const Hits = @import("Hits.zig");
 const impact_ticks = Game.impact_ticks;
 const overlap = Game.overlap;
 const parry_stop_ticks = Game.parry_stop_ticks;
@@ -84,6 +85,7 @@ pub fn step(self: *Game) void {
         if (self.player.parrying() and self.robots.strike(i).parry) {
             const m = self.robots.middle(i);
             self.robots.parried(i, self.player.feet_middle());
+            Hits.parried(self);
             self.player.set_mode(.idle);
             const dy = Game.feet_dy(self.robots.kind[i]);
             self.parts.burst(.spark, .{ m[0], m[1] + dy + 1 }, dy, 12, 1.8, 1.4);

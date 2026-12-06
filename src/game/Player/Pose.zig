@@ -7,11 +7,14 @@ const combat = @import("../combat.zig");
 const Pose = @This();
 
 body: art.Strips,
-frames: [combat.phases]u8 = lunge,
+// the strip frame per swing phase: a 4 frame strip holds its slash through the contact, a 5
+// frame strip draws each phase
+frames: [combat.phases]u8 = four,
 arc: art.Arc = .swing,
 held: bool = false,
 
-pub const lunge = [combat.phases]u8{ 0, 1, 1, 2, 3 };
+pub const four = [combat.phases]u8{ 0, 1, 1, 2, 3 };
+pub const five = [combat.phases]u8{ 0, 1, 2, 3, 4 };
 pub const still: [combat.phases]u8 = @splat(0);
 
 const arcs = art.player.arcs;
@@ -27,4 +30,41 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .claw = .{ .body = art.wolf.level_1.look.swing },
     .pounce = .{ .body = art.wolf.level_1.pounce, .frames = .{ 0, 1, 1, 2, 2 } },
     .howl = .{ .body = art.wolf.level_1.howl, .frames = .{ 0, 1, 1, 1, 1 }, .held = true },
+    .back_cut = .{ .body = arcs.get(.back), .arc = .back },
+    .turn = .{ .body = arcs.get(.sweep), .arc = .sweep },
+    .long_lunge = .{ .body = arcs.get(.thrust), .arc = .thrust },
+    .held = .{ .body = arcs.get(.chop), .frames = still, .arc = .chop, .held = true },
+    .brace = .{ .body = arcs.get(.swing), .frames = still, .held = true },
+    .spear_jab = .{ .body = arcs.get(.thrust), .arc = .thrust },
+    .spear_thrust = .{ .body = arcs.get(.stab), .arc = .stab },
+    .spear_sweep = .{ .body = arcs.get(.sweep), .arc = .sweep },
+    .spear_vault = .{ .body = arcs.get(.thrust), .arc = .thrust },
+    .spear_haft = .{ .body = arcs.get(.back), .arc = .back },
+    .daggers_cross = .{ .body = arcs.get(.swing) },
+    .daggers_slash = .{ .body = arcs.get(.back), .arc = .back },
+    .daggers_stab = .{ .body = arcs.get(.stab), .arc = .stab },
+    .daggers_flurry = .{ .body = arcs.get(.sweep), .arc = .sweep },
+    .daggers_dash = .{ .body = arcs.get(.thrust), .arc = .thrust },
+    .maul_swing = .{ .body = arcs.get(.swing) },
+    .maul_back = .{ .body = arcs.get(.back), .arc = .back },
+    .maul_slam = .{ .body = arcs.get(.chop), .arc = .chop },
+    .maul_spin = .{ .body = arcs.get(.sweep), .arc = .sweep },
+    .maul_brace = .{ .body = arcs.get(.swing), .frames = still, .held = true },
+    .chain_lash = .{ .body = arcs.get(.swing) },
+    .chain_back = .{ .body = arcs.get(.back), .arc = .back },
+    .chain_whirl = .{ .body = arcs.get(.sweep), .arc = .sweep },
+    .chain_cast = .{ .body = arcs.get(.thrust), .arc = .thrust },
+    .chain_reel = .{ .body = arcs.get(.chop), .arc = .chop },
 });
+
+// every phase shows a frame its strip has, in order, so a strip of 4 or 5 needs no code
+comptime {
+    for (std.enums.values(combat.Motion)) |m| {
+        const p = poses.get(m);
+        for (p.frames[1..], 0..) |f, k| {
+            if (f < p.frames[k]) @compileError(@tagName(m) ++ ": its frames step back");
+        }
+        for (p.body.values) |strip| if (p.frames[combat.phases - 1] >= strip.frames)
+            @compileError(@tagName(m) ++ ": a phase past its strip's frames");
+    }
+}
