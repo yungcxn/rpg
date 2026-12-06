@@ -292,6 +292,14 @@ fn format(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !void {
 pub fn finish(io: Io, gpa: std.mem.Allocator, root: Io.Dir, id: []const u8, how: []const u8) !void {
     const open = try load(Open, io, gpa, root, open_path);
     const at = index_of(open.entries, id) orelse return error.UnknownId;
+    if (!follow_up_named(open.entries, open.entries[at], how)) {
+        std.debug.print(
+            "work done {s}: a judged entry names what gets built next: \"... next: <id>\" " ++
+                "(an open entry) or \"nothing to build\" (the user 2026-12-07: never lose work)\n",
+            .{id},
+        );
+        return error.FollowUpMissing;
+    }
     var keep: std.ArrayList(Entry) = .empty;
     for (open.entries, 0..) |e, i| {
         if (i == at) continue;
@@ -311,6 +319,25 @@ pub fn finish(io: Io, gpa: std.mem.Allocator, root: Io.Dir, id: []const u8, how:
     const updated = try sorted(gpa, .{ .entries = keep.items });
     try root.writeFile(io, .{ .sub_path = done_path, .data = try appended(gpa, text, line) });
     try root.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, updated) });
+}
+
+/// A review, play or waits entry, or any close by answer, names its follow up: "next: <id>"
+/// with an open entry other than itself, or "nothing to build"; a lane merge needs neither.
+pub fn follow_up_named(entries: []const Entry, judged: Entry, how: []const u8) bool {
+    const by_answer = std.mem.startsWith(u8, how, "answered");
+    const judged_state = judged.state == .review or judged.state == .play or judged.state == .waits;
+    if (!by_answer and !judged_state) return true;
+    if (std.mem.indexOf(u8, how, "nothing to build") != null) return true;
+    const marker = "next: ";
+    const start = (std.mem.indexOf(u8, how, marker) orelse return false) + marker.len;
+    var ids = std.mem.tokenizeAny(u8, how[start..], ", );");
+    var named = false;
+    while (ids.next()) |next_id| {
+        if (std.mem.eql(u8, next_id, judged.id)) return false;
+        if (index_of(entries, next_id) == null) return false;
+        named = true;
+    }
+    return named;
 }
 
 /// The lines plus one more, the newest last, only the last max_done kept.
@@ -657,6 +684,21 @@ test "done removes the entry, its id from after lists, and stamps the history" {
     const done = try tmp.dir.readFileAlloc(io, done_path, gpa, .unlimited);
     try t.expect(std.mem.indexOf(u8, done, "\"id\":\"a\"") != null);
     try t.expectError(error.UnknownId, finish(io, gpa, tmp.dir, "a", "x"));
+}
+
+test "done: a judged entry names its follow up or says nothing to build" {
+    var review = entry("page", &.{});
+    review.state = .review;
+    const es = [_]Entry{ review, entry("build", &.{}), entry("lane", &.{}) };
+    try t.expect(!follow_up_named(&es, review, "answered: nice"));
+    try t.expect(!follow_up_named(&es, review, "merged lane x"));
+    try t.expect(!follow_up_named(&es, review, "answered: nice; next: gone"));
+    try t.expect(!follow_up_named(&es, review, "answered: nice; next: page"));
+    try t.expect(follow_up_named(&es, review, "answered: nice; next: build"));
+    try t.expect(follow_up_named(&es, review, "merged lane x; next: build, lane"));
+    try t.expect(follow_up_named(&es, review, "answered: nothing to build"));
+    try t.expect(!follow_up_named(&es, es[1], "answered: q settled"));
+    try t.expect(follow_up_named(&es, es[1], "merged lane x"));
 }
 
 test "stamps and ids" {
