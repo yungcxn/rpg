@@ -433,3 +433,19 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   left and right hand side by side so hearts and stamina are first."
 2026-12-06 scroll icons (page scroll-icons): rolls picked: "the two rolls look nice and the
   turning aswell for rolls." (open sheets and today not picked)
+2026-12-06 lane pages review (one message): "creature bits review: all nice. f3 is really nice. i
+  want its extension to be tracked if the game adds content that would require the f3 extension
+  aswell. the cards are really nice. the dash from the cyborg should have maybe 2 afterimages or 3
+  not soo much. and dithered, not just blue. and i hope ofc really satisfying sound - also when
+  landing a small sfx. hud finally really nice! could we somehow put the human lifts of stuff not
+  on the top of the sprite but more realistic? that needs a new round. the leo side view has weird
+  ears but the rest is really nice. so new small round there. and sound round is nice.scroll icons
+  are also nice and done. specialties are nice!. tree is also nice finally fixed. morph: lets do
+  vampire flesh flare, but slower i wanna feel that morph more. change back just sink. and i hope
+  you have planned that the whole morph is way more detailed and with effects etc to make it
+  really nice! also with really nice extravagant morph sounds that fit for each morph case. both
+  the morph-into and morph-back. the new trees are nice but its extremely unrealistic that there
+  is not a "clustered" sprite variant so that trees cluster and dont have big air spaces in
+  between. i like all five renders, the willow should be overworked tho its unrealistic. the kite
+  is nice. stall kite is nice, dont calm and the flying is gust, dont dive. the pigeonhole: you
+  decide yourself i leave that to you."

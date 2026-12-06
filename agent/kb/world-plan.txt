@@ -570,3 +570,7 @@ decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
   path pixels (their edge, a worn middle, a few width changes), the user's tall grass hatch
   kept, in clusters of varied size and density (less chunky); no asphalt, no new colors, no
   noise shader, no speckle. Why: round 1 replaced the user's pixels (judge rule 8 now).
+
+trees (the user 2026-12-06, page world-m6): the five renders pass (pine, birch, willow, stump,
+log); the willow is reworked (reads unrealistic); trees need clustered sprite variants (groups
+that overlap, no big air gaps between trunks): a forest reads as a mass, not single trees.
