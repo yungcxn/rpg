@@ -24,6 +24,7 @@ const kit_mod = @import("kit.zig");
 const Tree = @import("tree.zig");
 const health_rules = @import("health.zig");
 const flora = @import("flora.zig");
+const perf = @import("perf.zig");
 pub const Cards = @import("cards.zig");
 
 const Game = @This();
@@ -217,6 +218,7 @@ pub fn hear(self: *const Game, sink: anytype) void {
 }
 
 pub fn step(self: *Game, actions: input.Actions) void {
+    defer perf.lap(.world);
     defer self.step_ui();
     if (self.menu(actions)) return;
     self.impact -|= 1;
@@ -233,6 +235,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     self.dummy.step();
     self.parts.seed(self.tick);
     self.parts.step();
+    perf.lap(.particles);
     const interact = actions.contains(.interact) and !self.prev.contains(.interact);
     const cycle = actions.contains(.item) and !self.prev.contains(.item);
     const bag = actions.contains(.bag) and !self.prev.contains(.bag);
@@ -331,6 +334,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     self.player.scariness = self.tree.level(.scariness);
     self.player.update(in, &self.solid);
     DashFx.step(self, rolling);
+    perf.lap(.player);
     const k = self.kit();
     if (self.player.mode == .roll) Carry.cut_bush_ahead(self);
     Carry.collect_drops(self);
@@ -394,7 +398,9 @@ pub fn step(self: *Game, actions: input.Actions) void {
     Steps.charge_growl(self);
     Hits.cast(self, self.player.cast_now());
     Hits.fly_bolts(self);
+    perf.lap(.world);
     Robots.step(self);
+    perf.lap(.robots);
     self.regen_stamina();
     Steps.breathe(self, ran);
     Steps.footfalls(self, frame, strode, was_facing);
@@ -407,6 +413,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
         .hour = self.hour(),
         .weather = self.weather(),
     });
+    perf.lap(.particles);
     self.hazards();
     const f = self.player.feet();
     const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, world_mod.w - 1));
@@ -432,6 +439,7 @@ pub fn step(self: *Game, actions: input.Actions) void {
     self.beds = heard.beds;
     self.room = heard.room;
     self.calls = heard.calls;
+    perf.lap(.ambience);
     self.tick += 1;
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
     if (self.day_tick == 0) self.day += 1;

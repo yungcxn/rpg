@@ -45,6 +45,10 @@
       "secs": 60
     },
     {
+      "prefix": "zig run agent/tools/perf.zig",
+      "secs": 900
+    },
+    {
       "prefix": "blender",
       "secs": 30
     },

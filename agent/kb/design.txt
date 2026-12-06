@@ -771,3 +771,16 @@ the human (the user 2026-12-04, crew human-kit concept):
   "t / u tap = last form, hold + direction picks".
 - magic (the user 2026-12-06): "the whole mage setup is also screwed, we need scrolls and not
   mage attacks available all the time": spells come from scrolls, not always available.
+- rings and hands (the user 2026-12-06): "ring mappiing yes": moon-ring the werewolf, blood-ring
+  the vampire, animal-ring the leopard, plated-ring the cyborg. "scroll is a weapon like dark
+  souls and attack is then mage attack, no mage button anymore": a scroll is a right hand weapon,
+  the attack keys cast its spells, the spell key goes. Hands as dark souls (agent reading of
+  "left quickslots ... right hand cycles"): right hand weapons (blades, scrolls) cycled by
+  d-pad right / right arrow, left hand 3 quickslots (rings, the lantern) by d-pad left / left
+  arrow; the selected left slot is active (a ring there: no lantern).
+- leopard look facing down (the user 2026-12-06, round 14: "leo c is nice ... done FINALLY!"):
+  agent/art/leopard/idle_down.png and walk_down.png (64x56 cells) are the accepted base: round 7
+  swagger body and poses, the showman head with face now, green iris (the 2 px between the eyes
+  coat gold), coat c: the pattern as a texture per part (rosettes on shoulders, flanks, thighs,
+  spots on chest, forearms, belly; edge marks cut by the outline), ink inner lines, one side
+  tail that sways. Method and checks: agent/art/rounds/leopard.txt rounds 12 to 14.

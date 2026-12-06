@@ -159,3 +159,46 @@ lanes and the zig cache, 2026-12-06: a lane pointed at main's .zig-cache (ZIG_LO
 missed on an identical file (linecap.zig 10.9 s against 0.005 s in its own cache): the key holds
 the absolute path, so worktrees cannot share; every lane builds cold once.
 - fixed 2026-12-06: tile_empty reads the blob bytes again (sheet.blob_tile_empty, both atlases).
+
+cost per system, 2026-12-06 (rtx 3070 ti, offscreen 1280x720, machine load average 4 to 7: other
+lanes' builds ran; not alone, so read the numbers as an upper bound):
+
+how: ctl perf <frames> (src/game/perf.zig, engine/perf.zig laps: one clock read per lap, a
+rolling average 1/16 and the max of the last 120 to 240 frames per part); the F3 view shows the
+same in three rows; tests/perf/*.txt are the gate's scenes, tools/perf.zig the check (gate
+--perf), tests/perf/baseline.txt the numbers. wait = the renderer sat in the offscreen 60 hz
+pace, vsync or the gpu fence: not cost, so submit does not show it.
+
+scene (avg ms per frame, fast and debug the same within noise); cpu = tick + scene + submit:
+- field noon with robots: player 0.009, robots 0.016, particles 0.022, ambience 0.009, world
+  0.007, scene build 0.085, submit 0.28, gpu 0.15, cpu 0.4 (audio thread mix 0.09 on top)
+- night with lantern: the same within 0.01; cyborg dash with afterimages: the same, player max
+  0.05; tree menu: tick parts 0, scene 0.06, cpu 0.35
+- a frame is 16.7 ms: the game costs 2.5 percent of it on cpu and 1 percent on gpu
+
+noise (what the margins come from): the cpu sum of the median of 3 runs moved 0.34 to 0.46
+over 6 invocations of the same scenes (plus or minus 15 percent), single parts up to 40
+percent (they are 10 to 100 microseconds). Limits in perf.zig: cpu base * 1.3 + 0.05 ms,
+a part base * 1.6 + 0.03 ms, gpu base * 2 + 0.1 ms. A regression below them is not seen.
+
+debug vs release: a tick costs the same (0.06 ms), so the sim is not what the debug build
+slows. The debug build loads the vulkan validation layers (Base.zig enable_validation_layers
+is builtin.mode == .debug) and zig build run is debug.
+
+bisect, real time offscreen, debug builds, 700 frames, tick (sim step + hear) / scene build
+(avg ms per frame, two runs each):
+commit; field noon tick; scene; night tick; scene
+74e54ee; 0.049 0.059; 0.089 0.096; 0.048 0.045; 0.099 0.087
+c86b0ab; 0.057 0.053; 0.113 0.089; 0.045 0.047; 0.086 0.086
+current tree (ctl perf, debug): 0.06; 0.085; 0.06; 0.086
+8caf16e: no number (its unpaced steps render no frames in the same script; the step from
+c86b0ab to the current tree adds at most 0.01 ms per tick)
+none of the three commits or today's work (live ambience calls, cyborg afterimages, load
+band, house3 lights) costs a measurable part of a frame in these scenes.
+
+window (ctl --float, release build, 1280x720, same load): wait avg 4.6 to 4.9 ms with max
+27 ms, submit max 16 to 25 ms: frames in a window miss vsync (a 27 ms frame is a dropped
+frame) while the cpu work stays at 0.4 ms. That is the machine being busy (a window sharing
+it with builds and test runs, load 4 to 9), not the game's own frame cost. A debug build adds
+the validation layers on top (not measured in a window).
+heavy.zig now holds a new slot while a window runs.

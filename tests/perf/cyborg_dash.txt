@@ -1,0 +1,13 @@
+# perf scene: the cyborg dashing in a row, its afterimages and ring live
+pause
+fx impact off
+weather clear
+clock 12
+tp 40 30
+step 1
+form cyborg
+step 6
+hold right roll
+step 10
+perf 300
+quit

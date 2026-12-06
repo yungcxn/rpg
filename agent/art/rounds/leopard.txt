@@ -320,3 +320,7 @@ mistakes: run 1 did not re-open agent/reference or catalog, faces from notes onl
   shoulders), the check asked one per region (met minimally); nobody compared the coat with a
   real leopard's pattern (rosettes on shoulders, back, flanks, thighs, spots cut by the
   silhouette edge, small solid spots on limbs and head).
+- accepted (the user: "leo c is nice, walk is r14 and idle aswell ... green is nice but ... the
+  green between the eyes should go away ... done FINALLY!"): the main session painted the 2 px
+  between the eyes coat gold; frames in agent/art/leopard/idle_down.png, walk_down.png.
+  Next: right and up facings by the same method (pattern texture, face, checks, self review).

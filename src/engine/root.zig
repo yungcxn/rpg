@@ -14,6 +14,7 @@ pub const wind = @import("renderers/vk/spirv/wind.zig");
 pub const args = @import("args.zig");
 pub const env = @import("util/env.zig");
 pub const io = @import("util/io.zig");
+pub const perf = @import("perf.zig");
 
 test {
     _ = Renderer;
@@ -28,6 +29,7 @@ test {
     _ = @import("audio/cricket.zig");
     _ = @import("audio/rustle.zig");
     _ = args;
+    _ = perf;
     _ = @import("frame_stats.zig");
     _ = @import("renderers/vk/spirv/sun.zig");
     _ = @import("renderers/vk/spirv/wind.zig");
