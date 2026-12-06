@@ -222,7 +222,8 @@ def tube(name, ctrl, r0, r1, mat, bark=1.0, seed=1, flare=0.0, power=1.0, bumps=
         for bs, br, bw in bumps:
             r += br * math.exp(-((s - bs) / bw) ** 2) * max(0.0, math.cos(th - 4.2)) ** 0.5
         if bark > 0 and r > 2.2:
-            u = th / (2 * math.pi) * ridges + 1.1 * vnoise(s / 45.0, seed) + 0.5 * vnoise(s / 13.0, seed + 7)
+            u = (th / (2 * math.pi) * ridges + 1.1 * vnoise(s / 45.0, seed)
+                 + 0.5 * vnoise(s / 13.0, seed + 7))
             tri = abs((u % 1.0) - 0.5) * 2
             gate = smooth(0.3, 0.62, vnoise2(math.floor(u) * 3.7, s / 22.0, seed + 3))
             groove = smooth(0.58, 0.94, tri) * gate
@@ -328,7 +329,8 @@ def node(nid, branch, pts, s, prev=None):
     lead.append((round(sx), round(sy)))
     if prev is not None:
         px_, py_ = next((x, y) for n, _, x, y in NODES if n == prev)
-        best = min(range(len(lead)), key=lambda i: (lead[i][0] - px_) ** 2 + (lead[i][1] - py_) ** 2)
+        best = min(range(len(lead)),
+                   key=lambda i: (lead[i][0] - px_) ** 2 + (lead[i][1] - py_) ** 2)
         lead = [(px_, py_)] + lead[best:]
     LEADS[nid] = lead
     seat = SEAT.get(id(pts))
@@ -688,8 +690,9 @@ def trunk_and_roots():
 
 
 def blade():
-    pts = tube("bough_blade", [M(470, 446, -8), M(420, 404, -14), M(350, 368, -18), M(270, 346, -20),
-                               M(200, 340, -20), M(146, 348, -20)], 34, 8, "bark", seed=3, flare=0.3, sink=4,
+    pts = tube("bough_blade", [M(470, 446, -8), M(420, 404, -14), M(350, 368, -18),
+                               M(270, 346, -20), M(200, 340, -20), M(146, 348, -20)],
+               34, 8, "bark", seed=3, flare=0.3, sink=4,
                power=0.8, bumps=((150, 4, 10),), gnarl=0.1)
     node("blade_root", "blade", pts, 46)
     twigs = [("hedgecutter", 74, 1), ("bridgebreaker", 106, -1), ("wren", 138, 1),
@@ -705,7 +708,8 @@ def blade():
 
         def P(tt, off=0.0, d=-24.0):
             o = bend * math.sin(math.pi * tt) + off
-            return M(bx + dx * L * tt + px * o, by + dy * L * tt + py * o - (3 * tt * tt if up > 0 else -5 * tt * tt), d)
+            lift = 3 * tt * tt if up > 0 else -5 * tt * tt
+            return M(bx + dx * L * tt + px * o, by + dy * L * tt + py * o - lift, d)
 
         name = f"twig_{cls}"
         r0 = 6.5
@@ -731,7 +735,8 @@ def blade():
             tube(f"{name}_fork", [P(0.25), P(0.42, -12 * up), fork_end], 4, 2, "bark", seed=73)
             blob(f"{name}_stone", P(0.47, -7 * up, -20), 8, "stone", squash=(1.0, 0.8, 0.85))
         elif cls == "wren":
-            main = tube(name, [P(tt, 0, -24) for tt in (0, 0.33, 0.66, 1.0)], 4.6, 2.4, "bark", seed=74)
+            main = tube(name, [P(tt, 0, -24) for tt in (0, 0.33, 0.66, 1.0)], 4.6, 2.4, "bark",
+                        seed=74)
         else:
             main = tube(name, [P(tt) for tt in (0, 0.33, 0.66, 1.0)], r0, 3.0, "bark", seed=75 + i)
         Lm = length(main)
@@ -761,8 +766,8 @@ def blade():
             for k in range(3):
                 q, _ = at_s(main, 12 + k * 8)
                 for sg in (1, -1):
-                    blob(f"{name}_rivet{k}{sg}", add(add(q, mul(n, 4.3 * sg)), (0, -10, 0)), 1.2, "iron",
-                         squash=(1, 1, 1))
+                    blob(f"{name}_rivet{k}{sg}", add(add(q, mul(n, 4.3 * sg)), (0, -10, 0)), 1.2,
+                         "iron", squash=(1, 1, 1))
         elif cls == "wren":
             p, tt = at_s(main, Lm * 0.6)
             for k, (dx_, dz_) in enumerate(((-3.5, -9), (4.5, -7))):
@@ -776,12 +781,13 @@ def blade():
             links = 5
             for k in range(links):
                 c = add(p, (0, -10, -4 - k * 4.6))
-                PARTS.append((f"{name}_link{k}", "root", "sphere", (2.4 if k % 2 == 0 else 0.9, 1.2, 2.9), c,
-                              (0, 0, 0), "brass", None))
+                PARTS.append((f"{name}_link{k}", "root", "sphere",
+                              (2.4 if k % 2 == 0 else 0.9, 1.2, 2.9), c, (0, 0, 0), "brass", None))
             bc = add(p, (0, -10, -4 - links * 4.6 - 6))
             rod(f"{name}_bucket", add(bc, (0, 0, -6)), add(bc, (0, 0, 6)), 6.5, "timber")
             for k, dz in enumerate((-4, 4)):
-                rod(f"{name}_hoop{k}", add(bc, (0, -0.3, dz - 0.8)), add(bc, (0, -0.3, dz + 0.8)), 7.0, "iron")
+                rod(f"{name}_hoop{k}", add(bc, (0, -0.3, dz - 0.8)), add(bc, (0, -0.3, dz + 0.8)),
+                    7.0, "iron")
             box(f"{name}_bail", add(bc, (0, -1, 7.5)), (6.0, 0.6, 0.6), "brass")
         node(f"{cls}_rule", "blade", main, Lm * 0.47, prev="blade_root")
         tipx, tipy = bx + dx * (L + 8), by + dy * (L + 8)
@@ -883,7 +889,8 @@ def body_signal_hands():
 
 
 def cyborg():
-    pts = tube("bough_cyborg", [M(498, 540, -12), M(560, 538, -16), M(630, 524, -20), M(684, 516, -22)],
+    pts = tube("bough_cyborg",
+               [M(498, 540, -12), M(560, 538, -16), M(630, 524, -20), M(684, 516, -22)],
                26, 11, "bark", seed=110, flare=0.3, sink=4, power=0.7, gnarl=0.1, taper=(16, 8.0))
     L0 = length(pts)
     for k, (s0, s1) in enumerate(((30, 44), (88, 100), (136, 146))):
@@ -900,7 +907,8 @@ def cyborg():
         "saber": [(684, 516), (716, 548), (750, 574), (780, 592)],
     }
     for name, ctrl in tips.items():
-        p = tube(f"cyb_{name}", [M(x, y, -22) for x, y in ctrl], 8.5, 4.4, "bark", seed=120 + len(name))
+        p = tube(f"cyb_{name}", [M(x, y, -22) for x, y in ctrl], 8.5, 4.4, "bark",
+                 seed=120 + len(name))
         L = length(p)
         levels = 4 if name != "saber" else 2
         prev = None
@@ -911,8 +919,8 @@ def cyborg():
         for k, s0 in enumerate((12, 44 if levels > 2 else 40)):
             seg = [at_s(p, s)[0] for s in range(s0, s0 + 9, 3)]
             rr = 8.5 - 5.3 * s0 / L + 1.6
-            tube(f"cyb_{name}_collar{k}", seg, rr, rr - 0.4, "band_metal", bark=0, segs=16, cap=False,
-                 front_only=(-1.7, 1.7))
+            tube(f"cyb_{name}_collar{k}", seg, rr, rr - 0.4, "band_metal", bark=0, segs=16,
+                 cap=False, front_only=(-1.7, 1.7))
         coil = []
         n = int(L / 1.2)
         for k in range(n):
@@ -922,8 +930,8 @@ def cyborg():
             ang = k * 0.2
             rr = 8.5 - 5 * k / n + 1.3
             coil.append(add(q, add(mul(nn, math.cos(ang) * rr), mul(b, math.sin(ang) * rr))))
-        tube(f"cyb_cable_{name}", coil, 1.4, 1.1, "cable_pink" if name == "punch" else "cable", bark=0,
-             segs=6, step=1.2)
+        tube(f"cyb_cable_{name}", coil, 1.4, 1.1, "cable_pink" if name == "punch" else "cable",
+             bark=0, segs=6, step=1.2)
         for k, (a0, a1) in enumerate(((0.58, 0.79), (0.8, 1.0))):
             seg = [at_s(p, L * a0 + (L * (a1 - a0)) * j / 8)[0] for j in range(9)]
             rr = 8.5 - 5.3 * a0 + 1.2
@@ -936,11 +944,11 @@ def cyborg():
             blob("cyb_knuckle", add(end, mul(t, 3)), 5.5, "band_metal", squash=(1.0, 0.9, 0.9))
         else:
             fin = [add(end, mul(t, -24)), add(end, mul(t, -8)), add(end, mul(t, 10))]
-            tube("cyb_fin", [add(f, (0, -2, 5 - 2 * i)) for i, f in enumerate(fin)], 1.6, 0.6, "lamp_snow",
-                 bark=0, segs=6)
+            tube("cyb_fin", [add(f, (0, -2, 5 - 2 * i)) for i, f in enumerate(fin)], 1.6, 0.6,
+                 "lamp_snow", bark=0, segs=6)
     for k in range(2):
-        ctrl = [M(474 + k * 6, 600 - k * 8, -64), M(540, 560 + k * 4, -28), M(620, 534 + k * 3, -24),
-                M(684, 528 + k * 2, -28)]
+        ctrl = [M(474 + k * 6, 600 - k * 8, -64), M(540, 560 + k * 4, -28),
+                M(620, 534 + k * 3, -24), M(684, 528 + k * 2, -28)]
         tube(f"cyb_main_cable{k}", ctrl, 1.9, 1.6, "cable", bark=0, segs=8)
 
 
@@ -977,7 +985,8 @@ def werewolf():
         "claws": [(272, 452), (240, 482), (212, 506), (188, 520)],
     }
     for name, ctrl in tips.items():
-        p = tube(f"wolf_{name}", [M(x, y, -22) for x, y in ctrl], 8.5, 3, "bark_fur", seed=140 + len(name))
+        p = tube(f"wolf_{name}", [M(x, y, -22) for x, y in ctrl], 8.5, 3, "bark_fur",
+                 seed=140 + len(name))
         L = length(p)
         first, second = ((f"{name}_2", f"{name}_3") if name != "claws" else ("claws_1", "claws_2"))
         node(first, "werewolf", p, 32)
@@ -989,8 +998,8 @@ def werewolf():
             for j in range(2):
                 base = add(q, (0, -r * (0.3 + 0.4 * j), r * (0.9 - 0.5 * j)))
                 ln = 8 + 4 * hash1(k * 2 + j, len(name))
-                cone(f"wolf_{name}_tuft{k}_{j}", base, add(base, add(mul(t, -ln), (0, -2, 3 - 2 * j))),
-                     2.8 - 0.5 * j, "tuft")
+                tip = add(base, add(mul(t, -ln), (0, -2, 3 - 2 * j)))
+                cone(f"wolf_{name}_tuft{k}_{j}", base, tip, 2.8 - 0.5 * j, "tuft")
         q, t = at_s(p, L * 0.5)
         for k in range(3):
             a = add(q, (-4 + k * 3.5, -9, 5))
@@ -1007,8 +1016,8 @@ def vampire():
                gnarl=0.1, taper=(26, 1.2))
     tube("bough_vamp_dark", ctrl, 24, 7, "bark_dark", seed=150, flare=0.35, sink=4, power=0.6,
          gnarl=0.1, collar=0.0, grow=(out + 20, out + 50), taper=(26, 1.2))
-    spurs = [("red_eyes", 74, (-6, -30)), ("vampire_drain", 108, (-2, -37)), ("swarm_2", 134, (-2, -34)),
-             ("shield_2", 196, (-8, -26))]
+    spurs = [("red_eyes", 74, (-6, -30)), ("vampire_drain", 108, (-2, -37)),
+             ("swarm_2", 134, (-2, -34)), ("shield_2", 196, (-8, -26))]
     for nid, s, (ox, oy) in spurs:
         q, t = at_s(pts, s)
         end = add(q, (ox, -6, -oy))
@@ -1031,7 +1040,8 @@ def vampire():
         nrm = norm(cross(t, (0, 1, 0)))
         side = 1 if k % 2 else -1
         r = 24 + (7 - 24) * ((s / L0) ** 0.6)
-        cone(f"vamp_thorn{k}", add(q, mul(nrm, side * r * 0.75)), add(q, mul(nrm, side * (r + 6))), 1.9, "thorn")
+        cone(f"vamp_thorn{k}", add(q, mul(nrm, side * r * 0.75)), add(q, mul(nrm, side * (r + 6))),
+             1.9, "thorn")
     mass("vamp_a", 300, 576, 46, 40, "leaf_red", 630, clumps=4, wood="bark_dark")
     mass("vamp_b", 196, 616, 32, 36, "leaf_red", 631, clumps=3, wood="bark_dark")
     mass("vamp_c", 194, 650, 18, -12, "leaf_red", 632, start=pts[-1], clumps=3, wood="bark_dark")

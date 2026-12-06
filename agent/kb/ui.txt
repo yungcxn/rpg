@@ -8,9 +8,9 @@ sources:
   then font b only, log 2026-12-03-14); as built: ~/Documents/rpg-review/2026-12-03-ui-build.
 - art sources in agent/art/ui: font_b.txt (letter grids, a shear line for the cursive),
   font_b_bold.txt (bold glyphs redrawn where the computed bold closed counters: M N V W X Y K
-  R G 0 Q k m r v w x), pieces/*.txt (one sheet cell
-  each: plate, line, tabs, keycap, cursor, static, rule, heart flash and chips, stamina
-  cuts, trail, red box, the weapon signs); frame_plate, tab, key are the concept drafts.
+  R G 0 Q k m r v w x). The window, cursor, pad and hud cells live in assets/sheet.png only
+  (the txt cell sources were deleted 2026-12-06, nothing read them); the font metrics are
+  art/ui.zig's.
 - zig build px -- font <font.txt> <plain|bold|gild|cursive|dark> [redrawn.txt] bakes a face
   as cells (agent/tools/font.zig); every face rebakes to its sheet row bit for bit
   (checked 2026-12-03).
@@ -49,7 +49,7 @@ as built:
 - sheet cells: row 45 cols 41-70 windows, 71-74 the cursor, 75-78 static, 79 the rule,
   80-82 heart flash and chips, 83-91 weapon signs; row 44 cols 70-91 the stamina cuts,
   trail and red box; row 45 cols 9-10 the talk bubble and next arrow (cols 0-8, the old
-  box, cleared); pad glyphs (art.pad, agent/art/ui/pieces/pad_*.txt) row 84 cols 90-97
+  box, cleared); pad glyphs (art.pad) row 84 cols 90-97
   cross circle square triangle L1 R1 L2 R2, row 85 cols 90-96 share options stick and the
   d-pad with up, down, left, right pressed (in sand).
 - pad glyphs: 9 px high (the keycaps were 9, 10 since font C); face buttons round sky caps
@@ -173,6 +173,9 @@ text fit (lane text-fit, 2026-12-05): src/game/fit.zig is the one routine
 - waivers: cards/info.zig margin_waivers lists the card names that cannot keep the margin at
   the current face (a test checks each still needs it, so a smaller face makes it a compile
   error to leave one in).
-- not routed yet: the tree menu's boxes and tree_parts (lane tree-bud), the hud toast and digits,
-  tab labels (their strip is sized from the text, pad 5).
+- also routed (lane ui-2b): the hud toast and stack digits, tab labels (hud.zig, windows.zig
+  comptime blocks). Card plate and folio seeds derive from art/card_parts.zig (belt, pocket, plate
+  sizes); the plate rims seed from tile_px. Featherweight's name breaks without a hyphen (the
+  hyphenated line is 1-2 px wider than its plate, a test pins it): a debt line.
+- not routed yet: the tree menu's boxes and tree_parts (lane tree-bud).
 

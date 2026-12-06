@@ -164,6 +164,10 @@ pub fn pad(self: *const @This()) ?Pad {
     return self.backend.pad();
 }
 
+pub fn windowless(self: *const @This()) bool {
+    return self.backend.windowless();
+}
+
 pub fn seconds(self: *const @This()) f64 {
     return self.backend.seconds();
 }

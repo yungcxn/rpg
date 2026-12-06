@@ -178,8 +178,9 @@ test "weather: rain hushes the birds and hisses, storms thunder, fog muffles" {
     var wet = noon;
     wet.weather = .{ .kind = .rain, .strength = 1 };
     const rainy = heard(0, minute, wet);
-    const hushed = rainy.get(.cicada) + rainy.get(.cicada_abura);
-    try t.expectEqual(@as(u32, 0), hushed + total(called(0, minute, wet), &day_birds));
+    const rain_calls = called(0, minute, wet);
+    const hushed = rain_calls[index_of(&calls.cicada)] + rain_calls[index_of(&calls.cicada_abura)];
+    try t.expectEqual(@as(u32, 0), hushed + total(rain_calls, &day_birds));
     try t.expect(rainy.get(.drip) >= 20);
     var stormy = noon;
     stormy.weather = .{ .kind = .storm, .strength = 1 };

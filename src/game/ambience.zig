@@ -72,6 +72,10 @@ const creaks_per_minute = 9;
 const creak_far = 40;
 const frog_every = 2;
 const woodpecker_every = 14;
+const woodpecker_near = 40;
+const woodpecker_step = 18;
+const frog_far: f32 = 190;
+const cicada_far = [2]u32{ 70, 200 };
 const ping_every = 6;
 const creak_every = 14;
 
@@ -127,6 +131,8 @@ const Salt = enum(u32) {
     trunk_pan = 23,
     twig_pan = 24,
     fox = 25,
+    cicada_call = 26,
+    frog_call = 27,
 };
 
 pub fn call_name(c: *const call.Call) []const u8 {
@@ -141,7 +147,7 @@ pub fn cable_spark(tick: u32) bool {
     return chance(tick, @backingInt(Salt.spark), spark_every);
 }
 
-pub fn cicada(tick: u32, hour: f32) ?sfx.Sfx {
+pub fn cicada(tick: u32, hour: f32) ?*const call.Call {
     const dawn = hour >= Hours.dawn_from and hour < Hours.dawn_to;
     const dusk = hour >= Hours.dusk_from and hour < Hours.dusk_to;
     const warm = hour >= Hours.warm_from and hour < Hours.dusk_from;
@@ -153,8 +159,8 @@ pub fn cicada(tick: u32, hour: f32) ?sfx.Sfx {
     const off = tick % chorus_ticks;
     if (off < start or (off - start) % call_gap_ticks != 0) return null;
     if ((off - start) / call_gap_ticks >= count) return null;
-    if (!warm) return .higurashi;
-    return if (bits >> 20 & 1 == 0) .cicada else .cicada_abura;
+    if (!warm) return &calls.higurashi;
+    return if (bits >> 20 & 1 == 0) &calls.cicada else &calls.cicada_abura;
 }
 
 pub const Hours = struct {
@@ -191,8 +197,11 @@ pub fn sounds(where: Where) Heard {
     const night_birds = night or where.hour >= Hours.night_callers_from;
     if (!hushed and night_birds) callers(&out, where, &night_callers, 1, night_salt);
 
-    if (!hushed) if (cicada(tick, where.hour)) |c|
-        out.add(c, sfx.full, scatter(mix(tick / chorus_ticks, @backingInt(Salt.cicada_pan))));
+    if (!hushed) if (cicada(tick, where.hour)) |c| {
+        const bits = mix(tick / chorus_ticks, @backingInt(Salt.cicada_pan));
+        const away: u8 = @intCast(cicada_far[0] + (bits >> 8) % (cicada_far[1] - cicada_far[0]));
+        out.call_from(c, hash(tick, @backingInt(Salt.cicada_call)), scatter(bits), away, 0);
+    };
 
     if (within(where.water, water_heard)) |offset| {
         if (chance(tick, @backingInt(Salt.water), water_every)) {
@@ -201,8 +210,13 @@ pub fn sounds(where: Where) Heard {
 
         const frogs = evening_on or hushed;
         const every: u32 = if (hushed) 1 else frog_every;
-        if (frogs and chance(tick, @backingInt(Salt.frog), every))
-            out.add_at(if (tick / 11 % 3 == 0) .frog_b else .frog, offset, water_heard);
+        if (frogs and chance(tick, @backingInt(Salt.frog), every)) {
+            const distance = @sqrt(offset[0] * offset[0] + offset[1] * offset[1]);
+            const away: u8 = @intFromFloat(distance / water_heard * frog_far);
+            const kind = if (tick / 11 % 3 == 0) &calls.frog_trill else &calls.frog;
+            const seed = hash(tick, @backingInt(Salt.frog_call));
+            out.call_from(kind, seed, sfx.pan_of(offset[0]), away, 0);
+        }
     }
 
     if (within(where.water, bubbles_heard)) |offset| {
@@ -224,13 +238,16 @@ pub fn sounds(where: Where) Heard {
     }
 
     const forest_tiles = where.near[@backingInt(world.Place.forest)];
-    const forest: f32 = @floatFromInt(forest_tiles);
 
     const pecking_hours = where.hour >= Hours.woodpecker_from and
         where.hour < Hours.woodpecker_to;
     if (pecking_hours and !hushed and forest_tiles < woodpecker_heard and
         chance(tick, @backingInt(Salt.woodpecker), woodpecker_every))
-        out.add(.woodpecker, falloff(forest, woodpecker_heard), where.forest_pan);
+    {
+        const away: u8 = @intCast(woodpecker_near + forest_tiles * woodpecker_step);
+        const seed = hash(tick, @backingInt(Salt.woodpecker) + 100);
+        out.call_from(&calls.woodpecker, seed, where.forest_pan, away, 0);
+    }
 
     const depth: u32 = @min(forest_tiles, twig_heard);
     const snap = if (night and depth < twig_heard)

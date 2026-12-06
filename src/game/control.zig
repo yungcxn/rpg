@@ -10,7 +10,8 @@
 //                         square triangle l1 r1 share options ps l3 r3 dpad_up dpad_right
 //                         dpad_down dpad_left), the rest up, axes at v (lx ly rx ry -1..1,
 //                         l2 r2 0..1) or rest; `pad off` pulls it out (a real one counts again)
-//   step <n>              advance n ticks in real time, then reply with state
+//   step <n>              advance n ticks (real time in a window, at once without), then reply
+//                         with state
 //   pause | resume        stop or continue free running ticks
 //   tp <tx> <ty>          move the player to a tile
 //   clock <hour>          set the time of day, 0 to 24
@@ -81,6 +82,9 @@ pub const Fx = struct {
     impact: bool = true,
 };
 
+pub const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
+pub const max_catchup_ticks = 5;
+
 pub const Control = struct {
     paused: bool = false,
     steps_left: u32 = 0,
@@ -108,6 +112,19 @@ pub const Control = struct {
 
     pub fn may_tick(self: *const Control) bool {
         return !self.paused or self.steps_left > 0;
+    }
+
+    // ticks to run now. A paused windowless run (headless, offscreen) runs a step's ticks at once:
+    // nothing watches the wall clock there. Otherwise real time (`pending`, capped) decides.
+    pub fn due_ticks(self: *const Control, pending: *f64, elapsed: f64, windowless: bool) u32 {
+        if (windowless and self.paused) {
+            pending.* = 0;
+            return self.steps_left;
+        }
+        pending.* = @min(pending.* + elapsed, max_catchup_ticks * tick_seconds);
+        var due: u32 = 0;
+        while (pending.* >= tick_seconds) : (pending.* -= tick_seconds) due += 1;
+        return due;
     }
 
     // a step or probe command is running, its reply is pending
@@ -581,4 +598,23 @@ test "every tap queue state is walked: presses never lost, never two in a row on
             if (next != depth) return error.PressLost;
         }
     }
+}
+
+test "a windowless paused step runs its ticks at once, no wall clock needed" {
+    const t = std.testing;
+    var c: Control = .{ .paused = true, .steps_left = 1000 };
+    var pending: f64 = 0;
+    try t.expectEqual(@as(u32, 1000), c.due_ticks(&pending, 0, true));
+    c.steps_left = 0;
+    try t.expectEqual(@as(u32, 0), c.due_ticks(&pending, 0, true));
+}
+
+test "a window keeps real time: ticks follow the elapsed seconds, capped" {
+    const t = std.testing;
+    var c: Control = .{ .paused = true, .steps_left = 1000 };
+    var pending: f64 = 0;
+    try t.expectEqual(@as(u32, 0), c.due_ticks(&pending, 0, false));
+    try t.expectEqual(@as(u32, max_catchup_ticks), c.due_ticks(&pending, 10, false));
+    c.paused = false;
+    try t.expectEqual(@as(u32, 0), c.due_ticks(&pending, 0, true));
 }

@@ -15,13 +15,13 @@ how to read:
   Warriors and Brutal Paws are 40 to 170 px: study their shading, not their size.
 - the theme lists at the end are keyword hits on sheet names, not a judgement: open them to judge.
 
-status: complete from the site: animaniacs, breath-of-fire-2, brutal-paws-of-fury, chester-cheetah, chrono-trigger, demons-crest, donkey-kong-country, donkey-kong-country-2, earthbound, evo-search-for-eden, final-fantasy-4, final-fantasy-5, final-fantasy-6, goemon-2, illusion-of-gaia, killer-instinct, kirby-super-star, lion-king.
+status: complete from the site: animaniacs, breath-of-fire-2, brutal-paws-of-fury, chester-cheetah, chrono-trigger, demons-crest, donkey-kong-country, donkey-kong-country-2, earthbound, evo-search-for-eden, final-fantasy-4, final-fantasy-5, final-fantasy-6, goemon-2, illusion-of-gaia, killer-instinct, kirby-super-star, lion-king, mega-man-x.
 still the old partial rips (nes-snes-sprites.com, flat SheetN files) plus the hand picked
-tilesets and menus where listed: mega-man-x, mega-man-x2, mega-man-x3, metal-warriors, nosferatu, ogre-battle, pocky-rocky, romancing-saga-3, secret-of-mana, seiken-densetsu-3, super-ghouls-n-ghosts, super-mario-rpg, super-metroid, swat-kats, taz-mania, terranigma, tiny-toon-adventures, zelda-link-to-the-past, zelda-links-awakening-dx, zelda-minish-cap, zombies-ate-my-neighbors.
+tilesets and menus where listed: mega-man-x2, mega-man-x3, metal-warriors, nosferatu, ogre-battle, pocky-rocky, romancing-saga-3, secret-of-mana, seiken-densetsu-3, super-ghouls-n-ghosts, super-mario-rpg, super-metroid, swat-kats, taz-mania, terranigma, tiny-toon-adventures, zelda-link-to-the-past, zelda-links-awakening-dx, zelda-minish-cap, zombies-ate-my-neighbors.
 the site cut the browser off twice on 2026-12-06: a 403 in final-fantasy-6 (filled in a second
 run), then a network error in kirby-super-star, where the second run stopped.
 
-1832 sheets in 41 game folders.
+1853 sheets in 41 game folders.
 
 animaniacs (14 sheets)  source: https://www.spriters-resource.com/snes/animaniacs/
   bosses/
@@ -1844,48 +1844,68 @@ lion-king (6 sheets)  source: https://www.spriters-resource.com/snes/lionking/
     - Elephant Graveyard (Prototype).png  4160x664 58c  #109445
     - Pride Rock.png  1669x2000 66c  #106420
 
-mega-man-x (32 sheets)
+mega-man-x (53 sheets)  source: https://www.spriters-resource.com/snes/mmx/
+  backgrounds/
+    - Armored Armadillo Stage.png  13095x2072 210c  #29569
+    - Boomer Kuwanger Stage.png  2060x6156 220c  #86518
+    - Chill Penguin Stage.png  7951x1305 177c  #27013
+    - Flame Mammoth Stage (Altered).png  8203x1168 215c  #86516
+    - Flame Mammoth Stage.png  8045x1168 180c  #27368
+    - Intro Stage.png  7692x1398 287c  #30076
+    - Launch Octopus Stage.png  7670x1001 164c  #29708
+    - Sigma Stage 1.png  6008x2322 260c  #86605
+    - Sigma Stage 2.png  5388x1804 218c  #86606
+    - Sigma Stage 3.png  4620x1040 198c  #86607
+    - Sigma Stage 4.png  526x1826 151c  #86608
+    - Spark Mandrill Stage.png  7696x1104 204c  #27235
+    - Sting Chameleon Stage.png  8204x1491 246c  #86517
+    - Storm Eagle Stage Sky.png  399x357 57c  #29570
+    - Storm Eagle Stage.png  6416x1976 180c  #27770
   enemies/
-    - MegaManXEnnemies.gif  594x1408 157c
-    - MegaManXIntroSheet.gif  216x361 14c
-    - MegaManXSheet1.gif  317x453 43c
-    - MegaManXSheet11.gif  159x498 65c
-    - MegaManXSheet13.gif  214x250 39c
-    - MegaManXSheet17.gif  613x396 74c
-    - MegaManXSheet3.gif  360x2722 85c
-    - MegaManXSheet4.gif  254x3536 104c
-    - MegaManXSheet5.gif  349x1662 90c
-    - MegaManXSheet6.gif  256x601 43c
-    - MegaManXSheet7.gif  256x2301 90c
-    - MegaManXSheet9.gif  318x707 76c
-  fortressbosses/
-    - MegaManXFortBossSheet1.gif  581x288 16c
-    - MegaManXFortBossSheet2.gif  357x181 60c
-    - MegaManXFortBossSheet3.gif  630x850 58c
-    - MegaManXFortBossSheet4.gif  679x218 13c
-  megamanx/
-    - MMXNormal.gif  559x1588 50c
-    - mmxsheet2revised.gif  651x2473 71c
-  objects/
-    - MegaManXSheet18.gif  300x381 40c
-  old/
-    - MegaManXOriginalSheet.gif  800x600 208c
-  robotmasters/
-    - ArmoredArmadilloSheet.gif  313x621 93c
-    - ChillPenguinSheet.gif  208x444 35c
-    - LaunchOctopusSheet.gif  440x992 73c
-    - MegaManXSheet10.gif  322x1452 194c
-    - MegaManXSheet12.gif  315x1074 53c
-    - MegaManXSheet14.gif  413x1175 33c
-    - MegaManXSheet2.gif  349x2826 256c
-    - MegaManXSheet8.gif  358x1587 67c
-  sigma/
-    - MegaManXSheet16.gif  679x844 45c
-  vile/
-    - MegaManXVileSheet1.gif  279x606 24c
-    - MegaManXVileSheet2.gif  588x238 14c
-  zero/
-    - MegaManXSheet15.gif  504x356 16c
+    - Enemies 1.png  446x1288 120c  #31592
+    - Enemies 2.png  440x1188 182c  #31593
+    - Enemies 3.png  440x1293 117c  #31594
+    - Enemies 4.png  449x1302 137c  #31595
+    - Hoganmer.png  578x130 32c  #180612
+  mavericks/
+    - Armored Armadillo.png  332x529 3819c  #3094
+    - Boomer Kuwanger.png  410x420 52c  #3116
+    - Chill Penguin.png  265x314 61c  #3106
+    - Flame Mammoth.png  451x794 74c  #3113
+    - Launch Octopus.gif  715x649 73c  #3126
+    - Spark Mandrill.png  465x353 67c  #3131
+    - Sting Chameleon.png  563x683 68c  #3132
+    - Storm Eagle.png  596x312 43c  #3109
+  miscellaneous/
+    - Effects.png  528x241 12c  #92103
+    - Ending.png  6222x1072 481c  #86609
+    - Font.png  304x185 20c  #137100
+    - Intro Cursor.png  244x183 5c  #124609
+    - Mavericks Defeated Cutscene.png  540x280 45c  #638406
+    - Password Screen.png  310x714 70c  #33980
+    - Ride Armor.png  900x800 40c  #133611
+    - Stage Select Screen.gif  721x474 241c  #3122
+    - Stage Start Text.png  463x80 6c  #91930
+    - Title Screen Effects.png  1132x616 215c  #133644
+    - Weapons Menu.png  700x305 84c  #147421
+    - Weapons and Items.png  914x1744 377c  #21390
+  non-playable-characters/
+    - Dr. Light.png  350x357 17c  #31597
+    - Zero.png  720x400 60c  #48015
+  other-bosses/
+    - Bosspider.png  203x135 20c  #3100
+    - D-Rex.png  302x138 34c  #85094
+    - Rangda Bangda.png  1161x410 143c  #46008
+    - Sigma.png  925x230 41c  #3130
+    - Thunder Slimer.png  224x189 34c  #31596
+    - Velguarder.png  369x260 45c  #48014
+    - Vile.png  1140x1115 42c  #3099
+    - Wolf Sigma.png  1292x369 190c  #85095
+  playable-characters/
+    - X.png  1420x3294 436c  #1225
+  unused-content/
+    - Jellyfish.png  399x185 16c  #179936
+    - Tombot Generator.png  280x80 21c  #639693
 
 mega-man-x2 (6 sheets)
   bubblecrab/
@@ -2129,7 +2149,7 @@ zombies-ate-my-neighbors (1 sheets)
 
 where to look (keyword hits on names)
 
-tilesets and maps (terrain, towns, forests, ruins) (456)
+tilesets and maps (terrain, towns, forests, ruins) (471)
   - animaniacs/stages/Studio Interior.png
   - animaniacs/stages/Studio Secret Area.png
   - breath-of-fire-2/maps/Bleu's Cave.png
@@ -2538,6 +2558,21 @@ tilesets and maps (terrain, towns, forests, ruins) (456)
   - lion-king/backgrounds/Backgrounds.png
   - lion-king/stages/Elephant Graveyard (Prototype).png
   - lion-king/stages/Pride Rock.png
+  - mega-man-x/backgrounds/Armored Armadillo Stage.png
+  - mega-man-x/backgrounds/Boomer Kuwanger Stage.png
+  - mega-man-x/backgrounds/Chill Penguin Stage.png
+  - mega-man-x/backgrounds/Flame Mammoth Stage (Altered).png
+  - mega-man-x/backgrounds/Flame Mammoth Stage.png
+  - mega-man-x/backgrounds/Intro Stage.png
+  - mega-man-x/backgrounds/Launch Octopus Stage.png
+  - mega-man-x/backgrounds/Sigma Stage 1.png
+  - mega-man-x/backgrounds/Sigma Stage 2.png
+  - mega-man-x/backgrounds/Sigma Stage 3.png
+  - mega-man-x/backgrounds/Sigma Stage 4.png
+  - mega-man-x/backgrounds/Spark Mandrill Stage.png
+  - mega-man-x/backgrounds/Sting Chameleon Stage.png
+  - mega-man-x/backgrounds/Storm Eagle Stage Sky.png
+  - mega-man-x/backgrounds/Storm Eagle Stage.png
   - secret-of-mana/tilesets/Forest of Seasons (Autumn).png
   - secret-of-mana/tilesets/Forest of Seasons (Spring).png
   - secret-of-mana/tilesets/Forest of Seasons (Summer).png
@@ -2587,7 +2622,7 @@ tilesets and maps (terrain, towns, forests, ruins) (456)
   - zelda-minish-cap/maps/South Hyrule Field.png
   - zelda-minish-cap/tilesets/Link's House Tiles.png
 
-ui: menus, windows, hud, ring menus, fonts (38)
+ui: menus, windows, hud, ring menus, fonts (41)
   - chester-cheetah/miscellaneous/Font & HUD.png
   - chrono-trigger/miscellaneous/Fonts.png
   - chrono-trigger/miscellaneous/Menu.png
@@ -2619,6 +2654,9 @@ ui: menus, windows, hud, ring menus, fonts (38)
   - illusion-of-gaia/miscellaneous/Menu & Items.png
   - kirby-super-star/miscellaneous/Font.png
   - kirby-super-star/miscellaneous/Status Bars.png
+  - mega-man-x/miscellaneous/Font.png
+  - mega-man-x/miscellaneous/Stage Start Text.png
+  - mega-man-x/miscellaneous/Weapons Menu.png
   - secret-of-mana/miscellaneous/Ring Menu & Message Boxes.png
   - zelda-link-to-the-past/miscellaneous/HUD.png
   - zelda-link-to-the-past/miscellaneous/Status Screen (JPN - USA).png
@@ -2634,8 +2672,9 @@ vampire (5)
   - nosferatu/NosferatuSheet2.gif
   - vampire-savior/fighters/Demitri Maximoff.png
 
-werewolf, wolves, dogs (1)
+werewolf, wolves, dogs (2)
   - illusion-of-gaia/non-playable-characters/The Jackal.png
+  - mega-man-x/other-bosses/Wolf Sigma.png
 
 big cats and comic animals (10)
   - breath-of-fire-2/enemies/Ifeleet & Hellion.png
@@ -2649,7 +2688,7 @@ big cats and comic animals (10)
   - goemon-2/non-playable-characters/Bunny General A.png
   - killer-instinct/backgrounds/Tiger Shrine (Jago).png
 
-machines, robots, old tech (52)
+machines, robots, old tech (44)
   - chrono-trigger/effects/Ayla's Techs.png
   - chrono-trigger/effects/Crono's Techs.png
   - chrono-trigger/effects/Dual Techs.png
@@ -2680,14 +2719,6 @@ machines, robots, old tech (52)
   - earthbound/non-playable-characters/The Slot Machine Brothers.png
   - final-fantasy-6/world-of-balance-maps/Vector Ruins (Exterior).png
   - goemon-2/vehicles/Fish Robot.png
-  - mega-man-x/robotmasters/ArmoredArmadilloSheet.gif
-  - mega-man-x/robotmasters/ChillPenguinSheet.gif
-  - mega-man-x/robotmasters/LaunchOctopusSheet.gif
-  - mega-man-x/robotmasters/MegaManXSheet10.gif
-  - mega-man-x/robotmasters/MegaManXSheet12.gif
-  - mega-man-x/robotmasters/MegaManXSheet14.gif
-  - mega-man-x/robotmasters/MegaManXSheet2.gif
-  - mega-man-x/robotmasters/MegaManXSheet8.gif
   - secret-of-mana/tilesets/Mana Fortress (Exterior).png
   - secret-of-mana/tilesets/Mana Fortress (Interior).png
   - secret-of-mana/tilesets/Mandala Ruins (Exterior).png
@@ -2703,7 +2734,7 @@ machines, robots, old tech (52)
   - terranigma/maps/Louran (Ruins - Exterior).png
   - terranigma/maps/Louran (Ruins - Interior).png
 
-effects: slashes, magic, explosions (110)
+effects: slashes, magic, explosions (112)
   - breath-of-fire-2/enemies/Fastman & Magicmas.png
   - chrono-trigger/effects/Ayla's Techs.png
   - chrono-trigger/effects/Crono's Techs.png
@@ -2814,6 +2845,8 @@ effects: slashes, magic, explosions (110)
   - kirby-super-star/enemies/Magical Sweeper.png
   - kirby-super-star/helper-characters/Biospark.png
   - kirby-super-star/playable-characters/Fire Kirby.png
+  - mega-man-x/backgrounds/Spark Mandrill Stage.png
+  - mega-man-x/mavericks/Spark Mandrill.png
 
 
 failed on the site (0)

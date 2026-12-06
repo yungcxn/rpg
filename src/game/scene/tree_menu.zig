@@ -5,7 +5,7 @@ const art = @import("../art.zig");
 const Game = @import("../Game.zig");
 const Tree = @import("../tree.zig");
 const Menu = Tree.Menu;
-const text = @import("../text.zig");
+const fit = @import("../fit.zig");
 const words = Tree.words;
 const ink = @import("ink.zig");
 
@@ -244,20 +244,26 @@ fn cursor(out: []art.Sprite, game: *const Game, cam: [2]f32) usize {
     return 4;
 }
 
+const tag_look: fit.Look = .{ .plain = .gild };
+
 const tag_middles = blk: {
     @setEvalBranchQuota(200_000);
     var widest: u32 = 0;
     for (std.enums.values(Tree.Branch)) |branch| {
         const all = owned_in(&.{}, branch)[1];
         const name = branch_names[@backingInt(branch)];
-        widest = @max(widest, text.bold_px(std.fmt.comptimePrint("{s} {d} of {d}", .{
-            name, all, all,
-        })));
+        const line = std.fmt.comptimePrint("{s} {d} of {d}", .{ name, all, all });
+        widest = @max(widest, @as(u32, @intCast(fit.extent(line, tag_look).width())));
     }
     const room = parts.tag_size[0] - 2 * parts.tag_text_inset;
     break :blk parts.tag_middles + (widest -| room + 15) / 16;
 };
 const tag_w = 16 + tag_middles * 16 + parts.tag_end_w;
+
+const plank: fit.Space = .{ .w = parts.board_text_x[1] - parts.board_text_x[0], .edge = 0 };
+const board_name_look: fit.Look = .{ .plain = .gild };
+
+const tag_space: fit.Space = .{ .w = tag_w, .edge = parts.tag_text_inset };
 
 fn tag(out: []art.Sprite, tree: *const Tree, node: Node, dy: f32) usize {
     const branch = Tree.info(node).branch;
@@ -278,8 +284,7 @@ fn tag(out: []art.Sprite, tree: *const Tree, node: Node, dy: f32) usize {
         count[0],
         count[1],
     }) catch unreachable;
-    const w: f32 = @floatFromInt(text.bold_px(line));
-    const x = tag_at[0] + @floor((tag_w - w) / 2);
+    const x = tag_at[0] + @as(f32, @floatFromInt(tag_space.x_of(line, tag_look, .center)));
     n += ink.text_at(out[n..], line, x, y + parts.tag_text_y, .{ .plain = .gild });
     return n;
 }
@@ -297,15 +302,15 @@ fn board(out: []art.Sprite, game: *const Game, view: [2]f32, dy: f32) usize {
     const x0 = bx + parts.board_text_x[0];
     const y1 = by + parts.board_name_y;
     const y2 = by + parts.board_about_y;
-    n += ink.text_at(out[n..], w.name, x0, y1, .{ .plain = .gild });
-    const xr = bx + parts.board_text_x[1];
+    n += ink.text_at(out[n..], w.name, x0, y1, .{ .plain = board_name_look.plain });
     var have_buf: [16]u8 = undefined;
     const have = std.fmt.bufPrint(&have_buf, "have {d}", .{tree.enhancers}) catch unreachable;
-    const have_w: f32 = @floatFromInt(text.line_px(have));
-    n += ink.text_at(out[n..], have, xr - have_w, y1, .{});
+    const have_x = x0 + @as(f32, @floatFromInt(plank.x_of(have, .{}, .right)));
+    const have_left = have_x + @as(f32, @floatFromInt(fit.extent(have, .{}).left));
+    n += ink.text_at(out[n..], have, have_x, y1, .{});
     if (state != .owned) {
         const cost = Tree.info(node).cost;
-        const first = xr - have_w - 8 - @as(f32, @floatFromInt(@as(u32, cost) * capsule_pitch));
+        const first = have_left - 8 - @as(f32, @floatFromInt(@as(u32, cost) * capsule_pitch));
         for (0..cost) |k| {
             const short = state == .too_dear and k >= tree.enhancers;
             const which: parts.Small = if (short) .capsule_red else .capsule_pink;
@@ -369,7 +374,7 @@ test "every refusal names what is missing and fits the board" {
         if (why == .owned or why == .buyable) continue;
         const line = refusal(&buf, &tree, node, why);
         try std.testing.expect(line.len > 0);
-        try std.testing.expect(text.line_px(line) <= words.max_about_px);
+        try std.testing.expect(plank.fits(line, .{}, .left));
     }
 }
 
@@ -380,19 +385,20 @@ test "the tag's line fits between its nails at every branch's full count" {
         const line = try std.fmt.bufPrint(&buf, "{s} {d} of {d}", .{
             branch_names[@backingInt(branch)], all, all,
         });
-        try std.testing.expect(text.bold_px(line) <= tag_w - 2 * parts.tag_text_inset);
+        try std.testing.expect(tag_space.fits(line, tag_look, .center));
     }
 }
 
 test "the board's lines stay on the planks: about inside, the name clear of the cost" {
-    try std.testing.expect(words.max_about_px <= parts.board_text_x[1] - parts.board_text_x[0]);
+    try std.testing.expect(words.max_about_px <= plank.w);
     var have_buf: [16]u8 = undefined;
     const have = try std.fmt.bufPrint(&have_buf, "have {d}", .{999});
     for (std.enums.values(Node)) |node| {
-        const cost: u32 = Tree.info(node).cost;
-        const right = parts.board_text_x[1] - text.line_px(have) - 8 - cost * capsule_pitch;
-        const name_end = parts.board_text_x[0] + text.bold_px(words.table.get(node).name);
-        try std.testing.expect(name_end + 4 <= right);
+        const cost: i32 = Tree.info(node).cost;
+        const have_left = plank.x_of(have, .{}, .right) + fit.extent(have, .{}).left;
+        const room = have_left - 8 - cost * capsule_pitch - 4;
+        const name_space: fit.Space = .{ .w = @intCast(room), .edge = 0 };
+        try std.testing.expect(name_space.fits(words.table.get(node).name, board_name_look, .left));
     }
 }
 

@@ -739,7 +739,25 @@ the human (the user 2026-12-04, crew human-kit concept):
   pixeled keys (heads) built over reference sprites. Bodies: swagger and boxer at round 7's
   33 px, 4 walk and 2 idle frames, the shoulder roll; movement is fine, fix only their visual
   pixel bugs. Which references: a question for later, not now.
+- leopard round 10 method (the user 2026-12-06 after round 9, "round 10 proposal looks good";
+  replaces the re-raster of 2 for the leopard bodies): round 7 swagger and boxer bodies kept
+  pixel exact, each pixel bug a hand fix shown before | after; the face the werewolf way (the
+  showman 3d head shape kept, a small drawn face patch at the jaw: eyes with a glint, light
+  muzzle, nose, mouth; agent/art/werewolf/face_down_1.txt); one facing a page (down, then
+  side with a real snout, then up), a b c at 1x and 4x beside the wolf's face, nothing else
+  changes until picked. Why: rounds 8 and 9 changed several things and lost the base.
 - gates (the user 2026-12-06): jobs never run the full gate; a lane runs a quick gate (format,
   linecap, lint, changed tool tests, an analysis only build check, the tests of the logic it
   touched; golden only when it changes goldens on purpose); main runs the full gate once per
   merge batch. Built after gate-speed (open.json gate-lanes).
+- load band (the user 2026-12-06, q-mob-band): one generic band of the loaded world (the view
+  plus a padding all round), for mobs now and npcs, events and other systems later, not a mob
+  setting; "we can make that one big", 14 tiles past the view accepted (src/game/Band.zig).
+- mob activity (the user 2026-12-06, q-mob-band): no extra logic per mob. A mob either has its
+  own trigger (aggro) radius and does nothing before the player enters it, drawn in a
+  deactivated state; or it lives (moves, works) inside the load band, sounds and all. The
+  banger lives (its timer, its turning cone, asleep at night): it may hiss and bang unseen.
+- art gate (the user 2026-12-06): no separate reviewer job; the drawer reviews itself harder
+  (a checklist from the round log and taste lines, pass or fail per item, measured checks that
+  block the page), the main session walks the same list before a page reaches the user.
+  Why: a reviewer loop makes the setup more complex and the critics were never calibrated.

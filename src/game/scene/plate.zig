@@ -11,10 +11,11 @@ pub const Rims = struct { left: u16, top: u16, right: u16, bottom: u16 };
 
 pub const rim: Rims = blk: {
     const P = art.plate;
-    const left = fit.flat_rect(.sheet, P.middle[0][0], 15, 8);
-    const right = fit.flat_rect(.sheet, P.middle[0][2], 0, 8);
-    const top = fit.flat_rect(.sheet, P.top[0], 7, 5);
-    const bottom = fit.flat_rect(.sheet, P.bottom[0], 8, 8);
+    const mid = tile_px / 2;
+    const left = fit.flat_rect(.sheet, P.middle[0][0], tile_px - 1, mid);
+    const right = fit.flat_rect(.sheet, P.middle[0][2], 0, mid);
+    const top = fit.flat_rect(.sheet, P.top[0], mid - 1, mid - 3);
+    const bottom = fit.flat_rect(.sheet, P.bottom[0], mid, mid);
     break :blk .{
         .left = left.x,
         .top = top.y,

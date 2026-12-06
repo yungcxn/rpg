@@ -9,6 +9,19 @@ checks would reject, and every user verdict sharpens those checks.
    their words, the critic's verdict beside it, and the mistakes never to repeat. Every
    round's brief reads it first. When the entry is done, its drafts, scratch, pages and the
    round log go; only lasting lessons move to kb and taste.txt.
+0. fit and keep (the user 2026-12-06, leopard 11: "neither comic style nor fitting into the
+   game", "where are the leo dots"): before any variant, measure the game's accepted sprites
+   (tones per material, ink share, outline, light and gradient, cluster size, part
+   separation) and check every variant against that range; the asset's kept features
+   (round log kept list) and part separation are checks too. A failing variant never
+   reaches a page; the main session sends back a page that loses a kept feature.
+   Variants asked as "styles" differ by drawing technique, never only by colour.
+   Self review (the user 2026-12-06: "force the drawer to review better ... without making the
+   whole setup more complex"; no reviewer job): the maker walks a checklist from the round
+   log (kept list, never again list) and the asset's taste.txt lines, frame by frame at 4x
+   beside the accepted sprites (shading, frame changes, separation, kept features), and
+   writes pass or fail per item in result.txt; a fail is fixed before a page exists. The
+   main session walks the same list on the page before the user sees it.
 0. the method (the user 2026-12-05, after the tree seam survived three rounds: "why do you
    take so long on such easy tasks? your tooling is weak"; picks graded A to C in chat):
 - real references first: agent/reference holds many games' sheets; kb/references.txt

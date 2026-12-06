@@ -237,3 +237,18 @@ sounds landing together, the tripod's crack and the hurt, pushed the mix to 0 db
   ceiling. Tests in Mixer.zig and Limiter.zig: quiet passes exactly, a stack of eight loud
   voices stays under 30000 with 0 clicks.
 - page: ~/Documents/rpg-review/2026-12-05-limiter.
+
+cicadas, frogs and woodpecker as live calls (lane ambience-5, 2026-12-06)
+- calls.zig: cicada (min-min: a 45 hz pulse buzz swelling in, a longer one falling),
+  cicada_abura (13 khz noise sizzle, slow rattle), higurashi (ka-na runs, each lower), frog,
+  frog_trill, woodpecker (7-11 noise knocks). The baked Sfx of the same names stay in the
+  enum (enum lines are append only) but ambience no longer plays them.
+- distance: a chorus is one place: away 70-200 from its hash, its calls each a new seed
+  (own pitch and pace); frogs away = distance / 96 * 190; the woodpecker 40 + 18 a forest
+  tile. Far ones go duller and wetter through the call far path.
+- loudness: levels 18 (cicadas), 17 (higurashi), 26 (frogs), 42 (woodpecker) matched the
+  baked clips within 1 lu: 30 s lufs before -> after: field noon -26.9 -> -26.5, field calm
+  -29.7 -> -28.8, pond noon -29.5 -> -28.8, pond dusk -29.6 -> -28.6, pond night -24.6 ->
+  -24.2, forest noon -25.8 -> -25.5, cliff noon -26.0 -> -25.6, relics -27.6 -> -27.1.
+  First tries at 26/28/34 read +1 to +2.2 lu. Clicks 0.
+

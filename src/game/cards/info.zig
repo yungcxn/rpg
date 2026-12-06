@@ -78,9 +78,16 @@ pub const about_pad = 4;
 pub const gold_name_line = art.font.cap + 3;
 pub const name_line = art.font.cap + 4;
 
-const folio_seed = [2]u16{ 60, 100 };
-const plate_seed = [2]u16{ 24, 44 };
 const card_in_sprite = 2;
+const belt_bottom = parts.belt_at[1] + parts.slot_h;
+const folio_seed = [2]u16{
+    @intFromFloat(parts.pocket_at[0] / 2),
+    @intFromFloat(belt_bottom + (parts.folio_h - belt_bottom) / 2),
+};
+const plate_seed = [2]u16{
+    @intFromFloat(parts.plate_at[0] + card_in_sprite + parts.plate_size[0] / 2),
+    @intFromFloat(parts.plate_at[1] + card_in_sprite + parts.plate_size[1] / 2),
+};
 
 pub const about_box = fit.flat_rect(.menu, parts.folio(0, 0).cell, folio_seed[0], folio_seed[1]);
 pub const about_space: fit.Space = .{ .w = about_box.w, .h = about_box.h };

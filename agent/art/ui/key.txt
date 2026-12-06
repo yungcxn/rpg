@@ -1,9 +1,0 @@
-# keycap (lane ui concept, 2026-12-03, revised: both critics found blue keys on navy too low
-# in contrast): a sky key with a snow top lip and a blue base under it, the key name in font
-# a, navy, no shadow. 9-slice.
-stretch 2 2
-.WWW.
-yyyyy
-yyyyy
-yyyyy
-.bbb.

@@ -591,10 +591,193 @@ pub const bubbles: Call = .{
     .level = 34,
 };
 
+// the min-min cicada in the crowns: a buzz of about 45 pulses a second swelling in, a longer
+// one tailing off in pitch; each singer drifts in pitch and pace
+pub const cicada: Call = .{
+    .phrases = &.{
+        .{ .notes = &.{.{
+            .wave = .pulse,
+            .duty = 32,
+            .hz = 3300,
+            .to = 3900,
+            .ms = 900,
+            .attack = 160,
+            .lfo = 45,
+            .am = 190,
+            .fm = 6,
+        }} },
+        .{ .notes = &.{.{
+            .wave = .pulse,
+            .duty = 32,
+            .hz = 3900,
+            .to = 3000,
+            .ms = 1100,
+            .attack = 40,
+            .lfo = 35,
+            .am = 170,
+            .fm = 8,
+        }} },
+    },
+
+    .pitch = 14,
+    .tempo = 20,
+    .level = 18,
+};
+
+// the abura cicada: a sizzle of noise high in the band, its rattle slow in and out
+pub const cicada_abura: Call = .{
+    .phrases = &.{.{ .notes = &.{.{
+        .wave = .noise,
+        .hz = 13000,
+        .ms = 2000,
+        .attack = 250,
+        .lfo = 25,
+        .am = 110,
+    }} }},
+    .pitch = 10,
+    .tempo = 20,
+    .level = 18,
+};
+
+// the higurashi at dusk and dawn: ka-na-ka-na, each run lower than the last
+pub const higurashi: Call = .{
+    .phrases = &.{
+        .{
+            .notes = &.{.{
+                .hz = 4200,
+                .to = 3600,
+                .ms = 85,
+                .gap = 55,
+                .spread = 10,
+                .decay = 90,
+            }},
+            .times = .{ 3, 4 },
+            .rest = 160,
+        },
+        .{
+            .notes = &.{.{
+                .hz = 3900,
+                .to = 3300,
+                .ms = 85,
+                .gap = 55,
+                .spread = 10,
+                .decay = 90,
+            }},
+            .times = .{ 3, 4 },
+            .rest = 160,
+        },
+        .{
+            .notes = &.{.{
+                .hz = 3600,
+                .to = 3000,
+                .ms = 85,
+                .gap = 55,
+                .spread = 10,
+                .decay = 90,
+            }},
+            .times = .{ 3, 4 },
+        },
+    },
+    .pitch = 14,
+    .tempo = 18,
+    .level = 17,
+};
+
+// a frog at the pond: a rasping croak or two, a throat swelling on a low note
+pub const frog: Call = .{
+    .phrases = &.{.{
+        .notes = &.{
+            .{
+                .wave = .pulse,
+                .duty = 64,
+                .hz = 380,
+                .to = 270,
+                .ms = 70,
+                .gap = 60,
+                .spread = 20,
+                .rasp = 40,
+                .lfo = 60,
+                .am = 120,
+                .fm = 20,
+            },
+            .{
+                .wave = .pulse,
+                .duty = 64,
+                .hz = 340,
+                .to = 220,
+                .ms = 90,
+                .gap = 400,
+                .jitter = 60,
+                .rasp = 40,
+                .lfo = 60,
+                .am = 120,
+                .fm = 20,
+            },
+        },
+        .times = .{ 1, 3 },
+    }},
+    .pitch = 25,
+    .tempo = 25,
+    .level = 26,
+};
+
+// a lower frog that trills: a quick run of soft pops
+pub const frog_trill: Call = .{
+    .phrases = &.{.{
+        .notes = &.{.{
+            .hz = 520,
+            .to = 460,
+            .ms = 22,
+            .gap = 30,
+            .spread = 20,
+            .jitter = 25,
+            .attack = 2,
+            .decay = 12,
+            .rasp = 30,
+        }},
+        .times = .{ 6, 16 },
+    }},
+    .pitch = 30,
+    .tempo = 20,
+    .level = 26,
+};
+
+// a woodpecker drumming: a dozen quick knocks on a hollow trunk, fading as it goes
+pub const woodpecker: Call = .{
+    .phrases = &.{.{
+        .notes = &.{
+            .{
+                .wave = .noise,
+                .hz = 3000,
+                .ms = 11,
+                .gap = 41,
+                .jitter = 18,
+                .attack = 1,
+                .decay = 5,
+            },
+            .{
+                .wave = .noise,
+                .hz = 2500,
+                .ms = 10,
+                .gap = 42,
+                .jitter = 18,
+                .attack = 1,
+                .decay = 5,
+                .level = 190,
+            },
+        },
+        .times = .{ 7, 11 },
+    }},
+    .pitch = 20,
+    .tempo = 15,
+    .level = 42,
+};
+
 const all = [_]*const Call{
-    &lark,   &yellowhammer, &pipit, &quail,   &wren, &chaffinch, &great_tit, &blackbird,
-    &pigeon, &reed_warbler, &coot,  &crow,    &owl,  &ke_wick,   &fox,       &nightjar,
-    &steps,  &twig,         &trunk, &bubbles,
+    &lark,       &yellowhammer, &pipit, &quail,   &wren,   &chaffinch,    &great_tit, &blackbird,
+    &pigeon,     &reed_warbler, &coot,  &crow,    &owl,    &ke_wick,      &fox,       &nightjar,
+    &steps,      &twig,         &trunk, &bubbles, &cicada, &cicada_abura, &higurashi, &frog,
+    &frog_trill, &woodpecker,
 };
 
 test "every live call is click free, ends, and stays under clipping, near and far" {

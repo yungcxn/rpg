@@ -3,7 +3,7 @@
 const std = @import("std");
 const sight = @import("../sight.zig");
 const types = @import("types.zig");
-const Band = @import("Band.zig");
+const Band = @import("../Band.zig");
 
 const Kind = types.Kind;
 

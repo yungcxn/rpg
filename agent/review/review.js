@@ -155,7 +155,8 @@ function show(si) {
   const speeds_of = (ms) => ms ? [['game speed', ms], ['slow', ms * 4]] : speeds;
   let sp = speeds_of(q.ms);
   const hold = q.hold ?? hold_ms;
-  const main = document.querySelector('main');
+  const main = document.querySelector('main') ||
+    document.body.appendChild(document.createElement('main'));
   main.replaceChildren();
   dots();
   const head = el('div', 'head');

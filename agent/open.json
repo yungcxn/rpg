@@ -1,6 +1,43 @@
 {
   "entries": [
     {
+      "id": "ambience-5-listen",
+      "title": "ambience 5: cicadas, frogs, woodpecker live, before | after",
+      "state": "review",
+      "at": "2026-12-06 13:07",
+      "after": [],
+      "notes": [
+        "6 steps, clips matched within 1 lu",
+        "page not checked in a browser (lane, main: permission)"
+      ],
+      "page": "2026-12-06-ambience-5"
+    },
+    {
+      "id": "ui-2b-look",
+      "title": "ui 2b: tree menu texts through fit, 1 px shifts",
+      "state": "review",
+      "at": "2026-12-06 13:07",
+      "after": [],
+      "notes": [
+        "only the tree menu moves, at most 1 px (tag text, have n)",
+        "page not checked headless by main (permission)"
+      ],
+      "page": "2026-12-06-ui-2b"
+    },
+    {
+      "id": "house3-night",
+      "title": "house3 at night: a barn door lamp, warmer window pools",
+      "state": "review",
+      "at": "2026-12-06 13:11",
+      "after": [],
+      "notes": [
+        "barn door lamp; window colour warmer: pools still partly green (luma only lights)",
+        "a truly warm pool needs a shader change (warm_max or a warm share per light)",
+        "lane done, not merged yet: merge after your look"
+      ],
+      "page": "2026-12-06-house3-night"
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -47,38 +84,28 @@
       ]
     },
     {
-      "id": "q-mob-band",
-      "title": "mob band: is 14 tiles past the view right? may a banger bang unseen?",
-      "state": "waits",
-      "at": "2026-12-06 04:30",
+      "id": "cyborg-game",
+      "title": "the cyborg form in the game",
+      "state": "running",
+      "at": "2026-12-06 12:51",
       "after": [],
       "notes": [
-        "14 tiles is the least that keeps every give_up awake (the tripod 224 px)",
-        "bangers hiss and bang with no player near: now at the screen edge too",
-        "herd with a sleeping leader and an awake member untested"
-      ]
+        "dash, cannon and punch 5 levels, saber 3 (picked); morph in and out",
+        "fix first: the chop lays the blade flat, the stab sits 5 px high",
+        "cannon.zig 888 lines: split into cannon/"
+      ],
+      "job": "cyborg-game-2",
+      "lane": "cyborg-game"
     },
     {
-      "id": "q-leo-method",
-      "title": "leopard method: round 7 bodies kept, wolf style face, a facing a page",
-      "state": "waits",
-      "at": "2026-12-06 12:33",
+      "id": "leopard-12",
+      "title": "leopard round 12: swagger, style by technique, dots and parts kept",
+      "state": "running",
+      "at": "2026-12-06 13:12",
       "after": [],
-      "notes": [
-        "asked in chat after round 9 (the user: spinning in a circle)",
-        "round log agent/art/rounds/leopard.txt: synthesis and never again"
-      ]
-    },
-    {
-      "id": "ambience-5",
-      "title": "ambience step 5: cicadas, frogs, woodpecker as live calls",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "kb/ambience-plan.txt; screen space leaves ignore the gusts",
-        "particle sounds"
-      ]
+      "notes": [],
+      "job": "leopard-12-2",
+      "lane": "leopard11"
     },
     {
       "id": "cards-review",
@@ -112,28 +139,6 @@
       ]
     },
     {
-      "id": "cyborg-game",
-      "title": "the cyborg form in the game",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "dash, cannon and punch 5 levels, saber 3 (picked); morph in and out",
-        "fix first: the chop lays the blade flat, the stab sits 5 px high",
-        "cannon.zig 888 lines: split into cannon/"
-      ]
-    },
-    {
-      "id": "house3-night",
-      "title": "house3 at night: a barn door lamp, warmer window pools",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "the user: yes; the window pools read green on grass"
-      ]
-    },
-    {
       "id": "human-round",
       "title": "the unmorphed player's round: movement, specialties, levels",
       "state": "ready",
@@ -143,6 +148,17 @@
         "human-kit and human-tools drafts done; q and a rounds on the tools next",
         "the user: the unmorphed player also has much to do",
         "no throw or lift frames yet (the decoy pot floats)"
+      ]
+    },
+    {
+      "id": "leopard-game",
+      "title": "the leopard form in the game",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "roll and strike chain, night look, sound, wiring",
+        "morph in and out on a page first; its tree branch levels wired"
       ]
     },
     {
@@ -164,6 +180,18 @@
       "after": [],
       "notes": [
         "sfx adpcm and an integer mixer wait on the user's ear (kb/perf.txt)"
+      ]
+    },
+    {
+      "id": "scratch-cleanup",
+      "title": "trash finished scratch, about 2.5 GB",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
+        "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
+        "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
       ]
     },
     {
@@ -190,17 +218,6 @@
       ]
     },
     {
-      "id": "tree-bake-tool",
-      "title": "the tree bake as a px subcommand",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "still scratch-tree-grow/bake.py (grid and sky); render with bark textures",
-        "tree_menu.py lines over 100 cols; tube() tapers on i*step, not length"
-      ]
-    },
-    {
       "id": "tree-buds",
       "title": "tree buds polish",
       "state": "ready",
@@ -213,6 +230,18 @@
       ]
     },
     {
+      "id": "tree-crown",
+      "title": "tree crown fixes, then one combined reshoot",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "lower right clumps lack wood; trunk top notch x 460-525 y 295-320",
+        "twigs dark wedges, vampire spurs low contrast",
+        "twigs as clumps along the twig (the user 2026-12-06); one reshoot"
+      ]
+    },
+    {
       "id": "tree-menu",
       "title": "skill tree menu: hold sound, light run, real names",
       "state": "ready",
@@ -221,18 +250,6 @@
       "notes": [
         "names and about lines are placeholders",
         "the rise lands on the last node, not the trunk; a taller view shows dead frames"
-      ]
-    },
-    {
-      "id": "ui-2b",
-      "title": "ui build 2b: every text through fit.zig",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "hud toast, stack digits, tab labels, pad notes, tree menu texts",
-        "plate seeds hard coded; Featherweight's hyphen stopgap; font_b metrics",
-        "stale agent/art/ui/pieces txt; judge every look at fullscreen"
       ]
     },
     {
@@ -309,14 +326,14 @@
       ]
     },
     {
-      "id": "golden-unpaced",
-      "title": "headless ctl steps without real time pacing: golden 28 s to a few s",
+      "id": "sfx-baked-calls",
+      "title": "drop the baked cicada, frog, woodpecker sfx now unused",
       "state": "ready",
-      "at": "2026-12-06 04:45",
+      "at": "2026-12-06 13:07",
       "after": [],
       "notes": [
-        "gate-speed: main.zig adds real time to pending even in a paused ctl step",
-        "1617 steps at 60 a second is the whole 28 s"
+        "ambience-5 made them live calls; enum lines, recipes, sfx tests name them",
+        "deletion beats keeping (code-dev); relic ping and creak stay baked for now"
       ]
     },
     {
@@ -422,6 +439,16 @@
       ]
     },
     {
+      "id": "tube-length-s",
+      "title": "tree_menu.py tube(): radius s on true length",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [],
+      "notes": [
+        "s = along, not i * step: tree changes, a hole at 686,694 (4 px); an art round"
+      ]
+    },
+    {
       "id": "dusk-mist-seam",
       "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
       "state": "idea",
@@ -441,6 +468,59 @@
       "notes": [
         "scene.add_heart_pieces draws art.heart_full; a piece shaped cell wants the art method",
         "the new heart_piece chime has no loudness pin in the sfx tests"
+      ]
+    },
+    {
+      "id": "herd-sleep-test",
+      "title": "test: a herd with a sleeping leader and an awake member (load band)",
+      "state": "idea",
+      "at": "2026-12-06 12:44",
+      "after": [],
+      "notes": [
+        "noticed in q-mob-band (lane mobs): untested"
+      ]
+    },
+    {
+      "id": "lane-merge-json",
+      "title": "lane merge: open.json by entry id, not by text hunks",
+      "state": "idea",
+      "at": "2026-12-06 12:55",
+      "after": [],
+      "notes": [
+        "golden-unpaced merge: one hunk conflicted, the lane's own entry beside another",
+        "the lane sorts entries differently: text three way trips on neighbours"
+      ]
+    },
+    {
+      "id": "motes-wind",
+      "title": "screen motes and leaves drift with the wind, not always left",
+      "state": "idea",
+      "at": "2026-12-06 13:07",
+      "after": [],
+      "notes": [
+        "ambience-5 lane: Game.zig motes ignore wind blow(x, y)"
+      ]
+    },
+    {
+      "id": "tri-export-drift",
+      "title": "blender tri export differs between runs, render same",
+      "state": "idea",
+      "at": "2026-12-06 13:07",
+      "after": [],
+      "notes": [
+        "tree-bake lane: a line wrap only, tri differs at line 178553 (bark ring 504,510)",
+        "nondeterminism or an occluded part; px tree renders 0 px different"
+      ]
+    },
+    {
+      "id": "grade-selective-outline",
+      "title": "px grade fails a rust lit-side outline that pixel-art.txt asks for",
+      "state": "idea",
+      "at": "2026-12-06 13:10",
+      "after": [],
+      "notes": [
+        "leopard-11: rust on the lit upper left edges scored 44 (edge not dark, low contrast)",
+        "wine there scores 100; decide which lit outline colours grade should accept"
       ]
     },
     {
@@ -468,20 +548,6 @@
       "notes": [
         "refsound.zig built; ~25 files: animals, steps, machinery, ambience",
         "no ogg decoder in std for measuring"
-      ]
-    },
-    {
-      "id": "tree-crown",
-      "title": "tree crown fixes, then one combined reshoot",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "tree-bake-tool"
-      ],
-      "notes": [
-        "lower right clumps lack wood; trunk top notch x 460-525 y 295-320",
-        "twigs dark wedges, vampire spurs low contrast",
-        "twigs as clumps along the twig (the user 2026-12-06); one reshoot"
       ]
     },
     {
@@ -525,18 +591,6 @@
       ]
     },
     {
-      "id": "leopard-10",
-      "title": "leopard round 10 per the method answer",
-      "state": "ready",
-      "at": "2026-12-06 12:33",
-      "after": [
-        "q-leo-method"
-      ],
-      "notes": [
-        "one variable a page; bodies untouched unless named"
-      ]
-    },
-    {
       "id": "creatures-later",
       "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
       "state": "idea",
@@ -546,45 +600,6 @@
       ],
       "notes": [
         "lamp heron, burning glass, murmuration, the mower reworked, the pike"
-      ]
-    },
-    {
-      "id": "rock-tiers",
-      "title": "rock obstacles in three tiers the cyborg punch breaks",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "cyborg-game"
-      ],
-      "notes": [
-        "charge 1, 3, 5; they gate routes"
-      ]
-    },
-    {
-      "id": "leopard-game",
-      "title": "the leopard form in the game",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "leopard-10"
-      ],
-      "notes": [
-        "roll and strike chain, night look, sound, wiring",
-        "morph in and out on a page first; its tree branch levels wired"
-      ]
-    },
-    {
-      "id": "scratch-cleanup",
-      "title": "trash finished scratch, about 2.5 GB",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "leopard-10"
-      ],
-      "notes": [
-        "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
-        "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
-        "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
       ]
     },
     {
@@ -599,6 +614,18 @@
       ],
       "notes": [
         "grid pages, once the morph feedback is built"
+      ]
+    },
+    {
+      "id": "rock-tiers",
+      "title": "rock obstacles in three tiers the cyborg punch breaks",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "cyborg-game"
+      ],
+      "notes": [
+        "charge 1, 3, 5; they gate routes"
       ]
     },
     {

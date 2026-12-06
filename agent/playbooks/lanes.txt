@@ -41,6 +41,8 @@ the code work happens in the worktree; the main session checks it, reviews it an
    png sheets tile by tile (a tile both sides changed is a conflict), captures marked for
    rewrite; a rerun is safe: a text file still holding the markers of a prior merge is refused
    (named, main kept as is, resolve then rerun), a text file the lane adds nothing to is same;
+   read the merge's whole output, never a tail: conflict lines come first (2026-12-06, a
+   round log's markers went unseen); then grep the tree for leftover <<<<<<< markers;
    then ctl --headless --arg --capture @tests/live/golden.txt, one full gate for the whole
    merge batch (lanes merged one after another, then the gate once), the review page, the
    user's xgit line, the worktree removed.
