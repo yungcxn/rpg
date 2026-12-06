@@ -240,7 +240,7 @@ fn step_bag(self: *Game, key: bool, esc: bool, nav: [2]i8, use: bool) void {
             self.ui.cursor.used = 0;
         },
         .refused => self.sounds.insert(.clunk),
-        .use => Reach.eat(self, Bag.index_in_row(self.bag.at)),
+        .use => Reach.eat(self, Bag.food_index(&self.inventory, self.bag.at).?),
         .close => {
             self.bag_open = false;
             self.sounds.insert(.bag_close);

@@ -1,7 +1,7 @@
-//! crew: a headless claude for one job in a dir, capped in turns and money
+//! crew: a headless claude for one job in a dir, capped in turns
 
-// crew: a headless claude for one job, capped in turns and money, when a subagent's context
-// share or a tool-started job (critic, research, proof loop) pays. The job is a dir:
+// crew: a headless claude for one job, capped in turns (money only by --usd), when a subagent's
+// context share or a tool-started job (critic, research, proof loop) pays. The job is a dir:
 // task.txt in (the whole brief: the crew member knows nothing else), result.txt and meta.txt
 // out (meta.txt: state running with the pid while it runs, then done or error, cost, turns;
 // stop a job: kill -- -<pid>). run.jsonl: claude's stream-json events as they arrive, one line
@@ -11,10 +11,14 @@
 // usage: zig run agent/tools/crew.zig -- <job dir> [--opus] [--usd n] [--turns n]
 //        [--tools Read,Grep,Glob] [--sealed] [--lane name] [--entry id]
 //   --lane: runs in ~/Documents/rpg-lanes/<name>, made from HEAD when missing (run from the main
-//   checkout), with lane defaults (3 usd, 300 turns, writing tools); --entry: that open.json
+//   checkout), with lane defaults (300 turns, writing tools); --entry: that open.json
 //   entry turns running with its job and lane, made when missing.
 //        crew check [dir]: every job (agent/crew and below) still marked running: alive and
-//        for how long, or lost (its process gone, no end reported)
+//        for how long, or lost (its process gone, no end reported), its run.jsonl size and
+//        the minutes since its last event (the user 2026-12-06: no cost caps, progress
+//        checked without tokens)
+//        crew watch [silent min]: a line only when a job starts, ends, gets lost, falls silent
+//        past the minutes (default 15) or wakes again: a Monitor on it costs nothing meanwhile
 // every job runs in auto permission mode: the same safety classifier as the main session
 // decides each call (the user 2026-12-04: sub sessions are the same org wise)
 //        crew judge ...: the art judge over cases, both orders (judge.zig)
@@ -28,7 +32,7 @@ const work = @import("work.zig");
 
 pub const Opts = struct {
     model: []const u8 = "sonnet",
-    usd: []const u8 = "1",
+    usd: ?[]const u8 = null,
     turns: []const u8 = "30",
     tools: []const u8 = "Read,Grep,Glob",
     sealed: bool = false,
@@ -38,7 +42,6 @@ pub const Opts = struct {
 };
 
 const lanes_dir = "Documents/rpg-lanes";
-const lane_usd = "3";
 const lane_turns = "300";
 const lane_tools = "Read,Grep,Glob,Bash,Write,Edit,Monitor";
 
@@ -80,6 +83,10 @@ pub fn main(init: std.process.Init) !void {
         var w = Io.File.stdout().writer(io, &buf);
         try check(io, arena, if (args.len > 2) args[2] else crew_dir, &w.interface);
         return w.interface.flush();
+    }
+    if (std.mem.eql(u8, args[1], "watch")) {
+        const silent_min = if (args.len > 2) try std.fmt.parseInt(i64, args[2], 10) else 15;
+        return watch(io, init.gpa, silent_min);
     }
     _ = std.os.linux.setpgid(0, 0);
     var opts = try parse(args[2..]);
@@ -317,8 +324,27 @@ test "stream: a line over the cap is dropped, the next one still parses" {
 
 pub const crew_dir = "agent/crew";
 
-pub fn check(io: Io, gpa: std.mem.Allocator, root_path: []const u8, out: *Io.Writer) !void {
-    var dir = Io.Dir.cwd().openDir(io, root_path, .{ .iterate = true }) catch return;
+pub const Status = enum { running, silent, lost, done, failed };
+
+pub const Job = struct {
+    path: []const u8,
+    status: Status,
+    minutes: i64 = 0,
+    quiet_minutes: i64 = 0,
+    kb: u64 = 0,
+    cost: []const u8 = "",
+};
+
+/// Every job under root_path with a meta.txt: running ones with their age, run.jsonl size and
+/// the minutes since its last write; silent past silent_min, lost when the pid is gone.
+pub fn scan(
+    io: Io,
+    gpa: std.mem.Allocator,
+    root_path: []const u8,
+    silent_min: i64,
+) !std.ArrayList(Job) {
+    var jobs: std.ArrayList(Job) = .empty;
+    var dir = Io.Dir.cwd().openDir(io, root_path, .{ .iterate = true }) catch return jobs;
     defer dir.close(io);
     var walker = try dir.walk(gpa);
     defer walker.deinit();
@@ -327,33 +353,119 @@ pub fn check(io: Io, gpa: std.mem.Allocator, root_path: []const u8, out: *Io.Wri
         if (e.kind != .file or !std.mem.eql(u8, e.basename, "meta.txt")) continue;
         var buf: [512]u8 = undefined;
         const text = e.dir.readFile(io, e.basename, &buf) catch continue;
-        if (!std.mem.startsWith(u8, text, "state running")) continue;
-        const pid = running_pid(text) orelse 0;
-        const job = std.fs.path.dirname(e.path) orelse ".";
-        var proc_buf: [32]u8 = undefined;
-        const proc = try std.fmt.bufPrint(&proc_buf, "/proc/{d}", .{pid});
-        const alive = pid > 0 and if (Io.Dir.accessAbsolute(io, proc, .{})) true else |_| false;
-        if (!alive) {
-            try out.print("crew {s}/{s}: lost, no end reported (pid {d} gone)\n", .{
-                root_path, job, pid,
+        const path = try gpa.dupe(u8, std.fs.path.dirname(e.path) orelse ".");
+        if (!std.mem.startsWith(u8, text, "state running")) {
+            const failed = std.mem.startsWith(u8, text, "state error");
+            try jobs.append(gpa, .{
+                .path = path,
+                .status = if (failed) .failed else .done,
+                .cost = try gpa.dupe(u8, meta_value(text, "cost_usd ") orelse "?"),
             });
             continue;
         }
+        const pid = running_pid(text) orelse 0;
+        var proc_buf: [32]u8 = undefined;
+        const proc = try std.fmt.bufPrint(&proc_buf, "/proc/{d}", .{pid});
+        const alive = pid > 0 and if (Io.Dir.accessAbsolute(io, proc, .{})) true else |_| false;
         const started = (try e.dir.statFile(io, e.basename, .{})).mtime;
-        const minutes = @divTrunc(started.durationTo(now).toSeconds(), 60);
-        try out.print("crew {s}/{s}: running {d} min (pid {d})\n", .{
-            root_path, job, minutes, pid,
+        const run = e.dir.statFile(io, "run.jsonl", .{}) catch null;
+        const last = if (run) |r| r.mtime else started;
+        const quiet = @divTrunc(last.durationTo(now).toSeconds(), 60);
+        try jobs.append(gpa, .{
+            .path = path,
+            .status = if (!alive) .lost else if (quiet >= silent_min) .silent else .running,
+            .minutes = @divTrunc(started.durationTo(now).toSeconds(), 60),
+            .quiet_minutes = quiet,
+            .kb = if (run) |r| r.size / 1024 else 0,
         });
+    }
+    return jobs;
+}
+
+fn meta_value(meta: []const u8, key: []const u8) ?[]const u8 {
+    var lines = std.mem.splitScalar(u8, meta, '\n');
+    while (lines.next()) |line| if (std.mem.startsWith(u8, line, key)) return line[key.len..];
+    return null;
+}
+
+pub fn print_job(out: *Io.Writer, root_path: []const u8, j: Job) !void {
+    switch (j.status) {
+        .running, .silent => try out.print(
+            "crew {s}/{s}: {t} {d} min, last event {d} min ago, run.jsonl {d} kb\n",
+            .{ root_path, j.path, j.status, j.minutes, j.quiet_minutes, j.kb },
+        ),
+        .lost => try out.print("crew {s}/{s}: lost, no end reported (pid gone)\n", .{
+            root_path, j.path,
+        }),
+        .done, .failed => try out.print("crew {s}/{s}: {t}, {s} usd\n", .{
+            root_path, j.path, j.status, j.cost,
+        }),
     }
 }
 
-fn running_pid(meta: []const u8) ?i32 {
-    var lines = std.mem.splitScalar(u8, meta, '\n');
-    while (lines.next()) |line| {
-        if (!std.mem.startsWith(u8, line, "pid ")) continue;
-        return std.fmt.parseInt(i32, line["pid ".len..], 10) catch null;
+pub fn check(io: Io, gpa: std.mem.Allocator, root_path: []const u8, out: *Io.Writer) !void {
+    const jobs = try scan(io, gpa, root_path, 15);
+    for (jobs.items) |j| switch (j.status) {
+        .running, .silent, .lost => try print_job(out, root_path, j),
+        .done, .failed => {},
+    };
+}
+
+const watch_ms = 30_000;
+
+/// A line per job whose status changed since the last poll (new running jobs included), so a
+/// Monitor on it stays silent and free while the jobs make progress.
+fn watch(io: Io, gpa: std.mem.Allocator, silent_min: i64) !void {
+    var buf: [4096]u8 = undefined;
+    var w = Io.File.stdout().writer(io, &buf);
+    var arenas = [2]std.heap.ArenaAllocator{ .init(gpa), .init(gpa) };
+    var side: u1 = 0;
+    var before = try scan(io, arenas[side].allocator(), crew_dir, silent_min);
+    for (before.items) |j| if (j.status != .done and j.status != .failed) {
+        try print_job(&w.interface, crew_dir, j);
+    };
+    try w.interface.flush();
+    while (true) {
+        try io.sleep(.fromMilliseconds(watch_ms), .awake);
+        const next = &arenas[side +% 1];
+        _ = next.reset(.retain_capacity);
+        const after = try scan(io, next.allocator(), crew_dir, silent_min);
+        for (after.items) |j| {
+            const old = for (before.items) |b| {
+                if (std.mem.eql(u8, b.path, j.path)) break b.status;
+            } else null;
+            if (changed(old, j.status)) try print_job(&w.interface, crew_dir, j);
+        }
+        try w.interface.flush();
+        side +%= 1;
+        before = after;
     }
-    return null;
+}
+
+/// A job seen for the first time counts only when it runs: old finished dirs stay quiet.
+fn changed(old: ?Status, new: Status) bool {
+    const was = old orelse return new != .done and new != .failed;
+    return was != new;
+}
+
+test "watch: a status change or a new running job prints, old finished dirs do not" {
+    try std.testing.expect(changed(null, .running));
+    try std.testing.expect(!changed(null, .done));
+    try std.testing.expect(!changed(.running, .running));
+    try std.testing.expect(changed(.running, .silent));
+    try std.testing.expect(changed(.silent, .running));
+    try std.testing.expect(changed(.running, .done));
+    try std.testing.expect(changed(.running, .lost));
+}
+
+test "meta_value reads a key's value" {
+    const meta = "state done\nmodel opus\ncost_usd 1.250\nturns 4\n";
+    try std.testing.expectEqualStrings("1.250", meta_value(meta, "cost_usd ").?);
+    try std.testing.expectEqual(@as(?[]const u8, null), meta_value(meta, "pid "));
+}
+
+fn running_pid(meta: []const u8) ?i32 {
+    return std.fmt.parseInt(i32, meta_value(meta, "pid ") orelse return null, 10) catch null;
 }
 
 test "running_pid reads the pid line of a running meta" {
@@ -474,7 +586,7 @@ pub fn parse(args: []const []const u8) !Opts {
         } else return error.UnknownOption;
     }
     const lane = o.lane != null;
-    o.usd = usd orelse if (lane) lane_usd else o.usd;
+    o.usd = usd;
     o.turns = turns orelse if (lane) lane_turns else o.turns;
     o.tools = tools orelse if (lane) lane_tools else o.tools;
     return o;
@@ -504,12 +616,12 @@ fn argv(gpa: std.mem.Allocator, o: Opts, prompt: []const u8) ![]const []const u8
         "--output-format",      "stream-json",
         "--verbose",            "--include-partial-messages",
         "--max-turns",          o.turns,
-        "--max-budget-usd",     o.usd,
         "--tools",              try tool_names(gpa, o.tools),
         "--allowedTools",       o.tools,
         "--permission-prompts", "none",
     });
     try out.appendSlice(gpa, &.{ "--permission-mode", "auto" });
+    if (o.usd) |usd| try out.appendSlice(gpa, &.{ "--max-budget-usd", usd });
     try out.appendSlice(gpa, &.{
         "--no-session-persistence",
         "--append-system-prompt",
@@ -523,19 +635,21 @@ test "options: a lane writes with lane caps unless told otherwise" {
     const l = try parse(&.{ "--lane", "x", "--entry", "e", "--usd", "5" });
     try std.testing.expectEqualStrings("x", l.lane.?);
     try std.testing.expectEqualStrings("e", l.entry.?);
-    try std.testing.expectEqualStrings("5", l.usd);
+    try std.testing.expectEqualStrings("5", l.usd.?);
     try std.testing.expectEqualStrings(lane_turns, l.turns);
     try std.testing.expectEqualStrings(lane_tools, l.tools);
 }
 
 test "options: sonnet and read only by default, opus and caps on request" {
     const d = try parse(&.{});
+    try std.testing.expectEqual(@as(?[]const u8, null), d.usd);
+    try std.testing.expectEqual(@as(?[]const u8, null), (try parse(&.{ "--lane", "x" })).usd);
     try std.testing.expectEqualStrings("sonnet", d.model);
     try std.testing.expectEqualStrings("Read,Grep,Glob", d.tools);
     const o = try parse(&.{ "--opus", "--usd", "3", "--tools", "Read,Write", "--sealed" });
     try std.testing.expectEqualStrings("opus", o.model);
     try std.testing.expect(o.sealed and !d.sealed);
-    try std.testing.expectEqualStrings("3", o.usd);
+    try std.testing.expectEqualStrings("3", o.usd.?);
     try std.testing.expectError(error.MissingValue, parse(&.{"--usd"}));
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();

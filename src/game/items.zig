@@ -132,7 +132,7 @@ comptime {
     }
 }
 
-pub const bag_slots = 8;
+pub const bag_slots = 19;
 
 pub const Inventory = struct {
     keys: std.EnumSet(Item) = .empty,

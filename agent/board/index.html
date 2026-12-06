@@ -139,14 +139,6 @@ section h2 {
 .pane .tool.bad::before { content: '✗ '; color: #e06c75; }
 .pane .note { color: var(--dim); font-size: 11px; }
 .pane .end { color: var(--good); font: 12px ui-monospace, monospace; }
-.folded { margin-top: 10px; }
-.folded .one {
-  display: flex; gap: 12px; padding: 5px 14px; color: var(--mute); cursor: pointer;
-  font: 12px ui-monospace, monospace;
-}
-.folded .one:hover { background: #1a1d24; }
-.folded .one.open { color: var(--accent); }
-.folded .one .info { margin-left: auto; color: var(--dim); }
 </style>
 </head>
 <body>
@@ -155,7 +147,7 @@ section h2 {
   <h1>rpg · worklog</h1>
   <span class="sub" id="sub">agent/open.json · done.jsonl</span>
 </header>
-<div id="live"></div>
+<div id="live" class="panes"></div>
 <main id="main"></main>
 <script>
 // the board: agent/open.json as the leveled tree (work.zig's levels and order, computed again
@@ -485,8 +477,7 @@ function paint_pane(p) {
   el.classList.toggle('stale', n.stale);
 }
 
-// the panes: a running job's pane is always there, an ended job's opens from its folded line
-// (oldest first, the newest end next to the board; jobs from before the ended field on top).
+// the panes: one per running job, gone when it ends (the user 2026-12-06: no ended list).
 // A pane reads run.jsonl by Range requests: the first one the last 1 MB (partial messages
 // make the file mostly deltas), then only the bytes past what it has (review.zig answers 206;
 // 416 means nothing new)
@@ -494,7 +485,6 @@ const first_tail = 1 << 20;
 const max_items = 500;
 const decoder = new TextDecoder();
 const panes = new Map();
-const shown = new Set();
 let job_list = [];
 
 function pane_for(job) {
@@ -505,7 +495,7 @@ function pane_for(job) {
   el.innerHTML = '<div class="bar"><span class="who"></span><span class="stats"></span>' +
     '<span class="min"></span></div><div class="nowline"></div><div class="feed"></div>';
   p = { el, feed: el.querySelector('.feed'), offset: 0, pending: new Uint8Array(0),
-    started: false, busy: false, finished_read: false, count: 0, job,
+    started: false, busy: false, count: 0, job,
     dirty: new Set(), msgs: new Map(), tools: new Map(), usage: new Map(), cur: null,
     tok: { i: 0, w: 0, r: 0, o: 0 }, turns: 0, model: '', cost: null, mode: '',
     last: Date.now() };
@@ -561,45 +551,16 @@ async function read_more(name) {
 
 function sync_panes(list) {
   job_list = list;
-  const live = document.getElementById('live');
-  const visible = list.filter(j => j.state === 'running' || (j.run && shown.has(j.name)));
-  let grid = live.querySelector('.panes');
-  let folded = live.querySelector('.folded');
-  if (!grid) {
-    live.innerHTML = '<div class="panes"></div><div class="folded"></div>';
-    grid = live.querySelector('.panes');
-    folded = live.querySelector('.folded');
-  }
-  visible.forEach((j, i) => {
+  const grid = document.getElementById('live');
+  const running = list.filter(j => j.state === 'running');
+  running.forEach((j, i) => {
     const p = pane_for(j);
     p.job = j;
     paint_pane(p);
     if (grid.children[i] !== p.el) grid.insertBefore(p.el, grid.children[i] || null);
+    read_more(j.name);
   });
-  while (grid.children.length > visible.length) grid.lastChild.remove();
-  const ended = list.filter(j => j.state !== 'running' && j.run)
-    .sort((a, b) => a.ended - b.ended);
-  folded.innerHTML = '';
-  for (const j of ended) {
-    const one = document.createElement('div');
-    one.className = 'one' + (shown.has(j.name) ? ' open' : '');
-    const a = document.createElement('span');
-    a.textContent = `${shown.has(j.name) ? '▾' : '▸'} ${j.name} · ${j.model}`;
-    const b = document.createElement('span');
-    b.className = 'info';
-    b.textContent = `${j.state} · $${j.cost} · ${j.turns} turns · ${Math.round(j.secs / 60)} min`;
-    one.append(a, b);
-    one.addEventListener('click', () => {
-      shown.has(j.name) ? shown.delete(j.name) : shown.add(j.name);
-      sync_panes(job_list);
-    });
-    folded.append(one);
-  }
-  for (const j of visible) {
-    const p = panes.get(j.name);
-    if (j.state === 'running' || !p.finished_read) read_more(j.name);
-    if (j.state !== 'running') p.finished_read = true;
-  }
+  while (grid.children.length > running.length) grid.lastChild.remove();
 }
 
 function poll_panes() {

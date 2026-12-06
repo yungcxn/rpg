@@ -142,11 +142,6 @@ const bag_lift: Entry = .{
     .act = .interact,
 };
 
-pub const bag_footer = [_]Entry{
-    .{ .label = "Lift, drop", .keys = keys_of(.interact), .act = .interact },
-    .{ .label = "Back", .keys = &.{key_name(.escape)}, .act = .bag },
-};
-
 pub const debug_key: Key = .f3;
 pub const menu_footer = [_]Entry{
     entry(.menu),

@@ -139,7 +139,7 @@ test "the bag opens and closes with I, the world waits meanwhile" {
     try t.expect(!g.bag_open);
 }
 
-test "the bag: opens on the first kept thing, E lifts it onto a slot, food is eaten, Esc closes" {
+test "the bag: opens on the first grid thing, E lifts it onto a slot, food is eaten, Esc closes" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     _ = g.inventory.add(.lantern, 1);
@@ -147,22 +147,20 @@ test "the bag: opens on the first kept thing, E lifts it onto a slot, food is ea
     g.inventory.left = @splat(null);
     g.health = 1;
     g.step(press(.bag));
-    try t.expectEqual(@as(u8, Game.Bag.first_kept), g.bag.at);
+    try t.expectEqual(@as(u8, Game.Bag.first_grid), g.bag.at);
     try t.expectEqual(@as(u8, 2), g.ui.hud.toast_n);
     g.step(.empty);
     g.step(press(.interact));
-    try t.expectEqual(@as(?u8, Game.Bag.first_kept), g.bag.lift);
+    try t.expectEqual(@as(?u8, Game.Bag.first_grid), g.bag.lift);
     g.step(.empty);
     g.step(press(.up));
     try t.expect(g.ui.cursor.dy != 0);
     g.step(.empty);
     g.step(press(.interact));
-    try t.expectEqual([3]?items.Item{ null, .lantern, null }, g.inventory.left);
+    try t.expectEqual([3]?items.Item{ .lantern, null, null }, g.inventory.left);
     g.step(.empty);
     g.step(press(.down));
-    g.step(.empty);
-    g.step(press(.down));
-    try t.expectEqual(@as(u8, Game.Bag.first_food), g.bag.at);
+    try t.expectEqual(@as(u8, Game.Bag.first_grid), g.bag.at);
     g.step(.empty);
     g.step(press(.interact));
     try t.expect(g.sounds.contains(.eat) and g.ui.cursor.used == 1);

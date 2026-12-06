@@ -200,3 +200,16 @@ test "puddle spots lie on free road tiles and fill at different wetness" {
     }
     try t.expect(lo >= first_fill and hi < 1 and hi - lo > 0.3);
 }
+
+test "forest floor: no meadow grass under the south band, the meadow edge row above it" {
+    const t = std.testing;
+    const floor_top = h - grid.forest_band;
+    for (0..h) |y| for (0..w) |x| {
+        const c = overworld.cells[y * w + x][0];
+        const floor = std.mem.indexOfScalar(u32, &art.ground.floor, c) != null;
+        const edge = c == art.ground.floor_edge;
+        if (y >= floor_top) try t.expect(c != art.ground.grass and !edge);
+        if (y == floor_top - 1) try t.expect(c != art.ground.grass and !floor);
+        if (y < floor_top - 1) try t.expect(!floor and !edge);
+    };
+}

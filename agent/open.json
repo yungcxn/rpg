@@ -59,6 +59,115 @@
       ]
     },
     {
+      "id": "cyborg-dash",
+      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
+      "state": "running",
+      "at": "2026-12-06 22:49",
+      "after": [],
+      "notes": [
+        "round 3: dash and charge still squeaky (\"quiking\"): lower, fuller, no squeak",
+        "cannon far more exaggerated, punch and saber too: research mega man x/zero sfx first",
+        "worktree rpg-lanes/cyborg-3 (afterimages accepted); results cyborg-3-1, cyborg-sounds-1"
+      ],
+      "job": "cyborg-3-4",
+      "lane": "cyborg-3"
+    },
+    {
+      "id": "combat-old3",
+      "title": "old three blades: back cut, turn, long lunge, held frames, smears",
+      "state": "running",
+      "at": "2026-12-06 22:50",
+      "after": [],
+      "notes": [
+        "band cols 104-207 rows 0-15; no arts (design.txt); flexible frames",
+        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+      ],
+      "job": "combat-old3-1",
+      "lane": "combat-old3"
+    },
+    {
+      "id": "leopard-game",
+      "title": "the leopard form in the game",
+      "state": "running",
+      "at": "2026-12-06 22:50",
+      "after": [],
+      "notes": [
+        "roll fully broken (the user 2026-12-07): redo the roll frames before the merge",
+        "rest unjudged: show idle, walk, jab, kick in game shots with sound clips",
+        "worktree rpg-lanes/leopard-game; result agent/crew/leopard-game-1/result.txt"
+      ],
+      "job": "leopard-game-2",
+      "lane": "leopard-game"
+    },
+    {
+      "id": "card-perks",
+      "title": "card perks in play: each worn card changes the game, Slow Soul first",
+      "state": "running",
+      "at": "2026-12-06 22:51",
+      "after": [],
+      "notes": [
+        "kb/cards.txt deck; cards.fire has no caller outside tests and ctl",
+        "card sources too: vending machines, mastery drops, people (cards.txt 5-7)",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "job": "card-perks-1",
+      "lane": "card-perks"
+    },
+    {
+      "id": "kite-flat-order",
+      "title": "kite wire dots and shadow break the flat-first draw order",
+      "state": "running",
+      "at": "2026-12-06 22:51",
+      "after": [],
+      "notes": [
+        "kite-in-world-1: a kite inside the cast reach broke the scene order test",
+        "kites placed away from spawn (79,27 and 26,8) to dodge it: fix the draw, then place freely"
+      ],
+      "job": "kite-flat-order-1",
+      "lane": "kite-flat"
+    },
+    {
+      "id": "agent-lean-cut",
+      "title": "agent/ cut against the code: 117k to 63k words",
+      "state": "running",
+      "at": "2026-12-06 22:52",
+      "after": [],
+      "notes": [
+        "lane done unmerged (2.37 usd): 110.6k to 67.8k words; its gate red: linecap, lint",
+        "decision lines dropped: world-plan 44 to 11, enemy 19 to 9: check each",
+        "see followup-12-06"
+      ],
+      "job": "agent-lean-3",
+      "lane": "agent-lean"
+    },
+    {
+      "id": "vampire-eyes",
+      "title": "vampire red eye glow always, the far soft ring at night",
+      "state": "running",
+      "at": "2026-12-06 22:52",
+      "after": [],
+      "notes": [
+        "accepted 2026-12-04; kb/forms-plan.txt 337-340",
+        "tree red_eyes node unread (tree/nodes.zig 203)",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "job": "vampire-eyes-1",
+      "lane": "vampire-eyes"
+    },
+    {
+      "id": "ambience-unbake",
+      "title": "relic ping and creak still baked against \"no baked variants\"",
+      "state": "running",
+      "at": "2026-12-06 22:53",
+      "after": [],
+      "notes": [
+        "kb/ambience-plan.txt 50-51",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "job": "ambience-unbake-1",
+      "lane": "ambience-unbake"
+    },
+    {
       "id": "scratch-cleanup",
       "title": "trash finished scratch, about 2.5 GB",
       "state": "ready",
@@ -68,63 +177,6 @@
         "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
         "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
         "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
-      ]
-    },
-    {
-      "id": "comments-pass",
-      "title": "src comment pass: ~1177 comment lines in 139 files",
-      "state": "ready",
-      "at": "2026-12-05 23:20",
-      "after": [],
-      "notes": [
-        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
-        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
-        "why lines allowed (the user 2026-12-06)"
-      ]
-    },
-    {
-      "id": "agent-lean-cut",
-      "title": "agent/ cut against the code: 117k to 63k words",
-      "state": "ready",
-      "at": "2026-12-06 02:40",
-      "after": [],
-      "notes": [
-        "lane done unmerged (2.37 usd): 110.6k to 67.8k words; its gate red: linecap, lint",
-        "decision lines dropped: world-plan 44 to 11, enemy 19 to 9: check each",
-        "see followup-12-06"
-      ],
-      "lane": "agent-lean"
-    },
-    {
-      "id": "followup-12-06",
-      "title": "follow up: open items and questions from the 2026-12-06 lanes",
-      "state": "ready",
-      "at": "2026-12-06 02:40",
-      "after": [],
-      "notes": [
-        "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
-        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
-        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
-      ]
-    },
-    {
-      "id": "morph-cyborg",
-      "title": "cyborg morph in detail, in and back, effects and sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "kb/morphs.txt morph decisions"
-      ]
-    },
-    {
-      "id": "morph-leopard",
-      "title": "leopard morph in detail, in and back, effects and sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "kb/morphs.txt morph decisions"
       ]
     },
     {
@@ -138,49 +190,13 @@
       ]
     },
     {
-      "id": "cyborg-phase-2-moves",
-      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
-      "state": "ready",
-      "at": "2026-12-06 23:20",
-      "after": [],
-      "notes": [
-        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
-        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
-        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
-      ]
-    },
-    {
-      "id": "vampire-moves",
-      "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
-      "state": "ready",
-      "at": "2026-12-07 00:20",
-      "after": [],
-      "notes": [
-        "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
-        "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
-        "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
-      ]
-    },
-    {
-      "id": "ambience-unbake",
-      "title": "relic ping and creak still baked against \"no baked variants\"",
+      "id": "consumables-3",
+      "title": "consumables: Scare 'em flare, Slowheal, Ragebait",
       "state": "ready",
       "at": "2026-12-07 01:10",
       "after": [],
       "notes": [
-        "kb/ambience-plan.txt 50-51",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "card-perks",
-      "title": "card perks in play: each worn card changes the game, Slow Soul first",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "kb/cards.txt deck; cards.fire has no caller outside tests and ctl",
-        "card sources too: vending machines, mastery drops, people (cards.txt 5-7)",
+        "decided 2026-12-04 kb/features.txt 168-169",
         "audit agent/crew/lost-work-1/result.txt"
       ]
     },
@@ -197,30 +213,6 @@
       ]
     },
     {
-      "id": "fatigue",
-      "title": "Fatigue: per-face cracks and hardening on machines, 3 pips above",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "accepted 2026-12-05 \"fatigue looks nice\"; kb/mob-specialties.txt 309-321",
-        "only the kite drum crack exists (Reel.zig)",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "hit-numbers",
-      "title": "hit numbers that pop off and fall, the big ones not huge",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
-        "design.txt affinity line",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
       "id": "human-tools",
       "title": "human tools: Ram Boots, Pop Caps, fire",
       "state": "ready",
@@ -228,17 +220,6 @@
       "after": [],
       "notes": [
         "decided 2026-12-04 design.txt human; detail in kb/puzzle-tools.txt",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "knock-collide",
-      "title": "any knocked body hurts what it hits; knocked into you deals extra",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
         "audit agent/crew/lost-work-1/result.txt"
       ]
     },
@@ -277,134 +258,14 @@
       ]
     },
     {
-      "id": "tree-node-effects",
-      "title": "tree nodes take effect: body, signal and hands branches",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "only scariness and the pieces read the tree today",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "vampire-eyes",
-      "title": "vampire red eye glow always, the far soft ring at night",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "accepted 2026-12-04; kb/forms-plan.txt 337-340",
-        "tree red_eyes node unread (tree/nodes.zig 203)",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "kite-flat-order",
-      "title": "kite wire dots and shadow break the flat-first draw order",
-      "state": "ready",
-      "at": "2026-12-07 01:40",
-      "after": [],
-      "notes": [
-        "kite-in-world-1: a kite inside the cast reach broke the scene order test",
-        "kites placed away from spawn (79,27 and 26,8) to dodge it: fix the draw, then place freely"
-      ]
-    },
-    {
-      "id": "combat-old3",
-      "title": "old three blades: back cut, turn, long lunge, held frames, smears",
+      "id": "combat-bag-hooks",
+      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
       "state": "ready",
       "at": "2026-12-07 02:15",
       "after": [],
       "notes": [
-        "band cols 104-207 rows 0-15; no arts (design.txt); flexible frames",
-        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+        "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)"
       ]
-    },
-    {
-      "id": "bag-kept-5",
-      "title": "bag: Kept holds 5 places, the refusal clunk goes",
-      "state": "ready",
-      "at": "2026-12-07 02:50",
-      "after": [],
-      "notes": [
-        "accepted: layout b 8x3 (built); merge worktree rpg-lanes/ui-bag, close: nothing to build",
-        "merge with ui-gaps, bag-scrolls-hidden, hud-card-minis-over-hearts (same lane)",
-        "lane results: agent/crew/ui-bag-1 and ui-bag-2"
-      ],
-      "lane": "ui-bag"
-    },
-    {
-      "id": "bag-scrolls-hidden",
-      "title": "the bag lists no scrolls: their item icons are never seen",
-      "state": "ready",
-      "at": "2026-12-07 02:50",
-      "after": [],
-      "notes": [
-        "accepted with bag-kept-5: merge worktree rpg-lanes/ui-bag together"
-      ],
-      "lane": "ui-bag"
-    },
-    {
-      "id": "cyborg-dash",
-      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
-      "state": "ready",
-      "at": "2026-12-07 02:50",
-      "after": [],
-      "notes": [
-        "round 3: dash and charge still squeaky (\"quiking\"): lower, fuller, no squeak",
-        "cannon far more exaggerated, punch and saber too: research mega man x/zero sfx first",
-        "worktree rpg-lanes/cyborg-3 (afterimages accepted); results cyborg-3-1, cyborg-sounds-1"
-      ],
-      "lane": "cyborg-3"
-    },
-    {
-      "id": "forest-floor",
-      "title": "forest floor: a dark understory ground under the band's crowns",
-      "state": "ready",
-      "at": "2026-12-07 02:50",
-      "after": [],
-      "notes": [
-        "accepted (the user: trees nice, shade rule c): merge worktree rpg-lanes/forest-floor",
-        "light shader change: the merge runs gate --gpu",
-        "lane result: agent/crew/forest-floor-2/result.txt"
-      ],
-      "lane": "forest-floor"
-    },
-    {
-      "id": "hud-card-minis-over-hearts",
-      "title": "hud: the worn card minis cover hearts 4 to 6",
-      "state": "ready",
-      "at": "2026-12-07 02:50",
-      "after": [],
-      "notes": [
-        "accepted with bag-kept-5: merge worktree rpg-lanes/ui-bag together"
-      ],
-      "lane": "ui-bag"
-    },
-    {
-      "id": "leopard-game",
-      "title": "the leopard form in the game",
-      "state": "ready",
-      "at": "2026-12-07 02:50",
-      "after": [],
-      "notes": [
-        "roll fully broken (the user 2026-12-07): redo the roll frames before the merge",
-        "rest unjudged: show idle, walk, jab, kick in game shots with sound clips",
-        "worktree rpg-lanes/leopard-game; result agent/crew/leopard-game-1/result.txt"
-      ],
-      "lane": "leopard-game"
-    },
-    {
-      "id": "ui-gaps",
-      "title": "ui gaps: page turns, action icons, stacks of 9, wolf sign",
-      "state": "ready",
-      "at": "2026-12-07 02:50",
-      "after": [],
-      "notes": [
-        "accepted with bag-kept-5: merge worktree rpg-lanes/ui-bag together"
-      ],
-      "lane": "ui-bag"
     },
     {
       "id": "code-structure",
@@ -480,8 +341,7 @@
       "after": [],
       "notes": [
         "panes stack under ~1500 px: keep LEFT | RIGHT, scale down",
-        "review.js scenes mode; px grade lacks house stamps; no night or motion",
-        "the board's ended chat list: cap at the 10 newest"
+        "review.js scenes mode; px grade lacks house stamps; no night or motion"
       ]
     },
     {
@@ -518,18 +378,6 @@
       ]
     },
     {
-      "id": "combat-frames",
-      "title": "combat: frames the branch moves lack",
-      "state": "idea",
-      "at": "2026-12-06 00:00",
-      "after": [],
-      "notes": [
-        "branch moves reuse the motions back, sweep, thrust, chop; missing frames:",
-        "back cut strip, side cut turn frame, long greatsword lunge pose",
-        "a held frame for a late press, a smear per branch move"
-      ]
-    },
-    {
       "id": "tube-length-s",
       "title": "tree_menu.py tube(): radius s on true length",
       "state": "idea",
@@ -537,17 +385,6 @@
       "after": [],
       "notes": [
         "s = along, not i * step: tree changes, a hole at 686,694 (4 px); an art round"
-      ]
-    },
-    {
-      "id": "dusk-mist-seam",
-      "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
-      "state": "idea",
-      "at": "2026-12-06 00:30",
-      "after": [],
-      "notes": [
-        "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
-        "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
       ]
     },
     {
@@ -626,42 +463,6 @@
       ]
     },
     {
-      "id": "cyborg-afterimage-tint",
-      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
-      "state": "idea",
-      "at": "2026-12-06 14:00",
-      "after": [],
-      "notes": [
-        "picked page: sky, blue, purple afterimages; the sprite has no tint (Cell: glow only)",
-        "bake three recolored dash strips or give Cell a ramp shift",
-        "now plain glowing copies: scene/player.zig add_afterimages"
-      ]
-    },
-    {
-      "id": "cyborg-walk-right-grade",
-      "title": "cyborg walk right grades 34 (pillow shading on the big arm plate)",
-      "state": "idea",
-      "at": "2026-12-06 14:00",
-      "after": [],
-      "notes": [
-        "art.cyborg.look.move.right grades 34 (grades.txt): pillow shading on the arm plate",
-        "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
-        "then rerun agent/blender/cyborg_game.py and px rasterize (agent/art/cyborg/sheet.txt)"
-      ]
-    },
-    {
-      "id": "verify-explore-numbers",
-      "title": "kb: verify.txt player walk numbers are stale",
-      "state": "idea",
-      "at": "2026-12-06 14:00",
-      "after": [],
-      "notes": [
-        "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
-        "2026-12-06 with the cyborg form; over 20 s: find a reduction",
-        "the explorer prints the line now (tests/explore.zig)"
-      ]
-    },
-    {
       "id": "perf-tick-flat",
       "title": "perf: a tick costs 0.06 ms in debug and fast alike",
       "state": "idea",
@@ -695,17 +496,6 @@
       ]
     },
     {
-      "id": "idea-leo-side-checks",
-      "title": "leopard checks for side and back views",
-      "state": "idea",
-      "at": "2026-12-06 17:10",
-      "after": [],
-      "notes": [
-        "checks14/15 assume facing down: 6 rosettes, a mark on every region",
-        "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
-      ]
-    },
-    {
       "id": "review-nav-wide",
       "title": "review.js: 140 step buttons run off the page width",
       "state": "idea",
@@ -724,18 +514,6 @@
       "notes": [
         "layout.Sprite is x, y, cell, size: no share; px page vampire_night.zig dithers in 2d",
         "engine change (renderer sprite field or cell bits + shader); the vampire lane waits on it"
-      ]
-    },
-    {
-      "id": "vampire-kb-drift",
-      "title": "vampire kb lines that disagree with kb/design.txt",
-      "state": "idea",
-      "at": "2026-12-06 17:30",
-      "after": [],
-      "notes": [
-        "forms-plan.txt: no bats; design.txt (later): a bat swarm, and the tree has swarm_2",
-        "faces agent/art/vampire/face_*.txt draw orange eyes; design.txt: red eyes always",
-        "morphs.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
       ]
     },
     {
@@ -836,17 +614,6 @@
       ]
     },
     {
-      "id": "debt-max-ui-stale",
-      "title": "debt.json: the ui budget line says 751 of max_ui 768",
-      "state": "idea",
-      "at": "2026-12-06 21:15",
-      "after": [],
-      "notes": [
-        "scene.max_ui is 928; the bag excludes talk and menu (windows test)",
-        "re-measure (bag at 262 wide, talk + menu) and rewrite or drop the debt line"
-      ]
-    },
-    {
       "id": "adpcm-lean-bounds",
       "title": "adpcm codec: lean proof that every decode step stays in i16",
       "state": "idea",
@@ -855,6 +622,17 @@
       "notes": [
         "sfx-adpcm-1: corner histories plus linearity, argued next to the test",
         "verify.txt: unbounded input wants lean"
+      ]
+    },
+    {
+      "id": "bag-drop-in-order",
+      "title": "bag: a left item dropped in the grid lands in item order, not there",
+      "state": "idea",
+      "at": "2026-12-06 21:50",
+      "after": [],
+      "notes": [
+        "Bag.kept_item sorts kept items by enum order; the cursor then shows another item",
+        "seen in ui-bag-2 captures (drop frame); same as the old Kept row"
       ]
     },
     {
@@ -888,14 +666,14 @@
       ]
     },
     {
-      "id": "kb-stale-lines",
-      "title": "stale or cut kb lines found by the lost-work audit",
+      "id": "south-edge-groups",
+      "title": "south band: edge_groups never used, birch stems stand in the front row",
       "state": "idea",
-      "at": "2026-12-07 01:10",
+      "at": "2026-12-06 23:59",
       "after": [],
       "notes": [
-        "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
-        "audit agent/crew/lost-work-1/result.txt"
+        "fields.south_row tests y + 3 == h - forest_band (60): y + 3 is always odd (61, 63)",
+        "so the meadow-facing row takes inner_groups with birch; likely meant 61 (forest-floor)"
       ]
     },
     {
@@ -909,6 +687,26 @@
       "notes": [
         "refsound.zig built; ~25 files: animals, steps, machinery, ambience",
         "no ogg decoder in std for measuring"
+      ]
+    },
+    {
+      "id": "comments-pass",
+      "title": "src comment pass: ~1177 comment lines in 139 files",
+      "state": "ready",
+      "at": "2026-12-05 23:20",
+      "after": [
+        "combat-old3",
+        "card-perks",
+        "cyborg-dash",
+        "leopard-game",
+        "vampire-eyes",
+        "kite-flat-order",
+        "ambience-unbake"
+      ],
+      "notes": [
+        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
+        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
+        "why lines allowed (the user 2026-12-06)"
       ]
     },
     {
@@ -938,15 +736,82 @@
       ]
     },
     {
-      "id": "consumables-3",
-      "title": "consumables: Scare 'em flare, Slowheal, Ragebait",
+      "id": "followup-12-06",
+      "title": "follow up: open items and questions from the 2026-12-06 lanes",
+      "state": "ready",
+      "at": "2026-12-06 02:40",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
+        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
+        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
+      ]
+    },
+    {
+      "id": "morph-cyborg",
+      "title": "cyborg morph in detail, in and back, effects and sounds",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
+      "after": [
+        "cyborg-dash"
+      ],
+      "notes": [
+        "kb/morphs.txt morph decisions"
+      ]
+    },
+    {
+      "id": "morph-leopard",
+      "title": "leopard morph in detail, in and back, effects and sounds",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
+      "after": [
+        "leopard-game"
+      ],
+      "notes": [
+        "kb/morphs.txt morph decisions"
+      ]
+    },
+    {
+      "id": "cyborg-phase-2-moves",
+      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
+      "state": "ready",
+      "at": "2026-12-06 23:20",
+      "after": [
+        "cyborg-dash"
+      ],
+      "notes": [
+        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
+        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
+        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
+      ]
+    },
+    {
+      "id": "vampire-moves",
+      "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
+      "state": "ready",
+      "at": "2026-12-07 00:20",
+      "after": [
+        "vampire-eyes"
+      ],
+      "notes": [
+        "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
+        "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
+        "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
+      ]
+    },
+    {
+      "id": "fatigue",
+      "title": "Fatigue: per-face cracks and hardening on machines, 3 pips above",
       "state": "ready",
       "at": "2026-12-07 01:10",
       "after": [
-        "bag-kept-5"
+        "kite-flat-order"
       ],
       "notes": [
-        "decided 2026-12-04 kb/features.txt 168-169",
+        "accepted 2026-12-05 \"fatigue looks nice\"; kb/mob-specialties.txt 309-321",
+        "only the kite drum crack exists (Reel.zig)",
         "audit agent/crew/lost-work-1/result.txt"
       ]
     },
@@ -964,52 +829,43 @@
       ]
     },
     {
-      "id": "combo-sounds",
-      "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
+      "id": "hit-numbers",
+      "title": "hit numbers that pop off and fall, the big ones not huge",
       "state": "ready",
-      "at": "2026-12-07 01:15",
+      "at": "2026-12-07 01:10",
       "after": [
-        "hit-numbers"
+        "combat-old3"
       ],
       "notes": [
-        "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
+        "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
+        "design.txt affinity line",
+        "audit agent/crew/lost-work-1/result.txt"
       ]
     },
     {
-      "id": "combat-bag-hooks",
-      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
+      "id": "knock-collide",
+      "title": "any knocked body hurts what it hits; knocked into you deals extra",
       "state": "ready",
-      "at": "2026-12-07 02:15",
+      "at": "2026-12-07 01:10",
       "after": [
-        "bag-kept-5"
+        "combat-old3"
       ],
       "notes": [
-        "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)"
+        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
+        "audit agent/crew/lost-work-1/result.txt"
       ]
     },
     {
-      "id": "forms-round-2",
-      "title": "a wider preview round per form: further levels, new paths",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
+      "id": "tree-node-effects",
+      "title": "tree nodes take effect: body, signal and hands branches",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
       "after": [
-        "leopard-game",
-        "cyborg-game"
+        "card-perks"
       ],
       "notes": [
-        "grid pages, once the morph feedback is built"
-      ]
-    },
-    {
-      "id": "rock-tiers",
-      "title": "rock obstacles in three tiers the cyborg punch breaks",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "cyborg-game"
-      ],
-      "notes": [
-        "charge 1, 3, 5; they gate routes"
+        "only scariness and the pieces read the tree today",
+        "audit agent/crew/lost-work-1/result.txt"
       ]
     },
     {
@@ -1062,6 +918,165 @@
       "notes": [
         "band rows 16-31 cols 104-207; Weapon row and motion names exist",
         "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+      ]
+    },
+    {
+      "id": "forms-round-2",
+      "title": "a wider preview round per form: further levels, new paths",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "leopard-game",
+        "cyborg-game"
+      ],
+      "notes": [
+        "grid pages, once the morph feedback is built"
+      ]
+    },
+    {
+      "id": "rock-tiers",
+      "title": "rock obstacles in three tiers the cyborg punch breaks",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "cyborg-game"
+      ],
+      "notes": [
+        "charge 1, 3, 5; they gate routes"
+      ]
+    },
+    {
+      "id": "combat-frames",
+      "title": "combat: frames the branch moves lack",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [
+        "combat-old3"
+      ],
+      "notes": [
+        "branch moves reuse the motions back, sweep, thrust, chop; missing frames:",
+        "back cut strip, side cut turn frame, long greatsword lunge pose",
+        "a held frame for a late press, a smear per branch move"
+      ]
+    },
+    {
+      "id": "dusk-mist-seam",
+      "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
+      "state": "idea",
+      "at": "2026-12-06 00:30",
+      "after": [
+        "vampire-eyes"
+      ],
+      "notes": [
+        "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
+        "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
+      ]
+    },
+    {
+      "id": "cyborg-afterimage-tint",
+      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [
+        "cyborg-dash"
+      ],
+      "notes": [
+        "picked page: sky, blue, purple afterimages; the sprite has no tint (Cell: glow only)",
+        "bake three recolored dash strips or give Cell a ramp shift",
+        "now plain glowing copies: scene/player.zig add_afterimages"
+      ]
+    },
+    {
+      "id": "cyborg-walk-right-grade",
+      "title": "cyborg walk right grades 34 (pillow shading on the big arm plate)",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [
+        "cyborg-dash"
+      ],
+      "notes": [
+        "art.cyborg.look.move.right grades 34 (grades.txt): pillow shading on the arm plate",
+        "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
+        "then rerun agent/blender/cyborg_game.py and px rasterize (agent/art/cyborg/sheet.txt)"
+      ]
+    },
+    {
+      "id": "verify-explore-numbers",
+      "title": "kb: verify.txt player walk numbers are stale",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
+        "2026-12-06 with the cyborg form; over 20 s: find a reduction",
+        "the explorer prints the line now (tests/explore.zig)"
+      ]
+    },
+    {
+      "id": "idea-leo-side-checks",
+      "title": "leopard checks for side and back views",
+      "state": "idea",
+      "at": "2026-12-06 17:10",
+      "after": [
+        "leopard-game"
+      ],
+      "notes": [
+        "checks14/15 assume facing down: 6 rosettes, a mark on every region",
+        "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
+      ]
+    },
+    {
+      "id": "vampire-kb-drift",
+      "title": "vampire kb lines that disagree with kb/design.txt",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [
+        "vampire-eyes"
+      ],
+      "notes": [
+        "forms-plan.txt: no bats; design.txt (later): a bat swarm, and the tree has swarm_2",
+        "faces agent/art/vampire/face_*.txt draw orange eyes; design.txt: red eyes always",
+        "morphs.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
+      ]
+    },
+    {
+      "id": "debt-max-ui-stale",
+      "title": "debt.json: the ui budget line says 751 of max_ui 768",
+      "state": "idea",
+      "at": "2026-12-06 21:15",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "scene.max_ui is 928; the bag excludes talk and menu (windows test)",
+        "re-measure (bag at 262 wide, talk + menu) and rewrite or drop the debt line"
+      ]
+    },
+    {
+      "id": "kb-stale-lines",
+      "title": "stale or cut kb lines found by the lost-work audit",
+      "state": "idea",
+      "at": "2026-12-07 01:10",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "combo-sounds",
+      "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
+      "state": "ready",
+      "at": "2026-12-07 01:15",
+      "after": [
+        "hit-numbers"
+      ],
+      "notes": [
+        "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
       ]
     },
     {

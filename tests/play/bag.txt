@@ -1,16 +1,20 @@
 # bag playtest, dev start (every ring, both scrolls, the lantern, 8 hearts, the full vessel):
 #   ctl --launch --float @tests/play/bag.txt (release fast per playbooks/play-test.txt)
-# try, keys then pad: I / Tab / share opens the bag on the first kept ring; arrows / WASD /
+# try, keys then pad: I / Tab / share opens the bag on the first grid thing; arrows / WASD /
 # d-pad walk the hands row (left 3 slots, then the right hand's classes in cycle order) and
-# the Kept and Food grid, up and down jump to the nearest slot. E / Enter / cross lifts the
-# thing under the cursor, it rides the cursor; E / cross on a left slot sets it there (the
-# slot's old item goes to Kept), on Kept takes it out of the hand; a ring on the right row
-# or on food: a clunk, it stays lifted. In the right row lift a class and drop it on another
-# place: the order changes, close the bag and Right arrow / d-pad right cycles in that
-# order. Esc / circle / I puts a lifted thing back; with nothing lifted it closes the bag.
-# E on an apple eats it (hurt first). With 3 left items out of the hand, unslotting a fourth
-# is refused (Kept holds 4). The hud: one row, hearts, bars, left hand, right hand sign,
-# card minis; the toast under it.
+# the one item grid under it (8 x 3: the kept left items first, then the food stacks), up and
+# down jump to the nearest slot. E / Enter / cross lifts the thing under the cursor, it rides
+# the cursor; E / cross on a left slot sets it there (the slot's old item goes to the grid),
+# anywhere in the grid takes it out of the hand; a ring on the right row: a clunk, it stays
+# lifted. In the right row lift a class and drop it on another place: the order changes,
+# close the bag and Right arrow / d-pad right cycles in that order. Esc / circle / I puts a
+# lifted thing back; with nothing lifted it closes the bag. E on an apple eats it (hurt
+# first); a stack's count sits in its slot's corner. No key hints in the bag. Take all three
+# slotted items out of the hand: every one finds a place. The right row lists the blades,
+# then the spark and burst scrolls; on a scroll the item line names it. The hud: one row,
+# hearts, bars, left hand, right hand sign, card minis (wear 3 in the folio: right of the
+# hearts); the toast under it. Morph to the wolf: the right hand's sign goes, back to human it
+# returns.
 tp 40 29
 clock 20
 give apple 3

@@ -18,6 +18,7 @@ const scene = @import("../scene.zig");
 const Tree = @import("../tree.zig");
 const keycaps = @import("keycaps.zig");
 const health_rules = @import("../health.zig");
+const Player = @import("../Player.zig");
 
 pub const max_hearts = Tree.heart_cap / 2;
 pub const hud_margin = 4;
@@ -146,7 +147,7 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool) usize {
 
     const vessel = game.tree.stamina_max;
     n += left_hand(out[n..], game, @floatFromInt(left_x_for(hearts, vessel)));
-    if (game.player.shape().armed) {
+    if (shows_sign(game.player.shape())) {
         const sign = h.sign(@backingInt(game.player.weapon));
         const sign_cell = art.weapon_sign[sign.class][@backingInt(sign.pose)];
         const sign_x: f32 = @floatFromInt(sign_x_for(hearts, vessel));
@@ -159,6 +160,12 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool) usize {
     n += toast(out[n..], game);
     n += hint(out[n..], game, glyphs);
     return n;
+}
+
+// only a form that holds the right hand's classes shows their sign: the wolf's claws are none
+// and the sword there would mislead
+fn shows_sign(shape: *const Player.Form) bool {
+    return shape.armed and shape.weapon == null;
 }
 
 // the active left quickslot's item over three marks (empty, filled, active); it blinks when
@@ -340,7 +347,10 @@ comptime {
     while (hearts_n <= max_hearts) : (hearts_n += 1) {
         var vessel: u16 = Tree.start_stamina;
         while (vessel <= Tree.vessel_cap) : (vessel += Tree.vessel_step) {
-            const edge = minis_x_for(hearts_n, vessel) + Cards.slots * mini_pitch + hud_margin;
+            const minis_x = minis_x_for(hearts_n, vessel);
+            const hearts_end = hud_margin + (hearts_n - 1) * heart_pitch + heart_w;
+            if (minis_x < hearts_end) @compileError("the card minis over the hearts");
+            const edge = minis_x + Cards.slots * mini_pitch + hud_margin;
             if (edge > scene.min_view_w) @compileError("the hud row off the narrowest view");
             if (Game.bar_fill_total(vessel) > std.math.maxInt(u8)) @compileError("fill over u8");
         }
@@ -485,6 +495,37 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             try t.expectEqual(pieces, box_cells);
             try t.expect(trail_cells > 0);
             try t.expect(edge < scene.min_view_w);
+        }
+    }
+}
+
+test "the weapon sign only in a form that holds the right hand: human yes, wolf and cyborg no" {
+    for (std.enums.values(Player.FormId)) |id| {
+        try std.testing.expectEqual(id == .human, shows_sign(Player.forms.getPtrConst(id)));
+    }
+}
+
+test "the card minis: three worn stay right of the hearts and hands at every heart count" {
+    const t = std.testing;
+    var buf: [256]art.Sprite = undefined;
+    var health_max: u8 = Tree.start_health;
+    while (health_max <= Tree.heart_cap) : (health_max += 2) {
+        var g = Game.init_plain(&world_mod.overworld);
+        g.tree.max_health = health_max;
+        g.health = health_max;
+        for (&g.cards.worn, 0..) |*w, k| w.* = std.enums.values(Cards.Card)[k];
+        const hearts = health_max / 2;
+        const all = buf[0..draw(&buf, &g, false)];
+        var last_heart: f32 = 0;
+        for (all) |s| if (s.cell == art.heart_full) {
+            last_heart = @max(last_heart, s.x + heart_w);
+        };
+        const sign_end = sign_x_for(hearts, g.tree.stamina_max) + tile_px;
+        const x0: f32 = @floatFromInt(minis_x_for(hearts, g.tree.stamina_max));
+        const n = minis(&buf, &g, x0);
+        try t.expectEqual(@as(usize, Cards.slots), n);
+        for (buf[0..n]) |s| {
+            try t.expect(s.x >= last_heart and s.x >= @as(f32, @floatFromInt(sign_end)));
         }
     }
 }
