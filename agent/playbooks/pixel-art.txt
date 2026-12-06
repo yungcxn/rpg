@@ -36,6 +36,10 @@ facts of this sheet:
   px unshadow clears them, a px test guards the sprite regions (sprite_regions).
 - Thin art (grass blades, small items) gets flat normal overrides in assets/normals.png,
   computed bevels make 1 px blades shade navy.
+- Sheet bands (the user 2026-12-06: grown to 160 rows, one band per art lane, no claims clash):
+  123-125 pigeonhole down strips; 126-135 cyborg moves; 136-143 vampire morph; 144-151 tree
+  clusters; 152-155 robot verdicts (pigeonhole grab, kite); 156-159 spare. A lane draws new tiles
+  only in its band; a full band: stop and say so.
 - Sheet rows: 6-9 particle shapes (cols 0-31: 8 shapes, 2 per row, one cell per palette
   color, the pixel at 2,13 is the origin; the seed shape two-tone: its color plus
   palette.warm above; particles.shape_cell, flat normals at height 0 via

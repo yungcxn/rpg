@@ -131,7 +131,7 @@ pub fn debug_line(c: palette.Color, down: bool) u32 {
 
 test "sheet header and emptiness" {
     try std.testing.expectEqual(@as(u32, 208), sheet.w);
-    try std.testing.expectEqual(@as(u32, 2016), sheet.h);
+    try std.testing.expectEqual(@as(u32, 2560), sheet.h);
     try std.testing.expectEqual(@as(u32, 1664 / 2), material.w);
     try std.testing.expectEqual(sheet.h, material.h);
     comptime {
