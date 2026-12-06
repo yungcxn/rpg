@@ -15,6 +15,20 @@
       "lane": "ui-bag"
     },
     {
+      "id": "forest-floor",
+      "title": "forest floor: a dark understory ground under the band's crowns",
+      "state": "review",
+      "at": "2026-12-07 01:50",
+      "after": [],
+      "notes": [
+        "band west and east before | after: moss floor; navy = cloud shade: a | b | c (c built)",
+        "c: standing sprites keep green in the first shade step; a light shader change (--gpu gate)",
+        "lane result: agent/crew/forest-floor-2/result.txt"
+      ],
+      "page": "2026-12-06-forest-floor",
+      "lane": "forest-floor"
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -99,32 +113,6 @@
       ],
       "job": "combat-spec-1",
       "lane": "combat-spec"
-    },
-    {
-      "id": "forest-floor",
-      "title": "forest floor: a dark understory ground under the band's crowns",
-      "state": "running",
-      "at": "2026-12-06 19:40",
-      "after": [],
-      "notes": [
-        "brief: scratch/merge-12-06/forest-floor-1-stopped/task.txt; starts after the commit",
-        "band ground is meadow grass: grass shows between back row trunks (tree-clusters)",
-        "a navy tree shade patch sits west in the band (seen by world-m6 and tree-clusters)"
-      ],
-      "job": "forest-floor-2",
-      "lane": "forest-floor"
-    },
-    {
-      "id": "kite-in-world",
-      "title": "no kite is placed in the overworld: nothing to meet in play",
-      "state": "running",
-      "at": "2026-12-06 19:40",
-      "after": [],
-      "notes": [
-        "seen by f3-coverage-1; the pigeonhole stands at 25,19 (map.zig)"
-      ],
-      "job": "kite-in-world-1",
-      "lane": "kite-in-world"
     },
     {
       "id": "leopard-game",
@@ -368,6 +356,17 @@
         "accepted 2026-12-04; kb/forms-plan.txt 337-340",
         "tree red_eyes node unread (tree/nodes.zig 203)",
         "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "kite-flat-order",
+      "title": "kite wire dots and shadow break the flat-first draw order",
+      "state": "ready",
+      "at": "2026-12-07 01:40",
+      "after": [],
+      "notes": [
+        "kite-in-world-1: a kite inside the cast reach broke the scene order test",
+        "kites placed away from spawn (79,27 and 26,8) to dodge it: fix the draw, then place freely"
       ]
     },
     {

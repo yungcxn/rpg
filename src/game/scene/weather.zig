@@ -166,7 +166,7 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
     const t = std.testing;
     var g = Game.init(&world_mod.overworld);
     g.weather_forced = .{};
-    var buf: [2112]art.Sprite = undefined;
+    var buf: [2432]art.Sprite = undefined;
     const view = [2]f32{ 4000, 4000 };
     const cam = [2]f32{ 0, 0 };
     const count = struct {

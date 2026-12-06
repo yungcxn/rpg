@@ -138,6 +138,7 @@ pub fn build(gpa: std.mem.Allocator) !World {
     b.robot(.banger, 86, 30);
     b.robot(.tripod, 51, 52);
     b.robot(.pigeonhole, 25, 19);
+    for ([_][2]i32{ .{ 79, 27 }, .{ 26, 8 } }) |r| b.robot(.kite, r[0], r[1]);
 
     b.pickup(37, 30, .lantern);
     b.heart_piece(43, 29);

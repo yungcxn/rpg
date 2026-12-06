@@ -349,3 +349,24 @@ test "hit sparks land on the tripod's own ground, not eleven px above it" {
     }
     try t.expect(seen);
 }
+
+test "every kite the overworld places reaches its gust flight and its wire sweep hurts" {
+    const t = std.testing;
+    var placed: usize = 0;
+    for (world_mod.overworld.robot_kinds, 0..) |kind, i| {
+        if (kind != .kite) continue;
+        placed += 1;
+        var g = Game.init_plain(&world_mod.overworld);
+        const m = g.robots.middle(i);
+        g.player.place(.{ m[0] + 20, m[1] - 26 });
+        var swept = false;
+        for (0..400) |_| {
+            g.step(.empty);
+            swept = swept or g.robots.state[i] == .lunge;
+            if (g.health < max_health) break;
+        }
+        try t.expect(swept);
+        try t.expect(g.health < max_health);
+    }
+    try t.expect(placed >= 1);
+}
