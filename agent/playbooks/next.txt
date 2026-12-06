@@ -50,7 +50,8 @@ orchestrates, no subagents, no forks, no resumes).
 - start: zig run agent/tools/crew.zig -- <job dir> [--opus] [--turns n] [--tools ...] in a
   background shell; a lane: crew <job dir> --lane <name> --entry <id> from the main checkout
   (worktree made and checked by crew, caps and tools set, entry marked: a lane never starts
-  on a missing worktree, the user 2026-12-06); one start at a time, one job a shell (two
+  on a missing worktree, the user 2026-12-06); the brief's first line is "Job: <title>"
+  (crew --entry titles a new entry from it); one start at a time, one job a shell (two
   zig runs of crew.zig at once raced: one never started, 2026-12-04; never detached with
   setsid or &: only a tracked background shell shows in the session's task list and tells
   when it ends, the user 2026-12-05). Sonnet by default; read only (Read,Grep,Glob) unless

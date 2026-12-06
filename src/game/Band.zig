@@ -1,7 +1,7 @@
 //! the loaded part of the world: the view plus one padding all round, nothing outside runs
 
 const std = @import("std");
-const art = @import("../art.zig");
+const art = @import("art.zig");
 
 pub const padding_tiles = 14;
 pub const padding_px: f32 = padding_tiles * art.tile_px;

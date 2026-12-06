@@ -51,8 +51,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-06 04:35",
-      "secs": 103.047151281,
+      "at": "2026-12-06 13:09",
+      "secs": 104.773332245,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,11 +71,6 @@
     },
     {
       "at": "2026-12-05 00:00",
-      "what": "shortcut: assets/menu.png has no builder in the repo (tree-2 and tree-3 used a scratch converter, sources kept in agent/crew/tree-3/atlas-builder); port it into px before the next menu art change",
-      "note": ""
-    },
-    {
-      "at": "2026-12-05 00:00",
       "secs": 93.7,
       "budget": 90,
       "cmd": "zig run agent/tools/ctl.zig -- --launch",
@@ -89,10 +84,15 @@
       "note": ""
     },
     {
-      "at": "2026-12-06 04:35",
-      "secs": 23.72006498,
+      "at": "2026-12-06 13:09",
+      "secs": 26.44560797,
       "budget": 20,
       "cmd": "zig build",
+      "note": ""
+    },
+    {
+      "at": "2026-12-06 00:00",
+      "what": "shortcut: Featherweight's card name breaks as Feather/weight without a hyphen (cards/info.zig name_break): the hyphenated line is wider than its plate by the margin; a wider plate or a narrower hyphen in the font clears it (a test in info.zig pins it)",
       "note": ""
     }
   ]

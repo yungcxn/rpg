@@ -27,12 +27,21 @@ pub fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(sfx.Sfx, u
     return n;
 }
 
-pub const all_calls = [_]*const call.Call{
+const birds = [_]*const call.Call{
     &calls.lark,      &calls.yellowhammer, &calls.wren,         &calls.chaffinch, &calls.great_tit,
     &calls.blackbird, &calls.pigeon,       &calls.reed_warbler, &calls.coot,      &calls.crow,
     &calls.owl,       &calls.ke_wick,      &calls.fox,          &calls.nightjar,  &calls.steps,
     &calls.twig,      &calls.trunk,        &calls.bubbles,      &calls.pipit,     &calls.quail,
 };
+const live_ones = [_]*const call.Call{
+    &calls.cicada,
+    &calls.cicada_abura,
+    &calls.higurashi,
+    &calls.frog,
+    &calls.frog_trill,
+    &calls.woodpecker,
+};
+pub const all_calls = birds ++ live_ones;
 pub const Counts = [all_calls.len]u32;
 
 pub fn index_of(c: *const call.Call) usize {

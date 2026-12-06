@@ -36,9 +36,6 @@ const frames_dir = "tests/golden/frames";
 const replay_tries = 4;
 const idle_ms = 1;
 
-const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
-const max_catchup_ticks = 5;
-
 var sprite_buf: [R.max_sprites]art.Sprite = undefined;
 var light_buf: [R.max_lights]art.Light = undefined;
 var block_buf: [world.max_blocks]art.Sprite = undefined;
@@ -327,9 +324,9 @@ pub fn main(init: std.process.Init) !void {
         };
 
         const now = renderer.seconds();
-        pending = @min(pending + now - last, max_catchup_ticks * tick_seconds);
+        const due = remote.due_ticks(&pending, now - last, renderer.windowless());
         last = now;
-        while (pending >= tick_seconds) : (pending -= tick_seconds) {
+        for (0..due) |_| {
             if (!remote.may_tick()) {
                 pending = 0;
                 break;
@@ -347,9 +344,9 @@ pub fn main(init: std.process.Init) !void {
             };
         }
 
-        look.draw_t = if (remote.paused) 1 else @floatCast(pending / tick_seconds);
+        look.draw_t = if (remote.paused) 1 else @floatCast(pending / control.tick_seconds);
         if (opts.headless and !remote.probe_pending) {
-            init.io.sleep(.fromMilliseconds(idle_ms), .awake) catch {};
+            if (due == 0) init.io.sleep(.fromMilliseconds(idle_ms), .awake) catch {};
             continue;
         }
         if (remote.probe_pending) renderer.request_probe();

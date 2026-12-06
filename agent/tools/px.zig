@@ -25,6 +25,7 @@ const grid_ops = @import("px/grid_ops.zig");
 const font = @import("px/font.zig");
 const cards = @import("px/cards.zig");
 const tree_buds = @import("px/tree_buds.zig");
+const tree_bake = @import("px/tree_bake.zig");
 const spots = @import("px/spots.zig");
 const kinks = @import("px/kinks.zig");
 
@@ -44,6 +45,14 @@ const commands = [_]Command{
         \\hud minis) and set it into the menu atlas under the skill tree, rows 81 on
         ,
         .run = cards.command,
+    },
+    .{
+        .name = "tree",
+        .args = "<tree.tri> [atlas.png]",
+        .help =
+        \\render the skill tree (tree_menu.py) over its sky into the menu atlas rows 0..720
+        ,
+        .run = tree_bake.command,
     },
     .{
         .name = "treebuds",
@@ -426,6 +435,7 @@ test {
     _ = shot;
     _ = spots;
     _ = kinks;
+    _ = tree_bake;
     _ = rake;
     _ = blade;
     _ = @import("px/overlay.zig");

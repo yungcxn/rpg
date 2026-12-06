@@ -26,7 +26,7 @@ pub const Footing = cre.Footing;
 pub const no_bump = 255;
 pub const Knock = @import("robots/Knock.zig");
 pub const creatures = cre.creatures;
-pub const Band = @import("robots/Band.zig");
+pub const Band = @import("Band.zig");
 const pick_for = cre.pick_for;
 const grazer = cre.grazer;
 

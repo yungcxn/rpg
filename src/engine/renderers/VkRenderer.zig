@@ -281,6 +281,10 @@ pub fn pad(self: *const @This()) ?Renderer.Pad {
     return null;
 }
 
+pub fn windowless(self: *const @This()) bool {
+    return self.base.window == null;
+}
+
 pub fn seconds(self: *const @This()) f64 {
     if (self.base.window != null) return c.glfwGetTime();
     const ns = std.Io.Clock.awake.now(io.get()).nanoseconds;

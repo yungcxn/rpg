@@ -56,6 +56,12 @@ facts of this sheet:
   90-96. Free to grow into: row 43 from col 17, rows
   41-42 from col 11, rows 63-64 cols 8-23, rows 74-75 cols 0-45, and everything right of
   col 40 above row 65 except rows 19-20 and 44-45.
+- Skill tree (assets/menu.png rows 0-720, layout in README): never edited by hand. Change
+  agent/blender/tree_menu.py, export it (blender -b --factory-startup -P agent/blender/
+  export.py -- agent/blender/tree_menu.py out.tri, about 3 min, heavy.zig), then
+  zig build px -- tree out.tri bakes the render over the sky (rows 612-631 are the dithered
+  haze, sky_at in px/tree_bake.zig); px raster out.tri tree prints the grid and the structure
+  and botany problems, which also fail the bake. Under row 720: px treebuds, px cards.
 
 normals and height (assets/normals.png):
 

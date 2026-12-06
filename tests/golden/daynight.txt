@@ -38,7 +38,7 @@ tick=2100 hour=0.33 x=640.0 y=464.0 tile=40,30 dir=down mode=idle move=light1 we
 tick=2160 hour=0.40 x=640.0 y=464.0 tile=40,30 dir=down mode=idle move=light1 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=488.0,390.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=2220 hour=0.47 x=640.0 y=464.0 tile=40,30 dir=down mode=idle move=light1 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=1 cam=488.0,390.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=2250 hour=0.50 x=640.0 y=464.0 tile=40,30 dir=down mode=idle move=light1 weapon=rusty mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=488.0,390.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=6 stamina=100.0
-sound rms_db=-31.4 peak_db=-14.1 silent=0.00 clipped=0 clicks=0
-loudness place=field hour=8.0 weather=clear lufs=-29.8
-loudness place=field hour=22.0 weather=clear lufs=-27.9
+sound rms_db=-31.1 peak_db=-14.4 silent=0.00 clipped=0 clicks=0
+loudness place=field hour=8.0 weather=clear lufs=-28.8
+loudness place=field hour=22.0 weather=clear lufs=-27.3
 loudness place=field hour=23.5 weather=clear lufs=-26.0

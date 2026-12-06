@@ -174,7 +174,7 @@ test "cicadas sing in choruses by day, never as a drone, the higurashi at dusk" 
     for (0..ten_minutes) |i| {
         const tick: u32 = @intCast(i);
         const c = cicada(tick, 12) orelse continue;
-        try t.expect(c == .cicada or c == .cicada_abura);
+        try t.expect(c == &calls.cicada or c == &calls.cicada_abura);
         noon_calls += 1;
         longest_quiet = @max(longest_quiet, tick - last);
         last = tick;
@@ -184,11 +184,11 @@ test "cicadas sing in choruses by day, never as a drone, the higurashi at dusk" 
     var dusk: u32 = 0;
     for (0..ten_minutes) |i| {
         const c = cicada(@intCast(i), 18) orelse continue;
-        try t.expectEqual(sfx.Sfx.higurashi, c);
+        try t.expectEqual(&calls.higurashi, c);
         dusk += 1;
     }
     try t.expect(dusk > 0);
-    for (0..ten_minutes) |i| try t.expectEqual(@as(?sfx.Sfx, null), cicada(@intCast(i), 23));
+    for (0..ten_minutes) |i| try t.expect(cicada(@intCast(i), 23) == null);
 }
 
 test "cicada calls never overlap each other" {
@@ -202,10 +202,21 @@ test "cicada calls never overlap each other" {
 }
 
 test "a cicada call ends before the next one of its chorus starts" {
-    const synth = @import("engine").synth;
-    for ([_]sfx.Sfx{ .cicada, .cicada_abura, .higurashi }) |s| {
-        try std.testing.expect(sfx.samples.get(s).len * ticks_per_second <
-            call_gap_ticks * synth.rate);
+    for ([_]*const call.Call{ &calls.cicada, &calls.cicada_abura, &calls.higurashi }) |c| {
+        var most: u64 = 0;
+        for (1..20) |seed| {
+            var voice: call.Voice = .{};
+            voice.start(.{ .call = c, .seed = @intCast(seed * 7919), .gain = 255, .pan = 0 });
+            var frames: u64 = 0;
+            var dry: [2 * 256]i32 = undefined;
+            var send: [256]i32 = undefined;
+            while (voice.first != null) : (frames += 256) {
+                @memset(&dry, 0);
+                voice.add(&dry, &send);
+            }
+            most = @max(most, frames);
+        }
+        try std.testing.expect(most * ticks_per_second < call_gap_ticks * engine.synth.rate);
     }
 }
 
@@ -213,20 +224,23 @@ test "places: frogs and water louder nearer the pond, woodpecker by day" {
     const t = std.testing;
     const minutes = 5 * 60 * ticks_per_second;
     const pond: Where = .{ .tick = 0, .hour = 22, .water = .{ 16, 0 }, .at = .{ 0, 0 } };
-    const pond_night = heard(0, minutes, pond);
-    try t.expect(pond_night.get(.frog) + pond_night.get(.frog_b) >= 30);
+    const frogs = called(0, minutes, pond);
+    try t.expect(frogs[index_of(&calls.frog)] + frogs[index_of(&calls.frog_trill)] >= 30);
     var pond_day = pond;
     pond_day.hour = 12;
-    const pond_noon = heard(0, minutes, pond_day);
-    try t.expectEqual(@as(u32, 0), pond_noon.get(.frog) + pond_noon.get(.frog_b));
-    const dry = heard(0, minutes, .{ .tick = 0, .hour = 22, .at = .{ 0, 0 } });
-    try t.expectEqual(@as(u32, 0), dry.get(.frog) + dry.get(.water));
+    const pond_noon = called(0, minutes, pond_day);
+    try t.expectEqual(@as(u32, 0), pond_noon[index_of(&calls.frog)] +
+        pond_noon[index_of(&calls.frog_trill)]);
+    const dry_where: Where = .{ .tick = 0, .hour = 22, .at = .{ 0, 0 } };
+    const dry = called(0, minutes, dry_where);
+    try t.expectEqual(@as(u32, 0), dry[index_of(&calls.frog)] + dry[index_of(&calls.frog_trill)]);
+    try t.expectEqual(@as(u32, 0), heard(0, minutes, dry_where).get(.water));
     const woods: Where = .{ .tick = 0, .hour = 10, .near = near_to(.forest, 2), .at = .{ 0, 0 } };
-    const woods_day = heard(0, minutes, woods);
-    try t.expect(woods_day.get(.woodpecker) >= 5);
+    const woods_day = called(0, minutes, woods);
+    try t.expect(woods_day[index_of(&calls.woodpecker)] >= 5);
     var woods_late = woods;
     woods_late.hour = 23;
-    try t.expectEqual(@as(u32, 0), heard(0, minutes, woods_late).get(.woodpecker));
+    try t.expectEqual(@as(u32, 0), called(0, minutes, woods_late)[index_of(&calls.woodpecker)]);
 }
 
 test "falloff: full at the source, quieter away, silent at the reach" {
@@ -262,6 +276,6 @@ test "a bang near: the day's birds keep quiet, the other sounds go on" {
     scared.scared = true;
     try t.expect(total(called(0, ten, noon), &day_birds) >= 5);
     try t.expectEqual(@as(u32, 0), total(called(0, ten, scared), &day_birds));
-    const cicadas = heard(0, ten, scared);
-    try t.expect(cicadas.get(.cicada) + cicadas.get(.cicada_abura) > 0);
+    const cicadas = called(0, ten, scared);
+    try t.expect(cicadas[index_of(&calls.cicada)] + cicadas[index_of(&calls.cicada_abura)] > 0);
 }
