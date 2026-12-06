@@ -1,20 +1,6 @@
 {
   "entries": [
     {
-      "id": "leopard-full",
-      "title": "leopard: ear D, side and up outline repaired, the full leo on one page",
-      "state": "review",
-      "at": "2026-12-07 00:00",
-      "after": [],
-      "notes": [
-        "1 neck: 3 wine spots (right; left mirrors) 2 jab and kick with body motion, 4 facings",
-        "side strongest; down and up drafts weaker (the job says so); churn over the walk bar",
-        "lane result: agent/crew/leopard-full-2/result.txt"
-      ],
-      "page": "2026-12-06-leopard-full-2",
-      "lane": "leopard-full"
-    },
-    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -102,13 +88,76 @@
     {
       "id": "combat-classes",
       "title": "combat: a lane per class",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
+      "state": "running",
+      "at": "2026-12-06 19:40",
       "after": [],
       "notes": [
         "plan: agent/crew/combat-plan-1/result.txt minus arts (design.txt 2026-12-06)",
         "spec lane first, after cyborg-3, morph-vampire, robots-verdicts merge; cols 104-207 bands",
         "tree _art nodes need new perks; flexible frame count per strip"
+      ],
+      "job": "combat-spec-1",
+      "lane": "combat-spec"
+    },
+    {
+      "id": "forest-floor",
+      "title": "forest floor: a dark understory ground under the band's crowns",
+      "state": "running",
+      "at": "2026-12-06 19:40",
+      "after": [],
+      "notes": [
+        "brief: scratch/merge-12-06/forest-floor-1-stopped/task.txt; starts after the commit",
+        "band ground is meadow grass: grass shows between back row trunks (tree-clusters)",
+        "a navy tree shade patch sits west in the band (seen by world-m6 and tree-clusters)"
+      ],
+      "job": "forest-floor-2",
+      "lane": "forest-floor"
+    },
+    {
+      "id": "kite-in-world",
+      "title": "no kite is placed in the overworld: nothing to meet in play",
+      "state": "running",
+      "at": "2026-12-06 19:40",
+      "after": [],
+      "notes": [
+        "seen by f3-coverage-1; the pigeonhole stands at 25,19 (map.zig)"
+      ],
+      "job": "kite-in-world-1",
+      "lane": "kite-in-world"
+    },
+    {
+      "id": "recorder-sim-commands",
+      "title": "recorder drops fresh dev form robot kind: their replay diverges",
+      "state": "running",
+      "at": "2026-12-06 19:40",
+      "after": [],
+      "notes": [
+        "a live session using them replays from another state (Recorder.sim_commands)"
+      ],
+      "job": "recorder-sim-1",
+      "lane": "recorder-sim"
+    },
+    {
+      "id": "vampire-mist-hidden",
+      "title": "vampire change: the mist at the feet spawns but never shows",
+      "state": "running",
+      "at": "2026-12-06 19:40",
+      "after": [],
+      "notes": [
+        "morph-vampire-1: counted by the test, invisible in captures even at z 2"
+      ],
+      "job": "vampire-mist-1",
+      "lane": "vampire-mist"
+    },
+    {
+      "id": "leopard-game",
+      "title": "the leopard form in the game",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "roll and strike chain, night look, sound, wiring",
+        "morph in and out on a page first; its tree branch levels wired"
       ]
     },
     {
@@ -225,30 +274,6 @@
         "no text turns a page yet; the controls menu lacks action icons"
       ],
       "lane": "ui-bag"
-    },
-    {
-      "id": "forest-floor",
-      "title": "forest floor: a dark understory ground under the band's crowns",
-      "state": "ready",
-      "at": "2026-12-06 22:50",
-      "after": [],
-      "notes": [
-        "brief: scratch/merge-12-06/forest-floor-1-stopped/task.txt; starts after the commit",
-        "band ground is meadow grass: grass shows between back row trunks (tree-clusters)",
-        "a navy tree shade patch sits west in the band (seen by world-m6 and tree-clusters)"
-      ]
-    },
-    {
-      "id": "cyborg-phase-2-moves",
-      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
-      "state": "ready",
-      "at": "2026-12-06 23:20",
-      "after": [],
-      "notes": [
-        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
-        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
-        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
-      ]
     },
     {
       "id": "code-structure",
@@ -646,6 +671,17 @@
       ]
     },
     {
+      "id": "idea-judge-leo-negatives",
+      "title": "art judge misses all leopard round 8 rejections",
+      "state": "idea",
+      "at": "2026-12-06 19:25",
+      "after": [],
+      "notes": [
+        "leopard-full-1 run: calibrate/negatives.txt caught 0/3 (reject yes in both orders)",
+        "its picks on leopard art carry no weight until judge.txt is tuned on them"
+      ]
+    },
+    {
       "id": "sheet-clear-blocks",
       "title": "sheet: claimed and clear-by-rule tiles look free to px free and lanes",
       "state": "idea",
@@ -666,26 +702,6 @@
       "notes": [
         "world/types.zig imports items.zig: FormId reaches Player/Form.zig, kit.zig, sfx.zig",
         "so tools/world.zig embeds sfx.pcm; types could take the item enum alone (~1 s a run)"
-      ]
-    },
-    {
-      "id": "recorder-sim-commands",
-      "title": "recorder drops fresh dev form robot kind: their replay diverges",
-      "state": "idea",
-      "at": "2026-12-06 20:40",
-      "after": [],
-      "notes": [
-        "a live session using them replays from another state (Recorder.sim_commands)"
-      ]
-    },
-    {
-      "id": "kite-in-world",
-      "title": "no kite is placed in the overworld: nothing to meet in play",
-      "state": "idea",
-      "at": "2026-12-06 21:00",
-      "after": [],
-      "notes": [
-        "seen by f3-coverage-1; the pigeonhole stands at 25,19 (map.zig)"
       ]
     },
     {
@@ -741,29 +757,6 @@
       ]
     },
     {
-      "id": "vampire-mist-hidden",
-      "title": "vampire change: the mist at the feet spawns but never shows",
-      "state": "idea",
-      "at": "2026-12-06 23:55",
-      "after": [],
-      "notes": [
-        "morph-vampire-1: counted by the test, invisible in captures even at z 2"
-      ]
-    },
-    {
-      "id": "leopard-game",
-      "title": "the leopard form in the game",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "leopard-full"
-      ],
-      "notes": [
-        "roll and strike chain, night look, sound, wiring",
-        "morph in and out on a page first; its tree branch levels wired"
-      ]
-    },
-    {
       "id": "ref-sounds",
       "title": "reference sounds: the first freesound search",
       "state": "ready",
@@ -803,15 +796,31 @@
       ]
     },
     {
-      "id": "rock-tiers",
-      "title": "rock obstacles in three tiers the cyborg punch breaks",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
+      "id": "cyborg-phase-2-moves",
+      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
+      "state": "ready",
+      "at": "2026-12-06 23:20",
       "after": [
-        "cyborg-game"
+        "combat-classes"
       ],
       "notes": [
-        "charge 1, 3, 5; they gate routes"
+        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
+        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
+        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
+      ]
+    },
+    {
+      "id": "vampire-moves",
+      "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
+      "state": "ready",
+      "at": "2026-12-07 00:20",
+      "after": [
+        "combat-classes"
+      ],
+      "notes": [
+        "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
+        "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
+        "needs the combat-spec form hooks; its own band"
       ]
     },
     {
@@ -825,6 +834,18 @@
       ],
       "notes": [
         "grid pages, once the morph feedback is built"
+      ]
+    },
+    {
+      "id": "rock-tiers",
+      "title": "rock obstacles in three tiers the cyborg punch breaks",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "cyborg-game"
+      ],
+      "notes": [
+        "charge 1, 3, 5; they gate routes"
       ]
     },
     {
