@@ -368,3 +368,10 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   showman head sprites. but also have 2 extra versions with a adjusted head+face as the eyes
   look weird they are not looking good when you just downscale, faces will look weird and
   uncanny"; the leopard face page: "probably drop that old one".
+2026-12-06 leopard round 8: "the leo needs another round. the head from the side is screwed! on
+  1 and 2 ... and the 3 and 4 are extremely uncanny what is this? wtf"; "it became bugged
+  somehow aswell can you adjust the visual output quality? this is round whatnot". The sealed
+  critic had called 3 and 4 natural at 1x: miscalibrated.
+2026-12-06 leopard method: "2 and 3. 1 is not a generic solution. q2 is a question for the
+  future not now. and q3 yes like you think. fix still visual pixel bugs in those bodies but
+  movement is fine"

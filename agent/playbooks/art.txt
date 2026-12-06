@@ -4,6 +4,11 @@ The user's bar is a release title; the agent's own art has been judged far below
 (taste.txt). The goal of this playbook: nothing reaches the user that the agent's own
 checks would reject, and every user verdict sharpens those checks.
 
+0. round log (the user 2026-12-06): while a visual entry is open, agent/art/rounds/<asset>.txt
+   logs every round in detail: drafts (paths), what changed and why, the user's verdict in
+   their words, the critic's verdict beside it, and the mistakes never to repeat. Every
+   round's brief reads it first. When the entry is done, its drafts, scratch, pages and the
+   round log go; only lasting lessons move to kb and taste.txt.
 0. the method (the user 2026-12-05, after the tree seam survived three rounds: "why do you
    take so long on such easy tasks? your tooling is weak"; picks graded A to C in chat):
 - real references first: agent/reference holds many games' sheets; kb/references.txt

@@ -1,0 +1,225 @@
+leopard round log (written 2026-12-06 from crew results, taste.txt, kb/design.txt; no kb/morphs.txt
+leopard line exists). Wish (design.txt, user 2026-12-04): leopard morph "like the one piece
+character (rob lucci) in his hybrid form", inspiration only; upright striker, tall, lean, muscular,
+long tail; roll on all fours, 1-2 bounds. Build order cyborg, vampire, leopard.
+Lane of rounds 4-8: /home/can/Documents/rpg-lanes/leopard4 (scratch under agent/crew/scratch-
+leopard-N/). Path check done 2026-12-06 by glob: see each round. Review pages dir
+/home/can/Documents/rpg-review/2026-12-0*-leopard*: glob found no files there, so all pages gone
+(not verified by listing the dir itself).
+
+== round 1 (2026-12-05) ==
+takes: a, b, c bodies; roll 2 takes; 3 kits; night step. Sonnet.
+drafts/scratch: scratch-leopard/ (leopard.py, lib.py, look.py) in lane rpg-lanes/leopard: gone
+  (no lane dir found). Page dir 2026-12-05-leopard: gone.
+change: first round.
+result.txt: empty (agent/crew/leopard-1/result.txt). Ran out of turns, no result.
+critic's verdict: none. Round 2's brief (main session) says: at 1x the three bodies read as dark
+  lumpy figures, ink outline and dark coat swallow the form, cat head, rosettes, tail do not read,
+  front a noisy blob, the moves the same.
+user's verdict: none, never reached the user.
+mistakes: no early result.txt (turn cap hit); dark coat; 3d head read as bean; one shared
+  timeline for all actions (a facing's keys overwrote another's, tail never showed from front).
+
+== round 2 (2026-12-05) ==
+takes: body a striker (dark torn trousers, bare spotted chest, fists up), b hunter (fur to paws,
+  wrap), c brawler (broad, ruff, shorts, wrapped fists), all ~34 px; roll skim / arc; kits strike
+  chain, pounce from stalk, tail lash; night view (day, night -2, night with eye light).
+  Sand coat, hand drawn heads per facing (heads.py) pasted at the head bone.
+drafts/scratch: scratch-leopard-2/ in rpg-lanes/leopard: gone (no lane dir found). 855 MB then.
+  Page 2026-12-05-leopard: gone. Result: agent/crew/leopard-2/result.txt exists.
+change vs 1: dropped dark coat, ink rosette noise, 3d head, shared timeline; new 5-step stand-in
+  material remapped to sand/orange/rust, wine rosettes; drawn heads.
+critic's verdict: none (no px grade, px film, judge, critic run; only own look at 1x/6x).
+  Own weak spots: stoic mouth mascot-like, pale parts read as vest, c's peach wraps pink blobs,
+  few rosettes, strike chain barely shows from side, roll facing down a crouched cat, night
+  muzzle blue-purple.
+user's verdict: "the leopard movement and hit ideas are okay but the graphics are horrible he
+  looks to feminine and not really like a leopard more like a cat. suggest multiple things and
+  look how the morphs look now to get a styl"
+mistakes: bright sand coat; hand drawn round cartoon face pasted on; slim waist, narrow pinched
+  stance (main session's diagnosis, brief of round 3); style not matched to the 3d dark morphs;
+  no px grade/judge; job wrote result.txt outside job dir (brief conflict).
+
+== round 3 (2026-12-05) ==
+takes: a pit fighter (rust coat, torn trousers, wraps), b ruin hunter (brass pauldron, strap,
+  lamp, greave), c night prowler (melanistic warm black), d feral (gold coat, hunched, ruff).
+  Style study of approved morphs first. 3d head, heavy build, rosettes as dark rings.
+drafts/scratch: scratch-leopard-3/ in rpg-lanes/leopard3: gone (no lane dir found). 316 MB then.
+  Page 2026-12-05-leopard-3: gone. Result: agent/crew/leopard-3/result.txt exists.
+change vs 2: dropped sand/hand drawn face for muted morph-style palette, 3d head, heavy masculine
+  build; moves from round 2 kept; guard opened to fists at hips; walk lean reduced.
+critic's verdict: 4 sealed sonnet passes. Style a3 b2 c2 d2-2.5; leopard read a2.5 b2 c2 d3 (of 5);
+  "none reads as a leopard" at 1x beside morphs; front on all lean to bear. Checks: structure 0
+  problems, px grade 96-100. Judge not run.
+user's verdict: none, never shown (round 4 brief: critics said bears front on).
+mistakes: brief asked heavy build and thick jaw, which reads bear; muted palette hides the gold
+  coat and rosettes; navy coat lost outline; c read as bear/otter; d orange head cap stair-
+  steps; gear read as costume; hit moves and roll not re-rendered; game frame tab not checked
+  headless.
+
+== round 4 (2026-12-05) ==
+takes: a clear gold coat with black rosettes and tear lines; b morph muted (dark gold to rust);
+  c deep amber. One body (~34 px, lean, long chest, small head longer muzzle, torn navy shorts,
+  tail two dark rings). Step 2 moves on a: roll (two bounds, turn in air on second), strike chain.
+drafts/scratch: rpg-lanes/leopard4/agent/crew/scratch-leopard-4/ exists (leopard.py LEO=a|b|c;
+  539 MB then). Critics critic1-5 in scratch-leopard-4/critics: not found by glob (unknown).
+  Page 2026-12-05-leopard-4: gone. Result: agent/crew/leopard-4/result.txt exists.
+change vs 3: lean not heavy, gold palette question as real renders, face marks (tear lines,
+  white chin, pale ear spots), rosettes as rings.
+critic's verdict: 5 sealed passes; leopard read 2/5 for a, b, c in the last; a cheetah/generic
+  cat, b bear/dog (best style 3.5-4), c fox/tiger. Swings between feminine (thin) and bear
+  (wide); head the constant failure. px grade roll right 86, roll down 40 (not fixed).
+user's verdict: "the A leo is nice, from the front his ears look too big and he misses dots a
+  bit ... the leo is walking unnaturally but in general its nice so we dont need that much
+  adjustments" then "i fear that the leo is boring when compared with the others" and
+  "exaggerate it more. i'd like to have the leo in the game as a more comic character. as wolf
+  and vamp are more scary, the leo should be comic like and exaggerated. maybe you could also
+  adjust visually different leos? with more changes? i wanna have a big variety to consider in
+  my decision."
+mistakes: ear bases read as brows/second eyes; eyes, tears, nose, mouth merged in one ink row;
+  tear lines are a cheetah mark; rosettes 2-3 px blobs; snout hardly juts in profile; navy shorts
+  read as a patch splitting the body; white ear spots read as eyes from behind; lone 1 px marks
+  merged away without a detail material; roll/down grade failures left; walk unnatural.
+
+== round 5 (2026-12-05) ==
+takes (six, scratch-leopard-5/leo5.py LEO5=a..f): a swagger (huge chest, narrow hips, bounce),
+  b big head (head 2x, grin, hop), c noodle (lanky, very long tail, floppy), d bruiser (egg body,
+  pot belly, rolling strut), e showman (slim, cheek ruff, drooping whiskers, tiptoe prance),
+  f sneak (deep crouch, high steps). All gold with denser rosettes, smaller ears set back.
+drafts/scratch: rpg-lanes/leopard4/agent/crew/scratch-leopard-5/ exists (774 MB then). Critics
+  ~/Documents/rpg-crew/leopard-5/critic1-6: gone (glob found none). Page 2026-12-05-leopard-5:
+  gone. Result: agent/crew/leopard-5/result.txt exists.
+change vs 4: from one body to six far-apart comic takes, exaggerated models.
+critic's verdict: 6 sealed passes; last: male-leopard read E 4, A C D 3, B F 2 (of 5); comedy
+  3-4; variety 3/5; A and D one bulky family, B and F one small family, B house cat/kitten.
+user's verdict: "the leos are not really nice, its too goofy. it can be comically and a bit funny
+  but not too goofy. the fat ones and weird looking ones are fully weird. i want you to come up
+  with another wave of tries. suggest ones like A and ones like F and ones likes E but different
+  ofc and then 3 you think about. no huge heads or fat ones. and no unreal looking walking. arms
+  should move not fully abnormally like the swagger."
+mistakes: huge heads, fat bodies, abnormal walk and arm swing (user named); really 3-4 choices
+  not 6; profile heads read as wedge with white tip; E least comic and risks feminine; navy shorts
+  as a band; one call denied (needless copy to /tmp); comic ask vs art.txt "not goofy" went too
+  far to goofy.
+
+== round 6 (2026-12-05) ==
+takes (six, scratch-leopard-6/leo6.py LEO6=a..f, numbered 1-6): 1 swagger, 2 sneak, 3 showman,
+  4 boxer, 5 loafer, 6 duelist. All gold, real proportions, head scale 1.22, no shorts, waist
+  narrower than chest, no hip sway. Each tied to named refs (SWATKats, ChesterCheetah, LionKing
+  Sheet2, BrutalPawsofFury Sheet4).
+drafts/scratch: rpg-lanes/leopard4/agent/crew/scratch-leopard-6/ exists (791 MB then; leo6_v1..v5
+  kept). Critics ~/Documents/rpg-crew/leopard-6/critic1-5: gone. Page 2026-12-05-leopard-6: gone.
+  Result: agent/crew/leopard-6/result.txt exists.
+change vs 5: normal heads, athletic builds, attitude instead of deformed shapes, natural arm swing,
+  shorts dropped, vampire pane added (but see mistakes).
+critic's verdict: 5 sealed passes; last: male leopard 3/5 for all six; funny-not-goofy 1:3 2:4 3:3
+  4:4 5:4 6:3; walk 1:3 2:2 3:2 4:3 5:3 6:3 (2, 3 read as hopping); variety 2/5 every pass.
+  Rosettes read as black blotches at 1x. Verdicts swing (loafer 2, 4, 4, 4).
+user's verdict: "where tf is my vampire face? why is it away in the preview of leo" (vampire pane
+  used raw vampire.py, no eyes); "the leos are way nicer. keep them adjust them only a little. 1:
+  make them lesser tall. then, dont make so many movement frame in one type of movement its not
+  fitting to the style really. then: moving changes way too much pixels it looks to much like a
+  3d render ... the rest is nice. only for wagger sneak showman and boxer i like those 4."
+mistakes: vampire pane built from raw render without face (round 6 task did not check it);
+  too tall (34-38 px vs werewolf 33); 8 walk / 4 idle frames, too many; pixel churn reads as 3d
+  render; sneak/showman hop walks; front walks show little arm swing; eyes 1-2 px, muzzle read
+  as fox/beak; cyborg pane from round 5 raster, werewolf pane the level 1 sheet row.
+
+== round 7 (2026-12-05 page; user answer 2026-12-06) ==
+takes (kept 4, scratch-leopard-7/leo7.py = copy of leo6.py): 1 swagger, 2 sneak, 3 showman,
+  4 boxer. Each page pane shows round 6 | round 7. 5 and 6 dropped.
+drafts/scratch: rpg-lanes/leopard4/agent/crew/scratch-leopard-7/ exists (leo7.py, compose.py,
+  churn.py, page7.py, refblobs.py, lib.py). Page 2026-12-05-leopard-7: gone. Crew dir leopard-7
+  (first run, turn cap after 30 turns, no result, no scratch; result empty); leopard-7-2 is the
+  rerun, result exists.
+change vs 6: each take scaled about its feet to 33 px (swagger 37, sneak 36, showman 38, boxer 34
+  before; scale .88/.91/.86/.96); walk 4 frames (was 8), idle 2 (was 4), held twice as long;
+  head, torso, tail pixel-identical across frames (whole-px bobs only), tail frozen in walks.
+  Refs: Illusion of Gaia walk 4 per facing; Zelda 3 and EarthBound NPC 2; game werewolf idle 2
+  walk 4; player idle 2 walk 6. Churn mean changed px/step, aligned +-2: refs median 274. Walk
+  right: swagger 214->171, sneak 210->144, showman 219->184, boxer 160->134 (down/up/idle in
+  result.txt).
+critic's verdict: none, sealed critic skipped (turn cap). Own reading only. Vampire pane left
+  out: inputs r_vampire_cold_idle.txt and r_vampire_cold_mist.txt existed nowhere. px raster 0
+  errors, 0 islands in 72 frames, grade 92-100.
+user's verdict: "i need leopard round 8 with swagger and boxer both with the showman head
+  sprites. but also have 2 extra versions with a adjusted head+face as the eyes look weird they
+  are not looking good when you just downscale, faces will look weird and uncanny"; leopard face
+  page: "probably drop that old one".
+mistakes: no critic, no vampire pane; 6x lock seams, other tabs, game frame not checked; round 6
+  already under the refs' churn median, so the churn count did not match the "3d render" look
+  (job's own guess: shading flicker); shoulder roll and tail motion lost; sneak idle still moves
+  head (churn 139->122); downscaled 3d eyes uncanny (user).
+
+== round 8 (2026-12-06) ==
+takes: 1 swagger body + round 7 showman head; 2 boxer body + showman head; 3 swagger + hand drawn
+  head/face stamp; 4 boxer + same stamp (down, right, back of head for up; left mirrored). 33 px,
+  4 walk, 2 idle, pixel-still parts, 1 px shoulder roll kept. Two crew runs: leopard-8 and
+  leopard-8-2 (fixes). Bodies from round 7 out/ files, no blender re-render.
+drafts/scratch: rpg-lanes/leopard4/agent/crew/scratch-leopard-8/ exists (head.py, compose.py,
+  holes.py, page8.py, churn.py, look.py ...). Critic images in /home/can/Documents/rpg-crew/
+  leopard-8 and leopard-8-2 (take1..4 _1x/_6x png, round7_showman_1x/6x png, run.jsonl): exist.
+  Face and head sheets: agent/crew/leopard-8-look/heads.png, faces.png. r8-strips (files only):
+  per take 1-4: idle/walk x down/right/up, game, face_N_down/right/up, w_N_right/down (pngs).
+  Page 2026-12-06-leopard-8: gone (glob). leopard-8-look task: unknown, not in sources.
+change vs 7: faces: 2x2 ink eyes, no eye whites, taller ears, one light muzzle shape, 2 px rust
+  nose (2x1 eyes first, critic read no eyes). Run 2: ink spots on coat and rust ear backs for
+  idle up; down eyes one px wider (gap 2 to 3 px); smirk as 1 px mouth shift; take 2 and 4 walk
+  right head lifted 1 px with neck row (now 34 px tall); take 4 dark mass lightened (5 ink px to
+  sand, 4 px arm/ribs to orange); holes beside head filled with outline (not asked).
+  Churn aligned, walk right medians 167, 132, 167, 133 (bar 280; round 7: 172 swagger, 133
+  boxer). 0 islands in 72 frames, grade 100 on 24 strips. Head stamp identical in all walk
+  frames; limb px over edge up to 2 right, 11 down, 21 up.
+critic's verdict: run 1 sealed second pass ranks 4,3,2,1: 1 and 2 eyes still goggles/squints,
+  weird-eyes complaint not fixed; 3 and 4 natural at 1x, mostly same character (simpler, cuter,
+  grin gone); 2 head merges into arm, no neck; 4 hunched; back of head blank orange. Run 2 last
+  pass: picks take 4 then 3; 1 and 2 eyes still weird; 4 walk right "slightly less" hunched but
+  not fixed; 2 walk right black wedge instead of neck; smirk weak; 3 eyes close in one pass
+  (opposite in the pass before). Result of run 1 noted: critic had called 3 and 4 natural at
+  1x - taste.txt: miscalibrated.
+user's verdict: "the leo needs another round. the head from the side is screwed! on 1 and 2 ...
+  and the 3 and 4 are extremely uncanny what is this? wtf"; "it became bugged somehow aswell can
+  you adjust the visual output quality? this is round whatnot".
+mistakes: run 1 did not re-open agent/reference or catalog, faces from notes only, no playbook
+  re-read; critic first run in a background subshell; step 2 face crop clipped the muzzle (20 ->
+  24 px), down and up crops seen only with the old crop; left facing (mirrored) never checked;
+  head not diffed across all frames in run 1; "bugged" output: cause unknown (sources silent).
+
+== never again (mistake, round it cost) ==
+- start without an early result.txt, hit the turn cap with nothing (round 1, again 7 first run)
+- dark/ink coat swallowing the form (1); bright cartoon sand coat + pasted round cartoon face,
+  slim pinched waist, feminine read (2, user named)
+- heavy build + thick jaw = bear; muted palette hides gold coat and rosettes (3, 4)
+- pushing exaggeration: huge heads, fat bodies, abnormal walk/arm swing (5, user named: too goofy)
+- navy shorts as a band splitting the body (4, 5, 6)
+- rosettes as blobs; eyes, tears, nose, mouth merged in one ink row; 1 px marks without a detail
+  material (4 onward)
+- eyes 1-2 px from a downscaled 3d head, uncanny (6, 7, 8; user named in 7 and 8)
+- profile/side head reads wedge, beak, fox (5, 6, 8; user: "head from the side is screwed")
+- vampire pane without face / missing or partial (6 user "where tf is my vampire face", 7 left
+  out, 8 idle right only)
+- too tall (6), too many frames (6), pixel churn like a 3d render (6) - all user named
+- critics' verdicts swing and miscalibrated (3, 4, 5, 6, 8: sealed critic called 3 and 4 natural,
+  user: extremely uncanny); passing on the critic's word alone cost round 8
+- critic skipped (7); refs/playbooks not re-opened (8)
+- grade failures left unfixed (4 roll 86, down 40); crops that clip; tabs unchecked headless (3-8)
+- morph panes from stale rasters (4-6: round 4 refs, round 5 cyborg, old hud frame in 6)
+
+== kept (user liked / asked to keep) ==
+- take a of round 4: clear gold coat with black rosettes ("the A leo is nice"); design.txt: keep
+  gold coat with black rosettes, comic but not goofy: no huge head, no fat body, real walk,
+  natural arm swing. Fix asked: ears smaller from the front, more dots.
+- round 2: the movement and hit ideas ("okay"): roll two bounds on all fours turning on the second;
+  strike chain (jab, cross, high kick, spin kick); pounce from stalk; tail lash (kits not rebuilt
+  on later bodies).
+- round 6: "way nicer", keep bodies, only takes 1 swagger, 2 sneak, 3 showman, 4 boxer (5 loafer,
+  6 duelist dropped); only change: lower height, fewer frames, less pixel churn.
+- round 7 (user answer): swagger and boxer bodies, with the showman head sprites; plus two
+  adjusted head+face versions.
+- height 33 px (werewolf 33 facing down, 36 right); walk 4 frames, idle 2, held twice as long;
+  head, torso, tail pixel-still, 1 px shoulder roll (round 7 values; round 8 walk right takes
+  2 and 4 now 34 px).
+- user in round 7 on the face page: "probably drop that old one" (the hand drawn / 3d face page).
+- face stamp question: user said "yes and no suggest both" (design.txt): 3d face and hand drawn
+  stamp side by side after body pick. Round 8's drawn head was judged uncanny by the user.
+- unknown: whether the user wants round 8 take 1-4 anything; they gave no pick.

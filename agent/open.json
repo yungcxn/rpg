@@ -1,20 +1,6 @@
 {
   "entries": [
     {
-      "id": "leopard-8",
-      "title": "leopard round 8: swagger and boxer with the showman head",
-      "state": "review",
-      "at": "2026-12-06 03:00",
-      "after": [],
-      "notes": [
-        "critic picks 4 then 3; 1 and 2 keep round 7 eyes (as asked)",
-        "still weak: take 4 walk right a bit hunched, take 2 neck a black wedge",
-        "churn all pass (132 to 167 against 280)"
-      ],
-      "page": "2026-12-06-leopard-8",
-      "lane": "leopard4"
-    },
-    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -55,9 +41,152 @@
       "at": "2026-12-06 01:55",
       "after": [],
       "notes": [
+        "many done (the user 2026-12-06), the rest later",
         "say \"art reference folder done\" when finished",
-        "keep kitframes/ (rendered frames), README.txt, fetch.py; leopard-8, churn-2 read it now"
+        "keep kitframes/, README.txt, fetch.py"
       ]
+    },
+    {
+      "id": "leopard-9",
+      "title": "leopard round 9: raster fix (2) and hand keyed heads (3)",
+      "state": "running",
+      "at": "2026-12-06 01:39",
+      "after": [],
+      "notes": [
+        "bodies swagger, boxer: movement kept, pixel bugs fixed",
+        "2: generic raster downscale fix; 3: heads hand pixeled over refs",
+        "read agent/art/rounds/leopard.txt first"
+      ],
+      "job": "leopard-9",
+      "lane": "leopard9"
+    },
+    {
+      "id": "gold-swap",
+      "title": "a gold card on a free slot opens the slot pick to swap",
+      "state": "running",
+      "at": "2026-12-06 03:30",
+      "after": [],
+      "notes": [
+        "the user 2026-12-06; kb/design.txt"
+      ],
+      "job": "gold-swap-1",
+      "lane": "gold-swap"
+    },
+    {
+      "id": "mob-padding",
+      "title": "actors load only in the view plus a fixed padding",
+      "state": "running",
+      "at": "2026-12-06 03:30",
+      "after": [],
+      "notes": [
+        "the user 2026-12-06: one padding for every kind; outside nothing simulated",
+        "find what the sim does now; verify per playbooks/verify.txt"
+      ],
+      "job": "mobs-1",
+      "lane": "mobs"
+    },
+    {
+      "id": "specialties-rules",
+      "title": "specialties as answered: lawn edge, crab 4 ways, clink, Footing",
+      "state": "running",
+      "at": "2026-12-06 03:30",
+      "after": [],
+      "notes": [
+        "check the code against kb/design.txt 2026-12-06; build what differs"
+      ],
+      "job": "mobs-1",
+      "lane": "mobs"
+    },
+    {
+      "id": "watch-loop",
+      "title": "gate speed: measure, incremental build, split golden, test modules",
+      "state": "running",
+      "at": "2026-12-06 03:30",
+      "after": [],
+      "notes": [
+        "a one line edit 93 s full, 16 ms incremental; cold gate ~11 min (all files)",
+        "gate --full stays for save points; watcher must not race the cache",
+        "golden split 2 to 4 ways; fewer test binaries only if measured"
+      ],
+      "job": "gate-speed-1",
+      "lane": "gate-speed"
+    },
+    {
+      "id": "agent-lean-cut",
+      "title": "agent/ cut against the code: 117k to 63k words",
+      "state": "running",
+      "at": "2026-12-06 04:10",
+      "after": [],
+      "notes": [
+        "audit: agent/crew/agent-lean-1/result.txt; 11 files still unread",
+        "code fixes: raster.zig named consts, px help, a sheet map test",
+        "unpicked ideas to a decided against kb (the user 2026-12-06)"
+      ],
+      "job": "agent-lean-2",
+      "lane": "agent-lean"
+    },
+    {
+      "id": "combat-branch",
+      "title": "combat: the branch table and movement in code",
+      "state": "running",
+      "at": "2026-12-06 04:10",
+      "after": [],
+      "notes": [
+        "classes picked (kb/design.txt combat overhaul)"
+      ],
+      "job": "combat-branch-1",
+      "lane": "combat-branch"
+    },
+    {
+      "id": "heart-pickup",
+      "title": "heart pieces as a world pickup",
+      "state": "running",
+      "at": "2026-12-06 04:10",
+      "after": [],
+      "notes": [
+        "only tests and the dev start call Game.add_heart_piece"
+      ],
+      "job": "heart-pickup-1",
+      "lane": "heart-pickup"
+    },
+    {
+      "id": "tap-queue",
+      "title": "input: a tap queue with a release tick per tap",
+      "state": "running",
+      "at": "2026-12-06 04:10",
+      "after": [],
+      "notes": [
+        "taps with step 1 between lose the second press (tests/live/cards.txt)",
+        "the slot pick golden depends on the start deck (cards.zig)"
+      ],
+      "job": "tap-queue-1",
+      "lane": "tap-queue"
+    },
+    {
+      "id": "verify-catchup",
+      "title": "verify catch up: a gate line for logic with no verify",
+      "state": "running",
+      "at": "2026-12-06 04:10",
+      "after": [],
+      "notes": [
+        "health follows the tree in the lean model (full as a parameter)",
+        "flat_rect: a comptime check per real plate"
+      ],
+      "job": "verify-catchup-1",
+      "lane": "verify-catchup"
+    },
+    {
+      "id": "visual-method",
+      "title": "the complaint list per asset as a check",
+      "state": "running",
+      "at": "2026-12-06 04:10",
+      "after": [],
+      "notes": [
+        "named spots, 6x before | after in each result (art.txt 0)",
+        "then critics with crops and complaints, an outline kink check"
+      ],
+      "job": "visual-method-1",
+      "lane": "visual-method"
     },
     {
       "id": "ambience-5",
@@ -81,16 +210,6 @@
       ]
     },
     {
-      "id": "combat-branch",
-      "title": "combat: the branch table and movement in code",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "classes picked (kb/design.txt combat overhaul)"
-      ]
-    },
-    {
       "id": "creatures-next",
       "title": "creatures: kite and pigeonhole",
       "state": "ready",
@@ -111,16 +230,6 @@
         "dash, cannon and punch 5 levels, saber 3 (picked); morph in and out",
         "fix first: the chop lays the blade flat, the stab sits 5 px high",
         "cannon.zig 888 lines: split into cannon/"
-      ]
-    },
-    {
-      "id": "heart-pickup",
-      "title": "heart pieces as a world pickup",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "only tests and the dev start call Game.add_heart_piece"
       ]
     },
     {
@@ -187,17 +296,6 @@
       "notes": [
         "tripod look a, crab looks a and c fail the check (drafts)",
         "a group weld drops lines under 5 px: weld per pair"
-      ]
-    },
-    {
-      "id": "tap-queue",
-      "title": "input: a tap queue with a release tick per tap",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "taps with step 1 between lose the second press (tests/live/cards.txt)",
-        "the slot pick golden depends on the start deck (cards.zig)"
       ]
     },
     {
@@ -271,28 +369,6 @@
       ]
     },
     {
-      "id": "verify-catchup",
-      "title": "verify catch up: a gate line for logic with no verify",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "health follows the tree in the lean model (full as a parameter)",
-        "flat_rect: a comptime check per real plate"
-      ]
-    },
-    {
-      "id": "visual-method",
-      "title": "the complaint list per asset as a check",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "named spots, 6x before | after in each result (art.txt 0)",
-        "then critics with crops and complaints, an outline kink check"
-      ]
-    },
-    {
       "id": "world-m6",
       "title": "world: 3d tree species, undergrowth, the south forest band",
       "state": "ready",
@@ -305,18 +381,6 @@
       ]
     },
     {
-      "id": "agent-lean-cut",
-      "title": "agent/ cut against the code: 117k to 63k words",
-      "state": "ready",
-      "at": "2026-12-05 23:20",
-      "after": [],
-      "notes": [
-        "audit: agent/crew/agent-lean-1/result.txt; 11 files still unread",
-        "code fixes: raster.zig named consts, px help, a sheet map test",
-        "unpicked ideas to a decided against kb (the user 2026-12-06)"
-      ]
-    },
-    {
       "id": "comments-pass",
       "title": "src comment pass: ~1177 comment lines in 139 files",
       "state": "ready",
@@ -326,49 +390,6 @@
         "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
         "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
         "why lines allowed (the user 2026-12-06)"
-      ]
-    },
-    {
-      "id": "watch-loop",
-      "title": "an incremental watch dev loop",
-      "state": "ready",
-      "at": "2026-12-05 23:30",
-      "after": [],
-      "notes": [
-        "an edit 93 s full, 16 ms with -fincremental --watch, map edit 11 s",
-        "ctl --launch and the gate must not race the watcher's cache",
-        "the gate stays a full build"
-      ]
-    },
-    {
-      "id": "gold-swap",
-      "title": "a gold card on a free slot opens the slot pick to swap",
-      "state": "ready",
-      "at": "2026-12-06 01:10",
-      "after": [],
-      "notes": [
-        "the user 2026-12-06; kb/design.txt"
-      ]
-    },
-    {
-      "id": "mob-padding",
-      "title": "actors load only in the view plus a fixed padding",
-      "state": "ready",
-      "at": "2026-12-06 01:10",
-      "after": [],
-      "notes": [
-        "the user 2026-12-06: one padding for every kind; outside nothing simulated",
-        "find what the sim does now; verify per playbooks/verify.txt"
-      ]
-    },
-    {
-      "id": "specialties-rules",
-      "title": "specialties as answered: lawn edge, crab 4 ways, clink, Footing",
-      "state": "ready",
-      "at": "2026-12-06 01:10",
-      "after": [],
-      "notes": [
-        "check the code against kb/design.txt 2026-12-06; build what differs"
       ]
     },
     {
@@ -494,7 +515,7 @@
       "state": "ready",
       "at": "2026-12-05 00:00",
       "after": [
-        "leopard-8"
+        "leopard-9"
       ],
       "notes": [
         "roll and strike chain, night look, sound, wiring",
@@ -520,7 +541,7 @@
       "state": "ready",
       "at": "2026-12-05 00:00",
       "after": [
-        "leopard-8"
+        "leopard-9"
       ],
       "notes": [
         "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",

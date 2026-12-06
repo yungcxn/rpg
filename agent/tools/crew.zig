@@ -8,7 +8,10 @@
 // each, for the board (the main session never reads it). Sonnet by default; --opus only for
 // hard work sonnet failed at.
 // usage: zig run agent/tools/crew.zig -- <job dir> [--opus] [--usd n] [--turns n]
-//        [--tools Read,Grep,Glob] [--sealed]
+//        [--tools Read,Grep,Glob] [--sealed] [--lane name] [--entry id]
+//   --lane: runs in ~/Documents/rpg-lanes/<name>, made from HEAD when missing (run from the main
+//   checkout), with lane defaults (3 usd, 300 turns, writing tools); --entry: that open.json
+//   entry turns running with its job and lane.
 //        crew check [dir]: every job (agent/crew and below) still marked running: alive and
 //        for how long, or lost (its process gone, no end reported)
 // every job runs in auto permission mode: the same safety classifier as the main session
@@ -20,6 +23,7 @@
 const std = @import("std");
 const Io = std.Io;
 const judge = @import("judge.zig");
+const work = @import("work.zig");
 
 pub const Opts = struct {
     model: []const u8 = "sonnet",
@@ -27,7 +31,15 @@ pub const Opts = struct {
     turns: []const u8 = "30",
     tools: []const u8 = "Read,Grep,Glob",
     sealed: bool = false,
+    lane: ?[]const u8 = null,
+    entry: ?[]const u8 = null,
+    cwd: ?[]const u8 = null,
 };
+
+const lanes_dir = "Documents/rpg-lanes";
+const lane_usd = "3";
+const lane_turns = "300";
+const lane_tools = "Read,Grep,Glob,Bash,Write,Edit";
 
 const rules =
     \\You are a crew member started by a tool, not talking to a person. Your whole brief is
@@ -65,7 +77,10 @@ pub fn main(init: std.process.Init) !void {
         return w.interface.flush();
     }
     _ = std.os.linux.setpgid(0, 0);
-    const parsed = try run_job(io, arena, &env, args[1], try parse(args[2..]));
+    var opts = try parse(args[2..]);
+    if (opts.lane) |lane| opts.cwd = try open_lane(io, arena, &env, lane);
+    if (opts.entry) |id| try mark_running(io, arena, id, args[1], opts.lane);
+    const parsed = try run_job(io, arena, &env, args[1], opts);
     if (parsed.is_error) std.process.exit(1);
 }
 
@@ -79,7 +94,8 @@ pub fn run_job(
     const root = Io.Dir.cwd();
     const task_path = try std.fs.path.join(arena, &.{ job, "task.txt" });
     const task = try root.readFileAlloc(io, task_path, arena, .unlimited);
-    const named = if (opts.sealed) try root.realPathFileAlloc(io, job, arena) else job;
+    const absolute = opts.sealed or opts.cwd != null;
+    const named = if (absolute) try root.realPathFileAlloc(io, job, arena) else job;
     const prompt = try std.fmt.allocPrint(arena, "job dir: {s}\n\n{s}", .{ named, task });
     const meta_path = try std.fs.path.join(arena, &.{ job, "meta.txt" });
     const pid = std.os.linux.getpid();
@@ -98,7 +114,9 @@ pub fn run_job(
     var child = try std.process.spawn(io, .{
         .argv = try argv(arena, opts, prompt),
         .environ_map = env,
-        .cwd = if (opts.sealed) .{ .path = job } else .inherit,
+        .cwd = if (opts.sealed)
+            .{ .path = job }
+        else if (opts.cwd) |w| .{ .path = w } else .inherit,
         .stdin = .ignore,
         .stdout = .pipe,
         .stderr = .{ .file = stderr_file },
@@ -319,14 +337,64 @@ test "running_pid reads the pid line of a running meta" {
 
 fn usage() noreturn {
     std.debug.print(
-        "usage: crew <job dir> [--opus] [--usd n] [--turns n] [--tools a,b] [--sealed]\n",
+        "usage: crew <job dir> [--opus] [--usd n] [--turns n] [--tools a,b] [--sealed]\n" ++
+            "       [--lane name] [--entry id]\n",
         .{},
     );
     std.process.exit(2);
 }
 
+/// The lane's worktree under ~/Documents/rpg-lanes, made from HEAD when missing; run from the
+/// main checkout. A worktree git did not make is an error, never a silent cwd.
+fn open_lane(
+    io: Io,
+    arena: std.mem.Allocator,
+    env: *const std.process.Environ.Map,
+    lane: []const u8,
+) ![]const u8 {
+    const home = env.get("HOME") orelse return error.NoHome;
+    const path = try std.fs.path.join(arena, &.{ home, lanes_dir, lane });
+    const src = try std.fs.path.join(arena, &.{ path, "src" });
+    if (Io.Dir.cwd().access(io, src, .{})) |_| return path else |_| {}
+    const made = try std.process.run(arena, io, .{
+        .argv = &.{ "git", "worktree", "add", "--detach", path, "HEAD" },
+    });
+    Io.Dir.cwd().access(io, src, .{}) catch {
+        std.debug.print("crew: git worktree add {s} failed: {s}\n", .{ path, made.stderr });
+        return error.LaneNotMade;
+    };
+    return path;
+}
+
+/// The entry turns running with its job and lane, so the board shows it from the start.
+fn mark_running(
+    io: Io,
+    arena: std.mem.Allocator,
+    id: []const u8,
+    job: []const u8,
+    lane: ?[]const u8,
+) !void {
+    const root = Io.Dir.cwd();
+    const open = try work.load(work.Open, io, arena, root, work.open_path);
+    const entries = try arena.dupe(work.Entry, open.entries);
+    for (entries) |*e| {
+        if (!std.mem.eql(u8, e.id, id)) continue;
+        e.state = .running;
+        e.at = try work.now(io, arena);
+        e.job = std.fs.path.basename(job);
+        if (lane) |l| e.lane = l;
+        const sorted = try work.sorted(arena, .{ .entries = entries });
+        const text = try work.render(arena, sorted);
+        return root.writeFile(io, .{ .sub_path = work.open_path, .data = text });
+    }
+    return error.UnknownEntry;
+}
+
 pub fn parse(args: []const []const u8) !Opts {
     var o: Opts = .{};
+    var usd: ?[]const u8 = null;
+    var turns: ?[]const u8 = null;
+    var tools: ?[]const u8 = null;
     var i: usize = 0;
     while (i < args.len) : (i += 1) {
         const a = args[i];
@@ -341,13 +409,21 @@ pub fn parse(args: []const []const u8) !Opts {
         if (i + 1 >= args.len) return error.MissingValue;
         i += 1;
         if (std.mem.eql(u8, a, "--usd")) {
-            o.usd = args[i];
+            usd = args[i];
         } else if (std.mem.eql(u8, a, "--turns")) {
-            o.turns = args[i];
+            turns = args[i];
         } else if (std.mem.eql(u8, a, "--tools")) {
-            o.tools = args[i];
+            tools = args[i];
+        } else if (std.mem.eql(u8, a, "--lane")) {
+            o.lane = args[i];
+        } else if (std.mem.eql(u8, a, "--entry")) {
+            o.entry = args[i];
         } else return error.UnknownOption;
     }
+    const lane = o.lane != null;
+    o.usd = usd orelse if (lane) lane_usd else o.usd;
+    o.turns = turns orelse if (lane) lane_turns else o.turns;
+    o.tools = tools orelse if (lane) lane_tools else o.tools;
     return o;
 }
 
@@ -388,6 +464,15 @@ fn argv(gpa: std.mem.Allocator, o: Opts, prompt: []const u8) ![]const []const u8
         prompt,
     });
     return out.toOwnedSlice(gpa);
+}
+
+test "options: a lane writes with lane caps unless told otherwise" {
+    const l = try parse(&.{ "--lane", "x", "--entry", "e", "--usd", "5" });
+    try std.testing.expectEqualStrings("x", l.lane.?);
+    try std.testing.expectEqualStrings("e", l.entry.?);
+    try std.testing.expectEqualStrings("5", l.usd);
+    try std.testing.expectEqualStrings(lane_turns, l.turns);
+    try std.testing.expectEqualStrings(lane_tools, l.tools);
 }
 
 test "options: sonnet and read only by default, opus and caps on request" {

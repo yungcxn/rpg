@@ -1,6 +1,10 @@
 next: the self-planning loop (the user drops wishes, answers q and taste tests, nothing else)
 
 session start (the hook prints work tree --short, debt, crew jobs, the last done lines):
+0. arm a Monitor on zig run agent/tools/work.zig -- watch (30 min, re-armed at expiry): the
+   user edits open.json too (the user 2026-12-06: monitor the worklog and act on it); a
+   change not made by the session is acted on at once (a new entry planned, an answer
+   recorded, a state the user moved followed).
 1. review and play entries are what the user looks at or plays: offer them when the user
    can judge; a stale one (its subject changed) is reshot or dropped.
 2. a decision is asked at once in chat (each self contained with options and a
@@ -43,10 +47,13 @@ orchestrates, no subagents, no forks, no resumes).
   (agent/crew/<job>/crew/<sub>/), reads their results and sums them up in its own; the
   main session reads only its direct jobs' result.txt. Depth 2 at most.
 - start: zig run agent/tools/crew.zig -- <job dir> [--opus] [--turns n] [--tools ...] in a
-  background shell, one job a shell (two zig runs of crew.zig at once raced: one never
-  started, 2026-12-04; never detached with setsid or &: only a tracked background shell
-  shows in the session's task list and tells when it ends, the user 2026-12-05). Sonnet by
-  default; read only (Read,Grep,Glob) unless it must
+  background shell; a lane: crew <job dir> --lane <name> --entry <id> from the main checkout
+  (worktree made and checked by crew, caps and tools set, entry marked: a lane never starts
+  on a missing worktree, the user 2026-12-06); one start at a time, one job a shell (two
+  zig runs of crew.zig at once raced: one never started, 2026-12-04; never detached with
+  setsid or &: only a tracked background shell shows in the session's task list and tells
+  when it ends, the user 2026-12-05). Sonnet by default; read only (Read,Grep,Glob) unless
+  it must
   write. Writing jobs run in their own worktree, job dir in main (playbooks/lanes.txt), in auto
   permission mode (the user 2026-12-04): tool names to --tools, rules (Bash(zig fmt:*)) to
   --allowedTools. A job that writes or runs anything needs --tools
