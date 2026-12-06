@@ -179,3 +179,41 @@ text fit (lane text-fit, 2026-12-05): src/game/fit.zig is the one routine
   hyphenated line is 1-2 px wider than its plate, a test pins it): a debt line.
 - not routed yet: the tree menu's boxes and tree_parts (lane tree-bud).
 
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+- m5 ui picks (the user 2026-12-03, review 2026-12-03-ui: "font b, and proposal is nice"):
+  font b (mixed case, caps 6 px, lowercase 4 px, variable width) for text, font a (caps 5
+  px) for labels, keys and counts; the plate frame with a label on its top edge, keycaps
+  in the controls menu, the bag grid with a cursor and an item line; motion (open 10+2
+  ticks, close 6, cursor glide 5, page turn 2+6); hud (stamina lag trail, empty flash,
+  hearts flash and chip); dialogue (letters drop in, machine static resolves, punctuation
+  pauses). Taken with it: use acts on the bag's selected item, talk timing changes.
+- m5 font, corrected (the user 2026-12-03): font b only, for everything (text, labels,
+  keys, counts), no font a; plus an animated cursive style and an animated bold of font b
+  for emphasis (markup in the strings). Overrides the font a part of "m5 ui picks".
+- hud weapon sign (the user 2026-12-03, asked in chat, agent pick): a small weapon icon by
+  the hearts and stamina, a short flip when the class swaps; lane ui-build builds it.
+- ui round 1 verdicts (the user 2026-12-05, page ui-look; the three window looks rejected):
+  the hearts keep their design, a bit smaller; the bars a bit thinner (not much) and on no
+  plate or widget; the weapon and held item part a new design; the talk window much wider
+  and a bit lower, never touching the screen's left, right or bottom edge; the text a middle
+  way between font b (cap 7) and face f (cap 6): font b's letters (the agent's reading of
+  "the font of above") restyled to fit better, the line gaps a bit tighter. Cards: the
+  images fit; Homesick breaks (Home- sick); Running on Fumes renamed Don't Stop; the
+  constant kind's blue edge is dull: other colors offered. Gold names always gild (a fix).
+- ui round 2 picks (the user 2026-12-05, page ui-look-2): the hud b (stacked, bare on the
+  world, ink ground shadows) laid out as two rows: the hearts and the bars beside them in one
+  row, the weapon, the held item (with its count) and the worn card minis in the next (the
+  agent's reading of "sword and card"); the hearts the step smaller (11x10, same design: the
+  user's earlier "scale down a bit"); the bars 1 px thinner, no plate. The face take 2: font
+  b at cap 7, x-height 5, T V Y narrowed 5 to 3, word space 2, line 10. The talk window 316
+  wide, 2 px from the left, right and bottom edges, ink and tin plates (round 1's b) for
+  every window. The constant cards' edge navy (navy, wine, ink); the minis' rim follows.
+- ui and cards answers (the user 2026-12-05, chat): the card name plate 2 px wider (the
+  margin waivers go); the pause menu draws over the hud corner (no problem); the gold name
+  plate 1 px taller (2 px between two name rows); taking a card off: the reverse tug (pulls
+  out, a beat, flies back to its pocket in a small arc with one flip, about 14 ticks, crinkle
+  then card_snap); the gold card whole bright gold with sparkle pixels (cards round 2), its
+  effect still in the art; stamina vessels make the bar longer (100 to 200), and the hud
+  follows max health and max stamina from the tree. A whole new heart or vessel refills health
+  or stamina to the new max; a lone piece does not (the user 2026-12-05, Game.add_heart_piece).

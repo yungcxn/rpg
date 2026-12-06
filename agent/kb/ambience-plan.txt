@@ -53,3 +53,14 @@ particle sounds plan (not built): a leaf shed tick and a spark or splash drop ea
 baked-free one shot; the mote and leaf events live in Game.zig/particles.zig (other lanes),
 so the sound half needs an event list from the sim (kind, position) per tick that ambience
 turns into poisson ticks by kind; first ask which particles the user wants heard.
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+- m4 sound (the user 2026-12-03, kb/ambience-plan.txt): live chip synth generators (no ai
+  textures, no baked variants as the way); a calm land with sparse irregular gusts; real
+  habitat birds (lark field, wren forest, reed bird pond, crow anywhere). Agent picks kept
+  until the user objects: cicadas one at a time, new generators integer from the start,
+  clear places within 5 lu, rain at most 5 lu over its place.
+- m4 after the listen page (the user 2026-12-03: "sounds are really nice"): a layer more
+  realistic, more sound variety, the night a bit more creepy in a natural way (nothing
+  supernatural: owls, a far fox scream, hushing insects, twigs, creaks). Agent picks kept
+  until the user objects: rare events with long irregular gaps, night still calm in lufs.

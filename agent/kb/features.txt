@@ -157,3 +157,37 @@ decisions for the user (two options each, the agent's recommendation):
   languages and glyphs later.
 - minimap: a) none, a map screen only (alttp); b) a corner minimap. Rec a: the 320x180 view
   has no room to spare.
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+the human (the user 2026-12-04, crew human-kit concept):
+- movement: swim (deep water, stamina); a deeper sea where no one can swim (the world's
+  edge); swim animations for each (the human and every form, read as that).
+- weapons and the special right hand items are human only; the left hand (not drawn on
+  the sprite) works in every form. People react to the form the player is in (they know
+  you in it, or take you for someone else).
+- consumables: Scare 'em (a flare: lights a spot, scares night creatures, marks a place),
+  Slowheal (heals over time), Ragebait (draws grazers and the collie's herd).
+- unlocks: every ability's first level is a found tool item; each form's first base
+  attack (the werewolf's scratch, the cyborg's blaster) is there from the start; later
+  levels by the tree.
+- more human tools and specialties: many more ideas (skylanders obstacles, zelda old to
+  new, pokemon and others), asked in q and a rounds.
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+- generic features q round (the user 2026-12-04, on kb/features.txt):
+  saving is not a target now (no save, slots or autosave work).
+  death: a death screen, creative and original, not like other games; the agent proposes
+  several different ones, the user picks; then the game restarts; the rest (checkpoints,
+  losses) is planned later.
+  hands: a constant left hand (the weapon and special items) and right hand (items, e.g.
+  consumables, stacking); the right hand never shows on the sprite. Replaces healing from
+  the paused bag as the use path (details: a q round when it is drafted).
+  progression: zelda style heart and stamina pieces, plus a full skill tree. A third
+  findable resource, the enhancer, is the skill point: the player spends enhancers and
+  unlocks branches (the user: "zweige"), like skyrim's perk trees in system, not in look.
+generic features (the user 2026-12-04, kb/features.txt):
+- one difficulty, no assists; tutorial by signs in the world only.
+- linux only; a string table for everything visible in game (names and all text),
+  english the default.
+- no minimap; a full map screen later (like skyrim's), not planned yet.
+- lock on: the soft assist now.

@@ -81,3 +81,9 @@ what each costs:
   calendar); the princess and the wolf get the clearest reasons.
 - C: most original mechanic (sound as gameplay, our audio is built for it); creature
   designs are animals (quadrupeds, crabs, spiders: the 3d pipeline pays off most here).
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+  gpu renderer in debian's blender); the drawn heads per facing pasted on 3d bodies (3d
+  faces at 10 px read as masks); the new player frames replace the old ones (old ones in
+  git, cbad0ed and before) because they move in every facing and the up / down rolls of the
+  old set did not read.

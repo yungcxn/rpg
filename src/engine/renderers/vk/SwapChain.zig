@@ -227,7 +227,7 @@ pub const Data = struct {
         const surface_format: c.VkSurfaceFormatKHR = choose_swap_surface_format(
             support_details.formats.?,
         );
-        const present_mode: c.VkPresentModeKHR = c.VK_PRESENT_MODE_FIFO_KHR;
+        const present_mode = choose_present_mode(support_details.present_modes orelse &.{});
 
         const img_format = surface_format.format;
         const extent = choose_swap_extent(
@@ -372,6 +372,30 @@ pub const Data = struct {
         alloc.free(self.imgs);
     }
 };
+
+// uncapped frames, the sim keeps its fixed ticks; mailbox does not tear, immediate may
+fn choose_present_mode(available: []const c.VkPresentModeKHR) c.VkPresentModeKHR {
+    for ([_]c.VkPresentModeKHR{
+        c.VK_PRESENT_MODE_MAILBOX_KHR,
+        c.VK_PRESENT_MODE_IMMEDIATE_KHR,
+    }) |wanted| {
+        if (std.mem.indexOfScalar(c.VkPresentModeKHR, available, wanted) != null) return wanted;
+    }
+    return c.VK_PRESENT_MODE_FIFO_KHR;
+}
+
+test "the present mode prefers mailbox, then immediate, and falls back to vsync" {
+    const t = std.testing;
+    const all = [_]c.VkPresentModeKHR{
+        c.VK_PRESENT_MODE_FIFO_KHR,
+        c.VK_PRESENT_MODE_IMMEDIATE_KHR,
+        c.VK_PRESENT_MODE_MAILBOX_KHR,
+    };
+    try t.expectEqual(c.VK_PRESENT_MODE_MAILBOX_KHR, choose_present_mode(&all));
+    try t.expectEqual(c.VK_PRESENT_MODE_IMMEDIATE_KHR, choose_present_mode(all[0..2]));
+    try t.expectEqual(c.VK_PRESENT_MODE_FIFO_KHR, choose_present_mode(all[0..1]));
+    try t.expectEqual(c.VK_PRESENT_MODE_FIFO_KHR, choose_present_mode(&.{}));
+}
 
 fn choose_swap_surface_format(
     available_formats: []c.VkSurfaceFormatKHR,

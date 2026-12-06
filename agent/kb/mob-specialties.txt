@@ -301,3 +301,42 @@ Left (art, not drawn here): the lawn patch, the lamp blink, the edge-on rolling 
 frames are reused), the collie's drawn ring, the tripod's stumble pose (the plant pose is reused).
 Left (design): the neighbour lawn shove; whether a rolling crab should clink hits; collie fetch
 pace; roll along eight directions.
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+- affinity (the user 2026-12-04, crew affinity): Fatigue is the first debuff (metal
+  remembers which way it was hit: faces crack from opposite hits, harden from the same,
+  3 cracks crazed, a heavy snaps the plate), shown as stacking debuffs on screen. Hitchers
+  rejected ("hard to do visually"). Wanted: combo sounds and comic style words, numbers or
+  effects that pop off and fall (all proposed); Glut and Drift shown visually with two new
+  local rules; more global system ideas.
+- affinity round 2 (the user 2026-12-05, crew affinity-2): Turnabout, Loud Words, Ballast,
+  Wake and Footing interest the user, all to be previewed before any pick (Waterline not
+  chosen).
+- affinity page 1 verdicts (the user 2026-12-05): Fatigue in, on top of the health math
+  (hp unchanged; cracks build per face, a snapped plate leaves the body taking more);
+  shown as b, 3 pips above the machine (the agent's pick, the user: fitting and not too
+  complex; the pips show the most cracked face). Hit feedback: numbers, the big ones not
+  so huge. Glut out (weaknesses preferred; no elements for now). Drift in as a natural
+  world effect only, no placeable cloud items (they would break line of sight). Quench
+  and Kin Hum out. New rule (the user): bodies knocked into each other both take damage,
+  and an enemy knocked into the player deals extra (immersive; Boulderhead, Turnabout).
+  a concept round. Ballast stays as a subtle base idea (weight sets knockback and wind
+  push, never exaggerated). Cards: the player wears 3 cards at a time, each a perk
+  (inspired by yu-gi-oh and hunter x hunter's cards, own design); the first card is Slow
+  Soul (Wake: your afterimages repeat an action or take a hit).
+- mob specialties (the user's picks 2026-12-05, crew mob-specialties, details in
+  kb/mob-specialties.txt): grazer Boundary (keeps to its lawn: brakes open at the edge,
+  knocked out of bounds it loses signal), crab Freewheel (a side hit on the tucked rim rolls
+  it along the line: a bowling collision), collie Shed (knock a grazer out of its herd
+  circle and the collie turns its back to fetch it), kite Winding (hits on the reel wind
+  the wire in or out), pigeonhole Decoy Parcel (a throw into its open sorter is filed
+  instead of you, back turned; a knocked grazer jams it); banger Turnabout, tripod Footing.
+  The planned mobs' specialties are proposals, confirmed when each mob is built.
+- answers (the user 2026-12-06, chat): a gold card put on a free slot while another gold is
+  worn opens the slot pick to swap in place. Specialties as recommended: the lawn shove stops
+  at the grazer's own lawn, the crab rolls 4 ways, a rolling crab clinks, Footing topples at
+  two hits within 90 ticks. Tree blade node twigs: clumps along the twig (not lollipops).
+- affinity page 2 verdicts (the user 2026-12-05): hit words out (numbers instead, page 1);
+  every mob has its own single custom fighting specialty, a global game gimmick: the
+  banger's is Turnabout (side hits turn it; turned, it fires into its own herd), the
+  tripod's is Footing (knock its legs away and it topples); the other mobs get theirs in

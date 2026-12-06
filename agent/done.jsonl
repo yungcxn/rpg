@@ -1,4 +1,3 @@
-{"at":"2026-12-04 00:00","id":"log-2026-12-04-36","title":"mix lane ready for the ear; tree plan drafted; human kit decisions","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-37","title":"cyborg levels round 2 (opus), vamp-wolf round 2, tree part 1 merged","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-38","title":"mix merged on the user's yes: ambience +5 lu, sound lines blessed","how":"log"}
 {"at":"2026-12-04 00:00","id":"log-2026-12-04-39","title":"q rounds: puzzle tools postponed, vampire picks, affinity previews","how":"log"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-06 14:33","id":"leopard-13","title":"leopard round 13: dots spread, one moving tail, face now, sclera fixed","how":"answered: green iris or 2c eyes; distribution bad (shoulders, edges): round 14"}
 {"at":"2026-12-06 15:05","id":"leopard-14","title":"leopard round 14: a real leopard coat pattern, shoulders and edges","how":"answered: accepted, coat c, green iris (centre px gold): agent/art/leopard"}
 {"at":"2026-12-06 15:11","id":"perf-overview","title":"perf: cost per system (F3, ctl perf), a perf gate, find the cause","how":"merged lane perf: laps per system (F3, ctl perf), gate --perf, heavy waits while a game window runs; the game costs 0.4 ms cpu, the lag was builds beside the window"}
+{"at":"2026-12-06 15:29","id":"design-cut","title":"design.txt cut to the current state, removed list for the user","how":"merged lane design-cut: 763 to 279 lines; later decisions (hands, rings, scrolls, leopard, frame rate) folded in"}

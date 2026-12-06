@@ -283,3 +283,8 @@ recommendation: still air. Why: it turns the user's own summer sound into the de
 the cause best at 1x, is cheapest, and stays short when skipped. Decisions with it: the
 callers by hour and weather (above), the death count kept outside Game for the skip, and
 the get up at the spawn (art with the fall poses). After hours stays a candidate for later.
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+  death screen: still air (kb/death-screen.txt 1): the world freezes at the blow and goes
+  silent, only the player falls; one cicada call starts the summer again, a part per
+  syllable; cut to the spawn while the chorus plays on; quick to skip after the first.

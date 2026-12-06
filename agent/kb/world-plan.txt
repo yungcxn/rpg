@@ -536,3 +536,37 @@ sources:
   of the camera)
 - kb/pixel-craft.txt (slynyrd pb3 and pb45, blakecrosley on pokemon emerald houses: 32 px
   storey, 16x32 door, roof 50-60 % of the rows, houses 4x4 to 5x5 tiles)
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+- m6 world decisions (the user 2026-12-03, asked in chat on kb/world-plan.txt):
+  house art: "whats best for you to do the highest quality fitting sprite tiles": agent
+  pick B, a 3d kit (walls, roofs, eaves, doors, windows, chimneys, porches, old world tech
+  parts) assembled per house in blender, rendered whole in the player's camera and cut into
+  tiles, through the plateau stamp path (shadows and light at height, normals and
+  elevation from the render); D (the user's own pixels as textures on the parts) shown
+  beside plain B on the concept page; why: hard surfaces suit the raster, cyborg A and crab
+  B passed as 3d renders while agent props drawn on grids failed (taste.txt 2026-11-28).
+  house scale: "house scale should be realistic": modelled in real meters beside the
+  player's rig in the same camera (the player ~1.75 m: doors ~2 m, a storey ~2.7 m,
+  cottages ~8 x 6 m); walking behind was not picked: agent default solid (snes style,
+  the plateau path), a roof fade only if the user asks.
+  ground and roads: tiles + noise + decals (more ground kinds, autotile edges from the
+  user's path and sand, noise edges between grass kinds, tufts in 3-4 sizes off the grid,
+  decals on edges; the old road 4 tiles of broken asphalt with gravel shoulders, tracks 2,
+  footpaths 1-1.5; cloud shadows with a dithered rim).
+  flora: the user's tree, sunflower and flower pieces extended first (recombined, whole
+  ramp variants), flower fields from their flower heads, then new 3d tree species beside
+  them; tall plants (wheat, reeds, foxgloves): walk through, legs hidden (alttp tall grass),
+  the stalks sway apart.
+- m6 houses (the user 2026-12-03 on review 2026-12-03-house: "all houses are extremely
+  cool, but the lesser pixels is i guess better"; the agent's view taken with "yes"): plain
+  renders (B); the user's pixels (D) only where their world already has that texture (b's
+  fieldstone and chimneys with the user's cliff). A kit: c the old world farmhouse at the
+  edge, b the slate cottage for the village, a only after its thatch is reworked (a calmer,
+  darker straw; plain a read as an orange mass with rays). Real meters stay.
+- m6 ground round 2 (the user 2026-12-03 after rejecting round 1, "the other road review
+  looks fucked"; on the agent's proposal: "what you recommended is nice"): today's ground
+  stays the base; only what was asked: the road wider (3-4 tiles) from the user's own sand
+  path pixels (their edge, a worn middle, a few width changes), the user's tall grass hatch
+  kept, in clusters of varied size and density (less chunky); no asphalt, no new colors, no
+  noise shader, no speckle. Why: round 1 replaced the user's pixels (judge rule 8 now).

@@ -59,16 +59,6 @@
       ]
     },
     {
-      "id": "design-cut",
-      "title": "design.txt cut to the current state, removed list for the user",
-      "state": "running",
-      "at": "2026-12-06 13:45",
-      "after": [],
-      "notes": [],
-      "job": "design-cut-1",
-      "lane": "design-cut"
-    },
-    {
       "id": "morph-ux",
       "title": "hands: quickslots, ring morphs, scrolls as weapons, tree blacked out",
       "state": "running",
@@ -86,14 +76,14 @@
       "id": "comptime-settle",
       "title": "comptime settle: measure the big candidates, one overview",
       "state": "running",
-      "at": "2026-12-06 15:18",
+      "at": "2026-12-06 15:19",
       "after": [],
       "notes": [
         "comptime-1 built 4 small wins; unmeasured: map build as a host step, fit.zig",
         "ctl state line, debug rows by reflection (perf files); robots MultiArrayList",
         "deliver: considered not done with numbers; kb/comptime.txt the one overview"
       ],
-      "job": "comptime-settle-1",
+      "job": "comptime-settle-2",
       "lane": "comptime-settle"
     },
     {

@@ -265,3 +265,80 @@ NOT CHECKED
   existing review pages and the asset sheet bands.
 - I did not read agent/kb/inspiration.txt, creatures.txt or morphs.txt, which may hold
   facts about forms and weights this plan assumes.
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+combat core (the user, 2026-11-29):
+
+- heavy: hold the light key (j / f) to charge, decided at the end of the light wind up so a
+  tap has no lag (let go early: the light slash; then a heavy; long: charged); r / k is a
+  heavy at once. parry on c / l. both hands always work.
+- moves are a comptime table (src/game/combat.zig); a weapon swaps the table.
+- placeholders first: every move shows the rusty sword swing until the user has felt the
+  timing in play, then real frames through the art framework.
+- agent choices (the user may change them): 10 tick press buffer; light chain of 3, the
+  third a finisher, then it starts over; a roll or parry cuts only late recovery; a missed
+  parry recovers in full, a clean one ends at once so the riposte can follow; a parried
+  robot stands open 60 ticks; a riposte is invulnerable, free, and takes all its hp.
+weapons and spells (the user, 2026-11-29):
+
+- all weapons from the start: rusty sword, greatsword, light saber; v / n cycles them
+  while free (own weapon slot, the lantern stays on q).
+- spells on their own key (g / h) with any weapon; mana fills by landing blade hits.
+- the light saber is an old-world relic: quick, more damage to robots, it glows (a light
+  at the player, the overlay glowing at night).
+- agent choices (the user may change them): spells chain bolt, bolt, nova; the spell key
+  after a finisher (light3, heavy, charged) is the nova at once; the light key in a spell's
+  window weaves back to the blade; mana starts full (100), bolt 20, nova 40, 10 per robot
+  hp a blade takes (the dummy counts 1); the greatsword is armored while its blade comes
+  (a hit costs hearts, not the swing); saber +1 robot hp per hit.
+juice (agent choices on the user's direction "rich but readable", 2026-11-29):
+
+- hit stop and shake grow with the hp a hit takes (3 ticks + 1 per hp more, shake 6 + 2);
+  a robot going down holds 3 ticks more.
+- impact frames: 2 ticks of the whole frame in ink and snow (split by brightness) on hits
+  of 3+ hp, a robot going down and a parry; fx impact off switches them off (also for
+  photosensitive players, a settings toggle once there is a menu).
+- robots bleed oil drops on every hit, burst into blue scrap and oil going down (with a
+  scrap rattle after the power down).
+- sounds per weapon: swings (rusty, great lower and slower, saber a buzzing hum), robot
+  hits (clank, heavy clank, sizzle); spells: bolt zap, bolt fizz pop where it lands, nova
+  whomp; parry a ringing clang a fifth over; the nova shows a growing ring.
+- m1 architecture B (the user 2026-12-03): a weapon class is its deltas on a shared
+  archetype table, flattened at comptime into today's EnumArray(Move, Spec); a move names
+  a body motion (swing, back, chop, thrust, claw, pounce, ...), phases map to its frames,
+  so a new class costs blades; a Form (human, wolf, later cyborg and vampire) is data:
+  table, Look, motions, can_parry, can_swap, speeds, gauge rates; no wolf ifs. Still the
+  user's: classes shipping first, poise, stamina gate, riposte damage, chain lengths.
+- m1 rules (the user 2026-12-03, all agent picks): all three classes (rusty sword,
+  greatsword, saber) get full move sets from the start; robots get poise bars (light
+  hits chip, heavies and charged attacks break, a broken bar staggers); the riposte deals
+  ~3x the class's heavy, not all hp; light chains per class (saber 4, sword 3, great 2)
+  and a heavy chains into a second heavy. Stamina stays as is (any stamina > 0 starts).
+combat overhaul (the user 2026-12-04, kb/combat-plan.txt):
+- new classes, all four: spear, twin daggers, maul, chain.
+- every weapon is unique: a creative name, a small story, its own specialties, never a
+  generic "broadsword". First the three of today (rusty sword, great sword, saber), then
+  the new ones; the user picks names and stories (no polytheistic content).
+- combos: a branch table per class (delayed press, direction, heavy at a step lead to
+  another string; finishers need a hit); cancels: into a roll on hit plus the late cancel.
+- movement: roll with no stick a backstep; sprint roll a longer roll; roll weight by class;
+  soft lock assist now, hard lock later; knockback and wall slams now, launches later;
+  plunge off ledges later; guard brace for great and maul.
+- arts and tree: one weapon art a class (hold the spell key, mana), a second by a tree
+  node; the blade branch gets class twigs, 14 nodes, each a new move or rule, never a bare
+  percent; about 12 moves a class, at most 5 new body motions; the forms use the same table.
+
+- weapons of today (the user's picks 2026-12-04): the rusty sword is Hedgecutter (a farm's
+  boundary blade, notched from fence wire and brambles, handed down from before the
+  machines; cuts tall plants and brambles in one sweep; a finished 3 hit chain hones it:
+  +1 damage on the next hit until the player is hit). The great sword is Bridgebreaker (a
+  girder of the collapsed old-world bridge hammered to an edge; its heavy breaks guards:
+  the crab's tuck and the banger's brace open in one blow). The saber is Wren (a courier's
+  saber of the old post road, so light it flew ahead of the rider; a parry with it refunds
+  stamina, the lunge reaches further after a parry).
+- new classes (the user's picks 2026-12-04): the spear is Shepherd's Reach (a herder's
+  crook re-forged with a blade; its sweep pushes enemies apart, breaking herds). The twin
+  daggers are Shears (a sheep shear split in two, ground to points; hits from behind cut
+  twice as deep). The maul is Boulderhead (a field stone bound to a ship's mast; huge
+  knockback, an enemy hurled into a wall or rock takes a wall slam hit). The chain is Well
+  Chain (the village well's chain with its bucket hook; pulls small machines and pickups
+  to the player).

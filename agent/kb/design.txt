@@ -1,8 +1,10 @@
 game design decisions
 
-Decisions by the user (dated), with the agent's notes and challenges. Keep this current:
-add new decisions, mark changed ones, and challenge suggestions that cost more than they
-give (the user asked for that, 2026-11-28).
+The user's decisions that still hold, dated, one line each; the code says the rest (README: the
+code is the first source of truth). Detail lives in the kb topic named at the line's end.
+Keep this current: replace a decision a later one overrides, never stack both. Challenge
+suggestions that cost more than they give (the user asked, 2026-11-28). Unpicked ideas go to
+a decided against kb, not kept open (the user 2026-12-06). Cut 2026-12-06 from 763 lines.
 
 hard rules:
 
@@ -15,772 +17,264 @@ hard rules:
 - ai not used regularly is removed right away (the user, 2026-12-02): models, programs and
   downloads go once a test is over and no regular use follows; outputs may stay.
 - open source tools and local ai models for images and sound are welcome when they reach
-  release grade (the user, 2026-12-02, for the graphical overhaul): local only, load
-  bounded, licenses checked, outputs cleaned to the palette and judged before the user.
-  First experiment approved (the user, 2026-12-02): images + sound, ~8.5 GB
-  (kb/art-tools.txt); the user runs downloads and root steps (curl to github was blocked
-  for the agent).
+  release grade (the user, 2026-12-02): local only, load bounded, licenses checked, outputs
+  cleaned to the palette and judged before the user; the user runs downloads and root steps
+  (kb/art-tools.txt). Local ai concepts are never a design source for the user's characters.
+- 16 colors final (the user 2026-12-03: "lets keep my number of colors of my base 16 lets
+  finish that ... so no reshade!"): no 32 palette, no modes, no reshade.
+- never run stress tests or big loads unless the user asks (README gates).
 
-code (style pass round 2, the user 2026-12-04):
-- no comments in the project's code (src, tests, agent/tools) unless really necessary;
-  then lower case, no full stop ("which code? my code in this project should never have
-  comments unless really necessary"). Each file's pass cuts them.
-- the big file splits as the audits planned them, all (done 2026-12-04).
-- snake_case functions stay.
-- metaprogramming is kept to be reused (src/engine/util/hack.zig stays, the user: "zig is
-  really advanced wrt that"): reach for comptime reflection where it removes code.
+code and agent work:
+
+- no comments in the project's code unless really necessary; then lower case, no full stop
+  (the user 2026-12-04: "my code in this project should never have comments unless really
+  necessary"). Every .zig opens with one //! line; a // why line is fine (2026-12-06).
+- snake_case functions stay; metaprogramming is kept ("zig is really advanced wrt that"):
+  comptime reflection where it removes code (2026-12-04).
+- constraints are performance (the user 2026-12-02: "i want design constraints in sound and
+  color depth ALWAYS to be abused in game performance extremely as possible"): 4 bit
+  indices, color math on indices and ramps, small synth state, integer samples; every new
+  system packs to the constraint, never a loose 8.
+- the constraints audit goes in order light pass on luma, shadow map rg16, gbuf 32 bit,
+  each with gate --gpu; sound packing waits on the ear (2026-12-03, kb/perf.txt).
+- visual choices go to a local review page (agent/tools/review.zig), not text questions
+  (2026-12-02). Love in the detail (2026-12-02): small things (particles, hit reactions,
+  ambient life, idle moves) get as much care as the big ones.
+- art judge is advice, not a gate (2026-12-04): its verdict shows in each review step, a tie
+  means the user decides; rescore after 10 new verdicts. Art gate (2026-12-06): no separate
+  reviewer job; the drawer reviews itself harder (a checklist from the round log and taste
+  lines, measured checks block the page), main walks it before a page reaches the user.
+- the agent's own sprites read as amateur: art quality is the release bar (2026-11-30);
+  art and animation are the core of the game, with a framework for generation, detail
+  work, verification and grading before anything ships (2026-11-29).
+- gates (2026-12-06): jobs never run the full gate, a lane the quick gate, main the full
+  gate once per merge batch (README).
+- references: agent/reference is rebuilt by hand by the user, who writes its catalog; after
+  "art reference folder done" it is rescanned and visual work starts by asking which
+  references to draw from (2026-12-06). A second source is yes: the user fetches sheets by
+  hand into agent/reference/hand/<game>/ (2026-12-06).
+- reference sounds (2026-12-04): freesound api, cc0 first, previews, the user's token in
+  ~/.config/rpg/freesound.token (never read out, never in the repo); a committed zig fetch
+  tool and manifest (id, license, author, sha256), files gitignored; game rips only what the
+  user fetches by hand.
 
 identity:
 
-- 2d top down action adventure, snes zelda like base, genre mixup (old world tech ruins in
-  a pastoral land: wrecked cars, vending machines, power poles, a crashed satellite dish),
-  not strict fantasy (2026-11-28).
-- combat to come: weapons inspired by dark souls, soulslikes and zeldalikes, with a massive
-  haul of weapons, animation, particles and sounds in extremely advanced detail
-  (2026-11-28, see challenges).
-
-- first weapon (2026-11-29): a rusty sword built end to end (frames, smears, sparks,
-  sounds) against a training dummy (wobbles, sheds straw, no ai); with stamina (swings and
-  rolls cost it), roll i-frames, and hit stop + screen shake kept subtle ("dont
-  exaggerate"). lock-on and enemies come later.
-
-- first enemy (2026-11-29): rogue robots from the old world ruins, a few near the wrecks in
-  the west; souls-light: patrol, spot, a clear telegraph (eye glows, servo whine) before a
-  lunge, a full heart per hit, 4 sword hits, stagger when hit, respawn when the player
-  leaves the area; 0 hearts keeps the respawn at the start.
-
-art production (the user, 2026-11-30):
-
-- the game is meant as a released title; the agent's sprites (player worst), animation
-  depth and its own ideas are far below that bar. method change: characters and creatures
-  are made 3d -> pixel in blender (modelled, rigged, mocap / keyed, rendered at sprite
-  size with the palette ramps, normals and outline, then hand cleanup); blender is a
-  tooling dependency only. the player stays 16x32. a creative direction round comes first
-  (agent/kb/directions.txt), art follows the chosen direction.
-- "proceed all" (the user, 2026-11-30) took the agent's recommendations: direction C (the
-  signal) with A's late summer mood, python only for blender (agent/blender/).
-- agent choices on the way (the user may change them): blender poses, zig rasterizes (no
-  gpu renderer in debian's blender); the drawn heads per facing pasted on 3d bodies (3d
-  faces at 10 px read as masks); the new player frames replace the old ones (old ones in
-  git, cbad0ed and before) because they move in every facing and the up / down rolls of the
-  old set did not read.
-- the rogue robot as direction C's first machine animal (agent's design, 2026-11-30): a
-  grazer, an old lawn bot gone wild: blue beetle shell (its scrap stays blue), moss on the
-  back, rust, four jointed legs, a lamp eye that shows its mood (warm, hot before a lunge,
-  dark when stunned or wrecked), a feeler; behaviour unchanged.
-- the werewolf in 3d (agent, 2026-11-30): the same colors and parts as the approved design
-  (red fur shaded purple, purple mane, brown snout and torn trousers, sand eyes, pale
-  claws), the head hung forward so the snout shows from the front, a tail; the change now
-  starts from the new player (standing, hunching) and grows the wolf in (75, 90, 100 %).
+- 2d top down action adventure, snes zelda like base, souls-like combat, genre mixup (old
+  world tech ruins in a pastoral land: wrecked cars, vending machines, power poles, a
+  crashed satellite dish), not strict fantasy (2026-11-28).
+- a released title: characters and creatures are made 3d to pixel in blender (modelled,
+  rigged, mocap or keyed, rendered at sprite size with the palette ramps, normals and
+  outline, then hand cleanup); blender is tooling only, python only for it (2026-11-30,
+  "proceed all": direction C the signal with A's late summer mood, kb/directions.txt). The
+  player stays 16x32, the user's own design (2026-12-02: "my design is way better").
+- the player 3d stays the base for m1's moves (one blender pipeline, move sets per weapon
+  class cheap, 2026-12-03). Generic raster improvement for every 3d sprite (the user
+  2026-12-06): a bigger render with a fixed downscale, flat 3 tones, no loose px, spots as
+  placed clusters; hand pixeled keys (heads) built over reference sprites.
+- one difficulty, no assists; tutorial by signs in the world only; linux only; a string
+  table for everything visible, english default; no minimap, a full map screen later,
+  unplanned (2026-12-04, kb/features.txt).
+- saving is not a target now (2026-12-04). Death: a death screen, creative and original;
+  "still air" picked (2026-12-04, kb/death-screen.txt): the world freezes and goes silent,
+  only the player falls, one cicada call starts the summer again, cut to the spawn.
+- while in development the normal start puts the upgrade items (enhancers, heart and
+  stamina pieces) in the inventory so every level can be checked; out before release
+  (2026-12-04, no debug mode).
 
 look:
 
-- the user's own pixel style and 15 color palette; every pixel stays on the palette
-  (palette lock lighting only, freeblend removed as ugly, 2026-11-28).
-- old school presentation: whole number scale, bars outside 4:3..21:9, 320 to 420 wide, 160-240
-  rows (taller only on screens narrower than 16:9).
-- light: day/night (6 min per day), sun shadows from standing sprites, clouds, wind; dithered
-  light bands at night; lights shine from their ground point and height (a lantern lights
-  the ground at the feet); warm lantern light as a dithered reddish yellow blend, only while
-  the lantern is held.
-- grass, flowers and similar lie flat on the ground: never in front of the player.
-- no painted ground shadows in sprites: the engine throws them.
-- player: traveler with a red hooded cape, boots, satchel strap.
+- frames uncapped, no vsync (2026-12-06: "open end fps ... physics in ticks ... like 60"):
+  present mode mailbox, else immediate, fifo only as a fallback; the sim fixed at 60 ticks.
 
-- weather (2026-11-29): rain, thunderstorms, fog and windy spells, random per in game day
-  (most days clear, a spell of 2-6 game hours fading in and out, fog in the mornings);
-  look and sound only for now (gameplay effects may come with combat). rain and storms
-  keep the sky one ramp step darker, fog is dithered haze in the haze color, thick toward
-  the view's edges.
+- the user's own pixel style and 16 color palette; every pixel stays on the palette, palette
+  lock lighting only, freeblend removed as ugly (2026-11-28).
+- whole number scale, bars outside 4:3..21:9, the view keeps its 320 px width and 4:3 and
+  16:10 get a taller view instead of a narrower one (2026-12-05, kb/ui.txt).
+- light: day/night (6 min per day), sun shadows from standing sprites, clouds, wind;
+  dithered light bands at night; lights shine from their ground point and height; warm
+  lantern light as a dithered reddish yellow blend, only while held.
+- grass, flowers and similar lie flat: never in front of the player. No painted ground
+  shadows in sprites: the engine throws them; effect shadows better, not gone.
+- player: traveler with a red hooded cape, boots, satchel strap.
+- weather (2026-11-29): rain, thunderstorms, fog, windy spells, random per game day, a
+  spell 2-6 game hours fading in and out, fog in the mornings; look and sound only; rain
+  keeps the sky one ramp step darker, fog dithered haze thick toward the edges.
+- narrow screen and menu art: a second atlas (menu.png) for big menu images, loaded once
+  (2026-12-05).
 
 sound:
 
-- enemy sounds: direction a, grounded machinery (the user 2026-12-04, page
-  2026-12-04-enemy-sound-a): relay clacks, gear ratchets, servo hiss, steel with a plate
-  partial, hums moving a few semitones at most; no pitch sweeps, no melodic beeps, no fire
-  crackle. Every robot kind gets its pass in it.
 - no music, ever (2026-11-28; again 2026-12-04: tension sound sequences ok, nothing like
-  real beat music). chip style sound effects synthesized in code, 16 bit
-  samples (8 bit sounded flat), semi realistic ambience: birds by day, crickets at night,
-  wind gusts, water. immersion and detail in sound matter (2026-11-29): cicadas in waves on
-  summer days, not constant (the japanese anime summer feel).
+  real beat music). Chip style effects synthesized in code, 16 bit samples (8 bit sounded
+  flat), semi realistic ambience; cicadas in waves on summer days, not constant (the
+  japanese anime summer feel, 2026-11-29).
+- enemy sounds (2026-12-04, direction a): grounded machinery: relay clacks, gear ratchets,
+  servo hiss, steel with a plate partial, hums moving a few semitones at most; no pitch
+  sweeps, no melodic beeps, no fire crackle; every robot kind gets its pass.
+- ambience (2026-11-30, the agent's four taken): live noise beds in the mixer (never loop),
+  pitch and gain wander on every one shot, bird songs strung from syllables, places from a
+  comptime zone field with a room echo per place, 32 khz and 16 voices.
+- m4 (2026-12-03, kb/ambience-plan.txt): live chip synth generators (no ai textures, no
+  baked variants); a calm land with sparse irregular gusts; real habitat birds; "sounds are
+  really nice": a layer more realistic, more variety, the night a bit more creepy in a
+  natural way (nothing supernatural), rare events with long irregular gaps.
+- morph sounds (2026-12-04): morph effects and morphed sound effects in every small detail;
+  kit A per form as Form data (kb/morph-detail.txt).
+- master bus: a soft limiter on the final mix; single sounds stay as approved (2026-12-05,
+  approved).
+- the load band (2026-12-06, src/game/Band.zig): see mobs.
 
-play:
+combat:
 
-- sword on F or J (agent's pick, 2026-11-29): wind up 5, blade out 6, recover 10 ticks,
-  committed; hits the dummy once a swing, cuts bushes, breaks pots. stamina 100: swing 20,
-  roll 25, back after 40 ticks at 1.2 a tick; an empty bar starts nothing (a huff). roll
-  i-frames ticks 3-19 of 27. a hit holds the world 3 ticks and shakes the view 1 px for 6.
-- a charge let go on an empty bar comes out as the light it started from (2026-12-02,
-  the agent's pick taken with "proceed"; found by tests/explore.zig: the upgrade ignored
-  the empty bar, so the heavy or charged hit came free).
-- move, run, roll; E interacts (talk, read, open, pick up, lift and throw), Q switches the
-  held key item, I opens the bag (E eats there).
-- health 3 hearts in halves; hazards hurt with knockback and a short blink; 0 hearts
-  respawns at the start; apples and soda heal, the well heals fully.
-- inventory: key items in a bitset + the held one, consumables in a small stacking bag.
+- a full modern soulslike overhaul, stamina, i frames on rolls, hit stop and shake kept
+  subtle ("dont exaggerate"), rich but readable juice (2026-11-29); numbers live in the
+  comptime table, src/game/combat.zig (stamina, ticks, mana, hit stop), and tests/explore.zig.
+- moves are a comptime table, a weapon class its deltas on a shared archetype flattened at
+  comptime, a Form (human, wolf, cyborg, vampire, leopard) is data (m1 architecture B,
+  2026-12-03); all classes get full move sets from the start; classes: rusty sword,
+  great sword, saber, then spear, twin daggers, maul, chain (2026-12-04, all four).
+- light chain per class (saber 4, sword 3, great 2), a heavy chains into a second heavy;
+  heavy by holding the light key, decided at the end of the light wind up; parry (timed, no
+  guard) with a riposte; a hit cancels a swing; light 5 phase poses with crescent smears.
+- poise bars on robots and creatures (light chips, heavy and charged break, a broken bar
+  opens a riposte); riposte ~3x the class's heavy, not all hp; stamina stays: any
+  stamina above 0 starts a move; a charge let go on an empty bar comes out as the light.
+- every weapon unique: a creative name, a small story, own specialties, never generic;
+  the user picks names and stories (no polytheistic content). Named 2026-12-04: Hedgecutter
+  (rusty sword), Bridgebreaker (great sword), Wren (saber), Shepherd's Reach (spear),
+  Shears (twin daggers), Boulderhead (maul), Well Chain (chain); stories and specialties in
+  kb/combat-plan.txt.
+- combos: branch table per class (delayed press, direction, heavy at a step; finishers need
+  a hit), cancels into a roll on hit plus the late cancel; roll with no stick a backstep,
+  sprint roll longer, roll weight by class; soft lock assist now, hard lock later;
+  knockback and wall slams now, launches and plunges later; guard brace for great and maul;
+  one weapon art a class (it sat on the spell key, which goes 2026-12-06: its input is open),
+  a second by a tree node; about 12 moves a class, at most 5 new body motions
+  (kb/combat-plan.txt).
+- magic only from scrolls (2026-12-06: "scroll is a weapon like dark souls and attack is then
+  mage attack, no mage button anymore"): a scroll is a right hand weapon, the attack keys cast
+  its spells; mana by landing blade hits. The saber is an old world relic, quick, more damage
+  to robots, glows; the greatsword is armored while its blade comes.
+- hands (2026-12-06, as dark souls): right hand weapons (blades, scrolls) cycled by d-pad right
+  / right arrow; left hand 3 quickslots (rings, the lantern) by d-pad left / left arrow, the
+  selected one active (a ring there: no lantern).
+- impact frames (2 ticks of ink and snow) have an off switch (fx impact), also for
+  photosensitive players; robots bleed oil and burst into blue scrap.
+- bodies knocked into each other both take damage, an enemy knocked into the player deals
+  extra (2026-12-05). Ballast stays a subtle base idea: weight sets knockback and wind push.
+- affinity (2026-12-04/05): Fatigue in on top of the health math (hp unchanged; cracks build
+  per face, a snapped plate leaves the body taking more), shown as 3 pips above the machine
+  showing the most cracked face; hit feedback numbers (not hit words); Glut, Quench, Kin
+  Hum, Hitchers out; Drift only as a natural world effect (kb/mob-specialties.txt).
+- cards (2026-12-05, kb/cards.txt): the player wears 3 cards, each a perk; first card Slow
+  Soul; a gold card put on a free slot while another gold is worn opens the slot pick to
+  swap in place (2026-12-06); card art a solid silhouette, long names on 2 lines.
+- hands (2026-12-04, kb/hands-tree.txt): left hand one ring, specials replace the blade, the
+  lantern a weak class (a torch trade at night); right ring all consumable kinds, never drawn
+  on the sprite, a use committed 40 ticks, a hit before 28 cancels and keeps the item; the
+  right hand per form as data.
+- progression (2026-12-04): zelda style heart and stamina pieces plus a skill tree spent
+  with enhancers; 5 branches by play style (blade, body, signal, forms, hands), respec free
+  at the well, costs 1 / 1-2 / 3 by depth with 40 enhancers, everything buyable; the blade
+  branch a root plus 14 class nodes, each a new move or rule, never a bare percent.
+  Stamina vessels lengthen the bar (100 to 200); a whole new heart or vessel refills, a lone
+  piece does not (2026-12-05).
+- skill tree menu (2026-12-05, round 2 approved, kb/hands-tree.txt): a great old tree
+  rendered in 3d like the world's trees, boughs themed by whose they are, wooden boards,
+  smooth gliding view, bloom; style kept when it grows; a Tree row in the pause menu with an
+  open animation; a satisfying level up sound; blade node twigs clumps, not lollipops.
+- no split into story and side paths: every gate (rocks included) may block the way
+  on; players stay locked out until they find out themselves (2026-12-04).
 
-pad (the user 2026-12-03: "ps4/5 controller support ... use a setup that is most intuitive
-from other games"; the layout delegated to the agent: the dark souls / elden ring playstation
-layout where an action has a souls equivalent, else the most common action game slot;
-src/game/pad.zig, facts kb/pad.txt). The agent's pick, one line of why each:
-- left stick walks (8 ways): every action game; the d-pad moves only in the bag and menu.
-- R1 attack (held: charges): the souls light attack.
-- R2 heavy: the souls heavy attack.
-- L1 parry: ours is a timed parry with no guard, which is sekiro's deflect (L1) and lies of
-  p's perfect guard; souls parries on L2 only because its L1 guards.
-- L2 spell: elden ring's skill slot, the special that costs FP as our spell costs mana.
-- circle tap rolls (on release), circle held runs: souls dodge and dash on one button, the
-  roll on release since demon's souls. Run after 20 ticks (1/3 s): souls publishes no
-  number, one elden ring player counted just over 0.5 s; 1/3 s still lets a slow tap
-  (taps last 0.1-0.2 s) roll and starts the run sooner. The taste test (open.json) decides.
-- cross interacts and confirms (talk, pick up, use in the bag): dark souls' event action
-  (elden ring jumps on cross; we have no jump).
-- circle backs out of the bag and the controls menu: every playstation and souls menu.
-- square and d-pad down: the next key item in hand. souls uses an item on square and cycles
-  them on d-pad down; ours only cycles, so both.
-- d-pad right: the next weapon, the souls right hand swap.
-- triangle: werewolf and back. no souls equivalent; triangle is souls' stance change (the
-  two hand toggle) and the morph is a change of stance; a face button for a fight move.
-- options: the controls menu (the pause menu slot of every playstation game); square quits
-  there, in Q's place.
-- share (create): the bag. the touchpad would be the playstation inventory slot, but it is
-  no glfw gamepad button; share is the select slot action games open inventories with.
-- unbound: right stick (no camera), L3, R3, PS. no rumble: glfw has none.
-- the controls menu shows playstation glyphs when the pad was the last device used (the
-  newest press decides), keycaps otherwise.
+forms (kb/forms-plan.txt, kb/morphs.txt, kb/morph-detail.txt):
 
-challenges and open questions (agent):
+- werewolf (2026-11-29): a key morphs into it, a timer runs down, a forced change back at 0,
+  slow recharge; its own move set and 32x32 sprites; colors red/purple mainly, brown some,
+  the player's inverted in weight. One shared bar for every form; empty changes back
+  (2026-12-04). Forced change back costs nothing yet, torn in look and sound.
+- m2 forms (2026-12-03): vampire and cyborg beside the werewolf, each its own morph
+  animation and move set; build order cyborg, vampire, leopard. Morphs by ring items
+  (2026-12-06): moon-ring the werewolf, blood-ring the vampire, animal-ring the leopard,
+  plated-ring the cyborg; worn in the active left quickslot, the morph key changes into its
+  form, a tap changes back; every form is found (the moon-ring first), no hold and push;
+  unowned tree branches blacked out. No worship, no holy symbols (no crosses or altars as
+  vampire tells).
+- leopard (2026-12-04/06): upright striker, hybrid form inspiration only; gold coat with
+  black rosettes (page leopard-4), funny but not goofy, a real walk; roll two bounds on all
+  fours turning on the second. Accepted facing down (2026-12-06, round 14: "done FINALLY!"):
+  agent/art/leopard/idle_down.png, walk_down.png: round 7 swagger body and poses, the showman
+  head with face now and a green iris, the coat as a pattern per part (rosettes on shoulders,
+  flanks, thighs, edge marks cut by the outline), ink inner lines, one swaying side tail;
+  method and checks in agent/art/rounds/leopard.txt.
+- cyborg (2026-12-04/05): a swift armored swordsman, zero inspiration only, no copy; weapons
+  cycled: beam saber, arm cannon, overdrive punch; cannon and punch charge while the
+  button is held (5 levels, far longer each, growing look, range and projectile, level 5
+  the c comet and b orbits merge; level colors 5 purple and red, 4 purple and blue, blue
+  never top); saber 3 permanent levels blue, red, green, differing far more than color,
+  straight blade, curve only in the smear, chop the ribbon, thrust the lance dash with ease
+  out, built with the cyborg's own swing poses; one dash (5 afterimages, base and enhanced
+  speed, no ground line, ground circle on landing); the punch breaks rock gates, three tiers
+  at charge 1, 3 and 5 (details kb/forms-plan.txt).
+- vampire (2026-12-04/05): mist step take c (wide dark river, thin red ribbon, eyes); drain
+  by hand, the latch drains nothing, costs mana; bat swarm; blood shield an ellipse around
+  the body, green heart to red rim, airy and transparent; red eyes always, the far glow at
+  night; look unlit, a dither blend cold noble to violet dusk by lighting.by_night.
+- werewolf levels (2026-12-05): the mid level body (a bit smaller) for all 3 levels, never
+  growing: look only; level 1 round 2's level 2 look, levels 2 and 3 add dusk with more
+  brown (round 6 take b), claw smear on the paw, hunch counts as look; howl as shown.
+- form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
+  passes; every ability's first level a found tool item, each form's first base attack from
+  the start; weapons and special right hand items human only, the left hand every form;
+  people react to the form; wolf form hides the weapon sign.
+- human (2026-12-04, kb/features.txt, kb/puzzle-tools.txt): swim (deep water, stamina), a
+  deeper sea at the world's edge; no grapple, climb, jump or glide; tools Ram Boots, Pop
+  Caps, fire; consumables Scare 'em, Slowheal, Ragebait; elements and puzzle tools get
+  deeper concept rounds.
 
-- weapons at 16x32: soulslike combat lives on readable telegraphs (wind ups, recovery
-  frames, i frames). at 16x32 a big weapon swing needs effect sprites larger than the body
-  (32x32 or 48x48 overlays per swing) and clear smear frames; plan the sprite budget for
-  that instead of drawing weapons into the 16x32 body frames.
-- soulslike systems pull in stamina, poise, i frames on rolls, lock on, enemy ai with
-  attack patterns and hit stop; each is a design decision. suggest: one weapon (a sword or
-  a pipe, fitting the ruins) done end to end first (frames, smears, sparks, sounds, enemy
-  reaction), then widen the haul; "massive" before one feels right risks a lot of
-  rework.
-- extreme detail at this resolution: detail comes from animation (frame count, smears,
-  anticipation, impact frames, particles, screen shake, hit stop) more than from pixels
-  per frame; suggest spending the detail budget there.
-- visual core (the user, 2026-11-29): art and animation are the core of the game; much
-  time and detail go into them, on a complete agent framework for sprite generation,
-  detailed work, and verification and grading before anything ships.
-- art overhaul (agent, 2026-11-29, the user away and asked the agent to decide): swing in
-  5 phases with hand drawn poses and crescent smears, a visor dome robot, a burlap dummy,
-  the stamina gauge built from the user's own unused capsule pieces (sheet 0,25), props
-  redrawn in 3/4; the up/down tumbles stay the user's frames (see open.json).
-- the art pipeline decides quality: the agent's own art read as amateur next to the user's.
-  see kb/art-tools.txt for the options; the choice is the user's.
+creatures and world:
 
-combat, weapons, werewolf, ambience (the user, 2026-11-29):
+- creatures (2026-12-03, kb/creatures.txt): wreck crab, mower bull with its grazer herd,
+  pond pike; as data, one struct of arrays with a kind tag, kinds a comptime EnumArray built
+  by creature(archetype, deltas) (pick A); a 1 px poise bar over a chipped creature fading
+  after 90 ticks; roll only attacks told by lamps turning snow white; three facings.
+- enemies (2026-12-03/04, kb/enemy-concepts.txt): build kite and reel, pigeonhole, collie,
+  banger, murmuration, lamp heron, burning glass; buzzard, baler, condenser, shrike, stag;
+  lyre left out; creatures may appear only at their hour or weather, calm or sleeping
+  otherwise; area attacks hurt machines too; a creature may add an m1 state; fire may
+  change the ground for a day; creatures eat each other while the player is away.
+- sight stalker (2026-12-04): a survey tripod, laser locks on and bursts after a few
+  seconds, broken line of sight restarts the count; counterplay roll or break sight, no
+  parry reflect; machines block only the burst; day only, sleeps folded at night.
+- every mob has its own single fighting specialty (2026-12-05, kb/mob-specialties.txt):
+  grazer Boundary, crab Freewheel, collie Shed, kite Winding, pigeonhole Decoy Parcel,
+  banger Turnabout, tripod Footing; planned mobs' are proposals confirmed when built.
+- load band (2026-12-06, src/game/Band.zig): one generic band, the view plus 14 tiles all
+  round, for mobs now and npcs, events later: outside it nothing simulates ("we can make
+  that one big"). A mob has its own aggro radius and does nothing, drawn deactivated, before
+  the player enters it, or lives inside the band, sounds and all; no extra logic per mob.
+- world (2026-12-03, kb/world-plan.txt): houses a 3d kit rendered whole in the player's
+  camera through the plateau stamp path, plain renders, the user's pixels only where the
+  world has the texture, real meters, solid (no roof fade unless asked); kit c farmhouse, b
+  slate cottage, a after its thatch is reworked; ground round 2: today's ground stays,
+  the road 3-4 tiles from the user's sand path pixels, tall grass hatch kept in clusters,
+  no asphalt, no new colors, no noise shader (judge rule 8); flora: extend the user's tree,
+  sunflower and flower pieces first, then new 3d species; tall plants walk through, legs
+  hidden.
+- crabs stay in the grass east of the pond; next sprites after the creatures: run strip,
+  vampire form, ruins props (2026-12-03).
 
-- the single swing is not enough: a full modern soulslike combat overhaul, inspired by
-  soulslike games (specific references welcome); the agent may bring 3d animation (mocap
-  and the like) into the 2d game through tooling, and should keep improving its tools.
-- attacks, all of them: light combo chain on F, heavy / charged attack (hold), attacks out
-  of a roll and a sprint, timed parry with a riposte.
-- weapons, one per class: the rusty sword, a big sword (greatsword), a light saber
-  (energy blade), and spells that can combo too.
-- juice: rich but readable (per material hit sounds, sparks / oil / debris, impact
-  frames, hit stop scaled by attack, light shake, death bursts).
-- werewolf mode: a key morphs the player into a werewolf (morph animation), a timer runs
-  down, a forced transform back at 0, then a slow recharge; a gauge like the stamina bar
-  in brown-red-purple. the werewolf uses the player's colors inverted in weight: the
-  player is mainly brown with some red/purple, the werewolf mainly red/purple with some
-  brown.
-- ambience is too thin, repetitive and has no sense of place: denser layered beds with
-  variation (never an audible loop), sound that changes by area (forest, pond, plateau,
-  ruins), time and weather. more sound depth only if it fits the pixel style; "still not
-  modern sound": assess where the sound stands against modern pixel games first.
-- ambience (the user took the agent's four recommendations, 2026-11-30): live noise beds
-  in the mixer (never loop), pitch and gain wander on every ambient one shot and bird
-  songs strung from syllables, places from a comptime zone field (forest, water, cliff,
-  relic) driving the beds and a room echo per place, 32 khz (snes rate) and 16 voices.
-  assessment behind it: the clear day was ~75-85% silence (one shots only, no bed), every
-  repeat bit identical, mono and narrow, one room everywhere, 7 khz everywhere
-- a hit cancels a swing (kept); the user's up/down roll tumbles get redrawn as tuck balls;
-  the old cottage is deleted; effect shadows: make them better, not gone.
+ui (kb/ui.txt, kb/cards.txt):
 
-combat core (the user, 2026-11-29):
-
-- heavy: hold the light key (j / f) to charge, decided at the end of the light wind up so a
-  tap has no lag (let go early: the light slash; then a heavy; long: charged); r / k is a
-  heavy at once. parry on c / l. both hands always work.
-- moves are a comptime table (src/game/combat.zig); a weapon swaps the table.
-- placeholders first: every move shows the rusty sword swing until the user has felt the
-  timing in play, then real frames through the art framework.
-- agent choices (the user may change them): 10 tick press buffer; light chain of 3, the
-  third a finisher, then it starts over; a roll or parry cuts only late recovery; a missed
-  parry recovers in full, a clean one ends at once so the riposte can follow; a parried
-  robot stands open 60 ticks; a riposte is invulnerable, free, and takes all its hp.
-
-weapons and spells (the user, 2026-11-29):
-
-- all weapons from the start: rusty sword, greatsword, light saber; v / n cycles them
-  while free (own weapon slot, the lantern stays on q).
-- spells on their own key (g / h) with any weapon; mana fills by landing blade hits.
-- the light saber is an old-world relic: quick, more damage to robots, it glows (a light
-  at the player, the overlay glowing at night).
-- agent choices (the user may change them): spells chain bolt, bolt, nova; the spell key
-  after a finisher (light3, heavy, charged) is the nova at once; the light key in a spell's
-  window weaves back to the blade; mana starts full (100), bolt 20, nova 40, 10 per robot
-  hp a blade takes (the dummy counts 1); the greatsword is armored while its blade comes
-  (a hit costs hearts, not the swing); saber +1 robot hp per hit.
-
-juice (agent choices on the user's direction "rich but readable", 2026-11-29):
-
-- hit stop and shake grow with the hp a hit takes (3 ticks + 1 per hp more, shake 6 + 2);
-  a robot going down holds 3 ticks more.
-- impact frames: 2 ticks of the whole frame in ink and snow (split by brightness) on hits
-  of 3+ hp, a robot going down and a parry; fx impact off switches them off (also for
-  photosensitive players, a settings toggle once there is a menu).
-- robots bleed oil drops on every hit, burst into blue scrap and oil going down (with a
-  scrap rattle after the power down).
-- sounds per weapon: swings (rusty, great lower and slower, saber a buzzing hum), robot
-  hits (clank, heavy clank, sizzle); spells: bolt zap, bolt fizz pop where it lands, nova
-  whomp; parry a ringing clang a fifth over; the nova shows a growing ring.
-
-werewolf mode (the user, 2026-11-29):
-
-- t / u changes into the werewolf and back; 40 s of wolf time, empty to full in 120 s;
-  the wolf fights with its own move set (claw chain swipe swipe maul, pounce on heavy and
-  charge, a quick cheap dash, the spell key howls); its sprites drawn now (not
-  placeholders), 32x32 (2x2 tiles) on the player's feet. the user approved the first key
-  pose (front idle) as the base.
-- agent choices (the user may change them): a change needs a quarter of the gauge, takes
-  40 ticks in / 30 out and is untouchable; no parry, weapon swap or mana spells as a wolf;
-  the howl staggers robots within 56 px and costs 5 s; quicker on foot (1.4 / 2.4 px per
-  tick, dash 3.2); claws rake robots (no saber bonus); colors: red fur shaded purple and
-  wine, pink highlights, purple mane, brown snout and the player's torn brown trousers,
-  sand eyes that glow at night; the gauge a brown capsule with a red fill shaded purple.
-- player design (the user 2026-12-02): the user's own design stays; the local ai
-  concepts (chibi, realistic, small) were judged far worse ("my design is way better").
-  No redesign; ai concepts are not a design source for the user's characters.
-- mocap for the player (the user 2026-12-02): asked together with a redesign; with the
-  design kept, the cmu poses go onto the current model (kb/mocap.txt, log 2026-12-02-27).
-- run strip (the user 2026-12-02): the player gets its own run (6 frames at 5 ticks per
-  facing from the 09_01 guide: lean, long stride, a bob in the air), new sheet cells.
-- visual choices (the user 2026-12-02): shown on a local review page (agent/tools/
-  review.zig, playbooks/review.txt) opened in firefox, not as text questions.
-- love in the detail (the user 2026-12-02): a huge design maxim of the game: small things
-  (particles, hit reactions, ambient life, idle moves) get as much care as the big ones.
-
-- constraints are performance (the user 2026-12-02: "i want design constraints in sound
-  and color depth ALWAYS to be abused in game performance extremely as possible"): the 16
-  colors mean 4 bit indices (8 px per u32 in the sheet), color math on indices and ramps,
-  not rgb; the chip-like sound means small synth state, low rate, integer samples. Every
-  new system packs to the constraint (bits per index, table sizes, sample formats), never
-  a loose 8.
-- 16 colors final (the user 2026-12-03: "lets keep my number of colors of my base 16 lets
-  finish that ... so no reshade!"): the 32 color palette, its modes and any reshade are
-  dropped; art is finished in the user's 16.
-- player roll (the user 2026-12-03): the user's hand drawn up / down tuck roll (row 39, 9
-  frames at 3 ticks) comes back as it was; the side roll is drawn new in its style (the
-  agent's 2026-11-28 redraw at 18..26 was "screwed"); the dive roll is dropped.
-- player 3d stays the base for m1's moves (agent pick, the user said "you decide",
-  2026-12-03): one blender pipeline makes move sets per weapon class cheap; the old drawn
-  frames go except the roll's.
-- thrust stab (agent pick, the user said "you decide", 2026-12-03): the afterimage stays,
-  the two speed lines go (the critics found them noisy at 1x).
-- m2 morphs (the user 2026-12-03): a vampire and a cyborg beside the werewolf; each its
-  own form, morph animation and move set on m1's combat (moves planned with m1). Hard
-  rules hold: no worship, no holy symbols (no crosses or altars as vampire tells).
-- m1 architecture B (the user 2026-12-03): a weapon class is its deltas on a shared
-  archetype table, flattened at comptime into today's EnumArray(Move, Spec); a move names
-  a body motion (swing, back, chop, thrust, claw, pounce, ...), phases map to its frames,
-  so a new class costs blades; a Form (human, wolf, later cyborg and vampire) is data:
-  table, Look, motions, can_parry, can_swap, speeds, gauge rates; no wolf ifs. Still the
-  user's: classes shipping first, poise, stamina gate, riposte damage, chain lengths.
-- m2 as drafted (the user 2026-12-03, kb/morphs.txt): pod signal strains; vampire A (tall
-  coat, drain grab heals, mist dash, health costs, faster drain by day), cyborg A (the
-  player with a rust machine arm and visor, armored jabs, slam, arm cannon, can parry);
-  one gauge, rates per form; t / u tap = last form, hold + direction picks; 32x48 cells;
-  cyborg first.
-- constraints audit go (the user 2026-12-03, kb/perf.txt): light pass on luma, shadow map
-  rg16, gbuf 32 bit, in that order, each with gate --gpu; sound packing waits on the ear.
-- m1 rules (the user 2026-12-03, all agent picks): all three classes (rusty sword,
-  greatsword, saber) get full move sets from the start; robots get poise bars (light
-  hits chip, heavies and charged attacks break, a broken bar staggers); the riposte deals
-  ~3x the class's heavy, not all hp; light chains per class (saber 4, sword 3, great 2)
-  and a heavy chains into a second heavy. Stamina stays as is (any stamina > 0 starts).
-- m3 creatures (the user 2026-12-03, kb/creatures.txt): wreck crab, then the mower bull
-  with its grazer herd, then the pond pike; a broken poise bar opens a riposte like a
-  parry; a 1 px poise bar over a chipped creature, fading after 90 ticks; roll only
-  attacks told by lamps turning snow white. Agent picks kept until the user objects:
-  three facings, poise as numbers per creature, creatures as data after m1-forms.
-- m4 sound (the user 2026-12-03, kb/ambience-plan.txt): live chip synth generators (no ai
-  textures, no baked variants as the way); a calm land with sparse irregular gusts; real
-  habitat birds (lark field, wren forest, reed bird pond, crow anywhere). Agent picks kept
-  until the user objects: cicadas one at a time, new generators integer from the start,
-  clear places within 5 lu, rain at most 5 lu over its place.
-- m4 after the listen page (the user 2026-12-03: "sounds are really nice"): a layer more
-  realistic, more sound variety, the night a bit more creepy in a natural way (nothing
-  supernatural: owls, a far fox scream, hushing insects, twigs, creaks). Agent picks kept
-  until the user objects: rare events with long irregular gaps, night still calm in lufs.
-- m5 ui (the user 2026-12-03): "much better and advanced ui with animations and better
-  smaller font". Today: a 5x7 font with a drop shadow at a fixed advance (art.zig font),
-  plain menus, bag, dialogue box, bars. Concepts first on a review page (lane ui), the
-  user picks the font, frames and motion, then a build lane.
-- m2 cyborg (the user 2026-12-03 after the first concepts): a swift armored swordsman in
-  the spirit of zero (mega man x), inspiration only, no copy (none of his ponytail, finned
-  red helmet, chest gem, red and white scheme, z mark); keeps A's big arm, a lens over the
-  whole eye, bold special colors (not the robots' blue, not near skin); the weapon a light
-  saber (a beam sword), plus other weapons that fit, ranged ones too: long range to the
-  eye, a bit short in game (the hitbox shorter than the drawn shot). Replaces the draft's
-  jabs / slam / cannon set in kb/morphs.txt; the move set is redrafted for the user.
-- m3 creatures as data (the user 2026-12-03, pick A of three, Plan agent draft): one struct
-  of arrays for every creature with a kind tag; kinds = a comptime EnumArray of rows built
-  by creature(grazer archetype, deltas) like combat class(); shared states in one switch,
-  inline else per kind; the explorer walks every kind with one set of invariants. Rejected:
-  B one pack per kind (states written four times, checks drift), C core plus a fight
-  machine per kind (two layers, hooks); the pike may get a hook of its own only if needed.
-- m5 ui picks (the user 2026-12-03, review 2026-12-03-ui: "font b, and proposal is nice"):
-  font b (mixed case, caps 6 px, lowercase 4 px, variable width) for text, font a (caps 5
-  px) for labels, keys and counts; the plate frame with a label on its top edge, keycaps
-  in the controls menu, the bag grid with a cursor and an item line; motion (open 10+2
-  ticks, close 6, cursor glide 5, page turn 2+6); hud (stamina lag trail, empty flash,
-  hearts flash and chip); dialogue (letters drop in, machine static resolves, punctuation
-  pauses). Taken with it: use acts on the bag's selected item, talk timing changes.
-- m5 font, corrected (the user 2026-12-03): font b only, for everything (text, labels,
-  keys, counts), no font a; plus an animated cursive style and an animated bold of font b
-  for emphasis (markup in the strings). Overrides the font a part of "m5 ui picks".
-- hud weapon sign (the user 2026-12-03, asked in chat, agent pick): a small weapon icon by
-  the hearts and stamina, a short flip when the class swaps; lane ui-build builds it.
-- next sprites (the user 2026-12-03, asked in chat, agent pick): m3 creatures first (crab B,
-  then the mower bull and herd, then the pond pike), before the run strip, the vampire form
-  and ruins props.
-- m6 world decisions (the user 2026-12-03, asked in chat on kb/world-plan.txt):
-  house art: "whats best for you to do the highest quality fitting sprite tiles": agent
-  pick B, a 3d kit (walls, roofs, eaves, doors, windows, chimneys, porches, old world tech
-  parts) assembled per house in blender, rendered whole in the player's camera and cut into
-  tiles, through the plateau stamp path (shadows and light at height, normals and
-  elevation from the render); D (the user's own pixels as textures on the parts) shown
-  beside plain B on the concept page; why: hard surfaces suit the raster, cyborg A and crab
-  B passed as 3d renders while agent props drawn on grids failed (taste.txt 2026-11-28).
-  house scale: "house scale should be realistic": modelled in real meters beside the
-  player's rig in the same camera (the player ~1.75 m: doors ~2 m, a storey ~2.7 m,
-  cottages ~8 x 6 m); walking behind was not picked: agent default solid (snes style,
-  the plateau path), a roof fade only if the user asks.
-  ground and roads: tiles + noise + decals (more ground kinds, autotile edges from the
-  user's path and sand, noise edges between grass kinds, tufts in 3-4 sizes off the grid,
-  decals on edges; the old road 4 tiles of broken asphalt with gravel shoulders, tracks 2,
-  footpaths 1-1.5; cloud shadows with a dithered rim).
-  flora: the user's tree, sunflower and flower pieces extended first (recombined, whole
-  ramp variants), flower fields from their flower heads, then new 3d tree species beside
-  them; tall plants (wheat, reeds, foxgloves): walk through, legs hidden (alttp tall grass),
-  the stalks sway apart.
-- m6 houses (the user 2026-12-03 on review 2026-12-03-house: "all houses are extremely
-  cool, but the lesser pixels is i guess better"; the agent's view taken with "yes"): plain
-  renders (B); the user's pixels (D) only where their world already has that texture (b's
-  fieldstone and chimneys with the user's cliff). A kit: c the old world farmhouse at the
-  edge, b the slate cottage for the village, a only after its thatch is reworked (a calmer,
-  darker straw; plain a read as an orange mass with rays). Real meters stay.
-- m3 / m6 enemies (the user 2026-12-03, asked in chat on kb/enemy-concepts.txt): build kite
-  and reel, pigeonhole, collie, banger; of the other four "everything you deem fitting for
-  immersion": agent pick murmuration (dusk life), lamp heron (a prop of the road come
-  alive), burning glass (sun and shade; its burn test must match the drawn shade pixel for
-  pixel); lyre left out (a mechanic, not a creature living its own life). The collie leads
-  the grazer herd; the mower bull is reworked as a mower that strips the field's cover
-  during the fight. Creatures may appear only at their hour or in their weather, each with a
-  calm or sleeping form at other times; area attacks hurt machines too (agent pick, banger).
-  Order: crab, collie with the herd step, banger, kite and reel, pigeonhole (with m6
-  props), murmuration (with m4 dusk), lamp heron, burning glass; the pike as drafted or with
-  the shadow strike twist (kb/enemy-concepts.txt), shown on its concept page.
-- crab in game (the user 2026-12-03: "den rest antworte was du am besten findest", the
-  agent's picks): the crabs stay in the grass east of the pond (a sand bank waits for the
-  m6 world pass); a crab still chipped from an earlier hit tucks on the first hit of the
-  next punish (it turtles when worn: let the bar refill or hit it from behind). Looks
-  picked 2026-12-03: collie B (drover rover), banger B (the upright bottle); the user:
-  "we can even get more creative here with more mobs" (a concept round follows)
-- m6 ground round 2 (the user 2026-12-03 after rejecting round 1, "the other road review
-  looks fucked"; on the agent's proposal: "what you recommended is nice"): today's ground
-  stays the base; only what was asked: the road wider (3-4 tiles) from the user's own sand
-  path pixels (their edge, a worn middle, a few width changes), the user's tall grass hatch
-  kept, in clusters of varied size and density (less chunky); no asphalt, no new colors, no
-  noise shader, no speckle. Why: round 1 replaced the user's pixels (judge rule 8 now).
-- decisions 2026-12-04 (the user picked the agent's recommendation on each):
-  art judge as advice (option a): its verdict shows in each review step, a tie means the
-  user decides; it gates nothing; rescore after 10 new verdicts. Why: it would have hidden
-  3 of the user's 5 past yeses as a hard gate.
-  mobs round 2 (kb/enemy-concepts.txt): buzzard, baler, condenser, shrike, stag join the
-  order after the decided ones; buzzard and stag get 3d looks first. Rules, all three
-  yes: a creature may add an m1 state (the stag's antler bind); fire may change the
-  ground for a day (the burner); creatures eat each other while the player is away.
-  wolf form hides the weapon sign (the wolf gauge shows; the sword would mislead).
-- sight stalker (the user 2026-12-04, a wish; picks the same day): the attack like a botw
-  guardian's only: a laser locks on, bursts after a few seconds, a broken line of sight
-  restarts the count; it moves cleverly to win sight. Look: a survey tripod (a walking
-  theodolite on three long legs, a boxy brass head, the laser its rangefinder), own look,
-  no guardian traits. Counterplay: roll at the burst or break sight; no parry reflect (the
-  user picked roll only over the agent's roll + parry). Order: first in line after the
-  running lanes; its tile line of sight and sight seeking path serve later enemies.
-- leopard morph (the user 2026-12-04, a wish: "a leopard morph like the one piece character
-  (rob lucci) in his hybrid form"): a fourth form, inspiration only, own look (none of his
-  top hat, pigeon, suit or technique names). Picks the same day: an upright striker (tall,
-  lean, muscular, stands like a fighter, long tail), apart from the hunched wolf; its roll
-  drops to all fours for 1-2 bounds (the user: "his roll is with him using his fours in
-  1-2 steps"). Specialties: the concept round with cyborg and vampire proposes options.
-  Order: after the cyborg and the vampire.
-- generic features q round (the user 2026-12-04, on kb/features.txt):
-  saving is not a target now (no save, slots or autosave work).
-  death: a death screen, creative and original, not like other games; the agent proposes
-  several different ones, the user picks; then the game restarts; the rest (checkpoints,
-  losses) is planned later.
-  hands: a constant left hand (the weapon and special items) and right hand (items, e.g.
-  consumables, stacking); the right hand never shows on the sprite. Replaces healing from
-  the paused bag as the use path (details: a q round when it is drafted).
-  progression: zelda style heart and stamina pieces, plus a full skill tree. A third
-  findable resource, the enhancer, is the skill point: the player spends enhancers and
-  unlocks branches (the user: "zweige"), like skyrim's perk trees in system, not in look.
-- morphs (the user 2026-12-04): much better morph effects and morphed sound effects, down
-  to every small detail; love in the detail is a working maxim (code-dev skill).
-- survey tripod details (the user 2026-12-04, all agent picks; kb/enemy-concepts.txt
-  895-1183): machines block only the burst (it hits the first body on the line, sight and
-  count go on); up close a parryable kick that pauses the count; spot range 128 kept, an
-  edge marker shows an off screen lock; day only (6-20), it sleeps folded at night. Burst
-  harm 3 half hearts stays the agent's proposal, tuned in play.
-- picks 2026-12-04 (the user took the agent's recommendation on each):
-  death screen: still air (kb/death-screen.txt 1): the world freezes at the blow and goes
-  silent, only the player falls; one cicada call starts the summer again, a part per
-  syllable; cut to the spawn while the chorus plays on; quick to skip after the first.
-  hands and tree (kb/hands-tree.txt q1-q9): the left hand one ring, specials replace the
-  blade, the lantern a weak class of its own (a torch trade at night); the right ring all
-  consumable kinds; a use is committed 40 ticks, a hit before 28 cancels and keeps the
-  item; keys the souls layout as built; the right hand per form as data; 5 branches by
-  play style (blade, body, signal, forms, hands); respec free at the well; costs 1 / 1-2 /
-  3 by depth with 40 enhancers; the tree a garden tree whose buds open.
-  morph sound kit A (kb/morph-detail.txt): a kit per form as Form data, the human sound
-  re-pitched plus one form layer on the tick, own sounds only where the human has none.
-  wolf details: a forced change back costs nothing yet, torn in look and sound (a winded
-  stand after a feel test); a far fox answers the howl at night; breath puffs only below
-  14 c, rare; the shadow leading the change after the art lane.
-
-forms (the user 2026-12-04, kb/forms-plan.txt):
-- one shared bar for every form (like the wolf's timer); empty changes back.
-- leopard (the user 2026-12-05, page leopard-4): take a's clear gold coat with black
-  rosettes; the comic form: funny where the wolf and the vampire are scary, but not goofy
-  (round 5 was too goofy): no huge head, no fat body, a real walk, arms that swing naturally.
-  Face (the user 2026-12-05: "yes and no suggest both"): after the body pick, a page with the
-  3d face and a hand drawn face stamp side by side.
-- leopard: its roll two bounds on all fours, turning on the second; sand coat; stalk mode
-  later as a tree node. Build order cyborg, vampire, leopard.
-- cyborg and vampire kits: the user picks on a review page that shows the options side by
-  side in motion (cyborg: thruster ram, hover run, rail step; saber chain, arm cannon,
-  overdrive punch. vampire: mist step, shadow step; latch grab or heal hit).
-
-combat overhaul (the user 2026-12-04, kb/combat-plan.txt):
-- new classes, all four: spear, twin daggers, maul, chain.
-- every weapon is unique: a creative name, a small story, its own specialties, never a
-  generic "broadsword". First the three of today (rusty sword, great sword, saber), then
-  the new ones; the user picks names and stories (no polytheistic content).
-- combos: a branch table per class (delayed press, direction, heavy at a step lead to
-  another string; finishers need a hit); cancels: into a roll on hit plus the late cancel.
-- movement: roll with no stick a backstep; sprint roll a longer roll; roll weight by class;
-  soft lock assist now, hard lock later; knockback and wall slams now, launches later;
-  plunge off ledges later; guard brace for great and maul.
-- arts and tree: one weapon art a class (hold the spell key, mana), a second by a tree
-  node; the blade branch gets class twigs, 14 nodes, each a new move or rule, never a bare
-  percent; about 12 moves a class, at most 5 new body motions; the forms use the same table.
-
-generic features (the user 2026-12-04, kb/features.txt):
-- one difficulty, no assists; tutorial by signs in the world only.
-- linux only; a string table for everything visible in game (names and all text),
-  english the default.
-- no minimap; a full map screen later (like skyrim's), not planned yet.
-- lock on: the soft assist now.
-
-reference sounds (the user 2026-12-04): real recordings by the freesound api, cc0 first,
-previews (ogg), the user's token in ~/.config/rpg/freesound.token (never read out, never
-in the repo); a committed zig fetch tool and manifest (id, license, author, sha256), the
-files gitignored. Game rips: only what the user fetches by hand; the tooling only reads.
-- weapons of today (the user's picks 2026-12-04): the rusty sword is Hedgecutter (a farm's
-  boundary blade, notched from fence wire and brambles, handed down from before the
-  machines; cuts tall plants and brambles in one sweep; a finished 3 hit chain hones it:
-  +1 damage on the next hit until the player is hit). The great sword is Bridgebreaker (a
-  girder of the collapsed old-world bridge hammered to an edge; its heavy breaks guards:
-  the crab's tuck and the banger's brace open in one blow). The saber is Wren (a courier's
-  saber of the old post road, so light it flew ahead of the rider; a parry with it refunds
-  stamina, the lunge reaches further after a parry).
-- new classes (the user's picks 2026-12-04): the spear is Shepherd's Reach (a herder's
-  crook re-forged with a blade; its sweep pushes enemies apart, breaking herds). The twin
-  daggers are Shears (a sheep shear split in two, ground to points; hits from behind cut
-  twice as deep). The maul is Boulderhead (a field stone bound to a ship's mast; huge
-  knockback, an enemy hurled into a wall or rock takes a wall slam hit). The chain is Well
-  Chain (the village well's chain with its bucket hook; pulls small machines and pickups
-  to the player).
-- forms kits review (the user 2026-12-04, page 2026-12-04-forms-kits): cyborg movement not
-  picked: a new page with more movement options, all of a slot on one page. Cyborg weapons:
-  all three (beam saber, arm cannon, overdrive punch), cycled through; cannon and punch
-  charge while the button is held like mega man x's buster, with spectacular charge
-  animations, through 5 levels (1, 2, 3, 4, 5 in turn; each level changes colors,
-  particles, everything visible; a level 5 release at endgame must be extremely
-  satisfying). The saber is a sword: 3 permanent levels changing look and stats, the last
-  green (inspired by zero's saber, own names and look, never x, y or z saber). Mega man
-  zero sheets as inspiration for the cyborg's combos (study only). Vampire: the mist step,
-  its sideways look gets red; latch and heal hit both in; new: a drain over enemies in
-  range that costs mana; the latch costs mana too.
-- form levels (the user 2026-12-04): a skill tree branch per form, bought with enhancers.
-  Werewolf: upgrades raise a scariness level (3 levels, read as three ever scarier
-  werewolf looks: confirm on their look page): full visuals, base stats a bit and the
-  wolf state's endurance; the howl attack upgraded in look and range; the claws add a
-  staggering armor degrade, 2 upgrade levels. Vampire: red eyes; a bat swarm (base and
-  enhanced) and a blood shield (base and enhanced: a faint light sphere around the
-  vampire, growing and shrinking, its size the armor it adds; it fades over time, new
-  drained blood adds to it for a while).
-- skill tree, development start (the user 2026-12-04): no debug mode; while the game is in
-  development the normal start puts the upgrade items (enhancers, heart and stamina
-  pieces) in the player's inventory, so every level can be bought and checked; out before
-  release. The tree menu, its items and the forms branches are built right after the
-  style pass's game lane.
-- cyborg movement (the user 2026-12-04, page 2026-12-04-cyborg-move-2): one dash merging
-  three options: the afterimage dash's afterimages as they are, the booster skate's line
-  on the ground, the rail step's ground circle. No game mechanic of its own (movement
-  only). The cyborg's specialty for progression: the charged overdrive punch destroys rock
-  obstacles (routes that open only to it).
-- rock gates (the user 2026-12-04): three rock tiers, broken by the overdrive punch at
-  charge level 1, 3 and 5 (each from its level up).
-- cyborg charge (the user 2026-12-04): hold the attack button while doing anything
-  (running, dashing, standing) to charge; release fires the cannon or throws the punch
-  (mega man x's buster). Higher levels need clearly longer charging; the effects grow with
-  it. Dash: faster, more afterimages, no line on the ground, the ground circle only on
-  landing.
-- cyborg saber levels (the user 2026-12-04): much more visual change from level to level;
-  the blade ever more curved, level 3 fully curved with an extreme smear.
-- vampire and werewolf round 1 verdicts (the user 2026-12-04): the bat swarm as shown
-  (base and enhanced); the drain is done with the hand, the latch drains nothing; the
-  blood shield red. Round 2: the mist step a mix of takes b and c; the eyes' glow behind,
-  less extreme, less to the front, plus a glow variant further from the eye; the werewolf
-  levels without the big block and a colour variant; the howl more detailed.
-
-the human (the user 2026-12-04, crew human-kit concept):
-- movement: swim (deep water, stamina); a deeper sea where no one can swim (the world's
-  edge); swim animations for each (the human and every form, read as that).
-- weapons and the special right hand items are human only; the left hand (not drawn on
-  the sprite) works in every form. People react to the form the player is in (they know
-  you in it, or take you for someone else).
-- consumables: Scare 'em (a flare: lights a spot, scares night creatures, marks a place),
-  Slowheal (heals over time), Ragebait (draws grazers and the collie's herd).
-- unlocks: every ability's first level is a found tool item; each form's first base
-  attack (the werewolf's scratch, the cyborg's blaster) is there from the start; later
-  levels by the tree.
-- more human tools and specialties: many more ideas (skylanders obstacles, zelda old to
-  new, pokemon and others), asked in q and a rounds.
-- skill tree economy (the user 2026-12-04, crew tree-plan draft): everything is buyable
-  (the world holds at least the tree's whole cost); the blade branch is a root plus the
-  14 class nodes; node names: options per branch, the user picks. No split into story
-  and side paths: every gate (big rocks included) may block the way on; players stay
-  locked out until they find out themselves (a game that enforces discovery).
-- human tools round 1 (the user 2026-12-04, crew human-tools brainstorm): no special human
-  traversal for now (grapple, climb, jump, glide all out). In: Ram Boots (a charged run
-  shove that breaks wood and thin metal, stuns on a bonk), Pop Caps (timed small blasts
-  that crack brick and concrete, set off fuse lines), fire (lights fuses and torches,
-  burns brambles and webs). Wanted: a way to walk through fire, and a passage only the
-  vampire can pass (suggestions asked). The brainstorm's level was "lame": elements and
-  puzzle tools each get their own deeper concept round (opus, a critic).
-- form gates (the user 2026-12-04): the werewolf runs through fire; a mist barrier only
-  the vampire's mist passes (any other form is confused and forced to run back).
-- cyborg round 2 verdicts (the user 2026-12-04): a charge level also sets range (a shot
-  ends); far longer charging per level, 4 and 5 more exaggerated; no laser, an exaggerated
-  projectile that may move and animate nonlinearly (slow to fast: weight); the punch the
-  same, its loading animations kept; the saber's level 3 redone, closer to mmx (inspired,
-  never copied); the dash: 5 afterimages, speed 2 levels (base, enhanced), length fixed.
-- affinity (the user 2026-12-04, crew affinity): Fatigue is the first debuff (metal
-  remembers which way it was hit: faces crack from opposite hits, harden from the same,
-  3 cracks crazed, a heavy snaps the plate), shown as stacking debuffs on screen. Hitchers
-  rejected ("hard to do visually"). Wanted: combo sounds and comic style words, numbers or
-  effects that pop off and fall (all proposed); Glut and Drift shown visually with two new
-  local rules; more global system ideas.
-- vampire picks (the user 2026-12-04, page vamp-wolf-2): the mist step is take c (a wide
-  flat dark river with a thin red ribbon and the eyes); the eyes: the weak glow always,
-  the far glow (a soft red ring further out) at night; the hand drain as shown (base and
-  enhanced reach).
-- blood shield (the user 2026-12-05, the vampire's shield): the circle kept, aligned in
-  perspective (an ellipse around the body, centered near head height); colors: the user
-  proposes a greenish base turning red outside; the agent challenged it (green to red
-  reads as health or poison) and offers a pale pink core to a blood red rim beside it:
-  both on the next vampire page.
-- affinity round 2 (the user 2026-12-05, crew affinity-2): Turnabout, Loud Words, Ballast,
-  Wake and Footing interest the user, all to be previewed before any pick (Waterline not
-  chosen).
-- werewolf levels (the user 2026-12-05, page vamp-wolf-2): the mid level werewolf, a bit
-  smaller, is the body of all 3 levels; levels never grow him: they enhance his look,
-  make him scarier and change his colors. The claw attack as shown is okay.
-- the howl as shown on vamp-wolf-2 step 6 (the user closed the review 2026-12-05).
-- skill tree menu (the user 2026-12-05): an actual great old tree, rendered in 3d like the
-  world's trees (no grid drawn ui, no navy plate); each branch themed by whose it is (the
-  cyborg's bough metal and cables, the vampire's dark and red, the werewolf's furred and
-  clawed, the blade's by weapon); the view shows a part of the tree and moves through it
-  with smooth scrolling; a satisfying level up sound on buying. The layout c logic stays
-  (node states, the info line, refusals naming what is missing).
-- affinity page 1 verdicts (the user 2026-12-05): Fatigue in, on top of the health math
-  (hp unchanged; cracks build per face, a snapped plate leaves the body taking more);
-  shown as b, 3 pips above the machine (the agent's pick, the user: fitting and not too
-  complex; the pips show the most cracked face). Hit feedback: numbers, the big ones not
-  so huge. Glut out (weaknesses preferred; no elements for now). Drift in as a natural
-  world effect only, no placeable cloud items (they would break line of sight). Quench
-  and Kin Hum out. New rule (the user): bodies knocked into each other both take damage,
-  and an enemy knocked into the player deals extra (immersive; Boulderhead, Turnabout).
-- cyborg round 3 verdicts (the user 2026-12-05): no pip bar over the head; level colors:
-  5 purple and red, 4 purple and blue, blue never the top, 1 to 3 the agent's choice; level
-  3 more exaggerated, 4 and 5 more again; the loading animation kept; the punch the same.
-  The saber failed twice because it bypassed the blade pipeline (a 2d overlay with a
-  guessed pivot on poses not made for swinging): it is built with the cyborg's own swing
-  poses, its hand marks, px bladespec and px blade (kb/3d-pixel.txt, playbooks/3d-pixel.txt).
-- the cyborg dash as on round 3 (5 afterimages, base and enhanced speed): the user 2026-12-05
-  "cyborg dash is okay".
-- affinity page 2 verdicts (the user 2026-12-05): hit words out (numbers instead, page 1);
-  every mob has its own single custom fighting specialty, a global game gimmick: the
-  banger's is Turnabout (side hits turn it; turned, it fires into its own herd), the
-  tripod's is Footing (knock its legs away and it topples); the other mobs get theirs in
-  a concept round. Ballast stays as a subtle base idea (weight sets knockback and wind
-  push, never exaggerated). Cards: the player wears 3 cards at a time, each a perk
-  (inspired by yu-gi-oh and hunter x hunter's cards, own design); the first card is Slow
-  Soul (Wake: your afterimages repeat an action or take a hit).
-- vampire shield and werewolf round 3 verdicts (the user 2026-12-05): the shield is a (green
-  heart to red rim), less dense and more transparent. The werewolf: level 1 is round 2's
-  level 2 look (ridge, slashes, eye) and size, only a bit smaller; levels 2 and 3 add more
-  on top, never grow (round 3 shrank it to base size and stripped level 1: wrong).
-- master bus limiter (the user 2026-12-05): a soft limiter on the final mix catches every
-  stack of loud sounds; single sounds stay as approved; a listen page before | after.
-- mob specialties (the user's picks 2026-12-05, crew mob-specialties, details in
-  kb/mob-specialties.txt): grazer Boundary (keeps to its lawn: brakes open at the edge,
-  knocked out of bounds it loses signal), crab Freewheel (a side hit on the tucked rim rolls
-  it along the line: a bowling collision), collie Shed (knock a grazer out of its herd
-  circle and the collie turns its back to fetch it), kite Winding (hits on the reel wind
-  the wire in or out), pigeonhole Decoy Parcel (a throw into its open sorter is filed
-  instead of you, back turned; a knocked grazer jams it); banger Turnabout, tripod Footing.
-  The planned mobs' specialties are proposals, confirmed when each mob is built.
-- tree menu (the user 2026-12-05): round 2 approved (page 2026-12-05-tree-menu-2: the
-  rendered great tree, themed boughs, wooden boards, the gliding view, the bloom); its
-  style is kept when the tree grows, only enhanced, never broken.
-- cyborg weapons (the user 2026-12-05): round 4 approved; the level 5 projectile more
-  complex; the saber levels blue, red, green; the blade straight, the curve only in the
-  smear (round 4's bent blade read as a banana). The limiter approved.
-- cyborg round 5 (the user 2026-12-05): cannon level 5 is a merge of takes c comet and b
-  orbits (settled, no preview: built straight into the tools). The saber levels must
-  differ in far more than color (blade, emitter, smear shape, particles, hit; the smear
-  never a plain circle arc). The saber thrust is a moving dash hit: the body dashes
-  forward with the stab, fast at first and slowing (ease out, non linear).
-- werewolf round 5 (the user 2026-12-05): the claw smear moves onto the paw (it sat 16 px
-  ahead since round 2, a rig offset); the hunch of levels 2 and 3 counts as look (lower,
-  never bigger).
-- vamp-wolf round 5 picks (the user 2026-12-05): the werewolf takes dusk (grey violet to
-  violet black) for levels 2 and 3, with a bit more brown kept and more shading in both, so
-  the change from level 1 is gradual. The vampire keeps both cold noble (black coat,
-  silver hair, bone collar) and violet dusk (violet sheen and hair, violet to gold
-  collar), red eyes in both; the world switches them for now (the user 2026-12-05): cold
-  noble by day and in shade, violet dusk from sunset through the night.
-- picks of 2026-12-05 (the user, settled): the saber chop is the ribbon (a tapering
-  crescent), the thrust the lance dash (ease out: level 1 14 px cubic, 2 22 px quartic, 3
-  32 px expo) with a rounded tip (1 px at levels 1 and 2, 2 px at level 3; built in
-  agent/tools/px/page/saber.zig, the other takes cut). The werewolf levels: dusk with more
-  brown (round 6 take b: wide wine shadow, two rust bands, rust muzzle and paws). The
-  vampire is drawn unlit (full color at night) and changes by the slow blend (round 6
-  take a, a dither from cold noble to violet dusk as night falls).
-- q and a of 2026-12-05 (the user): the vampire's blend follows the light's night factor
-  (lighting.by_night, as the lamps; no fixed hour); the skill tree gets a Tree row in the
-  pause menu and an open animation; card art a solid silhouette, long names on 2 lines
-  (kb/cards.txt). The tool answers of 2026-12-05 confirmed: herd ring, kite crank side,
-  file 40 ticks, claw on paw, hunch.
-- menu art (the user 2026-12-05): a second atlas, loaded once, for big menu images (the
-  skill tree's rendered tree, later the card binder, a title screen); the world sheet stays.
-- vamp-wolf round 4 verdicts (the user 2026-12-05): the blood shield the airier take (a,
-  green heart to red rim, light and transparent). The werewolf: take A's base eyes kept;
-  levels 2 and 3 redone dark fantasy, not goofy: grey, purple, blue, brown only in the
-  starting levels. The vampire: 4 recolor directions to preview (base look only).
-- vampire recolors keep the red eyes (the user 2026-12-05).
-- ui round 1 verdicts (the user 2026-12-05, page ui-look; the three window looks rejected):
-  the hearts keep their design, a bit smaller; the bars a bit thinner (not much) and on no
-  plate or widget; the weapon and held item part a new design; the talk window much wider
-  and a bit lower, never touching the screen's left, right or bottom edge; the text a middle
-  way between font b (cap 7) and face f (cap 6): font b's letters (the agent's reading of
-  "the font of above") restyled to fit better, the line gaps a bit tighter. Cards: the
-  images fit; Homesick breaks (Home- sick); Running on Fumes renamed Don't Stop; the
-  constant kind's blue edge is dull: other colors offered. Gold names always gild (a fix).
-- ui round 2 picks (the user 2026-12-05, page ui-look-2): the hud b (stacked, bare on the
-  world, ink ground shadows) laid out as two rows: the hearts and the bars beside them in one
-  row, the weapon, the held item (with its count) and the worn card minis in the next (the
-  agent's reading of "sword and card"); the hearts the step smaller (11x10, same design: the
-  user's earlier "scale down a bit"); the bars 1 px thinner, no plate. The face take 2: font
-  b at cap 7, x-height 5, T V Y narrowed 5 to 3, word space 2, line 10. The talk window 316
-  wide, 2 px from the left, right and bottom edges, ink and tin plates (round 1's b) for
-  every window. The constant cards' edge navy (navy, wine, ink); the minis' rim follows.
-- ui and cards answers (the user 2026-12-05, chat): the card name plate 2 px wider (the
-  margin waivers go); the pause menu draws over the hud corner (no problem); the gold name
-  plate 1 px taller (2 px between two name rows); taking a card off: the reverse tug (pulls
-  out, a beat, flies back to its pocket in a small arc with one flip, about 14 ticks, crinkle
-  then card_snap); the gold card whole bright gold with sparkle pixels (cards round 2), its
-  effect still in the art; stamina vessels make the bar longer (100 to 200), and the hud
-  follows max health and max stamina from the tree. A whole new heart or vessel refills health
-  or stamina to the new max; a lone piece does not (the user 2026-12-05, Game.add_heart_piece).
-- narrow screens (the user 2026-12-05): the view keeps its 320 px width; 4:3 and 16:10 screens
-  get a taller view instead of a narrower one, so every layout is checked at one width (built
-  2026-12-05, kb/ui.txt our frame).
-- answers (the user 2026-12-06, chat): a gold card put on a free slot while another gold is
-  worn opens the slot pick to swap in place. Specialties as recommended: the lawn shove stops
-  at the grazer's own lawn, the crab rolls 4 ways, a rolling crab clinks, Footing topples at
-  two hits within 90 ticks. Tree blade node twigs: clumps along the twig (not lollipops).
-- actors load only inside the view plus a fixed padding past its edges (the user 2026-12-06):
-  outside it no mob is simulated, so no kind plays at a distance; one padding for every kind.
-- a second reference source: yes (the user 2026-12-06); the user fetches the sheets by hand
-  (the spriters resource refuses scripts) into agent/reference/hand/<game>/.
-- agent docs: unpicked ideas go to a decided against kb, not kept as open ideas (the user
-  2026-12-06, "i want reduced compatibility", read as less to keep in sync).
-- every .zig file opens with one //! line saying what it is; a // why line the code cannot
-  show is fine (the user 2026-12-06; linecap checks the header).
-- agent/reference is rebuilt by hand by the user, who writes its catalog (2026-12-06); after
-  "art reference folder done" it is rescanned into a workable reference, and visual work
-  starts by asking the user which references to draw from.
-- leopard method (the user 2026-12-06, after round 8): both 2 and 3 ("1 is not a generic
-  solution"): 2, the 3d render with a fixed downscale (bigger render, flat 3 tones, no loose
-  px, spots as placed clusters) as a generic raster improvement for every 3d sprite; 3, hand
-  pixeled keys (heads) built over reference sprites. Bodies: swagger and boxer at round 7's
-  33 px, 4 walk and 2 idle frames, the shoulder roll; movement is fine, fix only their visual
-  pixel bugs. Which references: a question for later, not now.
-- leopard round 10 method (the user 2026-12-06 after round 9, "round 10 proposal looks good";
-  replaces the re-raster of 2 for the leopard bodies): round 7 swagger and boxer bodies kept
-  pixel exact, each pixel bug a hand fix shown before | after; the face the werewolf way (the
-  showman 3d head shape kept, a small drawn face patch at the jaw: eyes with a glint, light
-  muzzle, nose, mouth; agent/art/werewolf/face_down_1.txt); one facing a page (down, then
-  side with a real snout, then up), a b c at 1x and 4x beside the wolf's face, nothing else
-  changes until picked. Why: rounds 8 and 9 changed several things and lost the base.
-- gates (the user 2026-12-06): jobs never run the full gate; a lane runs a quick gate (format,
-  linecap, lint, changed tool tests, an analysis only build check, the tests of the logic it
-  touched; golden only when it changes goldens on purpose); main runs the full gate once per
-  merge batch. Built after gate-speed (open.json gate-lanes).
-- load band (the user 2026-12-06, q-mob-band): one generic band of the loaded world (the view
-  plus a padding all round), for mobs now and npcs, events and other systems later, not a mob
-  setting; "we can make that one big", 14 tiles past the view accepted (src/game/Band.zig).
-- mob activity (the user 2026-12-06, q-mob-band): no extra logic per mob. A mob either has its
-  own trigger (aggro) radius and does nothing before the player enters it, drawn in a
-  deactivated state; or it lives (moves, works) inside the load band, sounds and all. The
-  banger lives (its timer, its turning cone, asleep at night): it may hiss and bang unseen.
-- art gate (the user 2026-12-06): no separate reviewer job; the drawer reviews itself harder
-  (a checklist from the round log and taste lines, pass or fail per item, measured checks that
-  block the page), the main session walks the same list before a page reaches the user.
-  Why: a reviewer loop makes the setup more complex and the critics were never calibrated.
-- morphs by ring items (the user 2026-12-06, morph-ux; concept agent/crew/morph-ux-1): "1. left
-  hand slot. yes, lantern is not usable then ... 2. d pad left and arrow keys should cycle left
-  quickslots. quickslots: 3 slots. right hand cycles through them 3. recommended 4. its ring
-  items. moon-ring, blood-ring, animal-ring and plated-ring. 5. just blacked out. 6. yes ... we
-  cycle quickslots. morph key exists still ofc". So: a ring worn in a left hand quickslot
-  allows its morph, the morph key changes into it; every form is found (the wolf's ring the
-  first find); unowned tree branches blacked out; the hold and push pick goes. Replaces m2's
-  "t / u tap = last form, hold + direction picks".
-- magic (the user 2026-12-06): "the whole mage setup is also screwed, we need scrolls and not
-  mage attacks available all the time": spells come from scrolls, not always available.
-- rings and hands (the user 2026-12-06): "ring mappiing yes": moon-ring the werewolf, blood-ring
-  the vampire, animal-ring the leopard, plated-ring the cyborg. "scroll is a weapon like dark
-  souls and attack is then mage attack, no mage button anymore": a scroll is a right hand weapon,
-  the attack keys cast its spells, the spell key goes. Hands as dark souls (agent reading of
-  "left quickslots ... right hand cycles"): right hand weapons (blades, scrolls) cycled by
-  d-pad right / right arrow, left hand 3 quickslots (rings, the lantern) by d-pad left / left
-  arrow; the selected left slot is active (a ring there: no lantern).
-- leopard look facing down (the user 2026-12-06, round 14: "leo c is nice ... done FINALLY!"):
-  agent/art/leopard/idle_down.png and walk_down.png (64x56 cells) are the accepted base: round 7
-  swagger body and poses, the showman head with face now, green iris (the 2 px between the eyes
-  coat gold), coat c: the pattern as a texture per part (rosettes on shoulders, flanks, thighs,
-  spots on chest, forearms, belly; edge marks cut by the outline), ink inner lines, one side
-  tail that sways. Method and checks: agent/art/rounds/leopard.txt rounds 12 to 14.
+- m5 (2026-12-03): font b only for everything (variable width, cap 7 x-height 5, T V Y
+  narrowed, word space 2, line 10), plus an animated cursive and an animated bold for
+  emphasis; the plate frame with a label on its top edge, keycaps in the controls menu,
+  the bag grid with a cursor and item line; motion (open 10+2, close 6, cursor glide 5,
+  page turn 2+6); hud with stamina lag trail, hearts flash; dialogue letters drop in.
+- hud (2026-12-05, round 2): bare on the world with ink ground shadows, two rows (hearts
+  11x10 and thinner bars; weapon, held item with count, worn card minis); the weapon sign
+  flips on a class swap; the talk window 316 wide, 2 px from the left, right and bottom
+  edges; ink and tin plates for every window; the pause menu draws over the hud corner.
+- pad (2026-12-03, kb/pad.txt): ps4/5 controller, the dark souls / elden ring playstation
+  layout; the agent's picks with whys in kb/pad.txt, the taste test (open.json) decides the
+  run threshold (src/game/pad.zig:156).

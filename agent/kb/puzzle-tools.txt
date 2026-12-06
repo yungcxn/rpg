@@ -325,3 +325,12 @@ Sources:
 - https://www.pcgamer.com/games/adventure/toem-2-review/
 - https://primagames.com/gaming/lethal-company-all-items-and-how-to-use-them
 - https://game8.co/games/Lethal-Company/archives/436695
+
+decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
+- human tools round 1 (the user 2026-12-04, crew human-tools brainstorm): no special human
+  traversal for now (grapple, climb, jump, glide all out). In: Ram Boots (a charged run
+  shove that breaks wood and thin metal, stuns on a bonk), Pop Caps (timed small blasts
+  that crack brick and concrete, set off fuse lines), fire (lights fuses and torches,
+  burns brambles and webs). Wanted: a way to walk through fire, and a passage only the
+  vampire can pass (suggestions asked). The brainstorm's level was "lame": elements and
+  puzzle tools each get their own deeper concept round (opus, a critic).
