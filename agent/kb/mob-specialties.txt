@@ -343,3 +343,9 @@ decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
   every mob has its own single custom fighting specialty, a global game gimmick: the
   banger's is Turnabout (side hits turn it; turned, it fires into its own herd), the
   tripod's is Footing (knock its legs away and it topples); the other mobs get theirs in
+
+kite and pigeonhole verdicts (the user 2026-12-06, pages kite, pigeonhole): kite: the stall stays,
+no asleep (calm) state, it flies in the gust pose only (ride goes), no dive attack: it attacks with
+the wire sweep, Winding changes height and sweep arc. Pigeonhole (left to the main session): look b
+carousel; it files standing still, back turned (a clear window); grab and throw the player is
+its own next job.

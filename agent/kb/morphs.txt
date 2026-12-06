@@ -176,3 +176,8 @@ cyborg) with a small ring; form to form plays out then in (no new art); cells 32
 the wolf; cyborg first (reuses the player rig and drawn head, tests a form that parries).
 art: vampire ~15 frames a facing (own rig from the wolf's, coat tail bone chains), cyborg
 ~18 (parts on the player rig), each x3 facings plus a 3 frame change facing down.
+
+morph decisions (the user 2026-12-06, page vampire-game): vampire change in C flash flare (hunch,
+flash, coat flare with red eyes, stand), slower: ~70 ticks (was 40) so it is felt; change back A
+sink. Every morph, in and back, far more detailed: frames, particles, light and screen effects,
+its own extravagant sound per case. Order: vampire first, then wolf, cyborg, leopard at once.

@@ -292,3 +292,8 @@ ui (kb/ui.txt, kb/cards.txt):
   top (left hand 3 slots, right hand weapons in their cycle order), E / cross lifts an item, it
   rides the cursor, E / cross drops it on a slot (the old item goes back), Esc / circle puts it
   back; the right row orders the cycle the same way.
+- lane pages 2026-12-06 (the user, taste.txt): hud one row and bag accepted; cards accepted; tree
+  reshoot accepted; specialties and creature bits accepted; scroll rolls done. Cyborg dash: 2 or 3
+  afterimages, not more, dithered between tints (not plain blue), a satisfying dash sound and a
+  small landing sfx. Human lift and carry: the pot held realistically, not on top of the head (a
+  new round). Leopard right and up accepted but the side view ears (a small round).

@@ -37,6 +37,8 @@ orchestrates, no subagents, no forks, no resumes).
 - a job is a dir: agent/crew/<job>/ (gitignored); critics and judges sealed in
   ~/Documents/rpg-crew/<job>/ (claude starts there and reads only it: inside the repo it
   gets the git log, CLAUDE.md and memory, which hold the user's verdicts, 2026-12-03).
+  A brief with a review page names it literally (Page: ~/Documents/rpg-review/<dir>/): the
+  stop hook spares a running job's page only by that name.
   task.txt in: the whole brief (goal, files to read, what is ruled out, what to deliver,
   where it may write); the parent writes it, nothing else. result.txt out: findings first,
   then considered not done (every possible strategy and why not, the user 2026-12-06: the

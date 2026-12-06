@@ -51,3 +51,8 @@ how and cost:
 
 left: no cones (no kind has one; Senses gets a cone field first); crab's strike_box is read
 once it lands (debug.zig strike_box, debt.json); the drop pickup radius is not drawn.
+
+F3 coverage (the user 2026-12-06: "i want its extension to be tracked if the game adds content
+that would require the f3 extension"): every creature kind and specialty with hidden state (cones,
+reach, timers, lawns) has its F3 view; enforced in code (an exhaustive switch over the kinds in the
+debug view: a new kind fails to compile without its entry), and lanes adding content add it.
