@@ -285,6 +285,10 @@ fn merge_world(
         out[n] = prop;
         n += 1;
     }
+    for (dyn.ground[0..@min(dyn.n_ground, out.len - n)]) |s| {
+        out[n] = s;
+        n += 1;
+    }
 
     n += night.window_glass(out[n..], game, cam, view);
     n += weather.splashes(out[n..], rain, game.tick, cam, view);
@@ -373,28 +377,54 @@ test "camera clamps and centers" {
     try t.expectEqual((map_w - 4000) / 2, camera(.{ 0, 0 }, .{ 4000, 180 })[0]);
 }
 
-test "sprites: flat ground first, standing back to front, the hud last" {
-    var g = Game.init(&world_mod.overworld);
-    g.weather_forced = .{};
-    var buf: [2048]art.Sprite = undefined;
-    const view = [2]f32{ 427, 180 };
-    const list = sprites(&buf, &g, .{}, camera(focus(&g, .{}), view), view, &.{}, .{});
+fn expect_flat_first(list: []const art.Sprite) !struct { flats: usize, world_part: usize } {
     var world_part: usize = 0;
     for (list) |s| {
         const size: art.Size = @bitCast(s.size);
         if (size.screen) break;
         world_part += 1;
     }
-    const hearts = g.tree.max_health / 2;
-    const hud_count = hearts + 2 * hud.bar_pieces(g.tree.stamina_max) + 4 * art.stamina.pieces +
-        4 + art.items.pips.len;
-    try std.testing.expectEqual(list.len - hud_count, world_part);
     var flats: usize = 0;
     while (flats < world_part and cull.is_flat(list[flats])) flats += 1;
     try std.testing.expect(flats > 0);
     for (list[flats..world_part]) |sp| try std.testing.expect(!cull.is_flat(sp));
+    return .{ .flats = flats, .world_part = world_part };
+}
+
+test "sprites: flat ground first, standing back to front, the hud last" {
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
+    var buf: [2048]art.Sprite = undefined;
+    const view = [2]f32{ 427, 180 };
+    const list = sprites(&buf, &g, .{}, camera(focus(&g, .{}), view), view, &.{}, .{});
+    const order = try expect_flat_first(list);
+    const flats, const world_part = .{ order.flats, order.world_part };
+    const hearts = g.tree.max_health / 2;
+    const hud_count = hearts + 2 * hud.bar_pieces(g.tree.stamina_max) + 4 * art.stamina.pieces +
+        4 + art.items.pips.len;
+    try std.testing.expectEqual(list.len - hud_count, world_part);
     for (flats + 1..world_part) |i|
         try std.testing.expect(world_mod.bottom(list[i - 1]) <= world_mod.bottom(list[i]));
+}
+
+test "sprites: a kite in the cast reach keeps its shadow and wire dots in the order" {
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
+    const kite_at = for (world_mod.overworld.robot_kinds, 0..) |kind, i| {
+        if (kind == .kite) break g.robots.middle(i);
+    } else return error.NoKite;
+    g.player.place(.{ kite_at[0] + 20, kite_at[1] - 26 });
+    var buf: [2048]art.Sprite = undefined;
+    const view = [2]f32{ 427, 180 };
+    const list = sprites(&buf, &g, .{}, camera(focus(&g, .{}), view), view, &.{}, .{});
+    const flats = (try expect_flat_first(list)).flats;
+    const wire: art.Cell = @bitCast(particles.shape_cell(.dot, .snow, false));
+    var wire_dots: usize = 0;
+    for (list[0..flats]) |sp| {
+        const c: art.Cell = @bitCast(sp.cell);
+        wire_dots += @intFromBool(cull.is_flat(sp) and c.tx == wire.tx and c.ty == wire.ty);
+    }
+    try std.testing.expect(wire_dots > 0);
 }
 
 test "particles draw with the world, keyed by their ground y, inside the view" {

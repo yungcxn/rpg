@@ -37,16 +37,6 @@
       ]
     },
     {
-      "id": "q-freesound-token",
-      "title": "your freesound api token in ~/.config/rpg/freesound.token",
-      "state": "waits",
-      "at": "2026-12-06 00:30",
-      "after": [],
-      "notes": [
-        "refsound.zig reads it, never prints it; needed for the first search"
-      ]
-    },
-    {
       "id": "ref-redo",
       "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
@@ -114,19 +104,6 @@
       "lane": "card-perks"
     },
     {
-      "id": "kite-flat-order",
-      "title": "kite wire dots and shadow break the flat-first draw order",
-      "state": "running",
-      "at": "2026-12-06 22:51",
-      "after": [],
-      "notes": [
-        "kite-in-world-1: a kite inside the cast reach broke the scene order test",
-        "kites placed away from spawn (79,27 and 26,8) to dodge it: fix the draw, then place freely"
-      ],
-      "job": "kite-flat-order-1",
-      "lane": "kite-flat"
-    },
-    {
       "id": "agent-lean-cut",
       "title": "agent/ cut against the code: 117k to 63k words",
       "state": "running",
@@ -166,6 +143,43 @@
       ],
       "job": "ambience-unbake-1",
       "lane": "ambience-unbake"
+    },
+    {
+      "id": "ref-sounds",
+      "title": "reference sounds: the first freesound search",
+      "state": "running",
+      "at": "2026-12-06 23:43",
+      "after": [],
+      "notes": [
+        "refsound.zig built; ~25 files: animals, steps, machinery, ambience",
+        "no ogg decoder in std for measuring"
+      ],
+      "job": "ref-sounds-1",
+      "lane": "ref-sounds"
+    },
+    {
+      "id": "fatigue",
+      "title": "Fatigue: per-face cracks and hardening on machines, 3 pips above",
+      "state": "running",
+      "at": "2026-12-06 23:45",
+      "after": [],
+      "notes": [
+        "accepted 2026-12-05 \"fatigue looks nice\"; kb/mob-specialties.txt 309-321",
+        "only the kite drum crack exists (Reel.zig)",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "job": "fatigue-1",
+      "lane": "fatigue"
+    },
+    {
+      "id": "board-slots",
+      "title": "board-slots: the board shows which job holds each build slot, with its",
+      "state": "running",
+      "at": "2026-12-07 00:22",
+      "after": [],
+      "notes": [],
+      "job": "board-slots-1",
+      "lane": "board-slots"
     },
     {
       "id": "scratch-cleanup",
@@ -677,16 +691,15 @@
       ]
     },
     {
-      "id": "ref-sounds",
-      "title": "reference sounds: the first freesound search",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "q-freesound-token"
-      ],
+      "id": "flat-order-keyed",
+      "title": "keyed flat sprites (particles, poise bars, nova ring) break flat-first",
+      "state": "idea",
+      "at": "2026-12-07 00:00",
+      "after": [],
       "notes": [
-        "refsound.zig built; ~25 files: animals, steps, machinery, ambience",
-        "no ogg decoder in std for measuring"
+        "flat means lit like ground and drawn first (layout.zig:69); keyed flat sprites sort by y",
+        "the order test cannot run in a scene with live particles (kite-flat-order-1 result)",
+        "split the two jobs: a lighting bit apart from the order contract, or fix the comment"
       ]
     },
     {
@@ -700,7 +713,6 @@
         "cyborg-dash",
         "leopard-game",
         "vampire-eyes",
-        "kite-flat-order",
         "ambience-unbake"
       ],
       "notes": [
@@ -799,20 +811,6 @@
         "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
         "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
         "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
-      ]
-    },
-    {
-      "id": "fatigue",
-      "title": "Fatigue: per-face cracks and hardening on machines, 3 pips above",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [
-        "kite-flat-order"
-      ],
-      "notes": [
-        "accepted 2026-12-05 \"fatigue looks nice\"; kb/mob-specialties.txt 309-321",
-        "only the kite drum crack exists (Reel.zig)",
-        "audit agent/crew/lost-work-1/result.txt"
       ]
     },
     {
