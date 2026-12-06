@@ -480,3 +480,7 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-07 leopard round 18 (page leopard-full-2): "leo is done is nice"
 2026-12-07 audit q and a: Homesick "i guess its fine now" (the name stays, it wraps); combo sounds
   on hits: yes, with the hit numbers
+2026-12-07 reviews: "okay ui review 8x3: trees are nice, and the navy fix rule you choose. so that
+  review done. dash is still quiking thats bad and charge is still too quiking. the arm cannon can
+  even be more exaggerated really research mega man sounds! same for punch and saber... the roll
+  is fully fucked lolllll." (bag b 8x3; forest floor and shade rule c accepted)

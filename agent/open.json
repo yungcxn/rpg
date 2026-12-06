@@ -1,48 +1,6 @@
 {
   "entries": [
     {
-      "id": "bag-kept-5",
-      "title": "bag: Kept holds 5 places, the refusal clunk goes",
-      "state": "review",
-      "at": "2026-12-07 00:50",
-      "after": [],
-      "notes": [
-        "one grid, 2 px gaps, no headings, no key hints: a 6x3 (18) | b 8x3 (24, built)",
-        "a left item drops on any grid place; the stack digit sits in the slot corner",
-        "lane result: agent/crew/ui-bag-2/result.txt"
-      ],
-      "page": "2026-12-06-ui-bag",
-      "lane": "ui-bag"
-    },
-    {
-      "id": "forest-floor",
-      "title": "forest floor: a dark understory ground under the band's crowns",
-      "state": "review",
-      "at": "2026-12-07 01:50",
-      "after": [],
-      "notes": [
-        "band west and east before | after: moss floor; navy = cloud shade: a | b | c (c built)",
-        "c: standing sprites keep green in the first shade step; a light shader change (--gpu gate)",
-        "lane result: agent/crew/forest-floor-2/result.txt"
-      ],
-      "page": "2026-12-06-forest-floor",
-      "lane": "forest-floor"
-    },
-    {
-      "id": "cyborg-dash",
-      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
-      "state": "review",
-      "at": "2026-12-07 02:00",
-      "after": [],
-      "notes": [
-        "1 dash pitched down 2 charge (snes buster style, ping at full) 3-5 cannon, punch, saber",
-        "old dash kept as recipes high_jet_dash / high_jet_servo for the vampire",
-        "lane result: agent/crew/cyborg-sounds-1/result.txt"
-      ],
-      "page": "2026-12-06-cyborg-sounds",
-      "lane": "cyborg-3"
-    },
-    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -99,19 +57,6 @@
         "say \"art reference folder done\" when finished",
         "keep kitframes/, README.txt, fetch.py"
       ]
-    },
-    {
-      "id": "leopard-game",
-      "title": "the leopard form in the game",
-      "state": "running",
-      "at": "2026-12-06 19:43",
-      "after": [],
-      "notes": [
-        "roll and strike chain, night look, sound, wiring",
-        "morph in and out on a page first; its tree branch levels wired"
-      ],
-      "job": "leopard-game-1",
-      "lane": "leopard-game"
     },
     {
       "id": "scratch-cleanup",
@@ -191,42 +136,6 @@
       "notes": [
         "kb/morphs.txt morph decisions: the vampire round sets the bar"
       ]
-    },
-    {
-      "id": "bag-scrolls-hidden",
-      "title": "the bag lists no scrolls: their item icons are never seen",
-      "state": "ready",
-      "at": "2026-12-06 21:50",
-      "after": [],
-      "notes": [
-        "lane ui-bag done: merges with the ui-bag verdict (bag-kept-5)",
-        "ctl give spark_scroll and burst_scroll: bag shows only rings (Kept) and food"
-      ],
-      "lane": "ui-bag"
-    },
-    {
-      "id": "hud-card-minis-over-hearts",
-      "title": "hud: the worn card minis cover hearts 4 to 6",
-      "state": "ready",
-      "at": "2026-12-06 21:50",
-      "after": [],
-      "notes": [
-        "lane ui-bag done: merges with the ui-bag verdict (bag-kept-5)",
-        "seen in a headless frame with 3 worn and 8 hearts (cards-review-1 shots/hudx6.png);"
-      ],
-      "lane": "ui-bag"
-    },
-    {
-      "id": "ui-gaps",
-      "title": "ui gaps: page turns, action icons, stacks of 9, wolf sign",
-      "state": "ready",
-      "at": "2026-12-06 21:50",
-      "after": [],
-      "notes": [
-        "lane ui-bag done: merges with the ui-bag verdict (bag-kept-5)",
-        "no text turns a page yet; the controls menu lacks action icons"
-      ],
-      "lane": "ui-bag"
     },
     {
       "id": "cyborg-phase-2-moves",
@@ -411,6 +320,91 @@
         "band cols 104-207 rows 0-15; no arts (design.txt); flexible frames",
         "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
       ]
+    },
+    {
+      "id": "bag-kept-5",
+      "title": "bag: Kept holds 5 places, the refusal clunk goes",
+      "state": "ready",
+      "at": "2026-12-07 02:50",
+      "after": [],
+      "notes": [
+        "accepted: layout b 8x3 (built); merge worktree rpg-lanes/ui-bag, close: nothing to build",
+        "merge with ui-gaps, bag-scrolls-hidden, hud-card-minis-over-hearts (same lane)",
+        "lane results: agent/crew/ui-bag-1 and ui-bag-2"
+      ],
+      "lane": "ui-bag"
+    },
+    {
+      "id": "bag-scrolls-hidden",
+      "title": "the bag lists no scrolls: their item icons are never seen",
+      "state": "ready",
+      "at": "2026-12-07 02:50",
+      "after": [],
+      "notes": [
+        "accepted with bag-kept-5: merge worktree rpg-lanes/ui-bag together"
+      ],
+      "lane": "ui-bag"
+    },
+    {
+      "id": "cyborg-dash",
+      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
+      "state": "ready",
+      "at": "2026-12-07 02:50",
+      "after": [],
+      "notes": [
+        "round 3: dash and charge still squeaky (\"quiking\"): lower, fuller, no squeak",
+        "cannon far more exaggerated, punch and saber too: research mega man x/zero sfx first",
+        "worktree rpg-lanes/cyborg-3 (afterimages accepted); results cyborg-3-1, cyborg-sounds-1"
+      ],
+      "lane": "cyborg-3"
+    },
+    {
+      "id": "forest-floor",
+      "title": "forest floor: a dark understory ground under the band's crowns",
+      "state": "ready",
+      "at": "2026-12-07 02:50",
+      "after": [],
+      "notes": [
+        "accepted (the user: trees nice, shade rule c): merge worktree rpg-lanes/forest-floor",
+        "light shader change: the merge runs gate --gpu",
+        "lane result: agent/crew/forest-floor-2/result.txt"
+      ],
+      "lane": "forest-floor"
+    },
+    {
+      "id": "hud-card-minis-over-hearts",
+      "title": "hud: the worn card minis cover hearts 4 to 6",
+      "state": "ready",
+      "at": "2026-12-07 02:50",
+      "after": [],
+      "notes": [
+        "accepted with bag-kept-5: merge worktree rpg-lanes/ui-bag together"
+      ],
+      "lane": "ui-bag"
+    },
+    {
+      "id": "leopard-game",
+      "title": "the leopard form in the game",
+      "state": "ready",
+      "at": "2026-12-07 02:50",
+      "after": [],
+      "notes": [
+        "roll fully broken (the user 2026-12-07): redo the roll frames before the merge",
+        "rest unjudged: show idle, walk, jab, kick in game shots with sound clips",
+        "worktree rpg-lanes/leopard-game; result agent/crew/leopard-game-1/result.txt"
+      ],
+      "lane": "leopard-game"
+    },
+    {
+      "id": "ui-gaps",
+      "title": "ui gaps: page turns, action icons, stacks of 9, wolf sign",
+      "state": "ready",
+      "at": "2026-12-07 02:50",
+      "after": [],
+      "notes": [
+        "accepted with bag-kept-5: merge worktree rpg-lanes/ui-bag together"
+      ],
+      "lane": "ui-bag"
     },
     {
       "id": "code-structure",
