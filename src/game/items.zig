@@ -82,9 +82,9 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
         .strain = .cyborg,
         .form = .cyborg,
     }),
-    .blood_ring = ring("Blood-ring", "Cold. It cannot change you yet.", art.items.blood_ring, .{
+    .blood_ring = ring("Blood-ring", "Worn: change into the vampire.", art.items.blood_ring, .{
         .strain = .vampire,
-        .form = null,
+        .form = .vampire,
     }),
     .animal_ring = ring("Animal-ring", "Cold. It cannot change you yet.", art.items.animal_ring, .{
         .strain = .leopard,

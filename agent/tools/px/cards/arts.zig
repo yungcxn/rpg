@@ -262,8 +262,9 @@ fn short_fuse(_: std.mem.Allocator, c: Canvas) !void {
     c.ring(p.hand_a[0] + 4, p.hand_a[1] - 1, 3.5, C.orange);
     var k: i32 = 0;
     while (k < 5) : (k += 1) {
-        const x = 18 + k * 3;
-        if (k < 3) c.rect(x, 2, 2, 3, C.orange) else c.frame(x, 2, 2, 3, C.rust);
+        const x = 16 + k * 4;
+        c.frame(x, 1, 3, 4, if (k < 3) C.ink else C.rust);
+        if (k < 3) c.rect(x + 1, 2, 1, 2, C.orange);
     }
     c.line(.{ 22, 11 }, .{ 27, 8 }, C.wine);
     star(c, 28, 7, 2, C.sand);

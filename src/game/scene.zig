@@ -18,6 +18,7 @@ const common = @import("scene/frames.zig");
 const crab = @import("scene/crab.zig");
 const collie = @import("scene/collie.zig");
 const banger = @import("scene/banger.zig");
+const kite = @import("scene/kite.zig");
 const robot = @import("scene/robot.zig");
 const ink = @import("scene/ink.zig");
 const hud = @import("scene/hud.zig");
@@ -197,6 +198,7 @@ fn add_robots(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void 
         if (!cull.casts_in(sp, cam, view)) continue;
         dyn.add_keyed(sp, cull.feet(sp));
         robot.poise_bar(dyn, &game.robots, i, cull.feet(sp));
+        if (game.robots.kind[i] == .kite) kite.add_flight(dyn, game, i);
     }
 }
 

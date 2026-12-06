@@ -1,5 +1,6 @@
-//! lifting, throwing and dropping: the carried object, shots in flight and drops
+//! lifting, throwing and dropping: the carried object, shots in flight, drops, the gripped player
 
+const std = @import("std");
 const items = @import("../items.zig");
 const Decoy = @import("../robots.zig").Decoy;
 const sfx = @import("../sfx.zig");
@@ -23,8 +24,9 @@ pub const Shot = struct {
 pub const Drop = struct { pos: [2]f32 = .{ 0, 0 }, item: items.Item = .apple, alive: bool = false };
 pub const max_drops = 8;
 pub const throw_speed = 3.2;
-pub const throw_lift = 0.7;
-pub const carry_height = 18.0;
+// a release at the mouth starts low: the steeper lift keeps the old 77 px range
+pub const throw_lift = 1.28;
+pub const release_height = 4.0;
 pub const throw_gravity = 0.12;
 pub const drop_reach = 10;
 pub const lift_ticks = 16;
@@ -43,6 +45,143 @@ pub fn step(self: *Game) void {
     self.hold.lift -|= 1;
     self.hold.throw -|= 1;
     step_shot(self);
+    step_grip(self);
+}
+
+/// the pigeonhole's post caught the player: lifted to its tongs, shaken, thrown along its facing
+pub const Grip = struct {
+    by: u8,
+    tick: u8 = 0,
+    from: [2]f32,
+    dir: [2]f32,
+
+    pub const hoist_ticks = 8;
+    pub const shake_ticks = 18;
+    pub const fly_ticks = 16;
+    pub const total = hoist_ticks + shake_ticks + fly_ticks;
+    pub const throw_px = 64;
+    pub const tong_z = 12;
+    pub const fly_z = 14;
+    pub const harm = 2;
+    pub const land_cool = 30;
+    pub const most_step = 4;
+
+    comptime {
+        const tile_px = @import("../art.zig").tile_px;
+        std.debug.assert(throw_px / fly_ticks <= most_step and most_step < tile_px / 2);
+    }
+
+    pub const Beat = enum { lift, shake, fly };
+
+    pub fn beat(g: Grip) Beat {
+        if (g.tick < hoist_ticks) return .lift;
+        if (g.tick < hoist_ticks + shake_ticks) return .shake;
+        return .fly;
+    }
+
+    /// how far through its beat, 0..1
+    pub fn through(g: Grip) f32 {
+        const t: f32 = @floatFromInt(g.tick);
+        return switch (g.beat()) {
+            .lift => t / hoist_ticks,
+            .shake => (t - hoist_ticks) / shake_ticks,
+            .fly => (t - hoist_ticks - shake_ticks) / fly_ticks,
+        };
+    }
+
+    /// the player's height over the ground: up to the tongs, a shudder, an arc down
+    pub fn height(g: Grip) f32 {
+        const t = g.through();
+        return switch (g.beat()) {
+            .lift => tong_z * t,
+            .shake => tong_z + @as(f32, if (g.tick / 2 % 2 == 0) 1 else -1),
+            .fly => tong_z * (1 - t) + @sin(t * std.math.pi) * fly_z,
+        };
+    }
+};
+
+pub fn grab(self: *Game, i: usize) void {
+    const r = &self.robots;
+    const g: Grip = .{ .by = @intCast(i), .from = self.player.pos, .dir = r.face[i] };
+    r.state[i] = .recover;
+    r.timer[i] = Grip.total + r.strike(i).recover;
+    r.aim[i] = .{ 0, 0 };
+    self.player.set_mode(.idle);
+    self.player.knock = .{ 0, 0 };
+    self.player.hop = null;
+    self.player.grip = 0;
+    self.grip = g;
+    self.play_at(.pigeon_catch, r.middle(i)[0]);
+}
+
+// a tick of the grip; the post knocked out of its hold drops the player where it stands
+fn step_grip(self: *Game) void {
+    if (self.grip == null) return;
+    const g = &self.grip.?;
+    const r = &self.robots;
+    const holding = r.alive(g.by) and r.state[g.by] == .recover;
+    if (g.beat() != .fly and !holding) {
+        g.tick = Grip.hoist_ticks + Grip.shake_ticks;
+        g.dir = .{ 0, 0 };
+        g.from = self.player.pos;
+    }
+    g.tick += 1;
+    const off = [2]f32{
+        self.player.pos[0] - self.player.feet_middle()[0],
+        self.player.pos[1] - self.player.feet_middle()[1],
+    };
+    const d = r.row(g.by).decoy.?;
+    const tongs = Decoy.mouth(r, g.by, d);
+    const at_tongs = [2]f32{ tongs[0] + off[0], tongs[1] + off[1] };
+    const t = g.through();
+    switch (g.beat()) {
+        .lift => go_to(self, lerp(g.from, at_tongs, t)),
+        .shake => {
+            if (g.tick == Grip.hoist_ticks) {
+                self.hurt(Grip.harm, r.middle(g.by));
+                if (self.player.grip == null) {
+                    self.grip = null;
+                    return;
+                }
+                self.player.knock = .{ 0, 0 };
+                self.player.set_mode(.idle);
+            }
+            const jolt: f32 = if (g.tick / 2 % 2 == 0) 1 else -1;
+            go_to(self, .{ at_tongs[0] + jolt, at_tongs[1] });
+            g.from = self.player.pos;
+        },
+        .fly => {
+            if (g.tick == Grip.hoist_ticks + Grip.shake_ticks) self.sounds.insert(.throw);
+            go_to(self, .{
+                g.from[0] + g.dir[0] * Grip.throw_px * t,
+                g.from[1] + g.dir[1] * Grip.throw_px * t,
+            });
+        },
+    }
+    self.player.grip = g.height();
+    if (g.tick < Grip.total) return;
+    self.grip = null;
+    self.player.grip = null;
+    self.hurt_cool = Grip.land_cool;
+    self.sounds.insert(.thud);
+    const feet = self.player.feet_middle();
+    Effects.kick_up_ground(self, feet, std.math.atan2(g.dir[1], g.dir[0]), 1.2, 4);
+}
+
+// the held body moves as feet do, under a tile a tick: walls and solid things stop it, never
+// let it jump past them
+fn go_to(self: *Game, to: [2]f32) void {
+    const p = self.player.pos;
+    const most = Grip.most_step;
+    const d = [2]f32{
+        std.math.clamp(to[0] - p[0], -most, most),
+        std.math.clamp(to[1] - p[1], -most, most),
+    };
+    self.player.move_by(d, &self.solid);
+}
+
+fn lerp(a: [2]f32, b: [2]f32, t: f32) [2]f32 {
+    return .{ a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t };
 }
 
 pub fn object_in_reach(self: *const Game) ?usize {
@@ -73,7 +212,7 @@ pub fn throw(self: *Game) void {
         .obj = i,
         .pos = at[0],
         .vel = .{ dir[0] * throw_speed, dir[1] * throw_speed },
-        .z = carry_height,
+        .z = release_height,
         .vz = throw_lift,
     };
     self.sounds.insert(.throw);

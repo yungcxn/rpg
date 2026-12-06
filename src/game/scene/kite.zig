@@ -1,8 +1,12 @@
-//! the kite's reel as a sprite: crawling, winding, hauled with the kite tangled on it, stalled
+//! the kite and its reel: the reel crawling, winding, hauled or stalled; the kite in its gust
 
+const std = @import("std");
 const art = @import("../art.zig");
 const Game = @import("../Game.zig");
+const particles = @import("../particles.zig");
+const Reel = @import("../robots.zig").Reel;
 const common = @import("frames.zig");
+const Dynamic = @import("dynamic.zig");
 const tile_px = art.tile_px;
 
 const kite_art = art.kite;
@@ -31,4 +35,48 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const x = pos[0] + robots.row(i).size / 2 - kite_art.w * tile_px / 2;
     const cell = art.strip_cell(anim, frame);
     return art.feet_up(art.sprite(x, pos[1], cell, kite_art.w, 2), kite_art.feet_up);
+}
+
+const gust_frame_ticks = 5;
+const gust_bob = 2.0;
+const gust_rate = 0.13;
+const kite_root = [2]f32{ 16, 27 };
+const reel_top = 8;
+const wire_gap = 3;
+const max_wire_dots = 48;
+
+/// the flying kite (the gust pose only), its shadow under it and the taut wire to the reel;
+/// tangled on the drum or wrecked it is the reel's own frame
+pub fn add_flight(dyn: *Dynamic, game: *const Game, i: usize) void {
+    const r = &game.robots;
+    const reel = r.reels[i];
+    if (!r.alive(i) or reel.hold == .tangled) return;
+    const phase, const t = Reel.phase_of(r, i);
+    const from = r.middle(i);
+    const fl = reel.flight(from, Reel.wire_angle(Reel.face_angle(r, i), phase, t));
+    const tick: f32 = @floatFromInt(game.tick);
+    const still = reel.hold == .stalled;
+    const z = fl.z + if (still) 0 else @sin(tick * gust_rate) * gust_bob;
+    const frame = if (still) 0 else game.tick / gust_frame_ticks;
+    const cell = art.strip_cell(art.kite.gust, frame);
+    const top = [2]f32{ fl.shadow[0] - kite_root[0], fl.shadow[1] - z - kite_root[1] };
+    const kite = art.sprite(top[0], top[1], cell, 2, 2);
+    dyn.add_keyed(kite, fl.shadow[1] + z);
+    const o = particles.origin;
+    const shade = particles.shape_cell(.blob, .ink, false);
+    dyn.add_keyed(art.flat(art.sprite(fl.shadow[0] - o[0], fl.shadow[1] - o[1], shade, 1, 1)), 0);
+    const a = [2]f32{ from[0], from[1] - reel_top };
+    const b = [2]f32{ fl.shadow[0], fl.shadow[1] - z };
+    const len = @sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+    const dots: usize = @min(@as(usize, @intFromFloat(len / wire_gap)), max_wire_dots);
+    const taut = particles.shape_cell(.dot, .snow, false);
+    for (1..dots) |k| {
+        const f = @as(f32, @floatFromInt(k)) / @as(f32, @floatFromInt(dots));
+        const p = [2]f32{ a[0] + (b[0] - a[0]) * f - o[0], a[1] + (b[1] - a[1]) * f - o[1] };
+        dyn.add_keyed(art.flat(art.sprite(p[0], p[1], taut, 1, 1)), @max(a[1], b[1]));
+    }
+}
+
+comptime {
+    std.debug.assert(Reel.spread < std.math.pi);
 }

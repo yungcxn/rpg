@@ -405,33 +405,37 @@ ACTIONS = {
     ],
 }
 
-HOLD = dict(spine=(-4, 0, 0), neck=(4, 0, 0), upperarm_L=(-168, 0, 14),
-            upperarm_R=(-168, 0, -14), forearm_L=(-30, 0, 0), forearm_R=(-30, 0, 0))
+HOLD = dict(spine=(-2, 0, 0), neck=(2, 0, 0), upperarm_L=(-34, 0, 22),
+            upperarm_R=(-34, 0, -22), forearm_L=(-74, 0, 0), forearm_R=(-74, 0, 0))
+
+
+LOADED_BOB = 1.8
 
 
 def holding(p):
-    return {**p, **pose(**HOLD, **{k: v for k, v in p.items() if k in ("root", "cape")})}
+    _, x, y, bob = p["root"]
+    return {**p, **pose(**HOLD, root=("loc", x, y, bob * LOADED_BOB), cape=p["cape"])}
 
 
 ACTIONS["lift"] = [
-    (LIFT, pose(root=("loc", 0, 0, -2.2), spine=(34, 0, 0), neck=(-18, 0, 0),
-                upperarm_L=(-56, 0, 10), upperarm_R=(-56, 0, -10), forearm_L=(-24, 0, 0),
-                forearm_R=(-24, 0, 0), thigh_L=(-56, 0, 0), thigh_R=(-40, 0, 0),
-                shin_L=(76, 0, 0), shin_R=(70, 0, 0), cape=(-26, 0, 0),
-                cape_low=(-18, 0, 0))),
-    (LIFT + 10, pose(root=("loc", 0, 0, 0.3), **HOLD, cape=(2, 0, 0))),
+    (LIFT, pose(root=("loc", 0, 0, -2.0), spine=(24, 0, 0), neck=(-14, 0, 0),
+                upperarm_L=(-44, 0, 12), upperarm_R=(-44, 0, -12), forearm_L=(-20, 0, 0),
+                forearm_R=(-20, 0, 0), thigh_L=(-54, 0, 0), thigh_R=(-42, 0, 0),
+                shin_L=(76, 0, 0), shin_R=(72, 0, 0), cape=(-18, 0, 0),
+                cape_low=(-12, 0, 0))),
+    (LIFT + 10, pose(root=("loc", 0, 0, 0.1), **HOLD, cape=(2, 0, 0))),
 ]
 ACTIONS["carry"] = [(CARRY + t - WALK, holding(p)) for t, p in ACTIONS["walk"]]
 ACTIONS["throw"] = [
-    (THROW, pose(root=("loc", 0, -0.6, -0.4), spine=(16, 0, 0), upperarm_L=(-120, 0, 12),
-                 upperarm_R=(-120, 0, -12), forearm_L=(-8, 0, 0), forearm_R=(-8, 0, 0),
-                 thigh_L=(-34, 0, 0), shin_L=(8, 0, 0), thigh_R=(22, 0, 0),
-                 shin_R=(24, 0, 0), cape=(16, 0, 0), cape_low=(10, 0, 0))),
-    (THROW + 10, pose(root=("loc", 0, -0.8, -0.6), spine=(24, 0, 0), neck=(-6, 0, 0),
-                      upperarm_L=(-66, 0, 10), upperarm_R=(-66, 0, -10),
-                      forearm_L=(-12, 0, 0), forearm_R=(-12, 0, 0), thigh_L=(-34, 0, 0),
-                      shin_L=(10, 0, 0), thigh_R=(24, 0, 0), shin_R=(30, 0, 0),
-                      cape=(22, 0, 0), cape_low=(14, 0, 0))),
+    (THROW, pose(root=("loc", 0, 0.3, 0.1), spine=(-10, 0, 0), neck=(8, 0, 0),
+                 upperarm_L=(-100, 0, 10), upperarm_R=(-100, 0, -10), forearm_L=(-6, 0, 0),
+                 forearm_R=(-6, 0, 0), thigh_L=(-14, 0, 0), shin_L=(6, 0, 0),
+                 thigh_R=(12, 0, 0), shin_R=(16, 0, 0), cape=(6, 0, 0), cape_low=(4, 0, 0))),
+    (THROW + 10, pose(root=("loc", 0, -0.4, -0.4), spine=(18, 0, 0), neck=(-6, 0, 0),
+                      upperarm_L=(-72, 0, 8), upperarm_R=(-72, 0, -8),
+                      forearm_L=(-10, 0, 0), forearm_R=(-10, 0, 0), thigh_L=(-26, 0, 0),
+                      shin_L=(10, 0, 0), thigh_R=(16, 0, 0), shin_R=(24, 0, 0),
+                      cape=(10, 0, 0), cape_low=(6, 0, 0))),
 ]
 
 FACINGS = ["down", "up", "right", "left"]

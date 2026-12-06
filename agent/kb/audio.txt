@@ -255,3 +255,11 @@ cicadas, frogs and woodpecker as live calls (lane ambience-5, 2026-12-06)
 sfx format (the user 2026-12-06, page perf-material, blind a|b, no fault heard): sounds go adpcm
 (682 KB vs 2.4 MB pcm, snr median 32.6 db); the integer mixer is dropped (no gain measured); the
 pcm sfx path goes once adpcm is in.
+sfx adpcm built (lane sfx-adpcm 2026-12-06): tools/sfx.zig writes sfx.adpcm, a voice decodes as it
+plays (adpcm.Stream: 2 blocks a voice, no buffer per sound); a decode per voice start needs a
+buffer as long as thunder per voice (3 MB for 16) or all sounds decoded at load (2.5 MB ram), for
+about 1.6 us a voice a tick (kb/perf.txt). Tests read sfx.decoded (every sound decoded once).
+- codec snr against the render, all sounds: 22.1 (banger_vent) .. 56.0 db; the test floor 21 db.
+- clicks as decoded: morph_in 5, thunder 3, thunder_near 18 (render 5, 4, 20; through the
+  mixer 5, 7, 2 in lane perf-material): the crackle the user wants (taste 2026-12-03). The test
+  skipped them whole; now they read at most those counts, so a new click there fails too.

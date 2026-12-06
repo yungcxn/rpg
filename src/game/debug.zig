@@ -14,6 +14,9 @@ const text = @import("text.zig");
 const sight = @import("sight.zig");
 const perf = @import("perf.zig");
 const bend = @import("robots/bend.zig");
+const Moves = @import("robots/Moves.zig");
+const Decoy = @import("robots/Decoy.zig");
+const Reel = @import("robots/Reel.zig");
 
 const C = palette.Color;
 const Box = [4]f32;
@@ -41,6 +44,10 @@ const beam_end: C = .orange;
 const goal: C = .snow;
 const ahead: C = .pink;
 const blast_field: C = .sand;
+const lawn_ring: C = .snow;
+const fetch_ring: C = .orange;
+const open_mouth: C = .orange;
+const shut_mouth: C = .snow;
 
 const circle_gap = 4;
 const line_gap = 2;
@@ -118,7 +125,8 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
     const mid = r.middle(i);
     const head = [2]f32{ mid[0], r.body_of(i)[1] - 1 };
     const state = r.state[i];
-    if (r.row(i).blast) |b| blast_area(cv, r, i, b);
+    var more: Extra = .{};
+    kind_view(cv, game, i, &more);
     if (!r.alive(i)) return cv.label(head, &.{@tagName(state)});
     const off = [2]f32{ mid[0] - r.pos[i][0], mid[1] - r.pos[i][1] };
     const home = [2]f32{ r.home[i][0] + off[0], r.home[i][1] + off[1] };
@@ -138,21 +146,116 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
         cv.rect(r.strike_box(i), winding);
         cv.line(mid, aim, winding);
     } else if (state == .alert or state == .chase) cv.line(mid, ear(game), chases);
-    var rows: [3][32]u8 = undefined;
+    var rows: [2][40]u8 = undefined;
     const name = @tagName(state);
     const now = if (r.timer[i] == 0) name else std.fmt.bufPrint(&rows[0], "{s} {d}", .{
         name,
         r.timer[i],
     }) catch name;
     const bar = std.fmt.bufPrint(&rows[1], "hp {d} po {d}", .{ r.hp[i], r.poise[i] }) catch "";
-    const b = r.row(i).beam orelse return cv.label(head, &.{ now, bar });
+    var list: [4][]const u8 = .{ now, bar, undefined, undefined };
+    for (more.rows[0..more.n], 2..) |row, k| list[k] = row;
+    cv.label(head, list[0 .. 2 + more.n]);
+}
+
+const Extra = struct {
+    rows: [2][]const u8 = undefined,
+    bufs: [2][40]u8 = undefined,
+    n: usize = 0,
+
+    fn add(e: *Extra, comptime fmt: []const u8, args: anytype) void {
+        const s = std.fmt.bufPrint(&e.bufs[e.n], fmt, args) catch "";
+        e.rows[e.n] = s;
+        e.n += 1;
+    }
+};
+
+// no else: a new creature kind fails to compile here until its hidden state has a view
+// (kb/debug-view.txt, F3 coverage)
+fn kind_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
+    const r = &game.robots;
+    if (r.row(i).blast) |b| blast_area(cv, r, i, b);
+    if (!r.alive(i)) return;
+    switch (r.kind[i]) {
+        .grazer => grazer_view(cv, r, i, more),
+        .crab => crab_view(cv, r, i, more),
+        .collie => collie_view(cv, r, i, more),
+        .banger => {},
+        .tripod => tripod_view(cv, game, i, more),
+        .kite => kite_view(r, i, more),
+        .pigeonhole => pigeonhole_view(cv, r, i, more),
+    }
+}
+
+fn grazer_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra) void {
+    const ring = Moves.lawn(r, i);
+    cv.circle(ring.center, ring.radius, lawn_ring);
+    const h = &r.herd;
+    more.add("call {d} scatter {d} {s}", .{
+        h.call_of(i),
+        h.scatter_of(i),
+        if (h.is_stray(i)) "stray" else "home",
+    });
+}
+
+fn crab_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra) void {
+    const mid = r.middle(i);
+    switch (r.state[i]) {
+        .roll => {
+            const a = r.aim[i];
+            const len = @max(@sqrt(a[0] * a[0] + a[1] * a[1]), 1);
+            const e = [2]f32{ mid[0] + a[0] / len * 2 * aim_px, mid[1] + a[1] / len * 2 * aim_px };
+            cv.line(mid, e, striking);
+        },
+        .guard => more.add("clinks under poise {d}", .{r.row(i).guard.?.holds}),
+        else => {},
+    }
+}
+
+fn collie_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra) void {
+    var members: usize = 0;
+    var strays: usize = 0;
+    for (r.herd.slots.used()) |row| {
+        if (row.lead != i or !r.alive(row.robot)) continue;
+        members += 1;
+        strays += @intFromBool(row.stray);
+    }
+    more.add("herd {d} strays {d}", .{ members, strays });
+    if (r.state[i] != .fetch) return;
+    const mid = r.middle(i);
+    cv.circle(mid, r.row(i).shed.?.reach, fetch_ring);
+    if (r.herd.nearest_stray(r, i)) |s| cv.line(mid, r.middle(s), chases);
+}
+
+fn tripod_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
+    const r = &game.robots;
+    const b = r.row(i).beam.?;
     beam_kind(cv, game, i, b);
-    const n = std.fmt.bufPrint(&rows[2], "count {d} of {d} lost {d}", .{
-        r.tripods.of(i).count,
-        b.count,
-        r.tripods.of(i).lost,
-    }) catch "";
-    cv.label(head, &.{ now, bar, n });
+    const t = r.tripods.of(i);
+    more.add("count {d} of {d} lost {d}", .{ t.count, b.count, t.lost });
+    more.add("legs {d}", .{t.legs});
+}
+
+fn kite_view(r: *const robots_mod.Robots, i: usize, more: *Extra) void {
+    const reel = r.reels[i];
+    more.add("reel {d} of {d} {s}", .{
+        reel.notch,
+        Reel.notches,
+        if (reel.in_reach()) "low" else "high",
+    });
+    more.add("{s} {d} run {d} swaps {d}", .{
+        @tagName(reel.hold),
+        reel.wait,
+        reel.streak,
+        reel.changes,
+    });
+}
+
+fn pigeonhole_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra) void {
+    const d = r.row(i).decoy.?;
+    const open = r.state[i] == .windup;
+    cv.circle(Decoy.mouth(r, i, d), d.mouth_px, if (open) open_mouth else shut_mouth);
+    more.add("V {s}", .{if (open) "open" else if (r.state[i] == .file) "filing" else "shut"});
 }
 
 fn blast_area(cv: *Canvas, r: *const robots_mod.Robots, i: usize, b: robots_mod.Blast) void {
@@ -564,4 +667,44 @@ test "the cost rows fit the narrowest view and use only glyphs the font has" {
         for (s) |ch| try std.testing.expect(ch == ' ' or
             std.mem.indexOfScalar(u8, art.font.chars, ch) != null);
     }
+}
+
+test "every kind in every state draws its view and the debug view changes nothing" {
+    const t = std.testing;
+    var buf: [4096]art.Sprite = undefined;
+    const view = [2]f32{ 320, 180 };
+    for (std.enums.values(robots_mod.Kind)) |k| {
+        var g = Game.init_plain(&world_mod.overworld);
+        g.robots = .init(g.world.robot_homes[0..1], &.{k});
+        const m = g.robots.middle(0);
+        g.player.place(.{ m[0] - 8, m[1] + 24 });
+        const cam = scene.camera(scene.focus(&g, .{}), view);
+        for (std.enums.values(robots_mod.State)) |s| {
+            g.robots.state[0] = s;
+            g.robots.timer[0] = 5;
+            const twin = g;
+            try t.expect(overlay(&buf, &g, .{}, cam, view, .actors, .{}) > 0);
+            try t.expectEqual(twin, g);
+        }
+    }
+}
+
+test "the pigeonhole's V is drawn in its own color while open" {
+    const t = std.testing;
+    var buf: [4096]art.Sprite = undefined;
+    const view = [2]f32{ 320, 180 };
+    var g = Game.init_plain(&world_mod.overworld);
+    g.robots = .init(g.world.robot_homes[0..1], &.{.pigeonhole});
+    g.player.place(g.robots.middle(0));
+    const cam = scene.camera(scene.focus(&g, .{}), view);
+    const open_dot = particles.shape_cell(.dot, open_mouth, false);
+    var seen: [2]usize = undefined;
+    for ([2]robots_mod.State{ .patrol, .windup }, &seen) |s, *n| {
+        g.robots.state[0] = s;
+        n.* = 0;
+        for (buf[0..overlay(&buf, &g, .{}, cam, view, .actors, .{})]) |sp| {
+            n.* += @intFromBool(sp.cell == open_dot);
+        }
+    }
+    try t.expect(seen[0] == 0 and seen[1] > 0);
 }

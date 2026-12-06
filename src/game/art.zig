@@ -24,6 +24,7 @@ const ground_file = @import("art/ground.zig");
 const bodies_file = @import("art/bodies.zig");
 const wolf_file = @import("art/wolf.zig");
 const cyborg_file = @import("art/cyborg.zig");
+const vampire_file = @import("art/vampire.zig");
 const creatures_file = @import("art/creatures.zig");
 const world_file = @import("art/world.zig");
 const ui_file = @import("art/ui.zig");
@@ -59,6 +60,10 @@ pub const card_parts = @import("art/card_parts.zig");
 pub const Dir = strip_file.Dir;
 pub const Strip = strip_file.Strip;
 pub const Strips = strip_file.Strips;
+pub const Beat = strip_file.Beat;
+pub const ticks_of = strip_file.ticks_of;
+pub const beat_at = strip_file.beat_at;
+pub const start_of = strip_file.start_of;
 pub const Arc = strip_file.Arc;
 pub const Look = strip_file.Look;
 pub const strip_cell = strip_file.strip_cell;
@@ -110,6 +115,7 @@ pub const howl = creatures_file.howl;
 pub const player = bodies_file.player;
 pub const wolf = wolf_file;
 pub const cyborg = cyborg_file;
+pub const vampire = vampire_file;
 pub const sword = bodies_file.sword;
 
 pub const ground = ground_file.ground;
@@ -130,9 +136,9 @@ pub fn debug_line(c: palette.Color, down: bool) u32 {
 }
 
 test "sheet header and emptiness" {
-    try std.testing.expectEqual(@as(u32, 208), sheet.w);
+    try std.testing.expectEqual(@as(u32, 416), sheet.w);
     try std.testing.expectEqual(@as(u32, 2560), sheet.h);
-    try std.testing.expectEqual(@as(u32, 1664 / 2), material.w);
+    try std.testing.expectEqual(@as(u32, 3328 / 2), material.w);
     try std.testing.expectEqual(sheet.h, material.h);
     comptime {
         std.debug.assert(!tile_empty(1, 0));

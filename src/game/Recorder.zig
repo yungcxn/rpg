@@ -16,6 +16,7 @@ ticks: u32 = 0,
 
 pub fn start(self: *Recorder) !void {
     try self.out.writeAll("# recorded with rpg --record, replays headless (tests/runner.zig)\n");
+    try self.out.writeAll("dev\n");
 }
 
 // call before each tick with the actions it will run on

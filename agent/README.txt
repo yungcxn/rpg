@@ -23,15 +23,17 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
 - assets/: sheet.png, normals.png, elevation.png; tools/sheet.zig bakes them at build.
   menu.png (big menu art, the skill tree, 16 colors) is the second atlas: tools/menu.zig bakes
   it, a Size.menu sprite samples it (no material); menu_spots.txt the 55 node spots + twigs
-  (src/game/tree/spots.zig reads it at comptime; the tree model: agent/blender/tree_menu.py).
+  (tools/spots.zig parses it into a blob src/game/tree/spots.zig reads; the tree model:
+  agent/blender/tree_menu.py).
   The atlas is 960 wide: the tree (sky baked in) 720 high, under it the node buds per branch,
   rings, hold arcs and the info boards (src/game/art/tree_parts.zig says where; a test checks).
-  tools/sfx.zig renders src/game/sounds.zig in a build step (only on a sound change).
+  tools/sfx.zig renders src/game/sounds.zig and encodes it adpcm in a build step (only on a
+  sound change); the mixer decodes each voice as it plays.
   Comptime data as blobs (tools/blob.zig: a layout stamp in the header the game checks):
   tools/ink.zig writes the sheet's ink per tile and pixel column (robot tops, glyph boxes and
   widths, key widths read it, src/game/art/ink.zig); tools/world.zig runs world/map.zig at
-  its own comptime (map checks fail its compile, so the build) and writes the overworld the
-  game reads at comptime (world.zig). A map edit rebuilds that tool, about 10 s.
+  run time (map checks fail its run, so the build) and writes the overworld the game reads
+  at comptime (world.zig). A map edit costs about 1 s of tool compile.
 - tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
   golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),
   vectors.zig (lean model cases replayed), grades.zig (px grade per strip, never under
@@ -52,7 +54,7 @@ code for it to compile (refAllDecls in tools).
 sources stay what a human edits (png sheets, txt grids, zig recipes; the user 2026-12-05):
 never replace them with a lower form for build speed, never commit or hand sync a derived
 form. A derived form exists only as a zig build run step output in .zig-cache (as
-colors.bin, menu.bin, sfx.pcm: addFileArg inputs, addDepFileOutputArg for files a tool
+colors.bin, menu.bin, sfx.adpcm: addFileArg inputs, addDepFileOutputArg for files a tool
 finds itself), rebuilt by the cache on change. A slow comptime moves to a host tool that
 runs the same zig source natively (sounds module shared by tools/sfx.zig), never to a new
 format. Measure first: zig build --time-report (webui on loopback).
@@ -72,12 +74,12 @@ gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/to
   tests changed.
 - the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
   cost; since bin-reps 2026-12-06 sema is about 3 s, a debug edit 3 s, a release fast edit
-  20 s (llvm), a map edit 14 s debug, 31 s release fast; -fincremental only helps inside
+  20 s (llvm), a map edit 3 s debug, 22 s release fast (map-native); -fincremental only helps inside
   one running watcher, never across two
   zig build runs, so the gate has no incremental mode). Dev loop, one terminal per checkout:
   zig run agent/tools/heavy.zig -- zig build install -fincremental --watch --cache-dir
   .zig-cache-watch   (an edit is rebuilt in 0.2 s, a map.zig edit in 2 s, both before
-  bin-reps, the map now runs in tools/world.zig: not re-measured; the watcher has its
+  bin-reps and map-native: not re-measured; the watcher has its
   own cache, so ctl --launch and the gate never race it; both write ./rpg, so do not run a
   golden run while an edit is rebuilding). A game compile of many minutes is a regression:
   time it alone with -fno-emit-bin.

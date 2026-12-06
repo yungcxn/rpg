@@ -6,3 +6,7 @@ birch 94 16 relief
 willow 96 16 relief
 stump 99 16 relief
 log 100 16 relief
+pine2 0 144 relief
+pine3 4 144 relief
+birch2 9 144 relief
+mixed3 16 144 relief

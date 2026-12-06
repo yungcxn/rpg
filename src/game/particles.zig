@@ -61,6 +61,8 @@ pub const Kind = enum(u8) {
     straw,
     oil,
     scrap,
+    mist,
+    blood,
 };
 
 // a palette color and a shape in one byte
@@ -396,6 +398,25 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .bounce = 0.35,
         .grip = 0.4,
         .tumble = true,
+    },
+    // the vampire's change: cold mist pooling low at the feet, thinning from sky into navy
+    .mist = .{
+        .steps = &.{
+            look(.snow, .blob), look(.sky, .blob),  look(.sky, .blob),  look(.sky, .wide),
+            look(.blue, .wide), look(.blue, .wide), look(.navy, .wide), look(.navy, .dot),
+        },
+        .life = .{ 34, 50 },
+        .gravity = 0,
+        .drag = 0.93,
+        .sway = 1,
+        .wind = 0.01,
+    },
+    // red flung off the coat's lining as it flares: a short arc, darkening as it lands
+    .blood = .{
+        .steps = &.{ look(.red, .dot), look(.red, .dot), look(.wine, .dot) },
+        .life = .{ 18, 26 },
+        .gravity = 0.06,
+        .grip = 0,
     },
 });
 

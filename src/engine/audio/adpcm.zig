@@ -16,6 +16,17 @@ pub fn bytes_of(samples: usize) usize {
     return blocks_of(samples) * block_bytes;
 }
 
+// one encoded sound: `len` samples in `bytes_of(len)` bytes
+pub const Clip = struct {
+    data: []const u8 = &.{},
+    len: u32 = 0,
+
+    pub fn init(data: []const u8, len: u32) Clip {
+        std.debug.assert(data.len == bytes_of(len));
+        return .{ .data = data, .len = len };
+    }
+};
+
 // last two decoded samples, newest first; zero at the start of a sound
 pub const History = [2]i32;
 
@@ -47,32 +58,50 @@ fn nibble_for(want: i32, shift: u4) i4 {
     return @intCast(std.math.clamp(q, -8, 7));
 }
 
-// one block, the pick of filter and shift with the least squared error (closed loop)
+// the shift whose nibble range just holds the block's largest open loop residual
+fn fitting_shift(filter: u2, in: *const [block_samples]i16, h: History) u4 {
+    var past = h;
+    var most: i32 = 0;
+    for (in) |s| {
+        most = @max(most, @as(i32, @intCast(@abs(s - predict(filter, past)))));
+        past = .{ s, past[0] };
+    }
+    var shift: u4 = 0;
+    while (shift < max_shift and @as(i32, 7) << shift >> 1 < most) shift += 1;
+    return shift;
+}
+
+// one block, the pick of filter and shift with the least squared error (closed loop); per
+// filter only the shifts next to the fitting one (all 14: a 1.8 s bake, these 0.5 s, the same
+// snr, 2026-12-06)
 fn encode_block(in: *const [block_samples]i16, h: *History, out: *[block_bytes]u8) void {
     var best_err: u64 = std.math.maxInt(u64);
     var best: [block_bytes]u8 = undefined;
     var best_h = h.*;
-    for (0..4) |f| for (0..max_shift + 1) |sh| {
+    for (0..4) |f| {
         const filter: u2 = @intCast(f);
-        const shift: u4 = @intCast(sh);
-        var trial = h.*;
-        var bytes: [block_bytes]u8 = @splat(0);
-        bytes[0] = @as(u8, shift) << 2 | filter;
-        var err: u64 = 0;
-        for (in, 0..) |target, i| {
-            const n = nibble_for(target - predict(filter, trial), shift);
-            const s = step(filter, shift, n, &trial);
-            const d: i64 = @as(i64, target) - s;
-            err += @intCast(d * d);
-            const raw: u8 = @as(u4, @bitCast(n));
-            bytes[1 + i / 2] |= if (i % 2 == 0) raw << 4 else raw;
+        const fit = fitting_shift(filter, in, h.*);
+        for (fit -| 1..@min(max_shift, fit + 1) + 1) |sh| {
+            const shift: u4 = @intCast(sh);
+            var trial = h.*;
+            var bytes: [block_bytes]u8 = @splat(0);
+            bytes[0] = @as(u8, shift) << 2 | filter;
+            var err: u64 = 0;
+            for (in, 0..) |target, i| {
+                const n = nibble_for(target - predict(filter, trial), shift);
+                const s = step(filter, shift, n, &trial);
+                const d: i64 = @as(i64, target) - s;
+                err += @intCast(d * d);
+                const raw: u8 = @as(u4, @bitCast(n));
+                bytes[1 + i / 2] |= if (i % 2 == 0) raw << 4 else raw;
+            }
+            if (err < best_err) {
+                best_err = err;
+                best = bytes;
+                best_h = trial;
+            }
         }
-        if (err < best_err) {
-            best_err = err;
-            best = bytes;
-            best_h = trial;
-        }
-    };
+    }
     out.* = best;
     h.* = best_h;
 }
@@ -99,9 +128,8 @@ pub const Stream = struct {
     window: [2 * block_samples]i16 = @splat(0),
     history: History = .{ 0, 0 },
 
-    pub fn init(data: []const u8, len: u32) Stream {
-        std.debug.assert(data.len == bytes_of(len));
-        var s: Stream = .{ .data = data, .len = len };
+    pub fn init(clip: Clip) Stream {
+        var s: Stream = .{ .data = clip.data, .len = clip.len };
         s.fill(0, s.window[0..block_samples]);
         s.fill(1, s.window[block_samples..]);
         return s;
@@ -162,7 +190,7 @@ test "a sine and a full scale pulse come back close, the stream reads what decod
     var sine_err: u64 = 0;
     for (pcm[0..496], back[0..496]) |a, b| sine_err = @max(sine_err, @abs(@as(i64, a) - b));
     try std.testing.expect(sine_err < 400);
-    var s: Stream = .init(&data, 1000);
+    var s: Stream = .init(.init(&data, 1000));
     var i: u32 = 0;
     while (i < 1000) : (i += 1 + i % 2) {
         const p = s.pair(i);
@@ -171,6 +199,7 @@ test "a sine and a full scale pulse come back close, the stream reads what decod
     }
 }
 
+// the prediction is linear in the history: its corners bound every history in between
 test "every nibble, shift and filter stays inside i16 from any history" {
     for ([_]i32{ -32768, -1, 0, 1, 32767 }) |a| for ([_]i32{ -32768, 0, 32767 }) |b| {
         for (0..4) |f| for (0..max_shift + 1) |sh| for (0..16) |n| {
@@ -179,4 +208,24 @@ test "every nibble, shift and filter stays inside i16 from any history" {
             _ = step(@intCast(f), @intCast(sh), nib, &h);
         };
     };
+}
+
+test "random bytes decode without a fault, the stream reading what decode reads at any pace" {
+    var prng: std.Random.DefaultPrng = .init(0x5fadc);
+    const r = prng.random();
+    var data: [bytes_of(400)]u8 = undefined;
+    var back: [400]i16 = undefined;
+    for (0..2000) |_| {
+        const len = r.intRangeAtMost(u32, 1, 400);
+        const clip: Clip = .init(data[0..bytes_of(len)], len);
+        r.bytes(data[0..clip.data.len]);
+        decode_all(clip.data, back[0..len]);
+        var s: Stream = .init(clip);
+        var i: u32 = 0;
+        while (i < len + block_samples) : (i += r.uintAtMost(u32, 2)) {
+            const p = s.pair(i);
+            try std.testing.expectEqual(if (i < len) @as(i32, back[i]) else 0, p[0]);
+            try std.testing.expectEqual(if (i + 1 < len) @as(i32, back[i + 1]) else 0, p[1]);
+        }
+    }
 }

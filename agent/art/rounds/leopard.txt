@@ -348,4 +348,21 @@ mistakes: run 1 did not re-open agent/reference or catalog, faces from notes onl
   sparse; the body reads less leopard than down.
 - drafts: agent/art/leopard/{idle,walk}_{right,up}.png (unreviewed); page
   rpg-review/2026-12-06-leopard-facings (down | right | up, walk and idle at 4x and 1x).
+- the user's verdict (2026-12-06 lane pages review): right and up accepted, "the leo side view
+  has weird ears but the rest is really nice" (lane leopard-ears, round 16).
+round 16 (lane leopard-ears, job agent/crew/leopard-ears-1, 2026-12-06): the side ears only.
+- method: ear px repainted on the accepted right strips (s/ears.py: finds the head stamp by its
+  ear rows, rows 0-1 of heads16 "right" cleared and redrawn); 8-10 px a frame, rest identical.
+- why weird (own look at 4x and 14x): two equal square ears side by side with mirrored rust
+  insides are a front view ear pair on a profile head; at 4x it reads as a mouse or bear.
+- options (page letters): B one round ear set back (cap 2, sand and a rust inner px); C one round
+  ear leaning back, dark wine back, sand rim (cap 3); D one round ear shaped like the accepted
+  down ears (cap 3, rust inner px). Dropped: a pair (near ear plus a far ear nub: +1 notch and
+  step a frame, the pair is what reads weird), a 1 row ear (no ear at 1x).
+- px grade walk 100 all; idle now 84, B 92, C 100, D 92 (orphan px); kinks unchanged but specks
+  (5 walk, 3 idle) are in the body, the same in now.
+- unanchored critic (before.txt, both orders): ties for B and C, D left (keep now); it cannot see
+  the ears at its film scale, says the head reads lizard or rat at 1x (not asked) and wants a
+  3x3 dome standing proud of the skull.
+- page rpg-review/2026-12-06-leopard-ears: A now | B | C | D, walk and idle at 4x and 1x.
 - the user's verdict: pending.

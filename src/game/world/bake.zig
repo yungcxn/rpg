@@ -1,9 +1,12 @@
 //! the builder's last step: the baked world, its distance fields and the tile hash
 
+const std = @import("std");
 const art = @import("../art.zig");
 const grid = @import("grid.zig");
 const types = @import("types.zig");
 const Builder = @import("Builder.zig");
+const items = @import("../items.zig");
+const robots = @import("../robots.zig");
 
 const w = grid.w;
 const h = grid.h;
@@ -31,7 +34,7 @@ const firefly_spots = [_][2]f32{
     .{ tile_pos(44), tile_pos(34) },
 };
 
-pub fn finish(b: *Builder, spawn: [2]i32, princess: [2]i32) World {
+pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i32) !World {
     fields.decorate(b);
     var out: World = .{
         .cells = undefined,
@@ -88,35 +91,23 @@ pub fn finish(b: *Builder, spawn: [2]i32, princess: [2]i32) World {
             100 * (1 - first_fill - 0.1);
         n_puddles += 1;
     };
-    const pp = puddle_pos[0..n_puddles].*;
-    const pf = puddle_fill[0..n_puddles].*;
-    out.puddle_pos = &pp;
-    out.puddle_fill = &pf;
-    const robot_homes = b.robot_at[0..b.n_robots].*;
-    const robot_kinds = b.robot_kind[0..b.n_robots].*;
-    out.robot_homes = &robot_homes;
-    out.robot_kinds = &robot_kinds;
-    const op = b.obj_pos[0..b.n_objs].*;
-    const ok = b.obj_kind[0..b.n_objs].*;
-    out.obj_pos = &op;
-    out.obj_kind = &ok;
+    out.puddle_pos = try gpa.dupe([2]f32, puddle_pos[0..n_puddles]);
+    out.puddle_fill = try gpa.dupe(f32, puddle_fill[0..n_puddles]);
+    out.robot_homes = try gpa.dupe([2]f32, b.robot_at[0..b.n_robots]);
+    out.robot_kinds = try gpa.dupe(robots.Kind, b.robot_kind[0..b.n_robots]);
+    out.obj_pos = try gpa.dupe([2]f32, b.obj_pos[0..b.n_objs]);
+    out.obj_kind = try gpa.dupe(types.Object, b.obj_kind[0..b.n_objs]);
     for (0..h) |y| for (0..w) |x| {
         out.ledge[y * w + x] = b.ledge[y][x];
         out.shallow[y * w + x] = b.shallow[y][x];
         out.tall[y * w + x] = b.tall[y][x];
     };
-    const hazards = b.hazard[0..b.n_hazards].*;
-    out.hazards = &hazards;
-    const tp = b.thing_pos[0..b.n_things].*;
-    const tk = b.thing_kind[0..b.n_things].*;
-    const ta = b.thing_arg[0..b.n_things].*;
-    out.thing_pos = &tp;
-    out.thing_kind = &tk;
-    out.thing_arg = &ta;
-    const lamps = b.lamp[0..b.n_lamps].*;
-    out.lamps = &lamps;
-    const buzz = b.buzz[0..b.n_buzz].*;
-    out.buzz = &buzz;
+    out.hazards = try gpa.dupe([4]f32, b.hazard[0..b.n_hazards]);
+    out.thing_pos = try gpa.dupe([2]f32, b.thing_pos[0..b.n_things]);
+    out.thing_kind = try gpa.dupe(types.Thing, b.thing_kind[0..b.n_things]);
+    out.thing_arg = try gpa.dupe(u8, b.thing_arg[0..b.n_things]);
+    out.lamps = try gpa.dupe([2]f32, b.lamp[0..b.n_lamps]);
+    out.buzz = try gpa.dupe([2]f32, b.buzz[0..b.n_buzz]);
     var n_water: usize = 0;
     var water: [w * h][2]f32 = undefined;
     for (0..h) |y| for (0..w) |x| {
@@ -125,40 +116,31 @@ pub fn finish(b: *Builder, spawn: [2]i32, princess: [2]i32) World {
         water[n_water] = .{ tile_pos(@intCast(x)) + half, tile_pos(@intCast(y)) + half };
         n_water += 1;
     };
-    const water_const = water[0..n_water].*;
-    out.water = &water_const;
-    var pos: [b.n_pickups][2]f32 = undefined;
-    for (&pos, b.pickup_tile[0..b.n_pickups]) |*p, t| p.* = .{ tile_pos(t[0]), tile_pos(t[1]) };
-    const pos_const = pos;
-    const item_const = b.pickup_item[0..b.n_pickups].*;
-    out.pickup_pos = &pos_const;
-    out.pickup_item = &item_const;
-    var piece_pos: [b.n_heart_pieces][2]f32 = undefined;
-    for (&piece_pos, b.heart_piece_tile[0..b.n_heart_pieces]) |*p, t| {
-        p.* = .{ tile_pos(t[0]), tile_pos(t[1]) };
-    }
-    const piece_const = piece_pos;
-    out.heart_piece_pos = &piece_const;
+    out.water = try gpa.dupe([2]f32, water[0..n_water]);
+    out.pickup_pos = try tile_positions(gpa, b.pickup_tile[0..b.n_pickups]);
+    out.pickup_item = try gpa.dupe(items.Item, b.pickup_item[0..b.n_pickups]);
+    out.heart_piece_pos = try tile_positions(gpa, b.heart_piece_tile[0..b.n_heart_pieces]);
     for (0..h) |y| for (0..w) |x| {
         out.cells[y * w + x] = .{ roads.ground_cell(b, @intCast(x), @intCast(y)), b.over[y][x] };
         out.solid[y * w + x] = b.solid[y][x];
         const pond = b.over[y][x] == art.ground.water;
         out.cover[y * w + x] = b.solid[y][x] and !b.low[y][x] and !pond;
     };
-    const sorted = sort_by_bottom(b.props[0..b.n_props].*);
-    out.props = &sorted;
-    var tree_at: [sorted.len][2]f32 = undefined;
-    var n_trees: usize = 0;
+    const sorted = try gpa.dupe(art.Sprite, b.props[0..b.n_props]);
+    sort_by_bottom(sorted);
+    out.props = sorted;
+    // a tree group counts as one 2x4 tree per two columns, standing on the group's foot row
+    var trees: std.ArrayList([2]f32) = .empty;
     for (sorted) |s| if (s.cell == art.props.tree or is_ramp_tree(s.cell)) {
-        tree_at[n_trees] = .{ s.x, s.y };
-        n_trees += 1;
+        const size: art.Size = @bitCast(s.size);
+        const foot = @as(f32, @floatFromInt(@as(i32, size.h) - 4)) * tile_px;
+        for (0..@max(1, size.w / 2)) |i| {
+            try trees.append(gpa, .{ s.x + @as(f32, @floatFromInt(2 * i)) * tile_px, s.y + foot });
+        }
     };
-    const trees = tree_at[0..n_trees].*;
-    out.trees = &trees;
-    const stamps = b.stamps[0..b.n_stamps].*;
-    out.stamps = &stamps;
-    const houses = b.houses[0..b.n_houses].*;
-    out.houses = &houses;
+    out.trees = trees.items;
+    out.stamps = try gpa.dupe(types.Placed, b.stamps[0..b.n_stamps]);
+    out.houses = try gpa.dupe(types.PlacedHouse, b.houses[0..b.n_houses]);
     var seeds: [places][h][w]bool = undefined;
     for (0..h) |y| for (0..w) |x| {
         const edge = @min(@min(x, y), @min(w - 1 - x, h - 1 - y));
@@ -173,6 +155,12 @@ pub fn finish(b: *Builder, spawn: [2]i32, princess: [2]i32) World {
         for (0..w * h) |i| out.near[i][p] = d[i];
     }
     return out;
+}
+
+fn tile_positions(gpa: std.mem.Allocator, tiles: []const [2]i32) ![]const [2]f32 {
+    const pos = try gpa.alloc([2]f32, tiles.len);
+    for (pos, tiles) |*p, t| p.* = .{ tile_pos(t[0]), tile_pos(t[1]) };
+    return pos;
 }
 
 pub fn nearest_seed_tiles(seed: *const [h][w]bool) [w * h]u8 {

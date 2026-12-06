@@ -82,9 +82,8 @@ loads stay at low clocks, a showing load is a stress run that needs the user's O
   a 16 byte light, shadow map rg16
 - material 16 bit / px (normal 5, height 2, elevation 7 read only for map cells): 8 bit
   with elevation apart, or index + normal + height in one 16 bit texel (one fetch)
-- sfx i16 32 khz (~1.7 MB cached pcm): brr style 4 bit adpcm ~0.48 MB, lossy, the user's
-  ear decides; mixer f32 echo ring 32 KB -> i16, q15 filters (clicks test guards)
-2026-12-06 lane perf-material (zig build ab -Doptimize=ReleaseFast -- <dir>, tests/ab.zig):
+- done (lane sfx-adpcm, below): sfx adpcm; the i16 echo ring and q15 bus dropped (no gain)
+2026-12-06 lane perf-material (tests/ab.zig, removed with the int bus in lane sfx-adpcm):
 - sfx 2426276 bytes pcm -> 682416 adpcm (brr style, 16 samples in 9 bytes, 28.1 %), snr
   22.9..58.2 db (median 32.6) through the mixer, clicks equal on both sides; an adpcm voice
   ~1.2 us a tick more than a pcm one (8.10 vs 9.27 us, one voice plus the bus)
@@ -92,6 +91,13 @@ loads stay at low clocks, a showing load is a stress run that needs the user's O
   most 1 lsb apart in 3 scenes; only the ring halves (32 -> 16 KB once the f32 path goes)
 - material: an r32 texture, 16 bit a px two to a word, 6.55 MB; 8 bit saves 3.27 MB vram
   and no fetch (elevation would move to the map): not built
+2026-12-06 lane sfx-adpcm (ReleaseFast; mixer bench: the 16 longest sounds, best of 30 seconds):
+- game binary 19090976 -> 17276064 bytes; sfx data 2506276 pcm -> 704916 adpcm
+- mixer us a tick, pcm -> adpcm voices: bus alone 5.99 -> 4.65 (int switch gone), 1 voice
+  7.37 -> 8.21, 4 voices 11.9 -> 18.9, 16 voices 26.4 -> 51.6, 16 restarts a tick 31.2 -> 65.8
+  (about 1.6 us a voice a tick more: under 0.3 % of a core at 16 voices; kept, see audio.txt)
+- sfx bake (debug tool): 48 ms pcm -> 1.8 s adpcm with every shift tried -> 0.5 s with the
+  shifts next to the fitting one (same size, same worst snr)
 2026-12-03 light pass on luma (lane audit; gpu_ms from ctl probe, plain loads, noise):
 - PackedLight 16 bytes (x, y, luma f32, Shape: radius 1/32 px u15, height 1/64 px u16,
   warm = red over blue), the frame's Light stays 32 bytes (captures); ambient and sun push
@@ -245,7 +251,8 @@ build time decisions (the user 2026-12-06, lane build-time result in agent/crew/
   comptime (catches writer and reader drift). A gate guard fails when one decl's analysis
   passes ~2 s.
 - next (the user 2026-12-06, q and a): map-native (map.build runs natively in tools/world.zig,
-  a map edit ~2 s of tool time) and the tree spots as a blob too, one lane.
+  a map edit ~2 s of tool time) and the tree spots as a blob too, one lane. Done: the block
+  compile loop, 2026-12-06 map-native.
 
 compile loop, 2026-12-06 bin-reps (zig 0.17.1, 0d9a01c + the menu_pixel fix, load 3.5-5):
 - comptime data moved to host tool blobs (tools/blob.zig codec, a layout stamp per blob):
@@ -267,3 +274,18 @@ compile loop, 2026-12-06 bin-reps (zig 0.17.1, 0d9a01c + the menu_pixel fix, loa
   with the fix alone; not comparable loads).
 - guard: gate step zig run agent/tools/decls.zig (16 s in the lane gate, a sema-only compile
   in .zig-cache-decls) fails when one decl's sema passes 2000 ms.
+
+compile loop, 2026-12-06 map-native (zig 0.17.1, a7b4b8f, 20 cpus, other lanes running):
+- tools/world.zig runs map.build() natively (debug tool: the run takes 16 ms); the map checks
+  are Builder.fail (message on stderr, exit 1: the run step fails, so the build). tools/spots.zig
+  parses assets/menu_spots.txt natively into a blob the game reads at comptime.
+- zig build install after a one line edit, before (load 4.3-8.8) -> after (load 11-16):
+  map.zig release fast 32.9 s -> 22.4-22.9 s, debug 14.0 s -> 3.0-3.2 s; art.zig release fast
+  33.6 s -> 22.3 s, debug 14.0 s -> 3.0 s. A game only edit at the same load: release fast
+  21.5 s, debug 3.1 s: a map edit now costs about 1 s over a game edit (the world tool's debug
+  compile), the rest is the llvm floor.
+- sema per decl (agent/tools/decls.zig, load 17): whole sema 2.35 s; spots 0.56 s -> under
+  24 ms (out of the top 12); overworld read 0.40 s, tops 0.65 s (load 17; 0.37 and 0.36 at
+  load 4). A slice of plain elements now decodes with one @bitCast too (tools/blob.zig).
+- items.zig reaches sfx.zig (FormId: Player/Form.zig, kit.zig), so the world tool still embeds
+  sfx.pcm and recompiles on a sound, kit or form edit (about 1 s in debug).

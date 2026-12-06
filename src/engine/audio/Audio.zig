@@ -18,6 +18,7 @@ pub const Room = Mixer.Room;
 pub const Level = Mixer.Level;
 pub const Bed = Mixer.Bed;
 pub const call = Mixer.call;
+pub const Clip = Mixer.adpcm.Clip;
 const delay_step_ms = 2;
 
 const Pcm = opaque {};
@@ -32,7 +33,7 @@ const Api = struct {
     close: *const fn (*Pcm) callconv(.c) c_int,
 };
 
-const Played = struct { samples: []const i16, gain: u8, pan: i8, pitch: i8 };
+const Played = struct { clip: Clip, gain: u8, pan: i8, pitch: i8 };
 
 lib: ?std.DynLib = null,
 api: Api = undefined,
@@ -92,11 +93,11 @@ pub fn stop(self: *Audio) void {
     self.lib = null;
 }
 
-pub fn play(self: *Audio, samples: []const i16, gain: u8, pan: i8, pitch: i8) void {
+pub fn play(self: *Audio, clip: Clip, gain: u8, pan: i8, pitch: i8) void {
     if (self.thread == null) return;
     const h = self.head.load(.monotonic);
     if (h -% self.tail.load(.acquire) == queue_len) return;
-    self.queue[h % queue_len] = .{ .samples = samples, .gain = gain, .pan = pan, .pitch = pitch };
+    self.queue[h % queue_len] = .{ .clip = clip, .gain = gain, .pan = pan, .pitch = pitch };
     self.head.store(h +% 1, .release);
 }
 
@@ -149,7 +150,7 @@ fn run(self: *Audio) void {
         const sound_head = self.head.load(.acquire);
         while (sound_tail != sound_head) : (sound_tail +%= 1) {
             const played = self.queue[sound_tail % queue_len];
-            self.mixer.play(played.samples, played.gain, played.pan, played.pitch);
+            self.mixer.play(played.clip, played.gain, played.pan, played.pitch);
         }
         self.tail.store(sound_tail, .release);
         var call_tail = self.call_tail.load(.monotonic);
@@ -181,8 +182,8 @@ fn run(self: *Audio) void {
 
 test "a silent audio drops sounds without blocking" {
     var a: Audio = .{};
-    const beep = [_]i16{ 1, 2, 3 };
-    for (0..100) |_| a.play(&beep, Mixer.full, 0, 0);
+    const beep: [Mixer.adpcm.block_bytes]u8 = @splat(0);
+    for (0..100) |_| a.play(.init(&beep, 3), Mixer.full, 0, 0);
     a.stop();
 }
 

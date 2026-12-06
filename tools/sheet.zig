@@ -202,7 +202,7 @@ test "decode the game sheet" {
     defer gpa.free(img.px);
     const s = try pack_colors(gpa, img);
     defer gpa.free(s.texels);
-    try std.testing.expectEqual(@as(u32, 1664 / 8), s.w_texels);
+    try std.testing.expectEqual(@as(u32, 3328 / 8), s.w_texels);
     try std.testing.expectEqual(@as(u32, 2560), s.h);
     // tile (0,0) is solid ink, tile (1,0) is lime grass at its first pixel
     try std.testing.expectEqual(@as(u32, 0x11111111), s.texels[0]);

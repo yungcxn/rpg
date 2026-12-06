@@ -79,7 +79,7 @@ if LV >= 2:
     for i, (y, z, rx) in enumerate([(2.6, 18.6, 62), (3.0, 16.4, 72), (2.9, 14.2, 82)]):
         part(f"rag{i}", "spine", "cone", (0.9, 0.9, 2.6), (0.6 * (-1) ** i, y, z), "spike",
              (rx, 0, 0), MANE)
-    pair("elbow_tuft", "forearm", "cone", (0.9, 0.9, 2.2), (0.6, 1.6, 12.6), "spike",
+    pair("elbow_tuft", "forearm", "cone", (0.9, 0.9, 2.2), (7.6, 0.4, 12.8), "spike",
          (150, 0, 0))
     pair("thigh_tuft", "thigh", "cone", (1.0, 1.0, 2.2), (3.4, 1.4, 7.4), "spike",
          (140, 0, 0))

@@ -10,6 +10,7 @@ const tripod = @import("sounds/tripod.zig");
 const places = @import("sounds/places.zig");
 const crab = @import("sounds/crab.zig");
 const wolf = @import("sounds/wolf.zig");
+const vampire = @import("sounds/vampire.zig");
 const robots = @import("sounds/robots.zig");
 const weapons = @import("sounds/weapons.zig");
 const world = @import("sounds/world.zig");
@@ -62,6 +63,18 @@ pub const Sfx = enum {
     howl,
     morph_in,
     morph_out,
+    vamp_in_heart,
+    vamp_in_breath,
+    vamp_in_creak,
+    vamp_in_flash,
+    vamp_in_flare,
+    vamp_in_swell,
+    vamp_in_eyes,
+    vamp_in_hiss,
+    vamp_out_fold,
+    vamp_out_flash,
+    vamp_out_sigh,
+    vamp_out_heart,
     robot_down,
     pickup,
     page,
@@ -180,6 +193,7 @@ const families = .{
     weapons,
     robots,
     wolf,
+    vampire,
     crab,
     places,
     tripod,

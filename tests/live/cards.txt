@@ -158,3 +158,71 @@ tap menu
 step 14
 probe
 expect diff>25 palette=100.00
+# ctl cards all: every pocket owned, page 1 again, then down a page at a time, each page differs
+cards all
+tap menu
+step 12
+tap cards
+step 3
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+tap up
+step 2
+step 12
+probe
+tap down
+step 2
+tap down
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap down
+step 2
+tap down
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap down
+step 2
+tap down
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap down
+step 2
+tap down
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap down
+step 2
+tap down
+step 12
+probe
+expect diff>0.1 palette=100.00
+tap menu
+step 14
+tap menu
+step 14
+probe
+expect diff>25 palette=100.00

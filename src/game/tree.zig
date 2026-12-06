@@ -249,6 +249,17 @@ test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
     try t.expectEqual(@as(usize, 55), std.enums.values(Node).len);
 }
 
+test "every node has a spot inside the atlas, on its twig's end" {
+    const art = @import("art.zig");
+    for (std.enums.values(Node)) |node| {
+        const s = spots_file.spots.get(node);
+        try std.testing.expect(s.x < art.menu.w * 8 and s.y < art.menu.h);
+        try std.testing.expect(s.twig.len >= 2);
+        const end = s.twig[s.twig.len - 1];
+        try std.testing.expectEqual([2]u16{ s.x, s.y }, end);
+    }
+}
+
 test {
     _ = spots_file;
     _ = menu_file;

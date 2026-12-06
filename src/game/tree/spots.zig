@@ -1,6 +1,7 @@
-//! the menu spots of the nodes, read at comptime from menu_spots.txt
+//! the menu spots of the nodes: tools/spots.zig parses menu_spots.txt, the game reads its blob
 
 const std = @import("std");
+const blob = @import("blob");
 const nodes = @import("nodes.zig");
 
 const Node = nodes.Node;
@@ -11,41 +12,46 @@ pub const Spot = struct {
     twig: []const [2]u16,
 };
 
-pub const spots = parse(@embedFile("menu_spots"));
+pub const Spots = std.EnumArray(Node, Spot);
 
-fn parse(comptime text: []const u8) std.EnumArray(Node, Spot) {
-    @setEvalBranchQuota(1_000_000);
-    var out: std.EnumArray(Node, Spot) = .initUndefined();
+pub const spots: Spots = blk: {
+    @setEvalBranchQuota(100_000);
+    break :blk blob.read(Spots, @embedFile("spots"), null) catch |e|
+        @compileError("spots.bin: " ++ @errorName(e) ++ ", rebuild tools/spots.zig");
+};
+
+/// tools/spots.zig runs it natively (at comptime it cost 0.56 s of every game compile)
+pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Spots {
+    var out: Spots = .initUndefined();
     var seen: std.EnumSet(Node) = .empty;
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
         var words = std.mem.tokenizeScalar(u8, line, ' ');
-        const node = std.meta.stringToEnum(Node, words.next().?) orelse @compileError(line);
-        _ = words.next().?;
-        const x = std.fmt.parseInt(u16, words.next().?, 10) catch @compileError(line);
-        const y = std.fmt.parseInt(u16, words.next().?, 10) catch @compileError(line);
-        var twig: []const [2]u16 = &.{};
+        const name = words.next() orelse fail("{s}", .{line});
+        const node = std.meta.stringToEnum(Node, name) orelse fail("{s}", .{line});
+        _ = words.next() orelse fail("{s}", .{line});
+        const x = number(words.next() orelse fail("{s}", .{line}), line);
+        const y = number(words.next() orelse fail("{s}", .{line}), line);
+        var twig: std.ArrayList([2]u16) = .empty;
         while (words.next()) |pair| {
-            const comma = std.mem.indexOfScalar(u8, pair, ',').?;
-            const px = std.fmt.parseInt(u16, pair[0..comma], 10) catch @compileError(line);
-            const py = std.fmt.parseInt(u16, pair[comma + 1 ..], 10) catch @compileError(line);
-            twig = twig ++ [1][2]u16{.{ px, py }};
+            const comma = std.mem.indexOfScalar(u8, pair, ',') orelse fail("{s}", .{line});
+            const at = .{ number(pair[0..comma], line), number(pair[comma + 1 ..], line) };
+            try twig.append(gpa, at);
         }
-        if (seen.contains(node)) @compileError("two spots for " ++ line);
+        if (seen.contains(node)) fail("two spots for {s}", .{line});
         seen.insert(node);
-        out.set(node, .{ .x = x, .y = y, .twig = twig });
+        out.set(node, .{ .x = x, .y = y, .twig = twig.items });
     }
-    if (seen.count() != std.enums.values(Node).len) @compileError("a node has no spot");
+    if (seen.count() != std.enums.values(Node).len) fail("a node has no spot", .{});
     return out;
 }
 
-test "every node has a spot inside the atlas, on its twig's end" {
-    const art = @import("../art.zig");
-    for (std.enums.values(Node)) |node| {
-        const s = spots.get(node);
-        try std.testing.expect(s.x < art.menu.w * 8 and s.y < art.menu.h);
-        try std.testing.expect(s.twig.len >= 2);
-        const end = s.twig[s.twig.len - 1];
-        try std.testing.expectEqual([2]u16{ s.x, s.y }, end);
-    }
+fn number(word: []const u8, line: []const u8) u16 {
+    return std.fmt.parseInt(u16, word, 10) catch fail("{s}", .{line});
+}
+
+/// a broken spots file: the spots tool's run fails with the message, so the build does
+fn fail(comptime fmt: []const u8, args: anytype) noreturn {
+    std.debug.print("menu_spots.txt: " ++ fmt ++ "\n", args);
+    std.process.exit(1);
 }

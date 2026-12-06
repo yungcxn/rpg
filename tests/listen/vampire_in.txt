@@ -1,0 +1,8 @@
+# the vampire change in (blood-ring, 70 ticks) at noon on the field, then 2 s standing
+clock 12
+weather clear
+tp 40 30
+give blood_ring
+step 30
+tap morph
+step 190

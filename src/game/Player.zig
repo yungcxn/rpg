@@ -94,6 +94,8 @@ mode_ticks: u32 = 0,
 roll_vel: [2]f32 = .{ 0, 0 },
 knock: [2]f32 = .{ 0, 0 },
 hop: ?Hop = null,
+// held by a machine (Game/Carry.zig Grip): the height it holds the body at; no input acts
+grip: ?f32 = null,
 form: FormId = .human,
 scariness: u3 = 0,
 morph_to: FormId = .human,
@@ -123,6 +125,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
     self.prev_pos = self.pos;
 
     self.events = .{};
+    if (self.grip != null) return;
 
     if (self.hop) |*hop| {
         hop.ticks -= 1;
@@ -419,7 +422,13 @@ fn drawn_form(self: *const Player) *const Form {
 }
 
 fn morph_len(self: *const Player) u32 {
+    if (self.change_beats()) |beats| return art.ticks_of(beats);
     return if (self.morph_to == .human) morph_out_ticks else morph_in_ticks;
+}
+
+pub fn change_beats(self: *const Player) ?[]const art.Beat {
+    const c = self.drawn_form().cells(self.scariness);
+    return if (self.morph_to == .human) c.change_out else c.change_in;
 }
 
 pub fn cast_now(self: *const Player) combat.Cast {
@@ -465,7 +474,7 @@ fn facing(current: Dir, x: i2, y: i2) Dir {
     return horizontal orelse vertical.?;
 }
 
-fn move_by(self: *Player, vel: [2]f32, solid: *const Solid) void {
+pub fn move_by(self: *Player, vel: [2]f32, solid: *const Solid) void {
     inline for (0..2) |axis| {
         if (vel[axis] != 0) {
             self.pos[axis] += vel[axis];
@@ -504,6 +513,7 @@ pub fn strip(self: *const Player) art.Strip {
         return cells.morph orelse cells.look.idle.get(.down);
     }
     const look = self.shape().cells(self.scariness).look;
+    if (self.grip != null) return look.hurt_flash.get(self.dir);
     if (self.flinching()) {
         const flash = @abs(self.knock[0]) + @abs(self.knock[1]) > flash_knock;
         return (if (flash) look.hurt_flash else look.hurt).get(self.dir);
@@ -565,6 +575,7 @@ pub fn parrying(self: *const Player) bool {
 }
 
 pub fn invulnerable(self: *const Player) bool {
+    if (self.grip != null) return true;
     if (self.mode == .morph) return true;
     if (self.mode == .attack) return self.spec().invulnerable;
     return self.mode == .roll and self.mode_ticks >= invulnerable_from_tick and
@@ -584,6 +595,9 @@ pub fn frame(self: *const Player) u32 {
         .roll => return self.mode_ticks * self.strip().frames / roll_ticks,
         .attack => return self.pose().frames[combat.phase(self.spec(), self.mode_ticks)],
         .morph => {
+            if (self.change_beats()) |beats| {
+                return beats[art.beat_at(beats, self.mode_ticks -| 1)].frame;
+            }
             const n = self.strip().frames;
             const f = self.mode_ticks * n / self.morph_len();
             return if (self.morph_to == .human) n - 1 - f else f;
@@ -622,6 +636,7 @@ pub fn start_hop(self: *Player, to_y: f32) void {
 }
 
 pub fn hop_lift(self: *const Player) f32 {
+    if (self.grip) |z| return z;
     const hop = self.hop orelse return 0;
     const progress = 1 - @as(f32, @floatFromInt(hop.ticks)) / hop_ticks;
     return @sin(progress * std.math.pi) * hop_height;

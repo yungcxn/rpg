@@ -1,0 +1,5 @@
+# the game face facing right (anchor 2.9 0.4), left mirrors: face_right.txt with a red eye
+.kk
+.r.
+y..
+..w

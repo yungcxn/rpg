@@ -13,10 +13,7 @@ pub const crawl = strips(.{ .{ 36, 117 }, .{ 44, 117 }, .{ 52, 117 } }, 4);
 pub const wind = strips(.{ .{ 60, 117 }, .{ 68, 117 }, .{ 76, 117 } }, 4);
 pub const haul = strips(.{ .{ 84, 117 }, .{ 86, 117 }, .{ 88, 117 } }, 1);
 pub const stall = strips(.{ .{ 90, 117 }, .{ 92, 117 }, .{ 94, 117 } }, 1);
-pub const calm = strips(.{ .{ 96, 117 }, .{ 98, 117 }, .{ 100, 117 } }, 1);
-pub const ride = one(36, 119, 4, false);
 pub const gust = one(44, 119, 4, false);
-pub const dive = one(52, 119, 2, false);
 
 fn one(tx: u8, ty: u8, frames: u8, glow: bool) Strip {
     return .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .glow = glow };

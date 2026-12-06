@@ -113,26 +113,28 @@ test "clear places sit within 5 lu of each other" {
 
 test "a recorded session replays headless to the same tick and place" {
     const gpa = std.testing.allocator;
-    var out: std.Io.Writer.Allocating = .init(gpa);
-    defer out.deinit();
-    var rec: sim.Recorder = .{ .out = &out.writer };
-    try rec.start();
-    var prng = std.Random.DefaultPrng.init(7);
-    const rand = prng.random();
-    var game = sim.Game.init(&sim.world.overworld);
-    var held: sim.input.Actions = .empty;
-    for (0..3000) |tick_index| {
-        if (tick_index % 45 == 0) held = .{ .bits = .{ .mask = rand.int(u6) } };
-        if (tick_index == 1000) {
-            try rec.command("clock 21");
-            game.set_hour(21);
+    for ([_]u64{ 7, 11, 23 }) |seed| {
+        var out: std.Io.Writer.Allocating = .init(gpa);
+        defer out.deinit();
+        var rec: sim.Recorder = .{ .out = &out.writer };
+        try rec.start();
+        var prng = std.Random.DefaultPrng.init(seed);
+        const rand = prng.random();
+        var game = sim.Game.init(&sim.world.overworld);
+        var held: sim.input.Actions = .empty;
+        for (0..3000) |tick_index| {
+            if (tick_index % 45 == 0) held = .{ .bits = .{ .mask = rand.int(u6) } };
+            if (tick_index == 1000) {
+                try rec.command("clock 21");
+                game.set_hour(21);
+            }
+            try rec.tick(held);
+            game.step(held);
         }
-        try rec.tick(held);
-        game.step(held);
+        try rec.finish(&game);
+        const replay = try runner.run(gpa, "recorded", out.written());
+        gpa.free(replay.trace);
     }
-    try rec.finish(&game);
-    const replay = try runner.run(gpa, "recorded", out.written());
-    gpa.free(replay.trace);
 }
 
 test "random walk keeps every invariant" {
@@ -209,13 +211,13 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
         game.step(if (idle == 20) .initOne(.interact) else .empty);
         var iterator = game.sounds.as_set().intersectWith(sim.voice.sounds).iterator();
         while (iterator.next()) |sound| {
-            const sample = sim.sfx.samples.get(sound);
+            const clip = sim.sfx.clip(sound);
             const pitch: i32 = game.sounds.pitch_of(sound);
-            mixer.play(sample, game.sounds.gain_of(sound), 0, game.sounds.pitch_of(sound));
+            mixer.play(clip, game.sounds.gain_of(sound), 0, game.sounds.pitch_of(sound));
             var live: u32 = 1;
             for (ends) |end_at| live += @intFromBool(end_at > sample_at);
             most = @max(most, live);
-            const length = @as(u64, sample.len) * unit / @as(u64, @intCast(unit + pitch));
+            const length = @as(u64, clip.len) * unit / @as(u64, @intCast(unit + pitch));
             ends[sound_count % ends.len] = sample_at + length;
             sound_count += 1;
         }

@@ -399,7 +399,7 @@ const robot_states = std.EnumArray(robots.Kind, usize).init(.{
     .collie = 2839,
     .banger = 6828,
     .tripod = 85957,
-    .kite = 3830,
+    .kite = 3965,
     .pigeonhole = 1357,
 });
 const grazer_exact_states = 92227;
@@ -1150,6 +1150,41 @@ fn explore_legs(gpa: std.mem.Allocator) !usize {
 test "tripod legs: every pair reached keeps the window, the topple and the forgiving" {
     const f = robots.creatures.get(.tripod).footing.?;
     try std.testing.expectEqual(@as(usize, 1 + f.window), try explore_legs(std.testing.allocator));
+}
+
+// the grip walked whole: its beats run lift, shake, fly once each in their exact ticks, and at
+// every tick of it no input class moves the gripped player, starts a move, or opens it to harm
+fn explore_grip() !usize {
+    const Grip = sim.Game.Grip;
+    var g: Grip = .{ .by = 0, .from = center, .dir = .{ 1, 0 } };
+    var beats: [3]u8 = @splat(0);
+    while (g.tick < Grip.total) : (g.tick += 1) {
+        beats[@backingInt(g.beat())] += 1;
+        if (g.tick > 0 and @backingInt(g.beat()) < @backingInt((Grip{
+            .by = 0,
+            .tick = g.tick - 1,
+            .from = center,
+            .dir = .{ 1, 0 },
+        }).beat())) return error.Invariant;
+        var p = Player.init(center);
+        p.grip = g.height();
+        for (0..input_count()) |k| {
+            const in = input_at(k);
+            const n = step(p, in);
+            if (!std.meta.eql(n.pos, center) or n.mode != .idle) {
+                std.debug.print("grip tick {}: input {} moved the player\n", .{ g.tick, k });
+                return error.Invariant;
+            }
+            if (!n.invulnerable() or n.hop_lift() != g.height()) return error.Invariant;
+        }
+    }
+    const want = [3]u8{ Grip.hoist_ticks, Grip.shake_ticks, Grip.fly_ticks };
+    if (!std.meta.eql(beats, want)) return error.Invariant;
+    return Grip.total;
+}
+
+test "grip: every tick of the pigeonhole's hold keeps the player still, untouchable, in order" {
+    try std.testing.expectEqual(@as(usize, sim.Game.Grip.total), try explore_grip());
 }
 
 test {

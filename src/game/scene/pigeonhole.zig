@@ -3,6 +3,7 @@
 const art = @import("../art.zig");
 const Game = @import("../Game.zig");
 const common = @import("frames.zig");
+const Carry = @import("../Game/Carry.zig");
 const tile_px = art.tile_px;
 
 const catch_ticks = 6;
@@ -26,7 +27,7 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
         .patrol, .alert, .chase => .{ p.roll.get(dir), tick / common.walk_ticks },
         .windup => .{ p.spread.get(dir), 0 },
         .lunge => .{ p.catch_.get(dir), 0 },
-        .recover => .{ p.catch_.get(dir), 1 },
+        .recover => gripping(game, i, dir),
         .file => filing(robots.row(i).decoy.?.file, timer, dir),
         .open, .stagger => .{ p.jam.get(dir), 0 },
         .down => .{ p.shut, 0 },
@@ -49,4 +50,22 @@ fn filing(ticks: u16, timer: u16, dir: art.Dir) struct { art.Strip, u32 } {
     const frames = p.file.get(dir).frames;
     const step = (done - 2 * catch_ticks) * frames / (ticks - 2 * catch_ticks);
     return .{ p.file.get(dir), @min(step, frames - 1) };
+}
+
+const grip_shake_ticks = 3;
+const release_ticks = 6;
+
+// holding the player the tongs shudder with the body, open at the throw, then shut again
+fn gripping(game: *const Game, i: usize, dir: art.Dir) struct { art.Strip, u32 } {
+    const p = art.pigeonhole;
+    const g = game.grip orelse return .{ p.catch_.get(dir), 1 };
+    if (g.by != i) return .{ p.catch_.get(dir), 1 };
+    return switch (g.beat()) {
+        .lift => .{ p.catch_.get(dir), 1 },
+        .shake => .{ p.catch_.get(dir), g.tick / grip_shake_ticks % 2 },
+        .fly => if (g.tick - Carry.Grip.hoist_ticks - Carry.Grip.shake_ticks < release_ticks)
+            .{ p.spread.get(dir), 0 }
+        else
+            .{ p.catch_.get(dir), 1 },
+    };
 }

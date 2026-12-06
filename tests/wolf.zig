@@ -108,7 +108,7 @@ const solos = [_]Sfx{ .wolf_roar, .wolf_growl };
 
 fn write_solos(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir) !void {
     for (solos) |s| {
-        const mono = sim.sfx.samples.get(s);
+        const mono = sim.sfx.decoded(s);
         const data = try gpa.alloc(i16, mono.len * channels);
         defer gpa.free(data);
         for (mono, 0..) |v, i| @memset(data[i * channels ..][0..channels], v);
@@ -130,8 +130,8 @@ const Result = struct { lufs: f32, sound: engine.Meter.Stretch };
 const Dry = struct {
     mixer: *engine.Mixer,
 
-    pub fn play(d: Dry, samples: []const i16, gain: u8, pan: i8, pitch: i8) void {
-        d.mixer.play(samples, gain, pan, pitch);
+    pub fn play(d: Dry, clip: sim.sfx.Clip, gain: u8, pan: i8, pitch: i8) void {
+        d.mixer.play(clip, gain, pan, pitch);
     }
     pub fn set_levels(_: Dry, _: anytype) void {}
     pub fn set_room(_: Dry, _: anytype) void {}

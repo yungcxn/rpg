@@ -117,7 +117,7 @@ def pose(**bones):
 
 
 IDLE, LOPE, CLAWS, POUNCE, HOWL, DASH = 0, 1000, 2000, 3000, 4000, 5000
-HURT, MORPH = 6000, 7000
+HURT, MORPH, CLAWS_UP = 6000, 7000, 8000
 
 
 def lope(t, lead):
@@ -172,6 +172,18 @@ ACTIONS = {
                           upperarm_L=(28, 0, -20), thigh_R=(-20, 0, 0), thigh_L=(18, 0, 0),
                           head=(8, -20, 0))),
         (CLAWS + 18, pose(pivot=(10, 8, 0), upperarm_R=(-10, 0, -10), forearm_R=(-20, 0, 0))),
+    ],
+    "claws_up": [
+        (CLAWS_UP, pose(pivot=(-4, -10, 0), upperarm_R=(-170, 0, 14), forearm_R=(-30, 0, 0),
+                        upperarm_L=(0, 0, -6), forearm_L=(-14, 0, 0), thigh_R=(10, 0, 0),
+                        thigh_L=(-14, 0, 0), head=(-6, 0, 0))),
+        (CLAWS_UP + 6, pose(pivot=(14, 8, 0), upperarm_R=(-135, 0, -25), forearm_R=(-10, 0, 0),
+                            upperarm_L=(4, 0, -8), forearm_L=(-18, 0, 0), thigh_R=(-24, 0, 0),
+                            thigh_L=(20, 0, 0), head=(6, 0, 0), jaw=(16, 0, 0))),
+        (CLAWS_UP + 12, pose(pivot=(20, 14, 0), upperarm_R=(-100, 0, -45),
+                             forearm_R=(-20, 0, 0), upperarm_L=(4, 0, -8), forearm_L=(-18, 0, 0),
+                             thigh_R=(-20, 0, 0), thigh_L=(18, 0, 0), head=(8, 0, 0))),
+        (CLAWS_UP + 18, pose(pivot=(8, 4, 0), upperarm_R=(-20, 0, -10), forearm_R=(-20, 0, 0))),
     ],
     "pounce": [
         (POUNCE, pose(root=("loc", 0, 0, -2.4), pivot=(30, 0, 0), neck=(-24, 0, 0),
@@ -232,7 +244,8 @@ for f in ("down", "up", "right"):
     SHOTS += [
         (f"wolf_idle_{f}", "idle", f, [IDLE, IDLE + 30], []),
         (f"wolf_lope_{f}", "lope", f, [LOPE + 6 * i for i in range(4)], []),
-        (f"wolf_claws_{f}", "claws", f, [CLAWS + 6 * i for i in range(4)], []),
+        (f"wolf_claws_{f}", "claws_up" if f == "up" else "claws", f,
+         [(CLAWS_UP if f == "up" else CLAWS) + 6 * i for i in range(4)], []),
         (f"wolf_pounce_{f}", "pounce", f, [POUNCE, POUNCE + 10, POUNCE + 20], []),
         (f"wolf_howl_{f}", "howl", f, [HOWL, HOWL + 10], []),
         (f"wolf_dash_{f}", "dash", f, [DASH, DASH + 10], []),

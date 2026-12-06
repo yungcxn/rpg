@@ -56,3 +56,6 @@ F3 coverage (the user 2026-12-06: "i want its extension to be tracked if the gam
 that would require the f3 extension"): every creature kind and specialty with hidden state (cones,
 reach, timers, lawns) has its F3 view; enforced in code (an exhaustive switch over the kinds in the
 debug view: a new kind fails to compile without its entry), and lanes adding content add it.
+the rule's place: kind_view in debug.zig, a switch over robots.Kind with no else (grazer lawn and
+herd calls, crab roll and guard, collie herd and fetch, banger cone, tripod beam, kite reel,
+pigeonhole V); a test draws every kind in every state.

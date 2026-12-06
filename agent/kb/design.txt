@@ -145,13 +145,15 @@ combat:
   (rusty sword), Bridgebreaker (great sword), Wren (saber), Shepherd's Reach (spear),
   Shears (twin daggers), Boulderhead (maul), Well Chain (chain); stories and specialties in
   kb/combat-plan.txt.
+- combat art (the user 2026-12-06, q and a): the sheet widens to 208 cols for the class bands;
+  a motion's body frame count is flexible per strip (4 or 5, its phase map in the table).
 - combos: branch table per class (delayed press, direction, heavy at a step; finishers need
   a hit), cancels into a roll on hit plus the late cancel; roll with no stick a backstep,
   sprint roll longer, roll weight by class; soft lock assist now, hard lock later;
   knockback and wall slams now, launches and plunges later; guard brace for great and maul;
-  one weapon art a class (it sat on the spell key, which goes 2026-12-06: its input is open),
-  a second by a tree node; about 12 moves a class, at most 5 new body motions
-  (kb/combat-plan.txt).
+  no weapon arts (the user 2026-12-06: "i thought heavy is that"): the heavy is a class's
+  signature; chargeable or not is a flag per attack type; the tree _art nodes need new perks;
+  about 12 moves a class, at most 5 new body motions (kb/combat-plan.txt).
 - magic only from scrolls (2026-12-06: "scroll is a weapon like dark souls and attack is then
   mage attack, no mage button anymore"): a scroll is a right hand weapon, the attack keys cast
   its spells; mana by landing blade hits. The saber is an old world relic, quick, more damage
@@ -292,7 +294,10 @@ ui (kb/ui.txt, kb/cards.txt):
   top (left hand 3 slots, right hand weapons in their cycle order), E / cross lifts an item, it
   rides the cursor, E / cross drops it on a slot (the old item goes back), Esc / circle puts it
   back; the right row orders the cycle the same way.
-  Kept holds 5 places, one per left item (the user 2026-12-06, q and a: no refusal clunk).
+- carry and throw (the user 2026-12-06, q and a): the pot held at the chest; a throw leaves the
+  hands at about mouth height; the release arms hand-drawn (the render's head hides them).
+  bag items (the user 2026-12-06, page ui-bag): no split of food and other items: one concise
+  grid, tighter, more slots; no helper key hints in the bag.
 - lane pages 2026-12-06 (the user, taste.txt): hud one row and bag accepted; cards accepted; tree
   reshoot accepted; specialties and creature bits accepted; scroll rolls done. Cyborg dash: 2 or 3
   afterimages, not more, dithered between tints (not plain blue), a satisfying dash sound and a
