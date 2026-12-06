@@ -23,7 +23,10 @@ of what runs, waits or is merged); a finished one leaves by work done <id> <how>
 3. zig run agent/tools/heavy.zig -- zig run agent/tools/gate.zig (--gpu after render changes);
    red: fix, never hand back.
 4. a review or play entry when the user's eye or ear decides (art, sound, feel).
-5. work done <id> "<how>" (merged lane x, built in main, answered), then the user's save
+5. work done <id> "<how>" (merged lane x, built in main, answered); a judged entry (review,
+   play, waits) or an answer names what gets built: "next: <id>" (open the entry first) or
+   "nothing to build"; work.zig refuses otherwise (the user 2026-12-07: never lose work; accepted
+   previews were closed with no build entry), then the user's save
    point line (the user commits, one author; code-dev step 7):
    ! xgit "<message>"
 6. challenge: one line on what the agent would do differently, as a waits entry only if

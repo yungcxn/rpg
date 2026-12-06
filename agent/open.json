@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "bag-kept-5",
+      "title": "bag: Kept holds 5 places, the refusal clunk goes",
+      "state": "review",
+      "at": "2026-12-07 00:50",
+      "after": [],
+      "notes": [
+        "one grid, 2 px gaps, no headings, no key hints: a 6x3 (18) | b 8x3 (24, built)",
+        "a left item drops on any grid place; the stack digit sits in the slot corner",
+        "lane result: agent/crew/ui-bag-2/result.txt"
+      ],
+      "page": "2026-12-06-ui-bag",
+      "lane": "ui-bag"
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -57,19 +71,6 @@
         "say \"art reference folder done\" when finished",
         "keep kitframes/, README.txt, fetch.py"
       ]
-    },
-    {
-      "id": "bag-kept-5",
-      "title": "bag: Kept holds 5 places, the refusal clunk goes",
-      "state": "running",
-      "at": "2026-12-06 19:15",
-      "after": [],
-      "notes": [
-        "round 2 (ui-bag-2): one concise grid, no helper keys (taste 2026-12-06)",
-        "lane result round 1: agent/crew/ui-bag-1/result.txt"
-      ],
-      "job": "ui-bag-2",
-      "lane": "ui-bag"
     },
     {
       "id": "cyborg-dash",
@@ -152,13 +153,15 @@
     {
       "id": "leopard-game",
       "title": "the leopard form in the game",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
+      "state": "running",
+      "at": "2026-12-06 19:43",
       "after": [],
       "notes": [
         "roll and strike chain, night look, sound, wiring",
         "morph in and out on a page first; its tree branch levels wired"
-      ]
+      ],
+      "job": "leopard-game-1",
+      "lane": "leopard-game"
     },
     {
       "id": "scratch-cleanup",

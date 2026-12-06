@@ -130,7 +130,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   open.json as the leveled tree (columns A, B, ... then postponed, a card per entry, review
   pages as links) and done.jsonl's newest lines; it only reads them. The SessionStart hook
   opens it once when it was down.
-- work: lint | fmt | tree [--short] | done <id> <how> | now | watch: the worklog (status
+- work: lint | fmt | tree [--short] | done <id> <how> (a judged entry names "next: <id>" or
+  "nothing to build") | now | watch: the worklog (status
   below); levels are computed from after lists, the board computes them too
   (work_levels.json is the shared test vector); watch prints a line per entry change.
 - crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b] [--lane name] [--entry id]:
