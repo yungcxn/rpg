@@ -8,6 +8,7 @@ lists by theme (tilesets, ui, vampire, werewolf, cats, machines, effects) and wh
 
 source: The Spriters Resource, the complete page of each game, saved by Claude through the user's
 own Firefox (foxmcp), original files as the site serves them. No fetch script: the site refuses
-scripts (403), and it also cut off the browser after ~1,100 sheets in one run (2026-12-06), so
-fill the rest in smaller runs, slowly, and stop at the first 403. Folders still on the old partial
+scripts (403), and on 2026-12-06 it cut off the browser after ~1,100 sheets, then again after
+~380 in a slower second run (kirby-super-star), so fill the rest in small runs hours apart and
+stop at the first 403 or network error. Folders still on the old partial
 rips are named in catalog.txt under status.

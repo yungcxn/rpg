@@ -83,7 +83,8 @@ passed on it.
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
 - heavy: [--gpu] <cmd> [args...]: runs a heavy step (zig build, gate, blender, game run,
-  firefox) in one of 4 cpu slots (flocks /tmp/rpg-heavy.lock, -2 to -4), --gpu also in the
+  firefox) in one of 8 cpu slots (flocks /tmp/rpg-heavy.lock, -2 to -8; a new one waits
+  while under 8 GB are free), --gpu also in the
   gpu slot /tmp/rpg-gpu.lock (one game window at a time); waits polling, passes the exit
   code; ctl and judge take slots themselves and see what heavy holds (RPG_HEAVY_HELD).
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
@@ -91,7 +92,10 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   the hook runs it for ../rpg-review on 47319 (every review page) and agent/ on 47320
   (the board); pages from agent/review/ (playbooks/review.txt).
 - board: agent/board/index.html (127.0.0.1:47320/board/index.html): every running crew
-  job's chat live (a pane each from its run.jsonl, Range polled, review.zig answers 206),
+  job's chat live (a pane each from its run.jsonl, Range polled each second, review.zig
+  answers 206; crew passes --include-partial-messages so text and thinking grow from deltas;
+  a now line per pane: running tool and age, thinking or writing, amber past 3 min silent;
+  bar: turns, tokens, model),
   open.json as the leveled tree (columns A, B, ... then postponed, a card per entry, review
   pages as links) and done.jsonl's newest lines; it only reads them. The SessionStart hook
   opens it once when it was down.

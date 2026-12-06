@@ -739,3 +739,7 @@ the human (the user 2026-12-04, crew human-kit concept):
   pixeled keys (heads) built over reference sprites. Bodies: swagger and boxer at round 7's
   33 px, 4 walk and 2 idle frames, the shoulder roll; movement is fine, fix only their visual
   pixel bugs. Which references: a question for later, not now.
+- gates (the user 2026-12-06): jobs never run the full gate; a lane runs a quick gate (format,
+  linecap, lint, changed tool tests, an analysis only build check, the tests of the logic it
+  touched; golden only when it changes goldens on purpose); main runs the full gate once per
+  merge batch. Built after gate-speed (open.json gate-lanes).

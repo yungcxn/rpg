@@ -11,7 +11,8 @@ the code work happens in the worktree; the main session checks it, reviews it an
    lane's goal, its owned files and sheet rows, what it must not touch, and points at
    kb/playbooks instead of retyping them (short briefs, fewer tokens).
 2. heavy steps take a machine slot (the user 2026-12-05: "we can use my machine better",
-   20 cores, 62 GB; still no stress tests): 4 cpu slots and 1 gpu slot. Every zig build,
+   20 cores, 62 GB; still no stress tests; 2026-12-06 "i want speed"): 8 cpu slots (a new
+   one only while 8 GB are free) and 1 gpu slot. Every zig build,
    gate, blender, game run, firefox screenshot runs as
    zig run agent/tools/heavy.zig -- [--gpu] <cmd> [args...] (agent/tools/heavy.zig: waits for
    the first free cpu slot, polling every 100 ms; --gpu also takes the gpu slot, one game

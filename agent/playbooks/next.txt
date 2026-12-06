@@ -57,7 +57,7 @@ orchestrates, no subagents, no forks, no resumes).
   write. Writing jobs run in their own worktree, job dir in main (playbooks/lanes.txt), in auto
   permission mode (the user 2026-12-04): tool names to --tools, rules (Bash(zig fmt:*)) to
   --allowedTools. A job that writes or runs anything needs --tools
-  Read,Grep,Glob,Bash,Write,Edit (without it the job ends in 3 turns, 2026-12-05).
+  Read,Grep,Glob,Bash,Write,Edit,Monitor (without it the job ends in 3 turns, 2026-12-05).
   The turn cap defaults to 30: art pages and lanes need --turns 300 (leopard-7 died at 30
   with no result, 2026-12-05; round 6 took 233) and --usd 3 (the cap defaults to 1 usd:
   churn-1 died at it with no result, leopard-8 left critic fixes undone, 2026-12-06). A new job

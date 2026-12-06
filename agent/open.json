@@ -61,18 +61,6 @@
       "lane": "leopard9"
     },
     {
-      "id": "gold-swap",
-      "title": "a gold card on a free slot opens the slot pick to swap",
-      "state": "running",
-      "at": "2026-12-06 03:30",
-      "after": [],
-      "notes": [
-        "the user 2026-12-06; kb/design.txt"
-      ],
-      "job": "gold-swap-1",
-      "lane": "gold-swap"
-    },
-    {
       "id": "mob-padding",
       "title": "actors load only in the view plus a fixed padding",
       "state": "running",
@@ -110,20 +98,6 @@
       ],
       "job": "gate-speed-1",
       "lane": "gate-speed"
-    },
-    {
-      "id": "agent-lean-cut",
-      "title": "agent/ cut against the code: 117k to 63k words",
-      "state": "running",
-      "at": "2026-12-06 04:10",
-      "after": [],
-      "notes": [
-        "audit: agent/crew/agent-lean-1/result.txt; 11 files still unread",
-        "code fixes: raster.zig named consts, px help, a sheet map test",
-        "unpicked ideas to a decided against kb (the user 2026-12-06)"
-      ],
-      "job": "agent-lean-2",
-      "lane": "agent-lean"
     },
     {
       "id": "combat-branch",
@@ -393,6 +367,31 @@
       ]
     },
     {
+      "id": "agent-lean-cut",
+      "title": "agent/ cut against the code: 117k to 63k words",
+      "state": "ready",
+      "at": "2026-12-06 02:40",
+      "after": [],
+      "notes": [
+        "lane done unmerged (2.37 usd): 110.6k to 67.8k words; its gate red: linecap, lint",
+        "decision lines dropped: world-plan 44 to 11, enemy 19 to 9: check each",
+        "see followup-12-06"
+      ],
+      "lane": "agent-lean"
+    },
+    {
+      "id": "followup-12-06",
+      "title": "follow up: open items and questions from the 2026-12-06 lanes",
+      "state": "ready",
+      "at": "2026-12-06 02:40",
+      "after": [],
+      "notes": [
+        "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
+        "every lane result: noticed and q lines; board page browser check; next.txt stale",
+        "gold-swap pick cursor unseen; dusk-mist-seam; crew hung on job shells (fixed)"
+      ]
+    },
+    {
       "id": "code-structure",
       "title": "code structure: robots/tripod, scene.View, engine names",
       "state": "idea",
@@ -601,6 +600,20 @@
       "notes": [
         "index per asset kind (tiles, maps, ui, characters, beasts), crops, picks",
         "kb/references.txt and churn refs updated; ask the user which refs per visual job"
+      ]
+    },
+    {
+      "id": "gate-lanes",
+      "title": "FIRST tomorrow: lanes run a quick gate, main the full gate per merge",
+      "state": "ready",
+      "at": "2026-12-06 02:50",
+      "after": [
+        "watch-loop"
+      ],
+      "notes": [
+        "the user 2026-12-06: build this before starting any job tomorrow",
+        "lane: fmt, linecap, lint, changed tool tests, zig build check, touched tests",
+        "golden in a lane only on purpose; main: one full gate per merge batch"
       ]
     },
     {

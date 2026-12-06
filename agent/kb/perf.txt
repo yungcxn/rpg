@@ -122,3 +122,8 @@ the rest cached). zig build install -fincremental --watch: first build 2 m (rpg)
 runtime constant edit 16 ms and a map.zig road edit 11 s (the comptime map reruns), the
 ./rpg binary changed both times; a whitespace edit 3 ms. So comptime map is ~11 s of an
 edit that touches it; most of the 60 s full rpg compile is codegen of the whole program.
+
+lanes and the zig cache, 2026-12-06: a lane pointed at main's .zig-cache (ZIG_LOCAL_CACHE_DIR)
+missed on an identical file (linecap.zig 10.9 s against 0.005 s in its own cache): the key holds
+the absolute path, so worktrees cannot share; every lane builds cold once (rpg exe 60 s alone,
+14 min seen with 4 builds at once and 13 heavy steps queued, load 10 to 12 of 20 cores).
