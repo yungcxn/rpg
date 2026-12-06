@@ -75,14 +75,19 @@ as built:
   signs, door and well 1, +4, +8; dish 2, +8, +16; machine 1, +3, +8. People's letters
   drop in from 1 px below for 2 ticks, machines run 3 glyphs of blue static ahead (a new
   static cell every 2 ticks).
-- bag (lane hud-bag 2026-12-06, lift and drop): 240x142; a hands row on top (Left hand 3
-  slots, Right hand the owned classes in cycle order, marks under them: empty, filled, in
-  hand), a rule, Kept and Food 4 x 3 under it, the item line beside the grid (name gild,
-  about wrapped at comptime to 98 px, where: "Left hand, slot 2", "Right hand, 4th"), a rule,
-  a key footer. Places and lift and drop: src/game/Bag.zig (walked whole in its test).
+- bag (lane hud-bag 2026-12-06, lift and drop; lane ui-bag one grid): 268x108; a hands row on
+  top (Left hand 3 slots, Right hand the owned classes in cycle order, marks under them:
+  empty, filled, in hand), a rule, one item grid 8 x 3 under it (the kept left items, then the
+  food stacks: a place per left item and per food stack, items.bag_slots 19), slots 2 px apart
+  (pitch 18), a stack's digit in its slot's lower right corner over the icon; the item line
+  beside the grid (name gild, about wrapped at comptime to 98 px, where: "Left hand, slot 2",
+  "Right hand, 4th"). No headings over the grid, no key footer (the user 2026-12-06: the key
+  hints in the bag were ugly; the controls menu lists "Bag: lift, drop"). Page
+  2026-12-06-ui-bag: a 6 x 3 (18 places, 232 wide) or b 8 x 3 (24, 268 wide), b built.
+  Places and lift and drop: src/game/Bag.zig (walked whole in its test).
   Decisions there: Esc / options in the bag is its back key (put back, else close), so the
-  controls menu no longer opens over the bag; a drop that would leave over 4 left items out
-  of the hand is refused (Kept has 4 places); a lifted thing draws 4 px over the cursor.
+  controls menu no longer opens over the bag; a drop is refused only on the wrong row (the grid
+  always has room); a lifted thing draws 4 px over the cursor.
 - round 2 build (2026-12-05, lane ui-build): line 10 (a descender's shadow touches the next row's
   cap row, fit.zig allows touching, not overlap), word gap 3, lean space 3 and cols 298. Plates:
   ink inside, a tin (sky, snow glint, blue shade) rim 3 px, a wine hairline 4 px in, sand corner
@@ -90,12 +95,13 @@ as built:
   and the binder keep their own looks). Tabs ink with a tin rim (red rim for people), gild
   text at bold widths, 15 high. Talk 316 wide, 2 px from left, right and bottom on a 320 view,
   centered on wider views. Bag slots wine with a rust rim, rules
-  wine. hud (one row since 2026-12-06, lane hud-bag): hearts pitch 13, bars 3 px after, the
-  left hand, the right hand's sign, the card minis; the row top 2 px above the margin, toast
-  and hint under it at y 24. Comptime checks: the row at 8 hearts and the 200 vessel inside
-  320, windows inside 320x160, the talk window on every width 320-420.
-  ui sprites (scene.max_ui 928): the bag alone draws 351 with the hud 119; talk and menu
-  together stay the most (the bag excludes both).
+  wine. hud (one row since 2026-12-06, lane hud-bag): hearts pitch 13, bars 3 px after, the left
+  hand, the right hand's sign (only in a form that holds the right hand: not the wolf, not the
+  cyborg), the card minis (a comptime check keeps them right of the hearts); the row top 2 px
+  above the margin, toast and hint under it at y 24. Comptime checks: the row at 8 hearts and the
+  200 vessel inside 320, windows inside 320x160, the talk window on every width 320-420. ui
+  sprites (scene.max_ui 928): the bag alone drew 351 with the hud 119 at 240 wide (the one grid not
+  re-measured, its test holds it); talk and menu together stay the most (the bag excludes both).
 - hud (before round 2): stamina per px (32 fill px) with a sand lag trail (holds 16, at most 30 over
   spends, drains 2 px a tick), an empty bar outlined red 8 ticks and shaking 1 px in the
   first 5; a lost half flashes its heart 3 ticks, jolts it 1 px, then 3 chips fly 13;

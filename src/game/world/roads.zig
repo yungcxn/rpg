@@ -87,8 +87,18 @@ pub fn ground_cell(b: *const Builder, x: i32, y: i32) u32 {
             const col = slice_index(is(b, x - 1, y, .sand), is(b, x + 1, y, .sand));
             return art.sand[row][col];
         },
-        .grass => return art.ground.grass,
+        .grass => return grass_cell(x, y),
     }
+}
+
+// the south band's ground: a moss and litter floor under the crowns, its top row the meadow
+// edge, so no meadow grass shows between the trunks
+fn grass_cell(x: i32, y: i32) u32 {
+    const floor_top = h - forest_band;
+    if (y == floor_top - 1) return art.ground.floor_edge;
+    if (y < floor_top) return art.ground.grass;
+    const pick = bake.hash(@intCast(x), @intCast(y)) % art.ground.floor.len;
+    return art.ground.floor[pick];
 }
 
 pub fn is(b: *const Builder, x: i32, y: i32, k: Kind) bool {

@@ -139,7 +139,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   running; a headless claude for one
   job (a sub session), task.txt in, result.txt + meta.txt out, run.jsonl (stream-json, board
   only; playbooks/next.txt crew:
-  the protocol); crew check: jobs still running or lost; crew judge
+  the protocol); no cost cap unless --usd; crew check: running jobs (age, last event,
+  run.jsonl size) or lost; crew watch [min]: a line per job start, end, loss or silence; crew judge
   <cases> <template> <run dir> [--set s] [--batch k] [--score]: the art judge over cases,
   both orders, scored against the user (playbooks/art.txt step 4, agent/crew/judge.txt).
 - refsound: search <words> | fetch: real cc0 recordings to study (freesound api, the

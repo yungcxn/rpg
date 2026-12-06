@@ -74,17 +74,18 @@ orchestrates, no subagents, no forks, no resumes).
   --allowedTools. A job that writes or runs anything needs --tools
   Read,Grep,Glob,Bash,Write,Edit,Monitor (without it the job ends in 3 turns, 2026-12-05).
   The turn cap defaults to 30: art pages and lanes need --turns 300 (leopard-7 died at 30
-  with no result, 2026-12-05; round 6 took 233) and --usd 3 (the cap defaults to 1 usd:
-  churn-1 died at it with no result, leopard-8 left critic fixes undone, 2026-12-06). The brief
-  names its budget and says never stop for budget before 75 % of it is spent (creatures-next-1
-  stopped at 0.64 of 3 usd, judging the job too big, 2026-12-06); a big job is split per subject.
+  with no result, 2026-12-05; round 6 took 233). No cost cap (the user 2026-12-06: never cap
+  jobs by cost, check their progress cheaply instead): --usd only on purpose; a brief names no
+  budget (creatures-next-1 stopped itself at 0.64 of 3 usd, 2026-12-06); a big job is split
+  per subject.
   A new job dir by plain mkdir (no -p): an old job's name fails instead of being overwritten.
-- long jobs (the user 2026-12-05: "really long sessions should be checked by you"): past
-  its kind's usual time (a page 15 to 40 min, a lane 30 to 90 min, opus art up to 2 h) the
-  main session reads a job's progress, not only its pid: its newest files in the worktree,
-  its open.json entry and result.txt, and what it waits on (fuser on the slot locks: a waiter on
-  slot 1 while slots 2 to 4 idle is a job from before heavy.zig). Stuck (no file touched in
-  30 min, no lock wait): stop it and restart fresh with what it found.
+- progress without tokens: a Monitor on zig run agent/tools/crew.zig -- watch (30 min,
+  re-armed; armed while any job runs) prints a line only when a job starts, ends, gets lost,
+  falls silent (no run.jsonl event past 15 min) or wakes again; crew check prints each
+  running job's age, last event and run.jsonl size. A silent job: its newest files in the
+  worktree, its entry and what it waits on (fuser on the slot locks: a waiter on slot 1
+  while slots 2 to 4 idle is a job from before heavy.zig); stuck (no file touched in 30 min,
+  no lock wait, no build running): stop it and restart fresh with what it found.
 - check at every step: zig run agent/tools/crew.zig -- check (the start hook prints it
   too): running jobs with their minutes, lost ones (no end reported, process gone). A job
   running far over its kind's usual time or lost: stop it (kill -- -<pid>, its own process

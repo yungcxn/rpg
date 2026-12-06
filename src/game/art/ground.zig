@@ -12,6 +12,8 @@ const anim = cell_file.anim;
 
 pub const ground = struct {
     pub const grass = cell(1, 0);
+    pub const floor = [_]u32{ cell(0, 156), cell(1, 156), cell(2, 156), cell(3, 156) };
+    pub const floor_edge = cell(4, 156);
     pub const water = glowing(shimmering(anim(10, 1, 3, 18, true)));
 };
 

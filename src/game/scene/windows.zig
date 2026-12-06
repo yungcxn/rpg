@@ -41,24 +41,21 @@ pub const talk_size: ui.Size = .{ .w = talk_w, .h = plate.even(talk_text_dy + (d
     art.font.line + art.font.cap + art.font.descender + 10) };
 
 const bag_hands_heads = [_][]const u8{ "Left hand", "Right hand" };
-const bag_heads = [_][]const u8{ "Kept", "Food" };
-const bag_head_dy = 5;
-const bag_rule_dy = 8;
+const bag_rule_dy = 6;
 const bag_mark_dx = 6;
 const bag_mark_dy = 18;
 const lift_px = 4;
 const shadow_dy = 14;
-const bag_line_x = Bag.heading_w + (Bag.cols - 1) * Bag.pitch + Bag.slot_px + 12;
-const bag_line_w = Bag.inner_w - bag_line_x;
 const bag_about_dy = 11;
 const bag_about_rows = 3;
 const bag_grid_bottom = inset + Bag.grid_y + (Bag.grid_rows - 1) * Bag.pitch + Bag.slot_px;
-const bag_footer_rule_dy = bag_grid_bottom + 4;
-const bag_footer_dy = bag_footer_rule_dy + 5;
+// a stack's digit sits in its slot's lower right corner, over the icon, shadow inside the rim
+const count_dx = Bag.slot_px - 7;
+const count_dy = Bag.slot_px - art.font.cap - 2;
 
 pub const bag_size: ui.Size = .{
     .w = 2 * inset + Bag.inner_w,
-    .h = plate.even(bag_footer_dy + art.plate.key_h + inset - 2),
+    .h = plate.even(bag_grid_bottom + inset - 2),
 };
 
 const blade_names = [combat.blades][]const u8{ "Sword", "Greatsword", "Saber" };
@@ -69,7 +66,7 @@ const Line = struct { name: []const u8, about: []const u8 = "" };
 const item_lines = blk: {
     @setEvalBranchQuota(1_000_000);
     var out: std.enums.EnumArray(items.Item, Line) = undefined;
-    const space: fit.Space = .{ .w = bag_line_w, .edge = 0 };
+    const space: fit.Space = .{ .w = Bag.line_w, .edge = 0 };
     for (std.enums.values(items.Item)) |it| {
         const i = items.info.get(it);
         out.set(it, .{ .name = i.name, .about = space.wrap(i.about, .{}, null, bag_about_rows) });
@@ -112,7 +109,7 @@ fn where_of(p: u8) []const u8 {
     return switch (Bag.row_of(p)) {
         .left => left_where[Bag.index_in_row(p)],
         .right => right_where[Bag.index_in_row(p)],
-        .kept, .food => "",
+        .grid => "",
     };
 }
 
@@ -155,7 +152,7 @@ pub const menu_size: ui.Size = .{
 
 pub fn draw(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     var n: usize = 0;
-    if (game.ui.bag.shape(bag_size) != null) n += bag(out[n..], game, look, view);
+    if (game.ui.bag.shape(bag_size) != null) n += bag(out[n..], game, view);
 
     if (game.ui.talk.shape(talk_size) != null) n += talk_box(out[n..], game, view);
 
@@ -206,7 +203,7 @@ fn footer(
     return n;
 }
 
-fn bag(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
+fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     const w = &game.ui.bag;
     const at = plate.window(out, w.*, bag_size, view, @floor(view[1] / 2));
     var n = at.n;
@@ -220,10 +217,6 @@ fn bag(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     n += ink.text_at(out[n..], bag_hands_heads[1], ix + Bag.inner_w - right_w, iy, gild);
     const rule_w = bag_size.w - 2 * rule_inset;
     n += plate.rule(out[n..], at.x + rule_inset, iy + Bag.grid_y - bag_rule_dy, rule_w);
-    for (bag_heads, 0..) |heading, r| {
-        const y = iy + Bag.grid_y + @as(f32, @floatFromInt(r * Bag.pitch)) + bag_head_dy;
-        n += ink.text_at(out[n..], heading, ix, y, gild);
-    }
 
     const inv = &game.inventory;
     const bg = &game.bag;
@@ -241,7 +234,7 @@ fn bag(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
         const mark: ?usize = switch (row) {
             .left => if (k == inv.left_at) 2 else @intFromBool(inv.left[k] != null),
             .right => if (inv.right.order[k] == game.player.weapon) 2 else 1,
-            .kept, .food => null,
+            .grid => null,
         };
         if (mark) |m| {
             out[n] = art.hud(sx + bag_mark_dx, sy + bag_mark_dy, art.items.pips[m]);
@@ -251,7 +244,8 @@ fn bag(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
         const thing = Bag.thing_at(inv, p) orelse continue;
         const hopping = p == bg.at and cursor.used < ui.hop_ticks;
         const hop: f32 = @floatFromInt(@intFromBool(hopping));
-        n += thing_px(out[n..], thing, inv, k, sx, sy, hop);
+        const count = if (Bag.food_index(inv, p)) |f| inv.count[f] else 0;
+        n += thing_px(out[n..], thing, count, sx, sy, hop);
     }
 
     const cpx = Bag.px_of(bg.at);
@@ -267,15 +261,15 @@ fn bag(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     }
 
     const shown = if (bg.lift) |from| Bag.thing_at(inv, from) else Bag.thing_at(inv, bg.at);
-    if (bg.lift) |from| if (shown) |thing| {
+    if (bg.lift != null) if (shown) |thing| {
         const shadow = art.ground_shadow[@intFromBool(thing == .item)];
         out[n] = art.hud(cursor_x, cursor_y + shadow_dy, shadow);
         n += 1;
-        n += thing_px(out[n..], thing, inv, Bag.index_in_row(from), cursor_x, cursor_y, lift_px);
+        n += thing_px(out[n..], thing, 0, cursor_x, cursor_y, lift_px);
     };
     if (shown) |thing| {
         const l = line_of(thing);
-        const lx = ix + bag_line_x;
+        const lx = ix + Bag.line_x;
         const ly = iy + Bag.grid_y + 2;
         n += ink.text_at(out[n..], l.name, lx, ly, gild);
         n += ink.text_at(out[n..], l.about, lx, ly + bag_about_dy, .{});
@@ -284,28 +278,18 @@ fn bag(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
         const where_y = ly + bag_about_dy + rows * art.font.line;
         if (where.len > 0) n += ink.text_at(out[n..], where, lx, where_y, .{});
     }
-
-    n += plate.rule(out[n..], at.x + rule_inset, at.y + bag_footer_rule_dy, rule_w);
-    const fy = at.y + bag_footer_dy;
-    n += footer(out[n..], &input.bag_footer, .bag, look.pad_glyphs, ix, fy);
     return n;
 }
 
-// a thing in its slot: an item with its count (food only), a right hand class by its sign
-fn thing_px(
-    out: []art.Sprite,
-    thing: Bag.Thing,
-    inv: *const items.Inventory,
-    k: u8,
-    x: f32,
-    y: f32,
-    lift: f32,
-) usize {
+// a thing in its slot: an item with its stack's count over the corner, a right hand class
+// by its sign
+fn thing_px(out: []art.Sprite, thing: Bag.Thing, count: u8, x: f32, y: f32, lift: f32) usize {
     switch (thing) {
         .item => |it| {
-            const food = items.info.get(it).kind == .consumable;
-            const count: u8 = if (food) inv.count[k] else 0;
-            return hud.stack(out, x, y, it, count, lift);
+            const n = hud.stack(out, x, y, it, 0, lift);
+            if (count <= 1) return n;
+            const digit = [1]u8{'0' + @as(u8, @min(count, 9))};
+            return n + ink.text_at(out[n..], &digit, x + count_dx, y + count_dy - lift, .{});
         },
         .weapon => |wp| {
             out[0] = art.hud(x, y - lift, art.weapon_sign[@backingInt(wp)][0]);
@@ -599,14 +583,7 @@ comptime {
     const right_head_x = bag_pen[0] + Bag.inner_w - text.bold_px(bag_hands_heads[1]);
     bag_space.require_at(right_head_x, bag_pen[1], bag_hands_heads[1], gild, "bag hands head");
     if (text.bold_px(bag_hands_heads[0]) + 4 > Bag.right_x) @compileError("hands heads meet");
-    for (bag_heads, 0..) |heading, r| {
-        const y = bag_pen[1] + Bag.grid_y + r * Bag.pitch + bag_head_dy;
-        bag_space.require_at(bag_pen[0], y, heading, gild, "bag heading");
-        if (text.bold_px(heading) + 3 > Bag.heading_w) {
-            @compileError("a bag heading over its slots");
-        }
-    }
-    const line_x = bag_pen[0] + bag_line_x;
+    const line_x = bag_pen[0] + Bag.line_x;
     const line_y = bag_pen[1] + Bag.grid_y + 2;
     var lines: []const Line = &.{};
     for (item_lines.values) |l| lines = lines ++ .{l};
@@ -620,16 +597,8 @@ comptime {
             bag_space.require_at(line_x, where_y, where, .{}, "item where");
         }
     }
-    if (bag_grid_bottom + 2 > bag_footer_rule_dy) @compileError("the footer rule on the grid");
-    for ([_]bool{ false, true }) |glyphs| {
-        var x: i32 = bag_pen[0];
-        const y = plate.in_inner(0, bag_footer_dy + 1)[1];
-        for (input.bag_footer) |e| {
-            x += keycaps.caps_px(e, .bag, glyphs) + footer_label_gap;
-            bag_space.require_at(x, y, e.label, .{}, "bag footer");
-            x += text.line_px(e.label) + footer_item_gap;
-        }
-    }
+    const slot_space: fit.Space = .{ .w = Bag.slot_px, .h = Bag.slot_px };
+    for ("23456789") |digit| slot_space.require_at(count_dx, count_dy, &.{digit}, .{}, "count");
 
     const menu_space = plate.inner(menu_size);
     var col_x: i32 = plate.in_inner(inset, 0)[0];

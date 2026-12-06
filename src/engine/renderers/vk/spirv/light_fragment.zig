@@ -57,6 +57,10 @@ const impact_dark = 1;
 const ramp_keep_at = 0.75;
 const ramp_down1_at = 0.45;
 const ramp_down2_at = 0.22;
+// on standing sprites the first shade step (a cloud, a tree shadow) keeps a color whose darker
+// neighbour has under this share of its luma: green dropped to navy, trees under a cloud went
+// navy; the ground keeps the full step, so green tufts on lime still read in the shade
+const shade_keep_ratio = 0.5;
 
 fn height_of(texel: @Vector(4, f32)) u32 {
     return gbuf.get("height", gbuf.bits_of(texel));
@@ -270,6 +274,13 @@ fn ramp_steps(level: f32) i32 {
     return -3;
 }
 
+fn shaded(index: u32, steps: i32, ground: bool) u32 {
+    const lit = ramp(index, steps);
+    if (ground or steps != -1) return lit;
+    const dark = L.luma_of(pc.palette[lit]) < L.luma_of(pc.palette[index]) * shade_keep_ratio;
+    return if (dark) index else lit;
+}
+
 fn ramp(index: u32, steps: i32) u32 {
     var i = index;
     const count: u32 = @abs(steps);
@@ -305,7 +316,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const lit_extra = level - pc.ambient > lit_extra_min;
             const dither = if (ground and lit_extra) bayer2(p) * band_dither else 0.0;
             const steps = ramp_steps(level + dither);
-            var lit = ramp(index, steps);
+            var lit = shaded(index, steps, ground);
             if (light.warm * warm_max > bayer4_at(p)) lit = warm_of(lit);
             lit = fogged(lit, steps, p, fc);
             color = pc.palette[lit];
