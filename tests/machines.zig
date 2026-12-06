@@ -169,7 +169,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
         const pan = sim.sfx.pan_of(r.middle(0)[0] - at[0]);
         played.setUnion(heard);
         var it = heard.iterator();
-        while (it.next()) |s| mixer.play(sim.sfx.samples.get(s), sim.sfx.full, pan, 0);
+        while (it.next()) |s| mixer.play(sim.sfx.clip(s), sim.sfx.full, pan, 0);
         const frames: usize = @intCast((tick + 1) * rate / tps - tick * rate / tps);
         const o = pcm[0 .. frames * channels];
         mixer.mix(o);

@@ -10,6 +10,7 @@ const scene = @import("../scene.zig");
 const Game = @import("../Game.zig");
 const max_view = @import("engine").Renderer.max_view;
 const Effects = @import("Effects.zig");
+const Carry = @import("Carry.zig");
 const impact_ticks = Game.impact_ticks;
 const overlap = Game.overlap;
 const parry_stop_ticks = Game.parry_stop_ticks;
@@ -75,7 +76,11 @@ pub fn step(self: *Game) void {
             continue;
         }
         if (!self.robots.lunging(i)) continue;
-        if (!overlap(self.robots.strike_box(i), self.player.feet())) continue;
+        const met = if (self.robots.kind[i] == .kite)
+            robots_mod.Reel.sweeps(&self.robots, i, self.player.feet_middle())
+        else
+            overlap(self.robots.strike_box(i), self.player.feet());
+        if (!met) continue;
         if (self.player.parrying() and self.robots.strike(i).parry) {
             const m = self.robots.middle(i);
             self.robots.parried(i, self.player.feet_middle());
@@ -89,6 +94,10 @@ pub fn step(self: *Game) void {
             continue;
         }
         if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
+        if (self.robots.row(i).decoy != null) {
+            Carry.grab(self, i);
+            continue;
+        }
         self.hurt(self.robots.strike(i).harm, self.robots.middle(i));
         self.robots.landed(i);
     }

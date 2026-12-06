@@ -338,7 +338,7 @@ test "the whirr spans the spin's wind up and turn, the hubcap lands on the death
     try t.expectEqual(@as(f32, @floatFromInt(spin.windup)) / tps, sounds.crab_spin_windup);
     try t.expectEqual(@as(f32, @floatFromInt(spin.active)) / tps, sounds.crab_spin_active);
     const turn: f32 = @floatFromInt(spin.windup + spin.active);
-    const whirr: f32 = @floatFromInt(sfx.samples.get(.crab_whirr).len);
+    const whirr: f32 = @floatFromInt(sfx.clip(.crab_whirr).len);
     try t.expect(whirr / @import("engine").synth.rate > turn / tps);
     const lands: u16 = @intFromFloat(@round(sounds.crab_cap_lands * tps));
     const last = art.crab.death.frames - 1;

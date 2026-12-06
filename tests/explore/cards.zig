@@ -420,7 +420,9 @@ fn check_menu_step(a: MenuKey, in: Menu.Input, may: bool, b: MenuKey) Fail!void 
     };
 }
 
-fn walk_menu(gpa: std.mem.Allocator, owned: Cards.Set) !usize {
+const MenuWalked = struct { states: usize, offs: usize, golds_opened: usize };
+
+fn walk_menu(gpa: std.mem.Allocator, owned: Cards.Set) !MenuWalked {
     var seen: std.AutoHashMapUnmanaged(MenuKey, void) = .empty;
     defer seen.deinit(gpa);
     var queue: std.ArrayList(MenuKey) = .empty;
@@ -447,13 +449,24 @@ fn walk_menu(gpa: std.mem.Allocator, owned: Cards.Set) !usize {
             if (!entry.found_existing) try queue.append(gpa, b);
         };
     }
-    return if (offs == 0 or golds_opened == 0) 0 else seen.count();
+    return .{ .states = seen.count(), .offs = offs, .golds_opened = golds_opened };
 }
 
 test "card menu: a card is never in two places or lost, belt and binder agree at every tick" {
     const gpa = std.testing.allocator;
-    const owned: Cards.Set = .initMany(&.{ .slow_soul, .homesick, .short_fuse, .haki });
-    const states = try walk_menu(gpa, owned);
-    std.debug.print("cards menu walk: {d} states\n", .{states});
-    try std.testing.expect(states > 1000);
+    const sets = [_]Cards.Set{
+        .initMany(&.{ .slow_soul, .homesick, .short_fuse, .haki }),
+        .initMany(&.{ .homesick, .dont_stop, .short_fuse, .slow_soul }),
+        Cards.start().owned,
+    };
+    for (sets, 0..) |owned, which| {
+        const walked = try walk_menu(gpa, owned);
+        std.debug.print("cards menu walk {d}: {d} states\n", .{ which, walked.states });
+        try std.testing.expect(walked.states > 1000 and walked.offs > 0);
+        var golds: usize = 0;
+        for (all_cards) |card| {
+            golds += @intFromBool(owned.contains(card) and Cards.info(card).gold);
+        }
+        try std.testing.expectEqual(golds >= 2, walked.golds_opened > 0);
+    }
 }

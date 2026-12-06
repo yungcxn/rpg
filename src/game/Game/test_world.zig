@@ -308,6 +308,40 @@ test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays"
     try t.expect(broke and g.shot == null);
 }
 
+test "a throw leaves the hands at mouth height and lands as far out as the head height throw" {
+    const t = std.testing;
+    const Carry = @import("Carry.zig");
+    var g = Game.init_plain(&world_mod.overworld);
+    const p = g.world.obj_pos[first_object(&g, .pot)];
+    face_from_below(&g, p);
+    g.step(press(.interact));
+    g.step(.empty);
+    g.player.dir = .right;
+    g.step(press(.interact));
+    const flown_its_first_tick = Carry.release_height + Carry.throw_lift;
+    try t.expectApproxEqAbs(flown_its_first_tick, g.shot.?.z, 0.001);
+    const mouth_below_sprite_top = 18.5;
+    const ink_middle_in_cell = 10.5;
+    const release = g.player.feet_middle()[1] - art.tile_px - Carry.release_height;
+    const pot_middle = release + ink_middle_in_cell;
+    try t.expectApproxEqAbs(g.player.pos[1] + mouth_below_sprite_top, pot_middle, 1);
+    const head_height_throw = airborne_ticks(18, 0.7, Carry.throw_gravity);
+    const g_ = Carry.throw_gravity;
+    const mouth = airborne_ticks(Carry.release_height, Carry.throw_lift, g_);
+    try t.expectEqual(head_height_throw, mouth);
+}
+
+fn airborne_ticks(z0: f32, vz0: f32, gravity: f32) u32 {
+    var ticks: u32 = 0;
+    var z = z0;
+    var vz = vz0;
+    while (z > 0) : (ticks += 1) {
+        z += vz;
+        vz -= gravity;
+    }
+    return ticks;
+}
+
 test "a lift holds the player still, then the carry walks; a throw plays its frames out" {
     const t = std.testing;
     const Carry = @import("Carry.zig");

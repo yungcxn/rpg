@@ -158,7 +158,8 @@ nodes (id; cost; idea). Costs: a root 1; a twig's first 1, its second 2; a tip 3
 N levels 1, then 2s, the last 3 (a chain of 2: 1 and 3; a lone level 2).
 - Blade (22): blade_root 1 (a charge is full at 32 ticks, not 45) and 7 classes, each a
   twig of 2 under the root: a rule on the class's base specialty (1), then the class's
-  second weapon art (2; the first art is base on the spell key with mana):
+  second weapon art (2; the first art is base on the spell key with mana; superseded
+  2026-12-06: no arts, a new perk instead):
   Hedgecutter rule: the hone stacks to +2 and survives one hit; art: a spinning sweep that
   clears brush in a ring. Bridgebreaker rule: the heavy after a roll is a ground slam, a
   32 px stagger ring; art: a vertical smash that cracks a tier 1 rock gate. Wren rule: the

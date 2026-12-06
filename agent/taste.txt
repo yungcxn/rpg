@@ -449,3 +449,31 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   between. i like all five renders, the willow should be overworked tho its unrealistic. the kite
   is nice. stall kite is nice, dont calm and the flying is gust, dont dive. the pigeonhole: you
   decide yourself i leave that to you."
+2026-12-06 leopard ears (page leopard-ears): "leo round single ear, but sprie is messed up like
+  outline. finally suggest full leo" (main took D, the down ears' shape; round 15's side and up
+  had failed checks15 and shipped)
+2026-12-06 human lift (q and a): throw start "lets keep it at mouth height circa"; the throw's
+  raised arms hand-drawn in a follow-up (yes)
+2026-12-06 human lift (page human-lift): "the human lift second page of the review is nice, the
+  first page does not show anything in the images about the carry walk its just a non carrying
+  anything walk"
+2026-12-06 ui-bag (page ui-bag): "the ui is a bit unsatisfying. i dont get why we split food and
+  other items? all can be just in a more concised field than now - so concise them a bit put them
+  more together. so we have even more slots." then "and remove the helper keys in the inv its
+  ugly"
+2026-12-06 combat plan (q and a): sheet widened to 208 cols; light body frames "should be flexible?
+  is that adding code complexity? if not then flexible not forced"; weapon art: "whats weapon
+  art? i dont get it. we have hits and heavy. what is art for?"
+2026-12-06 weapon art (q and a): "i thought heavy is that. no need to overload for each weapon.
+  either its loadable or not that is decided per attack type"
+2026-12-06 reviews: "card binder review: nice! leo side ways ears are okay but could be a bit more
+  on the side of the neck visible, or even dots as its blank. nevertheless nice work. kick and jab
+  could mean move movement not just them sticking out of the side. think about detailing while
+  upkeeping style & our decisions. werewolf became okay now. kite is done and nice"
+2026-12-06 reviews: "vampire review: extremely nice. dash afterimages of cyborg is nice. cyborg dash
+  should be pitched down. but keep that cyborg dash in mind for bat sounds or vampire sounds idk.
+  but the weapon sounds and the load sound can be WAY nicer! more fitting into the direction mega
+  man x x3 and mega man zero goes... thats a bit sad what you did there. also the saber ofc.
+  thats not good sound. and lift is nice. chest lift is what i want and right:after carry walk
+  throw arms are nice. btw you have that one job twice in worklog. the rest of robots-verdicts
+  is nice review!"

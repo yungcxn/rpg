@@ -64,9 +64,9 @@ const Part = struct {
         var it = game.sounds.iterator();
         while (it.next()) |s| {
             if (is_ambient(s) != self.ambient) continue;
-            const samples = sim.sfx.samples.get(s);
+            const clip = sim.sfx.clip(s);
             const sounds = &game.sounds;
-            self.mixer.play(samples, sounds.gain_of(s), sounds.pan_of(s), sounds.pitch_of(s));
+            self.mixer.play(clip, sounds.gain_of(s), sounds.pan_of(s), sounds.pitch_of(s));
         }
         if (!self.ambient) return;
         self.mixer.set_levels(&game.beds.values);

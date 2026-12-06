@@ -32,11 +32,13 @@ pub const Reach = @import("Game/Reach.zig");
 pub const Bag = @import("Bag.zig");
 const Steps = @import("Game/Steps.zig");
 const DashFx = @import("Game/DashFx.zig");
+const VampireChange = @import("Game/VampireChange.zig");
 const Hits = @import("Game/Hits.zig");
 pub const overlap = Hits.overlap;
 const Effects = @import("Game/Effects.zig");
 pub const cable_end = Effects.cable_end;
 const Carry = @import("Game/Carry.zig");
+pub const Grip = Carry.Grip;
 const HeartPieces = @import("Game/HeartPieces.zig");
 const Robots = @import("Game/Robots.zig");
 const robot_sound_table = @import("robots/sounds.zig");
@@ -101,6 +103,7 @@ solid: world_mod.Solid,
 gone: std.StaticBitSet(world_mod.max_objects) = .empty,
 carry: ?usize = null,
 shot: ?Carry.Shot = null,
+grip: ?Carry.Grip = null,
 hold: Carry.Hold = .{},
 drops: [Carry.max_drops]Carry.Drop = @splat(.{}),
 parts: particles.Pool = .{},
@@ -302,7 +305,7 @@ pub fn hear(self: *const Game, sink: anytype) void {
     const sound = &self.sounds;
     var it = sound.iterator();
     while (it.next()) |s| {
-        sink.play(sfx.samples.get(s), sound.gain_of(s), sound.pan_of(s), sound.pitch_of(s));
+        sink.play(sfx.clip(s), sound.gain_of(s), sound.pan_of(s), sound.pitch_of(s));
     }
     sink.set_levels(&self.beds.values);
     sink.set_room(self.room);
@@ -397,6 +400,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         }
     }
     if (self.carry != null) in.press = .none;
+    if (self.grip != null) in = .{};
     if (self.hold.lift > 0) in = .{ .x = 0, .y = 0, .wade = in.wade };
     in.tired = self.stamina <= 0;
     in.mana = self.mana;
@@ -419,6 +423,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     self.player.scariness = self.tree.level(.scariness);
     self.player.update(in, &self.solid);
     DashFx.step(self, rolling);
+    VampireChange.step(self);
     perf.lap(.player);
     const k = self.kit();
     if (self.player.mode == .roll) Carry.cut_bush_ahead(self);
@@ -435,7 +440,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
         Effects.kick_up_ground(self, self.player.feet_middle(), Effects.behind_roll(self), 0.5, 1);
     }
-    if (self.player.events.morphing) {
+    if (self.player.events.morphing and !VampireChange.active(self)) {
         const change: sfx.Sfx = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) k.torn else null) orelse change);
         const me = self.player.sprite();
@@ -794,6 +799,7 @@ test {
     _ = Bag;
     _ = @import("Game/test_util.zig");
     _ = @import("Game/test_world.zig");
+    _ = @import("Game/test_vampire.zig");
     _ = @import("Game/HeartPieces.zig");
     _ = @import("Game/test_fight.zig");
     _ = @import("Game/test_robots.zig");

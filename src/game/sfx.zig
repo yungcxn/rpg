@@ -55,25 +55,47 @@ const c6 = sounds.c6;
 const e6 = sounds.e6;
 const tremolo = sounds.tremolo;
 
+const adpcm = @import("engine").Mixer.adpcm;
+pub const Clip = adpcm.Clip;
+
+const data = @embedFile("sfx_adpcm");
+// where each sound's bytes start in `data`, one past the end last
+const starts = blk: {
+    @setEvalBranchQuota(10_000);
+    var o: [sounds.offsets.len]usize = undefined;
+    o[0] = 0;
+    for (o[1..], sounds.offsets[0 .. o.len - 1], sounds.offsets[1..], 0..) |*next, a, b, i| {
+        next.* = o[i] + adpcm.bytes_of(b - a);
+    }
+    break :blk o;
+};
 comptime {
-    std.debug.assert(@import("builtin").cpu.arch.endian() == .little);
-}
-const pcm align(@alignOf(i16)) = @embedFile("sfx_pcm").*;
-comptime {
-    if (pcm.len != 2 * sounds.total) @compileError("sfx_pcm is stale: rebuild");
+    if (data.len != starts[starts.len - 1]) @compileError("sfx_adpcm is stale: rebuild");
 }
 
-pub const samples = struct {
-    pub fn get(s: Sfx) []const i16 {
-        const all: []const i16 = std.mem.bytesAsSlice(i16, &pcm);
-        const i = @backingInt(s);
-        return all[sounds.offsets[i]..sounds.offsets[i + 1]];
-    }
-};
+pub fn clip(s: Sfx) Clip {
+    const i = @backingInt(s);
+    const len: u32 = @intCast(sounds.offsets[i + 1] - sounds.offsets[i]);
+    return .init(data[starts[i]..starts[i + 1]], len);
+}
+
+// every sound decoded once, on the first call, for the tests and tools that read samples
+var all_decoded: [sounds.total]i16 = undefined;
+var decoded_yet = false;
+
+pub fn decoded(s: Sfx) []const i16 {
+    if (!decoded_yet) for (std.enums.values(Sfx)) |each| {
+        const i = @backingInt(each);
+        adpcm.decode_all(clip(each).data, all_decoded[sounds.offsets[i]..sounds.offsets[i + 1]]);
+    };
+    decoded_yet = true;
+    const i = @backingInt(s);
+    return all_decoded[sounds.offsets[i]..sounds.offsets[i + 1]];
+}
 
 test "every sound has samples, all short but thunder and the tripod's wake" {
     for (std.enums.values(Sfx)) |s| {
-        const n = samples.get(s).len;
+        const n = decoded(s).len;
         const long = switch (s) {
             .thunder, .thunder_near, .tripod_wake => true,
             else => false,
@@ -137,24 +159,30 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
     for (notes) |n| {
         const from: usize = @intFromFloat(n.from * synth.rate);
         const to: usize = @intFromFloat(n.to * synth.rate);
-        try std.testing.expect(pitch_margin(samples.get(n.s)[from..to], n.hz) > least);
+        try std.testing.expect(pitch_margin(decoded(n.s)[from..to], n.hz) > least);
     }
 }
 
-test "every sound is click free by the meter, its tail into silence too" {
+test "every sound is click free by the meter, its tail into silence too, the crackle capped" {
     const Meter = @import("engine").Meter;
     const silence: [synth.rate / 50]i16 = @splat(0);
     for (std.enums.values(Sfx)) |s| {
         // low clocked noise steps (the change, rumble) read as clicks to the meter: lone steps,
-        // not pulses; the user wants the crackle (2026-12-03)
-        if (s == .morph_in or s == .thunder or s == .thunder_near) continue;
+        // not pulses; the user wants the crackle (2026-12-03), so those read at most its count
+        // as decoded (2026-12-06) and one more click there fails like anywhere else
+        const crackle: u64 = switch (s) {
+            .morph_in => 5,
+            .thunder => 3,
+            .thunder_near => 18,
+            else => 0,
+        };
         var m: Meter = .init(synth.rate, 1);
         m.add(&silence);
-        m.add(samples.get(s));
+        m.add(decoded(s));
         m.add(&silence);
         const clicks = m.result().clicks;
-        if (clicks != 0) std.debug.print("{t}: {d} clicks\n", .{ s, clicks });
-        try std.testing.expectEqual(@as(u64, 0), clicks);
+        if (clicks > crackle) std.debug.print("{t}: {d} clicks\n", .{ s, clicks });
+        try std.testing.expect(clicks <= crackle);
     }
 }
 
@@ -163,7 +191,7 @@ test "every sound is click free by the meter, its tail into silence too" {
 fn lufs_of(s: Sfx) f32 {
     const Meter = @import("engine").Meter;
     const block = synth.rate * 2 / 5;
-    const x = samples.get(s);
+    const x = decoded(s);
     const silence: [block]i16 = @splat(0);
     var l: Meter.Loudness = .init(synth.rate, 1);
     l.add(x);
@@ -274,7 +302,7 @@ const voice_brightness = 0.05;
 // how bright a sound is: the energy of its sample to sample steps over its energy (a low
 // tone near 0, white noise near 2): hiss under a voice shows here, not in its loudness
 fn brightness(s: Sfx) f32 {
-    const x = samples.get(s);
+    const x = decoded(s);
     var steps: f64 = 0;
     var energy: f64 = 0;
     for (x[1..], x[0 .. x.len - 1]) |a, b| {
@@ -294,11 +322,38 @@ test "a voice carries no hiss: the roar and the growl stay dark" {
 }
 
 test "level up: a second long, nearly as loud as a pickup, no clipping, the knock softer" {
-    const x = samples.get(.level_up);
+    const x = decoded(.level_up);
     try std.testing.expect(x.len > synth.rate * 8 / 10 and x.len < synth.rate * 12 / 10);
     var peak: u16 = 0;
     for (x) |v| peak = @max(peak, @abs(v));
     try std.testing.expect(peak < 30000);
     try pinned(&.{.{ .s = .level_up, .like = .pickup, .over = -1.5 }});
     try std.testing.expect(lufs_of(.tree_knock) < lufs_of(.level_up) - 6);
+}
+
+// the codec's floor over every sound as rendered: the worst, banger_vent, read 22.1 db
+// (2026-12-06), so a codec change that costs a db or more fails
+const snr_floor_db = 21.0;
+
+test "every sound survives the codec: snr against its render above the floor" {
+    const gpa = std.testing.allocator;
+    var worst: f64 = std.math.inf(f64);
+    for (std.enums.values(Sfx)) |s| {
+        const segs = sounds.segments.get(s);
+        const pcm = try gpa.alloc(i16, synth.samples_of(segs));
+        defer gpa.free(pcm);
+        synth.render(segs, pcm);
+        var signal: f64 = 0;
+        var noise: f64 = 0;
+        for (pcm, decoded(s)) |a, b| {
+            const x: f64 = @floatFromInt(a);
+            const d = x - @as(f64, @floatFromInt(b));
+            signal += x * x;
+            noise += d * d;
+        }
+        const snr = 10 * std.math.log10(signal / @max(noise, 1));
+        if (snr <= snr_floor_db) std.debug.print("{t}: snr {d:.1} db\n", .{ s, snr });
+        worst = @min(worst, snr);
+    }
+    try std.testing.expect(worst > snr_floor_db);
 }

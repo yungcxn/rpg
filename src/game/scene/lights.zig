@@ -8,6 +8,7 @@ const world_mod = @import("../world.zig");
 const Game = @import("../Game.zig");
 const View = @import("View.zig");
 const Lantern = @import("../Game/Lantern.zig");
+const VampireChange = @import("../Game/VampireChange.zig");
 const lighting = @import("../lighting.zig");
 const items = @import("../items.zig");
 const ambience = @import("../ambience.zig");
@@ -100,6 +101,11 @@ pub fn lights(
             .color = lighting.by_night(night.window_color, game.hour()),
             .height = @floatFromInt(win.light[2]),
         };
+        n += 1;
+    };
+
+    if (VampireChange.light(game, me)) |l| if (n < out.len) {
+        out[n] = l;
         n += 1;
     };
 

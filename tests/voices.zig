@@ -120,8 +120,8 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
         var it = g.sounds.as_set().intersectWith(v.sounds).iterator();
         while (it.next()) |s| {
             const fired = &g.sounds;
-            const sample = sim.sfx.samples.get(s);
-            alone.play(sample, fired.gain_of(s), fired.pan_of(s), fired.pitch_of(s));
+            const clip = sim.sfx.clip(s);
+            alone.play(clip, fired.gain_of(s), fired.pan_of(s), fired.pitch_of(s));
         }
         const frames: usize = @intCast(g.tick * rate / tps - (g.tick - 1) * rate / tps);
         const out = pcm[0 .. frames * channels];

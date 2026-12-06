@@ -154,7 +154,10 @@ fn value_of(comptime T: type, bytes: []const u8, at: *usize, gpa: ?std.mem.Alloc
                 return v;
             }
             var v: [len]p.child = undefined;
-            for (&v) |*e| e.* = try value_of(p.child, bytes, at, gpa);
+            if (comptime plain(p.child)) {
+                v = @bitCast(bytes[at.*..][0..@sizeOf([len]p.child)].*);
+                at.* += @sizeOf([len]p.child);
+            } else for (&v) |*e| e.* = try value_of(p.child, bytes, at, gpa);
             const final = v;
             return &final;
         },

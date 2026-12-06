@@ -172,3 +172,7 @@ texture variance (the user 2026-12-04: the fire like sound "overused, i hear it 
   Judge a voice by brightness (sfx.zig brightness: step energy over energy; a test keeps
   roar and growl under 0.05), not only lufs, clicks and pitch. A user word (brush, buzz,
   hiss, thin) maps to a measure: find it before retuning by ear.
+- cyborg dash (the user 2026-12-06): pitch it down; the cyborg-3 dash sound (relay clack, kick,
+  swelling jet) is kept in mind for the vampire's bat or change sounds. Cyborg weapons and the
+  charge: in the direction of mega man x, x3 and zero (punchy snes-era synth buster charge, shots,
+  saber), own sounds, never copies.

@@ -52,7 +52,7 @@ pub fn flower_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, m: art.flor
             const px = std.math.clamp(x + jx, left, right - pw);
             const py = std.math.clamp(y + jy, y0 * tile_px, bottom_px - patch_h);
             if (pw <= right - left) {
-                b.prop(0, 0, art.flora.patch(m, i), @intCast(pw / tile_px), 2);
+                b.prop(0, 0, art.flora.patch(m, i), @intCast(@divTrunc(pw, tile_px)), 2);
                 b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
                 b.props[b.n_props - 1].x = @floatFromInt(px);
                 b.props[b.n_props - 1].y = @floatFromInt(py);
@@ -73,7 +73,7 @@ pub fn tall_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, kind: art.flo
 pub fn tall_plant(b: *Builder, x: i32, y: i32, kind: art.flora.Plant) void {
     b.require_free(x, y);
     b.tall[@intCast(y)][@intCast(x)] = kind;
-    if (b.n_props == max_props) @compileError("map: too many props");
+    if (b.n_props == max_props) Builder.fail("too many props", .{});
     b.props[b.n_props] = flora.stand(kind, x, y);
     b.n_props += 1;
 }
@@ -104,27 +104,48 @@ pub fn forest(b: *Builder) void {
             const edge = x < forest_band or trunk < forest_band or
                 x >= w - forest_band or trunk >= h - forest_band;
             const south = trunk >= h - forest_band and x >= forest_band and x < w - forest_band;
-            if (!edge) continue;
-            if (!south) {
-                b.prop(x, y, art.props.forest, 2, 4);
-                continue;
-            }
-            const odd_row = @mod(@divFloor(y, 2), 2) == 1;
-            const inner = x > forest_band and x + 3 <= w - forest_band;
-            const tx = if (odd_row and inner) x + 1 else x;
-            const r = bake.hash(@intCast(tx), @intCast(y + 2));
-            b.prop(tx, y, south_species[(r >> species_shift) % south_species.len], 2, 4);
-            const nudge = @as(i32, @intCast(r % nudge_span)) - nudge_span / 2;
-            b.props[b.n_props - 1].x += @floatFromInt(nudge);
-            b.props[b.n_props - 1].y -= @floatFromInt((r / 7) % 6);
+            if (edge and !south) b.prop(x, y, art.props.forest, 2, 4);
         }
+        if (y + 3 >= h - forest_band) south_row(b, y);
     }
 }
 
-// the south band mixes the user's tree with pine and birch, the user's tree the most
-const south_species = [_]u32{
-    art.props.tree, art.flora.pine, art.props.tree, art.flora.birch, art.flora.pine,
+const Group = struct { cell: u32, w: u8, h: u8 };
+
+// the south band: the user's tree the most, then pine and birch alone and in groups whose
+// crowns touch (the user 2026-12-06: a forest reads as a mass, no air between the trunks).
+// The row the meadow sees has only crowns that reach low: bare birch stems stand deeper in.
+const edge_groups = [_]Group{
+    .{ .cell = art.props.tree, .w = 2, .h = 4 },
+    .{ .cell = art.flora.pine_pair, .w = 4, .h = 4 },
+    .{ .cell = art.props.tree, .w = 2, .h = 4 },
+    .{ .cell = art.flora.pine_three, .w = 5, .h = 5 },
+    .{ .cell = art.flora.pine, .w = 2, .h = 4 },
+    .{ .cell = art.flora.pine_birch, .w = 5, .h = 5 },
+    .{ .cell = art.props.tree, .w = 2, .h = 4 },
+    .{ .cell = art.flora.pine_pair, .w = 4, .h = 4 },
 };
+const inner_groups = edge_groups ++ [_]Group{
+    .{ .cell = art.flora.birch_pair, .w = 3, .h = 4 },
+    .{ .cell = art.flora.birch, .w = 2, .h = 4 },
+};
+
+// a group steps one column less than its width, so its crown runs into the next one
+fn south_row(b: *Builder, y: i32) void {
+    const odd_row = @mod(@divFloor(y, 2), 2) == 1;
+    const groups: []const Group = if (y + 3 == h - forest_band) &edge_groups else &inner_groups;
+    var x: i32 = if (odd_row) forest_band - 1 else forest_band;
+    while (x + 2 <= w - forest_band) {
+        const r = bake.hash(@intCast(x), @intCast(y + 2));
+        var g = groups[(r >> species_shift) % groups.len];
+        if (x + g.w > w - forest_band) g = groups[0];
+        b.prop(x, y + 4 - g.h, g.cell, g.w, g.h);
+        const nudge = @as(i32, @intCast(r % nudge_span)) - nudge_span / 2;
+        b.props[b.n_props - 1].x += @floatFromInt(nudge);
+        b.props[b.n_props - 1].y -= @floatFromInt((r / 7) % 6);
+        x += if (g.w > 2) g.w - 1 else 2;
+    }
+}
 const species_shift = 11;
 const bramble_pct = 16;
 const stump_pct = 21;

@@ -58,7 +58,7 @@ test "no ring in hand: the morph key huffs, the left slot blinks, a hint says wh
     g.step(util.press(.morph));
     try t.expect(g.player.mode != .morph and g.player.form == .human);
     try t.expect(g.sounds.contains(.tired) and g.hint == .no_ring and g.hint_t <= 1);
-    _ = g.inventory.add(.blood_ring, 1);
+    _ = g.inventory.add(.animal_ring, 1);
     g.step(util.press(.left_hand));
     g.step(.empty);
     g.step(util.press(.morph));

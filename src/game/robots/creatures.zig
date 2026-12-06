@@ -303,7 +303,7 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .size = 32,
         .body = .{ 9, 9, 14, 18 },
         .base = .{ 9, 23, 14, 6 },
-        .attacks = &[_]Attack{kite_snap},
+        .attacks = &[_]Attack{kite_sweep},
         .run = 0.4,
         .winding = true,
     }),
@@ -329,13 +329,14 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
     }),
 });
 
-const kite_snap: Attack = .{
-    .reach = 16,
-    .windup = 16,
-    .lock = 10,
-    .active = 5,
+// the wire sweeps the facing's wedge (Reel.sweeps); the reel only leans into it
+const kite_sweep: Attack = .{
+    .reach = 48,
+    .windup = 20,
+    .lock = 12,
+    .active = 10,
     .recover = 24,
-    .speed = 0.4,
+    .speed = 0.1,
     .harm = 2,
 };
 
@@ -347,6 +348,8 @@ const pigeon_post: Attack = .{
     .recover = 30,
     .speed = 0.5,
     .harm = 2,
+    // body 11 + lunge 4 fall 12 short of a player's feet at reach; 6 spare (test_pigeonhole)
+    .claw = 18,
     .parry = false,
 };
 

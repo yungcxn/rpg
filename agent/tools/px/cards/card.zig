@@ -141,11 +141,21 @@ pub fn back(arena: std.mem.Allocator) !Canvas {
     return c;
 }
 
-pub fn thumb(arena: std.mem.Allocator, src: Canvas) !Canvas {
+pub fn thumb(arena: std.mem.Allocator, face_src: Canvas, gold: bool) !Canvas {
+    const src = if (gold) try sand_plate(arena, face_src) else face_src;
     const c = try C.init(arena, w / 2, h / 2);
     for (0..c.h) |j| for (0..c.w) |i| {
         c.put(@intCast(i), @intCast(j), pick(src, @intCast(i * 2), @intCast(j * 2), 2, 2));
     };
+    return c;
+}
+
+// the gold name plate is dark to hold the gold name; a thumb shows no name, so at half size
+// the plate would read as a dark slab instead of a gold card
+fn sand_plate(arena: std.mem.Allocator, src: Canvas) !Canvas {
+    const c = try C.init(arena, w, h);
+    @memcpy(c.px, src.px);
+    c.rect(plate_x, plate_y, plate_w, gold_plate_h, C.sand);
     return c;
 }
 

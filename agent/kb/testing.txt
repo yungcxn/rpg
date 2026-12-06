@@ -139,3 +139,6 @@ crew denials (2026-12-06, all 35 run logs): 9 "sleep N; check" calls blocked in 
 harness blocks sleep and points to Monitor, which lanes lacked: now in crew's lane tools and
 rules); 4 classifier denials: /tmp writes (right), a doc rewritten by shell redirection
 (agent-lean-2: use Write or Edit, now in crew's rules); 1 old non-auto prompt (werewolf-game).
+- "failed command: .../test" with exit 0 (test-flake-1, 2026-12-06): zig 0.17.1 Run.zig sets the
+  failed command before a test binary runs and never clears it on success; Maker prints it for any
+  step with stderr (px NotPng, explore walk counts). Not a failure; a real one fails the step.

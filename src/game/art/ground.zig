@@ -108,7 +108,13 @@ pub const flora = struct {
     pub const pine = swaying(cell(92, 16));
     pub const birch = swaying(cell(94, 16));
     pub const willow = swaying(cell(96, 16));
-    pub const forest_trees = [_]u32{ pine, birch, willow };
+    pub const pine_pair = swaying(cell(0, 144));
+    pub const pine_three = swaying(cell(4, 144));
+    pub const birch_pair = swaying(cell(9, 144));
+    pub const pine_birch = swaying(cell(16, 144));
+    pub const forest_trees = [_]u32{
+        pine, birch, willow, pine_pair, pine_three, birch_pair, pine_birch,
+    };
     pub const stump = cell(99, 16);
     pub const log = cell(100, 16);
     pub const brambles = [_]u32{ cell(3, 11), cell(3, 12), cell(3, 13), cell(3, 14) };

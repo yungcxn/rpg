@@ -68,7 +68,7 @@ pub fn way_cell(b: *const Builder, x: i32, y: i32) u32 {
         return middle[bake.hash(@intCast(x), @intCast(y)) % middle.len];
     }
     for (art.way.tiles) |t| if (std.mem.eql(art.way.Quad, &t[0], &q)) return t[1];
-    @compileError(std.fmt.comptimePrint("map: no way tile for {d},{d}: {any}", .{ x, y, q }));
+    Builder.fail("no way tile for {d},{d}: {any}", .{ x, y, q });
 }
 
 pub fn ground_cell(b: *const Builder, x: i32, y: i32) u32 {

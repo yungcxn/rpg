@@ -36,7 +36,7 @@ pub const max_blocks = terrain.max_blocks;
 pub const terrain_blocks = terrain.terrain_blocks;
 pub const bottom = terrain.bottom;
 
-/// tools/world.zig runs it: the map at comptime cost 10 s of every game compile
+/// tools/world.zig runs it natively: the map at comptime cost 10 s of every game compile
 pub const build = map.build;
 
 pub const overworld: World = blk: {

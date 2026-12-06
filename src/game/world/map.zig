@@ -1,5 +1,6 @@
 //! the overworld's map: every stamp, road, field, house and thing placed, then baked
 
+const std = @import("std");
 const art = @import("../art.zig");
 const types = @import("types.zig");
 const Builder = @import("Builder.zig");
@@ -9,8 +10,7 @@ const bake = @import("bake.zig");
 
 const World = types.World;
 
-pub fn build() World {
-    @setEvalBranchQuota(100_000_000);
+pub fn build(gpa: std.mem.Allocator) !World {
     var b: Builder = .{};
     const st = art.stamps;
 
@@ -148,5 +148,5 @@ pub fn build() World {
 
     const spawn = [2]i32{ 40, 29 };
     b.require_free(spawn[0], spawn[1] + 1);
-    return bake.finish(&b, spawn, princess);
+    return bake.finish(&b, gpa, spawn, princess);
 }

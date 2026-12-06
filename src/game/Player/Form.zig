@@ -1,4 +1,4 @@
-//! one player form (human, wolf or cyborg) as data: weapon, cells, speeds and gauge
+//! one player form (human, wolf, cyborg or vampire) as data: weapon, cells, speeds and gauge
 
 const std = @import("std");
 const art = @import("../art.zig");
@@ -13,6 +13,9 @@ const Form = @This();
 pub const Cells = struct {
     look: art.Look,
     morph: ?art.Strip = null,
+    // timed frames of the morph strip into the form and back out (none: even frames)
+    change_in: ?[]const art.Beat = null,
+    change_out: ?[]const art.Beat = null,
     bodies: std.enums.EnumArray(combat.Motion, ?art.Strips) = .initFill(null),
 };
 
@@ -36,7 +39,7 @@ lantern: bool,
 digs: bool,
 kit: *const kits.Kit,
 
-pub const FormId = enum(u8) { human, wolf, cyborg };
+pub const FormId = enum(u8) { human, wolf, cyborg, vampire };
 
 pub fn cells(self: *const Form, scariness: u3) *const Cells {
     return &self.levels[@min(scariness -| 1, self.levels.len - 1)];
@@ -56,6 +59,12 @@ fn wolf_levels() [art.wolf.level_count]Cells {
 const human_levels = [1]Cells{.{ .look = art.player.look }};
 const wolf_cells = wolf_levels();
 const cyborg_levels = [1]Cells{.{ .look = art.cyborg.look, .morph = art.cyborg.morph }};
+const vampire_levels = [1]Cells{.{
+    .look = art.vampire.look,
+    .morph = art.vampire.morph,
+    .change_in = &art.vampire.change_in,
+    .change_out = &art.vampire.change_out,
+}};
 
 pub const forms = std.enums.EnumArray(FormId, Form).init(.{
     .human = .{
@@ -105,6 +114,23 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .drain = 1,
         .can_parry = false,
         .lantern = true,
+        .digs = false,
+        .kit = &kits.human,
+    },
+    .vampire = .{
+        .weapon = null,
+        .armed = false,
+        .look = art.vampire.look,
+        .levels = &vampire_levels,
+        .tiles_wide = 1,
+        .walk = 1.1,
+        .run = 2.0,
+        .dash = 3.0,
+        .dash_cost = 20,
+        .idle_ticks = Player.idle_frame_ticks,
+        .drain = 1,
+        .can_parry = false,
+        .lantern = false,
         .digs = false,
         .kit = &kits.human,
     },

@@ -76,7 +76,7 @@ pub fn render(gpa: std.mem.Allocator, where: Where, seconds: u32) ![]i16 {
     for (0..seconds * ticks_per_second) |i| {
         w.tick = @intCast(i);
         const h = sounds(w);
-        for (h.shots.slice()) |s| m.play(sfx.samples.get(s.sound), s.gain, s.pan, s.pitch);
+        for (h.shots.slice()) |s| m.play(sfx.clip(s.sound), s.gain, s.pan, s.pitch);
         m.set_levels(&h.beds.values);
         m.set_room(h.room);
         for (h.calls.slice()) |e| m.play_call(e);

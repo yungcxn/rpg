@@ -1,4 +1,4 @@
-//! the human's lift, carry and throw: its body frames and the carried object on its fists
+//! the human's lift, carry and throw: its body frames and the carried object held at the chest
 
 const art = @import("../art.zig");
 const Game = @import("../Game.zig");
@@ -9,9 +9,14 @@ const Dynamic = @import("dynamic.zig");
 const Pose = enum { squat, hold, walk, throw };
 const Frame = struct { pose: Pose, at: u32 };
 
-const walk_head_top = [_]f32{ 9, 9, 8, 9, 9, 8 };
+const walk_head_top = [_]f32{ 9, 10, 8, 9, 10, 8 };
 const hold_head_top = 8;
-const object_bottom = 15;
+const object_top = 5;
+const chest_below_head_top = 10;
+const side_reach = 6;
+const up_depth = 4;
+const up_side_peek = 5;
+const carried_behind = -0.05;
 const float_dy = 11;
 const grip_over_object = 0.001;
 const squat_reach = 7;
@@ -48,21 +53,30 @@ pub fn add_object(dyn: *Dynamic, game: *const Game, me: art.Sprite, feet_key: f3
         dyn.add_keyed(art.sprite(me.x, me.y - float_dy, cell, 1, 1), key);
         return;
     };
+    const d = game.player.dir;
+    const ahead: f32 = switch (d) {
+        .left => -1,
+        .right => 1,
+        else => 0,
+    };
     if (f.pose == .squat) {
-        const d = game.player.dir;
-        const dx: f32 = switch (d) {
-            .left => -squat_reach,
-            .right => squat_reach,
-            else => 0,
-        };
         const up = d == .up;
         const ground: f32 = if (up) squat_up_ground else squat_ground;
-        const y = me.y + ground;
-        dyn.add_keyed(art.sprite(me.x + dx, y, cell, 1, 1), if (up) feet_key - 1 else key);
+        const on_ground = art.sprite(me.x + ahead * squat_reach, me.y + ground, cell, 1, 1);
+        dyn.add_keyed(on_ground, if (up) feet_key - 1 else key);
         return;
     }
     const top = if (f.pose == .walk) walk_head_top[f.at] else hold_head_top;
-    const y = me.y + top - object_bottom;
-    dyn.add_keyed(art.sprite(me.x, y, cell, 1, 1), key);
-    dyn.add_keyed(art.sprite(me.x, y, art.player.grip, 1, 1), key + grip_over_object);
+    const y = me.y + top + chest_below_head_top - object_top;
+    if (d == .down) {
+        dyn.add_keyed(art.sprite(me.x, y, cell, 1, 1), key);
+        dyn.add_keyed(art.sprite(me.x, y, art.player.grip, 1, 1), key + grip_over_object);
+        return;
+    }
+    const behind = feet_key + carried_behind;
+    if (d == .up) {
+        dyn.add_keyed(art.sprite(me.x - up_side_peek, y - up_depth, cell, 1, 1), behind);
+        return;
+    }
+    dyn.add_keyed(art.sprite(me.x + ahead * side_reach, y, cell, 1, 1), behind);
 }

@@ -1,0 +1,6 @@
+# the game face facing down (anchor 3 1.4): face_down.txt with red eyes (kb/design.txt: red
+# eyes always); . keeps the 3d pixels
+kk..kk
+.r..r.
+y....y
+..ww..

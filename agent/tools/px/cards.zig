@@ -49,7 +49,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
         const face = try card.face(arena, i, kind_of[i]);
         atlas.set(face, (i % 20) * 3, 11 + i / 20 * 4, 2, 2);
         atlas.set(try card.half(arena, face), i * 2, 19, 5, 2);
-        atlas.set(try card.thumb(arena, face), i * 2, 23, 5, 1);
+        atlas.set(try card.thumb(arena, face, kind_of[i] == card.kinds - 1), i * 2, 23, 5, 1);
     }
     for (0..card.kinds) |k| {
         atlas.set(try card.edge(arena, k), k, 25, 6, 2);
@@ -57,7 +57,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
         atlas.set(try card.mini(arena, k, false), k * 2 + 1, 29, 3, 1);
     }
     atlas.set(back, 6, 25, 2, 2);
-    atlas.set(try card.thumb(arena, back), 10, 25, 5, 1);
+    atlas.set(try card.thumb(arena, back, false), 10, 25, 5, 1);
     atlas.set(try card.half(arena, back), 12, 25, 5, 2);
     atlas.set(try card.mini_back(arena), 10, 29, 3, 1);
     atlas.set(try card.mini_empty(arena), 11, 29, 3, 1);

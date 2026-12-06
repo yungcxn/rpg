@@ -310,7 +310,7 @@ test "a person's vowels sing at e5 (i and u a little higher), a chirp at a6, a d
     };
     const semitone = std.math.pow(f64, 2, 1.0 / 12.0);
     for (notes) |n| {
-        const x = sfx.samples.get(n.s);
+        const x = sfx.decoded(n.s);
         const part = x[x.len / 8 .. x.len * 7 / 8];
         const at = engine.Meter.tone_power(part, n.hz, rate);
         const up = engine.Meter.tone_power(part, n.hz * semitone, rate);

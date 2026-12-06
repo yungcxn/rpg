@@ -20,12 +20,18 @@
 //                         the day's own
 //   give <item> [n]       put an item into the inventory (lantern apple), left items in hand
 //   scariness <1..3>      own the werewolf's scariness upgrades up to that level (the look)
+//   cards <all|none|name..>  own every card, none (worn ones come off), or add the named
+//                         ones (slow_soul short_fuse ..: the Card tags)
 //   form <human|wolf|cyborg>  the player is that form at once (the morph key changes by the
 //                         rules, with the gauge and the change; this is for play and tests)
 //   fresh                 a new game as a player starts it: no dev items, no rings or scrolls
+//   dev                   a new game as zig build run starts it (Game.init: the dev start);
+//                         a recording opens with it so the replay starts where the play did
 //   robot <i> <state> <ticks> [attack]  put robot i into a state for that many ticks, in
 //                         its attack k (robots.Creature.attack), down: no hp left; it goes
 //                         on by its own rules (review pages, frame tests)
+//   kind <i> <kind>        robot i becomes that kind where it stands (review captures of a
+//                         kind no world places yet)
 //   perf [frames|off]  cost per system: frames runs that many unpaced frames (a tick, scene and
 //                      render each) then replies one line avg/max ms per part; none: the line now
 //   stress <sprites> <lights>  extra render load spread over the view (perf tests)
@@ -59,7 +65,7 @@ const Player = @import("Player.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
     "debug probe " ++
-    "give scariness form robot shot golden replay expect quit; " ++
+    "give scariness cards form robot shot golden replay expect quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
 
@@ -285,6 +291,7 @@ pub const Control = struct {
             game.tree.owned.setPresent(.scariness_3, n >= 3);
             return "ok";
         }
+        if (eql(cmd, "cards")) return own_cards(&game.cards, &it);
         if (eql(cmd, "form")) {
             const form = std.meta.stringToEnum(Player.FormId, it.next() orelse "") orelse
                 return "err no such form";
@@ -293,6 +300,10 @@ pub const Control = struct {
         }
         if (eql(cmd, "fresh")) {
             game.* = Game.init_plain(game.world);
+            return "ok";
+        }
+        if (eql(cmd, "dev")) {
+            game.* = Game.init(game.world);
             return "ok";
         }
         if (eql(cmd, "robot")) {
@@ -312,6 +323,19 @@ pub const Control = struct {
             r.pick[i] = k;
             r.aim[i] = .{ 0, 0 };
             r.hp[i] = if (s == .down) 0 else @max(r.hp[i], 1);
+            return "ok";
+        }
+        if (eql(cmd, "kind")) {
+            const r = &game.robots;
+            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad robot";
+            if (i >= r.n) return "err no such robot";
+            const k = std.meta.stringToEnum(@TypeOf(r.kind[0]), it.next() orelse "") orelse
+                return "err bad kind";
+            r.kind[i] = k;
+            r.hp[i] = r.row(i).hp;
+            r.poise[i] = r.row(i).poise;
+            r.state[i] = .patrol;
+            r.timer[i] = 0;
             return "ok";
         }
         if (eql(cmd, "stress")) {
@@ -503,6 +527,49 @@ fn fmt(buf: []u8, comptime format: []const u8, args: anytype) []const u8 {
 
 fn eql(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
+}
+
+fn own_cards(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
+    const first = it.peek() orelse return "err cards all, none or card names";
+    if (eql(first, "all")) {
+        cards.owned = Game.Cards.full();
+        return "ok";
+    }
+    if (eql(first, "none")) {
+        cards.* = .{};
+        return "ok";
+    }
+    var named: Game.Cards.Set = .empty;
+    while (it.next()) |name| {
+        named.insert(std.meta.stringToEnum(Game.Cards.Card, name) orelse return "err no such card");
+    }
+    cards.owned.setUnion(named);
+    return "ok";
+}
+
+test "cards owns every card, none, or the named ones; a bad name changes nothing" {
+    const t = std.testing;
+    const world = @import("world.zig");
+    var g = Game.init(&world.overworld);
+    var c: Control = .{};
+    var buf: [512]u8 = undefined;
+    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", c.command("cards none", &g, v, &buf).?);
+    try t.expectEqual(@as(usize, 0), g.cards.owned.count());
+    try t.expectEqualStrings("ok", c.command("cards short_fuse tinder", &g, v, &buf).?);
+    try t.expect(g.cards.owned.contains(.short_fuse) and g.cards.owned.contains(.tinder));
+    try t.expectEqual(@as(usize, 2), g.cards.owned.count());
+    try t.expect(std.mem.startsWith(u8, c.command("cards haki joker", &g, v, &buf).?, "err"));
+    try t.expect(std.mem.startsWith(u8, c.command("cards", &g, v, &buf).?, "err"));
+    try t.expectEqual(@as(usize, 2), g.cards.owned.count());
+    _ = g.cards.wear(.short_fuse, 0, true);
+    g.cards.fire(.short_fuse);
+    try t.expectEqualStrings("ok", c.command("cards all", &g, v, &buf).?);
+    try t.expectEqual(Game.Cards.count, g.cards.owned.count());
+    try t.expectEqual(@as(?Game.Cards.Card, .short_fuse), g.cards.worn[0]);
+    try t.expectEqualStrings("ok", c.command("cards none", &g, v, &buf).?);
+    try t.expectEqual(@as(u8, 0), g.cards.worn_count());
+    try t.expectEqual(@as(usize, 0), g.cards.down.count());
 }
 
 test "commands drive the sim" {

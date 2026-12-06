@@ -1,4 +1,4 @@
-//! the kite's reel: hits turn the drum a notch, the notch sets the kite's height, arc and dive
+//! the kite's reel: hits turn the drum a notch, the notch sets the kite's height and sweep arc
 
 const std = @import("std");
 
@@ -74,8 +74,69 @@ pub fn arc(r: Reel) f32 {
     return per_notch(r.notch, 24, 72);
 }
 
-pub fn dive(r: Reel) f32 {
-    return per_notch(r.notch, 16, 64);
+/// the wire's reach either side of the facing in a sweep, radians
+pub const spread = 1.2;
+/// a body this far past the wire's end still meets it
+pub const wire_slack = 4;
+
+pub const Phase = enum { rest, windup, sweep, recover };
+
+/// the wire's angle on the ground: it trails behind the reel, swings out to one side in the
+/// windup, sweeps across the facing, then trails back; `t` runs 0..1 through the phase
+pub fn wire_angle(face: f32, phase: Phase, t: f32) f32 {
+    const behind = face - std.math.pi;
+    const from: f32, const to: f32 = switch (phase) {
+        .rest => .{ behind, behind },
+        .windup => .{ behind, face - spread },
+        .sweep => .{ face - spread, face + spread },
+        .recover => .{ face + spread, face + std.math.pi },
+    };
+    return from + (to - from) * std.math.clamp(t, 0, 1);
+}
+
+/// the kite's shadow on the ground and its height over it, the wire at `angle` from `from`
+pub fn flight(r: Reel, from: [2]f32, angle: f32) struct { shadow: [2]f32, z: f32 } {
+    const len = r.arc();
+    return .{
+        .shadow = .{ from[0] + @cos(angle) * len, from[1] + @sin(angle) * len },
+        .z = r.height(),
+    };
+}
+
+/// the wedge the wire swept from angle `a` to `b` (a <= b), out to its length plus slack
+pub fn swept(r: Reel, from: [2]f32, a: f32, b: f32, at: [2]f32) bool {
+    const d = [2]f32{ at[0] - from[0], at[1] - from[1] };
+    if (d[0] * d[0] + d[1] * d[1] > (r.arc() + wire_slack) * (r.arc() + wire_slack)) return false;
+    const past = std.math.mod(f32, std.math.atan2(d[1], d[0]) - a, 2 * std.math.pi) catch 0;
+    return past <= b - a;
+}
+
+/// the robot's wire phase and how far through it: the attack's timers drive the sweep
+pub fn phase_of(r: anytype, i: usize) struct { Phase, f32 } {
+    const a = r.strike(i);
+    const left: f32 = @floatFromInt(r.timer[i]);
+    return switch (r.state[i]) {
+        .windup => .{ .windup, 1 - left / @as(f32, @floatFromInt(a.windup)) },
+        .lunge => .{ .sweep, 1 - left / @as(f32, @floatFromInt(a.active)) },
+        .recover => .{ .recover, 1 - left / @as(f32, @floatFromInt(a.recover)) },
+        else => .{ .rest, 0 },
+    };
+}
+
+pub fn face_angle(r: anytype, i: usize) f32 {
+    return std.math.atan2(r.face[i][1], r.face[i][0]);
+}
+
+/// the robots' hook: the wire, sweeping, meets `at` within the tick's wedge (a tick either side,
+/// so the timer's order in the tick never lets it skip a body)
+pub fn sweeps(r: anytype, i: usize, at: [2]f32) bool {
+    if (r.state[i] != .lunge or r.reels[i].hold != .free) return false;
+    const face = face_angle(r, i);
+    const n: f32 = @floatFromInt(r.strike(i).active);
+    const left: f32 = @floatFromInt(r.timer[i]);
+    const a = wire_angle(face, .sweep, (n - left - 1) / n);
+    const b = wire_angle(face, .sweep, (n - left + 1) / n);
+    return r.reels[i].swept(r.middle(i), a, b, at);
 }
 
 /// the robots' hook: a hit from behind (the crank's side) winds in, from the front pays out;
@@ -193,12 +254,12 @@ test "every reachable reel state steps by the rules, is freed in time and can be
     try std.testing.expect(states > tangle_ticks + stall_ticks * notches);
 }
 
-test "only a wound reel is in reach, the kite lower and its arc and dive smaller" {
+test "only a wound reel is in reach, the kite lower and its sweep arc smaller" {
     var r: Reel = .{};
     try std.testing.expect(!r.in_reach());
-    const high = .{ r.height(), r.arc(), r.dive() };
+    const high = .{ r.height(), r.arc() };
     while (!r.in_reach()) _ = r.hit(.crank);
-    try std.testing.expect(r.height() < high[0] and r.arc() < high[1] and r.dive() < high[2]);
+    try std.testing.expect(r.height() < high[0] and r.arc() < high[1]);
     while (r.hold != .tangled) _ = r.hit(.crank);
     try std.testing.expectEqual(Outcome.stuck, r.hit(.far));
     for (0..tangle_ticks - 1) |_| try std.testing.expect(!r.tick());
@@ -234,4 +295,43 @@ test "a reel robot winds from behind, pays out from the front, opens on a crack"
     try std.testing.expectEqual(Hit.cracked, r.hit(0, behind, 0, 0));
     try std.testing.expect(r.open(0));
     try std.testing.expectEqual(@as(u16, stall_ticks), r.timer[0]);
+}
+
+test "the wire trails behind at rest, sweeps the facing's wedge only, and only out to its length" {
+    const r: Reel = .{};
+    const at = [2]f32{ 100, 100 };
+    const rest = r.flight(at, wire_angle(0, .rest, 0));
+    try std.testing.expectApproxEqAbs(at[0] - r.arc(), rest.shadow[0], 0.01);
+    try std.testing.expectApproxEqAbs(at[1], rest.shadow[1], 0.01);
+    for (std.enums.values(Phase)[1..], 0..) |p, k| {
+        const before = std.enums.values(Phase)[k];
+        try std.testing.expectApproxEqAbs(wire_angle(0, before, 1), wire_angle(0, p, 0), 0.0001);
+    }
+    const a = wire_angle(0, .sweep, 0);
+    const b = wire_angle(0, .sweep, 1);
+    try std.testing.expect(r.swept(at, a, b, .{ at[0] + r.arc(), at[1] }));
+    try std.testing.expect(r.swept(at, a, b, .{ at[0] + 10, at[1] - 5 }));
+    try std.testing.expect(!r.swept(at, a, b, .{ at[0] + r.arc() + wire_slack + 1, at[1] }));
+    try std.testing.expect(!r.swept(at, a, b, .{ at[0] - 10, at[1] }));
+    try std.testing.expect(!r.swept(at, a, (a + b) / 2, .{ at[0] + 10, at[1] + 5 }));
+    var wound = r;
+    wound.notch = reach_notch;
+    try std.testing.expect(!wound.swept(at, a, b, .{ at[0] + r.arc(), at[1] }));
+}
+
+test "a kite's sweep meets the player standing in front, not one behind the reel" {
+    const robots = @import("../robots.zig");
+    var r = robots.Robots.init(&.{.{ 64, 64 }}, &.{.kite});
+    r.face[0] = .{ 1, 0 };
+    r.state[0] = .lunge;
+    const m = r.middle(0);
+    const front = [2]f32{ m[0] + 20, m[1] };
+    var met = false;
+    var t: u16 = r.strike(0).active;
+    while (t > 0) : (t -= 1) {
+        r.timer[0] = t;
+        met = met or sweeps(&r, 0, front);
+        try std.testing.expect(!sweeps(&r, 0, .{ m[0] - 20, m[1] }));
+    }
+    try std.testing.expect(met);
 }

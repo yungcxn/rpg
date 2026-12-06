@@ -88,7 +88,7 @@ part 2, combo branching
   chains of today (saber 4, sword 3, great 2) and add a 2-to-3 move branch tree per class,
   not a full tree: 6 to 8 moves a class reachable by 2 to 3 inputs.
 
-part 3, weapon arts
+part 3, weapon arts (superseded 2026-12-06: no arts, the heavy is the signature, design.txt)
 - a) souls: one art per class on its own key, paid from mana (mana fills from landed hits,
   10 a robot hp, already built). The spell key stays the spell.
 - b) elden ring: an art slot you swap (found arts, any weapon). Max variance, big content
@@ -323,7 +323,8 @@ combat overhaul (the user 2026-12-04, kb/combat-plan.txt):
 - movement: roll with no stick a backstep; sprint roll a longer roll; roll weight by class;
   soft lock assist now, hard lock later; knockback and wall slams now, launches later;
   plunge off ledges later; guard brace for great and maul.
-- arts and tree: one weapon art a class (hold the spell key, mana), a second by a tree
+- superseded 2026-12-06 (no arts): arts and tree: one weapon art a class (hold the spell key,
+  mana), a second by a tree
   node; the blade branch gets class twigs, 14 nodes, each a new move or rule, never a bare
   percent; about 12 moves a class, at most 5 new body motions; the forms use the same table.
 

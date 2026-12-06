@@ -24,6 +24,7 @@ test {
     _ = synth;
     _ = bed;
     _ = Mixer;
+    _ = Mixer.adpcm;
     _ = Meter;
     _ = call;
     _ = @import("audio/cricket.zig");
