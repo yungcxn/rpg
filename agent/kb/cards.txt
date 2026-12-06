@@ -7,7 +7,8 @@ system (the user's picks):
   own specialty), from people (some only to the human form), and in secrets.
 - the binder: numbered pockets, all shown empty from the start (the count, never a hint).
 - 3 worn slots; swaps only at the well and rest points; one gold card worn at a time (gold
-  cards print a catch).
+  cards print a catch); a gold put on a free slot while another gold is worn opens the slot
+  pick on the worn gold's slot, to swap in place (the user 2026-12-06).
 - kinds by frame color: trigger (fires, then lies face down until ready), constant, field
   (live only in a world condition), bound (one form or weapon class). Lit = live on the hud
   (three small cards beside the hand slots). Cards stay worn through morphs.

@@ -109,7 +109,9 @@ pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
     self.ticks +%= 1;
     self.note_t +|= 1;
     const timed = self.note != null and self.note != .pick_slot;
-    if (timed and self.note_t >= note_ticks) self.note = null;
+    if (timed and self.note_t >= note_ticks) {
+        self.note = if (self.picking != null) .pick_slot else null;
+    }
     if (self.anim) |*a| {
         a.t += 1;
         if (a.way == .wear and a.t == lift_ticks + turn_ticks + slide_ticks) {
@@ -152,15 +154,19 @@ pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
     if (cards.free_slot()) |free| {
         switch (cards.can_wear(card, free, may_swap)) {
             .worn => self.begin(card, free, &ev),
-            .gold_taken => self.refuse(.gold_taken, &ev),
+            .gold_taken => self.begin_pick(card, cards.gold_slot().?),
             else => self.refuse(.not_here, &ev),
         }
         return ev;
     }
-    self.picking = card;
-    self.slot = 0;
-    self.note = .pick_slot;
+    self.begin_pick(card, 0);
     return ev;
+}
+
+fn begin_pick(self: *Menu, card: Card, slot: u8) void {
+    self.picking = card;
+    self.slot = slot;
+    self.note = .pick_slot;
 }
 
 fn step_pick(self: *Menu, cards: *Cards, may_swap: bool, card: Card, in: Input, ev: *Events) void {
@@ -358,15 +364,40 @@ test "three worn: the next card asks which slot, back cancels, a gold clash is r
     try t.expect(m.anim == null and m.picking != null);
 }
 
-test "a gold card with a free slot and another gold worn is refused, not lost in flight" {
+test "a gold card on a free slot with another gold worn opens the pick on the gold's slot" {
+    const t = std.testing;
+    var cards: Cards = .{ .owned = .initMany(&.{ .homesick, .short_fuse, .haki }) };
+    cards.worn[1] = .homesick;
+    var m: Menu = .{ .pocket = @backingInt(Card.short_fuse) };
+    const ev = press(&m, &cards, true, .{ .confirm = true });
+    try t.expect(!ev.refused and !ev.lifted);
+    try t.expectEqual(@as(?Card, .short_fuse), m.picking);
+    try t.expectEqual(@as(u8, 1), m.slot);
+    try t.expectEqual(@as(?Note, .pick_slot), m.note);
+    try t.expect(m.anim == null and cards.worn[0] == null and cards.worn[2] == null);
+    _ = press(&m, &cards, true, .{ .dir = .{ 1, 0 } });
+    const clash = press(&m, &cards, true, .{ .confirm = true });
+    try t.expect(clash.refused and m.picking != null and m.anim == null);
+    try t.expectEqual(@as(?Note, .gold_taken), m.note);
+    for (0..note_ticks) |_| _ = press(&m, &cards, true, .{});
+    try t.expectEqual(@as(?Note, .pick_slot), m.note);
+    _ = press(&m, &cards, true, .{ .dir = .{ -1, 0 } });
+    const go = press(&m, &cards, true, .{ .confirm = true });
+    try t.expect(go.lifted and m.picking == null);
+    settle(&m, &cards);
+    try t.expectEqual(@as(?Card, .short_fuse), cards.worn[1]);
+    try t.expectEqual(@as(?u8, null), cards.slot_of(.homesick));
+    try t.expectEqual(@as(u8, 1), cards.worn_count());
+}
+
+test "a gold card away from a well still says not here, the pick never opens" {
     const t = std.testing;
     var cards: Cards = .{ .owned = .initMany(&.{ .homesick, .short_fuse }) };
     cards.worn[0] = .homesick;
     var m: Menu = .{ .pocket = @backingInt(Card.short_fuse) };
-    const ev = press(&m, &cards, true, .{ .confirm = true });
-    try t.expect(ev.refused and !ev.lifted);
-    try t.expectEqual(@as(?Note, .gold_taken), m.note);
-    try t.expect(m.anim == null and cards.worn[1] == null);
+    const ev = press(&m, &cards, false, .{ .confirm = true });
+    try t.expect(ev.refused and m.picking == null);
+    try t.expectEqual(@as(?Note, .not_here), m.note);
 }
 
 test "input is ignored while a card is in flight" {

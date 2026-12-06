@@ -15,12 +15,13 @@ how to read:
   Warriors and Brutal Paws are 40 to 170 px: study their shading, not their size.
 - the theme lists at the end are keyword hits on sheet names, not a judgement: open them to judge.
 
-status: complete from the site: animaniacs, breath-of-fire-2, brutal-paws-of-fury, chester-cheetah, chrono-trigger, demons-crest, donkey-kong-country, donkey-kong-country-2, earthbound, evo-search-for-eden, final-fantasy-4, final-fantasy-5.
+status: complete from the site: animaniacs, breath-of-fire-2, brutal-paws-of-fury, chester-cheetah, chrono-trigger, demons-crest, donkey-kong-country, donkey-kong-country-2, earthbound, evo-search-for-eden, final-fantasy-4, final-fantasy-5, final-fantasy-6, goemon-2, illusion-of-gaia, killer-instinct.
 still the old partial rips (nes-snes-sprites.com, flat SheetN files) plus the hand picked
-tilesets and menus where listed: final-fantasy-6, goemon-2, illusion-of-gaia, killer-instinct, kirby-super-star, lion-king, mega-man-x, mega-man-x2, mega-man-x3, metal-warriors, nosferatu, ogre-battle, pocky-rocky, romancing-saga-3, secret-of-mana, seiken-densetsu-3, super-ghouls-n-ghosts, super-mario-rpg, super-metroid, swat-kats, taz-mania, terranigma, tiny-toon-adventures, zelda-link-to-the-past, zelda-links-awakening-dx, zelda-minish-cap, zombies-ate-my-neighbors.
-the site refused further requests (403) on 2026-12-06 partway through final-fantasy-6.
+tilesets and menus where listed: kirby-super-star, lion-king, mega-man-x, mega-man-x2, mega-man-x3, metal-warriors, nosferatu, ogre-battle, pocky-rocky, romancing-saga-3, secret-of-mana, seiken-densetsu-3, super-ghouls-n-ghosts, super-mario-rpg, super-metroid, swat-kats, taz-mania, terranigma, tiny-toon-adventures, zelda-link-to-the-past, zelda-links-awakening-dx, zelda-minish-cap, zombies-ate-my-neighbors.
+the site cut the browser off twice on 2026-12-06: a 403 in final-fantasy-6 (filled in a second
+run), then a network error in kirby-super-star, where the second run stopped.
 
-1320 sheets in 41 game folders.
+1678 sheets in 41 game folders.
 
 animaniacs (14 sheets)  source: https://www.spriters-resource.com/snes/animaniacs/
   bosses/
@@ -1245,30 +1246,408 @@ final-fantasy-5 (67 sheets)  source: https://www.spriters-resource.com/snes/ff5/
     - The Catapult.png  256x256 64c  #107040
     - Town.png  256x512 94c  #107032
 
-final-fantasy-6 (5 sheets)
-  new/
-    - FinalFantasy6Sheet2.gif  217x4000 78c
-    - FinalFantasy6Sheet3.gif  235x1843 256c
-    - FinalFantasy6Sheet4.gif  261x819 99c
-    - FinalFantasy6Sheet5.gif  250x932 256c
-  old/
-    - FinalFantasy6Sheet1.gif  800x1029 256c
+final-fantasy-6 (181 sheets)  source: https://www.spriters-resource.com/snes/ff6/
+  cutscenes/
+    - Apocalypse Cutscene.png  1048x1552 104c  #103686
+    - Clouds (Ending).png  512x512 10c  #53785
+    - Ending Cutscene.png  480x752 278c  #54686
+    - Land (Ending).png  512x512 25c  #53784
+    - Ocean 1 (Ending).png  512x512 6c  #53782
+    - Ocean 2 (Ending).png  512x512 13c  #53783
+    - Opening Cutscene.png  1024x1256 152c  #26544
+    - Shadow's Dreams.png  502x762 68c  #6703
+    - Vector Cutscene.png  276x257 101c  #26540
+  effects/
+    - Cutscene Effects.png  600x560 204c  #54694
+    - Dance Effects.png  384x612 107c  #54527
+    - Enemy Skills Effects.png  640x1250 314c  #54692
+    - Esper Effects.png  700x1040 228c  #54691
+    - Item Effects.png  867x864 167c  #6651
+    - Lores.png  400x1080 223c  #6669
+    - Magitek Effects.gif  200x480 56c  #54534
+    - Skeans.gif  1200x2400 19c  #54472
+    - Slots Effects.png  346x275 67c  #54476
+    - Spell Effects 1.png  1100x1200 269c  #6705
+    - Spell Effects 2.png  400x1700 260c  #54596
+    - Status Effects.png  325x320 203c  #54697
+    - Weapons Effects.gif  630x3150 143c  #54461
+    - Weapons.png  430x450 210c  #54460
+  enemies-and-bosses/
+    - Bosses (World of Balance).png  520x452 342c  #54612
+    - Bosses (World of Ruin).png  932x662 548c  #26542
+    - Enemies (World of Balance).png  689x688 1040c  #54613
+    - Enemies (World of Ruin).png  803x914 1281c  #54687
+  miscellaneous/
+    - Battle Backgrounds (JPN).png  1376x2064 850c  #260713
+    - Battle Backgrounds (USA).png  2048x1792 848c  #54685
+    - Icons, Font, & Menu.png  224x320 204c  #54693
+    - Title Screen.png  512x512 64c  #54684
+    - Vehicles.png  400x450 73c  #54605
+    - World of Balance Overworld.png  4128x4128 67c  #54695
+    - World of Ruin Overworld.png  4128x4128 71c  #54696
+  non-playable-and-guest-characters/
+    - Banon - Duncan.png  384x257 109c  #5820
+    - Espers.png  567x371 347c  #26553
+    - General Leo Cristophe.png  281x400 122c  #6663
+    - Ghost.png  196x256 99c  #6648
+    - Imperial Soldiers.png  438x920 70c  #31561
+    - Kappa - Imp.png  196x257 99c  #6654
+    - Kefka Palazzo.png  190x184 25c  #26541
+    - Merchant & Sentry.png  436x264 37c  #31559
+    - NPCs (Creatures).png  409x997 222c  #54690
+    - NPCs (Female).png  430x458 59c  #54689
+    - NPCs (Male).png  489x1279 88c  #54688
+  playable-characters/
+    - Celes Chere.png  279x308 92c  #5830
+    - Cyan Garamonde.gif  399x421 107c  #5836
+    - Edgar Roni Figaro.png  425x293 215c  #5844
+    - Gau.png  256x299 92c  #6646
+    - Gogo.png  300x247 108c  #6649
+    - Locke Cole.png  196x257 98c  #6666
+    - Mog.png  194x258 80c  #6680
+    - Relm Arrowny.png  265x243 110c  #6692
+    - Sabin Rene Figaro.gif  766x280 134c  #6699
+    - Setzer Gabbiani.png  195x258 83c  #6700
+    - Shadow.png  211x257 70c  #6702
+    - Strago Magus.png  194x258 107c  #6706
+    - Terra Branford (Esper).png  260x262 97c  #5847
+    - Terra Branford.gif  260x293 98c  #6707
+    - Umaro.png  360x257 107c  #6795
+  tilesets/
+    - Airship Exterior.png  512x544 88c  #541440
+    - Airship Interior.png  256x304 74c  #541441
+    - Burning Home.png  512x256 15c  #541442
+    - Castle Exterior.png  768x576 78c  #541443
+    - Castle Interior.png  512x528 55c  #541444
+    - Cave.png  768x1344 227c  #541445
+    - Darill's Tomb.png  768x528 95c  #541446
+    - Dreamscape.png  256x128 27c  #541447
+    - Floating Continent.png  768x256 47c  #541448
+    - Imperial Camp.png  512x288 52c  #541449
+    - Imperial Palace Exterior.png  768x256 72c  #541450
+    - Imperial Palace Interior.png  512x256 68c  #541451
+    - Kefka's Tower.png  768x560 112c  #541452
+    - Magitek Research Facility.png  768x768 58c  #541453
+    - Mountain Exterior.png  768x1056 139c  #541454
+    - Mountain Interior.png  512x256 36c  #541455
+    - Narshe Cliffs.png  512x256 48c  #541456
+    - Narshe Exterior.png  512x576 65c  #541457
+    - Narshe Interior.png  512x272 71c  #541458
+    - Opera House.png  512x288 63c  #541459
+    - Overworld.png  512x384 146c  #541461
+    - Phantom Forest.png  768x256 51c  #541462
+    - Phantom Train Exterior.png  768x304 66c  #541463
+    - Phantom Train Interior.png  512x256 80c  #541464
+    - Port.png  768x256 82c  #541466
+    - River.png  768x288 28c  #541467
+    - Sealed Gate.png  512x256 25c  #541468
+    - Serpent Trench.png  384x128 54c  #541470
+    - Tilesets (1-2).png  1376x2192 679c  #260863
+    - Tilesets (2-2).png  1376x2192 746c  #260864
+    - Tower Exterior.png  768x528 122c  #541471
+    - Tower Interior.png  512x272 77c  #541473
+    - Town Exterior.png  768x1072 137c  #541475
+    - Town Interior.png  512x272 70c  #541477
+    - Vector.png  768x272 82c  #541478
+    - Village Exterior.png  768x1552 163c  #541479
+    - Village Interior.png  512x272 72c  #541480
+  world-of-balance-maps/
+    - Albrook (Exterior).png  2050x1029 179c  #64324
+    - Albrook (Interior).png  1100x810 71c  #64662
+    - Albrook Eclipsed (Exterior).png  984x898 133c  #5818
+    - Baren Falls.png  965x870 148c  #5823
+    - Chocobo Stable.png  400x256 78c  #64652
+    - Crazy Old Man's House.png  486x407 122c  #6647
+    - Crescent Mountain.png  1024x512 102c  #64653
+    - Doma Castle (Exterior).png  3136x1040 53c  #64321
+    - Doma Castle (Interior).png  1024x1024 46c  #64322
+    - Dragon's Neck Cabin.png  485x339 162c  #5842
+    - Espers' Gathering Place.png  1552x1824 122c  #64666
+    - Esperville.png  1153x1400 212c  #64664
+    - Figaro Castle.png  1808x1872 279c  #64656
+    - Floating Continent.png  2131x1243 112c  #6644
+    - Imperial Base.png  833x512 117c  #64325
+    - Imperial Camp.png  1538x896 75c  #6650
+    - Imperial Castle (Exterior).png  625x913 88c  #6687
+    - Imperial Castle (Interior).png  1756x1789 85c  #6689
+    - Jidoor.png  1464x994 143c  #6653
+    - Kohlingen.png  2503x485 200c  #6662
+    - Lete River.png  2048x1541 179c  #64311
+    - Magitek Research Facility.png  1536x2000 211c  #64685
+    - Maranda.png  1692x483 192c  #6673
+    - Mobliz.png  1933x656 211c  #6679
+    - Mt. Kolts (Exterior).png  1766x1077 37c  #6660
+    - Mt. Kolts (Interior).png  1604x805 86c  #6661
+    - Narshe (Exterior).png  1551x2041 114c  #6683
+    - Narshe (Interior).png  1340x1110 78c  #64304
+    - Narshe Caves.png  2048x1024 54c  #64307
+    - Narshe Cliffs.png  1471x994 65c  #64306
+    - Narshe Mines.png  1239x1024 110c  #64308
+    - Nikeah (Exterior).png  1026x1544 167c  #64317
+    - Nikeah (Interior).png  750x380 62c  #64663
+    - Opera House.png  1076x1547 152c  #64320
+    - Phantom Forest.png  1541x1285 61c  #6691
+    - Phantom Train (Exterior).png  2704x236 41c  #5855
+    - Phantom Train (Interior).png  1024x716 77c  #64674
+    - Phantom Train Station.png  608x210 45c  #6710
+    - Returner Hideout.png  1068x1281 158c  #64271
+    - Sabin's House.png  512x256 115c  #64670
+    - Sealed Gate.png  525x512 220c  #54683
+    - Serpent Trench.png  2048x2048 43c  #64654
+    - South Figaro (Exterior).png  2500x1024 202c  #64270
+    - South Figaro (Interior).png  1856x1920 102c  #64655
+    - Thamasa (Burning House).png  692x1810 55c  #64313
+    - Thamasa (Exterior).png  1024x1024 68c  #64309
+    - Thamasa (Interior).png  1200x704 64c  #64657
+    - The Blackjack.png  942x1175 179c  #5826
+    - The Veldt Riverside.png  381x208 67c  #6695
+    - Tzen (Exterior).png  512x512 55c  #64323
+    - Tzen (Interior).png  1098x498 91c  #6790
+    - Vector (Exterior).png  1024x1024 73c  #64667
+    - Vector Ruins (Exterior).png  1177x995 87c  #6796
+    - Zozo (Exterior).png  2096x1056 71c  #260767
+    - Zozo (Interior).png  1519x1176 88c  #6802
+  world-of-ruin-maps/
+    - Albrook (Exterior).png  1024x480 94c  #64669
+    - Ancient Castle (Exterior).png  2128x800 45c  #260765
+    - Ancient Castle (Interior).png  3136x1056 39c  #260766
+    - Ancient Cave.png  1024x1024 36c  #64329
+    - Cave on the Veldt.png  1024x1024 88c  #64314
+    - Chocobo's Cabin.png  256x256 47c  #64671
+    - Crazy Old Man's House.png  256x256 52c  #103692
+    - Cyan's Soul.png  2032x992 264c  #64684
+    - Daryl's Tomb.png  1646x1799 160c  #6708
+    - Dragon's Neck Colloseum.png  759x763 48c  #5835
+    - Duncan's Hideout.png  530x351 163c  #5856
+    - Ebot's Rock.png  1024x512 29c  #64672
+    - Fanatic's Tower.png  870x1105 168c  #5852
+    - Inside Zone Eater.png  1104x1769 131c  #5858
+    - Kefka's Tower (1st Party Path).png  1745x597 173c  #6656
+    - Kefka's Tower (2nd Party Path).png  1236x1098 120c  #6657
+    - Kefka's Tower (3rd Party Path).png  1236x1098 133c  #6658
+    - Kefka's Tower (Exterior).png  1136x951 95c  #47399
+    - Kefka's Tower (Final Area).png  1388x1961 218c  #6659
+    - Kohlingen (Exterior).png  1027x512 76c  #64319
+    - Mobliz (Exterior).png  1030x535 141c  #64272
+    - Mobliz (Interior).png  1529x646 158c  #6799
+    - Owzer's House.png  1226x1560 135c  #6686
+    - Solitary Island.png  1648x992 189c  #64673
+    - South Figaro (Exterior).png  2331x1024 183c  #64305
+    - Thamasa (Exterior).png  1024x1024 69c  #64310
+    - The Falcon.png  1001x1238 218c  #5849
+    - Tzen.png  1280x1024 117c  #64668
+    - Yeti's Cave.png  1024x1024 123c  #64318
 
-goemon-2 (2 sheets)
-  ./
-    - Goemon2RichardSheet.gif  770x343 208c
-    - Goemon2Sheet1.gif  800x1900 256c
+goemon-2 (83 sheets)  source: https://www.spriters-resource.com/snes/goemon2/
+  backgrounds/
+    - Bunny Valley.png  4395x483 115c  #19470
+    - Circo Puerto.png  1545x706 137c  #18481
+    - Dragon Lake.png  5388x478 227c  #29703
+    - Dusky Way.png  7186x429 199c  #11202
+    - Food Castle.png  3104x1411 341c  #29568
+    - Goofy Woods.png  5896x487 111c  #19471
+    - Kon Road.png  4358x438 146c  #24694
+    - Konami Town.png  1831x593 88c  #11270
+    - Lake Town.png  3818x1106 131c  #24596
+    - Log Bridge Road.png  4286x329 87c  #11281
+    - Log Lake.png  4104x390 113c  #11288
+    - Ryukyu Resort.png  5125x319 155c  #11325
+    - Samurai Woods.png  3336x1255 136c  #24698
+    - Satsuma Town.png  1837x394 85c  #11328
+    - Scary Haircut Castle.png  8787x1192 189c  #19530
+    - Secret Exit.png  1029x247 73c  #24602
+    - Sumo Castle.png  5769x760 120c  #11339
+    - Town Demolition 01.png  513x431 102c  #11265
+  bosses/
+    - Dracula.png  369x362 132c  #11201
+    - Mask Ninja.png  525x323 135c  #11291
+    - Mikoshi-Tengu.png  519x650 118c  #11241
+    - Senshūraku.png  611x917 111c  #11343
+    - Sumo Robo (Boss).png  473x153 67c  #11349
+  enemies/
+    - Darumanyo.png  185x130 31c  #11199
+    - Enemy 01.png  275x98 41c  #11205
+    - Enemy 02.png  265x166 32c  #11206
+    - Enemy 03.png  229x147 32c  #11207
+    - Enemy 04.png  190x211 32c  #11208
+    - Enemy 05.png  110x149 32c  #11209
+    - Enemy 06.png  579x191 39c  #11210
+    - Enemy 07.png  126x136 32c  #11211
+    - Enemy 08.png  116x131 31c  #11212
+    - Enemy 09.png  109x123 24c  #11213
+    - Enemy 10.png  109x123 32c  #11214
+    - Enemy 11.png  609x141 35c  #11215
+    - Enemy 12.png  450x147 36c  #11216
+    - Enemy 13.png  272x152 33c  #11217
+    - Enemy 14.png  170x126 26c  #11218
+  mini-games/
+    - Mini Game- Devil Bazooka.png  389x301 64c  #11200
+  miscellaneous/
+    - Breaded Shrimp.png  163x98 26c  #11196
+    - Broken Cask.png  146x183 25c  #11197
+    - Ending.png  637x389 138c  #11204
+    - Entrance & Exit Signs.png  112x149 21c  #11329
+    - Event 01.png  443x768 121c  #11219
+    - Final World Map.png  1504x323 112c  #11220
+    - Goemon Impact (Crashed).png  273x189 38c  #11230
+    - Goemon Impact Part 01.png  773x1381 129c  #11229
+    - Goemon Impact.png  401x364 47c  #11247
+    - Impact Chair.png  174x100 24c  #11253
+    - Impact Cockpit.png  366x224 64c  #11257
+    - Introduction.png  721x1069 130c  #11268
+    - Lake Dragon.png  342x200 71c  #24585
+    - NPC Death Animation.png  247x142 22c  #11320
+    - Overworld Sprites.png  302x343 253c  #120230
+    - Spinning Top.png  111x152 32c  #11334
+    - Title Screens.png  2072x223 282c  #11350
+    - Tofu.png  141x136 25c  #11353
+    - Wooden Dolls.png  259x199 31c  #11357
+  non-playable-characters/
+    - Bunny General A.png  311x126 31c  #11198
+    - Guard 01.png  294x142 37c  #11243
+    - Guard 02.png  416x142 37c  #11244
+    - NPC 01.png  213x140 33c  #11298
+    - NPC 02.png  215x142 33c  #11299
+    - NPC 03.png  293x142 36c  #11303
+    - NPC 04.png  412x142 36c  #11307
+    - NPC 05.png  181x139 33c  #11308
+    - NPC 06.png  340x140 35c  #11309
+    - NPC 07.png  178x134 33c  #11312
+    - NPC 08.png  178x134 33c  #11316
+    - NPC 09.png  216x141 33c  #11318
+    - Simon Belmont.png  117x141 32c  #11331
+    - Sparkster.png  112x146 32c  #11332
+    - Thief.png  238x145 35c  #11322
+    - Wise Old Man.png  255x146 40c  #11356
+    - Yae.png  367x119 34c  #11358
+  playable-characters/
+    - Ebisumaru.png  751x506 74c  #11203
+    - Goemon.png  568x798 82c  #11224
+    - Sasuke.png  672x441 73c  #11327
+  vehicles/
+    - Fish Robot.png  317x165 37c  #11221
+    - Get-Away Vehicle 01.png  157x137 30c  #11222
+    - Mermaid Buggy.png  427x154 40c  #11295
+    - Rat Mobile.png  267x148 42c  #11324
+    - Sumo Robo.png  473x153 67c  #11347
 
-illusion-of-gaia (3 sheets)
-  ./
-    - IllusionOfGaiaOriginalSheet.gif  768x122 19c
-    - IllusionOfGaiaSheet1.gif  399x1788 106c
-    - IllusionOfGaiaSheet2.gif  448x1982 209c
+illusion-of-gaia (76 sheets)  source: https://www.spriters-resource.com/snes/illusiongaia/
+  backgrounds/
+    - Angel Village (Traveller's Room).png  512x556 49c  #35570
+    - Angel Village Entrance.png  768x256 63c  #35572
+    - Ankor Wat (Main Hall).png  1595x2189 60c  #34863
+    - Ankor Wat (Passage-Inside).png  1574x2154 61c  #34862
+    - Ankor Wat (Passage-Outside).png  2088x3718 88c  #34861
+    - Castoth's Lair.png  825x691 111c  #35573
+    - Dao Interior.png  1564x828 80c  #34857
+    - Dao.png  782x577 67c  #34847
+    - Demon Fountain.png  581x772 76c  #35574
+    - Diamond Coast.png  1306x784 160c  #35575
+    - Edward's Castle.png  1024x1041 70c  #6510
+    - Edward's Prison.gif  2608x2636 256c  #6516
+    - Euro Interior.png  2622x1581 113c  #35578
+    - Euro.png  2070x1346 233c  #35579
+    - Freejia Interior.png  2094x1830 166c  #35580
+    - Freejia.png  1299x1147 113c  #35581
+    - Home of Moon Tribe.gif  1020x488 85c  #6522
+    - Incan Gold Ship (Past).png  1332x1194 206c  #34352
+    - Incan Gold Ship (Present).png  1332x1196 204c  #34350
+    - Itory Interior.png  793x776 76c  #34848
+    - Itory Village.gif  1894x1230 256c  #6525
+    - Mu Interior & Rama's Lair.png  1045x731 90c  #35590
+    - Mummy Queen's Lair.png  530x526 72c  #34852
+    - Natives' Village.png  1048x786 101c  #35591
+    - Nazca Plain.png  2086x1078 47c  #34843
+    - Neil's Cottage.png  779x302 71c  #34842
+    - Pyramid Main Hall.png  1040x1170 117c  #34853
+    - Seaside Tunnel.png  974x709 203c  #34849
+    - Shipwrecked.png  1000x1096 331c  #34353
+    - Sky Garden (Central).png  1059x526 71c  #35592
+    - South Cape Interior.png  1584x2206 147c  #35594
+    - South Cape.png  768x1372 253c  #31332
+    - Watermia Interior.png  1045x822 96c  #34850
+    - Watermia.png  2532x1191 422c  #35596
+  enemies-and-bosses/
+    - Angel Village Enemies.png  684x459 64c  #35571
+    - Ankor Wat Enemies.png  724x1211 108c  #34860
+    - Castoth.gif  920x363 51c  #6513
+    - China's Great Wall Enemies.png  1305x506 64c  #34864
+    - Dark Gaia.png  776x1975 213c  #6505
+    - Diamond Mine & Gem's Mansion Enemies (Tiles).png  832x560 73c  #146078
+    - Diamond Mine Enemies.png  821x648 64c  #35576
+    - Edward's Prison Enemies.png  655x962 66c  #35577
+    - Gem's Mansion Enemies.png  821x648 64c  #35582
+    - Highwind (JPN).png  585x830 50c  #65055
+    - Jack & Silvana.png  545x505 71c  #65054
+    - Jackmond & Silvana.png  1617x1383 105c  #65057
+    - Larai Cliff Enemies.png  1020x280 105c  #6503
+    - Mountain Temple Enemies.png  488x574 63c  #34865
+    - Mu Enemies.png  945x1034 67c  #35589
+    - Mummy Queen.png  724x882 107c  #6532
+    - Pyramid Enemies.png  840x818 80c  #34858
+    - Sky Garden Enemies.png  1101x1548 108c  #35593
+    - Solid Arm.png  702x295 50c  #6533
+    - Viper (PAL-USA).png  607x743 61c  #65053
+  miscellaneous/
+    - Airplane Cutscenes.png  1311x1036 70c  #34855
+    - Dark Space.png  1105x483 109c  #24281
+    - Ending.png  804x732 377c  #34854
+    - Fonts.png  256x432 51c  #222377
+    - HUD & Pause Menu.png  393x265 30c  #103247
+    - Intro (Gaia Gensouki).png  1836x736 282c  #35584
+    - Intro Worldmap.png  2054x1044 35c  #35585
+    - Intro.png  1835x740 320c  #35583
+    - Map (Gaia Gensouki).png  1008x1024 53c  #35941
+    - Map.png  1023x1129 72c  #23043
+    - Menu & Items.png  554x510 121c  #35586
+    - Miscellaneous.png  1436x712 550c  #35587
+    - Modern World.png  1024x1043 35c  #35588
+    - Pyramid Flamethrower.png  744x437 36c  #34856
+    - Title Screens.png  1366x1164 164c  #35595
+  non-playable-characters/
+    - Bill, Lola & Hamlet.png  237x199 34c  #34846
+    - Kara, Lilly, Lance, Erik, Neil & Seth.png  626x518 104c  #34845
+    - NPCs.png  972x1034 378c  #34844
+    - The Jackal.png  457x825 59c  #34851
+  playable-characters/
+    - Freedan.png  567x547 33c  #6501
+    - Shadow.png  2040x2156 241c  #39198
+    - Will.png  800x1358 271c  #6500
 
-killer-instinct (2 sheets)
-  ./
-    - KillerInstinctSheet1.gif  1112x1720 33c
-    - KillerInstinctSheet2.gif  1059x2340 25c
+killer-instinct (30 sheets)  source: https://www.spriters-resource.com/snes/killerinstinct/
+  backgrounds/
+    - Boxing Gym (Combo).png  512x613 83c  #48349
+    - Canyon (Thunder).png  768x344 52c  #48348
+    - Chicago Alley (Orchid).png  512x720 66c  #48350
+    - Chicago's Rooftop (Orchid).png  640x350 94c  #48638
+    - Desert Roof Top (Cinder).png  643x313 95c  #48339
+    - Eyedol's Lair (Eyedol) (Unused).png  512x520 84c  #48639
+    - Front Castle (Spinal) (Unused).png  512x434 101c  #48785
+    - Industrial Warehouse (Fulgore).png  512x612 85c  #48351
+    - Interior Castle (Sabrewulf).png  512x373 211c  #48338
+    - Mountain Shrine (Glacius).png  531x372 82c  #48352
+    - Mountain Temple (Glacius).png  531x382 82c  #48347
+    - Secret Sky.png  640x328 63c  #48353
+    - Skull Chamber (Spinal).png  512x791 55c  #48354
+    - Spinal's Roof Top (Spinal).png  640x273 55c  #48637
+    - The Altar (Riptor).png  512x528 79c  #48345
+    - Tiger Shrine (Jago).png  512x752 112c  #48346
+    - Warehouse Basement (Eyedol).png  768x386 82c  #48636
+  fighters/
+    - Cinder.png  1823x1691 143c  #40743
+    - Combo.png  1613x1683 89c  #41865
+    - Eyedol.png  1518x1703 74c  #40539
+    - Fulgore.png  1274x2411 120c  #43083
+    - Glacius.png  1700x2300 144c  #40241
+    - Jago.png  1643x1729 115c  #40850
+    - Orchid.png  1332x2211 133c  #40851
+    - Riptor.png  1788x1924 109c  #41644
+    - Sabrewulf.png  1158x2517 99c  #43268
+    - Spinal.png  1451x2696 123c  #43322
+    - Thunder.png  1793x2046 105c  #40538
+  miscellaneous/
+    - Portraits.png  301x285 185c  #37036
+    - Win Portraits.png  2368x2952 1175c  #143733
 
 kirby-super-star (18 sheets)
   bruicejuice/
@@ -1586,7 +1965,7 @@ zombies-ate-my-neighbors (1 sheets)
 
 where to look (keyword hits on names)
 
-tilesets and maps (terrain, towns, forests, ruins) (337)
+tilesets and maps (terrain, towns, forests, ruins) (443)
   - animaniacs/stages/Studio Interior.png
   - animaniacs/stages/Studio Secret Area.png
   - breath-of-fire-2/maps/Bleu's Cave.png
@@ -1876,6 +2255,112 @@ tilesets and maps (terrain, towns, forests, ruins) (337)
   - final-fantasy-5/tilesets/Ship Interior.png
   - final-fantasy-5/tilesets/The Catapult.png
   - final-fantasy-5/tilesets/Town.png
+  - final-fantasy-6/tilesets/Airship Exterior.png
+  - final-fantasy-6/tilesets/Airship Interior.png
+  - final-fantasy-6/tilesets/Burning Home.png
+  - final-fantasy-6/tilesets/Castle Exterior.png
+  - final-fantasy-6/tilesets/Castle Interior.png
+  - final-fantasy-6/tilesets/Cave.png
+  - final-fantasy-6/tilesets/Darill's Tomb.png
+  - final-fantasy-6/tilesets/Dreamscape.png
+  - final-fantasy-6/tilesets/Floating Continent.png
+  - final-fantasy-6/tilesets/Imperial Camp.png
+  - final-fantasy-6/tilesets/Imperial Palace Exterior.png
+  - final-fantasy-6/tilesets/Imperial Palace Interior.png
+  - final-fantasy-6/tilesets/Kefka's Tower.png
+  - final-fantasy-6/tilesets/Magitek Research Facility.png
+  - final-fantasy-6/tilesets/Mountain Exterior.png
+  - final-fantasy-6/tilesets/Mountain Interior.png
+  - final-fantasy-6/tilesets/Narshe Cliffs.png
+  - final-fantasy-6/tilesets/Narshe Exterior.png
+  - final-fantasy-6/tilesets/Narshe Interior.png
+  - final-fantasy-6/tilesets/Opera House.png
+  - final-fantasy-6/tilesets/Overworld.png
+  - final-fantasy-6/tilesets/Phantom Forest.png
+  - final-fantasy-6/tilesets/Phantom Train Exterior.png
+  - final-fantasy-6/tilesets/Phantom Train Interior.png
+  - final-fantasy-6/tilesets/Port.png
+  - final-fantasy-6/tilesets/River.png
+  - final-fantasy-6/tilesets/Sealed Gate.png
+  - final-fantasy-6/tilesets/Serpent Trench.png
+  - final-fantasy-6/tilesets/Tilesets (1-2).png
+  - final-fantasy-6/tilesets/Tilesets (2-2).png
+  - final-fantasy-6/tilesets/Tower Exterior.png
+  - final-fantasy-6/tilesets/Tower Interior.png
+  - final-fantasy-6/tilesets/Town Exterior.png
+  - final-fantasy-6/tilesets/Town Interior.png
+  - final-fantasy-6/tilesets/Vector.png
+  - final-fantasy-6/tilesets/Village Exterior.png
+  - final-fantasy-6/tilesets/Village Interior.png
+  - goemon-2/backgrounds/Bunny Valley.png
+  - goemon-2/backgrounds/Circo Puerto.png
+  - goemon-2/backgrounds/Dragon Lake.png
+  - goemon-2/backgrounds/Dusky Way.png
+  - goemon-2/backgrounds/Food Castle.png
+  - goemon-2/backgrounds/Goofy Woods.png
+  - goemon-2/backgrounds/Kon Road.png
+  - goemon-2/backgrounds/Konami Town.png
+  - goemon-2/backgrounds/Lake Town.png
+  - goemon-2/backgrounds/Log Bridge Road.png
+  - goemon-2/backgrounds/Log Lake.png
+  - goemon-2/backgrounds/Ryukyu Resort.png
+  - goemon-2/backgrounds/Samurai Woods.png
+  - goemon-2/backgrounds/Satsuma Town.png
+  - goemon-2/backgrounds/Scary Haircut Castle.png
+  - goemon-2/backgrounds/Secret Exit.png
+  - goemon-2/backgrounds/Sumo Castle.png
+  - goemon-2/backgrounds/Town Demolition 01.png
+  - illusion-of-gaia/backgrounds/Angel Village (Traveller's Room).png
+  - illusion-of-gaia/backgrounds/Angel Village Entrance.png
+  - illusion-of-gaia/backgrounds/Ankor Wat (Main Hall).png
+  - illusion-of-gaia/backgrounds/Ankor Wat (Passage-Inside).png
+  - illusion-of-gaia/backgrounds/Ankor Wat (Passage-Outside).png
+  - illusion-of-gaia/backgrounds/Castoth's Lair.png
+  - illusion-of-gaia/backgrounds/Dao Interior.png
+  - illusion-of-gaia/backgrounds/Dao.png
+  - illusion-of-gaia/backgrounds/Demon Fountain.png
+  - illusion-of-gaia/backgrounds/Diamond Coast.png
+  - illusion-of-gaia/backgrounds/Edward's Castle.png
+  - illusion-of-gaia/backgrounds/Edward's Prison.gif
+  - illusion-of-gaia/backgrounds/Euro Interior.png
+  - illusion-of-gaia/backgrounds/Euro.png
+  - illusion-of-gaia/backgrounds/Freejia Interior.png
+  - illusion-of-gaia/backgrounds/Freejia.png
+  - illusion-of-gaia/backgrounds/Home of Moon Tribe.gif
+  - illusion-of-gaia/backgrounds/Incan Gold Ship (Past).png
+  - illusion-of-gaia/backgrounds/Incan Gold Ship (Present).png
+  - illusion-of-gaia/backgrounds/Itory Interior.png
+  - illusion-of-gaia/backgrounds/Itory Village.gif
+  - illusion-of-gaia/backgrounds/Mu Interior & Rama's Lair.png
+  - illusion-of-gaia/backgrounds/Mummy Queen's Lair.png
+  - illusion-of-gaia/backgrounds/Natives' Village.png
+  - illusion-of-gaia/backgrounds/Nazca Plain.png
+  - illusion-of-gaia/backgrounds/Neil's Cottage.png
+  - illusion-of-gaia/backgrounds/Pyramid Main Hall.png
+  - illusion-of-gaia/backgrounds/Seaside Tunnel.png
+  - illusion-of-gaia/backgrounds/Shipwrecked.png
+  - illusion-of-gaia/backgrounds/Sky Garden (Central).png
+  - illusion-of-gaia/backgrounds/South Cape Interior.png
+  - illusion-of-gaia/backgrounds/South Cape.png
+  - illusion-of-gaia/backgrounds/Watermia Interior.png
+  - illusion-of-gaia/backgrounds/Watermia.png
+  - killer-instinct/backgrounds/Boxing Gym (Combo).png
+  - killer-instinct/backgrounds/Canyon (Thunder).png
+  - killer-instinct/backgrounds/Chicago Alley (Orchid).png
+  - killer-instinct/backgrounds/Chicago's Rooftop (Orchid).png
+  - killer-instinct/backgrounds/Desert Roof Top (Cinder).png
+  - killer-instinct/backgrounds/Eyedol's Lair (Eyedol) (Unused).png
+  - killer-instinct/backgrounds/Front Castle (Spinal) (Unused).png
+  - killer-instinct/backgrounds/Industrial Warehouse (Fulgore).png
+  - killer-instinct/backgrounds/Interior Castle (Sabrewulf).png
+  - killer-instinct/backgrounds/Mountain Shrine (Glacius).png
+  - killer-instinct/backgrounds/Mountain Temple (Glacius).png
+  - killer-instinct/backgrounds/Secret Sky.png
+  - killer-instinct/backgrounds/Skull Chamber (Spinal).png
+  - killer-instinct/backgrounds/Spinal's Roof Top (Spinal).png
+  - killer-instinct/backgrounds/The Altar (Riptor).png
+  - killer-instinct/backgrounds/Tiger Shrine (Jago).png
+  - killer-instinct/backgrounds/Warehouse Basement (Eyedol).png
   - secret-of-mana/tilesets/Forest of Seasons (Autumn).png
   - secret-of-mana/tilesets/Forest of Seasons (Spring).png
   - secret-of-mana/tilesets/Forest of Seasons (Summer).png
@@ -1925,7 +2410,7 @@ tilesets and maps (terrain, towns, forests, ruins) (337)
   - zelda-minish-cap/maps/South Hyrule Field.png
   - zelda-minish-cap/tilesets/Link's House Tiles.png
 
-ui: menus, windows, hud, ring menus, fonts (31)
+ui: menus, windows, hud, ring menus, fonts (36)
   - chester-cheetah/miscellaneous/Font & HUD.png
   - chrono-trigger/miscellaneous/Fonts.png
   - chrono-trigger/miscellaneous/Menu.png
@@ -1950,6 +2435,11 @@ ui: menus, windows, hud, ring menus, fonts (31)
   - final-fantasy-4/miscellaneous/Font.png
   - final-fantasy-4/miscellaneous/Pig, Frog, & Mini Status.png
   - final-fantasy-5/miscellaneous/Font & Menu.png
+  - final-fantasy-6/effects/Status Effects.png
+  - final-fantasy-6/miscellaneous/Icons, Font, & Menu.png
+  - illusion-of-gaia/miscellaneous/Fonts.png
+  - illusion-of-gaia/miscellaneous/HUD & Pause Menu.png
+  - illusion-of-gaia/miscellaneous/Menu & Items.png
   - secret-of-mana/miscellaneous/Ring Menu & Message Boxes.png
   - zelda-link-to-the-past/miscellaneous/HUD.png
   - zelda-link-to-the-past/miscellaneous/Status Screen (JPN - USA).png
@@ -1958,15 +2448,17 @@ ui: menus, windows, hud, ring menus, fonts (31)
   - zelda-minish-cap/miscellaneous/File Select.png
   - zelda-minish-cap/miscellaneous/Text.png
 
-vampire (4)
+vampire (5)
   - chrono-trigger/enemies-and-bosses/Mad Bat & Vamp.png
+  - goemon-2/bosses/Dracula.png
   - nosferatu/NosferatuSheet1.gif
   - nosferatu/NosferatuSheet2.gif
   - vampire-savior/fighters/Demitri Maximoff.png
 
-werewolf, wolves, dogs (0)
+werewolf, wolves, dogs (1)
+  - illusion-of-gaia/non-playable-characters/The Jackal.png
 
-big cats and comic animals (10)
+big cats and comic animals (13)
   - breath-of-fire-2/enemies/Ifeleet & Hellion.png
   - brutal-paws-of-fury/fighters/Foxy Roxy.gif
   - brutal-paws-of-fury/fighters/Kung-Fu Bunny.png
@@ -1974,11 +2466,14 @@ big cats and comic animals (10)
   - chrono-trigger/non-playable-characters/Alfador & Cats.png
   - evo-search-for-eden/enemies-and-bosses/Saber Tiger.png
   - evo-search-for-eden/enemies-and-bosses/Sea Lion.png
+  - goemon-2/backgrounds/Bunny Valley.png
+  - goemon-2/non-playable-characters/Bunny General A.png
+  - killer-instinct/backgrounds/Tiger Shrine (Jago).png
   - lion-king/LionKingSheet1.gif
   - lion-king/LionKingSheet2.gif
   - lion-king/LionKingSheet3.gif
 
-machines, robots, old tech (50)
+machines, robots, old tech (52)
   - chrono-trigger/effects/Ayla's Techs.png
   - chrono-trigger/effects/Crono's Techs.png
   - chrono-trigger/effects/Dual Techs.png
@@ -2007,6 +2502,8 @@ machines, robots, old tech (50)
   - earthbound/maps/Belch's Factory.png
   - earthbound/maps/The Cave of the Past - The Devil's Machine.png
   - earthbound/non-playable-characters/The Slot Machine Brothers.png
+  - final-fantasy-6/world-of-balance-maps/Vector Ruins (Exterior).png
+  - goemon-2/vehicles/Fish Robot.png
   - mega-man-x/robotmasters/ArmoredArmadilloSheet.gif
   - mega-man-x/robotmasters/ChillPenguinSheet.gif
   - mega-man-x/robotmasters/LaunchOctopusSheet.gif
@@ -2030,7 +2527,7 @@ machines, robots, old tech (50)
   - terranigma/maps/Louran (Ruins - Exterior).png
   - terranigma/maps/Louran (Ruins - Interior).png
 
-effects: slashes, magic, explosions (91)
+effects: slashes, magic, explosions (106)
   - breath-of-fire-2/enemies/Fastman & Magicmas.png
   - chrono-trigger/effects/Ayla's Techs.png
   - chrono-trigger/effects/Crono's Techs.png
@@ -2122,6 +2619,21 @@ effects: slashes, magic, explosions (91)
   - final-fantasy-5/effects/Weapons Effects.png
   - final-fantasy-5/effects/White Magic Effects.png
   - final-fantasy-5/tilesets/Fire Powered Ship.png
+  - final-fantasy-6/effects/Cutscene Effects.png
+  - final-fantasy-6/effects/Dance Effects.png
+  - final-fantasy-6/effects/Enemy Skills Effects.png
+  - final-fantasy-6/effects/Esper Effects.png
+  - final-fantasy-6/effects/Item Effects.png
+  - final-fantasy-6/effects/Lores.png
+  - final-fantasy-6/effects/Magitek Effects.gif
+  - final-fantasy-6/effects/Skeans.gif
+  - final-fantasy-6/effects/Slots Effects.png
+  - final-fantasy-6/effects/Spell Effects 1.png
+  - final-fantasy-6/effects/Spell Effects 2.png
+  - final-fantasy-6/effects/Status Effects.png
+  - final-fantasy-6/effects/Weapons Effects.gif
+  - final-fantasy-6/effects/Weapons.png
+  - goemon-2/non-playable-characters/Sparkster.png
 
 
 failed on the site (0)

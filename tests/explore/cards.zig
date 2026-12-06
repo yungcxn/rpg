@@ -318,6 +318,38 @@ fn check_places(k: MenuKey) Fail!void {
     }
 }
 
+fn free_slot_of(c: Cards) ?u8 {
+    for (c.worn, 0..) |w, i| if (w == null) return @intCast(i);
+    return null;
+}
+
+fn gold_slot_of(c: Cards) ?u8 {
+    for (c.worn, 0..) |w, i| if (w) |card| if (Cards.info(card).gold) return @intCast(i);
+    return null;
+}
+
+fn check_put_on(a: MenuKey, card: Card, b: MenuKey) Fail!void {
+    const free = free_slot_of(a.cards) orelse {
+        if (b.picking != card or b.slot != 0 or b.anim != null) {
+            return menu_fail("a full belt must open the pick on slot 0", a, b, true);
+        }
+        return;
+    };
+    if (spec_wear(a.cards, card, free, true) == .worn) {
+        const anim = b.anim orelse return menu_fail("a free slot without a flight", a, b, true);
+        if (anim.slot != free or anim.card != card or b.picking != null) {
+            return menu_fail("a free slot flight off the spec", a, b, true);
+        }
+        return;
+    }
+    const gold = gold_slot_of(a.cards) orelse {
+        return menu_fail("a refusal without a gold", a, b, true);
+    };
+    if (b.picking != card or b.slot != gold or b.anim != null) {
+        return menu_fail("a gold on a free slot must open the pick on the gold", a, b, true);
+    }
+}
+
 fn check_menu_step(a: MenuKey, in: Menu.Input, may: bool, b: MenuKey) Fail!void {
     try check_places(b);
     try check_state(a.cards, .{ .ready = all_cards[0] }, b.cards);
@@ -374,7 +406,18 @@ fn check_menu_step(a: MenuKey, in: Menu.Input, may: bool, b: MenuKey) Fail!void 
                 return menu_fail("a wear began off the spec", a, b, may);
             }
         }
+        if (owned and may and !worn_at(a.cards, card.?)) try check_put_on(a, card.?, b);
     }
+    if (a.picking) |card| if (in.confirm and !in.back) {
+        const want = spec_wear(a.cards, card, a.slot, may) == .worn;
+        if (want != (b.anim != null)) return menu_fail("a pick off the spec", a, b, may);
+        if (want and (b.picking != null or b.anim.?.slot != a.slot or b.anim.?.card != card)) {
+            return menu_fail("a pick flight off the spec", a, b, may);
+        }
+        if (!want and (b.picking != card or b.slot != a.slot)) {
+            return menu_fail("a refused pick closed", a, b, may);
+        }
+    };
 }
 
 fn walk_menu(gpa: std.mem.Allocator, owned: Cards.Set) !usize {
@@ -387,6 +430,7 @@ fn walk_menu(gpa: std.mem.Allocator, owned: Cards.Set) !usize {
     try queue.append(gpa, start);
     var head: usize = 0;
     var offs: usize = 0;
+    var golds_opened: usize = 0;
     while (head < queue.items.len) : (head += 1) {
         const a = queue.items[head];
         try check_places(a);
@@ -397,11 +441,13 @@ fn walk_menu(gpa: std.mem.Allocator, owned: Cards.Set) !usize {
             const b = key_of(cards, m);
             try check_menu_step(a, in, may, b);
             offs += @intFromBool(b.anim != null and b.anim.?.way == .off and b.anim.?.t == 0);
+            if (a.anim == null and a.picking == null and b.picking != null and
+                free_slot_of(a.cards) != null) golds_opened += 1;
             const entry = try seen.getOrPut(gpa, b);
             if (!entry.found_existing) try queue.append(gpa, b);
         };
     }
-    return if (offs == 0) 0 else seen.count();
+    return if (offs == 0 or golds_opened == 0) 0 else seen.count();
 }
 
 test "card menu: a card is never in two places or lost, belt and binder agree at every tick" {

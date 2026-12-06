@@ -11,7 +11,7 @@
 //        [--tools Read,Grep,Glob] [--sealed] [--lane name] [--entry id]
 //   --lane: runs in ~/Documents/rpg-lanes/<name>, made from HEAD when missing (run from the main
 //   checkout), with lane defaults (3 usd, 300 turns, writing tools); --entry: that open.json
-//   entry turns running with its job and lane.
+//   entry turns running with its job and lane, made when missing.
 //        crew check [dir]: every job (agent/crew and below) still marked running: alive and
 //        for how long, or lost (its process gone, no end reported)
 // every job runs in auto permission mode: the same safety classifier as the main session
@@ -39,7 +39,7 @@ pub const Opts = struct {
 const lanes_dir = "Documents/rpg-lanes";
 const lane_usd = "3";
 const lane_turns = "300";
-const lane_tools = "Read,Grep,Glob,Bash,Write,Edit";
+const lane_tools = "Read,Grep,Glob,Bash,Write,Edit,Monitor";
 
 const rules =
     \\You are a crew member started by a tool, not talking to a person. Your whole brief is
@@ -51,7 +51,10 @@ const rules =
     \\your job dir; sum their results up in yours. Say when you are unsure instead of
     \\guessing. Answer in English. Context costs:
     \\read only the parts of files you need, cut long command output (build, test, logs)
-    \\to its tail or a grep of the errors, never dump it whole.
+    \\to its tail or a grep of the errors, never dump it whole. A long step (build, gate): run it
+    \\in the foreground with a timeout up to 600000; if it moves to the background, wait with
+    \\Monitor and an until loop, never sleep (sleep is blocked). Rewrite a file with Write or
+    \\Edit, never by shell redirection over it (the permission check denies that).
 ;
 
 pub const Result = struct {
@@ -133,9 +136,11 @@ pub fn run_job(
         offset += chunk.len;
         try stream.feed(arena, chunk);
         reader.interface.toss(chunk.len);
+        // a job that left background shells keeps claude alive after its result: done is done
+        if (stream.result != null) break;
     }
     try stream.finish(arena);
-    _ = try child.wait(io);
+    if (stream.result == null) _ = try child.wait(io);
     const parsed = stream.result orelse Result{
         .result = "no result event in run.jsonl",
         .is_error = true,
@@ -260,6 +265,18 @@ test "stream: a partial last line, no newline, still parses at the end" {
     try std.testing.expect(cut == null);
 }
 
+test "stream: partial message events never pass for the result, a text saying result neither" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const r = try feed_all(arena.allocator(), &.{
+        \\{"type":"stream_event","event":{"delta":{"type":"text_delta","text":"\"result\""}}}
+        \\
+        \\{"type":"result","result":"ok","num_turns":2}
+        \\
+    });
+    try std.testing.expectEqual(@as(u32, 2), r.?.num_turns);
+}
+
 test "stream: an error result keeps is_error, no result event gives null" {
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
@@ -366,7 +383,8 @@ fn open_lane(
     return path;
 }
 
-/// The entry turns running with its job and lane, so the board shows it from the start.
+/// The entry turns running with its job and lane, so the board shows it from the start; a
+/// missing entry is made, titled by the brief's first line.
 fn mark_running(
     io: Io,
     arena: std.mem.Allocator,
@@ -376,18 +394,43 @@ fn mark_running(
 ) !void {
     const root = Io.Dir.cwd();
     const open = try work.load(work.Open, io, arena, root, work.open_path);
-    const entries = try arena.dupe(work.Entry, open.entries);
-    for (entries) |*e| {
-        if (!std.mem.eql(u8, e.id, id)) continue;
-        e.state = .running;
-        e.at = try work.now(io, arena);
-        e.job = std.fs.path.basename(job);
-        if (lane) |l| e.lane = l;
-        const sorted = try work.sorted(arena, .{ .entries = entries });
-        const text = try work.render(arena, sorted);
-        return root.writeFile(io, .{ .sub_path = work.open_path, .data = text });
-    }
-    return error.UnknownEntry;
+    const at = try work.now(io, arena);
+    var entries: std.ArrayList(work.Entry) = .empty;
+    try entries.appendSlice(arena, open.entries);
+    const index = for (entries.items, 0..) |e, i| {
+        if (std.mem.eql(u8, e.id, id)) break i;
+    } else blk: {
+        const task_path = try std.fs.path.join(arena, &.{ job, "task.txt" });
+        const task = try root.readFileAlloc(io, task_path, arena, .unlimited);
+        try entries.append(arena, .{
+            .id = id,
+            .title = entry_title(task),
+            .state = .running,
+            .at = at,
+        });
+        break :blk entries.items.len - 1;
+    };
+    const e = &entries.items[index];
+    e.state = .running;
+    e.at = at;
+    e.job = std.fs.path.basename(job);
+    if (lane) |l| e.lane = l;
+    const sorted = try work.sorted(arena, .{ .entries = entries.items });
+    try root.writeFile(io, .{ .sub_path = work.open_path, .data = try work.render(arena, sorted) });
+}
+
+/// The brief's first line without a leading "Job: ", cut to the worklog's title length.
+pub fn entry_title(task: []const u8) []const u8 {
+    const line = task[0 .. std.mem.indexOfScalar(u8, task, '\n') orelse task.len];
+    const bare = if (std.mem.startsWith(u8, line, "Job: ")) line["Job: ".len..] else line;
+    return bare[0..@min(bare.len, work.max_title)];
+}
+
+test "a made entry is titled by the brief's first line, cut to the title length" {
+    try std.testing.expectEqualStrings("the board live", entry_title("Job: the board live\nmore"));
+    const long = "Job: " ++ "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" ++
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
+    try std.testing.expectEqual(work.max_title, entry_title(long).len);
 }
 
 pub fn parse(args: []const []const u8) !Opts {
@@ -446,15 +489,15 @@ fn tool_names(gpa: std.mem.Allocator, rules_list: []const u8) ![]const u8 {
 fn argv(gpa: std.mem.Allocator, o: Opts, prompt: []const u8) ![]const []const u8 {
     var out: std.ArrayList([]const u8) = .empty;
     try out.appendSlice(gpa, &.{
-        "claude",                     "-p",
-        "--model",                    o.model,
-        "--output-format",            "stream-json",
-        "--verbose",                  "--max-turns",
-        o.turns,                      "--max-budget-usd",
-        o.usd,                        "--tools",
-        try tool_names(gpa, o.tools), "--allowedTools",
-        o.tools,                      "--permission-prompts",
-        "none",
+        "claude",               "-p",
+        "--model",              o.model,
+        "--output-format",      "stream-json",
+        "--verbose",            "--include-partial-messages",
+        "--max-turns",          o.turns,
+        "--max-budget-usd",     o.usd,
+        "--tools",              try tool_names(gpa, o.tools),
+        "--allowedTools",       o.tools,
+        "--permission-prompts", "none",
     });
     try out.appendSlice(gpa, &.{ "--permission-mode", "auto" });
     try out.appendSlice(gpa, &.{
@@ -497,6 +540,9 @@ test "options: sonnet and read only by default, opus and caps on request" {
         if (std.mem.eql(u8, x, "--no-session-persistence")) persisted = true;
     }
     try std.testing.expect(streamed and persisted);
+    var partial = false;
+    for (a) |x| partial = partial or std.mem.eql(u8, x, "--include-partial-messages");
+    try std.testing.expect(partial);
     const auto = for (a, 0..) |x, i| {
         if (std.mem.eql(u8, x, "--permission-mode")) break std.mem.eql(u8, a[i + 1], "auto");
     } else false;

@@ -135,3 +135,7 @@ ranked (research's pick):
 3. record command + snapshots + hash traces + determinism test. S.
 4. fuzz targets + wider invariants. S-M. Needs a one time check that fuzz compiles.
 5. done 2026-12-02: sync validation, sheet lint, grade ratchet.
+crew denials (2026-12-06, all 35 run logs): 9 "sleep N; check" calls blocked in 7 lanes (the
+harness blocks sleep and points to Monitor, which lanes lacked: now in crew's lane tools and
+rules); 4 classifier denials: /tmp writes (right), a doc rewritten by shell redirection
+(agent-lean-2: use Write or Edit, now in crew's rules); 1 old non-auto prompt (werewolf-game).

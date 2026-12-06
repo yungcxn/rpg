@@ -1,13 +1,14 @@
 //! heavy: the machine slots every heavy step holds while it runs
 
 // heavy: the machine slots. Every heavy step (zig build, gate, blender, game runs, firefox)
-// runs holding one of 4 cpu slots; a game window also holds the one gpu slot. Each slot is
-// a flock on a file in /tmp: rpg-heavy.lock is cpu slot 1 (so `flock /tmp/rpg-heavy.lock`
-// callers still count), rpg-heavy-2.lock to -4 the others, rpg-gpu.lock the gpu.
+// runs holding one of 8 cpu slots (a new one only while 8 GB are free); a game window also
+// holds the one gpu slot. Each slot is a flock on a file in /tmp: rpg-heavy.lock is cpu slot 1
+// (so `flock /tmp/rpg-heavy.lock` callers still count), rpg-heavy-2.lock to -8 the others,
+// rpg-gpu.lock the gpu.
 // usage: zig run agent/tools/heavy.zig -- [--gpu] <cmd> [args...]
-//   waits for the first free cpu slot (a nonblocking flock over the 4 files, then a 100 ms
+//   waits for the first free cpu slot (a nonblocking flock over the 8 files, then a 100 ms
 //   sleep and again: ten wakeups a second, no busy loop; a blocking flock cannot wait on
-//   four files at once), with --gpu then also the gpu slot (the cpu slot first, always in
+//   eight files at once), with --gpu then also the gpu slot (the cpu slot first, always in
 //   that order, so two waiters can never hold one each and wait on the other), runs the
 //   command and exits with its code (a signal: 128 + n). SIGTERM, SIGINT and SIGHUP go on to
 //   the command. The slot fds close on exec (the command never keeps a slot after it ends)
@@ -20,7 +21,9 @@ const std = @import("std");
 const Io = std.Io;
 const linux = std.os.linux;
 
-pub const cpu_slots = 4;
+pub const cpu_slots = 8;
+/// a new cpu slot waits while less memory is free (a heavy run crashed the machine, 2026-11-28)
+pub const min_free_kib = 8 * 1024 * 1024;
 pub const default_dir = "/tmp";
 pub const dir_env = "RPG_HEAVY_DIR";
 pub const held_env = "RPG_HEAVY_HELD";
@@ -31,7 +34,9 @@ const forwarded = [_]linux.SIG{ .TERM, .INT, .HUP };
 
 /// The lock files, for tools that match a command against them (debt.zig).
 pub const lock_names = [_][]const u8{
-    "rpg-heavy.lock", "rpg-heavy-2.lock", "rpg-heavy-3.lock", "rpg-heavy-4.lock", gpu_name,
+    "rpg-heavy.lock",   "rpg-heavy-2.lock", "rpg-heavy-3.lock", "rpg-heavy-4.lock",
+    "rpg-heavy-5.lock", "rpg-heavy-6.lock", "rpg-heavy-7.lock", "rpg-heavy-8.lock",
+    gpu_name,
 };
 
 pub const tool_path = "agent/tools/heavy.zig";
@@ -99,7 +104,7 @@ fn try_files(io: Io, dir: []const u8, names: []const []const u8) !?struct { Io.F
     return null;
 }
 
-/// The first free cpu slot (lowest number), or null when all four are held.
+/// The first free cpu slot (lowest number), or null when all are held.
 pub fn try_cpu(io: Io, dir: []const u8) !?Slots {
     const got = try try_files(io, dir, lock_names[0..cpu_slots]) orelse return null;
     return .{ .cpu = got[0], .cpu_index = got[1] };
@@ -118,6 +123,10 @@ pub fn acquire(io: Io, dir: []const u8, need: Need) !Slots {
     var slots: Slots = .{};
     errdefer slots.release(io);
     while (need.cpu and slots.cpu == null) {
+        if (free_kib(io) < min_free_kib) {
+            try nap(io);
+            continue;
+        }
         if (try try_cpu(io, dir)) |got| slots = got else try nap(io);
     }
     while (need.first and !slots.holds_first()) {
@@ -127,6 +136,26 @@ pub fn acquire(io: Io, dir: []const u8, need: Need) !Slots {
         if (try try_gpu(io, dir)) |file| slots.gpu = file else try nap(io);
     }
     return slots;
+}
+
+/// MemAvailable from /proc/meminfo in KiB; unreadable counts as plenty (never blocks forever).
+fn free_kib(io: Io) u64 {
+    var buf: [4096]u8 = undefined;
+    const text = Io.Dir.cwd().readFile(io, "/proc/meminfo", &buf) catch return std.math.maxInt(u64);
+    return mem_available(text) orelse std.math.maxInt(u64);
+}
+
+pub fn mem_available(text: []const u8) ?u64 {
+    const key = "MemAvailable:";
+    const at = std.mem.indexOf(u8, text, key) orelse return null;
+    var it = std.mem.tokenizeScalar(u8, text[at + key.len ..], ' ');
+    return std.fmt.parseInt(u64, it.next() orelse return null, 10) catch null;
+}
+
+test "MemAvailable parses in KiB, a missing line is null" {
+    const text = "MemTotal:       65000000 kB\nMemAvailable:   52428800 kB\n";
+    try std.testing.expectEqual(@as(?u64, 52428800), mem_available(text));
+    try std.testing.expectEqual(@as(?u64, null), mem_available("MemTotal: 1 kB\n"));
 }
 
 fn nap(io: Io) !void {
@@ -196,14 +225,14 @@ fn tmp_dir_path(tmp: *std.testing.TmpDir, buf: []u8) ![]const u8 {
     return buf[0..n];
 }
 
-test "every free mask of 4 slots picks the lowest free one, none when all are held" {
+test "every free mask of the cpu slots picks the lowest free one, none when all are held" {
     const io = std.testing.io;
     var tmp = std.testing.tmpDir(.{});
     defer tmp.cleanup();
     var buf: [std.fs.max_path_bytes]u8 = undefined;
     const dir = try tmp_dir_path(&tmp, &buf);
 
-    var mask: u8 = 0;
+    var mask: u16 = 0;
     while (mask < 1 << cpu_slots) : (mask += 1) {
         var holders: [cpu_slots]?Io.File = @splat(null);
         for (&holders, 0..) |*h, i| {

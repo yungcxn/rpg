@@ -14,7 +14,7 @@ pub const done_path = "agent/done.jsonl";
 pub const debt_path = "agent/debt.json";
 pub const budgets_path = "agent/budgets.json";
 pub const max_done = 100;
-const max_title = 70;
+pub const max_title = 70;
 const max_note = 90;
 const max_notes = 3;
 const review_root = "Documents/rpg-review";
@@ -97,6 +97,7 @@ fn watch(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
     var side: u1 = 0;
     var text = try root.readFileAlloc(io, open_path, arenas[side].allocator(), .unlimited);
     var before = try std.json.parseFromSliceLeaky(Open, arenas[side].allocator(), text, .{});
+    var bad: u64 = 0;
     while (true) {
         try io.sleep(.fromMilliseconds(watch_ms), .awake);
         const next = &arenas[side +% 1];
@@ -105,7 +106,9 @@ fn watch(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
             continue;
         if (std.mem.eql(u8, fresh, text)) continue;
         const after = std.json.parseFromSliceLeaky(Open, next.allocator(), fresh, .{}) catch {
-            try out.print("open.json: not valid json (mid edit?)\n", .{});
+            const hash = std.hash.Wyhash.hash(0, fresh);
+            if (hash != bad) try out.print("open.json: not valid json (mid edit?)\n", .{});
+            bad = hash;
             try out.flush();
             continue;
         };

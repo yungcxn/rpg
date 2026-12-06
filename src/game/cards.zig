@@ -59,6 +59,11 @@ pub fn gold_worn(self: *const Cards, except: ?u8) bool {
     return false;
 }
 
+pub fn gold_slot(self: *const Cards) ?u8 {
+    for (self.worn, 0..) |w, i| if (w) |card| if (info(card).gold) return @intCast(i);
+    return null;
+}
+
 pub fn slot_of(self: *const Cards, card: Card) ?u8 {
     for (self.worn, 0..) |w, i| if (w == card) return @intCast(i);
     return null;
