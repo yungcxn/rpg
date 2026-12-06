@@ -102,6 +102,9 @@ A WINDING (pick). Verb: wind it down.
   Fatigue: winding in and out alternately cracks the drum. Winding one way only peens it, and
     winds it down faster.
   knock: a kite hauled down hits whatever is under it.
+  numbers (the user 2026-12-06): hauled, it stays tangled 60 ticks, then pays out to notch 5
+    and flies; peened after 3 hits one way; 2 changes of direction crack it: the reel stalls,
+    the kite hangs still, open 40 ticks, the cracks reset.
   nature: a winch's one job is to wind.
   answers: Hedgecutter (alternates by itself), Well Chain (hooks the slack wire), cyborg cannon
     from range.

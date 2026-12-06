@@ -202,3 +202,13 @@ frame) while the cpu work stays at 0.4 ms. That is the machine being busy (a win
 it with builds and test runs, load 4 to 9), not the game's own frame cost. A debug build adds
 the validation layers on top (not measured in a window).
 heavy.zig now holds a new slot while a window runs.
+
+build time decisions (the user 2026-12-06, lane build-time result in agent/crew/build-time-1):
+- the user always playtests ReleaseFast (sessions may use debug or a watcher, the user never):
+  the target is the ReleaseFast edit to play time (44 s with menu_pixel; the llvm floor ~20 s).
+- comptime data (overworld, robot tops, fit inked, ui faces, key widths, material, spots) moves
+  to binary representations: tools/<x>.zig host steps write a blob into .zig-cache (zig keys it
+  on the tool source and every input, so it never goes stale; nothing derived is committed); a
+  layout struct shared by tool and game, a layout stamp in the blob header the game checks at
+  comptime (catches writer and reader drift). A gate guard fails when one decl's analysis
+  passes ~2 s.
