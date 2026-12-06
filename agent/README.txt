@@ -57,8 +57,8 @@ is verified per playbooks/verify.txt before it counts as done: lean wherever zig
 not hold (unbounded input), the explorer or comptime only for finite logic walked whole;
 the main session checks each sub session's verify before the merge.
 
-play: zig build run is a debug build (vulkan validation layers on, safety checks); play with
-zig build run -Doptimize=ReleaseFast (kb/perf.txt).
+play: zig build run is a debug build (vulkan validation layers on, safety checks); the user
+always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisions).
 
 gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/tools/gate.zig
 - runs in parallel: zig build install test (no check: install does the same analysis),

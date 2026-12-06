@@ -156,6 +156,8 @@ combat:
   mage attack, no mage button anymore"): a scroll is a right hand weapon, the attack keys cast
   its spells; mana by landing blade hits. The saber is an old world relic, quick, more damage
   to robots, glows; the greatsword is armored while its blade comes.
+- scroll signs (2026-12-06, page scroll-icons): closed rolls on the blades' diagonal; spark slim,
+  cold, a blue cord; burst fat, warm, dark knobs, a red wax seal; the swap turns them as rolls.
 - arrows never walk, WASD walks (2026-12-06: "why would up down walk?"); in windows the arrows
   browse. The wolf: scratch on attack, heavy howls standing and pounces in a run (2026-12-06,
   asked as q and a).

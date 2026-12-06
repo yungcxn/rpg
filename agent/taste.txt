@@ -431,3 +431,5 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-06 hud (page hud-inventory): "id like in the review of the hud one line i guess its nice,
   we could move it 1-2 pixels to the top even there is a bit too much white screen. but i want
   left and right hand side by side so hearts and stamina are first."
+2026-12-06 scroll icons (page scroll-icons): rolls picked: "the two rolls look nice and the
+  turning aswell for rolls." (open sheets and today not picked)

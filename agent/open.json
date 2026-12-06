@@ -1,6 +1,171 @@
 {
   "entries": [
     {
+      "id": "creature-bits",
+      "title": "creature bits: collie night bedding, the drive's curve, the banger's c",
+      "state": "review",
+      "at": "2026-12-06 17:17",
+      "after": [],
+      "notes": [
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-creature-bits",
+      "lane": "creature-bits"
+    },
+    {
+      "id": "cards-review",
+      "title": "cards page: the 17 new silhouettes and the folio",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/cards-review-1/result.txt",
+        "drawn, never reviewed",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-cards-review",
+      "lane": "cards-review"
+    },
+    {
+      "id": "cyborg-phase-2",
+      "title": "cyborg phase 2: blaster, cannon, punch, saber, sounds",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/cyborg-2-1/result.txt",
+        "fix first: afterimages as picked (sky, blue, purple, smooth), not plain copies",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-cyborg-2",
+      "lane": "cyborg-2"
+    },
+    {
+      "id": "hud-bag-build",
+      "title": "build the one row hud and the lift and drop bag",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/hud-bag-1/result.txt",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-hud-bag",
+      "lane": "hud-bag"
+    },
+    {
+      "id": "human-round",
+      "title": "the unmorphed player's round: movement, specialties, levels",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/human-round-1/result.txt",
+        "human-kit and human-tools drafts done; q and a rounds on the tools next",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-human-round",
+      "lane": "human-round"
+    },
+    {
+      "id": "leopard-facings",
+      "title": "leopard right and up facings by the accepted method",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/leopard-facings-1/result.txt",
+        "base: agent/art/leopard/*_down.png; method and checks: rounds 12-14 in the round log",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-leopard-facings",
+      "lane": "leopard-facings"
+    },
+    {
+      "id": "perf-material",
+      "title": "perf: material 8 bit",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/perf-material-1/result.txt",
+        "sfx adpcm and an integer mixer wait on the user's ear (kb/perf.txt)",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-perf-material",
+      "lane": "perf-material"
+    },
+    {
+      "id": "scroll-icons",
+      "title": "scroll icons phase 2: the rolls on the sheet, hud signs turn",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/scroll-icons-2/result.txt",
+        "picked: rolls, icons and turn (taste.txt 2026-12-06)",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-scroll-icons-2",
+      "lane": "scroll-icons-2"
+    },
+    {
+      "id": "specialties-art",
+      "title": "specialties: art and sound pass",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/specialties-art-1/result.txt",
+        "lawn patch, the grazer's dark lamp blink, rim glint, collie dotted ring",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-specialties-art",
+      "lane": "specialties-art"
+    },
+    {
+      "id": "tree-crown",
+      "title": "tree crown fixes, then one combined reshoot",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/tree-pass-1/result.txt",
+        "lower right clumps lack wood; trunk top notch x 460-525 y 295-320",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-tree-pass",
+      "lane": "tree-pass"
+    },
+    {
+      "id": "vampire-game",
+      "title": "the vampire form in the game",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/vampire-game-1/result.txt",
+        "two sprites a frame: cold noble, dusk over it by dusk_keep(by_night)",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-vampire-game",
+      "lane": "vampire-game"
+    },
+    {
+      "id": "world-m6",
+      "title": "world: 3d tree species, undergrowth, the south forest band",
+      "state": "review",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/world-m6-1/result.txt",
+        "pine, birch, willow at the pond; brambles 3,11..14, logs, stumps",
+        "main review pending: lane unmerged"
+      ],
+      "page": "2026-12-06-world-m6",
+      "lane": "world-m6"
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -59,38 +224,118 @@
       ]
     },
     {
-      "id": "scroll-icons",
-      "title": "scroll icons: two clearly different scrolls, aligned, drawn signs",
+      "id": "kite",
+      "title": "the kite and reel in the game: art, wiring, Winding, sounds, page",
       "state": "running",
-      "at": "2026-12-06 16:46",
-      "after": [],
-      "notes": [
-        "the user: scrolls look bad, want them more different, not weirdly aligned icons",
-        "spark and burst: icon, and the hud sign poses (full, half, edge) drawn, not squeezed",
-        "rings kept for now (the user: nice for now)"
-      ],
-      "job": "scroll-icons-1",
-      "lane": "scroll-icons"
-    },
-    {
-      "id": "hud-bag-build",
-      "title": "build the one row hud and the lift and drop bag",
-      "state": "running",
-      "at": "2026-12-06 16:48",
+      "at": "2026-12-06 17:16",
       "after": [],
       "notes": [],
-      "job": "hud-bag-1",
-      "lane": "hud-bag"
+      "job": "kite-1",
+      "lane": "kite"
     },
     {
-      "id": "cards-review",
-      "title": "cards page: the 17 new silhouettes and the folio",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
+      "id": "pigeonhole",
+      "title": "the pigeonhole in the game: art, wiring, Decoy Parcel, sounds, page",
+      "state": "running",
+      "at": "2026-12-06 17:16",
+      "after": [],
+      "notes": [],
+      "job": "pigeonhole-1",
+      "lane": "pigeonhole"
+    },
+    {
+      "id": "bin-reps",
+      "title": "build time: comptime data as binary representations, the gate guard",
+      "state": "running",
+      "at": "2026-12-06 17:38",
+      "after": [],
+      "notes": [],
+      "job": "bin-reps-1",
+      "lane": "bin-reps"
+    },
+    {
+      "id": "build-time",
+      "title": "build time WAY too slow (the user): a real plan, not 15 % trims",
+      "state": "running",
+      "at": "2026-12-06 17:40",
       "after": [],
       "notes": [
-        "drawn, never reviewed"
-      ]
+        "lane done, unmerged: agent/crew/build-time-1/result.txt",
+        "known: one line edit 94-104 s, all analysis (perf.txt); map 11 s, fit 3 s",
+        "release fast adds llvm codegen of the whole game: unmeasured; watcher 0.2 s"
+      ],
+      "job": "build-time-1",
+      "lane": "build-time"
+    },
+    {
+      "id": "patch-tool",
+      "title": "recorded hand fix patches: a rasterize keeps hand edits",
+      "state": "running",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/px-tools-1/result.txt",
+        "px rasterize of the wolf loses 248 to 492 px of pounce rakes",
+        "re-exports flip tie pixels; only diffs laid onto the sheet (art.txt 0)"
+      ],
+      "job": "px-tools-1",
+      "lane": "px-tools"
+    },
+    {
+      "id": "structure-left",
+      "title": "structure check: drafts fail, the weld drops small lines",
+      "state": "running",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/px-tools-1/result.txt",
+        "tripod look a, crab looks a and c fail the check (drafts)",
+        "a group weld drops lines under 5 px: weld per pair"
+      ],
+      "job": "px-tools-1",
+      "lane": "px-tools"
+    },
+    {
+      "id": "tree-buds",
+      "title": "tree buds polish",
+      "state": "running",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/tree-pass-1/result.txt",
+        "rings follow petal count (mockup 5, 8, 8); bloom frame 5 plain, 4 flat",
+        "vampire level 5's centre dark and busy"
+      ],
+      "job": "tree-pass-1",
+      "lane": "tree-pass"
+    },
+    {
+      "id": "tree-dark-art",
+      "title": "tree: black out an unowned form branch's wood in the menu art",
+      "state": "running",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/tree-pass-1/result.txt",
+        "hands lane: a dark branch hides name and buds, but menu.png's branch wood still shows",
+        "the user asked: just blacked out; a mask or a dark variant per branch"
+      ],
+      "job": "tree-pass-1",
+      "lane": "tree-pass"
+    },
+    {
+      "id": "tree-menu",
+      "title": "skill tree menu: hold sound, light run, real names",
+      "state": "running",
+      "at": "2026-12-06 17:40",
+      "after": [],
+      "notes": [
+        "lane done, unmerged: agent/crew/tree-pass-1/result.txt",
+        "names and about lines are placeholders",
+        "the rise lands on the last node, not the trunk; a taller view shows dead frames"
+      ],
+      "job": "tree-pass-1",
+      "lane": "tree-pass"
     },
     {
       "id": "combat-classes",
@@ -100,250 +345,6 @@
       "after": [],
       "notes": [
         "frames, smear, particles, sounds, the specialty"
-      ]
-    },
-    {
-      "id": "creatures-next",
-      "title": "creatures: kite and pigeonhole",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "picked B (kb/creatures.txt, kb/mob-specialties.txt)",
-        "collie night bedding, the drive's curve; the banger's cone in debug view"
-      ]
-    },
-    {
-      "id": "human-round",
-      "title": "the unmorphed player's round: movement, specialties, levels",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "human-kit and human-tools drafts done; q and a rounds on the tools next",
-        "the user: the unmorphed player also has much to do",
-        "no throw or lift frames yet (the decoy pot floats)"
-      ]
-    },
-    {
-      "id": "leopard-game",
-      "title": "the leopard form in the game",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "roll and strike chain, night look, sound, wiring",
-        "morph in and out on a page first; its tree branch levels wired"
-      ]
-    },
-    {
-      "id": "patch-tool",
-      "title": "recorded hand fix patches: a rasterize keeps hand edits",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "px rasterize of the wolf loses 248 to 492 px of pounce rakes",
-        "re-exports flip tie pixels; only diffs laid onto the sheet (art.txt 0)"
-      ]
-    },
-    {
-      "id": "perf-material",
-      "title": "perf: material 8 bit",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "sfx adpcm and an integer mixer wait on the user's ear (kb/perf.txt)"
-      ]
-    },
-    {
-      "id": "scratch-cleanup",
-      "title": "trash finished scratch, about 2.5 GB",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
-        "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
-        "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
-      ]
-    },
-    {
-      "id": "specialties-art",
-      "title": "specialties: art and sound pass",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "lawn patch, the grazer's dark lamp blink, rim glint, collie dotted ring",
-        "the tripod stumble pose; effects and sounds unchecked by eye and ear",
-        "the ctl state line has no robot fields"
-      ]
-    },
-    {
-      "id": "structure-left",
-      "title": "structure check: drafts fail, the weld drops small lines",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "tripod look a, crab looks a and c fail the check (drafts)",
-        "a group weld drops lines under 5 px: weld per pair"
-      ]
-    },
-    {
-      "id": "tree-buds",
-      "title": "tree buds polish",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "rings follow petal count (mockup 5, 8, 8); bloom frame 5 plain, 4 flat",
-        "vampire level 5's centre dark and busy",
-        "tree-menu-2 materials never reached raster/materials.zig"
-      ]
-    },
-    {
-      "id": "tree-crown",
-      "title": "tree crown fixes, then one combined reshoot",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "lower right clumps lack wood; trunk top notch x 460-525 y 295-320",
-        "twigs dark wedges, vampire spurs low contrast",
-        "twigs as clumps along the twig (the user 2026-12-06); one reshoot"
-      ]
-    },
-    {
-      "id": "tree-menu",
-      "title": "skill tree menu: hold sound, light run, real names",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "names and about lines are placeholders",
-        "the rise lands on the last node, not the trunk; a taller view shows dead frames"
-      ]
-    },
-    {
-      "id": "ui-gaps",
-      "title": "ui gaps: page turns, action icons, stacks of 9, wolf sign",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "no text turns a page yet; the controls menu lacks action icons",
-        "the wolf form hides the weapon sign; pad glyphs only in controls",
-        "the share glyph weak"
-      ]
-    },
-    {
-      "id": "vampire-game",
-      "title": "the vampire form in the game",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "two sprites a frame: cold noble, dusk over it by dusk_keep(by_night)",
-        "eyes and glow as 2d overlays; mist, drain, shield, bats (kb/design.txt)",
-        "morph in and out on a page first; its tree branch levels wired"
-      ]
-    },
-    {
-      "id": "world-m6",
-      "title": "world: 3d tree species, undergrowth, the south forest band",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "pine, birch, willow at the pond; brambles 3,11..14, logs, stumps",
-        "props after; robots walk tall plants with legs showing, no rustle",
-        "taste: grid drawn props read amateur, 3d renders pass"
-      ]
-    },
-    {
-      "id": "comments-pass",
-      "title": "src comment pass: ~1177 comment lines in 139 files",
-      "state": "ready",
-      "at": "2026-12-05 23:20",
-      "after": [],
-      "notes": [
-        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
-        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
-        "why lines allowed (the user 2026-12-06)"
-      ]
-    },
-    {
-      "id": "agent-lean-cut",
-      "title": "agent/ cut against the code: 117k to 63k words",
-      "state": "ready",
-      "at": "2026-12-06 02:40",
-      "after": [],
-      "notes": [
-        "lane done unmerged (2.37 usd): 110.6k to 67.8k words; its gate red: linecap, lint",
-        "decision lines dropped: world-plan 44 to 11, enemy 19 to 9: check each",
-        "see followup-12-06"
-      ],
-      "lane": "agent-lean"
-    },
-    {
-      "id": "followup-12-06",
-      "title": "follow up: open items and questions from the 2026-12-06 lanes",
-      "state": "ready",
-      "at": "2026-12-06 02:40",
-      "after": [],
-      "notes": [
-        "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
-        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
-        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
-      ]
-    },
-    {
-      "id": "cyborg-phase-2",
-      "title": "cyborg phase 2: blaster, cannon, punch, saber, sounds",
-      "state": "ready",
-      "at": "2026-12-06 13:30",
-      "after": [],
-      "notes": [
-        "fix first: afterimages as picked (sky, blue, purple, smooth), not plain copies",
-        "levels: cannon and punch 5, saber 3; charge by holding attack (design.txt)",
-        "sound kit is still the human's"
-      ]
-    },
-    {
-      "id": "leopard-facings",
-      "title": "leopard right and up facings by the accepted method",
-      "state": "ready",
-      "at": "2026-12-06 15:05",
-      "after": [],
-      "notes": [
-        "base: agent/art/leopard/*_down.png; method and checks: rounds 12-14 in the round log",
-        "side head with a real snout (rounds 5, 6, 8: wedge, beak); back of head with spots"
-      ]
-    },
-    {
-      "id": "tree-dark-art",
-      "title": "tree: black out an unowned form branch's wood in the menu art",
-      "state": "ready",
-      "at": "2026-12-06 15:34",
-      "after": [],
-      "notes": [
-        "hands lane: a dark branch hides name and buds, but menu.png's branch wood still shows",
-        "the user asked: just blacked out; a mask or a dark variant per branch"
-      ]
-    },
-    {
-      "id": "build-time",
-      "title": "build time WAY too slow (the user): a real plan, not 15 % trims",
-      "state": "ready",
-      "at": "2026-12-06 15:43",
-      "after": [],
-      "notes": [
-        "known: one line edit 94-104 s, all analysis (perf.txt); map 11 s, fit 3 s",
-        "release fast adds llvm codegen of the whole game: unmeasured; watcher 0.2 s",
-        "look at: module split, fewer test artifacts, release cache, watcher to play"
       ]
     },
     {
@@ -617,6 +618,19 @@
       ]
     },
     {
+      "id": "leopard-game",
+      "title": "the leopard form in the game",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "leopard-facings"
+      ],
+      "notes": [
+        "roll and strike chain, night look, sound, wiring",
+        "morph in and out on a page first; its tree branch levels wired"
+      ]
+    },
+    {
       "id": "ref-sounds",
       "title": "reference sounds: the first freesound search",
       "state": "ready",
@@ -627,6 +641,35 @@
       "notes": [
         "refsound.zig built; ~25 files: animals, steps, machinery, ambience",
         "no ogg decoder in std for measuring"
+      ]
+    },
+    {
+      "id": "scratch-cleanup",
+      "title": "trash finished scratch, about 2.5 GB",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "hud-bag-build",
+        "scroll-icons"
+      ],
+      "notes": [
+        "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
+        "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
+        "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
+      ]
+    },
+    {
+      "id": "ui-gaps",
+      "title": "ui gaps: page turns, action icons, stacks of 9, wolf sign",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "hud-bag-build"
+      ],
+      "notes": [
+        "no text turns a page yet; the controls menu lacks action icons",
+        "the wolf form hides the weapon sign; pad glyphs only in controls",
+        "the share glyph weak"
       ]
     },
     {
@@ -644,16 +687,18 @@
       ]
     },
     {
-      "id": "agent-transfer",
-      "title": "move the code-dev method and memory rules into agent/",
+      "id": "comments-pass",
+      "title": "src comment pass: ~1177 comment lines in 139 files",
       "state": "ready",
-      "at": "2026-12-05 23:25",
+      "at": "2026-12-05 23:20",
       "after": [
-        "agent-lean-cut"
+        "vampire-game",
+        "cyborg-phase-2"
       ],
       "notes": [
-        "the skill becomes a pointer to agent/README.txt (the user)",
-        "memory rules: no stress tests, no gods, palette, review links, crew"
+        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
+        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
+        "why lines allowed (the user 2026-12-06)"
       ]
     },
     {
@@ -670,15 +715,72 @@
       ]
     },
     {
+      "id": "agent-lean-cut",
+      "title": "agent/ cut against the code: 117k to 63k words",
+      "state": "ready",
+      "at": "2026-12-06 02:40",
+      "after": [
+        "vampire-game",
+        "cyborg-phase-2"
+      ],
+      "notes": [
+        "lane done unmerged (2.37 usd): 110.6k to 67.8k words; its gate red: linecap, lint",
+        "decision lines dropped: world-plan 44 to 11, enemy 19 to 9: check each",
+        "see followup-12-06"
+      ],
+      "lane": "agent-lean"
+    },
+    {
+      "id": "followup-12-06",
+      "title": "follow up: open items and questions from the 2026-12-06 lanes",
+      "state": "ready",
+      "at": "2026-12-06 02:40",
+      "after": [
+        "vampire-game",
+        "cyborg-phase-2"
+      ],
+      "notes": [
+        "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
+        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
+        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
+      ]
+    },
+    {
       "id": "creatures-later",
       "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
       "state": "idea",
       "at": "2026-12-05 00:00",
       "after": [
-        "creatures-next"
+        "kite",
+        "pigeonhole"
       ],
       "notes": [
         "lamp heron, burning glass, murmuration, the mower reworked, the pike"
+      ]
+    },
+    {
+      "id": "rock-tiers",
+      "title": "rock obstacles in three tiers the cyborg punch breaks",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "cyborg-game"
+      ],
+      "notes": [
+        "charge 1, 3, 5; they gate routes"
+      ]
+    },
+    {
+      "id": "agent-transfer",
+      "title": "move the code-dev method and memory rules into agent/",
+      "state": "ready",
+      "at": "2026-12-05 23:25",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "the skill becomes a pointer to agent/README.txt (the user)",
+        "memory rules: no stress tests, no gods, palette, review links, crew"
       ]
     },
     {
@@ -693,18 +795,6 @@
       ],
       "notes": [
         "grid pages, once the morph feedback is built"
-      ]
-    },
-    {
-      "id": "rock-tiers",
-      "title": "rock obstacles in three tiers the cyborg punch breaks",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "cyborg-game"
-      ],
-      "notes": [
-        "charge 1, 3, 5; they gate routes"
       ]
     },
     {

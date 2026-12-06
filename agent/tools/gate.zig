@@ -116,6 +116,7 @@ pub fn main(init: std.process.Init) !void {
         const fp = try fingerprint(io, arena, root);
         var hex: [16]u8 = undefined;
         _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{fp});
+        try root.createDirPath(io, std.fs.path.dirname(stamp_path).?);
         try root.writeFile(io, .{ .sub_path = stamp_path, .data = &hex });
     }
     try out.print("{s}\n", .{if (green) "gate: green" else "gate: red"});
