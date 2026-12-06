@@ -733,3 +733,9 @@ the human (the user 2026-12-04, crew human-kit concept):
 - agent/reference is rebuilt by hand by the user, who writes its catalog (2026-12-06); after
   "art reference folder done" it is rescanned into a workable reference, and visual work
   starts by asking the user which references to draw from.
+- leopard method (the user 2026-12-06, after round 8): both 2 and 3 ("1 is not a generic
+  solution"): 2, the 3d render with a fixed downscale (bigger render, flat 3 tones, no loose
+  px, spots as placed clusters) as a generic raster improvement for every 3d sprite; 3, hand
+  pixeled keys (heads) built over reference sprites. Bodies: swagger and boxer at round 7's
+  33 px, 4 walk and 2 idle frames, the shoulder roll; movement is fine, fix only their visual
+  pixel bugs. Which references: a question for later, not now.

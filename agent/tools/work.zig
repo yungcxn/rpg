@@ -69,6 +69,8 @@ pub fn main(init: std.process.Init) !void {
         try format(io, arena, root);
     } else if (std.mem.eql(u8, cmd, "done") and args.len == 4) {
         try finish(io, arena, root, args[2], args[3]);
+    } else if (std.mem.eql(u8, cmd, "watch")) {
+        try watch(io, arena, root, out);
     } else if (std.mem.eql(u8, cmd, "lint")) {
         var reviews: ?Io.Dir = null;
         if (init.environ_map.get("HOME")) |h| {
@@ -80,9 +82,81 @@ pub fn main(init: std.process.Init) !void {
             std.process.exit(1);
         }
     } else {
-        std.debug.print("usage: work lint | fmt | tree [--short] | done <id> <how> | now\n", .{});
+        const usage = "usage: work lint | fmt | tree [--short] | done <id> <how> | now | watch\n";
+        std.debug.print(usage, .{});
         std.process.exit(2);
     }
+}
+
+const watch_ms = 1000;
+
+/// Polls open.json once a second and prints a line per entry added, gone or changed (state,
+/// after, notes, page), flushed at once: a session streams it to act on the user's edits.
+fn watch(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
+    var arenas = [2]std.heap.ArenaAllocator{ .init(gpa), .init(gpa) };
+    var side: u1 = 0;
+    var text = try root.readFileAlloc(io, open_path, arenas[side].allocator(), .unlimited);
+    var before = try std.json.parseFromSliceLeaky(Open, arenas[side].allocator(), text, .{});
+    while (true) {
+        try io.sleep(.fromMilliseconds(watch_ms), .awake);
+        const next = &arenas[side +% 1];
+        _ = next.reset(.retain_capacity);
+        const fresh = root.readFileAlloc(io, open_path, next.allocator(), .unlimited) catch
+            continue;
+        if (std.mem.eql(u8, fresh, text)) continue;
+        const after = std.json.parseFromSliceLeaky(Open, next.allocator(), fresh, .{}) catch {
+            try out.print("open.json: not valid json (mid edit?)\n", .{});
+            try out.flush();
+            continue;
+        };
+        try changes(before, after, out);
+        try out.flush();
+        side +%= 1;
+        text = fresh;
+        before = after;
+    }
+}
+
+pub fn changes(before: Open, after: Open, out: *Io.Writer) !void {
+    for (after.entries) |e| {
+        const old = before.entries[
+            index_of(before.entries, e.id) orelse {
+                try out.print("added {s} ({t}): {s}\n", .{ e.id, e.state, e.title });
+                continue;
+            }
+        ];
+        if (old.state != e.state) try out.print("{s}: {t} -> {t}\n", .{ e.id, old.state, e.state });
+        if (!same_list(old.after, e.after)) try out.print("{s}: after changed\n", .{e.id});
+        if (!same_list(old.notes, e.notes)) try out.print("{s}: notes changed\n", .{e.id});
+        if (!std.mem.eql(u8, old.page orelse "", e.page orelse "")) {
+            try out.print("{s}: page {s}\n", .{ e.id, e.page orelse "removed" });
+        }
+    }
+    for (before.entries) |e| {
+        if (index_of(after.entries, e.id) == null) try out.print("gone {s}\n", .{e.id});
+    }
+}
+
+fn same_list(a: []const []const u8, b: []const []const u8) bool {
+    if (a.len != b.len) return false;
+    for (a, b) |x, y| if (!std.mem.eql(u8, x, y)) return false;
+    return true;
+}
+
+test "watch: added, gone, state, notes and after changes, one line each" {
+    const e: Entry = .{ .id = "a", .title = "t", .state = .ready, .at = "2026-12-06 00:00" };
+    var moved = e;
+    moved.state = .waits;
+    moved.notes = &.{"q"};
+    const g: Entry = .{ .id = "g", .title = "gone", .state = .idea, .at = e.at };
+    const n: Entry = .{ .id = "n", .title = "new", .state = .ready, .at = e.at };
+    var buf: [256]u8 = undefined;
+    var w: Io.Writer = .fixed(&buf);
+    try changes(.{ .entries = &.{ e, g } }, .{ .entries = &.{ moved, n } }, &w);
+    try std.testing.expectEqualStrings(
+        "a: ready -> waits\na: notes changed\nadded n (ready): new\ngone g\n",
+        w.buffered(),
+    );
 }
 
 /// The local time stamp "YYYY-MM-DD HH:MM" (std has no time zones: the date tool knows).
