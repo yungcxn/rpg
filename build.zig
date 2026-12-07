@@ -13,10 +13,24 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-    const sheet_png = b.path("assets/sheet.png");
-    const normals_png = b.path("assets/normals.png");
-    const elevation_png = b.path("assets/elevation.png");
     const palette = b.createModule(.{ .root_source_file = b.path("src/game/art/palette.zig") });
+    // the drawn pngs plus the art derived from them (tools/afterimages.zig): every step reads these
+    const afterimages_mod = b.createModule(.{
+        .root_source_file = b.path("tools/afterimages.zig"),
+        .target = b.graph.host,
+        .optimize = .fast,
+        .imports = &.{.{ .name = "palette", .module = palette }},
+    });
+    const afterimages = b.addRunArtifact(b.addExecutable(.{
+        .name = "afterimages",
+        .root_module = afterimages_mod,
+    }));
+    for ([_][]const u8{ "sheet", "normals", "elevation" }) |drawn| {
+        afterimages.addFileArg(b.path(b.fmt("assets/{s}.png", .{drawn})));
+    }
+    const sheet_png = afterimages.addOutputFileArg("sheet.png");
+    const normals_png = afterimages.addOutputFileArg("normals.png");
+    const elevation_png = afterimages.addOutputFileArg("elevation.png");
     // the blade overlay cell's room: the game's sword overlay and the blade pack share it
     const blade_room = b.createModule(.{
         .root_source_file = b.path("src/game/art/blade_room.zig"),
@@ -407,6 +421,12 @@ pub fn build(b: *std.Build) void {
         listen_mod,
         px_mod,
         art_tests_mod,
+        b.createModule(.{
+            .root_source_file = b.path("tools/afterimages.zig"),
+            .target = b.graph.host,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "palette", .module = palette }},
+        }),
         flora_mod,
         loud_mod,
         lane_mod,

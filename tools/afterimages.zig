@@ -1,15 +1,14 @@
-//! bakes the cyborg dash's afterimages under its band: the lean as a dithered sky blue purple ramp
+//! build step: the cyborg dash's afterimages derived from its band in the drawn pngs
 
-// the user 2026-12-06: 2 or 3 afterimages, dithered between the picked tints, not plain blue.
-// The ramp runs along the whole trail, newest front sky, oldest back purple, each step an
-// ordered dither of two tints; older images thin out and the ink outline stays. Run after
-// every rasterize of agent/art/cyborg/sheet.txt, from the repo root:
-// zig run --dep png --dep palette -Mroot=agent/art/cyborg/afterimages.zig -Mpng=tools/png.zig
-//   -Mpalette=src/game/art/palette.zig
-// Writes rows 29..31, tx 0..35 of sheet, normals and elevation (age a, facing f at tx
-// (a * 3 + f) * 3; src/game/art/cyborg.zig afterimage reads it the same way).
+// the lean as a dithered sky blue purple ramp (the user 2026-12-06: 2 or 3 afterimages,
+// dithered between the picked tints, not plain blue). The ramp runs along the whole trail,
+// newest front sky, oldest back purple, each step an ordered dither of two tints; older images
+// thin out and the ink outline stays. Rows 29..31, tx 0..35 are build output (age a, facing f
+// at tx (a * 3 + f) * 3; src/game/art/cyborg.zig afterimage reads it the same way): the drawn
+// pngs keep them empty.
+// usage: afterimages <sheet.png> <normals.png> <elevation.png> then the three outputs
 const std = @import("std");
-const png = @import("png");
+const png = @import("png.zig");
 const palette = @import("palette");
 
 const tile = 16;
@@ -78,17 +77,37 @@ fn back_of(f: Facing, b: Box, x: usize, y: usize) f32 {
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.arena.allocator();
-    const names = [3][]const u8{ "assets/sheet.png", "assets/normals.png", "assets/elevation.png" };
+    const argv = try init.minimal.args.toSlice(gpa);
+    if (argv.len != 7) return error.Usage;
     var imgs: [3]png.Rgba = undefined;
-    for (&imgs, names) |*img, name| {
+    for (&imgs, argv[1..4]) |*img, name| {
         const bytes = try std.Io.Dir.cwd().readFileAlloc(io, name, gpa, .unlimited);
         img.* = try png.decode(gpa, bytes);
     }
+    for (imgs, argv[1..4]) |img, name| if (!owned_empty(img)) {
+        std.log.err("{s}: rows {d}..{d} tx 0..{d} are the build's afterimages, keep them empty", .{
+            name, dst_row, dst_row + cell - 1, owned_tiles - 1,
+        });
+        return error.AfterimageRowsDrawn;
+    };
+    bake(imgs);
+    for (imgs, argv[4..7]) |img, name| {
+        const data = try png.encode(gpa, img);
+        try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = name, .data = data });
+    }
+}
+
+fn owned_empty(img: png.Rgba) bool {
+    for (0..cell * tile) |y| for (0..owned_tiles * tile) |x| {
+        if (img.at(x, dst_row * tile + y)[3] != 0) return false;
+    };
+    return true;
+}
+
+// sheet, normals and elevation: the afterimages written into the owned rows
+fn bake(imgs: [3]png.Rgba) void {
     const sheet = imgs[0];
     const ink = rgba(.ink);
-    for (imgs) |img| for (0..cell * tile) |y| for (0..owned_tiles * tile) |x| {
-        img.at(x, dst_row * tile + y).* = .{ 0, 0, 0, 0 };
-    };
     for (0..ages) |age| for (std.enums.values(Facing), 0..) |f, fi| {
         const sx = (dash_tx[fi] + lean * cell) * tile;
         const sy = src_row * tile;
@@ -104,10 +123,6 @@ pub fn main(init: std.process.Init) !void {
             for (imgs[1..]) |img| img.at(dx + x, dy + y).* = img.at(sx + x, sy + y).*;
         };
     };
-    for (imgs, names) |img, name| {
-        const data = try png.encode(gpa, img);
-        try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = name, .data = data });
-    }
 }
 
 test "the ramp walks sky to blue to purple along the trail, dithered between neighbours" {
