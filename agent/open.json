@@ -60,6 +60,19 @@
       ]
     },
     {
+      "id": "weapon-levels",
+      "title": "blade levels in game: the old three, 3 looks, smears, hit particles",
+      "state": "running",
+      "at": "2026-12-07 19:58",
+      "after": [],
+      "notes": [
+        "steps 1-3 done, gate --gpu green: levels, 9 looks+smears, hits (flipbook particle)",
+        "next 4: tree words name the level, cold critic pass, review page pick vs game 8x",
+        "open: rock/bush hits show no look hit; lvl 3 +2 dmg trips the impact flash"
+      ],
+      "est": 240
+    },
+    {
       "id": "hit-stop-world-blend",
       "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
       "state": "idea",
@@ -679,19 +692,6 @@
         "decided 2026-12-04 kb/features.txt 163-164",
         "strips for human, wolf, cyborg, vampire, leopard",
         "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "est": 240
-    },
-    {
-      "id": "weapon-levels",
-      "title": "blade levels in game: the old three, 3 looks, smears, hit particles",
-      "state": "ready",
-      "at": "2026-12-07 11:45",
-      "after": [],
-      "notes": [
-        "high prio; decided kb/design.txt blade levels 2026-12-07 (looks, smears, hit particles)",
-        "drafts agent/crew/weapon-look-1 (keep until built); round log art/rounds/weapon-look.txt",
-        "every move and facing, in the 80 px cell (weapon-cell-80)"
       ],
       "est": 240
     },

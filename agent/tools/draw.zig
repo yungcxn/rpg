@@ -313,18 +313,19 @@ test "glint: a snow core with four pink arms" {
     try std.testing.expectEqual(@as(usize, 5), lit);
 }
 
+// the cyborg's beam sabers drawn row by row; the weapons' level looks: px/blade_looks.zig
 pub const Blade = struct {
     hand: [2]f64,
     deg: f64,
-    len: usize = 11,
-    style: Style = .rusty,
+    len: usize,
+    style: Style,
 };
 
-pub const Style = enum { rusty, great, saber, beam1, beam2, beam3 };
+pub const Style = enum { beam1, beam2, beam3 };
 
 const Color = palette.Color;
 
-const Row = struct { side: i32, color: Color, flecks: []const usize = &.{}, stop: usize = 0 };
+const Row = struct { side: i32, color: Color, stop: usize = 0 };
 
 const Look = struct {
     grip: usize,
@@ -338,34 +339,6 @@ const Look = struct {
 };
 
 const looks = std.enums.EnumArray(Style, Look).init(.{
-    .rusty = .{
-        .grip = 2,
-        .grip_color = .wine,
-        .hub = .rust,
-        .core = .snow,
-        .rows = &.{.{ .side = 1, .color = .sky, .flecks = &.{4} }},
-        .guard = &.{ 1.5, 1 },
-    },
-    .great = .{
-        .grip = 3,
-        .grip_color = .wine,
-        .hub = .rust,
-        .core = .snow,
-        .rows = &.{
-            .{ .side = -1, .color = .snow },
-            .{ .side = 1, .color = .sky, .flecks = &.{ 6, 11 } },
-        },
-        .guard = &.{ 2.5, 2, 1.5, 1 },
-    },
-    .saber = .{
-        .grip = 3,
-        .grip_color = .navy,
-        .hub = .snow,
-        .core = .snow,
-        .rows = &.{ .{ .side = -1, .color = .sky }, .{ .side = 1, .color = .sky } },
-        .guard = &.{},
-        .outline = .blue,
-    },
     .beam1 = .{
         .grip = 3,
         .grip_color = .navy,
@@ -429,12 +402,11 @@ pub fn blade(grid: Grid, spec: Blade) void {
         if (step < first_blade or step >= spec.len + first_blade) continue;
         for (look.rows) |row| {
             if (step + row.stop >= spec.len + first_blade) continue;
-            const fleck = std.mem.indexOfScalar(usize, row.flecks, step) != null;
             const neighbor = [2]i32{
                 point[0] + shade[0] * row.side,
                 point[1] + shade[1] * row.side,
             };
-            body.first(neighbor, if (fleck) .rust else row.color);
+            body.first(neighbor, row.color);
         }
     }
     const grip_at: f64 = @floatFromInt(look.grip);
@@ -467,58 +439,6 @@ pub fn blade(grid: Grid, spec: Blade) void {
 
 pub fn tip(spec: Blade) f64 {
     return @floatFromInt(looks.get(spec.style).grip + 1 + spec.len);
-}
-
-pub fn grip(style: Style) f64 {
-    return @floatFromInt(looks.get(style).grip);
-}
-
-pub fn streak(grid: Grid, spec: Blade, behind: f64) void {
-    const angle = spec.deg * std.math.pi / 180;
-    const dir = [2]f64{ @cos(angle), @sin(angle) };
-    const normal = [2]f64{ -dir[1], dir[0] };
-    const steps: i32 = @intFromFloat(@round(behind));
-    var step: i32 = -steps;
-    while (step < 0) : (step += 1) {
-        const step_f: f64 = @floatFromInt(step);
-        mark(grid, spec.hand, dir, normal, step_f, 0, .sky);
-        if (2 * step < -steps) continue;
-        mark(grid, spec.hand, dir, normal, step_f, -1, .blue);
-        mark(grid, spec.hand, dir, normal, step_f, 1, .blue);
-    }
-}
-
-fn mark(
-    grid: Grid,
-    hand: [2]f64,
-    dir: [2]f64,
-    normal: [2]f64,
-    along: f64,
-    across: f64,
-    color: Color,
-) void {
-    const point = [2]i32{
-        half_even(hand[0] + dir[0] * along + normal[0] * across),
-        half_even(hand[1] + dir[1] * along + normal[1] * across),
-    };
-    if (pixel(grid, point) == 0) put(grid, point, @backingInt(color));
-}
-
-test "streak: an afterimage behind the hand, no speed lines, the blade outline kept" {
-    var px: [32 * 16]u8 = @splat(0);
-    const grid: Grid = .{ .w = 32, .h = 16, .px = &px };
-    const spec: Blade = .{ .hand = .{ 8, 8 }, .deg = 0 };
-    blade(grid, spec);
-    streak(grid, spec, 6);
-    try std.testing.expectEqual(@backingInt(Color.sky), px[8 * 32 + 5]);
-    try std.testing.expectEqual(@backingInt(Color.blue), px[7 * 32 + 5]);
-    try std.testing.expectEqual(@as(u8, 0), px[7 * 32 + 2]);
-    try std.testing.expectEqual(@as(u8, 0), px[8 * 32 + 1]);
-    try std.testing.expectEqual(@as(u8, 0), px[4 * 32 + 12]);
-    try std.testing.expectEqual(@as(u8, 0), px[12 * 32 + 15]);
-    try std.testing.expectEqual(@backingInt(Color.ink), px[7 * 32 + 12]);
-    try std.testing.expectEqual(@as(u8, 0), px[4 * 32 + 10]);
-    try std.testing.expectEqual(@as(u8, 0), px[4 * 32 + 21]);
 }
 
 const max_body = 128;
@@ -579,18 +499,16 @@ test "half_even: halves go to the even neighbour, the rest to the nearest" {
     }
 }
 
-test "blade: grip, guard across, a lit core with a shadow row and a fleck, outlined" {
+test "blade: grip, hub, guard across, a lit core with its side row, outlined" {
     var px: [24 * 24]u8 = @splat(0);
     const grid: Grid = .{ .w = 24, .h = 24, .px = &px };
-    blade(grid, .{ .hand = .{ 4, 12 }, .deg = 0, .len = 11 });
+    blade(grid, .{ .hand = .{ 4, 12 }, .deg = 0, .len = 11, .style = .beam1 });
     const row = px[12 * 24 ..][0..24];
-    try std.testing.expectEqual(@backingInt(Color.wine), row[4]);
-    try std.testing.expectEqual(@backingInt(Color.rust), row[6]);
-    for (7..18) |x| try std.testing.expectEqual(@backingInt(Color.snow), row[x]);
-    try std.testing.expectEqual(@backingInt(Color.ink), row[3]);
-    try std.testing.expectEqual(@backingInt(Color.ink), row[19]);
-    try std.testing.expectEqual(@backingInt(Color.sky), px[13 * 24 + 7]);
-    try std.testing.expectEqual(@backingInt(Color.rust), px[13 * 24 + 8]);
-    try std.testing.expectEqual(@backingInt(Color.orange), px[11 * 24 + 6]);
-    try std.testing.expectEqual(@backingInt(Color.rust), px[13 * 24 + 6]);
+    try std.testing.expectEqual(@backingInt(Color.navy), row[4]);
+    try std.testing.expectEqual(@backingInt(Color.sky), row[7]);
+    for (8..20) |x| try std.testing.expectEqual(@backingInt(Color.snow), row[x]);
+    try std.testing.expectEqual(@backingInt(Color.blue), row[3]);
+    try std.testing.expectEqual(@backingInt(Color.blue), row[20]);
+    try std.testing.expectEqual(@backingInt(Color.sky), px[13 * 24 + 8]);
+    try std.testing.expectEqual(@backingInt(Color.blue), px[11 * 24 + 7]);
 }

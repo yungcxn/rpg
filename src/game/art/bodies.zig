@@ -147,6 +147,8 @@ pub const sword = struct {
     pub const room = blade_room;
     pub const frames = blade_pack.max_frames;
     pub const Source = blade_pack.Source;
+    pub const BladeLook = blade_pack.Look;
+    pub const looks = blade_pack.looks;
     // per class its weapon's spec names (blade_pack.zig): the swing is <weapon>, an arc
     // blades/<arc>_<weapon>, a smear blades/smear_<smear>_<weapon>; the wolf claws every arc
     const weapons = [_][]const u8{ "sword", "great", "saber" };
@@ -212,13 +214,27 @@ pub const sword = struct {
         return sets[class].get(smear);
     }
 
+    pub const hit_frames = blade_pack.hit_frames;
+    pub const hit_cell_px = blade_pack.hit_cell_px;
+
+    /// a look's hit frame f (px/blade_hits.zig): its box and the box's offset in the hit cell
+    pub fn hit(weapon: u2, look: BladeLook, f: usize) Shown {
+        const p = blade_pack.hit(weapon, look, f);
+        return .{
+            .cell = glowing(cell(p.tx, p.ty)),
+            .w = p.w,
+            .h = p.h,
+            .at = .{ @as(u32, p.cell_tx) * tile_px, @as(u32, p.cell_ty) * tile_px },
+        };
+    }
+
     /// a frame as drawn: its packed box (cell bits, size in tiles) and the box's px offset in
     /// the right facing blade cell
     pub const Shown = struct { cell: u32, w: u8, h: u8, at: [2]u32 };
 
     // the blade a phase shows: the block's, or on the slash and contact the move's own
     // smear's; null where nothing is inked
-    pub fn frame(b: Source, own: ?Source, dir: Dir, phase: u32) ?Shown {
+    pub fn frame(b: Source, own: ?Source, look: BladeLook, dir: Dir, phase: u32) ?Shown {
         const facing: usize = switch (dir) {
             .right, .left => 0,
             .down => 1,
@@ -230,7 +246,7 @@ pub const sword = struct {
             source = s;
             f = phase - smeared_phases[0];
         };
-        const p = blade_pack.frame(source, facing, f);
+        const p = blade_pack.frame(source, look, facing, f);
         if (p.w == 0) return null;
         return .{
             .cell = glowing(cell(p.tx, p.ty)),

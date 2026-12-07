@@ -77,8 +77,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-07 17:31",
-      "secs": 23.871,
+      "at": "2026-12-07 19:31",
+      "secs": 25.501251942,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -91,6 +91,25 @@
     {
       "at": "2026-12-07 15:45",
       "what": "flake: decls failed robot.zig tops at 2430 ms beside the gate's parallel build and gpu tests (2026-12-07); alone 1350 ms twice. Run decls after the build, or give it its own slot",
+      "note": ""
+    },
+    {
+      "at": "2026-12-07 19:31",
+      "secs": 37.32368672,
+      "budget": 20,
+      "cmd": "zig build install test",
+      "note": ""
+    },
+    {
+      "at": "2026-12-07 19:31",
+      "secs": 34.157713492,
+      "budget": 30,
+      "cmd": "zig run agent/tools/decls.zig",
+      "note": ""
+    },
+    {
+      "at": "2026-12-07 19:25",
+      "what": "flake: the px test binary (test-quick) failed once on 2026-12-07 with no failing test kept in the output; it passed 3 times alone and in the next test-quick. Keep the full output next time.",
       "note": ""
     }
   ]

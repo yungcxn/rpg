@@ -284,18 +284,23 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
             if (s.smear == .baked or !s.blade()) continue;
             const own = art.sword.smeared(@backingInt(w), s.smear) orelse return error.NoSmear;
             const b = art.sword.block(@backingInt(w), poses.get(s.motion).arc);
-            for (std.enums.values(Dir)) |d| for (0..art.sword.frames) |f| {
-                const phase: u32 = @intCast(f);
-                const shown = art.sword.frame(b, own, d, phase) orelse return error.NoBlade;
-                const plain = art.sword.frame(b, null, d, phase) orelse return error.NoBlade;
-                const smeared = phase >= 1 and phase <= 2;
-                try testing.expectEqual(smeared, shown.cell != plain.cell);
-                const cell: art.Cell = @bitCast(shown.cell);
-                var drawn: u8 = 0;
-                for (0..shown.w) |x| for (0..shown.h) |y| {
-                    if (!art.tile_empty(cell.tx + x, cell.ty + y)) drawn += 1;
-                };
-                try testing.expect(drawn > 0);
+            for (0..art.sword.looks) |l| for (std.enums.values(Dir)) |d| {
+                for (0..art.sword.frames) |f| {
+                    const phase: u32 = @intCast(f);
+                    const look: art.sword.BladeLook = @intCast(l);
+                    const shown = art.sword.frame(b, own, look, d, phase) orelse
+                        return error.NoBlade;
+                    const plain = art.sword.frame(b, null, look, d, phase) orelse
+                        return error.NoBlade;
+                    const smeared = phase >= 1 and phase <= 2;
+                    try testing.expectEqual(smeared, shown.cell != plain.cell);
+                    const cell: art.Cell = @bitCast(shown.cell);
+                    var drawn: u8 = 0;
+                    for (0..shown.w) |x| for (0..shown.h) |y| {
+                        if (!art.tile_empty(cell.tx + x, cell.ty + y)) drawn += 1;
+                    };
+                    try testing.expect(drawn > 0);
+                }
             };
         }
     }
@@ -347,19 +352,23 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
         var it = reached(p.fighter()).iterator();
         while (it.next()) |m| {
             p.move = m;
-            for (std.enums.values(Dir)) |d| for (0..art.sword.frames) |f| {
-                const phase: u32 = @intCast(f);
-                const shown = art.sword.frame(p.blade_block(), p.smeared(), d, phase) orelse
-                    continue;
-                const cell: art.Cell = @bitCast(shown.cell);
-                const sides = cut_sides(shown);
-                if (std.mem.allEqual(bool, &sides, false)) continue;
-                hits += 1;
-                std.debug.print("cut: {t} {t} {t} {t} phase {d} cell {d},{d}", .{
-                    id, p.fighter(), m, d, phase, cell.tx, cell.ty,
-                });
-                for (sides, "lrud") |cut, side| if (cut) std.debug.print(" {c}", .{side});
-                std.debug.print("\n", .{});
+            for (0..art.sword.looks) |l| for (std.enums.values(Dir)) |d| {
+                for (0..art.sword.frames) |f| {
+                    const phase: u32 = @intCast(f);
+                    const look: art.sword.BladeLook = @intCast(l);
+                    const blade = p.blade_block();
+                    const shown = art.sword.frame(blade, p.smeared(), look, d, phase) orelse
+                        continue;
+                    const cell: art.Cell = @bitCast(shown.cell);
+                    const sides = cut_sides(shown);
+                    if (std.mem.allEqual(bool, &sides, false)) continue;
+                    hits += 1;
+                    std.debug.print("cut: {t} {t} {t} {t} phase {d} cell {d},{d}", .{
+                        id, p.fighter(), m, d, phase, cell.tx, cell.ty,
+                    });
+                    for (sides, "lrud") |cut, side| if (cut) std.debug.print(" {c}", .{side});
+                    std.debug.print("\n", .{});
+                }
             };
         }
     };

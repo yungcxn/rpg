@@ -227,13 +227,13 @@ const commands = [_]Command{
     },
     .{
         .name = "blade",
-        .args = "<spec>",
+        .args = "<spec> [level 1-3] [left right up down]",
         .help =
         \\print sword overlay frames side by side (for `put`); spec lines: `size W H`, then per
-        \\frame `frame hand <x> <y> ang <deg> [len <px>] [style rusty|great|saber] [smear <cx>
-        \\<cy> <r> <from> <to> <thick>] [streak <px>]`: a band smear (`Wyyb`, 35 % at its tail)
-        \\under the blade (`draw.blade`); a stab's streak (`draw.streak`): an afterimage <px>
-        \\behind the hand; a frame without a hand has no blade; `rake <cx> <cy> <r> <from> <to>
+        \\frame `frame hand <x> <y> ang <deg> [len <px>] [style sword|great|saber|beam1-3] [smear
+        \\<cx> <cy> <r> <from> <to> <thick>] [streak <px>]`: a weapon draws in its level's look
+        \\(px/blade_looks.zig: blade, its smear along the tip's arc, a stab's band), a beam row by
+        \\row (`draw.blade`); a frame without a hand has no blade; `rake <cx> <cy> <r> <from> <to>
         \\<thick> <gap> <stagger> <glyphs> [erode]`: three claw marks (`draw.rake`, the wolf's
         \\claws; erode: the share gone from each mark's tail, for the fading frame); `glint <x>
         \\<y>`: a hit glint (`draw.glint`), after the rakes
@@ -468,6 +468,8 @@ test {
     _ = tree_bake;
     _ = rake;
     _ = blade;
+    _ = @import("px/blade_looks.zig");
+    _ = @import("px/blade_hits.zig");
     _ = @import("px/overlay.zig");
     _ = pose;
     _ = compose;

@@ -682,6 +682,33 @@ pub fn card_context(self: *const Game) Cards.Context {
     };
 }
 
+// the tree class a weapon levels with (kb/design.txt blade levels); scrolls and forms have none
+fn class_of(w: combat.Weapon) ?Tree.Class {
+    return switch (w) {
+        .rusty => .hedgecutter,
+        .great => .bridgebreaker,
+        .saber => .wren,
+        .spear => .reach,
+        .daggers => .shears,
+        .maul => .boulderhead,
+        .chain => .chain,
+        .spark, .burst, .claws, .strikes => null,
+    };
+}
+
+/// the levels a weapon has over its first: each +1 damage and its next look
+pub fn blade_gain(self: *const Game, w: combat.Weapon) u2 {
+    const class = class_of(w) orelse return 0;
+    return self.tree.blade_level(class) - 1;
+}
+
+/// the look the player's blade shows: its level's, where the weapon swings its own blade art
+pub fn blade_look(self: *const Game) art.sword.BladeLook {
+    const w = self.player.fighter();
+    if (self.player.blade_class() != @backingInt(w)) return 0;
+    return self.blade_gain(w);
+}
+
 fn step_ui(self: *Game) void {
     const u = &self.ui;
     u.talk.set(self.talk != null);

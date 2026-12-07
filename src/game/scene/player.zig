@@ -26,9 +26,10 @@ comptime {
     if (pack.FeetUp != @FieldType(art.Size, "feet_up")) @compileError("pack feet up: Size's");
 }
 
-fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
+fn sword_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack or p.fighter() == .strikes) return null;
-    const shown = art.sword.frame(p.blade_block(), p.smeared(), p.dir, p.swing_phase()) orelse
+    const phase = p.swing_phase();
+    const shown = art.sword.frame(p.blade_block(), p.smeared(), look, p.dir, phase) orelse
         return null;
     var c: art.Cell = @bitCast(shown.cell);
     c.flip = p.dir == .left;
@@ -73,7 +74,7 @@ test "the sword overlay stands on the player's feet (its shadow and light count 
         g.player.dir = d;
         if (!at_phase(&g.player, f)) continue;
         const me = g.player.sprite_at(0);
-        const sw = sword_sprite(&g.player, me) orelse continue;
+        const sw = sword_sprite(&g.player, 0, me) orelse continue;
         const size: art.Size = @bitCast(sw.size);
         try std.testing.expect(!size.flat);
         const feet_up: f32 = @floatFromInt(size.feet_up);
@@ -86,9 +87,12 @@ test "the sword overlay stands on the player's feet (its shadow and light count 
 }
 
 test "every packed blade frame's feet fit the sprite's feet fields, either facing" {
-    for (0..pack.names.len) |source| for ([_]Dir{ .right, .down, .up }) |d| {
+    const facings = [_]Dir{ .right, .down, .up };
+    for (0..pack.names.len) |source| for (0..pack.looks) |l| for (facings) |d| {
         for (0..art.sword.frames) |f| {
-            const shown = art.sword.frame(@intCast(source), null, d, @intCast(f)) orelse continue;
+            const look: art.sword.BladeLook = @intCast(l);
+            const shown = art.sword.frame(@intCast(source), null, look, d, @intCast(f)) orelse
+                continue;
             const feet = box_feet(shown);
             const x_most = std.math.maxInt(pack.FeetX);
             try std.testing.expect(feet[0] >= -x_most and feet[0] <= x_most);
@@ -110,7 +114,7 @@ test "every blade frame's box lies in the blade cell at its place, the left faci
         const before: f32 = if (d == .left) room.right else room.left;
         try std.testing.expectEqual(frame_left - before, corner[0]);
         try std.testing.expectEqual(me.y + frame_offset[1] - room.up, corner[1]);
-        const sw = sword_sprite(&g.player, me) orelse continue;
+        const sw = sword_sprite(&g.player, 0, me) orelse continue;
         const size: art.Size = @bitCast(sw.size);
         const cell_px: [2]f32 = .{ @floatFromInt(room.cell_px[0]), @floatFromInt(room.cell_px[1]) };
         try std.testing.expect(sw.x >= corner[0] and sw.y >= corner[1]);
@@ -180,7 +184,7 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
         const body = carry.body(game, me) orelse game.player.drawn(me);
         dyn.add_keyed(body, feet_key);
         vampire_eyes.add(dyn, game, body, feet_key);
-        if (sword_sprite(&game.player, me)) |sw| {
+        if (sword_sprite(&game.player, game.blade_look(), me)) |sw| {
             const side = game.player.dir == .left or game.player.dir == .right;
             const behind = game.player.dir == .up or (side and game.player.swing_phase() == 0);
             const shift = if (behind) bias.sword_behind else bias.sword_front;

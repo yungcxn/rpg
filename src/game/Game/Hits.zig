@@ -72,7 +72,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
     const w = self.player.fighter();
     const box = further(blade, self.player.dir, self.edge.reach(w));
     const had = self.swing.landed or self.swing.robots != 0;
-    const honed = s.damage + self.edge.bonus(w);
+    const honed = s.damage + self.edge.bonus(w) + self.blade_gain(w);
     if (!self.swing.kicked) {
         self.swing.kicked = true;
         Effects.graze(self, box);
@@ -84,6 +84,9 @@ pub fn strike(self: *Game, blade: [4]f32) void {
             .right => 1,
             else => if (self.dummy.hits % 2 == 0) -1 else 1,
         }, honed);
+        const d = self.world.dummy;
+        const at = [2]f32{ d[0] + Dummy.hit_at[0], d[1] + Dummy.hit_at[1] };
+        Effects.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
         gain_mana(self, 1);
     }
     for (0..self.robots.n) |i| {
@@ -97,6 +100,8 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         const from = self.player.feet_middle();
         const sound = sounds_of(w).hit;
         const blow = Fatigue.blow_of(s.motion, self.player.move);
+        const m = self.robots.middle(i);
+        Effects.blade_hit(self, m, m[1] + Game.feet_dy(self.robots.kind[i]), from);
         gain_mana(self, @floatFromInt(hit_machine(self, i, blow, damage, poise, from, sound)));
     }
     if (!had and (self.swing.landed or self.swing.robots != 0))

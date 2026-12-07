@@ -244,11 +244,14 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
             const s = player.arcs.get(a).get(d);
             for (0..s.frames) |f| try std.testing.expect(block_drawn(s.tx + f * s.w, s.ty, s.w, 2));
         }
-        for (0..3) |w| for (std.enums.values(Dir)) |d| for (0..sword.frames) |f| {
-            const b = sword.block(@intCast(w), a);
-            const shown = sword.frame(b, null, d, @intCast(f)) orelse return error.NoBlade;
-            const c: Cell = @bitCast(shown.cell);
-            try std.testing.expect(block_drawn(c.tx, c.ty, shown.w, shown.h));
+        for (0..3) |w| for (0..sword.looks) |look| for (std.enums.values(Dir)) |d| {
+            for (0..sword.frames) |f| {
+                const b = sword.block(@intCast(w), a);
+                const shown = sword.frame(b, null, @intCast(look), d, @intCast(f)) orelse
+                    return error.NoBlade;
+                const c: Cell = @bitCast(shown.cell);
+                try std.testing.expect(block_drawn(c.tx, c.ty, shown.w, shown.h));
+            }
         };
     }
 }
@@ -257,7 +260,7 @@ test "the wolf's claw blocks: marks on strike, contact and fade, clear on wind u
     const claws = [_]sword.Source{ sword.block(3, .swing), sword.pounce };
     for (claws) |b| for (std.enums.values(Dir)) |d| {
         for (0..sword.frames) |f| {
-            const drawn = sword.frame(b, null, d, @intCast(f)) != null;
+            const drawn = sword.frame(b, null, 0, d, @intCast(f)) != null;
             try std.testing.expectEqual(f > 0 and f < sword.frames - 1, drawn);
         }
     };

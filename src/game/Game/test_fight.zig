@@ -198,6 +198,24 @@ test "blade hits fill mana; the saber takes more from robots" {
     try t.expectEqual(dealt_f * combat.mana_per_damage, g.mana);
 }
 
+test "a blade level deals +1 and shows its next look, on its own class only" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    _ = robot_target(&g, 26);
+    g.tree.owned.insert(.blade_root);
+    g.tree.owned.insert(.wren_rule);
+    g.tree.owned.insert(.wren_art);
+    g.player.weapon = .saber;
+    try t.expectEqual(@as(art.sword.BladeLook, 2), g.blade_look());
+    g.player.weapon = .rusty;
+    try t.expectEqual(@as(art.sword.BladeLook, 0), g.blade_look());
+    g.player.weapon = .saber;
+    g.step(press(.attack));
+    for (0..30) |_| g.step(.empty);
+    const dealt = combat.spec(.saber, .light1).damage + combat.classes.get(.saber).robot_bonus + 2;
+    try t.expectEqual(@as(u8, grazer.hp - dealt), g.robots.hp[0]);
+}
+
 test "the nova hits every robot around the player" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
