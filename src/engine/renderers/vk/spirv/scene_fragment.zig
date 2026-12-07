@@ -136,7 +136,7 @@ fn surface_bits(word: u32, quad: u32) u32 {
         (pc.flags >> L.glow_mask_shift >> @intCast(index)) & 1 != 0;
     return gbuf.put("index", index) | gbuf.put("normal", mat & 31) |
         gbuf.put("height", mat >> 5 & 3) | gbuf.put("emissive", @intFromBool(glows)) |
-        gbuf.put("lit", @intFromBool(L.get(L.Quad, "screen", quad) == 0));
+        gbuf.put("lit", @intFromBool(L.get(L.Quad, "unlit", quad) == 0));
 }
 
 export fn main() callconv(.{ .spirv_fragment = .{} }) void {

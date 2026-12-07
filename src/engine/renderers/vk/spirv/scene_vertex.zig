@@ -58,6 +58,7 @@ export fn main() callconv(.spirv_vertex) void {
         const phase: u32 = @intFromFloat(@abs(s.x + s.y) / L.tile_px);
         org = anim.origin(s.cell, w, h, pc.time, phase);
         const screen = L.get(L.Size, "screen", s.size) != 0;
+        const unlit = screen or L.get(L.Size, "unlit", s.size) != 0;
         const x0 = if (screen) s.x else s.x - pc.cam[0];
         const y0 = if (screen) s.y else s.y - pc.cam[1];
         uv = .{ cx * w_px, cy * h_px };
@@ -65,7 +66,7 @@ export fn main() callconv(.spirv_vertex) void {
         quad = L.put(L.Quad, "w_px", w * L.tile_px) |
             L.put(L.Quad, "h_px", h * L.tile_px) |
             L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |
-            L.put(L.Quad, "screen", @intFromBool(screen)) |
+            L.put(L.Quad, "unlit", @intFromBool(unlit)) |
             L.put(L.Quad, "glow", L.get(L.Cell, "glow", s.cell)) |
             L.put(L.Quad, "sway", L.get(L.Cell, "sway", s.cell)) |
             L.put(L.Quad, "flat", L.get(L.Size, "flat", s.size)) |

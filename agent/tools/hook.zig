@@ -185,6 +185,8 @@ fn board(io: Io) !void {
 }
 
 fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
+    try out.writeAll("== mode: ask the user first (Q&A tool, agent/rules.txt modes): " ++
+        "orchestrated-subsessions or solo-sequential?\n");
     if (work.load(work.Open, io, gpa, root, work.open_path)) |open| {
         try out.print("== {s} (work tree --short; the board shows the whole tree)\n", .{
             work.open_path,

@@ -1,7 +1,10 @@
-# the vampire's face facing right (left mirrors it), at the face mark (anchor 2.9 0.4): a
-# brow over a one px orange eye, a sky hollow under the cheekbone, wine lips at the front;
-# . keeps the 3d pixels
-.kk
-.o.
-y..
-..w
+# the vampire's face facing right (left mirrors it), at the face mark (anchor 5.9 0.4): take c
+# of review 2026-12-04-vamp-wolf-2 (the picked eyes), its face box copied pixel for pixel: a
+# pink eye with a red px behind it and one up front on the brow, sky skin, a snow cheekbone,
+# navy hair behind, the ink profile and wine lips; the game draws this box unlit
+# (scene/vampire_eyes.zig); . keeps the 3d pixels
+nnnnkr
+nnyrik
+nnyyWk
+nnyWkw
+yyWWk.

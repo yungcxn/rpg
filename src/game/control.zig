@@ -20,13 +20,15 @@
 //                         the day's own
 //   give <item> [n]       put an item into the inventory (lantern apple), left items in hand
 //   scariness <1..3>      own the werewolf's scariness upgrades up to that level (the look)
+//   node <name> [off]     own a skill tree node (red_eyes ..: tree.Node tags), off drops it
 //   cards <all|none|name..>  own every card, none (worn ones come off), or add the named
 //                         ones (slow_soul short_fuse ..: the Card tags)
 //   wear <card> [slot]    own and wear that card in slot 0..2 (0 by default), anywhere
 //   hit <half_hearts> [dx dy]  a machine's hit on the player from dx, dy px off its feet
 //                         (8 0 by default), as a lunge lands it: worn perks may take it
-//   form <human|wolf|cyborg>  the player is that form at once (the morph key changes by the
-//                         rules, with the gauge and the change; this is for play and tests)
+//   form <human|wolf|cyborg|vampire>  the player is that form at once (the morph key changes
+//                         by the rules, with the gauge and the change; this is for play and
+//                         tests)
 //   fresh                 a new game as a player starts it: no dev items, no rings or scrolls
 //   dev                   a new game as zig build run starts it (Game.init: the dev start);
 //                         a recording opens with it so the replay starts where the play did
@@ -65,10 +67,12 @@ const R = @import("engine").Renderer;
 const debug = @import("debug.zig");
 const perf = @import("perf.zig");
 const Player = @import("Player.zig");
+const Tree = @import("tree.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
     "debug probe perf " ++
-    "give scariness cards wear hit form fresh dev robot kind shot golden replay expect quit; " ++
+    "give scariness node cards wear hit form fresh dev robot kind shot golden replay expect " ++
+    "quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
 
@@ -292,6 +296,13 @@ pub const Control = struct {
             if (n < 1 or n > 3) return "err level 1 to 3";
             game.tree.owned.setPresent(.scariness_2, n >= 2);
             game.tree.owned.setPresent(.scariness_3, n >= 3);
+            return "ok";
+        }
+        if (eql(cmd, "node")) {
+            const node = std.meta.stringToEnum(Tree.Node, it.next() orelse "") orelse
+                return "err no such node";
+            const off = std.mem.eql(u8, it.next() orelse "", "off");
+            game.tree.owned.setPresent(node, !off);
             return "ok";
         }
         if (eql(cmd, "cards")) return own_cards(&game.cards, &it);
@@ -629,6 +640,20 @@ test "cards owns every card, none, or the named ones; a bad name changes nothing
     try t.expectEqualStrings("ok", c.command("cards none", &g, v, &buf).?);
     try t.expectEqual(@as(u8, 0), g.cards.worn_count());
     try t.expectEqual(@as(usize, 0), g.cards.down.count());
+}
+
+test "node owns a tree node, off drops it, a bad name is an error" {
+    const t = std.testing;
+    const world = @import("world.zig");
+    var g = Game.init(&world.overworld);
+    var c: Control = .{};
+    var buf: [512]u8 = undefined;
+    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", c.command("node red_eyes", &g, v, &buf).?);
+    try t.expectEqual(@as(u3, 1), g.tree.level(.eyes));
+    try t.expectEqualStrings("ok", c.command("node red_eyes off", &g, v, &buf).?);
+    try t.expectEqual(@as(u3, 0), g.tree.level(.eyes));
+    try t.expect(std.mem.startsWith(u8, c.command("node blue_eyes", &g, v, &buf).?, "err"));
 }
 
 test "commands drive the sim" {

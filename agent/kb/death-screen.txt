@@ -134,7 +134,7 @@ shared by every concept:
   lantern a firefly lands on the hand and its glow is the last, then it creeps off into
   the grass (low and sideways: never up, that reads as a soul leaving). Wolf: the sand eyes
   dim in 3 steps. Cyborg: the red lens fails like a weak led (on 4 off 2, on 2 off 6, on 1
-  off 12, off). Vampire: the orange eyes close (2 frames). Leopard later.
+  off 12, off). Vampire: the red eyes close (2 frames). Leopard later.
 - t 230-250: the land at its night ramp, never ink: a navy shape of the place, no light.
 - restart (t 250-330): the new game starts at dawn (hour 5, not 8): at the spawn the sky
   light rises over 80 ticks, one lark, then two, the player sits up and stands.

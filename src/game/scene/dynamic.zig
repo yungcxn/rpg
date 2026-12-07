@@ -8,12 +8,13 @@ const robots_mod = @import("../robots.zig");
 const tripod = @import("../tripod.zig");
 const poise = @import("poise.zig");
 const fatigue = @import("fatigue.zig");
+const vampire_eyes = @import("vampire_eyes.zig");
 
 const Dynamic = @This();
 pub const Keyed = struct { s: art.Sprite, key: f32 };
 
 pub const max = 192 + particles.max + robots_mod.max * (poise.bar_w + 2) +
-    robots_mod.max * fatigue.sprites_most + tripod.max_sprites;
+    robots_mod.max * fatigue.sprites_most + tripod.max_sprites + vampire_eyes.max_sprites;
 
 pub const ground_max = 192;
 

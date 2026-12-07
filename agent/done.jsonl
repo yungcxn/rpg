@@ -1,6 +1,3 @@
-{"at":"2026-12-06 12:44","id":"q-mob-band","title":"banger: may it hiss and bang unseen, past the screen edge?","how":"answered: band generic and big; mobs aggro radius or live with sounds (kb/design.txt)"}
-{"at":"2026-12-06 12:49","id":"leopard-10-down","title":"leopard round 10 step 1: the face facing down, now a b c","how":"answered: faces now and c (half lids, smirk) both; body shading misleading: round 11"}
-{"at":"2026-12-06 12:49","id":"leopard-10","title":"leopard round 10 per the method answer","how":"answered: round 11 shading renders with the style pass"}
 {"at":"2026-12-06 12:55","id":"golden-unpaced","title":"headless ctl steps without real time pacing: golden 28 s to a few s","how":"merged lane golden-unpaced: windowless paused steps run at once, golden 28 s to 1.4 s"}
 {"at":"2026-12-06 13:07","id":"tree-bake-tool","title":"the tree bake as a px subcommand","how":"merged lane tree-bake: px tree bakes menu.png rows 0..720, 0 px diff; tree_menu.py wrapped"}
 {"at":"2026-12-06 13:07","id":"ui-2b","title":"ui build 2b: every text through fit.zig","how":"merged lane ui-2b: tree menu texts through fit, plate seeds derived, stale ui txt gone"}
@@ -98,3 +95,6 @@
 {"at":"2026-12-07 12:03","id":"card-rollback-rewind","title":"Homesick rollback: a short freeze of all, then a line traces back","how":"merged lane card-rewind; nothing to build"}
 {"at":"2026-12-07 12:15","id":"weapon-look-4","title":"looks for Shepherd's Reach, Shears, Boulderhead, Well Chain","how":"answered: levels a b c a class; next: weapon-levels-4"}
 {"at":"2026-12-07 12:53","id":"consumables-3","title":"consumables: Scare 'em flare, Slowheal, Ragebait","how":"merged lane consumables-3; nothing to build"}
+{"at":"2026-12-07 15:13","id":"agent-transfer","title":"move the code-dev method and memory rules into agent/","how":"built in main: agent/rules.txt, skill is a pointer, memories moved, mode question"}
+{"at":"2026-12-07 15:51","id":"vampire-eyes-fix","title":"vampire face and two eye px exactly as take c (round 3)","how":"merged lane vampire-eyes-2; next: vampire-ring-up"}
+{"at":"2026-12-07 15:55","id":"scratch-cleanup","title":"trash finished scratch, about 2.5 GB","how":"built in main: 6 lanes, round dirs, s/ copies to the trash (restorable)"}

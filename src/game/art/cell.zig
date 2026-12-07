@@ -63,6 +63,14 @@ pub fn flat(s: Sprite) Sprite {
     return out;
 }
 
+pub fn unlit(s: Sprite) Sprite {
+    var out = s;
+    var size: Size = @bitCast(s.size);
+    size.unlit = true;
+    out.size = @bitCast(size);
+    return out;
+}
+
 pub fn hud(x: f32, y: f32, c: u32) Sprite {
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .screen = true }) };
 }

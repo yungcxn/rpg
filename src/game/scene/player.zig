@@ -1,4 +1,4 @@
-//! the player as sprites: body, sword overlay, held lantern, carried thing, wading
+//! the player as sprites: body, vampire eyes, sword overlay, held lantern, carried thing, wading
 
 const std = @import("std");
 const art = @import("../art.zig");
@@ -13,6 +13,7 @@ const Lantern = @import("../Game/Lantern.zig");
 const held_lantern = Lantern.held_lantern;
 const carry = @import("carry.zig");
 const rewind = @import("rewind.zig");
+const vampire_eyes = @import("vampire_eyes.zig");
 const Dir = art.Dir;
 
 const sword_offset = [2]f32{ -tile_px, -tile_px / 2 };
@@ -97,7 +98,9 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
     rewind.add(dyn, &game.perks.rewind, look.draw_t);
     if (shown) {
         add_afterimages(dyn, game, look.draw_t, feet_key);
-        dyn.add_keyed(carry.body(game, me) orelse game.player.drawn(me), feet_key);
+        const body = carry.body(game, me) orelse game.player.drawn(me);
+        dyn.add_keyed(body, feet_key);
+        vampire_eyes.add(dyn, game, body, feet_key);
         if (sword_sprite(&game.player, me)) |sw| {
             const side = game.player.dir == .left or game.player.dir == .right;
             const behind = game.player.dir == .up or (side and game.player.swing_phase() == 0);
