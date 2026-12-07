@@ -60,19 +60,6 @@
       ]
     },
     {
-      "id": "weapon-cell-80",
-      "title": "blade atlas: 80 px cell for every blade, frames packed by the build",
-      "state": "running",
-      "at": "2026-12-07 17:23",
-      "after": [],
-      "notes": [
-        "plan and numbers: kb/blade-atlas.txt (the user 12-07: packed, over whole cells)",
-        "stage 1 done: 64 px cells packed (366 frames, 9 tile rows), goldens pixel same",
-        "next: room 80 (l10 r22 d32), clear sheet rows 80-139 cols 104-207, look at shading"
-      ],
-      "est": 300
-    },
-    {
       "id": "hit-stop-world-blend",
       "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
       "state": "idea",
@@ -672,6 +659,32 @@
       "est": 240
     },
     {
+      "id": "weapon-levels",
+      "title": "blade levels in game: the old three, 3 looks, smears, hit particles",
+      "state": "ready",
+      "at": "2026-12-07 11:45",
+      "after": [],
+      "notes": [
+        "high prio; decided kb/design.txt blade levels 2026-12-07 (looks, smears, hit particles)",
+        "drafts agent/crew/weapon-look-1 (keep until built); round log art/rounds/weapon-look.txt",
+        "every move and facing, in the 80 px cell (weapon-cell-80)"
+      ],
+      "est": 240
+    },
+    {
+      "id": "weapon-levels-4",
+      "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
+      "state": "ready",
+      "at": "2026-12-07 12:15",
+      "after": [],
+      "notes": [
+        "decided kb/design.txt blade levels (the four) 12-07; drafts crew/weapon-look-4",
+        "Shears' off hand gets own body frames; hits as particles; every move and facing",
+        "room: the 80 px cell (weapon-cell-80, kb/design.txt blade room)"
+      ],
+      "est": 300
+    },
+    {
       "id": "creatures-later",
       "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
       "state": "idea",
@@ -1230,34 +1243,36 @@
       ]
     },
     {
-      "id": "weapon-levels",
-      "title": "blade levels in game: the old three, 3 looks, smears, hit particles",
+      "id": "combat-bag-hooks",
+      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
       "state": "ready",
-      "at": "2026-12-07 11:45",
+      "at": "2026-12-07 02:15",
       "after": [
-        "weapon-cell-80"
+        "weapon-levels-4"
       ],
       "notes": [
-        "high prio; decided kb/design.txt blade levels 2026-12-07 (looks, smears, hit particles)",
-        "drafts agent/crew/weapon-look-1 (keep until built); round log art/rounds/weapon-look.txt",
-        "every move and facing, in the 80 px cell (weapon-cell-80)"
+        "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)",
+        "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
       ],
-      "est": 240
+      "est": 50
     },
     {
-      "id": "weapon-levels-4",
-      "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
+      "id": "tree-weapon-levels",
+      "title": "tree: class twigs give the blade levels, words, previews, +dmg",
       "state": "ready",
-      "at": "2026-12-07 12:15",
+      "at": "2026-12-07 12:45",
       "after": [
-        "weapon-cell-80"
+        "weapon-levels",
+        "weapon-levels-4",
+        "class-art-perks",
+        "weapon-balance"
       ],
       "notes": [
-        "decided kb/design.txt blade levels (the four) 12-07; drafts crew/weapon-look-4",
-        "Shears' off hand gets own body frames; hits as particles; every move and facing",
-        "room: the 80 px cell (weapon-cell-80, kb/design.txt blade room)"
+        "rule node = level 2 look, second node = level 3 look and its new perk (design 12-07)",
+        "node words and info boards name the look; the menu previews the blade at that level",
+        "damage step per level as weapon-balance sets it; reach, shears, boulderhead, chain twigs"
       ],
-      "est": 300
+      "est": 150
     },
     {
       "id": "ref-rescan",
@@ -1375,38 +1390,6 @@
         "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
         "audit agent/crew/lost-work-1/result.txt"
       ]
-    },
-    {
-      "id": "combat-bag-hooks",
-      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "weapon-levels-4"
-      ],
-      "notes": [
-        "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)",
-        "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
-      ],
-      "est": 50
-    },
-    {
-      "id": "tree-weapon-levels",
-      "title": "tree: class twigs give the blade levels, words, previews, +dmg",
-      "state": "ready",
-      "at": "2026-12-07 12:45",
-      "after": [
-        "weapon-levels",
-        "weapon-levels-4",
-        "class-art-perks",
-        "weapon-balance"
-      ],
-      "notes": [
-        "rule node = level 2 look, second node = level 3 look and its new perk (design 12-07)",
-        "node words and info boards name the look; the menu previews the blade at that level",
-        "damage step per level as weapon-balance sets it; reach, shears, boulderhead, chain twigs"
-      ],
-      "est": 150
     },
     {
       "id": "combat-chain",

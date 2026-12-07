@@ -1,4 +1,3 @@
-{"at":"2026-12-06 13:07","id":"tree-bake-tool","title":"the tree bake as a px subcommand","how":"merged lane tree-bake: px tree bakes menu.png rows 0..720, 0 px diff; tree_menu.py wrapped"}
 {"at":"2026-12-06 13:07","id":"ui-2b","title":"ui build 2b: every text through fit.zig","how":"merged lane ui-2b: tree menu texts through fit, plate seeds derived, stale ui txt gone"}
 {"at":"2026-12-06 13:07","id":"ambience-5","title":"ambience step 5: cicadas, frogs, woodpecker as live calls","how":"merged lane ambience-5: cicadas, frogs, woodpecker as live calls, loudness matched"}
 {"at":"2026-12-06 13:11","id":"leopard-11","title":"leopard round 11: body shading renders, style pass, faces now and c","how":"answered: keep swagger; variants only colour, style off, dots gone, hand and tail merged: round 12"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-07 15:51","id":"vampire-eyes-fix","title":"vampire face and two eye px exactly as take c (round 3)","how":"merged lane vampire-eyes-2; next: vampire-ring-up"}
 {"at":"2026-12-07 15:55","id":"scratch-cleanup","title":"trash finished scratch, about 2.5 GB","how":"built in main: 6 lanes, round dirs, s/ copies to the trash (restorable)"}
 {"at":"2026-12-07 16:13","id":"weapon-clip","title":"blades and smears cut off at the player cell's edge: give them room","how":"merged lane weapon-clip (64 px overlay cell); next: weapon-levels"}
+{"at":"2026-12-07 17:45","id":"weapon-cell-80","title":"blade atlas: 80 px cell for every blade, frames packed by the build","how":"built in main: blade atlas, 80 px cell, packed by px bladepack; goldens pixel same"}
