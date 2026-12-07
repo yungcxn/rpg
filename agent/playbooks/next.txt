@@ -29,8 +29,9 @@ and when A runs dry.
    then est shortest.
 4. show: chat gets one line per new entry with its level; decisions it needs are asked at once.
 
-work: level A entries, in board order; independent ones always in parallel (crew jobs, lanes);
-A busy (running, merging) means pull B forward (the user 2026-12-06).
+work: level A entries, in board order. Orchestrated: independent ones always in parallel (crew
+jobs, lanes), A busy (running, merging) means pull B forward (the user 2026-12-06). Solo: one
+entry at a time, the session does every step itself.
 After every step the entry's state, at and notes are updated (open.json stays the truth
 of what runs, waits or is merged); a finished one leaves by work done <id> <how>.
 1. plan in a few lines; matching playbook (art, sound, verify, play-test, 3d-pixel).
@@ -41,9 +42,8 @@ of what runs, waits or is merged); a finished one leaves by work done <id> <how>
 5. work done <id> "<how>" (merged lane x, built in main, answered); a judged entry (review,
    play, waits) or an answer names what gets built: "next: <id>" (open the entry first) or
    "nothing to build"; work.zig refuses otherwise (the user 2026-12-07: never lose work; accepted
-   previews were closed with no build entry), then the user's save
-   point line (the user commits, one author; code-dev step 7):
-   ! xgit "<message>"
+   previews were closed with no build entry), then the save point line (rules.txt every
+   task 7).
 6. challenge: one line on what the agent would do differently, as a waits entry only if
    it changes the plan.
 
@@ -51,7 +51,7 @@ improve the setup: a playbook step that was wrong gets fixed in that playbook; a
 done by hand twice becomes a tool or a gate line; a slow tool gets a debt line by itself
 (budgets.json).
 
-crew: the sub sessions (code-dev skill: sub sessions, not agents; the main session
+crew: the sub sessions of orchestrated mode (rules.txt modes; not agents: the main session
 orchestrates, no subagents, no forks, no resumes).
 - a job is a dir: agent/crew/<job>/ (gitignored); critics and judges sealed in
   ~/Documents/rpg-crew/<job>/ (claude starts there and reads only it: inside the repo it

@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "weapon-clip",
+      "title": "blades and smears cut off at the player cell's edge: give them room",
+      "state": "review",
+      "at": "2026-12-07 16:07",
+      "after": [],
+      "notes": [
+        "test: 79 cells cut before, 0 after; 64 px cell, room l6 r10 u0 d16 (lane gate green)",
+        "page: 24 steps, before | after per weapon and move; your verdict, then merge",
+        "merge will meet vampire's shader edits (layout.zig, scene/shadow_vertex): three way"
+      ],
+      "page": "2026-12-07-weapon-clip",
+      "lane": "weapon-clip",
+      "est": 60
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -37,6 +52,17 @@
       ]
     },
     {
+      "id": "vampire-ring-up",
+      "title": "play the vampire at night facing up: the red ring over the hood",
+      "state": "play",
+      "at": "2026-12-07 15:50",
+      "after": [],
+      "notes": [
+        "your 12-07 verdict: ring on up sprites; it now draws as a red O over the hood",
+        "crop: ~/Documents/rpg-crew/solo-vampire/night_up_0.png; right, or sit lower?"
+      ]
+    },
+    {
       "id": "ref-redo",
       "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
@@ -62,17 +88,6 @@
       "est": 15
     },
     {
-      "id": "lane-tests-not-gated",
-      "title": "gate skips lane.zig tests: it imports png, so not standalone",
-      "state": "idea",
-      "at": "2026-12-07 12:00",
-      "after": [],
-      "notes": [
-        "run by hand: zig test --dep png -Mroot=agent/tools/lane.zig -Mpng=tools/png.zig"
-      ],
-      "est": 15
-    },
-    {
       "id": "hands-right-ring-stale",
       "title": "design.txt 187, hands-tree.txt: a right hand consumable ring, stale",
       "state": "idea",
@@ -85,31 +100,15 @@
       "est": 15
     },
     {
-      "id": "vampire-eyes-fix",
-      "title": "vampire night ring misaligned: match the picked take c exactly",
-      "state": "ready",
-      "at": "2026-12-07 13:30",
+      "id": "lane-tests-not-gated",
+      "title": "gate skips lane.zig tests: it imports png, so not standalone",
+      "state": "idea",
+      "at": "2026-12-07 12:49",
       "after": [],
       "notes": [
-        "accepted 12-07 except: the ring must show on up sprites (it sits at the back)",
-        "main's fix in rpg-lanes/vampire-eyes-2 (Face.back, ring over hood); 2 tests still fail",
-        "fix those 2 tests (face box test, day/night test), gate --gpu, merge; change nothing else"
+        "run by hand: zig test --dep png -Mroot=agent/tools/lane.zig -Mpng=tools/png.zig"
       ],
-      "lane": "vampire-eyes-2",
-      "est": 20
-    },
-    {
-      "id": "scratch-cleanup",
-      "title": "trash finished scratch, about 2.5 GB",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
-        "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
-        "lanes ui-build, tree-grow, tree-seam: 44; vampire-eyes (in -2)"
-      ],
-      "est": 30
+      "est": 15
     },
     {
       "id": "motes-wind",
@@ -331,17 +330,16 @@
       "est": 50
     },
     {
-      "id": "weapon-clip",
-      "title": "blades and smears cut off at the player cell's edge: give them room",
+      "id": "lane-audit",
+      "title": "audit the 18 worktrees with no open entry (~25 GB): merged or lost?",
       "state": "ready",
-      "at": "2026-12-07 12:10",
+      "at": "2026-12-07 15:55",
       "after": [],
       "notes": [
-        "job weapon-clip-1 ended mid gate (it waited on a queued gate, its turn ended):",
-        "109 files in rpg-lanes/weapon-clip, no result.txt; its logs in agent/crew/weapon-clip-1",
-        "next: a fresh job in the same lane: read its logs, finish the gate, page, result"
+        "per lane: diff its files against main by hunk (three way merges never match blobs)",
+        "list per lane: merged / leftover work (an entry) / dead; the user confirms the trash",
+        "kept 12-07: crew cyborg-moves-1, cyborg-sounds-1, cyborg-levels-4/5 (kit frames)"
       ],
-      "lane": "weapon-clip",
       "est": 60
     },
     {
@@ -840,7 +838,7 @@
       "after": [],
       "notes": [
         "forms-plan.txt: no bats; design.txt (later): a bat swarm, and the tree has swarm_2",
-        "faces agent/art/vampire/face_*.txt draw orange eyes; design.txt: red eyes always",
+        "faces: red since lane vampire-eyes (2026-12-07), morphs.txt and death-screen.txt too",
         "morphs.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
       ]
     },
@@ -940,6 +938,17 @@
       "notes": [
         "seen in game shots (leopard-game-2): on the path the sand coat and the path's sand",
         "share a tone; only the ink outline and the wine legs carry it there"
+      ]
+    },
+    {
+      "id": "vampire-change-eye-light",
+      "title": "the change's red eye light stops at its last frame (a pop at night?)",
+      "state": "idea",
+      "at": "2026-12-07 02:30",
+      "after": [],
+      "notes": [
+        "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
+        "the red_eyes glow (scene/vampire_eyes.zig) has no light: page b's face spill not picked"
       ]
     },
     {
@@ -1184,6 +1193,21 @@
       ]
     },
     {
+      "id": "sprite-cutoff",
+      "title": "find every cropped or cut off sprite frame and fix it",
+      "state": "ready",
+      "at": "2026-12-07 15:20",
+      "after": [
+        "weapon-clip"
+      ],
+      "notes": [
+        "the user 12-07: at least the cyborg arm is cut off while walking",
+        "scan all sheet cells and kit frames for ink on the cell edge, list them, fix each",
+        "a scan check in the gate so a cut frame never comes back"
+      ],
+      "est": 180
+    },
+    {
       "id": "weapon-levels",
       "title": "blade levels in game: the old three, 3 looks, smears, hit particles",
       "state": "ready",
@@ -1211,19 +1235,6 @@
         "Shears' off hand gets own body frames; hits as particles; every move and facing"
       ],
       "est": 300
-    },
-    {
-      "id": "agent-transfer",
-      "title": "move the code-dev method and memory rules into agent/",
-      "state": "ready",
-      "at": "2026-12-05 23:25",
-      "after": [
-        "agent-lean-cut"
-      ],
-      "notes": [
-        "the skill becomes a pointer to agent/README.txt (the user)",
-        "memory rules: no stress tests, no gods, palette, review links, crew"
-      ]
     },
     {
       "id": "ref-rescan",

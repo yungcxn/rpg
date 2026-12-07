@@ -51,8 +51,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-07 13:05",
-      "secs": 719.490557247,
+      "at": "2026-12-07 15:48",
+      "secs": 707.643226755,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -93,6 +93,11 @@
     {
       "at": "2026-12-06 00:00",
       "what": "shortcut: Featherweight's card name breaks as Feather/weight without a hyphen (cards/info.zig name_break): the hyphenated line is wider than its plate by the margin; a wider plate or a narrower hyphen in the font clears it (a test in info.zig pins it)",
+      "note": ""
+    },
+    {
+      "at": "2026-12-07 15:45",
+      "what": "flake: decls failed robot.zig tops at 2430 ms beside the gate's parallel build and gpu tests (2026-12-07); alone 1350 ms twice. Run decls after the build, or give it its own slot",
       "note": ""
     }
   ]

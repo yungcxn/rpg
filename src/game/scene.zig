@@ -471,4 +471,5 @@ test {
     _ = binder;
     _ = robot;
     _ = fatigue;
+    _ = @import("scene/vampire_eyes.zig");
 }

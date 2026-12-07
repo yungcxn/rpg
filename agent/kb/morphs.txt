@@ -6,7 +6,7 @@ lore: all forms are strains of the pod signal (kb/directions.txt C: the pods cha
 they touch; the wolf is the pod's signal in you): no curse, nothing unholy, no worship.
 
 vampire (pick A, night stalker): tall, slim, high collar, ink / navy coat with a wine
-lining, snow skin, orange or sand eyes (only sand, orange, snow glow); coat tails spread
+lining, snow skin, red eyes (design.txt; red is no glow color: Size.unlit dots); coat tails spread
 like wings in the dash and heavy. Rejected: B feral (too close to the wolf's hunch), C
 wing arms (4 tiles wide).
 - light: talon, talon, rend (wind up 4 4 7, damage 1 1 2, reach 22, sweep 20)
@@ -27,8 +27,9 @@ wing arms (4 tiles wide).
   cloak hung from two wing points at the shoulders, a scalloped hem). Shots vamp_idle,
   vamp_walk (the player's walk keys), vamp_sig (a, c: the flare, risen with the cloak
   thrown open; b: a talon lunge) per facing down up right; MARKS face (a face bone in
-  front of the head). Faces: agent/art/vampire/face_down.txt and face_right.txt (ink
-  brows over one px orange eyes, sky hollows, wine lips); none from behind. Materials
+  front of the head). Faces: agent/art/vampire/face_down.txt and face_right.txt (take c of
+  vamp-wolf-2 px for px: a pink eye px with red beside it, sky skin, snow cheek, wine lips;
+  drawn unlit, any hour, node or not: scene/vampire_eyes.zig); none from behind. Materials
   raster.zig vampire_coat
   (ink navy, blue only lit square), _lining (wine, red only lit), _skin (snow, sky shade),
   _hair (black, navy and blue sheen), _ink (trousers, talons, ribs).

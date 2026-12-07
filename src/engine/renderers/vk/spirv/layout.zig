@@ -80,7 +80,10 @@ pub const Size = packed struct(u32) {
     // every inked pixel in this palette color (0: its own colors), throwing no shadow: an
     // afterimage
     tint: u4 = 0,
-    _: u4 = 0,
+    // a world sprite in its palette colors whatever the light (glows: the vampire's eyes),
+    // throwing no shadow
+    unlit: bool = false,
+    _: u3 = 0,
 };
 
 // a terrain block's footprint size in art px and its top `top` px above the ground
@@ -238,7 +241,7 @@ pub const Quad = packed struct(u32) {
     h_px: u10 = 0,
     flip: bool = false,
     is_map: bool = false,
-    screen: bool = false,
+    unlit: bool = false,
     glow: bool = false,
     sway: bool = false,
     flat: bool = false,

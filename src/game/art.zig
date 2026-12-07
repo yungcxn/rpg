@@ -52,6 +52,7 @@ pub const shimmering = cell_file.shimmering;
 pub const sprite = cell_file.sprite;
 pub const feet_up = cell_file.feet_up;
 pub const flat = cell_file.flat;
+pub const unlit = cell_file.unlit;
 pub const hud = cell_file.hud;
 pub const block = cell_file.block;
 pub const menu_atlas = cell_file.menu_atlas;

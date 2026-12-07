@@ -59,7 +59,9 @@ const rules =
     \\to its tail or a grep of the errors, never dump it whole. A long step (build, gate): run it
     \\in the foreground with a timeout up to 600000; if it moves to the background, wait with
     \\Monitor and an until loop, never sleep (sleep is blocked). Rewrite a file with Write or
-    \\Edit, never by shell redirection over it (the permission check denies that).
+    \\Edit, never by shell redirection over it (the permission check denies that). A denied
+    \\or blocked call: never work around it; name the command and the reason first in your
+    \\result.
 ;
 
 pub const Result = struct {

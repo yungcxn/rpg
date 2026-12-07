@@ -1,8 +1,11 @@
 //! the vampire's cells on the sheet (agent/art/vampire/sheet.txt) and its change's timing
 
 const std = @import("std");
+const engine = @import("engine");
+const palette = @import("palette");
 
 const strip_file = @import("strip.zig");
+const sheet = @import("sheet.zig");
 
 const Dir = strip_file.Dir;
 const Strip = strip_file.Strip;
@@ -62,6 +65,67 @@ pub const look: Look = .{
     .hurt_flash = body(.hurt_flash),
     .steps = .{ 1, 4 },
 };
+
+// a look frame's eye pixels (px in its cell, as the sheet has them: take c's pink eye, its red
+// px beside it) and the point its glows center on (the eyes' middle, facing up the down
+// frame's, in a white flash the hurt's)
+pub const Face = struct {
+    eyes: [2][2]u8 = undefined,
+    eye_count: u2 = 0,
+    mid: [2]f32,
+    back: bool = false,
+};
+
+const tile_px = engine.Renderer.tile_px;
+pub const cell_px = [2]u8{ cell_w * tile_px, cell_h * tile_px };
+// the face's rows in the cell
+const face_rows = [2]u8{ 24, 34 };
+// no other vampire pixel is pink
+const eye_color = @backingInt(palette.Color.pink);
+
+// read off the sheet where it is drawn (a comptime table cost 1.1 s of every compile)
+fn scan(tx: u8) Face {
+    var face: Face = .{ .mid = undefined };
+    var sum = [2]f32{ 0, 0 };
+    rows: for (face_rows[0]..face_rows[1]) |y| for (0..cell_px[0]) |x| {
+        const at = [2]usize{ @as(usize, tx) * tile_px + x, band_row * tile_px + y };
+        if (sheet.pixel(at[0], at[1]) != eye_color) continue;
+        face.eyes[face.eye_count] = .{ @intCast(x), @intCast(y) };
+        face.eye_count += 1;
+        sum = .{ sum[0] + @as(f32, @floatFromInt(x)), sum[1] + @as(f32, @floatFromInt(y)) };
+        if (face.eye_count == face.eyes.len) break :rows;
+    };
+    const n: f32 = @floatFromInt(face.eye_count);
+    if (face.eye_count > 0) face.mid = .{ sum[0] / n, sum[1] / n };
+    return face;
+}
+
+fn part_of(local_tx: u8) ?Part {
+    for (std.enums.values(Part)) |part| {
+        const at = part_at(part);
+        if (local_tx < at.tx or local_tx >= at.tx + at.frames * cell_w) continue;
+        return if ((local_tx - at.tx) % cell_w == 0) part else null;
+    }
+    return null;
+}
+
+// the face of a drawn look cell; null for any other cell (the change, other forms)
+pub fn face_of(cell_bits: u32) ?Face {
+    const c: engine.Renderer.Cell = @bitCast(cell_bits);
+    if (c.ty != band_row or c.tx >= 3 * facing_tiles) return null;
+    const local = c.tx % facing_tiles;
+    const part = part_of(local) orelse return null;
+    const up = c.tx / facing_tiles == 1;
+    const flash = part == .hurt_flash;
+    const lit = if (flash) part_at(.hurt).tx else local;
+    const twin = (if (up) 0 else c.tx - local) + lit;
+    const seen = scan(twin);
+    if (seen.eye_count == 0) return null;
+    var face: Face = if (up or flash) .{ .mid = undefined } else seen;
+    face.mid = seen.mid;
+    face.back = up;
+    return face;
+}
 
 // the change facing down, 48x48: curl, deep curl, risen, flare, billow, settle, stand, then the
 // white flashes of the deep curl, the rise and the flare
@@ -159,4 +223,28 @@ test "the vampire's band stays in rows 136-141, no strip overlaps another, left 
         }
     }
     try std.testing.expect(morph.ty + morph.h <= 142 and morph.tx + morph.frames * morph.w <= 104);
+}
+
+test "every look frame facing down or sideways has its pink eyes, the flash none" {
+    const t = std.testing;
+    const cell = strip_file.strip_cell;
+    for ([_]Strips{ look.idle, look.move, look.hurt }) |group| for ([_]Dir{ .down, .right }) |d| {
+        const s = group.get(d);
+        for (0..s.frames) |f| {
+            const face = face_of(cell(s, @intCast(f))).?;
+            try t.expectEqual(@as(u2, if (d == .down) 2 else 1), face.eye_count);
+        }
+    };
+    const hurt = face_of(cell(look.hurt.get(.down), 0)).?;
+    const flash = face_of(cell(look.hurt_flash.get(.down), 0)).?;
+    try t.expectEqual(@as(u2, 0), flash.eye_count);
+    try t.expectEqual(hurt.mid, flash.mid);
+    const up = face_of(cell(look.idle.get(.up), 1)).?;
+    try t.expectEqual(face_of(cell(look.idle.get(.down), 1)).?.mid, up.mid);
+    try t.expectEqual(@as(u2, 0), up.eye_count);
+    try t.expectEqual(@as(?Face, null), face_of(strip_file.strip_cell(morph, 0)));
+    const Cell = engine.Renderer.Cell;
+    try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 0, .ty = band_row + 1 })));
+    try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 22, .ty = band_row })));
+    try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 1, .ty = band_row })));
 }
