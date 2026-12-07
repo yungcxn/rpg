@@ -109,6 +109,7 @@ pub fn sprites(
     add_things(&dyn, game, cam, view);
     add_fireflies(&dyn, game, look);
     add_pickups(&dyn, game, cam, view);
+    add_laid(&dyn, game, cam, view);
     add_heart_pieces(&dyn, game, cam, view);
     add_princess(&dyn, game);
     dyn.sort();
@@ -248,6 +249,20 @@ fn add_pickups(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void
         if (!cull.casts_in(s, cam, view)) continue;
         dyn.add(s);
     }
+}
+
+// the burning flares and the bait lie on the ground as their icons, the icon's foot at the spot
+fn add_laid(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    const u = &game.uses;
+    for (u.flares) |f| if (f.left > 0) add_laid_one(dyn, f.at, art.items.scare_em, cam, view);
+    if (u.bait.left > 0) add_laid_one(dyn, u.bait.at, art.items.ragebait, cam, view);
+}
+
+const laid_foot = [2]f32{ art.tile_px / 2, 13 };
+
+fn add_laid_one(dyn: *Dynamic, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
+    const s = art.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
+    if (cull.casts_in(s, cam, view)) dyn.add(s);
 }
 
 fn add_heart_pieces(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {

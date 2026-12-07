@@ -1,0 +1,15 @@
+# Ragebait tossed by the grazers at noon, 8 s: the wet drop, then the player walks off and
+# the collie's herd comes for it
+clock 12
+weather clear
+tp 31 27
+give ragebait 1
+step 40
+tap left
+step 1
+tap interact
+step 2
+hold right
+step 40
+release right
+step 400

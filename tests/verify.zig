@@ -81,6 +81,11 @@ fn bag_of(inv: *const sim.items.Inventory) Error!void {
         if (used and (c == 0 or c > sim.items.info.get(inv.item[i]).stack)) return error.BadBag;
         if (!used and c != 0) return error.BadBag;
     }
+    for (inv.left, 0..) |slot, k| if (slot) |it| {
+        if (!inv.has(it)) return error.BadBag;
+        if (std.mem.indexOfScalar(?sim.items.Item, inv.left[k + 1 ..], it) != null)
+            return error.BadBag;
+    };
 }
 
 pub fn robots(g: *const sim.Game) Error!void {
@@ -142,9 +147,9 @@ test "a robot pushed into a wall is caught" {
     try std.testing.expectError(error.FeetInSolid, robots(&g));
 }
 
-test "bag ops: add is all or nothing and exact, take removes one, stacks stay whole" {
+test "bag ops: add all or nothing, take one, stacks whole, a quickslot only while owned" {
     const items = sim.items;
-    const consumables = [_]items.Item{ .apple, .soda };
+    const consumables = [_]items.Item{ .apple, .soda, .scare_em, .slowheal, .ragebait };
     for (0..8) |seed| {
         var rng: std.Random.DefaultPrng = .init(seed);
         const random = rng.random();
@@ -153,7 +158,10 @@ test "bag ops: add is all or nothing and exact, take removes one, stacks stay wh
             const item = consumables[random.uintLessThan(usize, consumables.len)];
             const before = inv.count_of(item);
             const stack = items.info.get(item).stack;
-            if (random.boolean()) {
+            if (random.uintLessThan(u8, 4) == 0) {
+                inv.put_left_at(item, random.uintLessThan(u8, items.quickslots));
+                try std.testing.expectEqual(before, inv.count_of(item));
+            } else if (random.boolean()) {
                 const amount = random.uintLessThan(u8, 2 * stack);
                 var room: u16 = (items.bag_slots - @as(u16, inv.len)) * stack;
                 for (inv.item[0..inv.len], inv.count[0..inv.len]) |it, n| {

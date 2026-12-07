@@ -43,6 +43,7 @@ const Carry = @import("Game/Carry.zig");
 pub const Grip = Carry.Grip;
 const HeartPieces = @import("Game/HeartPieces.zig");
 const Robots = @import("Game/Robots.zig");
+pub const Uses = @import("Game/Uses.zig");
 const robot_sound_table = @import("robots/sounds.zig");
 pub const robot_sounds = robot_sound_table.robot_sounds;
 pub const wreck_sound = robot_sound_table.wreck_sound;
@@ -162,8 +163,9 @@ sounds: Sounds = .empty,
 beds: ambience.Levels = .initFill(.{}),
 room: ambience.Room = .{},
 calls: ambience.Calls = .{},
+uses: Uses = .{},
 
-pub const Hint = enum { ring, scroll, cycle, no_ring, cold_ring };
+pub const Hint = enum { ring, scroll, cycle, use, no_ring, cold_ring };
 
 pub fn init(world: *const world_mod.World) Game {
     var game = init_with(world, .start());
@@ -393,6 +395,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
                 self.sounds.insert(.pickup);
                 if (about.ring != null) self.teach(.ring);
                 if (about.scroll != null) self.teach(.scroll);
+                if (about.effect != .none) self.teach(.use);
             }
             in = .{};
         } else if (Reach.thing_in_reach(self)) |i| {
@@ -401,6 +404,8 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         } else if (Reach.can_talk(self)) {
             self.talk = .{ .speech = &dialogue.princess };
             self.sounds.insert(.page);
+            in = .{};
+        } else if (Uses.use_held(self)) {
             in = .{};
         }
     }
@@ -498,6 +503,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     Steps.charge_growl(self);
     Hits.cast(self, self.player.cast_now());
     Hits.fly_bolts(self);
+    Uses.step(self);
     perf.lap(.world);
     Robots.step(self);
     perf.lap(.robots);
@@ -776,6 +782,7 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
         self.health = self.tree.max_health;
         self.mana = combat.max_mana;
         self.wolf_time = wolf_max;
+        self.uses.mend = .{};
         self.sounds.insert(.respawn);
     }
 }
@@ -814,6 +821,9 @@ pub fn teleport(self: *Game, tx: i32, ty: i32) void {
 test {
     _ = Bag;
     _ = Perks;
+    _ = Uses;
+    _ = @import("Mend.zig");
+    _ = @import("Game/test_uses.zig");
     _ = @import("Game/test_util.zig");
     _ = @import("Game/test_world.zig");
     _ = @import("Game/test_vampire.zig");

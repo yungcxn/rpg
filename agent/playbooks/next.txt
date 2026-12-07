@@ -14,6 +14,21 @@ session start (the hook prints work tree --short, debt, crew jobs, the last done
 a wish from the user: an open.json entry with its after list (what it needs first); its
 design decisions asked at once as above, then work.
 
+plan (look ahead, the user 2026-12-07: "think about upcoming doings and form them into jobs,
+directly rank them"): at session start after the review pass, after every verdict or decision,
+and when A runs dry.
+1. collect what is coming: new verdicts and decisions (taste.txt, design.txt), notes naming a
+   next step, running jobs' leftovers and q, kb plans (combat-plan, forms-plan, features,
+   world-plan) not yet in open.json.
+2. form jobs: one entry a lane sized job (est, at most ~300 min, else split per subject), owned
+   files disjoint from its level mates. Per feature list every part it must reach: tree nodes
+   and words, ui (bag, hud, icons), sounds, particles, kb, tests, goldens; a missing part is its
+   own entry (2026-12-07: the blade levels had no tree entry until the user asked).
+3. rank: after lists make the levels (A startable now, B after A, ...); after only what a job
+   truly needs; inside a level the user's priority first (notes "high prio", newest verdicts),
+   then est shortest.
+4. show: chat gets one line per new entry with its level; decisions it needs are asked at once.
+
 work: level A entries, in board order; independent ones always in parallel (crew jobs, lanes);
 A busy (running, merging) means pull B forward (the user 2026-12-06).
 After every step the entry's state, at and notes are updated (open.json stays the truth
@@ -41,7 +56,8 @@ orchestrates, no subagents, no forks, no resumes).
 - a job is a dir: agent/crew/<job>/ (gitignored); critics and judges sealed in
   ~/Documents/rpg-crew/<job>/ (claude starts there and reads only it: inside the repo it
   gets the git log, CLAUDE.md and memory, which hold the user's verdicts, 2026-12-03).
-  A brief with a review page names it literally (Page: ~/Documents/rpg-review/<dir>/): the
+  A brief with a review page names it literally on one line (Page: ~/Documents/rpg-review/<dir>/,
+  never wrapped: 2026-12-07 a wrapped path made the hook flag a running page): the
   stop hook spares a running job's page only by that name.
   task.txt in: the whole brief (goal, files to read, what is ruled out, what to deliver,
   where it may write); the parent writes it, nothing else. result.txt out: findings first,

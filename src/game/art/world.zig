@@ -30,6 +30,9 @@ pub const items = struct {
     pub const animal_ring = cell(8, 47);
     pub const spark_scroll = cell(9, 47);
     pub const burst_scroll = cell(10, 47);
+    pub const scare_em = cell(7, 48);
+    pub const slowheal = cell(8, 48);
+    pub const ragebait = cell(9, 48);
     // the left hand's quickslot marks under its icon: empty, filled, the active one
     pub const pips = [3]u32{ cell(4, 48), cell(5, 48), cell(6, 48) };
 };
