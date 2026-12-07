@@ -1,7 +1,3 @@
-{"at":"2026-12-06 00:31","id":"leopard-7","title":"leopard round 7: the four kept takes, shorter and calmer","how":"answered: round 8 swagger and boxer with the showman head"}
-{"at":"2026-12-06 00:31","id":"leopard-face","title":"leopard face page: 3d face | drawn stamp","how":"dropped: round 8 adjusted heads replace it"}
-{"at":"2026-12-06 00:31","id":"q-gold-swap","title":"a gold card on a free slot while another gold is worn","how":"answered: swap"}
-{"at":"2026-12-06 00:31","id":"q-specialties","title":"specialties: four design questions","how":"answered: all recs, actors in view plus padding"}
 {"at":"2026-12-06 00:31","id":"q-tree-twigs","title":"tree: blade node twigs as clumps along the twig?","how":"answered: clumps"}
 {"at":"2026-12-06 00:31","id":"q-ref-sources","title":"a second reference source for tilesets, maps and menus?","how":"answered: yes, the user fetches by hand"}
 {"at":"2026-12-06 00:31","id":"q-agent-lean","title":"agent/ cut: three questions before the cut","how":"answered: why lines in kb, decided against kb; headers asked again"}
@@ -98,3 +94,7 @@
 {"at":"2026-12-06 23:00","id":"ui-gaps","title":"ui gaps: page turns, action icons, stacks of 9, wolf sign","how":"merged lane ui-bag (wolf sign hidden, stacks of 9); next: dialogue-two-pages"}
 {"at":"2026-12-06 23:32","id":"q-freesound-token","title":"your freesound api token in ~/.config/rpg/freesound.token","how":"answered: token in ~/.config/rpg/freesound.token, refsound search works; next: ref-sounds"}
 {"at":"2026-12-06 23:38","id":"kite-flat-order","title":"kite wire dots and shadow break the flat-first draw order","how":"merged lane kite-flat (Dynamic.add_ground: shadow and wire dots drawn flat first)"}
+{"at":"2026-12-07 00:46","id":"ref-sounds","title":"reference sounds: the first freesound search","how":"merged lane ref-sounds (41 cc0 refs measured, kb/sfx-refs.txt); nothing to build"}
+{"at":"2026-12-07 01:15","id":"board-slots","title":"board-slots: the board shows which job holds each build slot, with its","how":"merged lane board-slots (slot status and output tail on the board)"}
+{"at":"2026-12-07 01:41","id":"ambience-unbake","title":"relic ping and creak still baked against \"no baked variants\"","how":"merged lane ambience-unbake (relic ping and creak live; the user: all live); nothing to build"}
+{"at":"2026-12-07 01:45","id":"lane-merge-json","title":"lane merge: open.json by entry id, not by text hunks","how":"merged lane lane-merge-json (open.json merges by entry id and field)"}

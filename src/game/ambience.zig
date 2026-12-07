@@ -5,7 +5,7 @@ const engine = @import("engine");
 const wind = engine.wind;
 const call = engine.call;
 const air = @import("air.zig");
-const calls = @import("calls.zig");
+pub const calls = @import("calls.zig");
 const sfx = @import("sfx.zig");
 const weather = @import("weather.zig");
 const world = @import("world.zig");
@@ -56,7 +56,7 @@ pub const chorus_calls_most = 5;
 const water_heard = 96.0;
 const buzz_heard = 96.0;
 const woodpecker_heard = 9;
-const relic_heard = 6;
+pub const relic_heard = 6;
 const day_salt = 200;
 const night_salt = 300;
 const bubbles_heard = 56.0;
@@ -133,7 +133,20 @@ const Salt = enum(u32) {
     fox = 25,
     cicada_call = 26,
     frog_call = 27,
+    ping_call = 28,
+    relic_creak_call = 29,
 };
+
+pub const RelicSound = enum { ping, creak };
+
+// the creak starts far: it groans inside the metal, as dull as the old baked one (soft 0.35)
+const relic_near = std.enums.EnumArray(RelicSound, u8).init(.{ .ping = 20, .creak = 150 });
+const relic_step = std.enums.EnumArray(RelicSound, u8).init(.{ .ping = 40, .creak = 20 });
+
+pub fn relic_away(s: RelicSound, tiles: u8) u8 {
+    return @intCast(@as(u32, relic_near.get(s)) + @as(u32, @min(tiles, relic_heard - 1)) *
+        relic_step.get(s));
+}
 
 pub fn call_name(c: *const call.Call) []const u8 {
     inline for (@typeInfo(calls).@"struct".decl_names) |name| {
@@ -285,14 +298,17 @@ pub fn sounds(where: Where) Heard {
 
     const relic_tiles = where.near[@backingInt(world.Place.relic)];
     if (relic_tiles < relic_heard) {
-        const g = falloff(@floatFromInt(relic_tiles), relic_heard);
         if (chance(tick, @backingInt(Salt.ping), ping_every)) {
-            out.add(.ping, g, scatter(mix(tick, @backingInt(Salt.ping_pan))));
+            const pan = scatter(mix(tick, @backingInt(Salt.ping_pan)));
+            const seed = hash(tick, @backingInt(Salt.ping_call));
+            out.call_from(&calls.relic_ping, seed, pan, relic_away(.ping, relic_tiles), 0);
         }
 
         const creaks: u32 = if (windy > 0.3) creak_every / 2 else creak_every;
         if (chance(tick, @backingInt(Salt.relic_creak), creaks)) {
-            out.add(.creak, g, scatter(mix(tick, @backingInt(Salt.relic_creak_pan))));
+            const pan = scatter(mix(tick, @backingInt(Salt.relic_creak_pan)));
+            const seed = hash(tick, @backingInt(Salt.relic_creak_call));
+            out.call_from(&calls.relic_creak, seed, pan, relic_away(.creak, relic_tiles), 0);
         }
     }
 
@@ -325,4 +341,5 @@ test {
     _ = calls;
     _ = @import("ambience/test_calls.zig");
     _ = @import("ambience/test_beds.zig");
+    _ = @import("ambience/test_relics.zig");
 }

@@ -250,6 +250,13 @@ cicadas, frogs and woodpecker as live calls (lane ambience-5, 2026-12-06)
   -29.7 -> -28.8, pond noon -29.5 -> -28.8, pond dusk -29.6 -> -28.6, pond night -24.6 ->
   -24.2, forest noon -25.8 -> -25.5, cliff noon -26.0 -> -25.6, relics -27.6 -> -27.1.
   First tries at 26/28/34 read +1 to +2.2 lu. Clicks 0.
+- relic ping and creak as live calls too (lane ambience-unbake, 2026-12-07). The creak starts
+  at far 150: the baked one was low passed at soft 0.35 (about 1.5 khz). Levels 13 and 16
+  read +0.4 and +0.6 lu against the baked near (32 takes, panned as the game scatters them,
+  the relic room; centered, or in the open room, the creak's best level flips to 15: a level
+  step moves it 0.6-1.3 lu). Far is flatter than the baked falloff: 3 tiles off the baked
+  fell 12 db, the live 3-4 lu (as the woodpecker). zig build listen writes
+  relic_<sound>_<near|far>_<baked|live>.wav, three takes each (tests/relics.zig).
 
 
 sfx format (the user 2026-12-06, page perf-material, blind a|b, no fault heard): sounds go adpcm

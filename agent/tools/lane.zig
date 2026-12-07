@@ -1,9 +1,10 @@
-//! lane merge tool: merges a lane worktree into main, text three way and sheet by tile
+//! lane merge tool: a lane worktree into main: text three way, open.json by id, sheet by tile
 
 const std = @import("std");
 const Io = std.Io;
 const png = @import("png");
 const image_file = @import("image_file.zig");
+const work = @import("work.zig");
 
 const tile = 16;
 const scratch_dir = ".zig-cache/lane-merge";
@@ -97,6 +98,8 @@ const Ctx = struct {
     dry: bool,
     groups: [std.enums.values(Action).len]std.ArrayList([]const u8) = @splat(.empty),
     conflicts: std.ArrayList([]const u8) = .empty,
+    notes: std.ArrayList([]const u8) = .empty,
+    touched_open: bool = false,
 
     fn group(c: *Ctx, a: Action) *std.ArrayList([]const u8) {
         return &c.groups[@backingInt(a)];
@@ -131,6 +134,7 @@ pub fn main(init: std.process.Init) !void {
         try one(&c, e[3..]);
         if (e[0] == 'R' or e[0] == 'C') if (it.next()) |old| try one(&c, old);
     }
+    if (merge and c.touched_open) try lint_open(&c);
     try report(&c);
     if (merge and c.conflicts.items.len > 0) std.process.exit(1);
 }
@@ -156,7 +160,11 @@ fn one(c: *Ctx, path: []const u8) !void {
             "deleted on one side"
         else
             "binary, main kept"),
-        .text => switch (try text_step(c.arena, c.io, scratch_dir, base.?, ours.?, lane.?)) {
+        .text => if (std.mem.eql(u8, path, work.open_path) or
+            std.mem.eql(u8, path, work.done_path))
+        {
+            if (!try by_key(c, path, base.?, ours.?, lane.?)) action = .conflict;
+        } else switch (try text_step(c.arena, c.io, scratch_dir, base.?, ours.?, lane.?)) {
             .refused => {
                 try conflict(c, path, "markers of a prior merge remain, resolve them and rerun");
                 action = .conflict;
@@ -178,6 +186,37 @@ fn one(c: *Ctx, path: []const u8) !void {
         },
     }
     if (action != .conflict) try c.group(action).append(c.arena, path);
+}
+
+fn note(c: *Ctx, path: []const u8, line: []const u8) !void {
+    try c.notes.append(c.arena, try std.fmt.allocPrint(c.arena, "{s}: {s}", .{ path, line }));
+}
+
+fn by_key(c: *Ctx, path: []const u8, base: []const u8, ours: []const u8, lane: []const u8) !bool {
+    var lines: std.ArrayList([]const u8) = .empty;
+    const is_open = std.mem.eql(u8, path, work.open_path);
+    const text = if (is_open)
+        open_text(c.arena, base, ours, lane, &lines) catch |e| {
+            const why = try std.fmt.allocPrint(c.arena, "{s}, main kept", .{@errorName(e)});
+            try conflict(c, path, why);
+            return false;
+        }
+    else
+        try done_text(c.arena, base, ours, lane);
+    for (lines.items) |line| try note(c, path, line);
+    if (std.mem.eql(u8, text, ours)) return true;
+    if (!c.dry) try Io.Dir.cwd().writeFile(c.io, .{ .sub_path = path, .data = text });
+    c.touched_open = c.touched_open or is_open;
+    return true;
+}
+
+fn lint_open(c: *Ctx) !void {
+    var out: Io.Writer.Allocating = .init(c.arena);
+    const hits = try work.lint(c.arena, c.io, Io.Dir.cwd(), null, &out.writer);
+    if (hits == 0) return;
+    var it = std.mem.splitScalar(u8, out.written(), '\n');
+    while (it.next()) |line| if (line.len > 0) try note(c, "work lint", line);
+    try conflict(c, work.open_path, "work lint is not clean after the merge, see the notes");
 }
 
 fn conflict(c: *Ctx, path: []const u8, why: []const u8) !void {
@@ -228,6 +267,160 @@ pub fn text_step(
     if (code > 127) return error.MergeFileFailed;
     if (code == 0 and std.mem.eql(u8, r.stdout, ours)) return .unchanged;
     return .{ .merged = .{ .text = r.stdout, .hunks = code } };
+}
+
+/// One entry's fields merged three way; hit is set when a field changed both ways (main wins).
+fn merge_entry(
+    base: ?work.Entry,
+    m: work.Entry,
+    l: work.Entry,
+    hits: *std.ArrayList(Hit),
+    gpa: std.mem.Allocator,
+) !work.Entry {
+    var out = m;
+    inline for (comptime std.meta.fieldNames(work.Entry)) |name| {
+        if (comptime std.mem.eql(u8, name, "id")) continue;
+        const mv = @field(m, name);
+        const lv = @field(l, name);
+        if (!same(mv, lv)) {
+            const take_lane = if (base) |b| same(mv, @field(b, name)) else false;
+            const lane_moved = if (base) |b| !same(lv, @field(b, name)) else true;
+            if (take_lane) {
+                @field(out, name) = lv;
+            } else if (lane_moved) try hits.append(gpa, .{ .id = m.id, .field = name });
+        }
+    }
+    return out;
+}
+
+const Hit = struct { id: []const u8, field: []const u8 };
+
+fn same(a: anytype, b: @TypeOf(a)) bool {
+    const T = @TypeOf(a);
+    switch (@typeInfo(T)) {
+        .optional => {
+            if (a == null or b == null) return a == null and b == null;
+            return same(a.?, b.?);
+        },
+        .pointer => |p| {
+            if (p.child == u8) return std.mem.eql(u8, a, b);
+            if (a.len != b.len) return false;
+            for (a, b) |x, y| if (!same(x, y)) return false;
+            return true;
+        },
+        else => return a == b,
+    }
+}
+
+pub const OpenMerge = struct { open: work.Open, notes: []const []const u8 };
+
+fn find(entries: []const work.Entry, id: []const u8) ?work.Entry {
+    for (entries) |e| if (std.mem.eql(u8, e.id, id)) return e;
+    return null;
+}
+
+/// open.json by entry id: base, main and lane merged per entry and field (the file's rules in
+/// lanes.txt step 6); the notes list what main won and what was kept against a removal.
+pub fn merge_open(
+    gpa: std.mem.Allocator,
+    base: work.Open,
+    ours: work.Open,
+    lane: work.Open,
+) !OpenMerge {
+    var out: std.ArrayList(work.Entry) = .empty;
+    var notes: std.ArrayList([]const u8) = .empty;
+    var hits: std.ArrayList(Hit) = .empty;
+    for (ours.entries) |m| {
+        const b = find(base.entries, m.id);
+        const l = find(lane.entries, m.id) orelse {
+            if (b) |be| if (!same_entry(be, m)) {
+                try out.append(gpa, m);
+                try notes.append(gpa, try std.fmt.allocPrint(
+                    gpa,
+                    "{s}: removed on the lane, changed on main, kept",
+                    .{m.id},
+                ));
+            };
+            if (b == null) try out.append(gpa, m);
+            continue;
+        };
+        try out.append(gpa, try merge_entry(b, m, l, &hits, gpa));
+    }
+    for (lane.entries) |l| {
+        if (find(ours.entries, l.id) != null) continue;
+        const b = find(base.entries, l.id) orelse {
+            try out.append(gpa, l);
+            continue;
+        };
+        if (same_entry(b, l)) continue;
+        try out.append(gpa, l);
+        try notes.append(gpa, try std.fmt.allocPrint(
+            gpa,
+            "{s}: removed on main, changed on the lane, kept",
+            .{l.id},
+        ));
+    }
+    for (hits.items) |h| try notes.append(gpa, try std.fmt.allocPrint(
+        gpa,
+        "{s}: {s} changed on both sides, main kept",
+        .{ h.id, h.field },
+    ));
+    const merged = try work.sorted(gpa, .{ .entries = out.items });
+    return .{ .open = merged, .notes = notes.items };
+}
+
+fn same_entry(a: work.Entry, b: work.Entry) bool {
+    inline for (comptime std.meta.fieldNames(work.Entry)) |name| {
+        if (!same(@field(a, name), @field(b, name))) return false;
+    }
+    return true;
+}
+
+fn open_text(
+    gpa: std.mem.Allocator,
+    base: []const u8,
+    ours: []const u8,
+    lane: []const u8,
+    lines: *std.ArrayList([]const u8),
+) ![]const u8 {
+    const parse = struct {
+        fn one(g: std.mem.Allocator, text: []const u8) !work.Open {
+            return std.json.parseFromSliceLeaky(work.Open, g, text, .{});
+        }
+    }.one;
+    const r = try merge_open(gpa, try parse(gpa, base), try parse(gpa, ours), try parse(gpa, lane));
+    try lines.appendSlice(gpa, r.notes);
+    return work.render(gpa, r.open);
+}
+
+/// done.jsonl by line: main's lines, then the lane's lines main lacks and the base never had
+/// removed; the newest work.max_done stay.
+fn done_text(
+    gpa: std.mem.Allocator,
+    base: []const u8,
+    ours: []const u8,
+    lane: []const u8,
+) ![]const u8 {
+    var out: std.ArrayList([]const u8) = .empty;
+    var it = std.mem.splitScalar(u8, ours, '\n');
+    while (it.next()) |line| if (line.len > 0) try out.append(gpa, line);
+    var added = std.mem.splitScalar(u8, lane, '\n');
+    while (added.next()) |line| {
+        if (line.len == 0 or has_line(out.items, line)) continue;
+        var base_lines = std.mem.splitScalar(u8, base, '\n');
+        var in_base = false;
+        while (base_lines.next()) |b| in_base = in_base or std.mem.eql(u8, b, line);
+        if (!in_base) try out.append(gpa, line);
+    }
+    const from = out.items.len -| work.max_done;
+    var text: Io.Writer.Allocating = .init(gpa);
+    for (out.items[from..]) |line| try text.writer.print("{s}\n", .{line});
+    return text.written();
+}
+
+fn has_line(lines: []const []const u8, line: []const u8) bool {
+    for (lines) |l| if (std.mem.eql(u8, l, line)) return true;
+    return false;
 }
 
 fn merge_png(
@@ -288,6 +481,7 @@ fn report(c: *Ctx) !void {
         try out.writeAll("\n");
     };
     for (c.conflicts.items) |x| try out.print("conflict {s}\n", .{x});
+    for (c.notes.items) |x| try out.print("conflict note {s}\n", .{x});
     const captures = c.group(.capture).items.len;
     if (captures > 0) {
         try out.print("recapture: yes, {d} captures not copied: {s}\n", .{
@@ -567,6 +761,226 @@ test "text_step: seeded three way cases, hunks once, markers flat, disjoint equa
             try testing.expect(rerun == .unchanged);
         }
     }
+}
+
+const Pick = enum { absent, same, changed, other, removed };
+
+fn variant(comptime T: type, index: usize) T {
+    return switch (@typeInfo(T)) {
+        .optional => |o| if (index == 0) null else variant(o.child, index),
+        .@"enum" => @fromBackingInt(@intCast(index)),
+        .int => @intCast(index),
+        .pointer => |p| if (p.child == u8)
+            (&[_][]const u8{ "v0", "v1", "v2" })[index]
+        else
+            (&[_][]const []const u8{ &.{}, &.{"n"}, &.{ "n", "m" } })[index],
+        else => @compileError("no variant for " ++ @typeName(T)),
+    };
+}
+
+fn probe(base: ?work.Entry, m: work.Entry, l: work.Entry) !struct {
+    entry: work.Entry,
+    notes: usize,
+} {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const be: []const work.Entry = if (base) |b| &.{b} else &.{};
+    const r = try merge_open(
+        arena.allocator(),
+        .{ .entries = be },
+        .{ .entries = &.{m} },
+        .{ .entries = &.{l} },
+    );
+    try testing.expectEqual(@as(usize, 1), r.open.entries.len);
+    return .{ .entry = r.open.entries[0], .notes = r.notes.len };
+}
+
+const seed: work.Entry = .{ .id = "e", .title = "t", .state = .idea, .at = "2026-12-07 00:00" };
+const changed: work.Entry = .{ .id = "e", .title = "changed", .state = .idea, .at = seed.at };
+const other: work.Entry = .{ .id = "e", .title = "other", .state = .idea, .at = seed.at };
+
+test "merge_open: every field, every (base present or not, main, lane) value triple walked" {
+    inline for (comptime std.meta.fieldNames(work.Entry)) |name| {
+        if (comptime std.mem.eql(u8, name, "id")) continue;
+        for ([_]bool{ false, true }) |has_base| {
+            for (0..3) |bi| for (0..3) |mi| for (0..3) |li| {
+                const bv = variant(@FieldType(work.Entry, name), bi);
+                const mv = variant(@FieldType(work.Entry, name), mi);
+                const lv = variant(@FieldType(work.Entry, name), li);
+                var b = seed;
+                var m = seed;
+                var l = seed;
+                @field(b, name) = bv;
+                @field(m, name) = mv;
+                @field(l, name) = lv;
+                const r = try probe(if (has_base) b else null, m, l);
+                const m_eq_l = same(mv, lv);
+                const take_lane = has_base and !m_eq_l and same(mv, bv);
+                const expect = if (take_lane) lv else mv;
+                try testing.expect(same(expect, @field(r.entry, name)));
+                const both = !m_eq_l and (if (has_base) !same(mv, bv) and !same(lv, bv) else true);
+                try testing.expectEqual(@as(usize, @intFromBool(both)), r.notes);
+            };
+        }
+    }
+}
+
+test "merge_open: every (base present, main, lane) entry case walked" {
+    const picks = [_]Pick{ .same, .changed, .other, .removed };
+    for ([_]bool{ false, true }) |has_base| {
+        for (picks) |mp| for (picks) |lp| {
+            var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+            defer arena.deinit();
+            const a = arena.allocator();
+            const be: []const work.Entry = if (has_base) &.{seed} else &.{};
+            const side = struct {
+                fn of(p: Pick) []const work.Entry {
+                    return switch (p) {
+                        .same => &.{seed},
+                        .changed => &.{changed},
+                        .other => &.{other},
+                        else => &.{},
+                    };
+                }
+            }.of;
+            const r = try merge_open(
+                a,
+                .{ .entries = be },
+                .{ .entries = side(mp) },
+                .{ .entries = side(lp) },
+            );
+            const m_gone = mp == .removed;
+            const l_gone = lp == .removed;
+            const kept = if (m_gone and l_gone) false else if (m_gone)
+                !has_base or lp != .same
+            else if (l_gone)
+                !has_base or mp != .same
+            else
+                true;
+            try testing.expectEqual(@as(usize, @intFromBool(kept)), r.open.entries.len);
+            if (!kept) {
+                try testing.expectEqual(@as(usize, 0), r.notes.len);
+                continue;
+            }
+            const m_title = side(mp);
+            const l_title = side(lp);
+            const want = if (m_gone) l_title[0].title else if (l_gone) m_title[0].title else blk: {
+                const mt = m_title[0].title;
+                const lt = l_title[0].title;
+                if (std.mem.eql(u8, mt, lt)) break :blk mt;
+                if (has_base and std.mem.eql(u8, mt, seed.title)) break :blk lt;
+                break :blk mt;
+            };
+            try testing.expectEqualStrings(want, r.open.entries[0].title);
+            const note_expected = (m_gone or l_gone) and has_base or
+                (!m_gone and !l_gone and !std.mem.eql(u8, m_title[0].title, l_title[0].title) and
+                    (!has_base or (mp != .same and lp != .same)));
+            try testing.expectEqual(@as(usize, @intFromBool(note_expected)), r.notes.len);
+        };
+    }
+}
+
+test "merge_open: result is sorted and renders to a lint clean pretty print" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var late = seed;
+    late.id = "late";
+    late.at = "2026-12-08 00:00";
+    var early = seed;
+    early.id = "early";
+    early.at = "2026-12-01 00:00";
+    var ready = seed;
+    ready.id = "ready";
+    ready.state = .ready;
+    const r = try merge_open(
+        a,
+        .{ .entries = &.{} },
+        .{ .entries = &.{ late, early } },
+        .{ .entries = &.{ready} },
+    );
+    try testing.expectEqualStrings("ready", r.open.entries[0].id);
+    try testing.expectEqualStrings("early", r.open.entries[1].id);
+    const text = try work.render(a, r.open);
+    const again = try work.render(a, try work.sorted(a, try std.json.parseFromSliceLeaky(
+        work.Open,
+        a,
+        text,
+        .{},
+    )));
+    try testing.expectEqualStrings(text, again);
+}
+
+test "merge_open: a real pair, 2026-12-06 main moved entries, the lane changed its own" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const base =
+        \\{"entries":[
+        \\{"id":"q-freesound-token","title":"your freesound api token","state":"waits"
+        \\ ,"at":"2026-12-06 00:30"
+        \\ ,"notes":["needed for the first search"]},
+        \\{"id":"scratch-cleanup","title":"trash finished scratch","state":"ready"
+        \\ ,"at":"2026-12-05 00:00"},
+        \\{"id":"cyborg-dash","title":"cyborg dash","state":"ready"
+        \\ ,"at":"2026-12-06 14:00"
+        \\ ,"notes":["old note"]},
+        \\{"id":"combat-old3","title":"old three blades","state":"ready"
+        \\ ,"at":"2026-12-06 14:00"}]}
+    ;
+    const ours =
+        \\{"entries":[
+        \\{"id":"scratch-cleanup","title":"trash finished scratch","state":"ready"
+        \\ ,"at":"2026-12-05 00:00"},
+        \\{"id":"cyborg-dash","title":"cyborg dash","state":"running"
+        \\ ,"at":"2026-12-06 22:49"
+        \\ ,"notes":["round 3"]
+        \\ ,"job":"cyborg-3-4","lane":"cyborg-3"},
+        \\{"id":"combat-old3","title":"old three blades","state":"running"
+        \\ ,"at":"2026-12-06 22:50"
+        \\ ,"job":"combat-old3-1","lane":"combat-old3"}]}
+    ;
+    const lane =
+        \\{"entries":[
+        \\{"id":"q-freesound-token","title":"your freesound api token","state":"waits"
+        \\ ,"at":"2026-12-06 00:30"
+        \\ ,"notes":["needed for the first search"]},
+        \\{"id":"scratch-cleanup","title":"trash finished scratch","state":"ready"
+        \\ ,"at":"2026-12-05 00:00"},
+        \\{"id":"cyborg-dash","title":"cyborg dash","state":"ready"
+        \\ ,"at":"2026-12-06 14:00"
+        \\ ,"notes":["old note","lane note"]},
+        \\{"id":"combat-old3","title":"old three blades","state":"ready"
+        \\ ,"at":"2026-12-06 14:00"},
+        \\{"id":"cyborg-sounds-idea","title":"noticed in the lane","state":"idea"
+        \\ ,"at":"2026-12-07 01:00"}]}
+    ;
+    var lines: std.ArrayList([]const u8) = .empty;
+    const text = try open_text(a, base, ours, lane, &lines);
+    const out = try std.json.parseFromSliceLeaky(work.Open, a, text, .{});
+    try testing.expectEqual(@as(usize, 4), out.entries.len);
+    try testing.expectEqual(@as(?usize, null), find_index(out.entries, "q-freesound-token"));
+    try testing.expect(find_index(out.entries, "cyborg-sounds-idea") != null);
+    const dash = find(out.entries, "cyborg-dash").?;
+    try testing.expectEqual(work.State.running, dash.state);
+    try testing.expectEqualStrings("cyborg-3-4", dash.job.?);
+    try testing.expectEqualStrings("round 3", dash.notes[0]);
+    try testing.expectEqual(@as(usize, 1), lines.items.len);
+    try testing.expect(std.mem.indexOf(u8, lines.items[0], "cyborg-dash: notes") != null);
+    try testing.expectEqualStrings(text, try work.render(a, try work.sorted(a, out)));
+}
+
+fn find_index(entries: []const work.Entry, id: []const u8) ?usize {
+    for (entries, 0..) |e, i| if (std.mem.eql(u8, e.id, id)) return i;
+    return null;
+}
+
+test "done_text: union by line, a line main dropped stays dropped" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const out = try done_text(a, "a\nb\n", "b\nm\n", "a\nb\nl\n");
+    try testing.expectEqualStrings("b\nm\nl\n", out);
 }
 
 test {

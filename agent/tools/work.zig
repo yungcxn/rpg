@@ -32,6 +32,7 @@ pub const Entry = struct {
     job: ?[]const u8 = null,
     lane: ?[]const u8 = null,
     postponed: ?[]const u8 = null,
+    est: ?u16 = null,
 };
 pub const Open = struct { entries: []const Entry = &.{} };
 
@@ -231,6 +232,11 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
             const pb = eb.postponed != null;
             if (pa != pb) return pb;
             if (c.level[a] != c.level[b]) return c.level[a] < c.level[b];
+            if (startable(ea.state) and startable(eb.state)) {
+                const ma = ea.est orelse std.math.maxInt(u16);
+                const mb = eb.est orelse std.math.maxInt(u16);
+                if (ma != mb) return ma < mb;
+            }
             if (ea.state != eb.state) return rank(ea.state) < rank(eb.state);
             const o = std.mem.order(u8, ea.at, eb.at);
             if (o != .eq) return o == .lt;
@@ -241,6 +247,26 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
     const out = try gpa.alloc(Entry, idx.len);
     for (idx, out) |i, *e| e.* = open.entries[i];
     return .{ .entries = out };
+}
+
+/// ready and idea entries sort by their estimated minutes first (the user 2026-12-07: the
+/// shortest first, so the most gets done), unestimated last
+fn startable(state: State) bool {
+    return state == .ready or state == .idea;
+}
+
+test "sorted: ready and idea by estimate, shortest first, unestimated last" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const open: Open = .{ .entries = &.{
+        .{ .id = "none", .title = "t", .state = .ready, .at = "1" },
+        .{ .id = "long", .title = "t", .state = .ready, .at = "1", .est = 90 },
+        .{ .id = "short", .title = "t", .state = .idea, .at = "2", .est = 10 },
+        .{ .id = "run", .title = "t", .state = .running, .at = "3", .est = 5 },
+    } };
+    const out = try sorted(arena.allocator(), open);
+    const want = [_][]const u8{ "run", "short", "long", "none" };
+    for (want, out.entries) |id, e| try std.testing.expectEqualStrings(id, e.id);
 }
 
 // what waits on the user first, then what runs, then what is ready

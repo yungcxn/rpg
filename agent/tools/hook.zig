@@ -8,7 +8,7 @@
 //          not while another build, blender or the game runs (an agent's: shared cpu)
 //   stop:  once per tree state, sends the agent back when code changed and the gate did not
 //          pass on it (gate.zig writes the stamp)
-// usage: zig run -O ReleaseFast agent/tools/hook.zig -- start|post|stop < hook json
+// usage: zig run agent/tools/hook.zig -- start|post|stop < hook json
 const std = @import("std");
 const Io = std.Io;
 const crew = @import("crew.zig");
