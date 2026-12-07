@@ -222,6 +222,35 @@ combat:
 - no split into story and side paths: every gate (rocks included) may block the way
   on; players stay locked out until they find out themselves (2026-12-04).
 
+statuses (the user 2026-12-07, q and a; none built yet):
+- one status table for debuffs and buffs: max stacks (its level), a timer per stack, an effect
+  per stack, a look (sprite ramp shift, own particles, pips beside Fatigue's). A hit adds a
+  stack; each stack runs its own timer and drops alone, so the effect degrades step by step.
+- weaknesses per mob (the collie, the grazer...), not only per type, each with a reason from
+  what the mob is (no blood: no poison; conductive: weak to charge); immune, normal or weak.
+- slowness first (moon sword, max 2, mist look); poison (scythe, max 3): health drains steadily
+  by the distance the target moves (blood through the veins), never in pulses; burn (fire
+  scroll), charge (thunder, to design), Dreck's own crazy debuff (gunked sensors proposed).
+  Buffs on the same table (Slowheal, Ragebait, cards).
+new weapons (the user 2026-12-07): base player weapons have 3 levels.
+- moon sword: broad, not long, slow swing leaving a slowly vanishing mist that slows (the first
+  debuff); level 1 one stack, short; 2 enhanced, stacks 2; 3 the heavy shoots a slow, wide slash
+  projectile; the blade widens over the levels.
+- poison scythe: poison; its heavy moves the whole player in a dash; moves and levels proposed.
+- Dreck: a never washed knife, dirty blood splatters everywhere on slashes; an uncommon, crazy
+  debuff, hits, combos, heavy and animations, many ideas proposed for all 3 levels.
+- Ebur: a bow with an ivory grip turning into a bow of light over 3 levels that shoots arrows;
+  study common archer attack patterns (Ashe-like volley, slow, charged shot), no copy.
+- a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a shotgun; levels
+  change its color or shrink it toward a kitten.
+- magic: the scrolls get overhauled: fire's heavy charges a short range big inferno bomb (burn);
+  a new creative thunder scroll (charge); a third scroll, hands: one or two hands doing
+  unimaginable things (an original design, no white cartoon gloves).
+- forms: an original martial artist (a fireball, a rising flame uppercut), an original half
+  turtle human (horns, a shell to move in, breath; not Bowser's look); form moves and scrolls
+  level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
+- order: weapon-levels, then the status core with the moon sword, then poison and the scythe.
+
 forms (kb/forms-plan.txt, kb/morphs.txt, kb/morph-detail.txt):
 
 - werewolf (2026-11-29): a key morphs into it, a timer runs down, a forced change back at 0,

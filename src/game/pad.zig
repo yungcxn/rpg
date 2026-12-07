@@ -473,7 +473,8 @@ fn walk(c: Small, held: *[spec_len]bool, ctx: *[spec_len]Context, n: usize) !voi
     };
 }
 
-test "circle: tap and hold against the spec, every sequence of 8 samples" {
+test "exhaustive: circle: tap and hold against the spec, every sequence of 8 samples" {
+    try @import("exhaustive.zig").optimized_only();
     var held: [spec_len]bool = undefined;
     var ctx: [spec_len]Context = undefined;
     try walk(.{}, &held, &ctx, 0);

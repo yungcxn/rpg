@@ -9,16 +9,22 @@
 // (hook.zig) compares against it.
 // --perf adds the perf check (tools/perf.zig: both builds, the tests/perf scenes, against
 // tests/perf/baseline.txt) after the golden run, alone (takes minutes, so never by default).
+// --full: every test (the commit hook); in a lane also every step.
 // usage: zig run agent/tools/gate.zig -- [--gpu] [--full] [--perf]
 const std = @import("std");
 const Io = std.Io;
 const debt = @import("debt.zig");
 
 pub const stamp_path = ".zig-cache/agent-gate";
+// the tree's fingerprint after a green gate --full --gpu: the commit hook skips an unchanged tree
+const full_stamp_path = ".zig-cache/agent-gate-full";
 const tail_lines = 40;
 
-const build = "zig build install test";
-const quick_build = "zig build check test";
+// every gate runs test-quick; --full (the commit hook, .githooks/pre-commit) runs test: the
+// explorer shards and the exhaustive walks too (the user 2026-12-07)
+const build = "zig build install test-quick";
+const full_build = "zig build install test";
+const quick_build = "zig build check test-quick";
 // one comptime decl past 2 s fails the gate (agent/tools/decls.zig)
 const decls = "zig run agent/tools/decls.zig";
 const docs = [_][]const u8{
@@ -64,6 +70,12 @@ pub fn main(init: std.process.Init) !void {
     const with_perf = for (args[1..]) |a| {
         if (std.mem.eql(u8, a, "--perf")) break true;
     } else false;
+    if (full and gpu) if (root.readFileAlloc(io, full_stamp_path, arena, .limited(64))) |s| {
+        if (std.mem.eql(u8, s, &try hex_fingerprint(io, arena, root))) {
+            try out_line(io, "gate: green (full, the tree unchanged since the last full run)");
+            return;
+        }
+    } else |_| {};
     const changed = try changed_paths(io, arena);
     var tool_tests: std.ArrayList([]const u8) = .empty;
     for (changed) |p| if (std.mem.startsWith(u8, p, "agent/tools/") and
@@ -74,6 +86,7 @@ pub fn main(init: std.process.Init) !void {
     if (quick) try out_line(io, "gate: quick (a lane), --full runs all");
     const p = try plan(arena, changed, tool_tests.items, .{
         .quick = quick,
+        .all_tests = full,
         .gpu = gpu,
         .proofs = proofs,
         .perf = with_perf,
@@ -115,11 +128,10 @@ pub fn main(init: std.process.Init) !void {
         try debt.check(io, arena, root, s.cmd, s.secs);
     }
     if (green) {
-        const fp = try fingerprint(io, arena, root);
-        var hex: [16]u8 = undefined;
-        _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{fp});
+        const hex = try hex_fingerprint(io, arena, root);
         try root.createDirPath(io, std.fs.path.dirname(stamp_path).?);
         try root.writeFile(io, .{ .sub_path = stamp_path, .data = &hex });
+        if (full and gpu) try root.writeFile(io, .{ .sub_path = full_stamp_path, .data = &hex });
     }
     try out.print("{s}\n", .{if (green) "gate: green" else "gate: red"});
     try out.flush();
@@ -127,7 +139,13 @@ pub fn main(init: std.process.Init) !void {
 }
 
 const Plan = struct { cmds: std.ArrayList([]const u8), parallel: usize, second: usize };
-const Options = struct { quick: bool, gpu: bool, proofs: bool, perf: bool = false };
+const Options = struct {
+    quick: bool,
+    gpu: bool,
+    proofs: bool,
+    perf: bool = false,
+    all_tests: bool = false,
+};
 
 fn plan(
     arena: std.mem.Allocator,
@@ -153,7 +171,8 @@ fn plan(
 
     var cmds: std.ArrayList([]const u8) = .empty;
     if (!o.quick or compiled) {
-        try cmds.appendSlice(arena, &.{ if (o.quick) quick_build else build, decls });
+        const tests = if (o.quick) quick_build else if (o.all_tests) full_build else build;
+        try cmds.appendSlice(arena, &.{ tests, decls });
     }
     try cmds.appendSlice(arena, &docs);
     if (!o.quick or menu_art) try cmds.appendSlice(arena, &structure);
@@ -259,6 +278,12 @@ pub fn changed_paths(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
     return paths.items;
 }
 
+fn hex_fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) ![16]u8 {
+    var hex: [16]u8 = undefined;
+    _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{try fingerprint(io, gpa, root)});
+    return hex;
+}
+
 pub fn fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !u64 {
     var h = std.hash.Wyhash.init(0);
     const head = try std.process.run(gpa, io, .{ .argv = &.{ "git", "rev-parse", "HEAD^{tree}" } });
@@ -331,6 +356,20 @@ test "the main checkout runs every step, a lane only what its changes reach" {
     try std.testing.expectEqual(docs.len + 1, lane_tool.cmds.items.len);
     const lane_px = try plan(arena, &.{"agent/tools/px.zig"}, &.{}, lane);
     try std.testing.expectEqual(2 + docs.len + structure.len, lane_px.cmds.items.len);
+}
+
+test "every gate runs the quick tests, --full (the commit hook) every test" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const game = [_][]const u8{"src/game/Game.zig"};
+    const checkout: Options = .{ .quick = false, .gpu = false, .proofs = false };
+    const quick = try plan(arena, &game, &.{}, checkout);
+    try std.testing.expectEqualStrings(build, quick.cmds.items[0]);
+    var full = checkout;
+    full.all_tests = true;
+    const all = try plan(arena, &game, &.{}, full);
+    try std.testing.expectEqualStrings(full_build, all.cmds.items[0]);
 }
 
 test "--perf adds the perf check to the lone steps, before the gpu tests" {

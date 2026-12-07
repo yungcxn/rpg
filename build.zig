@@ -349,7 +349,11 @@ pub fn build(b: *std.Build) void {
     const loud_step = b.step("loud", "Loudness of a raw recording, see agent/tools/loud.zig");
     loud_step.dependOn(&run_loud.step);
 
-    const test_step = b.step("test", "Run all tests");
+    // the gate runs test-quick; the full set (test-quick, the explorer shards, the exhaustive
+    // walks optimized) runs in the commit hook through gate --full (the user 2026-12-07)
+    const test_step = b.step("test", "Run all tests (the commit hook's gate --full)");
+    const quick_step = b.step("test-quick", "The gate's tests: all but the exhaustive walks");
+    test_step.dependOn(quick_step);
     const test_mods = [_]*std.Build.Module{
         engine,
         game,
@@ -365,15 +369,36 @@ pub fn build(b: *std.Build) void {
     };
     for (test_mods) |mod| {
         const t = b.addTest(.{ .root_module = mod });
-        test_step.dependOn(&b.addRunArtifact(t).step);
+        quick_step.dependOn(&b.addRunArtifact(t).step);
     }
-    // exhaustive state exploration (tests/explore.zig): optimized, safety checks kept
-    const explore_mod = b.createModule(.{
-        .root_source_file = b.path("tests/explore.zig"),
+    // exhaustive state exploration (tests/explore.zig): optimized, safety checks kept, in three
+    // shards side by side: the two longest walks alone, the rest (they skip there) in the third
+    const heavy_walks = [_][]const u8{ "player logic: ", "robot logic: " };
+    for ([_]?[]const u8{ null, heavy_walks[0], heavy_walks[1] }) |walk| {
+        const explore_options = b.addOptions();
+        explore_options.addOption(bool, "heavy_apart", walk == null);
+        const explore_mod = b.createModule(.{
+            .root_source_file = b.path("tests/explore.zig"),
+            .target = target,
+            .optimize = .ReleaseSafe,
+            .imports = &.{.{ .name = "sim", .module = sim }},
+        });
+        explore_mod.addOptions("explore_options", explore_options);
+        const filters: []const []const u8 = if (walk) |w| &.{w} else &.{};
+        const explore = b.addTest(.{ .root_module = explore_mod, .filters = filters });
+        test_step.dependOn(&b.addRunArtifact(explore).step);
+    }
+    // the exhaustive walks (src/game/exhaustive.zig, tests named "exhaustive: ") in release
+    // safe beside the debug build: minutes in debug, seconds optimized; filtered, as llvm
+    // crashes on some other sim test optimized (2026-12-07)
+    const sim_safe = b.createModule(.{
+        .root_source_file = b.path("src/game/sim.zig"),
         .target = target,
         .optimize = .ReleaseSafe,
-        .imports = &.{.{ .name = "sim", .module = sim }},
     });
-    const explore = b.addRunArtifact(b.addTest(.{ .root_module = explore_mod }));
-    test_step.dependOn(&explore.step);
+    for (sim.import_table.keys(), sim.import_table.values()) |key, module| {
+        sim_safe.addImport(key, module);
+    }
+    const walks = b.addTest(.{ .root_module = sim_safe, .filters = &.{"exhaustive: "} });
+    test_step.dependOn(&b.addRunArtifact(walks).step);
 }

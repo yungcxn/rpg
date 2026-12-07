@@ -1,6 +1,7 @@
 //! exhaustive walk of the trigger perks: Slow Soul, Homesick, Ring True worn, swapped, fired
 
 const std = @import("std");
+const exhaustive = @import("../exhaustive.zig");
 const art = @import("../art.zig");
 const Cards = @import("../cards.zig");
 const Player = @import("../Player.zig");
@@ -228,7 +229,8 @@ fn pinned(k: Key) [64]Key {
     return out;
 }
 
-test "walk: the trigger perks over every reachable state; one use each, always stand up" {
+test "exhaustive: the trigger perks over every reachable state; one use each, always stand up" {
+    try exhaustive.optimized_only();
     const t = std.testing;
     var seen: std.AutoHashMap(Key, void) = .init(t.allocator);
     defer seen.deinit();

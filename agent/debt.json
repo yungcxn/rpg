@@ -51,13 +51,6 @@
       "note": ""
     },
     {
-      "at": "2026-12-07 17:45",
-      "secs": 710.82877126,
-      "budget": 20,
-      "cmd": "zig build install test",
-      "note": ""
-    },
-    {
       "at": "2026-12-06 02:07",
       "secs": 10.911,
       "budget": 10,

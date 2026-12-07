@@ -126,7 +126,8 @@ fn takes_lufs(s: RelicSound, tiles: u8, is_live: bool) !f32 {
 const near_within_lu = 1.0;
 const farthest_under_lu = 3.0;
 
-test "relics: live loudness within 1 lu of the baked sounds near, quieter every tile away" {
+test "exhaustive: relics: within 1 lu of the baked sounds near, quieter every tile away" {
+    try @import("../exhaustive.zig").optimized_only();
     const t = std.testing;
     for ([_]RelicSound{ .ping, .creak }) |s| {
         const old = try takes_lufs(s, 0, false);
