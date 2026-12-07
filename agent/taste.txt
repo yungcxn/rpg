@@ -544,3 +544,4 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   be updated by a dev when he works himself on the project ... real game assets are currently not
   only really graphical files in assets/ but more hidden in agent/. there should be agent tooling
   ofc, but not what a dev would need to keep in sync whenn doing something by himself."
+2026-12-07 up-under-feet (page 2026-12-07-up-under-feet): "facing up now is perfect review done"

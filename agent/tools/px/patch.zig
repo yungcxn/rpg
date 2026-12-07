@@ -1,7 +1,7 @@
 //! hand fix patches: the px a hand changed over a render, laid back on after every rasterize
 
 const std = @import("std");
-const Grid = @import("../Grid.zig");
+const Grid = @import("art").Grid;
 
 pub const keep = Grid.hole;
 

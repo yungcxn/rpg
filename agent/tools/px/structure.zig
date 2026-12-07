@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const botany = @import("../raster/botany.zig");
-const cli = @import("../cli.zig");
-const Grid = @import("../Grid.zig");
-const image_file = @import("../image_file.zig");
-const palette_rgba = @import("../palette_rgba.zig");
+const cli = @import("art").cli;
+const Grid = @import("art").Grid;
+const image_file = @import("art").image_file;
+const palette_rgba = @import("art").palette_rgba;
 const Ctx = @import("Ctx.zig");
 
 pub const Island = struct { box: [4]usize, px: usize };

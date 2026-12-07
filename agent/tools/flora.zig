@@ -2,8 +2,8 @@
 
 const std = @import("std");
 
-const Grid = @import("Grid.zig");
-const cli = @import("cli.zig");
+const Grid = @import("art").Grid;
+const cli = @import("art").cli;
 
 const glyphs = Grid.glyphs[0 .. Grid.glyphs.len - 1];
 const clear = '.';

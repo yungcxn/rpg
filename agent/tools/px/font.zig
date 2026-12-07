@@ -1,9 +1,9 @@
 //! px font: the letter grid font as cells command
 
 const std = @import("std");
-const cli = @import("../cli.zig");
+const cli = @import("art").cli;
 const font_lib = @import("../font.zig");
-const Grid = @import("../Grid.zig");
+const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 const Sheet = @import("Sheet.zig");
 const tile_px = @import("args.zig").tile_px;

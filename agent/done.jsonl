@@ -1,8 +1,3 @@
-{"at":"2026-12-06 14:07","id":"leopard-12","title":"leopard round 12: swagger, calm coat, bold rosettes, ink lines","how":"answered: way better; spread dots, one tail moving more, face now, sclera not green: round 13"}
-{"at":"2026-12-06 14:16","id":"comptime-reassess","title":"reassess exploiting zig metaprogramming, build the top wins","how":"merged lane comptime: Slots(Row) side table, feet_cells, comptime asserts, kb/comptime.txt; settle next"}
-{"at":"2026-12-06 14:33","id":"leopard-13","title":"leopard round 13: dots spread, one moving tail, face now, sclera fixed","how":"answered: green iris or 2c eyes; distribution bad (shoulders, edges): round 14"}
-{"at":"2026-12-06 15:05","id":"leopard-14","title":"leopard round 14: a real leopard coat pattern, shoulders and edges","how":"answered: accepted, coat c, green iris (centre px gold): agent/art/leopard"}
-{"at":"2026-12-06 15:11","id":"perf-overview","title":"perf: cost per system (F3, ctl perf), a perf gate, find the cause","how":"merged lane perf: laps per system (F3, ctl perf), gate --perf, heavy waits while a game window runs; the game costs 0.4 ms cpu, the lag was builds beside the window"}
 {"at":"2026-12-06 15:29","id":"design-cut","title":"design.txt cut to the current state, removed list for the user","how":"merged lane design-cut: 763 to 279 lines; later decisions (hands, rings, scrolls, leopard, frame rate) folded in"}
 {"at":"2026-12-06 15:34","id":"morph-ux","title":"hands: quickslots, ring morphs, scrolls as weapons, tree blacked out","how":"merged lane hands: quickslots, ring morphs, scrolls as weapons, spell key and hold-and-push gone"}
 {"at":"2026-12-06 15:40","id":"comptime-settle","title":"comptime settle: measure the big candidates, one overview","how":"merged lane comptime-settle: all candidates measured, none worth building; kb/comptime.txt the one overview"}
@@ -98,3 +93,8 @@
 {"at":"2026-12-07 22:11","id":"world-tool-deps","title":"world tool recompiles on a sound, kit or form edit","how":"built in main: the map imports leaf kind files, no sfx (game-folders); nothing to build"}
 {"at":"2026-12-07 22:33","id":"lights-up-end","title":"light chain facing up: the end shows the blade through the body","how":"answered 1 c, 2 b: up chop arc and rest built, test; next: up-under-feet"}
 {"at":"2026-12-07 22:33","id":"heavy-up-rest","title":"heavies facing up: the blade after the hit a bit more to the side","how":"answered on up-chop-2 step 2 (rest up left), built with lights-up-end; nothing to build"}
+{"at":"2026-12-07 22:42","id":"up-under-feet","title":"facing up: every other blade frame below the feet, the chop's rule","how":"review: perfect; nothing to build"}
+{"at":"2026-12-07 23:00","id":"billardo-knock","title":"knocked bodies hit the bodies they meet; Billardo after","how":"dropped: merged into knock-collide; nothing to build"}
+{"at":"2026-12-07 23:00","id":"bless-drift","title":"zig build test -Dbless raises unrelated grades (ratchet drift)","how":"dropped: merged into golden-bless-drift; nothing to build"}
+{"at":"2026-12-07 23:00","id":"decls-flake-under-load","title":"decls gate step over 2000 ms once under load","how":"dropped: merged into robot-tops-comptime; nothing to build"}
+{"at":"2026-12-07 23:00","id":"hands-right-ring-stale","title":"design.txt, hands-tree.txt: a right hand consumable ring, stale","how":"built in main: 12-04 rings marked superseded by the 12-06 hands line; nothing to build"}

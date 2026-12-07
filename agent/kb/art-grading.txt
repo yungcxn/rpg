@@ -1,6 +1,6 @@
 art grading: what px grade measures and the user's numbers (2026-11-29)
 
-agent/tools/grade.zig. Per frame: colors, orphans (no same color 8-neighbor), specks
+tools/art/grade.zig. Per frame: colors, orphans (no same color 8-neighbor), specks
 (px in same color clusters of 1-2), edge_dark (4-open silhouette px darker than luma 0.3),
 pillow (corr of brightness with depth into the silhouette) vs lit (corr with the upper left
 axis), contrast (edge vs ground luma), clusters, solidity (area / convex hull), jaggies

@@ -3,10 +3,10 @@
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
-const cli = @import("../cli.zig");
-const Grid = @import("../Grid.zig");
-const image_file = @import("../image_file.zig");
-const palette_rgba = @import("../palette_rgba.zig");
+const cli = @import("art").cli;
+const Grid = @import("art").Grid;
+const image_file = @import("art").image_file;
+const palette_rgba = @import("art").palette_rgba;
 const Ctx = @import("Ctx.zig");
 
 pub fn preview(gpa: std.mem.Allocator, g: Grid, scale: usize, repeat: usize) !png.Rgba {

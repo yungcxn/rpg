@@ -1,7 +1,7 @@
 //! a posed rig loaded from a spec, with its marks
 
 const std = @import("std");
-const draw = @import("../../draw.zig");
+const draw = @import("art").draw;
 const Canvas = @import("Canvas.zig");
 
 const Rig = @This();

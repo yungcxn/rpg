@@ -1,17 +1,17 @@
-//! px bladepack: every blade spec rendered in the blade cell, each frame's inked tiles packed
+//! the blade pack (a build step): every blade spec rendered, each frame's inked tiles packed
 
 const std = @import("std");
 const blob = @import("blob");
 const pack = @import("blade_pack");
 const blade_room = @import("blade_room");
 const png = @import("png");
-const blade = @import("blade.zig");
-const blade_hits = @import("blade_hits.zig");
-const overlay = @import("overlay.zig");
-const Ctx = @import("Ctx.zig");
-const Grid = @import("../Grid.zig");
-const image_file = @import("../image_file.zig");
-const palette_rgba = @import("../palette_rgba.zig");
+const art = @import("art");
+const blade = art.blade;
+const blade_hits = art.blade_hits;
+const overlay = art.overlay;
+const Grid = art.Grid;
+const image_file = art.image_file;
+const palette_rgba = art.palette_rgba;
 
 const tile_px = Grid.tile_px;
 const room = overlay.cell_room;
@@ -36,9 +36,10 @@ const Box = struct {
 };
 
 // <sheet.png> <pack.png> <pack.bin> then the specs, names by facings in blade_pack order
-pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
-    const arena = ctx.arena;
-    const io = ctx.io;
+pub fn main(init: std.process.Init) !void {
+    const arena = init.arena.allocator();
+    const io = init.io;
+    const words = (try init.minimal.args.toSlice(arena))[1..];
     const specs = pack.names.len * pack.facings.len;
     if (words.len != 3 + specs) return error.Usage;
     const sheet = try image_file.read_png(io, arena, words[0]);
@@ -115,9 +116,6 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     try image_file.write_png(io, arena, words[1], img);
     const bytes = try blob.with_stamp(arena, pack.Pack{ .blades = table, .hits = hits });
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = words[2], .data = bytes });
-    try out.print("bladepack: {d} frames in {d} tile rows from row {d}\n", .{
-        boxes.items.len, rows, first_row,
-    });
 }
 
 // frame f's inked tiles of a cell `cell` tiles wide and high as one box, null when nothing is

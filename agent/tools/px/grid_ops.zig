@@ -1,9 +1,9 @@
 //! px turn, rot and outline: grid turns, rotsprite and outline commands
 
 const std = @import("std");
-const cli = @import("../cli.zig");
-const draw = @import("../draw.zig");
-const Grid = @import("../Grid.zig");
+const cli = @import("art").cli;
+const draw = @import("art").draw;
+const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 
 pub fn turn_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {

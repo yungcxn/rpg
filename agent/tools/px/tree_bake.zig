@@ -4,8 +4,8 @@ const std = @import("std");
 const png = @import("png");
 const raster = @import("../raster.zig");
 const Ctx = @import("Ctx.zig");
-const image_file = @import("../image_file.zig");
-const palette_rgba = @import("../palette_rgba.zig");
+const image_file = @import("art").image_file;
+const palette_rgba = @import("art").palette_rgba;
 
 const tree_w = 960;
 const tree_h = 720;

@@ -78,14 +78,14 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   left 6, right 10, down 16; border px stay clear (the cut test in player/Player/tests.zig), so a
   blade keeps within left 5, right 9, down 15 and the frame's top.
 - wolf claws (2026-12-02, log 2026-12-02-29, the user's verdict in taste.txt): the claw
-  swipe is the old one (claws action and agent/art/claws_*.txt as of commit 7f3823d,
+  swipe is the old one (claws action and assets/blades/claws_*.txt as of commit 7f3823d,
   hand placed rake marks, no glint); the tuned paw out swipe (claws_front for down and
   up, marks from the paws, a contact glint) was rejected and removed. The pounce keeps
   its two paw rake from the paws with glints (its own block, Player.blade_block: heavy,
   charge, charged; tiles in art.sword and each spec's header), frames 0 and 4 empty (the
   howl and the charge show 0). Pounce specs come from the paws:
   zig build px -- rakespec /tmp/wolf.tri <shot> <len> <radius> [toward|along <deg>] paw
-  [paw_l] (the exact line heads each agent/art/pounce_<facing>.txt), then px blade, px
+  [paw_l] (the exact line heads each assets/blades/pounce_<facing>.txt), then px blade, px
   put. wolf.py MARKS paw, paw_l, shoulder, shoulder_l; marks are body px, the overlay
   puts the body cell centered with its feet at overlay y 40 (any export cell size); spec
   px are the 48 px frame's, px blade adds the cell's room around it.
@@ -176,7 +176,7 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   shows them; the stab by the root (guard y +2 back, lunge -3 forward, z -2): the hand only
   drives ~7 px, the forearm bend keeps the guard hand near the hip. The sweep body is a
   silhouette change only (coil crouch, stride, cape whip): its blades carry it.
-- sweep and stab blades are hand tuned specs (agent/art/blades/sweep_<sword|great>_*,
+- sweep and stab blades are hand tuned specs (assets/blades/sweep_<sword|great>_*,
   stab_saber_*, the block in each header), not px bladespec (step 5b leaves them): a flat
   sweep from the side is a circle arc with a high center (30,0 r 37, 126 to 66: a smile
   across the shins, the near side of the blade's ellipse), from the front a U under the feet

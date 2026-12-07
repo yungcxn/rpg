@@ -3,7 +3,7 @@
 const std = @import("std");
 const png = @import("png");
 const gif = @import("gif.zig");
-const image_file = @import("image_file.zig");
+const image_file = @import("art").image_file;
 
 pub const manifest_path = "agent/kb/churn-refs.txt";
 pub const reference_dir = "agent/reference/";

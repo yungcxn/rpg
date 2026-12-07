@@ -1,26 +1,26 @@
 blade atlas: the packed store of every blade, claw and smear frame (the user 2026-12-07: one 80 px
 cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
 
-- sources: agent/art/<name>_<facing>.txt specs, listed in src/game/art/blade_pack.zig;
+- sources: assets/blades/<name>_<facing>.txt specs, listed in src/game/art/blade_pack.zig;
   never put into sheet.png by hand (its old 64 px band, rows 80-143 cols 104-207, is spare
   now). A new
-  weapon's specs follow the names (<weapon>, blades/<arc>_<weapon>, blades/smear_<smear>_<weapon>):
+  weapon's specs follow the names (<weapon>, <arc>_<weapon>, smear_<smear>_<weapon>):
   art/bodies.zig sword finds them by name.
-- build: px bladepack renders each spec in the blade cell (art/blade_room.zig), keeps each
+- build: tools/bladepack.zig renders each spec in the blade cell (art/blade_room.zig), keeps each
   frame's inked tiles as one box, shelf packs the boxes under sheet.png (rows 160 on);
   tools/sheet.zig appends the pack before it bakes colors and material (computed bevels; normals.png
   and elevation.png cover the drawn rows only). The frame table is a blob (blade_pack.bin).
 - feet: a box carries the body's feet as signed Size fields (feet_x i5, feet_up i6, px from its
-  middle and bottom); px bladepack grows a box toward the feet until they fit (a test checks).
+  middle and bottom); the pack grows a box toward the feet until they fit (a test checks).
 - measured: today's 3 classes, the wolf and the smears: 366 frames in 9 tile rows (1872 tiles)
   where the 64 px band took 6240; at 80 px the same 9 rows. Golden images pixel same through
   both steps (64 px packed, then 80 px). With 3 level looks a blade (weapon-levels 2026-12-07):
   1062 frames in 27 rows, rows 160 to 186 of 255; a look drawn the same as the first shares it.
-- levels: px bladepack renders every spec once a level (px/blade_looks.zig: the looks ported
+- levels: the pack renders every spec once a level (tools/art/blade_looks.zig: the looks ported
   from agent/crew/weapon-look-1/mock.zig; a spec's len shortens past the guard, a smear's radius
   follows the look's tip, its thick scales the depth); the game picks the look by
   Game.blade_look (the tree class's level, only on the weapon's own blade art).
-- hits: each look's 3 hit frames (px/blade_hits.zig, the mockup's drawHit, span stronger) are
+- hits: each look's 3 hit frames (tools/art/blade_hits.zig, the mockup's drawHit, span stronger) are
   packed with the blades (Pack.hits, a 48 px cell around the contact); the game shows one
   particle (particles.zig blade_hit, look and facing in its pick) at the meet point
   (Effects.blade_hit, on dummy and robot hits) plus its look's bits (sparks, clods, paint,

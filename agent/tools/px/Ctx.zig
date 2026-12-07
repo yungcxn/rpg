@@ -3,8 +3,8 @@
 const std = @import("std");
 const png = @import("png");
 const font = @import("../font.zig");
-const Grid = @import("../Grid.zig");
-const image_file = @import("../image_file.zig");
+const Grid = @import("art").Grid;
+const image_file = @import("art").image_file;
 const Sheet = @import("Sheet.zig");
 const args = @import("args.zig");
 

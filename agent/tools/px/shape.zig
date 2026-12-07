@@ -1,7 +1,7 @@
 //! px shape: art drawn from a shape spec with shaded material ramps
 
 const std = @import("std");
-const Grid = @import("../Grid.zig");
+const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
 

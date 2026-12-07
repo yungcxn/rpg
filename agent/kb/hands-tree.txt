@@ -38,7 +38,7 @@ research (memory, unverified; the why matters more than the numbers):
   paid only with found enhancers (ori's cells, no xp, no levels); hollow knight's rule that
   every node changes play; souls' committed use on a quick slot.
 
-hands, for the player:
+hands, for the player (the rings below superseded: kb/design.txt hands 2026-12-06):
 - left hand: one ring of the weapon classes and the special items (rec, q1). What is in it
   is what the attack keys do: light, heavy, charge, parry, spell keep their keys. A special
   item is a unique, kept thing held and drawn in the hand that replaces the blade while held:

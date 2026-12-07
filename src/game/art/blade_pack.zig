@@ -1,6 +1,6 @@
-//! the packed blade frames: every blade, claw and smear spec, packed under the sheet (px bladepack)
+//! the packed blade frames: every blade, claw and smear spec, packed under the sheet
 
-// the specs are the source (agent/art/<name>_<facing>.txt, kb/blade-atlas.txt); px bladepack
+// the specs are the source (assets/blades/<name>_<facing>.txt, kb/blade-atlas.txt); tools/bladepack
 // renders each frame in the blade cell (blade_room.zig), keeps its inked tiles as one box and
 // packs the boxes under the sheet; the game draws a box at its offset in the cell
 const std = @import("std");
@@ -13,43 +13,43 @@ pub const max_frames = 5;
 pub const looks = 3;
 pub const Look = std.math.IntFittingRange(0, looks - 1);
 
-/// a spec per facing: agent/art/<name>_<facing>.txt
+/// a spec per facing: assets/blades/<name>_<facing>.txt
 pub const names = [_][]const u8{
     "sword",
-    "blades/back_sword",
-    "blades/chop_sword",
-    "blades/thrust_sword",
-    "blades/sweep_sword",
-    "blades/back_cut_sword",
-    "blades/turn_sword",
+    "back_sword",
+    "chop_sword",
+    "thrust_sword",
+    "sweep_sword",
+    "back_cut_sword",
+    "turn_sword",
     "great",
-    "blades/back_great",
-    "blades/chop_great",
-    "blades/thrust_great",
-    "blades/sweep_great",
-    "blades/long_lunge_great",
+    "back_great",
+    "chop_great",
+    "thrust_great",
+    "sweep_great",
+    "long_lunge_great",
     "saber",
-    "blades/back_saber",
-    "blades/chop_saber",
-    "blades/thrust_saber",
-    "blades/stab_saber",
-    "blades/back_cut_saber",
-    "blades/turn_saber",
+    "back_saber",
+    "chop_saber",
+    "thrust_saber",
+    "stab_saber",
+    "back_cut_saber",
+    "turn_saber",
     "claws",
     "pounce",
-    "blades/smear_late_sword",
-    "blades/smear_finisher_sword",
-    "blades/smear_lunge_sword",
-    "blades/smear_finisher_great",
-    "blades/smear_late_heavy_great",
-    "blades/smear_late_saber",
-    "blades/smear_finisher_saber",
-    "blades/smear_lunge_saber",
+    "smear_late_sword",
+    "smear_finisher_sword",
+    "smear_lunge_sword",
+    "smear_finisher_great",
+    "smear_late_heavy_great",
+    "smear_late_saber",
+    "smear_finisher_saber",
+    "smear_lunge_saber",
 };
 
 pub const Source = std.math.IntFittingRange(0, names.len - 1);
 
-/// each look's hit (px/blade_hits.zig): frames around the contact at the middle of a cell
+/// each look's hit (tools/art/blade_hits.zig): frames around the contact at the middle of a cell
 pub const weapons = 3;
 pub const hit_frames = 3;
 pub const hit_cell_px = 48;
@@ -76,7 +76,8 @@ pub const Table = [names.len][looks][facings.len][max_frames]Frame;
 pub const Hits = [weapons][looks][hit_frames]Frame;
 pub const Pack = struct { blades: Table, hits: Hits };
 
-// a lazy decl, not a comptime block: px imports this file for the names and the layout alone
+// a lazy decl, not a comptime block: tools/bladepack.zig imports this file for the names and
+// the layout alone
 const pack: Pack = blk: {
     @setEvalBranchQuota(1_000_000);
     break :blk blob.read(Pack, @embedFile("blade_pack"), null) catch |err|
