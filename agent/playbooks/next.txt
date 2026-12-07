@@ -32,6 +32,10 @@ and when A runs dry.
 work: level A entries, in board order. Orchestrated: independent ones always in parallel (crew
 jobs, lanes), A busy (running, merging) means pull B forward (the user 2026-12-06). Solo: one
 entry at a time, the session does every step itself.
+0. clean the worklog first, before starting an entry or a batch of jobs (mandatory, the user
+   2026-12-07: quick and clean, minutes not a project): drop entries already done or stale
+   (work done <id> dropped), merge duplicates, settle conflicting ones (the newer decision
+   wins, kb/design.txt), fix wrong after lists; anything unclear is one question, never a stop.
 After every step the entry's state, at and notes are updated (open.json stays the truth
 of what runs, waits or is merged); a finished one leaves by work done <id> <how>.
 1. plan in a few lines; matching playbook (art, sound, verify, play-test, 3d-pixel).

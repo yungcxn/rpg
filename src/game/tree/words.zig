@@ -15,12 +15,20 @@ pub const table = blk: {
     var t: std.EnumArray(Node, Words) = .initUndefined();
     const rows = .{
         .{ .blade_root, "Sharper blade", "A charge is full at 32 ticks, not 45." },
-        .{ .hedgecutter_rule, "Hedgecutter hone", "The hone stacks to +2 and survives a hit." },
-        .{ .hedgecutter_art, "Hedge sweep", "A spinning sweep clears brush in a ring." },
-        .{ .bridgebreaker_rule, "Bridge slam", "The heavy after a roll is a ground slam." },
-        .{ .bridgebreaker_art, "Rock cracker", "A vertical smash cracks a tier 1 rock gate." },
-        .{ .wren_rule, "Wren chain", "A lunge after a parry chains into a second." },
-        .{ .wren_art, "Wren dash cut", "A fast dash cut through a line of enemies." },
+        .{
+            .hedgecutter_rule,
+            "Hedgecutter hone",
+            "Wire slasher, +1 damage. The hone stacks to +2.",
+        },
+        .{ .hedgecutter_art, "Hedge sweep", "Saw back, +1 damage. A spin sweep clears brush." },
+        .{ .bridgebreaker_rule, "Bridge slam", "Truss, +1 damage. The heavy after a roll slams." },
+        .{
+            .bridgebreaker_art,
+            "Rock cracker",
+            "Painted span, +1 damage. Smash tier 1 rock gates.",
+        },
+        .{ .wren_rule, "Wren chain", "Lamp, +1 damage. A parried lunge chains a second." },
+        .{ .wren_art, "Wren dash cut", "Fire swift, +1 damage. Dash cut through a line." },
         .{ .reach_rule, "Shepherd's pin", "The thrust pins a small machine for 40 ticks." },
         .{ .reach_art, "Wide sweep", "A sweep pushes all within 56 px outward." },
         .{ .shears_rule, "Shears behind", "Roll through an enemy, hit it from behind." },
