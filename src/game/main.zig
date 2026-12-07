@@ -353,6 +353,7 @@ pub fn main(init: std.process.Init) !void {
         }
 
         look.draw_t = if (remote.paused) 1 else @floatCast(pending / control.tick_seconds);
+        look.world_t = if (game.perks.rewind.holding()) 0 else look.draw_t;
         if (frame_last) |l| frame_clock.follow(@floatCast((now - l) * 1000));
         frame_last = now;
         const frame_ms = frame_clock.frame_ms orelse 0;

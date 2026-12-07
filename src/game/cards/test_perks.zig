@@ -123,6 +123,8 @@ test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half hear
         trail[k] = g.player.pos;
     }
     g.step(press(.roll));
+    try t.expect(g.sounds.contains(.home_freeze) and g.perks.rewind.holding());
+    for (0..Perks.Rewind.held_ticks) |_| g.step(.empty);
     try t.expectEqual(trail[90 - (Homesick.back_ticks - 1)], g.player.pos);
     try t.expect(g.player.mode != .roll);
     try t.expectEqual(@as(u8, max_health - 2 + Homesick.returns_half_hearts), g.health);
@@ -134,6 +136,47 @@ test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half hear
     for (0..40) |_| g.step(.empty);
     g.step(press(.roll));
     try t.expect(g.player.mode == .roll);
+}
+
+test "Homesick's rewind: the world holds still, the player rides the bent trail home, it runs on" {
+    const t = std.testing;
+    const Rewind = Perks.Rewind;
+    var g = wearing(.homesick);
+    var trail: [200][2]f32 = undefined;
+    walked_right(&g, 70, &trail);
+    g.hurt(1, .{ g.player.pos[0] + 20, g.player.pos[1] });
+    for (70..80) |k| {
+        g.step(press(.down));
+        trail[k] = g.player.pos;
+    }
+    g.step(press(.roll));
+    try t.expect(g.perks.rewind.holding());
+    const stood = g.player.pos;
+    const tick = g.tick;
+    const day_tick = g.day_tick;
+    const parts = g.parts;
+    const robots = g.robots;
+    try t.expect(parts.n > 0);
+    for (0..Rewind.held_ticks) |k| {
+        g.step(.empty);
+        try t.expectEqual(tick, g.tick);
+        try t.expectEqual(day_tick, g.day_tick);
+        try t.expectEqual(@as(u8, 0), g.shake);
+        for (g.beds.values) |bed| try t.expectEqual(@as(u8, 0), bed.gain);
+        for (0..parts.n) |i| try t.expectEqual(parts.ground(i), g.parts.ground(i));
+        for (0..robots.n) |i| try t.expectEqual(robots.pos[i], g.robots.pos[i]);
+        const traced = k + 1 -| Rewind.freeze_ticks;
+        const want = if (traced == 0) stood else g.perks.rewind.head(@intCast(traced));
+        try t.expectEqual(want, g.player.pos);
+        if (traced == 1) try t.expect(g.sounds.contains(.home_rewind));
+    }
+    try t.expect(g.sounds.contains(.home_snap));
+    try t.expectEqual(trail[80 - (Perks.Homesick.back_ticks - 1)], g.player.pos);
+    try t.expect(trail[79][1] > trail[69][1]);
+    try t.expectEqual(@as(u8, max_health), g.health);
+    g.step(.empty);
+    try t.expectEqual(tick + 1, g.tick);
+    try t.expect(!g.perks.rewind.holding() and g.perks.rewind.beat() == .fade);
 }
 
 test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll" {

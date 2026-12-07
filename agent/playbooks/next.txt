@@ -96,6 +96,9 @@ orchestrates, no subagents, no forks, no resumes).
   pick (running jobs editing the main tree made the stop hook ask every turn, 2026-12-05).
 - context: the brief points at files instead of retyping them; the frame tells every job
   to cut long output to its tail or errors; read result.txt, never the run log.
+- a headless job ends when its turn ends: the frame tells it to wait on builds and gates in the
+  foreground (heavy.zig waits for a slot), never "I'll continue when it reports" (weapon-clip-1
+  ended so mid gate with no result, 2026-12-07).
 - run.jsonl: crew writes each job's stream-json events there as they arrive (one line an
   event, 5 to 25 MB for a 2 h opus job, trashed with its job dir); only the board reads it
   (a pane per running job, 3 s, Range requests). The main session never reads run.jsonl: it

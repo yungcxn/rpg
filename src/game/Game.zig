@@ -328,6 +328,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         self.calls = .{};
         return;
     }
+    if (Perks.rewinding(self)) return;
     self.shake -|= 1;
     self.ring.step();
     self.hush.step();

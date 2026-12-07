@@ -39,7 +39,10 @@ the code work happens in the worktree; the main session checks it, reviews it an
    reached the user misaligned against take c, 2026-12-07): before a lane's page goes to review
    and again before the merge
    the main session puts the lane's result beside every decision line and picked page it
-   touches (kb/design.txt, the page) and checks each by eye; a lane that cannot build what was
+   touches (kb/design.txt, the page) and checks each by eye: the picked take and the game's
+   frame cropped to the same subject at 8x side by side, every element of the take (face, eyes,
+   colors, lit pixels), not only the one the entry names (2026-12-07: the ring matched, the eyes
+   were lost, the user: "horrible"); any element off is a fail; a lane that cannot build what was
    agreed stops and says so in result.txt (never files the difference as an idea and ships).
 5. before the merge (main session): the verify check of playbooks/verify.txt standing rule
    (each logic change has its tier, the model or walk bites, the gate runs it); missing:
