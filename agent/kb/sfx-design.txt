@@ -151,6 +151,25 @@ the werewolf's kit (lane wolf-sound, 2026-12-04; src/game/kit.zig, kb/morph-deta
   banger's bang), crickets hush while howled < 255 ticks; at night a far fox (far 200-240)
   answers one howl in 3 after 90-190 ticks (ambience.fox_answer by the howl's tick).
 
+the cyborg's sounds (lane cyborg-3, rounds 1-4, 2026-12-06/07; sounds/cyborg.zig)
+- verdict, round 4 (the user 2026-12-07): "really nice sounds", the charge an octave up, the
+  rest as is; then the sabers further apart with red and green mightier, each punch level its
+  own sound. Shipped without a preview, as asked.
+- a squeak (the user's "quiking") is a narrow tone over 700 hz or a tone rising into 1-2 khz:
+  round 3's servo chirped 0.9 -> 1.3 khz, its charge held 51% in one 2 khz tone. Measure it
+  (sfx.zig narrow_tone, low_share under 400 hz) before retuning; nothing in the dash rises.
+- alone, lufs: dash -18.4 (roll -18.7, 0.39 under 400 hz), charge -25.4 (0.13 under 400 hz,
+  narrow tone 0.12), cannon 1-5 -25.3 to -18.5, punch 1-5 -24.8 to -18.8 (120 to 1064 ms).
+- an action sound opens on a crushed crack (9 ms low square drowned in noise): the
+  transient carries the punch, the body the weight; noise rides a tone only through breath.
+- punch levels differ by parts, not scale: 1 a dry jab, 2 the fist rings (760 hz), 3 breaks
+  rock (boom, rubble, plate ring 520), 4 vents and ratchets twice before the blow, a shock
+  ring throbs out, 5 draws back, strikes twice (the second lower, a pit deep boom), caves in.
+- sabers: blue quick and light (255 ms, -29.4, the human's -29.6); red a torn cleaver (a
+  nasal 12.5% cut with an octave under, a thud, a rattling growl; 559 ms, -27.2, brightness
+  0.33); green the great blade (a sparkle, the widest cut in a fifth, a deep swell, a smooth
+  110 hz hum; 750 ms, -27.3, brightness 0.07). Under 150 hz: red 0.36, green 0.31, blue 0.06.
+
 texture variance (the user 2026-12-04: the fire like sound "overused, i hear it many times"):
 - low clocked noise (noise at 150 to 600 hz) crackles like fire. It sat in the roar, every
   growl, the change and thunder. Keep it to fire, thunder and the change; a throat (growl,

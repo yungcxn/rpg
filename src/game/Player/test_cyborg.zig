@@ -105,7 +105,7 @@ test "the cyborg has no weapon yet: attack keys do nothing, the dash works" {
     try std.testing.expectApproxEqAbs(x + forms.get(.cyborg).dash, p.pos[0], 0.001);
 }
 
-test "afterimages: five behind the cyborg's dash a stride apart, none for the others or at rest" {
+test "afterimages: three behind the cyborg's dash a stride apart, none for the others or at rest" {
     var p = Player.init(overworld.spawn);
     var found: [Player.trail_ticks / Player.trail_gap][2]f32 = undefined;
     p.form = .cyborg;
@@ -122,13 +122,13 @@ test "afterimages: five behind the cyborg's dash a stride apart, none for the ot
             const want = forms.get(.cyborg).dash * strides;
             try std.testing.expectApproxEqAbs(want, gap, 0.001);
         }
-        if (shown.len == 5) for (p.afterimages(&found, 0), 0..) |at, i| {
+        if (shown.len == 3) for (p.afterimages(&found, 0), 0..) |at, i| {
             const strides: f32 = @floatFromInt((i + 1) * Player.trail_gap);
             const gap = p.prev_pos[0] - at[0];
             try std.testing.expectApproxEqAbs(forms.get(.cyborg).dash * strides, gap, 0.001);
         };
     }
-    try std.testing.expectEqual(@as(usize, 5), most);
+    try std.testing.expectEqual(@as(usize, 3), most);
     try std.testing.expectEqual(@as(usize, 0), p.afterimages(&found, 1).len);
     for ([_]FormId{ .human, .wolf }) |id| {
         var q = Player.init(overworld.spawn);
