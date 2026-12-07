@@ -4,6 +4,7 @@ const std = @import("std");
 
 const cell_file = @import("cell.zig");
 const blade_room = @import("blade_room.zig");
+const blade_pack = @import("blade_pack.zig");
 const tile_px = @import("engine").Renderer.tile_px;
 const strip_file = @import("strip.zig");
 
@@ -144,130 +145,99 @@ pub const player = struct {
 
 pub const sword = struct {
     pub const room = blade_room;
-    pub const frames = 5;
-    pub const cell_tiles = [2]u8{
-        blade_room.cell_px[0] / tile_px,
-        blade_room.cell_px[1] / tile_px,
+    pub const frames = blade_pack.max_frames;
+    pub const Source = blade_pack.Source;
+    // per class its weapon's spec names (blade_pack.zig): the swing is <weapon>, an arc
+    // blades/<arc>_<weapon>, a smear blades/smear_<smear>_<weapon>; the wolf claws every arc
+    const weapons = [_][]const u8{ "sword", "great", "saber" };
+    const Blocks = std.enums.EnumArray(Arc, Source);
+    const classes = blk: {
+        @setEvalBranchQuota(100_000);
+        var out: [weapons.len + 1]Blocks = undefined;
+        for (weapons, 0..) |weapon, i| out[i] = blocks_of(weapon);
+        out[weapons.len] = .initFill(blade_pack.source("claws"));
+        break :blk out;
     };
-    const Blocks = std.enums.EnumArray(Arc, [2]u8);
-    // a block: a row of frames per facing (right, down, up); all blocks and smear sets in rows
-    // 80-139 cols 104-207. A class never shows the branch arcs it has no move for: those
-    // point at its nearest arc
-    const classes = [_]Blocks{
-        blade(.{ 104, 80 }, .{ 124, 80 }, .{ 144, 80 }, .{ 164, 80 }, .{
-            .sweep = .{ 184, 80 },
-            .back_cut = .{ 104, 92 },
-            .turn = .{ 124, 92 },
-        }),
-        blade(.{ 144, 92 }, .{ 164, 92 }, .{ 184, 92 }, .{ 104, 104 }, .{
-            .sweep = .{ 124, 104 },
-            .long_lunge = .{ 144, 104 },
-        }),
-        blade(.{ 164, 104 }, .{ 184, 104 }, .{ 104, 116 }, .{ 124, 116 }, .{
-            .stab = .{ 144, 116 },
-            .back_cut = .{ 164, 116 },
-            .turn = .{ 184, 116 },
-        }),
-        .initFill(.{ 104, 128 }),
+    pub const pounce = blk: {
+        @setEvalBranchQuota(10_000);
+        break :blk blade_pack.source("pounce");
     };
-    pub const pounce = [2]u8{ 124, 128 };
 
-    fn blade(swing: [2]u8, back: [2]u8, chop: [2]u8, thrust: [2]u8, own: anytype) Blocks {
-        var out = Blocks.init(.{
-            .swing = swing,
-            .back = back,
-            .chop = chop,
-            .thrust = thrust,
-            .sweep = swing,
-            .stab = thrust,
-            .back_cut = back,
-            .turn = swing,
-            .long_lunge = thrust,
-        });
-        for (std.meta.fieldNames(@TypeOf(own))) |a| out.set(@field(Arc, a), @field(own, a));
-        if (!@hasField(@TypeOf(own), "turn")) out.set(.turn, out.get(.sweep));
+    // a class never shows the branch arcs it has no move for: those point at its nearest arc
+    const nearest = std.enums.EnumArray(Arc, Arc).init(.{
+        .swing = .swing,
+        .back = .swing,
+        .chop = .swing,
+        .thrust = .swing,
+        .sweep = .swing,
+        .stab = .thrust,
+        .back_cut = .back,
+        .turn = .sweep,
+        .long_lunge = .thrust,
+    });
+
+    fn blocks_of(comptime weapon: []const u8) Blocks {
+        var out = Blocks.initFill(blade_pack.source(weapon));
+        for (std.enums.values(Arc)) |a| {
+            const name = "blades/" ++ @tagName(a) ++ "_" ++ weapon;
+            const own = blade_pack.has(name);
+            out.set(a, if (own) blade_pack.source(name) else out.get(nearest.get(a)));
+        }
         return out;
     }
 
-    pub fn block(class: u8, arc: Arc) [2]u8 {
+    pub fn block(class: u8, arc: Arc) Source {
         return classes[class].get(arc);
     }
 
     // a move's own crescent: the blade's slash and contact frames (phases 1 and 2) redrawn
-    // with it, each facing's pair of cells at its own tile
-    pub const Smeared = struct { right: [2]u8, down: [2]u8, up: [2]u8 };
+    // with it
     pub const smeared_phases = [2]u32{ 1, 2 };
-    const Sets = std.enums.EnumArray(Smear, ?Smeared);
-    const sets = [_]Sets{
-        .init(.{
-            .baked = null,
-            .late = stacked(144),
-            .finisher = stacked(152),
-            .late_heavy = null,
-            .lunge = stacked(160),
-        }),
-        .init(.{
-            .baked = null,
-            .late = null,
-            .finisher = stacked(168),
-            .late_heavy = stacked(176),
-            .lunge = null,
-        }),
-        .init(.{
-            .baked = null,
-            .late = stacked(184),
-            .finisher = stacked(192),
-            .late_heavy = null,
-            .lunge = stacked(200),
-        }),
+    const Sets = std.enums.EnumArray(Smear, ?Source);
+    const sets = blk: {
+        @setEvalBranchQuota(100_000);
+        var out: [weapons.len]Sets = undefined;
+        for (weapons, &out) |weapon, *set| {
+            set.* = .initFill(null);
+            for (std.enums.values(Smear)) |m| {
+                const name = "blades/smear_" ++ @tagName(m) ++ "_" ++ weapon;
+                if (blade_pack.has(name)) set.set(m, blade_pack.source(name));
+            }
+        }
+        break :blk out;
     };
 
-    fn stacked(tx: u8) Smeared {
-        const ty = 128;
-        const h = cell_tiles[1];
-        return .{ .right = .{ tx, ty }, .down = .{ tx, ty + h }, .up = .{ tx, ty + 2 * h } };
-    }
-
-    pub fn smeared(class: u8, smear: Smear) ?Smeared {
+    pub fn smeared(class: u8, smear: Smear) ?Source {
         if (class >= sets.len) return null;
         return sets[class].get(smear);
     }
 
-    // the cell a blade shows on a phase: the block's, or on the slash and contact the
-    // move's own smear's
-    pub fn frame(b: [2]u8, own: ?Smeared, dir: Dir, phase: u32) u32 {
+    /// a frame as drawn: its packed box (cell bits, size in tiles) and the box's px offset in
+    /// the right facing blade cell
+    pub const Shown = struct { cell: u32, w: u8, h: u8, at: [2]u32 };
+
+    // the blade a phase shows: the block's, or on the slash and contact the move's own
+    // smear's; null where nothing is inked
+    pub fn frame(b: Source, own: ?Source, dir: Dir, phase: u32) ?Shown {
+        const facing: usize = switch (dir) {
+            .right, .left => 0,
+            .down => 1,
+            .up => 2,
+        };
+        var source = b;
+        var f = phase;
         if (own) |s| if (phase >= smeared_phases[0] and phase <= smeared_phases[1]) {
-            const at = switch (dir) {
-                .right, .left => s.right,
-                .down => s.down,
-                .up => s.up,
-            };
-            const k: u8 = @intCast(phase - smeared_phases[0]);
-            return glowing(cell(at[0] + cell_tiles[0] * k, at[1]));
+            source = s;
+            f = phase - smeared_phases[0];
         };
-        return switch (dir) {
-            .right, .left => right(b)[phase],
-            .down => down(b)[phase],
-            .up => up(b)[phase],
+        const p = blade_pack.frame(source, facing, f);
+        if (p.w == 0) return null;
+        return .{
+            .cell = glowing(cell(p.tx, p.ty)),
+            .w = p.w,
+            .h = p.h,
+            .at = .{ @as(u32, p.cell_tx) * tile_px, @as(u32, p.cell_ty) * tile_px },
         };
-    }
-
-    pub fn right(b: [2]u8) [frames]u32 {
-        return row(b[0], b[1]);
-    }
-
-    pub fn down(b: [2]u8) [frames]u32 {
-        return row(b[0], b[1] + cell_tiles[1]);
-    }
-
-    pub fn up(b: [2]u8) [frames]u32 {
-        return row(b[0], b[1] + 2 * cell_tiles[1]);
-    }
-
-    fn row(tx: u8, ty: u8) [frames]u32 {
-        var out: [frames]u32 = undefined;
-        for (&out, 0..) |*c, i| c.* = glowing(cell(tx + cell_tiles[0] * @as(u8, @intCast(i)), ty));
-        return out;
     }
 };
 

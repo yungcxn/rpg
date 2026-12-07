@@ -44,7 +44,7 @@ export fn main() callconv(.spirv_vertex) void {
     const phase: u32 = @intFromFloat(@abs(s.x + s.y) / L.tile_px);
     const uv: @Vector(2, f32) = .{ cx * w_px, cy * h_px };
 
-    const up: f32 = @floatFromInt(L.get(L.Size, "feet_up", s.size));
+    const up = L.get_signed(L.Size, "feet_up", s.size);
     const right = L.get_signed(L.Size, "feet_x", s.size);
     const feet = [2]f32{ s.x + w_px / 2.0 + right, s.y + h_px - up };
     const flat = L.get(L.Size, "flat", s.size) != 0;

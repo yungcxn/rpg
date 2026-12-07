@@ -16,65 +16,108 @@ const rewind = @import("rewind.zig");
 const vampire_eyes = @import("vampire_eyes.zig");
 const Dir = art.Dir;
 
-// the body's 48 px frame in the overlay: its corner from the body cell, its feet above its bottom
+// the body's 48 px frame in the overlay: its corner from the body cell
 const frame_offset = [2]f32{ -tile_px, -tile_px / 2 };
-const frame_feet_up = 8;
 const room = art.sword.room;
+const cell_feet = room.feet;
+const pack = @import("../art/blade_pack.zig");
+comptime {
+    if (pack.FeetX != @FieldType(art.Size, "feet_x")) @compileError("pack feet x: Size's");
+    if (pack.FeetUp != @FieldType(art.Size, "feet_up")) @compileError("pack feet up: Size's");
+}
 
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack or p.fighter() == .strikes) return null;
-    const f = p.swing_phase();
-    const b = p.blade_block();
-    var c: art.Cell = @bitCast(art.sword.frame(b, p.smeared(), p.dir, f));
-
+    const shown = art.sword.frame(p.blade_block(), p.smeared(), p.dir, p.swing_phase()) orelse
+        return null;
+    var c: art.Cell = @bitCast(shown.cell);
     c.flip = p.dir == .left;
-    const room_before: f32 = if (c.flip) room.right else room.left;
-    const x = me.x + p.overhang() + frame_offset[0] - room_before;
-    const y = me.y + frame_offset[1] - room.up;
-    const cell = art.sword.cell_tiles;
-    const s = art.sprite(x, y, @bitCast(c), cell[0], cell[1]);
-    const feet_x: i3 = if (c.flip) feet_off_middle else -feet_off_middle;
-    return art.feet_x(art.feet_up(s, frame_feet_up + room.down), feet_x);
+
+    const corner = cell_corner(p, me);
+    const box_w = @as(u32, shown.w) * tile_px;
+    const box_x = if (c.flip) room.cell_px[0] - shown.at[0] - box_w else shown.at[0];
+    const x = corner[0] + @as(f32, @floatFromInt(box_x));
+    const y = corner[1] + @as(f32, @floatFromInt(shown.at[1]));
+    const s = art.sprite(x, y, @bitCast(c), shown.w, shown.h);
+    const feet = box_feet(shown);
+    const feet_x: pack.FeetX = @intCast(if (c.flip) -feet[0] else feet[0]);
+    return art.feet_x(art.feet_up(s, @intCast(feet[1])), feet_x);
 }
 
-// the cell reaches further right than left: the body's feet stand left of its middle
-const feet_off_middle = (room.right - room.left) / 2;
-comptime {
-    if ((room.right - room.left) % 2 != 0) @compileError("the feet between two px columns");
+// the blade cell's top left corner, the left facing mirrored about the body's frame
+fn cell_corner(p: *const Player, me: art.Sprite) [2]f32 {
+    const room_before: f32 = if (p.dir == .left) room.right else room.left;
+    const x = me.x + p.overhang() + frame_offset[0] - room_before;
+    return .{ x, me.y + frame_offset[1] - room.up };
+}
+
+// the body's feet from a right facing box: px right of its middle, px above its bottom
+fn box_feet(shown: art.sword.Shown) [2]i32 {
+    const at = [2]i32{ @intCast(shown.at[0]), @intCast(shown.at[1]) };
+    const middle = at[0] + @as(i32, shown.w) * (tile_px / 2);
+    const bottom = at[1] + @as(i32, shown.h) * tile_px;
+    return .{ cell_feet[0] - middle, bottom - cell_feet[1] };
+}
+
+// the player's attack ticks on to phase f, false when its move never shows it
+fn at_phase(p: *Player, f: usize) bool {
+    p.mode_ticks = 0;
+    while (p.mode_ticks < 1000) : (p.mode_ticks += 1) if (p.swing_phase() == f) return true;
+    return false;
 }
 
 test "the sword overlay stands on the player's feet (its shadow and light count from there)" {
     var g = Game.init(&world_mod.overworld);
     g.player.mode = .attack;
-    const me = g.player.sprite_at(0);
-    const sw = sword_sprite(&g.player, me).?;
-    const size: art.Size = @bitCast(sw.size);
-    try std.testing.expect(!size.flat);
-    try std.testing.expectEqual(world_mod.bottom(me), world_mod.bottom(sw) - size.feet_up);
-    for ([_]Dir{ .right, .left }) |d| {
+    for ([_]Dir{ .right, .left, .down, .up }) |d| for (0..art.sword.frames) |f| {
         g.player.dir = d;
-        const side = sword_sprite(&g.player, me).?;
-        const s: art.Size = @bitCast(side.size);
-        const middle = side.x + @as(f32, @floatFromInt(s.w)) * tile_px / 2;
-        try std.testing.expectEqual(me.x + tile_px / 2, middle + @as(f32, @floatFromInt(s.feet_x)));
-    }
+        if (!at_phase(&g.player, f)) continue;
+        const me = g.player.sprite_at(0);
+        const sw = sword_sprite(&g.player, me) orelse continue;
+        const size: art.Size = @bitCast(sw.size);
+        try std.testing.expect(!size.flat);
+        const feet_up: f32 = @floatFromInt(size.feet_up);
+        try std.testing.expectEqual(world_mod.bottom(me), world_mod.bottom(sw) - feet_up);
+        if (d == .down or d == .up) continue;
+        const middle = sw.x + @as(f32, @floatFromInt(size.w)) * tile_px / 2;
+        const feet_x: f32 = @floatFromInt(size.feet_x);
+        try std.testing.expectEqual(me.x + tile_px / 2, middle + feet_x);
+    };
 }
 
-test "the overlay's 48 px body frame stays on the body, the left facing mirrored" {
+test "every packed blade frame's feet fit the sprite's feet fields, either facing" {
+    for (0..pack.names.len) |source| for ([_]Dir{ .right, .down, .up }) |d| {
+        for (0..art.sword.frames) |f| {
+            const shown = art.sword.frame(@intCast(source), null, d, @intCast(f)) orelse continue;
+            const feet = box_feet(shown);
+            const x_most = std.math.maxInt(pack.FeetX);
+            try std.testing.expect(feet[0] >= -x_most and feet[0] <= x_most);
+            try std.testing.expect(feet[1] >= std.math.minInt(pack.FeetUp));
+            try std.testing.expect(feet[1] <= std.math.maxInt(pack.FeetUp));
+        }
+    };
+}
+
+test "every blade frame's box lies in the blade cell at its place, the left facing mirrored" {
     var g = Game.init(&world_mod.overworld);
     g.player.mode = .attack;
-    for ([_]Dir{ .right, .left, .down, .up }) |d| {
+    for ([_]Dir{ .right, .left, .down, .up }) |d| for (0..art.sword.frames) |f| {
         g.player.dir = d;
+        if (!at_phase(&g.player, f)) continue;
         const me = g.player.sprite_at(0);
-        const sw = sword_sprite(&g.player, me).?;
+        const corner = cell_corner(&g.player, me);
         const frame_left = me.x + g.player.overhang() + frame_offset[0];
-        const cell_w: f32 = @floatFromInt(room.cell_px[0]);
-        // the frame's first column lands on the frame's left, or mirrored on its right
-        const first = if (d == .left) sw.x + cell_w - 1 - room.left else sw.x + room.left;
-        const want = if (d == .left) frame_left + room.frame_px - 1 else frame_left;
-        try std.testing.expectEqual(want, first);
-        try std.testing.expectEqual(me.y + frame_offset[1], sw.y + room.up);
-    }
+        const before: f32 = if (d == .left) room.right else room.left;
+        try std.testing.expectEqual(frame_left - before, corner[0]);
+        try std.testing.expectEqual(me.y + frame_offset[1] - room.up, corner[1]);
+        const sw = sword_sprite(&g.player, me) orelse continue;
+        const size: art.Size = @bitCast(sw.size);
+        const cell_px: [2]f32 = .{ @floatFromInt(room.cell_px[0]), @floatFromInt(room.cell_px[1]) };
+        try std.testing.expect(sw.x >= corner[0] and sw.y >= corner[1]);
+        const box = [2]f32{ @floatFromInt(size.w * tile_px), @floatFromInt(size.h * tile_px) };
+        try std.testing.expect(sw.x + box[0] <= corner[0] + cell_px[0]);
+        try std.testing.expect(sw.y + box[1] <= corner[1] + cell_px[1]);
+    };
 }
 
 const blink_ticks = 4;

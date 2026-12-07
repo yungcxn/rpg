@@ -48,7 +48,7 @@ pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) Sprite {
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(size) };
 }
 
-pub fn feet_up(s: Sprite, px: u5) Sprite {
+pub fn feet_up(s: Sprite, px: i6) Sprite {
     var out = s;
     var size: Size = @bitCast(s.size);
     size.feet_up = px;
@@ -56,7 +56,7 @@ pub fn feet_up(s: Sprite, px: u5) Sprite {
     return out;
 }
 
-pub fn feet_x(s: Sprite, px: i3) Sprite {
+pub fn feet_x(s: Sprite, px: i5) Sprite {
     var out = s;
     var size: Size = @bitCast(s.size);
     size.feet_x = px;

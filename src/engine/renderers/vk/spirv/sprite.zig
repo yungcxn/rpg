@@ -65,7 +65,8 @@ pub fn sheet_pos(x_in: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) 
 // row is 1), 0 below the feet
 pub fn lift(y: i32, quad: u32) u32 {
     const h_px = L.get(L.Quad, "h_tiles", quad) * L.tile_px;
-    const h: i32 = @bitCast(h_px - L.get(L.Quad, "feet_up", quad));
+    const feet_up: u32 = @bitCast(L.get_int(L.Quad, "feet_up", quad));
+    const h: i32 = @bitCast(h_px -% feet_up);
     var out: u32 = 0;
     if (y < h) out = @bitCast(h - y);
     return out;

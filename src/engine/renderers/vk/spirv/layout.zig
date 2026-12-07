@@ -73,12 +73,12 @@ pub const Size = packed struct(u32) {
     // a terrain block (`Block` in `cell`, footprint top left at x, y): never drawn, throws
     // its sun shadow
     block: bool = false,
-    // its feet stand this many px above the quad's bottom (an overlay hanging below its
-    // holder's feet): heights and shadows count from there
-    feet_up: u5 = 0,
+    // its feet stand this many px above the quad's bottom, below it when negative (an overlay
+    // hanging below or packed above its holder's feet): heights and shadows count from there
+    feet_up: i6 = 0,
     // its feet stand this many px right of the quad's middle (an overlay reaching further to
-    // one side): its shadow turns about them
-    feet_x: i3 = 0,
+    // one side, or packed off it): its shadow turns about them
+    feet_x: i5 = 0,
     // its art is in the menu atlas (own image, no material), not the world sheet
     menu: bool = false,
     // every inked pixel in this palette color (0: its own colors), throwing no shadow: an
@@ -87,7 +87,6 @@ pub const Size = packed struct(u32) {
     // a world sprite in its palette colors whatever the light (glows: the vampire's eyes),
     // throwing no shadow
     unlit: bool = false,
-    _: u3 = 0,
 };
 
 // a terrain block's footprint size in art px and its top `top` px above the ground
@@ -250,9 +249,9 @@ pub const Quad = packed struct(u32) {
     sway: bool = false,
     flat: bool = false,
     block: bool = false,
-    feet_up: u5 = 0,
+    feet_up: i6 = 0,
     menu: bool = false,
-    _: u7 = 0,
+    _: u6 = 0,
 };
 
 // the widest and tallest sprite in tiles
@@ -265,6 +264,15 @@ pub fn get(comptime T: type, comptime name: []const u8, v: u32) u32 {
     return v >> @bitOffsetOf(T, name) & ((1 << bits) - 1);
 }
 
+// a signed field's value (two's complement in its bits), sign extended in u32 math: the spir-v
+// backend stores a u32 to i32 @intCast with the wrong type, a @bitCast it keeps
+pub fn get_int(comptime T: type, comptime name: []const u8, v: u32) i32 {
+    const bits = @bitSizeOf(@FieldType(T, name));
+    var raw = get(T, name, v);
+    if (raw >= 1 << (bits - 1)) raw -%= 1 << bits;
+    return @bitCast(raw);
+}
+
 // a signed field's value (two's complement in its bits), as a float
 pub fn get_signed(comptime T: type, comptime name: []const u8, v: u32) f32 {
     const bits = @bitSizeOf(@FieldType(T, name));
@@ -275,9 +283,10 @@ pub fn get_signed(comptime T: type, comptime name: []const u8, v: u32) f32 {
 
 test "get_signed reads a signed field back whole" {
     const std = @import("std");
-    for ([_]i3{ -4, -2, -1, 0, 2, 3 }) |x| {
-        const size: u32 = @bitCast(Size{ .feet_x = x, .feet_up = 31, .menu = true });
+    for ([_]i5{ -16, -6, -1, 0, 2, 15 }) |x| {
+        const size: u32 = @bitCast(Size{ .feet_x = x, .feet_up = -32, .menu = true });
         try std.testing.expectEqual(@as(f32, @floatFromInt(x)), get_signed(Size, "feet_x", size));
+        try std.testing.expectEqual(@as(i32, -32), get_int(Size, "feet_up", size));
     }
 }
 
