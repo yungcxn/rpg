@@ -64,7 +64,7 @@ pub const look: Look = .{
 pub const morph: Strip = .{ .tx = 96, .ty = band_row, .frames = 4, .w = cell_w, .h = cell_h };
 
 // the dash's afterimages: the lean as a sky to blue to purple dither ramp along the trail, ink
-// kept, thinner with age; baked below the band by agent/art/cyborg/afterimages.zig
+// kept, thinner with age; baked below the band by tools/afterimages.zig
 pub const afterimage_w = dash_w;
 const afterimage_row = band_row + cell_h;
 const afterimage_ages = 3;

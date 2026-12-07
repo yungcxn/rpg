@@ -34,6 +34,8 @@ code and agent work:
   agent/temp/ with their folder structure; each names its sheet region and a hash of those
   pixels at its last paste, a px drift tool lists the ones whose region changed since (a hand
   edit a rerun must keep). A grid that is only a copy of the png is deleted (px get).
+  Baked too: png on png (elevate, flatnormals) and art drawn purely from code (px beam, cards);
+  blender renders (tree, buds, characters) stay png source with a drift mark (2026-12-08).
 - no comments in the project's code unless really necessary; then lower case, no full stop
   (the user 2026-12-04: "my code in this project should never have comments unless really
   necessary"). Every .zig opens with one //! line; a // why line is fine (2026-12-06).
