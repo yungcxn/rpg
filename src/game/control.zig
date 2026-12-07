@@ -22,6 +22,9 @@
 //   scariness <1..3>      own the werewolf's scariness upgrades up to that level (the look)
 //   cards <all|none|name..>  own every card, none (worn ones come off), or add the named
 //                         ones (slow_soul short_fuse ..: the Card tags)
+//   wear <card> [slot]    own and wear that card in slot 0..2 (0 by default), anywhere
+//   hit <half_hearts> [dx dy]  a machine's hit on the player from dx, dy px off its feet
+//                         (8 0 by default), as a lunge lands it: worn perks may take it
 //   form <human|wolf|cyborg>  the player is that form at once (the morph key changes by the
 //                         rules, with the gauge and the change; this is for play and tests)
 //   fresh                 a new game as a player starts it: no dev items, no rings or scrolls
@@ -64,8 +67,8 @@ const perf = @import("perf.zig");
 const Player = @import("Player.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
-    "debug probe " ++
-    "give scariness cards form robot shot golden replay expect quit; " ++
+    "debug probe perf " ++
+    "give scariness cards wear hit form fresh dev robot kind shot golden replay expect quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
 
@@ -292,6 +295,15 @@ pub const Control = struct {
             return "ok";
         }
         if (eql(cmd, "cards")) return own_cards(&game.cards, &it);
+        if (eql(cmd, "wear")) return wear_card(&game.cards, &it);
+        if (eql(cmd, "hit")) {
+            const n = std.fmt.parseInt(u8, it.next() orelse "", 10) catch return "err bad hit";
+            const dx = std.fmt.parseFloat(f32, it.next() orelse "8") catch return "err bad dx";
+            const dy = std.fmt.parseFloat(f32, it.next() orelse "0") catch return "err bad dy";
+            const f = game.player.feet_middle();
+            game.machine_hit(n, .{ f[0] + dx, f[1] + dy });
+            return "ok";
+        }
         if (eql(cmd, "form")) {
             const form = std.meta.stringToEnum(Player.FormId, it.next() orelse "") orelse
                 return "err no such form";
@@ -545,6 +557,53 @@ fn own_cards(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []cons
     }
     cards.owned.setUnion(named);
     return "ok";
+}
+
+fn wear_card(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
+    const name = it.next() orelse return "err wear <card> [slot]";
+    const card = std.meta.stringToEnum(Game.Cards.Card, name) orelse return "err no such card";
+    const slot = std.fmt.parseInt(u8, it.next() orelse "0", 10) catch return "err slot 0..2";
+    cards.owned.insert(card);
+    return switch (cards.wear(card, slot, true)) {
+        .worn, .already => "ok",
+        .gold_taken => "err a gold card is worn",
+        else => "err slot 0..2",
+    };
+}
+
+test "wear puts a card on a slot anywhere, hit lands a machine's hit; bad words change nothing" {
+    const t = std.testing;
+    const world = @import("world.zig");
+    var g = Game.init(&world.overworld);
+    var c: Control = .{};
+    var buf: [512]u8 = undefined;
+    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", c.command("wear ring_true 2", &g, v, &buf).?);
+    try t.expectEqual(@as(?Game.Cards.Card, .ring_true), g.cards.worn[2]);
+    try t.expectEqualStrings("ok", c.command("wear slow_soul", &g, v, &buf).?);
+    try t.expectEqual(@as(?Game.Cards.Card, .slow_soul), g.cards.worn[0]);
+    try t.expect(std.mem.startsWith(u8, c.command("wear joker", &g, v, &buf).?, "err"));
+    try t.expect(std.mem.startsWith(u8, c.command("wear haki 3", &g, v, &buf).?, "err"));
+    try t.expectEqual(@as(u8, 2), g.cards.worn_count());
+    const hp = g.health;
+    try t.expectEqualStrings("ok", c.command("hit 2 -10 0", &g, v, &buf).?);
+    try t.expectEqual(hp - 2, g.health);
+    try t.expect(g.player.knock[0] > 0);
+    try t.expect(std.mem.startsWith(u8, c.command("hit x", &g, v, &buf).?, "err"));
+}
+
+test "help names every command the header lists" {
+    var lines = std.mem.splitScalar(u8, @embedFile("control.zig"), '\n');
+    while (lines.next()) |line| {
+        if (std.mem.startsWith(u8, line, "const ")) break;
+        if (!std.mem.startsWith(u8, line, "//   ") or line[5] == ' ') continue;
+        const head = line[5..][0 .. std.mem.indexOf(u8, line[5..], "  ") orelse line.len - 5];
+        var word = std.mem.tokenizeAny(u8, head, " |");
+        while (word.next()) |name| {
+            if (std.mem.indexOfAny(u8, name, "<[") != null) break;
+            try std.testing.expect(std.mem.indexOf(u8, help, name) != null);
+        }
+    }
 }
 
 test "cards owns every card, none, or the named ones; a bad name changes nothing" {

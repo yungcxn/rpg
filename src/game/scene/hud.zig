@@ -96,7 +96,7 @@ pub fn fps(out: []art.Sprite, view_w: f32, rate: f32) usize {
     return ink.text_at(out, line, view_w - hud_margin - w, hud_margin, .{});
 }
 
-pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool) usize {
+pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool, view_h: f32) usize {
     const h = &game.ui.hud;
     var n: usize = 0;
     const hearts = game.tree.max_health / 2;
@@ -157,7 +157,7 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool) usize {
     }
 
     n += minis(out[n..], game, @floatFromInt(minis_x_for(hearts, vessel)));
-    n += toast(out[n..], game);
+    n += toast(out[n..], game, view_h);
     n += hint(out[n..], game, glyphs);
     return n;
 }
@@ -373,7 +373,9 @@ comptime {
     }
 }
 
-pub fn toast(out: []art.Sprite, game: *const Game) usize {
+// the bag covers the toast's place under the hearts, so with the bag out the toast sits in
+// the view's lower left corner, under the bag's lowest edge
+pub fn toast(out: []art.Sprite, game: *const Game, view_h: f32) usize {
     const h = &game.ui.hud;
     const it: items.Item = @fromBackingInt(@intCast(h.toast_item));
     var buf: [32]u8 = undefined;
@@ -383,11 +385,12 @@ pub fn toast(out: []art.Sprite, game: *const Game) usize {
     const w = plate.even(@max(toast_min_w, icon_w + text.line_px(line) + plate.inset));
     const out_px = h.toast_out_px(w + hud_margin) orelse return 0;
     const x = @as(f32, hud_margin) - @as(f32, @floatFromInt(out_px));
-    var n = plate.draw(out, x, toast_y, .{ .w = w, .h = toast_h }, false);
-    out[n] = art.hud(x + toast_pad, toast_y + toast_icon_dy, items.info.get(it).icon);
+    const y = if (game.ui.bag.shown()) view_h - hud_margin - toast_h else toast_y;
+    var n = plate.draw(out, x, y, .{ .w = w, .h = toast_h }, false);
+    out[n] = art.hud(x + toast_pad, y + toast_icon_dy, items.info.get(it).icon);
     n += 1;
     const setting: ink.Ink = .{ .bold = .gild, .tick = game.tick };
-    n += ink.text_at(out[n..], line, x + icon_w, toast_y + toast_text_dy, setting);
+    n += ink.text_at(out[n..], line, x + icon_w, y + toast_text_dy, setting);
     return n;
 }
 
@@ -403,7 +406,8 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
             return art.empty;
         }
     }.of;
-    try t.expectEqual(art.weapon_sign[0][0], sign_cell(buf[0..draw(&buf, &g, false)], at));
+    const first = buf[0..draw(&buf, &g, false, scene.view_h)];
+    try t.expectEqual(art.weapon_sign[0][0], sign_cell(first, at));
     var swap: input.Actions = .empty;
     swap.insert(.swap);
     g.step(swap);
@@ -414,7 +418,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
         art.weapon_sign[1][0],
     };
     for (want) |c| {
-        try t.expectEqual(c, sign_cell(buf[0..draw(&buf, &g, false)], at));
+        try t.expectEqual(c, sign_cell(buf[0..draw(&buf, &g, false, scene.view_h)], at));
         g.step(.empty);
     }
 }
@@ -468,7 +472,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             g.step(.empty);
             const pieces = bar_pieces(vessel);
 
-            const full = buf[0..draw(&buf, &g, false)];
+            const full = buf[0..draw(&buf, &g, false, scene.view_h)];
             var hearts_seen: usize = 0;
             var fills: usize = 0;
             for (full) |s| {
@@ -483,7 +487,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             g.stamina = @as(f32, @floatFromInt(vessel)) / 2;
             g.step(.empty);
             g.ui.hud.red = 3;
-            const part = buf[0..draw(&buf, &g, false)];
+            const part = buf[0..draw(&buf, &g, false, scene.view_h)];
             var edge: f32 = 0;
             var box_cells: usize = 0;
             var trail_cells: usize = 0;
@@ -515,7 +519,7 @@ test "the card minis: three worn stay right of the hearts and hands at every hea
         g.health = health_max;
         for (&g.cards.worn, 0..) |*w, k| w.* = std.enums.values(Cards.Card)[k];
         const hearts = health_max / 2;
-        const all = buf[0..draw(&buf, &g, false)];
+        const all = buf[0..draw(&buf, &g, false, scene.view_h)];
         var last_heart: f32 = 0;
         for (all) |s| if (s.cell == art.heart_full) {
             last_heart = @max(last_heart, s.x + heart_w);

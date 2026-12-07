@@ -26,6 +26,7 @@ const health_rules = @import("health.zig");
 const flora = @import("flora.zig");
 const perf = @import("perf.zig");
 pub const Cards = @import("cards.zig");
+pub const Perks = @import("cards/Perks.zig");
 
 const Game = @This();
 pub const Reach = @import("Game/Reach.zig");
@@ -149,6 +150,7 @@ tree_menu: Tree.Menu = .{},
 cards: Cards = .start(),
 cards_open: bool = false,
 cards_menu: Cards.Menu = .{},
+perks: Perks = .{},
 quit: bool = false,
 health: u8 = Tree.start_health,
 hurt_cool: u16 = 0,
@@ -422,8 +424,10 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     const hopping = self.player.hop != null;
     const ran = self.player.running;
     self.player.scariness = self.tree.level(.scariness);
+    Perks.roll_out(self, in.press);
     self.player.update(in, &self.solid);
     DashFx.step(self, rolling);
+    Perks.moved(self);
     VampireChange.step(self);
     perf.lap(.player);
     const k = self.kit();
@@ -662,6 +666,8 @@ pub fn card_context(self: *const Game) Cards.Context {
         .night = lighting.is_night(self.hour()),
         .tall_plants = self.wade().kind != .none,
         .wolf = self.player.form == .wolf,
+        .vampire = self.player.form == .vampire,
+        .cyborg = self.player.form == .cyborg,
         .blades = self.player.form == .human and !self.player.casts(),
         .lantern = self.inventory.held() == .lantern,
     };
@@ -736,6 +742,12 @@ fn hazards(self: *Game) void {
     }
 }
 
+// a machine's hit aimed at the player: a worn perk may take it instead
+pub fn machine_hit(self: *Game, half_hearts: u8, from: [2]f32) void {
+    if (Perks.soaks(self, from)) return;
+    self.hurt(half_hearts, from);
+}
+
 pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     const middle = self.player.feet_middle();
     const struck = health_rules.hit(self.health, half_hearts);
@@ -750,6 +762,7 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     const dy = middle[1] - from[1];
     const len = @max(@sqrt(dx * dx + dy * dy), 0.01);
     self.player.knock = .{ dx / len * hurt_knock_speed, dy / len * hurt_knock_speed };
+    Perks.knocked(self);
     if (self.player.armored()) {
         self.player.knock = .{ 0, 0 };
     } else if (self.player.mode == .attack) self.player.set_mode(.idle);
@@ -797,6 +810,7 @@ pub fn teleport(self: *Game, tx: i32, ty: i32) void {
 
 test {
     _ = Bag;
+    _ = Perks;
     _ = @import("Game/test_util.zig");
     _ = @import("Game/test_world.zig");
     _ = @import("Game/test_vampire.zig");

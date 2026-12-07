@@ -12,7 +12,6 @@ const rect_arg = args.rect;
 const tile_px = args.tile_px;
 const read = Sheet.read;
 const write = Sheet.write;
-const save = Sheet.save;
 
 const max_orphans_listed = 24;
 
@@ -173,7 +172,6 @@ pub fn lint_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
 
 pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
-    const io = ctx.io;
     if (words.len != 6) return error.Usage;
     const rect = try rect_arg(words);
     const grid = try read(arena, try ctx.sheet(), rect);
@@ -185,6 +183,6 @@ pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u
         pixel.* = 0;
     };
     try write(try ctx.sheet(), rect.x, rect.y, grid);
-    try save(io, arena, try ctx.sheet());
+    try ctx.save_sheet();
     try out.print("cleared {d} ground shadow px\n", .{n});
 }

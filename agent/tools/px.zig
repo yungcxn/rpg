@@ -391,7 +391,9 @@ const commands = [_]Command{
 };
 
 fn print_usage(out: *std.Io.Writer, only: ?Command) !void {
-    try out.writeAll("pixel art tool for assets/sheet.png: zig build px -- <cmd> ...\n");
+    try out.writeAll("pixel art tool for assets/sheet.png: ");
+    try out.writeAll("zig build px -- [--sheet <png>] <cmd> ...\n");
+    try out.writeAll("--sheet or RPG_SHEET: work on that sheet copy, the real one stays as is.\n");
     try out.writeAll("an <area> is a tile rect `<tx> <ty> <w> <h>` or a grid file.\n");
     for (commands) |cmd| {
         if (only != null and !std.mem.eql(u8, only.?.name, cmd.name)) continue;
@@ -412,10 +414,16 @@ pub fn main(init: std.process.Init) !void {
         try print_usage(out, null);
         return error.Usage;
     }
+    const chosen = try Ctx.split_sheet(argv, init.environ_map.get("RPG_SHEET"));
     var ctx: Ctx = .{ .io = init.io, .arena = arena };
+    if (chosen.sheet_path) |path| ctx.sheet_path = path;
+    if (chosen.rest.len == 0) {
+        try print_usage(out, null);
+        return error.Usage;
+    }
     for (commands) |cmd| {
-        if (!std.mem.eql(u8, cmd.name, argv[1])) continue;
-        cmd.run(&ctx, out, argv[2..]) catch |err| {
+        if (!std.mem.eql(u8, cmd.name, chosen.rest[0])) continue;
+        cmd.run(&ctx, out, chosen.rest[1..]) catch |err| {
             if (err == error.Usage) try print_usage(out, cmd);
             return err;
         };

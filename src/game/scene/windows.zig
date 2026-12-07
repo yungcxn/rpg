@@ -390,7 +390,7 @@ fn all_windows(glyphs: bool, open: ui.State) !void {
     g.hint_t = ui.toast_in;
     var buf: [scene.max_ui]art.Sprite = undefined;
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
-    const h = hud.draw(&buf, &g, false);
+    const h = hud.draw(&buf, &g, false, view[1]);
     const w = draw(buf[h..], &g, look, view);
     try std.testing.expect(h + w <= scene.max_ui);
     for (buf[h..][0..w]) |s| {
@@ -457,8 +457,30 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     g.ui.hud.toast_n = 9;
     for (std.enums.values(items.Item)) |it| {
         g.ui.hud.toast_item = @backingInt(it);
-        try text_inside(buf[0..hud.toast(&buf, &g)], &inks);
+        try text_inside(buf[0..hud.toast(&buf, &g, scene.view_h)], &inks);
     }
+}
+
+test "the toast with the bag out sits below the bag's slots, clear of the whole bag at 180" {
+    const t = std.testing;
+    var g = Game.init(&world_mod.overworld);
+    g.ui.hud.toast_t = ui.toast_in;
+    g.ui.hud.toast_n = 9;
+    g.ui.bag = .{ .open = true };
+    var buf: [64]art.Sprite = undefined;
+    for ([_]f32{ min_view_h, scene.view_h }) |view_h| {
+        const list = buf[0..hud.toast(&buf, &g, view_h)];
+        var top: f32 = view_h;
+        for (list) |s| top = @min(top, s.y);
+        const plate_bottom = @floor(view_h / 2) - @as(f32, @floatFromInt(bag_size.h / 2)) +
+            @as(f32, @floatFromInt(bag_size.h));
+        try t.expect(top >= plate_bottom - inset);
+        if (view_h == scene.view_h) try t.expect(top >= plate_bottom);
+    }
+    g.ui.bag = .{};
+    var top: f32 = scene.view_h;
+    for (buf[0..hud.toast(&buf, &g, scene.view_h)]) |s| top = @min(top, s.y);
+    try t.expect(top < scene.view_h / 2);
 }
 
 fn text_inside(list: []const art.Sprite, inks: *Inks) !void {

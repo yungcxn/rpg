@@ -47,7 +47,7 @@ const mix = vec.mix;
 pub const patrol_radius = 36.0;
 const patrol_speed = 0.35;
 const alert_ticks = 22;
-const stagger_ticks = 14;
+pub const stagger_ticks = 14;
 const stagger_push = 1.8;
 pub const open_ticks = 60;
 const parry_push = 1.2;
@@ -668,6 +668,25 @@ pub const Robots = struct {
         r.state[i] = .recover;
         r.timer[i] = a.recover;
         r.aim[i] = scale(r.aim[i], -a.speed * bounce);
+    }
+
+    // knocked off balance away from `from` (Ring True's clang): only a kind with the plain
+    // chase and lunge, only out of a free or attacking stance; it chases again after
+    pub fn stagger(r: *Robots, i: usize, from: [2]f32) bool {
+        if (!r.alive(i)) return false;
+        const c = r.row(i);
+        const own = c.blast != null or c.beam != null or c.decoy != null or c.winding;
+        if (own) return false;
+        switch (r.state[i]) {
+            .patrol, .alert, .chase, .windup, .lunge, .recover => {},
+            else => return false,
+        }
+        const mid = r.middle(i);
+        r.state[i] = .stagger;
+        r.drop_count(i);
+        r.timer[i] = stagger_ticks;
+        r.aim[i] = scale(unit(.{ mid[0] - from[0], mid[1] - from[1] }), stagger_push);
+        return true;
     }
 
     pub fn parried(r: *Robots, i: usize, from: [2]f32) void {

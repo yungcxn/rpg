@@ -22,7 +22,6 @@ const turned = Grid.turned;
 const args = @import("args.zig");
 const tile_px = args.tile_px;
 const write = Sheet.write;
-const save = Sheet.save;
 const elevation_path = Sheet.elevation_path;
 const normals_path = Sheet.normals_path;
 
@@ -396,7 +395,7 @@ pub fn rasterize_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const 
     if (maps) |m| for ([_][]const u8{ elevation_path, normals_path }, m) |path, img| {
         try image_file.write_png(io, arena, path, img);
     };
-    try save(io, arena, try ctx.sheet());
+    try ctx.save_sheet();
     try out.print("rasterized {d} shots into the sheet\n", .{lines.len});
 }
 

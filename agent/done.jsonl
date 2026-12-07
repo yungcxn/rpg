@@ -1,18 +1,3 @@
-{"at":"2026-12-06 00:31","id":"q-ref-sources","title":"a second reference source for tilesets, maps and menus?","how":"answered: yes, the user fetches by hand"}
-{"at":"2026-12-06 00:31","id":"q-agent-lean","title":"agent/ cut: three questions before the cut","how":"answered: why lines in kb, decided against kb; headers asked again"}
-{"at":"2026-12-06 00:36","id":"vampire-frames","title":"re-render the vampire's picked look frames","how":"merged lane vampire-frames"}
-{"at":"2026-12-06 00:38","id":"comptime-small","title":"comptime small wins: one tile_empty, a sheet size assert","how":"built in main: one tile_empty over an Image, image size asserted at comptime"}
-{"at":"2026-12-06 00:41","id":"q-file-headers","title":"one //! line atop each src file: keep, or none?","how":"answered: one //! line each, why lines ok"}
-{"at":"2026-12-06 00:46","id":"churn-check","title":"px churn: changed px per frame step against references","how":"merged lane churn: px churn, bar 280 (illusion of gaia), all ours pass"}
-{"at":"2026-12-06 01:01","id":"headers","title":"one //! line atop every .zig file, linecap checks it","how":"merged lane headers: one //! line per .zig, linecap checks"}
-{"at":"2026-12-06 01:39","id":"leopard-log","title":"the leopard round log, rounds 1 to 8","how":"built: agent/art/rounds/leopard.txt"}
-{"at":"2026-12-06 02:15","id":"gold-swap","title":"a gold card on a free slot opens the slot pick to swap","how":"merged lane gold-swap: the slot pick opens on the worn gold's slot"}
-{"at":"2026-12-06 02:25","id":"board-live","title":"the board shows the sub sessions live and deep, not the tip. The user ","how":"merged lane board-live: live deltas, thinking, now line"}
-{"at":"2026-12-06 03:38","id":"tap-queue","title":"input: a tap queue with a release tick per tap","how":"merged lane tap-queue: a 16 slot tap queue, a release tick between same action taps"}
-{"at":"2026-12-06 03:58","id":"heart-pickup","title":"heart pieces as a world pickup","how":"merged lane heart-pickup: a piece at 43,29, chime, glints, taken once"}
-{"at":"2026-12-06 04:10","id":"visual-method","title":"the complaint list per asset as a check","how":"merged lane visual-method: px spots, px kinks, judge rejects 2 of 3 round 8 cases"}
-{"at":"2026-12-06 04:10","id":"combat-branch","title":"combat: the branch table and movement in code","how":"merged lane combat-branch: comptime branch table per class, hit cancel, explorer walks it"}
-{"at":"2026-12-06 04:20","id":"specialties-rules","title":"specialties as answered: lawn edge, crab 4 ways, clink, Footing","how":"merged lane mobs: the rolling crab clinks; lawn edge, 4 way roll, Footing were already in code"}
 {"at":"2026-12-06 04:20","id":"mob-padding","title":"actors load only in the view plus a fixed padding","how":"merged lane mobs: actors outside the largest view plus 14 tiles sleep and reset home"}
 {"at":"2026-12-06 04:27","id":"watch-loop","title":"gate speed: measure, incremental build, split golden, test modules","how":"merged lane gate-speed: found the tile_empty compile regression (fixed in main), watch line, measurements"}
 {"at":"2026-12-06 04:33","id":"verify-catchup","title":"verify catch up: a gate line for logic with no verify","how":"merged lane verify-catchup: lean health model with vectors, bag property test (fixed a stale count)"}
@@ -98,3 +83,18 @@
 {"at":"2026-12-07 01:41","id":"ambience-unbake","title":"relic ping and creak still baked against \"no baked variants\"","how":"merged lane ambience-unbake (relic ping and creak live; the user: all live); nothing to build"}
 {"at":"2026-12-07 01:45","id":"lane-merge-json","title":"lane merge: open.json by entry id, not by text hunks","how":"merged lane lane-merge-json (open.json merges by entry id and field)"}
 {"at":"2026-12-07 02:48","id":"cyborg-dash","title":"cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx","how":"merged lane cyborg-3 (afterimages, round 4 sounds: charge b, sabers apart, five punch levels); next: cyborg-phase-2-moves"}
+{"at":"2026-12-07 02:52","id":"vampire-eyes","title":"vampire red eye glow always, the far soft ring at night","how":"answered: eyes right, night ring misaligned; next: vampire-eyes-fix"}
+{"at":"2026-12-07 02:54","id":"card-trigger-ready","title":"trigger cards: when does a face down card stand up again?","how":"answered: 10 s for every trigger, kept as built; nothing to build"}
+{"at":"2026-12-07 02:54","id":"soul-hit-sides","title":"Slow Soul's image takes a hit far from the blow: shield or decoy?","how":"answered: shield, kept as built; nothing to build"}
+{"at":"2026-12-07 03:01","id":"card-perks","title":"card perks in play: each worn card changes the game, Slow Soul first","how":"merged lane card-perks (Slow Soul, Homesick, Featherweight, Ring True; kept as built); next: card-rollback-rewind"}
+{"at":"2026-12-07 03:10","id":"ctl-help-missing","title":"control.zig help line lacks perf and fresh","how":"merged lane small-tools"}
+{"at":"2026-12-07 03:10","id":"raster-max-cell-unused","title":"raster: max_cell 1024 x 800 is declared but nothing reads it","how":"merged lane small-tools"}
+{"at":"2026-12-07 03:10","id":"work-lint-worktree-pages","title":"work lint fails in a lane for a page only main has","how":"merged lane small-tools"}
+{"at":"2026-12-07 03:10","id":"review-nav-wide","title":"review.js: 140 step buttons run off the page width","how":"merged lane small-tools"}
+{"at":"2026-12-07 03:10","id":"px-scratch-sheet","title":"px: a scratch sheet path, zig build px always writes the root's sheet","how":"merged lane small-tools"}
+{"at":"2026-12-07 03:10","id":"small-tools","title":"small-tools: five short tool fixes from the worklog","how":"merged lane small-tools (five tool fixes)"}
+{"at":"2026-12-07 03:32","id":"bag-drop-in-order","title":"bag: a left item dropped in the grid lands in item order, not there","how":"merged lane small-game"}
+{"at":"2026-12-07 03:32","id":"toast-under-bag","title":"pickup toast (+9 soda) sits under the open bag's left edge","how":"merged lane small-game"}
+{"at":"2026-12-07 03:32","id":"herd-sleep-test","title":"test: a herd with a sleeping leader and an awake member (load band)","how":"merged lane small-game"}
+{"at":"2026-12-07 03:32","id":"dialogue-two-pages","title":"no speech is long enough to turn a page: write one","how":"merged lane small-game"}
+{"at":"2026-12-07 03:32","id":"small-game","title":"small-game: four short game fixes from the worklog","how":"merged lane small-game"}

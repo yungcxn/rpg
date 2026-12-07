@@ -5,7 +5,6 @@ const shot = @import("raster/shot.zig");
 const render_lib = @import("raster/render.zig");
 
 pub const ss = render_lib.ss;
-pub const max_cell = render_lib.max_cell;
 pub const ink = material_lib.ink;
 pub const snow = material_lib.snow;
 pub const Material = material_lib.Material;

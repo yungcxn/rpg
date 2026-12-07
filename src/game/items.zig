@@ -134,11 +134,16 @@ comptime {
 
 pub const bag_slots = 19;
 
+pub const no_place = 255;
+
 pub const Inventory = struct {
     keys: std.EnumSet(Item) = .empty,
     // the left hand: three quickslots of lantern and rings, the active one is in hand
     left: [quickslots]?Item = @splat(null),
     left_at: u8 = 0,
+    // the item grid place a left item outside the quickslots was set down at (the bag reads
+    // it; no_place: the first free place)
+    shelf: std.EnumArray(Item, u8) = .initFill(no_place),
     // the right hand: the blades and every owned scroll in the order the bag set
     right: combat.Cycle = .{},
     // consumables: slot s holds count[s] of item[s], slots 0..len are used

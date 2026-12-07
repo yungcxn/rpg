@@ -173,8 +173,6 @@ pub fn band(material: Material, level: f32, prev: ?u8) u8 {
     return @intFromFloat(@round(position));
 }
 
-pub const max_cell = 1024 * 800;
-
 pub const Texture = struct { mat: u8, w: usize, h: usize, step: []const i8 };
 
 pub const Options = struct {

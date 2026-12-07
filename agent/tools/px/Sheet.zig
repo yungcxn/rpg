@@ -37,10 +37,6 @@ pub fn write(img: png.Rgba, x0: usize, y0: usize, grid: Grid) !void {
     };
 }
 
-pub fn save(io: std.Io, gpa: std.mem.Allocator, img: png.Rgba) !void {
-    try image_file.write_png(io, gpa, sheet_path, img);
-}
-
 pub fn write_relief(
     maps: [2]png.Rgba,
     x0: usize,
@@ -164,13 +160,11 @@ pub fn get_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !v
 }
 
 pub fn put_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
-    const arena = ctx.arena;
-    const io = ctx.io;
     if (words.len != 3) return error.Usage;
     const grid = try ctx.grid_file(words[2]);
     const x = try cli.number(usize, words[0]) * tile_px;
     try write(try ctx.sheet(), x, try cli.number(usize, words[1]) * tile_px, grid);
-    try save(io, arena, try ctx.sheet());
+    try ctx.save_sheet();
     try out.print("put {d}x{d} px at tile {s},{s}\n", .{ grid.w, grid.h, words[0], words[1] });
 }
 
@@ -196,6 +190,7 @@ pub fn grow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     const arena = ctx.arena;
     const io = ctx.io;
     if (words.len != 1) return error.Usage;
+    if (!std.mem.eql(u8, ctx.sheet_path, sheet_path)) return error.NeedsRealSheet;
     const h = try cli.number(usize, words[0]) * tile_px;
     for ([_][]const u8{ sheet_path, normals_path, elevation_path }) |path| {
         const img = try image_file.read_png(io, arena, path);

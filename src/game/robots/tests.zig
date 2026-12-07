@@ -392,6 +392,30 @@ test "a member hit wakes its collie; a downed collie's herd scatters, then each 
     try t.expectEqual(State.alert, r.state[2]);
 }
 
+test "a sleeping collie stays home and whole while a member in the band wanders" {
+    const t = std.testing;
+    var r = with_herd();
+    r.band = .{ .lo = .{ 240, 150 }, .hi = .{ 320, 300 } };
+    try t.expect(r.asleep(0) and r.asleep(3) and r.asleep(4));
+    try t.expect(!r.asleep(1) and !r.asleep(2));
+    const player = [2]f32{ 216, 440 };
+    var moved = false;
+    for (0..120) |k| {
+        for (0..r.n) |i| _ = r.update(i, player, @intCast(k), &open_field);
+        try t.expectEqual(herd_homes[0], r.pos[0]);
+        try t.expectEqual(State.patrol, r.state[0]);
+        for ([_]usize{ 3, 4 }) |i| try t.expectEqual(herd_homes[i], r.pos[i]);
+        moved = moved or r.pos[1][0] != herd_homes[1][0] or r.pos[1][1] != herd_homes[1][1];
+    }
+    try t.expect(moved);
+    const m = r.middle(1);
+    if (!r.asleep(1)) try t.expectEqual(Hit.chip, r.hit(1, .{ m[0] + 20, m[1] }, 1, 1));
+    _ = r.update(0, player, 120, &open_field);
+    try t.expectEqual(State.patrol, r.state[0]);
+    try t.expectEqual(herd_homes[0], r.pos[0]);
+    try t.expectEqual(collie.hp, r.hp[0]);
+}
+
 const banger = creatures.get(.banger);
 const bang_of = banger.blast.?;
 const banger_mid = [2]f32{ 200 + banger.body[0] + banger.body[2] / 2, 200 + banger.body[1] + 10 };

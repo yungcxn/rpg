@@ -28,6 +28,10 @@ const origin_out = @extern(*addrspace(.output) @Vector(2, f32), .{
     .name = "origin",
     .decoration = .{ .location = 3 },
 });
+const tint_out = @extern(*addrspace(.output) u32, .{
+    .name = "tint",
+    .decoration = .{ .location = 4 },
+});
 
 export fn main() callconv(.spirv_vertex) void {
     const inst = spv.instance_index;
@@ -43,6 +47,7 @@ export fn main() callconv(.spirv_vertex) void {
     var quad: u32 = @bitCast(L.Quad{ .is_map = true });
     var on: f32 = 1.0;
     var origin: @Vector(2, f32) = .{ 0, 0 };
+    var tint: u32 = 0;
 
     if (inst > 0) {
         const s = sprites.items[inst - 1];
@@ -67,6 +72,7 @@ export fn main() callconv(.spirv_vertex) void {
             L.put(L.Quad, "feet_up", L.get(L.Size, "feet_up", s.size)) |
             L.put(L.Quad, "menu", L.get(L.Size, "menu", s.size));
         origin = .{ s.x, s.y };
+        tint = L.get(L.Size, "tint", s.size);
         const block = L.get(L.Size, "block", s.size) != 0;
         on = if (block) 0.0 else @floatFromInt(L.get(L.Cell, "present", s.cell));
     }
@@ -81,4 +87,5 @@ export fn main() callconv(.spirv_vertex) void {
     origin_out.* = origin;
     org_out.* = org;
     quad_out.* = quad;
+    tint_out.* = tint;
 }
