@@ -72,7 +72,8 @@ pub fn strike(self: *Game, blade: [4]f32) void {
     const w = self.player.fighter();
     const box = further(blade, self.player.dir, self.edge.reach(w));
     const had = self.swing.landed or self.swing.robots != 0;
-    const honed = s.damage + self.edge.bonus(w) + self.blade_gain(w);
+    const gain = self.edge.bonus(w) + self.blade_gain(w);
+    const honed = s.damage + gain;
     if (!self.swing.kicked) {
         self.swing.kicked = true;
         Effects.graze(self, box);
@@ -83,7 +84,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
             .left => -1,
             .right => 1,
             else => if (self.dummy.hits % 2 == 0) -1 else 1,
-        }, honed);
+        }, honed, gain);
         const d = self.world.dummy;
         const at = [2]f32{ d[0] + Dummy.hit_at[0], d[1] + Dummy.hit_at[1] };
         Effects.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
@@ -102,7 +103,8 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         const blow = Fatigue.blow_of(s.motion, self.player.move);
         const m = self.robots.middle(i);
         Effects.blade_hit(self, m, m[1] + Game.feet_dy(self.robots.kind[i]), from);
-        gain_mana(self, @floatFromInt(hit_machine(self, i, blow, damage, poise, from, sound)));
+        const taken = hit_machine(self, i, blow, damage, gain, poise, from, sound);
+        gain_mana(self, @floatFromInt(taken));
     }
     if (!had and (self.swing.landed or self.swing.robots != 0))
         self.edge.landed(w, self.player.move);
@@ -111,15 +113,19 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         if (self.world.obj_kind[i] == .rock) {
             if (self.swing.rang) continue;
             self.swing.rang = true;
+            const foot = p[1] + art.tile_px - 1;
+            Effects.blade_hit(self, .{ p[0] + 8, p[1] + 8 }, foot, self.player.feet_middle());
         }
         _ = hit_object(self, i);
     }
 }
 
-pub fn hit_dummy(self: *Game, side: i8, damage: u8) void {
+// gain: the damage the hone and the blade level add, taken but never felt (kb/design.txt hit
+// feel): stop, shake and flash read the move's own
+pub fn hit_dummy(self: *Game, side: i8, damage: u8, gain: u8) void {
     const d = self.world.dummy;
     self.dummy.hit(side);
-    impact_by(self, damage, false);
+    impact_by(self, damage -| gain, false);
     const at = [2]f32{ d[0] + Dummy.hit_at[0], d[1] + Dummy.hit_at[1] };
     const foot = d[1] + Dummy.foot_dy;
     const from = [2]f32{ at[0] - @as(f32, @floatFromInt(side)) * art.tile_px, at[1] };
@@ -130,7 +136,7 @@ pub fn hit_dummy(self: *Game, side: i8, damage: u8) void {
 }
 
 pub fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sound: sfx.Sfx) u8 {
-    return hit_machine(self, i, .push, damage, poise, from, sound);
+    return hit_machine(self, i, .push, damage, 0, poise, from, sound);
 }
 
 pub fn hit_machine(
@@ -138,6 +144,7 @@ pub fn hit_machine(
     i: usize,
     blow: Fatigue.Blow,
     damage: u8,
+    gain: u8,
     poise: u8,
     from: [2]f32,
     sound: sfx.Sfx,
@@ -170,7 +177,7 @@ pub fn hit_machine(
     const down = hit == .down;
     const plates = self.robots.fatigue[i];
     if (plates.ago == 0) plate_off(self, plates.news, m, foot, from);
-    impact_by(self, taken, down or hit == .broke);
+    impact_by(self, taken -| gain, down or hit == .broke);
     Effects.spark_off(self, m, foot, from, 5 + taken);
     Effects.spray_off(self, .oil, m, foot, from, 2 + @as(usize, taken));
     const pan = sfx.pan_of(m[0] - self.player.feet_middle()[0]);
@@ -326,7 +333,7 @@ pub fn cast(self: *Game, c: combat.Cast) void {
             self.shake = shake_ticks;
             const b = Dummy.body(self.world.dummy);
             if (near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, mid)) {
-                hit_dummy(self, if (b[0] + b[2] / 2 > mid[0]) 1 else -1, s.damage);
+                hit_dummy(self, if (b[0] + b[2] / 2 > mid[0]) 1 else -1, s.damage, 0);
             }
             for (0..self.robots.n) |i| {
                 if (self.robots.alive(i) and near(self.robots.middle(i), mid)) {
@@ -382,7 +389,7 @@ pub fn fly_bolts(self: *Game) void {
 pub fn bolt_target(self: *Game, i: usize, box: [4]f32, back: [2]f32) bool {
     if (world_mod.first_solid_in(&self.solid, box) != null) return true;
     if (overlap(box, Dummy.body(self.world.dummy))) {
-        hit_dummy(self, if (self.bolts.vel[i][0] < 0) -1 else 1, self.bolts.damage[i]);
+        hit_dummy(self, if (self.bolts.vel[i][0] < 0) -1 else 1, self.bolts.damage[i], 0);
         return true;
     }
     for (0..self.robots.n) |r| {

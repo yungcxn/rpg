@@ -49,8 +49,9 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
 zig rules: comptime first; MultiArrayList for hot data; file structs: a file is the type
 (one or a few responsibilities, its state and functions together) wherever it costs no
 performance; a huge x.zig splits into x.zig plus an x/ folder beside it with its inner
-files (rules.txt, the user 2026-12-04); analysis is lazy: a test must reference
-code for it to compile (refAllDecls in tools).
+files (rules.txt, the user 2026-12-04); that is not a flat tree (the user 2026-12-07): files
+group into system folders, never all in src/game/ (entry game-folders); analysis is lazy: a
+test must reference code for it to compile (refAllDecls in tools).
 sources stay what a human edits (png sheets, txt grids, zig recipes; the user 2026-12-05):
 never replace them with a lower form for build speed, never commit or hand sync a derived
 form. A derived form exists only as a zig build run step output in .zig-cache (as

@@ -85,8 +85,8 @@ test "every machine kind keeps fatigue: a crack from a reversal on each" {
         const from = [2]f32{ m[0], m[1] + 20 };
         g.robots.face[0] = .{ 0, 1 };
         g.sounds = .empty;
-        _ = Hits.hit_machine(&g, 0, .{ .way = .left }, 1, 0, from, .clank);
-        _ = Hits.hit_machine(&g, 0, .{ .way = .right }, 1, 0, from, .clank);
+        _ = Hits.hit_machine(&g, 0, .{ .way = .left }, 1, 0, 0, from, .clank);
+        _ = Hits.hit_machine(&g, 0, .{ .way = .right }, 1, 0, 0, from, .clank);
         try t.expectEqual(@as(u2, 1), g.robots.fatigue[0].plates.get(.front).cracks);
         try t.expect(g.sounds.contains(.plate_crack));
     }

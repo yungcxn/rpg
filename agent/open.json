@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "weapon-levels",
+      "title": "blade levels in game: the old three, 3 looks, smears, hit particles",
+      "state": "review",
+      "at": "2026-12-07 23:40",
+      "after": [],
+      "notes": [
+        "page: 3 blades x 3 levels, every move and facing, dummy hits; words in step why",
+        "pick vs game 8x passed (chop slash, sweep); lunge tip flare is combat-old3 own",
+        "scratch ~/Documents/rpg-crew/weapon-levels/page (run.sh, gen_page.py)"
+      ],
+      "page": "2026-12-07-weapon-levels",
+      "est": 240
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -58,19 +72,6 @@
         "say \"art reference folder done\" when finished",
         "keep kitframes/, README.txt, fetch.py"
       ]
-    },
-    {
-      "id": "weapon-levels",
-      "title": "blade levels in game: the old three, 3 looks, smears, hit particles",
-      "state": "running",
-      "at": "2026-12-07 19:58",
-      "after": [],
-      "notes": [
-        "steps 1-3 done, gate --gpu green: levels, 9 looks+smears, hits (flipbook particle)",
-        "next 4: tree words name the level, cold critic pass, review page pick vs game 8x",
-        "open: rock/bush hits show no look hit; lvl 3 +2 dmg trips the impact flash"
-      ],
-      "est": 240
     },
     {
       "id": "hit-stop-world-blend",
@@ -696,6 +697,19 @@
       "est": 240
     },
     {
+      "id": "game-folders",
+      "title": "src/game folders and imports: group the 57 flat files by system",
+      "state": "ready",
+      "at": "2026-12-07 21:50",
+      "after": [],
+      "notes": [
+        "high prio (the user 12-07): a flat game/ is not what they wanted; x/ beside x.zig stays",
+        "step 1: a proposed tree (systems as folders, one way imports) for the user's pick",
+        "then moves + import fixes in one go, goldens same; README layout; code-structure after"
+      ],
+      "est": 240
+    },
+    {
       "id": "weapon-levels-4",
       "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
       "state": "ready",
@@ -704,7 +718,7 @@
       "notes": [
         "decided kb/design.txt blade levels (the four) 12-07; drafts crew/weapon-look-4",
         "Shears' off hand gets own body frames; hits as particles; every move and facing",
-        "room: the 80 px cell (weapon-cell-80, kb/design.txt blade room)"
+        "room: 80 px cell; tree words: look, +1 damage, move (as the old three)"
       ],
       "est": 300
     },

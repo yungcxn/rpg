@@ -128,7 +128,7 @@ test "the sword cuts bushes and breaks pots in its sweep" {
     }
 }
 
-test "the sword rings off a rock: sparks and a clink, once a swing, the rock stays" {
+test "the sword rings off a rock: sparks, a clink and the look's hit, once a swing" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     const i = std.mem.indexOfScalar(world_mod.Object, g.world.obj_kind, .rock).?;
@@ -138,14 +138,32 @@ test "the sword rings off a rock: sparks and a clink, once a swing, the rock sta
     g.step(press(.attack));
     var sparks: usize = 0;
     var clinks: u32 = 0;
+    var looks: u32 = 0;
     for (0..light1.total() + 4) |_| {
         g.step(.empty);
         clinks += @intFromBool(g.sounds.contains(.clink));
+        looks += @intFromBool(g.parts.count(.blade_hit) > 0 and looks == 0);
         sparks = @max(sparks, g.parts.count(.spark));
     }
     try t.expectEqual(@as(u32, 1), clinks);
+    try t.expectEqual(@as(u32, 1), looks);
     try t.expect(!g.gone.isSet(i));
     try t.expect(sparks > 0);
+}
+
+test "a bush is cut with no look's hit: soft things keep their own" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    const i = std.mem.indexOfScalar(world_mod.Object, g.world.obj_kind, .bush).?;
+    const p = g.world.obj_pos[i];
+    g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
+    g.player.dir = .right;
+    g.step(press(.attack));
+    for (0..light1.total() + 4) |_| {
+        g.step(.empty);
+        try t.expectEqual(@as(usize, 0), g.parts.count(.blade_hit));
+    }
+    try t.expect(g.gone.isSet(i));
 }
 
 test "the light chain spends stamina per hit; the heavy key swings heavy" {
@@ -214,6 +232,24 @@ test "a blade level deals +1 and shows its next look, on its own class only" {
     for (0..30) |_| g.step(.empty);
     const dealt = combat.spec(.saber, .light1).damage + combat.classes.get(.saber).robot_bonus + 2;
     try t.expectEqual(@as(u8, grazer.hp - dealt), g.robots.hp[0]);
+}
+
+test "a level's damage is taken, not felt: a light stays a light in stop, shake and flash" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    _ = robot_target(&g, 20);
+    g.robots.hp[0] = 100;
+    _ = Hits.hit_robot(&g, 0, 1, 0, .{ 0, 0 }, .clank);
+    const light = .{ g.hit_stop, g.shake };
+    g.hit_stop = 0;
+    g.shake = 0;
+    const taken = Hits.hit_machine(&g, 0, .push, 3, 2, 0, .{ 0, 0 }, .clank);
+    try t.expectEqual(@as(u8, 3), taken);
+    try t.expectEqual(light, .{ g.hit_stop, g.shake });
+    try t.expectEqual(@as(u8, 0), g.impact);
+    Hits.hit_dummy(&g, 1, 3, 2);
+    try t.expectEqual(light, .{ g.hit_stop, g.shake });
+    try t.expectEqual(@as(u8, 0), g.impact);
 }
 
 test "the nova hits every robot around the player" {
