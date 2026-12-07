@@ -1,4 +1,4 @@
-//! reads and writes 8 bit rgba png files for the agent tools
+//! reads and writes 8 bit rgba png files for the art and agent tools
 
 const std = @import("std");
 const png = @import("png");

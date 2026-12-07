@@ -1,13 +1,13 @@
 //! px pose: mocap pose guides from a bvh file
 
 const std = @import("std");
-const draw = @import("../draw.zig");
+const draw = @import("art").draw;
 const bvh = @import("../bvh.zig");
-const cli = @import("../cli.zig");
-const Grid = @import("../Grid.zig");
+const cli = @import("art").cli;
+const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
-const overlay = @import("overlay.zig");
+const overlay = @import("art").overlay;
 
 const pose_height = 29;
 

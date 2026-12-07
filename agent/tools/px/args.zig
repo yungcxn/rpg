@@ -1,7 +1,7 @@
 //! px argument types shared by the commands: tile size and rects
 
-const Grid = @import("../Grid.zig");
-const cli = @import("../cli.zig");
+const Grid = @import("art").Grid;
+const cli = @import("art").cli;
 
 pub const tile_px = Grid.tile_px;
 

@@ -1,20 +1,6 @@
 {
   "entries": [
     {
-      "id": "up-under-feet",
-      "title": "facing up: every other blade frame below the feet, the chop's rule",
-      "state": "review",
-      "at": "2026-12-07 22:40",
-      "after": [],
-      "notes": [
-        "built: windups level (12/168 deg), rests up left, crescents follow; 18 up specs",
-        "test: no up frame below the feet (view/scene/player.zig); goldens swing/back up",
-        "scratch ~/Documents/rpg-crew/up-under-feet (fix.py, after_specs/, gen.py)"
-      ],
-      "page": "2026-12-07-up-under-feet",
-      "est": 120
-    },
-    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -74,6 +60,19 @@
       ]
     },
     {
+      "id": "sources-out-of-agent",
+      "title": "game sources out of agent/: one place per asset, agent/ only tooling",
+      "state": "running",
+      "at": "2026-12-08 00:20",
+      "after": [],
+      "notes": [
+        "answered 12-07 (kb/design.txt game sources): png the source, agent/temp + drift",
+        "done 1: assets/blades, tools/bladepack.zig, tools/art (+ grade.zig), zig build flora",
+        "next 2 afterimages baked; 3 agent/temp; 4 region hash + px drift; 5 docs"
+      ],
+      "est": 180
+    },
+    {
       "id": "hit-stop-world-blend",
       "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
       "state": "idea",
@@ -83,18 +82,6 @@
         "lane card-rewind: rain, leaves, fireflies draw at tick + draw_t, the player by draw_t",
         "in a hit stop the tick holds: each frozen tick replays the same blend (a jitter)",
         "View.world_t holds only for Homesick's rewind (main.zig); the hit stop could too"
-      ],
-      "est": 15
-    },
-    {
-      "id": "hands-right-ring-stale",
-      "title": "design.txt 187, hands-tree.txt: a right hand consumable ring, stale",
-      "state": "idea",
-      "at": "2026-12-07 12:01",
-      "after": [],
-      "notes": [
-        "12-06 made the right hand the weapons; consumables-3 holds them in the left quickslots",
-        "replace the 12-04 lines once the user answers the consumables-3 page step 5"
       ],
       "est": 15
     },
@@ -170,17 +157,6 @@
       "est": 40
     },
     {
-      "id": "bless-drift",
-      "title": "zig build test -Dbless raises unrelated grades (ratchet drift)",
-      "state": "idea",
-      "at": "2026-12-06 18:20",
-      "after": [],
-      "notes": [
-        "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless; reverted by hand"
-      ],
-      "est": 40
-    },
-    {
       "id": "ctl-pad-first-press",
       "title": "ctl pad: a d-pad press just after plugging did not move the cursor",
       "state": "idea",
@@ -231,18 +207,6 @@
       "est": 40
     },
     {
-      "id": "robot-tops-comptime",
-      "title": "robot.zig tops comptime 1.9 s: over the 2 s decls cap under load",
-      "state": "idea",
-      "at": "2026-12-07 00:50",
-      "after": [],
-      "notes": [
-        "decls 2026-12-07 at load 30 (10 lanes): 1941 ms, one gate run over 2000 ms went red",
-        "README: a slow comptime moves to a host tool (tools/ink.zig writes robot tops already?)"
-      ],
-      "est": 40
-    },
-    {
       "id": "gpu-gate-socket-flake",
       "title": "gate --gpu: every offscreen run failed to connect (socket missing)",
       "state": "idea",
@@ -251,6 +215,19 @@
       "notes": [
         "twice after the card-perks merge (load 9, 15); alone, under heavy, two at once: ok",
         "the third gate --gpu green with no change: a race in ctl --launch's socket wait?"
+      ],
+      "est": 40
+    },
+    {
+      "id": "robot-tops-comptime",
+      "title": "robot.zig tops comptime 1.9 s: over the 2 s decls cap under load",
+      "state": "idea",
+      "at": "2026-12-07 23:00",
+      "after": [],
+      "notes": [
+        "decls at load: robot.zig tops 1941 / 2430 / 2753 ms, gate red over 2000 ms",
+        "README: a slow comptime moves to a host tool (tools/ink.zig writes robot tops already?)",
+        "or the timing bar must not fail when other lanes load the machine"
       ],
       "est": 40
     },
@@ -606,7 +583,7 @@
       "notes": [
         "the user 12-07: shading \"not detailed enough\", fire swift \"a bit boring\"",
         "all 3 levels' shading; level 3 a stronger idea within the 16 colors; ask refs first",
-        "agent/tools/px/blade_looks.zig saber looks; page: before | after per level"
+        "tools/art/blade_looks.zig saber looks; page: before | after per level"
       ],
       "est": 150
     },
@@ -668,19 +645,6 @@
       "after": [],
       "notes": [
         "one system for every shot; speed, width, pierce, status on hit; sounds and particles"
-      ],
-      "est": 180
-    },
-    {
-      "id": "sources-out-of-agent",
-      "title": "game sources out of agent/: one place per asset, agent/ only tooling",
-      "state": "ready",
-      "at": "2026-12-07 22:40",
-      "after": [],
-      "notes": [
-        "high prio (the user 12-07): a dev changing art must never sync files in agent/",
-        "build reads agent/art blade specs (build.zig:307), px (agent/tools) is a build step",
-        "per asset one source: baked from a source in assets/, or the png itself; ask first"
       ],
       "est": 180
     },
@@ -812,17 +776,6 @@
       ]
     },
     {
-      "id": "knock-collide",
-      "title": "any knocked body hurts what it hits; knocked into you deals extra",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
       "id": "tree-node-effects",
       "title": "tree nodes take effect: body, signal and hands branches",
       "state": "ready",
@@ -858,6 +811,18 @@
         "result agent/crew/cyborg-moves-1/result.txt; merge part 1 with part 2's page"
       ],
       "lane": "cyborg-moves"
+    },
+    {
+      "id": "knock-collide",
+      "title": "any knocked body hurts what it hits; knocked into you deals extra",
+      "state": "ready",
+      "at": "2026-12-07 23:00",
+      "after": [],
+      "notes": [
+        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
+        "audit agent/crew/lost-work-1/result.txt",
+        "Billardo perk after; now only the crab's freewheel bowls a partner"
+      ]
     },
     {
       "id": "combat-frames",
@@ -1018,17 +983,6 @@
       ]
     },
     {
-      "id": "decls-flake-under-load",
-      "title": "decls gate step over 2000 ms once under load",
-      "state": "idea",
-      "at": "2026-12-07 02:30",
-      "after": [],
-      "notes": [
-        "lane gate run 1: view/scene/robot.zig tops 2753 ms (sema 5163 ms), run 2: green (3.7 s)",
-        "a timing bar in the gate fails when other lanes load the machine"
-      ]
-    },
-    {
       "id": "leopard-coat-on-sand",
       "title": "the leopard's sand coat melts into sand paths",
       "state": "idea",
@@ -1058,17 +1012,6 @@
       "after": [],
       "notes": [
         "delay in ticks? hit stop at the hit or at the late landing? a cap on stacked hits?",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "billardo-knock",
-      "title": "knocked bodies hit the bodies they meet (2026-12-05); Billardo after",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "only the crab's freewheel bowls into a partner now (robots bump)",
         "lane card-perks"
       ]
     },
@@ -1213,18 +1156,6 @@
       ]
     },
     {
-      "id": "golden-bless-drift",
-      "title": "goldens drift: a bless rewrites 14 files, drops grade lines",
-      "state": "idea",
-      "at": "2026-12-07 03:08",
-      "after": [],
-      "notes": [
-        "seen in lane combat-old3: zig build test passes, -Dbless still rewrites sound rms/peak",
-        "(0.1-0.2 db) in 13 scenarios, reorders clipped.txt, drops the kite lines in grades.txt",
-        "bless on main after a look so a lane's bless shows only its own change"
-      ]
-    },
-    {
       "id": "hint-under-bag",
       "title": "the item hint under the pickup toast is still covered by the open bag",
       "state": "idea",
@@ -1289,6 +1220,18 @@
       "after": [],
       "notes": [
         "weapon-look page carries a wl_relabel helper for now / a / b / c"
+      ]
+    },
+    {
+      "id": "golden-bless-drift",
+      "title": "goldens drift: a bless rewrites unrelated files, raises grades",
+      "state": "idea",
+      "at": "2026-12-07 23:00",
+      "after": [],
+      "notes": [
+        "lane combat-old3: bless rewrites sound rms/peak in 13 scenarios, drops kite grades",
+        "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless (ratchet), reverted by hand",
+        "bless on main after a look so a lane's bless shows only its own change"
       ]
     },
     {

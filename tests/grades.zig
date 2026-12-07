@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const grade = @import("grade");
+const grade = @import("art").grade;
 const options = @import("test_options");
 const art = sim.art;
 const tile = art.tile_px;

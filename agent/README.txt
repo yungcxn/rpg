@@ -25,6 +25,9 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   then player fight machines land audio, the Game hub, then view (drawing) ui dev on top.
   A system never imports Game or view; the world map imports only leaf kind files.
 - assets/: sheet.png, normals.png, elevation.png; tools/sheet.zig bakes them at build.
+  blades/: the blade, claw and smear specs; tools/bladepack.zig renders and packs them under
+  the sheet at build (kb/blade-atlas.txt). tools/art/ (module art): the art libs the bakes and
+  agent/tools share (Grid, draw, png files, palette, blade looks); agent/ imports it, never back.
   menu.png (big menu art, the skill tree, 16 colors) is the second atlas: tools/menu.zig bakes
   it, a Size.menu sprite samples it (no material); menu_spots.txt the 55 node spots + twigs
   (tools/spots.zig parses it into a blob src/game/player/tree/spots.zig reads; the tree model:
@@ -190,9 +193,9 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - lane (zig build lane -- <status|merge> <worktree>, from the main checkout): merges a lane
   (playbooks/lanes.txt; open.json by entry id); status writes nothing, merge exits 1 on
   conflicts.
-- flora: patch | spikes | bend | front: flower patches from the user's heads, tall
-  plant cells, as px grids (agent/art/flora/recipe.txt builds every flora grid, sheet.txt
-  places them).
+- flora (zig build flora -- <cmd>): patch | spikes | bend | front: flower patches from the
+  user's heads, tall plant cells, as px grids (agent/art/flora/recipe.txt builds every flora
+  grid, sheet.txt places them).
 - blender: agent/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 
 status (agent/):

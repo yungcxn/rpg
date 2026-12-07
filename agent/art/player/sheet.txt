@@ -24,7 +24,7 @@ swing_up 12 15 wide 3 paste neck agent/art/player/head_up.txt 8 11
 swing_right 24 15 wide 3 paste neck agent/art/player/head_right.txt 8 11
 swing_left 36 15 wide 3 paste neck agent/art/player/head_left.txt 8 11
 # the other attack arcs (art.zig `player.arcs`): backhand, overhead chop, thrust; their
-# blades: agent/art/blades/ (`px bladespec` from these shots' hand marks)
+# blades: assets/blades/ (`px bladespec` from these shots' hand marks)
 back_down 0 17 wide 3 paste neck agent/art/player/head_down.txt 8 11
 back_up 12 17 wide 3 paste neck agent/art/player/head_up.txt 8 11
 back_right 41 4 paste neck agent/art/player/head_right.txt 8 11
@@ -39,7 +39,7 @@ thrust_right 60 17 wide 3 paste neck agent/art/player/head_right.txt 8 11
 thrust_left 72 17 wide 3 paste neck agent/art/player/head_left.txt 8 11
 # own moves (lane player-art, 2026-12-03): the run (6 frames, row 11 from col 10), the
 # second heavy's wide sweep and the saber's fencing stab (4 frames, row 13 from col 8),
-# all wide 3; their blades: agent/art/blades/sweep_*, stab_* (hand tuned)
+# all wide 3; their blades: assets/blades/sweep_*, stab_* (hand tuned)
 run_down 10 11 wide 3 paste neck agent/art/player/head_down.txt 8 11
 run_up 28 11 wide 3 paste neck agent/art/player/head_up.txt 8 11
 run_right 46 11 wide 3 paste neck agent/art/player/head_right.txt 8 11
@@ -69,7 +69,7 @@ throw_left 86 15 paste neck agent/art/player/head_left.txt 8 11 patch agent/art/
 # the old three blades' branch moves (lane combat-old3), band cols 104-207 rows 9-14, all wide
 # 3: back cut, the turn (5 frames, its turn frame shows the head from the other side), the
 # greatsword's long lunge, the late chop's held coil (then the chop's frames); their blades and
-# smear sets: agent/art/blades/{back_cut,turn,long_lunge,smear}_* (block in each header)
+# smear sets: assets/blades/{back_cut,turn,long_lunge,smear}_* (block in each header)
 turn_down 104 9 wide 3 paste neck agent/art/player/head_right.txt 8 11 frames 0 paste neck agent/art/player/head_down.txt 8 11 frames 1,2,3,4
 turn_up 119 9 wide 3 paste neck agent/art/player/head_left.txt 8 11 frames 0 paste neck agent/art/player/head_up.txt 8 11 frames 1,2,3,4
 turn_right 134 9 wide 3 paste neck agent/art/player/head_up.txt 8 11 frames 0 paste neck agent/art/player/head_right.txt 8 11 frames 1,2,3,4

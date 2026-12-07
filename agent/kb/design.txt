@@ -26,6 +26,14 @@ hard rules:
 
 code and agent work:
 
+- game sources (the user 2026-12-07, sources-out-of-agent): one place per asset outside agent/;
+  agent/ holds only tooling. The png is the single source of drawn art (sheet.png, menu.png): a
+  dev edits it and syncs nothing. Specs the build bakes (blades, claws, smears) live in assets/,
+  their bake code in tools/; any png on png op (afterimages, the blade pack) is build tooling.
+  The agent's art working files (models, recipes, rasterize placements, grids) live in
+  agent/temp/ with their folder structure; each names its sheet region and a hash of those
+  pixels at its last paste, a px drift tool lists the ones whose region changed since (a hand
+  edit a rerun must keep). A grid that is only a copy of the png is deleted (px get).
 - no comments in the project's code unless really necessary; then lower case, no full stop
   (the user 2026-12-04: "my code in this project should never have comments unless really
   necessary"). Every .zig opens with one //! line; a // why line is fine (2026-12-06).
@@ -175,7 +183,7 @@ combat:
 - blade room (the user 2026-12-07, q and a, over a cell per class): one overlay cell for every
   blade, sized to the largest level look: 80x80 (5x5 tiles; Reach c reaches l10 r22, Boulderhead
   c and Well Chain c d17). Replaces weapon-clip's 64 px cell; hits stay particles.
-  Stored packed (the user 2026-12-07, q and a): a build step renders agent/art/blades specs into
+  Stored packed (the user 2026-12-07, q and a): a build step renders assets/blades specs into
   a blade atlas of their own, each frame trimmed to its ink box plus its offset in the 80 px cell
   (whole cells for 7 classes x 3 looks would pass the sheet's u8 tile range).
 - weapon balance (the user 2026-12-07): stats balanced across all classes; reach and size are
@@ -217,10 +225,9 @@ combat:
   before the roll and shields (takes the next machine hit aimed at you); a fired trigger card
   stands up after 10 s; Homesick (the rollback) wants a short freeze of all and a line tracing
   back the path (entry card-rollback-rewind).
-- hands (2026-12-04, kb/hands-tree.txt): left hand one ring, specials replace the blade, the
-  lantern a weak class (a torch trade at night); right ring all consumable kinds, never drawn
-  on the sprite, a use committed 40 ticks, a hit before 28 cancels and keeps the item; the
-  right hand per form as data.
+- hands (2026-12-04, its rings superseded by the 2026-12-06 hands line): the lantern a weak
+  class (a torch trade at night); a consumable use committed 40 ticks, a hit before 28 cancels
+  and keeps the item; the right hand per form as data.
 - progression (2026-12-04): zelda style heart and stamina pieces plus a skill tree spent
   with enhancers; 5 branches by play style (blade, body, signal, forms, hands), respec free
   at the well, costs 1 / 1-2 / 3 by depth with 40 enhancers, everything buyable; the blade

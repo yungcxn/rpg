@@ -5,7 +5,7 @@
 // side), curved blades a stroke of whole px rows; a smear a shaped band along the tip's arc
 const std = @import("std");
 const palette = @import("palette");
-const Grid = @import("../Grid.zig");
+const Grid = @import("Grid.zig");
 
 const Color = palette.Color;
 const K = Color.ink;

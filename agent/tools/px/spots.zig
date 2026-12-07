@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const png = @import("png");
-const image_file = @import("../image_file.zig");
-const cli = @import("../cli.zig");
+const image_file = @import("art").image_file;
+const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
 
 const zoom = 6;

@@ -313,7 +313,7 @@ test "glint: a snow core with four pink arms" {
     try std.testing.expectEqual(@as(usize, 5), lit);
 }
 
-// the cyborg's beam sabers drawn row by row; the weapons' level looks: px/blade_looks.zig
+// the cyborg's beam sabers drawn row by row; the weapons' level looks: blade_looks.zig
 pub const Blade = struct {
     hand: [2]f64,
     deg: f64,

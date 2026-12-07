@@ -1,4 +1,4 @@
-//! command line helpers of the agent tools: fail, number and flag parsing
+//! command line helpers of the art and agent tools: fail, number and flag parsing
 
 const std = @import("std");
 

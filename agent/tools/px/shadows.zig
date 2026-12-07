@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const png = @import("png");
-const cli = @import("../cli.zig");
-const Grid = @import("../Grid.zig");
+const cli = @import("art").cli;
+const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 const Sheet = @import("Sheet.zig");
 const args = @import("args.zig");

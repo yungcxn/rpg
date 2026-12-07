@@ -7,7 +7,7 @@
 //           ground point, plateau tops and cliffs) is the red of elevation.png where opaque
 // each file: u32 width in texels, u32 height in pixels, then the texels row by row.
 // usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin> <pack.png>
-// the pack (px bladepack, the blade frames) goes under the sheet; normals.png and elevation.png
+// the pack (bladepack.zig, the blade frames) goes under the sheet; normals.png and elevation.png
 // cover the sheet alone, the pack's rows are unpainted
 const std = @import("std");
 const palette = @import("palette");

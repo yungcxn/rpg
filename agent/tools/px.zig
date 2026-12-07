@@ -6,7 +6,6 @@ const Sheet = @import("px/Sheet.zig");
 const shot = @import("px/shot.zig");
 const rake = @import("px/rake.zig");
 const blade = @import("px/blade.zig");
-const bladepack = @import("px/bladepack.zig");
 const pose = @import("px/pose.zig");
 const compose = @import("px/compose.zig");
 const page = @import("px/page.zig");
@@ -140,7 +139,7 @@ const commands = [_]Command{
         .name = "grade",
         .args = "<area> <cell_w> <cell_h> [ground] [min] [anim|props|fx]",
         .help =
-        \\numbers, issues and a score per strip (agent/tools/grade.zig, limits from the user's
+        \\numbers, issues and a score per strip (tools/art/grade.zig, limits from the user's
         \\art); exit 1 if a strip scores below min (default 0); props: cells are separate
         \\things, no motion checks; fx: effects, no outline or contrast rules
         ,
@@ -232,23 +231,13 @@ const commands = [_]Command{
         \\print sword overlay frames side by side (for `put`); spec lines: `size W H`, then per
         \\frame `frame hand <x> <y> ang <deg> [len <px>] [style sword|great|saber|beam1-3] [smear
         \\<cx> <cy> <r> <from> <to> <thick>] [streak <px>]`: a weapon draws in its level's look
-        \\(px/blade_looks.zig: blade, its smear along the tip's arc, a stab's band), a beam row by
+        \\(art/blade_looks.zig: blade, its smear along the tip's arc, a stab's band), a beam row by
         \\row (`draw.blade`); a frame without a hand has no blade; `rake <cx> <cy> <r> <from> <to>
         \\<thick> <gap> <stagger> <glyphs> [erode]`: three claw marks (`draw.rake`, the wolf's
         \\claws; erode: the share gone from each mark's tail, for the fading frame); `glint <x>
         \\<y>`: a hit glint (`draw.glint`), after the rakes
         ,
         .run = blade.blade_command,
-    },
-    .{
-        .name = "bladepack",
-        .args = "<sheet.png> <pack.png> <pack.bin> <spec>...",
-        .help =
-        \\the build's blade pack (kb/blade-atlas.txt): every spec of view/art/blade_pack.zig
-        \\(names by facings) rendered in the blade cell, each frame's inked tiles as one box,
-        \\shelf packed under the sheet; writes the pack png and the frame table blob
-        ,
-        .run = bladepack.command,
     },
     .{
         .name = "rakespec",
@@ -448,16 +437,10 @@ test {
     _ = main;
     _ = @import("film.zig");
     _ = @import("font.zig");
-    _ = @import("grade.zig");
     _ = @import("raster.zig");
     _ = @import("pair.zig");
     _ = @import("churn.zig");
     _ = @import("gif.zig");
-    _ = @import("cli.zig");
-    _ = @import("image_file.zig");
-    _ = @import("Grid.zig");
-    _ = @import("draw.zig");
-    _ = @import("palette_rgba.zig");
     _ = Ctx;
     _ = Sheet;
     _ = @import("px/args.zig");
@@ -468,9 +451,6 @@ test {
     _ = tree_bake;
     _ = rake;
     _ = blade;
-    _ = @import("px/blade_looks.zig");
-    _ = @import("px/blade_hits.zig");
-    _ = @import("px/overlay.zig");
     _ = pose;
     _ = compose;
     _ = shape;

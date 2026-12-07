@@ -1,6 +1,6 @@
 # ground2: the wide road's tiles, cut from the user's path tiles (sheet 3,0..4,5) and joined,
 # nothing drawn (bash agent/art/ground2/recipe.txt <out dir>, from the repo root; PX: the
-# px tool, zig build-exe agent/tools/px.zig is zig build px). Prints the row of tiles that
+# px tool, zig-out/bin/px after zig build install). Prints the row of tiles that
 # goes to sheet 64,33 (px put 64 33 <out>/row.txt), names in art.zig way.
 # pieces: the straights (3,0 along y, 3,1 along x, each the other turned), the corners
 # 4,0 (w s), 4,1 (n w), 4,2 (n e), 4,3 (e s). Every tile is one of the user's tiles with

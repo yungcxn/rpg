@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const png = @import("png");
-const image_file = @import("image_file.zig");
+const image_file = @import("art").image_file;
 
 pub const Strip = struct {
     img: png.Rgba,

@@ -3,10 +3,10 @@
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
-const grade = @import("grade.zig");
-const palette_rgba = @import("palette_rgba.zig");
+const grade = @import("art").grade;
+const palette_rgba = @import("art").palette_rgba;
 
-const Grid = @import("Grid.zig");
+const Grid = @import("art").Grid;
 
 const background = [4]u8{ 90, 90, 90, 255 };
 const gap_px = 2;

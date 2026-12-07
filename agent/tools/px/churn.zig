@@ -1,6 +1,6 @@
 //! px churn command: parses strips, frames, sheet rects or --refs and prints pass or over
 const std = @import("std");
-const cli = @import("../cli.zig");
+const cli = @import("art").cli;
 const lib = @import("../churn.zig");
 const Ctx = @import("Ctx.zig");
 

@@ -3,7 +3,7 @@
 const std = @import("std");
 const Io = std.Io;
 const png = @import("png");
-const image_file = @import("image_file.zig");
+const image_file = @import("art").image_file;
 const work = @import("work.zig");
 
 const tile = 16;

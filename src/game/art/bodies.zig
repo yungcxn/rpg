@@ -3,7 +3,7 @@
 const std = @import("std");
 
 const cell_file = @import("cell.zig");
-const blade_room = @import("blade_room.zig");
+const blade_room = @import("blade_room");
 const blade_pack = @import("blade_pack.zig");
 const tile_px = @import("engine").Renderer.tile_px;
 const strip_file = @import("strip.zig");
@@ -150,7 +150,7 @@ pub const sword = struct {
     pub const BladeLook = blade_pack.Look;
     pub const looks = blade_pack.looks;
     // per class its weapon's spec names (blade_pack.zig): the swing is <weapon>, an arc
-    // blades/<arc>_<weapon>, a smear blades/smear_<smear>_<weapon>; the wolf claws every arc
+    // <arc>_<weapon>, a smear smear_<smear>_<weapon>; the wolf claws every arc
     const weapons = [_][]const u8{ "sword", "great", "saber" };
     const Blocks = std.enums.EnumArray(Arc, Source);
     const classes = blk: {
@@ -181,7 +181,7 @@ pub const sword = struct {
     fn blocks_of(comptime weapon: []const u8) Blocks {
         var out = Blocks.initFill(blade_pack.source(weapon));
         for (std.enums.values(Arc)) |a| {
-            const name = "blades/" ++ @tagName(a) ++ "_" ++ weapon;
+            const name = @tagName(a) ++ "_" ++ weapon;
             const own = blade_pack.has(name);
             out.set(a, if (own) blade_pack.source(name) else out.get(nearest.get(a)));
         }
@@ -202,7 +202,7 @@ pub const sword = struct {
         for (weapons, &out) |weapon, *set| {
             set.* = .initFill(null);
             for (std.enums.values(Smear)) |m| {
-                const name = "blades/smear_" ++ @tagName(m) ++ "_" ++ weapon;
+                const name = "smear_" ++ @tagName(m) ++ "_" ++ weapon;
                 if (blade_pack.has(name)) set.set(m, blade_pack.source(name));
             }
         }
@@ -217,7 +217,7 @@ pub const sword = struct {
     pub const hit_frames = blade_pack.hit_frames;
     pub const hit_cell_px = blade_pack.hit_cell_px;
 
-    /// a look's hit frame f (px/blade_hits.zig): its box and the box's offset in the hit cell
+    /// a look's hit frame f (art/blade_hits.zig): its box and the box's offset in the hit cell
     pub fn hit(weapon: u2, look: BladeLook, f: usize) Shown {
         const p = blade_pack.hit(weapon, look, f);
         return .{

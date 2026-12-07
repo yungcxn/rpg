@@ -1,7 +1,7 @@
 //! the vampire night strip with its blend frames
 
 const std = @import("std");
-const draw = @import("../../draw.zig");
+const draw = @import("art").draw;
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
 const Rig = @import("Rig.zig");

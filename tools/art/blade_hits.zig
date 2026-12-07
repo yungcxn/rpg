@@ -5,7 +5,7 @@
 // as one particle stepping through its frames (particles.zig blade_hit), mirrored facing left
 const std = @import("std");
 const palette = @import("palette");
-const Grid = @import("../Grid.zig");
+const Grid = @import("Grid.zig");
 const looks = @import("blade_looks.zig");
 
 const Color = palette.Color;

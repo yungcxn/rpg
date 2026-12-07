@@ -233,8 +233,11 @@ fn run(io: Io, s: *Step) void {
 
 fn standalone(io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) bool {
     const src = root.readFileAlloc(io, path, gpa, .unlimited) catch return false;
-    for ([_][]const u8{ "@import(\"palette\")", "@import(\"png\")", "@import(\"meter\")" }) |m|
-        if (std.mem.indexOf(u8, src, m) != null) return false;
+    const modules = [_][]const u8{ "palette", "png", "meter", "art" };
+    for (modules) |m| {
+        const import = std.fmt.allocPrint(gpa, "@import(\"{s}\")", .{m}) catch return false;
+        if (std.mem.indexOf(u8, src, import) != null) return false;
+    }
     return !std.mem.eql(u8, path, "agent/tools/px.zig") and
         !std.mem.startsWith(u8, path, "agent/tools/px/");
 }

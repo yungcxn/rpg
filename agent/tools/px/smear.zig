@@ -1,9 +1,9 @@
 //! px smear: a slash smear crescent along the blade tip's path
 
 const std = @import("std");
-const cli = @import("../cli.zig");
-const draw = @import("../draw.zig");
-const Grid = @import("../Grid.zig");
+const cli = @import("art").cli;
+const draw = @import("art").draw;
+const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 
 const default_peak = 0.7;
