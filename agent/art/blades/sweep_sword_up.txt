@@ -3,8 +3,8 @@
 # lowered; the second heavy (heavy2) of the sword and the greatsword
 # put at tile 184,88
 size 48 48
-frame hand 30 33 ang 40
-frame hand 26 29 ang -50 smear 24 29 16 40 -50 5
+frame hand 30 33 ang 12
+frame hand 26 29 ang -50 smear 24 29 16 12 -50 5
 frame hand 23 29 ang -125 smear 24 29 16 -40 -125 4
 frame hand 21 31 ang 175 len 11
-frame hand 26 31 ang 80 len 9
+frame hand 26 31 ang -120 len 9

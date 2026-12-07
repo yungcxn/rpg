@@ -1,8 +1,8 @@
 # turn (sword, lane combat-old3): hand tuned on the turn_up marks: two arcs over the shoulders
 # put at tile 124,100
 size 48 48
-frame hand 30 31 ang 60 len 12
-frame hand 26 30 ang -40 smear 24 29 17 60 -40 6
+frame hand 30 31 ang 12 len 12
+frame hand 26 30 ang -40 smear 24 29 17 12 -40 6
 frame hand 22 30 ang -130 smear 24 29 17 -30 -130 4
 frame hand 21 31 ang 170 len 11
-frame hand 26 31 ang 80 len 9
+frame hand 26 31 ang -120 len 9

@@ -1,18 +1,18 @@
 {
   "entries": [
     {
-      "id": "lights-up-end",
-      "title": "light chain facing up: the end shows the blade through the body",
+      "id": "up-under-feet",
+      "title": "facing up: every other blade frame below the feet, the chop's rule",
       "state": "review",
-      "at": "2026-12-07 22:25",
+      "at": "2026-12-07 22:40",
       "after": [],
       "notes": [
-        "round 2: the follow frame under the right foot; heavies alone; 5 arcs + 3 rests",
-        "cause: chop_{sword,great,saber}_up follow at 105 deg; rest -92 straight up",
-        "scratch ~/Documents/rpg-crew/lights-up-end (variants.py <name>, up2.txt)"
+        "built: windups level (12/168 deg), rests up left, crescents follow; 18 up specs",
+        "test: no up frame below the feet (view/scene/player.zig); goldens swing/back up",
+        "scratch ~/Documents/rpg-crew/up-under-feet (fix.py, after_specs/, gen.py)"
       ],
-      "page": "2026-12-07-up-chop-2",
-      "est": 60
+      "page": "2026-12-07-up-under-feet",
+      "est": 120
     },
     {
       "id": "play-pad",
@@ -154,18 +154,6 @@
       "notes": [
         "small-game-1: the full key was judged too many states; placements may go unwalked",
         "find a reduced key that still covers a place per kept item (verify.txt finite tier)"
-      ],
-      "est": 30
-    },
-    {
-      "id": "heavy-up-rest",
-      "title": "heavies facing up: the blade after the hit a bit more to the side",
-      "state": "idea",
-      "at": "2026-12-07 22:15",
-      "after": [],
-      "notes": [
-        "the user 12-07: \"just a detail its okayish now\"; low prio",
-        "the rest angle is step 2 of the lights-up-end page (round 2)"
       ],
       "est": 30
     },
@@ -680,6 +668,19 @@
       "after": [],
       "notes": [
         "one system for every shot; speed, width, pierce, status on hit; sounds and particles"
+      ],
+      "est": 180
+    },
+    {
+      "id": "sources-out-of-agent",
+      "title": "game sources out of agent/: one place per asset, agent/ only tooling",
+      "state": "ready",
+      "at": "2026-12-07 22:40",
+      "after": [],
+      "notes": [
+        "high prio (the user 12-07): a dev changing art must never sync files in agent/",
+        "build reads agent/art blade specs (build.zig:307), px (agent/tools) is a build step",
+        "per asset one source: baked from a source in assets/, or the png itself; ask first"
       ],
       "est": 180
     },

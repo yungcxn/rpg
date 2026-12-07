@@ -102,6 +102,36 @@ test "every packed blade frame's feet fit the sprite's feet fields, either facin
     };
 }
 
+// the lowest inked px of a frame's box, from the box's top (the sheet's ink per tile)
+fn ink_bottom(shown: art.sword.Shown) ?u32 {
+    const c: art.Cell = @bitCast(shown.cell);
+    var row: u32 = shown.h;
+    while (row > 0) {
+        row -= 1;
+        var lowest: ?u32 = null;
+        for (0..shown.w) |col| {
+            const t = art.ink.tile(c.tx + col, c.ty + row);
+            if (t.y1 > t.y0) lowest = @max(lowest orelse 0, t.y1);
+        }
+        if (lowest) |y| return row * tile_px + y;
+    }
+    return null;
+}
+
+test "facing up no blade reaches below the feet: behind the body it reads as through it" {
+    for (0..pack.names.len) |source| for (0..pack.looks) |l| for (0..art.sword.frames) |f| {
+        const look: art.sword.BladeLook = @intCast(l);
+        const shown = art.sword.frame(@intCast(source), null, look, .up, @intCast(f)) orelse
+            continue;
+        const bottom = ink_bottom(shown) orelse continue;
+        const under = @as(i32, @intCast(shown.at[1] + bottom)) - cell_feet[1];
+        if (under > 0) std.debug.print("{s} look {d} frame {d}: {d} px under\n", .{
+            pack.names[source], l, f, under,
+        });
+        try std.testing.expect(under <= 0);
+    };
+}
+
 test "every blade frame's box lies in the blade cell at its place, the left facing mirrored" {
     var g = Game.init(&world_mod.overworld);
     g.player.mode = .attack;

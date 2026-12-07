@@ -1,8 +1,8 @@
 # great from back_up hand marks (`px bladespec`)
 # put at tile 164,100
 size 48 48
-frame hand 21 32 ang 132 len 14 style great
-frame hand 26 25 ang -92 len 14 style great smear 26 25 18 132 268 6
+frame hand 21 32 ang 176 len 14 style great
+frame hand 26 25 ang -92 len 14 style great smear 26 25 18 176 268 6
 frame hand 26 25 ang -62 len 14 style great
 frame hand 30 27 ang -31 len 14 style great
 frame hand 29 30 ang -105 len 14 style great

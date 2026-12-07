@@ -538,3 +538,9 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   bridgebreaker review is broken ... and the wren aswell either you messer up or review is bugged.
   just go next round and try harder. the sideways stuff was good tho so lets just work on the up
   animation still"
+2026-12-07 up chop round 2 (page 2026-12-07-up-chop-2): "its for 1) C and for 2) B" (the long arc
+  from the right shoulder over the top to the left; the blade at rest up left)
+2026-12-07 sources (side note): "i dont like that there is content in agent/ that would also need to
+  be updated by a dev when he works himself on the project ... real game assets are currently not
+  only really graphical files in assets/ but more hidden in agent/. there should be agent tooling
+  ofc, but not what a dev would need to keep in sync whenn doing something by himself."
