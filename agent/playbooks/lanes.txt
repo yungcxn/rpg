@@ -27,7 +27,8 @@ the code work happens in the worktree; the main session checks it, reviews it an
    tests/golden/frames alone (captures are rewritten after the merge). It keeps its own
    open.json entry current after every step (state, at, notes) and adds an idea entry at
    once for anything off it sees, even outside its goal (the user 2026-12-04, always);
-   open.json, debt.json and kb edits merge three way as text, then work fmt and work lint.
+   debt.json and kb edits merge three way as text, then work fmt and work lint; open.json
+   merges by entry id (step 6).
    It never runs work done: the main session does at the merge. Every brief says so.
    Visual choices: a page dir ~/Documents/rpg-review/<date>-<lane>/ (playbooks/review.txt),
    not served; the main session opens it.
@@ -43,6 +44,9 @@ the code work happens in the worktree; the main session checks it, reviews it an
    verify first, merge after.
 6. merge (main session): zig build lane -- merge <worktree> (agent/tools/lane.zig):
    files main did not touch since the base are copied, text three way (conflicts listed),
+   open.json by entry id and field (a field both sides changed: main wins, listed as a
+   "conflict note", no markers; removed against changed: kept, listed; sorted, work lint
+   after), done.jsonl by line,
    png sheets tile by tile (a tile both sides changed is a conflict), captures marked for
    rewrite; a rerun is safe: a text file still holding the markers of a prior merge is refused
    (named, main kept as is, resolve then rerun), a text file the lane adds nothing to is same;

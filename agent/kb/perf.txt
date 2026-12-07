@@ -289,3 +289,5 @@ compile loop, 2026-12-06 map-native (zig 0.17.1, a7b4b8f, 20 cpus, other lanes r
   load 4). A slice of plain elements now decodes with one @bitCast too (tools/blob.zig).
 - items.zig reaches sfx.zig (FormId: Player/Form.zig, kit.zig), so the world tool still embeds
   sfx.pcm and recompiles on a sound, kit or form edit (about 1 s in debug).
+- hooks run debug (2026-12-07): zig run -O ReleaseFast hook.zig recompiled through llvm on every
+  tool edit (11 s cpu, 74 s wall at load 30, each post hook); debug: 2.2 s cold, 0.01 s warm.

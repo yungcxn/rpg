@@ -47,8 +47,9 @@ chorus, midday lull, far duller and wetter, bubbles, owl pairs, far fox, twigs a
 trunk creaks in gusts, nightjar, pipit and quail). built (lane wind 2026-12-03, kb/audio.txt
 one wind): step 2 (the coupling below, driven air and cliff beds, a whistle; the drive byte
 yes, the integer bed svf not earned) and the leaf grains of step 3. Built (lane ambience-5
-2026-12-06): cicadas, frogs, woodpecker as live calls with distance. Left: relic ping and
-creak still baked; the integer mixer of step 5 (q15, i16 echo ring); particle sounds below.
+2026-12-06): cicadas, frogs, woodpecker as live calls with distance; relic ping and creak too
+(lane ambience-unbake 2026-12-07). Left: the integer mixer of step 5 (q15, i16 echo ring);
+particle sounds below.
 particle sounds plan (not built): a leaf shed tick and a spark or splash drop each want a
 baked-free one shot; the mote and leaf events live in Game.zig/particles.zig (other lanes),
 so the sound half needs an event list from the sim (kind, position) per tick that ambience

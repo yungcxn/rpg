@@ -49,20 +49,6 @@
       ]
     },
     {
-      "id": "cyborg-dash",
-      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
-      "state": "running",
-      "at": "2026-12-06 22:49",
-      "after": [],
-      "notes": [
-        "round 3: dash and charge still squeaky (\"quiking\"): lower, fuller, no squeak",
-        "cannon far more exaggerated, punch and saber too: research mega man x/zero sfx first",
-        "worktree rpg-lanes/cyborg-3 (afterimages accepted); results cyborg-3-1, cyborg-sounds-1"
-      ],
-      "job": "cyborg-3-4",
-      "lane": "cyborg-3"
-    },
-    {
       "id": "combat-old3",
       "title": "old three blades: back cut, turn, long lunge, held frames, smears",
       "state": "running",
@@ -132,32 +118,6 @@
       "lane": "vampire-eyes"
     },
     {
-      "id": "ambience-unbake",
-      "title": "relic ping and creak still baked against \"no baked variants\"",
-      "state": "running",
-      "at": "2026-12-06 22:53",
-      "after": [],
-      "notes": [
-        "kb/ambience-plan.txt 50-51",
-        "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "job": "ambience-unbake-1",
-      "lane": "ambience-unbake"
-    },
-    {
-      "id": "ref-sounds",
-      "title": "reference sounds: the first freesound search",
-      "state": "running",
-      "at": "2026-12-06 23:43",
-      "after": [],
-      "notes": [
-        "refsound.zig built; ~25 files: animals, steps, machinery, ambience",
-        "no ogg decoder in std for measuring"
-      ],
-      "job": "ref-sounds-1",
-      "lane": "ref-sounds"
-    },
-    {
       "id": "fatigue",
       "title": "Fatigue: per-face cracks and hardening on machines, 3 pips above",
       "state": "running",
@@ -172,14 +132,169 @@
       "lane": "fatigue"
     },
     {
-      "id": "board-slots",
-      "title": "board-slots: the board shows which job holds each build slot, with its",
+      "id": "cyborg-dash",
+      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
       "state": "running",
-      "at": "2026-12-07 00:22",
+      "at": "2026-12-07 01:11",
+      "after": [],
+      "notes": [
+        "round 4: squeak was the servo chirp 0.9-1.3 khz and the charge 2 khz ping; now low",
+        "cannon, punch, saber layered (crack, noise on the dive, sub octave, rumbling tails)",
+        "steps 1-7: dash, dash a|b, charge, charge a|b, cannon, punch, saber; result cyborg-3-4"
+      ],
+      "job": "cyborg-3-5",
+      "lane": "cyborg-3"
+    },
+    {
+      "id": "small-game",
+      "title": "small-game: four short game fixes from the worklog",
+      "state": "running",
+      "at": "2026-12-07 01:45",
       "after": [],
       "notes": [],
-      "job": "board-slots-1",
-      "lane": "board-slots"
+      "job": "small-game-1",
+      "lane": "small-game"
+    },
+    {
+      "id": "small-tools",
+      "title": "small-tools: five short tool fixes from the worklog",
+      "state": "running",
+      "at": "2026-12-07 01:45",
+      "after": [],
+      "notes": [],
+      "job": "small-tools-1",
+      "lane": "small-tools"
+    },
+    {
+      "id": "bag-drop-in-order",
+      "title": "bag: a left item dropped in the grid lands in item order, not there",
+      "state": "running",
+      "at": "2026-12-07 01:55",
+      "after": [],
+      "notes": [
+        "Bag.kept_item sorts kept items by enum order; the cursor then shows another item",
+        "seen in ui-bag-2 captures (drop frame); same as the old Kept row"
+      ],
+      "job": "small-game-1",
+      "lane": "small-game",
+      "est": 25
+    },
+    {
+      "id": "ctl-help-missing",
+      "title": "control.zig help line lacks perf and fresh",
+      "state": "running",
+      "at": "2026-12-07 01:55",
+      "after": [],
+      "notes": [
+        "the cmds line in help is shorter than the command list atop the file"
+      ],
+      "job": "small-tools-1",
+      "lane": "small-tools",
+      "est": 10
+    },
+    {
+      "id": "dialogue-two-pages",
+      "title": "no speech is long enough to turn a page: write one",
+      "state": "running",
+      "at": "2026-12-07 01:55",
+      "after": [],
+      "notes": [
+        "ui-bag-1: the page turn is built, dialogue.zig speeches all fit one page"
+      ],
+      "job": "small-game-1",
+      "lane": "small-game",
+      "est": 25
+    },
+    {
+      "id": "herd-sleep-test",
+      "title": "test: a herd with a sleeping leader and an awake member (load band)",
+      "state": "running",
+      "at": "2026-12-07 01:55",
+      "after": [],
+      "notes": [
+        "noticed in q-mob-band (lane mobs): untested"
+      ],
+      "job": "small-game-1",
+      "lane": "small-game",
+      "est": 20
+    },
+    {
+      "id": "px-scratch-sheet",
+      "title": "px: a scratch sheet path, zig build px always writes the root's sheet",
+      "state": "running",
+      "at": "2026-12-07 01:55",
+      "after": [],
+      "notes": [
+        "zig build --build-file px runs in the build root: a scratch try wrote assets/sheet.png",
+        "lane px-tools hit it (restored); an RPG_SHEET env or --sheet <png> would make it safe"
+      ],
+      "job": "small-tools-1",
+      "lane": "small-tools",
+      "est": 25
+    },
+    {
+      "id": "raster-max-cell-unused",
+      "title": "raster: max_cell 1024 x 800 is declared but nothing reads it",
+      "state": "running",
+      "at": "2026-12-07 01:55",
+      "after": [],
+      "notes": [
+        "agent/tools/raster/render.zig:176, re-exported in raster.zig; drop or enforce"
+      ],
+      "job": "small-tools-1",
+      "lane": "small-tools",
+      "est": 10
+    },
+    {
+      "id": "review-nav-wide",
+      "title": "review.js: 140 step buttons run off the page width",
+      "state": "running",
+      "at": "2026-12-07 01:55",
+      "after": [],
+      "notes": [
+        "the step row does not wrap (perf-material page, 5395 px wide shot)"
+      ],
+      "job": "small-tools-1",
+      "lane": "small-tools",
+      "est": 20
+    },
+    {
+      "id": "toast-under-bag",
+      "title": "pickup toast (+9 soda) sits under the open bag's left edge",
+      "state": "running",
+      "at": "2026-12-07 01:55",
+      "after": [],
+      "notes": [
+        "seen by ui-bag-1"
+      ],
+      "job": "small-game-1",
+      "lane": "small-game",
+      "est": 20
+    },
+    {
+      "id": "work-lint-worktree-pages",
+      "title": "work lint fails in a lane for a page only main has",
+      "state": "running",
+      "at": "2026-12-07 01:55",
+      "after": [],
+      "notes": [
+        "leopard-12 page 2026-12-06-leopard-12 is not in the review dir (worktree copy)",
+        "lint could skip the page check in a linked worktree"
+      ],
+      "job": "small-tools-1",
+      "lane": "small-tools",
+      "est": 15
+    },
+    {
+      "id": "lane-tests-not-gated",
+      "title": "gate skips lane.zig tests: it imports png, so not standalone",
+      "state": "idea",
+      "at": "2026-12-07 12:00",
+      "after": [],
+      "notes": [
+        "run by hand: zig test --dep png -Mroot=agent/tools/lane.zig -Mpng=tools/png.zig"
+      ],
+      "est": 15
     },
     {
       "id": "scratch-cleanup",
@@ -191,247 +306,8 @@
         "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
         "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
         "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
-      ]
-    },
-    {
-      "id": "morph-wolf",
-      "title": "wolf morph in detail, in and back, effects and sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "kb/morphs.txt morph decisions: the vampire round sets the bar"
-      ]
-    },
-    {
-      "id": "consumables-3",
-      "title": "consumables: Scare 'em flare, Slowheal, Ragebait",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "decided 2026-12-04 kb/features.txt 168-169",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "drift-natural",
-      "title": "Drift: a natural world cloud effect, no placeable items",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "taste 2026-12-05 \"drift as a natural effect is really extremely nice\"",
-        "kb/mob-specialties.txt 322-323",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "human-tools",
-      "title": "human tools: Ram Boots, Pop Caps, fire",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "decided 2026-12-04 design.txt human; detail in kb/puzzle-tools.txt",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "npc-form-react",
-      "title": "people react to the player's form (know you, or take you for another)",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "decided 2026-12-04 kb/features.txt 166-167",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "specialties-rest",
-      "title": "mob specialties left: lawn patch art, lamp blink, stumble, lawn shove",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "kb/mob-specialties.txt 279-305; check what specialties-art drew",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "swim",
-      "title": "swim in deep water on stamina; a deeper sea edge; swim strips per form",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "decided 2026-12-04 kb/features.txt 163-164",
-        "strips for human, wolf, cyborg, vampire, leopard",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "combat-bag-hooks",
-      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [],
-      "notes": [
-        "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)"
-      ]
-    },
-    {
-      "id": "code-structure",
-      "title": "code structure: robots/tripod, scene.View, engine names",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "tripod Lookout and tile helpers from scene/robot.zig to robots/tripod",
-        "Game draw_t, pad_glyphs into a scene.View; R.Frame_pixels to FramePixels",
-        "&base into Queue, SwapChain, Resources; chunk_frames vs block_frames"
-      ]
-    },
-    {
-      "id": "creatures-later",
-      "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "lamp heron, burning glass, murmuration, the mower reworked, the pike"
-      ]
-    },
-    {
-      "id": "crew-protocol",
-      "title": "crew protocol gaps",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "jobs wrote /tmp and markdown; an early result.txt is not enforced",
-        "a hand resolved lane merge rerun merges again",
-        "zig build test failed once with no test name (a seed flake?)"
-      ]
-    },
-    {
-      "id": "death-screen",
-      "title": "death screen (still air), hands and tree",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "kb/death-screen.txt, kb/hands-tree.txt"
-      ]
-    },
-    {
-      "id": "night-readability",
-      "title": "night readability: the forms and the world go ink",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "the light steps every color 2 down at night",
-        "the sand road reads loud brick red; sunflowers' night glow weak"
-      ]
-    },
-    {
-      "id": "player-3d",
-      "title": "player 3d weak spots",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "murky front body, weak thrust wind back, up facing hides the hand",
-        "swing_down's contact frame jumps; old drawn rows 35-40 to clear"
-      ]
-    },
-    {
-      "id": "review-nits",
-      "title": "review pages and board nits",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "panes stack under ~1500 px: keep LEFT | RIGHT, scale down",
-        "review.js scenes mode; px grade lacks house stamps; no night or motion"
-      ]
-    },
-    {
-      "id": "tool-nits",
-      "title": "tool nits: px free, ctl, bless",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "px free: no reserved blank frames, 20 rects only; ctl cannot hide hud",
-        "ctl --launch leaves /tmp files; shot scripts need a creature hold",
-        "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
-      ]
-    },
-    {
-      "id": "map-host-tool",
-      "title": "the map as a host tool running map.zig natively",
-      "state": "idea",
-      "at": "2026-12-05 23:30",
-      "after": [],
-      "notes": [
-        "only if 11 s a map edit still hurts"
-      ]
-    },
-    {
-      "id": "carry-forms",
-      "title": "forms lift pots with no carry frames: the pot floats over them",
-      "state": "idea",
-      "at": "2026-12-06 00:00",
-      "after": [],
-      "notes": [
-        "human-round-1: carry frames are human only; forms keep the old float",
-        "also: tests/golden/grades.txt wolf hurt_flash.down stored 90, grades 100 now"
-      ]
-    },
-    {
-      "id": "tube-length-s",
-      "title": "tree_menu.py tube(): radius s on true length",
-      "state": "idea",
-      "at": "2026-12-06 00:00",
-      "after": [],
-      "notes": [
-        "s = along, not i * step: tree changes, a hole at 686,694 (4 px); an art round"
-      ]
-    },
-    {
-      "id": "heart-pickup-art",
-      "title": "heart piece world sprite (placeholder is the hud heart cell)",
-      "state": "idea",
-      "at": "2026-12-06 04:00",
-      "after": [],
-      "notes": [
-        "scene.add_heart_pieces draws art.heart_full; a piece shaped cell wants the art method",
-        "the new heart_piece chime has no loudness pin in the sfx tests"
-      ]
-    },
-    {
-      "id": "herd-sleep-test",
-      "title": "test: a herd with a sleeping leader and an awake member (load band)",
-      "state": "idea",
-      "at": "2026-12-06 12:44",
-      "after": [],
-      "notes": [
-        "noticed in q-mob-band (lane mobs): untested"
-      ]
-    },
-    {
-      "id": "lane-merge-json",
-      "title": "lane merge: open.json by entry id, not by text hunks",
-      "state": "idea",
-      "at": "2026-12-06 12:55",
-      "after": [],
-      "notes": [
-        "golden-unpaced merge: one hunk conflicted, the lane's own entry beside another",
-        "the lane sorts entries differently: text three way trips on neighbours"
-      ]
+      ],
+      "est": 30
     },
     {
       "id": "motes-wind",
@@ -441,18 +317,20 @@
       "after": [],
       "notes": [
         "ambience-5 lane: Game.zig motes ignore wind blow(x, y)"
-      ]
+      ],
+      "est": 30
     },
     {
-      "id": "tri-export-drift",
-      "title": "blender tri export differs between runs, render same",
+      "id": "south-edge-groups",
+      "title": "south band: edge_groups never used, birch stems stand in the front row",
       "state": "idea",
-      "at": "2026-12-06 13:07",
+      "at": "2026-12-06 23:59",
       "after": [],
       "notes": [
-        "tree-bake lane: a line wrap only, tri differs at line 178553 (bark ring 504,510)",
-        "nondeterminism or an occluded part; px tree renders 0 px different"
-      ]
+        "fields.south_row tests y + 3 == h - forest_band (60): y + 3 is always odd (61, 63)",
+        "so the meadow-facing row takes inner_groups with birch; likely meant 61 (forest-floor)"
+      ],
+      "est": 30
     },
     {
       "id": "grade-selective-outline",
@@ -463,72 +341,8 @@
       "notes": [
         "leopard-11: rust on the lit upper left edges scored 44 (edge not dark, low contrast)",
         "wine there scores 100; decide which lit outline colours grade should accept"
-      ]
-    },
-    {
-      "id": "px-scratch-sheet",
-      "title": "px: a scratch sheet path, zig build px always writes the root's sheet",
-      "state": "idea",
-      "at": "2026-12-06 13:40",
-      "after": [],
-      "notes": [
-        "zig build --build-file px runs in the build root: a scratch try wrote assets/sheet.png",
-        "lane px-tools hit it (restored); an RPG_SHEET env or --sheet <png> would make it safe"
-      ]
-    },
-    {
-      "id": "perf-tick-flat",
-      "title": "perf: a tick costs 0.06 ms in debug and fast alike",
-      "state": "idea",
-      "at": "2026-12-06 15:10",
-      "after": [],
-      "notes": [
-        "debug equals ReleaseFast per part: a fixed cost (struct zeroing or copies) dominates",
-        "find it with ctl perf plus perf record on the headless step; kb/perf.txt"
-      ]
-    },
-    {
-      "id": "perf-window-frames",
-      "title": "perf: window frames miss vsync under machine load",
-      "state": "idea",
-      "at": "2026-12-06 15:10",
-      "after": [],
-      "notes": [
-        "ctl --float: wait max 27 ms, submit max 25 ms at load 4 to 9, cpu 0.4 ms",
-        "measure a window alone (no lane running) before and after heavy's window wait"
-      ]
-    },
-    {
-      "id": "work-lint-worktree-pages",
-      "title": "work lint fails in a lane for a page only main has",
-      "state": "idea",
-      "at": "2026-12-06 15:10",
-      "after": [],
-      "notes": [
-        "leopard-12 page 2026-12-06-leopard-12 is not in the review dir (worktree copy)",
-        "lint could skip the page check in a linked worktree"
-      ]
-    },
-    {
-      "id": "review-nav-wide",
-      "title": "review.js: 140 step buttons run off the page width",
-      "state": "idea",
-      "at": "2026-12-06 17:20",
-      "after": [],
-      "notes": [
-        "the step row does not wrap (perf-material page, 5395 px wide shot)"
-      ]
-    },
-    {
-      "id": "sprite-dither-keep",
-      "title": "a sprite drawn with a 4x4 dither share (vampire dusk)",
-      "state": "idea",
-      "at": "2026-12-06 17:30",
-      "after": [],
-      "notes": [
-        "layout.Sprite is x, y, cell, size: no share; px page vampire_night.zig dithers in 2d",
-        "engine change (renderer sprite field or cell bits + shader); the vampire lane waits on it"
-      ]
+      ],
+      "est": 40
     },
     {
       "id": "bless-drift",
@@ -538,7 +352,8 @@
       "after": [],
       "notes": [
         "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless; reverted by hand"
-      ]
+      ],
+      "est": 40
     },
     {
       "id": "ctl-pad-first-press",
@@ -549,27 +364,8 @@
       "notes": [
         "pad dpad_down, step 1, pad: cursor stayed; a later pad cross lifted fine",
         "unchecked: plug edge in pad.Reader or ctl; seen in lane hud-bag shots"
-      ]
-    },
-    {
-      "id": "ctl-help-missing",
-      "title": "control.zig help line lacks perf and fresh",
-      "state": "idea",
-      "at": "2026-12-06 19:08",
-      "after": [],
-      "notes": [
-        "the cmds line in help is shorter than the command list atop the file"
-      ]
-    },
-    {
-      "id": "raster-max-cell-unused",
-      "title": "raster: max_cell 1024 x 800 is declared but nothing reads it",
-      "state": "idea",
-      "at": "2026-12-06 19:08",
-      "after": [],
-      "notes": [
-        "agent/tools/raster/render.zig:176, re-exported in raster.zig; drop or enforce"
-      ]
+      ],
+      "est": 40
     },
     {
       "id": "idea-critic-small-edits",
@@ -580,29 +376,8 @@
       "notes": [
         "before.txt films show 64x56 cells near 2x: the critic saw no ear change (8 px)",
         "a crop tab of the changed rect at 8x for small edits"
-      ]
-    },
-    {
-      "id": "wolf-polish-rest",
-      "title": "werewolf: tree menu previews, claw armor degrade, pounce/morph grades",
-      "state": "idea",
-      "at": "2026-12-06 19:10",
-      "after": [],
-      "notes": [
-        "werewolf-polish lane left these (budget); grades 82-86 are volume drift and pops",
-        "a leap and a morph change volume by design: the grade rule may misfire there"
-      ]
-    },
-    {
-      "id": "idea-judge-leo-negatives",
-      "title": "art judge misses all leopard round 8 rejections",
-      "state": "idea",
-      "at": "2026-12-06 19:25",
-      "after": [],
-      "notes": [
-        "leopard-full-1 run: calibrate/negatives.txt caught 0/3 (reject yes in both orders)",
-        "its picks on leopard art carry no weight until judge.txt is tuned on them"
-      ]
+      ],
+      "est": 40
     },
     {
       "id": "sheet-clear-blocks",
@@ -614,81 +389,8 @@
         "wolf claw blocks (20,46) and (74,46) 15x9 frames 0, 4 clear; pixel-art.txt free list stale",
         "cyborg-2 and pigeonhole both claimed rows 29-31 cols 0-35 (2026-12-06 merge)",
         "sheet grew to 126 rows for pigeonhole down; kb/3d-pixel wolf pounce rows 29-31 stale"
-      ]
-    },
-    {
-      "id": "world-tool-deps",
-      "title": "world tool recompiles on a sound, kit or form edit",
-      "state": "idea",
-      "at": "2026-12-06 20:10",
-      "after": [],
-      "notes": [
-        "world/types.zig imports items.zig: FormId reaches Player/Form.zig, kit.zig, sfx.zig",
-        "so tools/world.zig embeds sfx.pcm; types could take the item enum alone (~1 s a run)"
-      ]
-    },
-    {
-      "id": "adpcm-lean-bounds",
-      "title": "adpcm codec: lean proof that every decode step stays in i16",
-      "state": "idea",
-      "at": "2026-12-06 21:50",
-      "after": [],
-      "notes": [
-        "sfx-adpcm-1: corner histories plus linearity, argued next to the test",
-        "verify.txt: unbounded input wants lean"
-      ]
-    },
-    {
-      "id": "bag-drop-in-order",
-      "title": "bag: a left item dropped in the grid lands in item order, not there",
-      "state": "idea",
-      "at": "2026-12-06 21:50",
-      "after": [],
-      "notes": [
-        "Bag.kept_item sorts kept items by enum order; the cursor then shows another item",
-        "seen in ui-bag-2 captures (drop frame); same as the old Kept row"
-      ]
-    },
-    {
-      "id": "dialogue-two-pages",
-      "title": "no speech is long enough to turn a page: write one",
-      "state": "idea",
-      "at": "2026-12-06 21:50",
-      "after": [],
-      "notes": [
-        "ui-bag-1: the page turn is built, dialogue.zig speeches all fit one page"
-      ]
-    },
-    {
-      "id": "toast-under-bag",
-      "title": "pickup toast (+9 soda) sits under the open bag's left edge",
-      "state": "idea",
-      "at": "2026-12-06 21:50",
-      "after": [],
-      "notes": [
-        "seen by ui-bag-1"
-      ]
-    },
-    {
-      "id": "ui-icons-tiles",
-      "title": "controls menu action icons, pad glyphs outside controls, share glyph",
-      "state": "idea",
-      "at": "2026-12-06 21:50",
-      "after": [],
-      "notes": [
-        "need new sheet tiles: a band (pixel-art.txt sheet bands)"
-      ]
-    },
-    {
-      "id": "south-edge-groups",
-      "title": "south band: edge_groups never used, birch stems stand in the front row",
-      "state": "idea",
-      "at": "2026-12-06 23:59",
-      "after": [],
-      "notes": [
-        "fields.south_row tests y + 3 == h - forest_band (60): y + 3 is always odd (61, 63)",
-        "so the meadow-facing row takes inner_groups with birch; likely meant 61 (forest-floor)"
-      ]
+      ],
+      "est": 40
     },
     {
       "id": "flat-order-keyed",
@@ -700,7 +402,379 @@
         "flat means lit like ground and drawn first (layout.zig:69); keyed flat sprites sort by y",
         "the order test cannot run in a scene with live particles (kite-flat-order-1 result)",
         "split the two jobs: a lighting bit apart from the order contract, or fix the comment"
-      ]
+      ],
+      "est": 40
+    },
+    {
+      "id": "robot-tops-comptime",
+      "title": "robot.zig tops comptime 1.9 s: over the 2 s decls cap under load",
+      "state": "idea",
+      "at": "2026-12-07 00:50",
+      "after": [],
+      "notes": [
+        "decls 2026-12-07 at load 30 (10 lanes): 1941 ms, one gate run over 2000 ms went red",
+        "README: a slow comptime moves to a host tool (tools/ink.zig writes robot tops already?)"
+      ],
+      "est": 40
+    },
+    {
+      "id": "crew-protocol",
+      "title": "crew protocol gaps",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "jobs wrote /tmp and markdown; an early result.txt is not enforced",
+        "a hand resolved lane merge rerun merges again",
+        "zig build test failed once with no test name (a seed flake?)"
+      ],
+      "est": 45
+    },
+    {
+      "id": "tri-export-drift",
+      "title": "blender tri export differs between runs, render same",
+      "state": "idea",
+      "at": "2026-12-06 13:07",
+      "after": [],
+      "notes": [
+        "tree-bake lane: a line wrap only, tri differs at line 178553 (bark ring 504,510)",
+        "nondeterminism or an occluded part; px tree renders 0 px different"
+      ],
+      "est": 45
+    },
+    {
+      "id": "perf-window-frames",
+      "title": "perf: window frames miss vsync under machine load",
+      "state": "idea",
+      "at": "2026-12-06 15:10",
+      "after": [],
+      "notes": [
+        "ctl --float: wait max 27 ms, submit max 25 ms at load 4 to 9, cpu 0.4 ms",
+        "measure a window alone (no lane running) before and after heavy's window wait"
+      ],
+      "est": 45
+    },
+    {
+      "id": "world-tool-deps",
+      "title": "world tool recompiles on a sound, kit or form edit",
+      "state": "idea",
+      "at": "2026-12-06 20:10",
+      "after": [],
+      "notes": [
+        "world/types.zig imports items.zig: FormId reaches Player/Form.zig, kit.zig, sfx.zig",
+        "so tools/world.zig embeds sfx.pcm; types could take the item enum alone (~1 s a run)"
+      ],
+      "est": 45
+    },
+    {
+      "id": "combat-bag-hooks",
+      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [],
+      "notes": [
+        "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)"
+      ],
+      "est": 50
+    },
+    {
+      "id": "review-nits",
+      "title": "review pages and board nits",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "panes stack under ~1500 px: keep LEFT | RIGHT, scale down",
+        "review.js scenes mode; px grade lacks house stamps; no night or motion"
+      ],
+      "est": 50
+    },
+    {
+      "id": "tool-nits",
+      "title": "tool nits: px free, ctl, bless",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "px free: no reserved blank frames, 20 rects only; ctl cannot hide hud",
+        "ctl --launch leaves /tmp files; shot scripts need a creature hold",
+        "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
+      ],
+      "est": 50
+    },
+    {
+      "id": "map-host-tool",
+      "title": "the map as a host tool running map.zig natively",
+      "state": "idea",
+      "at": "2026-12-05 23:30",
+      "after": [],
+      "notes": [
+        "only if 11 s a map edit still hurts"
+      ],
+      "est": 60
+    },
+    {
+      "id": "tube-length-s",
+      "title": "tree_menu.py tube(): radius s on true length",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [],
+      "notes": [
+        "s = along, not i * step: tree changes, a hole at 686,694 (4 px); an art round"
+      ],
+      "est": 60
+    },
+    {
+      "id": "heart-pickup-art",
+      "title": "heart piece world sprite (placeholder is the hud heart cell)",
+      "state": "idea",
+      "at": "2026-12-06 04:00",
+      "after": [],
+      "notes": [
+        "scene.add_heart_pieces draws art.heart_full; a piece shaped cell wants the art method",
+        "the new heart_piece chime has no loudness pin in the sfx tests"
+      ],
+      "est": 60
+    },
+    {
+      "id": "perf-tick-flat",
+      "title": "perf: a tick costs 0.06 ms in debug and fast alike",
+      "state": "idea",
+      "at": "2026-12-06 15:10",
+      "after": [],
+      "notes": [
+        "debug equals ReleaseFast per part: a fixed cost (struct zeroing or copies) dominates",
+        "find it with ctl perf plus perf record on the headless step; kb/perf.txt"
+      ],
+      "est": 60
+    },
+    {
+      "id": "idea-judge-leo-negatives",
+      "title": "art judge misses all leopard round 8 rejections",
+      "state": "idea",
+      "at": "2026-12-06 19:25",
+      "after": [],
+      "notes": [
+        "leopard-full-1 run: calibrate/negatives.txt caught 0/3 (reject yes in both orders)",
+        "its picks on leopard art carry no weight until judge.txt is tuned on them"
+      ],
+      "est": 60
+    },
+    {
+      "id": "adpcm-lean-bounds",
+      "title": "adpcm codec: lean proof that every decode step stays in i16",
+      "state": "idea",
+      "at": "2026-12-06 21:50",
+      "after": [],
+      "notes": [
+        "sfx-adpcm-1: corner histories plus linearity, argued next to the test",
+        "verify.txt: unbounded input wants lean"
+      ],
+      "est": 60
+    },
+    {
+      "id": "synth-two-voices",
+      "title": "synth: a recipe as two voices at once, clocked breath noise",
+      "state": "idea",
+      "at": "2026-12-07 00:30",
+      "after": [],
+      "notes": [
+        "recipes play one segment at a time: a noise burst over a pitch drop needs breath",
+        "breath noise is always white (lfsr per sample): no low crushed noise under a tone",
+        "found by cyborg-3-4 (cannon, punch, saber layering); tools/sfx.zig could sum two"
+      ],
+      "est": 75
+    },
+    {
+      "id": "consumables-3",
+      "title": "consumables: Scare 'em flare, Slowheal, Ragebait",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "decided 2026-12-04 kb/features.txt 168-169",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "est": 90
+    },
+    {
+      "id": "drift-natural",
+      "title": "Drift: a natural world cloud effect, no placeable items",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "taste 2026-12-05 \"drift as a natural effect is really extremely nice\"",
+        "kb/mob-specialties.txt 322-323",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "est": 90
+    },
+    {
+      "id": "npc-form-react",
+      "title": "people react to the player's form (know you, or take you for another)",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "decided 2026-12-04 kb/features.txt 166-167",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "est": 90
+    },
+    {
+      "id": "code-structure",
+      "title": "code structure: robots/tripod, scene.View, engine names",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "tripod Lookout and tile helpers from scene/robot.zig to robots/tripod",
+        "Game draw_t, pad_glyphs into a scene.View; R.Frame_pixels to FramePixels",
+        "&base into Queue, SwapChain, Resources; chunk_frames vs block_frames"
+      ],
+      "est": 90
+    },
+    {
+      "id": "sprite-dither-keep",
+      "title": "a sprite drawn with a 4x4 dither share (vampire dusk)",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [],
+      "notes": [
+        "layout.Sprite is x, y, cell, size: no share; px page vampire_night.zig dithers in 2d",
+        "engine change (renderer sprite field or cell bits + shader); the vampire lane waits on it"
+      ],
+      "est": 90
+    },
+    {
+      "id": "specialties-rest",
+      "title": "mob specialties left: lawn patch art, lamp blink, stumble, lawn shove",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "kb/mob-specialties.txt 279-305; check what specialties-art drew",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "est": 120
+    },
+    {
+      "id": "night-readability",
+      "title": "night readability: the forms and the world go ink",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "the light steps every color 2 down at night",
+        "the sand road reads loud brick red; sunflowers' night glow weak"
+      ],
+      "est": 120
+    },
+    {
+      "id": "carry-forms",
+      "title": "forms lift pots with no carry frames: the pot floats over them",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [],
+      "notes": [
+        "human-round-1: carry frames are human only; forms keep the old float",
+        "also: tests/golden/grades.txt wolf hurt_flash.down stored 90, grades 100 now"
+      ],
+      "est": 120
+    },
+    {
+      "id": "wolf-polish-rest",
+      "title": "werewolf: tree menu previews, claw armor degrade, pounce/morph grades",
+      "state": "idea",
+      "at": "2026-12-06 19:10",
+      "after": [],
+      "notes": [
+        "werewolf-polish lane left these (budget); grades 82-86 are volume drift and pops",
+        "a leap and a morph change volume by design: the grade rule may misfire there"
+      ],
+      "est": 120
+    },
+    {
+      "id": "ui-icons-tiles",
+      "title": "controls menu action icons, pad glyphs outside controls, share glyph",
+      "state": "idea",
+      "at": "2026-12-06 21:50",
+      "after": [],
+      "notes": [
+        "need new sheet tiles: a band (pixel-art.txt sheet bands)"
+      ],
+      "est": 120
+    },
+    {
+      "id": "morph-wolf",
+      "title": "wolf morph in detail, in and back, effects and sounds",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
+      "after": [],
+      "notes": [
+        "kb/morphs.txt morph decisions: the vampire round sets the bar"
+      ],
+      "est": 150
+    },
+    {
+      "id": "player-3d",
+      "title": "player 3d weak spots",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "murky front body, weak thrust wind back, up facing hides the hand",
+        "swing_down's contact frame jumps; old drawn rows 35-40 to clear"
+      ],
+      "est": 150
+    },
+    {
+      "id": "human-tools",
+      "title": "human tools: Ram Boots, Pop Caps, fire",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "decided 2026-12-04 design.txt human; detail in kb/puzzle-tools.txt",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "est": 180
+    },
+    {
+      "id": "death-screen",
+      "title": "death screen (still air), hands and tree",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "kb/death-screen.txt, kb/hands-tree.txt"
+      ],
+      "est": 180
+    },
+    {
+      "id": "swim",
+      "title": "swim in deep water on stamina; a deeper sea edge; swim strips per form",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "decided 2026-12-04 kb/features.txt 163-164",
+        "strips for human, wolf, cyborg, vampire, leopard",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "est": 240
+    },
+    {
+      "id": "creatures-later",
+      "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "lamp heron, burning glass, murmuration, the mower reworked, the pike"
+      ],
+      "est": 300
     },
     {
       "id": "comments-pass",
@@ -712,8 +786,7 @@
         "card-perks",
         "cyborg-dash",
         "leopard-game",
-        "vampire-eyes",
-        "ambience-unbake"
+        "vampire-eyes"
       ],
       "notes": [
         "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
@@ -864,6 +937,20 @@
       "notes": [
         "only scariness and the pieces read the tree today",
         "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "taste-shrink",
+      "title": "shrink taste.txt: it got huge",
+      "state": "ready",
+      "at": "2026-12-07 01:20",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "the user 2026-12-07: \"shrink taste.txt as it got HUGE now\"",
+        "keep every live verdict in the user's words; drop superseded and shipped-and-closed rounds",
+        "after agent-lean-cut: that lane edits agent/ docs now"
       ]
     },
     {

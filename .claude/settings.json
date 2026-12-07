@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && zig run -O ReleaseFast agent/tools/hook.zig -- start"
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && zig run agent/tools/hook.zig -- start"
           }
         ]
       }
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && zig run -O ReleaseFast agent/tools/hook.zig -- post"
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && zig run agent/tools/hook.zig -- post"
           }
         ]
       }
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && zig run -O ReleaseFast agent/tools/hook.zig -- stop"
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && zig run agent/tools/hook.zig -- stop"
           }
         ]
       }

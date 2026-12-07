@@ -40,6 +40,8 @@ const live_ones = [_]*const call.Call{
     &calls.frog,
     &calls.frog_trill,
     &calls.woodpecker,
+    &calls.relic_ping,
+    &calls.relic_creak,
 };
 pub const all_calls = birds ++ live_ones;
 pub const Counts = [all_calls.len]u32;

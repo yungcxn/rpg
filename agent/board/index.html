@@ -139,6 +139,25 @@ section h2 {
 .pane .tool.bad::before { content: '✗ '; color: #e06c75; }
 .pane .note { color: var(--dim); font-size: 11px; }
 .pane .end { color: var(--good); font: 12px ui-monospace, monospace; }
+#slots { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 28px 0; }
+#slots:empty { display: none; }
+.slot { display: flex; gap: 8px; align-items: baseline; max-width: 460px; padding: 4px 12px;
+  border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 10px;
+  background: var(--panel); font: 12px ui-monospace, monospace; cursor: pointer; }
+.slot.gpu { border-left-color: var(--warm); }
+.slot.open { border-color: var(--accent); }
+.slot b { color: var(--text); font-weight: 600; }
+.slot .lane { color: var(--accent); }
+.slot .cmd { color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot .age { color: var(--dim); }
+.idle { display: inline-flex; align-items: center; gap: 4px; color: var(--dim);
+  font: 11px ui-monospace, monospace; }
+.idle::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #2a2e38; }
+#slot-panes { padding: 10px 28px 0; }
+#slot-panes:empty { display: none; }
+.pane .out { flex: 1; margin: 0; overflow: auto; padding: 6px 14px 10px;
+  font: 12px/1.4 ui-monospace, monospace; color: var(--mute); white-space: pre-wrap;
+  overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -147,6 +166,8 @@ section h2 {
   <h1>rpg · worklog</h1>
   <span class="sub" id="sub">agent/open.json · done.jsonl</span>
 </header>
+<div id="slots"></div>
+<div id="slot-panes" class="panes"></div>
 <div id="live" class="panes"></div>
 <main id="main"></main>
 <script>
@@ -182,8 +203,8 @@ function levels(entries) {
 function card(e) {
   const page = e.page ? `<a class="open" href="${review}${esc(e.page)}/index.html" ` +
     `target="_blank">${esc(e.page)} ↗</a>` : '';
-  const meta = [e.id, e.after?.length ? 'after ' + e.after.join(', ') : '', e.job, e.lane,
-    e.postponed].filter(Boolean).map(esc).join(' · ');
+  const meta = [e.id, e.est ? '~' + e.est + ' min' : '',
+    e.after?.length ? 'after ' + e.after.join(', ') : '', e.job, e.lane, e.postponed].filter(Boolean).map(esc).join(' · ');
   return `<div class="card ${e.state}"><div class="top"><span class="title">${esc(e.title)}</span>` +
     `<span class="chip ${e.state}">${e.state}</span></div><div class="at">${esc(e.at)}</div>` +
     (e.notes?.length ? `<ul>${e.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') +
@@ -610,7 +631,109 @@ async function tick() {
     dot.classList.add('off');
   }
 }
+
+// the build slots: heavy.zig's status files listed by review.zig at /slots/ (live ones only,
+// one block a slot, blank line apart); a click on a busy slot opens its output tail
+// (/slots/<log>.log, the last 64 KB, Range like the crew panes) until the slot frees
+// slots parser begin
+const slot_names = ['cpu1', 'cpu2', 'cpu3', 'cpu4', 'cpu5', 'cpu6', 'cpu7', 'cpu8', 'gpu'];
+function parse_slots(text) {
+  const out = [];
+  for (const block of text.split('\n\n')) {
+    const f = {};
+    for (const line of block.split('\n')) {
+      const at = line.indexOf(' ');
+      if (at > 0) f[line.slice(0, at)] = line.slice(at + 1);
+    }
+    if (!f.slot || !f.pid) continue;
+    out.push({ slot: f.slot, pid: Number(f.pid), started: Number(f.started) || 0,
+      lane: f.lane || 'main', log: f.log || f.slot, cmd: f.cmd || '' });
+  }
+  return out;
+}
+function slot_age(secs) {
+  if (secs < 60) return `${Math.max(0, Math.floor(secs))}s`;
+  if (secs < 3600) return `${Math.floor(secs / 60)}m ${Math.floor(secs % 60)}s`;
+  return `${Math.floor(secs / 3600)}h ${Math.floor(secs % 3600 / 60)}m`;
+}
+// slots parser end
+
+const slot_open = new Map();
+let slot_list = [];
+
+function paint_slots(list) {
+  slot_list = list;
+  const busy = new Map(list.map(s => [s.slot, s]));
+  const now = Date.now() / 1000;
+  document.getElementById('slots').innerHTML = slot_names.map(n => {
+    const s = busy.get(n);
+    if (!s) return `<span class="idle">${n}</span>`;
+    return `<div class="slot ${n === 'gpu' ? 'gpu' : ''}${slot_open.has(n) ? ' open' : ''}" ` +
+      `data-slot="${n}" title="${esc(s.cmd)}"><b>${n}</b><span class="lane">${esc(s.lane)}</span>` +
+      `<span class="cmd">${esc(cut(s.cmd, 70))}</span>` +
+      `<span class="age">${slot_age(now - s.started)}</span></div>`;
+  }).join('');
+  for (const [n, p] of slot_open) if (!busy.has(n)) {
+    p.el.remove();
+    slot_open.delete(n);
+  }
+}
+
+async function read_slot(n) {
+  const p = slot_open.get(n);
+  const s = slot_list.find(x => x.slot === n);
+  if (!p || !s || p.busy) return;
+  p.busy = true;
+  try {
+    const r = await fetch(`/slots/rpg-heavy-slot-${s.log}.log`, {
+      headers: { Range: 'bytes=-65536' }, cache: 'no-store' });
+    const text = r.ok ? await r.text() : '';
+    if (text === p.text) return;
+    p.text = text;
+    const out = p.el.querySelector('.out');
+    const stick = out.scrollTop + out.clientHeight >= out.scrollHeight - 30;
+    out.textContent = text;
+    if (stick) out.scrollTop = out.scrollHeight;
+  } finally {
+    p.busy = false;
+  }
+}
+
+function toggle_slot(n) {
+  if (slot_open.has(n)) {
+    slot_open.get(n).el.remove();
+    slot_open.delete(n);
+  } else {
+    const s = slot_list.find(x => x.slot === n);
+    if (!s) return;
+    const el = document.createElement('section');
+    el.className = 'pane';
+    el.innerHTML = `<div class="bar"><span>${n} · ${esc(s.lane)}</span>` +
+      `<span class="stats">${esc(cut(s.cmd, 120))}</span></div><pre class="out"></pre>`;
+    document.getElementById('slot-panes').appendChild(el);
+    slot_open.set(n, { el, text: null, busy: false });
+    read_slot(n);
+  }
+  paint_slots(slot_list);
+}
+
+async function poll_slots() {
+  try {
+    const r = await fetch('/slots/', { cache: 'no-store' });
+    paint_slots(r.ok ? parse_slots(await r.text()) : []);
+    for (const n of slot_open.keys()) read_slot(n);
+  } catch {
+    paint_slots([]);
+  }
+}
+document.getElementById('slots').addEventListener('click', e => {
+  const el = e.target.closest('.slot');
+  if (el) toggle_slot(el.dataset.slot);
+});
+
 tick();
+poll_slots();
+setInterval(poll_slots, 2000);
 setInterval(tick, 2000);
 setInterval(poll_panes, 1000);
 setInterval(tick_now, 1000);

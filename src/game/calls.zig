@@ -1,4 +1,4 @@
-//! the land's live calls as data: birds by habitat, night callers, forest, trunks, ponds
+//! the land's live calls as data: birds by habitat, night callers, forest, trunks, ponds, relics
 
 const engine = @import("engine");
 const Call = engine.call.Call;
@@ -773,11 +773,59 @@ pub const woodpecker: Call = .{
     .level = 42,
 };
 
+// a relic's old metal settling: a tick, then a thin ring dying away, now and then a second
+pub const relic_ping: Call = .{
+    .phrases = &.{.{
+        .notes = &.{
+            .{ .wave = .noise, .hz = 9000, .ms = 8, .attack = 1, .decay = 4 },
+            .{
+                .hz = 2350,
+                .to = 2300,
+                .ms = 160,
+                .gap = 350,
+                .spread = 25,
+                .jitter = 60,
+                .attack = 1,
+                .decay = 45,
+            },
+        },
+        .times = .{ 1, 2 },
+    }},
+    .pitch = 30,
+    .tempo = 30,
+    .level = 13,
+};
+
+// a relic's old metal creaking: a buzzing groan sliding down, wobbling as it gives
+pub const relic_creak: Call = .{
+    .phrases = &.{.{
+        .notes = &.{.{
+            .wave = .pulse,
+            .duty = 32,
+            .hz = 190,
+            .to = 150,
+            .ms = 450,
+            .gap = 200,
+            .spread = 30,
+            .jitter = 60,
+            .lfo = 9,
+            .fm = 13,
+            .attack = 60,
+            .decay = 500,
+        }},
+        .times = .{ 1, 2 },
+    }},
+    .pitch = 35,
+    .tempo = 40,
+    .level = 16,
+};
+
 const all = [_]*const Call{
-    &lark,       &yellowhammer, &pipit, &quail,   &wren,   &chaffinch,    &great_tit, &blackbird,
-    &pigeon,     &reed_warbler, &coot,  &crow,    &owl,    &ke_wick,      &fox,       &nightjar,
-    &steps,      &twig,         &trunk, &bubbles, &cicada, &cicada_abura, &higurashi, &frog,
-    &frog_trill, &woodpecker,
+    &lark,       &yellowhammer, &pipit,      &quail,        &wren,      &chaffinch,
+    &great_tit,  &blackbird,    &pigeon,     &reed_warbler, &coot,      &crow,
+    &owl,        &ke_wick,      &fox,        &nightjar,     &steps,     &twig,
+    &trunk,      &bubbles,      &cicada,     &cicada_abura, &higurashi, &frog,
+    &frog_trill, &woodpecker,   &relic_ping, &relic_creak,
 };
 
 test "every live call is click free, ends, and stays under clipping, near and far" {

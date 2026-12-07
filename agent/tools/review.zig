@@ -3,12 +3,19 @@
 // review: a local page for the user's visual choices (playbooks/review.txt). Serves one
 // page dir on 127.0.0.1 only (a path ending in / lists its subdirs); a click on a choice
 // posts to /answer, appended as one line to <dir>/answers.txt for the agent to read.
+// /slots/ lists the live heavy slot status files (heavy.zig writes them to its lock dir) and
+// /slots/<rpg-heavy-slot-*.log> serves that slot's output tail (Range as for any file).
 // usage: zig run agent/tools/review.zig -- <page dir> [port]
 const std = @import("std");
 const Io = std.Io;
+const heavy = @import("heavy.zig");
 
 const default_port = 47321;
 const max_body = 4096;
+const slots_route = "/slots/";
+const max_slot_file = 4096;
+var slots_dir: []const u8 = heavy.default_dir;
+var proc_root: []const u8 = "/proc";
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -18,6 +25,7 @@ pub fn main(init: std.process.Init) !void {
     const port = if (args.len > 2) try std.fmt.parseInt(u16, args[2], 10) else default_port;
     var dir = Io.Dir.cwd().openDir(io, args[1], .{}) catch fail("no dir {s}", .{args[1]});
     defer dir.close(io);
+    slots_dir = init.environ_map.get(heavy.dir_env) orelse heavy.default_dir;
 
     const addr = try Io.net.IpAddress.parseIp4("127.0.0.1", port);
     var server = try addr.listen(io, .{ .reuse_address = true });
@@ -61,11 +69,33 @@ fn serve(io: Io, dir: Io.Dir, stream: Io.net.Stream) !void {
         .status = .method_not_allowed,
         .keep_alive = false,
     });
+    const plain = target[0 .. std.mem.indexOfScalar(u8, target, '?') orelse target.len];
+    if (std.mem.startsWith(u8, plain, slots_route)) {
+        if (plain.len == slots_route.len) return slots(io, arena, &req);
+        const name = slot_log_name(plain) orelse return req.respond("", .{
+            .status = .not_found,
+            .keep_alive = false,
+        });
+        var lock = Io.Dir.cwd().openDir(io, slots_dir, .{}) catch
+            return req.respond("not found", .{ .status = .not_found, .keep_alive = false });
+        defer lock.close(io);
+        return send_file(io, arena, lock, name, &req);
+    }
     const path = page_path(target) orelse return req.respond("", .{
         .status = .not_found,
         .keep_alive = false,
     });
     if (std.mem.endsWith(u8, path, "/")) return list(io, arena, dir, path, &req);
+    return send_file(io, arena, dir, path, &req);
+}
+
+fn send_file(
+    io: Io,
+    arena: std.mem.Allocator,
+    dir: Io.Dir,
+    path: []const u8,
+    req: *std.http.Server.Request,
+) !void {
     var file = dir.openFile(io, path, .{}) catch
         return req.respond("not found", .{ .status = .not_found, .keep_alive = false });
     defer file.close(io);
@@ -170,6 +200,59 @@ fn list(io: Io, arena: std.mem.Allocator, dir: Io.Dir, path: []const u8, req: an
     } });
 }
 
+/// The file name of /slots/<name>: only rpg-heavy-slot-*.log of the lock dir, never a path.
+fn slot_log_name(plain: []const u8) ?[]const u8 {
+    if (!std.mem.startsWith(u8, plain, slots_route)) return null;
+    const name = plain[slots_route.len..];
+    if (!std.mem.startsWith(u8, name, heavy.slot_prefix)) return null;
+    if (!std.mem.endsWith(u8, name, ".log")) return null;
+    for (name) |c| {
+        if (!std.ascii.isAlphanumeric(c) and c != '-' and c != '.') return null;
+    }
+    if (std.mem.indexOf(u8, name, "..") != null) return null;
+    return name;
+}
+
+/// The status files of the live slots, blank line apart. A file whose pid has no /proc entry
+/// (its heavy was killed) or that does not parse is skipped.
+fn slots_text(
+    io: Io,
+    arena: std.mem.Allocator,
+    lock_path: []const u8,
+    proc: []const u8,
+) ![]const u8 {
+    var out: std.ArrayList(u8) = .empty;
+    var lock = Io.Dir.cwd().openDir(io, lock_path, .{ .iterate = true }) catch return "";
+    defer lock.close(io);
+    var proc_dir = Io.Dir.cwd().openDir(io, proc, .{}) catch return "";
+    defer proc_dir.close(io);
+    var it = lock.iterate();
+    while (try it.next(io)) |e| {
+        if (e.kind != .file) continue;
+        if (!std.mem.startsWith(u8, e.name, heavy.slot_prefix)) continue;
+        if (!std.mem.endsWith(u8, e.name, ".txt")) continue;
+        var buf: [max_slot_file]u8 = undefined;
+        const text = lock.readFile(io, e.name, &buf) catch continue;
+        if (!std.mem.startsWith(u8, text, "pid ")) continue;
+        const line = text[4 .. std.mem.indexOfScalar(u8, text, '\n') orelse text.len];
+        const pid = std.fmt.parseInt(u32, line, 10) catch continue;
+        var pid_buf: [16]u8 = undefined;
+        const pid_name = std.fmt.bufPrint(&pid_buf, "{d}", .{pid}) catch continue;
+        proc_dir.access(io, pid_name, .{}) catch continue;
+        try out.appendSlice(arena, text);
+        try out.append(arena, '\n');
+    }
+    return out.items;
+}
+
+fn slots(io: Io, arena: std.mem.Allocator, req: *std.http.Server.Request) !void {
+    const text = try slots_text(io, arena, slots_dir, proc_root);
+    try req.respond(text, .{ .keep_alive = false, .extra_headers = &.{
+        .{ .name = "content-type", .value = "text/plain; charset=utf-8" },
+        .{ .name = "cache-control", .value = "no-store" },
+    } });
+}
+
 fn page_path(target: []const u8) ?[]const u8 {
     const plain = target[0 .. std.mem.indexOfScalar(u8, target, '?') orelse target.len];
     if (plain.len == 0 or plain[0] != '/') return null;
@@ -204,7 +287,7 @@ fn mime(path: []const u8) []const u8 {
         .{ ".js", "text/javascript" },              .{ ".png", "image/png" },
         .{ ".wav", "audio/wav" },                   .{ ".txt", "text/plain; charset=utf-8" },
         .{ ".gif", "image/gif" },                   .{ ".json", "application/json" },
-        .{ ".jsonl", "text/plain; charset=utf-8" },
+        .{ ".jsonl", "text/plain; charset=utf-8" }, .{ ".log", "text/plain; charset=utf-8" },
     };
     for (types) |t| if (std.mem.endsWith(u8, path, t[0])) return t[1];
     return "application/octet-stream";
@@ -249,4 +332,49 @@ test "ranges: from, bounded, suffix, past the end, junk" {
     try t.expect(parse_range("bytes=1-2,4-5", 100) == .whole);
     const capped = parse_range("bytes=0-", 100 << 20).part;
     try t.expectEqual(@as(u64, max_part), capped.end);
+}
+
+test "slot logs: only rpg-heavy-slot-*.log of the lock dir, never another path" {
+    const t = std.testing;
+    const ok = "rpg-heavy-slot-cpu3.log";
+    try t.expectEqualStrings(ok, slot_log_name("/slots/" ++ ok).?);
+    try t.expect(slot_log_name("/slots/rpg-heavy-slot-cpu3.txt") == null);
+    try t.expect(slot_log_name("/slots/passwd") == null);
+    try t.expect(slot_log_name("/slots/../etc/passwd") == null);
+    try t.expect(slot_log_name("/slots/rpg-heavy-slot-../x.log") == null);
+    try t.expect(slot_log_name("/slots/rpg-heavy-slot-a/b.log") == null);
+    try t.expect(slot_log_name("/slots/rpg-heavy-slot-a%2fb.log") == null);
+    try t.expect(slot_log_name("/slots/rpg-heavy-slot-..%2f.log") == null);
+    try t.expect(slot_log_name("/slots/") == null);
+}
+
+test "the slot listing holds only files whose pid lives" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var arena_state: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    try tmp.dir.createDirPath(io, "lock");
+    try tmp.dir.createDirPath(io, "proc/4242");
+    var lock = try tmp.dir.openDir(io, "lock", .{});
+    defer lock.close(io);
+    const files = [_][2][]const u8{
+        .{ "rpg-heavy-slot-cpu1.txt", "pid 4242\nslot cpu1\n" },
+        .{ "rpg-heavy-slot-cpu2.txt", "pid 999\nslot cpu2\n" },
+        .{ "rpg-heavy-slot-cpu3.txt", "" },
+        .{ "rpg-heavy-slot-cpu4.txt", "junk\n" },
+        .{ "rpg-heavy-slot-cpu1.log", "pid 4242\n" },
+        .{ "other.txt", "pid 4242\n" },
+        .{ "rpg-heavy.lock", "" },
+    };
+    for (files) |f| try lock.writeFile(io, .{ .sub_path = f[0], .data = f[1] });
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    const lock_path = buf[0..try tmp.dir.realPathFile(io, "lock", &buf)];
+    var proc_buf: [std.fs.max_path_bytes]u8 = undefined;
+    const proc_path = proc_buf[0..try tmp.dir.realPathFile(io, "proc", &proc_buf)];
+    const listed = try slots_text(io, arena, lock_path, proc_path);
+    try std.testing.expectEqualStrings("pid 4242\nslot cpu1\n\n", listed);
+    const none = try slots_text(io, arena, "/nonexistent-dir", proc_path);
+    try std.testing.expectEqualStrings("", none);
 }

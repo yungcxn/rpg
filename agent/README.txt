@@ -114,6 +114,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   code; a new slot also waits while a game window runs (an rpg process with no --headless
   and no RPG_OFFSCREEN in its environment, read from /proc: the user's play counts, though
   it holds no slot); ctl and judge take slots themselves and see what heavy holds (RPG_HEAVY_HELD).
+  Per held slot it writes <lock dir>/rpg-heavy-slot-<cpuN|gpu>.txt (pid, started, lane, cmd;
+  gone at release) and tees the command's output (no tty then) to the first slot's .log, last 64 KB.
 - decls: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
   .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step).
 - perf: check|bless|show [--mode fast|debug] [--runs N]: builds both modes, runs the
@@ -121,12 +123,14 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
 - review: <dir> [port]: serves a dir on 127.0.0.1 (a path ending in / lists its subdirs);
   the hook runs it for ../rpg-review on 47319 (every review page) and agent/ on 47320
-  (the board); pages from agent/review/ (playbooks/review.txt).
+  (the board); pages from agent/review/ (playbooks/review.txt). /slots/ lists the live heavy
+  status files, /slots/rpg-heavy-slot-<slot>.log serves a slot's output tail (Range).
 - board: agent/board/index.html (127.0.0.1:47320/board/index.html): every running crew
   job's chat live (a pane each from its run.jsonl, Range polled each second, review.zig
   answers 206; crew passes --include-partial-messages so text and thinking grow from deltas;
   a now line per pane: running tool and age, thinking or writing, amber past 3 min silent;
-  bar: turns, tokens, model),
+  bar: turns, tokens, model), a strip of the 8 cpu and the gpu slots under the header (a card
+  per busy slot: lane, command, age; click opens its output tail, 2 s poll of /slots/),
   open.json as the leveled tree (columns A, B, ... then postponed, a card per entry, review
   pages as links) and done.jsonl's newest lines; it only reads them. The SessionStart hook
   opens it once when it was down.
@@ -171,7 +175,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - same_frame: the offscreen frame equals the window's, pixel for pixel (tests/live/
   same_frame.txt, a window once; --driver <icd json> for another vulkan driver).
 - lane (zig build lane -- <status|merge> <worktree>, from the main checkout): merges a lane
-  (playbooks/lanes.txt); status writes nothing, merge exits 1 on conflicts.
+  (playbooks/lanes.txt; open.json by entry id); status writes nothing, merge exits 1 on
+  conflicts.
 - flora: patch | spikes | bend | front: flower patches from the user's heads, tall
   plant cells, as px grids (agent/art/flora/recipe.txt builds every flora grid, sheet.txt
   places them).
@@ -181,7 +186,8 @@ status (agent/):
 - open.json, the worklog (the user 2026-12-05/06): only entries, each with id, title (70
   chars), state, at (YYYY-MM-DD HH:MM, set when made or its state changed), after (ids it
   waits on), at most 3 notes (90 chars); page (state review), job (running), lane,
-  postponed (a reason). States: idea, ready, running, review (a page waits on the user's
+  postponed (a reason), est (estimated minutes as a lane: ready and idea sort shortest first,
+  the user 2026-12-07). States: idea, ready, running, review (a page waits on the user's
   look), play (a taste test to play), waits (a question in notes). Level A = after empty:
   startable now, in parallel; done entries leave with work done, so B becomes A by itself.
   Every level holds only startable work (the user 2026-12-06): review, play and waits
@@ -205,5 +211,6 @@ fuzz), ideas, play-test, zig-upgrade.
 kb: lean, design (the user's decisions, hard rules), directions, references (picks per asset
 from agent/reference, its catalog.txt per sheet), art-plan, art-tools (used and
 outside tools, critique methods, audio tools), art-grading, pixel-craft, 3d-pixel, mocap,
-morphs, creatures, ambience-plan, inspiration, sfx-design, audio, particles, ui, pad (glfw
+morphs, creatures, ambience-plan, inspiration, sfx-design, sfx-refs (measured real
+recordings from agent/reference/sounds), audio, particles, ui, pad (glfw
 gamepad facts, the numbers), perf, testing, debug-view, zig-0.17, zig-spirv.

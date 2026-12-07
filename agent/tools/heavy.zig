@@ -15,6 +15,10 @@
 //   and the command sees RPG_HEAVY_HELD (cpu, gpu): a tool run under heavy (ctl, judge)
 //   takes only what it does not hold yet, so nesting never needs a second cpu slot.
 //   --gpu takes a cpu slot too: the game and its build burn cpu as well.
+//   While it holds a slot the command's stdout and stderr go through heavy's own pipes
+//   unchanged (so the command no longer sees a tty) and the last 64 KB of both to
+//   <lock dir>/rpg-heavy-slot-<first slot>.log; a status file rpg-heavy-slot-<slot>.txt per
+//   held slot (pid, started, lane, cmd) lives until release: the board reads them via review.zig.
 // why: one lock made 5 lanes wait up to 40 minutes. Kept: no stress loads, one game window
 // on the gpu at a time (the gpu crashed with two gpu loads, 2026-12-02).
 const std = @import("std");
@@ -211,39 +215,272 @@ fn forward(sig: linux.SIG) callconv(.c) void {
     if (pid > 0) _ = linux.kill(pid, sig);
 }
 
-pub fn main(init: std.process.Init) !void {
-    const io = init.io;
-    const arena = init.arena.allocator();
-    const argv = try init.minimal.args.toSlice(arena);
-    var at: usize = 1;
-    var need: Need = .{};
-    if (at < argv.len and std.mem.eql(u8, argv[at], "--gpu")) {
-        need.gpu = true;
-        at += 1;
+pub const slot_prefix = "rpg-heavy-slot-";
+pub const tail_bytes = 64 * 1024;
+const cmd_cut = 300;
+const flush_ms = 250;
+const cpu_labels = [_][]const u8{ "cpu1", "cpu2", "cpu3", "cpu4", "cpu5", "cpu6", "cpu7", "cpu8" };
+
+/// The names of the slots held ("cpu3", "cpu1", "gpu"), the first one owns the log.
+pub fn slot_labels(slots: Slots, out: *[3][]const u8) [][]const u8 {
+    var n: usize = 0;
+    if (slots.cpu != null) {
+        out[n] = cpu_labels[slots.cpu_index];
+        n += 1;
     }
-    if (at >= argv.len) {
-        std.debug.print("usage: heavy [--gpu] <cmd> [args...]\n", .{});
-        std.process.exit(2);
+    if (slots.first != null) {
+        out[n] = cpu_labels[0];
+        n += 1;
+    }
+    if (slots.gpu != null) {
+        out[n] = "gpu";
+        n += 1;
+    }
+    return out[0..n];
+}
+
+/// The lane a cwd belongs to: its folder under <home>/Documents/rpg-lanes, else main.
+pub fn lane_of(cwd: []const u8, home: []const u8) []const u8 {
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    const root = std.fmt.bufPrint(&buf, "{s}/Documents/rpg-lanes/", .{home}) catch return "main";
+    if (!std.mem.startsWith(u8, cwd, root)) return "main";
+    const rest = cwd[root.len..];
+    const lane = rest[0 .. std.mem.indexOfScalar(u8, rest, '/') orelse rest.len];
+    return if (lane.len == 0) "main" else lane;
+}
+
+const Info = struct { pid: linux.pid_t, started: i64, lane: []const u8, argv: []const []const u8 };
+
+fn slot_path(buf: []u8, dir: []const u8, label: []const u8, ext: []const u8) ![]const u8 {
+    return std.fmt.bufPrint(buf, "{s}/{s}{s}.{s}", .{ dir, slot_prefix, label, ext });
+}
+
+/// One status file per held slot: pid, started, lane, slot, log (the slot owning the log), cmd.
+fn write_status(io: Io, dir: []const u8, labels: []const []const u8, info: Info) !void {
+    var cmd: [cmd_cut]u8 = undefined;
+    var n: usize = 0;
+    for (info.argv, 0..) |arg, i| {
+        if (i > 0 and n < cmd.len) {
+            cmd[n] = ' ';
+            n += 1;
+        }
+        for (arg) |c| {
+            if (n == cmd.len) break;
+            cmd[n] = if (c == '\n' or c == '\r') ' ' else c;
+            n += 1;
+        }
+    }
+    for (labels) |label| {
+        var path_buf: [std.fs.max_path_bytes]u8 = undefined;
+        var text_buf: [cmd_cut + 512]u8 = undefined;
+        const text = try std.fmt.bufPrint(&text_buf, "pid {d}\nstarted {d}\nlane {s}\n" ++
+            "slot {s}\nlog {s}\ncmd {s}\n", .{
+            info.pid, info.started, info.lane, label, labels[0], cmd[0..n],
+        });
+        const path = try slot_path(&path_buf, dir, label, "txt");
+        const file = try Io.Dir.cwd().createFile(io, path, .{});
+        defer file.close(io);
+        try file.writeStreamingAll(io, text);
+    }
+}
+
+/// Before the slots are released: another holder may write its file the moment they are.
+fn remove_status(io: Io, dir: []const u8, labels: []const []const u8) void {
+    for (labels) |label| {
+        var path_buf: [std.fs.max_path_bytes]u8 = undefined;
+        const path = slot_path(&path_buf, dir, label, "txt") catch continue;
+        Io.Dir.cwd().deleteFile(io, path) catch {};
+    }
+}
+
+/// The last tail_bytes of what a command wrote, a ring flushed to a file as its linear tail.
+const Tail = struct {
+    buf: [tail_bytes]u8 = undefined,
+    head: usize = 0,
+    len: usize = 0,
+    dirty: bool = false,
+
+    fn push(t: *Tail, data: []const u8) void {
+        if (data.len == 0) return;
+        t.dirty = true;
+        if (data.len >= tail_bytes) {
+            @memcpy(&t.buf, data[data.len - tail_bytes ..]);
+            t.head = 0;
+            t.len = tail_bytes;
+            return;
+        }
+        const end = (t.head + t.len) % tail_bytes;
+        const first = @min(data.len, tail_bytes - end);
+        @memcpy(t.buf[end..][0..first], data[0..first]);
+        @memcpy(t.buf[0 .. data.len - first], data[first..]);
+        const total = t.len + data.len;
+        if (total > tail_bytes) {
+            t.head = (t.head + total - tail_bytes) % tail_bytes;
+            t.len = tail_bytes;
+        } else t.len = total;
     }
 
-    const held = held_from(init.environ_map);
-    const dir = lock_dir(init.environ_map);
+    fn flush(t: *Tail, fd: linux.fd_t) void {
+        t.dirty = false;
+        const first = @min(t.len, tail_bytes - t.head);
+        _ = linux.pwrite(fd, t.buf[t.head..].ptr, first, 0);
+        if (t.len > first) _ = linux.pwrite(fd, &t.buf, t.len - first, @intCast(first));
+        _ = linux.ftruncate(fd, @intCast(t.len));
+    }
+};
+
+fn now_ms() i64 {
+    var ts: linux.timespec = undefined;
+    _ = linux.clock_gettime(.MONOTONIC, &ts);
+    return ts.sec * 1000 + @divTrunc(ts.nsec, 1_000_000);
+}
+
+fn write_all(fd: linux.fd_t, data: []const u8) bool {
+    var at: usize = 0;
+    while (at < data.len) {
+        const rc = linux.write(fd, data[at..].ptr, data.len - at);
+        switch (linux.errno(rc)) {
+            .SUCCESS => at += rc,
+            .INTR => {},
+            else => return false,
+        }
+    }
+    return true;
+}
+
+/// Copies the child's stdout and stderr to ours unchanged, keeps the tail of both in the log,
+/// and returns once the child ended (its pidfd) and the pipes are drained.
+fn pump(child: linux.pid_t, pipes: [2]linux.fd_t, outs: [2]linux.fd_t, log: ?linux.fd_t) i32 {
+    const pidfd_rc = linux.pidfd_open(child, 0);
+    const pidfd: linux.fd_t = if (linux.errno(pidfd_rc) == .SUCCESS) @intCast(pidfd_rc) else -1;
+    var tail: Tail = .{};
+    var due: i64 = 0;
+    var chunk: [16 * 1024]u8 = undefined;
+    var fds = [3]linux.pollfd{
+        .{ .fd = pipes[0], .events = linux.POLL.IN },
+        .{ .fd = pipes[1], .events = linux.POLL.IN },
+        .{ .fd = pidfd, .events = linux.POLL.IN },
+    };
+    var exited = false;
+    while (true) {
+        const open = fds[0].fd >= 0 or fds[1].fd >= 0;
+        if (!open and (exited or pidfd < 0)) break;
+        var timeout: i32 = -1;
+        if (tail.dirty) timeout = @intCast(@max(0, due - now_ms()));
+        if (exited) timeout = 0;
+        const rc = linux.poll(&fds, 3, timeout);
+        if (linux.errno(rc) == .INTR) continue;
+        var read_any = false;
+        for (fds[0..2], 0..) |*f, i| {
+            const ready = linux.POLL.IN | linux.POLL.HUP | linux.POLL.ERR;
+            if (f.fd < 0 or f.revents & ready == 0) continue;
+            const got = linux.read(f.fd, &chunk, chunk.len);
+            switch (linux.errno(got)) {
+                .SUCCESS => {},
+                .INTR, .AGAIN => continue,
+                else => {
+                    _ = linux.close(f.fd);
+                    f.fd = -1;
+                    continue;
+                },
+            }
+            if (got == 0) {
+                _ = linux.close(f.fd);
+                f.fd = -1;
+                continue;
+            }
+            read_any = true;
+            _ = write_all(outs[i], chunk[0..got]);
+            if (log != null) {
+                if (!tail.dirty) due = now_ms() + flush_ms;
+                tail.push(chunk[0..got]);
+            }
+        }
+        if (log) |fd| if (tail.dirty and now_ms() >= due) tail.flush(fd);
+        if (exited and !read_any) break;
+        if (!exited and fds[2].revents & linux.POLL.IN != 0) {
+            exited = true;
+            fds[2].fd = -1;
+        }
+    }
+    if (log) |fd| if (tail.dirty) tail.flush(fd);
+    for (fds[0..2]) |f| {
+        if (f.fd >= 0) _ = linux.close(f.fd);
+    }
+    if (pidfd >= 0) _ = linux.close(pidfd);
+    var status: i32 = 0;
+    while (true) {
+        const rc = linux.waitpid(child, &status, 0);
+        if (linux.errno(rc) != .INTR) break;
+    }
+    return status;
+}
+
+fn exit_code(status: i32) u8 {
+    const s: u32 = @bitCast(status);
+    if (linux.W.IFEXITED(s)) return linux.W.EXITSTATUS(s);
+    if (linux.W.IFSIGNALED(s)) return 128 +% @as(u8, @truncate(@backingInt(linux.W.TERMSIG(s))));
+    return 255;
+}
+
+/// Waits for the slots, runs the command holding them and returns its exit code. While it
+/// holds a slot its stdout and stderr go through unchanged to outs and the last 64 KB to the
+/// log of the first slot; a status file per slot says who holds it.
+pub fn run_held(
+    io: Io,
+    arena: std.mem.Allocator,
+    dir: []const u8,
+    environ_map: *const std.process.Environ.Map,
+    argv: []const []const u8,
+    want_gpu: bool,
+    outs: [2]linux.fd_t,
+) !u8 {
+    const held = held_from(environ_map);
     var slots = try acquire(io, dir, .{
         .cpu = !held.cpu,
-        .gpu = need.gpu and !held.gpu,
-        .first = need.gpu and !held.first,
+        .gpu = want_gpu and !held.gpu,
+        .first = want_gpu and !held.first,
     });
     defer slots.release(io);
+    var label_buf: [3][]const u8 = undefined;
+    const labels = slot_labels(slots, &label_buf);
+    defer remove_status(io, dir, labels);
 
-    var env = try init.environ_map.clone(arena);
+    var env = try environ_map.clone(arena);
     const now: Need = .{
         .cpu = true,
-        .gpu = held.gpu or need.gpu,
+        .gpu = held.gpu or want_gpu,
         .first = held.first or slots.holds_first(),
     };
     try env.put(held_env, held_text(now));
 
-    var child = try std.process.spawn(io, .{ .argv = argv[at..], .environ_map = &env });
+    var log: ?Io.File = null;
+    defer if (log) |f| f.close(io);
+    if (labels.len > 0) {
+        var path_buf: [std.fs.max_path_bytes]u8 = undefined;
+        log = Io.Dir.cwd().createFile(io, try slot_path(&path_buf, dir, labels[0], "log"), .{
+            .truncate = true,
+        }) catch null;
+        var cwd_buf: [std.fs.max_path_bytes]u8 = undefined;
+        const cwd_len = linux.getcwd(&cwd_buf, cwd_buf.len);
+        const cwd_ok = linux.errno(cwd_len) == .SUCCESS and cwd_len > 0;
+        const cwd = if (cwd_ok) cwd_buf[0 .. cwd_len - 1] else "";
+        var ts: linux.timespec = undefined;
+        _ = linux.clock_gettime(.REALTIME, &ts);
+        try write_status(io, dir, labels, .{
+            .pid = linux.getpid(),
+            .started = ts.sec,
+            .lane = lane_of(cwd, environ_map.get("HOME") orelse "/nonexistent"),
+            .argv = argv,
+        });
+    }
+
+    const child = try std.process.spawn(io, .{
+        .argv = argv,
+        .environ_map = &env,
+        .stdout = if (labels.len > 0) .pipe else .inherit,
+        .stderr = if (labels.len > 0) .pipe else .inherit,
+    });
     child_pid.store(child.id.?, .release);
     for (forwarded) |sig| {
         const action: linux.Sigaction = .{
@@ -253,13 +490,37 @@ pub fn main(init: std.process.Init) !void {
         };
         _ = linux.sigaction(sig, &action, null);
     }
-    const term = try child.wait(io);
-    slots.release(io);
-    switch (term) {
-        .exited => |code| std.process.exit(code),
-        .signal => |sig| std.process.exit(128 +% @as(u8, @truncate(@backingInt(sig)))),
-        else => std.process.exit(255),
+    var status: i32 = 0;
+    if (labels.len > 0) {
+        const pipes = [2]linux.fd_t{ child.stdout.?.handle, child.stderr.?.handle };
+        status = pump(child.id.?, pipes, outs, if (log) |f| f.handle else null);
+    } else {
+        while (true) {
+            const rc = linux.waitpid(child.id.?, &status, 0);
+            if (linux.errno(rc) != .INTR) break;
+        }
     }
+    child_pid.store(0, .release);
+    return exit_code(status);
+}
+
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const arena = init.arena.allocator();
+    const argv = try init.minimal.args.toSlice(arena);
+    var at: usize = 1;
+    var gpu = false;
+    if (at < argv.len and std.mem.eql(u8, argv[at], "--gpu")) {
+        gpu = true;
+        at += 1;
+    }
+    if (at >= argv.len) {
+        std.debug.print("usage: heavy [--gpu] <cmd> [args...]\n", .{});
+        std.process.exit(2);
+    }
+    const dir = lock_dir(init.environ_map);
+    const code = try run_held(io, arena, dir, init.environ_map, argv[at..], gpu, .{ 1, 2 });
+    std.process.exit(code);
 }
 
 fn tmp_dir_path(tmp: *std.testing.TmpDir, buf: []u8) ![]const u8 {
@@ -423,4 +684,120 @@ test "a window is an rpg process without --headless and without RPG_OFFSCREEN" {
             try std.testing.expect(!window_running(io, proc));
         }
     }
+}
+
+fn test_run(
+    tmp: *std.testing.TmpDir,
+    dir: []const u8,
+    script: []const u8,
+    out: []const u8,
+    err: []const u8,
+) !u8 {
+    const io = std.testing.io;
+    const out_file = try tmp.dir.createFile(io, out, .{});
+    defer out_file.close(io);
+    const err_file = try tmp.dir.createFile(io, err, .{});
+    defer err_file.close(io);
+    var env: std.process.Environ.Map = .init(std.testing.allocator);
+    defer env.deinit();
+    try env.put("HOME", "/nonexistent");
+    var arena_state: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena_state.deinit();
+    proc_dir = "/nonexistent";
+    defer proc_dir = "/proc";
+    return run_held(io, arena_state.allocator(), dir, &env, &.{ "sh", "-c", script }, false, .{
+        out_file.handle, err_file.handle,
+    });
+}
+
+test "a held slot has a status file while the command runs and none after" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    const dir = try tmp_dir_path(&tmp, &buf);
+    var script_buf: [std.fs.max_path_bytes + 128]u8 = undefined;
+    const script = try std.fmt.bufPrint(&script_buf, "cat {s}/rpg-heavy-slot-cpu1.txt", .{dir});
+
+    try std.testing.expectEqual(0, try test_run(&tmp, dir, script, "out", "err"));
+    var text: [1024]u8 = undefined;
+    const seen = try tmp.dir.readFile(io, "out", &text);
+    try std.testing.expect(std.mem.startsWith(u8, seen, "pid "));
+    const fields = "\nlane main\nslot cpu1\nlog cpu1\ncmd sh -c cat ";
+    try std.testing.expect(std.mem.indexOf(u8, seen, fields) != null);
+    const gone = tmp.dir.access(io, "rpg-heavy-slot-cpu1.txt", .{});
+    try std.testing.expectError(error.FileNotFound, gone);
+}
+
+test "output passes byte for byte, stdout and stderr apart, exit code kept, log holds both" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    const dir = try tmp_dir_path(&tmp, &buf);
+
+    const script = "printf 'a\\000b\\377\\n'; printf 'e1' >&2; printf 'tail'; exit 7";
+    try std.testing.expectEqual(7, try test_run(&tmp, dir, script, "out", "err"));
+    var text: [64]u8 = undefined;
+    try std.testing.expectEqualStrings("a\x00b\xff\ntail", try tmp.dir.readFile(io, "out", &text));
+    try std.testing.expectEqualStrings("e1", try tmp.dir.readFile(io, "err", &text));
+    const log = try tmp.dir.readFile(io, "rpg-heavy-slot-cpu1.log", &text);
+    try std.testing.expectEqual(11, log.len);
+    try std.testing.expect(std.mem.indexOf(u8, log, "tail") != null);
+}
+
+test "a signal death is 128 plus the signal" {
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    const dir = try tmp_dir_path(&tmp, &buf);
+    try std.testing.expectEqual(143, try test_run(&tmp, dir, "kill -TERM $$", "out", "err"));
+}
+
+test "the log keeps the last 64 KB of a long output, the output stays whole" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    const dir = try tmp_dir_path(&tmp, &buf);
+
+    const script = "i=0; while [ $i -lt 3000 ]; do " ++
+        "printf 'line %05d 0123456789012345678901234567890123456789\\n' $i; i=$((i+1)); done";
+    try std.testing.expectEqual(0, try test_run(&tmp, dir, script, "out", "err"));
+    const all = try tmp.dir.readFileAlloc(io, "out", std.testing.allocator, .limited(1 << 20));
+    defer std.testing.allocator.free(all);
+    try std.testing.expect(all.len > 2 * tail_bytes);
+    const limit: Io.Limit = .limited(1 << 20);
+    const log_name = "rpg-heavy-slot-cpu1.log";
+    const log = try tmp.dir.readFileAlloc(io, log_name, std.testing.allocator, limit);
+    defer std.testing.allocator.free(log);
+    try std.testing.expectEqual(tail_bytes, log.len);
+    try std.testing.expectEqualStrings(all[all.len - tail_bytes ..], log);
+}
+
+test "the ring keeps the newest bytes across wraps and oversize pushes" {
+    var t: Tail = .{};
+    var all: [3 * tail_bytes]u8 = undefined;
+    for (&all, 0..) |*b, i| b.* = @truncate(i *% 7 +% i / 251);
+    var at: usize = 0;
+    for ([_]usize{ 1, 100, tail_bytes - 50, 77, 5000, tail_bytes + 9, 3, 40000 }) |n| {
+        t.push(all[at..][0..n]);
+        at += n;
+        const want = all[at -| tail_bytes..at];
+        try std.testing.expectEqual(want.len, t.len);
+        var got: [tail_bytes]u8 = undefined;
+        const first = @min(t.len, tail_bytes - t.head);
+        @memcpy(got[0..first], t.buf[t.head..][0..first]);
+        @memcpy(got[first..t.len], t.buf[0 .. t.len - first]);
+        try std.testing.expectEqualSlices(u8, want, got[0..t.len]);
+    }
+}
+
+test "the lane is the folder under rpg-lanes, anything else is main" {
+    const t = std.testing;
+    const deep = "/h/Documents/rpg-lanes/board-slots/agent";
+    try t.expectEqualStrings("board-slots", lane_of(deep, "/h"));
+    try t.expectEqualStrings("board-slots", lane_of("/h/Documents/rpg-lanes/board-slots", "/h"));
+    try t.expectEqualStrings("main", lane_of("/h/Documents/rpg", "/h"));
+    try t.expectEqualStrings("main", lane_of("/h/Documents/rpg-lanes/", "/h"));
 }
