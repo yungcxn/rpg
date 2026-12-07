@@ -11,11 +11,15 @@ pub const left_n = items.quickslots;
 pub const right_n = combat.in_hand;
 pub const first_right = left_n;
 pub const first_grid = first_right + right_n;
-// one grid place per left item and per food stack, so taking any left item out of the hand
-// always finds room; the kept left items come first, the food stacks after them
+// one grid place per left key item and per food stack (a left hand consumable is a food stack
+// too), so taking any left item out of the hand always finds room; the kept left items come
+// first, the food stacks after them
 pub const kept_n = blk: {
     var n: comptime_int = 0;
-    for (std.enums.values(items.Item)) |it| n += @intFromBool(items.info.get(it).hand == .left);
+    for (std.enums.values(items.Item)) |it| {
+        const about = items.info.get(it);
+        n += @intFromBool(about.hand == .left and about.kind == .key);
+    }
     break :blk n;
 };
 pub const grid_n = kept_n + items.bag_slots;
@@ -167,11 +171,17 @@ fn nearest(from: u8, count: u8, x: i16) u8 {
     return best;
 }
 
+// food at a place the game eats on E; a left hand consumable is lifted like a kept item
+fn eaten_at(inv: *const Inventory, p: u8) bool {
+    const f = food_index(inv, p) orelse return false;
+    return items.info.get(inv.item[f]).hand != .left;
+}
+
 // E / cross: lift what is under the cursor, or set the carried thing down here; food is
 // used instead (the game eats it)
 pub fn press(self: *Bag, inv: *Inventory) Event {
     const from = self.lift orelse {
-        if (food_index(inv, self.at) != null) return .use;
+        if (eaten_at(inv, self.at)) return .use;
         if (thing_at(inv, self.at) == null) return .none;
         self.lift = self.at;
         return .lifted;
@@ -188,7 +198,11 @@ pub fn press(self: *Bag, inv: *Inventory) Event {
                     after.shelf.set(other, index_in_row(from));
                 };
             },
-            .grid => {
+            // a stack stays where the food goes; set down in the grid it leaves the hand
+            .grid => if (items.info.get(it).kind == .consumable) {
+                const slot = std.mem.indexOfScalar(?items.Item, &inv.left, it);
+                if (slot) |k| after.unslot(@intCast(k));
+            } else {
                 const there = kept_item(inv, to);
                 if (row_of(from) == .left) after.unslot(index_in_row(from));
                 after.shelf.set(it, to);
@@ -245,12 +259,18 @@ const Walk = struct {
         return k;
     }
 
-    // every owned left item once outside the right row, every food stack once with its own
-    // item, every owned right class once in the right row
+    // every owned left key item once outside the right row, every food stack once with its
+    // own item, a left hand consumable in at most one quickslot and only while owned, every
+    // owned right class once in the right row
     fn shown_once(inv: *const Inventory) !void {
         const t = std.testing;
+        for (inv.left, 0..) |slot, k| if (slot) |it| {
+            try t.expect(inv.has(it));
+            try t.expect(std.mem.indexOfScalar(?items.Item, inv.left[k + 1 ..], it) == null);
+        };
         for (std.enums.values(items.Item)) |it| {
-            if (items.info.get(it).hand != .left) continue;
+            const about = items.info.get(it);
+            if (about.hand != .left or about.kind != .key) continue;
             var n: usize = 0;
             for (0..places) |p| {
                 if (row_of(@intCast(p)) == .right) continue;
@@ -279,7 +299,7 @@ const Walk = struct {
         try t.expect(to.bag.at < places);
         if (row_of(to.bag.at) == .right) try t.expect(index_in_row(to.bag.at) < to.inv.right.len);
         if (to.bag.lift) |l| {
-            try t.expect(food_index(&to.inv, l) == null and thing_at(&to.inv, l) != null);
+            try t.expect(!eaten_at(&to.inv, l) and thing_at(&to.inv, l) != null);
         }
         const same = std.meta.eql(from.inv, to.inv);
         if (in == .press) if (from.bag.lift) |l| {
@@ -289,7 +309,7 @@ const Walk = struct {
             };
             try t.expectEqual(fits, ev == .dropped);
         } else {
-            const food = food_index(&from.inv, from.bag.at) != null;
+            const food = eaten_at(&from.inv, from.bag.at);
             try t.expectEqual(food, ev == .use);
         };
         switch (ev) {
@@ -404,6 +424,39 @@ test "the bag walked whole: every lift and drop keeps each thing once, reaches e
         var perms: usize = 1;
         for (1..combat.blades + owned + 1) |i| perms *= i;
         try t.expectEqual(perms, right.orders);
+    }
+}
+
+// quickslot fillings of n distinct items, each in one slot at most (k key items fit the grid
+// whenever k <= kept_n, so no filling is cut)
+fn fillings(n: usize) usize {
+    var total: usize = 0;
+    const most: usize = @min(n, left_n);
+    for (0..most + 1) |filled| {
+        var ways: usize = 1;
+        for (0..filled) |i| ways *= n - i;
+        var slots: usize = 1;
+        for (0..filled) |i| slots *= left_n - i;
+        for (1..filled + 1) |i| slots /= i;
+        total += ways * slots;
+    }
+    return total;
+}
+
+test "the bag walked with left hand consumables: lifted into any slot, never eaten there" {
+    const t = std.testing;
+    const held = [_]items.Item{ .scare_em, .slowheal, .ragebait };
+    // a consumable alone, then one beside a key item and another consumable (every pair of
+    // kinds swaps); the walk grows with the fillings: 34 at three things, 229 at six
+    const mixes = [_][2]usize{ .{ 0, 1 }, .{ 1, 2 } };
+    for (mixes) |m| {
+        const k = m[0];
+        const c = m[1];
+        var inv = Walk.owning(all_left[0..k], 1);
+        for (held[0..c]) |it| try t.expect(inv.add(it, 3));
+        const seen = try Walk.run(inv, .left);
+        try t.expectEqual(fillings(k + c), seen.lefts);
+        try t.expectEqual(@as(usize, 1), seen.eaten);
     }
 }
 

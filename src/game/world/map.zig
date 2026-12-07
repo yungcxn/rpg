@@ -144,6 +144,14 @@ pub fn build(gpa: std.mem.Allocator) !World {
     b.heart_piece(43, 29);
     b.pickup(36, 47, .apple);
     b.pickup(39, 49, .apple);
+    // the held consumables: bait at the grazers' meadow edge, the slow heal near the crabs and
+    // on the way south, flares on the way to the tripod and by the dish
+    b.pickup(32, 30, .ragebait);
+    b.pickup(31, 22, .ragebait);
+    b.pickup(57, 15, .slowheal);
+    b.pickup(41, 34, .slowheal);
+    b.pickup(47, 47, .scare_em);
+    b.pickup(76, 23, .scare_em);
 
     fields.undergrowth(&b);
 

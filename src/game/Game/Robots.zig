@@ -46,7 +46,7 @@ pub fn step(self: *Game) void {
             self.robots.rest(i);
             continue;
         }
-        const e = self.robots.update(i, me, self.tick, &self.solid);
+        const e = self.robots.update(i, Game.Uses.target_of(self, i, me), self.tick, &self.solid);
         if (sounds.machine_sound(&self.robots, i, e, self.tick + 1)) |hd| {
             const m = self.robots.middle(i);
             const d = [2]f32{ m[0] - me[0], m[1] - me[1] };

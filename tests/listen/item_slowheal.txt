@@ -1,0 +1,8 @@
+# Slowheal at noon after a hit, 8 s: the uncorking, then six quiet half hearts a second
+clock 12
+weather clear
+give slowheal 1
+hit 3
+step 90
+tap interact
+step 400

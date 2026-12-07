@@ -16,6 +16,9 @@ pub const Item = enum(u8) {
     animal_ring,
     spark_scroll,
     burst_scroll,
+    scare_em,
+    slowheal,
+    ragebait,
 };
 
 pub const Kind = enum { key, consumable };
@@ -29,6 +32,9 @@ pub const Hand = enum { none, left, right };
 pub const Ring = struct { strain: nodes.Form, form: ?FormId };
 
 pub const Light = struct { radius: f32, color: u32 };
+
+// what a consumable held in a left quickslot does when used (Game/Uses.zig)
+pub const Effect = enum { none, flare, mend, bait };
 
 pub const Info = struct {
     name: []const u8,
@@ -46,6 +52,7 @@ pub const Info = struct {
     ring: ?Ring = null,
     // the weapon class a scroll is in the right hand
     scroll: ?combat.Weapon = null,
+    effect: Effect = .none,
 };
 
 pub const info = std.enums.EnumArray(Item, Info).init(.{
@@ -92,7 +99,29 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
     }),
     .spark_scroll = scroll("Spark scroll", "In hand: attack casts bolts.", .spark),
     .burst_scroll = scroll("Burst scroll", "In hand: attack casts bursts.", .burst),
+    .scare_em = held("Scare 'em", "A flare: lights a spot, scares the night off.", .flare),
+    .slowheal = held("Slowheal", "Heals three hearts, slowly.", .mend),
+    .ragebait = held("Ragebait", "Grazers and the herd go for it.", .bait),
 });
+
+// a consumable used from the left hand: it sits in a quickslot, E uses one
+fn held(name: []const u8, about: []const u8, e: Effect) Info {
+    const icon = switch (e) {
+        .flare => art.items.scare_em,
+        .mend => art.items.slowheal,
+        .bait => art.items.ragebait,
+        .none => unreachable,
+    };
+    return .{
+        .name = name,
+        .about = about,
+        .icon = icon,
+        .kind = .consumable,
+        .stack = 9,
+        .hand = .left,
+        .effect = e,
+    };
+}
 
 fn ring(name: []const u8, about: []const u8, icon: u32, r: Ring) Info {
     return .{ .name = name, .about = about, .icon = icon, .kind = .key, .hand = .left, .ring = r };
@@ -129,6 +158,8 @@ comptime {
         if (i.ring != null and i.hand != .left) @compileError(@tagName(it) ++ ": a ring not left");
         if (i.scroll) |w| if (!combat.is_scroll(w) or i.hand != .right)
             @compileError(@tagName(it) ++ ": a scroll that is no scroll class");
+        if ((i.effect != .none) != (i.kind == .consumable and i.hand == .left))
+            @compileError(@tagName(it) ++ ": a left hand consumable needs its effect");
     }
 }
 
@@ -173,6 +204,10 @@ pub const Inventory = struct {
             if (slot_item == item) room += about.stack - slot_count;
         }
         if (room < amount) return false;
+        if (about.hand == .left and amount > 0 and !self.has(item)) {
+            const free = std.mem.indexOfScalar(?Item, &self.left, null);
+            if (free) |slot| self.left[slot] = item;
+        }
 
         var left = amount;
         for (self.item[0..self.len], self.count[0..self.len]) |slot_item, *slot_count| {
@@ -192,8 +227,17 @@ pub const Inventory = struct {
         return true;
     }
 
-    // takes one consumable from the last stack holding it, false when there is none
+    // takes one consumable from the last stack holding it, false when there is none; the
+    // last one gone leaves its quickslot empty
     pub fn take(self: *Inventory, item: Item) bool {
+        if (!self.take_one(item)) return false;
+        if (!self.has(item)) {
+            if (std.mem.indexOfScalar(?Item, &self.left, item)) |k| self.left[k] = null;
+        }
+        return true;
+    }
+
+    fn take_one(self: *Inventory, item: Item) bool {
         var slot: usize = self.len;
         while (slot > 0) {
             slot -= 1;
@@ -240,7 +284,7 @@ pub const Inventory = struct {
     // an owned left item into quickslot k: out of the slot it was in, k's old item back to
     // the bag
     pub fn put_left_at(self: *Inventory, item: Item, k: u8) void {
-        if (info.get(item).hand != .left or !self.keys.contains(item)) return;
+        if (info.get(item).hand != .left or !self.has(item)) return;
         if (std.mem.indexOfScalar(?Item, &self.left, item)) |was| self.left[was] = null;
         self.left[k] = item;
     }
@@ -347,6 +391,29 @@ test "the right hand: blades always, scrolls once found" {
     _ = inv.add(.burst_scroll, 1);
     try t.expect(inv.arms().contains(.burst) and !inv.arms().contains(.spark));
     try t.expect(!inv.slotted(.burst_scroll));
+}
+
+test "left hand consumables: a new kind takes a free quickslot, the last one taken leaves it" {
+    const t = std.testing;
+    var inv: Inventory = .{};
+    for ([_]Item{ .lantern, .moon_ring }) |it| _ = inv.add(it, 1);
+    try t.expect(inv.add(.ragebait, 0) and !inv.slotted(.ragebait));
+    try t.expect(inv.add(.scare_em, 2) and inv.add(.apple, 1));
+    try t.expectEqual([3]?Item{ .lantern, .moon_ring, .scare_em }, inv.left);
+    try t.expect(inv.add(.slowheal, 1) and !inv.slotted(.slowheal));
+    inv.put_left_at(.slowheal, 0);
+    try t.expectEqual([3]?Item{ .slowheal, .moon_ring, .scare_em }, inv.left);
+    inv.cycle_held();
+    inv.cycle_held();
+    try t.expectEqual(@as(?Item, .scare_em), inv.held());
+    try t.expectEqual(@as(u8, 2), inv.count_of(.scare_em));
+    try t.expect(inv.take(.scare_em) and inv.slotted(.scare_em));
+    try t.expect(inv.take(.scare_em) and !inv.slotted(.scare_em));
+    try t.expectEqual(@as(?Item, null), inv.held());
+    try t.expect(!inv.take(.scare_em));
+    inv.put_left_at(.scare_em, 2);
+    try t.expect(!inv.slotted(.scare_em));
+    try t.expect(inv.add(.scare_em, 1) and inv.slotted(.scare_em));
 }
 
 test "take: one at a time, empty stacks close up" {

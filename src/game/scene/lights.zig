@@ -1,4 +1,4 @@
-//! the lights of the frame: lantern, lamps, windows, saber, bolts, cable, robot eyes, glows
+//! the lights of the frame: lantern, lamps, windows, saber, flares, bolts, cable, robot eyes, glows
 
 const std = @import("std");
 const art = @import("../art.zig");
@@ -19,6 +19,7 @@ const robot = @import("robot.zig");
 const hud = @import("hud.zig");
 const player = @import("player.zig");
 const night = @import("night.zig");
+const Uses = @import("../Game/Uses.zig");
 
 const bolt_light_radius = 14;
 const bolt_color = 0x90d8ff;
@@ -36,6 +37,11 @@ const stress_light_color = 0x604830;
 const stress_walk = [2]f32{ 97, 61 };
 
 const sunflower_head_height = 23;
+
+// a burning flare's light breathes a little, each flare out of step with the others
+const flare_flicker = 0.06;
+const flare_rate = 0.23;
+const flare_phase = 37;
 
 fn arc_flash(tick: u32) ?f32 {
     for (1..arc_flash_ticks + 1) |k| if (ambience.cable_spark(tick -% @as(u32, @intCast(k)))) {
@@ -125,6 +131,22 @@ pub fn lights(
         n += 1;
     }
 
+    for (game.uses.flares, 0..) |f, k| {
+        if (n == out.len) break;
+        const radius = Uses.flare_light.radius;
+        if (f.left == 0 or !cull.near(f.at[0], f.at[1], radius, cam, view)) continue;
+        const t: f32 = @floatFromInt(game.tick + k * flare_phase);
+        const flicker = 1 + flare_flicker * @sin(t * flare_rate) * @sin(t * flare_rate * 2.7);
+        out[n] = .{
+            .x = f.at[0],
+            .y = f.at[1],
+            .radius = radius * flicker,
+            .color = lighting.by_night(Uses.flare_light.color, game.hour()),
+            .height = Uses.flare_height,
+        };
+        n += 1;
+    }
+
     for (game.bolts.pos[0..game.bolts.n]) |b| {
         if (n == out.len) break;
         out[n] = .{
@@ -199,6 +221,28 @@ pub fn lights(
     }
 
     return out[0..n];
+}
+
+test "lights: a burning flare lights its spot by night, none once burnt out" {
+    var g = Game.init_plain(&world_mod.overworld);
+    g.day_tick = 0;
+    var buf: [art.max_lights]art.Light = undefined;
+    const view = [2]f32{ 427, 180 };
+    const cam = scene.camera(scene.focus(&g, .{}), view);
+    const without = lights(&buf, &g, .{}, cam, view, .{}).len;
+    const at = g.player.feet_middle();
+    g.uses.flares[2] = .{ .at = at, .left = 10 };
+    const ls = lights(&buf, &g, .{}, cam, view, .{});
+    try std.testing.expectEqual(without + 1, ls.len);
+    var found = false;
+    for (ls) |l| if (l.x == at[0] and l.y == at[1]) {
+        found = true;
+        const r = Uses.flare_light.radius;
+        try std.testing.expect(l.radius > r * 0.9 and l.radius < r * 1.1 and l.color != 0);
+    };
+    try std.testing.expect(found);
+    g.uses.flares[2].left = 0;
+    try std.testing.expectEqual(without, lights(&buf, &g, .{}, cam, view, .{}).len);
 }
 
 test "lights: the lantern only while held, first; only visible sunflowers" {

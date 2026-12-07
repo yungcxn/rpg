@@ -195,6 +195,7 @@ pub const hint_lines = std.enums.EnumArray(Game.Hint, Line).init(.{
     .ring = .{ .act = .morph, .text = "changes form, again: back" },
     .scroll = .{ .act = .swap, .text = "takes it: attack casts" },
     .cycle = .{ .act = .left_hand, .text = "next of 3 left slots" },
+    .use = .{ .act = .interact, .text = "uses the one in hand" },
     .no_ring = .{ .act = .morph, .text = "needs a ring in hand" },
     .cold_ring = .{ .act = null, .text = "This ring cannot change you yet" },
 });

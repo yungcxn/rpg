@@ -49,78 +49,6 @@
       ]
     },
     {
-      "id": "consumables-3",
-      "title": "consumables: Scare 'em flare, Slowheal, Ragebait",
-      "state": "running",
-      "at": "2026-12-07 10:53",
-      "after": [],
-      "notes": [
-        "decided 2026-12-04 kb/features.txt 168-169",
-        "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "job": "consumables-3-1",
-      "lane": "consumables-3",
-      "est": 90
-    },
-    {
-      "id": "cyborg-phase-2-moves",
-      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
-      "state": "running",
-      "at": "2026-12-07 10:53",
-      "after": [],
-      "notes": [
-        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
-        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
-        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
-      ],
-      "job": "cyborg-moves-1",
-      "lane": "cyborg-moves"
-    },
-    {
-      "id": "drift-natural",
-      "title": "Drift: a natural world cloud effect, no placeable items",
-      "state": "running",
-      "at": "2026-12-07 11:09",
-      "after": [],
-      "notes": [
-        "taste 2026-12-05 \"drift as a natural effect is really extremely nice\"",
-        "kb/mob-specialties.txt 322-323",
-        "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "job": "drift-1",
-      "lane": "drift",
-      "est": 90
-    },
-    {
-      "id": "vampire-eyes-fix",
-      "title": "vampire night ring misaligned: match the picked take c exactly",
-      "state": "running",
-      "at": "2026-12-07 11:42",
-      "after": [],
-      "notes": [
-        "ring on the head centre + take c's offset (2.5 down, 2 fwd), take c's band and pulse",
-        "page: take c | game now | fix per facing at night, then motion; up shows little (hood)",
-        "lane vampire-eyes-2 carries the never merged vampire-eyes lane; result in its crew dir"
-      ],
-      "job": "vampire-eyes-3",
-      "lane": "vampire-eyes-2",
-      "est": 20
-    },
-    {
-      "id": "npc-form-react",
-      "title": "people react to the player's form (know you, or take you for another)",
-      "state": "running",
-      "at": "2026-12-07 11:53",
-      "after": [],
-      "notes": [
-        "decided 2026-12-04 kb/features.txt 166-167",
-        "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "job": "npc-form-1",
-      "lane": "npc-form",
-      "est": 90
-    },
-    {
       "id": "hit-stop-world-blend",
       "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
       "state": "idea",
@@ -143,6 +71,32 @@
         "run by hand: zig test --dep png -Mroot=agent/tools/lane.zig -Mpng=tools/png.zig"
       ],
       "est": 15
+    },
+    {
+      "id": "hands-right-ring-stale",
+      "title": "design.txt 187, hands-tree.txt: a right hand consumable ring, stale",
+      "state": "idea",
+      "at": "2026-12-07 12:01",
+      "after": [],
+      "notes": [
+        "12-06 made the right hand the weapons; consumables-3 holds them in the left quickslots",
+        "replace the 12-04 lines once the user answers the consumables-3 page step 5"
+      ],
+      "est": 15
+    },
+    {
+      "id": "vampire-eyes-fix",
+      "title": "vampire night ring misaligned: match the picked take c exactly",
+      "state": "ready",
+      "at": "2026-12-07 13:30",
+      "after": [],
+      "notes": [
+        "accepted 12-07 except: the ring must show on up sprites (it sits at the back)",
+        "main's fix in rpg-lanes/vampire-eyes-2 (Face.back, ring over hood); 2 tests still fail",
+        "fix those 2 tests (face box test, day/night test), gate --gpu, merge; change nothing else"
+      ],
+      "lane": "vampire-eyes-2",
+      "est": 20
     },
     {
       "id": "scratch-cleanup",
@@ -339,6 +293,19 @@
       "est": 45
     },
     {
+      "id": "bag-walk-slow",
+      "title": "the bag walked whole takes 655 s of the test binary (debug)",
+      "state": "idea",
+      "at": "2026-12-07 12:01",
+      "after": [],
+      "notes": [
+        "measured by lane consumables-3 under load: 556 tests, this one 655 s, all others < 60 s",
+        "Walk.check: shown_once calls thing_at and food_index per place, each runs cells()",
+        "cells once per checked state, or the walk in the explorer artifact (ReleaseSafe)"
+      ],
+      "est": 45
+    },
+    {
       "id": "review-nits",
       "title": "review pages and board nits",
       "state": "idea",
@@ -459,6 +426,46 @@
         "found by cyborg-3-4 (cannon, punch, saber layering); tools/sfx.zig could sum two"
       ],
       "est": 75
+    },
+    {
+      "id": "class-art-perks",
+      "title": "a new perk for each class's second twig node (no arts), concept",
+      "state": "ready",
+      "at": "2026-12-07 12:45",
+      "after": [],
+      "notes": [
+        "kb/hands-tree.txt 159-162: _art nodes superseded 12-06, \"a new perk instead\"; 7 classes",
+        "concept page: 2-3 perks a class from its story; the node also gives level 3's look"
+      ],
+      "est": 90
+    },
+    {
+      "id": "drift-natural",
+      "title": "Drift: a natural world cloud effect, no placeable items",
+      "state": "ready",
+      "at": "2026-12-07 13:30",
+      "after": [],
+      "notes": [
+        "job drift-1 hit the spend limit: 32 files in rpg-lanes/drift, no result",
+        "concept: agent/crew/affinity/result.txt 216-240 (S6 DRIFT); brief agent/crew/drift-1",
+        "next: a fresh job in the same lane reads its crew dir and finishes"
+      ],
+      "lane": "drift",
+      "est": 90
+    },
+    {
+      "id": "npc-form-react",
+      "title": "people react to the player's form (know you, or take you for another)",
+      "state": "ready",
+      "at": "2026-12-07 13:30",
+      "after": [],
+      "notes": [
+        "job npc-form-1 hit the spend limit: 9 files in rpg-lanes/npc-form, no result",
+        "next: a fresh job in the same lane reads its crew dir and finishes",
+        "decided kb/features.txt 166-167"
+      ],
+      "lane": "npc-form",
+      "est": 90
     },
     {
       "id": "code-structure",
@@ -741,6 +748,19 @@
         "the 8: ambience-plan audio creatures debug-view features hands-tree pad ui (verbatim)"
       ],
       "lane": "agent-lean"
+    },
+    {
+      "id": "cyborg-phase-2-moves",
+      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
+      "state": "ready",
+      "at": "2026-12-07 12:35",
+      "after": [],
+      "notes": [
+        "part 1 built in lane cyborg-moves (classes, arm cycle, hold; quick gate green)",
+        "no arm owned until its own poses exist: parts 2-4 (saber, cannon, punch art) next, fresh",
+        "result agent/crew/cyborg-moves-1/result.txt; merge part 1 with part 2's page"
+      ],
+      "lane": "cyborg-moves"
     },
     {
       "id": "combat-frames",
@@ -1165,7 +1185,7 @@
     },
     {
       "id": "weapon-levels",
-      "title": "blade levels in game: 3 looks a blade on the class twig, +1 damage",
+      "title": "blade levels in game: the old three, 3 looks, smears, hit particles",
       "state": "ready",
       "at": "2026-12-07 11:45",
       "after": [
@@ -1335,6 +1355,24 @@
         "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
       ],
       "est": 50
+    },
+    {
+      "id": "tree-weapon-levels",
+      "title": "tree: class twigs give the blade levels, words, previews, +dmg",
+      "state": "ready",
+      "at": "2026-12-07 12:45",
+      "after": [
+        "weapon-levels",
+        "weapon-levels-4",
+        "class-art-perks",
+        "weapon-balance"
+      ],
+      "notes": [
+        "rule node = level 2 look, second node = level 3 look and its new perk (design 12-07)",
+        "node words and info boards name the look; the menu previews the blade at that level",
+        "damage step per level as weapon-balance sets it; reach, shears, boulderhead, chain twigs"
+      ],
+      "est": 150
     },
     {
       "id": "combat-chain",

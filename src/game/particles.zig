@@ -63,6 +63,8 @@ pub const Kind = enum(u8) {
     scrap,
     mist,
     blood,
+    balm,
+    scent,
 };
 
 // a palette color and a shape in one byte
@@ -417,6 +419,32 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .life = .{ 18, 26 },
         .gravity = 0.06,
         .grip = 0,
+    },
+    // the slow heal's shimmer: green glints rising slowly around the body, a star now and
+    // then, fading into green as they go
+    .balm = .{
+        .steps = &.{
+            look(.snow, .dot),  look(.lime, .plus), look(.lime, .dot),  look(.lime, .dot),
+            look(.snow, .dot),  look(.lime, .dot),  look(.lime, .dot),  look(.green, .dot),
+            look(.green, .dot), look(.lime, .dot),  look(.green, .dot), look(.green, .dot),
+        },
+        .life = .{ 36, 48 },
+        .gravity = -0.01,
+        .drag = 0.95,
+        .glow = true,
+        .sway = 1,
+    },
+    // the bait's scent: warm wisps curling up off it, rust into wine, drifting on the wind
+    .scent = .{
+        .steps = &.{
+            look(.peach, .dot), look(.orange, .wide), look(.rust, .wide), look(.rust, .wide),
+            look(.rust, .tall), look(.wine, .wide),   look(.wine, .dot),  look(.wine, .dot),
+        },
+        .life = .{ 40, 60 },
+        .gravity = -0.008,
+        .drag = 0.95,
+        .sway = 2,
+        .wind = 0.03,
     },
 });
 

@@ -1,0 +1,7 @@
+# Scare 'em struck by the spawn at night, 4 s: the strike and catch, then the flare burning
+clock 22
+weather clear
+give scare_em 1
+step 40
+tap interact
+step 200
