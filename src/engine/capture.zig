@@ -4,7 +4,7 @@ const std = @import("std");
 const builtin = @import("builtin");
 const R = @import("Renderer.zig");
 
-pub const version: u32 = 2;
+pub const version: u32 = 3;
 const magic = "rpgf".*;
 
 comptime {

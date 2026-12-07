@@ -1,5 +1,5 @@
 # turn (sword, lane combat-old3): hand tuned on the turn_down marks: a U under the feet
-# put at tile 134,3
+# put at tile 124,96
 size 48 48
 frame hand 18 33 ang -160 len 11
 frame hand 27 34 ang 60 smear 24 28 18 195 50 6

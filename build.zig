@@ -284,6 +284,10 @@ pub fn build(b: *std.Build) void {
     px_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
     // the beam chunks px beam writes and the game strings (one definition)
     px_mod.addAnonymousImport("chunk", .{ .root_source_file = b.path("src/game/chunk.zig") });
+    // the blade overlay cell's room, shared with the game's sword overlay
+    px_mod.addAnonymousImport("blade_room", .{
+        .root_source_file = b.path("src/game/art/blade_room.zig"),
+    });
     const px = b.addExecutable(.{ .name = "px", .root_module = px_mod });
     // installed so zig build install compiles it: a tool only run on demand broke unseen
     b.installArtifact(px);

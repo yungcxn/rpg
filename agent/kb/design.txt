@@ -160,6 +160,9 @@ combat:
   (agent/crew/weapon-look-4): Shepherd's Reach crook, bell crook, reach; Shears split, needle,
   spring shear; Boulderhead field stone, hooped stone, millstone; Well Chain bucket hook,
   grapnel, crane magnet. Shears' off hand gets its own body frames (no stand-in; agent's call).
+- blade room (the user 2026-12-07, q and a, over a cell per class): one overlay cell for every
+  blade, sized to the largest level look: 80x80 (5x5 tiles; Reach c reaches l10 r22, Boulderhead
+  c and Well Chain c d17). Replaces weapon-clip's 64 px cell; hits stay particles.
 - weapon balance (the user 2026-12-07): stats balanced across all classes; reach and size are
   paid for: a huge weapon (Boulderhead) costs much stamina for its huge reach.
 - weapon sounds (the user 2026-12-07): "really nice and fitting and satisfying sounds" for the

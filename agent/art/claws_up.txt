@@ -1,6 +1,6 @@
 # the wolf's claws facing up (drawn behind the body): one swipe across the whole faced
 # side above the head (the user 2026-12-03), three flat arcs from screen right to left.
-# phases as in claws_right.txt. put at 20,52
+# phases as in claws_right.txt. put at tile 104,136
 size 48 48
 frame
 frame rake 24 40 36 -58 -88 4 5 -2 iWWi

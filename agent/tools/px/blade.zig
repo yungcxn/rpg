@@ -12,15 +12,19 @@ const overlay_y = overlay.overlay_y;
 const overlay_px = overlay.overlay_px;
 const turn = overlay.turn;
 const unit = overlay.unit;
+const Room = overlay.Room;
 const args = @import("args.zig");
 
 const blade_bands = "Wyyb";
 
 const blade_smear_tail = 0.35;
 
-fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
+// a spec's coordinates are in the body's frame (`size`); the room around it shifts them
+fn blades(gpa: std.mem.Allocator, text: []const u8, room: Room) !Grid {
     var w: usize = 0;
     var h: usize = 0;
+    const left: f64 = @floatFromInt(room.left);
+    const up: f64 = @floatFromInt(room.up);
     var frames: std.ArrayList([]u8) = .empty;
     var bands: [blade_bands.len]u8 = undefined;
     for (blade_bands, &bands) |glyph, *band| band.* = Grid.glyph_index(glyph).?;
@@ -31,8 +35,8 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
         var it = std.mem.tokenizeScalar(u8, line, ' ');
         const op = it.next().?;
         if (std.mem.eql(u8, op, "size")) {
-            w = try cli.number(usize, it.next() orelse return error.Usage);
-            h = try cli.number(usize, it.next() orelse return error.Usage);
+            w = try cli.number(usize, it.next() orelse return error.Usage) + room.left + room.right;
+            h = try cli.number(usize, it.next() orelse return error.Usage) + room.up + room.down;
             continue;
         }
         if (!std.mem.eql(u8, op, "frame") or w == 0) return error.Usage;
@@ -44,8 +48,9 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
         const grid: Grid = .{ .w = w, .h = h, .px = frame_px };
         while (it.next()) |key| {
             if (std.mem.eql(u8, key, "hand")) {
-                const hx = try cli.float(f64, it.next() orelse return error.Usage);
-                sword.hand = .{ hx, try cli.float(f64, it.next() orelse return error.Usage) };
+                const hx = try cli.float(f64, it.next() orelse return error.Usage) + left;
+                const hy = try cli.float(f64, it.next() orelse return error.Usage) + up;
+                sword.hand = .{ hx, hy };
                 held = true;
             } else if (std.mem.eql(u8, key, "rake")) {
                 var params: [8]f64 = undefined;
@@ -61,8 +66,8 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
                 if (erode != null) _ = it.next();
                 draw.rake(grid, .{
                     .erode = erode orelse 0,
-                    .cx = params[0],
-                    .cy = params[1],
+                    .cx = params[0] + left,
+                    .cy = params[1] + up,
                     .radius = params[2],
                     .from = params[3],
                     .to = params[4],
@@ -72,8 +77,9 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
                     .bands = colors,
                 });
             } else if (std.mem.eql(u8, key, "glint")) {
-                const gx = try cli.float(f64, it.next() orelse return error.Usage);
-                draw.glint(grid, .{ gx, try cli.float(f64, it.next() orelse return error.Usage) });
+                const gx = try cli.float(f64, it.next() orelse return error.Usage) + left;
+                const gy = try cli.float(f64, it.next() orelse return error.Usage) + up;
+                draw.glint(grid, .{ gx, gy });
             } else if (std.mem.eql(u8, key, "ang")) {
                 sword.deg = try cli.float(f64, it.next() orelse return error.Usage);
             } else if (std.mem.eql(u8, key, "style")) {
@@ -91,8 +97,8 @@ fn blades(gpa: std.mem.Allocator, text: []const u8) !Grid {
                 const smear_grid = try draw.smear(gpa, .{
                     .w = w,
                     .h = h,
-                    .cx = params[0],
-                    .cy = params[1],
+                    .cx = params[0] + @as(f32, @floatCast(left)),
+                    .cy = params[1] + @as(f32, @floatCast(up)),
                     .radius = params[2],
                     .from = params[3],
                     .to = params[4],
@@ -146,13 +152,22 @@ const max_stab_px = 12;
 
 const default_len = (draw.Blade{ .hand = .{ 0, 0 }, .deg = 0 }).len;
 
+// how far a stab's reach passes the cell, whose border px stay clear (ink there reads as cut)
 fn overflow(hand: [2]f32, dir: [2]f32, reach: f32) f32 {
-    const last = @as(f32, overlay_px) - 0.5;
+    const room = overlay.cell_room;
+    const first = [2]f32{
+        0.5 - @as(f32, @floatFromInt(room.left)),
+        0.5 - @as(f32, @floatFromInt(room.up)),
+    };
+    const last = [2]f32{
+        @as(f32, @floatFromInt(overlay_px + room.right)) - 1.5,
+        @as(f32, @floatFromInt(overlay_px + room.down)) - 1.5,
+    };
     var over: f32 = 0;
     for (0..2) |i| {
         const end = hand[i] + dir[i] * reach;
-        if (end > last) over = @max(over, (end - last) / dir[i]);
-        if (end < -0.5) over = @max(over, (end + 0.5) / dir[i]);
+        if (end > last[i]) over = @max(over, (end - last[i]) / dir[i]);
+        if (end < first[i]) over = @max(over, (end - first[i]) / dir[i]);
     }
     return @ceil(over);
 }
@@ -201,7 +216,7 @@ fn blade_spec(out: *std.Io.Writer, hands: [4]raster.Mark, weapon: BladeWeapon) !
     }
 }
 
-test "bladespec: a stab streaks its extension, holds its angle, stays in the overlay" {
+test "bladespec: a stab streaks its extension, holds its angle, stays off the cell's border" {
     const mark = struct {
         fn at(x: f32, y: f32, ang: f32) raster.Mark {
             return .{ .key = "hand", .x = x, .y = y, .ang = ang };
@@ -214,13 +229,32 @@ test "bladespec: a stab streaks its extension, holds its angle, stays in the ove
     };
     try blade_spec(&w, hands, .great);
     try std.testing.expectEqualStrings(
-        \\frame hand 20 28 ang 85 len 14 style great
-        \\frame hand 23 31 ang 90 style great streak 4
-        \\frame hand 23 31 ang 90 style great
-        \\frame hand 21 29 ang 80 len 13 style great
+        \\frame hand 20 29 ang 85 len 14 style great
+        \\frame hand 23 33 ang 90 len 14 style great streak 4
+        \\frame hand 23 33 ang 90 len 14 style great
+        \\frame hand 21 31 ang 80 len 14 style great
         \\frame hand 20 33 ang -90 len 14 style great
         \\
     , w.buffered());
+
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const deep = [4]raster.Mark{
+        mark(4, 40, 90), mark(7, 48, 90), mark(24, 25, 0), mark(4, 25, -90),
+    };
+    for ([_]BladeWeapon{ .sword, .great, .saber }) |weapon| {
+        var spec_buf: [512]u8 = undefined;
+        var spec: std.Io.Writer = .fixed(&spec_buf);
+        try spec.writeAll("size 48 48\n");
+        try blade_spec(&spec, deep, weapon);
+        const g = try blades(arena, spec.buffered(), overlay.cell_room);
+        const cell_w = g.w / phase_body.len;
+        for (0..g.h) |y| for (0..g.w) |x| {
+            const border = x % cell_w == 0 or x % cell_w == cell_w - 1 or y == 0 or y == g.h - 1;
+            if (border) try std.testing.expectEqual(@as(u8, 0), g.at(x, y));
+        };
+    }
 }
 
 test "blade spec: frames side by side, the smear under the blade, bad lines rejected" {
@@ -234,7 +268,7 @@ test "blade spec: frames side by side, the smear under the blade, bad lines reje
         \\frame hand 30 28 ang -45 smear 30 28 14 -140 -45 5
         \\frame hand 20 28 ang 0 streak 6
         \\frame rake 10 10 30 0 90 2.5 4 0 Wi
-    );
+    , .{});
     try std.testing.expectEqual(@as(usize, 192), g.w);
     var raked: usize = 0;
     for (0..48) |y| for (144..192) |x| {
@@ -247,17 +281,42 @@ test "blade spec: frames side by side, the smear under the blade, bad lines reje
         rim += @intFromBool(g.at(x, y) == Grid.glyph_index('W').? and g.at(x - 48, y) == 0);
     };
     try std.testing.expect(rim > 10);
-    try std.testing.expectError(error.Usage, blades(arena, "frame hand 1 2\n"));
-    try std.testing.expectError(error.Usage, blades(arena, "size 8 8\nframe ang\n"));
+    try std.testing.expectError(error.Usage, blades(arena, "frame hand 1 2\n", .{}));
+    try std.testing.expectError(error.Usage, blades(arena, "size 8 8\nframe ang\n", .{}));
+}
+
+test "the cell's room only adds px: cropped to the frame, every frame draws as without it" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const spec =
+        \\size 48 48
+        \\frame hand 30 31 ang -45 smear 30 31 14 -140 -45 5
+        \\frame hand 23 31 ang 87 len 14 style great streak 4
+        \\frame hand 29 26 ang -86 style saber smear 29 26 18 -108 -64 3
+        \\frame rake 23.4 20.4 25.0 3 35 4 5 2 iWWi glint 38.2 30.9
+    ;
+    const plain = try blades(arena, spec, .{});
+    const room = overlay.cell_room;
+    const roomy = try blades(arena, spec, room);
+    const frame_w = roomy.w / 4;
+    for (0..4) |f| for (0..overlay_px) |y| for (0..overlay_px) |x| {
+        const at = roomy.at(f * frame_w + room.left + x, room.up + y);
+        try std.testing.expectEqual(plain.at(f * overlay_px + x, y), at);
+    };
 }
 
 pub fn blade_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
     const io = ctx.io;
     const cwd = std.Io.Dir.cwd();
-    if (words.len != 1) return error.Usage;
+    if (words.len != 1 and words.len != 5) return error.Usage;
     const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
-    try Grid.print(out, try blades(arena, text));
+    var room = overlay.cell_room;
+    if (words.len == 5) inline for (.{ "left", "right", "up", "down" }, 1..) |side, i| {
+        @field(room, side) = try cli.number(usize, words[i]);
+    };
+    try Grid.print(out, try blades(arena, text, room));
 }
 
 pub fn spec_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {

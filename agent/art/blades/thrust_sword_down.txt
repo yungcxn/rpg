@@ -1,7 +1,8 @@
 # sword from thrust_down hand marks (`px bladespec`)
+# put at tile 164,84
 size 48 48
 frame hand 20 29 ang 82
-frame hand 23 32 ang 87 streak 4
-frame hand 23 32 ang 87
+frame hand 23 33 ang 87 streak 4
+frame hand 23 33 ang 87
 frame hand 21 31 ang 88
 frame hand 20 33 ang -89

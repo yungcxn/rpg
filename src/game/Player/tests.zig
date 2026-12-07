@@ -292,7 +292,7 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
                 try testing.expectEqual(smeared, !std.meta.eql(cell, plain));
                 var drawn: u8 = 0;
                 const at = [2]usize{ cell.tx, cell.ty };
-                for (0..3) |x| for (0..3) |y| {
+                for (0..art.sword.cell_tiles[0]) |x| for (0..art.sword.cell_tiles[1]) |y| {
                     if (!art.tile_empty(at[0] + x, at[1] + y)) drawn += 1;
                 };
                 try testing.expect(drawn > 0);
@@ -313,6 +313,51 @@ test "every move of every form and class shows frames its body strip has" {
         const f = forms.get(id);
         if (f.weapon) |w| try std.testing.expect(@backingInt(w) >= combat.in_hand);
     }
+}
+
+// a blade or smear inked on its cell's outer px row or column was cut there when drawn
+fn cut_sides(cell: art.Cell) [4]bool {
+    const w = art.sword.cell_tiles[0];
+    const h = art.sword.cell_tiles[1];
+    var sides = [4]bool{ false, false, false, false };
+    for (0..w) |x| for (0..h) |y| {
+        const t = art.ink.tile(cell.tx + x, cell.ty + y);
+        if (t.x1 == 0) continue;
+        if (x == 0 and t.x0 == 0) sides[0] = true;
+        if (x == w - 1 and t.x1 == tile_px) sides[1] = true;
+        if (y == 0 and t.y0 == 0) sides[2] = true;
+        if (y == h - 1 and t.y1 == tile_px) sides[3] = true;
+    };
+    return sides;
+}
+
+test "no blade or smear any form or class shows is cut at its overlay cell's edge" {
+    var hits: usize = 0;
+    var p = Player.init(.{ 100, 100 });
+    p.mode = .attack;
+    for (std.enums.values(FormId)) |id| for (std.enums.values(Weapon)) |w| {
+        p.form = id;
+        p.weapon = w;
+        if (p.fighter() == .strikes or (forms.get(id).weapon != null and w != .rusty)) continue;
+        var it = reached(p.fighter()).iterator();
+        while (it.next()) |m| {
+            p.move = m;
+            for (std.enums.values(Dir)) |d| for (0..art.sword.frames) |f| {
+                const phase: u32 = @intCast(f);
+                const shown = art.sword.frame(p.blade_block(), p.smeared(), d, phase);
+                const cell: art.Cell = @bitCast(shown);
+                const sides = cut_sides(cell);
+                if (std.mem.allEqual(bool, &sides, false)) continue;
+                hits += 1;
+                std.debug.print("cut: {t} {t} {t} {t} phase {d} cell {d},{d}", .{
+                    id, p.fighter(), m, d, phase, cell.tx, cell.ty,
+                });
+                for (sides, "lrud") |cut, side| if (cut) std.debug.print(" {c}", .{side});
+                std.debug.print("\n", .{});
+            };
+        }
+    };
+    try std.testing.expectEqual(@as(usize, 0), hits);
 }
 
 test "a parry and a cast hold the overlay's wind up; the howl rears, then howls" {

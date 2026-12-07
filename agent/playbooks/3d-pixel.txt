@@ -32,11 +32,11 @@ agent/blender/export.py, zig build px -- raster | rasterize | free | view | film
    blades are hand tuned specs in agent/art/<weapon>_<facing>.txt, the sweep and stab
    ones in agent/art/blades/sweep_*, stab_* (block in each header): check them by eye):
    zig build px -- rasterize /tmp/player.tri agent/art/player/sheet.txt
-   then per arc (back 0,76; chop 45,76; thrust 0,85), weapon (sword +0, great +15, saber
-   +30 in x) and facing (right +0, down +3, up +6 in y):
-   zig build px -- bladespec /tmp/player.tri <arc>_<facing> <weapon> >
-   agent/art/blades/<arc>_<weapon>_<facing>.txt, then px blade on it and px put at the
-   block. Film before and after (keep a copy of assets/sheet.png), a taste line in ask.
+   then per arc, weapon and facing:
+   zig build px -- bladespec /tmp/player.tri <arc>_<facing> <weapon>, its frame lines into
+   agent/art/blades/<arc>_<weapon>_<facing>.txt (keep the put at tile line), then px blade
+   on it and px put at that tile. Film before and after (keep a copy of assets/sheet.png),
+   a taste line in ask.
 6. Weapons: the hand marks (# mark hand <frame> x y ang, overlay px) go into the blade
    specs (agent/art/<weapon>_<facing>.txt, five phases on body frames 0 1 1 2 3), then
    px blade + px put at the tile in each spec's header. The pounce: paw and shoulder

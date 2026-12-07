@@ -1,4 +1,4 @@
-# greatsword, up swing (drawn behind the body, hands as sword_up.txt); put at tile 15,71
+# greatsword, up swing (drawn behind the body, hands as sword_up.txt); put at tile 144,100
 size 48 48
 frame hand 30 28 ang 25 len 13 style great
 frame hand 28 25 ang -60 len 13 style great smear 28 25 17 25 -60 6

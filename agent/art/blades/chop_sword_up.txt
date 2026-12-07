@@ -1,4 +1,5 @@
 # sword from chop_up hand marks (`px bladespec`)
+# put at tile 144,88
 size 48 48
 frame hand 27 27 ang -120
 frame hand 27 31 ang 173 smear 27 31 14 -120 -187 5

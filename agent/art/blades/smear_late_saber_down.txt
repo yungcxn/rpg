@@ -1,5 +1,5 @@
 # late chop (saber): the held coil's long crescent, a trailing tail
-# the blade's slash and contact frames with the move's own smear; put at tile 185,3
+# the blade's slash and contact frames with the move's own smear; put at tile 184,132
 size 48 48
 frame hand 21 34 ang 56 style saber smear 21 34 14 -85 56 6
 frame hand 21 34 ang 66 style saber smear 21 34 14 0 66 3

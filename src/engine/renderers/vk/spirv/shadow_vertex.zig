@@ -45,10 +45,11 @@ export fn main() callconv(.spirv_vertex) void {
     const uv: @Vector(2, f32) = .{ cx * w_px, cy * h_px };
 
     const up: f32 = @floatFromInt(L.get(L.Size, "feet_up", s.size));
-    const feet = [2]f32{ s.x + w_px / 2.0, s.y + h_px - up };
+    const right = L.get_signed(L.Size, "feet_x", s.size);
+    const feet = [2]f32{ s.x + w_px / 2.0 + right, s.y + h_px - up };
     const flat = L.get(L.Size, "flat", s.size) != 0;
     const lift = sun.cast_lift(h_px - up - uv[1], flat);
-    var at = sun.thrown(feet, uv[0] - w_px / 2.0, lift, pc.sun_shadow);
+    var at = sun.thrown(feet, uv[0] - w_px / 2.0 - right, lift, pc.sun_shadow);
 
     // a terrain block covers its footprint swept along the shadow up to its top
     const block = L.get(L.Size, "block", s.size) != 0;
@@ -84,8 +85,8 @@ export fn main() callconv(.spirv_vertex) void {
     origin_out.* = .{ s.x, s.y };
     feet_out.* = feet[1];
     org_out.* = if (block) s.cell else anim.origin(s.cell, w, h, pc.time, phase);
-    quad_out.* = L.put(L.Quad, "w_px", w * L.tile_px) |
-        L.put(L.Quad, "h_px", h * L.tile_px) |
+    quad_out.* = L.put(L.Quad, "w_tiles", w) |
+        L.put(L.Quad, "h_tiles", h) |
         L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |
         L.put(L.Quad, "sway", L.get(L.Cell, "sway", s.cell)) |
         L.put(L.Quad, "flat", L.get(L.Size, "flat", s.size)) |

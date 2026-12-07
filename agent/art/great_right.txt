@@ -1,4 +1,4 @@
-# greatsword, right swing (left is the mirror); put at tile 15,65
+# greatsword, right swing (left is the mirror); put at tile 144,92
 size 48 48
 frame hand 22 27 ang -120 len 14 style great
 frame hand 30 31 ang -45 len 14 style great smear 30 31 18 -140 -45 6

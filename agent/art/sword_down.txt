@@ -1,6 +1,6 @@
 # hands from the 3d player (`px raster ... swing_down` marks, 2026-12-02: swing_down)
 # rusty sword, down swing: high over the right shoulder, down across the front, through
-# low to the left hip; put at tile 0,68
+# low to the left hip; put at tile 104,84
 size 48 48
 frame hand 18 26 ang -125
 frame hand 21 34 ang 150 smear 21 34 14 235 150 5

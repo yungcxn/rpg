@@ -1,4 +1,4 @@
-# light saber (glowing relic), right swing (left is the mirror); put at tile 30,65
+# light saber (glowing relic), right swing (left is the mirror); put at tile 164,104
 size 48 48
 frame hand 22 27 ang -120 style saber
 frame hand 30 31 ang -45 style saber smear 30 31 14 -140 -45 5

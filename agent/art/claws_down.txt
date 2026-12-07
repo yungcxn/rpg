@@ -1,7 +1,7 @@
 # the wolf's claws facing down: one swipe across the whole faced side, in front of the
 # feet (the user 2026-12-03: up and down must cover the faced side, not only left /
 # right); three flat arcs from screen right to left. phases as in claws_right.txt.
-# put at 20,49
+# put at tile 104,132
 size 48 48
 frame
 frame rake 24 12 34 58 88 4 5 2 iWWi

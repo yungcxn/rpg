@@ -1,4 +1,5 @@
 # saber from chop_right hand marks (`px bladespec`)
+# put at tile 104,116
 size 48 48
 frame hand 21 27 ang -120 style saber
 frame hand 29 33 ang 12 style saber smear 29 33 14 -120 12 5

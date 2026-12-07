@@ -1,5 +1,5 @@
 # late chop (sword): the held coil's long crescent, a trailing tail
-# the blade's slash and contact frames with the move's own smear; put at tile 179,6
+# the blade's slash and contact frames with the move's own smear; put at tile 144,136
 size 48 48
 frame hand 27 31 ang 173 smear 27 31 14 -100 -187 6
 frame hand 27 31 ang 139 smear 27 31 14 -165 -221 3

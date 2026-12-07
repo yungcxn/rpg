@@ -16,8 +16,10 @@ const rewind = @import("rewind.zig");
 const vampire_eyes = @import("vampire_eyes.zig");
 const Dir = art.Dir;
 
-const sword_offset = [2]f32{ -tile_px, -tile_px / 2 };
-const sword_feet_up = 8;
+// the body's 48 px frame in the overlay: its corner from the body cell, its feet above its bottom
+const frame_offset = [2]f32{ -tile_px, -tile_px / 2 };
+const frame_feet_up = 8;
+const room = art.sword.room;
 
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     if (p.mode != .attack or p.fighter() == .strikes) return null;
@@ -26,12 +28,22 @@ fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
     var c: art.Cell = @bitCast(art.sword.frame(b, p.smeared(), p.dir, f));
 
     c.flip = p.dir == .left;
-    const x = me.x + p.overhang();
-    const at = [2]f32{ x + sword_offset[0], me.y + sword_offset[1] };
-    return art.feet_up(art.sprite(at[0], at[1], @bitCast(c), 3, 3), sword_feet_up);
+    const room_before: f32 = if (c.flip) room.right else room.left;
+    const x = me.x + p.overhang() + frame_offset[0] - room_before;
+    const y = me.y + frame_offset[1] - room.up;
+    const cell = art.sword.cell_tiles;
+    const s = art.sprite(x, y, @bitCast(c), cell[0], cell[1]);
+    const feet_x: i3 = if (c.flip) feet_off_middle else -feet_off_middle;
+    return art.feet_x(art.feet_up(s, frame_feet_up + room.down), feet_x);
 }
 
-test "the sword overlay stands on the player's feet row (its shadow and light count from there)" {
+// the cell reaches further right than left: the body's feet stand left of its middle
+const feet_off_middle = (room.right - room.left) / 2;
+comptime {
+    if ((room.right - room.left) % 2 != 0) @compileError("the feet between two px columns");
+}
+
+test "the sword overlay stands on the player's feet (its shadow and light count from there)" {
     var g = Game.init(&world_mod.overworld);
     g.player.mode = .attack;
     const me = g.player.sprite_at(0);
@@ -39,6 +51,30 @@ test "the sword overlay stands on the player's feet row (its shadow and light co
     const size: art.Size = @bitCast(sw.size);
     try std.testing.expect(!size.flat);
     try std.testing.expectEqual(world_mod.bottom(me), world_mod.bottom(sw) - size.feet_up);
+    for ([_]Dir{ .right, .left }) |d| {
+        g.player.dir = d;
+        const side = sword_sprite(&g.player, me).?;
+        const s: art.Size = @bitCast(side.size);
+        const middle = side.x + @as(f32, @floatFromInt(s.w)) * tile_px / 2;
+        try std.testing.expectEqual(me.x + tile_px / 2, middle + @as(f32, @floatFromInt(s.feet_x)));
+    }
+}
+
+test "the overlay's 48 px body frame stays on the body, the left facing mirrored" {
+    var g = Game.init(&world_mod.overworld);
+    g.player.mode = .attack;
+    for ([_]Dir{ .right, .left, .down, .up }) |d| {
+        g.player.dir = d;
+        const me = g.player.sprite_at(0);
+        const sw = sword_sprite(&g.player, me).?;
+        const frame_left = me.x + g.player.overhang() + frame_offset[0];
+        const cell_w: f32 = @floatFromInt(room.cell_px[0]);
+        // the frame's first column lands on the frame's left, or mirrored on its right
+        const first = if (d == .left) sw.x + cell_w - 1 - room.left else sw.x + room.left;
+        const want = if (d == .left) frame_left + room.frame_px - 1 else frame_left;
+        try std.testing.expectEqual(want, first);
+        try std.testing.expectEqual(me.y + frame_offset[1], sw.y + room.up);
+    }
 }
 
 const blink_ticks = 4;
