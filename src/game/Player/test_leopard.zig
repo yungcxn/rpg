@@ -1,0 +1,95 @@
+//! tests: the leopard form: its strike chain, the two bound roll and the turn, its strips
+
+const std = @import("std");
+const art = @import("../art.zig");
+const combat = @import("../combat.zig");
+const Player = @import("../Player.zig");
+const Bound = @import("Bound.zig");
+const Input = Player.Input;
+
+const overworld = &@import("../world.zig").overworld;
+
+fn leopard() Player {
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .morph = true, .ring = .leopard }, &overworld.solid);
+    while (p.mode == .morph) p.update(.{}, &overworld.solid);
+    return p;
+}
+
+fn run(p: *Player, input: Input, n: usize) void {
+    for (0..n) |_| p.update(input, &overworld.solid);
+}
+
+test "the animal ring's tap changes into the leopard, who fights with strikes and no blade" {
+    const p = leopard();
+    try std.testing.expectEqual(Player.FormId.leopard, p.form);
+    try std.testing.expectEqual(combat.Weapon.strikes, p.fighter());
+    try std.testing.expect(!p.shape().can_parry and p.shape().bounds);
+}
+
+test "the strike chain: jab, jab, kick, then a jab again, each its own body" {
+    var p = leopard();
+    const want = [_]struct { combat.Move, art.Strips }{
+        .{ .light1, art.leopard.jab },
+        .{ .light2, art.leopard.jab },
+        .{ .light3, art.leopard.kick },
+        .{ .light1, art.leopard.jab },
+    };
+    for (want) |w| {
+        p.update(.{ .press = .light }, &overworld.solid);
+        while (p.mode == .attack and p.move != w[0]) p.update(.{}, &overworld.solid);
+        try std.testing.expect(p.mode == .attack and p.move == w[0]);
+        try std.testing.expectEqual(w[1].get(p.dir).tx, p.strip().tx);
+        while (p.mode == .attack and p.mode_ticks < p.spec().chain_from) {
+            p.update(.{}, &overworld.solid);
+        }
+    }
+}
+
+test "every strike frame stays inside its strip and the kick ends on the stance frame" {
+    var p = leopard();
+    p.update(.{ .press = .light }, &overworld.solid);
+    while (p.mode == .attack) {
+        try std.testing.expect(p.frame() < p.strip().frames);
+        p.update(.{}, &overworld.solid);
+    }
+}
+
+test "the roll: gather, two bounds, the stance; the strip walks its frames in order" {
+    var p = leopard();
+    p.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
+    try std.testing.expectEqual(Player.Mode.roll, p.mode);
+    var last: u32 = 0;
+    while (p.mode == .roll) {
+        const f = p.frame();
+        try std.testing.expect(f >= last and f < art.leopard.frames_of(.roll));
+        try std.testing.expectEqual(art.leopard.look.roll.get(p.dir).tx, p.strip().tx);
+        last = f;
+        p.update(.{ .x = 1 }, &overworld.solid);
+    }
+    try std.testing.expectEqual(@as(u32, art.leopard.frames_of(.roll) - 1), last);
+}
+
+test "the second bound turns toward the stick, at most 45 degrees, and nowhere else" {
+    var p = leopard();
+    p.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
+    const first = p.roll_vel;
+    while (p.mode_ticks < Bound.turn_tick) {
+        p.update(.{ .y = -1 }, &overworld.solid);
+        if (p.mode_ticks < Bound.turn_tick) try std.testing.expectEqual(first, p.roll_vel);
+    }
+    p.update(.{ .y = -1 }, &overworld.solid);
+    try std.testing.expect(p.roll_vel[1] < 0 and p.roll_vel[0] > 0);
+    try std.testing.expectApproxEqAbs(-p.roll_vel[0], p.roll_vel[1], 0.001);
+    const turned = p.roll_vel;
+    run(&p, .{ .y = 1 }, 3);
+    try std.testing.expectEqual(turned, p.roll_vel);
+}
+
+test "the human's roll never turns" {
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
+    const first = p.roll_vel;
+    while (p.mode_ticks + 1 < Player.roll_ticks) p.update(.{ .y = 1 }, &overworld.solid);
+    try std.testing.expectEqual(first, p.roll_vel);
+}

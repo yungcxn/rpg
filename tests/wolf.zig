@@ -18,8 +18,9 @@ const view = [2]f32{ 320, 180 };
 const Ground = enum { grass, path, sand, wood, wet, shallow };
 const Place = union(enum) { ground: Ground, thing: world.Object, dummy, hazard };
 
-const Clip = struct {
+pub const Clip = struct {
     name: []const u8,
+    form: sim.Player.FormId = .wolf,
     at: Place = .{ .ground = .grass },
     hour: f32 = 12,
     script: []const u8,
@@ -27,7 +28,6 @@ const Clip = struct {
     stamina: ?f32 = null,
     health: ?u8 = null,
     human: bool = false,
-    form: sim.Player.FormId = .wolf,
     answered: bool = false,
 };
 
@@ -134,7 +134,7 @@ fn write_solos(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir) !void {
     }
 }
 
-const Result = struct { lufs: f32, sound: engine.Meter.Stretch };
+pub const Result = struct { lufs: f32, sound: engine.Meter.Stretch };
 
 const Dry = struct {
     mixer: *engine.Mixer,
@@ -149,7 +149,7 @@ const Dry = struct {
     }
 };
 
-fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
+pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
     var game = Game.init(&world.overworld);
     game.set_hour(clip.hour);
     if (!clip.human) game.player.form = clip.form;

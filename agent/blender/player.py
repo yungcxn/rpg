@@ -438,6 +438,76 @@ ACTIONS["throw"] = [
                       cape=(10, 0, 0), cape_low=(6, 0, 0))),
 ]
 
+BACK_CUT = 26000
+TURN = 27000
+LONG_LUNGE = 28000
+HELD = 29000
+
+# the old three blades' branch moves (lane combat-old3): a backhand stepping away, a cut out of
+# a spin (the turn frame first), the greatsword's long two handed lunge, the late chop's held
+# coil before the chop's own frames
+ACTIONS["back_cut"] = keyed(BACK_CUT, [
+    dict(root=("loc", 0, 1.0, -0.4), spine=(-2, 30, -6), head=(2, -14, 0),
+         upperarm_R=(-50, 0, -60), forearm_R=(-60, 0, 0), upperarm_L=(10, 0, -10),
+         thigh_R=(-22, 0, 0), thigh_L=(20, 0, 0), shin_L=(16, 0, 0), cape=(-4, -14, 0)),
+    dict(root=("loc", 0, 2.0, -0.7), spine=(-12, -22, 6), head=(4, 12, 0),
+         upperarm_R=(-115, 0, 40), forearm_R=(-10, 0, 0), upperarm_L=(30, 0, -30),
+         thigh_R=(-32, 0, 0), shin_R=(6, 0, 0), thigh_L=(34, 0, 0), shin_L=(30, 0, 0),
+         cape=(-8, 12, 0), cape_low=(-2, 0, 0)),
+    dict(root=("loc", 0, 2.6, -0.5), spine=(-16, -32, 8), head=(6, 16, 0),
+         upperarm_R=(-150, 0, 50), forearm_R=(-10, 0, 0), upperarm_L=(36, 0, -30),
+         thigh_R=(-34, 0, 0), shin_R=(4, 0, 0), thigh_L=(30, 0, 0), shin_L=(24, 0, 0),
+         cape=(-10, 16, 0), cape_low=(-4, 0, 0)),
+    dict(root=("loc", 0, 1.6, -0.1), spine=(-4, -10, 0), upperarm_R=(-40, 0, 20),
+         forearm_R=(-30, 0, 0), thigh_R=(-12, 0, 0), thigh_L=(14, 0, 0), cape=(-8, 6, 0)),
+], [(156, 30, 0), (-68, 0, 0), (-49, 0, 0), None])
+SWEPT = [p for _, p in ACTIONS["sweep"]]
+ACTIONS["turn"] = [
+    (TURN, {**SWEPT[0], "pivot": (0, 80, 0), "cape": (-10, 50, 0), "cape_low": (-8, 0, 0)}),
+    (TURN + 10, {**SWEPT[1], "pivot": (0, 25, 0), "cape": (10, 30, 0)}),
+    (TURN + 20, {**SWEPT[2], "pivot": (0, 0, 0)}),
+    (TURN + 30, {**SWEPT[2], "pivot": (0, -25, 0), "cape": (24, -45, 0), "cape_low": (16, 0, 0),
+                 "upperarm.R": (-55, 0, -80), "blade": (0, 0, 0)}),
+    (TURN + 40, {**SWEPT[3], "pivot": (0, -10, 0), "cape": (8, -16, 0)}),
+]
+ACTIONS["long_lunge"] = keyed(LONG_LUNGE, [
+    dict(root=("loc", 0, 4.0, -1.8), spine=(-6, -30, 0), head=(0, 18, 0),
+         upperarm_R=(45, 0, 10), forearm_R=(-100, 0, 0), upperarm_L=(30, 0, 30),
+         forearm_L=(-90, 0, 0), thigh_R=(-30, 0, 0), shin_R=(30, 0, 0), thigh_L=(30, 0, 0),
+         shin_L=(30, 0, 0), cape=(-4, 12, 0)),
+    dict(root=("loc", 0, -3.5, -3.0), spine=(26, 10, 0), head=(-14, -6, 0),
+         upperarm_R=(-88, 0, -4), forearm_R=(0, 0, 0), upperarm_L=(-80, 0, -30),
+         forearm_L=(0, 0, 0), thigh_R=(-85, 0, 0), shin_R=(60, 0, 0), thigh_L=(70, 0, 0),
+         cape=(32, -6, 0), cape_low=(22, 0, 0)),
+    dict(root=("loc", 0, -3.0, -2.0), spine=(14, 6, 0), head=(-6, -4, 0),
+         upperarm_R=(-40, 0, 0), forearm_R=(-50, 0, 0), upperarm_L=(-30, 0, -20),
+         forearm_L=(-50, 0, 0), thigh_R=(-60, 0, 0), shin_R=(44, 0, 0), thigh_L=(46, 0, 0),
+         shin_L=(10, 0, 0), cape=(16, 0, 0), cape_low=(10, 0, 0)),
+    dict(root=("loc", 0, -1.0, -0.3), spine=(4, 0, 0), upperarm_R=(-30, 0, 0),
+         forearm_R=(-40, 0, 0), thigh_R=(-14, 0, 0), thigh_L=(10, 0, 0), cape=(6, 0, 0)),
+], [(-57, 0, 0), (-78, 0, 0), (-73, 0, 0), None])
+CHOPPED = ACTIONS["chop"]
+ACTIONS["held"] = [
+    (HELD, pose(root=("loc", 0, 0.4, 0.6), spine=(-24, 0, 0), head=(-4, 0, 0),
+                upperarm_R=(-158, 0, 6), forearm_R=(-30, 0, 0), blade=(-104, 0, 0),
+                upperarm_L=(-140, 0, -6), forearm_L=(-40, 0, 0), thigh_R=(-20, 0, 0),
+                shin_R=(30, 0, 0), thigh_L=(6, 0, 0), cape=(-16, 0, 0), cape_low=(-12, 0, 0))),
+] + [(HELD + 10 * (i + 1), p) for i, (_, p) in enumerate(CHOPPED[1:])]
+OWN_FRAMES = {"turn": 5}
+LEGS = ("root", "thigh.L", "thigh.R", "shin.L", "shin.R", "cape", "cape_low")
+
+
+# a facing's own arms (its blade path in depth) on the side action's legs, root and cape
+def legs_of(side, arms, at):
+    return [(at + t - arms[0][0], {**a, **{k: s[k] for k in LEGS}})
+            for (t, a), (_, s) in zip(arms, ACTIONS[side])]
+
+
+for f, k in (("down", 100), ("up", 200)):
+    ACTIONS[f"back_cut_{f}"] = legs_of("back_cut", ACTIONS[f"back_{f}"], BACK_CUT + k)
+    ACTIONS[f"long_lunge_{f}"] = legs_of("long_lunge", ACTIONS[f"thrust_{f}"],
+                                         LONG_LUNGE + k)
+
 FACINGS = ["down", "up", "right", "left"]
 HEAD = [n for n, b, *_ in PARTS if b == "head"]
 SHOTS = []
@@ -449,10 +519,12 @@ for f in FACINGS:
     SHOTS.append((f"lift_{f}", "lift", f, [LIFT, LIFT + 10], HEAD))
     SHOTS.append((f"carry_{f}", "carry", f, [CARRY + 8 * i for i in range(6)], HEAD))
     SHOTS.append((f"throw_{f}", "throw", f, [THROW, THROW + 10], HEAD))
-    for arc in ("swing", "back", "chop", "thrust", "sweep", "stab"):
+    for arc in ("swing", "back", "chop", "thrust", "sweep", "stab", "back_cut", "turn",
+                "long_lunge", "held"):
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
-        SHOTS.append((f"{arc}_{f}", act, f, [at + 10 * i for i in range(4)], HEAD))
+        n = OWN_FRAMES.get(arc, 4)
+        SHOTS.append((f"{arc}_{f}", act, f, [at + 10 * i for i in range(n)], HEAD))
 
 SHOTS.append(("morph_down0", "hunch", "down", [MORPH], HEAD))
 SHOTS.append(("morph_down1", "hunch", "down", [MORPH + 10], HEAD))

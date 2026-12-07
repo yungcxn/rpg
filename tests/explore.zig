@@ -60,8 +60,8 @@ fn free(m: Player.Mode) bool {
 const dirs = [_][2]i2{ .{ 0, 0 }, .{ 0, 1 }, .{ 0, -1 }, .{ 1, 0 } };
 const presses = std.enums.values(Press);
 // the ring is read only with the morph key, so it rides on it: no ring, the wolf's, the
-// cyborg's (a ring that cannot change yet reaches the player as no ring)
-const Extra = enum { none, swap, morph, morph_wolf, morph_cyborg };
+// cyborg's, the leopard's (a ring that cannot change yet reaches the player as no ring)
+const Extra = enum { none, swap, morph, morph_wolf, morph_cyborg, morph_leopard };
 const Bars = struct { tired: bool, mana: f32 };
 const bars = [_]Bars{
     .{ .tired = false, .mana = 100 },
@@ -103,10 +103,11 @@ fn input_at(i: usize) Player.Input {
         .riposte_ok = riposte,
         .swap = extra == .swap,
         .cycle = combat.all_in_hand,
-        .morph = extra == .morph or extra == .morph_wolf or extra == .morph_cyborg,
+        .morph = extra != .none and extra != .swap,
         .ring = switch (extra) {
             .morph_wolf => .wolf,
             .morph_cyborg => .cyborg,
+            .morph_leopard => .leopard,
             else => null,
         },
     };

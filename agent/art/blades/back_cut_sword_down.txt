@@ -1,0 +1,8 @@
+# back cut (sword, lane combat-old3): from px bladespec back_cut_down
+# put at tile 104,3
+size 48 48
+frame hand 27 33 ang 43
+frame hand 22 30 ang -81 smear 22 30 15 53 -81 6
+frame hand 22 30 ang -114 smear 22 30 15 -20 -114 4
+frame hand 18 25 ang -147
+frame hand 19 32 ang -72

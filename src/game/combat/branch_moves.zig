@@ -12,12 +12,14 @@ pub fn tuned(comptime base: Spec, comptime delta: anytype) Spec {
     return s;
 }
 
-// a light pressed late in a chain's recover: a chop that starts the chain over
+// a light pressed late in a chain's recover: out of a held coil, a chop that starts the chain
+// over
 pub const late_light: Spec = .{
     .windup = 6,
     .active = 6,
     .recover = 14,
-    .motion = .chop,
+    .motion = .held,
+    .smear = .late,
     .damage = 1,
     .poise = 1,
     .reach = 20,
@@ -50,6 +52,7 @@ pub const lunge: Spec = .{
     .active = 6,
     .recover = 22,
     .motion = .thrust,
+    .smear = .lunge,
     .damage = 2,
     .poise = 3,
     .reach = 28,
@@ -65,7 +68,7 @@ pub const back_cut: Spec = .{
     .windup = 4,
     .active = 6,
     .recover = 12,
-    .motion = .back,
+    .motion = .back_cut,
     .damage = 1,
     .poise = 1,
     .reach = 20,
@@ -81,7 +84,7 @@ pub const side_cut: Spec = .{
     .windup = 5,
     .active = 6,
     .recover = 12,
-    .motion = .sweep,
+    .motion = .turn,
     .damage = 1,
     .poise = 1,
     .reach = 20,
@@ -98,6 +101,7 @@ pub const finisher: Spec = .{
     .active = 7,
     .recover = 22,
     .motion = .chop,
+    .smear = .finisher,
     .damage = 3,
     .poise = 4,
     .reach = 24,
@@ -112,6 +116,7 @@ pub const finisher: Spec = .{
 // the greatsword's: slower, wider, harder
 pub const great = .{
     .late_heavy = tuned(late_heavy, .{
+        .smear = .late_heavy,
         .windup = 18,
         .recover = 28,
         .damage = 3,
@@ -123,6 +128,8 @@ pub const great = .{
         .cancel_from = 36,
     }),
     .lunge = tuned(lunge, .{
+        .motion = .long_lunge,
+        .smear = .baked,
         .windup = 18,
         .active = 7,
         .recover = 26,

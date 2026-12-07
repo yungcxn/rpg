@@ -17,6 +17,7 @@ pub const Form = @import("Player/Form.zig");
 pub const FormId = Form.FormId;
 pub const forms = Form.forms;
 const Pose = @import("Player/Pose.zig");
+const Bound = @import("Player/Bound.zig");
 const poses = Pose.poses;
 const Press = combat.Press;
 const branches = combat.branches;
@@ -149,6 +150,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
 
     switch (self.mode) {
         .roll => {
+            Bound.step(self, input.x, input.y);
             self.move_by(self.roll_vel, solid);
             self.remember_trail();
             self.mode_ticks += 1;
@@ -539,16 +541,25 @@ fn pose(self: *const Player) *const Pose {
 
 pub fn blade_block(self: *const Player) [2]u8 {
     if (self.spec().motion == .pounce) return art.sword.pounce;
-    const class: u8 = switch (self.fighter()) {
+    return art.sword.block(self.blade_class(), self.pose().arc);
+}
+
+fn blade_class(self: *const Player) u8 {
+    return switch (self.fighter()) {
         .rusty, .great, .saber => @backingInt(self.fighter()),
         .spark, .burst => @backingInt(Weapon.rusty),
-        .claws => combat.blades,
+        .claws, .strikes => combat.blades,
         .spear => @backingInt(Weapon.rusty),
         .daggers => @backingInt(Weapon.rusty),
         .maul => @backingInt(Weapon.rusty),
         .chain => @backingInt(Weapon.rusty),
     };
-    return art.sword.block(class, self.pose().arc);
+}
+
+// the move's own crescent, when its class has one drawn
+pub fn smeared(self: *const Player) ?art.sword.Smeared {
+    if (self.spec().motion == .pounce) return null;
+    return art.sword.smeared(self.blade_class(), self.spec().smear);
 }
 
 pub fn swing_out(self: *const Player) bool {
@@ -654,4 +665,6 @@ pub fn place(self: *Player, pos: [2]f32) void {
 test {
     _ = @import("Player/tests.zig");
     _ = @import("Player/test_cyborg.zig");
+    _ = @import("Player/test_leopard.zig");
+    _ = Bound;
 }

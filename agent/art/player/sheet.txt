@@ -66,3 +66,23 @@ throw_right 76 15 paste neck agent/art/player/head_right.txt 8 11 patch agent/ar
 lift_left 78 15 paste neck agent/art/player/head_left.txt 8 11
 carry_left 80 15 paste neck agent/art/player/head_left.txt 8 11
 throw_left 86 15 paste neck agent/art/player/head_left.txt 8 11 patch agent/art/player/throw_left_arms.txt
+# the old three blades' branch moves (lane combat-old3), band cols 104-207 rows 9-14, all wide
+# 3: back cut, the turn (5 frames, its turn frame shows the head from the other side), the
+# greatsword's long lunge, the late chop's held coil (then the chop's frames); their blades and
+# smear sets: agent/art/blades/{back_cut,turn,long_lunge,smear}_* (block in each header)
+turn_down 104 9 wide 3 paste neck agent/art/player/head_right.txt 8 11 frames 0 paste neck agent/art/player/head_down.txt 8 11 frames 1,2,3,4
+turn_up 119 9 wide 3 paste neck agent/art/player/head_left.txt 8 11 frames 0 paste neck agent/art/player/head_up.txt 8 11 frames 1,2,3,4
+turn_right 134 9 wide 3 paste neck agent/art/player/head_up.txt 8 11 frames 0 paste neck agent/art/player/head_right.txt 8 11 frames 1,2,3,4
+turn_left 149 9 wide 3 paste neck agent/art/player/head_up.txt 8 11 frames 0 paste neck agent/art/player/head_left.txt 8 11 frames 1,2,3,4
+back_cut_down 164 9 wide 3 paste neck agent/art/player/head_down.txt 8 11
+back_cut_up 176 9 wide 3 paste neck agent/art/player/head_up.txt 8 11
+back_cut_right 188 9 wide 3 paste neck agent/art/player/head_right.txt 8 11
+back_cut_left 104 11 wide 3 paste neck agent/art/player/head_left.txt 8 11
+long_lunge_down 116 11 wide 3 paste neck agent/art/player/head_down.txt 8 11
+long_lunge_up 128 11 wide 3 paste neck agent/art/player/head_up.txt 8 11
+long_lunge_right 140 11 wide 3 paste neck agent/art/player/head_right.txt 8 11
+long_lunge_left 152 11 wide 3 paste neck agent/art/player/head_left.txt 8 11
+held_down 164 11 wide 3 paste neck agent/art/player/head_down.txt 8 11
+held_up 176 11 wide 3 paste neck agent/art/player/head_up.txt 8 11
+held_right 188 11 wide 3 paste neck agent/art/player/head_right.txt 8 11
+held_left 104 13 wide 3 paste neck agent/art/player/head_left.txt 8 11

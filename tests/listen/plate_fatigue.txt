@@ -1,0 +1,54 @@
+# metal fatigue on a banger by the north bridge at noon: three rusty swing and backhand pairs
+# crack its front (a tick each), the crazed plate snaps under a heavy; the other machines held
+clock 12
+weather clear
+tp 58 13
+kind 5 banger
+robot 5 recover 60000
+tp 58 13
+tap left
+step 1
+robot 5 recover 60000
+robot 6 recover 60000
+robot 4 recover 60000
+step 20
+tp 58 13
+tap left
+step 1
+robot 5 recover 60000
+robot 6 recover 60000
+robot 4 recover 60000
+tap attack
+step 12
+tap attack
+step 150
+tp 58 13
+tap left
+step 1
+robot 5 recover 60000
+robot 6 recover 60000
+robot 4 recover 60000
+tap attack
+step 12
+tap attack
+step 150
+tp 58 13
+tap left
+step 1
+robot 5 recover 60000
+robot 6 recover 60000
+robot 4 recover 60000
+tap attack
+step 12
+tap attack
+step 150
+tp 58 13
+tap left
+step 1
+robot 5 recover 60000
+robot 6 recover 60000
+robot 4 recover 60000
+tap heavy
+step 40
+robot 5 recover 60000
+step 80

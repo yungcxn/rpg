@@ -9,6 +9,7 @@ const chain = @import("combat/chain.zig");
 
 pub const branches = @import("combat/branches.zig");
 pub const Edge = @import("combat/Edge.zig");
+const strikes = @import("combat/strikes.zig");
 
 // the classes the human's right hand cycles: the blades (the first `blades`, always owned),
 // the scrolls (found, `in_hand` in all), then the forms' own, then the found classes not yet
@@ -20,6 +21,7 @@ pub const Weapon = enum(u8) {
     spark,
     burst,
     claws,
+    strikes,
     spear,
     daggers,
     maul,
@@ -148,6 +150,10 @@ pub const Motion = enum(u8) {
     chain_reel,
 };
 
+// the crescent a move shows: the one baked into its blade's slash frame, or a move's own (the
+// class's slash and contact frames redrawn with it, art.sword.smeared)
+pub const Smear = enum(u8) { baked, late, finisher, late_heavy, lunge };
+
 pub const Spec = struct {
     windup: u16,
     active: u16,
@@ -178,8 +184,7 @@ pub const Spec = struct {
     armor: bool = false,
     // the key held through the wind up turns it into the charge stance
     charges: bool = false,
-    // 0: the crescent baked into the blade's slash frame, else the class's overlay strip
-    smear: u8 = 0,
+    smear: Smear = .baked,
     // px per tick a struck robot is pushed past its own stagger, 0: only the stagger
     knock: f32 = 0,
 
@@ -248,6 +253,7 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .spark = class(.{ .casts = true }, spark),
     .burst = class(.{ .lights = 2, .casts = true }, burst),
     .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
+    .strikes = class(.{}, strikes.moves),
     .spear = class(spear.class, spear.moves),
     .daggers = class(daggers.class, daggers.moves),
     .maul = class(maul.class, maul.moves),
@@ -934,6 +940,7 @@ test "light chains per class: saber 4, sword 3, greatsword 2, the last one start
         .spark = 3,
         .burst = 2,
         .claws = 3,
+        .strikes = 3,
         .spear = 3,
         .daggers = 4,
         .maul = 2,
@@ -1067,7 +1074,7 @@ test {
 }
 
 test "the classes not in the bag are the ones after the forms' own" {
-    const after = std.enums.values(Weapon)[@backingInt(Weapon.claws) + 1 ..];
+    const after = std.enums.values(Weapon)[@backingInt(Weapon.strikes) + 1 ..];
     try std.testing.expectEqualSlices(Weapon, after, &not_in_bag);
     for (not_in_bag) |w| try std.testing.expect(!is_scroll(w));
 }

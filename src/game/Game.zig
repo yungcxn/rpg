@@ -34,6 +34,7 @@ pub const Bag = @import("Bag.zig");
 const Steps = @import("Game/Steps.zig");
 const DashFx = @import("Game/DashFx.zig");
 const VampireChange = @import("Game/VampireChange.zig");
+const Leopard = @import("Game/Leopard.zig");
 const Hits = @import("Game/Hits.zig");
 pub const overlap = Hits.overlap;
 const Effects = @import("Game/Effects.zig");
@@ -429,6 +430,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     DashFx.step(self, rolling);
     Perks.moved(self);
     VampireChange.step(self);
+    Leopard.step(self);
     perf.lap(.player);
     const k = self.kit();
     if (self.player.mode == .roll) Carry.cut_bush_ahead(self);
@@ -465,7 +467,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     if (self.player.events.swapped) self.sounds.insert(.switch_item);
     if (self.player.events.started) |m| {
         const spec = self.player.spec();
-        const swing = Hits.sounds_of(self.player.fighter()).swing;
+        const swing = Hits.swing_of(self.player.fighter(), spec.motion);
         if (m != .parry and spec.cast == .none) self.cue(swing, k.strike.get(m), 0);
         self.edge.started(self.player.fighter(), m, self.tick);
         if (self.player.events.spend > 0) self.spend(self.player.events.spend);
@@ -814,11 +816,13 @@ test {
     _ = @import("Game/test_util.zig");
     _ = @import("Game/test_world.zig");
     _ = @import("Game/test_vampire.zig");
+    _ = @import("Game/test_leopard.zig");
     _ = @import("Game/HeartPieces.zig");
     _ = @import("Game/test_fight.zig");
     _ = @import("Game/test_robots.zig");
     _ = @import("Game/test_pigeonhole.zig");
     _ = @import("Game/test_specials.zig");
+    _ = @import("Game/test_fatigue.zig");
     _ = @import("Game/test_wolf.zig");
     _ = @import("Game/test_cyborg.zig");
     _ = @import("Game/test_particles.zig");

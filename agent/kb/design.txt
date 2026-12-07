@@ -147,6 +147,8 @@ combat:
   kb/combat-plan.txt.
 - combat art (the user 2026-12-06, q and a): the sheet widens to 208 cols for the class bands;
   a motion's body frame count is flexible per strip (4 or 5, its phase map in the table).
+- weapons (the user 2026-12-07, q and a, page weapon-look): blades show only while swinging, no
+  rest overlay or idle hints; weapon hit effects are particles at the contact, not overlay cells.
 - combos: branch table per class (delayed press, direction, heavy at a step; finishers need
   a hit), cancels into a roll on hit plus the late cancel; roll with no stick a backstep,
   sprint roll longer, roll weight by class; soft lock assist now, hard lock later;

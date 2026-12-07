@@ -272,6 +272,37 @@ test "juice: each weapon swings and hits robots with its own sound" {
     }
 }
 
+test "juice: the old blades' branch moves start with their own swings" {
+    const t = std.testing;
+    const Case = struct {
+        w: Player.Weapon,
+        key: input.Action = .attack,
+        stick: ?input.Action = null,
+        late: u16 = 0,
+        want: sfx.Sfx,
+    };
+    const cases = [_]Case{
+        .{ .w = .rusty, .stick = .up, .want = .swing_flick },
+        .{ .w = .rusty, .stick = .right, .want = .swing_whirl },
+        .{ .w = .rusty, .late = 4, .want = .swing_late },
+        .{ .w = .saber, .stick = .up, .want = .saber_flick },
+        .{ .w = .saber, .stick = .left, .want = .saber_whirl },
+        .{ .w = .saber, .late = 4, .want = .saber_late },
+        .{ .w = .great, .key = .heavy, .stick = .down, .want = .lunge_great },
+    };
+    for (cases) |c| {
+        var g = Game.init_plain(&world_mod.overworld);
+        g.player.weapon = c.w;
+        g.player.dir = .down;
+        g.step(press(.attack));
+        while (g.player.mode_ticks < g.player.spec().chain_from + c.late) g.step(.empty);
+        var acts = press(c.key);
+        if (c.stick) |s| acts.insert(s);
+        g.step(acts);
+        try t.expect(g.sounds.contains(c.want));
+    }
+}
+
 test "juice: a parry clangs and flashes, a bolt bursts where it lands, the nova rings" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);

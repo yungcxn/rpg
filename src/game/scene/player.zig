@@ -18,14 +18,10 @@ const sword_offset = [2]f32{ -tile_px, -tile_px / 2 };
 const sword_feet_up = 8;
 
 fn sword_sprite(p: *const Player, me: art.Sprite) ?art.Sprite {
-    if (p.mode != .attack) return null;
+    if (p.mode != .attack or p.fighter() == .strikes) return null;
     const f = p.swing_phase();
     const b = p.blade_block();
-    var c: art.Cell = @bitCast(switch (p.dir) {
-        .right, .left => art.sword.right(b)[f],
-        .down => art.sword.down(b)[f],
-        .up => art.sword.up(b)[f],
-    });
+    var c: art.Cell = @bitCast(art.sword.frame(b, p.smeared(), p.dir, f));
 
     c.flip = p.dir == .left;
     const x = me.x + p.overhang();

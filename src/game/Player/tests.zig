@@ -241,6 +241,66 @@ test "own frames: the second heavy sweeps wide, the saber's stab lunges" {
     }
 }
 
+test "the old blades' branch moves: their own bodies, blades and crescents" {
+    const testing = std.testing;
+    var p = Player.init(.{ 100, 100 });
+    p.mode = .attack;
+    const cases = [_]struct { w: Weapon, m: Move, body: art.Strips, a: art.Arc }{
+        .{ .w = .rusty, .m = .back_cut, .body = art.player.arcs.get(.back_cut), .a = .back_cut },
+        .{ .w = .saber, .m = .back_cut, .body = art.player.arcs.get(.back_cut), .a = .back_cut },
+        .{ .w = .rusty, .m = .side_cut, .body = art.player.arcs.get(.turn), .a = .turn },
+        .{ .w = .saber, .m = .side_cut, .body = art.player.arcs.get(.turn), .a = .turn },
+        .{ .w = .great, .m = .lunge, .body = art.player.arcs.get(.long_lunge), .a = .long_lunge },
+        .{ .w = .rusty, .m = .late_light, .body = art.player.held, .a = .chop },
+        .{ .w = .saber, .m = .late_light, .body = art.player.held, .a = .chop },
+    };
+    for (cases) |c| for (std.enums.values(Dir)) |d| {
+        p.weapon = c.w;
+        p.move = c.m;
+        p.dir = d;
+        try testing.expectEqual(c.body.get(d), p.strip());
+        try testing.expectEqual(art.sword.block(@backingInt(c.w), c.a), p.blade_block());
+    };
+    for ([_]art.Arc{ .back_cut, .turn }) |a| {
+        try testing.expect(!std.meta.eql(art.sword.block(0, a), art.sword.block(2, a)));
+        try testing.expect(!std.meta.eql(art.sword.block(0, a), art.sword.block(0, .back)));
+    }
+}
+
+// the moves a class reaches: every plain move, and the branch moves its rows lead to
+fn reached(w: Weapon) std.EnumSet(Move) {
+    var out: std.EnumSet(Move) = .full;
+    for (combat.branches.targets) |t| out.remove(t);
+    for (std.enums.values(Move)) |m| for (combat.branches.of(w, m)) |b| out.insert(b.to);
+    return out;
+}
+
+test "every own crescent a reachable blade move shows is drawn, on the slash and contact only" {
+    const testing = std.testing;
+    for ([_]Weapon{ .rusty, .great, .saber }) |w| {
+        var it = reached(w).iterator();
+        while (it.next()) |m| {
+            const s = combat.spec(w, m);
+            if (s.smear == .baked or !s.blade()) continue;
+            const own = art.sword.smeared(@backingInt(w), s.smear) orelse return error.NoSmear;
+            const b = art.sword.block(@backingInt(w), poses.get(s.motion).arc);
+            for (std.enums.values(Dir)) |d| for (0..art.sword.frames) |f| {
+                const phase: u32 = @intCast(f);
+                const cell: art.Cell = @bitCast(art.sword.frame(b, own, d, phase));
+                const plain: art.Cell = @bitCast(art.sword.frame(b, null, d, phase));
+                const smeared = phase >= 1 and phase <= 2;
+                try testing.expectEqual(smeared, !std.meta.eql(cell, plain));
+                var drawn: u8 = 0;
+                const at = [2]usize{ cell.tx, cell.ty };
+                for (0..3) |x| for (0..3) |y| {
+                    if (!art.tile_empty(at[0] + x, at[1] + y)) drawn += 1;
+                };
+                try testing.expect(drawn > 0);
+            };
+        }
+    }
+}
+
 test "every move of every form and class shows frames its body strip has" {
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(Move)) |m| {
         const s = combat.spec(w, m);
