@@ -63,8 +63,8 @@ export fn main() callconv(.spirv_vertex) void {
         const y0 = if (screen) s.y else s.y - pc.cam[1];
         uv = .{ cx * w_px, cy * h_px };
         pos = .{ x0 + uv[0], y0 + uv[1] };
-        quad = L.put(L.Quad, "w_px", w * L.tile_px) |
-            L.put(L.Quad, "h_px", h * L.tile_px) |
+        quad = L.put(L.Quad, "w_tiles", w) |
+            L.put(L.Quad, "h_tiles", h) |
             L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |
             L.put(L.Quad, "unlit", @intFromBool(unlit)) |
             L.put(L.Quad, "glow", L.get(L.Cell, "glow", s.cell)) |

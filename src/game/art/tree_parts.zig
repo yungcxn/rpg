@@ -51,7 +51,7 @@ pub const tag_middles = 2;
 pub const tag_end_w = tag_size[0] - 16 - tag_middles * 16;
 
 pub fn part(x: f32, y: f32, tx: u8, ty: u8, w: u8, h: u8) Sprite {
-    const size: Size = .{ .w = w, .h = h, .screen = true, .menu = true };
+    const size: Size = .{ .w = @intCast(w), .h = @intCast(h), .screen = true, .menu = true };
     const cell: Cell = .{ .tx = tx, .ty = ty };
     return .{ .x = x, .y = y, .cell = @bitCast(cell), .size = @bitCast(size) };
 }

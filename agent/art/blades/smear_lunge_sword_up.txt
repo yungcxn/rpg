@@ -1,5 +1,6 @@
-# lunge (sword, lane combat-old3): a flare at the tip as the long drive lands
-# the blade's slash and contact frames with the move's own smear; put at tile 164,13
+# lunge (sword, lane combat-old3; whole in the 64 px cell, lane weapon-clip): a long flare at
+# the tip as the drive lands
+# the blade's slash and contact frames with the move's own smear; put at tile 160,136
 size 48 48
-frame hand 29 26 ang -86 streak 6 smear 29 26 18 -108 -64 3
-frame hand 29 26 ang -86 smear 29 26 20 -100 -72 2
+frame hand 29 26 ang -86 streak 6 smear 29 26 20 -108 -64 6
+frame hand 29 26 ang -86 smear 29 26 20 -100 -72 5

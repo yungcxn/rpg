@@ -1,7 +1,7 @@
 # hand tuned (not px bladespec), hands from the stab_<facing> marks (agent/blender/
 # player.py): level in guard, the lunge with a streak, held, out, lowered; the
 # saber's stab (light4, heavy2)
-# put at tile 66,35
+# put at tile 144,116
 size 48 48
 frame hand 25 32 ang -3 style saber
 frame hand 34 32 ang 0 len 9 style saber streak 12

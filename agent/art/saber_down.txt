@@ -1,4 +1,4 @@
-# light saber (glowing relic), down swing (hands as sword_down.txt); put at tile 30,68
+# light saber (glowing relic), down swing (hands as sword_down.txt); put at tile 164,108
 size 48 48
 frame hand 18 26 ang -125 style saber
 frame hand 21 34 ang 150 style saber smear 21 34 14 235 150 5

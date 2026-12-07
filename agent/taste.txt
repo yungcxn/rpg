@@ -525,3 +525,5 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   drawn; left quickslots, E uses, instant; Scare 'em scares grazers, crabs and the collie)
 2026-12-07 vampire eyes 3 (page 2026-12-07-vampire-eyes-3): "vampire review: finally finished but
   the ring is at the back so it should be visible on up sprites. dont change anything else please"
+2026-12-07 weapon-clip page (64 px overlay cell): "cutoff is fixed that review is done but pls
+  reconcile with the weapon overhaul ... the weapon overhaul is what i want i liked that really"

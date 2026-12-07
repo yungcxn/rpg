@@ -1,5 +1,5 @@
 # finisher (sword): the widest crescent, held into the contact
-# the blade's slash and contact frames with the move's own smear; put at tile 191,0
+# the blade's slash and contact frames with the move's own smear; put at tile 152,128
 size 48 48
 frame hand 29 33 ang 12 smear 29 33 14 -160 12 8
 frame hand 29 33 ang 44 smear 29 33 14 -70 44 6

@@ -1,4 +1,4 @@
-# greatsword, down swing (hands as sword_down.txt); put at tile 15,68
+# greatsword, down swing (hands as sword_down.txt); put at tile 144,96
 size 48 48
 frame hand 18 26 ang -125 len 13 style great
 frame hand 21 34 ang 150 len 12 style great smear 21 34 17 235 150 6

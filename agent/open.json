@@ -1,21 +1,6 @@
 {
   "entries": [
     {
-      "id": "weapon-clip",
-      "title": "blades and smears cut off at the player cell's edge: give them room",
-      "state": "review",
-      "at": "2026-12-07 16:07",
-      "after": [],
-      "notes": [
-        "test: 79 cells cut before, 0 after; 64 px cell, room l6 r10 u0 d16 (lane gate green)",
-        "page: 24 steps, before | after per weapon and move; your verdict, then merge",
-        "merge will meet vampire's shader edits (layout.zig, scene/shadow_vertex): three way"
-      ],
-      "page": "2026-12-07-weapon-clip",
-      "lane": "weapon-clip",
-      "est": 60
-    },
-    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -109,6 +94,32 @@
         "run by hand: zig test --dep png -Mroot=agent/tools/lane.zig -Mpng=tools/png.zig"
       ],
       "est": 15
+    },
+    {
+      "id": "class-band-blades",
+      "title": "class bands (16 rows) cannot hold a class's 64 px blade blocks",
+      "state": "idea",
+      "at": "2026-12-07 12:09",
+      "after": [],
+      "notes": [
+        "a block is 20x12 tiles (5 frames x 3 facings of 4x4); the old three use ~7 per class",
+        "spear, daggers, maul, chain bands are 104x16 (bodies too): blades need their own rows",
+        "freed: old 48 px blade tiles (pixel-art.txt sheet rows) and old three rows 0-8"
+      ],
+      "est": 20
+    },
+    {
+      "id": "lane-audit",
+      "title": "9 leftover worktrees: trash only what loses nothing",
+      "state": "ready",
+      "at": "2026-12-07 16:20",
+      "after": [],
+      "notes": [
+        "12-07: 9 lanes with every hunk in main trashed (the user: remove what costs nothing)",
+        "kept: board-live combat-branch gate-speed gold-swap headers heart-pickup leopard11 mobs",
+        "verify-catchup: their leftover lines look superseded; script rpg-crew/solo-lane-audit"
+      ],
+      "est": 30
     },
     {
       "id": "motes-wind",
@@ -330,19 +341,6 @@
       "est": 50
     },
     {
-      "id": "lane-audit",
-      "title": "audit the 18 worktrees with no open entry (~25 GB): merged or lost?",
-      "state": "ready",
-      "at": "2026-12-07 15:55",
-      "after": [],
-      "notes": [
-        "per lane: diff its files against main by hunk (three way merges never match blobs)",
-        "list per lane: merged / leftover work (an entry) / dead; the user confirms the trash",
-        "kept 12-07: crew cyborg-moves-1, cyborg-sounds-1, cyborg-levels-4/5 (kit frames)"
-      ],
-      "est": 60
-    },
-    {
       "id": "map-host-tool",
       "title": "the map as a host tool running map.zig natively",
       "state": "idea",
@@ -516,6 +514,19 @@
       "est": 120
     },
     {
+      "id": "weapon-cell-80",
+      "title": "one 80 px overlay cell for every blade (room for all level looks)",
+      "state": "ready",
+      "at": "2026-12-07 16:16",
+      "after": [],
+      "notes": [
+        "kb/design.txt blade room 12-07: 80x80 for all; the 64 px cell and its test are the base",
+        "Size.feet_x i3 too narrow for the off-centre body (needs ~6): 3 spare bits since the merge",
+        "sheet band cols 104-207 nearly full: say the tile cost; a new band if needed"
+      ],
+      "est": 120
+    },
+    {
       "id": "night-readability",
       "title": "night readability: the forms and the world go ink",
       "state": "idea",
@@ -607,6 +618,19 @@
         "the user 12-07: \"really nice and fitting and satisfying sounds\" for the weapon levels",
         "7 classes x 3 levels, from the picked looks (crew/weapon-look-1 and -4); sound playbook",
         "a listen page before | after; wire with weapon-levels and weapon-levels-4"
+      ],
+      "est": 180
+    },
+    {
+      "id": "sprite-cutoff",
+      "title": "find every cropped or cut off sprite frame and fix it",
+      "state": "ready",
+      "at": "2026-12-07 15:20",
+      "after": [],
+      "notes": [
+        "the user 12-07: at least the cyborg arm is cut off while walking",
+        "scan all sheet cells and kit frames for ink on the cell edge, list them, fix each",
+        "a scan check in the gate so a cut frame never comes back"
       ],
       "est": 180
     },
@@ -1193,32 +1217,17 @@
       ]
     },
     {
-      "id": "sprite-cutoff",
-      "title": "find every cropped or cut off sprite frame and fix it",
-      "state": "ready",
-      "at": "2026-12-07 15:20",
-      "after": [
-        "weapon-clip"
-      ],
-      "notes": [
-        "the user 12-07: at least the cyborg arm is cut off while walking",
-        "scan all sheet cells and kit frames for ink on the cell edge, list them, fix each",
-        "a scan check in the gate so a cut frame never comes back"
-      ],
-      "est": 180
-    },
-    {
       "id": "weapon-levels",
       "title": "blade levels in game: the old three, 3 looks, smears, hit particles",
       "state": "ready",
       "at": "2026-12-07 11:45",
       "after": [
-        "weapon-clip"
+        "weapon-cell-80"
       ],
       "notes": [
         "high prio; decided kb/design.txt blade levels 2026-12-07 (looks, smears, hit particles)",
         "drafts agent/crew/weapon-look-1 (keep until built); round log art/rounds/weapon-look.txt",
-        "every move and facing, not only the mockups' right facing; hits as particles"
+        "every move and facing, in the 80 px cell (weapon-cell-80)"
       ],
       "est": 240
     },
@@ -1228,11 +1237,12 @@
       "state": "ready",
       "at": "2026-12-07 12:15",
       "after": [
-        "weapon-clip"
+        "weapon-cell-80"
       ],
       "notes": [
         "decided kb/design.txt blade levels (the four) 12-07; drafts crew/weapon-look-4",
-        "Shears' off hand gets own body frames; hits as particles; every move and facing"
+        "Shears' off hand gets own body frames; hits as particles; every move and facing",
+        "room: the 80 px cell (weapon-cell-80, kb/design.txt blade room)"
       ],
       "est": 300
     },

@@ -1,8 +1,8 @@
 # long lunge (great, lane combat-old3): on the long_lunge_down marks
-# put at tile 164,3
+# put at tile 144,108
 size 48 48
-frame hand 21 29 ang 82 len 13 style great
-frame hand 23 37 ang 87 len 11 style great streak 5
-frame hand 23 37 ang 87 len 11 style great
-frame hand 21 33 ang 88 len 13 style great
+frame hand 21 29 ang 82 len 14 style great
+frame hand 23 37 ang 87 len 14 style great streak 5
+frame hand 23 37 ang 87 len 14 style great
+frame hand 21 33 ang 88 len 14 style great
 frame hand 20 34 ang -89 len 14 style great

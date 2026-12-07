@@ -51,6 +51,7 @@ pub const swaying = cell_file.swaying;
 pub const shimmering = cell_file.shimmering;
 pub const sprite = cell_file.sprite;
 pub const feet_up = cell_file.feet_up;
+pub const feet_x = cell_file.feet_x;
 pub const flat = cell_file.flat;
 pub const unlit = cell_file.unlit;
 pub const hud = cell_file.hud;
@@ -236,6 +237,11 @@ fn block_drawn(tx: usize, ty: usize, w: usize, h: usize) bool {
     return false;
 }
 
+fn sword_drawn(b: [2]u8, frame: usize, strip: usize) bool {
+    const w, const h = sword.cell_tiles;
+    return block_drawn(b[0] + w * frame, b[1] + h * strip, w, h);
+}
+
 test "every arc has drawn bodies and blades for every facing and weapon" {
     for (std.enums.values(Arc)) |a| {
         for (std.enums.values(Dir)) |d| {
@@ -245,7 +251,7 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
         for (0..3) |w| {
             const b = sword.block(@intCast(w), a);
             for (0..sword.frames) |f| for (0..3) |strip| {
-                try std.testing.expect(block_drawn(b[0] + 3 * f, b[1] + 3 * strip, 3, 3));
+                try std.testing.expect(sword_drawn(b, f, strip));
             };
         }
     }
@@ -254,7 +260,7 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
 test "the wolf's claw blocks: marks on strike, contact and fade, clear on wind up and recover" {
     for ([_][2]u8{ sword.block(3, .swing), sword.pounce }) |b| for (0..3) |strip| {
         for (0..sword.frames) |f| {
-            const drawn = block_drawn(b[0] + 3 * f, b[1] + 3 * strip, 3, 3);
+            const drawn = sword_drawn(b, f, strip);
             try std.testing.expectEqual(f > 0 and f < sword.frames - 1, drawn);
         }
     };

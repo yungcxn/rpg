@@ -65,23 +65,30 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   px, up 6, down 4) plus a px streak (afterimage behind the hand, two speed lines by the
   blade's front, stepped like the blade or near vertical lines jog into hooks), phase 2
   is the clean hold, body frame 2 pulls the arm back (front_thrust pull). Limits: the
-  48 px overlay ends ~8 px below the feet and 15 px right of the body, so the down stab
-  cannot travel far and the great sword (19 px) foreshortens there (bladespec slides the
-  hand along the grip, then shortens). From behind the stab sits at the right shoulder
+  64 px blade cell (2026-12-07, src/game/art/blade_room.zig) ends 24 px below the feet and
+  26 px right of the body, its border px kept clear; past that bladespec slides the hand
+  along the grip, then shortens (the 48 px cell before cut the great down stab to 11 px).
+  From behind the stab sits at the right shoulder
   (x 29) so the blade shows beside the head, not behind it. Blade angle keys from the
   front / back act oddly (the blade bone points into the screen): tune rx and ry by
   printing hand marks (px raster ... | grep mark), a few tries each.
+- blade cell room (2026-12-07, lane weapon-clip): the 48 px cells cut 79 blade and smear cells
+  (right and bottom); the specs then reached right 6, down 7 past the frame, never left or up;
+  the weapon-look concepts up to left 6, right 10, down 14 (facing right). The 64 px cell holds
+  left 6, right 10, down 16; border px stay clear (the cut test in Player/tests.zig), so a
+  blade keeps within left 5, right 9, down 15 and the frame's top.
 - wolf claws (2026-12-02, log 2026-12-02-29, the user's verdict in taste.txt): the claw
   swipe is the old one (claws action and agent/art/claws_*.txt as of commit 7f3823d,
   hand placed rake marks, no glint); the tuned paw out swipe (claws_front for down and
   up, marks from the paws, a contact glint) was rejected and removed. The pounce keeps
-  its two paw rake from the paws with glints (its own block 74,46, Player.blade_block:
-  heavy, charge, charged). Blocks: claws 20,46, rows right +0, down +3, up +6, frames 0
-  and 4 empty (the howl and the charge show 0). Pounce specs come from the paws:
+  its two paw rake from the paws with glints (its own block, Player.blade_block: heavy,
+  charge, charged; tiles in art.sword and each spec's header), frames 0 and 4 empty (the
+  howl and the charge show 0). Pounce specs come from the paws:
   zig build px -- rakespec /tmp/wolf.tri <shot> <len> <radius> [toward|along <deg>] paw
   [paw_l] (the exact line heads each agent/art/pounce_<facing>.txt), then px blade, px
   put. wolf.py MARKS paw, paw_l, shoulder, shoulder_l; marks are body px, the overlay
-  puts the body cell centered with its feet at overlay y 40 (any export cell size).
+  puts the body cell centered with its feet at overlay y 40 (any export cell size); spec
+  px are the 48 px frame's, px blade adds the cell's room around it.
   Default mode: the head at the claw tips, the tail back along the swing about the
   shoulder, flattened to a radius (the true shoulder radius curls); toward: a lunge from
   the tips to the target; along: straight into the tips; both mirror the angle for a paw

@@ -1,5 +1,5 @@
 # back cut (saber, lane combat-old3): from px bladespec back_cut_up
-# put at tile 119,6
+# put at tile 164,124
 size 48 48
 frame hand 21 32 ang 132 style saber
 frame hand 26 26 ang -92 style saber smear 26 26 15 122 268 6

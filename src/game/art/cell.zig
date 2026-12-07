@@ -44,13 +44,22 @@ pub fn shimmering(cell_bits: u32) u32 {
 
 pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) Sprite {
     std.debug.assert(w <= Renderer.max_sprite_tiles and h <= Renderer.max_sprite_tiles);
-    return .{ .x = x, .y = y, .cell = c, .size = @bitCast(Size{ .w = w, .h = h }) };
+    const size: Size = .{ .w = @intCast(w), .h = @intCast(h) };
+    return .{ .x = x, .y = y, .cell = c, .size = @bitCast(size) };
 }
 
-pub fn feet_up(s: Sprite, px: u4) Sprite {
+pub fn feet_up(s: Sprite, px: u5) Sprite {
     var out = s;
     var size: Size = @bitCast(s.size);
     size.feet_up = px;
+    out.size = @bitCast(size);
+    return out;
+}
+
+pub fn feet_x(s: Sprite, px: i3) Sprite {
+    var out = s;
+    var size: Size = @bitCast(s.size);
+    size.feet_x = px;
     out.size = @bitCast(size);
     return out;
 }

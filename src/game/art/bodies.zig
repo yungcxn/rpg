@@ -3,6 +3,8 @@
 const std = @import("std");
 
 const cell_file = @import("cell.zig");
+const blade_room = @import("blade_room.zig");
+const tile_px = @import("engine").Renderer.tile_px;
 const strip_file = @import("strip.zig");
 
 const cell = cell_file.cell;
@@ -141,30 +143,49 @@ pub const player = struct {
 };
 
 pub const sword = struct {
+    pub const room = blade_room;
     pub const frames = 5;
-    const Blocks = std.enums.EnumArray(Arc, [2]u8);
-    // a class never shows the branch arcs it has no move for: those point at its nearest arc
-    const classes = [_]Blocks{
-        blade(0, .{ 36, 35 }, .{ 0, 85 }, .{ .back_cut = .{ 104, 0 }, .turn = .{ 134, 0 } }),
-        blade(15, .{ 51, 35 }, .{ 15, 85 }, .{ .long_lunge = .{ 164, 0 } }),
-        blade(30, .{ 30, 65 }, .{ 66, 35 }, .{ .back_cut = .{ 119, 0 }, .turn = .{ 149, 0 } }),
-        .initFill(.{ 20, 46 }),
+    pub const cell_tiles = [2]u8{
+        blade_room.cell_px[0] / tile_px,
+        blade_room.cell_px[1] / tile_px,
     };
-    pub const pounce = [2]u8{ 74, 46 };
+    const Blocks = std.enums.EnumArray(Arc, [2]u8);
+    // a block: a row of frames per facing (right, down, up); all blocks and smear sets in rows
+    // 80-139 cols 104-207. A class never shows the branch arcs it has no move for: those
+    // point at its nearest arc
+    const classes = [_]Blocks{
+        blade(.{ 104, 80 }, .{ 124, 80 }, .{ 144, 80 }, .{ 164, 80 }, .{
+            .sweep = .{ 184, 80 },
+            .back_cut = .{ 104, 92 },
+            .turn = .{ 124, 92 },
+        }),
+        blade(.{ 144, 92 }, .{ 164, 92 }, .{ 184, 92 }, .{ 104, 104 }, .{
+            .sweep = .{ 124, 104 },
+            .long_lunge = .{ 144, 104 },
+        }),
+        blade(.{ 164, 104 }, .{ 184, 104 }, .{ 104, 116 }, .{ 124, 116 }, .{
+            .stab = .{ 144, 116 },
+            .back_cut = .{ 164, 116 },
+            .turn = .{ 184, 116 },
+        }),
+        .initFill(.{ 104, 128 }),
+    };
+    pub const pounce = [2]u8{ 124, 128 };
 
-    fn blade(tx: u8, sweep: [2]u8, stab: [2]u8, own: anytype) Blocks {
+    fn blade(swing: [2]u8, back: [2]u8, chop: [2]u8, thrust: [2]u8, own: anytype) Blocks {
         var out = Blocks.init(.{
-            .swing = .{ tx, 65 },
-            .back = .{ tx, 76 },
-            .chop = .{ 45 + tx, 76 },
-            .thrust = .{ tx, 85 },
-            .sweep = sweep,
-            .stab = stab,
-            .back_cut = .{ tx, 76 },
-            .turn = sweep,
-            .long_lunge = .{ tx, 85 },
+            .swing = swing,
+            .back = back,
+            .chop = chop,
+            .thrust = thrust,
+            .sweep = swing,
+            .stab = thrust,
+            .back_cut = back,
+            .turn = swing,
+            .long_lunge = thrust,
         });
         for (std.meta.fieldNames(@TypeOf(own))) |a| out.set(@field(Arc, a), @field(own, a));
+        if (!@hasField(@TypeOf(own), "turn")) out.set(.turn, out.get(.sweep));
         return out;
     }
 
@@ -180,33 +201,31 @@ pub const sword = struct {
     const sets = [_]Sets{
         .init(.{
             .baked = null,
-            .late = stacked(179),
-            .finisher = stacked(191),
+            .late = stacked(144),
+            .finisher = stacked(152),
             .late_heavy = null,
-            .lunge = in_row(152),
+            .lunge = stacked(160),
         }),
         .init(.{
             .baked = null,
             .late = null,
-            .finisher = stacked(197),
-            .late_heavy = in_row(134),
+            .finisher = stacked(168),
+            .late_heavy = stacked(176),
             .lunge = null,
         }),
         .init(.{
             .baked = null,
-            .late = stacked(185),
-            .finisher = in_row(116),
+            .late = stacked(184),
+            .finisher = stacked(192),
             .late_heavy = null,
-            .lunge = in_row(170),
+            .lunge = stacked(200),
         }),
     };
 
     fn stacked(tx: u8) Smeared {
-        return .{ .right = .{ tx, 0 }, .down = .{ tx, 3 }, .up = .{ tx, 6 } };
-    }
-
-    fn in_row(tx: u8) Smeared {
-        return .{ .right = .{ tx, 13 }, .down = .{ tx + 6, 13 }, .up = .{ tx + 12, 13 } };
+        const ty = 128;
+        const h = cell_tiles[1];
+        return .{ .right = .{ tx, ty }, .down = .{ tx, ty + h }, .up = .{ tx, ty + 2 * h } };
     }
 
     pub fn smeared(class: u8, smear: Smear) ?Smeared {
@@ -224,7 +243,7 @@ pub const sword = struct {
                 .up => s.up,
             };
             const k: u8 = @intCast(phase - smeared_phases[0]);
-            return glowing(cell(at[0] + 3 * k, at[1]));
+            return glowing(cell(at[0] + cell_tiles[0] * k, at[1]));
         };
         return switch (dir) {
             .right, .left => right(b)[phase],
@@ -234,20 +253,20 @@ pub const sword = struct {
     }
 
     pub fn right(b: [2]u8) [frames]u32 {
-        return strip3(b[0], b[1]);
+        return row(b[0], b[1]);
     }
 
     pub fn down(b: [2]u8) [frames]u32 {
-        return strip3(b[0], b[1] + 3);
+        return row(b[0], b[1] + cell_tiles[1]);
     }
 
     pub fn up(b: [2]u8) [frames]u32 {
-        return strip3(b[0], b[1] + 6);
+        return row(b[0], b[1] + 2 * cell_tiles[1]);
     }
 
-    fn strip3(tx: u8, ty: u8) [frames]u32 {
+    fn row(tx: u8, ty: u8) [frames]u32 {
         var out: [frames]u32 = undefined;
-        for (&out, 0..) |*c, i| c.* = glowing(cell(tx + 3 * @as(u8, @intCast(i)), ty));
+        for (&out, 0..) |*c, i| c.* = glowing(cell(tx + cell_tiles[0] * @as(u8, @intCast(i)), ty));
         return out;
     }
 };
