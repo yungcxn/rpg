@@ -8,7 +8,7 @@
 const std = @import("std");
 
 pub const out_dir = "agent/reference/kitframes";
-const vampire_face = "agent/temp/art/vampire/face_right.txt 2.9 0.4";
+const vampire_face = "agent/workfiles/art/vampire/face_right.txt 2.9 0.4";
 const wolf_jaw = "0.5 9";
 
 const Shot = struct {
@@ -55,7 +55,8 @@ fn look_job(comptime look: []const u8) Job {
 
 fn wolf_job(comptime lv: usize) Job {
     const n = std.fmt.comptimePrint("{d}", .{lv});
-    const paste = "cell 32 48 paste face agent/temp/art/werewolf/face_" ++ n ++ ".txt " ++ wolf_jaw;
+    const wolf_face = "agent/workfiles/art/werewolf/face_" ++ n ++ ".txt ";
+    const paste = "cell 32 48 paste face " ++ wolf_face ++ wolf_jaw;
     return .{
         .name = "werewolf_" ++ n,
         .script = "kits_wolf.py",
@@ -109,9 +110,9 @@ pub fn main(init: std.process.Init) !void {
         var env = try init.environ_map.clone(arena);
         if (job.env_key.len > 0) try env.put(job.env_key, job.env_value);
         const tri = try std.fmt.allocPrint(arena, "{s}/{s}.tri", .{ out_dir, job.name });
-        const script = try std.fmt.allocPrint(arena, "agent/temp/blender/{s}", .{job.script});
+        const script = try std.fmt.allocPrint(arena, "agent/workfiles/blender/{s}", .{job.script});
         defer cwd.deleteFile(io, tri) catch {};
-        const export_py = "agent/temp/blender/export.py";
+        const export_py = "agent/workfiles/blender/export.py";
         _ = try run(io, arena, &env, &.{
             "blender", "-b", "--factory-startup", "-P", export_py, "--", script, tri,
         }, false);

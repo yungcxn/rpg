@@ -1,6 +1,6 @@
 //! the packed blade frames: every blade, claw and smear spec, packed under the sheet
 
-// the specs are the source (assets/blades/<name>_<facing>.txt, kb/blade-atlas.txt); tools/bladepack
+// the specs are the source (assets/blades/<name>_<facing>.txt, kb/blade-atlas.txt); the derive step
 // renders each frame in the blade cell (blade_room.zig), keeps its inked tiles as one box and
 // packs the boxes under the sheet; the game draws a box at its offset in the cell
 const std = @import("std");
@@ -76,7 +76,7 @@ pub const Table = [names.len][looks][facings.len][max_frames]Frame;
 pub const Hits = [weapons][looks][hit_frames]Frame;
 pub const Pack = struct { blades: Table, hits: Hits };
 
-// a lazy decl, not a comptime block: tools/bladepack.zig imports this file for the names and
+// a lazy decl, not a comptime block: tools/derive/bladepack.zig imports this for the names and
 // the layout alone
 const pack: Pack = blk: {
     @setEvalBranchQuota(1_000_000);

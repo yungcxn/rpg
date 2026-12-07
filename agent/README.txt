@@ -6,7 +6,7 @@ project:
 - zig 0.17.1 at ~/.local/share/zig/0.17.1, its lib/std is the api truth (kb/zig-0.17.txt).
 - dependencies: vulkan, glfw, libc. Nothing else.
 - tool language for agent/tools: zig std only. Exceptions (the user): python for blender
-  only (agent/temp/blender/, 2026-11-30); lean 4 core for proofs (proofs/, 2026-12-02).
+  only (agent/workfiles/blender/, 2026-11-30); lean 4 core for proofs (proofs/, 2026-12-02).
 - agent docs are plain .txt: no headings, bold, tables or backticks, 100 cols (linecap
   checks). Only what costs time to find again; no history (that is the log).
 - the code is the first source of truth (the user 2026-12-05, permanent): what the code can
@@ -25,16 +25,19 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   then player fight machines land audio, the Game hub, then view (drawing) ui dev on top.
   A system never imports Game or view; the world map imports only leaf kind files.
 - assets/: the game's sources, one place per asset (kb/design.txt game sources): the pngs are
-  the drawn art. sheet.png, normals.png, elevation.png; tools/afterimages.zig derives the art
-  made from them (its rows stay empty in the pngs), tools/sheet.zig bakes them at build.
-  blades/: the blade, claw and smear specs; tools/bladepack.zig renders and packs them under
+  the drawn art. sheet.png, normals.png, elevation.png, menu.png; tools/derive.zig adds the art
+  made from them or from code (afterimages, beam chunks, plateau elevation, flat normals of
+  derived.txt, the card rows; those regions stay empty in the pngs, a drawn px fails the
+  build), then tools/sheet.zig and tools/menu.zig bake them.
+  blades/: the blade, claw and smear specs; tools/derive.zig renders and packs them under
   the sheet at build (kb/blade-atlas.txt). tools/art/ (module art): the art libs the bakes and
   agent/tools share (Grid, draw, png files, palette, blade looks, the grader); agent/ imports
-  it, never back. agent/ is only tooling: agent/temp/ the art working files (px drift).
+  it, never back. agent/ is only tooling: agent/workfiles/ the art working files
+  behind the pngs (models, recipes, grids; the pngs stay the source).
   menu.png (big menu art, the skill tree, 16 colors) is the second atlas: tools/menu.zig bakes
   it, a Size.menu sprite samples it (no material); menu_spots.txt the 55 node spots + twigs
   (tools/spots.zig parses it into a blob src/game/player/tree/spots.zig reads; the tree model:
-  agent/temp/blender/tree_menu.py).
+  agent/workfiles/blender/tree_menu.py).
   The atlas is 960 wide: the tree (sky baked in) 720 high, under it the node buds per branch,
   rings, hold arcs and the info boards (src/game/art/tree_parts.zig says where; a test checks).
   tools/sfx.zig renders src/game/audio/sounds.zig and encodes it adpcm in a build step (only on a
@@ -197,13 +200,9 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   (playbooks/lanes.txt; open.json by entry id); status writes nothing, merge exits 1 on
   conflicts.
 - flora (zig build flora -- <cmd>): patch | spikes | bend | front: flower patches from the
-  user's heads, tall plant cells, as px grids (agent/temp/art/flora/recipe.txt builds every flora
-  grid, sheet.txt places them).
-- blender: agent/temp/blender/export.py + one module per character (playbooks/3d-pixel.txt).
-- px drift [check] | mark <asset>... | rect <asset> <sheet|menu> <tx> <ty> <w> <h>: the art
-  working files (agent/temp/art per asset, agent/temp/blender) feed pngs that stay the source;
-  agent/temp/drift.txt holds each asset's tiles and their hash at its last paste, drift lists
-  the assets changed since (hand edits: px patch before a rerun). Rasterize stamps its own.
+  user's heads, tall plant cells, as px grids (agent/workfiles/art/flora/recipe.txt builds every
+  flora grid, sheet.txt places them).
+- blender: agent/workfiles/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 
 status (agent/):
 - open.json, the worklog (the user 2026-12-05/06): only entries, each with id, title (70

@@ -1,0 +1,4 @@
+# house b into the sheet (art.houses.b): HOUSE=b blender -b --factory-startup -P
+# agent/workfiles/blender/export.py -- agent/workfiles/blender/house.py /tmp/b.tri, then
+# zig build px -- rasterize /tmp/b.tri agent/workfiles/art/house/sheet_b.txt
+house 62 54 relief tex stone agent/workfiles/art/house/cliff.txt tex stone_dark agent/workfiles/art/house/cliff.txt

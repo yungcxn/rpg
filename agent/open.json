@@ -672,19 +672,6 @@
       "est": 240
     },
     {
-      "id": "derived-art-build",
-      "title": "build bakes derived art: elevate, flatnormals, beam chunks, card art",
-      "state": "ready",
-      "at": "2026-12-08 00:50",
-      "after": [],
-      "notes": [
-        "kb/design.txt game sources 12-08: assets/derived.txt lists regions, tools/derive.zig",
-        "afterimages.zig becomes derive.zig; regions of elevate/flatnormals recovered by scan",
-        "beam from chunk.zig and px cards render at build; font styles from font_b.txt?"
-      ],
-      "est": 240
-    },
-    {
       "id": "weapon-levels-4",
       "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
       "state": "ready",
@@ -868,7 +855,7 @@
       "notes": [
         "art.cyborg.look.move.right grades 34 (grades.txt): pillow shading on the arm plate",
         "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
-        "then rerun blender cyborg_game.py and px rasterize (agent/temp/art/cyborg/sheet.txt)"
+        "then rerun blender cyborg_game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
       ]
     },
     {

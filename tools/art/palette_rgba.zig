@@ -2,6 +2,8 @@
 
 const std = @import("std");
 const palette = @import("palette");
+const png = @import("png");
+const Grid = @import("Grid.zig");
 
 pub fn index_of(p: *const [4]u8) !u8 {
     if (p[3] == 0) return 0;
@@ -14,6 +16,17 @@ pub fn rgba_of(i: u8) [4]u8 {
     if (i == 0) return .{ 0, 0, 0, 0 };
     const c = palette.rgb[i];
     return .{ @truncate(c >> 16), @truncate(c >> 8), @truncate(c), 255 };
+}
+
+/// a png region (px x, y, w, h) as palette indices
+pub fn grid_of(gpa: std.mem.Allocator, img: png.Rgba, region: [4]usize) !Grid {
+    const x0, const y0, const w, const h = region;
+    if (x0 + w > img.w or y0 + h > img.h) return error.OutsideSheet;
+    const px = try gpa.alloc(u8, w * h);
+    for (0..h) |y| for (0..w) |x| {
+        px[y * w + x] = try index_of(img.at(x0 + x, y0 + y));
+    };
+    return .{ .w = w, .h = h, .px = px };
 }
 
 pub fn opaque_of(i: u8) [4]u8 {

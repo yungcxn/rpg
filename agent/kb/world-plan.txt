@@ -56,7 +56,7 @@ src/game/land/world.zig. Measured = counted on pixels; estimate = the agent's ju
   - the agent's (px grids or px shape; "amateur" 2026-11-28, "below release" 2026-11-29):
     sign, chest, thorns, mushrooms, lamp, vending, pole, cable, car, pot, rock, bush,
     fence, ledge (cut from the user's ring), bridge, puddle, well, dish, the 5x4 house
-    (agent/temp/art/house.txt), the plateau stamps 46..104,65..75 (the user's cliff texture in
+    (agent/workfiles/art/house.txt), the plateau stamps 46..104,65..75 (the user's cliff texture in
     the agent's cross shapes).
 
 1. the current world: weak spots and what reads well
@@ -194,7 +194,7 @@ B. 3d kit assembled per house in blender, one render per house, cut into tiles (
 - code (least: the plateau path already does all of it): the house is a stamp on the
   overlay layer (world.stamp marks every drawn tile solid: collision by silhouette, the
   snes way, no occlusion code); elevation and normals from the render (new raster output,
-  or px elevate on the cut); terrain blocks and box shadows follow stamps already
+  or a plateau stamp the build elevates); terrain blocks and box shadows follow stamps already
   (world.terrain_blocks); map texels already light at their height; a door thing at the
   door tile; windows glow (cell glow bit) and a warm Light per window at night (like the
   lamps); a house Place for sound (world.stamp marks every stamp but the pond as cliff).

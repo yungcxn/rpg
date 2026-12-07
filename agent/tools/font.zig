@@ -1,7 +1,7 @@
 //! bakes a letter grid font into sheet cells in the game's styles
 
-// bakes a letter grid font (agent/temp/art/ui/font_b.txt: `glyph <c>` then rows of `.` and `W`,
-// the same rows for every glyph, the last two below the baseline) into sheet cells, one 16 px
+// bakes a letter grid font (agent/workfiles/art/ui/font_b.txt: `glyph <c>` then rows of `.` and
+// `W`, the same rows for every glyph, the last two below the baseline) into sheet cells, one 16 px
 // cell per glyph in file order, in one of the game's styles:
 //   plain    snow, an ink drop shadow 1 px down right
 //   bold     the shape and its copy 1 px right (an overrides file may redraw glyphs), shadow

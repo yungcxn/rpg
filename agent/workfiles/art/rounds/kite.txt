@@ -1,0 +1,11 @@
+kite and reel, round 1 (lane kite, 2026-12-06): look B (spool walker, diamond kite, picked
+2026-12-03) from agent/workfiles/blender/kite.py onto the sheet, rows 117..120 from tile 36.
+changed: the crank was 2.8 px inside a 4.6 px flange (lost at 1x): now 6.4 px, iron arm, brass
+  knob, resting at the back, so the crank side is the reel's back (survives the left mirror).
+  new shots: wind (a quarter turn a frame, a strain bob every other one: grade said stiff at
+  82 with only the crank moving), haul, stall, kite dive.
+checks: grade 96..100 all 18 strips, specks 0, churn pass, each frame one island.
+page: ~/Documents/rpg-review/2026-12-06-kite (crank at 1x, wire and shadow mock, states, kite).
+verdict: waits.
+kept: look B's spool, legs, hooded lamp, diamond kite with bowed red tail.
+never again: a part meant to read at 1x drawn inside another part's outline.

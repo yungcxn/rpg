@@ -1,0 +1,6 @@
+# a tall tree, 2x5: the user's tree with a bole repeated in its trunk (px compose)
+size 32 80
+frame
+grid agent/workfiles/art/flora/trunk.txt 0 50
+grid agent/workfiles/art/flora/bole.txt 0 34
+grid agent/workfiles/art/flora/crown.txt 0 0

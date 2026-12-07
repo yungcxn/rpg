@@ -48,8 +48,8 @@ facts of this sheet:
   axis); rows 160 on are the build's blade pack.
 - Sheet rows: 6-9 particle shapes (cols 0-31: 8 shapes, 2 per row, one cell per palette
   color, the pixel at 2,13 is the origin; the seed shape two-tone: its color plus
-  palette.warm above; particles.shape_cell, flat normals at height 0 via
-  px flatnormals 0 6 32 4), 41 robot, 42-43 dummy, straw, stamina pieces (copied from the
+  palette.warm above; particles.shape_cell, flat normals at height 0 by the build:
+  assets/derived.txt), 41 robot, 42-43 dummy, straw, stamina pieces (copied from the
   user's capsule at 0,25), weather particles, 44 font, 45 ui pieces, 46 grass decor,
   47 items, 48-49 cloak drafts, 50 small world things, 51-54 lamp, vending machine, power
   pole, car, 55 pot rock bush bits ripple, fence (cols 7-9: left end, middle, right end), 56
@@ -61,18 +61,20 @@ facts of this sheet:
   band's rows 0-8), 65-75 from col 46 plateaus; houses
   (art.houses): 54-61 cols 62-68 b, 55-61 cols 69-78 c.
 - UI (kb/ui.txt): font b, one face a row in art.font.chars order, cols 0-69: plain 44,
-  bold 19, cursive 20, dark 94, gild 95 (px font bakes them from agent/temp/art/ui); row 44 cols
-  70-91 stamina pieces; row 45: talk bubble and arrow 9-10, plate, tabs, keycaps, cursor,
+  bold 19, cursive 20, dark 94, gild 95 (px font bakes them from agent/workfiles/art/ui); row 44
+  cols 70-91 stamina pieces; row 45: talk bubble and arrow 9-10, plate, tabs, keycaps, cursor,
   static, heart chips and weapon signs 41-91; pad glyphs row 84 cols 90-97, row 85 cols
   90-96. Free to grow into: row 43 from col 17, rows
   41-42 from col 11, rows 63-64 cols 8-23, rows 74-75 cols 0-45, and everything right of
   col 40 above row 65 except rows 19-20 and 44-45.
 - Skill tree (assets/menu.png rows 0-720, layout in README): never edited by hand. Change
-  agent/temp/blender/tree_menu.py, export it (blender -b --factory-startup -P agent/temp/blender/
-  export.py -- agent/temp/blender/tree_menu.py out.tri, about 3 min, heavy.zig), then
+  agent/workfiles/blender/tree_menu.py, export it (blender -b --factory-startup -P
+  agent/workfiles/blender/
+  export.py -- agent/workfiles/blender/tree_menu.py out.tri, about 3 min, heavy.zig), then
   zig build px -- tree out.tri bakes the render over the sky (rows 612-631 are the dithered
   haze, sky_at in px/tree_bake.zig); px raster out.tri tree prints the grid and the structure
-  and botany problems, which also fail the bake. Under row 720: px treebuds, px cards.
+  and botany problems, which also fail the bake. Under row 720: px treebuds;
+  the card rows under menu.png's 81 drawn rows the build draws (tools/art/cards.zig).
 
 normals and height (assets/normals.png):
 
@@ -88,13 +90,13 @@ normals and height (assets/normals.png):
   is shadowed when a taller pixel lies between it and a light (up to 12 art px).
 - Terrain elevation (assets/elevation.png, same layout): red = art px a pixel stands
   above its ground point, alpha > 0 marks it. Plateau tops stand at their cliff height, a
-  cliff face pixel at its height above the foot. Derive it for a new plateau stamp with
-  zig build px -- elevate <tx> <ty> <w> <h> (south faces from the bottom per column, the
+  cliff face pixel at its height above the foot. A plateau_* stamp in src/game/art/stamps.zig
+  gets it from the build (tools/art/elevate.zig: south faces from the bottom per column, the
   top up to the outside ground, side walls and ramp gaps from the usual face height, one
   feet row per face, 1-3 px holes filled, ramps sloped: a grass run of 8+ px open to the
-  ground rises straight inward over 2 face heights), look at it, retouch by hand if needed.
+  ground rises straight inward over 2 face heights); its rect stays empty in elevation.png.
   A rendered stamp (a house) takes its heights and normals from the render instead: px
-  rasterize with relief on the spec line (agent/temp/art/house/sheet_<house>.txt).
+  rasterize with relief on the spec line (agent/workfiles/art/house/sheet_<house>.txt).
   Placed stamps then throw block shadows (world.terrain_blocks: per column the height of
   each footprint row) and their tops and faces are lit at their height. Cliffs stay at or
   under max_lift (80, a world test checks). Sprites on a plateau would need a height too.

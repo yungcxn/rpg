@@ -18,7 +18,7 @@ wing arms (4 tiles wide).
 - passive: half a heart per 4 robot hp; option: the gauge drains faster by day
 - risk: the face (3d faces read as masks at 10 px): a drawn head per facing
 - look concepts (lane vampire 2026-12-03, review ~/Documents/rpg-review/2026-12-03-vampire):
-  agent/temp/blender/vampire.py loads player.py (bone names, parents, walk keys) and stretches
+  agent/workfiles/blender/vampire.py loads player.py (bone names, parents, walk keys) and stretches
   the rig to ~34 px (head 8 px, legs 10 px; the player 22 px, the wolf 30), a 64x48 export
   cut to 32x48 on the player's feet; VAMPIRE=a|b|c: a the count (floor cloak over the
   arms, a fan collar behind the head, wine inside, slicked hair with a widow's peak), b
@@ -27,7 +27,7 @@ wing arms (4 tiles wide).
   cloak hung from two wing points at the shoulders, a scalloped hem). Shots vamp_idle,
   vamp_walk (the player's walk keys), vamp_sig (a, c: the flare, risen with the cloak
   thrown open; b: a talon lunge) per facing down up right; MARKS face (a face bone in
-  front of the head). Faces: agent/temp/art/vampire/face_down.txt and face_right.txt (take c of
+  front of the head). Faces: agent/workfiles/art/vampire/face_down.txt and face_right.txt (take c of
   vamp-wolf-2 px for px: a pink eye px with red beside it, sky skin, snow cheek, wine lips;
   drawn unlit, any hour, node or not: view/scene/vampire_eyes.zig); none from behind. Materials
   raster.zig vampire_coat
@@ -100,7 +100,8 @@ range looking but short in game (a design step for later).
 - risk: the arm must read at 32 px without the form reading as a robot; a sand visor
   may look like a robot lamp, snow is safer
 - look concepts (lane cyborg 2026-12-03, review ~/Documents/rpg-review/2026-12-03-cyborg):
-  agent/temp/blender/cyborg.py loads player.py (rig, parts) and swaps the right arm, CYBORG=a|b|c
+  agent/workfiles/blender/cyborg.py loads player.py (rig, parts) and swaps the right arm,
+  CYBORG=a|b|c
   (big, huge, lean piston arm; tattered hem, cape torn off the arm side, shredded short);
   drawn heads with a visor (sand brow plate, ink housing, one px snow lens; b's in
   head_*_b.txt, A's in git at 331b0e5, head_*.txt now lane cyborg3's lens). What held: soft
@@ -115,7 +116,7 @@ range looking but short in game (a design step for later).
   are dead, CYBORG=s and CYBORG_SCHEME never reached cyborg.py): drawn arm, schemes, lens,
   saber (lane cyborg2 2026-12-03, review
   ~/Documents/rpg-review/2026-12-03-cyborg2, LEFT old A, RIGHT a scheme): CYBORG=s hides
-  the 3d right arm and pastes agent/temp/art/cyborg/arm_<facing>.txt at the arm mark
+  the 3d right arm and pastes agent/workfiles/art/cyborg/arm_<facing>.txt at the arm mark
   (upperarm.R), beam_<facing>.txt under it, the slash per frame (arm_slashN, beam_slashN,
   frames N, cell 64). Stamp roles: k ink, n base, p lit, W snow, i accent; a scheme is a
   sed recolor of n p i: night n p i (navy, violet lit, pink), plum w p l, orchid p i l;

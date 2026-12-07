@@ -14,27 +14,63 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     const palette = b.createModule(.{ .root_source_file = b.path("src/game/art/palette.zig") });
-    // the drawn pngs plus the art derived from them (tools/afterimages.zig): every step reads these
-    const afterimages_mod = b.createModule(.{
-        .root_source_file = b.path("tools/afterimages.zig"),
-        .target = b.graph.host,
-        .optimize = .fast,
-        .imports = &.{.{ .name = "palette", .module = palette }},
-    });
-    const afterimages = b.addRunArtifact(b.addExecutable(.{
-        .name = "afterimages",
-        .root_module = afterimages_mod,
-    }));
-    for ([_][]const u8{ "sheet", "normals", "elevation" }) |drawn| {
-        afterimages.addFileArg(b.path(b.fmt("assets/{s}.png", .{drawn})));
-    }
-    const sheet_png = afterimages.addOutputFileArg("sheet.png");
-    const normals_png = afterimages.addOutputFileArg("normals.png");
-    const elevation_png = afterimages.addOutputFileArg("elevation.png");
+    // golden frames are png files (tools/png.zig, also the sheet and px tools' codec)
+    const png = b.createModule(.{ .root_source_file = b.path("tools/png.zig") });
     // the blade overlay cell's room: the game's sword overlay and the blade pack share it
     const blade_room = b.createModule(.{
         .root_source_file = b.path("src/game/art/blade_room.zig"),
     });
+    // the art libs (tools/art.zig) the build's bakes and the agent's tools share
+    const art_imports = [_]std.Build.Module.Import{
+        .{ .name = "png", .module = png },
+        .{ .name = "palette", .module = palette },
+        .{ .name = "blade_room", .module = blade_room },
+    };
+    const art = b.createModule(.{
+        .root_source_file = b.path("tools/art.zig"),
+        .imports = &art_imports,
+    });
+    // the beam chunk cells the derive step draws (src/game/art/chunk.zig, also the game's)
+    const chunk = b.createModule(.{ .root_source_file = b.path("src/game/art/chunk.zig") });
+    const blob = b.createModule(.{ .root_source_file = b.path("tools/blob.zig") });
+    const derive_imports = [_]std.Build.Module.Import{
+        .{ .name = "blob", .module = blob },
+        .{ .name = "blade_room", .module = blade_room },
+        .{ .name = "blade_pack", .module = b.createModule(.{
+            .root_source_file = b.path("src/game/art/blade_pack.zig"),
+            .imports = &.{.{ .name = "blob", .module = blob }},
+        }) },
+        .{ .name = "png", .module = png },
+        .{ .name = "palette", .module = palette },
+        .{ .name = "art", .module = art },
+        .{ .name = "chunk", .module = chunk },
+        .{ .name = "stamps", .module = b.createModule(.{
+            .root_source_file = b.path("src/game/art/stamps.zig"),
+        }) },
+    };
+    // the drawn pngs plus the art derived from them, from code and from the blade specs
+    // (tools/derive.zig): every step reads these
+    const derive = b.addRunArtifact(b.addExecutable(.{
+        .name = "derive",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/derive.zig"),
+            .target = b.graph.host,
+            .optimize = .fast,
+            .imports = &derive_imports,
+        }),
+    }));
+    for ([_][]const u8{ "sheet", "normals", "elevation", "menu" }) |drawn| {
+        derive.addFileArg(b.path(b.fmt("assets/{s}.png", .{drawn})));
+    }
+    derive.addFileArg(b.path("assets/derived.txt"));
+    const sheet_png = derive.addOutputFileArg("sheet.png");
+    const normals_png = derive.addOutputFileArg("normals.png");
+    const elevation_png = derive.addOutputFileArg("elevation.png");
+    const menu_png = derive.addOutputFileArg("menu.png");
+    const pack_bin = derive.addOutputFileArg("blade_pack.bin");
+    for (blade_pack.names) |spec| for (blade_pack.facings) |facing| {
+        derive.addFileArg(b.path(b.fmt("assets/blades/{s}_{s}.txt", .{ spec, facing })));
+    };
     const normals = b.createModule(.{
         .root_source_file = b.path("src/engine/renderers/vk/spirv/normals.zig"),
     });
@@ -63,14 +99,12 @@ pub fn build(b: *std.Build) void {
         .optimize = .fast,
         .imports = &tool_imports,
     });
-    const menu_png = b.path("assets/menu.png");
     const menu_tool = b.addExecutable(.{ .name = "menu", .root_module = menu_tool_mod });
     const run_menu = b.addRunArtifact(menu_tool);
     run_menu.addFileArg(menu_png);
     const menu_bin = run_menu.addOutputFileArg("menu.bin");
 
-    // comptime data as blobs (tools/blob.zig): a host tool writes, the game reads with readInt
-    const blob = b.createModule(.{ .root_source_file = b.path("tools/blob.zig") });
+    // comptime data as blobs (tools/blob.zig, the module above): a host tool writes, the game reads
     const blob_tests_mod = b.createModule(.{
         .root_source_file = b.path("tools/blob.zig"),
         .target = b.graph.host,
@@ -205,8 +239,6 @@ pub fn build(b: *std.Build) void {
     game.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
     game.addAnonymousImport("menu", .{ .root_source_file = menu_bin });
     game.addAnonymousImport("spots", .{ .root_source_file = spots_bin });
-    // golden frames are png files (tools/png.zig, also the sheet and px tools' codec)
-    const png = b.createModule(.{ .root_source_file = b.path("tools/png.zig") });
     game.addImport("png", png);
     game.addAnonymousImport("material", .{ .root_source_file = material_bin });
     game.addAnonymousImport("sfx_adpcm", .{ .root_source_file = sfx_adpcm });
@@ -254,16 +286,6 @@ pub fn build(b: *std.Build) void {
     tool_tests_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
     menu_tool_mod.addAnonymousImport("menu_png", .{ .root_source_file = menu_png });
     menu_tool_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
-    // the art libs (tools/art.zig) the blade pack and the agent's tools share
-    const art_imports = [_]std.Build.Module.Import{
-        .{ .name = "png", .module = png },
-        .{ .name = "palette", .module = palette },
-        .{ .name = "blade_room", .module = blade_room },
-    };
-    const art = b.createModule(.{
-        .root_source_file = b.path("tools/art.zig"),
-        .imports = &art_imports,
-    });
     const art_tests_mod = b.createModule(.{
         .root_source_file = b.path("tools/art.zig"),
         .target = b.graph.host,
@@ -303,34 +325,7 @@ pub fn build(b: *std.Build) void {
     run_listen.addPassthruArgs();
     run_listen.has_side_effects = true;
     b.step("listen", "Ambience clips as wav, see tests/listen.zig").dependOn(&run_listen.step);
-    // the blade specs (assets/blades) packed under the sheet (kb/blade-atlas.txt): the sheet
-    // tool appends the png, the game reads where each frame went
-    const bladepack_mod = b.createModule(.{
-        .root_source_file = b.path("tools/bladepack.zig"),
-        .target = b.graph.host,
-        .optimize = .ReleaseFast,
-        .imports = &.{
-            .{ .name = "art", .module = art },
-            .{ .name = "blob", .module = blob },
-            .{ .name = "blade_room", .module = blade_room },
-            .{ .name = "png", .module = png },
-        },
-    });
-    bladepack_mod.addImport("blade_pack", b.createModule(.{
-        .root_source_file = b.path("src/game/art/blade_pack.zig"),
-        .imports = &.{.{ .name = "blob", .module = blob }},
-    }));
-    const run_pack = b.addRunArtifact(b.addExecutable(.{
-        .name = "bladepack",
-        .root_module = bladepack_mod,
-    }));
-    run_pack.addFileArg(sheet_png);
-    const pack_png = run_pack.addOutputFileArg("blades.png");
-    const pack_bin = run_pack.addOutputFileArg("blade_pack.bin");
-    for (blade_pack.names) |spec| for (blade_pack.facings) |facing| {
-        run_pack.addFileArg(b.path(b.fmt("assets/blades/{s}_{s}.txt", .{ spec, facing })));
-    };
-    run_sheet.addFileArg(pack_png);
+    // where each blade frame went in the pack (tools/derive/bladepack.zig, kb/blade-atlas.txt)
     for ([_]*std.Build.Module{ sim_host, game, sim }) |m| {
         m.addAnonymousImport("blade_pack", .{ .root_source_file = pack_bin });
     }
@@ -346,8 +341,6 @@ pub fn build(b: *std.Build) void {
         },
     });
     px_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
-    // the beam chunks px beam writes and the game strings (one definition)
-    px_mod.addAnonymousImport("chunk", .{ .root_source_file = b.path("src/game/art/chunk.zig") });
     const px = b.addExecutable(.{ .name = "px", .root_module = px_mod });
     // installed so zig build install compiles it: a tool only run on demand broke unseen
     b.installArtifact(px);
@@ -422,10 +415,10 @@ pub fn build(b: *std.Build) void {
         px_mod,
         art_tests_mod,
         b.createModule(.{
-            .root_source_file = b.path("tools/afterimages.zig"),
+            .root_source_file = b.path("tools/derive.zig"),
             .target = b.graph.host,
             .optimize = optimize,
-            .imports = &.{.{ .name = "palette", .module = palette }},
+            .imports = &derive_imports,
         }),
         flora_mod,
         loud_mod,

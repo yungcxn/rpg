@@ -1,4 +1,0 @@
-# the barn into the sheet (art.houses.barn): HOUSE=barn blender -b --factory-startup -P
-# agent/temp/blender/export.py -- agent/temp/blender/house.py /tmp/barn.tri, then
-# zig build px -- rasterize /tmp/barn.tri agent/temp/art/house/sheet_barn.txt
-house 89 55 relief tex stone agent/temp/art/house/cliff.txt tex stone_dark agent/temp/art/house/cliff.txt
