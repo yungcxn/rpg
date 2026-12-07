@@ -84,7 +84,7 @@ as built:
   "Right hand, 4th"). No headings over the grid, no key footer (the user 2026-12-06: the key
   hints in the bag were ugly; the controls menu lists "Bag: lift, drop"). Page
   2026-12-06-ui-bag: a 6 x 3 (18 places, 232 wide) or b 8 x 3 (24, 268 wide), b built.
-  Places and lift and drop: src/game/Bag.zig (walked whole in its test).
+  Places and lift and drop: src/game/player/Bag.zig (walked whole in its test).
   Decisions there: Esc / options in the bag is its back key (put back, else close), so the
   controls menu no longer opens over the bag; a drop is refused only on the wrong row (the grid
   always has room); a lifted thing draws 4 px over the cursor.
@@ -169,13 +169,13 @@ why it fits our constraints:
   and nails (tree_parts board_text_x, board_name_y), never a guessed inset; a test pins the
   widest possible line inside; every plate screen has a golden image (golden.txt).
 
-text fit (lane text-fit, 2026-12-05): src/game/fit.zig is the one routine
+text fit (lane text-fit, 2026-12-05): src/game/ui/fit.zig is the one routine
 - a text's drawn px come from the font sheet per face at comptime (fit.extent: shadow down
   right on plain, bold and gild, none on dark, the cursive lean and lead, the wave 1 up, a
   person's drop 1 down); a test ties extent to the sprites ink draws. No glyph width is
   hard coded: a new face rebakes every limit.
 - fit.Space is a box's inner size, taken from the art (plate.rim measures the window navy,
-  3 4 3 4; cards/info.zig measures the card plate and the folio left page with
+  3 4 3 4; player/cards/info.zig measures the card plate and the folio left page with
   fit.flat_rect); edge = margin 1 px between any drawn px (shadow included) and the box edge.
   x_of aligns a row left, center or right by its drawn px, y_of centers a block; wrap puts
   words on rows with the proven dialogue.Rows (limit and max_rows are fields; the model's
@@ -184,12 +184,12 @@ text fit (lane text-fit, 2026-12-05): src/game/fit.zig is the one routine
 - what is checked at comptime: every talk page, bag heading, item name and about, menu title,
   label and footer label against the window navy; every card name against its plate, every
   card about (and name, kind line) against the folio page; every key name against its keycap.
-- waivers: cards/info.zig margin_waivers lists the card names that cannot keep the margin at
+- waivers: player/cards/info.zig margin_waivers lists the card names that cannot keep the margin at
   the current face (a test checks each still needs it, so a smaller face makes it a compile
   error to leave one in).
 - also routed (lane ui-2b): the hud toast and stack digits, tab labels (hud.zig, windows.zig
-  comptime blocks). Card plate and folio seeds derive from art/card_parts.zig (belt, pocket, plate
-  sizes); the plate rims seed from tile_px. Featherweight's name breaks without a hyphen (the
+  comptime blocks). Card plate and folio seeds derive from art/card_parts.zig (belt, pocket,
+  plate sizes); the plate rims seed from tile_px. Featherweight's name breaks without a hyphen (the
   hyphenated line is 1-2 px wider than its plate, a test pins it): a debt line.
 - not routed yet: the tree menu's boxes and tree_parts (lane tree-bud).
 

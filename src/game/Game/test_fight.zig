@@ -1,22 +1,22 @@
 //! tests: the player fights with swings, stamina, spells and juice
 
 const std = @import("std");
-const art = @import("../art.zig");
-const world_mod = @import("../world.zig");
-const Player = @import("../Player.zig");
-const input = @import("../input.zig");
-const lighting = @import("../lighting.zig");
-const dialogue = @import("../dialogue.zig");
-const voice = @import("../voice.zig");
-const items = @import("../items.zig");
-const sfx = @import("../sfx.zig");
-const ambience = @import("../ambience.zig");
-const combat = @import("../combat.zig");
-const spells = @import("../spells.zig");
-const particles = @import("../particles.zig");
-const tripod = @import("../tripod.zig");
+const art = @import("../art/art.zig");
+const world_mod = @import("../land/world.zig");
+const Player = @import("../player/Player.zig");
+const input = @import("../player/input.zig");
+const lighting = @import("../land/lighting.zig");
+const dialogue = @import("../ui/dialogue.zig");
+const voice = @import("../audio/voice.zig");
+const items = @import("../player/items.zig");
+const sfx = @import("../audio/sfx.zig");
+const ambience = @import("../audio/ambience.zig");
+const combat = @import("../fight/combat.zig");
+const spells = @import("../fight/spells.zig");
+const particles = @import("../land/particles.zig");
+const tripod = @import("../machines/tripod.zig");
 const Game = @import("../Game.zig");
-const Tree = @import("../tree.zig");
+const Tree = @import("../player/tree.zig");
 const stamina_rest_ticks = Game.stamina_rest_ticks;
 const Hits = @import("Hits.zig");
 const hit_stop_ticks = Game.hit_stop_ticks;
@@ -382,4 +382,15 @@ test "juice: a parry clangs and flashes, a bolt bursts where it lands, the nova 
     try t.expect(popped and b.bolts.n == 0);
     Hits.cast(&b, .nova);
     try t.expect(b.ring.age == 0 and b.sounds.contains(.nova));
+}
+
+test "a tap's roll lands when its release falls in the longest hit stop" {
+    const pad = @import("../player/pad.zig");
+    var g = Game.init(&world_mod.overworld);
+    var r = pad.plugged(.world);
+    const c = pad.pad_of(&.{.circle});
+    for (0..3) |_| g.step(r.sample(c, .world, .empty));
+    g.hit_stop = 14;
+    for (0..pad.roll_ticks) |_| g.step(r.sample(.{}, .world, .empty));
+    try std.testing.expectEqual(Player.Mode.roll, g.player.mode);
 }

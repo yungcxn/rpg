@@ -1,4 +1,4 @@
-debug view (src/game/debug.zig, built 2026-12-03, lane debug)
+debug view (src/game/dev/debug.zig, built 2026-12-03, lane debug)
 
 The user (2026-12-03): "a debug key where boxes and whatnot are drawn for me and you to know
 e.g. field of detection of certain enemies or state". Details were left to the agent.

@@ -178,7 +178,7 @@ test "the rpg line is found and retargeted, a report parsed, the limit counted" 
     head.decls_len = 2;
     head.stats.cpu_ns_sema = 5 * std.time.ns_per_s;
     try body.appendSlice(gpa, std.mem.asBytes(&head));
-    try body.appendSlice(gpa, "src/game/world.zig\x00");
+    try body.appendSlice(gpa, "src/game/land/world.zig\x00");
     for ([_]struct { []const u8, u64 }{ .{ "overworld", 3 }, .{ "w", 0 } }) |d| {
         try body.appendSlice(gpa, d[0]);
         try body.append(gpa, 0);
@@ -195,7 +195,7 @@ test "the rpg line is found and retargeted, a report parsed, the limit counted" 
     const rep = (try parse(gpa, stream.items)).?;
     try std.testing.expectEqual(5 * std.time.ns_per_s, rep.sema_ns);
     try std.testing.expectEqualStrings("overworld", rep.decls[0].name);
-    try std.testing.expectEqualStrings("src/game/world.zig", rep.decls[0].file);
+    try std.testing.expectEqualStrings("src/game/land/world.zig", rep.decls[0].file);
     try std.testing.expectEqual(1, over_limit(rep.decls, 2000));
     try std.testing.expectEqual(0, over_limit(rep.decls, 3000));
     try std.testing.expectEqual(null, try parse(gpa, &.{}));

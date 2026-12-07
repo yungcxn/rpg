@@ -1,4 +1,4 @@
-particles: what costs time to find again about src/game/particles.zig and src/game/air.zig
+particles: what costs time to find again about src/game/land/particles.zig and src/game/land/air.zig
 
 sheet (rows 6-9, 16 px cells, shape origin pixel at 2,13 of its cell):
 - shape i sits at col i / 8 * 32 + i % 2 * 16 + color, row 6 + i % 8 / 2; col 0 of each

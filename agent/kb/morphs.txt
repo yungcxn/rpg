@@ -29,7 +29,7 @@ wing arms (4 tiles wide).
   thrown open; b: a talon lunge) per facing down up right; MARKS face (a face bone in
   front of the head). Faces: agent/art/vampire/face_down.txt and face_right.txt (take c of
   vamp-wolf-2 px for px: a pink eye px with red beside it, sky skin, snow cheek, wine lips;
-  drawn unlit, any hour, node or not: scene/vampire_eyes.zig); none from behind. Materials
+  drawn unlit, any hour, node or not: view/scene/vampire_eyes.zig); none from behind. Materials
   raster.zig vampire_coat
   (ink navy, blue only lit square), _lining (wine, red only lit), _skin (snow, sky shade),
   _hair (black, navy and blue sheen), _ink (trousers, talons, ribs).

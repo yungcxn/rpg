@@ -1,6 +1,6 @@
 import Proofs.Pieces
 
-/-! the player's health in half hearts (src/game/health.zig): a hit takes away saturating,
+/-! the player's health in half hearts (src/game/player/health.zig): a hit takes away saturating,
 a death is a hit that leaves nothing and the respawn refills to full, healing stops at full. -/
 
 namespace Health

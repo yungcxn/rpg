@@ -1,4 +1,4 @@
-# banger Turnabout (src/game/robots/Moves.zig): a hit from its east side turns its cone west;
+# banger Turnabout (src/game/machines/robots/Moves.zig): a hit from its east side turns its cone west;
 # the bang a moment later hits the player standing 2 tiles west of it for 2 half hearts
 pause
 clock 12

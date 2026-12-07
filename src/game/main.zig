@@ -13,7 +13,7 @@ const pad = sim.pad;
 const control = sim.control;
 const R = engine.Renderer;
 const png = @import("png");
-const golden = @import("golden.zig");
+const golden = @import("dev/golden.zig");
 
 const Options = struct {
     ctl: []const u8 = "",

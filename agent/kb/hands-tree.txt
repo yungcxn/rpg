@@ -149,7 +149,7 @@ levels, the human, development start):
   cyborg's blaster = cannon level 1). Later levels are tree nodes bought with enhancers.
 - a chain of levels: each node's parent is the level below; the first node has no parent
   (its tool or form is the gate, not a node). No cross parents.
-- names: every node below is an idea only; node names: the user picks (ids in tree/nodes.zig
+- names: every node below is an idea only; node names: the user picks (ids in player/tree/nodes.zig
   are placeholders).
 - no story or side path split: a gate (a big rock too) may block the way on; the player stays
   locked out until they find out how (discovery is enforced).
@@ -217,14 +217,14 @@ N levels 1, then 2s, the last 3 (a chain of 2: 1 and 3; a lone level 2).
 - respec (rec, q7): free at the well (a rest point later): every node back, every enhancer
   back. Elsewhere bought is bought.
 
-the menu (part 2, built 2026-12-05, lane tree: src/game/tree/menu.zig, scene/tree_menu.zig):
+the menu (part 2, built 2026-12-05, lane tree: player/tree/menu.zig, view/scene/tree_menu.zig):
 - as built: one tree, no pages (the pad's L1 R1 do nothing there); the pause menu's Tree row (T,
   pad triangle) opens it, the menu key or triangle closes it back to the pause menu; the d-pad
   or keys jump to the nearest node that way (a comptime table, graph links count half); hold
   use 20 ticks to buy: light along the twig 18 ticks, 7 bloom stages of 3, petals and a ring,
   the children's wake ring; a refusal names what is missing (parent, tool, enhancers) and
   knocks; the view's focus eases 1/8 a tick, the cursor 1/2; names and about lines are
-  placeholders (tree/words.zig). Open animation (the user 2026-12-05, page tree-open, take
+  placeholders (player/tree/words.zig). Open animation (the user 2026-12-05, page tree-open, take
   b): the view rises from the roots up to the trunk, then the tag and board slide in; sound
   tree_rise: a low noise breath swelling and fading over 0.4 s under a triangle sliding up
   130 to 260 Hz, one soft pulse (25%, 523 Hz, 0.1 s) when the view lands. Below is the first
@@ -256,7 +256,7 @@ the menu (part 2, built 2026-12-05, lane tree: src/game/tree/menu.zig, scene/tre
   level one swing, a scariness level the new look for 1 s, a rock level the fist glow; the
   toast names the level.
 
-tree, data and code (built, src/game/tree.zig and tree/nodes.zig):
+tree, data and code (built, src/game/player/tree.zig and player/tree/nodes.zig):
 - Node = enum(u8) of the 54; the table is comptime (EnumArray(Node, Info{ branch, parent,
   alt (the tip's second parent), cost: u2, needs: none, class, form, any_form or tool,
   unlocks: rule, class_rule, class_art or level{track, at} })); the comptime checks:

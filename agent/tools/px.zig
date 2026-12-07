@@ -244,7 +244,7 @@ const commands = [_]Command{
         .name = "bladepack",
         .args = "<sheet.png> <pack.png> <pack.bin> <spec>...",
         .help =
-        \\the build's blade pack (kb/blade-atlas.txt): every spec of src/game/art/blade_pack.zig
+        \\the build's blade pack (kb/blade-atlas.txt): every spec of view/art/blade_pack.zig
         \\(names by facings) rendered in the blade cell, each frame's inked tiles as one box,
         \\shelf packed under the sheet; writes the pack png and the frame table blob
         ,
@@ -319,7 +319,7 @@ const commands = [_]Command{
         .name = "beam",
         .args = "",
         .help =
-        \\write the beam's 1 px chunk cells (src/game/chunk.zig: per color a flat and a steep
+        \\write the beam's 1 px chunk cells (src/game/art/chunk.zig: per color a flat and a steep
         \\row of rises 0..16)
         ,
         .run = beam.command,

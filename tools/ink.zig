@@ -1,4 +1,4 @@
-//! build step: the baked sheet's ink per tile and per pixel column (layout: src/game/art/ink.zig)
+//! build step: the baked sheet's ink per tile and pixel column (layout: art/ink.zig)
 
 // usage: ink <colors.bin> <ink.bin>
 const std = @import("std");

@@ -1,7 +1,7 @@
 //! the sounds the sim fires in one tick, each once with its gain, pan and pitch
 
 const std = @import("std");
-const sfx = @import("../sfx.zig");
+const sfx = @import("../audio/sfx.zig");
 
 const Sounds = @This();
 

@@ -1,11 +1,11 @@
 //! the vampire's change in and back on the world: its cues on their ticks, mist, red, light, shake
 
 const std = @import("std");
-const art = @import("../art.zig");
+const art = @import("../art/art.zig");
 const Game = @import("../Game.zig");
-const world_mod = @import("../world.zig");
-const lighting = @import("../lighting.zig");
-const Sfx = @import("../sfx.zig").Sfx;
+const world_mod = @import("../land/world.zig");
+const lighting = @import("../land/lighting.zig");
+const Sfx = @import("../audio/sfx.zig").Sfx;
 
 const Frame = art.vampire.Frame;
 const Cue = struct { tick: u32, sfx: Sfx };

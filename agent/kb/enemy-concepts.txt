@@ -1001,7 +1001,7 @@ damage and the roll window
   clear the line by moving (2.5 against the beam's 2.0), not by i-frames. Breaking sight
   for 9+ ticks at any time restarts the count; in the snow it costs the blink.
 
-line of sight (src/game/sight.zig, pure, no allocation)
+line of sight (src/game/machines/sight.zig, pure, no allocation)
 - the grid: World.sight, [w*h]bool built at comptime (same shape as Solid, so debug.edges
   and is_solid_in work on it): solid minus the low tiles; low = pond water, ledges, fences,
   signs, chests, streetlamps, the cable pole, the dummy, the princess's tile, thorns. Blocks:
@@ -1136,7 +1136,7 @@ tests
   at noon, the snow at dusk.
 
 lane plan (two lanes from one base; logic first, art waits on the user's look pick)
-- stalker-logic owns: src/game/sight.zig (new), robots.zig (Beam, states, fields, the row,
+- stalker-logic owns: src/game/machines/sight.zig (new), robots.zig (Beam, states, fields, the row,
   kick), world.zig (World.sight, the low list, the placement), Game.zig (drift, burst hits,
   knock, stand in sounds, the one beam rule), debug.zig, tests/explore.zig,
   tests/scenarios/stalker.txt, tests/golden/stalker.txt.

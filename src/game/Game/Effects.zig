@@ -1,9 +1,9 @@
 //! particle recipes: sprays and bursts off bodies, ground, cables and trees
 
 const std = @import("std");
-const art = @import("../art.zig");
-const ambience = @import("../ambience.zig");
-const particles = @import("../particles.zig");
+const art = @import("../art/art.zig");
+const ambience = @import("../audio/ambience.zig");
+const particles = @import("../land/particles.zig");
 const Lantern = @import("Lantern.zig");
 const Game = @import("../Game.zig");
 const facing_angle = Game.facing_angle;

@@ -1,20 +1,20 @@
 //! tests: the particles the world and the player throw up
 
 const std = @import("std");
-const art = @import("../art.zig");
-const world_mod = @import("../world.zig");
-const Player = @import("../Player.zig");
-const input = @import("../input.zig");
-const lighting = @import("../lighting.zig");
-const dialogue = @import("../dialogue.zig");
-const voice = @import("../voice.zig");
-const items = @import("../items.zig");
-const sfx = @import("../sfx.zig");
-const ambience = @import("../ambience.zig");
-const combat = @import("../combat.zig");
-const spells = @import("../spells.zig");
-const particles = @import("../particles.zig");
-const tripod = @import("../tripod.zig");
+const art = @import("../art/art.zig");
+const world_mod = @import("../land/world.zig");
+const Player = @import("../player/Player.zig");
+const input = @import("../player/input.zig");
+const lighting = @import("../land/lighting.zig");
+const dialogue = @import("../ui/dialogue.zig");
+const voice = @import("../audio/voice.zig");
+const items = @import("../player/items.zig");
+const sfx = @import("../audio/sfx.zig");
+const ambience = @import("../audio/ambience.zig");
+const combat = @import("../fight/combat.zig");
+const spells = @import("../fight/spells.zig");
+const particles = @import("../land/particles.zig");
+const tripod = @import("../machines/tripod.zig");
 const Game = @import("../Game.zig");
 const zap_extra = @import("Effects.zig").zap_extra;
 const util = @import("test_util.zig");
@@ -149,7 +149,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
 test "a blade hit shows its level's look at the contact, three frames, mirrored facing left" {
     const t = std.testing;
     const Effects = @import("Effects.zig");
-    const twigs = [3][2]@import("../tree.zig").Node{
+    const twigs = [3][2]@import("../player/tree.zig").Node{
         .{ .hedgecutter_rule, .hedgecutter_art },
         .{ .bridgebreaker_rule, .bridgebreaker_art },
         .{ .wren_rule, .wren_art },

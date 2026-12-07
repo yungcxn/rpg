@@ -1,11 +1,11 @@
 //! the held consumables put to use: flares burning on the ground, the slow heal, the bait
 
 const std = @import("std");
-const items = @import("../items.zig");
-const lighting = @import("../lighting.zig");
-const robots_mod = @import("../robots.zig");
-const health_rules = @import("../health.zig");
-const Mend = @import("../Mend.zig");
+const items = @import("../player/items.zig");
+const lighting = @import("../land/lighting.zig");
+const robots_mod = @import("../machines/robots.zig");
+const health_rules = @import("../player/health.zig");
+const Mend = @import("../player/Mend.zig");
 const Game = @import("../Game.zig");
 const Reach = @import("Reach.zig");
 
@@ -36,7 +36,7 @@ bait: Spot = .{},
 mend: Mend = .{},
 
 // the hands are free to use a thing: standing, walking or running
-fn hands_free(m: @import("../Player.zig").Mode) bool {
+fn hands_free(m: @import("../player/Player.zig").Mode) bool {
     return switch (m) {
         .idle, .walk, .run => true,
         .roll, .attack, .morph => false,

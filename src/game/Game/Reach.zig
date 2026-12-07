@@ -1,12 +1,12 @@
 //! what is in the player's reach: things, pickups, the bag and the use of both
 
 const std = @import("std");
-const art = @import("../art.zig");
-const world_mod = @import("../world.zig");
-const dialogue = @import("../dialogue.zig");
-const items = @import("../items.zig");
+const art = @import("../art/art.zig");
+const world_mod = @import("../land/world.zig");
+const dialogue = @import("../ui/dialogue.zig");
+const items = @import("../player/items.zig");
 const Game = @import("../Game.zig");
-const health_rules = @import("../health.zig");
+const health_rules = @import("../player/health.zig");
 const facing_vec = Game.facing_vec;
 const talk_reach_px = Game.talk_reach_px;
 

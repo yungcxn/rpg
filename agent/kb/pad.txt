@@ -12,7 +12,7 @@ glfw 3.4 (system /usr/include/GLFW/glfw3.h, checked 2026-12-03):
   real pad here, the taste test checks it (straight up must walk up).
 - headless (no window) has no pad: Renderer.pad gives null, ctl pad injects one.
 
-numbers (src/game/pad.zig; tests there):
+numbers (src/game/player/pad.zig; tests there):
 - stick: radial dead zone, engages at 0.25 of full tilt, lets go under 0.18 (worn sticks
   rest up to about 0.1-0.15). 8 ways: a direction is on while the tilt's share along it
   passes cos 67.5 = 0.383; on from 0.42, off under 0.34 (65 to 70 degrees), so a stick on a
@@ -45,7 +45,7 @@ decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
 pad (the user 2026-12-03: "ps4/5 controller support ... use a setup that is most intuitive
 from other games"; the layout delegated to the agent: the dark souls / elden ring playstation
 layout where an action has a souls equivalent, else the most common action game slot;
-src/game/pad.zig, facts kb/pad.txt). The agent's pick, one line of why each:
+src/game/player/pad.zig, facts kb/pad.txt). The agent's pick, one line of why each:
 - left stick walks (8 ways): every action game; the d-pad moves only in the bag and menu.
 - R1 attack (held: charges): the souls light attack.
 - R2 heavy: the souls heavy attack.

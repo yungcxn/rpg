@@ -1,11 +1,11 @@
 //! tests: the held consumables in play: the slow heal's clock, the flare's scare, the bait's pull
 
 const std = @import("std");
-const world_mod = @import("../world.zig");
-const items = @import("../items.zig");
-const lighting = @import("../lighting.zig");
-const robots_mod = @import("../robots.zig");
-const Mend = @import("../Mend.zig");
+const world_mod = @import("../land/world.zig");
+const items = @import("../player/items.zig");
+const lighting = @import("../land/lighting.zig");
+const robots_mod = @import("../machines/robots.zig");
+const Mend = @import("../player/Mend.zig");
 const Game = @import("../Game.zig");
 const press = @import("test_util.zig").press;
 const Uses = Game.Uses;

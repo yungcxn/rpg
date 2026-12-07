@@ -23,7 +23,7 @@ agent/blender/export.py, zig build px -- raster | rasterize | free | view | film
    when one shape is wrong.
 5. Sheet: zig build px -- free <w> <h> for space, a spec like agent/art/player/
    sheet.txt (<shot> <tx> <ty> [options]), zig build px -- rasterize /tmp/<name>.tri
-   <spec>, then the strips in src/game/art.zig. A pose past its cell (the clip ratchet,
+   <spec>, then the strips in src/game/art/art.zig. A pose past its cell (the clip ratchet,
    tests/golden/clipped.txt) gets a wider or taller strip (art.Strip w, h; offsets in
    whole tiles), never a moved figure: either wide 3 on the spec line (the export's
    cell padded, agent/art/player/sheet.txt) or a bigger export cell cut per strip with

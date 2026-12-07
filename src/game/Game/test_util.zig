@@ -1,9 +1,9 @@
 //! helpers the game tests share
 
 const std = @import("std");
-const input = @import("../input.zig");
-const combat = @import("../combat.zig");
-const robots_mod = @import("../robots.zig");
+const input = @import("../player/input.zig");
+const combat = @import("../fight/combat.zig");
+const robots_mod = @import("../machines/robots.zig");
 const Game = @import("../Game.zig");
 
 pub fn press(a: input.Action) input.Actions {

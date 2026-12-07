@@ -29,6 +29,11 @@ code and agent work:
 - no comments in the project's code unless really necessary; then lower case, no full stop
   (the user 2026-12-04: "my code in this project should never have comments unless really
   necessary"). Every .zig opens with one //! line; a // why line is fine (2026-12-06).
+- game folders (the user 2026-12-07, q and a): src/game is never a flat tree; an x/ folder
+  beside x.zig holds x's own parts, and the files group into system folders: art (the base:
+  sheet cells, palette, chunk; 2026-12-07, q and a) player fight machines land audio view
+  (drawing only) ui dev; only main.zig, sim.zig and Game.zig stay at the top. The structure
+  is used for better code too (the user: "make use of it"): one way, base to top.
 - snake_case functions stay; metaprogramming is kept ("zig is really advanced wrt that"):
   comptime reflection where it removes code (2026-12-04).
 - constraints are performance (the user 2026-12-02: "i want design constraints in sound and
@@ -123,13 +128,13 @@ sound:
   kit A per form as Form data (kb/morph-detail.txt).
 - master bus: a soft limiter on the final mix; single sounds stay as approved (2026-12-05,
   approved).
-- the load band (2026-12-06, src/game/Band.zig): see mobs.
+- the load band (2026-12-06, src/game/land/Band.zig): see mobs.
 
 combat:
 
 - a full modern soulslike overhaul, stamina, i frames on rolls, hit stop and shake kept
   subtle ("dont exaggerate"), rich but readable juice (2026-11-29); numbers live in the
-  comptime table, src/game/combat.zig (stamina, ticks, mana, hit stop), and tests/explore.zig.
+  comptime table, src/game/fight/combat.zig (stamina, ticks, mana, hit stop), and tests/explore.zig.
 - moves are a comptime table, a weapon class its deltas on a shared archetype flattened at
   comptime, a Form (human, wolf, cyborg, vampire, leopard) is data (m1 architecture B,
   2026-12-03); all classes get full move sets from the start; classes: rusty sword,
@@ -317,7 +322,7 @@ creatures and world:
 - every mob has its own single fighting specialty (2026-12-05, kb/mob-specialties.txt):
   grazer Boundary, crab Freewheel, collie Shed, kite Winding, pigeonhole Decoy Parcel,
   banger Turnabout, tripod Footing; planned mobs' are proposals confirmed when built.
-- load band (2026-12-06, src/game/Band.zig): one generic band, the view plus 14 tiles all
+- load band (2026-12-06, src/game/land/Band.zig): one generic band, the view plus 14 tiles all
   round, for mobs now and npcs, events later: outside it nothing simulates ("we can make
   that one big"). A mob has its own aggro radius and does nothing, drawn deactivated, before
   the player enters it, or lives inside the band, sounds and all; no extra logic per mob.
@@ -345,7 +350,7 @@ ui (kb/ui.txt, kb/cards.txt):
   edges; ink and tin plates for every window; the pause menu draws over the hud corner.
 - pad (2026-12-03, kb/pad.txt): ps4/5 controller, the dark souls / elden ring playstation
   layout; the agent's picks with whys in kb/pad.txt, the taste test (open.json) decides the
-  run threshold (src/game/pad.zig:156).
+  run threshold (src/game/player/pad.zig:156).
 - hud (the user 2026-12-06, page hud-inventory): one row, 1-2 px higher than the option shown
   (less empty screen at the top): hearts, then the stamina bars, then the left and right hand
   side by side, then the card minis; the fps readout stays top right. The view is never under

@@ -1,4 +1,4 @@
-/-! the crab's roll over any gap ahead (src/game/robots/Knock.zig): a tick moves whole pixels,
+/-! the crab's roll over any gap ahead (src/game/machines/robots/Knock.zig): a tick moves whole pixels,
 the speed or what is left of the gap, and the roll is stopped on the tick the gap is under one
 step. Over every speed and gap: it never passes the blocker, it ends flush, it travels
 min (ticks * speed) gap, the stop comes on tick gap / speed and every tick after moves nothing

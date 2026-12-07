@@ -1,9 +1,9 @@
 //! lifting, throwing and dropping: the carried object, shots in flight, drops, the gripped player
 
 const std = @import("std");
-const items = @import("../items.zig");
-const Decoy = @import("../robots.zig").Decoy;
-const sfx = @import("../sfx.zig");
+const items = @import("../player/items.zig");
+const Decoy = @import("../machines/robots.zig").Decoy;
+const sfx = @import("../audio/sfx.zig");
 const Game = @import("../Game.zig");
 const Reach = @import("Reach.zig");
 const Effects = @import("Effects.zig");
@@ -67,7 +67,7 @@ pub const Grip = struct {
     pub const most_step = 4;
 
     comptime {
-        const tile_px = @import("../art.zig").tile_px;
+        const tile_px = @import("../art/art.zig").tile_px;
         std.debug.assert(throw_px / fly_ticks <= most_step and most_step < tile_px / 2);
     }
 
