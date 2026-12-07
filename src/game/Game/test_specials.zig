@@ -1,11 +1,11 @@
 //! tests: the mob specialties across the game: sounds, particles and the player's hurt
 
 const std = @import("std");
-const world_mod = @import("../world.zig");
-const robots_mod = @import("../robots.zig");
+const world_mod = @import("../land/world.zig");
+const robots_mod = @import("../machines/robots.zig");
 const Game = @import("../Game.zig");
-const Tree = @import("../tree.zig");
-const sfx = @import("../sfx.zig");
+const Tree = @import("../player/tree.zig");
+const sfx = @import("../audio/sfx.zig");
 const Hits = @import("Hits.zig");
 const util = @import("test_util.zig");
 const max_health = Tree.start_health;

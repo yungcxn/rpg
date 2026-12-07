@@ -1,9 +1,9 @@
 //! tests: metal fatigue in play: the blade's ways crack a face, a heavy snaps it, rest forgets
 
 const std = @import("std");
-const world_mod = @import("../world.zig");
-const robots_mod = @import("../robots.zig");
-const Fatigue = @import("../Fatigue.zig");
+const world_mod = @import("../land/world.zig");
+const robots_mod = @import("../machines/robots.zig");
+const Fatigue = @import("../fight/Fatigue.zig");
 const Game = @import("../Game.zig");
 const Hits = @import("Hits.zig");
 const util = @import("test_util.zig");

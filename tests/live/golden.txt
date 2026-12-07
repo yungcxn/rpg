@@ -115,7 +115,7 @@ step 1
 tap roll
 step 11
 golden roll_right
-# particles (src/game/particles.zig): sparks and a glint off a rock,
+# particles (src/game/land/particles.zig): sparks and a glint off a rock,
 # sand kicked up by a run, embers rising from the lantern after dark
 step 34
 fx impact off
@@ -140,7 +140,7 @@ give lantern
 tp 40 30
 step 60
 golden particles_embers
-# the poise bar (src/game/scene.zig): a light hit chips the first robot, a 1 px sand bar
+# the poise bar (src/game/view/scene.zig): a light hit chips the first robot, a 1 px sand bar
 # over ink shows over it while it winds up (far away first: the robots wait at home)
 clock 12
 tp 60 30
@@ -171,7 +171,7 @@ step 1
 tap interact
 step 60
 golden talk_princess
-# the pad (ctl pad: a fake one, src/game/pad.zig): cross closes the talk, options opens the
+# the pad (ctl pad: a fake one, src/game/player/pad.zig): cross closes the talk, options opens the
 # controls menu with the pad's glyphs (the pad was used last), circle backs out of it; a
 # tap of circle rolls on its release, a hold runs with the stick; pulled out, nothing stays
 # (plugged in first: a button held into the plug in waits for its release)
@@ -206,7 +206,7 @@ expect mode=run
 pad off
 step 2
 expect mode=idle
-# the debug view (src/game/debug.zig, F3; kb/debug-view.txt), all layers: a robot chasing
+# the debug view (src/game/dev/debug.zig, F3; kb/debug-view.txt), all layers: a robot chasing
 # the player mid swing (the line to the player, its senses, home, boxes and label), the
 # blade out bold, walls, water, hazards, what E reaches, the corner lines
 expect talk=-1
@@ -223,7 +223,7 @@ step 7
 debug on
 golden debug_view
 debug off
-# the skill tree menu settled (tree/menu.zig, scene/tree_menu.zig): the branch tag top left,
+# the skill tree menu settled (player/tree/menu.zig, view/scene/tree_menu.zig): the branch tag top left,
 # the cursor on a node, the board with name, cost capsules, have and about; the texts sit
 # inside their plates
 tap menu

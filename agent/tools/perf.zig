@@ -2,7 +2,7 @@
 
 // perf: for each mode (fast = ReleaseFast, debug) zig build install, then each scene of
 // tests/perf/*.txt through ctl --launch --offscreen (the scene's `perf <frames>` prints one
-// line, avg/max ms per part, src/game/perf.zig), the median of --runs runs, against
+// line, avg/max ms per part, src/game/dev/perf.zig), the median of --runs runs, against
 // tests/perf/baseline.txt: lines `<mode> <scene> part=ms ...` (the averages). A part fails
 // above its limit: base * factor + floor, factors from run to run noise (kb/perf.txt).
 // usage: zig run agent/tools/perf.zig -- check|bless|show [--mode fast|debug] [--runs N]

@@ -1,4 +1,4 @@
-# weapons and scrolls (src/game/combat.zig): the right hand cycles while free
+# weapons and scrolls (src/game/fight/combat.zig): the right hand cycles while free
 pause
 expect weapon=rusty mana=100.0
 tap swap

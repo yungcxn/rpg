@@ -267,10 +267,10 @@ NOT CHECKED
   kite/pigeonhole/burning glass, lamp heron, murmuration, mower/pike notes and the 15 concepts.
 - Web search for prior art.
 
-BUILT (lane specialties, crew specialties-1, 2026-12-05): code in src/game/robots/Moves.zig (the
-rules), Knock.zig (the roll's integer step), creatures.zig rows (lawn, freewheel, shed, footing,
-turnabout, comptime checked), Game/Robots.zig and Hits.zig (effects and sounds),
-sounds/specials.zig.
+BUILT (lane specialties, crew specialties-1, 2026-12-05): code in
+src/game/machines/robots/Moves.zig (the rules), Knock.zig (the roll's integer step),
+creatures.zig rows (lawn, freewheel, shed, footing, turnabout, comptime checked),
+Game/Robots.zig and Hits.zig (effects and sounds), audio/sounds/specials.zig.
 Kite and pigeonhole are not built in code: not done. Tuning numbers, as built:
 - grazer Boundary: lawn = a circle around its home mid: 56 px alone, 96 px (the herd circle) around
   a living collie's home. Its own steps (chase) never go outward past the line; a lunge whose next

@@ -1,4 +1,4 @@
-# poise (src/game/robots.zig): a light hit chips a grazer's bar, the second breaks it, the
+# poise (src/game/machines/robots.zig): a light hit chips a grazer's bar, the second breaks it, the
 # broken robot stands open like a parried one and the riposte takes it down; no parry here
 pause
 clock 12

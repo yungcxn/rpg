@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const t = std.testing;
-const world_mod = @import("../world.zig");
-const Player = @import("../Player.zig");
+const world_mod = @import("../land/world.zig");
+const Player = @import("../player/Player.zig");
 const Game = @import("../Game.zig");
-const Bound = @import("../Player/Bound.zig");
+const Bound = @import("../player/Player/Bound.zig");
 const Leopard = @import("Leopard.zig");
 const util = @import("test_util.zig");
 

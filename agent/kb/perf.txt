@@ -64,7 +64,7 @@ edges, lock samples one). 1280x720 normal scene: 0.05-0.12 ms.
 - cheaper if it matters: run the light pass per art pixel instead of per screen pixel
   (a 4x4 block of screen pixels shares one art pixel at this scale)
 
-2026-12-02 particles (src/game/particles.zig), packed state (kb/design.txt constraints):
+2026-12-02 particles (src/game/land/particles.zig), packed state (kb/design.txt constraints):
 
 - pool: struct of arrays, 160 slots of 16 bytes (x, y, height u16 in 1/32 px; velocities
   i16 in 1/256 px a tick; age, life, kind, vary u8), 2568 bytes with count and rng; no
@@ -145,7 +145,7 @@ load 8-14 on 20 cpus, one heavy slot, seconds from the shell clock):
   So analysis (comptime and sema) is the whole cost, codegen about 0 to 5 s, and the backend
   (zig's own x86_64 or llvm) does not matter: keep the default (fixed tree: 99 s and 105 s).
 - the cause: 03eb82b made art.tile_empty read img.texels, a comptime u32 view over the
-  embedded blob (std.mem.bytesAsSlice); world/Builder.zig calls it at comptime for the map.
+  embedded blob (std.mem.bytesAsSlice); land/world/Builder.zig calls it at comptime for the map.
   Analysis: 725c5ce 94 s, 03eb82b 597 s, 03eb82b with the old readInt on the blob body 98 s.
   The patch is agent/crew/gate-speed-1/tile_empty.patch (the world sheet only; the menu
   atlas helpers in card_parts and tree_parts have the same form, not measured). Rule: comptime
@@ -164,7 +164,7 @@ load 8-14 on 20 cpus, one heavy slot, seconds from the shell clock):
   parallel (debug compile: the game test 1 m, scenarios 19 s, explore 14 s, the rest 0.5-23 s);
   the wall of 109 s is the game compile. One root test binary would save cpu, not wall: kept.
 - golden: ctl --launch --headless @tests/live/golden.txt took 28 s (1617 script steps paced at
-  60 ticks a second; the frames are cheap). Control.due_ticks (src/game/control.zig) now runs
+  60 ticks a second; the frames are cheap). Control.due_ticks (src/game/dev/control.zig) now runs
   a paused step's ticks at once in a windowless run (headless, offscreen); a window keeps
   real time. 2026-12-06, alone: 28 s down to 1.4 s, 36 images and captures unchanged, replay
   36 frames ok. The replay alone takes 1.0 s.
@@ -180,7 +180,7 @@ how: the compiler's own report without the webui: the rpg build-exe line from zi
 gets update then exit (two 8 byte headers, tags 1 and 0); the time_report message body is
 Server.Message.TimeReport, then per decl name, file u32, count u32, sema, codegen, link u64
 (lib/build-web/time_report.zig). Decl times are exclusive: they sum to the sema total.
-- 0d9a01c debug: cold install 103 s (load 3); analysis 93 s (load 3.5): cards/info.zig plates
+- 0d9a01c debug: cold install 103 s (load 3); analysis 93 s (load 3.5): player/cards/info.zig plates
   59.0 s and about_box 9.7 s, world overworld 10.3, scene/robot tops 6.6, fit inked 2.8,
   art/sheet material 1.2, art/ui upright+bold+cursive 1.3, tree/spots 0.6, keycaps 0.2; all
   other decls together 0.7 s. Comptime data is 99 percent of the analysis.
@@ -201,7 +201,7 @@ Server.Message.TimeReport, then per decl name, file u32, count u32, sema, codege
 cost per system, 2026-12-06 (rtx 3070 ti, offscreen 1280x720, machine load average 4 to 7: other
 lanes' builds ran; not alone, so read the numbers as an upper bound):
 
-how: ctl perf <frames> (src/game/perf.zig, engine/perf.zig laps: one clock read per lap, a
+how: ctl perf <frames> (src/game/dev/perf.zig, engine/perf.zig laps: one clock read per lap, a
 rolling average 1/16 and the max of the last 120 to 240 frames per part); the F3 view shows the
 same in three rows; tests/perf/*.txt are the gate's scenes, tools/perf.zig the check (gate
 --perf), tests/perf/baseline.txt the numbers. wait = the renderer sat in the offscreen 60 hz
@@ -287,15 +287,15 @@ compile loop, 2026-12-06 map-native (zig 0.17.1, a7b4b8f, 20 cpus, other lanes r
 - sema per decl (agent/tools/decls.zig, load 17): whole sema 2.35 s; spots 0.56 s -> under
   24 ms (out of the top 12); overworld read 0.40 s, tops 0.65 s (load 17; 0.37 and 0.36 at
   load 4). A slice of plain elements now decodes with one @bitCast too (tools/blob.zig).
-- items.zig reaches sfx.zig (FormId: Player/Form.zig, kit.zig), so the world tool still embeds
-  sfx.pcm and recompiles on a sound, kit or form edit (about 1 s in debug).
+- items.zig reaches sfx.zig (FormId: player/Player/Form.zig, kit.zig), so the world tool still
+  embeds sfx.pcm and recompiles on a sound, kit or form edit (about 1 s in debug).
 - hooks run debug (2026-12-07): zig run -O ReleaseFast hook.zig recompiled through llvm on every
   tool edit (11 s cpu, 74 s wall at load 30, each post hook); debug: 2.2 s cold, 0.01 s warm.
 
 gate, 2026-12-07 (main, 20 cpus, quiet): zig build install test took 575-707 s since the weapon
 classes went 3 -> 7: the run of the game's 584 debug tests was 716 s, of it 665 s one test (the
 bag's right row walked through every order, 9! with two scrolls) and 18 s its consumables walk.
-Exhaustive walks now skip in debug (src/game/exhaustive.zig) and run in a release safe build
+Exhaustive walks now skip in debug (src/game/dev/exhaustive.zig) and run in a release safe build
 filtered to tests named "exhaustive: " (14 s; an unfiltered optimized sim test build crashes
 llvm with SEGV, safe and fast alike). After: build + tests 66 s (the explorer's 52 s run the
 long pole), the whole gate --gpu 127 s (cards.txt 55 s the slowest live run). Time a test

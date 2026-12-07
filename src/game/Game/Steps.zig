@@ -1,12 +1,12 @@
 //! the player's own sounds: footfalls, growls, breath, and where the world is heard from
 
 const std = @import("std");
-const art = @import("../art.zig");
-const world_mod = @import("../world.zig");
+const art = @import("../art/art.zig");
+const world_mod = @import("../land/world.zig");
 const Effects = @import("Effects.zig");
-const sfx = @import("../sfx.zig");
-const combat = @import("../combat.zig");
-const kit_mod = @import("../kit.zig");
+const sfx = @import("../audio/sfx.zig");
+const combat = @import("../fight/combat.zig");
+const kit_mod = @import("../audio/kit.zig");
 const Robots = @import("Robots.zig");
 const Game = @import("../Game.zig");
 const step_wander = Game.step_wander;

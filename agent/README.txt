@@ -19,19 +19,23 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
 - src/engine/: reusable systems, module engine (renderer vk + spirv shaders, audio).
   Never imports game code (zig rejects imports outside a module root).
 - src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
-  part (module sim) the tests build on.
+  part (module sim) the tests and the world tool build on. main.zig, sim.zig and the Game.zig
+  hub stay at the top (a module imports only below its root's folder); every system lives in
+  its folder (kb/design.txt game folders): art at the bottom (sheet cells, palette, Dir),
+  then player fight machines land audio, the Game hub, then view (drawing) ui dev on top.
+  A system never imports Game or view; the world map imports only leaf kind files.
 - assets/: sheet.png, normals.png, elevation.png; tools/sheet.zig bakes them at build.
   menu.png (big menu art, the skill tree, 16 colors) is the second atlas: tools/menu.zig bakes
   it, a Size.menu sprite samples it (no material); menu_spots.txt the 55 node spots + twigs
-  (tools/spots.zig parses it into a blob src/game/tree/spots.zig reads; the tree model:
+  (tools/spots.zig parses it into a blob src/game/player/tree/spots.zig reads; the tree model:
   agent/blender/tree_menu.py).
   The atlas is 960 wide: the tree (sky baked in) 720 high, under it the node buds per branch,
   rings, hold arcs and the info boards (src/game/art/tree_parts.zig says where; a test checks).
-  tools/sfx.zig renders src/game/sounds.zig and encodes it adpcm in a build step (only on a
+  tools/sfx.zig renders src/game/audio/sounds.zig and encodes it adpcm in a build step (only on a
   sound change); the mixer decodes each voice as it plays.
   Comptime data as blobs (tools/blob.zig: a layout stamp in the header the game checks):
   tools/ink.zig writes the sheet's ink per tile and pixel column (robot tops, glyph boxes and
-  widths, key widths read it, src/game/art/ink.zig); tools/world.zig runs world/map.zig at
+  widths, key widths read it, src/game/art/ink.zig); tools/world.zig runs land/world/map.zig at
   run time (map checks fail its run, so the build) and writes the overworld the game reads
   at comptime (world.zig). A map edit costs about 1 s of tool compile.
 - tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
@@ -49,9 +53,8 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
 zig rules: comptime first; MultiArrayList for hot data; file structs: a file is the type
 (one or a few responsibilities, its state and functions together) wherever it costs no
 performance; a huge x.zig splits into x.zig plus an x/ folder beside it with its inner
-files (rules.txt, the user 2026-12-04); that is not a flat tree (the user 2026-12-07): files
-group into system folders, never all in src/game/ (entry game-folders); analysis is lazy: a
-test must reference code for it to compile (refAllDecls in tools).
+files (rules.txt, the user 2026-12-04), inside its system folder (layout above); analysis is
+lazy: a test must reference code for it to compile (refAllDecls in tools).
 sources stay what a human edits (png sheets, txt grids, zig recipes; the user 2026-12-05):
 never replace them with a lower form for build speed, never commit or hand sync a derived
 form. A derived form exists only as a zig build run step output in .zig-cache (as
@@ -77,7 +80,7 @@ gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/to
   --gpu --full (zig build test: test-quick plus the explorer in three shards and the
   exhaustive walks optimized), skipped when the tree is unchanged since a full green; on with
   git config core.hooksPath .githooks. A test walking every state calls
-  src/game/exhaustive.zig optimized_only() and its name starts "exhaustive: " (kb/perf.txt
+  src/game/dev/exhaustive.zig optimized_only() and its name starts "exhaustive: " (kb/perf.txt
   gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
 - the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
   cost; since bin-reps 2026-12-06 sema is about 3 s, a debug edit 3 s, a release fast edit
@@ -161,6 +164,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - kitframes: [names...]: the blender kit frames px page reads (r_<name>.txt, vampire looks,
   werewolf levels) into agent/reference/kitframes (ignored); run under heavy.zig.
 - linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.
+- layers: src/game imports run one way by folder rank (kb/design.txt game folders); a gate
+  step, exit 1 on an import above its rank.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--offscreen] [--size WxH] [--arg x] builds (zig build install), starts the game paused,
   checks exit and validation log (playbooks/play-test.txt). --offscreen: the real gpu, no

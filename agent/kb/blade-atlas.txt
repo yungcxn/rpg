@@ -1,14 +1,15 @@
 blade atlas: the packed store of every blade, claw and smear frame (the user 2026-12-07: one 80 px
 cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
 
-- sources: agent/art/<name>_<facing>.txt specs, listed in src/game/art/blade_pack.zig; never put
-  into sheet.png by hand (its old 64 px band, rows 80-143 cols 104-207, is spare now). A new
+- sources: agent/art/<name>_<facing>.txt specs, listed in src/game/art/blade_pack.zig;
+  never put into sheet.png by hand (its old 64 px band, rows 80-143 cols 104-207, is spare
+  now). A new
   weapon's specs follow the names (<weapon>, blades/<arc>_<weapon>, blades/smear_<smear>_<weapon>):
   art/bodies.zig sword finds them by name.
-- build: px bladepack renders each spec in the blade cell (art/blade_room.zig), keeps each frame's
-  inked tiles as one box, shelf packs the boxes under sheet.png (rows 160 on); tools/sheet.zig
-  appends the pack before it bakes colors and material (computed bevels; normals.png and
-  elevation.png cover the drawn rows only). The frame table is a blob (blade_pack.bin).
+- build: px bladepack renders each spec in the blade cell (art/blade_room.zig), keeps each
+  frame's inked tiles as one box, shelf packs the boxes under sheet.png (rows 160 on);
+  tools/sheet.zig appends the pack before it bakes colors and material (computed bevels; normals.png
+  and elevation.png cover the drawn rows only). The frame table is a blob (blade_pack.bin).
 - feet: a box carries the body's feet as signed Size fields (feet_x i5, feet_up i6, px from its
   middle and bottom); px bladepack grows a box toward the feet until they fit (a test checks).
 - measured: today's 3 classes, the wolf and the smears: 366 frames in 9 tile rows (1872 tiles)

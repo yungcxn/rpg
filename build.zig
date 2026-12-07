@@ -16,7 +16,7 @@ pub fn build(b: *std.Build) void {
     const sheet_png = b.path("assets/sheet.png");
     const normals_png = b.path("assets/normals.png");
     const elevation_png = b.path("assets/elevation.png");
-    const palette = b.createModule(.{ .root_source_file = b.path("src/game/palette.zig") });
+    const palette = b.createModule(.{ .root_source_file = b.path("src/game/art/palette.zig") });
     const normals = b.createModule(.{
         .root_source_file = b.path("src/engine/renderers/vk/spirv/normals.zig"),
     });
@@ -89,7 +89,7 @@ pub fn build(b: *std.Build) void {
     const adpcm = b.createModule(.{ .root_source_file = b.path("src/engine/audio/adpcm.zig") });
     engine.addImport("adpcm", adpcm);
     const sounds = b.createModule(.{
-        .root_source_file = b.path("src/game/sounds.zig"),
+        .root_source_file = b.path("src/game/audio/sounds.zig"),
         .imports = &.{.{ .name = "synth", .module = synth }},
     });
     const sfx_tool_mod = b.createModule(.{
@@ -115,7 +115,7 @@ pub fn build(b: *std.Build) void {
 
     // the skill tree's node spots: this tool parses menu_spots.txt, the game embeds its blob
     const spots_layout = b.createModule(.{
-        .root_source_file = b.path("src/game/tree/spots.zig"),
+        .root_source_file = b.path("src/game/player/tree/spots.zig"),
         .imports = &.{.{ .name = "blob", .module = blob }},
     });
     const spots_tool_mod = b.createModule(.{
@@ -142,8 +142,8 @@ pub fn build(b: *std.Build) void {
             .{ .name = "adpcm", .module = adpcm },
         },
     });
-    const world_mod = b.createModule(.{
-        .root_source_file = b.path("src/game/world.zig"),
+    const sim_host = b.createModule(.{
+        .root_source_file = b.path("src/game/sim.zig"),
         .imports = &.{
             .{ .name = "engine", .module = engine_host },
             .{ .name = "palette", .module = palette },
@@ -151,19 +151,19 @@ pub fn build(b: *std.Build) void {
             .{ .name = "blob", .module = blob },
         },
     });
-    world_mod.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
-    world_mod.addAnonymousImport("material", .{ .root_source_file = material_bin });
-    world_mod.addAnonymousImport("menu", .{ .root_source_file = menu_bin });
-    world_mod.addAnonymousImport("ink", .{ .root_source_file = ink_bin });
-    // items.zig reaches sfx.zig (FormId: Player/Form.zig, kit.zig): it embeds the sounds
-    world_mod.addAnonymousImport("sfx_adpcm", .{ .root_source_file = sfx_adpcm });
+    sim_host.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
+    sim_host.addAnonymousImport("material", .{ .root_source_file = material_bin });
+    sim_host.addAnonymousImport("menu", .{ .root_source_file = menu_bin });
+    sim_host.addAnonymousImport("ink", .{ .root_source_file = ink_bin });
+    // items.zig reaches sfx.zig (FormId: player/Player/Form.zig, kit.zig): it embeds the sounds
+    sim_host.addAnonymousImport("sfx_adpcm", .{ .root_source_file = sfx_adpcm });
     const world_tool_mod = b.createModule(.{
         .root_source_file = b.path("tools/world.zig"),
         .target = b.graph.host,
         .optimize = .debug,
         .imports = &.{
             .{ .name = "blob", .module = blob },
-            .{ .name = "world", .module = world_mod },
+            .{ .name = "sim", .module = sim_host },
         },
     });
     const world_tool = b.addExecutable(.{ .name = "world", .root_module = world_tool_mod });
@@ -284,7 +284,7 @@ pub fn build(b: *std.Build) void {
     });
     px_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
     // the beam chunks px beam writes and the game strings (one definition)
-    px_mod.addAnonymousImport("chunk", .{ .root_source_file = b.path("src/game/chunk.zig") });
+    px_mod.addAnonymousImport("chunk", .{ .root_source_file = b.path("src/game/art/chunk.zig") });
     // the blade overlay cell's room, shared with the game's sword overlay
     px_mod.addAnonymousImport("blade_room", .{
         .root_source_file = b.path("src/game/art/blade_room.zig"),
@@ -307,7 +307,7 @@ pub fn build(b: *std.Build) void {
         run_pack.addFileArg(b.path(b.fmt("agent/art/{s}_{s}.txt", .{ spec, facing })));
     };
     run_sheet.addFileArg(pack_png);
-    for ([_]*std.Build.Module{ world_mod, game, sim }) |m| {
+    for ([_]*std.Build.Module{ sim_host, game, sim }) |m| {
         m.addAnonymousImport("blade_pack", .{ .root_source_file = pack_bin });
     }
     // installed so zig build install compiles it: a tool only run on demand broke unseen
@@ -388,7 +388,7 @@ pub fn build(b: *std.Build) void {
         const explore = b.addTest(.{ .root_module = explore_mod, .filters = filters });
         test_step.dependOn(&b.addRunArtifact(explore).step);
     }
-    // the exhaustive walks (src/game/exhaustive.zig, tests named "exhaustive: ") in release
+    // the exhaustive walks (src/game/dev/exhaustive.zig, tests named "exhaustive: ") in release
     // safe beside the debug build: minutes in debug, seconds optimized; filtered, as llvm
     // crashes on some other sim test optimized (2026-12-07)
     const sim_safe = b.createModule(.{

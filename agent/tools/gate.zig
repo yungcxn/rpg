@@ -31,6 +31,7 @@ const docs = [_][]const u8{
     "zig fmt --check --exclude agent/crew src tools build.zig agent tests",
     "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
     "zig run agent/tools/work.zig -- lint",
+    "zig run agent/tools/layers.zig",
 };
 const structure = [_][]const u8{
     "zig build px -- structure assets/menu.png 0 0 960 720 13 15",

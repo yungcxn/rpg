@@ -1,0 +1,219 @@
+//! the player as sprites: body, vampire eyes, sword overlay, held lantern, carried thing, wading
+
+const std = @import("std");
+const art = @import("../../art/art.zig");
+const tile_px = art.tile_px;
+const world_mod = @import("../../land/world.zig");
+const Game = @import("../../Game.zig");
+const View = @import("View.zig");
+const Player = @import("../../player/Player.zig");
+const flora = @import("../../land/flora.zig");
+const Dynamic = @import("dynamic.zig");
+const Lantern = @import("../../Game/Lantern.zig");
+const held_lantern = Lantern.held_lantern;
+const carry = @import("carry.zig");
+const rewind = @import("rewind.zig");
+const vampire_eyes = @import("vampire_eyes.zig");
+const Dir = art.Dir;
+
+// the body's 48 px frame in the overlay: its corner from the body cell
+const frame_offset = [2]f32{ -tile_px, -tile_px / 2 };
+const room = art.sword.room;
+const cell_feet = room.feet;
+const pack = @import("../../art/blade_pack.zig");
+comptime {
+    if (pack.FeetX != @FieldType(art.Size, "feet_x")) @compileError("pack feet x: Size's");
+    if (pack.FeetUp != @FieldType(art.Size, "feet_up")) @compileError("pack feet up: Size's");
+}
+
+fn sword_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.Sprite {
+    if (p.mode != .attack or p.fighter() == .strikes) return null;
+    const phase = p.swing_phase();
+    const shown = art.sword.frame(p.blade_block(), p.smeared(), look, p.dir, phase) orelse
+        return null;
+    var c: art.Cell = @bitCast(shown.cell);
+    c.flip = p.dir == .left;
+
+    const corner = cell_corner(p, me);
+    const box_w = @as(u32, shown.w) * tile_px;
+    const box_x = if (c.flip) room.cell_px[0] - shown.at[0] - box_w else shown.at[0];
+    const x = corner[0] + @as(f32, @floatFromInt(box_x));
+    const y = corner[1] + @as(f32, @floatFromInt(shown.at[1]));
+    const s = art.sprite(x, y, @bitCast(c), shown.w, shown.h);
+    const feet = box_feet(shown);
+    const feet_x: pack.FeetX = @intCast(if (c.flip) -feet[0] else feet[0]);
+    return art.feet_x(art.feet_up(s, @intCast(feet[1])), feet_x);
+}
+
+// the blade cell's top left corner, the left facing mirrored about the body's frame
+fn cell_corner(p: *const Player, me: art.Sprite) [2]f32 {
+    const room_before: f32 = if (p.dir == .left) room.right else room.left;
+    const x = me.x + p.overhang() + frame_offset[0] - room_before;
+    return .{ x, me.y + frame_offset[1] - room.up };
+}
+
+// the body's feet from a right facing box: px right of its middle, px above its bottom
+fn box_feet(shown: art.sword.Shown) [2]i32 {
+    const at = [2]i32{ @intCast(shown.at[0]), @intCast(shown.at[1]) };
+    const middle = at[0] + @as(i32, shown.w) * (tile_px / 2);
+    const bottom = at[1] + @as(i32, shown.h) * tile_px;
+    return .{ cell_feet[0] - middle, bottom - cell_feet[1] };
+}
+
+// the player's attack ticks on to phase f, false when its move never shows it
+fn at_phase(p: *Player, f: usize) bool {
+    p.mode_ticks = 0;
+    while (p.mode_ticks < 1000) : (p.mode_ticks += 1) if (p.swing_phase() == f) return true;
+    return false;
+}
+
+test "the sword overlay stands on the player's feet (its shadow and light count from there)" {
+    var g = Game.init(&world_mod.overworld);
+    g.player.mode = .attack;
+    for ([_]Dir{ .right, .left, .down, .up }) |d| for (0..art.sword.frames) |f| {
+        g.player.dir = d;
+        if (!at_phase(&g.player, f)) continue;
+        const me = g.player.sprite_at(0);
+        const sw = sword_sprite(&g.player, 0, me) orelse continue;
+        const size: art.Size = @bitCast(sw.size);
+        try std.testing.expect(!size.flat);
+        const feet_up: f32 = @floatFromInt(size.feet_up);
+        try std.testing.expectEqual(world_mod.bottom(me), world_mod.bottom(sw) - feet_up);
+        if (d == .down or d == .up) continue;
+        const middle = sw.x + @as(f32, @floatFromInt(size.w)) * tile_px / 2;
+        const feet_x: f32 = @floatFromInt(size.feet_x);
+        try std.testing.expectEqual(me.x + tile_px / 2, middle + feet_x);
+    };
+}
+
+test "every packed blade frame's feet fit the sprite's feet fields, either facing" {
+    const facings = [_]Dir{ .right, .down, .up };
+    for (0..pack.names.len) |source| for (0..pack.looks) |l| for (facings) |d| {
+        for (0..art.sword.frames) |f| {
+            const look: art.sword.BladeLook = @intCast(l);
+            const shown = art.sword.frame(@intCast(source), null, look, d, @intCast(f)) orelse
+                continue;
+            const feet = box_feet(shown);
+            const x_most = std.math.maxInt(pack.FeetX);
+            try std.testing.expect(feet[0] >= -x_most and feet[0] <= x_most);
+            try std.testing.expect(feet[1] >= std.math.minInt(pack.FeetUp));
+            try std.testing.expect(feet[1] <= std.math.maxInt(pack.FeetUp));
+        }
+    };
+}
+
+test "every blade frame's box lies in the blade cell at its place, the left facing mirrored" {
+    var g = Game.init(&world_mod.overworld);
+    g.player.mode = .attack;
+    for ([_]Dir{ .right, .left, .down, .up }) |d| for (0..art.sword.frames) |f| {
+        g.player.dir = d;
+        if (!at_phase(&g.player, f)) continue;
+        const me = g.player.sprite_at(0);
+        const corner = cell_corner(&g.player, me);
+        const frame_left = me.x + g.player.overhang() + frame_offset[0];
+        const before: f32 = if (d == .left) room.right else room.left;
+        try std.testing.expectEqual(frame_left - before, corner[0]);
+        try std.testing.expectEqual(me.y + frame_offset[1] - room.up, corner[1]);
+        const sw = sword_sprite(&g.player, 0, me) orelse continue;
+        const size: art.Size = @bitCast(sw.size);
+        const cell_px: [2]f32 = .{ @floatFromInt(room.cell_px[0]), @floatFromInt(room.cell_px[1]) };
+        try std.testing.expect(sw.x >= corner[0] and sw.y >= corner[1]);
+        const box = [2]f32{ @floatFromInt(size.w * tile_px), @floatFromInt(size.h * tile_px) };
+        try std.testing.expect(sw.x + box[0] <= corner[0] + cell_px[0]);
+        try std.testing.expect(sw.y + box[1] <= corner[1] + cell_px[1]);
+    };
+}
+
+const blink_ticks = 4;
+const Stance = struct { me: art.Sprite, feet_key: f32 };
+
+fn stance(game: *const Game, look: View) Stance {
+    const on_ground = game.player.sprite_at(look.draw_t);
+    var me = on_ground;
+    me.y -= game.player.hop_lift();
+    return .{ .me = me, .feet_key = world_mod.bottom(on_ground) };
+}
+
+const behind_player = 0.01;
+
+// the dash's afterimages as picked: tinted silhouettes of the lean where the body was, drawn
+// between ticks like the body; the dither that thins the older ones is baked in their cells
+fn add_afterimages(dyn: *Dynamic, game: *const Game, draw_t: f32, feet_key: f32) void {
+    const player = &game.player;
+    if (player.form != .cyborg) return;
+    var found: [Player.trail_ticks / Player.trail_gap][2]f32 = undefined;
+    const w = art.cyborg.afterimage_w;
+    const centered = @as(f32, @floatFromInt(w - 1)) * tile_px / 2;
+    for (player.afterimages(&found, draw_t), 0..) |was, i| {
+        const cell = art.cyborg.afterimage(player.dir, i);
+        const ghost = art.sprite(was[0] - centered, was[1] - tile_px, cell, w, w);
+        const age: f32 = @floatFromInt(i + 1);
+        const key = feet_key + was[1] - player.pos[1] - behind_player * age;
+        dyn.add_keyed(ghost, key);
+    }
+}
+
+pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
+    const bias = Dynamic.key_bias;
+    const here = stance(game, look);
+    const me = here.me;
+    const feet_key = here.feet_key;
+    // the hurt blink stops with the world: the body rides the rewind seen
+    const blinked = game.hurt_cool > 0 and game.hurt_cool / blink_ticks % 2 == 1;
+    const shown = !blinked or game.perks.rewind.holding();
+    const wade = game.wade();
+
+    if (wade.kind != .none) {
+        dyn.add_keyed(flora.parted(wade), feet_key + bias.wade_back);
+        const body: art.Size = @bitCast(me.size);
+        const player = &game.player;
+        const stepping = player.mode == .walk or player.mode == .run;
+        const half_steps = player.frame() * 2 / player.strip().frames % 2;
+        const rustle: u1 = if (stepping) @intCast(half_steps) else 0;
+        if (shown) for (0..body.w) |i| {
+            const x = me.x + @as(f32, @floatFromInt(i * tile_px));
+            const front = flora.front(wade, x, feet_key, rustle);
+            dyn.add_keyed(front, feet_key + bias.wade_front);
+        };
+    }
+
+    if (game.perks.soul.shown()) |s| dyn.add_keyed(s, world_mod.bottom(s));
+    rewind.add(dyn, &game.perks.rewind, look.draw_t);
+    if (shown) {
+        add_afterimages(dyn, game, look.draw_t, feet_key);
+        const body = carry.body(game, me) orelse game.player.drawn(me);
+        dyn.add_keyed(body, feet_key);
+        vampire_eyes.add(dyn, game, body, feet_key);
+        if (sword_sprite(&game.player, game.blade_look(), me)) |sw| {
+            const side = game.player.dir == .left or game.player.dir == .right;
+            const behind = game.player.dir == .up or (side and game.player.swing_phase() == 0);
+            const shift = if (behind) bias.sword_behind else bias.sword_front;
+            dyn.add_keyed(sw, feet_key + shift);
+        }
+        if (held_lantern(game, me)) |s| dyn.add(s);
+        if (game.carry) |i| carry.add_object(dyn, game, me, feet_key, i);
+    }
+
+    return wade;
+}
+
+pub fn add_ripple(dyn: *Dynamic, game: *const Game, look: View) void {
+    const bias = Dynamic.key_bias;
+    const me = stance(game, look).me;
+    const feet_box = game.player.feet();
+    const max_tile = [2]f32{ world_mod.w - 1, world_mod.h - 1 };
+    const feet_tile = [2]usize{
+        @intFromFloat(std.math.clamp((feet_box[0] + feet_box[2] / 2) / tile_px, 0, max_tile[0])),
+        @intFromFloat(std.math.clamp((feet_box[1] + feet_box[3] / 2) / tile_px, 0, max_tile[1])),
+    };
+    const wading = game.world.shallow[feet_tile[1] * world_mod.w + feet_tile[0]];
+
+    if (wading and game.player.hop == null) {
+        const ripple = art.sprite(me.x, me.y + tile_px, art.objects.ripple, 1, 1);
+        dyn.add_keyed(ripple, stance(game, look).feet_key + bias.ripple);
+    }
+}
+
+test {
+    _ = rewind;
+}

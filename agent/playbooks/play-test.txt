@@ -2,7 +2,7 @@ play-test: drive the running game, read state on demand
 
 The game listens on a unix socket when started with --ctl <path>. Every command gets
 exactly one reply line, so you pull only the data you ask for, when you ask. No screenshots.
-Protocol reference: header of src/game/control.zig.
+Protocol reference: header of src/game/dev/control.zig.
 
 play entries for the user (the user 2026-12-06: "when i playtest, i want a full playtest on
 the particular thing"): every play entry ships
@@ -92,7 +92,7 @@ frame, binary ppm); never import or screen grabs. --size WxH opens the game at t
 3. check and finish:
 
 - Compare the state line against expectations: px per tick walk 1, run 1.75, roll 2.5 for
-  27 ticks (src/game/Player.zig). view is in art px: 180 high, width from the aspect.
+  27 ticks (src/game/player/Player.zig). view is in art px: 180 high, width from the aspect.
 - i3-msg -q '[title="^RPG$"] resize set 900 700' mid session tests swapchain recreation.
 - quit closes the game; pgrep -x rpg must find nothing after a second. Scan the log:
   grep -c 'VUID\|spirv-val' /tmp/rpg.log must print 0.

@@ -1,12 +1,12 @@
-//! build step: the overworld built from src/game/world/map.zig, written as a blob
+//! build step: the overworld built from src/game/land/world/map.zig, written as a blob
 
 // usage: world <overworld.bin>. The map runs natively here, not at comptime (10 s of compile
 // per map edit, kb/perf.txt): its checks (a taken tile, too many props) fail this run, so the
-// build. The game reads the blob back at comptime (src/game/world.zig); the round trip is
+// build. The game reads the blob back at comptime (src/game/land/world.zig); the round trip is
 // checked before the file is written.
 const std = @import("std");
 const blob = @import("blob");
-const world = @import("world");
+const world = @import("sim").world;
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());

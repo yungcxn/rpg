@@ -15,7 +15,7 @@ const Strip = strip_file.Strip;
 const Strips = strip_file.Strips;
 const Arc = strip_file.Arc;
 const Look = strip_file.Look;
-const Smear = @import("../combat.zig").Smear;
+const Smear = strip_file.Smear;
 
 pub const player = struct {
     pub const idle = std.enums.EnumArray(Dir, Strip).init(.{

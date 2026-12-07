@@ -527,3 +527,14 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   the ring is at the back so it should be visible on up sprites. dont change anything else please"
 2026-12-07 weapon-clip page (64 px overlay cell): "cutoff is fixed that review is done but pls
   reconcile with the weapon overhaul ... the weapon overhaul is what i want i liked that really"
+2026-12-07 weapon levels (page 2026-12-07-weapon-levels): "the lights up slash is unrealistic and
+  bugged, the end of the animation displays the sword through the body. rest looks realistic and
+  nice. and thge heavy heavy up anims keep the sword after the hits at a weird angle i guess, it
+  could be a bit more to the side but thats just a detail its okayish now. the shading of the wren
+  can be improved, it does not look detailed enoughand the fire swift is a bit boring sadly."
+2026-12-07 up chop round 1 (page 2026-12-07-up-chop): "the chop facing up b) looks now like a really
+  short motion. the sweep became better. and the hedgecutter heavy did not change. i meant the last
+  frame where the weapon looks like its under the right foot thats what i did not like. the
+  bridgebreaker review is broken ... and the wren aswell either you messer up or review is bugged.
+  just go next round and try harder. the sideways stuff was good tho so lets just work on the up
+  animation still"

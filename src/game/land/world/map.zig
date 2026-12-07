@@ -1,0 +1,161 @@
+//! the overworld's map: every stamp, road, field, house and thing placed, then baked
+
+const std = @import("std");
+const art = @import("../../art/art.zig");
+const types = @import("types.zig");
+const Builder = @import("Builder.zig");
+const roads = @import("roads.zig");
+const fields = @import("fields.zig");
+const bake = @import("bake.zig");
+
+const World = types.World;
+
+pub fn build(gpa: std.mem.Allocator) !World {
+    var b: Builder = .{};
+    const st = art.stamps;
+
+    fields.forest(&b);
+
+    roads.way(&b, 0, 30, 9, 32);
+    roads.way(&b, 10, 30, 24, 33);
+    roads.way(&b, 25, 31, 47, 33);
+    roads.way(&b, 48, 30, 72, 33);
+    roads.way(&b, 69, 20, 72, 29);
+    roads.way(&b, 70, 0, 72, 19);
+    roads.way(&b, 30, 34, 31, 53);
+    roads.way(&b, 32, 52, 50, 53);
+    b.area(12, 8, 20, 14, .sand);
+
+    b.stamp(st.pond, 50, 12);
+    b.stamp(st.ring, 58, 42);
+    b.stamp(st.gorge, 63, 42);
+    b.stamp(st.plateau_ramps, 6, 40);
+    b.stamp(st.plateau_1, 38, 38);
+    b.stamp(st.plateau_2, 54, 50);
+    b.stamp(st.plateau_3, 78, 6);
+    b.stamp(st.plateau_4, 37, 4);
+    b.stamp(st.plateau_5, 80, 44);
+
+    for ([_][2]i32{
+        .{ 31, 5 }, .{ 44, 22 }, .{ 36, 46 }, .{ 86, 34 }, .{ 66, 22 }, .{ 26, 36 },
+    }) |t| b.tree(t[0], t[1]);
+
+    fields.ramp_tree(&b, 22, 20, .blossom);
+    fields.ramp_tree(&b, 62, 6, .dark);
+    fields.ramp_tree(&b, 89, 28, .gold);
+    fields.ramp_tree(&b, 74, 54, .autumn);
+    fields.rooted(&b, 58, 23, art.flora.tall, 2, 5);
+    fields.rooted(&b, 14, 25, art.flora.short, 2, 3);
+    fields.rooted(&b, 19, 53, art.flora.broad, 3, 5);
+    fields.rooted(&b, 6, 16, art.flora.broad, 3, 5);
+    fields.rooted(&b, 46, 11, art.flora.willow, 3, 4);
+    b.tree(9, 19);
+    fields.ramp_tree(&b, 4, 22, .dark);
+    fields.rooted(&b, 10, 24, art.flora.short_gold, 2, 3);
+    fields.ramp_tree(&b, 88, 13, .dark);
+    b.tree(80, 15);
+    fields.rooted(&b, 86, 30, art.flora.short_gold, 2, 3);
+    fields.flower_field(&b, 32, 34, 39, 37, .meadow);
+    fields.flower_field(&b, 54, 7, 60, 10, .meadow);
+    fields.flower_field(&b, 38, 54, 47, 57, .meadow);
+    fields.flower_field(&b, 72, 38, 79, 41, .poppy);
+    fields.flower_field(&b, 37, 14, 42, 19, .buttercup);
+    fields.flower_field(&b, 24, 20, 28, 21, .lavender);
+    fields.tall_field(&b, 73, 24, 80, 29, .wheat);
+    for ([_][2]i32{
+        .{ 49, 12 }, .{ 49, 13 }, .{ 49, 14 }, .{ 49, 16 }, .{ 49, 17 }, .{ 50, 18 },
+        .{ 51, 18 }, .{ 52, 18 }, .{ 53, 13 }, .{ 53, 14 },
+    }) |t| fields.tall_plant(&b, t[0], t[1], .reeds);
+    for ([_][2]i32{
+        .{ 44, 4 },  .{ 45, 5 },  .{ 47, 4 },  .{ 4, 28 }, .{ 5, 29 }, .{ 4, 33 },
+        .{ 90, 26 }, .{ 91, 27 }, .{ 90, 29 },
+    }) |t| fields.tall_plant(&b, t[0], t[1], .foxglove);
+
+    for ([_][2]i32{
+        .{ 36, 26 }, .{ 37, 27 }, .{ 38, 26 }, .{ 56, 34 }, .{ 57, 35 }, .{ 63, 20 },
+        .{ 64, 20 }, .{ 68, 20 }, .{ 18, 34 }, .{ 19, 35 }, .{ 48, 56 }, .{ 49, 57 },
+    }) |f| b.flower(f[0], f[1], art.props.sunflower);
+
+    for ([_]struct { i32, i32, art.blooms.Kind }{
+        .{ 40, 34, .hollyhock },  .{ 41, 35, .foxglove },   .{ 40, 36, .hollyhock },
+        .{ 55, 5, .lupin },       .{ 56, 6, .lupin },       .{ 54, 6, .allium },
+        .{ 54, 11, .iris },       .{ 55, 12, .iris },       .{ 36, 54, .allium },
+        .{ 37, 55, .allium },     .{ 36, 56, .marguerite }, .{ 80, 38, .poppy },
+        .{ 81, 39, .poppy },      .{ 80, 40, .poppy },      .{ 43, 16, .marguerite },
+        .{ 44, 17, .marguerite }, .{ 43, 18, .coneflower }, .{ 23, 18, .hollyhock },
+        .{ 27, 18, .hollyhock },  .{ 31, 19, .coneflower }, .{ 32, 20, .coneflower },
+        .{ 79, 21, .marguerite }, .{ 80, 22, .coneflower },
+    }) |f| b.flower(f[0], f[1], art.blooms.of(f[2]));
+
+    const princess = [2]i32{ 46, 28 };
+    b.require_free(princess[0], princess[1] + 1);
+    b.set_low(princess[0], princess[1] + 1);
+
+    for ([_]i32{ 16, 29, 52, 64 }) |x| b.lamp_at(x, 34);
+    b.low_thing(43, 34, .sign, 0);
+    b.vending(58, 34);
+    b.pole_with_cable(61, 27);
+    b.low_thing(60, 29, .sign, 1);
+    b.car(24, 26);
+    b.low_thing(15, 22, .chest, 3);
+    b.thorns(14, 22);
+    b.thorns(16, 22);
+    b.thorns(14, 23);
+    b.thorns(16, 23);
+    b.low_thing(15, 24, .sign, 2);
+    b.mushrooms(37, 13);
+    b.mushrooms(21, 24);
+    b.mushrooms(60, 23);
+    b.mushrooms(55, 19);
+
+    b.house(art.houses.b, 25, 17, 4);
+    b.house(art.houses.c, 85, 24, 4);
+    b.house(art.houses.a, 33, 16, 4);
+    b.house(art.houses.barn, 66, 19, 4);
+    b.fence(20, 22, 18);
+    b.fence(28, 30, 18);
+    b.object(21, 16, .pot);
+    b.object(29, 17, .pot);
+    b.object(30, 17, .pot);
+    b.used_2x2(19, 19, art.objects.well, .well, 5);
+    const bushes = [_][2]i32{
+        .{ 12, 26 }, .{ 13, 26 }, .{ 12, 27 }, .{ 20, 29 }, .{ 33, 26 }, .{ 48, 26 },
+    };
+    for (bushes) |p| b.object(p[0], p[1], .bush);
+    const rocks = [_][2]i32{ .{ 27, 28 }, .{ 22, 28 }, .{ 56, 22 }, .{ 63, 34 } };
+    for (rocks) |p| b.object(p[0], p[1], .rock);
+    b.ledge_row(60, 66, 36);
+    b.puddle(33, 18);
+    b.bridge(50, 15);
+    b.used_2x2(74, 20, art.objects.dish, .dish, 3);
+
+    b.dummy(44, 28);
+    for ([_][2]i32{ .{ 20, 24 }, .{ 26, 35 }, .{ 18, 28 }, .{ 29, 24 } }) |r| {
+        b.robot(.grazer, r[0], r[1]);
+    }
+    for ([_][2]i32{ .{ 24, 28 }, .{ 56, 13 }, .{ 56, 17 } }) |r| b.robot(.crab, r[0], r[1]);
+    b.robot(.collie, 22, 25);
+    b.robot(.banger, 86, 30);
+    b.robot(.tripod, 51, 52);
+    b.robot(.pigeonhole, 25, 19);
+    for ([_][2]i32{ .{ 79, 27 }, .{ 26, 8 } }) |r| b.robot(.kite, r[0], r[1]);
+
+    b.pickup(37, 30, .lantern);
+    b.heart_piece(43, 29);
+    b.pickup(36, 47, .apple);
+    b.pickup(39, 49, .apple);
+    // the held consumables: bait at the grazers' meadow edge, the slow heal near the crabs and
+    // on the way south, flares on the way to the tripod and by the dish
+    b.pickup(32, 30, .ragebait);
+    b.pickup(31, 22, .ragebait);
+    b.pickup(57, 15, .slowheal);
+    b.pickup(41, 34, .slowheal);
+    b.pickup(47, 47, .scare_em);
+    b.pickup(76, 23, .scare_em);
+
+    fields.undergrowth(&b);
+
+    const spawn = [2]i32{ 40, 29 };
+    b.require_free(spawn[0], spawn[1] + 1);
+    return bake.finish(&b, gpa, spawn, princess);
+}

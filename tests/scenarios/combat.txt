@@ -1,4 +1,4 @@
-# combat core (src/game/combat.zig): a press late in a swing chains the next hit
+# combat core (src/game/fight/combat.zig): a press late in a swing chains the next hit
 pause
 tap attack
 step 1

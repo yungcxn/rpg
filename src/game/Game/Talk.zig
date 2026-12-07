@@ -1,7 +1,7 @@
 //! the talk state: one speech, typed out page by page
 
-const dialogue = @import("../dialogue.zig");
-const ui = @import("../ui.zig");
+const dialogue = @import("../ui/dialogue.zig");
+const ui = @import("../ui/ui.zig");
 
 const Talk = @This();
 

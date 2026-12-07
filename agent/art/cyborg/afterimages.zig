@@ -5,7 +5,7 @@
 // ordered dither of two tints; older images thin out and the ink outline stays. Run after
 // every rasterize of agent/art/cyborg/sheet.txt, from the repo root:
 // zig run --dep png --dep palette -Mroot=agent/art/cyborg/afterimages.zig -Mpng=tools/png.zig
-//   -Mpalette=src/game/palette.zig
+//   -Mpalette=src/game/art/palette.zig
 // Writes rows 29..31, tx 0..35 of sheet, normals and elevation (age a, facing f at tx
 // (a * 3 + f) * 3; src/game/art/cyborg.zig afterimage reads it the same way).
 const std = @import("std");

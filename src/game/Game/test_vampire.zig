@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const t = std.testing;
-const art = @import("../art.zig");
-const world_mod = @import("../world.zig");
-const Player = @import("../Player.zig");
+const art = @import("../art/art.zig");
+const world_mod = @import("../land/world.zig");
+const Player = @import("../player/Player.zig");
 const Game = @import("../Game.zig");
-const Sfx = @import("../sfx.zig").Sfx;
+const Sfx = @import("../audio/sfx.zig").Sfx;
 const VampireChange = @import("VampireChange.zig");
 const util = @import("test_util.zig");
 

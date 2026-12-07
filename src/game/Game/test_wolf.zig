@@ -1,24 +1,24 @@
 //! tests: the wolf's kit, its time and its howl
 
 const std = @import("std");
-const art = @import("../art.zig");
-const world_mod = @import("../world.zig");
-const robots_mod = @import("../robots.zig");
-const Player = @import("../Player.zig");
-const input = @import("../input.zig");
-const lighting = @import("../lighting.zig");
-const dialogue = @import("../dialogue.zig");
-const voice = @import("../voice.zig");
-const items = @import("../items.zig");
-const sfx = @import("../sfx.zig");
-const ambience = @import("../ambience.zig");
-const combat = @import("../combat.zig");
-const spells = @import("../spells.zig");
-const particles = @import("../particles.zig");
-const tripod = @import("../tripod.zig");
-const kit_mod = @import("../kit.zig");
+const art = @import("../art/art.zig");
+const world_mod = @import("../land/world.zig");
+const robots_mod = @import("../machines/robots.zig");
+const Player = @import("../player/Player.zig");
+const input = @import("../player/input.zig");
+const lighting = @import("../land/lighting.zig");
+const dialogue = @import("../ui/dialogue.zig");
+const voice = @import("../audio/voice.zig");
+const items = @import("../player/items.zig");
+const sfx = @import("../audio/sfx.zig");
+const ambience = @import("../audio/ambience.zig");
+const combat = @import("../fight/combat.zig");
+const spells = @import("../fight/spells.zig");
+const particles = @import("../land/particles.zig");
+const tripod = @import("../machines/tripod.zig");
+const kit_mod = @import("../audio/kit.zig");
 const Game = @import("../Game.zig");
-const Tree = @import("../tree.zig");
+const Tree = @import("../player/tree.zig");
 const Steps = @import("Steps.zig");
 const Hits = @import("Hits.zig");
 const wolf_max = Game.wolf_max;
@@ -278,7 +278,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
         for (0..240) |_| {
             g.step(.empty);
             echo = echo or (g.sounds.contains(.howl) and g.sounds.gain_of(.howl) == echo_gain);
-            for (g.calls.slice()) |c| fox = fox or c.call == &@import("../calls.zig").fox;
+            for (g.calls.slice()) |c| fox = fox or c.call == &@import("../audio/calls.zig").fox;
         }
         try t.expect(echo);
         howls += 1;
@@ -293,7 +293,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
     d.step(press(.parry));
     for (0..240) |_| {
         d.step(.empty);
-        for (d.calls.slice()) |c| try t.expect(c.call != &@import("../calls.zig").fox);
+        for (d.calls.slice()) |c| try t.expect(c.call != &@import("../audio/calls.zig").fox);
     }
 }
 

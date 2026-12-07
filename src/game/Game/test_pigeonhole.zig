@@ -1,8 +1,8 @@
 //! tests: the pigeonhole's Decoy Parcel, a throw into the open V caught and filed, the jam
 
 const std = @import("std");
-const world_mod = @import("../world.zig");
-const robots_mod = @import("../robots.zig");
+const world_mod = @import("../land/world.zig");
+const robots_mod = @import("../machines/robots.zig");
 const Game = @import("../Game.zig");
 const Decoy = robots_mod.Decoy;
 const decoy = robots_mod.creatures.get(.pigeonhole).decoy.?;
@@ -164,7 +164,7 @@ test "a player standing just inside the post's reach, any side, is gripped by it
 test "fuzz: thrown at walls from beside them, the gripped feet never stand in solid" {
     const t = std.testing;
     const Carry = @import("Carry.zig");
-    const tile: f32 = @floatFromInt(@import("../art.zig").tile_px);
+    const tile: f32 = @floatFromInt(@import("../art/art.zig").tile_px);
     var prng = std.Random.DefaultPrng.init(31);
     const rand = prng.random();
     var cases: u32 = 0;

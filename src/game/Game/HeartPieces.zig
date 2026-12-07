@@ -1,6 +1,6 @@
 //! heart pieces lying in the world: taken once on touch, with a chime and a glint burst
 
-const art = @import("../art.zig");
+const art = @import("../art/art.zig");
 const Game = @import("../Game.zig");
 const Reach = @import("Reach.zig");
 
@@ -22,7 +22,7 @@ pub fn touch(self: *Game) void {
 
 test "walking onto a piece takes it once: a piece counted, chime, glints, no second take" {
     const std = @import("std");
-    const world_mod = @import("../world.zig");
+    const world_mod = @import("../land/world.zig");
     var g = Game.init_plain(&world_mod.overworld);
     try std.testing.expect(g.world.heart_piece_pos.len > 0);
     const p = g.world.heart_piece_pos[0];

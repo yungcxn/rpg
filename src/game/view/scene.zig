@@ -1,0 +1,463 @@
+//! what the renderer sees each frame: camera and the y sorted sprite list
+
+const std = @import("std");
+const art = @import("../art/art.zig");
+const world_mod = @import("../land/world.zig");
+const Game = @import("../Game.zig");
+const items = @import("../player/items.zig");
+const input = @import("../player/input.zig");
+const particles = @import("../land/particles.zig");
+const flora = @import("../land/flora.zig");
+const tripod = @import("scene/tripod.zig");
+const Dir = art.Dir;
+const Dynamic = @import("scene/dynamic.zig");
+const key_bias = Dynamic.key_bias;
+const weather = @import("scene/weather.zig");
+const cull = @import("scene/cull.zig");
+const common = @import("scene/frames.zig");
+const crab = @import("scene/crab.zig");
+const collie = @import("scene/collie.zig");
+const banger = @import("scene/banger.zig");
+const kite = @import("scene/kite.zig");
+const robot = @import("scene/robot.zig");
+const fatigue = @import("scene/fatigue.zig");
+const ink = @import("scene/ink.zig");
+const hud = @import("scene/hud.zig");
+const screens = @import("scene/windows.zig");
+const tree_menu = @import("scene/tree_menu.zig");
+const binder = @import("scene/binder.zig");
+const player_sprites = @import("scene/player.zig");
+const night = @import("scene/night.zig");
+const lights_mod = @import("scene/lights.zig");
+
+pub const death_frame = common.death_frame;
+pub const text_at = ink.text_at;
+pub const stamina_px = hud.stamina_px;
+pub const Ink = ink.Ink;
+pub const lights = lights_mod.lights;
+pub const View = @import("scene/View.zig");
+pub const lantern_flame = @import("../Game/Lantern.zig").lantern_flame;
+pub const Flame = @import("../Game/Lantern.zig").Flame;
+
+pub fn windows(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
+    return screens.draw(out, game, look, view);
+}
+
+const tile_px = art.tile_px;
+const dummy_back_from = 11;
+const dummy_still_from = 4;
+
+pub const min_view_w = @import("engine").Renderer.base_view[0];
+pub const view_h = 180;
+
+pub const bolt_lift = 10;
+pub const bolt_frame_ticks = 4;
+const bubble_dy = 4;
+pub const max_ui = 960;
+
+pub const Stress = struct {
+    sprites: u32 = 0,
+    lights: u32 = 0,
+};
+const stress_spacing = 8;
+
+pub const camera = world_mod.camera;
+
+pub fn shake(game: *const Game) [2]f32 {
+    if (game.shake == 0) return .{ 0, 0 };
+    const side: f32 = if (game.shake % 2 == 0) 1 else -1;
+    return .{ side, if (game.shake > 3) side * 0.5 else 0 };
+}
+
+pub fn focus(game: *const Game, look: View) [2]f32 {
+    const p = game.player.sprite_at(look.draw_t);
+    return .{ p.x + tile_px / 2, p.y + tile_px };
+}
+
+pub fn sprites(
+    out: []art.Sprite,
+    game: *const Game,
+    look: View,
+    cam: [2]f32,
+    view: [2]f32,
+    blocks: []const art.Sprite,
+    stress: Stress,
+) []art.Sprite {
+    if (game.tree_open) return out[0..tree_menu.draw(out, game, view)];
+    if (game.cards_open) return out[0..binder.draw(out, game, view)];
+    var dyn: Dynamic = .{};
+    const wade = player_sprites.add(&dyn, game, look);
+    add_bolts(&dyn, game);
+    add_nova(&dyn, game);
+    player_sprites.add_ripple(&dyn, game, look);
+    add_objects(&dyn, game, cam, view);
+    add_dummy(&dyn, game, cam, view);
+    add_robots(&dyn, game, cam, view);
+    add_loose(&dyn, game, cam, view);
+    add_things(&dyn, game, cam, view);
+    add_fireflies(&dyn, game, look);
+    add_pickups(&dyn, game, cam, view);
+    add_laid(&dyn, game, cam, view);
+    add_heart_pieces(&dyn, game, cam, view);
+    add_princess(&dyn, game);
+    dyn.sort();
+
+    const room = out.len - max_ui;
+    const sky = game.weather();
+    var n = merge_world(out[0..room], &dyn, game, wade, sky.rain(), cam, view);
+
+    const pour = sky.of(.rain) + sky.of(.storm) * weather.storm_pour;
+    const now = @as(f32, @floatFromInt(game.tick)) + look.world_t;
+    n += weather.drops(out[n..room], pour, now, cam, view);
+    n += weather.leaves(out[n..room], sky.of(.windy), now, cam, view);
+    n += add_blocks(out[n..room], blocks, cam, view);
+    n += add_stress(out[n..room], stress.sprites, cam, view);
+    n += add_markers(out[n..room], game, cam, view);
+
+    n += hud.draw(out[n..], game, look.pad_glyphs, view[1]);
+    if (look.fps) |rate| n += hud.fps(out[n..], view[0], rate);
+    n += screens.draw(out[n..], game, look, view);
+    return out[0..n];
+}
+
+fn add_bolts(dyn: *Dynamic, game: *const Game) void {
+    const shimmer = game.tick / bolt_frame_ticks % art.bolt.len;
+    for (game.bolts.pos[0..game.bolts.n]) |b| {
+        const at = [2]f32{ b[0] - tile_px / 2, b[1] - tile_px / 2 - bolt_lift };
+        dyn.add_keyed(art.sprite(at[0], at[1], art.bolt[shimmer], 1, 1), b[1] + bolt_lift);
+    }
+}
+
+fn add_nova(dyn: *Dynamic, game: *const Game) void {
+    if (game.ring.age >= Game.Ring.ticks) return;
+
+    const frame = @as(usize, game.ring.age) * art.nova.len / Game.Ring.ticks;
+    const center = game.ring.at;
+    const at = [2]f32{ center[0] - 1.5 * tile_px, center[1] - 1.5 * tile_px - bolt_lift };
+    const nova_frames = if (game.ring.is_howl) art.howl else art.nova;
+    const ring = art.sprite(at[0], at[1], nova_frames[frame], 3, 3);
+    dyn.add_keyed(art.flat(ring), center[1] + tile_px);
+}
+
+fn add_objects(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.world.obj_pos, game.world.obj_kind, 0..) |pos, kind, i| {
+        if (game.gone.isSet(i)) continue;
+        const sp = art.sprite(pos[0], pos[1], common.object_cell(kind), 1, 1);
+        if (cull.casts_in(sp, cam, view)) dyn.add(sp);
+    }
+
+    if (game.shot) |shot| {
+        const cell = common.object_cell(game.world.obj_kind[shot.obj]);
+        const at = [2]f32{ shot.pos[0] - tile_px / 2, shot.pos[1] - tile_px - shot.z };
+        const sp = art.sprite(at[0], at[1], cell, 1, 1);
+        dyn.add_keyed(sp, shot.pos[1] + key_bias.shot);
+    }
+}
+
+fn add_dummy(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    const dummy_at = game.world.dummy;
+    var cell: art.Cell = @bitCast(art.dummy.stand);
+    if (game.dummy.wobble >= dummy_back_from) {
+        cell = @bitCast(art.dummy.lean);
+        cell.flip = game.dummy.side < 0;
+    } else if (game.dummy.wobble >= dummy_still_from) {
+        cell = @bitCast(art.dummy.lean_back);
+        cell.flip = game.dummy.side < 0;
+    }
+    const sp = art.sprite(dummy_at[0], dummy_at[1], @bitCast(cell), 1, 2);
+    if (cull.casts_in(sp, cam, view)) dyn.add(sp);
+}
+
+fn add_robots(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (0..game.robots.n) |i| {
+        if (game.robots.kind[i] == .tripod) {
+            var chunks: [tripod.max_sprites]art.Sprite = undefined;
+            const r = &game.robots;
+            const n_chunks, const beam_key = tripod.beam_sprites(&chunks, r, i, game.tick);
+            for (chunks[0..n_chunks]) |s| dyn.add_keyed(s, beam_key);
+            const drawn = tripod.drawn(game, i);
+            if (!cull.casts_in(drawn.legs, cam, view)) continue;
+            const key = cull.feet(drawn.legs);
+            dyn.add_keyed(drawn.legs, key);
+            if (drawn.head) |h| dyn.add_keyed(h, key + key_bias.tripod_head);
+            if (drawn.lens) |l| dyn.add_keyed(l, key + key_bias.tripod_lens);
+            robot.poise_bar(dyn, &game.robots, i, key);
+            fatigue.add(dyn, &game.robots, i, key, game.tick);
+            continue;
+        }
+        const sp = robot.sprite(game, i);
+        if (!cull.casts_in(sp, cam, view)) continue;
+        dyn.add_keyed(sp, cull.feet(sp));
+        robot.poise_bar(dyn, &game.robots, i, cull.feet(sp));
+        fatigue.add(dyn, &game.robots, i, cull.feet(sp), game.tick);
+        if (game.robots.kind[i] == .kite) kite.add_flight(dyn, game, i);
+    }
+}
+
+fn add_loose(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    const parts = &game.parts;
+    for (0..parts.n) |i| {
+        const s = parts.sprite(i);
+        if (cull.visible(s, cam, view)) dyn.add_keyed(s, parts.ground(i)[1]);
+    }
+
+    for (game.drops) |dropped| if (dropped.alive) {
+        const icon = items.info.get(dropped.item).icon;
+        dyn.add(art.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
+    };
+}
+
+fn add_things(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.world.thing_pos, game.world.thing_kind, 0..) |pos, kind, i| {
+        const s = switch (kind) {
+            .sign => art.sprite(pos[0], pos[1], art.things.sign, 1, 1),
+            .chest => art.sprite(pos[0], pos[1], if (game.used.isSet(i))
+                art.things.chest_open
+            else
+                art.things.chest, 1, 1),
+            .vending => art.sprite(pos[0], pos[1], art.things.vending, 1, 2),
+            .well, .dish, .door => continue,
+        };
+        if (!cull.casts_in(s, cam, view)) continue;
+        dyn.add(s);
+    }
+}
+
+fn add_fireflies(dyn: *Dynamic, game: *const Game, look: View) void {
+    var flies: [night.max_fireflies][2]f32 = undefined;
+    for (night.fireflies(game, look, &flies)) |fly| {
+        dyn.add(art.sprite(fly[0], fly[1], art.things.firefly, 1, 1));
+    }
+}
+
+fn add_pickups(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.world.pickup_pos, game.world.pickup_item, 0..) |pos, it, i| {
+        if (game.taken.isSet(i)) continue;
+        const s = art.sprite(pos[0], pos[1], items.info.get(it).icon, 1, 1);
+        if (!cull.casts_in(s, cam, view)) continue;
+        dyn.add(s);
+    }
+}
+
+// the burning flares and the bait lie on the ground as their icons, the icon's foot at the spot
+fn add_laid(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    const u = &game.uses;
+    for (u.flares) |f| if (f.left > 0) add_laid_one(dyn, f.at, art.items.scare_em, cam, view);
+    if (u.bait.left > 0) add_laid_one(dyn, u.bait.at, art.items.ragebait, cam, view);
+}
+
+const laid_foot = [2]f32{ art.tile_px / 2, 13 };
+
+fn add_laid_one(dyn: *Dynamic, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
+    const s = art.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
+    if (cull.casts_in(s, cam, view)) dyn.add(s);
+}
+
+fn add_heart_pieces(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.world.heart_piece_pos, 0..) |pos, i| {
+        if (game.pieces_taken.isSet(i)) continue;
+        const s = art.sprite(pos[0], pos[1], art.heart_full, 1, 1);
+        if (!cull.casts_in(s, cam, view)) continue;
+        dyn.add(s);
+    }
+}
+
+fn add_princess(dyn: *Dynamic, game: *const Game) void {
+    const princess = game.world.princess;
+    const player_at = game.player.sprite();
+    const toward = [2]f32{ player_at.x - princess[0], player_at.y - princess[1] };
+    const princess_facing = art.facing(toward);
+    dyn.add(art.sprite(princess[0], princess[1], art.princess.get(princess_facing), 1, 2));
+
+    if (game.talk == null and Game.Reach.can_talk(game)) {
+        dyn.add(art.sprite(princess[0], princess[1] + bubble_dy, art.talk_bubble, 1, 1));
+    }
+}
+
+fn merge_world(
+    out: []art.Sprite,
+    dyn: *const Dynamic,
+    game: *const Game,
+    wade: flora.Wade,
+    rain: f32,
+    cam: [2]f32,
+    view: [2]f32,
+) usize {
+    var n: usize = 0;
+    var dyn_next: usize = 0;
+    for (game.world.props) |prop| {
+        if (n == out.len) break;
+        if (!cull.is_flat(prop) or !cull.casts_in(prop, cam, view)) continue;
+        out[n] = prop;
+        n += 1;
+    }
+    for (dyn.ground[0..@min(dyn.n_ground, out.len - n)]) |s| {
+        out[n] = s;
+        n += 1;
+    }
+
+    n += night.window_glass(out[n..], game, cam, view);
+    n += weather.splashes(out[n..], rain, game.tick, cam, view);
+    n += weather.puddles(out[n..], game, cam, view);
+
+    for (game.world.props) |prop| {
+        if (n == out.len) break;
+        if (cull.is_flat(prop) or !cull.casts_in(prop, cam, view)) continue;
+        const drawn = flora.shown(prop, wade) orelse continue;
+        while (dyn_next < dyn.n and n < out.len and
+            dyn.items[dyn_next].key <= world_mod.bottom(prop))
+        {
+            out[n] = dyn.items[dyn_next].s;
+            n += 1;
+            dyn_next += 1;
+        }
+        if (n == out.len) break;
+        out[n] = drawn;
+        n += 1;
+    }
+
+    while (dyn_next < dyn.n and n < out.len) : (dyn_next += 1) {
+        out[n] = dyn.items[dyn_next].s;
+        n += 1;
+    }
+    return n;
+}
+
+fn add_blocks(out: []art.Sprite, blocks: []const art.Sprite, cam: [2]f32, view: [2]f32) usize {
+    var n: usize = 0;
+    for (blocks) |b| {
+        if (n == out.len) break;
+        if (!cull.block_casts_in(b, cam, view)) continue;
+        out[n] = b;
+        n += 1;
+    }
+    return n;
+}
+
+fn add_stress(out: []art.Sprite, count: u32, cam: [2]f32, view: [2]f32) usize {
+    var n: usize = 0;
+    const cols: u32 = @max(1, @as(u32, @intFromFloat(view[0])) / stress_spacing);
+    for (0..count) |i| {
+        if (n == out.len) break;
+        const index: u32 = @intCast(i);
+        const x: f32 = @floatFromInt(index % cols * stress_spacing);
+        const y: f32 = @floatFromInt(index / cols * stress_spacing);
+        out[n] = art.sprite(cam[0] + x, cam[1] + @mod(y, view[1]), art.props.sunflower, 1, 2);
+        n += 1;
+    }
+    return n;
+}
+
+fn add_markers(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+    var n: usize = 0;
+    for (0..game.robots.n) |i| {
+        if (n == out.len or game.robots.kind[i] != .tripod) continue;
+        const s = tripod.marker(&game.robots, i, cam, view, game.tick) orelse continue;
+        out[n] = s;
+        n += 1;
+    }
+    return n;
+}
+
+test "props just outside the view stay in the list for their sun shadows" {
+    var g = Game.init(&world_mod.overworld);
+    g.teleport(56, 24);
+    var buf: [2048]art.Sprite = undefined;
+    const view = [2]f32{ 329, 180 };
+    const cam = camera(focus(&g, .{}), view);
+    var off_screen: usize = 0;
+    for (sprites(&buf, &g, .{}, cam, view, &.{}, .{})) |s| {
+        if (@as(art.Size, @bitCast(s.size)).screen) continue;
+        try std.testing.expect(cull.casts_in(s, cam, view));
+        off_screen += @intFromBool(!cull.visible(s, cam, view));
+    }
+    try std.testing.expect(off_screen > 0);
+}
+
+test "camera clamps and centers" {
+    const t = std.testing;
+    const map_w: f32 = world_mod.w * tile_px;
+    try t.expectEqual([2]f32{ 0, 0 }, camera(.{ 10, 10 }, .{ 320, 180 }));
+    try t.expectEqual([2]f32{ map_w - 320, 0 }, camera(.{ map_w, 0 }, .{ 320, 180 }));
+    try t.expectEqual([2]f32{ 500.5 - 160, 400 - 90 }, camera(.{ 500.5, 400 }, .{ 320, 180 }));
+    try t.expectEqual((map_w - 4000) / 2, camera(.{ 0, 0 }, .{ 4000, 180 })[0]);
+}
+
+fn expect_flat_first(list: []const art.Sprite) !struct { flats: usize, world_part: usize } {
+    var world_part: usize = 0;
+    for (list) |s| {
+        const size: art.Size = @bitCast(s.size);
+        if (size.screen) break;
+        world_part += 1;
+    }
+    var flats: usize = 0;
+    while (flats < world_part and cull.is_flat(list[flats])) flats += 1;
+    try std.testing.expect(flats > 0);
+    for (list[flats..world_part]) |sp| try std.testing.expect(!cull.is_flat(sp));
+    return .{ .flats = flats, .world_part = world_part };
+}
+
+test "sprites: flat ground first, standing back to front, the hud last" {
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
+    var buf: [2048]art.Sprite = undefined;
+    const view = [2]f32{ 427, 180 };
+    const list = sprites(&buf, &g, .{}, camera(focus(&g, .{}), view), view, &.{}, .{});
+    const order = try expect_flat_first(list);
+    const flats, const world_part = .{ order.flats, order.world_part };
+    const hearts = g.tree.max_health / 2;
+    const hud_count = hearts + 2 * hud.bar_pieces(g.tree.stamina_max) + 4 * art.stamina.pieces +
+        4 + art.items.pips.len;
+    try std.testing.expectEqual(list.len - hud_count, world_part);
+    for (flats + 1..world_part) |i|
+        try std.testing.expect(world_mod.bottom(list[i - 1]) <= world_mod.bottom(list[i]));
+}
+
+test "sprites: a kite in the cast reach keeps its shadow and wire dots in the order" {
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
+    const kite_at = for (world_mod.overworld.robot_kinds, 0..) |kind, i| {
+        if (kind == .kite) break g.robots.middle(i);
+    } else return error.NoKite;
+    g.player.place(.{ kite_at[0] + 20, kite_at[1] - 26 });
+    var buf: [2048]art.Sprite = undefined;
+    const view = [2]f32{ 427, 180 };
+    const list = sprites(&buf, &g, .{}, camera(focus(&g, .{}), view), view, &.{}, .{});
+    const flats = (try expect_flat_first(list)).flats;
+    const wire: art.Cell = @bitCast(particles.shape_cell(.dot, .snow, false));
+    var wire_dots: usize = 0;
+    for (list[0..flats]) |sp| {
+        const c: art.Cell = @bitCast(sp.cell);
+        wire_dots += @intFromBool(cull.is_flat(sp) and c.tx == wire.tx and c.ty == wire.ty);
+    }
+    try std.testing.expect(wire_dots > 0);
+}
+
+test "particles draw with the world, keyed by their ground y, inside the view" {
+    var g = Game.init(&world_mod.overworld);
+    g.weather_forced = .{};
+    g.teleport(24, 30);
+    var run: input.Actions = .empty;
+    run.insert(.right);
+    run.insert(.run);
+    for (0..40) |_| g.step(run);
+    try std.testing.expect(g.parts.n > 0);
+    var buf: [2048]art.Sprite = undefined;
+    const view = [2]f32{ 320, 180 };
+    const cam = camera(focus(&g, .{}), view);
+    var drawn: usize = 0;
+    for (sprites(&buf, &g, .{}, cam, view, &.{}, .{})) |s| {
+        const c: art.Cell = @bitCast(s.cell);
+        if (c.ty < 6 or c.ty > 9 or @as(art.Size, @bitCast(s.size)).screen) continue;
+        drawn += 1;
+    }
+    try std.testing.expect(drawn > 0);
+}
+
+test {
+    _ = tree_menu;
+    _ = binder;
+    _ = robot;
+    _ = fatigue;
+    _ = @import("scene/vampire_eyes.zig");
+}

@@ -1,18 +1,18 @@
 {
   "entries": [
     {
-      "id": "weapon-levels",
-      "title": "blade levels in game: the old three, 3 looks, smears, hit particles",
+      "id": "lights-up-end",
+      "title": "light chain facing up: the end shows the blade through the body",
       "state": "review",
-      "at": "2026-12-07 23:40",
+      "at": "2026-12-07 22:25",
       "after": [],
       "notes": [
-        "page: 3 blades x 3 levels, every move and facing, dummy hits; words in step why",
-        "pick vs game 8x passed (chop slash, sweep); lunge tip flare is combat-old3 own",
-        "scratch ~/Documents/rpg-crew/weapon-levels/page (run.sh, gen_page.py)"
+        "round 2: the follow frame under the right foot; heavies alone; 5 arcs + 3 rests",
+        "cause: chop_{sword,great,saber}_up follow at 105 deg; rest -92 straight up",
+        "scratch ~/Documents/rpg-crew/lights-up-end (variants.py <name>, up2.txt)"
       ],
-      "page": "2026-12-07-weapon-levels",
-      "est": 240
+      "page": "2026-12-07-up-chop-2",
+      "est": 60
     },
     {
       "id": "play-pad",
@@ -110,19 +110,6 @@
       "est": 15
     },
     {
-      "id": "class-band-blades",
-      "title": "class bands (16 rows) cannot hold a class's 64 px blade blocks",
-      "state": "idea",
-      "at": "2026-12-07 12:09",
-      "after": [],
-      "notes": [
-        "a block is 20x12 tiles (5 frames x 3 facings of 4x4); the old three use ~7 per class",
-        "spear, daggers, maul, chain bands are 104x16 (bodies too): blades need their own rows",
-        "freed: old 48 px blade tiles (pixel-art.txt sheet rows) and old three rows 0-8"
-      ],
-      "est": 20
-    },
-    {
       "id": "lane-audit",
       "title": "9 leftover worktrees: trash only what loses nothing",
       "state": "ready",
@@ -131,7 +118,7 @@
       "notes": [
         "12-07: 9 lanes with every hunk in main trashed (the user: remove what costs nothing)",
         "kept: board-live combat-branch gate-speed gold-swap headers heart-pickup leopard11 mobs",
-        "verify-catchup: their leftover lines look superseded; script rpg-crew/solo-lane-audit"
+        "src/game moved to system folders 12-07: old lanes conflict on paths"
       ],
       "est": 30
     },
@@ -167,6 +154,18 @@
       "notes": [
         "small-game-1: the full key was judged too many states; placements may go unwalked",
         "find a reduced key that still covers a place per kept item (verify.txt finite tier)"
+      ],
+      "est": 30
+    },
+    {
+      "id": "heavy-up-rest",
+      "title": "heavies facing up: the blade after the hit a bit more to the side",
+      "state": "idea",
+      "at": "2026-12-07 22:15",
+      "after": [],
+      "notes": [
+        "the user 12-07: \"just a detail its okayish now\"; low prio",
+        "the rest angle is step 2 of the lights-up-end page (round 2)"
       ],
       "est": 30
     },
@@ -305,18 +304,6 @@
       "est": 45
     },
     {
-      "id": "world-tool-deps",
-      "title": "world tool recompiles on a sound, kit or form edit",
-      "state": "idea",
-      "at": "2026-12-06 20:10",
-      "after": [],
-      "notes": [
-        "world/types.zig imports items.zig: FormId reaches Player/Form.zig, kit.zig, sfx.zig",
-        "so tools/world.zig embeds sfx.pcm; types could take the item enum alone (~1 s a run)"
-      ],
-      "est": 45
-    },
-    {
       "id": "bag-walk-slow",
       "title": "the bag walked whole takes 655 s of the test binary (debug)",
       "state": "idea",
@@ -450,6 +437,19 @@
       "est": 60
     },
     {
+      "id": "code-structure",
+      "title": "code structure: engine names; ui mixes text layout and hud state",
+      "state": "idea",
+      "at": "2026-12-07 22:12",
+      "after": [],
+      "notes": [
+        "done 12-07 (game-folders): tripod drawn vs played split, View, FramePixels, Lookout",
+        "left: engine &base into Queue, SwapChain, Resources; chunk vs block frame names",
+        "ui/: text, fit (base text layout, player words use them) beside ui.zig hud state"
+      ],
+      "est": 60
+    },
+    {
       "id": "synth-two-voices",
       "title": "synth: a recipe as two voices at once, clocked breath noise",
       "state": "idea",
@@ -500,19 +500,6 @@
         "decided kb/features.txt 166-167"
       ],
       "lane": "npc-form",
-      "est": 90
-    },
-    {
-      "id": "code-structure",
-      "title": "code structure: robots/tripod, scene.View, engine names",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "tripod Lookout and tile helpers from scene/robot.zig to robots/tripod",
-        "Game draw_t, pad_glyphs into a scene.View; R.Frame_pixels to FramePixels",
-        "&base into Queue, SwapChain, Resources; chunk_frames vs block_frames"
-      ],
       "est": 90
     },
     {
@@ -623,6 +610,19 @@
       "est": 150
     },
     {
+      "id": "wren-looks-2",
+      "title": "Wren: richer blade shading, a fire swift less boring",
+      "state": "ready",
+      "at": "2026-12-07 22:12",
+      "after": [],
+      "notes": [
+        "the user 12-07: shading \"not detailed enough\", fire swift \"a bit boring\"",
+        "all 3 levels' shading; level 3 a stronger idea within the 16 colors; ask refs first",
+        "agent/tools/px/blade_looks.zig saber looks; page: before | after per level"
+      ],
+      "est": 150
+    },
+    {
       "id": "player-3d",
       "title": "player 3d weak spots",
       "state": "idea",
@@ -673,6 +673,17 @@
       "est": 180
     },
     {
+      "id": "projectiles",
+      "title": "shared projectile system: moon slash, arrows, fireball, bullets",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "one system for every shot; speed, width, pierce, status on hit; sounds and particles"
+      ],
+      "est": 180
+    },
+    {
       "id": "death-screen",
       "title": "death screen (still air), hands and tree",
       "state": "idea",
@@ -697,15 +708,14 @@
       "est": 240
     },
     {
-      "id": "game-folders",
-      "title": "src/game folders and imports: group the 57 flat files by system",
+      "id": "status-core",
+      "title": "status system: stacks with own timers, tint, pips, per mob weakness",
       "state": "ready",
-      "at": "2026-12-07 21:50",
+      "at": "2026-12-07 18:49",
       "after": [],
       "notes": [
-        "high prio (the user 12-07): a flat game/ is not what they wanted; x/ beside x.zig stays",
-        "step 1: a proposed tree (systems as folders, one way imports) for the user's pick",
-        "then moves + import fixes in one go, goldens same; README layout; code-structure after"
+        "kb/design.txt statuses 12-07; Slowheal, Ragebait onto it; slowness as its first status",
+        "weakness table per mob with a reason each; the ui and sounds of a status"
       ],
       "est": 240
     },
@@ -880,7 +890,7 @@
       "notes": [
         "picked page: sky, blue, purple afterimages; the sprite has no tint (Cell: glow only)",
         "bake three recolored dash strips or give Cell a ramp shift",
-        "now plain glowing copies: scene/player.zig add_afterimages"
+        "now plain glowing copies: view/scene/player.zig add_afterimages"
       ]
     },
     {
@@ -968,7 +978,7 @@
       "at": "2026-12-06 20:40",
       "after": [],
       "notes": [
-        "src/game/tree/words.zig cannon_5; verdict 2026-12-04 round 2 no laser",
+        "src/game/player/tree/words.zig cannon_5; verdict 2026-12-04 round 2 no laser",
         "seen by lane cyborg-3"
       ]
     },
@@ -1013,7 +1023,7 @@
       "at": "2026-12-07 02:30",
       "after": [],
       "notes": [
-        "lane gate run 1: scene/robot.zig tops 2753 ms (sema 5163 ms), run 2: green (3.7 s)",
+        "lane gate run 1: view/scene/robot.zig tops 2753 ms (sema 5163 ms), run 2: green (3.7 s)",
         "a timing bar in the gate fails when other lanes load the machine"
       ]
     },
@@ -1036,7 +1046,7 @@
       "after": [],
       "notes": [
         "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
-        "the red_eyes glow (scene/vampire_eyes.zig) has no light: page b's face spill not picked"
+        "the red_eyes glow (view/scene/vampire_eyes.zig) has no light: page b's spill not picked"
       ]
     },
     {
@@ -1296,165 +1306,20 @@
     },
     {
       "id": "tree-weapon-levels",
-      "title": "tree: class twigs give the blade levels, words, previews, +dmg",
+      "title": "tree: the four new twigs' words, blade previews, damage per balance",
       "state": "ready",
-      "at": "2026-12-07 12:45",
+      "at": "2026-12-07 22:12",
       "after": [
-        "weapon-levels",
         "weapon-levels-4",
         "class-art-perks",
         "weapon-balance"
       ],
       "notes": [
-        "rule node = level 2 look, second node = level 3 look and its new perk (design 12-07)",
-        "node words and info boards name the look; the menu previews the blade at that level",
-        "damage step per level as weapon-balance sets it; reach, shears, boulderhead, chain twigs"
+        "done 12-07 in weapon-levels: Tree.blade_level, +1 dmg, the old three's words",
+        "left: menu previews the blade at the node's level; the four's words as old 3",
+        "damage step per level as weapon-balance sets it (now +1 a level)"
       ],
-      "est": 150
-    },
-    {
-      "id": "projectiles",
-      "title": "shared projectile system: moon slash, arrows, fireball, bullets",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "weapon-levels"
-      ],
-      "notes": [
-        "one system for every shot; speed, width, pierce, status on hit; sounds and particles"
-      ],
-      "est": 180
-    },
-    {
-      "id": "status-core",
-      "title": "status system: stacks with own timers, tint, pips, per mob weakness",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "weapon-levels"
-      ],
-      "notes": [
-        "kb/design.txt statuses 12-07; Slowheal, Ragebait onto it; slowness as its first status",
-        "weakness table per mob with a reason each; the ui and sounds of a status"
-      ],
-      "est": 240
-    },
-    {
-      "id": "ref-rescan",
-      "title": "rescan agent/reference into a workable reference",
-      "state": "ready",
-      "at": "2026-12-06 01:55",
-      "after": [
-        "ref-redo"
-      ],
-      "notes": [
-        "index per asset kind (tiles, maps, ui, characters, beasts), crops, picks",
-        "kb/references.txt and churn refs updated; ask the user which refs per visual job"
-      ]
-    },
-    {
-      "id": "followup-12-06",
-      "title": "follow up: open items and questions from the 2026-12-06 lanes",
-      "state": "ready",
-      "at": "2026-12-06 02:40",
-      "after": [
-        "agent-lean-cut"
-      ],
-      "notes": [
-        "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
-        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
-        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
-      ]
-    },
-    {
-      "id": "combo-sounds",
-      "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
-      "state": "ready",
-      "at": "2026-12-07 01:15",
-      "after": [
-        "hit-numbers"
-      ],
-      "notes": [
-        "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
-      ]
-    },
-    {
-      "id": "taste-shrink",
-      "title": "shrink taste.txt: it got huge",
-      "state": "ready",
-      "at": "2026-12-07 01:20",
-      "after": [
-        "agent-lean-cut"
-      ],
-      "notes": [
-        "the user 2026-12-07: \"shrink taste.txt as it got HUGE now\"",
-        "keep every live verdict in the user's words; drop superseded and shipped-and-closed rounds",
-        "after agent-lean-cut: that lane edits agent/ docs now"
-      ]
-    },
-    {
-      "id": "forms-round-2",
-      "title": "a wider preview round per form: further levels, new paths",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "cyborg-game"
-      ],
-      "notes": [
-        "grid pages, once the morph feedback is built"
-      ]
-    },
-    {
-      "id": "rock-tiers",
-      "title": "rock obstacles in three tiers the cyborg punch breaks",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "cyborg-game"
-      ],
-      "notes": [
-        "charge 1, 3, 5; they gate routes"
-      ]
-    },
-    {
-      "id": "verify-explore-numbers",
-      "title": "kb: verify.txt player walk numbers are stale",
-      "state": "idea",
-      "at": "2026-12-06 14:00",
-      "after": [
-        "agent-lean-cut"
-      ],
-      "notes": [
-        "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
-        "2026-12-06 with the cyborg form; over 20 s: find a reduction",
-        "the explorer prints the line now (tests/explore.zig)"
-      ]
-    },
-    {
-      "id": "debt-max-ui-stale",
-      "title": "debt.json: the ui budget line says 751 of max_ui 768",
-      "state": "idea",
-      "at": "2026-12-06 21:15",
-      "after": [
-        "agent-lean-cut"
-      ],
-      "notes": [
-        "scene.max_ui is 928; the bag excludes talk and menu (windows test)",
-        "re-measure (bag at 262 wide, talk + menu) and rewrite or drop the debt line"
-      ]
-    },
-    {
-      "id": "kb-stale-lines",
-      "title": "stale or cut kb lines found by the lost-work audit",
-      "state": "idea",
-      "at": "2026-12-07 01:10",
-      "after": [
-        "agent-lean-cut"
-      ],
-      "notes": [
-        "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
+      "est": 120
     },
     {
       "id": "cat-gun",
@@ -1578,6 +1443,137 @@
       "est": 300
     },
     {
+      "id": "ref-rescan",
+      "title": "rescan agent/reference into a workable reference",
+      "state": "ready",
+      "at": "2026-12-06 01:55",
+      "after": [
+        "ref-redo"
+      ],
+      "notes": [
+        "index per asset kind (tiles, maps, ui, characters, beasts), crops, picks",
+        "kb/references.txt and churn refs updated; ask the user which refs per visual job"
+      ]
+    },
+    {
+      "id": "followup-12-06",
+      "title": "follow up: open items and questions from the 2026-12-06 lanes",
+      "state": "ready",
+      "at": "2026-12-06 02:40",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
+        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
+        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
+      ]
+    },
+    {
+      "id": "combo-sounds",
+      "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
+      "state": "ready",
+      "at": "2026-12-07 01:15",
+      "after": [
+        "hit-numbers"
+      ],
+      "notes": [
+        "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
+      ]
+    },
+    {
+      "id": "taste-shrink",
+      "title": "shrink taste.txt: it got huge",
+      "state": "ready",
+      "at": "2026-12-07 01:20",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "the user 2026-12-07: \"shrink taste.txt as it got HUGE now\"",
+        "keep every live verdict in the user's words; drop superseded and shipped-and-closed rounds",
+        "after agent-lean-cut: that lane edits agent/ docs now"
+      ]
+    },
+    {
+      "id": "forms-round-2",
+      "title": "a wider preview round per form: further levels, new paths",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "cyborg-game"
+      ],
+      "notes": [
+        "grid pages, once the morph feedback is built"
+      ]
+    },
+    {
+      "id": "rock-tiers",
+      "title": "rock obstacles in three tiers the cyborg punch breaks",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "cyborg-game"
+      ],
+      "notes": [
+        "charge 1, 3, 5; they gate routes"
+      ]
+    },
+    {
+      "id": "verify-explore-numbers",
+      "title": "kb: verify.txt player walk numbers are stale",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
+        "2026-12-06 with the cyborg form; over 20 s: find a reduction",
+        "the explorer prints the line now (tests/explore.zig)"
+      ]
+    },
+    {
+      "id": "debt-max-ui-stale",
+      "title": "debt.json: the ui budget line says 751 of max_ui 768",
+      "state": "idea",
+      "at": "2026-12-06 21:15",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "scene.max_ui is 928; the bag excludes talk and menu (windows test)",
+        "re-measure (bag at 262 wide, talk + menu) and rewrite or drop the debt line"
+      ]
+    },
+    {
+      "id": "kb-stale-lines",
+      "title": "stale or cut kb lines found by the lost-work audit",
+      "state": "idea",
+      "at": "2026-12-07 01:10",
+      "after": [
+        "agent-lean-cut"
+      ],
+      "notes": [
+        "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "morph-items",
+      "title": "every morph ring becomes its own specialized non-ring item",
+      "state": "idea",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "fighter-form",
+        "turtle-form"
+      ],
+      "notes": [
+        "the user 12-07: later, after the new forms"
+      ],
+      "est": 120
+    },
+    {
       "id": "combat-chain",
       "title": "chain class: motions, blades, sounds, pull, the chain drawn",
       "state": "ready",
@@ -1628,20 +1624,6 @@
         "band rows 16-31 cols 104-207; Weapon row and motion names exist",
         "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
       ]
-    },
-    {
-      "id": "morph-items",
-      "title": "every morph ring becomes its own specialized non-ring item",
-      "state": "idea",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "fighter-form",
-        "turtle-form"
-      ],
-      "notes": [
-        "the user 12-07: later, after the new forms"
-      ],
-      "est": 120
     },
     {
       "id": "art-judge",

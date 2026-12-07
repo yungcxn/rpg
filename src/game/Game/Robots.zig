@@ -1,12 +1,12 @@
 //! the machines' turn: their sounds, steam, bangs and tripod beams over the game state
 
 const std = @import("std");
-const sfx = @import("../sfx.zig");
-const robots_mod = @import("../robots.zig");
-const sounds = @import("../robots/sounds.zig");
-const tripod = @import("../tripod.zig");
-const sight = @import("../sight.zig");
-const scene = @import("../scene.zig");
+const sfx = @import("../audio/sfx.zig");
+const robots_mod = @import("../machines/robots.zig");
+const sounds = @import("../machines/robots/sounds.zig");
+const tripod = @import("../machines/tripod.zig");
+const sight = @import("../machines/sight.zig");
+const world_mod = @import("../land/world.zig");
 const Game = @import("../Game.zig");
 const max_view = @import("engine").Renderer.max_view;
 const Effects = @import("Effects.zig");
@@ -40,7 +40,7 @@ pub fn step(self: *Game) void {
     self.robots.quiet = h < banger_from or h >= banger_until;
     self.robots.track(me);
     const view = [2]f32{ max_view[0], max_view[1] };
-    self.robots.band = robots_mod.Band.of_view(scene.camera(me, view), view);
+    self.robots.band = robots_mod.Band.of_view(world_mod.camera(me, view), view);
     for (0..self.robots.n) |i| {
         if (self.robots.asleep(i)) {
             self.robots.rest(i);

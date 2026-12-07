@@ -59,7 +59,7 @@
     },
     {
       "at": "2026-12-04 00:00",
-      "what": "shortcut: tree.dev_start (src/game/tree.zig) puts 96 enhancers, 20 heart pieces, 16 stamina pieces and every tool in the normal start; out before release (the user, 2026-12-04)",
+      "what": "shortcut: tree.dev_start (src/game/player/tree.zig) puts 96 enhancers, 20 heart pieces, 16 stamina pieces and every tool in the normal start; out before release (the user, 2026-12-04)",
       "note": ""
     },
     {
@@ -77,15 +77,15 @@
       "note": ""
     },
     {
-      "at": "2026-12-07 19:31",
-      "secs": 25.501251942,
+      "at": "2026-12-07 22:05",
+      "secs": 25.291881775,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
     },
     {
       "at": "2026-12-06 00:00",
-      "what": "shortcut: Featherweight's card name breaks as Feather/weight without a hyphen (cards/info.zig name_break): the hyphenated line is wider than its plate by the margin; a wider plate or a narrower hyphen in the font clears it (a test in info.zig pins it)",
+      "what": "shortcut: Featherweight's card name breaks as Feather/weight without a hyphen (player/cards/info.zig name_break): the hyphenated line is wider than its plate by the margin; a wider plate or a narrower hyphen in the font clears it (a test in info.zig pins it)",
       "note": ""
     },
     {
@@ -94,15 +94,15 @@
       "note": ""
     },
     {
-      "at": "2026-12-07 20:40",
-      "secs": 36.421616929,
+      "at": "2026-12-07 22:05",
+      "secs": 36.780281197,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
     },
     {
-      "at": "2026-12-07 19:31",
-      "secs": 34.157713492,
+      "at": "2026-12-07 22:05",
+      "secs": 33.630665889,
       "budget": 30,
       "cmd": "zig run agent/tools/decls.zig",
       "note": ""

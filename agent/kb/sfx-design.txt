@@ -126,7 +126,7 @@ the wreck crab (lane crabsound, 2026-12-03, sounds.zig crab_*, scene.crab_sound)
   (-22.7), clink = the rock's (-29), ring 1 lu over scrap; listen clips today -> new: approach
   -21.7 -> -22.8, clamp -20.6 -> -20.8, guard -22.0 -> -22.5, death -20.8 -> -21.0, 0 clicks.
 
-the werewolf's kit (lane wolf-sound, 2026-12-04; src/game/kit.zig, kb/morph-detail.txt kit A)
+the werewolf's kit (lane wolf-sound, 2026-12-04; src/game/audio/kit.zig, kb/morph-detail.txt kit A)
 - a Kit is a form's sounds as data (Player.Form.kit): per event a Cue (pitch, gain, pan to
   the body's side, own in place of the human's, one layer on the tick); Game.cue plays it,
   no form ifs. Ground {grass path sand wood wet shallow} picks the human's step pair and the
@@ -151,7 +151,7 @@ the werewolf's kit (lane wolf-sound, 2026-12-04; src/game/kit.zig, kb/morph-deta
   banger's bang), crickets hush while howled < 255 ticks; at night a far fox (far 200-240)
   answers one howl in 3 after 90-190 ticks (ambience.fox_answer by the howl's tick).
 
-the cyborg's sounds (lane cyborg-3, rounds 1-4, 2026-12-06/07; sounds/cyborg.zig)
+the cyborg's sounds (lane cyborg-3, rounds 1-4, 2026-12-06/07; audio/sounds/cyborg.zig)
 - verdict, round 4 (the user 2026-12-07): "really nice sounds", the charge an octave up, the
   rest as is; then the sabers further apart with red and green mightier, each punch level its
   own sound. Shipped without a preview, as asked.

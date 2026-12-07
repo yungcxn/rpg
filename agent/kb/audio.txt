@@ -142,7 +142,7 @@ voices (lane voice, 2026-12-03)
   ticks (30 a second), a comma +6, . ! ? +12: between medium and fast, the blips still
   one a letter apart (a 28 ms vowel and its 3 ms release end inside the 33 ms a letter
   takes). Review 2026-12-03-voice2: the preview against this pace, same lines.
-- src/game/voice.zig: a speaker is a row (pace: ticks a letter, after a comma, after . ! ?;
+- src/game/audio/voice.zig: a speaker is a row (pace: ticks a letter, after a comma, after . ! ?;
   on: letter or word; the vowel a e i o u sounds and the stop / hiss / hum consonant
   sounds; semis; contour; lilt; steps for machines; gain): person (the princess and every
   person, another person a row with its own semis), sign, dish, machine. Speech

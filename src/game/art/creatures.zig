@@ -1,7 +1,7 @@
 //! sheet cells of the princess, the dummy, the robots and the other creatures
 
 const std = @import("std");
-const chunk = @import("../chunk.zig");
+const chunk = @import("chunk.zig");
 const engine = @import("engine");
 
 const cell_file = @import("cell.zig");

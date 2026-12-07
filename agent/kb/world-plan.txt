@@ -11,7 +11,7 @@ there". Enemies are researched elsewhere.
 
 Coordinates: golden images at 1x (tests/golden/img/<name>.png, 320x180, x y from the top
 left), sheet cells as tx,ty (16 px tiles of assets/sheet.png), map tiles as x,y of
-src/game/world.zig. Measured = counted on pixels; estimate = the agent's judgement.
+src/game/land/world.zig. Measured = counted on pixels; estimate = the agent's judgement.
 
 0. facts this rests on (measured 2026-12-03)
 

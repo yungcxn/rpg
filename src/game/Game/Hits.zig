@@ -1,15 +1,15 @@
 //! what the player's blows, bolts and spells hit: dummy, machines and objects
 
 const std = @import("std");
-const art = @import("../art.zig");
-const world_mod = @import("../world.zig");
-const sfx = @import("../sfx.zig");
+const art = @import("../art/art.zig");
+const world_mod = @import("../land/world.zig");
+const sfx = @import("../audio/sfx.zig");
 const sounds = @import("sounds");
-const robots_mod = @import("../robots.zig");
-const Fatigue = @import("../Fatigue.zig");
-const combat = @import("../combat.zig");
-const spells = @import("../spells.zig");
-const tripod = @import("../tripod.zig");
+const robots_mod = @import("../machines/robots.zig");
+const Fatigue = @import("../fight/Fatigue.zig");
+const combat = @import("../fight/combat.zig");
+const spells = @import("../fight/spells.zig");
+const tripod = @import("../machines/tripod.zig");
 const Effects = @import("Effects.zig");
 const Carry = @import("Carry.zig");
 const Game = @import("../Game.zig");
@@ -36,7 +36,7 @@ pub const bolt_glow_z = 20;
 pub const crack_sparks = 3;
 pub const snap_scrap = 6;
 
-// the sounds of each weapon class (sounds/weapons.zig, a row by the class's name)
+// the sounds of each weapon class (audio/sounds/weapons.zig, a row by the class's name)
 const weapon_sounds = blk: {
     var t: std.enums.EnumArray(combat.Weapon, sounds.WeaponSounds) = undefined;
     for (std.enums.values(combat.Weapon)) |w| t.set(w, @field(sounds.weapon_sounds, @tagName(w)));
@@ -247,7 +247,7 @@ fn breaking(
 }
 
 test "exhaustive: guard break: only a class's heavies tuck or brace, then the bar breaks" {
-    try @import("../exhaustive.zig").optimized_only();
+    try @import("../dev/exhaustive.zig").optimized_only();
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
         for (std.enums.values(robots_mod.State)) |state| for (0..13) |poise| for (0..13) |bar| {
             for (0..9) |holds| {

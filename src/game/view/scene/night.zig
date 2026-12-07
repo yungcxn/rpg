@@ -1,0 +1,66 @@
+//! the night: fireflies, the lit window glass and the colours of lamps and windows
+
+const art = @import("../../art/art.zig");
+const Game = @import("../../Game.zig");
+const View = @import("View.zig");
+const lighting = @import("../../land/lighting.zig");
+const cull = @import("cull.zig");
+
+pub const max_fireflies = 8;
+
+const night_from = 20.5;
+const night_to = 5;
+
+const firefly_fade_below = -0.4;
+const firefly_fade_rate = 1.3;
+const firefly_fade_phase = 2.1;
+
+const firefly_drift_rate = [2]f32{ 0.6, 0.9 };
+const firefly_drift_phase = [2]f32{ 1.7, 2.3 };
+const firefly_drift = [2]f32{ 14, 8 };
+
+pub const firefly_glow_dy = 1;
+pub const firefly_light_radius = 14;
+pub const firefly_color = 0x9c8a30;
+pub const firefly_height = 12;
+
+pub const lamp_light_radius = 60;
+pub const lamp_color = 0xffb060;
+pub const window_color = 0xffd070;
+const glass_from = 0x80;
+
+pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][2]f32 {
+    const hour = game.hour();
+    if (hour < night_from and hour >= night_to) return out[0..0];
+    const t = (@as(f32, @floatFromInt(game.tick)) + look.world_t) / Game.ticks_per_second;
+    var n: usize = 0;
+    for (game.world.fireflies[0..@min(game.world.fireflies.len, max_fireflies)], 0..) |a, i| {
+        const fi: f32 = @floatFromInt(i);
+        if (@sin(t * firefly_fade_rate + fi * firefly_fade_phase) < firefly_fade_below) continue;
+        out[n] = .{
+            a[0] + @sin(t * firefly_drift_rate[0] + fi * firefly_drift_phase[0]) * firefly_drift[0],
+            a[1] + @sin(t * firefly_drift_rate[1] + fi * firefly_drift_phase[1]) * firefly_drift[1],
+        };
+        n += 1;
+    }
+
+    return out[0..n];
+}
+
+pub fn window_glass(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+    if (lighting.by_night(0xff, game.hour()) < glass_from) return 0;
+    var n: usize = 0;
+    for (game.world.houses) |house| for (house.windows) |win| {
+        if (win.tiles == 0) continue;
+        const x = house.at[0] + @as(f32, @floatFromInt(win.x));
+        const y = house.at[1] + @as(f32, @floatFromInt(win.y));
+        const cell = art.glowing(art.cell(win.tx, win.ty));
+        const s = art.flat(art.sprite(x, y, cell, 1, win.tiles));
+        if (!cull.visible(s, cam, view)) continue;
+        if (n == out.len) return n;
+        out[n] = s;
+        n += 1;
+    };
+
+    return n;
+}

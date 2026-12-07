@@ -1,6 +1,6 @@
 //! the training dummy: its hit box, wobble after a hit and the side it leans to
 
-const art = @import("../art.zig");
+const art = @import("../art/art.zig");
 
 const Dummy = @This();
 

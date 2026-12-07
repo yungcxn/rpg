@@ -1,9 +1,9 @@
 //! tests: the cyborg's dash on the world (landing ring, its sounds) and its morph key
 
 const std = @import("std");
-const world_mod = @import("../world.zig");
-const input = @import("../input.zig");
-const Player = @import("../Player.zig");
+const world_mod = @import("../land/world.zig");
+const input = @import("../player/input.zig");
+const Player = @import("../player/Player.zig");
 const Game = @import("../Game.zig");
 const DashFx = @import("DashFx.zig");
 const util = @import("test_util.zig");
@@ -62,7 +62,7 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
     _ = g.inventory.add(.moon_ring, 1);
     _ = g.inventory.add(.plated_ring, 1);
     g.step(util.press(.left_hand));
-    try t.expectEqual(@as(?@import("../items.zig").Item, .plated_ring), g.inventory.held());
+    try t.expectEqual(@as(?@import("../player/items.zig").Item, .plated_ring), g.inventory.held());
     try t.expectEqual(Game.Hint.cycle, g.hint);
     g.step(.empty);
     g.step(util.press(.morph));
@@ -90,8 +90,8 @@ test "no ring in hand: the morph key huffs, the left slot blinks, a hint says wh
 test "dev start: every ring and scroll, the moon-ring active; a fresh start owns none" {
     const t = std.testing;
     const g = Game.init(&world_mod.overworld);
-    if (!@import("../tree.zig").dev_start) return;
-    try t.expectEqual(@as(?@import("../items.zig").Item, .moon_ring), g.inventory.held());
+    if (!@import("../player/tree.zig").dev_start) return;
+    try t.expectEqual(@as(?@import("../player/items.zig").Item, .moon_ring), g.inventory.held());
     try t.expect(g.inventory.arms().contains(.spark) and g.inventory.arms().contains(.burst));
     try t.expect(g.tree.branch_open(.vampire));
     var f = Game.init_plain(&world_mod.overworld);

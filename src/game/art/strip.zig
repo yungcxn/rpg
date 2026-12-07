@@ -7,6 +7,12 @@ const Cell = engine.Renderer.Cell;
 
 pub const Dir = enum(u2) { down, up, right, left };
 
+/// the facing a direction vector shows: its larger axis
+pub fn facing(v: [2]f32) Dir {
+    if (@abs(v[0]) > @abs(v[1])) return if (v[0] > 0) .right else .left;
+    return if (v[1] > 0) .down else .up;
+}
+
 pub const Strip = struct {
     tx: u8,
     ty: u8,
@@ -20,6 +26,10 @@ pub const Strips = std.enums.EnumArray(Dir, Strip);
 // one held frame of a timed strip: a change whose frames last unevenly or come back
 pub const Beat = struct { frame: u8, ticks: u8 };
 pub const Arc = enum { swing, back, chop, thrust, sweep, stab, back_cut, turn, long_lunge };
+
+// the crescent a move shows: the one baked into its blade's slash frame, or a move's own (the
+// class's slash and contact frames redrawn with it, art.sword.smeared)
+pub const Smear = enum(u8) { baked, late, finisher, late_heavy, lunge };
 
 pub const Look = struct {
     idle: Strips,

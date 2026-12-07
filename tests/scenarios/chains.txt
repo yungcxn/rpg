@@ -1,4 +1,4 @@
-# move sets (src/game/combat.zig): each class's full light chain (sword 3, greatsword 2,
+# move sets (src/game/fight/combat.zig): each class's full light chain (sword 3, greatsword 2,
 # saber 4), back to the opener, then heavy, the second heavy, heavy again. each press lands
 # as its chain window opens
 pause
