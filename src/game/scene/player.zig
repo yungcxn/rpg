@@ -12,6 +12,7 @@ const Dynamic = @import("dynamic.zig");
 const Lantern = @import("../Game/Lantern.zig");
 const held_lantern = Lantern.held_lantern;
 const carry = @import("carry.zig");
+const rewind = @import("rewind.zig");
 const Dir = art.Dir;
 
 const sword_offset = [2]f32{ -tile_px, -tile_px / 2 };
@@ -73,7 +74,9 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
     const here = stance(game, look);
     const me = here.me;
     const feet_key = here.feet_key;
-    const shown = game.hurt_cool == 0 or game.hurt_cool / blink_ticks % 2 == 0;
+    // the hurt blink stops with the world: the body rides the rewind seen
+    const blinked = game.hurt_cool > 0 and game.hurt_cool / blink_ticks % 2 == 1;
+    const shown = !blinked or game.perks.rewind.holding();
     const wade = game.wade();
 
     if (wade.kind != .none) {
@@ -91,6 +94,7 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
     }
 
     if (game.perks.soul.shown()) |s| dyn.add_keyed(s, world_mod.bottom(s));
+    rewind.add(dyn, &game.perks.rewind, look.draw_t);
     if (shown) {
         add_afterimages(dyn, game, look.draw_t, feet_key);
         dyn.add_keyed(carry.body(game, me) orelse game.player.drawn(me), feet_key);
@@ -122,4 +126,8 @@ pub fn add_ripple(dyn: *Dynamic, game: *const Game, look: View) void {
         const ripple = art.sprite(me.x, me.y + tile_px, art.objects.ripple, 1, 1);
         dyn.add_keyed(ripple, stance(game, look).feet_key + bias.ripple);
     }
+}
+
+test {
+    _ = rewind;
 }

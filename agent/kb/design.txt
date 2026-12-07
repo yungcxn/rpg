@@ -149,6 +149,22 @@ combat:
   a motion's body frame count is flexible per strip (4 or 5, its phase map in the table).
 - weapons (the user 2026-12-07, q and a, page weapon-look): blades show only while swinging, no
   rest overlay or idle hints; weapon hit effects are particles at the contact, not overlay cells.
+- blade levels (the user 2026-12-07, page weapon-look, q and a): 3 looks a blade, level 1 base,
+  2 with the class twig's rule node, 3 with its second node; each level also +1 damage. Mockups
+  in agent/crew/weapon-look-1 (options a b c per blade). Hedgecutter: a billhook, b wire slasher,
+  c saw back. Bridgebreaker: a girder 2 px narrower (1 each side), b truss 1 px narrower,
+  c painted span with its hit particles stronger still. Wren grows in fire: 1 the lamp (b) in the
+  swift's (a) colors, 2 the lamp as drawn, 3 the swift redrawn far redder and fierier than the
+  lamp; smears: 1 the lamp's recolored to level 1, 2 the lamp's, 3 the swift's recolored to fire.
+  The four new classes too (the user 2026-12-07, page weapon-look-4), levels a b c as drawn
+  (agent/crew/weapon-look-4): Shepherd's Reach crook, bell crook, reach; Shears split, needle,
+  spring shear; Boulderhead field stone, hooped stone, millstone; Well Chain bucket hook,
+  grapnel, crane magnet. Shears' off hand gets its own body frames (no stand-in; agent's call).
+- weapon balance (the user 2026-12-07): stats balanced across all classes; reach and size are
+  paid for: a huge weapon (Boulderhead) costs much stamina for its huge reach.
+- weapon sounds (the user 2026-12-07): "really nice and fitting and satisfying sounds" for the
+  weapon levels: each class and level its own swing and hit, told from its look (the billhook's
+  hook tear, the girder's rivet clang, Wren's fire, the millstone's grind, the magnet's hum).
 - combos: branch table per class (delayed press, direction, heavy at a step; finishers need
   a hit), cancels into a roll on hit plus the late cancel; roll with no stick a backstep,
   sprint roll longer, roll weight by class; soft lock assist now, hard lock later;

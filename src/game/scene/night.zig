@@ -32,7 +32,7 @@ const glass_from = 0x80;
 pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][2]f32 {
     const hour = game.hour();
     if (hour < night_from and hour >= night_to) return out[0..0];
-    const t = (@as(f32, @floatFromInt(game.tick)) + look.draw_t) / Game.ticks_per_second;
+    const t = (@as(f32, @floatFromInt(game.tick)) + look.world_t) / Game.ticks_per_second;
     var n: usize = 0;
     for (game.world.fireflies[0..@min(game.world.fireflies.len, max_fireflies)], 0..) |a, i| {
         const fi: f32 = @floatFromInt(i);

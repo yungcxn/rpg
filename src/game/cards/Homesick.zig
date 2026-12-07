@@ -32,8 +32,31 @@ pub fn back(self: *const Homesick) [2]f32 {
     return self.trail[oldest];
 }
 
+// the trail from where the player stands now back to `back`, a point a tick
+pub fn path(self: *const Homesick, out: *[back_ticks][2]f32) []const [2]f32 {
+    const newest = self.next + back_ticks - 1;
+    for (out[0..self.len], 0..) |*p, k| p.* = self.trail[(newest - k) % back_ticks];
+    return out[0..self.len];
+}
+
 pub fn spend(self: *Homesick) void {
     self.since_hit = window_ticks;
+}
+
+test "the path walked whole: every reachable ring state reads newest first, ends on back" {
+    const t = std.testing;
+    var h: Homesick = .{};
+    var out: [back_ticks][2]f32 = undefined;
+    try t.expectEqual(@as(usize, 0), h.path(&out).len);
+    // (next, len) is (n % back_ticks, min(n, back_ticks)) after n steps: three laps reach
+    // every pair the ring can hold, the full ring at every next twice
+    for (1..3 * back_ticks + 1) |n| {
+        h.step(.{ @floatFromInt(n), 0 }, false);
+        const got = h.path(&out);
+        try t.expectEqual(@min(n, back_ticks), got.len);
+        for (got, 0..) |p, k| try t.expectEqual(@as(f32, @floatFromInt(n - k)), p[0]);
+        try t.expectEqual(h.back(), got[got.len - 1]);
+    }
 }
 
 test "the trail keeps the last second: back is where the player stood 60 ticks before" {

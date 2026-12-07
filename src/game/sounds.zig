@@ -197,6 +197,8 @@ pub const Sfx = enum {
     sleeve_crinkle,
     card_snap,
     soul_break,
+    home_freeze,
+    home_rewind,
     home_snap,
     grazer_skid,
     grazer_lost,

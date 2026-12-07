@@ -118,7 +118,7 @@ pub fn sprites(
     var n = merge_world(out[0..room], &dyn, game, wade, sky.rain(), cam, view);
 
     const pour = sky.of(.rain) + sky.of(.storm) * weather.storm_pour;
-    const now = @as(f32, @floatFromInt(game.tick)) + look.draw_t;
+    const now = @as(f32, @floatFromInt(game.tick)) + look.world_t;
     n += weather.drops(out[n..room], pour, now, cam, view);
     n += weather.leaves(out[n..room], sky.of(.windy), now, cam, view);
     n += add_blocks(out[n..room], blocks, cam, view);

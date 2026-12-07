@@ -502,3 +502,22 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   edges of the player sprite. sounds are okay but weapons need to be more special. fatigue is
   nice." (leopard and fatigue as built, glint kept; old3 moves and swings kept, the blades'
   look and their clipping at the cell edge rejected)
+2026-12-07 weapon-look (page 2026-12-07-weapon-look): "i guess we could use all three sprites
+  (billhook, wireslasher, sawback) as three consecutive levels? in the skilltree? if we make the
+  girder a pixel thinner on each side, and the truss one pixel just, and enhance the pained spans
+  hit particles even more thats also 3 consecutive levels. the wren could be a sword that just
+  enhances in fire, so lets do: level 1 sprite b but in the colors of A, then level 2 sprite b
+  just like it is, and then level 3 sprite A with way more red and fireish design than B. ...
+  for slashing particles, use for level 1 the B one (color adjusted), and for 2 aswell then just
+  B. and level 3 should have color adjusted A particles. you did a really good and creative job
+  here."
+2026-12-07 vampire eyes 2 (page 2026-12-07-vampire-eyes-2): "dont you get it with the vamp? A:
+  take c and C: the fix are not!! thew same. look at the eyes and the visuals. thats horrible. the
+  two eye pixels neetd to be fixed." (take c: a lit pale face with two bright eye px, red and
+  pink; the game: a black face, one faint red px; the main check compared only the ring)
+2026-12-07 card rewind (page 2026-12-07-card-rewind): "rollback is nice! review done" (freeze 15,
+  trace 24 ticks, line as built, the world's sound hushes)
+2026-12-07 weapon-look-4 (page 2026-12-07-weapon-look-4): "weapon review is really nice and done.
+  think about stats deeply and what makes sense and especially that its balanced. one thought
+  already that huge weapons like boulderhead costs much stamina for that huge reach. do you get
+  it? review done" (the a b c ladders as levels; Well Chain 3 the magnet, the agent's pick)

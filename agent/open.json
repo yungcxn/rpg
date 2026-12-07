@@ -1,20 +1,6 @@
 {
   "entries": [
     {
-      "id": "weapon-look",
-      "title": "weapons more special: bold looks and effects for the three blades",
-      "state": "review",
-      "at": "2026-12-07 10:47",
-      "after": [],
-      "notes": [
-        "4 steps: per blade today + a b c (blade, smear, hit, idle), then the three picks as a set",
-        "picks: Hedgecutter a billhook, Bridgebreaker a girder, Wren c feather (judge both orders)",
-        "sizes past the 48 cell per look in the steps' text (weapon-clip lane); mockups, no code"
-      ],
-      "page": "2026-12-07-weapon-look",
-      "est": 120
-    },
-    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -63,34 +49,89 @@
       ]
     },
     {
-      "id": "card-rollback-rewind",
-      "title": "Homesick rollback: a short freeze of all, then a line traces back",
+      "id": "consumables-3",
+      "title": "consumables: Scare 'em flare, Slowheal, Ragebait",
       "state": "running",
-      "at": "2026-12-07 10:14",
+      "at": "2026-12-07 10:53",
       "after": [],
       "notes": [
-        "high prio (the user 2026-12-07): next round, not now",
-        "\"a small freeze all and then a line trace back animation\" (taste.txt 2026-12-07)",
-        "the snap back today: cards/Homesick.zig, dust at both ends, sound home_snap"
+        "decided 2026-12-04 kb/features.txt 168-169",
+        "audit agent/crew/lost-work-1/result.txt"
       ],
-      "job": "card-rewind-1",
-      "lane": "card-rewind",
-      "est": 45
+      "job": "consumables-3-1",
+      "lane": "consumables-3",
+      "est": 90
+    },
+    {
+      "id": "cyborg-phase-2-moves",
+      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
+      "state": "running",
+      "at": "2026-12-07 10:53",
+      "after": [],
+      "notes": [
+        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
+        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
+        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
+      ],
+      "job": "cyborg-moves-1",
+      "lane": "cyborg-moves"
+    },
+    {
+      "id": "drift-natural",
+      "title": "Drift: a natural world cloud effect, no placeable items",
+      "state": "running",
+      "at": "2026-12-07 11:09",
+      "after": [],
+      "notes": [
+        "taste 2026-12-05 \"drift as a natural effect is really extremely nice\"",
+        "kb/mob-specialties.txt 322-323",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "job": "drift-1",
+      "lane": "drift",
+      "est": 90
     },
     {
       "id": "vampire-eyes-fix",
       "title": "vampire night ring misaligned: match the picked take c exactly",
       "state": "running",
-      "at": "2026-12-07 10:14",
+      "at": "2026-12-07 11:42",
       "after": [],
       "notes": [
-        "high prio (the user 12-07): eye glow right; the night ring hangs off the head",
-        "bar: Trash/files/2026-12-04-vamp-wolf-2 take c; vampire-eyes-1/user-rejected-ring.png",
-        "anchor: the head centre per facing, not the eye px; main checks it beside take c first"
+        "ring on the head centre + take c's offset (2.5 down, 2 fwd), take c's band and pulse",
+        "page: take c | game now | fix per facing at night, then motion; up shows little (hood)",
+        "lane vampire-eyes-2 carries the never merged vampire-eyes lane; result in its crew dir"
       ],
-      "job": "vampire-eyes-2",
+      "job": "vampire-eyes-3",
       "lane": "vampire-eyes-2",
       "est": 20
+    },
+    {
+      "id": "npc-form-react",
+      "title": "people react to the player's form (know you, or take you for another)",
+      "state": "running",
+      "at": "2026-12-07 11:53",
+      "after": [],
+      "notes": [
+        "decided 2026-12-04 kb/features.txt 166-167",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "job": "npc-form-1",
+      "lane": "npc-form",
+      "est": 90
+    },
+    {
+      "id": "hit-stop-world-blend",
+      "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
+      "state": "idea",
+      "at": "2026-12-07 11:41",
+      "after": [],
+      "notes": [
+        "lane card-rewind: rain, leaves, fireflies draw at tick + draw_t, the player by draw_t",
+        "in a hit stop the tick holds: each frozen tick replays the same blend (a jitter)",
+        "View.world_t holds only for Homesick's rewind (main.zig); the hit stop could too"
+      ],
+      "est": 15
     },
     {
       "id": "lane-tests-not-gated",
@@ -112,7 +153,7 @@
       "notes": [
         "leopard rounds 1 to 6 and worktrees, vamp-wolf, cyborg rounds, cards-look",
         "cyborg-levels-4/5 once the kit frames have a home; crew */s repo copies",
-        "lanes ui-build, tree-grow, tree-seam: 44, 4, 1 files differ from main"
+        "lanes ui-build, tree-grow, tree-seam: 44; vampire-eyes (in -2)"
       ],
       "est": 30
     },
@@ -298,17 +339,6 @@
       "est": 45
     },
     {
-      "id": "combat-bag-hooks",
-      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [],
-      "notes": [
-        "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)"
-      ],
-      "est": 50
-    },
-    {
       "id": "review-nits",
       "title": "review pages and board nits",
       "state": "idea",
@@ -337,13 +367,14 @@
       "id": "weapon-clip",
       "title": "blades and smears cut off at the player cell's edge: give them room",
       "state": "ready",
-      "at": "2026-12-07 10:13",
+      "at": "2026-12-07 12:10",
       "after": [],
       "notes": [
-        "high prio (12-07): \"some weapons just end texturewise to the edges of the player sprite\"",
-        "a test finds blade or smear ink on the cell edge (class, move, facing, phase), then fix",
-        "takes thrust-overlay-room (lunge streak past the 48 px overlay)"
+        "job weapon-clip-1 ended mid gate (it waited on a queued gate, its turn ended):",
+        "109 files in rpg-lanes/weapon-clip, no result.txt; its logs in agent/crew/weapon-clip-1",
+        "next: a fresh job in the same lane: read its logs, finish the gate, page, result"
       ],
+      "lane": "weapon-clip",
       "est": 60
     },
     {
@@ -430,43 +461,6 @@
       "est": 75
     },
     {
-      "id": "consumables-3",
-      "title": "consumables: Scare 'em flare, Slowheal, Ragebait",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "decided 2026-12-04 kb/features.txt 168-169",
-        "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "est": 90
-    },
-    {
-      "id": "drift-natural",
-      "title": "Drift: a natural world cloud effect, no placeable items",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "taste 2026-12-05 \"drift as a natural effect is really extremely nice\"",
-        "kb/mob-specialties.txt 322-323",
-        "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "est": 90
-    },
-    {
-      "id": "npc-form-react",
-      "title": "people react to the player's form (know you, or take you for another)",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "decided 2026-12-04 kb/features.txt 166-167",
-        "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "est": 90
-    },
-    {
       "id": "code-structure",
       "title": "code structure: robots/tripod, scene.View, engine names",
       "state": "idea",
@@ -500,6 +494,19 @@
       "notes": [
         "kb/mob-specialties.txt 279-305; check what specialties-art drew",
         "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "est": 120
+    },
+    {
+      "id": "weapon-balance",
+      "title": "weapon balance: stats across all 7 classes, reach paid in stamina",
+      "state": "ready",
+      "at": "2026-12-07 12:15",
+      "after": [],
+      "notes": [
+        "the user 12-07: \"think about stats deeply ... balanced\"; big reach costs much stamina",
+        "a model per move (damage, stamina, reach x sweep, wind up, recover, poise, levels +1)",
+        "check: +1 a level favors fast classes (Shears 5 hits); ask a share per class"
       ],
       "est": 120
     },
@@ -586,6 +593,19 @@
       "est": 180
     },
     {
+      "id": "weapon-sounds",
+      "title": "own swing and hit sounds per class and level, fitting the looks",
+      "state": "ready",
+      "at": "2026-12-07 12:17",
+      "after": [],
+      "notes": [
+        "the user 12-07: \"really nice and fitting and satisfying sounds\" for the weapon levels",
+        "7 classes x 3 levels, from the picked looks (crew/weapon-look-1 and -4); sound playbook",
+        "a listen page before | after; wire with weapon-levels and weapon-levels-4"
+      ],
+      "est": 180
+    },
+    {
       "id": "death-screen",
       "title": "death screen (still air), hands and tree",
       "state": "idea",
@@ -650,18 +670,6 @@
       "after": [],
       "notes": [
         "kb/morphs.txt morph decisions"
-      ]
-    },
-    {
-      "id": "cyborg-phase-2-moves",
-      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
-      "state": "ready",
-      "at": "2026-12-06 23:20",
-      "after": [],
-      "notes": [
-        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
-        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
-        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
       ]
     },
     {
@@ -1156,6 +1164,35 @@
       ]
     },
     {
+      "id": "weapon-levels",
+      "title": "blade levels in game: 3 looks a blade on the class twig, +1 damage",
+      "state": "ready",
+      "at": "2026-12-07 11:45",
+      "after": [
+        "weapon-clip"
+      ],
+      "notes": [
+        "high prio; decided kb/design.txt blade levels 2026-12-07 (looks, smears, hit particles)",
+        "drafts agent/crew/weapon-look-1 (keep until built); round log art/rounds/weapon-look.txt",
+        "every move and facing, not only the mockups' right facing; hits as particles"
+      ],
+      "est": 240
+    },
+    {
+      "id": "weapon-levels-4",
+      "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
+      "state": "ready",
+      "at": "2026-12-07 12:15",
+      "after": [
+        "weapon-clip"
+      ],
+      "notes": [
+        "decided kb/design.txt blade levels (the four) 12-07; drafts crew/weapon-look-4",
+        "Shears' off hand gets own body frames; hits as particles; every move and facing"
+      ],
+      "est": 300
+    },
+    {
       "id": "agent-transfer",
       "title": "move the code-dev method and memory rules into agent/",
       "state": "ready",
@@ -1222,58 +1259,6 @@
       ]
     },
     {
-      "id": "combat-chain",
-      "title": "chain class: motions, blades, sounds, pull, the chain drawn",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "combat-bag-hooks"
-      ],
-      "notes": [
-        "band rows 64-79 cols 104-207",
-        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
-      ]
-    },
-    {
-      "id": "combat-daggers",
-      "title": "twin daggers class: motions, blades, sounds, back hit x2",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "combat-bag-hooks"
-      ],
-      "notes": [
-        "band rows 32-47 cols 104-207",
-        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
-      ]
-    },
-    {
-      "id": "combat-maul",
-      "title": "maul class: motions, blades, sounds, wall slam, armor",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "combat-bag-hooks"
-      ],
-      "notes": [
-        "band rows 48-63 cols 104-207; weight field exists",
-        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
-      ]
-    },
-    {
-      "id": "combat-spear",
-      "title": "spear class: 5 body motions, blades, sounds, push-apart specialty",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "combat-bag-hooks"
-      ],
-      "notes": [
-        "band rows 16-31 cols 104-207; Weapon row and motion names exist",
-        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
-      ]
-    },
-    {
       "id": "forms-round-2",
       "title": "a wider preview round per form: further levels, new paths",
       "state": "idea",
@@ -1335,6 +1320,72 @@
       "notes": [
         "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
         "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "combat-bag-hooks",
+      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "weapon-levels-4"
+      ],
+      "notes": [
+        "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)",
+        "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
+      ],
+      "est": 50
+    },
+    {
+      "id": "combat-chain",
+      "title": "chain class: motions, blades, sounds, pull, the chain drawn",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "combat-bag-hooks"
+      ],
+      "notes": [
+        "band rows 64-79 cols 104-207",
+        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+      ]
+    },
+    {
+      "id": "combat-daggers",
+      "title": "twin daggers class: motions, blades, sounds, back hit x2",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "combat-bag-hooks"
+      ],
+      "notes": [
+        "band rows 32-47 cols 104-207",
+        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+      ]
+    },
+    {
+      "id": "combat-maul",
+      "title": "maul class: motions, blades, sounds, wall slam, armor",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "combat-bag-hooks"
+      ],
+      "notes": [
+        "band rows 48-63 cols 104-207; weight field exists",
+        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+      ]
+    },
+    {
+      "id": "combat-spear",
+      "title": "spear class: 5 body motions, blades, sounds, push-apart specialty",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "combat-bag-hooks"
+      ],
+      "notes": [
+        "band rows 16-31 cols 104-207; Weapon row and motion names exist",
+        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
       ]
     },
     {

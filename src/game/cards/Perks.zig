@@ -8,8 +8,10 @@ const Player = @import("../Player.zig");
 const health_rules = @import("../health.zig");
 const combat = @import("../combat.zig");
 const Effects = @import("../Game/Effects.zig");
+const sounds = @import("sounds");
 pub const SlowSoul = @import("SlowSoul.zig");
 pub const Homesick = @import("Homesick.zig");
+pub const Rewind = @import("Rewind.zig");
 
 const Perks = @This();
 const Card = Cards.Card;
@@ -24,6 +26,7 @@ const snap_dust = 8;
 
 soul: SlowSoul = .{},
 home: Homesick = .{},
+rewind: Rewind = .{},
 // the body as drawn the tick before, where a roll's image may take its pose from
 stood: ?art.Sprite = null,
 health_was: u8 = 0,
@@ -105,9 +108,36 @@ pub fn moved(game: *Game) void {
         .at = p.pos,
         .hit = game.health < self.health_was,
     });
-    if (out.home) |to| {
+    if (out.home != null) {
         Effects.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
-        p.place(to);
+        p.place(p.pos);
+        const feet = p.feet_middle();
+        self.rewind.begin(&self.home, .{ feet[0] - p.pos[0], feet[1] - p.pos[1] });
+        game.shake = 0;
+        game.sounds.insert(.home_freeze);
+    }
+    self.health_was = game.health;
+    self.stood = p.drawn(p.sprite());
+}
+
+// before the world steps: true while Homesick's rewind holds it still (every actor,
+// particle and clock, the ambience hushed), the player riding the line home
+pub fn rewinding(game: *Game) bool {
+    const r = &game.perks.rewind;
+    if (r.beat() == .none) return false;
+    r.step();
+    if (!r.holding()) return false;
+    game.sounds = .empty;
+    game.calls = .{};
+    game.shake = 0;
+    for (&game.beds.values) |*bed| bed.gain = 0;
+    const p = &game.player;
+    if (r.beat() == .trace) {
+        if (r.traced() == 1) game.sounds.insert(.home_rewind);
+        p.prev_pos = p.pos;
+        p.pos = r.head(r.traced());
+    }
+    if (r.landed()) {
         p.set_mode(.idle);
         const full = game.tree.max_health;
         game.health = health_rules.heal(game.health, Homesick.returns_half_hearts, full);
@@ -115,8 +145,21 @@ pub fn moved(game: *Game) void {
         Effects.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
         game.sounds.insert(.home_snap);
     }
-    self.health_was = game.health;
-    self.stood = p.drawn(p.sprite());
+    return true;
+}
+
+comptime {
+    const per_tick = 1.0 / @as(f32, Game.ticks_per_second);
+    const freeze: f32 = Rewind.freeze_ticks * per_tick;
+    const trace: f32 = Rewind.trace_ticks * per_tick;
+    const off = @abs(seconds(.home_freeze) - freeze) + @abs(seconds(.home_rewind) - trace);
+    if (off > 1e-4) @compileError("Homesick's freeze and rewind sounds no longer last their beats");
+}
+
+fn seconds(sound: sounds.Sfx) f32 {
+    var sum: f32 = 0;
+    for (sounds.segments.get(sound)) |seg| sum += seg.dur;
+    return sum;
 }
 
 // after a landed parry opened machine `opened`: Ring True staggers the machines near
@@ -167,6 +210,7 @@ pub fn soaks(game: *Game, from: [2]f32) bool {
 test {
     _ = SlowSoul;
     _ = Homesick;
+    _ = Rewind;
     _ = @import("test_perks.zig");
     _ = @import("walk_perks.zig");
 }
