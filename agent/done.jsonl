@@ -1,5 +1,3 @@
-{"at":"2026-12-06 13:20","id":"house3-night","title":"house3 at night: a barn door lamp, warmer window pools","how":"answered: good; merged lane house3-night (door lamp, warmer window colour)"}
-{"at":"2026-12-06 13:50","id":"sfx-baked-calls","title":"drop the baked cicada, frog, woodpecker sfx now unused","how":"merged lane sfx-baked-calls: six baked ambience sfx deleted, goldens unchanged"}
 {"at":"2026-12-06 14:07","id":"leopard-12","title":"leopard round 12: swagger, calm coat, bold rosettes, ink lines","how":"answered: way better; spread dots, one tail moving more, face now, sclera not green: round 13"}
 {"at":"2026-12-06 14:16","id":"comptime-reassess","title":"reassess exploiting zig metaprogramming, build the top wins","how":"merged lane comptime: Slots(Row) side table, feet_cells, comptime asserts, kb/comptime.txt; settle next"}
 {"at":"2026-12-06 14:33","id":"leopard-13","title":"leopard round 13: dots spread, one moving tail, face now, sclera fixed","how":"answered: green iris or 2c eyes; distribution bad (shoulders, edges): round 14"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-07 21:41","id":"class-band-blades","title":"class bands (16 rows) cannot hold a class's 64 px blade blocks","how":"dropped: blades live in their own packed atlas (kb/blade-atlas.txt)"}
 {"at":"2026-12-07 22:11","id":"game-folders","title":"src/game folders and imports: group the 57 flat files by system","how":"built in main: 9 system folders, layers gate step, tripod split, leaf kinds; nothing to build"}
 {"at":"2026-12-07 22:11","id":"world-tool-deps","title":"world tool recompiles on a sound, kit or form edit","how":"built in main: the map imports leaf kind files, no sfx (game-folders); nothing to build"}
+{"at":"2026-12-07 22:33","id":"lights-up-end","title":"light chain facing up: the end shows the blade through the body","how":"answered 1 c, 2 b: up chop arc and rest built, test; next: up-under-feet"}
+{"at":"2026-12-07 22:33","id":"heavy-up-rest","title":"heavies facing up: the blade after the hit a bit more to the side","how":"answered on up-chop-2 step 2 (rest up left), built with lights-up-end; nothing to build"}

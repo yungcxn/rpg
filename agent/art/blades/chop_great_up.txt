@@ -1,8 +1,8 @@
-# great from chop_up hand marks (`px bladespec`)
+# great chop facing up: hands from chop_up's marks, the arc picked 2026-12-07 (kb/design.txt)
 # put at tile 184,100
 size 48 48
-frame hand 27 27 ang -120 len 14 style great
-frame hand 27 31 ang 173 len 14 style great smear 27 31 18 -120 -187 6
-frame hand 27 31 ang 139 len 14 style great
-frame hand 27 34 ang 105 len 14 style great
-frame hand 28 31 ang -92 len 14 style great
+frame hand 27 27 ang -55 len 14 style great
+frame hand 27 31 ang -150 len 14 style great smear 27 31 18 -55 -170 6
+frame hand 27 31 ang 178 len 14 style great
+frame hand 27 34 ang -178 len 14 style great
+frame hand 28 31 ang -120 len 14 style great

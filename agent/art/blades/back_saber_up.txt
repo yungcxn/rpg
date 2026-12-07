@@ -1,8 +1,8 @@
 # saber from back_up hand marks (`px bladespec`)
 # put at tile 184,112
 size 48 48
-frame hand 21 32 ang 132 style saber
-frame hand 26 25 ang -92 style saber smear 26 25 14 132 268 5
+frame hand 21 32 ang 176 style saber
+frame hand 26 25 ang -92 style saber smear 26 25 14 176 268 5
 frame hand 26 25 ang -62 style saber
 frame hand 30 27 ang -31 style saber
 frame hand 29 30 ang -105 style saber

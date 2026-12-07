@@ -2,8 +2,8 @@
 # rusty sword, up swing (drawn behind the body): out at the right shoulder, up over the
 # head, across to the left; put at tile 104,88
 size 48 48
-frame hand 30 28 ang 25
-frame hand 28 25 ang -60 smear 28 25 14 25 -60 5
+frame hand 30 28 ang 12
+frame hand 28 25 ang -60 smear 28 25 14 12 -60 5
 frame hand 26 24 ang -115
 frame hand 21 32 ang -160
-frame hand 26 31 ang 70 len 10
+frame hand 26 31 ang -120 len 10

@@ -94,8 +94,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-07 22:05",
-      "secs": 36.780281197,
+      "at": "2026-12-07 22:26",
+      "secs": 37.088291184,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -110,6 +110,13 @@
     {
       "at": "2026-12-07 19:25",
       "what": "flake: the px test binary (test-quick) failed once on 2026-12-07 with no failing test kept in the output; it passed 3 times alone and in the next test-quick. Keep the full output next time.",
+      "note": ""
+    },
+    {
+      "at": "2026-12-07 22:30",
+      "secs": 23.227,
+      "budget": 20,
+      "cmd": "zig build test",
       "note": ""
     }
   ]

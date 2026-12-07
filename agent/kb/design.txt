@@ -168,6 +168,10 @@ combat:
   Hit feel (the user 2026-12-07, q and a): hit stop, shake and the impact flash read the move's
   own damage, never the level or the hone: a light stays a light, levels only take more hp.
   A look's hit shows on fighters and on hard things (rocks, rock gates), not on bushes or pots.
+- the chop facing up (the user 2026-12-07, pages up-chop and up-chop-2): from the right
+  shoulder a long arc over the top, ending level at the left, never down past the legs (today's
+  follow frame read as the blade under the right foot); after the hit the blade rests up left
+  over the head, not straight up. Every class's heavy and Hedgecutter's light 3 use it.
 - blade room (the user 2026-12-07, q and a, over a cell per class): one overlay cell for every
   blade, sized to the largest level look: 80x80 (5x5 tiles; Reach c reaches l10 r22, Boulderhead
   c and Well Chain c d17). Replaces weapon-clip's 64 px cell; hits stay particles.

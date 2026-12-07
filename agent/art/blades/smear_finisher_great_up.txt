@@ -2,4 +2,4 @@
 # the blade's slash and contact frames with the move's own smear; put at tile 168,136
 size 48 48
 frame hand 27 31 ang 173 len 14 style great smear 27 31 18 -90 -187 9
-frame hand 27 31 ang 139 len 14 style great smear 27 31 18 -150 -221 7
+frame hand 27 31 ang 178 len 14 style great smear 27 31 18 -150 -182 7
