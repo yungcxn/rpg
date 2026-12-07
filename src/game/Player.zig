@@ -26,7 +26,7 @@ pub const run_speed = 1.75;
 pub const roll_speed = 2.5;
 pub const morph_in_ticks = 40;
 pub const morph_out_ticks = 30;
-pub const trail_gap = 3;
+pub const trail_gap = 5;
 // one tick past the oldest afterimage, which is drawn between it and the tick before
 pub const trail_ticks = 17;
 const roll_frames = art.player.roll.get(.down).frames;

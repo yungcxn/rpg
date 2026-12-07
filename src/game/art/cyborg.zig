@@ -63,12 +63,11 @@ pub const look: Look = .{
 
 pub const morph: Strip = .{ .tx = 96, .ty = band_row, .frames = 4, .w = cell_w, .h = cell_h };
 
-// the dash's afterimages as picked: the lean as one color silhouette, ink kept, dithered thinner
-// with age (sky, blue, purple, navy), baked by agent/art/cyborg/afterimages.py below the band
+// the dash's afterimages: the lean as a sky to blue to purple dither ramp along the trail, ink
+// kept, thinner with age; baked below the band by agent/art/cyborg/afterimages.zig
 pub const afterimage_w = dash_w;
 const afterimage_row = band_row + cell_h;
-const afterimage_tints = 4;
-const tint_by_age = [_]u8{ 0, 0, 1, 2, 3 };
+const afterimage_ages = 3;
 
 pub fn afterimage(d: Dir, age: usize) u32 {
     const block: u8 = switch (d) {
@@ -76,16 +75,17 @@ pub fn afterimage(d: Dir, age: usize) u32 {
         .up => 1,
         .right, .left => 2,
     };
-    const tint = tint_by_age[@min(age, tint_by_age.len - 1)];
+    const tint: u8 = @intCast(@min(age, afterimage_ages - 1));
     const tx = (tint * 3 + block) * afterimage_w;
     return @bitCast(Cell{ .tx = tx, .ty = afterimage_row, .flip = d == .left });
 }
 
 test "afterimages: each age and facing has its own cell under the band, left mirrors right" {
-    var seen: [afterimage_tints * 3]bool = @splat(false);
-    for (0..tint_by_age.len) |age| for ([_]Dir{ .down, .up, .right }) |d| {
+    var seen: [afterimage_ages * 3]bool = @splat(false);
+    for (0..afterimage_ages) |age| for ([_]Dir{ .down, .up, .right }) |d| {
         const c: Cell = @bitCast(afterimage(d, age));
-        try std.testing.expect(c.ty == afterimage_row and c.tx + afterimage_w <= 36);
+        const end = afterimage_ages * 3 * afterimage_w;
+        try std.testing.expect(c.ty == afterimage_row and c.tx + afterimage_w <= end);
         try std.testing.expect(c.tx % afterimage_w == 0 and !c.flip);
         seen[c.tx / afterimage_w] = true;
         const l: Cell = @bitCast(afterimage(.left, age));

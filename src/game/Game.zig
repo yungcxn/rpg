@@ -434,6 +434,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.hop == null;
     if (k.lands and (dash_over or hop_over)) Steps.step_sound(self, 1, sfx.full);
+    if (dash_over) if (k.dash_land) |c| self.cue(.thud, c, 0);
     if (self.player.events.rolled) {
         self.cue(.roll, k.roll, 0);
         self.spend(self.player.shape().dash_cost);

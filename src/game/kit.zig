@@ -37,6 +37,8 @@ pub const Kit = struct {
     // a pounce: the leap as the blade comes out, the landing as it goes in
     leap: ?Cue = null,
     landing: ?Cue = null,
+    // where a dash comes down (the human's has none)
+    dash_land: ?Cue = null,
     hit: std.enums.EnumArray(Target, Cue) = .initFill(.{}),
     hurt: Cue = .{},
     // the layer of a hit that leaves the last heart
@@ -132,6 +134,13 @@ pub const wolf: Kit = .{
     .roar = .wolf_roar,
 };
 const paw_side = 20;
+
+// the cyborg (kb/forms-plan.txt sound signature): the dash a relay clack and a thruster jet
+// with the servo spinning up on it, the boots coming down small; the rest the human's for now
+pub const cyborg: Kit = .{
+    .roll = .{ .own = .cyborg_dash, .gain = under_layer, .layer = .cyborg_servo },
+    .dash_land = .{ .own = .cyborg_land },
+};
 // a sound with a layer on it plays 3 db down, so the two together stay at or under the
 // human's alone (the user 2026-12-04: the foreground must not grow over the ambience)
 const under_layer = 180;

@@ -153,6 +153,12 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
         .{ .s = .respawn, .from = 0.24, .to = 0.44, .hz = 880 },
         .{ .s = .drip, .from = 0.03, .to = 0.05, .hz = 3000 },
         .{ .s = .crab_clink, .from = 0.02, .to = 0.2, .hz = 1175 },
+        .{ .s = .cyborg_charge, .from = 0.39, .to = 0.5, .hz = 784 },
+        .{ .s = .cyborg_saber_1, .from = 0.13, .to = 0.24, .hz = 176 },
+        .{ .s = .cyborg_saber_3, .from = 0.4, .to = 0.6, .hz = 109 },
+        .{ .s = .cyborg_punch_2, .from = 0.09, .to = 0.15, .hz = 760 },
+        .{ .s = .cyborg_punch_3, .from = 0.41, .to = 0.55, .hz = 520 },
+        .{ .s = .cyborg_punch_5, .from = 0.92, .to = 1.05, .hz = 330 },
     };
     // the shortest note (drip, 20 ms) still clears it
     const least = 8;
@@ -250,6 +256,219 @@ test "the wolf's sounds sit by the sounds they ride on or stand in for" {
         .{ .s = .wolf_breath_out, .like = .step, .over = -12 },
         .{ .s = .wolf_torn, .like = .morph_out, .over = -1 },
     });
+}
+
+// lu against the human's: the dash's jet a little over the roll it stands in for (3 db down
+// under its servo layer), the servo its low body under it, the landing small, a step's size;
+// the charge where the user heard it (round 4 page, option b at -25.4 lufs)
+test "the cyborg's sounds sit by the human's they stand in for" {
+    try pinned(&.{
+        .{ .s = .cyborg_dash, .like = .roll, .over = 1 },
+        .{ .s = .cyborg_servo, .like = .roll, .over = -6 },
+        .{ .s = .cyborg_land, .like = .step, .over = 1 },
+        .{ .s = .cyborg_charge, .like = .roll, .over = -6.7 },
+    });
+}
+
+// share of a sound's energy under `hz` (its dc taken out first: a pulse's mean is no body)
+fn low_share(s: Sfx, hz: f32) f32 {
+    const x = decoded(s);
+    const dc_pole = 1 - @exp(-std.math.tau * 30 / @as(f32, synth.rate));
+    const pole = 1 - @exp(-std.math.tau * hz / @as(f32, synth.rate));
+    var dc: f32 = 0;
+    var once: f32 = 0;
+    var twice: f32 = 0;
+    var low: f64 = 0;
+    var all: f64 = 0;
+    for (x) |v| {
+        dc += dc_pole * (@as(f32, @floatFromInt(v)) - dc);
+        const f = @as(f32, @floatFromInt(v)) - dc;
+        once += pole * (f - once);
+        twice += pole * (once - twice);
+        low += twice * twice;
+        all += f * f;
+    }
+    return @floatCast(low / all);
+}
+
+// the user 2026-12-07: the dash and the charge "quiking" (squeaky); round 3 had too little
+// body under 400 hz (dash 0.28, servo 0.01, charge 0.05). The charge ships an octave up (the
+// user's pick of round 4): 0.13 under 400 hz, its weight is a narrow tone cap (below)
+test "the cyborg's dash, its servo and the charge carry their weight under 400 hz" {
+    const floors = [_]struct { s: Sfx, least: f32 }{
+        .{ .s = .cyborg_dash, .least = 0.34 },
+        .{ .s = .cyborg_servo, .least = 0.5 },
+        .{ .s = .cyborg_charge, .least = 0.1 },
+    };
+    for (floors) |f| {
+        if (low_share(f.s, 400) >= f.least) continue;
+        std.debug.print("{t}: {d:.2} under 400 hz\n", .{ f.s, low_share(f.s, 400) });
+        return error.TestUnexpectedResult;
+    }
+}
+
+// the share of a sound's energy in one narrow tone over 700 hz, frame by frame (1024 samples,
+// hann, half overlap): what the user heard as a squeak (round 3's charge ping 0.51)
+fn narrow_tone(s: Sfx) f32 {
+    const n = 1024;
+    const x = decoded(s);
+    var re: [n]f32 = undefined;
+    var im: [n]f32 = undefined;
+    var tone: f32 = 0;
+    var all: f32 = 0;
+    var at: usize = 0;
+    while (at + n / 2 < x.len) : (at += n / 2) {
+        for (&re, &im, 0..) |*r, *i, k| {
+            const v: f32 = if (at + k < x.len) @floatFromInt(x[at + k]) else 0;
+            const w = 0.5 - 0.5 * @cos(std.math.tau * @as(f32, @floatFromInt(k)) / n);
+            r.* = v * w;
+            i.* = 0;
+        }
+        fft(&re, &im);
+        var best: usize = 3;
+        var e: f32 = 0;
+        for (3..n / 2) |k| {
+            e += re[k] * re[k] + im[k] * im[k];
+            if (re[k] * re[k] + im[k] * im[k] > re[best] * re[best] + im[best] * im[best]) best = k;
+        }
+        var near: f32 = 0;
+        for (best - 1..@min(best + 2, n / 2)) |k| near += re[k] * re[k] + im[k] * im[k];
+        const hz = @as(f32, @floatFromInt(best)) * synth.rate / n;
+        if (hz > 700 and hz < 5000) tone += near;
+        all += e;
+    }
+    return tone / @max(all, 1);
+}
+
+// in place radix 2, `re.len` a power of two
+fn fft(re: []f32, im: []f32) void {
+    const n = re.len;
+    var j: usize = 0;
+    for (1..n) |i| {
+        var bit = n >> 1;
+        while (j & bit != 0) : (bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+            std.mem.swap(f32, &re[i], &re[j]);
+            std.mem.swap(f32, &im[i], &im[j]);
+        }
+    }
+    var len: usize = 2;
+    while (len <= n) : (len <<= 1) {
+        const turn = -std.math.tau / @as(f32, @floatFromInt(len));
+        var i: usize = 0;
+        while (i < n) : (i += len) {
+            for (0..len / 2) |k| {
+                const wr = @cos(turn * @as(f32, @floatFromInt(k)));
+                const wi = @sin(turn * @as(f32, @floatFromInt(k)));
+                const h = i + k + len / 2;
+                const vr = re[h] * wr - im[h] * wi;
+                const vi = re[h] * wi + im[h] * wr;
+                re[h] = re[i + k] - vr;
+                im[h] = im[i + k] - vi;
+                re[i + k] += vr;
+                im[i + k] += vi;
+            }
+        }
+    }
+}
+
+// the charge an octave up keeps the squeak out: round 4's b measured 0.12, round 3 0.51
+test "the cyborg's charge holds no narrow high tone" {
+    if (narrow_tone(.cyborg_charge) < 0.2) return;
+    std.debug.print("charge: {d:.2} in a narrow high tone\n", .{narrow_tone(.cyborg_charge)});
+    return error.TestUnexpectedResult;
+}
+
+// the crushed cracks a sound strikes (5 ms frames of step energy over half the loudest, apart
+// by a fall under a fifth of it) and when the first one lands, in seconds
+const Strikes = struct { n: usize, first: f32 };
+fn strikes(s: Sfx) Strikes {
+    const frame = synth.rate / 200;
+    const x = decoded(s);
+    var steps: [synth.rate * 11 / 10 / frame]f32 = undefined;
+    const frames = x.len / frame;
+    var top: f32 = 0;
+    for (steps[0..frames], 0..) |*e, f| {
+        e.* = 0;
+        for (@max(f * frame, 1)..(f + 1) * frame) |i| {
+            const d: f32 = @floatFromInt(@as(i32, x[i]) - x[i - 1]);
+            e.* += d * d;
+        }
+        top = @max(top, e.*);
+    }
+    var out: Strikes = .{ .n = 0, .first = 0 };
+    var quiet = true;
+    for (steps[0..frames], 0..) |e, f| {
+        if (quiet and e > top / 2) {
+            if (out.n == 0) out.first = @as(f32, @floatFromInt(f * frame)) / synth.rate;
+            out.n += 1;
+            quiet = false;
+        } else if (e < top / 5) quiet = true;
+    }
+    return out;
+}
+
+// the charged arm moves grow with the level (the user 2026-12-04: each level changes
+// everything, level 5 extremely satisfying): every level at least 1 lu over the one before
+// (built 1.4 to 2), level 1 at most a few lu over the human's bolt and blow
+test "the cyborg's cannon and punch grow louder each level" {
+    const t = std.testing;
+    for ([2][5]Sfx{ cannon_levels, punch_levels }, [2]Sfx{ .bolt, .thwack }) |levels, like| {
+        const over = lufs_of(levels[0]) - lufs_of(like);
+        try t.expect(over > -4 and over < 7);
+        for (levels[0..4], levels[1..]) |a, b| {
+            if (lufs_of(b) <= lufs_of(a) + 1) std.debug.print("{t} not over {t}\n", .{ b, a });
+            try t.expect(lufs_of(b) > lufs_of(a) + 1);
+        }
+    }
+}
+const cannon_levels = [5]Sfx{
+    .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4, .cyborg_cannon_5,
+};
+const punch_levels = [5]Sfx{
+    .cyborg_punch_1, .cyborg_punch_2, .cyborg_punch_3, .cyborg_punch_4, .cyborg_punch_5,
+};
+
+// the user 2026-12-07: each punch level its own sound, not one scaled. Each lasts 50 ms more
+// than the one before (its own parts: the fist's ring at 2, the plate's at 3 and the cave in's
+// at 5 are held notes above); 1 to 3 strike at once, 4 vents and 5 draws back before the
+// blow, and 5 alone strikes twice
+test "the overdrive punch's levels are each their own event, level 5 two blows" {
+    const t = std.testing;
+    for (punch_levels[0..4], punch_levels[1..]) |a, b| {
+        try t.expect(decoded(b).len > decoded(a).len + synth.rate / 20);
+    }
+    for (punch_levels, 0..) |s, k| {
+        const hit = strikes(s);
+        const lead = k >= 3;
+        const blows: usize = if (k == 4) 2 else 1;
+        if (hit.n == blows and (hit.first > 0.06) == lead and hit.first < 0.12) continue;
+        std.debug.print("{t}: {d} strikes, first at {d:.3} s\n", .{ s, hit.n, hit.first });
+        return error.TestUnexpectedResult;
+    }
+}
+
+// the user 2026-12-07: the three sabers further apart, red and green mightier than blue. Blue
+// the quick light one, by the human saber's swing; red and green 1.5 to 3 lu over it, 0.2 s
+// longer, with at least 3 times its share under 150 hz (their sub layers); red torn (bright
+// steps, 0.33), green smooth (0.07)
+test "the cyborg's sabers: blue quick and light, red torn and green smooth, both mighty" {
+    const t = std.testing;
+    try t.expect(@abs(lufs_of(.cyborg_saber_1) - lufs_of(.swing_saber)) < 1);
+    try t.expect(decoded(.cyborg_saber_1).len < synth.rate * 3 / 10);
+    for ([_]Sfx{ .cyborg_saber_2, .cyborg_saber_3 }) |s| {
+        const over = lufs_of(s) - lufs_of(.cyborg_saber_1);
+        const longer = decoded(s).len > decoded(.cyborg_saber_1).len + synth.rate / 5;
+        const sub = low_share(s, 150) > 3 * low_share(.cyborg_saber_1, 150);
+        if (over > 1.5 and over < 3 and longer and sub) continue;
+        std.debug.print("{t}: {d:.1} lu over blue, {d:.2} under 150 hz\n", .{
+            s, over, low_share(s, 150),
+        });
+        return error.TestUnexpectedResult;
+    }
+    try t.expect(brightness(.cyborg_saber_2) > 0.25);
+    try t.expect(brightness(.cyborg_saber_3) < 0.1);
 }
 
 // lu over the robot sound each stands beside: the spot and the stab as loud as the beep and the

@@ -1,4 +1,4 @@
-//! tests: the cyborg's dash on the world (ground line, landing ring) and its morph key
+//! tests: the cyborg's dash on the world (landing ring, its sounds) and its morph key
 
 const std = @import("std");
 const world_mod = @import("../world.zig");
@@ -8,19 +8,41 @@ const Game = @import("../Game.zig");
 const DashFx = @import("DashFx.zig");
 const util = @import("test_util.zig");
 
-test "the cyborg dash lays a line while it runs and rings the ground where it lands" {
+// no line on the ground, the circle only on landing (the user 2026-12-04)
+test "the cyborg dash leaves no line while it runs and rings the ground where it lands" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     g.player.form = .cyborg;
     g.step(util.press(.roll));
     try t.expect(g.player.mode == .roll);
-    var line: usize = 0;
+    while (g.player.mode == .roll) {
+        try t.expectEqual(@as(usize, 0), g.parts.count(.trail));
+        g.step(.empty);
+    }
+    try t.expect(g.parts.count(.trail) >= DashFx.ring_count);
+}
+
+test "the cyborg dash: the jet and its servo at the start, the small landing once at the end" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    g.player.form = .cyborg;
+    g.step(util.press(.roll));
+    try t.expect(g.sounds.contains(.cyborg_dash) and g.sounds.contains(.cyborg_servo));
+    try t.expect(!g.sounds.contains(.roll) and !g.sounds.contains(.cyborg_land));
+    var lands: usize = 0;
     while (g.player.mode == .roll) {
         g.step(.empty);
-        line = @max(line, g.parts.count(.trail));
+        lands += @intFromBool(g.sounds.contains(.cyborg_land));
     }
-    try t.expect(line >= 2);
-    try t.expect(g.parts.count(.trail) >= DashFx.ring_count);
+    for (0..10) |_| {
+        g.step(.empty);
+        lands += @intFromBool(g.sounds.contains(.cyborg_land));
+    }
+    try t.expectEqual(@as(usize, 1), lands);
+    var h = Game.init_plain(&world_mod.overworld);
+    h.step(util.press(.roll));
+    while (h.player.mode == .roll) h.step(.empty);
+    try t.expect(!h.sounds.contains(.cyborg_land));
 }
 
 test "the human roll and the wolf dash leave no line and no ring" {

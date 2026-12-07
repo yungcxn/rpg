@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "vampire-eyes",
+      "title": "vampire red eye glow always, the far soft ring at night",
+      "state": "review",
+      "at": "2026-12-07 03:20",
+      "after": [],
+      "notes": [
+        "unlit dots (Size.unlit), red_eyes node gates it; 1x red px night 0 -> 9-10",
+        "faces red, the _red copies dropped; result agent/crew/vampire-eyes-1/result.txt",
+        "steps: 1 day, 2 night, 3 night walk; left before, right after"
+      ],
+      "page": "2026-12-07-vampire-eyes",
+      "lane": "vampire-eyes"
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -104,20 +118,6 @@
       "lane": "agent-lean"
     },
     {
-      "id": "vampire-eyes",
-      "title": "vampire red eye glow always, the far soft ring at night",
-      "state": "running",
-      "at": "2026-12-06 22:52",
-      "after": [],
-      "notes": [
-        "accepted 2026-12-04; kb/forms-plan.txt 337-340",
-        "tree red_eyes node unread (tree/nodes.zig 203)",
-        "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "job": "vampire-eyes-1",
-      "lane": "vampire-eyes"
-    },
-    {
       "id": "fatigue",
       "title": "Fatigue: per-face cracks and hardening on machines, 3 pips above",
       "state": "running",
@@ -130,20 +130,6 @@
       ],
       "job": "fatigue-1",
       "lane": "fatigue"
-    },
-    {
-      "id": "cyborg-dash",
-      "title": "cyborg dash: 2-3 dithered afterimages, dash sound, landing sfx",
-      "state": "running",
-      "at": "2026-12-07 01:11",
-      "after": [],
-      "notes": [
-        "round 4: squeak was the servo chirp 0.9-1.3 khz and the charge 2 khz ping; now low",
-        "cannon, punch, saber layered (crack, noise on the dive, sub octave, rumbling tails)",
-        "steps 1-7: dash, dash a|b, charge, charge a|b, cannon, punch, saber; result cyborg-3-4"
-      ],
-      "job": "cyborg-3-5",
-      "lane": "cyborg-3"
     },
     {
       "id": "small-game",
@@ -777,6 +763,108 @@
       "est": 300
     },
     {
+      "id": "morph-cyborg",
+      "title": "cyborg morph in detail, in and back, effects and sounds",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
+      "after": [],
+      "notes": [
+        "kb/morphs.txt morph decisions"
+      ]
+    },
+    {
+      "id": "cyborg-phase-2-moves",
+      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
+      "state": "ready",
+      "at": "2026-12-06 23:20",
+      "after": [],
+      "notes": [
+        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
+        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
+        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
+      ]
+    },
+    {
+      "id": "cyborg-afterimage-tint",
+      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [],
+      "notes": [
+        "picked page: sky, blue, purple afterimages; the sprite has no tint (Cell: glow only)",
+        "bake three recolored dash strips or give Cell a ramp shift",
+        "now plain glowing copies: scene/player.zig add_afterimages"
+      ]
+    },
+    {
+      "id": "cyborg-walk-right-grade",
+      "title": "cyborg walk right grades 34 (pillow shading on the big arm plate)",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [],
+      "notes": [
+        "art.cyborg.look.move.right grades 34 (grades.txt): pillow shading on the arm plate",
+        "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
+        "then rerun agent/blender/cyborg_game.py and px rasterize (agent/art/cyborg/sheet.txt)"
+      ]
+    },
+    {
+      "id": "test-failed-exit-0",
+      "title": "zig build test printed a failed command but exited 0",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [],
+      "notes": [
+        "specialties-art lane: one run printed failed command .../test with heavy exit 0,",
+        "the rerun passed; a flaky test or a heavy exit code passed wrong; unchecked",
+        "again main 12-06; cyborg-3-5 12-07: explore binary failed, no name; seed alone passed"
+      ]
+    },
+    {
+      "id": "dashfx-line-dead",
+      "title": "DashFx ground line: no form sets Trail.line any more",
+      "state": "idea",
+      "at": "2026-12-06 20:40",
+      "after": [],
+      "notes": [
+        "the user 2026-12-04: the line is ugly; cyborg line off in lane cyborg-3",
+        "cut Trail.line and DashFx.line, or keep for a later form"
+      ]
+    },
+    {
+      "id": "tree-cannon-laser-words",
+      "title": "tree words: cannon 5 says a beam crosses the view, against no laser",
+      "state": "idea",
+      "at": "2026-12-06 20:40",
+      "after": [],
+      "notes": [
+        "src/game/tree/words.zig cannon_5; verdict 2026-12-04 round 2 no laser",
+        "seen by lane cyborg-3"
+      ]
+    },
+    {
+      "id": "listen-pair-tool",
+      "title": "listen: before | after clip pairs at matched lufs as a tool",
+      "state": "idea",
+      "at": "2026-12-06 21:40",
+      "after": [],
+      "notes": [
+        "every sound lane hand rolls gain matching; scratch: agent/crew/cyborg-sounds-1/match.zig",
+        "joins solos in equal slots (one loop length), gains the before to the after's lufs"
+      ]
+    },
+    {
+      "id": "review-audio-tabs",
+      "title": "review.js: a sound step shows only its first tab",
+      "state": "idea",
+      "at": "2026-12-06 21:40",
+      "after": [],
+      "notes": [
+        "show() takes qtabs[0].panes for audio, later tabs never show (cyborg-sounds-1)",
+        "cyborg-sounds put levels in a row in one clip instead"
+      ]
+    },
+    {
       "id": "comments-pass",
       "title": "src comment pass: ~1177 comment lines in 139 files",
       "state": "ready",
@@ -784,7 +872,6 @@
       "after": [
         "combat-old3",
         "card-perks",
-        "cyborg-dash",
         "leopard-game",
         "vampire-eyes"
       ],
@@ -835,18 +922,6 @@
       ]
     },
     {
-      "id": "morph-cyborg",
-      "title": "cyborg morph in detail, in and back, effects and sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "cyborg-dash"
-      ],
-      "notes": [
-        "kb/morphs.txt morph decisions"
-      ]
-    },
-    {
       "id": "morph-leopard",
       "title": "leopard morph in detail, in and back, effects and sounds",
       "state": "ready",
@@ -856,20 +931,6 @@
       ],
       "notes": [
         "kb/morphs.txt morph decisions"
-      ]
-    },
-    {
-      "id": "cyborg-phase-2-moves",
-      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
-      "state": "ready",
-      "at": "2026-12-06 23:20",
-      "after": [
-        "cyborg-dash"
-      ],
-      "notes": [
-        "lane cyborg-3: only sounds built (page steps 4-6, sounds/cyborg.zig), not wired",
-        "still open: charge levels, cannon and punch 5, saber 3: poses, projectiles, combat",
-        "the cyborg has no weapon class yet (Form.weapon null, armed false)"
       ]
     },
     {
@@ -1055,34 +1116,6 @@
       "notes": [
         "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
         "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
-      ]
-    },
-    {
-      "id": "cyborg-afterimage-tint",
-      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
-      "state": "idea",
-      "at": "2026-12-06 14:00",
-      "after": [
-        "cyborg-dash"
-      ],
-      "notes": [
-        "picked page: sky, blue, purple afterimages; the sprite has no tint (Cell: glow only)",
-        "bake three recolored dash strips or give Cell a ramp shift",
-        "now plain glowing copies: scene/player.zig add_afterimages"
-      ]
-    },
-    {
-      "id": "cyborg-walk-right-grade",
-      "title": "cyborg walk right grades 34 (pillow shading on the big arm plate)",
-      "state": "idea",
-      "at": "2026-12-06 14:00",
-      "after": [
-        "cyborg-dash"
-      ],
-      "notes": [
-        "art.cyborg.look.move.right grades 34 (grades.txt): pillow shading on the arm plate",
-        "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
-        "then rerun agent/blender/cyborg_game.py and px rasterize (agent/art/cyborg/sheet.txt)"
       ]
     },
     {

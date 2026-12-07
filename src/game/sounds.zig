@@ -10,6 +10,7 @@ const tripod = @import("sounds/tripod.zig");
 const places = @import("sounds/places.zig");
 const crab = @import("sounds/crab.zig");
 const wolf = @import("sounds/wolf.zig");
+const cyborg = @import("sounds/cyborg.zig");
 const vampire = @import("sounds/vampire.zig");
 const robots = @import("sounds/robots.zig");
 const weapons = @import("sounds/weapons.zig");
@@ -186,6 +187,23 @@ pub const Sfx = enum {
     pigeon_catch,
     pigeon_file,
     pigeon_jam,
+    cyborg_dash,
+    cyborg_servo,
+    cyborg_land,
+    cyborg_charge,
+    cyborg_cannon_1,
+    cyborg_cannon_2,
+    cyborg_cannon_3,
+    cyborg_cannon_4,
+    cyborg_cannon_5,
+    cyborg_punch_1,
+    cyborg_punch_2,
+    cyborg_punch_3,
+    cyborg_punch_4,
+    cyborg_punch_5,
+    cyborg_saber_1,
+    cyborg_saber_2,
+    cyborg_saber_3,
 };
 
 const families = .{
@@ -195,6 +213,7 @@ const families = .{
     weapons,
     robots,
     wolf,
+    cyborg,
     vampire,
     crab,
     places,

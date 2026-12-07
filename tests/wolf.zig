@@ -27,6 +27,7 @@ const Clip = struct {
     stamina: ?f32 = null,
     health: ?u8 = null,
     human: bool = false,
+    form: sim.Player.FormId = .wolf,
     answered: bool = false,
 };
 
@@ -60,6 +61,8 @@ const clips = [_]Clip{
     .{ .name = "idle", .script = "step 600" },
     .{ .name = "howl_night", .hour = 23, .answered = true, .script = "tap heavy\nstep 280" },
     .{ .name = "forced_back", .gauge = 20, .script = "step 90" },
+    .{ .name = "cyborg_dash", .form = .cyborg, .at = .{ .ground = .path }, .script = dashes },
+    .{ .name = "human_dash", .human = true, .at = .{ .ground = .path }, .script = dashes },
     .{ .name = "human_walk_grass", .human = true, .script = walk_legs },
     .{ .name = "human_walk_path", .human = true, .at = .{ .ground = .path }, .script = walk_legs },
     .{ .name = "human_swings", .human = true, .script = three_swipes },
@@ -67,6 +70,7 @@ const clips = [_]Clip{
 };
 
 const into_thorns = "hold right\nstep 150";
+const dashes = "hold right\n" ++ times("tap roll\nstep 45\n", 3) ++ "release\nstep 30";
 const three_swipes = times("tap attack\nstep 30\n", 3);
 
 fn times(comptime s: []const u8, comptime n: usize) []const u8 {
@@ -104,7 +108,12 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
     try write_solos(gpa, io, out);
 }
 
-const solos = [_]Sfx{ .wolf_roar, .wolf_growl };
+const solos = [_]Sfx{
+    .wolf_roar,       .wolf_growl,      .swing_saber,     .bolt,            .thwack,
+    .cyborg_charge,   .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4,
+    .cyborg_cannon_5, .cyborg_punch_1,  .cyborg_punch_2,  .cyborg_punch_3,  .cyborg_punch_4,
+    .cyborg_punch_5,  .cyborg_saber_1,  .cyborg_saber_2,  .cyborg_saber_3,
+};
 
 fn write_solos(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir) !void {
     for (solos) |s| {
@@ -143,7 +152,7 @@ const Dry = struct {
 fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
     var game = Game.init(&world.overworld);
     game.set_hour(clip.hour);
-    if (!clip.human) game.player.form = .wolf;
+    if (!clip.human) game.player.form = clip.form;
     if (clip.answered) while (sim.ambience.fox_answer(game.tick + howl_in) == null) {
         game.tick += 1;
     };
