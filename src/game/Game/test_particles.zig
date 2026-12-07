@@ -145,3 +145,36 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     for (0..400) |_| m.step(.empty);
     try t.expectEqual(@as(usize, 0), m.parts.count(.mote));
 }
+
+test "a blade hit shows its level's look at the contact, three frames, mirrored facing left" {
+    const t = std.testing;
+    const Effects = @import("Effects.zig");
+    const twigs = [3][2]@import("../tree.zig").Node{
+        .{ .hedgecutter_rule, .hedgecutter_art },
+        .{ .bridgebreaker_rule, .bridgebreaker_art },
+        .{ .wren_rule, .wren_art },
+    };
+    for ([_]combat.Weapon{ .rusty, .great, .saber }, twigs) |w, twig| for (0..3) |level| {
+        var g = Game.init_plain(&world_mod.overworld);
+        g.player.weapon = w;
+        g.player.dir = if (level == 1) .left else .right;
+        for (twig[0..level]) |node| g.tree.owned.insert(node);
+        Effects.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+        try t.expectEqual(@as(usize, 1), g.parts.count(.blade_hit));
+        try t.expectEqual(w == .great and level == 2, g.parts.count(.paint) > 0);
+        var i: usize = 0;
+        while (g.parts.kind[i] != .blade_hit) i += 1;
+        var cells: [art.sword.hit_frames]u32 = undefined;
+        for (&cells, 0..) |*c, f| {
+            g.parts.age[i] = @intCast(f * g.parts.life[i] / art.sword.hit_frames);
+            const cell: art.Cell = @bitCast(g.parts.sprite(i).cell);
+            try t.expectEqual(level == 1, cell.flip);
+            c.* = g.parts.sprite(i).cell;
+        }
+        try t.expect(cells[0] != cells[1] and cells[1] != cells[2]);
+    };
+    var g = Game.init_plain(&world_mod.overworld);
+    g.player.weapon = .spear;
+    Effects.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+    try t.expectEqual(@as(usize, 0), g.parts.count(.blade_hit));
+}

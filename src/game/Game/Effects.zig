@@ -55,6 +55,43 @@ pub fn spark_off(self: *Game, at: [2]f32, foot: f32, from: [2]f32, n: usize) voi
     self.parts.spray(.spark, ground, foot - meet[1], n, dir + std.math.pi, 1.3, 1.5, 1.7);
 }
 
+// a blade look's hit where the blade meets a target at `at` (its feet at `foot`), struck from
+// `from`, with the bits its look throws (kb/design.txt blade levels); weapons without their own
+// blade art show none
+pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
+    const w = self.player.fighter();
+    if (self.player.blade_class() != @backingInt(w)) return;
+    const look = self.blade_look();
+    const dir = std.math.atan2(from[1] - at[1], from[0] - at[0]);
+    const meet = [2]f32{ at[0] + @cos(dir) * contact_px, at[1] + @sin(dir) * contact_px / 2 };
+    const ground = [2]f32{ meet[0], foot + 3 };
+    const z = foot - meet[1];
+    const p = &self.parts;
+    const weapon: u2 = @intCast(@backingInt(w));
+    p.blade_hit(ground, z, weapon, look, self.player.dir == .left);
+    const away = dir + std.math.pi;
+    switch (w) {
+        .rusty => switch (look) {
+            0 => p.spray(.spark, ground, z, 3, away, 0.6, 1.4, 1.2),
+            1 => {},
+            else => p.spray(.spark, ground, z, 3, std.math.pi / 2.0, 0.5, 0.8, 0.4),
+        },
+        .great => switch (look) {
+            0 => p.spray(.clod, ground, z, 4, away, 1.0, 1.0, 1.6),
+            1 => p.spray(.spark, ground, z, 2, away, 1.2, 1.6, 1.0),
+            else => {
+                p.spray(.paint, ground, z, span_flakes, away, 1.4, 1.2, 1.4);
+                p.spray(.spark, ground, z, 3, away, 0.8, 1.6, 1.2);
+            },
+        },
+        .saber => if (look == 2) p.spray(.ember, ground, z, 3, away, 0.8, 0.5, 0.6),
+        else => {},
+    }
+}
+
+// the painted span's flakes: its hit stronger than the others (the user 2026-12-07)
+const span_flakes = 8;
+
 pub fn kick_up_ground(self: *Game, at: [2]f32, dir: f32, spread: f32, n: usize) void {
     const t = tile_index(at);
     const p = &self.parts;

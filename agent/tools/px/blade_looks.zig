@@ -1,0 +1,693 @@
+//! the blade level looks (kb/design.txt blade levels): each class's 3 looks, its smears and thrust
+
+// ported from the weapon-look mockups the user picked (agent/crew/weapon-look-1/mock.zig): a
+// blade is a shape function in blade space (u along it from the hand, v across, +v the edge
+// side), curved blades a stroke of whole px rows; a smear a shaped band along the tip's arc
+const std = @import("std");
+const palette = @import("palette");
+const Grid = @import("../Grid.zig");
+
+const Color = palette.Color;
+const K = Color.ink;
+const w = Color.wine;
+const n = Color.navy;
+const r = Color.red;
+const u_ = Color.rust;
+const o = Color.orange;
+const s = Color.sand;
+const b = Color.blue;
+const y = Color.sky;
+const e = Color.peach;
+const W = Color.snow;
+const none = Color.clear;
+
+pub const Weapon = enum { sword, great, saber };
+pub const levels = 3;
+
+// lit: the edge faces the upper left light; tick: the frame (the hum and the blink run on it);
+// hone: the recover frame, the hedge blades' edge honed bright
+const Shade = struct { lit: bool, tick: u32, hone: bool };
+const BladeFn = *const fn (u: f32, v: f32, c: Shade) Color;
+// t 0 at the tail, 1 at the head; d the depth inside the tip path (0 at its rim); len the arc
+// length back from the head
+const SmearFn = *const fn (t: f32, d: f32, len: f32, x: i32, y: i32) Color;
+
+// a curved blade's rows: a rounded centre line from `start` along u, bent by `bend` u squared
+// across, each row a copy moved by a whole px, so bands stay clean at every angle
+const Row = struct { off: i32, color: Color, upto: f32 = 1 };
+const Stroke = struct {
+    start: f32,
+    len: f32,
+    bend: f32,
+    rows: []const Row,
+    hum: ?Color = null,
+    blink: ?Color = null,
+};
+
+const Look = struct {
+    blade: BladeFn,
+    // u where the blade leaves the guard: a shortened spec shortens only past it
+    start: f32,
+    stroke: ?Stroke = null,
+    outline: Color = K,
+    smear: SmearFn,
+    facet: f32 = 0,
+    // the thrust band: how far it runs past the point, its height
+    lead: f32 = 1,
+    band: f32 = 5,
+};
+
+pub fn look(weapon: Weapon, level: u2) *const Look {
+    return &all[@backingInt(weapon)][level];
+}
+
+const all = [3][levels]Look{
+    .{
+        .{ .blade = hook, .start = 4, .smear = smear_hook },
+        .{ .blade = slasher, .start = 4.5, .smear = smear_slash, .facet = 33 },
+        .{ .blade = sawback, .start = 4, .smear = smear_saw },
+    },
+    .{
+        .{ .blade = girder, .start = 5.5, .smear = smear_girder, .facet = 22, .band = 8 },
+        .{ .blade = truss, .start = 5.5, .smear = smear_truss, .band = 7 },
+        .{ .blade = span, .start = 5.2, .smear = smear_span, .band = 8 },
+    },
+    .{
+        lamp_look(cool_lamp, b),
+        lamp_look(warm_lamp, u_),
+        .{
+            .blade = fire_hilt,
+            .start = 4.3,
+            .stroke = .{ .start = 4.3, .len = 14.5, .bend = -0.022, .hum = W, .rows = &.{
+                .{ .off = 1, .color = s, .upto = 0.85 },
+                .{ .off = 0, .color = o },
+                .{ .off = -1, .color = r, .upto = 0.8 },
+            } },
+            .outline = w,
+            .smear = smear_fire,
+            .lead = 6,
+            .band = 3,
+        },
+    },
+};
+
+fn fl(x: f32) i32 {
+    return @intFromFloat(@floor(x));
+}
+
+// Hedgecutter 1, billhook: twine grip, brass ferrule, rust body, honed edge, hooked tip, two
+// notches in the spine
+fn hook(uu: f32, v: f32, c: Shade) Color {
+    if (uu < -1.2 or uu > 15) return none;
+    if (uu < 0) return if (@abs(v) <= 1.0) (if (c.lit) o else u_) else none;
+    if (uu < 3) return if (@abs(v) <= 0.7) (if (fl(uu) == 1) s else w) else none;
+    if (uu < 4) return if (@abs(v) <= 1.3) (if (v < 0) o else u_) else none;
+    const t = uu - 4;
+    const curl: f32 = if (t > 6) 0.24 * (t - 6) * (t - 6) else 0;
+    const half: f32 = if (t < 7.5) 1.6 else 1.6 - (t - 7.5) * 0.34;
+    if (t > 10.6 or half < 0.3) return none;
+    const dv = v - curl;
+    if (@abs(dv) > half) return none;
+    const spine = dv < -half + 1.0;
+    if (spine and ((t >= 3 and t < 3.9) or (t >= 6 and t < 6.9))) return none;
+    if (dv > half - 1.0) return if (c.lit or c.hone) W else y;
+    if (spine) return w;
+    if (fl(t) == 2 or fl(t) == 5) return o;
+    return u_;
+}
+
+// Hedgecutter 2, wire slasher: a post handle, a barbed wire knot for a guard, a broad square
+// tipped blade with fence wire coiled round its root
+fn slasher(uu: f32, v: f32, c: Shade) Color {
+    if (uu < -0.8 or uu > 16) return none;
+    if (uu < 3.5) return if (@abs(v) <= 0.8) (if (uu < 0.6 or v < 0) s else u_) else none;
+    if (uu < 4.5) return if (@abs(v) <= 2.4) (if (@abs(v) > 1.5) y else n) else none;
+    const t = uu - 4.5;
+    if (v < -1.6 or v > 1.9) return none;
+    if (t > 10.8 - 0.9 * @max(0, -v - 0.2)) return none;
+    if (t < 4.2 and @mod(t + v * 0.9, 1.5) < 0.75) return if (c.lit) W else y;
+    if (v > 1.0) return if (c.lit or c.hone) W else y;
+    if (v < -0.7) return w;
+    if (fl(t) == 6 or fl(t) == 9) return o;
+    return u_;
+}
+
+// Hedgecutter 3, saw back: a leaf shaped chopper, its back worn into teeth by wire and bramble
+fn sawback(uu: f32, v: f32, c: Shade) Color {
+    if (uu < -1 or uu > 17) return none;
+    if (uu < 0) return if (@abs(v) <= 0.9) u_ else none;
+    if (uu < 3) return if (@abs(v) <= 0.7) w else none;
+    if (uu < 4) return if (@abs(v) <= 2.2) (if (v < 0) o else u_) else none;
+    const t = uu - 4;
+    if (t > 12) return none;
+    var edge: f32 = 1.3 + 0.13 * t;
+    if (t > 9) edge = (1.3 + 0.13 * 9) * (1 - ((t - 9) / 3) * ((t - 9) / 3));
+    var back: f32 = -1.3;
+    if (t > 10) back = -1.3 + (t - 10) * 0.9;
+    if (v > edge or v < back - 1.3) return none;
+    if (v < back) {
+        if (t >= 1 and t < 9.5 and @mod(t, 2.2) < 1.1) return if (c.lit) W else y;
+        return none;
+    }
+    if (v > edge - 1.0) return if (c.lit or c.hone) W else y;
+    if (v < back + 0.9) return w;
+    if (fl(t) == 3 or fl(t) == 7) return o;
+    return u_;
+}
+
+// Bridgebreaker 1, girder: a riveted I-beam slab (the mockup's less 1 px each side, the user
+// 2026-12-07), a bolted bracket guard, a cable wrapped grip, a wedge tip, rust blooms
+fn girder(uu: f32, v: f32, c: Shade) Color {
+    if (uu < -1.5 or uu > 26) return none;
+    if (uu < 0) return if (@abs(v) <= 1.3) (if (@abs(v) < 0.5 and uu > -1) y else n) else none;
+    if (uu < 4) return if (@abs(v) <= 0.9) (if (@mod(uu + v, 1.4) < 0.7) y else n) else none;
+    if (uu < 5.5) {
+        if (@abs(v) > 2.7) return none;
+        if (@abs(@abs(v) - 1.6) < 0.5 and uu > 4.3 and uu < 5.3) return s;
+        return if (v < 0) o else u_;
+    }
+    const t = uu - 5.5;
+    if (@abs(v) > 1.9) return none;
+    if (t > 17.2 + v * 0.75) return none;
+    if (v > 0.95) return if (c.lit) W else y;
+    if (v < -0.95) return if (c.lit) n else b;
+    if (v > 0 and @mod(t, 3) < 1 and t > 0.8 and t < 15) return y;
+    if ((t > 6 and t < 8.5 and v < 0) or (t > 12 and t < 13.2)) return u_;
+    return b;
+}
+
+// Bridgebreaker 2, truss: a warren truss span (the mockup's less 1 px, the user 2026-12-07),
+// two chords and a zigzag of struts over a dark web
+fn truss(uu: f32, v: f32, c: Shade) Color {
+    if (uu < -1.5 or uu > 26) return none;
+    if (uu < 0) return if (@abs(v) <= 1.3) n else none;
+    if (uu < 4) return if (@abs(v) <= 0.9) (if (fl(uu) == 1 or fl(uu) == 3) u_ else w) else none;
+    if (uu < 5.5) return if (@abs(v) <= 3.1) (if (v < 0) o else u_) else none;
+    const t = uu - 5.5;
+    if (@abs(v) > 2.6 or t > 18.5) return none;
+    if (t > 17.5) return if (c.lit) y else b;
+    if (v > 1.5) return if (c.lit) W else y;
+    if (v < -1.5) return b;
+    const tri = @abs(@mod(t, 6) - 3) / 3;
+    const strut = -1.5 + 3.0 * tri;
+    if (@abs(v - strut) < 0.75) return if (@mod(t, 6) < 3) y else W;
+    if (t < 1.0) return b;
+    return n;
+}
+
+// Bridgebreaker 3, painted span: a red lead painted slab flaking to rust, a hammered bright
+// edge, plate seams
+fn span(uu: f32, v: f32, c: Shade) Color {
+    if (uu < -1.5 or uu > 26) return none;
+    if (uu < 0) return if (@abs(v) <= 1.4) u_ else none;
+    if (uu < 4) return if (@abs(v) <= 1.0) (if (@mod(uu - v, 1.4) < 0.7) y else b) else none;
+    if (uu < 5.2) return if (@abs(v) <= 3.4) (if (@abs(v) > 2.6) n else w) else none;
+    const t = uu - 5.2;
+    if (@abs(v) > 2.7) return none;
+    if (t > 17.5 - @max(0, -v) * 0.8) return none;
+    if (v > 1.7) return if (c.lit) W else y;
+    if (v < -1.7) return w;
+    if ((t > 4 and t < 5.5 and v > 0) or (t > 10 and t < 11.4 and v < 0.5)) return o;
+    if (@abs(v) < 0.5 and @mod(t, 4) < 1) return w;
+    return r;
+}
+
+// Wren 1 and 2, lamp: a courier saber with a groove of light down its middle, its guard the
+// hooded lamp of the post rider; level 1 in the swift's cool colors, 2 warm as drawn
+const LampColors = struct {
+    grip: Color,
+    wrap: Color,
+    hood: [2]Color,
+    light: [2]Color,
+    edge: Color,
+    back: Color,
+};
+const warm_lamp: LampColors = .{
+    .grip = u_,
+    .wrap = w,
+    .hood = .{ u_, w },
+    .light = .{ W, s },
+    .edge = s,
+    .back = o,
+};
+const cool_lamp: LampColors = .{
+    .grip = n,
+    .wrap = n,
+    .hood = .{ s, n },
+    .light = .{ W, y },
+    .edge = y,
+    .back = b,
+};
+
+fn lamp_look(comptime colors: LampColors, rim: Color) Look {
+    const shape = struct {
+        fn blade(uu: f32, v: f32, c: Shade) Color {
+            if (uu < -1 or uu > 4.6) return none;
+            if (uu < 0) return if (@abs(v) <= 0.9) colors.grip else none;
+            if (uu < 2.6) return if (@abs(v) <= 0.7) colors.wrap else none;
+            const dv = @abs(v);
+            if (dv > 2.4 - @abs(uu - 3.6) * 0.5) return none;
+            if (dv < 0.9 and uu > 3 and uu < 4.2) return colors.light[@intFromBool(!blink(c.tick))];
+            return colors.hood[@intFromBool(v >= 0)];
+        }
+        fn smear(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+            const thick: f32 = if (t > 0.5) 3.2 else 2.2;
+            if (d < -0.5 or d > thick) return none;
+            const pat = @mod(len, 12);
+            const on = pat < 5 or (pat >= 7 and pat < 9.5) or len < 3;
+            if (!on or t < 0.12) return none;
+            if (d < 0.6) return W;
+            if (d < 1.7) return colors.edge;
+            return colors.back;
+        }
+    };
+    return .{
+        .blade = shape.blade,
+        .start = 4.6,
+        .stroke = .{ .start = 4.6, .len = 13.5, .bend = -0.014, .blink = colors.edge, .rows = &.{
+            .{ .off = 1, .color = colors.edge, .upto = 0.85 },
+            .{ .off = 0, .color = W },
+            .{ .off = -1, .color = colors.back, .upto = 0.7 },
+        } },
+        .outline = rim,
+        .smear = shape.smear,
+        .lead = 3,
+        .band = 3,
+    };
+}
+
+// dot dash dot: on 1, off 1, on 3, off 1, on 1, off 3
+fn blink(tick: u32) bool {
+    const pattern = [_]u1{ 1, 0, 1, 1, 1, 0, 1, 0, 0, 0 };
+    return pattern[tick % pattern.len] == 1;
+}
+
+// Wren 3, fire swift: the swift's slim curved saber redrawn in fire, far redder than the lamp
+// (the user 2026-12-07); a knuckle bow of hot rust, a wine grip
+fn fire_hilt(uu: f32, v: f32, _: Shade) Color {
+    if (uu < -1 or uu > 4.3) return none;
+    if (uu < 0) return if (@abs(v) <= 0.8) o else none;
+    if (uu < 3.5) {
+        if (@abs(v) <= 0.6) return w;
+        if (v < -1.3 and v > -2.5 and uu > 0.3) return o;
+        return none;
+    }
+    return if (v >= -2.5 and v <= 1.5) u_ else none;
+}
+
+fn hash(x: i32, yy: i32) u32 {
+    var h: u32 = @bitCast(x *% 73856093 ^ yy *% 19349663);
+    h ^= h >> 13;
+    h *%= 0x5bd1e995;
+    h ^= h >> 15;
+    return h;
+}
+
+// a warm crescent, the honed edge its bright rim, a hooked beak at the head, the tail breaking
+// into rust dust
+fn smear_hook(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+    var thick = 0.8 + 4.6 * std.math.pow(f32, t, 1.3);
+    if (len < 4.5) thick += 2.4 * (1 - len / 4.5);
+    if (d < -0.5 or d > thick) return none;
+    if (t < 0.4) {
+        if (hash(@divFloor(x, 2), @divFloor(yy, 2)) % 3 != 0) return none;
+        return if (d < 1.5) o else u_;
+    }
+    if (d < 0.6) return W;
+    if (d < 1.7) return s;
+    if (d < 3.0) return o;
+    return u_;
+}
+
+// a bright cut line and the fence wire whipping behind it in loose coils
+fn smear_slash(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+    const thick = 1.2 + 4.6 * std.math.pow(f32, t, 0.8);
+    const amp = thick / 2 + 0.4;
+    const wire = thick / 2 + amp * @sin(len * 0.75);
+    const slope = amp * 0.75 * @cos(len * 0.75);
+    const on_wire = @abs(d - wire) < 0.65 * @sqrt(1 + slope * slope);
+    if (t < 0.3) return if (on_wire and t > 0.06) y else none;
+    if (d < -0.5 or d > thick) return none;
+    if (on_wire) return b;
+    if (d < 0.6) return W;
+    return y;
+}
+
+// a dark steel band with white saw teeth biting inward, a spark off every tooth
+fn smear_saw(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+    const thick = 1.2 + 3.4 * std.math.pow(f32, t, 0.8);
+    const phase = @mod(len, 4.0);
+    const tooth: f32 = if (t > 0.2) @max(0, 3.2 - phase * 1.6) else 0;
+    if (d < -0.5 or d > thick + tooth + 0.6) return none;
+    if (d > thick + tooth - 0.4) return if (phase < 0.8 and t > 0.35 and tooth > 2.2) o else W;
+    if (d > thick) return W;
+    if (d < 0.6) return W;
+    if (d < 1.6) return o;
+    if (d > thick - 1.0) return w;
+    return u_;
+}
+
+// a slab, the tip path faceted like girder sections, the tail cut square, a rivet trail
+fn smear_girder(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+    if (t < 0.08) return none;
+    const thick = 3.5 + 6.5 * std.math.pow(f32, t, 0.6);
+    if (d < -0.5 or d > thick) return none;
+    if (d < 0.6) return W;
+    if (d < 1.7) return y;
+    if (@abs(d - 3.8) < 0.6 and @mod(len, 4) < 1.1 and t > 0.2) return W;
+    if (d > thick - 1.2) return n;
+    return b;
+}
+
+// the truss left in the air: two solid chords and a bold zigzag of struts
+fn smear_truss(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+    const thick = 2.0 + 5.5 * std.math.pow(f32, t, 0.8);
+    if (d < -0.5 or d > thick) return none;
+    if (d < 0.6) return W;
+    if (d > thick - 1.0) return n;
+    const tri = @abs(@mod(len, 6) - 3) / 3;
+    const strut = 0.8 + (thick - 1.8) * tri;
+    if (@abs(d - strut) < 0.8) return n;
+    return if (t > 0.2) y else none;
+}
+
+// the slab's red smear and the snapped stay cable whipping a wavy bright line outside it
+fn smear_span(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+    const thick = 1.5 + 6.5 * std.math.pow(f32, t, 0.8);
+    const cable = -3.6 - 1.4 * @sin(len * 0.32);
+    if (@abs(d - cable) < 0.6 and t > 0.08 and t < 0.95) return if (t > 0.6) W else y;
+    if (d < -0.5 or d > thick or t < 0.15) return none;
+    if (d < 0.6) return W;
+    if (d < 1.7) return e;
+    if (d > thick - 1.2) return w;
+    return r;
+}
+
+// the swift's two ribbons in fire: the outer white hot at the head, sand behind, the inner red
+fn smear_fire(t: f32, d: f32, _: f32, _: i32, _: i32) Color {
+    const outer: f32 = if (t > 0.7) 1.7 else 0.6;
+    if (d >= -0.5 and d < outer) return if (t > 0.6) W else if (t > 0.2) s else none;
+    if (d >= outer + 1.0 and d < outer + 2.0 and t > 0.35) return r;
+    return none;
+}
+
+/// where a blade is, as the spec's frame line gives it: hand and angle in grid px, the spec's
+/// length over its weapon's full one (a shortened blade shortens past the guard), which side
+/// its edge leads on (+1 the turning way), the frame (the hum and blink run on it), recovering
+pub const Pose = struct {
+    hand: [2]f64,
+    deg: f64,
+    scale: f32 = 1,
+    edge: f32 = 1,
+    frame: u32 = 0,
+    hone: bool = false,
+};
+
+const sides = [4][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
+
+fn axes(deg: f64, edge: f32) [2][2]f32 {
+    const a: f32 = @floatCast(deg * std.math.pi / 180);
+    const dir = [2]f32{ @cos(a), @sin(a) };
+    return .{ dir, .{ -dir[1] * edge, dir[0] * edge } };
+}
+
+/// the blade drawn over the grid: shape, stroke, outline
+pub fn blade(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !void {
+    var tmp = try layer(gpa, grid);
+    const ax = axes(pose.deg, pose.edge);
+    const dir = ax[0];
+    const side = ax[1];
+    const shade: Shade = .{ .lit = side[0] + side[1] < 0, .tick = pose.frame, .hone = pose.hone };
+    const hand = [2]f32{ @floatCast(pose.hand[0]), @floatCast(pose.hand[1]) };
+    for (0..grid.h) |py| for (0..grid.w) |px| {
+        const dx = @as(f32, @floatFromInt(px)) - hand[0];
+        const dy = @as(f32, @floatFromInt(py)) - hand[1];
+        var uu = dx * dir[0] + dy * dir[1];
+        const v = dx * side[0] + dy * side[1];
+        if (uu > l.start) uu = l.start + (uu - l.start) / pose.scale;
+        if (l.stroke) |stroke| if (uu >= stroke.start) continue;
+        const c = l.blade(uu, v, shade);
+        if (c != none) tmp.px[py * grid.w + px] = @backingInt(c);
+    };
+    if (l.stroke) |stroke| paint_stroke(tmp, stroke, hand, ax, pose);
+    tidy(tmp);
+    try outline(gpa, tmp, l.outline);
+    over(grid, tmp);
+}
+
+fn paint_stroke(tmp: Grid, stroke: Stroke, hand: [2]f32, ax: [2][2]f32, pose: Pose) void {
+    const dir = ax[0];
+    const side = ax[1];
+    const shift: [2]i32 = if (@abs(side[0]) >= @abs(side[1]))
+        .{ if (side[0] > 0) 1 else -1, 0 }
+    else
+        .{ 0, if (side[1] > 0) 1 else -1 };
+    const len = stroke.len * pose.scale;
+    var along: f32 = 0;
+    while (along <= len) : (along += 0.25) {
+        const bend = stroke.bend * along * along;
+        const u = stroke.start + along;
+        const cx: i32 = @intFromFloat(@round(hand[0] + dir[0] * u + side[0] * bend));
+        const cy: i32 = @intFromFloat(@round(hand[1] + dir[1] * u + side[1] * bend));
+        const share = along / len;
+        for (stroke.rows) |row| {
+            if (share > row.upto) continue;
+            var c = row.color;
+            const tick: f32 = @floatFromInt(pose.frame % 16);
+            if (stroke.hum) |hum| if (row.off >= 0 and @abs(along - tick) < 0.6) {
+                c = hum;
+            };
+            if (stroke.blink) |dim| {
+                const step: u32 = @intFromFloat(along / 3);
+                if (row.off == 0 and !blink(pose.frame + step)) c = dim;
+            }
+            set(tmp, .{ cx + shift[0] * row.off, cy + shift[1] * row.off }, c);
+        }
+    }
+}
+
+/// the blade's reach from the hand at full length, px
+pub fn tip(l: *const Look) f32 {
+    var reach: f32 = if (l.stroke) |stroke| stroke.start + stroke.len else 0;
+    var uu: f32 = 30;
+    const shade: Shade = .{ .lit = true, .tick = 0, .hone = false };
+    scan: while (uu > reach) : (uu -= 0.25) {
+        var v: f32 = -6;
+        while (v < 6) : (v += 0.25) if (l.blade(uu, v, shade) != none) {
+            reach = uu;
+            break :scan;
+        };
+    }
+    return reach;
+}
+
+/// an arc smear over the grid: around `center` from the tail angle to the head, its rim on the
+/// tip's path `radius` out; depths scaled by `thick` (1 the look's own)
+pub const Arc = struct { center: [2]f32, tail: f32, head: f32, radius: f32, thick: f32 = 1 };
+
+pub fn smear(gpa: std.mem.Allocator, grid: Grid, l: *const Look, arc: Arc) !void {
+    var tmp = try layer(gpa, grid);
+    const sweep = arc.head - arc.tail;
+    for (0..grid.h) |py| for (0..grid.w) |px| {
+        const x: i32 = @intCast(px);
+        const yy: i32 = @intCast(py);
+        const dx = @as(f32, @floatFromInt(px)) - arc.center[0];
+        const dy = @as(f32, @floatFromInt(py)) - arc.center[1];
+        const t = arc_share(std.math.atan2(dy, dx) * 180 / std.math.pi, arc.tail, sweep) orelse
+            continue;
+        var rim = arc.radius;
+        if (l.facet > 0) {
+            const back = (1 - t) * @abs(sweep);
+            const off = @mod(back, l.facet) - l.facet / 2;
+            rim = arc.radius * @cos(rad(l.facet / 2)) / @cos(rad(off));
+        }
+        const d = (rim - @sqrt(dx * dx + dy * dy)) / arc.thick;
+        const len = (1 - t) * @abs(sweep) * std.math.pi / 180 * arc.radius;
+        const c = l.smear(t, d, len, x, yy);
+        if (c != none) tmp.px[py * grid.w + px] = @backingInt(c);
+    };
+    tidy(tmp);
+    over(grid, tmp);
+}
+
+fn rad(deg: f32) f32 {
+    return deg * std.math.pi / 180;
+}
+
+// where an angle lies along a sweep from `tail`: 0 at the tail, 1 at the head, null outside
+fn arc_share(deg: f32, tail: f32, sweep: f32) ?f32 {
+    var angle = deg;
+    var t = (angle - tail) / sweep;
+    for (0..3) |_| {
+        if (t >= 0 and t <= 1) return t;
+        angle += if ((t < 0) == (sweep > 0)) 360 else -360;
+        t = (angle - tail) / sweep;
+    }
+    return if (t >= 0 and t <= 1) t else null;
+}
+
+/// a stab's band: the look's smear laid straight along the blade from the hand to past the
+/// point, its rim along the back; past the point a 1 px lead
+pub fn thrust(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !void {
+    var tmp = try layer(gpa, grid);
+    const ax = axes(pose.deg, 1);
+    const reach = (tip(l) - l.start) * pose.scale + l.start;
+    const from: f32 = 3;
+    const to = reach + l.lead;
+    const half = l.band / 2;
+    const hand = [2]f32{ @floatCast(pose.hand[0]), @floatCast(pose.hand[1]) };
+    for (0..grid.h) |py| for (0..grid.w) |px| {
+        const dx = @as(f32, @floatFromInt(px)) - hand[0];
+        const dy = @as(f32, @floatFromInt(py)) - hand[1];
+        const uu = dx * ax[0][0] + dy * ax[0][1];
+        const v = dx * ax[1][0] + dy * ax[1][1];
+        if (uu < from or uu > to) continue;
+        if (uu > reach - 1 and @abs(v) > 0.6) continue;
+        const t = @min(1, (uu - from) / (to - from) * 1.15);
+        const c = l.smear(t, v + half, to - uu, @intCast(px), @intCast(py));
+        if (c != none) tmp.px[py * grid.w + px] = @backingInt(c);
+    };
+    tidy(tmp);
+    over(grid, tmp);
+}
+
+fn layer(gpa: std.mem.Allocator, grid: Grid) !Grid {
+    const px = try gpa.alloc(u8, grid.w * grid.h);
+    @memset(px, 0);
+    return .{ .w = grid.w, .h = grid.h, .px = px };
+}
+
+fn set(grid: Grid, at: [2]i32, c: Color) void {
+    if (at[0] < 0 or at[1] < 0 or at[0] >= grid.w or at[1] >= grid.h) return;
+    grid.px[@as(usize, @intCast(at[1])) * grid.w + @as(usize, @intCast(at[0]))] = @backingInt(c);
+}
+
+fn get(grid: Grid, at: [2]i32) u8 {
+    if (at[0] < 0 or at[1] < 0 or at[0] >= grid.w or at[1] >= grid.h) return 0;
+    return grid.px[@as(usize, @intCast(at[1])) * grid.w + @as(usize, @intCast(at[0]))];
+}
+
+fn over(grid: Grid, top: Grid) void {
+    for (grid.px, top.px) |*dest, c| if (c != 0) {
+        dest.* = c;
+    };
+}
+
+// a px with no 4 neighbour goes (a speck); a lone dark px inside a shape (a broken groove or
+// wire) takes its right neighbour's fill
+fn tidy(grid: Grid) void {
+    for (0..grid.h) |py| for (0..grid.w) |px| {
+        const at = [2]i32{ @intCast(px), @intCast(py) };
+        if (get(grid, at) == 0) continue;
+        var any = false;
+        for (sides) |d| any = any or get(grid, .{ at[0] + d[0], at[1] + d[1] }) != 0;
+        if (!any) grid.px[py * grid.w + px] = 0;
+    };
+    for (1..grid.h -| 1) |py| for (1..grid.w -| 1) |px| {
+        const here = grid.px[py * grid.w + px];
+        if (!dark(here)) continue;
+        var alone = true;
+        for ([3]usize{ py - 1, py, py + 1 }) |ny| for ([3]usize{ px - 1, px, px + 1 }) |nx| {
+            if (nx == px and ny == py) continue;
+            const c = grid.px[ny * grid.w + nx];
+            if (c == 0 or dark(c)) alone = false;
+        };
+        if (alone) grid.px[py * grid.w + px] = grid.px[py * grid.w + px + 1];
+    };
+}
+
+fn dark(c: u8) bool {
+    return c == @backingInt(n) or c == @backingInt(w) or c == @backingInt(K);
+}
+
+fn outline(gpa: std.mem.Allocator, grid: Grid, c: Color) !void {
+    const before = try gpa.dupe(u8, grid.px);
+    defer gpa.free(before);
+    const old: Grid = .{ .w = grid.w, .h = grid.h, .px = before };
+    for (0..grid.h) |py| for (0..grid.w) |px| {
+        const at = [2]i32{ @intCast(px), @intCast(py) };
+        if (get(old, at) != 0) continue;
+        for (sides) |d| if (get(old, .{ at[0] + d[0], at[1] + d[1] }) != 0) {
+            grid.px[py * grid.w + px] = @backingInt(c);
+            break;
+        };
+    };
+}
+
+test "every look draws a blade with its outline, longer for the great, the stroke curved" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    for (std.enums.values(Weapon)) |weapon| for (0..levels) |level| {
+        const l = look(weapon, @intCast(level));
+        const grid = try layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
+        try blade(arena, grid, l, .{ .hand = .{ 6, 8 }, .deg = 0 });
+        var right: usize = 0;
+        var outlined: usize = 0;
+        for (0..grid.h) |py| for (0..grid.w) |px| {
+            const c = grid.px[py * grid.w + px];
+            if (c != 0) right = @max(right, px);
+            outlined += @intFromBool(c == @backingInt(l.outline));
+        };
+        const reach: usize = @intFromFloat(tip(l));
+        try std.testing.expect(right >= 6 + reach - 1 and right <= 6 + reach + 2);
+        try std.testing.expect(outlined > 10);
+        if (weapon == .great) try std.testing.expect(tip(l) > 20);
+    };
+}
+
+test "a shortened blade ends sooner, its hilt the same" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const l = look(.great, 0);
+    const full = try layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
+    const short = try layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
+    try blade(arena, full, l, .{ .hand = .{ 6, 8 }, .deg = 0 });
+    try blade(arena, short, l, .{ .hand = .{ 6, 8 }, .deg = 0, .scale = 0.5 });
+    for (0..full.h) |py| for (0..10) |px| {
+        try std.testing.expectEqual(full.px[py * 48 + px], short.px[py * 48 + px]);
+    };
+    var ends = [2]usize{ 0, 0 };
+    for ([2]Grid{ full, short }, &ends) |g, *end| for (0..g.h) |py| for (0..g.w) |px| {
+        if (g.px[py * g.w + px] != 0) end.* = @max(end.*, px);
+    };
+    try std.testing.expect(ends[1] + 7 < ends[0]);
+}
+
+test "a smear fills only its sweep, rim bright, none outside the tip's path" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    for (std.enums.values(Weapon)) |weapon| for (0..levels) |level| {
+        const l = look(weapon, @intCast(level));
+        const grid = try layer(arena, .{ .w = 64, .h = 64, .px = &.{} });
+        try smear(arena, grid, l, .{ .center = .{ 32, 32 }, .tail = -90, .head = 0, .radius = 20 });
+        var inked: usize = 0;
+        for (0..grid.h) |py| for (0..grid.w) |px| {
+            if (grid.px[py * grid.w + px] == 0) continue;
+            inked += 1;
+            const dx = @as(f32, @floatFromInt(px)) - 32;
+            const dy = @as(f32, @floatFromInt(py)) - 32;
+            try std.testing.expect(@sqrt(dx * dx + dy * dy) < 20 + 7);
+            try std.testing.expect(px >= 31 and py <= 33);
+        };
+        try std.testing.expect(inked > 20);
+    };
+}
+
+test "a thrust band lies along the blade and runs past the point" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const l = look(.saber, 2);
+    const grid = try layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
+    try thrust(arena, grid, l, .{ .hand = .{ 4, 8 }, .deg = 0 });
+    var right: usize = 0;
+    for (0..grid.h) |py| for (0..grid.w) |px| {
+        if (grid.px[py * grid.w + px] == 0) continue;
+        right = @max(right, px);
+        try std.testing.expect(py >= 5 and py <= 10);
+    };
+    try std.testing.expect(@as(f32, @floatFromInt(right)) >= 4 + tip(l) + l.lead - 1);
+}

@@ -13,6 +13,19 @@ cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
   middle and bottom); px bladepack grows a box toward the feet until they fit (a test checks).
 - measured: today's 3 classes, the wolf and the smears: 366 frames in 9 tile rows (1872 tiles)
   where the 64 px band took 6240; at 80 px the same 9 rows. Golden images pixel same through
-  both steps (64 px packed, then 80 px).
+  both steps (64 px packed, then 80 px). With 3 level looks a blade (weapon-levels 2026-12-07):
+  1062 frames in 27 rows, rows 160 to 186 of 255; a look drawn the same as the first shares it.
+- levels: px bladepack renders every spec once a level (px/blade_looks.zig: the looks ported
+  from agent/crew/weapon-look-1/mock.zig; a spec's len shortens past the guard, a smear's radius
+  follows the look's tip, its thick scales the depth); the game picks the look by
+  Game.blade_look (the tree class's level, only on the weapon's own blade art).
+- hits: each look's 3 hit frames (px/blade_hits.zig, the mockup's drawHit, span stronger) are
+  packed with the blades (Pack.hits, a 48 px cell around the contact); the game shows one
+  particle (particles.zig blade_hit, look and facing in its pick) at the meet point
+  (Effects.blade_hit, on dummy and robot hits) plus its look's bits (sparks, clods, paint,
+  embers). A flipbook particle keeps the drawn hits the user picked; pure 1-2 px particles lose
+  the tear, zigzag, teeth, crack and cross.
+- room split: up 12, down 20 (was 0 and 32): level 3 up facing swings reach 2 px over the frame,
+  and Size.feet_up (i6, at most 31) needs up 9 or more once a box ends at the cell's bottom.
 - spir-v: a u32 to i32 @intCast stores the wrong type (the driver rejects the shader): signed
   fields read by u32 math and @bitCast (layout.zig get_int).

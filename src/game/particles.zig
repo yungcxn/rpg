@@ -65,6 +65,8 @@ pub const Kind = enum(u8) {
     blood,
     balm,
     scent,
+    blade_hit,
+    paint,
 };
 
 // a palette color and a shape in one byte
@@ -446,6 +448,21 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .sway = 2,
         .wind = 0.03,
     },
+    // a blade look's hit at the contact (kb/design.txt blade levels): its drawn frames in
+    // turn, still, the look and facing in its pick (Pool.blade_hit)
+    .blade_hit = .{ .life = .{ 9, 9 }, .gravity = 0, .glow = true },
+    // red lead paint knocked off the painted span: flakes turning over as they fall
+    .paint = .{
+        .steps = &.{
+            look(.red, .wide),  look(.red, .tall), look(.wine, .wide), look(.red, .dot),
+            look(.wine, .tall), look(.wine, .dot),
+        },
+        .life = .{ 22, 30 },
+        .gravity = 0.1,
+        .drag = 0.95,
+        .bounce = 0.2,
+        .grip = 0.3,
+    },
 });
 
 pub fn mix(v0: u32, salt: u32) u32 {
@@ -594,6 +611,14 @@ pub const Pool = struct {
         }
     }
 
+    // a blade look's hit at `at`, `z` up: the pick holds the weapon, its look and the facing
+    pub fn blade_hit(self: *Pool, at: [2]f32, z: f32, weapon: u2, level: u2, mirrored: bool) void {
+        if (self.n == max) return;
+        self.emit(.blade_hit, at, z, .{ 0, 0, 0 });
+        const hit: HitPick = .{ .weapon = weapon, .level = level, .mirrored = mirrored };
+        self.vary[self.n - 1] = @bitCast(hit);
+    }
+
     // all around `at`
     pub fn burst(self: *Pool, kind: Kind, at: [2]f32, z: f32, n: usize, speed: f32, up: f32) void {
         self.spray(kind, at, z, n, 0, std.math.pi, speed, up);
@@ -702,6 +727,7 @@ pub const Pool = struct {
         const ground_xy = self.ground(i);
         const x = @floor(ground_xy[0] + wobble);
         const y = @floor(ground_xy[1] - self.height(i));
+        if (self.kind[i] == .blade_hit) return hit_sprite_at(self, i, .{ x, y });
         if (spec.steps.len == 0) {
             var cell: art.Cell = @bitCast(spec.cell);
             cell.flip = spec.tumble and (self.age[i] / tumble_ticks +% self.vary[i]) % 2 == 0;
@@ -727,6 +753,23 @@ pub const Pool = struct {
         return art.flat(art.sprite(x - origin_x, y - origin[1], @bitCast(cell), 1, 1));
     }
 };
+
+const HitPick = packed struct(u8) { weapon: u2, level: u2, mirrored: bool, rest: u3 = 0 };
+
+// a blade hit's frame now, its cell's middle on the particle
+fn hit_sprite_at(self: *const Pool, i: usize, at: [2]f32) art.Sprite {
+    const pick: HitPick = @bitCast(self.vary[i]);
+    const f = @as(usize, self.age[i]) * art.sword.hit_frames / self.life[i];
+    const shown = art.sword.hit(pick.weapon, pick.level, @min(f, art.sword.hit_frames - 1));
+    var cell: art.Cell = @bitCast(shown.cell);
+    cell.flip = pick.mirrored;
+    const half = art.sword.hit_cell_px / 2;
+    const box_w = @as(u32, shown.w) * art.tile_px;
+    const box_x = if (pick.mirrored) art.sword.hit_cell_px - shown.at[0] - box_w else shown.at[0];
+    const x = at[0] - half + @as(f32, @floatFromInt(box_x));
+    const y = at[1] - half + @as(f32, @floatFromInt(shown.at[1]));
+    return art.flat(art.sprite(x, y, @bitCast(cell), shown.w, shown.h));
+}
 
 // the 2 px shape along a fast motion on screen (z up is screen y up), null when slow
 fn streak(v: [3]i32) ?Shape {
@@ -886,8 +929,10 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
     try t.expectEqual(@as(f32, 16 - origin[1]), s.y);
     try t.expectEqual(shape_cell(.blob, .snow, false), s.cell);
     try t.expect(@as(art.Size, @bitCast(s.size)).flat);
-    // every kind draws at every age and pick (cells tumble, lines sway)
+    // every kind draws at every age and pick (cells tumble, lines sway); a blade hit's pick is
+    // its look (Pool.blade_hit, tested in Game/test_particles.zig)
     for (std.enums.values(Kind)) |k| {
+        if (k == .blade_hit) continue;
         var q: Pool = .{};
         q.emit(k, .{ 40, 40 }, 2, .{ 1, 1, 1 });
         for (0..256) |v| {

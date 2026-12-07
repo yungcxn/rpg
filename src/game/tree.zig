@@ -125,6 +125,12 @@ pub fn level(self: *const Tree, track: Track) u3 {
     return best;
 }
 
+/// a class's blade level (kb/design.txt blade levels): 1, 2 with its rule node, 3 with its second
+pub fn blade_level(self: *const Tree, class: Class) u2 {
+    return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
+        @intFromBool(self.has_class_art(class));
+}
+
 pub fn has_class_rule(self: *const Tree, class: Class) bool {
     return self.has_unlock(.{ .class_rule = class });
 }
@@ -183,9 +189,14 @@ test "levels read the highest owned node over the base" {
     try t.expectEqual(@as(u3, 3), tree.level(.cannon));
     try t.expectEqual(@as(u3, 0), tree.level(.claws));
     try t.expect(!tree.has_class_rule(.wren));
+    try t.expectEqual(@as(u2, 1), tree.blade_level(.wren));
     _ = tree.buy(.blade_root);
     _ = tree.buy(.wren_rule);
     try t.expect(tree.has_class_rule(.wren) and !tree.has_class_art(.wren));
+    try t.expectEqual(@as(u2, 2), tree.blade_level(.wren));
+    try t.expectEqual(Buy.bought, tree.buy(.wren_art));
+    try t.expectEqual(@as(u2, 3), tree.blade_level(.wren));
+    try t.expectEqual(@as(u2, 1), tree.blade_level(.hedgecutter));
 }
 
 test "pieces combine: 4 a heart, 4 a vessel, with caps" {
