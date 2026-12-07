@@ -100,8 +100,9 @@ as built:
   cyborg), the card minis (a comptime check keeps them right of the hearts); the row top 2 px
   above the margin, toast and hint under it at y 24. Comptime checks: the row at 8 hearts and the
   200 vessel inside 320, windows inside 320x160, the talk window on every width 320-420. ui
-  sprites (scene.max_ui 928): the bag alone drew 351 with the hud 119 at 240 wide (the one grid not
-  re-measured, its test holds it); talk and menu together stay the most (the bag excludes both).
+  sprites (scene.max_ui 960; 929 measured 2026-12-07 with the dish's 3 full row page): the bag
+  alone drew 351 with the hud 119 at 240 wide (the one grid not re-measured, its test holds it);
+  talk and menu together stay the most (the bag excludes both).
 - hud (before round 2): stamina per px (32 fill px) with a sand lag trail (holds 16, at most 30 over
   spends, drains 2 px a tick), an empty bar outlined red 8 ticks and shaking 1 px in the
   first 5; a lost half flashes its heart 3 ticks, jolts it 1 px, then 3 chips fly 13;

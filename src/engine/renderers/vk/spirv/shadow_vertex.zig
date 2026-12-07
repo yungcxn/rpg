@@ -72,7 +72,8 @@ export fn main() callconv(.spirv_vertex) void {
 
     const screen = L.get(L.Size, "screen", s.size) != 0;
     const present = block or L.get(L.Cell, "present", s.cell) != 0;
-    const on: f32 = if (screen or !present or pc.sun == 0) 0.0 else 1.0;
+    const tinted = L.get(L.Size, "tint", s.size) != 0;
+    const on: f32 = if (screen or tinted or !present or pc.sun == 0) 0.0 else 1.0;
     spv.position_out.* = .{
         on * (x / L.shadow_w * 2.0 - 1.0),
         on * (y / L.shadow_h * 2.0 - 1.0),

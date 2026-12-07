@@ -34,6 +34,10 @@ const origin_in = @extern(*addrspace(.input) @Vector(2, f32), .{
     .name = "origin",
     .decoration = .{ .flat = 3 },
 });
+const tint_in = @extern(*addrspace(.input) u32, .{
+    .name = "tint",
+    .decoration = .{ .flat = 4 },
+});
 const gbuf_out = @extern(*addrspace(.output) @Vector(4, f32), .{
     .name = "gbuf",
     .decoration = .{ .location = 0 },
@@ -120,6 +124,11 @@ fn texel(x: i32, y: i32, is_map: bool, org: u32, quad: u32, base: @Vector(2, f32
     return sparkled(word, center);
 }
 
+fn tinted(word: u32, tint: u32) u32 {
+    if (tint == 0 or L.get(Texel, "index", word) == 0) return word;
+    return (word & ~L.put(Texel, "index", 15)) | L.put(Texel, "index", tint);
+}
+
 fn surface_bits(word: u32, quad: u32) u32 {
     const index = L.get(Texel, "index", word);
     const mat = L.get(Texel, "material", word);
@@ -141,7 +150,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     // the art pixel the screen pixel center lies in owns the surface data
     const nx: i32 = @intFromFloat(@floor(p[0]));
     const ny: i32 = @intFromFloat(@floor(p[1]));
-    const near = texel(nx, ny, is_map, org, quad, base);
+    const near = tinted(texel(nx, ny, is_map, org, quad, base), tint_in.*);
 
     const coverage: f32 = if (L.get(Texel, "index", near) != 0) 1.0 else 0.0;
     // flat sprites lie on the ground: lit like it. the map stands as high as its terrain

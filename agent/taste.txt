@@ -490,3 +490,10 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   preview needed just ship now" (charge b, dash a; sabers more apart and mightier; punch levels)
 2026-12-07 relic sounds (page 2026-12-07-ambience-unbake): "relic ping review: all live pls.
   review done" (ping and creak live, far loudness as built)
+2026-12-07 vampire eyes (page 2026-12-07-vampire-eyes): "the vampire eyes are off. the first on
+  the head is correct, the second one is fully misaligned? why? its not like back then where we
+  settled on the first reviews some days back. ... really sad to see" (eye glow right; the night
+  ring hangs off the head: wrong anchor; the bar is the 2026-12-04 vamp-wolf-2 take c)
+2026-12-07 card perks (page 2026-12-07-card-perks): "card perks in play are nice, the rollback card
+  where you rollback what happened could have a small freeze all and then a line trace back
+  animation" (kept as built on the Q&A: pose b, shield, triggers stand up after 10 s)

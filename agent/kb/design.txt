@@ -177,6 +177,10 @@ combat:
 - cards (2026-12-05, kb/cards.txt): the player wears 3 cards, each a perk; first card Slow
   Soul; a gold card put on a free slot while another gold is worn opens the slot pick to
   swap in place (2026-12-06); card art a solid silhouette, long names on 2 lines.
+  Perks in play (the user 2026-12-07, kept as built): Slow Soul's image takes the pose a tick
+  before the roll and shields (takes the next machine hit aimed at you); a fired trigger card
+  stands up after 10 s; Homesick (the rollback) wants a short freeze of all and a line tracing
+  back the path (entry card-rollback-rewind).
 - hands (2026-12-04, kb/hands-tree.txt): left hand one ring, specials replace the blade, the
   lantern a weak class (a torch trade at night); right ring all consumable kinds, never drawn
   on the sprite, a use committed 40 ticks, a hit before 28 cancels and keeps the item; the

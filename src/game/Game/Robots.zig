@@ -66,14 +66,14 @@ pub fn step(self: *Game) void {
         if (self.robots.state[i] == .roll) {
             if (!overlap(self.robots.body_of(i), self.player.feet())) continue;
             if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
-            self.hurt(crab_roll.hit_harm, self.robots.middle(i));
+            self.machine_hit(crab_roll.hit_harm, self.robots.middle(i));
             const recover = self.robots.row(i).guard.?.then.recover;
             robots_mod.Moves.rolled_into(&self.robots, i, recover);
             continue;
         }
         if (self.robots.state[i] == .bang and self.robots.in_blast(i, me)) {
             if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
-            self.hurt(self.robots.row(i).blast.?.harm, self.robots.middle(i));
+            self.machine_hit(self.robots.row(i).blast.?.harm, self.robots.middle(i));
             continue;
         }
         if (!self.robots.lunging(i)) continue;
@@ -86,6 +86,7 @@ pub fn step(self: *Game) void {
             const m = self.robots.middle(i);
             self.robots.parried(i, self.player.feet_middle());
             Hits.parried(self);
+            Game.Perks.parried(self, i);
             self.player.set_mode(.idle);
             const dy = Game.feet_dy(self.robots.kind[i]);
             self.parts.burst(.spark, .{ m[0], m[1] + dy + 1 }, dy, 12, 1.8, 1.4);
@@ -100,7 +101,7 @@ pub fn step(self: *Game) void {
             Carry.grab(self, i);
             continue;
         }
-        self.hurt(self.robots.strike(i).harm, self.robots.middle(i));
+        self.machine_hit(self.robots.strike(i).harm, self.robots.middle(i));
         self.robots.landed(i);
     }
 }
@@ -175,7 +176,7 @@ pub fn blast(self: *Game, i: usize, ring: bool) void {
         self.parts.burst(.dust, .{ m[0], foot }, 1, 18, banger_dust_speed / 2, 0.3);
         self.parts.burst(.zap, .{ m[0], foot }, banger_mouth_z / 2, 10, 1.6, 1.4);
         const open = self.hurt_cool == 0 and !self.player.invulnerable();
-        if (open and r.in_ring(i, self.player.feet_middle())) self.hurt(harm, m);
+        if (open and r.in_ring(i, self.player.feet_middle())) self.machine_hit(harm, m);
         return;
     }
     const c = r.blasters.cone(i);
@@ -255,7 +256,7 @@ pub fn tripod_hit(self: *Game, i: usize) void {
         const me = self.player.feet_middle();
         const u = 1 / @max(@sqrt(d[0] * d[0] + d[1] * d[1]), 0.01);
         self.parts.burst(.spark, me, tripod_chest, 8, 1.4, 1);
-        self.hurt(tripod.beam.harm, .{ me[0] - d[0] * u, me[1] - d[1] * u });
+        self.machine_hit(tripod.beam.harm, .{ me[0] - d[0] * u, me[1] - d[1] * u });
         return;
     }
     const j = machine.?;

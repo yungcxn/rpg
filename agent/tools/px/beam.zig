@@ -32,7 +32,7 @@ fn beam_cells(img: png.Rgba) !void {
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len != 0) return error.Usage;
     try beam_cells(try ctx.sheet());
-    try Sheet.save(ctx.io, ctx.arena, try ctx.sheet());
+    try ctx.save_sheet();
     try out.print("beam chunks at tile {d},{d}\n", .{ chunk.tx, chunk.ty });
 }
 

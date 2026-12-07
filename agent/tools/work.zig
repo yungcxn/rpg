@@ -381,7 +381,14 @@ pub fn appended(gpa: std.mem.Allocator, text: []const u8, line: []const u8) ![]u
     return out.items;
 }
 
-/// Prints one line per problem (file and entry id), returns their count.
+// the review pages live in main's home, a lane's entry names a page only main has yet
+fn linked_worktree(io: Io, root: Io.Dir) bool {
+    const st = root.statFile(io, ".git", .{}) catch return false;
+    return st.kind == .file;
+}
+
+/// Prints one line per problem (file and entry id), returns their count. A linked worktree
+/// skips the page check.
 pub fn lint(
     gpa: std.mem.Allocator,
     io: Io,
@@ -390,12 +397,13 @@ pub fn lint(
     out: *Io.Writer,
 ) !usize {
     var hits: usize = 0;
+    const pages = if (linked_worktree(io, root)) null else reviews;
     const open_text = root.readFileAlloc(io, open_path, gpa, .unlimited) catch |e| {
         try out.print("{s}: {s}\n", .{ open_path, @errorName(e) });
         return 1;
     };
     if (std.json.parseFromSliceLeaky(Open, gpa, open_text, .{})) |open| {
-        hits += try lint_entries(gpa, open, reviews, io, out);
+        hits += try lint_entries(gpa, open, pages, io, out);
     } else |e| {
         try out.print("{s}: {s}\n", .{ open_path, @errorName(e) });
         hits += 1;
@@ -690,6 +698,33 @@ test "lint names the entry and the problem" {
     try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = good_text });
     w = .fixed(&buf);
     try t.expectEqual(0, try lint(gpa, io, tmp.dir, null, &w));
+}
+
+test "lint checks a page in the review dir, a linked worktree skips the check" {
+    var tmp = t.tmpDir(.{});
+    defer tmp.cleanup();
+    var reviews = t.tmpDir(.{});
+    defer reviews.cleanup();
+    const io = t.io;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    try tmp.dir.createDirPath(io, "agent");
+    try tmp.dir.writeFile(io, .{ .sub_path = debt_path, .data = "{\n  \"entries\": []\n}\n" });
+    try tmp.dir.writeFile(io, .{ .sub_path = budgets_path, .data = "{\n  \"budgets\": []\n}\n" });
+    var paged = [_]Entry{entry("a", &.{})};
+    paged[0].state = .review;
+    paged[0].page = "gone";
+    const text = try render(gpa, Open{ .entries = &paged });
+    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = text });
+    var buf: [2048]u8 = undefined;
+    var w: Io.Writer = .fixed(&buf);
+    _ = try lint(gpa, io, tmp.dir, reviews.dir, &w);
+    try t.expect(std.mem.indexOf(u8, w.buffered(), "page gone is not in the review dir") != null);
+    try tmp.dir.writeFile(io, .{ .sub_path = ".git", .data = "gitdir: elsewhere\n" });
+    w = .fixed(&buf);
+    _ = try lint(gpa, io, tmp.dir, reviews.dir, &w);
+    try t.expect(std.mem.indexOf(u8, w.buffered(), "review dir") == null);
 }
 
 test "done removes the entry, its id from after lists, and stamps the history" {

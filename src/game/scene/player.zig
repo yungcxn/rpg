@@ -94,6 +94,7 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
         };
     }
 
+    if (game.perks.soul.shown()) |s| dyn.add_keyed(s, world_mod.bottom(s));
     if (shown) {
         add_afterimages(dyn, game, look.draw_t, feet_key);
         dyn.add_keyed(carry.body(game, me) orelse game.player.drawn(me), feet_key);

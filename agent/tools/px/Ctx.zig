@@ -13,10 +13,57 @@ const Ctx = @This();
 io: std.Io,
 arena: std.mem.Allocator,
 img: ?png.Rgba = null,
+sheet_path: []const u8 = Sheet.sheet_path,
 
 pub fn sheet(ctx: *Ctx) !png.Rgba {
-    if (ctx.img == null) ctx.img = try image_file.read_png(ctx.io, ctx.arena, Sheet.sheet_path);
+    if (ctx.img == null) ctx.img = try image_file.read_png(ctx.io, ctx.arena, ctx.sheet_path);
     return ctx.img.?;
+}
+
+pub fn save_sheet(ctx: *Ctx) !void {
+    try image_file.write_png(ctx.io, ctx.arena, ctx.sheet_path, try ctx.sheet());
+}
+
+pub const Argv = struct { sheet_path: ?[]const u8, rest: []const []const u8 };
+
+/// The sheet a command works on: `--sheet <png>` right after px, else RPG_SHEET, else null
+/// (the root's assets/sheet.png), so a scratch try never writes the real sheet.
+pub fn split_sheet(argv: []const []const u8, env: ?[]const u8) !Argv {
+    if (argv.len > 1 and std.mem.eql(u8, argv[1], "--sheet")) {
+        if (argv.len < 3) return error.Usage;
+        return .{ .sheet_path = argv[2], .rest = argv[3..] };
+    }
+    return .{ .sheet_path = if (env) |e| if (e.len > 0) e else null else null, .rest = argv[1..] };
+}
+
+test "split_sheet: the flag wins over RPG_SHEET, none keeps the real sheet" {
+    const t = std.testing;
+    const flag = try split_sheet(&.{ "px", "--sheet", "a.png", "get", "0" }, "env.png");
+    try t.expectEqualStrings("a.png", flag.sheet_path.?);
+    try t.expectEqual(2, flag.rest.len);
+    const env = try split_sheet(&.{ "px", "get" }, "env.png");
+    try t.expectEqualStrings("env.png", env.sheet_path.?);
+    try t.expectEqual(1, env.rest.len);
+    try t.expectEqual(null, (try split_sheet(&.{ "px", "get" }, null)).sheet_path);
+    try t.expectEqual(null, (try split_sheet(&.{ "px", "get" }, "")).sheet_path);
+    try t.expectError(error.Usage, split_sheet(&.{ "px", "--sheet" }, null));
+}
+
+test "save_sheet writes the chosen sheet, the real one is never touched" {
+    const io = std.testing.io;
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const gpa = arena.allocator();
+    const path = try std.fmt.allocPrint(gpa, ".zig-cache/tmp/{s}/s.png", .{tmp.sub_path});
+    const px = try gpa.alloc(u8, 4);
+    @memset(px, 7);
+    var ctx: Ctx = .{ .io = io, .arena = gpa, .sheet_path = path };
+    ctx.img = .{ .w = 1, .h = 1, .px = px };
+    try ctx.save_sheet();
+    const back = try image_file.read_png(io, gpa, path);
+    try std.testing.expectEqualSlices(u8, px, back.px);
 }
 
 pub fn grid_file(ctx: Ctx, path: []const u8) !Grid {

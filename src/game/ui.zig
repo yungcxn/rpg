@@ -36,6 +36,11 @@ pub const Window = struct {
         return self.open and self.t >= open_ticks;
     }
 
+    // open, opening or still closing: the window or its fold is on screen
+    pub fn shown(self: Window) bool {
+        return self.open or self.t < close_ticks;
+    }
+
     pub fn glint(self: Window) bool {
         return self.open and self.t >= open_ticks and self.t < open_ticks + glint_ticks;
     }

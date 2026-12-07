@@ -77,7 +77,10 @@ pub const Size = packed struct(u32) {
     feet_up: u4 = 0,
     // its art is in the menu atlas (own image, no material), not the world sheet
     menu: bool = false,
-    _: u8 = 0,
+    // every inked pixel in this palette color (0: its own colors), throwing no shadow: an
+    // afterimage
+    tint: u4 = 0,
+    _: u4 = 0,
 };
 
 // a terrain block's footprint size in art px and its top `top` px above the ground

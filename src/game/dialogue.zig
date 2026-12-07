@@ -34,7 +34,10 @@ pub const signs = [_]Speech{
         "The thorns guard what the farmer hid. _Mind your step._",
     }),
     speech("Dish", .machine, &voice.dish, .{
-        "A dish fell from the sky long ago. At night it still listens to _something_ up there.",
+        "A dish fell from the sky long ago. At night it still listens to _something_ up there. " ++
+            "The engineers called it the big ear. They aimed it at the dark and waited for an " ++
+            "answer. Nobody wrote down what came back, and the last of them left the lights on " ++
+            "and never returned.",
     }),
     speech("Door", .machine, &voice.sign, .{"Locked. A note: _Gone to the city. Feed the crows._"}),
     speech("Well", .machine, &voice.sign, .{"Cool water. You feel better."}),
@@ -169,6 +172,14 @@ test "wrap: rows fit the width, words stay whole and in order, pages hold three 
     }
     try std.testing.expectStringStartsWith(joined[0..n], "one two three four");
     try std.testing.expectEqualStrings("Hey, how are _you_?", princess.pages[0]);
+}
+
+test "the dish speaks long enough to turn a page, each page within the rows" {
+    const dish = signs[3];
+    try std.testing.expect(dish.pages.len >= 2);
+    for (dish.pages) |page| {
+        try std.testing.expect(std.mem.count(u8, page, "\n") < rows);
+    }
 }
 
 test "typing: two ticks a letter, pauses after commas and sentence ends" {
