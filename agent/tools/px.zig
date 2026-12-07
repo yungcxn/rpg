@@ -28,6 +28,7 @@ const tree_buds = @import("px/tree_buds.zig");
 const tree_bake = @import("px/tree_bake.zig");
 const spots = @import("px/spots.zig");
 const kinks = @import("px/kinks.zig");
+const drift = @import("px/drift.zig");
 
 const Command = struct {
     name: []const u8,
@@ -240,6 +241,16 @@ const commands = [_]Command{
         .run = blade.blade_command,
     },
     .{
+        .name = "drift",
+        .args = "[check] | mark <asset>... | rect <asset> <sheet|menu> <tx> <ty> <w> <h>",
+        .help =
+        \\which assets' png tiles changed since the agent's last paste (agent/temp/drift.txt: per
+        \\asset folder of agent/temp/art its tiles and their hash); mark restamps after a paste,
+        \\rect adds tiles; px rasterize records its own (kb/design.txt game sources)
+        ,
+        .run = drift.command,
+    },
+    .{
         .name = "rakespec",
         .args = "<file.tri> <shot> <len> <radius> [toward|along <deg>] <paw>...",
         .help =
@@ -368,7 +379,7 @@ const commands = [_]Command{
             "[paste <mark> <grid> <ax> <ay> [turn <r90|r180|r270|flip>] [frames <i,..>]]...",
         .help =
         \\print a shot's frames side by side, rendered from posed triangles
-        \\(agent/blender/export.py, see agent/tools/raster.zig); `# mark` lines give the marks
+        \\(agent/temp/blender/export.py, see agent/tools/raster.zig); `# mark` lines give the marks
         \\per frame in sword overlay px (body + 16, 8); paste: a drawn part (a head) over every
         \\frame with the mark (or the listed ones), its px ax,ay on it, turned as px turn does;
         \\up to 8; wide: a cell <tiles> wide, the figure in its middle (a pose past the export's
@@ -448,6 +459,7 @@ test {
     _ = @import("px/patch.zig");
     _ = spots;
     _ = kinks;
+    _ = drift;
     _ = tree_bake;
     _ = rake;
     _ = blade;

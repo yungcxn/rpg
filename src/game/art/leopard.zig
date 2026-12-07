@@ -1,4 +1,4 @@
-//! the leopard's cells on the sheet (agent/art/leopard/*.png, 48x48 cells) and its bound roll
+//! the leopard's cells on the sheet (agent/temp/art/leopard/*.png, 48x48 cells) and its bound roll
 
 const std = @import("std");
 

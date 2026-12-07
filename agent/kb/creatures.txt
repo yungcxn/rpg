@@ -108,7 +108,7 @@ crab art notes (lane crab 2026-12-03, agent/reference, study only, measured per 
 - picked (snes budget, lane crab moves): per facing walk 4, idle 2 (also the alert), jab 4
   (wind up, shiver, snap, recover), clamp 4 (wind up, snap used for both snaps, gap,
   recover), hurt 3 (hit, dazed sway 2); facing free: spin 4 (its frames 0 1 2 are the
-  guard down right up), on its back 2, death 3: 60 cells (agent/art/crab/sheet.txt).
+  guard down right up), on its back 2, death 3: 60 cells (agent/temp/art/crab/sheet.txt).
   The spin's frame 3 is its own left (the spin never mirrors); the guard is the spin frame
   of the facing (0 down, 1 right, 2 up, 3 left).
 - frames per state in game (scene.crab_sprite, the art lane's timings): patrol walk 8 ticks
@@ -144,8 +144,8 @@ creatures-a; specs kb/enemy-concepts.txt 3.4, 3.5):
   alttp beamos keeps dome and base pixel equal in all 24 eye angles (only the eye band
   turns); the mmx dome cannon recoils 2 px over 3 frames, no flash on the sprite; alttp
   flames and blasts have no outline, 4-6 hot colors.
-- modules: agent/blender/collie.py (COLLIE=a|b, cell 48x36, ground 24,30, TILT 0.42),
-  agent/blender/banger.py (BANGER=a|b, cell 64x48, ground 32,40, TILT 0.35, S 1.15).
+- modules: agent/temp/blender/collie.py (COLLIE=a|b, cell 48x36, ground 24,30, TILT 0.42),
+  agent/temp/blender/banger.py (BANGER=a|b, cell 64x48, ground 32,40, TILT 0.35, S 1.15).
   Materials in raster.zig's lane block: collie_coat 1,3,3, collie_patch 5,9,9, aerial 5,9
   (detail: a 1 px rod stays whole), bottle 2,5,5,7, bottle_band 5,7,9, brass 5,7,9,9,
   iron 1,3,3, flash 4,7,7,9, flash_core 9,15,15, puff 13,15, lamp_snow 13,15,15 (detail).
@@ -161,7 +161,7 @@ creatures-a; specs kb/enemy-concepts.txt 3.4, 3.5):
 - the banger's 22.5 degree turn steps read as a turn at 1x; the lying bottle (a) and the
   upright one (b) differ most from the side; facing down the bell's ink mouth is the read.
 
-survey tripod art notes (lane tripod 2026-12-04, agent/blender/tripod.py, look b picked by the
+survey tripod art notes (lane tripod 2026-12-04, agent/temp/blender/tripod.py, look b picked by the
 judge in both orders, rpg-crew/tripod/judge-1):
 - a symmetric tripod stance puts a leg in the middle column, exactly where the plumb string
   hangs (a front leg hides the bob, a back leg makes the bob read as a knee): the stance is
@@ -215,7 +215,7 @@ locked at 16 ticks), the bull's stampede. Sounds (2026-12-04, scene.collie_sound
 collie_whistle on the alert, nip tell and snap, drive gather and gallop, a trot every 8
 chase ticks; they fall with the distance (sfx.gain_of).
 
-collie moves (lane collie 2026-12-03, agent/blender/collie.py look b, agent/art/collie/
+collie moves (lane collie 2026-12-03, agent/temp/blender/collie.py look b, agent/temp/art/collie/
 sheet.txt): cell 64x32, root at 32,25; extremes in the cell: the down crouch's paws at y 30,
 the down whistle's aerial top at y 4, the side views x 13..47; nothing near an edge.
 - per facing: trot 4, crouch 2 (the nip's tell, shiver), nip 2 (dart, recover), drive 3
@@ -264,7 +264,7 @@ against it). Explorer: 5459 states, invariants added (a hiss only out of a whole
 only out of a whole hiss, then its vent unless knocked off, a turn only after a whole vent).
 Placed at (86, 18), the far east meadow: nearer spots (62, 19 by the sunflowers) put its bangs
 into the listen clips and the scenario mixes (the clear places loudness test failed).
-Art (agent/art/banger/sheet.txt, 44 cells, feet_up 4): per facing walk 4, hiss 2 (braced,
+Art (agent/temp/art/banger/sheet.txt, 44 cells, feet_up 4): per facing walk 4, hiss 2 (braced,
 snow: the rising pose read the same as braced at 1x and its cells, cols 77-87 of rows 74-75,
 are under the plateau stamps' rects, horns showed on the plateau), bang 2, shove 2, hurt 1;
 turn 3 + 3 (mirrored for left), topple 2, death 3. The bang frame 0 keeps the model's flash

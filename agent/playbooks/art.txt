@@ -4,7 +4,7 @@ The user's bar is a release title; the agent's own art has been judged far below
 (taste.txt). The goal of this playbook: nothing reaches the user that the agent's own
 checks would reject, and every user verdict sharpens those checks.
 
-0. round log (the user 2026-12-06): while a visual entry is open, agent/art/rounds/<asset>.txt
+0. round log (the user 2026-12-06): while a visual entry is open, agent/temp/art/rounds/<asset>.txt
    logs every round in detail: drafts (paths), what changed and why, the user's verdict in
    their words, the critic's verdict beside it, and the mistakes never to repeat. Every
    round's brief reads it first. When the entry is done, its drafts, scratch, pages and the
@@ -47,7 +47,7 @@ checks would reject, and every user verdict sharpens those checks.
   with the export the sheet came from records per spec line the px that differ from the
   render into a grid (? keeps the render); patch <file> on the spec line lays it back on
   every rasterize, so a re-export keeps the hand px exact and only the render's own px move
-  (wolf: agent/art/wolf/patch, 492 px). Record before the next re-export, never after it.
+  (wolf: agent/temp/art/wolf/patch, 492 px). Record before the next re-export, never after it.
 - then (agreed): critics get the
   6x crops of the named spots, the complaint list and taste.txt; the tree bake as a repo tool.
 - the user does no visual work (no marking, no drawing): the agent locates every spot.
@@ -88,7 +88,7 @@ checks would reject, and every user verdict sharpens those checks.
   say what the asset is and why it is touched. No tracking files for this.
 2. route:
 - character or creature: playbooks/3d-pixel.txt (blender model -> raster), drawn heads.
-- prop or building: px shape specs (agent/art/<name>.txt, kb/art-tools.txt), kitbash
+- prop or building: px shape specs (agent/temp/art/<name>.txt, kb/art-tools.txt), kitbash
   from the user's tiles first; redo props only where the user names them.
 - effect (slash, spark, particle): px smear, px blade, px rot, then hand cleanup.
 - tile or sheet edit: playbooks/pixel-art.txt (sheet facts, normals, elevation, grids).

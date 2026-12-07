@@ -1,0 +1,15 @@
+# the cyborg's head facing down: the player's (agent/temp/art/player/head_down.txt) with a lens
+# over the whole left eye (screen right, the side without the arm; the user on review
+# 2026-12-03-cyborg3): 2x2 lit red glass, a snow glint upper left, an ink rim round it,
+# its strap to the head's edge; anchor 8 11
+......k.kk......
+.....kukwukkk...
+..k.kwuuuwwuwk..
+.kukuuuwuwuwuk..
+.kwuuwuwwwuwwwk.
+..kwwwwwwwwwwk..
+..kwwwwowowowk..
+..kuwooookkouk..
+..kuowwokWrkkk..
+...kuWkokrrkkk..
+....kwoookkk....

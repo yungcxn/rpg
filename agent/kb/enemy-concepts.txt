@@ -1140,7 +1140,7 @@ lane plan (two lanes from one base; logic first, art waits on the user's look pi
   kick), world.zig (World.sight, the low list, the placement), Game.zig (drift, burst hits,
   knock, stand in sounds, the one beam rule), debug.zig, tests/explore.zig,
   tests/scenarios/stalker.txt, tests/golden/stalker.txt.
-- stalker-art owns: agent/blender/tripod.py, agent/art/tripod/sheet.txt, assets/sheet.png
+- stalker-art owns: agent/temp/blender/tripod.py, agent/temp/art/tripod/sheet.txt, assets/sheet.png
   (its cells), art.zig (strips, beam cells), scene.zig (legs, head overlay, the beam chunks
   over the actors, lights), sounds.zig (tick, whine, crack, lost),
   tests/live/golden.txt entries.

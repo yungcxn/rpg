@@ -1,4 +1,3 @@
-{"at":"2026-12-06 15:29","id":"design-cut","title":"design.txt cut to the current state, removed list for the user","how":"merged lane design-cut: 763 to 279 lines; later decisions (hands, rings, scrolls, leopard, frame rate) folded in"}
 {"at":"2026-12-06 15:34","id":"morph-ux","title":"hands: quickslots, ring morphs, scrolls as weapons, tree blacked out","how":"merged lane hands: quickslots, ring morphs, scrolls as weapons, spell key and hold-and-push gone"}
 {"at":"2026-12-06 15:40","id":"comptime-settle","title":"comptime settle: measure the big candidates, one overview","how":"merged lane comptime-settle: all candidates measured, none worth building; kb/comptime.txt the one overview"}
 {"at":"2026-12-06 15:46","id":"hands-play","title":"play the hands: quickslots, rings, scrolls, the morph","how":"played (rings): overall nice; hud spacing and hand sides, inventory overhaul as new entries"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-07 23:00","id":"bless-drift","title":"zig build test -Dbless raises unrelated grades (ratchet drift)","how":"dropped: merged into golden-bless-drift; nothing to build"}
 {"at":"2026-12-07 23:00","id":"decls-flake-under-load","title":"decls gate step over 2000 ms once under load","how":"dropped: merged into robot-tops-comptime; nothing to build"}
 {"at":"2026-12-07 23:00","id":"hands-right-ring-stale","title":"design.txt, hands-tree.txt: a right hand consumable ring, stale","how":"built in main: 12-04 rings marked superseded by the 12-06 hands line; nothing to build"}
+{"at":"2026-12-07 23:52","id":"sources-out-of-agent","title":"game sources out of agent/: one place per asset, agent/ only tooling","how":"built in main: assets/blades + tools/bladepack, tools/art (+grader), afterimages baked, agent/temp + px drift; next: derived-art-build"}

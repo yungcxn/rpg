@@ -1,0 +1,195 @@
+# drift: per asset folder of agent/temp/art, the png tiles its recipes write (tx ty w h)
+# and their hash at its last paste; px drift lists the changed ones, px drift mark restamps
+banger sheet 48 29 3 2
+banger sheet 56 29 3 2
+banger sheet 64 29 11 2
+banger sheet 80 29 3 2
+banger sheet 88 29 3 2
+banger sheet 96 29 3 2
+banger sheet 100 29 3 2
+banger sheet 5 33 3 2
+banger sheet 17 33 3 2
+banger sheet 29 33 7 2
+banger sheet 37 33 3 2
+banger sheet 0 74 3 2
+banger sheet 16 74 3 2
+banger sheet 32 74 3 2
+banger sheet 48 74 3 2
+banger sheet 56 74 3 2
+banger sheet 64 74 3 2
+banger sheet 72 74 3 2
+banger hash 54b12ade2813792b
+collie sheet 8 22 3 2
+collie sheet 24 22 3 2
+collie sheet 32 22 3 2
+collie sheet 40 22 3 2
+collie sheet 52 22 3 2
+collie sheet 60 22 3 2
+collie sheet 68 22 3 2
+collie sheet 84 22 3 2
+collie sheet 96 22 3 2
+collie sheet 8 24 3 2
+collie sheet 16 24 3 2
+collie sheet 24 24 3 2
+collie sheet 32 24 3 2
+collie sheet 48 24 7 2
+collie sheet 56 24 3 2
+collie sheet 64 24 11 2
+collie sheet 76 24 3 2
+collie sheet 84 24 3 2
+collie sheet 92 24 11 2
+collie hash c8ad9de85221fd80
+crab sheet 48 33 3 2
+crab sheet 48 86 3 2
+crab sheet 64 86 3 2
+crab sheet 80 86 3 2
+crab sheet 96 86 3 2
+crab sheet 48 88 3 2
+crab sheet 64 88 3 2
+crab sheet 80 88 3 2
+crab sheet 96 88 3 2
+crab sheet 48 90 3 2
+crab sheet 64 90 3 2
+crab sheet 80 90 7 2
+crab sheet 92 90 3 2
+crab sheet 48 92 3 2
+crab sheet 64 92 3 2
+crab sheet 76 92 3 2
+crab sheet 88 92 3 2
+crab sheet 96 92 3 2
+crab hash fe51c955fe878fe3
+cyborg sheet 0 26 27 3
+cyborg sheet 28 26 76 3
+cyborg hash 397a0a9e04239940
+flora sheet 35 46 39 2
+flora sheet 32 48 1 2
+flora sheet 35 48 26 2
+flora sheet 35 50 6 2
+flora sheet 48 54 9 2
+flora sheet 40 54 8 4
+flora sheet 32 80 1 2
+flora sheet 48 80 1 2
+flora hash 13b7909927a2b4cd
+flora2 sheet 20 58 24 2
+flora2 hash 96a13fdcf8f7b675
+flora3 sheet 99 16 3 1
+flora3 sheet 92 16 7 4
+flora3 sheet 0 144 4 4
+flora3 sheet 9 144 3 4
+flora3 sheet 4 144 5 5
+flora3 sheet 16 144 5 5
+flora3 hash fae8fd81d9f57164
+ground2 sheet 3 0 8 1
+ground2 sheet 3 1 8 1
+ground2 hash e2bd6d029948ae29
+house sheet 77 3 3 1
+house sheet 76 3 1 2
+house sheet 76 4 1 1
+house sheet 62 54 35 5
+house sheet 69 55 10 5
+house sheet 80 55 8 5
+house sheet 89 55 8 5
+house sheet 80 64 24 5
+house hash 08e98af82c8b5541
+kite sheet 36 117 66 2
+kite sheet 36 119 20 2
+kite hash da088d13e374f9da
+pigeonhole sheet 41 50 3 3
+pigeonhole sheet 49 50 3 3
+pigeonhole sheet 69 50 4 3
+pigeonhole sheet 20 55 3 3
+pigeonhole sheet 5 60 3 3
+pigeonhole sheet 21 60 3 3
+pigeonhole sheet 37 60 3 3
+pigeonhole sheet 53 60 3 3
+pigeonhole sheet 57 60 40 3
+pigeonhole sheet 61 62 15 3
+pigeonhole sheet 0 123 3 3
+pigeonhole sheet 8 123 3 3
+pigeonhole sheet 28 123 7 3
+pigeonhole hash 58fd5ec6067bd463
+player sheet 33 0 40 2
+player sheet 41 4 16 2
+player sheet 69 4 4 2
+player sheet 104 9 14 2
+player sheet 119 9 8 2
+player sheet 134 9 2 2
+player sheet 149 9 14 2
+player sheet 164 9 5 2
+player sheet 176 9 2 2
+player sheet 188 9 11 2
+player sheet 10 11 2 2
+player sheet 28 11 2 2
+player sheet 46 11 8 2
+player sheet 64 11 5 2
+player sheet 104 11 2 2
+player sheet 116 11 5 2
+player sheet 128 11 2 2
+player sheet 140 11 2 2
+player sheet 152 11 8 2
+player sheet 164 11 2 2
+player sheet 176 11 2 2
+player sheet 188 11 2 2
+player sheet 8 13 5 2
+player sheet 20 13 2 2
+player sheet 32 13 2 2
+player sheet 44 13 8 2
+player sheet 56 13 5 2
+player sheet 68 13 2 2
+player sheet 80 13 2 2
+player sheet 92 13 8 2
+player sheet 104 13 8 2
+player sheet 0 15 2 2
+player sheet 12 15 2 2
+player sheet 24 15 2 2
+player sheet 36 15 11 2
+player sheet 48 15 41 2
+player sheet 0 17 5 2
+player sheet 12 17 2 2
+player sheet 24 17 2 2
+player sheet 36 17 8 2
+player sheet 48 17 5 2
+player sheet 60 17 8 2
+player sheet 72 17 8 2
+player hash 41ca2a5d921c114b
+robot sheet 77 1 2 1
+robot sheet 80 1 17 1
+robot sheet 36 29 12 1
+robot hash 9976697f4f609624
+tripod sheet 60 3 9 3
+tripod sheet 82 3 21 3
+tripod sheet 73 6 17 3
+tripod sheet 97 6 2 3
+tripod sheet 48 7 2 3
+tripod sheet 57 7 8 3
+tripod sheet 66 7 24 3
+tripod hash f7522cbbf731a953
+vampire sheet 0 136 20 3
+vampire sheet 32 136 20 3
+vampire sheet 64 136 20 3
+vampire sheet 0 139 2 3
+vampire sheet 21 139 9 3
+vampire hash c624eb3f2190edee
+wolf sheet 0 96 100 3
+wolf sheet 0 99 3 3
+wolf sheet 12 99 3 3
+wolf sheet 24 99 3 3
+wolf sheet 0 102 10 3
+wolf sheet 0 103 10 2
+wolf sheet 0 105 100 3
+wolf sheet 0 108 3 3
+wolf sheet 12 108 3 3
+wolf sheet 24 108 3 3
+wolf sheet 0 111 10 3
+wolf sheet 0 112 10 2
+wolf sheet 0 114 100 3
+wolf sheet 0 117 3 3
+wolf sheet 12 117 3 3
+wolf sheet 24 117 3 3
+wolf sheet 0 120 10 3
+wolf sheet 0 121 10 2
+wolf hash 212f96d62be4ff81
+leopard sheet 104 144 66 12
+leopard hash 6611cd0a79b973b7
+tree menu 0 0 60 45
+tree hash 8216c94ea3b87cc6

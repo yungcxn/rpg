@@ -313,7 +313,7 @@ fn is_status(p: []const u8) bool {
 pub fn counts(p: []const u8) bool {
     if (is_status(p)) return false;
     if (std.mem.startsWith(u8, p, "agent/review/")) return false;
-    if (std.mem.startsWith(u8, p, "agent/blender/")) return false;
+    if (std.mem.startsWith(u8, p, "agent/temp/blender/")) return false;
     if (std.mem.startsWith(u8, p, "agent/") and std.mem.endsWith(u8, p, ".txt")) return false;
     const agent_top = std.mem.startsWith(u8, p, "agent/") and
         std.mem.indexOfScalar(u8, p["agent/".len..], '/') == null;
@@ -325,7 +325,7 @@ test "only code counts for the gate" {
     try std.testing.expect(counts("agent/tools/gate.zig"));
     try std.testing.expect(!counts("agent/open.json"));
     try std.testing.expect(!counts("agent/kb/design.txt"));
-    try std.testing.expect(!counts("agent/blender/kits_wolf.py"));
+    try std.testing.expect(!counts("agent/temp/blender/kits_wolf.py"));
     try std.testing.expect(!counts("agent/review/review.js"));
 }
 

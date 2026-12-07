@@ -43,7 +43,7 @@ facts of this sheet:
   Cols 104-207 (widened 2026-12-06, the user: combat class bands, 16 rows each, rows from 0):
   0-15 old three (Hedgecutter, Bridgebreaker, Wren); 16-31 spear; 32-47 daggers; 48-63 maul;
   64-79 chain; 80-143 spare (the blade overlays left it 2026-12-07: never drawn into the sheet,
-  the build packs agent/art blade specs under it, kb/blade-atlas.txt); 144-159 the leopard
+  the build packs assets/blades specs under it, kb/blade-atlas.txt); 144-159 the leopard
   (src/game/art/leopard.zig; 104-169 rows 144-155 used). Tile coordinates are u8 (255 max per
   axis); rows 160 on are the build's blade pack.
 - Sheet rows: 6-9 particle shapes (cols 0-31: 8 shapes, 2 per row, one cell per palette
@@ -61,15 +61,15 @@ facts of this sheet:
   band's rows 0-8), 65-75 from col 46 plateaus; houses
   (art.houses): 54-61 cols 62-68 b, 55-61 cols 69-78 c.
 - UI (kb/ui.txt): font b, one face a row in art.font.chars order, cols 0-69: plain 44,
-  bold 19, cursive 20, dark 94, gild 95 (px font bakes them from agent/art/ui); row 44 cols
+  bold 19, cursive 20, dark 94, gild 95 (px font bakes them from agent/temp/art/ui); row 44 cols
   70-91 stamina pieces; row 45: talk bubble and arrow 9-10, plate, tabs, keycaps, cursor,
   static, heart chips and weapon signs 41-91; pad glyphs row 84 cols 90-97, row 85 cols
   90-96. Free to grow into: row 43 from col 17, rows
   41-42 from col 11, rows 63-64 cols 8-23, rows 74-75 cols 0-45, and everything right of
   col 40 above row 65 except rows 19-20 and 44-45.
 - Skill tree (assets/menu.png rows 0-720, layout in README): never edited by hand. Change
-  agent/blender/tree_menu.py, export it (blender -b --factory-startup -P agent/blender/
-  export.py -- agent/blender/tree_menu.py out.tri, about 3 min, heavy.zig), then
+  agent/temp/blender/tree_menu.py, export it (blender -b --factory-startup -P agent/temp/blender/
+  export.py -- agent/temp/blender/tree_menu.py out.tri, about 3 min, heavy.zig), then
   zig build px -- tree out.tri bakes the render over the sky (rows 612-631 are the dithered
   haze, sky_at in px/tree_bake.zig); px raster out.tri tree prints the grid and the structure
   and botany problems, which also fail the bake. Under row 720: px treebuds, px cards.
@@ -94,7 +94,7 @@ normals and height (assets/normals.png):
   feet row per face, 1-3 px holes filled, ramps sloped: a grass run of 8+ px open to the
   ground rises straight inward over 2 face heights), look at it, retouch by hand if needed.
   A rendered stamp (a house) takes its heights and normals from the render instead: px
-  rasterize with relief on the spec line (agent/art/house/sheet_<house>.txt).
+  rasterize with relief on the spec line (agent/temp/art/house/sheet_<house>.txt).
   Placed stamps then throw block shadows (world.terrain_blocks: per column the height of
   each footprint row) and their tops and faces are lit at their height. Cliffs stay at or
   under max_lift (80, a world test checks). Sprites on a plateau would need a height too.

@@ -1,0 +1,26 @@
+# the kite and reel on the sheet (agent/temp/blender/kite.py, look b): `KITE=b blender -b
+# --factory-startup -P agent/temp/blender/export.py -- agent/temp/blender/kite.py <dir>/kite.tri`, then
+# `zig build px -- rasterize <dir>/kite.tri agent/temp/art/kite/sheet.txt`. every shot cut to a
+# 32x32 cell (root at 16,27; the kite's root is its shadow). rows 117..120 from tile 36.
+# facings down, up, right (the game mirrors right for left); the crank rests pointing back.
+# wind: the crank a quarter turn a frame; haul: the kite tangled on the spool; stall: the
+# cracked drum, lamp out; calm: asleep, the kite parked on its back. the kite: ride (slack),
+# gust (taut), dive (reeled in); the wire and both shadows are drawn by the game.
+reel_crawl_down 36 117 cell 32 32
+reel_crawl_up 44 117 cell 32 32
+reel_crawl_right 52 117 cell 32 32
+reel_wind_down 60 117 cell 32 32
+reel_wind_up 68 117 cell 32 32
+reel_wind_right 76 117 cell 32 32
+reel_haul_down 84 117 cell 32 32
+reel_haul_up 86 117 cell 32 32
+reel_haul_right 88 117 cell 32 32
+reel_stall_down 90 117 cell 32 32
+reel_stall_up 92 117 cell 32 32
+reel_stall_right 94 117 cell 32 32
+reel_calm_down 96 117 cell 32 32
+reel_calm_up 98 117 cell 32 32
+reel_calm_right 100 117 cell 32 32
+kite_ride 36 119 cell 32 32
+kite_gust 44 119 cell 32 32
+kite_dive 52 119 cell 32 32

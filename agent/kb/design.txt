@@ -31,9 +31,9 @@ code and agent work:
   dev edits it and syncs nothing. Specs the build bakes (blades, claws, smears) live in assets/,
   their bake code in tools/; any png on png op (afterimages, the blade pack) is build tooling.
   The agent's art working files (models, recipes, rasterize placements, grids) live in
-  agent/temp/ with their folder structure; each names its sheet region and a hash of those
-  pixels at its last paste, a px drift tool lists the ones whose region changed since (a hand
-  edit a rerun must keep). A grid that is only a copy of the png is deleted (px get).
+  agent/temp/ with their folder structure; agent/temp/drift.txt names per asset folder its png
+  tiles and their hash at its last paste (one manifest, the user 2026-12-08), px drift lists the
+  assets changed since (a hand edit a rerun must keep). A grid only copying the png is deleted.
   Baked too: png on png (elevate, flatnormals) and art drawn purely from code (px beam, cards);
   blender renders (tree, buds, characters) stay png source with a drift mark (2026-12-08).
 - no comments in the project's code unless really necessary; then lower case, no full stop
@@ -289,10 +289,10 @@ forms (kb/forms-plan.txt, kb/morphs.txt, kb/morph-detail.txt):
 - leopard (2026-12-04/06): upright striker, hybrid form inspiration only; gold coat with
   black rosettes (page leopard-4), funny but not goofy, a real walk; roll two bounds on all
   fours turning on the second. Accepted facing down (2026-12-06, round 14: "done FINALLY!"):
-  agent/art/leopard/idle_down.png, walk_down.png: round 7 swagger body and poses, the showman
+  agent/temp/art/leopard/idle_down.png, walk_down.png: round 7 swagger body and poses, the showman
   head with face now and a green iris, the coat as a pattern per part (rosettes on shoulders,
   flanks, thighs, edge marks cut by the outline), ink inner lines, one swaying side tail;
-  method and checks in agent/art/rounds/leopard.txt.
+  method and checks in agent/temp/art/rounds/leopard.txt.
 - cyborg (2026-12-04/05): a swift armored swordsman, zero inspiration only, no copy; weapons
   cycled: beam saber, arm cannon, overdrive punch; cannon and punch charge while the
   button is held (5 levels, far longer each, growing look, range and projectile, level 5

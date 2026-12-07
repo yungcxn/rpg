@@ -2,17 +2,17 @@
 
 Research and lessons: kb/3d-pixel.txt. Tools: blender (debian package, 5.2.x, python
 3.14 inside; the cattrs traceback on start is a packaging bug, harmless),
-agent/blender/export.py, zig build px -- raster | rasterize | free | view | film | grade.
+agent/temp/blender/export.py, zig build px -- raster | rasterize | free | view | film | grade.
 
-1. A character module in agent/blender/<name>.py (see player.py): CELL, GROUND, TILT,
+1. A character module in agent/temp/blender/<name>.py (see player.py): CELL, GROUND, TILT,
    BONES (rest, px units, z up, facing -y, its left is +x), PARTS (primitives on bones,
    materials from raster.zig materials, proxy shade centers per mass), ACTIONS (poses
    keyed in game ticks, 60 fps; rotation (deg, bone local: rx + leans a bone pointing up
    forward, swings a bone pointing down back), ("loc", x, y, z), ("scale", s)),
    SHOTS (action, facing, the ticks the game shows, parts hidden per shot or per frame),
    MARKS (bone heads written per frame: a hand for blade specs, a neck for heads).
-2. Export: blender -b --factory-startup -P agent/blender/export.py --
-   agent/blender/<name>.py /tmp/<name>.tri [--blend /tmp/<name>.blend] (seconds; the
+2. Export: blender -b --factory-startup -P agent/temp/blender/export.py --
+   agent/temp/blender/<name>.py /tmp/<name>.tri [--blend /tmp/<name>.blend] (seconds; the
    .blend opens in blender to look at the rig and poses).
 3. Look: zig build px -- raster /tmp/<name>.tri <shot> [paste neck <head grid> 8 11] >
    /tmp/s.txt && zig build px -- view /tmp/s.txt /tmp/s.png 8, read the png; compare
@@ -21,24 +21,28 @@ agent/blender/export.py, zig build px -- raster | rasterize | free | view | film
    drawn heads, poses (keys, timing), then materials (ramps and base in raster.zig),
    lines (inked pairs). Fix the tool when a rule is wrong for every frame, the model
    when one shape is wrong.
-5. Sheet: zig build px -- free <w> <h> for space, a spec like agent/art/player/
+5. Sheet: zig build px -- free <w> <h> for space, a spec like agent/temp/art/player/
    sheet.txt (<shot> <tx> <ty> [options]), zig build px -- rasterize /tmp/<name>.tri
    <spec>, then the strips in src/game/art/art.zig. A pose past its cell (the clip ratchet,
    tests/golden/clipped.txt) gets a wider or taller strip (art.Strip w, h; offsets in
    whole tiles), never a moved figure: either wide 3 on the spec line (the export's
-   cell padded, agent/art/player/sheet.txt) or a bigger export cell cut per strip with
-   cell <w> <h> (same ground point, agent/art/wolf/sheet.txt).
+   cell padded, agent/temp/art/player/sheet.txt) or a bigger export cell cut per strip with
+   cell <w> <h> (same ground point, agent/temp/art/wolf/sheet.txt).
+5a. Drift first: the png is the source (kb/design.txt game sources). zig build px -- drift
+   lists assets whose tiles changed since the last paste: a hand edit; record it with px
+   patch before the rerun and lay it back (patch on the spec line). Rasterize stamps its
+   asset itself; after a px put of an asset's grid: px drift mark <asset>.
 5b. Regenerate after a model or export change (all shots and the 27 arc blades; the swing
-   blades are hand tuned specs in agent/art/<weapon>_<facing>.txt, the sweep and stab
+   blades are hand tuned specs in assets/blades/<weapon>_<facing>.txt, the sweep and stab
    ones in assets/blades/sweep_*, stab_* (block in each header): check them by eye):
-   zig build px -- rasterize /tmp/player.tri agent/art/player/sheet.txt
+   zig build px -- rasterize /tmp/player.tri agent/temp/art/player/sheet.txt
    then per arc, weapon and facing:
    zig build px -- bladespec /tmp/player.tri <arc>_<facing> <weapon>, its frame lines into
-   assets/blades/<arc>_<weapon>_<facing>.txt (keep the put at tile line), then px blade
-   on it and px put at that tile. Film before and after (keep a copy of assets/sheet.png),
+   assets/blades/<arc>_<weapon>_<facing>.txt (the build packs it, kb/blade-atlas.txt; px
+   blade previews it). Film before and after (keep a copy of assets/sheet.png),
    a taste line in ask.
 6. Weapons: the hand marks (# mark hand <frame> x y ang, overlay px) go into the blade
-   specs (agent/art/<weapon>_<facing>.txt, five phases on body frames 0 1 1 2 3), then
+   specs (agent/temp/art/<weapon>_<facing>.txt, five phases on body frames 0 1 1 2 3), then
    px blade + px put at the tile in each spec's header. The pounce: paw and shoulder
    marks into px rakespec (the command heads each assets/blades/pounce_*.txt), then px blade
    + px put the same way; the claw swipe specs are placed by hand (kb/3d-pixel.txt).
