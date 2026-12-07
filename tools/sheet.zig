@@ -6,9 +6,9 @@
 //           where normals.png is painted; elevation (art px a terrain pixel stands above its
 //           ground point, plateau tops and cliffs) is the red of elevation.png where opaque
 // each file: u32 width in texels, u32 height in pixels, then the texels row by row.
-// usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin> <pack.png>
-// the pack (bladepack.zig, the blade frames) goes under the sheet; normals.png and elevation.png
-// cover the sheet alone, the pack's rows are unpainted
+// usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
+// the sheet comes from tools/derive.zig with the blade pack's rows under the drawn ones;
+// normals.png and elevation.png cover the drawn rows alone, the pack's rows are unpainted
 const std = @import("std");
 const palette = @import("palette");
 const normals = @import("normals");
@@ -33,14 +33,10 @@ pub const Texels = struct {
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
-    if (argv.len != 7) return error.Usage;
+    if (argv.len != 6) return error.Usage;
     const io = init.io;
     const gpa = init.gpa;
-    const drawn = try load(io, gpa, argv[1]);
-    defer gpa.free(drawn.px);
-    const pack = try load(io, gpa, argv[6]);
-    defer gpa.free(pack.px);
-    const sheet = try stacked(gpa, drawn, pack);
+    const sheet = try load(io, gpa, argv[1]);
     defer gpa.free(sheet.px);
     const paint = try load(io, gpa, argv[2]);
     defer gpa.free(paint.px);
@@ -97,15 +93,6 @@ pub fn pack_colors(gpa: std.mem.Allocator, img: Rgba) Error!Texels {
         texels[y * (img.w / per) + tx] = t;
     };
     return .{ .w_texels = img.w / per, .h = img.h, .texels = texels };
-}
-
-// the pack's rows under the drawn sheet
-pub fn stacked(gpa: std.mem.Allocator, drawn: Rgba, pack: Rgba) Error!Rgba {
-    if (pack.w != drawn.w) return error.SizeMismatch;
-    const px = try gpa.alloc(u8, drawn.px.len + pack.px.len);
-    @memcpy(px[0..drawn.px.len], drawn.px);
-    @memcpy(px[drawn.px.len..], pack.px);
-    return .{ .w = drawn.w, .h = drawn.h + pack.h, .px = px };
 }
 
 // normals.png and elevation.png cover the drawn rows; rows under them are unpainted
@@ -213,14 +200,14 @@ test "color index" {
     try t.expectError(error.ColorNotInPalette, color_index(&.{ 1, 2, 3, 255 }));
 }
 
-test "decode the game sheet" {
+test "decode the game sheet, the blade pack under its drawn rows" {
     const gpa = std.testing.allocator;
     const img = try png.decode(gpa, @embedFile("sheet_png"));
     defer gpa.free(img.px);
     const s = try pack_colors(gpa, img);
     defer gpa.free(s.texels);
     try std.testing.expectEqual(@as(u32, 3328 / 8), s.w_texels);
-    try std.testing.expectEqual(@as(u32, 2560), s.h);
+    try std.testing.expect(s.h > 2560);
     // tile (0,0) is solid ink, tile (1,0) is lime grass at its first pixel
     try std.testing.expectEqual(@as(u32, 0x11111111), s.texels[0]);
     try std.testing.expectEqual(@as(u4, 8), @as(u4, @truncate(s.texels[2])));
@@ -286,14 +273,10 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
 test "the pack's rows under the painted maps get the computed bevel and no elevation" {
     const t = std.testing;
     const gpa = t.allocator;
-    var drawn_px: [tile_px * tile_px * 4]u8 = @splat(0);
-    var pack_px: [tile_px * tile_px * 4]u8 = @splat(0);
-    pack_px[(8 * tile_px + 8) * 4 ..][0..4].* = .{ 0, 0, 0, 255 };
+    var sheet_px: [2 * tile_px * tile_px * 4]u8 = @splat(0);
+    sheet_px[((tile_px + 8) * tile_px + 8) * 4 ..][0..4].* = .{ 0, 0, 0, 255 };
     var paint_px: [tile_px * tile_px * 4]u8 = @splat(255);
-    const drawn: Rgba = .{ .w = tile_px, .h = tile_px, .px = &drawn_px };
-    const sheet = try stacked(gpa, drawn, .{ .w = tile_px, .h = tile_px, .px = &pack_px });
-    defer gpa.free(sheet.px);
-    try t.expectEqual(2 * tile_px, sheet.h);
+    const sheet: Rgba = .{ .w = tile_px, .h = 2 * tile_px, .px = &sheet_px };
     const paint: Rgba = .{ .w = tile_px, .h = tile_px, .px = &paint_px };
     const m = try pack_material(gpa, sheet, paint, paint);
     defer gpa.free(m.texels);
@@ -301,5 +284,4 @@ test "the pack's rows under the painted maps get the computed bevel and no eleva
     const word = m.texels[at * (tile_px / 2) + 4] & 0xffff;
     try t.expectEqual(@as(u32, 0), word >> elevation_shift);
     try t.expectEqual(@as(u32, 1), word >> height_shift & 3);
-    try t.expectError(error.SizeMismatch, stacked(gpa, drawn, .{ .w = 8, .h = 0, .px = &.{} }));
 }

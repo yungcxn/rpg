@@ -2,13 +2,13 @@ art tools: what is used here, what exists outside (research 2026-11-28 and 2026-
 vendor claims unless marked tested)
 
 used here:
-- blender 5.2 (debian) + agent/temp/blender/export.py + px raster: 3d -> pixel, deterministic,
+- blender 5.2 (debian) + agent/workfiles/blender/export.py + px raster: 3d -> pixel, deterministic,
   no gpu (playbooks/3d-pixel.txt). Practitioner consensus 2025-26 is the same idea: toon
   ramps, low res render, outlines from depth / normals, sometimes bayer dither (blender
   studio, "3d pixel art in blender", 2025: studio.blender.org/blog/3d-pixel-art-in-blender).
 - px shape (chosen by the user 2026-11-28, local): props and buildings from specs in
-  agent/temp/art/<name>.txt (size W H, parts in draw order: <material> <pattern> <facing>
-  rect|poly|ellipse ...): zig build px -- shape agent/temp/art/<name>.txt > /tmp/x.txt, view,
+  agent/workfiles/art/<name>.txt (size W H, parts in draw order: <material> <pattern> <facing>
+  rect|poly|ellipse ...): zig build px -- shape agent/workfiles/art/<name>.txt > /tmp/x.txt, view,
   iterate, put. Ramps from the user's art (foliage n g l s, bark/earth n w u o); patterns
   shingles, planks, bricks, stones, leaves, noise; shade by facing, not edge distance.
   Next: richer textures from the user's patches (synth), selective outline, more lint.

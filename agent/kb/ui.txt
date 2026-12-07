@@ -6,7 +6,7 @@ sources:
   once the user saves ui rips by hand (the spriters resource refuses scripts).
 - concept page ~/Documents/rpg-review/2026-12-03-ui (picked: font b, the plate, the motion;
   then font b only, log 2026-12-03-14); as built: ~/Documents/rpg-review/2026-12-03-ui-build.
-- art sources in agent/temp/art/ui: font_b.txt (letter grids, a shear line for the cursive),
+- art sources in agent/workfiles/art/ui: font_b.txt (letter grids, a shear line for the cursive),
   font_b_bold.txt (bold glyphs redrawn where the computed bold closed counters: M N V W X Y K
   R G 0 Q k m r v w x). The window, cursor, pad and hud cells live in assets/sheet.png only
   (the txt cell sources were deleted 2026-12-06, nothing read them); the font metrics are

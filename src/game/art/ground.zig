@@ -3,6 +3,7 @@
 const std = @import("std");
 
 const cell_file = @import("cell.zig");
+const stamps_file = @import("stamps.zig");
 
 const cell = cell_file.cell;
 const glowing = cell_file.glowing;
@@ -64,19 +65,8 @@ pub const sand = [3][3]u32{
     .{ cell(5, 2), cell(6, 2), cell(7, 2) },
 };
 
-pub const Stamp = struct { tx: u8, ty: u8, w: u8, h: u8 };
-pub const stamps = struct {
-    pub const pond: Stamp = .{ .tx = 9, .ty = 0, .w = 3, .h = 6 };
-    pub const puddle: Stamp = .{ .tx = 0, .ty = 57, .w = 4, .h = 2 };
-    pub const ring: Stamp = .{ .tx = 13, .ty = 0, .w = 3, .h = 3 };
-    pub const gorge: Stamp = .{ .tx = 21, .ty = 0, .w = 3, .h = 4 };
-    pub const plateau_ramps: Stamp = .{ .tx = 46, .ty = 65, .w = 11, .h = 9 };
-    pub const plateau_1: Stamp = .{ .tx = 59, .ty = 65, .w = 9, .h = 8 };
-    pub const plateau_2: Stamp = .{ .tx = 68, .ty = 65, .w = 9, .h = 9 };
-    pub const plateau_3: Stamp = .{ .tx = 77, .ty = 65, .w = 9, .h = 10 };
-    pub const plateau_4: Stamp = .{ .tx = 86, .ty = 65, .w = 9, .h = 11 };
-    pub const plateau_5: Stamp = .{ .tx = 95, .ty = 65, .w = 9, .h = 11 };
-};
+pub const Stamp = stamps_file.Stamp;
+pub const stamps = stamps_file.stamps;
 pub const pond_water = struct {
     pub const tx = 10;
     pub const ty_first = 1;

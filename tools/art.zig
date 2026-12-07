@@ -10,6 +10,8 @@ pub const blade = @import("art/blade.zig");
 pub const blade_looks = @import("art/blade_looks.zig");
 pub const blade_hits = @import("art/blade_hits.zig");
 pub const grade = @import("art/grade.zig");
+pub const elevate = @import("art/elevate.zig");
+pub const cards = @import("art/cards.zig");
 
 test {
     @import("std").testing.refAllDecls(@This());

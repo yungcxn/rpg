@@ -1,0 +1,5 @@
+# the night glass of each house's windows (art.houses windows): HOUSE=<a|b|c> LIT=1
+# blender -b --factory-startup -P agent/workfiles/blender/export.py -- agent/workfiles/blender/house.py
+# /tmp/<h>_lit.tri, then zig build px -- rasterize /tmp/<h>_lit.tri
+# agent/workfiles/art/house/lit_<h>.txt; flat normals from the build (assets/derived.txt)
+w0_0 79 3

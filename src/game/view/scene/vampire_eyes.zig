@@ -34,7 +34,8 @@ const Glow = struct {
 // facing down or up the anchor sits half a px left of the eyes' middle, sideways on the eye
 const Kind = enum { front, side };
 
-// the face box take c drew (agent/temp/art/vampire/face_*.txt, as the sheet has it) from the eye,
+// the face box take c drew (agent/workfiles/art/vampire/face_*.txt, as the sheet has it) from the
+// eye,
 // facing down the left one: all of it drawn unlit, so the night light cannot black out the pale
 // face (take c drew the vampire in its own colors at any hour); none from behind or in a flash
 const Box = struct { from: [2]i8, size: [2]u8 };

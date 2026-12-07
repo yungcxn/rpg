@@ -12,8 +12,6 @@ const page = @import("px/page.zig");
 const shape = @import("px/shape.zig");
 const synth = @import("px/synth.zig");
 const shadows = @import("px/shadows.zig");
-const elevate = @import("px/elevate.zig");
-const beam = @import("px/beam.zig");
 const view = @import("px/view.zig");
 const structure = @import("px/structure.zig");
 const film = @import("px/film.zig");
@@ -23,12 +21,10 @@ const churn = @import("px/churn.zig");
 const smear = @import("px/smear.zig");
 const grid_ops = @import("px/grid_ops.zig");
 const font = @import("px/font.zig");
-const cards = @import("px/cards.zig");
 const tree_buds = @import("px/tree_buds.zig");
 const tree_bake = @import("px/tree_bake.zig");
 const spots = @import("px/spots.zig");
 const kinks = @import("px/kinks.zig");
-const drift = @import("px/drift.zig");
 
 const Command = struct {
     name: []const u8,
@@ -38,15 +34,6 @@ const Command = struct {
 };
 
 const commands = [_]Command{
-    .{
-        .name = "cards",
-        .args = "[atlas.png] [preview.png]",
-        .help =
-        \\draw the card binder's art (folio, 21 card faces, halves, thumbs, edges, the back, the
-        \\hud minis) and set it into the menu atlas under the skill tree, rows 81 on
-        ,
-        .run = cards.command,
-    },
     .{
         .name = "tree",
         .args = "<tree.tri> [atlas.png]",
@@ -241,16 +228,6 @@ const commands = [_]Command{
         .run = blade.blade_command,
     },
     .{
-        .name = "drift",
-        .args = "[check] | mark <asset>... | rect <asset> <sheet|menu> <tx> <ty> <w> <h>",
-        .help =
-        \\which assets' png tiles changed since the agent's last paste (agent/temp/drift.txt: per
-        \\asset folder of agent/temp/art its tiles and their hash); mark restamps after a paste,
-        \\rect adds tiles; px rasterize records its own (kb/design.txt game sources)
-        ,
-        .run = drift.command,
-    },
-    .{
         .name = "rakespec",
         .args = "<file.tri> <shot> <len> <radius> [toward|along <deg>] <paw>...",
         .help =
@@ -316,24 +293,6 @@ const commands = [_]Command{
         .run = Sheet.free_command,
     },
     .{
-        .name = "beam",
-        .args = "",
-        .help =
-        \\write the beam's 1 px chunk cells (src/game/art/chunk.zig: per color a flat and a steep
-        \\row of rises 0..16)
-        ,
-        .run = beam.command,
-    },
-    .{
-        .name = "flatnormals",
-        .args = "<tx> <ty> <w> <h>",
-        .help =
-        \\flat normals, height 0 (no shadow), under drawn pixels (assets/normals.png):
-        \\particles, tiny art
-        ,
-        .run = Sheet.flatnormals_command,
-    },
-    .{
         .name = "shots",
         .args = "<out.png> <x> <y> <size|WxH> <zoom> <in.ppm>...",
         .help =
@@ -379,7 +338,8 @@ const commands = [_]Command{
             "[paste <mark> <grid> <ax> <ay> [turn <r90|r180|r270|flip>] [frames <i,..>]]...",
         .help =
         \\print a shot's frames side by side, rendered from posed triangles
-        \\(agent/temp/blender/export.py, see agent/tools/raster.zig); `# mark` lines give the marks
+        \\(agent/workfiles/blender/export.py, see agent/tools/raster.zig); `# mark` lines give the
+        \\marks
         \\per frame in sword overlay px (body + 16, 8); paste: a drawn part (a head) over every
         \\frame with the mark (or the listed ones), its px ax,ay on it, turned as px turn does;
         \\up to 8; wide: a cell <tiles> wide, the figure in its middle (a pose past the export's
@@ -390,14 +350,6 @@ const commands = [_]Command{
         \\elevation and normal maps (a house stamp)
         ,
         .run = shot.raster_command,
-    },
-    .{
-        .name = "elevate",
-        .args = "<tx> <ty> <w> <h>",
-        .help =
-        \\derive the terrain elevation of a plateau stamp into assets/elevation.png
-        ,
-        .run = elevate.command,
     },
 };
 
@@ -459,7 +411,6 @@ test {
     _ = @import("px/patch.zig");
     _ = spots;
     _ = kinks;
-    _ = drift;
     _ = tree_bake;
     _ = rake;
     _ = blade;
@@ -468,8 +419,6 @@ test {
     _ = shape;
     _ = synth;
     _ = shadows;
-    _ = elevate;
-    _ = beam;
     _ = view;
     _ = structure;
     _ = @import("px/page/saber.zig");

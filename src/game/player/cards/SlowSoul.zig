@@ -8,7 +8,7 @@ const world_mod = @import("../../land/world.zig");
 const SlowSoul = @This();
 
 pub const stays_ticks = 40;
-// the card art's afterimage color (agent/tools/px/cards/arts.zig slow_soul)
+// the card art's afterimage color (tools/art/cards/arts.zig slow_soul)
 pub const color: palette.Color = .pink;
 // the soaked hit's later ticks (a blast, a beam) land on nothing, as a hurt body is spared
 pub const spared_ticks = 60;

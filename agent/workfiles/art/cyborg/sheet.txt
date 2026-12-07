@@ -1,0 +1,26 @@
+# the cyborg's frames on the sheet: export agent/workfiles/blender/cyborg_game.py, then zig build px --
+# rasterize <scratch>/cyborg_game.tri agent/workfiles/art/cyborg/sheet.txt. One band, rows 26..28, 32
+# tiles per facing (down 0, up 32, right 64; left mirrors right, src/game/art/cyborg.zig):
+# idle 2 frames at 0, walk 6 at 4 (also the run), the dash 4 frames 3 tiles wide at 16, hurt
+# at 28 and its flash at 30; then the change at tx 96, 4 frames facing down: crouched,
+# crouched lit, standing lit, standing. 3d bodies on the 64x48 export cut to 32x48 cells (the
+# dash 48x48), the drawn head (agent/workfiles/art/cyborg/head_*.txt) pasted at the neck mark
+cyborg_idle_down 0 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_down.txt 8 11
+cyborg_walk_down 4 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_down.txt 8 11
+cyborg_dash_down 16 26 cell 48 48 paste neck agent/workfiles/art/cyborg/head_down.txt 8 11
+cyborg_hurt_down 28 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_down.txt 8 11
+cyborg_hurt_down 30 26 cell 32 48 flash paste neck agent/workfiles/art/cyborg/head_down.txt 8 11
+cyborg_idle_up 32 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_up.txt 8 11
+cyborg_walk_up 36 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_up.txt 8 11
+cyborg_dash_up 48 26 cell 48 48 paste neck agent/workfiles/art/cyborg/head_up.txt 8 11
+cyborg_hurt_up 60 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_up.txt 8 11
+cyborg_hurt_up 62 26 cell 32 48 flash paste neck agent/workfiles/art/cyborg/head_up.txt 8 11
+cyborg_idle_right 64 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_right.txt 8 11
+cyborg_walk_right 68 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_right.txt 8 11
+cyborg_dash_right 80 26 cell 48 48 paste neck agent/workfiles/art/cyborg/head_right.txt 8 11
+cyborg_hurt_right 92 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_right.txt 8 11
+cyborg_hurt_right 94 26 cell 32 48 flash paste neck agent/workfiles/art/cyborg/head_right.txt 8 11
+cyborg_hunch 96 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_down.txt 8 11
+cyborg_hunch 98 26 cell 32 48 flash paste neck agent/workfiles/art/cyborg/head_down.txt 8 11
+cyborg_stand 100 26 cell 32 48 flash paste neck agent/workfiles/art/cyborg/head_down.txt 8 11
+cyborg_stand 102 26 cell 32 48 paste neck agent/workfiles/art/cyborg/head_down.txt 8 11

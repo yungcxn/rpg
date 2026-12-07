@@ -9,7 +9,6 @@ const cli = @import("art").cli;
 const image_file = @import("art").image_file;
 const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
-const drift = @import("drift.zig");
 const Sheet = @import("Sheet.zig");
 const print_legend = Sheet.print_legend;
 const write_relief = Sheet.write_relief;
@@ -381,11 +380,9 @@ pub fn rasterize_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const 
     const spec = try cwd.readFileAlloc(io, words[1], arena, .unlimited);
     const lines = try spec_lines(arena, spec);
     var maps: ?[2]png.Rgba = null;
-    const pasted = try arena.alloc([4]usize, lines.len);
-    for (lines, pasted) |line, *rect| {
+    for (lines) |line| {
         const result = try raster_shot(ctx, text, line.shot, line.opts, .fail, true);
         try write(try ctx.sheet(), line.x, line.y, result.grid);
-        rect.* = .{ line.x, line.y, result.grid.w, result.grid.h };
         if (result.relief) |relief| {
             if (maps == null) {
                 const elevation = try image_file.read_png(io, arena, elevation_path);
@@ -399,7 +396,6 @@ pub fn rasterize_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const 
         try image_file.write_png(io, arena, path, img);
     };
     try ctx.save_sheet();
-    try drift.record(ctx, words[1], pasted);
     try out.print("rasterized {d} shots into the sheet\n", .{lines.len});
 }
 

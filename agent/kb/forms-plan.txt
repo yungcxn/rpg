@@ -383,6 +383,6 @@ forms (the user 2026-12-04, kb/forms-plan.txt):
   replaces the re-raster of 2 for the leopard bodies): round 7 swagger and boxer bodies kept
   pixel exact, each pixel bug a hand fix shown before | after; the face the werewolf way (the
   showman 3d head shape kept, a small drawn face patch at the jaw: eyes with a glint, light
-  muzzle, nose, mouth; agent/temp/art/werewolf/face_down_1.txt); one facing a page (down, then
+  muzzle, nose, mouth; agent/workfiles/art/werewolf/face_down_1.txt); one facing a page (down, then
   side with a real snout, then up), a b c at 1x and 4x beside the wolf's face, nothing else
   changes until picked. Why: rounds 8 and 9 changed several things and lost the base.

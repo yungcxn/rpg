@@ -4,7 +4,7 @@ sheet (rows 6-9, 16 px cells, shape origin pixel at 2,13 of its cell):
 - shape i sits at col i / 8 * 32 + i % 2 * 16 + color, row 6 + i % 8 / 2; col 0 of each
   half row (color clear) stays empty. cols 0-31: dot wide tall blob slash lash plus seed;
   cols 32-63: leaf tilt (row 6), edge (row 7); row 7 cols 48-63 and rows 8-9 cols 32-63
-  are free for 5 more shapes. normals flat at height 0 under them (px flatnormals).
+  are free for 5 more shapes. normals flat at height 0 under them (assets/derived.txt).
 - two tone shapes: seed's side pixel is palette.warm of its color, leaf / tilt / edge's
   shade pixel the ramp step down. a mirrored cell (flip) puts the origin pixel at x 13.
 

@@ -21,12 +21,7 @@ pub const elevation_path = "assets/elevation.png";
 pub const normals_path = "assets/normals.png";
 
 pub fn read(gpa: std.mem.Allocator, img: png.Rgba, rect: Rect) !Grid {
-    if (rect.x + rect.w > img.w or rect.y + rect.h > img.h) return error.OutsideSheet;
-    const px = try gpa.alloc(u8, rect.w * rect.h);
-    for (0..rect.h) |y| for (0..rect.w) |x| {
-        px[y * rect.w + x] = try palette_rgba.index_of(img.at(rect.x + x, rect.y + y));
-    };
-    return .{ .w = rect.w, .h = rect.h, .px = px };
+    return palette_rgba.grid_of(gpa, img, .{ rect.x, rect.y, rect.w, rect.h });
 }
 
 pub fn write(img: png.Rgba, x0: usize, y0: usize, grid: Grid) !void {
@@ -131,26 +126,6 @@ test "free: a rect is clear only when every tile in it is" {
     try std.testing.expect(!rect_clear(&clear, 3, 2, .{ 2, 1, 2, 1 }));
 }
 
-fn flat_normals(sheet: png.Rgba, normals: png.Rgba, rect: Rect) usize {
-    var n: usize = 0;
-    for (rect.y..rect.y + rect.h) |y| for (rect.x..rect.x + rect.w) |x| {
-        if (sheet.at(x, y)[3] == 0) continue;
-        normals.at(x, y).* = .{ 128, 128, 255, 1 };
-        n += 1;
-    };
-    return n;
-}
-
-test "flatnormals: only under drawn pixels" {
-    var s = [_]u8{ 0, 0, 0, 0, 9, 9, 9, 255 };
-    var m: [8]u8 = @splat(0);
-    const sheet: png.Rgba = .{ .w = 2, .h = 1, .px = &s };
-    const normals: png.Rgba = .{ .w = 2, .h = 1, .px = &m };
-    const rect: Rect = .{ .x = 0, .y = 0, .w = 2, .h = 1 };
-    try std.testing.expectEqual(1, flat_normals(sheet, normals, rect));
-    try std.testing.expectEqualSlices(u8, &.{ 0, 0, 0, 0, 128, 128, 255, 1 }, &m);
-}
-
 pub fn get_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
     const rect = try rect_arg(words);
@@ -198,14 +173,4 @@ pub fn grow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
         try image_file.write_png(io, arena, path, grown);
     }
     try out.print("grew the sheet, normals and elevation to {d} px high\n", .{h});
-}
-
-pub fn flatnormals_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
-    const arena = ctx.arena;
-    const io = ctx.io;
-    const rect = try rect_arg(words);
-    const normals = try image_file.read_png(io, arena, normals_path);
-    const n = flat_normals(try ctx.sheet(), normals, rect);
-    try image_file.write_png(io, arena, normals_path, normals);
-    try out.print("flat normals on {d} px\n", .{n});
 }

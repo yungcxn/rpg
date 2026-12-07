@@ -18,7 +18,7 @@ https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipelin
 what this project does about it (measured on the player, 16x32, ~22 px tall):
 
 - blender only builds and poses (debian's 5.2.3 has only eevee, which wants a gpu and
-  anti aliases); agent/temp/blender/export.py writes posed triangles in sprite px, zig
+  anti aliases); agent/workfiles/blender/export.py writes posed triangles in sprite px, zig
   rasterizes them (agent/tools/raster.zig): deterministic, no gpu, tested.
 - 4x4 samples per pixel, a pixel takes the material most samples show (6 of 16); details
   (pupils, eye whites) win with 3 of 16, so 1 px features survive.
@@ -101,7 +101,7 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   column, its up marks are small side ticks.
 - wolf cells (2026-12-02, log 2026-12-02-33): every wolf shot is rendered from wolf.py
   (umber) again, the sheet matches a fresh export (the older export's cells are gone).
-  wolf.py exports a 64x48 cell (ground 32,47); agent/temp/art/wolf/sheet.txt cuts it per
+  wolf.py exports a 64x48 cell (ground 32,47); agent/workfiles/art/wolf/sheet.txt cuts it per
   strip with the raster option cell <w> <h> (centered across, bottom aligned): 32x48 in
   rows 26..28 (down 0, up 32, right 64), the pounce 64x48 in rows 29..31 (down 0, up 12,
   right 24), the change 32x32 at 36,52. Measured past the old 32x32 cell: ears up to 2
@@ -135,7 +135,7 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   stays a whole tile, so the per tile normals and heights (tools/sheet.zig bevels each
   tile alone) do not change; at w = 2 the seam would cut the body. The player's poses
   reach at most 4 px past the cell (roll), swing, backhand, chop, thrust 1-2 px. Wide
-  strips: agent/temp/art/player/sheet.txt rows 15-19. The clip check skips the bottom row (the
+  strips: agent/workfiles/art/player/sheet.txt rows 15-19. The clip check skips the bottom row (the
   feet line), so a pose under the feet is cut unseen: cells hanging below the feet would
   need Size.feet_up past u4 (a tile aligned extra row needs 16); keep poses above it (the
   dip check under the roll).
@@ -169,7 +169,8 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   C's cape_wrap, the tuck() helper and the squash bone went with the old roll.
 - own moves (lane player-art, 2026-12-03): player.py run (run_pose, 6 keys 5 ticks apart),
   sweep (heavy2 of sword and greatsword) and stab (the saber's light4 and heavy2: lunge(),
-  stab_down / stab_up less turned); all wide 3 (rows 11 and 13, agent/temp/art/player/sheet.txt);
+  stab_down / stab_up less turned); all wide 3 (rows 11 and 13,
+  agent/workfiles/art/player/sheet.txt);
   re-rasterizing every shot left the older strips bit for bit (only rows 11-14 changed).
   What read: the run's lean (spine 12-16) with the cape flared 20-30 past it (more is a flag
   from the side), a 1 px dip at stance and +1.5 in flight, arms spread rz 10 so the front

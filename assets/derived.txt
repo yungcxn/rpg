@@ -1,0 +1,12 @@
+# the png regions the build derives besides those fixed in code (tools/derive.zig): flat
+# normals at height 0 under the drawn px of each rect (particles, tiny art: no shadow), tiles
+# tx ty w h; the rect stays empty in normals.png
+flatnormals 76 3 4 1
+flatnormals 76 4 1 1
+flatnormals 1 6 15 4
+flatnormals 17 6 15 4
+flatnormals 33 6 15 2
+flatnormals 49 6 15 1
+flatnormals 35 46 39 2
+flatnormals 35 48 26 2
+flatnormals 35 50 6 1
