@@ -427,3 +427,31 @@ round 16 (lane leopard-ears, job agent/crew/leopard-ears-1, 2026-12-06): the sid
   ~/Documents/rpg-crew/leopard-full-2.
 - page rpg-review/2026-12-06-leopard-full-2: step 1 neck before | after (4x, 8x crop, 1x, left),
   step 2 jab and kick before | after per facing, 4x and 1x. The user's verdict: pending.
+
+== round 19 (2026-12-06, opus, lane rpg-lanes/leopard-game, job agent/crew/leopard-game-1) ==
+- roll on all fours (gather, bound, paws per facing): hand drawn torso and leg grids with the
+  accepted idle head and tail laid on (job s/roll.py, s/bake.py writes the band and roll_*.png).
+  px grade roll right 66, down 94, up 100; side reads as a leaping cat, down and up boxy.
+- page rpg-review/2026-12-07-leopard-game. The user's verdict (2026-12-07): "the roll is fully
+  fucked lolllll".
+
+== round 20 (2026-12-07, opus, lane rpg-lanes/leopard-game, job agent/crew/leopard-game-2) ==
+- cause of round 19: no pose source. Flat front and back grids cannot foreshorten a body on all
+  fours: down a pear with the head pasted on the belly and the tail sprouting from the top, up
+  an orange shirt with T arms; frames differed by 1-2 px, the trousers vanished.
+- method: agent/blender/leopard.py (round 7's leo7.py, take a only, round 4's surface helpers
+  inlined) with the roll: BOUNDS per frame (pitch, arch, lift, limb angles in the world from
+  straight down, spread); limbs spread before they swing (export's XYZ eulers swing first and
+  lose the spread of a limb reaching forward). Style (job w/style.py over the round 14
+  render.py port): coat sand over orange at lit 0.6 (shares match the idle), shins and feet
+  wine, wine inner lines, 2 px wine or ink dots from the decals plus a 4 px staggered lattice,
+  ink outline, the idle frame 0 heads pasted on the 3d head's bottom centre, notches and nubs
+  tidied, specks (px kinks' dark rule) removed outside the head. The stance cell stays.
+- checks: px kinks specks 0 all facings; grade down 100, up 94, right 90 (pillow on frame 3);
+  structure whole in all 18 cells; churn down 226 up 259 pass, right 316 over (the whole body
+  moves; the old roll was over too); no body px on the cell's last row (clip check).
+- judge (judge.txt as round 18): new over old in both orders; it named dark paw clumps (the
+  wine hind legs, near black in shade) and blocky front and back views.
+- never again: render.py caches samples per out dir: a changed tri in the same dir rendered the
+  old pose (clear the cache per run); a pose tuned without the per facing clip check cut paws.
+- page rpg-review/2026-12-07-leopard-game-2. The user's verdict: pending.

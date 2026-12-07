@@ -1,9 +1,10 @@
-//! one player form (human, wolf, cyborg or vampire) as data: weapon, cells, speeds and gauge
+//! one player form (human, wolf, cyborg, vampire or leopard) as data: weapon, cells, speeds, gauge
 
 const std = @import("std");
 const art = @import("../art.zig");
 const combat = @import("../combat.zig");
 const kits = @import("../kit.zig");
+const leopard_kit = @import("../kit/leopard.zig").kit;
 const Player = @import("../Player.zig");
 
 const Form = @This();
@@ -32,6 +33,8 @@ run: f32,
 dash: f32,
 dash_cost: f32,
 trail: Trail = .{},
+// the roll is two bounds, the second turning toward the stick (Player/Bound.zig)
+bounds: bool = false,
 idle_ticks: u32,
 drain: f32,
 can_parry: bool,
@@ -39,7 +42,7 @@ lantern: bool,
 digs: bool,
 kit: *const kits.Kit,
 
-pub const FormId = enum(u8) { human, wolf, cyborg, vampire };
+pub const FormId = enum(u8) { human, wolf, cyborg, vampire, leopard };
 
 pub fn cells(self: *const Form, scariness: u3) *const Cells {
     return &self.levels[@min(scariness -| 1, self.levels.len - 1)];
@@ -65,6 +68,14 @@ const vampire_levels = [1]Cells{.{
     .change_in = &art.vampire.change_in,
     .change_out = &art.vampire.change_out,
 }};
+
+fn leopard_level() Cells {
+    var level: Cells = .{ .look = art.leopard.look, .morph = art.leopard.morph };
+    level.bodies.set(.thrust, art.leopard.jab);
+    level.bodies.set(.sweep, art.leopard.kick);
+    return level;
+}
+const leopard_levels = [1]Cells{leopard_level()};
 
 pub const forms = std.enums.EnumArray(FormId, Form).init(.{
     .human = .{
@@ -133,6 +144,23 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .lantern = false,
         .digs = false,
         .kit = &kits.human,
+    },
+    .leopard = .{
+        .weapon = .strikes,
+        .look = art.leopard.look,
+        .levels = &leopard_levels,
+        .tiles_wide = 1,
+        .walk = 1.15,
+        .run = 2.1,
+        .dash = 2.6,
+        .dash_cost = 15,
+        .bounds = true,
+        .idle_ticks = Player.idle_frame_ticks,
+        .drain = 0.75,
+        .can_parry = false,
+        .lantern = false,
+        .digs = false,
+        .kit = &leopard_kit,
     },
 });
 

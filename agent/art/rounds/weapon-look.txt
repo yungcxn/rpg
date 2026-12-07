@@ -1,0 +1,34 @@
+weapon-look round 1 (crew weapon-look-1, 2026-12-07): draft of agent/art/rounds/weapon-look.txt
+(the job may only write its job dir: main moves it when the entry opens a round log).
+asked: the user 2026-12-07 (combat-old3 page): "the weapons look way to boring and some weapons
+  just end texturewise to the edges of the player sprite ... weapons need to be more special".
+what: concept mockups only (no game code): per blade 3 whole looks (blade, smear, hit, idle hint)
+  on the player's real right facing frames: chop (24,17 body, hands of chop_*_right), thrust
+  (60,17), the second heavy's sweep (32,13), a proposed hold on the idle body (61,0).
+drafts: mock.zig renders everything (blade shape functions in blade space, smears as shaped
+  polar bands, hits as clean line drawings); run.sh; strips pc/, page strips copied.
+today measured: the chop's follow through blade ends 4 px (rusty, saber) and 8 px (great) under
+  the 48 px cell: the cut the user saw.
+judge pass 1 saw only frames 0 2 4 of each 5 frame strip (it samples key frames): the slash
+  smear was never in its picture. Pass 2 used 3 frame strips: slash, contact, hit.
+judge pass 1 notes that changed the drawing: Hedgecutter b and c lost as "not rusty, a navy
+  chainsaw, the crescent mass lost"; truss "green ground through the holes reads as moss, the
+  ring looks pasted on"; lamp "a dark blade lost against the outline, the glow gone"; echo
+  "pink and purple is a new colour family, noise". Redrawn: rust bodies for b and c with real
+  smear mass, the truss closed (navy web), the lamp blade glowing warm, the echo in sky.
+never again: hits drawn as text stamps on the blade (invisible at 1x); a smear of constant width
+  round the hand (the user: "the smear is just a circle"); a dark blade on a glow weapon; holes
+  in a blade over grass; a colour family the player has not (pink, purple, green) on a blade.
+kept: the player's body px, the old3 hand marks and phase timing, the 16 colours.
+judge passes (crew judge, both orders, runs ~/Documents/rpg-crew/weapon-look-judge-1..5):
+  1 (contact frames only): a over today for all three blades; truss, lamp lost; b c echo tie.
+  2 (slash/contact/hit strips, after the redraws): all six Hedgecutter and Bridgebreaker looks
+    over today; a over b and c, c over b for both; Wren: swift over today, lamp tie, echo tie.
+  3 (Wren, echo replaced by a fan of feathers): lamp over today and over both; swift lost to
+    today ("so thin it reads as a wire"); fan tie. 4 (swift and fan 3 px, stroke drawn): swift
+    over today, lamp tie, fan lost ("a trident, a fork"). 5 (c as one feather shaped smear):
+    feather over today, over swift, over lamp.
+  the judge swings between runs on close Wren cases (lamp: over today in 3, tie in 4).
+picks: Hedgecutter a billhook, Bridgebreaker a girder, Wren c feather. verdict: waits.
+never again (added): a fan of separate shapes on the blade (reads as a fork); a 2 px curved
+  blade sampled per px (stairs into stripes): curved blades are strokes with whole px rows.

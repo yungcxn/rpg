@@ -8,6 +8,7 @@ const Herd = @import("robots/Herd.zig");
 const Blasters = @import("robots/Blasters.zig");
 const Tripods = @import("robots/Tripods.zig").Tripods;
 pub const Reel = @import("robots/Reel.zig");
+pub const Fatigue = @import("Fatigue.zig");
 pub const Moves = @import("robots/Moves.zig");
 const types = @import("robots/types.zig");
 const cre = @import("robots/creatures.zig");
@@ -62,8 +63,8 @@ const circle_steer = 2;
 pub const Robots = struct {
     n: usize = 0,
     kind: [max]Kind = @splat(.grazer),
-    home: [max][2]f32 = undefined,
-    pos: [max][2]f32 = undefined,
+    home: [max][2]f32 = @splat(.{ 0, 0 }),
+    pos: [max][2]f32 = @splat(.{ 0, 0 }),
     state: [max]State = @splat(.patrol),
     timer: [max]u16 = @splat(0),
     hp: [max]u8 = @splat(grazer.hp),
@@ -77,6 +78,7 @@ pub const Robots = struct {
     blasters: Blasters = .{},
     tripods: Tripods = .{},
     reels: [max]Reel = @splat(.{}),
+    fatigue: [max]Fatigue = @splat(.{}),
     walked: [max]bool = @splat(false),
     bump: [max]u8 = @splat(no_bump),
     quiet: bool = false,
@@ -288,6 +290,7 @@ pub const Robots = struct {
         r.poise_rest[i] = 0;
         r.walked[i] = false;
         r.bump[i] = no_bump;
+        r.fatigue[i] = .{};
         if (c.herd == .member) r.herd.reset(i);
         if (c.footing != null) {
             r.tripods.at(i).legs = 0;
@@ -315,6 +318,7 @@ pub const Robots = struct {
         if (c.footing != null) Moves.tick_legs(r, i);
         if (c.lawn != null) Moves.homecoming(r, i);
         if (c.winding) _ = r.reels[i].tick();
+        r.fatigue[i].tick();
         if (c.herd == .member) r.herd.tick_call(i);
         if (r.poise_rest[i] > 0) {
             r.poise_rest[i] -= 1;
@@ -698,6 +702,10 @@ pub const Robots = struct {
     }
 
     pub fn hit(r: *Robots, i: usize, from: [2]f32, damage: u8, poise: u8) Hit {
+        return r.hit_by(i, from, damage, poise, .none);
+    }
+
+    pub fn hit_by(r: *Robots, i: usize, from: [2]f32, damage: u8, poise: u8, b: Fatigue.Blow) Hit {
         if (!r.alive(i)) return .none;
         const c = r.row(i);
         const mid = r.middle(i);
@@ -709,7 +717,7 @@ pub const Robots = struct {
         };
         if (r.state[i] == .roll) return .clink;
         if (r.state[i] == .guard and !behind and poise < c.guard.?.holds) return .clink;
-        r.hp[i] -|= damage;
+        r.hp[i] -|= r.fatigue[i].land(Fatigue.face_of(away, r.face[i]), b, damage);
         if (r.hp[i] == 0) {
             r.state[i] = .down;
             r.drop_count(i);
@@ -887,5 +895,6 @@ test {
     _ = @import("robots/tests.zig");
     _ = @import("robots/special_tests.zig");
     _ = @import("robots/Reel.zig");
+    _ = Fatigue;
     _ = @import("robots/collie_tests.zig");
 }

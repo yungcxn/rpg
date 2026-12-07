@@ -12,7 +12,9 @@ const crab = @import("sounds/crab.zig");
 const wolf = @import("sounds/wolf.zig");
 const cyborg = @import("sounds/cyborg.zig");
 const vampire = @import("sounds/vampire.zig");
+const leopard = @import("sounds/leopard.zig");
 const robots = @import("sounds/robots.zig");
+const fatigue = @import("sounds/fatigue.zig");
 const weapons = @import("sounds/weapons.zig");
 const world = @import("sounds/world.zig");
 const voices = @import("sounds/voices.zig");
@@ -56,6 +58,13 @@ pub const Sfx = enum {
     sizzle_hit,
     swing_great,
     swing_saber,
+    swing_flick,
+    swing_whirl,
+    swing_late,
+    lunge_great,
+    saber_flick,
+    saber_whirl,
+    saber_late,
     bolt,
     bolt_hit,
     nova,
@@ -79,6 +88,8 @@ pub const Sfx = enum {
     vamp_out_sigh,
     vamp_out_heart,
     robot_down,
+    plate_crack,
+    plate_snap,
     pickup,
     page,
     voice_a,
@@ -126,6 +137,14 @@ pub const Sfx = enum {
     crab_whirr,
     crab_clink,
     crab_ring,
+    leo_pad,
+    leo_bound,
+    leo_thump,
+    leo_jab,
+    leo_kick,
+    leo_hiss,
+    leo_chuff,
+    leo_rasp,
     wolf_paw_grass,
     wolf_paw_path,
     wolf_paw_sand,
@@ -214,9 +233,11 @@ const families = .{
     world,
     weapons,
     robots,
+    fatigue,
     wolf,
     cyborg,
     vampire,
+    leopard,
     crab,
     places,
     tripod,

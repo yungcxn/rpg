@@ -1,0 +1,9 @@
+# long lunge (great, lane combat-old3): from px bladespec long_lunge_right, the drive
+# 16 px from the coil at full length, a flare at the tip
+# put at tile 164,0
+size 48 48
+frame hand 18 34 ang 0 len 14 style great
+frame hand 34 35 ang 1 len 14 style great streak 8
+frame hand 34 35 ang 1 len 14 style great
+frame hand 31 34 ang -7 len 13 style great
+frame hand 28 33 ang -65 len 14 style great

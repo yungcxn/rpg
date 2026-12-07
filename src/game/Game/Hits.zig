@@ -6,6 +6,7 @@ const world_mod = @import("../world.zig");
 const sfx = @import("../sfx.zig");
 const sounds = @import("sounds");
 const robots_mod = @import("../robots.zig");
+const Fatigue = @import("../Fatigue.zig");
 const combat = @import("../combat.zig");
 const spells = @import("../spells.zig");
 const tripod = @import("../tripod.zig");
@@ -32,6 +33,8 @@ pub const object_inset = 2;
 pub const object_size = 12;
 pub const soda_every_robot = 2;
 pub const bolt_glow_z = 20;
+pub const crack_sparks = 3;
+pub const snap_scrap = 6;
 
 // the sounds of each weapon class (sounds/weapons.zig, a row by the class's name)
 const weapon_sounds = blk: {
@@ -42,6 +45,26 @@ const weapon_sounds = blk: {
 
 pub fn sounds_of(w: combat.Weapon) sounds.WeaponSounds {
     return weapon_sounds.get(w);
+}
+
+// the swing a class's move starts with: its motion's own (a row field by the motion's name),
+// else the class's plain swing
+const Swings = std.enums.EnumArray(combat.Motion, sounds.Sfx);
+const swings = blk: {
+    var t: std.enums.EnumArray(combat.Weapon, Swings) = undefined;
+    for (std.enums.values(combat.Weapon)) |w| {
+        const pick = weapon_sounds.get(w);
+        var own: Swings = .initFill(pick.swing);
+        for (std.meta.fieldNames(@TypeOf(pick.motions))) |m| {
+            if (@field(pick.motions, m)) |s| own.set(@field(combat.Motion, m), s);
+        }
+        t.set(w, own);
+    }
+    break :blk t;
+};
+
+pub fn swing_of(w: combat.Weapon, m: combat.Motion) sounds.Sfx {
+    return swings.get(w).get(m);
 }
 
 pub fn strike(self: *Game, blade: [4]f32) void {
@@ -73,7 +96,8 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         const poise = guard_break(self, i, s.poise);
         const from = self.player.feet_middle();
         const sound = sounds_of(w).hit;
-        gain_mana(self, @floatFromInt(hit_robot(self, i, damage, poise, from, sound)));
+        const blow = Fatigue.blow_of(s.motion, self.player.move);
+        gain_mana(self, @floatFromInt(hit_machine(self, i, blow, damage, poise, from, sound)));
     }
     if (!had and (self.swing.landed or self.swing.robots != 0))
         self.edge.landed(w, self.player.move);
@@ -101,9 +125,21 @@ pub fn hit_dummy(self: *Game, side: i8, damage: u8) void {
 }
 
 pub fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sound: sfx.Sfx) u8 {
+    return hit_machine(self, i, .push, damage, poise, from, sound);
+}
+
+pub fn hit_machine(
+    self: *Game,
+    i: usize,
+    blow: Fatigue.Blow,
+    damage: u8,
+    poise: u8,
+    from: [2]f32,
+    sound: sfx.Sfx,
+) u8 {
     const m = self.robots.middle(i);
     const before = self.robots.hp[i];
-    const hit = self.robots.hit(i, from, damage, poise);
+    const hit = self.robots.hit_by(i, from, damage, poise, blow);
     const taken = before - self.robots.hp[i];
     const foot = m[1] + Game.feet_dy(self.robots.kind[i]);
     if (hit == .clink) {
@@ -127,6 +163,8 @@ pub fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sou
         return 0;
     }
     const down = hit == .down;
+    const plates = self.robots.fatigue[i];
+    if (plates.ago == 0) plate_off(self, plates.news, m, foot, from);
     impact_by(self, taken, down or hit == .broke);
     Effects.spark_off(self, m, foot, from, 5 + taken);
     Effects.spray_off(self, .oil, m, foot, from, 2 + @as(usize, taken));
@@ -148,6 +186,21 @@ pub fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sou
     self.play_at(wreck, m[0]);
     if (i % soda_every_robot == 0) Carry.spawn_drop(self, .{ m[0] - 8, m[1] - 8 }, .soda);
     return taken;
+}
+
+// a crack ticks and sheds a few sparks, a snap cracks loud and throws the plate's scrap
+fn plate_off(self: *Game, news: Fatigue.Mark, m: [2]f32, foot: f32, from: [2]f32) void {
+    switch (news) {
+        .cracked, .crazed => {
+            self.play_at(.plate_crack, m[0]);
+            Effects.spark_off(self, m, foot, from, crack_sparks);
+        },
+        .snapped => {
+            self.play_at(.plate_snap, m[0]);
+            Effects.burst_off(self, .scrap, m, foot, snap_scrap, 1.3);
+        },
+        else => {},
+    }
 }
 
 // `box` reaching `px` further ahead

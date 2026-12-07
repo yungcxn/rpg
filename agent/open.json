@@ -1,46 +1,18 @@
 {
   "entries": [
     {
-      "id": "leopard-game",
-      "title": "the leopard form in the game",
+      "id": "weapon-look",
+      "title": "weapons more special: bold looks and effects for the three blades",
       "state": "review",
-      "at": "2026-12-07 03:45",
+      "at": "2026-12-07 10:47",
       "after": [],
       "notes": [
-        "roll redone from a blender pose (leopard.py): crouch, dive, land; up reads roughest",
-        "page: roll old | new per facing, then idle, walk, jab, kick shots and sound clips",
-        "worktree rpg-lanes/leopard-game; result agent/crew/leopard-game-2/result.txt"
+        "4 steps: per blade today + a b c (blade, smear, hit, idle), then the three picks as a set",
+        "picks: Hedgecutter a billhook, Bridgebreaker a girder, Wren c feather (judge both orders)",
+        "sizes past the 48 cell per look in the steps' text (weapon-clip lane); mockups, no code"
       ],
-      "page": "2026-12-07-leopard-game-2",
-      "lane": "leopard-game"
-    },
-    {
-      "id": "combat-old3",
-      "title": "old three blades: back cut, turn, long lunge, held frames, smears",
-      "state": "review",
-      "at": "2026-12-07 04:05",
-      "after": [],
-      "notes": [
-        "13 branch moves before | after in game (tabs: game speed, phases, 1x), 7 swing pairs",
-        "q: which moves read better (per step left or right); weak: the rusty and saber lunge",
-        "round log agent/art/rounds/combat-old3.txt; result agent/crew/combat-old3-1"
-      ],
-      "page": "2026-12-07-combat-old3",
-      "lane": "combat-old3"
-    },
-    {
-      "id": "fatigue",
-      "title": "Fatigue: per-face cracks and hardening on machines, 3 pips above",
-      "state": "review",
-      "at": "2026-12-07 04:45",
-      "after": [],
-      "notes": [
-        "built, quick gate green; ask: keep the hard face glint (page step 2 j)?",
-        "goldens to recapture: poise_bar (pips over the hit grazer), maybe debug_view",
-        "result agent/crew/fatigue-1/result.txt; kb/mob-specialties.txt 309-321"
-      ],
-      "page": "2026-12-07-fatigue",
-      "lane": "fatigue"
+      "page": "2026-12-07-weapon-look",
+      "est": 120
     },
     {
       "id": "play-pad",
@@ -91,6 +63,36 @@
       ]
     },
     {
+      "id": "card-rollback-rewind",
+      "title": "Homesick rollback: a short freeze of all, then a line traces back",
+      "state": "running",
+      "at": "2026-12-07 10:14",
+      "after": [],
+      "notes": [
+        "high prio (the user 2026-12-07): next round, not now",
+        "\"a small freeze all and then a line trace back animation\" (taste.txt 2026-12-07)",
+        "the snap back today: cards/Homesick.zig, dust at both ends, sound home_snap"
+      ],
+      "job": "card-rewind-1",
+      "lane": "card-rewind",
+      "est": 45
+    },
+    {
+      "id": "vampire-eyes-fix",
+      "title": "vampire night ring misaligned: match the picked take c exactly",
+      "state": "running",
+      "at": "2026-12-07 10:14",
+      "after": [],
+      "notes": [
+        "high prio (the user 12-07): eye glow right; the night ring hangs off the head",
+        "bar: Trash/files/2026-12-04-vamp-wolf-2 take c; vampire-eyes-1/user-rejected-ring.png",
+        "anchor: the head centre per facing, not the eye px; main checks it beside take c first"
+      ],
+      "job": "vampire-eyes-2",
+      "lane": "vampire-eyes-2",
+      "est": 20
+    },
+    {
       "id": "lane-tests-not-gated",
       "title": "gate skips lane.zig tests: it imports png, so not standalone",
       "state": "idea",
@@ -100,20 +102,6 @@
         "run by hand: zig test --dep png -Mroot=agent/tools/lane.zig -Mpng=tools/png.zig"
       ],
       "est": 15
-    },
-    {
-      "id": "vampire-eyes-fix",
-      "title": "vampire night ring misaligned: match the picked take c exactly",
-      "state": "ready",
-      "at": "2026-12-07 03:50",
-      "after": [],
-      "notes": [
-        "high prio (the user 12-07): eye glow right; the night ring hangs off the head",
-        "bar: Trash/files/2026-12-04-vamp-wolf-2 take c; vampire-eyes-1/user-rejected-ring.png",
-        "anchor: the head centre per facing, not the eye px; main checks it beside take c first"
-      ],
-      "lane": "vampire-eyes",
-      "est": 20
     },
     {
       "id": "scratch-cleanup",
@@ -261,19 +249,6 @@
       "est": 40
     },
     {
-      "id": "card-rollback-rewind",
-      "title": "Homesick rollback: a short freeze of all, then a line traces back",
-      "state": "ready",
-      "at": "2026-12-07 04:00",
-      "after": [],
-      "notes": [
-        "high prio (the user 2026-12-07): next round, not now",
-        "\"a small freeze all and then a line trace back animation\" (taste.txt 2026-12-07)",
-        "the snap back today: cards/Homesick.zig, dust at both ends, sound home_snap"
-      ],
-      "est": 45
-    },
-    {
       "id": "crew-protocol",
       "title": "crew protocol gaps",
       "state": "idea",
@@ -357,6 +332,19 @@
         "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
       ],
       "est": 50
+    },
+    {
+      "id": "weapon-clip",
+      "title": "blades and smears cut off at the player cell's edge: give them room",
+      "state": "ready",
+      "at": "2026-12-07 10:13",
+      "after": [],
+      "notes": [
+        "high prio (12-07): \"some weapons just end texturewise to the edges of the player sprite\"",
+        "a test finds blade or smear ink on the cell edge (class, move, facing, phase), then fix",
+        "takes thrust-overlay-room (lunge streak past the 48 px overlay)"
+      ],
+      "est": 60
     },
     {
       "id": "map-host-tool",
@@ -633,8 +621,30 @@
       "est": 300
     },
     {
+      "id": "comments-pass",
+      "title": "src comment pass: ~1177 comment lines in 139 files",
+      "state": "ready",
+      "at": "2026-12-05 23:20",
+      "after": [],
+      "notes": [
+        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
+        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
+        "why lines allowed (the user 2026-12-06)"
+      ]
+    },
+    {
       "id": "morph-cyborg",
       "title": "cyborg morph in detail, in and back, effects and sounds",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
+      "after": [],
+      "notes": [
+        "kb/morphs.txt morph decisions"
+      ]
+    },
+    {
+      "id": "morph-leopard",
+      "title": "leopard morph in detail, in and back, effects and sounds",
       "state": "ready",
       "at": "2026-12-06 18:10",
       "after": [],
@@ -667,6 +677,40 @@
       ]
     },
     {
+      "id": "form-gates",
+      "title": "form gates: fire the werewolf runs through, mist only vampires pass",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "design.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "hit-numbers",
+      "title": "hit numbers that pop off and fall, the big ones not huge",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
+        "design.txt affinity line",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
+      "id": "knock-collide",
+      "title": "any knocked body hurts what it hits; knocked into you deals extra",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
+        "audit agent/crew/lost-work-1/result.txt"
+      ]
+    },
+    {
       "id": "tree-node-effects",
       "title": "tree nodes take effect: body, signal and hands branches",
       "state": "ready",
@@ -689,6 +733,18 @@
         "the 8: ambience-plan audio creatures debug-view features hands-tree pad ui (verbatim)"
       ],
       "lane": "agent-lean"
+    },
+    {
+      "id": "combat-frames",
+      "title": "combat: frames the branch moves lack",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [],
+      "notes": [
+        "branch moves reuse the motions back, sweep, thrust, chop; missing frames:",
+        "back cut strip, side cut turn frame, long greatsword lunge pose",
+        "a held frame for a late press, a smear per branch move"
+      ]
     },
     {
       "id": "dusk-mist-seam",
@@ -726,6 +782,17 @@
       ]
     },
     {
+      "id": "idea-leo-side-checks",
+      "title": "leopard checks for side and back views",
+      "state": "idea",
+      "at": "2026-12-06 17:10",
+      "after": [],
+      "notes": [
+        "checks14/15 assume facing down: 6 rosettes, a mark on every region",
+        "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
+      ]
+    },
+    {
       "id": "test-failed-exit-0",
       "title": "zig build test printed a failed command but exited 0",
       "state": "idea",
@@ -747,6 +814,26 @@
         "forms-plan.txt: no bats; design.txt (later): a bat swarm, and the tree has swarm_2",
         "faces agent/art/vampire/face_*.txt draw orange eyes; design.txt: red eyes always",
         "morphs.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
+      ]
+    },
+    {
+      "id": "cold-ring-hint-dead",
+      "title": "no ring is cold any more: no item reaches the cold_ring hint",
+      "state": "idea",
+      "at": "2026-12-06 18:00",
+      "after": [],
+      "notes": [
+        "animal-ring now changes into the leopard (leopard-game); test_cyborg checks the change"
+      ]
+    },
+    {
+      "id": "leopard-tree-nodes",
+      "title": "the leopard has no tree branch or nodes (55 menu spots all taken)",
+      "state": "idea",
+      "at": "2026-12-06 18:00",
+      "after": [],
+      "notes": [
+        "nodes.zig Form has leopard but Branch has none; needs menu spots and art first"
       ]
     },
     {
@@ -803,6 +890,28 @@
         "209 lines of the 03eb82b design.txt are not verbatim in main's agent/ (158751b)",
         "gone: first enemy 2026-11-29 (a full heart per hit, 4 sword hits), 5 user quotes",
         "the quotes and how found: agent/crew/agent-lean-3/result.txt (noticed)"
+      ]
+    },
+    {
+      "id": "decls-flake-under-load",
+      "title": "decls gate step over 2000 ms once under load",
+      "state": "idea",
+      "at": "2026-12-07 02:30",
+      "after": [],
+      "notes": [
+        "lane gate run 1: scene/robot.zig tops 2753 ms (sema 5163 ms), run 2: green (3.7 s)",
+        "a timing bar in the gate fails when other lanes load the machine"
+      ]
+    },
+    {
+      "id": "leopard-coat-on-sand",
+      "title": "the leopard's sand coat melts into sand paths",
+      "state": "idea",
+      "at": "2026-12-07 02:30",
+      "after": [],
+      "notes": [
+        "seen in game shots (leopard-game-2): on the path the sand coat and the path's sand",
+        "share a tone; only the ink outline and the wine legs carry it there"
       ]
     },
     {
@@ -968,6 +1077,18 @@
       ]
     },
     {
+      "id": "golden-bless-drift",
+      "title": "goldens drift: a bless rewrites 14 files, drops grade lines",
+      "state": "idea",
+      "at": "2026-12-07 03:08",
+      "after": [],
+      "notes": [
+        "seen in lane combat-old3: zig build test passes, -Dbless still rewrites sound rms/peak",
+        "(0.1-0.2 db) in 13 scenarios, reorders clipped.txt, drops the kite lines in grades.txt",
+        "bless on main after a look so a lane's bless shows only its own change"
+      ]
+    },
+    {
       "id": "hint-under-bag",
       "title": "the item hint under the pickup toast is still covered by the open bag",
       "state": "idea",
@@ -978,18 +1099,60 @@
       ]
     },
     {
-      "id": "comments-pass",
-      "title": "src comment pass: ~1177 comment lines in 139 files",
-      "state": "ready",
-      "at": "2026-12-05 23:20",
-      "after": [
-        "combat-old3",
-        "leopard-game"
-      ],
+      "id": "ctl-kind-slots",
+      "title": "ctl kind to a banger or tripod skips its slot: a panic",
+      "state": "idea",
+      "at": "2026-12-07 04:30",
+      "after": [],
       "notes": [
-        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
-        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
-        "why lines allowed (the user 2026-12-06)"
+        "kind 5 banger then a patrol tick: index 255 out of bounds in robots.zig brace",
+        "control.zig kind sets kind, hp, poise only; Robots.init adds blasters and tripods",
+        "found by lane fatigue (shots script); worked around by holding it in recover"
+      ]
+    },
+    {
+      "id": "undefined-in-game",
+      "title": "Game copies compared by value still hold undefined floats (spells.pos)",
+      "state": "idea",
+      "at": "2026-12-07 04:30",
+      "after": [],
+      "notes": [
+        "debug.zig test expectEqual(twin, g): NaN garbage in Player.trail failed it",
+        "lane fatigue zeroed Player.trail and Robots home, pos; spells.pos is still undefined",
+        "the fail came only from a stack layout change: fill the rest or compare bytes"
+      ]
+    },
+    {
+      "id": "px-free-reserved",
+      "title": "px free lists empty tiles that a block reserves (wolf claw frame 0)",
+      "state": "idea",
+      "at": "2026-12-07 04:55",
+      "after": [],
+      "notes": [
+        "sword.block(3) at 20,46: frame 0 cols 20-22 must stay empty (art.zig claw test)",
+        "px free 4 2 offered them; lane fatigue put pips there, the art test caught it",
+        "free could read reserved rects from the art tables, or the test name them"
+      ]
+    },
+    {
+      "id": "judge-smear-frames",
+      "title": "art judge sees frames 0, 2, 4 of 5: misses the slash smear",
+      "state": "idea",
+      "at": "2026-12-07 10:52",
+      "after": [],
+      "notes": [
+        "weapon-look-1: smear cases need the frames that matter;",
+        "the judge also swings between runs on close cases (lamp vs today: win, then tie)"
+      ]
+    },
+    {
+      "id": "review-pane-letters",
+      "title": "review.js letters panes a-d: take a pane label field",
+      "state": "idea",
+      "at": "2026-12-07 10:52",
+      "after": [],
+      "notes": [
+        "weapon-look page carries a wl_relabel helper for now / a / b / c"
       ]
     },
     {
@@ -1033,55 +1196,15 @@
       ]
     },
     {
-      "id": "morph-leopard",
-      "title": "leopard morph in detail, in and back, effects and sounds",
+      "id": "combo-sounds",
+      "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
       "state": "ready",
-      "at": "2026-12-06 18:10",
+      "at": "2026-12-07 01:15",
       "after": [
-        "leopard-game"
+        "hit-numbers"
       ],
       "notes": [
-        "kb/morphs.txt morph decisions"
-      ]
-    },
-    {
-      "id": "form-gates",
-      "title": "form gates: fire the werewolf runs through, mist only vampires pass",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [
-        "leopard-game"
-      ],
-      "notes": [
-        "design.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "hit-numbers",
-      "title": "hit numbers that pop off and fall, the big ones not huge",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [
-        "combat-old3"
-      ],
-      "notes": [
-        "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
-        "design.txt affinity line",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "knock-collide",
-      "title": "any knocked body hurts what it hits; knocked into you deals extra",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [
-        "combat-old3"
-      ],
-      "notes": [
-        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
-        "audit agent/crew/lost-work-1/result.txt"
+        "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
       ]
     },
     {
@@ -1156,7 +1279,6 @@
       "state": "idea",
       "at": "2026-12-05 00:00",
       "after": [
-        "leopard-game",
         "cyborg-game"
       ],
       "notes": [
@@ -1176,20 +1298,6 @@
       ]
     },
     {
-      "id": "combat-frames",
-      "title": "combat: frames the branch moves lack",
-      "state": "idea",
-      "at": "2026-12-06 00:00",
-      "after": [
-        "combat-old3"
-      ],
-      "notes": [
-        "branch moves reuse the motions back, sweep, thrust, chop; missing frames:",
-        "back cut strip, side cut turn frame, long greatsword lunge pose",
-        "a held frame for a late press, a smear per branch move"
-      ]
-    },
-    {
       "id": "verify-explore-numbers",
       "title": "kb: verify.txt player walk numbers are stale",
       "state": "idea",
@@ -1201,19 +1309,6 @@
         "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
         "2026-12-06 with the cyborg form; over 20 s: find a reduction",
         "the explorer prints the line now (tests/explore.zig)"
-      ]
-    },
-    {
-      "id": "idea-leo-side-checks",
-      "title": "leopard checks for side and back views",
-      "state": "idea",
-      "at": "2026-12-06 17:10",
-      "after": [
-        "leopard-game"
-      ],
-      "notes": [
-        "checks14/15 assume facing down: 6 rosettes, a mark on every region",
-        "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
       ]
     },
     {
@@ -1240,18 +1335,6 @@
       "notes": [
         "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
         "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "combo-sounds",
-      "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
-      "state": "ready",
-      "at": "2026-12-07 01:15",
-      "after": [
-        "hit-numbers"
-      ],
-      "notes": [
-        "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
       ]
     },
     {

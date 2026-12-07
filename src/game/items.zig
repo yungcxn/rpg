@@ -86,9 +86,9 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
         .strain = .vampire,
         .form = .vampire,
     }),
-    .animal_ring = ring("Animal-ring", "Cold. It cannot change you yet.", art.items.animal_ring, .{
+    .animal_ring = ring("Animal-ring", "Worn: change into the leopard.", art.items.animal_ring, .{
         .strain = .leopard,
-        .form = null,
+        .form = .leopard,
     }),
     .spark_scroll = scroll("Spark scroll", "In hand: attack casts bolts.", .spark),
     .burst_scroll = scroll("Burst scroll", "In hand: attack casts bursts.", .burst),

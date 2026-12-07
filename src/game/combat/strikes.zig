@@ -1,0 +1,100 @@
+//! the leopard's strike chain: jab, jab, kick; a big kick for heavy and charged, the bound's kick
+
+const combat = @import("../combat.zig");
+const Spec = combat.Spec;
+const Move = combat.Move;
+
+// fists and feet, no blade (claws stay in until a later level): quick and cheap, the most
+// hits a second of the forms; jab bodies on thrust, kick bodies on sweep (Form.Cells.bodies)
+pub const moves = .{
+    .light1 = jab(18),
+    .light2 = jab(20),
+    .light3 = .{
+        .windup = 5,
+        .active = 5,
+        .recover = 12,
+        .motion = .sweep,
+        .damage = 2,
+        .reach = 24,
+        .sweep = 24,
+        .step = 1.6,
+        .stamina = 14,
+        .chain_from = 12,
+        .cancel_from = 14,
+    },
+    .heavy = big_kick(9, .heavy2),
+    .heavy2 = big_kick(7, .heavy),
+    .charge = .{ .motion = .sweep },
+    .charged = .{
+        .windup = 10,
+        .active = 7,
+        .recover = 16,
+        .motion = .sweep,
+        .reach = 28,
+        .sweep = 28,
+        .step = 2.4,
+        .stamina = 35,
+    },
+    .roll_attack = .{
+        .windup = 3,
+        .active = 5,
+        .recover = 10,
+        .motion = .sweep,
+        .reach = 24,
+        .sweep = 22,
+        .step = 2.2,
+        .stamina = 10,
+        .chain_from = 8,
+        .cancel_from = 11,
+    },
+    .sprint_attack = .{
+        .windup = 4,
+        .active = 6,
+        .recover = 10,
+        .motion = .thrust,
+        .reach = 22,
+        .sweep = 18,
+        .step = 2.4,
+        .stamina = 14,
+        .chain_from = 10,
+        .cancel_from = 13,
+    },
+    .riposte = .{ .windup = 6, .active = 6, .recover = 14, .motion = .sweep, .reach = 22 },
+    .parry = .{ .windup = 2, .recover = 22, .motion = .thrust },
+};
+
+fn jab(comptime reach: f32) Spec {
+    return .{
+        .windup = 3,
+        .active = 4,
+        .recover = 7,
+        .motion = .thrust,
+        .damage = 1,
+        .poise = 1,
+        .reach = reach,
+        .sweep = 16,
+        .step = 1.0,
+        .stamina = 8,
+        .chain_from = 7,
+        .cancel_from = 9,
+    };
+}
+
+fn big_kick(comptime windup: u16, comptime next: Move) Spec {
+    return .{
+        .windup = windup,
+        .active = 6,
+        .recover = 16,
+        .motion = .sweep,
+        .damage = 2,
+        .poise = 3,
+        .reach = 26,
+        .sweep = 26,
+        .step = 2.0,
+        .stamina = 25,
+        .chain_from = 18,
+        .cancel_from = 22,
+        .chain = .light1,
+        .chain_heavy = next,
+    };
+}

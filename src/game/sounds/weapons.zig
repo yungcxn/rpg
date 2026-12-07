@@ -6,15 +6,33 @@ const Sfx = @import("../sounds.zig").Sfx;
 const Seg = recipe.Seg;
 
 // per weapon class (combat.Weapon, by name): its swing, its blow on a robot, the ring of a
-// blow a guard turns (null: the plain clink, the crab's own)
-pub const Pick = struct { swing: Sfx, hit: Sfx, clink: ?Sfx = null };
+// blow a guard turns (null: the plain clink, the crab's own), and the swings of its own
+// motions (combat.Motion, by name) where they differ from the plain one
+pub const Pick = struct { swing: Sfx, hit: Sfx, clink: ?Sfx = null, motions: Motions = .{} };
+pub const Motions = struct {
+    back_cut: ?Sfx = null,
+    turn: ?Sfx = null,
+    long_lunge: ?Sfx = null,
+    held: ?Sfx = null,
+};
 pub const picks = .{
-    .rusty = Pick{ .swing = .swing, .hit = .clank },
-    .great = Pick{ .swing = .swing_great, .hit = .clank_heavy },
-    .saber = Pick{ .swing = .swing_saber, .hit = .sizzle_hit },
+    .rusty = Pick{ .swing = .swing, .hit = .clank, .motions = .{
+        .back_cut = .swing_flick,
+        .turn = .swing_whirl,
+        .held = .swing_late,
+    } },
+    .great = Pick{ .swing = .swing_great, .hit = .clank_heavy, .motions = .{
+        .long_lunge = .lunge_great,
+    } },
+    .saber = Pick{ .swing = .swing_saber, .hit = .sizzle_hit, .motions = .{
+        .back_cut = .saber_flick,
+        .turn = .saber_whirl,
+        .held = .saber_late,
+    } },
     .spark = Pick{ .swing = .claw, .hit = .rake },
     .burst = Pick{ .swing = .claw, .hit = .rake },
     .claws = Pick{ .swing = .claw, .hit = .rake, .clink = .wolf_scrape },
+    .strikes = Pick{ .swing = .claw, .hit = .thwack },
     .spear = Pick{ .swing = .swing, .hit = .clank },
     .daggers = Pick{ .swing = .swing, .hit = .clank },
     .maul = Pick{ .swing = .swing, .hit = .clank },
@@ -76,6 +94,169 @@ pub const swing_saber: []const Seg = &.{
         .freq = 230,
         .freq_end = 170,
         .vol = 0.1,
+        .vol_end = 0.02,
+        .detune = 30,
+        .vibrato_hz = 35,
+        .vibrato = 0.03,
+    },
+    .{ .wave = .noise, .dur = 0.06, .freq = 9000, .vol = 0.05, .soft = 0.5 },
+};
+// the back cut: a short high flick as the blade whips up and away
+pub const swing_flick: []const Seg = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.03,
+        .freq = 4000,
+        .freq_end = 11000,
+        .vol = 0.04,
+        .vol_end = 0.15,
+        .soft = 0.55,
+    },
+    .{ .wave = .noise, .dur = 0.07, .freq = 11000, .freq_end = 3000, .vol = 0.15, .soft = 0.5 },
+    .{ .wave = .triangle, .dur = 0.06, .freq = 2400, .freq_end = 2200, .vol = 0.025, .soft = 0.8 },
+};
+// the turn: the spin passes the ear twice, the second pass the cut
+pub const swing_whirl: []const Seg = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.07,
+        .freq = 1500,
+        .freq_end = 4000,
+        .vol = 0.03,
+        .vol_end = 0.1,
+        .soft = 0.45,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.06,
+        .freq = 4000,
+        .freq_end = 2500,
+        .vol = 0.1,
+        .vol_end = 0.06,
+        .soft = 0.45,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.05,
+        .freq = 3000,
+        .freq_end = 9500,
+        .vol = 0.06,
+        .vol_end = 0.17,
+        .soft = 0.5,
+    },
+    .{ .wave = .noise, .dur = 0.1, .freq = 9500, .freq_end = 1800, .vol = 0.17, .soft = 0.45 },
+    .{ .wave = .triangle, .dur = 0.1, .freq = 1900, .freq_end = 1700, .vol = 0.03, .soft = 0.8 },
+};
+// the late chop: a low draw while the coil holds, then the cut
+pub const swing_late: []const Seg = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.08,
+        .freq = 800,
+        .freq_end = 2000,
+        .vol = 0,
+        .vol_end = 0.06,
+        .soft = 0.3,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.04,
+        .freq = 2500,
+        .freq_end = 9000,
+        .vol = 0.06,
+        .vol_end = 0.17,
+        .soft = 0.5,
+    },
+    .{ .wave = .noise, .dur = 0.1, .freq = 9000, .freq_end = 1800, .vol = 0.17, .soft = 0.45 },
+    .{ .wave = .triangle, .dur = 0.12, .freq = 1700, .freq_end = 1550, .vol = 0.035, .soft = 0.8 },
+};
+// the greatsword's long lunge: the back foot plants, the coil, the drive
+pub const lunge_great: []const Seg = &.{
+    .{ .wave = .triangle, .dur = 0.06, .freq = 140, .freq_end = 90, .vol = 0.2, .detune = 20 },
+    .{
+        .wave = .noise,
+        .dur = 0.14,
+        .freq = 600,
+        .freq_end = 1500,
+        .vol = 0.04,
+        .vol_end = 0.08,
+        .soft = 0.3,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.08,
+        .freq = 1500,
+        .freq_end = 5500,
+        .vol = 0.08,
+        .vol_end = 0.22,
+        .soft = 0.4,
+    },
+    .{ .wave = .noise, .dur = 0.13, .freq = 5500, .freq_end = 1000, .vol = 0.22, .soft = 0.4 },
+    .{ .wave = .triangle, .dur = 0.08, .freq = 380, .freq_end = 280, .vol = 0.06 },
+};
+// the saber's: its hum bent by the move (a quick rise, a doppler, a gathering)
+pub const saber_flick: []const Seg = &.{
+    .{
+        .wave = .pulse,
+        .duty = 0.5,
+        .dur = 0.12,
+        .freq = 260,
+        .freq_end = 340,
+        .vol = 0.1,
+        .vol_end = 0.02,
+        .detune = 30,
+        .vibrato_hz = 35,
+        .vibrato = 0.03,
+    },
+    .{ .wave = .noise, .dur = 0.04, .freq = 9000, .vol = 0.05, .soft = 0.5 },
+};
+pub const saber_whirl: []const Seg = &.{
+    .{
+        .wave = .pulse,
+        .duty = 0.5,
+        .dur = 0.12,
+        .freq = 190,
+        .freq_end = 260,
+        .vol = 0.05,
+        .vol_end = 0.11,
+        .detune = 30,
+        .vibrato_hz = 35,
+        .vibrato = 0.03,
+    },
+    .{
+        .wave = .pulse,
+        .duty = 0.5,
+        .dur = 0.14,
+        .freq = 260,
+        .freq_end = 160,
+        .vol = 0.11,
+        .vol_end = 0.02,
+        .detune = 30,
+        .vibrato_hz = 35,
+        .vibrato = 0.03,
+    },
+    .{ .wave = .noise, .dur = 0.05, .freq = 9000, .vol = 0.04, .soft = 0.5 },
+};
+pub const saber_late: []const Seg = &.{
+    .{
+        .wave = .pulse,
+        .duty = 0.5,
+        .dur = 0.08,
+        .freq = 140,
+        .freq_end = 170,
+        .vol = 0,
+        .vol_end = 0.06,
+        .detune = 30,
+        .vibrato_hz = 20,
+        .vibrato = 0.02,
+    },
+    .{
+        .wave = .pulse,
+        .duty = 0.5,
+        .dur = 0.16,
+        .freq = 240,
+        .freq_end = 165,
+        .vol = 0.11,
         .vol_end = 0.02,
         .detune = 30,
         .vibrato_hz = 35,

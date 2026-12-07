@@ -84,7 +84,7 @@ test "no ring in hand: the morph key huffs, the left slot blinks, a hint says wh
     g.step(util.press(.left_hand));
     g.step(.empty);
     g.step(util.press(.morph));
-    try t.expect(g.player.mode != .morph and g.hint == .cold_ring);
+    try t.expect(g.player.mode == .morph and g.player.morph_to == .leopard);
 }
 
 test "dev start: every ring and scroll, the moon-ring active; a fresh start owns none" {

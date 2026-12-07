@@ -1,0 +1,9 @@
+# turn (sword, lane combat-old3): hand tuned on the turn_right marks: trailing low behind
+# the spin, a wide flat smear round the front, straight out, carried round, lowered
+# put at tile 134,0
+size 48 48
+frame hand 28 33 ang 165 len 11
+frame hand 30 32 ang 20 smear 26 -6 40 125 62 6
+frame hand 31 32 ang 0 smear 26 -6 40 100 45 3
+frame hand 30 32 ang -40 len 10
+frame hand 28 33 ang 30 len 10

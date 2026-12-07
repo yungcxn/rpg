@@ -497,3 +497,8 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-07 card perks (page 2026-12-07-card-perks): "card perks in play are nice, the rollback card
   where you rollback what happened could have a small freeze all and then a line trace back
   animation" (kept as built on the Q&A: pose b, shield, triggers stand up after 10 s)
+2026-12-07 reviews (pages leopard-game-2, combat-old3, fatigue): "leo review is done and nice,
+  combat review: the weapons look way to boring and some weapons just end texturewise to the
+  edges of the player sprite. sounds are okay but weapons need to be more special. fatigue is
+  nice." (leopard and fatigue as built, glint kept; old3 moves and swings kept, the blades'
+  look and their clipping at the cell edge rejected)

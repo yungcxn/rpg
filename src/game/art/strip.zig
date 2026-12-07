@@ -19,7 +19,7 @@ pub const Strip = struct {
 pub const Strips = std.enums.EnumArray(Dir, Strip);
 // one held frame of a timed strip: a change whose frames last unevenly or come back
 pub const Beat = struct { frame: u8, ticks: u8 };
-pub const Arc = enum { swing, back, chop, thrust, sweep, stab };
+pub const Arc = enum { swing, back, chop, thrust, sweep, stab, back_cut, turn, long_lunge };
 
 pub const Look = struct {
     idle: Strips,

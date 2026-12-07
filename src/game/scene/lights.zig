@@ -9,6 +9,7 @@ const Game = @import("../Game.zig");
 const View = @import("View.zig");
 const Lantern = @import("../Game/Lantern.zig");
 const VampireChange = @import("../Game/VampireChange.zig");
+const Leopard = @import("../Game/Leopard.zig");
 const lighting = @import("../lighting.zig");
 const items = @import("../items.zig");
 const ambience = @import("../ambience.zig");
@@ -105,6 +106,10 @@ pub fn lights(
     };
 
     if (VampireChange.light(game, me)) |l| if (n < out.len) {
+        out[n] = l;
+        n += 1;
+    };
+    if (Leopard.light(game, me)) |l| if (n < out.len) {
         out[n] = l;
         n += 1;
     };

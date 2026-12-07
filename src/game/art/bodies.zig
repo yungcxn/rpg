@@ -12,6 +12,7 @@ const Strip = strip_file.Strip;
 const Strips = strip_file.Strips;
 const Arc = strip_file.Arc;
 const Look = strip_file.Look;
+const Smear = @import("../combat.zig").Smear;
 
 pub const player = struct {
     pub const idle = std.enums.EnumArray(Dir, Strip).init(.{
@@ -92,6 +93,31 @@ pub const player = struct {
             .right = wide(80, 13, 4),
             .left = wide(92, 13, 4),
         }),
+        .back_cut = .init(.{
+            .down = wide(164, 9, 4),
+            .up = wide(176, 9, 4),
+            .right = wide(188, 9, 4),
+            .left = wide(104, 11, 4),
+        }),
+        .turn = .init(.{
+            .down = wide(104, 9, 5),
+            .up = wide(119, 9, 5),
+            .right = wide(134, 9, 5),
+            .left = wide(149, 9, 5),
+        }),
+        .long_lunge = .init(.{
+            .down = wide(116, 11, 4),
+            .up = wide(128, 11, 4),
+            .right = wide(140, 11, 4),
+            .left = wide(152, 11, 4),
+        }),
+    });
+    // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
+    pub const held = std.enums.EnumArray(Dir, Strip).init(.{
+        .down = wide(164, 11, 4),
+        .up = wide(176, 11, 4),
+        .right = wide(188, 11, 4),
+        .left = wide(104, 13, 4),
     });
 
     fn row4(tx: u8) Strip {
@@ -117,27 +143,94 @@ pub const player = struct {
 pub const sword = struct {
     pub const frames = 5;
     const Blocks = std.enums.EnumArray(Arc, [2]u8);
+    // a class never shows the branch arcs it has no move for: those point at its nearest arc
     const classes = [_]Blocks{
-        blade(0, .{ 36, 35 }, .{ 0, 85 }),
-        blade(15, .{ 51, 35 }, .{ 15, 85 }),
-        blade(30, .{ 30, 65 }, .{ 66, 35 }),
+        blade(0, .{ 36, 35 }, .{ 0, 85 }, .{ .back_cut = .{ 104, 0 }, .turn = .{ 134, 0 } }),
+        blade(15, .{ 51, 35 }, .{ 15, 85 }, .{ .long_lunge = .{ 164, 0 } }),
+        blade(30, .{ 30, 65 }, .{ 66, 35 }, .{ .back_cut = .{ 119, 0 }, .turn = .{ 149, 0 } }),
         .initFill(.{ 20, 46 }),
     };
     pub const pounce = [2]u8{ 74, 46 };
 
-    fn blade(tx: u8, sweep: [2]u8, stab: [2]u8) Blocks {
-        return .init(.{
+    fn blade(tx: u8, sweep: [2]u8, stab: [2]u8, own: anytype) Blocks {
+        var out = Blocks.init(.{
             .swing = .{ tx, 65 },
             .back = .{ tx, 76 },
             .chop = .{ 45 + tx, 76 },
             .thrust = .{ tx, 85 },
             .sweep = sweep,
             .stab = stab,
+            .back_cut = .{ tx, 76 },
+            .turn = sweep,
+            .long_lunge = .{ tx, 85 },
         });
+        for (std.meta.fieldNames(@TypeOf(own))) |a| out.set(@field(Arc, a), @field(own, a));
+        return out;
     }
 
     pub fn block(class: u8, arc: Arc) [2]u8 {
         return classes[class].get(arc);
+    }
+
+    // a move's own crescent: the blade's slash and contact frames (phases 1 and 2) redrawn
+    // with it, each facing's pair of cells at its own tile
+    pub const Smeared = struct { right: [2]u8, down: [2]u8, up: [2]u8 };
+    pub const smeared_phases = [2]u32{ 1, 2 };
+    const Sets = std.enums.EnumArray(Smear, ?Smeared);
+    const sets = [_]Sets{
+        .init(.{
+            .baked = null,
+            .late = stacked(179),
+            .finisher = stacked(191),
+            .late_heavy = null,
+            .lunge = in_row(152),
+        }),
+        .init(.{
+            .baked = null,
+            .late = null,
+            .finisher = stacked(197),
+            .late_heavy = in_row(134),
+            .lunge = null,
+        }),
+        .init(.{
+            .baked = null,
+            .late = stacked(185),
+            .finisher = in_row(116),
+            .late_heavy = null,
+            .lunge = in_row(170),
+        }),
+    };
+
+    fn stacked(tx: u8) Smeared {
+        return .{ .right = .{ tx, 0 }, .down = .{ tx, 3 }, .up = .{ tx, 6 } };
+    }
+
+    fn in_row(tx: u8) Smeared {
+        return .{ .right = .{ tx, 13 }, .down = .{ tx + 6, 13 }, .up = .{ tx + 12, 13 } };
+    }
+
+    pub fn smeared(class: u8, smear: Smear) ?Smeared {
+        if (class >= sets.len) return null;
+        return sets[class].get(smear);
+    }
+
+    // the cell a blade shows on a phase: the block's, or on the slash and contact the
+    // move's own smear's
+    pub fn frame(b: [2]u8, own: ?Smeared, dir: Dir, phase: u32) u32 {
+        if (own) |s| if (phase >= smeared_phases[0] and phase <= smeared_phases[1]) {
+            const at = switch (dir) {
+                .right, .left => s.right,
+                .down => s.down,
+                .up => s.up,
+            };
+            const k: u8 = @intCast(phase - smeared_phases[0]);
+            return glowing(cell(at[0] + 3 * k, at[1]));
+        };
+        return switch (dir) {
+            .right, .left => right(b)[phase],
+            .down => down(b)[phase],
+            .up => up(b)[phase],
+        };
     }
 
     pub fn right(b: [2]u8) [frames]u32 {
