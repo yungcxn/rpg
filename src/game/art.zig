@@ -141,7 +141,8 @@ pub fn debug_line(c: palette.Color, down: bool) u32 {
 
 test "sheet header and emptiness" {
     try std.testing.expectEqual(@as(u32, 416), sheet.w);
-    try std.testing.expectEqual(@as(u32, 2560), sheet.h);
+    // the drawn 2560 rows, then the blade pack's (kb/blade-atlas.txt), in the u8 tile range
+    try std.testing.expect(sheet.h > 2560 and sheet.h <= 256 * tile_px);
     try std.testing.expectEqual(@as(u32, 3328 / 2), material.w);
     try std.testing.expectEqual(sheet.h, material.h);
     comptime {
@@ -237,30 +238,26 @@ fn block_drawn(tx: usize, ty: usize, w: usize, h: usize) bool {
     return false;
 }
 
-fn sword_drawn(b: [2]u8, frame: usize, strip: usize) bool {
-    const w, const h = sword.cell_tiles;
-    return block_drawn(b[0] + w * frame, b[1] + h * strip, w, h);
-}
-
 test "every arc has drawn bodies and blades for every facing and weapon" {
     for (std.enums.values(Arc)) |a| {
         for (std.enums.values(Dir)) |d| {
             const s = player.arcs.get(a).get(d);
             for (0..s.frames) |f| try std.testing.expect(block_drawn(s.tx + f * s.w, s.ty, s.w, 2));
         }
-        for (0..3) |w| {
+        for (0..3) |w| for (std.enums.values(Dir)) |d| for (0..sword.frames) |f| {
             const b = sword.block(@intCast(w), a);
-            for (0..sword.frames) |f| for (0..3) |strip| {
-                try std.testing.expect(sword_drawn(b, f, strip));
-            };
-        }
+            const shown = sword.frame(b, null, d, @intCast(f)) orelse return error.NoBlade;
+            const c: Cell = @bitCast(shown.cell);
+            try std.testing.expect(block_drawn(c.tx, c.ty, shown.w, shown.h));
+        };
     }
 }
 
 test "the wolf's claw blocks: marks on strike, contact and fade, clear on wind up and recover" {
-    for ([_][2]u8{ sword.block(3, .swing), sword.pounce }) |b| for (0..3) |strip| {
+    const claws = [_]sword.Source{ sword.block(3, .swing), sword.pounce };
+    for (claws) |b| for (std.enums.values(Dir)) |d| {
         for (0..sword.frames) |f| {
-            const drawn = sword_drawn(b, f, strip);
+            const drawn = sword.frame(b, null, d, @intCast(f)) != null;
             try std.testing.expectEqual(f > 0 and f < sword.frames - 1, drawn);
         }
     };

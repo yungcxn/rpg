@@ -1,0 +1,25 @@
+blade atlas: the packed store of every blade, claw and smear frame (the user 2026-12-07: one 80 px
+cell for all, stored packed; kb/design.txt blade room). Plan by the main session 2026-12-07.
+
+numbers (measured 2026-12-07 on assets/sheet.png): the 64 px blade band (rows 80-139 cols 104-207,
+6240 tiles) has ink in 1229 tiles (20 %, 39119 px). Whole 80 px cells for 7 classes x 3 looks x
+every arc, facing and phase: ~45k tiles, past the u8 tile range (sheet 208x160 of 256x256).
+Trimmed to ink tiles: ~13 % of an 80 cell, ~6-9k tiles: fits rows 160-255 (208 x 96 = 20k).
+
+design:
+- sources: agent/art/blades/*.txt specs (and the claw specs); never put by hand into sheet.png.
+  The build renders them (px blade's renderer, shared by a module rooted in agent/tools: zig
+  rejects imports outside a module root) and packs each frame's ink box (whole tiles) into the
+  sheet's rows 160-255; tools/sheet.zig appends that pack under sheet.png before it bakes colors
+  and material, so normals and elevation work as for every sprite. Derived only (.zig-cache).
+- a frame table blob (tools/blob.zig, layout stamp): per class, look, arc, facing, phase and per
+  smear set: tile x, y, w, h and the box's offset in the 80 px cell. The game reads it at comptime.
+- feet: shadows and sort count from Size feet fields relative to the quad. A trimmed box needs
+  signed offsets both ways: Size re-laid as w u6, h u6, screen, flat, block, menu, unlit, tint u4
+  (21 bits), feet_up i6 (px above the quad bottom, negative below), feet_x i5. A box whose feet
+  offset would pass i6 / i5 grows toward the feet at pack time (a comptime check per frame).
+- the draw (scene/player.zig): cell origin + box offset, size w x h, feet from the offsets.
+- the 64 px band in sheet.png (rows 80-139 cols 104-207) is cleared after: 6k tiles back.
+- verify: golden images unchanged after the switch (the same pixels from a new store); a pack test
+  (each frame's ink inside its box, no two boxes overlap, all inside rows 160-255); weapon-clip's
+  edge test on the 80 px cell; feet ranges checked at comptime.

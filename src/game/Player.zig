@@ -539,7 +539,7 @@ fn pose(self: *const Player) *const Pose {
     return poses.getPtrConst(self.spec().motion);
 }
 
-pub fn blade_block(self: *const Player) [2]u8 {
+pub fn blade_block(self: *const Player) art.sword.Source {
     if (self.spec().motion == .pounce) return art.sword.pounce;
     return art.sword.block(self.blade_class(), self.pose().arc);
 }
@@ -557,7 +557,7 @@ fn blade_class(self: *const Player) u8 {
 }
 
 // the move's own crescent, when its class has one drawn
-pub fn smeared(self: *const Player) ?art.sword.Smeared {
+pub fn smeared(self: *const Player) ?art.sword.Source {
     if (self.spec().motion == .pounce) return null;
     return art.sword.smeared(self.blade_class(), self.spec().smear);
 }

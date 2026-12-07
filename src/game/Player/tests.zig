@@ -286,14 +286,14 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
             const b = art.sword.block(@backingInt(w), poses.get(s.motion).arc);
             for (std.enums.values(Dir)) |d| for (0..art.sword.frames) |f| {
                 const phase: u32 = @intCast(f);
-                const cell: art.Cell = @bitCast(art.sword.frame(b, own, d, phase));
-                const plain: art.Cell = @bitCast(art.sword.frame(b, null, d, phase));
+                const shown = art.sword.frame(b, own, d, phase) orelse return error.NoBlade;
+                const plain = art.sword.frame(b, null, d, phase) orelse return error.NoBlade;
                 const smeared = phase >= 1 and phase <= 2;
-                try testing.expectEqual(smeared, !std.meta.eql(cell, plain));
+                try testing.expectEqual(smeared, shown.cell != plain.cell);
+                const cell: art.Cell = @bitCast(shown.cell);
                 var drawn: u8 = 0;
-                const at = [2]usize{ cell.tx, cell.ty };
-                for (0..art.sword.cell_tiles[0]) |x| for (0..art.sword.cell_tiles[1]) |y| {
-                    if (!art.tile_empty(at[0] + x, at[1] + y)) drawn += 1;
+                for (0..shown.w) |x| for (0..shown.h) |y| {
+                    if (!art.tile_empty(cell.tx + x, cell.ty + y)) drawn += 1;
                 };
                 try testing.expect(drawn > 0);
             };
@@ -315,18 +315,23 @@ test "every move of every form and class shows frames its body strip has" {
     }
 }
 
-// a blade or smear inked on its cell's outer px row or column was cut there when drawn
-fn cut_sides(cell: art.Cell) [4]bool {
-    const w = art.sword.cell_tiles[0];
-    const h = art.sword.cell_tiles[1];
+// a blade or smear inked on its blade cell's outer px row or column was cut there when drawn:
+// its packed box at its place in the cell, the tiles on the cell's border checked
+fn cut_sides(shown: art.sword.Shown) [4]bool {
+    const cell: art.Cell = @bitCast(shown.cell);
+    const at = [2]usize{ shown.at[0] / tile_px, shown.at[1] / tile_px };
+    const cell_tiles = [2]usize{
+        art.sword.room.cell_px[0] / tile_px,
+        art.sword.room.cell_px[1] / tile_px,
+    };
     var sides = [4]bool{ false, false, false, false };
-    for (0..w) |x| for (0..h) |y| {
+    for (0..shown.w) |x| for (0..shown.h) |y| {
         const t = art.ink.tile(cell.tx + x, cell.ty + y);
         if (t.x1 == 0) continue;
-        if (x == 0 and t.x0 == 0) sides[0] = true;
-        if (x == w - 1 and t.x1 == tile_px) sides[1] = true;
-        if (y == 0 and t.y0 == 0) sides[2] = true;
-        if (y == h - 1 and t.y1 == tile_px) sides[3] = true;
+        if (at[0] + x == 0 and t.x0 == 0) sides[0] = true;
+        if (at[0] + x == cell_tiles[0] - 1 and t.x1 == tile_px) sides[1] = true;
+        if (at[1] + y == 0 and t.y0 == 0) sides[2] = true;
+        if (at[1] + y == cell_tiles[1] - 1 and t.y1 == tile_px) sides[3] = true;
     };
     return sides;
 }
@@ -344,9 +349,10 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
             p.move = m;
             for (std.enums.values(Dir)) |d| for (0..art.sword.frames) |f| {
                 const phase: u32 = @intCast(f);
-                const shown = art.sword.frame(p.blade_block(), p.smeared(), d, phase);
-                const cell: art.Cell = @bitCast(shown);
-                const sides = cut_sides(cell);
+                const shown = art.sword.frame(p.blade_block(), p.smeared(), d, phase) orelse
+                    continue;
+                const cell: art.Cell = @bitCast(shown.cell);
+                const sides = cut_sides(shown);
                 if (std.mem.allEqual(bool, &sides, false)) continue;
                 hits += 1;
                 std.debug.print("cut: {t} {t} {t} {t} phase {d} cell {d},{d}", .{

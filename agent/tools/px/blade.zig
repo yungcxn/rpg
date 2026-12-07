@@ -20,7 +20,7 @@ const blade_bands = "Wyyb";
 const blade_smear_tail = 0.35;
 
 // a spec's coordinates are in the body's frame (`size`); the room around it shifts them
-fn blades(gpa: std.mem.Allocator, text: []const u8, room: Room) !Grid {
+pub fn blades(gpa: std.mem.Allocator, text: []const u8, room: Room) !Grid {
     var w: usize = 0;
     var h: usize = 0;
     const left: f64 = @floatFromInt(room.left);

@@ -6,7 +6,9 @@
 //           where normals.png is painted; elevation (art px a terrain pixel stands above its
 //           ground point, plateau tops and cliffs) is the red of elevation.png where opaque
 // each file: u32 width in texels, u32 height in pixels, then the texels row by row.
-// usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
+// usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin> <pack.png>
+// the pack (px bladepack, the blade frames) goes under the sheet; normals.png and elevation.png
+// cover the sheet alone, the pack's rows are unpainted
 const std = @import("std");
 const palette = @import("palette");
 const normals = @import("normals");
@@ -31,10 +33,14 @@ pub const Texels = struct {
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
-    if (argv.len != 6) return error.Usage;
+    if (argv.len != 7) return error.Usage;
     const io = init.io;
     const gpa = init.gpa;
-    const sheet = try load(io, gpa, argv[1]);
+    const drawn = try load(io, gpa, argv[1]);
+    defer gpa.free(drawn.px);
+    const pack = try load(io, gpa, argv[6]);
+    defer gpa.free(pack.px);
+    const sheet = try stacked(gpa, drawn, pack);
     defer gpa.free(sheet.px);
     const paint = try load(io, gpa, argv[2]);
     defer gpa.free(paint.px);
@@ -93,9 +99,19 @@ pub fn pack_colors(gpa: std.mem.Allocator, img: Rgba) Error!Texels {
     return .{ .w_texels = img.w / per, .h = img.h, .texels = texels };
 }
 
+// the pack's rows under the drawn sheet
+pub fn stacked(gpa: std.mem.Allocator, drawn: Rgba, pack: Rgba) Error!Rgba {
+    if (pack.w != drawn.w) return error.SizeMismatch;
+    const px = try gpa.alloc(u8, drawn.px.len + pack.px.len);
+    @memcpy(px[0..drawn.px.len], drawn.px);
+    @memcpy(px[drawn.px.len..], pack.px);
+    return .{ .w = drawn.w, .h = drawn.h + pack.h, .px = px };
+}
+
+// normals.png and elevation.png cover the drawn rows; rows under them are unpainted
 pub fn pack_material(gpa: std.mem.Allocator, sheet: Rgba, paint: Rgba, lift: Rgba) Error!Texels {
-    if (paint.w != sheet.w or paint.h != sheet.h) return error.SizeMismatch;
-    if (lift.w != sheet.w or lift.h != sheet.h) return error.SizeMismatch;
+    if (paint.w != sheet.w or paint.h > sheet.h) return error.SizeMismatch;
+    if (lift.w != sheet.w or lift.h != paint.h) return error.SizeMismatch;
     if (sheet.w % tile_px != 0 or sheet.h % tile_px != 0) return error.Unsupported;
     const per = 2;
     const texels = try gpa.alloc(u32, sheet.w / per * sheet.h);
@@ -106,8 +122,9 @@ pub fn pack_material(gpa: std.mem.Allocator, sheet: Rgba, paint: Rgba, lift: Rgb
         for (0..tile_px) |y| for (0..tile_px) |x| {
             const sx = tx * tile_px + x;
             const sy = ty * tile_px + y;
-            const m: u32 = painted(paint.at(sx, sy)) orelse tile[y][x];
-            const l = lift.at(sx, sy);
+            const drawn = sy < paint.h;
+            const m: u32 = (if (drawn) painted(paint.at(sx, sy)) else null) orelse tile[y][x];
+            const l = if (drawn) lift.at(sx, sy) else &[4]u8{ 0, 0, 0, 0 };
             const e: u32 = if (l[3] == 0) 0 else @min(l[0], max_elevation);
             const word = m | e << elevation_shift;
             texels[sy * (sheet.w / per) + sx / per] |= word << @intCast(sx % per * 16);
@@ -264,4 +281,25 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     try t.expectEqual(@as(u32, 40), word(m3.texels, 5, 3) >> elevation_shift);
     try t.expectEqual(@as(u32, max_elevation), word(m3.texels, 6, 3) >> elevation_shift);
     try t.expectEqual(@as(u32, 0), word(m3.texels, 7, 3) >> elevation_shift);
+}
+
+test "the pack's rows under the painted maps get the computed bevel and no elevation" {
+    const t = std.testing;
+    const gpa = t.allocator;
+    var drawn_px: [tile_px * tile_px * 4]u8 = @splat(0);
+    var pack_px: [tile_px * tile_px * 4]u8 = @splat(0);
+    pack_px[(8 * tile_px + 8) * 4 ..][0..4].* = .{ 0, 0, 0, 255 };
+    var paint_px: [tile_px * tile_px * 4]u8 = @splat(255);
+    const drawn: Rgba = .{ .w = tile_px, .h = tile_px, .px = &drawn_px };
+    const sheet = try stacked(gpa, drawn, .{ .w = tile_px, .h = tile_px, .px = &pack_px });
+    defer gpa.free(sheet.px);
+    try t.expectEqual(2 * tile_px, sheet.h);
+    const paint: Rgba = .{ .w = tile_px, .h = tile_px, .px = &paint_px };
+    const m = try pack_material(gpa, sheet, paint, paint);
+    defer gpa.free(m.texels);
+    const at = tile_px + 8;
+    const word = m.texels[at * (tile_px / 2) + 4] & 0xffff;
+    try t.expectEqual(@as(u32, 0), word >> elevation_shift);
+    try t.expectEqual(@as(u32, 1), word >> height_shift & 3);
+    try t.expectError(error.SizeMismatch, stacked(gpa, drawn, .{ .w = 8, .h = 0, .px = &.{} }));
 }

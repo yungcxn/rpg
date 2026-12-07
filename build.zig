@@ -4,6 +4,7 @@ const std = @import("std");
 
 const build_spirv = @import("tools/build_spirv.zig");
 const cdep_transl = @import("tools/cdep_transl.zig");
+const blade_pack = @import("src/game/art/blade_pack.zig");
 const CDependency = cdep_transl.CDependency;
 
 const name: []const u8 = "rpg";
@@ -288,7 +289,27 @@ pub fn build(b: *std.Build) void {
     px_mod.addAnonymousImport("blade_room", .{
         .root_source_file = b.path("src/game/art/blade_room.zig"),
     });
+    px_mod.addImport("blob", blob);
+    px_mod.addImport("blade_pack", b.createModule(.{
+        .root_source_file = b.path("src/game/art/blade_pack.zig"),
+        .imports = &.{.{ .name = "blob", .module = blob }},
+    }));
     const px = b.addExecutable(.{ .name = "px", .root_module = px_mod });
+    // the blade specs packed under the sheet (kb/blade-atlas.txt): the sheet tool appends the
+    // png, the game reads where each frame went
+    const run_pack = b.addRunArtifact(px);
+    run_pack.setCwd(b.path("."));
+    run_pack.addArg("bladepack");
+    run_pack.addFileArg(sheet_png);
+    const pack_png = run_pack.addOutputFileArg("blades.png");
+    const pack_bin = run_pack.addOutputFileArg("blade_pack.bin");
+    for (blade_pack.names) |spec| for (blade_pack.facings) |facing| {
+        run_pack.addFileArg(b.path(b.fmt("agent/art/{s}_{s}.txt", .{ spec, facing })));
+    };
+    run_sheet.addFileArg(pack_png);
+    for ([_]*std.Build.Module{ world_mod, game, sim }) |m| {
+        m.addAnonymousImport("blade_pack", .{ .root_source_file = pack_bin });
+    }
     // installed so zig build install compiles it: a tool only run on demand broke unseen
     b.installArtifact(px);
     const run_px = b.addRunArtifact(px);

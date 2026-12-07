@@ -60,6 +60,19 @@
       ]
     },
     {
+      "id": "weapon-cell-80",
+      "title": "blade atlas: 80 px cell for every blade, frames packed by the build",
+      "state": "running",
+      "at": "2026-12-07 17:23",
+      "after": [],
+      "notes": [
+        "plan and numbers: kb/blade-atlas.txt (the user 12-07: packed, over whole cells)",
+        "stage 1 done: 64 px cells packed (366 frames, 9 tile rows), goldens pixel same",
+        "next: room 80 (l10 r22 d32), clear sheet rows 80-139 cols 104-207, look at shading"
+      ],
+      "est": 300
+    },
+    {
       "id": "hit-stop-world-blend",
       "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
       "state": "idea",
@@ -514,15 +527,15 @@
       "est": 120
     },
     {
-      "id": "weapon-cell-80",
-      "title": "one 80 px overlay cell for every blade (room for all level looks)",
+      "id": "gate-speed-cut",
+      "title": "cut the gate's runtime: build + test step takes 575-707 s of ~12 min",
       "state": "ready",
-      "at": "2026-12-07 16:16",
+      "at": "2026-12-07 16:58",
       "after": [],
       "notes": [
-        "kb/design.txt blade room 12-07: 80x80 for all; the 64 px cell and its test are the base",
-        "Size.feet_x i3 too narrow for the off-centre body (needs ~6): 3 spare bits since the merge",
-        "sheet band cols 104-207 nearly full: say the tile cost; a new band if needed"
+        "high prio (the user 12-07: slows development down); next job after weapon-cell-80",
+        "measure per test module (explore, scenarios, px, game); which tests a change needs",
+        "old lane rpg-lanes/gate-speed (lane-audit kept it) and kb/perf.txt first"
       ],
       "est": 120
     },

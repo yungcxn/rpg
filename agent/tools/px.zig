@@ -6,6 +6,7 @@ const Sheet = @import("px/Sheet.zig");
 const shot = @import("px/shot.zig");
 const rake = @import("px/rake.zig");
 const blade = @import("px/blade.zig");
+const bladepack = @import("px/bladepack.zig");
 const pose = @import("px/pose.zig");
 const compose = @import("px/compose.zig");
 const page = @import("px/page.zig");
@@ -238,6 +239,16 @@ const commands = [_]Command{
         \\<y>`: a hit glint (`draw.glint`), after the rakes
         ,
         .run = blade.blade_command,
+    },
+    .{
+        .name = "bladepack",
+        .args = "<sheet.png> <pack.png> <pack.bin> <spec>...",
+        .help =
+        \\the build's blade pack (kb/blade-atlas.txt): every spec of src/game/art/blade_pack.zig
+        \\(names by facings) rendered in the blade cell, each frame's inked tiles as one box,
+        \\shelf packed under the sheet; writes the pack png and the frame table blob
+        ,
+        .run = bladepack.command,
     },
     .{
         .name = "rakespec",
