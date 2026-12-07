@@ -42,10 +42,10 @@ facts of this sheet:
   only in its band; a full band: stop and say so.
   Cols 104-207 (widened 2026-12-06, the user: combat class bands, 16 rows each, rows from 0):
   0-15 old three (Hedgecutter, Bridgebreaker, Wren); 16-31 spear; 32-47 daggers; 48-63 maul;
-  64-79 chain; 80-139 blade overlays (lane weapon-clip 2026-12-07: every blade, claw and smear
-  cell of the old three and the wolf, 64 px cells, blocks 20x12 tiles, art.sword); 140-143
-  spare; 144-159 the leopard (src/game/art/leopard.zig; 104-169 rows 144-155 used). Tile
-  coordinates are u8 (255 max per axis).
+  64-79 chain; 80-143 spare (the blade overlays left it 2026-12-07: never drawn into the sheet,
+  the build packs agent/art blade specs under it, kb/blade-atlas.txt); 144-159 the leopard
+  (src/game/art/leopard.zig; 104-169 rows 144-155 used). Tile coordinates are u8 (255 max per
+  axis); rows 160 on are the build's blade pack.
 - Sheet rows: 6-9 particle shapes (cols 0-31: 8 shapes, 2 per row, one cell per palette
   color, the pixel at 2,13 is the origin; the seed shape two-tone: its color plus
   palette.warm above; particles.shape_cell, flat normals at height 0 via
