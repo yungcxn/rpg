@@ -1,0 +1,6 @@
+# the change's first two frames, the player standing and hunching, centred in the wolf's
+# 32 px cells, standing on the bottom of the 3 tile rows: zig build px -- rasterize
+# <player.tri> agent/temp/art/wolf/morph_2.txt after agent/temp/art/wolf/sheet_2.txt (which clears
+# the cells)
+morph_down0 0 112 shift 8 0 paste neck agent/temp/art/player/head_down.txt 8 11
+morph_down1 2 112 shift 8 0 paste neck agent/temp/art/player/head_down.txt 8 11

@@ -95,7 +95,7 @@ part 2, the gaps, ranked by what the player notices
 10. hits on dummy, rock, bush: sword sounds (a claw on rock rings like steel).
 11. the howl: the land does not notice it.
 12. small: the ripple offset (to confirm), tufts pink and purple against the umber fur (wine,
-    ink, rust with purple and pink tips, agent/blender/wolf.py:1-15), the weapon sign.
+    ink, rust with purple and pink tips, agent/temp/blender/wolf.py:1-15), the weapon sign.
 
 part 3, the plan
 
@@ -364,7 +364,7 @@ the change score and kit shapes follow the answers.
   the ripple fix; tests: Game.zig (cues on their ticks, light on and off, gauge cues),
   scene.zig lights tests, a live capture of the change at night (tests/live, gate --gpu);
   a review page with the change as captured frames today | new. m-l.
-- lane wolf-art (blender, owns art.zig Look.morph, sheet rows, agent/blender wolf.py and
+- lane wolf-art (blender, owns art.zig Look.morph, sheet rows, agent/temp/blender wolf.py and
   player.py): change strips facing up and right, the shake off pose (optional), then the
   judge and a page. l; it can run beside the two above (no shared files but art.zig's
   morph line).

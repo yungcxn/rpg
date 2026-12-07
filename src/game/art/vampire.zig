@@ -1,4 +1,4 @@
-//! the vampire's cells on the sheet (agent/art/vampire/sheet.txt) and its change's timing
+//! the vampire's cells on the sheet (agent/temp/art/vampire/sheet.txt) and its change's timing
 
 const std = @import("std");
 const engine = @import("engine");

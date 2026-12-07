@@ -60,19 +60,6 @@
       ]
     },
     {
-      "id": "sources-out-of-agent",
-      "title": "game sources out of agent/: one place per asset, agent/ only tooling",
-      "state": "running",
-      "at": "2026-12-08 00:50",
-      "after": [],
-      "notes": [
-        "answered 12-07 (kb/design.txt game sources): png the source, agent/temp + drift",
-        "done 1: assets/blades, tools/bladepack + tools/art (+grade); 2: tools/afterimages",
-        "next 3 agent/temp; 4 region hash + px drift; 5 docs"
-      ],
-      "est": 180
-    },
-    {
       "id": "hit-stop-world-blend",
       "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
       "state": "idea",
@@ -685,6 +672,19 @@
       "est": 240
     },
     {
+      "id": "derived-art-build",
+      "title": "build bakes derived art: elevate, flatnormals, beam chunks, card art",
+      "state": "ready",
+      "at": "2026-12-08 00:50",
+      "after": [],
+      "notes": [
+        "kb/design.txt game sources 12-08: assets/derived.txt lists regions, tools/derive.zig",
+        "afterimages.zig becomes derive.zig; regions of elevate/flatnormals recovered by scan",
+        "beam from chunk.zig and px cards render at build; font styles from font_b.txt?"
+      ],
+      "est": 240
+    },
+    {
       "id": "weapon-levels-4",
       "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
       "state": "ready",
@@ -868,7 +868,7 @@
       "notes": [
         "art.cyborg.look.move.right grades 34 (grades.txt): pillow shading on the arm plate",
         "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
-        "then rerun agent/blender/cyborg_game.py and px rasterize (agent/art/cyborg/sheet.txt)"
+        "then rerun blender cyborg_game.py and px rasterize (agent/temp/art/cyborg/sheet.txt)"
       ]
     },
     {
@@ -1264,21 +1264,6 @@
         "damage step per level as weapon-balance sets it (now +1 a level)"
       ],
       "est": 120
-    },
-    {
-      "id": "derived-art-build",
-      "title": "build bakes derived art: elevate, flatnormals, beam chunks, card art",
-      "state": "ready",
-      "at": "2026-12-08 00:50",
-      "after": [
-        "sources-out-of-agent"
-      ],
-      "notes": [
-        "kb/design.txt game sources 12-08: assets/derived.txt lists regions, tools/derive.zig",
-        "afterimages.zig becomes derive.zig; regions of elevate/flatnormals recovered by scan",
-        "beam from chunk.zig and px cards render at build; their png regions kept empty (checked)"
-      ],
-      "est": 240
     },
     {
       "id": "cat-gun",

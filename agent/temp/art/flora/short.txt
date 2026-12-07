@@ -1,0 +1,5 @@
+# a short tree, 2x3: the user's crown on their root flare (px compose)
+size 32 48
+frame
+grid agent/temp/art/flora/roots.txt 0 34
+grid agent/temp/art/flora/crown.txt 0 0

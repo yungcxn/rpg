@@ -1,0 +1,4 @@
+# house c into the sheet (art.houses.c): HOUSE=c blender -b --factory-startup -P
+# agent/temp/blender/export.py -- agent/temp/blender/house.py /tmp/c.tri, then
+# zig build px -- rasterize /tmp/c.tri agent/temp/art/house/sheet_c.txt
+house 69 55 relief

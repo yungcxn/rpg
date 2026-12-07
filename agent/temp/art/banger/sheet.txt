@@ -1,0 +1,30 @@
+# the banger on the sheet (agent/temp/blender/banger.py, look b): `BANGER=b blender -b
+# --factory-startup -P agent/temp/blender/export.py -- agent/temp/blender/banger.py /tmp/banger/b.tri`,
+# then `zig build px -- rasterize /tmp/banger/b.tri agent/temp/art/banger/sheet.txt`. every shot
+# keeps the export's 64x32 cell (4x2 tiles, root at 32,28: the feet 4 px over the cell's
+# bottom edge). facings down, up, right (the game mirrors right for left), the horn points
+# the facing; the turns, the topple and the death are facing free. the hiss frame 0 is also
+# the braced idle, the bang frame 1 (the vent) also the sleep; the steam and the dust are the
+# game's particles; the bang frame 0 keeps the model's flash (down the fan and core, up the
+# core: its fan ran off the cell; right the fan, narrowed and aimed down to fit). rows
+# 74-75 end at col 75: cols 77 on lie inside the plateau_3 and plateau_4 stamps (art.stamps),
+# whose clear tiles draw too.
+banger_walk_down 0 74
+banger_walk_up 16 74
+banger_walk_right 32 74
+banger_hiss_down 48 74
+banger_hiss_up 56 74
+banger_hiss_right 64 74
+banger_hurt_down 72 74
+banger_bang_down 48 29
+banger_bang_up 56 29
+banger_bang_right 64 29
+banger_shove_down 72 29
+banger_shove_up 80 29
+banger_shove_right 88 29
+banger_hurt_up 96 29
+banger_hurt_right 100 29
+banger_turn_dr 5 33
+banger_turn_ru 17 33
+banger_topple 29 33
+banger_death 37 33

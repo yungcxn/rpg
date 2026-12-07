@@ -1,0 +1,11 @@
+# a broad oak, 3x5: two of the user's trunks grown into one (their bark over the seam) under
+# three of their crowns (px compose)
+size 48 80
+frame
+grid agent/temp/art/flora/trunk.txt 2 50
+grid agent/temp/art/flora/trunk.txt 14 50
+grid agent/temp/art/flora/bark.txt 8 50
+grid agent/temp/art/flora/lobes.txt 9 0
+grid agent/temp/art/flora/crown.txt -1 18
+grid agent/temp/art/flora/crown.txt 17 18
+grid agent/temp/art/flora/joint.txt 21 46

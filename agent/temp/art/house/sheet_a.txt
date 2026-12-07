@@ -1,0 +1,4 @@
+# house a into the sheet (art.houses.a): HOUSE=a blender -b --factory-startup -P
+# agent/temp/blender/export.py -- agent/temp/blender/house.py /tmp/a.tri (THATCH dark), then
+# zig build px -- rasterize /tmp/a.tri agent/temp/art/house/sheet_a.txt
+house 80 55 relief
