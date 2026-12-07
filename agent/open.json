@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "wren-looks-2",
+      "title": "Wren: richer blade shading, a fire swift less boring",
+      "state": "review",
+      "at": "2026-12-08 00:35",
+      "after": [],
+      "notes": [
+        "refs 12-08: Zero (MMX1-3), Crono's Weapons, FF6; fire CT techs, DC, PSI, Terranigma",
+        "round 1 built: shadow rims, hot root, glint, tip sparkle; L3 tongues and flame wing",
+        "round log agent/workfiles/art/rounds/wren.txt; page today | new per level"
+      ],
+      "page": "2026-12-08-wren-looks",
+      "est": 150
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -558,19 +572,6 @@
       "after": [],
       "notes": [
         "kb/morphs.txt morph decisions: the vampire round sets the bar"
-      ],
-      "est": 150
-    },
-    {
-      "id": "wren-looks-2",
-      "title": "Wren: richer blade shading, a fire swift less boring",
-      "state": "ready",
-      "at": "2026-12-07 22:12",
-      "after": [],
-      "notes": [
-        "the user 12-07: shading \"not detailed enough\", fire swift \"a bit boring\"",
-        "all 3 levels' shading; level 3 a stronger idea within the 16 colors; ask refs first",
-        "tools/art/blade_looks.zig saber looks; page: before | after per level"
       ],
       "est": 150
     },

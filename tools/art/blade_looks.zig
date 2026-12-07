@@ -34,7 +34,14 @@ const SmearFn = *const fn (t: f32, d: f32, len: f32, x: i32, y: i32) Color;
 
 // a curved blade's rows: a rounded centre line from `start` along u, bent by `bend` u squared
 // across, each row a copy moved by a whole px, so bands stay clean at every angle
-const Row = struct { off: i32, color: Color, upto: f32 = 1 };
+// a row's root: its colour up to `root_upto` of the length (the white hot root of a glow blade)
+const Row = struct {
+    off: i32,
+    color: Color,
+    upto: f32 = 1,
+    root: ?Color = null,
+    root_upto: f32 = 0,
+};
 const Stroke = struct {
     start: f32,
     len: f32,
@@ -42,6 +49,10 @@ const Stroke = struct {
     rows: []const Row,
     hum: ?Color = null,
     blink: ?Color = null,
+    // a 4 point sparkle at the tip on the contact frame, its arms in this colour
+    spark: ?Color = null,
+    // flame tongues rising off the blade, flickering per frame: body, tip
+    tongues: ?[2]Color = null,
 };
 
 const Look = struct {
@@ -50,11 +61,15 @@ const Look = struct {
     start: f32,
     stroke: ?Stroke = null,
     outline: Color = K,
+    // the outline on the side away from the light, one step darker than the lit side's
+    rim_shadow: ?Color = null,
     smear: SmearFn,
     facet: f32 = 0,
     // the thrust band: how far it runs past the point, its height
     lead: f32 = 1,
     band: f32 = 5,
+    // how deep the stab band may run (a smear with teeth and cinders keeps them to its arcs)
+    band_max: f32 = std.math.inf(f32),
 };
 
 pub fn look(weapon: Weapon, level: u2) *const Look {
@@ -78,15 +93,25 @@ const all = [3][levels]Look{
         .{
             .blade = fire_hilt,
             .start = 4.3,
-            .stroke = .{ .start = 4.3, .len = 14.5, .bend = -0.022, .hum = W, .rows = &.{
-                .{ .off = 1, .color = s, .upto = 0.85 },
-                .{ .off = 0, .color = o },
-                .{ .off = -1, .color = r, .upto = 0.8 },
-            } },
-            .outline = w,
+            .stroke = .{
+                .start = 4.3,
+                .len = 14.5,
+                .bend = -0.022,
+                .hum = W,
+                .spark = s,
+                .tongues = .{ r, w },
+                .rows = &.{
+                    .{ .off = 1, .color = o, .upto = 0.85, .root = s, .root_upto = 0.6 },
+                    .{ .off = 0, .color = s, .root = W, .root_upto = 0.7 },
+                    .{ .off = -1, .color = r, .upto = 0.8 },
+                },
+            },
+            .outline = r,
+            .rim_shadow = w,
             .smear = smear_fire,
             .lead = 6,
             .band = 3,
+            .band_max = 3.6,
         },
     },
 };
@@ -221,6 +246,7 @@ const LampColors = struct {
     light: [2]Color,
     edge: Color,
     back: Color,
+    rim_shadow: Color,
 };
 const warm_lamp: LampColors = .{
     .grip = u_,
@@ -229,6 +255,7 @@ const warm_lamp: LampColors = .{
     .light = .{ W, s },
     .edge = s,
     .back = o,
+    .rim_shadow = w,
 };
 const cool_lamp: LampColors = .{
     .grip = n,
@@ -237,6 +264,7 @@ const cool_lamp: LampColors = .{
     .light = .{ W, y },
     .edge = y,
     .back = b,
+    .rim_shadow = n,
 };
 
 fn lamp_look(comptime colors: LampColors, rim: Color) Look {
@@ -264,17 +292,28 @@ fn lamp_look(comptime colors: LampColors, rim: Color) Look {
     return .{
         .blade = shape.blade,
         .start = 4.6,
-        .stroke = .{ .start = 4.6, .len = 13.5, .bend = -0.014, .blink = colors.edge, .rows = &.{
-            .{ .off = 1, .color = colors.edge, .upto = 0.85 },
-            .{ .off = 0, .color = W },
-            .{ .off = -1, .color = colors.back, .upto = 0.7 },
-        } },
+        .stroke = .{
+            .start = 4.6,
+            .len = 13.5,
+            .bend = -0.014,
+            .blink = colors.edge,
+            .spark = colors.edge,
+            .rows = &.{
+                .{ .off = 1, .color = colors.edge, .upto = 0.85 },
+                .{ .off = 0, .color = colors.edge, .root = W, .root_upto = 0.6 },
+                .{ .off = -1, .color = colors.back, .upto = 0.7 },
+            },
+        },
         .outline = rim,
+        .rim_shadow = colors.rim_shadow,
         .smear = shape.smear,
         .lead = 3,
         .band = 3,
     };
 }
+
+// the frame the blade meets its target (bladespec's phases: wind up, contact, follow, ...)
+const contact_frame = 1;
 
 // dot dash dot: on 1, off 1, on 3, off 1, on 1, off 3
 fn blink(tick: u32) bool {
@@ -383,12 +422,24 @@ fn smear_span(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
     return r;
 }
 
-// the swift's two ribbons in fire: the outer white hot at the head, sand behind, the inner red
-fn smear_fire(t: f32, d: f32, _: f32, _: i32, _: i32) Color {
-    const outer: f32 = if (t > 0.7) 1.7 else 0.6;
-    if (d >= -0.5 and d < outer) return if (t > 0.6) W else if (t > 0.2) s else none;
-    if (d >= outer + 1.0 and d < outer + 2.0 and t > 0.35) return r;
-    return none;
+// the swift's wing in fire: a sickle, long and thin at the tail, broad at the head, its lead
+// rim white hot, then sand, orange and red; flame teeth slant back off its trailing edge
+// (wine tipped), cinders in pairs fly off the tail half
+fn smear_fire(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+    const thick = 1.0 + 4.2 * std.math.pow(f32, t, 0.7);
+    const phase = @mod(len + (d - thick) * 1.1, 3.0);
+    const tooth: f32 = if (t > 0.2) @max(0, 2.6 - phase * 1.3) * @min(1, t * 1.5) else 0;
+    if (d < -0.5) return none;
+    if (d > thick + tooth) {
+        const cinder = t < 0.55 and t > 0.1 and d < thick + 4.5 and
+            hash(@divFloor(x, 2), yy) % 17 == 0;
+        return if (cinder) (if (t > 0.3) o else r) else none;
+    }
+    if (d > thick) return if (d > thick + tooth - 1.0) w else r;
+    if (d < 0.6) return if (t > 0.3) W else s;
+    if (d < 1.6) return s;
+    if (d < thick * 0.7) return o;
+    return r;
 }
 
 /// where a blade is, as the spec's frame line gives it: hand and angle in grid px, the spec's
@@ -431,7 +482,15 @@ pub fn blade(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !vo
     };
     if (l.stroke) |stroke| paint_stroke(tmp, stroke, hand, ax, pose);
     tidy(tmp);
-    try outline(gpa, tmp, l.outline);
+    const lit_side: f32 = if (shade.lit) 1 else -1;
+    try outline(gpa, tmp, .{ .shadow = l.rim_shadow orelse l.outline, .lit = l.outline }, .{
+        .hand = hand,
+        .side = side,
+        .lit_side = lit_side,
+    });
+    if (l.stroke) |stroke| if (stroke.spark) |arm| if (pose.frame == contact_frame) {
+        sparkle(tmp, stroke_tip(stroke, hand, ax, pose.scale), arm);
+    };
     over(grid, tmp);
 }
 
@@ -452,18 +511,59 @@ fn paint_stroke(tmp: Grid, stroke: Stroke, hand: [2]f32, ax: [2][2]f32, pose: Po
         const share = along / len;
         for (stroke.rows) |row| {
             if (share > row.upto) continue;
-            var c = row.color;
+            var c = if (row.root != null and share < row.root_upto) row.root.? else row.color;
             const tick: f32 = @floatFromInt(pose.frame % 16);
             if (stroke.hum) |hum| if (row.off >= 0 and @abs(along - tick) < 0.6) {
                 c = hum;
             };
+            const glint = @abs(along - glint_at(len, pose.frame)) < 0.8;
+            if (stroke.spark != null and row.off == 1 and glint) c = W;
             if (stroke.blink) |dim| {
                 const step: u32 = @intFromFloat(along / 3);
                 if (row.off == 0 and !blink(pose.frame + step)) c = dim;
             }
             set(tmp, .{ cx + shift[0] * row.off, cy + shift[1] * row.off }, c);
         }
+        if (stroke.tongues) |tongue| if (along > 1.5 and along < len - 1 and
+            tongue_at(along, pose.frame))
+        {
+            const trail: i32 = if (dir[0] > 0.3) -1 else if (dir[0] < -0.3) 1 else 0;
+            const body = [2]i32{ cx, cy - 2 };
+            const flick = [2]i32{ cx + trail, cy - 3 };
+            if (get(tmp, body) == 0) set(tmp, body, tongue[0]);
+            if (get(tmp, flick) == 0 and get(tmp, body) == @backingInt(tongue[0])) {
+                set(tmp, flick, tongue[1]);
+            }
+        };
     }
+}
+
+// the light's glint slides down the edge as the blade turns through its frames
+fn glint_at(len: f32, frame: u32) f32 {
+    return len * (0.25 + 0.15 * @as(f32, @floatFromInt(frame % 5)));
+}
+
+// whether a flame tongue rises off the blade at `along`, new on every frame (fire rises: the
+// tongues lick up the screen whatever the blade's angle, so none ever hangs under the feet)
+fn tongue_at(along: f32, frame: u32) bool {
+    const slot: i32 = @intFromFloat(@floor(along / 2.5));
+    return hash(slot, @intCast(frame)) % 3 == 0;
+}
+
+// a 4 point sparkle at the blade's tip: a snow centre, arms in `arm`
+fn sparkle(grid: Grid, at: [2]i32, arm: Color) void {
+    set(grid, at, W);
+    for (sides) |d| set(grid, .{ at[0] + d[0], at[1] + d[1] }, arm);
+}
+
+fn stroke_tip(stroke: Stroke, hand: [2]f32, ax: [2][2]f32, scale: f32) [2]i32 {
+    const len = stroke.len * scale;
+    const bend = stroke.bend * len * len;
+    const u = stroke.start + len + 1;
+    return .{
+        @intFromFloat(@round(hand[0] + ax[0][0] * u + ax[1][0] * bend)),
+        @intFromFloat(@round(hand[1] + ax[0][1] * u + ax[1][1] * bend)),
+    };
 }
 
 /// the blade's reach from the hand at full length, px
@@ -544,6 +644,7 @@ pub fn thrust(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !v
         if (uu < from or uu > to) continue;
         if (uu > reach - 1 and @abs(v) > 0.6) continue;
         const t = @min(1, (uu - from) / (to - from) * 1.15);
+        if (v + half > l.band_max) continue;
         const c = l.smear(t, v + half, to - uu, @intCast(px), @intCast(py));
         if (c != none) tmp.px[py * grid.w + px] = @backingInt(c);
     };
@@ -600,7 +701,11 @@ fn dark(c: u8) bool {
     return c == @backingInt(n) or c == @backingInt(w) or c == @backingInt(K);
 }
 
-fn outline(gpa: std.mem.Allocator, grid: Grid, c: Color) !void {
+const Rims = struct { shadow: Color, lit: Color };
+// where the light falls: px whose offset from the hand along `side` has the sign of `lit_side`
+const Light = struct { hand: [2]f32 = .{ 0, 0 }, side: [2]f32 = .{ 0, 0 }, lit_side: f32 = 0 };
+
+fn outline(gpa: std.mem.Allocator, grid: Grid, rims: Rims, light: Light) !void {
     const before = try gpa.dupe(u8, grid.px);
     defer gpa.free(before);
     const old: Grid = .{ .w = grid.w, .h = grid.h, .px = before };
@@ -608,7 +713,10 @@ fn outline(gpa: std.mem.Allocator, grid: Grid, c: Color) !void {
         const at = [2]i32{ @intCast(px), @intCast(py) };
         if (get(old, at) != 0) continue;
         for (sides) |d| if (get(old, .{ at[0] + d[0], at[1] + d[1] }) != 0) {
-            grid.px[py * grid.w + px] = @backingInt(c);
+            const dx = @as(f32, @floatFromInt(px)) - light.hand[0];
+            const dy = @as(f32, @floatFromInt(py)) - light.hand[1];
+            const v = (dx * light.side[0] + dy * light.side[1]) * light.lit_side;
+            grid.px[py * grid.w + px] = @backingInt(if (v > 1.5) rims.lit else rims.shadow);
             break;
         };
     };
