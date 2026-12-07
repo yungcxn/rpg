@@ -828,7 +828,8 @@ const all = [_]*const Call{
     &frog_trill, &woodpecker,   &relic_ping, &relic_creak,
 };
 
-test "every live call is click free, ends, and stays under clipping, near and far" {
+test "exhaustive: every live call is click free, ends, under clipping, near and far" {
+    try @import("exhaustive.zig").optimized_only();
     const std = @import("std");
     const rate = engine.synth.rate;
     const seconds = 90;

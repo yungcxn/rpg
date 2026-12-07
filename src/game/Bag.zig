@@ -1,6 +1,7 @@
 //! the bag's places (the hands row over one item grid), the cursor, lift and drop
 
 const std = @import("std");
+const exhaustive = @import("exhaustive.zig");
 const items = @import("items.zig");
 const combat = @import("combat.zig");
 const Inventory = items.Inventory;
@@ -410,7 +411,8 @@ const Walk = struct {
 
 const all_left = [_]items.Item{ .lantern, .moon_ring, .plated_ring, .blood_ring, .animal_ring };
 
-test "the bag walked whole: every lift and drop keeps each thing once, reaches every order" {
+test "exhaustive: the bag: every lift and drop keeps each thing once, reaches every order" {
+    try exhaustive.optimized_only();
     const t = std.testing;
     const scrolls = [_]items.Item{ .spark_scroll, .burst_scroll };
     for ([_]u8{ 0, 1, items.bag_slots }) |stacks| for (0..all_left.len + 1) |owned| {
@@ -443,7 +445,8 @@ fn fillings(n: usize) usize {
     return total;
 }
 
-test "the bag walked with left hand consumables: lifted into any slot, never eaten there" {
+test "exhaustive: the bag, left hand consumables: lifted into any slot, never eaten there" {
+    try exhaustive.optimized_only();
     const t = std.testing;
     const held = [_]items.Item{ .scare_em, .slowheal, .ragebait };
     // a consumable alone, then one beside a key item and another consumable (every pair of

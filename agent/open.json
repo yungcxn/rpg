@@ -341,6 +341,18 @@
       "est": 50
     },
     {
+      "id": "mechanics-map",
+      "title": "kb/mechanics.txt: one page map of the game systems and their rules",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "levels, statuses, progression, forms, magic, defeat, hands: the rules set so far",
+        "the user 12-07: keep the picture clear, intuitive, never exaggerated"
+      ],
+      "est": 60
+    },
+    {
       "id": "map-host-tool",
       "title": "the map as a host tool running map.zig natively",
       "state": "idea",
@@ -407,6 +419,19 @@
       "notes": [
         "sfx-adpcm-1: corner histories plus linearity, argued next to the test",
         "verify.txt: unbounded input wants lean"
+      ],
+      "est": 60
+    },
+    {
+      "id": "test-time-guard",
+      "title": "per test timing as a zig tool, a guard on slow debug tests",
+      "state": "idea",
+      "at": "2026-12-07 18:28",
+      "after": [],
+      "notes": [
+        "the 665 s bag walk sat in debt 'slow zig build install test' unnoticed for a day",
+        "port rpg-crew/solo-blade-atlas/time_tests.py to agent/tools (std only)",
+        "a debug test over ~5 s fails the full gate: make it faster or mark it exhaustive"
       ],
       "est": 60
     },
@@ -514,15 +539,14 @@
       "est": 120
     },
     {
-      "id": "gate-speed-cut",
-      "title": "cut the gate's runtime: build + test step takes 575-707 s of ~12 min",
+      "id": "dreck-ideas",
+      "title": "Dreck ideas: crazy debuff, hits, combos, heavy, animations, 3 levels",
       "state": "ready",
-      "at": "2026-12-07 16:58",
+      "at": "2026-12-07 18:49",
       "after": [],
       "notes": [
-        "high prio (the user 12-07: slows development down); next job after weapon-cell-80",
-        "measure per test module (explore, scenarios, px, game); which tests a change needs",
-        "old lane rpg-lanes/gate-speed (lane-audit kept it) and kb/perf.txt first"
+        "the user 12-07: as crazy as possible, many proposals; dirty blood splatters everywhere",
+        "a page or q and a to pick from"
       ],
       "est": 120
     },
@@ -1275,6 +1299,33 @@
       "est": 150
     },
     {
+      "id": "projectiles",
+      "title": "shared projectile system: moon slash, arrows, fireball, bullets",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "weapon-levels"
+      ],
+      "notes": [
+        "one system for every shot; speed, width, pierce, status on hit; sounds and particles"
+      ],
+      "est": 180
+    },
+    {
+      "id": "status-core",
+      "title": "status system: stacks with own timers, tint, pips, per mob weakness",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "weapon-levels"
+      ],
+      "notes": [
+        "kb/design.txt statuses 12-07; Slowheal, Ragebait onto it; slowness as its first status",
+        "weakness table per mob with a reason each; the ui and sounds of a status"
+      ],
+      "est": 240
+    },
+    {
       "id": "ref-rescan",
       "title": "rescan agent/reference into a workable reference",
       "state": "ready",
@@ -1392,6 +1443,127 @@
       ]
     },
     {
+      "id": "cat-gun",
+      "title": "the cat that shoots: bursts, a shotgun heavy, shrinks to a kitten",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "projectiles"
+      ],
+      "notes": [
+        "levels change color or shrink it; concept page first"
+      ],
+      "est": 300
+    },
+    {
+      "id": "dreck-knife",
+      "title": "Dreck: the never washed knife, built from the picked ideas",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "dreck-ideas",
+        "status-core"
+      ],
+      "notes": [
+        "a whole class: moves, 3 levels, sounds, tree nodes"
+      ],
+      "est": 300
+    },
+    {
+      "id": "ebur-bow",
+      "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "projectiles"
+      ],
+      "notes": [
+        "study archer patterns (volley, slow, charged shot), no copy; concept page first"
+      ],
+      "est": 300
+    },
+    {
+      "id": "fighter-form",
+      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "projectiles"
+      ],
+      "notes": [
+        "original look, no street fighter character; levels by the tree, 2 to 5 as fits"
+      ],
+      "est": 300
+    },
+    {
+      "id": "hands-scroll",
+      "title": "hands scroll: one or two original hands doing unimaginable things",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "projectiles"
+      ],
+      "notes": [
+        "no white cartoon gloves (an existing character); ideas first"
+      ],
+      "est": 300
+    },
+    {
+      "id": "moon-sword",
+      "title": "moon sword: broad blade, slowing mist, level 3 slow wide slash shot",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "status-core",
+        "projectiles"
+      ],
+      "notes": [
+        "kb/design.txt new weapons 12-07; concept page first (looks per level, mist)",
+        "a whole class: moves, 3 levels, sounds, tree nodes; split per subject when started"
+      ],
+      "est": 300
+    },
+    {
+      "id": "poison-scythe",
+      "title": "poison scythe: poison by movement, a heavy that dashes the player",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "status-core"
+      ],
+      "notes": [
+        "propose moves and levels first (q and a); poison max 3, steady drain by distance moved"
+      ],
+      "est": 300
+    },
+    {
+      "id": "scrolls-overhaul",
+      "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "status-core",
+        "projectiles"
+      ],
+      "notes": [
+        "the user 12-07: today's scrolls are boring; thunder and its debuff to design first"
+      ],
+      "est": 300
+    },
+    {
+      "id": "turtle-form",
+      "title": "half turtle form: horns, shell to move in, breath, tree levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "projectiles"
+      ],
+      "notes": [
+        "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
+      ],
+      "est": 300
+    },
+    {
       "id": "combat-chain",
       "title": "chain class: motions, blades, sounds, pull, the chain drawn",
       "state": "ready",
@@ -1442,6 +1614,20 @@
         "band rows 16-31 cols 104-207; Weapon row and motion names exist",
         "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
       ]
+    },
+    {
+      "id": "morph-items",
+      "title": "every morph ring becomes its own specialized non-ring item",
+      "state": "idea",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "fighter-form",
+        "turtle-form"
+      ],
+      "notes": [
+        "the user 12-07: later, after the new forms"
+      ],
+      "est": 120
     },
     {
       "id": "art-judge",

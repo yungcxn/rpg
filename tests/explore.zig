@@ -6,6 +6,7 @@
 // a proof for the logic, not a sample.
 const std = @import("std");
 const sim = @import("sim");
+const explore_options = @import("explore_options");
 const Player = sim.Player;
 const combat = sim.combat;
 const Press = combat.Press;
@@ -338,6 +339,8 @@ const Worker = struct {
 const max_workers = 8;
 
 test "player logic: every reachable state keeps the invariants, settles, takes presses" {
+    // its own shard (build.zig heavy_walks)
+    if (explore_options.heavy_apart) return error.SkipZigTest;
     var cover: Cover = Cover.empty;
     const start = Player.init(center);
     const all = try walk_from(start, false, &cover);
@@ -1097,6 +1100,8 @@ fn explore_bar(gpa: std.mem.Allocator, k: robots.Kind) !usize {
 }
 
 test "robot logic: every reachable state keeps the telegraph, the opening, and calms down" {
+    // its own shard (build.zig heavy_walks)
+    if (explore_options.heavy_apart) return error.SkipZigTest;
     var wrong = false;
     for (std.enums.values(robots.Kind)) |k| {
         const reached = try explore_robot(std.testing.allocator, k, .main);

@@ -234,7 +234,8 @@ fn breaking(
     return @max(poise, bar, holds);
 }
 
-test "guard break: only the class's heavies into a tuck or brace, then the bar breaks whole" {
+test "exhaustive: guard break: only a class's heavies tuck or brace, then the bar breaks" {
+    try @import("../exhaustive.zig").optimized_only();
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
         for (std.enums.values(robots_mod.State)) |state| for (0..13) |poise| for (0..13) |bar| {
             for (0..9) |holds| {

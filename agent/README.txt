@@ -68,10 +68,16 @@ play: zig build run is a debug build (vulkan validation layers on, safety checks
 always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisions).
 
 gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/tools/gate.zig
-- runs in parallel: zig build install test (no check: install does the same analysis),
+- runs in parallel: zig build install test-quick (no check: install does the same analysis),
   zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
   the lean vectors check, the headless golden run and its replay when src, assets or
   tests changed.
+- every test only in the commit hook (the user 2026-12-07): .githooks/pre-commit runs gate
+  --gpu --full (zig build test: test-quick plus the explorer in three shards and the
+  exhaustive walks optimized), skipped when the tree is unchanged since a full green; on with
+  git config core.hooksPath .githooks. A test walking every state calls
+  src/game/exhaustive.zig optimized_only() and its name starts "exhaustive: " (kb/perf.txt
+  gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
 - the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
   cost; since bin-reps 2026-12-06 sema is about 3 s, a debug edit 3 s, a release fast edit
   20 s (llvm), a map edit 3 s debug, 22 s release fast (map-native); -fincremental only helps inside
@@ -88,10 +94,11 @@ gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/to
   window, 1280x720, a cpu slot each) in parallel. If the gpu is unwell, run them with
   --headless and say so. A window run (--float) only for the user's eyes; same_frame (a
   window once, then offscreen) proves both draw the same pixels.
-- in a lane (a linked worktree) it runs the quick set by itself: zig build check test only when
-  compiled files changed, fmt, linecap, work lint, changed tool tests, lake only on proofs/ or
-  tests/vectors/, px structure only on menu.png or px; no golden (--full runs all, on purpose
-  only). Main runs one full gate per merge batch (the user 2026-12-06: no more hours of queues).
+- in a lane (a linked worktree) it runs the quick set by itself: zig build check test-quick
+  only when compiled files changed, fmt, linecap, work lint, changed tool tests, lake only on
+  proofs/ or tests/vectors/, px structure only on menu.png or px; no golden (--full runs all,
+  on purpose only). Main runs one gate per merge batch (the user 2026-12-06: no more hours of
+  queues).
 - prints one line per step and the tail of a failure; green writes the stamp the Stop
   hook checks. Over budget (budgets.json): a debt entry by itself.
 - ctl --launch takes the gpu slot itself for a window (--float), a cpu slot for --headless

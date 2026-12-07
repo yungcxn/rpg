@@ -69,6 +69,9 @@ autonomy: the user drops wishes, answers questions and judges taste; the rest is
 - noticed is logged, always: anything off seen during any work becomes an open.json entry at
   once; never fixed silently, never dropped.
 - architecture and design are the user's: options, a recommendation, ask, build the pick.
+- game mechanics (the user 2026-12-07): discuss every new mechanic against the rules already
+  set (kb/design.txt; kb/mechanics.txt the one page map once written): levels, statuses,
+  progression, defeat; keep the picture clear, intuitive, never exaggerated.
 
 art (the game is a commercial release; art quality is the top priority):
 - a harsh art verdict ("horrible", "fucked") is an alarm on the whole pipeline, not one
