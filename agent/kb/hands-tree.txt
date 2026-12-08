@@ -128,8 +128,8 @@ progression, for the player:
   cell, a capsule like the stamina bar's with a pink core that pulses, a low hum close by;
   a tool, nothing revered. Found: a toast with the count; the bag's tree tab gets a sand dot
   while one is unspent.
-- where (placed as regions land): the world holds 96 enhancers; the whole tree costs 91, so
-  everything is buyable (a test checks the count) and 5 are spare for the leopard's branch.
+- where (placed as regions land): the world holds 102 enhancers (tree.world_enhancers; the
+  tree costs 99), a test checks everything is buyable; the leopard's branch needs more.
   Spread: 32 secrets (hidden spots, behind tools, ruins), 14 the first fall of each creature
   kind (crab, collie, banger, kite, pigeonhole, heron, glass, buzzard, baler, condenser,
   shrike, stag, tripod, pike: each new kind teaches and pays once), 28 chests deep in ruins,
@@ -139,8 +139,8 @@ progression, for the player:
 
 tree, for the player (the user's rules 2026-12-04: design.txt skill tree economy, form
 levels, the human, development start):
-- everything is buyable: the world holds more enhancers than the whole tree costs (96 against
-  91). A build is the order and the choice of branch, not a missing node.
+- everything is buyable: the world holds more enhancers than the whole tree costs (102
+  against 99). A build is the order and the choice of branch, not a missing node.
 - 8 pages: Blade, Body, Signal, Hands, Forms (the 2 common nodes), Cyborg, Vampire, Werewolf;
   54 nodes. A node of a class or form shows only once that class or form (or tool) is in hand.
 - every node adds a visible change or a new rule, never a bare percent.
@@ -212,8 +212,9 @@ N levels 1, then 2s, the last 3 (a chain of 2: 1 and 3; a lone level 2).
   claws 1 and 2 (1, 3; claw hits strip armor in a stagger; level 2 spreads to the next
   enemy in the swing). Base: the scratch.
 - Leopard: no node until its move set exists (the 5 spare enhancers).
-- the sum: Blade 22, Body, Signal and Hands 30, Forms 2, Cyborg 20, Vampire 7, Werewolf 12 =
-  93; 55 nodes (3 spare of 96).
+- the sum: Blade 28 (the moon sword and Fallow twigs 2026-12-08), Body, Signal and Hands 30,
+  Forms 2, Cyborg 20, Vampire 7, Werewolf 12 = 99; 59 nodes (3 spare of 102: a new class's twig
+  adds 3 to the world's count).
 - respec (rec, q7): free at the well (a rest point later): every node back, every enhancer
   back. Elsewhere bought is bought.
 

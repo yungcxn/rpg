@@ -75,7 +75,7 @@ test "moon: from level 2 the mist stacks twice, a swing each" {
     var g = Game.init_plain(&world_mod.overworld);
     _ = util.robot_target(&g, 22);
     g.player.weapon = .moon;
-    g.tree.twigless.set(.moon, 1);
+    g.tree.set_blade_level(.moon, 2);
     g.robots.hp[0] = 100;
     swing(&g);
     try t.expectEqual(@as(u3, 1), slowed(&g));
@@ -87,7 +87,7 @@ test "moon: at level 3 the heavy shoots the crescent, a light does not" {
     var g = Game.init_plain(&world_mod.overworld);
     _ = util.robot_target(&g, 60);
     g.player.weapon = .moon;
-    g.tree.twigless.set(.moon, 2);
+    g.tree.set_blade_level(.moon, 3);
     var crescents: usize = 0;
     g.step(util.press(.attack));
     for (0..90) |_| {

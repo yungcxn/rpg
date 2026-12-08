@@ -26,7 +26,7 @@
 //   wear <card> [slot]    own and wear that card in slot 0..2 (0 by default), anywhere
 //   hit <half_hearts> [dx dy]  a machine's hit on the player from dx, dy px off its feet
 //                         (8 0 by default), as a lunge lands it: worn perks may take it
-//   level <class> <1-3>  a twigless class's level (moon, fallow: tree.twigless_classes)
+//   level <class> <1-3>  a class's blade level: owns its twig's nodes up to it, none past
 //   form <human|wolf|cyborg|vampire>  the player is that form at once (the morph key changes
 //                         by the rules, with the gauge and the change; this is for play and
 //                         tests)
@@ -321,10 +321,9 @@ pub const Control = struct {
         if (eql(cmd, "level")) {
             const class = std.meta.stringToEnum(Tree.Class, it.next() orelse "") orelse
                 return "err no such class";
-            if (!Tree.twigless_classes.contains(class)) return "err its level is its twig";
             const n = std.fmt.parseInt(u2, it.next() orelse "", 10) catch return "err bad level";
             if (n == 0) return "err levels 1 to 3";
-            game.tree.twigless.set(class, n - 1);
+            game.tree.set_blade_level(class, n);
             return "ok";
         }
         if (eql(cmd, "status")) {

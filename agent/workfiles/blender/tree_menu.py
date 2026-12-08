@@ -693,12 +693,14 @@ def trunk_and_roots():
 
 def blade():
     pts = tube("bough_blade", [M(470, 446, -8), M(420, 404, -14), M(350, 368, -18),
-                               M(270, 346, -20), M(200, 340, -20), M(146, 348, -20)],
+                               M(270, 346, -20), M(200, 340, -20), M(146, 348, -20),
+                               M(96, 360, -20)],
                34, 8, "bark", seed=3, flare=0.3, sink=4,
                power=0.8, bumps=((150, 4, 10),), gnarl=0.1)
     node("blade_root", "blade", pts, 46)
     twigs = [("hedgecutter", 74, 1), ("bridgebreaker", 106, -1), ("wren", 138, 1),
-             ("reach", 170, -1), ("shears", 204, 1), ("boulderhead", 236, -1), ("chain", 270, 1)]
+             ("reach", 170, -1), ("shears", 204, 1), ("boulderhead", 236, -1), ("chain", 270, 1),
+             ("moon", 304, -1), ("fallow", 338, 1)]
     for i, (cls, s0, up) in enumerate(twigs):
         base, t = at_s(pts, s0)
         bx, by = base[0] + GROUND[0], GROUND[1] - base[2]
@@ -742,6 +744,10 @@ def blade():
         else:
             main = tube(name, [P(tt) for tt in (0, 0.33, 0.66, 1.0)], r0, 3.0, "bark", seed=75 + i)
         Lm = length(main)
+        if cls == "moon":
+            moon_twig(name, main, Lm)
+        elif cls == "fallow":
+            fallow_twig(name, main, Lm)
         if cls == "hedgecutter":
             for k in range(10):
                 p, tt = at_s(main, 8 + k * 6.4)
@@ -802,10 +808,51 @@ def blade():
             cc = add(p, add(mul(n, side * 6), (0, -2, 0)))
             lobes(f"{name}_spray{k}_leaf", cc, 8.5, mat, 770 + 7 * i + k, 5.0, 0.55)
         node(f"{cls}_art", "blade", main, Lm - 3, prev=f"{cls}_rule")
-    mass("blade_end", 136, 328, 34, -14, "leaf", 600, start=pts[-1], clumps=3)
+    mass("blade_end", 84, 342, 34, -14, "leaf", 600, start=pts[-1], clumps=3)
     low = (fork_end[0] + GROUND[0] - 6, GROUND[1] - fork_end[2] + 16)
     mass("blade_low", low[0], low[1], 26, -16, "leaf_deep", 601, start=fork_end, clumps=3)
     return pts
+
+
+# the moon sword's twig: a crescent of the dark basalt with its snow limb hung on a cord
+def moon_twig(name, main, Lm):
+    p, tt = at_s(main, Lm * 0.58)
+    hang = add(p, (0, -4, -12))
+    rod(f"{name}_cord", add(p, (0, -4, -2)), add(hang, (0, -4, 2)), 0.7, "rope")
+    arc = [add(hang, (math.sin(a) * 13, -4, -math.cos(a) * 13 + 13))
+           for a in [math.radians(d) for d in range(-110, 111, 22)]]
+    half = len(arc) // 2
+    tube(f"{name}_stone_l", arc[half::-1], 4.6, 1.2, "slate", bark=0, seed=81)
+    tube(f"{name}_stone_r", arc[half:], 4.6, 1.2, "slate", bark=0, seed=82)
+    limb = [add(hang, (math.sin(a) * 16, -6, -math.cos(a) * 16 + 13))
+            for a in [math.radians(d) for d in range(-96, 97, 16)]]
+    tube(f"{name}_limb", limb, 1.6, 1.0, "paint_snow", bark=0, seed=83)
+
+
+# Fallow's twig: a steel sickle grown out of the wood, sap beading off its edge, dry stalks of
+# the field left to rest at its foot
+def fallow_twig(name, main, Lm):
+    p, tt = at_s(main, Lm * 0.4)
+    n = mul(norm(cross(tt, (0, 1, 0))), -1)
+    curve = []
+    for k in range(10):
+        a = k / 9
+        out = add(p, add(mul(n, 3 + 29 * math.sin(a * 2.0)), mul(tt, 22 * a - 30 * a * a)))
+        curve.append(add(out, (0, -9, 0)))
+    tube(f"{name}_sickle", curve, 4.4, 0.8, "band_metal", bark=0, seed=91)
+    edge = [add(q, add(mul(tt, -2.4), (0, -1.5, 0))) for q in curve[2:-1]]
+    tube(f"{name}_edge", edge, 0.7, 0.5, "paint_snow", bark=0, seed=92)
+    for k, (at, fall) in enumerate(((4, 5.0), (6, 3.5))):
+        q = add(curve[at], (0, -1, -1.5))
+        drop = add(q, (0, -0.5, -fall))
+        tube(f"{name}_sap{k}", [q, drop], 0.9, 0.9, "ball", bark=0, seed=93 + k)
+        blob(f"{name}_drop{k}", add(drop, (0, -0.5, -0.8)), 1.7, "ball", squash=(1, 1, 1.2))
+    base, bt = at_s(main, 6)
+    for k, (lean, tall) in enumerate(((-0.9, 16), (-0.4, 20), (0.1, 14))):
+        top = add(base, (lean * 10, -2, tall))
+        stalk = [add(base, (lean * 2, 2, -4)), add(base, (lean * 6, -2, tall * 0.6)), top]
+        tube(f"{name}_stalk{k}", stalk, 0.8, 0.5, "pistil", bark=0, seed=95 + k)
+        blob(f"{name}_ear{k}", add(top, (lean, 0, 2.5)), 1.6, "leaf_gold", squash=(0.7, 0.8, 1.6))
 
 
 def cut_tube(name, path, s_cut, r0, r1, seed):
