@@ -5,7 +5,8 @@ const world_mod = @import("../land/world.zig");
 const items = @import("../player/items.zig");
 const lighting = @import("../land/lighting.zig");
 const robots_mod = @import("../machines/robots.zig");
-const Mend = @import("../player/Mend.zig");
+const Status = Game.Status;
+const mend_every = Status.rules.get(.mend).ticks;
 const Game = @import("../Game.zig");
 const press = @import("test_util.zig").press;
 const Uses = Game.Uses;
@@ -35,19 +36,19 @@ test "slowheal: refused at full health; then a half heart a second, six, through
     var g = quiet_game();
     try holding(&g, .slowheal, 2);
     use(&g);
-    try t.expect(!g.uses.mend.active() and g.inventory.count_of(.slowheal) == 2);
+    try t.expect(!Uses.mending(&g) and g.inventory.count_of(.slowheal) == 2);
     g.health = 1;
     use(&g);
-    try t.expect(g.uses.mend.active() and g.sounds.contains(.slowheal));
+    try t.expect(Uses.mending(&g) and g.sounds.contains(.slowheal));
     try t.expectEqual(@as(u8, 1), g.inventory.count_of(.slowheal));
     use(&g);
     try t.expectEqual(@as(u8, 1), g.inventory.count_of(.slowheal));
-    var gained_at: [Mend.halves]u32 = undefined;
+    var gained_at: [Uses.mend_halves]u32 = undefined;
     var n: usize = 0;
     var was = g.health;
     // the start tick and the second press's two ran the clock three times
     var since: u32 = 3;
-    while (since < Mend.halves * Mend.every + 30) : (since += 1) {
+    while (since < Uses.mend_halves * mend_every + 30) : (since += 1) {
         if (since == 150) g.machine_hit(1, g.player.feet_middle());
         g.hurt_cool = 0;
         g.step(.empty);
@@ -59,8 +60,8 @@ test "slowheal: refused at full health; then a half heart a second, six, through
     }
     try t.expectEqual(@as(usize, 6), n);
     try t.expectEqual(@as(u8, 6), g.health);
-    for (gained_at[0..n], 1..) |at, k| try t.expectEqual(@as(u32, @intCast(k * Mend.every)), at);
-    try t.expect(!g.uses.mend.active());
+    for (gained_at[0..n], 1..) |at, k| try t.expectEqual(@as(u32, @intCast(k * mend_every)), at);
+    try t.expect(!Uses.mending(&g));
 }
 
 test "the last one used leaves its quickslot empty; nothing held, E does nothing" {
@@ -159,6 +160,7 @@ test "the bait: a grazer goes for it, not you; once it is gone, for you again" {
     g.player.place(.{ m[0] + 60, m[1] + 30 });
     g.uses.bait = .{ .at = .{ m[0] - 50, m[1] }, .left = 240 };
     const me = g.player.feet_middle();
+    Uses.step(&g);
     try t.expectEqual(g.uses.bait.at, Uses.target_of(&g, 0, me));
     var nearest: f32 = 1000;
     for (0..230) |_| {
@@ -183,8 +185,17 @@ test "the bait smelled by the collie draws its whole herd, a member far from it 
     const m = g.robots.middle(0);
     g.uses.bait = .{ .at = .{ m[0] - 60, m[1] }, .left = 100 };
     const me = [2]f32{ 0, 0 };
+    sense(&g);
     try t.expectEqual(g.uses.bait.at, Uses.target_of(&g, 0, me));
     try t.expectEqual(g.uses.bait.at, Uses.target_of(&g, 1, me));
     g.robots.state[0] = .down;
+    sense(&g);
     try t.expectEqual(me, Uses.target_of(&g, 1, me));
+}
+
+// one tick of the statuses and the scent, as Game.step runs them before the machines move
+fn sense(g: *Game) void {
+    var drops: [Status.capacity]Status.Drop = undefined;
+    for (g.statuses.tick(&drops)) |d| Uses.dropped(g, d);
+    Uses.step(g);
 }

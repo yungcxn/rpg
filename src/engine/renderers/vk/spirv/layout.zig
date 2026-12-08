@@ -50,7 +50,9 @@ pub const Cell = packed struct(u32) {
     frames_minus1: u2 = 0,
     axis_y: bool = false,
     flip: bool = false,
-    ticks: u8 = 0,
+    ticks: u7 = 0,
+    // its colors one step cold (the game's cold table in `Remaps`): a status on the sprite
+    chill: bool = false,
     // animated art pixel sparkles, for water
     shimmer: bool = false,
     // pixels of glowing palette colors (push `flags` glow mask) shine regardless of light
@@ -164,20 +166,26 @@ pub fn luma_of(c: u32) f32 {
     return r / 255.0 * 0.3 + g / 255.0 * 0.59 + b / 255.0 * 0.11;
 }
 
-// each palette index's warm counterpart, 4 bits each, index i in word i / 8 (16 bytes, so
-// std140 lays it out like the cpu)
+// each palette index's warm counterpart (lit by a warm light) and cold one (a chilled sprite),
+// 4 bits each, index i in word i / 8 (16 bytes, so std140 lays it out like the cpu)
 pub const Warm = extern struct {
+    // plain fields: an array member would need 16 byte alignment in a uniform block
     lo: u32 = 0,
     hi: u32 = 0,
-    // plain fields: an array member would need 16 byte alignment in a uniform block
-    pad_a: u32 = 0,
-    pad_b: u32 = 0,
+    cold_lo: u32 = 0,
+    cold_hi: u32 = 0,
 
-    pub fn of(table: *const [16]u4) Warm {
+    pub fn of(warm: *const [16]u4, cold: *const [16]u4) Warm {
         var w: Warm = .{};
-        for (table, 0..) |v, i| {
-            const word = @as(u32, v) << @intCast(i % 8 * 4);
-            if (i < 8) w.lo |= word else w.hi |= word;
+        for (warm, cold, 0..) |v, c, i| {
+            const shift: u5 = @intCast(i % 8 * 4);
+            if (i < 8) {
+                w.lo |= @as(u32, v) << shift;
+                w.cold_lo |= @as(u32, c) << shift;
+            } else {
+                w.hi |= @as(u32, v) << shift;
+                w.cold_hi |= @as(u32, c) << shift;
+            }
         }
         return w;
     }
@@ -310,14 +318,20 @@ test "packed light keeps whole and half px, luma and warm" {
     try std.testing.expectEqual(16, @sizeOf(PackedLight));
 }
 
-test "warm table packs 4 bits per index" {
+test "warm and cold tables pack 4 bits per index" {
     const std = @import("std");
     var t: [16]u4 = undefined;
-    for (&t, 0..) |*v, i| v.* = @intCast(15 - i);
-    const w = Warm.of(&t);
+    var c: [16]u4 = undefined;
+    for (&t, &c, 0..) |*v, *k, i| {
+        v.* = @intCast(15 - i);
+        k.* = @intCast(i);
+    }
+    const w = Warm.of(&t, &c);
     for (0..16) |i| {
         const word = if (i < 8) w.lo else w.hi;
+        const cold = if (i < 8) w.cold_lo else w.cold_hi;
         const want: u32 = 15 - @as(u32, @intCast(i));
         try std.testing.expectEqual(want, word >> @intCast(i % 8 * 4) & 15);
+        try std.testing.expectEqual(@as(u32, @intCast(i)), cold >> @intCast(i % 8 * 4) & 15);
     }
 }

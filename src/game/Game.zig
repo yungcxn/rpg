@@ -44,6 +44,7 @@ pub const Grip = Carry.Grip;
 const HeartPieces = @import("Game/HeartPieces.zig");
 const Robots = @import("Game/Robots.zig");
 pub const Uses = @import("Game/Uses.zig");
+pub const Status = @import("Game/Status.zig");
 const robot_sound_table = @import("machines/robots/sounds.zig");
 pub const robot_sounds = robot_sound_table.robot_sounds;
 pub const wreck_sound = robot_sound_table.wreck_sound;
@@ -164,6 +165,7 @@ beds: ambience.Levels = .initFill(.{}),
 room: ambience.Room = .{},
 calls: ambience.Calls = .{},
 uses: Uses = .{},
+statuses: Status = .{},
 
 pub const Hint = enum { ring, scroll, cycle, use, no_ring, cold_ring };
 
@@ -503,6 +505,8 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     Steps.charge_growl(self);
     Hits.cast(self, self.player.cast_now());
     Hits.fly_bolts(self);
+    var drops: [Status.capacity]Status.Drop = undefined;
+    for (self.statuses.tick(&drops)) |d| Uses.dropped(self, d);
     Uses.step(self);
     perf.lap(.world);
     Robots.step(self);
@@ -513,6 +517,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     Effects.spawn_cable_sparks(self);
     Effects.spawn_drips(self);
     Effects.spawn_embers(self);
+    Effects.spawn_status_mist(self);
     const crowns = air.spawn(&self.parts, self.world, .{
         .tick = self.tick,
         .at = self.player.feet_middle(),
@@ -809,7 +814,7 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
         self.health = self.tree.max_health;
         self.mana = combat.max_mana;
         self.wolf_time = wolf_max;
-        self.uses.mend = .{};
+        self.statuses.clear(.player);
         self.sounds.insert(.respawn);
     }
 }
@@ -849,7 +854,7 @@ test {
     _ = Bag;
     _ = Perks;
     _ = Uses;
-    _ = @import("player/Mend.zig");
+    _ = @import("Game/Status.zig");
     _ = @import("Game/test_uses.zig");
     _ = @import("Game/test_util.zig");
     _ = @import("Game/test_world.zig");

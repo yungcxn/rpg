@@ -52,6 +52,7 @@ timestamp_pool: c.VkQueryPool,
 ms_per_timestamp_tick: f32,
 gpu_ms: f32 = 0,
 probe: Probe = .{},
+cold: [16]u4,
 
 comptime {
     if (!std.meta.eql(Renderer.max_view, layout.max_view)) @compileError("shadow map not the view");
@@ -131,6 +132,7 @@ pub fn init(config: Renderer.Config) Error!@This() {
         .resources = resources,
         .timestamp_pool = timestamp_pool,
         .ms_per_timestamp_tick = props.limits.timestampPeriod / ns_per_ms,
+        .cold = config.cold,
     };
 }
 
@@ -507,7 +509,7 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         &push,
         frame.sprites,
         frame.lights,
-        layout.Warm.of(frame.warm),
+        layout.Warm.of(frame.warm, &self.cold),
         fit_now.viewport,
         clear,
         readback,

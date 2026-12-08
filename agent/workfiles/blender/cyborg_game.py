@@ -34,8 +34,17 @@ NAMES = {b for b, *_ in BONES}
 DASH_KEYS = (0, 1, 2, 7)
 DASH_STEP = 6
 DASH = 36000
+# the side walk keys on its own ticks: every action keys one timeline (export.py), so two
+# actions on the same ticks overwrite each other (the side guard was lost under the walk)
+WALK_SIDE = 37000
 WALK = P.WALK
 HURT = P.HURT
+
+
+# the guard's upper arm, swung by 0.6 of the other arm's stride swing
+def side_guard(p):
+    rest = C.SIDE["upperarm_R"]
+    return (rest[0] + p.get("upperarm.L", (0, 0, 0))[0] * 0.6, 0, rest[2])
 
 
 def own(poses):
@@ -46,7 +55,10 @@ ACTIONS = {
     "idle": C.ACTIONS["idle"],
     "idle_side": C.ACTIONS["idle_side"],
     "walk": [(t, own(p)) for t, p in P.ACTIONS["walk"]],
-    "walk_side": [(t, own(dict(p, upperarm_R=C.SIDE["upperarm_R"], forearm_R=C.SIDE["forearm_R"])))
+    # the big arm in the side guard as the idle holds it, swinging a little with the stride (the
+    # user 2026-12-08, page b: walking it melted into the legs); keys are bone names (upperarm.R)
+    "walk_side": [(t - WALK + WALK_SIDE, own({**p, "upperarm.R": side_guard(p),
+                                              "forearm.R": C.SIDE["forearm_R"]}))
                   for t, p in P.ACTIONS["walk"]],
     "hurt": [(t, own(p)) for t, p in P.ACTIONS["hurt"]],
     "hunch": [(t, own(p)) for t, p in P.ACTIONS["hunch"]],
@@ -58,8 +70,8 @@ for f in ("down", "up", "right"):
     idle = "idle_side" if f == "right" else "idle"
     at = C.IDLE_SIDE if f == "right" else C.IDLE
     SHOTS.append((f"cyborg_idle_{f}", idle, f, [at, at + 40], HEAD))
-    walk = "walk_side" if f == "right" else "walk"
-    SHOTS.append((f"cyborg_walk_{f}", walk, f, [WALK + 8 * i for i in range(6)], HEAD))
+    walk, at = ("walk_side", WALK_SIDE) if f == "right" else ("walk", WALK)
+    SHOTS.append((f"cyborg_walk_{f}", walk, f, [at + 8 * i for i in range(6)], HEAD))
     SHOTS.append((f"cyborg_dash_{f}", "dash", f,
                   [DASH + DASH_STEP * i for i in range(len(DASH_KEYS))], HEAD))
     SHOTS.append((f"cyborg_hurt_{f}", "hurt", f, [HURT], HEAD))

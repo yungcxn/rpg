@@ -1,20 +1,6 @@
 {
   "entries": [
     {
-      "id": "wren-looks-2",
-      "title": "Wren: richer blade shading, a fire swift less boring",
-      "state": "review",
-      "at": "2026-12-08 00:35",
-      "after": [],
-      "notes": [
-        "refs 12-08: Zero (MMX1-3), Crono's Weapons, FF6; fire CT techs, DC, PSI, Terranigma",
-        "round 1 built: shadow rims, hot root, glint, tip sparkle; L3 tongues and flame wing",
-        "round log agent/workfiles/art/rounds/wren.txt; page today | new per level"
-      ],
-      "page": "2026-12-08-wren-looks",
-      "est": 150
-    },
-    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -613,19 +599,6 @@
       "est": 180
     },
     {
-      "id": "sprite-cutoff",
-      "title": "find every cropped or cut off sprite frame and fix it",
-      "state": "ready",
-      "at": "2026-12-07 15:20",
-      "after": [],
-      "notes": [
-        "the user 12-07: at least the cyborg arm is cut off while walking",
-        "scan all sheet cells and kit frames for ink on the cell edge, list them, fix each",
-        "a scan check in the gate so a cut frame never comes back"
-      ],
-      "est": 180
-    },
-    {
       "id": "projectiles",
       "title": "shared projectile system: moon slash, arrows, fireball, bullets",
       "state": "ready",
@@ -661,18 +634,6 @@
       "est": 240
     },
     {
-      "id": "status-core",
-      "title": "status system: stacks with own timers, tint, pips, per mob weakness",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "kb/design.txt statuses 12-07; Slowheal, Ragebait onto it; slowness as its first status",
-        "weakness table per mob with a reason each; the ui and sounds of a status"
-      ],
-      "est": 240
-    },
-    {
       "id": "weapon-levels-4",
       "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
       "state": "ready",
@@ -682,6 +643,17 @@
         "decided kb/design.txt blade levels (the four) 12-07; drafts crew/weapon-look-4",
         "Shears' off hand gets own body frames; hits as particles; every move and facing",
         "room: 80 px cell; tree words: look, +1 damage, move (as the old three)"
+      ],
+      "est": 300
+    },
+    {
+      "id": "poison-scythe",
+      "title": "poison scythe: poison by movement, a heavy that dashes the player",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "propose moves and levels first (q and a); poison max 3, steady drain by distance moved"
       ],
       "est": 300
     },
@@ -1223,6 +1195,18 @@
       ]
     },
     {
+      "id": "replay-stamp-stale",
+      "title": "replay: captures went stale with no asset edit after a green gate",
+      "state": "idea",
+      "at": "2026-12-08 01:20",
+      "after": [],
+      "notes": [
+        "12-08: gate green at cd4ce09 (wren), later replay 36/36 assets changed",
+        "between: only an old/new blade_looks swap and restore (same bytes); recaptured",
+        "find what the capture's asset stamp hashes (cache path? build order?)"
+      ]
+    },
+    {
       "id": "combat-bag-hooks",
       "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
       "state": "ready",
@@ -1272,8 +1256,7 @@
       "state": "ready",
       "at": "2026-12-07 18:49",
       "after": [
-        "dreck-ideas",
-        "status-core"
+        "dreck-ideas"
       ],
       "notes": [
         "a whole class: moves, 3 levels, sounds, tree nodes"
@@ -1320,40 +1303,11 @@
       "est": 300
     },
     {
-      "id": "moon-sword",
-      "title": "moon sword: broad blade, slowing mist, level 3 slow wide slash shot",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "status-core",
-        "projectiles"
-      ],
-      "notes": [
-        "kb/design.txt new weapons 12-07; concept page first (looks per level, mist)",
-        "a whole class: moves, 3 levels, sounds, tree nodes; split per subject when started"
-      ],
-      "est": 300
-    },
-    {
-      "id": "poison-scythe",
-      "title": "poison scythe: poison by movement, a heavy that dashes the player",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "status-core"
-      ],
-      "notes": [
-        "propose moves and levels first (q and a); poison max 3, steady drain by distance moved"
-      ],
-      "est": 300
-    },
-    {
       "id": "scrolls-overhaul",
       "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
       "state": "ready",
       "at": "2026-12-07 18:49",
       "after": [
-        "status-core",
         "projectiles"
       ],
       "notes": [
@@ -1371,6 +1325,21 @@
       ],
       "notes": [
         "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
+      ],
+      "est": 300
+    },
+    {
+      "id": "moon-sword",
+      "title": "moon sword: broad blade, slowing mist, level 3 slow wide slash shot",
+      "state": "ready",
+      "at": "2026-12-08 04:40",
+      "after": [
+        "projectiles"
+      ],
+      "notes": [
+        "kb/design.txt new weapons 12-07; concept page first (looks per level, mist)",
+        "slow: Game.statuses.add(robot(i), .slow, ticks, Status.max_for); its sound with the hit",
+        "its page also shows the status look (pips 20,48, mist, palette.cold chill) first time"
       ],
       "est": 300
     },

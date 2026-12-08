@@ -334,8 +334,9 @@ const commands = [_]Command{
     },
     .{
         .name = "raster",
-        .args = "<file.tri> <shot> [flash] [nolines] [wide <tiles>] [cell <w> <h>] " ++
-            "[paste <mark> <grid> <ax> <ay> [turn <r90|r180|r270|flip>] [frames <i,..>]]...",
+        .args = "<file.tri> <shot> [flash] [nolines] [wide <tiles>] [tall <tiles>] " ++
+            "[cell <w> <h>] [paste <mark> <grid> <ax> <ay> [turn <r90|r180|r270|flip>] " ++
+            "[frames <i,..>]]...",
         .help =
         \\print a shot's frames side by side, rendered from posed triangles
         \\(agent/workfiles/blender/export.py, see agent/tools/raster.zig); `# mark` lines give the
@@ -343,7 +344,8 @@ const commands = [_]Command{
         \\per frame in sword overlay px (body + 16, 8); paste: a drawn part (a head) over every
         \\frame with the mark (or the listed ones), its px ax,ay on it, turned as px turn does;
         \\up to 8; wide: a cell <tiles> wide, the figure in its middle (a pose past the export's
-        \\cell keeps its outline); cell: frames cut to a smaller cell on the same ground point
+        \\cell keeps its outline); tall: the cell <tiles> high, the room added on top (the figure
+        \\stays on its ground); cell: frames cut to a smaller cell on the same ground point
         \\(a big export), not with wide; [tex <material> <grid>]...: the grid (the user's
         \\pixels) laid over the material in screen space, its colors as steps on the rendered
         \\band (up to 8); [relief]: with rasterize also each px's height and normal into the

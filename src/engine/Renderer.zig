@@ -40,6 +40,8 @@ pub const Config = struct {
     headless: bool = false,
     offscreen: bool = false,
     quiet_window: bool = false,
+    // each palette index's cold counterpart: a chilled sprite's (Cell.chill) colors
+    cold: [16]u4 = std.simd.iota(u4, 16),
 };
 
 pub const Frame = struct {

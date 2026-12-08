@@ -28,7 +28,8 @@ pub const Place = packed struct(u16) {
     lift: u7,
     x: u4,
     y: u4,
-    _: u1 = 0,
+    // the sprite's colors go one step cold (Cell.chill)
+    chill: u1 = 0,
 };
 
 const unorm16 = 65535.0;
@@ -52,6 +53,7 @@ pub fn encode(
     grid: @Vector(2, f32),
     n: @Vector(2, f32),
     lift: u32,
+    chill: u32,
     coverage: f32,
     fc: @Vector(4, f32),
 ) @Vector(4, f32) {
@@ -60,7 +62,8 @@ pub fn encode(
     const y = axis(grid[1], n[1], at[1]);
     const r: f32 = @floatFromInt(bits | put("back_x", x[1]) | put("back_y", y[1]));
     const rows = @min(lift, max_rows);
-    const place = L.put(Place, "lift", rows) | L.put(Place, "x", x[0]) | L.put(Place, "y", y[0]);
+    const place = L.put(Place, "lift", rows) | L.put(Place, "x", x[0]) | L.put(Place, "y", y[0]) |
+        L.put(Place, "chill", chill);
     const g: f32 = @floatFromInt(place);
     return @Vector(4, f32){ r / unorm16, g / unorm16, 0, 1.0 } *
         @as(@Vector(4, f32), @splat(coverage));
@@ -84,6 +87,10 @@ fn word(v: f32) u32 {
 
 pub fn bits_of(texel: @Vector(4, f32)) u32 {
     return word(texel[0]);
+}
+
+pub fn chill_of(texel: @Vector(4, f32)) bool {
+    return L.get(Place, "chill", word(texel[1])) != 0;
 }
 
 // art px rows above the quad's bottom edge, 0 for the map

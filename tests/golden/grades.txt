@@ -80,7 +80,7 @@ art.pigeonhole.spread.up 96
 art.pigeonhole.spread.right 100
 art.pigeonhole.spread.left 100
 art.pigeonhole.catch_.down 96
-art.pigeonhole.catch_.up 96
+art.pigeonhole.catch_.up 92
 art.pigeonhole.catch_.right 100
 art.pigeonhole.catch_.left 100
 art.pigeonhole.file.down 96

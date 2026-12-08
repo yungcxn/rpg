@@ -131,6 +131,16 @@ def euler_matrix(deg):
 
 
 def key_actions(ch, arm):
+    # every action keys one timeline: two actions keying a bone differently on one tick
+    # overwrite each other (the cyborg's side walk lost its arm to the walk, 2026-12-08)
+    seen = {}
+    for name, keys in ch.ACTIONS.items():
+        for tick, pose in keys:
+            for bone, value in pose.items():
+                was = seen.setdefault((tick, bone), (name, value))
+                if was[0] != name and was[1] != value:
+                    print(f"export: {name} and {was[0]} key {bone} differently on tick {tick}",
+                          file=sys.stderr)
     for name, keys in ch.ACTIONS.items():
         for tick, pose in keys:
             for bone, value in pose.items():

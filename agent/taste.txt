@@ -545,3 +545,7 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   only really graphical files in assets/ but more hidden in agent/. there should be agent tooling
   ofc, but not what a dev would need to keep in sync whenn doing something by himself."
 2026-12-07 up-under-feet (page 2026-12-07-up-under-feet): "facing up now is perfect review done"
+2026-12-08 wren-looks-2 (page 2026-12-08-wren-looks): "wren: nice :) review done"
+2026-12-08 cyborg-side-arm (page 2026-12-08-cyborg-side-arm): "cyborg review is nice but i guess
+  the review shows wrong images. i want the one shown in B ... i want b . now new review needed -
+  thats done" (B showed the guard swinging 0.6 with the stride: two trial poses shared ticks)

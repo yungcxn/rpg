@@ -111,6 +111,19 @@ test "turned anchor: the chin under a head turned a quarter sits at its left edg
     try std.testing.expectEqual(@as(u64, 0b1010), try frame_set("1,3"));
 }
 
+// room over the figure: the cell grows by `add` px at the top, the figure stays on its ground
+fn grow_up(shot: *raster.Shot, add: usize) void {
+    const dy: f32 = @floatFromInt(add);
+    for (shot.tris) |tris| for (tris) |*tri| for (&tri.v) |*vertex| {
+        vertex.y += dy;
+    };
+    for (shot.marks) |marks| for (marks) |*mark| {
+        mark.y += dy;
+    };
+    if (shot.ground) |*ground| ground[1] += dy;
+    shot.h += add;
+}
+
 fn raster_shot(
     ctx: *Ctx,
     text: []const u8,
@@ -123,7 +136,7 @@ fn raster_shot(
     grid: Grid,
     relief: ?[]raster.Relief = null,
 } {
-    const shot = try raster.parse(ctx.arena, text, name);
+    var shot = try raster.parse(ctx.arena, text, name);
     var options: raster.Options = .{ .check = check };
     var pastes: [max_pastes]Paste = undefined;
     var n_pastes: usize = 0;
@@ -157,6 +170,13 @@ fn raster_shot(
             const px_wide = try cli.number(usize, words[i + 1]) * tile_px;
             if (px_wide < shot.w or (px_wide - shot.w) % 2 != 0) return error.BadWide;
             options.pad = (px_wide - shot.w) / 2;
+            i += 1;
+        }
+        if (std.mem.eql(u8, words[i], "tall")) {
+            if (i + 1 >= words.len) return error.BadTall;
+            const px_tall = try cli.number(usize, words[i + 1]) * tile_px;
+            if (px_tall < shot.h) return error.BadTall;
+            grow_up(&shot, px_tall - shot.h);
             i += 1;
         }
         if (std.mem.eql(u8, words[i], "cell")) {
