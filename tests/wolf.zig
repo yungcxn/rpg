@@ -85,7 +85,20 @@ const ambient: std.EnumSet(Sfx) = .initMany(&.{
 });
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    for (clips) |clip| {
+    try write_clips(gpa, io, out, lines, "wolf", &clips);
+    try write_solos(gpa, io, out);
+}
+
+/// each clip as <prefix>_<name>.wav and its sounds.txt, a lufs line each
+pub fn write_clips(
+    gpa: std.mem.Allocator,
+    io: std.Io,
+    out: std.Io.Dir,
+    lines: *std.Io.Writer,
+    prefix: []const u8,
+    set: []const Clip,
+) !void {
+    for (set) |clip| {
         var wav: std.Io.Writer.Allocating = .init(gpa);
         defer wav.deinit();
         try wav.writer.splatByteAll(0, @sizeOf(listen.Wav));
@@ -95,10 +108,10 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
         const all = wav.written();
         all[0..@sizeOf(listen.Wav)].* = listen.Wav.header(all.len - @sizeOf(listen.Wav));
         var name_buf: [64]u8 = undefined;
-        const name = try std.fmt.bufPrint(&name_buf, "wolf_{s}.wav", .{clip.name});
+        const name = try std.fmt.bufPrint(&name_buf, "{s}_{s}.wav", .{ prefix, clip.name });
         try out.writeFile(io, .{ .sub_path = name, .data = all });
         var ev_buf: [64]u8 = undefined;
-        const ev_name = try std.fmt.bufPrint(&ev_buf, "wolf_{s}.sounds.txt", .{clip.name});
+        const ev_name = try std.fmt.bufPrint(&ev_buf, "{s}_{s}.sounds.txt", .{ prefix, clip.name });
         try out.writeFile(io, .{ .sub_path = ev_name, .data = events.written() });
         const at = lines.end;
         try lines.print("{s} lufs={d:.1} peak_db={d:.1} clicks={d}\n", .{
@@ -106,7 +119,6 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
         });
         std.debug.print("{s}", .{lines.buffered()[at..]});
     }
-    try write_solos(gpa, io, out);
 }
 
 const solos = [_]Sfx{

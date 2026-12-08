@@ -565,3 +565,9 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   similar jobs to finish a big topic alltogether ... much stuff is always half done / wip".
   Q and a: new weapons whole first; the tree key and the notice fixed before it; heavy = own
   heavy motions for the new blades.
+2026-12-08 new weapons references (q and a): Fallow looks from Chrono Trigger Macabre & Reaper,
+  Magus's Weapons and Final Fantasy 6 Weapons Effects; slot looks from Chrono Trigger Items &
+  Effects; the moon sword's heavy motions from Chrono Trigger Frog's Weapons.
+2026-12-08 Fallow sounds: "sounds are nice. that review is done" (reap, back, hook, dash, hit,
+  sap hiss and drip accepted as built). Slot signs: "id want both Cs": the moon sword's
+  crescent falchion (widening to a bright crescent edge), Fallow's deeper hook with sand wraps.

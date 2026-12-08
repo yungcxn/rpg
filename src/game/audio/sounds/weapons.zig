@@ -10,6 +10,9 @@ const Seg = recipe.Seg;
 // motions (combat.Motion, by name) where they differ from the plain one
 pub const Pick = struct { swing: Sfx, hit: Sfx, clink: ?Sfx = null, motions: Motions = .{} };
 pub const Motions = struct {
+    back: ?Sfx = null,
+    chop: ?Sfx = null,
+    thrust: ?Sfx = null,
     back_cut: ?Sfx = null,
     turn: ?Sfx = null,
     long_lunge: ?Sfx = null,
@@ -27,8 +30,11 @@ pub const picks = .{
     .moon = Pick{ .swing = .moon_swing, .hit = .moon_hit, .clink = .moon_clink, .motions = .{
         .long_lunge = .moon_lunge,
     } },
-    // shortcut: Fallow swings with Hedgecutter's sounds until fallow-sounds
-    .scythe = Pick{ .swing = .swing, .hit = .clank },
+    .scythe = Pick{ .swing = .fallow_reap, .hit = .fallow_hit, .clink = .fallow_clink, .motions = .{
+        .back = .fallow_back,
+        .chop = .fallow_hook,
+        .thrust = .fallow_dash,
+    } },
     .saber = Pick{ .swing = .swing_saber, .hit = .sizzle_hit, .motions = .{
         .back_cut = .saber_flick,
         .turn = .saber_whirl,
