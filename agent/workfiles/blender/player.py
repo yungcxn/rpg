@@ -582,16 +582,16 @@ ACTIONS["hook"] = keyed(HOOK, [
          forearm_L=(-30, 0, 0), thigh_R=(-20, 0, 0), shin_R=(20, 0, 0), thigh_L=(14, 0, 0),
          cape=(-14, 0, 0), cape_low=(-10, 0, 0)),
     dict(root=("loc", 0, -1.2, -1.0), spine=(30, 0, 0), head=(10, 0, 0),
-         upperarm_R=(-100, 0, 0), forearm_R=(0, 0, 0), upperarm_L=(-90, 0, 0),
+         upperarm_R=(-70, 0, 0), forearm_R=(0, 0, 0), upperarm_L=(-64, 0, 0),
          forearm_L=(-10, 0, 0), thigh_R=(-50, 0, 0), shin_R=(48, 0, 0), thigh_L=(40, 0, 0),
          shin_L=(30, 0, 0), cape=(24, 0, 0), cape_low=(16, 0, 0)),
     dict(root=("loc", 0, 0.8, -0.8), spine=(-10, 0, 0), head=(-4, 0, 0),
-         upperarm_R=(-40, 0, 10), forearm_R=(-70, 0, 0), upperarm_L=(-30, 0, -10),
-         forearm_L=(-70, 0, 0), thigh_R=(-10, 0, 0), shin_R=(30, 0, 0), thigh_L=(30, 0, 0),
+         upperarm_R=(-60, 0, 10), forearm_R=(-60, 0, 0), upperarm_L=(-50, 0, -10),
+         forearm_L=(-60, 0, 0), thigh_R=(-10, 0, 0), shin_R=(30, 0, 0), thigh_L=(30, 0, 0),
          shin_L=(34, 0, 0), cape=(-10, 0, 0)),
     dict(spine=(4, 0, 0), upperarm_R=(-30, 0, 0), forearm_R=(-40, 0, 0),
          thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(4, 0, 0)),
-], [(-100, 0, 0), (-40, 0, 0), (-10, 0, 0), None])
+], [(-102, 0, 0), (-84, 0, 0), (-96, 0, 0), None])
 ACTIONS["dash"] = keyed(DASH, [
     dict(root=("loc", 0, 0.8, -1.2), spine=(26, -20, 0), head=(-10, 10, 0),
          upperarm_R=(40, 0, 20), forearm_R=(-20, 0, 0), upperarm_L=(30, 0, -10),
@@ -608,17 +608,14 @@ ACTIONS["dash"] = keyed(DASH, [
     dict(root=("loc", 0, -0.6, -0.6), spine=(10, 0, 0), upperarm_R=(-20, 0, 0),
          forearm_R=(-30, 0, 0), thigh_R=(-20, 0, 0), shin_R=(26, 0, 0), thigh_L=(14, 0, 0),
          cape=(10, 0, 0)),
-], [(0, 0, -170), (0, 0, -175), (0, 0, -172), None])
+], [(80, 0, 0), (90, 0, 0), (88, 0, 0), None])
 HELD_OUT = dict(root=("loc", 0, 0, -1.0), spine=(14, 0, 0), upperarm_R=(-80, 0, 40),
                 forearm_R=(0, 0, 0), upperarm_L=(-70, 0, -20), forearm_L=(-10, 0, 0),
                 thigh_R=(-36, 0, 0), shin_R=(36, 0, 0), thigh_L=(30, 0, 0), shin_L=(30, 0, 0))
-ACTIONS["spin"] = [
-    (SPIN, pose(**{**ACTIONS["reap"][0][1], "blade": (0, 0, -160)})),
-    (SPIN + 10, pose(**HELD_OUT, pivot=(0, -90, 0), cape=(10, 40, 0), blade=(0, 0, -90))),
-    (SPIN + 20, pose(**HELD_OUT, pivot=(0, -180, 0), cape=(10, 40, 0), blade=(0, 0, -90))),
-    (SPIN + 30, pose(**HELD_OUT, pivot=(0, -270, 0), cape=(10, 40, 0), blade=(0, 0, -90))),
-]
-OWN_FRAMES = {"turn": 5}
+# the spin is the held out pose seen from each facing in turn (one frame a shot, the strips
+# put together by hand in turning order: right, down, left, up), each with its own head
+ACTIONS["spin"] = keyed(SPIN, [dict(HELD_OUT, cape=(10, 0, 0))], [(-92, 0, 0)])
+OWN_FRAMES = {"turn": 5, "spin": 1}
 LEGS = ("root", "thigh.L", "thigh.R", "shin.L", "shin.R", "cape", "cape_low")
 
 

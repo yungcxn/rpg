@@ -622,7 +622,7 @@ pub const Pool = struct {
     }
 
     // a blade look's hit at `at`, `z` up: the pick holds the weapon, its look and the facing
-    pub fn blade_hit(self: *Pool, at: [2]f32, z: f32, weapon: u2, level: u2, mirrored: bool) void {
+    pub fn blade_hit(self: *Pool, at: [2]f32, z: f32, weapon: u3, level: u2, mirrored: bool) void {
         if (self.n == max) return;
         self.emit(.blade_hit, at, z, .{ 0, 0, 0 });
         const hit: HitPick = .{ .weapon = weapon, .level = level, .mirrored = mirrored };
@@ -764,7 +764,7 @@ pub const Pool = struct {
     }
 };
 
-const HitPick = packed struct(u8) { weapon: u2, level: u2, mirrored: bool, rest: u3 = 0 };
+const HitPick = packed struct(u8) { weapon: u3, level: u2, mirrored: bool, rest: u2 = 0 };
 
 // a blade hit's frame now, its cell's middle on the particle
 fn hit_sprite_at(self: *const Pool, i: usize, at: [2]f32) art.Sprite {

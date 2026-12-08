@@ -1,0 +1,7 @@
+# the hook (light 3), from px bladespec hook_right scythe
+size 48 48
+frame hand 21 26 ang -107 len 14 style scythe
+frame hand 30 35 ang 43 len 14 style scythe smear 30 35 18 -107 42 6
+frame hand 30 35 ang 3 len 14 style scythe
+frame hand 26 30 ang -37 len 14 style scythe
+frame hand 27 33 ang -65 len 14 style scythe

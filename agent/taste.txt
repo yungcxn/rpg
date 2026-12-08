@@ -573,3 +573,5 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   crescent falchion (widening to a bright crescent edge), Fallow's deeper hook with sand wraps.
 2026-12-08 moon-heavy-motions round 2 (page 2026-12-08-moon-heavies): "moon sword got nice"
   (the hop, the long hang, the slower slam with the ground kick and the jolt, the wider sweep).
+2026-12-08 fallow-looks (page 2026-12-08-fallow-looks): motions and anim "really nice", keep; the
+level upgrades "too boring": more detail (the handle), the scythe a bit shorter (too much range)

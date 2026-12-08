@@ -58,8 +58,8 @@ fn overflow(hand: [2]f32, dir: [2]f32, reach: f32) f32 {
 
 fn blade_spec(out: *std.Io.Writer, hands: [4]raster.Mark, weapon: looks.Weapon) !void {
     const full = default_len_of(weapon);
-    const smear_radius: u32 = if (weapon == .great) great_smear_radius else sword_smear_radius;
-    const thick: u32 = if (weapon == .great) great_thick else sword_thick;
+    const smear_radius: u32 = if (looks.long(weapon)) great_smear_radius else sword_smear_radius;
+    const thick: u32 = if (looks.long(weapon)) great_thick else sword_thick;
     const aim = unit(hands[1].ang);
     const drive = (hands[1].x - hands[0].x) * aim[0] + (hands[1].y - hands[0].y) * aim[1];
     const stab = @abs(turn(hands[0].ang, hands[1].ang)) < min_smear_deg and

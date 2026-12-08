@@ -126,6 +126,13 @@ pub const player = struct {
             .right = wide(188, 13, 4),
             .left = wide(104, 15, 4),
         }),
+        // Fallow's own (kb/design.txt Fallow): the spin's frames are the held out pose of each
+        // facing in turning order
+        .reap = four(104, 17),
+        .back_reap = four(152, 17),
+        .hook = four(104, 19),
+        .dash = four(152, 19),
+        .spin = four(104, 21),
     });
     // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
     pub const held = std.enums.EnumArray(Dir, Strip).init(.{
@@ -137,6 +144,16 @@ pub const player = struct {
 
     fn row4(tx: u8) Strip {
         return .{ .tx = tx, .ty = 4, .frames = 4 };
+    }
+
+    // a 4 frame arc's facings side by side: down, up, right, left
+    fn four(tx: u8, ty: u8) std.enums.EnumArray(Dir, Strip) {
+        return .init(.{
+            .down = wide(tx, ty, 4),
+            .up = wide(tx + 12, ty, 4),
+            .right = wide(tx + 24, ty, 4),
+            .left = wide(tx + 36, ty, 4),
+        });
     }
 
     fn wide(tx: u8, ty: u8, frames: u8) Strip {
@@ -163,7 +180,7 @@ pub const sword = struct {
     pub const looks = blade_pack.looks;
     // per class its weapon's spec names (blade_pack.zig): the swing is <weapon>, an arc
     // <arc>_<weapon>, a smear smear_<smear>_<weapon>; the wolf claws every arc
-    const weapons = [_][]const u8{ "sword", "great", "saber", "moon" };
+    const weapons = [_][]const u8{ "sword", "great", "saber", "moon", "scythe" };
     // the claws' blocks, after the weapons'
     pub const claws: u8 = weapons.len;
     const Blocks = std.enums.EnumArray(Arc, Source);
@@ -192,6 +209,11 @@ pub const sword = struct {
         .long_lunge = .thrust,
         .cleave = .chop,
         .broad_sweep = .sweep,
+        .reap = .sweep,
+        .back_reap = .back,
+        .hook = .chop,
+        .dash = .thrust,
+        .spin = .sweep,
     });
 
     fn blocks_of(comptime weapon: []const u8) Blocks {
@@ -237,7 +259,7 @@ pub const sword = struct {
     pub const hit_cell_px = blade_pack.hit_cell_px;
 
     /// a look's hit frame f (art/blade_hits.zig): its box and the box's offset in the hit cell
-    pub fn hit(weapon: u2, look: BladeLook, f: usize) Shown {
+    pub fn hit(weapon: u3, look: BladeLook, f: usize) Shown {
         const p = blade_pack.hit(weapon, look, f);
         return .{
             .cell = glowing(cell(p.tx, p.ty)),

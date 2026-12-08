@@ -1,0 +1,8 @@
+# the back reap (light 2), from px bladespec back_reap_down scythe; the slash set by hand
+# halfway to the contact with its smear (the body's first two frames turn only a little)
+size 48 48
+frame hand 27 34 ang 144 len 14 style scythe
+frame hand 19 34 ang 212 len 14 style scythe smear 19 34 18 144 212 6
+frame hand 19 34 ang -102 len 14 style scythe
+frame hand 19 30 ang -36 len 14 style scythe
+frame hand 19 33 ang -83 len 14 style scythe

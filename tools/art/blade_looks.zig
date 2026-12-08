@@ -168,15 +168,19 @@ fn basalt(comptime level: u2) BladeFn {
 }
 
 // Fallow (kb/design.txt Fallow): the scythe of a field left to rest that never woke up, its
-// blade sweating a green sap; a dark snath in sand wraps, an iron collar, a blade hooking out
-// to the edge side, honed along its inner curve. 1 weathered iron beaded with sap, 2 the sap
-// running the whole edge, 3 the blade grown into sap green glass, longer
+// blade sweating a green sap; a dark snath with a knob, a side grip peg and wraps, a collar, a
+// blade hooking out to the edge side. 1 nicked rust iron beaded with sap in twine wraps, 2 sap
+// in a vein and on the edge, green cord, a drip off the collar, 3 sap green glass with a thorned
+// spine, a vine grown up the snath, the knob a sap bulb. Shorter than the swing's reach would
+// draw it (the user 2026-12-08: "a bit too much range")
 const Reaper = struct { haft: f32, reach: f32, half: f32 };
 const reapers = [levels]Reaper{
-    .{ .haft = 16.5, .reach = 9, .half = 1.5 },
-    .{ .haft = 17, .reach = 10.5, .half = 1.8 },
-    .{ .haft = 17.5, .reach = 12, .half = 2.1 },
+    .{ .haft = 14, .reach = 9.5, .half = 1.8 },
+    .{ .haft = 14.5, .reach = 10.5, .half = 2.1 },
+    .{ .haft = 15, .reach = 11.5, .half = 2.4 },
 };
+// the side grip (a real snath's nib) a third up the haft, out on the back side
+const peg_at = 0.45;
 
 fn scythe_look(comptime level: u2) Look {
     return .{ .blade = scythe(level), .start = 4, .smear = smear_sap(level), .band = 5 };
@@ -186,19 +190,68 @@ fn scythe(comptime level: u2) BladeFn {
     const r_ = reapers[level];
     return struct {
         fn f(uu: f32, v: f32, c: Shade) Color {
-            if (uu < -1.5 or uu > r_.haft + r_.half + 2) return none;
+            if (uu < -2 or uu > r_.haft + r_.half + 2) return none;
             if (v > 0.6 and v <= r_.reach) {
-                const curl = 4.5 / (r_.reach * r_.reach);
                 const k = v / r_.reach;
+                const curl = 3.5 * k * k * k / v;
                 const half = r_.half * std.math.pow(f32, 1 - k, 0.7) + 0.35;
-                const off = uu - (r_.haft + 0.5 - curl * v * v);
+                const off = uu - (r_.haft + 0.5 - curl * v);
                 if (@abs(off) <= half) return blade_px(off, half, v, c);
+                if (level == 2 and off > half and off < half + 0.9 and @mod(v, 2.6) < 0.7)
+                    return n;
             }
-            if (uu > r_.haft - 0.8 and uu < r_.haft + 1.2 and @abs(v) <= 1.1) return n;
-            if (uu > r_.haft - 0.8 or @abs(v) > 0.55) return none;
-            const wrap = (uu > 0.4 and uu < 1.8) or (uu > r_.haft - 5.5 and uu < r_.haft - 4.2);
-            if (wrap) return s;
+            if (uu > r_.haft - 0.8 and uu < r_.haft + 1.2 and @abs(v) <= 1.2) return collar(uu, v);
+            if (level == 1 and uu > r_.haft - 3 and uu <= r_.haft - 0.8 and v > 0.7 and v < 1.6)
+                return if (uu > r_.haft - 1.6) gn else li;
+            const peg = r_.haft * peg_at;
+            if (uu > peg - 0.5 and uu < peg + 0.6 and v < -0.7 and v > -2.6)
+                return if (v < -2) s else if (c.lit) u_ else w;
+            if (uu < 0) return knob(uu, v);
+            if (level == 2) if (leaf(uu, v)) |color| return color;
+            if (uu > r_.haft - 0.8) return none;
+            const wrap = (uu > 0.4 and uu < 2.4) or (uu > peg + 1 and uu < peg + 2.4);
+            if (wrap and @abs(v) <= 1.15) return wraps(uu);
+            if (@abs(v) > 0.75) return none;
+            if (level == 2 and @mod(uu * 0.8 + v * 1.4, 2.4) < 0.75) return if (c.lit) li else gn;
             return if (c.lit and v < 0) u_ else w;
+        }
+
+        fn knob(uu: f32, v: f32) Color {
+            const radius: f32 = if (level == 2) 1.5 else 1.15;
+            if (@abs(v) > radius or uu < -0.3 - radius * 1.4) return none;
+            return switch (level) {
+                0 => if (v < -0.3 and uu > -1.2) W else n,
+                1 => if (v < -0.3 and uu > -1.2) li else gn,
+                else => if (v < -0.2 and uu > -1.6) W else li,
+            };
+        }
+
+        fn collar(uu: f32, v: f32) Color {
+            return switch (level) {
+                0 => if (@abs(v) < 0.4 and uu > r_.haft) W else n,
+                1 => if (@mod(uu, 0.9) < 0.45) s else gn,
+                else => if (v < -0.4) li else gn,
+            };
+        }
+
+        fn wraps(uu: f32) Color {
+            return switch (level) {
+                0 => if (@mod(uu, 0.8) < 0.4) s else o,
+                1 => if (@mod(uu, 0.8) < 0.4) gn else li,
+                else => if (@mod(uu, 0.8) < 0.4) s else gn,
+            };
+        }
+
+        // level 3's vine puts out two leaves along the snath
+        fn leaf(uu: f32, v: f32) ?Color {
+            const spots = [_][2]f32{ .{ r_.haft * 0.25, 1 }, .{ r_.haft * 0.7, -1 } };
+            for (spots) |spot| {
+                const along = uu - spot[0];
+                const out = v * spot[1];
+                if (out > 0.7 and out < 2.3 and along > -0.3 and along < 1.1 - (out - 0.7) * 0.5)
+                    return if (out > 1.6) li else gn;
+            }
+            return null;
         }
 
         fn blade_px(off: f32, half: f32, v: f32, c: Shade) Color {
@@ -207,7 +260,10 @@ fn scythe(comptime level: u2) BladeFn {
             const bead = hash(fl(v * 1.3), @as(i32, level) + 7) % 4 == 0;
             switch (level) {
                 0 => {
-                    if (edge) return if (c.lit or c.hone) W else s;
+                    if (edge) {
+                        if (hash(fl(v * 1.1), 31) % 4 == 0) return u_;
+                        return if (c.lit or c.hone) W else s;
+                    }
                     if (spine) return w;
                     if (bead and off < 0) return li;
                     return if (hash(fl(v), fl(off + 3)) % 5 == 0) o else u_;
@@ -215,13 +271,15 @@ fn scythe(comptime level: u2) BladeFn {
                 1 => {
                     if (edge) return if (c.lit or c.hone) li else gn;
                     if (spine) return w;
-                    if (bead and off < 0.3) return gn;
-                    return u_;
+                    if (@abs(off - 0.2) < 0.45 and v < r_.reach - 1.5) return gn;
+                    if (bead and off < 0.3) return li;
+                    return if (hash(fl(v), fl(off + 5)) % 6 == 0) o else u_;
                 },
                 else => {
                     if (edge) return if (c.lit or c.hone) W else li;
                     if (spine) return n;
-                    if (bead) return li;
+                    if (@abs(off - 0.3) < 0.4 and v < r_.reach - 1) return li;
+                    if (hash(fl(v * 1.5), fl(off + 11)) % 9 == 0) return W;
                     return gn;
                 },
             }

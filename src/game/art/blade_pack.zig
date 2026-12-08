@@ -43,6 +43,12 @@ pub const names = [_][]const u8{
     "long_lunge_moon",
     "cleave_moon",
     "broad_sweep_moon",
+    "scythe",
+    "reap_scythe",
+    "back_reap_scythe",
+    "hook_scythe",
+    "dash_scythe",
+    "spin_scythe",
     "claws",
     "pounce",
     "smear_late_sword",
@@ -83,7 +89,7 @@ pub const specs = blk: {
 pub const Source = std.math.IntFittingRange(0, names.len - 1);
 
 /// each look's hit (tools/art/blade_hits.zig): frames around the contact at the middle of a cell
-pub const weapons = 4;
+pub const weapons = 5;
 pub const hit_frames = 3;
 pub const hit_cell_px = 48;
 

@@ -70,7 +70,7 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
     const ground = [2]f32{ meet[0], foot + 3 };
     const z = foot - meet[1];
     const p = &self.parts;
-    const weapon: u2 = @intCast(@backingInt(w));
+    const weapon: u3 = @intCast(@backingInt(w));
     p.blade_hit(ground, z, weapon, look, self.player.dir == .left);
     const away = dir + std.math.pi;
     switch (w) {
