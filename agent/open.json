@@ -67,8 +67,8 @@
       "after": [],
       "notes": [
         "ctl --launch --float @tests/play/fallow.txt (header: what to try, level line)",
-        "q: dash length 48 px and speed? hook drag felt? poison drain readable without numbers?",
-        "body, blade, sounds are stand ins (fallow-looks, fallow-sounds)"
+        "q: dash 48 px and its speed? hook drag felt? body and blade stand ins (fallow-looks)",
+        "on an open machine a light press is the riposte: the hook drags staggered ones only"
       ]
     },
     {
@@ -330,18 +330,6 @@
       "est": 60
     },
     {
-      "id": "weapon-slot-looks",
-      "title": "bag slot and hud sign looks for the moon sword and Fallow",
-      "state": "ready",
-      "at": "2026-12-08 11:31",
-      "after": [],
-      "notes": [
-        "the user 2026-12-08: new swords 'miss their item slot look'",
-        "bag shows art.weapon_sign: Fallow's 101-103,45 a draft; page per playbooks/art.txt"
-      ],
-      "est": 60
-    },
-    {
       "id": "map-host-tool",
       "title": "the map as a host tool running map.zig natively",
       "state": "idea",
@@ -497,6 +485,7 @@
       "at": "2026-12-08 11:31",
       "after": [],
       "notes": [
+        "refs (the user): CT Frog's Weapons (effects)",
         "the user 2026-12-08: 'heavy?' = own heavy motions for the new blades (q and a)",
         "Fallow's are in fallow-looks; page per playbooks/art.txt"
       ],
@@ -548,17 +537,6 @@
       "notes": [
         "the user 12-07: as crazy as possible, many proposals; dirty blood splatters everywhere",
         "a page or q and a to pick from"
-      ],
-      "est": 120
-    },
-    {
-      "id": "fallow-sounds",
-      "title": "Fallow sounds: reap, hook, dash, poison drip, hits",
-      "state": "ready",
-      "at": "2026-12-08 11:06",
-      "after": [],
-      "notes": [
-        "playbooks/sound.txt; a listen page as moon-sounds (tests/moon.zig pattern)"
       ],
       "est": 120
     },
@@ -767,7 +745,7 @@
       "at": "2026-12-08 11:06",
       "after": [],
       "notes": [
-        "ask which references first (catalog.txt); page per playbooks/art.txt",
+        "refs (the user): CT Macabre & Reaper, CT Magus's Weapons, FF6 Weapons Effects",
         "motions reap, back reap, hook, dash, spin; blade x3, smear; hud sign drafted 101-103,45",
         "sap drips vanish on grass; the sap tint map (palette.sap) too: judge both"
       ],

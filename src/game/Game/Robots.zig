@@ -113,7 +113,9 @@ pub fn step(self: *Game) void {
 // drained to nothing falls as a blow would fell it
 fn poison(self: *Game) void {
     for (0..self.robots.n) |i| {
-        const hp = self.statuses.drain(Game.Status.Carrier.robot(i), self.robots.middle(i));
+        const at = self.robots.middle(i);
+        const hp = self.statuses.drain(Game.Status.Carrier.robot(i), at);
+        if (hp > 0) self.play_at(.sap_drip, at[0]);
         if (self.robots.drain(i, hp)) Hits.wreck(self, i);
     }
 }

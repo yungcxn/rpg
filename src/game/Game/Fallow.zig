@@ -16,6 +16,7 @@ pub fn cut(game: *Game, i: usize) void {
     const rule = Status.rules.get(.poison);
     const most = Status.max_of(game.robots.kind[i], .poison, level);
     game.statuses.add(.robot(i), .poison, rule.ticks, most);
+    if (most > 0) game.play_at(.sap_hiss, game.robots.middle(i)[0]);
     if (game.player.move == .light3) game.robots.pull(i, game.player.feet_middle(), hook_px);
 }
 

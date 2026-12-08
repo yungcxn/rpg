@@ -1,5 +1,3 @@
-{"at":"2026-12-06 18:34","id":"specialties-art","title":"specialties: art and sound pass","how":"merged lane specialties-art"}
-{"at":"2026-12-06 18:34","id":"leopard-facings","title":"leopard right and up facings by the accepted method","how":"merged lane leopard-facings"}
 {"at":"2026-12-06 18:34","id":"world-m6","title":"world: 3d tree species, undergrowth, the south forest band","how":"merged lane world-m6 (shore tests start east of the willow)"}
 {"at":"2026-12-06 18:34","id":"human-round","title":"the unmorphed player's round: movement, specialties, levels","how":"merged lane human-round"}
 {"at":"2026-12-06 18:34","id":"vampire-game","title":"the vampire form in the game","how":"merged lane vampire-game"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-08 11:20","id":"status-tint","title":"status tints: gbuf R16G16B16A16, a 3 bit tint, a palette map each","how":"built in main: Cell ticks u5 + tint u3, gbuf R16G16B16A16 (tint in b), Remaps (warm + 8 tint maps) in the lights uniform, palette.Tint with the sap map, several statuses take turns; gate --gpu --perf green, goldens unchanged"}
 {"at":"2026-12-08 11:36","id":"tree-key-clash","title":"the tree key does nothing: tree and morph share T and U (input.zig)","how":"built in main: tree on G H, tree and binder open from the world too (Game.menu), test that no key does two actions; pad keeps them in the pause menu"}
 {"at":"2026-12-08 11:36","id":"notice-size","title":"the pickup notice on the left is far too big","how":"built in main: the pickup toast one slim row, 22 px tall (was 28), tighter padding; goldens bag, talk_princess, controls_menu re-blessed after a look"}
+{"at":"2026-12-08 12:34","id":"fallow-sounds","title":"Fallow sounds: reap, hook, dash, poison drip, hits","how":"answered: accepted as built (taste.txt); nothing to build"}
+{"at":"2026-12-08 12:37","id":"weapon-slot-looks","title":"bag slot and hud sign looks for the moon sword and Fallow","how":"answered: both c (taste.txt); built in main: moon crescent falchion and Fallow hook with sand wraps, 3 poses each at 98-103,45; next: moon-heavy-motions"}
