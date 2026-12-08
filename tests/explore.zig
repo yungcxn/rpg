@@ -13,7 +13,8 @@ const Press = combat.Press;
 
 const center = [2]f32{ 48 * 16, 32 * 16 };
 const empty: sim.world.Solid = @splat(false);
-const max_states = 1 << 20;
+// the player walk passed 2^20 with the moon sword (2026-12-08): every class walked whole
+const max_states = 1 << 21;
 
 const Key = struct {
     mode: Player.Mode,

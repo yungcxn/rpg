@@ -121,21 +121,79 @@ pub fn sprites(
     return out[0..n];
 }
 
-// shortcut: the moon slash shows the spark until moon-sword draws its own
+// a cloud shows as its puffs and the moon slash as its crescent (add_crescent): no frames
 const shot_frames = std.EnumArray(Game.Shots.Kind, []const u32).init(.{
     .spark = &art.bolt,
-    .moon = &art.bolt,
+    .moon = &.{},
+    .mist_thin = &.{},
+    .mist = &.{},
 });
 
 fn add_shots(dyn: *Dynamic, game: *const Game) void {
     const shots = &game.shots;
     for (0..shots.n) |i| {
+        if (Game.Shots.specs.get(shots.kind[i]).cloud) {
+            add_cloud(dyn, game, i);
+            continue;
+        }
+        if (shots.kind[i] == .moon) {
+            add_crescent(dyn, game, i);
+            continue;
+        }
         const frames = shot_frames.get(shots.kind[i]);
         const lift = Game.Shots.specs.get(shots.kind[i]).up;
         const b = shots.pos[i];
         const at = [2]f32{ b[0] - tile_px / 2, b[1] - tile_px / 2 - lift };
         const frame = frames[game.tick / shot_frame_ticks % frames.len];
         dyn.add_keyed(art.sprite(at[0], at[1], frame, 1, 1), b[1] + lift);
+    }
+}
+
+// the moon slash: its crescent leading with the convex side, a cell turned per heading
+fn add_crescent(dyn: *Dynamic, game: *const Game, i: usize) void {
+    const shots = &game.shots;
+    const lift = Game.Shots.specs.get(.moon).up;
+    const d = shots.dir[i];
+    const at = shots.pos[i];
+    const level = @abs(d[0]) >= @abs(d[1]);
+    const crescent = art.moon_crescent;
+    const sprite = if (level) blk: {
+        var c: art.Cell = @bitCast(crescent.right);
+        c.flip = d[0] < 0;
+        const x = at[0] - tile_px / 2;
+        break :blk art.sprite(x, at[1] - tile_px - lift, @bitCast(c), 1, 2);
+    } else art.sprite(
+        at[0] - tile_px,
+        at[1] - tile_px / 2 - lift,
+        if (d[1] > 0) crescent.down else crescent.up,
+        2,
+        1,
+    );
+    dyn.add_keyed(sprite, at[1] + lift);
+}
+
+// the moon sword's mist: puffs spread across the cloud, sinking a little; they go from snow to
+// sky to a dithered blue with a purple underside, the outer ones fading out first
+const mist_puffs = 7;
+const mist_sink = 4;
+
+fn add_cloud(dyn: *Dynamic, game: *const Game, i: usize) void {
+    const shots = &game.shots;
+    const spec = Game.Shots.specs.get(shots.kind[i]);
+    const age = @as(f32, @floatFromInt(shots.age[i])) / @as(f32, @floatFromInt(spec.speeds.len));
+    const b = shots.box(i);
+    const wide = b[2] >= b[3];
+    for (0..mist_puffs) |k| {
+        const fk: f32 = @floatFromInt(k);
+        const from_middle = @abs(fk - (mist_puffs - 1) / 2.0);
+        if (age > 1 - from_middle * 0.08) continue;
+        const t = (fk + 0.5) / mist_puffs;
+        const off = @as(f32, @floatFromInt(k * 5 % 7)) - 3;
+        const x = if (wide) b[0] + t * b[2] else b[0] + b[2] / 2 + off;
+        const y = (if (wide) b[1] + b[3] / 2 + off else b[1] + t * b[3]) + age * mist_sink;
+        const stage: usize = @intFromFloat(@min(2, age * 3 + from_middle * 0.1));
+        const cell = art.moon_mist[stage][k % 3];
+        dyn.add_keyed(art.sprite(x - tile_px / 2, y - tile_px / 2, cell, 1, 1), y + spec.up);
     }
 }
 

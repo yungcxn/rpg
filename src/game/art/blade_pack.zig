@@ -35,6 +35,12 @@ pub const names = [_][]const u8{
     "stab_saber",
     "back_cut_saber",
     "turn_saber",
+    "moon",
+    "back_moon",
+    "chop_moon",
+    "thrust_moon",
+    "sweep_moon",
+    "long_lunge_moon",
     "claws",
     "pounce",
     "smear_late_sword",
@@ -45,12 +51,37 @@ pub const names = [_][]const u8{
     "smear_late_saber",
     "smear_finisher_saber",
     "smear_lunge_saber",
+    "smear_finisher_moon",
+    "smear_late_heavy_moon",
+};
+
+/// a weapon swinging another's arcs: its names read the other's spec files, drawn in its look
+/// (the moon sword on the great sword's hand marks, kb/design.txt moon sword)
+pub const Borrow = struct { weapon: []const u8, from: []const u8 };
+pub const borrows = [_]Borrow{.{ .weapon = "moon", .from = "great" }};
+
+/// a name's spec file (assets/blades/<file>_<facing>.txt) and the look it is drawn as (null:
+/// the spec's own)
+pub const Spec = struct { file: []const u8, as: ?[]const u8 = null };
+pub const specs = blk: {
+    var out: [names.len]Spec = undefined;
+    for (names, &out) |name, *spec| {
+        spec.* = .{ .file = name };
+        for (borrows) |borrow| {
+            const own = std.mem.eql(u8, name, borrow.weapon) or
+                std.mem.endsWith(u8, name, "_" ++ borrow.weapon);
+            if (!own) continue;
+            const stem = name[0 .. name.len - borrow.weapon.len];
+            spec.* = .{ .file = stem ++ borrow.from, .as = borrow.weapon };
+        }
+    }
+    break :blk out;
 };
 
 pub const Source = std.math.IntFittingRange(0, names.len - 1);
 
 /// each look's hit (tools/art/blade_hits.zig): frames around the contact at the middle of a cell
-pub const weapons = 3;
+pub const weapons = 4;
 pub const hit_frames = 3;
 pub const hit_cell_px = 48;
 

@@ -25,6 +25,8 @@ const ShotLight = struct { radius: f32, color: u32 };
 const shot_lights = std.EnumArray(Game.Shots.Kind, ShotLight).init(.{
     .spark = .{ .radius = 14, .color = 0x90d8ff },
     .moon = .{ .radius = 18, .color = 0xc8e0ff },
+    .mist_thin = .{ .radius = 0, .color = 0 },
+    .mist = .{ .radius = 0, .color = 0 },
 });
 
 const saber_light_radius = 44;
@@ -153,6 +155,7 @@ pub fn lights(
     for (0..game.shots.n) |i| {
         if (n == out.len) break;
         const kind = game.shots.kind[i];
+        if (shot_lights.get(kind).radius == 0) continue;
         const lift = Game.Shots.specs.get(kind).up;
         const b = game.shots.pos[i];
         out[n] = .{

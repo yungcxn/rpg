@@ -361,13 +361,16 @@ test "the right order: scrolls join at the end once; a move closes the gap it le
     _ = inv.add(.spark_scroll, 1);
     _ = inv.add(.burst_scroll, 1);
     const W = combat.Weapon;
-    try t.expectEqualSlices(W, &.{ .rusty, .great, .saber, .burst, .spark }, inv.right.owned());
-    inv.move_right(4, 1);
-    try t.expectEqualSlices(W, &.{ .rusty, .spark, .great, .saber, .burst }, inv.right.owned());
-    inv.move_right(0, 4);
-    try t.expectEqualSlices(W, &.{ .spark, .great, .saber, .burst, .rusty }, inv.right.owned());
+    const found = [_]W{ .rusty, .great, .saber, .moon, .burst, .spark };
+    try t.expectEqualSlices(W, &found, inv.right.owned());
+    inv.move_right(5, 1);
+    const moved = [_]W{ .rusty, .spark, .great, .saber, .moon, .burst };
+    try t.expectEqualSlices(W, &moved, inv.right.owned());
+    inv.move_right(0, 5);
+    const rusty_last = [_]W{ .spark, .great, .saber, .moon, .burst, .rusty };
+    try t.expectEqualSlices(W, &rusty_last, inv.right.owned());
     inv.move_right(2, 2);
-    try t.expectEqualSlices(W, &.{ .spark, .great, .saber, .burst, .rusty }, inv.right.owned());
+    try t.expectEqualSlices(W, &rusty_last, inv.right.owned());
     try t.expectEqual(W.great, inv.right.next(.spark));
 }
 

@@ -19,9 +19,16 @@ const b = Color.blue;
 const y = Color.sky;
 const e = Color.peach;
 const W = Color.snow;
+const pu = Color.purple;
 const none = Color.clear;
 
-pub const Weapon = enum { sword, great, saber };
+pub const Weapon = enum { sword, great, saber, moon };
+
+/// the weapon whose arcs (hand marks, lengths, smear radii) a weapon swings: the moon sword the
+/// great sword's (kb/design.txt moon sword)
+pub fn arcs_of(weapon: Weapon) Weapon {
+    return if (weapon == .moon) .great else weapon;
+}
 pub const levels = 3;
 
 // lit: the edge faces the upper left light; tick: the frame (the hum and the blink run on it);
@@ -76,7 +83,7 @@ pub fn look(weapon: Weapon, level: u2) *const Look {
     return &all[@backingInt(weapon)][level];
 }
 
-const all = [3][levels]Look{
+const all = [4][levels]Look{
     .{
         .{ .blade = hook, .start = 4, .smear = smear_hook },
         .{ .blade = slasher, .start = 4.5, .smear = smear_slash, .facet = 33 },
@@ -114,7 +121,43 @@ const all = [3][levels]Look{
             .band_max = 3.6,
         },
     },
+    .{ basalt_look(0), basalt_look(1), basalt_look(2) },
 };
+
+fn basalt_look(comptime level: u2) Look {
+    return .{ .blade = basalt(level), .start = 5, .outline = n, .smear = smear_basalt, .band = 7 };
+}
+
+// Moon sword, dark basalt (kb/design.txt moon sword, page moon-sword take b): the moon's dark
+// maria stone flecked with pale highland, a snow crescent along the edge (the lit limb); 2 px
+// broader a level, level 3 a little less (wider, its up facing sweep reaches under the feet)
+const basalt_half = [levels]f32{ 2.2, 3.2, 3.9 };
+// the guard as level 1 drew it: a guard grown with the blade reached under the feet facing up
+const basalt_guard = 2.8;
+
+fn basalt(comptime level: u2) BladeFn {
+    const half = basalt_half[level];
+    return struct {
+        fn f(uu: f32, v: f32, c: Shade) Color {
+            if (uu < -1.5 or uu > 25) return none;
+            if (uu < -0.3) return if (@abs(v) <= 1.1) W else none;
+            if (uu < 4) return if (@abs(v) <= 0.8) (if (@mod(uu, 1.4) < 0.7) s else u_) else none;
+            if (uu < 5) return if (@abs(v) <= basalt_guard) (if (v > 0) y else b) else none;
+            const t = uu - 5;
+            const len: f32 = 17.5;
+            if (t > len) return none;
+            const k = t / len;
+            const width = if (k < 0.55) half else half * (1 - (k - 0.55) / 0.45);
+            if (@abs(v) > width + 0.3) return none;
+            const limb = 0.8 + 1.6 * @sin(std.math.pi * @min(1, k / 0.9));
+            if (v > width + 0.3 - limb) return if (v > width - 0.7 or c.lit) W else y;
+            if (v > width + 0.3 - limb - 0.9) return y;
+            if (hash(fl(t * 0.7), fl(v + 9)) % 5 == 0) return n;
+            if (hash(fl(t), fl(v * 2 + 9)) % 23 == 0) return W;
+            return b;
+        }
+    }.f;
+}
 
 fn fl(x: f32) i32 {
     return @intFromFloat(@floor(x));
@@ -340,6 +383,18 @@ fn hash(x: i32, yy: i32) u32 {
     h *%= 0x5bd1e995;
     h ^= h >> 15;
     return h;
+}
+
+// the dark moon passing: a basalt band, the lit limb its rim, the dark side going navy and, near
+// the head, a breath of purple (it signals sleep, the user 2026-12-08)
+fn smear_basalt(t: f32, d: f32, _: f32, _: i32, _: i32) Color {
+    const thick = 1.5 + 6.5 * std.math.pow(f32, t, 0.7);
+    if (d < -0.5 or d > thick) return none;
+    const limb = 0.8 + 1.8 * t;
+    if (d < limb * 0.5) return W;
+    if (d < limb) return y;
+    if (d > thick - 1.2) return if (t > 0.62) pu else if (t > 0.4) n else b;
+    return b;
 }
 
 // a warm crescent, the honed edge its bright rim, a hooked beak at the head, the tail breaking

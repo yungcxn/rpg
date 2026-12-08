@@ -15,6 +15,9 @@ expect weapon=saber
 give spark_scroll
 step 1
 tap swap
+step 2
+expect weapon=moon
+tap swap
 step 1
 expect weapon=spark
 tap attack

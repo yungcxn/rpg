@@ -74,7 +74,12 @@ pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
 
 /// the stacks a machine of kind `k` may take: none immune, one more weak
 pub fn max_for(k: robots.Kind, kind: Kind) u3 {
-    const max = rules.get(kind).max;
+    return max_of(k, kind, rules.get(kind).max);
+}
+
+/// the stacks a machine of kind `k` may take where a source allows `max` (the moon sword's
+/// level 1 mist one)
+pub fn max_of(k: robots.Kind, kind: Kind, max: u3) u3 {
     return switch (affinity(k, kind)) {
         .immune => 0,
         .normal => max,

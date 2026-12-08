@@ -69,7 +69,8 @@ fn rows(w: Weapon) []const Row {
             .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
         },
         // Bridgebreaker: the lunge, a late second heavy, a finisher after any landed blow
-        .great => &.{
+        // the moon sword swings the Bridgebreaker's chain, slower
+        .great, .moon => &.{
             .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
             .{ .from = .heavies, .press = .light, .hit = true, .to = .finisher },
             .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },

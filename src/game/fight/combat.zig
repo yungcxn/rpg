@@ -18,6 +18,7 @@ pub const Weapon = enum(u8) {
     rusty,
     great,
     saber,
+    moon,
     spark,
     burst,
     claws,
@@ -27,10 +28,10 @@ pub const Weapon = enum(u8) {
     maul,
     chain,
 };
-pub const blades = 3;
-pub const in_hand = 5;
+pub const blades = 4;
+pub const in_hand = 6;
 pub const Arms = std.EnumSet(Weapon);
-pub const blade_arms: Arms = .initMany(&.{ .rusty, .great, .saber });
+pub const blade_arms: Arms = .initMany(&.{ .rusty, .great, .saber, .moon });
 
 pub fn is_scroll(w: Weapon) bool {
     return classes.get(w).casts;
@@ -39,7 +40,7 @@ pub fn is_scroll(w: Weapon) bool {
 // the right hand's cycle: the owned in hand classes in the order the bag set, blades first
 // until the player moves them
 pub const Cycle = struct {
-    order: [in_hand]Weapon = .{ .rusty, .great, .saber, .spark, .burst },
+    order: [in_hand]Weapon = .{ .rusty, .great, .saber, .moon, .spark, .burst },
     len: u8 = blades,
 
     pub fn owned(self: *const Cycle) []const Weapon {
@@ -248,6 +249,7 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
         .parry_refund = 15,
         .parry_reach = 8,
     }, saber),
+    .moon = slower(class(.{ .lights = 2 }, great)),
     .spark = class(.{ .casts = true }, spark),
     .burst = class(.{ .lights = 2, .casts = true }, burst),
     .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
@@ -264,6 +266,36 @@ pub const riposte_heavies = 3;
 // `c` with its `deltas` (per move, the fields that differ) over its moves, its light chain,
 // the riposte's damage, the spell key links and armor on its blade moves; every move in use
 // checked (windows, costs, chain targets, poise), the finisher against the opener
+// the moon sword: the great sword's chain a quarter slower and 2 px shorter (broad, not long),
+// no armor and no guard break: its mist slows, not its hits (kb/design.txt moon sword)
+const moon_pace = 1.25;
+const moon_shorter = 2;
+
+fn slower(comptime c: Class) Class {
+    const at = struct {
+        fn tick(t: u16) u16 {
+            if (t == never) return never;
+            return @intFromFloat(@round(@as(f32, @floatFromInt(t)) * moon_pace));
+        }
+    }.tick;
+    var out = c;
+    for (std.enums.values(Move)) |m| {
+        const s = out.moves.getPtr(m);
+        if (!used(c, m) or !s.blade()) continue;
+        const blade_in = s.windup + s.active;
+        const ends = blade_in + s.recover;
+        // a first light still winds up inside a tap, before a held press turns into a charge
+        s.windup = if (m == .light1) @min(at(s.windup), charge_min - 1) else at(s.windup);
+        s.active = at(blade_in) - s.windup;
+        s.recover = at(ends) - at(blade_in);
+        s.chain_from = at(s.chain_from);
+        s.cancel_from = at(s.cancel_from);
+        s.cancel_hit = at(s.cancel_hit);
+        s.reach -= moon_shorter;
+    }
+    return out;
+}
+
 fn class(comptime c: Class, comptime deltas: anytype) Class {
     @setEvalBranchQuota(10_000);
     if (c.lights < 2 or c.lights > lights.len) @compileError("a light chain of 2 to 4");
@@ -935,6 +967,7 @@ test "light chains per class: saber 4, sword 3, greatsword 2, the last one start
         .rusty = 3,
         .great = 2,
         .saber = 4,
+        .moon = 2,
         .spark = 3,
         .burst = 2,
         .claws = 3,
@@ -1058,12 +1091,14 @@ test "the right hand cycles its order, back to the first; a new class from the f
     const t = std.testing;
     const blades_only: Cycle = .{};
     try t.expectEqual(Weapon.great, blades_only.next(.rusty));
-    try t.expectEqual(Weapon.rusty, blades_only.next(.saber));
+    try t.expectEqual(Weapon.moon, blades_only.next(.saber));
+    try t.expectEqual(Weapon.rusty, blades_only.next(.moon));
     try t.expectEqual(Weapon.rusty, blades_only.next(.spark));
-    const moved: Cycle = .{ .order = .{ .rusty, .spark, .great, .saber, .burst }, .len = 4 };
+    const moved: Cycle = .{ .order = .{ .rusty, .spark, .great, .saber, .moon, .burst }, .len = 5 };
     try t.expectEqual(Weapon.spark, moved.next(.rusty));
     try t.expectEqual(Weapon.great, moved.next(.spark));
-    try t.expectEqual(Weapon.rusty, moved.next(.saber));
+    try t.expectEqual(Weapon.moon, moved.next(.saber));
+    try t.expectEqual(Weapon.rusty, moved.next(.moon));
     try t.expect(moved.arms().eql(blade_arms.unionWith(.initOne(.spark))));
 }
 
