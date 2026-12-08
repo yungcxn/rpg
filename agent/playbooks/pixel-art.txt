@@ -75,7 +75,13 @@ facts of this sheet:
   export.py -- agent/workfiles/blender/tree_menu.py out.tri, about 3 min, heavy.zig), then
   zig build px -- tree out.tri bakes the render over the sky (rows 612-631 are the dithered
   haze, sky_at in px/tree_bake.zig); px raster out.tri tree prints the grid and the structure
-  and botany problems, which also fail the bake. Under row 720: px treebuds;
+  and botany problems, which also fail the bake. A moved twig or node: python3
+  agent/workfiles/blender/tree_menu.py assets/menu_spots.txt, or the game keeps the old spots
+  (2026-12-08: buds floated off the moved twigs). A twig's thing (crescent, sickle, bucket)
+  hangs in open sky between the twig's two buds, never over leaves, a bud or the bough, and
+  never in a blue ramp material against the sky (band_metal read as sky); check it with the bud
+  boxes drawn over the atlas crop and a ctl shot of the tree menu on that twig (the user
+  2026-12-08: uncanny, buds unlovely placed). Under row 720: px treebuds;
   the card rows under menu.png's 81 drawn rows the build draws (tools/art/cards.zig).
 
 normals and height (assets/normals.png):

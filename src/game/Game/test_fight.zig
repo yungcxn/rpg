@@ -437,3 +437,27 @@ test "poison: a machine left behind rests at home fresh, its stacks gone, the tr
     try t.expectEqual(g.robots.row(0).hp, g.robots.hp[0]);
     try t.expectEqual(0, g.statuses.stacks(c, .poison));
 }
+
+test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks it held" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    const c = Game.Status.Carrier.robot(0);
+    for (0..2) |_| g.statuses.add(c, .gunk, 1, 3);
+    const hp = g.robots.hp[0];
+    const health = g.health;
+    const h = g.world.robot_homes[0];
+    g.player.place(.{ h[0] + 24, h[1] - 14 });
+    g.player.dir = .left;
+    for (0..200) |_| {
+        try t.expect(g.robots.state[0] != .lunge);
+        if (g.statuses.stacks(c, .gunk) < 2) break;
+        g.step(.empty);
+    }
+    try t.expectEqual(.recover, g.robots.state[0]);
+    try t.expectEqual(1, g.statuses.stacks(c, .gunk));
+    const harm: f32 = @floatFromInt(grazer.attack(0).harm);
+    try t.expectEqual(hp - @as(u8, @intFromFloat(@round(harm * 0.75))), g.robots.hp[0]);
+    try t.expect(g.sounds.contains(.pigeon_jam));
+    for (0..60) |_| g.step(.empty);
+    try t.expectEqual(health, g.health);
+}

@@ -1,4 +1,4 @@
-//! status pips over a machine: a pip per stack, beside the fatigue pips or centred alone
+//! status pips over a mob: a pip per stack, beside the fatigue pips or centred alone
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
@@ -13,6 +13,7 @@ pub const cells = struct {
     pub const slow = art.cell(20, 48);
     pub const baited = art.cell(21, 48);
     pub const poison = art.cell(22, 48);
+    pub const gunk = art.cell(23, 48);
 };
 
 // the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
@@ -24,6 +25,7 @@ fn cell_of(kind: Status.Kind) ?u32 {
         .slow => cells.slow,
         .baited => cells.baited,
         .poison => cells.poison,
+        .gunk => cells.gunk,
         // the player's own: the balm shimmer shows it
         .mend => null,
     };
@@ -33,6 +35,7 @@ fn tint_of(kind: Status.Kind) art.Tint {
     return switch (kind) {
         .slow => .cold,
         .poison => .sap,
+        .gunk => .grime,
         .baited, .mend => .none,
     };
 }

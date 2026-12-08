@@ -700,13 +700,14 @@ def blade():
     node("blade_root", "blade", pts, 46)
     twigs = [("hedgecutter", 74, 1), ("bridgebreaker", 106, -1), ("wren", 138, 1),
              ("reach", 170, -1), ("shears", 204, 1), ("boulderhead", 236, -1), ("chain", 270, 1),
-             ("moon", 304, -1), ("fallow", 338, 1)]
+             ("fallow", 316, 1), ("moon", 352, -1)]
     for i, (cls, s0, up) in enumerate(twigs):
         base, t = at_s(pts, s0)
         bx, by = base[0] + GROUND[0], GROUND[1] - base[2]
-        ang = math.atan2(t[2], t[0]) - up * math.radians(50 + 10 * hash1(i, 9))
+        spread = 40 if cls == "moon" else 50 + 10 * hash1(i, 9)
+        ang = math.atan2(t[2], t[0]) - up * math.radians(spread)
         dx, dy = math.cos(ang), -math.sin(ang)
-        L = 72 if up > 0 else 56
+        L = 72 if up > 0 else 66 if cls == "moon" else 56
         px, py = -dy, dx
         bend = 7 * (1 if hash1(i, 4) > 0.5 else -1)
 
@@ -742,7 +743,8 @@ def blade():
             main = tube(name, [P(tt, 0, -24) for tt in (0, 0.33, 0.66, 1.0)], 4.6, 2.4, "bark",
                         seed=74)
         else:
-            main = tube(name, [P(tt) for tt in (0, 0.33, 0.66, 1.0)], r0, 3.0, "bark", seed=75 + i)
+            r1 = 2.6 if cls == "moon" else 3.0
+            main = tube(name, [P(tt) for tt in (0, 0.33, 0.66, 1.0)], r0, r1, "bark", seed=75 + i)
         Lm = length(main)
         if cls == "moon":
             moon_twig(name, main, Lm)
@@ -785,23 +787,33 @@ def blade():
             rod(f"{name}_band", add(p, (0, -6, 3)), add(p, (0, -6, -3)), 4.0, "kite_ribbon")
             blob(f"{name}_knot", add(p, (0, -9, 0)), 2.4, "kite_ribbon", squash=(1.2, 1, 1))
         elif cls == "chain":
-            p, tt = at_s(main, Lm * 0.62)
-            links = 5
+            p, tt = at_s(main, Lm * 0.74)
+            r = 6.5 - 3.5 * 0.74
+            start = add(p, (-1.0, -r - 1, -r + 0.6))
+            links = 4
             for k in range(links):
-                c = add(p, (0, -10, -4 - k * 4.6))
-                PARTS.append((f"{name}_link{k}", "root", "sphere",
-                              (2.4 if k % 2 == 0 else 0.9, 1.2, 2.9), c, (0, 0, 0), "brass", None))
-            bc = add(p, (0, -10, -4 - links * 4.6 - 6))
-            rod(f"{name}_bucket", add(bc, (0, 0, -6)), add(bc, (0, 0, 6)), 6.5, "timber")
-            for k, dz in enumerate((-4, 4)):
-                rod(f"{name}_hoop{k}", add(bc, (0, -0.3, dz - 0.8)), add(bc, (0, -0.3, dz + 0.8)),
-                    7.0, "iron")
-            box(f"{name}_bail", add(bc, (0, -1, 7.5)), (6.0, 0.6, 0.6), "brass")
-        node(f"{cls}_rule", "blade", main, Lm * 0.47, prev="blade_root")
+                size = (1.25, 0.5, 1.7) if k % 2 == 0 else (0.45, 0.6, 1.7)
+                PARTS.append((f"{name}_link{k}", "root", "sphere", size,
+                              add(start, (0, 0, -1.4 - k * 2.7)), (0, 0, 0), "brass", None))
+            apex = add(start, (0, 0, -links * 2.7 - 0.4))
+            top = add(apex, (0, 0, -3.2))
+            bail = [add(top, (4.4 * math.cos(a), -0.4, 3.2 * math.sin(a)))
+                    for a in [math.radians(d) for d in range(180, -1, -30)]]
+            tube(f"{name}_bail", bail, 0.45, 0.45, "iron", bark=0, seed=76)
+            tube(f"{name}_bucket", [add(top, (0, 0, -7)), add(top, (0, 0, 0.3))], 3.4, 4.3,
+                 "plank", bark=0, seed=77)
+            for k, (dz, rr) in enumerate(((-6, 3.75), (-1.4, 4.35))):
+                rod(f"{name}_hoop{k}", add(top, (0, -0.3, dz - 0.5)), add(top, (0, -0.3, dz + 0.5)),
+                    rr, "iron")
+        rule_at = {"moon": 0.56, "fallow": 0.4}.get(cls, 0.47)
+        node(f"{cls}_rule", "blade", main, Lm * rule_at, prev="blade_root")
         tipx, tipy = bx + dx * (L + 8), by + dy * (L + 8)
         mat = "leaf" if up > 0 else "leaf_deep"
-        mass(f"{name}_leaves", tipx, tipy, 18, -10, mat, 700 + i, start=main[-1], clumps=3)
-        sprays = () if cls == "shears" else ((0.64, up), (0.84, -up))
+        if cls != "moon":
+            mass(f"{name}_leaves", tipx, tipy, 18, -10, mat, 700 + i, start=main[-1], clumps=3)
+        sprays = {"shears": (), "fallow": (), "moon": ((0.3, 1), (0.64, -1)),
+                  "chain": ((0.88, -up),)}.get(
+            cls, ((0.64, up), (0.84, -up)))
         for k, (f, side) in enumerate(sprays):
             p, tt = at_s(main, Lm * f)
             n = norm(cross(tt, (0, 1, 0)))
@@ -814,45 +826,79 @@ def blade():
     return pts
 
 
-# the moon sword's twig: a crescent of the dark basalt with its snow limb hung on a cord
+# the moon sword's twig: a crescent of the dark basalt, its snow limb lit, hung by its upper horn
+# on a cord lashed twice round the twig, down into the open sky under the bough's tip
 def moon_twig(name, main, Lm):
-    p, tt = at_s(main, Lm * 0.58)
-    hang = add(p, (0, -4, -12))
-    rod(f"{name}_cord", add(p, (0, -4, -2)), add(hang, (0, -4, 2)), 0.7, "rope")
-    arc = [add(hang, (math.sin(a) * 13, -4, -math.cos(a) * 13 + 13))
-           for a in [math.radians(d) for d in range(-110, 111, 22)]]
-    half = len(arc) // 2
-    tube(f"{name}_stone_l", arc[half::-1], 4.6, 1.2, "slate", bark=0, seed=81)
-    tube(f"{name}_stone_r", arc[half:], 4.6, 1.2, "slate", bark=0, seed=82)
-    limb = [add(hang, (math.sin(a) * 16, -6, -math.cos(a) * 16 + 13))
-            for a in [math.radians(d) for d in range(-96, 97, 16)]]
-    tube(f"{name}_limb", limb, 1.6, 1.0, "paint_snow", bark=0, seed=83)
+    q, tt = at_s(main, Lm - 5)
+    r = 2.9
+    n = norm(cross(tt, (0, 1, 0)))
+    if n[2] > 0:
+        n = mul(n, -1)
+    for k in (-1, 1):
+        c = add(q, mul(tt, k * 0.9))
+        rod(f"{name}_lash{k}", add(c, add(mul(n, r + 0.6), (0, -r, 0))),
+            add(c, add(mul(n, -r - 0.6), (0, -r, 0))), 0.55, "rope")
+    knot = add(q, add(mul(n, r + 0.4), (0, -r - 0.5, 0)))
+    blob(f"{name}_knot", knot, 1.0, "rope", squash=(1, 1, 1))
+    R = 7.0
+    back = math.radians(188)
+    horn = back - math.radians(128)
+    hook = add(knot, (0, 0, -6))
+    centre = sub(hook, ((R - 1.4) * math.cos(horn), 0, (R - 1.4) * math.sin(horn)))
+    rod(f"{name}_cord", knot, add(hook, (0, 0, -0.8)), 0.5, "rope")
+    tube(f"{name}_tail", [knot, add(knot, (-1.2, -0.3, -1.6)), add(knot, (-0.8, -0.3, -3.4))],
+         0.45, 0.4, "rope", bark=0, seed=80)
+
+    def arc(radius, a0, a1, d):
+        k = max(3, int(abs(a1 - a0) / math.radians(10)))
+        return [add(centre, (radius * math.cos(a0 + (a1 - a0) * i / k), d,
+                             radius * math.sin(a0 + (a1 - a0) * i / k))) for i in range(k + 1)]
+
+    for k, end in enumerate((horn, back + math.radians(128))):
+        tube(f"{name}_stone{k}", arc(R - 1.4, back, end, -1), 2.0, 0.4, "slate", bark=0,
+             seed=81 + k, power=0.7)
+    tube(f"{name}_limb", arc(R + 0.1, back - math.radians(80), back + math.radians(80), -2),
+         0.8, 0.8, "paint_snow", bark=0, seed=83)
+    fleck_at = back + 0.55
+    fleck = add(centre, ((R - 1.6) * math.cos(fleck_at), -3.6, (R - 1.6) * math.sin(fleck_at)))
+    blob(f"{name}_fleck", fleck, 0.7, "glint", squash=(1, 1, 1))
 
 
-# Fallow's twig: a steel sickle grown out of the wood, sap beading off its edge, dry stalks of
-# the field left to rest at its foot
+# Fallow's twig: an old iron sickle hung over the twig by its point (the point hidden behind
+# the wood), the blade curving down into the sky, its worn handle hanging; the honed inner edge
+# sweats the green sap that beads and drips off the belly
 def fallow_twig(name, main, Lm):
-    p, tt = at_s(main, Lm * 0.4)
-    n = mul(norm(cross(tt, (0, 1, 0))), -1)
-    curve = []
-    for k in range(10):
-        a = k / 9
-        out = add(p, add(mul(n, 3 + 29 * math.sin(a * 2.0)), mul(tt, 22 * a - 30 * a * a)))
-        curve.append(add(out, (0, -9, 0)))
-    tube(f"{name}_sickle", curve, 4.4, 0.8, "band_metal", bark=0, seed=91)
-    edge = [add(q, add(mul(tt, -2.4), (0, -1.5, 0))) for q in curve[2:-1]]
-    tube(f"{name}_edge", edge, 0.7, 0.5, "paint_snow", bark=0, seed=92)
-    for k, (at, fall) in enumerate(((4, 5.0), (6, 3.5))):
-        q = add(curve[at], (0, -1, -1.5))
-        drop = add(q, (0, -0.5, -fall))
-        tube(f"{name}_sap{k}", [q, drop], 0.9, 0.9, "ball", bark=0, seed=93 + k)
-        blob(f"{name}_drop{k}", add(drop, (0, -0.5, -0.8)), 1.7, "ball", squash=(1, 1, 1.2))
-    base, bt = at_s(main, 6)
-    for k, (lean, tall) in enumerate(((-0.9, 16), (-0.4, 20), (0.1, 14))):
-        top = add(base, (lean * 10, -2, tall))
-        stalk = [add(base, (lean * 2, 2, -4)), add(base, (lean * 6, -2, tall * 0.6)), top]
-        tube(f"{name}_stalk{k}", stalk, 0.8, 0.5, "pistil", bark=0, seed=95 + k)
-        blob(f"{name}_ear{k}", add(top, (lean, 0, 2.5)), 1.6, "leaf_gold", squash=(0.7, 0.8, 1.6))
+    q, tt = at_s(main, Lm * 0.76)
+    r = 6.5 - 3.5 * 0.76
+    low = norm(cross(tt, (0, 1, 0)))
+    if low[2] > 0:
+        low = mul(low, -1)
+    over = add(q, add(mul(low, r + 2.0), (0, -r * 0.4, 0)))
+    tip = add(q, (0.5, r * 0.6, r * 0.8))
+    R = 7.2
+    centre = add(over, (0, 0, -R))
+    rad = [math.radians(a) for a in range(90, 271, 18)]
+    blade = [tip, over] + [add(centre, (R * math.cos(a), 0, R * math.sin(a))) for a in rad[1:]]
+    blade.reverse()
+    tube(f"{name}_sickle", blade, 2.3, 0.45, "iron", bark=0, seed=91, power=1.1)
+    inner = R - 1.8
+    rad = [math.radians(a) for a in range(115, 250, 15)]
+    edge = [add(centre, (inner * math.cos(a), -1.2, inner * math.sin(a))) for a in rad]
+    tube(f"{name}_edge", edge, 0.45, 0.45, "paint_snow", bark=0, seed=92)
+    heel = blade[0]
+    rod(f"{name}_ferrule", heel, add(heel, (0.2, 0, -2.0)), 1.25, "sheet_rust")
+    grip = add(heel, (0.2, 0, -2.0))
+    tube(f"{name}_handle", [grip, add(grip, (0.4, 0, -4.5)), add(grip, (0.5, 0, -9))], 1.3, 1.1,
+         "timber", bark=0, seed=93)
+    blob(f"{name}_butt", add(grip, (0.5, 0, -9.6)), 1.45, "timber", squash=(1, 1, 0.8))
+    for k, at_ in enumerate((3, 7)):
+        blob(f"{name}_bead{k}", add(edge[at_], (0.4, -0.4, -0.6)), 0.85, "ball",
+             squash=(1, 1, 1.2))
+    belly = add(centre, (R * math.cos(math.radians(215)), -1, R * math.sin(math.radians(215))))
+    drop = add(belly, (-0.3, 0, -4.2))
+    tube(f"{name}_thread", [belly, add(belly, (-0.2, 0, -2.2)), drop], 0.5, 0.45, "ball", bark=0,
+         seed=94)
+    blob(f"{name}_drop", add(drop, (0, 0, -0.6)), 1.0, "ball", squash=(1, 1, 1.35))
 
 
 def cut_tube(name, path, s_cut, r0, r1, seed):
@@ -1041,21 +1087,21 @@ def werewolf():
         "claws": [(272, 452), (240, 482), (212, 506), (188, 520)],
     }
     for name, ctrl in tips.items():
-        p = tube(f"wolf_{name}", [M(x, y, -22) for x, y in ctrl], 8.5, 3, "bark_fur",
+        p = tube(f"wolf_{name}", [M(x, y, -22) for x, y in ctrl], 8.5, 3, "bark",
                  seed=140 + len(name), taper=(10, 1.0))
         L = length(p)
         first, second = ((f"{name}_2", f"{name}_3") if name != "claws" else ("claws_1", "claws_2"))
         node(first, "werewolf", p, 32)
         node(second, "werewolf", p, L - 3, prev=first)
-        for k in range(int(L / 13)):
-            sk = 8 + k * 13
+        for k in range(int((L - 10) / 7)):
+            sk = 8 + k * 7
             q, t = at_s(p, sk)
             r = 8.5 - 5.5 * sk / L
             j = k % 2
-            base = add(q, (0, -r * (0.3 + 0.4 * j), r * (0.7 - 0.5 * j)))
-            ln = 5 + 2 * hash1(k, len(name))
-            tip = add(base, add(mul(t, -ln), (0, -1, 2 - 2 * j)))
-            cone(f"wolf_{name}_tuft{k}", base, tip, 1.9, "tuft")
+            base = add(q, (0, -r * (0.3 + 0.35 * j), r * (0.95 - 0.3 * j)))
+            ln = (10 + 4 * hash1(k, len(name))) * (1 - 0.45 * sk / L)
+            tip = add(base, add(mul(t, -ln), (0, -2, 5 - 2.5 * j)))
+            cone(f"wolf_{name}_tuft{k}", base, tip, 3.4 - 1.4 * sk / L, "tuft")
         q, t = at_s(p, L * 0.5)
         for k in range(3):
             a = add(q, (-4 + k * 3.5, -9, 5))

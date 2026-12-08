@@ -48,7 +48,10 @@ pub fn step(self: *Game) void {
             continue;
         }
         if (!self.statuses.acts(Game.Status.Carrier.robot(i))) continue;
-        const e = self.robots.update(i, Game.Uses.target_of(self, i, me), self.tick, &self.solid);
+        const raw = self.robots.update(i, Game.Uses.target_of(self, i, me), self.tick, &self.solid);
+        const attacks = if (raw) |ev| ev == .lunge or ev == .bang else false;
+        if (attacks and misfire(self, i)) continue;
+        const e = raw;
         if (sounds.machine_sound(&self.robots, i, e, self.tick + 1)) |hd| {
             const m = self.robots.middle(i);
             const d = [2]f32{ m[0] - me[0], m[1] - me[1] };
@@ -107,6 +110,24 @@ pub fn step(self: *Game) void {
         self.robots.landed(i);
     }
     poison(self);
+}
+
+// a gunked mob's attack misfires as it starts: it stalls in sparks and its own blow lands on
+// itself, a share by the stacks it held (Status.misfire_share); one stack spent
+fn misfire(self: *Game, i: usize) bool {
+    const held = self.statuses.spend(Game.Status.Carrier.robot(i));
+    if (held == 0) return false;
+    const shares = Game.Status.misfire_share;
+    const share = shares[@min(held, shares.len - 1)];
+    const harm: f32 = @floatFromInt(self.robots.strike(i).harm);
+    self.robots.stall(i);
+    const m = self.robots.middle(i);
+    const dy = Game.feet_dy(self.robots.kind[i]);
+    self.parts.burst(.spark, .{ m[0], m[1] + dy }, dy, 8, 1.4, 1.2);
+    // shortcut: the pigeonhole's jam stands in until Dreck's sound pass (dreck-knife)
+    self.play_at(.pigeon_jam, m[0]);
+    if (self.robots.drain(i, @intFromFloat(@round(harm * share)))) Hits.wreck(self, i);
+    return true;
 }
 
 // the sap drains each machine by how far it moved this tick, steps and knocks alike; one

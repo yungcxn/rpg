@@ -1,4 +1,4 @@
-//! statuses: buffs and debuffs on the player and the machines, stacks each on its own timer
+//! statuses: buffs and debuffs on the player and the mobs, stacks each on its own timer
 
 // a hit adds a stack, each stack runs its own clock and drops alone, so an effect fades step by
 // step (kb/design.txt statuses); one table for every carrier, sized so it never runs full
@@ -8,7 +8,7 @@ const robots_max = robots.max;
 
 const Status = @This();
 
-pub const Kind = enum(u2) {
+pub const Kind = enum(u3) {
     // the moon sword's mist: 25% of move and attack speed a stack
     slow,
     // Slowheal: a half heart as each stack runs out
@@ -17,6 +17,8 @@ pub const Kind = enum(u2) {
     baited,
     // Fallow's sap: each stack drains hp by the distance the carrier moves
     poison,
+    // Dreck's gunk in the joints: no clock, the carrier's next attacks spend it, each misfiring
+    gunk,
 };
 
 /// a mob's standing against a status, from what it is
@@ -29,7 +31,12 @@ pub const rules = std.EnumArray(Kind, Rule).init(.{
     // set again every tick the scent reaches it: the pull ends with the scent
     .baited = .{ .max = 1, .ticks = 1 },
     .poison = .{ .max = 3, .ticks = 4 * 60 },
+    // no clock: `tick` passes it by, a misfire spends a stack (`spend`)
+    .gunk = .{ .max = 3, .ticks = 1 },
 });
+/// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
+/// held: 1 50%, 2 75%, 3 100% (the user 2026-12-08)
+pub const misfire_share = [_]f32{ 0, 0.5, 0.75, 1 };
 /// px a carrier moves for one poison stack to drain a hp
 pub const poison_px = 48;
 pub const max_stacks = 6;
@@ -83,6 +90,13 @@ pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
             // the shell seals the cuts: the sap never gets in
             .crab => .immune,
             .grazer, .banger, .tripod, .kite, .pigeonhole => .normal,
+        },
+        .gunk => switch (k) {
+            // three long jointed legs: the grime clogs every knee
+            .tripod => .weak,
+            // no joints to foul: it rides the wind on its reel
+            .kite => .immune,
+            .grazer, .collie, .crab, .banger, .pigeonhole => .normal,
         },
         .mend => .immune,
         .baited => .normal,
@@ -177,11 +191,19 @@ pub fn drain(s: *Status, c: Carrier, at: [2]f32) u8 {
     return @intFromFloat(@min(hp, 255));
 }
 
+/// a gunked carrier's attack misfires: one stack spent; the stacks it held before (0: no misfire)
+pub fn spend(s: *Status, c: Carrier) u3 {
+    const k = s.find(c, .gunk) orelse return 0;
+    const held = s.entries[k].stacks;
+    s.entries[k].stacks -= 1;
+    return held;
+}
+
 /// one tick: every stack's clock runs, the ones at their end drop; `out` gets each entry's drops
 pub fn tick(s: *Status, out: *[capacity]Drop) []Drop {
     var n: usize = 0;
     for (&s.entries) |*e| {
-        if (e.stacks == 0) continue;
+        if (e.stacks == 0 or e.kind == .gunk) continue;
         var kept: u3 = 0;
         for (e.timers[0..e.stacks]) |left| if (left > 1) {
             e.timers[kept] = left - 1;
@@ -349,4 +371,24 @@ test "a status entry walked whole: stacks in range, drops exactly at their end" 
         }
     }
     try t.expect(seen.count() > 30);
+}
+
+test "gunk keeps no clock: the carrier's attacks spend it, a stack each, held counts first" {
+    var s: Status = .{};
+    var out: [capacity]Drop = undefined;
+    const c = Carrier.robot(1);
+    for (0..3) |_| s.add(c, .gunk, rules.get(.gunk).ticks, 3);
+    for (0..600) |_| try t.expectEqual(0, s.tick(&out).len);
+    try t.expectEqual(3, s.stacks(c, .gunk));
+    try t.expectEqual(3, s.spend(c));
+    try t.expectEqual(2, s.spend(c));
+    try t.expectEqual(1, s.spend(c));
+    try t.expectEqual(0, s.spend(c));
+    try t.expectEqual(0, s.stacks(c, .gunk));
+}
+
+test "gunk: the tripod stacks one more, the kite none" {
+    try t.expectEqual(4, max_of(.tripod, .gunk, 3));
+    try t.expectEqual(0, max_of(.kite, .gunk, 3));
+    try t.expectEqual(2, max_of(.crab, .gunk, 2));
 }
