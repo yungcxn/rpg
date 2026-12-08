@@ -70,19 +70,6 @@
       "prio": 1
     },
     {
-      "id": "dreck-ideas",
-      "title": "Dreck ideas: crazy debuff, hits, combos, heavy, animations, 3 levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "the user 12-07: as crazy as possible, many proposals; dirty blood splatters everywhere",
-        "a page or q and a to pick from"
-      ],
-      "est": 120,
-      "prio": 1
-    },
-    {
       "id": "floor-cuts",
       "title": "37 older strips cut by the cell floor (lift, stab, lunge, robot)",
       "state": "ready",
@@ -131,6 +118,19 @@
       "after": [],
       "notes": [
         "levels change color or shrink it; concept page first"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "dreck-knife",
+      "title": "Dreck: the never washed knife, built from the picked ideas",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "picks in kb/design.txt Dreck: Gunk, shiv chain + held flurry, twist and rip, smear",
+        "rust to rot levels; a whole class: moves, 3 levels, sounds, tree twig"
       ],
       "est": 300,
       "prio": 1
@@ -1366,17 +1366,20 @@
       "prio": 1
     },
     {
-      "id": "dreck-knife",
-      "title": "Dreck: the never washed knife, built from the picked ideas",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
+      "id": "tree-later-weapons",
+      "title": "tree round: twigs for Dreck, Ebur and the cat gun",
+      "state": "idea",
+      "at": "2026-12-08 17:00",
       "after": [
-        "dreck-ideas"
+        "tree-new-weapons",
+        "dreck-knife",
+        "ebur-bow",
+        "cat-gun"
       ],
       "notes": [
-        "a whole class: moves, 3 levels, sounds, tree nodes"
+        "the same round as tree-new-weapons, once their weapons exist"
       ],
-      "est": 300,
+      "est": 180,
       "prio": 1
     },
     {
@@ -1473,23 +1476,6 @@
         "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
         "audit agent/crew/lost-work-1/result.txt"
       ]
-    },
-    {
-      "id": "tree-later-weapons",
-      "title": "tree round: twigs for Dreck, Ebur and the cat gun",
-      "state": "idea",
-      "at": "2026-12-08 17:00",
-      "after": [
-        "tree-new-weapons",
-        "dreck-knife",
-        "ebur-bow",
-        "cat-gun"
-      ],
-      "notes": [
-        "the same round as tree-new-weapons, once their weapons exist"
-      ],
-      "est": 180,
-      "prio": 1
     },
     {
       "id": "combat-chain",
