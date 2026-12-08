@@ -11,6 +11,7 @@ const combat = @import("../fight/combat.zig");
 const Shots = @import("Shots.zig");
 const tripod = @import("../machines/tripod.zig");
 const Effects = @import("Effects.zig");
+const Fallow = @import("Fallow.zig");
 const Carry = @import("Carry.zig");
 const Game = @import("../Game.zig");
 const Dummy = @import("Dummy.zig");
@@ -105,6 +106,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         Effects.blade_hit(self, m, m[1] + Game.feet_dy(self.robots.kind[i]), from);
         const taken = hit_machine(self, i, blow, damage, gain, poise, from, sound);
         gain_mana(self, @floatFromInt(taken));
+        if (w == .scythe and taken > 0) Fallow.cut(self, i);
     }
     if (!had and (self.swing.landed or self.swing.robots != 0))
         self.edge.landed(w, self.player.move);

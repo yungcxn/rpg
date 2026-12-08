@@ -152,6 +152,8 @@ pub const sword = struct {
     // per class its weapon's spec names (blade_pack.zig): the swing is <weapon>, an arc
     // <arc>_<weapon>, a smear smear_<smear>_<weapon>; the wolf claws every arc
     const weapons = [_][]const u8{ "sword", "great", "saber", "moon" };
+    // the claws' blocks, after the weapons'
+    pub const claws: u8 = weapons.len;
     const Blocks = std.enums.EnumArray(Arc, Source);
     const classes = blk: {
         @setEvalBranchQuota(100_000);

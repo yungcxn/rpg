@@ -705,6 +705,20 @@ pub const Robots = struct {
         return r.hit_by(i, from, damage, poise, .none);
     }
 
+    /// a struck machine already moving (staggered, opened, flipped) dragged `px` toward `to`
+    /// over the ticks it still moves (Fallow's hook); one standing its ground is not
+    pub fn pull(r: *Robots, i: usize, to: [2]f32, px: f32) void {
+        switch (r.state[i]) {
+            .stagger, .open, .flipped => {},
+            else => return,
+        }
+        const left: f32 = @floatFromInt(r.timer[i]);
+        if (left == 0) return;
+        const carried = (1 - std.math.pow(f32, push_fade, left)) / (1 - push_fade);
+        const mid = r.middle(i);
+        r.aim[i] = scale(unit(.{ to[0] - mid[0], to[1] - mid[1] }), px / carried);
+    }
+
     /// hp a status drains (poison): no blow, no poise or stagger; true when it falls
     pub fn drain(r: *Robots, i: usize, hp: u8) bool {
         if (!r.alive(i) or hp == 0) return false;

@@ -19,6 +19,7 @@ pub const Weapon = enum(u8) {
     great,
     saber,
     moon,
+    scythe,
     spark,
     burst,
     claws,
@@ -28,10 +29,10 @@ pub const Weapon = enum(u8) {
     maul,
     chain,
 };
-pub const blades = 4;
-pub const in_hand = 6;
+pub const blades = 5;
+pub const in_hand = 7;
 pub const Arms = std.EnumSet(Weapon);
-pub const blade_arms: Arms = .initMany(&.{ .rusty, .great, .saber, .moon });
+pub const blade_arms: Arms = .initMany(&.{ .rusty, .great, .saber, .moon, .scythe });
 
 pub fn is_scroll(w: Weapon) bool {
     return classes.get(w).casts;
@@ -40,7 +41,7 @@ pub fn is_scroll(w: Weapon) bool {
 // the right hand's cycle: the owned in hand classes in the order the bag set, blades first
 // until the player moves them
 pub const Cycle = struct {
-    order: [in_hand]Weapon = .{ .rusty, .great, .saber, .moon, .spark, .burst },
+    order: [in_hand]Weapon = .{ .rusty, .great, .saber, .moon, .scythe, .spark, .burst },
     len: u8 = blades,
 
     pub fn owned(self: *const Cycle) []const Weapon {
@@ -250,6 +251,7 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
         .parry_reach = 8,
     }, saber),
     .moon = slower(class(.{ .lights = 2 }, great)),
+    .scythe = class(.{}, scythe),
     .spark = class(.{ .casts = true }, spark),
     .burst = class(.{ .lights = 2, .casts = true }, burst),
     .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
@@ -906,6 +908,100 @@ const saber = .{
 };
 
 // a press waits this long for its move to be able to start
+// Fallow, the scythe (kb/design.txt Fallow): the reaper. Low wide reaps (the widest sweep,
+// short reach), the hook last (the tip reaches, the drag is Game/Fallow.zig); the heavy is
+// the reaping dash, the whole player carried along the facing with the blade out, the second
+// heavy dashes back, the charged one long. Body motions borrowed until fallow-looks
+const scythe = .{
+    .light1 = .{
+        .windup = 7,
+        .active = 7,
+        .recover = 14,
+        .motion = .sweep,
+        .reach = 16,
+        .sweep = 46,
+        .step = 0.6,
+        .stamina = 22,
+        .chain_from = 14,
+        .cancel_from = 18,
+    },
+    .light2 = .{
+        .windup = 6,
+        .active = 7,
+        .recover = 14,
+        .motion = .back,
+        .reach = 16,
+        .sweep = 44,
+        .step = 0.6,
+        .stamina = 22,
+        .chain_from = 13,
+        .cancel_from = 17,
+    },
+    .light3 = .{
+        .windup = 9,
+        .active = 6,
+        .recover = 20,
+        .motion = .chop,
+        .damage = 2,
+        .poise = 2,
+        .reach = 24,
+        .sweep = 22,
+        .step = 0,
+        .stamina = 26,
+        .chain_from = 16,
+        .cancel_from = 22,
+    },
+    .heavy = .{
+        .windup = 12,
+        .active = 12,
+        .recover = 18,
+        .motion = .thrust,
+        .reach = 14,
+        .sweep = 30,
+        .step = dash_px / 12,
+        .stamina = 35,
+        .chain_from = 24,
+        .cancel_from = 28,
+    },
+    .heavy2 = .{
+        .windup = 6,
+        .active = 12,
+        .recover = 20,
+        .motion = .sweep,
+        .poise = 4,
+        .reach = 14,
+        .sweep = 30,
+        .step = -dash_px / 12,
+        .stamina = 35,
+        .chain_from = 20,
+        .cancel_from = 26,
+    },
+    .charged = .{
+        .windup = 12,
+        .active = 18,
+        .recover = 22,
+        .motion = .thrust,
+        .reach = 16,
+        .sweep = 32,
+        .step = 80.0 / 18.0,
+        .stamina = 45,
+        .cancel_from = 36,
+    },
+    .roll_attack = .{ .motion = .sweep, .reach = 16, .sweep = 40, .step = 1.2, .stamina = 22 },
+    .sprint_attack = .{
+        .windup = 6,
+        .active = 8,
+        .recover = 16,
+        .motion = .sweep,
+        .reach = 16,
+        .sweep = 44,
+        .step = 2.2,
+        .stamina = 30,
+    },
+};
+// px the reaping dash carries the player
+pub const dash_px = 48.0;
+
 pub const buffer_ticks = 10;
 // a held light attack turns into the charge stance at the end of its wind up; let go before
 // `charge_min` ticks of holding: the light slash, before `charge_full`: a heavy, after: the
@@ -968,6 +1064,7 @@ test "light chains per class: saber 4, sword 3, greatsword 2, the last one start
         .great = 2,
         .saber = 4,
         .moon = 2,
+        .scythe = 3,
         .spark = 3,
         .burst = 2,
         .claws = 3,
@@ -1092,13 +1189,18 @@ test "the right hand cycles its order, back to the first; a new class from the f
     const blades_only: Cycle = .{};
     try t.expectEqual(Weapon.great, blades_only.next(.rusty));
     try t.expectEqual(Weapon.moon, blades_only.next(.saber));
-    try t.expectEqual(Weapon.rusty, blades_only.next(.moon));
+    try t.expectEqual(Weapon.scythe, blades_only.next(.moon));
+    try t.expectEqual(Weapon.rusty, blades_only.next(.scythe));
     try t.expectEqual(Weapon.rusty, blades_only.next(.spark));
-    const moved: Cycle = .{ .order = .{ .rusty, .spark, .great, .saber, .moon, .burst }, .len = 5 };
+    const moved: Cycle = .{
+        .order = .{ .rusty, .spark, .great, .saber, .moon, .scythe, .burst },
+        .len = 6,
+    };
     try t.expectEqual(Weapon.spark, moved.next(.rusty));
     try t.expectEqual(Weapon.great, moved.next(.spark));
     try t.expectEqual(Weapon.moon, moved.next(.saber));
-    try t.expectEqual(Weapon.rusty, moved.next(.moon));
+    try t.expectEqual(Weapon.scythe, moved.next(.moon));
+    try t.expectEqual(Weapon.rusty, moved.next(.scythe));
     try t.expect(moved.arms().eql(blade_arms.unionWith(.initOne(.spark))));
 }
 

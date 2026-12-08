@@ -52,7 +52,7 @@ timestamp_pool: c.VkQueryPool,
 ms_per_timestamp_tick: f32,
 gpu_ms: f32 = 0,
 probe: Probe = .{},
-cold: [16]u4,
+tints: [layout.tints_max][16]u4,
 
 comptime {
     if (!std.meta.eql(Renderer.max_view, layout.max_view)) @compileError("shadow map not the view");
@@ -132,7 +132,7 @@ pub fn init(config: Renderer.Config) Error!@This() {
         .resources = resources,
         .timestamp_pool = timestamp_pool,
         .ms_per_timestamp_tick = props.limits.timestampPeriod / ns_per_ms,
-        .cold = config.cold,
+        .tints = config.tints,
     };
 }
 
@@ -308,7 +308,7 @@ fn draw_frame(
     push: *layout.Push,
     sprites: []const layout.Sprite,
     lights: []const layout.Light,
-    warm: layout.Warm,
+    remaps: layout.Remaps,
     viewport: [4]f32,
     clear: [4]f32,
     readback: ?c.VkBuffer,
@@ -351,7 +351,8 @@ fn draw_frame(
     const capped = packed_lights[0..@min(lights.len, layout.max_lights)];
     for (capped, lights[0..capped.len]) |*packed_light, light| packed_light.* = .of(light);
     const light_slot = resources.lights.write(frame_idx, layout.PackedLight, capped);
-    resources.lights.write_at(frame_idx, @offsetOf(layout.Lights, "warm"), std.mem.asBytes(&warm));
+    const at = @offsetOf(layout.Lights, "remaps");
+    resources.lights.write_at(frame_idx, at, std.mem.asBytes(&remaps));
     push.light_count = light_slot[1];
 
     try self.command.record_command_buffer(
@@ -509,7 +510,7 @@ pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
         &push,
         frame.sprites,
         frame.lights,
-        layout.Warm.of(frame.warm, &self.cold),
+        layout.Remaps.of(frame.warm, &self.tints),
         fit_now.viewport,
         clear,
         readback,

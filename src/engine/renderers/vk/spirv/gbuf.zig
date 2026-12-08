@@ -1,12 +1,12 @@
 //! the material buffer the scene pass writes and the light pass reads, and its screen mapping
 
-// the material buffer written by the scene pass and read by the light pass, rg16 unorm:
-// r: the surface bits below, g: `Place`. a pixel is covered when its index is not 0 (the
-// scene pass blends with alpha 0 or 1, the clear is 0). the light pass rebuilds the art pixel
-// center from the screen position and the quad's grid offset; the offset is floored to
-// 1/16 art px and the screen point pushed `slack` forward, so a screen pixel lands in its art
-// pixel or the next one, never the one before (float noise between the passes included):
-// `back` moves it back (the scene pass maps the screen pixel to the world like the light
+// the material buffer written by the scene pass and read by the light pass, rgba16 unorm: r: the
+// surface bits below, g: `Place`, b: the status tint (Cell.tint). a pixel is covered when its index
+// is not 0 (the scene pass blends with alpha 0 or 1, the clear is 0). the light pass rebuilds the
+// art pixel center from the screen position and the quad's grid offset; the offset is floored to
+// 1/16 art px and the screen point pushed `slack` forward, so a screen pixel lands in its art pixel
+// or the next one, never the one before (float noise between the passes included): `back` moves it
+// back (the scene pass maps the screen pixel to the world like the light pass does)
 const L = @import("layout.zig");
 const pc = @import("push.zig").pc;
 
@@ -28,8 +28,7 @@ pub const Place = packed struct(u16) {
     lift: u7,
     x: u4,
     y: u4,
-    // the sprite's colors go one step cold (Cell.chill)
-    chill: u1 = 0,
+    unused: u1 = 0,
 };
 
 const unorm16 = 65535.0;
@@ -53,7 +52,7 @@ pub fn encode(
     grid: @Vector(2, f32),
     n: @Vector(2, f32),
     lift: u32,
-    chill: u32,
+    tint: u32,
     coverage: f32,
     fc: @Vector(4, f32),
 ) @Vector(4, f32) {
@@ -62,10 +61,10 @@ pub fn encode(
     const y = axis(grid[1], n[1], at[1]);
     const r: f32 = @floatFromInt(bits | put("back_x", x[1]) | put("back_y", y[1]));
     const rows = @min(lift, max_rows);
-    const place = L.put(Place, "lift", rows) | L.put(Place, "x", x[0]) | L.put(Place, "y", y[0]) |
-        L.put(Place, "chill", chill);
+    const place = L.put(Place, "lift", rows) | L.put(Place, "x", x[0]) | L.put(Place, "y", y[0]);
     const g: f32 = @floatFromInt(place);
-    return @Vector(4, f32){ r / unorm16, g / unorm16, 0, 1.0 } *
+    const b: f32 = @floatFromInt(tint);
+    return @Vector(4, f32){ r / unorm16, g / unorm16, b / unorm16, 1.0 } *
         @as(@Vector(4, f32), @splat(coverage));
 }
 
@@ -89,8 +88,9 @@ pub fn bits_of(texel: @Vector(4, f32)) u32 {
     return word(texel[0]);
 }
 
-pub fn chill_of(texel: @Vector(4, f32)) bool {
-    return L.get(Place, "chill", word(texel[1])) != 0;
+// the status tint (Cell.tint) of the sprite the texel shows, 0 none
+pub fn tint_of(texel: @Vector(4, f32)) u32 {
+    return word(texel[2]);
 }
 
 // art px rows above the quad's bottom edge, 0 for the map

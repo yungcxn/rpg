@@ -269,6 +269,8 @@ statuses (the user 2026-12-07, q and a; none built yet):
   another of them (a map per status: cold for slowness, sap toward green for poison, burn,
   charge, Dreck's later). Room: the gbuf pixel record grows R16G16 to R16G16B16A16 for a 3 bit
   status tint; the cell takes its bits from frame ticks (u7 to u5).
+  Built: Cell.tint u3 (palette.Tint none, cold, sap), gbuf b channel, Remaps.tints; a
+  machine under several shows them in turn, half a second each (scene/status.zig).
 new weapons (the user 2026-12-07): base player weapons have 3 levels.
 - moon sword: broad, not long, slow swing leaving a slowly vanishing mist that slows (the first
   debuff); level 1 one stack, short; 2 enhanced, stacks 2; 3 the heavy shoots a slow, wide slash

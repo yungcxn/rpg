@@ -1,0 +1,25 @@
+# Fallow playtest, dev start, noon, open ground with machines near:
+#   zig run agent/tools/ctl.zig -- --launch --float @tests/play/fallow.txt (release fast per
+#   playbooks/play-test.txt); levels: change the `level fallow 3` line to 1 or 2 (no twig yet)
+# try: Fallow is the 5th right hand class (the scythe sign; swap key / Right arrow cycles to
+# it, this script already holds it). Lights: a low wide reap, a backhand reap, then the hook
+# (the tip drags a staggered machine 10 px in). Heavy: the reaping dash, 48 px along your
+# facing, cutting each machine it passes once (walls stop it, no i frames: roll to dodge);
+# a second heavy dashes back; the charged heavy dashes long. Every landed cut leaves sap: a
+# poison stack up to the level (1, 2, 3; the collie one more, the crab none), each stack
+# draining a hp per 48 px the machine moves, its own steps or your knocks. Level 3: one heavy
+# press goes there and straight back. Body motions, blade and sounds are stand ins until
+# fallow-looks and fallow-sounds.
+tp 20 25
+clock 12
+weather clear
+tap swap
+step 2
+tap swap
+step 2
+tap swap
+step 2
+tap swap
+step 2
+expect weapon=scythe
+level fallow 3

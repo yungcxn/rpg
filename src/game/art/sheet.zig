@@ -51,9 +51,12 @@ pub const warm: [palette.warm.len]u4 = blk: {
     break :blk out;
 };
 
-pub const cold: [palette.cold.len]u4 = blk: {
-    var out: [16]u4 = undefined;
-    for (&out, palette.cold) |*o, c| o.* = @backingInt(c);
+// the renderer's status tint maps (Renderer.Config.tints), by `palette.Tint`
+pub const tints: [1 << @bitSizeOf(palette.Tint)][16]u4 = blk: {
+    var out: [1 << @bitSizeOf(palette.Tint)][16]u4 = @splat(std.simd.iota(u4, 16));
+    for (std.enums.values(palette.Tint)) |t| {
+        for (&out[@backingInt(t)], palette.map_of(t)) |*o, c| o.* = @backingInt(c);
+    }
     break :blk out;
 };
 

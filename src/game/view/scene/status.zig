@@ -29,12 +29,38 @@ fn cell_of(kind: Status.Kind) ?u32 {
     };
 }
 
-/// machine i's sprite, its colors a step cold while it is slowed
-pub fn chilled(game: *const Game, i: usize, s: art.Sprite) art.Sprite {
-    if (game.statuses.stacks(Status.Carrier.robot(i), .slow) == 0) return s;
+fn tint_of(kind: Status.Kind) art.Tint {
+    return switch (kind) {
+        .slow => .cold,
+        .poison => .sap,
+        .baited, .mend => .none,
+    };
+}
+
+// a machine under several tinting statuses shows each in turn, this many ticks a tint
+pub const tint_ticks = 30;
+
+/// machine i's status tint: its statuses' tints in turn, none without one
+pub fn tint(game: *const Game, i: usize) art.Tint {
+    const c = Status.Carrier.robot(i);
+    var shown: [std.enums.values(Status.Kind).len]art.Tint = undefined;
+    var n: usize = 0;
+    for (std.enums.values(Status.Kind)) |kind| {
+        if (tint_of(kind) == .none or game.statuses.stacks(c, kind) == 0) continue;
+        shown[n] = tint_of(kind);
+        n += 1;
+    }
+    if (n == 0) return .none;
+    return shown[game.tick / tint_ticks % n];
+}
+
+/// machine i's sprite in its status tint
+pub fn tinted(game: *const Game, i: usize, s: art.Sprite) art.Sprite {
+    const t = tint(game, i);
+    if (t == .none) return s;
     var out = s;
     var cell: art.Cell = @bitCast(s.cell);
-    cell.chill = true;
+    cell.tint = @backingInt(t);
     out.cell = @bitCast(cell);
     return out;
 }
@@ -73,4 +99,25 @@ test "a pip per stack, slow, baited and poison, none for the player's mend" {
     try t.expectEqual(cells.baited, cell_of(.baited).?);
     try t.expectEqual(cells.poison, cell_of(.poison).?);
     try t.expectEqual(null, cell_of(.mend));
+}
+
+test "a machine's tint: cold slowed, sap poisoned, both in turn, none for a bait" {
+    const t = std.testing;
+    const world_mod = @import("../../land/world.zig");
+    var g = Game.init_plain(&world_mod.overworld);
+    const c = Status.Carrier.robot(0);
+    try t.expectEqual(art.Tint.none, tint(&g, 0));
+    g.statuses.add(c, .baited, 60, 1);
+    try t.expectEqual(art.Tint.none, tint(&g, 0));
+    g.statuses.add(c, .slow, 60, 1);
+    try t.expectEqual(art.Tint.cold, tint(&g, 0));
+    g.statuses.add(c, .poison, 60, 1);
+    var seen: std.EnumSet(art.Tint) = .empty;
+    for (0..2 * tint_ticks) |k| {
+        g.tick = @intCast(k);
+        seen.insert(tint(&g, 0));
+    }
+    try t.expect(seen.eql(.initMany(&.{ .cold, .sap })));
+    const cell: art.Cell = @bitCast(tinted(&g, 0, robot.sprite(&g, 0)).cell);
+    try t.expect(cell.tint != 0);
 }

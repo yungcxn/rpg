@@ -27,6 +27,8 @@ pub const picks = .{
     .moon = Pick{ .swing = .moon_swing, .hit = .moon_hit, .clink = .moon_clink, .motions = .{
         .long_lunge = .moon_lunge,
     } },
+    // shortcut: Fallow swings with Hedgecutter's sounds until fallow-sounds
+    .scythe = Pick{ .swing = .swing, .hit = .clank },
     .saber = Pick{ .swing = .swing_saber, .hit = .sizzle_hit, .motions = .{
         .back_cut = .saber_flick,
         .turn = .saber_whirl,

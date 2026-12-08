@@ -60,6 +60,18 @@
       ]
     },
     {
+      "id": "fallow-play",
+      "title": "play Fallow: reaps, the hook, the dash, sap by level",
+      "state": "play",
+      "at": "2026-12-08 11:06",
+      "after": [],
+      "notes": [
+        "ctl --launch --float @tests/play/fallow.txt (header: what to try, level line)",
+        "q: dash length 48 px and speed? hook drag felt? poison drain readable without numbers?",
+        "body, blade, sounds are stand ins (fallow-looks, fallow-sounds)"
+      ]
+    },
+    {
       "id": "ref-redo",
       "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
@@ -516,6 +528,17 @@
       "est": 120
     },
     {
+      "id": "fallow-sounds",
+      "title": "Fallow sounds: reap, hook, dash, poison drip, hits",
+      "state": "ready",
+      "at": "2026-12-08 11:06",
+      "after": [],
+      "notes": [
+        "playbooks/sound.txt; a listen page as moon-sounds (tests/moon.zig pattern)"
+      ],
+      "est": 120
+    },
+    {
       "id": "night-readability",
       "title": "night readability: the forms and the world go ink",
       "state": "idea",
@@ -611,19 +634,6 @@
       "est": 180
     },
     {
-      "id": "status-tint",
-      "title": "status tints: gbuf R16G16B16A16, a 3 bit tint, a palette map each",
-      "state": "ready",
-      "at": "2026-12-08 11:45",
-      "after": [],
-      "notes": [
-        "kb/design.txt status tints; chill bit becomes the tint (Cell, gbuf, scene_vertex)",
-        "maps: cold as built, sap toward green for poison; check no cell frame past 31 ticks",
-        "gate --gpu and --perf (bandwidth); goldens re-blessed only on the tint field"
-      ],
-      "est": 180
-    },
-    {
       "id": "death-screen",
       "title": "death screen (still air), hands and tree",
       "state": "idea",
@@ -644,19 +654,6 @@
         "decided 2026-12-04 kb/features.txt 163-164",
         "strips for human, wolf, cyborg, vampire, leopard",
         "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "est": 240
-    },
-    {
-      "id": "fallow-scythe",
-      "title": "Fallow in game: reaper moves, the dash, poison stacks by level",
-      "state": "ready",
-      "at": "2026-12-08 11:20",
-      "after": [],
-      "notes": [
-        "kb/design.txt Fallow; Weapon .scythe after moon in the cycle, ctl level as moon",
-        "hook drags 10 px; dash 48 px passes machines once, walls stop; L3 heavy goes back",
-        "body motions borrowed until fallow-looks; hud and bag sign"
       ],
       "est": 240
     },
@@ -743,12 +740,12 @@
       "id": "fallow-looks",
       "title": "Fallow looks: 3 blade levels, smear, 5 body motions, sap effects",
       "state": "ready",
-      "at": "2026-12-08 11:20",
+      "at": "2026-12-08 11:06",
       "after": [],
       "notes": [
         "ask which references first (catalog.txt); page per playbooks/art.txt",
-        "motions reap, back reap, hook, dash, spin; green sap, a field left to rest",
-        "sap drips (particles .sap lime to green) vanish on grass: judge with the looks"
+        "motions reap, back reap, hook, dash, spin; blade x3, smear; hud sign drafted 101-103,45",
+        "sap drips vanish on grass; the sap tint map (palette.sap) too: judge both"
       ],
       "est": 300
     },
@@ -1263,7 +1260,7 @@
       "notes": [
         "lane combat-old3: bless rewrites sound rms/peak in 13 scenarios, drops kite grades",
         "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless (ratchet), reverted by hand",
-        "bless on main after a look so a lane's bless shows only its own change"
+        "12-08 again: -Dbless rewrote 12 sound lines and cyborg grades 34 to 70; reverted"
       ]
     },
     {
@@ -1325,6 +1322,17 @@
       ]
     },
     {
+      "id": "recorder-sim-commands",
+      "title": "recorder: node, wear and hit change the sim but are not recorded",
+      "state": "idea",
+      "at": "2026-12-08 11:06",
+      "after": [],
+      "notes": [
+        "src/game/dev/Recorder.zig sim_commands; a recording with them replays wrong",
+        "status and level added 12-08 (fallow-scythe)"
+      ]
+    },
+    {
       "id": "combat-bag-hooks",
       "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
       "state": "ready",
@@ -1352,19 +1360,6 @@
         "done 12-07 in weapon-levels: Tree.blade_level, +1 dmg, the old three's words",
         "left: menu previews the blade at the node's level; the four's words as old 3",
         "damage step per level as weapon-balance sets it (now +1 a level)"
-      ],
-      "est": 120
-    },
-    {
-      "id": "fallow-sounds",
-      "title": "Fallow sounds: reap, hook, dash, poison drip, hits",
-      "state": "ready",
-      "at": "2026-12-08 11:20",
-      "after": [
-        "fallow-scythe"
-      ],
-      "notes": [
-        "playbooks/sound.txt; a listen page as moon-sounds (tests/moon.zig pattern)"
       ],
       "est": 120
     },
@@ -1505,7 +1500,6 @@
       "state": "idea",
       "at": "2026-12-08 01:50",
       "after": [
-        "fallow-scythe",
         "dreck-knife",
         "ebur-bow",
         "cat-gun"
