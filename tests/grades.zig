@@ -104,10 +104,10 @@ fn clipped(img: grade.Grid) bool {
         const pixel = img.px[y * img.w + x];
         if (pixel != 0 and std.mem.indexOfScalar(u8, &outline, pixel) == null) return true;
     };
-    for (0..img.w) |x| {
-        const pixel = img.px[x];
+    for ([_]usize{ 0, img.h - 1 }) |y| for (0..img.w) |x| {
+        const pixel = img.px[y * img.w + x];
         if (pixel != 0 and std.mem.indexOfScalar(u8, &outline, pixel) == null) return true;
-    }
+    };
     return false;
 }
 

@@ -20,14 +20,21 @@ const y = Color.sky;
 const e = Color.peach;
 const W = Color.snow;
 const pu = Color.purple;
+const gn = Color.green;
+const li = Color.lime;
 const none = Color.clear;
 
-pub const Weapon = enum { sword, great, saber, moon };
+pub const Weapon = enum { sword, great, saber, moon, scythe };
 
 /// the weapon whose arcs (hand marks, lengths, smear radii) a weapon swings: the moon sword the
 /// great sword's (kb/design.txt moon sword)
 pub fn arcs_of(weapon: Weapon) Weapon {
     return if (weapon == .moon) .great else weapon;
+}
+
+/// a two handed weapon as long as the great sword: its spec length and smear radius
+pub fn long(weapon: Weapon) bool {
+    return arcs_of(weapon) == .great or weapon == .scythe;
 }
 pub const levels = 3;
 
@@ -83,7 +90,7 @@ pub fn look(weapon: Weapon, level: u2) *const Look {
     return &all[@backingInt(weapon)][level];
 }
 
-const all = [4][levels]Look{
+const all = [5][levels]Look{
     .{
         .{ .blade = hook, .start = 4, .smear = smear_hook },
         .{ .blade = slasher, .start = 4.5, .smear = smear_slash, .facet = 33 },
@@ -122,6 +129,7 @@ const all = [4][levels]Look{
         },
     },
     .{ basalt_look(0), basalt_look(1), basalt_look(2) },
+    .{ scythe_look(0), scythe_look(1), scythe_look(2) },
 };
 
 fn basalt_look(comptime level: u2) Look {
@@ -155,6 +163,87 @@ fn basalt(comptime level: u2) BladeFn {
             if (hash(fl(t * 0.7), fl(v + 9)) % 5 == 0) return n;
             if (hash(fl(t), fl(v * 2 + 9)) % 23 == 0) return W;
             return b;
+        }
+    }.f;
+}
+
+// Fallow (kb/design.txt Fallow): the scythe of a field left to rest that never woke up, its
+// blade sweating a green sap; a dark snath in sand wraps, an iron collar, a blade hooking out
+// to the edge side, honed along its inner curve. 1 weathered iron beaded with sap, 2 the sap
+// running the whole edge, 3 the blade grown into sap green glass, longer
+const Reaper = struct { haft: f32, reach: f32, half: f32 };
+const reapers = [levels]Reaper{
+    .{ .haft = 16.5, .reach = 9, .half = 1.5 },
+    .{ .haft = 17, .reach = 10.5, .half = 1.8 },
+    .{ .haft = 17.5, .reach = 12, .half = 2.1 },
+};
+
+fn scythe_look(comptime level: u2) Look {
+    return .{ .blade = scythe(level), .start = 4, .smear = smear_sap(level), .band = 5 };
+}
+
+fn scythe(comptime level: u2) BladeFn {
+    const r_ = reapers[level];
+    return struct {
+        fn f(uu: f32, v: f32, c: Shade) Color {
+            if (uu < -1.5 or uu > r_.haft + r_.half + 2) return none;
+            if (v > 0.6 and v <= r_.reach) {
+                const curl = 4.5 / (r_.reach * r_.reach);
+                const k = v / r_.reach;
+                const half = r_.half * std.math.pow(f32, 1 - k, 0.7) + 0.35;
+                const off = uu - (r_.haft + 0.5 - curl * v * v);
+                if (@abs(off) <= half) return blade_px(off, half, v, c);
+            }
+            if (uu > r_.haft - 0.8 and uu < r_.haft + 1.2 and @abs(v) <= 1.1) return n;
+            if (uu > r_.haft - 0.8 or @abs(v) > 0.55) return none;
+            const wrap = (uu > 0.4 and uu < 1.8) or (uu > r_.haft - 5.5 and uu < r_.haft - 4.2);
+            if (wrap) return s;
+            return if (c.lit and v < 0) u_ else w;
+        }
+
+        fn blade_px(off: f32, half: f32, v: f32, c: Shade) Color {
+            const edge = off < -half + 1;
+            const spine = off > half - 0.9;
+            const bead = hash(fl(v * 1.3), @as(i32, level) + 7) % 4 == 0;
+            switch (level) {
+                0 => {
+                    if (edge) return if (c.lit or c.hone) W else s;
+                    if (spine) return w;
+                    if (bead and off < 0) return li;
+                    return if (hash(fl(v), fl(off + 3)) % 5 == 0) o else u_;
+                },
+                1 => {
+                    if (edge) return if (c.lit or c.hone) li else gn;
+                    if (spine) return w;
+                    if (bead and off < 0.3) return gn;
+                    return u_;
+                },
+                else => {
+                    if (edge) return if (c.lit or c.hone) W else li;
+                    if (spine) return n;
+                    if (bead) return li;
+                    return gn;
+                },
+            }
+        }
+    }.f;
+}
+
+// the Reaper's thin crescent (Chrono Trigger Macabre & Reaper studied): a pale rim on the
+// tip's path thinning to nothing at the tail; the sap shows from level 2, at 3 a green wake
+// breaking into drops behind the head
+fn smear_sap(comptime level: u2) SmearFn {
+    const rims = [levels][3]Color{ .{ W, s, u_ }, .{ W, li, gn }, .{ W, li, gn } };
+    const rim = rims[level];
+    return struct {
+        fn f(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
+            const thick = 0.6 + (2.2 + @as(f32, level) * 0.8) * std.math.pow(f32, t, 1.2);
+            if (d < -0.5 or d > thick) return none;
+            if (t < 0.25 and hash(x, yy) % 3 != 0) return none;
+            if (d < 0.5 and t > 0.55) return rim[0];
+            if (d < 1.4) return rim[1];
+            if (level == 2 and d > thick - 1 and hash(@divFloor(x, 2), yy) % 3 == 0) return none;
+            return rim[2];
         }
     }.f;
 }

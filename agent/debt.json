@@ -72,8 +72,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-08 13:10",
-      "secs": 21.799,
+      "at": "2026-12-08 15:26",
+      "secs": 24.549,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -89,8 +89,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-08 12:42",
-      "secs": 172.778556873,
+      "at": "2026-12-08 15:41",
+      "secs": 21.420964383,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -127,11 +127,6 @@
     {
       "at": "2026-12-08 11:42",
       "what": "flake: the pre-commit full gate (--gpu --full) went red once on 2026-12-08 with the step hidden (the save point line tails 3 lines); the same tree was green in gate --gpu and gate --gpu --full right after. The gate keeps no per step log: add one if it repeats.",
-      "note": ""
-    },
-    {
-      "at": "2026-12-08 14:30",
-      "what": "shortcut: the moon cleave's slam frame grades lower (right 78, down 82: outline and pillow shading after the deeper crouch, 2026-12-08); a hand cleanup pass once the user picks round 2",
       "note": ""
     }
   ]

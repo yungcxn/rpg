@@ -20,6 +20,8 @@ const e = Color.peach;
 const W = Color.snow;
 const n = Color.navy;
 const pu = Color.purple;
+const gn = Color.green;
+const li = Color.lime;
 
 pub const frames = 3;
 /// the hit cell, px a side; its middle is the contact
@@ -46,6 +48,7 @@ pub fn draw(grid: Grid, weapon: looks.Weapon, level: u2, k: u2) void {
             else => fire(pen, k),
         },
         .moon => moon(pen, k),
+        .scythe => sap(pen, k, level),
     }
 }
 
@@ -334,6 +337,32 @@ fn moon(p: Pen, k: u2) void {
             p.box(8, -1, 2, 2, b);
             p.box(-9, 5, 2, 2, pu);
             p.set(2, -7, b);
+        },
+    }
+}
+
+// Fallow: a hooked cut that flares (Final Fantasy 6 weapon hits studied), then breaks into sap
+// drops that fall; the drops turn green from level 2, the hook too at 3
+fn sap(p: Pen, k: u2, level: u2) void {
+    const cut: Color = if (level == 2) li else s;
+    const drop: Color = if (level == 0) u_ else gn;
+    switch (k) {
+        0 => {
+            p.ring(6, 200, 330, W);
+            p.ring(5, 210, 320, cut);
+            p.seg(.{ 5, -3 }, .{ 7, 1 }, cut);
+            p.set(0, 0, W);
+        },
+        1 => {
+            p.ring(6, 230, 320, cut);
+            p.set(-3, 1, drop);
+            p.set(1, 2, li);
+            p.set(4, 1, drop);
+        },
+        else => {
+            p.set(-3, 4, drop);
+            p.set(1, 6, drop);
+            p.set(4, 4, li);
         },
     }
 }

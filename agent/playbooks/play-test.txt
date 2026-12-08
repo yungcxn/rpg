@@ -4,15 +4,6 @@ The game listens on a unix socket when started with --ctl <path>. Every command 
 exactly one reply line, so you pull only the data you ask for, when you ask. No screenshots.
 Protocol reference: header of src/game/dev/control.zig.
 
-play entries for the user (the user 2026-12-06: "when i playtest, i want a full playtest on
-the particular thing"): every play entry ships
-- a ready start: one command line that builds release fast and drops the player into the
-  situation (place, hour, form or item unlocked, the creatures near), e.g. a ctl script
-  tests/play/<entry>.txt run with ctl --launch --float, the game then left to the user;
-- the full list of what to try and what each should do (every input, edge cases, how to get
-  back), written in the entry's notes or a short tests/play/<entry>.txt header;
-- the controls as the game shows them (the controls menu documents the feature first: an
-  undocumented input is a bug).
 No heavy job runs while the user plays (heavy.zig waits while a game window is open).
 
 0. one command for a whole live run:

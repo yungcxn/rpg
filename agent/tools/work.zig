@@ -19,7 +19,7 @@ const max_note = 90;
 const max_notes = 3;
 const review_root = "Documents/rpg-review";
 
-pub const State = enum { idea, ready, running, review, play, waits };
+pub const State = enum { idea, ready, running, review, waits };
 
 pub const Entry = struct {
     id: []const u8,
@@ -33,6 +33,9 @@ pub const Entry = struct {
     lane: ?[]const u8 = null,
     postponed: ?[]const u8 = null,
     est: ?u16 = null,
+    // the topic order (the user 2026-12-08: weapons and leveling, then the morphs, then magic):
+    // lower first, unset last
+    prio: ?u8 = null,
 };
 pub const Open = struct { entries: []const Entry = &.{} };
 
@@ -233,6 +236,9 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
             if (pa != pb) return pb;
             if (c.level[a] != c.level[b]) return c.level[a] < c.level[b];
             if (startable(ea.state) and startable(eb.state)) {
+                const qa = ea.prio orelse std.math.maxInt(u8);
+                const qb = eb.prio orelse std.math.maxInt(u8);
+                if (qa != qb) return qa < qb;
                 const ma = ea.est orelse std.math.maxInt(u16);
                 const mb = eb.est orelse std.math.maxInt(u16);
                 if (ma != mb) return ma < mb;
@@ -269,15 +275,27 @@ test "sorted: ready and idea by estimate, shortest first, unestimated last" {
     for (want, out.entries) |id, e| try std.testing.expectEqualStrings(id, e.id);
 }
 
+test "sorted: prio before estimate, unset prio last" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const open: Open = .{ .entries = &.{
+        .{ .id = "short", .title = "t", .state = .ready, .at = "1", .est = 10 },
+        .{ .id = "morph", .title = "t", .state = .ready, .at = "1", .est = 30, .prio = 2 },
+        .{ .id = "weapon", .title = "t", .state = .idea, .at = "1", .est = 90, .prio = 1 },
+    } };
+    const out = try sorted(arena.allocator(), open);
+    const want = [_][]const u8{ "weapon", "morph", "short" };
+    for (want, out.entries) |id, e| try std.testing.expectEqualStrings(id, e.id);
+}
+
 // what waits on the user first, then what runs, then what is ready
 fn rank(state: State) u8 {
     return switch (state) {
         .review => 0,
-        .play => 1,
-        .waits => 2,
-        .running => 3,
-        .ready => 4,
-        .idea => 5,
+        .waits => 1,
+        .running => 2,
+        .ready => 3,
+        .idea => 4,
     };
 }
 
@@ -347,11 +365,11 @@ pub fn finish(io: Io, gpa: std.mem.Allocator, root: Io.Dir, id: []const u8, how:
     try root.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, updated) });
 }
 
-/// A review, play or waits entry, or any close by answer, names its follow up: "next: <id>"
+/// A review or waits entry, or any close by answer, names its follow up: "next: <id>"
 /// with an open entry other than itself, or "nothing to build"; a lane merge needs neither.
 pub fn follow_up_named(entries: []const Entry, judged: Entry, how: []const u8) bool {
     const by_answer = std.mem.startsWith(u8, how, "answered");
-    const judged_state = judged.state == .review or judged.state == .play or judged.state == .waits;
+    const judged_state = judged.state == .review or judged.state == .waits;
     if (!by_answer and !judged_state) return true;
     if (std.mem.indexOf(u8, how, "nothing to build") != null) return true;
     const marker = "next: ";
@@ -502,7 +520,7 @@ fn lint_entries(
         if (e.postponed) |why| if (why.len == 0) try p.say("postponed with no reason", .{});
         // every level holds only startable work: what waits on the user is always level A,
         // and work blocked on the user lists the question entry in its after list
-        const on_user = e.state == .review or e.state == .play or e.state == .waits;
+        const on_user = e.state == .review or e.state == .waits;
         if (on_user and e.after.len != 0)
             try p.say("a {s} entry waits on the user alone: its after stays empty, work that " ++
                 "needs the answer lists this entry instead", .{@tagName(e.state)});

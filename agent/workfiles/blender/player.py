@@ -533,6 +533,91 @@ ACTIONS["broad_sweep"] = keyed(BROAD, [
     dict(root=("loc", 0, -0.4, -0.5), spine=(8, 26, 0), upperarm_R=(-30, 0, -24),
          forearm_R=(-30, 0, 0), thigh_L=(-14, 0, 0), thigh_R=(10, 0, 0), cape=(8, -8, 0)),
 ], [(0, 0, -156), (0, 0, -80), (0, 0, -36), None])
+REAP = 32000
+BACK_REAP = 33000
+HOOK = 34000
+DASH = 35000
+SPIN = 36000
+
+# Fallow, the scythe (Chrono Trigger Macabre & Reaper, Magus's Weapons studied): both hands on
+# the snath; the reap winds far back and drags the blade low and wide across the front, the
+# back reap comes back out from across the body, the hook reaches high and pulls in, the dash
+# coils and shoots forward with the blade trailing low, the spin turns the whole body round
+# with the scythe held out. Knees bend so the feet stay on the floor (the moon heavies sank)
+ACTIONS["reap"] = keyed(REAP, [
+    dict(root=("loc", 0, 1.0, -1.0), spine=(16, -50, 4), head=(0, 30, 0),
+         upperarm_R=(50, 0, 70), forearm_R=(-10, 0, 0), upperarm_L=(-40, 0, -10),
+         forearm_L=(-40, 0, 0), thigh_R=(30, 0, 0), shin_R=(24, 0, 0), thigh_L=(-36, 0, 0),
+         shin_L=(40, 0, 0), cape=(-4, 30, 0)),
+    dict(root=("loc", 0, -0.8, -1.3), spine=(24, 25, -4), head=(4, -15, 0),
+         upperarm_R=(-70, 0, 30), forearm_R=(0, 0, 0), upperarm_L=(20, 0, -20),
+         forearm_L=(-20, 0, 0), thigh_L=(-50, 0, 0), shin_L=(44, 0, 0), thigh_R=(40, 0, 0),
+         shin_R=(26, 0, 0), cape=(16, -20, 0), cape_low=(12, 0, 0)),
+    dict(root=("loc", 0.4, -0.8, -1.2), spine=(22, 60, -8), head=(6, -30, 0),
+         upperarm_R=(-60, 0, -70), forearm_R=(-20, 0, 0), upperarm_L=(30, 0, -10),
+         thigh_L=(-48, 0, 0), shin_L=(42, 0, 0), thigh_R=(40, 0, 0), shin_R=(24, 0, 0),
+         cape=(22, -36, 0), cape_low=(16, 0, 0)),
+    dict(spine=(6, 20, 0), upperarm_R=(-30, 0, -20), forearm_R=(-30, 0, 0),
+         thigh_L=(-12, 0, 0), thigh_R=(8, 0, 0), cape=(6, -6, 0)),
+], [(0, 0, -160), (0, 0, -90), (0, 0, -30), None])
+ACTIONS["back_reap"] = keyed(BACK_REAP, [
+    dict(root=("loc", 0, -0.4, -1.0), spine=(16, 55, -6), head=(4, -25, 0),
+         upperarm_R=(-60, 0, -70), forearm_R=(-30, 0, 0), upperarm_L=(20, 0, -10),
+         thigh_L=(-40, 0, 0), shin_L=(36, 0, 0), thigh_R=(30, 0, 0), shin_R=(24, 0, 0),
+         cape=(18, -30, 0), cape_low=(12, 0, 0)),
+    dict(root=("loc", 0, 0.4, -1.3), spine=(22, -20, 4), head=(0, 10, 0),
+         upperarm_R=(-80, 0, 40), forearm_R=(0, 0, 0), upperarm_L=(-20, 0, -20),
+         thigh_R=(-44, 0, 0), shin_R=(42, 0, 0), thigh_L=(36, 0, 0), shin_L=(26, 0, 0),
+         cape=(10, 20, 0)),
+    dict(root=("loc", 0, 1.0, -1.2), spine=(18, -55, 6), head=(0, 30, 0),
+         upperarm_R=(40, 0, 70), forearm_R=(-10, 0, 0), upperarm_L=(-50, 0, -20),
+         forearm_L=(-30, 0, 0), thigh_R=(-40, 0, 0), shin_R=(38, 0, 0), thigh_L=(30, 0, 0),
+         shin_L=(28, 0, 0), cape=(-6, 36, 0)),
+    dict(spine=(4, -10, 0), upperarm_R=(-30, 0, 10), forearm_R=(-30, 0, 0),
+         thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(4, 6, 0)),
+], [(0, 0, -20), (0, 0, -100), (0, 0, -165), None])
+ACTIONS["hook"] = keyed(HOOK, [
+    dict(root=("loc", 0, 0.6, 0.2), spine=(-14, 0, 0), head=(-6, 0, 0),
+         upperarm_R=(-170, 0, 10), forearm_R=(-20, 0, 0), upperarm_L=(-150, 0, -10),
+         forearm_L=(-30, 0, 0), thigh_R=(-20, 0, 0), shin_R=(20, 0, 0), thigh_L=(14, 0, 0),
+         cape=(-14, 0, 0), cape_low=(-10, 0, 0)),
+    dict(root=("loc", 0, -1.2, -1.0), spine=(30, 0, 0), head=(10, 0, 0),
+         upperarm_R=(-100, 0, 0), forearm_R=(0, 0, 0), upperarm_L=(-90, 0, 0),
+         forearm_L=(-10, 0, 0), thigh_R=(-50, 0, 0), shin_R=(48, 0, 0), thigh_L=(40, 0, 0),
+         shin_L=(30, 0, 0), cape=(24, 0, 0), cape_low=(16, 0, 0)),
+    dict(root=("loc", 0, 0.8, -0.8), spine=(-10, 0, 0), head=(-4, 0, 0),
+         upperarm_R=(-40, 0, 10), forearm_R=(-70, 0, 0), upperarm_L=(-30, 0, -10),
+         forearm_L=(-70, 0, 0), thigh_R=(-10, 0, 0), shin_R=(30, 0, 0), thigh_L=(30, 0, 0),
+         shin_L=(34, 0, 0), cape=(-10, 0, 0)),
+    dict(spine=(4, 0, 0), upperarm_R=(-30, 0, 0), forearm_R=(-40, 0, 0),
+         thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(4, 0, 0)),
+], [(-100, 0, 0), (-40, 0, 0), (-10, 0, 0), None])
+ACTIONS["dash"] = keyed(DASH, [
+    dict(root=("loc", 0, 0.8, -1.2), spine=(26, -20, 0), head=(-10, 10, 0),
+         upperarm_R=(40, 0, 20), forearm_R=(-20, 0, 0), upperarm_L=(30, 0, -10),
+         forearm_L=(-30, 0, 0), thigh_R=(-60, 0, 0), shin_R=(70, 0, 0), thigh_L=(-20, 0, 0),
+         shin_L=(60, 0, 0), cape=(-10, 10, 0)),
+    dict(root=("loc", 0, -1.6, -1.0), spine=(36, -10, 0), head=(-20, 6, 0),
+         upperarm_R=(60, 0, 10), forearm_R=(0, 0, 0), upperarm_L=(50, 0, -10),
+         thigh_R=(-70, 0, 0), shin_R=(50, 0, 0), thigh_L=(50, 0, 0), shin_L=(16, 0, 0),
+         cape=(40, 0, 0), cape_low=(30, 0, 0)),
+    dict(root=("loc", 0, -1.6, -1.0), spine=(32, -6, 0), head=(-16, 4, 0),
+         upperarm_R=(55, 0, 10), upperarm_L=(45, 0, -10), thigh_R=(-60, 0, 0),
+         shin_R=(50, 0, 0), thigh_L=(46, 0, 0), shin_L=(18, 0, 0), cape=(46, 0, 0),
+         cape_low=(36, 0, 0)),
+    dict(root=("loc", 0, -0.6, -0.6), spine=(10, 0, 0), upperarm_R=(-20, 0, 0),
+         forearm_R=(-30, 0, 0), thigh_R=(-20, 0, 0), shin_R=(26, 0, 0), thigh_L=(14, 0, 0),
+         cape=(10, 0, 0)),
+], [(0, 0, -170), (0, 0, -175), (0, 0, -172), None])
+HELD_OUT = dict(root=("loc", 0, 0, -1.0), spine=(14, 0, 0), upperarm_R=(-80, 0, 40),
+                forearm_R=(0, 0, 0), upperarm_L=(-70, 0, -20), forearm_L=(-10, 0, 0),
+                thigh_R=(-36, 0, 0), shin_R=(36, 0, 0), thigh_L=(30, 0, 0), shin_L=(30, 0, 0))
+ACTIONS["spin"] = [
+    (SPIN, pose(**{**ACTIONS["reap"][0][1], "blade": (0, 0, -160)})),
+    (SPIN + 10, pose(**HELD_OUT, pivot=(0, -90, 0), cape=(10, 40, 0), blade=(0, 0, -90))),
+    (SPIN + 20, pose(**HELD_OUT, pivot=(0, -180, 0), cape=(10, 40, 0), blade=(0, 0, -90))),
+    (SPIN + 30, pose(**HELD_OUT, pivot=(0, -270, 0), cape=(10, 40, 0), blade=(0, 0, -90))),
+]
 OWN_FRAMES = {"turn": 5}
 LEGS = ("root", "thigh.L", "thigh.R", "shin.L", "shin.R", "cape", "cape_low")
 
@@ -560,7 +645,8 @@ for f in FACINGS:
     SHOTS.append((f"carry_{f}", "carry", f, [CARRY + 8 * i for i in range(6)], HEAD))
     SHOTS.append((f"throw_{f}", "throw", f, [THROW, THROW + 10], HEAD))
     for arc in ("swing", "back", "chop", "thrust", "sweep", "stab", "back_cut", "turn",
-                "long_lunge", "held", "cleave", "broad_sweep"):
+                "long_lunge", "held", "cleave", "broad_sweep", "reap", "back_reap", "hook",
+                "dash", "spin"):
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
         n = OWN_FRAMES.get(arc, 4)

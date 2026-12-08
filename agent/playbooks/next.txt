@@ -5,8 +5,8 @@ session start (the hook prints work tree --short, debt, crew jobs, the last done
    user edits open.json too (the user 2026-12-06: monitor the worklog and act on it); a
    change not made by the session is acted on at once (a new entry planned, an answer
    recorded, a state the user moved followed).
-1. review and play entries are what the user looks at or plays: offer them when the user
-   can judge; a stale one (its subject changed) is reshot or dropped.
+1. review entries are what the user looks at: offer them when the user can judge; a stale
+   one (its subject changed) is reshot or dropped.
 2. a decision is asked at once in chat (each self contained with options and a
    recommendation; grep kb/design.txt hard rules first); until answered it is a waits
    entry; the answer goes to kb/design.txt (decision, date, why), then work done on it.
@@ -42,9 +42,11 @@ of what runs, waits or is merged); a finished one leaves by work done <id> <how>
 2. build; verify per playbooks/verify.txt when logic changed.
 3. zig run agent/tools/heavy.zig -- zig run agent/tools/gate.zig (--gpu after render changes);
    red: fix, never hand back.
-4. a review or play entry when the user's eye or ear decides (art, sound, feel).
+4. a review entry when the user's eye or ear decides (art, sound); feel (timing, reach, how a
+   move plays) the session checks itself with ctl runs, never a play test for the user
+   (the user 2026-12-08: "i dont like playtests").
 5. work done <id> "<how>" (merged lane x, built in main, answered); a judged entry (review,
-   play, waits) or an answer names what gets built: "next: <id>" (open the entry first) or
+   waits) or an answer names what gets built: "next: <id>" (open the entry first) or
    "nothing to build"; work.zig refuses otherwise (the user 2026-12-07: never lose work; accepted
    previews were closed with no build entry); a save point only when work stops anyway
    (rules.txt every task 7).

@@ -1,0 +1,27 @@
+fallow looks (entry fallow-looks, 2026-12-08). Refs (the user): Chrono Trigger Macabre & Reaper,
+Magus's Weapons, Final Fantasy 6 Weapons Effects (agent/reference/final-fantasy-6/effects).
+
+studied (never copied): the Reaper's scythe a pale bone crescent on a long dark haft, its smear
+a thin arc with a bright inner rim thinning to a point at both ends, the spin a near full ring;
+Magus's sickle swings 2-3 thin tapered arcs, warm white core, coloured rim; FF6's hit marks a
+small hooked crescent that flares, then breaks into specks over 4-5 frames.
+
+decided: the spin is the charged long dash (the user, q and a); heavy the dash, heavy2 the dash
+played backwards; lights reap, back reap, hook.
+
+round 1 so far:
+- player.py ACTIONS reap, back_reap, hook, dash, spin (REAP 32000 .. SPIN 36000), in SHOTS;
+  exported ~/Documents/rpg-crew/fallow/player.tri (141 MB); right facing rasters in that dir
+  (all5.png). Knees bend, root drop at most 1.6 (the moon heavies sank under the floor).
+- spin: the pasted head is one facing a shot: compose the 4 frames from 4 rasters with the
+  head of each turned facing (pivot -90 a frame); check which way the pivot turns.
+- tools/art/blade_looks.zig: Weapon.scythe, long() (great sword spec length and smear
+  radius), scythe_look 1-3 (snath w/rust, sand wraps, navy collar, a blade hooking to +v, the
+  honed inner edge; 1 rust iron beaded with lime, 2 sap green edge, 3 sap green glass, longer),
+  smear_sap 1-3; tools/art/blade_hits.zig sap(). Compiles, gate green; not yet seen.
+- next: preview the looks with px blade on the reap spec (bladespec <tri> reap_right great,
+  then style scythe), tune; then wire: blade_pack names (scythe, <arc>_scythe), bodies.zig
+  weapons + Arc reap..spin + strips (px free; a spec file with only the new lines, never a
+  full rasterize: it would wipe the hand fixed cleave and broad sweep frames), Pose.zig,
+  combat scythe motions, Player.blade_class off rusty, specs per arc and facing (style
+  scythe), the up facing hand tuned; sap drips and the sap tint judged; then a review page.
