@@ -41,6 +41,8 @@ pub const names = [_][]const u8{
     "thrust_moon",
     "sweep_moon",
     "long_lunge_moon",
+    "cleave_moon",
+    "broad_sweep_moon",
     "claws",
     "pounce",
     "smear_late_sword",

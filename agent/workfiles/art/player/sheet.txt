@@ -87,3 +87,11 @@ held_down 164 11 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
 held_up 176 11 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 held_right 188 11 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 held_left 104 13 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+cleave_down 116 13 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+cleave_up 128 13 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+cleave_right 140 13 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+cleave_left 152 13 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+broad_sweep_down 164 13 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+broad_sweep_up 176 13 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+broad_sweep_right 188 13 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+broad_sweep_left 104 15 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11

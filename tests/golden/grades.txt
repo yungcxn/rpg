@@ -198,6 +198,14 @@ art.player.arcs.long_lunge.down 100
 art.player.arcs.long_lunge.up 100
 art.player.arcs.long_lunge.right 96
 art.player.arcs.long_lunge.left 96
+art.player.arcs.cleave.down 82
+art.player.arcs.cleave.up 96
+art.player.arcs.cleave.right 78
+art.player.arcs.cleave.left 96
+art.player.arcs.broad_sweep.down 88
+art.player.arcs.broad_sweep.up 94
+art.player.arcs.broad_sweep.right 96
+art.player.arcs.broad_sweep.left 100
 art.player.held.down 100
 art.player.held.up 100
 art.player.held.right 100

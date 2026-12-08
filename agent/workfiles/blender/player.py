@@ -493,6 +493,46 @@ ACTIONS["held"] = [
                 upperarm_L=(-140, 0, -6), forearm_L=(-40, 0, 0), thigh_R=(-20, 0, 0),
                 shin_R=(30, 0, 0), thigh_L=(6, 0, 0), cape=(-16, 0, 0), cape_low=(-12, 0, 0))),
 ] + [(HELD + 10 * (i + 1), p) for i, (_, p) in enumerate(CHOPPED[1:])]
+CLEAVE = 30000
+BROAD = 31000
+
+# the moon sword's own heavies (Chrono Trigger Frog's Weapons studied): the cleave hops with
+# the stone high behind in both hands, legs tucked (the wind up, held long), slams down crouched with the blade
+# planted (slash and contact), stays low, straightens; the broad sweep twists far back, drags the stone across on
+# a wide low stance and ends wound the other way
+ACTIONS["cleave"] = keyed(CLEAVE, [
+    dict(root=("loc", 0, 0.8, 4.2), spine=(-24, 0, 0), head=(-10, 0, 0),
+         upperarm_R=(-195, 0, 8), forearm_R=(-60, 0, 0), upperarm_L=(-185, 0, -8),
+         forearm_L=(-64, 0, 0), thigh_R=(-64, 0, 0), shin_R=(90, 0, 0), thigh_L=(-44, 0, 0),
+         shin_L=(80, 0, 0), cape=(-34, 0, 0), cape_low=(-24, 0, 0)),
+    dict(root=("loc", 0, -1.4, -3.4), spine=(42, 0, 0), head=(16, 0, 0),
+         upperarm_R=(-30, 0, -6), forearm_R=(-4, 0, 0), upperarm_L=(-24, 0, 6),
+         forearm_L=(-6, 0, 0), thigh_R=(-62, 0, 0), shin_R=(50, 0, 0), thigh_L=(48, 0, 0),
+         shin_L=(56, 0, 0), cape=(40, 0, 0), cape_low=(30, 0, 0)),
+    dict(root=("loc", 0, -1.4, -3.0), spine=(38, 0, 0), head=(14, 0, 0),
+         upperarm_R=(-24, 0, -6), forearm_R=(-10, 0, 0), upperarm_L=(-20, 0, 6),
+         forearm_L=(-12, 0, 0), thigh_R=(-46, 0, 0), shin_R=(34, 0, 0), thigh_L=(34, 0, 0),
+         shin_L=(44, 0, 0), cape=(24, 0, 0), cape_low=(18, 0, 0)),
+    dict(root=("loc", 0, -0.6, -0.6), spine=(14, 0, 0), upperarm_R=(-30, 0, 0),
+         forearm_R=(-40, 0, 0), upperarm_L=(-22, 0, 0), forearm_L=(-40, 0, 0),
+         thigh_R=(-18, 0, 0), thigh_L=(12, 0, 0), cape=(10, 0, 0), cape_low=(6, 0, 0)),
+], [(-112, 0, 0), (-92, 0, 0), (-96, 0, 0), None])
+ACTIONS["broad_sweep"] = keyed(BROAD, [
+    dict(root=("loc", 0, 1.2, -3.0), spine=(18, -78, 8), head=(0, 40, 0),
+         upperarm_R=(50, 0, 72), forearm_R=(-14, 0, 0), upperarm_L=(-70, 0, -30),
+         forearm_L=(-30, 0, 0), thigh_R=(38, 0, 0), shin_R=(24, 0, 0), thigh_L=(-34, 0, 0),
+         shin_L=(34, 0, 0), cape=(-6, 36, 0), cape_low=(-4, 0, 0)),
+    dict(root=("loc", 0, -1.4, -3.4), spine=(26, 15, -4), head=(4, -10, 0),
+         upperarm_R=(-85, 0, 26), forearm_R=(0, 0, 0), upperarm_L=(36, 0, -14),
+         thigh_L=(-74, 0, 0), shin_L=(40, 0, 0), thigh_R=(62, 0, 0), shin_R=(22, 0, 0),
+         cape=(18, -10, 0), cape_low=(14, 0, 0)),
+    dict(root=("loc", 0.5, -1.4, -3.2), spine=(26, 80, -10), head=(6, -40, 0),
+         upperarm_R=(-74, 0, -66), forearm_R=(-20, 0, 0), upperarm_L=(36, 0, -14),
+         thigh_L=(-74, 0, 0), shin_L=(40, 0, 0), thigh_R=(62, 0, 0), shin_R=(22, 0, 0),
+         cape=(30, -54, 0), cape_low=(24, 0, 0)),
+    dict(root=("loc", 0, -0.4, -0.5), spine=(8, 26, 0), upperarm_R=(-30, 0, -24),
+         forearm_R=(-30, 0, 0), thigh_L=(-14, 0, 0), thigh_R=(10, 0, 0), cape=(8, -8, 0)),
+], [(0, 0, -156), (0, 0, -80), (0, 0, -36), None])
 OWN_FRAMES = {"turn": 5}
 LEGS = ("root", "thigh.L", "thigh.R", "shin.L", "shin.R", "cape", "cape_low")
 
@@ -520,7 +560,7 @@ for f in FACINGS:
     SHOTS.append((f"carry_{f}", "carry", f, [CARRY + 8 * i for i in range(6)], HEAD))
     SHOTS.append((f"throw_{f}", "throw", f, [THROW, THROW + 10], HEAD))
     for arc in ("swing", "back", "chop", "thrust", "sweep", "stab", "back_cut", "turn",
-                "long_lunge", "held"):
+                "long_lunge", "held", "cleave", "broad_sweep"):
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
         n = OWN_FRAMES.get(arc, 4)

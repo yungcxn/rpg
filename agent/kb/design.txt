@@ -286,8 +286,13 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   2026-12-08). Only the mist slows (a hit deals damage only): the arc leaves mist that hangs and
   fades, a machine in it takes a stack once a swing; the level 3 shot is a crescent of that mist
   (a stack to each body it passes). A class on the great sword's motions, slower, own look and
-  smear per level; own body frames only if play asks. References: Chrono Trigger crescents (47,
-  48, 79), Terranigma's blue streaks (4), Kirby's crescent beam (16), Ghouls'n Ghosts smoke (9).
+  smear per level; its own heavies (the user 2026-12-08, 'heavy?'; Chrono Trigger Frog's
+  Weapons studied): the cleave (heavy, charge: a hop, the stone held long overhead, a slam
+  that jolts the screen and kicks up ground) and the broad low sweep (heavy2), arcs cleave and
+  broad_sweep; round 1 read too close to the chop, the user asked a bigger difference and a
+  slower hit: windup x1.5, the blade out x1.25, step x1.5 (combat.moon_heavies; page
+  moon-heavies waits on round 2). References: Chrono Trigger crescents (47, 48, 79),
+  Terranigma's blue streaks (4), Kirby's crescent beam (16), Ghouls'n Ghosts smoke (9).
 - poison scythe: poison; its heavy moves the whole player in a dash; moves and levels proposed.
   Fallow (the user 2026-12-08, q and a): the scythe of a field left to rest that never woke up;
   whatever it cuts slowly stops; its blade sweats a green sap. Machines take poison (blood and

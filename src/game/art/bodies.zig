@@ -114,6 +114,18 @@ pub const player = struct {
             .right = wide(140, 11, 4),
             .left = wide(152, 11, 4),
         }),
+        .cleave = .init(.{
+            .down = wide(116, 13, 4),
+            .up = wide(128, 13, 4),
+            .right = wide(140, 13, 4),
+            .left = wide(152, 13, 4),
+        }),
+        .broad_sweep = .init(.{
+            .down = wide(164, 13, 4),
+            .up = wide(176, 13, 4),
+            .right = wide(188, 13, 4),
+            .left = wide(104, 15, 4),
+        }),
     });
     // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
     pub const held = std.enums.EnumArray(Dir, Strip).init(.{
@@ -178,6 +190,8 @@ pub const sword = struct {
         .back_cut = .back,
         .turn = .sweep,
         .long_lunge = .thrust,
+        .cleave = .chop,
+        .broad_sweep = .sweep,
     });
 
     fn blocks_of(comptime weapon: []const u8) Blocks {

@@ -1,0 +1,18 @@
+moon heavies (2026-12-08, entry moon-heavy-motions, page ../rpg-review/2026-12-08-moon-heavies)
+
+round 1: refs CT Frog's Weapons (hop with the blade raised, tall slam crescent, lands crouched).
+- cleave: player.py ACTIONS cleave (rise 2.4 high, slam crouched -2.8, planted, straighten);
+  blades from px bladespec, the slam smear forced over the top (right, down); up hand tuned like
+  chop_great_up (the marks face the camera), kept above the feet (player.zig up test).
+- broad_sweep: wound far back (spine yaw -55), a wide low stance, ends wound the other way;
+  blades hand tuned from sweep_great_* (a 2 px longer, wider smear).
+- self review: right and down read heavier than the chop; up first slammed toward the camera,
+  fixed. Grades 86-100 stored. Waits on the user's pick.
+
+round 2 (the user: 'no big difference', a bigger difference and a slower hit):
+- poses: the cleave hops (root up 4.2, legs tucked), slams deeper (spine 42); the broad
+  sweep winds further (yaw -78) on a wider, lower stance. Specs moved by the hand deltas.
+- combat.moon_heavies: windup x1.5, the blade out x1.25, step x1.5; Moon.slam: ground kick,
+  clods, the slam sound and the leap shake when the cleave lands.
+- grades dropped (cleave right 86 -> 78, down 92 -> 82: the slam frame's outline and
+  shading); stored, logged in debt. Waits on the user's look.
