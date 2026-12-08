@@ -1,20 +1,6 @@
 {
   "entries": [
     {
-      "id": "moon-sword",
-      "title": "moon sword: broad blade, slowing mist, level 3 slow wide slash shot",
-      "state": "review",
-      "at": "2026-12-08 01:40",
-      "after": [],
-      "notes": [
-        "page: 1 blade a/b/c x levels, 2 mist a/b/c, 3 level 3 shot a/b/c, 4 slowed look",
-        "q per step a/b/c (recs: 1 a, 2 a, 3 a; 4 ok?); mockups ~/Documents/rpg-crew/moon-sword",
-        "then a build entry: class, looks, mist zone, Shots .moon art; round log workfiles/art"
-      ],
-      "page": "2026-12-08-moon-sword",
-      "est": 300
-    },
-    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -59,6 +45,18 @@
       "notes": [
         "your 12-07 verdict: ring on up sprites; it now draws as a red O over the hood",
         "crop: ~/Documents/rpg-crew/solo-vampire/night_up_0.png; right, or sit lower?"
+      ]
+    },
+    {
+      "id": "moon-sword-play",
+      "title": "play the moon sword: slow swings, the mist, the level 3 crescent",
+      "state": "play",
+      "at": "2026-12-08 03:10",
+      "after": [],
+      "notes": [
+        "ctl --launch --float @tests/play/moon.txt (header: what to try, levels by its moon line)",
+        "q: slow enough? mist drift and fade (2 s) readable? crescent speed, width, 3 bodies?",
+        "sounds are the great sword's until moon-sounds"
       ]
     },
     {
@@ -514,6 +512,17 @@
       "notes": [
         "the user 12-07: as crazy as possible, many proposals; dirty blood splatters everywhere",
         "a page or q and a to pick from"
+      ],
+      "est": 120
+    },
+    {
+      "id": "moon-sounds",
+      "title": "moon sword sounds: swing, hit, mist hiss, the shot",
+      "state": "ready",
+      "at": "2026-12-08 01:50",
+      "after": [],
+      "notes": [
+        "playbooks/sound.txt; a listen page before | after; cold, stone, sleepy"
       ],
       "est": 120
     },
@@ -1472,6 +1481,24 @@
         "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
         "audit agent/crew/lost-work-1/result.txt"
       ]
+    },
+    {
+      "id": "tree-new-weapons",
+      "title": "tree round: twigs for moon sword, scythe, Dreck, Ebur, cat gun",
+      "state": "idea",
+      "at": "2026-12-08 01:50",
+      "after": [
+        "poison-scythe",
+        "dreck-knife",
+        "ebur-bow",
+        "cat-gun"
+      ],
+      "notes": [
+        "the user 2026-12-08: one tree round for all new weapons; menu.png art + spots + words",
+        "Class enum u3 is full after moon: widen to u4",
+        "the tree's style kept, only enhanced (taste 12-05)"
+      ],
+      "est": 240
     },
     {
       "id": "combat-chain",

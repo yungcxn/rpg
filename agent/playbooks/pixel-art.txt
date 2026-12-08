@@ -60,13 +60,13 @@ facts of this sheet:
   2026-12-07, also rows 35-43 cols 36-80, rows 46-54 cols 20-34 and 74-88, the old three
   band's rows 0-8), 65-75 from col 46 plateaus; houses
   (art.houses): 54-61 cols 62-68 b, 55-61 cols 69-78 c.
-- UI (kb/ui.txt): font b, one face a row in art.font.chars order, cols 0-69: plain 44,
-  bold 19, cursive 20, dark 94, gild 95 (px font bakes them from agent/workfiles/art/ui); row 44
-  cols 70-91 stamina pieces; row 45: talk bubble and arrow 9-10, plate, tabs, keycaps, cursor,
-  static, heart chips and weapon signs 41-91; pad glyphs row 84 cols 90-97, row 85 cols
-  90-96. Free to grow into: row 43 from col 17, rows
-  41-42 from col 11, rows 63-64 cols 8-23, rows 74-75 cols 0-45, and everything right of
-  col 40 above row 65 except rows 19-20 and 44-45.
+- UI (kb/ui.txt): font b, one face a row in art.font.chars order, cols 0-69: plain 44, bold 19,
+  cursive 20, dark 94, gild 95 (px font bakes them from agent/workfiles/art/ui); row 44 cols
+  70-91 stamina pieces; row 45: talk bubble and arrow 9-10, plate, tabs, keycaps, cursor,
+  static, heart chips and weapon signs 41-91, the moon sword's sign 98-100; pad glyphs row 84
+  cols 90-97, row 85 cols 90-96. Row 43 cols 17-25: the moon mist puffs (3 stages x 3 sizes).
+  Free to grow into: row 43 from col 26, rows 41-42 from col 11, rows 63-64 cols 8-23, rows
+  74-75 cols 0-45, and everything right of col 40 above row 65 except rows 19-20 and 44-45.
 - Skill tree (assets/menu.png rows 0-720, layout in README): never edited by hand. Change
   agent/workfiles/blender/tree_menu.py, export it (blender -b --factory-startup -P
   agent/workfiles/blender/

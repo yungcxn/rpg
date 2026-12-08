@@ -583,10 +583,10 @@ test "the right hand swaps only while free, round the blades and the owned scrol
     p.update(.{ .swap = true }, &overworld.solid);
     try testing.expect(!p.events.swapped and p.weapon == .great);
     _ = until_free(&p, .{}, 200);
-    p.update(.{ .swap = true }, &overworld.solid);
-    p.update(.{ .swap = true }, &overworld.solid);
+    for (0..3) |_| p.update(.{ .swap = true }, &overworld.solid);
     try testing.expectEqual(Weapon.rusty, p.weapon);
-    const cycle: combat.Cycle = .{ .order = .{ .rusty, .great, .saber, .spark, .burst }, .len = 4 };
+    const order = [_]Weapon{ .rusty, .great, .saber, .spark, .burst, .moon };
+    const cycle: combat.Cycle = .{ .order = order, .len = 4 };
     for ([_]Weapon{ .great, .saber, .spark, .rusty }) |want| {
         p.update(.{ .swap = true, .cycle = cycle }, &overworld.solid);
         try testing.expectEqual(want, p.weapon);

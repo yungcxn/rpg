@@ -24,7 +24,13 @@ pub const Kind = enum(u8) {
     spark,
     // the moon sword's level 3 heavy: a slow wide slash slowing every body it passes
     moon,
+    // the mist a moon sword swing leaves (kb/design.txt moon sword): level 1 thin, then full
+    mist_thin,
+    mist,
 };
+
+/// a status a shot leaves on a body: `ticks` a stack, up to `max` (one more on a weak mob)
+pub const Inflict = struct { kind: Status.Kind, ticks: u16, max: u3 };
 
 pub const Spec = struct {
     // px a tick over its life
@@ -36,16 +42,19 @@ pub const Spec = struct {
     up: f32,
     // the bodies it passes before the next one stops it
     pierce: u4 = 0,
-    poise: u8,
-    status: ?Status.Kind = null,
-    launch: sfx.Sfx,
-    hit: sfx.Sfx,
+    poise: u8 = 0,
+    status: ?Inflict = null,
+    // a cloud harms nothing: it leaves its status on each body once, passes bodies, objects
+    // and walls and fades out with its curve (drawn as puffs, view/scene.zig)
+    cloud: bool = false,
+    launch: ?sfx.Sfx = null,
+    hit: ?sfx.Sfx = null,
     trail: particles.Kind,
     shards: particles.Kind,
     glow_z: f32,
 };
 
-// shortcut: moon flies on the spark's sounds and particles until moon-sword gives its own
+// shortcut: moon plays the spark's sounds until moon-sounds
 pub const specs = std.EnumArray(Kind, Spec).init(.{
     .spark = .{
         .speeds = &steady(3.5, 45),
@@ -66,14 +75,34 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .up = 8,
         .pierce = 3,
         .poise = 2,
-        .status = .slow,
+        .status = full_mist,
         .launch = .bolt,
         .hit = .bolt_hit,
-        .trail = .trail,
-        .shards = .spark,
+        .trail = .mist,
+        .shards = .mist,
         .glow_z = 16,
     },
+    .mist_thin = mist_of(.{ .kind = .slow, .ticks = 2 * 60, .max = 1 }),
+    .mist = mist_of(full_mist),
 });
+
+// the moon sword's mist drifts a little forward, slowing to a stop as it fades (the user
+// 2026-12-08: "a bit projectily"), about 20 px over 2 s
+const full_mist: Inflict = .{ .kind = .slow, .ticks = Status.rules.get(.slow).ticks, .max = 2 };
+
+fn mist_of(status: Inflict) Spec {
+    return .{
+        .speeds = &ramp(0.4, 0.02, 2 * 60),
+        .along = 14,
+        .across = 30,
+        .up = 6,
+        .status = status,
+        .cloud = true,
+        .trail = .mist,
+        .shards = .mist,
+        .glow_z = 6,
+    };
+}
 
 fn steady(comptime px: f32, comptime ticks: usize) [ticks]f32 {
     return @splat(px);
@@ -163,7 +192,7 @@ fn back(s: *const Shots, i: usize) [2]f32 {
 /// a shot from the player or a machine, with its launch sound
 pub fn shoot(game: *Game, kind: Kind, side: Side, at: [2]f32, dir: [2]f32, damage: u8) void {
     game.shots.spawn(kind, side, at, dir, damage);
-    const launch = specs.get(kind).launch;
+    const launch = specs.get(kind).launch orelse return;
     switch (side) {
         .player => game.sounds.insert(launch),
         .machine => game.play_at(launch, at[0]),
@@ -177,6 +206,7 @@ pub fn step(game: *Game) void {
 
     if (game.tick % 2 == 0) for (0..s.n) |i| {
         const spec = specs.get(s.kind[i]);
+        if (spec.cloud) continue;
         const p = &game.parts;
         const v = [3]f32{ p.range(-0.2, 0.2), p.range(-0.1, 0.1), p.range(-0.1, 0.1) };
         p.emit(spec.trail, .{ s.pos[i][0], s.pos[i][1] + spec.up }, spec.glow_z, v);
@@ -193,7 +223,7 @@ pub fn step(game: *Game) void {
         const ground = [2]f32{ at[0], at[1] + spec.up };
         game.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
         game.parts.burst(spec.shards, ground, spec.glow_z, 3, 1, 0.8);
-        game.play_at(spec.hit, at[0]);
+        if (spec.hit) |sound| game.play_at(sound, at[0]);
         s.kill(i);
     }
 }
@@ -203,6 +233,10 @@ fn strike(game: *Game, i: usize) bool {
     const s = &game.shots;
     const spec = specs.get(s.kind[i]);
     const b = s.box(i);
+    if (spec.cloud) {
+        settle(game, i, spec);
+        return false;
+    }
     if (world_mod.first_solid_in(&game.solid, b) != null) return true;
     if (s.side[i] == .machine) return strike_player(game, i, spec);
 
@@ -218,11 +252,8 @@ fn strike(game: *Game, i: usize) bool {
                 s.struck[i].set(dummy_bit);
             },
             .robot => |r| {
-                _ = Hits.hit_robot(game, r, s.damage[i], spec.poise, s.back(i), spec.hit);
-                if (spec.status) |kind| if (game.robots.alive(r)) {
-                    const most = Status.max_for(game.robots.kind[r], kind);
-                    game.statuses.add(.robot(r), kind, Status.rules.get(kind).ticks, most);
-                };
+                _ = Hits.hit_robot(game, r, s.damage[i], spec.poise, s.back(i), spec.hit.?);
+                inflict(game, r, spec);
                 s.struck[i].set(r);
             },
         }
@@ -241,11 +272,27 @@ fn strike_player(game: *Game, i: usize, spec: Spec) bool {
     if (game.hurt_cool > 0 or game.player.invulnerable()) return false;
 
     game.machine_hit(s.damage[i], s.back(i));
-    if (spec.status) |kind| {
-        const rule = Status.rules.get(kind);
-        game.statuses.add(.player, kind, rule.ticks, rule.max);
-    }
+    if (spec.status) |status| game.statuses.add(.player, status.kind, status.ticks, status.max);
     return true;
+}
+
+fn inflict(game: *Game, r: usize, spec: Spec) void {
+    const status = spec.status orelse return;
+    if (!game.robots.alive(r)) return;
+    const most = Status.max_of(game.robots.kind[r], status.kind, status.max);
+    game.statuses.add(.robot(r), status.kind, status.ticks, most);
+}
+
+// a cloud over machines: each takes its status once; the dummy and objects are passed by
+fn settle(game: *Game, i: usize, spec: Spec) void {
+    const s = &game.shots;
+    const area = s.box(i);
+    for (0..game.robots.n) |r| {
+        if (s.struck[i].isSet(r) or !game.robots.alive(r)) continue;
+        if (!Hits.overlap(area, game.robots.body_of(r))) continue;
+        inflict(game, r, spec);
+        s.struck[i].set(r);
+    }
 }
 
 pub const Target = union(enum) { dummy, robot: usize, object: usize };
@@ -385,6 +432,7 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
         }
         step(&g);
         for (0..g.shots.n) |i| {
+            if (specs.get(g.shots.kind[i]).cloud) continue;
             const bodies = g.shots.struck[i].count();
             try t.expectEqual(specs.get(g.shots.kind[i]).pierce, bodies + g.shots.pierce[i]);
         }

@@ -308,6 +308,7 @@ test "juice: each weapon swings and hits robots with its own sound" {
         .{ .swing, .clank, .clank },
         .{ .swing_great, .clank_heavy, .clank_heavy },
         .{ .swing_saber, .sizzle_hit, .sizzle_hit },
+        .{ .swing_great, .clank_heavy, .clank_heavy },
     };
     for (std.enums.values(Player.Weapon)[0..combat.blades], want) |w, snd| {
         var g = Game.init_plain(&world_mod.overworld);

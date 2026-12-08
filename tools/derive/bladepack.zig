@@ -8,6 +8,7 @@ const png = @import("png");
 const art = @import("art");
 const blade = art.blade;
 const blade_hits = art.blade_hits;
+const looks = art.blade_looks;
 const overlay = art.overlay;
 const Grid = art.Grid;
 const palette_rgba = art.palette_rgba;
@@ -52,9 +53,11 @@ pub fn pack_blades(
     for (0..pack.names.len) |s| for (0..pack.facings.len) |facing| {
         const path = spec_paths[s * pack.facings.len + facing];
         const text = try std.Io.Dir.cwd().readFileAlloc(io, path, arena, .unlimited);
+        const borrowed = pack.specs[s].as;
+        const as = if (borrowed) |name| std.meta.stringToEnum(looks.Weapon, name) else null;
         var first: Grid = undefined;
         for (0..pack.looks) |look| {
-            const grid = try blade.blades(arena, text, room, @intCast(look));
+            const grid = try blade.blades_as(arena, text, room, @intCast(look), as);
             if (grid.h != cell_px[1] or grid.w % cell_px[0] != 0) return error.CellSize;
             if (look == 0) first = grid;
             if (look > 0 and std.mem.eql(u8, grid.px, first.px)) {

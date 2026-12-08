@@ -546,7 +546,7 @@ pub fn blade_block(self: *const Player) art.sword.Source {
 
 pub fn blade_class(self: *const Player) u8 {
     return switch (self.fighter()) {
-        .rusty, .great, .saber => @backingInt(self.fighter()),
+        .rusty, .great, .saber, .moon => @backingInt(self.fighter()),
         .spark, .burst => @backingInt(Weapon.rusty),
         .claws, .strikes => combat.blades,
         .spear => @backingInt(Weapon.rusty),

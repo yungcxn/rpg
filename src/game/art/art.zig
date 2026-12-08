@@ -114,6 +114,8 @@ pub const kite = @import("kite.zig");
 pub const oil = creatures_file.oil;
 pub const scrap = creatures_file.scrap;
 pub const bolt = creatures_file.bolt;
+pub const moon_mist = creatures_file.moon_mist;
+pub const moon_crescent = creatures_file.moon_crescent;
 pub const nova = creatures_file.nova;
 pub const howl = creatures_file.howl;
 
@@ -259,7 +261,7 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
 }
 
 test "the wolf's claw blocks: marks on strike, contact and fade, clear on wind up and recover" {
-    const claws = [_]sword.Source{ sword.block(3, .swing), sword.pounce };
+    const claws = [_]sword.Source{ sword.block(sword.claws_class, .swing), sword.pounce };
     for (claws) |b| for (std.enums.values(Dir)) |d| {
         for (0..sword.frames) |f| {
             const drawn = sword.frame(b, null, 0, d, @intCast(f)) != null;

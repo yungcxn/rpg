@@ -549,3 +549,6 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-08 cyborg-side-arm (page 2026-12-08-cyborg-side-arm): "cyborg review is nice but i guess
   the review shows wrong images. i want the one shown in B ... i want b . now new review needed -
   thats done" (B showed the guard swinging 0.6 with the stride: two trial poses shared ticks)
+2026-12-08 moon-sword (page 2026-12-08-moon-sword): "definitely B dark basalt, its perfect. effect
+  is good but should include purple only a bit as its signalising sleep. review done" (b for all
+  levels; mist puffs, the clean crescent shot, the slowed look as built)

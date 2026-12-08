@@ -18,6 +18,8 @@ const b = Color.blue;
 const y = Color.sky;
 const e = Color.peach;
 const W = Color.snow;
+const n = Color.navy;
+const pu = Color.purple;
 
 pub const frames = 3;
 /// the hit cell, px a side; its middle is the contact
@@ -43,6 +45,7 @@ pub fn draw(grid: Grid, weapon: looks.Weapon, level: u2, k: u2) void {
             1 => lamp(pen, k, .{ s, o }),
             else => fire(pen, k),
         },
+        .moon => moon(pen, k),
     }
 }
 
@@ -307,6 +310,30 @@ fn lamp(p: Pen, k: u2, colors: [2]Color) void {
         else => for (0..8) |q| {
             const at = polar(11, @as(f32, @floatFromInt(q)) * 45);
             if (q % 2 == 0) p.set(at[0], at[1], colors[1]);
+        },
+    }
+}
+
+// the moon sword: a cold flash, a snow cross in a sky ring, the ring breaking into puffs, the
+// last of them sleepy purple
+fn moon(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            p.seg(.{ -2, 0 }, .{ 2, 0 }, W);
+            p.seg(.{ 0, -2 }, .{ 0, 2 }, W);
+            p.ring(4, 0, 360, y);
+        },
+        1 => {
+            p.ring(6, -60, 60, y);
+            p.ring(6, 120, 240, y);
+            p.box(-1, -1, 2, 2, W);
+            p.box(7, -3, 2, 2, y);
+            p.box(-8, 3, 2, 2, n);
+        },
+        else => {
+            p.box(8, -1, 2, 2, b);
+            p.box(-9, 5, 2, 2, pu);
+            p.set(2, -7, b);
         },
     }
 }

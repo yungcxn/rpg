@@ -57,6 +57,17 @@ test "the edge leads the way the first smear turns; comments do not count" {
 // a spec's coordinates are in the body's frame (`size`); the room around it shifts them. A
 // weapon's blade, smear and thrust band draw in the look of `level` (blade_looks.zig)
 pub fn blades(gpa: std.mem.Allocator, text: []const u8, room: Room, level: u2) !Grid {
+    return blades_as(gpa, text, room, level, null);
+}
+
+/// the spec drawn as `as` (a weapon swinging another's arcs: blade_pack.zig borrows)
+pub fn blades_as(
+    gpa: std.mem.Allocator,
+    text: []const u8,
+    room: Room,
+    level: u2,
+    as: ?looks.Weapon,
+) !Grid {
     var w: usize = 0;
     var h: usize = 0;
     const left: f64 = @floatFromInt(room.left);
@@ -131,6 +142,9 @@ pub fn blades(gpa: std.mem.Allocator, text: []const u8, room: Room, level: u2) !
                 parts.smear = params;
             } else return error.Usage;
         }
+        if (as) |weapon| if (parts.style == .weapon) {
+            parts.style = .{ .weapon = weapon };
+        };
         try draw_parts(gpa, grid, parts, edge, level, frames.items.len);
         try frames.append(gpa, frame_px);
     }
@@ -168,8 +182,9 @@ fn draw_parts(
     const scale = @as(f32, @floatFromInt(parts.len orelse default_len_of(weapon))) / full;
     const reach = (looks.tip(look) - look.start) * scale + look.start;
     if (parts.smear) |p| {
-        const radius: f32 = if (weapon == .great) great_smear_radius else sword_smear_radius;
-        const thick: f32 = if (weapon == .great) great_thick else sword_thick;
+        const great = looks.arcs_of(weapon) == .great;
+        const radius: f32 = if (great) great_smear_radius else sword_smear_radius;
+        const thick: f32 = if (great) great_thick else sword_thick;
         try looks.smear(gpa, grid, look, .{
             .center = .{ p[0], p[1] },
             .tail = p[3],
@@ -192,7 +207,7 @@ fn draw_parts(
 }
 
 pub fn default_len_of(weapon: looks.Weapon) usize {
-    return if (weapon == .great) great_len else default_len;
+    return if (looks.arcs_of(weapon) == .great) great_len else default_len;
 }
 
 // a weapon's farthest ink from the hand over its levels at a spec length: the point plus its

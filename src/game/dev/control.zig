@@ -316,6 +316,12 @@ pub const Control = struct {
             game.machine_hit(n, .{ f[0] + dx, f[1] + dy });
             return "ok";
         }
+        if (eql(cmd, "moon")) {
+            const n = std.fmt.parseInt(u2, it.next() orelse "", 10) catch return "err bad level";
+            if (n == 0) return "err levels 1 to 3";
+            game.tree.moon_gain = n - 1;
+            return "ok";
+        }
         if (eql(cmd, "status")) {
             const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad robot";
             if (i >= game.robots.n) return "err no such robot";

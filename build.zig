@@ -68,8 +68,8 @@ pub fn build(b: *std.Build) void {
     const elevation_png = derive.addOutputFileArg("elevation.png");
     const menu_png = derive.addOutputFileArg("menu.png");
     const pack_bin = derive.addOutputFileArg("blade_pack.bin");
-    for (blade_pack.names) |spec| for (blade_pack.facings) |facing| {
-        derive.addFileArg(b.path(b.fmt("assets/blades/{s}_{s}.txt", .{ spec, facing })));
+    for (blade_pack.specs) |spec| for (blade_pack.facings) |facing| {
+        derive.addFileArg(b.path(b.fmt("assets/blades/{s}_{s}.txt", .{ spec.file, facing })));
     };
     const normals = b.createModule(.{
         .root_source_file = b.path("src/engine/renderers/vk/spirv/normals.zig"),
