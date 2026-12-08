@@ -255,7 +255,7 @@ statuses (the user 2026-12-07, q and a; none built yet):
   what the mob is (a sealed shell: no poison; conductive: weak to charge); immune, normal or weak.
 - slowness first (moon sword, max 2, mist look); poison (scythe, max 3): health drains steadily
   by the distance the target moves (blood through the veins), never in pulses; burn (fire
-  scroll), charge (thunder, to design), Dreck's own crazy debuff (gunked sensors proposed).
+  scroll), charge (thunder, to design), Dreck's Gunk (jammed joints, below).
   Buffs on the same table (Slowheal, Ragebait, cards).
 - status core (the user 2026-12-08, q and a, confirmed): slowness takes 25% of move and attack
   speed a stack (2 stacks 50%), a stack 3 s (level 1 2 s); a weak mob stacks one higher, an
@@ -308,8 +308,15 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   the charged long dash (the user 2026-12-08, q and a): the scythe a full circle round the
   body while carried; heavy the dash, heavy2 the dash played backwards. +1 damage and
   a look a level as every blade.
-- Dreck: a never washed knife, dirty blood splatters everywhere on slashes; an uncommon, crazy
-  debuff, hits, combos, heavy and animations, many ideas proposed for all 3 levels.
+- Dreck: a never washed knife, dirty blood splatters everywhere on slashes. Picks (the user
+  2026-12-08, q and a): the debuff Gunk (jammed joints; max stacks the level): each stack makes
+  the machine's next attack misfire, it stalls, sparks and hurts itself. Lights: the shiv chain
+  (three quick stabs, then a backhand rip throwing the biggest splatter; the fastest lights,
+  the shortest reach), holding light after it keeps stabbing (the held flurry) until stamina
+  runs out. Heavy: twist and rip (the stab sticks, a second press rips it out in a fountain,
+  Gunk to its max); the smear (the blade dragged across the whole body, two stacks) the second
+  heavy. Levels: rust to rot (1 rust spotted, 2 rust eaten through with holes, 3 a rotten
+  serrated stub). Turned down: fouled sensors, contagion, flies, dirt flick, knife throw.
 - Ebur: a bow with an ivory grip turning into a bow of light over 3 levels that shoots arrows;
   study common archer attack patterns (Ashe-like volley, slow, charged shot), no copy.
 - a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a shotgun; levels
