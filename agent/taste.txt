@@ -558,3 +558,10 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-08 moon-sounds (page 2026-12-08-moon-sounds): "moon sword sounds are nice, review
   done" (stone swing with the cold chime, stone hit, mist hiss into a drowsy third, crescent
   glide, as built)
+2026-12-08 after Fallow: "the new swords and stuff are incomplete and miss their item slot look.
+  and heavy? and tree key is not correctly bound i cant press it its morph. and the notice text
+  is way to huge on the left (the notification), AND ofc the mage overhaul is missing." Then:
+  "id like you to not work on something, then drop and context swithc. id like you to work on
+  similar jobs to finish a big topic alltogether ... much stuff is always half done / wip".
+  Q and a: new weapons whole first; the tree key and the notice fixed before it; heavy = own
+  heavy motions for the new blades.

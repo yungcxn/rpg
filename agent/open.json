@@ -330,6 +330,18 @@
       "est": 60
     },
     {
+      "id": "weapon-slot-looks",
+      "title": "bag slot and hud sign looks for the moon sword and Fallow",
+      "state": "ready",
+      "at": "2026-12-08 11:31",
+      "after": [],
+      "notes": [
+        "the user 2026-12-08: new swords 'miss their item slot look'",
+        "bag shows art.weapon_sign: Fallow's 101-103,45 a draft; page per playbooks/art.txt"
+      ],
+      "est": 60
+    },
+    {
       "id": "map-host-tool",
       "title": "the map as a host tool running map.zig natively",
       "state": "idea",
@@ -476,6 +488,18 @@
         "decided kb/features.txt 166-167"
       ],
       "lane": "npc-form",
+      "est": 90
+    },
+    {
+      "id": "moon-heavy-motions",
+      "title": "the moon sword's own heavy body motions (it borrows the great sword's)",
+      "state": "ready",
+      "at": "2026-12-08 11:31",
+      "after": [],
+      "notes": [
+        "the user 2026-12-08: 'heavy?' = own heavy motions for the new blades (q and a)",
+        "Fallow's are in fallow-looks; page per playbooks/art.txt"
+      ],
       "est": 90
     },
     {
