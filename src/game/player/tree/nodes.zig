@@ -56,6 +56,10 @@ pub const Node = enum(u8) {
     boulderhead_art,
     chain_rule,
     chain_art,
+    moon_rule,
+    moon_art,
+    fallow_rule,
+    fallow_art,
     body_root,
     body_a1,
     body_a2,
@@ -120,6 +124,19 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
     .drain = 1,
 });
 
+/// each class's twig: its rule node (blade level 2), then its second (level 3)
+pub const twigs: std.EnumArray(Class, [2]Node) = .init(.{
+    .hedgecutter = .{ .hedgecutter_rule, .hedgecutter_art },
+    .bridgebreaker = .{ .bridgebreaker_rule, .bridgebreaker_art },
+    .wren = .{ .wren_rule, .wren_art },
+    .reach = .{ .reach_rule, .reach_art },
+    .shears = .{ .shears_rule, .shears_art },
+    .boulderhead = .{ .boulderhead_rule, .boulderhead_art },
+    .chain = .{ .chain_rule, .chain_art },
+    .moon = .{ .moon_rule, .moon_art },
+    .fallow = .{ .fallow_rule, .fallow_art },
+});
+
 fn class_twig(class: Class, rule: Node) [2]Info {
     const needs: Needs = .{ .class = class };
     return .{
@@ -164,19 +181,11 @@ fn trunk(branch: Branch, root: Node, a1: Node, b1: Node) [6]Info {
 pub const table = blk: {
     var t: std.enums.EnumArray(Node, Info) = .initUndefined();
     t.set(.blade_root, .{ .branch = .blade, .cost = 1 });
-    const twigs = [_]struct { Class, Node, Node }{
-        .{ .hedgecutter, .hedgecutter_rule, .hedgecutter_art },
-        .{ .bridgebreaker, .bridgebreaker_rule, .bridgebreaker_art },
-        .{ .wren, .wren_rule, .wren_art },
-        .{ .reach, .reach_rule, .reach_art },
-        .{ .shears, .shears_rule, .shears_art },
-        .{ .boulderhead, .boulderhead_rule, .boulderhead_art },
-        .{ .chain, .chain_rule, .chain_art },
-    };
-    for (twigs) |twig| {
-        const pair = class_twig(twig[0], twig[1]);
-        t.set(twig[1], pair[0]);
-        t.set(twig[2], pair[1]);
+    for (std.enums.values(Class)) |class| {
+        const twig = twigs.get(class);
+        const pair = class_twig(class, twig[0]);
+        t.set(twig[0], pair[0]);
+        t.set(twig[1], pair[1]);
     }
     const trunks = [_]struct { Branch, [3]Node }{
         .{ .body, .{ .body_root, .body_a1, .body_b1 } },

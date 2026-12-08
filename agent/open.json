@@ -16,6 +16,21 @@
       "prio": 1
     },
     {
+      "id": "tree-new-weapons",
+      "title": "tree round: twigs for the moon sword and Fallow (they are twigless)",
+      "state": "review",
+      "at": "2026-12-08 20:45",
+      "after": [],
+      "notes": [
+        "moon: basalt crescent on a cord; Fallow: steel sickle, sap drips, straw",
+        "nodes Full mist, Moonshot, Running sap, Reap and return; twigless gone",
+        "world enhancers 96 -> 102 (tree 99, kb hard rule); lean vectors regenerated"
+      ],
+      "page": "2026-12-08-tree-new-weapons",
+      "est": 180,
+      "prio": 1
+    },
+    {
       "id": "ref-redo",
       "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
@@ -90,20 +105,6 @@
         "the user 12-07: \"really nice and fitting and satisfying sounds\" for the weapon levels",
         "7 classes x 3 levels, from the picked looks (crew/weapon-look-1 and -4); sound playbook",
         "a listen page before | after; wire with weapon-levels and weapon-levels-4"
-      ],
-      "est": 180,
-      "prio": 1
-    },
-    {
-      "id": "tree-new-weapons",
-      "title": "tree round: twigs for the moon sword and Fallow (they are twigless)",
-      "state": "ready",
-      "at": "2026-12-08 17:00",
-      "after": [],
-      "notes": [
-        "the user 2026-12-08: twigs for moon and Fallow first, the others after their weapons",
-        "menu.png art + spots + words; the tree's style kept, only enhanced (taste 12-05)",
-        "Class enum u3 is full after moon: widen to u4; drops the twigless debt line"
       ],
       "est": 180,
       "prio": 1

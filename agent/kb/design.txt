@@ -282,8 +282,8 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   little purple (it signals sleep). The mist drifts a bit forward, the way the swing faced, while
   it slowly vanishes: a bit like a slow projectile (the user 2026-12-08). The slowed look as
   built. It joins the right hand's cycle after the three blades, owned from the dev start; its
-  twig waits for one tree round with all the new weapons (dev sets its level until then; the user
-  2026-12-08). Only the mist slows (a hit deals damage only): the arc leaves mist that hangs and
+  twig (tree round 2026-12-08, with Fallow's): Full mist (level 2), Moonshot (level 3).
+  Only the mist slows (a hit deals damage only): the arc leaves mist that hangs and
   fades, a machine in it takes a stack once a swing; the level 3 shot is a crescent of that mist
   (a stack to each body it passes). A class on the great sword's motions, slower, own look and
   smear per level; its own heavies (the user 2026-12-08, 'heavy?'; Chrono Trigger Frog's

@@ -24,7 +24,7 @@ pub const words = words_file;
 pub const Owned = std.EnumSet(Node);
 
 pub const dev_start = true;
-pub const world_enhancers = 96;
+pub const world_enhancers = 102;
 pub const pieces_per = 4;
 pub const heart_cap = 16;
 pub const vessel_cap = 200;
@@ -35,9 +35,6 @@ pub const start_stamina = 100;
 pub const Buy = enum { bought, owned, locked, too_dear };
 
 owned: Owned = .empty,
-// shortcut: the new weapons have no twig yet (tree-new-weapons): ctl level <class> <1-3> sets
-// theirs
-twigless: std.EnumArray(Class, u2) = .initFill(0),
 tools: std.EnumSet(Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
 strains: std.EnumSet(Form) = .empty,
@@ -128,14 +125,17 @@ pub fn level(self: *const Tree, track: Track) u3 {
     return best;
 }
 
-/// the classes with no twig yet: their level is `twigless`
-pub const twigless_classes: std.EnumSet(Class) = .initMany(&.{ .moon, .fallow });
-
 /// a class's blade level (kb/design.txt blade levels): 1, 2 with its rule node, 3 with its second
 pub fn blade_level(self: *const Tree, class: Class) u2 {
-    if (twigless_classes.contains(class)) return 1 + self.twigless.get(class);
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
+}
+
+/// own the class's twig up to that blade level, none past it (tests and ctl level)
+pub fn set_blade_level(self: *Tree, class: Class, blade: u2) void {
+    const twig = nodes.twigs.get(class);
+    self.owned.setPresent(twig[0], blade >= 2);
+    self.owned.setPresent(twig[1], blade >= 3);
 }
 
 pub fn has_class_rule(self: *const Tree, class: Class) bool {
@@ -262,9 +262,9 @@ test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
             else => {},
         }
     }
-    try t.expectEqual(@as(usize, 15), blade);
-    try t.expectEqual(@as(u32, 93), total_cost);
-    try t.expectEqual(@as(usize, 55), std.enums.values(Node).len);
+    try t.expectEqual(@as(usize, 19), blade);
+    try t.expectEqual(@as(u32, 99), total_cost);
+    try t.expectEqual(@as(usize, 59), std.enums.values(Node).len);
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {
