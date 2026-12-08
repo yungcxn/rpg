@@ -54,7 +54,7 @@
     },
     {
       "at": "2026-12-04 00:00",
-      "what": "shortcut: tree.dev_start (src/game/player/tree.zig) puts 102 enhancers, 20 heart pieces, 16 stamina pieces and every tool in the normal start; out before release (the user, 2026-12-04)",
+      "what": "shortcut: tree.dev_start (src/game/player/tree.zig) puts 105 enhancers, 20 heart pieces, 16 stamina pieces and every tool in the normal start; out before release (the user, 2026-12-04)",
       "note": ""
     },
     {
@@ -72,8 +72,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-08 22:09",
-      "secs": 23.108020549,
+      "at": "2026-12-08 23:31",
+      "secs": 24.559,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -89,8 +89,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-08 22:09",
-      "secs": 170.640556084,
+      "at": "2026-12-09 00:48",
+      "secs": 170.030382032,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -108,8 +108,8 @@
       "note": "again 2026-12-08: two test binaries red, no test named, green on rerun"
     },
     {
-      "at": "2026-12-07 22:30",
-      "secs": 23.227,
+      "at": "2026-12-09 00:30",
+      "secs": 61.821,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -120,8 +120,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-08 23:00",
-      "what": "shortcut: a gunked mob's misfire plays the pigeonhole's jam (Game/Robots.zig misfire); Dreck's sound pass gives it its own (dreck-knife). Enemy shots and casts never misfire yet: only the lunge and the bang spend gunk.",
+      "at": "2026-12-08 23:18",
+      "what": "shortcut: only a mob's lunge and bang spend gunk, not shots or casts (dreck-knife)",
       "note": ""
     }
   ]

@@ -49,6 +49,12 @@ pub const names = [_][]const u8{
     "hook_scythe",
     "dash_scythe",
     "spin_scythe",
+    "dreck",
+    "shiv_dreck",
+    "shiv_low_dreck",
+    "rip_back_dreck",
+    "twist_dreck",
+    "drag_dreck",
     "claws",
     "pounce",
     "smear_late_sword",
@@ -88,8 +94,9 @@ pub const specs = blk: {
 
 pub const Source = std.math.IntFittingRange(0, names.len - 1);
 
-/// each look's hit (tools/art/blade_hits.zig): frames around the contact at the middle of a cell
-pub const weapons = 5;
+/// each look's hit (tools/art/blade_hits.zig): frames around the contact at the middle of a cell,
+/// one per weapon look (tools/art/blade_looks.zig Weapon, art.sword's weapons: both check it)
+pub const weapons = 6;
 pub const hit_frames = 3;
 pub const hit_cell_px = 48;
 

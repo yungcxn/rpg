@@ -564,6 +564,24 @@ test "a light attack right after a roll is a roll attack, after a sprint a sprin
     try testing.expectEqual(Move.light1, p.move);
 }
 
+test "Dreck's rip held on goes into the flurry with an opened mob in reach; a press ripostes" {
+    const testing = std.testing;
+    for ([_]bool{ true, false }) |held| {
+        var p = Player.init(overworld.spawn);
+        p.weapon = .dreck;
+        p.update(.{ .press = .light }, &overworld.solid);
+        while (p.move != .light3) _ = chain_press(&p, .light);
+        while (p.mode_ticks < p.spec().chain_from) p.update(.{}, &overworld.solid);
+        p.update(.{ .press = .light, .attack_held = held }, &overworld.solid);
+        try testing.expectEqual(Move.light4, p.move);
+        const open: Input = .{ .attack_held = held, .riposte_ok = true };
+        while (p.mode_ticks < p.spec().chain_from) p.update(open, &overworld.solid);
+        if (!held) p.update(.{ .press = .light, .riposte_ok = true }, &overworld.solid);
+        p.update(open, &overworld.solid);
+        try testing.expectEqual(if (held) Move.flurry else Move.riposte, p.move);
+    }
+}
+
 test "a riposte goes on an empty bar and cannot be hurt; other moves need stamina" {
     const testing = std.testing;
     var p = Player.init(overworld.spawn);
@@ -585,7 +603,7 @@ test "the right hand swaps only while free, round the blades and the owned scrol
     _ = until_free(&p, .{}, 200);
     for (0..combat.blades - 1) |_| p.update(.{ .swap = true }, &overworld.solid);
     try testing.expectEqual(Weapon.rusty, p.weapon);
-    const order = [_]Weapon{ .rusty, .great, .saber, .spark, .burst, .moon, .scythe };
+    const order = [_]Weapon{ .rusty, .great, .saber, .spark, .burst, .moon, .scythe, .dreck };
     const cycle: combat.Cycle = .{ .order = order, .len = 4 };
     for ([_]Weapon{ .great, .saber, .spark, .rusty }) |want| {
         p.update(.{ .swap = true, .cycle = cycle }, &overworld.solid);

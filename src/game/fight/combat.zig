@@ -20,6 +20,7 @@ pub const Weapon = enum(u8) {
     saber,
     moon,
     scythe,
+    dreck,
     spark,
     burst,
     claws,
@@ -29,10 +30,10 @@ pub const Weapon = enum(u8) {
     maul,
     chain,
 };
-pub const blades = 5;
-pub const in_hand = 7;
+pub const blades = 6;
+pub const in_hand = 8;
 pub const Arms = std.EnumSet(Weapon);
-pub const blade_arms: Arms = .initMany(&.{ .rusty, .great, .saber, .moon, .scythe });
+pub const blade_arms: Arms = .initMany(&.{ .rusty, .great, .saber, .moon, .scythe, .dreck });
 
 pub fn is_scroll(w: Weapon) bool {
     return classes.get(w).casts;
@@ -41,7 +42,7 @@ pub fn is_scroll(w: Weapon) bool {
 // the right hand's cycle: the owned in hand classes in the order the bag set, blades first
 // until the player moves them
 pub const Cycle = struct {
-    order: [in_hand]Weapon = .{ .rusty, .great, .saber, .moon, .scythe, .spark, .burst },
+    order: [in_hand]Weapon = .{ .rusty, .great, .saber, .moon, .scythe, .dreck, .spark, .burst },
     len: u8 = blades,
 
     pub fn owned(self: *const Cycle) []const Weapon {
@@ -79,6 +80,9 @@ pub const Move = enum(u8) {
     riposte,
     parry,
     howl,
+    // Dreck's: held light after the chain keeps stabbing; the stuck heavy's second press rips
+    flurry,
+    rip,
     // only a branch reaches these (branches.zig)
     late_light,
     late_heavy,
@@ -159,6 +163,12 @@ pub const Motion = enum(u8) {
     hook,
     dash,
     spin,
+    // Dreck's own: the quick shiv high and low, the backhand rip, the twist in, the smear
+    shiv,
+    shiv_low,
+    rip_back,
+    twist,
+    drag,
 };
 
 pub const Smear = @import("../art/strip.zig").Smear;
@@ -196,6 +206,11 @@ pub const Spec = struct {
     smear: Smear = .baked,
     // px per tick a struck robot is pushed past its own stagger, 0: only the stagger
     knock: f32 = 0,
+    // the move a light key still held at `chain_from` goes on into (Dreck's flurry)
+    held: ?Move = null,
+    // ticks a landed blade stays stuck in the mob at its end, waiting for the heavy press that
+    // rips it out (`.rip`, Dreck's twist and rip); 0: it never sticks
+    stick: u16 = 0,
 
     pub fn total(s: Spec) u16 {
         return s.windup + s.active + s.recover;
@@ -261,6 +276,7 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     }, saber),
     .moon = moon_heavies(slower(class(.{ .lights = 2 }, great))),
     .scythe = class(.{}, scythe),
+    .dreck = class(.{ .lights = 4 }, dreck),
     .spark = class(.{ .casts = true }, spark),
     .burst = class(.{ .lights = 2, .casts = true }, burst),
     .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
@@ -330,7 +346,7 @@ fn slower(comptime c: Class) Class {
 }
 
 fn class(comptime c: Class, comptime deltas: anytype) Class {
-    @setEvalBranchQuota(10_000);
+    @setEvalBranchQuota(20_000);
     if (c.lights < 2 or c.lights > lights.len) @compileError("a light chain of 2 to 4");
     var out = c;
     for (std.meta.fieldNames(@TypeOf(deltas))) |move| {
@@ -624,6 +640,35 @@ const archetype = Table.init(.{
     // the parry window is the active part; a missed parry recovers in full (no cancel)
     .parry = .{ .windup = 1, .active = 8, .recover = 18, .motion = .guard, .stamina = 15 },
     .howl = howl,
+    .flurry = .{
+        .windup = 1,
+        .active = 3,
+        .recover = 2,
+        .motion = .shiv,
+        .damage = 1,
+        .poise = 1,
+        .reach = 14,
+        .sweep = 16,
+        .step = 0.2,
+        .stamina = flurry_stamina,
+        .held = .flurry,
+        .chain_from = 5,
+        .cancel_from = 5,
+    },
+    .rip = .{
+        .windup = 2,
+        .active = 5,
+        .recover = 16,
+        .motion = .rip_back,
+        .damage = 4,
+        .poise = 4,
+        .reach = 14,
+        .sweep = 24,
+        .stamina = 10,
+        .chain = .light1,
+        .chain_from = 12,
+        .cancel_from = 16,
+    },
     .late_light = moves_of.late_light,
     .late_heavy = moves_of.late_heavy,
     .lunge = moves_of.lunge,
@@ -939,6 +984,101 @@ const saber = .{
 };
 
 // a press waits this long for its move to be able to start
+// Dreck, the never washed knife (kb/design.txt Dreck): the fastest lights and the shortest
+// reach. Three quick stabs and a backhand rip; light still held after the rip keeps stabbing
+// (a stab every 6 ticks, `flurry_stamina` each) until the bar runs dry; the heavy stab sticks
+// in a struck mob up to `rip_window` ticks, a heavy press rips it out; the second heavy drags
+// the blade across the whole body (the gunk is Game/Dreck.zig)
+pub const flurry_stamina = 4;
+pub const rip_window = 40;
+const dreck = .{
+    .light1 = .{
+        .windup = 3,
+        .active = 4,
+        .recover = 9,
+        .motion = .shiv,
+        .reach = 14,
+        .sweep = 18,
+        .step = 0.8,
+        .stamina = 12,
+        .chain_from = 8,
+        .cancel_from = 10,
+        .charges = false,
+    },
+    .light2 = .{
+        .windup = 3,
+        .active = 4,
+        .recover = 9,
+        .motion = .shiv_low,
+        .reach = 14,
+        .sweep = 18,
+        .step = 0.8,
+        .stamina = 12,
+        .chain_from = 8,
+        .cancel_from = 10,
+        .charges = false,
+    },
+    .light3 = .{
+        .windup = 3,
+        .active = 4,
+        .recover = 9,
+        .motion = .shiv,
+        .damage = 1,
+        .reach = 14,
+        .sweep = 18,
+        .step = 0.8,
+        .stamina = 12,
+        .chain_from = 8,
+        .cancel_from = 10,
+        .charges = false,
+    },
+    .light4 = .{
+        .windup = 6,
+        .active = 5,
+        .recover = 16,
+        .motion = .rip_back,
+        .damage = 2,
+        .poise = 2,
+        .reach = 14,
+        .sweep = 30,
+        .step = 0.4,
+        .stamina = 18,
+        .held = .flurry,
+        .chain_from = 13,
+        .cancel_from = 18,
+        .charges = false,
+    },
+    .heavy = .{
+        .windup = 8,
+        .active = 4,
+        .recover = 18,
+        .motion = .twist,
+        .damage = 2,
+        .poise = 3,
+        .reach = 14,
+        .sweep = 18,
+        .step = 1.0,
+        .stamina = 25,
+        .stick = rip_window,
+        .chain_from = 12,
+        .cancel_from = 22,
+    },
+    .heavy2 = .{
+        .windup = 10,
+        .active = 8,
+        .recover = 18,
+        .motion = .drag,
+        .damage = 2,
+        .poise = 3,
+        .reach = 15,
+        .sweep = 40,
+        .step = 0.4,
+        .stamina = 30,
+        .chain_from = 20,
+        .cancel_from = 24,
+    },
+};
+
 // Fallow, the scythe (kb/design.txt Fallow): the reaper. Low wide reaps (the widest sweep,
 // short reach), the hook last (the tip reaches, the drag is Game/Fallow.zig); the heavy is
 // the reaping dash, the whole player carried along the facing with the blade out, the second
@@ -1096,6 +1236,7 @@ test "light chains per class: saber 4, sword 3, greatsword 2, the last one start
         .saber = 4,
         .moon = 2,
         .scythe = 3,
+        .dreck = 4,
         .spark = 3,
         .burst = 2,
         .claws = 3,
@@ -1221,17 +1362,19 @@ test "the right hand cycles its order, back to the first; a new class from the f
     try t.expectEqual(Weapon.great, blades_only.next(.rusty));
     try t.expectEqual(Weapon.moon, blades_only.next(.saber));
     try t.expectEqual(Weapon.scythe, blades_only.next(.moon));
-    try t.expectEqual(Weapon.rusty, blades_only.next(.scythe));
+    try t.expectEqual(Weapon.dreck, blades_only.next(.scythe));
+    try t.expectEqual(Weapon.rusty, blades_only.next(.dreck));
     try t.expectEqual(Weapon.rusty, blades_only.next(.spark));
     const moved: Cycle = .{
-        .order = .{ .rusty, .spark, .great, .saber, .moon, .scythe, .burst },
-        .len = 6,
+        .order = .{ .rusty, .spark, .great, .saber, .moon, .scythe, .dreck, .burst },
+        .len = 7,
     };
     try t.expectEqual(Weapon.spark, moved.next(.rusty));
     try t.expectEqual(Weapon.great, moved.next(.spark));
     try t.expectEqual(Weapon.moon, moved.next(.saber));
     try t.expectEqual(Weapon.scythe, moved.next(.moon));
-    try t.expectEqual(Weapon.rusty, moved.next(.scythe));
+    try t.expectEqual(Weapon.dreck, moved.next(.scythe));
+    try t.expectEqual(Weapon.rusty, moved.next(.dreck));
     try t.expect(moved.arms().eql(blade_arms.unionWith(.initOne(.spark))));
 }
 

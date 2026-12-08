@@ -42,6 +42,11 @@ pub const Arc = enum {
     hook,
     dash,
     spin,
+    shiv,
+    shiv_low,
+    rip_back,
+    twist,
+    drag,
 };
 
 // the crescent a move shows: the one baked into its blade's slash frame, or a move's own (the

@@ -14,6 +14,7 @@ pub const Class = enum(u4) {
     chain,
     moon,
     fallow,
+    dreck,
 };
 pub const Form = enum(u2) { cyborg, vampire, werewolf, leopard };
 pub const Tool = enum(u3) { overdrive_punch, beam_saber, bat_swarm, blood_shield, howl };
@@ -60,6 +61,8 @@ pub const Node = enum(u8) {
     moon_art,
     fallow_rule,
     fallow_art,
+    dreck_rule,
+    dreck_art,
     body_root,
     body_a1,
     body_a2,
@@ -135,6 +138,7 @@ pub const twigs: std.EnumArray(Class, [2]Node) = .init(.{
     .chain = .{ .chain_rule, .chain_art },
     .moon = .{ .moon_rule, .moon_art },
     .fallow = .{ .fallow_rule, .fallow_art },
+    .dreck = .{ .dreck_rule, .dreck_art },
 });
 
 fn class_twig(class: Class, rule: Node) [2]Info {

@@ -9,6 +9,10 @@ const art = @import("art");
 const blade = art.blade;
 const blade_hits = art.blade_hits;
 const looks = art.blade_looks;
+
+comptime {
+    std.debug.assert(pack.weapons == std.enums.values(looks.Weapon).len);
+}
 const overlay = art.overlay;
 const Grid = art.Grid;
 const palette_rgba = art.palette_rgba;

@@ -41,6 +41,8 @@ pub const table = blk: {
         .{ .moon_art, "Moonshot", "Pale limb, +1 damage. Heavies shoot a crescent." },
         .{ .fallow_rule, "Running sap", "Sap edge, +1 damage. A cut poisons up to 2." },
         .{ .fallow_art, "Reap and return", "Sap glass, +1 damage. Poison 3, the dash returns." },
+        .{ .dreck_rule, "Eaten through", "Holed rust, +1 damage. A cut gunks up to 2." },
+        .{ .dreck_art, "Rot to the stub", "Rotten stub, +1 damage. A cut gunks up to 3." },
         .{ .body_root, "Second breath", "Stamina comes back after 24 ticks, not 40." },
         .{ .body_a1, "Tumble", "A second roll in the last 6 ticks, half the cost." },
         .{ .body_a2, "Long stride", "A sprint attack after 10 ticks of running." },

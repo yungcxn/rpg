@@ -325,6 +325,13 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   jointed legs clog), kite immune (no joints, it rides its reel), the rest normal. The held
   flurry: a stab every 6 ticks, 4 stamina each, 1 damage. Twist and rip: the knife sticks up
   to 40 ticks, a heavy press inside rips it out (+2 damage, Gunk to max); none: it slips out.
+- Dreck round 2 (the user 2026-12-09, after the review "really nice": misses the complex moves
+  and their animations; "be creative, fill a gap in the weapon arsenal"): no weapon rewards
+  getting behind a mob. The agent's pick: the charged heavy is the slip and shank (slides past
+  the mob's side, untouchable while it slips, stabs its back: a back hit x2 and Gunk to max);
+  stick branches: forward the clinch (grabs and pins the mob ~30 ticks, the shivs land free),
+  back the hamstring (its next attack slow); own roll, sprint and riposte bodies. Knife throw
+  and dirt flick stay out (turned down 2026-12-08).
 - enemies are not all machines (the user 2026-12-08): say enemy or mob, never machine for all;
   non machine mobs get planned after the current jobs (open.json non-machine-mobs).
 - Ebur: a bow with an ivory grip turning into a bow of light over 3 levels that shoots arrows;

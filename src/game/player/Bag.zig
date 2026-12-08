@@ -286,7 +286,9 @@ const Walk = struct {
             try t.expectEqual(inv.item[f], thing_at(inv, @intCast(p)).?.item);
         };
         for (stacks, 0..) |n, f| try t.expectEqual(@as(u8, @intFromBool(f < inv.len)), n);
-        var arms = combat.blade_arms;
+        // the blades the walk started with (it may own fewer than all), each scroll owned
+        var arms: combat.Arms = .empty;
+        for (inv.right.owned()) |w| if (!combat.is_scroll(w)) arms.insert(w);
         var scrolls = inv.keys.iterator();
         while (scrolls.next()) |it| if (items.info.get(it).scroll) |w| arms.insert(w);
         try t.expectEqual(arms.count(), inv.right.len);
@@ -420,11 +422,17 @@ test "exhaustive: the bag: every lift and drop keeps each thing once, reaches ev
         try t.expectEqual(Walk.legal_lefts(owned), left.lefts);
         try t.expectEqual(@as(usize, stacks), left.eaten);
     };
+    // orders grow as a factorial: the walk owns the first 5 blades (7! orders with both scrolls,
+    // as before Dreck), so each new class doesn't multiply its time; fewer owned is a real hand
+    const walked = @min(combat.blades, 5);
     for (0..scrolls.len + 1) |owned| {
         var list = all_left ++ scrolls;
-        const right = try Walk.run(Walk.owning(list[0 .. all_left.len + owned], 1), .right);
+        var start = Walk.owning(list[0..all_left.len], 1);
+        start.right.len = walked;
+        for (scrolls[0..owned]) |it| _ = start.add(it, 1);
+        const right = try Walk.run(start, .right);
         var perms: usize = 1;
-        for (1..combat.blades + owned + 1) |i| perms *= i;
+        for (1..walked + owned + 1) |i| perms *= i;
         try t.expectEqual(perms, right.orders);
     }
 }
@@ -543,7 +551,7 @@ test "the bag: a ring refused on the right row, set down on food goes to the gri
     bag.at = first_right;
     try t.expectEqual(Event.dropped, bag.press(&inv));
     const W = combat.Weapon;
-    const want = [_]W{ .spark, .rusty, .great, .saber, .moon, .scythe };
+    const want = [_]W{ .spark, .rusty, .great, .saber, .moon, .scythe, .dreck };
     try t.expectEqualSlices(W, &want, inv.right.owned());
 }
 
@@ -552,7 +560,9 @@ test "the arrows: the hands row as one line, up and down to the nearest slot by 
     var inv = Walk.owning(&.{}, 0);
     var bag: Bag = .{ .at = first_grid + cols - 1 };
     _ = bag.nav(.{ 0, -1 }, &inv);
-    try t.expectEqual(@as(u8, first_right), bag.at);
+    const above: u8 = first_right + ((cols - 1) * pitch - right_x + pitch / 2) / pitch;
+    try t.expectEqual(above, bag.at);
+    bag.at = first_right;
     _ = bag.nav(.{ -1, 0 }, &inv);
     try t.expectEqual(@as(u8, first_right - 1), bag.at);
     _ = bag.nav(.{ 0, 1 }, &inv);

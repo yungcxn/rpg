@@ -24,7 +24,7 @@ pub const words = words_file;
 pub const Owned = std.EnumSet(Node);
 
 pub const dev_start = true;
-pub const world_enhancers = 102;
+pub const world_enhancers = 105;
 pub const pieces_per = 4;
 pub const heart_cap = 16;
 pub const vessel_cap = 200;
@@ -262,9 +262,9 @@ test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
             else => {},
         }
     }
-    try t.expectEqual(@as(usize, 19), blade);
-    try t.expectEqual(@as(u32, 99), total_cost);
-    try t.expectEqual(@as(usize, 59), std.enums.values(Node).len);
+    try t.expectEqual(@as(usize, 21), blade);
+    try t.expectEqual(@as(u32, 102), total_cost);
+    try t.expectEqual(@as(usize, 61), std.enums.values(Node).len);
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {

@@ -615,6 +615,97 @@ HELD_OUT = dict(root=("loc", 0, 0, -1.0), spine=(14, 0, 0), upperarm_R=(-80, 0, 
 # the spin is the held out pose seen from each facing in turn (one frame a shot, the strips
 # put together by hand in turning order: right, down, left, up), each with its own head
 ACTIONS["spin"] = keyed(SPIN, [dict(HELD_OUT, cape=(10, 0, 0))], [(-92, 0, 0)])
+SHIV = 37000
+SHIV_LOW = 38000
+RIP_BACK = 39000
+TWIST = 40000
+DRAG = 41000
+# Dreck, the knife: one hand, close in, small steps; the free hand up as a guard. The shiv
+# jabs at the chest from the hip, the low shiv crouches and jabs at the belly, the rip comes
+# backhand from across the chest and flings wide, the twist drives in with the off hand on
+# the pommel and turns the wrist (its third frame is held while the knife sticks), the drag
+# pulls the edge slowly across the whole body. Root drop at most 1.6 (the moon heavies sank)
+DRECK_GUARD = dict(upperarm_L=(-70, 0, -24), forearm_L=(-70, 0, 0))
+ACTIONS["shiv"] = keyed(SHIV, [
+    dict(DRECK_GUARD, root=("loc", 0, 0, -0.6), spine=(-4, 20, 0), upperarm_R=(30, 0, 0),
+         forearm_R=(-110, 0, 0), thigh_R=(-30, 0, 0), shin_R=(30, 0, 0), thigh_L=(16, 0, 0),
+         shin_L=(14, 0, 0), cape=(-4, -10, 0)),
+    dict(root=("loc", 0, -1.6, -1.0), spine=(12, 30, 0), head=(2, -10, 0),
+         upperarm_R=(-95, 0, 0), forearm_R=(-5, 0, 0), upperarm_L=(10, 0, -30),
+         forearm_L=(-40, 0, 0), thigh_R=(-40, 0, 0), shin_R=(36, 0, 0), thigh_L=(32, 0, 0),
+         shin_L=(10, 0, 0), cape=(16, -16, 0), cape_low=(10, 0, 0)),
+    dict(root=("loc", 0, -1.2, -0.9), spine=(10, 28, 0), head=(2, -10, 0),
+         upperarm_R=(-85, 0, 0), forearm_R=(-30, 0, 0), upperarm_L=(0, 0, -30),
+         forearm_L=(-50, 0, 0), thigh_R=(-36, 0, 0), shin_R=(32, 0, 0), thigh_L=(28, 0, 0),
+         shin_L=(10, 0, 0), cape=(12, -12, 0), cape_low=(8, 0, 0)),
+    dict(DRECK_GUARD, root=("loc", 0, -0.4, -0.4), spine=(4, 12, 0), upperarm_R=(-40, 0, 0),
+         forearm_R=(-60, 0, 0), thigh_R=(-12, 0, 0), thigh_L=(8, 0, 0), cape=(6, -6, 0)),
+])
+ACTIONS["shiv_low"] = keyed(SHIV_LOW, [
+    dict(DRECK_GUARD, root=("loc", 0, 0.6, -1.0), spine=(18, 20, 0), upperarm_R=(40, 0, 0),
+         forearm_R=(-100, 0, 0), thigh_R=(-40, 0, 0), shin_R=(60, 0, 0), thigh_L=(20, 0, 0),
+         shin_L=(40, 0, 0), cape=(-6, -10, 0)),
+    dict(root=("loc", 0, -1.8, -1.1), spine=(28, 30, 0), head=(-8, -10, 0),
+         upperarm_R=(-55, 0, 0), forearm_R=(0, 0, 0), upperarm_L=(10, 0, -30),
+         forearm_L=(-50, 0, 0), thigh_R=(-62, 0, 0), shin_R=(56, 0, 0), thigh_L=(44, 0, 0),
+         shin_L=(22, 0, 0), cape=(12, -16, 0), cape_low=(6, 0, 0)),
+    dict(root=("loc", 0, -1.4, -1.0), spine=(26, 28, 0), head=(-8, -10, 0),
+         upperarm_R=(-50, 0, 0), forearm_R=(-30, 0, 0), upperarm_L=(0, 0, -30),
+         forearm_L=(-60, 0, 0), thigh_R=(-56, 0, 0), shin_R=(52, 0, 0), thigh_L=(40, 0, 0),
+         shin_L=(22, 0, 0), cape=(10, -12, 0), cape_low=(6, 0, 0)),
+    dict(DRECK_GUARD, root=("loc", 0, -0.4, -0.6), spine=(8, 12, 0), upperarm_R=(-40, 0, 0),
+         forearm_R=(-60, 0, 0), thigh_R=(-14, 0, 0), shin_R=(16, 0, 0), thigh_L=(10, 0, 0),
+         cape=(8, -6, 0)),
+])
+ACTIONS["rip_back"] = keyed(RIP_BACK, [
+    dict(root=("loc", 0, 0.4, -0.6), spine=(10, 40, -6), head=(2, -20, 0),
+         upperarm_R=(-60, 0, -70), forearm_R=(-70, 0, 0), upperarm_L=(10, 0, -20),
+         forearm_L=(-40, 0, 0), thigh_R=(-24, 0, 0), shin_R=(30, 0, 0), thigh_L=(20, 0, 0),
+         shin_L=(16, 0, 0), cape=(6, -20, 0)),
+    dict(root=("loc", 0, -0.6, -0.8), spine=(14, -20, 6), head=(2, 10, 0),
+         upperarm_R=(-100, 0, 40), forearm_R=(-5, 0, 0), upperarm_L=(30, 0, -30),
+         forearm_L=(-30, 0, 0), thigh_R=(-36, 0, 0), shin_R=(36, 0, 0), thigh_L=(30, 0, 0),
+         shin_L=(20, 0, 0), cape=(12, 16, 0), cape_low=(8, 0, 0)),
+    dict(root=("loc", 0, -0.4, -0.8), spine=(10, -42, 8), head=(4, 20, 0),
+         upperarm_R=(-120, 0, 72), forearm_R=(-10, 0, 0), upperarm_L=(36, 0, -30),
+         forearm_L=(-30, 0, 0), thigh_R=(-30, 0, 0), shin_R=(32, 0, 0), thigh_L=(28, 0, 0),
+         shin_L=(20, 0, 0), cape=(8, 30, 0), cape_low=(6, 0, 0)),
+    dict(DRECK_GUARD, root=("loc", 0, 0, -0.4), spine=(4, -10, 0), upperarm_R=(-40, 0, 20),
+         forearm_R=(-50, 0, 0), thigh_R=(-12, 0, 0), thigh_L=(10, 0, 0), cape=(4, 6, 0)),
+], [(156, 30, 0), (-68, 0, 0), (-49, 0, 0), None])
+ACTIONS["twist"] = keyed(TWIST, [
+    dict(root=("loc", 0, 1.6, -0.7), spine=(-6, 30, 0), head=(0, -14, 0),
+         upperarm_R=(40, 0, 0), forearm_R=(-120, 0, 0), upperarm_L=(-60, 0, -30),
+         forearm_L=(-70, 0, 0), thigh_R=(-30, 0, 0), shin_R=(36, 0, 0), thigh_L=(20, 0, 0),
+         shin_L=(24, 0, 0), cape=(-8, -14, 0)),
+    dict(root=("loc", 0, -3.0, -1.1), spine=(22, 20, 0), head=(-6, -10, 0),
+         upperarm_R=(-80, 0, 0), forearm_R=(-8, 0, 0), upperarm_L=(-62, 0, -40),
+         forearm_L=(-70, 0, 0), thigh_R=(-66, 0, 0), shin_R=(54, 0, 0), thigh_L=(50, 0, 0),
+         shin_L=(14, 0, 0), cape=(12, -12, 0), cape_low=(6, 0, 0)),
+    dict(root=("loc", 0, -3.0, -1.1), spine=(24, 26, -6), head=(-6, -12, 0),
+         upperarm_R=(-80, 0, 8), forearm_R=(-8, 90, 0), upperarm_L=(-62, 0, -44),
+         forearm_L=(-74, 0, 0), thigh_R=(-66, 0, 0), shin_R=(54, 0, 0), thigh_L=(50, 0, 0),
+         shin_L=(14, 0, 0), cape=(12, -10, 0), cape_low=(6, 0, 0)),
+    dict(DRECK_GUARD, root=("loc", 0, -1.0, -0.6), spine=(8, 12, 0), upperarm_R=(-40, 0, 0),
+         forearm_R=(-50, 0, 0), thigh_R=(-20, 0, 0), shin_R=(20, 0, 0), thigh_L=(14, 0, 0),
+         cape=(8, -6, 0)),
+])
+ACTIONS["drag"] = keyed(DRAG, [
+    dict(root=("loc", 0, 0.6, -0.8), spine=(10, -40, 6), head=(0, 22, 0),
+         upperarm_R=(-80, 0, 60), forearm_R=(-20, 0, 0), upperarm_L=(-60, 0, -20),
+         forearm_L=(-40, 0, 0), thigh_R=(30, 0, 0), shin_R=(22, 0, 0), thigh_L=(-30, 0, 0),
+         shin_L=(32, 0, 0), cape=(-4, 26, 0)),
+    dict(root=("loc", 0, -0.6, -1.0), spine=(18, 8, 0), head=(4, -4, 0),
+         upperarm_R=(-90, 0, 4), forearm_R=(-4, 0, 0), upperarm_L=(20, 0, -20),
+         forearm_L=(-30, 0, 0), thigh_L=(-46, 0, 0), shin_L=(34, 0, 0), thigh_R=(38, 0, 0),
+         shin_R=(18, 0, 0), cape=(16, -6, 0), cape_low=(10, 0, 0)),
+    dict(root=("loc", 0.4, -0.8, -1.0), spine=(18, 52, -8), head=(6, -26, 0),
+         upperarm_R=(-74, 0, -64), forearm_R=(-16, 0, 0), upperarm_L=(30, 0, -10),
+         thigh_L=(-50, 0, 0), shin_L=(30, 0, 0), thigh_R=(40, 0, 0), shin_R=(16, 0, 0),
+         cape=(20, -30, 0), cape_low=(14, 0, 0)),
+    dict(DRECK_GUARD, root=("loc", 0, -0.2, -0.5), spine=(6, 20, 0), upperarm_R=(-30, 0, -20),
+         forearm_R=(-40, 0, 0), thigh_L=(-12, 0, 0), thigh_R=(8, 0, 0), cape=(6, -6, 0)),
+], [(0, 0, -150), (0, 0, -80), (0, 0, -40), None])
 OWN_FRAMES = {"turn": 5, "spin": 1}
 LEGS = ("root", "thigh.L", "thigh.R", "shin.L", "shin.R", "cape", "cape_low")
 
@@ -643,7 +734,7 @@ for f in FACINGS:
     SHOTS.append((f"throw_{f}", "throw", f, [THROW, THROW + 10], HEAD))
     for arc in ("swing", "back", "chop", "thrust", "sweep", "stab", "back_cut", "turn",
                 "long_lunge", "held", "cleave", "broad_sweep", "reap", "back_reap", "hook",
-                "dash", "spin"):
+                "dash", "spin", "shiv", "shiv_low", "rip_back", "twist", "drag"):
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
         n = OWN_FRAMES.get(arc, 4)

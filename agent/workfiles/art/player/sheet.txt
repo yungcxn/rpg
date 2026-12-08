@@ -115,3 +115,25 @@ dash_right 176 19 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 
 dash_left 188 19 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
 # the spin (104 21 ..) is put by hand: spin_<facing> one frame shots side by side in turning
 # order (right down left up, each strip starting at its facing)
+# Dreck's own (dreck-knife): the shiv, the low shiv, the backhand rip, the twist, the drag;
+# the two hem rows on the floor (shiv_low right f0, twist up f0) closed by hand after the raster
+shiv_down 104 23 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+shiv_up 116 23 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+shiv_right 128 23 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+shiv_left 140 23 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+shiv_low_down 152 23 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+shiv_low_up 164 23 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+shiv_low_right 176 23 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+shiv_low_left 188 23 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+rip_back_down 104 25 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+rip_back_up 116 25 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+rip_back_right 128 25 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+rip_back_left 140 25 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+twist_down 152 25 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+twist_up 164 25 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+twist_right 176 25 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+twist_left 188 25 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+drag_down 104 27 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+drag_up 116 27 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+drag_right 128 27 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+drag_left 140 27 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11

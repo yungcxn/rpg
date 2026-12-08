@@ -67,6 +67,20 @@
       "prio": 1
     },
     {
+      "id": "dreck-depth",
+      "title": "Dreck round 2: slip and shank, clinch, hamstring, own roll bodies",
+      "state": "ready",
+      "at": "2026-12-09 00:45",
+      "after": [],
+      "notes": [
+        "kb/design.txt Dreck round 2: back hits x2 and Gunk max; the agent's pick, user asked",
+        "each move: player.py action, sheet strip, bodies arc, Pose, 3 blade specs, sounds, tests",
+        "one review page in game (moves by level); then ebur-bow"
+      ],
+      "est": 240,
+      "prio": 1
+    },
+    {
       "id": "weapon-levels-4",
       "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
       "state": "ready",
@@ -88,32 +102,6 @@
       "after": [],
       "notes": [
         "levels change color or shrink it; concept page first"
-      ],
-      "est": 300,
-      "prio": 1
-    },
-    {
-      "id": "ebur-bow",
-      "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "study archer patterns (volley, slow, charged shot), no copy; concept page first"
-      ],
-      "est": 300,
-      "prio": 1
-    },
-    {
-      "id": "dreck-knife",
-      "title": "Dreck: the never washed knife, built from the picked ideas",
-      "state": "ready",
-      "at": "2026-12-08 23:10",
-      "after": [],
-      "notes": [
-        "built: gunk status (no clock, misfire self hurt 50/75/100%, pip, grime tint), test",
-        "next: Weapon.dreck + move table (shiv chain, flurry, twist and rip, smear), hits",
-        "then bodies (player.py), specs, rust to rot looks, sounds, splatter, tree twig"
       ],
       "est": 300,
       "prio": 1
@@ -1337,19 +1325,17 @@
       "prio": 1
     },
     {
-      "id": "tree-later-weapons",
-      "title": "tree round: twigs for Dreck, Ebur and the cat gun",
-      "state": "idea",
-      "at": "2026-12-08 17:00",
+      "id": "ebur-bow",
+      "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
       "after": [
-        "dreck-knife",
-        "ebur-bow",
-        "cat-gun"
+        "dreck-depth"
       ],
       "notes": [
-        "the same round as tree-new-weapons, once their weapons exist"
+        "study archer patterns (volley, slow, charged shot), no copy; concept page first"
       ],
-      "est": 180,
+      "est": 300,
       "prio": 1
     },
     {
@@ -1446,6 +1432,21 @@
         "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
         "audit agent/crew/lost-work-1/result.txt"
       ]
+    },
+    {
+      "id": "tree-later-weapons",
+      "title": "tree round: twigs for Dreck, Ebur and the cat gun",
+      "state": "idea",
+      "at": "2026-12-08 17:00",
+      "after": [
+        "ebur-bow",
+        "cat-gun"
+      ],
+      "notes": [
+        "the same round as tree-new-weapons, once their weapons exist"
+      ],
+      "est": 180,
+      "prio": 1
     },
     {
       "id": "combat-chain",

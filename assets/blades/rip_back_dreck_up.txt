@@ -1,0 +1,8 @@
+# hand tuned (not px bladespec), hands from the rip_back_up marks (blender player.py)
+# Dreck's backhand rip (light 4, the rip out of the twist): from low behind up and out
+size 48 48
+frame hand 24 29 ang 133 style dreck
+frame hand 28 30 ang -134 style dreck smear 28 30 11 133 226 5
+frame hand 28 30 ang -143 style dreck
+frame hand 27 31 ang -151 style dreck
+frame hand 28 30 ang -120 style dreck

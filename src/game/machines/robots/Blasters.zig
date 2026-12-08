@@ -18,6 +18,10 @@ pub fn add(b: *Blasters, i: usize) void {
     b.n += 1;
 }
 
+pub fn has(b: *const Blasters, i: usize) bool {
+    return b.slot[i] != no_slot;
+}
+
 pub fn cone(b: *const Blasters, i: usize) [2]f32 {
     return faces[if (b.slot[i] == no_slot) 0 else b.quarter[b.slot[i]]];
 }
