@@ -81,7 +81,6 @@ section h2 .count {
 .ready { --state: #8fa8ff; }
 .running { --state: #7ad3a0; }
 .review { --state: #ffb86b; }
-.play { --state: #e88ad6; }
 .waits { --state: #f2d75c; }
 .card { border-left: 4px solid var(--state, var(--line)); }
 .card .top { display: flex; gap: 8px; align-items: baseline; }
@@ -180,8 +179,8 @@ const files = ['open.json', 'done.jsonl'];
 const stale_min = 30;
 const done_shown = 15;
 const review = 'http://127.0.0.1:47319/';
-const you = ['review', 'play', 'waits'];
-const rank = { review: 0, play: 1, waits: 2, running: 3, ready: 4, idea: 5 };
+const you = ['review', 'waits'];
+const rank = { review: 0, waits: 1, running: 2, ready: 3, idea: 4 };
 let last = '';
 
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
@@ -203,7 +202,7 @@ function levels(entries) {
 function card(e) {
   const page = e.page ? `<a class="open" href="${review}${esc(e.page)}/index.html" ` +
     `target="_blank">${esc(e.page)} ↗</a>` : '';
-  const meta = [e.id, e.est ? '~' + e.est + ' min' : '',
+  const meta = [e.id, e.prio ? 'prio ' + e.prio : '', e.est ? '~' + e.est + ' min' : '',
     e.after?.length ? 'after ' + e.after.join(', ') : '', e.job, e.lane, e.postponed].filter(Boolean).map(esc).join(' · ');
   return `<div class="card ${e.state}"><div class="top"><span class="title">${esc(e.title)}</span>` +
     `<span class="chip ${e.state}">${e.state}</span></div><div class="at">${esc(e.at)}</div>` +
@@ -221,8 +220,11 @@ function tree(entries) {
   });
   const order = [...cols.keys()].sort((a, b) =>
     a === 'postponed' ? 1 : b === 'postponed' ? -1 : a.localeCompare(b));
-  const by = (a, b) => rank[a.state] - rank[b.state] || a.at.localeCompare(b.at) ||
-    a.id.localeCompare(b.id);
+  const startable = e => e.state === 'ready' || e.state === 'idea';
+  const both = (a, b) => startable(a) && startable(b);
+  const by = (a, b) => (both(a, b) && ((a.prio ?? 255) - (b.prio ?? 255) ||
+    (a.est ?? 65535) - (b.est ?? 65535))) || rank[a.state] - rank[b.state] ||
+    a.at.localeCompare(b.at) || a.id.localeCompare(b.id);
   return `<div class="tree">` + order.map(k => `<div class="level"><h2>${k}` +
     `<span class="count">${cols.get(k).length}</span></h2>` +
     cols.get(k).sort(by).map(card).join('') + `</div>`).join('') + `</div>`;

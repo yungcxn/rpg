@@ -149,8 +149,8 @@ agent/workfiles/art/rounds/<asset>.txt
   picked look.
 
 5. ship: art.zig cells and timing, px regions, live tests, a golden image if the look is
-   meant to stay. Then a review or play entry in open.json: what, how to see it (exact command or
-   keys), the one question. The verdict goes to taste.txt in the user's words.
+   meant to stay. Then a review entry in open.json: what, how to see it (a page), the one
+   question. The verdict goes to taste.txt in the user's words.
 
 6. learn: every verdict on a review page becomes a case in agent/crew/calibrate/cases.txt
    (set held while the judge has not seen it, its taste lines named) and its words a

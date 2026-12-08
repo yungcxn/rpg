@@ -1,11 +1,3 @@
-{"at":"2026-12-06 18:34","id":"world-m6","title":"world: 3d tree species, undergrowth, the south forest band","how":"merged lane world-m6 (shore tests start east of the willow)"}
-{"at":"2026-12-06 18:34","id":"human-round","title":"the unmorphed player's round: movement, specialties, levels","how":"merged lane human-round"}
-{"at":"2026-12-06 18:34","id":"vampire-game","title":"the vampire form in the game","how":"merged lane vampire-game"}
-{"at":"2026-12-06 18:34","id":"cyborg-phase-2","title":"cyborg phase 2: blaster, cannon, punch, saber, sounds","how":"merged lane cyborg-2 (moves left: cyborg-phase-2-moves)"}
-{"at":"2026-12-06 18:34","id":"bag-kept-room","title":"bag: Kept holds 4, five left items exist: refuse or grow Kept?","how":"answered: a 5th Kept place (bag-kept-5)"}
-{"at":"2026-12-06 18:39","id":"pigeonhole","title":"the pigeonhole in the game: art, wiring, Decoy Parcel, sounds, page","how":"merged lane pigeonhole (down strips moved to new sheet rows 123-125: cyborg-2 had 29-31)"}
-{"at":"2026-12-06 18:56","id":"leopard-ears","title":"leopard side view ears: a small round","how":"answered: single round ear (D); outline broken: leopard-full"}
-{"at":"2026-12-06 19:00","id":"f3-coverage","title":"F3 coverage enforced: exhaustive switch over creature kinds","how":"merged lane f3-coverage"}
 {"at":"2026-12-06 19:00","id":"map-native","title":"map edit 31 s: run map.build natively in tools/world.zig","how":"merged lane map-native (map edit 33 to 22 s release, 14 to 3 s debug)"}
 {"at":"2026-12-06 19:04","id":"sfx-adpcm","title":"sounds to adpcm, int mixer and the pcm sfx path deleted","how":"merged lane sfx-adpcm (sfx 2.5 MB to 0.7 MB, binary -1.8 MB)"}
 {"at":"2026-12-06 19:04","id":"sfx-clicks-pcm","title":"morph_in, thunder_near, thunder read 5, 7, 2 clicks in pcm","how":"merged lane sfx-adpcm (the crackle kept per taste, capped not skipped)"}
@@ -98,3 +90,11 @@
 {"at":"2026-12-08 11:36","id":"notice-size","title":"the pickup notice on the left is far too big","how":"built in main: the pickup toast one slim row, 22 px tall (was 28), tighter padding; goldens bag, talk_princess, controls_menu re-blessed after a look"}
 {"at":"2026-12-08 12:34","id":"fallow-sounds","title":"Fallow sounds: reap, hook, dash, poison drip, hits","how":"answered: accepted as built (taste.txt); nothing to build"}
 {"at":"2026-12-08 12:37","id":"weapon-slot-looks","title":"bag slot and hud sign looks for the moon sword and Fallow","how":"answered: both c (taste.txt); built in main: moon crescent falchion and Fallow hook with sand wraps, 3 poses each at 98-103,45; next: moon-heavy-motions"}
+{"at":"2026-12-08 15:16","id":"moon-heavy-motions","title":"the moon sword's own heavy body motions (it borrows the great sword's)","how":"answered: round 2 accepted ('moon sword got nice'); next: moon-slam-cleanup"}
+{"at":"2026-12-08 15:31","id":"moon-slam-cleanup","title":"hand cleanup of the moon cleave's slam frames (cut legs, shading)","how":"built in main: slam frames planted boots, broad sweep floor closed; cleave right 96, down 90; floor in the clip ratchet"}
+{"at":"2026-12-08 15:40","id":"play-pad","title":"play the pad (ps4/5): roll, run, buttons, replug","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
+{"at":"2026-12-08 15:40","id":"play-tree-menu","title":"play the skill tree menu: open, walk, buy, the locked knock","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
+{"at":"2026-12-08 15:40","id":"vampire-ring-up","title":"play the vampire at night facing up: the red ring over the hood","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
+{"at":"2026-12-08 15:40","id":"moon-sword-play","title":"play the moon sword: slow swings, the mist, the level 3 crescent","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
+{"at":"2026-12-08 15:40","id":"fallow-play","title":"play Fallow: reaps, the hook, the dash, sap by level","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
+{"at":"2026-12-08 15:40","id":"cyborg-game","title":"play the cyborg: morph choice (tap, hold and push), dash","how":"dropped: no play tests (the user 2026-12-08); its missing attacks are next: cyborg-phase-2-moves"}

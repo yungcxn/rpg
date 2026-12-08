@@ -182,7 +182,7 @@ fn draw_parts(
     const scale = @as(f32, @floatFromInt(parts.len orelse default_len_of(weapon))) / full;
     const reach = (looks.tip(look) - look.start) * scale + look.start;
     if (parts.smear) |p| {
-        const great = looks.arcs_of(weapon) == .great;
+        const great = looks.long(weapon);
         const radius: f32 = if (great) great_smear_radius else sword_smear_radius;
         const thick: f32 = if (great) great_thick else sword_thick;
         try looks.smear(gpa, grid, look, .{
@@ -207,7 +207,7 @@ fn draw_parts(
 }
 
 pub fn default_len_of(weapon: looks.Weapon) usize {
-    return if (looks.arcs_of(weapon) == .great) great_len else default_len;
+    return if (looks.long(weapon)) great_len else default_len;
 }
 
 // a weapon's farthest ink from the hand over its levels at a spec length: the point plus its

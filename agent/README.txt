@@ -208,14 +208,15 @@ status (agent/):
 - open.json, the worklog (the user 2026-12-05/06): only entries, each with id, title (70
   chars), state, at (YYYY-MM-DD HH:MM, set when made or its state changed), after (ids it
   waits on), at most 3 notes (90 chars); page (state review), job (running), lane,
-  postponed (a reason), est (estimated minutes as a lane: ready and idea sort shortest first,
-  the user 2026-12-07). States: idea, ready, running, review (a page waits on the user's
-  look), play (a taste test to play), waits (a question in notes). Level A = after empty:
+  postponed (a reason), est (estimated minutes as a lane), prio (the topic order, lower
+  first: ready and idea sort by prio, then est shortest first, the user 2026-12-07/08).
+  States: idea, ready, running, review (a page waits on the user's look), waits (a question
+  in notes); no play tests (the user 2026-12-08). Level A = after empty:
   startable now, in parallel; done entries leave with work done, so B becomes A by itself.
-  Every level holds only startable work (the user 2026-12-06): review, play and waits
+  Every level holds only startable work (the user 2026-12-06): review and waits
   entries keep after empty (lint), work never waits: it lists the question entry in after.
   The board colors each state its own way.
-  Sorted by level, then review, play, waits, running, ready, idea, then time. Noticed items
+  Sorted by level, then review, waits, running, ready, idea, then time. Noticed items
   and milestones are entries; no other sections. Edit it by hand, then work fmt; the gate
   runs work lint.
 - done.jsonl: one finished entry a line (at, id, title, how: merged lane x, answered,

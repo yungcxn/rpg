@@ -16,3 +16,9 @@ round 2 (the user: 'no big difference', a bigger difference and a slower hit):
   clods, the slam sound and the leap shake when the cleave lands.
 - grades dropped (cleave right 86 -> 78, down 92 -> 82: the slam frame's outline and
   shading); stored, logged in debt. Waits on the user's look.
+
+cleanup (2026-12-08, after the user's 'moon sword got nice'): the cleave and broad sweep poses
+sink the feet under the cell's floor (the root lowered, legs not bent): the cleave's slam frames
+got planted boots by hand, the broad sweep's frames 0-2 a closed floor row. A re-raster from
+player.py cuts them again: bend the legs in the pose first. Grades: cleave right 96, down 90,
+broad sweep down 92. tests/grades.zig now counts the floor row as a cut (clipped.txt ratchet).

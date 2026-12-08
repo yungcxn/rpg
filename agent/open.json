@@ -1,91 +1,6 @@
 {
   "entries": [
     {
-      "id": "moon-heavy-motions",
-      "title": "the moon sword's own heavy body motions (it borrows the great sword's)",
-      "state": "review",
-      "at": "2026-12-08 14:30",
-      "after": [],
-      "notes": [
-        "round 2 built in main: hop, long hang, slam jolt and ground kick, step x1.5, slower",
-        "round 1 (the user): 'no big difference', wants bigger and a slower hit",
-        "refs CT Frog's Weapons; Fallow's heavies are in fallow-looks"
-      ],
-      "page": "2026-12-08-moon-heavies",
-      "est": 90
-    },
-    {
-      "id": "play-pad",
-      "title": "play the pad (ps4/5): roll, run, buttons, replug",
-      "state": "play",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "zig build run; tap circle rolls on release, hold runs after 1/3 s",
-        "R1 R2 L1 L2, triangle wolf, options menu, share bag, pull out and back in",
-        "q: rolls eaten, run late, does straight up on the stick walk up?"
-      ]
-    },
-    {
-      "id": "play-tree-menu",
-      "title": "play the skill tree menu: open, walk, buy, the locked knock",
-      "state": "play",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "pause, T or triangle: the rise from the roots and its breath (too loud?)",
-        "hold use to buy a node (bloom, level up), try a locked one (knock)",
-        "q: does the scroll feel smooth, is the buy satisfying?"
-      ]
-    },
-    {
-      "id": "cyborg-game",
-      "title": "play the cyborg: morph choice (tap, hold and push), dash",
-      "state": "play",
-      "at": "2026-12-06 14:00",
-      "after": [],
-      "notes": [
-        "play: zig build run; T taps the wolf, hold T and push right = cyborg; console: form cyborg",
-        "roll key = dash; no attacks yet (phase 2); weapon sign and swap hidden (fixed)",
-        "tap = last form at once; hold + push re-aims for 30 ticks: or push first?"
-      ]
-    },
-    {
-      "id": "vampire-ring-up",
-      "title": "play the vampire at night facing up: the red ring over the hood",
-      "state": "play",
-      "at": "2026-12-07 15:50",
-      "after": [],
-      "notes": [
-        "your 12-07 verdict: ring on up sprites; it now draws as a red O over the hood",
-        "crop: ~/Documents/rpg-crew/solo-vampire/night_up_0.png; right, or sit lower?"
-      ]
-    },
-    {
-      "id": "moon-sword-play",
-      "title": "play the moon sword: slow swings, the mist, the level 3 crescent",
-      "state": "play",
-      "at": "2026-12-08 03:10",
-      "after": [],
-      "notes": [
-        "ctl --launch --float @tests/play/moon.txt (header: what to try, levels by its moon line)",
-        "q: slow enough? mist drift and fade (2 s) readable? crescent speed, width, 3 bodies?",
-        "sounds accepted 12-08 (moon-sounds)"
-      ]
-    },
-    {
-      "id": "fallow-play",
-      "title": "play Fallow: reaps, the hook, the dash, sap by level",
-      "state": "play",
-      "at": "2026-12-08 11:06",
-      "after": [],
-      "notes": [
-        "ctl --launch --float @tests/play/fallow.txt (header: what to try, level line)",
-        "q: dash 48 px and its speed? hook drag felt? body and blade stand ins (fallow-looks)",
-        "on an open machine a light press is the riposte: the hook drags staggered ones only"
-      ]
-    },
-    {
       "id": "ref-redo",
       "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
@@ -96,6 +11,420 @@
         "say \"art reference folder done\" when finished",
         "keep kitframes/, README.txt, fetch.py"
       ]
+    },
+    {
+      "id": "fallow-looks",
+      "title": "Fallow looks: 3 blade levels, smear, 5 body motions, sap effects",
+      "state": "running",
+      "at": "2026-12-08 17:20",
+      "after": [],
+      "notes": [
+        "round log agent/workfiles/art/rounds/fallow.txt: poses + looks drafted, not wired",
+        "refs CT Macabre & Reaper, Magus's Weapons, FF6 Weapons Effects; spin = charged dash",
+        "sap drips vanish on grass; the sap tint map (palette.sap) too: judge both"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "class-art-perks",
+      "title": "a new perk for each class's second twig node (no arts), concept",
+      "state": "ready",
+      "at": "2026-12-07 12:45",
+      "after": [],
+      "notes": [
+        "kb/hands-tree.txt 159-162: _art nodes superseded 12-06, \"a new perk instead\"; 7 classes",
+        "concept page: 2-3 perks a class from its story; the node also gives level 3's look"
+      ],
+      "est": 90,
+      "prio": 1
+    },
+    {
+      "id": "weapon-balance",
+      "title": "weapon balance: stats across all 7 classes, reach paid in stamina",
+      "state": "ready",
+      "at": "2026-12-07 12:15",
+      "after": [],
+      "notes": [
+        "the user 12-07: \"think about stats deeply ... balanced\"; big reach costs much stamina",
+        "a model per move (damage, stamina, reach x sweep, wind up, recover, poise, levels +1)",
+        "check: +1 a level favors fast classes (Shears 5 hits); ask a share per class"
+      ],
+      "est": 120,
+      "prio": 1
+    },
+    {
+      "id": "dreck-ideas",
+      "title": "Dreck ideas: crazy debuff, hits, combos, heavy, animations, 3 levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "the user 12-07: as crazy as possible, many proposals; dirty blood splatters everywhere",
+        "a page or q and a to pick from"
+      ],
+      "est": 120,
+      "prio": 1
+    },
+    {
+      "id": "floor-cuts",
+      "title": "37 older strips cut by the cell floor (lift, stab, lunge, robot)",
+      "state": "ready",
+      "at": "2026-12-08 16:10",
+      "after": [],
+      "notes": [
+        "the clip ratchet counts the floor row since 12-08: tests/golden/clipped.txt lists them",
+        "sort real cuts (legs, cloak) from flashes and rolls; fix by hand, lower the counts"
+      ],
+      "est": 120,
+      "prio": 1
+    },
+    {
+      "id": "weapon-sounds",
+      "title": "own swing and hit sounds per class and level, fitting the looks",
+      "state": "ready",
+      "at": "2026-12-07 12:17",
+      "after": [],
+      "notes": [
+        "the user 12-07: \"really nice and fitting and satisfying sounds\" for the weapon levels",
+        "7 classes x 3 levels, from the picked looks (crew/weapon-look-1 and -4); sound playbook",
+        "a listen page before | after; wire with weapon-levels and weapon-levels-4"
+      ],
+      "est": 180,
+      "prio": 1
+    },
+    {
+      "id": "weapon-levels-4",
+      "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
+      "state": "ready",
+      "at": "2026-12-07 12:15",
+      "after": [],
+      "notes": [
+        "decided kb/design.txt blade levels (the four) 12-07; drafts crew/weapon-look-4",
+        "Shears' off hand gets own body frames; hits as particles; every move and facing",
+        "room: 80 px cell; tree words: look, +1 damage, move (as the old three)"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "cat-gun",
+      "title": "the cat that shoots: bursts, a shotgun heavy, shrinks to a kitten",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "levels change color or shrink it; concept page first"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "ebur-bow",
+      "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "study archer patterns (volley, slow, charged shot), no copy; concept page first"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "tree-node-effects",
+      "title": "tree nodes take effect: body, signal and hands branches",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "only scariness and the pieces read the tree today",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "combat-frames",
+      "title": "combat: frames the branch moves lack",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [],
+      "notes": [
+        "branch moves reuse the motions back, sweep, thrust, chop; missing frames:",
+        "back cut strip, side cut turn frame, long greatsword lunge pose",
+        "a held frame for a late press, a smear per branch move"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "cyborg-phase-2-moves",
+      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
+      "state": "ready",
+      "at": "2026-12-07 12:35",
+      "after": [],
+      "notes": [
+        "the user 12-08: 'cyborg is still not able to shoot': the cannon first, then saber, punch",
+        "part 1 built in lane cyborg-moves (classes, arm cycle, hold; quick gate green)",
+        "result agent/crew/cyborg-moves-1/result.txt; part 1 in lane cyborg-moves"
+      ],
+      "lane": "cyborg-moves",
+      "est": 240,
+      "prio": 2
+    },
+    {
+      "id": "npc-form-react",
+      "title": "people react to the player's form (know you, or take you for another)",
+      "state": "ready",
+      "at": "2026-12-07 13:30",
+      "after": [],
+      "notes": [
+        "job npc-form-1 hit the spend limit: 9 files in rpg-lanes/npc-form, no result",
+        "next: a fresh job in the same lane reads its crew dir and finishes",
+        "decided kb/features.txt 166-167"
+      ],
+      "lane": "npc-form",
+      "est": 90,
+      "prio": 3
+    },
+    {
+      "id": "carry-forms",
+      "title": "forms lift pots with no carry frames: the pot floats over them",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [],
+      "notes": [
+        "human-round-1: carry frames are human only; forms keep the old float",
+        "also: tests/golden/grades.txt wolf hurt_flash.down stored 90, grades 100 now"
+      ],
+      "est": 120,
+      "prio": 3
+    },
+    {
+      "id": "wolf-polish-rest",
+      "title": "werewolf: tree menu previews, claw armor degrade, pounce/morph grades",
+      "state": "idea",
+      "at": "2026-12-06 19:10",
+      "after": [],
+      "notes": [
+        "werewolf-polish lane left these (budget); grades 82-86 are volume drift and pops",
+        "a leap and a morph change volume by design: the grade rule may misfire there"
+      ],
+      "est": 120,
+      "prio": 3
+    },
+    {
+      "id": "morph-wolf",
+      "title": "wolf morph in detail, in and back, effects and sounds",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
+      "after": [],
+      "notes": [
+        "kb/morphs.txt morph decisions: the vampire round sets the bar"
+      ],
+      "est": 150,
+      "prio": 3
+    },
+    {
+      "id": "fighter-form",
+      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "original look, no street fighter character; levels by the tree, 2 to 5 as fits"
+      ],
+      "est": 300,
+      "prio": 3
+    },
+    {
+      "id": "turtle-form",
+      "title": "half turtle form: horns, shell to move in, breath, tree levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
+      ],
+      "est": 300,
+      "prio": 3
+    },
+    {
+      "id": "morph-cyborg",
+      "title": "cyborg morph in detail, in and back, effects and sounds",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
+      "after": [],
+      "notes": [
+        "kb/morphs.txt morph decisions"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "morph-leopard",
+      "title": "leopard morph in detail, in and back, effects and sounds",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
+      "after": [],
+      "notes": [
+        "kb/morphs.txt morph decisions"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "vampire-moves",
+      "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
+      "state": "ready",
+      "at": "2026-12-07 00:20",
+      "after": [],
+      "notes": [
+        "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
+        "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
+        "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "form-gates",
+      "title": "form gates: fire the werewolf runs through, mist only vampires pass",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "design.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
+        "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "forms-round-2",
+      "title": "a wider preview round per form: further levels, new paths",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "grid pages, once the morph feedback is built"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "rock-tiers",
+      "title": "rock obstacles in three tiers the cyborg punch breaks",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "charge 1, 3, 5; they gate routes"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "dusk-mist-seam",
+      "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
+      "state": "idea",
+      "at": "2026-12-06 00:30",
+      "after": [],
+      "notes": [
+        "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
+        "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "cyborg-walk-right-grade",
+      "title": "cyborg walk right grades 70 (pillow shading on the big arm plate)",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [],
+      "notes": [
+        "art.cyborg.look.move.right grades 70 (grades.txt): pillow shading on the arm plate",
+        "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
+        "then rerun blender cyborg_game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "idea-leo-side-checks",
+      "title": "leopard checks for side and back views",
+      "state": "idea",
+      "at": "2026-12-06 17:10",
+      "after": [],
+      "notes": [
+        "checks14/15 assume facing down: 6 rosettes, a mark on every region",
+        "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "leopard-tree-nodes",
+      "title": "the leopard has no tree branch or nodes (55 menu spots all taken)",
+      "state": "idea",
+      "at": "2026-12-06 18:00",
+      "after": [],
+      "notes": [
+        "nodes.zig Form has leopard but Branch has none; needs menu spots and art first"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "leopard-coat-on-sand",
+      "title": "the leopard's sand coat melts into sand paths",
+      "state": "idea",
+      "at": "2026-12-07 02:30",
+      "after": [],
+      "notes": [
+        "seen in game shots (leopard-game-2): on the path the sand coat and the path's sand",
+        "share a tone; only the ink outline and the wine legs carry it there"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "vampire-change-eye-light",
+      "title": "the change's red eye light stops at its last frame (a pop at night?)",
+      "state": "idea",
+      "at": "2026-12-07 02:30",
+      "after": [],
+      "notes": [
+        "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
+        "the red_eyes glow (view/scene/vampire_eyes.zig) has no light: page b's spill not picked"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "cyborg-afterimage-tint",
+      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
+      "state": "idea",
+      "at": "2026-12-08 01:20",
+      "after": [],
+      "notes": [
+        "picked page: sky, blue, purple afterimages; Cell has glow and (status) a cold bit",
+        "a recolor table like palette.cold (sky, blue, purple) on a Cell bit, or baked strips",
+        "now plain glowing copies: view/scene/player.zig add_afterimages"
+      ],
+      "prio": 3
+    },
+    {
+      "id": "hands-scroll",
+      "title": "hands scroll: one or two original hands doing unimaginable things",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "no white cartoon gloves (an existing character); ideas first"
+      ],
+      "est": 300,
+      "prio": 4
+    },
+    {
+      "id": "scrolls-overhaul",
+      "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "the user 12-07: today's scrolls are boring; thunder and its debuff to design first"
+      ],
+      "est": 300,
+      "prio": 4
     },
     {
       "id": "hit-stop-world-blend",
@@ -453,18 +782,6 @@
       "est": 75
     },
     {
-      "id": "class-art-perks",
-      "title": "a new perk for each class's second twig node (no arts), concept",
-      "state": "ready",
-      "at": "2026-12-07 12:45",
-      "after": [],
-      "notes": [
-        "kb/hands-tree.txt 159-162: _art nodes superseded 12-06, \"a new perk instead\"; 7 classes",
-        "concept page: 2-3 perks a class from its story; the node also gives level 3's look"
-      ],
-      "est": 90
-    },
-    {
       "id": "drift-natural",
       "title": "Drift: a natural world cloud effect, no placeable items",
       "state": "ready",
@@ -476,20 +793,6 @@
         "next: a fresh job in the same lane reads its crew dir and finishes"
       ],
       "lane": "drift",
-      "est": 90
-    },
-    {
-      "id": "npc-form-react",
-      "title": "people react to the player's form (know you, or take you for another)",
-      "state": "ready",
-      "at": "2026-12-07 13:30",
-      "after": [],
-      "notes": [
-        "job npc-form-1 hit the spend limit: 9 files in rpg-lanes/npc-form, no result",
-        "next: a fresh job in the same lane reads its crew dir and finishes",
-        "decided kb/features.txt 166-167"
-      ],
-      "lane": "npc-form",
       "est": 90
     },
     {
@@ -517,31 +820,6 @@
       "est": 120
     },
     {
-      "id": "weapon-balance",
-      "title": "weapon balance: stats across all 7 classes, reach paid in stamina",
-      "state": "ready",
-      "at": "2026-12-07 12:15",
-      "after": [],
-      "notes": [
-        "the user 12-07: \"think about stats deeply ... balanced\"; big reach costs much stamina",
-        "a model per move (damage, stamina, reach x sweep, wind up, recover, poise, levels +1)",
-        "check: +1 a level favors fast classes (Shears 5 hits); ask a share per class"
-      ],
-      "est": 120
-    },
-    {
-      "id": "dreck-ideas",
-      "title": "Dreck ideas: crazy debuff, hits, combos, heavy, animations, 3 levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "the user 12-07: as crazy as possible, many proposals; dirty blood splatters everywhere",
-        "a page or q and a to pick from"
-      ],
-      "est": 120
-    },
-    {
       "id": "night-readability",
       "title": "night readability: the forms and the world go ink",
       "state": "idea",
@@ -550,30 +828,6 @@
       "notes": [
         "the light steps every color 2 down at night",
         "the sand road reads loud brick red; sunflowers' night glow weak"
-      ],
-      "est": 120
-    },
-    {
-      "id": "carry-forms",
-      "title": "forms lift pots with no carry frames: the pot floats over them",
-      "state": "idea",
-      "at": "2026-12-06 00:00",
-      "after": [],
-      "notes": [
-        "human-round-1: carry frames are human only; forms keep the old float",
-        "also: tests/golden/grades.txt wolf hurt_flash.down stored 90, grades 100 now"
-      ],
-      "est": 120
-    },
-    {
-      "id": "wolf-polish-rest",
-      "title": "werewolf: tree menu previews, claw armor degrade, pounce/morph grades",
-      "state": "idea",
-      "at": "2026-12-06 19:10",
-      "after": [],
-      "notes": [
-        "werewolf-polish lane left these (budget); grades 82-86 are volume drift and pops",
-        "a leap and a morph change volume by design: the grade rule may misfire there"
       ],
       "est": 120
     },
@@ -587,17 +841,6 @@
         "need new sheet tiles: a band (pixel-art.txt sheet bands)"
       ],
       "est": 120
-    },
-    {
-      "id": "morph-wolf",
-      "title": "wolf morph in detail, in and back, effects and sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "kb/morphs.txt morph decisions: the vampire round sets the bar"
-      ],
-      "est": 150
     },
     {
       "id": "player-3d",
@@ -620,19 +863,6 @@
       "notes": [
         "decided 2026-12-04 design.txt human; detail in kb/puzzle-tools.txt",
         "audit agent/crew/lost-work-1/result.txt"
-      ],
-      "est": 180
-    },
-    {
-      "id": "weapon-sounds",
-      "title": "own swing and hit sounds per class and level, fitting the looks",
-      "state": "ready",
-      "at": "2026-12-07 12:17",
-      "after": [],
-      "notes": [
-        "the user 12-07: \"really nice and fitting and satisfying sounds\" for the weapon levels",
-        "7 classes x 3 levels, from the picked looks (crew/weapon-look-1 and -4); sound playbook",
-        "a listen page before | after; wire with weapon-levels and weapon-levels-4"
       ],
       "est": 180
     },
@@ -661,98 +891,6 @@
       "est": 240
     },
     {
-      "id": "weapon-levels-4",
-      "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
-      "state": "ready",
-      "at": "2026-12-07 12:15",
-      "after": [],
-      "notes": [
-        "decided kb/design.txt blade levels (the four) 12-07; drafts crew/weapon-look-4",
-        "Shears' off hand gets own body frames; hits as particles; every move and facing",
-        "room: 80 px cell; tree words: look, +1 damage, move (as the old three)"
-      ],
-      "est": 300
-    },
-    {
-      "id": "cat-gun",
-      "title": "the cat that shoots: bursts, a shotgun heavy, shrinks to a kitten",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "levels change color or shrink it; concept page first"
-      ],
-      "est": 300
-    },
-    {
-      "id": "ebur-bow",
-      "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "study archer patterns (volley, slow, charged shot), no copy; concept page first"
-      ],
-      "est": 300
-    },
-    {
-      "id": "fighter-form",
-      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "original look, no street fighter character; levels by the tree, 2 to 5 as fits"
-      ],
-      "est": 300
-    },
-    {
-      "id": "hands-scroll",
-      "title": "hands scroll: one or two original hands doing unimaginable things",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "no white cartoon gloves (an existing character); ideas first"
-      ],
-      "est": 300
-    },
-    {
-      "id": "scrolls-overhaul",
-      "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "the user 12-07: today's scrolls are boring; thunder and its debuff to design first"
-      ],
-      "est": 300
-    },
-    {
-      "id": "turtle-form",
-      "title": "half turtle form: horns, shell to move in, breath, tree levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
-      ],
-      "est": 300
-    },
-    {
-      "id": "fallow-looks",
-      "title": "Fallow looks: 3 blade levels, smear, 5 body motions, sap effects",
-      "state": "ready",
-      "at": "2026-12-08 11:06",
-      "after": [],
-      "notes": [
-        "refs (the user): CT Macabre & Reaper, CT Magus's Weapons, FF6 Weapons Effects",
-        "motions reap, back reap, hook, dash, spin; blade x3, smear; hud sign drafted 101-103,45",
-        "sap drips vanish on grass; the sap tint map (palette.sap) too: judge both"
-      ],
-      "est": 300
-    },
-    {
       "id": "creatures-later",
       "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
       "state": "idea",
@@ -776,49 +914,6 @@
       ]
     },
     {
-      "id": "morph-cyborg",
-      "title": "cyborg morph in detail, in and back, effects and sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "kb/morphs.txt morph decisions"
-      ]
-    },
-    {
-      "id": "morph-leopard",
-      "title": "leopard morph in detail, in and back, effects and sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "kb/morphs.txt morph decisions"
-      ]
-    },
-    {
-      "id": "vampire-moves",
-      "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
-      "state": "ready",
-      "at": "2026-12-07 00:20",
-      "after": [],
-      "notes": [
-        "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
-        "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
-        "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
-      ]
-    },
-    {
-      "id": "form-gates",
-      "title": "form gates: fire the werewolf runs through, mist only vampires pass",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "design.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
       "id": "hit-numbers",
       "title": "hit numbers that pop off and fall, the big ones not huge",
       "state": "ready",
@@ -827,17 +922,6 @@
       "notes": [
         "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
         "design.txt affinity line",
-        "audit agent/crew/lost-work-1/result.txt"
-      ]
-    },
-    {
-      "id": "tree-node-effects",
-      "title": "tree nodes take effect: body, signal and hands branches",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "only scariness and the pieces read the tree today",
         "audit agent/crew/lost-work-1/result.txt"
       ]
     },
@@ -855,19 +939,6 @@
       "lane": "agent-lean"
     },
     {
-      "id": "cyborg-phase-2-moves",
-      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
-      "state": "ready",
-      "at": "2026-12-07 12:35",
-      "after": [],
-      "notes": [
-        "part 1 built in lane cyborg-moves (classes, arm cycle, hold; quick gate green)",
-        "no arm owned until its own poses exist: parts 2-4 (saber, cannon, punch art) next, fresh",
-        "result agent/crew/cyborg-moves-1/result.txt; merge part 1 with part 2's page"
-      ],
-      "lane": "cyborg-moves"
-    },
-    {
       "id": "knock-collide",
       "title": "any knocked body hurts what it hits; knocked into you deals extra",
       "state": "ready",
@@ -877,52 +948,6 @@
         "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
         "audit agent/crew/lost-work-1/result.txt",
         "Billardo perk after; now only the crab's freewheel bowls a partner"
-      ]
-    },
-    {
-      "id": "combat-frames",
-      "title": "combat: frames the branch moves lack",
-      "state": "idea",
-      "at": "2026-12-06 00:00",
-      "after": [],
-      "notes": [
-        "branch moves reuse the motions back, sweep, thrust, chop; missing frames:",
-        "back cut strip, side cut turn frame, long greatsword lunge pose",
-        "a held frame for a late press, a smear per branch move"
-      ]
-    },
-    {
-      "id": "dusk-mist-seam",
-      "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
-      "state": "idea",
-      "at": "2026-12-06 00:30",
-      "after": [],
-      "notes": [
-        "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
-        "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
-      ]
-    },
-    {
-      "id": "cyborg-walk-right-grade",
-      "title": "cyborg walk right grades 34 (pillow shading on the big arm plate)",
-      "state": "idea",
-      "at": "2026-12-06 14:00",
-      "after": [],
-      "notes": [
-        "art.cyborg.look.move.right grades 34 (grades.txt): pillow shading on the arm plate",
-        "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
-        "then rerun blender cyborg_game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
-      ]
-    },
-    {
-      "id": "idea-leo-side-checks",
-      "title": "leopard checks for side and back views",
-      "state": "idea",
-      "at": "2026-12-06 17:10",
-      "after": [],
-      "notes": [
-        "checks14/15 assume facing down: 6 rosettes, a mark on every region",
-        "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
       ]
     },
     {
@@ -957,16 +982,6 @@
       "after": [],
       "notes": [
         "animal-ring now changes into the leopard (leopard-game); test_cyborg checks the change"
-      ]
-    },
-    {
-      "id": "leopard-tree-nodes",
-      "title": "the leopard has no tree branch or nodes (55 menu spots all taken)",
-      "state": "idea",
-      "at": "2026-12-06 18:00",
-      "after": [],
-      "notes": [
-        "nodes.zig Form has leopard but Branch has none; needs menu spots and art first"
       ]
     },
     {
@@ -1023,28 +1038,6 @@
         "209 lines of the 03eb82b design.txt are not verbatim in main's agent/ (158751b)",
         "gone: first enemy 2026-11-29 (a full heart per hit, 4 sword hits), 5 user quotes",
         "the quotes and how found: agent/crew/agent-lean-3/result.txt (noticed)"
-      ]
-    },
-    {
-      "id": "leopard-coat-on-sand",
-      "title": "the leopard's sand coat melts into sand paths",
-      "state": "idea",
-      "at": "2026-12-07 02:30",
-      "after": [],
-      "notes": [
-        "seen in game shots (leopard-game-2): on the path the sand coat and the path's sand",
-        "share a tone; only the ink outline and the wine legs carry it there"
-      ]
-    },
-    {
-      "id": "vampire-change-eye-light",
-      "title": "the change's red eye light stops at its last frame (a pop at night?)",
-      "state": "idea",
-      "at": "2026-12-07 02:30",
-      "after": [],
-      "notes": [
-        "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
-        "the red_eyes glow (view/scene/vampire_eyes.zig) has no light: page b's spill not picked"
       ]
     },
     {
@@ -1267,18 +1260,6 @@
       ]
     },
     {
-      "id": "cyborg-afterimage-tint",
-      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
-      "state": "idea",
-      "at": "2026-12-08 01:20",
-      "after": [],
-      "notes": [
-        "picked page: sky, blue, purple afterimages; Cell has glow and (status) a cold bit",
-        "a recolor table like palette.cold (sky, blue, purple) on a Cell bit, or baked strips",
-        "now plain glowing copies: view/scene/player.zig add_afterimages"
-      ]
-    },
-    {
       "id": "replay-stamp-stale",
       "title": "replay: captures went stale with no asset edit after a green gate",
       "state": "idea",
@@ -1347,7 +1328,8 @@
         "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)",
         "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
       ],
-      "est": 50
+      "est": 50,
+      "prio": 1
     },
     {
       "id": "tree-weapon-levels",
@@ -1364,7 +1346,38 @@
         "left: menu previews the blade at the node's level; the four's words as old 3",
         "damage step per level as weapon-balance sets it (now +1 a level)"
       ],
-      "est": 120
+      "est": 120,
+      "prio": 1
+    },
+    {
+      "id": "tree-new-weapons",
+      "title": "tree round: twigs for the moon sword and Fallow (they are twigless)",
+      "state": "ready",
+      "at": "2026-12-08 17:00",
+      "after": [
+        "fallow-looks"
+      ],
+      "notes": [
+        "the user 2026-12-08: twigs for moon and Fallow first, the others after their weapons",
+        "menu.png art + spots + words; the tree's style kept, only enhanced (taste 12-05)",
+        "Class enum u3 is full after moon: widen to u4; drops the twigless debt line"
+      ],
+      "est": 180,
+      "prio": 1
+    },
+    {
+      "id": "dreck-knife",
+      "title": "Dreck: the never washed knife, built from the picked ideas",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "dreck-ideas"
+      ],
+      "notes": [
+        "a whole class: moves, 3 levels, sounds, tree nodes"
+      ],
+      "est": 300,
+      "prio": 1
     },
     {
       "id": "morph-items",
@@ -1378,20 +1391,8 @@
       "notes": [
         "the user 12-07: later, after the new forms"
       ],
-      "est": 120
-    },
-    {
-      "id": "dreck-knife",
-      "title": "Dreck: the never washed knife, built from the picked ideas",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "dreck-ideas"
-      ],
-      "notes": [
-        "a whole class: moves, 3 levels, sounds, tree nodes"
-      ],
-      "est": 300
+      "est": 120,
+      "prio": 3
     },
     {
       "id": "ref-rescan",
@@ -1447,30 +1448,6 @@
       ]
     },
     {
-      "id": "forms-round-2",
-      "title": "a wider preview round per form: further levels, new paths",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "cyborg-game"
-      ],
-      "notes": [
-        "grid pages, once the morph feedback is built"
-      ]
-    },
-    {
-      "id": "rock-tiers",
-      "title": "rock obstacles in three tiers the cyborg punch breaks",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "cyborg-game"
-      ],
-      "notes": [
-        "charge 1, 3, 5; they gate routes"
-      ]
-    },
-    {
       "id": "verify-explore-numbers",
       "title": "kb: verify.txt player walk numbers are stale",
       "state": "idea",
@@ -1498,21 +1475,21 @@
       ]
     },
     {
-      "id": "tree-new-weapons",
-      "title": "tree round: twigs for moon sword, scythe, Dreck, Ebur, cat gun",
+      "id": "tree-later-weapons",
+      "title": "tree round: twigs for Dreck, Ebur and the cat gun",
       "state": "idea",
-      "at": "2026-12-08 01:50",
+      "at": "2026-12-08 17:00",
       "after": [
+        "tree-new-weapons",
         "dreck-knife",
         "ebur-bow",
         "cat-gun"
       ],
       "notes": [
-        "the user 2026-12-08: one tree round for all new weapons; menu.png art + spots + words",
-        "Class enum u3 is full after moon: widen to u4",
-        "the tree's style kept, only enhanced (taste 12-05)"
+        "the same round as tree-new-weapons, once their weapons exist"
       ],
-      "est": 240
+      "est": 180,
+      "prio": 1
     },
     {
       "id": "combat-chain",
@@ -1525,7 +1502,8 @@
       "notes": [
         "band rows 64-79 cols 104-207",
         "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
-      ]
+      ],
+      "prio": 1
     },
     {
       "id": "combat-daggers",
@@ -1538,7 +1516,8 @@
       "notes": [
         "band rows 32-47 cols 104-207",
         "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
-      ]
+      ],
+      "prio": 1
     },
     {
       "id": "combat-maul",
@@ -1551,7 +1530,8 @@
       "notes": [
         "band rows 48-63 cols 104-207; weight field exists",
         "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
-      ]
+      ],
+      "prio": 1
     },
     {
       "id": "combat-spear",
@@ -1564,7 +1544,8 @@
       "notes": [
         "band rows 16-31 cols 104-207; Weapon row and motion names exist",
         "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
-      ]
+      ],
+      "prio": 1
     },
     {
       "id": "art-judge",

@@ -304,7 +304,9 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   the machine 10 px toward the player); heavy the reaping dash (the player shoots ~48 px along
   the facing, blade trailing low, cutting each machine passed once, stops at walls, no i
   frames), heavy2 dashes back, the charged a long dash; motions reap, back reap, hook, dash,
-  spin. Level 3: one heavy press dashes there and straight back, cutting twice. +1 damage and
+  spin. Level 3: one heavy press dashes there and straight back, cutting twice. The spin is
+  the charged long dash (the user 2026-12-08, q and a): the scythe a full circle round the
+  body while carried; heavy the dash, heavy2 the dash played backwards. +1 damage and
   a look a level as every blade.
 - Dreck: a never washed knife, dirty blood splatters everywhere on slashes; an uncommon, crazy
   debuff, hits, combos, heavy and animations, many ideas proposed for all 3 levels.
@@ -320,9 +322,12 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
 - order: weapon-levels, then the status core with the moon sword, then poison and the scythe.
 - work by topic (the user 2026-12-08): finish one topic whole (moves, looks, slot looks, sounds,
-  tree twigs, levels, play) before the next. First the tree key and notice bugs, then new
-  weapons whole (moon sword and Fallow to the end, then Dreck, Ebur, the cat gun), then the
-  magic overhaul (scrolls-overhaul, hands-scroll).
+  tree twigs, levels) before the next. Order (open.json prio): 1 weapons and leveling whole
+  (moon sword and Fallow to the end, then Dreck, Ebur, the cat gun, the branch classes, the
+  tree, balance), 2 the morphs ("i fear the morphs were left behind ... cyborg is still not
+  able to shoot": the cyborg's arms first), 3 the magic overhaul (scrolls, hands).
+- no play tests (the user 2026-12-08: "i dont like playtests"): the session checks feel itself
+  with ctl runs; the user judges looks and sounds on review pages only.
 - the tree (G, H) and the card binder (B) open from the world too, not only from the Esc menu
   (the user 2026-12-08: T opened the morph); the pad keeps them in the pause menu (triangle is
   morph in the world). The pickup toast is one slim row, 22 px tall.

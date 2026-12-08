@@ -571,3 +571,5 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
 2026-12-08 Fallow sounds: "sounds are nice. that review is done" (reap, back, hook, dash, hit,
   sap hiss and drip accepted as built). Slot signs: "id want both Cs": the moon sword's
   crescent falchion (widening to a bright crescent edge), Fallow's deeper hook with sand wraps.
+2026-12-08 moon-heavy-motions round 2 (page 2026-12-08-moon-heavies): "moon sword got nice"
+  (the hop, the long hang, the slower slam with the ground kick and the jolt, the wider sweep).
