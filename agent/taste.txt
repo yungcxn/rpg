@@ -575,3 +575,13 @@ before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric
   (the hop, the long hang, the slower slam with the ground kick and the jolt, the wider sweep).
 2026-12-08 fallow-looks (page 2026-12-08-fallow-looks): motions and anim "really nice", keep; the
 level upgrades "too boring": more detail (the handle), the scythe a bit shorter (too much range)
+2026-12-08 fallow-levels-2 (page 2026-12-08-fallow-levels): "now the levels look nice, but i
+  meant not the scythe it self shorter but the handle 2-3 pixels ... only grow them a small bit
+  they look nice ... then its perfect no review needed" (haft +1 px back, no page).
+2026-12-08 tree-new-weapons (page 2026-12-08-tree-new-weapons): the moon and Fallow twigs "still
+  look a bit uncanny and unrealistic"; the texture at the bottom of that branch "unrecognizable";
+  the buds' placement "does not look good, unlovely placed"; "i hope you do this whole tree stuff
+  with much more love to the detail i dont like that oftenly!"
+2026-12-08 tree-twigs-2 (page 2026-12-08-tree-twigs-2): "the tree is better - review done";
+  later a full redo of the tree and of how it is made: "we only turn in circles with my issues
+  on this" (low prio, after everything else: open.json tree-redo).

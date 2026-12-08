@@ -172,12 +172,12 @@ fn basalt(comptime level: u2) BladeFn {
 // blade hooking out to the edge side. 1 nicked rust iron beaded with sap in twine wraps, 2 sap
 // in a vein and on the edge, green cord, a drip off the collar, 3 sap green glass with a thorned
 // spine, a vine grown up the snath, the knob a sap bulb. Shorter than the swing's reach would
-// draw it (the user 2026-12-08: "a bit too much range")
+// draw it (the user 2026-12-08: "a bit too much range"; then the snath only a little shorter)
 const Reaper = struct { haft: f32, reach: f32, half: f32 };
 const reapers = [levels]Reaper{
-    .{ .haft = 14, .reach = 9.5, .half = 1.8 },
-    .{ .haft = 14.5, .reach = 10.5, .half = 2.1 },
-    .{ .haft = 15, .reach = 11.5, .half = 2.4 },
+    .{ .haft = 15, .reach = 9.5, .half = 1.8 },
+    .{ .haft = 15.5, .reach = 10.5, .half = 2.1 },
+    .{ .haft = 16, .reach = 11.5, .half = 2.4 },
 };
 // the side grip (a real snath's nib) a third up the haft, out on the back side
 const peg_at = 0.45;

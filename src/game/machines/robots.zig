@@ -35,6 +35,8 @@ const pick_for = cre.pick_for;
 const grazer = cre.grazer;
 
 pub const call_ticks = Herd.call_ticks;
+// a misfired attack's extra stand on top of its recover
+pub const stall_ticks = 24;
 pub const scatter_ticks = Herd.scatter_ticks;
 const circle_px = Herd.circle_px;
 const placed_px = Herd.placed_px;
@@ -672,6 +674,13 @@ pub const Robots = struct {
         r.state[i] = .recover;
         r.timer[i] = a.recover;
         r.aim[i] = scale(r.aim[i], -a.speed * bounce);
+    }
+
+    /// its attack jams as it starts (Dreck's gunk): no blow, it stands through a long recover
+    pub fn stall(r: *Robots, i: usize) void {
+        r.state[i] = .recover;
+        r.timer[i] = r.strike(i).recover + stall_ticks;
+        r.aim[i] = .{ 0, 0 };
     }
 
     // knocked off balance away from `from` (Ring True's clang): only a kind with the plain

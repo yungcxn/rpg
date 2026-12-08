@@ -317,6 +317,16 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   Gunk to its max); the smear (the blade dragged across the whole body, two stacks) the second
   heavy. Levels: rust to rot (1 rust spotted, 2 rust eaten through with holes, 3 a rotten
   serrated stub). Turned down: fouled sensors, contagion, flies, dirt flick, knife throw.
+  Numbers (the user 2026-12-08, q and a): Gunk has no timer, the enemy's next attacks spend it:
+  with n stacks its next attack misfires (stalls, sparks) and deals itself 100% (3), 75% (2) or
+  50% (1) of that attack's damage, then drops a stack. Gunking is a chance, low but not rare
+  ("else its boring"; untuned, the agent's: a stab 20%, the backhand rip 35%, the smear 50%
+  for each of its two stacks, the twist and rip always to max). Tripod weak (three long
+  jointed legs clog), kite immune (no joints, it rides its reel), the rest normal. The held
+  flurry: a stab every 6 ticks, 4 stamina each, 1 damage. Twist and rip: the knife sticks up
+  to 40 ticks, a heavy press inside rips it out (+2 damage, Gunk to max); none: it slips out.
+- enemies are not all machines (the user 2026-12-08): say enemy or mob, never machine for all;
+  non machine mobs get planned after the current jobs (open.json non-machine-mobs).
 - Ebur: a bow with an ivory grip turning into a bow of light over 3 levels that shoots arrows;
   study common archer attack patterns (Ashe-like volley, slow, charged shot), no copy.
 - a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a shotgun; levels

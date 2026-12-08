@@ -1,36 +1,6 @@
 {
   "entries": [
     {
-      "id": "fallow-levels-2",
-      "title": "Fallow levels round 2: richer detail by level, a shorter scythe",
-      "state": "review",
-      "at": "2026-12-08 19:55",
-      "after": [],
-      "notes": [
-        "the user 2026-12-08: motions kept; levels too boring, handle detail, shorter",
-        "knob, side grip peg, bulging wraps; L1 nicks, L2 sap vein + cords, L3 vine + thorns",
-        "haft and blade about 2.5 px shorter (blade_looks.zig reapers); hits unchanged"
-      ],
-      "page": "2026-12-08-fallow-levels",
-      "est": 90,
-      "prio": 1
-    },
-    {
-      "id": "tree-new-weapons",
-      "title": "tree round: twigs for the moon sword and Fallow (they are twigless)",
-      "state": "review",
-      "at": "2026-12-08 20:45",
-      "after": [],
-      "notes": [
-        "moon: basalt crescent on a cord; Fallow: steel sickle, sap drips, straw",
-        "nodes Full mist, Moonshot, Running sap, Reap and return; twigless gone",
-        "world enhancers 96 -> 102 (tree 99, kb hard rule); lean vectors regenerated"
-      ],
-      "page": "2026-12-08-tree-new-weapons",
-      "est": 180,
-      "prio": 1
-    },
-    {
       "id": "ref-redo",
       "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
@@ -123,19 +93,6 @@
       "prio": 1
     },
     {
-      "id": "dreck-knife",
-      "title": "Dreck: the never washed knife, built from the picked ideas",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "picks in kb/design.txt Dreck: Gunk, shiv chain + held flurry, twist and rip, smear",
-        "rust to rot levels; a whole class: moves, 3 levels, sounds, tree twig"
-      ],
-      "est": 300,
-      "prio": 1
-    },
-    {
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "state": "ready",
@@ -143,6 +100,20 @@
       "after": [],
       "notes": [
         "study archer patterns (volley, slow, charged shot), no copy; concept page first"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "dreck-knife",
+      "title": "Dreck: the never washed knife, built from the picked ideas",
+      "state": "ready",
+      "at": "2026-12-08 23:10",
+      "after": [],
+      "notes": [
+        "built: gunk status (no clock, misfire self hurt 50/75/100%, pip, grime tint), test",
+        "next: Weapon.dreck + move table (shiv chain, flurry, twist and rip, smear), hits",
+        "then bodies (player.py), specs, rust to rot looks, sounds, splatter, tree twig"
       ],
       "est": 300,
       "prio": 1
@@ -1371,7 +1342,6 @@
       "state": "idea",
       "at": "2026-12-08 17:00",
       "after": [
-        "tree-new-weapons",
         "dreck-knife",
         "ebur-bow",
         "cat-gun"
@@ -1532,6 +1502,35 @@
         "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
       ],
       "prio": 1
+    },
+    {
+      "id": "non-machine-mobs",
+      "title": "plan non machine mobs (not all enemies are machines)",
+      "state": "idea",
+      "at": "2026-12-08 22:20",
+      "after": [],
+      "notes": [
+        "the user 2026-12-08: start only when every current job is done",
+        "each status (slowness, poison, Gunk) needs its rule for flesh mobs too"
+      ],
+      "postponed": "after every current job (the user 2026-12-08)",
+      "est": 120,
+      "prio": 9
+    },
+    {
+      "id": "tree-redo",
+      "title": "redo the skill tree whole, and the method that generates it",
+      "state": "idea",
+      "at": "2026-12-08 23:20",
+      "after": [],
+      "notes": [
+        "the user 2026-12-08: rounds turn in circles (seams, floating, uncanny twigs, buds)",
+        "rethink the pipeline itself (blender tree_menu.py + px raster), not one more patch",
+        "low prio: start only after every other job is done"
+      ],
+      "postponed": "after every other job (the user 2026-12-08, low prio)",
+      "est": 300,
+      "prio": 10
     },
     {
       "id": "art-judge",
