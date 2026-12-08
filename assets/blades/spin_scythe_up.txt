@@ -1,0 +1,9 @@
+# the spin (the charged dash): the held out pose seen from each facing in turning order
+# (right, down, left, up); hands from px raster spin_<facing> marks, angles and the ring smear by hand
+# facing up the blade and its ring keep over the top (under the feet reads through the body)
+size 48 48
+frame hand 27 31 ang -90 len 14 style scythe
+frame hand 29 33 ang -34 len 14 style scythe smear 24 30 18 270 326 6
+frame hand 29 33 ang -30 len 14 style scythe smear 24 30 18 270 330 6
+frame hand 21 33 ang -175 len 14 style scythe smear 24 30 18 330 185 6
+frame hand 19 31 ang -160 len 14 style scythe

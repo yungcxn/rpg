@@ -95,3 +95,23 @@ broad_sweep_down 164 13 wide 3 paste neck agent/workfiles/art/player/head_down.t
 broad_sweep_up 176 13 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 broad_sweep_right 188 13 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 broad_sweep_left 104 15 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+# Fallow's own (fallow-looks); the three hem rows on the floor (back_reap down f2, hook left f2,
+# dash left f0) closed by hand after the raster
+reap_down 104 17 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+reap_up 116 17 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+reap_right 128 17 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+reap_left 140 17 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+back_reap_down 152 17 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+back_reap_up 164 17 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+back_reap_right 176 17 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+back_reap_left 188 17 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+hook_down 104 19 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+hook_up 116 19 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+hook_right 128 19 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+hook_left 140 19 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+dash_down 152 19 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+dash_up 164 19 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+dash_right 176 19 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+dash_left 188 19 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+# the spin (104 21 ..) is put by hand: spin_<facing> one frame shots side by side in turning
+# order (right down left up, each strip starting at its facing)

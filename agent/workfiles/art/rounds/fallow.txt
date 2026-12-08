@@ -25,3 +25,11 @@ round 1 so far:
   full rasterize: it would wipe the hand fixed cleave and broad sweep frames), Pose.zig,
   combat scythe motions, Player.blade_class off rusty, specs per arc and facing (style
   scythe), the up facing hand tuned; sap drips and the sap tint judged; then a review page.
+
+round 1 wired (2026-12-08): specs assets/blades/{,reap_,back_reap_,hook_,dash_,spin_}scythe_*.txt
+from px bladespec, hand set: back reap slash (body f0 f1 turn ~12 degrees: the smear carries it),
+dash trail (right 150-165, down -120, up 175 aside), spin (0/90/180/270 by turning order, ring
+at 24 30 r 18). Facing up: hook swings over the top, nothing under the feet (scene test).
+Hem rows closed by hand: back_reap down f2, hook left f2, dash left f0. Hits: weapon u3.
+Weak: back reap body; if the user flags it, key a wider f0 -> f1 turn in player.py.
+Page ../rpg-review/2026-12-08-fallow-looks (looks by level, motions, sap on the collie).

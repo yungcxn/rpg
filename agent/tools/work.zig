@@ -527,6 +527,8 @@ fn lint_entries(
         if ((e.state == .review) != (e.page != null))
             try p.say("a page goes with state review, and only there", .{});
         if (e.job != null and e.state != .running) try p.say("a job goes with state running", .{});
+        if (e.page) |page| if (std.mem.indexOfScalar(u8, page, '/') != null)
+            try p.say("page {s} is a path: the dir name alone (the hook matches it)", .{page});
         if (e.page) |page| if (reviews) |dir| {
             _ = dir.statFile(io, page, .{}) catch
                 try p.say("page {s} is not in the review dir", .{page});
@@ -711,6 +713,15 @@ test "lint names the entry and the problem" {
     w = .fixed(&buf);
     _ = try lint(gpa, io, tmp.dir, null, &w);
     try t.expect(std.mem.indexOf(u8, w.buffered(), "w: a waits entry waits on the user") != null);
+    var pathed = [_]Entry{entry("r", &.{})};
+    pathed[0].state = .review;
+    pathed[0].page = "../rpg-review/2026-12-08-x";
+    const pathed_text = try render(gpa, Open{ .entries = &pathed });
+    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = pathed_text });
+    w = .fixed(&buf);
+    _ = try lint(gpa, io, tmp.dir, null, &w);
+    const said = w.buffered();
+    try t.expect(std.mem.indexOf(u8, said, "r: page ../rpg-review/2026-12-08-x is a path") != null);
     var good = [_]Entry{ entry("a", &.{}), entry("b", &.{"a"}) };
     const good_text = try render(gpa, Open{ .entries = &good });
     try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = good_text });

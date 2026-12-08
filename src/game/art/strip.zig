@@ -37,6 +37,11 @@ pub const Arc = enum {
     long_lunge,
     cleave,
     broad_sweep,
+    reap,
+    back_reap,
+    hook,
+    dash,
+    spin,
 };
 
 // the crescent a move shows: the one baked into its blade's slash frame, or a move's own (the

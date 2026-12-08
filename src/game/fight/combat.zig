@@ -153,6 +153,12 @@ pub const Motion = enum(u8) {
     // the moon sword's own heavies: a rising two handed cleave, a broad low sweep
     cleave,
     broad_sweep,
+    // Fallow's own: the low wide reap, the backhand reap, the hook, the reaping dash, the spin
+    reap,
+    back_reap,
+    hook,
+    dash,
+    spin,
 };
 
 pub const Smear = @import("../art/strip.zig").Smear;
@@ -936,13 +942,13 @@ const saber = .{
 // Fallow, the scythe (kb/design.txt Fallow): the reaper. Low wide reaps (the widest sweep,
 // short reach), the hook last (the tip reaches, the drag is Game/Fallow.zig); the heavy is
 // the reaping dash, the whole player carried along the facing with the blade out, the second
-// heavy dashes back, the charged one long. Body motions borrowed until fallow-looks
+// heavy dashes back, the charged one long and spinning
 const scythe = .{
     .light1 = .{
         .windup = 7,
         .active = 7,
         .recover = 14,
-        .motion = .sweep,
+        .motion = .reap,
         .reach = 16,
         .sweep = 46,
         .step = 0.6,
@@ -954,7 +960,7 @@ const scythe = .{
         .windup = 6,
         .active = 7,
         .recover = 14,
-        .motion = .back,
+        .motion = .back_reap,
         .reach = 16,
         .sweep = 44,
         .step = 0.6,
@@ -966,7 +972,7 @@ const scythe = .{
         .windup = 9,
         .active = 6,
         .recover = 20,
-        .motion = .chop,
+        .motion = .hook,
         .damage = 2,
         .poise = 2,
         .reach = 24,
@@ -980,7 +986,7 @@ const scythe = .{
         .windup = 12,
         .active = 12,
         .recover = 18,
-        .motion = .thrust,
+        .motion = .dash,
         .reach = 14,
         .sweep = 30,
         .step = dash_px / 12,
@@ -992,7 +998,7 @@ const scythe = .{
         .windup = 6,
         .active = 12,
         .recover = 20,
-        .motion = .sweep,
+        .motion = .dash,
         .poise = 4,
         .reach = 14,
         .sweep = 30,
@@ -1005,19 +1011,19 @@ const scythe = .{
         .windup = 12,
         .active = 18,
         .recover = 22,
-        .motion = .thrust,
+        .motion = .spin,
         .reach = 16,
         .sweep = 32,
         .step = 80.0 / 18.0,
         .stamina = 45,
         .cancel_from = 36,
     },
-    .roll_attack = .{ .motion = .sweep, .reach = 16, .sweep = 40, .step = 1.2, .stamina = 22 },
+    .roll_attack = .{ .motion = .reap, .reach = 16, .sweep = 40, .step = 1.2, .stamina = 22 },
     .sprint_attack = .{
         .windup = 6,
         .active = 8,
         .recover = 16,
-        .motion = .sweep,
+        .motion = .reap,
         .reach = 16,
         .sweep = 44,
         .step = 2.2,

@@ -1,4 +1,3 @@
-{"at":"2026-12-06 19:00","id":"map-native","title":"map edit 31 s: run map.build natively in tools/world.zig","how":"merged lane map-native (map edit 33 to 22 s release, 14 to 3 s debug)"}
 {"at":"2026-12-06 19:04","id":"sfx-adpcm","title":"sounds to adpcm, int mixer and the pcm sfx path deleted","how":"merged lane sfx-adpcm (sfx 2.5 MB to 0.7 MB, binary -1.8 MB)"}
 {"at":"2026-12-06 19:04","id":"sfx-clicks-pcm","title":"morph_in, thunder_near, thunder read 5, 7, 2 clicks in pcm","how":"merged lane sfx-adpcm (the crackle kept per taste, capped not skipped)"}
 {"at":"2026-12-06 19:14","id":"test-failed-exit-0","title":"zig build test printed a failed command but exited 0","how":"answered: zig prints failed command for passing tests with stderr; exit codes sound (kb/testing.txt)"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-08 15:40","id":"moon-sword-play","title":"play the moon sword: slow swings, the mist, the level 3 crescent","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
 {"at":"2026-12-08 15:40","id":"fallow-play","title":"play Fallow: reaps, the hook, the dash, sap by level","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
 {"at":"2026-12-08 15:40","id":"cyborg-game","title":"play the cyborg: morph choice (tap, hold and push), dash","how":"dropped: no play tests (the user 2026-12-08); its missing attacks are next: cyborg-phase-2-moves"}
+{"at":"2026-12-08 16:54","id":"fallow-looks","title":"Fallow looks: 3 blade levels, smear, 5 body motions, sap effects","how":"motions and anim kept, levels too plain (next: fallow-levels-2)"}

@@ -50,7 +50,10 @@ every task:
    once before stopping"): one when work stops anyway (a page or question waits on the user,
    the session ends, /clear) or after several entries, never per step; between them keep
    working. Only with a green gate and code or tool changes: the user commits (one author a
-   commit, the org's co-author trailer would add a second); never commit or push. The line:
+   commit, the org's co-author trailer would add a second); never commit or push. Before the
+   line, the session runs the hook's full gate itself (heavy.zig -- zig run agent/tools/gate.zig
+   -- --gpu --full, green) so the hook skips it: a ! call stops waiting at 120 s and the full
+   gate takes minutes (the user 2026-12-08: "fix"). The line:
    ! bash -ic 'cd ~/Documents/rpg && xgit "<terse message>"' 2>&1 | tail -3
    "proceed all" means take the stated recommendations and work to running code without stops.
 

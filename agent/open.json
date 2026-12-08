@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "fallow-levels-2",
+      "title": "Fallow levels round 2: richer detail by level, a shorter scythe",
+      "state": "review",
+      "at": "2026-12-08 19:55",
+      "after": [],
+      "notes": [
+        "the user 2026-12-08: motions kept; levels too boring, handle detail, shorter",
+        "knob, side grip peg, bulging wraps; L1 nicks, L2 sap vein + cords, L3 vine + thorns",
+        "haft and blade about 2.5 px shorter (blade_looks.zig reapers); hits unchanged"
+      ],
+      "page": "2026-12-08-fallow-levels",
+      "est": 90,
+      "prio": 1
+    },
+    {
       "id": "ref-redo",
       "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
@@ -11,20 +26,6 @@
         "say \"art reference folder done\" when finished",
         "keep kitframes/, README.txt, fetch.py"
       ]
-    },
-    {
-      "id": "fallow-looks",
-      "title": "Fallow looks: 3 blade levels, smear, 5 body motions, sap effects",
-      "state": "running",
-      "at": "2026-12-08 17:20",
-      "after": [],
-      "notes": [
-        "round log agent/workfiles/art/rounds/fallow.txt: poses + looks drafted, not wired",
-        "refs CT Macabre & Reaper, Magus's Weapons, FF6 Weapons Effects; spin = charged dash",
-        "sap drips vanish on grass; the sap tint map (palette.sap) too: judge both"
-      ],
-      "est": 300,
-      "prio": 1
     },
     {
       "id": "class-art-perks",
@@ -89,6 +90,20 @@
         "the user 12-07: \"really nice and fitting and satisfying sounds\" for the weapon levels",
         "7 classes x 3 levels, from the picked looks (crew/weapon-look-1 and -4); sound playbook",
         "a listen page before | after; wire with weapon-levels and weapon-levels-4"
+      ],
+      "est": 180,
+      "prio": 1
+    },
+    {
+      "id": "tree-new-weapons",
+      "title": "tree round: twigs for the moon sword and Fallow (they are twigless)",
+      "state": "ready",
+      "at": "2026-12-08 17:00",
+      "after": [],
+      "notes": [
+        "the user 2026-12-08: twigs for moon and Fallow first, the others after their weapons",
+        "menu.png art + spots + words; the tree's style kept, only enhanced (taste 12-05)",
+        "Class enum u3 is full after moon: widen to u4; drops the twigless debt line"
       ],
       "est": 180,
       "prio": 1
@@ -1347,22 +1362,6 @@
         "damage step per level as weapon-balance sets it (now +1 a level)"
       ],
       "est": 120,
-      "prio": 1
-    },
-    {
-      "id": "tree-new-weapons",
-      "title": "tree round: twigs for the moon sword and Fallow (they are twigless)",
-      "state": "ready",
-      "at": "2026-12-08 17:00",
-      "after": [
-        "fallow-looks"
-      ],
-      "notes": [
-        "the user 2026-12-08: twigs for moon and Fallow first, the others after their weapons",
-        "menu.png art + spots + words; the tree's style kept, only enhanced (taste 12-05)",
-        "Class enum u3 is full after moon: widen to u4; drops the twigless debt line"
-      ],
-      "est": 180,
       "prio": 1
     },
     {

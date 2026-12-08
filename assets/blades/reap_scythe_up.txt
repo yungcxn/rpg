@@ -1,0 +1,7 @@
+# the reap (light 1, roll and sprint attacks), from px bladespec reap_up scythe
+size 48 48
+frame hand 29 33 ang -149 len 14 style scythe
+frame hand 25 32 ang -43 len 14 style scythe smear 25 32 18 -149 -43 6
+frame hand 25 32 ang -28 len 14 style scythe
+frame hand 20 32 ang -34 len 14 style scythe
+frame hand 26 31 ang -88 len 14 style scythe
