@@ -473,9 +473,12 @@ test "the controls menu lists a Tree row bound to the tree action" {
     try std.testing.expect(found);
 }
 
-test "the tree opens from the controls menu, walks, refuses, buys by holding and closes" {
+test "the tree opens from the world and the controls menu, walks, refuses, buys and closes" {
     const t = std.testing;
     var g = Game.init(&world_mod.overworld);
+    tap(&g, .tree);
+    try t.expect(g.tree_open and !g.menu_open);
+    try t.expectEqual(Player.Mode.idle, g.player.mode);
     tap(&g, .tree);
     try t.expect(!g.tree_open and !g.menu_open);
     tap(&g, .menu);
@@ -544,10 +547,12 @@ test "the controls menu lists a Cards row bound to the cards action" {
     try std.testing.expect(found);
 }
 
-test "the binder opens from the pause menu, wears a card at the well, and the hud shows it" {
+test "the binder opens from the world or the pause menu, wears a card at the well, hud shows it" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     g.weather_forced = .{};
+    tap(&g, .cards);
+    try t.expect(g.cards_open and !g.menu_open);
     tap(&g, .cards);
     try t.expect(!g.cards_open and !g.menu_open);
     g.teleport(20, 21);

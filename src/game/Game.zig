@@ -600,7 +600,8 @@ fn menu(self: *Game, actions: input.Actions) bool {
     if (self.bag_open and !self.menu_open) return false;
     const tree = actions.contains(.tree) and !self.prev.contains(.tree);
     const binder = actions.contains(.cards) and !self.prev.contains(.cards);
-    if (!toggle and !self.menu_open) return false;
+    const open = self.menu_open or self.tree_open or self.cards_open;
+    if (!toggle and !tree and !binder and !open) return false;
     self.sounds = .empty;
     self.calls = .{};
     if (self.tree_open) {

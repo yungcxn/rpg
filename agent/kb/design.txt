@@ -314,6 +314,13 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   turtle human (horns, a shell to move in, breath; not Bowser's look); form moves and scrolls
   level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
 - order: weapon-levels, then the status core with the moon sword, then poison and the scythe.
+- work by topic (the user 2026-12-08): finish one topic whole (moves, looks, slot looks, sounds,
+  tree twigs, levels, play) before the next. First the tree key and notice bugs, then new
+  weapons whole (moon sword and Fallow to the end, then Dreck, Ebur, the cat gun), then the
+  magic overhaul (scrolls-overhaul, hands-scroll).
+- the tree (G, H) and the card binder (B) open from the world too, not only from the Esc menu
+  (the user 2026-12-08: T opened the morph); the pad keeps them in the pause menu (triangle is
+  morph in the world). The pickup toast is one slim row, 22 px tall.
 - shots (the user 2026-12-08, q and a): one system for every projectile (Game/Shots.zig), the
   scroll's bolts its first kind; thrown pots stay in Carry and share its target query. A kind
   sets its speed as a curve table (one speed a tick, it ends after the last). Pierce: a count

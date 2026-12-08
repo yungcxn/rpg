@@ -75,12 +75,13 @@ const mini_gap = 6;
 const mini_pitch = 12;
 const mini_dy = 1;
 
-const toast_min_w = 48;
-const toast_pad = 7;
-const toast_icon_gap = 3;
-const toast_icon_dy = 6;
-const toast_text_dy = 10;
-const toast_h = plate.even(toast_text_dy + art.font.cap + art.font.descender + 9);
+// the pickup toast: one slim row, the icon and its line on a plate as tall as the hud's row
+const toast_min_w = 40;
+const toast_pad = 4;
+const toast_icon_gap = 1;
+const toast_h = 22;
+const toast_icon_dy = (toast_h - tile_px) / 2;
+const toast_text_dy = (toast_h - art.font.line) / 2;
 const toast_y = row_y + tile_px + 6;
 const pips_dy = tile_px;
 const pip_pitch = 5;

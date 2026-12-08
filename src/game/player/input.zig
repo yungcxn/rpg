@@ -44,7 +44,7 @@ pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
     .left_hand = &.{.left},
     .morph = &.{ .t, .u },
     .menu = &.{.escape},
-    .tree = &.{ .t, .u },
+    .tree = &.{ .g, .h },
     .cards = &.{.b},
     .browse_up = &.{.up},
     .browse_down = &.{.down},
@@ -181,6 +181,15 @@ test "the menu lists every action with its bound keys" {
     try t.expectEqualStrings("Ctrl", menu_groups[0].entries[1].keys[0]);
     try t.expectEqualStrings("Space", menu_groups[0].entries[2].keys[0]);
     try t.expectEqual(@as(usize, 1), menu_groups[0].entries[1].keys.len);
+}
+
+test "no key does two actions" {
+    for (std.enums.values(Action)) |a| for (std.enums.values(Action)) |b| {
+        if (@backingInt(a) >= @backingInt(b)) continue;
+        for (bindings.get(a)) |key| {
+            try std.testing.expect(std.mem.indexOfScalar(Key, bindings.get(b), key) == null);
+        }
+    };
 }
 
 test "sample maps keys to actions" {
