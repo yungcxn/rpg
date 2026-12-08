@@ -12,7 +12,6 @@ const items = @import("../player/items.zig");
 const sfx = @import("../audio/sfx.zig");
 const ambience = @import("../audio/ambience.zig");
 const combat = @import("../fight/combat.zig");
-const spells = @import("../fight/spells.zig");
 const particles = @import("../land/particles.zig");
 const tripod = @import("../machines/tripod.zig");
 const Game = @import("../Game.zig");
@@ -194,12 +193,12 @@ test "a bolt flies from the spark scroll and hits a robot down the line; it cost
     var flew = false;
     for (0..60) |_| {
         g.step(.empty);
-        flew = flew or g.bolts.n > 0;
+        flew = flew or g.shots.n > 0;
         if (g.robots.hp[0] < grazer.hp) break;
     }
     try t.expect(flew);
     try t.expectEqual(@as(u8, grazer.hp - 1), g.robots.hp[0]);
-    try t.expectEqual(@as(usize, 0), g.bolts.n);
+    try t.expectEqual(@as(usize, 0), g.shots.n);
 }
 
 test "blade hits fill mana; the saber takes more from robots" {
@@ -379,7 +378,7 @@ test "juice: a parry clangs and flashes, a bolt bursts where it lands, the nova 
         b.step(.empty);
         popped = popped or b.sounds.contains(.bolt_hit);
     }
-    try t.expect(popped and b.bolts.n == 0);
+    try t.expect(popped and b.shots.n == 0);
     Hits.cast(&b, .nova);
     try t.expect(b.ring.age == 0 and b.sounds.contains(.nova));
 }

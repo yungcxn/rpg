@@ -8,7 +8,7 @@ const sounds = @import("sounds");
 const robots_mod = @import("../machines/robots.zig");
 const Fatigue = @import("../fight/Fatigue.zig");
 const combat = @import("../fight/combat.zig");
-const spells = @import("../fight/spells.zig");
+const Shots = @import("Shots.zig");
 const tripod = @import("../machines/tripod.zig");
 const Effects = @import("Effects.zig");
 const Carry = @import("Carry.zig");
@@ -26,13 +26,13 @@ pub const down_stop = 3;
 pub const impact_damage = 3;
 pub const clink_stop_ticks = 2;
 pub const bolt_out = 8.0;
-pub const bolt_up = 10.0;
+// the nova reaches this far from the caster's feet
+pub const nova_radius = 34.0;
 pub const nova_sparks = 10;
 pub const howl_cost = 5.0 * 60.0;
 pub const object_inset = 2;
 pub const object_size = 12;
 pub const soda_every_robot = 2;
-pub const bolt_glow_z = 20;
 pub const crack_sparks = 3;
 pub const snap_scrap = 6;
 
@@ -314,12 +314,12 @@ pub fn cast(self: *Game, c: combat.Cast) void {
         .none => {},
         .bolt => {
             const d = facing_vec(self.player.dir);
-            const at = [2]f32{ mid[0] + d[0] * bolt_out, mid[1] - bolt_up + d[1] * bolt_out };
-            self.bolts.spawn(at, d, s.damage);
-            self.sounds.insert(.bolt);
+            const up = Shots.specs.get(.spark).up;
+            const at = [2]f32{ mid[0] + d[0] * bolt_out, mid[1] - up + d[1] * bolt_out };
+            Shots.shoot(self, .spark, .player, at, d, s.damage);
         },
         .nova => {
-            const r = spells.nova_radius;
+            const r = nova_radius;
             const near = struct {
                 fn in(a: [2]f32, b: [2]f32) bool {
                     const dx = a[0] - b[0];
@@ -363,49 +363,7 @@ pub fn cast(self: *Game, c: combat.Cast) void {
     }
 }
 
-pub fn fly_bolts(self: *Game) void {
-    self.bolts.fly();
-    if (self.tick % 2 == 0) for (self.bolts.pos[0..self.bolts.n]) |b| {
-        const p = &self.parts;
-        const v = [3]f32{ p.range(-0.2, 0.2), p.range(-0.1, 0.1), p.range(-0.1, 0.1) };
-        p.emit(.trail, .{ b[0], b[1] + bolt_up }, bolt_glow_z, v);
-    };
-    var i: usize = 0;
-    while (i < self.bolts.n) {
-        const at = self.bolts.pos[i];
-        const back = [2]f32{ at[0] - self.bolts.vel[i][0], at[1] - self.bolts.vel[i][1] };
-        if (!bolt_target(self, i, self.bolts.box(i), back)) {
-            i += 1;
-            continue;
-        }
-        const ground = [2]f32{ at[0], at[1] + bolt_up };
-        self.parts.burst(.trail, ground, bolt_glow_z, 8, 1.2, 0);
-        self.parts.burst(.spark, ground, bolt_glow_z, 3, 1, 0.8);
-        self.play_at(.bolt_hit, at[0]);
-        self.bolts.kill(i);
-    }
-}
-
-pub fn bolt_target(self: *Game, i: usize, box: [4]f32, back: [2]f32) bool {
-    if (world_mod.first_solid_in(&self.solid, box) != null) return true;
-    if (overlap(box, Dummy.body(self.world.dummy))) {
-        hit_dummy(self, if (self.bolts.vel[i][0] < 0) -1 else 1, self.bolts.damage[i], 0);
-        return true;
-    }
-    for (0..self.robots.n) |r| {
-        if (!self.robots.alive(r) or !overlap(box, self.robots.body_of(r))) continue;
-        _ = hit_robot(self, r, self.bolts.damage[i], combat.bolt_poise, back, .bolt_hit);
-        return true;
-    }
-    for (self.world.obj_pos, 0..) |p, o| {
-        if (self.gone.isSet(o) or !overlap(box, object_box(p))) continue;
-        _ = hit_object(self, o);
-        return true;
-    }
-    return false;
-}
-
-fn object_box(p: [2]f32) [4]f32 {
+pub fn object_box(p: [2]f32) [4]f32 {
     return .{ p[0] + object_inset, p[1] + object_inset, object_size, object_size };
 }
 

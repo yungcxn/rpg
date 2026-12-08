@@ -1,4 +1,3 @@
-{"at":"2026-12-06 18:34","id":"scroll-icons","title":"scroll icons phase 2: the rolls on the sheet, hud signs turn","how":"merged lane scroll-icons-2"}
 {"at":"2026-12-06 18:34","id":"kite","title":"the kite and reel in the game: art, wiring, Winding, sounds, page","how":"merged lane kite"}
 {"at":"2026-12-06 18:34","id":"perf-material","title":"perf: material 8 bit","how":"merged lane perf-material"}
 {"at":"2026-12-06 18:34","id":"creature-bits","title":"creature bits: collie night bedding, the drive's curve, the banger's c","how":"merged lane creature-bits"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-08 00:46","id":"cutoff-creatures","title":"pigeonhole strips cut by their cell: catch and spread, re-render wide","how":"built in main: pigeonhole catch and spread up/right tall 4 on row 1 (tongs whole), drawn by strip size, poise bar kept; nothing to build"}
 {"at":"2026-12-08 00:58","id":"cyborg-side-arm","title":"cyborg side walk: the big arm swings in front, not hidden","how":"review: b (guard + 0.6 stride swing); built in main: walk_side on its own ticks, bone name keys; nothing to build"}
 {"at":"2026-12-08 01:13","id":"status-core","title":"status system: stacks with own timers, tint, pips, per mob weakness","how":"built in main: Game/Status.zig table (stacks, own timers, pace gate, weaknesses), Slowheal and Ragebait ported, pips, mist, chill tint (Cell bit, cold table); next: moon-sword"}
+{"at":"2026-12-08 01:25","id":"projectiles","title":"shared projectile system: moon slash, arrows, fireball, bullets","how":"built in main: Game/Shots.zig (kind table, speed curves, pierce each body once, status on hit, player and machine sides, shared target query), spark bolts ported, moon kind drafted; next: moon-sword"}
