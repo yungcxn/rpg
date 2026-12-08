@@ -185,19 +185,27 @@ pub fn hit_machine(
         self.hit_cue(sound, self.kit().hit.get(.robot), pan);
         return taken;
     }
+    wreck(self, i);
+    return taken;
+}
+
+/// machine i falls: the down sound, scrap and oil burst off, its wreck sound, maybe a soda
+pub fn wreck(self: *Game, i: usize) void {
+    const m = self.robots.middle(i);
+    const foot = m[1] + Game.feet_dy(self.robots.kind[i]);
+    const pan = sfx.pan_of(m[0] - self.player.feet_middle()[0]);
     self.put(.robot_down, sfx.full, pan, 0);
     Effects.burst_off(self, .scrap, m, foot, 8, 1.4);
     Effects.burst_off(self, .oil, m, foot, 4, 1.1);
     self.parts.burst(.spark, .{ m[0], foot + 1 }, foot - m[1], 10, 1.4, 1.6);
-    const wreck = wreck_sound(self.robots.kind[i]);
+    const sound = wreck_sound(self.robots.kind[i]);
     if (self.robots.kind[i] == .tripod) {
         const lens = tripod.lens_at(&self.robots, i);
         const ground = self.robots.feet(i);
         self.parts.burst(.fleck, ground, ground[1] - lens[1], 9, 1.3, 1.2);
     }
-    self.play_at(wreck, m[0]);
+    self.play_at(sound, m[0]);
     if (i % soda_every_robot == 0) Carry.spawn_drop(self, .{ m[0] - 8, m[1] - 8 }, .soda);
-    return taken;
 }
 
 // a crack ticks and sheds a few sparks, a snap cracks loud and throws the plate's scrap

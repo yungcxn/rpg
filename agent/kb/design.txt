@@ -252,7 +252,7 @@ statuses (the user 2026-12-07, q and a; none built yet):
   per stack, a look (sprite ramp shift, own particles, pips beside Fatigue's). A hit adds a
   stack; each stack runs its own timer and drops alone, so the effect degrades step by step.
 - weaknesses per mob (the collie, the grazer...), not only per type, each with a reason from
-  what the mob is (no blood: no poison; conductive: weak to charge); immune, normal or weak.
+  what the mob is (a sealed shell: no poison; conductive: weak to charge); immune, normal or weak.
 - slowness first (moon sword, max 2, mist look); poison (scythe, max 3): health drains steadily
   by the distance the target moves (blood through the veins), never in pulses; burn (fire
   scroll), charge (thunder, to design), Dreck's own crazy debuff (gunked sensors proposed).
@@ -265,6 +265,10 @@ statuses (the user 2026-12-07, q and a; none built yet):
   lures as baited, both on the table. Slowness weaknesses (2026-12-08): crab weak (many little
   sprung legs, the cold mist stiffens the springs), tripod weak (three long jointed legs), kite
   immune (it rides the wind on its reel, the mist sinks below it); the rest normal.
+- status tints (the user 2026-12-08, q and a): still the 16 colors, a tint swaps each for
+  another of them (a map per status: cold for slowness, sap toward green for poison, burn,
+  charge, Dreck's later). Room: the gbuf pixel record grows R16G16 to R16G16B16A16 for a 3 bit
+  status tint; the cell takes its bits from frame ticks (u7 to u5).
 new weapons (the user 2026-12-07): base player weapons have 3 levels.
 - moon sword: broad, not long, slow swing leaving a slowly vanishing mist that slows (the first
   debuff); level 1 one stack, short; 2 enhanced, stacks 2; 3 the heavy shoots a slow, wide slash
@@ -283,6 +287,18 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   smear per level; own body frames only if play asks. References: Chrono Trigger crescents (47,
   48, 79), Terranigma's blue streaks (4), Kirby's crescent beam (16), Ghouls'n Ghosts smoke (9).
 - poison scythe: poison; its heavy moves the whole player in a dash; moves and levels proposed.
+  Fallow (the user 2026-12-08, q and a): the scythe of a field left to rest that never woke up;
+  whatever it cuts slowly stops; its blade sweats a green sap. Machines take poison (blood and
+  poison were never ruled out for them). Poison: max 3, a landed hit adds a stack (level 1 up
+  to 1, 2 up to 2, 3 up to 3), a stack 4 s; each stack drains 1 hp per 48 px the target moves,
+  its own steps and knocks or pulls alike; it can kill. Collie weak (a lean runner, its lines
+  run hot), crab immune (the shell seals the cuts), the rest normal. Moves, the reaper: lights
+  3, a low wide reap (the widest sweep, short reach), a backhand reap, the hook (the tip drags
+  the machine 10 px toward the player); heavy the reaping dash (the player shoots ~48 px along
+  the facing, blade trailing low, cutting each machine passed once, stops at walls, no i
+  frames), heavy2 dashes back, the charged a long dash; motions reap, back reap, hook, dash,
+  spin. Level 3: one heavy press dashes there and straight back, cutting twice. +1 damage and
+  a look a level as every blade.
 - Dreck: a never washed knife, dirty blood splatters everywhere on slashes; an uncommon, crazy
   debuff, hits, combos, heavy and animations, many ideas proposed for all 3 levels.
 - Ebur: a bow with an ivory grip turning into a bow of light over 3 levels that shoots arrows;

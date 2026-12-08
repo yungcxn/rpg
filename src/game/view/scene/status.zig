@@ -12,6 +12,7 @@ const robot = @import("robot.zig");
 pub const cells = struct {
     pub const slow = art.cell(20, 48);
     pub const baited = art.cell(21, 48);
+    pub const poison = art.cell(22, 48);
 };
 
 // the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
@@ -22,6 +23,7 @@ fn cell_of(kind: Status.Kind) ?u32 {
     return switch (kind) {
         .slow => cells.slow,
         .baited => cells.baited,
+        .poison => cells.poison,
         // the player's own: the balm shimmer shows it
         .mend => null,
     };
@@ -65,9 +67,10 @@ pub fn add(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
     }
 }
 
-test "a pip per stack, slow then baited, none for the player's mend" {
+test "a pip per stack, slow, baited and poison, none for the player's mend" {
     const t = std.testing;
     try t.expectEqual(cells.slow, cell_of(.slow).?);
     try t.expectEqual(cells.baited, cell_of(.baited).?);
+    try t.expectEqual(cells.poison, cell_of(.poison).?);
     try t.expectEqual(null, cell_of(.mend));
 }

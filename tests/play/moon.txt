@@ -10,7 +10,8 @@
 # levels 2 and 3 up to two of 3 s; the crab and the tripod one more, the kite none. Level 3:
 # each heavy (also heavy2 and the charged heavy) shoots a crescent of the mist that slows to a
 # drift, passes up to 3 bodies (each hit once, a stack each) and stops at walls. The blade is
-# 2 px broader each level. Sounds are the Bridgebreaker's for now (moon-sounds next).
+# 2 px broader each level. Its own sounds: a stone swing with a cold chime, the mist's hiss as
+# it settles on a machine, the crescent's glide.
 tp 20 25
 clock 12
 weather clear

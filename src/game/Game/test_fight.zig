@@ -308,7 +308,7 @@ test "juice: each weapon swings and hits robots with its own sound" {
         .{ .swing, .clank, .clank },
         .{ .swing_great, .clank_heavy, .clank_heavy },
         .{ .swing_saber, .sizzle_hit, .sizzle_hit },
-        .{ .swing_great, .clank_heavy, .clank_heavy },
+        .{ .moon_swing, .moon_hit, .moon_hit },
     };
     for (std.enums.values(Player.Weapon)[0..combat.blades], want) |w, snd| {
         var g = Game.init_plain(&world_mod.overworld);
@@ -343,6 +343,7 @@ test "juice: the old blades' branch moves start with their own swings" {
         .{ .w = .saber, .stick = .left, .want = .saber_whirl },
         .{ .w = .saber, .late = 4, .want = .saber_late },
         .{ .w = .great, .key = .heavy, .stick = .down, .want = .lunge_great },
+        .{ .w = .moon, .key = .heavy, .stick = .down, .want = .moon_lunge },
     };
     for (cases) |c| {
         var g = Game.init_plain(&world_mod.overworld);
@@ -393,4 +394,45 @@ test "a tap's roll lands when its release falls in the longest hit stop" {
     g.hit_stop = 14;
     for (0..pad.roll_ticks) |_| g.step(r.sample(.{}, .world, .empty));
     try std.testing.expectEqual(Player.Mode.roll, g.player.mode);
+}
+
+test "poison: a machine standing still keeps its hp, one moved loses it by the px and falls" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    _ = robot_target(&g, 60);
+    const c = Game.Status.Carrier.robot(0);
+    for (0..3) |_| g.statuses.add(c, .poison, 60_000, 3);
+    const hp = g.robots.hp[0];
+    for (0..30) |_| g.step(.empty);
+    try t.expectEqual(hp, g.robots.hp[0]);
+
+    for (0..16) |_| {
+        g.robots.pos[0][0] += 2;
+        g.step(.empty);
+    }
+    try t.expectEqual(hp - 2, g.robots.hp[0]);
+
+    var fell = false;
+    while (g.robots.alive(0)) {
+        g.robots.pos[0][0] += 2;
+        g.step(.empty);
+        fell = g.sounds.contains(.robot_down);
+    }
+    try t.expect(fell and g.robots.state[0] == .down);
+}
+
+test "poison: a machine left behind rests at home fresh, its stacks gone, the trip not drained" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    _ = robot_target(&g, 60);
+    const c = Game.Status.Carrier.robot(0);
+    for (0..3) |_| g.statuses.add(c, .poison, 60_000, 3);
+    g.step(.empty);
+    g.robots.pos[0][0] += 120;
+    const far = art.tile_px * @as(f32, @floatFromInt(world_mod.w - 8));
+    g.player.place(.{ far, far / 2 });
+    g.step(.empty);
+    try t.expect(g.robots.alive(0));
+    try t.expectEqual(g.robots.row(0).hp, g.robots.hp[0]);
+    try t.expectEqual(0, g.statuses.stacks(c, .poison));
 }

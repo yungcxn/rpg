@@ -67,6 +67,7 @@ pub const Kind = enum(u8) {
     scent,
     blade_hit,
     paint,
+    sap,
 };
 
 // a palette color and a shape in one byte
@@ -414,6 +415,15 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .drag = 0.93,
         .sway = 1,
         .wind = 0.01,
+    },
+    // Fallow's sap dripping off a poisoned body: a lime bead stretching as it falls, gone green
+    .sap = .{
+        .steps = &.{
+            look(.lime, .dot), look(.lime, .tall), look(.green, .tall), look(.green, .dot),
+        },
+        .life = .{ 24, 32 },
+        .gravity = 0.07,
+        .grip = 0,
     },
     // red flung off the coat's lining as it flares: a short arc, darkening as it lands
     .blood = .{

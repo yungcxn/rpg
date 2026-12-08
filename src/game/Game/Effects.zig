@@ -15,6 +15,7 @@ pub const crown_bottom = 31;
 pub const ember_every = 30;
 // a slowed machine's mist: one wisp this many ticks apart, halved with two stacks
 const status_mist_every = 12;
+const status_sap_every = 18;
 pub const zap_extra = 4;
 pub const arc_z = 5;
 pub const contact_px = 6;
@@ -177,19 +178,27 @@ pub fn spawn_embers(self: *Game) void {
     p.emit(.ember, .{ fl.at[0] + p.range(-1, 1), fl.foot }, fl.foot - fl.at[1], v);
 }
 
-// a slowed machine sheds the moon's cold mist: sparse wisps sinking off its body, more a stack
-pub fn spawn_status_mist(self: *Game) void {
+// a machine under a status sheds its own particles, more a stack: the moon's cold mist
+// sinking off its body, Fallow's sap dripping from it
+pub fn spawn_status_parts(self: *Game) void {
     const p = &self.parts;
     const r = &self.robots;
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
-        const slow = self.statuses.stacks(Game.Status.Carrier.robot(i), .slow);
-        if (slow == 0) continue;
-        if ((self.tick + i * 3) % (status_mist_every / @as(u32, slow)) != 0) continue;
+        const c = Game.Status.Carrier.robot(i);
         const b = r.body_of(i);
-        const at = [2]f32{ b[0] + p.range(0, b[2]), b[1] + b[3] };
-        const v = [3]f32{ p.range(-0.08, 0.08), 0, -p.range(0.04, 0.1) };
-        p.emit(.mist, at, p.range(b[3] * 0.4, b[3]), v);
+        const slow: u32 = self.statuses.stacks(c, .slow);
+        if (slow > 0 and (self.tick + i * 3) % (status_mist_every / slow) == 0) {
+            const at = [2]f32{ b[0] + p.range(0, b[2]), b[1] + b[3] };
+            const v = [3]f32{ p.range(-0.08, 0.08), 0, -p.range(0.04, 0.1) };
+            p.emit(.mist, at, p.range(b[3] * 0.4, b[3]), v);
+        }
+        const sap: u32 = self.statuses.stacks(c, .poison);
+        if (sap > 0 and (self.tick + i * 5) % (status_sap_every / sap) == 0) {
+            const at = [2]f32{ b[0] + p.range(1, b[2] - 1), b[1] + b[3] };
+            const v = [3]f32{ p.range(-0.05, 0.05), 0, 0 };
+            p.emit(.sap, at, p.range(b[3] * 0.3, b[3] * 0.7), v);
+        }
     }
 }
 
