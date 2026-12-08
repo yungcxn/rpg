@@ -28,8 +28,8 @@ const origin_out = @extern(*addrspace(.output) @Vector(2, f32), .{
     .name = "origin",
     .decoration = .{ .location = 3 },
 });
-// the tint varying: the solid tint in its low 4 bits, the chill above them
-pub const chill_shift = 4;
+// the tint varying: the solid tint in its low 4 bits, the status tint (Cell.tint) above them
+pub const status_shift = 4;
 const tint_out = @extern(*addrspace(.output) u32, .{
     .name = "tint",
     .decoration = .{ .location = 4 },
@@ -75,7 +75,7 @@ export fn main() callconv(.spirv_vertex) void {
             L.put(L.Quad, "feet_up", L.get(L.Size, "feet_up", s.size)) |
             L.put(L.Quad, "menu", L.get(L.Size, "menu", s.size));
         origin = .{ s.x, s.y };
-        tint = L.get(L.Size, "tint", s.size) | L.get(L.Cell, "chill", s.cell) << chill_shift;
+        tint = L.get(L.Size, "tint", s.size) | L.get(L.Cell, "tint", s.cell) << status_shift;
         const block = L.get(L.Size, "block", s.size) != 0;
         on = if (block) 0.0 else @floatFromInt(L.get(L.Cell, "present", s.cell));
     }

@@ -11,7 +11,7 @@ const Renderer = @import("../../Renderer.zig");
 const require_success = util.require_success;
 const ZVkError = util.ZVkError;
 
-pub const gbuf_format = c.VK_FORMAT_R16G16_UNORM;
+pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
 pub const shadow_format = c.VK_FORMAT_R16G16_UNORM;
 
 // both targets are blended into and sampled; vulkan does not promise that for every format

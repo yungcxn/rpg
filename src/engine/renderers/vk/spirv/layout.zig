@@ -50,9 +50,9 @@ pub const Cell = packed struct(u32) {
     frames_minus1: u2 = 0,
     axis_y: bool = false,
     flip: bool = false,
-    ticks: u7 = 0,
-    // its colors one step cold (the game's cold table in `Remaps`): a status on the sprite
-    chill: bool = false,
+    ticks: u5 = 0,
+    // its colors swapped by a status tint map (`Remaps.tints`), 0 none
+    tint: u3 = 0,
     // animated art pixel sparkles, for water
     shimmer: bool = false,
     // pixels of glowing palette colors (push `flags` glow mask) shine regardless of light
@@ -166,34 +166,44 @@ pub fn luma_of(c: u32) f32 {
     return r / 255.0 * 0.3 + g / 255.0 * 0.59 + b / 255.0 * 0.11;
 }
 
-// each palette index's warm counterpart (lit by a warm light) and cold one (a chilled sprite),
-// 4 bits each, index i in word i / 8 (16 bytes, so std140 lays it out like the cpu)
-pub const Warm = extern struct {
+// a sprite's status tints (`Cell.tint`), 0 none
+pub const tints_max = 8;
+
+// a palette swap: index i's counterpart in 4 bits of word i / 8 (16 bytes: std140 strides
+// arrays by 16, so the cpu lays it out alike)
+pub const Remap = extern struct {
     // plain fields: an array member would need 16 byte alignment in a uniform block
     lo: u32 = 0,
     hi: u32 = 0,
-    cold_lo: u32 = 0,
-    cold_hi: u32 = 0,
+    pad0: u32 = 0,
+    pad1: u32 = 0,
 
-    pub fn of(warm: *const [16]u4, cold: *const [16]u4) Warm {
-        var w: Warm = .{};
-        for (warm, cold, 0..) |v, c, i| {
+    pub fn of(to: *const [16]u4) Remap {
+        var r: Remap = .{};
+        for (to, 0..) |v, i| {
             const shift: u5 = @intCast(i % 8 * 4);
-            if (i < 8) {
-                w.lo |= @as(u32, v) << shift;
-                w.cold_lo |= @as(u32, c) << shift;
-            } else {
-                w.hi |= @as(u32, v) << shift;
-                w.cold_hi |= @as(u32, c) << shift;
-            }
+            if (i < 8) r.lo |= @as(u32, v) << shift else r.hi |= @as(u32, v) << shift;
         }
-        return w;
+        return r;
+    }
+};
+
+// each palette index's warm counterpart (lit by a warm light), and its counterpart under each
+// status tint (tint 0 maps every index to itself)
+pub const Remaps = extern struct {
+    warm: Remap,
+    tints: [tints_max]Remap,
+
+    pub fn of(warm: *const [16]u4, tints: *const [tints_max][16]u4) Remaps {
+        var r: Remaps = .{ .warm = .of(warm), .tints = undefined };
+        for (&r.tints, tints) |*t, to| t.* = .of(&to);
+        return r;
     }
 };
 
 pub const Lights = extern struct {
     items: [max_lights]PackedLight,
-    warm: Warm,
+    remaps: Remaps,
 };
 
 // an impact frame: the whole frame in ink and snow (a big hit's flash)
@@ -318,20 +328,22 @@ test "packed light keeps whole and half px, luma and warm" {
     try std.testing.expectEqual(16, @sizeOf(PackedLight));
 }
 
-test "warm and cold tables pack 4 bits per index" {
+test "the warm and tint maps pack 4 bits per index, 16 bytes a map" {
     const std = @import("std");
     var t: [16]u4 = undefined;
-    var c: [16]u4 = undefined;
-    for (&t, &c, 0..) |*v, *k, i| {
-        v.* = @intCast(15 - i);
-        k.* = @intCast(i);
-    }
-    const w = Warm.of(&t, &c);
+    for (&t, 0..) |*v, i| v.* = @intCast(15 - i);
+    var tints: [tints_max][16]u4 = @splat(std.simd.iota(u4, 16));
+    tints[2] = t;
+    const r = Remaps.of(&t, &tints);
     for (0..16) |i| {
-        const word = if (i < 8) w.lo else w.hi;
-        const cold = if (i < 8) w.cold_lo else w.cold_hi;
+        const shift: u5 = @intCast(i % 8 * 4);
         const want: u32 = 15 - @as(u32, @intCast(i));
-        try std.testing.expectEqual(want, word >> @intCast(i % 8 * 4) & 15);
-        try std.testing.expectEqual(@as(u32, @intCast(i)), cold >> @intCast(i % 8 * 4) & 15);
+        const warm = if (i < 8) r.warm.lo else r.warm.hi;
+        const same = if (i < 8) r.tints[0].lo else r.tints[0].hi;
+        const swapped = if (i < 8) r.tints[2].lo else r.tints[2].hi;
+        try std.testing.expectEqual(want, warm >> shift & 15);
+        try std.testing.expectEqual(@as(u32, @intCast(i)), same >> shift & 15);
+        try std.testing.expectEqual(want, swapped >> shift & 15);
     }
+    try std.testing.expectEqual(16 * (1 + tints_max), @sizeOf(Remaps));
 }

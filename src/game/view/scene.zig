@@ -247,9 +247,9 @@ fn add_robots(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void 
             const drawn = tripod.drawn(game, i);
             if (!cull.casts_in(drawn.legs, cam, view)) continue;
             const key = cull.feet(drawn.legs);
-            dyn.add_keyed(status.chilled(game, i, drawn.legs), key);
+            dyn.add_keyed(status.tinted(game, i, drawn.legs), key);
             if (drawn.head) |h| {
-                dyn.add_keyed(status.chilled(game, i, h), key + key_bias.tripod_head);
+                dyn.add_keyed(status.tinted(game, i, h), key + key_bias.tripod_head);
             }
             if (drawn.lens) |l| dyn.add_keyed(l, key + key_bias.tripod_lens);
             robot.poise_bar(dyn, &game.robots, i, key);
@@ -257,7 +257,7 @@ fn add_robots(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void 
             status.add(dyn, game, i, key);
             continue;
         }
-        const sp = status.chilled(game, i, robot.sprite(game, i));
+        const sp = status.tinted(game, i, robot.sprite(game, i));
         if (!cull.casts_in(sp, cam, view)) continue;
         dyn.add_keyed(sp, cull.feet(sp));
         robot.poise_bar(dyn, &game.robots, i, cull.feet(sp));

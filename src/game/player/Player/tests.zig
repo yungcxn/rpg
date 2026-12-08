@@ -404,7 +404,7 @@ test "the wolf's overlays: claws for its claws and howl, a two paw rake for the 
     p.form = .wolf;
     for ([_]Move{ .light1, .light2, .light3, .howl }) |m| {
         p.move = m;
-        const claws = art.sword.block(combat.blades, .swing);
+        const claws = art.sword.block(art.sword.claws, .swing);
         try testing.expectEqual(claws, p.blade_block());
     }
     for ([_]Move{ .heavy, .charge, .charged }) |m| {
@@ -583,9 +583,9 @@ test "the right hand swaps only while free, round the blades and the owned scrol
     p.update(.{ .swap = true }, &overworld.solid);
     try testing.expect(!p.events.swapped and p.weapon == .great);
     _ = until_free(&p, .{}, 200);
-    for (0..3) |_| p.update(.{ .swap = true }, &overworld.solid);
+    for (0..combat.blades - 1) |_| p.update(.{ .swap = true }, &overworld.solid);
     try testing.expectEqual(Weapon.rusty, p.weapon);
-    const order = [_]Weapon{ .rusty, .great, .saber, .spark, .burst, .moon };
+    const order = [_]Weapon{ .rusty, .great, .saber, .spark, .burst, .moon, .scythe };
     const cycle: combat.Cycle = .{ .order = order, .len = 4 };
     for ([_]Weapon{ .great, .saber, .spark, .rusty }) |want| {
         p.update(.{ .swap = true, .cycle = cycle }, &overworld.solid);

@@ -8,11 +8,11 @@ const wolf = @import("wolf.zig");
 const draw = "tap swap\nstep 2\ntap swap\nstep 2\ntap swap\nstep 2\n";
 const chain = "tap attack\nstep 30\ntap attack\nstep 40\ntap heavy\nstep 50\ntap heavy\nstep 80\n";
 const clips = [_]wolf.Clip{
-    .{ .name = "swings", .human = true, .script = draw ++ "moon 2\n" ++ chain },
-    .{ .name = "hits", .human = true, .at = .{ .machine = 24 }, .script = draw ++ "moon 2\n" ++
-        "tap attack\nstep 80\ntap attack\nstep 80\ntap heavy\nstep 100\n" },
+    .{ .name = "swings", .human = true, .script = draw ++ "level moon 2\n" ++ chain },
+    .{ .name = "hits", .human = true, .at = .{ .machine = 24 }, .script = draw ++
+        "level moon 2\ntap attack\nstep 80\ntap attack\nstep 80\ntap heavy\nstep 100\n" },
     .{ .name = "crescent", .human = true, .at = .{ .machine = 90 }, .script = draw ++
-        "moon 3\ntap heavy\nstep 140\ntap heavy\nstep 140\n" },
+        "level moon 3\ntap heavy\nstep 140\ntap heavy\nstep 140\n" },
 };
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {

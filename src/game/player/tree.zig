@@ -35,8 +35,9 @@ pub const start_stamina = 100;
 pub const Buy = enum { bought, owned, locked, too_dear };
 
 owned: Owned = .empty,
-// shortcut: the moon sword has no twig yet (tree-new-weapons): ctl moon <level> sets its level
-moon_gain: u2 = 0,
+// shortcut: the new weapons have no twig yet (tree-new-weapons): ctl level <class> <1-3> sets
+// theirs
+twigless: std.EnumArray(Class, u2) = .initFill(0),
 tools: std.EnumSet(Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
 strains: std.EnumSet(Form) = .empty,
@@ -127,9 +128,12 @@ pub fn level(self: *const Tree, track: Track) u3 {
     return best;
 }
 
+/// the classes with no twig yet: their level is `twigless`
+pub const twigless_classes: std.EnumSet(Class) = .initMany(&.{ .moon, .fallow });
+
 /// a class's blade level (kb/design.txt blade levels): 1, 2 with its rule node, 3 with its second
 pub fn blade_level(self: *const Tree, class: Class) u2 {
-    if (class == .moon) return 1 + self.moon_gain;
+    if (twigless_classes.contains(class)) return 1 + self.twigless.get(class);
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
 }

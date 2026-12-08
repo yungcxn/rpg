@@ -1,6 +1,6 @@
 # moon sword playtest, dev start, noon, open ground with machines near:
 #   zig run agent/tools/ctl.zig -- --launch --float @tests/play/moon.txt (release fast per
-#   playbooks/play-test.txt); levels: change the `moon 3` line to 1 or 2 (no tree twig yet)
+#   playbooks/play-test.txt); levels: change the `level moon 3` line to 1 or 2 (no tree twig yet)
 # try: the moon sword is the 4th right hand class (the dark blade sign; swap key / Right arrow
 # cycles to it, this script already holds it). Light chain of two and the heavy swing like the
 # Bridgebreaker's, a quarter slower and 2 px shorter, no armor. Every swing leaves a band of
@@ -22,4 +22,4 @@ step 2
 tap swap
 step 2
 expect weapon=moon
-moon 3
+level moon 3

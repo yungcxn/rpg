@@ -18,6 +18,9 @@ tap swap
 step 2
 expect weapon=moon
 tap swap
+step 2
+expect weapon=scythe
+tap swap
 step 1
 expect weapon=spark
 tap attack

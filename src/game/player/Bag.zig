@@ -536,14 +536,15 @@ test "the bag: a ring refused on the right row, set down on food goes to the gri
     bag.at = first_grid + 1;
     try t.expectEqual(Event.use, bag.press(&inv));
     try t.expectEqual(@as(?u8, 0), food_index(&inv, bag.at));
-    bag.at = first_right + 4;
+    bag.at = first_right + combat.blades;
     try t.expectEqual(Event.lifted, bag.press(&inv));
     bag.at = first_grid;
     try t.expectEqual(Event.refused, bag.press(&inv));
     bag.at = first_right;
     try t.expectEqual(Event.dropped, bag.press(&inv));
     const W = combat.Weapon;
-    try t.expectEqualSlices(W, &.{ .spark, .rusty, .great, .saber, .moon }, inv.right.owned());
+    const want = [_]W{ .spark, .rusty, .great, .saber, .moon, .scythe };
+    try t.expectEqualSlices(W, &want, inv.right.owned());
 }
 
 test "the arrows: the hands row as one line, up and down to the nearest slot by x" {

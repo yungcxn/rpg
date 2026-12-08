@@ -4,7 +4,7 @@ const std = @import("std");
 
 pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, werewolf };
 
-pub const Class = enum(u3) {
+pub const Class = enum(u4) {
     hedgecutter,
     bridgebreaker,
     wren,
@@ -13,6 +13,7 @@ pub const Class = enum(u3) {
     boulderhead,
     chain,
     moon,
+    fallow,
 };
 pub const Form = enum(u2) { cyborg, vampire, werewolf, leopard };
 pub const Tool = enum(u3) { overdrive_punch, beam_saber, bat_swarm, blood_shield, howl };

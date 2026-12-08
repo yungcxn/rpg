@@ -61,12 +61,35 @@ pub const ramps = [16]Ramp{
     .{ .down = .sky, .up = .snow },
 };
 
-// a chilled sprite (a status: the moon's slowing mist) one step toward sky and blue: warm hues
-// go to their cold neighbour, the cold ones and the extremes stay. indexed by `Color`
+// status tints (kb/design.txt status tints): each color of a tinted sprite swaps for another of
+// the 16, by the tint's map. a cell carries one in 3 bits (Cell.tint), none draws it as is
+pub const Tint = enum(u3) { none, cold, sap };
+
+// slowed (the moon's mist) one step toward sky and blue: warm hues go to their cold neighbour,
+// the cold ones and the extremes stay. indexed by `Color`
 pub const cold = [16]Color{
     .clear, .ink,  .navy, .navy, .purple, .purple, .blue, .pink,
     .green, .snow, .blue, .blue, .purple, .sky,    .snow, .snow,
 };
+
+// poisoned (Fallow's sap) toward green: hues to green, light ones to lime; the darks, purple
+// and the snow glints stay. indexed by `Color`
+pub const sap = [16]Color{
+    .clear, .ink,  .wine,   .navy,  .green, .green, .green, .lime,
+    .lime,  .lime, .purple, .green, .green, .lime,  .lime,  .snow,
+};
+
+pub fn map_of(t: Tint) [16]Color {
+    return switch (t) {
+        .none => same: {
+            var out: [16]Color = undefined;
+            for (&out, 0..) |*o, i| o.* = @fromBackingInt(@as(u4, @intCast(i)));
+            break :same out;
+        },
+        .cold => cold,
+        .sap => sap,
+    };
+}
 
 // how each color looks in warm (lantern) light: its warm neighbour, reddish to yellowish.
 // indexed by `Color`; lit pixels dither toward it by the warm light's share

@@ -8,8 +8,9 @@ const Recorder = @This();
 
 // commands that change the sim (the rest only read it or drive the window)
 const sim_commands = [_][]const u8{
-    "tp",   "clock", "weather", "give",  "scariness", "cards",
-    "form", "fresh", "dev",     "robot", "kind",
+    "tp",    "clock", "weather", "give",  "scariness", "cards",
+    "form",  "fresh", "dev",     "robot", "kind",      "status",
+    "level",
 };
 
 out: *std.Io.Writer,
