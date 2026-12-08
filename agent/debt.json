@@ -46,11 +46,6 @@
       "note": ""
     },
     {
-      "at": "2026-12-05 00:00",
-      "what": "the ui uses 751 of max_ui 768 sprites with every window open (lane font2, keys mode): 17 left; raise max_ui or count before the next window grows",
-      "note": ""
-    },
-    {
       "at": "2026-12-06 02:07",
       "secs": 10.911,
       "budget": 10,
@@ -121,17 +116,7 @@
     },
     {
       "at": "2026-12-08 02:30",
-      "what": "shortcut: the moon sword swings with the Bridgebreaker's sounds (sounds/weapons.zig great_pick) until moon-sounds",
-      "note": ""
-    },
-    {
-      "at": "2026-12-08 02:30",
       "what": "shortcut: the moon sword's level is Tree.moon_gain, set by ctl moon <1-3>, until tree-new-weapons gives it a twig",
-      "note": ""
-    },
-    {
-      "at": "2026-12-08 02:30",
-      "what": "shortcut: the moon slash (Shots .moon) plays the spark's launch and hit sounds, the mist none, until moon-sounds",
       "note": ""
     }
   ]

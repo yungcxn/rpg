@@ -56,7 +56,7 @@
       "notes": [
         "ctl --launch --float @tests/play/moon.txt (header: what to try, levels by its moon line)",
         "q: slow enough? mist drift and fade (2 s) readable? crescent speed, width, 3 bodies?",
-        "sounds are the great sword's until moon-sounds"
+        "sounds accepted 12-08 (moon-sounds)"
       ]
     },
     {
@@ -516,17 +516,6 @@
       "est": 120
     },
     {
-      "id": "moon-sounds",
-      "title": "moon sword sounds: swing, hit, mist hiss, the shot",
-      "state": "ready",
-      "at": "2026-12-08 01:50",
-      "after": [],
-      "notes": [
-        "playbooks/sound.txt; a listen page before | after; cold, stone, sleepy"
-      ],
-      "est": 120
-    },
-    {
       "id": "night-readability",
       "title": "night readability: the forms and the world go ink",
       "state": "idea",
@@ -622,6 +611,19 @@
       "est": 180
     },
     {
+      "id": "status-tint",
+      "title": "status tints: gbuf R16G16B16A16, a 3 bit tint, a palette map each",
+      "state": "ready",
+      "at": "2026-12-08 11:45",
+      "after": [],
+      "notes": [
+        "kb/design.txt status tints; chill bit becomes the tint (Cell, gbuf, scene_vertex)",
+        "maps: cold as built, sap toward green for poison; check no cell frame past 31 ticks",
+        "gate --gpu and --perf (bandwidth); goldens re-blessed only on the tint field"
+      ],
+      "est": 180
+    },
+    {
       "id": "death-screen",
       "title": "death screen (still air), hands and tree",
       "state": "idea",
@@ -642,6 +644,19 @@
         "decided 2026-12-04 kb/features.txt 163-164",
         "strips for human, wolf, cyborg, vampire, leopard",
         "audit agent/crew/lost-work-1/result.txt"
+      ],
+      "est": 240
+    },
+    {
+      "id": "fallow-scythe",
+      "title": "Fallow in game: reaper moves, the dash, poison stacks by level",
+      "state": "ready",
+      "at": "2026-12-08 11:20",
+      "after": [],
+      "notes": [
+        "kb/design.txt Fallow; Weapon .scythe after moon in the cycle, ctl level as moon",
+        "hook drags 10 px; dash 48 px passes machines once, walls stop; L3 heavy goes back",
+        "body motions borrowed until fallow-looks; hud and bag sign"
       ],
       "est": 240
     },
@@ -703,17 +718,6 @@
       "est": 300
     },
     {
-      "id": "poison-scythe",
-      "title": "poison scythe: poison by movement, a heavy that dashes the player",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "propose moves and levels first (q and a); poison max 3, steady drain by distance moved"
-      ],
-      "est": 300
-    },
-    {
       "id": "scrolls-overhaul",
       "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
       "state": "ready",
@@ -732,6 +736,19 @@
       "after": [],
       "notes": [
         "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
+      ],
+      "est": 300
+    },
+    {
+      "id": "fallow-looks",
+      "title": "Fallow looks: 3 blade levels, smear, 5 body motions, sap effects",
+      "state": "ready",
+      "at": "2026-12-08 11:20",
+      "after": [],
+      "notes": [
+        "ask which references first (catalog.txt); page per playbooks/art.txt",
+        "motions reap, back reap, hook, dash, spin; green sap, a field left to rest",
+        "sap drips (particles .sap lime to green) vanish on grass: judge with the looks"
       ],
       "est": 300
     },
@@ -1339,6 +1356,19 @@
       "est": 120
     },
     {
+      "id": "fallow-sounds",
+      "title": "Fallow sounds: reap, hook, dash, poison drip, hits",
+      "state": "ready",
+      "at": "2026-12-08 11:20",
+      "after": [
+        "fallow-scythe"
+      ],
+      "notes": [
+        "playbooks/sound.txt; a listen page as moon-sounds (tests/moon.zig pattern)"
+      ],
+      "est": 120
+    },
+    {
       "id": "morph-items",
       "title": "every morph ring becomes its own specialized non-ring item",
       "state": "idea",
@@ -1457,19 +1487,6 @@
       ]
     },
     {
-      "id": "debt-max-ui-stale",
-      "title": "debt.json: the ui budget line says 751 of max_ui 768",
-      "state": "idea",
-      "at": "2026-12-06 21:15",
-      "after": [
-        "agent-lean-cut"
-      ],
-      "notes": [
-        "scene.max_ui is 928; the bag excludes talk and menu (windows test)",
-        "re-measure (bag at 262 wide, talk + menu) and rewrite or drop the debt line"
-      ]
-    },
-    {
       "id": "kb-stale-lines",
       "title": "stale or cut kb lines found by the lost-work audit",
       "state": "idea",
@@ -1488,7 +1505,7 @@
       "state": "idea",
       "at": "2026-12-08 01:50",
       "after": [
-        "poison-scythe",
+        "fallow-scythe",
         "dreck-knife",
         "ebur-bow",
         "cat-gun"

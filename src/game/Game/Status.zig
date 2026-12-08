@@ -15,6 +15,8 @@ pub const Kind = enum(u2) {
     mend,
     // Ragebait's scent: the herd goes for the bait
     baited,
+    // Fallow's sap: each stack drains hp by the distance the carrier moves
+    poison,
 };
 
 /// a mob's standing against a status, from what it is
@@ -26,7 +28,10 @@ pub const rules = std.EnumArray(Kind, Rule).init(.{
     .mend = .{ .max = 6, .ticks = 60 },
     // set again every tick the scent reaches it: the pull ends with the scent
     .baited = .{ .max = 1, .ticks = 1 },
+    .poison = .{ .max = 3, .ticks = 4 * 60 },
 });
+/// px a carrier moves for one poison stack to drain a hp
+pub const poison_px = 48;
 pub const max_stacks = 6;
 
 /// who carries it: the player, or machine i as robot(i)
@@ -54,6 +59,11 @@ pub const Drop = struct { carrier: Carrier, kind: Kind, n: u3 };
 entries: [capacity]Entry = @splat(.{}),
 // the ticks a slowed carrier still owes: it acts when a whole one has gathered
 owed: [robots_max + 1]f32 = @splat(0),
+// where each carrier stood last tick, and the poisoned px times stacks not yet drained; a
+// carrier freshly poisoned is unplaced until its next drain notes where it stands
+last: [robots_max + 1][2]f32 = @splat(.{ 0, 0 }),
+walked: [robots_max + 1]f32 = @splat(0),
+unplaced: std.StaticBitSet(robots_max + 1) = .empty,
 
 /// a machine kind's standing against a status: from what it is
 pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
@@ -66,6 +76,13 @@ pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
             // it rides the wind on its reel line: the mist sinks below it
             .kite => .immune,
             .grazer, .collie, .banger, .pigeonhole => .normal,
+        },
+        .poison => switch (k) {
+            // a lean runner: its lines run hot and carry the sap fast
+            .collie => .weak,
+            // the shell seals the cuts: the sap never gets in
+            .crab => .immune,
+            .grazer, .banger, .tripod, .kite, .pigeonhole => .normal,
         },
         .mend => .immune,
         .baited => .normal,
@@ -116,6 +133,7 @@ pub fn add(s: *Status, c: Carrier, kind: Kind, ticks: u16, max: u3) void {
     const k = s.find(c, kind) orelse for (s.entries, 0..) |e, free| {
         if (e.stacks == 0) {
             s.entries[free] = .{ .carrier = c, .kind = kind };
+            if (kind == .poison) s.unplaced.set(@backingInt(c));
             break free;
         }
     } else unreachable;
@@ -135,6 +153,28 @@ pub fn clear(s: *Status, c: Carrier) void {
         e.stacks = 0;
     };
     s.owed[@backingInt(c)] = 0;
+    s.walked[@backingInt(c)] = 0;
+}
+
+/// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
+/// pulls); called every tick for every carrier; a fresh poison counts from where its first
+/// drain finds the carrier
+pub fn drain(s: *Status, c: Carrier, at: [2]f32) u8 {
+    const k = @backingInt(c);
+    const from = s.last[k];
+    s.last[k] = at;
+    const n = s.stacks(c, .poison);
+    const placed = !s.unplaced.isSet(k);
+    s.unplaced.unset(k);
+    if (n == 0 or !placed) {
+        s.walked[k] = 0;
+        return 0;
+    }
+    const moved = std.math.hypot(at[0] - from[0], at[1] - from[1]);
+    s.walked[k] += moved * @as(f32, @floatFromInt(n));
+    const hp = @floor(s.walked[k] / poison_px);
+    s.walked[k] -= hp * poison_px;
+    return @intFromFloat(@min(hp, 255));
 }
 
 /// one tick: every stack's clock runs, the ones at their end drop; `out` gets each entry's drops
@@ -199,6 +239,57 @@ test "a slowed machine acts on 3 of 4 ticks with one stack, 2 of 4 with two; wea
     try t.expectEqual(3, max_for(.crab, .slow));
     try t.expectEqual(0, max_for(.kite, .slow));
     try t.expectEqual(2, max_for(.grazer, .slow));
+}
+
+test "poison drains a hp per 48 px a stack, nothing standing still; collie weak, crab immune" {
+    var s: Status = .{};
+    const c = Carrier.robot(1);
+    try t.expectEqual(0, s.drain(c, .{ 100, 100 }));
+    s.add(c, .poison, 600, 3);
+    try t.expectEqual(0, s.drain(c, .{ 900, 900 }));
+    try t.expectEqual(0, s.drain(c, .{ 930, 900 }));
+    try t.expectEqual(1, s.drain(c, .{ 930, 920 }));
+    for (0..50) |_| try t.expectEqual(0, s.drain(c, .{ 930, 920 }));
+    s.add(c, .poison, 600, 3);
+    s.add(c, .poison, 600, 3);
+    try t.expectEqual(1, s.drain(c, .{ 930, 936 }));
+    try t.expectEqual(3, s.drain(c, .{ 930, 888 }));
+    s.clear(c);
+    try t.expectEqual(0, s.drain(c, .{ 0, 0 }));
+    try t.expectEqual(4, max_for(.collie, .poison));
+    try t.expectEqual(0, max_for(.crab, .poison));
+    try t.expectEqual(3, max_for(.grazer, .poison));
+}
+
+// the drain meter's invariant over any walk: the hp drained times poison_px plus what it still
+// holds is every px moved times the stacks then, and it holds less than a hp
+test "poison fuzz: the drain never loses or invents a px" {
+    var prng = std.Random.DefaultPrng.init(0x5a9);
+    const random = prng.random();
+    var s: Status = .{};
+    var out: [capacity]Drop = undefined;
+    const c = Carrier.robot(4);
+    var at = [2]f32{ 200, 200 };
+    _ = s.drain(c, at);
+    var weighted: f32 = 0;
+    var drained: f32 = 0;
+    var was: f32 = 0;
+    for (0..20_000) |_| {
+        const ticks = random.intRangeAtMost(u16, 1, 90);
+        if (random.uintLessThan(u8, 20) == 0) s.add(c, .poison, ticks, 3);
+        _ = s.tick(&out);
+        const n: f32 = @floatFromInt(s.stacks(c, .poison));
+        const dx: f32 = @floatFromInt(random.intRangeAtMost(i8, -6, 6));
+        at[0] += dx;
+        const fresh = was == 0 and n > 0;
+        was = n;
+        weighted = if (n == 0 or fresh) 0 else weighted + @abs(dx) * n;
+        if (n == 0 or fresh) drained = 0;
+        drained += @floatFromInt(s.drain(c, at));
+        const held = s.walked[@backingInt(c)];
+        try t.expect(held >= 0 and held < poison_px);
+        try t.expectEqual(weighted, drained * poison_px + held);
+    }
 }
 
 test "carriers and kinds keep apart; a cleared carrier keeps nothing; immune takes no stack" {

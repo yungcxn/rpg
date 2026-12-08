@@ -54,7 +54,6 @@ pub const Spec = struct {
     glow_z: f32,
 };
 
-// shortcut: moon plays the spark's sounds until moon-sounds
 pub const specs = std.EnumArray(Kind, Spec).init(.{
     .spark = .{
         .speeds = &steady(3.5, 45),
@@ -76,8 +75,8 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .pierce = 3,
         .poise = 2,
         .status = full_mist,
-        .launch = .bolt,
-        .hit = .bolt_hit,
+        .launch = .moon_shot,
+        .hit = .moon_shot_hit,
         .trail = .mist,
         .shards = .mist,
         .glow_z = 16,
@@ -98,6 +97,7 @@ fn mist_of(status: Inflict) Spec {
         .up = 6,
         .status = status,
         .cloud = true,
+        .hit = .mist_hiss,
         .trail = .mist,
         .shards = .mist,
         .glow_z = 6,
@@ -253,7 +253,7 @@ fn strike(game: *Game, i: usize) bool {
             },
             .robot => |r| {
                 _ = Hits.hit_robot(game, r, s.damage[i], spec.poise, s.back(i), spec.hit.?);
-                inflict(game, r, spec);
+                _ = inflict(game, r, spec);
                 s.struck[i].set(r);
             },
         }
@@ -276,22 +276,26 @@ fn strike_player(game: *Game, i: usize, spec: Spec) bool {
     return true;
 }
 
-fn inflict(game: *Game, r: usize, spec: Spec) void {
-    const status = spec.status orelse return;
-    if (!game.robots.alive(r)) return;
+/// whether the machine took the status (an immune one does not)
+fn inflict(game: *Game, r: usize, spec: Spec) bool {
+    const status = spec.status orelse return false;
+    if (!game.robots.alive(r)) return false;
     const most = Status.max_of(game.robots.kind[r], status.kind, status.max);
     game.statuses.add(.robot(r), status.kind, status.ticks, most);
+    return most > 0;
 }
 
-// a cloud over machines: each takes its status once; the dummy and objects are passed by
+// a cloud over machines: each takes its status once, heard as it settles; the dummy and
+// objects are passed by
 fn settle(game: *Game, i: usize, spec: Spec) void {
     const s = &game.shots;
     const area = s.box(i);
     for (0..game.robots.n) |r| {
         if (s.struck[i].isSet(r) or !game.robots.alive(r)) continue;
         if (!Hits.overlap(area, game.robots.body_of(r))) continue;
-        inflict(game, r, spec);
         s.struck[i].set(r);
+        if (!inflict(game, r, spec)) continue;
+        if (spec.hit) |sound| game.play_at(sound, game.robots.middle(r)[0]);
     }
 }
 
@@ -377,6 +381,21 @@ test "shots: the moon slash passes two machines, hits each once and slows them" 
         const most = Status.max_for(g.robots.kind[r], .slow);
         try t.expectEqual(@min(most, 1), g.statuses.stacks(.robot(r), .slow));
     }
+}
+
+test "shots: the mist hisses as it slows a machine, never over one immune to it" {
+    var g = Game.init_plain(&world_mod.overworld);
+    const m = two_grazers(&g);
+    g.robots.kind[1] = .kite;
+    try t.expectEqual(0, Status.max_for(.kite, .slow));
+    g.shots.spawn(.mist, .player, g.robots.middle(1), .{ 1, 0 }, 0);
+    step(&g);
+    try t.expect(!g.sounds.contains(.mist_hiss));
+
+    g.shots.spawn(.mist, .player, m, .{ 1, 0 }, 0);
+    step(&g);
+    try t.expect(g.sounds.contains(.mist_hiss));
+    try t.expectEqual(1, g.statuses.stacks(.robot(0), .slow));
 }
 
 test "shots: a spark stops at the first machine" {

@@ -705,6 +705,23 @@ pub const Robots = struct {
         return r.hit_by(i, from, damage, poise, .none);
     }
 
+    /// hp a status drains (poison): no blow, no poise or stagger; true when it falls
+    pub fn drain(r: *Robots, i: usize, hp: u8) bool {
+        if (!r.alive(i) or hp == 0) return false;
+        r.hp[i] -|= hp;
+        if (r.hp[i] > 0) return false;
+        r.fall(i);
+        return true;
+    }
+
+    fn fall(r: *Robots, i: usize) void {
+        const c = r.row(i);
+        r.state[i] = .down;
+        r.drop_count(i);
+        if (c.death > 0) r.timer[i] = c.death;
+        if (c.herd == .leader) r.herd.scatter_from(r, i);
+    }
+
     pub fn hit_by(r: *Robots, i: usize, from: [2]f32, damage: u8, poise: u8, b: Fatigue.Blow) Hit {
         if (!r.alive(i)) return .none;
         const c = r.row(i);
@@ -719,10 +736,7 @@ pub const Robots = struct {
         if (r.state[i] == .guard and !behind and poise < c.guard.?.holds) return .clink;
         r.hp[i] -|= r.fatigue[i].land(Fatigue.face_of(away, r.face[i]), b, damage);
         if (r.hp[i] == 0) {
-            r.state[i] = .down;
-            r.drop_count(i);
-            if (c.death > 0) r.timer[i] = c.death;
-            if (c.herd == .leader) r.herd.scatter_from(r, i);
+            r.fall(i);
             return .down;
         }
         if (r.herd.leader(r, i)) |l| if (r.state[l] == .patrol) {

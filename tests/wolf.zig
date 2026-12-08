@@ -16,7 +16,8 @@ const tail_ticks = tps;
 const view = [2]f32{ 320, 180 };
 
 const Ground = enum { grass, path, sand, wood, wet, shallow };
-const Place = union(enum) { ground: Ground, thing: world.Object, dummy, hazard };
+// machine: a still machine that many px ahead of the player (hits land, nothing answers)
+const Place = union(enum) { ground: Ground, thing: world.Object, dummy, hazard, machine: f32 };
 
 pub const Clip = struct {
     name: []const u8,
@@ -236,6 +237,20 @@ fn place(game: *Game, at: Place) void {
             const tx: usize = @intFromFloat(wd.dummy[0] / tile);
             const ty: usize = @intFromFloat(wd.dummy[1] / tile);
             stand(game, tx - 1, ty + 1);
+        },
+        .machine => |dx| {
+            const s = stretch(game, .grass);
+            stand(game, s[0], s[1]);
+            const r = &game.robots;
+            r.n = 1;
+            r.state[0] = .recover;
+            r.timer[0] = 60_000;
+            r.hp[0] = 250;
+            const f = game.player.feet_middle();
+            const m = r.middle(0);
+            const move = [2]f32{ f[0] + dx - m[0], f[1] - 8 - m[1] };
+            r.pos[0] = .{ r.pos[0][0] + move[0], r.pos[0][1] + move[1] };
+            r.home[0] = r.pos[0];
         },
         .hazard => for (wd.hazards) |r| {
             const tx: usize = @intFromFloat((r[0] + r[2] / 2) / tile);

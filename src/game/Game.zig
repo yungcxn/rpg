@@ -520,7 +520,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     Effects.spawn_cable_sparks(self);
     Effects.spawn_drips(self);
     Effects.spawn_embers(self);
-    Effects.spawn_status_mist(self);
+    Effects.spawn_status_parts(self);
     const crowns = air.spawn(&self.parts, self.world, .{
         .tick = self.tick,
         .at = self.player.feet_middle(),

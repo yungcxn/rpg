@@ -15,19 +15,18 @@ pub const Motions = struct {
     long_lunge: ?Sfx = null,
     held: ?Sfx = null,
 };
-// shortcut: the moon sword swings with the Bridgebreaker's sounds until moon-sounds
-const great_pick = Pick{ .swing = .swing_great, .hit = .clank_heavy, .motions = .{
-    .long_lunge = .lunge_great,
-} };
-
 pub const picks = .{
     .rusty = Pick{ .swing = .swing, .hit = .clank, .motions = .{
         .back_cut = .swing_flick,
         .turn = .swing_whirl,
         .held = .swing_late,
     } },
-    .great = great_pick,
-    .moon = great_pick,
+    .great = Pick{ .swing = .swing_great, .hit = .clank_heavy, .motions = .{
+        .long_lunge = .lunge_great,
+    } },
+    .moon = Pick{ .swing = .moon_swing, .hit = .moon_hit, .clink = .moon_clink, .motions = .{
+        .long_lunge = .moon_lunge,
+    } },
     .saber = Pick{ .swing = .swing_saber, .hit = .sizzle_hit, .motions = .{
         .back_cut = .saber_flick,
         .turn = .saber_whirl,

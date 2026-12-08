@@ -44,6 +44,7 @@ pub fn step(self: *Game) void {
     for (0..self.robots.n) |i| {
         if (self.robots.asleep(i)) {
             self.robots.rest(i);
+            self.statuses.clear(Game.Status.Carrier.robot(i));
             continue;
         }
         if (!self.statuses.acts(Game.Status.Carrier.robot(i))) continue;
@@ -104,6 +105,16 @@ pub fn step(self: *Game) void {
         }
         self.machine_hit(self.robots.strike(i).harm, self.robots.middle(i));
         self.robots.landed(i);
+    }
+    poison(self);
+}
+
+// the sap drains each machine by how far it moved this tick, steps and knocks alike; one
+// drained to nothing falls as a blow would fell it
+fn poison(self: *Game) void {
+    for (0..self.robots.n) |i| {
+        const hp = self.statuses.drain(Game.Status.Carrier.robot(i), self.robots.middle(i));
+        if (self.robots.drain(i, hp)) Hits.wreck(self, i);
     }
 }
 

@@ -13,6 +13,7 @@ const wolf = @import("sounds/wolf.zig");
 const cyborg = @import("sounds/cyborg.zig");
 const vampire = @import("sounds/vampire.zig");
 const leopard = @import("sounds/leopard.zig");
+const moon = @import("sounds/moon.zig");
 const robots = @import("sounds/robots.zig");
 const fatigue = @import("sounds/fatigue.zig");
 const weapons = @import("sounds/weapons.zig");
@@ -230,6 +231,13 @@ pub const Sfx = enum {
     cyborg_saber_1,
     cyborg_saber_2,
     cyborg_saber_3,
+    moon_swing,
+    moon_lunge,
+    moon_hit,
+    moon_clink,
+    mist_hiss,
+    moon_shot,
+    moon_shot_hit,
 };
 
 const families = .{
@@ -243,6 +251,7 @@ const families = .{
     cyborg,
     vampire,
     leopard,
+    moon,
     crab,
     places,
     tripod,
