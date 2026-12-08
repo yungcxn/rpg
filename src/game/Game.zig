@@ -14,7 +14,6 @@ const ambience = @import("audio/ambience.zig");
 const weather_mod = @import("land/weather.zig");
 const robots_mod = @import("machines/robots.zig");
 const combat = @import("fight/combat.zig");
-const spells = @import("fight/spells.zig");
 const particles = @import("land/particles.zig");
 const air = @import("land/air.zig");
 const tripod = @import("machines/tripod.zig");
@@ -45,6 +44,7 @@ const HeartPieces = @import("Game/HeartPieces.zig");
 const Robots = @import("Game/Robots.zig");
 pub const Uses = @import("Game/Uses.zig");
 pub const Status = @import("Game/Status.zig");
+pub const Shots = @import("Game/Shots.zig");
 const robot_sound_table = @import("machines/robots/sounds.zig");
 pub const robot_sounds = robot_sound_table.robot_sounds;
 pub const wreck_sound = robot_sound_table.wreck_sound;
@@ -122,7 +122,7 @@ stamina: f32 = Tree.start_stamina,
 stamina_rest: u32 = 0,
 mana: f32 = combat.max_mana,
 wolf_time: f32 = wolf_max,
-bolts: spells.Bolts = .{},
+shots: Shots = .{},
 robots: robots_mod.Robots = .{},
 hit_stop: u8 = 0,
 shake: u8 = 0,
@@ -504,7 +504,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     self.blade_was_out = blade != null;
     Steps.charge_growl(self);
     Hits.cast(self, self.player.cast_now());
-    Hits.fly_bolts(self);
+    Shots.step(self);
     var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |d| Uses.dropped(self, d);
     Uses.step(self);
@@ -862,6 +862,7 @@ test {
     _ = @import("Game/test_leopard.zig");
     _ = @import("Game/HeartPieces.zig");
     _ = @import("Game/test_fight.zig");
+    _ = @import("Game/Shots.zig");
     _ = @import("Game/test_robots.zig");
     _ = @import("Game/test_pigeonhole.zig");
     _ = @import("Game/test_specials.zig");

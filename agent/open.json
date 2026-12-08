@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "moon-sword",
+      "title": "moon sword: broad blade, slowing mist, level 3 slow wide slash shot",
+      "state": "review",
+      "at": "2026-12-08 01:40",
+      "after": [],
+      "notes": [
+        "page: 1 blade a/b/c x levels, 2 mist a/b/c, 3 level 3 shot a/b/c, 4 slowed look",
+        "q per step a/b/c (recs: 1 a, 2 a, 3 a; 4 ok?); mockups ~/Documents/rpg-crew/moon-sword",
+        "then a build entry: class, looks, mist zone, Shots .moon art; round log workfiles/art"
+      ],
+      "page": "2026-12-08-moon-sword",
+      "est": 300
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -599,17 +613,6 @@
       "est": 180
     },
     {
-      "id": "projectiles",
-      "title": "shared projectile system: moon slash, arrows, fireball, bullets",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "one system for every shot; speed, width, pierce, status on hit; sounds and particles"
-      ],
-      "est": 180
-    },
-    {
       "id": "death-screen",
       "title": "death screen (still air), hands and tree",
       "state": "idea",
@@ -647,6 +650,50 @@
       "est": 300
     },
     {
+      "id": "cat-gun",
+      "title": "the cat that shoots: bursts, a shotgun heavy, shrinks to a kitten",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "levels change color or shrink it; concept page first"
+      ],
+      "est": 300
+    },
+    {
+      "id": "ebur-bow",
+      "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "study archer patterns (volley, slow, charged shot), no copy; concept page first"
+      ],
+      "est": 300
+    },
+    {
+      "id": "fighter-form",
+      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "original look, no street fighter character; levels by the tree, 2 to 5 as fits"
+      ],
+      "est": 300
+    },
+    {
+      "id": "hands-scroll",
+      "title": "hands scroll: one or two original hands doing unimaginable things",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "no white cartoon gloves (an existing character); ideas first"
+      ],
+      "est": 300
+    },
+    {
       "id": "poison-scythe",
       "title": "poison scythe: poison by movement, a heavy that dashes the player",
       "state": "ready",
@@ -654,6 +701,28 @@
       "after": [],
       "notes": [
         "propose moves and levels first (q and a); poison max 3, steady drain by distance moved"
+      ],
+      "est": 300
+    },
+    {
+      "id": "scrolls-overhaul",
+      "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "the user 12-07: today's scrolls are boring; thunder and its debuff to design first"
+      ],
+      "est": 300
+    },
+    {
+      "id": "turtle-form",
+      "title": "half turtle form: horns, shell to move in, breath, tree levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
       ],
       "est": 300
     },
@@ -805,18 +874,6 @@
       "notes": [
         "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
         "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
-      ]
-    },
-    {
-      "id": "cyborg-afterimage-tint",
-      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
-      "state": "idea",
-      "at": "2026-12-06 14:00",
-      "after": [],
-      "notes": [
-        "picked page: sky, blue, purple afterimages; the sprite has no tint (Cell: glow only)",
-        "bake three recolored dash strips or give Cell a ramp shift",
-        "now plain glowing copies: view/scene/player.zig add_afterimages"
       ]
     },
     {
@@ -1105,17 +1162,6 @@
       ]
     },
     {
-      "id": "thrown-hits-machines",
-      "title": "thrown pots, rocks and scrap hit machines (Pitcher's base)",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "Carry.step_shot lands on solid or ground only; no machine is hit by a throw yet",
-        "lane card-perks"
-      ]
-    },
-    {
       "id": "hint-under-bag",
       "title": "the item hint under the pickup toast is still covered by the open bag",
       "state": "idea",
@@ -1195,6 +1241,18 @@
       ]
     },
     {
+      "id": "cyborg-afterimage-tint",
+      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
+      "state": "idea",
+      "at": "2026-12-08 01:20",
+      "after": [],
+      "notes": [
+        "picked page: sky, blue, purple afterimages; Cell has glow and (status) a cold bit",
+        "a recolor table like palette.cold (sky, blue, purple) on a Cell bit, or baked strips",
+        "now plain glowing copies: view/scene/player.zig add_afterimages"
+      ]
+    },
+    {
       "id": "replay-stamp-stale",
       "title": "replay: captures went stale with no asset edit after a green gate",
       "state": "idea",
@@ -1204,6 +1262,40 @@
         "12-08: gate green at cd4ce09 (wren), later replay 36/36 assets changed",
         "between: only an old/new blade_looks swap and restore (same bytes); recaptured",
         "find what the capture's asset stamp hashes (cache path? build order?)"
+      ]
+    },
+    {
+      "id": "shot-status-soaked",
+      "title": "a machine shot's status lands even when a perk soaks the hit",
+      "state": "idea",
+      "at": "2026-12-08 01:20",
+      "after": [],
+      "notes": [
+        "Shots.strike_player: machine_hit returns void; Perks.soaks hides it",
+        "no machine shoots yet"
+      ]
+    },
+    {
+      "id": "shot-wall-air-box",
+      "title": "shots test walls with their air box: stop 10 px early flying up",
+      "state": "idea",
+      "at": "2026-12-08 01:20",
+      "after": [],
+      "notes": [
+        "Shots.strike: first_solid_in(box) at the middle in the air, as the bolt did",
+        "flying down it sinks up px into a wall; the ground box (box + up) would be true"
+      ]
+    },
+    {
+      "id": "thrown-hits-machines",
+      "title": "thrown pots, rocks and scrap hit machines (Pitcher's base)",
+      "state": "idea",
+      "at": "2026-12-08 01:20",
+      "after": [],
+      "notes": [
+        "Carry.step_shot lands on solid or ground only; no machine is hit by a throw yet",
+        "Shots.target(game, box, struck) is the shared query (kb/design.txt shots)",
+        "lane card-perks"
       ]
     },
     {
@@ -1238,17 +1330,18 @@
       "est": 120
     },
     {
-      "id": "cat-gun",
-      "title": "the cat that shoots: bursts, a shotgun heavy, shrinks to a kitten",
-      "state": "ready",
+      "id": "morph-items",
+      "title": "every morph ring becomes its own specialized non-ring item",
+      "state": "idea",
       "at": "2026-12-07 18:49",
       "after": [
-        "projectiles"
+        "fighter-form",
+        "turtle-form"
       ],
       "notes": [
-        "levels change color or shrink it; concept page first"
+        "the user 12-07: later, after the new forms"
       ],
-      "est": 300
+      "est": 120
     },
     {
       "id": "dreck-knife",
@@ -1260,86 +1353,6 @@
       ],
       "notes": [
         "a whole class: moves, 3 levels, sounds, tree nodes"
-      ],
-      "est": 300
-    },
-    {
-      "id": "ebur-bow",
-      "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "projectiles"
-      ],
-      "notes": [
-        "study archer patterns (volley, slow, charged shot), no copy; concept page first"
-      ],
-      "est": 300
-    },
-    {
-      "id": "fighter-form",
-      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "projectiles"
-      ],
-      "notes": [
-        "original look, no street fighter character; levels by the tree, 2 to 5 as fits"
-      ],
-      "est": 300
-    },
-    {
-      "id": "hands-scroll",
-      "title": "hands scroll: one or two original hands doing unimaginable things",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "projectiles"
-      ],
-      "notes": [
-        "no white cartoon gloves (an existing character); ideas first"
-      ],
-      "est": 300
-    },
-    {
-      "id": "scrolls-overhaul",
-      "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "projectiles"
-      ],
-      "notes": [
-        "the user 12-07: today's scrolls are boring; thunder and its debuff to design first"
-      ],
-      "est": 300
-    },
-    {
-      "id": "turtle-form",
-      "title": "half turtle form: horns, shell to move in, breath, tree levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "projectiles"
-      ],
-      "notes": [
-        "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
-      ],
-      "est": 300
-    },
-    {
-      "id": "moon-sword",
-      "title": "moon sword: broad blade, slowing mist, level 3 slow wide slash shot",
-      "state": "ready",
-      "at": "2026-12-08 04:40",
-      "after": [
-        "projectiles"
-      ],
-      "notes": [
-        "kb/design.txt new weapons 12-07; concept page first (looks per level, mist)",
-        "slow: Game.statuses.add(robot(i), .slow, ticks, Status.max_for); its sound with the hit",
-        "its page also shows the status look (pips 20,48, mist, palette.cold chill) first time"
       ],
       "est": 300
     },
@@ -1459,20 +1472,6 @@
         "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
         "audit agent/crew/lost-work-1/result.txt"
       ]
-    },
-    {
-      "id": "morph-items",
-      "title": "every morph ring becomes its own specialized non-ring item",
-      "state": "idea",
-      "at": "2026-12-07 18:49",
-      "after": [
-        "fighter-form",
-        "turtle-form"
-      ],
-      "notes": [
-        "the user 12-07: later, after the new forms"
-      ],
-      "est": 120
     },
     {
       "id": "combat-chain",

@@ -98,7 +98,7 @@ pub fn overlay(
     if (layer != .actors) the_world(&cv, game);
     if (layer != .world) {
         cv.rect(Game.Dummy.body(game.world.dummy), hurt);
-        for (0..game.bolts.n) |i| cv.bold(game.bolts.box(i), striking);
+        for (0..game.shots.n) |i| cv.bold(game.shots.box(i), striking);
         for (0..game.robots.n) |i| robot(&cv, game, i);
         the_player(&cv, game, look);
     }

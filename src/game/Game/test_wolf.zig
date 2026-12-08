@@ -13,7 +13,6 @@ const items = @import("../player/items.zig");
 const sfx = @import("../audio/sfx.zig");
 const ambience = @import("../audio/ambience.zig");
 const combat = @import("../fight/combat.zig");
-const spells = @import("../fight/spells.zig");
 const particles = @import("../land/particles.zig");
 const tripod = @import("../machines/tripod.zig");
 const kit_mod = @import("../audio/kit.zig");

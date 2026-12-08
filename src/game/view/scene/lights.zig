@@ -1,4 +1,4 @@
-//! the lights of the frame: lantern, lamps, windows, saber, flares, bolts, cable, robot eyes, glows
+//! the lights of the frame: lantern, lamps, windows, saber, flares, shots, cable, robot eyes, glows
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
@@ -21,8 +21,11 @@ const player = @import("player.zig");
 const night = @import("night.zig");
 const Uses = @import("../../Game/Uses.zig");
 
-const bolt_light_radius = 14;
-const bolt_color = 0x90d8ff;
+const ShotLight = struct { radius: f32, color: u32 };
+const shot_lights = std.EnumArray(Game.Shots.Kind, ShotLight).init(.{
+    .spark = .{ .radius = 14, .color = 0x90d8ff },
+    .moon = .{ .radius = 18, .color = 0xc8e0ff },
+});
 
 const saber_light_radius = 44;
 const saber_color = 0xb0f0ff;
@@ -147,14 +150,17 @@ pub fn lights(
         n += 1;
     }
 
-    for (game.bolts.pos[0..game.bolts.n]) |b| {
+    for (0..game.shots.n) |i| {
         if (n == out.len) break;
+        const kind = game.shots.kind[i];
+        const lift = Game.Shots.specs.get(kind).up;
+        const b = game.shots.pos[i];
         out[n] = .{
             .x = b[0],
-            .y = b[1] + scene.bolt_lift,
-            .radius = bolt_light_radius,
-            .color = bolt_color,
-            .height = scene.bolt_lift,
+            .y = b[1] + lift,
+            .radius = shot_lights.get(kind).radius,
+            .color = shot_lights.get(kind).color,
+            .height = lift,
         };
         n += 1;
     }
@@ -273,7 +279,7 @@ test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
     try std.testing.expectEqual(null, arc_flash(t + arc_flash_ticks + 1));
 }
 
-test "lights: the saber glows from the player at night, every bolt in flight" {
+test "lights: the saber glows from the player at night, every shot in flight" {
     var g = Game.init(&world_mod.overworld);
     g.day_tick = 21 * lighting.ticks_per_hour;
     var buf: [art.max_lights]art.Light = undefined;
@@ -281,7 +287,7 @@ test "lights: the saber glows from the player at night, every bolt in flight" {
     const cam = scene.camera(scene.focus(&g, .{}), view);
     const without = lights(&buf, &g, .{}, cam, view, .{}).len;
     g.player.weapon = .saber;
-    g.bolts.spawn(.{ 100, 100 }, .{ 1, 0 }, 1);
+    g.shots.spawn(.spark, .player, .{ 100, 100 }, .{ 1, 0 }, 1);
     const ls = lights(&buf, &g, .{}, cam, view, .{});
     try std.testing.expectEqual(without + 2, ls.len);
     var saber = false;

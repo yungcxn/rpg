@@ -1,0 +1,20 @@
+moon sword round log (art.txt step 0; goes when the entry is done, lessons to kb and taste)
+
+asks (the user 2026-12-08, q and a): a relic of real moon stone, not techy, a mix of the three
+ideas (reflector dish crescent, cold store frost, night dew moon shine); only the mist slows;
+great sword motions, slower; refs Chrono Trigger crescents 47 48 79, Terranigma 4, Kirby 16,
+Ghouls'n Ghosts 9. Kept from past verdicts: a smear is never a plain circle (cyborg 12-05),
+takes differ by silhouette and technique not colour (weapon-look), no banana bend in a blade.
+
+round 1 (2026-12-08, page 2026-12-08-moon-sword; mockup ~/Documents/rpg-crew/moon-sword, the
+weapon-look-1 mock.zig with moon looks, run: zig run mock.zig, then px view c/*.txt)
+- drafts dropped before the page: b as a crescent shaped blade (read as a wavy banana at 4x),
+  c with a rime spine (read as an ice block with noise), level widening of 0.5 px (no change
+  seen at 1x, now 2 px a level), mist on the body and fading to navy (read as dirt), shot c
+  as a dithered crescent (grass through it, noise), a 4 px thin shot crescent (a line at 1x).
+- on the page: blade a pale stone leaf + crescent smear, b dark basalt + lit limb, c full moon
+  guard + halo rings; mist a puffs, b streaks, c haze; shot a clean, b growing, c puffs; status
+  look plain | 2 stacks from matched headless runs.
+- self review: specks 0, notches 10-13 and steps 7-9 per take (accepted girder 14 and 9);
+  structure: grips on the hand, smears and mist free effects; judge not run (solo, no crew).
+- verdict: (waits)

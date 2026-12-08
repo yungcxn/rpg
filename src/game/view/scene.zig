@@ -51,8 +51,8 @@ const dummy_still_from = 4;
 pub const min_view_w = @import("engine").Renderer.base_view[0];
 pub const view_h = 180;
 
-pub const bolt_lift = 10;
-pub const bolt_frame_ticks = 4;
+pub const nova_lift = 10;
+pub const shot_frame_ticks = 4;
 const bubble_dy = 4;
 pub const max_ui = 960;
 
@@ -88,7 +88,7 @@ pub fn sprites(
     if (game.cards_open) return out[0..binder.draw(out, game, view)];
     var dyn: Dynamic = .{};
     const wade = player_sprites.add(&dyn, game, look);
-    add_bolts(&dyn, game);
+    add_shots(&dyn, game);
     add_nova(&dyn, game);
     player_sprites.add_ripple(&dyn, game, look);
     add_objects(&dyn, game, cam, view);
@@ -121,11 +121,21 @@ pub fn sprites(
     return out[0..n];
 }
 
-fn add_bolts(dyn: *Dynamic, game: *const Game) void {
-    const shimmer = game.tick / bolt_frame_ticks % art.bolt.len;
-    for (game.bolts.pos[0..game.bolts.n]) |b| {
-        const at = [2]f32{ b[0] - tile_px / 2, b[1] - tile_px / 2 - bolt_lift };
-        dyn.add_keyed(art.sprite(at[0], at[1], art.bolt[shimmer], 1, 1), b[1] + bolt_lift);
+// shortcut: the moon slash shows the spark until moon-sword draws its own
+const shot_frames = std.EnumArray(Game.Shots.Kind, []const u32).init(.{
+    .spark = &art.bolt,
+    .moon = &art.bolt,
+});
+
+fn add_shots(dyn: *Dynamic, game: *const Game) void {
+    const shots = &game.shots;
+    for (0..shots.n) |i| {
+        const frames = shot_frames.get(shots.kind[i]);
+        const lift = Game.Shots.specs.get(shots.kind[i]).up;
+        const b = shots.pos[i];
+        const at = [2]f32{ b[0] - tile_px / 2, b[1] - tile_px / 2 - lift };
+        const frame = frames[game.tick / shot_frame_ticks % frames.len];
+        dyn.add_keyed(art.sprite(at[0], at[1], frame, 1, 1), b[1] + lift);
     }
 }
 
@@ -134,7 +144,7 @@ fn add_nova(dyn: *Dynamic, game: *const Game) void {
 
     const frame = @as(usize, game.ring.age) * art.nova.len / Game.Ring.ticks;
     const center = game.ring.at;
-    const at = [2]f32{ center[0] - 1.5 * tile_px, center[1] - 1.5 * tile_px - bolt_lift };
+    const at = [2]f32{ center[0] - 1.5 * tile_px, center[1] - 1.5 * tile_px - nova_lift };
     const nova_frames = if (game.ring.is_howl) art.howl else art.nova;
     const ring = art.sprite(at[0], at[1], nova_frames[frame], 3, 3);
     dyn.add_keyed(art.flat(ring), center[1] + tile_px);

@@ -269,6 +269,13 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
 - moon sword: broad, not long, slow swing leaving a slowly vanishing mist that slows (the first
   debuff); level 1 one stack, short; 2 enhanced, stacks 2; 3 the heavy shoots a slow, wide slash
   projectile; the blade widens over the levels.
+  Moon sword (the user 2026-12-08, q and a): a relic of real moon stone, not techy: pale pitted
+  stone, a crescent rim, frost on its face breathing the mist, a moon shine at night. Only the
+  mist slows (a hit deals damage only): the arc leaves mist that hangs and fades, a machine in
+  it takes a stack once a swing; the level 3 shot is a crescent of that mist (a stack to each
+  body it passes). A class on the great sword's motions, slower, own look and smear per level;
+  own body frames only if play asks. References: Chrono Trigger crescents (47, 48, 79),
+  Terranigma's blue streaks (4), Kirby's crescent beam (16), Ghouls'n Ghosts smoke (9).
 - poison scythe: poison; its heavy moves the whole player in a dash; moves and levels proposed.
 - Dreck: a never washed knife, dirty blood splatters everywhere on slashes; an uncommon, crazy
   debuff, hits, combos, heavy and animations, many ideas proposed for all 3 levels.
@@ -283,6 +290,11 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   turtle human (horns, a shell to move in, breath; not Bowser's look); form moves and scrolls
   level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
 - order: weapon-levels, then the status core with the moon sword, then poison and the scythe.
+- shots (the user 2026-12-08, q and a): one system for every projectile (Game/Shots.zig), the
+  scroll's bolts its first kind; thrown pots stay in Carry and share its target query. A kind
+  sets its speed as a curve table (one speed a tick, it ends after the last). Pierce: a count
+  of bodies, each hit once, same damage; walls stop every shot. Shots carry a side (player or
+  machine) from the start; a machine shot hits the player.
 
 forms (kb/forms-plan.txt, kb/morphs.txt, kb/morph-detail.txt):
 
