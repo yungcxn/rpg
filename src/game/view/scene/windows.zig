@@ -59,7 +59,7 @@ pub const bag_size: ui.Size = .{
 };
 
 const blade_names = [combat.blades][]const u8{
-    "Sword", "Greatsword", "Saber", "Moon sword", "Fallow",
+    "Sword", "Greatsword", "Saber", "Moon sword", "Fallow", "Dreck",
 };
 
 // what the bag's item line says of a thing: its name and the about wrapped beside the grid
@@ -95,7 +95,7 @@ fn scroll_item(w: combat.Weapon) items.Item {
     unreachable;
 }
 
-const ordinals = [_][]const u8{ "1st", "2nd", "3rd", "4th", "5th", "6th", "7th" };
+const ordinals = [_][]const u8{ "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th" };
 const left_where = blk: {
     var out: [Bag.left_n][]const u8 = undefined;
     for (&out, 0..) |*w, k| w.* = std.fmt.comptimePrint("Left hand, slot {d}", .{k + 1});

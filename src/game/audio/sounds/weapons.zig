@@ -17,6 +17,10 @@ pub const Motions = struct {
     turn: ?Sfx = null,
     long_lunge: ?Sfx = null,
     held: ?Sfx = null,
+    shiv_low: ?Sfx = null,
+    rip_back: ?Sfx = null,
+    twist: ?Sfx = null,
+    drag: ?Sfx = null,
 };
 pub const picks = .{
     .rusty = Pick{ .swing = .swing, .hit = .clank, .motions = .{
@@ -34,6 +38,12 @@ pub const picks = .{
         .back = .fallow_back,
         .chop = .fallow_hook,
         .thrust = .fallow_dash,
+    } },
+    .dreck = Pick{ .swing = .dreck_shiv, .hit = .dreck_hit, .clink = .dreck_clink, .motions = .{
+        .shiv_low = .dreck_shiv_low,
+        .rip_back = .dreck_rip,
+        .twist = .dreck_twist,
+        .drag = .dreck_drag,
     } },
     .saber = Pick{ .swing = .swing_saber, .hit = .sizzle_hit, .motions = .{
         .back_cut = .saber_flick,

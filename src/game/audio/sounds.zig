@@ -15,6 +15,7 @@ const vampire = @import("sounds/vampire.zig");
 const leopard = @import("sounds/leopard.zig");
 const moon = @import("sounds/moon.zig");
 const fallow = @import("sounds/fallow.zig");
+const dreck = @import("sounds/dreck.zig");
 const robots = @import("sounds/robots.zig");
 const fatigue = @import("sounds/fatigue.zig");
 const weapons = @import("sounds/weapons.zig");
@@ -247,6 +248,15 @@ pub const Sfx = enum {
     fallow_clink,
     sap_hiss,
     sap_drip,
+    dreck_shiv,
+    dreck_shiv_low,
+    dreck_rip,
+    dreck_twist,
+    dreck_drag,
+    dreck_hit,
+    dreck_clink,
+    gunk_take,
+    gunk_misfire,
 };
 
 const families = .{
@@ -262,6 +272,7 @@ const families = .{
     leopard,
     moon,
     fallow,
+    dreck,
     crab,
     places,
     tripod,

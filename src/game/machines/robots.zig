@@ -110,11 +110,16 @@ pub const Robots = struct {
             }
             if (lead) |l| r.herd.join(i, l);
         }
-        for (0..r.n) |i| {
-            if (creatures.get(r.kind[i]).blast != null) r.blasters.add(i);
-            if (creatures.get(r.kind[i]).beam != null) r.tripods.add(i);
-        }
+        for (0..r.n) |i| r.join_tables(i);
         return r;
+    }
+
+    /// robot i takes its row in its kind's side tables (a blast face, a beam); a kind changed
+    /// in place (ctl kind) takes it then
+    pub fn join_tables(r: *Robots, i: usize) void {
+        const kind = creatures.get(r.kind[i]);
+        if (kind.blast != null and !r.blasters.has(i)) r.blasters.add(i);
+        if (kind.beam != null and !r.tripods.has(i)) r.tripods.add(i);
     }
 
     fn spots(r: *Robots, i: usize, target: [2]f32) Event {
@@ -674,6 +679,16 @@ pub const Robots = struct {
         r.state[i] = .recover;
         r.timer[i] = a.recover;
         r.aim[i] = scale(r.aim[i], -a.speed * bounce);
+    }
+
+    /// held on a stuck blade (Dreck's twist): a struck one stands where it is, still reeling
+    pub fn pin(r: *Robots, i: usize) void {
+        switch (r.state[i]) {
+            .stagger, .open, .flipped => {},
+            else => return,
+        }
+        r.aim[i] = .{ 0, 0 };
+        r.timer[i] = @max(r.timer[i], 2);
     }
 
     /// its attack jams as it starts (Dreck's gunk): no blow, it stands through a long recover

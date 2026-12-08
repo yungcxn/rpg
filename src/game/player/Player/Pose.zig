@@ -62,6 +62,11 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .hook = .{ .body = arcs.get(.hook), .arc = .hook },
     .dash = .{ .body = arcs.get(.dash), .arc = .dash },
     .spin = .{ .body = arcs.get(.spin), .arc = .spin },
+    .shiv = .{ .body = arcs.get(.shiv), .arc = .shiv },
+    .shiv_low = .{ .body = arcs.get(.shiv_low), .arc = .shiv_low },
+    .rip_back = .{ .body = arcs.get(.rip_back), .arc = .rip_back },
+    .twist = .{ .body = arcs.get(.twist), .arc = .twist },
+    .drag = .{ .body = arcs.get(.drag), .arc = .drag },
 });
 
 // every phase shows a frame its strip has, in order, so a strip of 4 or 5 needs no code

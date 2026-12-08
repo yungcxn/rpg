@@ -310,6 +310,7 @@ test "juice: each weapon swings and hits robots with its own sound" {
         .{ .swing_saber, .sizzle_hit, .sizzle_hit },
         .{ .moon_swing, .moon_hit, .moon_hit },
         .{ .fallow_reap, .fallow_hit, .fallow_hit },
+        .{ .dreck_shiv, .dreck_hit, .dreck_hit },
     };
     for (std.enums.values(Player.Weapon)[0..combat.blades], want) |w, snd| {
         var g = Game.init_plain(&world_mod.overworld);
@@ -457,7 +458,7 @@ test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks
     try t.expectEqual(1, g.statuses.stacks(c, .gunk));
     const harm: f32 = @floatFromInt(grazer.attack(0).harm);
     try t.expectEqual(hp - @as(u8, @intFromFloat(@round(harm * 0.75))), g.robots.hp[0]);
-    try t.expect(g.sounds.contains(.pigeon_jam));
+    try t.expect(g.sounds.contains(.gunk_misfire));
     for (0..60) |_| g.step(.empty);
     try t.expectEqual(health, g.health);
 }

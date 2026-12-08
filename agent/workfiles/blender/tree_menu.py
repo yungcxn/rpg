@@ -700,11 +700,11 @@ def blade():
     node("blade_root", "blade", pts, 46)
     twigs = [("hedgecutter", 74, 1), ("bridgebreaker", 106, -1), ("wren", 138, 1),
              ("reach", 170, -1), ("shears", 204, 1), ("boulderhead", 236, -1), ("chain", 270, 1),
-             ("fallow", 316, 1), ("moon", 352, -1)]
+             ("fallow", 316, 1), ("moon", 352, -1), ("dreck", 172, 1)]
     for i, (cls, s0, up) in enumerate(twigs):
         base, t = at_s(pts, s0)
         bx, by = base[0] + GROUND[0], GROUND[1] - base[2]
-        spread = 40 if cls == "moon" else 50 + 10 * hash1(i, 9)
+        spread = {"moon": 40, "dreck": 62}.get(cls, 50 + 10 * hash1(i, 9))
         ang = math.atan2(t[2], t[0]) - up * math.radians(spread)
         dx, dy = math.cos(ang), -math.sin(ang)
         L = 72 if up > 0 else 66 if cls == "moon" else 56
@@ -743,13 +743,15 @@ def blade():
             main = tube(name, [P(tt, 0, -24) for tt in (0, 0.33, 0.66, 1.0)], 4.6, 2.4, "bark",
                         seed=74)
         else:
-            r1 = 2.6 if cls == "moon" else 3.0
+            r1 = {"moon": 2.6, "dreck": 1.6}.get(cls, 3.0)
             main = tube(name, [P(tt) for tt in (0, 0.33, 0.66, 1.0)], r0, r1, "bark", seed=75 + i)
         Lm = length(main)
         if cls == "moon":
             moon_twig(name, main, Lm)
         elif cls == "fallow":
             fallow_twig(name, main, Lm)
+        elif cls == "dreck":
+            dreck_twig(name, main, Lm)
         if cls == "hedgecutter":
             for k in range(10):
                 p, tt = at_s(main, 8 + k * 6.4)
@@ -805,13 +807,13 @@ def blade():
             for k, (dz, rr) in enumerate(((-6, 3.75), (-1.4, 4.35))):
                 rod(f"{name}_hoop{k}", add(top, (0, -0.3, dz - 0.5)), add(top, (0, -0.3, dz + 0.5)),
                     rr, "iron")
-        rule_at = {"moon": 0.56, "fallow": 0.4}.get(cls, 0.47)
+        rule_at = {"moon": 0.56, "fallow": 0.4, "dreck": 0.4}.get(cls, 0.47)
         node(f"{cls}_rule", "blade", main, Lm * rule_at, prev="blade_root")
         tipx, tipy = bx + dx * (L + 8), by + dy * (L + 8)
         mat = "leaf" if up > 0 else "leaf_deep"
-        if cls != "moon":
+        if cls not in ("moon", "dreck"):
             mass(f"{name}_leaves", tipx, tipy, 18, -10, mat, 700 + i, start=main[-1], clumps=3)
-        sprays = {"shears": (), "fallow": (), "moon": ((0.3, 1), (0.64, -1)),
+        sprays = {"shears": (), "fallow": (), "dreck": (), "moon": ((0.3, 1), (0.64, -1)),
                   "chain": ((0.88, -up),)}.get(
             cls, ((0.64, up), (0.84, -up)))
         for k, (f, side) in enumerate(sprays):
@@ -899,6 +901,47 @@ def fallow_twig(name, main, Lm):
     tube(f"{name}_thread", [belly, add(belly, (-0.2, 0, -2.2)), drop], 0.5, 0.45, "ball", bark=0,
          seed=94)
     blob(f"{name}_drop", add(drop, (0, 0, -0.6)), 1.0, "ball", squash=(1, 1, 1.35))
+
+
+# Dreck's twig: a bare twig (no leaf mass: a dry spray read as a stray blob) with the never
+# washed knife stabbed into its side and left there (the twist, stuck): the point hidden in the
+# wood, the rust spotted iron blade sticking out over the sky, a dark bolster, a rag wound round
+# the grip with a loose end, grime running off the bolster into a drop
+def dreck_twig(name, main, Lm):
+    q, tt = at_s(main, Lm * 0.8)
+    r = 6.5 - 4.9 * 0.8
+    low = norm(cross(tt, (0, 1, 0)))
+    if low[2] > 0:
+        low = mul(low, -1)
+    axis = norm(add(low, (0, 0, -0.55)))
+    side = norm(cross(axis, (0, 1, 0)))
+    root = add(q, mul(low, r - 1.5))
+    guard = add(root, mul(axis, 13))
+    tube(f"{name}_blade", [add(guard, mul(axis, -0.2)), add(root, mul(axis, 3)), root],
+         2.0, 0.6, "iron", bark=0, seed=101)
+    edge = [add(add(p, mul(side, 1.1)), (0, -1.0, 0))
+            for p in (add(guard, mul(axis, -0.8)), add(root, mul(axis, 3)))]
+    tube(f"{name}_edge", edge, 0.4, 0.4, "paint_snow", bark=0, seed=102)
+    for k, at_ in enumerate((4.6, 8.6)):
+        blob(f"{name}_rust{k}", add(add(root, mul(axis, at_)), (0, -1.2, 0)), 0.8, "sheet_rust",
+             squash=(1, 0.6, 1))
+    rod(f"{name}_bolster", add(guard, mul(side, -2.6)), add(guard, mul(side, 2.6)), 1.2, "iron")
+    grip = add(guard, mul(axis, 1.1))
+    end = add(grip, mul(axis, 7))
+    tube(f"{name}_grip", [grip, end], 1.5, 1.4, "iron", bark=0, seed=103)
+    for k in range(2):
+        c = add(grip, mul(axis, 2 + 3 * k))
+        rod(f"{name}_wrap{k}", add(c, mul(axis, -0.4)), add(c, mul(axis, 0.4)), 1.75, "paint_red")
+    blob(f"{name}_pommel", add(end, mul(axis, 1.0)), 1.5, "iron", squash=(1, 1, 1))
+    flap = add(grip, mul(axis, 2.0))
+    tube(f"{name}_rag", [add(flap, mul(side, 1.2)), add(flap, add(mul(side, 2.8), (0, 0, -2.4))),
+                         add(flap, add(mul(side, 2.4), (0, 0, -5.2)))], 0.7, 0.45, "paint_red",
+         bark=0, seed=104)
+    lip = add(guard, mul(side, -1.8))
+    drop = add(lip, (-0.2, 0, -4.6))
+    tube(f"{name}_grime", [lip, add(lip, (-0.1, 0, -2.4)), drop], 0.5, 0.45, "rust", bark=0,
+         seed=105)
+    blob(f"{name}_drop", add(drop, (0, 0, -0.6)), 1.0, "rust", squash=(1, 1, 1.35))
 
 
 def cut_tube(name, path, s_cut, r0, r1, seed):

@@ -124,8 +124,7 @@ fn misfire(self: *Game, i: usize) bool {
     const m = self.robots.middle(i);
     const dy = Game.feet_dy(self.robots.kind[i]);
     self.parts.burst(.spark, .{ m[0], m[1] + dy }, dy, 8, 1.4, 1.2);
-    // shortcut: the pigeonhole's jam stands in until Dreck's sound pass (dreck-knife)
-    self.play_at(.pigeon_jam, m[0]);
+    self.play_at(.gunk_misfire, m[0]);
     if (self.robots.drain(i, @intFromFloat(@round(harm * share)))) Hits.wreck(self, i);
     return true;
 }

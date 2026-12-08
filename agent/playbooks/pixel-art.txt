@@ -81,7 +81,12 @@ facts of this sheet:
   hangs in open sky between the twig's two buds, never over leaves, a bud or the bough, and
   never in a blue ramp material against the sky (band_metal read as sky); check it with the bud
   boxes drawn over the atlas crop and a ctl shot of the tree menu on that twig (the user
-  2026-12-08: uncanny, buds unlovely placed). Under row 720: px treebuds;
+  2026-12-08: uncanny, buds unlovely placed). A new twig goes at the end of blade()'s twigs
+  list (bend, spread and seeds hash the list index: an insert reshapes the approved twigs); the
+  bough's radius (about 20 px mid way) swallows that much of L, so a short twig reads as a
+  stump; down twigs between s 230 and 350 land on the werewolf leaves (a hole); a one colour
+  leaf spray reads as a blob. To see a failing bake, let px/tree_bake.zig write past its
+  problems into a scratch atlas, then git checkout the tool. Under row 720: px treebuds;
   the card rows under menu.png's 81 drawn rows the build draws (tools/art/cards.zig).
 
 normals and height (assets/normals.png):

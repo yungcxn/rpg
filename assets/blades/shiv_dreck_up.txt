@@ -1,0 +1,8 @@
+# hand tuned (not px bladespec), hands from the shiv_up marks (blender player.py)
+# Dreck's shiv (light 1, 3): cocked at the hip, a quick jab with a streak, out, back
+size 48 48
+frame hand 28 31 ang -112 style dreck
+frame hand 24 29 ang -92 style dreck streak 4
+frame hand 24 29 ang -92 style dreck
+frame hand 24 28 ang -96 style dreck
+frame hand 27 30 ang -120 style dreck

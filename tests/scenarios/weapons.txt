@@ -21,6 +21,9 @@ tap swap
 step 2
 expect weapon=scythe
 tap swap
+step 2
+expect weapon=dreck
+tap swap
 step 1
 expect weapon=spark
 tap attack

@@ -133,6 +133,12 @@ pub const player = struct {
         .hook = four(104, 19),
         .dash = four(152, 19),
         .spin = four(104, 21),
+        // Dreck's own (kb/design.txt Dreck): one hand, close in
+        .shiv = four(104, 23),
+        .shiv_low = four(152, 23),
+        .rip_back = four(104, 25),
+        .twist = four(152, 25),
+        .drag = four(104, 27),
     });
     // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
     pub const held = std.enums.EnumArray(Dir, Strip).init(.{
@@ -180,7 +186,10 @@ pub const sword = struct {
     pub const looks = blade_pack.looks;
     // per class its weapon's spec names (blade_pack.zig): the swing is <weapon>, an arc
     // <arc>_<weapon>, a smear smear_<smear>_<weapon>; the wolf claws every arc
-    const weapons = [_][]const u8{ "sword", "great", "saber", "moon", "scythe" };
+    const weapons = [_][]const u8{ "sword", "great", "saber", "moon", "scythe", "dreck" };
+    comptime {
+        std.debug.assert(weapons.len == blade_pack.weapons);
+    }
     // the claws' blocks, after the weapons'
     pub const claws: u8 = weapons.len;
     const Blocks = std.enums.EnumArray(Arc, Source);
@@ -214,6 +223,11 @@ pub const sword = struct {
         .hook = .chop,
         .dash = .thrust,
         .spin = .sweep,
+        .shiv = .stab,
+        .shiv_low = .stab,
+        .rip_back = .back,
+        .twist = .thrust,
+        .drag = .sweep,
     });
 
     fn blocks_of(comptime weapon: []const u8) Blocks {

@@ -47,6 +47,7 @@ pub const Status = @import("Game/Status.zig");
 pub const Shots = @import("Game/Shots.zig");
 const Moon = @import("Game/Moon.zig");
 const Fallow = @import("Game/Fallow.zig");
+const Dreck = @import("Game/Dreck.zig");
 const robot_sound_table = @import("machines/robots/sounds.zig");
 pub const robot_sounds = robot_sound_table.robot_sounds;
 pub const wreck_sound = robot_sound_table.wreck_sound;
@@ -492,6 +493,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         Moon.slam(self, box);
     };
     Fallow.step(self);
+    Dreck.step(self);
     const pounce = self.player.spec().motion == .pounce;
     if (pounce and blade != null and !self.blade_was_out) {
         if (k.leap) |c| self.cue(.roll, c, 0);
@@ -704,6 +706,7 @@ fn class_of(w: combat.Weapon) ?Tree.Class {
         .saber => .wren,
         .moon => .moon,
         .scythe => .fallow,
+        .dreck => .dreck,
         .spear => .reach,
         .daggers => .shears,
         .maul => .boulderhead,
@@ -876,6 +879,7 @@ test {
     _ = @import("Game/Shots.zig");
     _ = @import("Game/Moon.zig");
     _ = @import("Game/Fallow.zig");
+    _ = @import("Game/Dreck.zig");
     _ = @import("Game/test_robots.zig");
     _ = @import("Game/test_pigeonhole.zig");
     _ = @import("Game/test_specials.zig");

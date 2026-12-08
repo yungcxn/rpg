@@ -24,7 +24,7 @@ const gn = Color.green;
 const li = Color.lime;
 const none = Color.clear;
 
-pub const Weapon = enum { sword, great, saber, moon, scythe };
+pub const Weapon = enum { sword, great, saber, moon, scythe, dreck };
 
 /// the weapon whose arcs (hand marks, lengths, smear radii) a weapon swings: the moon sword the
 /// great sword's (kb/design.txt moon sword)
@@ -90,7 +90,7 @@ pub fn look(weapon: Weapon, level: u2) *const Look {
     return &all[@backingInt(weapon)][level];
 }
 
-const all = [5][levels]Look{
+const all = [6][levels]Look{
     .{
         .{ .blade = hook, .start = 4, .smear = smear_hook },
         .{ .blade = slasher, .start = 4.5, .smear = smear_slash, .facet = 33 },
@@ -130,7 +130,105 @@ const all = [5][levels]Look{
     },
     .{ basalt_look(0), basalt_look(1), basalt_look(2) },
     .{ scythe_look(0), scythe_look(1), scythe_look(2) },
+    .{ knife_look(0), knife_look(1), knife_look(2) },
 };
+
+// Dreck (kb/design.txt Dreck): the never washed knife, short, one hand, a rag round the grip
+// and a dark iron bolster; rust to rot by level: 1 steel spotted with rust, 2 rust eaten
+// through, two holes and a nicked edge, 3 a rotten broken stub with a serrated edge
+const knife_tips = [levels]f32{ 9.5, 9.5, 8 };
+const knife_bolster = 3.2;
+
+fn knife_look(comptime level: u2) Look {
+    return .{
+        .blade = knife(level),
+        .start = knife_bolster + 0.8,
+        .smear = smear_grime(level),
+        .lead = 2,
+        .band = 3,
+        .band_max = 3,
+    };
+}
+
+fn knife(comptime level: u2) BladeFn {
+    const point = knife_tips[level];
+    return struct {
+        fn f(uu: f32, v: f32, c: Shade) Color {
+            if (uu < -1 or uu > point + 0.5) return none;
+            if (uu < 0) return if (@abs(v) <= 0.9) (if (level == 2) gn else w) else none;
+            if (uu < knife_bolster) {
+                if (@abs(v) > 0.85) return none;
+                const band = @mod(uu + @as(f32, level) * 0.3, 1.1) < 0.55;
+                return switch (level) {
+                    0 => if (band) s else u_,
+                    1 => if (band) u_ else w,
+                    else => if (band) gn else w,
+                };
+            }
+            if (uu < knife_bolster + 0.8)
+                return if (@abs(v) <= 1.4) (if (level == 0) n else if (c.lit) u_ else w) else none;
+            const t = uu - knife_bolster - 0.8;
+            const len = point - knife_bolster - 0.8;
+            const k = t / len;
+            // a clipped point: the edge curves up to meet a straight spine
+            const half: f32 = 1.4;
+            const edge_out = if (k < 0.6) half else half * (1 - (k - 0.6) / 0.4);
+            if (v < -0.9 or v > edge_out) return none;
+            return switch (level) {
+                0 => steel(t, v, edge_out, c),
+                1 => eaten(t, v, edge_out, c),
+                else => rot(t, v, edge_out, k, c),
+            };
+        }
+
+        fn steel(t: f32, v: f32, edge_out: f32, c: Shade) Color {
+            if (v > edge_out - 0.8) return if (c.lit or c.hone) W else y;
+            if (v < -0.4) return b;
+            if (hash(fl(t * 1.2), fl(v + 4)) % 5 == 0) return u_;
+            return y;
+        }
+
+        fn eaten(t: f32, v: f32, edge_out: f32, c: Shade) Color {
+            if (v > edge_out - 0.8) {
+                if (hash(fl(t * 1.4), 23) % 4 == 0) return none;
+                return if (c.lit or c.hone) s else o;
+            }
+            if (@abs(v) < 0.6 and (fl(t) == 1 or fl(t) == 4)) return K;
+            if (v < -0.4) return w;
+            return if (hash(fl(t), fl(v + 6)) % 4 == 0) o else u_;
+        }
+
+        fn rot(t: f32, v: f32, edge_out: f32, k: f32, c: Shade) Color {
+            // the broken end, snapped on a slant
+            if (k > 0.75 and v > (1 - k) * 10 - 1.5) return none;
+            if (v > edge_out - 0.8) {
+                if (@mod(t, 1.2) < 0.55) return none;
+                return if (c.lit or c.hone) o else u_;
+            }
+            if (v < -0.4) return K;
+            if (hash(fl(t * 1.3), fl(v + 2)) % 3 == 0) return gn;
+            if (hash(fl(t), fl(v + 8)) % 7 == 0) return li;
+            return w;
+        }
+    }.f;
+}
+
+// the knife's short smear, grimy: a dull rim, specks of dirty blood shaken off its tail
+fn smear_grime(comptime level: u2) SmearFn {
+    const rims = [levels][3]Color{ .{ W, y, w }, .{ s, o, w }, .{ o, gn, w } };
+    const rim = rims[level];
+    return struct {
+        fn f(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
+            const thick = 0.5 + 1.8 * std.math.pow(f32, t, 1.4);
+            if (t < 0.45 and d > -0.5 and d < 3 and hash(x, yy) % 9 == 0) return r;
+            if (d < -0.5 or d > thick) return none;
+            if (t < 0.3 and hash(x, yy) % 2 != 0) return none;
+            if (d < 0.5 and t > 0.6) return rim[0];
+            if (d < 1.3) return rim[1];
+            return rim[2];
+        }
+    }.f;
+}
 
 fn basalt_look(comptime level: u2) Look {
     return .{ .blade = basalt(level), .start = 5, .outline = n, .smear = smear_basalt, .band = 7 };

@@ -377,6 +377,7 @@ pub const Control = struct {
             const k = std.meta.stringToEnum(@TypeOf(r.kind[0]), it.next() orelse "") orelse
                 return "err bad kind";
             r.kind[i] = k;
+            r.join_tables(i);
             r.hp[i] = r.row(i).hp;
             r.poise[i] = r.row(i).poise;
             r.state[i] = .patrol;
@@ -676,6 +677,22 @@ test "node owns a tree node, off drops it, a bad name is an error" {
     try t.expectEqualStrings("ok", c.command("node red_eyes off", &g, v, &buf).?);
     try t.expectEqual(@as(u3, 0), g.tree.level(.eyes));
     try t.expect(std.mem.startsWith(u8, c.command("node blue_eyes", &g, v, &buf).?, "err"));
+}
+
+test "kind turns a mob into a blaster or a tripod with its side table row; it acts unharmed" {
+    const t = std.testing;
+    const world = @import("../land/world.zig");
+    var g = Game.init(&world.overworld);
+    var c: Control = .{};
+    var buf: [512]u8 = undefined;
+    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", c.command("kind 0 banger", &g, v, &buf).?);
+    try t.expect(g.robots.blasters.has(0));
+    try t.expectEqualStrings("ok", c.command("kind 1 tripod", &g, v, &buf).?);
+    try t.expect(g.robots.tripods.has(1));
+    try t.expectEqualStrings("ok", c.command("kind 0 banger", &g, v, &buf).?);
+    _ = c.command("robot 0 windup 4", &g, v, &buf);
+    for (0..200) |_| g.step(.empty);
 }
 
 test "commands drive the sim" {

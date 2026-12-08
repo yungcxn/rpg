@@ -49,6 +49,7 @@ pub fn draw(grid: Grid, weapon: looks.Weapon, level: u2, k: u2) void {
         },
         .moon => moon(pen, k),
         .scythe => sap(pen, k, level),
+        .dreck => splatter(pen, k, level),
     }
 }
 
@@ -363,6 +364,37 @@ fn sap(p: Pen, k: u2, level: u2) void {
             p.set(-3, 4, drop);
             p.set(1, 6, drop);
             p.set(4, 4, li);
+        },
+    }
+}
+
+// Dreck: dirty blood splatter, a short cut, the blood thrown off it dark and grimed (rust,
+// then rot green by level), the drops falling
+fn splatter(p: Pen, k: u2, level: u2) void {
+    const grime: Color = switch (level) {
+        0 => w,
+        1 => u_,
+        else => gn,
+    };
+    switch (k) {
+        0 => {
+            p.seg(.{ -3, 2 }, .{ 3, -2 }, W);
+            p.seg(.{ -2, 3 }, .{ 4, -1 }, r);
+            for ([_][2]i32{ .{ 5, -3 }, .{ 7, -1 }, .{ 6, 2 }, .{ 9, -4 }, .{ 4, -5 } }) |d|
+                p.set(d[0], d[1], r);
+            p.box(7, -2, 2, 2, grime);
+            p.set(10, 0, w);
+        },
+        1 => {
+            for ([_][2]i32{ .{ 7, -2 }, .{ 9, 0 }, .{ 8, 3 }, .{ 11, -3 }, .{ 6, -5 } }) |d|
+                p.set(d[0], d[1], r);
+            p.box(9, -1, 2, 2, grime);
+            p.set(12, 1, w);
+            p.set(-1, 1, w);
+        },
+        else => {
+            for ([_][2]i32{ .{ 8, 2 }, .{ 10, 4 }, .{ 12, 1 } }) |d| p.set(d[0], d[1], w);
+            p.set(10, 2, grime);
         },
     }
 }

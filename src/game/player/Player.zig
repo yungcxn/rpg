@@ -56,6 +56,8 @@ pub const Input = struct {
     riposte_ok: bool = false,
     // the blade of the running move landed a hit this tick
     landed: bool = false,
+    // ticks a stuck blade has waited in its mob (Spec.stick)
+    stuck: u16 = 0,
     mana: f32 = 0,
     // the right hand's cycle key and what it cycles through (blades and owned scrolls)
     swap: bool = false,
@@ -108,6 +110,8 @@ buffered: Press = .none,
 buffer_age: u8 = 0,
 hold: bool = false,
 landed: bool = false,
+// ticks a stuck blade has waited in its mob (Spec.stick)
+stuck: u16 = 0,
 charge_from: Move = .light1,
 since_roll: u16 = std.math.maxInt(u16),
 running: u16 = 0,
@@ -224,13 +228,20 @@ fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
         self.move_by(.{ ahead[0] * move_spec.step, ahead[1] * move_spec.step }, solid);
     }
     const ticks = self.mode_ticks;
+    if (move_spec.held != null and self.buffered == .none and self.hold and
+        ticks == move_spec.chain_from) self.buffered = .light;
     const cancel = move_spec.cancel_at(self.landed);
     const branch = self.branch_row(input);
     const next: ?Move = switch (self.buffered) {
         .light, .heavy => if (branch) |b|
             b.to
         else if (ticks >= move_spec.chain_from)
-            if (self.buffered == .light) move_spec.chain else move_spec.chain_heavy
+            if (self.buffered != .light)
+                if (self.stuck_in(move_spec)) .rip else move_spec.chain_heavy
+            else if (move_spec.held != null and self.hold)
+                move_spec.held
+            else
+                move_spec.chain
         else
             null,
         .spell => if (ticks >= move_spec.chain_from) move_spec.spell else null,
@@ -247,10 +258,20 @@ fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
         }
     }
 
+    if (self.stuck_in(move_spec)) {
+        self.stuck += 1;
+        return true;
+    }
     self.mode_ticks += 1;
     if (self.mode_ticks < move_spec.total()) return true;
     self.set_mode(.idle);
     return false;
+}
+
+/// a landed sticking blade (Dreck's twist) waits at its end in the mob for the rip's press
+pub fn stuck_in(self: *const Player, s: combat.Spec) bool {
+    return s.stick > 0 and self.landed and self.mode_ticks == s.windup + s.active and
+        self.stuck < s.stick;
 }
 
 fn branch_row(self: *const Player, input: Input) ?branches.Branch {
@@ -366,7 +387,10 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
     }
 
     const light = press == .light;
-    const riposte = light and input.riposte_ok and !self.casts();
+    // a held key going on into its held move (Dreck's flurry) is no press: an opened mob in
+    // reach doesn't turn it into the riposte
+    const held_on = forced_move != null and forced_move == self.spec().held;
+    const riposte = light and input.riposte_ok and !self.casts() and !held_on;
     const chosen_move = if (riposte) Move.riposte else forced_move;
     const chosen_spec = if (chosen_move) |move| combat.spec(self.fighter(), move) else null;
     const roll_costs = 1;
@@ -396,6 +420,7 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
     self.move = move;
     self.hold = light and input.attack_held and !self.casts();
     self.landed = false;
+    self.stuck = 0;
     self.events.started = move;
     self.events.spend = cost;
     return true;
@@ -546,7 +571,7 @@ pub fn blade_block(self: *const Player) art.sword.Source {
 
 pub fn blade_class(self: *const Player) u8 {
     return switch (self.fighter()) {
-        .rusty, .great, .saber, .moon, .scythe => @backingInt(self.fighter()),
+        .rusty, .great, .saber, .moon, .scythe, .dreck => @backingInt(self.fighter()),
         .spark, .burst => @backingInt(Weapon.rusty),
         .claws, .strikes => art.sword.claws,
         .spear => @backingInt(Weapon.rusty),
