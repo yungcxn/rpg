@@ -46,6 +46,7 @@ pub fn step(self: *Game) void {
             self.robots.rest(i);
             continue;
         }
+        if (!self.statuses.acts(Game.Status.Carrier.robot(i))) continue;
         const e = self.robots.update(i, Game.Uses.target_of(self, i, me), self.tick, &self.solid);
         if (sounds.machine_sound(&self.robots, i, e, self.tick + 1)) |hd| {
             const m = self.robots.middle(i);

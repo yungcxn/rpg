@@ -46,9 +46,11 @@ every task:
 5. open.json updated after every step (state, at, notes), never batched to the end: a session
    can end any moment. Scratch under ~/Documents/rpg-crew/, never /tmp.
 6. a judged entry or an answer opens its build entry first, then work done with "next: <id>".
-7. save point after a finished step with a green gate and code or tool changes (not after plan,
-   kb or status only rounds): the user commits (one author a commit, the org's co-author
-   trailer would add a second); never commit or push. The line:
+7. save points are few (the user 2026-12-08: "lesser save points ... so you do more work at
+   once before stopping"): one when work stops anyway (a page or question waits on the user,
+   the session ends, /clear) or after several entries, never per step; between them keep
+   working. Only with a green gate and code or tool changes: the user commits (one author a
+   commit, the org's co-author trailer would add a second); never commit or push. The line:
    ! bash -ic 'cd ~/Documents/rpg && xgit "<terse message>"' 2>&1 | tail -3
    "proceed all" means take the stated recommendations and work to running code without stops.
 

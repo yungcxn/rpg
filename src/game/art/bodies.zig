@@ -54,9 +54,9 @@ pub const player = struct {
         .right = .{ .tx = 71, .ty = 0, .frames = 1 },
         .left = .{ .tx = 72, .ty = 0, .frames = 1 },
     });
-    pub const lift = carrying(48, 2);
+    pub const lift = sideways(carrying(48, 2), 104);
     pub const carry = carrying(50, 6);
-    pub const throw = carrying(56, 2);
+    pub const throw = sideways(carrying(56, 2), 110);
     pub const grip = cell(88, 15);
     pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
         .down = .{ .tx = 9, .ty = 39, .frames = 9 },
@@ -256,6 +256,16 @@ pub const sword = struct {
         };
     }
 };
+
+// right and left past the 16 px cell (the hands reach 1 px over): wide 3 strips on row 1, the
+// left 12 tiles after the right
+fn sideways(strips: Strips, tx: u8) Strips {
+    var out = strips;
+    const frames = strips.get(.right).frames;
+    out.set(.right, .{ .tx = tx, .ty = 1, .frames = frames, .w = 3 });
+    out.set(.left, .{ .tx = tx + 12, .ty = 1, .frames = frames, .w = 3 });
+    return out;
+}
 
 fn carrying(tx: u8, frames: u8) Strips {
     const facing = 10;

@@ -260,6 +260,7 @@ pub fn main(init: std.process.Init) !void {
         .material = art.material,
         .map = map,
         .menu = art.menu,
+        .cold = art.cold,
     }) catch |err| crash(err);
     const assets = engine.capture.assets(art.sheet, art.material, map, art.menu);
     const write: Write = if (opts.bless) .bless else if (opts.capture) .capture else .check;

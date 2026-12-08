@@ -124,7 +124,8 @@ fn texel(x: i32, y: i32, is_map: bool, org: u32, quad: u32, base: @Vector(2, f32
     return sparkled(word, center);
 }
 
-fn tinted(word: u32, tint: u32) u32 {
+fn tinted(word: u32, tint_bits: u32) u32 {
+    const tint = tint_bits & 15;
     if (tint == 0 or L.get(Texel, "index", word) == 0) return word;
     return (word & ~L.put(Texel, "index", 15)) | L.put(Texel, "index", tint);
 }
@@ -162,5 +163,6 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     if (!is_map and !flat) lift = sprite.lift(ny, quad);
     const bits = surface_bits(near, quad) | gbuf.put("ground", @intFromBool(is_map or flat));
     const n: @Vector(2, f32) = .{ @floatFromInt(nx), @floatFromInt(ny) };
-    gbuf_out.* = gbuf.encode(bits, base, n, lift, coverage, std.spirv.frag_coord);
+    const chill = tint_in.* >> 4 & 1;
+    gbuf_out.* = gbuf.encode(bits, base, n, lift, chill, coverage, std.spirv.frag_coord);
 }

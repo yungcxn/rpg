@@ -5,8 +5,8 @@ const items = @import("../player/items.zig");
 const lighting = @import("../land/lighting.zig");
 const robots_mod = @import("../machines/robots.zig");
 const health_rules = @import("../player/health.zig");
-const Mend = @import("../player/Mend.zig");
 const Game = @import("../Game.zig");
+const Status = @import("Status.zig");
 const Reach = @import("Reach.zig");
 
 const Uses = @This();
@@ -30,10 +30,11 @@ const shimmer_every = 3;
 const shy_past_px = 16;
 
 pub const Spot = struct { at: [2]f32 = .{ 0, 0 }, left: u16 = 0 };
+// Slowheal's dose: a half heart a stack, one stack ending every mend tick
+pub const mend_halves = Status.rules.get(.mend).max;
 
 flares: [max_flares]Spot = @splat(.{}),
 bait: Spot = .{},
-mend: Mend = .{},
 
 // the hands are free to use a thing: standing, walking or running
 fn hands_free(m: @import("../player/Player.zig").Mode) bool {
@@ -50,7 +51,7 @@ pub fn use_held(game: *Game) bool {
     const effect = items.info.get(it).effect;
     if (effect == .none or !hands_free(game.player.mode)) return false;
     const u = &game.uses;
-    if (effect == .mend and (u.mend.active() or game.health >= game.tree.max_health)) {
+    if (effect == .mend and (mending(game) or game.health >= game.tree.max_health)) {
         game.cue(.tired, game.kit().tired, 0);
         return true;
     }
@@ -64,7 +65,10 @@ pub fn use_held(game: *Game) bool {
             game.sounds.insert(.flare_strike);
         },
         .mend => {
-            u.mend.start();
+            const every = Status.rules.get(.mend).ticks;
+            for (1..mend_halves + 1) |k| {
+                game.statuses.add(.player, .mend, @intCast(every * k), mend_halves);
+            }
             game.sounds.insert(.slowheal);
             game.parts.burst(.balm, game.player.feet_middle(), 8, 8, 0.6, 0.4);
         },
@@ -123,15 +127,36 @@ pub fn step(game: *Game) void {
             p.emit(.scent, .{ u.bait.at[0] + p.range(-2, 2), u.bait.at[1] }, 2, v);
         }
     }
-    const was = u.mend.active();
-    if (u.mend.tick() > 0) {
-        game.health = health_rules.heal(game.health, 1, game.tree.max_health);
-        p.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
-    }
-    if (was and game.tick % shimmer_every == 0) {
+    baiting(game);
+    if (mending(game) and game.tick % shimmer_every == 0) {
         const f = game.player.feet();
         const at = [2]f32{ f[0] + p.range(0, f[2]), f[1] + f[3] };
         p.emit(.balm, at, p.range(2, 14), .{ 0, 0, p.range(0.1, 0.25) });
+    }
+}
+
+pub fn mending(game: *const Game) bool {
+    return game.statuses.stacks(.player, .mend) > 0;
+}
+
+// stacks that ran out this tick: each of Slowheal's gives its half heart
+pub fn dropped(game: *Game, d: Status.Drop) void {
+    if (d.kind != .mend or d.carrier != .player) return;
+    game.health = health_rules.heal(game.health, d.n, game.tree.max_health);
+    game.parts.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
+}
+
+// the machines the bait's scent reaches (or the collie they follow) are baited, kept so while
+// they smell it
+fn baiting(game: *Game) void {
+    const r = &game.robots;
+    const u = &game.uses;
+    for (0..r.n) |i| {
+        if (!drawn(r.kind[i])) continue;
+        const lead = r.herd.leader(r, i);
+        const scent = smells(u, r.middle(i)) or (if (lead) |l| smells(u, r.middle(l)) else false);
+        const keep = Status.rules.get(.baited).ticks;
+        if (scent) game.statuses.add(Status.Carrier.robot(i), .baited, keep, 1);
     }
 }
 
@@ -191,11 +216,10 @@ pub fn target_of(game: *const Game, i: usize, me: [2]f32) [2]f32 {
     const u = &game.uses;
     const mid = r.middle(i);
     const flare = lighting_flare(u, mid, me);
-    const lead = r.herd.leader(r, i);
     const s: Senses = .{
         .night = lighting.is_night(game.hour()),
         .lit = flare != null,
-        .scent = smells(u, mid) or (if (lead) |l| smells(u, r.middle(l)) else false),
+        .scent = game.statuses.stacks(Status.Carrier.robot(i), .baited) > 0,
     };
     return switch (pull_of(r.kind[i], s)) {
         .player => me,

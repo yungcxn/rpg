@@ -235,6 +235,11 @@ fn bayer4_at(p: @Vector(2, f32)) f32 {
     return (@as(f32, @floatFromInt(v)) + 0.5) / 16.0;
 }
 
+fn cold_of(index: u32) u32 {
+    const c = if (index < 8) lights.warm.cold_lo else lights.warm.cold_hi;
+    return c >> @intCast(index % 8 * 4) & 15;
+}
+
 fn warm_of(index: u32) u32 {
     const w = if (index < 8) lights.warm.lo else lights.warm.hi;
     return w >> @intCast(index % 8 * 4) & 15;
@@ -299,7 +304,8 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
 
     var color = pc.palette[pc.flags >> L.clear_shift & 15];
     const bits = gbuf.bits_of(g);
-    const index = gbuf.get("index", bits);
+    const drawn = gbuf.get("index", bits);
+    const index = if (gbuf.chill_of(g)) cold_of(drawn) else drawn;
     if (index != 0) {
         if (gbuf.get("lit", bits) == 0) {
             color = pc.palette[index];

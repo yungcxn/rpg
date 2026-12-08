@@ -61,6 +61,13 @@ pub const ramps = [16]Ramp{
     .{ .down = .sky, .up = .snow },
 };
 
+// a chilled sprite (a status: the moon's slowing mist) one step toward sky and blue: warm hues
+// go to their cold neighbour, the cold ones and the extremes stay. indexed by `Color`
+pub const cold = [16]Color{
+    .clear, .ink,  .navy, .navy, .purple, .purple, .blue, .pink,
+    .green, .snow, .blue, .blue, .purple, .sky,    .snow, .snow,
+};
+
 // how each color looks in warm (lantern) light: its warm neighbour, reddish to yellowish.
 // indexed by `Color`; lit pixels dither toward it by the warm light's share
 pub const warm = [16]Color{

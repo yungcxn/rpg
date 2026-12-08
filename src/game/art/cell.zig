@@ -14,7 +14,7 @@ pub fn cell(tx: u8, ty: u8) u32 {
 
 pub const empty: u32 = @bitCast(Cell.empty);
 
-pub fn anim(tx: u8, ty: u8, frames: u3, ticks: u8, axis_y: bool) u32 {
+pub fn anim(tx: u8, ty: u8, frames: u3, ticks: u7, axis_y: bool) u32 {
     return @bitCast(Cell{
         .tx = tx,
         .ty = ty,

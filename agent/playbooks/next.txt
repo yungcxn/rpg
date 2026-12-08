@@ -46,8 +46,8 @@ of what runs, waits or is merged); a finished one leaves by work done <id> <how>
 5. work done <id> "<how>" (merged lane x, built in main, answered); a judged entry (review,
    play, waits) or an answer names what gets built: "next: <id>" (open the entry first) or
    "nothing to build"; work.zig refuses otherwise (the user 2026-12-07: never lose work; accepted
-   previews were closed with no build entry), then the save point line (rules.txt every
-   task 7).
+   previews were closed with no build entry); a save point only when work stops anyway
+   (rules.txt every task 7).
 6. challenge: one line on what the agent would do differently, as a waits entry only if
    it changes the plan.
 

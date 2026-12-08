@@ -71,7 +71,8 @@ const Tree = @import("../player/tree.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
     "debug probe perf " ++
-    "give scariness node cards wear hit form fresh dev robot kind shot golden replay expect " ++
+    "give scariness node cards wear hit status form fresh dev robot kind shot golden replay " ++
+    "expect " ++
     "quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
     "item bag";
@@ -313,6 +314,17 @@ pub const Control = struct {
             const dy = std.fmt.parseFloat(f32, it.next() orelse "0") catch return "err bad dy";
             const f = game.player.feet_middle();
             game.machine_hit(n, .{ f[0] + dx, f[1] + dy });
+            return "ok";
+        }
+        if (eql(cmd, "status")) {
+            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad robot";
+            if (i >= game.robots.n) return "err no such robot";
+            const kind = std.meta.stringToEnum(Game.Status.Kind, it.next() orelse "") orelse
+                return "err no such status";
+            const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
+            const c = Game.Status.Carrier.robot(i);
+            const max = Game.Status.max_for(game.robots.kind[i], kind);
+            for (0..n) |_| game.statuses.add(c, kind, Game.Status.rules.get(kind).ticks, max);
             return "ok";
         }
         if (eql(cmd, "form")) {

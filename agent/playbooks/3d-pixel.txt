@@ -9,7 +9,8 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    materials from raster.zig materials, proxy shade centers per mass), ACTIONS (poses
    keyed in game ticks, 60 fps; rotation (deg, bone local: rx + leans a bone pointing up
    forward, swings a bone pointing down back), ("loc", x, y, z), ("scale", s)),
-   SHOTS (action, facing, the ticks the game shows, parts hidden per shot or per frame),
+   SHOTS (action, facing, the ticks the game shows, parts hidden per shot or per frame;
+   every action keys one timeline, so each needs its own ticks: export.py warns on a clash),
    MARKS (bone heads written per frame: a hand for blade specs, a neck for heads).
 2. Export: blender -b --factory-startup -P agent/workfiles/blender/export.py --
    agent/workfiles/blender/<name>.py /tmp/<name>.tri [--blend /tmp/<name>.blend] (seconds; the
@@ -25,9 +26,11 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    sheet.txt (<shot> <tx> <ty> [options]), zig build px -- rasterize /tmp/<name>.tri
    <spec>, then the strips in src/game/art/art.zig. A pose past its cell (the clip ratchet,
    tests/golden/clipped.txt) gets a wider or taller strip (art.Strip w, h; offsets in
-   whole tiles), never a moved figure: either wide 3 on the spec line (the export's
-   cell padded, agent/workfiles/art/player/sheet.txt) or a bigger export cell cut per strip with
-   cell <w> <h> (same ground point, agent/workfiles/art/wolf/sheet.txt).
+   whole tiles), never a moved figure: either wide 3 or tall 3 on the spec line (the export's
+   cell padded at the sides or on top, agent/workfiles/art/player/sheet.txt) or a bigger export
+   cell cut per strip with cell <w> <h> (same ground point, agent/workfiles/art/wolf/sheet.txt).
+   An outline touching the cell edge is no cut (2026-12-08: a strict edge rule flagged 91
+   frames, 87 fit exactly): px raster the shot wide 5 tall 4 and look for ink past the cell.
 5a. The png is the source (kb/design.txt game sources): before a rerun over drawn tiles, px
    patch records the hand edits against a fresh render; lay them back (patch on the line).
 5b. Regenerate after a model or export change (all shots and the 27 arc blades; the swing

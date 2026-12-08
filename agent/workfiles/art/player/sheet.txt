@@ -53,19 +53,20 @@ stab_up 68 13 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 stab_right 80 13 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 stab_left 92 13 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
 # lift (squat, hold at the chest), carry walk, throw (lanes human-round-1, human-lift): 10 cells a
-# facing from col 48, row 15; the grip overlay is drawn in the png at 88 15
+# facing from col 48, row 15 (right and left lift and throw: wide 3 on row 1 from col 104, the
+# hands reach 1 px past 16); the grip overlay is drawn in the png at 88 15
 lift_down 48 15 paste neck agent/workfiles/art/player/head_down.txt 8 11
 carry_down 50 15 paste neck agent/workfiles/art/player/head_down.txt 8 11
 throw_down 56 15 paste neck agent/workfiles/art/player/head_down.txt 8 11 patch agent/workfiles/art/player/throw_down_arms.txt
 lift_up 58 15 paste neck agent/workfiles/art/player/head_up.txt 8 11
 carry_up 60 15 paste neck agent/workfiles/art/player/head_up.txt 8 11
 throw_up 66 15 paste neck agent/workfiles/art/player/head_up.txt 8 11 patch agent/workfiles/art/player/throw_up_arms.txt
-lift_right 68 15 paste neck agent/workfiles/art/player/head_right.txt 8 11
+lift_right 104 1 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 carry_right 70 15 paste neck agent/workfiles/art/player/head_right.txt 8 11
-throw_right 76 15 paste neck agent/workfiles/art/player/head_right.txt 8 11 patch agent/workfiles/art/player/throw_right_arms.txt
-lift_left 78 15 paste neck agent/workfiles/art/player/head_left.txt 8 11
+throw_right 110 1 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11 patch agent/workfiles/art/player/throw_right_arms.txt
+lift_left 116 1 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
 carry_left 80 15 paste neck agent/workfiles/art/player/head_left.txt 8 11
-throw_left 86 15 paste neck agent/workfiles/art/player/head_left.txt 8 11 patch agent/workfiles/art/player/throw_left_arms.txt
+throw_left 122 1 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11 patch agent/workfiles/art/player/throw_left_arms.txt
 # the old three blades' branch moves (lane combat-old3), band cols 104-207 rows 9-14, all wide
 # 3: back cut, the turn (5 frames, its turn frame shows the head from the other side), the
 # greatsword's long lunge, the late chop's held coil (then the chop's frames); their blades and

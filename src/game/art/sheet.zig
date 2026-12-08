@@ -51,6 +51,12 @@ pub const warm: [palette.warm.len]u4 = blk: {
     break :blk out;
 };
 
+pub const cold: [palette.cold.len]u4 = blk: {
+    var out: [16]u4 = undefined;
+    for (&out, palette.cold) |*o, c| o.* = @backingInt(c);
+    break :blk out;
+};
+
 pub const glow_mask: u16 = blk: {
     var m: u16 = 0;
     for (palette.glowing) |c| m |= @as(u16, 1) << @backingInt(c);

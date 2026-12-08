@@ -36,6 +36,7 @@ pub const menu = sheet_file.menu;
 pub const elevation = sheet_file.elevation;
 pub const ramps = sheet_file.ramps;
 pub const warm = sheet_file.warm;
+pub const cold = sheet_file.cold;
 pub const glow_mask = sheet_file.glow_mask;
 pub const pixel = sheet_file.pixel;
 pub const menu_pixel = sheet_file.menu_pixel;

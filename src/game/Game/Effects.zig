@@ -13,6 +13,8 @@ pub const drip_reach = [2]f32{ 240, 140 };
 pub const drip_rate = 0.08;
 pub const crown_bottom = 31;
 pub const ember_every = 30;
+// a slowed machine's mist: one wisp this many ticks apart, halved with two stacks
+const status_mist_every = 12;
 pub const zap_extra = 4;
 pub const arc_z = 5;
 pub const contact_px = 6;
@@ -173,6 +175,22 @@ pub fn spawn_embers(self: *Game) void {
     const fl = Lantern.lantern_flame(self) orelse return;
     const v = [3]f32{ p.range(-0.2, 0.2), 0, p.range(0.25, 0.4) };
     p.emit(.ember, .{ fl.at[0] + p.range(-1, 1), fl.foot }, fl.foot - fl.at[1], v);
+}
+
+// a slowed machine sheds the moon's cold mist: sparse wisps sinking off its body, more a stack
+pub fn spawn_status_mist(self: *Game) void {
+    const p = &self.parts;
+    const r = &self.robots;
+    for (0..r.n) |i| {
+        if (!r.alive(i)) continue;
+        const slow = self.statuses.stacks(Game.Status.Carrier.robot(i), .slow);
+        if (slow == 0) continue;
+        if ((self.tick + i * 3) % (status_mist_every / @as(u32, slow)) != 0) continue;
+        const b = r.body_of(i);
+        const at = [2]f32{ b[0] + p.range(0, b[2]), b[1] + b[3] };
+        const v = [3]f32{ p.range(-0.08, 0.08), 0, -p.range(0.04, 0.1) };
+        p.emit(.mist, at, p.range(b[3] * 0.4, b[3]), v);
+    }
 }
 
 fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {

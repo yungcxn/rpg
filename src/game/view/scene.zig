@@ -21,6 +21,7 @@ const banger = @import("scene/banger.zig");
 const kite = @import("scene/kite.zig");
 const robot = @import("scene/robot.zig");
 const fatigue = @import("scene/fatigue.zig");
+const status = @import("scene/status.zig");
 const ink = @import("scene/ink.zig");
 const hud = @import("scene/hud.zig");
 const screens = @import("scene/windows.zig");
@@ -178,18 +179,22 @@ fn add_robots(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void 
             const drawn = tripod.drawn(game, i);
             if (!cull.casts_in(drawn.legs, cam, view)) continue;
             const key = cull.feet(drawn.legs);
-            dyn.add_keyed(drawn.legs, key);
-            if (drawn.head) |h| dyn.add_keyed(h, key + key_bias.tripod_head);
+            dyn.add_keyed(status.chilled(game, i, drawn.legs), key);
+            if (drawn.head) |h| {
+                dyn.add_keyed(status.chilled(game, i, h), key + key_bias.tripod_head);
+            }
             if (drawn.lens) |l| dyn.add_keyed(l, key + key_bias.tripod_lens);
             robot.poise_bar(dyn, &game.robots, i, key);
             fatigue.add(dyn, &game.robots, i, key, game.tick);
+            status.add(dyn, game, i, key);
             continue;
         }
-        const sp = robot.sprite(game, i);
+        const sp = status.chilled(game, i, robot.sprite(game, i));
         if (!cull.casts_in(sp, cam, view)) continue;
         dyn.add_keyed(sp, cull.feet(sp));
         robot.poise_bar(dyn, &game.robots, i, cull.feet(sp));
         fatigue.add(dyn, &game.robots, i, cull.feet(sp), game.tick);
+        status.add(dyn, game, i, cull.feet(sp));
         if (game.robots.kind[i] == .kite) kite.add_flight(dyn, game, i);
     }
 }
