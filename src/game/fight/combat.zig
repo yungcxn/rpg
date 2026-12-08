@@ -150,6 +150,9 @@ pub const Motion = enum(u8) {
     chain_whirl,
     chain_cast,
     chain_reel,
+    // the moon sword's own heavies: a rising two handed cleave, a broad low sweep
+    cleave,
+    broad_sweep,
 };
 
 pub const Smear = @import("../art/strip.zig").Smear;
@@ -250,7 +253,7 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
         .parry_refund = 15,
         .parry_reach = 8,
     }, saber),
-    .moon = slower(class(.{ .lights = 2 }, great)),
+    .moon = moon_heavies(slower(class(.{ .lights = 2 }, great))),
     .scythe = class(.{}, scythe),
     .spark = class(.{ .casts = true }, spark),
     .burst = class(.{ .lights = 2, .casts = true }, burst),
@@ -272,6 +275,28 @@ pub const riposte_heavies = 3;
 // no armor and no guard break: its mist slows, not its hits (kb/design.txt moon sword)
 const moon_pace = 1.25;
 const moon_shorter = 2;
+
+// the moon sword's heavies in its own bodies: the charge and its release and the first heavy
+// cleave, the second sweeps broad; the stone hangs longer overhead, lands later and carries the
+// body further (the user 2026-12-08: a bigger difference, a slower hit)
+fn moon_heavies(comptime c: Class) Class {
+    var out = c;
+    for ([_]Move{ .heavy, .charge, .charged }) |m| out.moves.getPtr(m).motion = .cleave;
+    out.moves.getPtr(.heavy2).motion = .broad_sweep;
+    for ([_]Move{ .heavy, .heavy2, .charged }) |m| {
+        const s = out.moves.getPtr(m);
+        const later = s.windup / 2 + s.active / 4;
+        s.windup += s.windup / 2;
+        s.active += s.active / 4;
+        s.chain_from += later;
+        s.cancel_from += later;
+        if (s.cancel_hit != never) s.cancel_hit += later;
+        s.step *= moon_carry;
+    }
+    return out;
+}
+
+const moon_carry = 1.5;
 
 fn slower(comptime c: Class) Class {
     const at = struct {

@@ -1,0 +1,8 @@
+# cleave (the moon sword's heavy and charge, drawn as moon through blade_pack.borrows):
+# from px bladespec cleave_down, the slam's smear over the top to the planted blade
+size 48 48
+frame hand 20 23 ang -69 len 14 style great
+frame hand 21 39 ang 77 len 14 style great smear 21 39 18 -69 77 6
+frame hand 21 39 ang 77 len 14 style great
+frame hand 20 38 ang 78 len 14 style great
+frame hand 20 34 ang -90 len 14 style great

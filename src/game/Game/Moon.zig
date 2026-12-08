@@ -4,6 +4,7 @@ const std = @import("std");
 const Game = @import("../Game.zig");
 const Shots = @import("Shots.zig");
 const Status = @import("Status.zig");
+const Effects = @import("Effects.zig");
 
 /// the blade came out: a cloud of mist over its reach, drifting the way the swing faced; only
 /// the mist slows, level 1 a thin one
@@ -24,6 +25,18 @@ pub fn leave_mist(game: *Game, reach: [4]f32) void {
     const from = [2]f32{ feet[0] + dir[0] * crescent_out, feet[1] - lift + dir[1] * crescent_out };
     const damage = game.player.spec().damage + game.blade_gain(.moon);
     Shots.shoot(game, .moon, .player, from, dir, damage);
+}
+
+/// the cleave lands: the stone bites the ground ahead, clods fly, the screen jolts
+pub fn slam(game: *Game, reach: [4]f32) void {
+    if (game.player.spec().motion != .cleave) return;
+    const dir = Game.facing_vec(game.player.dir);
+    const at = [2]f32{ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 };
+    Effects.kick_up_ground(game, at, std.math.atan2(dir[1], dir[0]), std.math.pi, 6);
+    game.parts.burst(.clod, at, 1, 6, 1.4, 1.4);
+    game.play_at(.slam, at[0]);
+    const jolt: u8 = if (game.player.move == .charged) Game.leap_shake_charged else Game.leap_shake;
+    game.shake = @max(game.shake, jolt);
 }
 
 // the crescent leaves this far ahead of the feet, past the blade's arc

@@ -55,6 +55,8 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .chain_whirl = .{ .body = arcs.get(.sweep), .arc = .sweep },
     .chain_cast = .{ .body = arcs.get(.thrust), .arc = .thrust },
     .chain_reel = .{ .body = arcs.get(.chop), .arc = .chop },
+    .cleave = .{ .body = arcs.get(.cleave), .arc = .cleave },
+    .broad_sweep = .{ .body = arcs.get(.broad_sweep), .arc = .broad_sweep },
 });
 
 // every phase shows a frame its strip has, in order, so a strip of 4 or 5 needs no code

@@ -72,7 +72,7 @@ pub const step_wander = 5;
 pub const step_quiet = 6;
 pub const hit_wander = 16;
 pub const leap_shake = 4;
-const leap_shake_charged = 7;
+pub const leap_shake_charged = 7;
 pub const winded_after = 3 * ticks_per_second;
 pub const winded_ticks = 3 * ticks_per_second;
 const echo_ticks = 24;
@@ -487,7 +487,10 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     const blade = self.player.sword_box();
     if (blade) |box| Hits.strike(self, box);
     const moon = self.player.fighter() == .moon;
-    if (moon and !self.blade_was_out) if (blade) |box| Moon.leave_mist(self, box);
+    if (moon and !self.blade_was_out) if (blade) |box| {
+        Moon.leave_mist(self, box);
+        Moon.slam(self, box);
+    };
     Fallow.step(self);
     const pounce = self.player.spec().motion == .pounce;
     if (pounce and blade != null and !self.blade_was_out) {

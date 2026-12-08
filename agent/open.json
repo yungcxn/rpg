@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "moon-heavy-motions",
+      "title": "the moon sword's own heavy body motions (it borrows the great sword's)",
+      "state": "review",
+      "at": "2026-12-08 14:30",
+      "after": [],
+      "notes": [
+        "round 2 built in main: hop, long hang, slam jolt and ground kick, step x1.5, slower",
+        "round 1 (the user): 'no big difference', wants bigger and a slower hit",
+        "refs CT Frog's Weapons; Fallow's heavies are in fallow-looks"
+      ],
+      "page": "2026-12-08-moon-heavies",
+      "est": 90
+    },
+    {
       "id": "play-pad",
       "title": "play the pad (ps4/5): roll, run, buttons, replug",
       "state": "play",
@@ -476,19 +490,6 @@
         "decided kb/features.txt 166-167"
       ],
       "lane": "npc-form",
-      "est": 90
-    },
-    {
-      "id": "moon-heavy-motions",
-      "title": "the moon sword's own heavy body motions (it borrows the great sword's)",
-      "state": "ready",
-      "at": "2026-12-08 11:31",
-      "after": [],
-      "notes": [
-        "refs (the user): CT Frog's Weapons (effects)",
-        "the user 2026-12-08: 'heavy?' = own heavy motions for the new blades (q and a)",
-        "Fallow's are in fallow-looks; page per playbooks/art.txt"
-      ],
       "est": 90
     },
     {
