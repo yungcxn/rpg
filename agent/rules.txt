@@ -10,8 +10,9 @@ player sees, hears or feels gets its own effect, sound and polish, never a gener
 session start (the hook prints the work tree, debt, the last done lines): playbooks/next.txt
 (review pass, plan, work). Never read the log to start.
 
-how work runs (the user 2026-12-09): one session, one entry at a time, every step in order
-(plan, build, verify, gate, review in role, page, done), then the next entry in board order.
+how work runs (the user 2026-12-09): one session, one job at a time (a feature; its steps are
+subjobs, follow ups become new subjobs of it: playbooks/next.txt), every step in order (plan,
+build, verify, gate, review in role, page, done), then the next job in board order.
 All edits in the main checkout; no worktrees, no sub sessions. Quality is the goal, never
 speed: the user waits gladly for the better result.
 - roles instead of agents: the session switches role itself and says so in one line. Planner
@@ -56,10 +57,10 @@ every task:
 4. gate (README); red: fix it, never hand back. Before ending any turn with code changes.
 5. open.json updated after every step (state, at, notes), never batched to the end: a session
    can end any moment. Scratch under agent/scratch/ (git ignored), never /tmp.
-6. a judged entry or an answer opens its build entry first, then work done with "next: <id>".
+6. a judged subjob or an answer opens its build subjob first, then work done with "next: <id>".
 7. save points are few (the user 2026-12-08: "lesser save points ... so you do more work at
    once before stopping"): one when work stops anyway (a page or question waits on the user,
-   the session ends, /clear) or after several entries, never per step; between them keep
+   the session ends, /clear) or after several subjobs, never per step; between them keep
    working. Only with a green gate and code or tool changes: the user commits (one author a
    commit, the org's co-author trailer would add a second); never commit or push. Before the
    line, the session runs the hook's full gate itself (zig run agent/tools/gate.zig -- --gpu

@@ -238,15 +238,30 @@ fn unlisted_page(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !?[]const u8 {
 // listen/ is the clip dir zig build listen writes (tests/listen.zig), never a page
 fn listed(open: work.Open, page: []const u8) bool {
     if (std.mem.eql(u8, page, "listen")) return true;
-    for (open.entries) |e| if (e.page) |p| if (std.mem.eql(u8, p, page)) return true;
+    for (open.jobs) |job| {
+        if (job.page) |p| if (std.mem.eql(u8, p, page)) return true;
+        for (work.subs_of(job)) |s| if (s.page) |p| if (std.mem.eql(u8, p, page)) return true;
+    }
     return false;
 }
 
 test "a page counts as asked only when an entry names it whole" {
-    const entries = [_]work.Entry{
-        .{ .id = "a", .title = "t", .state = .review, .at = "x", .page = "2026-12-05-cards-2" },
+    const subs = [_]work.Sub{
+        .{ .id = "b", .title = "t", .state = .review, .page = "2026-12-05-cards-3" },
     };
-    const open: work.Open = .{ .entries = &entries };
+    const jobs = [_]work.Job{
+        .{
+            .id = "a",
+            .title = "t",
+            .topic = "x",
+            .state = .review,
+            .at = "x",
+            .page = "2026-12-05-cards-2",
+        },
+        .{ .id = "c", .title = "t", .topic = "x", .state = .review, .at = "x", .subs = &subs },
+    };
+    const open: work.Open = .{ .jobs = &jobs };
+    try std.testing.expect(listed(open, "2026-12-05-cards-3"));
     try std.testing.expect(listed(open, "2026-12-05-cards-2"));
     try std.testing.expect(!listed(open, "2026-12-05-cards"));
     try std.testing.expect(listed(open, "listen"));

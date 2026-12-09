@@ -34,27 +34,54 @@ main > h2 {
 main > h2 .count { color: var(--dim); margin-left: 6px; }
 .card {
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-  padding: 10px 14px;
+  padding: 10px 14px; border-left: 4px solid var(--state, var(--line));
 }
-/* one color per state, chip and card edge alike */
+/* one color per state, chip, card edge and tick alike */
 .idea { --state: #8b92a1; }
 .ready { --state: #8fa8ff; }
 .running { --state: #7ad3a0; }
 .review { --state: #ffb86b; }
 .waits { --state: #f2d75c; }
-.card { border-left: 4px solid var(--state, var(--line)); }
-.card .top { display: flex; gap: 8px; align-items: baseline; }
-.card .title { flex: 1; min-width: 0; }
-.card .at { color: var(--dim); font: 11px ui-monospace, monospace; }
-.card ul { margin: 6px 0 0; padding-left: 16px; color: var(--mute); font-size: 12.5px; }
-.card .meta { color: var(--dim); font: 11px ui-monospace, monospace; margin-top: 6px; }
+.done { --state: #4d5566; }
+.top { display: flex; gap: 8px; align-items: baseline; }
+.title { flex: 1; min-width: 0; }
+.card > .top .title { font-weight: 600; }
+.at, .meta { color: var(--dim); font: 11px ui-monospace, monospace; }
+.meta { margin-top: 6px; }
+ul.notes { margin: 6px 0 0; padding-left: 16px; color: var(--mute); font-size: 12.5px; }
 .chip {
   font-size: 11px; border-radius: 99px; padding: 0 8px; color: var(--state);
-  background: color-mix(in srgb, var(--state) 16%, transparent);
+  background: color-mix(in srgb, var(--state) 16%, transparent); white-space: nowrap;
 }
+.topic { color: var(--mute); background: #20232b; }
+.bar { height: 4px; background: #20232b; border-radius: 2px; margin: 8px 0 4px; }
+.bar i { display: block; height: 100%; background: var(--good); border-radius: 2px; }
+.subs { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+.sub { padding: 3px 6px; border-radius: 6px; font-size: 13px; }
+.sub.current { background: #1c2029; }
+.sub .tick {
+  width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid var(--state);
+  flex: 0 0 auto; align-self: center;
+}
+.sub.done .tick { background: var(--state); }
+.sub.running .tick, .sub.review .tick, .sub.waits .tick { background: var(--state); }
+.sub.done .title { color: var(--dim); text-decoration: line-through; }
+.sub details { margin: 2px 0 0 18px; color: var(--mute); font-size: 12px; }
+.sub summary { cursor: pointer; color: var(--dim); font-size: 11px; list-style: none; }
+.sub summary::before { content: '▸ '; }
+.sub details[open] summary::before { content: '▾ '; }
+.sub ul { margin: 2px 0 0; padding-left: 16px; }
 a.open {
-  display: inline-block; margin-top: 6px; color: var(--accent); text-decoration: none;
+  display: inline-block; margin-top: 4px; color: var(--accent); text-decoration: none;
   font-size: 12px; background: rgba(143, 168, 255, .14); border-radius: 6px; padding: 1px 8px;
+}
+.you-box {
+  border: 1px solid #5a4a22; background: #1d1a12; border-radius: 12px; padding: 10px 14px;
+}
+.you-box .row { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.divider {
+  color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
+  margin: 8px 0 -4px 2px;
 }
 .log { padding: 4px 2px; border-bottom: 1px solid #1d2028; display: flex; gap: 12px; }
 .log .id { color: var(--dim); font: 12px ui-monospace, monospace; flex: 0 0 auto; }
@@ -71,45 +98,101 @@ a.open {
 <main id="main"></main>
 <script>
 // the board: agent/open.json top to bottom in its file order (work fmt sorts it), grouped as
-// work.zig's sections, then done.jsonl's newest lines; read every 2 s, nothing written back
+// work.zig's sections with a divider per topic, each job with its subs as a checklist, then
+// done.jsonl's newest lines; read every 2 s, nothing written back
 const files = ['open.json', 'done.jsonl'];
 const done_shown = 15;
 const you = ['review', 'waits'];
 const sections = [['next', 'next'], ['future', 'future work'], ['postponed', 'postponed']];
 let last = '';
+const opened = new Set();
 
-const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-const section = e => e.postponed ? 'postponed' : e.after?.length ? 'future' : 'next';
+const esc = s => String(s).replace(/[&<>"]/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const section = j => j.postponed ? 'postponed' : j.after?.length ? 'future' : 'next';
+const chip = state => `<span class="chip ${state}">${state}</span>`;
+const page = p => p ? `<a class="open" href="/pages/${esc(p)}/index.html" ` +
+  `target="_blank">${esc(p)} ↗</a>` : '';
+const notes = (ns, cls = '') => ns?.length ?
+  `<ul class="${cls}">${ns.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
 
-function card(e) {
-  const page = e.page ? `<a class="open" href="/pages/${esc(e.page)}/index.html" ` +
-    `target="_blank">${esc(e.page)} ↗</a>` : '';
-  const meta = [e.id, e.prio != null ? 'prio ' + e.prio : '',
-    e.est ? '~' + e.est + ' min' : '', e.after?.length ? 'after ' + e.after.join(', ') : '',
-    e.postponed]
+function sub(s, current) {
+  const quiet = s.state === 'ready' || s.state === 'idea' || s.state === 'done';
+  const more = s.notes?.length ? `<details data-id="${esc(s.id)}"` +
+    `${opened.has(s.id) ? ' open' : ''}><summary>${esc(s.id)}</summary>` +
+    `${notes(s.notes)}</details>` : '';
+  return `<div class="sub ${s.state}${current ? ' current' : ''}"><div class="top">` +
+    `<span class="tick"></span><span class="title">${esc(s.title)}</span>` +
+    `${quiet ? '' : chip(s.state)}</div>${more}${page(s.page)}</div>`;
+}
+
+function card(j) {
+  const subs = j.subs ?? [];
+  const ticked = subs.filter(s => s.state === 'done').length;
+  const current = subs.findIndex(s => s.state !== 'done');
+  const meta = [j.id, j.est ? '~' + j.est + ' min' : '', j.begun ? 'begun ' + j.begun : '',
+    j.after?.length ? 'after ' + j.after.join(', ') : '', j.postponed]
     .filter(Boolean).map(esc).join(' · ');
-  return `<div class="card ${e.state}"><div class="top"><span class="title">` +
-    `${esc(e.title)}</span><span class="chip ${e.state}">${e.state}</span></div>` +
-    `<div class="at">${esc(e.at)}</div>` +
-    (e.notes?.length ? `<ul>${e.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') +
-    page + `<div class="meta">${meta}</div></div>`;
+  const progress = subs.length ? `<div class="bar"><i style="width:` +
+    `${100 * ticked / subs.length}%"></i></div>` : '';
+  return `<div class="card ${j.state}"><div class="top"><span class="title">` +
+    `${esc(j.title)}</span>` +
+    (subs.length ? `<span class="at">${ticked}/${subs.length}</span>` : '') +
+    `${chip(j.state)}</div>` + progress +
+    notes(j.notes, 'notes') +
+    page(j.page) +
+    (subs.length ? `<div class="subs">${subs.map((s, i) => sub(s, i === current)).join('')}` +
+      `</div>` : '') +
+    `<div class="meta">${meta}</div></div>`;
+}
+
+function waiting(jobs) {
+  const rows = [];
+  for (const j of jobs) {
+    if (!j.subs && you.includes(j.state)) rows.push([j, j]);
+    for (const s of j.subs ?? []) if (you.includes(s.state)) rows.push([s, j]);
+  }
+  if (!rows.length) return '';
+  return `<div class="you-box">${rows.map(([x, j]) => `<div class="row">${chip(x.state)}` +
+    `<span class="title">${esc(x.title)}</span><span class="at">${esc(j.id)}</span>` +
+    `${page(x.page)}</div>`).join('')}</div>`;
 }
 
 function render(open, done) {
-  const entries = JSON.parse(open || '{"entries": []}').entries;
-  const waits = entries.filter(e => you.includes(e.state)).length;
-  document.getElementById('you').textContent = waits ? `${waits} wait on you` : '';
+  const data = JSON.parse(open || '{"jobs": []}');
+  const jobs = data.jobs ?? [];
+  const subs = jobs.flatMap(j => j.subs ?? []);
+  const asks = jobs.filter(j => !j.subs && you.includes(j.state)).length +
+    subs.filter(s => you.includes(s.state)).length;
+  document.getElementById('you').textContent = asks ? `${asks} wait on you` : '';
   const dones = done.trim().split('\n').filter(Boolean).map(l => JSON.parse(l));
   const recent = dones.slice(-done_shown).reverse().map(d =>
     `<div class="log"><span class="id">${esc(d.at)}</span>` +
     `<span class="t">${esc(d.title)} · ${esc(d.how)}</span></div>`);
-  document.getElementById('main').innerHTML = sections.map(([key, name]) => {
-    const list = entries.filter(e => section(e) === key);
-    return list.length ? `<h2>${name}<span class="count">${list.length}</span></h2>` +
-      list.map(card).join('') : '';
-  }).join('') + `<h2>done, newest first<span class="count">${dones.length} kept</span></h2>` +
+  const open_subs = subs.filter(s => s.state !== 'done').length;
+  let html = waiting(jobs);
+  for (const [key, name] of sections) {
+    const list = jobs.filter(j => section(j) === key);
+    if (!list.length) continue;
+    html += `<h2>${name}<span class="count">${list.length}</span></h2>`;
+    let topic = '';
+    for (const j of list) {
+      if (j.topic !== topic) html += `<div class="divider">${esc(j.topic)}</div>`;
+      topic = j.topic;
+      html += card(j);
+    }
+  }
+  document.getElementById('main').innerHTML = html +
+    `<h2>done, newest first<span class="count">${dones.length} kept</span></h2>` +
     recent.join('');
+  document.getElementById('sub').textContent = `${jobs.length} jobs · ${open_subs} open ` +
+    `subjobs · changed ${new Date().toLocaleTimeString()}`;
 }
+
+document.addEventListener('toggle', e => {
+  const id = e.target.dataset?.id;
+  if (id) e.target.open ? opened.add(id) : opened.delete(id);
+}, true);
 
 async function tick() {
   const dot = document.getElementById('dot');
@@ -121,8 +204,6 @@ async function tick() {
     if (joined === last) return;
     last = joined;
     render(...texts);
-    document.getElementById('sub').textContent =
-      'agent/open.json · done.jsonl · changed ' + new Date().toLocaleTimeString();
   } catch {
     dot.classList.add('off');
   }

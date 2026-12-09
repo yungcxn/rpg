@@ -122,8 +122,8 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   post to <path>/answer appends to <path>/answers.txt); the hook runs it for agent/ on 47320:
   the board and every review page (agent/pages/<dir>/, git ignored; playbooks/review.txt).
 - board: agent/board/index.html (127.0.0.1:47320/board/index.html): open.json top to bottom
-  in its file order as next, future work, postponed (a card per entry, a color per state,
-  review pages as links), then done.jsonl's newest lines; it only reads them. The
+  in its file order as next, future work, postponed (a card per job with its subs, a color
+  per state, review pages as links), then done.jsonl's newest lines; it only reads them. The
   SessionStart hook opens it once when it was down.
 - work: lint | fmt | tree [--short] | done <id> <how> (a judged entry names "next: <id>" or
   "nothing to build") | now: the worklog (status below).
@@ -162,22 +162,20 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
 - blender: agent/workfiles/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 
 status (agent/):
-- open.json, the worklog (the user 2026-12-05/06/09): only entries, each with id, title (70
-  chars), state, at (YYYY-MM-DD HH:MM, set when made or its state changed), after (ids it
-  waits on), at most 3 notes (90 chars); page (state review), postponed (a reason), est
-  (estimated minutes), prio (the topic order, lower first), begun (when its line of work began:
-  work fmt stamps a running entry, work done hands it to the ids after "next: "; an entry opened
-  by hand inside a line copies it). States: idea, ready, running
-  (the session works on it), review (a page waits on the user's look), waits (a question in
-  notes); no play tests (the user 2026-12-08). Sections: next (after empty: can start now),
-  future work (waits on another entry; done entries leave with work done, so it moves up by
-  itself), postponed. Review and waits entries keep after empty (lint): work blocked on the
-  user lists the question entry in after. Sorted by section and depth, then begun lines oldest
-  first with what they wait on (the user 2026-12-09: "finishing first what was started -
-  fully"), then prio, state (review, waits, running, ready, idea), time; est never sorts (the
-  user 2026-12-09). Prio 1 is combat (the user 2026-12-09: "all combat related stuff with
-  highest prio"), the other topics 2 and on. Noticed items and milestones are entries; no
-  other sections. Edit it by hand, then work fmt; the gate runs work lint.
+- open.json, the worklog (the user 2026-12-05/06/09; the method: playbooks/next.txt jobs):
+  topics (their order is the priority: similar features sit together; combat topics first,
+  the user 2026-12-09) and jobs. A job: id, title (70 chars), topic, state, at (YYYY-MM-DD
+  HH:MM), after (job ids it waits on), at most 3 notes (90 chars), page (state review),
+  postponed (a reason), est (minutes), begun (set as it first runs or ticks a sub; work done
+  hands it to the ids after "next: "), subs. A sub: id, title (90 chars), state, notes, page;
+  ids are unique over jobs and subs (work done takes either). With subs a job's state is the
+  most urgent open sub's (work fmt derives it); a done sub stays ticked until the last one
+  closes the job. States: idea, ready, running, review (a page waits on the user's look),
+  waits (a question in notes), done (subs only); no play tests (the user 2026-12-08).
+  Sections: next (after empty), future work (waits on another job), postponed. Review and
+  waits jobs keep after empty (lint). Sorted by section and depth, begun jobs oldest first
+  with what they wait on, what waits on the user, topic, state, time; est never sorts (the
+  user 2026-12-09). Edit it by hand, then work fmt; the gate runs work lint.
 - done.jsonl: one finished entry a line (at, id, title, how: built in main, answered,
   dropped), the newest 100; details live in commit messages, whys in the kb.
 - debt.json: slow runtimes (written by debt.zig) and shortcuts. budgets.json: seconds per

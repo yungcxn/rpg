@@ -1,14 +1,27 @@
 next: the self-planning loop (the user drops wishes, answers q and taste tests, nothing else)
 
 session start (the hook prints work tree --short, debt, the last done lines):
-1. review entries are what the user looks at: offer them when the user can judge; a stale
+1. review subjobs are what the user looks at: offer them when the user can judge; a stale
    one (its subject changed) is reshot or dropped.
 2. a decision is asked at once in chat (each self contained with options and a
    recommendation; grep kb/design.txt hard rules first); until answered it is a waits
    entry; the answer goes to kb/design.txt (decision, date, why), then work done on it.
 
-a wish from the user: an open.json entry with its after list (what it needs first); its
-design decisions asked at once as above, then work.
+jobs and subjobs (the user 2026-12-09: bigger jobs, fewer and less scattered; "end what has
+been started"): a job is one feature with everything it must reach (code, art, sounds, tree,
+ui, kb, tests, goldens); its steps are subjobs, worked top to bottom. A job has a topic; the
+topics list in open.json is the priority, so similar features sit together (the user
+2026-12-09: "keep similar features close or consecutive").
+- a follow up found while working (a next step, a verdict's change, a bug in the touched code,
+  a missing part) is a new subjob of the running job, worked in the same run: never a loose
+  entry, the job ends whole before the next one starts.
+- noticed outside the job: a subjob of the job of its feature (grep open.json); a new job only
+  when no job fits.
+- a finished subjob stays ticked (state done) until its job ends; work done on the last open
+  subjob closes the job.
+
+a wish from the user: a subjob of its feature's job, or a new job (topic, after: the jobs it
+needs first); its design decisions asked at once as above, then work.
 
 plan (look ahead, the user 2026-12-07: "think about upcoming doings and form them into jobs,
 directly rank them"): at session start after the review pass, after every verdict or decision,
@@ -16,24 +29,23 @@ and when next runs dry.
 1. collect what is coming: new verdicts and decisions (taste.txt, design.txt), notes naming a
    next step, kb plans (combat-plan, forms-plan, features, world-plan) and agent/drafts not
    yet in open.json.
-2. form entries: one a session sized step (est, at most ~300 min, else split per subject). Per
-   feature list every part it must reach: tree nodes and words, ui (bag, hud, icons), sounds,
-   particles, kb, tests, goldens; a missing part is its own entry (2026-12-07: the blade
-   levels had no tree entry until the user asked).
-3. rank: next holds what can start now (after empty), future work waits on another entry
-   (after only what it truly needs), postponed has a reason. Inside next a begun line first,
-   then the user's priority (prio: 1 combat, newest verdicts), never the estimate; work fmt
-   sorts.
-4. show: chat gets one line per new entry; decisions it needs are asked at once.
+2. form jobs: one feature a job; every part it must reach is a subjob: tree nodes and words,
+   ui (bag, hud, icons), sounds, particles, kb, tests, goldens (2026-12-07: the blade levels
+   had no tree step until the user asked). A subjob is a session sized step (~300 min at most).
+3. rank: next holds what can start now (after empty), future work waits on another job (after
+   only what it truly needs), postponed has a reason. Inside next a begun job first, then what
+   waits on the user, then the topic order, never the estimate; work fmt sorts.
+4. show: chat gets one line per new job or subjob; decisions it needs are asked at once.
 
-work: the top entry of next, in board order, one at a time, every step by the session; a line
-begun is finished whole before another starts (begun sorts it first, README status).
-0. clean the worklog first, before starting an entry (mandatory, the user 2026-12-07: quick
-   and clean, minutes not a project): drop entries already done or stale (work done <id>
-   dropped), merge duplicates, settle conflicting ones (the newer decision wins,
-   kb/design.txt), fix wrong after lists; anything unclear is one question, never a stop.
-After every step the entry's state, at and notes are updated (running while the session works
-on it); a finished one leaves by work done <id> <how>.
+work: the top job of next, in board order, its open subjobs in order, every step by the
+session; a begun job is finished whole before another starts (begun sorts it first).
+0. sync the worklog first, before starting a job (mandatory, the user 2026-12-07/09: quick and
+   clean, minutes not a project): drop jobs or subjobs already done or out of scope (work done
+   <id> dropped), merge duplicates into one job, move strays into their feature's job, settle
+   conflicting ones (the newer decision wins, kb/design.txt), fix wrong after lists; anything
+   unclear is one question, never a stop.
+After every step the subjob's state and notes are updated (running while the session works
+on it); a finished one is ticked by work done <id> <how>.
 1. plan in the planner role, a few lines; matching playbook (art, sound, verify, 3d-pixel).
 2. build; verify per playbooks/verify.txt when logic changed.
 3. reviewer role on the diff (rules.txt roles), critic role on anything seen or heard.
@@ -41,8 +53,8 @@ on it); a finished one leaves by work done <id> <how>.
 5. a review entry when the user's eye or ear decides (art, sound); feel (timing, reach, how a
    move plays) the session checks itself with ctl runs, never a play test for the user
    (the user 2026-12-08: "i dont like playtests").
-6. work done <id> "<how>" (built in main, answered, dropped); a judged entry (review, waits) or
-   an answer names what gets built: "next: <id>" (open the entry first) or "nothing to build";
+6. work done <id> "<how>" (built in main, answered, dropped); a judged subjob (review, waits) or
+   an answer names what gets built: "next: <id>" (open the subjob first) or "nothing to build";
    work.zig refuses otherwise (the user 2026-12-07: never lose work; accepted previews were
    closed with no build entry); a save point only when work stops anyway (rules.txt every
    task 7).
@@ -53,5 +65,5 @@ improve the setup: a playbook step that was wrong gets fixed in that playbook; a
 done by hand twice becomes a tool or a gate line; a slow tool gets a debt line by itself
 (budgets.json).
 
-agent/drafts: raw outputs of old jobs that open entries point at (audits, plans, mock code;
+agent/drafts: raw outputs of old work that open jobs point at (audits, plans, mock code;
 linecap skips them); a draft goes when no entry names it any more.
