@@ -13,6 +13,20 @@
       ]
     },
     {
+      "id": "parked-work",
+      "title": "finish the 4 parked lanes, then remove agent/parked and its traces",
+      "state": "ready",
+      "at": "2026-12-09 01:16",
+      "after": [],
+      "notes": [
+        "in order: cyborg-phase-2-moves, npc-form-react, drift-natural, agent-lean-cut",
+        "each: agent/parked/<id>/ (lane.patch on base.txt, notes, brief); own commit + save point",
+        "last: delete agent/parked and its lines in README.txt"
+      ],
+      "est": 600,
+      "prio": 0
+    },
+    {
       "id": "class-art-perks",
       "title": "a new perk for each class's second twig node (no arts), concept",
       "state": "ready",
@@ -60,7 +74,7 @@
       "after": [],
       "notes": [
         "the user 12-07: \"really nice and fitting and satisfying sounds\" for the weapon levels",
-        "7 classes x 3 levels, from the picked looks (crew/weapon-look-1 and -4); sound playbook",
+        "7 classes x 3 levels, from the picked looks (agent/drafts/weapon-look-4); sound playbook",
         "a listen page before | after; wire with weapon-levels and weapon-levels-4"
       ],
       "est": 180,
@@ -87,7 +101,7 @@
       "at": "2026-12-07 12:15",
       "after": [],
       "notes": [
-        "decided kb/design.txt blade levels (the four) 12-07; drafts crew/weapon-look-4",
+        "decided kb/design.txt blade levels (the four) 12-07; drafts agent/drafts/weapon-look-4",
         "Shears' off hand gets own body frames; hits as particles; every move and facing",
         "room: 80 px cell; tree words: look, +1 damage, move (as the old three)"
       ],
@@ -114,7 +128,7 @@
       "after": [],
       "notes": [
         "only scariness and the pieces read the tree today",
-        "audit agent/crew/lost-work-1/result.txt"
+        "audit agent/drafts/lost-work.txt"
       ],
       "prio": 1
     },
@@ -130,36 +144,6 @@
         "a held frame for a late press, a smear per branch move"
       ],
       "prio": 1
-    },
-    {
-      "id": "cyborg-phase-2-moves",
-      "title": "cyborg moves: cannon, punch, saber levels and own sounds",
-      "state": "ready",
-      "at": "2026-12-07 12:35",
-      "after": [],
-      "notes": [
-        "the user 12-08: 'cyborg is still not able to shoot': the cannon first, then saber, punch",
-        "part 1 built in lane cyborg-moves (classes, arm cycle, hold; quick gate green)",
-        "result agent/crew/cyborg-moves-1/result.txt; part 1 in lane cyborg-moves"
-      ],
-      "lane": "cyborg-moves",
-      "est": 240,
-      "prio": 2
-    },
-    {
-      "id": "npc-form-react",
-      "title": "people react to the player's form (know you, or take you for another)",
-      "state": "ready",
-      "at": "2026-12-07 13:30",
-      "after": [],
-      "notes": [
-        "job npc-form-1 hit the spend limit: 9 files in rpg-lanes/npc-form, no result",
-        "next: a fresh job in the same lane reads its crew dir and finishes",
-        "decided kb/features.txt 166-167"
-      ],
-      "lane": "npc-form",
-      "est": 90,
-      "prio": 3
     },
     {
       "id": "carry-forms",
@@ -266,7 +250,7 @@
       "after": [],
       "notes": [
         "design.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
-        "audit agent/crew/lost-work-1/result.txt"
+        "audit agent/drafts/lost-work.txt"
       ],
       "prio": 3
     },
@@ -415,30 +399,6 @@
       "est": 15
     },
     {
-      "id": "lane-tests-not-gated",
-      "title": "gate skips lane.zig tests: it imports png, so not standalone",
-      "state": "idea",
-      "at": "2026-12-07 12:49",
-      "after": [],
-      "notes": [
-        "run by hand: zig test --dep png -Mroot=agent/tools/lane.zig -Mpng=tools/png.zig"
-      ],
-      "est": 15
-    },
-    {
-      "id": "lane-audit",
-      "title": "9 leftover worktrees: trash only what loses nothing",
-      "state": "ready",
-      "at": "2026-12-07 16:20",
-      "after": [],
-      "notes": [
-        "12-07: 9 lanes with every hunk in main trashed (the user: remove what costs nothing)",
-        "kept: board-live combat-branch gate-speed gold-swap headers heart-pickup leopard11 mobs",
-        "src/game moved to system folders 12-07: old lanes conflict on paths"
-      ],
-      "est": 30
-    },
-    {
       "id": "motes-wind",
       "title": "screen motes and leaves drift with the wind, not always left",
       "state": "idea",
@@ -561,19 +521,6 @@
       "est": 40
     },
     {
-      "id": "crew-protocol",
-      "title": "crew protocol gaps",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "jobs wrote /tmp and markdown; an early result.txt is not enforced",
-        "a hand resolved lane merge rerun merges again",
-        "zig build test failed once with no test name (a seed flake?)"
-      ],
-      "est": 45
-    },
-    {
       "id": "tri-export-drift",
       "title": "blender tri export differs between runs, render same",
       "state": "idea",
@@ -593,7 +540,7 @@
       "after": [],
       "notes": [
         "ctl --float: wait max 27 ms, submit max 25 ms at load 4 to 9, cpu 0.4 ms",
-        "measure a window alone (no lane running) before and after heavy's window wait"
+        "measure a window alone (no build running) to see the load share"
       ],
       "est": 45
     },
@@ -694,18 +641,6 @@
       "est": 60
     },
     {
-      "id": "idea-judge-leo-negatives",
-      "title": "art judge misses all leopard round 8 rejections",
-      "state": "idea",
-      "at": "2026-12-06 19:25",
-      "after": [],
-      "notes": [
-        "leopard-full-1 run: calibrate/negatives.txt caught 0/3 (reject yes in both orders)",
-        "its picks on leopard art carry no weight until judge.txt is tuned on them"
-      ],
-      "est": 60
-    },
-    {
       "id": "adpcm-lean-bounds",
       "title": "adpcm codec: lean proof that every decode step stays in i16",
       "state": "idea",
@@ -725,7 +660,7 @@
       "after": [],
       "notes": [
         "the 665 s bag walk sat in debt 'slow zig build install test' unnoticed for a day",
-        "port rpg-crew/solo-blade-atlas/time_tests.py to agent/tools (std only)",
+        "port agent/drafts/time_tests.py to agent/tools (std only)",
         "a debug test over ~5 s fails the full gate: make it faster or mark it exhaustive"
       ],
       "est": 60
@@ -757,20 +692,6 @@
       "est": 75
     },
     {
-      "id": "drift-natural",
-      "title": "Drift: a natural world cloud effect, no placeable items",
-      "state": "ready",
-      "at": "2026-12-07 13:30",
-      "after": [],
-      "notes": [
-        "job drift-1 hit the spend limit: 32 files in rpg-lanes/drift, no result",
-        "concept: agent/crew/affinity/result.txt 216-240 (S6 DRIFT); brief agent/crew/drift-1",
-        "next: a fresh job in the same lane reads its crew dir and finishes"
-      ],
-      "lane": "drift",
-      "est": 90
-    },
-    {
       "id": "sprite-dither-keep",
       "title": "a sprite drawn with a 4x4 dither share (vampire dusk)",
       "state": "idea",
@@ -790,7 +711,7 @@
       "after": [],
       "notes": [
         "kb/mob-specialties.txt 279-305; check what specialties-art drew",
-        "audit agent/crew/lost-work-1/result.txt"
+        "audit agent/drafts/lost-work.txt"
       ],
       "est": 120
     },
@@ -837,7 +758,7 @@
       "after": [],
       "notes": [
         "decided 2026-12-04 design.txt human; detail in kb/puzzle-tools.txt",
-        "audit agent/crew/lost-work-1/result.txt"
+        "audit agent/drafts/lost-work.txt"
       ],
       "est": 180
     },
@@ -861,7 +782,7 @@
       "notes": [
         "decided 2026-12-04 kb/features.txt 163-164",
         "strips for human, wolf, cyborg, vampire, leopard",
-        "audit agent/crew/lost-work-1/result.txt"
+        "audit agent/drafts/lost-work.txt"
       ],
       "est": 240
     },
@@ -897,21 +818,8 @@
       "notes": [
         "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
         "design.txt affinity line",
-        "audit agent/crew/lost-work-1/result.txt"
+        "audit agent/drafts/lost-work.txt"
       ]
-    },
-    {
-      "id": "agent-lean-cut",
-      "title": "agent/ cut against the code: 117k to 63k words",
-      "state": "ready",
-      "at": "2026-12-07 03:30",
-      "after": [],
-      "notes": [
-        "lane done (agent-lean-3, 74k words); merge backed out 12-07: 14 docs conflicted",
-        "merge against 158751b (the lane rebased there), not 03eb82b: 6 merge clean, 8 conflict",
-        "the 8: ambience-plan audio creatures debug-view features hands-tree pad ui (verbatim)"
-      ],
-      "lane": "agent-lean"
     },
     {
       "id": "knock-collide",
@@ -921,7 +829,7 @@
       "after": [],
       "notes": [
         "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
-        "audit agent/crew/lost-work-1/result.txt",
+        "audit agent/drafts/lost-work.txt",
         "Billardo perk after; now only the crab's freewheel bowls a partner"
       ]
     },
@@ -988,7 +896,7 @@
       "at": "2026-12-06 21:40",
       "after": [],
       "notes": [
-        "every sound lane hand rolls gain matching; scratch: agent/crew/cyborg-sounds-1/match.zig",
+        "every sound lane hand rolls gain matching; scratch: agent/drafts/sound-match.zig",
         "joins solos in equal slots (one loop length), gains the before to the after's lufs"
       ]
     },
@@ -1012,7 +920,7 @@
       "notes": [
         "209 lines of the 03eb82b design.txt are not verbatim in main's agent/ (158751b)",
         "gone: first enemy 2026-11-29 (a full heart per hit, 4 sword hits), 5 user quotes",
-        "the quotes and how found: agent/crew/agent-lean-3/result.txt (noticed)"
+        "the quotes and how found: agent/drafts/agent-lean-audit.txt (noticed)"
       ]
     },
     {
@@ -1202,17 +1110,6 @@
       ]
     },
     {
-      "id": "judge-smear-frames",
-      "title": "art judge sees frames 0, 2, 4 of 5: misses the slash smear",
-      "state": "idea",
-      "at": "2026-12-07 10:52",
-      "after": [],
-      "notes": [
-        "weapon-look-1: smear cases need the frames that matter;",
-        "the judge also swings between runs on close cases (lamp vs today: win, then tie)"
-      ]
-    },
-    {
       "id": "review-pane-letters",
       "title": "review.js letters panes a-d: take a pane label field",
       "state": "idea",
@@ -1300,7 +1197,7 @@
         "weapon-levels-4"
       ],
       "notes": [
-        "hooks listed in agent/crew/combat-spec-1/result.txt (Cycle in_hand, Bag arms)",
+        "hooks listed in agent/drafts/combat-spec.txt (Cycle in_hand, Bag arms)",
         "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
       ],
       "est": 50,
@@ -1372,7 +1269,7 @@
       "state": "ready",
       "at": "2026-12-06 02:40",
       "after": [
-        "agent-lean-cut"
+        "parked-work"
       ],
       "notes": [
         "agent-lean-2 unmerged: decision lines dropped (world-plan 44 to 11), review first",
@@ -1398,12 +1295,12 @@
       "state": "ready",
       "at": "2026-12-07 01:20",
       "after": [
-        "agent-lean-cut"
+        "parked-work"
       ],
       "notes": [
         "the user 2026-12-07: \"shrink taste.txt as it got HUGE now\"",
         "keep every live verdict in the user's words; drop superseded and shipped-and-closed rounds",
-        "after agent-lean-cut: that lane edits agent/ docs now"
+        "after parked-work: its agent-lean-cut part edits agent/ docs"
       ]
     },
     {
@@ -1412,7 +1309,7 @@
       "state": "idea",
       "at": "2026-12-06 14:00",
       "after": [
-        "agent-lean-cut"
+        "parked-work"
       ],
       "notes": [
         "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
@@ -1426,11 +1323,11 @@
       "state": "idea",
       "at": "2026-12-07 01:10",
       "after": [
-        "agent-lean-cut"
+        "parked-work"
       ],
       "notes": [
         "mob-specialties 253, 274, 345; cards 35; hands-tree 227; forms-plan 331",
-        "audit agent/crew/lost-work-1/result.txt"
+        "audit agent/drafts/lost-work.txt"
       ]
     },
     {
@@ -1458,7 +1355,7 @@
       ],
       "notes": [
         "band rows 64-79 cols 104-207",
-        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+        "plan agent/drafts/combat-classes.txt, base merged (combat-spec-1)"
       ],
       "prio": 1
     },
@@ -1472,7 +1369,7 @@
       ],
       "notes": [
         "band rows 32-47 cols 104-207",
-        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+        "plan agent/drafts/combat-classes.txt, base merged (combat-spec-1)"
       ],
       "prio": 1
     },
@@ -1486,7 +1383,7 @@
       ],
       "notes": [
         "band rows 48-63 cols 104-207; weight field exists",
-        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+        "plan agent/drafts/combat-classes.txt, base merged (combat-spec-1)"
       ],
       "prio": 1
     },
@@ -1500,7 +1397,7 @@
       ],
       "notes": [
         "band rows 16-31 cols 104-207; Weapon row and motion names exist",
-        "plan agent/crew/combat-plan-1, base merged (combat-spec-1)"
+        "plan agent/drafts/combat-classes.txt, base merged (combat-spec-1)"
       ],
       "prio": 1
     },
@@ -1532,17 +1429,6 @@
       "postponed": "after every other job (the user 2026-12-08, low prio)",
       "est": 300,
       "prio": 10
-    },
-    {
-      "id": "art-judge",
-      "title": "art judge: rescore at 10 new held cases",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "kb/art-grading.txt"
-      ],
-      "postponed": "at 10 new verdicts"
     },
     {
       "id": "generic-features",

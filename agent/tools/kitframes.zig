@@ -1,7 +1,7 @@
 //! kitframes: renders the r_<name>.txt kit frames px page reads from the blender kits
-// usage: zig run agent/tools/heavy.zig -- zig run agent/tools/kitframes.zig [-- <name>...]
+// usage: zig run agent/tools/kitframes.zig [-- <name>...]
 //   names: vampire (plain kits), vampire_cold, vampire_dusk, werewolf_1..3 (default: all);
-//   one blender at a time, the enclosing heavy slot covers the px builds too.
+//   one blender at a time.
 // out: agent/reference/kitframes/ (gitignored with agent/reference/*), then
 //   zig build px -- page agent/reference/kitframes <out dir> [strip ...]
 // the cyborg kit frames (r_ram, r_hover ...) are not made here.

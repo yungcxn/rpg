@@ -1,4 +1,4 @@
-asset leopard (round 8 strips: agent/crew/leopard-8-look/r8-strips; the strips of a new round
+asset leopard (round 8 strips were in a crew dir, gone 2026-12-09; the strips of a new round
 need the same keys). One line per spot: spot <name> <strip key> <cw>x<ch> <frame> <x,y,w,h in
 cell px> <date> <the user's words>. px spots <this file> <before dir> <after dir> <out dir>
 spot side-head-1 face_1_right 260x64 0 50,0,60,40 2026-12-06 the head from the side is screwed (leo 1)

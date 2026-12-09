@@ -1,10 +1,3 @@
-{"at":"2026-12-06 19:22","id":"werewolf-polish","title":"werewolf polish: faces, grades, tree previews","how":"merged lane werewolf-polish (the user: okay now; rest in wolf-polish-rest)"}
-{"at":"2026-12-06 19:38","id":"morph-vampire","title":"vampire morph in detail: flash flare in, sink back, effects, sounds","how":"merged lane morph-vampire (the user: extremely nice)"}
-{"at":"2026-12-06 19:38","id":"human-lift","title":"human lift and carry held realistically: a new round","how":"merged lane human-lift (chest carry, the user: lift nice)"}
-{"at":"2026-12-06 19:38","id":"human-throw-arms","title":"human throw: hand-drawn release arms, the pot leaves at mouth height","how":"merged lane human-lift (the user: throw arms nice)"}
-{"at":"2026-12-06 19:38","id":"kite-verdict","title":"kite: drop calm and ride and the dive, gust flight only","how":"merged lane robots-verdicts (the user: kite done and nice)"}
-{"at":"2026-12-06 19:38","id":"pigeonhole-grab","title":"pigeonhole: grab and throw the player","how":"merged lane robots-verdicts (claw 18; replay from the dev start)"}
-{"at":"2026-12-06 19:38","id":"cyborg-afterimage-spacing","title":"cyborg afterimages overlap: 9 px apart in game, page ~14","how":"answered: part of cyborg-dash (the user: afterimages nice)"}
 {"at":"2026-12-06 19:42","id":"leopard-full","title":"leopard: ear D, side and up outline repaired, the full leo on one page","how":"merged lane leopard-full (round 18; the user: leo is done is nice)"}
 {"at":"2026-12-06 19:50","id":"recorder-sim-commands","title":"recorder drops fresh dev form robot kind: their replay diverges","how":"merged lane recorder-sim; nothing to build"}
 {"at":"2026-12-06 19:54","id":"vampire-mist-hidden","title":"vampire change: the mist at the feet spawns but never shows","how":"merged lane vampire-mist; nothing to build"}
@@ -98,3 +91,10 @@
 {"at":"2026-12-08 22:00","id":"fallow-snath","title":"Fallow: the snath 1 px longer per level (the user: handle, not blade)","how":"built in main: haft 15 / 15.5 / 16, no page (the user: no review needed)"}
 {"at":"2026-12-08 22:47","id":"tree-twigs-2","title":"tree: moon and Fallow twigs redone with care, buds placed with love","how":"answered: the tree is better, review done (nothing to build; the full redo later: tree-redo)"}
 {"at":"2026-12-09 00:23","id":"dreck-knife","title":"Dreck: the never washed knife, built from the picked ideas","how":"answered: really nice; misses the complex moves and their animations (next: dreck-depth)"}
+{"at":"2026-12-09 01:23","id":"lane-audit","title":"9 leftover worktrees: trash only what loses nothing","how":"built in main: 9 lanes fully in main removed, 4 parked in agent/parked (next: parked-work)"}
+{"at":"2026-12-09 01:23","id":"crew-protocol","title":"crew protocol gaps","how":"dropped: crew sub sessions removed 2026-12-09"}
+{"at":"2026-12-09 01:23","id":"lane-tests-not-gated","title":"gate skips lane.zig tests: it imports png, so not standalone","how":"dropped: lane.zig removed 2026-12-09"}
+{"at":"2026-12-09 01:23","id":"idea-judge-leo-negatives","title":"art judge misses all leopard round 8 rejections","how":"dropped: the art judge removed 2026-12-09 (critic role)"}
+{"at":"2026-12-09 01:23","id":"judge-smear-frames","title":"art judge sees frames 0, 2, 4 of 5: misses the slash smear","how":"dropped: the art judge removed 2026-12-09 (critic role)"}
+{"at":"2026-12-09 01:23","id":"art-judge","title":"art judge: rescore at 10 new held cases","how":"dropped: the art judge removed 2026-12-09 (critic role)"}
+{"at":"2026-12-09 01:23","id":"setup-simplify","title":"sequential sessions: no crew, lanes, heavy slots or judge; lean board","how":"built in main: rules roles and agent criteria, board next/future/postponed, pages in agent/pages"}

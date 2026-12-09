@@ -1,0 +1,209 @@
+agent-lean-3 result (entry agent-lean-cut; worktree ~/Documents/rpg-lanes/agent-lean)
+
+findings
+- Every file the cut touched was checked against its base 03eb82b. Lines that held a user
+  decision, a dated user word, a quote, a measured number or a procedure step are back, written
+  shorter. Unpicked options went to kb/decided-against.txt with one why line each.
+- Main moved 23 commits past the base while I worked (5574935, then 158751b). Main's own
+  2026-12-06 cut of design.txt moved user decisions word for word into topic files. Some of
+  those files the lane had deleted (features.txt, ambience-plan.txt). Both are back, rebuilt on
+  main's text. design.txt is taken whole from main (158751b, byte equal).
+- Rebased on main 158751b. Every line main added since the base to a file this lane touched is
+  in the worktree. A script compared whitespace-normalized lines. The few it flagged are there
+  in reworded form, checked by hand: README spots line, ui hud and sheet cells, perf codegen
+  correction, hands-tree "superseded 2026-12-06", ambience-plan relic line.
+- Main's newer lines won wherever they disagreed with the lane:
+  - adpcm is built and the integer mixer was dropped, so the lane's "left to do: integer
+    mixer" line is gone from audio.txt;
+  - "most of the full rpg compile is codegen" was wrong (it is analysis), corrected in perf.txt;
+  - the bag and hud as built 2026-12-06 and max_ui 928 replace older ui lines;
+  - main's "superseded: no arts, a new perk instead" is in hands-tree.
+- Gate (quick, in the worktree) is red on one step only: work lint, "leopard-8: page
+  2026-12-06-leopard-8 is not in the review dir". leopard-8 is another lane's entry. Main has
+  already dropped it and its page, but the worktree's open.json is the base copy. Removing it
+  breaks leopard-game's and scratch-cleanup's "after" (leopard-game is a running lane), and
+  main's open.json needs main's newer work.zig (field est). So I left it. Passed: build and test
+  (cached, no src change), zig fmt, linecap, px structure x2, lake build, vectors check.
+- Words in kb + playbooks + README:
+  - base 105.1k, main 158751b 114.2k;
+  - the worktree now 74.1k;
+  - after the merge about 76.9k (main's newer files the lane does not touch, e.g. comptime,
+    sfx-refs, art-grading, included).
+- How to merge: lane.zig merges text three way from base 03eb82b. These 13 files then conflict:
+  README, ambience-plan, audio, creatures, death-screen, debug-view, features, hands-tree,
+  morph-detail, pad, perf, testing, ui.
+  In every conflict the lane side already holds main's lines, so take the lane side. Simpler:
+  merge those files with base 158751b (git merge-file <main file> <158751b copy> <lane file>).
+  If main has not touched them since 158751b, that is a plain copy of the lane file.
+  Simulated: the 0 conflict files merge with no duplicated blocks; design.txt is "same".
+  Copied as is: enemy-concepts, lean, mocap, particles, sound, verify. decided-against is new.
+  art-plan.txt is deleted (main never changed it).
+
+restored lines per file (from the base, where the lane had dropped them)
+- world-plan:
+  - the user's four 2026-12-03 quotes word for word;
+  - the measured weak spots: 76.7 % lime 88c44d, 11.7 % green, wolf 77.4 %; alttp crops
+    20-50 % (median 34, grass 13-48, 9-29 colors); potos 21 % (66 colors); tall grass hatch
+    13x14 (68 px), 13 / 9 / 6 decor a view; road 9 px (y 93-101); house 79x64, door 14x18,
+    roof 36, walls 23; 63 standing things on 22 views; forest band, plateaus, what read well;
+    chrono trigger not measured;
+  - the bounding verdicts (3d hard surfaces passed, grid props failed, recolors rejected,
+    reshade "horrible", cyborg2 pasted ramp, small stamps);
+  - the four decisions asked (house art, scale and walking behind, ground and roads, flora),
+    which also fixes a dangling half line left by the cut;
+  - a map change procedure: scenario teleports, one bless round, world tests.
+- enemy-concepts:
+  - the lore rule (a machine's old function is only the designer's reason, the game never
+    tells it; tools gone feral or still at their job);
+  - the area attack rule;
+  - the round 1 critique fixes for kite, pigeonhole, burning glass and lamp heron, plus the
+    banger's hiss 45;
+  - the three questions asked with the agent's picks;
+  - the whole round 2 critique, one or two lines per mob (one attacker rule, the buzzard's
+    w45 l30 math, segment ring, burn grid 1.5 KB, "rust, never pale", woodpecker cap 4, ...).
+- creatures:
+  - the mower bull header line (cut, leaving a headless paragraph);
+  - the bull and pike art plan and the riskiest frame;
+  - explorer measurements: grazer 73962 / 0.4 s, 351k 4.2 s, 946k 12.6 s 242 MB, the state
+    formula, crab 2759 64 ms, collie 1039, banger 5459, tripod 42982;
+  - agreed vs built (the collie's push is the game knock, not the spec's 24 px; skipped bedding,
+    curve, stampede; roll ~67 px against the clamp);
+  - placement whys: the tripod home 51,52; the banger at 86,18 because the clear places
+    loudness test failed nearer;
+  - reference frame counts; crab2 measured numbers and the reverted tweaks;
+  - the banger judge rounds 2 and 4, the pink halo reason, the hiss pose; the collie drive and
+    hit pose lessons; the tripod look b picked by the judge.
+- audio:
+  - the parec result (peak 11240, 2026-11-28); 10 clips 1.5 s cpu;
+  - the mix pass quote "the whole bing and attack and foreground overshadows"; 19 lu under a
+    lunge's peak; the foreground peaks;
+  - the full ambience before -> after table (18 clips); banger_blast_today 10 clicks; the
+    2026-12-02 tour note;
+  - voices: preview babble -24.7, with the field -24.1, sign under -29.4, old blip not measured;
+  - limiter: grazer -1.3 and banger -5.2 never reach the ceiling, mix_us 290 -> 262, the look
+    ahead q;
+  - the wolf clips procedure (25 tick legs on the bridge, render today's clips first).
+- morphs:
+  - vampire heights (wolf 29-31, A 36, s 24, h 24-26); judge run2 orders and px grades;
+  - reference measurements (ct knight, sigma, setzer, edgar);
+  - mmx X and Zero numbers; cyborg px grades per round; cyborg2 critics' 6 passes against the
+    user's verdict; the touch measurements and the sealed judge result.
+- morph-detail: the skipped list (rumble, reshade or extra colors, full screen tints).
+- hands-tree: the open q on Mist walk and Wide drain; the not drafted list.
+- death-screen: "several different ones", checkpoints and losses planned later.
+- ui: max_ui measurements (751 / 648, now beside main's 928, 351 + 119); the line 12 why (2 px
+  vs 1 px under a descender) and the word gap 3 to 4.
+- testing:
+  - goertzel 18 / 128+; creak 5 -> 0 clicks, morph_in 5, thunder 4, thunder_near 20;
+  - test cost 1.8 -> 2.0 s, 13.7 -> 13.8 s; tour -32.5 db rms, -13.0 peak;
+  - the user's "proceed" (picks 3, 2, 1); exact match basis (skia gold, mesa ci); lavapipe
+    equal runs, seven live tests headless;
+  - capture sizes (18 goldens, 139 kb raw, gzip 2.1 kb: no compression); replay 1.0-1.4 s; the
+    cloud_cover and run_speed proofs; the replay limits.
+- perf: the procedure that small gains need a stress run and the user's OK; gbuf light_fx and
+  day_fx after; particles 0.85 us a sprite, pool under 0.1 ms.
+- 3d-pixel:
+  - the wolf claws verdict (the tuned paw swipe rejected and removed), the rake mark lessons,
+    the pounce critic, the rz flip and tick base gotchas;
+  - wolf cell overhangs measured; compare like with like; umber pounce 86 vs 94 (the pose,
+    not umber);
+  - the run lean and stab lessons and the sweep arc shapes;
+  - "props and buildings stay the user's style; redo only what the user names" (from art-plan).
+- lean: the whole install and gotcha block was cut and is back (elan path, 3.1 GB, v4.36
+  renames, have, fun_induction, termination_by, by_cases, floats, 313 cases in 4 ms).
+- verify: explorer numbers (grazer 696 / 4 ms, crab 2759 / 64 ms, twins 74k 0.46 s and 25907
+  5.7 s, 25907 -> 2759, 2418 -> 696).
+- mob-specialties: the concept's risks and its two open questions (vampire shadow, the burning
+  glass as fire).
+- decided-against, added:
+  - the tripod beam methods;
+  - morph kit B and the forced change costs B and C;
+  - hands q1-q7 options not picked;
+  - the mob specialty options not picked;
+  - the generic feature options not picked.
+- features (rebuilt on main):
+  - the gap scan's partial and missing lists, one line each without stale file:line refs;
+  - the top 10; the decisions asked with the recs;
+  - main's moved decisions word for word.
+- ambience-plan (rebuilt on main):
+  - the proofs each step had to pass; what is built;
+  - left: the integer mixer, flagged against audio.txt;
+  - main's particle sounds plan and moved decisions word for word.
+
+cut kinds (what stays cut, by the README rule)
+- engine and code facts the code says: map cells, sprite caps, push constants, Renderer.fit
+  numbers, sheet cell coordinates, materials and ramps, frame timings, attack numbers already
+  in creatures.zig and combat.zig, file:line refs.
+- history: audits of the wolf at d2b4716; "today" states since replaced; older loudness tables
+  superseded by later passes (the latest table was restored); the 5x7 font before.
+- research prose: one why line each kept (user rule 2026-12-06).
+- agent proposals the user already decided: those whose answers are in design.txt or main's
+  moved blocks. Their questions were restored where the answer only makes sense with the
+  question.
+- built specs (tripod, collie, banger, crab): the code holds them; kept their verdicts,
+  measurements and agreed vs built lines.
+- report boilerplate from crew results (READ, NOTICED, NOT CHECKED headers).
+
+files changed (worktree; agent/ docs only)
+- agent/README.txt, agent/open.json (my entry, plus one idea entry design-cut-check).
+- agent/kb: 3d-pixel, ambience-plan, audio, combat-plan, creatures, death-screen, debug-view,
+  decided-against (new), design (= main), enemy-concepts, features, forms-plan, hands-tree,
+  lean, mob-specialties, mocap, morph-detail, morphs, pad, particles, perf, puzzle-tools,
+  sfx-design, testing, ui, world-plan; art-plan deleted.
+- agent/playbooks: art, pixel-art, play-test, sound, verify.
+- Scratch in agent/crew/agent-lean-3/s (merge inputs, a backup of the restored lane state,
+  wrap.py, resolve.py, gate logs).
+
+verify tier per logic change
+- No logic change: docs and the worklog only. The gate's quick run is the check. Goldens are
+  untouched; no golden changes.
+
+considered not done
+- Restoring main's design.txt lines that main's own cut dropped: main's newer text wins and it
+  is not this lane's file. Recorded instead as the idea entry design-cut-check.
+- Keeping the lane's design.txt edits on top of main: superseded by main's cut; the lane's two
+  real fixes (16 colors, references to deleted files) are already in main.
+- Adopting main's open.json in the worktree: main's work.zig is needed (field est), the
+  worktree's tools are at base and fail on it. Out of scope (agent/tools is code).
+- Deleting leopard-8 to make lint pass: it cascades into leopard-game's entry (a running
+  lane), which would then conflict at the merge. Left red.
+- Restoring every agent proposal (unpicked options in full, seed lists, full critique prose):
+  the user's rule (2026-12-06) is one why line in decided-against; done that way.
+- Re-checking each restored measurement against the code today: the brief asks to keep, not
+  to re-measure; no stress runs.
+- Shrinking further toward 63k: the goal of this job was restoring and rebasing; main grew
+  by 9k words since the base.
+
+noticed
+- Main's design.txt cut (2026-12-06) changed 209 base lines so they are no longer word for
+  word in main's agent/. Most are reworded. Gone entirely:
+  - the first enemy item (2026-11-29: "a full heart per hit, 4 sword hits", respawn when the
+    player leaves);
+  - the quote "which code? my code in this project should never have comments unless really
+    necessary";
+  - the quote "massive" (weapon haul);
+  - the quote "still not modern sound";
+  - the quote "much better and advanced ui with animations and better smaller font";
+  - the quote "i want reduced compatibility".
+  These were found by checking quotes and numbers against all of main's agent/ txt; numbers
+  alone are a weak check. Idea entry: design-cut-check.
+- Main's ambience-plan (2026-12-07) still lists the integer mixer as left, but audio.txt
+  (2026-12-06) records it dropped with the user's adpcm pick. I kept both and flagged the
+  contradiction in ambience-plan.
+- The lane-2 open.json moved this entry and edited ambience-5's note (another entry). I put
+  ambience-5 back to base; my entry moved again by work fmt (content only differs).
+- kb/inspiration.txt line 8 and 3d-pixel line 7 are over 100 cols (URLs, from the base);
+  linecap passes them.
+- hands-tree's 2026-12-04 hands concept (keys V / N, slots) differs from main's "built
+  2026-12-06". I marked the section header as superseded and did not rewrite it.
+
+q
+- Should main's dropped design.txt quotes (noticed) come back to their topic files?
+- Should the integer mixer leave ambience-plan's "left" (audio.txt says dropped)?
+
+not checked
+- The full gate with golden (quick lane gate only, as briefed); the gpu tests.
+- Whether every restored code reference (file names, function names) still exists in src.
+- Main's uncommitted agent/ changes in the main checkout (README, ui.txt, next.txt, open.json,
+  debt.json): only committed 158751b was rebased on.
+- The board's view of the idea entry.

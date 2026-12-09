@@ -26,7 +26,7 @@ alsa plugin), 2026-11-28.
 listening to the ambience offline (2026-12-03)
 - zig build listen (tests/listen.zig): runs tests/listen/*.txt (the player still 30 s at
   a place, hour and weather) through runner.run_into, which hands the mix to a writer;
-  each becomes ~/Documents/rpg-review/listen/<name>.wav (s16 stereo 32000 hz, the 44 byte
+  each becomes agent/pages/listen/<name>.wav (s16 stereo 32000 hz, the 44 byte
   canonical header) plus a line in lufs.txt there: lufs (meter.Loudness), peak, clicks,
   "moved" when the player did not stand still. 10 clips in 1.5 s cpu (debug). main is
   not compiled by zig build test (a second sim compile, 7 s, 2 gb); its wav header test is.
@@ -179,8 +179,7 @@ wolf clips (lane wolf-sound, 2026-12-04)
   stretch of a ground (or beside a rock, bush, the dummy, thorns), a control script, the
   player's sounds only (ambience one shots filtered, no beds, calls only the fox), robots
   removed; wolf_<moment>.wav plus wolf_<moment>.sounds.txt (tick, sound, gain, pitch, pan)
-  and human_* reference clips. The bridge (3 tiles) needs 25 tick legs. Today's clips were
-  rendered before the change into ~/Documents/rpg-crew/wolf-sound/today.
+  and human_* reference clips. The bridge (3 tiles) needs 25 tick legs.
 
 mix pass: ambience against the foreground (lane mix, 2026-12-04; the user: ambience too far
 in the background while playing, "the whole bing and attack and foreground overshadows")

@@ -53,10 +53,6 @@
       "secs": 30
     },
     {
-      "prefix": "zig run agent/tools/crew.zig",
-      "secs": 900
-    },
-    {
       "prefix": "*",
       "secs": 30
     }

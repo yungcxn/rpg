@@ -1,0 +1,134 @@
+lost-work audit, 2026-12-06. Read only. I wrote no result.txt: this crew session had only Read, Glob and Grep and no Write tool, so this message is the result.
+
+findings: losses (decided or accepted, not in src/ and in no open.json entry), most visible first
+
+combat and affinity
+- card perks do nothing in play. 21 cards can be worn, but cards.fire() is only called from tests
+  and control.zig:566, and no other src code reads a card. Accepted 2026-12-05: "wake should be a
+  effect through a worn item ... the first card we have is wake id name it slow soul". Design:
+  kb/cards.txt deck lines 39-72; line 32 says "perk effects in a later lane", and no such entry
+  exists. Built: binder, wear, gold swap, hud minis.
+  entry: card-perks | "card perks in play: each worn card changes the game, Slow Soul first" |
+  after [] | "kb/cards.txt deck; cards.fire has no caller outside tests and ctl; card sources too"
+- Fatigue on machines (cracks per face, harden on same-side hits, a snapped plate, 3 pips). Accepted
+  2026-12-05: "fatigue looks nice"; pips were the agent's pick and the user called them "fitting".
+  Design: design.txt affinity line, kb/mob-specialties.txt:309-321. Code: only the kite drum's
+  local crack (robots/Reel.zig:13). There is no generic face crack and no pips.
+  entry: fatigue | "Fatigue: per-face cracks and hardening on machines, 3 pips above" | after [] |
+  "kb/mob-specialties.txt:309-321; Reel.zig drum crack is the only piece; Grain Against card uses it"
+- hit feedback numbers. 2026-12-05: "numbers, but not soo huge for the bigger ones"; hit words
+  were dropped for numbers. Design: design.txt affinity, mob-specialties.txt:321,342. Code: none
+  (no damage text anywhere in src/game).
+  entry: hit-numbers | "hit numbers that pop off and fall, the big ones not huge" | after [] |
+  "taste 2026-12-05 affinity page 1; design.txt affinity line"
+- Drift as a natural world effect. 2026-12-05: "drift as a natural effect is really extremely nice
+  but i dont want placeable items". Design: mob-specialties.txt:322-323. Code: no Drift mechanic;
+  air.zig only has particle drift.
+  entry: drift-natural | "Drift: a natural world cloud effect, no placeable items" | after [] |
+  "mob-specialties.txt:322; concept in crew affinity result; blocks sight?"
+
+forms
+- form gates: the werewolf runs through fire, and a mist barrier only the vampire passes. Decided
+  2026-12-04 (design.txt "form gates"). Code: world/types.zig has no fire or mist tile. Only the
+  rock gate is tracked (rock-tiers).
+  entry: form-gates | "form gates: fire the werewolf runs through, mist only the vampire passes" |
+  after [leopard-game] | "design.txt form gates 2026-12-04; rock-tiers is the cyborg's gate"
+- vampire eyes: a weak red glow always, the far glow (a soft red ring) at night. Accepted
+  2026-12-04: "back glow but not so extrem ... glowing variant ... not so close to eye". Design:
+  forms-plan.txt:337-340, design.txt vampire line. Code: scene/lights.zig only lights the change
+  (VampireChange.light). tree/nodes.zig:203 has a red_eyes node that nothing reads. vampire-moves
+  points at forms-plan but does not name the eyes.
+  entry: vampire-eyes | "vampire red eye glow, the far ring at night" | after [] |
+  "forms-plan.txt:337-340; vampire-game-1 called it a 2d overlay plus light"
+- people react to the form you are in. Decided 2026-12-04 (kb/features.txt:166-167, design.txt
+  form gates). Code: dialogue.zig never checks the form.
+  entry: npc-form-react | "people react to the player's form (know you, or take you for another)" |
+  after [] | "features.txt:166"
+
+human
+- swim (deep water, costs stamina), a deeper sea at the world's edge, swim strips for the human and
+  every form. Decided 2026-12-04 (features.txt:163-164, design.txt human). Code: none.
+  entry: swim | "swim in deep water on stamina; a deeper sea edge; swim strips per form" |
+  after [] | "features.txt:163; strips for human, wolf, cyborg, vampire, leopard"
+- consumables Scare 'em (flare), Slowheal, Ragebait. Decided 2026-12-04 (features.txt:168-169).
+  Code: none; the right ring holds only the existing items.
+  entry: consumables-3 | "consumables: Scare 'em flare, Slowheal, Ragebait" | after [bag-kept-5] |
+  "features.txt:168; right hand use rules in design.txt hands 2026-12-04"
+- human tools Ram Boots, Pop Caps and fire. Decided 2026-12-04 (design.txt human). Code: none. The
+  puzzle-tools entry covers only the 11 unpicked tools.
+  entry: human-tools | "human tools: Ram Boots, Pop Caps, fire" | after [] |
+  "design.txt human line 2026-12-04; check kb/puzzle-tools.txt for their detail"
+
+partly built (built part / missing part)
+- skill tree. Built: menu, buying, heart and stamina pieces (tree.max_health, stamina_max),
+  scariness (Game.zig:423). Missing: no other node is read by gameplay. Body, signal and hands
+  nodes (e.g. tree/words.zig:36 "Sure foot") do nothing. Forms and blade nodes are tracked by
+  vampire-moves, cyborg-phase-2-moves and combat-classes; body, signal and hands are not.
+  Not sure: I only grepped for tree.level, tree.has_* and .tree. readers, and tree.strains is read
+  once (Game.zig:185) for a purpose I did not check.
+  entry: tree-node-effects | "tree nodes take effect: body, signal and hands branches" |
+  after [combat-classes] | "only scariness and pieces read the tree"
+- knocked bodies hurt each other. Built: crab Freewheel slam/bump and collie Shed drive
+  (Game/Robots.zig:137 bumped). Missing: the generic rule "an enemy knocked into the player deals
+  extra" (2026-12-05) and Ballast (weight sets knockback and wind push). combat-plan L8 has
+  knockback by class but not the body collision rule.
+  entry: knock-collide | "any knocked body hurts what it hits; knocked into you deals extra" |
+  after [combat-classes] | "design.txt combat 2026-12-05; Ballast weight per kind, subtle"
+- cards. Built: binder, hud minis, art. Missing: card sources (dead vending machines, mastery drops,
+  people), kb/cards.txt:5-7. This goes in the card-perks note.
+- mob specialties. Built: the rules. Left per mob-specialties.txt:279-305: lawn patch art, the lamp
+  blink, the tripod stumble pose, the neighbour lawn shove (answered 2026-12-06). The specialties-art
+  lane merged 2026-12-06 and the user said "specialties are nice", but I did not check which of
+  these it drew.
+- the cyborg dash sound kept for the vampire's bat or change sounds (the user 2026-12-06,
+  sfx-design.txt:175). It is not in the vampire-moves or morph notes. Add a note to vampire-moves
+  rather than a new entry.
+- ambience. Built: step 4b and 5 calls. Left: the relic ping and creak are still baked, against "no
+  baked variants" (ambience-plan.txt:50-51).
+
+decided items correctly tracked or built: about 45, counted loosely. Among them: the werewolf form,
+levels, howl and fox answer; wolf sounds; the vampire look and morph; vampire moves, cyborg moves
+and the dash (entries); leopard (entry); rock tiers; the morph entries per form; crab, collie,
+banger, tripod, kite, pigeonhole; 7 specialties; houses a b c and the barn; 8 big flowers and tall
+plants; the wide roads; ambience 4b and 5, and the wind; babble voices at 30 letters a second; hud;
+bag (entry); scroll rolls; binder; gold swap; tree menu and buds; human lift and throw; heart
+pieces; weather; death screen (entry); generic features (entry); creatures-later (entry);
+puzzle-tools (entry).
+
+considered not done
+- I did not run git log; I read titles from .git/logs/HEAD instead and stopped after the first 40.
+  They are build titles from before done.jsonl, with no decisions in them.
+- I did not read morphs.txt, morph-detail.txt, creatures.txt or enemy-concepts.txt (1183 lines) in
+  full, nor ui.txt's decision lines. The three morph entries cover morph details. The planned mobs
+  are in creatures-later.
+- I counted "may" world rules (creatures at their hour, eating each other while you are away, fire
+  changing the ground for a day) as permissions, not things to build. Not listed as losses.
+- The elements system (2026-12-04) was later cut: "no elements for now" (2026-12-05). Not a loss.
+- I did not read crew results: agent/crew is gitignored and grep skips it, so only explicit paths
+  can be read.
+
+noticed
+- vampire-moves (2026-12-07 00:20) and cyborg-phase-2-moves now exist. Those are the gaps you named
+  and they are already filed. The werewolf levels are in the game (Game.zig scariness,
+  werewolf-game merged).
+- Stale kb lines. mob-specialties.txt:253 and :274 still say kite and pigeonhole are not built
+  (both merged 2026-12-06). cards.txt:35 points at "open.json item 2". hands-tree.txt:227 says the
+  tree names are placeholders, but the tree-menu lane merged real names.
+- Lines cut off mid-sentence: forms-plan.txt:331 ("the eyes' glow behind,") and
+  mob-specialties.txt:345 ("the other mobs get theirs in").
+- The card "Homesick" kept its name. ui.txt:209 read "break homesick" as a line break (Home- sick),
+  not a rename.
+- Combo sounds (wanted 2026-12-04) were never cut and never built. Only comic words were dropped
+  for numbers.
+
+q
+- Did "break homesick" (2026-12-05) mean a line break or a rename of the card?
+- Are combo sounds on hits still wanted beside the hit numbers?
+
+not checked
+- How the werewolf levels, cyborg look and font metrics look against their verdicts: I did not
+  see the game.
+- What tree.strains and robots/Knock.zig do beyond the grep lines I read.
+- What the specialties-art and tree-clusters lanes drew.
+- taste.txt before 2026-11-28 does not exist. done.jsonl starts 2026-12-05, so "answered" closes
+  before that date can't be checked.

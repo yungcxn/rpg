@@ -1,0 +1,4 @@
+entry agent-lean-cut: agent/ cut against the code: 117k to 63k words (est ? min, prio -)
+- lane done (agent-lean-3, 74k words); merge backed out 12-07: 14 docs conflicted
+- merge against 158751b (the lane rebased there), not 03eb82b: 6 merge clean, 8 conflict
+- the 8: ambience-plan audio creatures debug-view features hands-tree pad ui (verbatim)

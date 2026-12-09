@@ -4,7 +4,8 @@ const std = @import("std");
 const Io = std.Io;
 
 const max_cols = 100;
-const skip_dirs = [_][]const u8{ ".git", ".zig-cache", "zig-out" };
+// agent/drafts: raw outputs of old jobs that open entries point at, not held to the doc rules
+const skip_dirs = [_][]const u8{ ".git", ".zig-cache", "zig-out", "drafts" };
 const exts = [_][]const u8{ ".zig", ".zon", ".h", ".txt" };
 // agent docs are plain text: none of these (markdown costs tokens and invites formatting)
 const markdown = [_][]const u8{ "`", "**", "```" };
@@ -44,7 +45,7 @@ fn scan(io: Io, gpa: std.mem.Allocator, out: *Io.Writer, path: []const u8) !usiz
 
     var hits: usize = 0;
     while (try walker.next(io)) |e| switch (e.kind) {
-        .directory => if (!is_skipped(e.basename) and !(in_agent and is_crew_scratch(e.path)))
+        .directory => if (!is_skipped(e.basename))
             try walker.enter(io, e),
         .file => if (has_ext(e.basename)) {
             const txt = std.mem.endsWith(u8, e.basename, ".txt");
@@ -203,21 +204,4 @@ fn rep(comptime s: []const u8, comptime n: usize) []const u8 {
 
 test {
     std.testing.refAllDecls(@This());
-}
-
-// a crew job's dir under agent/crew (gitignored scratch: repo copies, drafts); the
-// committed calibrate set stays checked
-fn is_crew_scratch(sub: []const u8) bool {
-    const prefix = "crew" ++ std.fs.path.sep_str;
-    if (!std.mem.startsWith(u8, sub, prefix)) return false;
-    const job = sub[prefix.len..];
-    return std.mem.indexOfScalar(u8, job, std.fs.path.sep) == null and
-        !std.mem.eql(u8, job, "calibrate");
-}
-
-test "crew job dirs are scratch, calibrate is not" {
-    try std.testing.expect(is_crew_scratch("crew/cyborg-move-2"));
-    try std.testing.expect(!is_crew_scratch("crew/calibrate"));
-    try std.testing.expect(!is_crew_scratch("kb"));
-    try std.testing.expect(!is_crew_scratch("crew"));
 }

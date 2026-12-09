@@ -1,4 +1,4 @@
-//! judge pictures built from png strips: tabs, zoom and keyed pairs
+//! critic pictures built from png strips: tabs, zoom and keyed pairs
 
 const std = @import("std");
 const png = @import("png");

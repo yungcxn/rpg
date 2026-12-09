@@ -1,7 +1,7 @@
 review: visual choices for the user (kb/design.txt 2026-12-02): a local page to look at,
 the answers in chat.
 
-1. page dir ~/Documents/rpg-review/<date>-<topic>/ (outside the repo): index.html sets
+1. page dir agent/pages/<date>-<topic>/ (git ignored: pages never enter history): index.html sets
    title and questions (id, title, look, why, cell, frames, names, ms, hold, tabs: name,
    cell + panes: label, src, text; review.js heads the schema), review.css and review.js
    copied from agent/review/, 1x frame strips in strips/ (frames cells of cell px on
@@ -10,9 +10,9 @@ the answers in chat.
    after), more are all the options of one slot side by side, lettered a b c (the user
    2026-12-04: compare all on one page); the flip cycles them in one spot (f); tabs per
    facing. No form on the page: the user answers in chat ("1 b", "1 a c", "2 right").
-3. show: the review server (review.zig on ../rpg-review, 127.0.0.1:47319, started by the
-   SessionStart hook) serves every page; a review entry in open.json names the page dir
-   in its page field (the dir name under ~/Documents/rpg-review) and the board links it. Never open
+3. show: the review server (review.zig on agent/, 127.0.0.1:47320, started by the
+   SessionStart hook) serves every page at /pages/<dir>/; a review entry in open.json names
+   the page dir in its page field (the dir name alone) and the board links it. Never open
    firefox for the user (the user 2026-12-04: links on the board instead); in chat a line
    starting with an orange dot (🟠 waits on you: ...) says a new page is up. In the reply:
    the steps in one line each (number, what left and right are). Record the chat answers
@@ -45,7 +45,7 @@ MOZ_CRASHREPORTER_DISABLE=1 firefox --headless --no-remote --profile <kept dir> 
 <png> <url> (#n opens step n), and look at the shot. A fresh empty profile crashes at
 shutdown ("No database found") and its crash dumps and reporter land in the user's
 ~/.mozilla/firefox/Crash Reports (the user 2026-12-03: "firefox always crashs"): keep one
-profile dir per lane and the env var always. Game timing: per question ms (a frame
+profile dir (agent/scratch/ff-profile) and the env var always. Game timing: per question ms (a frame
 at game speed) and hold (the last frame's extra ms; 0 for loops like breathing); a tab's
 cell can be bigger (the dodge crossing the ground at 2.5 px a tick).
 in-game weapon shots (Dreck 2026-12-09): ctl --headless, dev resets between clips, swaps to

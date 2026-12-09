@@ -18,7 +18,7 @@ cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
   both steps (64 px packed, then 80 px). With 3 level looks a blade (weapon-levels 2026-12-07):
   1062 frames in 27 rows, rows 160 to 186 of 255; a look drawn the same as the first shares it.
 - levels: the pack renders every spec once a level (tools/art/blade_looks.zig: the looks ported
-  from agent/crew/weapon-look-1/mock.zig; a spec's len shortens past the guard, a smear's radius
+  from the weapon-look-1 mock; a spec's len shortens past the guard, a smear's radius
   follows the look's tip, its thick scales the depth); the game picks the look by
   Game.blade_look (the tree class's level, only on the weapon's own blade art).
 - hits: each look's 3 hit frames (tools/art/blade_hits.zig, the mockup's drawHit, span stronger) are
