@@ -1,18 +1,6 @@
 {
   "entries": [
     {
-      "id": "scrolls-overhaul",
-      "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "the user 12-07: today's scrolls are boring; thunder and its debuff to design first"
-      ],
-      "est": 300,
-      "prio": 1
-    },
-    {
       "id": "machine-infighting",
       "title": "annoyance status and machine against machine attacks (Reach)",
       "state": "ready",
@@ -24,6 +12,20 @@
         "machines target machines; the Reach hookup once combat-spear lands"
       ],
       "est": 300,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "perk-fire-swift",
+      "title": "class perk: Wren Fire swift, burn after a parried lunge",
+      "state": "ready",
+      "at": "2026-12-09 02:54",
+      "after": [],
+      "notes": [
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "1 burn stack; burn lands with status-burn-charge"
+      ],
+      "est": 60,
       "prio": 1,
       "begun": "2026-12-09 02:40"
     },
@@ -101,6 +103,36 @@
       "est": 300,
       "prio": 1,
       "begun": "2026-12-09 02:58"
+    },
+    {
+      "id": "fire-scroll-review",
+      "title": "review: Back To Ashes (bomb, nova, burning mob, two sound clips)",
+      "state": "review",
+      "at": "2026-12-09 11:48",
+      "after": [],
+      "notes": [
+        "5 steps: bomb (charge, flight, blast), nova, burning mob, nova clip, bomb clip",
+        "the bomb is new art; burn tint, pips, hp bar from status-burn-charge",
+        "answer: taste.txt and design.txt, then work done with next: or nothing to build"
+      ],
+      "page": "2026-12-09-fire-scroll",
+      "est": 10,
+      "prio": 1
+    },
+    {
+      "id": "thunder-scroll-review",
+      "title": "review: A Billion Volt (strike, forks, charged mob, two sound clips)",
+      "state": "review",
+      "at": "2026-12-09 12:01",
+      "after": [],
+      "notes": [
+        "5 steps: called strike, forks, charged mob zapping, forks clip, strike clip",
+        "the fork flies as the old bolt sprite: ask whether it wants its own look",
+        "answer: taste.txt and design.txt, then work done with next: or nothing to build"
+      ],
+      "page": "2026-12-09-thunder-scroll",
+      "est": 10,
+      "prio": 1
     },
     {
       "id": "ref-redo",
@@ -528,6 +560,19 @@
         "ask: does a riposte count as the chain's finisher?"
       ],
       "est": 30,
+      "prio": 1
+    },
+    {
+      "id": "cast-pose-left-dark",
+      "title": "the cast pose facing left draws the player as a dark brown figure",
+      "state": "idea",
+      "at": "2026-12-09 12:01",
+      "after": [],
+      "notes": [
+        "seen in scroll shots 12-09: casting left (fork, held heavy), the cape and face go dark",
+        "right facing reads fine; the cast motion borrows the thrust body (Pose.zig .cast)"
+      ],
+      "est": 60,
       "prio": 1
     },
     {
@@ -1437,22 +1482,6 @@
         "src/game/dev/Recorder.zig sim_commands; a recording with them replays wrong",
         "status and level added 12-08 (fallow-scythe)"
       ]
-    },
-    {
-      "id": "perk-fire-swift",
-      "title": "class perk: Wren Fire swift, burn after a parried lunge",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
-      "after": [
-        "scrolls-overhaul"
-      ],
-      "notes": [
-        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-        "1 burn stack; burn comes with the fire scroll (scrolls-overhaul)"
-      ],
-      "est": 60,
-      "prio": 1,
-      "begun": "2026-12-09 02:40"
     },
     {
       "id": "perk-millstone-roll",

@@ -52,6 +52,9 @@ const Fallow = @import("Game/Fallow.zig");
 const Dreck = @import("Game/Dreck.zig");
 pub const Clouds = @import("Game/Clouds.zig");
 pub const Hedge = @import("Game/Hedge.zig");
+pub const Zaps = @import("Game/Zaps.zig");
+pub const Fire = @import("Game/Fire.zig");
+pub const Thunder = @import("Game/Thunder.zig");
 const robot_sound_table = @import("machines/robots/sounds.zig");
 pub const robot_sounds = robot_sound_table.robot_sounds;
 pub const wreck_sound = robot_sound_table.wreck_sound;
@@ -133,6 +136,8 @@ mana: f32 = combat.max_mana,
 wolf_time: f32 = wolf_max,
 shots: Shots = .{},
 hedge: Hedge = .{},
+zaps: Zaps = .{},
+thunder: Thunder = .{},
 robots: robots_mod.Robots = .{},
 hit_stop: u8 = 0,
 shake: u8 = 0,
@@ -191,8 +196,8 @@ pub fn init(world: *const world_mod.World) Game {
 // rest in the bag) and the scrolls, no toast for them
 fn dev_items(self: *Game) void {
     const all = [_]items.Item{
-        .moon_ring,   .plated_ring,  .lantern,      .blood_ring,
-        .animal_ring, .spark_scroll, .burst_scroll,
+        .moon_ring,   .plated_ring,    .lantern,     .blood_ring,
+        .animal_ring, .thunder_scroll, .fire_scroll,
     };
     for (all) |it| _ = self.inventory.add(it, 1);
     self.sync_strains();
@@ -367,6 +372,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         .run = actions.contains(.run),
         .press = self.pressed(actions),
         .attack_held = actions.contains(.attack),
+        .heavy_held = actions.contains(.heavy),
         .swap = actions.contains(.swap) and !self.prev.contains(.swap),
         .cycle = self.inventory.right,
         .morph = actions.contains(.morph) and !self.prev.contains(.morph),
@@ -507,6 +513,8 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     };
     Fallow.step(self);
     Dreck.step(self);
+    Fire.charging(self);
+    Thunder.step(self);
     const pounce = self.player.spec().motion == .pounce;
     if (pounce and blade != null and !self.blade_was_out) {
         if (k.leap) |c| self.cue(.roll, c, 0);
@@ -535,6 +543,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     perf.lap(.world);
     Robots.step(self);
     Hedge.step(self);
+    Zaps.step(self);
     perf.lap(.robots);
     Clouds.step(self);
     perf.lap(.particles);
@@ -728,7 +737,7 @@ fn class_of(w: combat.Weapon) ?Tree.Class {
         .daggers => .shears,
         .maul => .boulderhead,
         .chain => .chain,
-        .spark, .burst, .claws, .strikes => null,
+        .thunder, .fire, .claws, .strikes => null,
         .beam_blue, .beam_red, .beam_green, .cannon, .punch => null,
     };
 }

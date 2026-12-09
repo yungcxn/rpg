@@ -380,7 +380,7 @@ test "a parry and a cast hold the overlay's wind up; the howl rears, then howls"
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
     const cases = [_]struct { Weapon, Move }{
-        .{ .rusty, .parry }, .{ .spark, .light1 }, .{ .burst, .heavy },
+        .{ .rusty, .parry }, .{ .thunder, .light1 }, .{ .fire, .heavy },
     };
     for (cases) |c| {
         p.weapon = c[0];
@@ -603,9 +603,9 @@ test "the right hand swaps only while free, round the blades and the owned scrol
     _ = until_free(&p, .{}, 200);
     for (0..combat.blades - 1) |_| p.update(.{ .swap = true }, &overworld.solid);
     try testing.expectEqual(Weapon.rusty, p.weapon);
-    const order = [_]Weapon{ .rusty, .great, .saber, .spark, .burst, .moon, .scythe, .dreck };
+    const order = [_]Weapon{ .rusty, .great, .saber, .thunder, .fire, .moon, .scythe, .dreck };
     const cycle: combat.Cycle = .{ .order = order, .len = 4 };
-    for ([_]Weapon{ .great, .saber, .spark, .rusty }) |want| {
+    for ([_]Weapon{ .great, .saber, .thunder, .rusty }) |want| {
         p.update(.{ .swap = true, .cycle = cycle }, &overworld.solid);
         try testing.expectEqual(want, p.weapon);
     }
@@ -615,17 +615,17 @@ test "a scroll in hand: attack casts bolt, bolt, nova; heavy a nova; no parry or
     const testing = std.testing;
     const full: Input = .{ .mana = combat.max_mana, .attack_held = true };
     var p = Player.init(overworld.spawn);
-    p.weapon = .spark;
+    p.weapon = .thunder;
     var light = full;
     light.press = .light;
-    for ([_]combat.Cast{ .bolt, .bolt, .nova }, 0..) |want, k| {
+    for ([_]combat.Cast{ .fork, .fork, .fork_big }, 0..) |want, k| {
         if (k > 0) while (p.mode_ticks < p.spec().chain_from) p.update(full, &overworld.solid);
         p.update(light, &overworld.solid);
         try testing.expectEqual(want, p.spec().cast);
     }
     _ = until_free(&p, .{}, 200);
     p.update(.{ .press = .heavy, .mana = combat.max_mana }, &overworld.solid);
-    try testing.expectEqual(combat.Cast.nova, p.spec().cast);
+    try testing.expectEqual(combat.Cast.strike, p.spec().cast);
     _ = until_free(&p, .{}, 200);
     p.update(.{ .press = .parry }, &overworld.solid);
     try testing.expect(p.mode != .attack);
@@ -637,7 +637,7 @@ test "a scroll in hand: attack casts bolt, bolt, nova; heavy a nova; no parry or
 test "a spell without the mana for it is turned down; the cast comes as the wind up ends" {
     const testing = std.testing;
     var p = Player.init(overworld.spawn);
-    p.weapon = .spark;
+    p.weapon = .thunder;
     p.update(.{ .press = .light, .mana = 5 }, &overworld.solid);
     try testing.expect(p.events.denied and p.mode != .attack);
     p.update(.{ .press = .light, .mana = 50 }, &overworld.solid);
@@ -651,7 +651,7 @@ test "a spell without the mana for it is turned down; the cast comes as the wind
         }
     }
     try testing.expectEqual(@as(u32, 1), casts);
-    try testing.expectEqual(@as(u32, combat.spec(.spark, .light1).windup), at);
+    try testing.expectEqual(@as(u32, combat.spec(.thunder, .light1).windup), at);
 }
 
 test "a blade has no spell: the spell press alone does nothing" {

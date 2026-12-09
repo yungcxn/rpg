@@ -49,6 +49,7 @@ const lawn_ring: C = .snow;
 const fetch_ring: C = .orange;
 const open_mouth: C = .orange;
 const shut_mouth: C = .snow;
+const zap_ring: C = .sky;
 
 const circle_gap = 4;
 const line_gap = 2;
@@ -163,6 +164,22 @@ fn clouds(cv: *Canvas, d: *const Drift) void {
     }
 }
 
+// the scrolls' statuses: a charged mob's zap reach and the ticks to its next zap, a burning
+// mob's stacks and the share of a hp burning off
+fn scrolls_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
+    const c = Game.Status.Carrier.robot(i);
+    const burn = game.statuses.stacks(c, .burn);
+    const charge = game.statuses.stacks(c, .charge);
+    if (charge > 0) cv.circle(game.robots.middle(i), Game.Status.zap_reach[charge], zap_ring);
+    if (burn == 0 and charge == 0) return;
+    more.add("burn {d} {d:.2} charge {d} zap {d}", .{
+        burn,
+        game.statuses.burning(c),
+        charge,
+        game.statuses.zap_in[@backingInt(c)],
+    });
+}
+
 const felt_at = std.EnumArray(Drift.Kind, u4).init(.{
     .smoke = Drift.smoked_at,
     .dust = Drift.smoked_at,
@@ -189,6 +206,7 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
     var more: Extra = .{};
     kind_view(cv, game, i, &more);
     if (!r.alive(i)) return cv.label(head, &.{@tagName(state)});
+    scrolls_view(cv, game, i, &more);
     const off = [2]f32{ mid[0] - r.pos[i][0], mid[1] - r.pos[i][1] };
     const home = [2]f32{ r.home[i][0] + off[0], r.home[i][1] + off[1] };
     cv.plus(home, homes);
@@ -221,17 +239,22 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
         if (r.tracked(i)) " tracked" else "",
         if (r.chaffed(i)) " chaffed" else "",
     }) catch "";
-    var list: [4][]const u8 = .{ now, bar, undefined, undefined };
+    var list: [2 + Extra.most][]const u8 = undefined;
+    list[0] = now;
+    list[1] = bar;
     for (more.rows[0..more.n], 2..) |row, k| list[k] = row;
     cv.label(head, list[0 .. 2 + more.n]);
 }
 
 const Extra = struct {
-    rows: [2][]const u8 = undefined,
-    bufs: [2][40]u8 = undefined,
+    rows: [most][]const u8 = undefined,
+    bufs: [most][40]u8 = undefined,
     n: usize = 0,
 
+    const most = 3;
+
     fn add(e: *Extra, comptime fmt: []const u8, args: anytype) void {
+        if (e.n == most) return;
         const s = std.fmt.bufPrint(&e.bufs[e.n], fmt, args) catch "";
         e.rows[e.n] = s;
         e.n += 1;
@@ -741,7 +764,7 @@ test "the cost rows fit the narrowest view and use only glyphs the font has" {
     }
 }
 
-test "every kind in every state draws its view and the debug view changes nothing" {
+test "every kind in every state, burning and charged, draws its view and changes nothing" {
     const t = std.testing;
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
@@ -751,6 +774,9 @@ test "every kind in every state draws its view and the debug view changes nothin
         const m = g.robots.middle(0);
         g.player.place(.{ m[0] - 8, m[1] + 24 });
         const cam = scene.camera(scene.focus(&g, .{}), view);
+        for ([_]Game.Status.Kind{ .burn, .charge }) |kind| {
+            g.statuses.add(Game.Status.Carrier.robot(0), kind, 600, 3);
+        }
         for (std.enums.values(robots_mod.State)) |s| {
             g.robots.state[0] = s;
             g.robots.timer[0] = 5;

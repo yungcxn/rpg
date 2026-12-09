@@ -8,12 +8,16 @@ const Dynamic = @import("dynamic.zig");
 const fatigue = @import("fatigue.zig");
 const poise = @import("poise.zig");
 const robot = @import("robot.zig");
+const palette = @import("palette");
+const particles = @import("../../land/particles.zig");
 
 pub const cells = struct {
     pub const slow = art.cell(20, 48);
     pub const baited = art.cell(21, 48);
     pub const poison = art.cell(22, 48);
     pub const gunk = art.cell(23, 48);
+    pub const burn = art.cell(24, 48);
+    pub const charge = art.cell(25, 48);
 };
 
 // the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
@@ -26,6 +30,8 @@ fn cell_of(kind: Status.Kind) ?u32 {
         .baited => cells.baited,
         .poison => cells.poison,
         .gunk => cells.gunk,
+        .burn => cells.burn,
+        .charge => cells.charge,
         // the player's own: the balm shimmer shows it
         .mend => null,
     };
@@ -36,6 +42,8 @@ fn tint_of(kind: Status.Kind) art.Tint {
         .slow => .cold,
         .poison => .sap,
         .gunk => .grime,
+        .burn => .burn,
+        .charge => .charge,
         .baited, .mend => .none,
     };
 }
@@ -68,9 +76,31 @@ pub fn tinted(game: *const Game, i: usize, s: art.Sprite) art.Sprite {
     return out;
 }
 
+// a burning mob's hp: a thin bar the row under the poise bar's, its end draining smoothly (a
+// part burnt off shows the end px darker)
+fn hp_bar(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
+    const robots = &game.robots;
+    const c = Status.Carrier.robot(i);
+    if (game.statuses.stacks(c, .burn) == 0) return;
+    const hp = @as(f32, @floatFromInt(robots.hp[i])) - game.statuses.burning(c);
+    const most: f32 = @floatFromInt(robots.row(i).hp);
+    const fill = @min(poise.bar_w * hp / most, poise.bar_w);
+    const pos = robots.pos[i];
+    const left = pos[0] + (robots.row(i).size - poise.bar_w) / 2 - particles.origin[0];
+    const top = pos[1] + robot.tops.get(robots.kind[i]) - poise.bar_dy + 1 - particles.origin[1];
+    for (0..poise.bar_w) |x| {
+        const at: f32 = @floatFromInt(x);
+        const color: palette.Color = if (at + 1 <= fill) .red else if (at < fill) .wine else .ink;
+        const cell = particles.shape_cell(.dot, color, color != .ink);
+        const dot = art.flat(art.sprite(left + at, top, cell, 1, 1));
+        dyn.add_keyed(dot, key + Dynamic.key_bias.poise_bar);
+    }
+}
+
 pub fn add(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
     const robots = &game.robots;
     if (!robots.alive(i)) return;
+    hp_bar(dyn, game, i, key);
     const mid = [2]f32{
         robots.pos[i][0] + robots.row(i).size / 2,
         robots.pos[i][1] + robot.tops.get(robots.kind[i]) - poise.bar_dy - fatigue.lift_px,
@@ -123,4 +153,28 @@ test "a machine's tint: cold slowed, sap poisoned, both in turn, none for a bait
     try t.expect(seen.eql(.initMany(&.{ .cold, .sap })));
     const cell: art.Cell = @bitCast(tinted(&g, 0, robot.sprite(&g, 0)).cell);
     try t.expect(cell.tint != 0);
+}
+
+test "a burning mob's hp bar: red to its hp, the burning px darker, none unburnt" {
+    const t = std.testing;
+    const world_mod = @import("../../land/world.zig");
+    var g = Game.init_plain(&world_mod.overworld);
+    const c = Status.Carrier.robot(0);
+    var dyn: Dynamic = .{};
+    hp_bar(&dyn, &g, 0, 0);
+    try t.expectEqual(0, dyn.n);
+    g.statuses.add(c, .burn, 600, 3);
+    const most = g.robots.row(0).hp;
+    g.robots.hp[0] = most / 2;
+    for (0..30) |_| _ = g.statuses.burn(c);
+    hp_bar(&dyn, &g, 0, 0);
+    try t.expectEqual(poise.bar_w, dyn.n);
+    var reds: usize = 0;
+    var wines: usize = 0;
+    for (dyn.items[0..dyn.n]) |k| {
+        reds += @intFromBool(k.s.cell == particles.shape_cell(.dot, .red, true));
+        wines += @intFromBool(k.s.cell == particles.shape_cell(.dot, .wine, true));
+    }
+    try t.expect(reds >= 3 and reds <= poise.bar_w / 2);
+    try t.expect(wines <= 1);
 }

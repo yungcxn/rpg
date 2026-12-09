@@ -128,6 +128,7 @@ pub fn main(init: std.process.Init) !void {
     try @import("fallow.zig").write(gpa, io, out, &lines.writer);
     try @import("dreck.zig").write(gpa, io, out, &lines.writer);
     try @import("perks.zig").write(gpa, io, out, &lines.writer);
+    try @import("scrolls.zig").write(gpa, io, out, &lines.writer);
     try out.writeFile(io, .{ .sub_path = "lufs.txt", .data = lines.written() });
     std.debug.print("listen: {d} clips in {s}\n", .{ names.items.len, out_path });
 }

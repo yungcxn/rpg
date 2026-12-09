@@ -11,8 +11,9 @@ step 80
 tap swap
 step 1
 expect weapon=saber
-# a scroll in the right hand casts on the attack key: bolt, bolt in its chain window, nova
-give spark_scroll
+# a scroll in the right hand casts on the attack key: A Billion Volt's fork, fork in its chain
+# window, the big fork
+give thunder_scroll
 step 1
 tap swap
 step 2
@@ -25,7 +26,7 @@ step 2
 expect weapon=dreck
 tap swap
 step 1
-expect weapon=spark
+expect weapon=thunder
 tap attack
 step 1
 expect move=light1 mana=80.0
@@ -36,16 +37,16 @@ expect move=light2 mana=60.0
 step 6
 tap attack
 step 2
-expect move=light3 mana=20.0
+expect move=light3 mana=30.0
 step 60
-# not enough left for another nova chain? a bolt still goes, then the bar is dry
+# a fork still goes on what is left, then too little for the next
 tap attack
 step 1
-expect move=light1 mana=0.0
+expect move=light1 mana=10.0
 step 40
 tap attack
 step 1
-expect mode=idle mana=0.0
+expect mode=idle mana=10.0
 tap swap
 step 1
 expect weapon=rusty

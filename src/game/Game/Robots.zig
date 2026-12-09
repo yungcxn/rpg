@@ -116,6 +116,7 @@ pub fn step(self: *Game) void {
         self.robots.landed(i);
     }
     poison(self);
+    burn(self);
 }
 
 // a gunked mob's attack misfires as it starts: it stalls in sparks and its own blow lands on
@@ -145,6 +146,22 @@ fn poison(self: *Game) void {
         if (self.robots.drain(i, hp)) Hits.wreck(self, i);
     }
 }
+
+// the flames eat each burning machine's hp every tick, a crackle at no fixed beat; one burnt to
+// nothing falls as a blow would fell it
+fn burn(self: *Game) void {
+    for (0..self.robots.n) |i| {
+        const c = Game.Status.Carrier.robot(i);
+        const hp = self.statuses.burn(c);
+        if (self.statuses.stacks(c, .burn) == 0 or !self.robots.alive(i)) continue;
+        if (std.hash.int(self.tick *% 16 +% @as(u32, @intCast(i))) % crackle_every == 0) {
+            self.play_at(.burn_crackle, self.robots.middle(i)[0]);
+        }
+        if (self.robots.drain(i, hp)) Hits.wreck(self, i);
+    }
+}
+
+const crackle_every = 12;
 
 pub fn special_effects(self: *Game, i: usize, e: ?robots_mod.Event) void {
     const r = &self.robots;

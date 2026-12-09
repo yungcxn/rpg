@@ -84,8 +84,12 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
         .strain = .leopard,
         .form = .leopard,
     }),
-    .spark_scroll = scroll("Spark scroll", "In hand: attack casts bolts.", .spark),
-    .burst_scroll = scroll("Burst scroll", "In hand: attack casts bursts.", .burst),
+    .thunder_scroll = scroll(
+        "A Billion Volt",
+        "In hand: forked bolts; hold heavy, a strike.",
+        .thunder,
+    ),
+    .fire_scroll = scroll("Back To Ashes", "In hand: fire bursts; hold heavy, a bomb.", .fire),
     .scare_em = held("Scare 'em", "A flare: lights a spot, scares the night off.", .flare),
     .slowheal = held("Slowheal", "Heals three hearts, slowly.", .mend),
     .ragebait = held("Ragebait", "Grazers and the herd go for it.", .bait),
@@ -115,7 +119,7 @@ fn ring(name: []const u8, about: []const u8, icon: u32, r: Ring) Info {
 }
 
 fn scroll(name: []const u8, about: []const u8, w: combat.Weapon) Info {
-    const icon = if (w == .spark) art.items.spark_scroll else art.items.burst_scroll;
+    const icon = if (w == .thunder) art.items.thunder_scroll else art.items.fire_scroll;
     return .{
         .name = name,
         .about = about,
@@ -350,37 +354,37 @@ test "a fourth left item waits in the bag; put_left_at sets a slot, its old item
     inv.unslot(1);
     try t.expectEqual([3]?Item{ .blood_ring, null, null }, inv.left);
     inv.put_left_at(.apple, 1);
-    inv.put_left_at(.spark_scroll, 1);
+    inv.put_left_at(.thunder_scroll, 1);
     try t.expectEqual([3]?Item{ .blood_ring, null, null }, inv.left);
 }
 
 test "the right order: scrolls join at the end once; a move closes the gap it leaves" {
     const t = std.testing;
     var inv: Inventory = .{};
-    _ = inv.add(.burst_scroll, 1);
-    _ = inv.add(.spark_scroll, 1);
-    _ = inv.add(.burst_scroll, 1);
+    _ = inv.add(.fire_scroll, 1);
+    _ = inv.add(.thunder_scroll, 1);
+    _ = inv.add(.fire_scroll, 1);
     const W = combat.Weapon;
-    const found = [_]W{ .rusty, .great, .saber, .moon, .scythe, .dreck, .burst, .spark };
+    const found = [_]W{ .rusty, .great, .saber, .moon, .scythe, .dreck, .fire, .thunder };
     try t.expectEqualSlices(W, &found, inv.right.owned());
     inv.move_right(7, 1);
-    const moved = [_]W{ .rusty, .spark, .great, .saber, .moon, .scythe, .dreck, .burst };
+    const moved = [_]W{ .rusty, .thunder, .great, .saber, .moon, .scythe, .dreck, .fire };
     try t.expectEqualSlices(W, &moved, inv.right.owned());
     inv.move_right(0, 7);
-    const rusty_last = [_]W{ .spark, .great, .saber, .moon, .scythe, .dreck, .burst, .rusty };
+    const rusty_last = [_]W{ .thunder, .great, .saber, .moon, .scythe, .dreck, .fire, .rusty };
     try t.expectEqualSlices(W, &rusty_last, inv.right.owned());
     inv.move_right(2, 2);
     try t.expectEqualSlices(W, &rusty_last, inv.right.owned());
-    try t.expectEqual(W.great, inv.right.next(.spark));
+    try t.expectEqual(W.great, inv.right.next(.thunder));
 }
 
 test "the right hand: blades always, scrolls once found" {
     const t = std.testing;
     var inv: Inventory = .{};
     try t.expect(inv.arms().eql(combat.blade_arms));
-    _ = inv.add(.burst_scroll, 1);
-    try t.expect(inv.arms().contains(.burst) and !inv.arms().contains(.spark));
-    try t.expect(!inv.slotted(.burst_scroll));
+    _ = inv.add(.fire_scroll, 1);
+    try t.expect(inv.arms().contains(.fire) and !inv.arms().contains(.thunder));
+    try t.expect(!inv.slotted(.fire_scroll));
 }
 
 test "left hand consumables: a new kind takes a free quickslot, the last one taken leaves it" {

@@ -52,6 +52,8 @@ pub const Input = struct {
     run: bool = false,
     press: Press = .none,
     attack_held: bool = false,
+    // the heavy key held: a scroll's heavy charges by it (Back To Ashes' inferno bomb)
+    heavy_held: bool = false,
     wade: bool = false,
     tired: bool = false,
     riposte_ok: bool = false,
@@ -119,6 +121,8 @@ move: Move = .light1,
 buffered: Press = .none,
 buffer_age: u8 = 0,
 hold: bool = false,
+// the hold is the heavy key's (a scroll's heavy), not the attack key's
+hold_heavy: bool = false,
 landed: bool = false,
 // ticks a stuck blade has waited in its mob (Spec.stick)
 stuck: u16 = 0,
@@ -159,7 +163,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
 
     const let_go = self.charge_step(raw_input);
     self.remember(if (let_go) .light else self.own_press(input.press));
-    if (!input.attack_held) self.hold = false;
+    if (!held_key(self, input)) self.hold = false;
     if (input.landed) self.landed = true;
     self.since_roll +|= 1;
 
@@ -339,11 +343,16 @@ pub fn stick(self: *const Player, input: Input) branches.Stick {
     return if (along > 0) .forward else if (along < 0) .back else .side;
 }
 
+fn held_key(self: *const Player, input: Input) bool {
+    return if (self.hold_heavy) input.heavy_held else input.attack_held;
+}
+
 fn charging(self: *Player, input: Input) bool {
     self.mode_ticks += 1;
-    if (input.attack_held and self.mode_ticks < combat.charge_max) return true;
+    if (held_key(self, input) and self.mode_ticks < combat.charge_max) return true;
     const held = self.mode_ticks;
-    const into: Move = if (held < combat.charge_min or input.tired)
+    const broke = input.mana < combat.spec(self.fighter(), .charged).mana;
+    const into: Move = if (held < combat.charge_min or input.tired or broke)
         self.charge_from
     else if (held < combat.charge_full) .heavy else .charged;
     self.move = into;
@@ -475,7 +484,9 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
     self.set_mode(.attack);
     self.mode_ticks = 0;
     self.move = move;
-    self.hold = light and input.attack_held and !self.casts();
+    const heavy_charge = press == .heavy and self.casts() and input.heavy_held;
+    self.hold = (light and input.attack_held and !self.casts()) or heavy_charge;
+    self.hold_heavy = heavy_charge;
     self.landed = false;
     self.stuck = 0;
     self.events.started = move;
@@ -529,9 +540,12 @@ pub fn change_beats(self: *const Player) ?[]const art.Beat {
     return if (self.morph_to == .human) c.change_out else c.change_in;
 }
 
+/// the spell the move lets go this tick; a charging cast still held at its wind up's end waits:
+/// the charge takes it over (Back To Ashes' heavy into the bomb)
 pub fn cast_now(self: *const Player) combat.Cast {
     const s = self.spec();
     if (self.mode != .attack or self.mode_ticks != s.windup) return .none;
+    if (s.charges and self.hold) return .none;
     return s.cast;
 }
 
@@ -643,7 +657,7 @@ pub fn blade_block(self: *const Player) art.sword.Source {
 pub fn blade_class(self: *const Player) u8 {
     return switch (self.fighter()) {
         .rusty, .great, .saber, .moon, .scythe, .dreck => @backingInt(self.fighter()),
-        .spark, .burst => @backingInt(Weapon.rusty),
+        .thunder, .fire => @backingInt(Weapon.rusty),
         .claws, .strikes => art.sword.claws,
         .beam_blue, .beam_red, .beam_green, .cannon, .punch => art.sword.claws,
         .spear => @backingInt(Weapon.rusty),

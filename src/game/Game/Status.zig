@@ -19,6 +19,11 @@ pub const Kind = enum(u3) {
     poison,
     // Dreck's gunk in the joints: no clock, the carrier's next attacks spend it, each misfiring
     gunk,
+    // the fire scroll's flames: hp drains every tick, the faster the more stacks
+    burn,
+    // the thunder scroll's charge: the carrier zaps the nearest other mob, the stacks set how
+    // often and how far
+    charge,
 };
 
 /// a mob's standing against a status, from what it is
@@ -33,12 +38,24 @@ pub const rules = std.EnumArray(Kind, Rule).init(.{
     .poison = .{ .max = 3, .ticks = 4 * 60 },
     // no clock: `tick` passes it by, a misfire spends a stack (`spend`)
     .gunk = .{ .max = 3, .ticks = 1 },
+    .burn = .{ .max = 3, .ticks = 3 * 60 },
+    .charge = .{ .max = 3, .ticks = 3 * 60 },
 });
 /// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
 /// held: 1 50%, 2 75%, 3 100% (the user 2026-12-08)
 pub const misfire_share = [_]f32{ 0, 0.5, 0.75, 1 };
 /// px a carrier moves for one poison stack to drain a hp
 pub const poison_px = 48;
+/// hp a burn stack takes a second, a share of it every tick, counted in sixtieths of a hp
+pub const burn_hp_per_s = 1;
+pub const burn_unit = 60;
+/// a charged carrier's zaps by its stacks: how often (ticks between) and how far (px); the 4th
+/// a weak mob's
+pub const zap_every = [_]u16{ 0, 60, 30, 20, 15 };
+pub const zap_reach = [_]f32{ 0, 32, 48, 64, 80 };
+comptime {
+    std.debug.assert(zap_every.len == rules.get(.charge).max + 2);
+}
 pub const max_stacks = 6;
 
 /// who carries it: the player, or machine i as robot(i)
@@ -71,6 +88,11 @@ owed: [robots_max + 1]f32 = @splat(0),
 last: [robots_max + 1][2]f32 = @splat(.{ 0, 0 }),
 walked: [robots_max + 1]f32 = @splat(0),
 unplaced: std.StaticBitSet(robots_max + 1) = .empty,
+// the burnt share of a hp not yet taken (in burn_unit parts), per carrier: the hp bar shows it
+// drain smoothly
+burnt: [robots_max + 1]u16 = @splat(0),
+// ticks until a charged carrier's next zap
+zap_in: [robots_max + 1]u16 = @splat(0),
 
 /// a machine kind's standing against a status: from what it is
 pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
@@ -97,6 +119,20 @@ pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
             // no joints to foul: it rides the wind on its reel
             .kite => .immune,
             .grazer, .collie, .crab, .banger, .pigeonhole => .normal,
+        },
+        .burn => switch (k) {
+            // a cloth sail on a reel: it catches at once
+            .kite => .weak,
+            // a boiler built to hold fire inside it
+            .banger => .immune,
+            .grazer, .collie, .crab, .tripod, .pigeonhole => .normal,
+        },
+        .charge => switch (k) {
+            // one whole metal shell: the charge runs all over it
+            .crab => .weak,
+            // the reel line runs to the ground: the charge drains away
+            .kite => .immune,
+            .grazer, .collie, .banger, .tripod, .pigeonhole => .normal,
         },
         .mend => .immune,
         .baited => .normal,
@@ -168,6 +204,8 @@ pub fn clear(s: *Status, c: Carrier) void {
     };
     s.owed[@backingInt(c)] = 0;
     s.walked[@backingInt(c)] = 0;
+    s.burnt[@backingInt(c)] = 0;
+    s.zap_in[@backingInt(c)] = 0;
 }
 
 /// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
@@ -189,6 +227,44 @@ pub fn drain(s: *Status, c: Carrier, at: [2]f32) u8 {
     const hp = @floor(s.walked[k] / poison_px);
     s.walked[k] -= hp * poison_px;
     return @intFromFloat(@min(hp, 255));
+}
+
+/// the whole hp a burning carrier loses this tick: every tick a share by its stacks, the rest
+/// kept for the next (an unburnt carrier keeps none)
+pub fn burn(s: *Status, c: Carrier) u8 {
+    const k = @backingInt(c);
+    const n = s.stacks(c, .burn);
+    if (n == 0) {
+        s.burnt[k] = 0;
+        return 0;
+    }
+    s.burnt[k] += burn_hp_per_s * @as(u16, n);
+    const hp = s.burnt[k] / burn_unit;
+    s.burnt[k] %= burn_unit;
+    return @intCast(hp);
+}
+
+/// the share of a hp burning off a carrier now, 0 to below 1 (the hp bar's smooth end)
+pub fn burning(s: *const Status, c: Carrier) f32 {
+    const part: f32 = @floatFromInt(s.burnt[@backingInt(c)]);
+    return part / burn_unit;
+}
+
+/// a charged carrier zaps this tick: the reach of the zap, null between zaps; a fresh charge
+/// zaps on its first tick, then by the stacks it holds then
+pub fn zap(s: *Status, c: Carrier) ?f32 {
+    const k = @backingInt(c);
+    const n = s.stacks(c, .charge);
+    if (n == 0) {
+        s.zap_in[k] = 0;
+        return null;
+    }
+    if (s.zap_in[k] > 1) {
+        s.zap_in[k] = @min(s.zap_in[k] - 1, zap_every[n] - 1);
+        return null;
+    }
+    s.zap_in[k] = zap_every[n];
+    return zap_reach[n];
 }
 
 /// a gunked carrier's attack misfires: one stack spent; the stacks it held before (0: no misfire)
@@ -385,6 +461,70 @@ test "gunk keeps no clock: the carrier's attacks spend it, a stack each, held co
     try t.expectEqual(1, s.spend(c));
     try t.expectEqual(0, s.spend(c));
     try t.expectEqual(0, s.stacks(c, .gunk));
+}
+
+test "burn takes a hp a second a stack, every tick a share; the meter clears with the burn" {
+    var s: Status = .{};
+    const c = Carrier.robot(2);
+    var hp: u32 = 0;
+    for (0..120) |_| hp += s.burn(c);
+    try t.expectEqual(0, hp);
+    s.add(c, .burn, 600, 3);
+    for (0..60) |k| {
+        hp += s.burn(c);
+        if (k < 59) try t.expectEqual(0, hp);
+        try t.expect(s.burning(c) < 1);
+    }
+    try t.expectEqual(1, hp);
+    s.add(c, .burn, 600, 3);
+    s.add(c, .burn, 600, 3);
+    hp = 0;
+    for (0..60) |_| hp += s.burn(c);
+    try t.expectEqual(3, hp);
+    s.clear(c);
+    try t.expectEqual(0, s.burn(c));
+    try t.expectEqual(0, s.burnt[@backingInt(c)]);
+    try t.expectEqual(4, max_for(.kite, .burn));
+    try t.expectEqual(0, max_for(.banger, .burn));
+}
+
+test "charge zaps on its first tick, then once, twice, three times a second, further each stack" {
+    var s: Status = .{};
+    const c = Carrier.robot(5);
+    try t.expectEqual(null, s.zap(c));
+    for (1..4) |n| {
+        s.clear(c);
+        for (0..n) |_| s.add(c, .charge, 6000, 3);
+        var zaps: usize = 0;
+        var reach: f32 = 0;
+        for (0..60) |_| if (s.zap(c)) |r| {
+            zaps += 1;
+            reach = r;
+        };
+        try t.expectEqual(n, zaps);
+        try t.expectEqual(zap_reach[n], reach);
+    }
+    s.clear(c);
+    try t.expectEqual(null, s.zap(c));
+    try t.expectEqual(4, max_for(.crab, .charge));
+    for (0..4) |_| s.add(c, .charge, 6000, max_for(.crab, .charge));
+    var zaps: usize = 0;
+    for (0..60) |_| zaps += @intFromBool(s.zap(c) != null);
+    try t.expectEqual(4, zaps);
+    try t.expectEqual(0, max_for(.kite, .charge));
+}
+
+test "a charge gaining a stack between zaps zaps no later than the faster rhythm allows" {
+    var s: Status = .{};
+    const c = Carrier.robot(0);
+    s.add(c, .charge, 6000, 3);
+    try t.expect(s.zap(c) != null);
+    for (0..5) |_| try t.expectEqual(null, s.zap(c));
+    s.add(c, .charge, 6000, 3);
+    s.add(c, .charge, 6000, 3);
+    var waited: usize = 0;
+    while (s.zap(c) == null) waited += 1;
+    try t.expect(waited < zap_every[3]);
 }
 
 test "gunk: the tripod stacks one more, the kite none" {

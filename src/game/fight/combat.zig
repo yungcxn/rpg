@@ -22,8 +22,8 @@ pub const Weapon = enum(u8) {
     moon,
     scythe,
     dreck,
-    spark,
-    burst,
+    thunder,
+    fire,
     claws,
     strikes,
     beam_blue,
@@ -48,7 +48,7 @@ pub fn is_scroll(w: Weapon) bool {
 // the right hand's cycle: the owned in hand classes in the order the bag set, blades first
 // until the player moves them
 pub const Cycle = struct {
-    order: [in_hand]Weapon = .{ .rusty, .great, .saber, .moon, .scythe, .dreck, .spark, .burst },
+    order: [in_hand]Weapon = .{ .rusty, .great, .saber, .moon, .scythe, .dreck, .thunder, .fire },
     len: u8 = blades,
 
     pub fn owned(self: *const Cycle) []const Weapon {
@@ -123,7 +123,18 @@ pub fn is_light(m: Move) bool {
 }
 
 // what goes off when a move's active part starts, instead of a blade
-pub const Cast = enum(u8) { none, bolt, nova, howl, shot };
+pub const Cast = enum(u8) {
+    none,
+    fork,
+    fork_big,
+    nova,
+    howl,
+    shot,
+    fire_nova,
+    inferno,
+    strike,
+    strike_big,
+};
 
 // the body a move shows (Player.poses): the blade arcs (the second heavy's wide sweep, the
 // saber's fencing stab), a parry and a cast holding their wind up, the beast's claws, pounce
@@ -319,8 +330,8 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .moon = moon_heavies(slower(class(.{ .lights = 2 }, great))),
     .scythe = class(.{}, scythe),
     .dreck = class(.{ .lights = 4 }, dreck),
-    .spark = class(.{ .casts = true }, spark),
-    .burst = class(.{ .lights = 2, .casts = true }, burst),
+    .thunder = class(.{ .casts = true }, thunder_spells),
+    .fire = class(.{ .lights = 2, .casts = true }, fire_spells),
     .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
     .strikes = class(.{}, strikes.moves),
     .beam_blue = class(cyborg.beam_class, cyborg.beam_blue),
@@ -427,14 +438,18 @@ fn class(comptime c: Class, comptime deltas: anytype) Class {
         if (s.cancel_hit != never and !after_blade(s.*, s.cancel_hit))
             @compileError(@tagName(m) ++ ": its hit cancel opens outside it or with the blade out");
         // a release before `charge_full` must still be able to come out as the heavy
-        if (s.charges and (!s.blade() or s.windup >= charge_full))
-            @compileError(@tagName(m) ++ ": charges with no blade or past the charge's start");
+        if (s.charges and ((!s.blade() and s.cast == .none) or s.windup >= charge_full))
+            @compileError(@tagName(m) ++ ": charges with no blade or cast, or past its start");
         for ([_]?Move{ s.chain, s.chain_heavy }) |to| if (to) |t| if (!used(c, t))
             @compileError(@tagName(m) ++ ": chains into " ++ @tagName(t) ++ ", not in the class");
         // blade moves cost stamina, spells mana (the howl costs wolf time, `Game`)
         if (s.cast != .none and s.stamina != 0)
             @compileError(@tagName(m) ++ ": a cast for stamina");
-        if ((s.cast == .bolt or s.cast == .nova) and s.mana <= 0)
+        const spell = switch (s.cast) {
+            .none, .howl, .shot => false,
+            .fork, .fork_big, .nova, .fire_nova, .inferno, .strike, .strike_big => true,
+        };
+        if (spell and s.mana <= 0)
             @compileError(@tagName(m) ++ ": a spell for free");
     }
     const opener = out.moves.get(.light1);
@@ -472,7 +487,7 @@ const bolt1: Spec = .{
     .damage = 1,
     .poise = bolt_poise,
     .mana = 20,
-    .cast = .bolt,
+    .cast = .fork,
     .chain_from = 8,
     .cancel_from = 12,
 };
@@ -484,7 +499,7 @@ const bolt2: Spec = .{
     .damage = 1,
     .poise = bolt_poise,
     .mana = 20,
-    .cast = .bolt,
+    .cast = .fork,
     .chain_from = 7,
     .cancel_from = 12,
 };
@@ -527,19 +542,83 @@ const big_nova: Spec = .{
     .cancel_from = 28,
 };
 
-// the spark scroll: bolt, bolt, then a nova on the attack key; heavy a nova at once
-const spark = .{
+// A Billion Volt, the thunder scroll: two forked bolts and a bigger one that jumps twice on the
+// attack key; heavy a called strike a beat after, held past `charge_full` the big strike
+// (kb/design.txt magic)
+const thunder_spells = .{
     .light1 = bolt1,
     .light2 = bolt2,
-    .light3 = nova,
-    .heavy = nova,
+    .light3 = Spec{
+        .windup = 9,
+        .active = 2,
+        .recover = 18,
+        .motion = .cast,
+        .damage = 2,
+        .poise = 2,
+        .mana = 30,
+        .cast = .fork_big,
+        .chain_from = 12,
+        .cancel_from = 16,
+    },
+    .heavy = Spec{
+        .windup = 12,
+        .active = 2,
+        .recover = 20,
+        .motion = .cast,
+        .damage = 2,
+        .poise = 3,
+        .mana = 40,
+        .cast = .strike,
+        .charges = true,
+        .chain_from = 18,
+        .cancel_from = 22,
+    },
+    .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .cast },
+    .charged = Spec{
+        .windup = 6,
+        .active = 2,
+        .recover = 24,
+        .motion = .cast,
+        .damage = 4,
+        .poise = 6,
+        .mana = 20,
+        .cast = .strike_big,
+        .chain_from = 24,
+        .cancel_from = 26,
+    },
 };
-// the burst scroll: nova, then the big nova on the attack key; heavy the big nova at once
-const burst = .{
-    .light1 = nova,
-    .light2 = big_nova,
-    .heavy = big_nova,
+// Back To Ashes, the fire scroll: a burning nova, then the bigger one on the attack key; heavy
+// the bigger at once, held past `charge_full` the inferno bomb (kb/design.txt magic)
+const fire_spells = .{
+    .light1 = burning(nova),
+    .light2 = burning(big_nova),
+    .heavy = held_burning(big_nova),
+    .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .cast },
+    .charged = Spec{
+        .windup = 8,
+        .active = 2,
+        .recover = 24,
+        .motion = .cast,
+        .damage = 4,
+        .poise = 6,
+        .mana = 30,
+        .cast = .inferno,
+        .chain_from = 26,
+        .cancel_from = 28,
+    },
 };
+
+fn burning(comptime s: Spec) Spec {
+    var out = s;
+    out.cast = .fire_nova;
+    return out;
+}
+
+fn held_burning(comptime s: Spec) Spec {
+    var out = burning(s);
+    out.charges = true;
+    return out;
+}
 
 // the plain sword (the rusty blade): damage, poise and motions every class starts from.
 // lights chip 1 poise, heavies 4, the charged swing 8; a heavy chains into the second heavy
@@ -1300,8 +1379,8 @@ test "light chains per class: saber 4, sword 3, greatsword 2, the last one start
         .moon = 2,
         .scythe = 3,
         .dreck = 4,
-        .spark = 3,
-        .burst = 2,
+        .thunder = 3,
+        .fire = 2,
         .claws = 3,
         .strikes = 3,
         .beam_blue = 2,
@@ -1403,15 +1482,18 @@ test "spells only from scrolls: the attack keys cast, blades have no spell link"
         try t.expect(!is_scroll(w));
         for (std.enums.values(Move)) |m| try t.expectEqual(@as(?Move, null), spec(w, m).spell);
     }
-    try t.expectEqual([3]Cast{ .bolt, .bolt, .nova }, [3]Cast{
-        spec(.spark, .light1).cast, spec(.spark, .light2).cast, spec(.spark, .light3).cast,
+    try t.expectEqual([3]Cast{ .fork, .fork, .fork_big }, [3]Cast{
+        spec(.thunder, .light1).cast, spec(.thunder, .light2).cast, spec(.thunder, .light3).cast,
     });
-    try t.expectEqual(Cast.nova, spec(.spark, .heavy).cast);
-    try t.expectEqual([2]Cast{ .nova, .nova }, [2]Cast{
-        spec(.burst, .light1).cast, spec(.burst, .light2).cast,
+    try t.expectEqual(Cast.strike, spec(.thunder, .heavy).cast);
+    try t.expectEqual(Cast.strike_big, spec(.thunder, .charged).cast);
+    try t.expectEqual([2]Cast{ .fire_nova, .fire_nova }, [2]Cast{
+        spec(.fire, .light1).cast, spec(.fire, .light2).cast,
     });
-    try t.expect(spec(.burst, .light2).damage > spec(.burst, .light1).damage);
-    for ([_]Weapon{ .spark, .burst }) |w| {
+    try t.expect(spec(.fire, .heavy).charges and spec(.thunder, .heavy).charges);
+    try t.expectEqual(Cast.inferno, spec(.fire, .charged).cast);
+    try t.expect(spec(.fire, .light2).damage > spec(.fire, .light1).damage);
+    for ([_]Weapon{ .thunder, .fire }) |w| {
         try t.expect(is_scroll(w) and @backingInt(w) >= blades and @backingInt(w) < in_hand);
         try t.expectEqual(@as(?Move, .light1), spec(w, last_light(w)).chain);
         for (lights[0..classes.get(w).lights]) |m| {
@@ -1419,9 +1501,9 @@ test "spells only from scrolls: the attack keys cast, blades have no spell link"
             try t.expect(s.cast != .none and s.mana > 0 and s.stamina == 0 and !s.blade());
             try t.expectEqual(@as(?Move, null), s.spell);
         }
-        try t.expectEqual(Cast.nova, spec(w, .heavy).cast);
+        try t.expect(spec(w, .heavy).cast == .strike or spec(w, .heavy).cast == .fire_nova);
     }
-    try t.expectEqual(bolt_poise, spec(.spark, .light2).poise);
+    try t.expectEqual(bolt_poise, spec(.thunder, .light2).poise);
 }
 
 test "the right hand cycles its order, back to the first; a new class from the first" {
@@ -1432,18 +1514,18 @@ test "the right hand cycles its order, back to the first; a new class from the f
     try t.expectEqual(Weapon.scythe, blades_only.next(.moon));
     try t.expectEqual(Weapon.dreck, blades_only.next(.scythe));
     try t.expectEqual(Weapon.rusty, blades_only.next(.dreck));
-    try t.expectEqual(Weapon.rusty, blades_only.next(.spark));
+    try t.expectEqual(Weapon.rusty, blades_only.next(.thunder));
     const moved: Cycle = .{
-        .order = .{ .rusty, .spark, .great, .saber, .moon, .scythe, .dreck, .burst },
+        .order = .{ .rusty, .thunder, .great, .saber, .moon, .scythe, .dreck, .fire },
         .len = 7,
     };
-    try t.expectEqual(Weapon.spark, moved.next(.rusty));
-    try t.expectEqual(Weapon.great, moved.next(.spark));
+    try t.expectEqual(Weapon.thunder, moved.next(.rusty));
+    try t.expectEqual(Weapon.great, moved.next(.thunder));
     try t.expectEqual(Weapon.moon, moved.next(.saber));
     try t.expectEqual(Weapon.scythe, moved.next(.moon));
     try t.expectEqual(Weapon.dreck, moved.next(.scythe));
     try t.expectEqual(Weapon.rusty, moved.next(.dreck));
-    try t.expect(moved.arms().eql(blade_arms.unionWith(.initOne(.spark))));
+    try t.expect(moved.arms().eql(blade_arms.unionWith(.initOne(.thunder))));
 }
 
 test {
