@@ -13,6 +13,7 @@ pub const Moves = @import("robots/Moves.zig");
 const types = @import("robots/types.zig");
 const cre = @import("robots/creatures.zig");
 const bend = @import("robots/bend.zig");
+const Drift = @import("../land/Drift.zig");
 
 pub const max = types.max;
 pub const State = types.State;
@@ -61,6 +62,10 @@ const angle_steps = 628;
 const angle_steps_per_radian = 100.0;
 const circle_loose = 1.5;
 const circle_steer = 2;
+// a lock in chaff jumps to a new point round its target every `lock_jump_ticks`, up to
+// `scatter_px` from it per step of chaff density
+const lock_jump_ticks = 8;
+const scatter_px = 2.0;
 
 pub const Robots = struct {
     n: usize = 0,
@@ -88,6 +93,9 @@ pub const Robots = struct {
     cover: *const grid.Solid = &no_cover,
     drift: [2]f32 = .{ 0, 0 },
     was: ?[2]f32 = null,
+    // the clouds each body stands in and the target's (Game/Clouds.zig sets them each tick)
+    air: [max]Drift.Air = @splat(.{}),
+    target_air: Drift.Air = .{},
 
     pub fn init(homes: []const [2]f32, kinds: []const Kind) Robots {
         var r: Robots = .{ .n = @min(homes.len, max) };
@@ -120,6 +128,37 @@ pub const Robots = struct {
         const kind = creatures.get(r.kind[i]);
         if (kind.blast != null and !r.blasters.has(i)) r.blasters.add(i);
         if (kind.beam != null and !r.tripods.has(i)) r.tripods.add(i);
+    }
+
+    // how near the target must come to be seen: half as near when smoke hangs round either
+    pub fn spot_px(r: *const Robots, i: usize) f32 {
+        const spot = r.row(i).senses.spot;
+        return if (r.air[i].smoked or r.target_air.smoked) spot / 2 else spot;
+    }
+
+    // a nose downwind of the target smells where it is
+    pub fn tracked(r: *const Robots, i: usize) bool {
+        return r.row(i).senses.nose and r.air[i].tracked;
+    }
+
+    pub fn chaffed(r: *const Robots, i: usize) bool {
+        const chaff = @max(r.air[i].chaff, r.target_air.chaff);
+        return r.row(i).beam != null and chaff >= Drift.chaffed_at;
+    }
+
+    // the point a lock follows: the target, or in chaff a point scattered round it
+    pub fn lock_on(r: *const Robots, i: usize, target: [2]f32, tick: u32) [2]f32 {
+        if (!r.chaffed(i)) return target;
+        const chaff: f32 = @floatFromInt(@max(r.air[i].chaff, r.target_air.chaff));
+        const v = mix(tick / lock_jump_ticks, @intCast(i));
+        const angle = @as(f32, @floatFromInt(v % angle_steps)) / angle_steps_per_radian;
+        const reach = chaff * scatter_px;
+        return .{ target[0] + @cos(angle) * reach, target[1] + @sin(angle) * reach };
+    }
+
+    fn smelled(r: *Robots, i: usize, target: [2]f32) Event {
+        const e = r.spots(i, target);
+        return if (r.row(i).herd == .leader) e else .scent;
     }
 
     fn spots(r: *Robots, i: usize, target: [2]f32) Event {
@@ -384,7 +423,8 @@ pub const Robots = struct {
                 if (if (r.quiet) r.herd.bed(r, i) else null) |b| {
                     r.lie(i, b, solid);
                 } else r.wander(i, center, tick, solid);
-                if (herd == null and dist < c.senses.spot) return r.spots(i, target);
+                if (herd == null and dist < r.spot_px(i)) return r.spots(i, target);
+                if (herd == null and r.tracked(i)) return r.smelled(i, target);
             },
             .alert => {
                 r.face[i] = unit(to);
@@ -394,7 +434,7 @@ pub const Robots = struct {
                 r.face[i] = unit(to);
                 if (c.herd == .member and r.herd.leader(r, i) != null and r.herd.call_of(i) != 1) {
                     r.state[i] = .patrol;
-                } else if (dist > c.senses.give_up) {
+                } else if (dist > c.senses.give_up and !r.tracked(i)) {
                     r.state[i] = .patrol;
                     if (c.herd == .member) r.herd.set_call(i, 0);
                 } else if (c.herd != .leader) {
@@ -518,7 +558,7 @@ pub const Robots = struct {
             .patrol => {
                 if (r.quiet) return r.go_fold(i, solid);
                 r.wander(i, r.home[i], tick, solid);
-                if (dist < c.senses.spot and r.sees(i, target)) return r.spots(i, target);
+                if (dist < r.spot_px(i) and r.sees(i, target)) return r.spots(i, target);
             },
             .alert => {
                 r.face[i] = unit(to);
@@ -574,7 +614,8 @@ pub const Robots = struct {
                 }
                 r.tripods.at(i).lost = 0;
                 r.face[i] = unit(to);
-                r.tripods.at(i).beam = toward(r.tripods.of(i).beam, target, b.follow);
+                const lock = r.lock_on(i, target, tick);
+                r.tripods.at(i).beam = toward(r.tripods.of(i).beam, lock, b.follow);
                 if (r.beam_held(i)) return null;
                 r.tripods.at(i).count += 1;
                 if (r.tripods.of(i).count < b.count) return null;

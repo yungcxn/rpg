@@ -31,6 +31,7 @@ pub const robot_sounds = std.EnumArray(robots_mod.Event, sfx.Sfx).init(.{
     .fetch = .collie_gallop,
     .caught = .pigeon_catch,
     .jammed = .pigeon_jam,
+    .scent = .sniff,
 });
 
 pub fn wreck_sound(kind: robots_mod.Kind) sfx.Sfx {
@@ -63,7 +64,7 @@ pub fn crab_sound(
         },
         .slam, .bump => .slam,
         .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
-        .brake, .blind, .fetch, .caught, .jammed => unreachable,
+        .brake, .blind, .fetch, .caught, .jammed, .scent => unreachable,
     };
 }
 
@@ -87,7 +88,7 @@ pub fn collie_sound(
         .fetch => .collie_gallop,
         .bump => .collie_bump,
         .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
-        .brake, .blind, .slam, .caught, .jammed => unreachable,
+        .brake, .blind, .slam, .caught, .jammed, .scent => unreachable,
     };
 }
 

@@ -59,3 +59,6 @@ debug view: a new kind fails to compile without its entry), and lanes adding con
 the rule's place: kind_view in debug.zig, a switch over robots.Kind with no else (grazer lawn and
 herd calls, crab roll and guard, collie herd and fetch, banger cone, tripod beam, kite reel,
 pigeonhole V); a test draws every kind in every state.
+- drift (2026-12-07): every clouded tile a plus in its thickest kind's color (scent orange,
+  seen nowhere else), the spot ring at the smoked range, smoked / tracked / chaffed on the
+  robot's hp line.

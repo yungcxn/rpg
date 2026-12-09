@@ -79,6 +79,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
     if (!self.swing.kicked) {
         self.swing.kicked = true;
         Effects.graze(self, box);
+        Game.Clouds.cut(self, box);
     }
     if (!self.swing.landed and overlap(box, Dummy.body(self.world.dummy))) {
         self.swing.landed = true;

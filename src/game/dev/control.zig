@@ -38,6 +38,8 @@
 //                         on by its own rules (review pages, frame tests)
 //   kind <i> <kind>        robot i becomes that kind where it stands (review captures of a
 //                         kind no world places yet)
+//   cloud <kind> <tx> <ty> [amount]  more of a cloud kind (Drift.Kind: smoke dust mist chaff
+//                         scent musk) on a tile, 15 by default (review captures, tests)
 //   perf [frames|off]  cost per system: frames runs that many unpaced frames (a tick, scene and
 //                      render each) then replies one line avg/max ms per part; none: the line now
 //   stress <sprites> <lights>  extra render load spread over the view (perf tests)
@@ -69,11 +71,12 @@ const debug = @import("debug.zig");
 const perf = @import("perf.zig");
 const Player = @import("../player/Player.zig");
 const Tree = @import("../player/tree.zig");
+const Drift = @import("../land/Drift.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
     "debug probe perf " ++
-    "give scariness node cards wear hit status level form fresh dev robot kind shot golden " ++
-    "replay " ++
+    "give scariness node cards wear hit status level form cloud fresh dev robot kind shot " ++
+    "golden replay " ++
     "expect " ++
     "quit; " ++
     "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
@@ -368,6 +371,17 @@ pub const Control = struct {
             r.pick[i] = k;
             r.aim[i] = .{ 0, 0 };
             r.hp[i] = if (s == .down) 0 else @max(r.hp[i], 1);
+            return "ok";
+        }
+        if (eql(cmd, "cloud")) {
+            const kind = std.meta.stringToEnum(Drift.Kind, it.next() orelse "") orelse
+                return "err bad cloud kind";
+            const tx = std.fmt.parseInt(i32, it.next() orelse "", 10) catch return "err bad tx";
+            const ty = std.fmt.parseInt(i32, it.next() orelse "", 10) catch return "err bad ty";
+            const amount = std.fmt.parseInt(u4, it.next() orelse "15", 10) catch
+                return "err bad amount";
+            const mid = [2]f32{ @floatFromInt(tx * 16 + 8), @floatFromInt(ty * 16 + 8) };
+            game.drift.add(&game.world.cover, kind, mid, amount);
             return "ok";
         }
         if (eql(cmd, "kind")) {

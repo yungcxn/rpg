@@ -30,6 +30,7 @@ const binder = @import("scene/binder.zig");
 const player_sprites = @import("scene/player.zig");
 const night = @import("scene/night.zig");
 const lights_mod = @import("scene/lights.zig");
+const clouds = @import("scene/drift.zig");
 
 pub const death_frame = common.death_frame;
 pub const text_at = ink.text_at;
@@ -106,6 +107,7 @@ pub fn sprites(
     const room = out.len - max_ui;
     const sky = game.weather();
     var n = merge_world(out[0..room], &dyn, game, wade, sky.rain(), cam, view);
+    n += clouds.draw(out[n..room], game, cam, view);
 
     const pour = sky.of(.rain) + sky.of(.storm) * weather.storm_pour;
     const now = @as(f32, @floatFromInt(game.tick)) + look.world_t;
@@ -544,6 +546,7 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
 }
 
 test {
+    _ = clouds;
     _ = tree_menu;
     _ = binder;
     _ = robot;

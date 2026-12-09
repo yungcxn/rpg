@@ -585,3 +585,6 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-08 tree-twigs-2 (page 2026-12-08-tree-twigs-2): "the tree is better - review done";
   later a full redo of the tree and of how it is made: "we only turn in circles with my issues
   on this" (low prio, after everything else: open.json tree-redo).
+2026-12-09 yes npc form reactions (page npc-form: princess and vending lines per form, her
+  stance): "review done is nice. will do some stuff building upon those reaction stuff in the
+  future... no worklog entry for now i will req them in later sessions"

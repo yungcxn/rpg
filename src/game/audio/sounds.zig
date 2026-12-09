@@ -18,6 +18,7 @@ const fallow = @import("sounds/fallow.zig");
 const dreck = @import("sounds/dreck.zig");
 const robots = @import("sounds/robots.zig");
 const fatigue = @import("sounds/fatigue.zig");
+const drift = @import("sounds/drift.zig");
 const weapons = @import("sounds/weapons.zig");
 const world = @import("sounds/world.zig");
 const voices = @import("sounds/voices.zig");
@@ -257,6 +258,9 @@ pub const Sfx = enum {
     dreck_clink,
     gunk_take,
     gunk_misfire,
+    chaff_whisk,
+    sniff,
+    lock_scatter,
 };
 
 const families = .{
@@ -266,6 +270,7 @@ const families = .{
     weapons,
     robots,
     fatigue,
+    drift,
     wolf,
     cyborg,
     vampire,

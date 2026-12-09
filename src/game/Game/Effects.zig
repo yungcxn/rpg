@@ -150,6 +150,7 @@ pub fn spawn_cable_sparks(self: *Game) void {
         const end = [2]f32{ b[0] + cable_end[0], b[1] + cable_end[1] };
         p.emit(.arc, end, arc_z, .{ 0, 0, 0 });
         p.burst(.zap, end, arc_z, 4 + p.rand() % (zap_extra + 1), 1, 2.3);
+        Game.Clouds.puff(self, .smoke, end, Game.Clouds.arc_smoke);
     }
 }
 

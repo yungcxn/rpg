@@ -52,6 +52,7 @@ pub const Event = enum {
     fetch,
     caught,
     jammed,
+    scent,
 };
 pub const Hit = enum {
     none,

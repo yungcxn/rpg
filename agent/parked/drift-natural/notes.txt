@@ -1,4 +1,0 @@
-entry drift-natural: Drift: a natural world cloud effect, no placeable items (est 90 min, prio -)
-- job drift-1 hit the spend limit: 32 files in rpg-lanes/drift, no result
-- concept: agent/crew/affinity/result.txt 216-240 (S6 DRIFT); brief agent/crew/drift-1
-- next: a fresh job in the same lane reads its crew dir and finishes

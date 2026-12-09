@@ -17,6 +17,7 @@ const bend = @import("../machines/robots/bend.zig");
 const Moves = @import("../machines/robots/Moves.zig");
 const Decoy = @import("../machines/robots/Decoy.zig");
 const Reel = @import("../machines/robots/Reel.zig");
+const Drift = @import("../land/Drift.zig");
 
 const C = palette.Color;
 const Box = [4]f32;
@@ -115,10 +116,49 @@ fn the_world(cv: *Canvas, game: *const Game) void {
     cv.edges(&w.shallow, water);
     cv.edges(&w.ledge, ledge);
     for (w.hazards) |r| cv.rect(r, hazard);
+    clouds(cv, &game.drift);
     for (w.thing_pos, w.thing_kind) |p, k| cv.rect(world_mod.thing_foot(k, p), reach);
     for (w.pickup_pos, 0..) |p, i| if (!game.taken.isSet(i)) cv.rect(tile(p), reach);
     cv.rect(tile(.{ w.princess[0], w.princess[1] + tile_px }), reach);
 }
+
+// every clouded tile in the color of its thickest kind, scent too (nobody sees it): a plus
+// where the air does something to a body, a dot where it is thinner (the overlay shares the
+// sprite budget: a plus on every tile pushed the corner's lines out)
+fn clouds(cv: *Canvas, d: *const Drift) void {
+    for (d.cells, 0..) |cell, t| {
+        if (cell == 0) continue;
+        var thickest: Drift.Kind = .smoke;
+        for (std.enums.values(Drift.Kind)) |k| {
+            if (Drift.density(cell, k) > Drift.density(cell, thickest)) thickest = k;
+        }
+        const mid = [2]f32{
+            @as(f32, @floatFromInt(t % Drift.w)) * tile_px + tile_px / 2,
+            @as(f32, @floatFromInt(t / Drift.w)) * tile_px + tile_px / 2,
+        };
+        const color = cloud_colors.get(thickest);
+        const felt = Drift.density(cell, thickest) >= felt_at.get(thickest);
+        if (felt) cv.plus(mid, color) else cv.dot(mid, color);
+    }
+}
+
+const felt_at = std.EnumArray(Drift.Kind, u4).init(.{
+    .smoke = Drift.smoked_at,
+    .dust = Drift.smoked_at,
+    .mist = Drift.smoked_at,
+    .chaff = Drift.chaffed_at,
+    .scent = Drift.tracked_at,
+    .musk = Drift.tracked_at,
+});
+
+const cloud_colors = std.EnumArray(Drift.Kind, C).init(.{
+    .smoke = .snow,
+    .dust = .sand,
+    .mist = .sky,
+    .chaff = .lime,
+    .scent = .orange,
+    .musk = .pink,
+});
 
 fn robot(cv: *Canvas, game: *const Game, i: usize) void {
     const r = &game.robots;
@@ -134,7 +174,7 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
     cv.circle(home, robots_mod.patrol_radius, homes);
     const senses = r.row(i).senses;
     if (state == .patrol) {
-        cv.circle(mid, senses.spot, spots);
+        cv.circle(mid, r.spot_px(i), spots);
     } else cv.circle(mid, senses.give_up, lets_go);
     cv.rect(r.base_of(i), collide);
     cv.rect(r.body_of(i), hurt);
@@ -152,7 +192,14 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
         name,
         r.timer[i],
     }) catch name;
-    const bar = std.fmt.bufPrint(&rows[1], "hp {d} po {d}", .{ r.hp[i], r.poise[i] }) catch "";
+    const air = r.air[i];
+    const bar = std.fmt.bufPrint(&rows[1], "hp {d} po {d}{s}{s}{s}", .{
+        r.hp[i],
+        r.poise[i],
+        if (air.smoked or r.target_air.smoked) " smoked" else "",
+        if (r.tracked(i)) " tracked" else "",
+        if (r.chaffed(i)) " chaffed" else "",
+    }) catch "";
     var list: [4][]const u8 = .{ now, bar, undefined, undefined };
     for (more.rows[0..more.n], 2..) |row, k| list[k] = row;
     cv.label(head, list[0 .. 2 + more.n]);

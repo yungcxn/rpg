@@ -299,3 +299,8 @@ filtered to tests named "exhaustive: " (14 s; an unfiltered optimized sim test b
 llvm with SEGV, safe and fast alike). After: build + tests 66 s (the explorer's 52 s run the
 long pole), the whole gate --gpu 127 s (cards.txt 55 s the slowest live run). Time a test
 binary's tests one by one: agent/drafts/time_tests.py <binary> <cwd> (entry test-time-guard).
+- drift clouds (2026-12-07, release fast offscreen 320x180, windy noon, ctl perf 300): the
+  view's 27x16 tiles holding all six kinds at 12 (a worst case, natural sources fill a few):
+  particles lap (air + clouds) 0.009 -> 0.016 ms avg, 0.025 -> 0.133 ms max (a wind step
+  tick); scene 0.031 -> 0.029; gpu 0.15 -> 0.32 ms (flat patch overdraw). The step skips
+  empty tiles; all 6144 busy would be about 14x the step.
