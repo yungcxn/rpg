@@ -97,6 +97,11 @@ trees and flora
 - none good (see gaps). Nearest: CT 21 (flower faced plants, B), EarthBoundSheet4 (a round green
   bush monster, 3 step leaf shading), MegaManX2Sheet2 (vines, C), SuperMetroidSheet7 (plants, B).
 
+Well Chain (the user 2026-12-09, all four): secret-of-mana (whip and flail swings, sparse
+links, heavy head), seiken-densetsu-3 (flail frames, head shading), zelda-link-to-the-past (the
+hookshot's straight chain out and in, the ball and chain swing at 1x), super-ghouls-n-ghosts
+(weight and overshoot on a throw; motion only, side view).
+
 terrain (grass, sand road, pond, cliffs)
 - none (no tileset sheet was fetched). EarthBoundSheet6 has dirt piles; Zelda3Sheet5 ripples
   (contact view).

@@ -62,6 +62,8 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .chain_whirl = .{ .body = arcs.get(.sweep), .arc = .sweep },
     .chain_cast = .{ .body = arcs.get(.thrust), .arc = .thrust },
     .chain_reel = .{ .body = arcs.get(.chop), .arc = .chop },
+    .chain_slam = .{ .body = arcs.get(.chop), .arc = .chop },
+    .chain_leap = .{ .body = arcs.get(.long_lunge), .arc = .long_lunge },
     .cleave = .{ .body = arcs.get(.cleave), .arc = .cleave },
     .broad_sweep = .{ .body = arcs.get(.broad_sweep), .arc = .broad_sweep },
     .reap = .{ .body = arcs.get(.reap), .arc = .reap },

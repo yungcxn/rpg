@@ -368,6 +368,19 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   stick branches: forward the clinch (grabs and pins the mob ~30 ticks, the shivs land free),
   back the hamstring (its next attack slow); own roll, sprint and riposte bodies. Knife throw
   and dirt flick stay out (turned down 2026-12-08).
+- Well Chain moves (the user 2026-12-09, q and a): the heavy casts the hook straight out up to 3
+  tiles, hooking the first thing on its line: small mobs, pots and scrap are reeled to the feet
+  (staggered), a big mob pulls the player to it instead (a closing leap ending in a kick). Lights
+  build momentum: each light in a row (lash, back lash, lash) faster and further, 3 steps, a
+  pause drops it; light held after the chain whirls it overhead while walking slowly, hitting
+  all around, until stamina runs out. The charged heavy is the overhead slam: the hook arcs over
+  the head and smashes down far ahead, a shock ring at the impact (the whirl and far cast not
+  picked). The chain is drawn live, links along a curve from the hand to the head (flat and edge
+  on in turn), its length following the cast and the reel, sagging after a swing; the head from
+  the blade atlas.
+  As built (the agent's picks 2026-12-09): small grazer, collie, kite and pots (a pot flies off
+  its tile to break at the feet); big crab, banger, tripod, pigeonhole, rocks and the dummy;
+  bushes on the line are cut through; the reel's heavy is the second heavy, a full round.
 - enemies are not all machines (the user 2026-12-08): say enemy or mob, never machine for all;
   non machine mobs get planned after the current jobs (open.json non-machine-mobs).
 - Ebur: a bow with an ivory grip turning into a bow of light over 3 levels that shoots arrows;
