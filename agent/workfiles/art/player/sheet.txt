@@ -137,3 +137,25 @@ drag_down 104 27 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
 drag_up 116 27 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 drag_right 128 27 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 drag_left 140 27 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+# Well Chain's own (chain-bodies): the lash, the back lash, the whirl, the cast (the reel holds
+# its pull frame), the slam
+chain_lash_down 104 64 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+chain_lash_up 116 64 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+chain_lash_right 128 64 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+chain_lash_left 140 64 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+chain_back_down 152 64 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+chain_back_up 164 64 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+chain_back_right 176 64 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+chain_back_left 188 64 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+chain_whirl_down 104 66 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+chain_whirl_up 116 66 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+chain_whirl_right 128 66 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+chain_whirl_left 140 66 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+chain_cast_down 152 66 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+chain_cast_up 164 66 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+chain_cast_right 176 66 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+chain_cast_left 188 66 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+chain_slam_down 104 68 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+chain_slam_up 116 68 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+chain_slam_right 128 68 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+chain_slam_left 140 68 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11

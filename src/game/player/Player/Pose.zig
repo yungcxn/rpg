@@ -20,6 +20,7 @@ pub const still: [combat.phases]u8 = @splat(0);
 // part), flares out and settles; a held charge reads on throughout
 pub const read = [combat.phases]u8{ 1, 2, 2, 3, 4 };
 pub const reading: [combat.phases]u8 = @splat(1);
+pub const pull = [combat.phases]u8{ 2, 3, 3, 3, 3 };
 
 const arcs = art.player.arcs;
 pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
@@ -57,12 +58,13 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .maul_slam = .{ .body = arcs.get(.chop), .arc = .chop },
     .maul_spin = .{ .body = arcs.get(.sweep), .arc = .sweep },
     .maul_brace = .{ .body = arcs.get(.swing), .frames = still, .held = true },
-    .chain_lash = .{ .body = arcs.get(.swing) },
-    .chain_back = .{ .body = arcs.get(.back), .arc = .back },
-    .chain_whirl = .{ .body = arcs.get(.sweep), .arc = .sweep },
-    .chain_cast = .{ .body = arcs.get(.thrust), .arc = .thrust },
-    .chain_reel = .{ .body = arcs.get(.chop), .arc = .chop },
-    .chain_slam = .{ .body = arcs.get(.chop), .arc = .chop },
+    .chain_lash = .{ .body = arcs.get(.chain_lash), .arc = .chain_lash },
+    .chain_back = .{ .body = arcs.get(.chain_back), .arc = .chain_back },
+    .chain_whirl = .{ .body = arcs.get(.chain_whirl), .arc = .chain_whirl },
+    .chain_cast = .{ .body = arcs.get(.chain_cast), .arc = .chain_cast },
+    // the reel holds the cast's pull, hand to chest; the leap rides the long lunge
+    .chain_reel = .{ .body = arcs.get(.chain_cast), .frames = pull, .arc = .chain_cast },
+    .chain_slam = .{ .body = arcs.get(.chain_slam), .arc = .chain_slam },
     .chain_leap = .{ .body = arcs.get(.long_lunge), .arc = .long_lunge },
     .cleave = .{ .body = arcs.get(.cleave), .arc = .cleave },
     .broad_sweep = .{ .body = arcs.get(.broad_sweep), .arc = .broad_sweep },

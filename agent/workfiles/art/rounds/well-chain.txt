@@ -1,0 +1,23 @@
+well chain (job chain-class, 2026-12-09). Refs (the user, all four): secret-of-mana,
+seiken-densetsu-3, zelda-link-to-the-past, super-ghouls-n-ghosts (kb/references.txt). The folder
+holds no whip or flail frames for them (ref-redo waits): studied from what is there and from the
+genre's habits: a chain reads by its head and sparse links, the arm swings from the shoulder,
+the body twists with it; a throw has weight and an overshoot.
+
+bodies round 1 (chain-bodies; the user picked own bodies for lash, back, whirl, cast, slam; the
+reel holds the cast's pull frame, the leap rides the long lunge):
+- player.py chain_lash .. chain_slam (CHAIN_LASH 42000 .. 46000), one action for all facings
+  (as Dreck and Fallow); sheet rows 64-69 cols 104-199 (sheet.txt Well Chain lines; rasterized
+  from a spec with only those lines, nothing else on the sheet moved: masked compare 0 px).
+- the whirl first raised the arm overhead (rx -145..-195): hidden behind the head at every
+  facing (chibi arms end under the head top); now the arm out at head height (rz 125..155)
+  circling by rx, the spine turning with it: the down facing shows the hand by the face.
+- checks: kinks specks 0 on all 20 strips, notches like the reap's; grade 92-100; churn pass.
+- weak, watch on the page: the right arm hides behind the body on the lash wind up and the
+  whirl (as on the accepted reap and cleave: the overlay carries the read); up facings are
+  mostly cape (as every arc's).
+never again: an overhead pose for a short armed chibi body without checking it clears the head.
+- clip ratchet (tests/grades.zig): 6 strips had body ink on the cell floor (root drops of the
+  whirl, back lash, cast; the cast's cape hem); fixed in the model: roots raised (whirl -0.3,
+  back -0.6/-0.7, cast -0.4/-0.8/-0.7), cast f0 and f3 cape_low -16; cast down f3 kept at -0.8
+  (at -0.4 the raster's structure check found a leg/boot seam). Grades blessed (92-100).

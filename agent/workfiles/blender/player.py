@@ -706,6 +706,99 @@ ACTIONS["drag"] = keyed(DRAG, [
     dict(DRECK_GUARD, root=("loc", 0, -0.2, -0.5), spine=(6, 20, 0), upperarm_R=(-30, 0, -20),
          forearm_R=(-40, 0, 0), thigh_L=(-12, 0, 0), thigh_R=(8, 0, 0), cape=(6, -6, 0)),
 ], [(0, 0, -150), (0, 0, -80), (0, 0, -40), None])
+CHAIN_LASH = 42000
+CHAIN_BACK = 43000
+CHAIN_WHIRL = 44000
+CHAIN_CAST = 45000
+CHAIN_SLAM = 46000
+# Well Chain (kb/design.txt Well Chain moves): the chain in the right hand, swung from the
+# shoulder with the whole torso; the lash winds far back right and whips flat at shoulder
+# height across to the left, the back lash comes back out from across the chest, the whirl
+# circles the hand out at head height on a wide stance (a quarter turn a frame, the chibi arm
+# cannot clear the head), the cast cocks
+# low behind the hip and throws straight out, then pulls hand to chest with the left hand on
+# the chain (the reel holds it), the slam arches back with the chain high behind and brings
+# it over the top into a crouch
+CHAIN_GUARD = dict(upperarm_L=(-40, 0, -20), forearm_L=(-40, 0, 0))
+ACTIONS["chain_lash"] = keyed(CHAIN_LASH, [
+    dict(CHAIN_GUARD, root=("loc", 0, 0.8, -0.8), spine=(-4, -45, 4), head=(0, 25, 0),
+         upperarm_R=(20, 0, 95), forearm_R=(-30, 0, 0), thigh_R=(30, 0, 0), shin_R=(24, 0, 0),
+         thigh_L=(-36, 0, 0), shin_L=(40, 0, 0), cape=(-4, 30, 0)),
+    dict(root=("loc", 0, -0.8, -1.2), spine=(6, 20, -2), head=(2, -10, 0),
+         upperarm_R=(-85, 0, 20), forearm_R=(0, 0, 0), upperarm_L=(20, 0, -20),
+         forearm_L=(-20, 0, 0), thigh_L=(-50, 0, 0), shin_L=(44, 0, 0), thigh_R=(40, 0, 0),
+         shin_R=(26, 0, 0), cape=(16, -20, 0), cape_low=(12, 0, 0)),
+    dict(root=("loc", 0.4, -0.8, -1.2), spine=(4, 55, -6), head=(2, -25, 0),
+         upperarm_R=(-80, 0, -60), forearm_R=(-5, 0, 0), upperarm_L=(30, 0, -10),
+         thigh_L=(-48, 0, 0), shin_L=(42, 0, 0), thigh_R=(40, 0, 0), shin_R=(24, 0, 0),
+         cape=(22, -36, 0), cape_low=(16, 0, 0)),
+    dict(CHAIN_GUARD, spine=(4, 20, 0), upperarm_R=(-40, 0, -30), forearm_R=(-30, 0, 0),
+         thigh_L=(-12, 0, 0), thigh_R=(8, 0, 0), cape=(6, -6, 0)),
+], [(0, 0, -150), (0, 0, -90), (0, 0, -40), None])
+ACTIONS["chain_back"] = keyed(CHAIN_BACK, [
+    dict(root=("loc", 0, -0.4, -0.6), spine=(4, 50, -6), head=(2, -25, 0),
+         upperarm_R=(-70, 0, -75), forearm_R=(-50, 0, 0), upperarm_L=(20, 0, -10),
+         thigh_L=(-40, 0, 0), shin_L=(36, 0, 0), thigh_R=(30, 0, 0), shin_R=(24, 0, 0),
+         cape=(18, -30, 0), cape_low=(12, 0, 0)),
+    dict(root=("loc", 0, 0.4, -0.7), spine=(6, -10, 2), head=(0, 6, 0),
+         upperarm_R=(-90, 0, 10), forearm_R=(0, 0, 0), upperarm_L=(-20, 0, -20),
+         thigh_R=(-44, 0, 0), shin_R=(42, 0, 0), thigh_L=(36, 0, 0), shin_L=(26, 0, 0),
+         cape=(10, 20, 0)),
+    dict(root=("loc", 0, 1.0, -0.7), spine=(2, -50, 6), head=(0, 25, 0),
+         upperarm_R=(-60, 0, 90), forearm_R=(-5, 0, 0), upperarm_L=(-50, 0, -20),
+         forearm_L=(-30, 0, 0), thigh_R=(-40, 0, 0), shin_R=(38, 0, 0), thigh_L=(30, 0, 0),
+         shin_L=(28, 0, 0), cape=(-6, 36, 0)),
+    dict(CHAIN_GUARD, spine=(2, -15, 0), upperarm_R=(-30, 0, 30), forearm_R=(-30, 0, 0),
+         thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(4, 6, 0)),
+], [(0, 0, -20), (0, 0, -100), (0, 0, -165), None])
+WHIRL_LEGS = dict(root=("loc", 0, 0, -0.3), spine=(-6, 0, 0), head=(-4, 0, 0),
+                  upperarm_L=(-30, 0, -50), forearm_L=(-20, 0, 0), thigh_R=(-14, 0, 6),
+                  shin_R=(18, 0, 0), thigh_L=(14, 0, -6), shin_L=(14, 0, 0))
+ACTIONS["chain_whirl"] = keyed(CHAIN_WHIRL, [
+    dict(WHIRL_LEGS, spine=(-6, -15, 2), upperarm_R=(-40, 0, 140), forearm_R=(-40, 0, 0),
+         cape=(-6, 10, 0)),
+    dict(WHIRL_LEGS, spine=(-6, 0, 4), upperarm_R=(0, 0, 155), forearm_R=(-40, 0, 0),
+         cape=(-4, 0, 0)),
+    dict(WHIRL_LEGS, spine=(-6, 15, 2), upperarm_R=(40, 0, 140), forearm_R=(-40, 0, 0),
+         cape=(-6, -10, 0)),
+    dict(WHIRL_LEGS, spine=(-6, 0, 0), upperarm_R=(0, 0, 125), forearm_R=(-40, 0, 0),
+         cape=(-8, 0, 0)),
+])
+ACTIONS["chain_cast"] = keyed(CHAIN_CAST, [
+    dict(root=("loc", 0, 1.2, -0.4), spine=(-4, -35, 0), head=(0, 20, 0),
+         upperarm_R=(50, 0, 20), forearm_R=(-40, 0, 0), upperarm_L=(-80, 0, -10),
+         forearm_L=(-10, 0, 0), thigh_R=(20, 0, 0), shin_R=(30, 0, 0), thigh_L=(-30, 0, 0),
+         shin_L=(30, 0, 0), cape=(-8, 16, 0), cape_low=(-16, 0, 0)),
+    dict(root=("loc", 0, -2.4, -0.8), spine=(14, 20, 0), head=(-6, -10, 0),
+         upperarm_R=(-95, 0, 0), forearm_R=(0, 0, 0), upperarm_L=(30, 0, -30),
+         forearm_L=(-20, 0, 0), thigh_R=(-60, 0, 0), shin_R=(44, 0, 0), thigh_L=(46, 0, 0),
+         shin_L=(10, 0, 0), cape=(20, -6, 0), cape_low=(14, 0, 0)),
+    dict(root=("loc", 0, -2.2, -0.7), spine=(12, 16, 0), head=(-6, -8, 0),
+         upperarm_R=(-90, 0, 4), forearm_R=(-4, 0, 0), upperarm_L=(30, 0, -30),
+         forearm_L=(-20, 0, 0), thigh_R=(-56, 0, 0), shin_R=(42, 0, 0), thigh_L=(42, 0, 0),
+         shin_L=(10, 0, 0), cape=(16, -4, 0), cape_low=(10, 0, 0)),
+    dict(root=("loc", 0, 0.6, -0.8), spine=(-6, -10, 0), head=(0, 6, 0),
+         upperarm_R=(-20, 0, 10), forearm_R=(-110, 0, 0), upperarm_L=(-80, 0, 10),
+         forearm_L=(-20, 0, 0), thigh_R=(-20, 0, 0), shin_R=(30, 0, 0), thigh_L=(26, 0, 0),
+         shin_L=(10, 0, 0), cape=(-6, 0, 0), cape_low=(-16, 0, 0)),
+], [None, (-78, 0, 0), (-73, 0, 0), (-40, 0, 0)])
+ACTIONS["chain_slam"] = keyed(CHAIN_SLAM, [
+    dict(root=("loc", 0, 0.8, 0.2), spine=(-20, 0, 0), head=(-8, 0, 0),
+         upperarm_R=(-200, 0, 10), forearm_R=(-40, 0, 0), upperarm_L=(-120, 0, -10),
+         forearm_L=(-20, 0, 0), thigh_R=(-20, 0, 0), shin_R=(20, 0, 0), thigh_L=(14, 0, 0),
+         cape=(-20, 0, 0), cape_low=(-14, 0, 0)),
+    dict(root=("loc", 0, -0.6, -0.6), spine=(10, 0, 0), head=(4, 0, 0),
+         upperarm_R=(-150, 0, 0), forearm_R=(-10, 0, 0), upperarm_L=(-60, 0, -10),
+         forearm_L=(-30, 0, 0), thigh_R=(-40, 0, 0), shin_R=(36, 0, 0), thigh_L=(30, 0, 0),
+         shin_L=(30, 0, 0), cape=(10, 0, 0)),
+    dict(root=("loc", 0, -1.4, -1.6), spine=(36, 0, 0), head=(14, 0, 0),
+         upperarm_R=(-50, 0, -6), forearm_R=(0, 0, 0), upperarm_L=(-24, 0, 6),
+         forearm_L=(-30, 0, 0), thigh_R=(-62, 0, 0), shin_R=(50, 0, 0), thigh_L=(48, 0, 0),
+         shin_L=(56, 0, 0), cape=(40, 0, 0), cape_low=(30, 0, 0)),
+    dict(root=("loc", 0, -0.6, -0.6), spine=(14, 0, 0), upperarm_R=(-30, 0, 0),
+         forearm_R=(-40, 0, 0), upperarm_L=(-22, 0, 0), forearm_L=(-40, 0, 0),
+         thigh_R=(-18, 0, 0), thigh_L=(12, 0, 0), cape=(10, 0, 0), cape_low=(6, 0, 0)),
+], [(-112, 0, 0), (-92, 0, 0), (-96, 0, 0), None])
 OWN_FRAMES = {"turn": 5, "spin": 1}
 LEGS = ("root", "thigh.L", "thigh.R", "shin.L", "shin.R", "cape", "cape_low")
 
@@ -734,7 +827,8 @@ for f in FACINGS:
     SHOTS.append((f"throw_{f}", "throw", f, [THROW, THROW + 10], HEAD))
     for arc in ("swing", "back", "chop", "thrust", "sweep", "stab", "back_cut", "turn",
                 "long_lunge", "held", "cleave", "broad_sweep", "reap", "back_reap", "hook",
-                "dash", "spin", "shiv", "shiv_low", "rip_back", "twist", "drag"):
+                "dash", "spin", "shiv", "shiv_low", "rip_back", "twist", "drag",
+                "chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam"):
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
         n = OWN_FRAMES.get(arc, 4)

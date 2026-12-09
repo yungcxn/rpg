@@ -50,8 +50,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-06 18:17",
-      "secs": 96.384,
+      "at": "2026-12-10 00:09",
+      "secs": 77.17,
       "budget": 60,
       "cmd": "zig run agent/tools/ctl.zig -- --launch --headless",
       "note": ""
@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 23:44",
-      "secs": 214.346103456,
+      "at": "2026-12-10 00:14",
+      "secs": 177.428820093,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -93,8 +93,8 @@
       "note": "again 2026-12-08: two test binaries red, no test named, green on rerun"
     },
     {
-      "at": "2026-12-09 23:34",
-      "secs": 28.827,
+      "at": "2026-12-10 00:08",
+      "secs": 30.859,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -119,6 +119,13 @@
     {
       "at": "2026-12-09 17:10",
       "what": "flake: gate --gpu --full went red once in a ctl --launch (a trace from ctl.zig:105 launch, step line cut by the output filter); the rerun with no change was green. Keep the full output next time.",
+      "note": ""
+    },
+    {
+      "at": "2026-12-10 00:05",
+      "secs": 76.247,
+      "budget": 30,
+      "cmd": "blender",
       "note": ""
     }
   ]

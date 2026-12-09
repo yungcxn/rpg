@@ -139,6 +139,12 @@ pub const player = struct {
         .rip_back = four(104, 25),
         .twist = four(152, 25),
         .drag = four(104, 27),
+        // Well Chain's own (kb/design.txt Well Chain moves): swung from the shoulder, whole body
+        .chain_lash = four(104, 64),
+        .chain_back = four(152, 64),
+        .chain_whirl = four(104, 66),
+        .chain_cast = four(152, 66),
+        .chain_slam = four(104, 68),
     });
     // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
     pub const held = std.enums.EnumArray(Dir, Strip).init(.{
@@ -242,6 +248,11 @@ pub const sword = struct {
         .rip_back = .back,
         .twist = .thrust,
         .drag = .sweep,
+        .chain_lash = .swing,
+        .chain_back = .back,
+        .chain_whirl = .sweep,
+        .chain_cast = .thrust,
+        .chain_slam = .chop,
     });
 
     fn blocks_of(comptime weapon: []const u8) Blocks {

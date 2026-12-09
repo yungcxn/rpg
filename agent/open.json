@@ -100,7 +100,7 @@
       "title": "chain class and its perk: Well Chain Wrecking ball",
       "topic": "weapons",
       "state": "ready",
-      "at": "2026-12-09 20:05",
+      "at": "2026-12-10 00:20",
       "after": [],
       "notes": [],
       "est": 600,
@@ -118,7 +118,7 @@
         {
           "id": "chain-bodies",
           "title": "chain bodies: lash, back, whirl, cast, reel, slam, 4 facings (blender)",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "refs picked: kb/references.txt Well Chain (folder thin: ref-redo waits)",
             "lash, back, whirl, cast, reel, slam (+leap borrows lunge?) at most 5 new: ask",
@@ -130,8 +130,9 @@
           "title": "chain heads by level: bucket hook, grapnel, crane magnet; smears, hits",
           "state": "ready",
           "notes": [
-            "blade_pack weapons 6 to 7, blade_looks Weapon chain, hits, chain specs per arc",
-            "looks agent/drafts/weapon-look-4 (result.txt Well Chain)"
+            "blade_pack weapons 6 to 7, blade_looks Weapon chain, hits, specs per arc",
+            "specs: px bladespec on agent/scratch/chain/player.tri (the chain bodies' export)",
+            "looks agent/drafts/weapon-look-4 (mock4.zig); log art/rounds/well-chain.txt"
           ]
         },
         {
