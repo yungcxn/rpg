@@ -32,16 +32,10 @@ there and hands the focus back (i3 mark rpg-prev). Checked 2026-12-02: the focus
 the user's window through a whole run. Pictures: probe then shot /tmp/x.ppm (the probed
 frame, binary ppm); never import or screen grabs. --size WxH opens the game at that size.
 
-1. start, visible for the user, floating on i3:
-
-  pkill -x rpg     # a leftover instance would answer on the socket and catch the i3 rule
-  rm -f /tmp/rpg-ctl.sock
-  ./rpg --ctl /tmp/rpg-ctl.sock > /tmp/rpg.log 2>&1 &     # or run_in_background
-  for i in $(seq 50); do i3-msg -t get_tree | grep -q '"name":"RPG"' && break; sleep 0.1; done
-  i3-msg -q '[title="^RPG$"] floating enable, resize set 1280 720, move position center'
-
-- i3-msg reports success even when nothing matches, hence the wait on the tree.
-- Window handling lives here, not in game code. Other window managers: skip the i3 lines.
+1. start: ctl --launch does it (above). By hand on i3: pkill -x rpg (a leftover instance
+  would answer on the socket), rm the socket, ./rpg --ctl <sock> &, wait for the window in
+  i3-msg -t get_tree (it reports success even when nothing matches), then floating enable,
+  resize 1280 720. Window handling lives here, not in game code.
 - Never pkill -f rpg...: it matches the shell running the command and kills it.
 
 2. drive it:

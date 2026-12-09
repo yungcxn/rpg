@@ -36,46 +36,22 @@ Projection (px pose):
   lines of action, arcs, turns and shares of time from them, not limb lengths; vertical
   hips motion scales by leg length (a 13 % dip is ~0.7 art px on the player, not 3).
 
-Real cmu files (cgspeed bvh, una-dinosauria mirror, read 2026-12-02, log 2026-12-02-27):
-- header: ROOT Hips, CHANNELS 6 Xposition Yposition Zposition Zrotation Yrotation
-  Xrotation, joints Zrotation Yrotation Xrotation; LHipJoint and RHipJoint have OFFSET
-  0 0 0 (on the root); tabs, trailing spaces; Frame Time: .0083333 (no leading zero, zig
-  parseFloat takes it), 120 fps. Frame 0 is a rest like pose, takes start at frame 1.
-- size: rest skeleton 25.2 (02_09) to 25.8 (09_01) units feet to head top, ~6.8 cm a
-  unit; facing at rest +z (LeftUpLeg at +x).
-- what broke in bvh.zig: the facing took the root's children (the zero offset hip
-  joints, a hip line of length 0), so every clip drew turned by its world yaw; the scale
-  came from the first frame's span (a crouch drew 33 % too big: 02_09 frame 706); a run
-  leaves the 48 px canvas (inplace). Fixed 2026-12-02, test with a trimmed real header.
-- px pose <bvh> strokes [min]: the right hand's speed peaks (rest heights per second,
-  0.1 s smoothing), frames from low to low, the fast part (half the peak), the hand's
-  travel in the body's axes, the hips' turn (+ left), step and dip. pose ... keys
-  f1,f2,..: chosen frames (the phases of a move).
+Real cmu files (read 2026-12-02): LHipJoint and RHipJoint have OFFSET 0 0 0 (on the root:
+a facing from the root's children gave a hip line of length 0, so every clip drew turned by
+its yaw; fixed, tested with a trimmed real header); Frame Time .0083333 (120 fps, zig
+parseFloat takes it); frame 0 is a rest like pose; the rest skeleton is ~25.5 units feet to
+head top (~6.8 cm a unit); scale from the first frame's span drew a crouch 33 % too big.
+px pose <bvh> strokes [min] lists the right hand's speed peaks, the fast part, the hand's
+travel, the hips' turn, step and dip; pose ... keys f1,f2,.. takes chosen frames.
 
-Clips (2026-12-02): subject 2 swordplay is a slow mime with a stick, mostly two hands:
-hand peaks 1 to 2.1 rest heights per second (2 to 3.5 m/s), even bell shaped speed, no
-snap, 3 to 5 times slower than the game's moves. Take poses, turns and shares, not ticks.
-No thrust in 02_07..09; 02_05 has straight rights. Guides: /tmp/mocap/out (not kept).
-- 02_07 (2252): 214-336 raise, 336-460 overhead chop (top still 332-350, hips back 0.1 h
-  rising, forward 0.07 h chopping, no dip): the chop guide. 95-214 a first chop. 821-932
-  forehand diagonal down (turn 59), 1058-1166 backhand diagonal down (turn 57). 1264-2035
-  horizontal swings both ways (turns 80-110), two hands at the chest: all depth from the
-  front, poor reads; 1821-1901 a low sweep with a crouch.
-- 02_08 (1501): wide stance, one arm reach, the fastest: forehand 147-288 (1.92 h/s),
-  444-588, 744-899 (2.11, turn 102), 1053-1224 (2.11, a step turn); backhand 288-444
-  (arm flung out right at shoulder height, clear), 588-744, 899-1053.
-- 02_09 (1034): a figure eight three times: rising backhand (low left to high right,
-  1.9 h/s, hips turn 27 right, shoulders 46) into a descending forehand (high right to
-  low left, hips turn 25 then 43 with the follow, shoulders 37 then 58, shoulders coiled
-  17 deg past the hips at the top, still 9 ticks there, hips sink 13 % in the follow).
-  442-557 the backhand guide, 478-706 the swing guide.
-- 02_05 (1855): crosses (out) 444-527, 960-1042 (the thrust guide: load 12 ticks with the
-  shoulders 17 deg back, strike 30, shoulders 59 deg, hips 38, held out 8), 1496-1580;
-  hooks (left) 90-173, 610-696, 1129-1214, 1313-1394.
-- 09_01 run (149): ~4 m/s, cycle 88 frames (44 ticks), per step ~11 ticks on the ground
-  and 8-10 in the air, trunk 8-17 deg forward, elbows bent past 90, hips 6 % higher in
-  flight than mid stance, shoulders counter turn ~10 deg. Guide keys 45..133 inplace.
-- 16_05 jump, 49_04 run and leap: parse, not studied.
+Clips (2026-12-02): subject 2 swordplay is a slow mime with a stick, mostly two hands: hand
+peaks 1 to 2.1 rest heights a second, 3 to 5 times slower than the game's moves: take poses,
+turns and shares, not ticks. Guides by clip: 02_07 frames 336-460 overhead chop (the chop
+guide), 821-932 forehand and 1058-1166 backhand diagonals; 02_08 wide stance one arm reach,
+the fastest (forehand 147-288, backhand 288-444); 02_09 figure eights (442-557 backhand, 478-706
+swing; shoulders coil 17 deg past the hips); 02_05 crosses 960-1042 (the thrust guide: load 12
+ticks, strike 30, held 8); 09_01 run ~4 m/s, cycle 88 frames (44 ticks), trunk 8-17 deg
+forward, hips 6 % higher in flight.
 
 Applied to the player (2026-12-02, log 2026-12-02-28, three critic rounds, order swapped):
 - what reads at 16x32: root shifts of 0.5-1 px in depth (weight back / forward) and a

@@ -16,11 +16,11 @@
       "id": "parked-work",
       "title": "finish the 4 parked lanes, then remove agent/parked and its traces",
       "state": "running",
-      "at": "2026-12-09 04:30",
+      "at": "2026-12-09 05:40",
       "after": [],
       "notes": [
-        "cyborg, npc-form, drift ported 12-09 (reviews wait); now agent-lean-cut",
-        "each: agent/parked/<id>/ (lane.patch on base.txt, notes, brief); own commit + save point",
+        "3 lanes ported 12-09; lean-cut: 7 clean docs in, 25 redo by hand + decided-against",
+        "plan and file list: agent/scratch/lean-redo.txt (merge tree, lessons)",
         "last: delete agent/parked and its lines in README.txt"
       ],
       "est": 120,
