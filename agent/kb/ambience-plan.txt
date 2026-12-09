@@ -1,59 +1,22 @@
-ambience plan: the sound half of m4 (Plan agent 2026-12-03, read only; checked: wind.zig
-gust is two sines of 3.7 s and 11.9 s, Game.zig:931 motes always drift left, 7 beds of
-bed.max 8). Sources it named: Farnell, Designing Sound (2010), Dolbear's law, Krause's
-acoustic niche (not rechecked).
+ambience plan: the sound half of m4 (Plan agent 2026-12-03; sources it named: Farnell, Designing
+Sound (2010), Dolbear's law, Krause's acoustic niche, not rechecked). Built: steps 1 to 4b (the
+listen step, one wind, rustle and crickets, places, night and variety; kb/audio.txt holds the
+measurements), cicadas, frogs, woodpecker as live calls (lane ambience-5, 2026-12-06), relic ping
+and creak too (lane ambience-unbake 2026-12-07).
 
-today: 7 noise beds (ambience.zig:62-98, one svf per side, swell, sweep, flutter, xorshift:
-no loops); a comptime distance field to forest, water, cliff, relic sets levels and places
-one shots and room echo; birds on 2.5 s and 3.8 s slot grids with the same 6 syllables
-everywhere; one shots are the same baked pcm at +-40 cents and 0-25 % less gain; distance
-only lowers gain (far is not duller); the air bed follows |gust| (a guess: a regular ~1.85 s
-breathing when standing still). A one shot voice 32 B integer, a bed 44 B f32 with 2 cos a
-frame even at flutter 0, echo ring 32 KB f32.
+the proofs each step had to pass (keep them for any rework):
+- listen: the mix hash unchanged, loud reads -23 lufs for a -23 dbfs sine.
+- one wind: envelope autocorrelation < 0.5 at 2-60 s lags, clicks 0, clear places within 5 lu.
+- rustle and crickets: no grains in calm, no two 5 s windows of 60 correlate over 0.9.
+- bubbles: a goertzel check at 6 khz.
+- coupling: one blow(x, y) for shaders, ambience and particles; leaves shed when |blow| >
+  0.45 (crowns tip a pixel), the same tick the rustle swells.
 
-what reads as real, chip sized: wind as events (0.5-2 s rise, 2-6 s fall, irregular gaps)
-over a drifting base, hashed gust slots plus value noise knots (0 B state); air as low
-passed noise following wind, a whistle in strong gusts (q15 svf 20 B, i8 sine table);
-leaves as poisson noise grains (5-30 ms, 2.5-6 khz, rate ~ wind squared) swelling when
-crowns tip; 4-6 crickets each its own drifting chirp period, faster when warm (60 B); birds
-by habitat, dawn chorus, midday lull, an answer 0.4-2 s later from the other side, real
-gaps (poisson from the tick hash); distance duller and wetter (a low pass and an echo send
-per voice, 9 B); water bubbles near (rising sine, fast decay, 4 slots 32 B); ruins: two
-detuned pulses beating 0.3-1 hz with load surges, singing pipes in wind (10 B).
-
-steps, smallest first:
-1 listen, no sound change: tests/runner.zig pcm sink, a zig build listen step (wav and
-  lufs per place, 30 s stills in tests/listen/), loud.zig gets lufs and clicks, review.js
-  an audio pane (webaudio, both clips start together, flip swaps gains); proof: the mix
-  hash unchanged, loud reads -23 lufs for a -23 dbfs sine
-2 one wind: wind.zig strength, ambience, bed.zig drive byte, integer svf; proof: envelope
-  autocorrelation < 0.5 at 2-60 s lags, clicks 0, clear places within 5 lu
-3 rustle and crickets (bed.max 12): no grains in calm, no two 5 s windows of 60 correlate
-  over 0.9
-4 places: species per place, answers, distance dulling, bubbles (Goertzel check at 6 khz)
-4b night and variety (the user 2026-12-03, kb/design.txt): owl pairs (a hoot, a ke-wick
-  answer from elsewhere), a far fox scream rarely, crickets hushing near the player and
-  after a twig snap, twigs and steps off screen in the forest, trunk creaks in gusts, a
-  nightjar churr over the field; by day more species per habitat and call variants
-5 ruins and the integer mixer (q15, i16 echo ring 16 KB): within 1 lsb rms of the float mix
-coupling: one blow(x, y) = gust x strength in wind.zig for shaders, ambience and particles;
-leaves shed when |blow| > 0.45 (crowns tip a pixel), the same tick the rustle swells.
-agent picks (the user decides): live chip generators (not ai textures or more baked
-variants); calm with sparse gusts; real habitat species; cicadas one at a time as today;
-new generators integer from the start; clear places within 5 lu, rain at most 5 lu over.
-built (lane sound 2026-12-03, kb/audio.txt live calls): step 3 crickets only (5, Dolbear,
-drift, hush), step 4 and 4b in full (species per habitat, answers, poisson gaps, dawn
-chorus, midday lull, far duller and wetter, bubbles, owl pairs, far fox, twigs and steps,
-trunk creaks in gusts, nightjar, pipit and quail). built (lane wind 2026-12-03, kb/audio.txt
-one wind): step 2 (the coupling below, driven air and cliff beds, a whistle; the drive byte
-yes, the integer bed svf not earned) and the leaf grains of step 3. Built (lane ambience-5
-2026-12-06): cicadas, frogs, woodpecker as live calls with distance; relic ping and creak too
-(lane ambience-unbake 2026-12-07). Left: the integer mixer of step 5 (q15, i16 echo ring);
-particle sounds below.
+left: particle sounds (the step 5 integer mixer is dropped, kb/audio.txt adpcm).
 particle sounds plan (not built): a leaf shed tick and a spark or splash drop each want a
-baked-free one shot; the mote and leaf events live in Game.zig/particles.zig (other lanes),
-so the sound half needs an event list from the sim (kind, position) per tick that ambience
-turns into poisson ticks by kind; first ask which particles the user wants heard.
+baked-free one shot; the mote and leaf events live in Game.zig/particles.zig, so the sound
+half needs an event list from the sim (kind, position) per tick that ambience turns into
+poisson ticks by kind; first ask which particles the user wants heard.
 
 decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
 - m4 sound (the user 2026-12-03, kb/ambience-plan.txt): live chip synth generators (no ai

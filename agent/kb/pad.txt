@@ -1,45 +1,30 @@
-pad: gamepad input as built (lane pad, 2026-12-03); the layout and its why: kb/design.txt pad
+pad: gamepad facts and whys (the numbers are src/game/player/pad.zig with its tests; the layout
+and its why: kb/design.txt pad)
 
-glfw 3.4 (system /usr/include/GLFW/glfw3.h, checked 2026-12-03):
-- glfwGetGamepadState(jid, &state): 15 buttons (A B X Y = cross circle square triangle, LB
-  RB, BACK = share / create, START = options, GUIDE = ps, L3 R3, d-pad) and 6 axes (sticks
-  -1..1, triggers -1 at rest to 1); false for a jid with no pad or no mapping. The mapping
-  db (sdl's) is built in, no file needed. No touchpad, no gyro, no rumble, no light bar.
-- hot plug: glfw notices pads plugged in or out while it processes events (glfw input
-  guide, joystick configuration changes; on linux it watches /dev/input), untested on
+glfw 3.4 (/usr/include/GLFW/glfw3.h, checked 2026-12-03):
+- glfwGetGamepadState: 15 buttons (A B X Y = cross circle square triangle, LB RB, BACK =
+  share / create, START = options, GUIDE = ps, L3 R3, d-pad) and 6 axes (sticks -1..1,
+  triggers -1 at rest to 1); false for a jid with no pad or no mapping. The sdl mapping db is
+  built in. No touchpad, gyro, rumble or light bar.
+- hot plug is noticed while glfw processes events (linux watches /dev/input), untested on
   hardware here; Renderer.pad scans jid 1-16 a tick, the first gamepad wins.
-- stick y: positive is down (sdl's convention, which glfw's db follows); unverified on a
-  real pad here, the taste test checks it (straight up must walk up).
-- headless (no window) has no pad: Renderer.pad gives null, ctl pad injects one.
+- stick y: positive is down (sdl's convention); unverified on a real pad, the taste test
+  checks it (straight up must walk up).
+- headless has no pad: Renderer.pad gives null, ctl pad injects one.
 
-numbers (src/game/player/pad.zig; tests there):
-- stick: radial dead zone, engages at 0.25 of full tilt, lets go under 0.18 (worn sticks
-  rest up to about 0.1-0.15). 8 ways: a direction is on while the tilt's share along it
-  passes cos 67.5 = 0.383; on from 0.42, off under 0.34 (65 to 70 degrees), so a stick on a
-  sector border never flickers. digital: walk speed does not follow the tilt.
-- triggers: down from 0.4 of the travel, up under 0.25.
-- circle: tap rolls on release, 20 ticks held runs (1/3 s). souls publishes no number; one
-  elden ring player counted just over 0.5 s (steam discussions, 2026-12-03 search); the
-  roll on release goes back to demon's souls (same threads).
-- the roll stays pressed 16 ticks after the release (or until the next press), like a
-  key tap: a hit stop (up to 14 ticks, a felling riposte) skips Game.pressed, a 1 tick
-  pulse released inside it was lost (found by the lane's review).
-- spent controls: held into a plug in (or a reconnect after a dropout) or across a window
-  opening or closing that gives them another action (the d-pad), a control does nothing
-  until let go. glfw leaves an axis the pad's mapping lacks at 0, which is a trigger's
-  middle: without this an unmapped trigger read as held forever (found by the review).
-- device: the newest press wins (a pad control or a key pressed this tick that was up the
-  last); both at once keep the old one; a pad pulled out gives the keys back. Only drawing
-  reads it (Game.pad_glyphs, set by main.zig), so the sim, recordings and goldens are the
-  same with either device.
-
-how it runs: main.zig per tick: keys = input.sample, pad actions = pad.Reader.sample(ctl
-pad or Renderer.pad, context of the open windows, keys), the union goes to Game.step and
-the Recorder. Windows (bag, controls menu): the d-pad moves too and circle backs out (one
-press, one window; a press carried across a window change waits for its release).
-
-testing without a pad: ctl pad [off|<button|axis=v>..] (control.zig) injects a fake pad;
-tests/live/golden.txt ends with a pad block (controls_pad golden, a tap roll, a held run).
+whys
+- dead zone: worn sticks rest up to about 0.1-0.15 of full tilt; the 8 way sectors and the
+  triggers have hysteresis, so a stick on a sector border never flickers.
+- the roll stays pressed 16 ticks after the release, like a key tap: a hit stop (up to 14
+  ticks, a felling riposte) skips Game.pressed, so a 1 tick pulse released inside it was lost
+  (found by the lane's review).
+- spent controls: a control held into a plug in, a reconnect, or across a window change that
+  gives it another action does nothing until let go. glfw leaves an axis the mapping lacks
+  at 0, a trigger's middle: an unmapped trigger read as held forever (found by the review).
+- the newest press wins the device (glyphs); only drawing reads it, so the sim, recordings
+  and goldens are the same with either device.
+- testing without a pad: ctl pad [off|<button|axis=v>..] injects a fake pad;
+  tests/live/golden.txt ends with a pad block (controls_pad golden, a tap roll, a held run).
 
 decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
 pad (the user 2026-12-03: "ps4/5 controller support ... use a setup that is most intuitive

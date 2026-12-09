@@ -1,47 +1,16 @@
-combat-plan: the combat overhaul concept (crew job combat-concept, sonnet, 2026-12-04; memory
-research, no web; numbers proposals; q.s as waits entries)
+combat-plan: the combat overhaul concept (crew job combat-concept, 2026-12-04; memory
+research, numbers proposals; q.s as waits entries). The user's picks: kb/design.txt combat.
 
-Combat overhaul concept round: research, options, data, q list and lane plan. I wrote no file.
-Everything about other games comes from my memory, and I checked no sources. Everything about
-this repo comes from design.txt, hands-tree.txt, features.txt, open.json, combat.zig and
-Player.zig at the working tree. I did not run the game.
+research (memory, unverified; the why is what I trust): souls, elden ring, sekiro, hollow
+knight, hades, death's door, tunic, crosscode, alttp: the same few keys mean something new
+per class (a found weapon is a new rhythm, not a number); an art is a pickable module; the
+tree is moves, not numbers; a small cancel table gives a huge combo feel; a top down game at
+small sprite size carries weapon variety with silhouette and reach alone.
+Takeaways for us: variety from a shared verb set with per-class numbers, silhouettes and a
+few class-only moves; a branch is an input the player chooses, not a hidden combo; the cancel
+table is a design surface; tree nodes that add a branch or rewrite a rule beat percents;
+readability at 16x32 needs a silhouette per class and a long smear overlay, not more frames.
 
-RESEARCH (memory, unverified; the why is what I trust, not the numbers)
-- dark souls (1-3): a moveset per weapon class on light and heavy keys, plus a rolling
-  attack, a running attack, a two-hand grip, and a backstep when you roll with no stick.
-  Why it works: the same few keys mean something new with each class, so a found weapon
-  is a new rhythm, not a new number. The weapon art (ds3) is one extra key per weapon, paid
-  from a bar.
-- elden ring: ashes of war are swappable arts on one key (about 100), paid from FP; jump
-  attacks and guard counters add verbs. Why: the art is a module you pick, so variance
-  does not need a new moveset. Not sure of the exact counts.
-- sekiro: one weapon, a posture bar, a hold guard whose first frames deflect, and arts
-  learned from found texts or skill points. Why: the tree is moves, not numbers, and the
-  deflect rewards timing over turtling. Close to our parry and poise.
-- hollow knight: one nail, but nail arts found from masters (dash slash, cyclone, great
-  slash, charged on a hold), a downward strike you can bounce off, and charms that change
-  rules. Why: few verbs, each found item rewrites how an old verb is used.
-- hades: six weapons, each with a few aspects. An aspect changes one rule of one move.
-  Attack, special and dash cancel into each other. Why: a small table of cancels gives a
-  huge combo feel; the weapon swap stays readable because the verbs are the same.
-- death's door: four or five melee weapons (light sword, daggers, hammer, greatsword,
-  umbrella) plus a few ranged tools, a short combo each, readable telegraphs on small
-  sprites. Why it matters here: it proves a top down game at small sprite size carries
-  weapon variety with silhouette and reach alone. Unsure of every number.
-- tunic: few weapons, stamina, lock-on, and combat items (firecracker, a magic dagger).
-  Why: tools in the left hand are a cheap way to widen combat; its lock-on is plain but
-  the dodge distance and cost make it work.
-- crosscode: elements as modes, melee plus thrown balls, a circuit tree where each node
-  changes a skill. Why: a tree of node-per-rule fits our hands-tree.txt promise (no bare
-  percent). I am least sure of this one.
-- a link to the past: one charge verb (hold for the spin), the sword beam, boots dash,
-  tools on a button. Why: simplicity; one input path is learned in a minute.
-
-Takeaways for us: (1) variety comes from a shared verb set with per-class numbers,
-silhouettes and a few class-only moves; (2) a branch must be an input the player chooses,
-not a hidden combo; (3) cancels carry the feel, so the cancel table is a design surface;
-(4) tree nodes that add a branch or rewrite a rule beat percents; (5) readability at 16x32
-needs a silhouette per class and a long smear overlay, not more body frames.
 
 Hard rules and current state that shape the options (checked in kb/design.txt):
 - no music, no gods, worship, idols or shrines in names or looks; no angels. Names of arts
@@ -140,7 +109,7 @@ guard walk:
   per facing for each class (a weapon in front).
 strafing on lock-on:
 - a) soft assist now: an attack turns to the nearest target in a cone of about 50 degrees
-  (alttp style, features.txt rec b); no art.
+  (alttp style); no art.
 - b) hard lock (R3 or a key): a small reticle on the target, the body faces it, walking
   sideways or backward plays the walk strip reversed (free), rolls and backsteps relative
   to the target. Big creatures first.

@@ -1,64 +1,18 @@
-debug view (src/game/dev/debug.zig, built 2026-12-03, lane debug)
+debug view (src/game/dev/debug.zig; F3, shift+F3 cycles the layers, ctl debug
+[on|off|all|actors|world]; the code says the layers, colors and cost)
 
 The user (2026-12-03): "a debug key where boxes and whatnot are drawn for me and you to know
 e.g. field of detection of certain enemies or state". Details were left to the agent.
-
-keys and commands:
-- F3 turns it on and off; shift+F3 (while on) cycles the layers all, actors, world. F3 is no
-  input.Action: main.zig reads it (input.debug_key), the sim never sees it, recordings and
-  replays stay as they were. The controls menu footer shows it (Debug F3).
-- ctl: debug [on|off|all|actors|world] (on alone keeps the last layer). Shots with boxes on:
-  debug on, then shot /tmp/x.ppm (headless: px shots <out.png> <x> <y> <size> <zoom> <ppm>).
-
-what it draws (screen sprites after the hud and windows: unlit, over everything, 1 px):
-- sky: what takes hits. The player's feet box (it also collides with it: one box), robot
-  bodies, the dummy.
-- lime: robot bases (what collides with walls).
-- red, 2 px: what hits now (the blade out, a lunging robot, bolts); red 1 px: hazards.
-- orange: a wind up (the player's reach box before the blade, a robot's box and aim).
-- robots: purple plus and dotted circle: home and patrol radius; the field that changes its
-  mind, dotted: sand spot radius while it patrols, rust give up radius once it is after the
-  player (both at once covered the screen); pink dotted line to the player's feet middle in
-  alert and chase; label: state and timer, hp and poise. Any kind: the numbers come from its
-  row (r.row(i)), state names from @tagName, so new kinds and states show without edits.
-- beam kinds (the tripod, lane tripod 2026-12-04): the ray from its feet to the player within
-  its range, lime clear, red to where a cover tile blocks it (that tile rimmed red); orange
-  plus at the beam's end while it counts or bursts; seeking (chase): a dot on every tile it
-  rated (lime: it sees the player, sand: not), its goal tile rimmed snow, a pink plus where
-  it expects the player (the lead); a third label row: count n of 150 lost n (the font
-  has no slash). World layer: green rims on solid tiles that do not block sight (signs,
-  fences, ledges, posts).
-- the player: snow rim around the body in the parry window, sand rim while invulnerable
-  (roll i-frames, riposte, the change); label: mode, move, mode ticks. Its boxes ride with the
-  drawn body (sprite_at draw_t); robots are drawn at their tick position anyway.
-- world: blue rims of game.solid (walls and the objects on them), snow rims of shallow water,
-  wine rims of ledges, peach: the tiles E reaches into (things, items, the princess).
-- top right, two lines: layer, tick, fps and frame ms (smoothed; "paused" in ctl runs, so
-  goldens read the same), robots up of all, particles, the wind at the feet
-  (particles.wind_at with the weather's gusts, signed).
-
-how and cost:
-- off: main.zig checks remote.debug.on once a frame; nothing else runs or allocates. The
-  overlay takes *const Game; a test draws every layer every tick of a 900 tick fight and
-  compares the whole Game with an undrawn twin (debug.zig). Golden run 2026-12-03: every
-  image same (controls_menu: the footer), every capture same but the asset hash (new cells).
-- lines: sheet row 2, cols 64-79 a 16 px row along a cell's top per palette color, cols
-  80-95 a 16 px column along its left (art.debug_line); runs under 16 px use the particle
-  dot cells (row 6). A box costs at most 2 x (w + h) sprites under 16 px a side, else one a
-  16 px started; circles a dot every 4 px of rim, lines every 2 px; all culled to the view.
-  It fills what scene.sprites leaves of the 4096 and stops there.
-- golden: debug_view in tests/live/golden.txt (a robot chasing mid swing, all layers).
-
-left: no cones (no kind has one; Senses gets a cone field first); crab's strike_box is read
-once it lands (debug.zig strike_box, debt.json); the drop pickup radius is not drawn.
+- F3 is read by main.zig (input.debug_key), the sim never sees it: recordings stay as they
+  were. A test draws every layer every tick of a 900 tick fight and compares the whole Game
+  with an undrawn twin (off costs nothing).
+- the home and give up radii were once drawn both at once and covered the screen: sand while
+  it patrols, rust once it is after the player.
+- left: the drop pickup radius is not drawn.
 
 F3 coverage (the user 2026-12-06: "i want its extension to be tracked if the game adds content
 that would require the f3 extension"): every creature kind and specialty with hidden state (cones,
 reach, timers, lawns) has its F3 view; enforced in code (an exhaustive switch over the kinds in the
-debug view: a new kind fails to compile without its entry), and lanes adding content add it.
-the rule's place: kind_view in debug.zig, a switch over robots.Kind with no else (grazer lawn and
-herd calls, crab roll and guard, collie herd and fetch, banger cone, tripod beam, kite reel,
-pigeonhole V); a test draws every kind in every state.
-- drift (2026-12-07): every clouded tile a plus in its thickest kind's color (scent orange,
-  seen nowhere else), the spot ring at the smoked range, smoked / tracked / chaffed on the
-  robot's hp line.
+debug view: a new kind fails to compile without its entry), and work adding content adds it.
+the rule's place: kind_view in debug.zig, a switch over robots.Kind with no else; a test
+draws every kind in every state.

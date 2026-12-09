@@ -20,13 +20,10 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
 - blender only builds and poses (debian's 5.2.3 has only eevee, which wants a gpu and
   anti aliases); agent/workfiles/blender/export.py writes posed triangles in sprite px, zig
   rasterizes them (agent/tools/raster.zig): deterministic, no gpu, tested.
-- 4x4 samples per pixel, a pixel takes the material most samples show (6 of 16); details
-  (pupils, eye whites) win with 3 of 16, so 1 px features survive.
-- flicker: the shade band holds from the previous frame unless the light moved more than
-  0.2 of a step past the middle (hold); the root is anchored on a whole pixel.
-- shading noise from many small primitives: proxy normals (a whole mass, hair or cape,
-  shades as one shape: 0.8 proxy + 0.2 own normal). without them every tuft got its own
-  highlight.
+- the raster (agent/tools/raster.zig has the consts): multi sampled coverage so 1 px details
+  survive; the shade band holds from the previous frame (flicker), the root sits on a whole
+  pixel; proxy normals shade a whole mass as one shape (without them every tuft got its own
+  highlight).
 - lines like the user's art: an ink outline outside the silhouette (4 neighbours), ink
   inside only between big masses (head vs body, cape vs tunic: inked pairs), else the
   farther material's darkest step; never on silhouette pixels (no double lines: a 1 px
@@ -77,53 +74,32 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   the weapon-look concepts up to left 6, right 10, down 14 (facing right). The 64 px cell holds
   left 6, right 10, down 16; border px stay clear (the cut test in player/Player/tests.zig), so a
   blade keeps within left 5, right 9, down 15 and the frame's top.
-- wolf claws (2026-12-02, log 2026-12-02-29, the user's verdict in taste.txt): the claw
-  swipe is the old one (claws action and assets/blades/claws_*.txt as of commit 7f3823d,
-  hand placed rake marks, no glint); the tuned paw out swipe (claws_front for down and
-  up, marks from the paws, a contact glint) was rejected and removed. The pounce keeps
-  its two paw rake from the paws with glints (its own block, Player.blade_block: heavy,
-  charge, charged; tiles in art.sword and each spec's header), frames 0 and 4 empty (the
-  howl and the charge show 0). Pounce specs come from the paws:
-  zig build px -- rakespec /tmp/wolf.tri <shot> <len> <radius> [toward|along <deg>] paw
-  [paw_l] (the exact line heads each assets/blades/pounce_<facing>.txt), then px blade, px
-  put. wolf.py MARKS paw, paw_l, shoulder, shoulder_l; marks are body px, the overlay
-  puts the body cell centered with its feet at overlay y 40 (any export cell size); spec
-  px are the 48 px frame's, px blade adds the cell's room around it.
-  Default mode: the head at the claw tips, the tail back along the swing about the
-  shoulder, flattened to a radius (the true shoulder radius curls); toward: a lunge from
-  the tips to the target; along: straight into the tips; both mirror the angle for a paw
-  right of the middle. draw.rake: three equal marks, stagger, erode (equal angle arcs read
-  as a sound wave, vertical parallel marks as bars, a diverging pair as wings or a
-  crown); draw.glint: snow core, four pink px. upperarm.R (euler XYZ): rz + abducts
-  (screen left facing down), rx - swings forward; near rx -110 the rz sign flips (the
-  paws cross in), so the pounce spreads with rz - on R. Actions sharing a tick base
-  overwrite each other's keys. Critics on the pounce: from the side the two paws make one
-  column, its up marks are small side ticks.
-- wolf cells (2026-12-02, log 2026-12-02-33): every wolf shot is rendered from wolf.py
-  (umber) again, the sheet matches a fresh export (the older export's cells are gone).
-  wolf.py exports a 64x48 cell (ground 32,47); agent/workfiles/art/wolf/sheet.txt cuts it per
-  strip with the raster option cell <w> <h> (centered across, bottom aligned): 32x48 in
-  rows 26..28 (down 0, up 32, right 64), the pounce 64x48 in rows 29..31 (down 0, up 12,
-  right 24), the change 32x32 at 36,52. Measured past the old 32x32 cell: ears up to 2
-  px at the top (idle up, lope, claws), the pounce leap 1 px at the side; the howl
-  touches both sides. Cell offsets stay multiples of 16 px so the per tile normals and
-  heights (tools/sheet.zig) see the wolf the same. In game art.Strip has h (tiles
-  high), Player.drawn grows the quad to the strip's cell on the same feet and center;
-  everything else (camera, sword overlay, lights, ctl x y) still places by sprite_at.
-  A fresh export pixel differs a little from one in another cell size (float coverage
-  ties): compare like with like.
-- the robot (2026-12-02): the export cell is 48x16; every shot keeps it (art.robot.w = 3,
-  scene centers it): the walk at 36,29, the rest in row 1 from 77 (log 2026-12-02-40). Cut to
-  16x16, wreck reached 2 px past the left, windup, lunge, recover, stagger 1 px past the
-  right; all seven are in the clip ratchet now.
+- wolf claws (2026-12-02): the swipe is the old hand placed rake (claws_*.txt as of 7f3823d,
+  no glint); the tuned paw out swipe (marks from the paws, a contact glint) was rejected and
+  removed. The pounce keeps its two paw rake from the paws with glints (px rakespec,
+  playbooks/3d-pixel.txt). Rake marks: three equal marks, stagger, erode (equal angle arcs
+  read as a sound wave, vertical parallels as bars, a diverging pair as wings or a crown).
+  Critics on the pounce: from the side the two paws make one column, its up marks are small
+  side ticks. upperarm.R near rx -110 flips the rz sign (the paws cross in); actions sharing a
+  tick base overwrite each other's keys.
+- wolf cell (measured past the old 32x32): ears up to 2 px at the top (idle up, lope, claws),
+  the pounce leap 1 px at the side, the howl touches both sides; cell offsets stay multiples
+  of 16 px so the per tile normals see the wolf the same. A fresh export pixel differs a little
+  from one in another cell size (float coverage ties): compare like with like. The umber pounce
+  facing up grades 86 (lumpy outline) against the older export's 94, the same with the old
+  palette: the pose, not umber. Umber is the default (taste.txt 2026-12-02); WOLF_PALETTE=current
+  on the export brings back the red and purple wolf.
+- player sweeps and stabs (2026-12-02): what read: the run's lean (spine 12-16) with the cape
+  flared 20-30 past it (more is a flag from the side), a 1 px dip at stance and +1.5 in
+  flight, arms spread rz 10; the stab by the root (guard y +2 back, lunge -3, z -2): the hand
+  drives only ~7 px. A flat sweep is a circle arc with a high center from the side (a smile
+  across the shins), a U under the feet from the front, two arcs over the shoulders from
+  behind (the head hides the top).
+- props and buildings stay the user's style; redo only what the user names (art plan
+  2026-11-30, "proceed all"; houses since by the m6 decisions in kb/design.txt).
 - player colors: a frame holds at most 9 (grade max_colors); a darker leather ramp on
   boots or tunic dropped the roll grades 88 -> 78 (pillow on the upside down dive frames)
   in a 32 color trial (log 2026-12-02-40; 16 colors are final since 2026-12-03).
-- wolf palette (2026-12-02, the user: "i want your umber wolf"): umber (raster.zig
-  wolf_<role>_umber: fur, ruff, tip, paw, brown) is the default; WOLF_PALETTE=current on
-  the export brings back the red and purple wolf (fur, mane, snout). The fresh crouch
-  and landing of the pounce facing up grade 86 (lumpy outline), the older export's 94;
-  the same with the old palette, so the pose, not umber.
 - poses past the cell (2026-12-02, the user: "the outlines are often times bugged out"):
   the raster clips the figure at the export's 16x32 cell, so a hand, face or boot past
   it ended flat with no outline (tests/grades.zig counts such frames, clipped.txt). Fix:
@@ -167,23 +143,6 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   86 76 76 72 (down up right left), A dive 94 94 88 88, B dash 86 100 86 96, C tuck 94 94
   82 72; 5 key poses grade -4 per frame pop (change 0.94), that is the style, not a flaw.
   C's cape_wrap, the tuck() helper and the squash bone went with the old roll.
-- own moves (lane player-art, 2026-12-03): player.py run (run_pose, 6 keys 5 ticks apart),
-  sweep (heavy2 of sword and greatsword) and stab (the saber's light4 and heavy2: lunge(),
-  stab_down / stab_up less turned); all wide 3 (rows 11 and 13,
-  agent/workfiles/art/player/sheet.txt);
-  re-rasterizing every shot left the older strips bit for bit (only rows 11-14 changed).
-  What read: the run's lean (spine 12-16) with the cape flared 20-30 past it (more is a flag
-  from the side), a 1 px dip at stance and +1.5 in flight, arms spread rz 10 so the front
-  shows them; the stab by the root (guard y +2 back, lunge -3 forward, z -2): the hand only
-  drives ~7 px, the forearm bend keeps the guard hand near the hip. The sweep body is a
-  silhouette change only (coil crouch, stride, cape whip): its blades carry it.
-- sweep and stab blades are hand tuned specs (assets/blades/sweep_<sword|great>_*,
-  stab_saber_*, the block in each header), not px bladespec (step 5b leaves them): a flat
-  sweep from the side is a circle arc with a high center (30,0 r 37, 126 to 66: a smile
-  across the shins, the near side of the blade's ellipse), from the front a U under the feet
-  (180 to 45), from behind two arcs over the shoulders (the head hides the top: slash 40 to
-  -50, contact -40 to -125). art.sword blocks: sweep 36,35 and 51,35, stab 66,35; the
-  saber's sweep and the others' stab point at their swing / thrust blocks (never shown).
 - houses as terrain (lane house 2, 2026-12-03): a render becomes a stamp with px rasterize
   ... relief (export.py writes ground gx gy tilt; per px height (gy - sy + k d) / (1 + k^2)
   from the nearest sample, the normal in the view's frame: a roof facing the camera is

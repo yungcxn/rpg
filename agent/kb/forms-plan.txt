@@ -1,26 +1,9 @@
-forms-plan: cyborg, vampire, leopard specialties (crew job forms-concept, sonnet, 2026-12-04;
-frame and code costs estimates; q.s as waits entries)
+forms-plan: cyborg, vampire, leopard specialties (crew job forms-concept, 2026-12-04; frame
+and code costs estimates, not tuned; q.s as waits entries). The user's picks: kb/design.txt.
+Facts used: Form data holds weapon class, speeds, dash, dash_cost, drain, can_parry, digs
+(player/Player/Form.zig); moves: a comptime Spec table, Motion tags (fight/combat.zig); cells
+32x48, 3 facings, about 4 frames a move strip, 2 to 3 a dash; area attacks hurt machines too.
 
-Concept round: specialties for cyborg, vampire and leopard. All frame and code costs are
-estimates and are not tuned.
-
-Read in full: kb/morphs.txt, kb/design.txt, taste.txt, kb/morph-detail.txt, the Move, Motion and
-Spec types and the claws table in combat.zig, and the Form struct in Player.zig. I only grepped
-kb/creatures.txt and kb/enemy-concepts.txt, so the enemy facts below come from what I read there
-(grazer, crab, bull, pike, collie, banger, tripod, stag). I did not read the Player mode code
-(roll, dash and attack states) line by line, so the "code cost" lines for modes are estimates to
-confirm.
-
-Base facts used:
-- Form data today holds weapon class, speeds, dash, dash_cost, drain, can_parry and digs. A dash
-is the roll with a different speed and cost.
-- Moves are a comptime Spec table with Motion tags (swing, thrust, claw, pounce ...).
-- Poise: a grazer breaks on the second light hit, a heavy breaks any bar, and a crab takes double
-from behind.
-- The tripod's burst hits the first body on the line, so machines block it. Area attacks hurt
-machines too.
-- Art: 32x48 cells, 3 facings (left mirrors), about 4 frames for a move strip and 2 to 3 for a
-dash.
 
 == CYBORG: precision, rhythm, parry ==
 

@@ -1,51 +1,34 @@
-world: houses, props, flora, ground and roads for m6 (research draft, agent, 2026-12-03)
+world: reference measurements and rules for m6 (research 2026-12-03; the user's picks and
+decisions: "m6 world decisions" at the end; the code says the engine facts)
 
-Research only: nothing in the repo was changed. The user's wishes this answers (2026-12-03):
-"way more immersion on worldbuilding especially the houses need to be not a single sprite but
-huge and be composed of sprite parts. make the main world how it is now way nicer. no lore or
-npcs for now, but you may add enemies and way more props"; "immersive flower fields and more
-plant and flower variety in my style, also wood and tree variety, trees of the same style and
-other styles in higher variety and alternatives"; "grass is also a bit chunky, no variety,
-bigger or smaller fields with better fade"; "also the roads are way too small and no variety
-there". Enemies are researched elsewhere.
+The user's words (2026-12-03): "way more immersion on worldbuilding especially the houses
+need to be not a single sprite but huge and be composed of sprite parts. make the main world
+how it is now way nicer. no lore or npcs for now, but you may add enemies and way more
+props"; "immersive flower fields and more plant and flower variety in my style, also wood and
+tree variety, trees of the same style and other styles in higher variety and alternatives";
+"grass is also a bit chunky, no variety, bigger or smaller fields with better fade"; "also the
+roads are way too small and no variety there". Measured = counted on pixels of the golden
+images (1x, 320x180); estimate = judgement. Round 1 (new ground, asphalt, noise) was rejected
+by the user; round 2 keeps their pixels.
 
-Coordinates: golden images at 1x (tests/golden/img/<name>.png, 320x180, x y from the top
-left), sheet cells as tx,ty (16 px tiles of assets/sheet.png), map tiles as x,y of
-src/game/land/world.zig. Measured = counted on pixels; estimate = the agent's judgement.
+measured weak spots of the first world (2026-12-03, field_noon unless named): 76.7 % of
+field_noon is lime 88c44d, 11.7 % green 3f9e59 (wolf 77.4 %); ten alttp light world crops: the
+commonest color 20-50 % (median about 34 %, its grass 13-48 %, 9-29 colors a crop), potos 21 %
+(66 colors). The tall grass decor is a 13x14 hatch of 1 px strokes 2 px apart (68 px), always
+at a tile's top left: at 1x a barcode block, at night an ink block; about 13 tufts, 9 sprouts,
+6 flowers a view, one per tile. The dark "fields" are cloud shadows (hard 0.66 step, 96 px
+cells), likely what "bigger or smaller fields with better fade" points at. The old road 9 px
+wide (y 93-101), narrower than the player's 14 px body, both ends stop in the open. The house
+79x64 px, 2.9x the player, door 14x18 (4 px shorter than the player), roof 36, walls 23. About
+63 standing things on 22 views (about 3 a view); alttp fields have a framing mass (canopy,
+cliff, water, hedges: 30-60 %, estimate) in almost every crop. Forest band: one 2x4 forest
+cell every 2 tiles, a repeating wall; plateaus five copies of one silhouette; read well:
+sunflowers (night glow, sway, threes), rain and fog.
+Reference figures: alttp link 16x22..24, secret of mana hero 16x33; the agent/reference folder
+holds character sheets only; the house and road numbers below come from the alttp light world
+map and secret of mana's potos map (study copies, not in the repo); chrono trigger has no town
+at character scale: not measured.
 
-0. facts this rests on (measured 2026-12-03)
-
-- view 320x180 art px = 20 x 11.25 tiles. Map 96x64 tiles = about 27 views, 22 of them
-  inside the 4 tile forest band.
-- player: cell 16x32, drawn 14x22 px (idle down at sheet 57,0: rows 9..31).
-- reference figures, measured on agent/reference sheets: alttp link frames 16x22..24
-  (Zelda3Sheet1), secret of mana hero frames 16x33 (SecretOfManaSheet1, first row).
-- the agent/reference folder holds character sheets only, no tilesets or towns. House and
-  road numbers below come from two full maps fetched for study into the job's tmp folder (not
-  the repo): the alttp light world (vgmaps, 4096x4096, 1 px = 1 game px) and secret of
-  mana's potos village (fantasyanime). Chrono trigger's villages are overworld miniatures
-  (ChronoTriggerSheet1), no town at character scale was available: not measured.
-- engine (read in the code):
-  - the map is a ground cell and one overlay cell per tile, drawn under every sprite; map
-    cells animate but never sway (scene_fragment.zig map_texel).
-  - sprites: up to 63 tiles a side (layout.zig max_sprite_tiles); static props y sort by
-    their bottom edge (scene.zig merges world.props by bottom with the dynamic list by key);
-    every frame loops over all props with a casts_in check (max_props 2048).
-  - sway: cells flagged sway lean their upper rows by whole px per column with the gust
-    (wind.zig); trees bend above 40 % of their height, short sprites from the base.
-  - normals and heights per sheet pixel come from each tile's silhouette (distance to the
-    nearest clear px, capped at 3); fully opaque tiles are flat at height 0;
-    assets/normals.png overrides.
-  - elevation (assets/elevation.png, 7 bits) lifts only map texels; a sprite pixel's lift is
-    its row above the quad's bottom (sprite.zig lift): a sprite is a standing billboard.
-  - sun shadows: sprites cast their silhouette as a billboard turned to the sun; terrain
-    blocks (world.terrain_blocks, from the elevation of placed stamps) cast boxes; max_lift
-    80 px (elevation bits, gbuf lift u7 and the sun key allow up to 127 if shadow_margin
-    grows from 200 to 318).
-  - clouds: light_fragment.zig cloud_open, 96 px noise cells, a hard 0 / 1 step at 0.66.
-  - push constants sit at the 128 byte cap (layout.zig Push): new per frame data goes in a
-    buffer. Size has 9 free bits, Cell none.
-- sheet: 104 x 96 tiles, 2973 used, 7011 free.
 - who drew what (git log -- assets/sheet.png, log 2026-11-28-29, -30, 2026-11-29-16,
   taste.txt 2026-11-28 / 29; assessment from the history, the user can correct it):
   - the user's own art (in the first sheet, 0dd0cff): grass ground 1,0, the tall grass
@@ -58,63 +41,6 @@ src/game/land/world.zig. Measured = counted on pixels; estimate = the agent's ju
     fence, ledge (cut from the user's ring), bridge, puddle, well, dish, the 5x4 house
     (agent/workfiles/art/house.txt), the plateau stamps 46..104,65..75 (the user's cliff texture in
     the agent's cross shapes).
-
-1. the current world: weak spots and what reads well
-
-weak spots (field_noon unless named):
-
-a. one flat ground color: 76.7 % of field_noon's pixels are lime 88c44d and 11.7 % green
-   3f9e59 (cloud shadow and tufts); wolf 77.4 %. The grass ground cell 1,0 is 256 lime px.
-   The same measure on ten 320x180 crops of the alttp light world: the most common color
-   covers 20-50 % (median about 34 %; its grass 13-48 %; 9-29 colors per crop); potos
-   21 % (66 colors).
-b. chunky grass: the tall grass decor 0,46 is a 13x14 hatch of 1 px green strokes 2 px
-   apart (68 px), always at a tile's top left, one size: rows of identical blocks at y 60-74
-   (x 25, 72, 265) and y 143-157 (x 10, 57). At 1x a dense hatch on a flat field reads as a
-   solid block (a barcode); at night as ink blocks (night_lantern x 10-25, y 60-74).
-   Decor per view (world.decorate, hash per tile): about 13 tufts, 9 sprouts, 6 flowers,
-   one per tile, no clusters, no sizes between the 16 px tuft and the 96 px cloud cell.
-c. hard edged "fields": the dark green shapes (field_noon x 236-293, y 27-133;
-   particles_rock x 78-160 over the full height and x 175-300, y 113-180) are drifting cloud
-   shadows (hard threshold, 96 px cells): at 1x they read as flat darker grass patches with
-   stair edges. Likely what "bigger or smaller fields with better fade" points at, or at
-   least what the eye compares the grass against.
-d. roads: the old road is one tile: 9 rows of dirt (field_noon y 93-101) with 2-3 px rims,
-   narrower than the player's 14 px body; a 16 px repeat; right angle corners
-   (art.path_by_sides); both ends stop in the open (map 12,31 and 50,52).
-e. sand: the user's organic star blob is a 9-slice stretched to 9x7 tiles: a rectangle with
-   a regular scallop (particles_sand x 113-247, y 31-132; map 12..20,8..14).
-f. house: 5x4 tiles (79x64 px), 2.9x the player's height; its door is 14x18 px, 4 px shorter
-   than the player; roof 36 px, walls 23 px; agent drawn; alone with three pots and two
-   fence stubs (map 23,14; particles_sand x 285-320, y 127-180).
-g. density: about 63 standing things on 22 views (about 3 a view): field_noon shows three
-   sunflowers, the dummy, a sign, the lantern and one rock on open lime. Most views have no
-   framing mass; alttp fields have one in almost every crop (forest canopy, cliff, water,
-   fences or hedges cover 30-60 %, estimate from the crops above).
-h. forest band: one 2x4 forest cell every 2 tiles in a strict grid along the west, north
-   and east edges: a repeating wall (map render). The south band (lone trees nudged 0-6 px,
-   every other row shifted) already looks better.
-i. plateaus: five plus shaped stamps of one silhouette at rising cliff heights, plus the
-   ramp one; tops are empty grass; they read as copies.
-j. pond: the 3x6 stamp at map 50,12 is a 1 tile stream starting at a straight cut, ending in
-   a 2x2 pool; a bridge over a 1 tile stream; no shore, reeds or stones.
-k. props are single, identical, agent drawn: the car is a 46x23 px side view on clean grass,
-   no debris or growth (particles_rock x 121-165, y 66-89); four identical lamps; rocks and
-   bushes one tile each.
-l. night: outside the lantern the ground is one navy plane with ink tuft blocks.
-   Out of this scope: the princess placeholder (black, field_noon x 250-262, y 57-72).
-
-reads well:
-
-- the user's tree (lobed crown, sand highlights, ink outline, crown only sway) and the
-  sunflowers (glowing heads at night, sway, clustered in threes: field_noon x 85-135,
-  y 10-55).
-- light: sun shadows per sprite, the dithered lantern pool and lamp glows (night_lantern),
-  rain darkening and splashes, fog.
-- the user's path colors (sand base, orange dashes, rust lip, green rim) and the ring cliff.
-- motion: sway rolling through the tufts per column, the ambient particles.
-
-2. houses
 
 2a. reference measurements (a 16 px grid laid on each map at 1x)
 
@@ -156,86 +82,6 @@ reads well:
 - a cottage fills 60 % of the 180 px view height: one landmark (barn, tower) per region,
   cottages in twos or threes with gardens, not a town.
 
-2c. options (each: what, look risk, sheet cells, code, effort)
-
-A. modular 3d kit rendered per part (a 2d tile kit made in blender)
-- what: walls (plaster, timber frame, fieldstone, planks, rusted sheet), corners, doors,
-  windows (shutters, flower box), roof strips (left end, middle, right end, ridge, hip ends,
-  gable triangle), eaves, chimney, porch, lean-to, old world parts (corrugated roof, vents,
-  pipes, an antenna, a solar slab), damage and ivy variants; each rendered alone at tilt 1
-  in one light with the user's ramps; houses assembled by comptime data (a list of parts at
-  tile offsets).
-- look risk: medium-high. The raster inks each part's silhouette, so seams get ink lines
-  unless parts render in context (neighbours present, then cropped) and joined edges skip
-  ink; the same plane can land in different shade bands per part; textures repeat at the
-  part width, every house shows the same rhythm (the classic kit look). 3d buildings are
-  untested here (what passed: characters and creatures).
-- cells: a kit of about 150-250 tiles once; a house about 0 new.
-- code: parts as sprites sharing one sort key (world.props sorts by bottom today: add a
-  key), a Size flag so a sprite's pixels lift by the sheet's elevation and cast no
-  billboard shadow, terrain blocks from house placements, raster output of elevation and
-  normals per cell (new px rasterize outputs), footprint collision from the house spec.
-- effort: large up front (kit, seam rules, assembly, renderer flag); then cheap per house.
-
-B. 3d kit assembled per house in blender, one render per house, cut into tiles (the pick)
-- what: the kit is modular in 3d (shared meshes, materials, ramps), each house is laid out
-  in a blender module (like player.py: parts on a grid) and rendered whole once: one
-  light, one outline pass, no seams; variation is free (ivy, a sagging ridge, a patched
-  roof, a broken window); cut into 16 px cells, identical cells deduplicated (a wall run
-  shared by two houses becomes shared cells).
-- look risk: medium, the best odds of the agent's methods (3d renders of picked designs
-  passed: werewolf, umber wolf, crab B, cyborg A; agent props drawn on grids failed).
-  Risks: flat cg planes (needs modelled shingles, boards and stones, or textures from the
-  user's own pixels: option D), moire on shingles (rows sized to whole px), too clean
-  (wear, moss, rust by vertex color masks). Concepts first on a review page: 2-3 designs
-  beside today's house, the measured proportions as a guide.
-- cells: cottage about 40 tiles (6x7.5 less clear corners), farmhouse about 70, barn about
-  70; six houses and a few ruins about 350-450 (5-6 % of the free sheet).
-- code (least: the plateau path already does all of it): the house is a stamp on the
-  overlay layer (world.stamp marks every drawn tile solid: collision by silhouette, the
-  snes way, no occlusion code); elevation and normals from the render (new raster output,
-  or a plateau stamp the build elevates); terrain blocks and box shadows follow stamps already
-  (world.terrain_blocks); map texels already light at their height; a door thing at the
-  door tile; windows glow (cell glow bit) and a warm Light per window at night (like the
-  lamps); a house Place for sound (world.stamp marks every stamp but the pond as cliff).
-  Limits: one overlay cell per tile (ivy, signs and planters baked in); a sprite whose feet
-  are behind a house would draw over it, impossible while the drawn tiles are solid (a
-  world test keeps placed props out); a two storey ridge needs max_lift raised;
-  world.zig caps (max_stamps 32, max_blocks 1024 terrain blocks) grow with the houses.
-- effort: medium: a house module and kit in blender (one lane), the raster's elevation and
-  normal output, world.house as a stamp (small), review rounds.
-
-C. the user draws a master kit, the agent composes and varies it
-- what: the user draws about 8 pieces (wall tile, corner, door, window, roof slope tile,
-  ridge, eave, chimney); the agent builds the assembly, variants by whole ramp swaps per
-  material, recombination and px synth from those pieces, and B's or A's plumbing.
-- look risk: lowest (taste.txt: the user's own drawn art wins); left: the agent's derived
-  pieces (corners, damage) beside the user's.
-- cells: a kit of about 60-120 tiles; a composed house 0-20 extra.
-- code: as A or B. Effort: the user's drawing time; medium for the agent.
-
-D. hybrid: B's 3d shape and light, the user's pixels as textures
-- what: each material region of the render filled by px synth from the user's own patches
-  (the ring cliff for stone walls and chimneys, the tree trunk for timber, the path for
-  thatch and dirt), the render's shade bands kept; small drawn stamps (window panes, a
-  handle, a planter) on top (taste: small stamps on a render pass, body sized ones fail).
-- look risk: medium-low; synth can read noisy: judge it beside plain B.
-- cells and code as B; effort B plus a synth pass per house.
-
-E. snes priority layers (a runtime variant for any art source)
-- walls on the overlay under the sprites, roof cells on a new high map layer drawn after
-  them: the player can walk behind a house and the roof hides the player; needs the third map
-  layer, a see through for the hidden player and a layout rule (no tree in front of a roof:
-  the roof would cover its crown).
-- look risk: low for the art, medium for layout breaks; effort medium (renderer layer).
-
-walking behind houses (any option): today's model is the snes silhouette (the drawn tiles
-are solid). If the user wants paths behind houses: y sorted parts (A's plumbing) plus a roof
-fade. The game has no alpha (alpha 0 or 255), so the fade is a 50 % checker dither of the
-roof cells over the player, or the player's silhouette in one color, dithered, drawn after
-the roof (a Size bit; per frame data in a buffer, the push block is full).
-
-3. world dressing
 
 3a. the user's style, measured (what everything new must sit beside)
 
@@ -259,163 +105,6 @@ the roof (a Size bit; per frame data in a buffer, the push block is full).
 - so: standing flora is inked, lobed, 3-4 step ramps, highlights upper left; ground flora is
   uninked strokes and tiny heads. Color stays an accent (taste: werewolf "way too colored").
 
-3b. ground layer: grass variety, fields, fades
-
-why it reads chunky: a flat one color base; one tuft stamp, dense (1 px strokes every 2 px
-in a compact box) and high contrast on that base; always on the tile grid; one size; no
-middle scale between a 16 px tuft and a 96 px cloud cell.
-
-grass in three scales:
-- micro: 4-8 base ground variants with 8-15 low contrast px each (green strokes and dots on
-  lime, a sand fleck), picked by hash: kills the flat plane without a grid.
-- meso: tufts in 3-4 sizes (about 3x4, 5x6, 8x8, 12x10, sparser strokes than today's),
-  placed off the grid (sub tile offsets) in clusters of 3-7 with singles around.
-- macro, fields: 3-30 tile patches of other grass kinds with organic outlines: long grass
-  (taller sway strokes, darker), dry grass (lime and sand), clover (green with snow dots),
-  moss and litter under trees (green, navy, fallen leaves in orange and sand), fresh meadow.
-  Placed by two octave value noise (40-120 px features) plus hand brushes; a world test
-  keeps any kind under a set share per view.
-- wind: sway per column exists; long grass as 2x1 sway sprites so gusts roll across a patch;
-  optional shader gust highlight: blade tips step one ramp step up where wind.gust passes
-  (visible waves over a meadow, the wheat field image of late summer); tips only, one step.
-
-fades between grounds (options, combinable):
-- T1 dual grid autotiles: corner based tiles, 16 per terrain pair (or blob47), the edge
-  wobbling inside the tile so seams never line up, 2-3 variants per piece. Production:
-  extend the user's path and sand edges (rim and lip language, px synth from them). Cost:
-  16-48 tiles a pair, about 6 pairs (grass/dirt, grass/long, grass/dry, grass/sand,
-  dirt/asphalt, grass/shore): 100-250 tiles; a world.zig kind grid with more kinds. Risk
-  medium-low (the edge style is the user's).
-- T2 shader dither blend: map_texel picks between two ground kinds per px by a noise
-  jittered distance against a 4x4 bayer threshold over 2-4 px. No tiles per pair; risk:
-  fizz, a filter look (per pixel recolors were rejected; dithered light was liked); world
-  anchored, never moving. Cost: shader work, kinds readable per tile.
-- T3 decals over every boundary: tufts creeping onto dirt, stones, litter, a flower or two;
-  comptime placed flat sprites. Risk low (the user's stroke style); cost: sprites per view
-  (needs the culling upgrade, 3i).
-- T4 noise edges without dither: the boundary jittered per px by world noise, hard px edges,
-  the user's 1 px green rim traced along it by the shader. Organic shapes, no fizz; risk
-  medium (procedural rims can look wormy).
-- pick: T1 where the edge is drawn in nature (paths, sand, shore), T4 or a light T2 between
-  grass kinds (no hard edge in nature), T3 everywhere.
-- cloud shadows: a 2-3 px dithered rim (bayer on the noise distance) or a two step
-  penumbra so they read as passing shadow, not as darker fields; the cell size (96 px) and
-  cover (0.66) are the "bigger or smaller" levers. Small engine change; the user's look.
-
-3c. roads and paths
-
-- today: one tile, 9-10 px of dirt plus rims, under the player's 14 px body width and 22 px
-  height; straight runs, right angles, a 16 px repeat.
-- references (measured on the maps): alttp footpaths 24-30 px (1.5-2 tiles) with rims that
-  wobble off the tile seams, aprons widening at junctions and doors, plazas 4+ tiles;
-  kakariko paved ways 2-3 tiles. Potos: round stepping stones (12-16 px) in a 1-2 tile
-  band, a 2x2 to 3x3 dirt apron before each door.
-- proposed widths: the old world road 4 tiles (64 px: about 2.5 tiles of broken asphalt
-  and gravel shoulders); farm tracks 2 tiles (two 6 px ruts, a grass median); footpaths
-  1-1.5 tiles that meander and cut corners (desire lines); stepping stones at the
-  cottages; a boardwalk at the pond; aprons at doors, gates and junctions.
-- variety: asphalt slabs broken and tilted by roots (1-3 px elevation: lamps catch the
-  cracks at night), ink and navy cracks, faded lane dashes in sand, the user's flowers and
-  tufts in the cracks; gravel (sky, blue and snow dots on sand); worn dirt (the user's path
-  texture) with rust ruts that fill as puddles after rain (puddle spots exist on road
-  tiles); curbs, a manhole, a drain grate, a km stone, a bent sign; a crossing with a wider
-  apron and the lamp line on one verge; frayed edges; a bridge approach (dirt widening onto
-  a plank deck with rails).
-- production: roads as polylines in world.zig (road(points, width, kind)) rasterized at
-  comptime into the kind grid with noise jittered edges; dirt tiles extended from the
-  user's path (low risk); asphalt a new material (3d slabs with elevation and normals, or
-  drawn; medium risk); edges by 3b's method; cracks, paint, weeds and stones as decals.
-- cost to know: world tests pin path cells (world.zig "map invariants": 31*w+12 and
-  others), scenarios teleport to fixed tiles (tests/scenarios/*.txt, e.g. ambience: tp 40
-  30, tp 48 14), and every golden image changes: one planned bless round.
-
-3d. flower fields and plants
-
-- today: 3 % of tiles get one 1x1 flower (4 species, the user's 3x3 heads), sunflowers in
-  four clumps of 2-3.
-- F1 baked flower patches (the pick): a tool scatters the user's heads and new ones in their
-  manner (poppy red and wine, cornflower blue and sky, chamomile snow and sand, clover pink,
-  buttercup sand and orange, lavender purple spikes) inside a blob mask (poisson disk,
-  3-4 px apart, density falling to 0 over the last 1-2 tiles) and cuts 2x2 to 4x2 tile flat
-  sway cells; 6-10 patch cells per mix; a field is many patches. Gusts already roll through
-  per column. Risk low (their pixels, no ink on ground flora); cost 40-80 cells, 20-60 flat
-  sprites a view.
-- F2 a shader flower layer: a field kind per tile; map_texel draws heads from a small atlas
-  at hashed, jittered 4x4 px spots, swaying per column. Unlimited density, no sprites; risk:
-  a regular look; cost: shader work. Plan B if sprite counts hurt.
-- F3 tall plants, standing, y sorted, inked like the sunflower: foxglove and lupine spikes
-  (purple, pink), thistles, cattails and reeds (pond), wheat and barley rows (sand and
-  orange heads, 1x2, sway: late summer), corn rows, pumpkins (orange, rust, lime leaves),
-  lavender rows, sunflower rows. Extend the user's sunflower (stem language, ink) or 3d for
-  crop rows. Rule clash: kb/design.txt "grass, flowers and similar lie flat on the ground:
-  never in front of the player" (decision 4).
-- composition: one dominant species and 1-2 accents per field, in drifts and bands; mostly
-  green with color drifts (color as accents, the user's rule), denser in the middle, a
-  footpath through, a few tall plants as focal points, a fence or hedge on one side.
-- life: butterflies and bees as dots over flowers, petals and seed fluff on gusts (air.zig
-  has seed fluff), dragonflies at the pond, a flock rising from long grass when the player
-  runs in; a bee hum by day near flower fields (sound lane).
-
-3e. trees and wood
-
-- the user's species, more variety by recombination (extend their pieces): crown lobes
-  re-placed for a young tree (2 lobes, 1x3), an old tree (5-6 lobes, 3x5), a landmark oak
-  (4x6, two trunks); trunk lengths and leans; a broken crown; a dead tree (their bark ramp,
-  bare branches); stump; fallen log (their trunk turned a quarter: px turn is lossless);
-  saplings; hedges (lobes in a row); 2-3 forest cells with other lobe layouts so the band
-  stops repeating. Risk low-medium (seams, a recognizable lobe).
-- whole ramp swaps of those shapes (taste: color work is whole ramps per material, the per
-  pixel world reshade was "horrible"): late summer yellowing (a lime base, sand and
-  orange highlights), a plum blossom accent tree (wine, purple, pink, peach) near a
-  cottage, a dark evergreen (ink, navy, green). Only ramps the 16 colors hold
-  (palette.ramps); rare, as accents. Risk medium (an odd ramp reads pasted on: the cyborg2
-  verdict).
-- new species, other styles: pine and fir (layered cones, navy and green), birch (snow and
-  sky bark with ink dashes, a light lime crown), willow at the pond (drooping strands, strong
-  sway), poplar columns, apple tree (red dots: apples are an item), shrubs and berry bushes,
-  ferns. Produced in 3d with the user's ramps and inking rules, lobe proxy normals (each lobe
-  shades as one shape, kb/3d-pixel.txt), judged beside their tree; or drawn by the user. Risk
-  medium (3d foliage noise at 16-64 px).
-- forest band: mixed species and sizes, staggered with nudges (the south band's method), an
-  undergrowth margin (ferns, their brambles, bushes, fallen logs), gaps and clearings, a
-  darker interior.
-- wood props: log piles, a chopping block, fences in several builds (rail, wattle, picket,
-  split log), a bench, crates, barrels, a cart with a broken wheel, pallets, a boardwalk:
-  3d (hard surfaces suit the raster) or their bark texture.
-
-3f. prop catalog by place
-(how: 3d = blender + raster; ext = extend the user's pieces; dec = a flat decal in their
-ground style; all judged beside their art before the user sees them)
-
-- fields: flower patches (dec), tuft clusters (dec), clover and dry patches (ground),
-  round hay bales and a haystack (3d), boulder groups with smaller stones (3d or ext from
-  the cliff), molehills (dec), a lone leaning fence post (3d), a field stone pile at a field
-  edge (3d), an old km stone (3d), a rusted tractor or plow half sunk in grass (3d), an
-  irrigation pipe run (3d), power poles in a line with sagging wires and birds (3d, the
-  lines compose screens: direction A), a fallen pylon (3d).
-- forest edge: ferns (ext or 3d), brambles (theirs), berry bushes (ext), mushrooms (exist,
-  glowing), fallen logs and stumps (ext), a wood pile (3d), mossy rocks (3d), roots
-  crossing a path (dec), a spider web catching dew in the morning (dec, animated light), a
-  bird box on a trunk (3d), an old hunting stand (3d).
-- pond: a real shore (shore autotiles, mud and sand rim), reeds and cattails (F3), lily pads
-  and flowers on the water (flat), stepping stones, a jetty (3d), a half sunk rowboat (3d),
-  mossy shore rocks, a drain pipe outfall with a trickle (3d, particles), a shopping cart
-  in the shallows (3d), a car roof showing (3d).
-- wrecks and ruins: car wrecks in 3/4 view, several bodies, some half buried, tires stacked
-  (3d); a bus shell as a landmark (3d, multi part); bent road signs, a fallen traffic light,
-  guardrail runs, cracked concrete barriers, a manhole (3d); chain link fence, broken (3d);
-  a rusted shipping container (3d); lattice pylons and a transformer box (3d); a broken
-  solar panel field (3d); a fallen wind turbine blade as a landmark (3d); the vending
-  machine, a phone booth, a bus stop, a mailbox, a hydrant, lamp variants (3d); spilled
-  server racks; grazer scrap (blue shells, the robots' color); foundation slabs with grass,
-  ruined walls with rebar (3d stamps on the plateau path).
-- paths: signposts (exist, redo), a bench, km stones, ruts and puddles, stepping stones,
-  a culvert under a track, a farm gate and a stile, a wheelbarrow, an old cart.
-- farms: fences (rail, wattle, picket), dry stone walls, hedgerows, gates; crop rows (F3);
-  vegetable beds; the dummy as the scarecrow; barn and a metal silo (2c); a water trough,
-  hay bales, a beehive stand, a chopping block and wood pile, barrels, crates, sacks,
-  leaning tools (pitchfork, scythe), a compost heap, a broken greenhouse (old world glass,
-  3d), a water tower and a windpump (old tech landmarks), the well (exists, redo in 3d).
 
 3g. composition rules
 
@@ -456,66 +145,31 @@ ground style; all judged beside their art before the user sees them)
 - a skyline of landmarks (water tower, pylons, the dish, a barn) visible as the player moves,
   so places are found by sight.
 
-3i. systems needed
 
-- a ground kind grid with more kinds (meadow, long, dry, clover, litter, dirt, gravel,
-  asphalt, mud, field rows) laid by brushes: noise blobs, road polylines with widths,
-  rectangles with jittered edges; edges by 3b.
-- scatter: poisson disk within masks, per place rules (pond shore: reeds, stones), cluster
-  prefabs (rock trio; log, mushrooms and ferns; flower patch).
-- multi tile objects and prefabs: houses (2c), wrecks with debris fields, fences with gates.
-- culling: props are sorted by bottom, so a binary search on the view's y range (plus the
-  shadow reach and the tallest prop) replaces today's loop over every prop; max_props and
-  max_sprites (4096 a frame) checked against the new density.
-- build cost: world.zig builds at comptime (eval quota 100 M); a big scatter may cost
-  compile seconds: a build step tool that writes the map data
-  (as tools/sheet.zig bakes the sheet) is the fallback.
-- collision per footprint (sub tile boxes for posts and stones later; tiles now).
-- raster outputs elevation and normals for 3d world cells (houses, slabs, wrecks).
-- tests: per view share of the top color and props per view (min and max), no prop behind a
-  house stamp, roads connected (every road end meets a road, a door or the map edge), the
-  places still reachable (scenarios), goldens re-blessed once.
+procedure for a map change: scenarios teleport to fixed tiles (tests/scenarios/*.txt, e.g.
+ambience tp 40 30, tp 48 14): check them; every golden image changes: one planned bless round;
+world tests: every road end meets a road, a door or the map edge, the places stay reachable,
+the commonest color under about 45 % of a view.
 
-4. recommendation and the user's decisions
+verdicts that bound the options (taste.txt): 3d hard surfaces passed (werewolf, umber wolf,
+crab B, cyborg A), agent props drawn on grids failed; per pixel recolors rejected, dithered
+light liked; the pixel world reshade "horrible"; an odd ramp reads pasted on (cyborg2); small
+drawn stamps on a render pass, body sized ones fail.
 
-recommendation (agent):
-- houses: B (3d kit in blender, one render per house, cut into cells), run through the
-  plateau stamp path (silhouette collision, block shadows, light at height: almost no new
-  engine code), with D's texture synth if plain renders read cg. First a cottage at 6 x 6.5
-  tiles: 2-3 concepts on a review page beside today's house, then the farmhouse, barn and
-  old world pieces.
-- ground: base variants + clustered tufts in 3-4 sizes off the grid + grass kind patches by
-  noise; T1 autotiles for roads, sand and shore, T4 between grass kinds, T3 decals
-  everywhere; a dithered rim on cloud shadows.
-- roads: the old road 4 tiles of broken asphalt with gravel shoulders, tracks 2 tiles,
-  footpaths 1-1.5; dirt from the user's path, asphalt in 3d slabs.
-- flora: flower fields as F1 patches from the user's heads; trees by recombining the user's
-  pieces first, then 3d species beside them; whole ramp swaps only as rare accents.
-- order: ground and roads first (every view gains), then flora, then houses and ruins, then
-  the prop catalog per place; one map redesign of the spawn area as the first review.
-
-decisions for the user:
-
-1. house art source: (a) B, 3d kit with whole house renders (recommended); (b) A, a 2d kit
-   rendered per part (cheapest per house later, seam and kit look risk); (c) C, you draw ~8
-   master pieces, the agent composes and varies (lowest look risk, your time); (d) D, B plus
-   your pixels as textures.
-2. house scale and walking behind: (a) cottages 6 x 6.5 tiles (5x the player), farmhouse 10
-   x 7.5, barn 8 x 9.5, the whole drawn house solid, snes style, no fade (recommended);
-   (b) the same sizes with paths behind houses and a roof fade (dither or player silhouette,
-   y sorted parts); (c) bigger, two storey cottages 8 x 9 and up (max_lift raised).
-3. ground and road method: (a) more ground kinds, autotiles for drawn edges, noise edges
-   between grass kinds, decals, wider roads as above (recommended); (b) shader only (noise
-   patches and dither blends, no new tiles: cheapest, fizz risk); (c) tiles only (variants
-   and edge sets, no shader change: most cells, a grid risk). Also: the cloud shadows: a
-   dithered rim, bigger or smaller, or as they are.
-4. flora: source and the flat rule: (a) extend your tree, sunflower and flower pieces
-   (recombination, whole ramp swaps), flower fields as flat patches (recommended); (b) 3d
-   species with your ramps and inking beside them; (c) you draw one or two new species, the
-   agent varies them. And tall plants (wheat, reeds, foxgloves): (i) keep "flat, never in
-   front of the player": tall crops stand in fenced fields you walk around; (ii) walk
-   through with a leg overlay (alttp tall grass); (iii) y sorted standing plants that hide
-   the legs as you pass between them.
+decisions asked (2026-12-03; answers: "m6 world decisions" below):
+1. house art: (a) B, a 3d kit, whole house renders cut into tiles (recommended); (b) A, a 2d
+   kit rendered per part (seam and kit look risk); (c) C, the user draws ~8 master pieces;
+   (d) D, B with the user's pixels as textures.
+2. house scale and walking behind: (a) cottages 6 x 6.5 tiles (5x the player), farmhouse 10 x
+   7.5, barn 8 x 9.5, the drawn house solid, no fade (recommended); (b) paths behind houses
+   with a roof fade (dither or player silhouette); (c) two storey cottages 8 x 9 and up.
+3. ground and roads: (a) more ground kinds, autotiles, noise edges between grass kinds,
+   decals, wider roads (recommended); (b) shader only (fizz risk); (c) tiles only (grid
+   risk); and the cloud shadows: a dithered rim, bigger or smaller, or as they are.
+4. flora: (a) extend the user's tree, sunflower and flower pieces (recombination, whole ramp
+   swaps), flower fields as flat patches (recommended); (b) 3d species beside them; (c) the
+   user draws one or two species. Tall plants: (i) flat, fenced fields; (ii) walk through
+   with a leg overlay (alttp tall grass); (iii) y sorted plants hiding the legs.
 
 agent picks unless the user objects: oblique projection at tilt 1 for world 3d; door 18-20 x
 28 px; the place list for sound gains field, farm and ruins; ground, roads and flora before

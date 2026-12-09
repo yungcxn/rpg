@@ -1,140 +1,53 @@
-testing: what would make the test setup better
+testing: findings and measurements (research 2026-12-01; the setup is built: tests/, README)
 
-Research 2026-12-01 (subagent, web + local std + this machine); the user asked for a
-better setup for game, graphics, sound. Checked by hand: the draw_t line, lavapipe with
-VK_EXT_headless_surface, std.testing.fuzz. Everything marked (guess) is unchecked.
+findings
+- motion.txt flake (solved 2026-12-02): no gpu sync hazard (sync validation on). The script's
+  pause landed after 0-3 ticks, so the first standing probe sometimes caught a small robot's
+  walk cycle, which brings pixels back like a flicker. Fix: rpg --paused (ctl --launch passes
+  it, a script starts at tick 0); the standing spot moved to 38,34 with no creature in view.
+- lavapipe (mesa 26.0.5) with VK_EXT_headless_surface renders with no window, gpu or focus:
+  VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json.
+- validation layers 1.4.341: sync validation and gpu-av are there.
+- zig 0.17.1 fuzzer: std.testing.fuzz; zig build test runs only corpus + empty input (free);
+  zig build test --fuzz=200K is a bounded run. Compile bugs were reported on 0.16 (codeberg
+  ziglang/zig issue 35303): try once before relying on it.
+- Mixer.mix(out) is pure and beds are seeded: the mix renders offline, no alsa.
 
-facts found on this machine and in the code:
-
-- motion.txt flake (solved 2026-12-02): no gpu sync hazard (sync validation active, the
-  layer log shows validate_sync on: VK_KHRONOS_VALIDATION_REPORT_FLAGS / DEBUG_ACTION /
-  LOG_FILENAME). The script's pause landed after 0-3 ticks, so the first standing probe
-  sometimes caught a small robot's walk cycle, which brings pixels back like a flicker.
-  Fix: rpg --paused (ctl --launch passes it, a script starts at tick 0) made it fail
-  every run; the standing spot moved to 38,34 with no creature in view.
-- lavapipe (mesa 26.0.5, llvmpipe) is installed: /usr/share/vulkan/icd.d/lvp_icd.json,
-  VK_DRIVER_FILES=<that> vulkaninfo lists VK_EXT_headless_surface: render with no
-  window, no gpu, no focus, no new package.
-- validation layers 1.4.341: sync validation (khronos_validation.validate_sync) and
-  gpu-av are there.
-- Mixer.mix(out) is pure, beds are seeded, the sim marks sounds per tick: the mix can be
-  rendered offline into a buffer, no alsa, no desktop monitor.
-- zig 0.17.1 fuzzer: std.testing.fuzz(ctx, fn(ctx, *Smith), .{ .corpus = ... })
-  (lib/std/testing.zig:1278); zig build test runs only corpus + empty input (free);
-  zig build test --fuzz=200K is a bounded run. Compile bugs were reported on 0.16:
-  try once before relying on it (codeberg.org/ziglang/zig/issues/35303).
-
-options:
-
-game logic
-- record <path> control command: writes hold / release / step lines (the scenario
-  format), so a playtest bug becomes a headless test. S.
-- snapshots: control.state() lines at scenario checkpoints, a u64 state hash every 60
-  ticks, re-bless by env var (tigerbeetle.com/blog/2024-05-14-snapshot-testing-for-the-
-  masses; factorio crc desync checks: factorio.com/blog/post/fff-315). S.
-- determinism: same seed and scenario twice in one test, compare hashes. S.
-- fuzz: Smith driven action sequences into game.step + verify.all, the control line
-  parser, tools/png.zig; opt-in, bounded, one core (no stress loads). S-M.
-- invariants in tests/verify.zig (done 2026-12-02): player, gauges, bag, robots (on the
-  map, hp, base clear of walls), sounds per tick, finite camera and lights.
-
-graphics
-- golden images on lavapipe (top pick): --headless game arg, the surface from
-  VK_EXT_headless_surface, scenario pause tp clock step then shot, exact compare
-  against tests/golden/*.png, a diff image and counts on mismatch, re-bless by env var;
-  one baseline set (lavapipe); LP_NUM_THREADS=1 or 2 keeps the load low. Exact match
-  is chromium skia gold's default; mesa ci compares exact checksums on llvmpipe. M.
-  Unchecked: lavapipe frames identical run to run for this renderer (render twice).
-- frame capture replay (dolphin fifoci style): serialize the render input (sprites,
-  lights, cam, fx) and replay it renderer only, so sim and renderer goldens break apart.
-  M, after the goldens. Built 2026-12-02 (below).
-- gpu-av opt-in, never with core checks (vulkan-validationlayers docs/gpu_validation.md).
-- shader math on the cpu like sun.zig / wind.zig: the light pass shading, gbuf / normal
-  pack round trips. S-M.
-- perceptual diff (nvidia flip, bsd-3, c++ or pip): optional dev tool only if exact
-  match proves too strict; a zig per pixel tolerance first.
-
-sound (offline render: a scenario feeds game.sounds into a Mixer, mix 32000 / tick
-rate frames per tick)
-- determinism hash of the buffer; a clip counter in mix_block (the clamp hides it);
-  rms / peak / silent share per 100 ms (loud.zig math) with +-1 db feature goldens. S.
-- lufs (bs.1770: k weighting biquads, -70 and -10 gates; tech.ebu.ch/docs/tech/
-  tech3341.pdf) per place for bed balance; clicks and pops (first difference outliers
-  against a local median deviation, ~10 ms window); goertzel at an sfx's pitch. M.
-  All three built (below).
-- built 2026-12-02 (meter.zig): click = 1 ms block max |first diff| > 300 and > 3x the max of
-  blocks +-5 ms (median fails: pulses < 250 hz edge under half the blocks; buzz edges hit
-  2.3x, real cuts 3-44x); goertzel note / semitone >= 8 (talk 30 ms: 18, rest 128+).
-- pulse pairs (2026-12-02): a block whose largest rise and fall are within 2/3 of each
-  other and >= 2 frames apart is a narrow pulse, held against +-10 blocks (trains down to
-  100 hz); a lone pulse, a 1 sample spike (rise and fall 1 frame apart) and a bipolar train
-  cut mid pulse (fall half the rise) still click. creak went 5 clicks to 0 and joined the
-  sfx test; morph_in 5, thunder 4, thunder_near 20 unchanged: lone noise steps, not pairs.
-- lufs built 2026-12-02 (meter.Loudness): k weighting from the analog prototype as
-  libebur128 (at 48 khz it gives the itu table to 1e-8, a unit test); at 32 khz shelf
-  b 1.5111778995687646 -2.464889413360141 1.0416332735222955, a -1.5390450962506403
-  0.626966855981559; high pass b 1 -2 1, a -1.9850896689886883 0.9851453206695515. 1 khz
-  stereo sine at -23 / -33 dbfs reads -22.98 / -32.98; 400 ms blocks per 100 ms, 0.1 lu
-  histogram bins (libebur128's), relative gate resolved to a bin.
-- per place: runner.zig writes "loudness place= hour= weather= lufs=" per stretch between
-  tp / clock / weather where the player stood still >= 3 s (place: nearest within 6
-  tiles, else field), +-0.5 lu. Only ambience and daynight have such stretches. Cost: the
-  scenario test binary 1.8 s to 2.0 s (debug), zig build test wall 13.7 s to 13.8 s.
+sound checks (meter.zig; the thresholds are what cost time to find)
+- click = 1 ms block max |first diff| > 300 and > 3x the max of blocks +-5 ms (a median
+  fails: pulses under 250 hz edge under half the blocks; buzz edges hit 2.3x, real cuts
+  3-44x); goertzel note / semitone >= 8 (talk 30 ms: 18, the rest 128+).
+- pulse pairs: a block whose largest rise and fall are within 2/3 of each other and >= 2
+  frames apart is a narrow pulse, held against +-10 blocks (trains down to 100 hz); a lone
+  pulse, a 1 sample spike and a bipolar train cut mid pulse still click. creak went 5 clicks to
+  0 and joined the sfx test; morph_in 5, thunder 4, thunder_near 20 unchanged (lone noise
+  steps, not pairs).
+- lufs (bs.1770, tech.ebu.ch tech3341): k weighting from the analog prototype as libebur128
+  (at 48 khz the itu table to 1e-8, a unit test); 400 ms blocks per 100 ms, 0.1 lu bins,
+  relative gate resolved to a bin. At 32 khz: shelf b 1.5111778995687646 -2.464889413360141
+  1.0416332735222955, a -1.5390450962506403 0.626966855981559; high pass b 1 -2 1, a
+  -1.9850896689886883 0.9851453206695515. A 1 khz stereo sine at -23 / -33 dbfs reads
+  -22.98 / -32.98.
+- runner.zig writes "loudness place= hour= weather= lufs=" per stretch where the player
+  stood still >= 3 s, +-0.5 lu; cost: the scenario test binary 1.8 to 2.0 s (debug), zig build
+  test wall 13.7 to 13.8 s. No scenario clips; the ambience tour mixes at -32.5 db rms, -13.0
+  db peak (+-1 db feature goldens).
 - bed balance (ambience tour, 2026-12-02): noon field -32.3, forest -27.8, pond -29.9,
-  cliff -30.3, relics -28.5, night field -29.6, night rain -23.9 lufs. Clear places
-  spread 4.5 lu (field quietest, forest loudest); rain sits 6 lu over every other place.
-
-art
-- sheet lint in zig build test: every catalog cell in bounds and drawn, palette only,
-  binary alpha, normals / elevation the sheet's size, no orphans outside cells. S.
-- grade ratchet (done 2026-12-02): tests/grades.zig grades every catalog strip (and the
-  robot walk) with grade.zig, tests/golden/grades.txt holds the scores, a drop fails.
-- review only what changed: cell diff of sheet.png against HEAD as a film strip.
-
-organisation
-- tiers: test (units, scenarios, fuzz corpus, sound features, lint: seconds),
-  test-golden (lavapipe images + hashes: < 1 min), live (real gpu, smoke only),
-  fuzz / syncval opt-in and bounded.
-- flakes: a quarantine list that reports without gating, an owner line in open.json; dump
-  seed, commit, scenario and frame / buffer on failure.
-
-built (2026-12-01, "proceed": the agent's recommendation 3, 2, then 1):
-
-- record + traces + determinism: rpg --record, sim.Recorder, a replay test; every
-  scenario runs twice (trace and mix bit equal) and against tests/golden/<name>.txt.
-- offline sound: Game.hear into an engine.Mixer per tick, engine.Meter (rms, peak, silent,
-  clipped) in the golden line (+-1 db, +-0.05 silent, clipped exact). No scenario clips;
-  the ambience tour mixes at -32.5 db rms, -13.0 db peak.
-- headless goldens: Renderer.Config.headless (VK_EXT_headless_surface), rpg --headless
-  renders only for probes, golden <name> (exact; got and diff png in /tmp on failure),
-  ctl --headless (lavapipe, LP_NUM_THREADS=2, 320x180). Measured: two runs gave equal
-  frames; all seven live tests pass headless; validation clean on lavapipe.
-- frame capture replay (2026-12-02): the boundary is Renderer.Frame (cam, time, palette,
-  ramps, warm, glow, clear color, sprites, lights, ambient, sun, sun shadow, fx switches,
-  fog, gust; menus and text are sprites too) plus the view and wyhash of the Config images
-  (sheet, material, map). engine/capture.zig writes it as is: a 200 byte head (no padding,
-  comptime checked), 16 bytes a sprite, 32 a light; little endian asserted at comptime,
-  decode checks magic, version, counts, length. 18 goldens: 6.9 to 10.8 kb each, 139 kb
-  raw (gzip 2.1 kb each, git stores zlib), so no compression in the format.
-  golden compares the capture bytes, a diff names head fields and per list the count,
-  items differing and the first one's fields (cam sprites(410->410, 3 differ, first #276:
-  x)). replay (ctl --launch --headless replay, gate step after the golden run) renders
-  each capture with no game frame and holds it against the png: 1.0 to 1.4 s with the ctl
-  build check. Proofs: light_fragment cloud_cover 0.66 to 0.6 gave 16 image fails all
-  capture=same and replay 16 of 18 red (same counts); Player run_speed 1.75 to 1.8 gave 3
-  image fails with capture differs (cam, sprites, lights) and replay green.
-  Limits: the renderer's fit (window size to view) and the Config images come from the
-  build, checked by the view and asset hashes, not replayed; rpg still starts a Game (never
-  stepped, never drawn) and audio for the replay.
-
-ranked (research's pick):
-
-1. headless golden images on lavapipe. M. Visual regressions probes miss, likely ends the
-   motion flake and the live gate's dependence on the real gpu and window (today's hang).
-2. offline audio render with feature checks. S then M. Replaces the open loudness item.
-3. record command + snapshots + hash traces + determinism test. S.
-4. fuzz targets + wider invariants. S-M. Needs a one time check that fuzz compiles.
-5. done 2026-12-02: sync validation, sheet lint, grade ratchet.
+  cliff -30.3, relics -28.5, night field -29.6, night rain -23.9 lufs (later passes: audio.txt).
+- built 2026-12-01 on the user's "proceed" (the agent's ranked picks 3, 2, then 1: record, snapshots
+  and determinism, then offline audio checks, then headless goldens). Exact image match (chromium
+  skia gold's default; mesa ci compares exact checksums on llvmpipe): two lavapipe runs gave equal
+  frames, all seven live tests passed headless, validation clean; LP_NUM_THREADS=2 keeps the load
+  low.
+- captures (engine/capture.zig): 18 goldens 6.9 to 10.8 kb, 139 kb raw (gzip 2.1 kb each, git
+  stores zlib): no compression in the format. Replay 1.0 to 1.4 s with the ctl build check.
+  Proofs: light_fragment cloud_cover 0.66 to 0.6 gave 16 image fails, all capture same, replay
+  16 of 18 red; Player run_speed 1.75 to 1.8 gave 3 image fails with capture differs (cam,
+  sprites, lights) and replay green. Limits: the window fit and the Config images come from
+  the build (checked by the view and asset hashes), not replayed.
+- tiers: test (seconds), test-golden (lavapipe images + hashes, < 1 min), live (real gpu,
+  smoke only), fuzz and syncval opt-in and bounded. Flakes: report without gating, an owner
+  line in open.json, dump seed, commit, scenario and frame on failure.
 - "failed command: .../test" with exit 0 (test-flake-1, 2026-12-06): zig 0.17.1 Run.zig sets the
   failed command before a test binary runs and never clears it on success; Maker prints it for any
   step with stderr (px NotPng, explore walk counts). Not a failure; a real one fails the step.

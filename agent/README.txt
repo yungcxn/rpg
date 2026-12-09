@@ -34,12 +34,10 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   agent/tools share (Grid, draw, png files, palette, blade looks, the grader); agent/ imports
   it, never back. agent/ is only tooling: agent/workfiles/ the art working files
   behind the pngs (models, recipes, grids; the pngs stay the source).
-  menu.png (big menu art, the skill tree, 16 colors) is the second atlas: tools/menu.zig bakes
-  it, a Size.menu sprite samples it (no material); menu_spots.txt the 55 node spots + twigs
-  (tools/spots.zig parses it into a blob src/game/player/tree/spots.zig reads; the tree model:
-  agent/workfiles/blender/tree_menu.py).
-  The atlas is 960 wide: the tree (sky baked in) 720 high, under it the node buds per branch,
-  rings, hold arcs and the info boards (src/game/art/tree_parts.zig says where; a test checks).
+  menu.png (the skill tree art) is the second atlas: tools/menu.zig bakes it, a Size.menu
+  sprite samples it; menu_spots.txt the node spots (tools/spots.zig parses it into a blob
+  src/game/player/tree/spots.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
+  src/game/art/tree_parts.zig, a test checks).
   tools/sfx.zig renders src/game/audio/sounds.zig and encodes it adpcm in a build step (only on a
   sound change); the mixer decodes each voice as it plays.
   Comptime data as blobs (tools/blob.zig: a layout stamp in the header the game checks):
@@ -47,11 +45,8 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   widths, key widths read it, src/game/art/ink.zig); tools/world.zig runs land/world/map.zig at
   run time (map checks fail its run, so the build) and writes the overworld the game reads
   at comptime (world.zig). A map edit costs about 1 s of tool compile.
-- tests/: root.zig scenarios + replay + fuzz, runner.zig (headless, offline sound,
-  golden/<name>.txt), verify.zig invariants, explore.zig (exhaustive player logic),
-  vectors.zig (lean model cases replayed), grades.zig (px grade per strip, never under
-  golden/grades.txt), scenarios/*.txt, live/*.txt (frame checks; golden.txt on lavapipe:
-  golden/img/<name>.png plus the frame's render input golden/frames/<name>.bin; ctl
+- tests/: each file's header says it; scenarios/*.txt, live/*.txt (frame checks; golden.txt on
+  lavapipe: golden/img/<name>.png plus the frame's render input golden/frames/<name>.bin; ctl
   --launch --headless replay renders those captures alone against the images).
 - proofs/: lean 4 models and theorems, Vectors.lean writes tests/vectors/ (verify.txt).
 - goldens: zig build test -Dbless rewrites tests/golden/*.txt; ctl --launch --headless
@@ -185,17 +180,16 @@ status (agent/):
   in tooling; a run beside a build shares the cpu: confirm a new slow entry alone).
 - taste.txt: the user's verdicts in their words (text: quotes).
 - json files are pretty printed, one field a line, so diffs stay small.
-- drafts/: raw outputs of old jobs that open entries point at (linecap skips them); parked/:
-  the 4 lanes' diffs and briefs until the parked-work entry ports them and deletes it.
+- drafts/: raw outputs of old jobs that open entries point at (linecap skips them).
 - scratch/ (temporary files) and pages/ (review pages) are git ignored.
 
 playbooks: next (the self-planning loop), art (every visual, the critic role, guards),
 3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (explorer, lean,
 fuzz), ideas, play-test, zig-upgrade.
 
-kb: lean, design (the user's decisions, hard rules), directions, references (picks per asset
-from agent/reference, its catalog.txt per sheet), art-plan, art-tools (used and
-outside tools, critique methods, audio tools), art-grading, pixel-craft, 3d-pixel, mocap,
-morphs, creatures, ambience-plan, inspiration, sfx-design, sfx-refs (measured real
-recordings from agent/reference/sounds), audio, particles, ui, pad (glfw
-gamepad facts, the numbers), perf, testing, debug-view, zig-0.17, zig-spirv.
+kb: lean, design (the user's decisions, hard rules), directions, references (picks per asset from
+agent/reference, its catalog.txt per sheet), decided-against (ideas not picked), art-tools (used and
+outside tools, critique methods, audio tools), art-grading, pixel-craft, 3d-pixel, mocap, morphs,
+creatures, ambience-plan, inspiration, sfx-design, sfx-refs (measured real recordings from
+agent/reference/sounds), audio, particles, ui, pad (glfw gamepad facts and whys), perf, testing,
+debug-view, zig-0.17, zig-spirv.
