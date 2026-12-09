@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 16:28",
-      "secs": 172.924667959,
+      "at": "2026-12-09 16:51",
+      "secs": 174.29851998,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -110,10 +110,15 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 14:23",
-      "secs": 256.505,
+      "at": "2026-12-09 16:51",
+      "secs": 205.238,
       "budget": 180,
       "cmd": "zig run agent/tools/gate.zig -- --gpu",
+      "note": ""
+    },
+    {
+      "at": "2026-12-09 17:10",
+      "what": "flake: gate --gpu --full went red once in a ctl --launch (a trace from ctl.zig:105 launch, step line cut by the output filter); the rerun with no change was green. Keep the full output next time.",
       "note": ""
     }
   ]
