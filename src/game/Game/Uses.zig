@@ -19,9 +19,12 @@ pub const flare_light: items.Light = .{ .radius = 80, .color = 0xff3820 };
 pub const toss_px = 28;
 const toss_step = 4;
 pub const flare_height = 5;
-pub const bait_ticks = 20 * Game.ticks_per_second;
-// how far the bait's scent carries: past a grazer's own spot range (72), so it draws
-pub const scent_px = 112;
+// the bait is laid with full annoyance stacks, dropping one by one on the status clock
+const bait_stack_ticks = Status.rules.get(.annoyed).ticks;
+pub const bait_ticks = Status.rules.get(.annoyed).max * bait_stack_ticks;
+// a swat at the bait: how wide it is to a blow, the scent it throws off
+const bait_box_px = 6;
+const swat_wisps = 4;
 const spark_every = 9;
 const ember_every = 4;
 const scent_every = 6;
@@ -127,7 +130,6 @@ pub fn step(game: *Game) void {
             p.emit(.scent, .{ u.bait.at[0] + p.range(-2, 2), u.bait.at[1] }, 2, v);
         }
     }
-    baiting(game);
     if (mending(game) and game.tick % shimmer_every == 0) {
         const f = game.player.feet();
         const at = [2]f32{ f[0] + p.range(0, f[2]), f[1] + f[3] };
@@ -146,50 +148,29 @@ pub fn dropped(game: *Game, d: Status.Drop) void {
     game.parts.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
 }
 
-// the machines the bait's scent reaches (or the collie they follow) are baited, kept so while
-// they smell it
-fn baiting(game: *Game) void {
-    const r = &game.robots;
-    const u = &game.uses;
-    for (0..r.n) |i| {
-        if (!drawn(r.kind[i])) continue;
-        const lead = r.herd.leader(r, i);
-        const scent = smells(u, r.middle(i)) or (if (lead) |l| smells(u, r.middle(l)) else false);
-        const keep = Status.rules.get(.baited).ticks;
-        if (scent) game.statuses.add(Status.Carrier.robot(i), .baited, keep, 1);
-    }
+/// the bait's annoyance stacks: full when laid, one fewer each stack's time, none once gone
+pub fn bait_stacks(u: *const Uses) u3 {
+    return @intCast((u.bait.left + bait_stack_ticks - 1) / bait_stack_ticks);
 }
 
-// what pulls a machine this tick
-pub const Pull = enum { player, bait, away };
+pub fn bait_box(u: *const Uses) [4]f32 {
+    const half = bait_box_px / 2;
+    return .{ u.bait.at[0] - half, u.bait.at[1] - half, bait_box_px, bait_box_px };
+}
 
-// what a machine senses of the laid things: night, a burning flare lighting it or the
-// player, the bait's scent on it (or on the collie it follows)
-pub const Senses = struct { night: bool = false, lit: bool = false, scent: bool = false };
+// a machine's blow lands on the bait: it does nothing to it, only shakes the scent loose
+pub fn swatted(game: *Game) void {
+    game.parts.burst(.scent, game.uses.bait.at, 2, swat_wisps, 0.6, 0.5);
+}
 
 // the field machines that shy from a flare at night: the grazers, the crabs and the collie
 // (the tripod has lamps of its own, the banger sits at home, the kites and the pigeonhole
 // sleep or wait)
-pub fn shies_light(k: Kind) bool {
+fn shies_light(k: Kind) bool {
     return switch (k) {
         .grazer, .crab, .collie => true,
         .banger, .tripod, .kite, .pigeonhole => false,
     };
-}
-
-// the herd's animals the bait draws: the grazers and their collie
-pub fn drawn(k: Kind) bool {
-    return switch (k) {
-        .grazer, .collie => true,
-        .crab, .banger, .tripod, .kite, .pigeonhole => false,
-    };
-}
-
-// the light first (a scared machine eats no bait), then the scent, else the player
-pub fn pull_of(k: Kind, s: Senses) Pull {
-    if (s.night and s.lit and shies_light(k)) return .away;
-    if (s.scent and drawn(k)) return .bait;
-    return .player;
 }
 
 fn near(a: [2]f32, b: [2]f32, r: f32) bool {
@@ -206,26 +187,14 @@ fn lighting_flare(u: *const Uses, mid: [2]f32, me: [2]f32) ?[2]f32 {
     return null;
 }
 
-fn smells(u: *const Uses, at: [2]f32) bool {
-    return u.bait.left > 0 and near(u.bait.at, at, scent_px);
-}
-
-// the point machine i goes after this tick instead of the player's feet `me`
-pub fn target_of(game: *const Game, i: usize, me: [2]f32) [2]f32 {
+/// by night a burning flare lighting machine i or the player `me` scares a shy one off: the
+/// point it flees to
+pub fn shied(game: *const Game, i: usize, me: [2]f32) ?[2]f32 {
     const r = &game.robots;
-    const u = &game.uses;
+    if (!shies_light(r.kind[i]) or !lighting.is_night(game.hour())) return null;
     const mid = r.middle(i);
-    const flare = lighting_flare(u, mid, me);
-    const s: Senses = .{
-        .night = lighting.is_night(game.hour()),
-        .lit = flare != null,
-        .scent = game.statuses.stacks(Status.Carrier.robot(i), .baited) > 0,
-    };
-    return switch (pull_of(r.kind[i], s)) {
-        .player => me,
-        .bait => u.bait.at,
-        .away => away_from(r.row(i).senses.give_up, mid, flare.?),
-    };
+    const flare = lighting_flare(&game.uses, mid, me) orelse return null;
+    return away_from(r.row(i).senses.give_up, mid, flare);
 }
 
 // past the give up range, straight away from the light: a chase breaks off, nothing is spotted
@@ -235,19 +204,6 @@ fn away_from(give_up: f32, mid: [2]f32, light: [2]f32) [2]f32 {
     const dir = if (len < 0.001) [2]f32{ 0, 1 } else [2]f32{ d[0] / len, d[1] / len };
     const far = give_up + shy_past_px;
     return .{ mid[0] + dir[0] * far, mid[1] + dir[1] * far };
-}
-
-test "pull: every kind and every sense: the light first at night, then the scent" {
-    const t = std.testing;
-    for (std.enums.values(Kind)) |k| for (0..8) |bits| {
-        const s: Senses = .{ .night = bits & 1 != 0, .lit = bits & 2 != 0, .scent = bits & 4 != 0 };
-        const p = pull_of(k, s);
-        const shy = s.night and s.lit and shies_light(k);
-        try t.expectEqual(shy, p == .away);
-        try t.expectEqual(!shy and s.scent and drawn(k), p == .bait);
-        if (!s.scent and !(s.night and s.lit)) try t.expectEqual(Pull.player, p);
-        if (!drawn(k) and !shies_light(k)) try t.expectEqual(Pull.player, p);
-    };
 }
 
 test "away: past the give up range from where the machine stands, away from the light" {

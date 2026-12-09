@@ -1,4 +1,4 @@
-//! tests: the held consumables in play: the slow heal's clock, the flare's scare, the bait's pull
+//! tests: the held consumables in play: the slow heal's clock, the flare's scare, the bait
 
 const std = @import("std");
 const world_mod = @import("../land/world.zig");
@@ -151,31 +151,44 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
     }
 }
 
-test "the bait: a grazer goes for it, not you; once it is gone, for you again" {
+test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, you again" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     g.day_tick = noon;
     lone(&g, .grazer);
     const m = g.robots.middle(0);
     g.player.place(.{ m[0] + 60, m[1] + 30 });
-    g.uses.bait = .{ .at = .{ m[0] - 50, m[1] }, .left = 240 };
+    g.uses.bait = .{ .at = .{ m[0] - 40, m[1] }, .left = Uses.bait_ticks };
     const me = g.player.feet_middle();
-    Uses.step(&g);
-    try t.expectEqual(g.uses.bait.at, Uses.target_of(&g, 0, me));
+    try t.expectEqual(Game.Annoy.Aim.bait, aim_of(&g, 0, me));
     var nearest: f32 = 1000;
-    for (0..230) |_| {
+    var swings: usize = 0;
+    while (g.uses.bait.left > 0) {
         g.step(.empty);
-        const d = distance(g.robots.middle(0), g.uses.bait.at);
-        nearest = @min(nearest, d);
+        nearest = @min(nearest, distance(g.robots.middle(0), g.uses.bait.at));
+        swings += @intFromBool(g.robots.state[0] == .lunge);
     }
-    try t.expect(nearest < 20);
-    try t.expectEqual(Game.Uses.target_of(&g, 0, me), g.uses.bait.at);
-    for (0..20) |_| g.step(.empty);
-    try t.expectEqual(@as(u16, 0), g.uses.bait.left);
-    try t.expectEqual(me, Uses.target_of(&g, 0, me));
+    try t.expect(nearest < 20 and swings > 0);
+    try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 0, me));
 }
 
-test "the bait smelled by the collie draws its whole herd, a member far from it too" {
+test "the bait's stacks drop on the status clock, its reach with them" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    g.day_tick = noon;
+    lone(&g, .grazer);
+    const m = g.robots.middle(0);
+    const me = [2]f32{ 0, 0 };
+    g.uses.bait = .{ .at = .{ m[0] - 56, m[1] }, .left = Uses.bait_ticks };
+    const every = Status.rules.get(.annoyed).ticks;
+    for ([_]u3{ 3, 2, 1, 0 }) |n| {
+        try t.expectEqual(n, Uses.bait_stacks(&g.uses));
+        try t.expectEqual(n == 3, aim_of(&g, 0, me) == .bait);
+        g.uses.bait.left -|= every;
+    }
+}
+
+test "the bait reaching the collie draws its whole herd, a member far from it too" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     const home = g.world.robot_homes[0];
@@ -183,19 +196,38 @@ test "the bait smelled by the collie draws its whole herd, a member far from it 
     g.robots = .init(&.{ home, far }, &.{ .collie, .grazer });
     try t.expectEqual(@as(?usize, 0), g.robots.herd.leader(&g.robots, 1));
     const m = g.robots.middle(0);
-    g.uses.bait = .{ .at = .{ m[0] - 60, m[1] }, .left = 100 };
+    g.uses.bait = .{ .at = .{ m[0] - 40, m[1] }, .left = Uses.bait_ticks };
     const me = [2]f32{ 0, 0 };
-    sense(&g);
-    try t.expectEqual(g.uses.bait.at, Uses.target_of(&g, 0, me));
-    try t.expectEqual(g.uses.bait.at, Uses.target_of(&g, 1, me));
+    try t.expectEqual(Game.Annoy.Aim.bait, aim_of(&g, 0, me));
+    try t.expectEqual(Game.Annoy.Aim.bait, aim_of(&g, 1, me));
     g.robots.state[0] = .down;
-    sense(&g);
-    try t.expectEqual(me, Uses.target_of(&g, 1, me));
+    try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 1, me));
 }
 
-// one tick of the statuses and the scent, as Game.step runs them before the machines move
-fn sense(g: *Game) void {
-    var drops: [Status.capacity]Status.Drop = undefined;
-    for (g.statuses.tick(&drops)) |d| Uses.dropped(g, d);
-    Uses.step(g);
+test "machines near an annoyed one swing at it, full hits; it takes them and keeps on you" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    g.day_tick = noon;
+    const home = g.world.robot_homes[0];
+    g.robots = .init(&.{ home, .{ home[0] + 30, home[1] } }, &.{ .grazer, .grazer });
+    const m = g.robots.middle(0);
+    g.player.place(.{ m[0] - 50, m[1] + 20 });
+    const me = g.player.feet_middle();
+    const annoyed = Status.Carrier.robot(0);
+    const full = g.robots.hp[0];
+    var opened = false;
+    for (0..600) |_| {
+        g.statuses.add(annoyed, .annoyed, Status.rules.get(.annoyed).ticks, 3);
+        try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 0, me));
+        if (g.robots.alive(0)) try t.expectEqual(Game.Annoy.Aim{ .machine = 0 }, aim_of(&g, 1, me));
+        g.step(.empty);
+        g.hurt_cool = 0;
+        opened = opened or g.robots.state[0] == .open;
+    }
+    try t.expect(g.robots.hp[0] < full and opened);
+    try t.expectEqual(g.robots.hp[1], g.robots.row(1).hp);
+}
+
+fn aim_of(g: *const Game, i: usize, me: [2]f32) Game.Annoy.Aim {
+    return Game.Annoy.gather(g).aim(g, i, me);
 }

@@ -92,7 +92,7 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
     .fire_scroll = scroll("Back To Ashes", "In hand: fire bursts; hold heavy, a bomb.", .fire),
     .scare_em = held("Scare 'em", "A flare: lights a spot, scares the night off.", .flare),
     .slowheal = held("Slowheal", "Heals three hearts, slowly.", .mend),
-    .ragebait = held("Ragebait", "Grazers and the herd go for it.", .bait),
+    .ragebait = held("Ragebait", "Machines nearby swing at it.", .bait),
 });
 
 // a consumable used from the left hand: it sits in a quickslot, E uses one

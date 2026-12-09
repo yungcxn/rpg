@@ -1,4 +1,3 @@
-{"at":"2026-12-07 03:32","id":"dialogue-two-pages","title":"no speech is long enough to turn a page: write one","how":"merged lane small-game"}
 {"at":"2026-12-07 03:32","id":"small-game","title":"small-game: four short game fixes from the worklog","how":"merged lane small-game"}
 {"at":"2026-12-07 10:13","id":"leopard-game","title":"the leopard form in the game","how":"merged lane leopard-game; nothing to build"}
 {"at":"2026-12-07 10:13","id":"fatigue","title":"Fatigue: per-face cracks and hardening on machines, 3 pips above","how":"merged lane fatigue, glint kept; nothing to build"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-09 14:03","id":"cast-read-2","title":"read aloud round 2: the hair and the pink spot behind the head","how":"built in main: the cast kit hides player HEAD and marks the neck as player.py; both scrolls rerasterized; page cast-strike; nothing to build"}
 {"at":"2026-12-09 14:03","id":"strike-polish","title":"strike: smooth ring from charge to release, charged strike as bolts","how":"built in main: the closing ring starts at the charge ring and tightens, echo bolts (0 to 2 by charge) strayed in place and time; page cast-strike; nothing to build"}
 {"at":"2026-12-09 14:10","id":"cast-strike-review","title":"review: read aloud round 2 (hair fixed) and the strike polish","how":"answered: nice, done, no new round; the pink cape highlight on the up strips painted red; nothing to build"}
+{"at":"2026-12-09 16:24","id":"machine-infighting","title":"annoyance status and machine against machine attacks (Reach)","how":"built in main: Game/Annoy.zig aims each machine (flare, nearest annoyance source, player), blows land on the aim, bait = 3 decaying stacks, Hits.machine_blow shared by lunge, blast, beam; next: annoy-look"}

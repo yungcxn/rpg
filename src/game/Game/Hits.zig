@@ -201,6 +201,16 @@ pub fn hit_machine(
     return taken;
 }
 
+/// machine j struck by another's blow, blast or beam from `from`: a full hit through its poise;
+/// felled it falls as a player's blow would fell it
+pub fn machine_blow(self: *Game, j: usize, harm: u8, from: [2]f32, sparks: usize) void {
+    const r = &self.robots;
+    if (!r.alive(j)) return;
+    const at = r.middle(j);
+    Effects.spark_off(self, at, at[1] + Game.feet_dy(r.kind[j]), from, sparks);
+    if (r.hit(j, from, harm, r.row(j).poise) == .down) wreck(self, j);
+}
+
 /// machine i falls: the down sound, scrap and oil burst off, its wreck sound, maybe a soda
 pub fn wreck(self: *Game, i: usize) void {
     const m = self.robots.middle(i);

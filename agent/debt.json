@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 14:23",
-      "secs": 176.683437279,
+      "at": "2026-12-09 16:28",
+      "secs": 172.924667959,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -93,8 +93,8 @@
       "note": "again 2026-12-08: two test binaries red, no test named, green on rerun"
     },
     {
-      "at": "2026-12-09 13:34",
-      "secs": 23.475,
+      "at": "2026-12-09 16:21",
+      "secs": 23.407,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
