@@ -29,7 +29,7 @@ pub const step_ticks = wind.wind_ticks;
 // what a kind loses a step, in 256ths (half lives about 6 s smoke, 3 s dust, 4 s mist, 3.5 s
 // chaff, 9 s scent and musk), and the share that spreads to the rows above and below
 const thin_256: Lanes = .{ 3, 6, 4, 5, 2, 2, 0, 0 };
-const spread_256: Lanes = .{ 24, 16, 24, 12, 32, 32, 0, 0 };
+const spread_256: Lanes = .{ 18, 12, 18, 9, 32, 32, 0, 0 };
 // a cloud holds still under this much wind (px a tick, `particles.blown`): the calm day's
 // breeze barely stirs it, a gust or a windy spell carries it
 pub const hold_px = 0.1;
