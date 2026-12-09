@@ -194,6 +194,13 @@ combat:
   (whole cells for 7 classes x 3 looks would pass the sheet's u8 tile range).
 - weapon balance (the user 2026-12-07): stats balanced across all classes; reach and size are
   paid for: a huge weapon (Boulderhead) costs much stamina for its huge reach.
+  The rules (the user 2026-12-09, q and a, confirmed; model: fight/combat/balance.zig): every
+  class's light chain within 15% of the sword's damage per second; stamina per hp rises with the
+  ground a hit covers (reach x sweep). hp scale x4: every damage and every mob hp times 4, a
+  level +1 a hit (about +20% a level for every class; integer damages 1 to 3 had no room to
+  balance 7 classes, and +1 a hit gave 40 to 80% a level, most to the fast ones). Wren's machine
+  bonus only on its finisher and lunge (on every hit it dealt 2.5x the others: nearly every foe
+  is a machine).
 - weapon sounds (the user 2026-12-07): "really nice and fitting and satisfying sounds" for the
   weapon levels: each class and level its own swing and hit, told from its look (the billhook's
   hook tear, the girder's rivet clang, Wren's fire, the millstone's grind, the magnet's hum).
@@ -204,6 +211,23 @@ combat:
   no weapon arts (the user 2026-12-06: "i thought heavy is that"): the heavy is a class's
   signature; chargeable or not is a flag per attack type; the tree _art nodes need new perks;
   about 12 moves a class, at most 5 new body motions (kb/combat-plan.txt).
+- class perks (the user 2026-12-09, q and a; the first options were "not creative enough", "way
+  crazier"): each class's level 3 node (its _art node: the level 3 look, +1 damage) adds one
+  perk that deepens the class's own specialty, no new move. Hedgecutter Hedge wall: a honed
+  finisher throws up a 3 tile line of cut brambles along its swing for 5 s, machines cannot
+  pass and walking in snags them for thorn damage. Bridgebreaker Long collapse: a guard its
+  heavy breaks stays open twice as long (Rock cracker, the tier 1 rock gate, leaves the node).
+  Wren Fire swift: the lunge after a parry sets the target burning, 1 stack of the fire
+  scroll's burn. Shepherd's Reach (the user's idea): Ragebait's baited becomes annoyance on the
+  status table; a Reach hit adds a stack (max 3, 3 s each), machines within 32 / 48 / 64 px (by
+  stacks) turn their lamps on the annoyed one and attack it instead of the player: the
+  shepherd's crowd control; it needs machine against machine targeting and hits. Shears (the
+  user's idea): a back hit adds a stun stack (max 3), stunned 0.5 s per stack held, lamp dark;
+  hits during a stun add none (no stunlock); no riposte (that stays the poise break's).
+  Boulderhead Millstone roll: the charged heavy lets the stone off the mast on its rope, it
+  rolls 3 tiles like a wheel knocking everything aside, then is reeled back. Well Chain
+  Wrecking ball: a pulled small machine stays on the hook, the next heavy swings it round the
+  player through everything near, then lets it fly.
 - magic only from scrolls (2026-12-06: "scroll is a weapon like dark souls and attack is then
   mage attack, no mage button anymore"): a scroll is a right hand weapon, the attack keys cast
   its spells; mana by landing blade hits. The saber is an old world relic, quick, more damage
@@ -257,14 +281,15 @@ statuses (the user 2026-12-07, q and a; none built yet):
   by the distance the target moves (blood through the veins), never in pulses; burn (fire
   scroll), charge (thunder, to design), Dreck's Gunk (jammed joints, below).
   Buffs on the same table (Slowheal, Ragebait, cards).
-- status core (the user 2026-12-08, q and a, confirmed): slowness takes 25% of move and attack
-  speed a stack (2 stacks 50%), a stack 3 s (level 1 2 s); a weak mob stacks one higher, an
-  immune one takes none. Mobs and the player carry statuses on one table. Look: a pip per stack
-  beside Fatigue's, a 1 step tint toward the status colour, sparse own particles (slowness: a
-  slow mist trickling down). Slowheal becomes the player's mend buff, Ragebait marks the mobs it
-  lures as baited, both on the table. Slowness weaknesses (2026-12-08): crab weak (many little
-  sprung legs, the cold mist stiffens the springs), tripod weak (three long jointed legs), kite
-  immune (it rides the wind on its reel, the mist sinks below it); the rest normal.
+- status core (the user 2026-12-08, q and a, confirmed): slowness takes 25% of move and attack speed
+  a stack (2 stacks 50%), a stack 3 s (level 1 2 s); a weak mob stacks one higher, an immune one
+  takes none. Mobs and the player carry statuses on one table. Look: a pip per stack beside
+  Fatigue's, a 1 step tint toward the status colour, sparse own particles (slowness: a slow mist
+  trickling down). Slowheal becomes the player's mend buff, Ragebait marks the mobs it lures as
+  baited (annoyance since 2026-12-09, class perks), both on the table. Slowness weaknesses
+  (2026-12-08): crab weak (many little sprung legs, the cold mist stiffens the springs), tripod weak
+  (three long jointed legs), kite immune (it rides the wind on its reel, the mist sinks below it);
+  the rest normal.
 - status tints (the user 2026-12-08, q and a): still the 16 colors, a tint swaps each for
   another of them (a map per status: cold for slowness, sap toward green for poison, burn,
   charge, Dreck's later). Room: the gbuf pixel record grows R16G16 to R16G16B16A16 for a 3 bit
