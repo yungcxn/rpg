@@ -2,11 +2,11 @@ sound: make a chip sound effect
 
 Sources: kb/sfx-design.txt (sfxr presets, snes/gba habits; techniques only).
 
-1. Add a name to Sfx in src/game/audio/sounds.zig and its recipe to segments: a list of
-   synth.Segments (pulse with duty 0.125/0.25/0.5, triangle, noise; pitch and volume
-   slide linearly per segment, 16 bit). The build renders them (tools/sfx.zig) into the
-   file sfx.zig embeds; the level carries across segments, the last one fades out.
-   Gains and pans stay in sfx.zig. Tests: every sound reads 0 clicks (meter), held notes
+1. Add a name to Sfx in src/game/audio/sounds.zig and its recipe (audio/sounds/<topic>.zig, blocks
+   in sounds/recipe.zig) to segments: a list of synth.Segments (pulse with duty 0.125/0.25/0.5,
+   triangle, noise; pitch and volume slide linearly per segment, 16 bit). The build renders them
+   (tools/sfx.zig) into the file sfx.zig embeds; the level carries across segments, the last one
+   fades out. Gains and pans stay in sfx.zig. Tests: every sound reads 0 clicks (meter), held notes
    hit their pitch (sfx.zig).
 2. Start from the recipe table in the kb: punch = a short first segment louder than the
    next; arpeggio = a second segment at a pitch factor (fourth x1.335, fifth x1.5);

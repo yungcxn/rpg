@@ -102,7 +102,7 @@
     {
       "at": "2026-12-08 11:42",
       "what": "flake: the pre-commit full gate (--gpu --full) went red once on 2026-12-08 with the step hidden (the save point line tails 3 lines); the same tree was green in gate --gpu and gate --gpu --full right after. The gate keeps no per step log: add one if it repeats.",
-      "note": ""
+      "note": "again 2026-12-09 (docs only tree, the step cut by a tail; rerun green): entry gate-fail-log"
     },
     {
       "at": "2026-12-08 23:18",

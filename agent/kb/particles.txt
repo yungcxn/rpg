@@ -1,63 +1,21 @@
-particles: what costs time to find again about src/game/land/particles.zig and src/game/land/air.zig
+particles: what costs time to find again (the consts are in land/particles.zig,
+land/air.zig and the engine's spirv/wind.zig)
 
-sheet (rows 6-9, 16 px cells, shape origin pixel at 2,13 of its cell):
-- shape i sits at col i / 8 * 32 + i % 2 * 16 + color, row 6 + i % 8 / 2; col 0 of each
-  half row (color clear) stays empty. cols 0-31: dot wide tall blob slash lash plus seed;
-  cols 32-63: leaf tilt (row 6), edge (row 7); row 7 cols 48-63 and rows 8-9 cols 32-63
-  are free for 5 more shapes. normals flat at height 0 under them (assets/derived.txt).
-- two tone shapes: seed's side pixel is palette.warm of its color, leaf / tilt / edge's
-  shade pixel the ramp step down. a mirrored cell (flip) puts the origin pixel at x 13.
-
-light (2026-12-03): particles are flat, lit like the ground under the drawn pixel; shade
-(sky light only) is one ramp step down. peach goes down to pink: pale dust in tree or
-cloud shade read pink. dust is snow (4 blobs, a dot) then a sand dot now, same sizes as
-before: sky gray blue in shade. the critic liked the pink in shade better (warm like the
-path); the user picks on ~/Documents/rpg-review/2026-12-03-ambient step 5. check any pale
-particle color against its ramp step down.
-
-wind (one wind, lane wind 2026-12-03; was a two sine breathing, 3.7 s and 11.9 s):
-- engine.wind.blow(tick, x, y, strength) = gust(tick, x, y) times weather.State.gusts()
-  (1 calm, 2 a full windy spell, what main.zig hands the shaders); the shaders, the
-  particles (particles.wind_at routes to it) and the ambience beds read the same value.
-  sign = the way the grass leans; it always blows west (gust < 0), changing every 6
-  ticks (wind.wind_ticks).
-- gust = a breeze of 0.06-0.32 (value noise knots every 20 s) plus gust events: a hashed
-  slot every 3 s holds one in 38 of 64 (0.5-2 s rise, 2-6 s fall, peak 0.12-1 drawn
-  squared, so most are weak), covering a band of rows (120-240 px of a 400 px repeat),
-  rolling west at 40 px a s. no state; the strongest of the last 4 slots wins.
-- measured (wind.zig tests, 20 min a spot): envelope autocorrelation under 0.35 at 2-60 s
-  lags (the proof asks < 0.5); calm: a px of lean 8 % of the time, 3.5 gusts a minute;
-  windy: 40-50 % (20 s windows swing from 11 % to 55 %: lulls are real).
-- light kinds (spec .wind: speck, mote, leaves, ember) ease their x speed toward
-  particles.blown = wind_at 0.5 px a tick: a slow west drift, swept along in a gust.
-- leaves let go when the crown top leans a px further (air.tips: |lean| grows, 0.45 and
-  0.9 as the shaders bend it); air.spawn returns air.Crowns (how many crowns are heard,
-  their side, how much of them just tipped) and the rustle swells on that same tick.
-
-leaves (air.zig, particles .leaf_lime .leaf_sand .leaf_orange .leaf_rust, 3:3:2:2):
-- shapes: leaf 4 px face, tilt 3, edge 2, each with a stem pixel the ramp step down below
-  left of the origin (5 / 4 / 3 px; the critic read 2-3 px leaves as specks at 1x).
-- fall at 0.3 px a tick (7/8 to 9/8 per leaf), a 3.5 px swing every 64 ticks, sinking
-  fastest through the middle and rising a little at the ends (falling leaf flutter);
-  rockers tilt and mirror at the turns, tumblers (vary bit 0) turn over twice a swing and
-  show the paler back (ramp step up, catching the sun). they start 20-31 px under the
-  crown top (high starts died in the air). life 205-245: the fall takes 90-170 ticks,
-  then it lies, turns, goes edge on and ends a dark dot.
-- sources: world.trees (lone and the south band) and every other prop on the north, west
-  and east forest rims, within 192 x 140 px of the player; at most 24 leaves, the air
-  stops at 96 particles (64 slots kept for hits, dust and rain).
-- slynyrd pb33 fakes a flip by cutting a 2x2 in half; here three shapes and a mirror.
-
-motes (air.zig, particles .speck: 1 px, snow mostly, peach and sand): by day 7.5-18.5 h
-only, none in rain; one in 8 ticks on open grass in view (half in fog), at most 16 (40
-while streams run). streams: when |blown| passes 0.35 a run of 5-9 motes sets off at the
-head of the gust, 2-4 px apart, at its speed; every 6 ticks 1 random spot in view is
-tried, 4 in a full windy spell. seed fluff (.mote) moved here from Game.zig unchanged,
-now on the wind.
-
-counts (tests in air.zig, the one wind 2026-12-03): by the lone tree a minute: calm 6
-leaves, windy 25 (the old breathing wind: 26 and 82 a minute, its lean toggled every few
-s); west rim 34 a minute (many props in reach, few in view at once); far from trees 0.
-day meadow 20 s: 100 motes and 32 seeds, windy 123 (34, a stream of 9 in one tick);
-night and rain 0.
-pool: 16 B a particle, 160, 2576 B (tick and gusts added, 2568 before).
+- light (2026-12-03): particles are flat, lit like the ground under the drawn pixel; shade is
+  one ramp step down. Peach goes down to pink: pale dust in tree or cloud shade read pink; the
+  user picked gray blue over pink (taste.txt 2026-12-03 ambient): dust is snow then a sand dot.
+  Check any pale particle color against its ramp step down.
+- wind (one wind, was a two sine breathing): it always blows west, a new value every 6
+  ticks; the shaders, particles and ambience beds read the same wind.blow. Measured
+  (wind.zig tests, 20 min a spot): envelope autocorrelation under 0.35 at 2-60 s lags;
+  calm: a px of lean 8 % of the time, 3.5 gusts a minute; windy: 40-50 % (20 s windows swing
+  11 % to 55 %: lulls are real).
+- leaves: a 2-3 px leaf read as a speck at 1x (the critic), so 5 / 4 / 3 px; high starts
+  died in the air, so they start 20-31 px under the crown top; tumblers show the paler back
+  (ramp step up); falling leaf flutter: sinking fastest in the middle. slynyrd pb33 fakes a
+  flip by cutting a 2x2 in half; here three shapes and a mirror.
+- leaves let go when the crown top leans a px further and the rustle swells that same tick.
+- counts (tests in air.zig, the one wind): by the lone tree a minute: calm 6 leaves, windy
+  25 (the old wind: 26 and 82); west rim 34 a minute; far from trees 0. Day meadow 20 s: 100
+  motes and 32 seeds, windy 123; night and rain 0. The air stops at 96 particles (64 slots
+  kept for hits, dust and rain).

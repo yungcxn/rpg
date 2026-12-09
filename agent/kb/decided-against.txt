@@ -1,0 +1,80 @@
+decided against: ideas looked at and not picked, one why line each (the user 2026-12-06:
+unpicked ideas live here, not open in the kb). Reopen only with a new reason.
+
+enemy seeds (kb/enemy-concepts.txt, 2026-12-03)
+- sower (seed drill, thorn hedges): lasting hedges grief a small map; dynamic solid tiles.
+- repeller (ultrasonic, crickets hush): its tell is sound only; the invisible stalker is a trope.
+- lightning rod: storms are rare, too little play; a rare storm event later.
+- tedder (hay rake flings terrain): a good rule on a weak silhouette.
+- plough and harrow (spiked roller on a chain): alttp's ball and chain trooper again.
+- tidy (street sweeper rebuilds machines): a necromancer in a broom skirt; chasing healers bores.
+- surveyor (stakes and string lines): merged into the kite's line, then the tripod body.
+- signal (traffic light punishes moving): known trope, red clashes with the lamp code.
+- relay mast (alarm hops mast to mast): no fight of its own; an alarm for the ruins later.
+- drain eel (puddles after rain): the pike in a puddle; its rain rule may join the pike.
+- filament moths (dim the lantern): a swarm whose only threat is dark; weak alone.
+- cicada molter (armor, decoy shell): two bodies per kill; breaking armor is the darknut's.
+- shadow tarp (a shadow with no caster): the grab from above is the wallmaster's.
+- pump jack (nodding oil donkey): a rhythm hazard, not a creature.
+- combine (header reel): boss size, later. center pivot (irrigation arm): a rotating bar.
+- impact sprinkler: a turret; its tick rhythm went into the banger.
+- claw crane: the wallmaster again. dish hound: the blind hunter trope.
+- water tower strider: the tripod trope. scarecrow mover: a tell, became the banger's bird silence.
+- fencer (posts and pulsed wire): the pylon spider in other clothes; give the spider its pulse.
+- pod touched (infection through a herd): reads only with lore.
+- glint pack (mirror flashes pass an attack token): replaced by the murmuration, a group of a
+  wholly other shape.
+- icebox (freezer croc, shade as water): the shade idea went to the pike's shadow strike.
+- lyre (records and replays your moves): a mechanic, not a creature living its own life (the
+  user's design.txt pick left it out).
+
+death screen concepts (kb/death-screen.txt, 2026-12-04; the user took still air)
+- after hours (the day goes on without you): richest, costs the most.
+- last light (night falls where you lie): a fade to black in disguise, eyes in the dark a
+  cartoon gag. red on the wind (the cape flies home): journey and flower own cloth on the wind.
+  lost carrier (the dish loses you): static is a cliche; its tone drifting out of tune is the
+  good part, kept for the tuner. pulled up (the view from the station): alttp's map zoom, the
+  costliest, a lore claim.
+- strains (the signal tries every form): the most this game's own, but waits on the forms and
+  a lore yes; fast swaps read as a bug at 1x.
+
+tripod beam drawing (sight stalker spec, 2026-12-04): one sprite a pixel (~200 a beam) and a gpu
+line primitive (an engine change for one enemy) rejected; chunks of beam cells that start on
+the exact line pixel (error under 1 px, <= 11 sprites a 160 px beam) picked.
+
+morph sound kit (kb/morph-detail.txt, 2026-12-04; the user took kit A)
+- kit B, own sounds per form per event: form x surface x foot = 40+ sounds for steps alone.
+- forced change back costs: B the human stands winded 30 ticks (no stamina regen; stays open
+  for a feel test), C stamina to 0.
+
+hands options not picked (kb/hands-tree.txt q1-q7, 2026-12-04; the user took the agent's rec)
+- q1 b: the weapon plus a held special both live in the left hand: a sixth hand key, two things
+  drawn in one hand; a (one ring, the torch trade at night) picked.
+- q2 b: a ring of up to 4 kinds picked in the bag (souls quick slots): pays only at 6+ kinds.
+- q3 b: souls use, the item spent at the start (harsh with finite food); c: instant (zelda),
+  brings back the free heal the user removed.
+- q4 b: pad d-pad left for the left hand: reads literally, breaks the souls habit.
+- q5 a: every form uses it at its own speed; b: human only (heal before you change) punishes
+  long wolf fights; c per form as data picked.
+- q7 a: no respec (punishes trying late forms); c: a rare found item resets a branch (a fourth
+  find); b free respec at the well picked: the limit is the enhancer count, not the undo.
+
+mob specialties not picked (kb/mob-specialties.txt, 2026-12-05; the user took the A picks)
+- grazer Startle (hit from behind or grazing, it bolts along its facing): close to Turnabout.
+- crab Lopsided (the big claw shields a side, slow pivot): overlaps Turnabout.
+- collie The Eye (frozen while faced, drives at your back): Shed picked.
+- kite Slack Cut (cut the wire only while slack): already in the spec; Snag (the taut line flings
+  bodies to the reel): a third use the herd against itself.
+- pigeonhole Mis-Sort (one kind per slot row, a wrong kind jams it): a 2x2 slot lamp may not tell
+  three kinds apart at 1x.
+
+generic features not picked (kb/features.txt, 2026-12-04; answers in that file)
+- lock on: a hard lock on a key and R3 (souls) not now; the soft assist picked (a hard lock for
+  big creatures stays the agent's later idea).
+- progression: a souls currency from machines buying levels; zelda pieces plus the tree picked.
+- difficulty: assist switches in settings (the agent's rec); the user: one difficulty, no assists.
+- tutorial: one time prompts with the device's glyphs (the agent's rec with signs); the user:
+  signs in the world only.
+- platforms: windows (an audio backend, no os.linux calls); the user: linux only.
+- localisation: english strings left in code; a string table picked, english the default.
+- minimap: a corner minimap (no room in 320x180); a full map screen later.
