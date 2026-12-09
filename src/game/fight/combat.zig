@@ -89,6 +89,11 @@ pub const Move = enum(u8) {
     // Dreck's: held light after the chain keeps stabbing; the stuck heavy's second press rips
     flurry,
     rip,
+    // Well Chain's: held light after the chain whirls on; a landed cast reels a small thing
+    // in, or leaps the player to a big one (Game/WellChain.zig)
+    whirl,
+    reel,
+    leap,
     // only a branch reaches these (branches.zig)
     late_light,
     late_heavy,
@@ -182,6 +187,8 @@ pub const Motion = enum(u8) {
     chain_whirl,
     chain_cast,
     chain_reel,
+    chain_slam,
+    chain_leap,
     // the moon sword's own heavies: a rising two handed cleave, a broad low sweep
     cleave,
     broad_sweep,
@@ -218,6 +225,11 @@ pub const Spec = struct {
     sweep: f32 = 26,
     // px per tick the player steps forward while the blade is out
     step: f32 = 0.5,
+    // px per tick the stick walks the body while the move runs (Well Chain's whirl)
+    walk: f32 = 0,
+    // px half a side of a blow that lands only around the reach's end (the slam's shock ring);
+    // with no reach it lands all around the feet (the whirl); 0: the plain reach box
+    area: f32 = 0,
     stamina: f32 = 0,
     mana: f32 = 0,
     cast: Cast = .none,
@@ -300,7 +312,27 @@ pub const Class = struct {
     // the attack key charges while held in any mode, its release goes off at the level the
     // hold reached (`Move.level1` on; the cyborg's cannon and punch)
     released: bool = false,
+    // each light in a row comes sooner and reaches further, up to `momentum_steps`; any other
+    // move or a pause drops it (Well Chain)
+    momentum: bool = false,
 };
+
+pub const momentum_steps = 3;
+pub const momentum_ticks = 1;
+pub const momentum_px = 2;
+
+// a light at `steps` of momentum: its wind up and every window after it that many ticks
+// sooner, its reach further
+pub fn hastened(s: Spec, steps: u2) Spec {
+    const k: u16 = @as(u16, steps) * momentum_ticks;
+    var out = s;
+    out.windup -= k;
+    out.chain_from -|= if (s.chain_from == never) 0 else k;
+    out.cancel_from -|= if (s.cancel_from == never) 0 else k;
+    out.cancel_hit -|= if (s.cancel_hit == never) 0 else k;
+    out.reach += @as(f32, @floatFromInt(steps)) * momentum_px;
+    return out;
+}
 
 // the lance's curves: fast first, slower after, at 1 the whole way
 pub const Ease = enum(u8) { cubic, quart, expo };
@@ -419,6 +451,8 @@ fn class(comptime c: Class, comptime deltas: anytype) Class {
     }
     const own = lights[0..c.lights];
     for (own, 0..) |m, k| out.moves.getPtr(m).chain = own[(k + 1) % own.len];
+    if (c.momentum) for (own) |m| if (out.moves.get(m).windup <= momentum_steps * momentum_ticks)
+        @compileError(@tagName(m) ++ ": no wind up left at full momentum");
     const last = own[own.len - 1];
     out.moves.getPtr(.riposte).damage = riposte_heavies * out.moves.get(.heavy).damage;
     for (std.enums.values(Move)) |m| {
@@ -812,6 +846,9 @@ const archetype = Table.init(.{
     .back_cut = moves_of.back_cut,
     .side_cut = moves_of.side_cut,
     .finisher = moves_of.finisher,
+    .whirl = unreleased,
+    .reel = unreleased,
+    .leap = unreleased,
     .level1 = unreleased,
     .level2 = unreleased,
     .level3 = unreleased,
@@ -819,7 +856,7 @@ const archetype = Table.init(.{
     .level5 = unreleased,
 });
 
-// a release move of a class that charges no arm: never started
+// a move the class never starts: a release with no arm, another class's own
 const unreleased: Spec = .{ .windup = 0, .active = 0, .recover = 1, .motion = .shoot };
 
 // slow and wide, hits hard and breaks bars (lights 2 poise, heavies 6, charged 12), armored

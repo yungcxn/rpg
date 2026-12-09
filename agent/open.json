@@ -17,38 +17,6 @@
   ],
   "jobs": [
     {
-      "id": "chain-class",
-      "title": "chain class and its perk: Well Chain Wrecking ball",
-      "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
-      "after": [],
-      "notes": [],
-      "est": 600,
-      "begun": "2026-12-09 02:40",
-      "subs": [
-        {
-          "id": "combat-chain",
-          "title": "chain class: motions, 3 level blades, sounds, pull, the chain drawn",
-          "state": "ready",
-          "notes": [
-            "levels bucket hook, grapnel, crane magnet (weapon-levels-4 merged in 12-09)",
-            "band rows 64-79 cols 104-207",
-            "plan agent/scratch/weapon-levels-4.txt; looks agent/drafts/weapon-look-4"
-          ]
-        },
-        {
-          "id": "perk-wrecking-ball",
-          "title": "class perk: Well Chain Wrecking ball",
-          "state": "ready",
-          "notes": [
-            "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-            "a pulled small machine stays hooked; the next heavy swings it round, then throws it"
-          ]
-        }
-      ]
-    },
-    {
       "id": "daggers-class",
       "title": "twin daggers class and its perk: Shears stun on back hits",
       "topic": "weapons",
@@ -126,6 +94,77 @@
       ],
       "est": 300,
       "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "chain-class",
+      "title": "chain class and its perk: Well Chain Wrecking ball",
+      "topic": "weapons",
+      "state": "ready",
+      "at": "2026-12-09 20:05",
+      "after": [],
+      "notes": [],
+      "est": 600,
+      "begun": "2026-12-09 02:40",
+      "subs": [
+        {
+          "id": "chain-moves",
+          "title": "chain moves: specs, momentum, held whirl, cast and pull by size, slam",
+          "state": "done",
+          "notes": [
+            "kb/design.txt Well Chain moves (2026-12-09)",
+            "balance: fight/combat/balance.zig band"
+          ]
+        },
+        {
+          "id": "chain-bodies",
+          "title": "chain bodies: lash, back, whirl, cast, reel, slam, 4 facings (blender)",
+          "state": "ready",
+          "notes": [
+            "refs picked: kb/references.txt Well Chain (folder thin: ref-redo waits)",
+            "lash, back, whirl, cast, reel, slam (+leap borrows lunge?) at most 5 new: ask",
+            "looks agent/drafts/weapon-look-4 (result.txt Well Chain); band rows 64-79 cols 104-207"
+          ]
+        },
+        {
+          "id": "chain-looks",
+          "title": "chain heads by level: bucket hook, grapnel, crane magnet; smears, hits",
+          "state": "ready",
+          "notes": [
+            "blade_pack weapons 6 to 7, blade_looks Weapon chain, hits, chain specs per arc",
+            "looks agent/drafts/weapon-look-4 (result.txt Well Chain)"
+          ]
+        },
+        {
+          "id": "chain-draw",
+          "title": "the chain drawn live: links hand to head, length by cast and reel, sag",
+          "state": "ready",
+          "notes": [
+            "hand and tip per frame from the chain specs into the pack blob; links as sheet cells",
+            "head: spec tip on lashes, WellChain stop/flown on cast, reel and leap; sag in recover"
+          ]
+        },
+        {
+          "id": "chain-sounds",
+          "title": "chain sounds per level: lash, whirl, cast, reel rattle, slam, hits",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "chain-review",
+          "title": "review page: the Well Chain whole (moves at 1x and 8x, sounds)",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "perk-wrecking-ball",
+          "title": "class perk: Well Chain Wrecking ball",
+          "state": "ready",
+          "notes": [
+            "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+            "a pulled small machine stays hooked; the next heavy swings it round, then throws it"
+          ]
+        }
+      ]
     },
     {
       "id": "complexity",

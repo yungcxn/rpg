@@ -127,6 +127,8 @@ landed: bool = false,
 // ticks a stuck blade has waited in its mob (Spec.stick)
 stuck: u16 = 0,
 charge_from: Move = .light1,
+// lights in a row of a momentum class (combat.Class.momentum), 0 after any other move
+momentum: u2 = 0,
 since_roll: u16 = std.math.maxInt(u16),
 running: u16 = 0,
 events: Events = .{},
@@ -276,6 +278,10 @@ fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
         const px = move_spec.step + move_spec.lance_step(self.mode_ticks);
         self.move_by(.{ ahead[0] * px, ahead[1] * px }, solid);
     }
+    if (move_spec.walk > 0 and (input.x != 0 or input.y != 0)) {
+        const way = direction(input.x, input.y, self.dir);
+        self.move_by(.{ way[0] * move_spec.walk, way[1] * move_spec.walk }, solid);
+    }
     const ticks = self.mode_ticks;
     if (move_spec.held != null and self.buffered == .none and self.hold and
         ticks == move_spec.chain_from) self.buffered = .light;
@@ -358,7 +364,7 @@ fn charging(self: *Player, input: Input) bool {
         self.charge_from
     else if (held < combat.charge_full) short else .charged;
     self.move = into;
-    self.mode_ticks = combat.spec(self.fighter(), into).windup;
+    self.mode_ticks = self.spec().windup;
     if (into != self.charge_from) {
         self.events.started = into;
         const paid = combat.spec(self.fighter(), self.charge_from).stamina;
@@ -483,6 +489,10 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
         return true;
     };
 
+    const in_row = self.mode == .attack and combat.is_light(self.move);
+    const quickens = combat.classes.getPtrConst(self.fighter()).momentum and combat.is_light(move);
+    const step_up = @min(combat.momentum_steps, self.momentum +| 1);
+    self.momentum = if (quickens and in_row) step_up else 0;
     self.set_mode(.attack);
     self.mode_ticks = 0;
     self.move = move;
@@ -498,7 +508,19 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
 }
 
 pub fn spec(self: *const Player) combat.Spec {
-    return combat.spec(self.fighter(), self.move);
+    const s = combat.spec(self.fighter(), self.move);
+    if (self.momentum == 0 or !combat.is_light(self.move)) return s;
+    return combat.hastened(s, self.momentum);
+}
+
+/// the game turns the running move into `move` from its start, no press and no cost (Well
+/// Chain's landed cast: the reel or the leap)
+pub fn follow(self: *Player, move: Move) void {
+    self.move = move;
+    self.mode_ticks = 0;
+    self.landed = false;
+    self.hold = false;
+    self.buffered = .none;
 }
 
 pub fn fighter(self: *const Player) Weapon {
@@ -690,6 +712,11 @@ pub fn sword_box(self: *const Player) ?[4]f32 {
 pub fn reach_box(self: *const Player, s: combat.Spec) [4]f32 {
     const f = self.feet();
     const mid = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
+    if (s.area > 0) {
+        const ahead = direction(0, 0, self.dir);
+        const at = [2]f32{ mid[0] + ahead[0] * s.reach, mid[1] + ahead[1] * s.reach };
+        return .{ at[0] - s.area, at[1] - s.area, s.area * 2, s.area * 2 };
+    }
     const half = s.sweep / 2;
     return switch (self.dir) {
         .right => .{ f[0] + f[2], mid[1] - half - blade_rise_side, s.reach, s.sweep },

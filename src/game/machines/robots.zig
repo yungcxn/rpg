@@ -784,6 +784,23 @@ pub const Robots = struct {
         r.aim[i] = scale(unit(.{ to[0] - mid[0], to[1] - mid[1] }), px / carried);
     }
 
+    /// a hooked machine (Well Chain's reel) drawn `px` this tick toward `to`, held staggered
+    /// for `ticks` more once the reel lets go
+    pub fn reel(
+        r: *Robots,
+        i: usize,
+        to: [2]f32,
+        px: f32,
+        ticks: u8,
+        solid: *const grid.Solid,
+    ) void {
+        r.state[i] = .stagger;
+        r.timer[i] = @max(r.timer[i], ticks);
+        r.aim[i] = .{ 0, 0 };
+        const mid = r.middle(i);
+        r.move(i, scale(unit(.{ to[0] - mid[0], to[1] - mid[1] }), px), solid);
+    }
+
     /// hp a status drains (poison): no blow, no poise or stagger; true when it falls
     pub fn drain(r: *Robots, i: usize, hp: u8) bool {
         if (!r.alive(i) or hp == 0) return false;
