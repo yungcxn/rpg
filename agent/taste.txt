@@ -611,3 +611,12 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   its trail doesnt make sense. and i would like to have a lightning strike to be chargeable and
   the charge determines the distance from me to the striking point and the strike radius."; then:
   "sound are ok. review done"
+2026-12-09 scrolls round 3 and the read aloud (pages scrolls-3, cast-read): "okay scrolls 3 is done,
+  no new round. id like you to make the charge and release animation of the target circle smoothers
+  its not smoothly going from the going-far-animation over into the gettings-smaller-and-ready-to-
+  release circle. and id like to have the thunder be different when charged, you could do 2 to 3
+  differently thick thunders or just multiple them on spot with a bit of misalignment in spot and
+  time (better idea). and the read alout animation is nice but the hair is fully bugged and a
+  pinkish spot appeared behind my head. i want a next round for that one tho. review done proceed"
+2026-12-09 read aloud round 2 and the strike polish (page cast-strike): "okay but whats this pink
+  square? remove that, no new round, we're done its nice."

@@ -17,15 +17,22 @@ const flicker_ticks = 3;
 pub fn add(dyn: *Dynamic, game: *const Game) void {
     for (game.thunder.strikes) |s| {
         if (s.left == 0) continue;
+        // let go, the ring goes on from where and how wide the charge left it, then tightens
+        // toward the beat, flickering faster as it closes
         const r = Thunder.radius(game, s.charge);
         const closing = @as(f32, @floatFromInt(s.left)) / Thunder.delay;
-        ring(dyn, s.at, r * (1 + 0.6 * closing), if (s.left % 2 == 0) .snow else .sky);
+        const beat: u32 = if (s.left > Thunder.delay / 2) flicker_ticks else 1;
+        ring(dyn, s.at, r * (tight + (1 - tight) * closing), lit_at(game.tick, beat));
     }
-    if (Thunder.marker(game)) |m| {
-        const lit = game.tick / flicker_ticks % 2 == 0;
-        ring(dyn, m.at, m.radius, if (lit) .snow else .sky);
-    }
+    if (Thunder.marker(game)) |m| ring(dyn, m.at, m.radius, lit_at(game.tick, flicker_ticks));
 }
+
+fn lit_at(tick: u32, beat: u32) palette.Color {
+    return if (tick / beat % 2 == 0) .snow else .sky;
+}
+
+// the closing ring's last size, a share of the strike's reach
+const tight = 0.45;
 
 // a ring of dots lying flat on the ground around `at`
 fn ring(dyn: *Dynamic, at: [2]f32, r: f32, color: palette.Color) void {

@@ -401,7 +401,11 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   ring of fire on the ground round the player, not balls round the head; burn on a mob drawn flames
   on its body over a steady tint, no loose flame particles; the fork an instant forked lightning
   from the hands to its target, no flying bolt and no trail; the strike charged by the held heavy,
-  the charge setting both how far ahead it lands and how wide it strikes.
+  the charge setting both how far ahead it lands and how wide it strikes. Round 3 accepted (the user
+  2026-12-09: no new round); then: the strike's ring goes smoothly from the charge's walking out
+  into the closing ring after the release; a charged strike comes down as several bolts on the spot,
+  a little apart in place and time (the user's better idea, over bolts of different widths); the
+  read aloud's hair and the pink spot behind the head fixed in a next round.
 - forms: an original martial artist (a fireball, a rising flame uppercut), an original half
   turtle human (horns, a shell to move in, breath; not Bowser's look); form moves and scrolls
   level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
