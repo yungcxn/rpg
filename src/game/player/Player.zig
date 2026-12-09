@@ -352,9 +352,11 @@ fn charging(self: *Player, input: Input) bool {
     if (held_key(self, input) and self.mode_ticks < combat.charge_max) return true;
     const held = self.mode_ticks;
     const broke = input.mana < combat.spec(self.fighter(), .charged).mana;
+    // a blade's hold short of full is its heavy; a scroll's stays the spell it was pressed for
+    const short: Move = if (self.casts()) self.charge_from else .heavy;
     const into: Move = if (held < combat.charge_min or input.tired or broke)
         self.charge_from
-    else if (held < combat.charge_full) .heavy else .charged;
+    else if (held < combat.charge_full) short else .charged;
     self.move = into;
     self.mode_ticks = combat.spec(self.fighter(), into).windup;
     if (into != self.charge_from) {

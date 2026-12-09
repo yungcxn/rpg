@@ -1,0 +1,5 @@
+# A Billion Volt's read aloud strips, rows 2 and 3 (cast.txt says the rest; Back To Ashes on 0 and 1)
+read_down 154 2 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+read_right 169 2 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+read_up 184 2 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+read_left 154 6 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11

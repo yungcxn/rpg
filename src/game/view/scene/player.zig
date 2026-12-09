@@ -27,7 +27,8 @@ comptime {
 }
 
 fn sword_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.Sprite {
-    if (p.mode != .attack or p.fighter() == .strikes or p.shape().arms) return null;
+    // a scroll is read aloud, no blade comes out (the body strips hold the roll)
+    if (p.mode != .attack or p.fighter() == .strikes or p.shape().arms or p.casts()) return null;
     const phase = p.swing_phase();
     const shown = art.sword.frame(p.blade_block(), p.smeared(), look, p.dir, phase) orelse
         return null;
@@ -246,4 +247,17 @@ pub fn add_ripple(dyn: *Dynamic, game: *const Game, look: View) void {
 
 test {
     _ = rewind;
+}
+
+test "a scroll is read aloud: no blade overlay through any phase of a cast" {
+    var g = Game.init(&world_mod.overworld);
+    g.player.mode = .attack;
+    for ([_]@import("../../fight/combat.zig").Weapon{ .fire, .thunder }) |w| {
+        g.player.weapon = w;
+        g.player.move = .light1;
+        for (0..g.player.spec().total()) |k| {
+            g.player.mode_ticks = @intCast(k);
+            try std.testing.expectEqual(null, sword_sprite(&g.player, 0, g.player.sprite_at(0)));
+        }
+    }
 }

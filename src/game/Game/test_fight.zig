@@ -182,21 +182,21 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
     try t.expectEqual(@as(f32, max_stamina - combat.spec(.rusty, .heavy).stamina), h.stamina);
 }
 
-test "a bolt flies from the spark scroll and hits a robot down the line; it costs mana" {
+test "a fork leaps from the thunder scroll to a robot ahead at once; it costs mana" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
-    _ = robot_target(&g, 70);
+    _ = robot_target(&g, 40);
     g.player.weapon = .thunder;
     g.step(press(.attack));
     try t.expectEqual(combat.Cast.fork, g.player.spec().cast);
     try t.expectEqual(@as(f32, combat.max_mana - combat.spec(.thunder, .light1).mana), g.mana);
-    var flew = false;
-    for (0..60) |_| {
+    var arced = false;
+    for (0..30) |_| {
         g.step(.empty);
-        flew = flew or g.shots.n > 0;
+        for (g.zaps.arcs) |a| arced = arced or a.live();
         if (g.robots.hp[0] < grazer.hp) break;
     }
-    try t.expect(flew);
+    try t.expect(arced);
     try t.expectEqual(@as(u8, grazer.hp - 1), g.robots.hp[0]);
     try t.expectEqual(@as(usize, 0), g.shots.n);
 }
@@ -249,19 +249,6 @@ test "a level's damage is taken, not felt: a light stays a light in stop, shake 
     Hits.hit_dummy(&g, 1, 3, 2);
     try t.expectEqual(light, .{ g.hit_stop, g.shake });
     try t.expectEqual(@as(u8, 0), g.impact);
-}
-
-test "the nova hits every robot around the player" {
-    const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
-    _ = robot_target(&g, 20);
-    g.player.mode = .attack;
-    g.player.weapon = .fire;
-    g.player.move = .light1;
-    g.player.mode_ticks = combat.spec(.fire, .light1).windup;
-    Hits.cast(&g, .nova);
-    const left = grazer.hp - combat.spec(.fire, .light1).damage;
-    try t.expectEqual(@as(u8, left), g.robots.hp[0]);
 }
 
 test "hit during a greatsword swing: hearts lost, the swing goes on; swaps keep on respawn" {
@@ -360,7 +347,7 @@ test "juice: the old blades' branch moves start with their own swings" {
     }
 }
 
-test "juice: a parry clangs and flashes, a bolt bursts where it lands, the nova rings" {
+test "juice: a parry clangs and flashes, a fork with nobody ahead crackles into the ground" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     until_lunge(&g);
@@ -377,14 +364,12 @@ test "juice: a parry clangs and flashes, a bolt bursts where it lands, the nova 
     var b = Game.init_plain(&world_mod.overworld);
     b.player.weapon = .thunder;
     b.step(press(.attack));
-    var popped = false;
+    var crackled = false;
     for (0..80) |_| {
         b.step(.empty);
-        popped = popped or b.sounds.contains(.bolt_hit);
+        crackled = crackled or b.sounds.contains(.fork_crackle);
     }
-    try t.expect(popped and b.shots.n == 0);
-    Hits.cast(&b, .nova);
-    try t.expect(b.ring.age == 0 and b.sounds.contains(.nova));
+    try t.expect(crackled and b.shots.n == 0);
 }
 
 test "a tap's roll lands when its release falls in the longest hit stop" {

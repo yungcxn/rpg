@@ -17,7 +17,7 @@ const flicker_ticks = 3;
 pub fn add(dyn: *Dynamic, game: *const Game) void {
     for (game.thunder.strikes) |s| {
         if (s.left == 0) continue;
-        const r = Thunder.radius(game, s.big);
+        const r = Thunder.radius(game, s.charge);
         const closing = @as(f32, @floatFromInt(s.left)) / Thunder.delay;
         ring(dyn, s.at, r * (1 + 0.6 * closing), if (s.left % 2 == 0) .snow else .sky);
     }

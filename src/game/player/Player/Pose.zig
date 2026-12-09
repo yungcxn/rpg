@@ -16,6 +16,10 @@ held: bool = false,
 pub const four = [combat.phases]u8{ 0, 1, 1, 2, 3 };
 pub const five = [combat.phases]u8{ 0, 1, 2, 3, 4 };
 pub const still: [combat.phases]u8 = @splat(0);
+// a scroll's cast: the wind up reads the open paper, it flares as the spell leaves (the active
+// part), flares out and settles; a held charge reads on throughout
+pub const read = [combat.phases]u8{ 1, 2, 2, 3, 4 };
+pub const reading: [combat.phases]u8 = @splat(1);
 
 const arcs = art.player.arcs;
 pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
@@ -26,7 +30,10 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .sweep = .{ .body = arcs.get(.sweep), .arc = .sweep },
     .stab = .{ .body = arcs.get(.stab), .arc = .stab },
     .guard = .{ .body = arcs.get(.swing), .frames = still, .held = true },
-    .cast = .{ .body = arcs.get(.thrust), .frames = still, .arc = .thrust, .held = true },
+    .read_fire = .{ .body = art.player.read_fire, .frames = read },
+    .read_thunder = .{ .body = art.player.read_thunder, .frames = read },
+    .read_fire_hold = .{ .body = art.player.read_fire, .frames = reading, .held = true },
+    .read_thunder_hold = .{ .body = art.player.read_thunder, .frames = reading, .held = true },
     .claw = .{ .body = art.wolf.level_1.look.swing },
     .pounce = .{ .body = art.wolf.level_1.pounce, .frames = .{ 0, 1, 1, 2, 2 } },
     .howl = .{ .body = art.wolf.level_1.howl, .frames = .{ 0, 1, 1, 1, 1 }, .held = true },

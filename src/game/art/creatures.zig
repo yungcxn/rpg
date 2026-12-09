@@ -173,11 +173,12 @@ pub const pigeonhole = struct {
 };
 pub const oil = cell(14, 42);
 pub const scrap = cell(15, 42);
-pub const bolt = [2]u32{ glowing(cell(16, 42)), glowing(cell(17, 42)) };
 // Back To Ashes' inferno bomb in flight: a ball of flame, flickering
 pub const inferno = [2]u32{ glowing(cell(26, 48)), glowing(cell(27, 48)) };
 // Back To Ashes' small fireball, thrown in pairs
 pub const fire_ball = [2]u32{ glowing(cell(28, 48)), glowing(cell(29, 48)) };
+// a flame standing on the ground or on a burning body, flickering
+pub const flame = [3]u32{ glowing(cell(30, 48)), glowing(cell(31, 48)), glowing(cell(32, 48)) };
 // the moon sword's mist puffs: per fade stage (fresh, sky, a dithered blue with a purple
 // underside) three sizes, glowing like the moon
 // the moon sword's level 3 shot: a crescent of mist, convex side leading; left mirrors right

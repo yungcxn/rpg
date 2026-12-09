@@ -29,7 +29,6 @@ pub const shake_per_hp = 2;
 pub const down_stop = 3;
 pub const impact_damage = 3;
 pub const clink_stop_ticks = 2;
-pub const bolt_out = 8.0;
 // the nova reaches this far from the caster's feet
 pub const nova_radius = 34.0;
 pub const nova_sparks = 10;
@@ -376,17 +375,9 @@ pub fn cast(self: *Game, c: combat.Cast) void {
     switch (c) {
         // the cannon's shot flies with its art (Game/Cyborg.zig drawn); until then no arm casts it
         .none, .shot => {},
-        .fork => Thunder.fork(self, .fork),
-        .fork_big => Thunder.fork(self, .fork_big),
-        .strike => Thunder.call(self, false),
-        .strike_big => Thunder.call(self, true),
-        .nova => {
-            self.ring.start(mid, false);
-            self.parts.burst(.spark, mid, 4, nova_sparks, 1.8, 1.2);
-            self.sounds.insert(.nova);
-            self.shake = shake_ticks;
-            _ = burst_at(self, mid, nova_radius, s.damage, s.poise);
-        },
+        .fork => Thunder.fork(self, 1),
+        .fork_big => Thunder.fork(self, 2),
+        .strike, .strike_big => Thunder.call(self),
         .twin_balls => Fire.twin(self),
         .fire_circle => Fire.toggle(self),
         .inferno => Fire.throw(self),

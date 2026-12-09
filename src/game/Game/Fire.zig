@@ -13,23 +13,24 @@ const robots_mod = @import("../machines/robots.zig");
 
 pub const bomb_radius = 40;
 pub const bomb_stacks = 2;
-const bomb_embers = 30;
+const bomb_embers = 8;
 const bomb_out = 8;
 const gather_every = 4;
 const hands_up = 10;
 const hands_out = 6;
 // the twin balls leave this far apart in angle and px across, from the hands
-pub const twin_spread = 0.28;
-const twin_apart = 4;
-// the fire circle: flames, their reach round the feet and lift, a turn's ticks, the mana a
-// second it draws, ticks before a flame catches the same machine again
-pub const circle_flames = 3;
-pub const circle_px = 20;
-pub const circle_lift = 8;
-pub const circle_turn = 54;
+pub const twin_spread = 0.12;
+const twin_apart = 2;
+// the fire circle: a ring of flames on the ground round the feet (its reach across and down,
+// the band a body burns in), a slow turn's ticks, the mana a second it draws, ticks before the
+// ring catches the same machine again
+pub const circle_flames = 12;
+pub const circle_px = 24;
+pub const circle_px_y = 14;
+pub const circle_band = 0.35;
+pub const circle_turn = 240;
 pub const circle_mana_s = 12;
 pub const circle_again = 40;
-const flame_box = 8;
 
 /// the fire circle's state: lit or not, how far it has turned, when each machine last caught
 pub const Circle = struct {
@@ -68,7 +69,7 @@ pub fn blast(game: *Game, ground: [2]f32, damage: u8) void {
     const poise = combat.spec(.fire, .charged).poise;
     game.ring.start_fire(ground);
     game.parts.burst(.flame, ground, 2, 24, 2.0, 2.4);
-    game.parts.burst(.ember, ground, 2, bomb_embers, 2.4, 2.0);
+    game.parts.burst(.ember, ground, 2, bomb_embers, 1.2, 1.2);
     game.parts.burst(.spark, ground, 2, 12, 2.0, 1.6);
     game.parts.burst(.clod, ground, 1, 8, 1.6, 1.4);
     Game.Clouds.puff(game, .smoke, ground, Game.Clouds.arc_smoke * 3);
@@ -92,7 +93,7 @@ pub fn ignite(game: *Game, i: usize, stacks: u3) void {
     const c = Status.Carrier.robot(i);
     for (0..stacks) |_| game.statuses.add(c, .burn, Status.rules.get(.burn).ticks, most);
     const m = game.robots.middle(i);
-    game.parts.burst(.flame, m, 4, 8, 1.0, 1.6);
+    game.parts.burst(.flame, m, 4, 6, 0.8, 1.2);
     game.play_at(.ignite, m[0]);
 }
 
@@ -102,19 +103,27 @@ pub fn toggle(game: *Game) void {
     c.on = !c.on;
     const mid = game.player.feet_middle();
     game.play_at(if (c.on) .circle_on else .circle_off, mid[0]);
-    game.parts.burst(.flame, mid, circle_lift, if (c.on) 12 else 6, 1.4, 1.2);
+    game.parts.burst(.flame, mid, 2, if (c.on) 10 else 5, 1.4, 0.8);
 }
 
-/// the flames' places round the feet this tick, in the air
+/// the ring's flames on the ground round the feet this tick, turning slowly
 pub fn flames(game: *const Game) [circle_flames][2]f32 {
     const mid = game.player.feet_middle();
     const turn: f32 = @floatFromInt(game.fire_circle.turn);
     var out: [circle_flames][2]f32 = undefined;
     for (&out, 0..) |*f, k| {
         const a = std.math.tau * (turn / circle_turn + @as(f32, @floatFromInt(k)) / circle_flames);
-        f.* = .{ mid[0] + @cos(a) * circle_px, mid[1] + @sin(a) * circle_px * 0.6 - circle_lift };
+        f.* = .{ mid[0] + @cos(a) * circle_px, mid[1] + @sin(a) * circle_px_y };
     }
     return out;
+}
+
+// whether a body standing at `feet` is in the ring's burning band round `mid`
+fn in_ring(mid: [2]f32, feet: [2]f32) bool {
+    const x = (feet[0] - mid[0]) / circle_px;
+    const y = (feet[1] - mid[1]) / circle_px_y;
+    const r = @sqrt(x * x + y * y);
+    return r > 1 - circle_band and r < 1 + circle_band;
 }
 
 /// each tick: the held charge draws embers into the hands and snaps ready when full; the lit
@@ -123,6 +132,7 @@ pub fn flames(game: *const Game) [circle_flames][2]f32 {
 pub fn step(game: *Game) void {
     charging(game);
     trail(game);
+    bounces(game);
     const c = &game.fire_circle;
     if (!c.on) return;
     const draw: f32 = @as(f32, circle_mana_s) / Game.ticks_per_second;
@@ -132,24 +142,29 @@ pub fn step(game: *Game) void {
     }
     game.mana -= draw;
     c.turn = (c.turn + 1) % circle_turn;
-    const at = flames(game);
-    if (game.tick % 3 == 0) for (at) |f| {
-        game.parts.emit(.flame, .{ f[0], f[1] + circle_lift }, circle_lift, .{ 0, 0, 0.3 });
-    };
     if (game.tick % 20 == 0) game.play_at(.circle_burn, game.player.feet_middle()[0]);
-    const damage = combat.spec(.fire, .heavy).damage;
+    const mid = game.player.feet_middle();
+    if (game.tick % 4 == 0) {
+        const f = flames(game)[game.tick / 4 % circle_flames];
+        game.parts.emit(.flame, f, 6, .{ 0, 0, 0.3 });
+    }
+    const s = combat.spec(.fire, .heavy);
     for (0..game.robots.n) |i| {
         if (!game.robots.alive(i) or game.tick < c.caught[i]) continue;
-        const body = game.robots.body_of(i);
-        for (at) |f| {
-            const top = f[1] - flame_box / 2 + circle_lift;
-            const box = [4]f32{ f[0] - flame_box / 2, top, flame_box, flame_box };
-            if (!Hits.overlap(box, body)) continue;
-            c.caught[i] = game.tick + circle_again;
-            _ = Hits.hit_robot(game, i, damage, combat.spec(.fire, .heavy).poise, f, .clank);
-            ignite(game, i, 1);
-            break;
-        }
+        if (!in_ring(mid, game.robots.feet(i))) continue;
+        c.caught[i] = game.tick + circle_again;
+        _ = Hits.hit_robot(game, i, s.damage, s.poise, mid, .clank);
+        ignite(game, i, 1);
+    }
+}
+
+// the fireballs hop along the ground, a puff of embers where they land
+fn bounces(game: *Game) void {
+    const sh = &game.shots;
+    for (0..sh.n) |i| {
+        if (sh.kind[i] != .fire_ball or sh.age[i] % Shots.hop_ticks != 0) continue;
+        const ground = [2]f32{ sh.pos[i][0], sh.pos[i][1] + Shots.specs.get(.fire_ball).up };
+        game.parts.burst(.flame, ground, 1, 2, 0.5, 0.6);
     }
 }
 
@@ -171,6 +186,7 @@ fn charging(game: *Game) void {
 // the bomb burns as it flies: flames licking up off it every tick
 fn trail(game: *Game) void {
     const s = &game.shots;
+    if (game.tick % 2 == 1) return;
     for (0..s.n) |i| {
         if (s.kind[i] != .inferno) continue;
         const spec = Shots.specs.get(.inferno);
@@ -241,10 +257,13 @@ test "fire: held past a full charge the attack throws the bomb; it bursts, two b
     var early = scroll_at(30, .grazer);
     const short = attack_held(&early, 4);
     try t.expect(short.balls and !short.bomb);
+    var half = scroll_at(30, .grazer);
+    const mid = attack_held(&half, (combat.charge_min + combat.charge_full) / 2);
+    try t.expect(mid.balls and !mid.bomb and !half.fire_circle.on);
 }
 
-test "fire: the heavy lights the circle; it draws mana, catches a machine beside, goes out" {
-    var g = scroll_at(14, .grazer);
+test "fire: the heavy lights the ring; it draws mana, catches a machine in it, goes out" {
+    var g = scroll_at(24, .grazer);
     g.step(util.press(.heavy));
     for (0..30) |_| g.step(.empty);
     try t.expect(g.fire_circle.on);
@@ -272,8 +291,12 @@ test "fire: the bomb's blast spares what stands outside it; a banger never burns
     try t.expectEqual(0, burn_of(&boiler));
 }
 
-test "fire: the bomb flies slow, fast, slow, and its arc is steep" {
+test "fire: the bomb flies slow, fast, slow, on a low arc; the balls hop along the ground" {
     const v = Shots.specs.get(.inferno).speeds;
     try t.expect(v[0] < v[v.len / 2] and v[v.len - 1] < v[v.len / 2]);
-    try t.expect(Shots.lob(@intCast(v.len / 2), v.len) > 20);
+    const top = Shots.lob(@intCast(v.len / 2), v.len);
+    try t.expect(top > 8 and top < 14);
+    const life = Shots.specs.get(.fire_ball).speeds.len;
+    try t.expectEqual(@as(f32, 0), Shots.hop(Shots.hop_ticks, life));
+    try t.expect(Shots.hop(Shots.hop_ticks / 2, life) > 4);
 }

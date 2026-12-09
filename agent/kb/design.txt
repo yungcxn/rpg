@@ -394,7 +394,14 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   zapped mobs take damage. The agent's picks (open to the user's word): max 3 stacks, 3 s each, as
   the others; a zap hits the nearest other mob in reach; burn 1 hp a second a stack and a zap 1 hp
   (x4 with hp-scale-4); weak and immune: kite weak to burn (cloth sail), banger immune (a boiler),
-  crab weak to charge (one metal shell), kite immune (the reel line grounds it).
+  crab weak to charge (one metal shell), kite immune (the reel line grounds it). Round 3 (the user
+  2026-12-09, pages scrolls-2 and cast-concepts): casting is concept a, read aloud (the roll opened
+  at the chest, the paper flaring), the face polished, not the raw render's; the twin fireballs
+  closer together and bouncing along the ground; the bomb's arc lower again; the fire circle a real
+  ring of fire on the ground round the player, not balls round the head; burn on a mob drawn flames
+  on its body over a steady tint, no loose flame particles; the fork an instant forked lightning
+  from the hands to its target, no flying bolt and no trail; the strike charged by the held heavy,
+  the charge setting both how far ahead it lands and how wide it strikes.
 - forms: an original martial artist (a fireball, a rising flame uppercut), an original half
   turtle human (horns, a shell to move in, breath; not Bowser's look); form moves and scrolls
   level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
