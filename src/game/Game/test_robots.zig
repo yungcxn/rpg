@@ -396,3 +396,23 @@ test "Long collapse: a guard the Bridgebreaker's heavy breaks stays open twice a
     // the machine's own tick runs one off after the hit set it
     try t.expectEqual((plain + 1) * Hits.collapse_hold, long + 1);
 }
+
+// a crab struck by the saber's lunge: whether it came out of a parry, whether Wren's art is bought
+fn swift_burn(far: bool, bought: bool) u3 {
+    var g = Game.init_plain(&world_mod.overworld);
+    g.robots = .init(g.world.robot_homes[0..1], &.{.crab});
+    g.robots.hp[0] = 100;
+    g.player.weapon = .saber;
+    g.player.move = .lunge;
+    g.tree.set_blade_level(.wren, if (bought) 3 else 2);
+    g.edge.lunge_far = far;
+    Hits.strike(&g, g.robots.body_of(0));
+    return g.statuses.stacks(Game.Status.Carrier.robot(0), .burn);
+}
+
+test "Fire swift: only the lunge out of a parry, with Wren's art, sets the machine burning" {
+    const t = std.testing;
+    try t.expectEqual(@as(u3, 1), swift_burn(true, true));
+    try t.expectEqual(@as(u3, 0), swift_burn(false, true));
+    try t.expectEqual(@as(u3, 0), swift_burn(true, false));
+}

@@ -112,6 +112,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         Effects.blade_hit(self, m, m[1] + Game.feet_dy(self.robots.kind[i]), from);
         const taken = hit_machine(self, i, blow, damage, gain, poise, from, sound);
         if (breaks and self.robots.open(i) and long_collapse(self, w)) collapse(self, i);
+        if (taken > 0 and fire_swift(self, w)) Fire.ignite(self, i, fire_swift_stacks);
         gain_mana(self, @floatFromInt(taken));
         if (w == .scythe and taken > 0) Fallow.cut(self, i);
         if (w == .dreck and taken > 0) Dreck.cut(self, i);
@@ -277,6 +278,14 @@ fn hedge_wall(self: *const Game, w: combat.Weapon) bool {
 fn long_collapse(self: *const Game, w: combat.Weapon) bool {
     return w == .great and self.tree.has_class_art(.bridgebreaker);
 }
+
+// Fire swift, Wren's level 3 perk (kb/design.txt class perks): the lunge out of a parry sets
+// what it hits burning
+fn fire_swift(self: *const Game, w: combat.Weapon) bool {
+    return w == .saber and self.edge.lunge_far and self.tree.has_class_art(.wren);
+}
+
+const fire_swift_stacks = 1;
 
 // the broken guard stays open twice as long; the machine sags in a groan and its dust
 fn collapse(self: *Game, i: usize) void {

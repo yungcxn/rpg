@@ -1,35 +1,6 @@
 {
   "entries": [
     {
-      "id": "annoy-look",
-      "title": "annoyance look and sounds: pip, tint, wisps, machine blow, bait swat",
-      "state": "review",
-      "at": "2026-12-09 18:05",
-      "after": [],
-      "notes": [
-        "brief: agent/workfiles/art/rounds/annoy.txt (pip, tint, wisps, 2 sounds)",
-        "round 2 page: huffs (particles .huff), clash and swat sounds (pinned lufs)",
-        "refs (the user): status sheets eb ct ff6 som; anger tells demons-crest gaia mmx"
-      ],
-      "page": "2026-12-09-annoy-2",
-      "prio": 1,
-      "begun": "2026-12-09 02:40"
-    },
-    {
-      "id": "perk-fire-swift",
-      "title": "class perk: Wren Fire swift, burn after a parried lunge",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
-      "after": [],
-      "notes": [
-        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-        "1 burn stack; burn lands with status-burn-charge"
-      ],
-      "est": 60,
-      "prio": 1,
-      "begun": "2026-12-09 02:40"
-    },
-    {
       "id": "combat-chain",
       "title": "chain class: motions, 3 level blades, sounds, pull, the chain drawn",
       "state": "ready",

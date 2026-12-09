@@ -624,3 +624,6 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   specks; tint none or one step to crimson): "review: burst, specks. annoyed tint: left. review
   done". Also mid round, on status tints: "when a visual effect is used on a whole sprite ...
   it only makes sense to apply those at comptime" (answered: live recolor kept, no new bits).
+2026-12-09 annoyance look round 2 (page 2026-12-09-annoy-2; fuming huffs, machine clash, bait
+  swat): "review done" (accepted as is). Lessons: the shake specks the critic called clutter
+  were the read the user wanted; single puff particles read as 1 px dots at 1x (clusters do).

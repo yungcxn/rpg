@@ -1,5 +1,3 @@
-{"at":"2026-12-07 03:32","id":"small-game","title":"small-game: four short game fixes from the worklog","how":"merged lane small-game"}
-{"at":"2026-12-07 10:13","id":"leopard-game","title":"the leopard form in the game","how":"merged lane leopard-game; nothing to build"}
 {"at":"2026-12-07 10:13","id":"fatigue","title":"Fatigue: per-face cracks and hardening on machines, 3 pips above","how":"merged lane fatigue, glint kept; nothing to build"}
 {"at":"2026-12-07 10:13","id":"combat-old3","title":"old three blades: back cut, turn, long lunge, held frames, smears","how":"merged lane combat-old3, moves and swings kept; next: weapon-look"}
 {"at":"2026-12-07 11:40","id":"weapon-look","title":"weapons more special: bold looks and effects for the three blades","how":"answered: the 3 options become 3 levels a blade; next: weapon-levels"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-09 14:03","id":"strike-polish","title":"strike: smooth ring from charge to release, charged strike as bolts","how":"built in main: the closing ring starts at the charge ring and tightens, echo bolts (0 to 2 by charge) strayed in place and time; page cast-strike; nothing to build"}
 {"at":"2026-12-09 14:10","id":"cast-strike-review","title":"review: read aloud round 2 (hair fixed) and the strike polish","how":"answered: nice, done, no new round; the pink cape highlight on the up strips painted red; nothing to build"}
 {"at":"2026-12-09 16:24","id":"machine-infighting","title":"annoyance status and machine against machine attacks (Reach)","how":"built in main: Game/Annoy.zig aims each machine (flare, nearest annoyance source, player), blows land on the aim, bait = 3 decaying stacks, Hits.machine_blow shared by lunge, blast, beam; next: annoy-look"}
+{"at":"2026-12-09 17:16","id":"annoy-look","title":"annoyance look and sounds: pip, tint, wisps, machine blow, bait swat","how":"answered: round 2 accepted (review done); burst pip with specks, no tint, huffs, clash and swat sounds; nothing to build"}
+{"at":"2026-12-09 17:20","id":"perk-fire-swift","title":"class perk: Wren Fire swift, burn after a parried lunge","how":"built in main: Hits.fire_swift, the saber's lunge out of a parry with Wren's art ignites what it hits (Fire.ignite, 1 stack); test bites; nothing to build"}
