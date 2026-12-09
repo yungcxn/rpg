@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 01:34",
-      "secs": 177.346314258,
+      "at": "2026-12-09 01:45",
+      "secs": 177.762678329,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -107,6 +107,13 @@
     {
       "at": "2026-12-08 23:18",
       "what": "shortcut: only a mob's lunge and bang spend gunk, not shots or casts (dreck-knife)",
+      "note": ""
+    },
+    {
+      "at": "2026-12-09 01:45",
+      "secs": 234.853,
+      "budget": 180,
+      "cmd": "zig run agent/tools/gate.zig -- --gpu",
       "note": ""
     }
   ]

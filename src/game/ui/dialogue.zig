@@ -9,6 +9,7 @@ pub const rows = 3;
 pub const page_break = '\x0c';
 
 pub const Voice = enum { person, machine };
+pub const reactions = @import("dialogue/reactions.zig");
 
 pub const Speech = struct {
     who: []const u8,
@@ -103,7 +104,7 @@ pub const Rows = struct {
     }
 };
 
-fn speech(
+pub fn speech(
     comptime who: []const u8,
     ink: Voice,
     speaker: *const voice.Row,
@@ -111,12 +112,35 @@ fn speech(
 ) Speech {
     @setEvalBranchQuota(1_000_000);
     text.check(who);
+    if (banned(who)) |word| @compileError("\"" ++ word ++ "\" breaks the hard rule in: " ++ who);
     var out: []const []const u8 = &.{};
     for (said) |t| {
         text.check(t);
+        if (banned(t)) |word| @compileError("\"" ++ word ++ "\" breaks the hard rule in: " ++ t);
         out = out ++ wrap(t);
     }
     return .{ .who = who, .voice = ink, .speaker = speaker, .pages = out };
+}
+
+// the hard rule (kb/design.txt): no gods, worship, shrines or rites, no angels, in any line
+const forbidden = [_][]const u8{
+    "god",        "gods",      "goddess", "deity",    "deities", "divine",  "worship", "worships",
+    "worshipped", "shrine",    "shrines", "idol",     "idols",   "rite",    "rites",   "ritual",
+    "offering",   "offerings", "altar",   "altars",   "temple",  "temples", "pray",    "prays",
+    "prayer",     "prayers",   "holy",    "sacred",   "blessed", "bless",   "angel",   "angels",
+    "heaven",     "priest",    "priests", "pantheon",
+};
+
+pub fn banned(t: []const u8) ?[]const u8 {
+    @setEvalBranchQuota(100_000);
+    var words = std.mem.tokenizeAny(u8, t, " \n*_.,!?:-'+");
+    while (words.next()) |word| {
+        if (word.len > 16) continue;
+        var low: [16]u8 = undefined;
+        for (word, 0..) |ch, i| low[i] = std.ascii.toLower(ch);
+        for (forbidden) |bad| if (std.mem.eql(u8, low[0..word.len], bad)) return bad;
+    }
+    return null;
 }
 
 fn wrap(comptime t: []const u8) []const []const u8 {
@@ -205,4 +229,14 @@ test "typing: each speaker at its own pace, a machine faster than the princess" 
     const fast = vending_empty.pace();
     try std.testing.expect(fast.letter < princess.pace().letter);
     try std.testing.expect(type_ticks(page, fast) < type_ticks(page, princess.pace()));
+}
+
+test "the hard rule: a forbidden word is found in any case and style, others pass" {
+    try std.testing.expectEqualStrings("shrine", banned("Mind the old *Shrine,* friend.").?);
+    try std.testing.expectEqualStrings("gods", banned("_GODS_ above").?);
+    try std.testing.expect(banned("Goodness, a godly rod. Honest folk don't pray-") != null);
+    try std.testing.expect(banned("Goodness, a godly rod.") == null);
+    for (signs ++ [_]Speech{ princess, vending_empty }) |s| {
+        for (s.pages) |page| try std.testing.expect(banned(page) == null);
+    }
 }

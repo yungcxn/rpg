@@ -336,15 +336,31 @@ fn add_heart_pieces(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32)
 }
 
 fn add_princess(dyn: *Dynamic, game: *const Game) void {
-    const princess = game.world.princess;
+    const spot = game.world.princess;
+    const looker = game.princess;
     const player_at = game.player.sprite();
-    const toward = [2]f32{ player_at.x - princess[0], player_at.y - princess[1] };
-    const princess_facing = art.facing(toward);
-    dyn.add(art.sprite(princess[0], princess[1], art.princess.get(princess_facing), 1, 2));
+    const toward = [2]f32{ player_at.x - spot[0], player_at.y - spot[1] };
+    const to_player = art.facing(toward);
+    const len = @max(@sqrt(toward[0] * toward[0] + toward[1] * toward[1]), 1);
+    const back: f32 = @floatFromInt(looker.back);
+    const startle = looker.startle_px();
+    const x = spot[0] - toward[0] / len * back + startle[0];
+    const y = spot[1] - toward[1] / len * back + startle[1];
+    const faces = if (looker.turned(.princess)) opposite(to_player) else to_player;
+    dyn.add(art.sprite(x, y, art.princess.get(faces), 1, 2));
 
     if (game.talk == null and Game.Reach.can_talk(game)) {
-        dyn.add(art.sprite(princess[0], princess[1] + bubble_dy, art.talk_bubble, 1, 1));
+        dyn.add(art.sprite(x, y + bubble_dy, art.talk_bubble, 1, 1));
     }
+}
+
+fn opposite(d: art.Dir) art.Dir {
+    return switch (d) {
+        .down => .up,
+        .up => .down,
+        .right => .left,
+        .left => .right,
+    };
 }
 
 fn merge_world(

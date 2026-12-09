@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "npc-form-review",
+      "title": "people react to your form: princess and vending lines, her stance",
+      "state": "review",
+      "at": "2026-12-09 03:10",
+      "after": [],
+      "notes": [
+        "built in main from lane npc-form (ui/dialogue/reactions.zig, Game/Onlooker.zig)",
+        "steps: 1 walk up per form (a-e), 2 her line per form, 3 vending as cyborg",
+        "a verdict on words or stance retunes reactions.zig; new speakers get a row"
+      ],
+      "page": "2026-12-09-npc-form",
+      "est": 20,
+      "prio": 1
+    },
+    {
       "id": "ref-redo",
       "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
@@ -16,14 +31,14 @@
       "id": "parked-work",
       "title": "finish the 4 parked lanes, then remove agent/parked and its traces",
       "state": "running",
-      "at": "2026-12-09 02:10",
+      "at": "2026-12-09 03:10",
       "after": [],
       "notes": [
-        "cyborg ported 12-09 (rest: cyborg-*-game); next npc-form-react, drift-natural, lean-cut",
+        "cyborg, npc-form ported 12-09 (npc-form-review waits); next drift-natural, lean-cut",
         "each: agent/parked/<id>/ (lane.patch on base.txt, notes, brief); own commit + save point",
         "last: delete agent/parked and its lines in README.txt"
       ],
-      "est": 420,
+      "est": 300,
       "prio": 0
     },
     {
@@ -391,6 +406,19 @@
         "now plain glowing copies: view/scene/player.zig add_afterimages"
       ],
       "prio": 3
+    },
+    {
+      "id": "princess-startle-sound",
+      "title": "the princess's startle and step back have no sound",
+      "state": "idea",
+      "at": "2026-12-09 03:10",
+      "after": [],
+      "notes": [
+        "Onlooker flinch (vampire, leopard) is silent: a small gasp or a skid step",
+        "seen porting npc-form-react"
+      ],
+      "est": 40,
+      "prio": 4
     },
     {
       "id": "hands-scroll",
