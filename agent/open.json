@@ -128,58 +128,58 @@
       "begun": "2026-12-09 02:40"
     },
     {
-      "id": "state-dump",
-      "title": "full game state dump: ram dump save and restore, comptime coverage",
+      "id": "complexity",
+      "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
       "state": "ready",
-      "at": "2026-12-09 21:18",
+      "at": "2026-12-09 21:40",
       "after": [],
       "notes": [
-        "the user's wish in full: agent/drafts/dev-loop.txt",
-        "state in ram only, never a file; gui state counts too"
+        "the user's wish and Q&A answers in full: agent/drafts/complexity.txt",
+        "done only when no FIXME comment and no FIXME.txt is left in the repo",
+        "behaviour stays: goldens and perf baseline unchanged (a perf fix measured better)"
       ],
-      "est": 600,
+      "est": 1500,
       "subs": [
         {
-          "id": "state-qa",
-          "title": "Q&A with the user first: how detailed the state is, format, extensibility",
+          "id": "cx-scan",
+          "title": "opus agents by region plus a tree reader write // FIXME and folder FIXME.txt",
           "state": "ready",
           "notes": [
-            "a ram dump, not a save game: everything running, gui too (agent/drafts/dev-loop.txt)",
-            "answers to kb/design.txt; reuse Recorder, captures, explorer state first"
+            "scope src tests tools build.zig agent/tools; regions 10-17k lines; one brief",
+            "agents only add FIXMEs: diff is comment lines and FIXME.txt, gate green",
+            "first: rules.txt tests gets the cut exception (drafts/complexity.txt answers)"
           ]
         },
         {
-          "id": "state-serialize",
-          "title": "serialize and deserialize the whole state: easy to dump and construct, fast",
+          "id": "cx-structure",
+          "title": "fix folder and file FIXMEs first: moves, renames, splits, merges, FIXME.txt",
           "state": "ready",
           "notes": [
-            "measure both directions, numbers to kb/perf.txt"
+            "layers tool, kb/design.txt game folders and README layout follow the new tree"
           ]
         },
         {
-          "id": "state-coverage",
-          "title": "comptime check: every running state field is covered, a missed one fails build",
+          "id": "cx-code",
+          "title": "fix in-file FIXMEs: names, dead fields, helpers, roles, SoA, perf, comptime",
           "state": "ready",
           "notes": [
-            "the user's idea: comptime keeps the serializer up to date with the game"
+            "after the scan split into region subs of ~300 min each by the FIXME count"
           ]
         },
         {
-          "id": "state-tests",
-          "title": "tests: round trip equal, restore then run equals the uninterrupted run",
+          "id": "cx-tests",
+          "title": "fix test FIXMEs: shrink, merge or cut by the coverage really needed",
           "state": "ready",
           "notes": [
-            "every system and the gui; fixed seed and timestep; perf in the test or perf tool"
+            "a cut test names what still covers its behaviour, or why none is needed"
           ]
         },
         {
-          "id": "state-keys",
-          "title": "F1 saves, F2 loads the state in ram, apart from hot reload (debug flag only)",
+          "id": "cx-zero",
+          "title": "no FIXME left, goldens and perf baseline unchanged, kb and README match the tree",
           "state": "ready",
-          "notes": [
-            "F3 stays the debug view; a ctl command for the same so tests drive it"
-          ]
+          "notes": []
         }
       ]
     },
@@ -1487,59 +1487,59 @@
       ]
     },
     {
-      "id": "hot-reload",
-      "title": "three build modes and hot reload: platform exe plus game library",
+      "id": "state-dump",
+      "title": "full game state dump: ram dump save and restore, comptime coverage",
       "topic": "dev-loop",
       "state": "ready",
       "at": "2026-12-09 21:18",
       "after": [
-        "state-dump"
+        "complexity"
       ],
       "notes": [
         "the user's wish in full: agent/drafts/dev-loop.txt",
-        "the user hopes it does not slow the runtime: measure"
+        "state in ram only, never a file; gui state counts too"
       ],
-      "est": 720,
+      "est": 600,
       "subs": [
         {
-          "id": "reload-qa",
-          "title": "Q&A with the user: build modes, debug flag by cli arg, the platform/library split",
+          "id": "state-qa",
+          "title": "Q&A with the user first: how detailed the state is, format, extensibility",
           "state": "ready",
           "notes": [
-            "what game-debug may do that players cannot; what else belongs to dev mode",
-            "answers to kb/design.txt (agent/drafts/dev-loop.txt)"
+            "a ram dump, not a save game: everything running, gui too (agent/drafts/dev-loop.txt)",
+            "answers to kb/design.txt; reuse Recorder, captures, explorer state first"
           ]
         },
         {
-          "id": "build-modes",
-          "title": "build modes: zig-debug (Debug, flag on), game-debug (ReleaseFast, on), no-debug",
+          "id": "state-serialize",
+          "title": "serialize and deserialize the whole state: easy to dump and construct, fast",
           "state": "ready",
           "notes": [
-            "debug flag from a cli arg, not a source switch; game-debug near release speed"
+            "measure both directions, numbers to kb/perf.txt"
           ]
         },
         {
-          "id": "game-split",
-          "title": "split: the platform exe runs the loop, the game library holds the frame code",
+          "id": "state-coverage",
+          "title": "comptime check: every running state field is covered, a missed one fails build",
           "state": "ready",
           "notes": [
-            "platform keeps window, vulkan, audio, input and the state memory (Q&A decides)"
+            "the user's idea: comptime keeps the serializer up to date with the game"
           ]
         },
         {
-          "id": "hot-reload-swap",
-          "title": "hot reload: library mtime changes, dump the state, reload, restore",
+          "id": "state-tests",
+          "title": "tests: round trip equal, restore then run equals the uninterrupted run",
           "state": "ready",
           "notes": [
-            "state stays in ram (or a cache), never a file; uses state-dump"
+            "every system and the gui; fixed seed and timestep; perf in the test or perf tool"
           ]
         },
         {
-          "id": "reload-cost",
-          "title": "measure: hot reload costs nothing in release, little in game-debug",
+          "id": "state-keys",
+          "title": "F1 saves, F2 loads the state in ram, apart from hot reload (debug flag only)",
           "state": "ready",
           "notes": [
-            "perf tool against tests/perf/baseline.txt, both modes; numbers to kb/perf.txt"
+            "F3 stays the debug view; a ctl command for the same so tests drive it"
           ]
         }
       ]
@@ -1599,19 +1599,62 @@
       ]
     },
     {
-      "id": "live-testing",
-      "title": "testing setup uses hot reload: live testing for the session",
+      "id": "hot-reload",
+      "title": "three build modes and hot reload: platform exe plus game library",
       "topic": "dev-loop",
       "state": "ready",
       "at": "2026-12-09 21:18",
       "after": [
-        "hot-reload"
+        "state-dump"
       ],
       "notes": [
-        "ctl, live tests, playbooks play-test and verify, rules: use reload and F1/F2",
-        "the user's wish in full: agent/drafts/dev-loop.txt"
+        "the user's wish in full: agent/drafts/dev-loop.txt",
+        "the user hopes it does not slow the runtime: measure"
       ],
-      "est": 240
+      "est": 720,
+      "subs": [
+        {
+          "id": "reload-qa",
+          "title": "Q&A with the user: build modes, debug flag by cli arg, the platform/library split",
+          "state": "ready",
+          "notes": [
+            "what game-debug may do that players cannot; what else belongs to dev mode",
+            "answers to kb/design.txt (agent/drafts/dev-loop.txt)"
+          ]
+        },
+        {
+          "id": "build-modes",
+          "title": "build modes: zig-debug (Debug, flag on), game-debug (ReleaseFast, on), no-debug",
+          "state": "ready",
+          "notes": [
+            "debug flag from a cli arg, not a source switch; game-debug near release speed"
+          ]
+        },
+        {
+          "id": "game-split",
+          "title": "split: the platform exe runs the loop, the game library holds the frame code",
+          "state": "ready",
+          "notes": [
+            "platform keeps window, vulkan, audio, input and the state memory (Q&A decides)"
+          ]
+        },
+        {
+          "id": "hot-reload-swap",
+          "title": "hot reload: library mtime changes, dump the state, reload, restore",
+          "state": "ready",
+          "notes": [
+            "state stays in ram (or a cache), never a file; uses state-dump"
+          ]
+        },
+        {
+          "id": "reload-cost",
+          "title": "measure: hot reload costs nothing in release, little in game-debug",
+          "state": "ready",
+          "notes": [
+            "perf tool against tests/perf/baseline.txt, both modes; numbers to kb/perf.txt"
+          ]
+        }
+      ]
     },
     {
       "id": "tree-later-weapons",
@@ -1627,6 +1670,21 @@
         "the same round as tree-new-weapons, once their weapons exist"
       ],
       "est": 180
+    },
+    {
+      "id": "live-testing",
+      "title": "testing setup uses hot reload: live testing for the session",
+      "topic": "dev-loop",
+      "state": "ready",
+      "at": "2026-12-09 21:18",
+      "after": [
+        "hot-reload"
+      ],
+      "notes": [
+        "ctl, live tests, playbooks play-test and verify, rules: use reload and F1/F2",
+        "the user's wish in full: agent/drafts/dev-loop.txt"
+      ],
+      "est": 240
     },
     {
       "id": "difficulty",

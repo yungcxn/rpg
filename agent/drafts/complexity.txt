@@ -1,0 +1,40 @@
+complexity: the user's wish of 2026-12-09 for job complexity (repo complexity reduction).
+Order: right after the begun weapons block (chain, daggers, maul, spear), before the dev-loop
+jobs (state-dump, hot-reload, live-testing; agent/drafts/dev-loop.txt).
+
+why (the user): "i checked the repo and i see those unintuitive folder names, files weirdly
+grouped and not together, huge code files, really long tests where i think is this really
+needed or providing value? and much more."
+
+run 1, the scan: fresh agents read the whole repo and report what does not make sense at
+first sight, each point written into the code, never into a report:
+- // FIXME: <point>: <what and why> at the place, or at the file top for a whole file.
+- a FIXME.txt in a folder's root means that folder (its name, grouping, what belongs there).
+- the points (the user's list, plus whatever fits them and the style in agent/):
+  code that does not seem performant; missing struct of arrays or other data oriented
+  patterns; fields introduced for little or nearly no real use; objects with too many
+  responsibilities; folder and code structure that gives no tree like logical view of the
+  project (code or files of one category scattered over different logical folders); bad,
+  unintuitive names of folders, files or functions; unnecessary complexity; code clustered
+  together over time instead of adjusted and overhauled; helpers that help once or too few
+  times, so the interface is overloaded with functions; places where comptime assertions
+  could enforce safety and catch an incomplete change that missed that place; huge files;
+  long tests that prove little.
+run 2, the fix: the session fixes every FIXME itself and deletes it; a FIXME.txt is deleted
+once its folder is fixed. The job is done only when no FIXME exists anymore (no comment, no
+FIXME.txt).
+
+answers (Q&A 2026-12-09):
+- scope: everything: src, tests, tools, build.zig and agent/tools.
+- readers: fresh opus agents by region (about 10 to 17k lines each), plus one that reads only
+  the folder tree and file names to judge the tree logic as a whole; one shared brief (the
+  points above, rules.txt design and style, the FIXME forms).
+- fix authority: the session fixes all of it (the user: "in the second run you fix them
+  yourself"); a fix with real design options is still asked (rules.txt).
+- tests: shrink, merge or cut; evaluate which coverage is really needed or of value. Goes
+  into rules.txt tests ("never cut tests" gets this exception) when the job starts.
+
+the session's assumptions (not yet the user's): behaviour stays the same (goldens and the
+perf baseline unchanged, a perf fix only better and measured); folder and file moves are
+fixed first so later edits land in their final place; the cleanup keeps the coming state
+dump in mind (state in fewer, plainer places is cheaper to serialize).
