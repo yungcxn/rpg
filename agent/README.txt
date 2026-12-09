@@ -174,9 +174,10 @@ status (agent/):
   itself), postponed. Review and waits entries keep after empty (lint): work blocked on the
   user lists the question entry in after. Sorted by section and depth, then begun lines oldest
   first with what they wait on (the user 2026-12-09: "finishing first what was started -
-  fully"), then prio, est
-  shortest, state (review, waits, running, ready, idea), time. Noticed items and milestones
-  are entries; no other sections. Edit it by hand, then work fmt; the gate runs work lint.
+  fully"), then prio, state (review, waits, running, ready, idea), time; est never sorts (the
+  user 2026-12-09). Prio 1 is combat (the user 2026-12-09: "all combat related stuff with
+  highest prio"), the other topics 2 and on. Noticed items and milestones are entries; no
+  other sections. Edit it by hand, then work fmt; the gate runs work lint.
 - done.jsonl: one finished entry a line (at, id, title, how: built in main, answered,
   dropped), the newest 100; details live in commit messages, whys in the kb.
 - debt.json: slow runtimes (written by debt.zig) and shortcuts. budgets.json: seconds per

@@ -591,3 +591,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-09 mixed drift clouds (page drift: each kind wind | calm, musk, mist step, smoked robot):
   "its fine id like them smaller tho its quite big. review done"; asked which: "less ground but
   dont reduce too much" (the 8 px patch look stays).
+2026-12-09 class perks (page class-perks: hedge wall cycle, in game, hedge sounds, long collapse
+  groan): "hedge wall is nice, review done" (every step accepted).
