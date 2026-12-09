@@ -1,4 +1,3 @@
-{"at":"2026-12-07 12:03","id":"card-rollback-rewind","title":"Homesick rollback: a short freeze of all, then a line traces back","how":"merged lane card-rewind; nothing to build"}
 {"at":"2026-12-07 12:15","id":"weapon-look-4","title":"looks for Shepherd's Reach, Shears, Boulderhead, Well Chain","how":"answered: levels a b c a class; next: weapon-levels-4"}
 {"at":"2026-12-07 12:53","id":"consumables-3","title":"consumables: Scare 'em flare, Slowheal, Ragebait","how":"merged lane consumables-3; nothing to build"}
 {"at":"2026-12-07 15:13","id":"agent-transfer","title":"move the code-dev method and memory rules into agent/","how":"built in main: agent/rules.txt, skill is a pointer, memories moved, mode question"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-09 18:00","id":"combat-frames","title":"combat: frames the branch moves lack","how":"dropped: built in combat-old3 (back cut, turn, lunge, held frames, smears)"}
 {"at":"2026-12-09 18:00","id":"ctl-kind-slots","title":"ctl kind to a banger or tripod skips its slot: a panic","how":"dropped: fixed in 025a7bd (ctl kind joins side tables)"}
 {"at":"2026-12-09 23:37","id":"chain-moves","title":"chain moves: specs, momentum, held whirl, cast and pull by size, slam","how":"built in main: chain.zig moves (momentum lashes, held whirl, cast, reel, leap, round, slam), Game/WellChain.zig hook by size, Spec walk and area, Player momentum and follow; 9 tests; chain now pays for its reach"}
+{"at":"2026-12-10 00:10","id":"chain-bodies","title":"chain bodies: lash, back, whirl, cast, reel, slam, 4 facings (blender)","how":"built in main: lash, back, whirl, cast, slam bodies (player.py, sheet rows 64-69), reel on the cast's pull frames, leap on the long lunge; judged at chain-review"}
