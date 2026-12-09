@@ -65,6 +65,7 @@ pub const Kind = enum(u8) {
     blood,
     balm,
     scent,
+    huff,
     blade_hit,
     paint,
     sap,
@@ -471,6 +472,18 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .drag = 0.95,
         .sway = 2,
         .wind = 0.03,
+    },
+    // an annoyed machine fuming: a puff of steam blown up and out of its top, white thinning to
+    // sky, quick and short like a huff
+    .huff = .{
+        .steps = &.{
+            look(.snow, .blob), look(.snow, .blob), look(.snow, .wide), look(.snow, .wide),
+            look(.sky, .wide),  look(.sky, .dot),
+        },
+        .life = .{ 18, 26 },
+        .gravity = -0.02,
+        .drag = 0.86,
+        .wind = 0.02,
     },
     // a blade look's hit at the contact (kb/design.txt blade levels): its drawn frames in
     // turn, still, the look and facing in its pick (Pool.blade_hit)

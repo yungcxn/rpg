@@ -59,6 +59,21 @@ pub const clank_heavy: []const Seg = &.{
         .detune = 40,
     },
 };
+// a machine's blow lands on another: the crack of two shells, a dull body thud, two plates
+// ringing against each other a little out of tune
+pub const machine_clash: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.025, .freq = 5000, .vol = 0.2, .soft = 0.55 },
+    .{ .wave = .triangle, .dur = 0.05, .freq = 150, .freq_end = 85, .vol = 0.36, .vol_end = 0.18 },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.22,
+        .freq = 610,
+        .freq_end = 560,
+        .vol = 0.115,
+        .detune = 95,
+    },
+};
 pub const sizzle_hit: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.1, .freq = 13000, .freq_end = 7000, .vol = 0.14, .soft = 0.6 },
     .{ .wave = .pulse, .duty = 0.5, .dur = 0.12, .freq = 300, .freq_end = 180, .vol = 0.08 },

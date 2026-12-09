@@ -233,6 +233,15 @@ test "the crab's sounds sit as loud as the robot sounds they stand in for" {
     });
 }
 
+// lu by the sounds they echo: two machines clashing as a heavy player blow on one, the swat at
+// the bait under its drop
+test "the annoyance sounds sit by the hits and the drop they echo" {
+    try pinned(&.{
+        .{ .s = .machine_clash, .like = .clank_heavy },
+        .{ .s = .bait_swat, .like = .bait_drop, .over = -3 },
+    });
+}
+
 // lu against what they ride on or stand in for (kb/morph-detail.txt loudness): a paw layer
 // about as loud as the step it rides on (heavy: the user 2026-12-04), the roar over a swipe,
 // what stands in for the human's a lu under it, the breath far under a step, the growl under

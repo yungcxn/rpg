@@ -76,6 +76,7 @@ pub fn step(self: *Game) void {
             if (e) |ev| if (ev == .bang or ev == .ring) blast(self, i, ev == .ring);
         }
         steam(self, i);
+        huff(self, i);
         special_effects(self, i, e);
         if (self.robots.kind[i] == .tripod) tripod_tick(self, i, e);
         if (self.robots.state[i] == .roll) {
@@ -97,6 +98,7 @@ pub fn step(self: *Game) void {
                 if (!meets(self, i, self.robots.middle(j), self.robots.body_of(j))) continue;
                 const harm = self.robots.strike(i).harm;
                 Hits.machine_blow(self, j, harm, self.robots.middle(i), machine_blow_sparks);
+                self.play_at(.machine_clash, self.robots.middle(j)[0]);
                 self.robots.landed(i);
                 continue;
             },
@@ -137,6 +139,28 @@ pub fn step(self: *Game) void {
 }
 
 const machine_blow_sparks = 6;
+
+// an annoyed machine fumes: a pair of steam puffs blown up and out of its top, the more often
+// the more stacks it holds
+fn huff(self: *Game, i: usize) void {
+    const stacks = self.statuses.stacks(Game.Status.Carrier.robot(i), .annoyed);
+    if (stacks == 0 or self.tick % huff_every[stacks] != 0) return;
+    const r = &self.robots;
+    const m = r.middle(i);
+    const feet = [2]f32{ m[0], m[1] + Game.feet_dy(r.kind[i]) };
+    const top = r.row(i).body[3] + huff_over;
+    const p = &self.parts;
+    for ([_]f32{ -1, 1 }) |side| for (0..huff_puffs) |_| {
+        const at = [2]f32{ feet[0] + side * huff_apart + p.range(-1, 1), feet[1] };
+        const v = [3]f32{ side * p.range(0.25, 0.5), p.range(-0.05, 0.05), p.range(0.4, 0.65) };
+        p.emit(.huff, at, top + p.range(-1, 1), v);
+    };
+}
+
+const huff_every = [_]u32{ 0, 48, 32, 20 };
+const huff_apart = 3;
+const huff_puffs = 3;
+const huff_over = 2;
 
 // machine i's blow under way meets a thing at `at`, `box` its body: a kite's wire sweeping
 // through the point, any other's strike box on the body

@@ -44,8 +44,7 @@ fn tint_of(kind: Status.Kind) art.Tint {
         .gunk => .grime,
         .burn => .burn,
         .charge => .charge,
-        .annoyed => .rage,
-        .mend => .none,
+        .annoyed, .mend => .none,
     };
 }
 
@@ -157,14 +156,14 @@ test "a pip per stack, slow, annoyed and poison, none for the player's mend" {
     try t.expectEqual(null, cell_of(.mend));
 }
 
-test "a machine's tint: cold slowed, sap poisoned, both in turn, rage annoyed" {
+test "a machine's tint: cold slowed, sap poisoned, both in turn, none annoyed" {
     const t = std.testing;
     const world_mod = @import("../../land/world.zig");
     var g = Game.init_plain(&world_mod.overworld);
     const c = Status.Carrier.robot(0);
     try t.expectEqual(art.Tint.none, tint(&g, 0));
     g.statuses.add(c, .annoyed, 60, 1);
-    try t.expectEqual(art.Tint.rage, tint(&g, 0));
+    try t.expectEqual(art.Tint.none, tint(&g, 0));
     g.statuses.clear(c);
     g.statuses.add(c, .slow, 60, 1);
     try t.expectEqual(art.Tint.cold, tint(&g, 0));

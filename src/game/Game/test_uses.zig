@@ -163,12 +163,14 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     try t.expectEqual(Game.Annoy.Aim.bait, aim_of(&g, 0, me));
     var nearest: f32 = 1000;
     var swings: usize = 0;
+    var swats: usize = 0;
     while (g.uses.bait.left > 0) {
         g.step(.empty);
         nearest = @min(nearest, distance(g.robots.middle(0), g.uses.bait.at));
         swings += @intFromBool(g.robots.state[0] == .lunge);
+        swats += @intFromBool(g.sounds.contains(.bait_swat));
     }
-    try t.expect(nearest < 20 and swings > 0);
+    try t.expect(nearest < 20 and swings > 0 and swats > 0);
     try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 0, me));
 }
 
@@ -216,6 +218,8 @@ test "machines near an annoyed one swing at it, full hits; it takes them and kee
     const annoyed = Status.Carrier.robot(0);
     const full = g.robots.hp[0];
     var opened = false;
+    var clashed = false;
+    var huffed = false;
     for (0..600) |_| {
         g.statuses.add(annoyed, .annoyed, Status.rules.get(.annoyed).ticks, 3);
         try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 0, me));
@@ -223,7 +227,10 @@ test "machines near an annoyed one swing at it, full hits; it takes them and kee
         g.step(.empty);
         g.hurt_cool = 0;
         opened = opened or g.robots.state[0] == .open;
+        clashed = clashed or g.sounds.contains(.machine_clash);
+        huffed = huffed or g.parts.count(.huff) > 0;
     }
+    try t.expect(clashed and huffed);
     try t.expect(g.robots.hp[0] < full and opened);
     try t.expectEqual(g.robots.hp[1], g.robots.row(1).hp);
 }

@@ -22,6 +22,13 @@ rounds:
   burst g (agent/scratch/annoy/pip_g.txt, on the sheet now) and g with shake specks h; the
   rage tint (palette.rage, 1 step toward crimson: blue to plum). Critic: h's specks clutter the
   row; g overlaps its neighbours by 2 px like every pip (gap 5, 7 wide). Page 2026-12-09-annoy.
-  The user (mid round): asked why whole-sprite looks are tints, not baked sheets: open question.
-kept: the other five pips, the status tints, the bait sprite (art.items.ragebait).
+  The user (mid round): asked why whole-sprite looks are tints, not baked sheets: live kept.
+  Verdict: "burst, specks" (h, on the sheet), tint "left" (none: the rage tint deleted). The
+  critic picked g over h: the user reads the specks as the anger, not clutter.
+2 (2026-12-09): huffs, a pair of steam puff clusters (3 each) up and out of the top, every
+  48/32/20 ticks by stacks; first single puffs read as 1 px dots (fixed: clusters, blob start,
+  longer life). Sounds machine_clash (pinned to clank_heavy), bait_swat (3 lu under the drop);
+  clips tests/listen/annoy_clash.txt (the herd wrecks the annoyed grazer) and item_bait.
+kept: the burst pip with specks (h), no tint; the other five pips, the status tints, the bait
+sprite (art.items.ragebait).
 never again: (empty)

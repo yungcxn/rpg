@@ -76,6 +76,12 @@ pub const bait_drop: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.07, .freq = 2600, .freq_end = 1400, .vol = 0.2, .soft = 0.35 },
     .{ .wave = .noise, .dur = 0.12, .freq = 2000, .vol = 0.09, .soft = 0.25 },
 };
+// a machine's blow slaps the bait: a wet smack, a short squelch, quieter than its drop
+pub const bait_swat: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.03, .freq = 3800, .freq_end = 2200, .vol = 0.29, .soft = 0.4 },
+    .{ .wave = .triangle, .dur = 0.04, .freq = 130, .freq_end = 80, .vol = 0.36, .vol_end = 0.18 },
+    .{ .wave = .noise, .dur = 0.08, .freq = 1800, .freq_end = 1100, .vol = 0.1, .soft = 0.25 },
+};
 pub const respawn: []const Seg = &.{
     .{ .wave = .pulse, .duty = 0.5, .dur = 0.08, .freq = 660, .vol = 0.25, .vol_end = 0.25 },
     .{ .wave = .pulse, .duty = 0.5, .dur = 0.08, .freq = 440, .vol = 0.25, .vol_end = 0.25 },
