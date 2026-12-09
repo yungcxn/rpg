@@ -1,48 +1,31 @@
 lean 4 here (2026-12-02)
-
-- install: elan in ~/.elan, not on PATH (--no-modify-path); stable = v4.36.0
-  (2026-11-16), pinned in proofs/lean-toolchain. 3.1 GB on disk with one toolchain, no
-  mathlib (estimate was 0.5-1 GB). Core has omega, decide, bv_decide, grind,
-  fun_induction; lean-beam (cli + mcp for agents) ships in ~/.elan/bin.
+- install: elan in ~/.elan, not on PATH (--no-modify-path); stable v4.36.0 (2026-11-16), pinned
+  in proofs/lean-toolchain. 3.1 GB on disk with one toolchain, no mathlib (estimate was 0.5-1
+  GB). Core has omega, decide, bv_decide, grind, fun_induction; lean-beam (cli + mcp for
+  agents) ships in ~/.elan/bin. First build of the wrap model under 1 s after the download;
+  the vectors exe writes 313 cases in 4 ms.
 - warningAsError in the lakefile: deprecated names fail the build. v4.36: if_pos ->
-  ite_eq_left, if_neg -> ite_eq_right (same arguments).
-- have is a keyword: not a variable name.
-- fun_induction needs a definition by pattern matching; one with if h : n = 0 then ...
-  else match ... got no functional induction theorem. termination_by _ xs => xs.length
-  plus decreasing_by simp; omega worked for chunks.
-- an if in a recursive def: by_cases on the condition, then simp only [f, ite_eq_left hb]
-  (or ite_eq_right) at the goal; split at h and the goal at once is not supported.
-- floats: lean's Float has no reasoning support; model in Nat / Int / BitVec, test the
-  real floats by property tests (playbooks/verify.txt tier 3).
-- first build of the wrap model: under 1 s after the toolchain download; the vectors exe
-  writes 313 cases in 4 ms.
+  ite_eq_left, if_neg -> ite_eq_right (same arguments). have is a keyword, not a name.
+- fun_induction needs a definition by pattern matching; one with if h : n = 0 then ... else
+  match ... got no functional induction theorem: termination_by _ xs => xs.length plus
+  decreasing_by simp; omega worked for chunks.
+- an if in a recursive def: by_cases on the condition, then simp only [f, ite_eq_left hb] (or
+  ite_eq_right) at the goal; split at h and the goal at once is not supported.
+- floats: lean's Float has no reasoning support; model in Nat / Int / BitVec, test the real
+  floats by property tests (playbooks/verify.txt tier 3).
 
-- tree and pieces and health models (2026-12-05, proofs/Proofs/TreeBuy.lean, Pieces.lean,
-  Health.lean): TreeBuy is generic over any table (an index list of parent, alt, cost) that
-  passes the nodes.zig comptime checks; the real table rides in the first line of
-  tests/vectors/tree.txt and vectors.zig compares it with info(), so a changed table fails the
-  replay until Vectors.lean's tableSpec is updated. linter.unusedSimpArgs is switched off in
-  TreeBuy.lean (omega goals after simp made the build noisy). Lean 4.36: List.Disjoint is gone
-  (unfold nodup_append by hand); simp only [..., if_true] is deprecated, use ite_true.
-- the cards' rules are walked, not proven (tests/explore/cards.zig): 14428 states exactly for
-  the full deck; the deck is 21 cards, three slots, so the state space is finite and small.
 
-- text placement and flat_rect (2026-12-05, proofs/Proofs/Fit.lean, Flat.lean; vectors fit.txt,
-  flat.txt): Fit models x_at (left, center, right), y_at, across and the row Stack over any box,
-  margin and extent in Int: across holds exactly when width + 2 margins fits, for every
-  alignment; center gives the left gap floor(slack / 2), the right gap the ceiling (an odd
-  slack puts the spare px on the right); the stack check is run_ok + good_iff (every row
-  across, no row touching the one above it) and stack_inside_vertically. Out of the model:
-  the extent itself (font sheet, comptime checked) and blank rows' special case lives in zig.
-  Flat: the seed's run along its row and column is the maximal run (start_maximal,
-  end_maximal) given a px of another color after the seed; the rect is the cross of both runs,
-  exactly the plate only for a solid rectangle (run_of_interval), an L or a hole off the cross
-  is not seen; the walk reads past the cell edge when the plate touches it. Gotcha: sed plants
-  in .lean files need a delimiter other than | (the match arms).
-
-- view fit (2026-12-05, proofs/Proofs/View.lean, vectors view.txt): Renderer.fit over any
-  extent: scale >= 1, view 320 to 420 by 160 to 240, inside the screen from 320 x 160 up (bars
-  never negative), the narrow scale the largest with 320 columns, taller than 180 only when
-  narrow. Gotchas: split fails on an if behind a let (inline it, then by_cases + simp only
-  [hc]); a Prop def with its own Decidable instance makes simp fail on the ite (type mismatch
-  of the instance): use abbrev; omega needs named constants unfolded in the hypotheses too.
+models (2026-12-05; proofs/Proofs/*.lean and the vectors replay hold the theorems)
+- TreeBuy is generic over any table; the real table rides in the first line of tests/vectors/
+  tree.txt and vectors.zig compares it with info(), so a changed table fails the replay until
+  Vectors.lean's tableSpec is updated. linter.unusedSimpArgs is off in TreeBuy.lean.
+- the cards' rules are walked, not proven (tests/explore/cards.zig): the deck is 21 cards,
+  three slots, a finite small state space.
+- Fit and Flat: out of the model are the extent itself (font sheet, comptime checked) and
+  blank rows' special case; the flat rect is exactly the plate only for a solid rectangle
+  (an L or a hole off the cross is not seen).
+- gotchas: List.Disjoint is gone (unfold nodup_append by hand); simp only [..., if_true] is
+  deprecated, use ite_true; sed plants in .lean files need a delimiter other than |; split
+  fails on an if behind a let (inline it, then by_cases + simp only [hc]); a Prop def with its
+  own Decidable instance makes simp fail on the ite: use abbrev; omega needs named constants
+  unfolded in the hypotheses too.

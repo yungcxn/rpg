@@ -1,26 +1,14 @@
 puzzle tools: the crew puzzle-tools concept (opus, 2026-12-04), postponed: the user
-assesses later (open.json postponed). As written by the crew, wrapped.
+assesses later (open.json postponed).
 
-findings
+why (research, memory): a great tool relabels what is already in the room (hookshot: every post
+is a target; a lock and key relabels nothing); it has one rule with a relation inside it
+(portal, Talos connectors, Baba); knowledge can be the tool (Outer Wilds, Tunic); mundane tools
+work best when they react to the world's own systems (Lethal Company). So each tool here ties
+to a system the game already has (robot AI, old machines, the one wind, herds, particles,
+sound, forms, day and night). Hard limits: no traversal (no tool ever moves the human), no
+music, nothing honored or revered. Ram Boots, Pop Caps and fire are picked: combo partners only.
 
-Concept for the human's puzzle tools. I read design.txt (hard rules, the human, forms), taste.txt
-  and human-tools/result.txt, and wrote nothing.
-
-What the best tools teach (my reading; mostly from memory, details checked online only for TOEM
-  and Lethal Company):
-- A great tool relabels what is already in the room. After the hookshot, every post looks like a
-  target. After Recall, every falling thing looks like a path. A lock and key relabels nothing.
-- It has one rule with a relation inside it. Portal links two places. Talos connectors chain
-  beams. Baba turns rules into objects you push.
-- Knowledge can be the tool. Outer Wilds, Tunic and The Witness gate on what you have understood,
-  not on what you carry.
-- Mundane tools work best when they react to the world's own systems. Lethal Company's tools only
-  matter because of the monsters, the dark and the radar.
-- How to go past them here: tie each tool to a system the game already has. That means the robots'
-  AI, the old machines, the one wind, the herds, the particles, the ambient sound, the forms and the
-  day/night cycle. The ruin then becomes the puzzle language.
-- Hard limits I kept to: no traversal (no tool ever moves the human), no music, nothing honored or
-  revered. Ram Boots, Pop Caps and fire are already picked, so I use them only as combo partners.
 
 1. TOOLS (11)
 
