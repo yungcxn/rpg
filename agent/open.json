@@ -1,17 +1,16 @@
 {
   "entries": [
     {
-      "id": "machine-infighting",
-      "title": "annoyance status and machine against machine attacks (Reach)",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
+      "id": "annoy-look",
+      "title": "annoyance look and sounds: pip, tint, wisps, machine blow, bait swat",
+      "state": "running",
+      "at": "2026-12-09 15:58",
       "after": [],
       "notes": [
-        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-        "baited becomes annoyance (Ragebait too); 32/48/64 px by stacks, 3 s a stack",
-        "machines target machines; the Reach hookup once combat-spear lands"
+        "brief: agent/workfiles/art/rounds/annoy.txt (pip, tint, wisps, 2 sounds)",
+        "a lunge landing on a machine or the bait has no own sound yet (sparks only)",
+        "refs (the user): status sheets eb ct ff6 som; anger tells demons-crest gaia mmx"
       ],
-      "est": 300,
       "prio": 1,
       "begun": "2026-12-09 02:40"
     },
@@ -82,7 +81,7 @@
       "after": [],
       "notes": [
         "levels crook, bell crook, reach (weapon-levels-4 merged in 12-09)",
-        "band rows 16-31 cols 104-207; Weapon row and motion names exist",
+        "band rows 16-31 cols 104-207; Reach hit adds an .annoyed stack (Game/Annoy.zig)",
         "plan agent/scratch/weapon-levels-4.txt; looks agent/drafts/weapon-look-4"
       ],
       "est": 300,

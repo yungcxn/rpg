@@ -55,7 +55,7 @@ the human (the user 2026-12-04, crew human-kit concept):
   the sprite) works in every form. People react to the form the player is in (they know
   you in it, or take you for someone else).
 - consumables: Scare 'em (a flare: lights a spot, scares night creatures, marks a place),
-  Slowheal (heals over time), Ragebait (draws grazers and the collie's herd).
+  Slowheal (heals over time), Ragebait (annoys: machines nearby swing at it).
 - unlocks: every ability's first level is a found tool item; each form's first base
   attack (the werewolf's scratch, the cyborg's blaster) is there from the start; later
   levels by the tree.

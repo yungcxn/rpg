@@ -221,7 +221,12 @@ combat:
   scroll's burn. Shepherd's Reach (the user's idea): Ragebait's baited becomes annoyance on the
   status table; a Reach hit adds a stack (max 3, 3 s each), machines within 32 / 48 / 64 px (by
   stacks) turn their lamps on the annoyed one and attack it instead of the player: the
-  shepherd's crowd control; it needs machine against machine targeting and hits. Shears (the
+  shepherd's crowd control; it needs machine against machine targeting and hits. Annoyance
+  (the user 2026-12-09, q and a): every awake machine in range turns, each with its own melee
+  attack; a landed blow is a full hit (harm, poise, knock, can wreck); the annoyed one takes
+  it and keeps on the player. Ragebait's lure is the same rule, no baited status left: the
+  bait is laid with 3 annoyance stacks dropping every 3 s (64 / 48 / 32 px, gone after 9 s);
+  machines swing at it, the blows do nothing to it. Shears (the
   user's idea): a back hit adds a stun stack (max 3), stunned 0.5 s per stack held, lamp dark;
   hits during a stun add none (no stunlock); no riposte (that stays the poise break's).
   Boulderhead Millstone roll: the charged heavy lets the stone off the mast on its rope, it
@@ -289,8 +294,8 @@ statuses (the user 2026-12-07, q and a; none built yet):
   a stack (2 stacks 50%), a stack 3 s (level 1 2 s); a weak mob stacks one higher, an immune one
   takes none. Mobs and the player carry statuses on one table. Look: a pip per stack beside
   Fatigue's, a 1 step tint toward the status colour, sparse own particles (slowness: a slow mist
-  trickling down). Slowheal becomes the player's mend buff, Ragebait marks the mobs it lures as
-  baited (annoyance since 2026-12-09, class perks), both on the table. Slowness weaknesses
+  trickling down). Slowheal becomes the player's mend buff, Ragebait's bait carries
+  annoyance (class perks above), Slowheal on the table. Slowness weaknesses
   (2026-12-08): crab weak (many little sprung legs, the cold mist stiffens the springs), tripod weak
   (three long jointed legs), kite immune (it rides the wind on its reel, the mist sinks below it);
   the rest normal.

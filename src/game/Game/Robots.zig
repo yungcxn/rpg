@@ -12,6 +12,8 @@ const max_view = @import("engine").Renderer.max_view;
 const Effects = @import("Effects.zig");
 const Carry = @import("Carry.zig");
 const Hits = @import("Hits.zig");
+const Annoy = @import("Annoy.zig");
+const Uses = @import("Uses.zig");
 const impact_ticks = Game.impact_ticks;
 const overlap = Game.overlap;
 const parry_stop_ticks = Game.parry_stop_ticks;
@@ -47,6 +49,7 @@ pub fn step(self: *Game) void {
         self.hedge.fence(&fenced);
         break :blk &fenced;
     } else &self.solid;
+    const annoy = Annoy.gather(self);
     for (0..self.robots.n) |i| {
         if (self.robots.asleep(i)) {
             self.robots.rest(i);
@@ -54,7 +57,8 @@ pub fn step(self: *Game) void {
             continue;
         }
         if (!self.statuses.acts(Game.Status.Carrier.robot(i))) continue;
-        const raw = self.robots.update(i, Game.Uses.target_of(self, i, me), self.tick, solid);
+        const aim = annoy.aim(self, i, me);
+        const raw = self.robots.update(i, Annoy.point(self, aim, me), self.tick, solid);
         const attacks = if (raw) |ev| ev == .lunge or ev == .bang else false;
         if (attacks and misfire(self, i)) continue;
         const e = raw;
@@ -88,11 +92,24 @@ pub fn step(self: *Game) void {
             continue;
         }
         if (!self.robots.lunging(i)) continue;
-        const met = if (self.robots.kind[i] == .kite)
-            robots_mod.Reel.sweeps(&self.robots, i, self.player.feet_middle())
-        else
-            overlap(self.robots.strike_box(i), self.player.feet());
-        if (!met) continue;
+        switch (aim) {
+            .machine => |j| {
+                if (!meets(self, i, self.robots.middle(j), self.robots.body_of(j))) continue;
+                const harm = self.robots.strike(i).harm;
+                Hits.machine_blow(self, j, harm, self.robots.middle(i), machine_blow_sparks);
+                self.robots.landed(i);
+                continue;
+            },
+            .bait => {
+                const u = &self.uses;
+                if (!meets(self, i, u.bait.at, Uses.bait_box(u))) continue;
+                Uses.swatted(self);
+                self.robots.landed(i);
+                continue;
+            },
+            .player, .away => {},
+        }
+        if (!meets(self, i, self.player.feet_middle(), self.player.feet())) continue;
         if (self.player.parrying() and self.robots.strike(i).parry) {
             const m = self.robots.middle(i);
             self.robots.parried(i, self.player.feet_middle());
@@ -117,6 +134,15 @@ pub fn step(self: *Game) void {
     }
     poison(self);
     burn(self);
+}
+
+const machine_blow_sparks = 6;
+
+// machine i's blow under way meets a thing at `at`, `box` its body: a kite's wire sweeping
+// through the point, any other's strike box on the body
+fn meets(self: *const Game, i: usize, at: [2]f32, box: [4]f32) bool {
+    if (self.robots.kind[i] == .kite) return robots_mod.Reel.sweeps(&self.robots, i, at);
+    return overlap(self.robots.strike_box(i), box);
 }
 
 // a gunked mob's attack misfires as it starts: it stalls in sparks and its own blow lands on
@@ -222,10 +248,7 @@ pub fn blast(self: *Game, i: usize, ring: bool) void {
         if (j == i or !r.alive(j)) continue;
         const at = r.middle(j);
         if (!(if (ring) r.in_ring(i, at) else r.in_blast(i, at))) continue;
-        const foot = at[1] + Game.feet_dy(r.kind[j]);
-        Effects.spark_off(self, at, foot, m, 6);
-        const down = r.hit(j, m, harm, r.row(j).poise) == .down;
-        if (down) Effects.burst_off(self, .scrap, at, foot, 8, 1.4);
+        Hits.machine_blow(self, j, harm, m, machine_blow_sparks);
     }
     const foot = m[1] + robot_feet_dy;
     self.shake = shake_ticks;
@@ -318,13 +341,10 @@ pub fn tripod_hit(self: *Game, i: usize) void {
         self.machine_hit(tripod.beam.harm, .{ me[0] - d[0] * u, me[1] - d[1] * u });
         return;
     }
-    const j = machine.?;
-    const at = r.middle(j);
-    const foot = at[1] + Game.feet_dy(r.kind[j]);
-    Effects.spark_off(self, at, foot, f, 8);
-    const down = r.hit(j, f, tripod.beam.harm, r.row(j).poise) == .down;
-    if (down) Effects.burst_off(self, .scrap, at, foot, 8, 1.4);
+    Hits.machine_blow(self, machine.?, tripod.beam.harm, f, beam_sparks);
 }
+
+const beam_sparks = 8;
 
 pub fn steam(self: *Game, i: usize) void {
     const r = &self.robots;

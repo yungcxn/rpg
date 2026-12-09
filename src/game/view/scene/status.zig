@@ -13,7 +13,7 @@ const particles = @import("../../land/particles.zig");
 
 pub const cells = struct {
     pub const slow = art.cell(20, 48);
-    pub const baited = art.cell(21, 48);
+    pub const annoyed = art.cell(21, 48);
     pub const poison = art.cell(22, 48);
     pub const gunk = art.cell(23, 48);
     pub const burn = art.cell(24, 48);
@@ -27,7 +27,7 @@ pub const gap_px = 5;
 fn cell_of(kind: Status.Kind) ?u32 {
     return switch (kind) {
         .slow => cells.slow,
-        .baited => cells.baited,
+        .annoyed => cells.annoyed,
         .poison => cells.poison,
         .gunk => cells.gunk,
         .burn => cells.burn,
@@ -44,7 +44,7 @@ fn tint_of(kind: Status.Kind) art.Tint {
         .gunk => .grime,
         .burn => .burn,
         .charge => .charge,
-        .baited, .mend => .none,
+        .annoyed, .mend => .none,
     };
 }
 
@@ -148,21 +148,21 @@ pub fn add(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
     }
 }
 
-test "a pip per stack, slow, baited and poison, none for the player's mend" {
+test "a pip per stack, slow, annoyed and poison, none for the player's mend" {
     const t = std.testing;
     try t.expectEqual(cells.slow, cell_of(.slow).?);
-    try t.expectEqual(cells.baited, cell_of(.baited).?);
+    try t.expectEqual(cells.annoyed, cell_of(.annoyed).?);
     try t.expectEqual(cells.poison, cell_of(.poison).?);
     try t.expectEqual(null, cell_of(.mend));
 }
 
-test "a machine's tint: cold slowed, sap poisoned, both in turn, none for a bait" {
+test "a machine's tint: cold slowed, sap poisoned, both in turn, none for the annoyed (yet)" {
     const t = std.testing;
     const world_mod = @import("../../land/world.zig");
     var g = Game.init_plain(&world_mod.overworld);
     const c = Status.Carrier.robot(0);
     try t.expectEqual(art.Tint.none, tint(&g, 0));
-    g.statuses.add(c, .baited, 60, 1);
+    g.statuses.add(c, .annoyed, 60, 1);
     try t.expectEqual(art.Tint.none, tint(&g, 0));
     g.statuses.add(c, .slow, 60, 1);
     try t.expectEqual(art.Tint.cold, tint(&g, 0));

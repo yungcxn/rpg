@@ -45,6 +45,7 @@ pub const Grip = Carry.Grip;
 const HeartPieces = @import("Game/HeartPieces.zig");
 const Robots = @import("Game/Robots.zig");
 pub const Uses = @import("Game/Uses.zig");
+pub const Annoy = @import("Game/Annoy.zig");
 pub const Status = @import("Game/Status.zig");
 pub const Shots = @import("Game/Shots.zig");
 const Moon = @import("Game/Moon.zig");
@@ -896,6 +897,7 @@ test {
     _ = Bag;
     _ = Perks;
     _ = Uses;
+    _ = Annoy;
     _ = @import("Game/Status.zig");
     _ = @import("Game/test_uses.zig");
     _ = @import("Game/test_util.zig");
