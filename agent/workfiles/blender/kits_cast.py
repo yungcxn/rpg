@@ -18,7 +18,8 @@ CELL, GROUND, TILT = P.CELL, P.GROUND, P.TILT
 BONES = list(P.BONES) + [("sheet", "spine", (0, -3.4, 7.0), (0, -3.4, 8.0))]
 PARTS = list(P.PARTS)
 WELD = P.WELD
-MARKS = {"neck": "neck"}
+# the head is the drawn one, pasted at the neck: the 3d head and hair stay hidden (as player.py)
+MARKS = P.MARKS
 
 
 def part(name, bone, shape, size, at, mat, rot=(0, 0, 0)):
@@ -37,10 +38,10 @@ part("sheet", "sheet", "box", (3.2, 0.2, 2.2), (0, -3.4, 7.0), "paper", (0, 0, 3
 part("sheet_lit", "sheet", "box", (3.2, 0.2, 2.2), (0, -3.4, 7.0), LIT, (0, 0, 30))
 
 pose = P.pose
-EYES = P.EYES_OPEN
-ROLLED = ["sheet", "sheet_lit"] + EYES
-OPEN = ["roll", "seal", "sheet_lit"] + EYES
-LIT_OPEN = ["roll", "seal", "sheet"] + EYES
+HEAD = P.HEAD
+ROLLED = ["sheet", "sheet_lit"] + HEAD
+OPEN = ["roll", "seal", "sheet_lit"] + HEAD
+LIT_OPEN = ["roll", "seal", "sheet"] + HEAD
 
 
 def D(**kw):

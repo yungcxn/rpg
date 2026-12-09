@@ -250,12 +250,12 @@ art.player.held.down 100
 art.player.held.up 100
 art.player.held.right 100
 art.player.held.left 100
-art.player.read_fire.down 70
-art.player.read_fire.up 100
-art.player.read_fire.right 90
+art.player.read_fire.down 72
+art.player.read_fire.up 94
+art.player.read_fire.right 100
 art.player.read_fire.left 100
 art.player.read_thunder.down 62
-art.player.read_thunder.up 100
+art.player.read_thunder.up 94
 art.player.read_thunder.right 90
 art.player.read_thunder.left 100
 art.player.look.idle.down 100

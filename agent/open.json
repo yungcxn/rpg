@@ -1,38 +1,6 @@
 {
   "entries": [
     {
-      "id": "scrolls-3-review",
-      "title": "review: scrolls round 3, six looks in the game frame",
-      "state": "review",
-      "at": "2026-12-09 13:15",
-      "after": [],
-      "notes": [
-        "twin hop, lower bomb, ground ring, burn flames, instant fork, charged strike reach",
-        "sounds approved 12-09 and unchanged",
-        "answer: taste.txt and design.txt, then work done with next: or nothing to build"
-      ],
-      "page": "2026-12-09-scrolls-3",
-      "est": 10,
-      "prio": 1,
-      "begun": "2026-12-07 18:49"
-    },
-    {
-      "id": "cast-read-review",
-      "title": "review: read aloud casting in the game, every facing",
-      "state": "review",
-      "at": "2026-12-09 13:41",
-      "after": [],
-      "notes": [
-        "2 steps: a tap cast per facing, the held charge reading on",
-        "drawn heads pasted; grades: front 70 (fire) and 62 (thunder), the flat lit sheet",
-        "answer: taste.txt and design.txt, then work done with next: or nothing to build"
-      ],
-      "page": "2026-12-09-cast-read",
-      "est": 10,
-      "prio": 1,
-      "begun": "2026-12-07 18:49"
-    },
-    {
       "id": "machine-infighting",
       "title": "annoyance status and machine against machine attacks (Reach)",
       "state": "ready",

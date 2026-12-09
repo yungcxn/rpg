@@ -37,6 +37,14 @@ const mark_every = 5;
 const hands_out = 6;
 const hands_up = 10;
 
+// a charged strike's echoes: more bolts on the spot, a little apart in place and time (none for
+// a tap, two at a full charge); they hurt nothing
+pub const echo_most = 2;
+pub const echo_stray = 6;
+pub const echo_late = [_]u8{ 1, 3 };
+
+pub const Echo = struct { at: [2]f32 = .{ 0, 0 }, left: u8 = 0 };
+
 pub const Strike = struct {
     at: [2]f32 = .{ 0, 0 },
     left: u8 = 0,
@@ -47,6 +55,7 @@ pub const Strike = struct {
 };
 
 strikes: [max]Strike = @splat(.{}),
+echoes: [max * echo_most]Echo = @splat(.{}),
 // the last strike's spot and the ticks its flash still lights
 flash_at: [2]f32 = .{ 0, 0 },
 flash_left: u8 = 0,
@@ -189,6 +198,12 @@ pub fn call(game: *Game) void {
 pub fn step(game: *Game) void {
     const th = &game.thunder;
     th.flash_left -|= 1;
+    // the echoes count first: one a strike queues this tick comes down at the earliest the next
+    for (&th.echoes) |*e| {
+        if (e.left == 0) continue;
+        e.left -= 1;
+        if (e.left == 0) echo(game, e.at);
+    }
     for (&th.strikes) |*s| {
         if (s.left == 0) continue;
         s.left -= 1;
@@ -214,11 +229,36 @@ fn land(game: *Game, s: Strike) void {
     game.impact = Game.impact_ticks;
     const hold: u8 = if (big) freeze_big else freeze;
     game.hit_stop = @max(game.hit_stop, hold);
+    echoes_of(game, s);
     const standing = Hits.burst_at(game, s.at, r, s.damage, s.poise);
     const stacks: u3 = if (big) 2 else 1;
     for (0..game.robots.n) |i| {
         if (standing & (@as(u16, 1) << @intCast(i)) != 0) charge(game, i, stacks);
     }
+}
+
+// the strike's echoes queued: one at half a charge, two at full, each strayed a few px off the
+// spot by a hash and coming a few ticks later
+fn echoes_of(game: *Game, s: Strike) void {
+    const n: usize = @intFromFloat(@round(s.charge * echo_most));
+    var placed: usize = 0;
+    for (&game.thunder.echoes) |*e| {
+        if (placed == n) return;
+        if (e.left != 0) continue;
+        const h = std.hash.int(game.tick *% 31 +% @as(u32, @intCast(placed)));
+        const dx = @as(f32, @floatFromInt(h % (2 * echo_stray + 1))) - echo_stray;
+        const dy = @as(f32, @floatFromInt((h >> 8) % (echo_stray + 1))) - echo_stray / 2;
+        e.* = .{ .at = .{ s.at[0] + dx, s.at[1] + dy }, .left = echo_late[placed] };
+        placed += 1;
+    }
+}
+
+// an echo bolt comes down: its column, sparks, the flash again; no harm
+fn echo(game: *Game, at: [2]f32) void {
+    Zaps.arc(game, .{ at[0], at[1] - column_px }, at, true);
+    game.parts.burst(.zap, at, 2, 5, 1.2, 1.4);
+    game.thunder.flash_at = at;
+    game.thunder.flash_left = flash_ticks;
 }
 
 // the charge a hold of `ticks` (from the heavy's start) has reached, 0 to 1
@@ -339,4 +379,27 @@ test "thunder: the strike reaches wider in rain, wider still in a storm" {
     const storm = radius(&g, 0);
     try t.expect(dry < wet and wet < storm);
     try t.expectEqual(@as(f32, radius_least * 2), storm);
+}
+
+test "thunder: a full charge brings two echo bolts a little apart and later, a tap none" {
+    var g = scroll_with(reach_most, 0);
+    g.thunder.held = 1;
+    call(&g);
+    for (0..delay) |_| step(&g);
+    var queued: usize = 0;
+    for (g.thunder.echoes) |e| if (e.left != 0) {
+        queued += 1;
+        const spot = mark(&g, 1);
+        try t.expect(@abs(e.at[0] - spot[0]) <= echo_stray);
+        try t.expect(@abs(e.at[1] - spot[1]) <= echo_stray);
+    };
+    try t.expectEqual(echo_most, queued);
+    const hp = g.robots.hp[0];
+    for (0..echo_late[1]) |_| step(&g);
+    try t.expectEqual(hp, g.robots.hp[0]);
+    for (g.thunder.echoes) |e| try t.expectEqual(@as(u8, 0), e.left);
+    var tap = scroll_with(reach_most, 0);
+    call(&tap);
+    for (0..delay) |_| step(&tap);
+    for (tap.thunder.echoes) |e| try t.expectEqual(@as(u8, 0), e.left);
 }

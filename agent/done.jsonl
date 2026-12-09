@@ -1,8 +1,3 @@
-{"at":"2026-12-07 03:10","id":"px-scratch-sheet","title":"px: a scratch sheet path, zig build px always writes the root's sheet","how":"merged lane small-tools"}
-{"at":"2026-12-07 03:10","id":"small-tools","title":"small-tools: five short tool fixes from the worklog","how":"merged lane small-tools (five tool fixes)"}
-{"at":"2026-12-07 03:32","id":"bag-drop-in-order","title":"bag: a left item dropped in the grid lands in item order, not there","how":"merged lane small-game"}
-{"at":"2026-12-07 03:32","id":"toast-under-bag","title":"pickup toast (+9 soda) sits under the open bag's left edge","how":"merged lane small-game"}
-{"at":"2026-12-07 03:32","id":"herd-sleep-test","title":"test: a herd with a sleeping leader and an awake member (load band)","how":"merged lane small-game"}
 {"at":"2026-12-07 03:32","id":"dialogue-two-pages","title":"no speech is long enough to turn a page: write one","how":"merged lane small-game"}
 {"at":"2026-12-07 03:32","id":"small-game","title":"small-game: four short game fixes from the worklog","how":"merged lane small-game"}
 {"at":"2026-12-07 10:13","id":"leopard-game","title":"the leopard form in the game","how":"merged lane leopard-game; nothing to build"}
@@ -98,3 +93,8 @@
 {"at":"2026-12-09 13:26","id":"robot-tops-comptime","title":"robot.zig tops comptime 1.9 s: over the 2 s decls cap under load","how":"built in main: ink.top_of scans row first and stops at the first inked row: tops 1.5 s to 0.93 s"}
 {"at":"2026-12-09 13:41","id":"scroll-cast-read","title":"cast animation: read aloud, both scrolls, every facing, face polished","how":"built in main: kits_cast.py read shots, 8 strips with pasted heads (cast.txt, cast_thunder.txt), read motions and poses, no blade while casting, a scroll's short hold stays its spell; page cast-read; nothing to build"}
 {"at":"2026-12-09 13:41","id":"cast-pose-left-dark","title":"the cast pose facing left draws the player as a dark brown figure","how":"built in main: casts use their own read strips, the left its own render; the dark figures were the tree shadow band"}
+{"at":"2026-12-09 13:58","id":"scrolls-3-review","title":"review: scrolls round 3, six looks in the game frame","how":"answered: accepted, no new round; asks: smooth strike ring, charged strike as bolts; next: strike-polish"}
+{"at":"2026-12-09 13:58","id":"cast-read-review","title":"review: read aloud casting in the game, every facing","how":"answered: nice, but the hair is bugged and a pink spot behind the head, a next round; next: cast-read-2"}
+{"at":"2026-12-09 14:03","id":"cast-read-2","title":"read aloud round 2: the hair and the pink spot behind the head","how":"built in main: the cast kit hides player HEAD and marks the neck as player.py; both scrolls rerasterized; page cast-strike; nothing to build"}
+{"at":"2026-12-09 14:03","id":"strike-polish","title":"strike: smooth ring from charge to release, charged strike as bolts","how":"built in main: the closing ring starts at the charge ring and tightens, echo bolts (0 to 2 by charge) strayed in place and time; page cast-strike; nothing to build"}
+{"at":"2026-12-09 14:10","id":"cast-strike-review","title":"review: read aloud round 2 (hair fixed) and the strike polish","how":"answered: nice, done, no new round; the pink cape highlight on the up strips painted red; nothing to build"}
