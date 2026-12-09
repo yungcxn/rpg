@@ -1,21 +1,6 @@
 {
   "entries": [
     {
-      "id": "drift-review",
-      "title": "drift clouds: look per kind, wind vs calm, mist step, smoked robot",
-      "state": "review",
-      "at": "2026-12-09 04:30",
-      "after": [],
-      "notes": [
-        "built in main from lane drift (land/Drift.zig, Game/Clouds.zig, view/scene/drift.zig)",
-        "critic: even checker + 8 px stair rim read as a screen door; a verdict retunes the patches",
-        "7 steps: smoke dust mist chaff (wind|calm), musk human|wolf, mist step w|e, smoked robot"
-      ],
-      "page": "2026-12-09-drift",
-      "est": 30,
-      "prio": 2
-    },
-    {
       "id": "ref-redo",
       "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
@@ -238,6 +223,20 @@
         "kb/morphs.txt morph decisions: the vampire round sets the bar"
       ],
       "est": 150,
+      "prio": 3
+    },
+    {
+      "id": "drift-sources-now",
+      "title": "drift sources whose systems exist: slam dust, bucket spray, vent, howl",
+      "state": "idea",
+      "at": "2026-12-09 04:35",
+      "after": [],
+      "notes": [
+        "concept S6: Boulderhead slam raises dust, Well Chain bucket throws spray (Doused later)",
+        "cyborg vents smoke from a charge (the hold), the wolf's howl carries downwind",
+        "the look accepted 12-09 (drift-smaller retunes the size)"
+      ],
+      "est": 180,
       "prio": 3
     },
     {
@@ -1333,22 +1332,6 @@
         "the user 12-07: later, after the new forms"
       ],
       "est": 120,
-      "prio": 3
-    },
-    {
-      "id": "drift-sources-now",
-      "title": "drift sources whose systems exist: slam dust, bucket spray, vent, howl",
-      "state": "idea",
-      "at": "2026-12-09 04:35",
-      "after": [
-        "drift-review"
-      ],
-      "notes": [
-        "concept S6: Boulderhead slam raises dust, Well Chain bucket throws spray (Doused later)",
-        "cyborg vents smoke from a charge (the hold), the wolf's howl carries downwind",
-        "leopard hunts from downwind unsmelled; after the look verdict (drift-review)"
-      ],
-      "est": 180,
       "prio": 3
     },
     {

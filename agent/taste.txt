@@ -588,3 +588,6 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-09 yes npc form reactions (page npc-form: princess and vending lines per form, her
   stance): "review done is nice. will do some stuff building upon those reaction stuff in the
   future... no worklog entry for now i will req them in later sessions"
+2026-12-09 mixed drift clouds (page drift: each kind wind | calm, musk, mist step, smoked robot):
+  "its fine id like them smaller tho its quite big. review done"; asked which: "less ground but
+  dont reduce too much" (the 8 px patch look stays).

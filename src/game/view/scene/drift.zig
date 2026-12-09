@@ -17,7 +17,7 @@ const looks = std.EnumArray(Drift.Kind, ?cells.Look).init(.{
 });
 
 // a patch shows from this density on, so a cloud's rim thins out instead of ending square
-const faint = 0.75;
+const faint = 1.0;
 
 pub fn draw(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     const d = &game.drift;
@@ -107,4 +107,52 @@ test "a thick cloud draws its thickest patch at the middle, thinner ones at the 
     try t.expectEqual(@as(u8, 1), level_of(faint, 4));
     try t.expectEqual(@as(u8, 2), level_of(Drift.smoked_at, 4));
     try t.expectEqual(@as(u8, 3), level_of(Drift.most, 3));
+}
+
+const Source = struct { kind: Drift.Kind, amount: u4, ticks: u32, most: usize };
+
+// drawn 8 px patches of a kind round `at` (the view's rule: the sampled density at least faint)
+fn footprint(d: *const Drift, kind: Drift.Kind, at: [2]f32) usize {
+    const p: f32 = cells.patch_px;
+    var n: usize = 0;
+    var y = @floor((at[1] - 160) / p) * p;
+    while (y < at[1] + 160) : (y += p) {
+        var x = @floor((at[0] - 240) / p) * p;
+        while (x < at[0] + 80) : (x += p) {
+            n += @intFromBool(d.sample(kind, .{ x + p / 2, y + p / 2 }) >= faint);
+        }
+    }
+    return n;
+}
+
+// the user 2026-12-09: "smaller ... less ground but dont reduce too much"; measured before the
+// cut (patches at most): cut chaff 16, arc smoke 7, bang dust 12, a mist step's trail 49
+test "a single source's cloud covers little ground, calm or windy, and still shows" {
+    const open: world_mod.Solid = @splat(false);
+    const bodies: Drift.Bodies = .empty;
+    const at = [2]f32{ 40 * 16 + 8, 30 * 16 + 8 };
+    const sources = [_]Source{
+        .{ .kind = .chaff, .amount = 7, .ticks = 1, .most = 12 },
+        .{ .kind = .mist, .amount = 2, .ticks = 1, .most = 4 },
+        .{ .kind = .smoke, .amount = 3, .ticks = 1, .most = 4 },
+        .{ .kind = .dust, .amount = 5, .ticks = 1, .most = 8 },
+        .{ .kind = .mist, .amount = 2, .ticks = 12, .most = 32 },
+    };
+    for (sources) |s| for ([_]f32{ 1, 2 }) |strength| {
+        var d: Drift = .{};
+        var most: usize = 0;
+        for (1..481) |tick| {
+            const trail = [2]f32{ at[0] - @as(f32, @floatFromInt(tick)) * 3, at[1] };
+            if (tick <= s.ticks) d.add(&open, s.kind, trail, s.amount);
+            d.step(.{
+                .tick = @intCast(tick),
+                .strength = strength,
+                .at = at,
+                .cover = &open,
+                .bodies = &bodies,
+            });
+            most = @max(most, footprint(&d, s.kind, at));
+        }
+        try std.testing.expect(most > 0 and most <= s.most);
+    };
 }
