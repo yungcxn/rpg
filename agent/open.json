@@ -15,15 +15,15 @@
     {
       "id": "parked-work",
       "title": "finish the 4 parked lanes, then remove agent/parked and its traces",
-      "state": "ready",
-      "at": "2026-12-09 01:16",
+      "state": "running",
+      "at": "2026-12-09 02:10",
       "after": [],
       "notes": [
-        "in order: cyborg-phase-2-moves, npc-form-react, drift-natural, agent-lean-cut",
+        "cyborg ported 12-09 (rest: cyborg-*-game); next npc-form-react, drift-natural, lean-cut",
         "each: agent/parked/<id>/ (lane.patch on base.txt, notes, brief); own commit + save point",
         "last: delete agent/parked and its lines in README.txt"
       ],
-      "est": 600,
+      "est": 420,
       "prio": 0
     },
     {
@@ -121,6 +121,20 @@
       "prio": 1
     },
     {
+      "id": "cyborg-cannon-game",
+      "title": "cyborg arm cannon in game: brace, charge look, shots, stamina",
+      "state": "ready",
+      "at": "2026-12-09 02:05",
+      "after": [],
+      "notes": [
+        "the user 12-08: 'cyborg is still not able to shoot': first; part 1 (classes, hold) in",
+        "Shots SoA by cannon.travel, comet+orbit lvl 5 (top_shot.zig), stamina per level (12-09)",
+        "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
       "id": "tree-node-effects",
       "title": "tree nodes take effect: body, signal and hands branches",
       "state": "ready",
@@ -144,6 +158,34 @@
         "a held frame for a late press, a smear per branch move"
       ],
       "prio": 1
+    },
+    {
+      "id": "cyborg-punch-game",
+      "title": "cyborg overdrive punch in game, 5 levels, rock gates in 3 tiers",
+      "state": "ready",
+      "at": "2026-12-09 02:05",
+      "after": [],
+      "notes": [
+        "kit punch cells, loading fx per level (px/page/punch.zig); .punch into drawn",
+        "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier",
+        "merged rock-tiers; page beside cyborg-levels-4 and saber-6 mockups (rebuilt)"
+      ],
+      "est": 300,
+      "prio": 2
+    },
+    {
+      "id": "cyborg-saber-game",
+      "title": "cyborg beam saber in game: chop, lance thrust, 3 levels",
+      "state": "ready",
+      "at": "2026-12-09 02:05",
+      "after": [],
+      "notes": [
+        "bodies from kits_cyborg sab_chop/sab_thrust into free rows; beams via px bladespec",
+        "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/page/saber.zig); .saber to drawn",
+        "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
+      ],
+      "est": 300,
+      "prio": 2
     },
     {
       "id": "carry-forms",
@@ -266,17 +308,6 @@
       "prio": 3
     },
     {
-      "id": "rock-tiers",
-      "title": "rock obstacles in three tiers the cyborg punch breaks",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "charge 1, 3, 5; they gate routes"
-      ],
-      "prio": 3
-    },
-    {
       "id": "dusk-mist-seam",
       "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
       "state": "idea",
@@ -384,6 +415,19 @@
       ],
       "est": 300,
       "prio": 4
+    },
+    {
+      "id": "class-copy-cold",
+      "title": "Hits.zig and Edge.zig read combat classes by value",
+      "state": "idea",
+      "at": "2026-12-09 02:05",
+      "after": [],
+      "notes": [
+        "classes.get(w) copies a whole Class on cold paths; getPtrConst like Player now",
+        "seen by lane cyborg-moves"
+      ],
+      "est": 10,
+      "prio": 5
     },
     {
       "id": "hit-stop-world-blend",
@@ -1314,7 +1358,7 @@
       "notes": [
         "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
         "2026-12-06 with the cyborg form; over 20 s: find a reduction",
-        "the explorer prints the line now (tests/explore.zig)"
+        "cyborg arms (12-09) slowed a step ~2x (lane: spear 1.8 to 3.3 s); profile; prints itself"
       ]
     },
     {

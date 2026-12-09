@@ -27,7 +27,7 @@ comptime {
 }
 
 fn sword_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.Sprite {
-    if (p.mode != .attack or p.fighter() == .strikes) return null;
+    if (p.mode != .attack or p.fighter() == .strikes or p.shape().arms) return null;
     const phase = p.swing_phase();
     const shown = art.sword.frame(p.blade_block(), p.smeared(), look, p.dir, phase) orelse
         return null;

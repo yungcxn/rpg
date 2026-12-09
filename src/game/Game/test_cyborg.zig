@@ -99,3 +99,21 @@ test "dev start: every ring and scroll, the moon-ring active; a fresh start owns
     try t.expect(f.inventory.ring() == null and !f.tree.branch_open(.werewolf));
     try t.expect(f.tree.branch_open(.blade));
 }
+
+test "the tree's arm levels reach the cyborg only for arms already drawn" {
+    const t = std.testing;
+    const Cyborg = @import("Cyborg.zig");
+    const cyborg = @import("../fight/combat.zig").cyborg;
+    var g = Game.init(&world_mod.overworld);
+    g.player.form = .cyborg;
+    g.step(.empty);
+    for (std.enums.values(cyborg.Arm)) |a| {
+        const level = g.player.arm_levels.get(a);
+        try t.expect(Cyborg.drawn.contains(a) == (level > 0));
+    }
+    try t.expectEqual(Cyborg.drawn.count() > 0, g.player.armed());
+    if (!g.player.armed()) {
+        g.step(util.press(.attack));
+        try t.expect(g.player.mode != .attack and g.player.charge == 0);
+    }
+}

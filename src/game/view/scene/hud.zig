@@ -166,7 +166,7 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool, view_h: f32) usi
 // only a form that holds the right hand's classes shows their sign: the wolf's claws are none
 // and the sword there would mislead
 fn shows_sign(shape: *const Player.Form) bool {
-    return shape.armed and shape.weapon == null;
+    return shape.armed and shape.weapon == null and !shape.arms;
 }
 
 // the active left quickslot's item over three marks (empty, filled, active); it blinks when

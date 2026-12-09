@@ -1,0 +1,382 @@
+//! the cyborg's arms: the beam saber at its three levels, the arm cannon, the overdrive punch
+
+const std = @import("std");
+const combat = @import("../combat.zig");
+const Spec = combat.Spec;
+const Move = combat.Move;
+const Weapon = combat.Weapon;
+
+// the swap key cycles them in this order (design.txt cyborg 2026-12-04)
+pub const Arm = enum(u8) { saber, cannon, punch };
+// the level each arm is at (the tree's saber, cannon and punch tracks), 0: not owned
+pub const Levels = std.enums.EnumArray(Arm, u3);
+pub const full: Levels = .init(.{
+    .saber = saber_levels,
+    .cannon = charge_levels,
+    .punch = charge_levels,
+});
+pub const base: Levels = .init(.{ .saber = 1, .cannon = 1, .punch = 1 });
+
+pub const saber_levels = 3;
+pub const beams = [saber_levels]Weapon{ .beam_blue, .beam_red, .beam_green };
+
+// the class an arm fights with at its level (the saber's level is its blade)
+pub fn weapon(arm: Arm, levels: Levels) Weapon {
+    return switch (arm) {
+        .saber => beams[std.math.clamp(levels.get(.saber), 1, saber_levels) - 1],
+        .cannon => .cannon,
+        .punch => .punch,
+    };
+}
+
+// the owned arm after `arm` in the order, back round (`arm` itself when it is the only one);
+// null when none is owned
+pub fn next(arm: Arm, levels: Levels) ?Arm {
+    const n = std.enums.values(Arm).len;
+    var at = arm;
+    for (0..n) |_| {
+        at = @fromBackingInt(@intCast((@backingInt(at) + 1) % n));
+        if (levels.get(at) > 0) return at;
+    }
+    return null;
+}
+
+// the arm in hand: `arm` when owned, else the next owned one; null: the form is unarmed
+pub fn owned(arm: Arm, levels: Levels) ?Arm {
+    return if (levels.get(arm) > 0) arm else next(arm, levels);
+}
+
+// cannon and punch charge while the attack key is held, in any mode; the release goes off at
+// the level the hold reached, capped by the arm's level. Ticks of holding each level needs:
+// the accepted page (2026-12-04-cyborg-levels-2, 50 ms frames: 0.7, 1.7, 3.0 and 4.6 s)
+pub const charge_levels = 5;
+pub const charge_at = [charge_levels]u16{ 1, 42, 102, 180, 276 };
+
+pub fn level_of(held: u16, cap: u3) u3 {
+    var level: u3 = 0;
+    for (charge_at[0..@min(cap, charge_levels)], 1..) |at, k| {
+        if (held >= at) level = @intCast(k);
+    }
+    return level;
+}
+
+// the most ticks a hold counts for an arm at `cap`: past it nothing changes
+pub fn charge_top(cap: u3) u16 {
+    return charge_at[@max(cap, 1) - 1];
+}
+
+pub fn release(level: u3) Move {
+    const k: u8 = std.math.clamp(level, 1, charge_levels) - 1;
+    return @fromBackingInt(@intCast(@backingInt(Move.level1) + k));
+}
+
+pub fn level_of_move(m: Move) ?u3 {
+    const k = @backingInt(m) -% @backingInt(Move.level1);
+    return if (k < charge_levels) @intCast(k + 1) else null;
+}
+
+// the punch breaks rock gates from these levels up: tier 1 at 1, tier 2 at 3, tier 3 at 5
+// (design.txt rock gates 2026-12-04)
+pub fn rock_tier(level: u3) u2 {
+    return if (level >= 5) 3 else if (level >= 3) 2 else if (level >= 1) 1 else 0;
+}
+
+// the saber: the chop is the ribbon, the thrust the lance dash, eased out (forms-plan picks
+// of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); quick and good on robots like the relic.
+// Light chop then thrust; the heavy key thrusts, a second heavy chops; out of a roll, a run
+// and into an open robot the lance; no charge stance (the hold charges only cannon and punch)
+pub const beam_class: combat.Class = .{ .lights = 2, .robot_bonus = 1 };
+
+const Beam = struct {
+    windup: u16,
+    active: u16,
+    recover: u16,
+    damage: u8,
+    poise: u8,
+    reach: f32,
+    sweep: f32,
+    lance: f32,
+    ease: combat.Ease,
+    stamina: f32,
+};
+
+const blue: Beam = .{
+    .windup = 4,
+    .active = 6,
+    .recover = 10,
+    .damage = 1,
+    .poise = 1,
+    .reach = 22,
+    .sweep = 28,
+    .lance = 14,
+    .ease = .cubic,
+    .stamina = 14,
+};
+const red: Beam = .{
+    .windup = 5,
+    .active = 7,
+    .recover = 11,
+    .damage = 2,
+    .poise = 2,
+    .reach = 26,
+    .sweep = 32,
+    .lance = 22,
+    .ease = .quart,
+    .stamina = 16,
+};
+const green: Beam = .{
+    .windup = 6,
+    .active = 8,
+    .recover = 12,
+    .damage = 3,
+    .poise = 3,
+    .reach = 30,
+    .sweep = 36,
+    .lance = 32,
+    .ease = .expo,
+    .stamina = 18,
+};
+
+pub const beam_blue = beam_moves(blue);
+pub const beam_red = beam_moves(red);
+pub const beam_green = beam_moves(green);
+
+fn chop(b: Beam, more: u8) Spec {
+    return .{
+        .windup = b.windup + more * 4,
+        .active = b.active,
+        .recover = b.recover + more * 4,
+        .motion = .chop,
+        .damage = b.damage + more,
+        .poise = b.poise * (1 + 2 * more),
+        .reach = b.reach,
+        .sweep = b.sweep,
+        .step = 0.6,
+        .stamina = b.stamina + @as(f32, @floatFromInt(more)) * 12,
+        .chain_from = b.windup + more * 4 + b.active + 2,
+        .cancel_from = b.windup + more * 4 + b.active + 4,
+    };
+}
+
+// the lance: the blade out the whole dash, the body eased forward `lance` px over it
+fn thrust(b: Beam, more: u8) Spec {
+    const windup = b.windup + 1 + more * 4;
+    const active = b.active + 2 + more * 2;
+    return .{
+        .windup = windup,
+        .active = active,
+        .recover = b.recover + 4 + more * 4,
+        .motion = .thrust,
+        .damage = b.damage + 1 + more,
+        .poise = b.poise * (1 + 2 * more),
+        .reach = b.reach + 2,
+        .sweep = 16,
+        .step = 0,
+        .lance = b.lance * (1 + 0.25 * @as(f32, @floatFromInt(more))),
+        .ease = b.ease,
+        .stamina = b.stamina + 6 + @as(f32, @floatFromInt(more)) * 12,
+        .chain_from = windup + active + 2,
+        .cancel_from = windup + active + 5,
+    };
+}
+
+fn beam_moves(comptime b: Beam) struct {
+    light1: Spec,
+    light2: Spec,
+    heavy: Spec,
+    heavy2: Spec,
+    roll_attack: Spec,
+    sprint_attack: Spec,
+    riposte: Spec,
+} {
+    var heavy = thrust(b, 1);
+    heavy.chain = .light1;
+    heavy.chain_heavy = .heavy2;
+    var heavy2 = chop(b, 1);
+    heavy2.chain = .light1;
+    heavy2.chain_heavy = .heavy;
+    var roll = thrust(b, 0);
+    roll.chain = .light1;
+    var sprint = thrust(b, 0);
+    sprint.lance += 6;
+    sprint.chain = .light1;
+    var riposte = thrust(b, 1);
+    riposte.invulnerable = true;
+    riposte.stamina = 0;
+    riposte.chain_from = std.math.maxInt(u16);
+    riposte.cancel_from = std.math.maxInt(u16);
+    return .{
+        .light1 = chop(b, 0),
+        .light2 = thrust(b, 0),
+        .heavy = heavy,
+        .heavy2 = heavy2,
+        .roll_attack = roll,
+        .sprint_attack = sprint,
+        .riposte = riposte,
+    };
+}
+
+// the cannon: the shot leaves as the muzzle has opened (the page's open frames at 50 ms:
+// 2, 2, 3, 3, 4), the recoil holds longer each level; free (no stamina, no mana), it
+// costs the form's gauge only by time
+pub const cannon_class: combat.Class = .{ .released = true };
+pub const cannon = blk: {
+    var out: struct {
+        level1: Spec,
+        level2: Spec,
+        level3: Spec,
+        level4: Spec,
+        level5: Spec,
+    } = undefined;
+    const open = [charge_levels]u16{ 6, 6, 9, 9, 12 };
+    const recoil = [charge_levels]u16{ 10, 12, 16, 22, 30 };
+    const damage = [charge_levels]u8{ 1, 2, 3, 4, 6 };
+    const poise = [charge_levels]u8{ 1, 2, 4, 6, 10 };
+    for (0..charge_levels) |k| {
+        @field(out, std.fmt.comptimePrint("level{d}", .{k + 1})) = .{
+            .windup = open[k],
+            .active = 2,
+            .recover = recoil[k],
+            .motion = .shoot,
+            .damage = damage[k],
+            .poise = poise[k],
+            .cast = .shot,
+            .cancel_from = open[k] + 2 + recoil[k] / 2,
+        };
+    }
+    break :blk out;
+};
+
+// the punch: a wind up, then the fist lunges `lance` px (the page's lunge 10 to 54 px over 2
+// to 6 frames at 50 ms), eased out; it hits harder and reaches further each level
+pub const punch_class: combat.Class = .{ .released = true };
+pub const punch = blk: {
+    var out: @TypeOf(cannon) = undefined;
+    const lunge = [charge_levels]f32{ 10, 18, 28, 40, 54 };
+    const lunge_ticks = [charge_levels]u16{ 6, 9, 12, 15, 18 };
+    const windup = [charge_levels]u16{ 3, 4, 5, 6, 8 };
+    const recover = [charge_levels]u16{ 12, 14, 18, 22, 28 };
+    const damage = [charge_levels]u8{ 2, 3, 4, 5, 7 };
+    const poise = [charge_levels]u8{ 2, 4, 6, 8, 12 };
+    const stamina = [charge_levels]f32{ 10, 15, 20, 25, 30 };
+    for (0..charge_levels) |k| {
+        @field(out, std.fmt.comptimePrint("level{d}", .{k + 1})) = .{
+            .windup = windup[k],
+            .active = lunge_ticks[k],
+            .recover = recover[k],
+            .motion = .punch,
+            .damage = damage[k],
+            .poise = poise[k],
+            .reach = 16 + 2 * @as(f32, @floatFromInt(k)),
+            .sweep = 18 + 2 * @as(f32, @floatFromInt(k)),
+            .step = 0,
+            .lance = lunge[k],
+            .ease = .quart,
+            .stamina = stamina[k],
+            .cancel_from = windup[k] + lunge_ticks[k] + recover[k] / 2,
+        };
+    }
+    break :blk out;
+};
+
+test "a hold reaches each level at its tick and never past the arm's level" {
+    const t = std.testing;
+    try t.expectEqual(@as(u3, 0), level_of(0, 5));
+    for (charge_at, 1..) |at, k| {
+        try t.expectEqual(@as(u3, @intCast(k)), level_of(at, 5));
+        if (k > 1) try t.expectEqual(@as(u3, @intCast(k - 1)), level_of(at - 1, 5));
+    }
+    for (1..6) |cap| try t.expectEqual(@as(u3, @intCast(cap)), level_of(10_000, @intCast(cap)));
+    for (1..6) |n| {
+        const cap: u3 = @intCast(n);
+        try t.expectEqual(cap, level_of(charge_top(cap), cap));
+    }
+}
+
+test "each level needs far longer than the one before" {
+    for (charge_at[1 .. charge_levels - 1], charge_at[2..], 1..) |a, b, k| {
+        try std.testing.expect(b - a > a - charge_at[k - 1]);
+    }
+}
+
+test "the release moves map to their levels and back" {
+    for (1..6) |k| {
+        const m = release(@intCast(k));
+        try std.testing.expectEqual(@as(?u3, @intCast(k)), level_of_move(m));
+    }
+    try std.testing.expectEqual(@as(?u3, null), level_of_move(.light1));
+    try std.testing.expectEqual(@as(?u3, null), level_of_move(.finisher));
+}
+
+test "the cycle, every owned set walked whole: each owned arm once in order, then the start" {
+    for (0..saber_levels + 1) |s| for (0..charge_levels + 1) |c| for (0..charge_levels + 1) |p| {
+        var levels = base;
+        levels.set(.saber, @intCast(s));
+        levels.set(.cannon, @intCast(c));
+        levels.set(.punch, @intCast(p));
+        var want: usize = 0;
+        for (levels.values) |l| want += @intFromBool(l > 0);
+        for (std.enums.values(Arm)) |from| {
+            const start = owned(from, levels) orelse {
+                try std.testing.expectEqual(@as(usize, 0), want);
+                try std.testing.expectEqual(@as(?Arm, null), next(from, levels));
+                continue;
+            };
+            var at = start;
+            var seen: std.EnumSet(Arm) = .empty;
+            for (0..want) |_| {
+                try std.testing.expect(levels.get(at) > 0 and !seen.contains(at));
+                seen.insert(at);
+                const after = next(at, levels).?;
+                try std.testing.expect(@backingInt(after) > @backingInt(at) or
+                    after == first_owned(levels));
+                at = after;
+            }
+            try std.testing.expectEqual(start, at);
+            try std.testing.expectEqual(want, seen.count());
+        }
+    };
+}
+
+fn first_owned(levels: Levels) Arm {
+    for (std.enums.values(Arm)) |a| if (levels.get(a) > 0) return a;
+    unreachable;
+}
+
+test "the saber's level picks its blade; levels differ in far more than color" {
+    const t = std.testing;
+    try t.expectEqual(Weapon.beam_blue, weapon(.saber, base));
+    try t.expectEqual(Weapon.beam_green, weapon(.saber, full));
+    for (beams[0 .. beams.len - 1], beams[1..]) |a, b| {
+        for ([_]Move{ .light1, .light2, .heavy }) |m| {
+            const lo = combat.spec(a, m);
+            const hi = combat.spec(b, m);
+            try t.expect(hi.damage > lo.damage and hi.poise > lo.poise and hi.reach > lo.reach);
+        }
+        try t.expect(combat.spec(b, .light2).lance > combat.spec(a, .light2).lance);
+    }
+}
+
+test "cannon and punch: each level hits harder; the punch lunges, the cannon recoils longer" {
+    const t = std.testing;
+    for (1..charge_levels) |k| {
+        const lo = release(@intCast(k));
+        const hi = release(@intCast(k + 1));
+        for ([_]Weapon{ .cannon, .punch }) |w| {
+            try t.expect(combat.spec(w, hi).damage > combat.spec(w, lo).damage);
+            try t.expect(combat.spec(w, hi).poise > combat.spec(w, lo).poise);
+        }
+        try t.expect(combat.spec(.punch, hi).lance > combat.spec(.punch, lo).lance);
+        try t.expect(combat.spec(.cannon, hi).recover > combat.spec(.cannon, lo).recover);
+    }
+    for (1..6) |k| {
+        const s = combat.spec(.cannon, release(@intCast(k)));
+        try t.expect(s.cast == .shot and s.stamina == 0 and s.mana == 0 and !s.blade());
+        try t.expect(combat.spec(.punch, release(@intCast(k))).blade());
+    }
+}
+
+test "the punch breaks rock tier 1 from level 1, tier 2 from 3, tier 3 from 5" {
+    const want = [_]u2{ 0, 1, 1, 2, 2, 3 };
+    for (want, 0..) |tier, level| try std.testing.expectEqual(tier, rock_tier(@intCast(level)));
+}

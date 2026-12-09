@@ -10,6 +10,7 @@ const chain = @import("combat/chain.zig");
 pub const branches = @import("combat/branches.zig");
 pub const Edge = @import("combat/Edge.zig");
 const strikes = @import("combat/strikes.zig");
+pub const cyborg = @import("combat/cyborg.zig");
 
 // the classes the human's right hand cycles: the blades (the first `blades`, always owned),
 // the scrolls (found, `in_hand` in all), then the forms' own, then the found classes not yet
@@ -25,6 +26,11 @@ pub const Weapon = enum(u8) {
     burst,
     claws,
     strikes,
+    beam_blue,
+    beam_red,
+    beam_green,
+    cannon,
+    punch,
     spear,
     daggers,
     maul,
@@ -36,7 +42,7 @@ pub const Arms = std.EnumSet(Weapon);
 pub const blade_arms: Arms = .initMany(&.{ .rusty, .great, .saber, .moon, .scythe, .dreck });
 
 pub fn is_scroll(w: Weapon) bool {
-    return classes.get(w).casts;
+    return classes.getPtrConst(w).casts;
 }
 
 // the right hand's cycle: the owned in hand classes in the order the bag set, blades first
@@ -90,6 +96,12 @@ pub const Move = enum(u8) {
     back_cut,
     side_cut,
     finisher,
+    // the cyborg's cannon and punch let go at each charge level (combat/cyborg.zig)
+    level1,
+    level2,
+    level3,
+    level4,
+    level5,
 };
 
 // the light chain in order; a class uses its first `Class.lights`
@@ -111,7 +123,7 @@ pub fn is_light(m: Move) bool {
 }
 
 // what goes off when a move's active part starts, instead of a blade
-pub const Cast = enum(u8) { none, bolt, nova, howl };
+pub const Cast = enum(u8) { none, bolt, nova, howl, shot };
 
 // the body a move shows (Player.poses): the blade arcs (the second heavy's wide sweep, the
 // saber's fencing stab), a parry and a cast holding their wind up, the beast's claws, pounce
@@ -169,6 +181,9 @@ pub const Motion = enum(u8) {
     rip_back,
     twist,
     drag,
+    // the cyborg's own: the cannon's aim and recoil, the overdrive punch's lunge
+    shoot,
+    punch,
 };
 
 pub const Smear = @import("../art/strip.zig").Smear;
@@ -211,6 +226,10 @@ pub const Spec = struct {
     // ticks a landed blade stays stuck in the mob at its end, waiting for the heavy press that
     // rips it out (`.rip`, Dreck's twist and rip); 0: it never sticks
     stick: u16 = 0,
+    // px the body dashes ahead over the active part, fast first, slowing by `ease` (the
+    // cyborg's lance and punch)
+    lance: f32 = 0,
+    ease: Ease = .cubic,
 
     pub fn total(s: Spec) u16 {
         return s.windup + s.active + s.recover;
@@ -227,6 +246,14 @@ pub const Spec = struct {
 
     pub fn blade(s: Spec) bool {
         return s.damage > 0 and s.cast == .none;
+    }
+
+    // px the lance carries the body from tick `ticks` of the move to the next
+    pub fn lance_step(s: Spec, ticks: u32) f32 {
+        if (s.lance == 0 or !s.out(ticks)) return 0;
+        const k: f32 = @floatFromInt(ticks - s.windup);
+        const n: f32 = @floatFromInt(s.active);
+        return s.lance * (ease_out(s.ease, (k + 1) / n) - ease_out(s.ease, k / n));
     }
 };
 
@@ -254,15 +281,30 @@ pub const Class = struct {
     guard_break: bool = false,
     parry_refund: f32 = 0,
     parry_reach: f32 = 0,
+    // the attack key charges while held in any mode, its release goes off at the level the
+    // hold reached (`Move.level1` on; the cyborg's cannon and punch)
+    released: bool = false,
 };
 
+// the lance's curves: fast first, slower after, at 1 the whole way
+pub const Ease = enum(u8) { cubic, quart, expo };
+
+pub fn ease_out(e: Ease, p: f32) f32 {
+    const q = std.math.clamp(p, 0, 1);
+    return switch (e) {
+        .cubic => 1 - std.math.pow(f32, 1 - q, 3),
+        .quart => 1 - std.math.pow(f32, 1 - q, 4),
+        .expo => if (q >= 1) 1 else 1 - std.math.pow(f32, 2, -10 * q),
+    };
+}
+
 pub fn spec(w: Weapon, m: Move) Spec {
-    return classes.get(w).moves.get(m);
+    return classes.getPtrConst(w).moves.get(m);
 }
 
 // the last light of a class's chain: the finisher, the chain starts over after it
 pub fn last_light(w: Weapon) Move {
-    return lights[classes.get(w).lights - 1];
+    return lights[classes.getPtrConst(w).lights - 1];
 }
 
 pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
@@ -281,6 +323,11 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .burst = class(.{ .lights = 2, .casts = true }, burst),
     .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
     .strikes = class(.{}, strikes.moves),
+    .beam_blue = class(cyborg.beam_class, cyborg.beam_blue),
+    .beam_red = class(cyborg.beam_class, cyborg.beam_red),
+    .beam_green = class(cyborg.beam_class, cyborg.beam_green),
+    .cannon = class(cyborg.cannon_class, cyborg.cannon),
+    .punch = class(cyborg.punch_class, cyborg.punch),
     .spear = class(spear.class, spear.moves),
     .daggers = class(daggers.class, daggers.moves),
     .maul = class(maul.class, maul.moves),
@@ -401,6 +448,13 @@ fn class(comptime c: Class, comptime deltas: anytype) Class {
 fn used(comptime c: Class, m: Move) bool {
     const k = std.mem.indexOfScalar(Move, &lights, m) orelse return true;
     return k < c.lights;
+}
+
+// a light of the class held into the charge stance
+pub fn charges(w: Weapon) bool {
+    const c = classes.getPtrConst(w);
+    for (lights[0..c.lights]) |m| if (c.moves.get(m).charges) return true;
+    return false;
 }
 
 fn after_blade(s: Spec, tick: u16) bool {
@@ -675,7 +729,15 @@ const archetype = Table.init(.{
     .back_cut = moves_of.back_cut,
     .side_cut = moves_of.side_cut,
     .finisher = moves_of.finisher,
+    .level1 = unreleased,
+    .level2 = unreleased,
+    .level3 = unreleased,
+    .level4 = unreleased,
+    .level5 = unreleased,
 });
+
+// a release move of a class that charges no arm: never started
+const unreleased: Spec = .{ .windup = 0, .active = 0, .recover = 1, .motion = .shoot };
 
 // slow and wide, hits hard and breaks bars (lights 2 poise, heavies 6, charged 12), armored
 // while the blade comes; a chain of two: a sweep, then the backhand finisher
@@ -1216,15 +1278,16 @@ test "a riposte never needs a cancel, a whiffed parry is punished in full" {
 
 test "heavier moves wind up and recover longer, hit harder and chip more poise" {
     for (std.enums.values(Weapon)) |w| {
-        if (is_scroll(w)) continue;
+        if (is_scroll(w) or classes.get(w).released) continue;
         const l = spec(w, .light1);
         const h = spec(w, .heavy);
         const c = spec(w, .charged);
         try std.testing.expect(l.windup < h.windup and l.recover < h.recover);
-        try std.testing.expect(l.damage <= h.damage and h.damage < c.damage);
-        try std.testing.expect(h.reach <= c.reach and h.stamina < c.stamina);
-        try std.testing.expect(l.poise < h.poise and h.poise < c.poise);
+        try std.testing.expect(l.damage <= h.damage and l.poise < h.poise);
         try std.testing.expectEqual(h.poise, spec(w, .heavy2).poise);
+        if (!charges(w)) continue;
+        try std.testing.expect(h.damage < c.damage and h.poise < c.poise);
+        try std.testing.expect(h.reach <= c.reach and h.stamina < c.stamina);
     }
 }
 
@@ -1241,6 +1304,11 @@ test "light chains per class: saber 4, sword 3, greatsword 2, the last one start
         .burst = 2,
         .claws = 3,
         .strikes = 3,
+        .beam_blue = 2,
+        .beam_red = 2,
+        .beam_green = 2,
+        .cannon = 3,
+        .punch = 3,
         .spear = 3,
         .daggers = 4,
         .maul = 2,
@@ -1383,7 +1451,7 @@ test {
 }
 
 test "the classes not in the bag are the ones after the forms' own" {
-    const after = std.enums.values(Weapon)[@backingInt(Weapon.strikes) + 1 ..];
+    const after = std.enums.values(Weapon)[@backingInt(Weapon.punch) + 1 ..];
     try std.testing.expectEqualSlices(Weapon, after, &not_in_bag);
     for (not_in_bag) |w| try std.testing.expect(!is_scroll(w));
 }

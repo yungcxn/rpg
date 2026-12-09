@@ -67,6 +67,9 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .rip_back = .{ .body = arcs.get(.rip_back), .arc = .rip_back },
     .twist = .{ .body = arcs.get(.twist), .arc = .twist },
     .drag = .{ .body = arcs.get(.drag), .arc = .drag },
+    // the cyborg draws its own (Form.Cells.bodies); no human body reaches them
+    .shoot = .{ .body = arcs.get(.thrust), .frames = still, .arc = .thrust, .held = true },
+    .punch = .{ .body = arcs.get(.thrust), .arc = .thrust },
 });
 
 // every phase shows a frame its strip has, in order, so a strip of 4 or 5 needs no code

@@ -389,9 +389,12 @@ forms (kb/forms-plan.txt, kb/morphs.txt, kb/morph-detail.txt):
   the c comet and b orbits merge; level colors 5 purple and red, 4 purple and blue, blue
   never top); saber 3 permanent levels blue, red, green, differing far more than color,
   straight blade, curve only in the smear, chop the ribbon, thrust the lance dash with ease
-  out, built with the cyborg's own swing poses; one dash (5 afterimages, base and enhanced
-  speed, no ground line, ground circle on landing); the punch breaks rock gates, three tiers
-  at charge 1, 3 and 5 (details kb/forms-plan.txt).
+  out, built with the cyborg's own swing poses; one dash (2 or 3 afterimages: 12-06, base
+  and enhanced speed, no ground line, ground circle on landing); the punch breaks rock gates,
+  three tiers at charge 1, 3 and 5 (details kb/forms-plan.txt).
+  2026-12-09: a change into the cyborg keeps the arm last in hand (plays smoother); the cannon
+  costs stamina per release, growing with its level like the punch (charge time alone was too
+  cheap; class() lets no cast cost stamina yet: the cannon part changes that).
 - vampire (2026-12-04/05): mist step take c (wide dark river, thin red ribbon, eyes); drain
   by hand, the latch drains nothing, costs mana; bat swarm; blood shield an ellipse around
   the body, green heart to red rim, airy and transparent; red eyes always, the far glow at

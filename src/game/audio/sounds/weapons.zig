@@ -54,6 +54,12 @@ pub const picks = .{
     .burst = Pick{ .swing = .claw, .hit = .rake },
     .claws = Pick{ .swing = .claw, .hit = .rake, .clink = .wolf_scrape },
     .strikes = Pick{ .swing = .claw, .hit = .thwack },
+    .beam_blue = Pick{ .swing = .cyborg_saber_1, .hit = .sizzle_hit },
+    .beam_red = Pick{ .swing = .cyborg_saber_2, .hit = .sizzle_hit },
+    .beam_green = Pick{ .swing = .cyborg_saber_3, .hit = .sizzle_hit },
+    // cannon and punch: each release its level's own sound (Game/Cyborg.zig), not the swing
+    .cannon = Pick{ .swing = .cyborg_cannon_1, .hit = .clank_heavy },
+    .punch = Pick{ .swing = .cyborg_punch_1, .hit = .clank_heavy },
     .spear = Pick{ .swing = .swing, .hit = .clank },
     .daggers = Pick{ .swing = .swing, .hit = .clank },
     .maul = Pick{ .swing = .swing, .hit = .clank },

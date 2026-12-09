@@ -323,7 +323,8 @@ pub fn cast(self: *Game, c: combat.Cast) void {
     const s = self.player.spec();
     const mid = self.player.feet_middle();
     switch (c) {
-        .none => {},
+        // the cannon's shot flies with its art (Game/Cyborg.zig drawn); until then no arm casts it
+        .none, .shot => {},
         .bolt => {
             const d = facing_vec(self.player.dir);
             const up = Shots.specs.get(.spark).up;
