@@ -17,6 +17,11 @@ references (the user 2026-12-09): status effect sheets of earthbound, chrono-tri
 final-fantasy-6, secret-of-mana; enemy anger tells in demons-crest, illusion-of-gaia,
 mega-man-x (agent/reference/catalog.txt; ref-redo still open, sets may be partial).
 
-rounds: none yet.
+rounds:
+1 (2026-12-09): pips drafted 9x9 (vein dots, ring: read as dots and a gear), then solid; 7x7
+  burst g (agent/scratch/annoy/pip_g.txt, on the sheet now) and g with shake specks h; the
+  rage tint (palette.rage, 1 step toward crimson: blue to plum). Critic: h's specks clutter the
+  row; g overlaps its neighbours by 2 px like every pip (gap 5, 7 wide). Page 2026-12-09-annoy.
+  The user (mid round): asked why whole-sprite looks are tints, not baked sheets: open question.
 kept: the other five pips, the status tints, the bait sprite (art.items.ragebait).
 never again: (empty)
