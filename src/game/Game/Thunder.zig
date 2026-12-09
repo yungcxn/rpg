@@ -24,6 +24,9 @@ pub const jump_px = 56;
 // px over the ground the strike's column starts
 pub const column_px = 120;
 pub const flash_ticks = 5;
+// the screen holds this many ticks as a strike lands (the user: "freeze the screen a bit")
+pub const freeze = 8;
+pub const freeze_big = 12;
 const mark_every = 5;
 
 pub const Strike = struct {
@@ -152,6 +155,8 @@ fn land(game: *Game, s: Strike) void {
     const jolt: u8 = if (s.big) Game.leap_shake_charged else Game.leap_shake;
     game.shake = @max(game.shake, jolt);
     game.impact = Game.impact_ticks;
+    const hold: u8 = if (s.big) freeze_big else freeze;
+    game.hit_stop = @max(game.hit_stop, hold);
     const standing = Hits.burst_at(game, s.at, r, s.damage, s.poise);
     const stacks: u3 = if (s.big) 2 else 1;
     for (0..game.robots.n) |i| {

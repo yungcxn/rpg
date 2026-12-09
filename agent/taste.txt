@@ -593,3 +593,13 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   dont reduce too much" (the 8 px patch look stays).
 2026-12-09 class perks (page class-perks: hedge wall cycle, in game, hedge sounds, long collapse
   groan): "hedge wall is nice, review done" (every step accepted).
+2026-12-09 scrolls (pages fire-scroll, thunder-scroll): "inferno bomb is nice, can be a bit steeper
+  and curve extremer (slower start/end) to display it heavier. the inferno bomb itself may burn a
+  little. the burning nova is sad, id say lets throw two small balls, no ring. and that two small
+  balls is the light attack, the bomb the heavy one. lightning looks nice but burn effect is a bit
+  boring. and the sounds can be way more exaggerated. the called strike is nice,but the thunder
+  can be made a bit thicker at top and it should freeze the screen a bit for more drama. the forked
+  bolts should not be circles, they should be weirdly moving small lightings. strike sound is okay.
+  could be way more exaggerated and a thunder sound. its not really like a thunder. and what i fear
+  the most is the player animation during usage of scrolls, it should be really creative and never
+  pointing a weapon or something like you showed in the review."

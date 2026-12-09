@@ -24,6 +24,7 @@ const Key = struct {
     buffered: Press,
     buffer_age: u8,
     hold: bool,
+    hold_heavy: bool,
     landed: bool,
     charge_from: combat.Move,
     since_roll: u16,
@@ -44,6 +45,7 @@ fn key(p: *const Player) Key {
         .buffered = p.buffered,
         .buffer_age = if (p.buffered == .none) 0 else @min(p.buffer_age, combat.buffer_ticks + 1),
         .hold = attack and p.hold,
+        .hold_heavy = attack and p.hold and p.hold_heavy,
         .landed = attack and p.landed,
         .charge_from = if (attack and p.move == .charge) p.charge_from else .light1,
         .since_roll = @min(p.since_roll, combat.roll_attack_grace + 1),
@@ -74,6 +76,10 @@ const presses = std.enums.values(Press);
 // the ring is read only with the morph key, so it rides on it: no ring, the wolf's, the
 // cyborg's, the leopard's (a ring that cannot change yet reaches the player as no ring)
 const Extra = enum { none, swap, morph, morph_wolf, morph_cyborg, morph_leopard };
+// the keys held: none, the attack (a blade's or a fire scroll's charge), the heavy (the thunder
+// scroll's charge); both at once reads as the attack's for every class
+const Held = enum { none, attack, heavy };
+const helds = std.enums.values(Held);
 const Bars = struct { tired: bool, mana: f32 };
 const bars = [_]Bars{
     .{ .tired = false, .mana = 100 },
@@ -82,7 +88,7 @@ const bars = [_]Bars{
 };
 
 fn input_count() usize {
-    return dirs.len * 2 * presses.len * 2 * bars.len * 2 * std.enums.values(Extra).len * 2;
+    return dirs.len * 2 * presses.len * helds.len * bars.len * 2 * std.enums.values(Extra).len * 2;
 }
 
 fn input_at(i: usize) Player.Input {
@@ -93,8 +99,8 @@ fn input_at(i: usize) Player.Input {
     r /= 2;
     const press = presses[r % presses.len];
     r /= presses.len;
-    const held = r % 2 == 1;
-    r /= 2;
+    const held = helds[r % helds.len];
+    r /= helds.len;
     const b = bars[r % bars.len];
     r /= bars.len;
     const riposte = r % 2 == 1;
@@ -109,7 +115,8 @@ fn input_at(i: usize) Player.Input {
         .y = d[1],
         .run = run,
         .press = press,
-        .attack_held = held,
+        .attack_held = held == .attack,
+        .heavy_held = held == .heavy,
         .tired = b.tired,
         .mana = b.mana,
         .riposte_ok = riposte,
@@ -229,8 +236,9 @@ fn check_forms(p: Player, in: Player.Input, n: Player) Fail!void {
     if (n.casts()) {
         if (n.events.started != null and n.spec().cast == .none)
             return fail("a scroll started a blade move", p, in, n);
-        if (n.mode == .attack and n.move == .charge)
-            return fail("a scroll held into a charge", p, in, n);
+        const from = combat.spec(n.fighter(), n.charge_from);
+        if (n.mode == .attack and n.move == .charge and !from.charges)
+            return fail("a scroll held into a charge from a move that does not charge", p, in, n);
     }
     const same_change = p.mode == .morph and n.mode == .morph and n.morph_to == p.morph_to;
     if (same_change and n.mode_ticks != p.mode_ticks + 1)

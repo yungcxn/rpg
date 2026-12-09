@@ -271,7 +271,7 @@ pub const Sfx = enum {
     hedge_wither,
     burn_crackle,
     charge_zap,
-    fire_nova,
+    fire_ball_throw,
     ignite,
     inferno_throw,
     inferno_blast,
@@ -279,6 +279,11 @@ pub const Sfx = enum {
     strike_call,
     thunder_ready,
     lightning_strike,
+    fire_ball_hit,
+    circle_on,
+    circle_off,
+    circle_burn,
+    fork_crackle,
 };
 
 const families = .{

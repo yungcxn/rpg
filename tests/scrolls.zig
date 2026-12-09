@@ -8,12 +8,15 @@ const wolf = @import("wolf.zig");
 const draw = "give fire_scroll\nstep 1\n" ++ wolf.times("tap swap\nstep 2\n", 7);
 const draw_thunder = wolf.times("tap swap\nstep 2\n", 6);
 const clips = [_]wolf.Clip{
-    // two burning novas on a grazer: the roar, the catch, its crackle as it burns
-    .{ .name = "fire_nova", .human = true, .at = .{ .machine = 20 }, .script = draw ++
-        "tap attack\nstep 60\ntap attack\nstep 200\n" },
-    // the heavy held to full: embers gather, the ready snap, the throw, the blast, the burning
+    // two pairs of fireballs on a grazer: the throws, the hits, the catch, its burning crackle
+    .{ .name = "fire_twin", .human = true, .at = .{ .machine = 30 }, .script = draw ++
+        "tap attack\nstep 30\ntap attack\nstep 200\n" },
+    // the attack held to full: embers gather, the ready snap, the throw, the blast, the burning
     .{ .name = "fire_bomb", .human = true, .at = .{ .machine = 40 }, .script = draw ++
-        "hold heavy\nstep 60\nrelease\nstep 220\n" },
+        "hold attack\nstep 60\nrelease\nstep 220\n" },
+    // the heavy lights the fire circle beside a grazer, it burns on, the heavy puts it out
+    .{ .name = "fire_circle", .human = true, .at = .{ .machine = 14 }, .script = draw ++
+        "tap heavy\nstep 200\ntap heavy\nstep 60\n" },
     // three forks on a grazer: the bolts, their hits, the charge it carries crackling
     .{ .name = "thunder_forks", .human = true, .at = .{ .machine = 40 }, .script = draw_thunder ++
         "tap attack\nstep 9\ntap attack\nstep 9\ntap attack\nstep 120\n" },

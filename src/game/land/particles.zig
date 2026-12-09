@@ -68,6 +68,7 @@ pub const Kind = enum(u8) {
     blade_hit,
     paint,
     sap,
+    flame,
 };
 
 // a palette color and a shape in one byte
@@ -323,6 +324,19 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .glow = true,
         .sway = 2,
         .wind = 0.015,
+    },
+    // a lick of flame off a burning body: shoots up fast, hot white to sand to red, gone in a
+    // blink (many of them read as fire, not as embers)
+    .flame = .{
+        .steps = &.{
+            look(.snow, .tall),   look(.sand, .tall), look(.sand, .tall), look(.orange, .tall),
+            look(.orange, .tall), look(.red, .tall),  look(.red, .dot),   look(.wine, .dot),
+        },
+        .life = .{ 14, 22 },
+        .gravity = -0.06,
+        .drag = 0.9,
+        .glow = true,
+        .sway = 1,
     },
     // seed fluff drifting over a meadow by day: a light core with a sunlit side, catching
     // the sun now and then (a star for a few ticks), faint as it comes and goes

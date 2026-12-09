@@ -30,6 +30,7 @@ const shot_lights = std.EnumArray(Game.Shots.Kind, ShotLight).init(.{
     .mist_thin = .{ .radius = 0, .color = 0 },
     .mist = .{ .radius = 0, .color = 0 },
     .inferno = .{ .radius = 30, .color = 0xffa040 },
+    .fire_ball = .{ .radius = 16, .color = 0xff9038 },
 });
 
 const saber_light_radius = 44;
@@ -37,6 +38,7 @@ const saber_light_radius = 44;
 const fire_flash_ticks = 6;
 const fire_light_radius = 48;
 const fire_color = 0xffa040;
+const circle_light_radius = 40;
 // a thunder strike lights the ground white blue for its flash
 const strike_light_radius = 72;
 const strike_color = 0xd8f0ff;
@@ -133,6 +135,11 @@ pub fn lights(
             .radius = fire_light_radius,
             .color = fire_color,
         };
+        n += 1;
+    }
+    if (game.fire_circle.on and n < out.len) {
+        const f = game.player.feet_middle();
+        out[n] = .{ .x = f[0], .y = f[1], .radius = circle_light_radius, .color = fire_color };
         n += 1;
     }
     if (game.thunder.flash_left > 0 and n < out.len) {

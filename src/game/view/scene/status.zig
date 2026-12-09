@@ -50,6 +50,7 @@ fn tint_of(kind: Status.Kind) art.Tint {
 
 // a machine under several tinting statuses shows each in turn, this many ticks a tint
 pub const tint_ticks = 30;
+const burn_flicker = 3;
 
 /// machine i's status tint: its statuses' tints in turn, none without one
 pub fn tint(game: *const Game, i: usize) art.Tint {
@@ -62,7 +63,11 @@ pub fn tint(game: *const Game, i: usize) art.Tint {
         n += 1;
     }
     if (n == 0) return .none;
-    return shown[game.tick / tint_ticks % n];
+    const t = shown[game.tick / tint_ticks % n];
+    // the fire flickers: the burn tint drops out on some ticks
+    if (t == .burn and std.hash.int(game.tick / burn_flicker +% @as(u32, @intCast(i))) % 3 == 0)
+        return .none;
+    return t;
 }
 
 /// machine i's sprite in its status tint

@@ -130,7 +130,8 @@ pub const Cast = enum(u8) {
     nova,
     howl,
     shot,
-    fire_nova,
+    twin_balls,
+    fire_circle,
     inferno,
     strike,
     strike_big,
@@ -447,7 +448,8 @@ fn class(comptime c: Class, comptime deltas: anytype) Class {
             @compileError(@tagName(m) ++ ": a cast for stamina");
         const spell = switch (s.cast) {
             .none, .howl, .shot => false,
-            .fork, .fork_big, .nova, .fire_nova, .inferno, .strike, .strike_big => true,
+            .fork, .fork_big, .nova, .twin_balls, .fire_circle, .inferno => true,
+            .strike, .strike_big => true,
         };
         if (spell and s.mana <= 0)
             @compileError(@tagName(m) ++ ": a spell for free");
@@ -587,12 +589,48 @@ const thunder_spells = .{
         .cancel_from = 26,
     },
 };
-// Back To Ashes, the fire scroll: a burning nova, then the bigger one on the attack key; heavy
-// the bigger at once, held past `charge_full` the inferno bomb (kb/design.txt magic)
+// Back To Ashes, the fire scroll: the attack key throws two small fireballs, held past
+// `charge_full` the inferno bomb; the heavy lights or puts out the fire circle round the player,
+// its mana drawn while it burns (kb/design.txt magic round 2)
 const fire_spells = .{
-    .light1 = burning(nova),
-    .light2 = burning(big_nova),
-    .heavy = held_burning(big_nova),
+    .light1 = Spec{
+        .windup = 8,
+        .active = 2,
+        .recover = 14,
+        .motion = .cast,
+        .damage = 1,
+        .poise = 1,
+        .mana = 15,
+        .cast = .twin_balls,
+        .charges = true,
+        .chain_from = 10,
+        .cancel_from = 14,
+    },
+    .light2 = Spec{
+        .windup = 8,
+        .active = 2,
+        .recover = 18,
+        .motion = .cast,
+        .damage = 2,
+        .poise = 1,
+        .mana = 15,
+        .cast = .twin_balls,
+        .charges = true,
+        .chain_from = 12,
+        .cancel_from = 16,
+    },
+    .heavy = Spec{
+        .windup = 10,
+        .active = 2,
+        .recover = 14,
+        .motion = .cast,
+        .damage = 1,
+        .poise = 1,
+        .mana = 10,
+        .cast = .fire_circle,
+        .chain_from = 14,
+        .cancel_from = 18,
+    },
     .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .cast },
     .charged = Spec{
         .windup = 8,
@@ -607,18 +645,6 @@ const fire_spells = .{
         .cancel_from = 28,
     },
 };
-
-fn burning(comptime s: Spec) Spec {
-    var out = s;
-    out.cast = .fire_nova;
-    return out;
-}
-
-fn held_burning(comptime s: Spec) Spec {
-    var out = burning(s);
-    out.charges = true;
-    return out;
-}
 
 // the plain sword (the rusty blade): damage, poise and motions every class starts from.
 // lights chip 1 poise, heavies 4, the charged swing 8; a heavy chains into the second heavy
@@ -1487,10 +1513,11 @@ test "spells only from scrolls: the attack keys cast, blades have no spell link"
     });
     try t.expectEqual(Cast.strike, spec(.thunder, .heavy).cast);
     try t.expectEqual(Cast.strike_big, spec(.thunder, .charged).cast);
-    try t.expectEqual([2]Cast{ .fire_nova, .fire_nova }, [2]Cast{
+    try t.expectEqual([2]Cast{ .twin_balls, .twin_balls }, [2]Cast{
         spec(.fire, .light1).cast, spec(.fire, .light2).cast,
     });
-    try t.expect(spec(.fire, .heavy).charges and spec(.thunder, .heavy).charges);
+    try t.expect(spec(.fire, .light1).charges and spec(.thunder, .heavy).charges);
+    try t.expectEqual(Cast.fire_circle, spec(.fire, .heavy).cast);
     try t.expectEqual(Cast.inferno, spec(.fire, .charged).cast);
     try t.expect(spec(.fire, .light2).damage > spec(.fire, .light1).damage);
     for ([_]Weapon{ .thunder, .fire }) |w| {
@@ -1501,7 +1528,7 @@ test "spells only from scrolls: the attack keys cast, blades have no spell link"
             try t.expect(s.cast != .none and s.mana > 0 and s.stamina == 0 and !s.blade());
             try t.expectEqual(@as(?Move, null), s.spell);
         }
-        try t.expect(spec(w, .heavy).cast == .strike or spec(w, .heavy).cast == .fire_nova);
+        try t.expect(spec(w, .heavy).cast == .strike or spec(w, .heavy).cast == .fire_circle);
     }
     try t.expectEqual(bolt_poise, spec(.thunder, .light2).poise);
 }

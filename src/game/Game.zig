@@ -138,6 +138,7 @@ shots: Shots = .{},
 hedge: Hedge = .{},
 zaps: Zaps = .{},
 thunder: Thunder = .{},
+fire_circle: Fire.Circle = .{},
 robots: robots_mod.Robots = .{},
 hit_stop: u8 = 0,
 shake: u8 = 0,
@@ -513,7 +514,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     };
     Fallow.step(self);
     Dreck.step(self);
-    Fire.charging(self);
+    Fire.step(self);
     Thunder.step(self);
     const pounce = self.player.spec().motion == .pounce;
     if (pounce and blade != null and !self.blade_was_out) {

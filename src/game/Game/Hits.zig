@@ -387,7 +387,8 @@ pub fn cast(self: *Game, c: combat.Cast) void {
             self.shake = shake_ticks;
             _ = burst_at(self, mid, nova_radius, s.damage, s.poise);
         },
-        .fire_nova => Fire.nova(self, mid),
+        .twin_balls => Fire.twin(self),
+        .fire_circle => Fire.toggle(self),
         .inferno => Fire.throw(self),
         .howl => {
             self.ring.start(mid, true);
