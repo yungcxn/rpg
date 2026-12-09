@@ -1,8 +1,9 @@
-//! work: the worklog as json, entries, sections, done history and debt
+//! work: the worklog as json, jobs and their subs, sections, done history and debt
 
-// work: the worklog as json. open.json holds the entries (id, state, after, notes) in three
-// sections: next (after empty), future work (waits on another entry), postponed; fmt keeps
-// the file in board order, so the board only groups it. done.jsonl is the finished history
+// work: the worklog as json. open.json holds the topics (their order the priority) and the
+// jobs (id, topic, state, after, notes, subs) in three sections: next (after empty), future
+// work (waits on another job), postponed; fmt keeps the file in board order, so the board only
+// groups it. done.jsonl is the finished history
 // (100 lines); debt.json and budgets.json are the slow runtimes. Pretty printed, one field a
 // line, so diffs stay small.
 // usage: zig run agent/tools/work.zig -- lint | fmt | tree [--short] | done <id> <how> | now
@@ -19,11 +20,23 @@ const max_note = 90;
 const max_notes = 3;
 pub const pages_path = "agent/pages";
 
-pub const State = enum { idea, ready, running, review, waits };
+pub const State = enum { idea, ready, running, review, waits, done };
 
-pub const Entry = struct {
+/// A step of a job (the user 2026-12-09: follow ups are subjobs, worked in the same run); done
+/// ones stay ticked until the job closes.
+pub const Sub = struct {
     id: []const u8,
     title: []const u8,
+    state: State,
+    notes: ?[]const []const u8 = null,
+    page: ?[]const u8 = null,
+};
+
+/// One feature with every part it must reach; with subs its state is theirs (fmt derives it).
+pub const Job = struct {
+    id: []const u8,
+    title: []const u8,
+    topic: []const u8,
     state: State,
     at: []const u8,
     after: []const []const u8 = &.{},
@@ -31,14 +44,36 @@ pub const Entry = struct {
     page: ?[]const u8 = null,
     postponed: ?[]const u8 = null,
     est: ?u16 = null,
-    // the topic order (the user 2026-12-08: weapons and leveling, then the morphs, then magic):
-    // lower first, unset last
-    prio: ?u8 = null,
-    // when the line of work it belongs to began (the user 2026-12-09: "finishing first what was
-    // started - fully"): set as it starts running, handed on to its follow ups
+    // when the job began (the user 2026-12-09: "finishing first what was started - fully"):
+    // set as it first runs or ticks a sub, handed on to the jobs a close names after "next: "
     begun: ?[]const u8 = null,
+    subs: ?[]const Sub = null,
 };
-pub const Open = struct { entries: []const Entry = &.{} };
+
+/// topics: their order is the priority (the user 2026-12-09: similar features sit together)
+pub const Open = struct { topics: []const []const u8 = &.{}, jobs: []const Job = &.{} };
+
+pub fn subs_of(job: Job) []const Sub {
+    return job.subs orelse &.{};
+}
+
+/// A job's state: its own without subs, else the most urgent open sub's.
+pub fn derived(job: Job) State {
+    const subs = subs_of(job);
+    if (subs.len == 0) return job.state;
+    var best: ?State = null;
+    for (subs) |s| {
+        if (s.state == .done) continue;
+        if (best == null or rank(s.state) < rank(best.?)) best = s.state;
+    }
+    return best orelse .running;
+}
+
+pub fn ticked(job: Job) usize {
+    var n: usize = 0;
+    for (subs_of(job)) |s| n += @intFromBool(s.state == .done);
+    return n;
+}
 
 pub const Done = struct { at: []const u8, id: []const u8, title: []const u8, how: []const u8 };
 
@@ -107,20 +142,20 @@ pub fn render(gpa: std.mem.Allocator, value: anytype) ![]u8 {
     return std.mem.concat(gpa, u8, &.{ body, "\n" });
 }
 
-/// Dependency depth per entry: 0 (next) when its after list is empty, else one more than its
-/// deepest after entry; future work sorts by it. Unknown ids are skipped (lint names them).
-/// cyclic is the first entry in or behind a cycle.
+/// Dependency depth per job: 0 (next) when its after list is empty, else one more than its
+/// deepest after job; future work sorts by it. Unknown ids are skipped (lint names them).
+/// cyclic is the first job in or behind a cycle.
 pub const Levels = struct { level: []u8, cyclic: ?usize };
 
-pub fn levels(gpa: std.mem.Allocator, entries: []const Entry) !Levels {
-    const lv = try gpa.alloc(u8, entries.len);
+pub fn levels(gpa: std.mem.Allocator, jobs: []const Job) !Levels {
+    const lv = try gpa.alloc(u8, jobs.len);
     @memset(lv, 0);
     var changed = true;
     var pass: usize = 0;
-    while (changed and pass <= entries.len) : (pass += 1) {
+    while (changed and pass <= jobs.len) : (pass += 1) {
         changed = false;
-        for (entries, 0..) |e, i| for (e.after) |a| {
-            const j = index_of(entries, a) orelse continue;
+        for (jobs, 0..) |job, i| for (job.after) |a| {
+            const j = index_of(jobs, a) orelse continue;
             if (lv[j] + 1 > lv[i]) {
                 lv[i] = lv[j] + 1;
                 changed = true;
@@ -128,31 +163,43 @@ pub fn levels(gpa: std.mem.Allocator, entries: []const Entry) !Levels {
         };
     }
     var cyclic: ?usize = null;
-    if (changed) for (lv, 0..) |l, i| if (l > entries.len) {
+    if (changed) for (lv, 0..) |l, i| if (l > jobs.len) {
         cyclic = i;
         break;
     };
     return .{ .level = lv, .cyclic = cyclic };
 }
 
-fn index_of(entries: []const Entry, id: []const u8) ?usize {
-    for (entries, 0..) |e, i| if (std.mem.eql(u8, e.id, id)) return i;
+fn index_of(jobs: []const Job, id: []const u8) ?usize {
+    for (jobs, 0..) |job, i| if (std.mem.eql(u8, job.id, id)) return i;
     return null;
 }
 
-/// Each entry's line of work: its own begun, or the earliest begun of the entries waiting on it,
-/// so what a started line needs first sorts with it.
-pub fn work_lines(gpa: std.mem.Allocator, entries: []const Entry) ![]?[]const u8 {
-    const begun = try gpa.alloc(?[]const u8, entries.len);
-    for (entries, begun) |e, *b| b.* = e.begun;
+/// Where an id lives: a job, or a sub of a job.
+pub const Place = struct { job: usize, sub: ?usize };
+
+pub fn find(jobs: []const Job, id: []const u8) ?Place {
+    for (jobs, 0..) |job, i| {
+        if (std.mem.eql(u8, job.id, id)) return .{ .job = i, .sub = null };
+        for (subs_of(job), 0..) |s, k| if (std.mem.eql(u8, s.id, id))
+            return .{ .job = i, .sub = k };
+    }
+    return null;
+}
+
+/// Each job's line of work: its own begun, or the earliest begun of the jobs waiting on it, so
+/// what a started job needs first sorts with it.
+pub fn work_lines(gpa: std.mem.Allocator, jobs: []const Job) ![]?[]const u8 {
+    const begun = try gpa.alloc(?[]const u8, jobs.len);
+    for (jobs, begun) |job, *b| b.* = job.begun;
     var changed = true;
     var pass: usize = 0;
-    while (changed and pass <= entries.len) : (pass += 1) {
+    while (changed and pass <= jobs.len) : (pass += 1) {
         changed = false;
-        for (entries, 0..) |e, i| {
+        for (jobs, 0..) |job, i| {
             const mine = begun[i] orelse continue;
-            for (e.after) |a| {
-                const j = index_of(entries, a) orelse continue;
+            for (job.after) |a| {
+                const j = index_of(jobs, a) orelse continue;
                 if (begun[j] == null or std.mem.order(u8, mine, begun[j].?) == .lt) {
                     begun[j] = mine;
                     changed = true;
@@ -163,24 +210,27 @@ pub fn work_lines(gpa: std.mem.Allocator, entries: []const Entry) ![]?[]const u8
     return begun;
 }
 
-/// The entries in board order: postponed last, then depth, begun lines oldest first, prio,
-/// state rank, time stamp, id; the estimate never sorts (the user 2026-12-09: "dont prio with
-/// estimated time, prio with what was started")
+/// The jobs settled (state derived from the subs, begun stamped, empty subs dropped) and in
+/// board order: postponed last, then depth, begun jobs oldest first, what waits on the user,
+/// topic order, state rank, time stamp, id; the estimate never sorts (the user 2026-12-09:
+/// "dont prio with estimated time, prio with what was started")
 pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
-    const lv = try levels(gpa, open.entries);
+    const jobs = try settled(gpa, open.jobs);
+    const lv = try levels(gpa, jobs);
     if (lv.cyclic != null) return error.Cycle;
-    const line = try work_lines(gpa, open.entries);
-    const idx = try gpa.alloc(usize, open.entries.len);
+    const line = try work_lines(gpa, jobs);
+    const idx = try gpa.alloc(usize, jobs.len);
     for (idx, 0..) |*x, i| x.* = i;
     const Ctx = struct {
-        entries: []const Entry,
+        jobs: []const Job,
+        topics: []const []const u8,
         level: []const u8,
         line: []const ?[]const u8,
         fn less(c: @This(), a: usize, b: usize) bool {
-            const ea = c.entries[a];
-            const eb = c.entries[b];
-            const pa = ea.postponed != null;
-            const pb = eb.postponed != null;
+            const ja = c.jobs[a];
+            const jb = c.jobs[b];
+            const pa = ja.postponed != null;
+            const pb = jb.postponed != null;
             if (pa != pb) return pb;
             if (c.level[a] != c.level[b]) return c.level[a] < c.level[b];
             const la = c.line[a];
@@ -190,93 +240,45 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
                 const o = std.mem.order(u8, la.?, lb.?);
                 if (o != .eq) return o == .lt;
             }
-            if (startable(ea.state) and startable(eb.state)) {
-                const qa = ea.prio orelse std.math.maxInt(u8);
-                const qb = eb.prio orelse std.math.maxInt(u8);
-                if (qa != qb) return qa < qb;
-            }
-            if (ea.state != eb.state) return rank(ea.state) < rank(eb.state);
-            const o = std.mem.order(u8, ea.at, eb.at);
+            const ua = on_user(ja.state);
+            const ub = on_user(jb.state);
+            if (ua != ub) return ua;
+            const ta = topic_rank(c.topics, ja.topic);
+            const tb = topic_rank(c.topics, jb.topic);
+            if (ta != tb) return ta < tb;
+            if (ja.state != jb.state) return rank(ja.state) < rank(jb.state);
+            const o = std.mem.order(u8, ja.at, jb.at);
             if (o != .eq) return o == .lt;
-            return std.mem.order(u8, ea.id, eb.id) == .lt;
+            return std.mem.order(u8, ja.id, jb.id) == .lt;
         }
     };
-    const ctx: Ctx = .{ .entries = open.entries, .level = lv.level, .line = line };
+    const ctx: Ctx = .{ .jobs = jobs, .topics = open.topics, .level = lv.level, .line = line };
     std.mem.sort(usize, idx, ctx, Ctx.less);
-    const out = try gpa.alloc(Entry, idx.len);
-    for (idx, out) |i, *e| e.* = open.entries[i];
-    return .{ .entries = out };
+    const out = try gpa.alloc(Job, idx.len);
+    for (idx, out) |i, *job| job.* = jobs[i];
+    return .{ .topics = open.topics, .jobs = out };
 }
 
-/// ready and idea entries sort by prio first, unset prio last
-fn startable(state: State) bool {
-    return state == .ready or state == .idea;
+fn on_user(state: State) bool {
+    return state == .review or state == .waits;
 }
 
-test "sorted: the estimate never sorts, the oldest first among equals" {
-    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
-    defer arena.deinit();
-    const open: Open = .{ .entries = &.{
-        .{ .id = "short", .title = "t", .state = .ready, .at = "3", .est = 10 },
-        .{ .id = "long", .title = "t", .state = .ready, .at = "1", .est = 90 },
-        .{ .id = "run", .title = "t", .state = .running, .at = "4", .est = 5 },
-        .{ .id = "none", .title = "t", .state = .ready, .at = "2" },
-    } };
-    const out = try sorted(arena.allocator(), open);
-    const want = [_][]const u8{ "run", "long", "none", "short" };
-    for (want, out.entries) |id, e| try std.testing.expectEqualStrings(id, e.id);
+fn topic_rank(topics: []const []const u8, topic: []const u8) usize {
+    for (topics, 0..) |t_, i| if (std.mem.eql(u8, t_, topic)) return i;
+    return topics.len;
 }
 
-test "sorted: prio first, unset prio last" {
-    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
-    defer arena.deinit();
-    const open: Open = .{ .entries = &.{
-        .{ .id = "short", .title = "t", .state = .ready, .at = "1", .est = 10 },
-        .{ .id = "morph", .title = "t", .state = .ready, .at = "1", .est = 30, .prio = 2 },
-        .{ .id = "weapon", .title = "t", .state = .idea, .at = "1", .est = 90, .prio = 1 },
-    } };
-    const out = try sorted(arena.allocator(), open);
-    const want = [_][]const u8{ "weapon", "morph", "short" };
-    for (want, out.entries) |id, e| try std.testing.expectEqualStrings(id, e.id);
-}
-
-test "sorted: a begun line first, the oldest line first, and what it waits on with it" {
-    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
-    defer arena.deinit();
-    const open: Open = .{ .entries = &.{
-        .{ .id = "top", .title = "t", .state = .ready, .at = "1", .est = 10, .prio = 0 },
-        .{ .id = "later", .title = "t", .state = .ready, .at = "1", .est = 90, .begun = "3" },
-        .{ .id = "first", .title = "t", .state = .ready, .at = "1", .est = 90, .begun = "2" },
-        .{ .id = "needed", .title = "t", .state = .ready, .at = "1", .est = 300, .prio = 9 },
-        .{
-            .id = "rest",
-            .title = "t",
-            .state = .ready,
-            .at = "1",
-            .after = &.{"needed"},
-            .begun = "1",
-        },
-    } };
-    const out = try sorted(arena.allocator(), open);
-    const want = [_][]const u8{ "needed", "first", "later", "top", "rest" };
-    for (want, out.entries) |id, e| try std.testing.expectEqualStrings(id, e.id);
-}
-
-test "begin_running stamps a running entry once; next names hand the line on" {
-    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
-    defer arena.deinit();
-    const open: Open = .{ .entries = &.{
-        .{ .id = "run", .title = "t", .state = .running, .at = "5" },
-        .{ .id = "kept", .title = "t", .state = .running, .at = "6", .begun = "2" },
-        .{ .id = "idle", .title = "t", .state = .ready, .at = "7" },
-    } };
-    const out = try begin_running(arena.allocator(), open);
-    try std.testing.expectEqualStrings("5", out.entries[0].begun.?);
-    try std.testing.expectEqualStrings("2", out.entries[1].begun.?);
-    try std.testing.expect(out.entries[2].begun == null);
-    try std.testing.expect(names_next("answered: yes; next: a, b", "b"));
-    try std.testing.expect(!names_next("built in main", "b"));
-    try std.testing.expect(!names_next("answered; next: ab", "b"));
+/// A job with subs takes their state; a job begins (begun) as it first runs or ticks a sub.
+pub fn settled(gpa: std.mem.Allocator, jobs: []const Job) ![]Job {
+    const out = try gpa.dupe(Job, jobs);
+    for (out) |*job| {
+        if (job.subs) |subs| if (subs.len == 0) {
+            job.subs = null;
+        };
+        job.state = derived(job.*);
+        if (job.begun == null and (job.state == .running or ticked(job.*) > 0)) job.begun = job.at;
+    }
+    return out;
 }
 
 // what waits on the user first, then what runs, then what is ready
@@ -287,42 +289,62 @@ fn rank(state: State) u8 {
         .running => 2,
         .ready => 3,
         .idea => 4,
+        .done => 5,
     };
 }
 
 pub const Section = enum { next, future, postponed };
 
-pub fn section(e: Entry) Section {
-    if (e.postponed != null) return .postponed;
-    return if (e.after.len == 0) .next else .future;
+pub fn section(job: Job) Section {
+    if (job.postponed != null) return .postponed;
+    return if (job.after.len == 0) .next else .future;
 }
 
-/// One line an entry: section, time stamp, state, id, title; short prints only what waits on
-/// the user or runs, then the first ready ids of next in order on one line (the start hook).
+/// One line a job: section, time stamp, state, topic, id, ticked/subs, title. short prints only
+/// next jobs that wait on the user, run or have begun, each with its open subs that wait or
+/// run, else its first open sub; then the first ready ids of next in order on one line (the
+/// start hook).
 pub fn tree(gpa: std.mem.Allocator, open: Open, short: bool, out: *Io.Writer) !void {
     const sort = try sorted(gpa, open);
     var ready: std.ArrayList([]const u8) = .empty;
-    for (sort.entries) |e| {
-        const in = section(e);
+    for (sort.jobs) |job| {
+        const in = section(job);
         if (short) {
-            if (in != .next or e.state == .idea) continue;
-            if (e.state == .ready) {
-                if (ready.items.len < short_ready) try ready.append(gpa, e.id);
+            if (in != .next or job.state == .idea) continue;
+            if (job.state == .ready and job.begun == null) {
+                if (ready.items.len < short_ready) try ready.append(gpa, job.id);
                 continue;
             }
         }
-        try out.print("{s:<9} {s} {s:<7} {s}: {s}\n", .{
-            @tagName(in), e.at, @tagName(e.state), e.id, e.title,
+        const subs = subs_of(job);
+        try out.print("{s:<9} {s} {s:<7} {s} {s}", .{
+            @tagName(in), job.at, @tagName(job.state), job.topic, job.id,
         });
+        if (subs.len != 0) try out.print(" {d}/{d}", .{ ticked(job), subs.len });
+        try out.print(": {s}\n", .{job.title});
+        if (!short) continue;
+        var said = false;
+        for (subs) |s| if (s.state == .running or on_user(s.state)) {
+            try print_sub(out, s);
+            said = true;
+        };
+        if (!said) for (subs) |s| if (s.state != .done) {
+            try print_sub(out, s);
+            break;
+        };
     }
     if (ready.items.len == 0) return;
     try out.print("next ready: {s}\n", .{try std.mem.join(gpa, ", ", ready.items)});
 }
 
+fn print_sub(out: *Io.Writer, s: Sub) !void {
+    try out.print("  > {s:<7} {s}: {s}\n", .{ @tagName(s.state), s.id, s.title });
+}
+
 const short_ready = 8;
 
 fn format(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !void {
-    const open = try sorted(gpa, try begin_running(gpa, try load(Open, io, gpa, root, open_path)));
+    const open = try sorted(gpa, try load(Open, io, gpa, root, open_path));
     try root.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, open) });
     const debt = try load(Debt, io, gpa, root, debt_path);
     try root.writeFile(io, .{ .sub_path = debt_path, .data = try render(gpa, debt) });
@@ -330,49 +352,73 @@ fn format(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !void {
     try root.writeFile(io, .{ .sub_path = budgets_path, .data = try render(gpa, budgets) });
 }
 
-/// The entry leaves open.json (its id from every after list), a line joins done.jsonl.
+/// A sub is ticked done (its line joins done.jsonl); the last open one closes its job. A job
+/// closes whole only when no sub is open, or dropped with them. A closed job leaves open.json
+/// and every after list.
 pub fn finish(io: Io, gpa: std.mem.Allocator, root: Io.Dir, id: []const u8, how: []const u8) !void {
     const open = try load(Open, io, gpa, root, open_path);
-    const at = index_of(open.entries, id) orelse return error.UnknownId;
-    if (!follow_up_named(open.entries, open.entries[at], how)) {
+    const place = find(open.jobs, id) orelse return error.UnknownId;
+    const job = open.jobs[place.job];
+    const state, const title = if (place.sub) |k|
+        .{ subs_of(job)[k].state, subs_of(job)[k].title }
+    else
+        .{ job.state, job.title };
+    if (!follow_up_named(open.jobs, id, state, how)) {
         std.debug.print(
-            "work done {s}: a judged entry names what gets built next: \"... next: <id>\" " ++
-                "(an open entry) or \"nothing to build\" (the user 2026-12-07: never lose work)\n",
+            "work done {s}: a judged job or sub names what gets built next: \"... next: <id>\" " ++
+                "(an open job or sub) or \"nothing to build\" (the user 2026-12-07: never lose " ++
+                "work)\n",
             .{id},
         );
         return error.FollowUpMissing;
     }
-    const closed = open.entries[at];
-    const began = closed.begun orelse closed.at;
-    var keep: std.ArrayList(Entry) = .empty;
-    for (open.entries, 0..) |e, i| {
-        if (i == at) continue;
-        var copy = e;
-        if (copy.begun == null and names_next(how, e.id)) copy.begun = began;
+    var lines: std.ArrayList([]const u8) = .empty;
+    const at = try now(io, gpa);
+    try lines.append(gpa, try done_line(gpa, at, id, title, how));
+    const jobs = try gpa.dupe(Job, open.jobs);
+    var closing = place.sub == null;
+    if (place.sub) |k| {
+        const subs = try gpa.dupe(Sub, subs_of(job));
+        subs[k].state = .done;
+        jobs[place.job].subs = subs;
+        if (jobs[place.job].begun == null) jobs[place.job].begun = job.at;
+        closing = ticked(jobs[place.job]) == subs.len;
+        const closed = try done_line(gpa, at, job.id, job.title, "subs done");
+        if (closing) try lines.append(gpa, closed);
+    } else if (ticked(job) != subs_of(job).len and !std.mem.startsWith(u8, how, "dropped")) {
+        const say = "work done {s}: open subs left; tick them or close \"dropped ...\"\n";
+        std.debug.print(say, .{id});
+        return error.OpenSubs;
+    }
+    const began = job.begun orelse job.at;
+    var keep: std.ArrayList(Job) = .empty;
+    for (jobs, 0..) |other, i| {
+        if (closing and i == place.job) continue;
+        var copy = other;
+        if (copy.begun == null and names_next(how, other.id)) copy.begun = began;
         var after: std.ArrayList([]const u8) = .empty;
-        for (e.after) |a| if (!std.mem.eql(u8, a, id)) try after.append(gpa, a);
+        for (other.after) |a| {
+            if (!closing or !std.mem.eql(u8, a, job.id)) try after.append(gpa, a);
+        }
         copy.after = after.items;
         try keep.append(gpa, copy);
     }
-    const text = root.readFileAlloc(io, done_path, gpa, .unlimited) catch "";
-    const line = try std.json.Stringify.valueAlloc(gpa, Done{
-        .at = try now(io, gpa),
-        .id = id,
-        .title = open.entries[at].title,
-        .how = how,
-    }, .{});
-    const updated = try sorted(gpa, .{ .entries = keep.items });
-    try root.writeFile(io, .{ .sub_path = done_path, .data = try appended(gpa, text, line) });
+    var text: []const u8 = root.readFileAlloc(io, done_path, gpa, .unlimited) catch "";
+    for (lines.items) |l| text = try appended(gpa, text, l);
+    const updated = try sorted(gpa, .{ .topics = open.topics, .jobs = keep.items });
+    try root.writeFile(io, .{ .sub_path = done_path, .data = text });
     try root.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, updated) });
 }
 
-/// A running entry without a begun takes its time stamp: its line of work began then.
-pub fn begin_running(gpa: std.mem.Allocator, open: Open) !Open {
-    const out = try gpa.dupe(Entry, open.entries);
-    for (out) |*e| {
-        if (e.state == .running and e.begun == null) e.begun = e.at;
-    }
-    return .{ .entries = out };
+fn done_line(
+    gpa: std.mem.Allocator,
+    at: []const u8,
+    id: []const u8,
+    title: []const u8,
+    how: []const u8,
+) ![]const u8 {
+    const line: Done = .{ .at = at, .id = id, .title = title, .how = how };
+    return std.json.Stringify.valueAlloc(gpa, line, .{});
 }
 
 /// The ids a close names after "next: ".
@@ -388,19 +434,18 @@ fn names_next(how: []const u8, id: []const u8) bool {
     return false;
 }
 
-/// A review or waits entry, or any close by answer, names its follow up: "next: <id>"
-/// with an open entry other than itself, or "nothing to build"; built work needs neither.
-pub fn follow_up_named(entries: []const Entry, judged: Entry, how: []const u8) bool {
+/// A review or waits job or sub, or any close by answer, names its follow up: "next: <id>"
+/// with an open job or sub other than itself, or "nothing to build"; built work needs neither.
+pub fn follow_up_named(jobs: []const Job, id: []const u8, state: State, how: []const u8) bool {
     const by_answer = std.mem.startsWith(u8, how, "answered");
-    const judged_state = judged.state == .review or judged.state == .waits;
-    if (!by_answer and !judged_state) return true;
+    if (!by_answer and !on_user(state)) return true;
     if (std.mem.indexOf(u8, how, "nothing to build") != null) return true;
     if (std.mem.indexOf(u8, how, "next: ") == null) return false;
     var ids = next_ids(how);
     var named = false;
     while (ids.next()) |next_id| {
-        if (std.mem.eql(u8, next_id, judged.id)) return false;
-        if (index_of(entries, next_id) == null) return false;
+        if (std.mem.eql(u8, next_id, id)) return false;
+        if (find(jobs, next_id) == null) return false;
         named = true;
     }
     return named;
@@ -435,7 +480,7 @@ pub fn lint(
         return 1;
     };
     if (std.json.parseFromSliceLeaky(Open, gpa, open_text, .{})) |open| {
-        hits += try lint_entries(gpa, open, pages, io, out);
+        hits += try lint_jobs(gpa, open, pages, io, out);
     } else |e| {
         try out.print("{s}: {s}\n", .{ open_path, @errorName(e) });
         hits += 1;
@@ -475,7 +520,7 @@ fn lint_pretty(
         try out.print("{s}: {s}\n", .{ path, @errorName(e) });
         return 1;
     };
-    if (sort) value = sorted(gpa, value) catch return 0; // lint_entries names the cycle
+    if (sort) value = sorted(gpa, value) catch return 0; // lint_jobs names the cycle
     if (std.mem.eql(u8, text, try render(gpa, value))) return 0;
     try out.print("{s}: not pretty printed or sorted (work fmt)\n", .{path});
     return 1;
@@ -500,7 +545,7 @@ fn lint_done(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !usi
     return hits;
 }
 
-fn lint_entries(
+fn lint_jobs(
     gpa: std.mem.Allocator,
     open: Open,
     reviews: ?Io.Dir,
@@ -508,52 +553,83 @@ fn lint_entries(
     out: *Io.Writer,
 ) !usize {
     var hits: usize = 0;
-    for (open.entries, 0..) |e, i| {
-        const Problem = struct {
-            out: *Io.Writer,
-            id: []const u8,
-            hits: *usize,
-            fn say(p: @This(), comptime fmt: []const u8, args: anytype) !void {
-                try p.out.print(open_path ++ ": {s}: " ++ fmt ++ "\n", .{p.id} ++ args);
-                p.hits.* += 1;
-            }
-        };
-        const p: Problem = .{ .out = out, .id = e.id, .hits = &hits };
-        if (!kebab(e.id)) try p.say("id is not kebab case", .{});
-        for (open.entries[0..i]) |o| if (std.mem.eql(u8, o.id, e.id))
-            try p.say("duplicate id", .{});
-        if (e.title.len == 0 or chars(e.title) > max_title)
-            try p.say("title empty or over {d} chars", .{max_title});
-        if (!stamp(e.at)) try p.say("at is not YYYY-MM-DD HH:MM", .{});
-        if (e.notes.len > max_notes) try p.say("more than {d} notes", .{max_notes});
-        for (e.notes) |n| if (chars(n) > max_note) try p.say("a note over {d} chars", .{max_note});
-        for (e.after) |a| {
-            if (std.mem.eql(u8, a, e.id)) try p.say("after itself", .{});
-            if (index_of(open.entries, a) == null) try p.say("after {s} does not exist", .{a});
+    const Problem = struct {
+        out: *Io.Writer,
+        id: []const u8,
+        hits: *usize,
+        fn say(p: @This(), comptime fmt: []const u8, args: anytype) !void {
+            try p.out.print(open_path ++ ": {s}: " ++ fmt ++ "\n", .{p.id} ++ args);
+            p.hits.* += 1;
         }
-        if (e.postponed) |why| if (why.len == 0) try p.say("postponed with no reason", .{});
-        // what waits on the user is always in next, and work blocked on the user lists the
-        // question entry in its after list
-        const on_user = e.state == .review or e.state == .waits;
-        if (on_user and e.after.len != 0)
-            try p.say("a {s} entry waits on the user alone: its after stays empty, work that " ++
-                "needs the answer lists this entry instead", .{@tagName(e.state)});
-        if ((e.state == .review) != (e.page != null))
-            try p.say("a page goes with state review, and only there", .{});
-        if (e.page) |page| if (std.mem.indexOfScalar(u8, page, '/') != null)
-            try p.say("page {s} is a path: the dir name alone (the hook matches it)", .{page});
-        if (e.page) |page| if (reviews) |dir| {
-            _ = dir.statFile(io, page, .{}) catch
-                try p.say("page {s} is not in " ++ pages_path, .{page});
-        };
+    };
+    for (open.topics, 0..) |topic, i| {
+        const p: Problem = .{ .out = out, .id = topic, .hits = &hits };
+        if (!kebab(topic)) try p.say("topic is not kebab case", .{});
+        for (open.topics[0..i]) |o| {
+            if (std.mem.eql(u8, o, topic)) try p.say("duplicate topic", .{});
+        }
     }
-    if ((try levels(gpa, open.entries)).cyclic) |c| {
+    for (open.jobs, 0..) |job, i| {
+        const p: Problem = .{ .out = out, .id = job.id, .hits = &hits };
+        try lint_id(open.jobs, job.id, i, null, p);
+        if (job.title.len == 0 or chars(job.title) > max_title)
+            try p.say("title empty or over {d} chars", .{max_title});
+        if (topic_rank(open.topics, job.topic) == open.topics.len)
+            try p.say("topic {s} is not in topics", .{job.topic});
+        if (!stamp(job.at)) try p.say("at is not YYYY-MM-DD HH:MM", .{});
+        try lint_notes(job.notes, max_notes, p);
+        for (job.after) |a| {
+            if (std.mem.eql(u8, a, job.id)) try p.say("after itself", .{});
+            if (index_of(open.jobs, a) == null) try p.say("after {s} is not a job", .{a});
+        }
+        if (job.postponed) |why| if (why.len == 0) try p.say("postponed with no reason", .{});
+        if (job.state == .done) try p.say("a job is never done: work done closes it", .{});
+        // what waits on the user is always in next, and work blocked on the user lists the
+        // question job in its after list
+        if (on_user(derived(job)) and job.after.len != 0)
+            try p.say("a {s} job waits on the user alone: its after stays empty, work that " ++
+                "needs the answer lists this job instead", .{@tagName(derived(job))});
+        if (job.subs != null and job.page != null)
+            try p.say("a job with subs keeps its pages on the subs", .{});
+        if (job.subs == null) try lint_page(job.state, job.page, reviews, io, p);
+        for (subs_of(job), 0..) |s, k| {
+            const q: Problem = .{ .out = out, .id = s.id, .hits = &hits };
+            try lint_id(open.jobs, s.id, i, k, q);
+            if (s.title.len == 0 or chars(s.title) > max_note)
+                try q.say("title empty or over {d} chars", .{max_note});
+            try lint_notes(s.notes orelse &.{}, max_notes, q);
+            try lint_page(s.state, s.page, reviews, io, q);
+        }
+    }
+    if ((try levels(gpa, open.jobs)).cyclic) |c| {
         try out.print("{s}: {s}: in or behind a cycle of after lists\n", .{
-            open_path, open.entries[c].id,
+            open_path, open.jobs[c].id,
         });
         hits += 1;
     }
     return hits;
+}
+
+// ids are kebab case and unique over jobs and subs alike (work done takes either)
+fn lint_id(jobs: []const Job, id: []const u8, job: usize, sub: ?usize, p: anytype) !void {
+    if (!kebab(id)) try p.say("id is not kebab case", .{});
+    const first = find(jobs, id) orelse return;
+    if (first.job != job or !std.meta.eql(first.sub, sub)) try p.say("duplicate id", .{});
+}
+
+fn lint_notes(notes: []const []const u8, most: usize, p: anytype) !void {
+    if (notes.len > most) try p.say("more than {d} notes", .{most});
+    for (notes) |n| if (chars(n) > max_note) try p.say("a note over {d} chars", .{max_note});
+}
+
+fn lint_page(state: State, page: ?[]const u8, reviews: ?Io.Dir, io: Io, p: anytype) !void {
+    if ((state == .review) != (page != null))
+        try p.say("a page goes with state review, and only there", .{});
+    const name = page orelse return;
+    if (std.mem.indexOfScalar(u8, name, '/') != null)
+        try p.say("page {s} is a path: the dir name alone (the hook matches it)", .{name});
+    if (reviews) |dir| _ = dir.statFile(io, name, .{}) catch
+        try p.say("page {s} is not in " ++ pages_path, .{name});
 }
 
 fn chars(s: []const u8) usize {
@@ -582,75 +658,135 @@ fn stamp(at: []const u8) bool {
 
 const t = std.testing;
 
-fn entry(id: []const u8, after: []const []const u8) Entry {
-    return .{ .id = id, .title = "t", .state = .idea, .at = "2026-12-05 00:00", .after = after };
+fn job_of(id: []const u8, after: []const []const u8) Job {
+    return .{
+        .id = id,
+        .title = "t",
+        .topic = "a",
+        .state = .idea,
+        .at = "2026-12-05 00:00",
+        .after = after,
+    };
+}
+
+fn sub_of(id: []const u8, state: State) Sub {
+    return .{ .id = id, .title = "s", .state = state };
+}
+
+fn expect_ids(jobs: []const Job, want: []const []const u8) !void {
+    try t.expectEqual(want.len, jobs.len);
+    for (want, jobs) |id, job| try t.expectEqualStrings(id, job.id);
 }
 
 test "levels: a dependency is one level deeper than its deepest after" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
-    const es = [_]Entry{
-        entry("c", &.{ "a", "b" }), entry("a", &.{}), entry("b", &.{"a"}), entry("d", &.{}),
+    const js = [_]Job{
+        job_of("c", &.{ "a", "b" }), job_of("a", &.{}), job_of("b", &.{"a"}), job_of("d", &.{}),
     };
-    const lv = try levels(arena.allocator(), &es);
+    const lv = try levels(arena.allocator(), &js);
     try t.expectEqualSlices(u8, &.{ 2, 0, 1, 0 }, lv.level);
     try t.expect(lv.cyclic == null);
+    const cyc = [_]Job{ job_of("a", &.{"b"}), job_of("b", &.{"a"}), job_of("c", &.{"zz"}) };
+    const lc = try levels(arena.allocator(), &cyc);
+    try t.expect(lc.cyclic != null and lc.cyclic.? < 2);
+    try t.expectEqual(0, lc.level[2]);
 }
 
-test "levels: a cycle is found, unknown ids are skipped" {
+test "sorted: begun first, then the user's waits, topic order, state; never the estimate" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
-    const es = [_]Entry{ entry("a", &.{"b"}), entry("b", &.{"a"}), entry("c", &.{"zz"}) };
-    const lv = try levels(arena.allocator(), &es);
-    try t.expect(lv.cyclic != null and lv.cyclic.? < 2);
-    try t.expectEqual(0, lv.level[2]);
+    var js = [_]Job{
+        job_of("late-topic", &.{}), job_of("early", &.{}),  job_of("asks", &.{}),
+        job_of("begun", &.{}),      job_of("needed", &.{}), job_of("rest", &.{"needed"}),
+    };
+    js[0].topic = "b";
+    js[0].state = .ready;
+    js[1].est = 300;
+    js[2].topic = "b";
+    js[2].state = .waits;
+    js[3].topic = "b";
+    js[3].begun = "2";
+    js[4].topic = "b";
+    js[5].begun = "1";
+    const out = try sorted(arena.allocator(), .{ .topics = &.{ "a", "b" }, .jobs = &js });
+    try expect_ids(out.jobs, &.{ "needed", "begun", "asks", "early", "late-topic", "rest" });
 }
 
-test "sorted: postponed last, then depth, then time, and tree prints it" {
+test "settled: subs set the job's state, a tick begins it, empty subs go" {
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    var js = [_]Job{ job_of("a", &.{}), job_of("b", &.{}), job_of("c", &.{}) };
+    js[0].subs = &.{ sub_of("a1", .done), sub_of("a2", .review), sub_of("a3", .running) };
+    js[1].state = .running;
+    js[2].subs = &.{};
+    const out = try settled(arena.allocator(), &js);
+    try t.expectEqual(.review, out[0].state);
+    try t.expectEqualStrings(js[0].at, out[0].begun.?);
+    try t.expectEqualStrings(js[1].at, out[1].begun.?);
+    try t.expect(out[2].subs == null and out[2].begun == null);
+}
+
+test "tree: one line a job with its ticks; short shows the open sub of what runs" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    var es = [_]Entry{ entry("b", &.{"a"}), entry("p", &.{}), entry("a", &.{}), entry("z", &.{}) };
-    es[1].postponed = "later";
-    es[3].at = "2026-12-04 09:00";
-    es[0].state = .review;
-    es[0].page = "pg";
-    var buf: [512]u8 = undefined;
+    var js = [_]Job{
+        job_of("b", &.{"a"}), job_of("p", &.{}), job_of("a", &.{}), job_of("z", &.{}),
+    };
+    js[1].postponed = "later";
+    js[3].at = "2026-12-04 09:00";
+    js[2].subs = &.{ sub_of("a1", .done), sub_of("a2", .ready) };
+    var buf: [1024]u8 = undefined;
     var w: Io.Writer = .fixed(&buf);
-    try tree(gpa, .{ .entries = &es }, false, &w);
+    const open: Open = .{ .topics = &.{"a"}, .jobs = &js };
+    try tree(gpa, open, false, &w);
     const want =
-        "next      2026-12-04 09:00 idea    z: t\nnext      2026-12-05 00:00 idea    a: t\n" ++
-        "future    2026-12-05 00:00 review  b: t\npostponed 2026-12-05 00:00 idea    p: t\n";
+        "next      2026-12-05 00:00 ready   a a 1/2: t\n" ++
+        "next      2026-12-04 09:00 idea    a z: t\n" ++
+        "future    2026-12-05 00:00 idea    a b: t\n" ++
+        "postponed 2026-12-05 00:00 idea    a p: t\n";
     try t.expectEqualStrings(want, w.buffered());
     w = .fixed(&buf);
-    es[0].after = &.{"a"};
-    es[0].state = .idea;
-    try tree(gpa, .{ .entries = &es }, true, &w);
-    try t.expect(std.mem.indexOf(u8, w.buffered(), " b: ") == null);
-    w = .fixed(&buf);
-    es[3].state = .ready;
-    try tree(gpa, .{ .entries = &es }, true, &w);
-    try t.expectEqualStrings("next ready: z\n", w.buffered());
+    js[3].state = .ready;
+    try tree(gpa, open, true, &w);
+    const short =
+        "next      2026-12-05 00:00 ready   a a 1/2: t\n" ++
+        "  > ready   a2: s\n" ++
+        "next ready: z\n";
+    try t.expectEqualStrings(short, w.buffered());
 }
 
 test "render: one field a line, null fields left out, round trip" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    var e = entry("a", &.{});
-    e.notes = &.{"n"};
-    const text = try render(gpa, Open{ .entries = &.{e} });
+    var j = job_of("a", &.{});
+    j.notes = &.{"n"};
+    j.subs = &.{sub_of("a1", .ready)};
+    const text = try render(gpa, Open{ .topics = &.{"a"}, .jobs = &.{j} });
     const want =
         \\{
-        \\  "entries": [
+        \\  "topics": [
+        \\    "a"
+        \\  ],
+        \\  "jobs": [
         \\    {
         \\      "id": "a",
         \\      "title": "t",
+        \\      "topic": "a",
         \\      "state": "idea",
         \\      "at": "2026-12-05 00:00",
         \\      "after": [],
         \\      "notes": [
         \\        "n"
+        \\      ],
+        \\      "subs": [
+        \\        {
+        \\          "id": "a1",
+        \\          "title": "s",
+        \\          "state": "ready"
+        \\        }
         \\      ]
         \\    }
         \\  ]
@@ -659,7 +795,7 @@ test "render: one field a line, null fields left out, round trip" {
     ;
     try t.expectEqualStrings(want, text);
     const back = try std.json.parseFromSliceLeaky(Open, gpa, text, .{});
-    try t.expectEqualStrings("a", back.entries[0].id);
+    try t.expectEqualStrings("a1", subs_of(back.jobs[0])[0].id);
     const d = try render(gpa, Debt{ .entries = &.{.{ .at = "x", .secs = 7.2, .cmd = "c" }} });
     try t.expect(std.mem.indexOf(u8, d, "\"secs\": 7.2,") != null);
 }
@@ -674,109 +810,122 @@ test "done history keeps the newest 100 lines" {
     try t.expect(std.mem.startsWith(u8, text, "{3}\n") and std.mem.endsWith(u8, text, "{102}\n"));
 }
 
-test "lint names the entry and the problem" {
-    var tmp = t.tmpDir(.{});
-    defer tmp.cleanup();
+fn lint_text(gpa: std.mem.Allocator, dir: Io.Dir, pages: ?Io.Dir, open: Open) ![]const u8 {
     const io = t.io;
-    var arena: std.heap.ArenaAllocator = .init(t.allocator);
-    defer arena.deinit();
-    const gpa = arena.allocator();
+    try dir.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, open) });
+    const buf = try gpa.alloc(u8, 4096);
+    var w: Io.Writer = .fixed(buf);
+    _ = try lint(gpa, io, dir, pages, &w);
+    return w.buffered();
+}
+
+fn tmp_agent(io: Io) !std.testing.TmpDir {
+    var tmp = t.tmpDir(.{});
     try tmp.dir.createDirPath(io, "agent");
     try tmp.dir.writeFile(io, .{ .sub_path = debt_path, .data = "{\n  \"entries\": []\n}\n" });
     try tmp.dir.writeFile(io, .{ .sub_path = budgets_path, .data = "{\n  \"budgets\": []\n}\n" });
-    var bad = [_]Entry{ entry("a", &.{"nope"}), entry("a", &.{}) };
-    const long: [71]u8 = @splat('x');
-    bad[1].title = &long;
-    bad[1].state = .review;
-    const bad_text = try render(gpa, Open{ .entries = &bad });
-    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = bad_text });
-    var buf: [2048]u8 = undefined;
-    var w: Io.Writer = .fixed(&buf);
-    try t.expect(try lint(gpa, io, tmp.dir, null, &w) >= 4);
-    const text = w.buffered();
-    try t.expect(std.mem.indexOf(u8, text, "a: after nope does not exist") != null);
-    try t.expect(std.mem.indexOf(u8, text, "a: duplicate id") != null);
-    try t.expect(std.mem.indexOf(u8, text, "a: title empty or over 70") != null);
-    try t.expect(std.mem.indexOf(u8, text, "a: a page goes with state review") != null);
-    var blocked = [_]Entry{ entry("w", &.{"x"}), entry("x", &.{}) };
-    blocked[0].state = .waits;
-    const blocked_text = try render(gpa, Open{ .entries = &blocked });
-    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = blocked_text });
-    w = .fixed(&buf);
-    _ = try lint(gpa, io, tmp.dir, null, &w);
-    try t.expect(std.mem.indexOf(u8, w.buffered(), "w: a waits entry waits on the user") != null);
-    var pathed = [_]Entry{entry("r", &.{})};
-    pathed[0].state = .review;
-    pathed[0].page = "agent/pages/2026-12-08-x";
-    const pathed_text = try render(gpa, Open{ .entries = &pathed });
-    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = pathed_text });
-    w = .fixed(&buf);
-    _ = try lint(gpa, io, tmp.dir, null, &w);
-    const said = w.buffered();
-    try t.expect(std.mem.indexOf(u8, said, "r: page agent/pages/2026-12-08-x is a path") != null);
-    var good = [_]Entry{ entry("a", &.{}), entry("b", &.{"a"}) };
-    const good_text = try render(gpa, Open{ .entries = &good });
-    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = good_text });
-    w = .fixed(&buf);
-    try t.expectEqual(0, try lint(gpa, io, tmp.dir, null, &w));
+    return tmp;
 }
 
-test "lint checks a page in the pages dir" {
-    var tmp = t.tmpDir(.{});
+test "lint names the job or sub and the problem" {
+    const io = t.io;
+    var tmp = try tmp_agent(io);
+    defer tmp.cleanup();
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    var bad = [_]Job{ job_of("a", &.{"nope"}), job_of("b", &.{}) };
+    const long: [71]u8 = @splat('x');
+    bad[1].title = &long;
+    bad[1].topic = "zz";
+    bad[1].subs = &.{ sub_of("a", .ready), sub_of("c", .review) };
+    const text = try lint_text(gpa, tmp.dir, null, .{ .topics = &.{"a"}, .jobs = &bad });
+    for ([_][]const u8{
+        "a: after nope is not a job",
+        "a: duplicate id",
+        "b: title empty or over 70",
+        "b: topic zz is not in topics",
+        "c: a page goes with state review",
+    }) |want| try t.expect(std.mem.indexOf(u8, text, want) != null);
+    var blocked = [_]Job{ job_of("w", &.{"x"}), job_of("x", &.{}) };
+    blocked[0].state = .waits;
+    const said = try lint_text(gpa, tmp.dir, null, .{ .topics = &.{"a"}, .jobs = &blocked });
+    try t.expect(std.mem.indexOf(u8, said, "w: a waits job waits on the user") != null);
+    var pathed = [_]Job{job_of("r", &.{})};
+    pathed[0].state = .review;
+    pathed[0].page = "agent/pages/2026-12-08-x";
+    const p = try lint_text(gpa, tmp.dir, null, .{ .topics = &.{"a"}, .jobs = &pathed });
+    try t.expect(std.mem.indexOf(u8, p, "r: page agent/pages/2026-12-08-x is a path") != null);
+    var good = [_]Job{ job_of("a", &.{}), job_of("b", &.{"a"}) };
+    good[0].subs = &.{sub_of("a1", .ready)};
+    good[0].state = .ready;
+    const ok = try lint_text(gpa, tmp.dir, null, .{ .topics = &.{"a"}, .jobs = &good });
+    try t.expectEqualStrings("", ok);
+}
+
+test "lint checks a sub's page in the pages dir" {
+    const io = t.io;
+    var tmp = try tmp_agent(io);
     defer tmp.cleanup();
     var reviews = t.tmpDir(.{});
     defer reviews.cleanup();
-    const io = t.io;
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
-    const gpa = arena.allocator();
-    try tmp.dir.createDirPath(io, "agent");
-    try tmp.dir.writeFile(io, .{ .sub_path = debt_path, .data = "{\n  \"entries\": []\n}\n" });
-    try tmp.dir.writeFile(io, .{ .sub_path = budgets_path, .data = "{\n  \"budgets\": []\n}\n" });
-    var paged = [_]Entry{entry("a", &.{})};
+    var paged = [_]Job{job_of("a", &.{})};
+    var sub = sub_of("a1", .review);
+    sub.page = "gone";
+    paged[0].subs = &.{sub};
     paged[0].state = .review;
-    paged[0].page = "gone";
-    const text = try render(gpa, Open{ .entries = &paged });
-    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = text });
-    var buf: [2048]u8 = undefined;
-    var w: Io.Writer = .fixed(&buf);
-    _ = try lint(gpa, io, tmp.dir, reviews.dir, &w);
-    try t.expect(std.mem.indexOf(u8, w.buffered(), "page gone is not in agent/pages") != null);
+    const text = try lint_text(arena.allocator(), tmp.dir, reviews.dir, .{
+        .topics = &.{"a"},
+        .jobs = &paged,
+    });
+    try t.expect(std.mem.indexOf(u8, text, "a1: page gone is not in agent/pages") != null);
 }
 
-test "done removes the entry, its id from after lists, and stamps the history" {
+test "done ticks a sub, the last tick closes the job and frees the after lists" {
+    const io = t.io;
     var tmp = t.tmpDir(.{});
     defer tmp.cleanup();
-    const io = t.io;
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
     try tmp.dir.createDirPath(io, "agent");
-    const es = [_]Entry{ entry("a", &.{}), entry("b", &.{"a"}) };
-    const text = try render(gpa, Open{ .entries = &es });
-    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = text });
-    try finish(io, gpa, tmp.dir, "a", "built in main");
-    const open = try load(Open, io, gpa, tmp.dir, open_path);
-    try t.expectEqual(1, open.entries.len);
-    try t.expectEqual(0, open.entries[0].after.len);
+    var js = [_]Job{ job_of("a", &.{}), job_of("b", &.{"a"}) };
+    js[0].subs = &.{ sub_of("a1", .ready), sub_of("a2", .ready) };
+    const open: Open = .{ .topics = &.{"a"}, .jobs = &js };
+    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, open) });
+    try t.expectError(error.OpenSubs, finish(io, gpa, tmp.dir, "a", "built in main"));
+    try finish(io, gpa, tmp.dir, "a1", "built in main");
+    var now_open = try load(Open, io, gpa, tmp.dir, open_path);
+    try t.expectEqual(.done, subs_of(now_open.jobs[0])[0].state);
+    try t.expect(now_open.jobs[0].begun != null);
+    try finish(io, gpa, tmp.dir, "a2", "built in main");
+    now_open = try load(Open, io, gpa, tmp.dir, open_path);
+    try expect_ids(now_open.jobs, &.{"b"});
+    try t.expectEqual(0, now_open.jobs[0].after.len);
     const done = try tmp.dir.readFileAlloc(io, done_path, gpa, .unlimited);
-    try t.expect(std.mem.indexOf(u8, done, "\"id\":\"a\"") != null);
+    try t.expectEqual(3, std.mem.count(u8, done, "\n"));
+    const closed = "\"id\":\"a\",\"title\":\"t\",\"how\":\"subs done\"";
+    try t.expect(std.mem.indexOf(u8, done, closed) != null);
     try t.expectError(error.UnknownId, finish(io, gpa, tmp.dir, "a", "x"));
+    try finish(io, gpa, tmp.dir, "b", "dropped: gone");
 }
 
-test "done: a judged entry names its follow up or says nothing to build" {
-    var review = entry("page", &.{});
-    review.state = .review;
-    const es = [_]Entry{ review, entry("build", &.{}), entry("sound", &.{}) };
-    try t.expect(!follow_up_named(&es, review, "answered: nice"));
-    try t.expect(!follow_up_named(&es, review, "built in main"));
-    try t.expect(!follow_up_named(&es, review, "answered: nice; next: gone"));
-    try t.expect(!follow_up_named(&es, review, "answered: nice; next: page"));
-    try t.expect(follow_up_named(&es, review, "answered: nice; next: build"));
-    try t.expect(follow_up_named(&es, review, "built in main; next: build, sound"));
-    try t.expect(follow_up_named(&es, review, "answered: nothing to build"));
-    try t.expect(!follow_up_named(&es, es[1], "answered: q settled"));
-    try t.expect(follow_up_named(&es, es[1], "built in main"));
+test "done: a judged job or sub names its follow up or says nothing to build" {
+    var js = [_]Job{ job_of("job", &.{}), job_of("build", &.{}) };
+    js[0].subs = &.{ sub_of("page", .review), sub_of("sound", .ready) };
+    try t.expect(!follow_up_named(&js, "page", .review, "answered: nice"));
+    try t.expect(!follow_up_named(&js, "page", .review, "built in main"));
+    try t.expect(!follow_up_named(&js, "page", .review, "answered: nice; next: gone"));
+    try t.expect(!follow_up_named(&js, "page", .review, "answered: nice; next: page"));
+    try t.expect(follow_up_named(&js, "page", .review, "answered: nice; next: sound"));
+    try t.expect(follow_up_named(&js, "page", .review, "built in main; next: build, sound"));
+    try t.expect(follow_up_named(&js, "page", .review, "answered: nothing to build"));
+    try t.expect(!follow_up_named(&js, "build", .ready, "answered: q settled"));
+    try t.expect(follow_up_named(&js, "build", .ready, "built in main"));
+    try t.expect(names_next("answered: yes; next: a, b", "b"));
+    try t.expect(!names_next("answered; next: ab", "b"));
 }
 
 test "stamps and ids" {

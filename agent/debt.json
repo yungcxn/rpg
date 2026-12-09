@@ -43,8 +43,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 17:15",
-      "secs": 97.539934306,
+      "at": "2026-12-09 19:28",
+      "secs": 101.874494923,
       "budget": 90,
       "cmd": "zig run agent/tools/ctl.zig -- --launch",
       "note": ""

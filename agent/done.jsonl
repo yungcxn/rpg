@@ -1,5 +1,3 @@
-{"at":"2026-12-07 10:13","id":"fatigue","title":"Fatigue: per-face cracks and hardening on machines, 3 pips above","how":"merged lane fatigue, glint kept; nothing to build"}
-{"at":"2026-12-07 10:13","id":"combat-old3","title":"old three blades: back cut, turn, long lunge, held frames, smears","how":"merged lane combat-old3, moves and swings kept; next: weapon-look"}
 {"at":"2026-12-07 11:40","id":"weapon-look","title":"weapons more special: bold looks and effects for the three blades","how":"answered: the 3 options become 3 levels a blade; next: weapon-levels"}
 {"at":"2026-12-07 12:03","id":"card-rollback-rewind","title":"Homesick rollback: a short freeze of all, then a line traces back","how":"merged lane card-rewind; nothing to build"}
 {"at":"2026-12-07 12:15","id":"weapon-look-4","title":"looks for Shepherd's Reach, Shears, Boulderhead, Well Chain","how":"answered: levels a b c a class; next: weapon-levels-4"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-09 16:24","id":"machine-infighting","title":"annoyance status and machine against machine attacks (Reach)","how":"built in main: Game/Annoy.zig aims each machine (flare, nearest annoyance source, player), blows land on the aim, bait = 3 decaying stacks, Hits.machine_blow shared by lunge, blast, beam; next: annoy-look"}
 {"at":"2026-12-09 17:16","id":"annoy-look","title":"annoyance look and sounds: pip, tint, wisps, machine blow, bait swat","how":"answered: round 2 accepted (review done); burst pip with specks, no tint, huffs, clash and swat sounds; nothing to build"}
 {"at":"2026-12-09 17:20","id":"perk-fire-swift","title":"class perk: Wren Fire swift, burn after a parried lunge","how":"built in main: Hits.fire_swift, the saber's lunge out of a parry with Wren's art ignites what it hits (Fire.ignite, 1 stack); test bites; nothing to build"}
+{"at":"2026-12-09 18:00","id":"combat-frames","title":"combat: frames the branch moves lack","how":"dropped: built in combat-old3 (back cut, turn, lunge, held frames, smears)"}
+{"at":"2026-12-09 18:00","id":"ctl-kind-slots","title":"ctl kind to a banger or tripod skips its slot: a panic","how":"dropped: fixed in 025a7bd (ctl kind joins side tables)"}
