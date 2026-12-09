@@ -756,7 +756,7 @@ pub fn blade_gain(self: *const Game, w: combat.Weapon) u2 {
 /// the look the player's blade shows: its level's, where the weapon swings its own blade art
 pub fn blade_look(self: *const Game) art.sword.BladeLook {
     const w = self.player.fighter();
-    if (self.player.blade_class() != @backingInt(w)) return 0;
+    if (!self.player.own_blade()) return 0;
     return self.blade_gain(w);
 }
 

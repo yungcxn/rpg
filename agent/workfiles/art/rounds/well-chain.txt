@@ -21,3 +21,12 @@ never again: an overhead pose for a short armed chibi body without checking it c
   whirl, back lash, cast; the cast's cape hem); fixed in the model: roots raised (whirl -0.3,
   back -0.6/-0.7, cast -0.4/-0.8/-0.7), cast f0 and f3 cape_low -16; cast down f3 kept at -0.8
   (at -0.4 the raster's structure check found a leg/boot seam). Grades blessed (92-100).
+
+looks round 1 (chain-looks): tools/art/blade_looks.zig Weapon.chain, head only at chain_len 21
+past the hand (the links come live in chain-draw): bucket hook, grapnel, crane magnet and their
+smears (drops, rust, filings) ported from mock4.zig; hits clank, rakes, pull (blade_hits.zig);
+hit bits drops, scrap, sparks (Effects.blade_hit). Specs assets/blades/chain*_*.txt: hands from
+px bladespec on the chain bodies, angles by hand (hangs back, lags on the slash, whips straight,
+overshoots, hangs). Fit to the 80 px cell (l10 r22 u12 d20) and the up facing's feet rule with
+agent/scratch/chain/fit.py before the tests: behind angles steep, up facing never hangs down.
+weak: the bucket hook is tiny at 1x (known since weapon-look-4: reads at 2x).

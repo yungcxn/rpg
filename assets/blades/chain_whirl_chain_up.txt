@@ -1,0 +1,7 @@
+# Well Chain's whirl (held light, the round): a quarter turn of the head a frame round the hand
+size 48 48
+frame hand 29 28 ang -170 style chain
+frame hand 29 26 ang -100 style chain smear 29 26 14 -170 -100 5
+frame hand 29 26 ang -30 style chain smear 29 26 14 -100 -30 5
+frame hand 30 27 ang 5 style chain smear 30 27 14 -30 5 5
+frame hand 30 27 ang 170 style chain

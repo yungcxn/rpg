@@ -24,7 +24,7 @@ const gn = Color.green;
 const li = Color.lime;
 const none = Color.clear;
 
-pub const Weapon = enum { sword, great, saber, moon, scythe, dreck };
+pub const Weapon = enum { sword, great, saber, moon, scythe, dreck, chain };
 
 /// the weapon whose arcs (hand marks, lengths, smear radii) a weapon swings: the moon sword the
 /// great sword's (kb/design.txt moon sword)
@@ -90,7 +90,7 @@ pub fn look(weapon: Weapon, level: u2) *const Look {
     return &all[@backingInt(weapon)][level];
 }
 
-const all = [6][levels]Look{
+const all = [7][levels]Look{
     .{
         .{ .blade = hook, .start = 4, .smear = smear_hook },
         .{ .blade = slasher, .start = 4.5, .smear = smear_slash, .facet = 33 },
@@ -131,7 +131,116 @@ const all = [6][levels]Look{
     .{ basalt_look(0), basalt_look(1), basalt_look(2) },
     .{ scythe_look(0), scythe_look(1), scythe_look(2) },
     .{ knife_look(0), knife_look(1), knife_look(2) },
+    .{ chain_look(0), chain_look(1), chain_look(2) },
 };
+
+// Well Chain (kb/design.txt blade levels, the four; agent/drafts/weapon-look-4): only the head
+// at the chain's end is drawn here, `chain_len` out from the hand along the frame's angle; the
+// links run live from the hand to it (view/scene/chain.zig). 1 the well's plain iron J hook,
+// 2 the bucket's hoop hammered into a grapnel, rust bright at the barbs, 3 an old world crane
+// magnet, a red painted horseshoe whose poles hum bright
+pub const chain_len = 21;
+// u past the chain's end the longest head reaches: no spec length ever stretches a head
+const chain_head = 8;
+
+fn chain_look(comptime level: u2) Look {
+    return .{
+        .blade = switch (level) {
+            0 => bucket_hook,
+            1 => grapnel,
+            else => crane_magnet,
+        },
+        .start = chain_len + chain_head,
+        .smear = switch (level) {
+            0 => smear_drops,
+            1 => smear_rust,
+            else => smear_filings,
+        },
+        .band = if (level == 2) 4 else 3,
+    };
+}
+
+fn bucket_hook(uu: f32, v: f32, _: Shade) Color {
+    const h = uu - chain_len;
+    if (h >= -0.5 and h < 3 and @abs(v) < 0.6) return b;
+    const d = @sqrt(sq(h - 4) + sq(v - 1.6));
+    if (d <= 0.9 or d >= 2.2 or (h <= 4 and v <= 1.6)) return none;
+    if (h < 3.4 and v > 2.4) return W;
+    return if (v < 1.6) y else b;
+}
+
+fn grapnel(uu: f32, v: f32, _: Shade) Color {
+    const h = uu - chain_len;
+    if (h >= -0.5 and h < 7.5 and @abs(v) < 0.6) {
+        return if (h > 6.5) W else if (fl(h) == 1) o else u_;
+    }
+    // the arms bent back from the crown like an anchor's, the barbs bright
+    const d = @sqrt(sq(h - 3.2) + sq(v));
+    if (d <= 2.8 or d >= 4.0 or h <= 2.9) return none;
+    if (h < 4.2 and @abs(v) > 2.6) return W;
+    return if (h > 6) o else u_;
+}
+
+fn crane_magnet(uu: f32, v: f32, c: Shade) Color {
+    const h = uu - chain_len;
+    if (h >= -0.5 and h < 1.2 and @abs(v) < 0.7) return n;
+    const du = h - 4.2;
+    const lit_side = (v < 0) == c.lit;
+    if (du < 0) {
+        const d = @sqrt(du * du + v * v);
+        if (d > 1.6 and d < 4.2) return if (lit_side) r else w;
+        return none;
+    }
+    const av = @abs(v);
+    if (du >= 4.5 or av <= 1.6 or av >= 4.2) return none;
+    if (du > 2.6) return if (c.tick % 4 < 2) W else y;
+    return if (lit_side) r else w;
+}
+
+fn sq(x: f32) f32 {
+    return x * x;
+}
+
+// 1: the wet chain flings well water off its arc, the tail breaking into drops
+fn smear_drops(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
+    const thick = 0.6 + 2.6 * std.math.pow(f32, t, 1.2);
+    if ((d > -4 and d < -0.5 and t > 0.3) or (t < 0.5 and d > -0.5 and d < thick)) {
+        if (hash(x, @divFloor(yy, 2)) % 7 == 0) return if (@mod(yy, 2) == 0) W else y;
+        return none;
+    }
+    if (d < -0.5 or d > thick) return none;
+    if (d < 0.8) return W;
+    if (d < 2) return y;
+    return b;
+}
+
+// 2: the grapnel cuts a rust crescent at full reach
+fn smear_rust(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
+    const thick = 0.8 + 4.2 * std.math.pow(f32, t, 1.2);
+    if (d < -0.4 or d > thick) return none;
+    if (t < 0.4) return if (hash(@divFloor(x, 2), @divFloor(yy, 2)) % 3 == 0) u_ else none;
+    if (d < 0.8) return W;
+    if (d < 2.2) return o;
+    if (d < 3.6) return u_;
+    return w;
+}
+
+// 3: the magnet drags iron filings along its arc: a lit rim, a thick band of 2 px clumps that
+// thins to loose clumps at the tail, one dashed field line outside the rim
+fn smear_filings(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+    if (t < 0.15) return none;
+    if (@abs(d + 2) < 0.55 and t > 0.4 and @mod(len, 6) < 3.5) return y;
+    const thick = 1.5 + 4.5 * std.math.pow(f32, t, 1.1);
+    if (d < -0.4 or d > thick) return none;
+    if (d < 1 and t > 0.35) return W;
+    const hs = hash(@divFloor(x, 2), @divFloor(yy, 2));
+    if (t < 0.45 and hs % 3 != 0) return none;
+    return switch (hs % 4) {
+        0 => n,
+        1, 2 => b,
+        else => y,
+    };
+}
 
 // Dreck (kb/design.txt Dreck): the never washed knife, short, one hand, a rag round the grip
 // and a dark iron bolster; rust to rot by level: 1 steel spotted with rust, 2 rust eaten
@@ -869,7 +978,7 @@ fn stroke_tip(stroke: Stroke, hand: [2]f32, ax: [2][2]f32, scale: f32) [2]i32 {
 /// the blade's reach from the hand at full length, px
 pub fn tip(l: *const Look) f32 {
     var reach: f32 = if (l.stroke) |stroke| stroke.start + stroke.len else 0;
-    var uu: f32 = 30;
+    var uu: f32 = 40;
     const shade: Shade = .{ .lit = true, .tick = 0, .hone = false };
     scan: while (uu > reach) : (uu -= 0.25) {
         var v: f32 = -6;

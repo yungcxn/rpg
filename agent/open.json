@@ -128,7 +128,7 @@
         {
           "id": "chain-looks",
           "title": "chain heads by level: bucket hook, grapnel, crane magnet; smears, hits",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "blade_pack weapons 6 to 7, blade_looks Weapon chain, hits, specs per arc",
             "specs: px bladespec on agent/scratch/chain/player.tri (the chain bodies' export)",
