@@ -24,8 +24,6 @@ const Uses = @import("../../Game/Uses.zig");
 
 const ShotLight = struct { radius: f32, color: u32 };
 const shot_lights = std.EnumArray(Game.Shots.Kind, ShotLight).init(.{
-    .fork = .{ .radius = 14, .color = 0x90d8ff },
-    .fork_big = .{ .radius = 18, .color = 0xa8e0ff },
     .moon = .{ .radius = 18, .color = 0xc8e0ff },
     .mist_thin = .{ .radius = 0, .color = 0 },
     .mist = .{ .radius = 0, .color = 0 },

@@ -127,7 +127,6 @@ pub const Cast = enum(u8) {
     none,
     fork,
     fork_big,
-    nova,
     howl,
     shot,
     twin_balls,
@@ -148,7 +147,12 @@ pub const Motion = enum(u8) {
     sweep,
     stab,
     guard,
-    cast,
+    // the scrolls' read aloud (kb/design.txt magic round 3): the roll opened, read, flaring as the
+    // spell leaves it; the held charge reads on
+    read_fire,
+    read_thunder,
+    read_fire_hold,
+    read_thunder_hold,
     claw,
     pounce,
     howl,
@@ -448,7 +452,7 @@ fn class(comptime c: Class, comptime deltas: anytype) Class {
             @compileError(@tagName(m) ++ ": a cast for stamina");
         const spell = switch (s.cast) {
             .none, .howl, .shot => false,
-            .fork, .fork_big, .nova, .twin_balls, .fire_circle, .inferno => true,
+            .fork, .fork_big, .twin_balls, .fire_circle, .inferno => true,
             .strike, .strike_big => true,
         };
         if (spell and s.mana <= 0)
@@ -478,14 +482,13 @@ fn after_blade(s: Spec, tick: u16) bool {
     return tick >= s.windup + s.active and tick < s.total();
 }
 
-// the scrolls' spells: bolts fly straight, a nova bursts around the player. a bolt chips
-// `bolt_poise` where it lands
+// A Billion Volt's forks: a bolt chips `bolt_poise` where it lands
 pub const bolt_poise = 1;
-const bolt1: Spec = .{
+const fork1: Spec = .{
     .windup = 6,
     .active = 2,
     .recover = 14,
-    .motion = .cast,
+    .motion = .read_thunder,
     .damage = 1,
     .poise = bolt_poise,
     .mana = 20,
@@ -493,11 +496,11 @@ const bolt1: Spec = .{
     .chain_from = 8,
     .cancel_from = 12,
 };
-const bolt2: Spec = .{
+const fork2: Spec = .{
     .windup = 5,
     .active = 2,
     .recover = 14,
-    .motion = .cast,
+    .motion = .read_thunder,
     .damage = 1,
     .poise = bolt_poise,
     .mana = 20,
@@ -518,43 +521,18 @@ const howl: Spec = .{
     .chain_from = 14,
     .cancel_from = 20,
 };
-const nova: Spec = .{
-    .windup = 12,
-    .active = 4,
-    .recover = 22,
-    .motion = .cast,
-    .damage = 2,
-    .poise = 2,
-    .mana = 40,
-    .cast = .nova,
-    .chain_from = 16,
-    .cancel_from = 24,
-};
-// the burst scroll's last: a slower, harder nova
-const big_nova: Spec = .{
-    .windup = 16,
-    .active = 4,
-    .recover = 24,
-    .motion = .cast,
-    .damage = 3,
-    .poise = 3,
-    .mana = 50,
-    .cast = .nova,
-    .chain_from = 20,
-    .cancel_from = 28,
-};
 
 // A Billion Volt, the thunder scroll: two forked bolts and a bigger one that jumps twice on the
 // attack key; heavy a called strike a beat after, held past `charge_full` the big strike
 // (kb/design.txt magic)
 const thunder_spells = .{
-    .light1 = bolt1,
-    .light2 = bolt2,
+    .light1 = fork1,
+    .light2 = fork2,
     .light3 = Spec{
         .windup = 9,
         .active = 2,
         .recover = 18,
-        .motion = .cast,
+        .motion = .read_thunder,
         .damage = 2,
         .poise = 2,
         .mana = 30,
@@ -566,7 +544,7 @@ const thunder_spells = .{
         .windup = 12,
         .active = 2,
         .recover = 20,
-        .motion = .cast,
+        .motion = .read_thunder,
         .damage = 2,
         .poise = 3,
         .mana = 40,
@@ -575,12 +553,12 @@ const thunder_spells = .{
         .chain_from = 18,
         .cancel_from = 22,
     },
-    .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .cast },
+    .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .read_thunder_hold },
     .charged = Spec{
         .windup = 6,
         .active = 2,
         .recover = 24,
-        .motion = .cast,
+        .motion = .read_thunder,
         .damage = 4,
         .poise = 6,
         .mana = 20,
@@ -597,7 +575,7 @@ const fire_spells = .{
         .windup = 8,
         .active = 2,
         .recover = 14,
-        .motion = .cast,
+        .motion = .read_fire,
         .damage = 1,
         .poise = 1,
         .mana = 15,
@@ -610,7 +588,7 @@ const fire_spells = .{
         .windup = 8,
         .active = 2,
         .recover = 18,
-        .motion = .cast,
+        .motion = .read_fire,
         .damage = 2,
         .poise = 1,
         .mana = 15,
@@ -623,7 +601,7 @@ const fire_spells = .{
         .windup = 10,
         .active = 2,
         .recover = 14,
-        .motion = .cast,
+        .motion = .read_fire,
         .damage = 1,
         .poise = 1,
         .mana = 10,
@@ -631,12 +609,12 @@ const fire_spells = .{
         .chain_from = 14,
         .cancel_from = 18,
     },
-    .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .cast },
+    .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .read_fire_hold },
     .charged = Spec{
         .windup = 8,
         .active = 2,
         .recover = 24,
-        .motion = .cast,
+        .motion = .read_fire,
         .damage = 4,
         .poise = 6,
         .mana = 30,

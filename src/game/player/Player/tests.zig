@@ -375,19 +375,25 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
     try std.testing.expectEqual(@as(usize, 0), hits);
 }
 
-test "a parry and a cast hold the overlay's wind up; the howl rears, then howls" {
+test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears, then howls" {
     const testing = std.testing;
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
-    const cases = [_]struct { Weapon, Move }{
-        .{ .rusty, .parry }, .{ .thunder, .light1 }, .{ .fire, .heavy },
-    };
-    for (cases) |c| {
-        p.weapon = c[0];
-        p.move = c[1];
-        p.mode_ticks = p.spec().windup;
-        try testing.expectEqual(@as(u32, 0), p.swing_phase());
-        try testing.expectEqual(@as(u32, 0), p.frame());
+    p.weapon = .rusty;
+    p.move = .parry;
+    p.mode_ticks = p.spec().windup;
+    try testing.expectEqual(@as(u32, 0), p.swing_phase());
+    try testing.expectEqual(@as(u32, 0), p.frame());
+    for ([_]Weapon{ .thunder, .fire }) |w| {
+        p.weapon = w;
+        p.move = .light1;
+        p.mode_ticks = 0;
+        try testing.expectEqual(@as(u32, 1), p.frame());
+        p.mode_ticks = p.spec().windup + 1;
+        try testing.expectEqual(@as(u32, 2), p.frame());
+        p.move = .charge;
+        p.mode_ticks = 40;
+        try testing.expectEqual(@as(u32, 1), p.frame());
     }
     p.form = .wolf;
     p.move = .howl;

@@ -1,33 +1,33 @@
 {
   "entries": [
     {
-      "id": "scroll-cast-concepts",
-      "title": "concept page: three creative casting animations per scroll",
+      "id": "scrolls-3-review",
+      "title": "review: scrolls round 3, six looks in the game frame",
       "state": "review",
-      "at": "2026-12-09 12:23",
+      "at": "2026-12-09 13:15",
       "after": [],
       "notes": [
-        "2 steps (fire, thunder): a read aloud, b toss and conduct, c break the seal",
-        "raw renders, kit agent/workfiles/blender/kits_cast.py; tabs down right up",
-        "answer opens the build entry (every facing, polish, both scrolls)"
+        "twin hop, lower bomb, ground ring, burn flames, instant fork, charged strike reach",
+        "sounds approved 12-09 and unchanged",
+        "answer: taste.txt and design.txt, then work done with next: or nothing to build"
       ],
-      "page": "2026-12-09-cast-concepts",
-      "est": 240,
+      "page": "2026-12-09-scrolls-3",
+      "est": 10,
       "prio": 1,
       "begun": "2026-12-07 18:49"
     },
     {
-      "id": "scrolls-2-review",
-      "title": "review: scrolls round 2, six looks and five sound clips",
+      "id": "cast-read-review",
+      "title": "review: read aloud casting in the game, every facing",
       "state": "review",
-      "at": "2026-12-09 12:39",
+      "at": "2026-12-09 13:41",
       "after": [],
       "notes": [
-        "11 steps: 6 looks in the game frame, 5 sound clips",
-        "built from the 12-09 notes (taste.txt); casting bodies come from scroll-cast-concepts",
+        "2 steps: a tap cast per facing, the held charge reading on",
+        "drawn heads pasted; grades: front 70 (fire) and 62 (thunder), the flat lit sheet",
         "answer: taste.txt and design.txt, then work done with next: or nothing to build"
       ],
-      "page": "2026-12-09-scrolls-2",
+      "page": "2026-12-09-cast-read",
       "est": 10,
       "prio": 1,
       "begun": "2026-12-07 18:49"
@@ -565,19 +565,6 @@
       "prio": 1
     },
     {
-      "id": "cast-pose-left-dark",
-      "title": "the cast pose facing left draws the player as a dark brown figure",
-      "state": "idea",
-      "at": "2026-12-09 12:01",
-      "after": [],
-      "notes": [
-        "seen in scroll shots 12-09: casting left (fork, held heavy), the cape and face go dark",
-        "right facing reads fine; the cast motion borrows the thrust body (Pose.zig .cast)"
-      ],
-      "est": 60,
-      "prio": 1
-    },
-    {
       "id": "tree-node-effects",
       "title": "tree nodes take effect: body, signal and hands branches",
       "state": "ready",
@@ -832,6 +819,18 @@
         "drinks haze, fire and Pop Caps; Clogged and Doused statuses need those systems"
       ],
       "est": 180,
+      "prio": 5
+    },
+    {
+      "id": "bolt-cells-free",
+      "title": "sheet cells 16,42 and 17,42 (the old spark bolt) are unused now",
+      "state": "idea",
+      "at": "2026-12-09 13:14",
+      "after": [],
+      "notes": [
+        "the thunder fork is an instant arc since 12-09; reuse or clear the two cells"
+      ],
+      "est": 10,
       "prio": 5
     },
     {
@@ -1448,19 +1447,6 @@
         "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless (ratchet), reverted by hand",
         "12-08 again: -Dbless rewrote 12 sound lines and cyborg grades 34 to 70; reverted"
       ]
-    },
-    {
-      "id": "robot-tops-comptime",
-      "title": "robot.zig tops comptime 1.9 s: over the 2 s decls cap under load",
-      "state": "idea",
-      "at": "2026-12-07 23:00",
-      "after": [],
-      "notes": [
-        "decls at load: robot.zig tops 1941 / 2430 / 2753 ms, gate red over 2000 ms",
-        "README: a slow comptime moves to a host tool (tools/ink.zig writes robot tops already?)",
-        "or the timing bar must not fail when other lanes load the machine"
-      ],
-      "est": 40
     },
     {
       "id": "replay-stamp-stale",

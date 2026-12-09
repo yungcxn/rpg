@@ -50,7 +50,6 @@ fn tint_of(kind: Status.Kind) art.Tint {
 
 // a machine under several tinting statuses shows each in turn, this many ticks a tint
 pub const tint_ticks = 30;
-const burn_flicker = 3;
 
 /// machine i's status tint: its statuses' tints in turn, none without one
 pub fn tint(game: *const Game, i: usize) art.Tint {
@@ -63,11 +62,7 @@ pub fn tint(game: *const Game, i: usize) art.Tint {
         n += 1;
     }
     if (n == 0) return .none;
-    const t = shown[game.tick / tint_ticks % n];
-    // the fire flickers: the burn tint drops out on some ticks
-    if (t == .burn and std.hash.int(game.tick / burn_flicker +% @as(u32, @intCast(i))) % 3 == 0)
-        return .none;
-    return t;
+    return shown[game.tick / tint_ticks % n];
 }
 
 /// machine i's sprite in its status tint
@@ -102,10 +97,32 @@ fn hp_bar(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
     }
 }
 
+// a burning mob's flames: a flame a stack standing on its body, spread over it, flickering
+// out of step, drawn over it
+fn flames(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
+    const n = game.statuses.stacks(Status.Carrier.robot(i), .burn);
+    if (n == 0) return;
+    const b = game.robots.body_of(i);
+    for (0..n) |k| {
+        const share = (@as(f32, @floatFromInt(k)) + 0.5) / @as(f32, @floatFromInt(n));
+        const x = b[0] + b[2] * share - 8;
+        const sway: f32 = if ((game.tick / 6 + k) % 2 == 0) 0 else 1;
+        const y = b[1] + b[3] * flame_on_body - 14 - sway;
+        const frame = art.flame[(game.tick / flame_frame_ticks + k * 2 + i) % art.flame.len];
+        dyn.add_keyed(art.sprite(@round(x), @round(y), frame, 1, 1), key + flame_over);
+    }
+}
+
+// the flames stand this far down the body, drawn this much over it
+const flame_on_body = 0.55;
+const flame_over = 2;
+const flame_frame_ticks = 5;
+
 pub fn add(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
     const robots = &game.robots;
     if (!robots.alive(i)) return;
     hp_bar(dyn, game, i, key);
+    flames(dyn, game, i, key);
     const mid = [2]f32{
         robots.pos[i][0] + robots.row(i).size / 2,
         robots.pos[i][1] + robot.tops.get(robots.kind[i]) - poise.bar_dy - fatigue.lift_px,

@@ -603,3 +603,11 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   could be way more exaggerated and a thunder sound. its not really like a thunder. and what i fear
   the most is the player animation during usage of scrolls, it should be really creative and never
   pointing a weapon or something like you showed in the review."
+2026-12-09 scrolls round 2 and cast concepts (pages scrolls-2, cast-concepts): "cast animation:
+  read aloud, but i hope not that face of the anim. the v of the back to ashes should be a bit
+  nearer to a each other and bouncing on the floor. and i wanted the infernoball to be not thrown
+  so much into the sky. i wanted a real fire circle not fireballs around my head. the burning
+  effect is messed up now and the lighting fork is not a contiguous strike but a boring line. and
+  its trail doesnt make sense. and i would like to have a lightning strike to be chargeable and
+  the charge determines the distance from me to the striking point and the strike radius."; then:
+  "sound are ok. review done"

@@ -148,6 +148,20 @@ pub const player = struct {
         .left = wide(104, 13, 4),
     });
 
+    // the scrolls' read aloud (agent/workfiles/art/player/cast.txt): hold, read, flare, flare
+    // out, settle; the left its own render (a mirrored lit strip reads dark)
+    pub const read_fire = read_at(0, 4);
+    pub const read_thunder = read_at(2, 6);
+
+    fn read_at(ty: u8, left_ty: u8) std.enums.EnumArray(Dir, Strip) {
+        return .init(.{
+            .down = wide(154, ty, 5),
+            .up = wide(184, ty, 5),
+            .right = wide(169, ty, 5),
+            .left = wide(154, left_ty, 5),
+        });
+    }
+
     fn row4(tx: u8) Strip {
         return .{ .tx = tx, .ty = 4, .frames = 4 };
     }

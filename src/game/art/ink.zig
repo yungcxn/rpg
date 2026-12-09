@@ -47,12 +47,10 @@ pub fn column_top(x: usize, ty: usize) u8 {
 /// the first inked row under the top of tile row ty over the columns x0..x1, rows tile rows
 /// deep; rows * tile_px when there is no ink
 pub fn top_of(x0: usize, x1: usize, ty: usize, rows: usize) usize {
-    var top = rows * tile_px;
-    for (x0..x1) |x| for (0..rows) |r| {
-        const t = column_top(x, ty + r);
-        if (t == none) continue;
-        top = @min(top, r * tile_px + t);
-        break;
-    };
-    return top;
+    for (0..rows) |r| {
+        const at = columns_at + (ty + r) * tiles_w * tile_px;
+        const t = std.mem.min(u8, bytes[at + x0 .. at + x1]);
+        if (t != none) return r * tile_px + t;
+    }
+    return rows * tile_px;
 }

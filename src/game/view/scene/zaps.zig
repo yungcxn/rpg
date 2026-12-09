@@ -56,17 +56,6 @@ fn width(k: usize, n: usize) usize {
 
 const bold_top = 4;
 
-/// a small crawling lightning from `from` to `to`: jagged anew each call by `seed`, the forked
-/// bolts' look (no round sprite)
-pub fn bolt(dyn: *Dynamic, from: [2]f32, to: [2]f32, seed: u32, color: palette.Color) void {
-    const a: Zaps.Arc = .{ .from = from, .to = to, .age = 0, .seed = @truncate(seed) };
-    var joints: [most_joints + 1][2]f32 = undefined;
-    const n = path(a, &joints);
-    const cell = particles.shape_cell(.dot, color, true);
-    var dots: usize = 0;
-    for (joints[0..n], joints[1 .. n + 1]) |p, q| line(dyn, p, q, cell, to[1] + over_px, &dots);
-}
-
 fn line(dyn: *Dynamic, p: [2]f32, q: [2]f32, cell: u32, key: f32, dots: *usize) void {
     const steps: usize = @intFromFloat(@max(@abs(q[0] - p[0]), @abs(q[1] - p[1]), 1));
     for (0..steps) |s| {

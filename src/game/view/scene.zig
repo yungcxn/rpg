@@ -132,8 +132,6 @@ pub fn sprites(
 
 // a cloud shows as its puffs and the moon slash as its crescent (add_crescent): no frames
 const shot_frames = std.EnumArray(Game.Shots.Kind, []const u32).init(.{
-    .fork = &art.bolt,
-    .fork_big = &art.bolt,
     .moon = &.{},
     .mist_thin = &.{},
     .mist = &.{},
@@ -152,45 +150,20 @@ fn add_shots(dyn: *Dynamic, game: *const Game) void {
             add_crescent(dyn, game, i);
             continue;
         }
-        if (shots.kind[i] == .fork or shots.kind[i] == .fork_big) {
-            add_fork(dyn, game, i);
-            continue;
-        }
         const frames = shot_frames.get(shots.kind[i]);
         const spec = Game.Shots.specs.get(shots.kind[i]);
-        const lift = spec.up + if (spec.blast) Game.Shots.lob(shots.age[i], spec.speeds.len) else 0;
+        const age = shots.age[i];
+        const life = spec.speeds.len;
+        const arc = if (spec.blast)
+            Game.Shots.lob(age, life)
+        else if (spec.bounce) Game.Shots.hop(age, life) else 0;
+        const lift = spec.up + arc;
         const b = shots.pos[i];
         const at = [2]f32{ b[0] - tile_px / 2, b[1] - tile_px / 2 - lift };
         const frame = frames[game.tick / shot_frame_ticks % frames.len];
         dyn.add_keyed(art.sprite(at[0], at[1], frame, 1, 1), b[1] + lift);
     }
 }
-
-// a forked bolt: a small lightning crawling along its flight, wobbling across it and jagged anew
-// every tick, in two strands; the big one longer, in three
-fn add_fork(dyn: *Dynamic, game: *const Game, i: usize) void {
-    const shots = &game.shots;
-    const d = shots.dir[i];
-    const age: f32 = @floatFromInt(shots.age[i]);
-    const sway = @sin(age * fork_wobble) * fork_sway;
-    const at = [2]f32{
-        shots.pos[i][0] - d[1] * sway,
-        shots.pos[i][1] + d[0] * sway,
-    };
-    const big = shots.kind[i] == .fork_big;
-    const len: f32 = if (big) fork_len_big else fork_len;
-    const tail = [2]f32{ at[0] - d[0] * len, at[1] - d[1] * len };
-    const seed = game.tick *% 2654435761 +% @as(u32, @intCast(i));
-    const lit: palette.Color = if (game.tick % 2 == 0) .snow else .sky;
-    zaps.bolt(dyn, tail, at, seed, lit);
-    zaps.bolt(dyn, tail, at, seed ^ 0x5bd1e995, .sky);
-    if (big) zaps.bolt(dyn, tail, at, seed ^ 0x27d4eb2f, .snow);
-}
-
-const fork_len = 10;
-const fork_len_big = 14;
-const fork_wobble = 0.9;
-const fork_sway = 2.0;
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
 fn add_crescent(dyn: *Dynamic, game: *const Game, i: usize) void {
@@ -268,15 +241,18 @@ fn add_objects(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void
     }
 }
 
-// Back To Ashes' fire circle: its flames turning round the player, flickering
+// Back To Ashes' fire circle: a ring of flames standing on the ground round the player, each
+// flickering out of step, sorted with what stands near it
 fn add_fire_circle(dyn: *Dynamic, game: *const Game) void {
     if (!game.fire_circle.on) return;
     for (Game.Fire.flames(game), 0..) |f, k| {
-        const frame = art.fire_ball[(game.tick / shot_frame_ticks + k) % art.fire_ball.len];
-        const sp = art.sprite(f[0] - tile_px / 2, f[1] - tile_px / 2, frame, 1, 1);
-        dyn.add_keyed(sp, f[1] + Game.Fire.circle_lift);
+        const frame = art.flame[(game.tick / circle_frame_ticks + k) % art.flame.len];
+        const sp = art.sprite(@round(f[0] - tile_px / 2), @round(f[1] - 14), frame, 1, 1);
+        dyn.add_keyed(sp, f[1]);
     }
 }
+
+const circle_frame_ticks = 4;
 
 fn add_hedges(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.hedge.walls) |w| {

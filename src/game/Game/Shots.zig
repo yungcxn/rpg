@@ -20,9 +20,6 @@ pub const max = 16;
 pub const Side = enum(u1) { player, machine };
 
 pub const Kind = enum(u8) {
-    // A Billion Volt's forked bolts: they charge what they hit and jump on to charged mobs
-    fork,
-    fork_big,
     // the moon sword's level 3 heavy: a slow wide slash slowing every body it passes
     moon,
     // the mist a moon sword swing leaves (kb/design.txt moon sword): level 1 thin, then full
@@ -55,9 +52,8 @@ pub const Spec = struct {
     // a bomb: it stops at a wall, the first body or the end of its flight and bursts there
     // (Fire.blast) instead of hitting
     blast: bool = false,
-    // a forked bolt: from a mob it hits it jumps on this many times, each to the nearest
-    // charged mob in reach (Thunder.jump)
-    jumps: u2 = 0,
+    // it hops along the ground as it flies (the view lifts it, `hop`), a puff at each landing
+    bounce: bool = false,
     launch: ?sfx.Sfx = null,
     hit: ?sfx.Sfx = null,
     trail: particles.Kind,
@@ -66,8 +62,6 @@ pub const Spec = struct {
 };
 
 pub const specs = std.EnumArray(Kind, Spec).init(.{
-    .fork = fork_of(1),
-    .fork_big = fork_of(2),
     .moon = .{
         .speeds = &ramp(2.4, 0.8, 70),
         .along = 6,
@@ -96,10 +90,11 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .glow_z = 10,
     },
     .fire_ball = .{
-        .speeds = &steady(3.2, 32),
+        .speeds = &steady(3.0, 36),
         .along = 5,
         .across = 5,
-        .up = 9,
+        .up = 4,
+        .bounce = true,
         .poise = 1,
         .status = .{ .kind = .burn, .ticks = Status.rules.get(.burn).ticks, .max = 3 },
         .launch = .fire_ball_throw,
@@ -117,7 +112,17 @@ pub fn lob(age: u16, life: usize) f32 {
     return lob_px * @sin(std.math.pi * f);
 }
 
-pub const lob_px = 24;
+pub const lob_px = 12;
+
+/// a bouncing shot's height over the ground: hops of `hop_ticks`, each a little lower
+pub fn hop(age: u16, life: usize) f32 {
+    const f = @as(f32, @floatFromInt(age % hop_ticks)) / hop_ticks;
+    const fade = 1 - 0.5 * @as(f32, @floatFromInt(age)) / @as(f32, @floatFromInt(life));
+    return hop_px * fade * @sin(std.math.pi * f);
+}
+
+pub const hop_ticks = 10;
+pub const hop_px = 7;
 
 // `ticks` speeds covering `px` slow at the start and the end, fastest halfway: a heavy throw
 fn eased(comptime px: f32, comptime ticks: usize) [ticks]f32 {
@@ -130,23 +135,6 @@ fn eased(comptime px: f32, comptime ticks: usize) [ticks]f32 {
     }
     for (&out) |*speed| speed.* *= px / sum;
     return out;
-}
-
-fn fork_of(comptime jumps: u2) Spec {
-    return .{
-        .speeds = &steady(3.5, 45),
-        .along = 6,
-        .across = 6,
-        .up = 10,
-        .poise = combat.bolt_poise,
-        .status = .{ .kind = .charge, .ticks = Status.rules.get(.charge).ticks, .max = 3 },
-        .jumps = jumps,
-        .launch = .fork_crackle,
-        .hit = .bolt_hit,
-        .trail = .zap,
-        .shards = .zap,
-        .glow_z = 20,
-    };
 }
 
 // the moon sword's mist drifts a little forward, slowing to a stop as it fades (the user
@@ -330,7 +318,6 @@ fn strike(game: *Game, i: usize) bool {
                 _ = Hits.hit_robot(game, r, s.damage[i], spec.poise, s.back(i), spec.hit.?);
                 _ = inflict(game, r, spec);
                 s.struck[i].set(r);
-                if (spec.jumps > 0) Game.Thunder.jump(game, r, spec.jumps, s.damage[i]);
             },
         }
         if (s.pierce[i] == 0) return true;
@@ -396,14 +383,14 @@ const t = std.testing;
 
 test "shots: a steady one flies straight and runs out, the oldest makes room" {
     var s: Shots = .{};
-    s.spawn(.fork, .player, .{ 10, 10 }, .{ 1, 0 }, 1);
+    s.spawn(.fire_ball, .player, .{ 10, 10 }, .{ 1, 0 }, 1);
     s.fly();
-    const speed = specs.get(.fork).speeds[1];
+    const speed = specs.get(.fire_ball).speeds[1];
     try t.expectEqual([2]f32{ 10 + speed, 10 }, s.pos[0]);
-    for (0..specs.get(.fork).speeds.len) |_| s.fly();
+    for (0..specs.get(.fire_ball).speeds.len) |_| s.fly();
     try t.expectEqual(@as(usize, 0), s.n);
 
-    for (0..max + 1) |shot| s.spawn(.fork, .player, .{ @floatFromInt(shot), 0 }, .{ 0, 1 }, 1);
+    for (0..max + 1) |shot| s.spawn(.fire_ball, .player, .{ @floatFromInt(shot), 0 }, .{ 0, 1 }, 1);
     try t.expectEqual(@as(usize, max), s.n);
     try t.expectEqual(@as(f32, 1), s.pos[0][0]);
     s.kill(2);
@@ -474,12 +461,12 @@ test "shots: the mist hisses as it slows a machine, never over one immune to it"
     try t.expectEqual(1, g.statuses.stacks(.robot(0), .slow));
 }
 
-test "shots: a spark stops at the first machine" {
+test "shots: a fireball stops at the first machine" {
     var g = Game.init_plain(&world_mod.overworld);
     const m = two_grazers(&g);
     const hp = g.robots.hp[0];
-    g.shots.spawn(.fork, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
-    for (0..specs.get(.fork).speeds.len) |_| step(&g);
+    g.shots.spawn(.fire_ball, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
+    for (0..specs.get(.fire_ball).speeds.len) |_| step(&g);
     try t.expectEqual(hp - 1, g.robots.hp[0]);
     try t.expectEqual(hp, g.robots.hp[1]);
     try t.expectEqual(@as(usize, 0), g.shots.n);
@@ -488,17 +475,17 @@ test "shots: a spark stops at the first machine" {
 test "shots: a machine's shot hurts the player, not while the player is spared" {
     var g = Game.init_plain(&world_mod.overworld);
     const feet = g.player.feet_middle();
-    const up = specs.get(.fork).up;
+    const up = specs.get(.fire_ball).up;
     const health = g.health;
     g.hurt_cool = 60_000;
-    g.shots.spawn(.fork, .machine, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
+    g.shots.spawn(.fire_ball, .machine, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
     for (0..12) |_| step(&g);
     try t.expectEqual(health, g.health);
     try t.expectEqual(@as(usize, 1), g.shots.n);
 
     g.hurt_cool = 0;
     g.shots.n = 0;
-    g.shots.spawn(.fork, .machine, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
+    g.shots.spawn(.fire_ball, .machine, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
     for (0..12) |_| step(&g);
     try t.expectEqual(health - 2, g.health);
     try t.expectEqual(@as(usize, 0), g.shots.n);
