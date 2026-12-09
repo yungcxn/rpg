@@ -1,5 +1,6 @@
 {
   "topics": [
+    "dev-loop",
     "weapons",
     "difficulty",
     "enemy-hud",
@@ -125,57 +126,6 @@
       ],
       "est": 300,
       "begun": "2026-12-09 02:40"
-    },
-    {
-      "id": "difficulty",
-      "title": "harder game: hp x4, weapon band, much tougher mobs, quarter hearts",
-      "topic": "difficulty",
-      "state": "ready",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [],
-      "est": 420,
-      "begun": "2026-12-09 02:58",
-      "subs": [
-        {
-          "id": "hp-scale-4",
-          "title": "hp scale x4: every damage and mob hp times 4, a level +1 a hit",
-          "state": "ready",
-          "notes": [
-            "kb/design.txt weapon balance 2026-12-09; place list agent/scratch/hp-scale.txt",
-            "hit feel reads damage: impact thresholds x4; mana per hp /4; poison px per hp /4",
-            "explorer states grow with hp: measure before and after (verify.txt)"
-          ]
-        },
-        {
-          "id": "health-quarters",
-          "title": "health in quarter hearts: Don't Stop and Short Fuse cost 1/4 and 3/4",
-          "state": "idea",
-          "notes": [
-            "kb/cards.txt: hearts are numbers inside (quarter hearts and less); code counts halves",
-            "health.zig, hud hearts, lean Health.lean; then both gold perks"
-          ]
-        },
-        {
-          "id": "weapon-balance",
-          "title": "weapon balance: retune the classes into the band (model balance.zig)",
-          "state": "ready",
-          "notes": [
-            "rules kb/design.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
-            "ratchet in fight/combat/balance.zig: off_band saber dreck daggers, off_reach 6",
-            "Wren's bonus to its finisher and lunge; placeholders get targets in their entries"
-          ]
-        },
-        {
-          "id": "mob-hp-up",
-          "title": "mobs much tougher: raise every mob's hp by a lot",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
-            "ask how much at start (on top of x4); balance.zig ratchet and explorer states"
-          ]
-        }
-      ]
     },
     {
       "id": "reference",
@@ -1481,38 +1431,62 @@
       ]
     },
     {
-      "id": "classes-bag-tree",
-      "title": "the four new classes in the bag and the tree: looks, words, previews",
-      "topic": "weapons",
+      "id": "state-dump",
+      "title": "full game state dump: ram dump save and restore, comptime coverage",
+      "topic": "dev-loop",
       "state": "ready",
-      "at": "2026-12-07 02:15",
+      "at": "2026-12-09 21:18",
       "after": [
-        "combat-spear",
+        "chain-class",
         "daggers-class",
         "maul-class",
-        "chain-class",
-        "difficulty"
+        "combat-spear"
       ],
-      "notes": [],
-      "est": 170,
+      "notes": [
+        "the user's wish in full: agent/drafts/dev-loop.txt",
+        "state in ram only, never a file; gui state counts too"
+      ],
+      "est": 600,
       "subs": [
         {
-          "id": "combat-bag-hooks",
-          "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
+          "id": "state-qa",
+          "title": "Q&A with the user first: how detailed the state is, format, extensibility",
           "state": "ready",
           "notes": [
-            "hooks listed in agent/drafts/combat-spec.txt (Cycle in_hand, Bag arms)",
-            "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
+            "a ram dump, not a save game: everything running, gui too (agent/drafts/dev-loop.txt)",
+            "answers to kb/design.txt; reuse Recorder, captures, explorer state first"
           ]
         },
         {
-          "id": "tree-weapon-levels",
-          "title": "tree: the four new twigs' words, blade previews, damage per balance",
+          "id": "state-serialize",
+          "title": "serialize and deserialize the whole state: easy to dump and construct, fast",
           "state": "ready",
           "notes": [
-            "done 12-07 in weapon-levels: Tree.blade_level, +1 dmg, the old three's words",
-            "left: menu previews the blade at the node's level; the four's rule words as old 3",
-            "damage step per level as weapon-balance sets it (now +1 a level)"
+            "measure both directions, numbers to kb/perf.txt"
+          ]
+        },
+        {
+          "id": "state-coverage",
+          "title": "comptime check: every running state field is covered, a missed one fails build",
+          "state": "ready",
+          "notes": [
+            "the user's idea: comptime keeps the serializer up to date with the game"
+          ]
+        },
+        {
+          "id": "state-tests",
+          "title": "tests: round trip equal, restore then run equals the uninterrupted run",
+          "state": "ready",
+          "notes": [
+            "every system and the gui; fixed seed and timestep; perf in the test or perf tool"
+          ]
+        },
+        {
+          "id": "state-keys",
+          "title": "F1 saves, F2 loads the state in ram, apart from hot reload (debug flag only)",
+          "state": "ready",
+          "notes": [
+            "F3 stays the debug view; a ctl command for the same so tests drive it"
           ]
         }
       ]
@@ -1572,6 +1546,64 @@
       ]
     },
     {
+      "id": "hot-reload",
+      "title": "three build modes and hot reload: platform exe plus game library",
+      "topic": "dev-loop",
+      "state": "ready",
+      "at": "2026-12-09 21:18",
+      "after": [
+        "state-dump"
+      ],
+      "notes": [
+        "the user's wish in full: agent/drafts/dev-loop.txt",
+        "the user hopes it does not slow the runtime: measure"
+      ],
+      "est": 720,
+      "subs": [
+        {
+          "id": "reload-qa",
+          "title": "Q&A with the user: build modes, debug flag by cli arg, the platform/library split",
+          "state": "ready",
+          "notes": [
+            "what game-debug may do that players cannot; what else belongs to dev mode",
+            "answers to kb/design.txt (agent/drafts/dev-loop.txt)"
+          ]
+        },
+        {
+          "id": "build-modes",
+          "title": "build modes: zig-debug (Debug, flag on), game-debug (ReleaseFast, on), no-debug",
+          "state": "ready",
+          "notes": [
+            "debug flag from a cli arg, not a source switch; game-debug near release speed"
+          ]
+        },
+        {
+          "id": "game-split",
+          "title": "split: the platform exe runs the loop, the game library holds the frame code",
+          "state": "ready",
+          "notes": [
+            "platform keeps window, vulkan, audio, input and the state memory (Q&A decides)"
+          ]
+        },
+        {
+          "id": "hot-reload-swap",
+          "title": "hot reload: library mtime changes, dump the state, reload, restore",
+          "state": "ready",
+          "notes": [
+            "state stays in ram (or a cache), never a file; uses state-dump"
+          ]
+        },
+        {
+          "id": "reload-cost",
+          "title": "measure: hot reload costs nothing in release, little in game-debug",
+          "state": "ready",
+          "notes": [
+            "perf tool against tests/perf/baseline.txt, both modes; numbers to kb/perf.txt"
+          ]
+        }
+      ]
+    },
+    {
       "id": "tree-later-weapons",
       "title": "tree round: twigs for Dreck, Ebur and the cat gun",
       "topic": "weapons",
@@ -1585,6 +1617,111 @@
         "the same round as tree-new-weapons, once their weapons exist"
       ],
       "est": 180
+    },
+    {
+      "id": "live-testing",
+      "title": "testing setup uses hot reload: live testing for the session",
+      "topic": "dev-loop",
+      "state": "ready",
+      "at": "2026-12-09 21:18",
+      "after": [
+        "hot-reload"
+      ],
+      "notes": [
+        "ctl, live tests, playbooks play-test and verify, rules: use reload and F1/F2",
+        "the user's wish in full: agent/drafts/dev-loop.txt"
+      ],
+      "est": 240
+    },
+    {
+      "id": "difficulty",
+      "title": "harder game: hp x4, weapon band, much tougher mobs, quarter hearts",
+      "topic": "difficulty",
+      "state": "ready",
+      "at": "2026-12-07 02:40",
+      "after": [
+        "live-testing"
+      ],
+      "notes": [],
+      "est": 420,
+      "begun": "2026-12-09 02:58",
+      "subs": [
+        {
+          "id": "hp-scale-4",
+          "title": "hp scale x4: every damage and mob hp times 4, a level +1 a hit",
+          "state": "ready",
+          "notes": [
+            "kb/design.txt weapon balance 2026-12-09; place list agent/scratch/hp-scale.txt",
+            "hit feel reads damage: impact thresholds x4; mana per hp /4; poison px per hp /4",
+            "explorer states grow with hp: measure before and after (verify.txt)"
+          ]
+        },
+        {
+          "id": "health-quarters",
+          "title": "health in quarter hearts: Don't Stop and Short Fuse cost 1/4 and 3/4",
+          "state": "idea",
+          "notes": [
+            "kb/cards.txt: hearts are numbers inside (quarter hearts and less); code counts halves",
+            "health.zig, hud hearts, lean Health.lean; then both gold perks"
+          ]
+        },
+        {
+          "id": "weapon-balance",
+          "title": "weapon balance: retune the classes into the band (model balance.zig)",
+          "state": "ready",
+          "notes": [
+            "rules kb/design.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
+            "ratchet in fight/combat/balance.zig: off_band saber dreck daggers, off_reach 6",
+            "Wren's bonus to its finisher and lunge; placeholders get targets in their entries"
+          ]
+        },
+        {
+          "id": "mob-hp-up",
+          "title": "mobs much tougher: raise every mob's hp by a lot",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
+            "ask how much at start (on top of x4); balance.zig ratchet and explorer states"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classes-bag-tree",
+      "title": "the four new classes in the bag and the tree: looks, words, previews",
+      "topic": "weapons",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "combat-spear",
+        "daggers-class",
+        "maul-class",
+        "chain-class",
+        "difficulty"
+      ],
+      "notes": [],
+      "est": 170,
+      "subs": [
+        {
+          "id": "combat-bag-hooks",
+          "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
+          "state": "ready",
+          "notes": [
+            "hooks listed in agent/drafts/combat-spec.txt (Cycle in_hand, Bag arms)",
+            "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
+          ]
+        },
+        {
+          "id": "tree-weapon-levels",
+          "title": "tree: the four new twigs' words, blade previews, damage per balance",
+          "state": "ready",
+          "notes": [
+            "done 12-07 in weapon-levels: Tree.blade_level, +1 dmg, the old three's words",
+            "left: menu previews the blade at the node's level; the four's rule words as old 3",
+            "damage step per level as weapon-balance sets it (now +1 a level)"
+          ]
+        }
+      ]
     },
     {
       "id": "non-machine-mobs",
