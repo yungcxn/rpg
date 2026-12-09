@@ -30,6 +30,8 @@ pub const Kind = enum(u8) {
     mist,
     // Back To Ashes' inferno bomb: lobbed a short way, it bursts where it comes down
     inferno,
+    // Back To Ashes' small fireballs, thrown two at a time: each sets what it hits burning
+    fire_ball,
 };
 
 /// a status a shot leaves on a body: `ticks` a stack, up to `max` (one more on a weak mob)
@@ -83,7 +85,7 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
     .mist_thin = mist_of(.{ .kind = .slow, .ticks = 2 * 60, .max = 1 }),
     .mist = mist_of(full_mist),
     .inferno = .{
-        .speeds = &ramp(2.6, 1.0, 18),
+        .speeds = &eased(34, 28),
         .along = 8,
         .across = 8,
         .up = 8,
@@ -93,7 +95,42 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .shards = .ember,
         .glow_z = 10,
     },
+    .fire_ball = .{
+        .speeds = &steady(3.2, 32),
+        .along = 5,
+        .across = 5,
+        .up = 9,
+        .poise = 1,
+        .status = .{ .kind = .burn, .ticks = Status.rules.get(.burn).ticks, .max = 3 },
+        .launch = .fire_ball_throw,
+        .hit = .fire_ball_hit,
+        .trail = .flame,
+        .shards = .ember,
+        .glow_z = 10,
+    },
 });
+
+/// a lobbed bomb's height over the ground through its flight: up and down, highest halfway,
+/// the arc steep (the view and the flames it sheds share it)
+pub fn lob(age: u16, life: usize) f32 {
+    const f = @as(f32, @floatFromInt(age)) / @as(f32, @floatFromInt(life));
+    return lob_px * @sin(std.math.pi * f);
+}
+
+pub const lob_px = 24;
+
+// `ticks` speeds covering `px` slow at the start and the end, fastest halfway: a heavy throw
+fn eased(comptime px: f32, comptime ticks: usize) [ticks]f32 {
+    var out: [ticks]f32 = undefined;
+    var sum: f32 = 0;
+    for (&out, 0..) |*speed, k| {
+        const f = (@as(f32, @floatFromInt(k)) + 0.5) / ticks;
+        speed.* = @sin(std.math.pi * f);
+        sum += speed.*;
+    }
+    for (&out) |*speed| speed.* *= px / sum;
+    return out;
+}
 
 fn fork_of(comptime jumps: u2) Spec {
     return .{
@@ -104,10 +141,10 @@ fn fork_of(comptime jumps: u2) Spec {
         .poise = combat.bolt_poise,
         .status = .{ .kind = .charge, .ticks = Status.rules.get(.charge).ticks, .max = 3 },
         .jumps = jumps,
-        .launch = .bolt,
+        .launch = .fork_crackle,
         .hit = .bolt_hit,
-        .trail = .trail,
-        .shards = .spark,
+        .trail = .zap,
+        .shards = .zap,
         .glow_z = 20,
     };
 }

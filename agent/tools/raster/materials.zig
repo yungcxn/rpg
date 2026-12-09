@@ -243,6 +243,9 @@ pub const materials = [_]Material{
     .{ .name = "scar", .ramp = &.{ 2, 13, 15 }, .base = 0.55 },
     .{ .name = "apple", .ramp = &.{ 2, 4, 4, 7 }, .base = 0.5 },
     .{ .name = "moss_ground", .ramp = &.{ 3, 6, 6, 8 }, .base = 0.5 },
+    // a scroll's roll and sheet (the casting kits), and a sheet lit by thunder
+    .{ .name = "paper", .ramp = &.{ 9, 14, 15 }, .base = 0.55 },
+    .{ .name = "spark_cold", .ramp = &.{ 11, 13, 15 }, .base = 0.7, .free = true },
 };
 
 pub fn material_index(name: []const u8) ?u8 {

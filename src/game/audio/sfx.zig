@@ -97,7 +97,7 @@ test "every sound has samples, all short but thunder and the tripod's wake" {
     for (std.enums.values(Sfx)) |s| {
         const n = decoded(s).len;
         const long = switch (s) {
-            .thunder, .thunder_near, .tripod_wake => true,
+            .thunder, .thunder_near, .tripod_wake, .lightning_strike => true,
             else => false,
         };
         const most: usize = if (long) synth.rate * 3 else synth.rate * 11 / 10;

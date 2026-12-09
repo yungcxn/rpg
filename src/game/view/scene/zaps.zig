@@ -34,12 +34,37 @@ pub fn add(dyn: *Dynamic, game: *const Game) void {
         const cell = particles.shape_cell(.dot, color, true);
         const key = @max(a.from[1], a.to[1]) + over_px;
         var dots: usize = 0;
-        for (joints[0..n], joints[1 .. n + 1]) |p, q| {
+        for (joints[0..n], joints[1 .. n + 1], 0..) |p, q, k| {
             line(dyn, p, q, cell, key, &dots);
-            if (a.bold) line(dyn, .{ p[0] + 1, p[1] }, .{ q[0] + 1, q[1] }, cell, key, &dots);
+            if (!a.bold) continue;
+            // a strike's column: thick at the top where it leaves the sky, thinning to the ground
+            const wide = width(k, n);
+            for (1..wide) |w| {
+                const side: f32 = if (w % 2 == 1) 1 else -1;
+                const off = side * @as(f32, @floatFromInt((w + 1) / 2));
+                line(dyn, .{ p[0] + off, p[1] }, .{ q[0] + off, q[1] }, cell, key, &dots);
+            }
         }
         line(dyn, joints[n / 2], branch(a, joints[n / 2]), cell, key, &dots);
     }
+}
+
+// px across a bold column's k-th of n segments: 4 at the top, down to 1 near the ground
+fn width(k: usize, n: usize) usize {
+    return bold_top - (bold_top - 1) * k / @max(n - 1, 1);
+}
+
+const bold_top = 4;
+
+/// a small crawling lightning from `from` to `to`: jagged anew each call by `seed`, the forked
+/// bolts' look (no round sprite)
+pub fn bolt(dyn: *Dynamic, from: [2]f32, to: [2]f32, seed: u32, color: palette.Color) void {
+    const a: Zaps.Arc = .{ .from = from, .to = to, .age = 0, .seed = @truncate(seed) };
+    var joints: [most_joints + 1][2]f32 = undefined;
+    const n = path(a, &joints);
+    const cell = particles.shape_cell(.dot, color, true);
+    var dots: usize = 0;
+    for (joints[0..n], joints[1 .. n + 1]) |p, q| line(dyn, p, q, cell, to[1] + over_px, &dots);
 }
 
 fn line(dyn: *Dynamic, p: [2]f32, q: [2]f32, cell: u32, key: f32, dots: *usize) void {
@@ -79,12 +104,15 @@ fn path(a: Zaps.Arc, out: *[most_joints + 1][2]f32) usize {
     const len = @max(std.math.hypot(d[0], d[1]), 1);
     const across = [2]f32{ -d[1] / len, d[0] / len };
     const n: usize = std.math.clamp(@as(usize, @intFromFloat(len / joint_px)), 2, most_joints);
+    // a short bolt strays less: a crawl, not a scribble
+    const reach: u32 = if (len < 2 * joint_px) 1 else stray;
     const fork: u32 = a.seed +% a.age / 2;
     for (0..n + 1) |k| {
         const f = @as(f32, @floatFromInt(k)) / @as(f32, @floatFromInt(n));
         const h = (fork *% 0x9E3779B1) ^ (@as(u32, @intCast(k)) *% 0x85EBCA6B);
-        const wobble: i32 = @intCast((h >> 7) % (2 * stray + 1));
-        const off: f32 = if (k == 0 or k == n) 0 else @floatFromInt(wobble - stray);
+        const wobble: i32 = @intCast((h >> 7) % (2 * reach + 1));
+        const strayed = wobble - @as(i32, @intCast(reach));
+        const off: f32 = if (k == 0 or k == n) 0 else @floatFromInt(strayed);
         const at = [2]f32{ a.from[0] + d[0] * f, a.from[1] + d[1] * f };
         out[k] = .{ at[0] + across[0] * off, at[1] + across[1] * off };
     }

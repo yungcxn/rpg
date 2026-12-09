@@ -116,6 +116,7 @@ pub const oil = creatures_file.oil;
 pub const scrap = creatures_file.scrap;
 pub const bolt = creatures_file.bolt;
 pub const inferno = creatures_file.inferno;
+pub const fire_ball = creatures_file.fire_ball;
 pub const moon_mist = creatures_file.moon_mist;
 pub const moon_crescent = creatures_file.moon_crescent;
 pub const nova = creatures_file.nova;

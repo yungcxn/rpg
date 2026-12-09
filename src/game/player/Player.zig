@@ -485,7 +485,8 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
     self.mode_ticks = 0;
     self.move = move;
     const heavy_charge = press == .heavy and self.casts() and input.heavy_held;
-    self.hold = (light and input.attack_held and !self.casts()) or heavy_charge;
+    const light_charge = !self.casts() or combat.charges(self.fighter());
+    self.hold = (light and input.attack_held and light_charge) or heavy_charge;
     self.hold_heavy = heavy_charge;
     self.landed = false;
     self.stuck = 0;
