@@ -1,31 +1,13 @@
 {
   "entries": [
     {
-      "id": "perk-sounds-listen",
-      "title": "review: hedge wall look and the class perk sounds",
-      "state": "review",
-      "at": "2026-12-09 10:31",
-      "after": [],
-      "notes": [
-        "4 steps: hedge cycle, hedge in game 1x, hedge clip (rise, snag, wither), collapse clip",
-        "picks open to the user's word: player walks through, the dark withering (design.txt)",
-        "answer: taste.txt and design.txt, then work done with next: or nothing to build"
-      ],
-      "page": "2026-12-09-class-perks",
-      "est": 10,
-      "prio": 1,
-      "begun": "2026-12-09 02:40"
-    },
-    {
-      "id": "weapon-levels-4",
-      "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
+      "id": "scrolls-overhaul",
+      "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
       "state": "ready",
-      "at": "2026-12-07 12:15",
+      "at": "2026-12-07 18:49",
       "after": [],
       "notes": [
-        "plan seed agent/scratch/weapon-levels-4.txt (pipeline survey, 12-09)",
-        "decided kb/design.txt blade levels (the four) 12-07; drafts agent/drafts/weapon-look-4",
-        "Shears' off hand gets own body frames; hits as particles; every move and facing"
+        "the user 12-07: today's scrolls are boring; thunder and its debuff to design first"
       ],
       "est": 300,
       "prio": 1
@@ -46,16 +28,64 @@
       "begun": "2026-12-09 02:40"
     },
     {
-      "id": "scrolls-overhaul",
-      "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
+      "id": "combat-chain",
+      "title": "chain class: motions, 3 level blades, sounds, pull, the chain drawn",
       "state": "ready",
-      "at": "2026-12-07 18:49",
+      "at": "2026-12-09 10:46",
       "after": [],
       "notes": [
-        "the user 12-07: today's scrolls are boring; thunder and its debuff to design first"
+        "levels bucket hook, grapnel, crane magnet (weapon-levels-4 merged in 12-09)",
+        "band rows 64-79 cols 104-207",
+        "plan agent/scratch/weapon-levels-4.txt; looks agent/drafts/weapon-look-4"
       ],
       "est": 300,
-      "prio": 4
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "combat-daggers",
+      "title": "twin daggers class: motions, off hand frames, 3 level blades, back x2",
+      "state": "ready",
+      "at": "2026-12-09 10:46",
+      "after": [],
+      "notes": [
+        "levels split, needle, spring shear; Shears' off hand own body frames (merged 12-09)",
+        "band rows 32-47 cols 104-207",
+        "plan agent/scratch/weapon-levels-4.txt; looks agent/drafts/weapon-look-4"
+      ],
+      "est": 300,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "combat-maul",
+      "title": "maul class: motions, 3 level blades, sounds, wall slam, armor",
+      "state": "ready",
+      "at": "2026-12-09 10:46",
+      "after": [],
+      "notes": [
+        "levels field stone, hooped stone, millstone (weapon-levels-4 merged in 12-09)",
+        "band rows 48-63 cols 104-207; weight field exists",
+        "plan agent/scratch/weapon-levels-4.txt; looks agent/drafts/weapon-look-4"
+      ],
+      "est": 300,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "combat-spear",
+      "title": "spear class: 5 body motions, 3 level blades, sounds, push-apart",
+      "state": "ready",
+      "at": "2026-12-09 10:46",
+      "after": [],
+      "notes": [
+        "levels crook, bell crook, reach (weapon-levels-4 merged in 12-09)",
+        "band rows 16-31 cols 104-207; Weapon row and motion names exist",
+        "plan agent/scratch/weapon-levels-4.txt; looks agent/drafts/weapon-look-4"
+      ],
+      "est": 300,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
     },
     {
       "id": "hp-scale-4",
@@ -85,28 +115,40 @@
       ]
     },
     {
-      "id": "riposte-eats-hone",
-      "title": "the riposte replaces the chain's 3rd light: no hone on light-bar mobs",
-      "state": "idea",
-      "at": "2026-12-09 10:31",
+      "id": "vampire-moves",
+      "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
+      "state": "ready",
+      "at": "2026-12-07 00:20",
       "after": [],
       "notes": [
-        "grazer (bar 2): the 2nd light breaks it open, the 3rd press is a riposte, streak resets",
-        "so the hone and Hedge wall never fire on it; crab, banger, tripod keep the chain",
-        "ask: does a riposte count as the chain's finisher?"
+        "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
+        "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
+        "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
       ],
-      "est": 30,
       "prio": 1
     },
     {
-      "id": "floor-cuts",
-      "title": "37 older strips cut by the cell floor (lift, stab, lunge, robot)",
+      "id": "hit-numbers",
+      "title": "hit numbers that pop off and fall, the big ones not huge",
       "state": "ready",
-      "at": "2026-12-08 16:10",
+      "at": "2026-12-07 01:10",
       "after": [],
       "notes": [
-        "the clip ratchet counts the floor row since 12-08: tests/golden/clipped.txt lists them",
-        "sort real cuts (legs, cloak) from flashes and rolls; fix by hand, lower the counts"
+        "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
+        "design.txt affinity line",
+        "audit agent/drafts/lost-work.txt"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "specialties-rest",
+      "title": "mob specialties left: lawn patch art, lamp blink, stumble, lawn shove",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "kb/mob-specialties.txt 279-305; check what specialties-art drew",
+        "audit agent/drafts/lost-work.txt"
       ],
       "est": 120,
       "prio": 1
@@ -126,6 +168,56 @@
       "prio": 1
     },
     {
+      "id": "cat-gun",
+      "title": "the cat that shoots: bursts, a shotgun heavy, shrinks to a kitten",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "levels change color or shrink it; concept page first"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "hands-scroll",
+      "title": "hands scroll: one or two original hands doing unimaginable things",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "no white cartoon gloves (an existing character); ideas first"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "knock-collide",
+      "title": "any knocked body hurts what it hits; knocked into you deals extra",
+      "state": "ready",
+      "at": "2026-12-07 23:00",
+      "after": [],
+      "notes": [
+        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
+        "audit agent/drafts/lost-work.txt",
+        "Billardo perk after; now only the crab's freewheel bowls a partner"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "floor-cuts",
+      "title": "37 older strips cut by the cell floor (lift, stab, lunge, robot)",
+      "state": "ready",
+      "at": "2026-12-08 16:10",
+      "after": [],
+      "notes": [
+        "the clip ratchet counts the floor row since 12-08: tests/golden/clipped.txt lists them",
+        "sort real cuts (legs, cloak) from flashes and rolls; fix by hand, lower the counts"
+      ],
+      "est": 120,
+      "prio": 1
+    },
+    {
       "id": "dreck-depth",
       "title": "Dreck round 2: slip and shank, clinch, hamstring, own roll bodies",
       "state": "ready",
@@ -137,18 +229,6 @@
         "one review page in game (moves by level); then ebur-bow"
       ],
       "est": 240,
-      "prio": 1
-    },
-    {
-      "id": "cat-gun",
-      "title": "the cat that shoots: bursts, a shotgun heavy, shrinks to a kitten",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "levels change color or shrink it; concept page first"
-      ],
-      "est": 300,
       "prio": 1
     },
     {
@@ -166,29 +246,31 @@
       "prio": 1
     },
     {
-      "id": "class-rule-perks",
-      "title": "level 2 rule words of 7 classes have no code (hone +2, Bridge slam...)",
-      "state": "idea",
-      "at": "2026-12-09 10:12",
+      "id": "cyborg-punch-game",
+      "title": "cyborg overdrive punch in game, 5 levels, rock gates in 3 tiers",
+      "state": "ready",
+      "at": "2026-12-09 02:05",
       "after": [],
       "notes": [
-        "only Moon, Fallow, Dreck read blade_gain; words.zig promises hone +2, bridge slam, wren",
-        "chain, shepherd's pin, shears behind, boulder shove, long chain: none read in play",
-        "seen planning perk-hedge-wall; ask which stay as words before building"
+        "kit punch cells, loading fx per level (px/page/punch.zig); .punch into drawn",
+        "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier",
+        "merged rock-tiers; page beside cyborg-levels-4 and saber-6 mockups (rebuilt)"
       ],
       "est": 300,
       "prio": 1
     },
     {
-      "id": "tree-node-effects",
-      "title": "tree nodes take effect: body, signal and hands branches",
+      "id": "cyborg-saber-game",
+      "title": "cyborg beam saber in game: chop, lance thrust, 3 levels",
       "state": "ready",
-      "at": "2026-12-07 01:10",
+      "at": "2026-12-09 02:05",
       "after": [],
       "notes": [
-        "only scariness and the pieces read the tree today",
-        "audit agent/drafts/lost-work.txt"
+        "bodies from kits_cyborg sab_chop/sab_thrust into free rows; beams via px bladespec",
+        "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/page/saber.zig); .saber to drawn",
+        "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
       ],
+      "est": 300,
       "prio": 1
     },
     {
@@ -205,6 +287,262 @@
       "prio": 1
     },
     {
+      "id": "afterclap-delay",
+      "title": "Afterclap: how late do hits register, and what lands at once?",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "delay in ticks? hit stop at the hit or at the late landing? a cap on stacked hits?",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "field-mouse-senses",
+      "title": "robots lose a hidden player: Field Mouse needs a senses input",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "spotting, herd and stalk read the target directly (robots.zig act, stalk)",
+        "hidden after 1 s in wheat or reeds; the first hit out from behind: Robots.hit from",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "hackles-adds",
+      "title": "Hackles: 'each hit taken during the maul adds 1 to it': 1 of what?",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "damage, hit count or ticks of the maul? no hit cancels it: buildable once this is known",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "haki-px",
+      "title": "Haki: the hitbox grows '1 to 2 px': which, and on which sides?",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "2 px for all, 1 or 2 by weapon, or ahead only (Hits.further)?",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "hand-me-down-what",
+      "title": "Hand-me-down: which specialty does the first hit carry?",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "Edge specialties: hone, guard break, parry refund and reach; only some are hit traits",
+        "after combat-old3 (old three blades) merges",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "health-quarters",
+      "title": "health in quarter hearts: Don't Stop and Short Fuse cost 1/4 and 3/4",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "kb/cards.txt: hearts are numbers inside (quarter hearts and less); code counts halves",
+        "health.zig, hud hearts, lean Health.lean; then both gold perks",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "hush-before-ambience",
+      "title": "Hush Before: insects hush a beat before an attack from behind",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "needs an insects hush input in ambience.sounds (cicadas, set_crickets)",
+        "trigger: a robot's windup out of view or behind the facing; after ambience-unbake",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "lights-out-lamps",
+      "title": "Lights Out: what does a machine with its lamp out do for 3 s?",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "no lamp out rule in robots (blind is the grazer's lawn loss): blind, lost, or only dark?",
+        "the trigger itself (night, riposte, 48 px) is clear",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "perks-wait-systems",
+      "title": "perks waiting on systems: Bank Shot, Short Fuse, Tinder, Grain, more",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "no cyborg cannon or charge levels in src/game; no fire; no Fatigue faces",
+        "Nose: a head turn pose and how near; Parasol: shade known to the sim",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "ring-true-kinds",
+      "title": "Ring True: how do banger, tripod, pigeonhole and kite stagger?",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "built for the plain kinds (Robots.stagger); the others run own state machines",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "slow-soul-finisher",
+      "title": "Slow Soul: 'after a finisher it repeats the finisher': when, where?",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "the image repeats it from where it stands or the player's spot? how late, full damage?",
+        "roll half built (page 2026-12-07-card-perks); this half waits on the answer",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "still-frame-chain",
+      "title": "Still Frame: only you move in your hit stop; do hits there add stop?",
+      "state": "idea",
+      "at": "2026-12-07 02:40",
+      "after": [],
+      "notes": [
+        "hit stop freezes the whole tick (Game.step_hands); a blade hit inside it would chain",
+        "build: the player's update alone during own hit stop",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "hit-stop-world-blend",
+      "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
+      "state": "idea",
+      "at": "2026-12-07 11:41",
+      "after": [],
+      "notes": [
+        "lane card-rewind: rain, leaves, fireflies draw at tick + draw_t, the player by draw_t",
+        "in a hit stop the tick holds: each frozen tick replays the same blend (a jitter)",
+        "View.world_t holds only for Homesick's rewind (main.zig); the hit stop could too"
+      ],
+      "est": 15,
+      "prio": 1
+    },
+    {
+      "id": "shot-status-soaked",
+      "title": "a machine shot's status lands even when a perk soaks the hit",
+      "state": "idea",
+      "at": "2026-12-08 01:20",
+      "after": [],
+      "notes": [
+        "Shots.strike_player: machine_hit returns void; Perks.soaks hides it",
+        "no machine shoots yet"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "shot-wall-air-box",
+      "title": "shots test walls with their air box: stop 10 px early flying up",
+      "state": "idea",
+      "at": "2026-12-08 01:20",
+      "after": [],
+      "notes": [
+        "Shots.strike: first_solid_in(box) at the middle in the air, as the bolt did",
+        "flying down it sinks up px into a wall; the ground box (box + up) would be true"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "thrown-hits-machines",
+      "title": "thrown pots, rocks and scrap hit machines (Pitcher's base)",
+      "state": "idea",
+      "at": "2026-12-08 01:20",
+      "after": [],
+      "notes": [
+        "Carry.step_shot lands on solid or ground only; no machine is hit by a throw yet",
+        "Shots.target(game, box, struck) is the shared query (kb/design.txt shots)",
+        "lane card-perks"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "class-copy-cold",
+      "title": "Hits.zig and Edge.zig read combat classes by value",
+      "state": "idea",
+      "at": "2026-12-09 02:05",
+      "after": [],
+      "notes": [
+        "classes.get(w) copies a whole Class on cold paths; getPtrConst like Player now",
+        "seen by lane cyborg-moves"
+      ],
+      "est": 10,
+      "prio": 1
+    },
+    {
+      "id": "class-rule-perks",
+      "title": "level 2 rule words of 7 classes have no code (hone +2, Bridge slam...)",
+      "state": "idea",
+      "at": "2026-12-09 10:12",
+      "after": [],
+      "notes": [
+        "only Moon, Fallow, Dreck read blade_gain; words.zig promises hone +2, bridge slam, wren",
+        "chain, shepherd's pin, shears behind, boulder shove, long chain: none read in play",
+        "seen planning perk-hedge-wall; ask which stay as words before building"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "riposte-eats-hone",
+      "title": "the riposte replaces the chain's 3rd light: no hone on light-bar mobs",
+      "state": "idea",
+      "at": "2026-12-09 10:31",
+      "after": [],
+      "notes": [
+        "grazer (bar 2): the 2nd light breaks it open, the 3rd press is a riposte, streak resets",
+        "so the hone and Hedge wall never fire on it; crab, banger, tripod keep the chain",
+        "ask: does a riposte count as the chain's finisher?"
+      ],
+      "est": 30,
+      "prio": 1
+    },
+    {
+      "id": "tree-node-effects",
+      "title": "tree nodes take effect: body, signal and hands branches",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "only scariness and the pieces read the tree today",
+        "audit agent/drafts/lost-work.txt"
+      ],
+      "prio": 2
+    },
+    {
       "id": "gate-fail-log",
       "title": "gate: keep the failing step's name and tail in a file per run",
       "state": "ready",
@@ -215,35 +553,88 @@
         "write agent/scratch/gate-last.txt (step, exit, tail) so a flake is named; debt.json flake"
       ],
       "est": 30,
-      "prio": 2
+      "prio": 3
     },
     {
-      "id": "cyborg-punch-game",
-      "title": "cyborg overdrive punch in game, 5 levels, rock gates in 3 tiers",
+      "id": "morph-cyborg",
+      "title": "cyborg morph in detail, in and back, effects and sounds",
       "state": "ready",
-      "at": "2026-12-09 02:05",
+      "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "kit punch cells, loading fx per level (px/page/punch.zig); .punch into drawn",
-        "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier",
-        "merged rock-tiers; page beside cyborg-levels-4 and saber-6 mockups (rebuilt)"
+        "kb/morphs.txt morph decisions"
       ],
-      "est": 300,
-      "prio": 2
+      "prio": 4
     },
     {
-      "id": "cyborg-saber-game",
-      "title": "cyborg beam saber in game: chop, lance thrust, 3 levels",
+      "id": "morph-leopard",
+      "title": "leopard morph in detail, in and back, effects and sounds",
       "state": "ready",
-      "at": "2026-12-09 02:05",
+      "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "bodies from kits_cyborg sab_chop/sab_thrust into free rows; beams via px bladespec",
-        "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/page/saber.zig); .saber to drawn",
-        "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
+        "kb/morphs.txt morph decisions"
+      ],
+      "prio": 4
+    },
+    {
+      "id": "morph-wolf",
+      "title": "wolf morph in detail, in and back, effects and sounds",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
+      "after": [],
+      "notes": [
+        "kb/morphs.txt morph decisions: the vampire round sets the bar"
+      ],
+      "est": 150,
+      "prio": 4
+    },
+    {
+      "id": "form-gates",
+      "title": "form gates: fire the werewolf runs through, mist only vampires pass",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "design.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
+        "audit agent/drafts/lost-work.txt"
+      ],
+      "prio": 4
+    },
+    {
+      "id": "fighter-form",
+      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "original look, no street fighter character; levels by the tree, 2 to 5 as fits"
       ],
       "est": 300,
-      "prio": 2
+      "prio": 4
+    },
+    {
+      "id": "turtle-form",
+      "title": "half turtle form: horns, shell to move in, breath, tree levels",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
+      ],
+      "est": 300,
+      "prio": 4
+    },
+    {
+      "id": "forms-round-2",
+      "title": "a wider preview round per form: further levels, new paths",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "grid pages, once the morph feedback is built"
+      ],
+      "prio": 4
     },
     {
       "id": "carry-forms",
@@ -256,7 +647,55 @@
         "also: tests/golden/grades.txt wolf hurt_flash.down stored 90, grades 100 now"
       ],
       "est": 120,
-      "prio": 3
+      "prio": 4
+    },
+    {
+      "id": "dusk-mist-seam",
+      "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
+      "state": "idea",
+      "at": "2026-12-06 00:30",
+      "after": [],
+      "notes": [
+        "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
+        "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
+      ],
+      "prio": 4
+    },
+    {
+      "id": "cyborg-walk-right-grade",
+      "title": "cyborg walk right grades 70 (pillow shading on the big arm plate)",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [],
+      "notes": [
+        "art.cyborg.look.move.right grades 70 (grades.txt): pillow shading on the arm plate",
+        "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
+        "then rerun blender cyborg_game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
+      ],
+      "prio": 4
+    },
+    {
+      "id": "idea-leo-side-checks",
+      "title": "leopard checks for side and back views",
+      "state": "idea",
+      "at": "2026-12-06 17:10",
+      "after": [],
+      "notes": [
+        "checks14/15 assume facing down: 6 rosettes, a mark on every region",
+        "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
+      ],
+      "prio": 4
+    },
+    {
+      "id": "leopard-tree-nodes",
+      "title": "the leopard has no tree branch or nodes (55 menu spots all taken)",
+      "state": "idea",
+      "at": "2026-12-06 18:00",
+      "after": [],
+      "notes": [
+        "nodes.zig Form has leopard but Branch has none; needs menu spots and art first"
+      ],
+      "prio": 4
     },
     {
       "id": "wolf-polish-rest",
@@ -269,19 +708,44 @@
         "a leap and a morph change volume by design: the grade rule may misfire there"
       ],
       "est": 120,
-      "prio": 3
+      "prio": 4
     },
     {
-      "id": "morph-wolf",
-      "title": "wolf morph in detail, in and back, effects and sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
+      "id": "leopard-coat-on-sand",
+      "title": "the leopard's sand coat melts into sand paths",
+      "state": "idea",
+      "at": "2026-12-07 02:30",
       "after": [],
       "notes": [
-        "kb/morphs.txt morph decisions: the vampire round sets the bar"
+        "seen in game shots (leopard-game-2): on the path the sand coat and the path's sand",
+        "share a tone; only the ink outline and the wine legs carry it there"
       ],
-      "est": 150,
-      "prio": 3
+      "prio": 4
+    },
+    {
+      "id": "vampire-change-eye-light",
+      "title": "the change's red eye light stops at its last frame (a pop at night?)",
+      "state": "idea",
+      "at": "2026-12-07 02:30",
+      "after": [],
+      "notes": [
+        "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
+        "the red_eyes glow (view/scene/vampire_eyes.zig) has no light: page b's spill not picked"
+      ],
+      "prio": 4
+    },
+    {
+      "id": "cyborg-afterimage-tint",
+      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
+      "state": "idea",
+      "at": "2026-12-08 01:20",
+      "after": [],
+      "notes": [
+        "picked page: sky, blue, purple afterimages; Cell has glow and (status) a cold bit",
+        "a recolor table like palette.cold (sky, blue, purple) on a Cell bit, or baked strips",
+        "now plain glowing copies: view/scene/player.zig add_afterimages"
+      ],
+      "prio": 4
     },
     {
       "id": "drift-sources-now",
@@ -295,174 +759,7 @@
         "the look accepted 12-09 (drift-smaller retunes the size)"
       ],
       "est": 180,
-      "prio": 3
-    },
-    {
-      "id": "fighter-form",
-      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "original look, no street fighter character; levels by the tree, 2 to 5 as fits"
-      ],
-      "est": 300,
-      "prio": 3
-    },
-    {
-      "id": "turtle-form",
-      "title": "half turtle form: horns, shell to move in, breath, tree levels",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
-      ],
-      "est": 300,
-      "prio": 3
-    },
-    {
-      "id": "morph-cyborg",
-      "title": "cyborg morph in detail, in and back, effects and sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "kb/morphs.txt morph decisions"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "morph-leopard",
-      "title": "leopard morph in detail, in and back, effects and sounds",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "kb/morphs.txt morph decisions"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "vampire-moves",
-      "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
-      "state": "ready",
-      "at": "2026-12-07 00:20",
-      "after": [],
-      "notes": [
-        "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
-        "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
-        "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "form-gates",
-      "title": "form gates: fire the werewolf runs through, mist only vampires pass",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "design.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
-        "audit agent/drafts/lost-work.txt"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "forms-round-2",
-      "title": "a wider preview round per form: further levels, new paths",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "grid pages, once the morph feedback is built"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "dusk-mist-seam",
-      "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
-      "state": "idea",
-      "at": "2026-12-06 00:30",
-      "after": [],
-      "notes": [
-        "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
-        "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "cyborg-walk-right-grade",
-      "title": "cyborg walk right grades 70 (pillow shading on the big arm plate)",
-      "state": "idea",
-      "at": "2026-12-06 14:00",
-      "after": [],
-      "notes": [
-        "art.cyborg.look.move.right grades 70 (grades.txt): pillow shading on the arm plate",
-        "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
-        "then rerun blender cyborg_game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "idea-leo-side-checks",
-      "title": "leopard checks for side and back views",
-      "state": "idea",
-      "at": "2026-12-06 17:10",
-      "after": [],
-      "notes": [
-        "checks14/15 assume facing down: 6 rosettes, a mark on every region",
-        "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "leopard-tree-nodes",
-      "title": "the leopard has no tree branch or nodes (55 menu spots all taken)",
-      "state": "idea",
-      "at": "2026-12-06 18:00",
-      "after": [],
-      "notes": [
-        "nodes.zig Form has leopard but Branch has none; needs menu spots and art first"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "leopard-coat-on-sand",
-      "title": "the leopard's sand coat melts into sand paths",
-      "state": "idea",
-      "at": "2026-12-07 02:30",
-      "after": [],
-      "notes": [
-        "seen in game shots (leopard-game-2): on the path the sand coat and the path's sand",
-        "share a tone; only the ink outline and the wine legs carry it there"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "vampire-change-eye-light",
-      "title": "the change's red eye light stops at its last frame (a pop at night?)",
-      "state": "idea",
-      "at": "2026-12-07 02:30",
-      "after": [],
-      "notes": [
-        "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
-        "the red_eyes glow (view/scene/vampire_eyes.zig) has no light: page b's spill not picked"
-      ],
-      "prio": 3
-    },
-    {
-      "id": "cyborg-afterimage-tint",
-      "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
-      "state": "idea",
-      "at": "2026-12-08 01:20",
-      "after": [],
-      "notes": [
-        "picked page: sky, blue, purple afterimages; Cell has glow and (status) a cold bit",
-        "a recolor table like palette.cold (sky, blue, purple) on a Cell bit, or baked strips",
-        "now plain glowing copies: view/scene/player.zig add_afterimages"
-      ],
-      "prio": 3
+      "prio": 4
     },
     {
       "id": "princess-startle-sound",
@@ -475,7 +772,7 @@
         "seen porting npc-form-react"
       ],
       "est": 40,
-      "prio": 4
+      "prio": 5
     },
     {
       "id": "drift-sources-later",
@@ -488,31 +785,6 @@
         "drinks haze, fire and Pop Caps; Clogged and Doused statuses need those systems"
       ],
       "est": 180,
-      "prio": 4
-    },
-    {
-      "id": "hands-scroll",
-      "title": "hands scroll: one or two original hands doing unimaginable things",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "no white cartoon gloves (an existing character); ideas first"
-      ],
-      "est": 300,
-      "prio": 4
-    },
-    {
-      "id": "class-copy-cold",
-      "title": "Hits.zig and Edge.zig read combat classes by value",
-      "state": "idea",
-      "at": "2026-12-09 02:05",
-      "after": [],
-      "notes": [
-        "classes.get(w) copies a whole Class on cold paths; getPtrConst like Player now",
-        "seen by lane cyborg-moves"
-      ],
-      "est": 10,
       "prio": 5
     },
     {
@@ -526,7 +798,7 @@
         "cut what the code says, keep the unbuilt cues as plans or move them to an entry"
       ],
       "est": 30,
-      "prio": 5
+      "prio": 6
     },
     {
       "id": "particle-sounds",
@@ -539,20 +811,183 @@
         "first ask which particles the user wants heard"
       ],
       "est": 120,
-      "prio": 5
+      "prio": 6
     },
     {
-      "id": "hit-stop-world-blend",
-      "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
-      "state": "idea",
-      "at": "2026-12-07 11:41",
+      "id": "comments-pass",
+      "title": "src comment pass: ~1177 comment lines in 139 files",
+      "state": "ready",
+      "at": "2026-12-05 23:20",
       "after": [],
       "notes": [
-        "lane card-rewind: rain, leaves, fireflies draw at tick + draw_t, the player by draw_t",
-        "in a hit stop the tick holds: each frozen tick replays the same blend (a jitter)",
-        "View.world_t holds only for Homesick's rewind (main.zig); the hit stop could too"
+        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
+        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
+        "why lines allowed (the user 2026-12-06)"
+      ]
+    },
+    {
+      "id": "followup-12-06",
+      "title": "follow up: open items and questions from the 2026-12-06 lanes",
+      "state": "ready",
+      "at": "2026-12-06 02:40",
+      "after": [],
+      "notes": [
+        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
+        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
+      ]
+    },
+    {
+      "id": "human-tools",
+      "title": "human tools: Ram Boots, Pop Caps, fire",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "decided 2026-12-04 design.txt human; detail in kb/puzzle-tools.txt",
+        "audit agent/drafts/lost-work.txt"
       ],
-      "est": 15
+      "est": 180
+    },
+    {
+      "id": "swim",
+      "title": "swim in deep water on stamina; a deeper sea edge; swim strips per form",
+      "state": "ready",
+      "at": "2026-12-07 01:10",
+      "after": [],
+      "notes": [
+        "decided 2026-12-04 kb/features.txt 163-164",
+        "strips for human, wolf, cyborg, vampire, leopard",
+        "audit agent/drafts/lost-work.txt"
+      ],
+      "est": 240
+    },
+    {
+      "id": "taste-shrink",
+      "title": "shrink taste.txt: it got huge",
+      "state": "ready",
+      "at": "2026-12-07 01:20",
+      "after": [],
+      "notes": [
+        "the user 2026-12-07: \"shrink taste.txt as it got HUGE now\"",
+        "keep every live verdict in the user's words; drop superseded and shipped-and-closed rounds"
+      ]
+    },
+    {
+      "id": "mechanics-map",
+      "title": "kb/mechanics.txt: one page map of the game systems and their rules",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "levels, statuses, progression, forms, magic, defeat, hands: the rules set so far",
+        "the user 12-07: keep the picture clear, intuitive, never exaggerated"
+      ],
+      "est": 60
+    },
+    {
+      "id": "creatures-later",
+      "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "lamp heron, burning glass, murmuration, the mower reworked, the pike"
+      ],
+      "est": 300
+    },
+    {
+      "id": "death-screen",
+      "title": "death screen (still air), hands and tree",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "kb/death-screen.txt, kb/hands-tree.txt"
+      ],
+      "est": 180
+    },
+    {
+      "id": "night-readability",
+      "title": "night readability: the forms and the world go ink",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "the light steps every color 2 down at night",
+        "the sand road reads loud brick red; sunflowers' night glow weak"
+      ],
+      "est": 120
+    },
+    {
+      "id": "player-3d",
+      "title": "player 3d weak spots",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "murky front body, weak thrust wind back, up facing hides the hand",
+        "swing_down's contact frame jumps; old drawn rows 35-40 to clear"
+      ],
+      "est": 150
+    },
+    {
+      "id": "review-nits",
+      "title": "review pages and board nits",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "panes stack under ~1500 px: keep LEFT | RIGHT, scale down",
+        "review.js scenes mode; px grade lacks house stamps; no night or motion"
+      ],
+      "est": 50
+    },
+    {
+      "id": "tool-nits",
+      "title": "tool nits: px free, ctl, bless",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [
+        "px free: no reserved blank frames, 20 rects only; ctl cannot hide hud",
+        "ctl --launch leaves /tmp files; shot scripts need a creature hold",
+        "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
+      ],
+      "est": 50
+    },
+    {
+      "id": "map-host-tool",
+      "title": "the map as a host tool running map.zig natively",
+      "state": "idea",
+      "at": "2026-12-05 23:30",
+      "after": [],
+      "notes": [
+        "only if 11 s a map edit still hurts"
+      ],
+      "est": 60
+    },
+    {
+      "id": "tube-length-s",
+      "title": "tree_menu.py tube(): radius s on true length",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [],
+      "notes": [
+        "s = along, not i * step: tree changes, a hole at 686,694 (4 px); an art round"
+      ],
+      "est": 60
+    },
+    {
+      "id": "heart-pickup-art",
+      "title": "heart piece world sprite (placeholder is the hud heart cell)",
+      "state": "idea",
+      "at": "2026-12-06 04:00",
+      "after": [],
+      "notes": [
+        "scene.add_heart_pieces draws art.heart_full; a piece shaped cell wants the art method",
+        "the new heart_piece chime has no loudness pin in the sfx tests"
+      ],
+      "est": 60
     },
     {
       "id": "motes-wind",
@@ -566,28 +1001,16 @@
       "est": 30
     },
     {
-      "id": "south-edge-groups",
-      "title": "south band: edge_groups never used, birch stems stand in the front row",
+      "id": "tri-export-drift",
+      "title": "blender tri export differs between runs, render same",
       "state": "idea",
-      "at": "2026-12-06 23:59",
+      "at": "2026-12-06 13:07",
       "after": [],
       "notes": [
-        "fields.south_row tests y + 3 == h - forest_band (60): y + 3 is always odd (61, 63)",
-        "so the meadow-facing row takes inner_groups with birch; likely meant 61 (forest-floor)"
+        "tree-bake lane: a line wrap only, tri differs at line 178553 (bark ring 504,510)",
+        "nondeterminism or an occluded part; px tree renders 0 px different"
       ],
-      "est": 30
-    },
-    {
-      "id": "bag-walk-shelf-key",
-      "title": "bag state walk: its dedupe key leaves out Inventory.shelf",
-      "state": "idea",
-      "at": "2026-12-07 04:30",
-      "after": [],
-      "notes": [
-        "small-game-1: the full key was judged too many states; placements may go unwalked",
-        "find a reduced key that still covers a place per kept item (verify.txt finite tier)"
-      ],
-      "est": 30
+      "est": 45
     },
     {
       "id": "grade-selective-outline",
@@ -600,6 +1023,88 @@
         "wine there scores 100; decide which lit outline colours grade should accept"
       ],
       "est": 40
+    },
+    {
+      "id": "verify-explore-numbers",
+      "title": "kb: verify.txt player walk numbers are stale",
+      "state": "idea",
+      "at": "2026-12-06 14:00",
+      "after": [],
+      "notes": [
+        "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
+        "2026-12-06 with the cyborg form; over 20 s: find a reduction",
+        "cyborg arms (12-09) slowed a step ~2x (lane: spear 1.8 to 3.3 s); profile; prints itself"
+      ]
+    },
+    {
+      "id": "perf-tick-flat",
+      "title": "perf: a tick costs 0.06 ms in debug and fast alike",
+      "state": "idea",
+      "at": "2026-12-06 15:10",
+      "after": [],
+      "notes": [
+        "debug equals ReleaseFast per part: a fixed cost (struct zeroing or copies) dominates",
+        "find it with ctl perf plus perf record on the headless step; kb/perf.txt"
+      ],
+      "est": 60
+    },
+    {
+      "id": "perf-window-frames",
+      "title": "perf: window frames miss vsync under machine load",
+      "state": "idea",
+      "at": "2026-12-06 15:10",
+      "after": [],
+      "notes": [
+        "ctl --float: wait max 27 ms, submit max 25 ms at load 4 to 9, cpu 0.4 ms",
+        "measure a window alone (no build running) to see the load share"
+      ],
+      "est": 45
+    },
+    {
+      "id": "sprite-dither-keep",
+      "title": "a sprite drawn with a 4x4 dither share (vampire dusk)",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [],
+      "notes": [
+        "layout.Sprite is x, y, cell, size: no share; px page vampire_night.zig dithers in 2d",
+        "engine change (renderer sprite field or cell bits + shader); the vampire lane waits on it"
+      ],
+      "est": 90
+    },
+    {
+      "id": "test-failed-exit-0",
+      "title": "zig build test printed a failed command but exited 0",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [],
+      "notes": [
+        "specialties-art lane: one run printed failed command .../test with heavy exit 0,",
+        "the rerun passed; a flaky test or a heavy exit code passed wrong; unchecked",
+        "again main 12-06; cyborg-3-5 12-07: explore binary failed, no name; seed alone passed"
+      ]
+    },
+    {
+      "id": "vampire-kb-drift",
+      "title": "vampire kb lines that disagree with kb/design.txt",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [],
+      "notes": [
+        "forms-plan.txt: no bats; design.txt (later): a bat swarm, and the tree has swarm_2",
+        "faces: red since lane vampire-eyes (2026-12-07), morphs.txt and death-screen.txt too",
+        "morphs.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
+      ]
+    },
+    {
+      "id": "cold-ring-hint-dead",
+      "title": "no ring is cold any more: no item reaches the cold_ring hint",
+      "state": "idea",
+      "at": "2026-12-06 18:00",
+      "after": [],
+      "notes": [
+        "animal-ring now changes into the leopard (leopard-game); test_cyborg checks the change"
+      ]
     },
     {
       "id": "ctl-pad-first-press",
@@ -637,425 +1142,6 @@
         "sheet grew to 126 rows for pigeonhole down; kb/3d-pixel wolf pounce rows 29-31 stale"
       ],
       "est": 40
-    },
-    {
-      "id": "flat-order-keyed",
-      "title": "keyed flat sprites (particles, poise bars, nova ring) break flat-first",
-      "state": "idea",
-      "at": "2026-12-07 00:00",
-      "after": [],
-      "notes": [
-        "flat means lit like ground and drawn first (layout.zig:69); keyed flat sprites sort by y",
-        "the order test cannot run in a scene with live particles (kite-flat-order-1 result)",
-        "split the two jobs: a lighting bit apart from the order contract, or fix the comment"
-      ],
-      "est": 40
-    },
-    {
-      "id": "gpu-gate-socket-flake",
-      "title": "gate --gpu: every offscreen run failed to connect (socket missing)",
-      "state": "idea",
-      "at": "2026-12-07 03:10",
-      "after": [],
-      "notes": [
-        "twice after the card-perks merge (load 9, 15); alone, under heavy, two at once: ok",
-        "the third gate --gpu green with no change: a race in ctl --launch's socket wait?"
-      ],
-      "est": 40
-    },
-    {
-      "id": "robot-tops-comptime",
-      "title": "robot.zig tops comptime 1.9 s: over the 2 s decls cap under load",
-      "state": "idea",
-      "at": "2026-12-07 23:00",
-      "after": [],
-      "notes": [
-        "decls at load: robot.zig tops 1941 / 2430 / 2753 ms, gate red over 2000 ms",
-        "README: a slow comptime moves to a host tool (tools/ink.zig writes robot tops already?)",
-        "or the timing bar must not fail when other lanes load the machine"
-      ],
-      "est": 40
-    },
-    {
-      "id": "tri-export-drift",
-      "title": "blender tri export differs between runs, render same",
-      "state": "idea",
-      "at": "2026-12-06 13:07",
-      "after": [],
-      "notes": [
-        "tree-bake lane: a line wrap only, tri differs at line 178553 (bark ring 504,510)",
-        "nondeterminism or an occluded part; px tree renders 0 px different"
-      ],
-      "est": 45
-    },
-    {
-      "id": "perf-window-frames",
-      "title": "perf: window frames miss vsync under machine load",
-      "state": "idea",
-      "at": "2026-12-06 15:10",
-      "after": [],
-      "notes": [
-        "ctl --float: wait max 27 ms, submit max 25 ms at load 4 to 9, cpu 0.4 ms",
-        "measure a window alone (no build running) to see the load share"
-      ],
-      "est": 45
-    },
-    {
-      "id": "bag-walk-slow",
-      "title": "the bag walked whole takes 655 s of the test binary (debug)",
-      "state": "idea",
-      "at": "2026-12-07 12:01",
-      "after": [],
-      "notes": [
-        "measured by lane consumables-3 under load: 556 tests, this one 655 s, all others < 60 s",
-        "Walk.check: shown_once calls thing_at and food_index per place, each runs cells()",
-        "cells once per checked state, or the walk in the explorer artifact (ReleaseSafe)"
-      ],
-      "est": 45
-    },
-    {
-      "id": "review-nits",
-      "title": "review pages and board nits",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "panes stack under ~1500 px: keep LEFT | RIGHT, scale down",
-        "review.js scenes mode; px grade lacks house stamps; no night or motion"
-      ],
-      "est": 50
-    },
-    {
-      "id": "tool-nits",
-      "title": "tool nits: px free, ctl, bless",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "px free: no reserved blank frames, 20 rects only; ctl cannot hide hud",
-        "ctl --launch leaves /tmp files; shot scripts need a creature hold",
-        "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
-      ],
-      "est": 50
-    },
-    {
-      "id": "mechanics-map",
-      "title": "kb/mechanics.txt: one page map of the game systems and their rules",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "levels, statuses, progression, forms, magic, defeat, hands: the rules set so far",
-        "the user 12-07: keep the picture clear, intuitive, never exaggerated"
-      ],
-      "est": 60
-    },
-    {
-      "id": "map-host-tool",
-      "title": "the map as a host tool running map.zig natively",
-      "state": "idea",
-      "at": "2026-12-05 23:30",
-      "after": [],
-      "notes": [
-        "only if 11 s a map edit still hurts"
-      ],
-      "est": 60
-    },
-    {
-      "id": "tube-length-s",
-      "title": "tree_menu.py tube(): radius s on true length",
-      "state": "idea",
-      "at": "2026-12-06 00:00",
-      "after": [],
-      "notes": [
-        "s = along, not i * step: tree changes, a hole at 686,694 (4 px); an art round"
-      ],
-      "est": 60
-    },
-    {
-      "id": "heart-pickup-art",
-      "title": "heart piece world sprite (placeholder is the hud heart cell)",
-      "state": "idea",
-      "at": "2026-12-06 04:00",
-      "after": [],
-      "notes": [
-        "scene.add_heart_pieces draws art.heart_full; a piece shaped cell wants the art method",
-        "the new heart_piece chime has no loudness pin in the sfx tests"
-      ],
-      "est": 60
-    },
-    {
-      "id": "perf-tick-flat",
-      "title": "perf: a tick costs 0.06 ms in debug and fast alike",
-      "state": "idea",
-      "at": "2026-12-06 15:10",
-      "after": [],
-      "notes": [
-        "debug equals ReleaseFast per part: a fixed cost (struct zeroing or copies) dominates",
-        "find it with ctl perf plus perf record on the headless step; kb/perf.txt"
-      ],
-      "est": 60
-    },
-    {
-      "id": "adpcm-lean-bounds",
-      "title": "adpcm codec: lean proof that every decode step stays in i16",
-      "state": "idea",
-      "at": "2026-12-06 21:50",
-      "after": [],
-      "notes": [
-        "sfx-adpcm-1: corner histories plus linearity, argued next to the test",
-        "verify.txt: unbounded input wants lean"
-      ],
-      "est": 60
-    },
-    {
-      "id": "test-time-guard",
-      "title": "per test timing as a zig tool, a guard on slow debug tests",
-      "state": "idea",
-      "at": "2026-12-07 18:28",
-      "after": [],
-      "notes": [
-        "the 665 s bag walk sat in debt 'slow zig build install test' unnoticed for a day",
-        "port agent/drafts/time_tests.py to agent/tools (std only)",
-        "a debug test over ~5 s fails the full gate: make it faster or mark it exhaustive"
-      ],
-      "est": 60
-    },
-    {
-      "id": "code-structure",
-      "title": "code structure: engine names; ui mixes text layout and hud state",
-      "state": "idea",
-      "at": "2026-12-07 22:12",
-      "after": [],
-      "notes": [
-        "done 12-07 (game-folders): tripod drawn vs played split, View, FramePixels, Lookout",
-        "left: engine &base into Queue, SwapChain, Resources; chunk vs block frame names",
-        "ui/: text, fit (base text layout, player words use them) beside ui.zig hud state"
-      ],
-      "est": 60
-    },
-    {
-      "id": "synth-two-voices",
-      "title": "synth: a recipe as two voices at once, clocked breath noise",
-      "state": "idea",
-      "at": "2026-12-07 00:30",
-      "after": [],
-      "notes": [
-        "recipes play one segment at a time: a noise burst over a pitch drop needs breath",
-        "breath noise is always white (lfsr per sample): no low crushed noise under a tone",
-        "found by cyborg-3-4 (cannon, punch, saber layering); tools/sfx.zig could sum two"
-      ],
-      "est": 75
-    },
-    {
-      "id": "sprite-dither-keep",
-      "title": "a sprite drawn with a 4x4 dither share (vampire dusk)",
-      "state": "idea",
-      "at": "2026-12-06 17:30",
-      "after": [],
-      "notes": [
-        "layout.Sprite is x, y, cell, size: no share; px page vampire_night.zig dithers in 2d",
-        "engine change (renderer sprite field or cell bits + shader); the vampire lane waits on it"
-      ],
-      "est": 90
-    },
-    {
-      "id": "specialties-rest",
-      "title": "mob specialties left: lawn patch art, lamp blink, stumble, lawn shove",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "kb/mob-specialties.txt 279-305; check what specialties-art drew",
-        "audit agent/drafts/lost-work.txt"
-      ],
-      "est": 120
-    },
-    {
-      "id": "night-readability",
-      "title": "night readability: the forms and the world go ink",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "the light steps every color 2 down at night",
-        "the sand road reads loud brick red; sunflowers' night glow weak"
-      ],
-      "est": 120
-    },
-    {
-      "id": "ui-icons-tiles",
-      "title": "controls menu action icons, pad glyphs outside controls, share glyph",
-      "state": "idea",
-      "at": "2026-12-06 21:50",
-      "after": [],
-      "notes": [
-        "need new sheet tiles: a band (pixel-art.txt sheet bands)"
-      ],
-      "est": 120
-    },
-    {
-      "id": "player-3d",
-      "title": "player 3d weak spots",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "murky front body, weak thrust wind back, up facing hides the hand",
-        "swing_down's contact frame jumps; old drawn rows 35-40 to clear"
-      ],
-      "est": 150
-    },
-    {
-      "id": "human-tools",
-      "title": "human tools: Ram Boots, Pop Caps, fire",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "decided 2026-12-04 design.txt human; detail in kb/puzzle-tools.txt",
-        "audit agent/drafts/lost-work.txt"
-      ],
-      "est": 180
-    },
-    {
-      "id": "death-screen",
-      "title": "death screen (still air), hands and tree",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "kb/death-screen.txt, kb/hands-tree.txt"
-      ],
-      "est": 180
-    },
-    {
-      "id": "swim",
-      "title": "swim in deep water on stamina; a deeper sea edge; swim strips per form",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "decided 2026-12-04 kb/features.txt 163-164",
-        "strips for human, wolf, cyborg, vampire, leopard",
-        "audit agent/drafts/lost-work.txt"
-      ],
-      "est": 240
-    },
-    {
-      "id": "creatures-later",
-      "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "lamp heron, burning glass, murmuration, the mower reworked, the pike"
-      ],
-      "est": 300
-    },
-    {
-      "id": "comments-pass",
-      "title": "src comment pass: ~1177 comment lines in 139 files",
-      "state": "ready",
-      "at": "2026-12-05 23:20",
-      "after": [],
-      "notes": [
-        "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
-        "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
-        "why lines allowed (the user 2026-12-06)"
-      ]
-    },
-    {
-      "id": "followup-12-06",
-      "title": "follow up: open items and questions from the 2026-12-06 lanes",
-      "state": "ready",
-      "at": "2026-12-06 02:40",
-      "after": [],
-      "notes": [
-        "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
-        "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
-      ]
-    },
-    {
-      "id": "hit-numbers",
-      "title": "hit numbers that pop off and fall, the big ones not huge",
-      "state": "ready",
-      "at": "2026-12-07 01:10",
-      "after": [],
-      "notes": [
-        "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
-        "design.txt affinity line",
-        "audit agent/drafts/lost-work.txt"
-      ]
-    },
-    {
-      "id": "taste-shrink",
-      "title": "shrink taste.txt: it got huge",
-      "state": "ready",
-      "at": "2026-12-07 01:20",
-      "after": [],
-      "notes": [
-        "the user 2026-12-07: \"shrink taste.txt as it got HUGE now\"",
-        "keep every live verdict in the user's words; drop superseded and shipped-and-closed rounds"
-      ]
-    },
-    {
-      "id": "knock-collide",
-      "title": "any knocked body hurts what it hits; knocked into you deals extra",
-      "state": "ready",
-      "at": "2026-12-07 23:00",
-      "after": [],
-      "notes": [
-        "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
-        "audit agent/drafts/lost-work.txt",
-        "Billardo perk after; now only the crab's freewheel bowls a partner"
-      ]
-    },
-    {
-      "id": "verify-explore-numbers",
-      "title": "kb: verify.txt player walk numbers are stale",
-      "state": "idea",
-      "at": "2026-12-06 14:00",
-      "after": [],
-      "notes": [
-        "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
-        "2026-12-06 with the cyborg form; over 20 s: find a reduction",
-        "cyborg arms (12-09) slowed a step ~2x (lane: spear 1.8 to 3.3 s); profile; prints itself"
-      ]
-    },
-    {
-      "id": "test-failed-exit-0",
-      "title": "zig build test printed a failed command but exited 0",
-      "state": "idea",
-      "at": "2026-12-06 17:30",
-      "after": [],
-      "notes": [
-        "specialties-art lane: one run printed failed command .../test with heavy exit 0,",
-        "the rerun passed; a flaky test or a heavy exit code passed wrong; unchecked",
-        "again main 12-06; cyborg-3-5 12-07: explore binary failed, no name; seed alone passed"
-      ]
-    },
-    {
-      "id": "vampire-kb-drift",
-      "title": "vampire kb lines that disagree with kb/design.txt",
-      "state": "idea",
-      "at": "2026-12-06 17:30",
-      "after": [],
-      "notes": [
-        "forms-plan.txt: no bats; design.txt (later): a bat swarm, and the tree has swarm_2",
-        "faces: red since lane vampire-eyes (2026-12-07), morphs.txt and death-screen.txt too",
-        "morphs.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
-      ]
-    },
-    {
-      "id": "cold-ring-hint-dead",
-      "title": "no ring is cold any more: no item reaches the cold_ring hint",
-      "state": "idea",
-      "at": "2026-12-06 18:00",
-      "after": [],
-      "notes": [
-        "animal-ring now changes into the leopard (leopard-game); test_cyborg checks the change"
-      ]
     },
     {
       "id": "dashfx-line-dead",
@@ -1102,6 +1188,67 @@
       ]
     },
     {
+      "id": "adpcm-lean-bounds",
+      "title": "adpcm codec: lean proof that every decode step stays in i16",
+      "state": "idea",
+      "at": "2026-12-06 21:50",
+      "after": [],
+      "notes": [
+        "sfx-adpcm-1: corner histories plus linearity, argued next to the test",
+        "verify.txt: unbounded input wants lean"
+      ],
+      "est": 60
+    },
+    {
+      "id": "ui-icons-tiles",
+      "title": "controls menu action icons, pad glyphs outside controls, share glyph",
+      "state": "idea",
+      "at": "2026-12-06 21:50",
+      "after": [],
+      "notes": [
+        "need new sheet tiles: a band (pixel-art.txt sheet bands)"
+      ],
+      "est": 120
+    },
+    {
+      "id": "south-edge-groups",
+      "title": "south band: edge_groups never used, birch stems stand in the front row",
+      "state": "idea",
+      "at": "2026-12-06 23:59",
+      "after": [],
+      "notes": [
+        "fields.south_row tests y + 3 == h - forest_band (60): y + 3 is always odd (61, 63)",
+        "so the meadow-facing row takes inner_groups with birch; likely meant 61 (forest-floor)"
+      ],
+      "est": 30
+    },
+    {
+      "id": "flat-order-keyed",
+      "title": "keyed flat sprites (particles, poise bars, nova ring) break flat-first",
+      "state": "idea",
+      "at": "2026-12-07 00:00",
+      "after": [],
+      "notes": [
+        "flat means lit like ground and drawn first (layout.zig:69); keyed flat sprites sort by y",
+        "the order test cannot run in a scene with live particles (kite-flat-order-1 result)",
+        "split the two jobs: a lighting bit apart from the order contract, or fix the comment"
+      ],
+      "est": 40
+    },
+    {
+      "id": "synth-two-voices",
+      "title": "synth: a recipe as two voices at once, clocked breath noise",
+      "state": "idea",
+      "at": "2026-12-07 00:30",
+      "after": [],
+      "notes": [
+        "recipes play one segment at a time: a noise burst over a pitch drop needs breath",
+        "breath noise is always white (lfsr per sample): no low crushed noise under a tone",
+        "found by cyborg-3-4 (cannon, punch, saber layering); tools/sfx.zig could sum two"
+      ],
+      "est": 75
+    },
+    {
       "id": "design-cut-check",
       "title": "check main's design.txt cut (2026-12-06) for dropped decision lines",
       "state": "idea",
@@ -1125,144 +1272,16 @@
       ]
     },
     {
-      "id": "afterclap-delay",
-      "title": "Afterclap: how late do hits register, and what lands at once?",
+      "id": "gpu-gate-socket-flake",
+      "title": "gate --gpu: every offscreen run failed to connect (socket missing)",
       "state": "idea",
-      "at": "2026-12-07 02:40",
+      "at": "2026-12-07 03:10",
       "after": [],
       "notes": [
-        "delay in ticks? hit stop at the hit or at the late landing? a cap on stacked hits?",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "field-mouse-senses",
-      "title": "robots lose a hidden player: Field Mouse needs a senses input",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "spotting, herd and stalk read the target directly (robots.zig act, stalk)",
-        "hidden after 1 s in wheat or reeds; the first hit out from behind: Robots.hit from",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "hackles-adds",
-      "title": "Hackles: 'each hit taken during the maul adds 1 to it': 1 of what?",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "damage, hit count or ticks of the maul? no hit cancels it: buildable once this is known",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "haki-px",
-      "title": "Haki: the hitbox grows '1 to 2 px': which, and on which sides?",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "2 px for all, 1 or 2 by weapon, or ahead only (Hits.further)?",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "hand-me-down-what",
-      "title": "Hand-me-down: which specialty does the first hit carry?",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "Edge specialties: hone, guard break, parry refund and reach; only some are hit traits",
-        "after combat-old3 (old three blades) merges",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "health-quarters",
-      "title": "health in quarter hearts: Don't Stop and Short Fuse cost 1/4 and 3/4",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "kb/cards.txt: hearts are numbers inside (quarter hearts and less); code counts halves",
-        "health.zig, hud hearts, lean Health.lean; then both gold perks",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "hush-before-ambience",
-      "title": "Hush Before: insects hush a beat before an attack from behind",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "needs an insects hush input in ambience.sounds (cicadas, set_crickets)",
-        "trigger: a robot's windup out of view or behind the facing; after ambience-unbake",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "lights-out-lamps",
-      "title": "Lights Out: what does a machine with its lamp out do for 3 s?",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "no lamp out rule in robots (blind is the grazer's lawn loss): blind, lost, or only dark?",
-        "the trigger itself (night, riposte, 48 px) is clear",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "perks-wait-systems",
-      "title": "perks waiting on systems: Bank Shot, Short Fuse, Tinder, Grain, more",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "no cyborg cannon or charge levels in src/game; no fire; no Fatigue faces",
-        "Nose: a head turn pose and how near; Parasol: shade known to the sim",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "ring-true-kinds",
-      "title": "Ring True: how do banger, tripod, pigeonhole and kite stagger?",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "built for the plain kinds (Robots.stagger); the others run own state machines",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "slow-soul-finisher",
-      "title": "Slow Soul: 'after a finisher it repeats the finisher': when, where?",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "the image repeats it from where it stands or the player's spot? how late, full damage?",
-        "roll half built (page 2026-12-07-card-perks); this half waits on the answer",
-        "lane card-perks"
-      ]
-    },
-    {
-      "id": "still-frame-chain",
-      "title": "Still Frame: only you move in your hit stop; do hits there add stop?",
-      "state": "idea",
-      "at": "2026-12-07 02:40",
-      "after": [],
-      "notes": [
-        "hit stop freezes the whole tick (Game.step_hands); a blade hit inside it would chain",
-        "build: the player's update alone during own hit stop",
-        "lane card-perks"
-      ]
+        "twice after the card-perks merge (load 9, 15); alone, under heavy, two at once: ok",
+        "the third gate --gpu green with no change: a race in ctl --launch's socket wait?"
+      ],
+      "est": 40
     },
     {
       "id": "hint-under-bag",
@@ -1273,6 +1292,18 @@
       "notes": [
         "noticed in small-game (toast-under-bag): the hint stayed at y 24, the bag covers it"
       ]
+    },
+    {
+      "id": "bag-walk-shelf-key",
+      "title": "bag state walk: its dedupe key leaves out Inventory.shelf",
+      "state": "idea",
+      "at": "2026-12-07 04:30",
+      "after": [],
+      "notes": [
+        "small-game-1: the full key was judged too many states; placements may go unwalked",
+        "find a reduced key that still covers a place per kept item (verify.txt finite tier)"
+      ],
+      "est": 30
     },
     {
       "id": "ctl-kind-slots",
@@ -1321,6 +1352,45 @@
       ]
     },
     {
+      "id": "bag-walk-slow",
+      "title": "the bag walked whole takes 655 s of the test binary (debug)",
+      "state": "idea",
+      "at": "2026-12-07 12:01",
+      "after": [],
+      "notes": [
+        "measured by lane consumables-3 under load: 556 tests, this one 655 s, all others < 60 s",
+        "Walk.check: shown_once calls thing_at and food_index per place, each runs cells()",
+        "cells once per checked state, or the walk in the explorer artifact (ReleaseSafe)"
+      ],
+      "est": 45
+    },
+    {
+      "id": "test-time-guard",
+      "title": "per test timing as a zig tool, a guard on slow debug tests",
+      "state": "idea",
+      "at": "2026-12-07 18:28",
+      "after": [],
+      "notes": [
+        "the 665 s bag walk sat in debt 'slow zig build install test' unnoticed for a day",
+        "port agent/drafts/time_tests.py to agent/tools (std only)",
+        "a debug test over ~5 s fails the full gate: make it faster or mark it exhaustive"
+      ],
+      "est": 60
+    },
+    {
+      "id": "code-structure",
+      "title": "code structure: engine names; ui mixes text layout and hud state",
+      "state": "idea",
+      "at": "2026-12-07 22:12",
+      "after": [],
+      "notes": [
+        "done 12-07 (game-folders): tripod drawn vs played split, View, FramePixels, Lookout",
+        "left: engine &base into Queue, SwapChain, Resources; chunk vs block frame names",
+        "ui/: text, fit (base text layout, player words use them) beside ui.zig hud state"
+      ],
+      "est": 60
+    },
+    {
       "id": "golden-bless-drift",
       "title": "goldens drift: a bless rewrites unrelated files, raises grades",
       "state": "idea",
@@ -1331,6 +1401,19 @@
         "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless (ratchet), reverted by hand",
         "12-08 again: -Dbless rewrote 12 sound lines and cyborg grades 34 to 70; reverted"
       ]
+    },
+    {
+      "id": "robot-tops-comptime",
+      "title": "robot.zig tops comptime 1.9 s: over the 2 s decls cap under load",
+      "state": "idea",
+      "at": "2026-12-07 23:00",
+      "after": [],
+      "notes": [
+        "decls at load: robot.zig tops 1941 / 2430 / 2753 ms, gate red over 2000 ms",
+        "README: a slow comptime moves to a host tool (tools/ink.zig writes robot tops already?)",
+        "or the timing bar must not fail when other lanes load the machine"
+      ],
+      "est": 40
     },
     {
       "id": "replay-stamp-stale",
@@ -1345,40 +1428,6 @@
       ]
     },
     {
-      "id": "shot-status-soaked",
-      "title": "a machine shot's status lands even when a perk soaks the hit",
-      "state": "idea",
-      "at": "2026-12-08 01:20",
-      "after": [],
-      "notes": [
-        "Shots.strike_player: machine_hit returns void; Perks.soaks hides it",
-        "no machine shoots yet"
-      ]
-    },
-    {
-      "id": "shot-wall-air-box",
-      "title": "shots test walls with their air box: stop 10 px early flying up",
-      "state": "idea",
-      "at": "2026-12-08 01:20",
-      "after": [],
-      "notes": [
-        "Shots.strike: first_solid_in(box) at the middle in the air, as the bolt did",
-        "flying down it sinks up px into a wall; the ground box (box + up) would be true"
-      ]
-    },
-    {
-      "id": "thrown-hits-machines",
-      "title": "thrown pots, rocks and scrap hit machines (Pitcher's base)",
-      "state": "idea",
-      "at": "2026-12-08 01:20",
-      "after": [],
-      "notes": [
-        "Carry.step_shot lands on solid or ground only; no machine is hit by a throw yet",
-        "Shots.target(game, box, struck) is the shared query (kb/design.txt shots)",
-        "lane card-perks"
-      ]
-    },
-    {
       "id": "recorder-sim-commands",
       "title": "recorder: node, wear and hit change the sim but are not recorded",
       "state": "idea",
@@ -1388,21 +1437,6 @@
         "src/game/dev/Recorder.zig sim_commands; a recording with them replays wrong",
         "status and level added 12-08 (fallow-scythe)"
       ]
-    },
-    {
-      "id": "combat-bag-hooks",
-      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "weapon-levels-4"
-      ],
-      "notes": [
-        "hooks listed in agent/drafts/combat-spec.txt (Cycle in_hand, Bag arms)",
-        "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
-      ],
-      "est": 50,
-      "prio": 1
     },
     {
       "id": "perk-fire-swift",
@@ -1417,6 +1451,54 @@
         "1 burn stack; burn comes with the fire scroll (scrolls-overhaul)"
       ],
       "est": 60,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "perk-millstone-roll",
+      "title": "class perk: Boulderhead Millstone roll on the charged heavy",
+      "state": "ready",
+      "at": "2026-12-09 02:54",
+      "after": [
+        "combat-maul"
+      ],
+      "notes": [
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "the stone rolls 3 tiles on its rope, knocks all aside, reeled back; art and sounds"
+      ],
+      "est": 300,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "perk-stun",
+      "title": "class perk: Shears stun stacks on back hits",
+      "state": "ready",
+      "at": "2026-12-09 02:54",
+      "after": [
+        "combat-daggers"
+      ],
+      "notes": [
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "stun on Status (Kind u3: 6 of 8), 0.5 s a stack, none added while stunned, lamp dark"
+      ],
+      "est": 180,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "perk-wrecking-ball",
+      "title": "class perk: Well Chain Wrecking ball",
+      "state": "ready",
+      "at": "2026-12-09 02:54",
+      "after": [
+        "combat-chain"
+      ],
+      "notes": [
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "a pulled small machine stays hooked; the next heavy swings it round, then throws it"
+      ],
+      "est": 300,
       "prio": 1,
       "begun": "2026-12-09 02:40"
     },
@@ -1436,6 +1518,37 @@
       "est": 120,
       "prio": 1,
       "begun": "2026-12-09 02:58"
+    },
+    {
+      "id": "combo-sounds",
+      "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
+      "state": "ready",
+      "at": "2026-12-07 01:15",
+      "after": [
+        "hit-numbers"
+      ],
+      "notes": [
+        "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
+      ],
+      "prio": 1
+    },
+    {
+      "id": "combat-bag-hooks",
+      "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
+      "state": "ready",
+      "at": "2026-12-07 02:15",
+      "after": [
+        "combat-spear",
+        "combat-daggers",
+        "combat-maul",
+        "combat-chain"
+      ],
+      "notes": [
+        "hooks listed in agent/drafts/combat-spec.txt (Cycle in_hand, Bag arms)",
+        "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
+      ],
+      "est": 50,
+      "prio": 1
     },
     {
       "id": "ebur-bow",
@@ -1464,7 +1577,7 @@
         "the user 12-07: later, after the new forms"
       ],
       "est": 120,
-      "prio": 3
+      "prio": 4
     },
     {
       "id": "ref-rescan",
@@ -1480,66 +1593,15 @@
       ]
     },
     {
-      "id": "combo-sounds",
-      "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
-      "state": "ready",
-      "at": "2026-12-07 01:15",
-      "after": [
-        "hit-numbers"
-      ],
-      "notes": [
-        "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
-      ]
-    },
-    {
-      "id": "combat-chain",
-      "title": "chain class: motions, blades, sounds, pull, the chain drawn",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "combat-bag-hooks"
-      ],
-      "notes": [
-        "band rows 64-79 cols 104-207",
-        "plan agent/drafts/combat-classes.txt, base merged (combat-spec-1)"
-      ],
-      "prio": 1
-    },
-    {
-      "id": "combat-daggers",
-      "title": "twin daggers class: motions, blades, sounds, back hit x2",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "combat-bag-hooks"
-      ],
-      "notes": [
-        "band rows 32-47 cols 104-207",
-        "plan agent/drafts/combat-classes.txt, base merged (combat-spec-1)"
-      ],
-      "prio": 1
-    },
-    {
-      "id": "combat-maul",
-      "title": "maul class: motions, blades, sounds, wall slam, armor",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "combat-bag-hooks"
-      ],
-      "notes": [
-        "band rows 48-63 cols 104-207; weight field exists",
-        "plan agent/drafts/combat-classes.txt, base merged (combat-spec-1)"
-      ],
-      "prio": 1
-    },
-    {
       "id": "tree-weapon-levels",
       "title": "tree: the four new twigs' words, blade previews, damage per balance",
       "state": "ready",
       "at": "2026-12-07 22:12",
       "after": [
-        "weapon-levels-4",
+        "combat-spear",
+        "combat-daggers",
+        "combat-maul",
+        "combat-chain",
         "weapon-balance"
       ],
       "notes": [
@@ -1566,68 +1628,6 @@
       "prio": 1
     },
     {
-      "id": "combat-spear",
-      "title": "spear class: 5 body motions, blades, sounds, push-apart specialty",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "combat-bag-hooks"
-      ],
-      "notes": [
-        "band rows 16-31 cols 104-207; Weapon row and motion names exist",
-        "plan agent/drafts/combat-classes.txt, base merged (combat-spec-1)"
-      ],
-      "prio": 1
-    },
-    {
-      "id": "perk-stun",
-      "title": "class perk: Shears stun stacks on back hits",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
-      "after": [
-        "combat-daggers"
-      ],
-      "notes": [
-        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-        "stun on Status (Kind u3: 6 of 8), 0.5 s a stack, none added while stunned, lamp dark"
-      ],
-      "est": 180,
-      "prio": 1,
-      "begun": "2026-12-09 02:40"
-    },
-    {
-      "id": "perk-millstone-roll",
-      "title": "class perk: Boulderhead Millstone roll on the charged heavy",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
-      "after": [
-        "combat-maul"
-      ],
-      "notes": [
-        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-        "the stone rolls 3 tiles on its rope, knocks all aside, reeled back; art and sounds"
-      ],
-      "est": 300,
-      "prio": 1,
-      "begun": "2026-12-09 02:40"
-    },
-    {
-      "id": "perk-wrecking-ball",
-      "title": "class perk: Well Chain Wrecking ball",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
-      "after": [
-        "combat-chain"
-      ],
-      "notes": [
-        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-        "a pulled small machine stays hooked; the next heavy swings it round, then throws it"
-      ],
-      "est": 300,
-      "prio": 1,
-      "begun": "2026-12-09 02:40"
-    },
-    {
       "id": "non-machine-mobs",
       "title": "plan non machine mobs (not all enemies are machines)",
       "state": "idea",
@@ -1639,7 +1639,7 @@
       ],
       "postponed": "after every current job (the user 2026-12-08)",
       "est": 120,
-      "prio": 9
+      "prio": 10
     },
     {
       "id": "tree-redo",
@@ -1654,7 +1654,7 @@
       ],
       "postponed": "after every other job (the user 2026-12-08, low prio)",
       "est": 300,
-      "prio": 10
+      "prio": 11
     },
     {
       "id": "generic-features",

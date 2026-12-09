@@ -228,7 +228,7 @@ combat:
   rolls 3 tiles like a wheel knocking everything aside, then is reeled back. Well Chain
   Wrecking ball: a pulled small machine stays on the hook, the next heavy swings it round the
   player through everything near, then lets it fly.
-  Hedge wall as built (the agent's picks 2026-12-09, open to the user's word): the 3 tiles across
+  Hedge wall as built (the agent's picks 2026-12-09, accepted by the user): the 3 tiles across
   the facing at the blade's reach; the player walks through; a bramble whose tile has a machine
   on it snags it and rises once the tile is clear (a machine that stays leaves it bare); the
   look from the bramble cell (3,11), withering darker in its own colors.

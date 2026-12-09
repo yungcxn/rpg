@@ -164,7 +164,8 @@ pub fn work_lines(gpa: std.mem.Allocator, entries: []const Entry) ![]?[]const u8
 }
 
 /// The entries in board order: postponed last, then depth, begun lines oldest first, prio,
-/// estimate, state rank, time stamp, id.
+/// state rank, time stamp, id; the estimate never sorts (the user 2026-12-09: "dont prio with
+/// estimated time, prio with what was started")
 pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
     const lv = try levels(gpa, open.entries);
     if (lv.cyclic != null) return error.Cycle;
@@ -193,9 +194,6 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
                 const qa = ea.prio orelse std.math.maxInt(u8);
                 const qb = eb.prio orelse std.math.maxInt(u8);
                 if (qa != qb) return qa < qb;
-                const ma = ea.est orelse std.math.maxInt(u16);
-                const mb = eb.est orelse std.math.maxInt(u16);
-                if (ma != mb) return ma < mb;
             }
             if (ea.state != eb.state) return rank(ea.state) < rank(eb.state);
             const o = std.mem.order(u8, ea.at, eb.at);
@@ -210,27 +208,26 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
     return .{ .entries = out };
 }
 
-/// ready and idea entries sort by their estimated minutes first (the user 2026-12-07: the
-/// shortest first, so the most gets done), unestimated last
+/// ready and idea entries sort by prio first, unset prio last
 fn startable(state: State) bool {
     return state == .ready or state == .idea;
 }
 
-test "sorted: ready and idea by estimate, shortest first, unestimated last" {
+test "sorted: the estimate never sorts, the oldest first among equals" {
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
     const open: Open = .{ .entries = &.{
-        .{ .id = "none", .title = "t", .state = .ready, .at = "1" },
+        .{ .id = "short", .title = "t", .state = .ready, .at = "3", .est = 10 },
         .{ .id = "long", .title = "t", .state = .ready, .at = "1", .est = 90 },
-        .{ .id = "short", .title = "t", .state = .idea, .at = "2", .est = 10 },
-        .{ .id = "run", .title = "t", .state = .running, .at = "3", .est = 5 },
+        .{ .id = "run", .title = "t", .state = .running, .at = "4", .est = 5 },
+        .{ .id = "none", .title = "t", .state = .ready, .at = "2" },
     } };
     const out = try sorted(arena.allocator(), open);
-    const want = [_][]const u8{ "run", "short", "long", "none" };
+    const want = [_][]const u8{ "run", "long", "none", "short" };
     for (want, out.entries) |id, e| try std.testing.expectEqualStrings(id, e.id);
 }
 
-test "sorted: prio before estimate, unset prio last" {
+test "sorted: prio first, unset prio last" {
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
     const open: Open = .{ .entries = &.{
