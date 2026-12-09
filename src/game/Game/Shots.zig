@@ -20,13 +20,16 @@ pub const max = 16;
 pub const Side = enum(u1) { player, machine };
 
 pub const Kind = enum(u8) {
-    // the spark scroll's bolt
-    spark,
+    // A Billion Volt's forked bolts: they charge what they hit and jump on to charged mobs
+    fork,
+    fork_big,
     // the moon sword's level 3 heavy: a slow wide slash slowing every body it passes
     moon,
     // the mist a moon sword swing leaves (kb/design.txt moon sword): level 1 thin, then full
     mist_thin,
     mist,
+    // Back To Ashes' inferno bomb: lobbed a short way, it bursts where it comes down
+    inferno,
 };
 
 /// a status a shot leaves on a body: `ticks` a stack, up to `max` (one more on a weak mob)
@@ -47,6 +50,12 @@ pub const Spec = struct {
     // a cloud harms nothing: it leaves its status on each body once, passes bodies, objects
     // and walls and fades out with its curve (drawn as puffs, view/scene.zig)
     cloud: bool = false,
+    // a bomb: it stops at a wall, the first body or the end of its flight and bursts there
+    // (Fire.blast) instead of hitting
+    blast: bool = false,
+    // a forked bolt: from a mob it hits it jumps on this many times, each to the nearest
+    // charged mob in reach (Thunder.jump)
+    jumps: u2 = 0,
     launch: ?sfx.Sfx = null,
     hit: ?sfx.Sfx = null,
     trail: particles.Kind,
@@ -55,18 +64,8 @@ pub const Spec = struct {
 };
 
 pub const specs = std.EnumArray(Kind, Spec).init(.{
-    .spark = .{
-        .speeds = &steady(3.5, 45),
-        .along = 6,
-        .across = 6,
-        .up = 10,
-        .poise = combat.bolt_poise,
-        .launch = .bolt,
-        .hit = .bolt_hit,
-        .trail = .trail,
-        .shards = .spark,
-        .glow_z = 20,
-    },
+    .fork = fork_of(1),
+    .fork_big = fork_of(2),
     .moon = .{
         .speeds = &ramp(2.4, 0.8, 70),
         .along = 6,
@@ -83,7 +82,35 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
     },
     .mist_thin = mist_of(.{ .kind = .slow, .ticks = 2 * 60, .max = 1 }),
     .mist = mist_of(full_mist),
+    .inferno = .{
+        .speeds = &ramp(2.6, 1.0, 18),
+        .along = 8,
+        .across = 8,
+        .up = 8,
+        .blast = true,
+        .launch = .inferno_throw,
+        .trail = .ember,
+        .shards = .ember,
+        .glow_z = 10,
+    },
 });
+
+fn fork_of(comptime jumps: u2) Spec {
+    return .{
+        .speeds = &steady(3.5, 45),
+        .along = 6,
+        .across = 6,
+        .up = 10,
+        .poise = combat.bolt_poise,
+        .status = .{ .kind = .charge, .ticks = Status.rules.get(.charge).ticks, .max = 3 },
+        .jumps = jumps,
+        .launch = .bolt,
+        .hit = .bolt_hit,
+        .trail = .trail,
+        .shards = .spark,
+        .glow_z = 20,
+    };
+}
 
 // the moon sword's mist drifts a little forward, slowing to a stop as it fades (the user
 // 2026-12-08: "a bit projectily"), about 20 px over 2 s
@@ -221,6 +248,12 @@ pub fn step(game: *Game) void {
         const spec = specs.get(s.kind[i]);
         const at = s.pos[i];
         const ground = [2]f32{ at[0], at[1] + spec.up };
+        if (spec.blast) {
+            const damage = s.damage[i];
+            s.kill(i);
+            Game.Fire.blast(game, ground, damage);
+            continue;
+        }
         game.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
         game.parts.burst(spec.shards, ground, spec.glow_z, 3, 1, 0.8);
         if (spec.hit) |sound| game.play_at(sound, at[0]);
@@ -236,6 +269,11 @@ fn strike(game: *Game, i: usize) bool {
     if (spec.cloud) {
         settle(game, i, spec);
         return false;
+    }
+    if (spec.blast) {
+        const last = s.age[i] + 1 >= spec.speeds.len;
+        return last or world_mod.first_solid_in(&game.solid, b) != null or
+            target(game, b, s.struck[i]) != null;
     }
     if (world_mod.first_solid_in(&game.solid, b) != null) return true;
     if (s.side[i] == .machine) return strike_player(game, i, spec);
@@ -255,6 +293,7 @@ fn strike(game: *Game, i: usize) bool {
                 _ = Hits.hit_robot(game, r, s.damage[i], spec.poise, s.back(i), spec.hit.?);
                 _ = inflict(game, r, spec);
                 s.struck[i].set(r);
+                if (spec.jumps > 0) Game.Thunder.jump(game, r, spec.jumps, s.damage[i]);
             },
         }
         if (s.pierce[i] == 0) return true;
@@ -320,14 +359,14 @@ const t = std.testing;
 
 test "shots: a steady one flies straight and runs out, the oldest makes room" {
     var s: Shots = .{};
-    s.spawn(.spark, .player, .{ 10, 10 }, .{ 1, 0 }, 1);
+    s.spawn(.fork, .player, .{ 10, 10 }, .{ 1, 0 }, 1);
     s.fly();
-    const speed = specs.get(.spark).speeds[1];
+    const speed = specs.get(.fork).speeds[1];
     try t.expectEqual([2]f32{ 10 + speed, 10 }, s.pos[0]);
-    for (0..specs.get(.spark).speeds.len) |_| s.fly();
+    for (0..specs.get(.fork).speeds.len) |_| s.fly();
     try t.expectEqual(@as(usize, 0), s.n);
 
-    for (0..max + 1) |shot| s.spawn(.spark, .player, .{ @floatFromInt(shot), 0 }, .{ 0, 1 }, 1);
+    for (0..max + 1) |shot| s.spawn(.fork, .player, .{ @floatFromInt(shot), 0 }, .{ 0, 1 }, 1);
     try t.expectEqual(@as(usize, max), s.n);
     try t.expectEqual(@as(f32, 1), s.pos[0][0]);
     s.kill(2);
@@ -402,8 +441,8 @@ test "shots: a spark stops at the first machine" {
     var g = Game.init_plain(&world_mod.overworld);
     const m = two_grazers(&g);
     const hp = g.robots.hp[0];
-    g.shots.spawn(.spark, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
-    for (0..specs.get(.spark).speeds.len) |_| step(&g);
+    g.shots.spawn(.fork, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
+    for (0..specs.get(.fork).speeds.len) |_| step(&g);
     try t.expectEqual(hp - 1, g.robots.hp[0]);
     try t.expectEqual(hp, g.robots.hp[1]);
     try t.expectEqual(@as(usize, 0), g.shots.n);
@@ -412,17 +451,17 @@ test "shots: a spark stops at the first machine" {
 test "shots: a machine's shot hurts the player, not while the player is spared" {
     var g = Game.init_plain(&world_mod.overworld);
     const feet = g.player.feet_middle();
-    const up = specs.get(.spark).up;
+    const up = specs.get(.fork).up;
     const health = g.health;
     g.hurt_cool = 60_000;
-    g.shots.spawn(.spark, .machine, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
+    g.shots.spawn(.fork, .machine, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
     for (0..12) |_| step(&g);
     try t.expectEqual(health, g.health);
     try t.expectEqual(@as(usize, 1), g.shots.n);
 
     g.hurt_cool = 0;
     g.shots.n = 0;
-    g.shots.spawn(.spark, .machine, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
+    g.shots.spawn(.fork, .machine, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
     for (0..12) |_| step(&g);
     try t.expectEqual(health - 2, g.health);
     try t.expectEqual(@as(usize, 0), g.shots.n);

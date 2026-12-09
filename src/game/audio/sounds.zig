@@ -19,6 +19,9 @@ const dreck = @import("sounds/dreck.zig");
 const robots = @import("sounds/robots.zig");
 const fatigue = @import("sounds/fatigue.zig");
 const hedge = @import("sounds/hedge.zig");
+const charge = @import("sounds/charge.zig");
+const fire = @import("sounds/fire.zig");
+const thunder = @import("sounds/thunder.zig");
 const drift = @import("sounds/drift.zig");
 const weapons = @import("sounds/weapons.zig");
 const world = @import("sounds/world.zig");
@@ -266,6 +269,16 @@ pub const Sfx = enum {
     hedge_rise,
     thorn_snag,
     hedge_wither,
+    burn_crackle,
+    charge_zap,
+    fire_nova,
+    ignite,
+    inferno_throw,
+    inferno_blast,
+    inferno_ready,
+    strike_call,
+    thunder_ready,
+    lightning_strike,
 };
 
 const families = .{
@@ -276,6 +289,9 @@ const families = .{
     robots,
     fatigue,
     hedge,
+    charge,
+    fire,
+    thunder,
     drift,
     wolf,
     cyborg,

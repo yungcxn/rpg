@@ -84,7 +84,7 @@ fn rows(w: Weapon) []const Row {
             .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },
             .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
         },
-        .spark, .burst, .claws, .strikes => &.{},
+        .thunder, .fire, .claws, .strikes => &.{},
         .scythe, .dreck, .spear => &.{},
         .beam_blue, .beam_red, .beam_green, .cannon, .punch => &.{},
         .daggers => &.{},

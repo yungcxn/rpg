@@ -10,6 +10,7 @@ const View = @import("View.zig");
 const Lantern = @import("../../Game/Lantern.zig");
 const VampireChange = @import("../../Game/VampireChange.zig");
 const Leopard = @import("../../Game/Leopard.zig");
+const zaps = @import("zaps.zig");
 const lighting = @import("../../land/lighting.zig");
 const items = @import("../../player/items.zig");
 const ambience = @import("../../audio/ambience.zig");
@@ -23,13 +24,22 @@ const Uses = @import("../../Game/Uses.zig");
 
 const ShotLight = struct { radius: f32, color: u32 };
 const shot_lights = std.EnumArray(Game.Shots.Kind, ShotLight).init(.{
-    .spark = .{ .radius = 14, .color = 0x90d8ff },
+    .fork = .{ .radius = 14, .color = 0x90d8ff },
+    .fork_big = .{ .radius = 18, .color = 0xa8e0ff },
     .moon = .{ .radius = 18, .color = 0xc8e0ff },
     .mist_thin = .{ .radius = 0, .color = 0 },
     .mist = .{ .radius = 0, .color = 0 },
+    .inferno = .{ .radius = 30, .color = 0xffa040 },
 });
 
 const saber_light_radius = 44;
+// a fire nova's or the inferno's ring lights the ground warm for its first ticks
+const fire_flash_ticks = 6;
+const fire_light_radius = 48;
+const fire_color = 0xffa040;
+// a thunder strike lights the ground white blue for its flash
+const strike_light_radius = 72;
+const strike_color = 0xd8f0ff;
 const saber_color = 0xb0f0ff;
 
 const arc_flash_ticks = 4;
@@ -116,6 +126,28 @@ pub fn lights(
         n += 1;
     };
 
+    if (game.ring.fire and game.ring.age < fire_flash_ticks and n < out.len) {
+        out[n] = .{
+            .x = game.ring.at[0],
+            .y = game.ring.at[1],
+            .radius = fire_light_radius,
+            .color = fire_color,
+        };
+        n += 1;
+    }
+    if (game.thunder.flash_left > 0 and n < out.len) {
+        out[n] = .{
+            .x = game.thunder.flash_at[0],
+            .y = game.thunder.flash_at[1],
+            .radius = strike_light_radius,
+            .color = strike_color,
+        };
+        n += 1;
+    }
+    for (game.zaps.arcs) |a| if (zaps.light(a)) |l| if (n < out.len) {
+        out[n] = l;
+        n += 1;
+    };
     if (VampireChange.light(game, me)) |l| if (n < out.len) {
         out[n] = l;
         n += 1;

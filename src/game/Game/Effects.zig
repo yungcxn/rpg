@@ -16,6 +16,8 @@ pub const ember_every = 30;
 // a slowed machine's mist: one wisp this many ticks apart, halved with two stacks
 const status_mist_every = 12;
 const status_sap_every = 18;
+const status_ember_every = 9;
+const status_spark_every = 24;
 pub const zap_extra = 4;
 pub const arc_z = 5;
 pub const contact_px = 6;
@@ -180,7 +182,8 @@ pub fn spawn_embers(self: *Game) void {
 }
 
 // a machine under a status sheds its own particles, more a stack: the moon's cold mist
-// sinking off its body, Fallow's sap dripping from it
+// sinking off its body, Fallow's sap dripping from it, embers rising off a burning one, sparks
+// crawling on a charged one
 pub fn spawn_status_parts(self: *Game) void {
     const p = &self.parts;
     const r = &self.robots;
@@ -199,6 +202,17 @@ pub fn spawn_status_parts(self: *Game) void {
             const at = [2]f32{ b[0] + p.range(1, b[2] - 1), b[1] + b[3] };
             const v = [3]f32{ p.range(-0.05, 0.05), 0, 0 };
             p.emit(.sap, at, p.range(b[3] * 0.3, b[3] * 0.7), v);
+        }
+        const fire: u32 = self.statuses.stacks(c, .burn);
+        if (fire > 0 and (self.tick + i * 2) % (status_ember_every / fire) == 0) {
+            const at = [2]f32{ b[0] + p.range(1, b[2] - 1), b[1] + b[3] };
+            const v = [3]f32{ p.range(-0.06, 0.06), 0, p.range(0.25, 0.5) };
+            p.emit(.ember, at, p.range(b[3] * 0.4, b[3] * 0.9), v);
+        }
+        const charged: u32 = self.statuses.stacks(c, .charge);
+        if (charged > 0 and (self.tick + i * 7) % (status_spark_every / charged) == 0) {
+            const at = [2]f32{ b[0] + p.range(0, b[2]), b[1] + b[3] };
+            p.burst(.zap, at, p.range(b[3] * 0.3, b[3]), 2, 0.6, 1.0);
         }
     }
 }

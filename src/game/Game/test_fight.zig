@@ -186,10 +186,10 @@ test "a bolt flies from the spark scroll and hits a robot down the line; it cost
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     _ = robot_target(&g, 70);
-    g.player.weapon = .spark;
+    g.player.weapon = .thunder;
     g.step(press(.attack));
-    try t.expectEqual(combat.Cast.bolt, g.player.spec().cast);
-    try t.expectEqual(@as(f32, combat.max_mana - combat.spec(.spark, .light1).mana), g.mana);
+    try t.expectEqual(combat.Cast.fork, g.player.spec().cast);
+    try t.expectEqual(@as(f32, combat.max_mana - combat.spec(.thunder, .light1).mana), g.mana);
     var flew = false;
     for (0..60) |_| {
         g.step(.empty);
@@ -256,11 +256,11 @@ test "the nova hits every robot around the player" {
     var g = Game.init_plain(&world_mod.overworld);
     _ = robot_target(&g, 20);
     g.player.mode = .attack;
-    g.player.weapon = .burst;
+    g.player.weapon = .fire;
     g.player.move = .light1;
-    g.player.mode_ticks = combat.spec(.burst, .light1).windup;
+    g.player.mode_ticks = combat.spec(.fire, .light1).windup;
     Hits.cast(&g, .nova);
-    const left = grazer.hp - combat.spec(.burst, .light1).damage;
+    const left = grazer.hp - combat.spec(.fire, .light1).damage;
     try t.expectEqual(@as(u8, left), g.robots.hp[0]);
 }
 
@@ -375,7 +375,7 @@ test "juice: a parry clangs and flashes, a bolt bursts where it lands, the nova 
     }
     try t.expect(flashed and clang);
     var b = Game.init_plain(&world_mod.overworld);
-    b.player.weapon = .spark;
+    b.player.weapon = .thunder;
     b.step(press(.attack));
     var popped = false;
     for (0..80) |_| {

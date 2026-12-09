@@ -9,6 +9,8 @@ const input = @import("../player/input.zig");
 const particles = @import("../land/particles.zig");
 const flora = @import("../land/flora.zig");
 const tripod = @import("scene/tripod.zig");
+const zaps = @import("scene/zaps.zig");
+const thunder = @import("scene/thunder.zig");
 const Dir = art.Dir;
 const Dynamic = @import("scene/dynamic.zig");
 const key_bias = Dynamic.key_bias;
@@ -94,6 +96,8 @@ pub fn sprites(
     player_sprites.add_ripple(&dyn, game, look);
     add_objects(&dyn, game, cam, view);
     add_hedges(&dyn, game, cam, view);
+    zaps.add(&dyn, game);
+    thunder.add(&dyn, game);
     add_dummy(&dyn, game, cam, view);
     add_robots(&dyn, game, cam, view);
     add_loose(&dyn, game, cam, view);
@@ -126,10 +130,12 @@ pub fn sprites(
 
 // a cloud shows as its puffs and the moon slash as its crescent (add_crescent): no frames
 const shot_frames = std.EnumArray(Game.Shots.Kind, []const u32).init(.{
-    .spark = &art.bolt,
+    .fork = &art.bolt,
+    .fork_big = &art.bolt,
     .moon = &.{},
     .mist_thin = &.{},
     .mist = &.{},
+    .inferno = &art.inferno,
 });
 
 fn add_shots(dyn: *Dynamic, game: *const Game) void {
@@ -144,13 +150,22 @@ fn add_shots(dyn: *Dynamic, game: *const Game) void {
             continue;
         }
         const frames = shot_frames.get(shots.kind[i]);
-        const lift = Game.Shots.specs.get(shots.kind[i]).up;
+        const spec = Game.Shots.specs.get(shots.kind[i]);
+        const lift = spec.up + if (spec.blast) lob(shots.age[i], spec.speeds.len) else 0;
         const b = shots.pos[i];
         const at = [2]f32{ b[0] - tile_px / 2, b[1] - tile_px / 2 - lift };
         const frame = frames[game.tick / shot_frame_ticks % frames.len];
         dyn.add_keyed(art.sprite(at[0], at[1], frame, 1, 1), b[1] + lift);
     }
 }
+
+// a lobbed bomb's height over its flight: up and down again, highest halfway
+fn lob(age: u16, life: usize) f32 {
+    const f = @as(f32, @floatFromInt(age)) / @as(f32, @floatFromInt(life));
+    return lob_px * @sin(std.math.pi * f);
+}
+
+const lob_px = 10;
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
 fn add_crescent(dyn: *Dynamic, game: *const Game, i: usize) void {
@@ -207,7 +222,9 @@ fn add_nova(dyn: *Dynamic, game: *const Game) void {
     const center = game.ring.at;
     const at = [2]f32{ center[0] - 1.5 * tile_px, center[1] - 1.5 * tile_px - nova_lift };
     const nova_frames = if (game.ring.is_howl) art.howl else art.nova;
-    const ring = art.sprite(at[0], at[1], nova_frames[frame], 3, 3);
+    var cell: art.Cell = @bitCast(nova_frames[frame]);
+    if (game.ring.fire) cell.tint = @backingInt(art.Tint.burn);
+    const ring = art.sprite(at[0], at[1], @bitCast(cell), 3, 3);
     dyn.add_keyed(art.flat(ring), center[1] + tile_px);
 }
 

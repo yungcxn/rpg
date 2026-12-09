@@ -13,6 +13,8 @@ const tripod = @import("../machines/tripod.zig");
 const Effects = @import("Effects.zig");
 const Fallow = @import("Fallow.zig");
 const Dreck = @import("Dreck.zig");
+const Fire = @import("Fire.zig");
+const Thunder = @import("Thunder.zig");
 const Carry = @import("Carry.zig");
 const Game = @import("../Game.zig");
 const Dummy = @import("Dummy.zig");
@@ -298,6 +300,33 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
     try std.testing.expect(combat.classes.get(.great).guard_break);
 }
 
+/// every body within `radius` of `at` takes a blast: the dummy, the machines, the objects; the
+/// machines still standing after it, as bits
+pub fn burst_at(self: *Game, at: [2]f32, radius: f32, damage: u8, poise: u8) u16 {
+    const near = struct {
+        fn in(a: [2]f32, b: [2]f32, r: f32) bool {
+            const dx = a[0] - b[0];
+            const dy = a[1] - b[1];
+            return dx * dx + dy * dy < r * r;
+        }
+    }.in;
+    const b = Dummy.body(self.world.dummy);
+    if (near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, at, radius)) {
+        hit_dummy(self, if (b[0] + b[2] / 2 > at[0]) 1 else -1, damage, 0);
+    }
+    var standing: u16 = 0;
+    for (0..self.robots.n) |i| {
+        if (!self.robots.alive(i) or !near(self.robots.middle(i), at, radius)) continue;
+        _ = hit_robot(self, i, damage, poise, at, .clank);
+        if (self.robots.alive(i)) standing |= @as(u16, 1) << @intCast(i);
+    }
+    for (self.world.obj_pos, 0..) |p, i| {
+        if (self.gone.isSet(i) or !near(.{ p[0] + 8, p[1] + 10 }, at, radius)) continue;
+        _ = hit_object(self, i);
+    }
+    return standing;
+}
+
 // a landed parry: the class's stamina back, its lunge reaching further for a while
 pub fn parried(self: *Game) void {
     const w = self.player.fighter();
@@ -347,39 +376,19 @@ pub fn cast(self: *Game, c: combat.Cast) void {
     switch (c) {
         // the cannon's shot flies with its art (Game/Cyborg.zig drawn); until then no arm casts it
         .none, .shot => {},
-        .bolt => {
-            const d = facing_vec(self.player.dir);
-            const up = Shots.specs.get(.spark).up;
-            const at = [2]f32{ mid[0] + d[0] * bolt_out, mid[1] - up + d[1] * bolt_out };
-            Shots.shoot(self, .spark, .player, at, d, s.damage);
-        },
+        .fork => Thunder.fork(self, .fork),
+        .fork_big => Thunder.fork(self, .fork_big),
+        .strike => Thunder.call(self, false),
+        .strike_big => Thunder.call(self, true),
         .nova => {
-            const r = nova_radius;
-            const near = struct {
-                fn in(a: [2]f32, b: [2]f32) bool {
-                    const dx = a[0] - b[0];
-                    const dy = a[1] - b[1];
-                    return dx * dx + dy * dy < r * r;
-                }
-            }.in;
             self.ring.start(mid, false);
             self.parts.burst(.spark, mid, 4, nova_sparks, 1.8, 1.2);
             self.sounds.insert(.nova);
             self.shake = shake_ticks;
-            const b = Dummy.body(self.world.dummy);
-            if (near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, mid)) {
-                hit_dummy(self, if (b[0] + b[2] / 2 > mid[0]) 1 else -1, s.damage, 0);
-            }
-            for (0..self.robots.n) |i| {
-                if (self.robots.alive(i) and near(self.robots.middle(i), mid)) {
-                    _ = hit_robot(self, i, s.damage, s.poise, mid, .clank);
-                }
-            }
-            for (self.world.obj_pos, 0..) |p, i| {
-                if (self.gone.isSet(i) or !near(.{ p[0] + 8, p[1] + 10 }, mid)) continue;
-                _ = hit_object(self, i);
-            }
+            _ = burst_at(self, mid, nova_radius, s.damage, s.poise);
         },
+        .fire_nova => Fire.nova(self, mid),
+        .inferno => Fire.throw(self),
         .howl => {
             self.ring.start(mid, true);
             self.sounds.insert(.howl);

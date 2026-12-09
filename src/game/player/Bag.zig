@@ -416,7 +416,7 @@ const all_left = [_]items.Item{ .lantern, .moon_ring, .plated_ring, .blood_ring,
 test "exhaustive: the bag: every lift and drop keeps each thing once, reaches every order" {
     try exhaustive.optimized_only();
     const t = std.testing;
-    const scrolls = [_]items.Item{ .spark_scroll, .burst_scroll };
+    const scrolls = [_]items.Item{ .thunder_scroll, .fire_scroll };
     for ([_]u8{ 0, 1, items.bag_slots }) |stacks| for (0..all_left.len + 1) |owned| {
         const left = try Walk.run(Walk.owning(all_left[0..owned], stacks), .left);
         try t.expectEqual(Walk.legal_lefts(owned), left.lefts);
@@ -533,7 +533,7 @@ test "the bag: a left item set down in the grid stays at that place, food shifts
 
 test "the bag: a ring refused on the right row, set down on food goes to the grid; E eats" {
     const t = std.testing;
-    var inv = Walk.owning(&.{ .moon_ring, .spark_scroll }, 2);
+    var inv = Walk.owning(&.{ .moon_ring, .thunder_scroll }, 2);
     var bag: Bag = .{ .at = 0 };
     try t.expectEqual(Event.lifted, bag.press(&inv));
     bag.at = first_right;
@@ -551,7 +551,7 @@ test "the bag: a ring refused on the right row, set down on food goes to the gri
     bag.at = first_right;
     try t.expectEqual(Event.dropped, bag.press(&inv));
     const W = combat.Weapon;
-    const want = [_]W{ .spark, .rusty, .great, .saber, .moon, .scythe, .dreck };
+    const want = [_]W{ .thunder, .rusty, .great, .saber, .moon, .scythe, .dreck };
     try t.expectEqualSlices(W, &want, inv.right.owned());
 }
 

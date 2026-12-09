@@ -74,7 +74,7 @@ const into_thorns = "hold right\nstep 150";
 const dashes = "hold right\n" ++ times("tap roll\nstep 45\n", 3) ++ "release\nstep 30";
 const three_swipes = times("tap attack\nstep 30\n", 3);
 
-fn times(comptime s: []const u8, comptime n: usize) []const u8 {
+pub fn times(comptime s: []const u8, comptime n: usize) []const u8 {
     var out: []const u8 = "";
     for (0..n) |_| out = out ++ s;
     return out;

@@ -63,7 +63,7 @@ pub const ramps = [16]Ramp{
 
 // status tints (kb/design.txt status tints): each color of a tinted sprite swaps for another of
 // the 16, by the tint's map. a cell carries one in 3 bits (Cell.tint), none draws it as is
-pub const Tint = enum(u3) { none, cold, sap, grime };
+pub const Tint = enum(u3) { none, cold, sap, grime, burn, charge };
 
 // slowed (the moon's mist) one step toward sky and blue: warm hues go to their cold neighbour,
 // the cold ones and the extremes stay. indexed by `Color`
@@ -86,6 +86,20 @@ pub const grime = [16]Color{
     .orange, .orange, .wine, .navy, .red,  .sand, .sand, .snow,
 };
 
+// burning (the fire scroll) toward the fire: hues to red and orange, lights to sand and peach,
+// the darks to wine; ink and the snow glints stay. indexed by `Color`
+pub const burn = [16]Color{
+    .clear, .ink,   .red,  .wine, .orange, .orange, .rust,  .sand,
+    .sand,  .peach, .wine, .rust, .orange, .sand,   .peach, .snow,
+};
+
+// charged (the thunder scroll) one step lighter toward the spark: hues to sky and sand, the
+// lights to snow, the darks to blue and purple; ink stays. indexed by `Color`
+pub const charge = [16]Color{
+    .clear, .ink,  .purple, .blue, .pink, .sand, .sky,  .sand,
+    .snow,  .snow, .blue,   .sky,  .snow, .snow, .snow, .snow,
+};
+
 pub fn map_of(t: Tint) [16]Color {
     return switch (t) {
         .none => same: {
@@ -96,6 +110,8 @@ pub fn map_of(t: Tint) [16]Color {
         .cold => cold,
         .sap => sap,
         .grime => grime,
+        .burn => burn,
+        .charge => charge,
     };
 }
 

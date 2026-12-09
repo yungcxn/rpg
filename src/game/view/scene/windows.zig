@@ -438,7 +438,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     for ([_]items.Item{ .moon_ring, .plated_ring, .blood_ring, .animal_ring }) |it| {
         _ = g.inventory.add(it, 1);
     }
-    for ([_]items.Item{ .spark_scroll, .burst_scroll }) |it| _ = g.inventory.add(it, 1);
+    for ([_]items.Item{ .thunder_scroll, .fire_scroll }) |it| _ = g.inventory.add(it, 1);
     g.ui.bag = .{ .open = true };
     for ([_]bool{ false, true }) |glyphs| for (0..Bag.places) |p| {
         look = .{ .pad_glyphs = glyphs };

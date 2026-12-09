@@ -92,7 +92,7 @@ test "dev start: every ring and scroll, the moon-ring active; a fresh start owns
     const g = Game.init(&world_mod.overworld);
     if (!@import("../player/tree.zig").dev_start) return;
     try t.expectEqual(@as(?@import("../player/items.zig").Item, .moon_ring), g.inventory.held());
-    try t.expect(g.inventory.arms().contains(.spark) and g.inventory.arms().contains(.burst));
+    try t.expect(g.inventory.arms().contains(.thunder) and g.inventory.arms().contains(.fire));
     try t.expect(g.tree.branch_open(.vampire));
     var f = Game.init_plain(&world_mod.overworld);
     f.step(.empty);
