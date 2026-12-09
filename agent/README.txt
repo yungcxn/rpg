@@ -184,7 +184,7 @@ status (agent/):
 - taste.txt: the user's verdicts in their words (text: quotes).
 - json files are pretty printed, one field a line, so diffs stay small.
 - drafts/: raw outputs of old jobs that open entries point at (linecap skips them).
-- scratch/ (temporary files) and pages/ (review pages) are git ignored.
+- scratch/ (temporary files), pages/ (review pages) and handoff.txt (rules.txt) are git ignored.
 
 playbooks: next (the self-planning loop), art (every visual, the critic role, guards),
 3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (explorer, lean,
