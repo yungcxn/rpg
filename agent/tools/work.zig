@@ -34,6 +34,9 @@ pub const Entry = struct {
     // the topic order (the user 2026-12-08: weapons and leveling, then the morphs, then magic):
     // lower first, unset last
     prio: ?u8 = null,
+    // when the line of work it belongs to began (the user 2026-12-09: "finishing first what was
+    // started - fully"): set as it starts running, handed on to its follow ups
+    begun: ?[]const u8 = null,
 };
 pub const Open = struct { entries: []const Entry = &.{} };
 
@@ -137,16 +140,41 @@ fn index_of(entries: []const Entry, id: []const u8) ?usize {
     return null;
 }
 
-/// The entries in board order: postponed last, then depth, prio, estimate, state rank, time
-/// stamp, id.
+/// Each entry's line of work: its own begun, or the earliest begun of the entries waiting on it,
+/// so what a started line needs first sorts with it.
+pub fn work_lines(gpa: std.mem.Allocator, entries: []const Entry) ![]?[]const u8 {
+    const begun = try gpa.alloc(?[]const u8, entries.len);
+    for (entries, begun) |e, *b| b.* = e.begun;
+    var changed = true;
+    var pass: usize = 0;
+    while (changed and pass <= entries.len) : (pass += 1) {
+        changed = false;
+        for (entries, 0..) |e, i| {
+            const mine = begun[i] orelse continue;
+            for (e.after) |a| {
+                const j = index_of(entries, a) orelse continue;
+                if (begun[j] == null or std.mem.order(u8, mine, begun[j].?) == .lt) {
+                    begun[j] = mine;
+                    changed = true;
+                }
+            }
+        }
+    }
+    return begun;
+}
+
+/// The entries in board order: postponed last, then depth, begun lines oldest first, prio,
+/// estimate, state rank, time stamp, id.
 pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
     const lv = try levels(gpa, open.entries);
     if (lv.cyclic != null) return error.Cycle;
+    const line = try work_lines(gpa, open.entries);
     const idx = try gpa.alloc(usize, open.entries.len);
     for (idx, 0..) |*x, i| x.* = i;
     const Ctx = struct {
         entries: []const Entry,
         level: []const u8,
+        line: []const ?[]const u8,
         fn less(c: @This(), a: usize, b: usize) bool {
             const ea = c.entries[a];
             const eb = c.entries[b];
@@ -154,6 +182,13 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
             const pb = eb.postponed != null;
             if (pa != pb) return pb;
             if (c.level[a] != c.level[b]) return c.level[a] < c.level[b];
+            const la = c.line[a];
+            const lb = c.line[b];
+            if ((la == null) != (lb == null)) return la != null;
+            if (la != null) {
+                const o = std.mem.order(u8, la.?, lb.?);
+                if (o != .eq) return o == .lt;
+            }
             if (startable(ea.state) and startable(eb.state)) {
                 const qa = ea.prio orelse std.math.maxInt(u8);
                 const qb = eb.prio orelse std.math.maxInt(u8);
@@ -168,7 +203,8 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
             return std.mem.order(u8, ea.id, eb.id) == .lt;
         }
     };
-    std.mem.sort(usize, idx, Ctx{ .entries = open.entries, .level = lv.level }, Ctx.less);
+    const ctx: Ctx = .{ .entries = open.entries, .level = lv.level, .line = line };
+    std.mem.sort(usize, idx, ctx, Ctx.less);
     const out = try gpa.alloc(Entry, idx.len);
     for (idx, out) |i, *e| e.* = open.entries[i];
     return .{ .entries = out };
@@ -205,6 +241,45 @@ test "sorted: prio before estimate, unset prio last" {
     const out = try sorted(arena.allocator(), open);
     const want = [_][]const u8{ "weapon", "morph", "short" };
     for (want, out.entries) |id, e| try std.testing.expectEqualStrings(id, e.id);
+}
+
+test "sorted: a begun line first, the oldest line first, and what it waits on with it" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const open: Open = .{ .entries = &.{
+        .{ .id = "top", .title = "t", .state = .ready, .at = "1", .est = 10, .prio = 0 },
+        .{ .id = "later", .title = "t", .state = .ready, .at = "1", .est = 90, .begun = "3" },
+        .{ .id = "first", .title = "t", .state = .ready, .at = "1", .est = 90, .begun = "2" },
+        .{ .id = "needed", .title = "t", .state = .ready, .at = "1", .est = 300, .prio = 9 },
+        .{
+            .id = "rest",
+            .title = "t",
+            .state = .ready,
+            .at = "1",
+            .after = &.{"needed"},
+            .begun = "1",
+        },
+    } };
+    const out = try sorted(arena.allocator(), open);
+    const want = [_][]const u8{ "needed", "first", "later", "top", "rest" };
+    for (want, out.entries) |id, e| try std.testing.expectEqualStrings(id, e.id);
+}
+
+test "begin_running stamps a running entry once; next names hand the line on" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const open: Open = .{ .entries = &.{
+        .{ .id = "run", .title = "t", .state = .running, .at = "5" },
+        .{ .id = "kept", .title = "t", .state = .running, .at = "6", .begun = "2" },
+        .{ .id = "idle", .title = "t", .state = .ready, .at = "7" },
+    } };
+    const out = try begin_running(arena.allocator(), open);
+    try std.testing.expectEqualStrings("5", out.entries[0].begun.?);
+    try std.testing.expectEqualStrings("2", out.entries[1].begun.?);
+    try std.testing.expect(out.entries[2].begun == null);
+    try std.testing.expect(names_next("answered: yes; next: a, b", "b"));
+    try std.testing.expect(!names_next("built in main", "b"));
+    try std.testing.expect(!names_next("answered; next: ab", "b"));
 }
 
 // what waits on the user first, then what runs, then what is ready
@@ -250,7 +325,7 @@ pub fn tree(gpa: std.mem.Allocator, open: Open, short: bool, out: *Io.Writer) !v
 const short_ready = 8;
 
 fn format(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !void {
-    const open = try sorted(gpa, try load(Open, io, gpa, root, open_path));
+    const open = try sorted(gpa, try begin_running(gpa, try load(Open, io, gpa, root, open_path)));
     try root.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, open) });
     const debt = try load(Debt, io, gpa, root, debt_path);
     try root.writeFile(io, .{ .sub_path = debt_path, .data = try render(gpa, debt) });
@@ -270,10 +345,13 @@ pub fn finish(io: Io, gpa: std.mem.Allocator, root: Io.Dir, id: []const u8, how:
         );
         return error.FollowUpMissing;
     }
+    const closed = open.entries[at];
+    const began = closed.begun orelse closed.at;
     var keep: std.ArrayList(Entry) = .empty;
     for (open.entries, 0..) |e, i| {
         if (i == at) continue;
         var copy = e;
+        if (copy.begun == null and names_next(how, e.id)) copy.begun = began;
         var after: std.ArrayList([]const u8) = .empty;
         for (e.after) |a| if (!std.mem.eql(u8, a, id)) try after.append(gpa, a);
         copy.after = after.items;
@@ -291,6 +369,28 @@ pub fn finish(io: Io, gpa: std.mem.Allocator, root: Io.Dir, id: []const u8, how:
     try root.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, updated) });
 }
 
+/// A running entry without a begun takes its time stamp: its line of work began then.
+pub fn begin_running(gpa: std.mem.Allocator, open: Open) !Open {
+    const out = try gpa.dupe(Entry, open.entries);
+    for (out) |*e| {
+        if (e.state == .running and e.begun == null) e.begun = e.at;
+    }
+    return .{ .entries = out };
+}
+
+/// The ids a close names after "next: ".
+fn next_ids(how: []const u8) std.mem.TokenIterator(u8, .any) {
+    const marker = "next: ";
+    const start = if (std.mem.indexOf(u8, how, marker)) |i| i + marker.len else how.len;
+    return std.mem.tokenizeAny(u8, how[start..], ", );");
+}
+
+fn names_next(how: []const u8, id: []const u8) bool {
+    var ids = next_ids(how);
+    while (ids.next()) |n| if (std.mem.eql(u8, n, id)) return true;
+    return false;
+}
+
 /// A review or waits entry, or any close by answer, names its follow up: "next: <id>"
 /// with an open entry other than itself, or "nothing to build"; built work needs neither.
 pub fn follow_up_named(entries: []const Entry, judged: Entry, how: []const u8) bool {
@@ -298,9 +398,8 @@ pub fn follow_up_named(entries: []const Entry, judged: Entry, how: []const u8) b
     const judged_state = judged.state == .review or judged.state == .waits;
     if (!by_answer and !judged_state) return true;
     if (std.mem.indexOf(u8, how, "nothing to build") != null) return true;
-    const marker = "next: ";
-    const start = (std.mem.indexOf(u8, how, marker) orelse return false) + marker.len;
-    var ids = std.mem.tokenizeAny(u8, how[start..], ", );");
+    if (std.mem.indexOf(u8, how, "next: ") == null) return false;
+    var ids = next_ids(how);
     var named = false;
     while (ids.next()) |next_id| {
         if (std.mem.eql(u8, next_id, judged.id)) return false;

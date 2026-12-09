@@ -165,12 +165,16 @@ status (agent/):
 - open.json, the worklog (the user 2026-12-05/06/09): only entries, each with id, title (70
   chars), state, at (YYYY-MM-DD HH:MM, set when made or its state changed), after (ids it
   waits on), at most 3 notes (90 chars); page (state review), postponed (a reason), est
-  (estimated minutes), prio (the topic order, lower first). States: idea, ready, running
+  (estimated minutes), prio (the topic order, lower first), begun (when its line of work began:
+  work fmt stamps a running entry, work done hands it to the ids after "next: "; an entry opened
+  by hand inside a line copies it). States: idea, ready, running
   (the session works on it), review (a page waits on the user's look), waits (a question in
   notes); no play tests (the user 2026-12-08). Sections: next (after empty: can start now),
   future work (waits on another entry; done entries leave with work done, so it moves up by
   itself), postponed. Review and waits entries keep after empty (lint): work blocked on the
-  user lists the question entry in after. Sorted by section and depth, then prio, est
+  user lists the question entry in after. Sorted by section and depth, then begun lines oldest
+  first with what they wait on (the user 2026-12-09: "finishing first what was started -
+  fully"), then prio, est
   shortest, state (review, waits, running, ready, idea), time. Noticed items and milestones
   are entries; no other sections. Edit it by hand, then work fmt; the gate runs work lint.
 - done.jsonl: one finished entry a line (at, id, title, how: built in main, answered,

@@ -1,4 +1,3 @@
-{"at":"2026-12-06 23:00","id":"forest-floor","title":"forest floor: a dark understory ground under the band's crowns","how":"merged lane forest-floor (floor cells, shade rule c); nothing to build"}
 {"at":"2026-12-06 23:00","id":"bag-kept-5","title":"bag: Kept holds 5 places, the refusal clunk goes","how":"merged lane ui-bag (8x3, 24 places); nothing to build"}
 {"at":"2026-12-06 23:00","id":"bag-scrolls-hidden","title":"the bag lists no scrolls: their item icons are never seen","how":"merged lane ui-bag (scrolls listed after the blades); nothing to build"}
 {"at":"2026-12-06 23:00","id":"hud-card-minis-over-hearts","title":"hud: the worn card minis cover hearts 4 to 6","how":"merged lane ui-bag (minis after the hand sign); nothing to build"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-09 02:13","id":"drift-review","title":"drift clouds: look per kind, wind vs calm, mist step, smoked robot","how":"answered: look fine, smaller; next: drift-smaller"}
 {"at":"2026-12-09 02:22","id":"drift-smaller","title":"drift clouds cover less ground (not too much less), look kept","how":"built in main: rim cut 0.75 -> 1.0, spread 2/3; footprints ~30% less, pinned by a test"}
 {"at":"2026-12-09 02:36","id":"parked-work","title":"finish the 4 parked lanes, then remove agent/parked and its traces","how":"built in main: lean cut part 2: 25 docs redone against today's code, decided-against, agent/parked gone"}
+{"at":"2026-12-09 02:54","id":"class-art-perks","title":"a new perk for each class's second twig node (no arts), concept","how":"answered: 7 level 3 perks (design.txt class perks), tree words; next: perk-stun-collapse"}

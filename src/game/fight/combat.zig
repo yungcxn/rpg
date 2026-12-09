@@ -1448,6 +1448,7 @@ test "the right hand cycles its order, back to the first; a new class from the f
 
 test {
     _ = Edge;
+    _ = @import("combat/balance.zig");
 }
 
 test "the classes not in the bag are the ones after the forms' own" {

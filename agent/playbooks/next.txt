@@ -25,7 +25,8 @@ and when next runs dry.
    first (prio, notes "high prio", newest verdicts), then est shortest; work fmt sorts.
 4. show: chat gets one line per new entry; decisions it needs are asked at once.
 
-work: the top entry of next, in board order, one at a time, every step by the session.
+work: the top entry of next, in board order, one at a time, every step by the session; a line
+begun is finished whole before another starts (begun sorts it first, README status).
 0. clean the worklog first, before starting an entry (mandatory, the user 2026-12-07: quick
    and clean, minutes not a project): drop entries already done or stale (work done <id>
    dropped), merge duplicates, settle conflicting ones (the newer decision wins,

@@ -1,6 +1,91 @@
 {
   "entries": [
     {
+      "id": "perk-collapse",
+      "title": "class perk: Bridgebreaker Long collapse, guard breaks last 2x",
+      "state": "ready",
+      "at": "2026-12-09 02:54",
+      "after": [],
+      "notes": [
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "a guard the heavy breaks stays open twice as long; tests, F3 view, a sound"
+      ],
+      "est": 60,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "perk-hedge-wall",
+      "title": "class perk: Hedgecutter Hedge wall, a 5 s bramble line",
+      "state": "ready",
+      "at": "2026-12-09 02:54",
+      "after": [],
+      "notes": [
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "3 tiles along the honed finisher's swing, solid to machines, thorn snag on contact",
+        "art: brambles rising and withering (the user's thorn style), sounds, F3"
+      ],
+      "est": 240,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "weapon-levels-4",
+      "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
+      "state": "ready",
+      "at": "2026-12-07 12:15",
+      "after": [],
+      "notes": [
+        "decided kb/design.txt blade levels (the four) 12-07; drafts agent/drafts/weapon-look-4",
+        "Shears' off hand gets own body frames; hits as particles; every move and facing",
+        "room: 80 px cell; tree words: look, +1 damage, move (as the old three)"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "machine-infighting",
+      "title": "annoyance status and machine against machine attacks (Reach)",
+      "state": "ready",
+      "at": "2026-12-09 02:54",
+      "after": [],
+      "notes": [
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "baited becomes annoyance (Ragebait too); 32/48/64 px by stacks, 3 s a stack",
+        "machines target machines; the Reach hookup once combat-spear lands"
+      ],
+      "est": 300,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "scrolls-overhaul",
+      "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "the user 12-07: today's scrolls are boring; thunder and its debuff to design first"
+      ],
+      "est": 300,
+      "prio": 4
+    },
+    {
+      "id": "hp-scale-4",
+      "title": "hp scale x4: every damage and mob hp times 4, a level +1 a hit",
+      "state": "ready",
+      "at": "2026-12-09 03:03",
+      "after": [],
+      "notes": [
+        "kb/design.txt weapon balance 2026-12-09; place list agent/scratch/hp-scale.txt",
+        "hit feel reads damage: impact thresholds x4; mana per hp /4; poison px per hp /4",
+        "explorer states grow with hp: measure before and after (verify.txt)"
+      ],
+      "est": 300,
+      "prio": 1,
+      "begun": "2026-12-09 02:58"
+    },
+    {
       "id": "ref-redo",
       "title": "you rebuild agent/reference by hand and write its catalog",
       "state": "waits",
@@ -11,33 +96,6 @@
         "say \"art reference folder done\" when finished",
         "keep kitframes/, README.txt, fetch.py"
       ]
-    },
-    {
-      "id": "class-art-perks",
-      "title": "a new perk for each class's second twig node (no arts), concept",
-      "state": "ready",
-      "at": "2026-12-07 12:45",
-      "after": [],
-      "notes": [
-        "kb/hands-tree.txt 159-162: _art nodes superseded 12-06, \"a new perk instead\"; 7 classes",
-        "concept page: 2-3 perks a class from its story; the node also gives level 3's look"
-      ],
-      "est": 90,
-      "prio": 1
-    },
-    {
-      "id": "weapon-balance",
-      "title": "weapon balance: stats across all 7 classes, reach paid in stamina",
-      "state": "ready",
-      "at": "2026-12-07 12:15",
-      "after": [],
-      "notes": [
-        "the user 12-07: \"think about stats deeply ... balanced\"; big reach costs much stamina",
-        "a model per move (damage, stamina, reach x sweep, wind up, recover, poise, levels +1)",
-        "check: +1 a level favors fast classes (Shears 5 hits); ask a share per class"
-      ],
-      "est": 120,
-      "prio": 1
     },
     {
       "id": "floor-cuts",
@@ -78,20 +136,6 @@
         "one review page in game (moves by level); then ebur-bow"
       ],
       "est": 240,
-      "prio": 1
-    },
-    {
-      "id": "weapon-levels-4",
-      "title": "levels for Reach, Shears, Boulderhead, Well Chain in game",
-      "state": "ready",
-      "at": "2026-12-07 12:15",
-      "after": [],
-      "notes": [
-        "decided kb/design.txt blade levels (the four) 12-07; drafts agent/drafts/weapon-look-4",
-        "Shears' off hand gets own body frames; hits as particles; every move and facing",
-        "room: 80 px cell; tree words: look, +1 damage, move (as the old three)"
-      ],
-      "est": 300,
       "prio": 1
     },
     {
@@ -439,18 +483,6 @@
       "after": [],
       "notes": [
         "no white cartoon gloves (an existing character); ideas first"
-      ],
-      "est": 300,
-      "prio": 4
-    },
-    {
-      "id": "scrolls-overhaul",
-      "title": "scrolls: fire inferno bomb (burn), a new thunder scroll (charge)",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "the user 12-07: today's scrolls are boring; thunder and its debuff to design first"
       ],
       "est": 300,
       "prio": 4
@@ -1358,22 +1390,37 @@
       "prio": 1
     },
     {
-      "id": "tree-weapon-levels",
-      "title": "tree: the four new twigs' words, blade previews, damage per balance",
+      "id": "perk-fire-swift",
+      "title": "class perk: Wren Fire swift, burn after a parried lunge",
       "state": "ready",
-      "at": "2026-12-07 22:12",
+      "at": "2026-12-09 02:54",
       "after": [
-        "weapon-levels-4",
-        "class-art-perks",
-        "weapon-balance"
+        "scrolls-overhaul"
       ],
       "notes": [
-        "done 12-07 in weapon-levels: Tree.blade_level, +1 dmg, the old three's words",
-        "left: menu previews the blade at the node's level; the four's words as old 3",
-        "damage step per level as weapon-balance sets it (now +1 a level)"
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "1 burn stack; burn comes with the fire scroll (scrolls-overhaul)"
+      ],
+      "est": 60,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "weapon-balance",
+      "title": "weapon balance: retune the classes into the band (model balance.zig)",
+      "state": "ready",
+      "at": "2026-12-09 03:03",
+      "after": [
+        "hp-scale-4"
+      ],
+      "notes": [
+        "rules kb/design.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
+        "ratchet in fight/combat/balance.zig: off_band saber dreck daggers, off_reach 6",
+        "Wren's bonus to its finisher and lunge; placeholders get targets in their entries"
       ],
       "est": 120,
-      "prio": 1
+      "prio": 1,
+      "begun": "2026-12-09 02:58"
     },
     {
       "id": "ebur-bow",
@@ -1430,21 +1477,6 @@
       ]
     },
     {
-      "id": "tree-later-weapons",
-      "title": "tree round: twigs for Dreck, Ebur and the cat gun",
-      "state": "idea",
-      "at": "2026-12-08 17:00",
-      "after": [
-        "ebur-bow",
-        "cat-gun"
-      ],
-      "notes": [
-        "the same round as tree-new-weapons, once their weapons exist"
-      ],
-      "est": 180,
-      "prio": 1
-    },
-    {
       "id": "combat-chain",
       "title": "chain class: motions, blades, sounds, pull, the chain drawn",
       "state": "ready",
@@ -1487,6 +1519,38 @@
       "prio": 1
     },
     {
+      "id": "tree-weapon-levels",
+      "title": "tree: the four new twigs' words, blade previews, damage per balance",
+      "state": "ready",
+      "at": "2026-12-07 22:12",
+      "after": [
+        "weapon-levels-4",
+        "weapon-balance"
+      ],
+      "notes": [
+        "done 12-07 in weapon-levels: Tree.blade_level, +1 dmg, the old three's words",
+        "left: menu previews the blade at the node's level; the four's rule words as old 3",
+        "damage step per level as weapon-balance sets it (now +1 a level)"
+      ],
+      "est": 120,
+      "prio": 1
+    },
+    {
+      "id": "tree-later-weapons",
+      "title": "tree round: twigs for Dreck, Ebur and the cat gun",
+      "state": "idea",
+      "at": "2026-12-08 17:00",
+      "after": [
+        "ebur-bow",
+        "cat-gun"
+      ],
+      "notes": [
+        "the same round as tree-new-weapons, once their weapons exist"
+      ],
+      "est": 180,
+      "prio": 1
+    },
+    {
       "id": "combat-spear",
       "title": "spear class: 5 body motions, blades, sounds, push-apart specialty",
       "state": "ready",
@@ -1499,6 +1563,54 @@
         "plan agent/drafts/combat-classes.txt, base merged (combat-spec-1)"
       ],
       "prio": 1
+    },
+    {
+      "id": "perk-stun",
+      "title": "class perk: Shears stun stacks on back hits",
+      "state": "ready",
+      "at": "2026-12-09 02:54",
+      "after": [
+        "combat-daggers"
+      ],
+      "notes": [
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "stun on Status (Kind u3: 6 of 8), 0.5 s a stack, none added while stunned, lamp dark"
+      ],
+      "est": 180,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "perk-millstone-roll",
+      "title": "class perk: Boulderhead Millstone roll on the charged heavy",
+      "state": "ready",
+      "at": "2026-12-09 02:54",
+      "after": [
+        "combat-maul"
+      ],
+      "notes": [
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "the stone rolls 3 tiles on its rope, knocks all aside, reeled back; art and sounds"
+      ],
+      "est": 300,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
+    },
+    {
+      "id": "perk-wrecking-ball",
+      "title": "class perk: Well Chain Wrecking ball",
+      "state": "ready",
+      "at": "2026-12-09 02:54",
+      "after": [
+        "combat-chain"
+      ],
+      "notes": [
+        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
+        "a pulled small machine stays hooked; the next heavy swings it round, then throws it"
+      ],
+      "est": 300,
+      "prio": 1,
+      "begun": "2026-12-09 02:40"
     },
     {
       "id": "non-machine-mobs",
