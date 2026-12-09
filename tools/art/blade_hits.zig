@@ -50,6 +50,11 @@ pub fn draw(grid: Grid, weapon: looks.Weapon, level: u2, k: u2) void {
         .moon => moon(pen, k),
         .scythe => sap(pen, k, level),
         .dreck => splatter(pen, k, level),
+        .chain => switch (level) {
+            0 => clank(pen, k),
+            1 => rakes(pen, k),
+            else => pull(pen, k),
+        },
     }
 }
 
@@ -395,6 +400,94 @@ fn splatter(p: Pen, k: u2, level: u2) void {
         else => {
             for ([_][2]i32{ .{ 8, 2 }, .{ 10, 4 }, .{ 12, 1 } }) |d| p.set(d[0], d[1], w);
             p.set(10, 2, grime);
+        },
+    }
+}
+
+// two px tall, the rust or water pair of a flake or a drop
+fn puff(p: Pen, x: i32, yy: i32, top: Color, under: Color) void {
+    p.box(x, yy, 2, 1, top);
+    p.box(x, yy + 1, 2, 1, under);
+}
+
+// a ring around a point off the contact
+fn ring_at(p: Pen, dx: i32, radius: f32, from: f32, to: f32, color: Color) void {
+    const at: Pen = .{ .grid = p.grid, .c = .{ p.c[0] + dx, p.c[1] } };
+    at.ring(radius, from, to, color);
+}
+
+// Well Chain 1: a clank of iron, a splash of well water
+fn clank(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            for ([_]f32{ -45, 45, 135, 225 }) |a| p.ray(1, 4, a, W);
+            p.box(-4, -4, 1, 2, y);
+            p.box(4, -5, 1, 2, y);
+        },
+        1 => {
+            for ([_]f32{ -45, 45, 135, 225 }) |a| p.ray(4, 6, a, s);
+            p.box(-6, -7, 1, 2, y);
+            p.box(6, -8, 1, 2, W);
+            p.box(1, -9, 1, 2, y);
+            p.box(-2, -7, 1, 2, W);
+        },
+        else => {
+            p.box(-8, -5, 1, 2, y);
+            p.box(8, -4, 1, 2, y);
+            p.box(1, -6, 1, 2, b);
+        },
+    }
+}
+
+// Well Chain 2: the grapnel's three claw rakes and rust flakes
+fn rakes(p: Pen, k: u2) void {
+    const colors = [3]Color{ W, o, u_ };
+    const reach: i32 = if (k == 2) 3 else 4;
+    const short: i32 = @intFromBool(k == 2);
+    for (0..3) |j| {
+        const dj: i32 = @as(i32, @intCast(j)) * 3 - 3;
+        p.seg(.{ -reach, -3 + dj + short }, .{ reach, 2 + dj - short }, colors[k]);
+    }
+    switch (k) {
+        0 => {},
+        1 => {
+            puff(p, 7, -4, o, u_);
+            puff(p, -6, 6, o, u_);
+        },
+        else => puff(p, 9, -2, u_, w),
+    }
+}
+
+// Well Chain 3: the pull, field lines bending in to the magnet, loose bolts dragged to the player
+fn pull(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            for ([_]f32{ 0, 45, 90, 135, 180, 225, 270, 315 }) |a| {
+                p.ray(1, if (@mod(a, 90) == 0) 5 else 3, a, W);
+            }
+            ring_at(p, 7, 7, 135, 225, W);
+            ring_at(p, 11, 11, 145, 215, y);
+            ring_at(p, 15, 15, 152, 208, b);
+            puff(p, 12, -6, n, n);
+            puff(p, 14, 4, n, n);
+            puff(p, 9, 8, n, n);
+        },
+        1 => {
+            ring_at(p, 5, 5, 130, 230, W);
+            ring_at(p, 8, 8, 140, 220, W);
+            ring_at(p, 12, 12, 148, 212, y);
+            puff(p, 7, -4, b, n);
+            puff(p, 9, 3, b, n);
+            puff(p, 6, 6, b, n);
+            p.zig(-8, 5, 1, W);
+        },
+        else => {
+            ring_at(p, 3, 4, 125, 235, W);
+            ring_at(p, 6, 7, 140, 220, y);
+            puff(p, 2, -2, y, b);
+            puff(p, 3, 2, y, b);
+            puff(p, 2, 4, y, b);
+            p.set(0, 0, W);
         },
     }
 }

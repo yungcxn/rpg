@@ -65,14 +65,14 @@ pub fn spark_off(self: *Game, at: [2]f32, foot: f32, from: [2]f32, n: usize) voi
 // blade art show none
 pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
     const w = self.player.fighter();
-    if (self.player.blade_class() != @backingInt(w)) return;
+    if (!self.player.own_blade()) return;
     const look = self.blade_look();
     const dir = std.math.atan2(from[1] - at[1], from[0] - at[0]);
     const meet = [2]f32{ at[0] + @cos(dir) * contact_px, at[1] + @sin(dir) * contact_px / 2 };
     const ground = [2]f32{ meet[0], foot + 3 };
     const z = foot - meet[1];
     const p = &self.parts;
-    const weapon: u3 = @intCast(@backingInt(w));
+    const weapon: u3 = @intCast(self.player.blade_class());
     p.blade_hit(ground, z, weapon, look, self.player.dir == .left);
     const away = dir + std.math.pi;
     switch (w) {
@@ -90,6 +90,13 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
             },
         },
         .saber => if (look == 2) p.spray(.ember, ground, z, 3, away, 0.8, 0.5, 0.6),
+        // Well Chain: the bucket hook splashes well water, the grapnel sheds rust, the magnet
+        // sparks
+        .chain => switch (look) {
+            0 => p.spray(.drop, ground, z, 4, away, 1.0, 0.8, 1.2),
+            1 => p.spray(.scrap, ground, z, 4, away, 1.0, 1.0, 1.2),
+            else => p.spray(.spark, ground, z, 3, away, 0.8, 1.4, 1.0),
+        },
         else => {},
     }
 }
