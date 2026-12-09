@@ -25,6 +25,7 @@ const health_rules = @import("player/health.zig");
 const flora = @import("land/flora.zig");
 const perf = @import("dev/perf.zig");
 pub const Cards = @import("player/cards.zig");
+const Drift = @import("land/Drift.zig");
 pub const Perks = @import("Game/Perks.zig");
 
 const Game = @This();
@@ -49,6 +50,7 @@ pub const Shots = @import("Game/Shots.zig");
 const Moon = @import("Game/Moon.zig");
 const Fallow = @import("Game/Fallow.zig");
 const Dreck = @import("Game/Dreck.zig");
+pub const Clouds = @import("Game/Clouds.zig");
 const robot_sound_table = @import("machines/robots/sounds.zig");
 pub const robot_sounds = robot_sound_table.robot_sounds;
 pub const wreck_sound = robot_sound_table.wreck_sound;
@@ -116,6 +118,7 @@ grip: ?Carry.Grip = null,
 hold: Carry.Hold = .{},
 drops: [Carry.max_drops]Carry.Drop = @splat(.{}),
 parts: particles.Pool = .{},
+drift: Drift = .{},
 blade_was_out: bool = false,
 swing: Swing = .{},
 edge: combat.Edge = .{},
@@ -433,6 +436,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     const forced = changed and self.wolf_time <= 0 and self.player.mode != .morph;
     if (forced) in.morph = true;
     in.wade = self.world.shallow[self.tile_under_feet()];
+    in.carry = Clouds.mist_carry(self);
     if (in.y > 0 and self.player.hop == null and self.player.mode != .roll) self.ledge_hop();
     const frame = self.player.frame();
     const strode = self.player.mode == .walk or self.player.mode == .run;
@@ -529,6 +533,8 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     perf.lap(.world);
     Robots.step(self);
     perf.lap(.robots);
+    Clouds.step(self);
+    perf.lap(.particles);
     self.regen_stamina();
     Steps.breathe(self, ran);
     Steps.footfalls(self, frame, strode, was_facing);
@@ -899,4 +905,5 @@ test {
     _ = @import("Game/test_cyborg.zig");
     _ = Cyborg;
     _ = @import("Game/test_particles.zig");
+    _ = @import("Game/test_clouds.zig");
 }

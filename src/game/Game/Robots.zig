@@ -228,6 +228,7 @@ pub fn blast(self: *Game, i: usize, ring: bool) void {
     self.parts.spray(.zap, mouth, banger_mouth_z, 10, dir, half_cone_angle * 0.5, 2.4, 0.6);
     self.parts.burst(.arc, mouth, banger_mouth_z, 2, 0.2, 0);
     self.hush.start(m);
+    Game.Clouds.bang(self, i);
 }
 
 pub fn tripod_tick(self: *Game, i: usize, e: ?robots_mod.Event) void {
@@ -246,6 +247,7 @@ pub fn tripod_tick(self: *Game, i: usize, e: ?robots_mod.Event) void {
     if (r.state[i] == .cool and r.timer[i] > tripod.beam.cool / 3 and self.tick % 5 == 0) {
         const v = [3]f32{ p.range(-0.1, 0.1), 0, p.range(0.15, 0.3) };
         p.emit(.dust, .{ lens[0] + p.range(-3, 3), f[1] }, height + 4, v);
+        Game.Clouds.puff(self, .smoke, .{ lens[0], f[1] }, Game.Clouds.lens_smoke);
     }
     if (r.state[i] != .burst) return;
     if (!r.tripods.of(i).spent) tripod_hit(self, i);
@@ -319,4 +321,5 @@ pub fn steam(self: *Game, i: usize) void {
     const p = &self.parts;
     const v = [3]f32{ c[0] * 0.4 + p.range(-0.2, 0.2), c[1] * 0.3, p.range(0.1, 0.3) };
     p.emit(.dust, at, banger_mouth_z, v);
+    Game.Clouds.puff(self, .mist, at, Game.Clouds.steam_puff);
 }

@@ -97,7 +97,7 @@ fn stand_in(e: robots.Event) ?Sfx {
         .bang => .thunder_near,
         .ring => .nova,
         .vent, .plant, .burst, .lost, .cool, .fold, .wake => null,
-        .brake, .blind, .slam, .bump, .fetch, .caught, .jammed => null,
+        .brake, .blind, .slam, .bump, .fetch, .caught, .jammed, .scent => null,
     };
 }
 

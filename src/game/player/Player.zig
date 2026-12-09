@@ -67,6 +67,8 @@ pub const Input = struct {
     // the form the ring in the active left quickslot allows, none: the morph key only
     // changes back
     ring: ?FormId = null,
+    // px a tick the wind adds along x to a dash (the vampire's mist step rides it)
+    carry: f32 = 0,
 };
 
 const wade_factor = 0.55;
@@ -164,7 +166,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
     switch (self.mode) {
         .roll => {
             Bound.step(self, input.x, input.y);
-            self.move_by(self.roll_vel, solid);
+            self.move_by(.{ self.roll_vel[0] + input.carry, self.roll_vel[1] }, solid);
             self.remember_trail();
             self.mode_ticks += 1;
             if (self.mode_ticks < roll_ticks) return;
@@ -465,7 +467,7 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
         const dir = direction(input.x, input.y, self.dir);
         const speed = self.shape().dash;
         self.roll_vel = .{ dir[0] * speed, dir[1] * speed };
-        self.move_by(self.roll_vel, solid);
+        self.move_by(.{ self.roll_vel[0] + input.carry, self.roll_vel[1] }, solid);
         self.mode_ticks = 1;
         return true;
     };

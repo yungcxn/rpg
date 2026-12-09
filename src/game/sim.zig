@@ -30,6 +30,7 @@ pub const kit = @import("audio/kit.zig");
 pub const tree = @import("player/tree.zig");
 pub const health = @import("player/health.zig");
 pub const cards = @import("player/cards.zig");
+pub const Drift = @import("land/Drift.zig");
 
 test {
     _ = tree;
@@ -59,4 +60,5 @@ test {
     _ = perf;
     _ = flora;
     _ = kit;
+    _ = Drift;
 }

@@ -1,19 +1,19 @@
 {
   "entries": [
     {
-      "id": "npc-form-review",
-      "title": "people react to your form: princess and vending lines, her stance",
+      "id": "drift-review",
+      "title": "drift clouds: look per kind, wind vs calm, mist step, smoked robot",
       "state": "review",
-      "at": "2026-12-09 03:10",
+      "at": "2026-12-09 04:30",
       "after": [],
       "notes": [
-        "built in main from lane npc-form (ui/dialogue/reactions.zig, Game/Onlooker.zig)",
-        "steps: 1 walk up per form (a-e), 2 her line per form, 3 vending as cyborg",
-        "a verdict on words or stance retunes reactions.zig; new speakers get a row"
+        "built in main from lane drift (land/Drift.zig, Game/Clouds.zig, view/scene/drift.zig)",
+        "critic: even checker + 8 px stair rim read as a screen door; a verdict retunes the patches",
+        "7 steps: smoke dust mist chaff (wind|calm), musk human|wolf, mist step w|e, smoked robot"
       ],
-      "page": "2026-12-09-npc-form",
-      "est": 20,
-      "prio": 1
+      "page": "2026-12-09-drift",
+      "est": 30,
+      "prio": 2
     },
     {
       "id": "ref-redo",
@@ -31,14 +31,14 @@
       "id": "parked-work",
       "title": "finish the 4 parked lanes, then remove agent/parked and its traces",
       "state": "running",
-      "at": "2026-12-09 03:10",
+      "at": "2026-12-09 04:30",
       "after": [],
       "notes": [
-        "cyborg, npc-form ported 12-09 (npc-form-review waits); next drift-natural, lean-cut",
+        "cyborg, npc-form, drift ported 12-09 (reviews wait); now agent-lean-cut",
         "each: agent/parked/<id>/ (lane.patch on base.txt, notes, brief); own commit + save point",
         "last: delete agent/parked and its lines in README.txt"
       ],
-      "est": 300,
+      "est": 120,
       "prio": 0
     },
     {
@@ -418,6 +418,19 @@
         "seen porting npc-form-react"
       ],
       "est": 40,
+      "prio": 4
+    },
+    {
+      "id": "drift-sources-later",
+      "title": "drift sources waiting on systems: burner, baler, fog catcher, fire",
+      "state": "idea",
+      "at": "2026-12-09 04:30",
+      "after": [],
+      "notes": [
+        "concept S6 (lane drift brief): burner smoke, baler intake pulls clouds east, fog catcher",
+        "drinks haze, fire and Pop Caps; Clogged and Doused statuses need those systems"
+      ],
+      "est": 180,
       "prio": 4
     },
     {
@@ -1320,6 +1333,22 @@
         "the user 12-07: later, after the new forms"
       ],
       "est": 120,
+      "prio": 3
+    },
+    {
+      "id": "drift-sources-now",
+      "title": "drift sources whose systems exist: slam dust, bucket spray, vent, howl",
+      "state": "idea",
+      "at": "2026-12-09 04:35",
+      "after": [
+        "drift-review"
+      ],
+      "notes": [
+        "concept S6: Boulderhead slam raises dust, Well Chain bucket throws spray (Doused later)",
+        "cyborg vents smoke from a charge (the hold), the wolf's howl carries downwind",
+        "leopard hunts from downwind unsmelled; after the look verdict (drift-review)"
+      ],
+      "est": 180,
       "prio": 3
     },
     {

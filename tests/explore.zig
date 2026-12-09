@@ -561,7 +561,12 @@ const robot_states = std.EnumArray(robots.Kind, usize).init(.{
 const grazer_exact_states = 92227;
 const hitter_px = 30;
 
+// the air the bodies stand in (Drift.zig): smoke halves the spot range, a nose in the player's
+// scent tracks them; chaff only moves a lock's beam point, which the key drops, so it is no class
+const Air = enum { clear, smoked, tracked };
+
 const Scene = struct {
+    air: Air = .clear,
     place: enum { inside, edge, out } = .inside,
     walled: bool = false,
     touching: bool = false,
@@ -593,11 +598,41 @@ const collie_scenes = blk: {
 
 fn scenes_of(k: robots.Kind) []const Scene {
     return switch (k) {
-        .grazer => &grazer_scenes,
-        .crab => &crab_scenes,
-        .collie => &collie_scenes,
-        .banger, .tripod, .kite, .pigeonhole => &no_scenes,
+        .grazer => comptime aired(&grazer_scenes, .grazer),
+        .crab => comptime aired(&crab_scenes, .crab),
+        .collie => comptime aired(&collie_scenes, .collie),
+        inline .banger, .tripod, .kite, .pigeonhole => |kind| comptime aired(&no_scenes, kind),
     };
+}
+
+// every scene in each air the kind can tell apart: smoke for all, scent only for a nose
+fn aired(comptime base: []const Scene, comptime k: robots.Kind) []const Scene {
+    const nose = robots.creatures.get(k).senses.nose;
+    const airs: []const Air = if (nose) &.{ .clear, .smoked, .tracked } else &.{ .clear, .smoked };
+    var out: [base.len * airs.len]Scene = undefined;
+    for (airs, 0..) |air, j| for (base, 0..) |s, i| {
+        out[j * base.len + i] = s;
+        out[j * base.len + i].air = air;
+    };
+    const all = out;
+    return &all;
+}
+
+fn air_of(a: Air) sim.Drift.Air {
+    return switch (a) {
+        .clear => .{},
+        .smoked => .{ .smoked = true },
+        .tracked => .{ .tracked = true },
+    };
+}
+
+// the spot range in the scene's air, and whether a nose there tracks the player
+fn seen_within(c: *const robots.Creature, a: Air) f32 {
+    return if (a == .smoked) c.senses.spot / 2 else c.senses.spot;
+}
+
+fn tracks(c: *const robots.Creature, a: Air) bool {
+    return a == .tracked and c.senses.nose;
 }
 
 fn start_of(k: robots.Kind) robots.Robots {
@@ -631,6 +666,10 @@ fn bands(c: *const robots.Creature) Bands {
         b.all[b.n] = (near + a.reach) / 2;
         b.n += 1;
         near = a.reach;
+    }
+    if (s.spot / 2 > near) {
+        b.all[b.n] = (near + s.spot / 2) / 2;
+        b.n += 1;
     }
     for ([_]f32{ (near + s.spot) / 2, (s.spot + s.give_up) / 2, b.away, b.far }) |d| {
         b.all[b.n] = d;
@@ -694,6 +733,8 @@ fn robot_tick(r: robots.Robots, at: [2]f32, ex: Scene) robots.Robots {
         .out => n.pos[0][0] += out_px,
     }
     if (ex.low and (n.state[0] == .roll or n.state[0] == .fetch)) n.hp[0] = 1;
+    n.air = @splat(air_of(ex.air));
+    n.target_air = .{};
     if (n.n == 2) {
         const grazer = robots.creatures.get(.grazer);
         n.hp[1] = grazer.hp;
@@ -904,6 +945,22 @@ fn check_special_step(c: *const robots.Creature, st: Step, hit: robots.Hit, b: R
     const idle = st.ev == .none;
     const hits = st.ev == .hit;
     const near = st.band < sleep_px;
+    const tracked = tracks(c, st.ex.air);
+    // the target's distance: the band less how far the place moved the robot toward it
+    const moved: f32 = switch (st.ex.place) {
+        .inside => 0,
+        .edge => edge_px,
+        .out => out_px,
+    };
+    const apart = @abs(st.band - moved);
+    if (idle and a.state == .patrol and b.state == .alert and apart >= seen_within(c, st.ex.air) and
+        !tracked)
+        return special_fail("spotted past its spot range in this air", st, hit, b);
+    if (idle and near and tracked and a.state == .chase and b.state == .patrol)
+        return special_fail("a nose in the scent that gives up the chase", st, hit, b);
+    if (idle and near and tracked and st.ex.stray == .none and a.state == .patrol and
+        b.state == .patrol)
+        return special_fail("a nose in the scent that does not smell the player", st, hit, b);
     if (c.lawn) |l| {
         const lunging = a.state == .lunge or a.state == .again;
         const knocked = a.state == .stagger or a.state == .open or a.state == .flipped;

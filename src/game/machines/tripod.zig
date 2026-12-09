@@ -61,7 +61,7 @@ pub fn sound(r: *const Robots, i: usize, e: ?robots_mod.Event, tick: u32) ?Heard
             .fold => .tripod_fold,
             .wake => .tripod_wake,
             .hiss, .bang, .vent, .ring => unreachable,
-            .brake, .blind, .slam, .bump, .fetch, .caught, .jammed => unreachable,
+            .brake, .blind, .slam, .bump, .fetch, .caught, .jammed, .scent => unreachable,
         },
     };
     const c = r.tripods.of(i).count;

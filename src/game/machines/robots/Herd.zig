@@ -140,7 +140,7 @@ pub fn whistle(h: *Herd, r: anytype, l: usize, target: [2]f32) bool {
         const j = row.robot;
         if (!member(r, row, l) or (r.state[j] != .patrol and r.state[j] != .chase)) continue;
         const d = vec.distance(r.middle(j), target);
-        if (d >= r.row(j).senses.spot or d >= near) continue;
+        if (d >= r.spot_px(j) or d >= near) continue;
         near = d;
         pick = row;
     }

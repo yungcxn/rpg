@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 01:45",
-      "secs": 177.762678329,
+      "at": "2026-12-09 02:05",
+      "secs": 171.921868815,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -110,8 +110,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 01:45",
-      "secs": 234.853,
+      "at": "2026-12-09 02:05",
+      "secs": 230.805,
       "budget": 180,
       "cmd": "zig run agent/tools/gate.zig -- --gpu",
       "note": ""

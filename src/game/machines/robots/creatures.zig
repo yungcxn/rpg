@@ -24,7 +24,8 @@ pub const Attack = struct {
     curve: f32 = 0,
 };
 
-pub const Senses = struct { spot: f32, give_up: f32 };
+// a nose smells the player's scent downwind (Drift.zig: Tracked)
+pub const Senses = struct { spot: f32, give_up: f32, nose: bool = false };
 
 pub const Guard = struct { ticks: u16, holds: u8, then: Attack };
 
@@ -224,6 +225,7 @@ const collie_drive: Attack = .{
 
 pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
     .grazer = creature(.{
+        .senses = .{ .nose = true },
         .herd = .member,
         .lawn = Lawn{ .lone_px = 56, .herd_px = 96, .brake = 30, .blind = 60, .turn_ticks = 12 },
     }),
@@ -251,7 +253,7 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
     .collie = creature(.{
         .hp = 6,
         .poise = 3,
-        .senses = .{ .spot = 88, .give_up = 160 },
+        .senses = .{ .spot = 88, .give_up = 160, .nose = true },
         .size = 32,
         .body = .{ 6, 12, 20, 14 },
         .base = .{ 8, 20, 16, 6 },
