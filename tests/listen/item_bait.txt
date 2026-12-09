@@ -1,5 +1,5 @@
-# Ragebait tossed by the grazers at noon, 8 s: the wet drop, then the player walks off and
-# the collie's herd comes for it
+# Ragebait tossed by the grazers at noon, 8 s: the wet drop, then the player walks off, the
+# collie's herd comes and swats at it
 clock 12
 weather clear
 tp 31 27

@@ -620,3 +620,7 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   pinkish spot appeared behind my head. i want a next round for that one tho. review done proceed"
 2026-12-09 read aloud round 2 and the strike polish (page cast-strike): "okay but whats this pink
   square? remove that, no new round, we're done its nice."
+2026-12-09 annoyance look round 1 (page 2026-12-09-annoy; pip before, burst, burst with shake
+  specks; tint none or one step to crimson): "review: burst, specks. annoyed tint: left. review
+  done". Also mid round, on status tints: "when a visual effect is used on a whole sprite ...
+  it only makes sense to apply those at comptime" (answered: live recolor kept, no new bits).

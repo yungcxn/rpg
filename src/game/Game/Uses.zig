@@ -161,6 +161,7 @@ pub fn bait_box(u: *const Uses) [4]f32 {
 // a machine's blow lands on the bait: it does nothing to it, only shakes the scent loose
 pub fn swatted(game: *Game) void {
     game.parts.burst(.scent, game.uses.bait.at, 2, swat_wisps, 0.6, 0.5);
+    game.play_at(.bait_swat, game.uses.bait.at[0]);
 }
 
 // the field machines that shy from a flare at night: the grazers, the crabs and the collie
