@@ -7,8 +7,9 @@ the fastest never runs. Less code never means less effort: spend it on the elega
 Engineer the product as advanced as it can be. Love in the detail: every small thing the
 player sees, hears or feels gets its own effect, sound and polish, never a generic stand-in.
 
-session start (the hook prints the work tree, debt, the last done lines): playbooks/next.txt
-(review pass, plan, work). Never read the log to start.
+session start (the hook prints the work tree, debt, the last done lines): agent/handoff.txt
+first when it exists (the last session's start text, git ignored): read it, delete it at once,
+follow it; then playbooks/next.txt (review pass, plan, work). Never read the log to start.
 
 how work runs (the user 2026-12-09): one session, one job at a time (a feature; its steps are
 subjobs, follow ups become new subjobs of it: playbooks/next.txt), every step in order (plan,
@@ -47,6 +48,7 @@ or not checked, and any risk.
 - a message mid-work ("btw" or not) is a side note: answer or do it, record it, keep focus.
 - at natural breaks (a merge, a save point, a page handed over) suggest /clear with a ready
   start text (load rules, resume, what runs, what waits, the next step); /clear, never quit.
+  The start text goes into agent/handoff.txt (overwritten) and to chat (the user 2026-12-09).
 
 every task:
 1. read the task and the code it touches; list every place the change must reach (callers,

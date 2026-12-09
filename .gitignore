@@ -14,3 +14,4 @@ agent/scratch/
 !agent/reference/catalog.txt
 !agent/reference/fetch.py
 agent/pages/
+agent/handoff.txt
