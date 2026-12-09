@@ -1,0 +1,49 @@
+dev-loop: the user's wish of 2026-12-09 21:18 for jobs state-dump, hot-reload, live-testing.
+Order: right after the begun weapons block (chain, daggers, maul, spear), before difficulty.
+Every point below is the user's; design is settled in Q&A with the user at each job's start.
+
+state-dump (step 1): a FULL game state serialize
+- start by working together toward the best alignment through Q&A: how detailed the state is.
+- "game state" here is not a mere game state but like a ram dump: EVERYTHING counts, gui
+  state too (menus, cursors, open screens, debug view, camera, audio voices, clocks, rng).
+- tested well. The user's idea: zig comptime proves at compile time that the serializer is
+  kept up to date and that really all running game content needed for a full snapshot is
+  recognized in it (a new field not covered is a compile error).
+- think about: extensibility (a new system or field is cheap to add), how easy it is to dump
+  and to construct, serialize and deserialize performance (measure, numbers to the kb).
+- the state lives in ram (or maybe some cache), never in a file for now.
+- F1 saves and F2 loads that state, apart from hot reload, just to test the feature.
+- not tracked (the user): the real "stripped game state" (a save game) comes far later; no
+  job for it now.
+
+hot-reload (step 2): enhance debug mode
+- three build modes, if not already set:
+  1 zig-debug: zig Debug build plus the game's debug flag on (leak checks, safety, etc).
+  2 game-debug: zig ReleaseFast plus the debug flag on: debug view togglable, built to allow
+    hot reload, a dev mode as near to release performance as possible (optimized) where the
+    dev can still do what players must not. Whatever else belongs here: proposals in Q&A.
+  3 no-debug: release, nothing of the above.
+- the debug flag likely from cli args, not by switching it in the source.
+- with debug on the game is two files: the game platform (exe) and the game dynamic library
+  (or whatever fits): what runs in the main game loop lives in the library, replaceable.
+- on replacement, detected by the library file's timestamp, the platform triggers a full
+  state serialize (state-dump), reloads the library and deserializes the state.
+- goal: easier dev work and above all easier testing for the session: live testing.
+- the user hopes hot reload does not slow the runtime much: measure it (perf tool against
+  the baseline, both the dev mode and the release build).
+
+live-testing (step 3): adjust the session's testing setup to fully use the new potential
+(ctl, live tests, playbooks/play-test.txt and verify.txt, rules).
+
+for the Q&A (the session's open points, not yet the user's):
+- what exists: the Recorder, captures (engine/capture.zig), determinism snapshots
+  (kb/testing.txt 2026-12-01), the explorer's state walk: reuse before new code.
+- coverage check shape: a comptime walk of every state type's fields against a per type
+  rule (plain copy, skip with a named reason, custom), so a missed field fails the build.
+- what is state and what is rebuilt: gpu objects, window, audio device and asset blobs stay
+  in the platform and are not dumped; pointers into them become handles or are rebuilt.
+- pointers, slices, allocators across a library reload: dump by value, fix up on load.
+- the platform and library boundary: what the platform owns (window, vulkan, audio, input,
+  the frame loop, the state memory) vs the library (update and draw per frame).
+- does the library build run beside the gate and ctl without racing (the watcher's cache).
+- F1/F2 only with the debug flag; F3 stays the debug view.
