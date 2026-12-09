@@ -26,6 +26,29 @@ pub fn can_talk(self: *const Game) bool {
     return in_tile(feet_and_reach(self)[1], .{ pr[0], pr[1] + art.tile_px });
 }
 
+// the princess's body tile, the middle of her lower half
+fn princess_middle(self: *const Game) [2]f32 {
+    const pr = self.world.princess;
+    return .{ pr[0] + art.tile_px / 2, pr[1] + art.tile_px * 3 / 2 };
+}
+
+pub fn near_princess(self: *const Game) bool {
+    const mid = princess_middle(self);
+    const feet = self.player.feet_middle();
+    const d = [2]f32{ feet[0] - mid[0], feet[1] - mid[1] };
+    return d[0] * d[0] + d[1] * d[1] < Game.Onlooker.near_px * Game.Onlooker.near_px;
+}
+
+// one path for every speaker: the words for the player's form, a gift handed over once
+pub fn talk_to(self: *Game, who: dialogue.reactions.Person) void {
+    const r = dialogue.reactions.reaction(who, self.player.form);
+    self.talk = .{ .speech = &r.says };
+    const gift = r.gift orelse return;
+    if (self.gifts.contains(who) or !self.inventory.add(gift, 1)) return;
+    self.gifts.insert(who);
+    self.sounds.insert(.pickup);
+}
+
 pub fn pickup_in_reach(self: *const Game) ?usize {
     const at = feet_and_reach(self);
     for (self.world.pickup_pos, 0..) |p, i| {
@@ -70,7 +93,7 @@ pub fn use_thing(self: *Game, i: usize) void {
             self.used.set(i);
             self.sounds.insert(.clunk);
         } else {
-            self.talk = .{ .speech = &dialogue.vending_empty };
+            talk_to(self, .vending);
             self.sounds.insert(.clunk);
         },
     }

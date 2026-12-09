@@ -92,6 +92,7 @@ const Swing = @import("Game/Swing.zig");
 pub const Ring = @import("Game/Ring.zig");
 const Hush = @import("Game/Hush.zig");
 pub const Dummy = @import("Game/Dummy.zig");
+pub const Onlooker = @import("Game/Onlooker.zig");
 
 pub const robot_feet_dy = 8;
 pub const tripod_feet_dy = 17;
@@ -134,6 +135,8 @@ impact: u8 = 0,
 ring: Ring = .{},
 hush: Hush = .{},
 dummy: Dummy = .{},
+princess: Onlooker = .{},
+gifts: std.EnumSet(dialogue.reactions.Person) = .empty,
 wetness: f32 = 0,
 player: Player,
 prev: input.Actions = .empty,
@@ -341,6 +344,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     self.ring.step();
     self.hush.step();
     self.dummy.step();
+    self.princess.step(.princess, self.player.form, Reach.near_princess(self));
     self.parts.seed(self.tick);
     self.parts.step();
     perf.lap(.particles);
@@ -408,7 +412,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
             Reach.use_thing(self, i);
             in = .{};
         } else if (Reach.can_talk(self)) {
-            self.talk = .{ .speech = &dialogue.princess };
+            Reach.talk_to(self, .princess);
             self.sounds.insert(.page);
             in = .{};
         } else if (Uses.use_held(self)) {
@@ -876,6 +880,8 @@ test {
     _ = @import("Game/Status.zig");
     _ = @import("Game/test_uses.zig");
     _ = @import("Game/test_util.zig");
+    _ = Onlooker;
+    _ = @import("Game/test_onlooker.zig");
     _ = @import("Game/test_world.zig");
     _ = @import("Game/test_vampire.zig");
     _ = @import("Game/test_leopard.zig");
