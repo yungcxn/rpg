@@ -51,6 +51,7 @@ const Moon = @import("Game/Moon.zig");
 const Fallow = @import("Game/Fallow.zig");
 const Dreck = @import("Game/Dreck.zig");
 pub const Clouds = @import("Game/Clouds.zig");
+pub const Hedge = @import("Game/Hedge.zig");
 const robot_sound_table = @import("machines/robots/sounds.zig");
 pub const robot_sounds = robot_sound_table.robot_sounds;
 pub const wreck_sound = robot_sound_table.wreck_sound;
@@ -131,6 +132,7 @@ stamina_rest: u32 = 0,
 mana: f32 = combat.max_mana,
 wolf_time: f32 = wolf_max,
 shots: Shots = .{},
+hedge: Hedge = .{},
 robots: robots_mod.Robots = .{},
 hit_stop: u8 = 0,
 shake: u8 = 0,
@@ -532,6 +534,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     Uses.step(self);
     perf.lap(.world);
     Robots.step(self);
+    Hedge.step(self);
     perf.lap(.robots);
     Clouds.step(self);
     perf.lap(.particles);

@@ -15,6 +15,7 @@ pub const forest_band = grid.forest_band;
 pub const Solid = grid.Solid;
 pub const first_solid_in = grid.first_solid_in;
 pub const is_solid_in = grid.is_solid_in;
+pub const tile_of = grid.tile_of;
 pub const World = types.World;
 pub const Placed = types.Placed;
 pub const PlacedHouse = types.PlacedHouse;

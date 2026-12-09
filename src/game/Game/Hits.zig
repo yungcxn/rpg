@@ -37,6 +37,8 @@ pub const object_size = 12;
 pub const soda_every_robot = 2;
 pub const crack_sparks = 3;
 pub const snap_scrap = 6;
+pub const collapse_hold = 2;
+pub const collapse_dust = 10;
 
 // the sounds of each weapon class (audio/sounds/weapons.zig, a row by the class's name)
 const weapon_sounds = blk: {
@@ -100,19 +102,23 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         if (!overlap(box, self.robots.body_of(i))) continue;
         self.swing.robots |= bit;
         const damage = honed + combat.classes.get(w).robot_bonus;
-        const poise = guard_break(self, i, s.poise);
+        const breaks = breaks_guard(w, self.player.move, self.robots.state[i]);
+        const poise = guard_break(self, i, breaks, s.poise);
         const from = self.player.feet_middle();
         const sound = sounds_of(w).hit;
         const blow = Fatigue.blow_of(s.motion, self.player.move);
         const m = self.robots.middle(i);
         Effects.blade_hit(self, m, m[1] + Game.feet_dy(self.robots.kind[i]), from);
         const taken = hit_machine(self, i, blow, damage, gain, poise, from, sound);
+        if (breaks and self.robots.open(i) and long_collapse(self, w)) collapse(self, i);
         gain_mana(self, @floatFromInt(taken));
         if (w == .scythe and taken > 0) Fallow.cut(self, i);
         if (w == .dreck and taken > 0) Dreck.cut(self, i);
     }
-    if (!had and (self.swing.landed or self.swing.robots != 0))
+    if (!had and (self.swing.landed or self.swing.robots != 0)) {
         self.edge.landed(w, self.player.move);
+        if (self.edge.honed and hedge_wall(self, w)) Game.Hedge.raise(self, box);
+    }
     for (self.world.obj_pos, 0..) |p, i| {
         if (self.gone.isSet(i) or !overlap(box, object_box(p))) continue;
         if (self.world.obj_kind[i] == .rock) {
@@ -238,40 +244,55 @@ fn further(box: [4]f32, dir: art.Dir, px: f32) [4]f32 {
     };
 }
 
-fn guard_break(self: *const Game, i: usize, poise: u8) u8 {
+// a guard breaking class's heavy into a tucked or braced robot
+fn breaks_guard(w: combat.Weapon, m: combat.Move, state: robots_mod.State) bool {
+    const guarded = state == .guard or state == .brace;
+    return combat.classes.get(w).guard_break and combat.is_heavy(m) and guarded;
+}
+
+// a breaking blow takes the robot's whole bar and more than its guard holds
+fn guard_break(self: *const Game, i: usize, breaks: bool, poise: u8) u8 {
+    if (!breaks) return poise;
     const holds = if (self.robots.row(i).guard) |g| g.holds else 0;
-    const w = self.player.fighter();
-    return breaking(w, self.player.move, self.robots.state[i], poise, self.robots.poise[i], holds);
+    return @max(poise, self.robots.poise[i], holds);
 }
 
-// a guard breaking class's heavy into a tucked or braced robot takes its whole bar and more
-// than its guard holds
-fn breaking(
-    w: combat.Weapon,
-    m: combat.Move,
-    state: robots_mod.State,
-    poise: u8,
-    bar: u8,
-    holds: u8,
-) u8 {
-    if (!combat.classes.get(w).guard_break or !combat.is_heavy(m)) return poise;
-    if (state != .guard and state != .brace) return poise;
-    return @max(poise, bar, holds);
+// Hedge wall, the Hedgecutter's level 3 perk (kb/design.txt class perks)
+fn hedge_wall(self: *const Game, w: combat.Weapon) bool {
+    return w == .rusty and self.tree.has_class_art(.hedgecutter);
 }
 
-test "exhaustive: guard break: only a class's heavies tuck or brace, then the bar breaks" {
+// Long collapse, the Bridgebreaker's level 3 perk (kb/design.txt class perks)
+fn long_collapse(self: *const Game, w: combat.Weapon) bool {
+    return w == .great and self.tree.has_class_art(.bridgebreaker);
+}
+
+// the broken guard stays open twice as long; the machine sags in a groan and its dust
+fn collapse(self: *Game, i: usize) void {
+    self.robots.timer[i] *|= collapse_hold;
+    const m = self.robots.middle(i);
+    const foot = m[1] + Game.feet_dy(self.robots.kind[i]);
+    self.parts.burst(.dust, .{ m[0], foot + 1 }, 1, collapse_dust, 1.2, 0.3);
+    self.play_at(.long_collapse, m[0]);
+}
+
+test "exhaustive: guard break: only a class's heavies into a tuck or brace break the bar" {
     try @import("../dev/exhaustive.zig").optimized_only();
+    var g = Game.init_plain(&world_mod.overworld);
+    g.robots = .init(g.world.robot_homes[0..1], &.{.crab});
+    const holds = g.robots.row(0).guard.?.holds;
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
         for (std.enums.values(robots_mod.State)) |state| for (0..13) |poise| for (0..13) |bar| {
-            for (0..9) |holds| {
-                const p: u8 = @intCast(poise);
-                const out = breaking(w, m, state, p, @intCast(bar), @intCast(holds));
-                const guarded = state == .guard or state == .brace;
-                const breaks = combat.classes.get(w).guard_break and combat.is_heavy(m) and guarded;
-                try std.testing.expect(out >= p);
-                if (!breaks) try std.testing.expectEqual(p, out);
-                if (breaks) try std.testing.expect(out >= bar and out >= holds);
-            }
+            const p: u8 = @intCast(poise);
+            g.robots.poise[0] = @intCast(bar);
+            const breaks = breaks_guard(w, m, state);
+            const out = guard_break(&g, 0, breaks, p);
+            const guarded = state == .guard or state == .brace;
+            const class_breaks = combat.classes.get(w).guard_break;
+            try std.testing.expectEqual(breaks, class_breaks and combat.is_heavy(m) and guarded);
+            try std.testing.expect(out >= p);
+            if (!breaks) try std.testing.expectEqual(p, out);
+            if (breaks) try std.testing.expect(out >= bar and out >= holds);
         };
     };
     try std.testing.expect(combat.classes.get(.great).guard_break);

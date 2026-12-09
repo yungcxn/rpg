@@ -1,31 +1,18 @@
 {
   "entries": [
     {
-      "id": "perk-collapse",
-      "title": "class perk: Bridgebreaker Long collapse, guard breaks last 2x",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
+      "id": "perk-sounds-listen",
+      "title": "review: hedge wall look and the class perk sounds",
+      "state": "review",
+      "at": "2026-12-09 10:31",
       "after": [],
       "notes": [
-        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-        "a guard the heavy breaks stays open twice as long; tests, F3 view, a sound"
+        "4 steps: hedge cycle, hedge in game 1x, hedge clip (rise, snag, wither), collapse clip",
+        "picks open to the user's word: player walks through, the dark withering (design.txt)",
+        "answer: taste.txt and design.txt, then work done with next: or nothing to build"
       ],
-      "est": 60,
-      "prio": 1,
-      "begun": "2026-12-09 02:40"
-    },
-    {
-      "id": "perk-hedge-wall",
-      "title": "class perk: Hedgecutter Hedge wall, a 5 s bramble line",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
-      "after": [],
-      "notes": [
-        "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-        "3 tiles along the honed finisher's swing, solid to machines, thorn snag on contact",
-        "art: brambles rising and withering (the user's thorn style), sounds, F3"
-      ],
-      "est": 240,
+      "page": "2026-12-09-class-perks",
+      "est": 10,
       "prio": 1,
       "begun": "2026-12-09 02:40"
     },
@@ -36,9 +23,9 @@
       "at": "2026-12-07 12:15",
       "after": [],
       "notes": [
+        "plan seed agent/scratch/weapon-levels-4.txt (pipeline survey, 12-09)",
         "decided kb/design.txt blade levels (the four) 12-07; drafts agent/drafts/weapon-look-4",
-        "Shears' off hand gets own body frames; hits as particles; every move and facing",
-        "room: 80 px cell; tree words: look, +1 damage, move (as the old three)"
+        "Shears' off hand gets own body frames; hits as particles; every move and facing"
       ],
       "est": 300,
       "prio": 1
@@ -96,6 +83,20 @@
         "say \"art reference folder done\" when finished",
         "keep kitframes/, README.txt, fetch.py"
       ]
+    },
+    {
+      "id": "riposte-eats-hone",
+      "title": "the riposte replaces the chain's 3rd light: no hone on light-bar mobs",
+      "state": "idea",
+      "at": "2026-12-09 10:31",
+      "after": [],
+      "notes": [
+        "grazer (bar 2): the 2nd light breaks it open, the 3rd press is a riposte, streak resets",
+        "so the hone and Hedge wall never fire on it; crab, banger, tripod keep the chain",
+        "ask: does a riposte count as the chain's finisher?"
+      ],
+      "est": 30,
+      "prio": 1
     },
     {
       "id": "floor-cuts",
@@ -160,6 +161,20 @@
         "the user 12-08: 'cyborg is still not able to shoot': first; part 1 (classes, hold) in",
         "Shots SoA by cannon.travel, comet+orbit lvl 5 (top_shot.zig), stamina per level (12-09)",
         "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
+      ],
+      "est": 300,
+      "prio": 1
+    },
+    {
+      "id": "class-rule-perks",
+      "title": "level 2 rule words of 7 classes have no code (hone +2, Bridge slam...)",
+      "state": "idea",
+      "at": "2026-12-09 10:12",
+      "after": [],
+      "notes": [
+        "only Moon, Fallow, Dreck read blade_gain; words.zig promises hone +2, bridge slam, wren",
+        "chain, shepherd's pin, shears behind, boulder shove, long chain: none read in play",
+        "seen planning perk-hedge-wall; ask which stay as words before building"
       ],
       "est": 300,
       "prio": 1

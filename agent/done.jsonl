@@ -1,5 +1,3 @@
-{"at":"2026-12-06 23:00","id":"bag-kept-5","title":"bag: Kept holds 5 places, the refusal clunk goes","how":"merged lane ui-bag (8x3, 24 places); nothing to build"}
-{"at":"2026-12-06 23:00","id":"bag-scrolls-hidden","title":"the bag lists no scrolls: their item icons are never seen","how":"merged lane ui-bag (scrolls listed after the blades); nothing to build"}
 {"at":"2026-12-06 23:00","id":"hud-card-minis-over-hearts","title":"hud: the worn card minis cover hearts 4 to 6","how":"merged lane ui-bag (minis after the hand sign); nothing to build"}
 {"at":"2026-12-06 23:00","id":"ui-gaps","title":"ui gaps: page turns, action icons, stacks of 9, wolf sign","how":"merged lane ui-bag (wolf sign hidden, stacks of 9); next: dialogue-two-pages"}
 {"at":"2026-12-06 23:32","id":"q-freesound-token","title":"your freesound api token in ~/.config/rpg/freesound.token","how":"answered: token in ~/.config/rpg/freesound.token, refsound search works; next: ref-sounds"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-09 02:22","id":"drift-smaller","title":"drift clouds cover less ground (not too much less), look kept","how":"built in main: rim cut 0.75 -> 1.0, spread 2/3; footprints ~30% less, pinned by a test"}
 {"at":"2026-12-09 02:36","id":"parked-work","title":"finish the 4 parked lanes, then remove agent/parked and its traces","how":"built in main: lean cut part 2: 25 docs redone against today's code, decided-against, agent/parked gone"}
 {"at":"2026-12-09 02:54","id":"class-art-perks","title":"a new perk for each class's second twig node (no arts), concept","how":"answered: 7 level 3 perks (design.txt class perks), tree words; next: perk-stun-collapse"}
+{"at":"2026-12-09 10:11","id":"perk-collapse","title":"class perk: Bridgebreaker Long collapse, guard breaks last 2x","how":"built in main: a broken guard's open or flip timer x2 with the art node, groan and dust; nothing to build"}
+{"at":"2026-12-09 10:31","id":"perk-hedge-wall","title":"class perk: Hedgecutter Hedge wall, a 5 s bramble line","how":"built in main: Game/Hedge.zig, 5 frames from bramble (3,11), 3 sounds, F3; look on page; nothing to build"}

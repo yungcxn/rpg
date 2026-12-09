@@ -117,9 +117,30 @@ fn the_world(cv: *Canvas, game: *const Game) void {
     cv.edges(&w.ledge, ledge);
     for (w.hazards) |r| cv.rect(r, hazard);
     clouds(cv, &game.drift);
+    hedges(cv, &game.hedge);
     for (w.thing_pos, w.thing_kind) |p, k| cv.rect(world_mod.thing_foot(k, p), reach);
     for (w.pickup_pos, 0..) |p, i| if (!game.taken.isSet(i)) cv.rect(tile(p), reach);
     cv.rect(tile(.{ w.princess[0], w.princess[1] + tile_px }), reach);
+}
+
+// the Hedgecutter's brambles: bold while they hold machines, thin at the stubs, a waiting tile
+// in sand, the ticks the wall still stands over its middle
+fn hedges(cv: *Canvas, h: *const Game.Hedge) void {
+    for (h.walls) |w| {
+        if (!w.stands()) continue;
+        var up = w.up.iterator(.{});
+        while (up.next()) |k| {
+            const b = Game.Hedge.tile_box(w.at[k]);
+            if (w.holds()) cv.bold(b, hazard) else cv.rect(b, hazard);
+        }
+        var waiting = w.waiting.iterator(.{});
+        while (waiting.next()) |k| cv.rect(Game.Hedge.tile_box(w.at[k]), spots);
+        const b = Game.Hedge.tile_box(w.at[Game.Hedge.tiles / 2]);
+        var row: [16]u8 = undefined;
+        const left = Game.Hedge.ticks - w.age;
+        const words = std.fmt.bufPrint(&row, "hedge {d}", .{left}) catch "hedge";
+        cv.label(.{ b[0] + b[2] / 2, b[1] - 2 }, &.{words});
+    }
 }
 
 // every clouded tile in the color of its thickest kind, scent too (nobody sees it): a plus
@@ -653,6 +674,10 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
     const t = std.testing;
     var drawn = Game.init(&world_mod.overworld);
     drawn.teleport(21, 23);
+    var hedge: Game.Hedge.Wall = .{ .age = 0, .at = .{ .{ 23, 22 }, .{ 23, 23 }, .{ 23, 24 } } };
+    hedge.up.set(0);
+    hedge.waiting.set(2);
+    drawn.hedge.walls[0] = hedge;
     var plain = drawn;
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };

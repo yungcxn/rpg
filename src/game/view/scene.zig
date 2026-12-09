@@ -93,6 +93,7 @@ pub fn sprites(
     add_nova(&dyn, game);
     player_sprites.add_ripple(&dyn, game, look);
     add_objects(&dyn, game, cam, view);
+    add_hedges(&dyn, game, cam, view);
     add_dummy(&dyn, game, cam, view);
     add_robots(&dyn, game, cam, view);
     add_loose(&dyn, game, cam, view);
@@ -222,6 +223,18 @@ fn add_objects(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void
         const at = [2]f32{ shot.pos[0] - tile_px / 2, shot.pos[1] - tile_px - shot.z };
         const sp = art.sprite(at[0], at[1], cell, 1, 1);
         dyn.add_keyed(sp, shot.pos[1] + key_bias.shot);
+    }
+}
+
+fn add_hedges(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.hedge.walls) |w| {
+        if (!w.stands()) continue;
+        var it = w.up.iterator(.{});
+        while (it.next()) |k| {
+            const b = Game.Hedge.tile_box(w.at[k]);
+            const sp = art.sprite(b[0], b[1], Game.Hedge.cell(w, k), 1, 1);
+            if (cull.casts_in(sp, cam, view)) dyn.add(sp);
+        }
     }
 }
 

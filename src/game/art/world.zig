@@ -106,6 +106,11 @@ pub const things = struct {
     pub const mushrooms = glowing(cell(4, 50));
     pub const firefly = glowing(cell(5, 50));
     pub const cable = glowing(anim(6, 50, 2, 6, false));
+    // the Hedgecutter's hedge wall around the bramble (flora.brambles[0]): it rises, then dries
+    pub const hedge_rise = [2]u32{ cell(8, 50), cell(9, 50) };
+    pub const hedge_dry = cell(10, 50);
+    pub const hedge_sag = cell(11, 50);
+    pub const hedge_stubs = cell(12, 50);
     pub const lamp = glowing(cell(0, 51));
     pub const vending = glowing(cell(1, 51));
     pub const pole = cell(2, 51);
