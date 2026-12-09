@@ -41,6 +41,12 @@ pub fn step(self: *Game) void {
     self.robots.track(me);
     const view = [2]f32{ max_view[0], max_view[1] };
     self.robots.band = robots_mod.Band.of_view(world_mod.camera(me, view), view);
+    var fenced: world_mod.Solid = undefined;
+    const solid = if (self.hedge.holding()) blk: {
+        fenced = self.solid;
+        self.hedge.fence(&fenced);
+        break :blk &fenced;
+    } else &self.solid;
     for (0..self.robots.n) |i| {
         if (self.robots.asleep(i)) {
             self.robots.rest(i);
@@ -48,7 +54,7 @@ pub fn step(self: *Game) void {
             continue;
         }
         if (!self.statuses.acts(Game.Status.Carrier.robot(i))) continue;
-        const raw = self.robots.update(i, Game.Uses.target_of(self, i, me), self.tick, &self.solid);
+        const raw = self.robots.update(i, Game.Uses.target_of(self, i, me), self.tick, solid);
         const attacks = if (raw) |ev| ev == .lunge or ev == .bang else false;
         if (attacks and misfire(self, i)) continue;
         const e = raw;

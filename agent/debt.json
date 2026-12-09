@@ -57,8 +57,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 01:22",
-      "secs": 22.773925842,
+      "at": "2026-12-09 10:29",
+      "secs": 20.223,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 03:10",
-      "secs": 182.201238266,
+      "at": "2026-12-09 10:40",
+      "secs": 185.103481111,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -93,8 +93,8 @@
       "note": "again 2026-12-08: two test binaries red, no test named, green on rerun"
     },
     {
-      "at": "2026-12-09 03:03",
-      "secs": 23.065,
+      "at": "2026-12-09 10:24",
+      "secs": 21.591,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""

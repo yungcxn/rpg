@@ -1,4 +1,4 @@
-//! chip recipes of metal fatigue: a plate's crack and its snap
+//! chip recipes of metal fatigue: a plate's crack and its snap, a broken frame's collapse
 
 const recipe = @import("recipe.zig");
 
@@ -55,4 +55,32 @@ pub const plate_snap: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.02, .freq = 3600, .vol = 0.08, .soft = 0.6 },
     .{ .wave = .noise, .dur = 0.04, .freq = 3600, .vol = 0 },
     .{ .wave = .noise, .dur = 0.02, .freq = 2800, .vol = 0.05, .soft = 0.6 },
+};
+
+// Long collapse: the broken guard's frame creaks, groans low as it sags, its grit trickles down
+pub const long_collapse: []const Seg = &.{
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.09,
+        .freq = 330,
+        .freq_end = 255,
+        .vol = 0.05,
+        .vol_end = 0.18,
+        .attack = 0.004,
+    },
+    .{
+        .wave = .triangle,
+        .dur = 0.22,
+        .freq = 118,
+        .freq_end = 62,
+        .vol = 0.42,
+        .vol_end = 0.1,
+        .detune = plate_partial,
+    },
+    .{ .wave = .noise, .dur = 0.03, .freq = 2400, .vol = 0.1, .soft = 0.6 },
+    .{ .wave = .noise, .dur = 0.04, .freq = 2400, .vol = 0 },
+    .{ .wave = .noise, .dur = 0.03, .freq = 1800, .vol = 0.07, .soft = 0.6 },
+    .{ .wave = .noise, .dur = 0.04, .freq = 1800, .vol = 0 },
+    .{ .wave = .noise, .dur = 0.03, .freq = 1300, .vol = 0.04, .soft = 0.6 },
 };

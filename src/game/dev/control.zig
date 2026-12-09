@@ -36,8 +36,8 @@
 //   robot <i> <state> <ticks> [attack]  put robot i into a state for that many ticks, in
 //                         its attack k (robots.Creature.attack), down: no hp left; it goes
 //                         on by its own rules (review pages, frame tests)
-//   kind <i> <kind>        robot i becomes that kind where it stands (review captures of a
-//                         kind no world places yet)
+//   kind <i> <kind> [hp]   robot i becomes that kind where it stands (review captures of a
+//                         kind no world places yet), with its row's hp or the given
 //   cloud <kind> <tx> <ty> [amount]  more of a cloud kind (Drift.Kind: smoke dust mist chaff
 //                         scent musk) on a tile, 15 by default (review captures, tests)
 //   perf [frames|off]  cost per system: frames runs that many unpaced frames (a tick, scene and
@@ -392,7 +392,8 @@ pub const Control = struct {
                 return "err bad kind";
             r.kind[i] = k;
             r.join_tables(i);
-            r.hp[i] = r.row(i).hp;
+            r.hp[i] = if (it.next()) |hp| std.fmt.parseInt(u8, hp, 10) catch
+                return "err bad hp" else r.row(i).hp;
             r.poise[i] = r.row(i).poise;
             r.state[i] = .patrol;
             r.timer[i] = 0;
@@ -702,8 +703,8 @@ test "kind turns a mob into a blaster or a tripod with its side table row; it ac
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
     try t.expectEqualStrings("ok", c.command("kind 0 banger", &g, v, &buf).?);
     try t.expect(g.robots.blasters.has(0));
-    try t.expectEqualStrings("ok", c.command("kind 1 tripod", &g, v, &buf).?);
-    try t.expect(g.robots.tripods.has(1));
+    try t.expectEqualStrings("ok", c.command("kind 1 tripod 200", &g, v, &buf).?);
+    try t.expect(g.robots.tripods.has(1) and g.robots.hp[1] == 200);
     try t.expectEqualStrings("ok", c.command("kind 0 banger", &g, v, &buf).?);
     _ = c.command("robot 0 windup 4", &g, v, &buf);
     for (0..200) |_| g.step(.empty);
