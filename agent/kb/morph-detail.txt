@@ -343,7 +343,7 @@ loudness targets (momentary lufs, against a human step on grass, sfx.zig tests):
 +1, cyborg +1, vampire -3, leopard -5; the change's loudest cue at the howl's level; gauge
 ticks -12; idle breath -12; every kit layer 3-6 lu under its step.
 
-part 4, the wolf pass as lanes (playbooks/lanes.txt; first the q kit, then the lanes)
+part 4, the wolf pass in three parts (first the q kit, then the parts)
 
 before: one q round in open.json (kit A or B, forced cost, fox answer, breath, shadow);
 the change score and kit shapes follow the answers.
@@ -366,7 +366,7 @@ the change score and kit shapes follow the answers.
   a review page with the change as captured frames today | new. m-l.
 - lane wolf-art (blender, owns art.zig Look.morph, sheet rows, agent/workfiles/blender wolf.py and
   player.py): change strips facing up and right, the shake off pose (optional), then the
-  judge and a page. l; it can run beside the two above (no shared files but art.zig's
+  critic role and a page. l; it can run beside the two above (no shared files but art.zig's
   morph line).
 - merge order: wolf-sound, then wolf-change (both touch Game.zig; the split above keeps
   their hunks apart), wolf-art last. Then cyborg, vampire, leopard each get their kit row

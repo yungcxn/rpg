@@ -1,10 +1,10 @@
-//! work: the worklog as json, entries, levels, done history and debt
+//! work: the worklog as json, entries, sections, done history and debt
 
-// work: the worklog as json. open.json holds the entries (id, state, after, notes) whose
-// levels are computed from their after lists; done.jsonl is the finished history (100 lines);
-// debt.json and budgets.json are the slow runtimes. Pretty printed, one field a line, so
-// lane merges stay three way text merges. The board computes the same levels in js
-// (tools/work_levels.json is the test vector both read).
+// work: the worklog as json. open.json holds the entries (id, state, after, notes) in three
+// sections: next (after empty), future work (waits on another entry), postponed; fmt keeps
+// the file in board order, so the board only groups it. done.jsonl is the finished history
+// (100 lines); debt.json and budgets.json are the slow runtimes. Pretty printed, one field a
+// line, so diffs stay small.
 // usage: zig run agent/tools/work.zig -- lint | fmt | tree [--short] | done <id> <how> | now
 const std = @import("std");
 const Io = std.Io;
@@ -17,7 +17,7 @@ pub const max_done = 100;
 pub const max_title = 70;
 const max_note = 90;
 const max_notes = 3;
-const review_root = "Documents/rpg-review";
+pub const pages_path = "agent/pages";
 
 pub const State = enum { idea, ready, running, review, waits };
 
@@ -29,8 +29,6 @@ pub const Entry = struct {
     after: []const []const u8 = &.{},
     notes: []const []const u8 = &.{},
     page: ?[]const u8 = null,
-    job: ?[]const u8 = null,
-    lane: ?[]const u8 = null,
     postponed: ?[]const u8 = null,
     est: ?u16 = null,
     // the topic order (the user 2026-12-08: weapons and leveling, then the morphs, then magic):
@@ -73,97 +71,17 @@ pub fn main(init: std.process.Init) !void {
         try format(io, arena, root);
     } else if (std.mem.eql(u8, cmd, "done") and args.len == 4) {
         try finish(io, arena, root, args[2], args[3]);
-    } else if (std.mem.eql(u8, cmd, "watch")) {
-        try watch(io, arena, root, out);
     } else if (std.mem.eql(u8, cmd, "lint")) {
-        var reviews: ?Io.Dir = null;
-        if (init.environ_map.get("HOME")) |h| {
-            const path = try std.fmt.allocPrint(arena, "{s}/{s}", .{ h, review_root });
-            reviews = Io.Dir.openDirAbsolute(io, path, .{}) catch null;
-        }
-        if (try lint(arena, io, root, reviews, out) != 0) {
+        const pages = root.openDir(io, pages_path, .{}) catch null;
+        if (try lint(arena, io, root, pages, out) != 0) {
             try out.flush();
             std.process.exit(1);
         }
     } else {
-        const usage = "usage: work lint | fmt | tree [--short] | done <id> <how> | now | watch\n";
+        const usage = "usage: work lint | fmt | tree [--short] | done <id> <how> | now\n";
         std.debug.print(usage, .{});
         std.process.exit(2);
     }
-}
-
-const watch_ms = 1000;
-
-/// Polls open.json once a second and prints a line per entry added, gone or changed (state,
-/// after, notes, page), flushed at once: a session streams it to act on the user's edits.
-fn watch(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
-    var arenas = [2]std.heap.ArenaAllocator{ .init(gpa), .init(gpa) };
-    var side: u1 = 0;
-    var text = try root.readFileAlloc(io, open_path, arenas[side].allocator(), .unlimited);
-    var before = try std.json.parseFromSliceLeaky(Open, arenas[side].allocator(), text, .{});
-    var bad: u64 = 0;
-    while (true) {
-        try io.sleep(.fromMilliseconds(watch_ms), .awake);
-        const next = &arenas[side +% 1];
-        _ = next.reset(.retain_capacity);
-        const fresh = root.readFileAlloc(io, open_path, next.allocator(), .unlimited) catch
-            continue;
-        if (std.mem.eql(u8, fresh, text)) continue;
-        const after = std.json.parseFromSliceLeaky(Open, next.allocator(), fresh, .{}) catch {
-            const hash = std.hash.Wyhash.hash(0, fresh);
-            if (hash != bad) try out.print("open.json: not valid json (mid edit?)\n", .{});
-            bad = hash;
-            try out.flush();
-            continue;
-        };
-        try changes(before, after, out);
-        try out.flush();
-        side +%= 1;
-        text = fresh;
-        before = after;
-    }
-}
-
-pub fn changes(before: Open, after: Open, out: *Io.Writer) !void {
-    for (after.entries) |e| {
-        const old = before.entries[
-            index_of(before.entries, e.id) orelse {
-                try out.print("added {s} ({t}): {s}\n", .{ e.id, e.state, e.title });
-                continue;
-            }
-        ];
-        if (old.state != e.state) try out.print("{s}: {t} -> {t}\n", .{ e.id, old.state, e.state });
-        if (!same_list(old.after, e.after)) try out.print("{s}: after changed\n", .{e.id});
-        if (!same_list(old.notes, e.notes)) try out.print("{s}: notes changed\n", .{e.id});
-        if (!std.mem.eql(u8, old.page orelse "", e.page orelse "")) {
-            try out.print("{s}: page {s}\n", .{ e.id, e.page orelse "removed" });
-        }
-    }
-    for (before.entries) |e| {
-        if (index_of(after.entries, e.id) == null) try out.print("gone {s}\n", .{e.id});
-    }
-}
-
-fn same_list(a: []const []const u8, b: []const []const u8) bool {
-    if (a.len != b.len) return false;
-    for (a, b) |x, y| if (!std.mem.eql(u8, x, y)) return false;
-    return true;
-}
-
-test "watch: added, gone, state, notes and after changes, one line each" {
-    const e: Entry = .{ .id = "a", .title = "t", .state = .ready, .at = "2026-12-06 00:00" };
-    var moved = e;
-    moved.state = .waits;
-    moved.notes = &.{"q"};
-    const g: Entry = .{ .id = "g", .title = "gone", .state = .idea, .at = e.at };
-    const n: Entry = .{ .id = "n", .title = "new", .state = .ready, .at = e.at };
-    var buf: [256]u8 = undefined;
-    var w: Io.Writer = .fixed(&buf);
-    try changes(.{ .entries = &.{ e, g } }, .{ .entries = &.{ moved, n } }, &w);
-    try std.testing.expectEqualStrings(
-        "a: ready -> waits\na: notes changed\nadded n (ready): new\ngone g\n",
-        w.buffered(),
-    );
 }
 
 /// The local time stamp "YYYY-MM-DD HH:MM" (std has no time zones: the date tool knows).
@@ -186,9 +104,9 @@ pub fn render(gpa: std.mem.Allocator, value: anytype) ![]u8 {
     return std.mem.concat(gpa, u8, &.{ body, "\n" });
 }
 
-/// Dependency depth per entry: 0 (level A) when its after list is empty, else one more than
-/// its deepest after entry. Unknown ids are skipped (lint names them). cyclic is the first
-/// entry in or behind a cycle.
+/// Dependency depth per entry: 0 (next) when its after list is empty, else one more than its
+/// deepest after entry; future work sorts by it. Unknown ids are skipped (lint names them).
+/// cyclic is the first entry in or behind a cycle.
 pub const Levels = struct { level: []u8, cyclic: ?usize };
 
 pub fn levels(gpa: std.mem.Allocator, entries: []const Entry) !Levels {
@@ -219,7 +137,8 @@ fn index_of(entries: []const Entry, id: []const u8) ?usize {
     return null;
 }
 
-/// The entries in board order: postponed last, then level, state rank, time stamp, id.
+/// The entries in board order: postponed last, then depth, prio, estimate, state rank, time
+/// stamp, id.
 pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
     const lv = try levels(gpa, open.entries);
     if (lv.cyclic != null) return error.Cycle;
@@ -299,29 +218,36 @@ fn rank(state: State) u8 {
     };
 }
 
-/// One line an entry: level (P postponed), time stamp, state, id, title; short prints only
-/// what waits on the user or runs, then level A's ready ids on one line (the start hook).
+pub const Section = enum { next, future, postponed };
+
+pub fn section(e: Entry) Section {
+    if (e.postponed != null) return .postponed;
+    return if (e.after.len == 0) .next else .future;
+}
+
+/// One line an entry: section, time stamp, state, id, title; short prints only what waits on
+/// the user or runs, then the first ready ids of next in order on one line (the start hook).
 pub fn tree(gpa: std.mem.Allocator, open: Open, short: bool, out: *Io.Writer) !void {
     const sort = try sorted(gpa, open);
-    const lv = try levels(gpa, sort.entries);
     var ready: std.ArrayList([]const u8) = .empty;
-    for (sort.entries, lv.level) |e, l| {
-        const live = e.postponed == null;
+    for (sort.entries) |e| {
+        const in = section(e);
         if (short) {
-            if (!live or e.state == .idea) continue;
+            if (in != .next or e.state == .idea) continue;
             if (e.state == .ready) {
-                if (l == 0) try ready.append(gpa, e.id);
+                if (ready.items.len < short_ready) try ready.append(gpa, e.id);
                 continue;
             }
         }
-        const letter: u8 = if (live) 'A' + l else 'P';
-        try out.print("{c} {s} {s:<7} {s}: {s}\n", .{
-            letter, e.at, @tagName(e.state), e.id, e.title,
+        try out.print("{s:<9} {s} {s:<7} {s}: {s}\n", .{
+            @tagName(in), e.at, @tagName(e.state), e.id, e.title,
         });
     }
     if (ready.items.len == 0) return;
-    try out.print("A ready: {s}\n", .{try std.mem.join(gpa, ", ", ready.items)});
+    try out.print("next ready: {s}\n", .{try std.mem.join(gpa, ", ", ready.items)});
 }
+
+const short_ready = 8;
 
 fn format(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !void {
     const open = try sorted(gpa, try load(Open, io, gpa, root, open_path));
@@ -366,7 +292,7 @@ pub fn finish(io: Io, gpa: std.mem.Allocator, root: Io.Dir, id: []const u8, how:
 }
 
 /// A review or waits entry, or any close by answer, names its follow up: "next: <id>"
-/// with an open entry other than itself, or "nothing to build"; a lane merge needs neither.
+/// with an open entry other than itself, or "nothing to build"; built work needs neither.
 pub fn follow_up_named(entries: []const Entry, judged: Entry, how: []const u8) bool {
     const by_answer = std.mem.startsWith(u8, how, "answered");
     const judged_state = judged.state == .review or judged.state == .waits;
@@ -399,23 +325,15 @@ pub fn appended(gpa: std.mem.Allocator, text: []const u8, line: []const u8) ![]u
     return out.items;
 }
 
-// the review pages live in main's home, a lane's entry names a page only main has yet
-fn linked_worktree(io: Io, root: Io.Dir) bool {
-    const st = root.statFile(io, ".git", .{}) catch return false;
-    return st.kind == .file;
-}
-
-/// Prints one line per problem (file and entry id), returns their count. A linked worktree
-/// skips the page check.
+/// Prints one line per problem (file and entry id), returns their count.
 pub fn lint(
     gpa: std.mem.Allocator,
     io: Io,
     root: Io.Dir,
-    reviews: ?Io.Dir,
+    pages: ?Io.Dir,
     out: *Io.Writer,
 ) !usize {
     var hits: usize = 0;
-    const pages = if (linked_worktree(io, root)) null else reviews;
     const open_text = root.readFileAlloc(io, open_path, gpa, .unlimited) catch |e| {
         try out.print("{s}: {s}\n", .{ open_path, @errorName(e) });
         return 1;
@@ -518,20 +436,19 @@ fn lint_entries(
             if (index_of(open.entries, a) == null) try p.say("after {s} does not exist", .{a});
         }
         if (e.postponed) |why| if (why.len == 0) try p.say("postponed with no reason", .{});
-        // every level holds only startable work: what waits on the user is always level A,
-        // and work blocked on the user lists the question entry in its after list
+        // what waits on the user is always in next, and work blocked on the user lists the
+        // question entry in its after list
         const on_user = e.state == .review or e.state == .waits;
         if (on_user and e.after.len != 0)
             try p.say("a {s} entry waits on the user alone: its after stays empty, work that " ++
                 "needs the answer lists this entry instead", .{@tagName(e.state)});
         if ((e.state == .review) != (e.page != null))
             try p.say("a page goes with state review, and only there", .{});
-        if (e.job != null and e.state != .running) try p.say("a job goes with state running", .{});
         if (e.page) |page| if (std.mem.indexOfScalar(u8, page, '/') != null)
             try p.say("page {s} is a path: the dir name alone (the hook matches it)", .{page});
         if (e.page) |page| if (reviews) |dir| {
             _ = dir.statFile(io, page, .{}) catch
-                try p.say("page {s} is not in the review dir", .{page});
+                try p.say("page {s} is not in " ++ pages_path, .{page});
         };
     }
     if ((try levels(gpa, open.entries)).cyclic) |c| {
@@ -593,28 +510,7 @@ test "levels: a cycle is found, unknown ids are skipped" {
     try t.expectEqual(0, lv.level[2]);
 }
 
-test "levels: the shared vector the board's js reads too" {
-    const Case = struct {
-        entries: []const struct { id: []const u8, after: []const []const u8 },
-        levels: []const u8,
-    };
-    var arena: std.heap.ArenaAllocator = .init(t.allocator);
-    defer arena.deinit();
-    const gpa = arena.allocator();
-    const vector = try std.json.parseFromSliceLeaky(
-        struct { cases: []const Case },
-        gpa,
-        @embedFile("work_levels.json"),
-        .{},
-    );
-    for (vector.cases) |c| {
-        const es = try gpa.alloc(Entry, c.entries.len);
-        for (c.entries, es) |src, *dst| dst.* = entry(src.id, src.after);
-        try t.expectEqualSlices(u8, c.levels, (try levels(gpa, es)).level);
-    }
-}
-
-test "sorted: postponed last, then level, then time, and tree prints it" {
+test "sorted: postponed last, then depth, then time, and tree prints it" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
@@ -627,8 +523,8 @@ test "sorted: postponed last, then level, then time, and tree prints it" {
     var w: Io.Writer = .fixed(&buf);
     try tree(gpa, .{ .entries = &es }, false, &w);
     const want =
-        "A 2026-12-04 09:00 idea    z: t\nA 2026-12-05 00:00 idea    a: t\n" ++
-        "B 2026-12-05 00:00 review  b: t\nP 2026-12-05 00:00 idea    p: t\n";
+        "next      2026-12-04 09:00 idea    z: t\nnext      2026-12-05 00:00 idea    a: t\n" ++
+        "future    2026-12-05 00:00 review  b: t\npostponed 2026-12-05 00:00 idea    p: t\n";
     try t.expectEqualStrings(want, w.buffered());
     w = .fixed(&buf);
     es[0].after = &.{"a"};
@@ -638,7 +534,7 @@ test "sorted: postponed last, then level, then time, and tree prints it" {
     w = .fixed(&buf);
     es[3].state = .ready;
     try tree(gpa, .{ .entries = &es }, true, &w);
-    try t.expectEqualStrings("A ready: z\n", w.buffered());
+    try t.expectEqualStrings("next ready: z\n", w.buffered());
 }
 
 test "render: one field a line, null fields left out, round trip" {
@@ -715,13 +611,13 @@ test "lint names the entry and the problem" {
     try t.expect(std.mem.indexOf(u8, w.buffered(), "w: a waits entry waits on the user") != null);
     var pathed = [_]Entry{entry("r", &.{})};
     pathed[0].state = .review;
-    pathed[0].page = "../rpg-review/2026-12-08-x";
+    pathed[0].page = "agent/pages/2026-12-08-x";
     const pathed_text = try render(gpa, Open{ .entries = &pathed });
     try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = pathed_text });
     w = .fixed(&buf);
     _ = try lint(gpa, io, tmp.dir, null, &w);
     const said = w.buffered();
-    try t.expect(std.mem.indexOf(u8, said, "r: page ../rpg-review/2026-12-08-x is a path") != null);
+    try t.expect(std.mem.indexOf(u8, said, "r: page agent/pages/2026-12-08-x is a path") != null);
     var good = [_]Entry{ entry("a", &.{}), entry("b", &.{"a"}) };
     const good_text = try render(gpa, Open{ .entries = &good });
     try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = good_text });
@@ -729,7 +625,7 @@ test "lint names the entry and the problem" {
     try t.expectEqual(0, try lint(gpa, io, tmp.dir, null, &w));
 }
 
-test "lint checks a page in the review dir, a linked worktree skips the check" {
+test "lint checks a page in the pages dir" {
     var tmp = t.tmpDir(.{});
     defer tmp.cleanup();
     var reviews = t.tmpDir(.{});
@@ -749,11 +645,7 @@ test "lint checks a page in the review dir, a linked worktree skips the check" {
     var buf: [2048]u8 = undefined;
     var w: Io.Writer = .fixed(&buf);
     _ = try lint(gpa, io, tmp.dir, reviews.dir, &w);
-    try t.expect(std.mem.indexOf(u8, w.buffered(), "page gone is not in the review dir") != null);
-    try tmp.dir.writeFile(io, .{ .sub_path = ".git", .data = "gitdir: elsewhere\n" });
-    w = .fixed(&buf);
-    _ = try lint(gpa, io, tmp.dir, reviews.dir, &w);
-    try t.expect(std.mem.indexOf(u8, w.buffered(), "review dir") == null);
+    try t.expect(std.mem.indexOf(u8, w.buffered(), "page gone is not in agent/pages") != null);
 }
 
 test "done removes the entry, its id from after lists, and stamps the history" {
@@ -767,7 +659,7 @@ test "done removes the entry, its id from after lists, and stamps the history" {
     const es = [_]Entry{ entry("a", &.{}), entry("b", &.{"a"}) };
     const text = try render(gpa, Open{ .entries = &es });
     try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = text });
-    try finish(io, gpa, tmp.dir, "a", "merged lane x");
+    try finish(io, gpa, tmp.dir, "a", "built in main");
     const open = try load(Open, io, gpa, tmp.dir, open_path);
     try t.expectEqual(1, open.entries.len);
     try t.expectEqual(0, open.entries[0].after.len);
@@ -779,16 +671,16 @@ test "done removes the entry, its id from after lists, and stamps the history" {
 test "done: a judged entry names its follow up or says nothing to build" {
     var review = entry("page", &.{});
     review.state = .review;
-    const es = [_]Entry{ review, entry("build", &.{}), entry("lane", &.{}) };
+    const es = [_]Entry{ review, entry("build", &.{}), entry("sound", &.{}) };
     try t.expect(!follow_up_named(&es, review, "answered: nice"));
-    try t.expect(!follow_up_named(&es, review, "merged lane x"));
+    try t.expect(!follow_up_named(&es, review, "built in main"));
     try t.expect(!follow_up_named(&es, review, "answered: nice; next: gone"));
     try t.expect(!follow_up_named(&es, review, "answered: nice; next: page"));
     try t.expect(follow_up_named(&es, review, "answered: nice; next: build"));
-    try t.expect(follow_up_named(&es, review, "merged lane x; next: build, lane"));
+    try t.expect(follow_up_named(&es, review, "built in main; next: build, sound"));
     try t.expect(follow_up_named(&es, review, "answered: nothing to build"));
     try t.expect(!follow_up_named(&es, es[1], "answered: q settled"));
-    try t.expect(follow_up_named(&es, es[1], "merged lane x"));
+    try t.expect(follow_up_named(&es, es[1], "built in main"));
 }
 
 test "stamps and ids" {

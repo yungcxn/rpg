@@ -1166,8 +1166,8 @@ lane plan (two lanes from one base; logic first, art waits on the user's look pi
   and its units; 4 the robots row, states, explorer and plants; 5 Game: burst, knock, the
   one beam rule, stand in sounds, the scenario; 6 debug items; gate. Art in parallel after
   step 1: tripod.py looks a and b on a review page beside the four enemies at 1x on lime
-  (playbooks/art.txt, the judge), the user's pick, rasterize, beam cells, scene; then
-  sounds; gate --gpu, the page, the user's yes, merge (playbooks/lanes.txt).
+  (playbooks/art.txt, the critic role), the user's pick, rasterize, beam cells, scene; then
+  sounds; gate --gpu, the page, the user's yes.
 
 open choices for the user (agent picks in brackets)
 1. burst harm 3 (half the bar, a rare long count) or 2 like the banger's bang (3).

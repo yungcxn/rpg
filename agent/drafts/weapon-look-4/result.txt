@@ -1,0 +1,128 @@
+weapon-look-4 result (2026-12-07)
+
+findings
+page ready: ~/Documents/rpg-review/2026-12-07-weapon-look-4 (5 steps; headless firefox shots of all
+5 steps checked: agent/crew/weapon-look-4/shots/). Entry weapon-look-4 set to review, page set,
+notes rewritten; work fmt ran clean.
+Steps 1-4: per class now | a | b | c, today = Hedgecutter's blade as the game draws it for these
+classes. Tabs: the class's three moves (a slash, a thrust, a heavy), on a robot, in the world 2x
+and 1x (tree, flowers, robots), the first move's 5 phases, 1x. Strips 92x68, 11 frames on the old
+page's timeline; nothing is cut at the 48 px cell. Step 5: the set per level (tabs level 1-3, at 3x
+and 1x): Hedgecutter, Bridgebreaker, Wren from weapon-look-1's strips beside the four new classes,
+cut to the old 80x66 window.
+Shepherd's Reach (spear; jab, thrust, sweep):
+  a crook: ash staff, the iron crook's hook ground sharp, a short spike; a thin wool-white line
+    curling at its head; hit two brackets thrown apart (the herd parted) and dust.
+  b bell crook: bigger crook, a brass herd bell hung under it, a leaf blade, cord wrap; the line
+    with brass ripples (the bell ringing); hit a ring rolling out.
+  c reach: a long bright leaf blade forged into the crook (the hook a barbed guard), the herd's
+    red ribbon tied at the collar streaming back; a broad steel band with the ribbon whipping
+    along its rim; hit a long white flash and two ram's horn curls thrown apart.
+  pick c: the long leaf on the crook and the ribbon read as shepherd's tool and spear at once.
+  judge: a, b, c each over today; b over a; c over b.
+Shears (twin daggers; cross, stab, flurry):
+  a split shear: two flat triangular pale steel blades, the shear's spring bow half as a guard,
+    twine grip; two short slivers thrown past the tips; hit a snip (two edges closing).
+  b needle shear: ground to needles, red thread on the grips, a fleece tuft in the bow; slivers
+    shedding fleece; hit an x cut, fleece tufts flying.
+  c spring shear: the needle grown longer and broader, both edges bright, the bow ground into a
+    second hooked edge, thread and a bigger fleece kept, a gleam running down; jaw crescents
+    closing to a snap, shedding fleece; hit a deep slash, then a second beside it (cut twice).
+  pick b: thread and fleece say sheep shear most clearly at this small size.
+  judge (final render): a, b, c each over today; b over a; c over b.
+Boulderhead (maul; slam, swing, spin):
+  a field stone: rough blue-grey boulder like the game's rocks, strapped to the mast with two
+    ropes; a thick band of earth breaking into clods; hit a ground crack and clods thrown up.
+  b hooped stone: the stone cut square in two broad iron hoops with bright rivets; a dark iron
+    slab struck with sparks along its rim, rust hoop lines, a square tail run out into speed
+    lines still shedding clods; hit a flat shock ring on the ground and stone chips.
+  c millstone: a round grind stone with furrows, iron rim, the mast through its eye; a wide
+    flour-white band with furrows streaking, flour blowing from its tail; hit a white burst,
+    ground cracks in rays, flour puffs.
+  pick c: the biggest silhouette, a wheel on a mast reads at 1x, flour is a pastoral hit no other
+    weapon has. judge: a, b, c each over today; ladder steps swing run to run (b over a: tie,
+    win, loss, tie; c over b: win, win, tie). The user decides the ladder.
+Well Chain (lash, cast, whirl; links alternate a ring seen flat and one edge on, the chain trails
+  the swing, whips straight at the contact, overshoots, hangs after; faint link ghosts show the
+  sweep and reach):
+  a bucket hook: iron chain, the well's plain J hook; a water crescent flinging drops; hit a clank
+    and a splash.
+  b grapnel: rusted chain, the bucket hoop hammered into an anchor-like grapnel with bright barbs;
+    a rust crescent at full reach; hit three claw rakes and rust flakes.
+  c crane magnet: a steel chain with an old world lifting magnet, a red painted horseshoe whose
+    poles hum bright; a lit rim dragging a band of iron filings, a dashed field line outside;
+    hit a white flash, field lines bending in, bolts dragged toward the player (the pull).
+  pick c: the pull is the class's specialty; the grapnel could be level 3 if rust reads hotter.
+  judge: a, b, c each over today; b over a; c over b a tie (magnet more special, grapnel warmer).
+Moves that need own body frames later (all borrow sword bodies now; every class here is
+  two-handed or dual, the bodies hold one sword):
+  Reach: a two-hand mid-haft grip on all moves; the sweep (a low wide two-hand sweep: the sword
+    sweep's arc runs under the feet for a long weapon); vault (charge, a leap); haft (butt strike).
+  Shears: the off hand on every move (cross, slash, flurry, dash); the off-hand blade here is a
+    guess drawn over the body on the slash frame only. The stab maps.
+  Boulderhead: slam (two-hand overhead wind up, a crouch at impact), spin (a full turn), brace;
+    the swing maps roughly.
+  Well Chain: whirl (the chain circling overhead), reel (hand over hand pull); lash and cast map.
+Room past the 48 px cell, weapon and smear, facing right, left/right/up/down px (sizes.txt):
+  today 0/2/0/0 (all four).
+  Reach a 5/14/0/7, b 6/16/0/7, c 10/22/0/10 (left is the haft behind the hand).
+  Shears a 0/0/0/0, b 0/2/0/0, c 0/4/0/0.
+  Boulderhead a 6/9/0/13, b 8/10/0/15, c 10/12/0/17.
+  Well Chain a 4/12/0/13, b 4/13/0/14, c 7/16/0/17.
+  The hit particles (not overlay, kb/design.txt) reach 25-29 px right (Reach), 6-15 (Shears),
+  22-25 (Boulderhead), 20-28 (Well Chain).
+Self review (art.txt checklist; weapon-look-1 and combat-old3 never again lists):
+  pass: specks 0 on every strip (px kinks on 144 strips and 48 judge strips; a final pass turns
+    lone dark px boxed in by effects into their neighbour).
+  pass: 16 colours (glyph grids through px view); no pink, purple or green on a weapon.
+  pass: body untouched; overlay only on the sheet's frames and the old3 hand marks.
+  pass: no gods, shrines, idols or revered machines (a herd bell, a crane magnet as a tool);
+    removed a crossed-rope "+" on the field stone and a ringed "+" in the millstone burst.
+  pass: smears have own shapes and textures (line, rippled line, ribbon band; slivers, fleece,
+    jaws; clod band, iron slab, flour band; water, rust, filings), none a constant circle band
+    except maul b's slab, which is square tailed and textured.
+  pass: thrust smears run from the head past the point, never along the haft or over the body.
+  pass: each level keeps the lower level's identity and adds (shears thread and fleece, maul
+    clods), after the judge's notes.
+  partial: the twin daggers read small at 1x (daggers are short); the second blade is a guess.
+  partial: Reach a's crook and the chain heads are small at 1x; they read at 2x in the world tab.
+Judge spend 2.88 usd over 7 runs (logs judge1-7.log, cases*.txt in the job dir).
+
+considered not done
+- Other facings (down, up, left) and the class's other moves (vault, haft, slash, dash, back,
+  reel, brace): a concept page needs one facing; sizes are for facing right only.
+- Own body frames for the four (blender poses): the brief asks to borrow and name them.
+- Rendering the old three's levels as decided (girder 2 px thinner, truss 1 px, stronger span
+  particles, Wren's swift-colour lamp and fire swift): the set step shows their round 1 drawings
+  and says what is not drawn yet; redrawing them is weapon-look-1's code and a separate job.
+- An idle hold tab: kb/design.txt 2026-12-07 says no rest overlay or idle hints.
+- More judge runs on the tied ladder steps: the judge swings run to run there; a tie goes to the
+  user (art.txt).
+- No gif files: review.js animates the strips (playbooks/review.txt allows strips).
+- Game code, sheet cells, blade specs: out of scope (concept only).
+
+noticed
+- The judge flips on close ladder cases between runs (maul a to b: tie, win, loss, tie), the
+  same swing weapon-look-1 saw on Wren.
+- The sword sweep body's arc (centre 30,0) puts a long weapon's smear under the feet; a long
+  weapon's sweep wants its own arc.
+- The first firefox loop wrote no screenshots and exited 0 (relative --profile and output paths
+  under heavy.zig, I think); absolute paths worked. Not sure of the cause.
+- My first page was blank: unescaped apostrophes in single-quoted why strings stop review.js
+  silently. node --check on the page script caught it; worth a line in playbooks/review.txt.
+- The "today" pane is Hedgecutter's current game blade; once Hedgecutter's levels ship, today
+  for these four changes too.
+- open.json: work fmt moved the entry to the top (review first); the file's diff against HEAD
+  is large from main's own uncommitted edits. I changed only the weapon-look-4 entry.
+- No call was denied.
+
+q
+- Well Chain level 3: the magnet (the pull story) or the grapnel (the judge's warmer pick)?
+- Shears: should the off hand get its own body frames before the look is built, or ship the
+  single-hand bodies with the second blade drawn on the slash frame only?
+
+not checked
+- The looks in the running game: lighting, normals, glow cells, real tick timing, camera scale.
+- Facings other than right; how the left mirror reads.
+- px churn of the strips against the reference cycles; px grade (built for body sprites).
+- Whether a ladder reads as rising for the user: the judge only ties on two steps.

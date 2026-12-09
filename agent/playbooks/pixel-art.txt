@@ -72,7 +72,7 @@ facts of this sheet:
 - Skill tree (assets/menu.png rows 0-720, layout in README): never edited by hand. Change
   agent/workfiles/blender/tree_menu.py, export it (blender -b --factory-startup -P
   agent/workfiles/blender/
-  export.py -- agent/workfiles/blender/tree_menu.py out.tri, about 3 min, heavy.zig), then
+  export.py -- agent/workfiles/blender/tree_menu.py out.tri, about 3 min), then
   zig build px -- tree out.tri bakes the render over the sky (rows 612-631 are the dithered
   haze, sky_at in px/tree_bake.zig); px raster out.tri tree prints the grid and the structure
   and botany problems, which also fail the bake. A moved twig or node: python3

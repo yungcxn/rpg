@@ -6,9 +6,6 @@ zig-out/
 *.o
 .env
 __pycache__/
-agent/crew/*
-!agent/crew/judge.txt
-!agent/crew/calibrate/
 proofs/.lake/
 agent/reference/*
 !agent/reference/README.txt
@@ -16,3 +13,4 @@ agent/reference/*
 agent/scratch/
 !agent/reference/catalog.txt
 !agent/reference/fetch.py
+agent/pages/

@@ -1,0 +1,4 @@
+entry npc-form-react: people react to the player's form (know you, or take you for another) (est 90 min, prio 3)
+- job npc-form-1 hit the spend limit: 9 files in rpg-lanes/npc-form, no result
+- next: a fresh job in the same lane reads its crew dir and finishes
+- decided kb/features.txt 166-167

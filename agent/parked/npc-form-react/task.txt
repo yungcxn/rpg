@@ -1,0 +1,36 @@
+Job: npc-form-react: people react to the player's form (know you, or take you for another)
+Entry npc-form-react (crew marks it). Decided 2026-12-04 (kb/features.txt 166-167): people react
+to the form the player is in: they know you in it, or take you for someone else. Today
+dialogue.zig never checks the form (agent/crew/lost-work-1/result.txt 43-46). Forms: human,
+werewolf, cyborg, vampire, leopard (kb/design.txt, kb/forms-plan.txt, kb/morphs.txt).
+Build: every person in the world gets its reaction per form: who knows you (and how they say
+it), who takes you for another (a stray dog, a peddler's robot, a stranger, a night thing: what
+they think you are, from their own life), and what that changes (a line, a turned back, a
+fled step, a shut door, a gift, a price); the reaction shows in the world too (a flinch, a
+backstep, a dog's bark), not only text. Each person stays in character; the words are written
+with care (kb/design.txt writing and tone rules; hard rule: no gods, worship or shrines).
+Data driven at comptime (a table per person and form), one path in dialogue for all.
+Verify: every person times every form has a reaction or a deliberate same (a comptime check
+walks the table whole). Page: ~/Documents/rpg-review/2026-12-07-npc-form/ (per person the
+lines per form as text, plus game shots of 3 reactions in the world). Entry to review when done.
+
+Read first (main repo /home/can/Documents/rpg, read only): agent/README.txt, agent/playbooks/lanes.txt
+(lane rules: never commit, never run work done, keep your open.json entry (the worktree's copy,
+it merges) current after every step, an idea entry at once for anything off you notice),
+agent/playbooks/verify.txt (every logic change verified at its tier before it counts),
+agent/kb/design.txt hard rules, your open.json entry's notes (they are the task list).
+Art and sound: playbooks/art.txt and playbooks/sound.txt; the user's verdicts in agent/taste.txt.
+Base: main with leopard-game, fatigue, combat-old3 merged (a485119).
+Other jobs at once: weapon-clip (blade overlay room), vampire-eyes-3 (vampire face and eyes),
+weapon-look-4 (concept), cyborg-moves, consumables-3, drift-natural, npc-form-react; each owns only its
+files.
+No cost budget: work until the goal is done and checked; stop only when done or truly blocked.
+Code rules: the code-dev style in README (no comments unless a why, 100 cols, one //! line atop
+each file, names say it). Heavy steps via zig run agent/tools/heavy.zig -- ...; no stress tests.
+Never /tmp. Done: the gate green in the worktree (zig run agent/tools/heavy.zig -- zig run
+agent/tools/gate.zig: quick in a lane by itself, no golden; never --full unless asked); goldens:
+leave tests/golden/frames alone, say which goldens change and why. If a call is denied, name the
+exact permission in result.txt and go on.
+result.txt plain text: findings first, files changed, the verify tier per logic change,
+considered not done (every strategy that was possible and why not: measured cost, risk, a
+standing decision, out of scope), noticed, q (never ask, never wait), not checked.

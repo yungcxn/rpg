@@ -6,7 +6,6 @@
 // usage: zig run agent/tools/debt.zig -- <seconds> <command...>
 const std = @import("std");
 const Io = std.Io;
-const heavy = @import("heavy.zig");
 const work = @import("work.zig");
 
 const BudgetLine = work.BudgetLine;
@@ -66,11 +65,9 @@ pub fn budget_for_compound(budgets: []const BudgetLine, cmd: []const u8) Budget 
     return b;
 }
 
-/// A shell loop runs its body many times on purpose, flock waits on the lanes' shared lock
-/// (playbooks/lanes.txt): either total is no single runtime.
+/// A shell loop runs its body many times on purpose, flock waits on a lock: either total is no
+/// single runtime.
 fn looped(cmd: []const u8) bool {
-    for (heavy.lock_names ++ .{heavy.tool_path}) |slot|
-        if (std.mem.indexOf(u8, cmd, slot) != null) return true;
     var lines = std.mem.splitScalar(u8, cmd, '\n');
     while (lines.next()) |line| {
         var parts = std.mem.tokenizeAny(u8, line, "&;|");
@@ -118,19 +115,12 @@ pub fn core(cmd: []const u8) []const u8 {
 
 /// Notes the command as debt when it ran over its budget.
 pub fn check(io: Io, gpa: std.mem.Allocator, root: Io.Dir, cmd: []const u8, secs: f64) !void {
-    if (looped(cmd) or lane(io, root)) return;
+    if (looped(cmd)) return;
     const budgets = work.load(work.Budgets, io, gpa, root, work.budgets_path) catch
         work.Budgets{};
     const b = budget_for_compound(budgets.budgets, cmd);
     if (secs <= b.secs or (b.compound and !b.named)) return;
     try note(io, gpa, root, b.key, secs, b.secs);
-}
-
-// a lane worktree (playbooks/lanes.txt): .git is a file there; its timings wait on the
-// shared lock and it takes no log ids
-fn lane(io: Io, root: Io.Dir) bool {
-    const st = root.statFile(io, ".git", .{}) catch return false;
-    return st.kind == .file;
 }
 
 pub fn note(
@@ -197,18 +187,10 @@ test "an unnamed compound command is no debt, a named part still is" {
     try std.testing.expect(named.compound and named.named);
 }
 
-test "a call under the shared lock is never timed" {
-    try std.testing.expect(looped("nice -n5 sh -c 'flock -w 9 /tmp/rpg-heavy.lock zig build'"));
-    try std.testing.expect(looped("cd /x && L=/tmp/rpg-heavy.lock; exec 9>$L"));
-    try std.testing.expect(looped("L=/tmp/rpg-heavy-3.lock; exec 9>$L"));
-    try std.testing.expect(looped("zig run agent/tools/heavy.zig -- --gpu zig build"));
-    try std.testing.expect(looped("exec 9>/tmp/rpg-gpu.lock"));
-}
-
 test "loops are not judged as one command" {
     try std.testing.expect(looped("cd /x && for i in 1 2; do zig build; done"));
     try std.testing.expect(!looped("zig build test 2>&1 | grep for"));
-    try std.testing.expect(looped("flock /tmp/rpg-heavy.lock zig build"));
+    try std.testing.expect(looped("flock /tmp/x.lock zig build"));
 }
 
 test "a slow command updates its debt entry in place" {

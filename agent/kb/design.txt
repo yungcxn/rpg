@@ -166,8 +166,8 @@ combat:
   rest overlay or idle hints; weapon hit effects are particles at the contact, not overlay cells.
 - blade levels (the user 2026-12-07, page weapon-look, q and a): 3 looks a blade, level 1 base,
   2 with the class twig's rule node, 3 with its second node; each level also +1 damage. Mockups
-  in agent/crew/weapon-look-1 (options a b c per blade). Hedgecutter: a billhook, b wire slasher,
-  c saw back. Bridgebreaker: a girder 2 px narrower (1 each side), b truss 1 px narrower,
+  on the weapon-look page (options a b c per blade, built). Hedgecutter: a billhook, b wire
+  slasher, c saw back. Bridgebreaker: a girder 2 px narrower (1 each side), b truss 1 px narrower,
   c painted span with its hit particles stronger still. Wren grows in fire: 1 the lamp (b) in the
   swift's (a) colors, 2 the lamp as drawn, 3 the swift redrawn far redder and fierier than the
   lamp; smears: 1 the lamp's recolored to level 1, 2 the lamp's, 3 the swift's recolored to fire.
@@ -176,7 +176,7 @@ combat:
   sparkle on contact; the fire swift's tongues rise up the screen (fire rises), its smear a
   sickle wing of fire with teeth licking back (tools/art/blade_looks.zig).
   The four new classes too (the user 2026-12-07, page weapon-look-4), levels a b c as drawn
-  (agent/crew/weapon-look-4): Shepherd's Reach crook, bell crook, reach; Shears split, needle,
+  (agent/drafts/weapon-look-4): Shepherd's Reach crook, bell crook, reach; Shears split, needle,
   spring shear; Boulderhead field stone, hooped stone, millstone; Well Chain bucket hook,
   grapnel, crane magnet. Shears' off hand gets its own body frames (no stand-in; agent's call).
   Hit feel (the user 2026-12-07, q and a): hit stop, shake and the impact flash read the move's

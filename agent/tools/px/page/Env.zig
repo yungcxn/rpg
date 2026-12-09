@@ -6,7 +6,7 @@ const Canvas = @import("Canvas.zig");
 
 const Env = @This();
 
-pub const make_command = "zig run agent/tools/heavy.zig -- zig run agent/tools/kitframes.zig";
+pub const make_command = "zig run agent/tools/kitframes.zig";
 
 io: std.Io,
 arena: std.mem.Allocator,

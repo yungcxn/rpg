@@ -1,15 +1,14 @@
 //! gate: every gate of agent/README.txt in parallel, one line per step
 
 // gate: every gate of agent/README.txt in parallel, one line per step, the fail lines and
-// the tail of a failing step's output, slow steps noted as debt (debt.zig). The live golden
-// run joins when src, assets or tests changed, a changed agent tool runs its tests; --gpu
-// adds the gpu live tests offscreen on the real gpu (after render changes). In a linked
-// worktree (a lane) the quick set runs: each step only when its inputs changed, no golden
-// (--full runs all). All green: the tree's fingerprint goes to stamp_path, the Stop hook
-// (hook.zig) compares against it.
+// the tail of a failing step's output, slow steps noted as debt (debt.zig). Each step runs
+// only when its inputs changed: the build when compiled files did, the live golden run when
+// src, assets or tests did, a changed agent tool runs its tests; --gpu adds the gpu live tests
+// offscreen on the real gpu (after render changes). All green: the tree's fingerprint goes to
+// stamp_path, the Stop hook (hook.zig) compares against it.
 // --perf adds the perf check (tools/perf.zig: both builds, the tests/perf scenes, against
 // tests/perf/baseline.txt) after the golden run, alone (takes minutes, so never by default).
-// --full: every test (the commit hook); in a lane also every step.
+// --full: every step and every test (the commit hook).
 // usage: zig run agent/tools/gate.zig -- [--gpu] [--full] [--perf]
 const std = @import("std");
 const Io = std.Io;
@@ -24,11 +23,10 @@ const tail_lines = 40;
 // explorer shards and the exhaustive walks too (the user 2026-12-07)
 const build = "zig build install test-quick";
 const full_build = "zig build install test";
-const quick_build = "zig build check test-quick";
 // one comptime decl past 2 s fails the gate (agent/tools/decls.zig)
 const decls = "zig run agent/tools/decls.zig";
 const docs = [_][]const u8{
-    "zig fmt --check --exclude agent/crew src tools build.zig agent tests",
+    "zig fmt --check src tools build.zig agent tests",
     "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests",
     "zig run agent/tools/work.zig -- lint",
     "zig run agent/tools/layers.zig",
@@ -83,11 +81,8 @@ pub fn main(init: std.process.Init) !void {
         std.mem.endsWith(u8, p, ".zig") and standalone(io, arena, root, p))
         try tool_tests.append(arena, p);
     const proofs = if (root.statFile(io, "proofs/lakefile.toml", .{})) |_| true else |_| false;
-    const quick = !full and try linked_worktree(io, arena);
-    if (quick) try out_line(io, "gate: quick (a lane), --full runs all");
     const p = try plan(arena, changed, tool_tests.items, .{
-        .quick = quick,
-        .all_tests = full,
+        .full = full,
         .gpu = gpu,
         .proofs = proofs,
         .perf = with_perf,
@@ -141,11 +136,10 @@ pub fn main(init: std.process.Init) !void {
 
 const Plan = struct { cmds: std.ArrayList([]const u8), parallel: usize, second: usize };
 const Options = struct {
-    quick: bool,
     gpu: bool,
     proofs: bool,
     perf: bool = false,
-    all_tests: bool = false,
+    full: bool = false,
 };
 
 fn plan(
@@ -171,19 +165,17 @@ fn plan(
     }
 
     var cmds: std.ArrayList([]const u8) = .empty;
-    if (!o.quick or compiled) {
-        const tests = if (o.quick) quick_build else if (o.all_tests) full_build else build;
-        try cmds.appendSlice(arena, &.{ tests, decls });
-    }
+    if (o.full or compiled)
+        try cmds.appendSlice(arena, &.{ if (o.full) full_build else build, decls });
     try cmds.appendSlice(arena, &docs);
-    if (!o.quick or menu_art) try cmds.appendSlice(arena, &structure);
+    if (o.full or menu_art) try cmds.appendSlice(arena, &structure);
     for (tool_tests) |t|
         try cmds.append(arena, try std.fmt.allocPrint(arena, "zig test {s}", .{t}));
-    const with_lean = o.proofs and (!o.quick or lean);
+    const with_lean = o.proofs and (o.full or lean);
     if (with_lean) try cmds.append(arena, lake);
     const parallel = cmds.items.len;
     if (with_lean) try cmds.append(arena, vectors);
-    if (app and !o.quick) try cmds.appendSlice(arena, &.{ golden, replay });
+    if (app) try cmds.appendSlice(arena, &.{ golden, replay });
     if (o.perf) try cmds.append(arena, perf_check);
     const second = cmds.items.len;
     if (o.gpu) for (gpu_live) |name| try cmds.append(arena, try std.fmt.allocPrint(
@@ -197,16 +189,6 @@ fn plan(
 fn starts(p: []const u8, prefixes: []const []const u8) bool {
     for (prefixes) |prefix| if (std.mem.startsWith(u8, p, prefix)) return true;
     return false;
-}
-
-fn linked_worktree(io: Io, gpa: std.mem.Allocator) !bool {
-    const r = try std.process.run(gpa, io, .{
-        .argv = &.{ "git", "rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir" },
-    });
-    var lines = std.mem.tokenizeScalar(u8, r.stdout, '\n');
-    const dir = lines.next() orelse return false;
-    const common = lines.next() orelse return false;
-    return !std.mem.eql(u8, dir, common);
 }
 
 fn out_line(io: Io, line: []const u8) !void {
@@ -329,62 +311,47 @@ test "only code counts for the gate" {
     try std.testing.expect(!counts("agent/review/review.js"));
 }
 
-test "the main checkout runs every step, a lane only what its changes reach" {
+test "each step runs only when its inputs changed, --full runs every step" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const all: Options = .{ .quick = false, .gpu = false, .proofs = true };
-    const lane: Options = .{ .quick = true, .gpu = false, .proofs = true };
+    const o: Options = .{ .gpu = false, .proofs = true };
+    var full = o;
+    full.full = true;
 
     const docs_only = [_][]const u8{"agent/kb/perf.txt"};
-    const main_docs = try plan(arena, &docs_only, &.{}, all);
-    try std.testing.expectEqual(2 + docs.len + structure.len + 2, main_docs.cmds.items.len);
-    const lane_docs = try plan(arena, &docs_only, &.{}, lane);
-    try std.testing.expectEqual(docs.len, lane_docs.cmds.items.len);
+    try std.testing.expectEqual(docs.len, (try plan(arena, &docs_only, &.{}, o)).cmds.items.len);
+    const all = try plan(arena, &docs_only, &.{}, full);
+    try std.testing.expectEqualStrings(full_build, all.cmds.items[0]);
+    try std.testing.expectEqual(2 + docs.len + structure.len + 2, all.cmds.items.len);
 
     const game = [_][]const u8{ "src/game/Game.zig", "agent/tools/work.zig" };
-    const lane_game = try plan(arena, &game, &.{"agent/tools/work.zig"}, lane);
-    try std.testing.expectEqualStrings(quick_build, lane_game.cmds.items[0]);
-    try std.testing.expectEqualStrings(decls, lane_game.cmds.items[1]);
-    try std.testing.expectEqual(2 + docs.len + 1, lane_game.cmds.items.len);
-    try std.testing.expectEqual(lane_game.parallel, lane_game.second);
-    const main_game = try plan(arena, &game, &.{"agent/tools/work.zig"}, all);
-    try std.testing.expectEqualStrings(golden, main_game.cmds.items[main_game.parallel + 1]);
+    const g = try plan(arena, &game, &.{"agent/tools/work.zig"}, o);
+    try std.testing.expectEqualStrings(build, g.cmds.items[0]);
+    try std.testing.expectEqualStrings(decls, g.cmds.items[1]);
+    try std.testing.expectEqual(2 + docs.len + 1, g.parallel);
+    try std.testing.expectEqualStrings(golden, g.cmds.items[g.parallel]);
 
     const art = [_][]const u8{ "assets/menu.png", "proofs/Proofs/Health.lean" };
-    const lane_art = try plan(arena, &art, &.{}, lane);
-    try std.testing.expectEqual(2 + docs.len + structure.len + 2, lane_art.cmds.items.len);
+    const a = try plan(arena, &art, &.{}, o);
+    try std.testing.expectEqual(2 + docs.len + structure.len + 2 + 2, a.cmds.items.len);
 
     const tool_only = [_][]const u8{"agent/tools/gate.zig"};
-    const lane_tool = try plan(arena, &tool_only, &tool_only, lane);
-    try std.testing.expectEqual(docs.len + 1, lane_tool.cmds.items.len);
-    const lane_px = try plan(arena, &.{"agent/tools/px.zig"}, &.{}, lane);
-    try std.testing.expectEqual(2 + docs.len + structure.len, lane_px.cmds.items.len);
-}
-
-test "every gate runs the quick tests, --full (the commit hook) every test" {
-    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena_state.deinit();
-    const arena = arena_state.allocator();
-    const game = [_][]const u8{"src/game/Game.zig"};
-    const checkout: Options = .{ .quick = false, .gpu = false, .proofs = false };
-    const quick = try plan(arena, &game, &.{}, checkout);
-    try std.testing.expectEqualStrings(build, quick.cmds.items[0]);
-    var full = checkout;
-    full.all_tests = true;
-    const all = try plan(arena, &game, &.{}, full);
-    try std.testing.expectEqualStrings(full_build, all.cmds.items[0]);
+    const tool = try plan(arena, &tool_only, &tool_only, o);
+    try std.testing.expectEqual(docs.len + 1, tool.cmds.items.len);
+    const px = try plan(arena, &.{"agent/tools/px.zig"}, &.{}, o);
+    try std.testing.expectEqual(2 + docs.len + structure.len, px.cmds.items.len);
 }
 
 test "--perf adds the perf check to the lone steps, before the gpu tests" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const o: Options = .{ .quick = true, .gpu = true, .proofs = false, .perf = true };
+    const o: Options = .{ .gpu = true, .proofs = false, .perf = true };
     const p = try plan(arena, &.{"agent/kb/perf.txt"}, &.{}, o);
     try std.testing.expectEqualStrings(perf_check, p.cmds.items[p.second - 1]);
     try std.testing.expect(p.second < p.cmds.items.len);
-    const quiet: Options = .{ .quick = true, .gpu = false, .proofs = false };
+    const quiet: Options = .{ .gpu = false, .proofs = false };
     const plain = try plan(arena, &.{"agent/kb/perf.txt"}, &.{}, quiet);
     for (plain.cmds.items) |c| try std.testing.expect(!std.mem.eql(u8, c, perf_check));
 }

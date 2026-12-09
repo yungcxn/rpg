@@ -3,8 +3,8 @@ pixel craft: animation, effects, props (researched 2026-11-29)
 Distilled from a web research pass; sources inline. Saint11 tutorials are gif only (not
 read). Marked (unverified) where no primary source was found.
 
-the user's rules (from every picture verdict to 2026-12-03, taste.txt; cases in
-agent/crew/calibrate/cases.txt). They outrank the web rules below:
+the user's rules (from every picture verdict to 2026-12-03, taste.txt). They outrank the web
+rules below:
 - 3d renders of the user's design pass (werewolf and leap "i love", umber wolf, crab B,
   cyborg round 1 A); drawn stamps big enough to be a body part over a 3d body fail
   (cyborg2 arm and beam: "extremely fucked"); small drawn stamps on a render pass (the

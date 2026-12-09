@@ -16,80 +16,31 @@ The user's sprites (player idle/walk, princess, sunflowers, trees, hearts):
 Limits (grade.Limits) sit just outside those ranges. The agent's old art passed most of
 them: numbers catch technique, not ideas; the rubric in playbooks/art.txt is
 the other half.
-- critic miss 2026-12-03 (wolf face): both crew critics praised two px "slashed" eyes on a
+- critic miss 2026-12-03 (wolf face): both critics praised two px "slashed" eyes on a
   ~10 px wide head; the user: "eyes are too wide thats ugly". On heads under ~12 px the
   eye stays one px at the model's spot; detail goes to brow, muzzle, nose, fangs. Critic
   briefs for faces: ask whether the eye size fits the head width.
-- critic miss 2026-12-03 (cyborg2): six crew passes (order swapped, mega man x beside)
+- critic miss 2026-12-03 (cyborg2): six critic passes (order swapped, mega man x beside)
   rated the drawn arm and beam stamps better than the plain 3d render on every axis; the
   user: "looks extremely fucked. left is better". Critics judge parts (metal read, lens,
   beam) and miss the whole: stamps that fight the 3d body's shading, clutter, a sprite that
-  stopped looking like the player. Do not trust the critic until it is calibrated against
-  the user's recorded verdicts (lane artsetup 2026-12-03).
-- critic miss 2026-12-03 (crab2): two crew passes picked B with the weak spots fixed (9 of
+  stopped looking like the player. The critic judges the whole first, the parts after.
+- critic miss 2026-12-03 (crab2): two critic passes picked B with the weak spots fixed (9 of
   9 and 8 of 9 lines); the user: "old crab is better". Second time in a day that fixing
   the critics' named weak spots made a sprite the user liked worse: the named spots are not
   the user's; leave a picked look alone unless the user names what to change.
 
-judge calibration (lane artsetup 2026-12-03; cases agent/crew/calibrate/cases.txt: 17 tune,
-12 held, split by verdict; runs in ~/Documents/rpg-crew/calibrate, sonnet, both orders,
-batch 6, verdict = the side both orders pick, else a tie):
-- leak found: a crew job started in the repo has the git log (commits name the picks),
-  CLAUDE.md and memory in its context; a judge cited "crab stays round 1 B". Every critic
-  pass before 2026-12-03 could see recent picks. Judges now run sealed (crew --sealed, run
-  dirs outside any repo); the numbers below are sealed.
-- today's critic (agent/crew/calibrate/before.txt: films per side, describe, six rubric
-  lines, ship which; taste.txt without the judged verdicts), held: 7/12 (1 tie); the user
-  kept the base 5 times, the critic agreed 0; took the candidate 5, agreed 5. It picks the
-  change every time: it rewards added detail and new parts. Leaky runs before: 5/12, 6/12.
-  Tune half (leaky run): 5/17, base kept 1/9.
-- new judge (agent/crew/judge.txt: predict the user, keep base allowed, whole first, one
-  picture per case with base gold and a diff row, same taste.txt), held: 5/12 with 6
-  ties and 1 miss (ambient-first); each order alone 9/12 and 7/12 (old 7/12, 8/12); kept
-  base 1/5, took candidate 2/5. When both orders agree it is right 5 of 6 (old 7 of 11).
-  So: not better at agreement, but far fewer confident wrong picks; its ties come from a
-  right pane bias (16 of 24 picks right), the old critic's from nothing (it always picks
-  the change). Read a tie as "the user decides". Tie as keep base would give 8/12 for both
-  (post hoc, not a measure). Tune half: 12/17 (3 ties), base kept 6/9 (old 5/17, 1/9).
-- tried and dropped: v3 (an eye pixel count, bold effects over faint) scored 11/17 on tune
-  with 5 ties: no gain, the held run used v2. Per tab pictures: the judge read only the
-  first tab of each case, so a case is one picture now.
-- why the old critic fails: it scores parts (metal read, lens, beam) and craft lines, has
-  no prior for keep base, reads a page question as the goal, and praises detail that is
-  noise at game size. Position bias was small (left 11 of 23 picks).
-- noise: runs of the same prompt differ by 1-2 of 12 cases (order disagreements); 12 held
-  cases are 8 verdicts (umber 3, world reshade 3): treat differences under 2 as noise.
-- v4 (lane judge-cal 2026-12-03, after the ground miss: ground-1 took the navy asphalt over
-  the user's path and hatch in both orders while naming the risks itself): rule 8 in
-  judge.txt, three losses no novelty or literal answer outweighs (the user's own pixels
-  swapped for new material; a ground, road, fur or cloth turned the loudest mass; a risk
-  the judge names itself that a rule or verdict rejects). The 12 held cases scored by v2
-  moved to tune first (they had been scored once), so tune 29, held 20 (all verdicts since).
-  Tune (judge4-tune): v2 17/29 (9 ties, 3 misses; v2's runs with a shorter taste.txt) ->
-  v4 23/29 (4 ties, 2 misses: claws-tuned, ambient-first); kept base 10/14, took candidate
-  9/10; left 29 of 58 picks. 0.860 usd.
-  Held (judge4-held, once): v4 5/20 (9 ties, 6 misses). ground-road now right (it cited
-  the swap and the dark ground), but the user took the candidate 13 of 14 times with a base
-  and v4 agreed 4; collie and banger (no base) both missed. Its misses cite bullets 2 and 3
-  on wanted additions: house c and b as "the loudest mass", flora patches "the loudest
-  mass", cyborg3 dawn's violet "a risk the rules reject". Left pane won 29 of 40 picks.
-  No v2 run on these 20 (budget); the live runs before (other case texts) had most of the
-  candidate wins right or tied. 0.636 usd.
-  So: bullet 1 (the user's own pixels replaced) is the lesson; bullets 2 and 3 overfire on
-  new objects and accent colors the user asked for. Next: narrow rule 8 to bullet 1 plus
-  "a ground or base surface turned the loudest mass", and test on the 49 tune cases
-  (~1.5 usd a run; or a subset). The base prior in rule 1 (kept 6 in 10) is stale for the
-  recent rounds (the user took 13 of 14 candidates in the new 20).
-- v5 (lane judge-cal 2026-12-03): rule 8 narrowed to (a) the user's own pixels swapped for
-  new drawn, generated or recolored material and (b) a ground or base surface turned the
-  darkest or loudest mass (a new object, flower field or picked recolor is not one); the
-  self-named-risk point dropped. Rule 1's base rate updated: with a base the user took the
-  candidate about 6 in 10 overall (23 of 38), 13 of 14 in the recent rounds.
-  On the 20 newer cases (judge5-new, tune now, so a fit, not a held measure): 14/20, 3 ties,
-  3 misses (collie and banger, no base, both orders took A; flora-flowers, "busy speckle
-  patches"); ground-road stays right; took the candidate 10/13, kept base 1/1; left 23 of
-  40 picks. v4 on the same 20: 5/20; v2 never ran on them. 0.636 usd. The 29 older tune
-  cases were not rerun on v5 (budget).
+critic lessons (the art judge, a sealed calibrated job, ran 2026-12-03 to 12-08; removed
+2026-12-09 for the in-session critic role, playbooks/art.txt step 4):
+- a critic picks the change every time: it rewards added detail and new parts, scores parts
+  and craft lines, has no prior for keep base, reads a page question as the goal. Held cases:
+  the free critic 7/12 (kept base 0 of 5); the best judge 5/12 with 6 ties; v4 5/20.
+- when both orders agreed the judge was right 5 of 6: a confident pick was rarely wrong, a
+  tie meant the user decides. Recent rounds the user took the candidate 13 of 14 times.
+- the user's own pixels swapped for new material, or a ground turned the loudest mass, is a
+  loss no novelty outweighs; new objects and accents the user asked for are not.
+- a critic that sees the git log, CLAUDE.md or memory cites the picks (a leak): numbers from
+  such a pass mean nothing.
 
 churn (px churn, 2026-12-06, changed px per frame step of a closed cycle, frames aligned by
 the best shift within 2 px, held frames counted once; the bar is a median step):
@@ -120,5 +71,5 @@ moves one px out and straight back), specks (an ink px with only non-ink body ar
   Notches and steps are high everywhere (a spotted tail and coat stripes make natural ones):
   no limit set until the same numbers are measured on the user's player and a kept leopard;
   specks 0 is the rule (the command exits 1 over its max, default 0).
-- the check does not see an uncanny face or a side head in pieces (those are the judge's
-  rule 9 and the spot crops); it sees noise.
+- the check does not see an uncanny face or a side head in pieces (those are the critic role's
+  and the spot crops'); it sees noise.

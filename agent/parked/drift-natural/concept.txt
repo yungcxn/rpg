@@ -1,0 +1,25 @@
+S6 DRIFT (statuses are weather)
+rule: statuses are clouds in the air: smoke, pollen, chaff, spray, scent. The one wind
+  carries them west. Upwind you pour, downwind you breathe them. Calm days hold them in
+  place.
+plugs in:
+- vampire: its mist is a cloud, so the mist step reaches far westward and short eastward.
+- wolf: smells everything upwind (edge markers); the howl carries downwind.
+- leopard: hunts from downwind, unsmelled. Cyborg: vents smoke from a charge.
+- human: fire makes smoke, Pop Caps make dust.
+- weapons: Hedgecutter cuts tall grass into chaff; Boulderhead's slam raises dust; the Well
+  Chain bucket throws spray.
+- enemies:
+  - the burner makes smoke.
+  - the baler's intake drags clouds east, against the wind (its tell already).
+  - the banger's bang clears its cone.
+  - the fog catcher drinks haze.
+  - smoke or chaff on the tripod's line blocks the lock.
+names: Smoked (spot range halved), Clogged (intakes wheeze, wind ups +8), Chaffed (a
+  rangefinder lock scatters), Doused (embers out, wolf fur heavy -0.2 px a tick, static
+  grounded), Tracked (scent: everything downwind knows where you are), Lee (shelter from
+  clouds behind a body or wall).
+play: wind and weather enter every fight; stealth and status become one thing.
+1x look: dithered patches on a 8 px grid in haze, sand or ink; scent shows only to the wolf
+  (faint pink wisps). Fog dither already exists.
+packing: a coarse grid, 4 bits density per kind.

@@ -11,7 +11,8 @@ const channels = engine.Mixer.channels;
 const tps = @import("sim").Game.ticks_per_second;
 const alike_ms = 5000;
 const scenes_dir = "tests/listen";
-const out_dir = "Documents/rpg-review/listen";
+// relative to the repo root: zig build listen runs there
+const out_dir = "agent/pages/listen";
 
 comptime {
     // the mix is written as it lies in memory and wav is little endian
@@ -49,7 +50,7 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
     const cwd = std.Io.Dir.cwd();
-    const out_path = try where(arena, args, init.environ_map.get("HOME"));
+    const out_path = try where(args);
     try cwd.createDirPath(io, out_path);
     var out = try cwd.openDir(io, out_path, .{});
     defer out.close(io);
@@ -139,22 +140,17 @@ fn less(_: void, a: []const u8, b: []const u8) bool {
     return std.mem.lessThan(u8, a, b);
 }
 
-// the clips' dir: the one argument, else ~/Documents/rpg-review/listen
-fn where(arena: std.mem.Allocator, args: []const []const u8, home: ?[]const u8) ![]const u8 {
+// the clips' dir: the one argument, else agent/pages/listen
+fn where(args: []const []const u8) ![]const u8 {
     if (args.len > 2) return error.Usage;
-    if (args.len == 2) return args[1];
-    return std.fs.path.join(arena, &.{ home orelse return error.NoHome, out_dir });
+    return if (args.len == 2) args[1] else out_dir;
 }
 
-test "where the clips go: the given dir, else the review listen dir under home" {
+test "where the clips go: the given dir, else the pages listen dir" {
     const t = std.testing;
-    var arena: std.heap.ArenaAllocator = .init(t.allocator);
-    defer arena.deinit();
-    const a = arena.allocator();
-    try t.expectEqualStrings("/tmp/clips", try where(a, &.{ "listen", "/tmp/clips" }, "/h"));
-    try t.expectEqualStrings("/h/Documents/rpg-review/listen", try where(a, &.{"listen"}, "/h"));
-    try t.expectError(error.NoHome, where(a, &.{"listen"}, null));
-    try t.expectError(error.Usage, where(a, &.{ "listen", "a", "b" }, "/h"));
+    try t.expectEqualStrings("/tmp/clips", try where(&.{ "listen", "/tmp/clips" }));
+    try t.expectEqualStrings(out_dir, try where(&.{"listen"}));
+    try t.expectError(error.Usage, where(&.{ "listen", "a", "b" }));
 }
 
 // main is left out of zig build test: it would compile the sim a second time (7 s, 2 gb)

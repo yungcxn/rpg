@@ -20,15 +20,11 @@
 //       into its own images, no surface or swap chain) at 1280x720 or --size; `golden`
 //       checks stay off (they hold on lavapipe only). VK_DRIVER_FILES in the environment
 //       still picks the driver.
-//       slots (heavy.zig): a run waits for a free cpu slot, one with a window (--float or
-//       none of the two) for the gpu slot too, unless an enclosing heavy holds them already.
 const std = @import("std");
 const Io = std.Io;
-const heavy = @import("heavy.zig");
 
 const connect_tries = 100;
 const retry_ms = 50;
-const lock_path = "/tmp/" ++ heavy.lock_names[0];
 const game_exe = "./rpg";
 const test_title = "rpg-test";
 const i3_mark = "mark --add rpg-prev";
@@ -66,8 +62,6 @@ pub fn main(init: std.process.Init) !void {
     }
 
     var float = false;
-    var headless = false;
-    var offscreen = false;
     var env: ?std.process.Environ.Map = null;
     var size: []const u8 = "1280 720";
     var game_args: std.ArrayList([]const u8) = .empty;
@@ -76,14 +70,12 @@ pub fn main(init: std.process.Init) !void {
         if (std.mem.eql(u8, argv[i], "--float")) {
             float = true;
         } else if (std.mem.eql(u8, argv[i], "--headless")) {
-            headless = true;
             var e = try init.environ_map.clone(arena);
             try e.put("VK_DRIVER_FILES", lavapipe_icd);
             try e.put("LP_NUM_THREADS", lavapipe_threads);
             env = e;
             try game_args.appendSlice(arena, &headless_args);
         } else if (std.mem.eql(u8, argv[i], "--offscreen")) {
-            offscreen = true;
             var e = if (env) |existing| existing else try init.environ_map.clone(arena);
             try e.put(offscreen_env, "1");
             env = e;
@@ -99,11 +91,6 @@ pub fn main(init: std.process.Init) !void {
         } else break;
     }
     const cmds = try commands(io, arena, argv[i..]);
-    const held = heavy.held_from(init.environ_map);
-    _ = try heavy.acquire(io, heavy.lock_dir(init.environ_map), slots_needed(
-        headless or offscreen,
-        held,
-    ));
     if (float) try game_args.append(arena, "--quiet-window");
     const where = if (leftmost(io, arena)) |m|
         try std.fmt.allocPrint(arena, "move position {d} px {d} px", .{
@@ -118,27 +105,6 @@ pub fn main(init: std.process.Init) !void {
     const ok = try launch(io, arena, float_cmd, env_ptr, game_args.items, cmds, out);
     try out.flush();
     if (!ok) std.process.exit(1);
-}
-
-fn slots_needed(windowless: bool, held: heavy.Need) heavy.Need {
-    return .{
-        .cpu = !held.cpu,
-        .gpu = !windowless and !held.gpu,
-        .first = !windowless and !held.first,
-    };
-}
-
-test "slots: a window takes gpu and slot 1, no window a cpu slot, held ones not twice" {
-    const t = std.testing;
-    const none: heavy.Need = .{ .cpu = false, .gpu = false };
-    const window = slots_needed(false, none);
-    try t.expect(window.cpu and window.gpu and window.first);
-    const bare = slots_needed(true, none);
-    try t.expect(bare.cpu and !bare.gpu and !bare.first);
-    const held = slots_needed(false, .{ .cpu = true, .gpu = true, .first = true });
-    try t.expect(!held.cpu and !held.gpu and !held.first);
-    const held_bare = slots_needed(true, .{ .cpu = true, .gpu = false });
-    try t.expect(!held_bare.cpu and !held_bare.gpu);
 }
 
 fn commands(io: Io, arena: std.mem.Allocator, args: []const [:0]const u8) ![]const []const u8 {
@@ -191,23 +157,6 @@ fn size_part(size: []const u8, i: usize) !i32 {
     return std.fmt.parseInt(i32, it.next() orelse return error.BadSize, 10);
 }
 
-test "the fd of the lock file closes on exec" {
-    const io = std.testing.io;
-    const linux = std.os.linux;
-    var tmp = std.testing.tmpDir(.{});
-    defer tmp.cleanup();
-    const f = try tmp.dir.createFile(io, "x.lock", .{});
-    defer f.close(io);
-    var buf: [std.fs.max_path_bytes]u8 = undefined;
-    const link = try std.fmt.bufPrintSentinel(&buf, "/proc/self/fd/{d}", .{f.handle}, 0);
-    var target: [std.fs.max_path_bytes]u8 = undefined;
-    const n = linux.readlink(link, &target, target.len);
-    _ = linux.fcntl(f.handle, linux.F.SETFD, 0);
-    try std.testing.expectEqual(0, linux.fcntl(f.handle, linux.F.GETFD, 0));
-    lock_fds_cloexec(target[0..n]);
-    try std.testing.expectEqual(linux.FD_CLOEXEC, linux.fcntl(f.handle, linux.F.GETFD, 0));
-}
-
 test "the leftmost monitor from xrandr" {
     const text =
         \\Monitors: 3
@@ -221,18 +170,6 @@ test "the leftmost monitor from xrandr" {
 
 fn i3_run(io: Io, arena: std.mem.Allocator, cmd: []const u8) void {
     _ = std.process.run(arena, io, .{ .argv = &.{ "i3-msg", "-q", cmd } }) catch {};
-}
-
-fn lock_fds_cloexec(target: []const u8) void {
-    const linux = std.os.linux;
-    var buf: [std.fs.max_path_bytes]u8 = undefined;
-    for (0..1024) |fd| {
-        const link = std.fmt.bufPrintSentinel(&buf, "/proc/self/fd/{d}", .{fd}, 0) catch return;
-        var out: [std.fs.max_path_bytes]u8 = undefined;
-        const n: isize = @bitCast(linux.readlink(link, &out, out.len));
-        if (n <= 0 or !std.mem.eql(u8, out[0..@intCast(n)], target)) continue;
-        _ = linux.fcntl(@intCast(fd), linux.F.SETFD, linux.FD_CLOEXEC);
-    }
 }
 
 fn launch(
@@ -259,7 +196,6 @@ fn launch(
     var argv: std.ArrayList([]const u8) = .empty;
     try argv.appendSlice(arena, &.{ game_exe, "--ctl", sock, "--title", test_title, "--paused" });
     try argv.appendSlice(arena, game_args);
-    lock_fds_cloexec(lock_path);
     var child = try std.process.spawn(io, .{
         .argv = argv.items,
         .stdout = .{ .file = log },

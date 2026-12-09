@@ -4,15 +4,13 @@ Decided by the user 2026-12-02: zig explorer + lean 4 core (no mathlib), floats 
 property and fuzz tests. Rocq and TLA+: no.
 
 standing rule (the user 2026-12-05, permanent): as much as possible verified in lean wherever
-zig tests do not hold (a test samples cases; a proof covers every input): every logic change,
-the main session's and every sub session's, gets its tier before it counts as done. Lean is
+zig tests do not hold (a test samples cases; a proof covers every input): every logic change
+gets its tier before it counts as done. Lean is
 the default for logic over unbounded input (integer math, wrap and fit, packing, orderings,
 rules over sequences, invariants of a table any content must keep); the zig explorer or a
 comptime check only where the state space is finite and walked whole; tier 3 only for
-floats. The main session verifies every sub session result before the merge: the verify
-line per logic change, the model or walk exists, it bites (a planted bug fails it), the gate
-runs it. Missing: the lane is not merged, the verify is done first (by the main session or
-a proof crew job).
+floats. Before done, in the reviewer role: the verify line per logic change, the model or
+walk exists, it bites (a planted bug fails it), the gate runs it. Missing: not done yet.
 
 when: new or changed logic where a wrong case would ship unnoticed: state machines
 (player moves, robots, menus, items, quests), timing tables, buffers and windows,
@@ -83,8 +81,8 @@ no sorry and no deprecated names pass). Facts and gotchas: kb/lean.txt.
 - build: ~/.elan/bin/lake -d proofs build; new vectors after a model change:
   proofs/.lake/build/bin/vectors tests/vectors (look at the diff: it is the behavior
   change). The gate runs the build and vectors check tests/vectors.
-- long proof searches go to a crew job (--tools Read,Write,Bash, lake build in the loop),
-  sonnet first, --opus for a proof sonnet failed twice.
+- a long proof search the session runs itself, lake build in the loop; a subagent only per
+  rules.txt agents (a search whose dead ends would flood the context).
 
 tier 3, floats: property tests and std.testing.fuzz (bounded in zig build test, deep
 with --fuzz) against invariants (tests/verify.zig).

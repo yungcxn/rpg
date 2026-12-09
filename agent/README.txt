@@ -72,19 +72,19 @@ finds itself), rebuilt by the cache on change. A slow comptime moves to a host t
 runs the same zig source natively (sounds module shared by tools/sfx.zig), never to a new
 format. Measure first: zig build --time-report (webui on loopback).
 
-verify (the user 2026-12-05, permanent): every logic change, mine and every sub session's,
-is verified per playbooks/verify.txt before it counts as done: lean wherever zig tests do
-not hold (unbounded input), the explorer or comptime only for finite logic walked whole;
-the main session checks each sub session's verify before the merge.
+verify (the user 2026-12-05, permanent): every logic change is verified per
+playbooks/verify.txt before it counts as done: lean wherever zig tests do not hold (unbounded
+input), the explorer or comptime only for finite logic walked whole.
 
 play: zig build run is a debug build (vulkan validation layers on, safety checks); the user
 always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisions).
 
-gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/tools/gate.zig
-- runs in parallel: zig build install test-quick (no check: install does the same analysis),
-  zig fmt --check, linecap, the tests of changed agent tools, lake build (proofs/); then
-  the lean vectors check, the headless golden run and its replay when src, assets or
-  tests changed.
+gates (all green before done): zig run agent/tools/gate.zig
+- runs in parallel, each step only when its inputs changed: zig build install test-quick (no
+  check: install does the same analysis) when compiled files changed, zig fmt --check,
+  linecap, work lint, layers, the tests of changed agent tools, lake build only on proofs/ or
+  tests/vectors/, px structure only on menu.png or px; then the lean vectors check, the
+  headless golden run and its replay when src, assets or tests changed.
 - every test only in the commit hook (the user 2026-12-07): .githooks/pre-commit runs gate
   --gpu --full (zig build test: test-quick plus the explorer in three shards and the
   exhaustive walks optimized), skipped when the tree is unchanged since a full green; on with
@@ -93,92 +93,57 @@ gates (all green before done): zig run agent/tools/heavy.zig -- zig run agent/to
   gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
 - the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
   cost; since bin-reps 2026-12-06 sema is about 3 s, a debug edit 3 s, a release fast edit
-  20 s (llvm), a map edit 3 s debug, 22 s release fast (map-native); -fincremental only helps inside
-  one running watcher, never across two
-  zig build runs, so the gate has no incremental mode). Dev loop, one terminal per checkout:
-  zig run agent/tools/heavy.zig -- zig build install -fincremental --watch --cache-dir
-  .zig-cache-watch   (an edit is rebuilt in 0.2 s, a map.zig edit in 2 s, both before
-  bin-reps and map-native: not re-measured; the watcher has its
-  own cache, so ctl --launch and the gate never race it; both write ./rpg, so do not run a
+  20 s (llvm), a map edit 3 s debug, 22 s release fast (map-native); -fincremental only
+  helps inside one running watcher, never across two zig build runs, so the gate has no
+  incremental mode). Dev loop, one terminal: zig build install -fincremental --watch
+  --cache-dir .zig-cache-watch (an edit is rebuilt in 0.2 s, a map.zig edit in 2 s, both
+  before bin-reps and map-native: not re-measured; the watcher has its own cache, so ctl
+  --launch and the gate never race it; both write ./rpg, so do not run a
   golden run while an edit is rebuilding). A game compile of many minutes is a regression:
   time it alone with -fno-emit-bin.
 - --gpu after render changes: also the gpu live tests: look, day_fx, motion, light_fx,
   weather, sword, robot, particles, menu, cards, all ctl --offscreen on the real gpu (no
-  window, 1280x720, a cpu slot each) in parallel. If the gpu is unwell, run them with
+  window, 1280x720) in parallel. If the gpu is unwell, run them with
   --headless and say so. A window run (--float) only for the user's eyes; same_frame (a
   window once, then offscreen) proves both draw the same pixels.
-- in a lane (a linked worktree) it runs the quick set by itself: zig build check test-quick
-  only when compiled files changed, fmt, linecap, work lint, changed tool tests, lake only on
-  proofs/ or tests/vectors/, px structure only on menu.png or px; no golden (--full runs all,
-  on purpose only). Main runs one gate per merge batch (the user 2026-12-06: no more hours of
-  queues).
 - prints one line per step and the tail of a failure; green writes the stamp the Stop
   hook checks. Over budget (budgets.json): a debt entry by itself.
-- ctl --launch takes the gpu slot itself for a window (--float), a cpu slot for --headless
-  and --offscreen.
 - never run tests/live/stress.txt or big stress loads unless the user asks (a heavy run
   crashed the user's system, 2026-11-28).
 
 hooks (.claude/settings.json, agent/tools/hook.zig): SessionStart prints work tree --short,
 debt and the last done lines and brings up the board; PostToolUse notes slow Bash calls as debt;
 Stop sends the agent back once per tree state when code changed and the gate has not
-passed on it.
-  Stop also sends the agent back while a review page on disk has no open.json entry (a
-  running job's own page excepted: the user 2026-12-05, pages were forgotten).
+passed on it, and while a review page in agent/pages has no open.json entry (the user
+2026-12-05, pages were forgotten).
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
-- heavy: [--gpu] <cmd> [args...]: runs a heavy step (zig build, gate, blender, game run,
-  firefox) in one of 8 cpu slots (flocks /tmp/rpg-heavy.lock, -2 to -8; a new one waits
-  while under 8 GB are free), --gpu also in the
-  gpu slot /tmp/rpg-gpu.lock (one game window at a time); waits polling, passes the exit
-  code; a new slot also waits while a game window runs (an rpg process with no --headless
-  and no RPG_OFFSCREEN in its environment, read from /proc: the user's play counts, though
-  it holds no slot); ctl and judge take slots themselves and see what heavy holds (RPG_HEAVY_HELD).
-  Per held slot it writes <lock dir>/rpg-heavy-slot-<cpuN|gpu>.txt (pid, started, lane, cmd;
-  gone at release) and tees the command's output (no tty then) to the first slot's .log, last 64 KB.
 - decls: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
   .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step).
 - perf: check|bless|show [--mode fast|debug] [--runs N]: builds both modes, runs the
   tests/perf scenes (ctl perf), compares to tests/perf/baseline.txt; gate --perf runs it.
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
-- review: <dir> [port]: serves a dir on 127.0.0.1 (a path ending in / lists its subdirs);
-  the hook runs it for ../rpg-review on 47319 (every review page) and agent/ on 47320
-  (the board); pages from agent/review/ (playbooks/review.txt). /slots/ lists the live heavy
-  status files, /slots/rpg-heavy-slot-<slot>.log serves a slot's output tail (Range).
-- board: agent/board/index.html (127.0.0.1:47320/board/index.html): every running crew
-  job's chat live (a pane each from its run.jsonl, Range polled each second, review.zig
-  answers 206; crew passes --include-partial-messages so text and thinking grow from deltas;
-  a now line per pane: running tool and age, thinking or writing, amber past 3 min silent;
-  bar: turns, tokens, model), a strip of the 8 cpu and the gpu slots under the header (a card
-  per busy slot: lane, command, age; click opens its output tail, 2 s poll of /slots/),
-  open.json as the leveled tree (columns A, B, ... then postponed, a card per entry, review
-  pages as links) and done.jsonl's newest lines; it only reads them. The SessionStart hook
-  opens it once when it was down.
+- review: <dir> [port]: serves a dir on 127.0.0.1 (a path ending in / lists its subdirs; a
+  post to <path>/answer appends to <path>/answers.txt); the hook runs it for agent/ on 47320:
+  the board and every review page (agent/pages/<dir>/, git ignored; playbooks/review.txt).
+- board: agent/board/index.html (127.0.0.1:47320/board/index.html): open.json top to bottom
+  in its file order as next, future work, postponed (a card per entry, a color per state,
+  review pages as links), then done.jsonl's newest lines; it only reads them. The
+  SessionStart hook opens it once when it was down.
 - work: lint | fmt | tree [--short] | done <id> <how> (a judged entry names "next: <id>" or
-  "nothing to build") | now | watch: the worklog (status
-  below); levels are computed from after lists, the board computes them too
-  (work_levels.json is the shared test vector); watch prints a line per entry change.
-- crew: <job dir> [--opus] [--usd n] [--turns n] [--tools a,b] [--lane name] [--entry id]:
-  --lane makes the worktree from HEAD and runs there with lane caps, --entry marks it
-  running; a headless claude for one
-  job (a sub session), task.txt in, result.txt + meta.txt out, run.jsonl (stream-json, board
-  only; playbooks/next.txt crew:
-  the protocol); no cost cap unless --usd; crew check: running jobs (age, last event,
-  run.jsonl size) or lost; crew watch [min]: a line per job start, end, loss or silence; crew judge
-  <cases> <template> <run dir> [--set s] [--batch k] [--score]: the art judge over cases,
-  both orders, scored against the user (playbooks/art.txt step 4, agent/crew/judge.txt).
+  "nothing to build") | now: the worklog (status below).
 - refsound: search <words> | fetch: real cc0 recordings to study (freesound api, the
   user's token in ~/.config/rpg/freesound.token, never printed); manifest
   agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
 - kitframes: [names...]: the blender kit frames px page reads (r_<name>.txt, vampire looks,
-  werewolf levels) into agent/reference/kitframes (ignored); run under heavy.zig.
+  werewolf levels) into agent/reference/kitframes (ignored).
 - linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.
 - layers: src/game imports run one way by folder rank (kb/design.txt game folders); a gate
   step, exit 1 on an import above its rank.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--offscreen] [--size WxH] [--arg x] builds (zig build install), starts the game paused,
   checks exit and validation log (playbooks/play-test.txt). --offscreen: the real gpu, no
-  window (RPG_OFFSCREEN: own images, no surface or swap chain), a cpu slot only.
+  window (RPG_OFFSCREEN: own images, no surface or swap chain).
   debug [on|off|all|actors|world]: the debug
   view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
@@ -196,38 +161,35 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   clicks. listen (zig build listen [-- <dir>]): tests/listen/*.txt as wav clips (kb/audio.txt).
 - same_frame: the offscreen frame equals the window's, pixel for pixel (tests/live/
   same_frame.txt, a window once; --driver <icd json> for another vulkan driver).
-- lane (zig build lane -- <status|merge> <worktree>, from the main checkout): merges a lane
-  (playbooks/lanes.txt; open.json by entry id); status writes nothing, merge exits 1 on
-  conflicts.
 - flora (zig build flora -- <cmd>): patch | spikes | bend | front: flower patches from the
   user's heads, tall plant cells, as px grids (agent/workfiles/art/flora/recipe.txt builds every
   flora grid, sheet.txt places them).
 - blender: agent/workfiles/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 
 status (agent/):
-- open.json, the worklog (the user 2026-12-05/06): only entries, each with id, title (70
+- open.json, the worklog (the user 2026-12-05/06/09): only entries, each with id, title (70
   chars), state, at (YYYY-MM-DD HH:MM, set when made or its state changed), after (ids it
-  waits on), at most 3 notes (90 chars); page (state review), job (running), lane,
-  postponed (a reason), est (estimated minutes as a lane), prio (the topic order, lower
-  first: ready and idea sort by prio, then est shortest first, the user 2026-12-07/08).
-  States: idea, ready, running, review (a page waits on the user's look), waits (a question
-  in notes); no play tests (the user 2026-12-08). Level A = after empty:
-  startable now, in parallel; done entries leave with work done, so B becomes A by itself.
-  Every level holds only startable work (the user 2026-12-06): review and waits
-  entries keep after empty (lint), work never waits: it lists the question entry in after.
-  The board colors each state its own way.
-  Sorted by level, then review, waits, running, ready, idea, then time. Noticed items
-  and milestones are entries; no other sections. Edit it by hand, then work fmt; the gate
-  runs work lint.
-- done.jsonl: one finished entry a line (at, id, title, how: merged lane x, answered,
-  built in main, dropped), the newest 100; details live in commit messages, whys in the kb.
+  waits on), at most 3 notes (90 chars); page (state review), postponed (a reason), est
+  (estimated minutes), prio (the topic order, lower first). States: idea, ready, running
+  (the session works on it), review (a page waits on the user's look), waits (a question in
+  notes); no play tests (the user 2026-12-08). Sections: next (after empty: can start now),
+  future work (waits on another entry; done entries leave with work done, so it moves up by
+  itself), postponed. Review and waits entries keep after empty (lint): work blocked on the
+  user lists the question entry in after. Sorted by section and depth, then prio, est
+  shortest, state (review, waits, running, ready, idea), time. Noticed items and milestones
+  are entries; no other sections. Edit it by hand, then work fmt; the gate runs work lint.
+- done.jsonl: one finished entry a line (at, id, title, how: built in main, answered,
+  dropped), the newest 100; details live in commit messages, whys in the kb.
 - debt.json: slow runtimes (written by debt.zig) and shortcuts. budgets.json: seconds per
   command prefix before it is debt (first match wins; tight on purpose: slow is debt, also
   in tooling; a run beside a build shares the cpu: confirm a new slow entry alone).
 - taste.txt: the user's verdicts in their words (text: quotes).
-- json files are pretty printed, one field a line, so diffs and lane merges stay small.
+- json files are pretty printed, one field a line, so diffs stay small.
+- drafts/: raw outputs of old jobs that open entries point at (linecap skips them); parked/:
+  the 4 lanes' diffs and briefs until the parked-work entry ports them and deletes it.
+- scratch/ (temporary files) and pages/ (review pages) are git ignored.
 
-playbooks: next (the self-planning loop, crew), art (every visual, the judge, guards),
+playbooks: next (the self-planning loop), art (every visual, the critic role, guards),
 3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (explorer, lean,
 fuzz), ideas, play-test, zig-upgrade.
 

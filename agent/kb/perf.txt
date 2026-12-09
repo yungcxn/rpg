@@ -147,7 +147,7 @@ load 8-14 on 20 cpus, one heavy slot, seconds from the shell clock):
 - the cause: 03eb82b made art.tile_empty read img.texels, a comptime u32 view over the
   embedded blob (std.mem.bytesAsSlice); land/world/Builder.zig calls it at comptime for the map.
   Analysis: 725c5ce 94 s, 03eb82b 597 s, 03eb82b with the old readInt on the blob body 98 s.
-  The patch is agent/crew/gate-speed-1/tile_empty.patch (the world sheet only; the menu
+  The patch was the world sheet only (in main since 2026-12-06; the menu
   atlas helpers in card_parts and tree_parts have the same form, not measured). Rule: comptime
   code reads embedded files with readInt on the bytes, never through a reinterpreted slice.
 - with the patch (a copy of 03eb82b, debug): zig build install cold 105 s, a one line game
@@ -239,9 +239,8 @@ window (ctl --float, release build, 1280x720, same load): wait avg 4.6 to 4.9 ms
 frame) while the cpu work stays at 0.4 ms. That is the machine being busy (a window sharing
 it with builds and test runs, load 4 to 9), not the game's own frame cost. A debug build adds
 the validation layers on top (not measured in a window).
-heavy.zig now holds a new slot while a window runs.
 
-build time decisions (the user 2026-12-06, lane build-time result in agent/crew/build-time-1):
+build time decisions (the user 2026-12-06, from the build-time measurements):
 - the user always playtests ReleaseFast (sessions may use debug or a watcher, the user never):
   the target is the ReleaseFast edit to play time (44 s with menu_pixel; the llvm floor ~20 s).
 - comptime data (overworld, robot tops, fit inked, ui faces, key widths, material, spots) moves
@@ -299,4 +298,4 @@ Exhaustive walks now skip in debug (src/game/dev/exhaustive.zig) and run in a re
 filtered to tests named "exhaustive: " (14 s; an unfiltered optimized sim test build crashes
 llvm with SEGV, safe and fast alike). After: build + tests 66 s (the explorer's 52 s run the
 long pole), the whole gate --gpu 127 s (cards.txt 55 s the slowest live run). Time a test
-binary's tests one by one: ~/Documents/rpg-crew/solo-blade-atlas/time_tests.py <binary> <cwd>.
+binary's tests one by one: agent/drafts/time_tests.py <binary> <cwd> (entry test-time-guard).

@@ -162,7 +162,7 @@ creatures-a; specs kb/enemy-concepts.txt 3.4, 3.5):
   upright one (b) differ most from the side; facing down the bell's ink mouth is the read.
 
 survey tripod art notes (lane tripod 2026-12-04, agent/workfiles/blender/tripod.py, look b picked
-by the judge in both orders, rpg-crew/tripod/judge-1):
+by the art judge in both orders):
 - a symmetric tripod stance puts a leg in the middle column, exactly where the plumb string
   hangs (a front leg hides the bob, a back leg makes the bob read as a knee): the stance is
   three quarter, so mirrored leg frames flip it (kick_left is its own shot).
@@ -270,7 +270,7 @@ snow: the rising pose read the same as braced at 1x and its cells, cols 77-87 of
 are under the plateau stamps' rects, horns showed on the plateau), bang 2, shove 2, hurt 1;
 turn 3 + 3 (mirrored for left), topple 2, death 3. The bang frame 0 keeps the model's flash
 (the judge, round 2: the game's sparks alone read faint against the concept's bold flash;
-round 4 on the final art a tie, rpg-crew/banger-4).
+round 4 on the final art a tie).
 
 decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
 - the rogue robot as direction C's first machine animal (agent's design, 2026-11-30): a

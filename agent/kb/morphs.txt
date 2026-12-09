@@ -44,7 +44,7 @@ wing arms (4 tiles wide).
   a flare by arms alone is a t-pose: the wings are parts on the upper arms placed as they
   sit with the arms raised and turned back about the shoulder (spread()), shown only in
   the flare frames; a uniform cloak scale (the drape bone) lifts the hem off the ground.
-  Judge (crew, both orders agree, ~/Documents/rpg-crew/vampire/run2): A over B (B "the
+  Judge (both orders agree): A over B (B "the
   player recolored"), A over C (C's points still read as raised arms or horns in the
   idle), C over B. px grade 92..100 on every strip.
   Reference study (agent/reference, study only): chrono trigger's caped knight (sheet 81,

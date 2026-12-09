@@ -1,10 +1,6 @@
 next: the self-planning loop (the user drops wishes, answers q and taste tests, nothing else)
 
-session start (the hook prints work tree --short, debt, crew jobs, the last done lines):
-0. arm a Monitor on zig run agent/tools/work.zig -- watch (30 min, re-armed at expiry): the
-   user edits open.json too (the user 2026-12-06: monitor the worklog and act on it); a
-   change not made by the session is acted on at once (a new entry planned, an answer
-   recorded, a state the user moved followed).
+session start (the hook prints work tree --short, debt, the last done lines):
 1. review entries are what the user looks at: offer them when the user can judge; a stale
    one (its subject changed) is reshot or dropped.
 2. a decision is asked at once in chat (each self contained with options and a
@@ -16,115 +12,44 @@ design decisions asked at once as above, then work.
 
 plan (look ahead, the user 2026-12-07: "think about upcoming doings and form them into jobs,
 directly rank them"): at session start after the review pass, after every verdict or decision,
-and when A runs dry.
+and when next runs dry.
 1. collect what is coming: new verdicts and decisions (taste.txt, design.txt), notes naming a
-   next step, running jobs' leftovers and q, kb plans (combat-plan, forms-plan, features,
-   world-plan) not yet in open.json.
-2. form jobs: one entry a lane sized job (est, at most ~300 min, else split per subject), owned
-   files disjoint from its level mates. Per feature list every part it must reach: tree nodes
-   and words, ui (bag, hud, icons), sounds, particles, kb, tests, goldens; a missing part is its
-   own entry (2026-12-07: the blade levels had no tree entry until the user asked).
-3. rank: after lists make the levels (A startable now, B after A, ...); after only what a job
-   truly needs; inside a level the user's priority first (notes "high prio", newest verdicts),
-   then est shortest.
-4. show: chat gets one line per new entry with its level; decisions it needs are asked at once.
+   next step, kb plans (combat-plan, forms-plan, features, world-plan) and agent/drafts not
+   yet in open.json.
+2. form entries: one a session sized step (est, at most ~300 min, else split per subject). Per
+   feature list every part it must reach: tree nodes and words, ui (bag, hud, icons), sounds,
+   particles, kb, tests, goldens; a missing part is its own entry (2026-12-07: the blade
+   levels had no tree entry until the user asked).
+3. rank: next holds what can start now (after empty), future work waits on another entry
+   (after only what it truly needs), postponed has a reason. Inside next the user's priority
+   first (prio, notes "high prio", newest verdicts), then est shortest; work fmt sorts.
+4. show: chat gets one line per new entry; decisions it needs are asked at once.
 
-work: level A entries, in board order. Orchestrated: independent ones always in parallel (crew
-jobs, lanes), A busy (running, merging) means pull B forward (the user 2026-12-06). Solo: one
-entry at a time, the session does every step itself.
-0. clean the worklog first, before starting an entry or a batch of jobs (mandatory, the user
-   2026-12-07: quick and clean, minutes not a project): drop entries already done or stale
-   (work done <id> dropped), merge duplicates, settle conflicting ones (the newer decision
-   wins, kb/design.txt), fix wrong after lists; anything unclear is one question, never a stop.
-After every step the entry's state, at and notes are updated (open.json stays the truth
-of what runs, waits or is merged); a finished one leaves by work done <id> <how>.
-1. plan in a few lines; matching playbook (art, sound, verify, play-test, 3d-pixel).
+work: the top entry of next, in board order, one at a time, every step by the session.
+0. clean the worklog first, before starting an entry (mandatory, the user 2026-12-07: quick
+   and clean, minutes not a project): drop entries already done or stale (work done <id>
+   dropped), merge duplicates, settle conflicting ones (the newer decision wins,
+   kb/design.txt), fix wrong after lists; anything unclear is one question, never a stop.
+After every step the entry's state, at and notes are updated (running while the session works
+on it); a finished one leaves by work done <id> <how>.
+1. plan in the planner role, a few lines; matching playbook (art, sound, verify, 3d-pixel).
 2. build; verify per playbooks/verify.txt when logic changed.
-3. zig run agent/tools/heavy.zig -- zig run agent/tools/gate.zig (--gpu after render changes);
-   red: fix, never hand back.
-4. a review entry when the user's eye or ear decides (art, sound); feel (timing, reach, how a
+3. reviewer role on the diff (rules.txt roles), critic role on anything seen or heard.
+4. zig run agent/tools/gate.zig (--gpu after render changes); red: fix, never hand back.
+5. a review entry when the user's eye or ear decides (art, sound); feel (timing, reach, how a
    move plays) the session checks itself with ctl runs, never a play test for the user
    (the user 2026-12-08: "i dont like playtests").
-5. work done <id> "<how>" (merged lane x, built in main, answered); a judged entry (review,
-   waits) or an answer names what gets built: "next: <id>" (open the entry first) or
-   "nothing to build"; work.zig refuses otherwise (the user 2026-12-07: never lose work; accepted
-   previews were closed with no build entry); a save point only when work stops anyway
-   (rules.txt every task 7).
-6. challenge: one line on what the agent would do differently, as a waits entry only if
-   it changes the plan.
+6. work done <id> "<how>" (built in main, answered, dropped); a judged entry (review, waits) or
+   an answer names what gets built: "next: <id>" (open the entry first) or "nothing to build";
+   work.zig refuses otherwise (the user 2026-12-07: never lose work; accepted previews were
+   closed with no build entry); a save point only when work stops anyway (rules.txt every
+   task 7).
+7. challenge: one line on what the session would do differently, as a waits entry only if it
+   changes the plan.
 
 improve the setup: a playbook step that was wrong gets fixed in that playbook; a check
 done by hand twice becomes a tool or a gate line; a slow tool gets a debt line by itself
 (budgets.json).
 
-crew: the sub sessions of orchestrated mode (rules.txt modes; not agents: the main session
-orchestrates, no subagents, no forks, no resumes).
-- a job is a dir: agent/crew/<job>/ (gitignored); critics and judges sealed in
-  ~/Documents/rpg-crew/<job>/ (claude starts there and reads only it: inside the repo it
-  gets the git log, CLAUDE.md and memory, which hold the user's verdicts, 2026-12-03).
-  A brief with a review page names it literally on one line (Page: ~/Documents/rpg-review/<dir>/,
-  never wrapped: 2026-12-07 a wrapped path made the hook flag a running page): the
-  stop hook spares a running job's page only by that name.
-  task.txt in: the whole brief (goal, files to read, what is ruled out, what to deliver,
-  where it may write); the parent writes it, nothing else. result.txt out: findings first,
-  then considered not done (every possible strategy and why not, the user 2026-12-06: the
-  main session's review needs the whole overview), then noticed (anything off), then q
-  (questions for the user, never asked by the job),
-  then what was not checked (the job's own file when it wrote one; its final message then
-  in final.txt: read both). meta.txt: state running (pid, started) then done or error
-  (cost, turns, secs). Files the brief names are copied in when a job is sealed; reads of
-  /tmp are denied.
-- a job talks only to its parent. A job that starts its own jobs puts them in its own dir
-  (agent/crew/<job>/crew/<sub>/), reads their results and sums them up in its own; the
-  main session reads only its direct jobs' result.txt. Depth 2 at most.
-- start: zig run agent/tools/crew.zig -- <job dir> [--opus] [--turns n] [--tools ...] in a
-  background shell; a lane: crew <job dir> --lane <name> --entry <id> from the main checkout
-  (worktree made and checked by crew, caps and tools set, entry marked: a lane never starts
-  on a missing worktree, the user 2026-12-06); the brief's first line is "Job: <title>"
-  (crew --entry titles a new entry from it); one start at a time, one job a shell (two
-  zig runs of crew.zig at once raced: one never started, 2026-12-04; never detached with
-  setsid or &: only a tracked background shell shows in the session's task list and tells
-  when it ends, the user 2026-12-05).
-  Model (the user 2026-12-06: "prioritise opus usage more in subsessions especially for
-  graphics and sound. but still dont forget sonnet may be used still intelligently"): opus
-  for art, sound, ux and design concepts, and code where judgment decides (forms, combat,
-  hands); sonnet for read only scans, measurements, mechanical ports and small tools, and
-  where a clear brief leaves no taste call (pass --opus, the tool default is sonnet).
-  Read only (Read,Grep,Glob) unless it must write. Writing jobs run in their own worktree, job
-  dir in main (playbooks/lanes.txt), in auto
-  permission mode (the user 2026-12-04): tool names to --tools, rules (Bash(zig fmt:*)) to
-  --allowedTools. A job that writes or runs anything needs --tools
-  Read,Grep,Glob,Bash,Write,Edit,Monitor (without it the job ends in 3 turns, 2026-12-05).
-  The turn cap defaults to 30: art pages and lanes need --turns 300 (leopard-7 died at 30
-  with no result, 2026-12-05; round 6 took 233). No cost cap (the user 2026-12-06: never cap
-  jobs by cost, check their progress cheaply instead): --usd only on purpose; a brief names no
-  budget (creatures-next-1 stopped itself at 0.64 of 3 usd, 2026-12-06); a big job is split
-  per subject.
-  A new job dir by plain mkdir (no -p): an old job's name fails instead of being overwritten.
-- progress without tokens: a Monitor on zig run agent/tools/crew.zig -- watch (30 min,
-  re-armed; armed while any job runs) prints a line only when a job starts, ends, gets lost,
-  falls silent (no run.jsonl event past 15 min) or wakes again; crew check prints each
-  running job's age, last event and run.jsonl size. A silent job: its newest files in the
-  worktree, its entry and what it waits on (fuser on the slot locks: a waiter on slot 1
-  while slots 2 to 4 idle is a job from before heavy.zig); stuck (no file touched in 30 min,
-  no lock wait, no build running): stop it and restart fresh with what it found.
-- check at every step: zig run agent/tools/crew.zig -- check (the start hook prints it
-  too): running jobs with their minutes, lost ones (no end reported, process gone). A job
-  running far over its kind's usual time or lost: stop it (kill -- -<pid>, its own process
-  group) and restart it fresh with a new brief that carries what the last result said.
-  Never resume a transcript: the cold cache load costs more than a fresh brief.
-- mockup jobs (pages for a pick) write their blender poses in their own scratch and
-  import the repo's modules from there; a pose enters agent/workfiles/blender only after the user's
-  pick (running jobs editing the main tree made the stop hook ask every turn, 2026-12-05).
-- context: the brief points at files instead of retyping them; the frame tells every job
-  to cut long output to its tail or errors; read result.txt, never the run log.
-- a headless job ends when its turn ends: the frame tells it to wait on builds and gates in the
-  foreground (heavy.zig waits for a slot), never "I'll continue when it reports" (weapon-clip-1
-  ended so mid gate with no result, 2026-12-07).
-- run.jsonl: crew writes each job's stream-json events there as they arrive (one line an
-  event, 5 to 25 MB for a 2 h opus job, trashed with its job dir); only the board reads it
-  (a pane per running job, 3 s, Range requests). The main session never reads run.jsonl: it
-  costs context.
-- use a job when it is self contained and its transcript would cost more than its result
-  (critic passes, research sweeps, drafts, proof search, patches in a worktree). ~0.02 usd
-  minimum per job (2026-12-02).
+agent/drafts: raw outputs of old jobs that open entries point at (audits, plans, mock code;
+linecap skips them); a draft goes when no entry names it any more.

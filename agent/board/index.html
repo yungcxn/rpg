@@ -6,7 +6,7 @@
 <style>
 :root {
   --bg: #0e0f13; --panel: #16181e; --line: #262a33; --text: #e6e8ee; --mute: #8b92a1;
-  --dim: #5d6472; --accent: #8fa8ff; --warm: #ffb86b; --good: #7ad3a0;
+  --dim: #5d6472; --accent: #8fa8ff; --good: #7ad3a0;
 }
 * { box-sizing: border-box; }
 body {
@@ -20,58 +20,18 @@ header {
 }
 header h1 { font-size: 14px; font-weight: 600; margin: 0; letter-spacing: .02em; }
 header .sub { color: var(--dim); font-size: 12px; }
-.dot {
-  width: 8px; height: 8px; border-radius: 50%; background: var(--good);
-  box-shadow: 0 0 0 0 rgba(122, 211, 160, .6); animation: pulse 2.4s infinite;
+header .you { margin-left: auto; color: var(--accent); font-size: 12px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.dot.off { background: #e06c75; }
+main {
+  display: flex; flex-direction: column; gap: 10px; padding: 22px 28px 60px;
+  max-width: 1100px; margin: 0 auto;
 }
-.dot.off { background: #e06c75; animation: none; }
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(122, 211, 160, .5); }
-  70% { box-shadow: 0 0 0 8px rgba(122, 211, 160, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(122, 211, 160, 0); }
-}
-.flash { animation: flash 1.2s ease-out; }
-@keyframes flash { from { background: rgba(143, 168, 255, .18); } to { background: none; } }
-main { display: flex; flex-direction: column; gap: 20px; padding: 22px 28px 60px; }
-.now {
-  grid-column: 1 / -1; padding: 18px 22px; border-radius: 14px;
-  background: linear-gradient(135deg, #1c2340, #16181e 60%); border: 1px solid #2e3866;
-}
-.now .label {
-  font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent);
-  font-weight: 600;
-}
-.now .text { font-size: 19px; font-weight: 500; margin-top: 4px; white-space: pre-wrap; }
-.now .job {
-  display: flex; gap: 12px; align-items: baseline; margin-top: 10px; padding-top: 10px;
-  border-top: 1px solid #2e3866;
-}
-.now .job .who {
-  flex: 0 0 auto; font: 12px ui-monospace, monospace; color: var(--accent);
-}
-.now .job .what { flex: 1; min-width: 0; }
-.now .job .age { flex: 0 0 auto; color: var(--mute); font-size: 12px; }
-.now .job.stale .age { color: var(--warm); }
-section {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-  overflow: hidden;
-}
-section h2 {
-  margin: 0; padding: 12px 18px; font-size: 12px; font-weight: 600; color: var(--mute);
-  text-transform: uppercase; letter-spacing: .1em; border-bottom: 1px solid var(--line);
-  display: flex; justify-content: space-between; align-items: center;
-}
-section h2 .count {
-  background: #232733; color: var(--text); border-radius: 99px; padding: 1px 9px;
-  font-size: 11px; letter-spacing: 0;
-}
-.tree { display: flex; gap: 14px; overflow-x: auto; align-items: flex-start; }
-.level { flex: 0 0 300px; display: flex; flex-direction: column; gap: 10px; }
-.level h2 {
-  margin: 0 0 2px; font-size: 12px; font-weight: 600; color: var(--mute);
+main > h2 {
+  margin: 18px 0 2px; font-size: 12px; font-weight: 600; color: var(--mute);
   text-transform: uppercase; letter-spacing: .1em;
 }
-.level h2 .count { color: var(--dim); margin-left: 6px; }
+main > h2 .count { color: var(--dim); margin-left: 6px; }
 .card {
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
   padding: 10px 14px;
@@ -96,67 +56,9 @@ a.open {
   display: inline-block; margin-top: 6px; color: var(--accent); text-decoration: none;
   font-size: 12px; background: rgba(143, 168, 255, .14); border-radius: 6px; padding: 1px 8px;
 }
-section {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-  overflow: hidden;
-}
-section h2 {
-  margin: 0; padding: 12px 18px; font-size: 12px; font-weight: 600; color: var(--mute);
-  text-transform: uppercase; letter-spacing: .1em; border-bottom: 1px solid var(--line);
-}
-.log { padding: 6px 18px; border-bottom: 1px solid #1d2028; display: flex; gap: 12px; }
+.log { padding: 4px 2px; border-bottom: 1px solid #1d2028; display: flex; gap: 12px; }
 .log .id { color: var(--dim); font: 12px ui-monospace, monospace; flex: 0 0 auto; }
 .log .t { color: var(--mute); }
-#live { padding: 16px 28px 0; max-width: 1500px; margin: 0 auto; }
-#live:empty { display: none; }
-.panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
-.pane { display: flex; flex-direction: column; min-width: 0; height: 380px; }
-.pane .bar {
-  display: flex; gap: 10px; align-items: baseline; padding: 8px 14px;
-  border-bottom: 1px solid var(--line); font: 12px ui-monospace, monospace; color: var(--accent);
-}
-.pane .bar .min { margin-left: auto; color: var(--mute); }
-.pane.done .bar { color: var(--mute); }
-.pane .feed { flex: 1; overflow-y: auto; padding: 6px 14px 10px; font-size: 12.5px; }
-.pane .feed > div { padding: 2px 0; overflow-wrap: anywhere; }
-.pane .msg { color: var(--text); white-space: pre-wrap; padding: 4px 0; }
-.pane .tool { color: var(--accent); font: 12px ui-monospace, monospace; }
-.pane .tool b { color: var(--warm); font-weight: 600; }
-.pane .res { color: var(--dim); font: 12px ui-monospace, monospace; cursor: pointer;
-  white-space: pre-wrap; }
-.pane .res.err { color: #e06c75; }
-.pane .bar .stats { color: var(--mute); }
-.pane .nowline {
-  padding: 4px 14px; font: 12px ui-monospace, monospace; color: var(--good);
-  border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pane.done .nowline { color: var(--dim); }
-.pane .nowline.stale { color: var(--warm); }
-.pane .think { color: var(--dim); font-style: italic; white-space: pre-wrap; cursor: pointer; }
-.pane .tool.run::before { content: '▶ '; color: var(--good); }
-.pane .tool.bad::before { content: '✗ '; color: #e06c75; }
-.pane .note { color: var(--dim); font-size: 11px; }
-.pane .end { color: var(--good); font: 12px ui-monospace, monospace; }
-#slots { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 28px 0; }
-#slots:empty { display: none; }
-.slot { display: flex; gap: 8px; align-items: baseline; max-width: 460px; padding: 4px 12px;
-  border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 10px;
-  background: var(--panel); font: 12px ui-monospace, monospace; cursor: pointer; }
-.slot.gpu { border-left-color: var(--warm); }
-.slot.open { border-color: var(--accent); }
-.slot b { color: var(--text); font-weight: 600; }
-.slot .lane { color: var(--accent); }
-.slot .cmd { color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.slot .age { color: var(--dim); }
-.idle { display: inline-flex; align-items: center; gap: 4px; color: var(--dim);
-  font: 11px ui-monospace, monospace; }
-.idle::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #2a2e38; }
-#slot-panes { padding: 10px 28px 0; }
-#slot-panes:empty { display: none; }
-.pane .out { flex: 1; margin: 0; overflow: auto; padding: 6px 14px 10px;
-  font: 12px/1.4 ui-monospace, monospace; color: var(--mute); white-space: pre-wrap;
-  overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -164,581 +66,70 @@ section h2 {
   <span class="dot" id="dot"></span>
   <h1>rpg · worklog</h1>
   <span class="sub" id="sub">agent/open.json · done.jsonl</span>
+  <span class="you" id="you"></span>
 </header>
-<div id="slots"></div>
-<div id="slot-panes" class="panes"></div>
-<div id="live" class="panes"></div>
 <main id="main"></main>
 <script>
-// the board: agent/open.json as the leveled tree (work.zig's levels and order, computed again
-// here; tools/work_levels.json is the shared vector), done.jsonl's newest lines and the crew
-// jobs (agent/crew/<job>/meta.txt, task.txt's first line) read live (2 s), every running
-// job's chat from run.jsonl (1 s, live from the stream deltas), nothing written back
+// the board: agent/open.json top to bottom in its file order (work fmt sorts it), grouped as
+// work.zig's sections, then done.jsonl's newest lines; read every 2 s, nothing written back
 const files = ['open.json', 'done.jsonl'];
-// a job running this long is worth a look (crew check tells running from lost)
-const stale_min = 30;
 const done_shown = 15;
-const review = 'http://127.0.0.1:47319/';
 const you = ['review', 'waits'];
-const rank = { review: 0, waits: 1, running: 2, ready: 3, idea: 4 };
+const sections = [['next', 'next'], ['future', 'future work'], ['postponed', 'postponed']];
 let last = '';
 
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-
-// level 0 (A) with an empty after list, else one more than its deepest after entry
-function levels(entries) {
-  const at = new Map(entries.map((e, i) => [e.id, i]));
-  const lv = entries.map(() => 0);
-  for (let pass = 0, changed = true; changed && pass <= entries.length; pass++) {
-    changed = false;
-    entries.forEach((e, i) => (e.after || []).forEach(a => {
-      const j = at.get(a);
-      if (j !== undefined && lv[j] + 1 > lv[i]) { lv[i] = lv[j] + 1; changed = true; }
-    }));
-  }
-  return lv;
-}
+const section = e => e.postponed ? 'postponed' : e.after?.length ? 'future' : 'next';
 
 function card(e) {
-  const page = e.page ? `<a class="open" href="${review}${esc(e.page)}/index.html" ` +
+  const page = e.page ? `<a class="open" href="/pages/${esc(e.page)}/index.html" ` +
     `target="_blank">${esc(e.page)} ↗</a>` : '';
-  const meta = [e.id, e.prio ? 'prio ' + e.prio : '', e.est ? '~' + e.est + ' min' : '',
-    e.after?.length ? 'after ' + e.after.join(', ') : '', e.job, e.lane, e.postponed].filter(Boolean).map(esc).join(' · ');
-  return `<div class="card ${e.state}"><div class="top"><span class="title">${esc(e.title)}</span>` +
-    `<span class="chip ${e.state}">${e.state}</span></div><div class="at">${esc(e.at)}</div>` +
+  const meta = [e.id, e.prio != null ? 'prio ' + e.prio : '',
+    e.est ? '~' + e.est + ' min' : '', e.after?.length ? 'after ' + e.after.join(', ') : '',
+    e.postponed]
+    .filter(Boolean).map(esc).join(' · ');
+  return `<div class="card ${e.state}"><div class="top"><span class="title">` +
+    `${esc(e.title)}</span><span class="chip ${e.state}">${e.state}</span></div>` +
+    `<div class="at">${esc(e.at)}</div>` +
     (e.notes?.length ? `<ul>${e.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') +
     page + `<div class="meta">${meta}</div></div>`;
 }
 
-function tree(entries) {
-  const lv = levels(entries);
-  const cols = new Map();
-  entries.forEach((e, i) => {
-    const key = e.postponed ? 'postponed' : String.fromCharCode(65 + lv[i]);
-    if (!cols.has(key)) cols.set(key, []);
-    cols.get(key).push(e);
-  });
-  const order = [...cols.keys()].sort((a, b) =>
-    a === 'postponed' ? 1 : b === 'postponed' ? -1 : a.localeCompare(b));
-  const startable = e => e.state === 'ready' || e.state === 'idea';
-  const both = (a, b) => startable(a) && startable(b);
-  const by = (a, b) => (both(a, b) && ((a.prio ?? 255) - (b.prio ?? 255) ||
-    (a.est ?? 65535) - (b.est ?? 65535))) || rank[a.state] - rank[b.state] ||
-    a.at.localeCompare(b.at) || a.id.localeCompare(b.id);
-  return `<div class="tree">` + order.map(k => `<div class="level"><h2>${k}` +
-    `<span class="count">${cols.get(k).length}</span></h2>` +
-    cols.get(k).sort(by).map(card).join('') + `</div>`).join('') + `</div>`;
-}
-
-const get = p => fetch('/' + p, { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
-
-// every crew job: name, state, model, minutes since the start (running), the brief's first
-// line (running), cost, turns and seconds (ended), run.jsonl known to exist (cached once ended)
-const has_run = new Map();
-async function jobs() {
-  const names = (await get('crew/')).split('\n').filter(Boolean);
-  const metas = await Promise.all(names.map(n => get(`crew/${n}/meta.txt`)));
-  const all = names.map((n, i) => ({ n, meta: metas[i] })).filter(j => j.meta);
-  return Promise.all(all.map(async j => {
-    const field = k => (j.meta.match(new RegExp(`^${k} (.*)$`, 'm')) || [])[1] || '';
-    const state = j.meta.startsWith('state running') ? 'running' : field('state');
-    const out = { name: j.n, state, model: field('model'), min: null, task: '',
-      cost: field('cost_usd'), turns: field('turns'), secs: field('secs'),
-      ended: Number(field('ended')) };
-    if (state === 'running') {
-      out.task = (await get(`crew/${j.n}/task.txt`)).split('\n')[0].replace(/^Job:\s*/, '');
-      const started = Number(field('started'));
-      out.min = started ? Math.floor((Date.now() / 1000 - started) / 60) : null;
-      has_run.set(j.n, true);
-    } else if (!has_run.has(j.n)) {
-      const r = await fetch(`/crew/${j.n}/run.jsonl`, { headers: { Range: 'bytes=0-0' },
-        cache: 'no-store' });
-      has_run.set(j.n, r.status === 206 || r.status === 200);
-    }
-    out.run = has_run.get(j.n);
-    return out;
-  }));
-}
-
-// run.jsonl (claude's stream-json, one event a line) as pane items. With partial messages a
-// message arrives as stream_event deltas: its text, thinking and tool call each grow as ONE
-// item (never one per delta); the finished assistant event then replaces the streamed text.
-// Tool results show their first lines, tool_progress ticks the running tool's line.
-const cut = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
-const input_keys = ['description', 'command', 'file_path', 'path', 'pattern', 'url', 'prompt',
-  'query'];
-function tool_input(input) {
-  if (!input || typeof input !== 'object') return '';
-  const key = input_keys.find(k => typeof input[k] === 'string' && input[k]);
-  const text = key ? input[key] : Object.values(input).find(v => typeof v === 'string') || '';
-  return cut(text.replace(/\s+/g, ' ').trim(), 110);
-}
-function result_text(content) {
-  if (typeof content === 'string') return content;
-  if (!Array.isArray(content)) return '';
-  return content.map(c => c && c.type === 'text' ? c.text : '').join('\n');
-}
-
-const think_lines = 3;
-const result_lines = 6;
-const stale_event_secs = 180;
-const max_msgs = 200;
-const nonempty = s => s.split('\n').filter(l => l.trim());
-const tail = (lines, n) => (lines.length > n ? ['…'] : []).concat(lines.slice(-n)).join('\n');
-const head = (lines, n) => lines.slice(0, n).concat(lines.length > n ? ['…'] : []).join('\n');
-
-function paint(item) {
-  const el = item.el;
-  if (item.kind === 'msg') {
-    el.textContent = cut(item.text, 4000);
-  } else if (item.kind === 'think') {
-    const lines = nonempty(item.text);
-    el.textContent = !lines.length ? 'thinking…' : item.open ? item.text.trim()
-      : tail(lines, think_lines);
-  } else if (item.kind === 'tool') {
-    el.classList.toggle('run', !!item.running);
-    el.classList.toggle('bad', !!item.err);
-    el.textContent = '';
-    const b = document.createElement('b');
-    b.textContent = item.name;
-    el.append(b, ' ' + item.text + (item.prog ? ' · ' + item.prog : ''));
-  } else if (item.kind === 'res') {
-    el.classList.toggle('err', !!item.err);
-    const lines = nonempty(item.text);
-    el.textContent = (item.err ? '✗ ' : '') + (item.open ? cut(item.text.trim(), 3000)
-      : lines.length ? head(lines.map(l => cut(l, 160)), result_lines) : '(empty)');
-  } else {
-    el.textContent = item.text;
-  }
-}
-
-function add_item(p, kind, extra) {
-  const el = document.createElement('div');
-  el.className = kind;
-  const item = { kind, el, text: '', open: false, ...extra };
-  if (kind === 'think' || kind === 'res') {
-    el.title = 'click: open or fold';
-    el.addEventListener('click', () => { item.open = !item.open; paint(item); });
-  }
-  p.feed.append(el);
-  if (++p.count > max_items) { p.feed.firstChild.remove(); p.count--; }
-  p.dirty.add(item);
-  return item;
-}
-
-function note(p, text) {
-  add_item(p, 'note').text = text;
-}
-
-function use_tokens(p, id, u) {
-  if (!u) return;
-  const old = p.usage.get(id) || { i: 0, w: 0, r: 0, o: 0 };
-  const now = { i: u.input_tokens ?? old.i, w: u.cache_creation_input_tokens ?? old.w,
-    r: u.cache_read_input_tokens ?? old.r, o: u.output_tokens ?? old.o };
-  for (const k in now) p.tok[k] += now[k] - old[k];
-  p.usage.set(id, now);
-}
-
-function see_message(p, m) {
-  if (!m || !m.id) return null;
-  let msg = p.msgs.get(m.id);
-  if (!msg) {
-    msg = { blocks: new Map() };
-    p.msgs.set(m.id, msg);
-    p.turns++;
-    if (p.msgs.size > max_msgs) p.msgs.delete(p.msgs.keys().next().value);
-  }
-  if (m.model) p.model = m.model;
-  use_tokens(p, m.id, m.usage);
-  return msg;
-}
-
-function stream_event(p, e) {
-  if (e.type === 'message_start') {
-    p.cur = see_message(p, e.message);
-    p.mode = 'model';
-  } else if (e.type === 'content_block_start' && p.cur) {
-    const b = e.content_block || {};
-    let item;
-    if (b.type === 'text') { item = add_item(p, 'msg'); p.mode = 'writing'; }
-    else if (b.type === 'thinking') { item = add_item(p, 'think'); p.mode = 'thinking'; }
-    else if (b.type === 'tool_use') {
-      item = add_item(p, 'tool', { name: b.name || '?', id: b.id, json: '' });
-      p.tools.set(b.id, item);
-      p.mode = 'writing';
-    }
-    if (item) p.cur.blocks.set(e.index, item);
-  } else if (e.type === 'content_block_delta' && p.cur) {
-    const item = p.cur.blocks.get(e.index);
-    const d = e.delta || {};
-    if (!item) return;
-    if (d.type === 'text_delta') item.text += d.text;
-    else if (d.type === 'thinking_delta') item.text += d.thinking;
-    else if (d.type === 'input_json_delta') item.json += d.partial_json;
-    p.dirty.add(item);
-  } else if (e.type === 'content_block_stop' && p.cur) {
-    const item = p.cur.blocks.get(e.index);
-    if (item && item.kind === 'tool') {
-      try { item.text = tool_input(JSON.parse(item.json)); } catch { /* final event has it */ }
-      item.running = true;
-      item.started = Date.now();
-      p.dirty.add(item);
-    }
-  } else if (e.type === 'message_delta' && p.cur) {
-    for (const [id, msg] of p.msgs) if (msg === p.cur) use_tokens(p, id, e.usage);
-  }
-}
-
-function final_message(p, m) {
-  const msg = see_message(p, m);
-  if (!msg || !Array.isArray(m.content)) return;
-  const open_block = kind => [...msg.blocks.values()].find(i => i.kind === kind && !i.final);
-  for (const c of m.content) {
-    if (c.type === 'text' && c.text && c.text.trim()) {
-      const item = open_block('msg') || add_item(p, 'msg');
-      item.text = c.text.trim();
-      item.final = true;
-      p.dirty.add(item);
-    } else if (c.type === 'thinking') {
-      const item = open_block('think') || (c.thinking ? add_item(p, 'think') : null);
-      if (!item) continue;
-      if (c.thinking) item.text = c.thinking;
-      item.final = true;
-      p.dirty.add(item);
-    } else if (c.type === 'tool_use') {
-      let item = p.tools.get(c.id);
-      if (!item) {
-        item = add_item(p, 'tool', { name: c.name || '?', id: c.id });
-        p.tools.set(c.id, item);
-      }
-      item.text = tool_input(c.input);
-      if (!item.running && !item.done) { item.running = true; item.started = Date.now(); }
-      p.dirty.add(item);
-    }
-  }
-}
-
-function handle(p, ev) {
-  if (ev.type === 'stream_event') {
-    if (ev.event) stream_event(p, ev.event);
-  } else if (ev.type === 'assistant') {
-    final_message(p, ev.message);
-  } else if (ev.type === 'user') {
-    const parts = ev.message && Array.isArray(ev.message.content) ? ev.message.content : [];
-    for (const c of parts) {
-      if (c.type !== 'tool_result') continue;
-      const tool = p.tools.get(c.tool_use_id);
-      if (tool) {
-        tool.running = false;
-        tool.done = true;
-        tool.err = !!c.is_error;
-        p.dirty.add(tool);
-      }
-      add_item(p, 'res', { text: result_text(c.content), err: !!c.is_error });
-    }
-    p.mode = 'model';
-  } else if (ev.type === 'tool_progress') {
-    const tool = p.tools.get(ev.tool_use_id);
-    if (tool && typeof ev.elapsed_time_seconds === 'number') {
-      tool.prog = Math.round(ev.elapsed_time_seconds) + 's';
-      p.dirty.add(tool);
-    }
-  } else if (ev.type === 'system' && ev.subtype === 'init') {
-    if (ev.model) p.model = ev.model;
-  } else if (ev.type === 'result') {
-    const cost = typeof ev.total_cost_usd === 'number' ? ev.total_cost_usd.toFixed(2) : '?';
-    p.cost = cost;
-    p.turns = ev.num_turns || p.turns;
-    p.mode = 'ended';
-    add_item(p, 'end').text = `${ev.is_error ? 'error' : 'done'} · $${cost} · ` +
-      `${ev.num_turns || 0} turns`;
-  }
-}
-
-function parse_line(p, line) {
-  let ev;
-  try { ev = JSON.parse(line); } catch { return; }
-  handle(p, ev);
-}
-
-const kilo = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : n;
-
-// the running tools (a tool_use without result yet), the oldest first, else what the model does
-function now_line(p) {
-  const secs = Math.max(0, Math.round((Date.now() - p.last) / 1000));
-  const run = [...p.tools.values()].filter(t => t.running && !t.done);
-  let what;
-  if (p.mode === 'ended') return { text: 'ended', stale: false };
-  if (run.length) {
-    const t = run[0];
-    const age = Math.round((Date.now() - t.started) / 1000);
-    what = `▶ ${t.name} ${cut(t.text, 70)} · ${age}s` + (run.length > 1 ? ` (+${run.length - 1})` : '');
-  } else {
-    what = p.mode === 'thinking' ? 'thinking' : p.mode === 'writing' ? 'writing'
-      : p.mode === 'model' ? 'waiting for the model' : 'starting';
-  }
-  return { text: `${what} · last event ${secs}s ago`, stale: secs >= stale_event_secs };
-}
-
-// the bar: name, model, turns, tokens (no price comes with the events: the cost shows once the
-// result event is in), minutes; the now line under it
-function paint_pane(p) {
-  const j = p.job;
-  if (!j) return;
-  const t = p.tok;
-  const run = j.state === 'running';
-  p.el.classList.toggle('done', !run);
-  p.el.querySelector('.who').textContent = `${j.name} · ${p.model || j.model}`;
-  p.el.querySelector('.stats').textContent = `${p.cost !== null ? '$' + p.cost + ' · ' : ''}` +
-    `${p.turns || j.turns || 0} turns · in ${kilo(t.i + t.w)} cache ${kilo(t.r)} out ${kilo(t.o)}`;
-  p.el.querySelector('.min').textContent = run
-    ? (j.min === null ? '' : j.min + ' min')
-    : `${j.state} · $${j.cost} · ${j.turns} turns · ${Math.round(j.secs / 60)} min`;
-  const n = run ? now_line(p) : { text: j.state, stale: false };
-  const el = p.el.querySelector('.nowline');
-  el.textContent = n.text;
-  el.classList.toggle('stale', n.stale);
-}
-
-// the panes: one per running job, gone when it ends (the user 2026-12-06: no ended list).
-// A pane reads run.jsonl by Range requests: the first one the last 1 MB (partial messages
-// make the file mostly deltas), then only the bytes past what it has (review.zig answers 206;
-// 416 means nothing new)
-const first_tail = 1 << 20;
-const max_items = 500;
-const decoder = new TextDecoder();
-const panes = new Map();
-let job_list = [];
-
-function pane_for(job) {
-  let p = panes.get(job.name);
-  if (p) return p;
-  const el = document.createElement('section');
-  el.className = 'pane';
-  el.innerHTML = '<div class="bar"><span class="who"></span><span class="stats"></span>' +
-    '<span class="min"></span></div><div class="nowline"></div><div class="feed"></div>';
-  p = { el, feed: el.querySelector('.feed'), offset: 0, pending: new Uint8Array(0),
-    started: false, busy: false, count: 0, job,
-    dirty: new Set(), msgs: new Map(), tools: new Map(), usage: new Map(), cur: null,
-    tok: { i: 0, w: 0, r: 0, o: 0 }, turns: 0, model: '', cost: null, mode: '',
-    last: Date.now() };
-  panes.set(job.name, p);
-  return p;
-}
-
-async function read_more(name) {
-  const p = panes.get(name);
-  if (!p || p.busy) return;
-  p.busy = true;
-  try {
-    const range = p.started ? `bytes=${p.offset + p.pending.length}-` : `bytes=-${first_tail}`;
-    const r = await fetch(`/crew/${name}/run.jsonl`, { headers: { Range: range },
-      cache: 'no-store' });
-    if (r.status === 416) {
-      p.started = true;
-      return;
-    }
-    if (!r.ok) return;
-    const bytes = new Uint8Array(await r.arrayBuffer());
-    let start = 0;
-    const m = (r.headers.get('content-range') || '').match(/^bytes (\d+)-\d+\/(\d+)$/);
-    if (r.status === 206 && m) start = Number(m[1]);
-    const skip = !p.started && start > 0;
-    const joined = new Uint8Array(p.pending.length + bytes.length);
-    joined.set(p.pending);
-    joined.set(bytes, p.pending.length);
-    if (!p.started) p.offset = start;
-    const stick = p.feed.scrollTop + p.feed.clientHeight >= p.feed.scrollHeight - 30;
-    let from = 0;
-    if (skip) {
-      const first_nl = joined.indexOf(10);
-      from = first_nl < 0 ? joined.length : first_nl + 1;
-      note(p, `… ${start} earlier bytes not shown`);
-    }
-    let end = joined.lastIndexOf(10) + 1;
-    if (end < from) end = from;
-    const text = decoder.decode(joined.subarray(from, end));
-    for (const line of text.split('\n')) if (line) parse_line(p, line);
-    if (end > from) p.last = Date.now();
-    p.offset += end;
-    p.pending = joined.subarray(end);
-    p.started = true;
-    for (const item of p.dirty) paint(item);
-    p.dirty.clear();
-    paint_pane(p);
-    if (stick) p.feed.scrollTop = p.feed.scrollHeight;
-  } finally {
-    p.busy = false;
-  }
-}
-
-function sync_panes(list) {
-  job_list = list;
-  const grid = document.getElementById('live');
-  const running = list.filter(j => j.state === 'running');
-  running.forEach((j, i) => {
-    const p = pane_for(j);
-    p.job = j;
-    paint_pane(p);
-    if (grid.children[i] !== p.el) grid.insertBefore(p.el, grid.children[i] || null);
-    read_more(j.name);
-  });
-  while (grid.children.length > running.length) grid.lastChild.remove();
-}
-
-function poll_panes() {
-  for (const j of job_list) if (j.state === 'running' && panes.has(j.name)) read_more(j.name);
-}
-
-function tick_now() {
-  for (const p of panes.values()) if (p.job && p.job.state === 'running') paint_pane(p);
-}
-
-function render([open, done, crew]) {
-  crew = crew.filter(j => j.state === 'running');
+function render(open, done) {
   const entries = JSON.parse(open || '{"entries": []}').entries;
   const waits = entries.filter(e => you.includes(e.state)).length;
+  document.getElementById('you').textContent = waits ? `${waits} wait on you` : '';
   const dones = done.trim().split('\n').filter(Boolean).map(l => JSON.parse(l));
   const recent = dones.slice(-done_shown).reverse().map(d =>
     `<div class="log"><span class="id">${esc(d.at)}</span>` +
     `<span class="t">${esc(d.title)} · ${esc(d.how)}</span></div>`);
-  document.getElementById('main').innerHTML =
-    `<div class="now"><div class="label">${waits} wait on you · ${crew.length} running</div>` +
-    crew.map(j => `<div class="job${j.min >= stale_min ? ' stale' : ''}">` +
-      `<span class="who">${esc(j.name)} · ${esc(j.model)}</span>` +
-      `<span class="what">${esc(j.task.slice(0, 160))}</span>` +
-      `<span class="age">${j.min === null ? '' : j.min + ' min'}</span></div>`).join('') +
-    `</div>` + tree(entries) +
-    `<section><h2>done, newest first (${dones.length} kept)</h2>${recent.join('')}</section>`;
+  document.getElementById('main').innerHTML = sections.map(([key, name]) => {
+    const list = entries.filter(e => section(e) === key);
+    return list.length ? `<h2>${name}<span class="count">${list.length}</span></h2>` +
+      list.map(card).join('') : '';
+  }).join('') + `<h2>done, newest first<span class="count">${dones.length} kept</span></h2>` +
+    recent.join('');
 }
 
 async function tick() {
   const dot = document.getElementById('dot');
   try {
-    const texts = await Promise.all(files.map(get));
-    const all = await jobs();
-    sync_panes(all);
-    const crew = all.map(j => ({ ...j, run: undefined }));
-    texts.push(JSON.stringify(crew));
+    const texts = await Promise.all(files.map(p =>
+      fetch('/' + p, { cache: 'no-store' }).then(r => r.ok ? r.text() : '')));
     dot.classList.remove('off');
     const joined = texts.join('\u0000');
     if (joined === last) return;
-    const first = last === '';
     last = joined;
-    render([...texts.slice(0, 2), crew]);
+    render(...texts);
     document.getElementById('sub').textContent =
       'agent/open.json · done.jsonl · changed ' + new Date().toLocaleTimeString();
-    if (!first) document.querySelector('.now').classList.add('flash');
   } catch {
     dot.classList.add('off');
   }
 }
 
-// the build slots: heavy.zig's status files listed by review.zig at /slots/ (live ones only,
-// one block a slot, blank line apart); a click on a busy slot opens its output tail
-// (/slots/<log>.log, the last 64 KB, Range like the crew panes) until the slot frees
-// slots parser begin
-const slot_names = ['cpu1', 'cpu2', 'cpu3', 'cpu4', 'cpu5', 'cpu6', 'cpu7', 'cpu8', 'gpu'];
-function parse_slots(text) {
-  const out = [];
-  for (const block of text.split('\n\n')) {
-    const f = {};
-    for (const line of block.split('\n')) {
-      const at = line.indexOf(' ');
-      if (at > 0) f[line.slice(0, at)] = line.slice(at + 1);
-    }
-    if (!f.slot || !f.pid) continue;
-    out.push({ slot: f.slot, pid: Number(f.pid), started: Number(f.started) || 0,
-      lane: f.lane || 'main', log: f.log || f.slot, cmd: f.cmd || '' });
-  }
-  return out;
-}
-function slot_age(secs) {
-  if (secs < 60) return `${Math.max(0, Math.floor(secs))}s`;
-  if (secs < 3600) return `${Math.floor(secs / 60)}m ${Math.floor(secs % 60)}s`;
-  return `${Math.floor(secs / 3600)}h ${Math.floor(secs % 3600 / 60)}m`;
-}
-// slots parser end
-
-const slot_open = new Map();
-let slot_list = [];
-
-function paint_slots(list) {
-  slot_list = list;
-  const busy = new Map(list.map(s => [s.slot, s]));
-  const now = Date.now() / 1000;
-  document.getElementById('slots').innerHTML = slot_names.map(n => {
-    const s = busy.get(n);
-    if (!s) return `<span class="idle">${n}</span>`;
-    return `<div class="slot ${n === 'gpu' ? 'gpu' : ''}${slot_open.has(n) ? ' open' : ''}" ` +
-      `data-slot="${n}" title="${esc(s.cmd)}"><b>${n}</b><span class="lane">${esc(s.lane)}</span>` +
-      `<span class="cmd">${esc(cut(s.cmd, 70))}</span>` +
-      `<span class="age">${slot_age(now - s.started)}</span></div>`;
-  }).join('');
-  for (const [n, p] of slot_open) if (!busy.has(n)) {
-    p.el.remove();
-    slot_open.delete(n);
-  }
-}
-
-async function read_slot(n) {
-  const p = slot_open.get(n);
-  const s = slot_list.find(x => x.slot === n);
-  if (!p || !s || p.busy) return;
-  p.busy = true;
-  try {
-    const r = await fetch(`/slots/rpg-heavy-slot-${s.log}.log`, {
-      headers: { Range: 'bytes=-65536' }, cache: 'no-store' });
-    const text = r.ok ? await r.text() : '';
-    if (text === p.text) return;
-    p.text = text;
-    const out = p.el.querySelector('.out');
-    const stick = out.scrollTop + out.clientHeight >= out.scrollHeight - 30;
-    out.textContent = text;
-    if (stick) out.scrollTop = out.scrollHeight;
-  } finally {
-    p.busy = false;
-  }
-}
-
-function toggle_slot(n) {
-  if (slot_open.has(n)) {
-    slot_open.get(n).el.remove();
-    slot_open.delete(n);
-  } else {
-    const s = slot_list.find(x => x.slot === n);
-    if (!s) return;
-    const el = document.createElement('section');
-    el.className = 'pane';
-    el.innerHTML = `<div class="bar"><span>${n} · ${esc(s.lane)}</span>` +
-      `<span class="stats">${esc(cut(s.cmd, 120))}</span></div><pre class="out"></pre>`;
-    document.getElementById('slot-panes').appendChild(el);
-    slot_open.set(n, { el, text: null, busy: false });
-    read_slot(n);
-  }
-  paint_slots(slot_list);
-}
-
-async function poll_slots() {
-  try {
-    const r = await fetch('/slots/', { cache: 'no-store' });
-    paint_slots(r.ok ? parse_slots(await r.text()) : []);
-    for (const n of slot_open.keys()) read_slot(n);
-  } catch {
-    paint_slots([]);
-  }
-}
-document.getElementById('slots').addEventListener('click', e => {
-  const el = e.target.closest('.slot');
-  if (el) toggle_slot(el.dataset.slot);
-});
-
 tick();
-poll_slots();
-setInterval(poll_slots, 2000);
 setInterval(tick, 2000);
-setInterval(poll_panes, 1000);
-setInterval(tick_now, 1000);
 </script>
 </body>
 </html>

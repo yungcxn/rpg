@@ -137,9 +137,9 @@ const commands = [_]Command{
         .name = "pair",
         .args = "<list>",
         .help =
-        \\judge pictures from png strips (any png): per line `<out.png> <left|right|none>
+        \\critic pictures from png strips (any png): per line `<out.png> <left|right|none>
         \\<cw>x<ch>:<l.png>[+<r.png>] ...`: one picture of every tab, both sides, key frames at
-        \\2x or more, base gold, a diff row (agent/tools/pair.zig, crew judge)
+        \\2x or more, base gold, a diff row (agent/tools/pair.zig)
         ,
         .run = pair.pair_command,
     },
