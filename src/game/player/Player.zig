@@ -13,6 +13,7 @@ const tile_px = art.tile_px;
 pub const Mode = enum { idle, walk, run, roll, attack, morph };
 pub const Move = combat.Move;
 pub const Weapon = combat.Weapon;
+const cyborg = combat.cyborg;
 pub const Form = @import("Player/Form.zig");
 pub const FormId = Form.FormId;
 pub const forms = Form.forms;
@@ -105,6 +106,13 @@ morph_to: FormId = .human,
 trail: [trail_ticks][2]f32 = @splat(.{ 0, 0 }),
 trail_len: u8 = 0,
 weapon: Weapon = .rusty,
+// the cyborg's arm in hand and the level of each (the tree's, set by the game; 0: not owned)
+arm: cyborg.Arm = .saber,
+arm_levels: cyborg.Levels = cyborg.base,
+// ticks the attack key has been held charging the cannon or punch, and the level of the
+// release waiting in the buffer
+charge: u16 = 0,
+released: u3 = 0,
 move: Move = .light1,
 buffered: Press = .none,
 buffer_age: u8 = 0,
@@ -147,7 +155,8 @@ pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
         self.knock = .{ self.knock[0] * knock_fade, self.knock[1] * knock_fade };
     }
 
-    self.remember(self.own_press(input.press));
+    const let_go = self.charge_step(raw_input);
+    self.remember(if (let_go) .light else self.own_press(input.press));
     if (!input.attack_held) self.hold = false;
     if (input.landed) self.landed = true;
     self.since_roll +|= 1;
@@ -198,10 +207,41 @@ pub fn afterimages(
     return out[0..n];
 }
 
-// heavy outside a run casts the class's spell when it has one (the wolf howls, pounces in a run)
+// heavy outside a run casts the class's spell when it has one (the wolf howls, pounces in a run);
+// a class that goes off on release takes no attack press (the hold charges it)
 fn own_press(self: *const Player, press: Press) Press {
-    const spell = combat.classes.get(self.fighter()).spell != null;
+    if (self.releases() and (press == .light or press == .heavy)) return .none;
+    const spell = combat.classes.getPtrConst(self.fighter()).spell != null;
     return if (press == .heavy and spell and self.mode != .run) .spell else press;
+}
+
+// only the cyborg's arms go off on release: every other form answers without a lookup
+pub fn releases(self: *const Player) bool {
+    if (!self.shape().arms) return false;
+    return combat.classes.getPtrConst(self.fighter()).released;
+}
+
+// the hold charges in any mode but a change; letting go makes the press of the level reached
+fn charge_step(self: *Player, input: Input) bool {
+    if (!self.releases() or self.mode == .morph) {
+        self.charge = 0;
+        return false;
+    }
+    const cap = self.arm_levels.get(self.in_hand().?);
+    if (input.attack_held) {
+        self.charge = @min(self.charge + 1, cyborg.charge_top(cap));
+        return false;
+    }
+    if (self.charge == 0) return false;
+    self.released = cyborg.level_of(self.charge, cap);
+    self.charge = 0;
+    return true;
+}
+
+// the level the hold has reached so far, 0: not charging
+pub fn charge_level(self: *const Player) u3 {
+    const arm = self.in_hand() orelse return 0;
+    return cyborg.level_of(self.charge, self.arm_levels.get(arm));
 }
 
 fn remember(self: *Player, press: Press) void {
@@ -210,6 +250,8 @@ fn remember(self: *Player, press: Press) void {
         self.buffer_age = 0;
         return;
     }
+    // a let go hold waits out the dash or move it was let go in: the charge is spent
+    if (self.buffered == .light and self.releases()) return;
     self.buffer_age +|= 1;
     if (self.buffer_age > combat.buffer_ticks) self.buffered = .none;
 }
@@ -225,7 +267,8 @@ fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
 
     if (move_spec.out(self.mode_ticks)) {
         const ahead = direction(0, 0, self.dir);
-        self.move_by(.{ ahead[0] * move_spec.step, ahead[1] * move_spec.step }, solid);
+        const px = move_spec.step + move_spec.lance_step(self.mode_ticks);
+        self.move_by(.{ ahead[0] * px, ahead[1] * px }, solid);
     }
     const ticks = self.mode_ticks;
     if (move_spec.held != null and self.buffered == .none and self.hold and
@@ -328,7 +371,15 @@ fn free(self: *Player, input: Input, solid: *const Solid) void {
         self.events.no_ring = true;
     }
 
-    if (input.swap and self.shape().weapon == null and self.shape().armed) {
+    if (input.swap and self.shape().arms) {
+        if (self.in_hand()) |at| {
+            self.arm = cyborg.next(at, self.arm_levels).?;
+            self.charge = 0;
+            self.released = 0;
+            self.buffered = .none;
+            self.events.swapped = true;
+        }
+    } else if (input.swap and self.shape().weapon == null and self.shape().armed) {
         self.weapon = input.cycle.next(self.weapon);
         self.events.swapped = true;
     }
@@ -350,7 +401,9 @@ fn free(self: *Player, input: Input, solid: *const Solid) void {
 
 fn pick(self: *const Player, input: Input) ?Move {
     return switch (self.buffered) {
-        .light => if (self.casts())
+        .light => if (self.releases())
+            (if (self.released > 0) cyborg.release(self.released) else null)
+        else if (self.casts())
             .light1
         else if (input.riposte_ok)
             .riposte
@@ -362,7 +415,7 @@ fn pick(self: *const Player, input: Input) ?Move {
             .light1,
         .heavy => .heavy,
         .parry => .parry,
-        .spell => combat.classes.get(self.fighter()).spell,
+        .spell => combat.classes.getPtrConst(self.fighter()).spell,
         .roll, .none => null,
     };
 }
@@ -371,7 +424,7 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
     const press = self.buffered;
     if (press == .none) return false;
 
-    if (press != .roll and !self.shape().armed) {
+    if (press != .roll and !self.armed()) {
         self.buffered = .none;
         return false;
     }
@@ -381,7 +434,8 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
         return false;
     }
 
-    if (press == .spell and forced_move == null) {
+    // a spell with none in the class, or a release with no level waiting
+    if (press != .roll and forced_move == null) {
         self.buffered = .none;
         return false;
     }
@@ -390,7 +444,8 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
     // a held key going on into its held move (Dreck's flurry) is no press: an opened mob in
     // reach doesn't turn it into the riposte
     const held_on = forced_move != null and forced_move == self.spec().held;
-    const riposte = light and input.riposte_ok and !self.casts() and !held_on;
+    const riposte = light and input.riposte_ok and !self.casts() and !held_on and
+        !self.releases();
     const chosen_move = if (riposte) Move.riposte else forced_move;
     const chosen_spec = if (chosen_move) |move| combat.spec(self.fighter(), move) else null;
     const roll_costs = 1;
@@ -431,7 +486,21 @@ pub fn spec(self: *const Player) combat.Spec {
 }
 
 pub fn fighter(self: *const Player) Weapon {
-    return self.shape().weapon orelse self.weapon;
+    const s = self.shape();
+    if (s.arms) return cyborg.weapon(self.in_hand() orelse .saber, self.arm_levels);
+    return s.weapon orelse self.weapon;
+}
+
+// the cyborg's arm in hand (null: none owned, or another form)
+pub fn in_hand(self: *const Player) ?cyborg.Arm {
+    if (!self.shape().arms) return null;
+    return cyborg.owned(self.arm, self.arm_levels);
+}
+
+// the form fights: its own weapon or the hand's, or for the cyborg an owned arm
+pub fn armed(self: *const Player) bool {
+    if (self.shape().arms) return self.in_hand() != null;
+    return self.shape().armed;
 }
 
 // a scroll in hand: the attack keys cast its spells
@@ -574,6 +643,7 @@ pub fn blade_class(self: *const Player) u8 {
         .rusty, .great, .saber, .moon, .scythe, .dreck => @backingInt(self.fighter()),
         .spark, .burst => @backingInt(Weapon.rusty),
         .claws, .strikes => art.sword.claws,
+        .beam_blue, .beam_red, .beam_green, .cannon, .punch => art.sword.claws,
         .spear => @backingInt(Weapon.rusty),
         .daggers => @backingInt(Weapon.rusty),
         .maul => @backingInt(Weapon.rusty),

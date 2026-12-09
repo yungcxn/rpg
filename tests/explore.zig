@@ -10,6 +10,7 @@ const explore_options = @import("explore_options");
 const Player = sim.Player;
 const combat = sim.combat;
 const Press = combat.Press;
+const cyborg = combat.cyborg;
 
 const center = [2]f32{ 48 * 16, 32 * 16 };
 const empty: sim.world.Solid = @splat(false);
@@ -30,6 +31,8 @@ const Key = struct {
     form: Player.FormId,
     morph_to: Player.FormId,
     weapon: combat.Weapon,
+    arm: cyborg.Arm,
+    released: u3,
 };
 
 fn key(p: *const Player) Key {
@@ -47,8 +50,15 @@ fn key(p: *const Player) Key {
         .running = if (p.mode == .run) @min(p.running, combat.sprint_min) else 0,
         .form = p.form,
         .morph_to = if (p.mode == .morph) p.morph_to else .human,
-        // the dash trail is read by drawing only
-        .weapon = p.weapon,
+        // the dash trail is read by drawing only. The hand's class is read only in the human
+        // form (a form fights with its own, `fighter`, and swaps its own or nothing); a change
+        // back ends idle, a state the hand's swaps reach with any class
+        .weapon = if (p.form == .human) p.weapon else .rusty,
+        // read only in the cyborg form (fighter, the hold, the swap: all through `Form.arms`);
+        // a change into it ends idle, a state its swaps reach with any arm
+        .arm = if (p.form == .cyborg) p.arm else .saber,
+        // read only by the pick of a waiting light press of a class that releases
+        .released = if (p.buffered == .light and p.releases()) p.released else 0,
     };
 }
 
@@ -116,12 +126,32 @@ fn input_at(i: usize) Player.Input {
 }
 
 fn step(p: Player, in: Player.Input) Player {
+    return step_held(p, in, p.charge);
+}
+
+// a step from `p` with the hold at `held` ticks
+fn step_held(p: Player, in: Player.Input, held: u16) Player {
     var n = p;
+    n.charge = held;
     n.dir = .down;
     n.pos = center;
     n.prev_pos = center;
     n.update(in, &empty);
+    // the charge is read only as the level a release goes off at: the walk pins it to none
+    // and lets every release go off at any level the arm reaches, from any state
+    // (`releases_at`), a superset of the real holds; the hold itself is walked whole alone
+    n.charge = 0;
     return n;
+}
+
+// the charges a state is stepped from: none, and for a class that releases, a hold at each
+// level the arm reaches (let go: that level goes off)
+fn releases_at(p: Player, in: Player.Input, out: *[cyborg.charge_levels + 1]u16) []const u16 {
+    out[0] = 0;
+    if (!p.releases() or in.attack_held) return out[0..1];
+    const cap = p.arm_levels.get(p.arm);
+    for (cyborg.charge_at[0..cap], 1..) |at, k| out[k] = at;
+    return out[0 .. @as(usize, cap) + 1];
 }
 
 // inputs a state never reads are walked once: run, swap and morph only matter where a free
@@ -205,10 +235,27 @@ fn check_forms(p: Player, in: Player.Input, n: Player) Fail!void {
     const same_change = p.mode == .morph and n.mode == .morph and n.morph_to == p.morph_to;
     if (same_change and n.mode_ticks != p.mode_ticks + 1)
         return fail("a change skipped a tick", p, in, n);
-    if (!n.shape().armed and n.events.started != null)
+    if (!n.armed() and n.events.started != null)
         return fail("a form with no weapon started a move", p, in, n);
+    try check_arms(p, in, n);
     if (n.mode != .roll and n.trail_len != 0) return fail("a trail outside a dash", p, in, n);
     if (n.trail_len > Player.trail_ticks) return fail("a trail longer than its buffer", p, in, n);
+}
+
+// the cyborg's arms: a class that releases starts only its levels' moves, none past the
+// arm's level, and no other class starts one; a swap lands on an owned arm; a hold never
+// counts past its arm's top
+fn check_arms(p: Player, in: Player.Input, n: Player) Fail!void {
+    if (n.events.started) |m| {
+        const level = cyborg.level_of_move(m);
+        if (n.releases()) {
+            if (level == null) return fail("a class that releases started a plain move", p, in, n);
+            if (level.? > n.arm_levels.get(n.arm))
+                return fail("a release past its arm's level", p, in, n);
+        } else if (level != null) return fail("a release from a class that holds none", p, in, n);
+    }
+    if (n.events.swapped and n.shape().arms and n.arm_levels.get(n.arm) == 0)
+        return fail("a swap onto an arm not owned", p, in, n);
 }
 
 const branches = combat.branches;
@@ -291,11 +338,22 @@ fn check_free_press(p: Player) Fail!void {
         if (press == .none or (press == .parry and no_parry)) continue;
         const no_spell = combat.classes.get(p.fighter()).spell == null;
         if (press == .spell and no_spell) continue;
-        if (press != .roll and !p.shape().armed) continue;
+        if (press != .roll and !p.armed()) continue;
+        // the attack keys of a class that releases charge it: the release starts the move
+        if (p.releases() and (press == .light or press == .heavy)) continue;
         const in: Player.Input = .{ .press = press, .mana = combat.max_mana };
         const n = step(p, in);
         if (n.events.started == null and n.mode != .roll)
             return fail("a press from a free stance dropped", p, in, n);
+    }
+    if (!p.releases()) return;
+    for (1..@as(usize, p.arm_levels.get(p.arm)) + 1) |level| {
+        var held = p;
+        held.charge = cyborg.charge_at[level - 1];
+        const in: Player.Input = .{ .mana = combat.max_mana };
+        const n = step(held, in);
+        if (n.events.started != cyborg.release(@intCast(level)))
+            return fail("a release from a free stance not its level's move", held, in, n);
     }
 }
 
@@ -324,14 +382,17 @@ const Worker = struct {
                 const in = input_at(i);
                 if (!relevant(p, in)) continue;
                 if (w.stay and (in.swap or in.morph)) continue;
-                const n = step(p, in);
-                w.steps += 1;
-                try check_step(p, in, n);
-                try check_branch(p, in, n, &w.cover);
-                const k = key(&n);
-                if (w.seen.contains(k)) continue;
-                const gop = try w.mine.getOrPut(gpa, k);
-                if (!gop.found_existing) try w.found.append(gpa, n);
+                var holds: [cyborg.charge_levels + 1]u16 = undefined;
+                for (releases_at(p, in, &holds)) |held| {
+                    const n = step_held(p, in, held);
+                    w.steps += 1;
+                    try check_step(p, in, n);
+                    try check_branch(p, in, n, &w.cover);
+                    const k = key(&n);
+                    if (w.seen.contains(k)) continue;
+                    const gop = try w.mine.getOrPut(gpa, k);
+                    if (!gop.found_existing) try w.found.append(gpa, n);
+                }
             }
         }
     }
@@ -343,7 +404,8 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     // its own shard (build.zig heavy_walks)
     if (explore_options.heavy_apart) return error.SkipZigTest;
     var cover: Cover = Cover.empty;
-    const start = Player.init(center);
+    var start = Player.init(center);
+    start.arm_levels = cyborg.full;
     const all = try walk_from(start, false, &cover);
     std.debug.print("player walk: {d} states, {d} transitions\n", .{ all.states, all.steps });
     try std.testing.expect(all.states > 100_000 and all.steps > 100_000_000);
@@ -355,7 +417,79 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         const own = try walk_from(p, true, &cover);
         std.debug.print("{t} walk: {d} states, {d} transitions\n", .{ w, own.states, own.steps });
     }
+    // the cyborg with no arm owned (none drawn yet in the game: Game/Cyborg.zig)
+    var bare = start;
+    bare.form = .cyborg;
+    bare.arm_levels = .initFill(0);
+    const unarmed = try walk_from(bare, true, &cover);
+    std.debug.print("unarmed cyborg walk: {d} states, {d} transitions\n", .{
+        unarmed.states, unarmed.steps,
+    });
+    // the saber's lower levels: the first walk holds every arm at its top
+    for (1..cyborg.saber_levels) |level| {
+        var p = start;
+        p.form = .cyborg;
+        p.arm_levels.set(.saber, @intCast(level));
+        const own = try walk_from(p, true, &cover);
+        std.debug.print("{t} walk: {d} states, {d} transitions\n", .{
+            p.fighter(), own.states, own.steps,
+        });
+    }
     try std.testing.expectEqual(rows_total(), cover.count());
+}
+
+// the hold alone, every count of every arm at every level, held or let go, standing, mid
+// dash, mid move and mid change: it counts up to its arm's top and stays there, a level only
+// grows with it, a let go hold goes off at its level once (from a free stance at once) and
+// starts over, a change or a class that holds nothing drops it
+test "the cyborg's hold: every charge of cannon and punch at every arm level, walked whole" {
+    const t = std.testing;
+    var states: usize = 0;
+    for ([_]cyborg.Arm{ .cannon, .punch }) |arm| for (1..cyborg.charge_levels + 1) |cap_n| {
+        const cap: u3 = @intCast(cap_n);
+        const top = cyborg.charge_top(cap);
+        for ([_]Player.Mode{ .idle, .roll, .attack, .morph }) |mode| for (0..top + 1) |c| {
+            var p = Player.init(center);
+            p.form = .cyborg;
+            p.arm = arm;
+            p.arm_levels = cyborg.full;
+            p.arm_levels.set(arm, cap);
+            p.mode = mode;
+            p.move = cyborg.release(1);
+            p.morph_to = .human;
+            p.charge = @intCast(c);
+            const level = cyborg.level_of(p.charge, cap);
+            if (c > 0) try t.expect(level >= 1 and level <= cap);
+            if (c + 1 <= top) try t.expect(cyborg.level_of(@intCast(c + 1), cap) >= level);
+            var held = p;
+            held.update(.{ .attack_held = true }, &empty);
+            states += 2;
+            if (mode == .morph) {
+                try t.expectEqual(@as(u16, 0), held.charge);
+            } else {
+                try t.expectEqual(@min(p.charge + 1, top), held.charge);
+                try t.expect(held.events.started == null or mode != .idle);
+            }
+            var let_go = p;
+            let_go.update(.{}, &empty);
+            try t.expectEqual(@as(u16, 0), let_go.charge);
+            if (c == 0 or mode == .morph) {
+                try t.expect(let_go.buffered == .none and let_go.events.started == null);
+            } else if (mode == .idle) {
+                try t.expectEqual(@as(?combat.Move, cyborg.release(level)), let_go.events.started);
+            } else {
+                try t.expect(let_go.buffered == .light and let_go.released == level);
+            }
+        };
+        // a class that holds nothing drops the count
+        var saber = Player.init(center);
+        saber.form = .cyborg;
+        saber.arm = .saber;
+        saber.charge = top;
+        saber.update(.{ .attack_held = true }, &empty);
+        try t.expectEqual(@as(u16, 0), saber.charge);
+    };
+    std.debug.print("hold walk: {d} states\n", .{states});
 }
 
 const Walked = struct { states: usize, steps: usize };

@@ -25,6 +25,8 @@ pub const Trail = struct { images: u8 = 0, line: bool = false, ring: bool = fals
 
 weapon: ?combat.Weapon,
 armed: bool = true,
+// the swap key cycles the cyborg's own arms (combat/cyborg.zig), not the right hand's
+arms: bool = false,
 look: art.Look,
 levels: []const Cells,
 tiles_wide: u8,
@@ -112,7 +114,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
     },
     .cyborg = .{
         .weapon = null,
-        .armed = false,
+        .arms = true,
         .look = art.cyborg.look,
         .levels = &cyborg_levels,
         .tiles_wide = 1,

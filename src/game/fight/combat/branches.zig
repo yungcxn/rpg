@@ -86,6 +86,7 @@ fn rows(w: Weapon) []const Row {
         },
         .spark, .burst, .claws, .strikes => &.{},
         .scythe, .dreck, .spear => &.{},
+        .beam_blue, .beam_red, .beam_green, .cannon, .punch => &.{},
         .daggers => &.{},
         .maul => &.{},
         .chain => &.{},
@@ -93,7 +94,7 @@ fn rows(w: Weapon) []const Row {
 }
 
 fn in_group(comptime w: Weapon, g: Group, m: Move) bool {
-    const n = combat.classes.get(w).lights;
+    const n = combat.classes.getPtrConst(w).lights;
     const light = std.mem.indexOfScalar(Move, &combat.lights, m);
     return switch (g) {
         .lights => light != null and light.? < n,

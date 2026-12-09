@@ -1,4 +1,0 @@
-entry cyborg-phase-2-moves: cyborg moves: cannon, punch, saber levels and own sounds (est 240 min, prio 2)
-- the user 12-08: 'cyborg is still not able to shoot': the cannon first, then saber, punch
-- part 1 built in lane cyborg-moves (classes, arm cycle, hold; quick gate green)
-- result agent/crew/cyborg-moves-1/result.txt; part 1 in lane cyborg-moves

@@ -34,6 +34,7 @@ const Steps = @import("Game/Steps.zig");
 const DashFx = @import("Game/DashFx.zig");
 const VampireChange = @import("Game/VampireChange.zig");
 const Leopard = @import("Game/Leopard.zig");
+const Cyborg = @import("Game/Cyborg.zig");
 const Hits = @import("Game/Hits.zig");
 pub const overlap = Hits.overlap;
 const Effects = @import("Game/Effects.zig");
@@ -436,6 +437,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     const hopping = self.player.hop != null;
     const ran = self.player.running;
     self.player.scariness = self.tree.level(.scariness);
+    self.player.arm_levels = Cyborg.levels(self);
     Perks.roll_out(self, in.press);
     self.player.update(in, &self.solid);
     DashFx.step(self, rolling);
@@ -478,7 +480,8 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     if (self.player.events.swapped) self.sounds.insert(.switch_item);
     if (self.player.events.started) |m| {
         const spec = self.player.spec();
-        const swing = Hits.swing_of(self.player.fighter(), spec.motion);
+        const own = Cyborg.release_sound(self.player.fighter(), m);
+        const swing = own orelse Hits.swing_of(self.player.fighter(), spec.motion);
         if (m != .parry and spec.cast == .none) self.cue(swing, k.strike.get(m), 0);
         self.edge.started(self.player.fighter(), m, self.tick);
         if (self.player.events.spend > 0) self.spend(self.player.events.spend);
@@ -513,6 +516,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     }
     self.blade_was_out = blade != null;
     Steps.charge_growl(self);
+    Cyborg.hold(self);
     Hits.cast(self, self.player.cast_now());
     Shots.step(self);
     var drops: [Status.capacity]Status.Drop = undefined;
@@ -712,6 +716,7 @@ fn class_of(w: combat.Weapon) ?Tree.Class {
         .maul => .boulderhead,
         .chain => .chain,
         .spark, .burst, .claws, .strikes => null,
+        .beam_blue, .beam_red, .beam_green, .cannon, .punch => null,
     };
 }
 
@@ -886,5 +891,6 @@ test {
     _ = @import("Game/test_fatigue.zig");
     _ = @import("Game/test_wolf.zig");
     _ = @import("Game/test_cyborg.zig");
+    _ = Cyborg;
     _ = @import("Game/test_particles.zig");
 }
