@@ -104,7 +104,8 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         if (!overlap(box, self.robots.body_of(i))) continue;
         self.swing.robots |= bit;
         const from = self.player.feet_middle();
-        const damage = Shears.damage(self, i, from, honed + combat.classes.get(w).robot_bonus);
+        const back = Shears.behind(self, i, from);
+        const damage = Shears.damage(honed + combat.classes.get(w).robot_bonus, back);
         const breaks = breaks_guard(w, self.player.move, self.robots.state[i]);
         const poise = guard_break(self, i, breaks, s.poise);
         const sound = sounds_of(w).hit;
@@ -117,7 +118,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         gain_mana(self, @floatFromInt(taken));
         if (w == .scythe and taken > 0) Fallow.cut(self, i);
         if (w == .dreck and taken > 0) Dreck.cut(self, i);
-        if (w == .daggers and taken > 0) Shears.cut(self, i, from);
+        if (w == .daggers and taken > 0) Shears.cut(self, i, from, back);
     }
     if (!had and (self.swing.landed or self.swing.robots != 0)) {
         self.edge.landed(w, self.player.move);

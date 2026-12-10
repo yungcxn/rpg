@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const Game = @import("../Game.zig");
-const Hits = @import("Hits.zig");
 const Fatigue = @import("../fight/Fatigue.zig");
 const combat = @import("../fight/combat.zig");
 const daggers = combat.daggers;
@@ -16,25 +15,34 @@ pub fn step(game: *Game) void {
     const s = p.spec();
     if (daggers.snips(p.move) and p.mode_ticks == s.windup + daggers.second_cut) {
         game.swing = .{};
-        game.cue(Hits.swing_of(.daggers, s.motion), game.kit().strike.get(p.move), 0);
+        game.cue(.shears_snip_off, game.kit().strike.get(p.move), 0);
     }
     if (p.move == .charged and p.mode_ticks == s.windup + s.active) p.dir = turned(p.dir);
 }
 
-/// the damage a Shears blow deals machine i from `from`: twice as deep into its back
-pub fn damage(game: *const Game, i: usize, from: [2]f32, base: u8) u8 {
-    if (game.player.fighter() != .daggers) return base;
+/// a Shears blow from `from` lands in machine i's back (before the blow turns it round)
+pub fn behind(game: *const Game, i: usize, from: [2]f32) bool {
+    if (game.player.fighter() != .daggers) return false;
     const m = game.robots.middle(i);
     const away = unit(.{ m[0] - from[0], m[1] - from[1] });
-    return if (Fatigue.face_of(away, game.robots.face[i]) == .back) base *| 2 else base;
+    return Fatigue.face_of(away, game.robots.face[i]) == .back;
 }
 
-/// a cut landed on machine i: the scissor snap grips what it caught, it stands where it is
-pub fn cut(game: *Game, i: usize, from: [2]f32) void {
+/// the damage of a blow, twice as deep into the back
+pub fn damage(base: u8, back: bool) u8 {
+    return if (back) base *| 2 else base;
+}
+
+/// a cut landed on machine i: a back cut bites with its own sound; the scissor snap grips what
+/// it caught, it stands where it is
+pub fn cut(game: *Game, i: usize, from: [2]f32, back: bool) void {
+    const at = game.robots.middle(i)[0];
+    if (back) game.play_at(.shears_back, at);
     const m = game.player.move;
     if (m != .heavy and m != .heavy2) return;
     _ = game.robots.stagger(i, from);
     game.robots.pin(i, daggers.grip_ticks);
+    game.play_at(.shears_grip, at);
 }
 
 fn turned(d: Dir) Dir {
@@ -115,4 +123,31 @@ test "shears: the run through carries the player past the machine and turns roun
     try t.expectEqual(.left, g.player.dir);
     try t.expect(g.robots.hp[0] < 200);
     try t.expect(g.player.feet_middle()[0] > g.robots.middle(0)[0]);
+}
+
+// steps `ticks` with no input, true when `s` sounded on any of them
+fn hears(g: *Game, s: @import("../audio/sfx.zig").Sfx, ticks: usize) bool {
+    var heard = false;
+    for (0..ticks) |_| {
+        g.step(.empty);
+        heard = heard or g.sounds.contains(s);
+    }
+    return heard;
+}
+
+test "shears: the off hand's snip, a back cut's bite and the snap's grip each sound" {
+    var front = Game.init_plain(&world_mod.overworld);
+    shears_at(&front, 18, .{ -1, 0 });
+    front.step(util.press(.attack));
+    try t.expect(hears(&front, .shears_snip_off, 20));
+    var back = Game.init_plain(&world_mod.overworld);
+    shears_at(&back, 18, .{ 1, 0 });
+    back.step(util.press(.attack));
+    try t.expect(hears(&back, .shears_back, 30));
+    front.step(.empty);
+    try t.expect(!hears(&front, .shears_back, 30));
+    var g = Game.init_plain(&world_mod.overworld);
+    shears_at(&g, 18, .{ -1, 0 });
+    g.step(util.press(.heavy));
+    try t.expect(hears(&g, .shears_grip, 40));
 }
