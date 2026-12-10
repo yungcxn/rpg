@@ -109,6 +109,11 @@ Dark Ninja, Dark Stalker & Master Ninja.png (darting top down blade poses: the r
 breath-of-fire-2/enemies/Trikster, Hood, Assassin & Sheef.png (dagger wind up and stab timing,
 side view), chrono-trigger/effects/Dual Techs.png and final-fantasy-5/effects/Ninja Effects.png
 (two blade cross slashes and quick smears: the looks step).
+Reach (the user 2026-12-10, all four): secret-of-mana/weapons/Spear (Randi).png and Javelin
+(Randi).png (level stabs in every facing, streaks past the point), seiken-densetsu-3/
+playable-characters/Riesz.png (two hand grip, thrusts and sweeps), final-fantasy-4/
+playable-characters/Kain Highwind.png and final-fantasy-5/effects/Dragoon Effects.png (a leap and
+a point first landing), zelda-minish-cap/enemies/Spear Moblin.png (a level spear by facing).
 Boulderhead (the user 2026-12-10, all four): zelda-link-to-the-past/playable-characters/Link.png
 (the magic hammer's overhead pound in 4 facings at 1x), seiken-densetsu-3/playable-characters/
 Kevin.png and Duran.png (heavy two hand swings, weight and follow through on a small three

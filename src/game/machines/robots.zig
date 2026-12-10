@@ -56,6 +56,11 @@ const stagger_push = 1.8;
 pub const open_ticks = 60;
 const parry_push = 1.2;
 const push_fade = Moves.push_fade;
+
+/// the push (px a tick, fading) that carries a staggered machine `px` before it stands again
+pub fn push_for(px: f32) f32 {
+    return px * (1 - push_fade) / comptime (1 - std.math.pow(f32, push_fade, stagger_ticks));
+}
 const bounce = 0.5;
 const wander_ticks = 150;
 const angle_steps = 628;

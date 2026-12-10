@@ -235,7 +235,7 @@ test "the crab's sounds sit as loud as the robot sounds they stand in for" {
 
 // lu by the sounds they echo: two machines clashing as a heavy player blow on one, the swat at
 // the bait under its drop
-test "the annoyance sounds sit by the hits and the drop they echo" {
+test "the annoying sounds sit by the hits and the drop they echo" {
     try pinned(&.{
         .{ .s = .machine_clash, .like = .clank_heavy },
         .{ .s = .bait_swat, .like = .bait_drop, .over = -3 },

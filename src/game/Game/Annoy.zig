@@ -1,4 +1,4 @@
-//! annoyance: the machines near an annoyed one or the bait swing at it instead of the player
+//! the annoying status: the machines near an annoying one or the bait go for it, not the player
 
 const std = @import("std");
 const robots_mod = @import("../machines/robots.zig");
@@ -9,7 +9,7 @@ const Uses = @import("Uses.zig");
 const Annoy = @This();
 
 /// what machine i goes for this tick: the player, a point away from a flare's light, the bait
-/// or an annoyed machine
+/// or an annoying machine
 pub const Aim = union(enum) { player, away: [2]f32, bait, machine: usize };
 
 const max_sources = robots_mod.max + 1;
@@ -21,13 +21,13 @@ reach: [max_sources]f32 = undefined,
 who: [max_sources]u8 = undefined,
 n: usize = 0,
 
-/// once a tick before the machines move: every annoyed machine standing and the bait
+/// once a tick before the machines move: every annoying machine standing and the bait
 pub fn gather(game: *const Game) Annoy {
     var a: Annoy = .{};
     const r = &game.robots;
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
-        const stacks = game.statuses.stacks(Status.Carrier.robot(i), .annoyed);
+        const stacks = game.statuses.stacks(Status.Carrier.robot(i), .annoying);
         if (stacks > 0) a.put(r.middle(i), stacks, @intCast(i));
     }
     const bait = Uses.bait_stacks(&game.uses);
@@ -43,12 +43,13 @@ fn put(a: *Annoy, at: [2]f32, stacks: u3, who: u8) void {
 }
 
 // the light first (a scared machine swings at nothing), then a source in reach of it or of the
-// collie it follows; an annoyed one takes the blows and keeps on the player
+// collie it follows; an annoying one goes for another annoying one in reach, else it takes the
+// blows and keeps on the player
 pub fn aim(a: *const Annoy, game: *const Game, i: usize, me: [2]f32) Aim {
     if (Uses.shied(game, i, me)) |away| return .{ .away = away };
-    if (a.annoyed(i)) return .player;
     const r = &game.robots;
     const own = a.nearest(r.middle(i), i);
+    if (a.annoying(i) and (own == null or a.who[own.?] == bait_source)) return .player;
     const lead = if (own == null) r.herd.leader(r, i) else null;
     const k = own orelse (if (lead) |l| a.nearest(r.middle(l), i) else null) orelse {
         return .player;
@@ -66,7 +67,7 @@ pub fn point(game: *const Game, at: Aim, me: [2]f32) [2]f32 {
     };
 }
 
-fn annoyed(a: *const Annoy, i: usize) bool {
+fn annoying(a: *const Annoy, i: usize) bool {
     return std.mem.indexOfScalar(u8, a.who[0..a.n], @intCast(i)) != null;
 }
 
@@ -96,7 +97,7 @@ test "nearest: in reach only, the closer of two, never itself" {
     try t.expectEqual(@as(?usize, 1), a.nearest(.{ 20, 0 }, 0));
     try t.expectEqual(@as(?usize, null), a.nearest(.{ 120, 0 }, 5));
     try t.expectEqual(@as(?usize, null), a.nearest(.{ 0, 32 }, 1));
-    try t.expect(a.annoyed(1) and !a.annoyed(2));
+    try t.expect(a.annoying(1) and !a.annoying(2));
 }
 
 test "nearest, fuzzed: in reach, not itself, none closer; null only when none qualifies" {

@@ -14,7 +14,7 @@ pub const Kind = enum(u3) {
     // Slowheal: a half heart as each stack runs out
     mend,
     // a spear's hook or the bait: the machines in reach swing at the carrier, not the player
-    annoyed,
+    annoying,
     // Fallow's sap: each stack drains hp by the distance the carrier moves
     poison,
     // Dreck's gunk in the joints: no clock, the carrier's next attacks spend it, each misfiring
@@ -36,7 +36,7 @@ pub const Rule = struct { max: u3, ticks: u16 };
 pub const rules = std.EnumArray(Kind, Rule).init(.{
     .slow = .{ .max = 2, .ticks = 3 * 60 },
     .mend = .{ .max = 6, .ticks = 60 },
-    .annoyed = .{ .max = 3, .ticks = 3 * 60 },
+    .annoying = .{ .max = 3, .ticks = 3 * 60 },
     .poison = .{ .max = 3, .ticks = 4 * 60 },
     // no clock: `tick` passes it by, a misfire spends a stack (`spend`)
     .gunk = .{ .max = 3, .ticks = 1 },
@@ -58,11 +58,11 @@ pub const burn_unit = 60;
 /// a weak mob's
 pub const zap_every = [_]u16{ 0, 60, 30, 20, 15 };
 pub const zap_reach = [_]f32{ 0, 32, 48, 64, 80 };
-/// how near a machine must be to turn on an annoyance source, by its stacks
+/// how near a machine must be to turn on an annoying source, by its stacks
 pub const annoy_reach = [_]f32{ 0, 32, 48, 64 };
 comptime {
     std.debug.assert(zap_every.len == rules.get(.charge).max + 2);
-    std.debug.assert(annoy_reach.len == rules.get(.annoyed).max + 1);
+    std.debug.assert(annoy_reach.len == rules.get(.annoying).max + 1);
 }
 pub const max_stacks = 6;
 
@@ -145,7 +145,7 @@ pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
             .grazer, .collie, .banger, .tripod, .pigeonhole => .normal,
         },
         .mend => .immune,
-        .annoyed, .stun => .normal,
+        .annoying, .stun => .normal,
     };
 }
 

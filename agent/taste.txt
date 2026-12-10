@@ -646,3 +646,12 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 - Boulderhead crack (2026-12-10, page crack, a tear, b spikes, c heave by level): "b clearly.
   its really nice. but the crack should start a bit nearer to the player, some pixels. and ofc
   the spikes must deal damage. so each spike needs a hitbox".
+- Shepherd's Reach moves (2026-12-10, q and a): lights "keep at bay" picked; the heavy: "a hard
+  long hit attack that applies that annoyance buff"; its charge "just a load and more damage and a
+  longer reach as the player does another animation where he reaches farther"; the light charge
+  "he holds the spear in his hand and he slowly uses stamina constantly for that hold, and if he
+  runs against an enemy he knocks back a bit and gets damaged, and the player ist just able to run
+  through herds". Not liked: the parting sweep, crook catch, leg sweep, vault, throw, brace.
+  Asked for 4 idea sets (light, light charge, heavy, heavy charge) with graphics, his as one.
+  Picked (page spear-sets): "i like light moves from 1 (charged and tap) and both the heavies from
+  2. but can we make the heavies such that at the end he hops back like in C heavy" (the goad's).

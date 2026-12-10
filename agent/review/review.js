@@ -217,6 +217,11 @@ function show(si) {
       c.width = cell[0] * zoom;
       c.height = cell[1] * zoom;
       pane.append(tag, c);
+      if (p.text) {
+        const note = el('p', 'note', p.text);
+        note.style.maxWidth = c.width + 'px';
+        pane.append(note);
+      }
       stage.append(pane);
       panes.push({ c, img: imgs[i], zoom });
     }

@@ -266,10 +266,11 @@ fn remember(self: *Player, press: Press) void {
 
 fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
     if (self.move == .charge) return self.charging(input);
+    if (self.move == .level) return self.leveling(input);
     const move_spec = self.spec();
     if (move_spec.charges and self.hold and self.mode_ticks == move_spec.windup) {
         self.charge_from = self.move;
-        self.move = .charge;
+        self.move = if (self.hold_heavy) .charge else move_spec.stance;
         return true;
     }
 
@@ -281,7 +282,14 @@ fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
     if (move_spec.walk > 0 and (input.x != 0 or input.y != 0)) {
         const way = direction(input.x, input.y, self.dir);
         self.move_by(.{ way[0] * move_spec.walk, way[1] * move_spec.walk }, solid);
+        if (move_spec.steers) self.dir = facing(self.dir, input.x, input.y);
     }
+    const let_go = if (self.hold) null else move_spec.let_go;
+    if (let_go != null and input.tired) {
+        self.set_mode(.idle);
+        return false;
+    }
+    if (let_go != null and self.buffered == .none) self.buffered = .light;
     const ticks = self.mode_ticks;
     if (move_spec.held != null and self.buffered == .none and self.hold and
         ticks == move_spec.chain_from) self.buffered = .light;
@@ -290,6 +298,8 @@ fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
     const next: ?Move = switch (self.buffered) {
         .light, .heavy => if (branch) |b|
             b.to
+        else if (let_go != null and self.buffered == .light)
+            let_go
         else if (ticks >= move_spec.chain_from)
             if (self.buffered != .light)
                 if (self.stuck_in(move_spec)) .rip else move_spec.chain_heavy
@@ -351,6 +361,23 @@ pub fn stick(self: *const Player, input: Input) branches.Stick {
 
 fn held_key(self: *const Player, input: Input) bool {
     return if (self.hold_heavy) input.heavy_held else input.attack_held;
+}
+
+// the spear comes level over `charge_min` ticks of the hold, then the run starts; let go before,
+// or with no stamina left, the light it was pressed for goes off
+fn leveling(self: *Player, input: Input) bool {
+    self.mode_ticks += 1;
+    const held = held_key(self, input) and !input.tired;
+    if (held and self.mode_ticks < combat.charge_min) return true;
+    self.move = if (held) .ram else self.charge_from;
+    self.mode_ticks = if (held) 0 else self.spec().windup;
+    if (!held) {
+        self.hold = false;
+        return true;
+    }
+    self.events.started = self.move;
+    self.events.spend = self.spec().stamina;
+    return true;
 }
 
 fn charging(self: *Player, input: Input) bool {
@@ -462,7 +489,9 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
     const light = press == .light;
     // a held key going on into its held move (Dreck's flurry) is no press: an opened mob in
     // reach doesn't turn it into the riposte
-    const held_on = forced_move != null and forced_move == self.spec().held;
+    const running = self.spec();
+    const held_on = forced_move != null and
+        (forced_move == running.held or forced_move == running.let_go);
     const riposte = light and input.riposte_ok and !self.casts() and !held_on and
         !self.releases();
     const chosen_move = if (riposte) Move.riposte else forced_move;
@@ -496,7 +525,8 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
     self.set_mode(.attack);
     self.mode_ticks = 0;
     self.move = move;
-    const heavy_charge = press == .heavy and self.casts() and input.heavy_held;
+    const heavy_charge = press == .heavy and input.heavy_held and
+        (self.casts() or self.spec().charges);
     const light_charge = !self.casts() or combat.charges(self.fighter());
     self.hold = (light and input.attack_held and light_charge) or heavy_charge;
     self.hold_heavy = heavy_charge;

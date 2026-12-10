@@ -1,0 +1,11 @@
+shepherd's reach (job combat-spear, 2026-12-10). Refs (the user): kb/references.txt Reach.
+Studied SoM Spear (Randi) and SD3 Riesz: a stab sits low and level through the hip, the haft
+crosses the body, the wind up draws it back past the hand, the body stretches into the hit, the
+streaks run only past the point; the levelled walk is two poses with the spear still.
+
+sets round 1 (spear-sets, page 2026-12-10-spear-sets): 4 sets x 4 moves as moving mocks,
+agent/scratch/spear (mock.py the engine: sheet sprites on game grass, the spear from
+drafts/weapon-look-4; clips.py the scripts; make.py, page.py). Sets: 1 the charge (the user's),
+2 the flock (call, rake together), 3 the pen (a live wire), 4 the goad (shield, ride).
+measured there: the haft at the hip is 10-11 px over the feet (at 14+ it covers the face); sliding
+it 18 px through the hands carries the point ~62 px from the feet, plus the body's 18 px step.

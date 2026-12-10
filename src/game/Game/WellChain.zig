@@ -86,8 +86,8 @@ fn nearer(game: *Game, thing: Target, box: [4]f32, into: f32) void {
     game.well.stop = @max(1, px);
 }
 
-// px from the feet's front edge along the facing to the near edge of `box`
-fn out_to(game: *const Game, box: [4]f32) f32 {
+/// px from the feet's front edge along the facing to the near edge of `box`
+pub fn out_to(game: *const Game, box: [4]f32) f32 {
     const f = game.player.feet();
     return switch (game.player.dir) {
         .right => box[0] - (f[0] + f[2]),

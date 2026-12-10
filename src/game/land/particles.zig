@@ -493,7 +493,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .sway = 2,
         .wind = 0.03,
     },
-    // an annoyed machine fuming: a puff of steam blown up and out of its top, white thinning to
+    // an annoying machine fuming: a puff of steam blown up and out of its top, white thinning to
     // sky, quick and short like a huff
     .huff = .{
         .steps = &.{
