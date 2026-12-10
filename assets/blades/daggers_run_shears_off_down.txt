@@ -1,0 +1,8 @@
+# shears, the off hand from the daggers_run_down marks; angles and smears by
+# hand (wide out at the sides, cuts closing down toward the target, lowered after)
+size 48 48
+frame hand 30 32 ang 30 style shears
+frame hand 29 32 ang 30 style shears
+frame hand 29 32 ang 30 style shears
+frame hand 30 32 ang 40 style shears
+frame hand 29 34 ang 40 style shears

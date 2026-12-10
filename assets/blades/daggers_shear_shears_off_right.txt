@@ -1,0 +1,8 @@
+# shears, the off hand from the daggers_shear_right marks; angles and smears by
+# hand (the marks' blades pointed up: forward grip cuts run level, the snap crosses an X)
+size 48 48
+frame hand 24 27 ang -170 style shears
+frame hand 32 31 ang -15 style shears smear 32 31 14 -100 -15 5
+frame hand 32 31 ang -10 style shears
+frame hand 31 30 ang -20 style shears
+frame hand 29 31 ang -15 style shears

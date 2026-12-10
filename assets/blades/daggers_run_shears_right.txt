@@ -1,7 +1,8 @@
-# shears from daggers_run_right hand marks (`px bladespec`)
+# shears, the main hand from the daggers_run_right marks; angles and smears by
+# hand (the marks' blades pointed up: forward grip cuts run level, the snap crosses an X)
 size 48 48
-frame hand 22 34 ang 47 style shears
-frame hand 32 33 ang -59 style shears smear 32 33 14 47 -59 5
-frame hand 32 33 ang 9 style shears
-frame hand 24 33 ang 76 style shears
-frame hand 29 34 ang -75 style shears
+frame hand 22 34 ang 160 style shears
+frame hand 32 33 ang 0 style shears smear 32 33 14 120 0 5
+frame hand 32 33 ang 10 style shears
+frame hand 24 33 ang -20 style shears
+frame hand 29 34 ang -20 style shears

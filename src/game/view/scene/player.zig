@@ -28,12 +28,20 @@ comptime {
 }
 
 fn sword_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.Sprite {
-    return blade_at(p, look, me, p.swing_phase(), .{ 0, 0 });
+    return blade_at(p, p.blade_block(), p.smeared(), look, me, p.swing_phase(), .{ 0, 0 });
+}
+
+// Shears' off hand blade: the far hand's but facing down
+fn off_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.Sprite {
+    const block = p.off_blade() orelse return null;
+    return blade_at(p, block, null, look, me, p.swing_phase(), .{ 0, 0 });
 }
 
 // the blade's frame of `phase`, moved by `shift` px (a chain head the game holds elsewhere)
 fn blade_at(
     p: *const Player,
+    block: art.sword.Source,
+    own_smear: ?art.sword.Source,
     look: art.sword.BladeLook,
     me: art.Sprite,
     phase: u32,
@@ -41,8 +49,7 @@ fn blade_at(
 ) ?art.Sprite {
     // a scroll is read aloud, no blade comes out (the body strips hold the roll)
     if (p.mode != .attack or p.fighter() == .strikes or p.shape().arms or p.casts()) return null;
-    const shown = art.sword.frame(p.blade_block(), p.smeared(), look, p.dir, phase) orelse
-        return null;
+    const shown = art.sword.frame(block, own_smear, look, p.dir, phase) orelse return null;
     var c: art.Cell = @bitCast(shown.cell);
     c.flip = p.dir == .left;
 
@@ -234,6 +241,10 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
         } else if (sword_sprite(&game.player, game.blade_look(), me)) |sw| {
             dyn.add_keyed(sw, blade_key);
         }
+        if (off_sprite(&game.player, game.blade_look(), me)) |sw| {
+            const far = game.player.dir != .down;
+            dyn.add_keyed(sw, feet_key + if (far) bias.sword_behind else bias.sword_front);
+        }
         if (held_lantern(game, me)) |s| dyn.add(s);
         if (game.carry) |i| carry.add_object(dyn, game, me, feet_key, i);
     }
@@ -270,7 +281,8 @@ fn add_chain(dyn: *Dynamic, game: *const Game, me: art.Sprite, key: f32) void {
         shift = .{ head[0] - drawn[0], head[1] - drawn[1] };
     }
     chain.add(dyn, .{ .hand = held.hand, .head = head, .sag = sag }, look, key);
-    if (blade_at(p, look, me, head_phase, shift)) |sw| dyn.add_keyed(sw, key);
+    const sw = blade_at(p, p.blade_block(), p.smeared(), look, me, head_phase, shift);
+    if (sw) |s| dyn.add_keyed(s, key);
 }
 
 // a chain frame's hand in the world and where its head starts, the left facing mirrored
