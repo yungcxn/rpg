@@ -1,5 +1,3 @@
-{"at":"2026-12-07 18:28","id":"gate-speed-cut","title":"cut the gate's runtime: build + test step takes 575-707 s of ~12 min","how":"built in main: gate 13 min -> quick 10 s build+tests, full 68-127 s; commit hook"}
-{"at":"2026-12-07 21:40","id":"weapon-levels","title":"blade levels in game: the old three, 3 looks, smears, hit particles","how":"review: rest realistic and nice; also wren-looks-2, heavy-up-rest; next: lights-up-end"}
 {"at":"2026-12-07 21:41","id":"class-band-blades","title":"class bands (16 rows) cannot hold a class's 64 px blade blocks","how":"dropped: blades live in their own packed atlas (kb/blade-atlas.txt)"}
 {"at":"2026-12-07 22:11","id":"game-folders","title":"src/game folders and imports: group the 57 flat files by system","how":"built in main: 9 system folders, layers gate step, tripod split, leaf kinds; nothing to build"}
 {"at":"2026-12-07 22:11","id":"world-tool-deps","title":"world tool recompiles on a sound, kit or form edit","how":"built in main: the map imports leaf kind files, no sfx (game-folders); nothing to build"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-10 01:06","id":"chain-arm","title":"chain: the chain hand where the body shows it in every facing (the left mirrored)","how":"built in main: the left facing renders the mirrored pose, the free hand low, the leap on the cast's grips; measured within 1 px (armcheck); self rated, no new page (the user)"}
 {"at":"2026-12-10 01:29","id":"perk-wrecking-ball","title":"class perk: Well Chain Wrecking ball","how":"built in main: the reel's heavy swings the catch round and flings it (WellChain.swing_round, fly), quicker reel window, presses kept through hit stop; 4 tests"}
 {"at":"2026-12-10 01:29","id":"chain-class","title":"chain class and its perk: Well Chain Wrecking ball","how":"subs done"}
+{"at":"2026-12-10 10:50","id":"ref-redo","title":"you rebuild agent/reference by hand and write its catalog","how":"answered: the user finished every reference (2026-12-10); kept as is, picked by file name, nothing to build"}
+{"at":"2026-12-10 11:02","id":"combat-daggers","title":"Shears moves: snip pairs, snap finisher, scissor snap grip, run through, back x2","how":"built in main: snip pairs cut twice (daggers.second_cut), snap finisher, scissor snap grips 20 ticks (Robots.pin ticks), run through 48 px turning round, back hits x2 (Game/Shears.zig); 5 tests"}

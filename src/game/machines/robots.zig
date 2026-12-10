@@ -722,14 +722,15 @@ pub const Robots = struct {
         r.aim[i] = scale(r.aim[i], -a.speed * bounce);
     }
 
-    /// held on a stuck blade (Dreck's twist): a struck one stands where it is, still reeling
-    pub fn pin(r: *Robots, i: usize) void {
+    /// held on a blade (Dreck's stuck twist, Shears' snap): a struck one stands where it is,
+    /// still reeling, for `ticks` more at least
+    pub fn pin(r: *Robots, i: usize, ticks: u16) void {
         switch (r.state[i]) {
             .stagger, .open, .flipped => {},
             else => return,
         }
         r.aim[i] = .{ 0, 0 };
-        r.timer[i] = @max(r.timer[i], 2);
+        r.timer[i] = @max(r.timer[i], ticks);
     }
 
     /// its attack jams as it starts (Dreck's gunk): no blow, it stands through a long recover

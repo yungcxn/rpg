@@ -13,6 +13,7 @@ const tripod = @import("../machines/tripod.zig");
 const Effects = @import("Effects.zig");
 const Fallow = @import("Fallow.zig");
 const Dreck = @import("Dreck.zig");
+const Shears = @import("Shears.zig");
 const Fire = @import("Fire.zig");
 const Thunder = @import("Thunder.zig");
 const Carry = @import("Carry.zig");
@@ -102,10 +103,10 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         if (self.swing.robots & bit != 0 or !self.robots.alive(i)) continue;
         if (!overlap(box, self.robots.body_of(i))) continue;
         self.swing.robots |= bit;
-        const damage = honed + combat.classes.get(w).robot_bonus;
+        const from = self.player.feet_middle();
+        const damage = Shears.damage(self, i, from, honed + combat.classes.get(w).robot_bonus);
         const breaks = breaks_guard(w, self.player.move, self.robots.state[i]);
         const poise = guard_break(self, i, breaks, s.poise);
-        const from = self.player.feet_middle();
         const sound = sounds_of(w).hit;
         const blow = Fatigue.blow_of(s.motion, self.player.move);
         const m = self.robots.middle(i);
@@ -116,6 +117,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         gain_mana(self, @floatFromInt(taken));
         if (w == .scythe and taken > 0) Fallow.cut(self, i);
         if (w == .dreck and taken > 0) Dreck.cut(self, i);
+        if (w == .daggers and taken > 0) Shears.cut(self, i, from);
     }
     if (!had and (self.swing.landed or self.swing.robots != 0)) {
         self.edge.landed(w, self.player.move);

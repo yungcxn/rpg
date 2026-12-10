@@ -29,9 +29,9 @@ agent/workfiles/art/rounds/<asset>.txt
    check the result against that note; a check that a placement only has to "fit" is not one.
 0. the method (the user 2026-12-05, after the tree seam survived three rounds: "why do you
    take so long on such easy tasks? your tooling is weak"; picks graded A to C in chat):
-- real references first: agent/reference holds many games' sheets; kb/references.txt
-  catalogs them (what each shows and does well, measured); every brief picks its
-  inspirations from the catalog with a reason, analysed before chosen.
+- real references first: agent/reference holds many games' sheets (complete, kb/references.txt);
+  every brief finds its candidates by file name (game/section/sheet), picks with a reason, and
+  analyses the picked sheets before building on them.
 - every spot the user named is a check: a complaint list per asset (agent/complaints/<asset>.txt:
   spot, strip, cell, frame, rect, date, the user's words; every new verdict adds its lines
   at once); each spot before | after at 6x (px spots <list> <before dir> <after dir> <out
