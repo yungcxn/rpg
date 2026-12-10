@@ -145,6 +145,12 @@ pub const player = struct {
         .chain_whirl = four(104, 66),
         .chain_cast = four(152, 66),
         .chain_slam = four(104, 68),
+        // Shears' own (kb/design.txt Shears moves): a blade in each hand, arms wide, low
+        .daggers_cross = four(104, 32),
+        .daggers_back = four(152, 32),
+        .daggers_snap = four(104, 34),
+        .daggers_shear = four(152, 34),
+        .daggers_run = four(104, 36),
     });
     // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
     pub const held = std.enums.EnumArray(Dir, Strip).init(.{
@@ -258,6 +264,11 @@ pub const sword = struct {
         .chain_whirl = .sweep,
         .chain_cast = .thrust,
         .chain_slam = .chop,
+        .daggers_cross = .swing,
+        .daggers_back = .back,
+        .daggers_snap = .stab,
+        .daggers_shear = .sweep,
+        .daggers_run = .thrust,
     });
 
     fn blocks_of(comptime weapon: []const u8) Blocks {

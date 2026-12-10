@@ -21,6 +21,9 @@ pub const still: [combat.phases]u8 = @splat(0);
 pub const read = [combat.phases]u8{ 1, 2, 2, 3, 4 };
 pub const reading: [combat.phases]u8 = @splat(1);
 pub const pull = [combat.phases]u8{ 2, 3, 3, 3, 3 };
+// Shears' snip: the first blade's cut, then the off hand's on its own frame (the second cut
+// half way through the active part, combat.phase)
+pub const snips = [combat.phases]u8{ 0, 1, 2, 3, 3 };
 
 const arcs = art.player.arcs;
 pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
@@ -48,11 +51,11 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .spear_sweep = .{ .body = arcs.get(.sweep), .arc = .sweep },
     .spear_vault = .{ .body = arcs.get(.thrust), .arc = .thrust },
     .spear_haft = .{ .body = arcs.get(.back), .arc = .back },
-    .daggers_cross = .{ .body = arcs.get(.swing) },
-    .daggers_back = .{ .body = arcs.get(.back), .arc = .back },
-    .daggers_snap = .{ .body = arcs.get(.stab), .arc = .stab },
-    .daggers_shear = .{ .body = arcs.get(.sweep), .arc = .sweep },
-    .daggers_run = .{ .body = arcs.get(.thrust), .arc = .thrust },
+    .daggers_cross = .{ .body = arcs.get(.daggers_cross), .frames = snips, .arc = .daggers_cross },
+    .daggers_back = .{ .body = arcs.get(.daggers_back), .frames = snips, .arc = .daggers_back },
+    .daggers_snap = .{ .body = arcs.get(.daggers_snap), .arc = .daggers_snap },
+    .daggers_shear = .{ .body = arcs.get(.daggers_shear), .arc = .daggers_shear },
+    .daggers_run = .{ .body = arcs.get(.daggers_run), .arc = .daggers_run },
     .maul_swing = .{ .body = arcs.get(.swing) },
     .maul_back = .{ .body = arcs.get(.back), .arc = .back },
     .maul_slam = .{ .body = arcs.get(.chop), .arc = .chop },

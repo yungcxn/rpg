@@ -1,4 +1,3 @@
-{"at":"2026-12-07 21:41","id":"class-band-blades","title":"class bands (16 rows) cannot hold a class's 64 px blade blocks","how":"dropped: blades live in their own packed atlas (kb/blade-atlas.txt)"}
 {"at":"2026-12-07 22:11","id":"game-folders","title":"src/game folders and imports: group the 57 flat files by system","how":"built in main: 9 system folders, layers gate step, tripod split, leaf kinds; nothing to build"}
 {"at":"2026-12-07 22:11","id":"world-tool-deps","title":"world tool recompiles on a sound, kit or form edit","how":"built in main: the map imports leaf kind files, no sfx (game-folders); nothing to build"}
 {"at":"2026-12-07 22:33","id":"lights-up-end","title":"light chain facing up: the end shows the blade through the body","how":"answered 1 c, 2 b: up chop arc and rest built, test; next: up-under-feet"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-10 01:29","id":"chain-class","title":"chain class and its perk: Well Chain Wrecking ball","how":"subs done"}
 {"at":"2026-12-10 10:50","id":"ref-redo","title":"you rebuild agent/reference by hand and write its catalog","how":"answered: the user finished every reference (2026-12-10); kept as is, picked by file name, nothing to build"}
 {"at":"2026-12-10 11:02","id":"combat-daggers","title":"Shears moves: snip pairs, snap finisher, scissor snap grip, run through, back x2","how":"built in main: snip pairs cut twice (daggers.second_cut), snap finisher, scissor snap grips 20 ticks (Robots.pin ticks), run through 48 px turning round, back hits x2 (Game/Shears.zig); 5 tests"}
+{"at":"2026-12-10 11:29","id":"daggers-bodies","title":"Shears bodies with the off hand: cross, back cross, snap, shear, run in 4 facings","how":"built in main: player.py daggers_cross..run with blade.L (mark hand_l), left facings mirrored; sheet rows 32-37 cols 104-199; Pose snips frames; specks 0, churn pass, grades blessed, goldens recaptured"}
