@@ -9,6 +9,9 @@ const Game = @import("../Game.zig");
 const facing_angle = Game.facing_angle;
 const tile_index = Game.tile_index;
 const wet_ground = Game.wet_ground;
+// FIXME: fourteen pub constants with no user outside this file (zap_extra only in a test,
+// cable_end through Game's re-export): private; and dusk_hour and dawn_hour make a second
+// night beside lighting.is_night (the sun's own dark): the lantern's embers ask lighting
 pub const drip_reach = [2]f32{ 240, 140 };
 pub const drip_rate = 0.08;
 pub const crown_bottom = 31;
@@ -78,6 +81,11 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
     const shown = if (bell) bell_look else look;
     p.blade_hit(ground, z, weapon, shown, self.player.dir == .left);
     const away = dir + std.math.pi;
+    // FIXME: weapon content as code: a switch over combat.Weapon with else => {}, so a new
+    // weapon silently throws nothing; the sprays are numbers per weapon and look: a table
+    // beside each weapon's blade spec, exhaustive over the weapons that own blade art. The
+    // bell test restates the spear's heavies (combat.is_heavy), the meet and ground math
+    // above is spark_off's again
     switch (w) {
         .rusty => switch (look) {
             0 => p.spray(.spark, ground, z, 3, away, 0.6, 1.4, 1.2),
@@ -230,6 +238,9 @@ pub fn spawn_embers(self: *Game) void {
 // sinking off its body, Fallow's sap dripping from it, embers off a burning one (its flames are
 // drawn, view/scene/status.zig), sparks
 // crawling on a charged one
+// FIXME: four near copy blocks, one per status (slow, poison, burn, charge: kind, interval,
+// phase, velocity): a row per status in Status.rules and one loop, so a new status sheds its
+// particles by a table line
 pub fn spawn_status_parts(self: *Game) void {
     const p = &self.parts;
     const r = &self.robots;

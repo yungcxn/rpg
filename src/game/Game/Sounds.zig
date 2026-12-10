@@ -8,11 +8,16 @@ const Sounds = @This();
 pub const max = 32;
 pub const empty: Sounds = .{};
 
+// FIXME: audio/ambience/Heard.zig keeps its own list of the same (sound, gain, pan, pitch)
+// shots, copied in here entry by entry each tick: one type, Heard fills a Sounds
 const Entry = struct { sound: sfx.Sfx, gain: u8 = sfx.full, pan: i8 = 0, pitch: i8 = 0 };
 
 entries: [max]Entry = undefined,
 len: u8 = 0,
 
+// FIXME: the iterator sorts the sounds into enum order and yields only the sound, so hear() finds
+// each again for gain_of, pan_of and pitch_of: sort the entries and yield the Entry, the three
+// lookups go (tests keep contains)
 pub const Iterator = struct {
     order: [max]sfx.Sfx = undefined,
     n: u8 = 0,
@@ -46,6 +51,8 @@ pub fn put(self: *Sounds, s: sfx.Sfx, gain: u8, pan: i8, pitch: i8) void {
     self.entry(s).* = .{ .sound = s, .gain = gain, .pan = pan, .pitch = pitch };
 }
 
+// FIXME: set_gain, set_pan and set_pitch have one caller each (Game's speech blip, play_at),
+// both of which could put(): five writers where insert and put do
 pub fn set_gain(self: *Sounds, s: sfx.Sfx, gain: u8) void {
     self.entry(s).gain = gain;
 }

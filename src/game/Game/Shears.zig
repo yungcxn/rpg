@@ -125,6 +125,7 @@ pub fn cut(game: *Game, i: usize, from: [2]f32, back: bool) void {
     game.play_at(.shears_grip, at);
 }
 
+// FIXME: Dir's opposite, written again in view/scene.zig: a Dir method in art/strip.zig
 fn turned(d: Dir) Dir {
     return switch (d) {
         .down => .up,
@@ -134,6 +135,7 @@ fn turned(d: Dir) Dir {
     };
 }
 
+// FIXME: a copy of machines/robots/vec.zig unit (Boulderhead.zig has a third): use the one
 fn unit(v: [2]f32) [2]f32 {
     const l = @sqrt(v[0] * v[0] + v[1] * v[1]);
     return if (l == 0) .{ 0, 0 } else .{ v[0] / l, v[1] / l };

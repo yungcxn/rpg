@@ -167,6 +167,8 @@ pub fn swatted(game: *Game) void {
 // the field machines that shy from a flare at night: the grazers, the crabs and the collie
 // (the tripod has lamps of its own, the banger sits at home, the kites and the pigeonhole
 // sleep or wait)
+// FIXME: a trait of each machine kind kept here, not in its creature row (machines/robots
+// creatures, beside senses): a field there, so a new kind sets it where it is defined
 fn shies_light(k: Kind) bool {
     return switch (k) {
         .grazer, .crab, .collie => true,

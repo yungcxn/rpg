@@ -19,6 +19,9 @@ const zap_extra = @import("Effects.zig").zap_extra;
 const util = @import("test_util.zig");
 const press = util.press;
 
+// FIXME: the tests stand on fixed map tiles ({26, 30} is dust, {13, 11} grain, {61, 29} a
+// cable ...; test_world.zig does the same): a map edit breaks them for no fault. A search for
+// the first tile of the wanted surface or thing (a test_util helper) keeps them map proof
 test "particles: a run kicks up the ground behind the feet, by what it is made of" {
     const t = std.testing;
     const Case = struct { tile: [2]i32, kind: particles.Kind };

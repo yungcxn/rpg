@@ -61,6 +61,8 @@ test "the V shut: a pot thrown at a rolling pigeonhole is not caught" {
     try t.expectEqual(robots_mod.State.chase, g.robots.state[0]);
 }
 
+// FIXME: this test needs no Game, only machines/robots (Robots.init, update): it belongs
+// with the robots' own tests, as does the Decoy check in the test above
 test "a knocked grazer flying into the V jams the tongs: open for the jam's time" {
     const t = std.testing;
     var r = robots_mod.Robots.init(&.{ .{ 100, 100 }, .{ 100, 140 } }, &.{ .pigeonhole, .grazer });
@@ -78,6 +80,8 @@ test "a knocked grazer flying into the V jams the tongs: open for the jam's time
     try t.expectEqual(decoy.jam, r.timer[0]);
 }
 
+// FIXME: the feet to place offset (pos - feet_middle, then place(at + off)) is written three
+// times here and as test_specials.zig player_at: a Player.place_feet(at) or a test_util helper
 fn posting(g: *Game) void {
     winding(g);
     g.solid = @splat(false);

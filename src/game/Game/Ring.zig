@@ -4,6 +4,8 @@ const Ring = @This();
 
 pub const ticks = 12;
 
+// FIXME: is_howl and fire are two exclusive bools for one choice: kind: enum { nova, howl,
+// fire }, start(at, kind) replaces start and start_fire
 at: [2]f32 = .{ 0, 0 },
 age: u8 = ticks,
 is_howl: bool = false,

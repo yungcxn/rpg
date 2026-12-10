@@ -1,4 +1,8 @@
 //! tests: the world around the player: things, items, ledges, water, rain, menus, cards and health
+// FIXME: the catch all test file: 31 tests over talk, the bag, steps, thorns, things, carrying,
+// ledges, water, the well, menus, the tree, the cards and health caps. Split by topic beside
+// their code (Carry, Reach/Interact, the menu and bag ones with ui), so a reader finds a rule's
+// test where the rule lives
 
 const std = @import("std");
 const art = @import("../art/art.zig");
@@ -421,6 +425,9 @@ test "the well heals fully" {
     try t.expect(g.sounds.contains(.bucket));
 }
 
+// FIXME: compares only pos and tick, and test_particles.zig keeps a second determinism test for
+// the particles: one test comparing the whole Game state (std.meta.eql, or the coming state
+// dump) replaces both and covers every system
 test "same input, same result" {
     var a = Game.init_plain(&world_mod.overworld);
     var b = Game.init_plain(&world_mod.overworld);

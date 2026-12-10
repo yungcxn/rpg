@@ -108,6 +108,9 @@ fn into_wall(game: *const Game, i: usize) ?[2]f32 {
     return null;
 }
 
+// FIXME: a set of machines is hand rolled as a u16 with 1 << i at 16 sites in 9 files (here,
+// Spear, Hits, Fire, Thunder, Dreck, Hedge, WellChain, Boulderhead) and Swing.robots: one
+// robots_mod.Set = std.StaticBitSet(robots_mod.max), the bound then checked by its type
 fn bit_of(i: usize) u16 {
     comptime std.debug.assert(robots_mod.max <= @bitSizeOf(u16));
     return @as(u16, 1) << @intCast(i);

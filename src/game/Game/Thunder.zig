@@ -62,6 +62,8 @@ flash_left: u8 = 0,
 // the held heavy's charge so far, 0 to 1 (kept through the release for the call)
 held: f32 = 0,
 
+// FIXME: the hands' point (hands_out, hands_up off the feet along the facing) is declared here
+// and again in Fire.zig, which also builds it by hand in twin and throw: one Player.hands()
 fn hands(game: *const Game) [2]f32 {
     const d = Game.facing_vec(game.player.dir);
     const f = game.player.feet_middle();

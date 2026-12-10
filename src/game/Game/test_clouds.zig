@@ -35,6 +35,9 @@ fn patrol_once(kind: robots_mod.Kind, dx: f32, own: Drift.Air, target: Drift.Air
 const smoked: Drift.Air = .{ .smoked = true };
 const tracked: Drift.Air = .{ .tracked = true };
 
+// FIXME: the first four tests (smoke, scent, tracked chase, chaff on a lock) drive a lone
+// Robots in given air and never touch Game: they are the machines' senses tests and belong
+// with machines/robots; this file keeps the Clouds.zig ones (cut, breath, mist step, bang)
 test "smoke round either body halves the spot range, past it the robot stays on patrol" {
     for ([_]robots_mod.Kind{ .grazer, .crab, .kite, .pigeonhole }) |kind| {
         const spot = robots_mod.creatures.get(kind).senses.spot;

@@ -1,4 +1,6 @@
 //! the cyborg's dash on the world: a glowing line along the ground, a ring where it lands
+// FIXME: line() is dead: no form sets Form.Trail.line, and only the cyborg sets ring: fold
+// ring() into Cyborg.zig (the form's other in play file) and cut line and the flag
 
 const std = @import("std");
 const Game = @import("../Game.zig");

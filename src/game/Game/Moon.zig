@@ -15,6 +15,8 @@ pub fn leave_mist(game: *Game, reach: [4]f32) void {
     const dir = Game.facing_vec(game.player.dir);
     game.shots.spawn(kind, .player, at, dir, 0);
 
+    // FIXME: a copy of combat.is_heavy short of .late_heavy: call it, or name why a late heavy
+    // shoots no crescent
     const heavy = switch (game.player.move) {
         .heavy, .heavy2, .charged => true,
         else => false,

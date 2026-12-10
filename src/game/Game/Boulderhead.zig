@@ -197,6 +197,9 @@ fn run_crack(game: *Game) void {
 
 // a rising spike strikes what stands on its foot: the drop's blow with the whole bar, past any
 // guard, each thing once a drop
+// FIXME: one hit sweep written again (each live machine a box meets, once per struck mask, then
+// the dummy, then the objects): Hits.strike has it, roll_on below, WellChain's aim and
+// strike_near and Hits.burst_at near copies: one Hits.sweep(game, box, &struck, blow) for all
 fn spike_strike(game: *Game, c: *Crack, s: Spike) void {
     const box = s.foot();
     const r = &game.robots;
@@ -466,6 +469,7 @@ test "boulderhead: a machine thrown into a wall takes the slam and stands open" 
     try t.expectEqual(hit_only.robots.hp[0] - slam, walled.robots.hp[0]);
 }
 
+// FIXME: this and the next test are Knocks.zig's (it has none of its own): move them there
 test "knocks: a machine thrown into another: both take the slam, at speed only" {
     for ([_]f32{ 6, 0.5 }, [_]bool{ true, false }) |speed, slams| {
         var g = Game.init_plain(&world_mod.overworld);

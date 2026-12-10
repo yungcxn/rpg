@@ -44,6 +44,9 @@ pub fn step(game: *Game) void {
     }
 }
 
+// FIXME: the nearest live machine to a point is searched by hand here, in Thunder.zig
+// nearest_charged and dev/control.zig nearest_awake_robot: one robots.nearest(from, reach,
+// skip) the three filter
 fn nearest(game: *const Game, i: usize, from: [2]f32, reach: f32) ?usize {
     const r = &game.robots;
     var best: ?usize = null;

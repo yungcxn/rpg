@@ -94,6 +94,8 @@ pub fn take_hit(self: *Perks, cards: *Cards) SlowSoul.Soak {
 }
 
 // the image's pose: the roll's first frame, or the step before it (review 2026-12-07-card-perks)
+// FIXME: an option frozen to .before, its .roll branch dead in moved(): if the review page
+// is settled, cut the enum and the branch (rules: no option for later)
 pub const ImagePose = enum { roll, before };
 pub const image_pose: ImagePose = .before;
 

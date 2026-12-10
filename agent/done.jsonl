@@ -1,4 +1,3 @@
-{"at":"2026-12-08 11:20","id":"status-tint","title":"status tints: gbuf R16G16B16A16, a 3 bit tint, a palette map each","how":"built in main: Cell ticks u5 + tint u3, gbuf R16G16B16A16 (tint in b), Remaps (warm + 8 tint maps) in the lights uniform, palette.Tint with the sap map, several statuses take turns; gate --gpu --perf green, goldens unchanged"}
 {"at":"2026-12-08 11:36","id":"tree-key-clash","title":"the tree key does nothing: tree and morph share T and U (input.zig)","how":"built in main: tree on G H, tree and binder open from the world too (Game.menu), test that no key does two actions; pad keeps them in the pause menu"}
 {"at":"2026-12-08 11:36","id":"notice-size","title":"the pickup notice on the left is far too big","how":"built in main: the pickup toast one slim row, 22 px tall (was 28), tighter padding; goldens bag, talk_princess, controls_menu re-blessed after a look"}
 {"at":"2026-12-08 12:34","id":"fallow-sounds","title":"Fallow sounds: reap, hook, dash, poison drip, hits","how":"answered: accepted as built (taste.txt); nothing to build"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-10 19:31","id":"spear-fix","title":"the spear 2 px shorter ahead of the hands, reaches -2, the hop back smooth","how":"built in main: blade_looks spear collar 13 to 11 (the iron and bell 2 px nearer the hands, butt kept), every spear reach -2 (rake rings kept), the hop back at an even 2.5 px a tick under a parabola landing on its last tick, golden captures refreshed"}
 {"at":"2026-12-10 19:31","id":"combat-spear","title":"spear class: Shepherd's Reach, moves, 3 level blades, sounds","how":"subs done"}
 {"at":"2026-12-10 23:48","id":"cx-scan-hub","title":"scan src/engine, build.zig, src/game/{main,sim,Game}.zig: write its FIXMEs","how":"built in main: 76 FIXMEs, 2 FIXME.txt; next: cx-scan-play"}
+{"at":"2026-12-11 00:03","id":"cx-scan-play","title":"scan src/game/Game/: write its FIXMEs","how":"built in main: 62 FIXMEs, Game/FIXME.txt; next: cx-scan-player"}

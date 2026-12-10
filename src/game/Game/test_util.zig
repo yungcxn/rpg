@@ -12,6 +12,8 @@ pub fn press(a: input.Action) input.Actions {
     return acts;
 }
 
+// FIXME: test_leopard.leopard() and test_vampire.ready() copy one loop (add a ring, cycle the
+// hand until it is held): a hold(g, item) helper here serves both
 pub fn robot_target(g: *Game, dx: f32) [2]f32 {
     g.robots.n = 1;
     g.robots.state[0] = .recover;
@@ -22,6 +24,9 @@ pub fn robot_target(g: *Game, dx: f32) [2]f32 {
     return m;
 }
 
+// FIXME: 31 tests set up their machines by hand (g.robots = .init(...), then cover, hp, state,
+// timer in varying parts: test_specials arena, test_fatigue banger_target, Zaps two_mobs ...;
+// some skip cover): one arena(g, kinds, at) helper here, so every test stands in the same world
 pub fn until_lunge(g: *Game) void {
     const h = g.world.robot_homes[0];
     g.player.place(.{ h[0] + 24, h[1] - 14 });

@@ -118,6 +118,9 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         if (breaks and self.robots.open(i) and long_collapse(self, w)) collapse(self, i);
         if (taken > 0 and fire_swift(self, w)) Fire.ignite(self, i, fire_swift_stacks);
         gain_mana(self, @floatFromInt(taken));
+        // FIXME: the weapons' own on hit hooks as an if chain on w (and Shears.behind, Spear's
+        // hit_sound asked for every weapon): each weapon's cut and sound in the weapon table
+        // Game.zig's FIXME asks for, one call here
         if (w == .scythe and taken > 0) Fallow.cut(self, i);
         if (w == .dreck and taken > 0) Dreck.cut(self, i);
         if (w == .daggers and taken > 0) Shears.cut(self, i, from, back);
@@ -277,6 +280,10 @@ fn guard_break(self: *const Game, i: usize, breaks: bool, poise: u8) u8 {
 }
 
 // Hedge wall, the Hedgecutter's level 3 perk (kb/design.txt class perks)
+// FIXME: the level 3 class perks are spread: Hedge wall has Hedge.zig, Long collapse and Fire
+// swift live here as tests on w plus collapse(), the rest in their weapon files: one place
+// per weapon (the weapon table, Game.zig FIXME), and the howl below, the one cast built
+// inline in cast(), joins Ring.zig or a file of its own
 fn hedge_wall(self: *const Game, w: combat.Weapon) bool {
     return w == .rusty and self.tree.has_class_art(.hedgecutter);
 }
@@ -429,6 +436,8 @@ pub fn object_box(p: [2]f32) [4]f32 {
     return .{ p[0] + object_inset, p[1] + object_inset, object_size, object_size };
 }
 
+// FIXME: machines/robots/vec.zig overlaps is the same fn: one, in the shared vector helpers
+// (Game/FIXME.txt)
 pub fn overlap(a: [4]f32, b: [4]f32) bool {
     return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1];
 }

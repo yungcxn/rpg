@@ -73,6 +73,9 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
     try t.expectEqual(Player.FormId.human, g.player.morph_to);
 }
 
+// FIXME: this file is the cyborg's, but the no ring hint and the dev start tests below are the
+// morph key's and the inventory's: they go to the file of their topic; the dev start test
+// returns early, testing nothing, whenever dev_start is off
 test "no ring in hand: the morph key huffs, the left slot blinks, a hint says why" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);

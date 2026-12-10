@@ -192,6 +192,9 @@ test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
     try t.expectEqual(@as(u32, 1), roars);
 }
 
+// FIXME: from here three tests are the player's sounds in any form (turn and stop steps, hit
+// pitch wander, breath; the human checked too), not the wolf's: they belong with Steps.zig's
+// (PlayerSounds) tests; the import block above aliases eleven Game constants one by one
 test "a turn on the move plants a foot (the wolf's claws dig in), a stop the trailing one" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);

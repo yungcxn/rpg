@@ -1,4 +1,6 @@
 //! the talk state: one speech, typed out page by page
+// FIXME: pure dialogue state (it imports only ui/dialogue and ui, never Game): it belongs in
+// ui/dialogue/ beside the speech it types out; Game keeps the field
 
 const dialogue = @import("../ui/dialogue.zig");
 const ui = @import("../ui/ui.zig");

@@ -15,6 +15,8 @@ const WellChain = @import("WellChain.zig");
 
 const Spear = @This();
 
+// FIXME: the header says "the machines the spear's rake has caught" twice (here and on Game's
+// field); the rake's drag loop computes a distance by hand (machines/robots/vec.zig distance)
 // the light machines the rake has caught this round
 caught: u16 = 0,
 
