@@ -37,11 +37,11 @@ pub const table = blk: {
             "Fire swift",
             "Fire swift, +1 damage. A parried lunge burns.",
         },
-        .{ .reach_rule, "Shepherd's pin", "The thrust pins a small machine for 40 ticks." },
+        .{ .reach_rule, "Long rake", "Bell crook, +1 damage. The rake reaches 3 tiles." },
         .{
             .reach_art,
             "Black sheep",
-            "Reach, +1 damage. A hit sets machines on it.",
+            "Leaf blade, +1 damage. Thrown ones draw the herd.",
         },
         .{ .shears_rule, "Shears behind", "Roll through an enemy, hit it from behind." },
         .{

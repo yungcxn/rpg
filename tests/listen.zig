@@ -130,6 +130,7 @@ pub fn main(init: std.process.Init) !void {
     try @import("chain.zig").write(gpa, io, out, &lines.writer);
     try @import("daggers.zig").write(gpa, io, out, &lines.writer);
     try @import("maul.zig").write(gpa, io, out, &lines.writer);
+    try @import("spear.zig").write(gpa, io, out, &lines.writer);
     try @import("perks.zig").write(gpa, io, out, &lines.writer);
     try @import("scrolls.zig").write(gpa, io, out, &lines.writer);
     try out.writeFile(io, .{ .sub_path = "lufs.txt", .data = lines.written() });

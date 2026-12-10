@@ -9,6 +9,8 @@ const Game = @import("../Game.zig");
 const Effects = @import("Effects.zig");
 const Knocks = @import("Knocks.zig");
 const Status = @import("Status.zig");
+const Steps = @import("Steps.zig");
+const sfx = @import("../audio/sfx.zig");
 const WellChain = @import("WellChain.zig");
 
 const Spear = @This();
@@ -65,6 +67,22 @@ pub fn cut(game: *Game, i: usize) void {
 
 const later_stop = 1;
 
+/// what a spear blow sounds on a machine: the thrust drives the point in, the run shoulders with
+/// the haft, the heavies ring the crook's bell by blade level, the rake's crook catches; null
+/// for the jabs (the class's own hit) and every other class
+pub fn hit_sound(game: *const Game) ?sfx.Sfx {
+    if (game.player.fighter() != .spear) return null;
+    return switch (game.player.move) {
+        .light3, .sprint_attack, .riposte => .spear_pierce,
+        .ram => .spear_shove,
+        .heavy, .heavy2 => bells[game.blade_gain(.spear)],
+        .charged => .spear_catch,
+        else => null,
+    };
+}
+
+const bells = [3]sfx.Sfx{ .spear_bell_1, .spear_bell_2, .spear_bell_3 };
+
 fn stacks(game: *const Game) u3 {
     return @as(u3, game.blade_gain(.spear)) + 1;
 }
@@ -114,13 +132,23 @@ pub fn step(game: *Game) void {
     if (p.fighter() != .spear or p.mode != .attack) return;
     const s = p.spec();
     if (p.move == .charged and s.out(p.mode_ticks)) rake(game, p.mode_ticks - s.windup + 1);
-    const n: f32 = @floatFromInt(s.hopped(p.mode_ticks) orelse return);
-    const all: f32 = combat.hop_ticks;
-    const px = s.hop *
-        (combat.ease_out(.cubic, (n + 1) / all) - combat.ease_out(.cubic, n / all));
+    const hop = s.hopped(p.mode_ticks) orelse return;
+    if (hop == 0) game.sounds.insert(.spear_hop);
+    if (hop + 1 == combat.hop_ticks) land(game);
+    // a leap's even pace through the air under the lift's arc (Player.hop_lift)
+    const px = s.hop / combat.hop_ticks;
     const ahead = Game.facing_vec(p.dir);
     p.move_by(.{ -ahead[0] * px, -ahead[1] * px }, &game.solid);
 }
+
+// both feet come down together out of the hop, a puff of dust round them
+fn land(game: *Game) void {
+    Steps.step_sound(game, 0, sfx.full);
+    game.sounds.insert(.spear_land);
+    Effects.kick_up_ground(game, game.player.feet_middle(), 0, std.math.pi, landing_dust);
+}
+
+const landing_dust = 3;
 
 // px a step a caught machine is dragged at most (under half a tile: never past a wall), and the
 // steps a tick
@@ -351,4 +379,60 @@ test "spear: annoying machines heaped together go for each other, a lone one for
     g.statuses.add(.robot(3), .annoying, 600, 1);
     const got = Game.Annoy.gather(&g).aim(&g, 0, me);
     try t.expectEqual(Game.Annoy.Aim{ .machine = 3 }, got);
+}
+
+// the ticks out of the next `ticks` that play `sound`
+fn heard(g: *Game, keys: @import("../player/input.zig").Actions, ticks: usize, sound: sfx.Sfx) u32 {
+    var n: u32 = 0;
+    for (0..ticks) |_| {
+        g.step(keys);
+        n += @intFromBool(g.sounds.contains(sound));
+    }
+    return n;
+}
+
+test "spear: a jab stabs, the thrust pierces, the heavy rings the bell of its blade level" {
+    var jab = spear_at(.grazer, 22, 1);
+    jab.step(util.press(.attack));
+    try t.expect(heard(&jab, .empty, 30, .spear_stab) == 1);
+    const bells_of = [_]sfx.Sfx{ .spear_bell_1, .spear_bell_2, .spear_bell_3 };
+    for ([_]u2{ 1, 2, 3 }) |level| {
+        var g = spear_at(.banger, 30, level);
+        g.step(util.press(.heavy));
+        for (0..45) |_| {
+            g.step(.empty);
+            for (bells_of, 1..) |b, l| if (g.sounds.contains(b)) try t.expectEqual(level, l);
+        }
+        try t.expect(annoying(&g, 0) == level);
+    }
+}
+
+test "spear: the run is heard once as it levels, then only its strides' footfalls" {
+    var g = spear_at(.grazer, 200, 1);
+    var keys = util.press(.attack);
+    keys.insert(.right);
+    const levelled = heard(&g, keys, combat.charge_min + 2, .spear_level);
+    try t.expectEqual(@as(u32, 1), levelled);
+    try t.expectEqual(.ram, g.player.move);
+    var steps: u32 = 0;
+    for (0..60) |_| {
+        const last = g.stepped_at;
+        g.step(keys);
+        try t.expect(!g.sounds.contains(.spear_level) and !g.sounds.contains(.spear_jab));
+        steps += @intFromBool(g.stepped_at != last);
+    }
+    // two footfalls a six frame cycle of five ticks each
+    try t.expectEqual(@as(u32, 4), steps);
+}
+
+test "spear: the heavy hops back with a scuff and lands on both feet" {
+    var g = spear_at(.banger, 200, 1);
+    g.step(util.press(.heavy));
+    const s = combat.spec(.spear, .heavy);
+    while (g.player.mode_ticks + 1 < s.windup + s.active + combat.hop_wait) g.step(.empty);
+    try t.expectEqual(@as(u32, 1), heard(&g, .empty, 1, .spear_hop));
+    try t.expectEqual(@as(u32, 0), heard(&g, .empty, combat.hop_ticks - 2, .spear_land));
+    const last = g.stepped_at;
+    try t.expectEqual(@as(u32, 1), heard(&g, .empty, 1, .spear_land));
+    try t.expect(g.stepped_at != last);
 }

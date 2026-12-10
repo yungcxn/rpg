@@ -131,8 +131,11 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) voi
     const moving = self.player.mode == .walk or self.player.mode == .run;
     const now = self.player.frame();
     const contacts = self.player.shape().look.steps;
-    const footfall = moving and strode and now != frame and
-        (now == contacts[0] or now == contacts[1]);
+    // a striding move's frame 0 is its stance, the run's frames follow it (the spear's run)
+    const striding = self.player.mode == .attack and self.player.pose().strides;
+    const stride = if (striding) now -% 1 else now;
+    const footfall = ((moving and strode) or striding) and now != frame and
+        (stride == contacts[0] or stride == contacts[1]);
     const quiet = self.tick -% self.stepped_at >= step_quiet;
     if (!footfall and quiet and moving and strode and self.player.dir != was_facing) {
         step_sound(self, self.foot_next, turn_gain);
@@ -141,12 +144,12 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) voi
     if (!footfall and quiet and strode and !moving and self.player.mode == .idle)
         step_sound(self, self.foot_next, settle_gain);
     if (footfall) {
-        const second = now == contacts[1];
+        const second = stride == contacts[1];
         step_sound(self, @intFromBool(second), sfx.full);
         const pl = &self.player;
         const foot = dust_at(pl.feet(), pl.feet_middle(), pl.dir, second);
         const back = facing_angle(self.player.dir) + std.math.pi;
-        const n: usize = if (self.player.mode == .run) 2 else 1;
+        const n: usize = if (self.player.mode == .walk) 1 else 2;
         Effects.kick_up_ground(self, foot, back, 0.6, n);
     }
 }

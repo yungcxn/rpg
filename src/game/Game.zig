@@ -469,6 +469,11 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     const rolling = self.player.mode == .roll;
     const hopping = self.player.hop != null;
     const ran = self.player.running;
+    // a striding move held on starts over each stride's time unheard: its footfalls carry it
+    const striding: ?combat.Move = if (self.player.mode == .attack and self.player.pose().strides)
+        self.player.move
+    else
+        null;
     self.player.scariness = self.tree.level(.scariness);
     self.player.arm_levels = Cyborg.levels(self);
     Perks.roll_out(self, in.press);
@@ -515,7 +520,8 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         const spec = self.player.spec();
         const own = Cyborg.release_sound(self.player.fighter(), m);
         const swing = own orelse Hits.swing_of(self.player.fighter(), spec.motion);
-        if (m != .parry and spec.cast == .none) self.cue(swing, k.strike.get(m), 0);
+        const again = striding == m;
+        if (m != .parry and spec.cast == .none and !again) self.cue(swing, k.strike.get(m), 0);
         self.edge.started(self.player.fighter(), m, self.tick);
         if (self.player.events.spend > 0) self.spend(self.player.events.spend);
         self.mana -= spec.mana;

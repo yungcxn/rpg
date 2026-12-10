@@ -857,9 +857,10 @@ pub fn start_hop(self: *Player, to_y: f32) void {
 
 pub fn hop_lift(self: *const Player) f32 {
     if (self.grip) |z| return z;
+    // a thrown body's arc over the hop's even pace, down to the ground on its last tick
     if (self.mode == .attack) if (self.spec().hopped(self.mode_ticks)) |n| {
-        const share = @as(f32, @floatFromInt(n)) / combat.hop_ticks;
-        return @sin(share * std.math.pi) * back_hop_height;
+        const share = @as(f32, @floatFromInt(n + 1)) / combat.hop_ticks;
+        return 4 * share * (1 - share) * back_hop_height;
     };
     const hop = self.hop orelse return 0;
     const progress = 1 - @as(f32, @floatFromInt(hop.ticks)) / hop_ticks;

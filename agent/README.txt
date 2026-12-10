@@ -175,7 +175,8 @@ status (agent/):
   Sections: next (after empty), future work (waits on another job), postponed. Review and
   waits jobs keep after empty (lint). Sorted by section and depth, begun jobs oldest first
   with what they wait on, what waits on the user, topic, state, time; est never sorts (the
-  user 2026-12-09). Edit it by hand, then work fmt; the gate runs work lint.
+  user 2026-12-09). Edit it by hand (never a sed range: one flipped 33 states, 2026-12-10),
+  then work fmt; the gate runs work lint.
 - done.jsonl: one finished entry a line (at, id, title, how: built in main, answered,
   dropped), the newest 100; details live in commit messages, whys in the kb.
 - debt.json: slow runtimes (written by debt.zig) and shortcuts. budgets.json: seconds per
