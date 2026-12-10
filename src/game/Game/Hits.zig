@@ -14,6 +14,7 @@ const Effects = @import("Effects.zig");
 const Fallow = @import("Fallow.zig");
 const Dreck = @import("Dreck.zig");
 const Shears = @import("Shears.zig");
+const Spear = @import("Spear.zig");
 const Knocks = @import("Knocks.zig");
 const Fire = @import("Fire.zig");
 const Thunder = @import("Thunder.zig");
@@ -120,6 +121,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         if (w == .scythe and taken > 0) Fallow.cut(self, i);
         if (w == .dreck and taken > 0) Dreck.cut(self, i);
         if (w == .daggers and taken > 0) Shears.cut(self, i, from, back);
+        if (w == .spear and taken > 0) Spear.cut(self, i);
         if (taken > 0) Knocks.struck(self, i, s, from);
     }
     if (!had and (self.swing.landed or self.swing.robots != 0)) {

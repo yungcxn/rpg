@@ -140,10 +140,10 @@ pub fn step(self: *Game) void {
 
 const machine_blow_sparks = 6;
 
-// an annoyed machine fumes: a pair of steam puffs blown up and out of its top, the more often
+// an annoying machine fumes: a pair of steam puffs blown up and out of its top, the more often
 // the more stacks it holds
 fn huff(self: *Game, i: usize) void {
-    const stacks = self.statuses.stacks(Game.Status.Carrier.robot(i), .annoyed);
+    const stacks = self.statuses.stacks(Game.Status.Carrier.robot(i), .annoying);
     if (stacks == 0 or self.tick % huff_every[stacks] != 0) return;
     const r = &self.robots;
     const m = r.middle(i);

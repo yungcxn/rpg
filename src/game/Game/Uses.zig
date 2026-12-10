@@ -19,9 +19,9 @@ pub const flare_light: items.Light = .{ .radius = 80, .color = 0xff3820 };
 pub const toss_px = 28;
 const toss_step = 4;
 pub const flare_height = 5;
-// the bait is laid with full annoyance stacks, dropping one by one on the status clock
-const bait_stack_ticks = Status.rules.get(.annoyed).ticks;
-pub const bait_ticks = Status.rules.get(.annoyed).max * bait_stack_ticks;
+// the bait is laid with full annoying stacks, dropping one by one on the status clock
+const bait_stack_ticks = Status.rules.get(.annoying).ticks;
+pub const bait_ticks = Status.rules.get(.annoying).max * bait_stack_ticks;
 // a swat at the bait: how wide it is to a blow, the scent it throws off
 const bait_box_px = 6;
 const swat_wisps = 4;
@@ -148,7 +148,7 @@ pub fn dropped(game: *Game, d: Status.Drop) void {
     game.parts.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
 }
 
-/// the bait's annoyance stacks: full when laid, one fewer each stack's time, none once gone
+/// the bait's annoying stacks: full when laid, one fewer each stack's time, none once gone
 pub fn bait_stacks(u: *const Uses) u3 {
     return @intCast((u.bait.left + bait_stack_ticks - 1) / bait_stack_ticks);
 }

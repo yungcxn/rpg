@@ -182,7 +182,7 @@ test "the bait's stacks drop on the status clock, its reach with them" {
     const m = g.robots.middle(0);
     const me = [2]f32{ 0, 0 };
     g.uses.bait = .{ .at = .{ m[0] - 56, m[1] }, .left = Uses.bait_ticks };
-    const every = Status.rules.get(.annoyed).ticks;
+    const every = Status.rules.get(.annoying).ticks;
     for ([_]u3{ 3, 2, 1, 0 }) |n| {
         try t.expectEqual(n, Uses.bait_stacks(&g.uses));
         try t.expectEqual(n == 3, aim_of(&g, 0, me) == .bait);
@@ -206,7 +206,7 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
     try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 1, me));
 }
 
-test "machines near an annoyed one swing at it, full hits; it takes them and keeps on you" {
+test "machines near an annoying one swing at it, full hits; it takes them and keeps on you" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     g.day_tick = noon;
@@ -215,13 +215,13 @@ test "machines near an annoyed one swing at it, full hits; it takes them and kee
     const m = g.robots.middle(0);
     g.player.place(.{ m[0] - 50, m[1] + 20 });
     const me = g.player.feet_middle();
-    const annoyed = Status.Carrier.robot(0);
+    const annoying = Status.Carrier.robot(0);
     const full = g.robots.hp[0];
     var opened = false;
     var clashed = false;
     var huffed = false;
     for (0..600) |_| {
-        g.statuses.add(annoyed, .annoyed, Status.rules.get(.annoyed).ticks, 3);
+        g.statuses.add(annoying, .annoying, Status.rules.get(.annoying).ticks, 3);
         try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 0, me));
         if (g.robots.alive(0)) try t.expectEqual(Game.Annoy.Aim{ .machine = 0 }, aim_of(&g, 1, me));
         g.step(.empty);

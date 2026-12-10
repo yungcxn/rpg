@@ -218,15 +218,15 @@ combat:
   pass and walking in snags them for thorn damage. Bridgebreaker Long collapse: a guard its
   heavy breaks stays open twice as long (Rock cracker, the tier 1 rock gate, leaves the node).
   Wren Fire swift: the lunge after a parry sets the target burning, 1 stack of the fire
-  scroll's burn. Shepherd's Reach (the user's idea): Ragebait's baited becomes annoyance on the
-  status table; a Reach hit adds a stack (max 3, 3 s each), machines within 32 / 48 / 64 px (by
-  stacks) turn their lamps on the annoyed one and attack it instead of the player: the
-  shepherd's crowd control; it needs machine against machine targeting and hits. Annoyance
-  (the user 2026-12-09, q and a): every awake machine in range turns, each with its own melee
-  attack; a landed blow is a full hit (harm, poise, knock, can wreck); the annoyed one takes
-  it and keeps on the player. Ragebait's lure is the same rule, no baited status left: the
-  bait is laid with 3 annoyance stacks dropping every 3 s (64 / 48 / 32 px, gone after 9 s);
-  machines swing at it, the blows do nothing to it. Shears (the
+  scroll's burn. Shepherd's Reach: the annoying status (the user's idea and word, 2026-12-10:
+  "its not annoyed stack, its annoying as it annoys others and draws their attention"): at most
+  3 stacks; every awake machine within 32 / 48 / 64 px (by stacks) of an annoying one turns its
+  lamps on it and attacks it instead of the player, each with its own melee attack; a landed
+  blow is a full hit (harm, poise, knock, can wreck). An annoying one goes for another annoying
+  one in reach (the user 2026-12-10, the raked heap), else it takes the blows and keeps on the
+  player. Ragebait's lure is the same rule: the bait is laid with 3 stacks dropping every 3 s
+  (gone after 9 s); machines swing at it, the blows do nothing to it. Who gives it and the level
+  3 perk: Shepherd's Reach moves below. Shears (the
   user's idea): a back hit adds a stun stack (max 3), stunned 0.5 s per stack held, lamp dark;
   hits during a stun add none (no stunlock); no riposte (that stays the poise break's).
   Snap shut as built (the agent's picks 2026-12-10): Status Kind stun, its stacks held 4 s
@@ -300,7 +300,7 @@ statuses (the user 2026-12-07, q and a; none built yet):
   takes none. Mobs and the player carry statuses on one table. Look: a pip per stack beside
   Fatigue's, a 1 step tint toward the status colour, sparse own particles (slowness: a slow mist
   trickling down). Slowheal becomes the player's mend buff, Ragebait's bait carries
-  annoyance (class perks above), Slowheal on the table. Slowness weaknesses
+  annoying (class perks above), Slowheal on the table. Slowness weaknesses
   (2026-12-08): crab weak (many little sprung legs, the cold mist stiffens the springs), tripod weak
   (three long jointed legs), kite immune (it rides the wind on its reel, the mist sinks below it);
   the rest normal.
@@ -310,7 +310,7 @@ statuses (the user 2026-12-07, q and a; none built yet):
   status tint; the cell takes its bits from frame ticks (u7 to u5).
   A machine under several shows them in turn, half a second each (scene/status.zig).
   Kept live (the user 2026-12-09, after asking for pre-baked tinted sheets instead): the swap
-  costs no new bits per tint; 8 fit the u3; out of room, free bits then. Annoyance has no
+  costs no new bits per tint; 8 fit the u3; out of room, free bits then. Annoying has no
   tint (the user 2026-12-09, review): its pip alone, the burst with shake specks.
 new weapons (the user 2026-12-07): base player weapons have 3 levels.
 - moon sword: broad, not long, slow swing leaving a slowly vanishing mist that slows (the first
@@ -388,6 +388,21 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   turn (daggers.zig run_reach, run_past, run_most). Shears owns back hits: every Shears hit from
   behind deals x2 damage (poise as normal); Dreck round 2's slip and shank keeps its slide
   and Gunk to max but no x2.
+- Shepherd's Reach moves (the user 2026-12-10, page spear-sets and q and a): lights are two jabs
+  and a long stepping thrust, the point holding a light enemy off at spear length. Light held
+  levels the spear and runs through the herd as long as it is held and stamina lasts ("hold only
+  on light enemies and as long as i hold it and stamina goes out ... heavy enemies are just hit
+  by this"): light ones (Well Chain's small: grazer, collie, kite) are struck and thrown aside,
+  heavy ones only struck; let go it ends in a thrust. The heavy strikes one with the crook's
+  bell: it turns annoying, 1 / 2 / 3 stacks by blade level. The held heavy rakes one full round,
+  heaping the light ones ahead, all it struck annoying: they fight each other. Both heavies end
+  in a hop back out of reach. Levels ("not for really every attack but it must make sense to be
+  achieved"): 2 the rake reaches 3 tiles instead of 2; 3 (the perk) whatever the run throws
+  aside turns annoying, 1 stack. Not liked: sweep, crook catch, vault, throw, brace.
+  The agent's picks: the run takes ~0.2 s of hold to level, steers with the stick at 1.6 px a
+  tick, 5 stamina a stride (12 ticks); stacks drop one every 3 s; the hop is 30 px; a second
+  heavy springs back in over it; the rake deals 1 (+1 a level), so it never fells the light
+  herd it heaps (grazers have 4 hp).
 - Boulderhead moves (the user 2026-12-10, q and a): the lights are pendulum swings, a wide side
   swing and a back swing, the stone's weight dragging the player half a step with it, machines
   knocked sideways along the arc into walls and each other. The heavy is the crush: the stone

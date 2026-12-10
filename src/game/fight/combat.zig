@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const moves_of = @import("combat/branch_moves.zig");
-const spear = @import("combat/spear.zig");
+pub const spear = @import("combat/spear.zig");
 pub const daggers = @import("combat/daggers.zig");
 pub const maul = @import("combat/maul.zig");
 const chain = @import("combat/chain.zig");
@@ -94,6 +94,9 @@ pub const Move = enum(u8) {
     whirl,
     reel,
     leap,
+    // the spear's: a held light levels it (the stance), then runs on through the herd
+    level,
+    ram,
     // only a branch reaches these (branches.zig)
     late_light,
     late_heavy,
@@ -169,9 +172,9 @@ pub const Motion = enum(u8) {
     brace,
     spear_jab,
     spear_thrust,
-    spear_sweep,
-    spear_vault,
-    spear_haft,
+    spear_level,
+    spear_hook,
+    spear_rake,
     daggers_cross,
     daggers_back,
     daggers_snap,
@@ -247,11 +250,18 @@ pub const Spec = struct {
     armor: bool = false,
     // the key held through the wind up turns it into the charge stance
     charges: bool = false,
+    // the stance a held light turns into (the spear levels for its run)
+    stance: Move = .charge,
     smear: Smear = .baked,
     // px per tick a struck robot is pushed past its own stagger, 0: only the stagger
     knock: f32 = 0,
     // the move a light key still held at `chain_from` goes on into (Dreck's flurry)
     held: ?Move = null,
+    // the move that follows at once when the key held through a move is let go (the spear's run
+    // into a thrust)
+    let_go: ?Move = null,
+    // the stick turns the body while the move runs
+    steers: bool = false,
     // ticks a landed blade stays stuck in the mob at its end, waiting for the heavy press that
     // rips it out (`.rip`, Dreck's twist and rip); 0: it never sticks
     stick: u16 = 0,
@@ -447,7 +457,7 @@ fn slower(comptime c: Class) Class {
 }
 
 fn class(comptime c: Class, comptime deltas: anytype) Class {
-    @setEvalBranchQuota(20_000);
+    @setEvalBranchQuota(30_000);
     if (c.lights < 2 or c.lights > lights.len) @compileError("a light chain of 2 to 4");
     var out = c;
     for (std.meta.fieldNames(@TypeOf(deltas))) |move| {
@@ -855,6 +865,8 @@ const archetype = Table.init(.{
     .whirl = unreleased,
     .reel = unreleased,
     .leap = unreleased,
+    .level = unreleased,
+    .ram = unreleased,
     .level1 = unreleased,
     .level2 = unreleased,
     .level3 = unreleased,
@@ -1412,8 +1424,10 @@ test "heavier moves wind up and recover longer, hit harder and chip more poise" 
         try std.testing.expect(l.damage <= h.damage and l.poise < h.poise);
         try std.testing.expectEqual(h.poise, spec(w, .heavy2).poise);
         if (!charges(w)) continue;
-        try std.testing.expect(h.damage < c.damage and h.poise < c.poise);
-        try std.testing.expect(h.reach <= c.reach and h.stamina < c.stamina);
+        // the spear's held heavy gathers a herd alive instead of felling it
+        try std.testing.expect(h.damage < c.damage or w == .spear);
+        try std.testing.expect(h.poise < c.poise);
+        try std.testing.expect(h.reach <= @max(c.reach, c.area) and h.stamina < c.stamina);
     }
 }
 

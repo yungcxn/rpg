@@ -55,6 +55,7 @@ const Shears = @import("Game/Shears.zig");
 pub const Boulderhead = @import("Game/Boulderhead.zig");
 const Knocks = @import("Game/Knocks.zig");
 pub const WellChain = @import("Game/WellChain.zig");
+pub const Spear = @import("Game/Spear.zig");
 pub const Clouds = @import("Game/Clouds.zig");
 pub const Hedge = @import("Game/Hedge.zig");
 pub const Zaps = @import("Game/Zaps.zig");
@@ -142,6 +143,8 @@ wolf_time: f32 = wolf_max,
 shots: Shots = .{},
 hedge: Hedge = .{},
 well: WellChain = .{},
+// the machines the spear's rake has caught this round (Game/Spear.zig)
+spear: Spear = .{},
 shears: Shears.Run = .{},
 boulder: Boulderhead = .{},
 knocks: Knocks = .{},
@@ -519,10 +522,11 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         self.swing = .{};
     }
     Shears.step(self);
-    const blade = WellChain.blade(self, self.player.sword_box());
+    const blade = WellChain.blade(self, Spear.blade(self, self.player.sword_box()));
     if (blade) |box| Hits.strike(self, box);
     WellChain.step(self, blade);
     Boulderhead.step(self, blade);
+    Spear.step(self);
     const moon = self.player.fighter() == .moon;
     if (moon and !self.blade_was_out) if (blade) |box| {
         Moon.leave_mist(self, box);
@@ -938,6 +942,7 @@ test {
     _ = @import("Game/Dreck.zig");
     _ = @import("Game/Shears.zig");
     _ = @import("Game/WellChain.zig");
+    _ = Spear;
     _ = Boulderhead;
     _ = @import("Game/test_robots.zig");
     _ = @import("Game/test_pigeonhole.zig");

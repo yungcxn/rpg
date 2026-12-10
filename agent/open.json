@@ -49,18 +49,68 @@
     },
     {
       "id": "combat-spear",
-      "title": "spear class: 5 body motions, 3 level blades, sounds, push-apart",
+      "title": "spear class: Shepherd's Reach, moves, 3 level blades, sounds",
       "topic": "weapons",
       "state": "ready",
       "at": "2026-12-09 10:46",
       "after": [],
       "notes": [
-        "levels crook, bell crook, reach (weapon-levels-4 merged in 12-09)",
-        "band rows 16-31 cols 104-207; Reach hit adds an .annoyed stack (Game/Annoy.zig)",
-        "plan agent/scratch/weapon-levels-4.txt; looks agent/drafts/weapon-look-4"
+        "the user 12-10: halt after each subjob and ask to proceed (this job only)",
+        "sheet rows 16-31 cols 104-207; looks agent/drafts/weapon-look-4 (crook, bell crook, reach)",
+        "refs: SoM Spear, Javelin (Randi), SD3 Riesz, FF4 Kain, FF5 Dragoon, MC Spear Moblin"
       ],
-      "est": 300,
-      "begun": "2026-12-09 02:40"
+      "est": 600,
+      "begun": "2026-12-09 02:40",
+      "subs": [
+        {
+          "id": "spear-sets",
+          "title": "page: 4 idea sets (light, held light, heavy, charged heavy), drawn and moving",
+          "state": "done",
+          "notes": [
+            "picked (the user 12-10): 1 a, 1 b, 2 c, 2 d; both heavies end in 4 c's hop back",
+            "next: spear-moves"
+          ]
+        },
+        {
+          "id": "spear-moves",
+          "title": "the picked moves in code: spear.zig, Game/Reach file, balance, tests",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "spear-bodies",
+          "title": "bodies: at most 5 motions in 4 facings, sheet rows 16-31",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "spear-looks",
+          "title": "looks: crook, bell crook, reach; smears, hits per level; blade specs",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "spear-sounds",
+          "title": "sounds: own swing, hit and signature sounds, listen clips",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "perk-black-sheep",
+          "title": "level words and perk: annoying stacks, wider rake, the run annoys; tree nodes",
+          "state": "ready",
+          "notes": [
+            "rules built in spear-moves (Game/Spear.zig); left: the words and their looks",
+            "words.zig reach_rule, reach_art still name the old pin and bait"
+          ]
+        },
+        {
+          "id": "spear-review",
+          "title": "review page: the spear whole (moves, levels, hits, sounds)",
+          "state": "ready",
+          "notes": []
+        }
+      ]
     },
     {
       "id": "complexity",
