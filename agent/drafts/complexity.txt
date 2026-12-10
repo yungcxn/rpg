@@ -19,7 +19,11 @@ first sight, each point written into the code, never into a report:
   together over time instead of adjusted and overhauled; helpers that help once or too few
   times, so the interface is overloaded with functions; places where comptime assertions
   could enforce safety and catch an incomplete change that missed that place; huge files;
-  long tests that prove little.
+  long tests that prove little; missing extensibility across game content categories and similar
+  code structures (extending the game by certain content should be evaluated and adjusted); 
+  code that could be organized in a simpler, better extensible, more centralized way.
+  - also the agent/ folder trashed over time with text-files not really recognizable anymore, which
+  is to be removed and somehow be better kept clean in the future.
 run 2, the fix: the session fixes every FIXME itself and deletes it; a FIXME.txt is deleted
 once its folder is fixed. The job is done only when no FIXME exists anymore (no comment, no
 FIXME.txt).

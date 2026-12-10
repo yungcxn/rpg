@@ -51,11 +51,17 @@ const bindings = [_]c.VkDescriptorSetLayoutBinding{
     binding(L.binding_menu, sampled, fragment),
 };
 
+// FIXME: Targets, init_targets and deinit_targets wrap one image (gbuf) and an extent nobody
+// reads from it: a leftover of several targets; a plain gbuf: mem.Image field
 pub const Targets = struct {
     gbuf: mem.Image,
     extent: c.VkExtent2D,
 };
 
+// FIXME: the four atlases (sheet, material, map, menu) are listed by hand in Config, here
+// (fields, init, errdefers, deinit, write_set), capture.assets and main (capture.zig even
+// tests that its hash covers the menu). One Atlas enum with its format, and
+// EnumArrays of images everywhere, makes a fifth atlas one line
 sheet: mem.Image,
 material: mem.Image,
 map: mem.Image,
@@ -120,6 +126,8 @@ pub fn init(
     errdefer c.vkDestroyDescriptorSetLayout(device, set_layout, null);
 
     const sizes = [_]c.VkDescriptorPoolSize{
+        // FIXME: 6 and 2 must match the bindings table by hand: count them from bindings at
+        // comptime, so a new binding cannot outgrow the pool
         .{ .type = sampled, .descriptorCount = 6 },
         .{ .type = dynamic_ubo, .descriptorCount = 2 },
     };

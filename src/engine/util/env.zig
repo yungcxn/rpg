@@ -1,4 +1,7 @@
 //! the process environment made global
+// FIXME: a process global with one reader (Renderer's RPG_OFFSCREEN check): main reads the
+// variable and passes it in Renderer.Config.offscreen, the file goes; its os guard and the
+// "globafies" and "maybe wasi" notes go with it
 
 const std = @import("std");
 const builtin = @import("builtin");

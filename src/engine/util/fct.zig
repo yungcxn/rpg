@@ -1,4 +1,6 @@
 //! comptime map helpers over arrays and tuples
+// FIXME: dead file: no code imports it (only root.zig's test list); 231 lines, over half of
+// them tests of itself: delete it
 
 const std = @import("std");
 const hack = @import("hack.zig");

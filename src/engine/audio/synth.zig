@@ -66,6 +66,8 @@ pub fn samples_of(segments: []const Segment) usize {
 
 // 15 bit noise register, as on the nes: feedback from bits 0 and 1. a mixed seed: from 1 the
 // first 14 steps all read the same, a flat start then a lone flip
+// FIXME: the 15 bit register step (bit 0 ^ bit 1 fed back at 14) is written three times: twice
+// in render below and as call.zig step_noise: one pub fn step(lfsr) beside this seed
 const noise_seed: u16 = 0b110_0101_1011_0001;
 
 fn wave_at(w: Wave, phase: f32, duty: f32, noise: f32) f32 {

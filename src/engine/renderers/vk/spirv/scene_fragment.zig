@@ -46,6 +46,10 @@ const gbuf_out = @extern(*addrspace(.output) @Vector(4, f32), .{
 const sparkle_index = 15;
 const ticks_per_second = 60.0;
 
+// FIXME: the material word (normal 5 bits, height 2, elevation from bit 7) is hand shifted here
+// (mat & 31, mat >> 5 & 3, elevation_shift) and in tools/sheet.zig (its own height_shift,
+// elevation_shift): one packed Material in layout.zig both read; the status tint's `>> 4`
+// in main restates scene_vertex.status_shift
 // one art pixel as a word: palette index, material (normal | height << 5 | elevation << 7),
 // flags
 const Texel = packed struct(u32) {

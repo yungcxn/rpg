@@ -1,0 +1,4 @@
+FIXME: the vulkan files keep their own naming style, unlike the rest of the repo: abbreviations
+(qf_ids, sc_sup, imgc, extc, devc, d_ci, fdev_create_info, fences_d, vk10f, lci, pci, ai),
+Z prefixes (ZVkError, ZVkResult) and long fn names (pick_phys_device_and_props,
+alloc_req_extensions): full plain names as rules.txt style asks

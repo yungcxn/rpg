@@ -1,4 +1,6 @@
 //! the headless part of the game: simulation, world and control, no window or gpu
+// FIXME: 31 exports in no order, a reader gets no map of the game from it: sort them by folder
+// rank (art, land, machines, player, fight, audio, Game, view, ui, dev), one block a folder
 
 pub const art = @import("art/art.zig");
 pub const world = @import("land/world.zig");
@@ -32,6 +34,8 @@ pub const health = @import("player/health.zig");
 pub const cards = @import("player/cards.zig");
 pub const Drift = @import("land/Drift.zig");
 
+// FIXME: the hand kept list already misses fit, health and cards, the incomplete change a
+// list invites: std.testing.refAllDecls(@This()) is one line and never stale
 test {
     _ = tree;
     _ = art;

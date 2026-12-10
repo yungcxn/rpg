@@ -1,4 +1,7 @@
 //! comptime type helpers: sub structs, struct mixes, function checks
+// FIXME: 239 lines of which one fn has users (conditioned_build_arr, three lists in vk/Base.zig);
+// has_func, SubStruct, StructMix, tupled_init, PrefFatPtr, complex_parsetostruct are dead.
+// Base.zig writes its lists plainly ((if (debug) [_]T{a} else .{}) ++ ...) and the file goes
 
 const std = @import("std");
 const ContainerLayout = std.lang.Type.ContainerLayout;

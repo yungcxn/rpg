@@ -65,9 +65,9 @@
         {
           "id": "cx-scan-hub",
           "title": "scan src/engine, build.zig, src/game/{main,sim,Game}.zig: write its FIXMEs",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "11.4k lines"
+            "76 FIXMEs, FIXME.txt in src/engine and vk; old points checked, sections cut"
           ]
         },
         {
@@ -140,6 +140,15 @@
           "state": "ready",
           "notes": [
             "about 10k lines; use: playbooks pixel-art, 3d-pixel"
+          ]
+        },
+        {
+          "id": "cx-scan-agent",
+          "title": "scan agent/ docs (kb, playbooks, drafts, review, complaints, workfiles): FIXME.txt",
+          "state": "ready",
+          "notes": [
+            "the user's 2026-12-10 point: stale, unrecognizable text files; plus a rule to stay clean",
+            "kb playbooks drafts review complaints: 11k lines; workfiles 162 files: names only"
           ]
         },
         {

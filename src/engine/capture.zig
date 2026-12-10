@@ -12,6 +12,9 @@ comptime {
     if (builtin.cpu.arch.endian() != .little) @compileError("capture files are little endian");
 }
 
+// FIXME: Head and Flags restate R.Frame field by field and frame() and encode() map them by
+// hand: a new Frame field that misses the three places is silently not captured. A comptime
+// check that every R.Frame field has its Head or Flags twin (slices: a count) catches it
 pub const Head = extern struct {
     magic: [4]u8 = magic,
     version: u32 = version,

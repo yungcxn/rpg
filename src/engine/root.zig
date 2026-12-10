@@ -9,6 +9,9 @@ pub const bed = @import("audio/bed.zig");
 pub const Mixer = @import("audio/Mixer.zig");
 pub const call = Mixer.call;
 pub const Meter = @import("audio/meter.zig");
+// FIXME: wind, sun and normals are cpu math the game, tests and the sheet bake import out of
+// renderers/vk/spirv/: they live at the engine top (or a shared math folder) and the shaders
+// import them, so a reader finds the wind outside the gpu folder
 // the wind the grass sways in, for sound to follow it
 pub const wind = @import("renderers/vk/spirv/wind.zig");
 pub const args = @import("args.zig");
@@ -16,6 +19,8 @@ pub const env = @import("util/env.zig");
 pub const io = @import("util/io.zig");
 pub const perf = @import("perf.zig");
 
+// FIXME: a hand kept test list (23 entries) that must track every file: the exports by
+// std.testing.refAllDecls(@This()), only the unexported files by name
 test {
     _ = Renderer;
     _ = Ctl;

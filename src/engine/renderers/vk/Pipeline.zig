@@ -8,6 +8,9 @@ const ZVkError = util.ZVkError;
 const L = @import("spirv/layout.zig");
 const Command = @import("Command.zig");
 
+// FIXME: each of the three pipelines makes its own pipeline layout from the same set layout and
+// push range, so Command.Pass carries a layout per pass: one shared layout made once; and the
+// formats slice and max_attachments serve a multi attachment case no pass has: one format
 pub const max_attachments = 1;
 
 pipeline_layout: c.VkPipelineLayout,

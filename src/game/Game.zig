@@ -1,7 +1,13 @@
 //! the whole game state of one run: player, world, machines, menus and the tick that steps them
+// FIXME: a hub of 962 lines that also holds what other files own: the tick, the menus, the
+// sound helpers, weapon tables, hud math, tile math, respawn; each FIXME below moves one out,
+// so Game keeps its state and the phase order of the tick
 
 const std = @import("std");
 const art = @import("art/art.zig");
+// FIXME: five _mod suffixes (world_mod, weather_mod, robots_mod, ui_mod, kit_mod) because a
+// field or method took the module's name; and Game/Robots.zig beside machines/robots.zig: two
+// files, one name. Plain module names, the fields and Game/ files named for what they hold
 const world_mod = @import("land/world.zig");
 const Player = @import("player/Player.zig");
 const input = @import("player/input.zig");
@@ -37,6 +43,10 @@ const VampireChange = @import("Game/VampireChange.zig");
 const Leopard = @import("Game/Leopard.zig");
 const Cyborg = @import("Game/Cyborg.zig");
 const Hits = @import("Game/Hits.zig");
+// FIXME: re-exports with one or no outside user turn Game into a namespace: overlap (only
+// Game/Robots), cable_end (only scene/lights), robot_sounds (none), wreck_sound and
+// machine_sound (Hits, tests/machines): the users import the owner; Spear, Talk, Sounds are
+// pub with no user outside Game
 pub const overlap = Hits.overlap;
 const Effects = @import("Game/Effects.zig");
 pub const cable_end = Effects.cable_end;
@@ -66,6 +76,11 @@ pub const robot_sounds = robot_sound_table.robot_sounds;
 pub const wreck_sound = robot_sound_table.wreck_sound;
 pub const machine_sound = robot_sound_table.machine_sound;
 
+// FIXME: 31 tuning constants, many of other files, sit in the hub: step_wander, step_quiet,
+// winded_after, winded_ticks (Steps), apple_every_bush, apple_every_pot (Carry), howl_radius
+// (Hits), wet_ground (Effects, Steps), talk_reach_px (Reach), the shake and stop ticks (Hits,
+// Robots): each moves to its owner, Game keeps only what the tick itself uses; well_reach_px
+// and tripod_feet_dy are pub with no outside user
 pub const ticks_per_second = 60;
 const last_heart = 2;
 pub const hurt_ticks = 60;
@@ -106,6 +121,9 @@ const Hush = @import("Game/Hush.zig");
 pub const Dummy = @import("Game/Dummy.zig");
 pub const Onlooker = @import("Game/Onlooker.zig");
 
+// FIXME: imports resume after the constants (Talk, Sounds, Swing ...) and machine body data
+// (feet_dy, read by Hits, Robots, Perks, Zaps, Hedge) lives here: feet_dy belongs to the
+// robot kind table in machines/, the imports in one block at the top
 pub const robot_feet_dy = 8;
 pub const tripod_feet_dy = 17;
 
@@ -119,6 +137,11 @@ comptime {
 }
 const roll_kick_ticks = 4;
 
+// FIXME: 75 fields in one flat list in no order: menus, the player's vitals (health, stamina,
+// stamina_rest, mana, wolf_time, wetness, winded, hurt_cool), one field per weapon system,
+// world progress (gone, taken, pieces_taken, used, gifts), the tick's sound out (sounds,
+// beds, room, calls): group them into a few named structs, so the coming state dump and a
+// reader see the parts
 world: *const world_mod.World,
 solid: world_mod.Solid,
 gone: std.StaticBitSet(world_mod.max_objects) = .empty,
@@ -176,6 +199,10 @@ tree: Tree = .start(),
 taken: std.StaticBitSet(world_mod.max_pickups) = .empty,
 pieces_taken: std.StaticBitSet(world_mod.max_heart_pieces) = .empty,
 used: std.StaticBitSet(world_mod.max_things) = .empty,
+// FIXME: four open flags (bag_open, menu_open, tree_open, cards_open) that with_arrows, menu(),
+// step_ui and main's pad.context each test by hand; menu() lets the tree and the cards open
+// over the pause menu, else they are one at a time: one window: ?Window (bag, menu, tree,
+// cards), plus the menu under it if that stacking is meant (ask)
 bag_open: bool = false,
 bag: Bag = .{},
 ui: ui_mod.State = .{},
@@ -352,6 +379,10 @@ pub fn hear(self: *const Game, sink: anytype) void {
     for (self.calls.slice()) |c| sink.play_call(c);
 }
 
+// FIXME: step_hands is the whole tick (280 lines: menus, hit stop, input edges, hands, the
+// player, nine weapon systems, machines, particles, sound, clock, wetness), not the hands:
+// name it tick and split it into its phases, one fn each with its perf lap; the clear of
+// sounds and calls is written three times (here, hit stop, menu): once at the tick start
 fn step_hands(self: *Game, actions: input.Actions) void {
     defer perf.lap(.world);
     defer self.step_ui();
@@ -527,6 +558,10 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         self.mana -= spec.mana;
         self.swing = .{};
     }
+    // FIXME: each weapon is spread over combat.Weapon, class_of below, a Game/ file, a Game
+    // field, a hand placed step call here, the test list and the respawn reset (which resets
+    // only boulder.roll): a new weapon touches seven places. A comptime table of weapon
+    // systems (state, step, blade, reset) walked by inline for keeps the order in one place
     Shears.step(self);
     const blade = WellChain.blade(self, Spear.blade(self, self.player.sword_box()));
     if (blade) |box| Hits.strike(self, box);
@@ -623,6 +658,9 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     self.wetness = std.math.clamp(self.wetness + rate, 0, @max(rain, self.wetness));
 }
 
+// FIXME: helpers of other types: facing_vec and facing_angle are art.Dir methods (11 and 3
+// users), tile_index is the world's (8 users), bar_fill_total and stamina_px are the hud's
+// (view/scene/hud.zig and step_ui below): move each to its type
 pub fn facing_vec(d: art.Dir) [2]f32 {
     return switch (d) {
         .down => .{ 0, 1 },
@@ -813,6 +851,8 @@ pub fn kit(self: *const Game) *const kit_mod.Kit {
     return self.player.shape().kit;
 }
 
+// FIXME: the sound helpers (kit, play_at, put, cue, hit_cue, cue_off) are the tick's sound
+// out: they belong with Game/Sounds.zig, which holds the set they write
 pub fn play_at(self: *Game, s: sfx.Sfx, x: f32) void {
     self.sounds.insert(s);
     self.sounds.set_pan(s, sfx.pan_of(x - self.player.feet_middle()[0]));
@@ -876,6 +916,8 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     if (self.player.armored()) {
         self.player.knock = .{ 0, 0 };
     } else if (self.player.mode == .attack) self.player.set_mode(.idle);
+    // FIXME: the respawn is inlined in hurt and resets a hand picked few fields: a respawn fn
+    // next to init_with, so a new piece of state is reset where the state is made
     if (struck.died) {
         const w = self.player.weapon;
         self.player = .init(self.world.spawn);
@@ -927,6 +969,9 @@ pub fn teleport(self: *Game, tx: i32, ty: i32) void {
     self.player.place(.{ @floatFromInt(tx * art.tile_px), @floatFromInt(ty * art.tile_px) });
 }
 
+// FIXME: the list mixes files the tick already reaches (Status, Shots, Moon, Spear ...) with
+// the test_*.zig files only this list reaches: list only the test files (they move with the
+// Game/ tests, cx-scan-play)
 test {
     _ = Bag;
     _ = Perks;

@@ -15,6 +15,9 @@ const bytes_per_pixel = 4;
 wanted: bool = false,
 buffer: ?mem.Buffer = null,
 buffer_bytes: usize = 0,
+// FIXME: two hand kept history slots (prev_pixels, prev2_pixels, prev_cam, prev2_cam) shifted
+// by a 12 line resize and swap in finish: one [2] ring of (pixels, cam), the newest first;
+// the comment above restates the //! line
 prev_pixels: []u8 = &.{},
 prev2_pixels: []u8 = &.{},
 prev_size: [2]u32 = .{ 0, 0 },

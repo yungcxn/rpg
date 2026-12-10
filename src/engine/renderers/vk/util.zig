@@ -1,4 +1,7 @@
 //! vulkan result codes as a zig error set
+// FIXME: util.zig holds only the vulkan result codes and two checks: name it result.zig (and
+// ZVkError, ZVkResult, to_zvkresult_or_error plain: Error, Result, from), as a reader looks
+// for helpers in a util file
 
 const c = @import("c_vk_glfw");
 const std = @import("std");

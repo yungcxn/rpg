@@ -4,6 +4,10 @@ const std = @import("std");
 const synth = @import("synth");
 const Rng = @import("../util/rng.zig");
 
+// FIXME: max is the game's bed count, kept equal by hand and checked only by a debug assert in
+// Mixer.set_beds: a 14th game bed overruns bed_state and bed_level in ReleaseFast (no bounds
+// checks). Audio.start and set_levels take *const [max] arrays, so a count change fails the
+// build where the game hands them over
 pub const max = 13;
 const channels = 2;
 // seconds a gain change takes to settle most of the way, a driven swell

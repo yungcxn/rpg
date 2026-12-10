@@ -7,6 +7,8 @@ const cdep_transl = @import("tools/cdep_transl.zig");
 const blade_pack = @import("src/game/art/blade_pack.zig");
 const CDependency = cdep_transl.CDependency;
 
+// FIXME: one 430 line build fn: split it into a few fns by area (art bakes, blobs, engine and
+// game modules, tool steps, tests) that return their outputs, so a step is found by name
 const name: []const u8 = "rpg";
 
 pub fn build(b: *std.Build) void {
@@ -74,6 +76,7 @@ pub fn build(b: *std.Build) void {
     const normals = b.createModule(.{
         .root_source_file = b.path("src/engine/renderers/vk/spirv/normals.zig"),
     });
+    // FIXME: tool_imports serves only the sheet and menu bakes: name it bake_imports
     const tool_imports = [_]std.Build.Module.Import{
         .{ .name = "palette", .module = palette },
         .{ .name = "normals", .module = normals },
@@ -105,6 +108,9 @@ pub fn build(b: *std.Build) void {
     const menu_bin = run_menu.addOutputFileArg("menu.bin");
 
     // comptime data as blobs (tools/blob.zig, the module above): a host tool writes, the game reads
+    // FIXME: test modules are made two ways: a twin module (sheet, art, blob, derive at line
+    // ~399) or the exe's own module (menu, ink, px, flora, loud, listen: test only imports like
+    // menu_png land in the exe module): one rule, e.g. a test_twin helper
     const blob_tests_mod = b.createModule(.{
         .root_source_file = b.path("tools/blob.zig"),
         .target = b.graph.host,
@@ -185,6 +191,10 @@ pub fn build(b: *std.Build) void {
     const spots_bin = run_spots.addOutputFileArg("spots.bin");
 
     // the overworld: map.zig runs natively in this tool, the game embeds its blob
+    // FIXME: the world tool roots a whole second sim (sim.zig, every system) only to reach
+    // land/world, so it must be handed blobs the map never reads: at least sfx_adpcm (the
+    // comment below: sim's items.zig reaches sfx). A world module rooted at land/world.zig
+    // with only what the map imports (art and its sheet blobs, engine_host) drops them
     const engine_host = b.createModule(.{
         .root_source_file = b.path("src/engine/root.zig"),
         .target = b.graph.host,
@@ -230,6 +240,9 @@ pub fn build(b: *std.Build) void {
         .{ .name = "blade_room", .module = blade_room },
         .{ .name = "sounds", .module = sounds },
     };
+    // FIXME: game and sim list the same eight blob imports line for line, sim_host five of
+    // them, and blade_pack comes later in its own loop (line ~330): one table of (name, file)
+    // applied in one loop to each module that embeds the blobs
     const game = b.createModule(.{
         .root_source_file = b.path("src/game/main.zig"),
         .target = target,
@@ -318,6 +331,8 @@ pub fn build(b: *std.Build) void {
             .{ .name = "engine", .module = engine },
         },
     });
+    // FIXME: four copies of one on demand tool step (listen, px, flora, loud): exe, install,
+    // run, setCwd, addPassthruArgs, step; one helper (name, root, imports, help text)
     const listen = b.addExecutable(.{ .name = "listen", .root_module = listen_mod });
     b.installArtifact(listen);
     const run_listen = b.addRunArtifact(listen);
@@ -330,6 +345,8 @@ pub fn build(b: *std.Build) void {
         m.addAnonymousImport("blade_pack", .{ .root_source_file = pack_bin });
     }
     // the pixel art tool: zig build px -- <cmd> (agent/tools/px.zig)
+    // FIXME: two spellings of one mode: .fast and .debug above, .ReleaseFast and .ReleaseSafe
+    // here and below are deprecated aliases (std/lang.zig: gone after 0.18): .fast and .safe
     const px_mod = b.createModule(.{
         .root_source_file = b.path("agent/tools/px.zig"),
         .target = b.graph.host,
@@ -414,6 +431,7 @@ pub fn build(b: *std.Build) void {
     const heavy_walks = [_][]const u8{ "player logic: ", "robot logic: " };
     for ([_]?[]const u8{ null, heavy_walks[0], heavy_walks[1] }) |walk| {
         const explore_options = b.addOptions();
+        // FIXME: heavy_apart is true in the shard that skips the heavy walks: skip_heavy says it
         explore_options.addOption(bool, "heavy_apart", walk == null);
         const explore_mod = b.createModule(.{
             .root_source_file = b.path("tests/explore.zig"),

@@ -183,6 +183,8 @@ pub const FrameUbo = struct {
     }
 };
 
+// FIXME: std.mem.alignForward does this (vulkan's offset alignment is a power of two): use it,
+// the fn and its test go
 fn aligned_up(n: u32, alignment: u32) u32 {
     const a = @max(alignment, 1);
     return (n + a - 1) / a * a;

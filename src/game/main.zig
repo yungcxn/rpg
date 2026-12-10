@@ -1,4 +1,7 @@
 //! the game binary: window, loop, input sampling and the control socket
+// FIXME: half the file (golden check, bless, capture, replay, ppm shots: lines ~33 to 235) is
+// the golden harness, not the loop the //! line names; dev/golden.zig already holds its pixel
+// half (to_rgba, compare, diff): move it all there, main keeps the loop and the ctl dispatch
 
 const std = @import("std");
 const engine = @import("engine");
@@ -44,6 +47,8 @@ fn remote_view(game: *const Game, look: scene.View, view: [2]f32) control.View {
     return .{ .cam = scene.camera(scene.focus(game, look), view), .view = view };
 }
 
+// FIXME: shots are ppm while goldens are png with an encoder at hand: one image format (png),
+// same_frame.zig then reads png and drops its own read_ppm
 fn write_ppm(io: std.Io, path: []const u8, frame: R.FramePixels) !void {
     const file = try std.Io.Dir.cwd().createFile(io, path, .{});
     defer file.close(io);
@@ -152,6 +157,8 @@ fn image_check(
     if (r.changed == 0) return null;
     const got = try arena.alloc(u8, f.bgra.len);
     golden.to_rgba(f.bgra, got);
+    // FIXME: got and diff images go to /tmp while every other output lives under the repo
+    // (.zig-cache, agent/scratch): one place, e.g. .zig-cache/golden/<pid>-<name>
     const stem = try std.fmt.allocPrint(arena, "/tmp/rpg-golden-{d}-{s}", .{
         std.os.linux.getpid(), name,
     });
@@ -278,6 +285,8 @@ pub fn main(init: std.process.Init) !void {
 
     var game = Game.init(&world.overworld);
     var look: scene.View = .{};
+    // FIXME: the recording is four locals (rec_buf, rec_file, rec_writer, rec) plus record()
+    // and a defer: a Recorder that owns its file (open, tick, command, finish) is one value
     var rec_buf: [4096]u8 = undefined;
     var rec_file: ?std.Io.File = null;
     var rec_writer: std.Io.File.Writer = undefined;
@@ -365,6 +374,9 @@ pub fn main(init: std.process.Init) !void {
             continue;
         }
         if (remote.probe_pending) renderer.request_probe();
+        // FIXME: building the frame (camera, shake, weather light, sprites, lights, the fx
+        // toggles: down to the R.Frame literal) is the scene's job inline in main: a
+        // scene.frame(game, look, view, fx) leaves main the loop and lets a test build a frame
         const still = scene.camera(scene.focus(&game, look), view);
         const jolt = scene.shake(&game);
         const cam: [2]f32 = .{ still[0] + jolt[0], still[1] + jolt[1] };
@@ -381,6 +393,9 @@ pub fn main(init: std.process.Init) !void {
             sprites = sprite_buf[0 .. sprites.len + n];
             sim.perf.lap(.overlay);
         }
+        // FIXME: a second .scene lap right after the overlay's times nothing, while
+        // scene.lights below runs inside the frame literal and lands in .submit: lap once
+        // after the frame is built
         sim.perf.lap(.scene);
         const frame: R.Frame = .{
             .cam = cam,

@@ -66,6 +66,10 @@ fn height_of(texel: @Vector(4, f32)) u32 {
     return gbuf.get("height", gbuf.bits_of(texel));
 }
 
+// FIXME: perf, measure first: up to shadow_len gbuf fetches per light per screen pixel (32
+// lights: 384), redone for each of the scale^2 screen pixels of one art pixel (36 at 1080p).
+// Time the light pass (gpu_ms) at 1440p with many lights; if it shows, cull lights per screen
+// tile or march once per art pixel
 // is a taller surface between this art pixel and the light, within shadow_len art pixels
 fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32) bool {
     const steps: u32 = @intFromFloat(@min(dist, shadow_len));
@@ -235,6 +239,8 @@ fn bayer4_at(p: @Vector(2, f32)) f32 {
     return (@as(f32, @floatFromInt(v)) + 0.5) / 16.0;
 }
 
+// FIXME: tinted and warm_of each unpack a Remap by hand (lo/hi word, 4 bit shift), the inverse
+// of layout.Remap.of: a Remap.get(index) beside it serves both
 fn tinted(tint: u32, index: u32) u32 {
     const map = lights.remaps.tints[tint];
     const c = if (index < 8) map.lo else map.hi;
@@ -246,6 +252,8 @@ fn warm_of(index: u32) u32 {
     return w >> @intCast(index % 8 * 4) & 15;
 }
 
+// FIXME: the bayer2 comment below sits above fogged, and fogged's constants below the fn:
+// each comment and constant beside its fn
 // -1.5..1.5 in quarters by art pixel parity, so band edges stipple on the ground
 // fog: dithered haze pixels in the haze color (the lightest one, at the light level of the
 // pixel), few around the player and more toward the edges of the view, so the far view fades

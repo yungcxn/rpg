@@ -6,11 +6,14 @@ possible"): the session itself is the reader, one region a session, never a suba
 1. read the region's files whole, folder by folder. Write a file's FIXMEs right after reading
    it, before the next file: nine agents that read everything first lost it all at the limit.
 2. then check the region's sections in complexity-points.txt: write the true points as FIXMEs,
-   drop the wrong ones, delete the section.
+   drop the wrong ones, delete the section. these points are from a first, died run.
 3. reviewer role: go over your FIXMEs once more cold: is each true (grep the callers), clear
    to a reader without your context, worth fixing? What did no file show alone (copies between
    files, one thing under two names)?
-4. the diff is only FIXME comment lines and FIXME.txt; gate green; work done <id>; handoff.txt
+4. the diff is only FIXME comment lines and FIXME.txt (insert before the anchor line, never
+   replace it: a replacing helper lost 69 code lines once); this prints nothing:
+   git diff -U0 -- src tools tests build.zig | grep '^[-+]' | grep -v '^+++\|^---' |
+   grep -v '^+ *// '; gate green; work done <id>; handoff.txt
    names the next region; stop and offer the save point line, then /clear.
 cut off midway: git diff --stat shows the files that hold FIXMEs; the subjob's note names the
 last file read; go on after it.
@@ -46,6 +49,9 @@ what counts (the owner's list):
 - long tests that prove little: a test whose length does not buy coverage, near duplicate
   tests, tests of trivia, tests another test already covers (name which)
 - anything else at odds with rules.txt design and style
+- code that could be organized in a simpler, better extensible, more centralized way.
+- also the agent/ folder trashed over time with text-files not really recognizable anymore, which
+  is to be removed and somehow be better kept clean in the future.
 Be concrete and honest: a point is worth writing only if fixing it makes the repo clearly
 better. No style nits zig fmt handles; no praise; no points on behaviour or game design.
 
