@@ -90,6 +90,15 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
             },
         },
         .saber => if (look == 2) p.spray(.ember, ground, z, 3, away, 0.8, 0.5, 0.6),
+        // Shears: the split half throws steel slivers, the needle and spring shears fleece
+        .daggers => switch (look) {
+            0 => p.spray(.spark, ground, z, 2, away, 0.6, 1.2, 1.0),
+            1 => p.spray(.tuft, ground, z, 3, away, 1.0, 0.8, 0.8),
+            else => {
+                p.spray(.tuft, ground, z, 4, away, 1.2, 0.9, 1.0);
+                p.spray(.spark, ground, z, 2, away, 0.6, 1.4, 1.0);
+            },
+        },
         // Well Chain: the bucket hook splashes well water, the grapnel sheds rust, the magnet
         // sparks
         .chain => switch (look) {

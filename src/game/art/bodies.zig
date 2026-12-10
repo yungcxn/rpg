@@ -212,16 +212,20 @@ pub const sword = struct {
     pub const looks = blade_pack.looks;
     // per class its weapon's spec names (blade_pack.zig): the swing is <weapon>, an arc
     // <arc>_<weapon>, a smear smear_<smear>_<weapon>; the wolf claws every arc
-    const weapons = [_][]const u8{ "sword", "great", "saber", "moon", "scythe", "dreck", "chain" };
+    const weapons = [_][]const u8{
+        "sword", "great", "saber", "moon", "scythe", "dreck", "shears", "chain",
+    };
     comptime {
         std.debug.assert(weapons.len == blade_pack.weapons);
     }
     // the claws' blocks, after the weapons'
     pub const claws: u8 = weapons.len;
-    // Well Chain's blocks: after the six blades, before the claws
+    // Shears' blocks, then Well Chain's: after the blades, before the claws
+    pub const shears: u8 = weapons.len - 2;
     pub const chain: u8 = weapons.len - 1;
     comptime {
         std.debug.assert(std.mem.eql(u8, weapons[chain], "chain"));
+        std.debug.assert(std.mem.eql(u8, weapons[shears], "shears"));
     }
     const Blocks = std.enums.EnumArray(Arc, Source);
     const classes = blk: {

@@ -25,6 +25,8 @@ const turn = overlay.turn;
 const unit = overlay.unit;
 
 const phase_body = [5]usize{ 0, 1, 1, 2, 3 };
+// Shears' snips: the off hand's cut on its own body frame (Player/Pose.zig snips)
+const snips_body = [5]usize{ 0, 1, 2, 3, 3 };
 
 const min_smear_deg = 40;
 
@@ -56,7 +58,12 @@ fn overflow(hand: [2]f32, dir: [2]f32, reach: f32) f32 {
     return @ceil(over);
 }
 
-fn blade_spec(out: *std.Io.Writer, hands: [4]raster.Mark, weapon: looks.Weapon) !void {
+fn blade_spec(
+    out: *std.Io.Writer,
+    hands: [4]raster.Mark,
+    weapon: looks.Weapon,
+    body: [5]usize,
+) !void {
     const full = default_len_of(weapon);
     const smear_radius: u32 = if (looks.long(weapon)) great_smear_radius else sword_smear_radius;
     const thick: u32 = if (looks.long(weapon)) great_thick else sword_thick;
@@ -66,10 +73,11 @@ fn blade_spec(out: *std.Io.Writer, hands: [4]raster.Mark, weapon: looks.Weapon) 
         drive >= min_stab_px;
     const reach = reach_at(weapon, full);
     const grip = hilt(weapon);
-    for (phase_body, 0..) |body_frame, phase| {
+    for (body, 0..) |body_frame, phase| {
         const hand_mark = hands[body_frame];
         var ang = @round(hand_mark.ang);
-        if (phase == phase_follow) ang = if (stab)
+        const held = body[phase_follow] == body[phase_contact];
+        if (phase == phase_follow and held) ang = if (stab)
             @round(hands[1].ang)
         else
             @round(hand_mark.ang + turn(hand_mark.ang, hands[2].ang) / 2);
@@ -108,7 +116,7 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
     const hands = [4]raster.Mark{
         mark(4, 21, 85), mark(7, 25, 90), mark(5, 23, 80), mark(4, 25, -90),
     };
-    try blade_spec(&w, hands, .great);
+    try blade_spec(&w, hands, .great, phase_body);
     try std.testing.expectEqualStrings(
         \\frame hand 20 29 ang 85 len 14 style great
         \\frame hand 23 33 ang 90 len 14 style great streak 4
@@ -128,7 +136,7 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
         var spec_buf: [512]u8 = undefined;
         var spec: std.Io.Writer = .fixed(&spec_buf);
         try spec.writeAll("size 48 48\n");
-        try blade_spec(&spec, deep, weapon);
+        try blade_spec(&spec, deep, weapon, phase_body);
         for (0..looks.levels) |level| {
             const g = try blades(arena, spec.buffered(), overlay.cell_room, @intCast(level));
             const cell_w = g.w / phase_body.len;
@@ -166,19 +174,24 @@ pub fn spec_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     const arena = ctx.arena;
     const io = ctx.io;
     const cwd = std.Io.Dir.cwd();
-    if (words.len != 3) return error.Usage;
+    if (words.len < 3) return error.Usage;
     const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
     const shot = try raster.parse(arena, text, words[1]);
     const weapon = std.meta.stringToEnum(looks.Weapon, words[2]) orelse return error.Usage;
+    var key: []const u8 = "hand";
+    var body = phase_body;
+    for (words[3..]) |word| {
+        if (std.mem.eql(u8, word, "snips")) body = snips_body else key = word;
+    }
     var hands: [4]raster.Mark = undefined;
     if (shot.marks.len != hands.len) return error.NeedFourFrames;
     for (shot.marks, &hands) |frame_marks, *slot| {
-        for (frame_marks) |mark| if (std.mem.eql(u8, mark.key, "hand")) {
+        for (frame_marks) |mark| if (std.mem.eql(u8, mark.key, key)) {
             slot.* = mark;
         };
     }
-    try out.print("# {s} from {s} hand marks (`px bladespec`)\nsize {d} {d}\n", .{
-        @tagName(weapon), words[1], overlay_px, overlay_px,
+    try out.print("# {s} from {s} {s} marks (`px bladespec`)\nsize {d} {d}\n", .{
+        @tagName(weapon), words[1], key, overlay_px, overlay_px,
     });
-    try blade_spec(out, hands, weapon);
+    try blade_spec(out, hands, weapon, body);
 }

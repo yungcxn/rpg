@@ -303,12 +303,13 @@ const commands = [_]Command{
     },
     .{
         .name = "bladespec",
-        .args = "<file.tri> <shot> <sword|great|saber>",
+        .args = "<file.tri> <shot> <weapon> [snips] [mark key]",
         .help =
-        \\print a blade spec (see `blade`) from a shot's hand marks: five phases on body frames
-        \\0 1 1 2 3, the contact halfway to the follow through, a smear on the slash when the
-        \\blade turns 40 degrees or more; a stab (less turn, the hand driving 3 px or more
-        \\along the blade): a streak on the extension, the hold at its angle, kept in the
+        \\print a blade spec (see `blade`) from a shot's hand marks (or the mark key given, hand_l
+        \\for Shears' off hand): five phases on body frames 0 1 1 2 3 (snips: 0 1 2 3 3, the off
+        \\hand's cut on its own frame), the contact halfway to the follow through, a smear on the
+        \\slash when the blade turns 40 degrees or more; a stab (less turn, the hand driving 3 px
+        \\or more along the blade): a streak on the extension, the hold at its angle, kept in the
         \\overlay (the hand slides along the grip, then the blade shortens)
         ,
         .run = blade.spec_command,
