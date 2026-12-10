@@ -391,45 +391,45 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   study common archer attack patterns (Ashe-like volley, slow, charged shot), no copy.
 - a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a shotgun; levels
   change its color or shrink it toward a kitten.
-- magic: the scrolls get overhauled; a third scroll, hands: one or two hands doing unimaginable
-  things (an original design, no white cartoon gloves). Scrolls (the user 2026-12-09, q and a):
-  burst becomes the fire scroll, spark becomes the thunder scroll (lights: a forked bolt that jumps
-  on to the nearest charged mob; the held heavy marks a spot ahead and lightning strikes it after a
-  beat, wider in rain or storm). Round 2 (the user 2026-12-09, pages fire-scroll and thunder-scroll,
-  q and a): Back To Ashes: the attack key throws two small fireballs at once in a narrow V (each a
-  burn stack), held it charges and lets go the inferno bomb (lobbed steeper, slow at its start and
-  end so it reads heavy, the bomb itself burning in flight); the heavy toggles a fire circle
-  rotating round the player, draining mana while on; no burning nova, no ring. Burn on a mob
-  livelier than tint and embers. A Billion Volt: the strike's column thicker at its top, the screen
-  frozen a moment when it lands; the forks small lightnings moving oddly, not round sprites; all
-  scroll sounds far more exaggerated, the strike a real thunder. Casting (the user's biggest worry):
-  never a pointed weapon; a concept page with three creative casting ideas per scroll first
-  (references: Chrono Trigger Techs, Breath of Fire 2 spell effects, Earthbound). Names (the user
-  2026-12-09): the fire scroll Back To Ashes, the thunder scroll A Billion Volt; stories the agent's
-  (open): Back To Ashes, the roll a farm read each autumn to burn the stubble back to ashes, read in
-  anger at what stands in the field; A Billion Volt, an old world line worker's warning card, its
-  last line naming what one strike carries. Burn (the user's words: "burns the bar constantly, no
-  frequence its here per frame. level is how fast hp bar gets drained. no spread"; asked which bar:
-  "Hp, with a new hp bar"): hp drains every tick, smooth, the stacks set the speed, and a burning
-  mob shows a thin hp bar that visibly drains; it never spreads. Charge (the user: "the stack to be
-  a charge and hit nearby mobs in a certain frequence with a lightning animation", "reach AND
-  rythm"): a charged mob zaps others with a drawn lightning arc; the stacks set both the rhythm (1,
-  2, 3 zaps a second) and the reach (32, 48, 64 px); stacks are not spent by zapping; only the
-  zapped mobs take damage. The agent's picks (open to the user's word): max 3 stacks, 3 s each, as
-  the others; a zap hits the nearest other mob in reach; burn 1 hp a second a stack and a zap 1 hp
-  (x4 with hp-scale-4); weak and immune: kite weak to burn (cloth sail), banger immune (a boiler),
-  crab weak to charge (one metal shell), kite immune (the reel line grounds it). Round 3 (the user
-  2026-12-09, pages scrolls-2 and cast-concepts): casting is concept a, read aloud (the roll opened
-  at the chest, the paper flaring), the face polished, not the raw render's; the twin fireballs
-  closer together and bouncing along the ground; the bomb's arc lower again; the fire circle a real
-  ring of fire on the ground round the player, not balls round the head; burn on a mob drawn flames
-  on its body over a steady tint, no loose flame particles; the fork an instant forked lightning
-  from the hands to its target, no flying bolt and no trail; the strike charged by the held heavy,
-  the charge setting both how far ahead it lands and how wide it strikes. Round 3 accepted (the user
-  2026-12-09: no new round); then: the strike's ring goes smoothly from the charge's walking out
-  into the closing ring after the release; a charged strike comes down as several bolts on the spot,
-  a little apart in place and time (the user's better idea, over bolts of different widths); the
-  read aloud's hair and the pink spot behind the head fixed in a next round.
+- magic: the scrolls get overhauled; a third scroll, hands: a white glove hand doing unimaginable
+  things (the user 2026-12-10: it is a white glove; own shape and moves, no known glove). Scrolls
+  (the user 2026-12-09, q and a): burst becomes the fire scroll, spark becomes the thunder scroll
+  (lights: a forked bolt that jumps on to the nearest charged mob; the held heavy marks a spot ahead
+  and lightning strikes it after a beat, wider in rain or storm). Round 2 (the user 2026-12-09,
+  pages fire-scroll and thunder-scroll, q and a): Back To Ashes: the attack key throws two small
+  fireballs at once in a narrow V (each a burn stack), held it charges and lets go the inferno bomb
+  (lobbed steeper, slow at its start and end so it reads heavy, the bomb itself burning in flight);
+  the heavy toggles a fire circle rotating round the player, draining mana while on; no burning
+  nova, no ring. Burn on a mob livelier than tint and embers. A Billion Volt: the strike's column
+  thicker at its top, the screen frozen a moment when it lands; the forks small lightnings moving
+  oddly, not round sprites; all scroll sounds far more exaggerated, the strike a real thunder.
+  Casting (the user's biggest worry): never a pointed weapon; a concept page with three creative
+  casting ideas per scroll first (references: Chrono Trigger Techs, Breath of Fire 2 spell effects,
+  Earthbound). Names (the user 2026-12-09): the fire scroll Back To Ashes, the thunder scroll A
+  Billion Volt; stories the agent's (open): Back To Ashes, the roll a farm read each autumn to burn
+  the stubble back to ashes, read in anger at what stands in the field; A Billion Volt, an old world
+  line worker's warning card, its last line naming what one strike carries. Burn (the user's words:
+  "burns the bar constantly, no frequence its here per frame. level is how fast hp bar gets drained.
+  no spread"; asked which bar: "Hp, with a new hp bar"): hp drains every tick, smooth, the stacks
+  set the speed, and a burning mob shows a thin hp bar that visibly drains; it never spreads. Charge
+  (the user: "the stack to be a charge and hit nearby mobs in a certain frequence with a lightning
+  animation", "reach AND rythm"): a charged mob zaps others with a drawn lightning arc; the stacks
+  set both the rhythm (1, 2, 3 zaps a second) and the reach (32, 48, 64 px); stacks are not spent by
+  zapping; only the zapped mobs take damage. The agent's picks (open to the user's word): max 3
+  stacks, 3 s each, as the others; a zap hits the nearest other mob in reach; burn 1 hp a second a
+  stack and a zap 1 hp (x4 with hp-scale-4); weak and immune: kite weak to burn (cloth sail), banger
+  immune (a boiler), crab weak to charge (one metal shell), kite immune (the reel line grounds it).
+  Round 3 (the user 2026-12-09, pages scrolls-2 and cast-concepts): casting is concept a, read aloud
+  (the roll opened at the chest, the paper flaring), the face polished, not the raw render's; the
+  twin fireballs closer together and bouncing along the ground; the bomb's arc lower again; the fire
+  circle a real ring of fire on the ground round the player, not balls round the head; burn on a mob
+  drawn flames on its body over a steady tint, no loose flame particles; the fork an instant forked
+  lightning from the hands to its target, no flying bolt and no trail; the strike charged by the
+  held heavy, the charge setting both how far ahead it lands and how wide it strikes. Round 3
+  accepted (the user 2026-12-09: no new round); then: the strike's ring goes smoothly from the
+  charge's walking out into the closing ring after the release; a charged strike comes down as
+  several bolts on the spot, a little apart in place and time (the user's better idea, over bolts of
+  different widths); the read aloud's hair and the pink spot behind the head fixed in a next round.
 - forms: an original martial artist (a fireball, a rising flame uppercut), an original half
   turtle human (horns, a shell to move in, breath; not Bowser's look); form moves and scrolls
   level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
