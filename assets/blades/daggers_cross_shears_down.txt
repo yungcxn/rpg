@@ -1,7 +1,8 @@
-# shears from daggers_cross_down hand marks (`px bladespec`)
+# shears, the main hand from the daggers_cross_down marks; angles and smears by
+# hand (wide out at the sides, cuts closing down toward the target, lowered after)
 size 48 48
-frame hand 16 31 ang 17 style shears
-frame hand 24 33 ang -140 style shears smear 24 33 14 17 -140 5
-frame hand 17 32 ang 37 style shears
-frame hand 19 33 ang -50 style shears
-frame hand 19 33 ang -50 style shears
+frame hand 16 31 ang 180 style shears
+frame hand 24 33 ang 60 style shears smear 24 33 14 180 60 5
+frame hand 17 32 ang 160 style shears
+frame hand 19 33 ang 140 style shears
+frame hand 19 33 ang 140 style shears

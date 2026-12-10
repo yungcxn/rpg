@@ -691,6 +691,12 @@ pub fn blade_class(self: *const Player) u8 {
     };
 }
 
+/// Shears' second blade, in the off hand (none for every other fighter)
+pub fn off_blade(self: *const Player) ?art.sword.Source {
+    if (self.fighter() != .daggers) return null;
+    return art.sword.off_hand(self.pose().arc);
+}
+
 /// the fighter draws its own blade art (its level looks and hits), not a borrowed one
 pub fn own_blade(self: *const Player) bool {
     return switch (self.fighter()) {

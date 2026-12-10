@@ -89,7 +89,7 @@
         {
           "id": "daggers-draw",
           "title": "two blades a frame: the off hand's blade packed and drawn beside the main one",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "blade spec today: one hand a frame (bladepack); Player.blade_class, own_blade",
             "the second snip shows the off hand's blade and its own smear"

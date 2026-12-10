@@ -292,6 +292,28 @@ pub const sword = struct {
         return classes[class].get(arc);
     }
 
+    // Shears' off hand: its own blade per arc (<arc>_shears_off), none where it holds no cut
+    const off_blocks = blk: {
+        @setEvalBranchQuota(20_000);
+        var out = std.enums.EnumArray(Arc, ?Source).initFill(null);
+        for (std.enums.values(Arc)) |a| {
+            const name = @tagName(a) ++ "_shears_off";
+            if (blade_pack.has(name)) out.set(a, blade_pack.source(name));
+        }
+        break :blk out;
+    };
+
+    pub fn off_hand(arc: Arc) ?Source {
+        return off_blocks.get(arc);
+    }
+
+    test "Shears' off hand: a blade on each of its arcs, none on any other" {
+        for (std.enums.values(Arc)) |a| {
+            const shears_arc = std.mem.startsWith(u8, @tagName(a), "daggers_");
+            try std.testing.expectEqual(shears_arc, off_hand(a) != null);
+        }
+    }
+
     // a move's own crescent: the blade's slash and contact frames (phases 1 and 2) redrawn
     // with it
     pub const smeared_phases = [2]u32{ 1, 2 };

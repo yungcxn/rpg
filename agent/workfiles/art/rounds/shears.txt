@@ -28,3 +28,15 @@ frames 0 1 2 3 3; a mark key reads hand_l); shears_<facing> is the snip's. Up ru
 seen in game (agent/scratch/shears/page, level 3 right): the spring shear reads long, as
 sword length; the snips' second cut shows no blade yet (the off hand is daggers-draw); angles
 straight from the bone marks, tune once both blades show.
+
+draw round 1 (daggers-draw): the off hand's blade is its own spec per arc
+(daggers_<arc>_shears_off_<facing>, px bladespec ... shears [snips] hand_l; the snips' off
+smear moved to phase 2, its cut), packed like any blade; art.sword.off_hand(arc) and
+Player.off_blade give its block, the scene draws it behind the body but facing down (the far
+hand). Both hands' angles set by hand in every right and down spec (the marks' blades pointed
+up: horns over the head, ears on the snap, a halo on the back cross, an X over the body in
+recover, a bar over the face on the shear): level cuts, the snap an X, the shear closing like
+jaws (right) or down toward the target (down), recover angled out (down, not stilts).
+seen in game (level 3, agent/scratch/shears/page): right and down read; up hides the snips
+behind the body (as every arc), the snap and shear show their V over the head. Levels 1, 2
+and hits on a target not yet seen.
