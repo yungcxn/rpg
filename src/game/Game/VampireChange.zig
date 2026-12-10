@@ -109,6 +109,9 @@ pub fn light(game: *const Game, me: art.Sprite) ?art.Light {
     };
 }
 
+// FIXME: both tests check comptime tables (the cues, the beats): a comptime block fails the
+// build instead of the gate; flare_tick restates in_cues' 40, and step reads out_cues[1] by
+// index: name those cue ticks once
 test "the cues sit inside their change and each sound plays once" {
     const in_len = art.ticks_of(&art.vampire.change_in);
     const out_len = art.ticks_of(&art.vampire.change_out);

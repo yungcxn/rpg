@@ -15,6 +15,9 @@ const WellChain = @This();
 
 // what a hooked thing does: a small one is reeled to the feet, a big one draws the player in
 pub const Size = enum { small, big };
+// FIXME: each machine's size class lives in a weapon file and Spear.zig reads it from here (as
+// does Uses.shies_light, Robots.step's falls switch): a size field in the creature row
+// (machines/robots), so every kind trait sits where the kind is defined
 pub const sizes = std.enums.EnumArray(robots_mod.Kind, Size).init(.{
     .grazer = .small,
     .crab = .big,
@@ -25,6 +28,8 @@ pub const sizes = std.enums.EnumArray(robots_mod.Kind, Size).init(.{
     .pigeonhole = .big,
 });
 
+// FIXME: Shots.zig declares the same union (dummy, robot, object) with other int widths: one
+// hit Target in Hits.zig both use, and held_at's box middles beside it
 pub const Target = union(enum) { robot: u8, object: u16, dummy };
 
 // px a reeled machine stops short of the feet, a leap short of what it leaps to (past half
@@ -154,6 +159,9 @@ fn swing_round(game: *Game, i: u8) void {
     const feet = p.feet_middle();
     const to = [2]f32{ feet[0] + @cos(turn) * swing_px, feet[1] + @sin(turn) * swing_px };
     const r = &game.robots;
+    // FIXME: this stepped reel (steps under half a tile until near) is Spear.zig rake's loop
+    // again (drag_step, drag_steps): one robots reel_to(i, to, step, steps) both call; sq and
+    // the hand distance are machines/robots/vec.zig distance
     // in steps under half a tile, so no wall is passed through
     for (0..swing_steps) |_| {
         const mid = r.middle(i);

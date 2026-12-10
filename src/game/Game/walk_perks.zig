@@ -1,4 +1,7 @@
 //! exhaustive walk of the trigger perks: Slow Soul, Homesick, Ring True worn, swapped, fired
+// FIXME: the one exhaustive walk outside tests/explore.zig and tests/explore/cards.zig (the
+// other card walk): it uses only Perks, Cards and Player, all reachable through sim; move it to
+// tests/explore/perks.zig so every walk lives in one folder
 
 const std = @import("std");
 const exhaustive = @import("../dev/exhaustive.zig");

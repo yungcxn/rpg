@@ -371,6 +371,9 @@ test "every kite the overworld places reaches its gust flight and its wire sweep
 }
 
 // a tucked crab facing the player takes the greatsword's heavy: the open ticks as it breaks
+// FIXME: the last two tests (Long collapse, Fire swift) are blade class perks, not machine
+// rules: they belong with test_fight.zig's blade tests; lone_crab, lone_banger and lone_tripod
+// are more hand made arenas (test_util.zig FIXME)
 fn broken_open_ticks(blade: u2) !struct { u16, bool } {
     var g = Game.init_plain(&world_mod.overworld);
     g.robots = .init(g.world.robot_homes[0..1], &.{.crab});

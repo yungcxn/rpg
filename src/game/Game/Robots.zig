@@ -19,6 +19,9 @@ const overlap = Game.overlap;
 const parry_stop_ticks = Game.parry_stop_ticks;
 const robot_feet_dy = Game.robot_feet_dy;
 const shake_ticks = Game.shake_ticks;
+// FIXME: sixteen pub constants, fourteen with no user outside (only banger_blast and crab_roll
+// are read elsewhere): private; banger_from and banger_until (its quiet hours) are creature
+// data and belong in the banger's row
 pub const banger_from = 6;
 pub const banger_until = 20;
 pub const banger_mouth_px: f32 = 10;
@@ -36,6 +39,11 @@ pub const lamp_z: f32 = 10;
 pub const stray_dots = 12;
 pub const crab_roll = robots_mod.creatures.get(.crab).freewheel.?;
 
+// FIXME: one 120 line loop over every machine mixing the shared turn with kind specials (the
+// falls switch on kind, the crab's roll into the player, the banger's blast, tripod_tick, the
+// kite's reel in meets, the collie's dots): a new kind edits this loop in four places. The
+// traits as fields of the creature row (falls off, quiet hours) and the specials as per kind
+// fns the loop calls through one switch on kind
 pub fn step(self: *Game) void {
     const me = self.player.feet_middle();
     const h = self.hour();

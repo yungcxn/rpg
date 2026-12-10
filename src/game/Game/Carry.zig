@@ -48,6 +48,10 @@ pub fn step(self: *Game) void {
     step_grip(self);
 }
 
+// FIXME: two concerns: the player's carrying (lift, throw, shots, drops, bush cuts) and the
+// pigeonhole's grip on the player (Grip, grab, step_grip, go_to): the grip is that machine's
+// attack and belongs beside its Decoy (machines/robots) or its own Game/ file; Carry's five
+// Game fields (carry, shot, grip, hold, drops) then fold into one Carry state
 /// the pigeonhole's post caught the player: lifted to its tongs, shaken, thrown along its facing
 pub const Grip = struct {
     by: u8,

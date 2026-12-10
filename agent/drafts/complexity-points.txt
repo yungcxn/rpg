@@ -6,6 +6,8 @@ The folder sections are a whole pass over the tree by one reader (subjob cx-scan
 code sections are only the start of their files.
 
 == folder .
+- (from cx-scan-play) doc comments: 250 /// lines in 38 src files against rules.txt style
+  (comments lower case // one line, a why only): one comment form; check under cx-scan-tree
 - one weapon, many names across the tree: Boulderhead is fight/combat/maul.zig,
   Game/Boulderhead.zig, audio/sounds/maul.zig, tests/maul.zig; Shears is combat/daggers.zig,
   Game/Shears.zig, sounds/shears.zig, tests/daggers.zig; Well Chain is combat/chain.zig,
@@ -96,21 +98,6 @@ code sections are only the start of their files.
   the overworld map: rename land/ to world/ and world.zig + world/ to overworld.zig + overworld/
 - particles live in land/particles.zig (sparks and chips of fights too) and their recipes in
   Game/Effects.zig: name the recipes Game/Particles.zig so the two halves share a name
-
-== folder src/game/Game
-- 54 flat files: group them: weapons/ (Boulderhead Spear Shears WellChain Fallow Dreck Moon
-  Hedge Knocks), scrolls/ (Fire Thunder Zaps), forms/ (Cyborg Leopard VampireChange Onlooker
-  Lantern), fight/ (Hits Shots Status Swing Annoy Carry Ring Hush), tests/ (test_*.zig,
-  test_util.zig, walk_perks.zig); a newcomer then sees the game's parts at one glance
-- Reach.zig (what is in the player's reach: pickups, the bag) collides with Shepherd's Reach
-  (Spear.zig): name it Pickup.zig or Interact.zig
-- Sounds.zig (sounds the sim fires this tick, gain pan pitch) and audio/ambience/Heard.zig
-  (sounds heard this tick, gain pan pitch) are the same idea in two folders: one type in audio/
-- Steps.zig is "the player's own sounds: footfalls, growls, breath, the listener", not steps;
-  name it PlayerSounds.zig (audio/sounds/steps.zig keeps the footstep recipes)
-- DashFx.zig (38 lines, used by Game.zig and test_cyborg only) is the cyborg's dash on the
-  world: fold into Cyborg.zig (70 lines), the form's other in play file
-- Effects.zig holds particle recipes: name it Particles.zig beside land/particles.zig
 
 == folder src/game/art
 - mixed granularity: one file per actor (cyborg kite leopard vampire wolf drift) beside
@@ -247,17 +234,3 @@ code sections are only the start of their files.
   at all (sprites already draws the windows): cut them; a smaller pub surface
 - a dev load tool inside the game's frame: Stress, add_stress and the stress lights
   ride every sprites and lights call: move them to dev/ and let main append the extra load
-
-== code src/game/Game/ (its second reader)
-- flat folder of 51 files: group as weapons/ spells/ forms/ statuses/ (design: no flat tree)
-- one weapon, three names (Shears.zig .daggers .shears, Spear.zig .spear .reach): pick one each
-- the 13 test_*.zig are end to end tests: move to tests/ on module sim (rules.txt) or a tests/
-- tests of other folders: test_clouds, test_pigeonhole jam, Ring True walk test robots: move
-- walk_perks.zig breaks the test_ prefix of every other test file here: rename or fold in
-- Talk.zig belongs in ui/dialogue/, Sounds.zig in audio/, Lantern.zig in player/: no Game use
-- squared distance, unit(), middle(box), lerp copied in ~10 files: one small vec helper file
-- machine bit masks `1 << i` hand rolled in 9 files: std.StaticBitSet(robots.max) as Shots does
-- a machine's foot is m[1] + Game.feet_dy(kind) in 6 files but robots.feet(i) elsewhere: one
-- ad hoc hash noise (std.hash.int with magic mixes) in Dreck Zaps Steps Robots Thunder: one fn
-- `hurt_cool > 0 or player.invulnerable()` repeated 7 times (Robots Shots Hits): a Game helper
-- tile middle as `+ 8` / `- 8` literals in Carry Hits Hedge: use art.tile_px / 2

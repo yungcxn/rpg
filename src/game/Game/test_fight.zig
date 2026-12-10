@@ -1,4 +1,7 @@
 //! tests: the player fights with swings, stamina, spells and juice
+// FIXME: a grab bag of 22 tests (swing timing, stamina, thorns, dummy, bushes, rocks, thunder,
+// mana, blade levels, juice, poison, gunk, hit stop) beside weapon tests that live in their
+// weapon files; seven imports unused (dialogue, voice, items, ambience ...): split by topic
 
 const std = @import("std");
 const art = @import("../art/art.zig");
@@ -182,6 +185,8 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
     try t.expectEqual(@as(f32, max_stamina - combat.spec(.rusty, .heavy).stamina), h.stamina);
 }
 
+// FIXME: the arc and the hp half of this test is Thunder.zig's fork test again: keep the key's
+// cast and the mana here, the fork's reach there
 test "a fork leaps from the thunder scroll to a robot ahead at once; it costs mana" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
@@ -383,6 +388,8 @@ test "a tap's roll lands when its release falls in the longest hit stop" {
     try std.testing.expectEqual(Player.Mode.roll, g.player.mode);
 }
 
+// FIXME: the still and per px half restates Status.zig's poison drain test (and its fuzz):
+// keep what the game adds (the machine falls, robot_down), cut the rest
 test "poison: a machine standing still keeps its hp, one moved loses it by the px and falls" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);

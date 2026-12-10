@@ -87,6 +87,8 @@ fn nearest(a: *const Annoy, at: [2]f32, self: usize) ?usize {
     return best;
 }
 
+// FIXME: the fuzz test below covers every case of this one but annoying(): keep one annoying
+// line, cut the rest of this test
 test "nearest: in reach only, the closer of two, never itself" {
     const t = std.testing;
     var a: Annoy = .{};

@@ -1,4 +1,8 @@
 //! the player's own sounds: footfalls, growls, breath, and where the world is heard from
+// FIXME: named Steps but a grab bag: the player's sounds (footfalls, growls, breath), the
+// listener's inputs for the ambience (scared, nearest, forest_side) and step dust (dust_at): the
+// sounds as PlayerSounds.zig (audio/sounds/steps.zig keeps the recipes), the listener's three
+// beside the ambience call in Game, dust_at with Effects
 
 const std = @import("std");
 const art = @import("../art/art.zig");
@@ -15,6 +19,8 @@ const facing_angle = Game.facing_angle;
 const wet_ground = Game.wet_ground;
 const winded_after = Game.winded_after;
 const winded_ticks = Game.winded_ticks;
+// FIXME: thirteen pub tuning constants with no user outside this file (growl_top only in
+// tests): private, and the six Game aliases above move here as Game.zig's FIXME says
 pub const step_pan = 6;
 pub const foot_b_pitch = 6;
 pub const turn_gain = 170;

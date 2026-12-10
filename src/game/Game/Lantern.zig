@@ -17,6 +17,8 @@ pub const flame = [2]f32{ 3, 4 };
 
 pub const Flame = struct { at: [2]f32, foot: f32 };
 
+// FIXME: Lantern.lantern_flame and Lantern.held_lantern stutter, and scene.zig re-exports
+// lantern_flame and Flame for no gain: flame() and held(), callers import Lantern
 pub fn lantern_flame(game: *const Game) ?Flame {
     const s = held_lantern(game, game.player.sprite()) orelse return null;
     return .{ .at = .{ s.x + flame[0], s.y + flame[1] }, .foot = world_mod.bottom(s) };

@@ -89,6 +89,10 @@ pub const capacity = (robots_max + 1) * std.enums.values(Kind).len;
 pub const Drop = struct { carrier: Carrier, kind: Kind, n: u3 };
 
 entries: [capacity]Entry = @splat(.{}),
+// FIXME: below the shared stack table, each status bolts on its own per carrier arrays (owed
+// for slow; last, walked, unplaced for poison; burnt, zap_in, stunned) and its own fns in this
+// 593 line file: Status.zig keeps the table, each status's mechanics go to Status/<kind>.zig,
+// so a new status is one file and one enum line
 // the ticks a slowed carrier still owes: it acts when a whole one has gathered
 owed: [robots_max + 1]f32 = @splat(0),
 // where each carrier stood last tick, and the poisoned px times stacks not yet drained; a
@@ -105,6 +109,9 @@ zap_in: [robots_max + 1]u16 = @splat(0),
 stunned: [robots_max + 1]u16 = @splat(0),
 
 /// a machine kind's standing against a status: from what it is
+// FIXME: every machine kind's resistances are a switch here, far from the creature rows: the
+// third kind trait kept outside machines/ (with WellChain.sizes and Uses.shies_light). A row
+// field needs the status enum below machines/ (layers): decide where the enum lives first
 pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
     return switch (kind) {
         .slow => switch (k) {
@@ -175,6 +182,10 @@ pub fn acts(s: *Status, c: Carrier) bool {
     return true;
 }
 
+// FIXME: perf and shape: the table is sized exactly (machines + 1) x kinds, yet every stacks()
+// call scans all of it (136 entries; several queries per machine per tick from acts, drain,
+// burn, zap, Annoy, Effects): index entries[carrier][kind] directly and find, the free slot
+// search and the Entry's carrier and kind fields go
 fn find(s: *const Status, c: Carrier, kind: Kind) ?usize {
     for (s.entries, 0..) |e, k| if (e.stacks > 0 and e.carrier == c and e.kind == kind) {
         return k;

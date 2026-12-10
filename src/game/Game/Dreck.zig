@@ -22,6 +22,9 @@ fn percent_of(m: combat.Move) u32 {
 
 /// a cut landed on mob i: by chance a gunk stack up to the level (one more on a weak mob, none
 /// on an immune one); the smear rolls twice, the rip out of the twist fills it
+// FIXME: cut is Fallow.cut again for another status (level from blade_gain, max_of, add, the
+// sound; Fire.ignite a third): one Status.inflict(game, i, status, stacks, sound) they call,
+// so the next status weapon is a call, not a copy
 pub fn cut(game: *Game, i: usize) void {
     if (!game.robots.alive(i)) return;
     const level = 1 + @as(u3, game.blade_gain(.dreck));
@@ -33,6 +36,9 @@ pub fn cut(game: *Game, i: usize) void {
     const ticks = Status.rules.get(.gunk).ticks;
     var took = false;
     for (0..rolls) |k| {
+        // FIXME: one of six tick seeded rolls, each mixed its own way (here, Thunder.zig,
+        // Robots.zig, Zaps.zig, Steps.zig twice): one roll(tick, salt) on the shared hash
+        // (engine util/rng.zig FIXME)
         const roll = std.hash.int(game.tick *% 2654435761 +% @as(u32, @intCast(i * 7 + k)));
         if (move != .rip and roll % 100 >= percent_of(move)) continue;
         game.statuses.add(c, .gunk, ticks, most);

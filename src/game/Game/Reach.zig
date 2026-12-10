@@ -1,4 +1,8 @@
 //! what is in the player's reach: things, pickups, the bag and the use of both
+// FIXME: Reach is "what is in reach", the spear's level class is Shepherd's Reach (Spear.zig,
+// Tree.Class.reach): two things, one name. It also holds the world things' effects (use_thing:
+// signs, chest, well, vending) and eating from the bag: name it Interact.zig, and eat goes
+// beside step_bag, its only caller in play
 
 const std = @import("std");
 const art = @import("../art/art.zig");
