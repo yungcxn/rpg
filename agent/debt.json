@@ -50,15 +50,15 @@
       "note": ""
     },
     {
-      "at": "2026-12-10 13:28",
-      "secs": 63.5,
+      "at": "2026-12-10 15:09",
+      "secs": 63.74,
       "budget": 60,
       "cmd": "zig run agent/tools/ctl.zig -- --launch --headless",
       "note": ""
     },
     {
-      "at": "2026-12-10 12:29",
-      "secs": 21.181,
+      "at": "2026-12-10 15:16",
+      "secs": 21.159,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-10 13:32",
-      "secs": 171.233752688,
+      "at": "2026-12-10 16:36",
+      "secs": 171.575621654,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -93,8 +93,8 @@
       "note": "again 2026-12-08: two test binaries red, no test named, green on rerun"
     },
     {
-      "at": "2026-12-10 13:25",
-      "secs": 23.977,
+      "at": "2026-12-10 16:13",
+      "secs": 34.32,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -110,8 +110,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-10 13:32",
-      "secs": 228.336,
+      "at": "2026-12-10 16:36",
+      "secs": 228.921,
       "budget": 180,
       "cmd": "zig run agent/tools/gate.zig -- --gpu",
       "note": ""
@@ -122,8 +122,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-10 11:24",
-      "secs": 52.518,
+      "at": "2026-12-10 14:08",
+      "secs": 49.63,
       "budget": 30,
       "cmd": "blender",
       "note": ""
@@ -131,6 +131,18 @@
     {
       "at": "2026-12-10 01:30",
       "what": "shortcut: the hud shows no hand sign for spear, daggers, maul and chain (view/scene/hud.zig, art.weapon_sign has 8); drawn in combat-bag-hooks",
+      "note": ""
+    },
+    {
+      "at": "2026-12-10 14:57",
+      "secs": 72.019,
+      "budget": 60,
+      "cmd": "zig run agent/tools/gate.zig",
+      "note": ""
+    },
+    {
+      "at": "2026-12-10 16:35",
+      "what": "shortcut: the mast is not drawn while the millstone rolls (view/scene/player.zig, Boulderhead.rolling); a mast alone look when the maul gets one",
       "note": ""
     }
   ]

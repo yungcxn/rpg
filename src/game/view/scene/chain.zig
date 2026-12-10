@@ -14,8 +14,12 @@ const link_gap = 2.5;
 pub const max_links = 32;
 pub const max_sprites = max_links * 3;
 
-// the links by level look: the well's iron, the rusted chain, the crane's steel
-const tones = [3][2]C{ .{ .sky, .blue }, .{ .orange, .rust }, .{ .snow, .blue } };
+// the links by level look: the well's iron, the rusted chain, the crane's steel; then the hemp
+// rope Boulderhead's millstone rolls out on (Millstone roll)
+const tones = [4][2]C{
+    .{ .sky, .blue }, .{ .orange, .rust }, .{ .snow, .blue }, .{ .sand, .orange },
+};
+pub const rope_look = 3;
 
 /// the run from the hand to where the head starts; `sag` px the middle hangs below the line
 pub const Run = struct { hand: [2]f32, head: [2]f32, sag: f32 };

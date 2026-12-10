@@ -889,6 +889,108 @@ ACTIONS["daggers_run"] = keyed(SHEARS_RUN, [
 ])
 SHEARS = ("daggers_cross", "daggers_back", "daggers_snap", "daggers_shear", "daggers_run")
 
+MAUL_SWING = 52000
+MAUL_BACK = 53000
+MAUL_SLAM = 54000
+MAUL_SPIN = 55000
+MAUL_DROP = 56000
+# Boulderhead (kb/design.txt Boulderhead moves), both hands on the mast close together, the
+# stone far out (SD3 Kevin and Duran, SoM Randi: weight in a wide low stance, a big twist, the
+# follow through carried past). The pendulum winds far back on the right and drags the stone
+# across the front to the left, the body pulled on past the hit; the back swing comes back out
+# from the left to the right; the crush lifts the stone behind the head arched back and drives
+# it down just ahead, knees deep; the spin turns the body round with the stone at arm's length,
+# leaning back against it; the drop stretches the stone straight up on the toes and slams it
+# into the ground, deeper than the crush
+ACTIONS["maul_swing"] = keyed(MAUL_SWING, [
+    dict(root=("loc", 0, 1.4, -0.86), spine=(18, -72, 6), head=(0, 40, 0),
+         upperarm_R=(40, 0, 30), forearm_R=(-10, 0, 0), upperarm_L=(-30, 0, 10),
+         forearm_L=(-50, 0, 0), thigh_R=(36, 0, 0), shin_R=(30, 0, 0), thigh_L=(-30, 0, 0),
+         shin_L=(36, 0, 0), cape=(20, 34, 0), cape_low=(14, 0, 0)),
+    dict(root=("loc", 0, -1.0, -0.94), spine=(28, 20, -4), head=(4, -12, 0),
+         upperarm_R=(-75, 0, -10), forearm_R=(0, 0, 0), upperarm_L=(-60, 0, 30),
+         forearm_L=(-20, 0, 0), thigh_L=(-56, 0, 0), shin_L=(48, 0, 0), thigh_R=(44, 0, 0),
+         shin_R=(28, 0, 0), cape=(18, -20, 0), cape_low=(14, 0, 0)),
+    dict(root=("loc", 0.8, -1.2, -0.9), spine=(26, 70, -12), head=(6, -36, 0),
+         upperarm_R=(-55, 0, -80), forearm_R=(-20, 0, 0), upperarm_L=(35, 0, -20),
+         forearm_L=(-10, 0, 0), thigh_L=(-52, 0, 0), shin_L=(44, 0, 0), thigh_R=(42, 0, 0),
+         shin_R=(26, 0, 0), cape=(24, -44, 0), cape_low=(18, 0, 0)),
+    dict(root=("loc", 0, -0.4, -0.4), spine=(14, 30, 0), upperarm_R=(-40, 0, -30),
+         forearm_R=(-30, 0, 0), upperarm_L=(-30, 0, 40), forearm_L=(-40, 0, 0),
+         thigh_L=(-16, 0, 0), thigh_R=(10, 0, 0), cape=(8, -10, 0)),
+], [(0, 0, -165), (0, 0, -90), (0, 0, -20), None])
+ACTIONS["maul_back"] = keyed(MAUL_BACK, [
+    dict(root=("loc", 0, -0.2, -0.78), spine=(18, 60, -8), head=(4, -30, 0),
+         upperarm_R=(-60, 0, -75), forearm_R=(-30, 0, 0), upperarm_L=(25, 0, -10),
+         forearm_L=(-20, 0, 0), thigh_L=(-44, 0, 0), shin_L=(40, 0, 0), thigh_R=(34, 0, 0),
+         shin_R=(26, 0, 0), cape=(18, -32, 0), cape_low=(12, 0, 0)),
+    dict(root=("loc", 0, 0.4, -0.9), spine=(26, -20, 4), head=(0, 10, 0),
+         upperarm_R=(-80, 0, 0), forearm_R=(0, 0, 0), upperarm_L=(-60, 0, 40),
+         forearm_L=(-10, 0, 0), thigh_R=(-50, 0, 0), shin_R=(46, 0, 0), thigh_L=(40, 0, 0),
+         shin_L=(28, 0, 0), cape=(12, 22, 0), cape_low=(8, 0, 0)),
+    dict(root=("loc", 0, 1.2, -0.86), spine=(22, -72, 8), head=(0, 38, 0),
+         upperarm_R=(40, 0, 30), forearm_R=(-10, 0, 0), upperarm_L=(-50, 0, -20),
+         forearm_L=(-30, 0, 0), thigh_R=(-30, 0, 0), shin_R=(34, 0, 0), thigh_L=(34, 0, 0),
+         shin_L=(28, 0, 0), cape=(20, 40, 0), cape_low=(14, 0, 0)),
+    dict(root=("loc", 0, 0.4, -0.4), spine=(8, -14, 0), upperarm_R=(-30, 0, -30),
+         forearm_R=(-30, 0, 0), upperarm_L=(-30, 0, 40), forearm_L=(-40, 0, 0),
+         thigh_R=(-12, 0, 0), thigh_L=(10, 0, 0), cape=(4, 8, 0)),
+], [(0, 0, -20), (0, 0, -100), (0, 0, -170), None])
+ACTIONS["maul_slam"] = keyed(MAUL_SLAM, [
+    dict(root=("loc", 0, 0.8, 0.4), spine=(-26, 0, 0), head=(-8, 0, 0),
+         upperarm_R=(-190, 0, 40), forearm_R=(-50, 0, 0), upperarm_L=(-182, 0, -40),
+         forearm_L=(-56, 0, 0), thigh_R=(-10, 0, 0), shin_R=(10, 0, 0), thigh_L=(8, 0, 0),
+         cape=(-24, 0, 0), cape_low=(-16, 0, 0)),
+    dict(root=("loc", 0, -1.6, -1.3), spine=(32, 0, 0), head=(12, 0, 0),
+         upperarm_R=(-36, 0, -45), forearm_R=(-4, 0, 0), upperarm_L=(-30, 0, 45),
+         forearm_L=(-6, 0, 0), thigh_R=(-58, 0, 0), shin_R=(50, 0, 0), thigh_L=(44, 0, 0),
+         shin_L=(50, 0, 0), cape=(38, 0, 0), cape_low=(28, 0, 0)),
+    dict(root=("loc", 0, -1.8, -1.35), spine=(34, 0, 0), head=(14, 0, 0),
+         upperarm_R=(-22, 0, -45), forearm_R=(-8, 0, 0), upperarm_L=(-18, 0, 45),
+         forearm_L=(-10, 0, 0), thigh_R=(-52, 0, 0), shin_R=(46, 0, 0), thigh_L=(44, 0, 0),
+         shin_L=(54, 0, 0), cape=(44, 0, 0), cape_low=(34, 0, 0)),
+    dict(root=("loc", 0, -0.8, -0.6), spine=(20, 0, 0), upperarm_R=(-34, 0, -50),
+         forearm_R=(-40, 0, 0), upperarm_L=(-26, 0, 50), forearm_L=(-44, 0, 0),
+         thigh_R=(-24, 0, 0), shin_R=(20, 0, 0), thigh_L=(16, 0, 0), shin_L=(14, 0, 0),
+         cape=(14, 0, 0), cape_low=(8, 0, 0)),
+], [(-112, 0, 0), (-92, 0, 0), (-96, 0, 0), None])
+MAUL_OUT = dict(upperarm_R=(-80, 0, -45), forearm_R=(0, 0, 0), upperarm_L=(-76, 0, 50),
+                forearm_L=(-10, 0, 0))
+ACTIONS["maul_spin"] = keyed(MAUL_SPIN, [
+    dict(root=("loc", 0, 1.0, -0.82), pivot=(0, 70, 0), spine=(16, -30, 0), head=(0, 20, 0),
+         upperarm_R=(20, 0, 0), forearm_R=(-10, 0, 0), upperarm_L=(-20, 0, 80),
+         forearm_L=(-40, 0, 0), thigh_R=(16, 0, 0), shin_R=(20, 0, 0), thigh_L=(-40, 0, 0),
+         shin_L=(44, 0, 0), cape=(-6, 30, 0)),
+    dict(MAUL_OUT, root=("loc", 0, 0, -0.86), pivot=(0, 0, 0), spine=(-10, 0, 0),
+         head=(-4, 0, 0), thigh_R=(-40, 0, 0), shin_R=(40, 0, 0), thigh_L=(18, 0, 0),
+         shin_L=(24, 0, 0), cape=(20, -30, 0), cape_low=(14, 0, 0)),
+    dict(MAUL_OUT, root=("loc", 0.6, -0.4, -0.86), pivot=(0, -70, 0), spine=(-12, 10, 0),
+         head=(-4, -10, 0), thigh_L=(-42, 0, 0), shin_L=(40, 0, 0), thigh_R=(36, 0, 0),
+         shin_R=(34, 0, 0), cape=(16, -46, 0), cape_low=(12, 0, 0)),
+    dict(root=("loc", 0, -0.2, -0.5), pivot=(0, -20, 0), spine=(10, 10, 0),
+         upperarm_R=(-40, 0, -20), forearm_R=(-30, 0, 0), upperarm_L=(-24, 0, 30),
+         forearm_L=(-40, 0, 0), thigh_L=(-16, 0, 0), thigh_R=(12, 0, 0), cape=(8, -14, 0)),
+], [(0, 0, -150), (0, 0, -80), (0, 0, -30), None])
+ACTIONS["maul_drop"] = keyed(MAUL_DROP, [
+    dict(root=("loc", 0, 0.4, 0.9), spine=(-14, 0, 0), head=(-12, 0, 0),
+         upperarm_R=(-160, 0, 40), forearm_R=(-6, 0, 0), upperarm_L=(-156, 0, -40),
+         forearm_L=(-8, 0, 0), thigh_R=(-4, 0, 0), thigh_L=(4, 0, 0), cape=(-18, 0, 0),
+         cape_low=(-12, 0, 0)),
+    dict(root=("loc", 0, -1.4, -1.4), spine=(34, 0, 0), head=(12, 0, 0),
+         upperarm_R=(-40, 0, -45), forearm_R=(-2, 0, 0), upperarm_L=(-34, 0, 45),
+         forearm_L=(-2, 0, 0), thigh_R=(-60, 0, 0), shin_R=(52, 0, 0), thigh_L=(46, 0, 0),
+         shin_L=(52, 0, 0), cape=(40, 0, 0), cape_low=(30, 0, 0)),
+    dict(root=("loc", 0, -1.6, -1.4), spine=(40, 0, 0), head=(16, 0, 0),
+         upperarm_R=(-18, 0, -45), forearm_R=(-4, 0, 0), upperarm_L=(-14, 0, 45),
+         forearm_L=(-4, 0, 0), thigh_R=(-54, 0, 0), shin_R=(48, 0, 0), thigh_L=(44, 0, 0),
+         shin_L=(50, 0, 0), cape=(48, 0, 0), cape_low=(38, 0, 0)),
+    dict(root=("loc", 0, -1.0, -0.78), spine=(30, 0, 0), head=(8, 0, 0),
+         upperarm_R=(-28, 0, -50), forearm_R=(-30, 0, 0), upperarm_L=(-22, 0, 50),
+         forearm_L=(-34, 0, 0), thigh_R=(-34, 0, 0), shin_R=(30, 0, 0), thigh_L=(24, 0, 0),
+         shin_L=(22, 0, 0), cape=(22, 0, 0), cape_low=(14, 0, 0)),
+], [(-150, 0, 0), (-92, 0, 0), (-98, 0, 0), None])
+MAUL = ("maul_swing", "maul_back", "maul_slam", "maul_spin", "maul_drop")
+
 # a pose seen in a mirror: left and right bones swap, turns about y and z and sideways moves
 # flip; the chain's left facing is the right one mirrored, so the chain hand is the near one
 # there too and stays where the game mirrors the right facing's grips (the user 2026-12-10:
@@ -908,7 +1010,7 @@ def mirrored(action):
     return [(t, {side(k): flip(v) for k, v in p.items()}) for t, p in action]
 
 
-for arc in ("chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS:
+for arc in ("chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS + MAUL:
     ACTIONS[f"{arc}_left"] = [(t + 500, p) for t, p in mirrored(ACTIONS[arc])]
 
 OWN_FRAMES = {"turn": 5, "spin": 1}
@@ -940,7 +1042,8 @@ for f in FACINGS:
     for arc in ("swing", "back", "chop", "thrust", "sweep", "stab", "back_cut", "turn",
                 "long_lunge", "held", "cleave", "broad_sweep", "reap", "back_reap", "hook",
                 "dash", "spin", "shiv", "shiv_low", "rip_back", "twist", "drag",
-                "chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS:
+                "chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS \
+            + MAUL:
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
         n = OWN_FRAMES.get(arc, 4)

@@ -388,6 +388,32 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   turn (daggers.zig run_reach, run_past, run_most). Shears owns back hits: every Shears hit from
   behind deals x2 damage (poise as normal); Dreck round 2's slip and shank keeps its slide
   and Gunk to max but no x2.
+- Boulderhead moves (the user 2026-12-10, q and a): the lights are pendulum swings, a wide side
+  swing and a back swing, the stone's weight dragging the player half a step with it, machines
+  knocked sideways along the arc into walls and each other. The heavy is the crush: the stone
+  over the top and down just ahead, breaking poise and shoving all around the impact outward
+  (close, unlike the chain's far ring); heavy2 hauls it out into one full spin round the body,
+  knocking everything outward. The charged heavy is the earthquake drop (not the recommended
+  ram): the stone raised high while held, then dropped, the ground cracking in a 3 tile line
+  ahead, toppling machines along it. Millstone roll (the agent's reading): at level 3 the drop
+  lets the stone off the mast on its rope to roll the crack's 3 tiles like a wheel, then reeled.
+  The drop's crack (the user 2026-12-10, page boulderhead and q and a): far more exaggerated,
+  a drawn fissure, much debris, slabs bursting up out of the ground behind the front, holding a
+  moment, then crumbling back (display only, no cover); refs SoM Gnome sheets, SMRPG Bowser
+  Crush and Boulder, CT Ayla's Techs and Enemy Attacks, Terranigma Various Animations and
+  Explosion; 3 ideas, each with a look per level, on a page. Picked (the user 2026-12-10,
+  page crack): b, the spikes, for all levels ("b clearly. its really nice"); the crack starts a
+  few px nearer the player; the spikes deal the damage: each spike its own hitbox, an entity
+  that hits what stands on it as it rises (the crack line itself hits nothing).
+  Millstone roll as built (the agent's picks 2026-12-10): the stone rolls out with the crack's
+  front on a hemp rope, throws each machine it meets aside once (the slam's harm, the whole poise
+  bar, so a wall or a machine behind it slams too), turns at the run's end or a wall and is
+  reeled back faster than it went; the spikes rise behind it and still strike. It hits only on
+  the way out; stone and rope read in front of every spike; dying drops it.
+  Knock slams (the user 2026-12-10, q and a): one shared rule for every move with a knock
+  (Spec.knock: the maul's, the chain's leap, whirl and slam): a machine it hurls takes a slam
+  hit meeting a wall or rock, and meeting another machine both take it; a plain stagger push
+  never slams. Billardo and "knocked into you deals extra" stay in impacts/knock-collide.
 - Well Chain moves (the user 2026-12-09, q and a): the heavy casts the hook straight out up to 3
   tiles, hooking the first thing on its line: small mobs, pots and scrap are reeled to the feet
   (staggered), a big mob pulls the player to it instead (a closing leap ending in a kick). Lights

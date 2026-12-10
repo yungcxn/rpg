@@ -1,27 +1,152 @@
-//! Boulderhead, the maul: placeholder moves on the sword's timing until its lane
+//! Boulderhead, the maul (kb/design.txt Boulderhead moves): pendulum swings, crush, spin, drop
 
 const Class = @import("../combat.zig").Class;
+const Move = @import("../combat.zig").Move;
 
-// a chain of two, armored while the stone comes down
+// px the stone's weight drags the player along a pendulum swing over its active part
+pub const drag_px = 6.0;
+// how far the pendulum's knock leans ahead against its sideways run (1: as much ahead)
+pub const knock_ahead = 0.5;
+// px from the crush's impact every machine is shoved outward
+pub const crush_radius = 26.0;
+// px a tick the crush throws what stands around its impact
+pub const crush_knock = 5.0;
+// the earthquake drop's crack: px it starts back toward the player from the stone, px it runs,
+// px a tick
+pub const crack_back = 6.0;
+pub const crack_px = 48.0;
+pub const crack_speed = 4.0;
+// its rock spikes: the first px along it, then one every px, a pair either side of it every
+// third spot, px wide at the foot by size (small, mid, tall: up to a third and two thirds of the
+// run, then tall)
+pub const spike_first = 4.0;
+pub const spike_every = 5.0;
+pub const spike_side = 3.0;
+pub const spike_widths = [3]f32{ 7, 9, 11 };
+pub const spike_heights = [3]f32{ 12, 18, 26 };
+// Millstone roll: px a tick the stone rolls out (with the crack's front) and is reeled back, px a
+// tick it throws aside what it meets, px it reaches round its middle on the ground
+pub const roll_speed = crack_speed;
+pub const reel_speed = 6.0;
+pub const roll_knock = 6.0;
+pub const roll_reach = 7.0;
+// how far its throw leans along the roll against the sideways throw (1: as much)
+pub const roll_lean = 0.3;
+
+// the swings the stone's weight carries the player along with, knocking sideways
+pub fn pendulum(m: Move) bool {
+    return switch (m) {
+        .light1, .light2, .roll_attack => true,
+        else => false,
+    };
+}
+
+// a chain of two pendulum swings, armored while the stone comes; the heavy crushes just ahead,
+// shoving all around the impact outward, the second heavy hauls the stone round in a full spin;
+// the charged heavy raises it high and drops it, the ground cracking ahead
 pub const class: Class = .{ .lights = 2, .armor = true };
 pub const moves = .{
-    .light1 = .{ .motion = .maul_swing, .reach = 22, .sweep = 32 },
-    .light2 = .{
-        .windup = 9,
-        .active = 7,
-        .recover = 18,
-        .motion = .maul_back,
-        .damage = 2,
-        .reach = 22,
-        .sweep = 34,
-        .chain_from = 16,
-        .cancel_from = 22,
+    .light1 = .{
+        .windup = 11,
+        .active = 8,
+        .recover = 22,
+        .motion = .maul_swing,
+        .damage = 3,
+        .poise = 3,
+        .reach = 30,
+        .sweep = 44,
+        .step = 0.3,
+        .stamina = 54,
+        .knock = 6,
+        .chain_from = 26,
+        .cancel_from = 32,
     },
-    .heavy = .{ .motion = .maul_slam, .reach = 24, .sweep = 34 },
-    .heavy2 = .{ .motion = .maul_spin, .reach = 24, .sweep = 40 },
-    .charge = .{ .motion = .maul_slam },
-    .charged = .{ .motion = .maul_slam, .reach = 28, .sweep = 40 },
-    .roll_attack = .{ .motion = .maul_swing },
-    .sprint_attack = .{ .motion = .maul_slam },
+    .light2 = .{
+        .windup = 12,
+        .active = 8,
+        .recover = 30,
+        .motion = .maul_back,
+        .damage = 3,
+        .poise = 3,
+        .reach = 30,
+        .sweep = 46,
+        .step = 0.3,
+        .stamina = 56,
+        .knock = 6,
+        .chain_from = 30,
+        .cancel_from = 36,
+    },
+    .heavy = .{
+        .windup = 22,
+        .active = 6,
+        .recover = 28,
+        .motion = .maul_slam,
+        .damage = 4,
+        .poise = 8,
+        .reach = 22,
+        .area = 14,
+        .step = 0.6,
+        .stamina = 60,
+        .chain_from = 32,
+        .cancel_from = 40,
+    },
+    .heavy2 = .{
+        .windup = 16,
+        .active = 12,
+        .recover = 26,
+        .motion = .maul_spin,
+        .damage = 4,
+        .poise = 8,
+        .reach = 0,
+        .area = 36,
+        .step = 0,
+        .stamina = 60,
+        .knock = 6,
+        .chain_from = 34,
+        .cancel_from = 40,
+    },
+    .charge = .{ .motion = .maul_drop },
+    .charged = .{
+        .windup = 12,
+        .active = 6,
+        .recover = 34,
+        .motion = .maul_drop,
+        .damage = 5,
+        .poise = 12,
+        .reach = 22,
+        .area = 14,
+        .step = 0,
+        .stamina = 70,
+        .cancel_from = 44,
+    },
+    .roll_attack = .{
+        .windup = 6,
+        .active = 8,
+        .recover = 22,
+        .motion = .maul_swing,
+        .damage = 2,
+        .poise = 2,
+        .reach = 26,
+        .sweep = 40,
+        .step = 1.2,
+        .stamina = 35,
+        .knock = 4.5,
+        .chain_from = 16,
+        .cancel_from = 24,
+    },
+    .sprint_attack = .{
+        .windup = 10,
+        .active = 6,
+        .recover = 26,
+        .motion = .maul_slam,
+        .damage = 3,
+        .poise = 6,
+        .reach = 24,
+        .area = 14,
+        .step = 1.6,
+        .stamina = 45,
+        .chain_from = 22,
+        .cancel_from = 30,
+    },
     .riposte = .{ .motion = .maul_slam },
 };

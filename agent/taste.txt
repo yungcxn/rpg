@@ -639,3 +639,10 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   through wrt the enemy hitbox so you dont stop inmidst of him if he is wide ... the first n
   pixels to the enemy where one needs to be within to use this, and then +m enemy hitbox width
   and then for alignment +k pixels ... else its just a dash and not a look back additional hit".
+- Boulderhead whole (2026-12-10, page boulderhead: lights, heavies, drop, hits, sounds by level
+  and facing): "graphics sounds and animation are really good. but the ground cracks can be way
+  more exaggerated with particles and a way better graphically displayed cracking with maybe
+  artifacts aswell aus dem boden rausragend". Then: 3 ideas, each per level, to pick from.
+- Boulderhead crack (2026-12-10, page crack, a tear, b spikes, c heave by level): "b clearly.
+  its really nice. but the crack should start a bit nearer to the player, some pixels. and ofc
+  the spikes must deal damage. so each spike needs a hitbox".

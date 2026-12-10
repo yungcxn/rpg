@@ -52,6 +52,8 @@ const Moon = @import("Game/Moon.zig");
 const Fallow = @import("Game/Fallow.zig");
 const Dreck = @import("Game/Dreck.zig");
 const Shears = @import("Game/Shears.zig");
+pub const Boulderhead = @import("Game/Boulderhead.zig");
+const Knocks = @import("Game/Knocks.zig");
 pub const WellChain = @import("Game/WellChain.zig");
 pub const Clouds = @import("Game/Clouds.zig");
 pub const Hedge = @import("Game/Hedge.zig");
@@ -141,6 +143,8 @@ shots: Shots = .{},
 hedge: Hedge = .{},
 well: WellChain = .{},
 shears: Shears.Run = .{},
+boulder: Boulderhead = .{},
+knocks: Knocks = .{},
 zaps: Zaps = .{},
 thunder: Thunder = .{},
 fire_circle: Fire.Circle = .{},
@@ -518,6 +522,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     const blade = WellChain.blade(self, self.player.sword_box());
     if (blade) |box| Hits.strike(self, box);
     WellChain.step(self, blade);
+    Boulderhead.step(self, blade);
     const moon = self.player.fighter() == .moon;
     if (moon and !self.blade_was_out) if (blade) |box| {
         Moon.leave_mist(self, box);
@@ -553,6 +558,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     for (self.statuses.tick(&drops)) |d| Uses.dropped(self, d);
     Uses.step(self);
     perf.lap(.world);
+    Knocks.step(self);
     Robots.step(self);
     Hedge.step(self);
     Zaps.step(self);
@@ -868,6 +874,7 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
         self.mana = combat.max_mana;
         self.wolf_time = wolf_max;
         self.statuses.clear(.player);
+        self.boulder.roll = null;
         self.sounds.insert(.respawn);
     }
 }
@@ -931,6 +938,7 @@ test {
     _ = @import("Game/Dreck.zig");
     _ = @import("Game/Shears.zig");
     _ = @import("Game/WellChain.zig");
+    _ = Boulderhead;
     _ = @import("Game/test_robots.zig");
     _ = @import("Game/test_pigeonhole.zig");
     _ = @import("Game/test_specials.zig");

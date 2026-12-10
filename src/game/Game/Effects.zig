@@ -72,7 +72,7 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
     const ground = [2]f32{ meet[0], foot + 3 };
     const z = foot - meet[1];
     const p = &self.parts;
-    const weapon: u3 = @intCast(self.player.blade_class());
+    const weapon: u4 = @intCast(self.player.blade_class());
     p.blade_hit(ground, z, weapon, look, self.player.dir == .left);
     const away = dir + std.math.pi;
     switch (w) {
@@ -97,6 +97,19 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
             else => {
                 p.spray(.tuft, ground, z, 4, away, 1.2, 0.9, 1.0);
                 p.spray(.spark, ground, z, 2, away, 0.6, 1.4, 1.0);
+            },
+        },
+        // Boulderhead: the field stone throws earth, the hoops spark and chip stone, the
+        // millstone blows flour
+        .maul => switch (look) {
+            0 => p.spray(.clod, ground, z, 5, away, 1.2, 1.0, 1.6),
+            1 => {
+                p.spray(.spark, ground, z, 3, away, 1.0, 1.6, 1.2);
+                p.spray(.shard, ground, z, 3, away, 1.2, 1.0, 1.4);
+            },
+            else => {
+                p.spray(.tuft, ground, z, 5, away, 1.6, 0.8, 1.0);
+                p.spray(.dust, ground, z, 4, away, 1.4, 0.6, 0.4);
             },
         },
         // Well Chain: the bucket hook splashes well water, the grapnel sheds rust, the magnet

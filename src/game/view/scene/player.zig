@@ -238,6 +238,9 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
         const blade_key = feet_key + if (behind) bias.sword_behind else bias.sword_front;
         if (game.player.fighter() == .chain and game.player.mode == .attack) {
             add_chain(dyn, game, me, blade_key);
+        } else if (Game.Boulderhead.rolling(game)) {
+            // shortcut: the mast is not drawn while its millstone rolls on the rope (the look is
+            // mast and stone in one), a mast alone look when the maul gets one
         } else if (sword_sprite(&game.player, game.blade_look(), me)) |sw| {
             dyn.add_keyed(sw, blade_key);
         }

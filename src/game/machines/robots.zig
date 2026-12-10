@@ -759,6 +759,28 @@ pub const Robots = struct {
         return true;
     }
 
+    /// thrown along `v` (px a tick, fading as a stagger push) by a move's knock (Game/Knocks.zig):
+    /// a free one with the plain chase staggers for it, a staggered, opened or flipped one keeps
+    /// its state; a guard, a roll or a kind's own stance holds its ground
+    pub fn hurl(r: *Robots, i: usize, v: [2]f32) bool {
+        if (!r.alive(i)) return false;
+        const c = r.row(i);
+        const own = c.blast != null or c.beam != null or c.decoy != null or c.winding;
+        switch (r.state[i]) {
+            .open, .flipped => {},
+            .stagger => r.timer[i] = @max(r.timer[i], stagger_ticks),
+            .patrol, .alert, .chase, .windup, .lunge, .recover => {
+                if (own) return false;
+                r.state[i] = .stagger;
+                r.drop_count(i);
+                r.timer[i] = stagger_ticks;
+            },
+            else => return false,
+        }
+        r.aim[i] = v;
+        return true;
+    }
+
     pub fn parried(r: *Robots, i: usize, from: [2]f32) void {
         const mid = r.middle(i);
         r.state[i] = .open;

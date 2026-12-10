@@ -66,6 +66,12 @@ pub const names = [_][]const u8{
     "daggers_snap_shears_off",
     "daggers_shear_shears_off",
     "daggers_run_shears_off",
+    "maul",
+    "maul_swing_maul",
+    "maul_back_maul",
+    "maul_slam_maul",
+    "maul_spin_maul",
+    "maul_drop_maul",
     "chain",
     "chain_lash_chain",
     "chain_back_chain",
@@ -113,7 +119,7 @@ pub const Source = std.math.IntFittingRange(0, names.len - 1);
 
 /// each look's hit (tools/art/blade_hits.zig): frames around the contact at the middle of a cell,
 /// one per weapon look (tools/art/blade_looks.zig Weapon, art.sword's weapons: both check it)
-pub const weapons = 8;
+pub const weapons = 9;
 pub const hit_frames = 3;
 pub const hit_cell_px = 48;
 

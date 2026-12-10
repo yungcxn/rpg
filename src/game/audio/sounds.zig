@@ -17,6 +17,7 @@ const moon = @import("sounds/moon.zig");
 const fallow = @import("sounds/fallow.zig");
 const dreck = @import("sounds/dreck.zig");
 const shears = @import("sounds/shears.zig");
+const maul = @import("sounds/maul.zig");
 const chain = @import("sounds/chain.zig");
 const robots = @import("sounds/robots.zig");
 const fatigue = @import("sounds/fatigue.zig");
@@ -276,6 +277,19 @@ pub const Sfx = enum {
     shears_grip,
     shears_clink,
     shears_stun,
+    maul_swing,
+    maul_back,
+    maul_crush,
+    maul_crush_land,
+    maul_spin,
+    maul_drop,
+    maul_quake,
+    maul_spike,
+    maul_grind,
+    maul_reel,
+    maul_hit,
+    maul_clink,
+    wall_slam,
     chain_lash,
     chain_back,
     chain_whirl,
@@ -331,6 +345,7 @@ const families = .{
     fallow,
     dreck,
     shears,
+    maul,
     chain,
     crab,
     places,

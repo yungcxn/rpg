@@ -48,7 +48,8 @@ or not checked, and any risk.
 - a message mid-work ("btw" or not) is a side note: answer or do it, record it, keep focus.
 - at natural breaks (a merge, a save point, a page handed over) suggest /clear with a ready
   start text (load rules, resume, what runs, what waits, the next step); /clear, never quit.
-  The start text goes into agent/handoff.txt (overwritten) and to chat (the user 2026-12-09).
+  The start text goes into agent/handoff.txt (overwritten), not into chat (the user 2026-12-10:
+  "no need to write to me what you wrote into handoff").
 
 every task:
 1. read the task and the code it touches; list every place the change must reach (callers,

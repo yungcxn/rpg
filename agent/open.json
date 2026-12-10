@@ -48,38 +48,6 @@
       ]
     },
     {
-      "id": "maul-class",
-      "title": "maul class and its perk: Boulderhead Millstone roll",
-      "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
-      "after": [],
-      "notes": [],
-      "est": 600,
-      "begun": "2026-12-09 02:40",
-      "subs": [
-        {
-          "id": "combat-maul",
-          "title": "maul class: motions, 3 level blades, sounds, wall slam, armor",
-          "state": "ready",
-          "notes": [
-            "levels field stone, hooped stone, millstone (weapon-levels-4 merged in 12-09)",
-            "band rows 48-63 cols 104-207; weight field exists",
-            "plan agent/scratch/weapon-levels-4.txt; looks agent/drafts/weapon-look-4"
-          ]
-        },
-        {
-          "id": "perk-millstone-roll",
-          "title": "class perk: Boulderhead Millstone roll on the charged heavy",
-          "state": "ready",
-          "notes": [
-            "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-            "the stone rolls 3 tiles on its rope, knocks all aside, reeled back; art and sounds"
-          ]
-        }
-      ]
-    },
-    {
       "id": "combat-spear",
       "title": "spear class: 5 body motions, 3 level blades, sounds, push-apart",
       "topic": "weapons",
@@ -631,7 +599,7 @@
           "notes": [
             "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
             "audit agent/drafts/lost-work.txt",
-            "Billardo perk after; now only the crab's freewheel bowls a partner"
+            "12-10: Game/Knocks.zig slams what a Spec.knock hurls; left: into you, Billardo"
           ]
         },
         {
@@ -1606,6 +1574,15 @@
             "the user 2026-12-10: combat only, visual and gameplay; by then every weapon animated",
             "each finding becomes a sub of this job, fixed in the same run"
           ]
+        },
+        {
+          "id": "charge-flash",
+          "title": "holding into a charge shows the light's slash frame for 2 ticks first (every class)",
+          "state": "ready",
+          "notes": [
+            "seen 2026-12-10 in the maul drop clip; ctl trace rusty: light1 frame=1 two ticks",
+            "Player.attack_tick switches at mode_ticks == windup, after the slash phase began"
+          ]
         }
       ]
     },
@@ -1649,7 +1626,6 @@
       "at": "2026-12-07 02:15",
       "after": [
         "combat-spear",
-        "maul-class",
         "combat-fix"
       ],
       "notes": [

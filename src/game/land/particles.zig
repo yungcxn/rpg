@@ -70,6 +70,8 @@ pub const Kind = enum(u8) {
     paint,
     sap,
     flame,
+    crack,
+    crack_up,
 };
 
 // a palette color and a shape in one byte
@@ -325,6 +327,24 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .glow = true,
         .sway = 2,
         .wind = 0.015,
+    },
+    // the ground split by Boulderhead's drop: a dark zig-zag on the ground, `\` and `/` pieces in
+    // turn, lying there a while and fading out through the earth's colours
+    .crack = .{
+        .steps = &.{
+            look(.ink, .slash), look(.ink, .slash), look(.wine, .slash), look(.rust, .dot),
+        },
+        .life = .{ 70, 90 },
+        .gravity = 0,
+        .grip = 0,
+    },
+    .crack_up = .{
+        .steps = &.{
+            look(.ink, .lash), look(.ink, .lash), look(.wine, .lash), look(.rust, .dot),
+        },
+        .life = .{ 70, 90 },
+        .gravity = 0,
+        .grip = 0,
     },
     // a lick of flame off a burning body: shoots up fast, hot white to sand to red, gone in a
     // blink (many of them read as fire, not as embers)
@@ -649,7 +669,7 @@ pub const Pool = struct {
     }
 
     // a blade look's hit at `at`, `z` up: the pick holds the weapon, its look and the facing
-    pub fn blade_hit(self: *Pool, at: [2]f32, z: f32, weapon: u3, level: u2, mirrored: bool) void {
+    pub fn blade_hit(self: *Pool, at: [2]f32, z: f32, weapon: u4, level: u2, mirrored: bool) void {
         if (self.n == max) return;
         self.emit(.blade_hit, at, z, .{ 0, 0, 0 });
         const hit: HitPick = .{ .weapon = weapon, .level = level, .mirrored = mirrored };
@@ -791,7 +811,7 @@ pub const Pool = struct {
     }
 };
 
-const HitPick = packed struct(u8) { weapon: u3, level: u2, mirrored: bool, rest: u2 = 0 };
+const HitPick = packed struct(u8) { weapon: u4, level: u2, mirrored: bool, rest: u1 = 0 };
 
 // a blade hit's frame now, its cell's middle on the particle
 fn hit_sprite_at(self: *const Pool, i: usize, at: [2]f32) art.Sprite {
