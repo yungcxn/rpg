@@ -593,4 +593,5 @@ test {
     _ = robot;
     _ = fatigue;
     _ = @import("scene/vampire_eyes.zig");
+    _ = @import("scene/chain.zig");
 }

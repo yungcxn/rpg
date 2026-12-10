@@ -139,7 +139,7 @@ const all = [7][levels]Look{
 // links run live from the hand to it (view/scene/chain.zig). 1 the well's plain iron J hook,
 // 2 the bucket's hoop hammered into a grapnel, rust bright at the barbs, 3 an old world crane
 // magnet, a red painted horseshoe whose poles hum bright
-pub const chain_len = 21;
+const chain_len = @import("blade_room").chain_len;
 // u past the chain's end the longest head reaches: no spec length ever stretches a head
 const chain_head = 8;
 

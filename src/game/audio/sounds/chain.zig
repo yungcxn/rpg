@@ -1,0 +1,193 @@
+//! chip recipes of the Well Chain: air cut by a heavy head, links rattling, iron meeting iron
+
+const recipe = @import("recipe.zig");
+
+const Seg = recipe.Seg;
+const tremolo = recipe.tremolo;
+
+// the links run through the hand: a bright noise band the tremolo chops into a rattle
+fn rattle(comptime dur: f32, comptime vol: f32, comptime vol_end: f32) Seg {
+    return .{
+        .wave = .noise,
+        .dur = dur,
+        .freq = 7000,
+        .freq_end = 5200,
+        .vol = vol,
+        .vol_end = vol_end,
+        .soft = 0.6,
+    };
+}
+
+// the lash: a low heavy whoosh as the head comes round, the links rattling after it
+pub const chain_lash: []const Seg = &([_]Seg{
+    .{
+        .wave = .noise,
+        .dur = 0.06,
+        .freq = 900,
+        .freq_end = 2600,
+        .vol = 0.04,
+        .vol_end = 0.17,
+        .soft = 0.35,
+    },
+    .{ .wave = .noise, .dur = 0.08, .freq = 2600, .freq_end = 1200, .vol = 0.17, .soft = 0.3 },
+} ++ tremolo(rattle(0.12, 0.08, 0.01), 34, 0.8));
+
+// the back lash: the same whoosh a fifth lower, coming back across
+pub const chain_back: []const Seg = &([_]Seg{
+    .{
+        .wave = .noise,
+        .dur = 0.06,
+        .freq = 650,
+        .freq_end = 1800,
+        .vol = 0.04,
+        .vol_end = 0.17,
+        .soft = 0.3,
+    },
+    .{ .wave = .noise, .dur = 0.08, .freq = 1800, .freq_end = 850, .vol = 0.17, .soft = 0.28 },
+} ++ tremolo(rattle(0.1, 0.07, 0.01), 30, 0.8));
+
+// a turn of the whirl: the head swinging past the ear, rising and falling once
+pub const chain_whirl: []const Seg = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.08,
+        .freq = 700,
+        .freq_end = 1900,
+        .vol = 0.03,
+        .vol_end = 0.13,
+        .soft = 0.3,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.1,
+        .freq = 1900,
+        .freq_end = 800,
+        .vol = 0.13,
+        .vol_end = 0.02,
+        .soft = 0.3,
+        .vibrato_hz = 22,
+        .vibrato = 0.2,
+    },
+};
+
+// the cast: a short throw, then the chain paying out link by link, slowing as it runs out
+pub const chain_cast: []const Seg = &([_]Seg{
+    .{
+        .wave = .noise,
+        .dur = 0.04,
+        .freq = 1500,
+        .freq_end = 4000,
+        .vol = 0.05,
+        .vol_end = 0.15,
+        .soft = 0.45,
+    },
+} ++ tremolo(rattle(0.1, 0.12, 0.08), 45, 0.85) ++
+    tremolo(rattle(0.14, 0.08, 0.01), 28, 0.85));
+
+// the reel: drawn in hand over hand, three hauls of rattling links
+pub const chain_reel: []const Seg = &(tremolo(rattle(0.07, 0.1, 0.04), 40, 0.8) ++
+    [_]Seg{.{ .wave = .noise, .dur = 0.04, .freq = 3000, .vol = 0, .soft = 0.5 }} ++
+    tremolo(rattle(0.07, 0.1, 0.04), 40, 0.8) ++
+    [_]Seg{.{ .wave = .noise, .dur = 0.04, .freq = 3000, .vol = 0, .soft = 0.5 }} ++
+    tremolo(rattle(0.08, 0.09, 0.01), 36, 0.8));
+
+// the slam lets go: the charge already holds the head up, so its release is the chain snapping
+// over the top, a short whip crack the landing thump follows at once
+pub const chain_slam: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.02, .freq = 2500, .freq_end = 9000, .vol = 0.06, .vol_end = 0.2 },
+    .{ .wave = .noise, .dur = 0.04, .freq = 9000, .freq_end = 4000, .vol = 0.2, .soft = 0.6 },
+};
+
+// the slam lands: the head drives into the ground, a deep thump, the chain crashing down after
+pub const chain_slam_land: []const Seg = &([_]Seg{
+    .{ .wave = .noise, .dur = 0.015, .freq = 3500, .freq_end = 1200, .vol = 0.3, .soft = 0.4 },
+    .{
+        .wave = .triangle,
+        .dur = 0.12,
+        .freq = 110,
+        .freq_end = 48,
+        .vol = 0.42,
+        .vol_end = 0.08,
+        .detune = 30,
+        .attack = 0.004,
+    },
+} ++ tremolo(rattle(0.16, 0.1, 0.01), 32, 0.85));
+
+// the hook takes hold: a hard bite of iron and the chain snapping taut with a short ring
+pub const chain_hook: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.012, .freq = 8000, .vol = 0.22, .soft = 0.6 },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.03,
+        .freq = 520,
+        .freq_end = 380,
+        .vol = 0.2,
+        .detune = 25,
+        .attack = 0.002,
+    },
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.12,
+        .freq = 1250,
+        .freq_end = 1180,
+        .vol = 0.07,
+        .vol_end = 0.01,
+        .detune = 15,
+    },
+};
+
+// the leap rides the chain: a rush of air rising, the links singing taut
+pub const chain_leap: []const Seg = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.14,
+        .freq = 800,
+        .freq_end = 3200,
+        .vol = 0.04,
+        .vol_end = 0.15,
+        .soft = 0.35,
+    },
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.12,
+        .freq = 900,
+        .freq_end = 1300,
+        .vol = 0.05,
+        .vol_end = 0.01,
+        .vibrato_hz = 30,
+        .vibrato = 0.04,
+    },
+};
+
+// a head landing on a mob: a heavy iron clank, the links slapping after it
+pub const chain_hit: []const Seg = &([_]Seg{
+    .{ .wave = .noise, .dur = 0.012, .freq = 6000, .freq_end = 2500, .vol = 0.24, .soft = 0.5 },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.05,
+        .freq = 310,
+        .freq_end = 220,
+        .vol = 0.26,
+        .detune = 35,
+        .attack = 0.002,
+    },
+    .{ .wave = .triangle, .dur = 0.06, .freq = 140, .freq_end = 90, .vol = 0.14 },
+} ++ tremolo(rattle(0.08, 0.06, 0.01), 30, 0.8));
+
+// a blow a guard turns: the head glancing off iron, a bright ring that dies quick
+pub const chain_clink: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.01, .freq = 8500, .vol = 0.14, .soft = 0.6 },
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.11,
+        .freq = 1900,
+        .freq_end = 1750,
+        .vol = 0.09,
+        .detune = 22,
+    },
+};

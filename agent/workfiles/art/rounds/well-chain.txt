@@ -30,3 +30,29 @@ px bladespec on the chain bodies, angles by hand (hangs back, lags on the slash,
 overshoots, hangs). Fit to the 80 px cell (l10 r22 u12 d20) and the up facing's feet rule with
 agent/scratch/chain/fit.py before the tests: behind angles steep, up facing never hangs down.
 weak: the bucket hook is tiny at 1x (known since weapon-look-4: reads at 2x).
+
+draw round 1 (chain-draw): the pack carries each chain spec frame's hand and angle (Pack.grips,
+tools/derive/bladepack.zig); view/scene/chain.zig lays a link every 2.5 px on a curve from the
+hand to the head (flat ring 2 px light, edge on 1 px dark, each over an ink plus), slack by phase
+3 1 0 2 5; WellChain.head moves the head live (cast line, reel catch, leap hold, slam ring) and
+the contact frame's head is shifted there. Looked at headless captures (agent/scratch/chain
+live.png, live2.png): the lash whips straight at contact, the cast's line runs out, the slam
+lies stretched 48 px, the whirl circles. Not seen yet: the reel and leap with a real catch.
+
+review round 1 (chain-review, page agent/pages/2026-12-10-well-chain): in game at level 1 (no
+tree twig yet: levels shown as the drawn head and smear frames), captures by
+agent/scratch/chain/page/gen.py (ctl: dev, weapon chain; robot 0's home by tp 21 23: stand at
+23 23 for the reel, 24 23 for the leap, walk down 10 px to its row, face left; let the camera
+settle 40 ticks before the first shot). Sounds: zig build listen, tests/chain.zig.
+verdict: (waits)
+verdict round 1 (the user 2026-12-10): "really nice", but the sleeve shows where the hand is
+not. Cause: the left body was the right pose turned round (the free arm near), the game draws
+the chain from the right grip mirrored. Fix (only that): player.py mirrored() renders the
+chain's left facing as the mirrored pose; CHAIN_FREE keeps the free hand low at the side; the
+leap takes the cast's grips (its forward hand). Measured with agent/scratch/chain/armcheck.py
+and armcheck_run.py (shots with an arm hidden: visible arm px and the grip's distance to them):
+every frame of right, left and down within 1 px of the chain arm; up hides the hand behind
+the back on some frames (true occlusion). Self rating: hands and chain now agree everywhere;
+the left facing reads as the right mirrored, lit from the upper left; the weak spot left is
+the up facing, mostly cape, as on every arc.
+never again: a live weapon drawn from mirrored grips on a left body that is not the mirror.

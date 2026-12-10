@@ -126,7 +126,20 @@ pub const FeetUp = i6;
 pub const Frame = struct { tx: u8, ty: u8, w: u8, h: u8, cell_tx: u8, cell_ty: u8 };
 pub const Table = [names.len][looks][facings.len][max_frames]Frame;
 pub const Hits = [weapons][looks][hit_frames]Frame;
-pub const Pack = struct { blades: Table, hits: Hits };
+
+/// Well Chain's specs: each frame's hand and angle (spec px in the body's 48 px frame,
+/// degrees), where the live links start and from which the head hangs (view/scene/chain.zig)
+pub const chain_specs = [_][]const u8{
+    "chain",
+    "chain_lash_chain",
+    "chain_back_chain",
+    "chain_whirl_chain",
+    "chain_cast_chain",
+    "chain_slam_chain",
+};
+pub const Grip = struct { x: i8, y: i8, ang: i16 };
+pub const Grips = [chain_specs.len][facings.len][max_frames]Grip;
+pub const Pack = struct { blades: Table, hits: Hits, grips: Grips };
 
 // a lazy decl, not a comptime block: tools/derive/bladepack.zig imports this for the names and
 // the layout alone
@@ -142,4 +155,16 @@ pub fn frame(s: Source, look: Look, facing: usize, f: usize) Frame {
 
 pub fn hit(weapon: usize, look: Look, f: usize) Frame {
     return pack.hits[weapon][look][f];
+}
+
+// a source's row in the grips, null: not a chain spec
+const grip_rows = blk: {
+    var out: [names.len]?u8 = @splat(null);
+    for (chain_specs, 0..) |name, k| out[source(name)] = k;
+    break :blk out;
+};
+
+pub fn grip(s: Source, facing: usize, f: usize) ?Grip {
+    const row = grip_rows[s] orelse return null;
+    return pack.grips[row][facing][f];
 }

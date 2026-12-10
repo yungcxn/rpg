@@ -148,8 +148,9 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool, view_h: f32) usi
 
     const vessel = game.tree.stamina_max;
     n += left_hand(out[n..], game, @floatFromInt(left_x_for(hearts, vessel)));
-    if (shows_sign(game.player.shape())) {
-        const sign = h.sign(@backingInt(game.player.weapon));
+    const sign = h.sign(@backingInt(game.player.weapon));
+    // shortcut: the four new classes have no sign drawn yet, none shows; combat-bag-hooks
+    if (shows_sign(game.player.shape()) and sign.class < art.weapon_sign.len) {
         const sign_cell = art.weapon_sign[sign.class][@backingInt(sign.pose)];
         const sign_x: f32 = @floatFromInt(sign_x_for(hearts, vessel));
         out[n] = art.hud(sign_x, row_y + shadow_dy, art.ground_shadow[0]);

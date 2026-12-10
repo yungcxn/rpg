@@ -14,6 +14,7 @@ const held_lantern = Lantern.held_lantern;
 const carry = @import("carry.zig");
 const rewind = @import("rewind.zig");
 const vampire_eyes = @import("vampire_eyes.zig");
+const chain = @import("chain.zig");
 const Dir = art.Dir;
 
 // the body's 48 px frame in the overlay: its corner from the body cell
@@ -27,9 +28,19 @@ comptime {
 }
 
 fn sword_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.Sprite {
+    return blade_at(p, look, me, p.swing_phase(), .{ 0, 0 });
+}
+
+// the blade's frame of `phase`, moved by `shift` px (a chain head the game holds elsewhere)
+fn blade_at(
+    p: *const Player,
+    look: art.sword.BladeLook,
+    me: art.Sprite,
+    phase: u32,
+    shift: [2]f32,
+) ?art.Sprite {
     // a scroll is read aloud, no blade comes out (the body strips hold the roll)
     if (p.mode != .attack or p.fighter() == .strikes or p.shape().arms or p.casts()) return null;
-    const phase = p.swing_phase();
     const shown = art.sword.frame(p.blade_block(), p.smeared(), look, p.dir, phase) orelse
         return null;
     var c: art.Cell = @bitCast(shown.cell);
@@ -38,8 +49,8 @@ fn sword_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?ar
     const corner = cell_corner(p, me);
     const box_w = @as(u32, shown.w) * tile_px;
     const box_x = if (c.flip) room.cell_px[0] - shown.at[0] - box_w else shown.at[0];
-    const x = corner[0] + @as(f32, @floatFromInt(box_x));
-    const y = corner[1] + @as(f32, @floatFromInt(shown.at[1]));
+    const x = corner[0] + @as(f32, @floatFromInt(box_x)) + @round(shift[0]);
+    const y = corner[1] + @as(f32, @floatFromInt(shown.at[1])) + @round(shift[1]);
     const s = art.sprite(x, y, @bitCast(c), shown.w, shown.h);
     const feet = box_feet(shown);
     const feet_x: pack.FeetX = @intCast(if (c.flip) -feet[0] else feet[0]);
@@ -215,17 +226,73 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
         const body = carry.body(game, me) orelse game.player.drawn(me);
         dyn.add_keyed(body, feet_key);
         vampire_eyes.add(dyn, game, body, feet_key);
-        if (sword_sprite(&game.player, game.blade_look(), me)) |sw| {
-            const side = game.player.dir == .left or game.player.dir == .right;
-            const behind = game.player.dir == .up or (side and game.player.swing_phase() == 0);
-            const shift = if (behind) bias.sword_behind else bias.sword_front;
-            dyn.add_keyed(sw, feet_key + shift);
+        const side = game.player.dir == .left or game.player.dir == .right;
+        const behind = game.player.dir == .up or (side and game.player.swing_phase() == 0);
+        const blade_key = feet_key + if (behind) bias.sword_behind else bias.sword_front;
+        if (game.player.fighter() == .chain and game.player.mode == .attack) {
+            add_chain(dyn, game, me, blade_key);
+        } else if (sword_sprite(&game.player, game.blade_look(), me)) |sw| {
+            dyn.add_keyed(sw, blade_key);
         }
         if (held_lantern(game, me)) |s| dyn.add(s);
         if (game.carry) |i| carry.add_object(dyn, game, me, feet_key, i);
     }
 
     return wade;
+}
+
+// Well Chain (view/scene/chain.zig): the links from the hand along the frame's angle to the
+// head, or to the head the game holds (the cast's line, the catch, the leap's hold, the slam's
+// ring), the contact frame's head moved there; slack hangs most at the ends of a swing
+const head_hook_px = 5;
+const contact_phase = 2;
+const pull_frame = 4;
+const slack = [_]f32{ 3, 1, 0, 2, 5 };
+const slam_rest_slack = 3;
+
+fn add_chain(dyn: *Dynamic, game: *const Game, me: art.Sprite, key: f32) void {
+    const p = &game.player;
+    const look = game.blade_look();
+    const phase = p.swing_phase();
+    const grip_frame = if (p.move == .reel) pull_frame else phase;
+    const held = grip_at(p, me, grip_frame) orelse return;
+    var head = held.head;
+    var sag = slack[@min(phase, slack.len - 1)];
+    var shift = [2]f32{ 0, 0 };
+    var head_phase = phase;
+    if (Game.WellChain.head(game)) |tip| {
+        const away = Game.facing_vec(p.dir);
+        head = .{ tip[0] - away[0] * head_hook_px, tip[1] - away[1] * head_hook_px };
+        head_phase = contact_phase;
+        const resting = p.move == .charged and phase > contact_phase;
+        sag = if (resting) slam_rest_slack else 0;
+        const drawn = (grip_at(p, me, contact_phase) orelse return).head;
+        shift = .{ head[0] - drawn[0], head[1] - drawn[1] };
+    }
+    chain.add(dyn, .{ .hand = held.hand, .head = head, .sag = sag }, look, key);
+    if (blade_at(p, look, me, head_phase, shift)) |sw| dyn.add_keyed(sw, key);
+}
+
+// a chain frame's hand in the world and where its head starts, the left facing mirrored
+fn grip_at(p: *const Player, me: art.Sprite, frame: u32) ?struct { hand: [2]f32, head: [2]f32 } {
+    const facing: usize = switch (p.dir) {
+        .right, .left => 0,
+        .down => 1,
+        .up => 2,
+    };
+    const grip = pack.grip(p.blade_block(), facing, frame) orelse return null;
+    const flip = p.dir == .left;
+    const corner = cell_corner(p, me);
+    const cell_x = @as(f32, @floatFromInt(@as(i32, room.left) + grip.x)) + 0.5;
+    const cell_w: f32 = @floatFromInt(room.cell_px[0]);
+    const hand = [2]f32{
+        corner[0] + if (flip) cell_w - cell_x else cell_x,
+        corner[1] + @as(f32, @floatFromInt(@as(i32, room.up) + grip.y)) + 0.5,
+    };
+    const deg: f32 = @floatFromInt(if (flip) 180 - @as(i32, grip.ang) else grip.ang);
+    const rad = deg * std.math.pi / 180;
+    const len = room.chain_len;
+    return .{ .hand = hand, .head = .{ hand[0] + @cos(rad) * len, hand[1] + @sin(rad) * len } };
 }
 
 pub fn add_ripple(dyn: *Dynamic, game: *const Game, look: View) void {

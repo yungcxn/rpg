@@ -16,6 +16,7 @@ const leopard = @import("sounds/leopard.zig");
 const moon = @import("sounds/moon.zig");
 const fallow = @import("sounds/fallow.zig");
 const dreck = @import("sounds/dreck.zig");
+const chain = @import("sounds/chain.zig");
 const robots = @import("sounds/robots.zig");
 const fatigue = @import("sounds/fatigue.zig");
 const hedge = @import("sounds/hedge.zig");
@@ -264,6 +265,17 @@ pub const Sfx = enum {
     dreck_clink,
     gunk_take,
     gunk_misfire,
+    chain_lash,
+    chain_back,
+    chain_whirl,
+    chain_cast,
+    chain_reel,
+    chain_slam,
+    chain_slam_land,
+    chain_hook,
+    chain_leap,
+    chain_hit,
+    chain_clink,
     chaff_whisk,
     sniff,
     lock_scatter,
@@ -307,6 +319,7 @@ const families = .{
     moon,
     fallow,
     dreck,
+    chain,
     crab,
     places,
     tripod,

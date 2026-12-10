@@ -785,7 +785,8 @@ pub const Robots = struct {
     }
 
     /// a hooked machine (Well Chain's reel) drawn `px` this tick toward `to`, held staggered
-    /// for `ticks` more once the reel lets go
+    /// for `ticks` more once the reel lets go; one already reeling off balance or knocked
+    /// blind stays as it is (a grazer dragged off its lawn goes blind once)
     pub fn reel(
         r: *Robots,
         i: usize,
@@ -794,7 +795,10 @@ pub const Robots = struct {
         ticks: u8,
         solid: *const grid.Solid,
     ) void {
-        r.state[i] = .stagger;
+        switch (r.state[i]) {
+            .stagger, .open, .flipped, .blind => {},
+            else => r.state[i] = .stagger,
+        }
         r.timer[i] = @max(r.timer[i], ticks);
         r.aim[i] = .{ 0, 0 };
         const mid = r.middle(i);
