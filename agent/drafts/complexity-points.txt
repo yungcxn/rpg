@@ -66,20 +66,6 @@ code sections are only the start of their files.
 - px/page/ is the forms' review strips (cannon cyborg punch saber vampire werewolf), not a
   page: name it forms/ or strips/
 
-== folder src/engine
-- renderers/ is plural for one renderer and holds one file plus vk/: by the x/ rule it is
-  vk.zig (now VkRenderer.zig) + vk/ beside Renderer.zig, or render/ holding Renderer.zig and vk/
-- vk/spirv/ holds zig shader sources, not spirv: name it shaders/; it also holds math the cpu
-  shares (wind.zig used by particles and sound, sun.zig by tests, normals.zig by the sheet bake):
-  wind.zig at engine top, since a newcomer looks for the wind outside the shaders
-- util/fct.zig and util/hack.zig are unintuitive names for comptime map and type helpers:
-  comptime/ or meta.zig; util/env.zig (24) and util/io.zig (15) are two process globals: one
-  globals.zig
-- audio/ mixes the output chain (Audio Mixer Limiter adpcm synth pan meter) with live sound
-  generators (bed call cricket rustle: bird song, owl, fox): group them as audio/live/
-- test and replay support is spread: capture.zig, frame_stats.zig, Ctl.zig at the top,
-  Probe.zig in vk/: a dev/ folder (capture, frame_stats, Ctl) shows what ships and what checks
-
 == folder src/game
 - the stated layering disagrees with itself: README "layout" and kb/design.txt put ui on top
   with view and dev, agent/tools/layers.zig ranks ui with the systems (1); pick one (ui is
@@ -223,20 +209,6 @@ code sections are only the start of their files.
 - scene/vampire_eyes.zig (476 lines) draws the vampire's whole face: name it vampire.zig
 - scene/dynamic.zig and scene/frames.zig say nothing: dynamic is the sorted moving sprites,
   frames the actors' shared timings: name by what they hold (sorted.zig, timings.zig)
-
-== code build.zig
-- one 430 line build fn: split it into a few fns per area (asset bakes, engine and game
-  modules, tool steps, tests) so a reader finds a step without scrolling the whole file
-- blob imports repeated per module: game and sim each list the same eight
-  addAnonymousImport lines, sim_host five of them, and blade_pack is added later in its
-  own loop (line ~330): one table of (name, file) applied in one loop over the modules
-- test modules made three ways: sheet.zig gets a second module for its tests,
-  menu_tool_mod is the exe's module reused (its test only imports leak into the exe), blob
-  a copy with a target: one rule (the exe module, or always a test twin)
-- four copies of one tool step: px, flora, loud and listen each repeat exe, install,
-  run, setCwd, addPassthruArgs and step: one helper taking name, root, imports and text
-- two spellings of one mode: `.fast`, `.debug` above, `.ReleaseFast`,
-  `.ReleaseSafe` here (std keeps the old names as aliases): use the new tags only
 
 == code src/game/player/Player.zig
 - 880 lines, three jobs in one type: movement and collision, the attack state machine,

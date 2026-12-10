@@ -1,5 +1,7 @@
 //! texel fetch from a sampled uint image without a sampler
 
+// FIXME: Image/texel and ImageF/texel_f are one type and one fn twice, differing only in the
+// sample type: one Image(T) and texel(T, ...) over u32 and f32
 pub const Image = @SpirvType(.{ .image = .{
     .usage = .{ .sampled = u32 },
     .format = .unknown,

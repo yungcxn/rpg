@@ -45,6 +45,9 @@ fn long_name(comptime field: []const u8) []const u8 {
     }
 }
 
+// FIXME: short options (short_of, set_shorts, -abc, -sv, the short decl: ~40 lines and their
+// test lines) have no user: main.zig, the only caller, declares no short. Cut them; and `--`
+// accepts nothing after it, so it can go too
 fn short_of(comptime T: type, comptime field: []const u8) ?u8 {
     if (!@hasDecl(T, "short") or !@hasField(@TypeOf(T.short), field)) return null;
     return @field(T.short, field);

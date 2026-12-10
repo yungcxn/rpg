@@ -32,6 +32,9 @@ const feet_out = @extern(*addrspace(.output) f32, .{
     .decoration = .{ .location = 4 },
 });
 
+// FIXME: a near copy of scene_vertex.zig: the quad corner from vertex_index, the size in px,
+// the animation phase and the Quad word packed by eight put calls: one shared fn (corner,
+// quad of a sprite) in sprite.zig both vertex shaders call, so a new Quad bit lands in both
 export fn main() callconv(.spirv_vertex) void {
     const s = sprites.items[spv.instance_index - 1];
     const vid = spv.vertex_index;

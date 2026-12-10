@@ -453,6 +453,8 @@ fn pace_offscreen(self: *@This()) void {
     self.next_frame_s = @max(self.next_frame_s + offscreen_frame_s, now);
 }
 
+// FIXME: three catch return error.GenericError below drop the real error (device lost, out of
+// memory): pass the Error on (see Renderer.RenderReturn); self.fit() is also computed twice
 pub fn render(self: *@This(), frame: Renderer.Frame) Renderer.RenderReturn {
     defer if (self.base.mode == .offscreen) self.pace_offscreen();
     const framebuffer = Base.framebuffer_size(self.base.window);

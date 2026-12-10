@@ -8,6 +8,8 @@ const ZVkError = util.ZVkError;
 graphics: ?u32 = null,
 present: ?u32 = null,
 
+// FIXME: an allocated ArrayList for a set of at most two ids (graphics, present): return a
+// fixed [2]u32 and a count, so FeatDeviceCreateInfo's alloc chain goes with it
 pub fn alloc_unique_set(
     self: @This(),
     alloc: std.mem.Allocator,

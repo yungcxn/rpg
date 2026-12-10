@@ -7,6 +7,9 @@ const env = @import("util/env.zig");
 
 pub const Stats = frame_stats.Stats;
 
+// FIXME: a front over one backend: 12 one line forwarders (poll, render, view, key_down, pad,
+// seconds ...) and a Backend alias with no second backend in sight. Keep this file as the
+// shared types (Sprite, Frame, Config, Fit) and let the vulkan file be the Renderer itself
 const Backend = @import("renderers/VkRenderer.zig");
 const BackendError = Backend.Error;
 
@@ -66,6 +69,9 @@ pub const Frame = struct {
     gust: f32 = 1,
 };
 
+// FIXME: keys, the pad, poll and the clock are the window's, not the renderer's: a platform
+// file (glfw window, input, seconds) beside the renderer, which then only draws; main and
+// player/input.zig ask the platform for keys
 pub const Key = enum {
     w,
     a,
@@ -127,6 +133,8 @@ pub const Pad = struct {
 
 backend: Backend,
 
+// FIXME: ShouldClose is never returned and GenericError swallows the vulkan error (device lost
+// arrives as GenericError, so main's crash log cannot name it): render returns Error!void
 pub const RenderReturn = error{
     GenericError,
 }!enum {

@@ -135,6 +135,8 @@ pub fn record_command_buffer(
     c.vkCmdDraw(cmd, 6, draw.instances, 0, 0);
     c.vkCmdEndRendering(cmd);
 
+    // FIXME: two back to back barrier calls (here, and the shadow's to_sampled before the
+    // gbuffer's to_attachment): one vkCmdPipelineBarrier2 with both image barriers each
     to_sampled(cmd, t.gbuf.img);
     to_attachment(cmd, img);
     const light_attachments = [_]c.VkRenderingAttachmentInfo{attachment(img_view, draw.clear)};

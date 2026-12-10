@@ -104,6 +104,10 @@ pub const SupportDetails = struct {
 
 const offscreen_format = c.VK_FORMAT_B8G8R8A8_UNORM;
 
+// FIXME: Data is two things behind a len check: a real swap chain and the offscreen images
+// (owned), each branch in deinit; and it copies device, phys_device, qf_ids, surface, window
+// from Base (offscreen even stores Base's undefined capabilities). The file is the swap chain
+// type (zig rules), offscreen targets their own small type, both take *const Base
 pub const Data = struct {
     swap_chain: c.VkSwapchainKHR,
     imgs: []c.VkImage,
@@ -153,6 +157,9 @@ pub const Data = struct {
                 c.vkCreateImageView(device, &img_v_ci, null, &img_views[i]),
             );
 
+            // FIXME: bug: this errdefer sits after the last try of its iteration, so it never
+            // runs; a failed view leaks the earlier ones: one errdefer before the loop over
+            // the views made so far
             errdefer {
                 for (img_views, 0..i) |iv, _| {
                     c.vkDestroyImageView(device, iv, null);

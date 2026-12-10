@@ -24,6 +24,8 @@ pub const max_lift = 80;
 pub const max_sun_shadow = 2.5;
 pub const shadow_margin = [2]u32{ 200, 64 };
 // the biggest view (Renderer.max_view): 420 wide at 21:9, 240 high at 4:3
+// FIXME: max_view is stated twice (here and Renderer.max_view, a comptime check in
+// VkRenderer keeps them equal): Renderer takes this one, the check goes
 pub const max_view = [2]u32{ 420, 240 };
 pub const shadow_w = max_view[0] + 2 * shadow_margin[0];
 pub const shadow_h = max_view[1] + 2 * shadow_margin[1];
@@ -121,6 +123,8 @@ pub const Light = extern struct {
     radius: f32,
     color: u32,
     height: f32 = 16,
+    // FIXME: three pads kept only so old capture files still read: bump capture.version and
+    // drop them (12 of 32 bytes a light in every frame and capture)
     pad_a: f32 = 0,
     pad_b: f32 = 0,
     pad_c: f32 = 0,
@@ -206,6 +210,9 @@ pub const Lights = extern struct {
     remaps: Remaps,
 };
 
+// FIXME: Push.flags is laid out by loose shift constants (bits 0..4 flags, 5..7 gust, 8..11
+// clear, 12..15 fog, 16..31 glow) packed by hand in VkRenderer.render, so a new field can
+// overlap one unseen: a packed struct(u32) Flags read with get() as Cell and Size already are
 // an impact frame: the whole frame in ink and snow (a big hit's flash)
 pub const flag_impact: u32 = 1;
 pub const flag_no_shadows: u32 = 2;

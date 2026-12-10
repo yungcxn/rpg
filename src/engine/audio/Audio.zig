@@ -11,6 +11,9 @@ const Audio = @This();
 const latency_us = 40_000;
 const queue_len = 32;
 const call_queue_len = 16;
+// FIXME: three ways to one api: these eight re-export Mixer's names (the game uses Audio.Room,
+// Audio.Bed ...), the game also reaches engine.Mixer.channels directly, and call is exported
+// as engine.call, Mixer.call and Audio.call: the engine root exports each audio name once
 pub const full_gain = Mixer.full;
 pub const side = Mixer.side;
 pub const pitch_unit = Mixer.pitch_unit;
@@ -40,6 +43,8 @@ api: Api = undefined,
 pcm: ?*Pcm = null,
 thread: ?std.Thread = null,
 quit: std.atomic.Value(bool) = .init(false),
+// FIXME: two hand written single producer rings (queue, head, tail and calls, call_head,
+// call_tail) with copied push (play, play_call) and drain loops in run: one Ring(T, len) type
 queue: [queue_len]Played = undefined,
 bed_level: [bed.max]std.atomic.Value(u32) = @splat(.init(0)),
 room: std.atomic.Value(u32) = .init(pack_room(.{})),

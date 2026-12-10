@@ -55,6 +55,10 @@ sc_sup: SwapChainSupportDetails,
 qf_ids: QueueFamilyIds,
 device: c.VkDevice,
 
+// FIXME: two module globals mirror the instance: active_mode copies self.mode so
+// alloc_req_extensions and init_surface need no parameter, fixed_size makes
+// framebuffer_size(window) answer for windowless modes (VkRenderer, SwapChain call it). Pass
+// the mode, and store the fixed size on the Base the callers already hold
 var fixed_size: ?[2]u32 = null;
 var active_mode: Mode = .window;
 
@@ -222,6 +226,7 @@ fn init_surface(
     return surface;
 }
 
+// FIXME: dead fn: init_queue has no caller (Queue.zig gets the queues)
 fn init_queue(dev: c.VkDevice, qf_id: u32) ZVkError!c.VkQueue {
     var queue: c.VkQueue = null;
     c.vkGetDeviceQueue(dev, qf_id, 0, &queue);
@@ -340,6 +345,9 @@ fn pick_phys_device_and_props(
     SwapChainSupportDetails,
     QueueFamilyIds,
 } {
+    // FIXME: two pickers: offscreen ranks the devices by type (discrete first), a window takes
+    // the first adequate one, so a laptop listing its igpu first plays on it: one ranked pick,
+    // the swap chain check only where a surface exists
     if (mode == .offscreen) {
         var best: ?usize = null;
         var best_rank: u32 = std.math.maxInt(u32);
@@ -393,6 +401,8 @@ fn device_rank(device_type: c.VkPhysicalDeviceType) u32 {
     };
 }
 
+// FIXME: both tests restate a two line fn and a five row switch (trivia, rules.txt tests): cut
+// them; the gate's headless and offscreen golden runs cover choose() and the pick
 test "the path: offscreen wins, then headless, else a window" {
     const t = std.testing;
     try t.expectEqual(Mode.window, Mode.choose(false, false));
@@ -411,6 +421,9 @@ test "offscreen prefers the real gpu to a cpu rasterizer" {
         device_rank(c.VK_PHYSICAL_DEVICE_TYPE_OTHER));
 }
 
+// FIXME: a heap made struct plus an ArrayList only to keep the feature chain and one or two
+// queue infos alive across one vkCreateDevice call: init_device builds them on its own stack
+// (a [2] queue info array) and the type goes
 const FeatDeviceCreateInfo = struct {
     vk10f: c.VkPhysicalDeviceFeatures,
     vk12f: c.VkPhysicalDeviceVulkan12Features,

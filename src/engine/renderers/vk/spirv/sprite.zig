@@ -22,6 +22,8 @@ pub fn sheet_index(x: u32, y: u32) u32 {
     return t >> @intCast((x & 7) * 4) & 15;
 }
 
+// FIXME: quad_index repeats sheet_index's fetch and 4 bit unpack for the menu atlas: pick the
+// image, then one unpack
 pub fn quad_index(quad: u32, x: u32, y: u32) u32 {
     if (L.get(L.Quad, "menu", quad) == 0) return sheet_index(x, y);
     const t = fetch.texel(menu, .{ @bitCast(x >> 3), @bitCast(y) })[0];
