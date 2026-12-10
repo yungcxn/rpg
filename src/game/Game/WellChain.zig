@@ -40,6 +40,10 @@ target: ?Target = null,
 stop: f32 = 0,
 // the hook took hold: the reel or the leap runs on it
 set: bool = false,
+// Wrecking ball (the chain's level 3 perk, kb/design.txt class perks): the machines the swung
+// catch has struck this round, and the ticks the flung one still flies
+struck: u16 = 0,
+flight: u8 = 0,
 
 /// the cast's line out to where the hook flies this tick, stopped at the first thing on it;
 /// every other blow keeps its box
@@ -97,6 +101,7 @@ fn out_to(game: *const Game, box: [4]f32) f32 {
 /// in, the leap carries the player, the slam lands
 pub fn step(game: *Game, box: ?[4]f32) void {
     const p = &game.player;
+    if (game.well.flight > 0) return fly(game);
     if (p.fighter() != .chain or p.mode != .attack) {
         game.well = .{};
         return;
@@ -105,9 +110,95 @@ pub fn step(game: *Game, box: ?[4]f32) void {
         .heavy => if (box != null) take_hold(game),
         .reel => reel(game),
         .leap => leap(game),
+        .heavy2 => if (swinging(game)) |i| swing_round(game, i) else {
+            game.well = .{};
+        },
         .charged => if (box) |b| if (!game.blade_was_out) slam(game, b),
         else => game.well = .{},
     }
+}
+
+// px from the feet the catch swings round at, px a tick it is flung, the ticks it flies and
+// the hp each machine it strikes takes (the round's own)
+pub const swing_px = 26;
+pub const fling_px = 4.5;
+pub const fling_ticks = 24;
+const fling_stagger = 40;
+const most_step = 7;
+const swing_steps = 4;
+
+/// Wrecking ball: the reeled catch the round carries, when the perk is owned
+fn swinging(game: *const Game) ?u8 {
+    if (!game.well.set or !game.tree.has_class_art(.chain)) return null;
+    const hold = game.well.target orelse return null;
+    const i = switch (hold) {
+        .robot => |i| i,
+        else => return null,
+    };
+    return if (game.robots.alive(i)) i else null;
+}
+
+// the round carries the catch once round the feet from the facing, striking each machine it
+// meets; at the end of its swing it lets the catch fly along the facing
+fn swing_round(game: *Game, i: u8) void {
+    const p = &game.player;
+    const s = p.spec();
+    const ticks = p.mode_ticks;
+    const bit = @as(u16, 1) << @intCast(i);
+    game.swing.robots |= bit;
+    const ahead = Game.facing_vec(p.dir);
+    const start = std.math.atan2(ahead[1], ahead[0]);
+    const share: f32 = if (ticks < s.windup) 0 else @as(f32, @floatFromInt(ticks - s.windup + 1)) /
+        @as(f32, @floatFromInt(s.active));
+    const turn = start + std.math.tau * @min(share, 1);
+    const feet = p.feet_middle();
+    const to = [2]f32{ feet[0] + @cos(turn) * swing_px, feet[1] + @sin(turn) * swing_px };
+    const r = &game.robots;
+    // in steps under half a tile, so no wall is passed through
+    for (0..swing_steps) |_| {
+        const mid = r.middle(i);
+        const left = @sqrt(sq(to[0] - mid[0]) + sq(to[1] - mid[1]));
+        if (left < 0.5) break;
+        r.reel(i, to, @min(left, most_step), reeled_stagger, &game.solid);
+    }
+    strike_near(game, i, s.damage);
+    const mid = r.middle(i);
+    if (ticks + 1 != s.windup + s.active) return;
+    r.aim[i] = .{ ahead[0] * fling_px, ahead[1] * fling_px };
+    r.timer[i] = fling_stagger;
+    game.well.flight = fling_ticks;
+    game.play_at(.throw, mid[0]);
+}
+
+// the flung catch flies on its stagger push, striking what it meets
+fn fly(game: *Game) void {
+    const w = &game.well;
+    w.flight -= 1;
+    const hold = w.target orelse return;
+    const i = switch (hold) {
+        .robot => |i| i,
+        else => return,
+    };
+    if (game.robots.alive(i)) strike_near(game, i, combat.spec(.chain, .heavy2).damage);
+    if (w.flight == 0) w.* = .{};
+}
+
+// every other awake machine the catch's body meets takes a machine blow, once a swing
+fn strike_near(game: *Game, i: u8, harm: u8) void {
+    const r = &game.robots;
+    const body = r.body_of(i);
+    for (0..r.n) |j| {
+        const bit = @as(u16, 1) << @intCast(j);
+        if (j == i or game.well.struck & bit != 0 or !r.alive(j)) continue;
+        if (!Hits.overlap(body, r.body_of(j))) continue;
+        game.well.struck |= bit;
+        Hits.machine_blow(game, j, harm, r.middle(i), Hits.crack_sparks);
+        game.play_at(.machine_clash, r.middle(j)[0]);
+    }
+}
+
+fn sq(x: f32) f32 {
+    return x * x;
 }
 
 fn take_hold(game: *Game) void {
@@ -221,6 +312,7 @@ pub fn head(game: *const Game) ?[2]f32 {
         else
             null,
         .charged => if (ticks >= s.windup) middle(p.reach_box(s)) else null,
+        .heavy2 => if (swinging(game)) |i| game.robots.middle(i) else null,
         else => null,
     };
 }
@@ -471,4 +563,78 @@ test "well chain: a catch knocked blind stays blind on the reel, a standing one 
     g.robots.state[0] = .blind;
     g.robots.reel(0, feet, 2, reeled_stagger, &g.solid);
     try t.expectEqual(robots_mod.State.blind, g.robots.state[0]);
+}
+
+// a reeled grazer, then the heavy pressed in the reel: the round
+fn reel_then_round(g: *Game) !void {
+    hold_heavy(g);
+    for (0..60) |_| if (g.player.move != .reel) g.step(.empty);
+    try t.expectEqual(combat.Move.reel, g.player.move);
+    g.step(util.press(.heavy));
+    for (0..30) |_| if (g.player.move != .heavy2) g.step(.empty);
+    try t.expectEqual(combat.Move.heavy2, g.player.move);
+}
+
+fn second_machine_above(g: *Game) void {
+    const r = &g.robots;
+    r.n = 2;
+    r.kind[1] = .crab;
+    r.state[1] = .recover;
+    r.timer[1] = 60_000;
+    r.hp[1] = 200;
+    const feet = g.player.feet_middle();
+    const m = r.middle(1);
+    r.pos[1] = .{ r.pos[1][0] + feet[0] - m[0], r.pos[1][1] + feet[1] - swing_px - m[1] };
+}
+
+test "wrecking ball: the round swings the reeled catch into a machine, then flings it" {
+    var g = chain_game(.grazer, 44);
+    g.robots.hp[0] = 200;
+    g.tree.set_blade_level(.chain, 3);
+    try reel_then_round(&g);
+    second_machine_above(&g);
+    var clashed = false;
+    var angles: u32 = 0;
+    var last = g.robots.middle(0);
+    const round = combat.spec(.chain, .heavy2);
+    var released: ?f32 = null;
+    for (0..60) |_| {
+        if (g.player.move != .heavy2 or g.player.mode != .attack) break;
+        if (g.player.mode_ticks == round.windup + round.active) {
+            released = g.robots.middle(0)[0] - g.player.feet_middle()[0];
+        }
+        g.step(.empty);
+        clashed = clashed or g.sounds.contains(.machine_clash);
+        const now = g.robots.middle(0);
+        if (@abs(now[0] - last[0]) + @abs(now[1] - last[1]) > 4) angles += 1;
+        last = now;
+    }
+    try t.expect(clashed and g.well.struck & 0b10 != 0);
+    try t.expect(angles >= 4);
+    run(&g, 20);
+    try t.expect(g.robots.middle(0)[0] - g.player.feet_middle()[0] > released.? + 8);
+}
+
+test "wrecking ball: without the perk the round leaves the catch where the reel put it" {
+    var g = chain_game(.grazer, 44);
+    g.robots.hp[0] = 200;
+    try reel_then_round(&g);
+    const at = g.robots.middle(0);
+    run(&g, 20);
+    const now = g.robots.middle(0);
+    try t.expect(@abs(now[1] - at[1]) < 6);
+}
+
+test "well chain: a heavy pressed as the hook bites swings the round after the reel" {
+    var g = chain_game(.grazer, 44);
+    g.robots.hp[0] = 200;
+    hold_heavy(&g);
+    for (0..60) |_| if (g.player.move != .reel) g.step(.empty);
+    g.step(util.press(.heavy));
+    var rounded = false;
+    for (0..40) |_| {
+        g.step(.empty);
+        rounded = rounded or g.player.move == .heavy2;
+    }
+    try t.expect(rounded);
 }

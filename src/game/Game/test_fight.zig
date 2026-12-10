@@ -447,3 +447,15 @@ test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks
     for (0..60) |_| g.step(.empty);
     try t.expectEqual(health, g.health);
 }
+
+test "a press tapped in the hit stop starts its move as the stop ends" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_mod.overworld);
+    g.hit_stop = 4;
+    g.step(press(.attack));
+    g.step(.empty);
+    try t.expect(g.player.mode != .attack);
+    for (0..4) |_| g.step(.empty);
+    try t.expectEqual(Player.Mode.attack, g.player.mode);
+    try t.expectEqual(combat.Move.light1, g.player.move);
+}

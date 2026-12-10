@@ -1,5 +1,3 @@
-{"at":"2026-12-07 16:13","id":"weapon-clip","title":"blades and smears cut off at the player cell's edge: give them room","how":"merged lane weapon-clip (64 px overlay cell); next: weapon-levels"}
-{"at":"2026-12-07 17:45","id":"weapon-cell-80","title":"blade atlas: 80 px cell for every blade, frames packed by the build","how":"built in main: blade atlas, 80 px cell, packed by px bladepack; goldens pixel same"}
 {"at":"2026-12-07 18:28","id":"gate-speed-cut","title":"cut the gate's runtime: build + test step takes 575-707 s of ~12 min","how":"built in main: gate 13 min -> quick 10 s build+tests, full 68-127 s; commit hook"}
 {"at":"2026-12-07 21:40","id":"weapon-levels","title":"blade levels in game: the old three, 3 looks, smears, hit particles","how":"review: rest realistic and nice; also wren-looks-2, heavy-up-rest; next: lights-up-end"}
 {"at":"2026-12-07 21:41","id":"class-band-blades","title":"class bands (16 rows) cannot hold a class's 64 px blade blocks","how":"dropped: blades live in their own packed atlas (kb/blade-atlas.txt)"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-10 00:52","id":"chain-sounds","title":"chain sounds per level: lash, whirl, cast, reel rattle, slam, hits","how":"built in main: audio/sounds/chain.zig (lash, back, whirl, cast, reel, slam crack and landing, hook, leap, hit, clink), listen clips tests/chain.zig; a reeled grazer goes blind once (Robots.reel); judged at chain-review"}
 {"at":"2026-12-10 01:06","id":"chain-review","title":"review page: the Well Chain whole (moves at 1x and 8x, sounds)","how":"answered: really nice; the sleeve shows where the hand is not, nothing else to change (next: chain-arm)"}
 {"at":"2026-12-10 01:06","id":"chain-arm","title":"chain: the chain hand where the body shows it in every facing (the left mirrored)","how":"built in main: the left facing renders the mirrored pose, the free hand low, the leap on the cast's grips; measured within 1 px (armcheck); self rated, no new page (the user)"}
+{"at":"2026-12-10 01:29","id":"perk-wrecking-ball","title":"class perk: Well Chain Wrecking ball","how":"built in main: the reel's heavy swings the catch round and flings it (WellChain.swing_round, fly), quicker reel window, presses kept through hit stop; 4 tests"}
+{"at":"2026-12-10 01:29","id":"chain-class","title":"chain class and its perk: Well Chain Wrecking ball","how":"subs done"}
