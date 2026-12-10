@@ -62,10 +62,11 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .chain_back = .{ .body = arcs.get(.chain_back), .arc = .chain_back },
     .chain_whirl = .{ .body = arcs.get(.chain_whirl), .arc = .chain_whirl },
     .chain_cast = .{ .body = arcs.get(.chain_cast), .arc = .chain_cast },
-    // the reel holds the cast's pull, hand to chest; the leap rides the long lunge
+    // the reel holds the cast's pull, hand to chest; the leap rides the long lunge, the chain
+    // out of its forward hand as on the cast
     .chain_reel = .{ .body = arcs.get(.chain_cast), .frames = pull, .arc = .chain_cast },
     .chain_slam = .{ .body = arcs.get(.chain_slam), .arc = .chain_slam },
-    .chain_leap = .{ .body = arcs.get(.long_lunge), .arc = .long_lunge },
+    .chain_leap = .{ .body = arcs.get(.long_lunge), .arc = .chain_cast },
     .cleave = .{ .body = arcs.get(.cleave), .arc = .cleave },
     .broad_sweep = .{ .body = arcs.get(.broad_sweep), .arc = .broad_sweep },
     .reap = .{ .body = arcs.get(.reap), .arc = .reap },

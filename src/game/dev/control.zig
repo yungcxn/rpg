@@ -27,6 +27,8 @@
 //   hit <half_hearts> [dx dy]  a machine's hit on the player from dx, dy px off its feet
 //                         (8 0 by default), as a lunge lands it: worn perks may take it
 //   level <class> <1-3>  a class's blade level: owns its twig's nodes up to it, none past
+//   weapon <class>        the right hand holds that class now, one the bag cannot hold yet too
+//                         (combat.Weapon tags: review captures of a class before its bag slot)
 //   form <human|wolf|cyborg|vampire>  the player is that form at once (the morph key changes
 //                         by the rules, with the gauge and the change; this is for play and
 //                         tests)
@@ -62,6 +64,7 @@
 const std = @import("std");
 const input = @import("../player/input.zig");
 const Game = @import("../Game.zig");
+const combat = @import("../fight/combat.zig");
 const art = @import("../art/art.zig");
 const scene = @import("../view/scene.zig");
 const items = @import("../player/items.zig");
@@ -75,7 +78,8 @@ const Drift = @import("../land/Drift.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
     "debug probe perf " ++
-    "give scariness node cards wear hit status level form cloud fresh dev robot kind shot " ++
+    "give scariness node cards wear hit status level weapon form cloud fresh dev robot kind " ++
+    "shot " ++
     "golden replay " ++
     "expect " ++
     "quit; " ++
@@ -319,6 +323,12 @@ pub const Control = struct {
             const dy = std.fmt.parseFloat(f32, it.next() orelse "0") catch return "err bad dy";
             const f = game.player.feet_middle();
             game.machine_hit(n, .{ f[0] + dx, f[1] + dy });
+            return "ok";
+        }
+        if (eql(cmd, "weapon")) {
+            const w = std.meta.stringToEnum(combat.Weapon, it.next() orelse "") orelse
+                return "err no such class";
+            game.player.weapon = w;
             return "ok";
         }
         if (eql(cmd, "level")) {

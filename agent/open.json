@@ -100,7 +100,7 @@
       "title": "chain class and its perk: Well Chain Wrecking ball",
       "topic": "weapons",
       "state": "ready",
-      "at": "2026-12-10 00:20",
+      "at": "2026-12-10 01:00",
       "after": [],
       "notes": [],
       "est": 600,
@@ -138,7 +138,7 @@
         {
           "id": "chain-draw",
           "title": "the chain drawn live: links hand to head, length by cast and reel, sag",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "hand and tip per frame from the chain specs into the pack blob; links as sheet cells",
             "head: spec tip on lashes, WellChain stop/flown on cast, reel and leap; sag in recover"
@@ -147,14 +147,24 @@
         {
           "id": "chain-sounds",
           "title": "chain sounds per level: lash, whirl, cast, reel rattle, slam, hits",
-          "state": "ready",
+          "state": "done",
           "notes": []
         },
         {
           "id": "chain-review",
           "title": "review page: the Well Chain whole (moves at 1x and 8x, sounds)",
-          "state": "ready",
-          "notes": []
+          "state": "done",
+          "notes": [
+            "8 steps: lash chain by facing, whirl, reel, leap, slam, levels, two sound steps"
+          ]
+        },
+        {
+          "id": "chain-arm",
+          "title": "chain: the chain hand where the body shows it in every facing (the left mirrored)",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-10: the sleeve shows where the hand is not; change nothing else"
+          ]
         },
         {
           "id": "perk-wrecking-ball",

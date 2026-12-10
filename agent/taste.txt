@@ -627,3 +627,11 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-09 annoyance look round 2 (page 2026-12-09-annoy-2; fuming huffs, machine clash, bait
   swat): "review done" (accepted as is). Lessons: the shake specks the critic called clutter
   were the read the user wanted; single puff particles read as 1 px dots at 1x (clusters do).
+2026-12-10 Well Chain round 1 (page 2026-12-10-well-chain: lash chain, whirl, reel, leap, slam,
+  levels, sounds): "review is really nice! but i fear the arm sprite is bugged: the "ärmel" is
+  visible while the hand is somewhere else ... every detail besides that is really nice - dont
+  change much". Cause: the left facing body was the right pose turned round, while the chain
+  starts at the right facing's grip mirrored; fixed by rendering the left as the mirrored pose
+  (the chain hand near), and the free arm hangs low (no reaching sleeve). Lesson: a live drawn
+  weapon needs the hand where the body shows it in every facing: measure it (armcheck).
+

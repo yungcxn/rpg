@@ -21,6 +21,10 @@ pub const Motions = struct {
     rip_back: ?Sfx = null,
     twist: ?Sfx = null,
     drag: ?Sfx = null,
+    chain_back: ?Sfx = null,
+    chain_whirl: ?Sfx = null,
+    chain_cast: ?Sfx = null,
+    chain_slam: ?Sfx = null,
 };
 pub const picks = .{
     .rusty = Pick{ .swing = .swing, .hit = .clank, .motions = .{
@@ -63,7 +67,12 @@ pub const picks = .{
     .spear = Pick{ .swing = .swing, .hit = .clank },
     .daggers = Pick{ .swing = .swing, .hit = .clank },
     .maul = Pick{ .swing = .swing, .hit = .clank },
-    .chain = Pick{ .swing = .swing, .hit = .clank },
+    .chain = Pick{ .swing = .chain_lash, .hit = .chain_hit, .clink = .chain_clink, .motions = .{
+        .chain_back = .chain_back,
+        .chain_whirl = .chain_whirl,
+        .chain_cast = .chain_cast,
+        .chain_slam = .chain_slam,
+    } },
 };
 
 pub const swing: []const Seg = &.{

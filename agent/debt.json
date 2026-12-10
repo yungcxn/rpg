@@ -57,8 +57,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 17:03",
-      "secs": 21.157,
+      "at": "2026-12-10 01:03",
+      "secs": 35.544,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-10 00:28",
-      "secs": 172.728844698,
+      "at": "2026-12-10 01:10",
+      "secs": 181.558247205,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -93,8 +93,8 @@
       "note": "again 2026-12-08: two test binaries red, no test named, green on rerun"
     },
     {
-      "at": "2026-12-10 00:22",
-      "secs": 34.11,
+      "at": "2026-12-10 01:00",
+      "secs": 33.012,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -126,6 +126,11 @@
       "secs": 76.247,
       "budget": 30,
       "cmd": "blender",
+      "note": ""
+    },
+    {
+      "at": "2026-12-10 01:30",
+      "what": "shortcut: the hud shows no hand sign for spear, daggers, maul and chain (view/scene/hud.zig, art.weapon_sign has 8); drawn in combat-bag-hooks",
       "note": ""
     }
   ]

@@ -123,8 +123,52 @@ pub fn pack_blades(
     for (shared, 0..) |spec, s| for (spec, 0..) |look, l| for (look, 0..) |same, facing| {
         if (same) table[s][l][facing] = table[s][0][facing];
     };
-    const bytes = try blob.with_stamp(arena, pack.Pack{ .blades = table, .hits = hits });
+    var grips: pack.Grips = undefined;
+    inline for (pack.chain_specs, 0..) |name, k| for (0..pack.facings.len) |facing| {
+        const row: usize = comptime pack.source(name);
+        const path = spec_paths[row * pack.facings.len + facing];
+        const text = try std.Io.Dir.cwd().readFileAlloc(io, path, arena, .unlimited);
+        grips[k][facing] = try grips_of(text);
+    };
+    const bytes = try blob.with_stamp(arena, pack.Pack{
+        .blades = table,
+        .hits = hits,
+        .grips = grips,
+    });
     return .{ .img = img, .bin = bytes };
+}
+
+// each frame line's hand and angle; a frame with none keeps the one before
+fn grips_of(text: []const u8) ![pack.max_frames]pack.Grip {
+    var out: [pack.max_frames]pack.Grip = @splat(.{ .x = 0, .y = 0, .ang = 0 });
+    var f: usize = 0;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |line| {
+        var words = std.mem.tokenizeAny(u8, line, " \r\t");
+        const first = words.next() orelse continue;
+        if (!std.mem.eql(u8, first, "frame")) continue;
+        if (f == pack.max_frames) return error.TooManyFrames;
+        var grip = if (f > 0) out[f - 1] else out[0];
+        while (words.next()) |word| {
+            if (std.mem.eql(u8, word, "hand")) {
+                grip.x = try std.fmt.parseInt(i8, words.next() orelse return error.Usage, 10);
+                grip.y = try std.fmt.parseInt(i8, words.next() orelse return error.Usage, 10);
+            } else if (std.mem.eql(u8, word, "ang")) {
+                const deg = words.next() orelse return error.Usage;
+                grip.ang = @intFromFloat(@round(try std.fmt.parseFloat(f32, deg)));
+            }
+        }
+        out[f] = grip;
+        f += 1;
+    }
+    return out;
+}
+
+test "grips: each frame's hand and angle, in order" {
+    const g = try grips_of("size 48 48\nframe hand 18 31 ang -125 style chain\n" ++
+        "frame hand 30 31 ang 0 style chain smear 30 31 14 -160 -40 5\n");
+    try std.testing.expectEqual(pack.Grip{ .x = 18, .y = 31, .ang = -125 }, g[0]);
+    try std.testing.expectEqual(pack.Grip{ .x = 30, .y = 31, .ang = 0 }, g[1]);
 }
 
 /// the pack's rows under the drawn sheet
