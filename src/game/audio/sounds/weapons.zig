@@ -21,6 +21,9 @@ pub const Motions = struct {
     rip_back: ?Sfx = null,
     twist: ?Sfx = null,
     drag: ?Sfx = null,
+    daggers_snap: ?Sfx = null,
+    daggers_shear: ?Sfx = null,
+    daggers_run: ?Sfx = null,
     chain_back: ?Sfx = null,
     chain_whirl: ?Sfx = null,
     chain_cast: ?Sfx = null,
@@ -65,7 +68,16 @@ pub const picks = .{
     .cannon = Pick{ .swing = .cyborg_cannon_1, .hit = .clank_heavy },
     .punch = Pick{ .swing = .cyborg_punch_1, .hit = .clank_heavy },
     .spear = Pick{ .swing = .swing, .hit = .clank },
-    .daggers = Pick{ .swing = .swing, .hit = .clank },
+    .daggers = Pick{
+        .swing = .shears_snip,
+        .hit = .shears_hit,
+        .clink = .shears_clink,
+        .motions = .{
+            .daggers_snap = .shears_snap,
+            .daggers_shear = .shears_shear,
+            .daggers_run = .shears_run,
+        },
+    },
     .maul = Pick{ .swing = .swing, .hit = .clank },
     .chain = Pick{ .swing = .chain_lash, .hit = .chain_hit, .clink = .chain_clink, .motions = .{
         .chain_back = .chain_back,
