@@ -144,6 +144,8 @@ thunder: Thunder = .{},
 fire_circle: Fire.Circle = .{},
 robots: robots_mod.Robots = .{},
 hit_stop: u8 = 0,
+// a combat press tapped while the hit stop froze the hands: it goes in as the stop ends
+stop_press: combat.Press = .none,
 shake: u8 = 0,
 impact: u8 = 0,
 ring: Ring = .{},
@@ -348,6 +350,8 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     self.impact -|= 1;
     if (self.hit_stop > 0) {
         self.hit_stop -= 1;
+        const tapped = self.pressed(actions);
+        if (tapped != .none) self.stop_press = tapped;
         self.shake -|= 1;
         self.sounds = .empty;
         self.calls = .{};
@@ -374,7 +378,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         .x = @intCast(axis(actions, .empty, .left, .right)),
         .y = @intCast(axis(actions, .empty, .up, .down)),
         .run = actions.contains(.run),
-        .press = self.pressed(actions),
+        .press = self.next_press(actions),
         .attack_held = actions.contains(.attack),
         .heavy_held = actions.contains(.heavy),
         .swap = actions.contains(.swap) and !self.prev.contains(.swap),
@@ -863,6 +867,13 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
         self.statuses.clear(.player);
         self.sounds.insert(.respawn);
     }
+}
+
+// this tick's press, else the one tapped in the hit stop just over
+fn next_press(self: *Game, actions: input.Actions) combat.Press {
+    const now = self.pressed(actions);
+    defer self.stop_press = .none;
+    return if (now != .none) now else self.stop_press;
 }
 
 fn pressed(self: *const Game, actions: input.Actions) combat.Press {

@@ -514,13 +514,12 @@ pub fn spec(self: *const Player) combat.Spec {
 }
 
 /// the game turns the running move into `move` from its start, no press and no cost (Well
-/// Chain's landed cast: the reel or the leap)
+/// Chain's landed cast: the reel or the leap); a press waiting in the buffer carries on
 pub fn follow(self: *Player, move: Move) void {
     self.move = move;
     self.mode_ticks = 0;
     self.landed = false;
     self.hold = false;
-    self.buffered = .none;
 }
 
 pub fn fighter(self: *const Player) Weapon {

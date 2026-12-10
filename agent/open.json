@@ -96,88 +96,6 @@
       "begun": "2026-12-09 02:40"
     },
     {
-      "id": "chain-class",
-      "title": "chain class and its perk: Well Chain Wrecking ball",
-      "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-10 01:00",
-      "after": [],
-      "notes": [],
-      "est": 600,
-      "begun": "2026-12-09 02:40",
-      "subs": [
-        {
-          "id": "chain-moves",
-          "title": "chain moves: specs, momentum, held whirl, cast and pull by size, slam",
-          "state": "done",
-          "notes": [
-            "kb/design.txt Well Chain moves (2026-12-09)",
-            "balance: fight/combat/balance.zig band"
-          ]
-        },
-        {
-          "id": "chain-bodies",
-          "title": "chain bodies: lash, back, whirl, cast, reel, slam, 4 facings (blender)",
-          "state": "done",
-          "notes": [
-            "refs picked: kb/references.txt Well Chain (folder thin: ref-redo waits)",
-            "lash, back, whirl, cast, reel, slam (+leap borrows lunge?) at most 5 new: ask",
-            "looks agent/drafts/weapon-look-4 (result.txt Well Chain); band rows 64-79 cols 104-207"
-          ]
-        },
-        {
-          "id": "chain-looks",
-          "title": "chain heads by level: bucket hook, grapnel, crane magnet; smears, hits",
-          "state": "done",
-          "notes": [
-            "blade_pack weapons 6 to 7, blade_looks Weapon chain, hits, specs per arc",
-            "specs: px bladespec on agent/scratch/chain/player.tri (the chain bodies' export)",
-            "looks agent/drafts/weapon-look-4 (mock4.zig); log art/rounds/well-chain.txt"
-          ]
-        },
-        {
-          "id": "chain-draw",
-          "title": "the chain drawn live: links hand to head, length by cast and reel, sag",
-          "state": "done",
-          "notes": [
-            "hand and tip per frame from the chain specs into the pack blob; links as sheet cells",
-            "head: spec tip on lashes, WellChain stop/flown on cast, reel and leap; sag in recover"
-          ]
-        },
-        {
-          "id": "chain-sounds",
-          "title": "chain sounds per level: lash, whirl, cast, reel rattle, slam, hits",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "chain-review",
-          "title": "review page: the Well Chain whole (moves at 1x and 8x, sounds)",
-          "state": "done",
-          "notes": [
-            "8 steps: lash chain by facing, whirl, reel, leap, slam, levels, two sound steps"
-          ]
-        },
-        {
-          "id": "chain-arm",
-          "title": "chain: the chain hand where the body shows it in every facing (the left mirrored)",
-          "state": "done",
-          "notes": [
-            "the user 2026-12-10: the sleeve shows where the hand is not; change nothing else"
-          ]
-        },
-        {
-          "id": "perk-wrecking-ball",
-          "title": "class perk: Well Chain Wrecking ball",
-          "state": "ready",
-          "notes": [
-            "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-            "a pulled small machine stays hooked; the next heavy swings it round, then throws it"
-          ]
-        }
-      ]
-    },
-    {
       "id": "complexity",
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
@@ -1799,7 +1717,6 @@
         "combat-spear",
         "daggers-class",
         "maul-class",
-        "chain-class",
         "difficulty"
       ],
       "notes": [],

@@ -381,6 +381,10 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   As built (the agent's picks 2026-12-09): small grazer, collie, kite and pots (a pot flies off
   its tile to break at the feet); big crab, banger, tripod, pigeonhole, rocks and the dummy;
   bushes on the line are cut through; the reel's heavy is the second heavy, a full round.
+  Wrecking ball as built (the agent's picks 2026-12-10): the heavy pressed while the reel yanks
+  (from the bite on) swings the catch once round the feet 26 px out, each machine it meets takes
+  a machine blow of the round's damage, then it flies off along the facing 24 ticks striking
+  what it meets; a press tapped in any hit stop now goes in as the stop ends (it was dropped).
 - enemies are not all machines (the user 2026-12-08): say enemy or mob, never machine for all;
   non machine mobs get planned after the current jobs (open.json non-machine-mobs).
 - Ebur: a bow with an ivory grip turning into a bow of light over 3 levels that shoots arrows;

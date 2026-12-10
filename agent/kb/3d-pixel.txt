@@ -166,3 +166,12 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   0xffd070 (luma .83, most orange) at radius 18 gave the least green; a dimmer light shrinks
   the pool but it stays green. A true warm pool needs the shader (warm_max or a per light
   warm share), not the light list. The barn's door lamp is a glassless Window (tiles 0).
+- a weapon drawn from grips (the Well Chain's live links, Pack.grips) needs the hand where the
+  body shows it in every facing (the user 2026-12-10: "the ärmel is visible while the hand is
+  somewhere else"): the game mirrors the right facing's grips for the left, so the left body
+  must be the right pose mirrored (player.py mirrored(): L and R bones swap, y and z turns and
+  sideways moves flip), not the right pose turned round (that puts the free arm near). Measure:
+  export shots with an arm hidden (hidden parts upperarm/forearm/hand .R or .L), the px that
+  differ are that arm's; the grip should lie within 1 px of the chain arm's px.
+- a short armed chibi body cannot raise a hand over its head (the arm ends under the head
+  top): an overhead swing reads as the arm out at head height, circling.

@@ -80,17 +80,18 @@ pub const moves = .{
         .chain_from = 20,
         .cancel_from = 24,
     },
-    // the hook drawn in hand over hand; a heavy out of it swings the round
+    // the hook yanked in hand over hand; a heavy out of it swings the round, pressed from the
+    // moment the hook bites
     .reel = .{
-        .windup = 2,
-        .active = 12,
-        .recover = 8,
+        .windup = 1,
+        .active = 7,
+        .recover = 14,
         .motion = .chain_reel,
         .step = 0,
         .chain = .light1,
         .chain_heavy = .heavy2,
-        .chain_from = 14,
-        .cancel_from = 14,
+        .chain_from = 8,
+        .cancel_from = 8,
     },
     // the closing leap rides the chain to the big thing it hooked, a kick at the end
     .leap = .{
