@@ -7,6 +7,8 @@ const sounds = @import("sounds");
 pub const Sfx = sounds.Sfx;
 pub const Set = std.EnumSet(Sfx);
 // per sound volume this tick, `full` = as rendered (far sources are quieter)
+// FIXME: Gains, Pans and Pitches are used nowhere (Game/Sounds.zig keeps each sound's gain, pan
+// and pitch in its entries): delete them
 pub const Gains = std.enums.EnumArray(Sfx, u8);
 pub const full = @import("engine").Audio.full_gain;
 // per sound pan this tick: -`side` hard left, 0 middle, `side` hard right
@@ -221,6 +223,9 @@ fn pinned(pins: []const Pin) !void {
 
 // lu over the sound they stand in for: a skitter plays every chase step (6 ticks), four in a
 // step's 400 ms; the clamp's second clack and the hubcap's ring a little over
+// FIXME: from here a dozen tests judge single families' recipes (crab, annoying, wolf, cyborg
+// x7, tripod, collie and banger, voices, level up): each belongs in its sounds/<family>.zig
+// beside the recipe it guards; sfx.zig keeps the set wide tests (length, clicks, codec)
 test "the crab's sounds sit as loud as the robot sounds they stand in for" {
     try pinned(&.{
         .{ .s = .crab_skitter, .like = .step, .over = -6 },

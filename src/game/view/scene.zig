@@ -1,4 +1,9 @@
 //! what the renderer sees each frame: camera and the y sorted sprite list
+// FIXME: half the drawn systems have their own scene/ file (zaps, thunder, chain, tripod, kite,
+// the menus) while the other half are inline here (shots, crescents, clouds of mist, nova,
+// objects, the fire circle, hedges, Boulderhead's spikes and roll, the dummy, things, pickups,
+// laid items, heart pieces, the princess): one file a drawn system, scene.zig only orders the
+// passes; opposite() is Dir's opposite again (Shears.zig FIXME)
 
 const std = @import("std");
 const art = @import("../art/art.zig");
@@ -36,6 +41,11 @@ const night = @import("scene/night.zig");
 const lights_mod = @import("scene/lights.zig");
 const clouds = @import("scene/drift.zig");
 
+// FIXME: a dead facade: death_frame, stamina_px, Ink, lantern_flame, Flame, nova_lift and
+// shot_frame_ticks have no user through scene, and windows() below has no caller at all
+// (sprites draws the windows itself): cut them. The imports are named unlike their files
+// (common = frames.zig, screens = windows.zig, clouds = drift.zig) and palette, crab, collie,
+// banger are unused
 pub const death_frame = common.death_frame;
 pub const text_at = ink.text_at;
 pub const stamina_px = hud.stamina_px;
@@ -61,6 +71,8 @@ pub const shot_frame_ticks = 4;
 const bubble_dy = 4;
 pub const max_ui = 960;
 
+// FIXME: a dev load tool inside the game's frame: Stress, add_stress and the stress lights ride
+// every sprites() and lights() call; they belong to dev/, main appends the extra load
 pub const Stress = struct {
     sprites: u32 = 0,
     lights: u32 = 0,

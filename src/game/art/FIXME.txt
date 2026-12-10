@@ -1,0 +1,13 @@
+FIXME: mixed granularity: one file per actor (cyborg, kite, leopard, vampire, wolf, drift)
+beside creatures.zig (the princess, the dummy, the robots and the rest) and bodies.zig (the
+player and the sword): one rule (a file per actor, player.zig for bodies.zig), so a sprite is
+found by its name
+FIXME: names shared with other folders: world.zig is weather, item and object cells (land,
+audio/sounds and tools each have a world.zig): props.zig; ui.zig (hud cells, the font) beside
+ui/ui.zig: hud.zig; ink.zig (the sheet's ink blob) beside view/scene/ink.zig (text glyphs)
+FIXME: the menu atlas's files (card_parts.zig, tree_parts.zig) sit among the sheet's: a menu/
+folder or a menu_ prefix shows which of the two atlases a file maps
+FIXME: three kinds live here: the cell maps of the drawn sheets, the blob readers (sheet,
+ink, blade_pack: each reads a build step's output) and the leaves the bakes share (palette,
+stamps, chunk, blade_room): the blob readers and shared leaves in a sub folder of their own,
+so the cell maps read alone

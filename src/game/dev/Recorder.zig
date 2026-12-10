@@ -7,6 +7,9 @@ const Game = @import("../Game.zig");
 const Recorder = @This();
 
 // commands that change the sim (the rest only read it or drive the window)
+// FIXME: a hand list that must track control.zig's commands: a new sim changing command is
+// silently not recorded. A flag per command in control.zig's command table (once it has one,
+// control.zig FIXME), read here
 const sim_commands = [_][]const u8{
     "tp",    "clock", "weather", "give",  "scariness", "cards",
     "form",  "fresh", "dev",     "robot", "kind",      "status",

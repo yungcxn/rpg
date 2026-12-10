@@ -46,6 +46,9 @@ pub fn add_keyed(d: *Dynamic, s: art.Sprite, key: f32) void {
     d.n += 1;
 }
 
+// FIXME: perf, measure first: an insertion sort over up to ~900 keyed sprites every frame,
+// quadratic when particles and overlays arrive out of order (they are appended after the
+// actors): time it at a busy scene, std.sort.pdq or a sort by actor group if it shows
 pub fn sort(d: *Dynamic) void {
     std.sort.insertion(Keyed, d.items[0..d.n], {}, by_key);
 }

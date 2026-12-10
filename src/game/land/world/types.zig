@@ -27,6 +27,10 @@ pub const max_things = 32;
 
 pub const lamp_height = 41;
 
+// FIXME: each thing carries one untyped u8 arg meaning another thing per kind (a sign's text
+// index, a chest's apple count, the well's and door's text, a house's text): a union of the
+// kind with its own typed field (sign: Sign, chest: apples), so the map cannot hand a sign a
+// count (ui/dialogue.zig signs FIXME)
 pub const Thing = enum(u8) { sign, chest, vending, well, dish, door };
 
 pub fn thing_foot(kind: Thing, pos: [2]f32) [4]f32 {

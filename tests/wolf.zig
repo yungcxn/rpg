@@ -19,6 +19,8 @@ const Ground = enum { grass, path, sand, wood, wet, shallow };
 // machine: a still machine that many px ahead of the player (hits land, nothing answers)
 const Place = union(enum) { ground: Ground, thing: world.Object, dummy, hazard, machine: f32 };
 
+// FIXME: the shared clip type and write_clips (below) live in the wolf's clip file, and the 13
+// other clip files import wolf.zig for them: into listen.zig (tests/FIXME.txt)
 pub const Clip = struct {
     name: []const u8,
     form: sim.Player.FormId = .wolf,

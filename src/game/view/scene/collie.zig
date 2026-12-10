@@ -1,4 +1,8 @@
 //! the collie as a sprite: its frames by what it does, and its sounds
+// FIXME: stale since the sounds moved to machines/robots/sounds.zig: collie, crab and banger say
+// "and its sounds" in their headers, import sfx unused, and collie and crab import themselves;
+// and the CollieMove and CrabMove enums (what robots.pick means) live in that sounds file,
+// where the machine rows should own them
 
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");

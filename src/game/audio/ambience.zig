@@ -20,6 +20,9 @@ pub const Levels = beds_file.Levels;
 pub const Room = beds_file.Room;
 pub const beds = beds_file.beds;
 
+// FIXME: 25 local aliases of its own sub files' decls (beds_file, callers_file, Heard, roll):
+// a reader maps each name back by hand; call them qualified (beds.room_of, roll.mix) and the
+// file's own body says where each comes from
 const room_of = beds_file.room_of;
 const set_beds = beds_file.set_beds;
 const set_crickets = beds_file.set_crickets;

@@ -177,6 +177,8 @@ pub fn run_into(
     };
 }
 
+// FIXME: a third hand list of control commands (beside Recorder.sim_commands and control.zig's
+// help): a flag in control.zig's command table (its FIXME), read here
 fn scene_change(line: []const u8) bool {
     var tokens = std.mem.tokenizeScalar(u8, line, ' ');
     const command = tokens.next() orelse return false;

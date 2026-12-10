@@ -1,0 +1,15 @@
+FIXME: one category, four names: the folder is machines/, the table robots.zig, the rows
+robots/creatures.zig (art/creatures.zig is the princess and the dummy), and Moves.zig and
+special_tests.zig say mobs and specials: pick machines (the folder, the design) and rename
+robots.zig, Game/Robots.zig and view/scene/robot.zig to match; creatures.zig as kinds.zig
+FIXME: the tripod is three files in two places: tripod.zig (in play) here, robots/Tripods.zig
+(its 16 line beam row) and the view's: tripod.zig and its row together in robots/
+FIXME: robots/ names that miss what the file holds: Knock.zig is the crab's roll rule, bend.zig
+the collie's curved drive, Moves.zig the kinds' specialties (beside combat.Move, the player's
+moves), sounds.zig the machines' event to sound map (with the CollieMove and CrabMove enums
+the rows should own: view/scene/collie.zig FIXME): name each for its content
+FIXME: robots/ tests are tests.zig, collie_tests.zig and special_tests.zig (a suffix) while the
+rest of src/game says test_x.zig: one rule game wide (Game/FIXME.txt)
+FIXME: robots/vec.zig (2d vectors and a tick hash) and robots/Slots.zig (a sparse side table
+per kind, used by Herd, Blasters and Tripods) are building blocks, not robot parts: vec.zig to
+the bottom rank for every system (Game/FIXME.txt), Slots beside the three tables it serves

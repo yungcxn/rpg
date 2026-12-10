@@ -67,6 +67,9 @@ fn arc_flash(tick: u32) ?f32 {
     return null;
 }
 
+// FIXME: each of the dozen light sources repeats the room check (n == out.len, n < out.len) and
+// the out[n] = ...; n += 1 pair: a small Lights list with add() that drops past the cap (as
+// Dynamic does for sprites) leaves each source its one line of light
 pub fn lights(
     out: []art.Light,
     game: *const Game,

@@ -158,6 +158,10 @@ fn ticks_in(r: *Robots, s: State, at: [2]f32) u32 {
     return n;
 }
 
+// FIXME: about ten tests here restate the rows' tuning numbers in their names and asserts (wind
+// up 18, snap 6, gap 22, hiss 60, kick 16, 5, 24 ...), so a retune edits the row and the test
+// twice: one table driven test over every kind's attacks, checking the state machine follows
+// the row's own windup, lock, active, gap and recover, keeps each number in one place
 test "a crab jabs from range: wind up 18 (the aim locked after 12), snap 6, recover 24" {
     const t = std.testing;
     var r = lone_crab();

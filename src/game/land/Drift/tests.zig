@@ -85,6 +85,8 @@ fn expect_step_holds(f: *Fill, tick: u32, strength: f32) !void {
     try t.expect(f.drift.slide >= 0 and f.drift.slide < Drift.slide_period);
 }
 
+// FIXME: this and the property test below run the same expect_step_holds over random fills,
+// the second over a minute of steps calm and windy, which covers these single steps: one test
 test "fuzz: a step never makes mass, never fills cover, never touches the free slots" {
     try t.fuzz({}, struct {
         fn one(_: void, smith: *t.Smith) !void {

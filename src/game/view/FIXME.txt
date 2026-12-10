@@ -1,0 +1,12 @@
+FIXME: view/ holds only scene.zig and scene/, and the view's own type View.zig sits inside
+scene/: the extra level buys nothing; flatten to view/View.zig, view/scene.zig and the draw
+files (fight/ has the same doubled level)
+FIXME: scene/ is 32 flat files of five kinds: the player (player, carry, vampire_eyes), the
+machines (robot, crab, collie, banger, kite, pigeonhole, tripod: robot.zig dispatches, by the
+x/ rule robot.zig + robot/), the menus and hud (hud, windows, binder, tree_menu, plate,
+keycaps, ink), the world (weather, drift, night, lights) and fight marks (zaps, thunder,
+chain, rewind, status, fatigue, poise): group them
+FIXME: names that say nothing or mislead: scene/ink.zig draws text glyphs while ink elsewhere
+is the sheet's ink (art/ink.zig, tools/ink.zig): text.zig or glyphs.zig; vampire_eyes.zig
+draws the vampire's whole face: vampire.zig; dynamic.zig is the sorted moving sprites and
+frames.zig the actors' shared timings: name them for that

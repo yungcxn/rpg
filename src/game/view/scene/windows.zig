@@ -1,4 +1,6 @@
 //! the windows: the bag, the dialogue box and the controls menu
+// FIXME: three windows in one 648 line file (the bag, the talk box, the controls menu) while the
+// tree and the binder have a file each: bag.zig, talk.zig and controls.zig beside them
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
@@ -90,6 +92,9 @@ fn about_rows(about: []const u8) usize {
     return if (about.len == 0) 0 else std.mem.count(u8, about, "\n") + 1;
 }
 
+// FIXME: items' scroll field inverted by a search per call that ends in unreachable (a weapon
+// that is no scroll is undefined behaviour in a release build): a comptime table in
+// items.zig beside ring_of, which inverts ring the same way
 fn scroll_item(w: combat.Weapon) items.Item {
     for (std.enums.values(items.Item)) |it| if (items.info.get(it).scroll == w) return it;
     unreachable;

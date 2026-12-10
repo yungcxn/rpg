@@ -76,6 +76,8 @@ pub fn ground_of(surface: world.Surface, wet: bool, shallow: bool) Ground {
     };
 }
 
+// FIXME: four forms' kits inline here, the leopard's alone in kit/leopard.zig (a folder for one
+// file): all inline, or every form its kit/<form>.zig
 pub const human: Kit = .{};
 
 // semitones as speed in 1/256 (rounded)
