@@ -222,7 +222,8 @@ pub fn lights(
     for (0..game.robots.n) |i| {
         if (n == out.len) break;
         const robots = &game.robots;
-        if (robots.kind[i] == .tripod) n += tripod.lights(out[n..], robots, i, game.hour());
+        const lit = !game.statuses.is_stunned(.robot(i));
+        if (robots.kind[i] == .tripod and lit) n += tripod.lights(out[n..], robots, i, game.hour());
         if (n == out.len) break;
         out[n] = robot.eye_light(game, i) orelse continue;
         n += 1;

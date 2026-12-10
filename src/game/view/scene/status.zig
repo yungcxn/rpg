@@ -18,6 +18,7 @@ pub const cells = struct {
     pub const gunk = art.cell(23, 48);
     pub const burn = art.cell(24, 48);
     pub const charge = art.cell(25, 48);
+    pub const stun = art.cell(33, 48);
 };
 
 // the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
@@ -32,6 +33,7 @@ fn cell_of(kind: Status.Kind) ?u32 {
         .gunk => cells.gunk,
         .burn => cells.burn,
         .charge => cells.charge,
+        .stun => cells.stun,
         // the player's own: the balm shimmer shows it
         .mend => null,
     };
@@ -44,7 +46,8 @@ fn tint_of(kind: Status.Kind) art.Tint {
         .gunk => .grime,
         .burn => .burn,
         .charge => .charge,
-        .annoyed, .mend => .none,
+        // dark only while it stands stunned (`tint`), not for the stacks held after
+        .annoyed, .mend, .stun => .none,
     };
 }
 
@@ -54,6 +57,7 @@ pub const tint_ticks = 30;
 /// machine i's status tint: its statuses' tints in turn, none without one
 pub fn tint(game: *const Game, i: usize) art.Tint {
     const c = Status.Carrier.robot(i);
+    if (game.statuses.is_stunned(c)) return .dark;
     var shown: [std.enums.values(Status.Kind).len]art.Tint = undefined;
     var n: usize = 0;
     for (std.enums.values(Status.Kind)) |kind| {
