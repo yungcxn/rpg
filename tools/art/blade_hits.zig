@@ -55,6 +55,11 @@ pub fn draw(grid: Grid, weapon: looks.Weapon, level: u2, k: u2) void {
             1 => cross(pen, k),
             else => deep(pen, k),
         },
+        .spear => switch (level) {
+            0 => parted(pen, k),
+            1 => peal(pen, k),
+            else => horns(pen, k),
+        },
         .maul => switch (level) {
             0 => clods(pen, k),
             1 => shock(pen, k),
@@ -112,6 +117,19 @@ const Pen = struct {
             const q = polar(radius, a);
             p.set(q[0], q[1], color);
         }
+    }
+
+    fn spiral(p: Pen, at: [2]i32, radius: [2]f32, from: f32, turn: f32, color: Color) void {
+        var a: f32 = 0;
+        while (a <= @abs(turn)) : (a += 4) {
+            const grown = radius[0] + (radius[1] - radius[0]) * a / @abs(turn);
+            const q = polar(grown, from + std.math.sign(turn) * a);
+            p.set(at[0] + q[0], at[1] + q[1], color);
+        }
+    }
+
+    fn moved(p: Pen, x: i32) Pen {
+        return .{ .grid = p.grid, .c = .{ p.c[0] + x, p.c[1] } };
     }
 
     fn box(p: Pen, x: i32, yy: i32, bw: i32, bh: i32, color: Color) void {
@@ -498,6 +516,82 @@ fn deep(p: Pen, k: u2) void {
             p.seg(.{ -2, -7 }, .{ 7, 2 }, b);
             puff(p, 10, -7, W, s);
             puff(p, -10, -1, s, s);
+        },
+    }
+}
+
+// Shepherd's Reach 1: the herd parted, two brackets thrown apart, dust kicked up
+fn parted(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            p.box(-1, -2, 3, 5, W);
+            p.box(-2, -1, 5, 3, W);
+            p.moved(-3).ring(4, 110, 250, W);
+            p.moved(3).ring(4, -70, 70, W);
+            p.moved(-4).ring(4, 130, 230, s);
+            p.moved(4).ring(4, -50, 50, s);
+        },
+        1 => {
+            p.moved(-5).ring(4, 125, 235, s);
+            p.moved(5).ring(4, -55, 55, s);
+            puff(p, -2, 4, s, u_);
+            puff(p, 1, 5, s, u_);
+        },
+        else => {
+            p.moved(-8).ring(4, 135, 225, s);
+            p.moved(8).ring(4, -45, 45, s);
+            p.box(-3, 7, 2, 1, s);
+        },
+    }
+}
+
+// Shepherd's Reach 2: the bell's ring rolling out from the contact
+fn peal(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            p.ring(6, 0, 360, s);
+            p.ring(5, 0, 360, W);
+            for ([_]f32{ 0, 90, 180, 270 }) |deg| p.ray(0, 3, deg, W);
+            p.moved(-4).ring(5, 120, 240, o);
+            p.moved(4).ring(5, -60, 60, o);
+        },
+        1 => {
+            p.ring(6, 0, 360, s);
+            p.ring(3, 0, 360, y);
+            p.moved(-6).ring(4, 130, 230, W);
+            p.moved(6).ring(4, -50, 50, W);
+        },
+        else => {
+            p.ring(9, 0, 360, s);
+            p.moved(-10).ring(4, 140, 220, s);
+            p.moved(10).ring(4, -40, 40, s);
+        },
+    }
+}
+
+// Shepherd's Reach 3: a long white flash, two ram's horn curls thrown apart, ribbon flecks
+fn horns(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            p.seg(.{ -8, 0 }, .{ 8, 0 }, W);
+            p.seg(.{ -9, -1 }, .{ 9, -1 }, y);
+            p.seg(.{ -9, 1 }, .{ 9, 1 }, y);
+            p.spiral(.{ 0, -3 }, .{ 1, 4 }, 90, 300, W);
+            p.spiral(.{ 0, 3 }, .{ 1, 4 }, -90, -300, W);
+        },
+        1 => {
+            p.ray(3, 10, 0, y);
+            p.ray(3, 10, 180, y);
+            p.spiral(.{ 0, -5 }, .{ 1, 5 }, 90, 320, W);
+            p.spiral(.{ 0, 5 }, .{ 1, 5 }, -90, -320, W);
+            p.box(6, -6, 2, 1, r);
+            p.box(-7, 6, 2, 1, r);
+        },
+        else => {
+            p.spiral(.{ 0, -7 }, .{ 2, 5 }, 90, 300, s);
+            p.spiral(.{ 0, 7 }, .{ 2, 5 }, -90, -300, s);
+            p.box(9, -8, 2, 1, r);
+            p.box(-9, 9, 2, 1, w);
         },
     }
 }

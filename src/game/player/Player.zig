@@ -715,7 +715,7 @@ fn attack_body(self: *const Player) art.Strips {
     return own orelse self.pose().body;
 }
 
-fn pose(self: *const Player) *const Pose {
+pub fn pose(self: *const Player) *const Pose {
     return poses.getPtrConst(self.spec().motion);
 }
 
@@ -730,7 +730,7 @@ pub fn blade_class(self: *const Player) u8 {
         .thunder, .fire => @backingInt(Weapon.rusty),
         .claws, .strikes => art.sword.claws,
         .beam_blue, .beam_red, .beam_green, .cannon, .punch => art.sword.claws,
-        .spear => @backingInt(Weapon.rusty),
+        .spear => art.sword.spear,
         .daggers => art.sword.shears,
         .maul => art.sword.maul,
         .chain => art.sword.chain,
@@ -746,7 +746,7 @@ pub fn off_blade(self: *const Player) ?art.sword.Source {
 /// the fighter draws its own blade art (its level looks and hits), not a borrowed one
 pub fn own_blade(self: *const Player) bool {
     return switch (self.fighter()) {
-        .rusty, .great, .saber, .moon, .scythe, .dreck, .daggers, .maul, .chain => true,
+        .rusty, .great, .saber, .moon, .scythe, .dreck, .daggers, .spear, .maul, .chain => true,
         else => false,
     };
 }

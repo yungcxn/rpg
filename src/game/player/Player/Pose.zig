@@ -16,6 +16,9 @@ held: bool = false,
 strides: bool = false,
 // the body turns through the facings once while the blade is out (the spear's rake)
 round: bool = false,
+// which side of the body the wound up blade lies on: behind it seen from the side, or always
+// before it (a levelled haft) or behind it (a haft over the shoulder)
+wound: enum { side, before, behind } = .side,
 
 pub const four = [combat.phases]u8{ 0, 1, 1, 2, 3 };
 pub const five = [combat.phases]u8{ 0, 1, 2, 3, 4 };
@@ -52,15 +55,30 @@ pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .long_lunge = .{ .body = arcs.get(.long_lunge), .arc = .long_lunge },
     .held = .{ .body = art.player.held, .arc = .chop },
     .brace = .{ .body = arcs.get(.swing), .frames = still, .held = true },
-    .spear_jab = .{ .body = arcs.get(.spear_jab), .arc = .spear_jab },
-    .spear_thrust = .{ .body = arcs.get(.spear_thrust), .arc = .spear_thrust },
-    .spear_level = .{ .body = arcs.get(.spear_level), .arc = .spear_level, .strides = true },
-    .spear_hook = .{ .body = arcs.get(.spear_hook), .frames = five, .arc = .spear_hook },
+    .spear_jab = .{ .body = arcs.get(.spear_jab), .arc = .spear_jab, .wound = .before },
+    .spear_thrust = .{
+        .body = arcs.get(.spear_thrust),
+        .arc = .spear_thrust,
+        .wound = .before,
+    },
+    .spear_level = .{
+        .body = arcs.get(.spear_level),
+        .arc = .spear_level,
+        .strides = true,
+        .wound = .before,
+    },
+    .spear_hook = .{
+        .body = arcs.get(.spear_hook),
+        .frames = five,
+        .arc = .spear_hook,
+        .wound = .behind,
+    },
     .spear_rake = .{
         .body = arcs.get(.spear_rake),
         .frames = hauled,
         .arc = .spear_rake,
         .round = true,
+        .wound = .behind,
     },
     .daggers_cross = .{ .body = arcs.get(.daggers_cross), .frames = snips, .arc = .daggers_cross },
     .daggers_back = .{ .body = arcs.get(.daggers_back), .frames = snips, .arc = .daggers_back },

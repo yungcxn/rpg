@@ -43,8 +43,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-09 19:28",
-      "secs": 101.874494923,
+      "at": "2026-12-10 18:20",
+      "secs": 177.558,
       "budget": 90,
       "cmd": "zig run agent/tools/ctl.zig -- --launch",
       "note": ""
@@ -57,8 +57,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-10 15:16",
-      "secs": 21.159,
+      "at": "2026-12-10 18:10",
+      "secs": 36.521,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-10 18:01",
-      "secs": 170.989180116,
+      "at": "2026-12-10 18:33",
+      "secs": 172.782350387,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -93,8 +93,8 @@
       "note": "again 2026-12-08: two test binaries red, no test named, green on rerun"
     },
     {
-      "at": "2026-12-10 17:52",
-      "secs": 171.509,
+      "at": "2026-12-10 18:23",
+      "secs": 48.307,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -110,8 +110,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-10 18:01",
-      "secs": 227.292,
+      "at": "2026-12-10 18:33",
+      "secs": 236.813,
       "budget": 180,
       "cmd": "zig run agent/tools/gate.zig -- --gpu",
       "note": ""

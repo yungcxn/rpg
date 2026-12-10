@@ -24,7 +24,7 @@ const gn = Color.green;
 const li = Color.lime;
 const none = Color.clear;
 
-pub const Weapon = enum { sword, great, saber, moon, scythe, dreck, shears, maul, chain };
+pub const Weapon = enum { sword, great, saber, moon, scythe, dreck, shears, spear, maul, chain };
 
 /// the weapon whose arcs (hand marks, lengths, smear radii) a weapon swings: the moon sword the
 /// great sword's (kb/design.txt moon sword)
@@ -34,7 +34,7 @@ pub fn arcs_of(weapon: Weapon) Weapon {
 
 /// a two handed weapon as long as the great sword: its spec length and smear radius
 pub fn long(weapon: Weapon) bool {
-    return arcs_of(weapon) == .great or weapon == .scythe or weapon == .maul;
+    return arcs_of(weapon) == .great or weapon == .scythe or weapon == .spear or weapon == .maul;
 }
 pub const levels = 3;
 
@@ -84,13 +84,15 @@ const Look = struct {
     band: f32 = 5,
     // how deep the stab band may run (a smear with teeth and cinders keeps them to its arcs)
     band_max: f32 = std.math.inf(f32),
+    // a stab's flash: two lines closing on the point, their front and tail colours
+    cone: ?[2]Color = null,
 };
 
 pub fn look(weapon: Weapon, level: u2) *const Look {
     return &all[@backingInt(weapon)][level];
 }
 
-const all = [9][levels]Look{
+const all = [10][levels]Look{
     .{
         .{ .blade = hook, .start = 4, .smear = smear_hook },
         .{ .blade = slasher, .start = 4.5, .smear = smear_slash, .facet = 33 },
@@ -132,6 +134,7 @@ const all = [9][levels]Look{
     .{ scythe_look(0), scythe_look(1), scythe_look(2) },
     .{ knife_look(0), knife_look(1), knife_look(2) },
     .{ shear_look(0), shear_look(1), shear_look(2) },
+    .{ spear_look(0), spear_look(1), spear_look(2) },
     .{ maul_look(0), maul_look(1), maul_look(2) },
     .{ chain_look(0), chain_look(1), chain_look(2) },
 };
@@ -261,6 +264,148 @@ fn smear_jaw(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
     if (d < 0.9) return W;
     if (d < 2.0) return y;
     return b;
+}
+
+// Shepherd's Reach (kb/design.txt blade levels, agent/drafts/weapon-look-4): a herder's long ash
+// staff, u 0 at the fore hand, the haft running back through the rear one; the crook on the
+// leading side (+v), so it hangs under a levelled spear and hits first in a strike. 1 the plain
+// crook, its hook ground sharp, a short spike forged on; 2 a bigger crook with a brass herd bell
+// in it, a leaf blade, cord where the hands go; 3 a long bright leaf blade forged into the
+// crook, the bell kept, the herd's red ribbon streaming back from the collar
+fn spear_look(comptime level: u2) Look {
+    return .{
+        .blade = switch (level) {
+            0 => plain_crook,
+            1 => bell_crook,
+            else => leaf_crook,
+        },
+        .start = spear_collar,
+        .smear = switch (level) {
+            0 => smear_wool,
+            1 => smear_peal,
+            else => smear_ribbon,
+        },
+        .lead = 2,
+        // the flash alone but for the ribbon's whip
+        .band = if (level == 2) 6 else 0,
+        .cone = switch (level) {
+            0 => .{ W, s },
+            1 => .{ s, o },
+            else => .{ W, y },
+        },
+    };
+}
+
+// u where the iron meets the haft: a shortened spec shortens only past it
+const spear_collar = 13;
+const spear_butt = -13;
+
+fn staff(uu: f32, v: f32, c: Shade) Color {
+    if (uu < spear_butt or uu > spear_collar or v < -1 or v >= 1) return none;
+    return if ((v >= 0) == c.lit) s else u_;
+}
+
+// the crook's hook: a ring past the haft's end, open back toward the hand
+fn crook(uu: f32, v: f32, at: f32, radius: f32) Color {
+    const side = radius - 0.3;
+    const d = @sqrt(sq(uu - at) + sq(v - side));
+    if (d < radius - 1.15 or d > radius) return none;
+    if (uu < at - 0.6 and v > side) return none;
+    if (d > radius - 0.6 and uu > at - 0.5) return W;
+    return if (v > side) b else n;
+}
+
+// a brass herd bell, its mouth dark, its short cord up into the hook
+fn herd_bell(uu: f32, v: f32, at: [2]f32) Color {
+    const bu = uu - at[0];
+    const bv = v - at[1];
+    if (@abs(bu) < 0.5 and bv < -1.6 and bv > -2.6) return s;
+    if (@abs(bu) >= 1.6 or bv <= -1.6 or bv >= 1.6) return none;
+    if (bv > 0.8) return if (@abs(bu) < 0.7) w else o;
+    return if (bu < 0) s else o;
+}
+
+fn plain_crook(uu: f32, v: f32, c: Shade) Color {
+    if (uu > 17 and uu < 23.5) {
+        const half = 1.1 * (1 - (uu - 17) / 6.5) + 0.2;
+        if (@abs(v) < half) return if ((v >= 0) == c.lit) W else y;
+    }
+    const iron = crook(uu, v, 17.6, 4);
+    if (iron != none) return iron;
+    if (uu > 15 and uu < 16 and @abs(v) < 1.3) return n;
+    if (uu >= 13 and uu <= 15 and v >= -1 and v < 1) return n;
+    return staff(uu, v, c);
+}
+
+fn bell_crook(uu: f32, v: f32, c: Shade) Color {
+    if (uu > 17 and uu < 26) {
+        const t = (uu - 17) / 9;
+        const half = 1.9 * @sin(std.math.pi * @min(1, t * 1.25)) * (1 - 0.6 * t) + 0.15;
+        if (@abs(v) < half) {
+            const lv = if (c.lit) v else -v;
+            return if (lv > half - 0.9) W else if (lv < -half + 0.8) n else b;
+        }
+    }
+    const bell = herd_bell(uu, v, .{ 13.8, 6.6 });
+    if (bell != none) return bell;
+    const iron = crook(uu, v, 16.6, 4.6);
+    if (iron != none) return iron;
+    if (uu >= 13 and uu < 15.2 and @abs(v) < 1.3) return n;
+    if (uu > 1 and uu < 4 and fl(uu * 2) != 3 and v >= -1 and v < 1) return w;
+    return staff(uu, v, c);
+}
+
+fn leaf_crook(uu: f32, v: f32, c: Shade) Color {
+    if (uu > 15.5 and uu < 30) {
+        const t = (uu - 15.5) / 14.5;
+        const belly = @sin(std.math.pi * @min(1, 0.18 + t * 0.9));
+        const half = 2.6 * belly * (1 - 0.45 * t) + 0.2;
+        if (@abs(v) < half) {
+            const lv = if (c.lit) v else -v;
+            if (lv > half - 1) return W;
+            if (@abs(v) < 0.45 and t < 0.8) return n;
+            return if (lv < -half + 0.9) b else y;
+        }
+    }
+    const bell = herd_bell(uu, v, .{ 11.8, 6.4 });
+    if (bell != none) return bell;
+    const iron = crook(uu, v, 14.6, 4);
+    if (iron != none) return iron;
+    if (uu > 13 and uu < 15.5 and @abs(v) < 1.4) return if (fl(uu) == 14) s else n;
+    if (uu > 2 and uu < 13) {
+        const tick: f32 = @floatFromInt(c.tick);
+        const wave = -2.6 - 1.4 * (13 - uu) / 10 + 0.9 * @sin(uu * 0.9 + tick * 1.3);
+        if (@abs(v - wave) < 0.75) return if (v < wave) r else w;
+    }
+    if (@abs(uu) < 0.6 and @abs(v) < 1.3) return w;
+    return staff(uu, v, c);
+}
+
+// 1: a thin wool white line, curling at its head like the crook
+fn smear_wool(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+    var thick = 0.6 + 1.3 * std.math.pow(f32, t, 0.8);
+    if (len < 3) thick += 1.4 * (1 - len / 3);
+    if (d < -0.4 or d > thick) return none;
+    if (t < 0.3) return if (hash(x, yy) % 3 == 0) s else none;
+    return if (d < 0.7) W else s;
+}
+
+// 2: the same line ringing, the bell's peals as brass ripples along it
+fn smear_peal(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+    const thick = 0.7 + 1.6 * t;
+    const peal = @mod(len, 6.5);
+    if (peal < 1.1 and t > 0.25 and d > -2.2 and d < thick + 1.6) return if (peal < 0.55) s else o;
+    if (d < -0.4 or d > thick or t < 0.25) return none;
+    return if (d < 0.7) W else s;
+}
+
+// 3: a broad steel band, the red ribbon whipping along its rim
+fn smear_ribbon(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+    const thick = 0.8 + 3.6 * std.math.pow(f32, t, 1.2);
+    const wave = -1.8 + 1.3 * @sin(len * 0.55);
+    if (t > 0.15 and @abs(d - wave) < 0.7) return if (d < wave) r else w;
+    if (d < -0.4 or d > thick) return none;
+    return if (d < 0.7) W else if (d < 2.2) y else b;
 }
 
 // Boulderhead (kb/design.txt blade levels, agent/drafts/weapon-look-4): a ship's mast, its butt
@@ -1123,7 +1268,18 @@ pub const Pose = struct {
     edge: f32 = 1,
     frame: u32 = 0,
     hone: bool = false,
+    // u the weapon shows from: a haft pointing at the viewer hides behind its hands
+    from: f32 = -std.math.inf(f32),
 };
+
+/// a hand closed over a long haft: two lit px of fingers between dark creases, their shade under
+pub fn fist(grid: Grid, at: [2]i32) void {
+    const rows = [_][4]Color{ .{ none, o, o, none }, .{ w, o, o, w }, .{ w, u_, u_, w } };
+    for (rows, 0..) |row, dy| for (row, 0..) |color, dx| {
+        const px = [2]i32{ at[0] + @as(i32, @intCast(dx)) - 2, at[1] + @as(i32, @intCast(dy)) - 1 };
+        if (color != none) set(grid, px, color);
+    };
+}
 
 const sides = [4][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
 
@@ -1146,6 +1302,7 @@ pub fn blade(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !vo
         const dy = @as(f32, @floatFromInt(py)) - hand[1];
         var uu = dx * dir[0] + dy * dir[1];
         const v = dx * side[0] + dy * side[1];
+        if (uu < pose.from) continue;
         if (uu > l.start) uu = l.start + (uu - l.start) / pose.scale;
         if (l.stroke) |stroke| if (uu >= stroke.start) continue;
         const c = l.blade(uu, v, shade);
@@ -1297,6 +1454,10 @@ fn arc_share(deg: f32, tail: f32, sweep: f32) ?f32 {
     return if (t >= 0 and t <= 1) t else null;
 }
 
+// the stab flash's length back from its point and how fast its lines open
+const cone_px = 14;
+const cone_spread = 0.42;
+
 /// a stab's band: the look's smear laid straight along the blade from the hand to past the
 /// point, its rim along the back; past the point a 1 px lead
 pub fn thrust(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !void {
@@ -1313,6 +1474,14 @@ pub fn thrust(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !v
         const uu = dx * ax[0][0] + dy * ax[0][1];
         const v = dx * ax[1][0] + dy * ax[1][1];
         if (uu < from or uu > to) continue;
+        if (l.cone) |cone| {
+            const back = to - uu;
+            if (back < cone_px and @abs(@abs(v) - 0.8 - back * cone_spread) < 0.5) {
+                tmp.px[py * grid.w + px] = @backingInt(cone[@intFromBool(back > cone_px / 2)]);
+                continue;
+            }
+        }
+        if (l.band == 0) continue;
         if (uu > reach - 1 and @abs(v) > 0.6) continue;
         const t = @min(1, (uu - from) / (to - from) * 1.15);
         if (v + half > l.band_max) continue;
