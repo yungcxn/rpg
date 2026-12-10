@@ -5,6 +5,7 @@ const Game = @import("../Game.zig");
 const Fatigue = @import("../fight/Fatigue.zig");
 const combat = @import("../fight/combat.zig");
 const daggers = combat.daggers;
+const Status = @import("Status.zig");
 const Dir = @import("../art/art.zig").Dir;
 
 /// the run through under way: px a tick of a plain dash, or the machine it runs past and the px
@@ -107,11 +108,16 @@ pub fn damage(base: u8, back: bool) u8 {
     return if (back) base *| 2 else base;
 }
 
-/// a cut landed on machine i: a back cut bites with its own sound; the scissor snap grips what
-/// it caught, it stands where it is
+/// a cut landed on machine i: a back cut bites with its own sound, and with Snap shut (the
+/// level 3 node) puts its lamp out, a stun stack; the scissor snap grips what it caught, it
+/// stands where it is
 pub fn cut(game: *Game, i: usize, from: [2]f32, back: bool) void {
     const at = game.robots.middle(i)[0];
     if (back) game.play_at(.shears_back, at);
+    if (back and game.tree.has_class_art(.shears)) {
+        const max = Status.max_for(game.robots.kind[i], .stun);
+        if (game.statuses.stun(.robot(i), max)) game.play_at(.shears_stun, at);
+    }
     const m = game.player.move;
     if (m != .heavy and m != .heavy2) return;
     _ = game.robots.stagger(i, from);
@@ -223,4 +229,25 @@ test "shears: with no machine in reach the run through is a plain dash, no turn"
     charged_run(&g);
     try t.expectApproxEqAbs(x + daggers.run_px, g.player.pos[0], 1);
     try t.expectEqual(.right, g.player.dir);
+}
+
+test "shears: with Snap shut a back cut stuns the machine, lamp out; a front cut or level 1 none" {
+    const levels = [_]u2{ 3, 3, 1 };
+    const faces = [_][2]f32{ .{ 1, 0 }, .{ -1, 0 }, .{ 1, 0 } };
+    const stuns = [_]bool{ true, false, false };
+    for (levels, faces, stuns) |level, face, want| {
+        var g = Game.init_plain(&world_mod.overworld);
+        shears_at(&g, 18, face);
+        g.tree.set_blade_level(.shears, level);
+        g.step(util.press(.attack));
+        var stunned = false;
+        var heard = false;
+        for (0..14) |_| {
+            g.step(.empty);
+            stunned = stunned or g.statuses.is_stunned(Status.Carrier.robot(0));
+            heard = heard or g.sounds.contains(.shears_stun);
+        }
+        try t.expectEqual(want, stunned);
+        try t.expectEqual(want, heard);
+    }
 }

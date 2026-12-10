@@ -350,6 +350,7 @@ test "the whirr spans the spin's wind up and turn, the hubcap lands on the death
 const grazer_center = 8;
 
 pub fn eye_light(game: *const Game, i: usize) ?art.Light {
+    if (game.statuses.is_stunned(.robot(i))) return null;
     const robots = &game.robots;
     const winding = robots.state[i] == .windup;
     const snow = robots.state[i] == .hiss and robots.timer[i] <= banger.snow_ticks;

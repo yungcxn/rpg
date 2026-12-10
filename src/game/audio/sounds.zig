@@ -275,6 +275,7 @@ pub const Sfx = enum {
     shears_back,
     shears_grip,
     shears_clink,
+    shears_stun,
     chain_lash,
     chain_back,
     chain_whirl,

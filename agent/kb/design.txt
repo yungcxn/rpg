@@ -229,6 +229,11 @@ combat:
   machines swing at it, the blows do nothing to it. Shears (the
   user's idea): a back hit adds a stun stack (max 3), stunned 0.5 s per stack held, lamp dark;
   hits during a stun add none (no stunlock); no riposte (that stays the poise break's).
+  Snap shut as built (the agent's picks 2026-12-10): Status Kind stun, its stacks held 4 s
+  each; a stun freezes the machine through Status.acts (every kind, own state machines too),
+  30 ticks a stack held when it starts; while stunned it shows the dark tint (every color a
+  step darker), its eye and tripod lights out, a dark lamp pip (cell 33 48), and a power down
+  sound (shears_stun). Only on a cut that took hp.
   Boulderhead Millstone roll: the charged heavy lets the stone off the mast on its rope, it
   rolls 3 tiles like a wheel knocking everything aside, then is reeled back. Well Chain
   Wrecking ball: a pulled small machine stays on the hook, the next heavy swings it round the

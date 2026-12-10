@@ -151,3 +151,20 @@ pub const shears_clink: []const Seg = &.{
         .detune = 16,
     },
 };
+
+// Snap shut: the machine's lamp goes out, a power down falling away under a short buzz
+pub const shears_stun: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.01, .freq = 6000, .vol = 0.14, .soft = 0.6 },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.22,
+        .freq = 880,
+        .freq_end = 110,
+        .vol = 0.16,
+        .vol_end = 0.02,
+        .vibrato_hz = 18,
+        .vibrato = 0.06,
+        .detune = 20,
+    },
+};

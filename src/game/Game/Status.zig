@@ -24,6 +24,9 @@ pub const Kind = enum(u3) {
     // the thunder scroll's charge: the carrier zaps the nearest other mob, the stacks set how
     // often and how far
     charge,
+    // Shears' Snap shut: a back cut puts the lamp out, the carrier stands still `stun_ticks` a
+    // stack held; no stack is added while it stands stunned
+    stun,
 };
 
 /// a mob's standing against a status, from what it is
@@ -39,7 +42,10 @@ pub const rules = std.EnumArray(Kind, Rule).init(.{
     .gunk = .{ .max = 3, .ticks = 1 },
     .burn = .{ .max = 3, .ticks = 3 * 60 },
     .charge = .{ .max = 3, .ticks = 3 * 60 },
+    .stun = .{ .max = 3, .ticks = 4 * 60 },
 });
+/// ticks a stun lasts for each stun stack held when it starts (the user 2026-12-09: 0.5 s)
+pub const stun_ticks = 30;
 /// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
 /// held: 1 50%, 2 75%, 3 100% (the user 2026-12-08)
 pub const misfire_share = [_]f32{ 0, 0.5, 0.75, 1 };
@@ -95,6 +101,8 @@ unplaced: std.StaticBitSet(robots_max + 1) = .empty,
 burnt: [robots_max + 1]u16 = @splat(0),
 // ticks until a charged carrier's next zap
 zap_in: [robots_max + 1]u16 = @splat(0),
+// ticks a stunned carrier still stands
+stunned: [robots_max + 1]u16 = @splat(0),
 
 /// a machine kind's standing against a status: from what it is
 pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
@@ -137,7 +145,7 @@ pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
             .grazer, .collie, .banger, .tripod, .pigeonhole => .normal,
         },
         .mend => .immune,
-        .annoyed => .normal,
+        .annoyed, .stun => .normal,
     };
 }
 
@@ -159,6 +167,7 @@ pub fn max_of(k: robots.Kind, kind: Kind, max: u3) u3 {
 /// whether a carrier acts this tick: slowed it skips a share of ticks, so it moves and attacks
 /// slower alike
 pub fn acts(s: *Status, c: Carrier) bool {
+    if (s.stunned[@backingInt(c)] > 0) return false;
     const owed = &s.owed[@backingInt(c)];
     owed.* += s.pace(c);
     if (owed.* < 1) return false;
@@ -208,6 +217,7 @@ pub fn clear(s: *Status, c: Carrier) void {
     s.walked[@backingInt(c)] = 0;
     s.burnt[@backingInt(c)] = 0;
     s.zap_in[@backingInt(c)] = 0;
+    s.stunned[@backingInt(c)] = 0;
 }
 
 /// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
@@ -279,6 +289,7 @@ pub fn spend(s: *Status, c: Carrier) u3 {
 
 /// one tick: every stack's clock runs, the ones at their end drop; `out` gets each entry's drops
 pub fn tick(s: *Status, out: *[capacity]Drop) []Drop {
+    for (&s.stunned) |*left| left.* -|= 1;
     var n: usize = 0;
     for (&s.entries) |*e| {
         if (e.stacks == 0 or e.kind == .gunk) continue;
@@ -294,6 +305,19 @@ pub fn tick(s: *Status, out: *[capacity]Drop) []Drop {
         n += 1;
     }
     return out[0..n];
+}
+
+/// a stun stack (up to `max`) and a stun as long as the stacks then held, unless the carrier
+/// stands stunned already; true when it took one
+pub fn stun(s: *Status, c: Carrier, max: u3) bool {
+    if (max == 0 or s.stunned[@backingInt(c)] > 0) return false;
+    s.add(c, .stun, rules.get(.stun).ticks, max);
+    s.stunned[@backingInt(c)] = stun_ticks * @as(u16, s.stacks(c, .stun));
+    return true;
+}
+
+pub fn is_stunned(s: *const Status, c: Carrier) bool {
+    return s.stunned[@backingInt(c)] > 0;
 }
 
 /// the share of speed left: 1 with no slow, 25% less a stack
@@ -533,4 +557,25 @@ test "gunk: the tripod stacks one more, the kite none" {
     try t.expectEqual(4, max_of(.tripod, .gunk, 3));
     try t.expectEqual(0, max_of(.kite, .gunk, 3));
     try t.expectEqual(2, max_of(.crab, .gunk, 2));
+}
+
+test "a stun stack stands its carrier still half a second a stack held, none added while stunned" {
+    var s: Status = .{};
+    var out: [capacity]Drop = undefined;
+    const c = Carrier.robot(2);
+    try t.expect(s.stun(c, 3));
+    try t.expect(!s.acts(c));
+    try t.expect(!s.stun(c, 3));
+    try t.expectEqual(1, s.stacks(c, .stun));
+    for (0..stun_ticks) |_| _ = s.tick(&out);
+    try t.expect(s.acts(c));
+    try t.expect(s.stun(c, 3));
+    try t.expectEqual(2, s.stacks(c, .stun));
+    for (0..2 * stun_ticks - 1) |_| _ = s.tick(&out);
+    try t.expect(s.is_stunned(c));
+    _ = s.tick(&out);
+    try t.expect(!s.is_stunned(c));
+    try t.expect(s.stun(c, 3));
+    try t.expectEqual(3, s.stacks(c, .stun));
+    try t.expectEqual(3 * stun_ticks, s.stunned[@backingInt(c)]);
 }

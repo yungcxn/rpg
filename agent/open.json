@@ -48,91 +48,6 @@
       ]
     },
     {
-      "id": "daggers-class",
-      "title": "twin daggers class and its perk: Shears stun on back hits",
-      "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-09 02:54",
-      "after": [],
-      "notes": [],
-      "est": 480,
-      "begun": "2026-12-09 02:40",
-      "subs": [
-        {
-          "id": "combat-daggers",
-          "title": "Shears moves: snip pairs, snap finisher, scissor snap grip, run through, back x2",
-          "state": "done",
-          "notes": [
-            "kb/design.txt Shears moves (2026-12-10); Game/Shears.zig, fight/combat/daggers.zig"
-          ]
-        },
-        {
-          "id": "daggers-bodies",
-          "title": "Shears bodies with the off hand: cross, back cross, snap, shear, run in 4 facings",
-          "state": "done",
-          "notes": [
-            "player.py actions as chain_lash (Dreck, Fallow pattern); sheet rows 32-47 cols 104-207",
-            "both hands hold a blade every frame; Pose.zig daggers_* to own arcs; grades, goldens",
-            "refs picked 2026-12-10: kb/references.txt Shears (Hawkeye, SoM ninjas, BoF2)"
-          ]
-        },
-        {
-          "id": "daggers-looks",
-          "title": "Shears looks: split, needle, spring shear blades, smears, hits per level",
-          "state": "done",
-          "notes": [
-            "port from agent/drafts/weapon-look-4/mock4.zig into tools/art/blade_looks.zig",
-            "specs assets/blades/daggers*_*.txt; hits on fighters and hard things only",
-            "hands: px bladespec hand marks; off hand mark hand_l (player.py blade.L)"
-          ]
-        },
-        {
-          "id": "daggers-draw",
-          "title": "two blades a frame: the off hand's blade packed and drawn beside the main one",
-          "state": "done",
-          "notes": [
-            "blade spec today: one hand a frame (bladepack); Player.blade_class, own_blade",
-            "the second snip shows the off hand's blade and its own smear"
-          ]
-        },
-        {
-          "id": "daggers-sounds",
-          "title": "Shears sounds per level: snip pair, snap, scissor shear, run, back hit, grip",
-          "state": "done",
-          "notes": [
-            "audio/sounds/daggers.zig, weapons.zig row; listen clips tests/daggers.zig"
-          ]
-        },
-        {
-          "id": "daggers-review",
-          "title": "review page: Shears whole (moves at 1x and 8x, sounds, levels)",
-          "state": "done",
-          "notes": [
-            "5 steps: snips, shear, run (levels x facings), hits on a crab, sounds",
-            "rebuild: agent/scratch/shears/page gen.py (ctl look.txt), build.py",
-            "watch: up facing snips hidden, spring shear sword length, snap V faint at 1x"
-          ]
-        },
-        {
-          "id": "run-fit",
-          "title": "the run through fits the machine ahead: ends past its far edge, turns only when it passed",
-          "state": "done",
-          "notes": [
-            "the user 2026-12-10 on page shears; kb/design.txt Shears moves"
-          ]
-        },
-        {
-          "id": "perk-stun",
-          "title": "class perk: Shears stun stacks on back hits",
-          "state": "ready",
-          "notes": [
-            "kb/design.txt class perks (2026-12-09); tree words in player/tree/words.zig",
-            "stun on Status (Kind u3: 6 of 8), 0.5 s a stack, none added while stunned, lamp dark"
-          ]
-        }
-      ]
-    },
-    {
       "id": "maul-class",
       "title": "maul class and its perk: Boulderhead Millstone roll",
       "topic": "weapons",
@@ -1734,7 +1649,6 @@
       "at": "2026-12-07 02:15",
       "after": [
         "combat-spear",
-        "daggers-class",
         "maul-class",
         "combat-fix"
       ],
