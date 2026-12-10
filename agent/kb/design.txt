@@ -363,11 +363,22 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   to 40 ticks, a heavy press inside rips it out (+2 damage, Gunk to max); none: it slips out.
 - Dreck round 2 (the user 2026-12-09, after the review "really nice": misses the complex moves
   and their animations; "be creative, fill a gap in the weapon arsenal"): no weapon rewards
-  getting behind a mob. The agent's pick: the charged heavy is the slip and shank (slides past
-  the mob's side, untouchable while it slips, stabs its back: a back hit x2 and Gunk to max);
+  getting behind a mob (Shears does: it owns back hits x2 since 2026-12-10). The agent's pick:
+  the charged heavy is the slip and shank (slides past the mob's side, untouchable while it
+  slips, stabs its back: Gunk to max, no x2);
   stick branches: forward the clinch (grabs and pins the mob ~30 ticks, the shivs land free),
   back the hamstring (its next attack slow); own roll, sprint and riposte bodies. Knife throw
   and dirt flick stay out (turned down 2026-12-08).
+- Shears moves (the user 2026-12-10, q and a, confirmed): lights are snip pairs, each light cuts
+  twice (one blade, then the other ~4 ticks later, each hit a bit weaker), four in a row:
+  cross, back cross, cross, then the snap finisher (both blades close on the target as an X,
+  more poise). The heavy is the scissor snap: both blades spread wide and snap shut on the
+  machine in front, one big hit, it is gripped ~20 ticks (cannot act), big poise; heavy2 a
+  second snap from the other side. The charged heavy is the run through: darts ~3 tiles
+  straight through the machine in front, untouchable while passing, cuts it as it passes and
+  ends behind it turned round; stops at walls. Shears owns back hits: every Shears hit from
+  behind deals x2 damage (poise as normal); Dreck round 2's slip and shank keeps its slide
+  and Gunk to max but no x2.
 - Well Chain moves (the user 2026-12-09, q and a): the heavy casts the hook straight out up to 3
   tiles, hooking the first thing on its line: small mobs, pots and scrap are reeled to the feet
   (staggered), a big mob pulls the player to it instead (a closing leap ending in a kick). Lights

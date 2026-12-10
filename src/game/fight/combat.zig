@@ -3,7 +3,7 @@
 const std = @import("std");
 const moves_of = @import("combat/branch_moves.zig");
 const spear = @import("combat/spear.zig");
-const daggers = @import("combat/daggers.zig");
+pub const daggers = @import("combat/daggers.zig");
 const maul = @import("combat/maul.zig");
 const chain = @import("combat/chain.zig");
 
@@ -173,10 +173,10 @@ pub const Motion = enum(u8) {
     spear_vault,
     spear_haft,
     daggers_cross,
-    daggers_slash,
-    daggers_stab,
-    daggers_flurry,
-    daggers_dash,
+    daggers_back,
+    daggers_snap,
+    daggers_shear,
+    daggers_run,
     maul_swing,
     maul_back,
     maul_slam,
@@ -344,6 +344,11 @@ pub fn ease_out(e: Ease, p: f32) f32 {
         .quart => 1 - std.math.pow(f32, 1 - q, 4),
         .expo => if (q >= 1) 1 else 1 - std.math.pow(f32, 2, -10 * q),
     };
+}
+
+// the cuts a move lands on each thing in its reach: Shears' snips cut twice
+pub fn cuts(w: Weapon, m: Move) u8 {
+    return if (w == .daggers and daggers.snips(m)) 2 else 1;
 }
 
 pub fn spec(w: Weapon, m: Move) Spec {

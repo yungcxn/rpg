@@ -47,7 +47,7 @@ pub fn step(game: *Game) void {
     if (p.mode != .attack or !p.stuck_in(p.spec())) return;
     for (0..game.robots.n) |i| {
         if (game.swing.robots & (@as(u16, 1) << @intCast(i)) == 0) continue;
-        game.robots.pin(i);
+        game.robots.pin(i, 2);
     }
 }
 

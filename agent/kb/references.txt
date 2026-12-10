@@ -1,3 +1,9 @@
+the folder is complete (the user 2026-12-10, ~28,000 files: 52 games by site section, terraria
+and calamity by asset prefix): no full scan now; find candidates by file name (find
+agent/reference -ipath '*whip*'; game/section/sheet names say the subject), analyse only the
+picked sheets; a deep analysis of the whole folder comes later (job reference, ref-rescan).
+The catalog below covers only the 269 sheets of 2026-12-05.
+
 references: which reference sheets to study per asset (2026-12-05, crew refs-catalog-1, sonnet;
 reviewed by the main session). Study only, never copied (agent/reference/README.txt). The whole
 catalog, one line per sheet with measured size, colors, sprite box, traits and a grade A to C:
@@ -97,6 +103,12 @@ trees and flora
 - none good (see gaps). Nearest: CT 21 (flower faced plants, B), EarthBoundSheet4 (a round green
   bush monster, 3 step leaf shading), MegaManX2Sheet2 (vines, C), SuperMetroidSheet7 (plants, B).
 
+Shears (the user 2026-12-10, all four): seiken-densetsu-3/playable-characters/Hawkeye.png (quick
+dagger slashes, both arms on a small three quarter body in 4 facings), secret-of-mana/enemies/
+Dark Ninja, Dark Stalker & Master Ninja.png (darting top down blade poses: the run through),
+breath-of-fire-2/enemies/Trikster, Hood, Assassin & Sheef.png (dagger wind up and stab timing,
+side view), chrono-trigger/effects/Dual Techs.png and final-fantasy-5/effects/Ninja Effects.png
+(two blade cross slashes and quick smears: the looks step).
 Well Chain (the user 2026-12-09, all four): secret-of-mana (whip and flail swings, sparse
 links, heavy head), seiken-densetsu-3 (flail frames, head shading), zelda-link-to-the-past (the
 hookshot's straight chain out and in, the ball and chain swing at 1x), super-ghouls-n-ghosts

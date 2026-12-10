@@ -17,6 +17,37 @@
   ],
   "jobs": [
     {
+      "id": "reference",
+      "title": "the art reference folder: done by the user; a deep rescan later",
+      "topic": "kb",
+      "state": "idea",
+      "at": "2026-12-06 01:55",
+      "after": [],
+      "notes": [],
+      "begun": "2026-12-06 01:55",
+      "subs": [
+        {
+          "id": "ref-redo",
+          "title": "you rebuild agent/reference by hand and write its catalog",
+          "state": "done",
+          "notes": [
+            "many done (the user 2026-12-06), the rest later",
+            "say \"art reference folder done\" when finished",
+            "keep kitframes/, README.txt, fetch.py"
+          ]
+        },
+        {
+          "id": "ref-rescan",
+          "title": "rescan agent/reference into a workable reference",
+          "state": "idea",
+          "notes": [
+            "the user 2026-12-10: not now; refs by file name until a deep analysis is asked",
+            "index per asset kind, crops, picks; kb/references.txt and churn refs"
+          ]
+        }
+      ]
+    },
+    {
       "id": "daggers-class",
       "title": "twin daggers class and its perk: Shears stun on back hits",
       "topic": "weapons",
@@ -29,12 +60,54 @@
       "subs": [
         {
           "id": "combat-daggers",
-          "title": "twin daggers class: motions, off hand frames, 3 level blades, back x2",
+          "title": "Shears moves: snip pairs, snap finisher, scissor snap grip, run through, back x2",
+          "state": "done",
+          "notes": [
+            "kb/design.txt Shears moves (2026-12-10); Game/Shears.zig, fight/combat/daggers.zig"
+          ]
+        },
+        {
+          "id": "daggers-bodies",
+          "title": "Shears bodies with the off hand: cross, back cross, snap, shear, run in 4 facings",
           "state": "ready",
           "notes": [
-            "levels split, needle, spring shear; Shears' off hand own body frames (merged 12-09)",
-            "band rows 32-47 cols 104-207",
-            "plan agent/scratch/weapon-levels-4.txt; looks agent/drafts/weapon-look-4"
+            "player.py actions as chain_lash (Dreck, Fallow pattern); sheet rows 32-47 cols 104-207",
+            "both hands hold a blade every frame; Pose.zig daggers_* to own arcs; grades, goldens",
+            "refs picked 2026-12-10: kb/references.txt Shears (Hawkeye, SoM ninjas, BoF2)"
+          ]
+        },
+        {
+          "id": "daggers-looks",
+          "title": "Shears looks: split, needle, spring shear blades, smears, hits per level",
+          "state": "ready",
+          "notes": [
+            "port from agent/drafts/weapon-look-4/mock4.zig into tools/art/blade_looks.zig",
+            "specs assets/blades/daggers*_*.txt; hits on fighters and hard things only"
+          ]
+        },
+        {
+          "id": "daggers-draw",
+          "title": "two blades a frame: the off hand's blade packed and drawn beside the main one",
+          "state": "ready",
+          "notes": [
+            "blade spec today: one hand a frame (bladepack); Player.blade_class, own_blade",
+            "the second snip shows the off hand's blade and its own smear"
+          ]
+        },
+        {
+          "id": "daggers-sounds",
+          "title": "Shears sounds per level: snip pair, snap, scissor shear, run, back hit, grip",
+          "state": "ready",
+          "notes": [
+            "audio/sounds/daggers.zig, weapons.zig row; listen clips tests/daggers.zig"
+          ]
+        },
+        {
+          "id": "daggers-review",
+          "title": "review page: Shears whole (moves at 1x and 8x, sounds, levels)",
+          "state": "ready",
+          "notes": [
+            "in game captures as chain-review (agent/pages); hud hand sign debt line"
           ]
         },
         {
@@ -94,36 +167,6 @@
       ],
       "est": 300,
       "begun": "2026-12-09 02:40"
-    },
-    {
-      "id": "reference",
-      "title": "the art reference folder: your rebuild, then the rescan",
-      "topic": "kb",
-      "state": "waits",
-      "at": "2026-12-06 01:55",
-      "after": [],
-      "notes": [],
-      "subs": [
-        {
-          "id": "ref-redo",
-          "title": "you rebuild agent/reference by hand and write its catalog",
-          "state": "waits",
-          "notes": [
-            "many done (the user 2026-12-06), the rest later",
-            "say \"art reference folder done\" when finished",
-            "keep kitframes/, README.txt, fetch.py"
-          ]
-        },
-        {
-          "id": "ref-rescan",
-          "title": "rescan agent/reference into a workable reference",
-          "state": "ready",
-          "notes": [
-            "index per asset kind (tiles, maps, ui, characters, beasts), crops, picks",
-            "kb/references.txt and churn refs updated; ask the user which refs per visual job"
-          ]
-        }
-      ]
     },
     {
       "id": "complexity",
@@ -1510,7 +1553,7 @@
           "state": "ready",
           "notes": [
             "rules kb/design.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
-            "ratchet in fight/combat/balance.zig: off_band saber dreck daggers, off_reach 6",
+            "ratchet balance.zig: off_band saber dreck daggers (snips count twice), off_reach 4",
             "Wren's bonus to its finisher and lunge; placeholders get targets in their entries"
           ]
         },
@@ -1765,7 +1808,7 @@
         "combat-fix"
       ],
       "notes": [
-        "kb/design.txt Dreck round 2: back hits x2 and Gunk max; the agent's pick, user asked",
+        "kb/design.txt Dreck round 2: slip and shank Gunk max, no x2 (Shears owns it)",
         "each move: player.py action, sheet strip, bodies arc, Pose, 3 blade specs, sounds, tests",
         "one review page in game (moves by level); then ebur-bow"
       ],

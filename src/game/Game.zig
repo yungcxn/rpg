@@ -51,6 +51,7 @@ pub const Shots = @import("Game/Shots.zig");
 const Moon = @import("Game/Moon.zig");
 const Fallow = @import("Game/Fallow.zig");
 const Dreck = @import("Game/Dreck.zig");
+const Shears = @import("Game/Shears.zig");
 pub const WellChain = @import("Game/WellChain.zig");
 pub const Clouds = @import("Game/Clouds.zig");
 pub const Hedge = @import("Game/Hedge.zig");
@@ -512,6 +513,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         self.mana -= spec.mana;
         self.swing = .{};
     }
+    Shears.step(self);
     const blade = WellChain.blade(self, self.player.sword_box());
     if (blade) |box| Hits.strike(self, box);
     WellChain.step(self, blade);
@@ -926,6 +928,7 @@ test {
     _ = @import("Game/Moon.zig");
     _ = @import("Game/Fallow.zig");
     _ = @import("Game/Dreck.zig");
+    _ = @import("Game/Shears.zig");
     _ = @import("Game/WellChain.zig");
     _ = @import("Game/test_robots.zig");
     _ = @import("Game/test_pigeonhole.zig");

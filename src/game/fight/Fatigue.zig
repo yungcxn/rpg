@@ -122,13 +122,14 @@ pub fn face_of(away: [2]f32, facing: [2]f32) Face {
 /// sides on their even steps (paw, paw), the heavy key's moves and the riposte are heavy
 pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
     const base: Way = switch (motion) {
-        .swing, .sweep, .maul_swing, .chain_lash, .daggers_slash, .spear_sweep, .claw => .left,
+        .swing, .sweep, .maul_swing, .chain_lash, .spear_sweep, .claw => .left,
         .back, .back_cut, .maul_back, .chain_back, .turn => .right,
-        .daggers_cross, .daggers_flurry, .chain_whirl, .maul_spin => .cross,
+        .daggers_cross, .daggers_back, .daggers_snap, .daggers_shear => .cross,
+        .chain_whirl, .maul_spin => .cross,
         else => .in,
     };
     const alternates = switch (motion) {
-        .claw, .daggers_slash, .spear_sweep, .chain_lash => true,
+        .claw, .spear_sweep, .chain_lash => true,
         else => false,
     };
     const even = move == .light2 or move == .light4;
