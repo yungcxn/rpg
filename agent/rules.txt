@@ -132,7 +132,8 @@ the elegant fast change:
 Correct, then fast, then small. No abstraction, option or "for later" code; deletion beats
 addition. One implementation per concern shared by every caller; an unavoidable stopgap is a
 shortcut: line in debt. Bug fix: every caller, the root cause once. Never cut correctness,
-data or device loss handling, debug validation, tests, or anything the user asked for.
+data or device loss handling, debug validation, needed tests (tests below), or anything
+the user asked for.
 
 design: no new dependency (the user's call); std first. Data oriented: struct of arrays for hot
 data, handles over pointers, hot and cold split, batches; a niche of a few entries gets its own
@@ -143,7 +144,9 @@ layering.
 tests: units in the file they test; integration and end to end in tests/ with reusable
 verifiers. Headless, scripted, fixed timestep and seed, deterministic, parallel (no shared
 globals, fixed paths or ports). New logic ships with tests; every bug fix adds one that fails
-without it. Code never compiled is not tested.
+without it. Code never compiled is not tested. A test proving little for its length is shrunk,
+merged or cut (the user 2026-12-09): the change names what still covers its behaviour, or why
+no coverage is needed.
 
 style: readable without comments: full descriptive names (single letters only in short loops
 and math), named constants, blank lines between a function's steps. A function exists for

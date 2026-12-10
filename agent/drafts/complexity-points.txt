@@ -1,0 +1,291 @@
+complexity points: what the cut off agent scan of 2026-12-10 found, moved out of the code (the
+user: revert the FIXMEs). Hints, not verdicts: read your region with fresh eyes first, then
+check its points here; a true one becomes a FIXME (complexity-brief.txt), a wrong one is
+dropped. Delete a section once its scan subjob has handled it, the file with the last one.
+The folder sections are a whole pass over the tree by one reader (subjob cx-scan-tree); the
+code sections are only the start of their files.
+
+== folder .
+- one weapon, many names across the tree: Boulderhead is fight/combat/maul.zig,
+  Game/Boulderhead.zig, audio/sounds/maul.zig, tests/maul.zig; Shears is combat/daggers.zig,
+  Game/Shears.zig, sounds/shears.zig, tests/daggers.zig; Well Chain is combat/chain.zig,
+  Game/WellChain.zig; Shepherd's Reach is spear.zig but Game/Reach.zig is "what is in reach":
+  pick one stem per weapon (the class: maul daggers chain spear scythe knife moon) and use it in
+  src, tests, assets/blades and tools, so one grep or one file name finds the whole weapon
+- one stem, unrelated things in many folders: ink (art/ink.zig sheet ink, view/scene/ink.zig
+  text glyphs, tools/ink.zig), world (art/world.zig item cells, land/world.zig map,
+  sounds/world.zig ui sounds, tools/world.zig), creatures (art/, machines/robots/), perf (engine,
+  game/dev, agent/tools, tests/perf), sounds (audio/sounds/, Game/Sounds.zig, robots/sounds.zig):
+  rename the ones that are not the same thing (src/game and view FIXME.txt name targets)
+- three homes for tools: tools/ (build steps and the art lib), agent/tools/ (dev tools) and
+  tests/listen.zig with 14 clip files (zig build listen renders wavs, no test at all): move the
+  listen tool to tools/listen.zig + tools/listen/ (it is a build step like sfx and derive), so
+  tests/ holds tests only
+- one category over four folders: the blades live in assets/blades (specs),
+  tools/art/blade*.zig (looks, hits, drawing), tools/derive/bladepack.zig (pack) and
+  src/game/art/blade_pack.zig + blade_room.zig (reader); bladepack vs blade_pack spells one thing
+  two ways: one spelling, and tools/art/blade.zig + tools/art/blade/ for the three lib files
+- assets/blades is 219 flat files named <move>_<class>_<dir>.txt (plus bare chain_down.txt,
+  claws_up.txt): blades/<class>/<move>_<dir>.txt gives the tree a reader expects and drops the
+  repeated class from every name (tools/derive.zig iterates it: update with the move)
+- png and palette handling in three places: tools/png.zig (codec, used by sheet and menu),
+  tools/art/image_file.zig (png files for the art tools, wraps it), tools/art/palette_rgba.zig vs
+  src/game/art/palette.zig: one image module (png.zig and image_file.zig together in tools/art/)
+
+== folder tests
+- 14 listen clip files (chain daggers dreck fallow leopard machines maul moon perks relics
+  scrolls spear voices wolf) sit flat at tests/ beside the test roots, and they are no tests:
+  move them with listen.zig to tools/listen.zig + tools/listen/ (root FIXME.txt)
+- golden/ mixes three consumers: the scenario goldens (*.txt of runner.zig), grades.txt (the
+  floor of grades.zig, not a golden) and img/ + frames/ (the live golden.txt): grades.txt beside
+  grades.zig, golden/ only for runner outputs and the live images
+- four folders of scripted scenes for four runners (scenarios/ headless, listen/ wav, live/
+  ctl gpu, perf/ agent perf), told apart only by folder name: live/ says nothing (gpu/ or ctl/),
+  and perf/ is read by agent/tools/perf.zig: note the runner in each folder name
+- explore.zig + explore/ (one file, cards.zig) and src/game/Game/walk_perks.zig are all
+  exhaustive walks: one home (src/game/FIXME.txt)
+
+== folder tools
+- the top mixes build steps (derive ink menu sfx sheet spots world), build.zig helpers
+  (build_spirv, cdep_transl) and libs (blob png): a build/ folder for the two helpers makes the
+  top read as "one file per build step"; cdep_transl is an abbreviation: c_module.zig
+- art/cards.zig + art/cards/ and art/elevate.zig are used only by derive.zig, yet sit in the
+  art lib agent/tools share: move them to derive/ beside afterimages.zig and bladepack.zig
+- art/cli.zig is the agent tools' command line helpers inside the art lib: it is not art;
+  a lib/ beside art/ or the agent tools' own folder
+- png.zig at the top vs art/image_file.zig (png files) vs art/palette_rgba.zig: root FIXME.txt
+- blade.zig, blade_looks.zig (1641 lines), blade_hits.zig: blade.zig + blade/ per the x/ rule
+
+== folder agent/tools
+- 23 top files mix gate and workflow (gate hook work debt decls linecap layers perf
+  same_frame), game talk (ctl review), art libs (bvh churn film flora font gif pair kitframes)
+  and sound (loud refsound): folders gate/, art/ (with px/ and raster/), sound/ show the split
+- churn, film, font and pair exist twice: the lib at the top and the px command in px/ of the
+  same name; per the x/ rule the libs belong under px/ (px/lib/ or merged into the command)
+- raster.zig + raster/ serve px and kitframes only: put under the art group with px/
+- px/page/ is the forms' review strips (cannon cyborg punch saber vampire werewolf), not a
+  page: name it forms/ or strips/
+
+== folder src/engine
+- renderers/ is plural for one renderer and holds one file plus vk/: by the x/ rule it is
+  vk.zig (now VkRenderer.zig) + vk/ beside Renderer.zig, or render/ holding Renderer.zig and vk/
+- vk/spirv/ holds zig shader sources, not spirv: name it shaders/; it also holds math the cpu
+  shares (wind.zig used by particles and sound, sun.zig by tests, normals.zig by the sheet bake):
+  wind.zig at engine top, since a newcomer looks for the wind outside the shaders
+- util/fct.zig and util/hack.zig are unintuitive names for comptime map and type helpers:
+  comptime/ or meta.zig; util/env.zig (24) and util/io.zig (15) are two process globals: one
+  globals.zig
+- audio/ mixes the output chain (Audio Mixer Limiter adpcm synth pan meter) with live sound
+  generators (bed call cricket rustle: bird song, owl, fox): group them as audio/live/
+- test and replay support is spread: capture.zig, frame_stats.zig, Ctl.zig at the top,
+  Probe.zig in vk/: a dev/ folder (capture, frame_stats, Ctl) shows what ships and what checks
+
+== folder src/game
+- the stated layering disagrees with itself: README "layout" and kb/design.txt put ui on top
+  with view and dev, agent/tools/layers.zig ranks ui with the systems (1); pick one (ui is
+  state, rank 1 is right) and fix the docs, so the ranks a newcomer reads are the ones enforced
+- Game/ is the flat tree design.txt forbids: 54 files (weapons in play, scrolls, forms,
+  statuses, shots, particle recipes, sound buffers, 16 test files): give it subfolders (see
+  Game/FIXME.txt); they keep rank 2 since layers.zig ranks by the top folder
+- five test file conventions: Game/test_x.zig, Player/tests.zig + test_x.zig,
+  machines/robots/tests.zig + x_tests.zig, land/Drift/tests.zig (a folder for one test file),
+  land/world/tests.zig, audio/ambience/test_x.zig; two test_cyborg.zig and two test_leopard.zig
+  (Game/, Player/): one rule, test_<topic>.zig beside the code, unique names game wide
+- exhaustive walks in two homes: Game/walk_perks.zig and tests/explore.zig +
+  tests/explore/cards.zig: one place (walk_perks.zig into tests/explore/perks.zig if sim exports
+  what it needs, else explore/cards.zig into src) so a reader finds every walk in one folder
+- one category, four names: the folder is machines/, the type robots.zig, the files and
+  sounds say mobs (Moves.zig, specials, sounds/specials.zig) and creatures (robots/creatures.zig):
+  pick machines (the folder, the design) and rename robots.zig, Robots.zig, robot.zig to match
+- the clouds are Drift in land/Drift.zig, art/drift.zig, audio/sounds/drift.zig,
+  view/scene/drift.zig and Clouds in Game/Clouds.zig, Game/test_clouds.zig: one name (clouds)
+- the cards are perks in Game/Perks.zig, test_perks.zig, walk_perks.zig, tests/perks.zig
+  and cards in player/cards/: one name for the worn cards and their effects
+- menus scattered: state in player/cards/menu.zig and player/tree/menu.zig, motion in
+  ui/ui.zig, drawing in view/scene (binder, tree_menu, windows, hud), atlas spots in art/: ui/
+  is where a newcomer looks for menu state; move cards/menu.zig and tree/menu.zig to ui/ (rank
+  1, may import player) so player/ keeps the rules only
+- land/ is an unintuitive name for the environment (air, clouds, flora, light, weather,
+  particles, the map) that every header calls the world, while land/world.zig + land/world/ is
+  the overworld map: rename land/ to world/ and world.zig + world/ to overworld.zig + overworld/
+- particles live in land/particles.zig (sparks and chips of fights too) and their recipes in
+  Game/Effects.zig: name the recipes Game/Particles.zig so the two halves share a name
+
+== folder src/game/Game
+- 54 flat files: group them: weapons/ (Boulderhead Spear Shears WellChain Fallow Dreck Moon
+  Hedge Knocks), scrolls/ (Fire Thunder Zaps), forms/ (Cyborg Leopard VampireChange Onlooker
+  Lantern), fight/ (Hits Shots Status Swing Annoy Carry Ring Hush), tests/ (test_*.zig,
+  test_util.zig, walk_perks.zig); a newcomer then sees the game's parts at one glance
+- Reach.zig (what is in the player's reach: pickups, the bag) collides with Shepherd's Reach
+  (Spear.zig): name it Pickup.zig or Interact.zig
+- Sounds.zig (sounds the sim fires this tick, gain pan pitch) and audio/ambience/Heard.zig
+  (sounds heard this tick, gain pan pitch) are the same idea in two folders: one type in audio/
+- Steps.zig is "the player's own sounds: footfalls, growls, breath, the listener", not steps;
+  name it PlayerSounds.zig (audio/sounds/steps.zig keeps the footstep recipes)
+- DashFx.zig (38 lines, used by Game.zig and test_cyborg only) is the cyborg's dash on the
+  world: fold into Cyborg.zig (70 lines), the form's other in play file
+- Effects.zig holds particle recipes: name it Particles.zig beside land/particles.zig
+
+== folder src/game/art
+- mixed granularity: one file per actor (cyborg kite leopard vampire wolf drift) beside
+  creatures.zig (princess, dummy, robots, others) and bodies.zig (the player and the sword):
+  one rule (a file per actor, player.zig for bodies.zig), so a newcomer finds a sprite by name
+- world.zig is weather, items and objects cells, not the world: name it props.zig (land has
+  world.zig, sounds has world.zig, tools has world.zig)
+- ui.zig (hud cells, the font) collides with ui/ui.zig and is the font's home: hud.zig
+- menu atlas files (card_parts.zig, tree_parts.zig) sit among the sheet's files: a menu/
+  folder or a menu_ prefix shows which of the two atlases a file belongs to
+
+== folder src/game/audio
+- sounds/ (30 files) names mix four schemes: item names (dreck fallow moon shears), classes
+  (spear maul chain), robots one by one (banger collie crab pigeonhole tripod) beside robots.zig,
+  and topics (weapons specials places world charge fatigue): group weapons/, machines/, forms/,
+  places/ and use the one weapon stem of the root FIXME.txt
+- kit/ holds one file (leopard.zig, 48 lines) while sounds/leopard.zig also holds the
+  leopard's sounds: fold kit/leopard.zig into sounds/leopard.zig or kit.zig, drop the folder
+- calls.zig (872 lines of the land's live calls as data) sits at audio/ top though only the
+  ambience plays calls: move into ambience/ beside callers.zig
+- voice.zig (who speaks how) and sounds/voices.zig (the vowels and chirps) are one topic in
+  two places; also sfx.zig vs sounds.zig name one sound set twice: say in the names which is the
+  recipe list and which the rendered set (sounds.zig recipes, sfx.zig the embedded file)
+- ambience/ tests are test_beds, test_calls, test_relics (prefix) while relics have no own
+  source file (they are calls in calls.zig): name the test by its source (test_calls.zig holds
+  them) or say relics in calls.zig
+
+== folder src/game/dev
+- exhaustive.zig and perf.zig need the "anyone" exception in agent/tools/layers.zig because
+  they sit in the top rank yet every rank imports them: put them where the ranks allow (the
+  engine has perf.zig and is imported by all), then drop the exception
+
+== folder src/game/fight
+- fight/ holds Fatigue.zig and combat.zig + combat/ only: two folder levels for one system,
+  while hits, shots, statuses and swings live in Game/; flatten: fight/moves.zig (now
+  combat.zig) + fight/moves/ or drop the fight/ level and rank combat/ itself
+- combat/ names mix three schemes: weapon classes (chain daggers maul spear), a form
+  (cyborg.zig) and strikes.zig for the leopard: name it leopard.zig; the scythe, knife and moon
+  sword have no file (their rows sit in combat.zig): one rule, every class its file or none
+
+== folder src/game/land
+- Drift/ is a folder holding only tests.zig: name it test_drift.zig beside Drift.zig and drop
+  the folder (or test_clouds.zig once the clouds have one name)
+- the folder name land/ and land/world.zig + world/: see src/game/FIXME.txt (world/ and
+  overworld) so the tree reads world/overworld/map.zig, not land/world/map.zig
+- particles.zig (1050 lines, a fixed pool of sparks, chips, dust) is not land: it is the
+  game's fx pool, used by fights as much as weather; if it stays here name the folder for what
+  it holds (world/)
+
+== folder src/game/machines
+- tripod.zig (the tripod in play) sits outside robots/ while robots/Tripods.zig holds its beam
+  rows and view/audio name it tripod: put both together in robots/ as one tripod file
+- robots/vec.zig is generic 2d float vectors plus a tick hash, used by 6 robot files; the hash
+  repeats audio/ambience/roll.zig (integer hash rolls): one hash and vector home (engine/util)
+- robots/creatures.zig is the robot kinds' rows, not creatures (art/creatures.zig is the
+  princess and the dummy): name it kinds.zig beside types.zig
+- robots/ tests are tests.zig, collie_tests.zig, special_tests.zig (suffix) while the rest of
+  src/game uses test_x.zig: test_kinds.zig, test_collie.zig, test_specials.zig
+- Slots.zig is a generic sparse side table (a row per robot of one kind) used by Herd,
+  Blasters, Tripods: a building block, so name it for that (SideTable.zig) or keep it but group
+  the three tables beside it
+
+== folder src/game/player
+- items/ is a folder for one 16 line file (item.zig, the enum) beside items.zig: the x/ rule
+  is for x's parts, a lone enum split for import weight reads as a mistake; name it
+  item_kind.zig beside items.zig and drop the folder
+- items.zig ("the inventory and the left quickslots") and Bag.zig ("the bag's places, the
+  cursor, lift and drop") both own where items are: one owner of the inventory, the other only
+  the table or only the menu
+- cards/Rewind.zig is Homesick's rewind, yet sits beside Homesick.zig as a peer card: per the
+  x/ rule it is cards/Homesick/Rewind.zig or folds into Homesick.zig
+- pad.zig (546 lines, the gamepad) and input.zig (bindings, labels) are device input, not the
+  player: an input/ folder (or input.zig + input/pad.zig) is where a newcomer looks
+- menu state lives here (cards/menu.zig, tree/menu.zig): see src/game/FIXME.txt, move to ui/
+
+== folder src/game/ui
+- ui/ui.zig stutters and says nothing; it is the ui motion (windows opening, cursors gliding,
+  bars lagging): name it motion.zig
+- dialogue/ holds one file (reactions.zig): fine by the x/ rule, but with dialogue.zig at 242
+  lines either fold or give Talk (Game/Talk.zig, the talk state) a place here too, so dialogue
+  is one folder
+- text is split over ui/text.zig (the pen), ui/fit.zig, view/scene/ink.zig (glyph sprites)
+  and art/ui.zig (font cells): keep the layering, but name all three text (view text.zig, art
+  font.zig) so the chain is visible from names
+
+== folder src/game/view
+- view/ holds only scene.zig + scene/, and the view's own type View.zig sits inside scene/:
+  the extra level buys nothing; flatten to view/View.zig, view/scene.zig and the draw files
+- scene/ is 32 flat files of three kinds: actors (player carry vampire_eyes robot banger collie
+  crab kite pigeonhole tripod), menus and hud (hud windows binder tree_menu plate keycaps ink
+  status fatigue poise), world fx (lights night weather drift rewind zaps thunder chain); group
+  them, robots per the x.zig + x/ rule: robot.zig dispatches, robot/ holds banger collie crab ..
+- scene/ink.zig draws text glyphs, while ink elsewhere is the sheet's ink (art/ink.zig,
+  tools/ink.zig): name it text.zig (or glyphs.zig)
+- scene/poise.zig is 5 lines of poise bar constants while robot.zig draws the poise bar: fold
+- scene/vampire_eyes.zig (476 lines) draws the vampire's whole face: name it vampire.zig
+- scene/dynamic.zig and scene/frames.zig say nothing: dynamic is the sorted moving sprites,
+  frames the actors' shared timings: name by what they hold (sorted.zig, timings.zig)
+
+== code build.zig
+- one 430 line build fn: split it into a few fns per area (asset bakes, engine and game
+  modules, tool steps, tests) so a reader finds a step without scrolling the whole file
+- blob imports repeated per module: game and sim each list the same eight
+  addAnonymousImport lines, sim_host five of them, and blade_pack is added later in its
+  own loop (line ~330): one table of (name, file) applied in one loop over the modules
+- test modules made three ways: sheet.zig gets a second module for its tests,
+  menu_tool_mod is the exe's module reused (its test only imports leak into the exe), blob
+  a copy with a target: one rule (the exe module, or always a test twin)
+- four copies of one tool step: px, flora, loud and listen each repeat exe, install,
+  run, setCwd, addPassthruArgs and step: one helper taking name, root, imports and text
+- two spellings of one mode: `.fast`, `.debug` above, `.ReleaseFast`,
+  `.ReleaseSafe` here (std keeps the old names as aliases): use the new tags only
+
+== code src/game/player/Player.zig
+- 880 lines, three jobs in one type: movement and collision, the attack state machine,
+  and what to draw (strip, frame, sprite_at, drawn, overhang, blade_block, smeared, off_blade,
+  own_blade, blade_class): move the draw side into its own file (Player/look.zig or the view)
+- constants are strewn between the fields and functions (lines 26-47, 76-81, 94-96,
+  141-144): gather them in one block at the top so a reader finds every tuning number at once
+- inv_sqrt2: std.math.sqrt1_2 is the same constant; use it and drop the own one
+- Input.stuck is never set or read (the player keeps its own `stuck`): delete it
+- two hops share one name: Player.hop/hop_ticks (20, a ledge hop) and Spec.hop/
+  combat.hop_ticks (12, a heavy's back hop), both read in hop_lift: name them ledge and back
+- `released` (a u3 level) reads like Class.released (a bool, "goes off on release")
+  and releases(): name it release_level
+- the trail shifts all 17 points every dash tick while cards/Homesick.zig keeps its
+  position history as a ring: one ring type for both (one implementation per concern)
+- a six deep if-else expression picks the next move: a reader cannot see the order
+  of branch, let go, rip, held and chain; spell it as a function with early returns
+- spec() copies a whole Spec (and hastened another) and is called 21 times here, several
+  per tick and per drawn frame (strip, frame, swing_out, pose...): hand out a pointer, or keep
+  the running move's spec on the player when the move starts
+- direction(0, 0, self.dir) is called five times to mean "the facing as a vector": give
+  that its own ahead(dir) and keep direction for the stick; reach_box also redoes feet_middle
+- blade_class and own_blade are a weapon to blade art table written as switches on the
+  player (own_blade with `else`: a new class silently borrows): make it one comptime table per
+  Weapon in the class data or art, so a new class must say its blade
+
+== code src/game/view/scene.zig
+- huge file, two jobs: the frame order (sprites, merge_world) and ~20 per thing adders
+  (shots, crescent, mist, nova, objects, hedges, spikes, roll, dummy, things, princess...):
+  move the adders to scene/ files by subject so scene.zig keeps only the frame order
+- import names differ from the files (common = frames.zig, screens = windows.zig,
+  clouds = drift.zig) and palette, crab, collie, banger are imported but never used: import
+  each file by its own name, drop the unused ones
+- dead facade: death_frame, stamina_px, Ink, lantern_flame and Flame have no user
+  through scene, nova_lift and shot_frame_ticks no user outside, and windows() below no caller
+  at all (sprites already draws the windows): cut them; a smaller pub surface
+- a dev load tool inside the game's frame: Stress, add_stress and the stress lights
+  ride every sprites and lights call: move them to dev/ and let main append the extra load
+
+== code src/game/Game/ (its second reader)
+- flat folder of 51 files: group as weapons/ spells/ forms/ statuses/ (design: no flat tree)
+- one weapon, three names (Shears.zig .daggers .shears, Spear.zig .spear .reach): pick one each
+- the 13 test_*.zig are end to end tests: move to tests/ on module sim (rules.txt) or a tests/
+- tests of other folders: test_clouds, test_pigeonhole jam, Ring True walk test robots: move
+- walk_perks.zig breaks the test_ prefix of every other test file here: rename or fold in
+- Talk.zig belongs in ui/dialogue/, Sounds.zig in audio/, Lantern.zig in player/: no Game use
+- squared distance, unit(), middle(box), lerp copied in ~10 files: one small vec helper file
+- machine bit masks `1 << i` hand rolled in 9 files: std.StaticBitSet(robots.max) as Shots does
+- a machine's foot is m[1] + Game.feet_dy(kind) in 6 files but robots.feet(i) elsewhere: one
+- ad hoc hash noise (std.hash.int with magic mixes) in Dreck Zaps Steps Robots Thunder: one fn
+- `hurt_cool > 0 or player.invulnerable()` repeated 7 times (Robots Shots Hits): a Game helper
+- tile middle as `+ 8` / `- 8` literals in Carry Hits Hedge: use art.tile_px / 2

@@ -38,3 +38,9 @@ the session's assumptions (not yet the user's): behaviour stays the same (golden
 perf baseline unchanged, a perf fix only better and measured); folder and file moves are
 fixed first so later edits land in their final place; the cleanup keeps the coming state
 dump in mind (state in fewer, plainer places is cheaper to serialize).
+
+change (Q&A 2026-12-10): the agent scan died at the token limit with nearly nothing in the
+code; its FIXMEs were reverted, its points kept in complexity-points.txt. This replaces the
+readers answer above: no agents, the session scans one region at a time, /clear between, then
+fixes it all itself. How: complexity-brief.txt. All regions are scanned before any fix, so
+nothing is fixed and then moved again.
