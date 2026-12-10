@@ -65,6 +65,8 @@ pub fn charge_top(cap: u3) u16 {
     return charge_at[@max(cap, 1) - 1];
 }
 
+// FIXME: release and level_of_move count on level1..level5 standing in a row in Move by enum
+// arithmetic: a comptime assert beside them fails the build if a reorder breaks that
 pub fn release(level: u3) Move {
     const k: u8 = std.math.clamp(level, 1, charge_levels) - 1;
     return @fromBackingInt(@intCast(@backingInt(Move.level1) + k));

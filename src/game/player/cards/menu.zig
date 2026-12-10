@@ -37,6 +37,9 @@ pub const Anim = struct {
         return if (a.way == .off) off_ticks else anim_ticks;
     }
 
+    // FIXME: a phase from a run of durations, by a chain of sums: the same shape as
+    // Carry.Grip.beat, Rewind.beat and Hedge.cell; art.beat_at already maps a tick into a
+    // beat table: one durations table per animation and that lookup
     pub fn phase(a: Anim) Phase {
         if (a.way == .off) {
             if (a.t < pull_ticks) return .pull;

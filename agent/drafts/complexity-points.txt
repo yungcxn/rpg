@@ -130,14 +130,6 @@ code sections are only the start of their files.
   they sit in the top rank yet every rank imports them: put them where the ranks allow (the
   engine has perf.zig and is imported by all), then drop the exception
 
-== folder src/game/fight
-- fight/ holds Fatigue.zig and combat.zig + combat/ only: two folder levels for one system,
-  while hits, shots, statuses and swings live in Game/; flatten: fight/moves.zig (now
-  combat.zig) + fight/moves/ or drop the fight/ level and rank combat/ itself
-- combat/ names mix three schemes: weapon classes (chain daggers maul spear), a form
-  (cyborg.zig) and strikes.zig for the leopard: name it leopard.zig; the scythe, knife and moon
-  sword have no file (their rows sit in combat.zig): one rule, every class its file or none
-
 == folder src/game/land
 - Drift/ is a folder holding only tests.zig: name it test_drift.zig beside Drift.zig and drop
   the folder (or test_clouds.zig once the clouds have one name)
@@ -159,19 +151,6 @@ code sections are only the start of their files.
 - Slots.zig is a generic sparse side table (a row per robot of one kind) used by Herd,
   Blasters, Tripods: a building block, so name it for that (SideTable.zig) or keep it but group
   the three tables beside it
-
-== folder src/game/player
-- items/ is a folder for one 16 line file (item.zig, the enum) beside items.zig: the x/ rule
-  is for x's parts, a lone enum split for import weight reads as a mistake; name it
-  item_kind.zig beside items.zig and drop the folder
-- items.zig ("the inventory and the left quickslots") and Bag.zig ("the bag's places, the
-  cursor, lift and drop") both own where items are: one owner of the inventory, the other only
-  the table or only the menu
-- cards/Rewind.zig is Homesick's rewind, yet sits beside Homesick.zig as a peer card: per the
-  x/ rule it is cards/Homesick/Rewind.zig or folds into Homesick.zig
-- pad.zig (546 lines, the gamepad) and input.zig (bindings, labels) are device input, not the
-  player: an input/ folder (or input.zig + input/pad.zig) is where a newcomer looks
-- menu state lives here (cards/menu.zig, tree/menu.zig): see src/game/FIXME.txt, move to ui/
 
 == folder src/game/ui
 - ui/ui.zig stutters and says nothing; it is the ui motion (windows opening, cursors gliding,
@@ -196,31 +175,6 @@ code sections are only the start of their files.
 - scene/vampire_eyes.zig (476 lines) draws the vampire's whole face: name it vampire.zig
 - scene/dynamic.zig and scene/frames.zig say nothing: dynamic is the sorted moving sprites,
   frames the actors' shared timings: name by what they hold (sorted.zig, timings.zig)
-
-== code src/game/player/Player.zig
-- 880 lines, three jobs in one type: movement and collision, the attack state machine,
-  and what to draw (strip, frame, sprite_at, drawn, overhang, blade_block, smeared, off_blade,
-  own_blade, blade_class): move the draw side into its own file (Player/look.zig or the view)
-- constants are strewn between the fields and functions (lines 26-47, 76-81, 94-96,
-  141-144): gather them in one block at the top so a reader finds every tuning number at once
-- inv_sqrt2: std.math.sqrt1_2 is the same constant; use it and drop the own one
-- Input.stuck is never set or read (the player keeps its own `stuck`): delete it
-- two hops share one name: Player.hop/hop_ticks (20, a ledge hop) and Spec.hop/
-  combat.hop_ticks (12, a heavy's back hop), both read in hop_lift: name them ledge and back
-- `released` (a u3 level) reads like Class.released (a bool, "goes off on release")
-  and releases(): name it release_level
-- the trail shifts all 17 points every dash tick while cards/Homesick.zig keeps its
-  position history as a ring: one ring type for both (one implementation per concern)
-- a six deep if-else expression picks the next move: a reader cannot see the order
-  of branch, let go, rip, held and chain; spell it as a function with early returns
-- spec() copies a whole Spec (and hastened another) and is called 21 times here, several
-  per tick and per drawn frame (strip, frame, swing_out, pose...): hand out a pointer, or keep
-  the running move's spec on the player when the move starts
-- direction(0, 0, self.dir) is called five times to mean "the facing as a vector": give
-  that its own ahead(dir) and keep direction for the stick; reach_box also redoes feet_middle
-- blade_class and own_blade are a weapon to blade art table written as switches on the
-  player (own_blade with `else`: a new class silently borrows): make it one comptime table per
-  Weapon in the class data or art, so a new class must say its blade
 
 == code src/game/view/scene.zig
 - huge file, two jobs: the frame order (sprites, merge_world) and ~20 per thing adders

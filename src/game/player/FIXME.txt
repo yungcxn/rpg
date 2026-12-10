@@ -1,0 +1,14 @@
+FIXME: player/ mixes the player's rules (Player, its forms, items, the tree and the cards) with
+input (input.zig, pad.zig) and three menus' state and layout (Bag.zig with its pixel layout,
+tree/menu.zig, cards/menu.zig): input to an input/ folder, the menus to ui/ (rank 1 may
+import player/), so player/ is the body, its things and its progression
+FIXME: the progression has two folders and two file shapes: tree.zig + tree/ (nodes, menu,
+spots, words) and cards.zig + cards/ (info, menu, three card files), both with a root file of
+re-exports; one pattern for both: the root file is the type, its parts import each other
+FIXME: the vector helpers are copied here too (Rewind distance and lerp, Bound's turn math):
+the shared helpers of Game/FIXME.txt
+FIXME: items/ is a folder for one 16 line file (the Item enum split out so the world map
+imports it alone): name it item_kind.zig beside items.zig and drop the folder; and
+Inventory.shelf keeps the bag's grid places while Bag.zig computes them: one owner
+FIXME: cards/Rewind.zig is Homesick's rewind beside it as if a card of its own: under the x/
+rule it is cards/Homesick/Rewind.zig, or part of Homesick.zig

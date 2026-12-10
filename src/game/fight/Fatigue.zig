@@ -120,6 +120,9 @@ pub fn face_of(away: [2]f32, facing: [2]f32) Face {
 
 /// the blow a player's move strikes: its body motion sets the way, chains of one motion swap
 /// sides on their even steps (paw, paw), the heavy key's moves and the riposte are heavy
+// FIXME: a switch over the 56 member Motion with else => .in: every new motion (each class adds
+// several) is silently a straight blow; the way as an exhaustive table over Motion, or a field
+// of the motion's Spec, makes a new motion state its way
 pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
     const base: Way = switch (motion) {
         .swing, .sweep, .maul_swing, .chain_lash, .claw => .left,

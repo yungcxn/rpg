@@ -1,0 +1,11 @@
+FIXME: fight/ holds combat.zig with its combat/ folder and Fatigue.zig: the folder and its main
+file are two words for one thing, and Fatigue is the machines' plate state that blows mark.
+One name (combat/ with combat.zig beside it, by the x/ rule) and Fatigue beside the machines
+it lives on (machines/), or named for what fight/ is meant to hold
+FIXME: each weapon is two files under two names in two folders: its data here
+(combat/daggers.zig, spear.zig, maul.zig, chain.zig) and its play in Game/ (Shears.zig,
+Spear.zig, Boulderhead.zig, WellChain.zig), the class tag a third (.daggers, .maul, .chain)
+and the tree class a fourth (.shears, .boulderhead): one stem per weapon in every place
+FIXME: combat/ mixes one file per class (spear, daggers, maul, chain, cyborg, strikes) with
+shared parts (Edge.zig, branches.zig, branch_moves.zig, balance.zig) while five classes stay
+inline in combat.zig: the classes in combat/classes/ (or all inline), the shared parts beside

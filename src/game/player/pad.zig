@@ -35,6 +35,8 @@ const button_of = blk: {
 
 pub const Context = enum { world, bag, menu, tree, cards };
 
+// FIXME: Context already is the one window enum Game.zig's four open flags FIXME asks for: Game
+// keeps a window of this type (in ui/) and this fn, rebuilding it from four bools, goes
 pub fn context(menu_open: bool, bag_open: bool, tree_open: bool, cards_open: bool) Context {
     if (tree_open) return .tree;
     if (cards_open) return .cards;

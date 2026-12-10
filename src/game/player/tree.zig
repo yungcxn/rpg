@@ -7,6 +7,9 @@ const menu_file = @import("tree/menu.zig");
 const words_file = @import("tree/words.zig");
 
 const Tree = @This();
+// FIXME: thirteen re-exports of the tree/ files (Node, Branch, Class, Form, Tool, Track, Info,
+// info, total_cost, Spot, spots, Menu, words): callers import tree/nodes.zig and the rest
+// directly, or the tree.zig + tree/ split keeps only what Tree itself is
 pub const Node = nodes.Node;
 pub const Branch = nodes.Branch;
 pub const Class = nodes.Class;
@@ -23,6 +26,10 @@ pub const words = words_file;
 
 pub const Owned = std.EnumSet(Node);
 
+// FIXME: a dev switch hard coded on in the rules, so every build starts with all items,
+// enhancers, hearts and forms; there are three (this, cards.zig dev_start, Game.dev_items) and
+// a test below asserts it stays on: one dev start in dev/, set by a build option or the ctl,
+// off by default in a release build
 pub const dev_start = true;
 pub const world_enhancers = 105;
 pub const pieces_per = 4;

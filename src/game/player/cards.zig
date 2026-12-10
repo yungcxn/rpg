@@ -5,6 +5,8 @@ const info_file = @import("cards/info.zig");
 const menu_file = @import("cards/menu.zig");
 
 const Cards = @This();
+// FIXME: twelve re-exports of cards/info.zig, info_mod among them (the whole file again under a
+// second name): one way in, callers import cards/info.zig for its table (as tree.zig's FIXME)
 pub const Card = info_file.Card;
 pub const Kind = info_file.Kind;
 pub const Info = info_file.Info;

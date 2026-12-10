@@ -4,6 +4,10 @@ const std = @import("std");
 
 pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, werewolf };
 
+// FIXME: Class is combat.Weapon's ten blades again under their tree names (hedgecutter is
+// .rusty, bridgebreaker .great, wren .saber, reach .spear, shears .daggers, boulderhead .maul,
+// fallow .scythe), mapped back by hand in Game.class_of; Form says werewolf where FormId says
+// wolf: one name per weapon and form, one enum each (or the tree reads the combat one)
 pub const Class = enum(u4) {
     hedgecutter,
     bridgebreaker,
@@ -128,6 +132,8 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
 });
 
 /// each class's twig: its rule node (blade level 2), then its second (level 3)
+// FIXME: every row is .c = .{ .c_rule, .c_art }: build it by name at comptime, so a new class
+// adds its two nodes and nothing here
 pub const twigs: std.EnumArray(Class, [2]Node) = .init(.{
     .hedgecutter = .{ .hedgecutter_rule, .hedgecutter_art },
     .bridgebreaker = .{ .bridgebreaker_rule, .bridgebreaker_art },
