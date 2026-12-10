@@ -1,6 +1,6 @@
 dev-loop: the user's wish of 2026-12-09 21:18 for jobs state-dump, hot-reload, live-testing.
-Order: after the begun weapons block and the complexity job (drafts/complexity.txt), before
-difficulty.
+Order: after the begun weapons block and the complexity job (drafts/complexity.txt); then
+combat-fix (the user 2026-12-10; open.json topics hold the rest of the order).
 Every point below is the user's; design is settled in Q&A with the user at each job's start.
 
 state-dump (step 1): a FULL game state serialize

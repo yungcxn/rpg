@@ -20,8 +20,10 @@ still the old partial rips (nes-snes-sprites.com, flat SheetN files) plus the ha
 tilesets and menus where listed: ogre-battle, pocky-rocky, romancing-saga-3, secret-of-mana, seiken-densetsu-3, super-ghouls-n-ghosts, super-mario-rpg, super-metroid, swat-kats, taz-mania, terranigma, tiny-toon-adventures, zelda-link-to-the-past, zelda-links-awakening-dx, zelda-minish-cap, zombies-ate-my-neighbors.
 the site cut the browser off twice on 2026-12-06: a 403 in final-fantasy-6 (filled in a second
 run), then a network error in kirby-super-star, where the second run stopped.
+ogre-battle (2026-12-06 evening): characters A to O by name are in, the rest not checked against
+the site; asset ids not noted.
 
-1987 sheets in 41 game folders.
+2009 sheets in 41 game folders.
 
 animaniacs (14 sheets)  source: https://www.spriters-resource.com/snes/animaniacs/
   bosses/
@@ -2095,9 +2097,32 @@ nosferatu (3 sheets)  source: https://www.spriters-resource.com/snes/nosferatu/
   stages-areas/
     - Stage 1 Boss.png  782x467 99c  #615147
 
-ogre-battle (1 sheets)
+ogre-battle (23 sheets)
   ./
     - OgreBattleSheet3.gif  289x171 20c
+  characters/
+    - Amazon Family Class.png  576x864 222c
+    - Angel Classes.png  256x276 196c
+    - Apros & Randals - Dandy Class.png  320x160 93c
+    - Castor & Deuces.png  544x144 19c
+    - Demon Classes.png  320x272 129c
+    - Diablo.png  464x704 39c
+    - Dragon Classes.png  928x976 285c
+    - Endora - Queen Class.png  224x432 16c
+    - Faerie Classes.png  496x160 122c
+    - Fenryl, Fogel & Slust - Dragoon Class.png  624x224 94c
+    - Fighter Classes Family.png  640x1728 291c
+    - Gares - Prince Class.png  304x208 26c
+    - General Class.png  752x336 62c
+    - Giant Class.png  464x272 102c
+    - Golem Classes.png  688x208 114c
+    - Gryphon Classes.png  320x240 40c
+    - Hawk Man Classes.png  448x336 159c
+    - Hellhound Classes.png  464x144 22c
+    - Hikash - Highlander Class.png  416x144 16c
+    - In Battle Characters.png  874x769 190c
+    - Mermaid Classes.png  784x160 31c
+    - Octopus Classes.png  464x160 18c
 
 pocky-rocky (2 sheets)
   ./
