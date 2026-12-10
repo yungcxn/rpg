@@ -8,8 +8,13 @@ const Move = combat.Move;
 pub const second_cut = 4;
 // ticks a machine the scissor snap caught stays gripped, standing where it is
 pub const grip_ticks = 20;
-// px the run through carries the player, through the machine in front
+// the run through (Game/Shears.zig Run): a machine whose near edge lies within `run_reach` px
+// ahead in the run's lane is run past, the player ending `run_past` px beyond its far edge (at
+// most `run_most`); with none it is a plain dash of `run_px`
 pub const run_px = 48.0;
+pub const run_reach = 40.0;
+pub const run_past = 4.0;
+pub const run_most = 112.0;
 
 // the lights that cut twice, one blade then the other
 pub fn snips(m: Move) bool {
@@ -113,7 +118,7 @@ pub const moves = .{
         .poise = 5,
         .reach = 16,
         .sweep = 22,
-        .step = run_px / 12,
+        .step = 0,
         .stamina = 40,
         .invulnerable = true,
         .cancel_from = 30,

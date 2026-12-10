@@ -380,6 +380,8 @@ pub fn finish(io: Io, gpa: std.mem.Allocator, root: Io.Dir, id: []const u8, how:
     if (place.sub) |k| {
         const subs = try gpa.dupe(Sub, subs_of(job));
         subs[k].state = .done;
+        // an answered page leaves with its review (the lint keeps a page only on review)
+        subs[k].page = null;
         jobs[place.job].subs = subs;
         if (jobs[place.job].begun == null) jobs[place.job].begun = job.at;
         closing = ticked(jobs[place.job]) == subs.len;
