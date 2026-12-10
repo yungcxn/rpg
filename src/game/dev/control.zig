@@ -61,6 +61,11 @@
 //                         golden image (headless only; main.zig runs it, not `command`)
 //   expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok or fail
 //   quit                  close the game
+// FIXME: the command set is kept four times: this header, the help string, the 280 line
+// if eql chain in command() and Recorder.sim_commands (a test keeps two of them in step). One
+// comptime table of (name, usage, changes the sim, handler fn) gives the help, this text and
+// the recorder's list, and command() becomes a lookup; the file (922 lines) then splits by
+// command group
 const std = @import("std");
 const input = @import("../player/input.zig");
 const Game = @import("../Game.zig");
@@ -131,6 +136,8 @@ pub const Control = struct {
     perf_left: u32 = 0,
     perf_on: bool = false,
     // `shot`: write the probed frame here once it arrives
+    // FIXME: two hand kept (buffer, len) pairs (shot_path, golden_name) that main.zig reads and
+    // clears by hand: one pending probe request, ?union { shot: path, golden: name }
     shot_path: [256]u8 = undefined,
     shot_len: usize = 0,
     // `golden`: hold the probed frame against this golden image once it arrives

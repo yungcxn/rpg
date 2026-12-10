@@ -1,7 +1,3 @@
-{"at":"2026-12-08 11:36","id":"notice-size","title":"the pickup notice on the left is far too big","how":"built in main: the pickup toast one slim row, 22 px tall (was 28), tighter padding; goldens bag, talk_princess, controls_menu re-blessed after a look"}
-{"at":"2026-12-08 12:34","id":"fallow-sounds","title":"Fallow sounds: reap, hook, dash, poison drip, hits","how":"answered: accepted as built (taste.txt); nothing to build"}
-{"at":"2026-12-08 12:37","id":"weapon-slot-looks","title":"bag slot and hud sign looks for the moon sword and Fallow","how":"answered: both c (taste.txt); built in main: moon crescent falchion and Fallow hook with sand wraps, 3 poses each at 98-103,45; next: moon-heavy-motions"}
-{"at":"2026-12-08 15:16","id":"moon-heavy-motions","title":"the moon sword's own heavy body motions (it borrows the great sword's)","how":"answered: round 2 accepted ('moon sword got nice'); next: moon-slam-cleanup"}
 {"at":"2026-12-08 15:31","id":"moon-slam-cleanup","title":"hand cleanup of the moon cleave's slam frames (cut legs, shading)","how":"built in main: slam frames planted boots, broad sweep floor closed; cleave right 96, down 90; floor in the clip ratchet"}
 {"at":"2026-12-08 15:40","id":"play-pad","title":"play the pad (ps4/5): roll, run, buttons, replug","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
 {"at":"2026-12-08 15:40","id":"play-tree-menu","title":"play the skill tree menu: open, walk, buy, the locked knock","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
@@ -98,3 +94,7 @@
 {"at":"2026-12-10 23:48","id":"cx-scan-hub","title":"scan src/engine, build.zig, src/game/{main,sim,Game}.zig: write its FIXMEs","how":"built in main: 76 FIXMEs, 2 FIXME.txt; next: cx-scan-play"}
 {"at":"2026-12-11 00:03","id":"cx-scan-play","title":"scan src/game/Game/: write its FIXMEs","how":"built in main: 62 FIXMEs, Game/FIXME.txt; next: cx-scan-player"}
 {"at":"2026-12-11 00:22","id":"cx-scan-player","title":"scan src/game/player/ and src/game/fight/: write its FIXMEs","how":"built in main: 44 FIXMEs, 2 FIXME.txt; next: cx-scan-view"}
+{"at":"2026-12-11 00:33","id":"cx-scan-view","title":"scan src/game/view/, ui/, dev/: write its FIXMEs","how":"built in main: 19 FIXMEs, 3 FIXME.txt; next: cx-scan-sound"}
+{"at":"2026-12-11 00:35","id":"cx-scan-sound","title":"scan src/game/audio/ and src/game/art/: write its FIXMEs","how":"built in main: 8 FIXMEs, 2 FIXME.txt; next: cx-scan-land"}
+{"at":"2026-12-11 00:38","id":"cx-scan-land","title":"scan src/game/land/ and src/game/machines/: write its FIXMEs","how":"built in main: 9 FIXMEs, 2 FIXME.txt; next: cx-scan-tests"}
+{"at":"2026-12-11 00:39","id":"cx-scan-tests","title":"scan tests/: write its FIXMEs","how":"built in main: 8 FIXMEs, tests/FIXME.txt; next: cx-scan-bakes"}

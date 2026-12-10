@@ -1,0 +1,5 @@
+FIXME: exhaustive.zig and perf.zig need the "anyone" exception in agent/tools/layers.zig: they
+sit in the top rank yet every rank imports them (Game's tick laps, every walk's guard). Put
+them where the ranks allow (the engine already has perf.zig) and drop the exception
+FIXME: the golden harness is split: its pixel half here (golden.zig), its file, bless and
+replay half in main.zig (main.zig FIXME): all of it here, beside control.zig which asks for it

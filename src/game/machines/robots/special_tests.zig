@@ -31,6 +31,9 @@ fn ring_distance(r: *const Robots, i: usize) f32 {
     return std.math.hypot(m[0] - ring.center[0], m[1] - ring.center[1]);
 }
 
+// FIXME: Game/test_specials.zig retests most of these through Game (the lawn line, the bowled
+// crab into a machine, the tripod's legs slipping then toppling): keep each rule here and let
+// Game's test check only what Game adds (sounds, sparks, the player's harm)
 test "a grazer never leaves its lawn by itself: a lunge at the line brakes and stands open 30" {
     var r = Robots.init(&.{.{ 200, 200 }}, &.{.grazer});
     const player = at_x(&r, 70);

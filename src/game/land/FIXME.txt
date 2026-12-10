@@ -1,0 +1,10 @@
+FIXME: land/ is an unintuitive name for the environment (air, clouds, flora, light, weather,
+particles, the map) that every header calls the world, while land/world.zig + land/world/ is
+the overworld map: world/ for the folder, overworld.zig + overworld/ for the map, so the tree
+reads world/overworld/map.zig
+FIXME: Drift/ is a folder holding only tests.zig: test_drift.zig beside Drift.zig (or
+test_clouds.zig once the clouds have one name: Drift here, Clouds in Game/), the folder goes
+FIXME: particles.zig is the whole game's fx pool (a fight's sparks and chips as much as the
+weather's drops): it belongs where every system can reach it under that name, not in land/
+FIXME: Band.zig (the loaded band around the view) is read by machines/ and Game/Robots.zig,
+nothing in land/: beside the robots it gates, or with the camera in world.zig

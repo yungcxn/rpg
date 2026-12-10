@@ -11,6 +11,9 @@ fn scenario(comptime name: []const u8) !void {
     try runner.check(name, script, @embedFile("golden/" ++ name ++ ".txt"));
 }
 
+// FIXME: 19 hand written three line tests, one per scenarios/*.txt: a new scenario file is
+// silently untested until a test is added. One comptime list of names walked by inline for
+// (or the build handing the folder's listing in), and a check that every file is listed
 test "scenario walk_run" {
     try scenario("walk_run");
 }

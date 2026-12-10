@@ -4,6 +4,10 @@ const std = @import("std");
 const engine = @import("engine");
 const Renderer = engine.Renderer;
 
+// FIXME: a facade of 102 one by one re-exports (Renderer's types, then cell, strip, sheet, ui
+// and the actor files, flattened into art.X), so every new art name costs a line here too:
+// export the files (art.cell.sprite, art.strip.Dir) and keep only what is art's own; the same
+// pattern as tree.zig and cards.zig (their FIXMEs)
 pub const Cell = Renderer.Cell;
 pub const Size = Renderer.Size;
 pub const Block = Renderer.Block;
@@ -141,6 +145,7 @@ pub const props = ground_file.props;
 pub const flora = ground_file.flora;
 pub const blooms = ground_file.blooms;
 
+// FIXME: the debug view's line cells are dev/debug.zig's own: there, beside its other cells
 pub fn debug_line(c: palette.Color, down: bool) u32 {
     const first: u8 = if (down) 80 else 64;
     return cell(first + @backingInt(c), 2);

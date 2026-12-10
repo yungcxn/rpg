@@ -24,6 +24,9 @@ pub const Speech = struct {
 
 pub const princess = speech("Princess", .person, &voice.person, .{"Hey, how are _you_?"});
 
+// FIXME: the map picks these by index (map.zig: low_thing(43, 34, .sign, 0), the dish, door
+// and well by theirs), so a reorder here silently swaps what the world's signs say: a Sign
+// enum keyed table the map names (.east_road, .live_cable ...), checked at comptime
 pub const signs = [_]Speech{
     speech("Sign", .machine, &voice.sign, .{
         "*East:* the old road and the pond. *West:* wrecks from the old days.",

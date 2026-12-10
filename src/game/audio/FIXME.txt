@@ -1,0 +1,14 @@
+FIXME: sounds/ (30 family files) names mix four schemes: weapons by tree or item name (dreck,
+fallow, moon, shears) and by class (spear, maul, chain), machines one by one (banger, collie,
+crab, pigeonhole, tripod) beside robots.zig, forms (wolf, cyborg, vampire, leopard) and topics
+whose names miss what they hold (charge.zig is the burn's crackle too, places.zig the storm's
+thunder beside the scroll's thunder.zig, specials.zig the mobs' specialties, world.zig the ui
+sounds): group weapons/, machines/, forms/, world/ and use each weapon's one stem
+FIXME: kit/ holds one file (leopard.zig, 48 lines) while four kits sit in kit.zig (kit.zig
+FIXME); calls.zig (872 lines of the land's calls as data) sits at audio/ top though only the
+ambience plays calls: into ambience/ beside callers.zig
+FIXME: one name, many things: calls (calls.zig data, ambience.Calls, Game.calls, engine.call)
+and callers.zig; voice.zig (who speaks how) beside sounds/voices.zig (the vowels); sfx.zig
+(the rendered set) beside sounds.zig (the recipes): names that say which is which
+FIXME: ambience/ tests are test_beds, test_calls, test_relics while relics have no source file
+of their own (they are calls in calls.zig): one test file per source, named by it

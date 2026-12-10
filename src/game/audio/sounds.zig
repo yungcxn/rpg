@@ -48,6 +48,10 @@ pub const crab_cap_lands = crab.crab_cap_lands;
 pub const WeaponSounds = weapons.Pick;
 pub const weapon_sounds = weapons.picks;
 
+// FIXME: ~290 names restated by hand: each is a recipe decl in one family file, and segments
+// only checks one way (an Sfx without a recipe fails, a recipe no Sfx names is silently never
+// built). Build Sfx at comptime from the families' recipe decls ([]const Seg), so a new sound
+// is its one recipe line; or at least check the other way too
 pub const Sfx = enum {
     step,
     step_b,

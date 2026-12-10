@@ -1,4 +1,8 @@
 //! rogue robots: per kind comptime rows, struct of arrays, deterministic
+// FIXME: 1042 lines: the Robots table, its queries, the state machine (act 177 lines, stalk 107)
+// and hit, move and circle: by the x/ rule robots.zig keeps the table and the queries, the
+// state machine moves to robots/act.zig with one fn per state; the 20 re-exports below
+// (types, creatures, Band from land/, Fatigue from fight/) go with the facade pattern
 
 const std = @import("std");
 const grid = @import("../land/world/grid.zig");
@@ -350,6 +354,9 @@ pub const Robots = struct {
         r.drop_count(i);
     }
 
+    // FIXME: every state in one 177 line switch, the herd's leader and member branches inline
+    // in patrol and chase (four nested herd tests in chase alone): a fn per state, and the
+    // herd's choices asked of Herd.zig, so a new state or herd role is one place
     fn act(
         r: *Robots,
         comptime c: Creature,

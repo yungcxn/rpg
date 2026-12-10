@@ -89,33 +89,33 @@
         {
           "id": "cx-scan-view",
           "title": "scan src/game/view/, ui/, dev/: write its FIXMEs",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "10.4k lines"
+            "19 FIXMEs, FIXME.txt in view/, ui/, dev/; old points checked, sections cut"
           ]
         },
         {
           "id": "cx-scan-sound",
           "title": "scan src/game/audio/ and src/game/art/: write its FIXMEs",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "12.1k lines; recipes: judge structure and names, never the numbers"
+            "8 FIXMEs, FIXME.txt in audio/ and art/; recipes and cell maps judged by structure only"
           ]
         },
         {
           "id": "cx-scan-land",
           "title": "scan src/game/land/ and src/game/machines/: write its FIXMEs",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "8.5k lines"
+            "9 FIXMEs, FIXME.txt in land/ and machines/; old points checked, sections cut"
           ]
         },
         {
           "id": "cx-scan-tests",
           "title": "scan tests/: write its FIXMEs",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "4.7k lines; what does each test cover; golden, vectors: folders only"
+            "8 FIXMEs + tests/FIXME.txt; 14 of 22 files are listen clips, no tests"
           ]
         },
         {

@@ -4,6 +4,9 @@
 // abstraction of Player (position, the drawing clock and fields the logic never reads in a
 // state left out, counters clamped where the logic stops telling them apart), so a pass is
 // a proof for the logic, not a sample.
+// FIXME: 1415 lines, two walks: the player's (to ~line 560) and the robots' (the rest), while
+// explore/ already holds cards.zig: explore/player.zig and explore/robots.zig, explore.zig
+// only the shared walk and options
 const std = @import("std");
 const sim = @import("sim");
 const explore_options = @import("explore_options");
@@ -17,6 +20,10 @@ const empty: sim.world.Solid = @splat(false);
 // the player walk passed 2^20 with the moon sword (2026-12-08): every class walked whole
 const max_states = 1 << 21;
 
+// FIXME: the walk is only a proof if Key holds every Player field the logic reads; a new Player
+// field (Player has 31) left out of Key makes it silently unsound. A comptime check that
+// every Player field is in Key or in a named list of fields left out with their reason; the
+// same for RobotKey against Robots' columns
 const Key = struct {
     mode: Player.Mode,
     mode_ticks: u32,

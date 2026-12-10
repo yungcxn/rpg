@@ -64,6 +64,9 @@ fn top_of(comptime k: robots_mod.Kind, comptime frames: []const u32, w: usize, h
     return @floatFromInt(top);
 }
 
+// FIXME: the grazer is drawn inline in the kinds' dispatcher while every other kind has its file
+// (crab, collie, banger, kite, pigeonhole, tripod): grazer.zig, and this file only dispatches
+// and draws the shared poise bar and eyes
 pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const robots = &game.robots;
     if (robots.kind[i] == .crab) return crab.sprite(game, i);
