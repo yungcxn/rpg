@@ -1,0 +1,7 @@
+# shears from daggers_snap_right hand marks (`px bladespec`)
+size 48 48
+frame hand 23 27 ang 4 style shears
+frame hand 31 33 ang -57 style shears smear 31 33 14 4 -57 5
+frame hand 31 33 ang -46 style shears
+frame hand 31 34 ang -36 style shears
+frame hand 29 33 ang -78 style shears

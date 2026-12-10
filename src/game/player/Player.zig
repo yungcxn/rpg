@@ -685,7 +685,7 @@ pub fn blade_class(self: *const Player) u8 {
         .claws, .strikes => art.sword.claws,
         .beam_blue, .beam_red, .beam_green, .cannon, .punch => art.sword.claws,
         .spear => @backingInt(Weapon.rusty),
-        .daggers => @backingInt(Weapon.rusty),
+        .daggers => art.sword.shears,
         .maul => @backingInt(Weapon.rusty),
         .chain => art.sword.chain,
     };
@@ -694,7 +694,7 @@ pub fn blade_class(self: *const Player) u8 {
 /// the fighter draws its own blade art (its level looks and hits), not a borrowed one
 pub fn own_blade(self: *const Player) bool {
     return switch (self.fighter()) {
-        .rusty, .great, .saber, .moon, .scythe, .dreck, .chain => true,
+        .rusty, .great, .saber, .moon, .scythe, .dreck, .daggers, .chain => true,
         else => false,
     };
 }

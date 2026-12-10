@@ -16,3 +16,15 @@ bodies round 1 (daggers-bodies; motions decided in kb/design.txt Shears moves):
   at 1x; the blades carry the read (daggers-looks, daggers-draw).
 never again: rz with an rx tilt on the upper arm does not raise it (the snap's V stayed at the
 hip at (-30, 0, 130)); a raise is rz alone, as the chain's whirl (0, 0, 145).
+
+looks round 1 (daggers-looks): tools/art/blade_looks.zig Weapon.shears (before chain: the
+chain stays the pack's last blade) ported from mock4.zig: split, needle, spring shear, each
+point kept a px row wide (the blade samples whole px, a thinner point vanished); smears snip,
+fleece, jaw; hits snip, cross, deep (blade_hits.zig; deep's last frame thinned: the first
+frame is the fullest); hit bits steel sparks, fleece tufts (Effects.blade_hit). Specs
+assets/blades/daggers_*_shears_*.txt by px bladespec (new: snips maps the phases on body
+frames 0 1 2 3 3; a mark key reads hand_l); shears_<facing> is the snip's. Up run by hand
+(frames 0, 3 and the smear held up at the side: the up facing feet test).
+seen in game (agent/scratch/shears/page, level 3 right): the spring shear reads long, as
+sword length; the snips' second cut shows no blade yet (the off hand is daggers-draw); angles
+straight from the bone marks, tune once both blades show.

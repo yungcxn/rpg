@@ -50,6 +50,11 @@ pub fn draw(grid: Grid, weapon: looks.Weapon, level: u2, k: u2) void {
         .moon => moon(pen, k),
         .scythe => sap(pen, k, level),
         .dreck => splatter(pen, k, level),
+        .shears => switch (level) {
+            0 => snip(pen, k),
+            1 => cross(pen, k),
+            else => deep(pen, k),
+        },
         .chain => switch (level) {
             0 => clank(pen, k),
             1 => rakes(pen, k),
@@ -414,6 +419,74 @@ fn puff(p: Pen, x: i32, yy: i32, top: Color, under: Color) void {
 fn ring_at(p: Pen, dx: i32, radius: f32, from: f32, to: f32, color: Color) void {
     const at: Pen = .{ .grid = p.grid, .c = .{ p.c[0] + dx, p.c[1] } };
     at.ring(radius, from, to, color);
+}
+
+// Shears 1: a snip, two edges closing on the contact
+fn snip(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            p.seg(.{ -5, -4 }, .{ 0, 0 }, W);
+            p.seg(.{ -5, 4 }, .{ 0, 0 }, W);
+        },
+        1 => {
+            p.seg(.{ -6, -1 }, .{ 2, 0 }, W);
+            p.seg(.{ -6, 1 }, .{ 2, 0 }, y);
+            p.box(4, -3, 1, 2, y);
+        },
+        else => {
+            p.box(6, -4, 1, 2, b);
+            p.box(3, 3, 1, 2, b);
+        },
+    }
+}
+
+// Shears 2: an x cut, fleece tufts flying
+fn cross(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            p.seg(.{ -4, -4 }, .{ 4, 4 }, W);
+            p.seg(.{ -4, 4 }, .{ 4, -4 }, W);
+            p.seg(.{ -3, -4 }, .{ 4, 3 }, y);
+        },
+        1 => {
+            p.seg(.{ -5, -5 }, .{ 5, 5 }, y);
+            p.seg(.{ -5, 5 }, .{ 5, -5 }, y);
+            puff(p, 5, -7, W, s);
+            puff(p, -7, -4, W, s);
+            puff(p, 6, 4, W, s);
+        },
+        else => {
+            puff(p, 7, -6, W, s);
+            puff(p, -9, -1, W, s);
+            puff(p, 8, 7, s, s);
+        },
+    }
+}
+
+// Shears 3: cut twice, one deep slash and a second beside it, fleece thrown off
+fn deep(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            p.seg(.{ -5, -5 }, .{ 4, 4 }, W);
+            p.seg(.{ -4, -5 }, .{ 5, 4 }, W);
+            p.ray(6, 9, -45, y);
+        },
+        1 => {
+            p.seg(.{ -5, -5 }, .{ 4, 4 }, y);
+            p.seg(.{ -2, -7 }, .{ 7, 2 }, W);
+            p.seg(.{ -1, -7 }, .{ 8, 2 }, W);
+            const beside: Pen = .{ .grid = p.grid, .c = .{ p.c[0] + 2, p.c[1] - 2 } };
+            beside.ray(7, 10, 45, W);
+            beside.ray(7, 10, -100, y);
+            puff(p, 8, -8, W, s);
+            puff(p, -8, -3, W, s);
+        },
+        else => {
+            p.seg(.{ -2, -7 }, .{ 7, 2 }, b);
+            puff(p, 10, -7, W, s);
+            puff(p, -10, -1, s, s);
+        },
+    }
 }
 
 // Well Chain 1: a clank of iron, a splash of well water

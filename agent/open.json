@@ -79,7 +79,7 @@
         {
           "id": "daggers-looks",
           "title": "Shears looks: split, needle, spring shear blades, smears, hits per level",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "port from agent/drafts/weapon-look-4/mock4.zig into tools/art/blade_looks.zig",
             "specs assets/blades/daggers*_*.txt; hits on fighters and hard things only",
