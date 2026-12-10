@@ -230,20 +230,24 @@ pub const sword = struct {
     // per class its weapon's spec names (blade_pack.zig): the swing is <weapon>, an arc
     // <arc>_<weapon>, a smear smear_<smear>_<weapon>; the wolf claws every arc
     const weapons = [_][]const u8{
-        "sword", "great", "saber", "moon", "scythe", "dreck", "shears", "maul", "chain",
+        "sword", "great", "saber", "moon", "scythe", "dreck", "shears", "spear", "maul",
+        "chain",
     };
     comptime {
         std.debug.assert(weapons.len == blade_pack.weapons);
     }
     // the claws' blocks, after the weapons'
     pub const claws: u8 = weapons.len;
-    // Shears', Boulderhead's, then Well Chain's: after the blades, before the claws
-    pub const shears: u8 = weapons.len - 3;
+    // Shears', Shepherd's Reach's, Boulderhead's, then Well Chain's: after the blades, before
+    // the claws
+    pub const shears: u8 = weapons.len - 4;
+    pub const spear: u8 = weapons.len - 3;
     pub const maul: u8 = weapons.len - 2;
     pub const chain: u8 = weapons.len - 1;
     comptime {
         std.debug.assert(std.mem.eql(u8, weapons[chain], "chain"));
         std.debug.assert(std.mem.eql(u8, weapons[maul], "maul"));
+        std.debug.assert(std.mem.eql(u8, weapons[spear], "spear"));
         std.debug.assert(std.mem.eql(u8, weapons[shears], "shears"));
     }
     const Blocks = std.enums.EnumArray(Arc, Source);

@@ -1,0 +1,7 @@
+# Shepherd's Reach hook up: set by hand over the hand marks (agent/workfiles/art/rounds/reach.txt)
+size 48 48
+frame hand 22 25 ang -110 len 14 style spear
+frame hand 23 20 ang -80 len 14 style spear smear 25 23 17 -190 -80 6
+frame hand 23 20 ang -85 len 14 style spear
+frame hand 25 24 ang -75 len 14 style spear
+frame hand 25 25 ang -90 len 14 style spear

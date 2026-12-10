@@ -1,0 +1,7 @@
+# Shepherd's Reach level right: set by hand over the hand marks (agent/workfiles/art/rounds/reach.txt)
+size 48 48
+frame hand 31 32 ang 0 len 14 style spear fist 24 32 fist 30 32
+frame hand 31 32 ang 0 len 14 style spear streak 7 fist 24 32 fist 30 32
+frame hand 31 32 ang 0 len 14 style spear streak 7 fist 24 32 fist 30 32
+frame hand 31 32 ang 0 len 14 style spear fist 24 32 fist 30 32
+frame hand 31 32 ang 0 len 14 style spear fist 24 32 fist 30 32

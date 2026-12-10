@@ -28,7 +28,11 @@ comptime {
 }
 
 fn sword_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.Sprite {
-    return blade_at(p, p.blade_block(), p.smeared(), look, me, p.swing_phase(), .{ 0, 0 });
+    // turning through the facings, the left one's trail comes from below: its frame is the other
+    const swung = p.swing_phase();
+    const turning = p.mode == .attack and p.pose().round and (swung == 1 or swung == 2);
+    const phase = if (!turning) swung else if (p.shown_dir() == .left) @as(u32, 2) else 1;
+    return blade_at(p, p.blade_block(), p.smeared(), look, me, phase, .{ 0, 0 });
 }
 
 // Shears' off hand blade: the far hand's but facing down
@@ -235,7 +239,12 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
         vampire_eyes.add(dyn, game, body, feet_key);
         const dir = game.player.shown_dir();
         const side = dir == .left or dir == .right;
-        const behind = dir == .up or (side and game.player.swing_phase() == 0);
+        const wound = game.player.swing_phase() == 0;
+        const behind = dir == .up or (wound and switch (game.player.pose().wound) {
+            .side => side,
+            .before => false,
+            .behind => true,
+        });
         const blade_key = feet_key + if (behind) bias.sword_behind else bias.sword_front;
         if (game.player.fighter() == .chain and game.player.mode == .attack) {
             add_chain(dyn, game, me, blade_key);
@@ -343,4 +352,27 @@ test "a scroll is read aloud: no blade overlay through any phase of a cast" {
             try std.testing.expectEqual(null, sword_sprite(&g.player, 0, g.player.sprite_at(0)));
         }
     }
+}
+
+test "the spear's rake: its blade turns with the body, the left one's trail its own frame" {
+    var g = Game.init(&world_mod.overworld);
+    g.player.weapon = .spear;
+    g.player.mode = .attack;
+    g.player.move = .charged;
+    g.player.dir = .right;
+    const s = g.player.spec();
+    const rake = g.player.blade_block();
+    var turned: usize = 0;
+    for (s.windup..s.windup + s.active) |k| {
+        g.player.mode_ticks = @intCast(k);
+        const dir = g.player.shown_dir();
+        const frame: u32 = if (dir == .left) 2 else 1;
+        const want: art.Cell = @bitCast(art.sword.frame(rake, null, 0, dir, frame).?.cell);
+        const sw = sword_sprite(&g.player, 0, g.player.sprite_at(0)).?;
+        const got: art.Cell = @bitCast(sw.cell);
+        try std.testing.expectEqual([2]u32{ want.tx, want.ty }, [2]u32{ got.tx, got.ty });
+        try std.testing.expectEqual(dir == .left, got.flip);
+        if (dir == .left) turned += 1;
+    }
+    try std.testing.expect(turned > 0);
 }

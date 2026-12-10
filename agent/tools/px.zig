@@ -218,7 +218,8 @@ const commands = [_]Command{
         .help =
         \\print sword overlay frames side by side (for `put`); spec lines: `size W H`, then per
         \\frame `frame hand <x> <y> ang <deg> [len <px>] [style sword|great|saber|beam1-3] [smear
-        \\<cx> <cy> <r> <from> <to> <thick>] [streak <px>]`: a weapon draws in its level's look
+        \\<cx> <cy> <r> <from> <to> <thick>] [streak <px>]
+        \\[from <u>] [edge <1|-1>] [fist <x> <y>] x2`: a weapon draws in its level's look
         \\(art/blade_looks.zig: blade, its smear along the tip's arc, a stab's band), a beam row by
         \\row (`draw.blade`); a frame without a hand has no blade; `rake <cx> <cy> <r> <from> <to>
         \\<thick> <gap> <stagger> <glyphs> [erode]`: three claw marks (`draw.rake`, the wolf's

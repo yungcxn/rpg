@@ -6,6 +6,7 @@ const spear = combat.spear;
 const Dir = @import("../art/strip.zig").Dir;
 const robots_mod = @import("../machines/robots.zig");
 const Game = @import("../Game.zig");
+const Effects = @import("Effects.zig");
 const Knocks = @import("Knocks.zig");
 const Status = @import("Status.zig");
 const WellChain = @import("WellChain.zig");
@@ -133,6 +134,10 @@ fn rake(game: *Game, passed: u32) void {
     const out = [2]f32{ @cos(a), @sin(a) };
     const feet = game.player.feet_middle();
     const r = &game.robots;
+    // the ground torn up where the point passes, the ring as wide as the blade level strikes
+    const wide = spear.rake_reach[game.blade_gain(.spear)];
+    const tip = [2]f32{ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
+    Effects.kick_up_ground(game, tip, a - std.math.pi / 2.0, 0.6, 2);
     var left = game.spear.caught;
     var place: u8 = 0;
     while (left != 0) : (left &= left - 1) {

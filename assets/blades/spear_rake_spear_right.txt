@@ -1,0 +1,7 @@
+# Shepherd's Reach rake right: set by hand over the hand marks (agent/workfiles/art/rounds/reach.txt)
+size 48 48
+frame hand 22 33 ang 180 len 14 style spear fist 17 33 fist 27 33
+frame hand 30 31 ang 0 len 14 style spear smear 24 31 20 -85 0 6 fist 24 31 fist 29 31
+frame hand 30 31 ang 0 len 14 style spear smear 24 31 20 85 0 6 edge -1 fist 24 31 fist 29 31
+frame hand 30 32 ang -12 len 14 style spear fist 24 33 fist 29 32
+frame hand 30 33 ang 0 len 14 style spear fist 23 33 fist 29 33

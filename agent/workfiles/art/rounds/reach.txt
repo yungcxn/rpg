@@ -18,3 +18,16 @@ hands on one level line within 2 px. A cape turned with the hit (rz 10 to 18) op
 other way it covers them. The run's loose boot from the front was the cape cutting the shin: a
 still cape fixed it, easing the legs did not. Deep lunges sink the light boot into the last row:
 root z -0.7, not -1.5. Seen in game at tp 40 30 (no herd), all four facings.
+
+looks round 1 (spear-looks): blade_looks.zig Weapon.spear (before maul) ported from mock4.zig,
+the crook turned to the leading side (it hangs under a levelled spear, hits first in a strike),
+the bell kept on level 3. Hits parted, peal, horns (blade_hits.zig); every heavy shows the peal
+(Effects.bell_look). Specs assets/blades/spear_*_spear_<facing>.txt, written by
+agent/scratch/spear/specs.py over the marks. New spec words: from <u> (a haft pointing at the
+viewer starts at the hands), edge <1|-1> (this frame's leading side), fist <x> <y> (a hand drawn
+on the haft). The stab is a cone of two lines closing on the point (Look.cone).
+never again: facing down a whole haft cuts the face in two (from <u>); an orange haft swallows
+the hands (pale ash, sand and rust); a rule on every frame's own smear turned the scythe's spin
+over (an explicit word instead); concentric rings read as a target (a cross flash in the first).
+The rake's left facing is the right one mirrored: its trail comes from below, so the blade shows
+frame 2 there (sword_sprite). The room is full: the point at 68 of 70 right, 67 of 68 down.

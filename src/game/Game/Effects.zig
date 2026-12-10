@@ -73,7 +73,10 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
     const z = foot - meet[1];
     const p = &self.parts;
     const weapon: u4 = @intCast(self.player.blade_class());
-    p.blade_hit(ground, z, weapon, look, self.player.dir == .left);
+    // Shepherd's Reach's heavy rings at every level: the bell is what makes its target annoying
+    const bell = w == .spear and (self.player.move == .heavy or self.player.move == .heavy2);
+    const shown = if (bell) bell_look else look;
+    p.blade_hit(ground, z, weapon, shown, self.player.dir == .left);
     const away = dir + std.math.pi;
     switch (w) {
         .rusty => switch (look) {
@@ -99,6 +102,16 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
                 p.spray(.spark, ground, z, 2, away, 0.6, 1.4, 1.0);
             },
         },
+        // Shepherd's Reach: the plain crook kicks up dust, the bell's sparks of brass, the leaf
+        // blade steel and the ribbon's flecks
+        .spear => switch (look) {
+            0 => p.spray(.dust, ground, z, 3, away, 1.2, 0.8, 0.6),
+            1 => p.spray(.spark, ground, z, 3, away, 1.4, 1.0, 1.2),
+            else => {
+                p.spray(.spark, ground, z, 3, away, 0.6, 1.8, 1.0);
+                p.spray(.paint, ground, z, 3, away, 1.2, 1.0, 1.2);
+            },
+        },
         // Boulderhead: the field stone throws earth, the hoops spark and chip stone, the
         // millstone blows flour
         .maul => switch (look) {
@@ -122,6 +135,9 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
         else => {},
     }
 }
+
+// the spear level whose hit is the bell's ring rolling out
+const bell_look = 1;
 
 // the painted span's flakes: its hit stronger than the others (the user 2026-12-07)
 const span_flakes = 8;

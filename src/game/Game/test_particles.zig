@@ -173,7 +173,26 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         try t.expect(cells[0] != cells[1] and cells[1] != cells[2]);
     };
     var g = Game.init_plain(&world_mod.overworld);
-    g.player.weapon = .spear;
+    g.player.weapon = .fire;
     Effects.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
     try t.expectEqual(@as(usize, 0), g.parts.count(.blade_hit));
+}
+
+test "the spear's heavies ring the bell's hit at every level, its jabs hit as their level" {
+    const t = std.testing;
+    const Effects = @import("Effects.zig");
+    for (0..art.sword.looks) |level| for ([_]combat.Move{ .light1, .heavy, .heavy2 }) |move| {
+        var g = Game.init_plain(&world_mod.overworld);
+        g.player.weapon = .spear;
+        g.player.move = move;
+        g.player.dir = .right;
+        g.tree.set_blade_level(.reach, @intCast(level + 1));
+        Effects.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+        var i: usize = 0;
+        while (g.parts.kind[i] != .blade_hit) i += 1;
+        const want: art.sword.BladeLook = if (move == .light1) @intCast(level) else 1;
+        const shown: art.Cell = @bitCast(g.parts.sprite(i).cell);
+        const drawn: art.Cell = @bitCast(art.sword.hit(art.sword.spear, want, 0).cell);
+        try t.expectEqual([2]u32{ drawn.tx, drawn.ty }, [2]u32{ shown.tx, shown.ty });
+    };
 }

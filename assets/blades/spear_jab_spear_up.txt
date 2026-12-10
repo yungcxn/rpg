@@ -1,0 +1,7 @@
+# Shepherd's Reach jab up: set by hand over the hand marks (agent/workfiles/art/rounds/reach.txt)
+size 48 48
+frame hand 25 25 ang -90 len 14 style spear
+frame hand 21 22 ang -90 len 14 style spear streak 7
+frame hand 21 22 ang -90 len 14 style spear streak 7
+frame hand 21 23 ang -90 len 14 style spear
+frame hand 24 24 ang -90 len 14 style spear

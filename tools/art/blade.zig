@@ -17,6 +17,9 @@ const Parts = struct {
     style: Style = .{ .weapon = .sword },
     streak: bool = false,
     smear: ?[6]f32 = null,
+    from: f32 = -std.math.inf(f32),
+    edge: ?f32 = null,
+    fists: [2]?[2]i32 = .{ null, null },
 };
 
 // a spec's blade: a weapon's level look, or a cyborg beam (`draw.blade`)
@@ -129,6 +132,16 @@ pub fn blades_as(
                 parts.style = try parse_style(it.next() orelse return error.Usage);
             } else if (std.mem.eql(u8, key, "len")) {
                 parts.len = try cli.number(usize, it.next() orelse return error.Usage);
+            } else if (std.mem.eql(u8, key, "from")) {
+                parts.from = @floatCast(try cli.float(f64, it.next() orelse return error.Usage));
+            } else if (std.mem.eql(u8, key, "edge")) {
+                parts.edge = @floatCast(try cli.float(f64, it.next() orelse return error.Usage));
+            } else if (std.mem.eql(u8, key, "fist")) {
+                const fx = try cli.float(f64, it.next() orelse return error.Usage) + left;
+                const fy = try cli.float(f64, it.next() orelse return error.Usage) + up;
+                const k: usize = @intFromBool(parts.fists[0] != null);
+                if (parts.fists[k] != null) return error.Usage;
+                parts.fists[k] = .{ @intFromFloat(fx), @intFromFloat(fy) };
             } else if (std.mem.eql(u8, key, "streak")) {
                 _ = try cli.float(f64, it.next() orelse return error.Usage);
                 parts.streak = true;
@@ -145,7 +158,8 @@ pub fn blades_as(
         if (as) |weapon| if (parts.style == .weapon) {
             parts.style = .{ .weapon = weapon };
         };
-        try draw_parts(gpa, grid, parts, edge, level, frames.items.len);
+        const way = parts.edge orelse edge;
+        try draw_parts(gpa, grid, parts, way, level, frames.items.len);
         try frames.append(gpa, frame_px);
     }
     const n = frames.items.len;
@@ -201,9 +215,11 @@ fn draw_parts(
         .edge = edge,
         .frame = @intCast(frame),
         .hone = frame == recover_frame,
+        .from = parts.from,
     };
     if (parts.streak) try looks.thrust(gpa, grid, look, pose);
     try looks.blade(gpa, grid, look, pose);
+    for (parts.fists) |at| looks.fist(grid, at orelse continue);
 }
 
 pub fn default_len_of(weapon: looks.Weapon) usize {
@@ -296,4 +312,34 @@ test "the cell's room only adds px: cropped to the frame, every frame draws as w
         const at = roomy.at(f * frame_w + room.left + x, room.up + y);
         try std.testing.expectEqual(plain.at(f * overlay_px + x, y), at);
     };
+}
+
+test "blade spec: from hides the haft behind it, edge turns the hook over, fists lie on top" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const text =
+        \\size 48 48
+        \\frame hand 20 24 ang 0 style spear
+        \\frame hand 20 24 ang 0 style spear from 2
+        \\frame hand 20 24 ang 0 style spear edge -1
+        \\frame hand 20 24 ang 0 style spear fist 14 24
+    ;
+    const g = try blades(arena, text, .{}, 0);
+    var left: [4]usize = @splat(48);
+    var under: [4]usize = @splat(0);
+    for (0..4) |f| for (0..48) |y| for (0..48) |x| {
+        if (g.px[y * g.w + f * 48 + x] == 0) continue;
+        left[f] = @min(left[f], x);
+        if (y > 27) under[f] += 1;
+    };
+    try std.testing.expect(left[0] < 10 and left[1] >= 20 and left[2] == left[0]);
+    try std.testing.expect(under[0] > 0 and under[2] == 0);
+    const skin = @backingInt(@import("palette").Color.orange);
+    try std.testing.expectEqual(skin, g.px[24 * g.w + 3 * 48 + 13]);
+    try std.testing.expect(g.px[24 * g.w + 13] != skin);
+    try std.testing.expectError(error.Usage, blades(arena,
+        \\size 48 48
+        \\frame hand 20 24 ang 0 style spear fist 1 1 fist 2 2 fist 3 3
+    , .{}, 0));
 }
