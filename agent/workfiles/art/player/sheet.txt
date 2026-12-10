@@ -203,3 +203,26 @@ maul_drop_down 104 52 wide 3 paste neck agent/workfiles/art/player/head_down.txt
 maul_drop_up 116 52 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 maul_drop_right 128 52 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 maul_drop_left 140 52 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+# Shepherd's Reach's own (spear-bodies): both hands on the haft; the jab, the long thrust, the
+# levelled stance and its run (7 frames), the bell strike with its hop and landing (5), the rake
+# (wound back, held out, hop, landing); the left facings render the mirrored pose
+spear_jab_down 104 38 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+spear_jab_up 116 38 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+spear_jab_right 128 38 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+spear_jab_left 140 38 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+spear_thrust_down 152 38 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+spear_thrust_up 164 38 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+spear_thrust_right 176 38 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+spear_thrust_left 188 38 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+spear_level_down 104 40 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+spear_level_up 125 40 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+spear_level_right 146 40 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+spear_level_left 167 40 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+spear_hook_down 104 42 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+spear_hook_up 119 42 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+spear_hook_right 134 42 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+spear_hook_left 149 42 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+spear_rake_down 104 46 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+spear_rake_up 116 46 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+spear_rake_right 128 46 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+spear_rake_left 140 46 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11

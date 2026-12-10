@@ -2,7 +2,6 @@
 
 const combat = @import("../combat.zig");
 const Class = combat.Class;
-const Move = combat.Move;
 const charge_min = combat.charge_min;
 
 // px short of its full reach a thrust's point holds a light machine off at
@@ -11,10 +10,8 @@ pub const bay_short = 4.0;
 // (1: as much ahead as aside)
 pub const aside_knock = 4.0;
 pub const aside_ahead = 0.4;
-// the hop back after a heavy: ticks from the blade's end to the jump, ticks and px it flies
-pub const hop_wait = 4;
-pub const hop_ticks = 12;
-pub const hop_px = 30.0;
+// px the heavies hop back
+const hop_px = 30.0;
 // the rake: px it reaches round the feet by blade level, px out its catch is heaped ahead, px
 // apart in the heap across and behind
 pub const rake_reach = [3]f32{ 34, 48, 48 };
@@ -23,14 +20,6 @@ pub const heap_across = 10.0;
 pub const heap_behind = 8.0;
 // stamina each stride of the held run
 pub const ram_stamina = 5;
-
-// the moves that end in the hop back out of reach
-pub fn hops(m: Move) bool {
-    return switch (m) {
-        .heavy, .heavy2, .charged => true,
-        else => false,
-    };
-}
 
 // long and narrow: two jabs and a stepping thrust, the point holding light machines off at its
 // end; light held levels the spear for a run through the herd while stamina lasts, let go into a
@@ -107,6 +96,7 @@ pub const moves = .{
         .step = 0.8,
         .stamina = 32,
         .charges = true,
+        .hop = hop_px,
         .chain_from = 36,
         .cancel_from = 24,
     },
@@ -119,6 +109,7 @@ pub const moves = .{
         .reach = 34,
         .sweep = 20,
         .step = 3.0,
+        .hop = hop_px,
         .stamina = 32,
         .chain_from = 34,
         .cancel_from = 22,
@@ -136,6 +127,7 @@ pub const moves = .{
         .area = rake_reach[2],
         .step = 0,
         .stamina = 45,
+        .hop = hop_px,
         .cancel_from = 28,
     },
     .roll_attack = .{ .motion = .spear_jab, .reach = 30, .sweep = 12 },

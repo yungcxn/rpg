@@ -157,6 +157,13 @@ pub const player = struct {
         .maul_slam = four(104, 50),
         .maul_spin = four(152, 50),
         .maul_drop = four(104, 52),
+        // Shepherd's Reach's own (kb/design.txt Shepherd's Reach moves): both hands on the haft;
+        // the levelled stance then its run, the strike then its hop and landing
+        .spear_jab = four(104, 38),
+        .spear_thrust = four(152, 38),
+        .spear_level = row(104, 40, 7),
+        .spear_hook = row(104, 42, 5),
+        .spear_rake = four(104, 46),
     });
     // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
     pub const held = std.enums.EnumArray(Dir, Strip).init(.{
@@ -186,11 +193,15 @@ pub const player = struct {
 
     // a 4 frame arc's facings side by side: down, up, right, left
     fn four(tx: u8, ty: u8) std.enums.EnumArray(Dir, Strip) {
+        return row(tx, ty, 4);
+    }
+
+    fn row(tx: u8, ty: u8, frames: u8) std.enums.EnumArray(Dir, Strip) {
         return .init(.{
-            .down = wide(tx, ty, 4),
-            .up = wide(tx + 12, ty, 4),
-            .right = wide(tx + 24, ty, 4),
-            .left = wide(tx + 36, ty, 4),
+            .down = wide(tx, ty, frames),
+            .up = wide(tx + frames * 3, ty, frames),
+            .right = wide(tx + frames * 6, ty, frames),
+            .left = wide(tx + frames * 9, ty, frames),
         });
     }
 
@@ -286,6 +297,11 @@ pub const sword = struct {
         .maul_slam = .chop,
         .maul_spin = .sweep,
         .maul_drop = .chop,
+        .spear_jab = .thrust,
+        .spear_thrust = .stab,
+        .spear_level = .thrust,
+        .spear_hook = .chop,
+        .spear_rake = .sweep,
     });
 
     fn blocks_of(comptime weapon: []const u8) Blocks {

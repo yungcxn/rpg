@@ -991,6 +991,110 @@ ACTIONS["maul_drop"] = keyed(MAUL_DROP, [
 ], [(-150, 0, 0), (-92, 0, 0), (-98, 0, 0), None])
 MAUL = ("maul_swing", "maul_back", "maul_slam", "maul_spin", "maul_drop")
 
+SPEAR_JAB = 57000
+SPEAR_THRUST = 58000
+SPEAR_LEVEL = 59000
+SPEAR_HOOK = 60000
+SPEAR_RAKE = 61000
+# Shepherd's Reach (kb/design.txt Shepherd's Reach moves), both hands on a long haft, the right
+# one behind at the hip, the left ahead (SoM Randi's spear: a stab lies level through the hip, the
+# wind up draws it back past the hand, the body stretches into the hit; SD3 Riesz: the wide two
+# hand grip). The jab is arms and a short step; the thrust coils deep and throws the whole body
+# out in a line; levelled, the arms stay locked while only the legs run; the crook comes down
+# from over the shoulder onto a neck; the rake winds far back and hauls round at arm's length,
+# the body turning through the facings; the heavies leave in a hop, knees tucked, the point still
+# on the enemy, landing deep
+SPEAR_PASS = 0.62
+SPEAR_GRIP = dict(upperarm_R=(34, 0, 10), forearm_R=(-96, 0, 0), upperarm_L=(-46, 0, 22),
+                  forearm_L=(-44, 0, 0))
+SPEAR_AIR = dict(root=("loc", 0, 0.6, 0.6), spine=(20, -24, 0), head=(-6, 18, 0),
+                 upperarm_R=(10, 0, 6), forearm_R=(-84, 0, 0), upperarm_L=(-60, 0, 24),
+                 forearm_L=(-24, 0, 0), thigh_R=(-58, 0, 0), shin_R=(86, 0, 0),
+                 thigh_L=(-34, 0, 0), shin_L=(64, 0, 0), cape=(-6, 8, 0), cape_low=(-8, 0, 0))
+SPEAR_LAND = dict(SPEAR_GRIP, root=("loc", 0, 0.6, -1.4), spine=(24, -26, 0), head=(-8, 18, 0),
+                  thigh_L=(-52, 0, 0), shin_L=(54, 0, 0), thigh_R=(30, 0, 0), shin_R=(46, 0, 0),
+                  cape=(26, 12, 0), cape_low=(18, 0, 0))
+ACTIONS["spear_jab"] = keyed(SPEAR_JAB, [
+    dict(SPEAR_GRIP, root=("loc", 0, 0.8, -0.8), spine=(6, -36, 0), head=(0, 22, 0),
+         upperarm_R=(52, 0, 10), thigh_L=(-28, 0, 0), shin_L=(26, 0, 0), thigh_R=(20, 0, 0),
+         shin_R=(22, 0, 0), cape=(-2, 16, 0)),
+    dict(root=("loc", 0, -1.7, -1.0), spine=(14, 24, 0), head=(-2, -12, 0),
+         upperarm_R=(-58, 0, -16), forearm_R=(-24, 0, 0), upperarm_L=(-34, 0, 26),
+         forearm_L=(-50, 0, 0), thigh_L=(-46, 0, 0), shin_L=(38, 0, 0), thigh_R=(36, 0, 0),
+         shin_R=(12, 0, 0), cape=(20, 14, 0), cape_low=(12, 0, 0)),
+    dict(root=("loc", 0, -1.9, -1.0), spine=(16, 28, 0), head=(-2, -14, 0),
+         upperarm_R=(-64, 0, -16), forearm_R=(-14, 0, 0), upperarm_L=(-32, 0, 26),
+         forearm_L=(-56, 0, 0), thigh_L=(-48, 0, 0), shin_L=(38, 0, 0), thigh_R=(38, 0, 0),
+         shin_R=(10, 0, 0), cape=(26, 18, 0), cape_low=(18, 0, 0)),
+    dict(SPEAR_GRIP, root=("loc", 0, -0.5, -0.6), spine=(8, -14, 0), head=(0, 8, 0),
+         upperarm_R=(8, 0, 4), forearm_R=(-76, 0, 0), thigh_L=(-22, 0, 0), shin_L=(18, 0, 0),
+         thigh_R=(14, 0, 0), shin_R=(12, 0, 0), cape=(6, 4, 0)),
+])
+ACTIONS["spear_thrust"] = keyed(SPEAR_THRUST, [
+    dict(root=("loc", 0, 1.8, -0.8), spine=(12, -58, 0), head=(0, 36, 0),
+         upperarm_R=(70, 0, 14), forearm_R=(-92, 0, 0), upperarm_L=(-60, 0, 30),
+         forearm_L=(-14, 0, 0), thigh_L=(-40, 0, 0), shin_L=(46, 0, 0), thigh_R=(24, 0, 0),
+         shin_R=(48, 0, 0), cape=(10, 28, 0), cape_low=(12, 0, 0)),
+    dict(root=("loc", 0, -3.6, -0.7), spine=(28, 38, 0), head=(-12, -20, 0),
+         upperarm_R=(-88, 0, -18), forearm_R=(0, 0, 0), upperarm_L=(-30, 0, 30),
+         forearm_L=(-40, 0, 0), thigh_L=(-62, 0, 0), shin_L=(34, 0, 0), thigh_R=(66, 0, 0),
+         shin_R=(0, 0, 0), cape=(34, 8, 0), cape_low=(22, 0, 0)),
+    dict(root=("loc", 0, -3.4, -0.8), spine=(30, 42, 0), head=(-12, -22, 0),
+         upperarm_R=(-84, 0, -18), forearm_R=(0, 0, 0), upperarm_L=(-24, 0, 30),
+         forearm_L=(-48, 0, 0), thigh_L=(-60, 0, 0), shin_L=(36, 0, 0), thigh_R=(64, 0, 0),
+         shin_R=(2, 0, 0), cape=(44, 10, 0), cape_low=(28, 0, 0)),
+    dict(SPEAR_GRIP, root=("loc", 0, -1.2, -0.9), spine=(12, -8, 0), head=(0, 4, 0),
+         upperarm_R=(0, 0, 4), forearm_R=(-70, 0, 0), thigh_L=(-34, 0, 0), shin_L=(30, 0, 0),
+         thigh_R=(24, 0, 0), shin_R=(16, 0, 0), cape=(12, 2, 0), cape_low=(8, 0, 0)),
+])
+
+
+def spear_stride(i):
+    run = run_pose(i % 3, "L" if i < 3 else "R")
+    # the passing stride lifts the knee less: seen from the front it cut the thigh off the belt
+    k = SPEAR_PASS if i % 3 == 1 else 0.86
+    legs = {n.replace(".", "_"): tuple(k * d for d in run[n])
+            for n in ("thigh.L", "thigh.R", "shin.L", "shin.R")}
+    return dict(SPEAR_GRIP, **legs, root=("loc", 0, -0.6, run["root"][3] * 0.4 - 0.3),
+                spine=(20, -28, 0), head=(-8, 20, 0), cape=(28 + 2 * (i % 3), 0, 0),
+                cape_low=(12, 0, 0))
+
+
+ACTIONS["spear_level"] = keyed(SPEAR_LEVEL, [
+    dict(SPEAR_GRIP, root=("loc", 0, -0.2, -1.0), spine=(16, -28, 0), head=(-6, 20, 0),
+         thigh_L=(-40, 0, 0), shin_L=(38, 0, 0), thigh_R=(28, 0, 0), shin_R=(26, 0, 0),
+         cape=(4, 12, 0)),
+] + [spear_stride(i) for i in range(6)])
+ACTIONS["spear_hook"] = keyed(SPEAR_HOOK, [
+    dict(root=("loc", 0, 1.0, 0.1), spine=(-18, -34, 4), head=(-2, 22, 0),
+         upperarm_R=(-176, 0, 34), forearm_R=(-34, 0, 0), upperarm_L=(-132, 0, -14),
+         forearm_L=(-58, 0, 0), thigh_L=(-26, 0, 0), shin_L=(16, 0, 0), thigh_R=(14, 0, 0),
+         shin_R=(22, 0, 0), cape=(-14, 18, 0), cape_low=(-10, 0, 0)),
+    dict(root=("loc", 0, -2.0, -0.7), spine=(28, 14, 0), head=(2, -8, 0),
+         upperarm_R=(-78, 0, -34), forearm_R=(0, 0, 0), upperarm_L=(-62, 0, 40),
+         forearm_L=(-12, 0, 0), thigh_L=(-56, 0, 0), shin_L=(48, 0, 0), thigh_R=(44, 0, 0),
+         shin_R=(20, 0, 0), cape=(34, 14, 0), cape_low=(24, 0, 0)),
+    dict(root=("loc", 0, -2.1, -0.8), spine=(32, 10, 0), head=(4, -4, 0),
+         upperarm_R=(-62, 0, -34), forearm_R=(-2, 0, 0), upperarm_L=(-46, 0, 40),
+         forearm_L=(-16, 0, 0), thigh_L=(-54, 0, 0), shin_L=(50, 0, 0), thigh_R=(44, 0, 0),
+         shin_R=(24, 0, 0), cape=(44, 16, 0), cape_low=(30, 0, 0)),
+    SPEAR_AIR,
+    SPEAR_LAND,
+])
+ACTIONS["spear_rake"] = keyed(SPEAR_RAKE, [
+    dict(root=("loc", 0, 0.8, -1.2), spine=(22, -70, 6), head=(0, 40, 0),
+         upperarm_R=(44, 0, 34), forearm_R=(-8, 0, 0), upperarm_L=(-26, 0, 14),
+         forearm_L=(-46, 0, 0), thigh_R=(34, 0, 0), shin_R=(34, 0, 0), thigh_L=(-42, 0, 0),
+         shin_L=(50, 0, 0), cape=(16, 34, 0), cape_low=(12, 0, 0)),
+    dict(root=("loc", 0, 0.2, -1.2), spine=(-4, 14, 0), head=(0, -8, 0),
+         upperarm_R=(-78, 0, -30), forearm_R=(0, 0, 0), upperarm_L=(-70, 0, 44),
+         forearm_L=(-12, 0, 0), thigh_R=(-46, 0, 0), shin_R=(50, 0, 0), thigh_L=(34, 0, 0),
+         shin_L=(34, 0, 0), cape=(26, 12, 0), cape_low=(18, 0, 0)),
+    SPEAR_AIR,
+    SPEAR_LAND,
+])
+SPEAR = ("spear_jab", "spear_thrust", "spear_level", "spear_hook", "spear_rake")
+
 # a pose seen in a mirror: left and right bones swap, turns about y and z and sideways moves
 # flip; the chain's left facing is the right one mirrored, so the chain hand is the near one
 # there too and stays where the game mirrors the right facing's grips (the user 2026-12-10:
@@ -1010,10 +1114,11 @@ def mirrored(action):
     return [(t, {side(k): flip(v) for k, v in p.items()}) for t, p in action]
 
 
-for arc in ("chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS + MAUL:
+for arc in ("chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS + MAUL \
+        + SPEAR:
     ACTIONS[f"{arc}_left"] = [(t + 500, p) for t, p in mirrored(ACTIONS[arc])]
 
-OWN_FRAMES = {"turn": 5, "spin": 1}
+OWN_FRAMES = {"turn": 5, "spin": 1, "spear_level": 7, "spear_hook": 5}
 LEGS = ("root", "thigh.L", "thigh.R", "shin.L", "shin.R", "cape", "cape_low")
 
 
@@ -1043,7 +1148,7 @@ for f in FACINGS:
                 "long_lunge", "held", "cleave", "broad_sweep", "reap", "back_reap", "hook",
                 "dash", "spin", "shiv", "shiv_low", "rip_back", "twist", "drag",
                 "chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS \
-            + MAUL:
+            + MAUL + SPEAR:
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
         n = OWN_FRAMES.get(arc, 4)

@@ -76,6 +76,7 @@ pub const Input = struct {
 const wade_factor = 0.55;
 pub const hop_ticks = 20;
 const hop_height = 10.0;
+const back_hop_height = 7.0;
 
 const Hop = struct { ticks: u8, from: f32, to: f32 };
 
@@ -279,7 +280,9 @@ fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
         const px = move_spec.step + move_spec.lance_step(self.mode_ticks);
         self.move_by(.{ ahead[0] * px, ahead[1] * px }, solid);
     }
-    if (move_spec.walk > 0 and (input.x != 0 or input.y != 0)) {
+    const walking = move_spec.walk > 0 and (input.x != 0 or input.y != 0);
+    if (move_spec.steers) self.running = if (walking) self.running +| 1 else 0;
+    if (walking) {
         const way = direction(input.x, input.y, self.dir);
         self.move_by(.{ way[0] * move_spec.walk, way[1] * move_spec.walk }, solid);
         if (move_spec.steers) self.dir = facing(self.dir, input.x, input.y);
@@ -366,6 +369,7 @@ fn held_key(self: *const Player, input: Input) bool {
 // the spear comes level over `charge_min` ticks of the hold, then the run starts; let go before,
 // or with no stamina left, the light it was pressed for goes off
 fn leveling(self: *Player, input: Input) bool {
+    self.running = 0;
     self.mode_ticks += 1;
     const held = held_key(self, input) and !input.tired;
     if (held and self.mode_ticks < combat.charge_min) return true;
@@ -689,9 +693,21 @@ pub fn strip(self: *const Player) art.Strip {
         .walk => look.move.get(self.dir),
         .run => look.run.get(self.dir),
         .roll => look.roll.get(self.dir),
-        .attack => self.attack_body().get(self.dir),
+        .attack => self.attack_body().get(self.shown_dir()),
         .morph => unreachable,
     };
+}
+
+/// the facing drawn: the body's own, or the quarter a round move has turned to (from the facing
+/// clockwise back to it, as the rake strikes)
+pub fn shown_dir(self: *const Player) Dir {
+    if (self.mode != .attack or !self.pose().round) return self.dir;
+    const s = self.spec();
+    if (!s.out(self.mode_ticks)) return self.dir;
+    const clockwise = [_]Dir{ .right, .down, .left, .up };
+    const from = std.mem.indexOfScalar(Dir, &clockwise, self.dir).?;
+    const passed = self.mode_ticks - s.windup;
+    return clockwise[(from + (passed * 4 + s.active / 2) / s.active) % 4];
 }
 
 fn attack_body(self: *const Player) art.Strips {
@@ -792,7 +808,12 @@ pub fn frame(self: *const Player) u32 {
         .walk => walk_frame_ticks,
         .run => run_frame_ticks,
         .roll => return self.mode_ticks * self.strip().frames / roll_ticks,
-        .attack => return self.pose().frames[combat.phase(self.spec(), self.mode_ticks)],
+        .attack => {
+            const at = self.pose();
+            if (!at.strides) return at.frames[combat.phase(self.spec(), self.mode_ticks)];
+            if (self.running == 0) return 0;
+            return 1 + self.running / run_frame_ticks % (self.strip().frames - 1);
+        },
         .morph => {
             if (self.change_beats()) |beats| {
                 return beats[art.beat_at(beats, self.mode_ticks -| 1)].frame;
@@ -836,6 +857,10 @@ pub fn start_hop(self: *Player, to_y: f32) void {
 
 pub fn hop_lift(self: *const Player) f32 {
     if (self.grip) |z| return z;
+    if (self.mode == .attack) if (self.spec().hopped(self.mode_ticks)) |n| {
+        const share = @as(f32, @floatFromInt(n)) / combat.hop_ticks;
+        return @sin(share * std.math.pi) * back_hop_height;
+    };
     const hop = self.hop orelse return 0;
     const progress = 1 - @as(f32, @floatFromInt(hop.ticks)) / hop_ticks;
     return @sin(progress * std.math.pi) * hop_height;

@@ -268,6 +268,9 @@ pub const Spec = struct {
     // px the body dashes ahead over the active part, fast first, slowing by `ease` (the
     // cyborg's lance and punch)
     lance: f32 = 0,
+    // px the body hops back out of reach once the blade is done (the spear's heavies), over
+    // `hop_ticks` from `hop_wait` after its end
+    hop: f32 = 0,
     ease: Ease = .cubic,
 
     pub fn total(s: Spec) u16 {
@@ -283,6 +286,12 @@ pub const Spec = struct {
         return if (landed) @min(s.cancel_hit, s.cancel_from) else s.cancel_from;
     }
 
+    // ticks into its hop back, null while it stands
+    pub fn hopped(s: Spec, ticks: u32) ?u32 {
+        const from = s.windup + s.active + hop_wait;
+        return if (s.hop > 0 and ticks >= from and ticks < from + hop_ticks) ticks - from else null;
+    }
+
     pub fn blade(s: Spec) bool {
         return s.damage > 0 and s.cast == .none;
     }
@@ -295,6 +304,9 @@ pub const Spec = struct {
         return s.lance * (ease_out(s.ease, (k + 1) / n) - ease_out(s.ease, k / n));
     }
 };
+
+pub const hop_wait = 4;
+pub const hop_ticks = 12;
 
 const never = std.math.maxInt(u16);
 const Table = std.enums.EnumArray(Move, Spec);
@@ -1391,7 +1403,8 @@ pub const max_mana = 100.0;
 pub const mana_per_damage = 10.0;
 
 // the frame of a swing: wind up, slash (first half of the blade out), contact (second
-// half), follow through, recover
+// half), follow through, recover; one that hops back holds its contact to the jump, then shows
+// the hop and the landing
 pub const phases = 5;
 const follow_ticks = 5;
 
@@ -1401,6 +1414,9 @@ pub fn phase(s: Spec, ticks: u32) u32 {
     if (ticks < s.windup) return 0;
     if (ticks < slash_end) return 1;
     if (ticks < out_end) return 2;
+    if (s.hop > 0) return if (ticks < out_end + hop_wait)
+        2
+    else if (s.hopped(ticks) != null) 3 else 4;
     if (ticks < out_end + follow_ticks) return 3;
     return 4;
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
 const spear = combat.spear;
+const Dir = @import("../art/strip.zig").Dir;
 const robots_mod = @import("../machines/robots.zig");
 const Game = @import("../Game.zig");
 const Knocks = @import("Knocks.zig");
@@ -109,14 +110,12 @@ fn harm_of(game: *const Game) u8 {
 /// struck annoying, then every heavy hops back out of reach
 pub fn step(game: *Game) void {
     const p = &game.player;
-    if (p.fighter() != .spear or p.mode != .attack or !spear.hops(p.move)) return;
+    if (p.fighter() != .spear or p.mode != .attack) return;
     const s = p.spec();
     if (p.move == .charged and s.out(p.mode_ticks)) rake(game, p.mode_ticks - s.windup + 1);
-    const jump = s.windup + s.active + spear.hop_wait;
-    if (p.mode_ticks < jump or p.mode_ticks >= jump + spear.hop_ticks) return;
-    const n: f32 = @floatFromInt(p.mode_ticks - jump);
-    const all: f32 = spear.hop_ticks;
-    const px = spear.hop_px *
+    const n: f32 = @floatFromInt(s.hopped(p.mode_ticks) orelse return);
+    const all: f32 = combat.hop_ticks;
+    const px = s.hop *
         (combat.ease_out(.cubic, (n + 1) / all) - combat.ease_out(.cubic, n / all));
     const ahead = Game.facing_vec(p.dir);
     p.move_by(.{ -ahead[0] * px, -ahead[1] * px }, &game.solid);
@@ -287,8 +286,47 @@ test "spear: the held heavy rakes the light ones round into one annoying heap ah
         try t.expectEqual(@as(u3, 2), annoying(&g, i));
     }
     try t.expect(g.robots.middle(3)[0] < feet[0] and annoying(&g, 3) == 2);
-    for (0..spear.hop_wait + spear.hop_ticks + 2) |_| g.step(.empty);
+    for (0..combat.hop_wait + combat.hop_ticks + 2) |_| g.step(.empty);
     try t.expect(g.player.feet_middle()[0] < feet[0] - 18);
+}
+
+test "spear: the raking body turns through every facing once, then hops up and lands" {
+    var g = ring(1);
+    hold(&g, .heavy, combat.charge_full + 4, 1);
+    const s = combat.spec(.spear, .charged);
+    while (g.player.mode_ticks < s.windup) g.step(.empty);
+    var seen: [5]Dir = undefined;
+    var turns: usize = 0;
+    var highest: f32 = 0;
+    while (g.player.mode == .attack) : (g.step(.empty)) {
+        const shown = g.player.shown_dir();
+        if (turns == 0 or seen[turns - 1] != shown) {
+            try t.expect(turns < seen.len);
+            seen[turns] = shown;
+            turns += 1;
+        }
+        const lift = g.player.hop_lift();
+        try t.expectEqual(s.hopped(g.player.mode_ticks) != null, g.player.frame() == 2);
+        highest = @max(highest, lift);
+    }
+    try t.expectEqualSlices(Dir, &.{ .right, .down, .left, .up, .right }, seen[0..turns]);
+    try t.expect(highest > 5 and g.player.hop_lift() == 0);
+}
+
+test "spear: the levelled run strides through its six frames and stands on the first" {
+    var g = spear_at(.grazer, 200, 1);
+    var keys = util.press(.attack);
+    hold(&g, .attack, combat.charge_min + 4, 0);
+    try t.expectEqual(0, g.player.frame());
+    keys.insert(.right);
+    var seen: u8 = 0;
+    for (0..40) |_| {
+        g.step(keys);
+        seen |= @as(u8, 1) << @intCast(g.player.frame());
+    }
+    try t.expectEqual(0b111_1110, seen);
+    g.step(util.press(.attack));
+    try t.expectEqual(0, g.player.frame());
 }
 
 test "spear: the rake leaves a fresh light herd alive at every level" {
