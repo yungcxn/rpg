@@ -55,6 +55,11 @@ pub fn draw(grid: Grid, weapon: looks.Weapon, level: u2, k: u2) void {
             1 => cross(pen, k),
             else => deep(pen, k),
         },
+        .maul => switch (level) {
+            0 => clods(pen, k),
+            1 => shock(pen, k),
+            else => flour(pen, k),
+        },
         .chain => switch (level) {
             0 => clank(pen, k),
             1 => rakes(pen, k),
@@ -114,6 +119,14 @@ const Pen = struct {
         while (j < bh) : (j += 1) {
             var i: i32 = 0;
             while (i < bw) : (i += 1) p.set(x + i, yy + j, color);
+        }
+    }
+
+    fn ellipse(p: Pen, rx: f32, ry: f32, from: f32, to: f32, color: Color) void {
+        var a = from;
+        while (a < to) : (a += 3) {
+            const q = std.math.degreesToRadians(a);
+            p.set(@intFromFloat(@round(@cos(q) * rx)), @intFromFloat(@round(@sin(q) * ry)), color);
         }
     }
 
@@ -485,6 +498,85 @@ fn deep(p: Pen, k: u2) void {
             p.seg(.{ -2, -7 }, .{ 7, 2 }, b);
             puff(p, 10, -7, W, s);
             puff(p, -10, -1, s, s);
+        },
+    }
+}
+
+// Boulderhead 1: the ground cracks under the stone, clods of earth thrown up
+fn clods(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            p.ring(3, 180, 360, W);
+            p.seg(.{ -5, 3 }, .{ 5, 3 }, n);
+            puff(p, -3, -4, u_, w);
+            puff(p, 3, -5, u_, w);
+        },
+        1 => {
+            p.seg(.{ -6, 3 }, .{ 6, 3 }, n);
+            p.seg(.{ -6, 3 }, .{ -8, 5 }, n);
+            puff(p, -5, -7, u_, w);
+            puff(p, 5, -8, u_, w);
+            puff(p, -8, 0, s, o);
+            puff(p, 7, 0, s, o);
+        },
+        else => {
+            p.seg(.{ -6, 3 }, .{ 6, 3 }, n);
+            puff(p, -7, -4, u_, w);
+            puff(p, 7, -4, u_, w);
+            puff(p, -10, 1, s, s);
+            puff(p, 10, 1, s, s);
+        },
+    }
+}
+
+// Boulderhead 2: a flattened shock ring on the ground, stone chips flying
+fn shock(p: Pen, k: u2) void {
+    const ground: Pen = .{ .grid = p.grid, .c = .{ p.c[0], p.c[1] + 2 } };
+    switch (k) {
+        0 => {
+            ground.ellipse(6, 3, 0, 360, W);
+            for ([_]f32{ -150, -110, -70, -30 }) |a| p.ray(3, 7, a, W);
+        },
+        1 => {
+            ground.ellipse(10, 4, 0, 360, y);
+            ground.ellipse(6, 2, 0, 360, W);
+            puff(p, -7, -6, y, b);
+            puff(p, 6, -7, y, b);
+            puff(p, 2, -9, W, b);
+        },
+        else => {
+            ground.ellipse(13, 5, 0, 180, b);
+            puff(p, -10, -7, y, b);
+            puff(p, 9, -9, y, b);
+        },
+    }
+}
+
+// Boulderhead 3: the millstone's blow, a white burst, the ground cracked in rays, flour blowing
+const flour_rays = [_]f32{ 10, 60, 120, 170, 220, 320 };
+
+fn flour(p: Pen, k: u2) void {
+    switch (k) {
+        0 => {
+            p.box(-1, -2, 3, 5, W);
+            p.box(-2, -1, 5, 3, W);
+            p.ring(3, 0, 360, W);
+            for (flour_rays) |a| p.ray(5, 10, a, n);
+        },
+        1 => {
+            for (flour_rays) |a| p.ray(5, 11, a, n);
+            for ([_]f32{ 35, 90, 145, 195, 270, 345 }) |a| {
+                const q = polar(7, a);
+                puff(p, q[0], q[1], W, s);
+                p.set(q[0] + 2, q[1], W);
+            }
+        },
+        else => {
+            for (flour_rays) |a| p.ray(7, 11, a, n);
+            for ([_]f32{ 40, 95, 150, 200, 265, 340 }) |a| {
+                const q = polar(10, a);
+                puff(p, q[0], q[1], s, s);
+            }
         },
     }
 }

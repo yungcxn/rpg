@@ -181,3 +181,25 @@ daggers_run_down 104 36 wide 3 paste neck agent/workfiles/art/player/head_down.t
 daggers_run_up 116 36 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 daggers_run_right 128 36 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 daggers_run_left 140 36 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+# Boulderhead's own (maul-bodies): both hands on the mast; the pendulum, the back swing, the
+# crush, the spin, the drop; the left facings render the mirrored pose
+maul_swing_down 104 48 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+maul_swing_up 116 48 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+maul_swing_right 128 48 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+maul_swing_left 140 48 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+maul_back_down 152 48 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+maul_back_up 164 48 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+maul_back_right 176 48 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+maul_back_left 188 48 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+maul_slam_down 104 50 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+maul_slam_up 116 50 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+maul_slam_right 128 50 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+maul_slam_left 140 50 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+maul_spin_down 152 50 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+maul_spin_up 164 50 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+maul_spin_right 176 50 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+maul_spin_left 188 50 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+maul_drop_down 104 52 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+maul_drop_up 116 52 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+maul_drop_right 128 52 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+maul_drop_left 140 52 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11

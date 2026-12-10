@@ -24,7 +24,7 @@ const gn = Color.green;
 const li = Color.lime;
 const none = Color.clear;
 
-pub const Weapon = enum { sword, great, saber, moon, scythe, dreck, shears, chain };
+pub const Weapon = enum { sword, great, saber, moon, scythe, dreck, shears, maul, chain };
 
 /// the weapon whose arcs (hand marks, lengths, smear radii) a weapon swings: the moon sword the
 /// great sword's (kb/design.txt moon sword)
@@ -34,7 +34,7 @@ pub fn arcs_of(weapon: Weapon) Weapon {
 
 /// a two handed weapon as long as the great sword: its spec length and smear radius
 pub fn long(weapon: Weapon) bool {
-    return arcs_of(weapon) == .great or weapon == .scythe;
+    return arcs_of(weapon) == .great or weapon == .scythe or weapon == .maul;
 }
 pub const levels = 3;
 
@@ -90,7 +90,7 @@ pub fn look(weapon: Weapon, level: u2) *const Look {
     return &all[@backingInt(weapon)][level];
 }
 
-const all = [8][levels]Look{
+const all = [9][levels]Look{
     .{
         .{ .blade = hook, .start = 4, .smear = smear_hook },
         .{ .blade = slasher, .start = 4.5, .smear = smear_slash, .facet = 33 },
@@ -132,6 +132,7 @@ const all = [8][levels]Look{
     .{ scythe_look(0), scythe_look(1), scythe_look(2) },
     .{ knife_look(0), knife_look(1), knife_look(2) },
     .{ shear_look(0), shear_look(1), shear_look(2) },
+    .{ maul_look(0), maul_look(1), maul_look(2) },
     .{ chain_look(0), chain_look(1), chain_look(2) },
 };
 // Shears (kb/design.txt blade levels, agent/drafts/weapon-look-4): half a sheep shear, the
@@ -260,6 +261,139 @@ fn smear_jaw(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
     if (d < 0.9) return W;
     if (d < 2.0) return y;
     return b;
+}
+
+// Boulderhead (kb/design.txt blade levels, agent/drafts/weapon-look-4): a ship's mast, its butt
+// behind the hands, a stone on its top. 1 a field stone strapped on with two ropes, 2 the stone
+// squared and bound in two iron hoops, rivets bright, 3 a millstone, its furrows ground in, the
+// mast through its eye, an iron rim
+fn maul_look(comptime level: u2) Look {
+    return .{
+        .blade = switch (level) {
+            0 => field_stone,
+            1 => hooped_stone,
+            else => millstone,
+        },
+        .start = mast_top,
+        .smear = switch (level) {
+            0 => smear_clods,
+            1 => smear_slab,
+            else => smear_mill,
+        },
+        .band = 7 + @as(f32, @floatFromInt(level)),
+    };
+}
+
+// u where the mast's top meets the stone: a shortened spec shortens only past it
+const mast_top = 12;
+
+fn mast(uu: f32, v: f32, c: Shade, to: f32) Color {
+    if (uu < -6 or uu > to or v < -1 or v >= 1) return none;
+    return if ((v < 0) == c.lit) o else u_;
+}
+
+// the stone's light: the lit side toward the upper left, its middle tone, its dark under side
+fn stone_shade(du: f32, v: f32, c: Shade, radius: f32) Color {
+    const lv = if (c.lit) v else -v;
+    const q = (lv - du * 0.5) / radius;
+    return if (q > 0.45) y else if (q > -0.35) b else n;
+}
+
+fn field_stone(uu: f32, v: f32, c: Shade) Color {
+    const du = uu - 18.5;
+    const ang = std.math.atan2(v, du);
+    const radius = 5.2 + 0.6 * @sin(3 * ang + 0.7) + 0.35 * @cos(5 * ang);
+    const d = @sqrt(du * du + v * v);
+    if (d < radius) {
+        // the two rope straps from the mast
+        if (@abs(@abs(v) - 1.8) < 0.55 and du < radius * 0.55) return if (d < radius - 1) s else o;
+        if (fl(du) == -2 and fl(v) == (if (c.lit) @as(i32, 2) else -3)) return W;
+        return stone_shade(du, v, c, radius);
+    }
+    // the lashing round the mast
+    if (uu > 12 and uu < 14.2 and @abs(v) < 1.5) return s;
+    return mast(uu, v, c, 14);
+}
+
+fn hooped_stone(uu: f32, v: f32, c: Shade) Color {
+    const du = uu - 19.5;
+    const q = std.math.pow(f32, @abs(du) / 6.0, 6) + std.math.pow(f32, @abs(v) / 5.4, 6);
+    if (q <= 1) {
+        if (@abs(@abs(du) - 3.2) < 1.0) {
+            return if (@abs(v) < 0.6 or @abs(@abs(v) - 3.4) < 0.5) W else n;
+        }
+        const lv = if (c.lit) v else -v;
+        const light = (lv - du * 0.5) / 5;
+        return if (light > 0.3) y else if (light > -0.5) b else n;
+    }
+    // the mast's iron cap
+    if (uu > 12 and uu < 14.2 and @abs(v) < 1.5) return n;
+    return mast(uu, v, c, 14.2);
+}
+
+fn millstone(uu: f32, v: f32, c: Shade) Color {
+    const du = uu - 20.5;
+    const d = @sqrt(du * du + v * v);
+    const radius: f32 = 7.4;
+    if (d >= radius) return mast(uu, v, c, 13.2);
+    const ang = std.math.atan2(v, du);
+    // the iron rim and its rivets
+    if (d > radius - 1) return if (@mod(ang * 8 / std.math.pi, 2) < 0.35) W else n;
+    // the eye, the mast's wedge in it
+    if (d < 1.4) return K;
+    if (d < 2.2) return u_;
+    // the furrows
+    if (@mod(ang * 6 / (2 * std.math.pi) + d * 0.09, 1) < 0.22 and d > 2.4) return b;
+    const lv = if (c.lit) v else -v;
+    return if ((lv - du * 0.5) / radius < -0.4) b else y;
+}
+
+// 1: a heavy short band shedding clods of earth
+fn smear_clods(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
+    const thick = 2 + 6.5 * std.math.pow(f32, t, 1.1);
+    if (d < -0.4 or d > thick) return none;
+    const h = hash(@divFloor(x, 2), @divFloor(yy, 2));
+    if (t < 0.45) return if (h % 3 == 0) clod(h) else none;
+    if (d < 0.8) return s;
+    if (d < 3.0) return if (h % 5 == 0) w else o;
+    if (d < 5.5) return if (h % 4 == 0) w else u_;
+    return w;
+}
+
+// a clod of earth thrown off a smear's tail, its colour by the hash
+fn clod(h: u32) Color {
+    return if (h % 2 == 0) u_ else w;
+}
+
+// 2: the earth band made iron, a dark slab of weight: its rim struck bright with sparks where
+// the hoops grind, rust lines where they ran, its square tail run out into speed lines still
+// shedding clods
+fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+    const thick: f32 = 9;
+    if (d < -0.4 or d > thick) return none;
+    const h = hash(@divFloor(x, 2), @divFloor(yy, 2));
+    if (t < 0.5) {
+        if (@mod(d, 2.5) > 1.0) return if (t < 0.35 and h % 5 == 0) clod(h) else none;
+        if (t < 0.5 - 0.35 * (1 - d / thick)) return none;
+        return if (d < 1) W else if (d < 4) b else n;
+    }
+    if (d < 0.8) return if (@mod(len, 5) < 1.2) s else W;
+    if (@abs(d - 2.8) < 0.6 or @abs(d - 6.4) < 0.6) return u_;
+    return if (d < 2.2) y else if (d < 4.6) b else n;
+}
+
+// 3: the millstone turning, furrows streaking through a wide band, flour blowing out of its tail
+fn smear_mill(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+    const thick = 2 + 9 * std.math.pow(f32, t, 0.9);
+    if (t < 0.4 and d > -2.5 and d < thick + 1) {
+        const h = hash(@divFloor(x, 2), @divFloor(yy, 2));
+        if (h % 3 != 0) return none;
+        return if (h % 2 == 0) W else s;
+    }
+    if (d < -0.4 or d > thick) return none;
+    if (d < 1) return n;
+    if (@mod(len + d * 1.6, 4.5) < 1.1) return b;
+    return if (d < 4) W else s;
 }
 
 // Well Chain (kb/design.txt blade levels, the four; agent/drafts/weapon-look-4): only the head

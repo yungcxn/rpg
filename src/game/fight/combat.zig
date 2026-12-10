@@ -4,7 +4,7 @@ const std = @import("std");
 const moves_of = @import("combat/branch_moves.zig");
 const spear = @import("combat/spear.zig");
 pub const daggers = @import("combat/daggers.zig");
-const maul = @import("combat/maul.zig");
+pub const maul = @import("combat/maul.zig");
 const chain = @import("combat/chain.zig");
 
 pub const branches = @import("combat/branches.zig");
@@ -181,6 +181,7 @@ pub const Motion = enum(u8) {
     maul_back,
     maul_slam,
     maul_spin,
+    maul_drop,
     maul_brace,
     chain_lash,
     chain_back,

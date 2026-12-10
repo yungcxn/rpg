@@ -109,6 +109,12 @@ Dark Ninja, Dark Stalker & Master Ninja.png (darting top down blade poses: the r
 breath-of-fire-2/enemies/Trikster, Hood, Assassin & Sheef.png (dagger wind up and stab timing,
 side view), chrono-trigger/effects/Dual Techs.png and final-fantasy-5/effects/Ninja Effects.png
 (two blade cross slashes and quick smears: the looks step).
+Boulderhead (the user 2026-12-10, all four): zelda-link-to-the-past/playable-characters/Link.png
+(the magic hammer's overhead pound in 4 facings at 1x), seiken-densetsu-3/playable-characters/
+Kevin.png and Duran.png (heavy two hand swings, weight and follow through on a small three
+quarter body), secret-of-mana/playable-characters/Randi.png (axe and hammer swings, sparse
+frames), kirby-super-star/playable-characters/Hammer Kirby.png and Stone Kirby.png (squash on
+impact, the stone's heft; motion only, side view).
 Well Chain (the user 2026-12-09, all four): secret-of-mana (whip and flail swings, sparse
 links, heavy head), seiken-densetsu-3 (flail frames, head shading), zelda-link-to-the-past (the
 hookshot's straight chain out and in, the ball and chain swing at 1x), super-ghouls-n-ghosts

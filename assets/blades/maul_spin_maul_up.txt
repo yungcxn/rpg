@@ -1,0 +1,7 @@
+# maul up, set by hand (the marks point the stone down through the body, playbooks/3d-pixel.txt)
+size 48 48
+frame hand 28 34 ang -15 len 14 style maul
+frame hand 27 29 ang -100 len 14 style maul smear 27 29 18 -10 -190 6
+frame hand 27 29 ang -165 len 14 style maul
+frame hand 27 30 ang -175 len 14 style maul
+frame hand 28 32 ang -120 len 14 style maul

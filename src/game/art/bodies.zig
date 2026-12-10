@@ -151,6 +151,12 @@ pub const player = struct {
         .daggers_snap = four(104, 34),
         .daggers_shear = four(152, 34),
         .daggers_run = four(104, 36),
+        // Boulderhead's own (kb/design.txt Boulderhead moves): both hands on the mast
+        .maul_swing = four(104, 48),
+        .maul_back = four(152, 48),
+        .maul_slam = four(104, 50),
+        .maul_spin = four(152, 50),
+        .maul_drop = four(104, 52),
     });
     // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
     pub const held = std.enums.EnumArray(Dir, Strip).init(.{
@@ -213,18 +219,20 @@ pub const sword = struct {
     // per class its weapon's spec names (blade_pack.zig): the swing is <weapon>, an arc
     // <arc>_<weapon>, a smear smear_<smear>_<weapon>; the wolf claws every arc
     const weapons = [_][]const u8{
-        "sword", "great", "saber", "moon", "scythe", "dreck", "shears", "chain",
+        "sword", "great", "saber", "moon", "scythe", "dreck", "shears", "maul", "chain",
     };
     comptime {
         std.debug.assert(weapons.len == blade_pack.weapons);
     }
     // the claws' blocks, after the weapons'
     pub const claws: u8 = weapons.len;
-    // Shears' blocks, then Well Chain's: after the blades, before the claws
-    pub const shears: u8 = weapons.len - 2;
+    // Shears', Boulderhead's, then Well Chain's: after the blades, before the claws
+    pub const shears: u8 = weapons.len - 3;
+    pub const maul: u8 = weapons.len - 2;
     pub const chain: u8 = weapons.len - 1;
     comptime {
         std.debug.assert(std.mem.eql(u8, weapons[chain], "chain"));
+        std.debug.assert(std.mem.eql(u8, weapons[maul], "maul"));
         std.debug.assert(std.mem.eql(u8, weapons[shears], "shears"));
     }
     const Blocks = std.enums.EnumArray(Arc, Source);
@@ -273,6 +281,11 @@ pub const sword = struct {
         .daggers_snap = .stab,
         .daggers_shear = .sweep,
         .daggers_run = .thrust,
+        .maul_swing = .swing,
+        .maul_back = .back,
+        .maul_slam = .chop,
+        .maul_spin = .sweep,
+        .maul_drop = .chop,
     });
 
     fn blocks_of(comptime weapon: []const u8) Blocks {
@@ -340,7 +353,7 @@ pub const sword = struct {
     pub const hit_cell_px = blade_pack.hit_cell_px;
 
     /// a look's hit frame f (art/blade_hits.zig): its box and the box's offset in the hit cell
-    pub fn hit(weapon: u3, look: BladeLook, f: usize) Shown {
+    pub fn hit(weapon: u4, look: BladeLook, f: usize) Shown {
         const p = blade_pack.hit(weapon, look, f);
         return .{
             .cell = glowing(cell(p.tx, p.ty)),

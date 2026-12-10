@@ -57,6 +57,11 @@ pub const Arc = enum {
     daggers_snap,
     daggers_shear,
     daggers_run,
+    maul_swing,
+    maul_back,
+    maul_slam,
+    maul_spin,
+    maul_drop,
 };
 
 // the crescent a move shows: the one baked into its blade's slash frame, or a move's own (the
