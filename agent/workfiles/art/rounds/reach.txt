@@ -9,3 +9,12 @@ drafts/weapon-look-4; clips.py the scripts; make.py, page.py). Sets: 1 the charg
 2 the flock (call, rake together), 3 the pen (a live wire), 4 the goad (shield, ride).
 measured there: the haft at the hip is 10-11 px over the feet (at 14+ it covers the face); sliding
 it 18 px through the hands carries the point ~62 px from the feet, plus the body's 18 px step.
+
+bodies round 1 (spear-bodies, player.py SPEAR_*, sheet cols 104-207 rows 38-43 and 46-47): jab,
+thrust, level (stance + 6 strides), hook (wind up, strike, contact, hop, landing), rake (wound
+back, held out, hop, landing; the code turns the facing, Player.shown_dir). Grades 92-100.
+measured: upperarm_R 34 / forearm_R -96 behind, upperarm_L -46 / forearm_L -44 ahead put both
+hands on one level line within 2 px. A cape turned with the hit (rz 10 to 18) opens the arms; the
+other way it covers them. The run's loose boot from the front was the cape cutting the shin: a
+still cape fixed it, easing the legs did not. Deep lunges sink the light boot into the last row:
+root z -0.7, not -1.5. Seen in game at tp 40 30 (no herd), all four facings.

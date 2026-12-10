@@ -56,7 +56,7 @@
       "after": [],
       "notes": [
         "the user 12-10: halt after each subjob and ask to proceed (this job only)",
-        "sheet rows 16-31 cols 104-207; looks agent/drafts/weapon-look-4 (crook, bell crook, reach)",
+        "sheet cols 104-207 free rows 54-63, 70-143; looks agent/drafts/weapon-look-4",
         "refs: SoM Spear, Javelin (Randi), SD3 Riesz, FF4 Kain, FF5 Dragoon, MC Spear Moblin"
       ],
       "est": 600,
@@ -79,8 +79,8 @@
         },
         {
           "id": "spear-bodies",
-          "title": "bodies: at most 5 motions in 4 facings, sheet rows 16-31",
-          "state": "ready",
+          "title": "bodies: at most 5 motions in 4 facings, sheet rows 38-47",
+          "state": "done",
           "notes": []
         },
         {

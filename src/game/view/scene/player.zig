@@ -49,9 +49,9 @@ fn blade_at(
 ) ?art.Sprite {
     // a scroll is read aloud, no blade comes out (the body strips hold the roll)
     if (p.mode != .attack or p.fighter() == .strikes or p.shape().arms or p.casts()) return null;
-    const shown = art.sword.frame(block, own_smear, look, p.dir, phase) orelse return null;
+    const shown = art.sword.frame(block, own_smear, look, p.shown_dir(), phase) orelse return null;
     var c: art.Cell = @bitCast(shown.cell);
-    c.flip = p.dir == .left;
+    c.flip = p.shown_dir() == .left;
 
     const corner = cell_corner(p, me);
     const box_w = @as(u32, shown.w) * tile_px;
@@ -66,7 +66,7 @@ fn blade_at(
 
 // the blade cell's top left corner, the left facing mirrored about the body's frame
 fn cell_corner(p: *const Player, me: art.Sprite) [2]f32 {
-    const room_before: f32 = if (p.dir == .left) room.right else room.left;
+    const room_before: f32 = if (p.shown_dir() == .left) room.right else room.left;
     const x = me.x + p.overhang() + frame_offset[0] - room_before;
     return .{ x, me.y + frame_offset[1] - room.up };
 }
@@ -233,8 +233,9 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
         const body = carry.body(game, me) orelse game.player.drawn(me);
         dyn.add_keyed(body, feet_key);
         vampire_eyes.add(dyn, game, body, feet_key);
-        const side = game.player.dir == .left or game.player.dir == .right;
-        const behind = game.player.dir == .up or (side and game.player.swing_phase() == 0);
+        const dir = game.player.shown_dir();
+        const side = dir == .left or dir == .right;
+        const behind = dir == .up or (side and game.player.swing_phase() == 0);
         const blade_key = feet_key + if (behind) bias.sword_behind else bias.sword_front;
         if (game.player.fighter() == .chain and game.player.mode == .attack) {
             add_chain(dyn, game, me, blade_key);
