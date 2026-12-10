@@ -24,6 +24,10 @@ pub const Motions = struct {
     daggers_snap: ?Sfx = null,
     daggers_shear: ?Sfx = null,
     daggers_run: ?Sfx = null,
+    spear_thrust: ?Sfx = null,
+    spear_level: ?Sfx = null,
+    spear_hook: ?Sfx = null,
+    spear_rake: ?Sfx = null,
     maul_back: ?Sfx = null,
     maul_slam: ?Sfx = null,
     maul_spin: ?Sfx = null,
@@ -71,7 +75,18 @@ pub const picks = .{
     // cannon and punch: each release its level's own sound (Game/Cyborg.zig), not the swing
     .cannon = Pick{ .swing = .cyborg_cannon_1, .hit = .clank_heavy },
     .punch = Pick{ .swing = .cyborg_punch_1, .hit = .clank_heavy },
-    .spear = Pick{ .swing = .swing, .hit = .clank },
+    // the hits by move and level: Game/Spear.zig hit_sound
+    .spear = Pick{
+        .swing = .spear_jab,
+        .hit = .spear_stab,
+        .clink = .spear_clink,
+        .motions = .{
+            .spear_thrust = .spear_thrust,
+            .spear_level = .spear_level,
+            .spear_hook = .spear_hook,
+            .spear_rake = .spear_rake,
+        },
+    },
     .daggers = Pick{
         .swing = .shears_snip,
         .hit = .shears_hit,

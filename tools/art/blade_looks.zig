@@ -297,7 +297,7 @@ fn spear_look(comptime level: u2) Look {
 }
 
 // u where the iron meets the haft: a shortened spec shortens only past it
-const spear_collar = 13;
+const spear_collar = 11;
 const spear_butt = -13;
 
 fn staff(uu: f32, v: f32, c: Shade) Color {
@@ -326,38 +326,38 @@ fn herd_bell(uu: f32, v: f32, at: [2]f32) Color {
 }
 
 fn plain_crook(uu: f32, v: f32, c: Shade) Color {
-    if (uu > 17 and uu < 23.5) {
-        const half = 1.1 * (1 - (uu - 17) / 6.5) + 0.2;
+    if (uu > 15 and uu < 21.5) {
+        const half = 1.1 * (1 - (uu - 15) / 6.5) + 0.2;
         if (@abs(v) < half) return if ((v >= 0) == c.lit) W else y;
     }
-    const iron = crook(uu, v, 17.6, 4);
+    const iron = crook(uu, v, 15.6, 4);
     if (iron != none) return iron;
-    if (uu > 15 and uu < 16 and @abs(v) < 1.3) return n;
-    if (uu >= 13 and uu <= 15 and v >= -1 and v < 1) return n;
+    if (uu > 13 and uu < 14 and @abs(v) < 1.3) return n;
+    if (uu >= 11 and uu <= 13 and v >= -1 and v < 1) return n;
     return staff(uu, v, c);
 }
 
 fn bell_crook(uu: f32, v: f32, c: Shade) Color {
-    if (uu > 17 and uu < 26) {
-        const t = (uu - 17) / 9;
+    if (uu > 15 and uu < 24) {
+        const t = (uu - 15) / 9;
         const half = 1.9 * @sin(std.math.pi * @min(1, t * 1.25)) * (1 - 0.6 * t) + 0.15;
         if (@abs(v) < half) {
             const lv = if (c.lit) v else -v;
             return if (lv > half - 0.9) W else if (lv < -half + 0.8) n else b;
         }
     }
-    const bell = herd_bell(uu, v, .{ 13.8, 6.6 });
+    const bell = herd_bell(uu, v, .{ 11.8, 6.6 });
     if (bell != none) return bell;
-    const iron = crook(uu, v, 16.6, 4.6);
+    const iron = crook(uu, v, 14.6, 4.6);
     if (iron != none) return iron;
-    if (uu >= 13 and uu < 15.2 and @abs(v) < 1.3) return n;
+    if (uu >= 11 and uu < 13.2 and @abs(v) < 1.3) return n;
     if (uu > 1 and uu < 4 and fl(uu * 2) != 3 and v >= -1 and v < 1) return w;
     return staff(uu, v, c);
 }
 
 fn leaf_crook(uu: f32, v: f32, c: Shade) Color {
-    if (uu > 15.5 and uu < 30) {
-        const t = (uu - 15.5) / 14.5;
+    if (uu > 13.5 and uu < 28) {
+        const t = (uu - 13.5) / 14.5;
         const belly = @sin(std.math.pi * @min(1, 0.18 + t * 0.9));
         const half = 2.6 * belly * (1 - 0.45 * t) + 0.2;
         if (@abs(v) < half) {
@@ -367,14 +367,14 @@ fn leaf_crook(uu: f32, v: f32, c: Shade) Color {
             return if (lv < -half + 0.9) b else y;
         }
     }
-    const bell = herd_bell(uu, v, .{ 11.8, 6.4 });
+    const bell = herd_bell(uu, v, .{ 9.8, 6.4 });
     if (bell != none) return bell;
-    const iron = crook(uu, v, 14.6, 4);
+    const iron = crook(uu, v, 12.6, 4);
     if (iron != none) return iron;
-    if (uu > 13 and uu < 15.5 and @abs(v) < 1.4) return if (fl(uu) == 14) s else n;
-    if (uu > 2 and uu < 13) {
+    if (uu > 11 and uu < 13.5 and @abs(v) < 1.4) return if (fl(uu) == 12) s else n;
+    if (uu > 2 and uu < 11) {
         const tick: f32 = @floatFromInt(c.tick);
-        const wave = -2.6 - 1.4 * (13 - uu) / 10 + 0.9 * @sin(uu * 0.9 + tick * 1.3);
+        const wave = -2.6 - 1.4 * (11 - uu) / 9 + 0.9 * @sin(uu * 0.9 + tick * 1.3);
         if (@abs(v - wave) < 0.75) return if (v < wave) r else w;
     }
     if (@abs(uu) < 0.6 and @abs(v) < 1.3) return w;

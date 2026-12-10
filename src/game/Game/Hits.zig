@@ -110,7 +110,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         const damage = Shears.damage(honed + combat.classes.get(w).robot_bonus, back);
         const breaks = breaks_guard(w, self.player.move, self.robots.state[i]);
         const poise = guard_break(self, i, breaks, s.poise);
-        const sound = sounds_of(w).hit;
+        const sound = Spear.hit_sound(self) orelse sounds_of(w).hit;
         const blow = Fatigue.blow_of(s.motion, self.player.move);
         const m = self.robots.middle(i);
         Effects.blade_hit(self, m, m[1] + Game.feet_dy(self.robots.kind[i]), from);

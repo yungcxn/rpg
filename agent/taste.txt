@@ -655,3 +655,7 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   Asked for 4 idea sets (light, light charge, heavy, heavy charge) with graphics, his as one.
   Picked (page spear-sets): "i like light moves from 1 (charged and tap) and both the heavies from
   2. but can we make the heavies such that at the end he hops back like in C heavy" (the goad's).
+- the spear whole (page 2026-12-10-spear, 2026-12-10): "its a bit long we could reduce it by
+  2px, and the jump back looks unsmooth. i dont want to make it that op. but the length at the
+  back is perfect". Taken: the haft ahead of the fore hand 2 px shorter (iron unchanged, butt
+  kept), reaches 2 px shorter, the hop back even in speed under a parabola, its 30 px kept.
