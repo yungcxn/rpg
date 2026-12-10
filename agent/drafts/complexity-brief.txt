@@ -1,0 +1,72 @@
+complexity brief: how a session scans one region (job complexity, subjobs cx-scan-*)
+
+the run (the user 2026-12-10: "no agents, they burn heavily"; "a subjob per region and you and
+not agents do that and clear inbetween"; "complete and with the highest quality review
+possible"): the session itself is the reader, one region a session, never a subagent.
+1. read the region's files whole, folder by folder. Write a file's FIXMEs right after reading
+   it, before the next file: nine agents that read everything first lost it all at the limit.
+2. then check the region's sections in complexity-points.txt: write the true points as FIXMEs,
+   drop the wrong ones, delete the section.
+3. reviewer role: go over your FIXMEs once more cold: is each true (grep the callers), clear
+   to a reader without your context, worth fixing? What did no file show alone (copies between
+   files, one thing under two names)?
+4. the diff is only FIXME comment lines and FIXME.txt; gate green; work done <id>; handoff.txt
+   names the next region; stop and offer the save point line, then /clear.
+cut off midway: git diff --stat shows the files that hold FIXMEs; the subjob's note names the
+last file read; go on after it.
+
+fresh eyes on a zig 0.17 game repo (2d top down action rpg, vulkan, glfw, libc)
+
+goal: the repo owner looked at it and saw "unintuitive folder names, files weirdly grouped and
+not together, huge code files, really long tests where i think is this really needed or
+providing value? and much more". You read your region with fresh eyes, as a senior dev new to
+the project, and write down every point that does not make sense at first sight. A later
+session fixes every point; you only write them.
+
+repo: /home/can/Documents/rpg. Read first: agent/rules.txt (lines from "the elegant fast
+change" to the end: design, tests, style) and agent/README.txt (layout, zig rules). They are
+the bar. Follow imports outside your region only as far as you need to judge a point (another
+subjob covers those files: never write outside your region).
+
+what counts (the owner's list):
+- code that does not seem performant (hot paths: per frame, per actor, per pixel)
+- missing struct of arrays or other data oriented layout where data is hot
+- fields introduced for little or nearly no real use
+- types or files with too many responsibilities
+- structure with no tree like logical view: code or files of one category scattered over
+  different folders, a file in the wrong folder, a folder mixing unrelated things
+- bad, unintuitive names of folders, files, types, functions, fields
+- unnecessary complexity: indirection, options, generality nobody uses, clever code
+- code clustered together over time instead of adjusted and overhauled (bolted on cases,
+  parallel near copies, special cases a better shape would remove)
+- helpers that help once or too few times, so an interface is overloaded with functions
+- places where a comptime assertion could enforce safety or catch an incomplete change (a
+  switch with else over an enum that grows, tables that must match an enum, sizes)
+- huge files (as a rule of thumb past ~500 lines, or any file a reader cannot hold)
+- long tests that prove little: a test whose length does not buy coverage, near duplicate
+  tests, tests of trivia, tests another test already covers (name which)
+- anything else at odds with rules.txt design and style
+Be concrete and honest: a point is worth writing only if fixing it makes the repo clearly
+better. No style nits zig fmt handles; no praise; no points on behaviour or game design.
+
+how to write a point (never a report file):
+- in code, at the place: a comment line
+  // FIXME: <short point>: <what to change and why>
+  lower case, each line at most 100 columns (count the indent); a longer point continues
+  on following lines starting with "// " at the same indent. One FIXME per point.
+- a whole file: the FIXME at the file top, right after the //! line(s) (the first line of
+  every .zig must stay its //! line; a tool checks it).
+- a folder (its name, grouping, what belongs there or is missing): a FIXME.txt in that
+  folder's root, one point per line ("FIXME: <point>: <what and why>"), 100 columns, plain
+  text. Exception: tests/perf/, tests/golden/, tests/vectors/ and any folder a tool lists
+  by iteration: write their points into the parent folder's FIXME.txt naming the folder.
+- a FIXME.txt that already exists is read, then appended to, never overwritten.
+- a .txt data file (scenarios, specs): no comment syntax is safe there; put its point in the
+  folder's FIXME.txt naming the file.
+- a FIXME inside a multi line string, a test's expected text, or a comptime parsed file is
+  forbidden: it would change behaviour. Put it on the line above the declaration.
+
+hard limits:
+- only add FIXME comment lines and FIXME.txt files. Change no code, no other text, no
+  formatting, no file names. The diff must be comment lines plus FIXME.txt only.
+- write only inside your region.

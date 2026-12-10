@@ -52,23 +52,102 @@
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
       "state": "ready",
-      "at": "2026-12-09 21:40",
+      "at": "2026-12-10 20:00",
       "after": [],
       "notes": [
-        "the user's wish and Q&A answers in full: agent/drafts/complexity.txt",
-        "done only when no FIXME comment and no FIXME.txt is left in the repo",
-        "behaviour stays: goldens and perf baseline unchanged (a perf fix measured better)"
+        "the wish and answers: agent/drafts/complexity.txt; how to scan: complexity-brief.txt",
+        "no agents; one region a session, then save point and /clear (the user 2026-12-10)",
+        "behaviour stays: goldens and perf baseline unchanged; done when no FIXME is left"
       ],
       "est": 1500,
+      "begun": "2026-12-10 19:50",
       "subs": [
         {
-          "id": "cx-scan",
-          "title": "opus agents by region plus a tree reader write // FIXME and folder FIXME.txt",
+          "id": "cx-scan-hub",
+          "title": "scan src/engine, build.zig, src/game/{main,sim,Game}.zig: write its FIXMEs",
           "state": "ready",
           "notes": [
-            "scope src tests tools build.zig agent/tools; regions 10-17k lines; one brief",
-            "agents only add FIXMEs: diff is comment lines and FIXME.txt, gate green",
-            "first: rules.txt tests gets the cut exception (drafts/complexity.txt answers)"
+            "11.4k lines"
+          ]
+        },
+        {
+          "id": "cx-scan-play",
+          "title": "scan src/game/Game/: write its FIXMEs",
+          "state": "ready",
+          "notes": [
+            "11.7k lines"
+          ]
+        },
+        {
+          "id": "cx-scan-player",
+          "title": "scan src/game/player/ and src/game/fight/: write its FIXMEs",
+          "state": "ready",
+          "notes": [
+            "10.7k lines"
+          ]
+        },
+        {
+          "id": "cx-scan-view",
+          "title": "scan src/game/view/, ui/, dev/: write its FIXMEs",
+          "state": "ready",
+          "notes": [
+            "10.4k lines"
+          ]
+        },
+        {
+          "id": "cx-scan-sound",
+          "title": "scan src/game/audio/ and src/game/art/: write its FIXMEs",
+          "state": "ready",
+          "notes": [
+            "12.1k lines; recipes: judge structure and names, never the numbers"
+          ]
+        },
+        {
+          "id": "cx-scan-land",
+          "title": "scan src/game/land/ and src/game/machines/: write its FIXMEs",
+          "state": "ready",
+          "notes": [
+            "8.5k lines"
+          ]
+        },
+        {
+          "id": "cx-scan-tests",
+          "title": "scan tests/: write its FIXMEs",
+          "state": "ready",
+          "notes": [
+            "4.7k lines; what does each test cover; golden, vectors: folders only"
+          ]
+        },
+        {
+          "id": "cx-scan-bakes",
+          "title": "scan tools/ (bakes and the art lib): write its FIXMEs",
+          "state": "ready",
+          "notes": [
+            "7.3k lines; weigh speed by how often a bake runs"
+          ]
+        },
+        {
+          "id": "cx-scan-tools",
+          "title": "scan agent/tools/ without px and raster: write its FIXMEs",
+          "state": "ready",
+          "notes": [
+            "weigh speed by how often a tool runs"
+          ]
+        },
+        {
+          "id": "cx-scan-px",
+          "title": "scan agent/tools/px/, raster/, px.zig, raster.zig: write its FIXMEs",
+          "state": "ready",
+          "notes": [
+            "about 10k lines; use: playbooks pixel-art, 3d-pixel"
+          ]
+        },
+        {
+          "id": "cx-scan-tree",
+          "title": "scan the folder tree and names as one view: FIXME.txt per folder",
+          "state": "ready",
+          "notes": [
+            "start from the folder sections of complexity-points.txt; delete that file at the end"
           ]
         },
         {
