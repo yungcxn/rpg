@@ -376,7 +376,11 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   machine in front, one big hit, it is gripped ~20 ticks (cannot act), big poise; heavy2 a
   second snap from the other side. The charged heavy is the run through: darts ~3 tiles
   straight through the machine in front, untouchable while passing, cuts it as it passes and
-  ends behind it turned round; stops at walls. Shears owns back hits: every Shears hit from
+  ends behind it turned round; stops at walls. The run fits the target (the user 2026-12-10):
+  a machine whose near edge is within 40 px ahead in the run's lane is run past to 4 px beyond
+  its far edge where it stands each tick (a knocked one is followed; at most 112 px), and the
+  turn round comes only when the run got past it; with none in reach a plain 48 px dash, no
+  turn (daggers.zig run_reach, run_past, run_most). Shears owns back hits: every Shears hit from
   behind deals x2 damage (poise as normal); Dreck round 2's slip and shank keeps its slide
   and Gunk to max but no x2.
 - Well Chain moves (the user 2026-12-09, q and a): the heavy casts the hook straight out up to 3
