@@ -69,7 +69,7 @@
         {
           "id": "daggers-bodies",
           "title": "Shears bodies with the off hand: cross, back cross, snap, shear, run in 4 facings",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "player.py actions as chain_lash (Dreck, Fallow pattern); sheet rows 32-47 cols 104-207",
             "both hands hold a blade every frame; Pose.zig daggers_* to own arcs; grades, goldens",
@@ -82,7 +82,8 @@
           "state": "ready",
           "notes": [
             "port from agent/drafts/weapon-look-4/mock4.zig into tools/art/blade_looks.zig",
-            "specs assets/blades/daggers*_*.txt; hits on fighters and hard things only"
+            "specs assets/blades/daggers*_*.txt; hits on fighters and hard things only",
+            "hands: px bladespec hand marks; off hand mark hand_l (player.py blade.L)"
           ]
         },
         {

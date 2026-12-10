@@ -32,6 +32,8 @@ for side, sx in (("L", 1), ("R", -1)):
         (f"hand.{side}", f"forearm.{side}", (4.4 * sx, -0.3, 4.9), (4.4 * sx, -0.5, 4.2)),
     ]
 BONES.append(("blade", "hand.R", (-4.4, -0.5, 4.4), (-4.4, -4.5, 4.4)))
+# the off hand's blade (Shears): marked as hand_l for the second blade's grips
+BONES.append(("blade.L", "hand.L", (4.4, -0.5, 4.4), (4.4, -4.5, 4.4)))
 
 PARTS = []
 
@@ -193,10 +195,12 @@ HIGH = dict(spine=(-6, -20, 4), upperarm_R=(10, 0, 140), forearm_R=(30, 0, 0))
 LOW = dict(spine=(16, 50, -14), upperarm_R=(-60, 0, -60))
 
 
-def keyed(at, frames, blades=None):
+def keyed(at, frames, blades=None, off_blades=None):
     blades = blades or [None] * len(frames)
-    return [(at + 10 * i, pose(**f, **({"blade": b} if b else {})))
-            for i, (f, b) in enumerate(zip(frames, blades))]
+    off_blades = off_blades or [None] * len(frames)
+    return [(at + 10 * i, pose(**f, **({"blade": b} if b else {}),
+                              **({"blade_L": o} if o else {})))
+            for i, (f, b, o) in enumerate(zip(frames, blades, off_blades))]
 
 
 def front_swing(at, mid):
@@ -789,6 +793,101 @@ ACTIONS["chain_slam"] = keyed(CHAIN_SLAM, [
          cape_low=(6, 0, 0)),
 ], [(-112, 0, 0), (-92, 0, 0), (-96, 0, 0), None])
 
+SHEARS_CROSS = 47000
+SHEARS_BACK = 48000
+SHEARS_SNAP = 49000
+SHEARS_SHEAR = 50000
+SHEARS_RUN = 51000
+# Shears (kb/design.txt Shears moves), a blade in each hand (Hawkeye, SD3: the arms reach wide
+# off the body so both blades read, a low crouched stance, one hand forward and one back on a
+# cut). The snip cuts with the right blade across, then the left (the second cut, frame 2); the
+# back cross flings both out backhand from across the chest, right then left; the snap raises
+# both up and out in a V at head height (overhead hid the hands behind the head) and brings
+# them down crossing into an X; the shear spreads both wide to the
+# sides and closes them like scissors in front, held (the grip); the run coils low with both
+# blades back and darts, the right blade leading, the left trailing the cut
+SHEARS_GUARD = dict(upperarm_R=(-30, 0, 40), forearm_R=(-50, 0, 0), upperarm_L=(-30, 0, -40),
+                    forearm_L=(-50, 0, 0))
+CROUCH = dict(thigh_R=(-20, 0, 0), shin_R=(30, 0, 0), thigh_L=(16, 0, 0), shin_L=(26, 0, 0))
+ACTIONS["daggers_cross"] = keyed(SHEARS_CROSS, [
+    dict(CROUCH, root=("loc", 0, 0.4, -0.9), spine=(10, -25, 0), head=(0, 12, 0),
+         upperarm_R=(0, 0, 80), forearm_R=(-40, 0, 0), upperarm_L=(-60, 0, -30),
+         forearm_L=(-40, 0, 0), cape=(-4, 12, 0)),
+    dict(root=("loc", 0, -1.0, -1.1), spine=(12, 30, 0), head=(2, -14, 0),
+         upperarm_R=(-85, 0, -50), forearm_R=(-5, 0, 0), upperarm_L=(10, 0, -60),
+         forearm_L=(-40, 0, 0), thigh_R=(-36, 0, 0), shin_R=(34, 0, 0), thigh_L=(28, 0, 0),
+         shin_L=(20, 0, 0), cape=(14, -16, 0), cape_low=(10, 0, 0)),
+    dict(root=("loc", 0, -1.4, -0.8), spine=(12, -30, 0), head=(2, 14, 0),
+         upperarm_L=(-85, 0, 50), forearm_L=(-5, 0, 0), upperarm_R=(10, 0, 60),
+         forearm_R=(-40, 0, 0), thigh_L=(-36, 0, 0), shin_L=(34, 0, 0), thigh_R=(28, 0, 0),
+         shin_R=(20, 0, 0), cape=(14, 16, 0), cape_low=(10, 0, 0)),
+    dict(SHEARS_GUARD, **CROUCH, root=("loc", 0, -0.6, -0.7), spine=(8, 0, 0),
+         cape=(6, 0, 0)),
+])
+ACTIONS["daggers_back"] = keyed(SHEARS_BACK, [
+    dict(CROUCH, root=("loc", 0, 0.2, -0.8), spine=(8, 0, 0), upperarm_R=(-70, 0, -60),
+         forearm_R=(-60, 0, 0), upperarm_L=(-70, 0, 60), forearm_L=(-60, 0, 0),
+         cape=(-4, 0, 0)),
+    dict(root=("loc", 0, -0.8, -1.0), spine=(10, -30, 0), head=(0, 14, 0),
+         upperarm_R=(-80, 0, 70), forearm_R=(-5, 0, 0), upperarm_L=(-70, 0, 60),
+         forearm_L=(-60, 0, 0), thigh_L=(-34, 0, 0), shin_L=(32, 0, 0), thigh_R=(26, 0, 0),
+         shin_R=(20, 0, 0), cape=(12, 18, 0), cape_low=(8, 0, 0)),
+    dict(root=("loc", 0, -1.2, -1.0), spine=(10, 30, 0), head=(0, -14, 0),
+         upperarm_L=(-80, 0, -70), forearm_L=(-5, 0, 0), upperarm_R=(-40, 0, 80),
+         forearm_R=(-20, 0, 0), thigh_R=(-34, 0, 0), shin_R=(32, 0, 0), thigh_L=(26, 0, 0),
+         shin_L=(20, 0, 0), cape=(12, -18, 0), cape_low=(8, 0, 0)),
+    dict(SHEARS_GUARD, **CROUCH, root=("loc", 0, -0.4, -0.7), spine=(8, 0, 0),
+         cape=(6, 0, 0)),
+])
+ACTIONS["daggers_snap"] = keyed(SHEARS_SNAP, [
+    dict(root=("loc", 0, 0.8, 0.0), spine=(-14, 0, 0), head=(-6, 0, 0),
+         upperarm_R=(0, 0, 145), forearm_R=(-30, 0, 0), upperarm_L=(0, 0, -145),
+         forearm_L=(-30, 0, 0), thigh_R=(-14, 0, 0), thigh_L=(12, 0, 0), cape=(-14, 0, 0),
+         cape_low=(-8, 0, 0)),
+    dict(root=("loc", 0, -1.6, -1.2), spine=(20, 0, 0), head=(6, 0, 0),
+         upperarm_R=(-80, 0, -30), forearm_R=(-10, 0, 0), upperarm_L=(-80, 0, 30),
+         forearm_L=(-10, 0, 0), thigh_R=(-46, 0, 0), shin_R=(40, 0, 0), thigh_L=(34, 0, 0),
+         shin_L=(24, 0, 0), cape=(20, 0, 0), cape_low=(14, 0, 0)),
+    dict(root=("loc", 0, -1.8, -1.3), spine=(24, 0, 0), head=(8, 0, 0),
+         upperarm_R=(-60, 0, -36), forearm_R=(-20, 0, 0), upperarm_L=(-60, 0, 36),
+         forearm_L=(-20, 0, 0), thigh_R=(-48, 0, 0), shin_R=(42, 0, 0), thigh_L=(36, 0, 0),
+         shin_L=(26, 0, 0), cape=(22, 0, 0), cape_low=(16, 0, 0)),
+    dict(SHEARS_GUARD, **CROUCH, root=("loc", 0, -0.8, -0.7), spine=(10, 0, 0),
+         cape=(8, 0, 0)),
+])
+ACTIONS["daggers_shear"] = keyed(SHEARS_SHEAR, [
+    dict(root=("loc", 0, 0.3, -0.7), spine=(-6, 0, 0), head=(-2, 0, 0),
+         upperarm_R=(20, 0, 100), forearm_R=(-20, 0, 0), upperarm_L=(20, 0, -100),
+         forearm_L=(-20, 0, 0), thigh_R=(-40, 0, 0), shin_R=(56, 0, 0), thigh_L=(30, 0, 0),
+         shin_L=(46, 0, 0), cape=(8, 0, 0), cape_low=(6, 0, 0)),
+    dict(root=("loc", 0, -2.0, -1.2), spine=(18, 0, 0), head=(4, 0, 0),
+         upperarm_R=(-95, 0, -20), forearm_R=(0, 0, 0), upperarm_L=(-95, 0, 20),
+         forearm_L=(0, 0, 0), thigh_R=(-56, 0, 0), shin_R=(44, 0, 0), thigh_L=(42, 0, 0),
+         shin_L=(20, 0, 0), cape=(20, 0, 0), cape_low=(14, 0, 0)),
+    dict(root=("loc", 0, -2.0, -1.2), spine=(16, 0, 0), head=(4, 0, 0),
+         upperarm_R=(-85, 0, -14), forearm_R=(-30, 0, 0), upperarm_L=(-85, 0, 14),
+         forearm_L=(-30, 0, 0), thigh_R=(-56, 0, 0), shin_R=(44, 0, 0), thigh_L=(42, 0, 0),
+         shin_L=(20, 0, 0), cape=(16, 0, 0), cape_low=(12, 0, 0)),
+    dict(SHEARS_GUARD, **CROUCH, root=("loc", 0, -1.0, -0.8), spine=(10, 0, 0),
+         cape=(8, 0, 0)),
+])
+ACTIONS["daggers_run"] = keyed(SHEARS_RUN, [
+    dict(root=("loc", 0, 1.2, -1.1), spine=(24, 0, 0), head=(-10, 0, 0),
+         upperarm_R=(50, 0, 20), forearm_R=(-20, 0, 0), upperarm_L=(50, 0, -20),
+         forearm_L=(-20, 0, 0), thigh_R=(-50, 0, 0), shin_R=(70, 0, 0), thigh_L=(-30, 0, 0),
+         shin_L=(60, 0, 0), cape=(-6, 0, 0), cape_low=(-4, 0, 0)),
+    dict(root=("loc", 0, -2.0, -0.9), spine=(30, 10, 0), head=(-14, -6, 0),
+         upperarm_R=(-90, 0, 0), forearm_R=(0, 0, 0), upperarm_L=(50, 0, -10),
+         forearm_L=(-10, 0, 0), thigh_R=(-60, 0, 0), shin_R=(30, 0, 0), thigh_L=(50, 0, 0),
+         shin_L=(30, 0, 0), cape=(24, 0, 0), cape_low=(16, 0, 0)),
+    dict(root=("loc", 0, -2.4, -1.0), spine=(28, -10, 0), head=(-14, 6, 0),
+         upperarm_R=(60, 0, 10), forearm_R=(-10, 0, 0), upperarm_L=(60, 0, -10),
+         forearm_L=(-10, 0, 0), thigh_L=(-60, 0, 0), shin_L=(30, 0, 0), thigh_R=(50, 0, 0),
+         shin_R=(30, 0, 0), cape=(26, 0, 0), cape_low=(18, 0, 0)),
+    dict(SHEARS_GUARD, **CROUCH, root=("loc", 0, -0.6, -1.0), spine=(14, 0, 0),
+         cape=(10, 0, 0)),
+])
+SHEARS = ("daggers_cross", "daggers_back", "daggers_snap", "daggers_shear", "daggers_run")
 
 # a pose seen in a mirror: left and right bones swap, turns about y and z and sideways moves
 # flip; the chain's left facing is the right one mirrored, so the chain hand is the near one
@@ -796,6 +895,8 @@ ACTIONS["chain_slam"] = keyed(CHAIN_SLAM, [
 # the left facing showed the free sleeve where the chain did not start)
 def mirrored(action):
     def side(name):
+        if name in ("blade", "blade.L"):
+            return {"blade": "blade.L", "blade.L": "blade"}[name]
         return name[:-2] + {".L": ".R", ".R": ".L"}[name[-2:]] if name[-2:] in (".L", ".R") \
             else name
 
@@ -807,7 +908,7 @@ def mirrored(action):
     return [(t, {side(k): flip(v) for k, v in p.items()}) for t, p in action]
 
 
-for arc in ("chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam"):
+for arc in ("chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS:
     ACTIONS[f"{arc}_left"] = [(t + 500, p) for t, p in mirrored(ACTIONS[arc])]
 
 OWN_FRAMES = {"turn": 5, "spin": 1}
@@ -839,7 +940,7 @@ for f in FACINGS:
     for arc in ("swing", "back", "chop", "thrust", "sweep", "stab", "back_cut", "turn",
                 "long_lunge", "held", "cleave", "broad_sweep", "reap", "back_reap", "hook",
                 "dash", "spin", "shiv", "shiv_low", "rip_back", "twist", "drag",
-                "chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam"):
+                "chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS:
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
         n = OWN_FRAMES.get(arc, 4)
@@ -848,4 +949,4 @@ for f in FACINGS:
 SHOTS.append(("morph_down0", "hunch", "down", [MORPH], HEAD))
 SHOTS.append(("morph_down1", "hunch", "down", [MORPH + 10], HEAD))
 
-MARKS = {"hand": "blade", "neck": ("head", "hair")}
+MARKS = {"hand": "blade", "hand_l": "blade.L", "neck": ("head", "hair")}

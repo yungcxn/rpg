@@ -159,3 +159,25 @@ chain_slam_down 104 68 wide 3 paste neck agent/workfiles/art/player/head_down.tx
 chain_slam_up 116 68 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 chain_slam_right 128 68 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 chain_slam_left 140 68 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+# Shears' own (daggers-bodies): a blade in each hand; the snip pair, the back cross, the snap,
+# the scissor shear, the run through; the left facings render the mirrored pose
+daggers_cross_down 104 32 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+daggers_cross_up 116 32 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+daggers_cross_right 128 32 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+daggers_cross_left 140 32 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+daggers_back_down 152 32 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+daggers_back_up 164 32 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+daggers_back_right 176 32 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+daggers_back_left 188 32 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+daggers_snap_down 104 34 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+daggers_snap_up 116 34 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+daggers_snap_right 128 34 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+daggers_snap_left 140 34 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+daggers_shear_down 152 34 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+daggers_shear_up 164 34 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+daggers_shear_right 176 34 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+daggers_shear_left 188 34 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+daggers_run_down 104 36 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+daggers_run_up 116 36 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+daggers_run_right 128 36 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+daggers_run_left 140 36 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
