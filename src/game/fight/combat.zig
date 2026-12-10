@@ -1,4 +1,8 @@
 //! the player's moves as data in ticks: wind up, active, recover, chains and weapon classes
+// FIXME: 1627 lines: the move types, Spec, Class and class() plus nine classes' move data
+// inline (archetype for rusty and moon, great, saber, claws, dreck, scythe, two scrolls: ~700),
+// while spear, daggers, maul, chain, cyborg and strikes have files in combat/: by the x/ rule
+// combat.zig keeps the types and the table, every class its combat/<class>.zig
 
 const std = @import("std");
 const moves_of = @import("combat/branch_moves.zig");
@@ -15,6 +19,11 @@ pub const cyborg = @import("combat/cyborg.zig");
 // the classes the human's right hand cycles: the blades (the first `blades`, always owned),
 // the scrolls (found, `in_hand` in all), then the forms' own, then the found classes not yet
 // in the bag (after the others so no index the bag, the hud or the blade art keep shifts)
+// FIXME: the enum order is frozen history (art rows, the hud and the bag index by it, so the
+// four newer blades sit after the cyborg arms) and the kinds are hand lists: blades = 6,
+// blade_arms, Cycle.order, not_in_bag, balance.zig's ten blades, Player.zig's two blade
+// switches, items.zig, Bag.zig. A kind field in Class (blade, scroll, form, arm) and an art
+// index of its own derive every list, so a new weapon is one table row
 pub const Weapon = enum(u8) {
     rusty,
     great,
@@ -215,6 +224,10 @@ pub const Motion = enum(u8) {
 
 pub const Smear = @import("../art/strip.zig").Smear;
 
+// FIXME: 33 fields every move of every class pays for (19 classes x 31 moves), many a single
+// class's niche: walk and area (Well Chain), stick and held (Dreck), lance (cyborg), hop,
+// let_go and stance (spear), steers: a small side table per class for its niche (rules.txt
+// design), Spec keeps the shared timing and hit fields
 pub const Spec = struct {
     windup: u16,
     active: u16,
@@ -323,6 +336,7 @@ pub const Class = struct {
     armor: bool = false,
     robot_bonus: u8 = 0,
     casts: bool = false,
+    // FIXME: weight is read nowhere ("once the dodge table lands"): cut it until it does
     // roll weight steps (kb/combat-plan.txt), read once the dodge table lands
     weight: u8 = 0,
     // the specialties `Edge` runs: robot hp a light chain landed whole adds to the next
@@ -370,6 +384,8 @@ pub fn ease_out(e: Ease, p: f32) f32 {
 }
 
 // the cuts a move lands on each thing in its reach: Shears' snips cut twice
+// FIXME: a daggers special case in the core: the cut count belongs in the move's Spec (or the
+// daggers' side table), so the core names no class
 pub fn cuts(w: Weapon, m: Move) u8 {
     return if (w == .daggers and daggers.snips(m)) 2 else 1;
 }
@@ -1533,6 +1549,9 @@ test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
     }
 }
 
+// FIXME: half of this restates the class identity test above (saber quicker, greatsword
+// harder): merge the two; both check comptime data, so a comptime block next to class() fails
+// the build like its other checks
 test "weapons: the greatsword slow, wide and armored, the saber quick and good on robots" {
     const r = spec(.rusty, .light1);
     const g = spec(.great, .light1);

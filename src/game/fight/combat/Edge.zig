@@ -58,6 +58,9 @@ fn next_light(e: Edge, c: combat.Class) ?Move {
     return if (e.streak < c.lights) combat.lights[e.streak] else null;
 }
 
+// FIXME: these three example tests (hone, no hone, the parry's lunge) prove less than the edge
+// walk below, which checks the same rules over every reachable state of every class: keep
+// the walk, cut the examples
 test "a light chain landed whole hones the next landed swing, once; a hurt or a miss undoes" {
     const t = std.testing;
     var e: Edge = .{};

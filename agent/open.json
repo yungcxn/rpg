@@ -81,9 +81,9 @@
         {
           "id": "cx-scan-player",
           "title": "scan src/game/player/ and src/game/fight/: write its FIXMEs",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "10.7k lines"
+            "44 FIXMEs, FIXME.txt in fight/ and player/; old points checked, sections cut"
           ]
         },
         {

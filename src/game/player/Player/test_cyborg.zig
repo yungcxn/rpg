@@ -21,6 +21,10 @@ fn change_into(p: *Player, target: FormId) void {
     while (p.mode == .morph) p.update(.{}, &overworld.solid);
 }
 
+// FIXME: the first five tests are the morph key's and every form's, not the cyborg's, and
+// Game/test_cyborg.zig repeats the no ring case through the game: they go with the morph's
+// tests. Two files share each of the names test_cyborg.zig and test_leopard.zig (here and
+// Game/): one name per topic game wide
 test "no ring in the left hand: the morph key changes nothing and says so" {
     var p = Player.init(overworld.spawn);
     p.update(.{ .morph = true }, &overworld.solid);

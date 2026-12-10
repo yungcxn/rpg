@@ -91,6 +91,9 @@ test "collision stops at the forest edge" {
     try testing.expect(p.pos[1] < overworld.spawn[1]);
 }
 
+// FIXME: from here to the wolf's overlays (about 14 tests) the file tests the drawn body
+// (frames, strips, poses, crescents, overlay cells), the rest its rules: the drawn ones go
+// with Player/look.zig (Player.zig FIXME), so each half's tests sit by their code
 test "walk animation cycles six frames" {
     var p = Player.init(overworld.spawn);
     var seen: [6]bool = @splat(false);

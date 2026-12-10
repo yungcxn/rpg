@@ -1,4 +1,7 @@
 //! the player's actions, their key bindings, labels and the controls menu groups
+// FIXME: the controls (actions, key bindings, labels, the controls menu's groups) and pad.zig
+// beside it are input and menu layout, not the player's rules: an input/ folder (or ui/) for
+// both, so player/ holds the body, its items, tree and cards
 
 const std = @import("std");
 const Key = @import("engine").Renderer.Key;
@@ -183,6 +186,8 @@ test "the menu lists every action with its bound keys" {
     try t.expectEqual(@as(usize, 1), menu_groups[0].entries[1].keys.len);
 }
 
+// FIXME: the bindings are comptime data: this check as a comptime block fails the build at the
+// table instead of the gate
 test "no key does two actions" {
     for (std.enums.values(Action)) |a| for (std.enums.values(Action)) |b| {
         if (@backingInt(a) >= @backingInt(b)) continue;

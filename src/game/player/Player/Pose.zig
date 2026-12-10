@@ -35,6 +35,9 @@ pub const pull = [combat.phases]u8{ 2, 3, 3, 3, 3 };
 pub const snips = [combat.phases]u8{ 0, 1, 2, 3, 3 };
 
 const arcs = art.player.arcs;
+// FIXME: 36 of the 56 rows are { .body = arcs.get(.m), .arc = .m } for the motion m
+// itself: build those by name at comptime and list only the rows that differ, so a new motion
+// with its own arc needs no line here
 pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
     .swing = .{ .body = arcs.get(.swing) },
     .back = .{ .body = arcs.get(.back), .arc = .back },

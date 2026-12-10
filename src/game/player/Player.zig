@@ -1,4 +1,8 @@
 //! the player: mode, form, weapon, stamina and its per tick movement
+// FIXME: 880 lines and two concerns: the body's rules (modes, moves, chains, charge, movement)
+// and how it is drawn (strip, shown_dir, attack_body, pose, the blade sources, frame, sprite,
+// sprite_at, overhang, drawn: ~170 lines): the drawn body as Player/look.zig beside Pose.zig,
+// Player.zig keeps the rules
 
 const std = @import("std");
 const art = @import("../art/art.zig");
@@ -39,6 +43,8 @@ const invulnerable_to_tick = 20;
 pub const walk_frame_ticks = 8;
 pub const run_frame_ticks = 5;
 pub const idle_frame_ticks = 40;
+// FIXME: std.math.sqrt1_2 is this constant; and the tuning constants are strewn between the
+// fields and fns (here, after Input, after Events, before update): one block at the top
 pub const inv_sqrt2 = 0.70710678;
 
 const box_x = 3;
@@ -59,6 +65,7 @@ pub const Input = struct {
     riposte_ok: bool = false,
     // the blade of the running move landed a hit this tick
     landed: bool = false,
+    // FIXME: Input.stuck is never set or read (the player keeps its own stuck): delete it
     // ticks a stuck blade has waited in its mob (Spec.stick)
     stuck: u16 = 0,
     mana: f32 = 0,
@@ -74,6 +81,9 @@ pub const Input = struct {
 };
 
 const wade_factor = 0.55;
+// FIXME: two hops under one name: this ledge hop (hop, hop_ticks 20) and the spear's back hop
+// (Spec.hop, combat.hop_ticks 12), both read in hop_lift: ledge_hop and back_hop; and
+// `released` (a level) beside Class.released (a bool) and releases(): release_level
 pub const hop_ticks = 20;
 const hop_height = 10.0;
 const back_hop_height = 7.0;
@@ -95,6 +105,10 @@ const knock_stop = 0.05;
 const blade_rise_side = 6;
 const blade_rise_up = 8;
 
+// FIXME: a 31 field flat state where several fields serve one class or form (charge, released,
+// arm, arm_levels: the cyborg; stuck: Dreck; momentum: Well Chain; running: the spear's
+// steer): group them per owner, as Spec's niche fields (combat.zig FIXME), so the shared body
+// state reads at a glance
 pos: [2]f32,
 prev_pos: [2]f32,
 dir: Dir = .down,
@@ -194,6 +208,8 @@ pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
     self.free(input, solid);
 }
 
+// FIXME: a second history of the player's positions beside cards/Homesick.zig's ring, and
+// this one shifts the whole array every tick: one ring of positions both read
 fn remember_trail(self: *Player) void {
     std.mem.copyBackwards([2]f32, self.trail[1..], self.trail[0 .. trail_ticks - 1]);
     self.trail[0] = self.pos;
@@ -298,6 +314,9 @@ fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
         ticks == move_spec.chain_from) self.buffered = .light;
     const cancel = move_spec.cancel_at(self.landed);
     const branch = self.branch_row(input);
+    // FIXME: the next move as one 15 line nested conditional (branch, let go, chain heavy or
+    // rip, held, chain, spell, cancel): a next_move fn of plain ifs, one rule a line, reads
+    // and tests apart
     const next: ?Move = switch (self.buffered) {
         .light, .heavy => if (branch) |b|
             b.to
@@ -621,6 +640,8 @@ pub fn set_mode(self: *Player, next: Mode) void {
     if (!same_strip) self.mode_ticks = 0;
 }
 
+// FIXME: direction(0, 0, dir) is the facing as a vector, Game.facing_vec again (three calls):
+// one ahead(dir) on art.Dir (Game.zig FIXME), direction keeps the stick
 fn direction(x: i2, y: i2, dir: Dir) [2]f32 {
     if (x == 0 and y == 0) return switch (dir) {
         .down => .{ 0, 1 },
@@ -724,6 +745,9 @@ pub fn blade_block(self: *const Player) art.sword.Source {
     return art.sword.block(self.blade_class(), self.pose().arc);
 }
 
+// FIXME: the art row is the weapon's enum index for six blades and a named row for the rest,
+// and own_blade below lists the blades again: an art row field per class (the Weapon FIXME
+// in combat.zig) answers both, and the enum order stops mattering
 pub fn blade_class(self: *const Player) u8 {
     return switch (self.fighter()) {
         .rusty, .great, .saber, .moon, .scythe, .dreck => @backingInt(self.fighter()),

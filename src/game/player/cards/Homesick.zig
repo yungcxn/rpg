@@ -59,6 +59,8 @@ test "the path walked whole: every reachable ring state reads newest first, ends
     }
 }
 
+// FIXME: the walk above already proves this (every ring state from n = 1, path newest first,
+// back its last: the oldest kept, 60 ticks back once full): cut it
 test "the trail keeps the last second: back is where the player stood 60 ticks before" {
     const t = std.testing;
     var h: Homesick = .{};

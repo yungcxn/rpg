@@ -12,6 +12,8 @@ pub fn heal(health: u8, amount: u8, full: u8) u8 {
     return @min(full, health +| amount);
 }
 
+// FIXME: the stamina bar's tile count is hud layout, not a health rule: with Game's
+// bar_fill_total and stamina_px in the hud (Game.zig FIXME)
 pub const bar_middles_per_hundred = 8;
 
 pub fn bar_middles(stamina_max: u16) u8 {

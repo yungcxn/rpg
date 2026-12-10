@@ -46,6 +46,8 @@ pub fn row(comptime w: Weapon) Row {
 }
 
 pub const rows = blk: {
+    // FIXME: the blade list by hand: a new blade class escapes the balance check unless added
+    // here; derive it from the class kind (combat.zig Weapon FIXME)
     const blades = [_]Weapon{
         .rusty, .great, .saber,   .moon, .scythe,
         .dreck, .spear, .daggers, .maul, .chain,

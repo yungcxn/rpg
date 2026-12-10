@@ -72,6 +72,10 @@ pub const kind_names = std.enums.EnumArray(Kind, []const u8).init(.{
     .gold = "Gold",
 });
 
+// FIXME: from here half the file is the card art's text layout (rows, lines, the about box and
+// name plates fit into art.card_parts, name breaking and gilding at comptime): the view's, not
+// the deck's rules; it goes beside view/scene/binder.zig, which draws it, and player/cards
+// stops importing art and ui/fit
 pub const max_name_rows = 2;
 pub const about_rows = 8;
 pub const about_pad = 4;
