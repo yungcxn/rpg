@@ -73,7 +73,7 @@ fn tone(i: usize, fade: u8) Tone {
 
 // the line's px from its head (the last point) back to where it began, each next to the one
 // before, the feet added and at most max_px
-fn raster(line: []const [2]f32, feet: [2]f32, out: *[max_px]Px) []const Px {
+fn raster(line: []const @import("engine").vec.Vec2, feet: [2]f32, out: *[max_px]Px) []const Px {
     out[0] = to_px(line[line.len - 1], feet);
     var n: usize = 1;
     var k = line.len - 1;

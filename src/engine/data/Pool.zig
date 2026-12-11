@@ -1,0 +1,47 @@
+//! a small fixed pool of short lived things: a new one takes a free slot, else the oldest
+// T has a default value and pub fn live(T) bool; slots are handed out from a ring, so with
+// equal lifetimes the ring's next slot is the oldest and a free one is found at once
+
+pub fn Pool(comptime T: type, comptime n: usize) type {
+    if (n > 256) @compileError("a Pool's ring index is a u8");
+    return struct {
+        const Self = @This();
+
+        items: [n]T = @splat(.{}),
+        next: u8 = 0,
+
+        /// the first free slot from the ring's next on, else the oldest
+        pub fn take(p: *Self) *T {
+            var at: usize = p.next;
+            for (0..n) |k| {
+                const i = (p.next + k) % n;
+                if (!p.items[i].live()) {
+                    at = i;
+                    break;
+                }
+            }
+            p.next = @intCast((at + 1) % n);
+            return &p.items[at];
+        }
+    };
+}
+
+const t = @import("std").testing;
+
+test "Pool: a free slot first, else the oldest; the ring goes on after the taken one" {
+    const Thing = struct {
+        left: u8 = 0,
+        pub fn live(s: @This()) bool {
+            return s.left > 0;
+        }
+    };
+    var p: Pool(Thing, 3) = .{};
+    for (0..3) |k| p.take().* = .{ .left = @intCast(k + 1) };
+    try t.expectEqual(0, p.next);
+    p.items[2].left = 0;
+    const free = p.take();
+    try t.expectEqual(&p.items[2], free);
+    free.left = 9;
+    try t.expectEqual(&p.items[0], p.take());
+    try t.expectEqual(&p.items[1], p.take());
+}

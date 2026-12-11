@@ -1,6 +1,9 @@
 //! Boulderhead in play (kb/design/weapons.txt): the pendulum's drag and knock, the crush, the crack
 
 const std = @import("std");
+const Pool = @import("engine").Pool;
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const combat = @import("../../fight/combat.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const boulderhead = combat.boulderhead;
@@ -18,8 +21,8 @@ const Boulderhead = @This();
 /// front has run, the blow its spikes topple with, what they have struck already, the level's
 /// look and the ticks the last spikes still rise after the run ends
 pub const Crack = struct {
-    at: [2]f32,
-    way: [2]f32,
+    at: Vec2,
+    way: Vec2,
     run: f32 = 0,
     damage: u8,
     gain: u8,
@@ -32,7 +35,7 @@ pub const Crack = struct {
 
 /// a rock spike the crack raises: its foot on the ground, its size and look, its age in ticks
 pub const Spike = struct {
-    at: [2]f32 = .{ 0, 0 },
+    at: Vec2 = .{ 0, 0 },
     size: u2 = 0,
     level: u2 = 0,
     flip: bool = false,
@@ -41,6 +44,8 @@ pub const Spike = struct {
     pub fn up(s: Spike) bool {
         return s.age < spike_life;
     }
+
+    pub const live = up;
 
     /// its rise frame (art.things.spike), and px it stands lifted (the overshoot as it bursts)
     pub fn frame(s: Spike) struct { u2, f32 } {
@@ -69,14 +74,14 @@ pub const max_spikes = 24;
 /// stone off the mast on its rope; it rolls the crack's run like a wheel, throwing aside what
 /// it meets, then is reeled back to the hands
 pub const Roll = struct {
-    from: [2]f32,
-    way: [2]f32,
+    from: Vec2,
+    way: Vec2,
     out: f32 = 0,
     back: bool = false,
     struck: u16 = 0,
     harm: u8,
 
-    pub fn at(r: Roll) [2]f32 {
+    pub fn at(r: Roll) Vec2 {
         return .{ r.from[0] + r.way[0] * r.out, r.from[1] + r.way[1] * r.out };
     }
 
@@ -90,9 +95,7 @@ pub const Roll = struct {
 
 crack: ?Crack = null,
 roll: ?Roll = null,
-spikes: [max_spikes]Spike = @splat(.{}),
-// the slot the next spike takes, the oldest
-next_spike: u8 = 0,
+spikes: Pool(Spike, max_spikes) = .{},
 
 /// the stone's weight carries the player along a pendulum swing; the crush's first tick shoves
 /// all around its impact outward, the drop's lets the crack run; the crack runs on after the
@@ -111,7 +114,7 @@ pub fn step(game: *Game, box: ?[4]f32) void {
     }
     const b = box orelse return;
     if (game.blade_was_out) return;
-    const impact = middle(b);
+    const impact = vec.middle(b);
     if (s.motion == .boulderhead_slam) {
         crush(game, impact, s);
         ground_blow(game, impact, crush_clods, Game.leap_shake);
@@ -143,36 +146,37 @@ pub fn step(game: *Game, box: ?[4]f32) void {
 
 /// the way a Boulderhead blow throws mob i: a pendulum swing sideways along its arc,
 /// leaning ahead; any other blow straight away from `from`
-pub fn knock_way(game: *const Game, i: usize, from: [2]f32) [2]f32 {
+pub fn knock_way(game: *const Game, i: usize, from: Vec2) Vec2 {
     const p = &game.player;
     if (p.fighter() == .boulderhead and boulderhead.pendulum(p.move)) {
         const side = swing_side(p.dir, p.spec().motion);
         const ahead = Game.facing_vec(p.dir);
         const k = boulderhead.knock_ahead;
-        return unit(.{ side[0] + ahead[0] * k, side[1] + ahead[1] * k }, ahead);
+        return vec.unit_or(.{ side[0] + ahead[0] * k, side[1] + ahead[1] * k }, ahead);
     }
     const m = game.mobs.middle(i);
-    return unit(.{ m[0] - from[0], m[1] - from[1] }, Game.facing_vec(p.dir));
+    return vec.unit_or(m - from, Game.facing_vec(p.dir));
 }
 
 // the way a pendulum swing runs: the forehand toward the player's left, the back swing right
-fn swing_side(d: Dir, motion: combat.Motion) [2]f32 {
+fn swing_side(d: Dir, motion: combat.Motion) Vec2 {
     const f = Game.facing_vec(d);
     const sign: f32 = if (motion == .boulderhead_back) -1 else 1;
     return .{ f[1] * sign, -f[0] * sign };
 }
 
 // every mob within the crush's radius of its impact thrown outward from it
-fn crush(game: *Game, at: [2]f32, s: combat.Spec) void {
+fn crush(game: *Game, at: Vec2, s: combat.Spec) void {
     const r = &game.mobs;
     const ahead = Game.facing_vec(game.player.dir);
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
         const m = r.middle(i);
-        const off = [2]f32{ m[0] - at[0], m[1] - at[1] };
+        const off = m - at;
         const radius = boulderhead.crush_radius;
-        if (off[0] * off[0] + off[1] * off[1] > radius * radius) continue;
-        Knocks.hurl(game, i, unit(off, ahead), boulderhead.crush_knock, Knocks.slam_harm(s.damage));
+        if (vec.len2(off) > radius * radius) continue;
+        const away = vec.unit_or(off, ahead);
+        Knocks.hurl(game, i, away, boulderhead.crush_knock, Knocks.slam_harm(s.damage));
     }
 }
 
@@ -187,7 +191,7 @@ fn run_crack(game: *Game) void {
         c.tail -|= 1;
     } else {
         const next = @min(c.run + boulderhead.crack_speed, boulderhead.crack_px);
-        const front = [2]f32{ c.at[0] + c.way[0] * next, c.at[1] + c.way[1] * next };
+        const front = Vec2{ c.at[0] + c.way[0] * next, c.at[1] + c.way[1] * next };
         if (grid.first_solid_in(&game.solid, .{ front[0] - 1, front[1] - 1, 2, 2 }) != null) {
             c.run = boulderhead.crack_px;
         } else {
@@ -196,7 +200,7 @@ fn run_crack(game: *Game) void {
             c.run = next;
         }
     }
-    for (game.boulder.spikes) |s| if (s.up() and s.age < spike_hits) spike_strike(game, c, s);
+    for (game.boulder.spikes.items) |s| if (s.up() and s.age < spike_hits) spike_strike(game, c, s);
 }
 
 // a rising spike strikes what stands on its foot: the drop's blow with the whole bar, past any
@@ -211,18 +215,18 @@ fn spike_strike(game: *Game, c: *Crack, s: Spike) void {
     const honed = c.damage + c.gain;
     for (0..r.n) |i| {
         const bit = @as(u16, 1) << @intCast(i);
-        if (c.struck & bit != 0 or !r.alive(i) or !Hits.overlap(box, r.base_of(i))) continue;
+        if (c.struck & bit != 0 or !r.alive(i) or !vec.overlaps(box, r.base_of(i))) continue;
         c.struck |= bit;
         const holds = if (r.row(i).guard) |g| g.holds else 0;
         const topple = @max(c.poise, r.poise[i], holds);
         _ = Hits.hit_mob_plain(game, i, toppling, honed, c.gain, topple, s.at, sound);
     }
-    if (!c.dummy and Hits.overlap(box, Dummy.body(game.world.dummy))) {
+    if (!c.dummy and vec.overlaps(box, Dummy.body(game.world.dummy))) {
         c.dummy = true;
         Hits.hit_dummy(game, if (c.way[0] < 0) -1 else 1, honed, c.gain);
     }
     for (game.world.obj_pos, 0..) |o, i| {
-        if (game.gone.isSet(i) or !Hits.overlap(box, Hits.object_box(o))) continue;
+        if (game.gone.isSet(i) or !vec.overlaps(box, Hits.object_box(o))) continue;
         _ = Hits.hit_object(game, i);
     }
 }
@@ -231,7 +235,7 @@ fn spike_strike(game: *Game, c: *Crack, s: Spike) void {
 // either side by turns), a smaller pair either side of it every third spot; mid sized past a
 // third of the run, tall past two thirds
 fn raise_spikes(game: *Game, c: Crack, to: f32) void {
-    const across = [2]f32{ -c.way[1], c.way[0] };
+    const across = Vec2{ -c.way[1], c.way[0] };
     var k: u32 = 0;
     while (true) : (k += 1) {
         const d = boulderhead.spike_first + @as(f32, @floatFromInt(k)) * boulderhead.spike_every;
@@ -240,27 +244,26 @@ fn raise_spikes(game: *Game, c: Crack, to: f32) void {
         game.play_at(.boulderhead_spike, c.at[0] + c.way[0] * d);
         const third = boulderhead.crack_px / 3;
         const size: u2 = if (d < third) 0 else if (d < boulderhead.crack_px * 2 / 3) 1 else 2;
-        const on = [2]f32{ c.at[0] + c.way[0] * d, c.at[1] + c.way[1] * d };
+        const on = Vec2{ c.at[0] + c.way[0] * d, c.at[1] + c.way[1] * d };
         if (k % 3 == 2) {
             for ([_]f32{ -1, 1 }) |side| {
                 const off = side * boulderhead.spike_side;
-                const at = [2]f32{ on[0] + across[0] * off, on[1] + across[1] * off };
+                const at = Vec2{ on[0] + across[0] * off, on[1] + across[1] * off };
                 raise(game, at, size -| 1, c.level, side > 0);
             }
             continue;
         }
         const jog: f32 = if (k % 2 == 0) -1 else 1;
-        const at = [2]f32{ on[0] + across[0] * jog, on[1] + across[1] * jog };
+        const at = Vec2{ on[0] + across[0] * jog, on[1] + across[1] * jog };
         raise(game, at, size, c.level, k % 2 == 1);
     }
 }
 
 // a spike bursts up out of the ground: its slot is the oldest one, rubble thrown off its foot
 // in its level's stuff
-fn raise(game: *Game, at: [2]f32, size: u2, level: u2, flip: bool) void {
+fn raise(game: *Game, at: Vec2, size: u2, level: u2, flip: bool) void {
     const b = &game.boulder;
-    b.spikes[b.next_spike] = .{ .at = at, .size = size, .level = level, .flip = flip, .age = 0 };
-    b.next_spike = (b.next_spike + 1) % max_spikes;
+    b.spikes.take().* = .{ .at = at, .size = size, .level = level, .flip = flip, .age = 0 };
     const p = &game.parts;
     switch (level) {
         0 => p.burst(.clod, at, 1, 3, 1.0, 1.6),
@@ -276,7 +279,7 @@ fn raise(game: *Game, at: [2]f32, size: u2, level: u2, flip: bool) void {
 // the spikes grow old a tick: a glint at the tip as one stands full, grit as it starts to sink,
 // chips as it crumbles away
 fn age_spikes(game: *Game) void {
-    for (&game.boulder.spikes) |*s| {
+    for (&game.boulder.spikes.items) |*s| {
         if (!s.up()) continue;
         s.age += 1;
         const tip = boulderhead.spike_heights[s.size];
@@ -311,7 +314,7 @@ fn roll_on(game: *Game) void {
         return;
     }
     const next = r.out + boulderhead.roll_speed;
-    const ahead = [2]f32{
+    const ahead = Vec2{
         r.from[0] + r.way[0] * (next + boulderhead.roll_reach),
         r.from[1] + r.way[1] * (next + boulderhead.roll_reach),
     };
@@ -325,22 +328,22 @@ fn roll_on(game: *Game) void {
     const at = r.at();
     if (@as(u32, @intFromFloat(r.out)) % 8 == 0) game.parts.burst(.tuft, at, 1, 2, 0.6, 0.6);
     const box = r.box();
-    const across = [2]f32{ -r.way[1], r.way[0] };
+    const across = Vec2{ -r.way[1], r.way[0] };
     const rb = &game.mobs;
     for (0..rb.n) |i| {
         const bit = @as(u16, 1) << @intCast(i);
-        if (r.struck & bit != 0 or !rb.alive(i) or !Hits.overlap(box, rb.base_of(i))) continue;
+        if (r.struck & bit != 0 or !rb.alive(i) or !vec.overlaps(box, rb.base_of(i))) continue;
         r.struck |= bit;
         const m = rb.middle(i);
         const off = (m[0] - at[0]) * across[0] + (m[1] - at[1]) * across[1];
         const side: f32 = if (off < 0) -1 else 1;
         _ = Hits.hit_mob_plain(game, i, .push, r.harm, 0, rb.row(i).poise, at, .boulderhead_hit);
         const lean = boulderhead.roll_lean;
-        const aside = [2]f32{
+        const aside = Vec2{
             across[0] * side + r.way[0] * lean,
             across[1] * side + r.way[1] * lean,
         };
-        Knocks.hurl(game, i, unit(aside, across), boulderhead.roll_knock, r.harm);
+        Knocks.hurl(game, i, vec.unit_or(aside, across), boulderhead.roll_knock, r.harm);
     }
 }
 
@@ -352,7 +355,7 @@ const drop_clods = 10;
 const crack_step = 2;
 
 // the stone lands: the ground kicks up all round, clods and dust thrown out, a jolt
-fn ground_blow(game: *Game, at: [2]f32, clods: usize, jolt: u8) void {
+fn ground_blow(game: *Game, at: Vec2, clods: usize, jolt: u8) void {
     Particles.kick_up_ground(game, at, 0, std.math.pi * 2, clods);
     game.parts.burst(.clod, at, 1, clods, 1.4, 1.4);
     game.parts.burst(.dust, at, 1, clods, 1.0, 0.3);
@@ -365,24 +368,14 @@ fn lay_crack(game: *Game, c: Crack, to: f32) void {
     var k: u32 = @intFromFloat(@ceil(c.run / crack_step));
     while (@as(f32, @floatFromInt(k * crack_step)) < to) : (k += 1) {
         const d: f32 = @floatFromInt(k * crack_step);
-        const at = [2]f32{ @round(c.at[0] + c.way[0] * d), @round(c.at[1] + c.way[1] * d) };
-        const side = [2]f32{ at[0] + @abs(c.way[1]), at[1] + @abs(c.way[0]) };
+        const at = Vec2{ @round(c.at[0] + c.way[0] * d), @round(c.at[1] + c.way[1] * d) };
+        const side = Vec2{ at[0] + @abs(c.way[1]), at[1] + @abs(c.way[0]) };
         game.parts.emit(if (k % 2 == 0) .crack else .crack_up, at, 0, .{ 0, 0, 0 });
         game.parts.emit(if (k % 2 == 0) .crack_up else .crack, side, 0, .{ 0, 0, 0 });
     }
-    const front = [2]f32{ c.at[0] + c.way[0] * to, c.at[1] + c.way[1] * to };
+    const front = Vec2{ c.at[0] + c.way[0] * to, c.at[1] + c.way[1] * to };
     Particles.kick_up_ground(game, front, std.math.atan2(c.way[1], c.way[0]), 0.9, 2);
     if (k % 2 == 0) game.parts.burst(.clod, front, 1, 1, 0.8, 1.0);
-}
-
-fn middle(b: [4]f32) [2]f32 {
-    return .{ b[0] + b[2] / 2, b[1] + b[3] / 2 };
-}
-
-// `v` made a unit; none, `none` instead
-fn unit(v: [2]f32, none: [2]f32) [2]f32 {
-    const l = @sqrt(v[0] * v[0] + v[1] * v[1]);
-    return if (l == 0) none else .{ v[0] / l, v[1] / l };
 }
 
 const t = std.testing;
@@ -404,7 +397,7 @@ fn run(g: *Game, ticks: usize) void {
 }
 
 // a wall tile `tiles` tiles from mob 0's middle along `way`
-fn wall_by(g: *Game, way: [2]f32, tiles: f32) void {
+fn wall_by(g: *Game, way: Vec2, tiles: f32) void {
     const m = g.mobs.middle(0);
     const px = tiles * art.tile_px;
     g.solid[Game.tile_index(.{ m[0] + way[0] * px, m[1] + way[1] * px })] = true;
@@ -449,7 +442,7 @@ test "boulderhead: the forehand swing throws a mob sideways and drags the player
     g.step(util.press(.attack));
     run(&g, 40);
     try t.expect(g.mobs.hp[0] < 200);
-    const moved = [2]f32{ g.mobs.middle(0)[0] - at[0], g.mobs.middle(0)[1] - at[1] };
+    const moved = g.mobs.middle(0) - at;
     try t.expect(moved[1] < -10 and @abs(moved[1]) > @abs(moved[0]));
     try t.expect(g.player.feet_middle()[1] < feet[1] - boulderhead.drag_px / 2);
 }
@@ -553,7 +546,7 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
     var up: usize = 0;
     var nearest = std.math.floatMax(f32);
     const feet = g.player.feet_middle();
-    for (g.boulder.spikes) |s| if (s.up()) {
+    for (g.boulder.spikes.items) |s| if (s.up()) {
         up += 1;
         nearest = @min(nearest, s.at[0] - feet[0]);
         try t.expect(@abs(s.at[1] - feet[1]) <= boulderhead.spike_side + 1);
@@ -562,7 +555,7 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
     const s = combat.spec(.boulderhead, .charged);
     try t.expect(nearest < s.reach - boulderhead.crack_back + boulderhead.spike_first + 1);
     run(&g, spike_life + 1);
-    for (g.boulder.spikes) |sp| try t.expect(!sp.up());
+    for (g.boulder.spikes.items) |sp| try t.expect(!sp.up());
 }
 
 test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled back" {

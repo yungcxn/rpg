@@ -1,6 +1,9 @@
 //! the held consumables put to use: flares burning on the ground, the slow heal, the bait
 
 const std = @import("std");
+const Pool = @import("engine").Pool;
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const items = @import("../../player/items.zig");
 const lighting = @import("../../world/lighting.zig");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
@@ -32,11 +35,18 @@ const shimmer_every = 3;
 // a mob shied off by the light goes for a point this far past its give up range
 const shy_past_px = 16;
 
-pub const Spot = struct { at: [2]f32 = .{ 0, 0 }, left: u16 = 0 };
+pub const Spot = struct {
+    at: Vec2 = .{ 0, 0 },
+    left: u16 = 0,
+
+    pub fn live(s: Spot) bool {
+        return s.left > 0;
+    }
+};
 // Slowheal's dose: a half heart a stack, one stack ending every mend tick
 pub const mend_halves = Status.rules.get(.mend).max;
 
-flares: [max_flares]Spot = @splat(.{}),
+flares: Pool(Spot, max_flares) = .{},
 bait: Spot = .{},
 
 // the hands are free to use a thing: standing, walking or running
@@ -63,7 +73,7 @@ pub fn use_held(game: *Game) bool {
     switch (effect) {
         .none => unreachable,
         .flare => {
-            u.flares[u.dimmest()] = .{ .at = ahead, .left = flare_ticks };
+            u.flares.take().* = .{ .at = ahead, .left = flare_ticks };
             game.parts.burst(.zap, ahead, flare_height, 10, 1.4, 1.2);
             game.sounds.insert(.flare_strike);
         },
@@ -86,33 +96,24 @@ pub fn use_held(game: *Game) bool {
 
 // where a flare or the bait lands: a short toss ahead, kept off the hands so the mobs it
 // draws are not on you; short of the first wall on the way
-fn landing(game: *const Game) [2]f32 {
+fn landing(game: *const Game) Vec2 {
     const from = game.player.feet_middle();
     const dir = Game.facing_vec(game.player.dir);
     var at = Interact.feet_and_reach(game)[1];
     var d: f32 = Game.talk_reach_px + toss_step;
     while (d <= toss_px) : (d += toss_step) {
-        const next = [2]f32{ from[0] + dir[0] * d, from[1] + dir[1] * d };
+        const next = Vec2{ from[0] + dir[0] * d, from[1] + dir[1] * d };
         if (game.solid[Game.tile_index(next)]) break;
         at = next;
     }
     return at;
 }
 
-// the slot a new flare takes: a spent one, else the one nearest burning out
-fn dimmest(u: *const Uses) usize {
-    var best: usize = 0;
-    for (u.flares, 0..) |f, k| if (f.left < u.flares[best].left) {
-        best = k;
-    };
-    return best;
-}
-
 // one tick: flares and the bait burn down, the slow heal gives its half hearts
 pub fn step(game: *Game) void {
     const u = &game.uses;
     const p = &game.parts;
-    for (&u.flares) |*f| if (f.left > 0) {
+    for (&u.flares.items) |*f| if (f.left > 0) {
         f.left -= 1;
         if (f.left % ember_every == 0) {
             const v = [3]f32{ p.range(-0.15, 0.15), 0, p.range(0.3, 0.5) };
@@ -132,7 +133,7 @@ pub fn step(game: *Game) void {
     }
     if (mending(game) and game.tick % shimmer_every == 0) {
         const f = game.player.feet();
-        const at = [2]f32{ f[0] + p.range(0, f[2]), f[1] + f[3] };
+        const at = Vec2{ f[0] + p.range(0, f[2]), f[1] + f[3] };
         p.emit(.balm, at, p.range(2, 14), .{ 0, 0, p.range(0.1, 0.25) });
     }
 }
@@ -176,23 +177,18 @@ fn shies_light(k: Kind) bool {
     };
 }
 
-fn near(a: [2]f32, b: [2]f32, r: f32) bool {
-    const dx = a[0] - b[0];
-    const dy = a[1] - b[1];
-    return dx * dx + dy * dy < r * r;
-}
-
 // the burning flare lighting mob i or the player, if any
-fn lighting_flare(u: *const Uses, mid: [2]f32, me: [2]f32) ?[2]f32 {
-    for (u.flares) |f| if (f.left > 0) {
-        if (near(f.at, mid, flare_light.radius) or near(f.at, me, flare_light.radius)) return f.at;
+fn lighting_flare(u: *const Uses, mid: Vec2, me: Vec2) ?Vec2 {
+    for (u.flares.items) |f| if (f.left > 0) {
+        const lit = flare_light.radius;
+        if (vec.near(f.at, mid, lit) or vec.near(f.at, me, lit)) return f.at;
     };
     return null;
 }
 
 /// by night a burning flare lighting mob i or the player `me` scares a shy one off: the
 /// point it flees to
-pub fn shied(game: *const Game, i: usize, me: [2]f32) ?[2]f32 {
+pub fn shied(game: *const Game, i: usize, me: Vec2) ?Vec2 {
     const r = &game.mobs;
     if (!shies_light(r.kind[i]) or !lighting.is_night(game.hour())) return null;
     const mid = r.middle(i);
@@ -201,10 +197,10 @@ pub fn shied(game: *const Game, i: usize, me: [2]f32) ?[2]f32 {
 }
 
 // past the give up range, straight away from the light: a chase breaks off, nothing is spotted
-fn away_from(give_up: f32, mid: [2]f32, light: [2]f32) [2]f32 {
-    const d = [2]f32{ mid[0] - light[0], mid[1] - light[1] };
-    const len = @sqrt(d[0] * d[0] + d[1] * d[1]);
-    const dir = if (len < 0.001) [2]f32{ 0, 1 } else [2]f32{ d[0] / len, d[1] / len };
+fn away_from(give_up: f32, mid: Vec2, light: Vec2) Vec2 {
+    const d = mid - light;
+    const len = vec.len(d);
+    const dir = if (len < 0.001) Vec2{ 0, 1 } else Vec2{ d[0] / len, d[1] / len };
     const far = give_up + shy_past_px;
     return .{ mid[0] + dir[0] * far, mid[1] + dir[1] * far };
 }
@@ -214,5 +210,5 @@ test "away: past the give up range from where the mob stands, away from the ligh
     const a = away_from(150, .{ 100, 100 }, .{ 90, 100 });
     try t.expect(a[0] - 100 > 150 and a[1] == 100);
     const on = away_from(150, .{ 5, 5 }, .{ 5, 5 });
-    try t.expect(near(on, .{ 5, 5 }, 170) and !near(on, .{ 5, 5 }, 150));
+    try t.expect(vec.near(on, .{ 5, 5 }, 170) and !vec.near(on, .{ 5, 5 }, 150));
 }

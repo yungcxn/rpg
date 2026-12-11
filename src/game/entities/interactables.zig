@@ -1,4 +1,5 @@
 //! what the use key works on where it stands: signs, chests, vending, wells, dishes, doors
+const Vec2 = @import("engine").vec.Vec2;
 
 const tile_px = @import("engine").frame.tile_px;
 
@@ -10,7 +11,7 @@ pub const max = 32;
 // a count (ui/dialogue.zig signs FIXME)
 pub const Interactable = enum(u8) { sign, chest, vending, well, dish, door };
 
-pub fn foot(kind: Interactable, pos: [2]f32) [4]f32 {
+pub fn foot(kind: Interactable, pos: Vec2) [4]f32 {
     return switch (kind) {
         .sign, .chest, .door => .{ pos[0], pos[1], tile_px, tile_px },
         .vending => .{ pos[0], pos[1] + tile_px, tile_px, tile_px },

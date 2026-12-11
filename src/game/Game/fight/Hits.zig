@@ -1,7 +1,10 @@
 //! what the player's blows, bolts and spells hit: dummy, mobs and objects
 
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
+const half_tile = art.tile_px / 2;
 const overworld = @import("../../world/overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
@@ -87,7 +90,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         Particles.graze(self, box);
         Game.Clouds.cut(self, box);
     }
-    if (!self.swing.landed and overlap(box, Dummy.body(self.world.dummy))) {
+    if (!self.swing.landed and vec.overlaps(box, Dummy.body(self.world.dummy))) {
         self.swing.landed = true;
         hit_dummy(self, switch (self.player.dir) {
             .left => -1,
@@ -95,7 +98,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
             else => if (self.dummy.hits % 2 == 0) -1 else 1,
         }, honed, gain);
         const d = self.world.dummy;
-        const at = [2]f32{ d[0] + Dummy.hit_at[0], d[1] + Dummy.hit_at[1] };
+        const at = d + Dummy.hit_at;
         Particles.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
         gain_mana(self, 1);
     }
@@ -103,7 +106,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         comptime std.debug.assert(mobs_mod.max <= @bitSizeOf(u16));
         const bit = @as(u16, 1) << @intCast(i);
         if (self.swing.mobs & bit != 0 or !self.mobs.alive(i)) continue;
-        if (!overlap(box, self.mobs.body_of(i))) continue;
+        if (!vec.overlaps(box, self.mobs.body_of(i))) continue;
         self.swing.mobs |= bit;
         const from = self.player.feet_middle();
         const back = Shears.behind(self, i, from);
@@ -132,12 +135,13 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         if (self.edge.honed and hedge_wall(self, w)) Game.Hedge.raise(self, box);
     }
     for (self.world.obj_pos, 0..) |p, i| {
-        if (self.gone.isSet(i) or !overlap(box, object_box(p))) continue;
+        if (self.gone.isSet(i) or !vec.overlaps(box, object_box(p))) continue;
         if (self.world.obj_kind[i] == .rock) {
             if (self.swing.rang) continue;
             self.swing.rang = true;
             const foot = p[1] + art.tile_px - 1;
-            Particles.blade_hit(self, .{ p[0] + 8, p[1] + 8 }, foot, self.player.feet_middle());
+            const middle = p + @as(Vec2, @splat(half_tile));
+            Particles.blade_hit(self, middle, foot, self.player.feet_middle());
         }
         _ = hit_object(self, i);
     }
@@ -149,16 +153,16 @@ pub fn hit_dummy(self: *Game, side: i8, damage: u8, gain: u8) void {
     const d = self.world.dummy;
     self.dummy.hit(side);
     impact_by(self, damage -| gain, false);
-    const at = [2]f32{ d[0] + Dummy.hit_at[0], d[1] + Dummy.hit_at[1] };
+    const at = d + Dummy.hit_at;
     const foot = d[1] + Dummy.foot_dy;
-    const from = [2]f32{ at[0] - @as(f32, @floatFromInt(side)) * art.tile_px, at[1] };
+    const from = Vec2{ at[0] - @as(f32, @floatFromInt(side)) * art.tile_px, at[1] };
     Particles.spray_off(self, .straw, at, foot, from, 4 + 2 * @as(usize, damage));
     Particles.spray_off(self, .chaff, at, foot, from, 3 + @as(usize, damage));
     const pan = sfx.pan_of(at[0] - self.player.feet_middle()[0]);
     self.hit_cue(.thwack, self.kit().hit.get(.dummy), pan);
 }
 
-pub fn hit_mob(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sound: sfx.Sfx) u8 {
+pub fn hit_mob(self: *Game, i: usize, damage: u8, poise: u8, from: Vec2, sound: sfx.Sfx) u8 {
     return hit_mob_plain(self, i, .push, damage, 0, poise, from, sound);
 }
 
@@ -169,7 +173,7 @@ pub fn hit_mob_plain(
     damage: u8,
     gain: u8,
     poise: u8,
-    from: [2]f32,
+    from: Vec2,
     sound: sfx.Sfx,
 ) u8 {
     const m = self.mobs.middle(i);
@@ -214,7 +218,7 @@ pub fn hit_mob_plain(
 
 /// mob j struck by another's blow, blast or beam from `from`: a full hit through its poise;
 /// felled it falls as a player's blow would fell it
-pub fn mob_blow(self: *Game, j: usize, harm: u8, from: [2]f32, sparks: usize) void {
+pub fn mob_blow(self: *Game, j: usize, harm: u8, from: Vec2, sparks: usize) void {
     const r = &self.mobs;
     if (!r.alive(j)) return;
     const at = r.middle(j);
@@ -242,7 +246,7 @@ pub fn wreck(self: *Game, i: usize) void {
 }
 
 // a crack ticks and sheds a few sparks, a snap cracks loud and throws the plate's scrap
-fn plate_off(self: *Game, news: Fatigue.Mark, m: [2]f32, foot: f32, from: [2]f32) void {
+fn plate_off(self: *Game, news: Fatigue.Mark, m: Vec2, foot: f32, from: Vec2) void {
     switch (news) {
         .cracked, .crazed => {
             self.play_at(.plate_crack, m[0]);
@@ -334,26 +338,19 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 
 /// every body within `radius` of `at` takes a blast: the dummy, the mobs, the objects; the
 /// mobs still standing after it, as bits
-pub fn burst_at(self: *Game, at: [2]f32, radius: f32, damage: u8, poise: u8) u16 {
-    const near = struct {
-        fn in(a: [2]f32, b: [2]f32, r: f32) bool {
-            const dx = a[0] - b[0];
-            const dy = a[1] - b[1];
-            return dx * dx + dy * dy < r * r;
-        }
-    }.in;
+pub fn burst_at(self: *Game, at: Vec2, radius: f32, damage: u8, poise: u8) u16 {
     const b = Dummy.body(self.world.dummy);
-    if (near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, at, radius)) {
+    if (vec.near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, at, radius)) {
         hit_dummy(self, if (b[0] + b[2] / 2 > at[0]) 1 else -1, damage, 0);
     }
     var standing: u16 = 0;
     for (0..self.mobs.n) |i| {
-        if (!self.mobs.alive(i) or !near(self.mobs.middle(i), at, radius)) continue;
+        if (!self.mobs.alive(i) or !vec.near(self.mobs.middle(i), at, radius)) continue;
         _ = hit_mob(self, i, damage, poise, at, .clank);
         if (self.mobs.alive(i)) standing |= @as(u16, 1) << @intCast(i);
     }
     for (self.world.obj_pos, 0..) |p, i| {
-        if (self.gone.isSet(i) or !near(.{ p[0] + 8, p[1] + 10 }, at, radius)) continue;
+        if (self.gone.isSet(i) or !vec.near(.{ p[0] + half_tile, p[1] + 10 }, at, radius)) continue;
         _ = hit_object(self, i);
     }
     return standing;
@@ -382,14 +379,14 @@ pub fn hit_object(self: *Game, i: usize) bool {
         .pot => {
             Carry.remove_object(self, i);
             const foot = p[1] + art.tile_px - 1;
-            Particles.burst_off(self, .shard, .{ p[0] + 8, p[1] + 10 }, foot, 6, 1);
-            self.parts.burst(.dust, .{ p[0] + 8, p[1] + art.tile_px }, 1, 3, 0.4, 0.2);
+            Particles.burst_off(self, .shard, .{ p[0] + half_tile, p[1] + 10 }, foot, 6, 1);
+            self.parts.burst(.dust, .{ p[0] + half_tile, p[1] + art.tile_px }, 1, 3, 0.4, 0.2);
             self.sounds.insert(.shatter);
         },
         .rock => {
-            const at = [2]f32{ p[0] + 8, p[1] + 8 };
+            const at = p + @as(Vec2, @splat(half_tile));
             Particles.spark_off(self, at, p[1] + art.tile_px - 1, self.player.feet_middle(), 8);
-            const pan = sfx.pan_of(p[0] + 8 - self.player.feet_middle()[0]);
+            const pan = sfx.pan_of(p[0] + half_tile - self.player.feet_middle()[0]);
             self.hit_cue(.clink, self.kit().hit.get(.rock), pan);
             self.hit_stop = clink_stop_ticks;
             return false;
@@ -423,30 +420,21 @@ pub fn cast(self: *Game, c: combat.Cast) void {
             self.wolf_time = @max(0, self.wolf_time - howl_cost);
             const r2 = howl_radius * howl_radius;
             for (0..self.mobs.n) |i| {
-                const m = self.mobs.middle(i);
-                const dx = m[0] - mid[0];
-                const dy = m[1] - mid[1];
-                if (!self.mobs.alive(i) or dx * dx + dy * dy >= r2) continue;
+                if (!self.mobs.alive(i) or vec.dist2(self.mobs.middle(i), mid) >= r2) continue;
                 _ = self.mobs.hit(i, mid, 0, s.poise);
             }
         },
     }
 }
 
-pub fn object_box(p: [2]f32) [4]f32 {
+pub fn object_box(p: Vec2) [4]f32 {
     return .{ p[0] + object_inset, p[1] + object_inset, object_size, object_size };
-}
-
-// FIXME: mobs/mobs/vec.zig overlaps is the same fn: one, in the shared vector helpers
-// (Game/FIXME.txt)
-pub fn overlap(a: [4]f32, b: [4]f32) bool {
-    return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1];
 }
 
 pub fn riposte_target(self: *const Game) ?usize {
     const box = self.player.reach_box(combat.spec(self.player.fighter(), .riposte));
     for (0..self.mobs.n) |i| {
-        if (self.mobs.open(i) and overlap(box, self.mobs.body_of(i))) return i;
+        if (self.mobs.open(i) and vec.overlaps(box, self.mobs.body_of(i))) return i;
     }
     return null;
 }

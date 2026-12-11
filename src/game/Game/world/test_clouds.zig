@@ -1,6 +1,7 @@
 //! tests: the clouds in play: who smells, who is smoked, chaff on a lock, the sources
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
@@ -10,7 +11,7 @@ const Clouds = @import("Clouds.zig");
 const util = @import("../test_util.zig");
 
 const Mobs = mobs_mod.Mobs;
-const home = [2]f32{ 400, 400 };
+const home = Vec2{ 400, 400 };
 const open_ground: overworld.Solid = @splat(false);
 
 fn lone(kind: mobs_mod.Kind) Mobs {
@@ -69,7 +70,7 @@ test "a tracked nose keeps the chase past its give up; out of the scent it lets 
     r.state[0] = .chase;
     r.air[0] = tracked;
     const m = r.middle(0);
-    const far = [2]f32{ m[0] + mobs_mod.kinds.get(.grazer).senses.give_up * 2, m[1] };
+    const far = Vec2{ m[0] + mobs_mod.kinds.get(.grazer).senses.give_up * 2, m[1] };
     _ = r.update(0, far, 0, &open_ground);
     try t.expectEqual(mobs_mod.State.chase, r.state[0]);
     r.air[0] = .{};
@@ -84,7 +85,7 @@ fn lock_miss(chaff: u4, ticks: u32) f32 {
     r.face[0] = .{ 1, 0 };
     r.air[0] = .{ .chaff = chaff };
     const f = r.feet(0);
-    const target = [2]f32{ f[0] + 60, f[1] };
+    const target = Vec2{ f[0] + 60, f[1] };
     r.tripods.at(0).beam = target;
     var most: f32 = 0;
     for (0..ticks) |k| {
@@ -108,7 +109,7 @@ test "chaff scatters a counting tripod's lock round the target; clear air holds 
 }
 
 // a tile of tall plants with open ground round it
-fn tall_tile() [2]f32 {
+fn tall_tile() Vec2 {
     const world = &overworld.baked;
     for (world.tall, 0..) |plant, i| if (plant != .none and !world.cover[i]) {
         const tx: f32 = @floatFromInt(i % overworld.w);
@@ -169,7 +170,7 @@ fn mist_step(dir: input_dir, start: u32) Step {
 const input_dir = @import("../../input/controls.zig").Action;
 
 // the middle of a run of 16 open tiles in a row
-fn open_spot() [2]f32 {
+fn open_spot() Vec2 {
     const world = &overworld.baked;
     for (8..overworld.h - 8) |ty| {
         var run: usize = 0;
@@ -202,12 +203,12 @@ test "the bang blows its cone clear and leaves a dust front at its far edge" {
     } else return error.NoBanger;
     const m = g.mobs.middle(i);
     const c = g.mobs.blasters.cone(i);
-    const inside = [2]f32{ m[0] + c[0] * 32, m[1] + c[1] * 32 };
+    const inside = Vec2{ m[0] + c[0] * 32, m[1] + c[1] * 32 };
     Clouds.puff(&g, .smoke, inside, clouds_mod.most);
     try t.expect(g.clouds.density_at(.smoke, inside) > 0);
     Clouds.bang(&g, i);
     try t.expectEqual(@as(u4, 0), g.clouds.density_at(.smoke, inside));
     const depth = g.mobs.row(i).blast.?.depth;
-    const front = [2]f32{ m[0] + c[0] * (depth + 8), m[1] + c[1] * (depth + 8) };
+    const front = Vec2{ m[0] + c[0] * (depth + 8), m[1] + c[1] * (depth + 8) };
     try t.expect(g.clouds.density_at(.dust, front) > 0);
 }

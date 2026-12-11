@@ -1,6 +1,8 @@
 //! what is heard this tick: sounds with gain, pan and pitch from their distance
 
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = vec.Vec2;
 const call = @import("engine").call;
 const sfx = @import("../sfx.zig");
 const roll = @import("engine").roll;
@@ -43,7 +45,7 @@ pub fn put(self: *Heard, s: sfx.Sfx, gain: u8, pan: i8, pitch: i8) void {
 }
 
 pub fn add_at(self: *Heard, s: sfx.Sfx, offset: [2]f32, reach: f32) void {
-    const distance = @sqrt(offset[0] * offset[0] + offset[1] * offset[1]);
+    const distance = vec.len(offset);
     self.add(s, falloff(distance, reach), sfx.pan_of(offset[0]));
 }
 
@@ -90,9 +92,9 @@ pub fn scatter(bits: u32) i8 {
     return @intCast(@as(i32, @intCast(bits % @as(u32, @intCast(2 * spread + 1)))) - spread);
 }
 
-pub fn within(offset: ?[2]f32, reach: f32) ?[2]f32 {
+pub fn within(offset: ?Vec2, reach: f32) ?Vec2 {
     const v = offset orelse return null;
-    return if (v[0] * v[0] + v[1] * v[1] < reach * reach) v else null;
+    return if (vec.len2(v) < reach * reach) v else null;
 }
 
 pub fn falloff(d: f32, reach: f32) u8 {

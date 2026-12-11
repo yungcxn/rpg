@@ -265,12 +265,73 @@
         {
           "id": "cx-code",
           "title": "fix in-file FIXMEs: names, dead fields, helpers, roles, SoA, perf, comptime",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "after the scan split into region subs of ~300 min each by the FIXME count",
             "names left by cx-st-art: lettering.zig Ink (a text style), combat tag strikes (leopard)",
             "FIXMEs 2026-12-11: agent/tools 90, Game/ 71, engine 40, tools/ 52, player 27, rest ~70"
           ]
+        },
+        {
+          "id": "cx-code-shared",
+          "title": "shared helpers: positions as @Vector(2, f32) on engine vec, Pool(T, n), small repeats",
+          "state": "done",
+          "notes": [
+            "Game/FIXME.txt vectors, pools, repeats; player/FIXME.txt vector copies",
+            "done: vec Vec2 + helpers, copies gone, sim positions Vec2 and vector ops; goldens same",
+            "left: Pool(T, n) (take: free from next, else oldest; T.live()), small repeats"
+          ]
+        },
+        {
+          "id": "cx-code-game",
+          "title": "src/game/Game/ and Game.zig FIXMEs (~70 less shared), pub by default, test imports",
+          "state": "ready",
+          "notes": [
+            "Game/FIXME.txt: unused imports as a gate check, pub only with a reader",
+            "Mobs.foot_y(i) + feet_dy in the kind table (Game/FIXME.txt, Game.zig FIXME)"
+          ]
+        },
+        {
+          "id": "cx-code-player",
+          "title": "player/ fight/ entities/ FIXMEs; tree and cards roots as types; Inventory owns places",
+          "state": "ready",
+          "notes": [
+            "player/FIXME.txt; decided 2026-12-11 (kb/design/dev.txt shared code)"
+          ]
+        },
+        {
+          "id": "cx-code-view",
+          "title": "view/ ui/ audio/ art/ world/ input/ fx/ dev/ main.zig sim.zig FIXMEs (~40)",
+          "state": "ready",
+          "notes": [
+            "names left by cx-st-art: lettering.zig Ink (a text style), combat tag strikes (leopard)"
+          ]
+        },
+        {
+          "id": "cx-code-engine",
+          "title": "src/engine FIXMEs (~40, Renderer 26)",
+          "state": "ready"
+        },
+        {
+          "id": "cx-code-tools",
+          "title": "tools/ and build.zig FIXMEs (~57): one Grid with drawing ops and inked box in tools/art",
+          "state": "ready",
+          "notes": [
+            "tools/FIXME.txt; bake output byte identical (decided 2026-12-11)"
+          ]
+        },
+        {
+          "id": "cx-code-px",
+          "title": "agent/tools/px FIXMEs (~55): palette.Color names, Grid in px, forms Canvas gone",
+          "state": "ready",
+          "notes": [
+            "px/FIXME.txt"
+          ]
+        },
+        {
+          "id": "cx-code-agent-tools",
+          "title": "agent/tools FIXMEs outside px (~35): work.zig + work/ split, hook, gate, ctl, perf, debt",
+          "state": "ready"
         },
         {
           "id": "cx-engine-particles",
@@ -309,7 +370,8 @@
           "title": "src files whose tests no test root reaches: find, wire, a gate check that keeps it",
           "state": "ready",
           "notes": [
-            "view/world/lights.zig was one (2026-12-11): its tests had rotted, fixed in cx-st-weapons"
+            "view/world/lights.zig was one (2026-12-11): its tests had rotted, fixed in cx-st-weapons",
+            "check src/engine/math/vec.zig's test (passes alone with zig test)"
           ]
         },
         {

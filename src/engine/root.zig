@@ -27,6 +27,7 @@ pub const exhaustive = @import("dev/exhaustive.zig");
 pub const grid = @import("tiles/grid.zig");
 pub const Band = @import("tiles/Band.zig");
 pub const Slots = @import("data/Slots.zig").Slots;
+pub const Pool = @import("data/Pool.zig").Pool;
 pub const Sounds = @import("audio/Sounds.zig").Sounds;
 pub const cull = @import("cull.zig");
 pub const daylight = @import("daylight.zig");

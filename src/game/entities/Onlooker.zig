@@ -1,6 +1,7 @@
 //! a person's body near the player: the step back, the startle and the turn the form calls for
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const reactions = @import("../ui/dialogue/reactions.zig");
 const FormId = @import("../player/Player/Form.zig").FormId;
 
@@ -33,7 +34,7 @@ pub fn turned(o: Onlooker, who: Person) bool {
 }
 
 // the startle: a hop of 2 px, then a sideways shake of 1 px, two ticks each way
-pub fn startle_px(o: Onlooker) [2]f32 {
+pub fn startle_px(o: Onlooker) Vec2 {
     if (o.flinch > flinch_ticks - hop_ticks) return .{ 0, -2 };
     return .{ if (o.flinch > 0 and (o.flinch / 2) % 2 == 1) 1 else 0, 0 };
 }

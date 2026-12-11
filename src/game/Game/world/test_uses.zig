@@ -1,6 +1,8 @@
 //! tests: the held consumables in play: the slow heal's clock, the flare's scare, the bait
 
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const overworld = @import("../../world/overworld.zig");
 const items = @import("../../player/items.zig");
 const lighting = @import("../../world/lighting.zig");
@@ -84,16 +86,16 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
     const feet = g.player.feet_middle();
     try holding(&g, .ragebait, 2);
     for (0..Uses.toss_px + 1) |d| {
-        const p = [2]f32{ feet[0], feet[1] + @as(f32, @floatFromInt(d)) };
+        const p = Vec2{ feet[0], feet[1] + @as(f32, @floatFromInt(d)) };
         g.solid[Game.tile_index(p)] = false;
     }
     use(&g);
-    try t.expectEqual(@as(f32, Uses.toss_px), distance(g.uses.bait.at, feet));
+    try t.expectEqual(@as(f32, Uses.toss_px), vec.distance(g.uses.bait.at, feet));
     // a tile apart from the reach point (toss_px - 12 = 16 px past it)
-    const wall = [2]f32{ feet[0], feet[1] + Uses.toss_px };
+    const wall = Vec2{ feet[0], feet[1] + Uses.toss_px };
     g.solid[Game.tile_index(wall)] = true;
     use(&g);
-    const d = distance(g.uses.bait.at, feet);
+    const d = vec.distance(g.uses.bait.at, feet);
     try t.expect(d >= Game.talk_reach_px and d < Uses.toss_px);
     try t.expect(!g.solid[Game.tile_index(g.uses.bait.at)]);
 }
@@ -104,19 +106,15 @@ test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning 
     try holding(&g, .scare_em, 5);
     use(&g);
     try t.expect(g.sounds.contains(.flare_strike));
-    try t.expectEqual(@as(u16, Uses.flare_ticks - 1), g.uses.flares[0].left);
+    try t.expectEqual(@as(u16, Uses.flare_ticks - 1), g.uses.flares.items[0].left);
     for (0..3) |_| use(&g);
-    for (g.uses.flares) |f| try t.expect(f.left > 0);
+    for (g.uses.flares.items) |f| try t.expect(f.left > 0);
     use(&g);
     try t.expectEqual(@as(u8, 0), g.inventory.count_of(.scare_em));
-    try t.expectEqual(@as(u16, Uses.flare_ticks - 1), g.uses.flares[0].left);
-    for (g.uses.flares[1..]) |f| try t.expect(f.left < Uses.flare_ticks - 1);
+    try t.expectEqual(@as(u16, Uses.flare_ticks - 1), g.uses.flares.items[0].left);
+    for (g.uses.flares.items[1..]) |f| try t.expect(f.left < Uses.flare_ticks - 1);
     for (0..Uses.flare_ticks) |_| g.step(.empty);
-    for (g.uses.flares) |f| try t.expectEqual(@as(u16, 0), f.left);
-}
-
-fn distance(a: [2]f32, b: [2]f32) f32 {
-    return @sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]));
+    for (g.uses.flares.items) |f| try t.expectEqual(@as(u16, 0), f.left);
 }
 
 fn lone(g: *Game, k: mobs_mod.Kind) void {
@@ -136,7 +134,7 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
             g.step(.empty);
         }
         try t.expectEqual(mobs_mod.State.chase, g.mobs.state[0]);
-        g.uses.flares[0] = .{ .at = g.player.feet_middle(), .left = 600 };
+        g.uses.flares.items[0] = .{ .at = g.player.feet_middle(), .left = 600 };
         // a lunge under way finishes first; after that a shied crab only wanders
         for (0..150) |_| g.step(.empty);
         var after: usize = 0;
@@ -166,7 +164,7 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     var swats: usize = 0;
     while (g.uses.bait.left > 0) {
         g.step(.empty);
-        nearest = @min(nearest, distance(g.mobs.middle(0), g.uses.bait.at));
+        nearest = @min(nearest, vec.distance(g.mobs.middle(0), g.uses.bait.at));
         swings += @intFromBool(g.mobs.state[0] == .lunge);
         swats += @intFromBool(g.sounds.contains(.bait_swat));
     }
@@ -180,7 +178,7 @@ test "the bait's stacks drop on the status clock, its reach with them" {
     g.day_tick = noon;
     lone(&g, .grazer);
     const m = g.mobs.middle(0);
-    const me = [2]f32{ 0, 0 };
+    const me = Vec2{ 0, 0 };
     g.uses.bait = .{ .at = .{ m[0] - 56, m[1] }, .left = Uses.bait_ticks };
     const every = Status.rules.get(.annoying).ticks;
     for ([_]u3{ 3, 2, 1, 0 }) |n| {
@@ -194,12 +192,12 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     const home = g.world.mob_homes[0];
-    const far = [2]f32{ home[0] + 140, home[1] };
+    const far = Vec2{ home[0] + 140, home[1] };
     g.mobs = .init(&.{ home, far }, &.{ .collie, .grazer });
     try t.expectEqual(@as(?usize, 0), g.mobs.herd.leader(&g.mobs, 1));
     const m = g.mobs.middle(0);
     g.uses.bait = .{ .at = .{ m[0] - 40, m[1] }, .left = Uses.bait_ticks };
-    const me = [2]f32{ 0, 0 };
+    const me = Vec2{ 0, 0 };
     try t.expectEqual(Game.Annoy.Aim.bait, aim_of(&g, 0, me));
     try t.expectEqual(Game.Annoy.Aim.bait, aim_of(&g, 1, me));
     g.mobs.state[0] = .down;
@@ -235,6 +233,6 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     try t.expectEqual(g.mobs.hp[1], g.mobs.row(1).hp);
 }
 
-fn aim_of(g: *const Game, i: usize, me: [2]f32) Game.Annoy.Aim {
+fn aim_of(g: *const Game, i: usize, me: Vec2) Game.Annoy.Aim {
     return Game.Annoy.gather(g).aim(g, i, me);
 }

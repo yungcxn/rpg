@@ -2,6 +2,8 @@
 // kb/design/weapons.txt
 
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const combat = @import("../../fight/combat.zig");
 const reach = combat.reach;
 const Dir = @import("engine").strip.Dir;
@@ -16,8 +18,7 @@ const Wellchain = @import("Wellchain.zig");
 
 const Reach = @This();
 
-// FIXME: the header says "the mobs Reach's rake has caught" twice (here and on Game's
-// field); the rake's drag loop computes a distance by hand (mobs/mobs/vec.zig distance)
+// FIXME: the header says "the mobs Reach's rake has caught" twice (here and on Game's field)
 // the light mobs the rake has caught this round
 caught: u16 = 0,
 
@@ -33,11 +34,9 @@ pub fn blade(game: *Game, box: ?[4]f32) ?[4]f32 {
     var lo = mid;
     var hi = mid;
     for ([_]f32{ rake_angle(game, passed), rake_angle(game, passed + 1) }) |a| {
-        const tip = [2]f32{ mid[0] + @cos(a) * r, mid[1] + @sin(a) * r };
-        for (0..2) |k| {
-            lo[k] = @min(lo[k], tip[k]);
-            hi[k] = @max(hi[k], tip[k]);
-        }
+        const tip = Vec2{ mid[0] + @cos(a) * r, mid[1] + @sin(a) * r };
+        lo = @min(lo, tip);
+        hi = @max(hi, tip);
     }
     return .{ lo[0], lo[1], hi[0] - lo[0], hi[1] - lo[1] };
 }
@@ -117,9 +116,9 @@ fn aside(game: *Game, i: usize) void {
     const across = ahead[0] * (m[1] - feet[1]) - ahead[1] * (m[0] - feet[0]);
     const side: f32 = if (across >= 0) 1 else -1;
     const k = reach.aside_ahead;
-    const way = [2]f32{ -ahead[1] * side + ahead[0] * k, ahead[0] * side + ahead[1] * k };
+    const way = Vec2{ -ahead[1] * side + ahead[0] * k, ahead[0] * side + ahead[1] * k };
     const len = @sqrt(1 + k * k);
-    const unit = [2]f32{ way[0] / len, way[1] / len };
+    const unit = Vec2{ way[0] / len, way[1] / len };
     Knocks.hurl(game, i, unit, reach.aside_knock, harm_of(game));
     if (game.tree.has_class_art(.reach)) draw_onto(game, i, 1);
 }
@@ -162,12 +161,12 @@ const heap_stagger = 30;
 
 fn rake(game: *Game, passed: u32) void {
     const a = rake_angle(game, passed);
-    const out = [2]f32{ @cos(a), @sin(a) };
+    const out = Vec2{ @cos(a), @sin(a) };
     const feet = game.player.feet_middle();
     const r = &game.mobs;
     // the ground torn up where the point passes, the ring as wide as the blade level strikes
     const wide = reach.rake_reach[game.blade_gain(.reach)];
-    const tip = [2]f32{ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
+    const tip = Vec2{ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
     Particles.kick_up_ground(game, tip, a - std.math.pi / 2.0, 0.6, 2);
     var left = game.reach.caught;
     var place: u8 = 0;
@@ -177,13 +176,13 @@ fn rake(game: *Game, passed: u32) void {
         const across = (@as(f32, @floatFromInt(place % 3)) - 1) * reach.heap_across;
         const deep = reach.heap_px + @as(f32, @floatFromInt(place / 3)) * reach.heap_behind;
         place += 1;
-        const to = [2]f32{
+        const to = Vec2{
             feet[0] + out[0] * deep - out[1] * across,
             feet[1] + out[1] * deep + out[0] * across,
         };
         for (0..drag_steps) |_| {
             const m = r.middle(i);
-            const far = @sqrt((to[0] - m[0]) * (to[0] - m[0]) + (to[1] - m[1]) * (to[1] - m[1]));
+            const far = vec.distance(to, m);
             if (far < 0.5) break;
             r.reel(i, to, @min(far, drag_step), heap_stagger, &game.solid);
         }
@@ -287,10 +286,10 @@ test "reach: the heavy makes its target annoying by blade level and hops back ou
 fn ring(level: u2) Game {
     var g = reach_at(.grazer, 0, level);
     const at = g.mobs.middle(0);
-    const places = [_][2]f32{ .{ -28, 0 }, .{ 0, -26 }, .{ 4, 28 }, .{ -20, -20 } };
+    const places = [_]Vec2{ .{ -28, 0 }, .{ 0, -26 }, .{ 4, 28 }, .{ -20, -20 } };
     const kinds = [_]mobs_mod.Kind{ .grazer, .collie, .grazer, .banger };
     var homes: [places.len][2]f32 = undefined;
-    for (places, &homes) |p, *h| h.* = .{ at[0] + p[0], at[1] + p[1] };
+    for (places, &homes) |p, *h| h.* = at + p;
     g.mobs = .init(&homes, &kinds);
     for (0..places.len) |i| {
         const m = g.mobs.middle(i);

@@ -1,15 +1,8 @@
 FIXME: the test files share a copied import header: 39 private imports unused across Game/
 (test_wolf 9, test_fight 7, test_mobs 7, test_particles 6 ...; Game.zig's sight too). An
 unused import check as a gate step (rules.txt: a check done twice becomes a tool) keeps it so
-FIXME: the vector helpers live in engine vec (unit, distance, toward, scale, overlaps, and an
-eighth integer hash in mix) while 13 files of src/game write 22 squared distances by hand,
-Shears and Boulderhead copy unit, Hits.overlap copies overlaps, Uses.near, Annoy.dist2, two
-middle(box) and two lerp: use it, with positions as @Vector(2, f32) (kb/design/dev.txt names)
 FIXME: pub by default: most files mark their tuning constants pub with no user outside (Steps
 13, Particles 15, Robots 14, Hits, Fire, Thunder ...): private unless another file reads them
-FIXME: seven small fixed pools pick their slot by hand (Zaps.arcs and Boulderhead.spikes as
-rings, Thunder.strikes first free else 0, Thunder.echoes, Hedge.walls oldest, Uses.flares
-dimmest, Carry.drops): one Pool(T, n) with a take the oldest rule
-FIXME: small repeats: the "can the player be hurt" test (hurt_cool > 0 or invulnerable) in four
-places, a tile's middle as + 8 literals in seven (art.tile_px / 2), and a mob's foot as
-middle + Game.feet_dy(kind) in 14 calls while mobs.feet(i) exists: check they agree, then one
+FIXME: a mob's foot y is middle(i)[1] + Game.feet_dy(kind) in 14 calls (Worn.zig a bare + 8):
+it does not agree with mobs.feet(i), the base's middle (4.5 px higher for every kind but the
+tripod), so one Mobs.foot_y(i) with feet_dy in the mob kind table (Game.zig FIXME), not feet

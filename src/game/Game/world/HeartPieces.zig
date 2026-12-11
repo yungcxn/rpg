@@ -1,4 +1,5 @@
 //! heart pieces lying in the world: taken once on touch, with a chime and a glint burst
+const Vec2 = @import("engine").vec.Vec2;
 
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
@@ -15,7 +16,7 @@ pub fn touch(self: *Game) void {
         self.pieces_taken.set(i);
         self.add_heart_piece();
         self.sounds.insert(.heart_piece);
-        const mid = [2]f32{ p[0] + art.tile_px / 2, p[1] + art.tile_px / 2 };
+        const mid = Vec2{ p[0] + art.tile_px / 2, p[1] + art.tile_px / 2 };
         self.parts.burst(.glint, mid, glint_z, glints, glint_speed, 1.2);
     }
 }

@@ -1,14 +1,15 @@
 //! a curved run (the collie's drive): it sets off toward the player's way out and turns back
 
 const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 
-pub fn turn(v: [2]f32, angle: f32) [2]f32 {
+pub fn turn(v: Vec2, angle: f32) Vec2 {
     const c = @cos(angle);
     const s = @sin(angle);
     return .{ v[0] * c - v[1] * s, v[0] * s + v[1] * c };
 }
 
-pub fn side(aim: [2]f32, drift: [2]f32, i: usize) f32 {
+pub fn side(aim: Vec2, drift: Vec2, i: usize) f32 {
     const cross = aim[0] * drift[1] - aim[1] * drift[0];
     if (@abs(cross) > vec.min_len) return if (cross > 0) 1 else -1;
     return if (i % 2 == 0) 1 else -1;

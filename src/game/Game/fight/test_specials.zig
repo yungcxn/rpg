@@ -1,6 +1,7 @@
 //! tests: the mob specialties across the game: sounds, particles and the player's hurt
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const overworld = @import("../../world/overworld.zig");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
 const Game = @import("../../Game.zig");
@@ -17,7 +18,7 @@ fn arena(g: *Game, homes: []const [2]f32, kind_list: []const mobs_mod.Kind) void
     g.mobs.cover = &g.world.cover;
 }
 
-fn player_at(g: *Game, m: [2]f32, dx: f32, dy: f32) void {
+fn player_at(g: *Game, m: Vec2, dx: f32, dy: f32) void {
     g.player.place(m);
     const e = g.player.feet_middle();
     g.player.place(.{ 2 * m[0] - e[0] + dx, 2 * m[1] - e[1] + dy });
@@ -32,7 +33,7 @@ test "a grazer on its lawn skids at the line and never crosses it; the player st
     const h = g.world.mob_homes[0];
     arena(&g, &.{h}, &.{.grazer});
     const lawn = kinds.get(.grazer).lawn.?;
-    const center = [2]f32{ h[0] + 8, h[1] + 8 };
+    const center = Vec2{ h[0] + 8, h[1] + 8 };
     player_at(&g, g.mobs.middle(0), 70, 0);
     var skids: u32 = 0;
     var far: f32 = 0;

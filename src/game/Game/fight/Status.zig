@@ -3,6 +3,7 @@
 // a hit adds a stack, each stack runs its own clock and drops alone, so an effect fades step by
 // step (kb/design/combat.txt statuses); one table for every carrier, sized so it never runs full
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const mobs = @import("../../entities/mobs/Mobs.zig");
 const mobs_max = mobs.max;
 
@@ -97,7 +98,7 @@ entries: [capacity]Entry = @splat(.{}),
 owed: [mobs_max + 1]f32 = @splat(0),
 // where each carrier stood last tick, and the poisoned px times stacks not yet drained; a
 // carrier freshly poisoned is unplaced until its next drain notes where it stands
-last: [mobs_max + 1][2]f32 = @splat(.{ 0, 0 }),
+last: [mobs_max + 1]Vec2 = @splat(.{ 0, 0 }),
 walked: [mobs_max + 1]f32 = @splat(0),
 unplaced: std.StaticBitSet(mobs_max + 1) = .empty,
 // the burnt share of a hp not yet taken (in burn_unit parts), per carrier: the hp bar shows it
@@ -234,7 +235,7 @@ pub fn clear(s: *Status, c: Carrier) void {
 /// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
 /// pulls); called every tick for every carrier; a fresh poison counts from where its first
 /// drain finds the carrier
-pub fn drain(s: *Status, c: Carrier, at: [2]f32) u8 {
+pub fn drain(s: *Status, c: Carrier, at: Vec2) u8 {
     const k = @backingInt(c);
     const from = s.last[k];
     s.last[k] = at;
@@ -404,7 +405,7 @@ test "poison fuzz: the drain never loses or invents a px" {
     var s: Status = .{};
     var out: [capacity]Drop = undefined;
     const c = Carrier.mob(4);
-    var at = [2]f32{ 200, 200 };
+    var at = Vec2{ 200, 200 };
     _ = s.drain(c, at);
     var weighted: f32 = 0;
     var drained: f32 = 0;

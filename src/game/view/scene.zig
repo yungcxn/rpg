@@ -6,6 +6,7 @@
 // orders the passes; opposite() is Dir's opposite again (Shears.zig FIXME)
 
 const std = @import("std");
+const vec = @import("engine").vec;
 const art = @import("../art/art.zig");
 const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
@@ -270,7 +271,7 @@ fn add_fire_circle(sorted: *Sorted, game: *const Game) void {
 const circle_frame_ticks = 4;
 
 fn add_hedges(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
-    for (game.hedge.walls) |w| {
+    for (game.hedge.walls.items) |w| {
         if (!w.stands()) continue;
         var it = w.up.iterator(.{});
         while (it.next()) |k| {
@@ -283,7 +284,7 @@ fn add_hedges(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) voi
 
 // the drop's rock spikes, each 1x2 tiles standing on its foot (Game/weapons/Boulderhead.zig)
 fn add_spikes(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
-    for (game.boulder.spikes) |s| {
+    for (game.boulder.spikes.items) |s| {
         if (!s.up()) continue;
         const frame, const lift = s.frame();
         var cell: art.Cell = @bitCast(art.things.spike(s.level, s.size, frame));
@@ -385,7 +386,7 @@ fn add_loose(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void
         if (cull.visible(s, cam, view)) sorted.add_keyed(s, parts.ground(i)[1]);
     }
 
-    for (game.drops) |dropped| if (dropped.alive) {
+    for (game.drops.items) |dropped| if (dropped.alive) {
         const icon = items.info.get(dropped.item).icon;
         sorted.add(art.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
     };
@@ -426,7 +427,9 @@ fn add_pickups(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) vo
 // the burning flares and the bait lie on the ground as their icons, the icon's foot at the spot
 fn add_laid(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const u = &game.uses;
-    for (u.flares) |f| if (f.left > 0) add_laid_one(sorted, f.at, art.items.scare_em, cam, view);
+    for (u.flares.items) |f| {
+        if (f.live()) add_laid_one(sorted, f.at, art.items.scare_em, cam, view);
+    }
     if (u.bait.left > 0) add_laid_one(sorted, u.bait.at, art.items.ragebait, cam, view);
 }
 
@@ -452,7 +455,7 @@ fn add_princess(sorted: *Sorted, game: *const Game) void {
     const player_at = game.player.sprite();
     const toward = [2]f32{ player_at.x - spot[0], player_at.y - spot[1] };
     const to_player = art.facing(toward);
-    const len = @max(@sqrt(toward[0] * toward[0] + toward[1] * toward[1]), 1);
+    const len = @max(vec.len(toward), 1);
     const back: f32 = @floatFromInt(looker.back);
     const startle = looker.startle_px();
     const x = spot[0] - toward[0] / len * back + startle[0];

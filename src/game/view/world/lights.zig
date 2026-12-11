@@ -152,7 +152,7 @@ pub fn lights(
         };
         n += 1;
     }
-    for (game.zaps.arcs) |a| if (zaps.light(a)) |l| if (n < out.len) {
+    for (game.zaps.arcs.items) |a| if (zaps.light(a)) |l| if (n < out.len) {
         out[n] = l;
         n += 1;
     };
@@ -176,7 +176,7 @@ pub fn lights(
         n += 1;
     }
 
-    for (game.uses.flares, 0..) |f, k| {
+    for (game.uses.flares.items, 0..) |f, k| {
         if (n == out.len) break;
         const radius = Uses.flare_light.radius;
         if (f.left == 0 or !cull.near(f.at[0], f.at[1], radius, cam, view)) continue;
@@ -281,7 +281,7 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
     const cam = scene.camera(scene.focus(&g, .{}), view);
     const without = lights(&buf, &g, .{}, cam, view, .{}).len;
     const at = g.player.feet_middle();
-    g.uses.flares[2] = .{ .at = at, .left = 10 };
+    g.uses.flares.items[2] = .{ .at = at, .left = 10 };
     const ls = lights(&buf, &g, .{}, cam, view, .{});
     try std.testing.expectEqual(without + 1, ls.len);
     var found = false;
@@ -291,7 +291,7 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
         try std.testing.expect(l.radius > r * 0.9 and l.radius < r * 1.1 and l.color != 0);
     };
     try std.testing.expect(found);
-    g.uses.flares[2].left = 0;
+    g.uses.flares.items[2].left = 0;
     try std.testing.expectEqual(without, lights(&buf, &g, .{}, cam, view, .{}).len);
 }
 

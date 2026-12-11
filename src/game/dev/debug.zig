@@ -3,6 +3,7 @@
 // read from the game, never written to it: off, the frame is the one without it to the byte
 // (kb/debug-view.txt)
 const std = @import("std");
+const vec = @import("engine").vec;
 const palette = @import("palette");
 const art = @import("../art/art.zig");
 const Game = @import("../Game.zig");
@@ -129,7 +130,7 @@ fn the_world(cv: *Canvas, game: *const Game) void {
 // the Hedgecutter's brambles: bold while they hold mobs, thin at the stubs, a waiting tile
 // in sand, the ticks the wall still stands over its middle
 fn hedges(cv: *Canvas, h: *const Game.Hedge) void {
-    for (h.walls) |w| {
+    for (h.walls.items) |w| {
         if (!w.stands()) continue;
         var up = w.up.iterator(.{});
         while (up.next()) |k| {
@@ -296,7 +297,7 @@ fn crab_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) void 
     switch (r.state[i]) {
         .roll => {
             const a = r.aim[i];
-            const len = @max(@sqrt(a[0] * a[0] + a[1] * a[1]), 1);
+            const len = @max(vec.len(a), 1);
             const e = [2]f32{ mid[0] + a[0] / len * 2 * aim_px, mid[1] + a[1] / len * 2 * aim_px };
             cv.line(mid, e, striking);
         },
@@ -379,11 +380,11 @@ fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: mobs_mod.Beam) void {
     const f = r.feet(i);
     const me = ear(game);
     const d = [2]f32{ me[0] - f[0], me[1] - f[1] };
-    if (d[0] * d[0] + d[1] * d[1] <= b.range * b.range) {
+    if (vec.len2(d) <= b.range * b.range) {
         if (sight.cast(r.cover, f, me)) |s| {
             const at = [2]f32{ f[0] + d[0] * s, f[1] + d[1] * s };
             cv.line(f, at, blocked);
-            const len = @max(@sqrt(d[0] * d[0] + d[1] * d[1]), 1);
+            const len = @max(vec.len(d), 1);
             const in = [2]f32{ at[0] + d[0] / len, at[1] + d[1] / len };
             cv.rect(tile_around(in), blocked);
         } else cv.line(f, me, sees);
@@ -554,7 +555,7 @@ const Canvas = struct {
 
     fn line(cv: *Canvas, a: [2]f32, b: [2]f32, c: C) void {
         const d = [2]f32{ b[0] - a[0], b[1] - a[1] };
-        const n = @max(1, @floor(@sqrt(d[0] * d[0] + d[1] * d[1]) / line_gap));
+        const n = @max(1, @floor(vec.len(d) / line_gap));
         var k: f32 = 0;
         while (k <= n) : (k += 1) {
             cv.dot(.{ @floor(a[0] + d[0] * k / n), @floor(a[1] + d[1] * k / n) }, c);
@@ -702,7 +703,7 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
     var hedge: Game.Hedge.Wall = .{ .age = 0, .at = .{ .{ 23, 22 }, .{ 23, 23 }, .{ 23, 24 } } };
     hedge.up.set(0);
     hedge.waiting.set(2);
-    drawn.hedge.walls[0] = hedge;
+    drawn.hedge.walls.items[0] = hedge;
     var plain = drawn;
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };

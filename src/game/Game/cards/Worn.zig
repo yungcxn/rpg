@@ -1,6 +1,8 @@
 //! the worn cards in play: each card's state, stepped and asked at its trigger site in the game
 
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const Cards = @import("../../player/cards.zig");
@@ -36,14 +38,14 @@ down_left: std.EnumArray(Card, u16) = .initFill(0),
 pub const Events = struct {
     // the body as it stood when a roll began now
     rolled: ?art.Sprite = null,
-    at: [2]f32 = .{ 0, 0 },
+    at: Vec2 = .{ 0, 0 },
     // health lost since the tick before
     hit: bool = false,
 };
 
 pub const Out = struct {
     // Homesick: put the player here
-    home: ?[2]f32 = null,
+    home: ?Vec2 = null,
 };
 
 // a worn card, face up, live in this world context
@@ -114,7 +116,7 @@ pub fn moved(game: *Game) void {
         Particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
         p.place(p.pos);
         const feet = p.feet_middle();
-        self.rewind.begin(&self.home, .{ feet[0] - p.pos[0], feet[1] - p.pos[1] });
+        self.rewind.begin(&self.home, feet - p.pos);
         game.shake = 0;
         game.sounds.insert(.home_freeze);
     }
@@ -172,8 +174,8 @@ pub fn parried(game: *Game, opened: usize) void {
     for (0..r.n) |i| {
         if (i == opened) continue;
         const m = r.middle(i);
-        const d = [2]f32{ m[0] - me[0], m[1] - me[1] };
-        if (d[0] * d[0] + d[1] * d[1] > clang_reach_px * clang_reach_px) continue;
+        const d = m - me;
+        if (vec.len2(d) > clang_reach_px * clang_reach_px) continue;
         if (!r.stagger(i, me)) continue;
         Particles.spark_off(game, m, m[1] + Game.feet_dy(r.kind[i]), me, stagger_sparks);
     }
@@ -195,7 +197,7 @@ pub fn roll_out(game: *Game, press: combat.Press) void {
 }
 
 // a hit aimed at the player: true when a perk takes it instead
-pub fn soaks(game: *Game, from: [2]f32) bool {
+pub fn soaks(game: *Game, from: Vec2) bool {
     const at = game.worn.soul.middle();
     switch (game.worn.take_hit(&game.cards)) {
         .none => return false,

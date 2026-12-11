@@ -76,6 +76,11 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   part they drive, names unique game wide; tests/ holds what sim's public api reaches (the user
   2026-12-11, keeps sim's surface small). Positions become @Vector(2, f32) (the user
   2026-12-11): one vec base file for the math, no hand copies.
+- shared code (q and a 2026-12-11, cx-code): a root x.zig is the type and its x/ parts import
+  each other (player tree and cards alike, no re-export roots); Inventory owns the bag's places,
+  ui/Bag.zig reads and draws them; small fixed pools are one engine/data Pool(T, n) that hands
+  a free slot else the oldest; one Grid in tools/art with the drawing ops and the inked box for
+  bakes, derive and px (bake output byte identical).
 - agent/ stays lean (the user 2026-12-11): one web/ folder (board, page assets) beside pages/,
   the user's art words in taste.txt, work lint keeps it (every doc in README's index, a kb file
   says knowledge, decision or plan, a draft named by an open job). A txt grown huge or used as

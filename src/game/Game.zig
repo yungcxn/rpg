@@ -4,6 +4,8 @@
 // so Game keeps its state and the phase order of the tick
 
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const art = @import("art/art.zig");
 // FIXME: three _mod suffixes (weather_mod, mobs_mod, kit_mod) because a field or method took
 // the module's name; and Game/fight/Mobs.zig beside entities/mobs/Mobs.zig: two files, one
@@ -47,7 +49,6 @@ const Hits = @import("Game/fight/Hits.zig");
 // Game/Mobs), cable_end (only scene/lights), mob_sounds (none), wreck_sound and
 // mob_sound (Hits, tests/mobs): the users import the owner; Reach, Talk, Sounds are
 // pub with no user outside Game
-pub const overlap = Hits.overlap;
 const Particles = @import("Game/world/Particles.zig");
 pub const cable_end = Particles.cable_end;
 const Carry = @import("Game/fight/Carry.zig");
@@ -149,7 +150,7 @@ carry: ?usize = null,
 shot: ?Carry.Shot = null,
 grip: ?Carry.Grip = null,
 hold: Carry.Hold = .{},
-drops: [Carry.max_drops]Carry.Drop = @splat(.{}),
+drops: @import("engine").Pool(Carry.Drop, Carry.max_drops) = .{},
 parts: particles.Pool = .{},
 clouds: clouds_mod = .{},
 blade_was_out: bool = false,
@@ -356,7 +357,7 @@ pub fn stamina_px(stamina: f32, stamina_max: u16) u8 {
     return @intFromFloat(@round(share * @as(f32, @floatFromInt(bar_fill_total(stamina_max)))));
 }
 
-pub fn tile_index(p: [2]f32) usize {
+pub fn tile_index(p: Vec2) usize {
     const tx: usize = @intFromFloat(@max(p[0], 0) / art.tile_px);
     const ty: usize = @intFromFloat(@max(p[1], 0) / art.tile_px);
     const row: usize = @min(ty, overworld.h - 1);
@@ -536,7 +537,7 @@ fn step_hands(self: *Game, actions: controls.Actions) void {
         const change: sfx.Sfx = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) k.torn else null) orelse change);
         const me = self.player.sprite();
-        const mid = [2]f32{ me.x + art.tile_px / 2, me.y + art.tile_px };
+        const mid = Vec2{ me.x + art.tile_px / 2, me.y + art.tile_px };
         Particles.burst_off(self, .tuft, mid, overworld.bottom(me), 10, 0.8);
     }
     if (self.player.mode != .morph) {
@@ -588,7 +589,7 @@ fn step_hands(self: *Game, actions: controls.Actions) void {
     const charging = self.player.move == .charge;
     if (self.blade_was_out and blade == null and pounce and !charging) {
         const f = self.player.feet();
-        const paws = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
+        const paws = Vec2{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
         Particles.kick_up_ground(self, paws, 0, std.math.pi, 4);
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
         if (k.landing) |c| self.cue(.thud, c, 0);
@@ -663,7 +664,7 @@ fn step_hands(self: *Game, actions: controls.Actions) void {
 // FIXME: helpers of other types: facing_vec and facing_angle are art.Dir methods (11 and 3
 // users), tile_index is the world's (8 users), bar_fill_total and stamina_px are the hud's
 // (view/ui/hud.zig and step_ui below): move each to its type
-pub fn facing_vec(d: art.Dir) [2]f32 {
+pub fn facing_vec(d: art.Dir) Vec2 {
     return switch (d) {
         .down => .{ 0, 1 },
         .up => .{ 0, -1 },
@@ -767,9 +768,7 @@ pub fn near_well(self: *const Game) bool {
     for (self.world.interactable_pos, self.world.interactable_kind) |p, k| {
         if (k != .well) continue;
         const r = overworld.interactable_foot(k, p);
-        const dx = feet[0] - (r[0] + r[2] / 2);
-        const dy = feet[1] - (r[1] + r[3] / 2);
-        if (dx * dx + dy * dy <= well_reach_px * well_reach_px) return true;
+        if (vec.dist2(feet, vec.middle(r)) <= well_reach_px * well_reach_px) return true;
     }
     return false;
 }
@@ -821,7 +820,7 @@ fn step_ui(self: *Game) void {
 
 fn ledge_hop(self: *Game) void {
     const f = self.player.feet();
-    const below = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
+    const below = Vec2{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
     const i = tile_index(below);
     if (!self.world.ledge[i]) return;
     const ty: f32 = @floatFromInt(i / overworld.w);
@@ -862,6 +861,11 @@ fn cue_off(self: *Game, base: sfx.Sfx, c: kit_mod.Cue, pan: i8, off: i8) void {
     if (c.layer) |l| self.put(l, sfx.full, p, off);
 }
 
+/// no hurt cool down running and no move that cannot be hit
+pub fn hurtable(self: *const Game) bool {
+    return self.hurt_cool == 0 and !self.player.invulnerable();
+}
+
 fn hazards(self: *Game) void {
     if (self.hurt_cool > 0) {
         self.hurt_cool -= 1;
@@ -870,19 +874,19 @@ fn hazards(self: *Game) void {
     if (self.player.invulnerable()) return;
     const f = self.player.feet();
     for (self.world.hazards) |r| {
-        if (!Hits.overlap(f, r)) continue;
+        if (!vec.overlaps(f, r)) continue;
         self.hurt(1, .{ r[0] + r[2] / 2, r[1] + r[3] / 2 });
         return;
     }
 }
 
 // a mob's hit aimed at the player: a worn perk may take it instead
-pub fn mob_hit(self: *Game, half_hearts: u8, from: [2]f32) void {
+pub fn mob_hit(self: *Game, half_hearts: u8, from: Vec2) void {
     if (Worn.soaks(self, from)) return;
     self.hurt(half_hearts, from);
 }
 
-pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
+pub fn hurt(self: *Game, half_hearts: u8, from: Vec2) void {
     const middle = self.player.feet_middle();
     const struck = health_rules.hit(self.health, half_hearts);
     self.health = struck.left;
@@ -892,10 +896,9 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     self.cue(.hurt, k.hurt, 0);
     const last = self.health > 0 and self.health <= last_heart;
     if (last) if (k.hurt_last) |l| self.put(l, sfx.full, 0, 0);
-    const dx = middle[0] - from[0];
-    const dy = middle[1] - from[1];
-    const len = @max(@sqrt(dx * dx + dy * dy), 0.01);
-    self.player.knock = .{ dx / len * hurt_knock_speed, dy / len * hurt_knock_speed };
+    const away = middle - from;
+    const len: Vec2 = @splat(@max(vec.len(away), 0.01));
+    self.player.knock = vec.scale(away / len, hurt_knock_speed);
     Worn.knocked(self);
     if (self.player.armored()) {
         self.player.knock = .{ 0, 0 };
