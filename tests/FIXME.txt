@@ -9,5 +9,5 @@ golden.txt): the floors beside grades.zig, golden/ only for runner outputs and l
 FIXME: four folders of scripted scenes for four runners (scenarios/ headless, listen/ wav,
 live/ ctl on the gpu, perf/ for agent/tools/perf.zig), told apart only by name: live/ says
 nothing (gpu/ or ctl/); name each for its runner
-FIXME: exhaustive walks live here (explore.zig, explore/cards.zig) and in src/game/Game/
-walk_perks.zig: one home (walk_perks.zig FIXME)
+FIXME: exhaustive walks live here (explore.zig, explore/cards.zig) and in src/game/Game/cards/
+walk_cards.zig: one home (walk_cards.zig FIXME)

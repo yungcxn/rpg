@@ -124,7 +124,7 @@ test "a recorded session replays headless to the same tick and place" {
         var prng = std.Random.DefaultPrng.init(seed);
         const rand = prng.random();
         var game = sim.Game.init(&sim.overworld.baked);
-        var held: sim.input.Actions = .empty;
+        var held: sim.controls.Actions = .empty;
         for (0..3000) |tick_index| {
             if (tick_index % 45 == 0) held = .{ .bits = .{ .mask = rand.int(u6) } };
             if (tick_index == 1000) {
@@ -154,7 +154,7 @@ test "every sim command a live session uses replays to the same state" {
     var game = sim.Game.init(&sim.overworld.baked);
     var control: sim.control.Control = .{};
     var reply_buf: [512]u8 = undefined;
-    const right: sim.input.Actions = .initMany(&.{.right});
+    const right: sim.controls.Actions = .initMany(&.{.right});
     _ = control.command("hold right", &game, view_of(&game), &reply_buf);
     for (commands) |line| {
         try rec.command(line);
@@ -185,7 +185,7 @@ test "random walk keeps every invariant" {
         var prng = std.Random.DefaultPrng.init(seed);
         const rand = prng.random();
         var game = sim.Game.init(&sim.overworld.baked);
-        var held: sim.input.Actions = .empty;
+        var held: sim.controls.Actions = .empty;
         var hold_ticks: u32 = 0;
         for (0..20_000) |_| {
             if (hold_ticks == 0) {
@@ -291,10 +291,10 @@ test "fuzz: any held actions keep every invariant" {
     try std.testing.fuzz({}, struct {
         fn one(_: void, smith: *std.testing.Smith) !void {
             var game = sim.Game.init(&sim.overworld.baked);
-            const all_bits = std.math.maxInt(@FieldType(sim.input.Actions, "bits").MaskInt);
+            const all_bits = std.math.maxInt(@FieldType(sim.controls.Actions, "bits").MaskInt);
             while (!smith.eosWeightedSimple(15, 1)) {
                 const mask = smith.valueRangeAtMost(u32, 0, all_bits);
-                const held: sim.input.Actions = .{ .bits = .{ .mask = @intCast(mask) } };
+                const held: sim.controls.Actions = .{ .bits = .{ .mask = @intCast(mask) } };
                 for (0..smith.valueRangeAtMost(u8, 1, 120)) |_| {
                     game.step(held);
                     try verify.all(&game);

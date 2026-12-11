@@ -86,7 +86,7 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
     var next: usize = 0;
     var base: usize = 0;
     while (true) : (tick += 1) {
-        var act: sim.input.Actions = .empty;
+        var act: sim.controls.Actions = .empty;
         if (g.talk) |t| {
             gap = 0;
             idle = if (t.done()) idle + 1 else 0;

@@ -4,7 +4,7 @@ const std = @import("std");
 const nodes = @import("tree/nodes.zig");
 const Weapon = @import("../fight/combat.zig").Weapon;
 const spots_file = @import("tree/spots.zig");
-const menu_file = @import("tree/menu.zig");
+const menu_file = @import("../ui/tree_menu.zig");
 const words_file = @import("tree/words.zig");
 
 const Tree = @This();

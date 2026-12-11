@@ -3,8 +3,8 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const text = @import("../../ui/text.zig");
-const input = @import("../../player/input.zig");
-const pad = @import("../../player/pad.zig");
+const controls = @import("../../input/controls.zig");
+const pad = @import("../../input/pad.zig");
 const ink = @import("ink.zig");
 const plate = @import("plate.zig");
 const fit = @import("../../ui/fit.zig");
@@ -25,7 +25,7 @@ const pad_widths = blk: {
     break :blk out;
 };
 
-const pad_notes = std.enums.EnumArray(input.Action, []const u8).initDefault("", .{
+const pad_notes = std.enums.EnumArray(controls.Action, []const u8).initDefault("", .{
     .run = "hold",
     .roll = "tap",
 });
@@ -40,7 +40,7 @@ comptime {
     }
 }
 
-pub fn caps_px(e: input.Entry, ctx: pad.Context, glyphs: bool) u16 {
+pub fn caps_px(e: controls.Entry, ctx: pad.Context, glyphs: bool) u16 {
     @setEvalBranchQuota(100_000);
     const a = e.act orelse return keys_px(e.keys);
     if (!glyphs) return keys_px(e.keys);
@@ -67,7 +67,7 @@ fn key_w(name: []const u8) u16 {
 
 pub fn caps(
     out: []art.Sprite,
-    e: input.Entry,
+    e: controls.Entry,
     ctx: pad.Context,
     glyphs: bool,
     x: f32,
@@ -106,11 +106,11 @@ fn keycaps(out: []art.Sprite, keys: []const []const u8, x0: f32, y: f32) usize {
 comptime {
     @setEvalBranchQuota(1_000_000);
     const look: fit.Look = .{ .plain = .dark };
-    for (input.menu_groups) |group| for (group.entries) |e| for (e.keys) |k| {
+    for (controls.menu_groups) |group| for (group.entries) |e| for (e.keys) |k| {
         const space: fit.Space = .{ .w = key_w(k) - key_rim };
         space.require(k, look, .center, "keycap " ++ k);
     };
-    for (input.menu_footer) |e| for (e.keys) |k| {
+    for (controls.menu_footer) |e| for (e.keys) |k| {
         const space: fit.Space = .{ .w = key_w(k) - key_rim };
         space.require(k, look, .center, "keycap " ++ k);
     };

@@ -13,6 +13,7 @@ const ranks = [_]struct { []const u8, u8 }{
     .{ "entities", 1 },
     .{ "world", 1 },
     .{ "fx", 1 },
+    .{ "input", 1 },
     .{ "audio", 1 },
     .{ "ui", 1 },
     .{ "Game", 2 },
@@ -22,11 +23,6 @@ const ranks = [_]struct { []const u8, u8 }{
     .{ "main.zig", 4 },
     .{ "sim.zig", 4 },
 };
-
-// FIXME: the exemption hides a misplaced file: a leaf every rank calls is rank 0 by nature;
-// move perf.zig's laps out of dev/ (rank 3), its timer into the engine, and drop the list
-// the leaf every layer may call: the perf laps
-const anyone = [_][]const u8{"dev/perf.zig"};
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -66,7 +62,6 @@ fn check(gpa: std.mem.Allocator, out: *Io.Writer, path: []const u8, data: []cons
         const dir = std.fs.path.dirname(path) orelse "";
         const target = try std.fs.path.resolvePosix(gpa, &.{ dir, name });
         defer gpa.free(target);
-        if (is_anyone(target)) continue;
         const to = rank_of(target) orelse continue;
         if (to <= from) continue;
         try out.print("{s}/{s}: imports {s} above its rank\n", .{ root, path, target });
@@ -81,11 +76,6 @@ fn rank_of(path: []const u8) ?u8 {
     return null;
 }
 
-fn is_anyone(path: []const u8) bool {
-    for (anyone) |a| if (std.mem.eql(u8, a, path)) return true;
-    return false;
-}
-
 test "ranks: a system may import art and its peers, never Game or view" {
     const t = std.testing;
     var w: Io.Writer.Allocating = .init(t.allocator);
@@ -95,9 +85,9 @@ test "ranks: a system may import art and its peers, never Game or view" {
     try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "player/items.zig", ok));
     const up = "const g = @import(\"../Game.zig\");\nconst s = @import(\"../view/scene.zig\");";
     try t.expectEqual(@as(usize, 2), try check(t.allocator, &w.writer, "player/items.zig", up));
-    const leaf = "const e = @import(\"../dev/perf.zig\");";
-    try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "player/pad.zig", leaf));
-    try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "Game/Hits.zig", ok));
+    const dev = "const e = @import(\"../dev/debug.zig\");";
+    try t.expectEqual(@as(usize, 1), try check(t.allocator, &w.writer, "input/pad.zig", dev));
+    try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "Game/laps.zig", ok));
     const base = "const c = @import(\"../fight/combat.zig\");";
     try t.expectEqual(@as(usize, 1), try check(t.allocator, &w.writer, "art/bodies.zig", base));
 }

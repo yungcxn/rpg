@@ -31,7 +31,7 @@ fn ring_distance(r: *const Mobs, i: usize) f32 {
     return std.math.hypot(m[0] - ring.center[0], m[1] - ring.center[1]);
 }
 
-// FIXME: Game/test_specials.zig retests most of these through Game (the lawn line, the bowled
+// FIXME: Game/fight/test_specials.zig retests most of these through Game (the lawn line, the bowled
 // crab into a mob, the tripod's legs slipping then toppling): keep each rule here and let
 // Game's test check only what Game adds (sounds, sparks, the player's harm)
 test "a grazer never leaves its lawn by itself: a lunge at the line brakes and stands open 30" {

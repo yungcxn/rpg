@@ -1,4 +1,4 @@
-pad: gamepad facts and whys (the numbers are src/game/player/pad.zig with its tests; the layout
+pad: gamepad facts and whys (the numbers are src/game/input/pad.zig with its tests; the layout
 and its why: kb/design.txt pad)
 
 glfw 3.4 (/usr/include/GLFW/glfw3.h, checked 2026-12-03):
@@ -30,7 +30,7 @@ decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
 pad (the user 2026-12-03: "ps4/5 controller support ... use a setup that is most intuitive
 from other games"; the layout delegated to the agent: the dark souls / elden ring playstation
 layout where an action has a souls equivalent, else the most common action game slot;
-src/game/player/pad.zig, facts kb/pad.txt). The agent's pick, one line of why each:
+src/game/input/pad.zig, facts kb/pad.txt). The agent's pick, one line of why each:
 - left stick walks (8 ways): every action game; the d-pad moves only in the bag and menu.
 - R1 attack (held: charges): the souls light attack.
 - R2 heavy: the souls heavy attack.

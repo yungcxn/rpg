@@ -432,7 +432,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         const own = try walk_from(p, true, &cover);
         std.debug.print("{t} walk: {d} states, {d} transitions\n", .{ w, own.states, own.steps });
     }
-    // the cyborg with no arm owned (none drawn yet in the game: Game/Cyborg.zig)
+    // the cyborg with no arm owned (none drawn yet in the game: Game/forms/Cyborg.zig)
     var bare = start;
     bare.form = .cyborg;
     bare.arm_levels = .initFill(0);

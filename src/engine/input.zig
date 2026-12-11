@@ -1,7 +1,7 @@
 //! the keyboard keys and pad state the window reports
 // FIXME: keys, the pad, poll and the clock are the window's, not the renderer's: a platform
 // file (glfw window, input, seconds) beside the renderer, which then only draws; main and
-// player/input.zig ask the platform for keys
+// input/controls.zig ask the platform for keys
 
 const std = @import("std");
 

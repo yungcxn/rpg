@@ -27,7 +27,8 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   part (module sim) the tests and the overworld tool build on. main.zig, sim.zig and the Game.zig
   hub stay at the top (a module imports only below its root's folder); every system lives in
   its folder (kb/design.txt game folders): art at the bottom (sheet cells, palette, Dir),
-  then player fight entities world fx audio, the Game hub, then view (drawing) ui dev on top.
+  then player fight entities world fx input audio ui (rank 1, agent/tools/layers.zig), the Game
+  hub (its folders mirror the systems), then view (drawing) and dev on top.
   A system never imports Game or view; the overworld map imports only leaf kind files.
 - assets/: the game's sources, one place per asset (kb/design.txt game sources): the pngs are
   the drawn art. sheet.png, normals.png, elevation.png, menu.png; tools/derive.zig adds the art

@@ -115,8 +115,8 @@ pub const things = struct {
     pub const vending = glowing(cell(1, 51));
     pub const pole = cell(2, 51);
     pub const car = cell(3, 51);
-    // Boulderhead's drop: the rock spikes it raises (Game/Boulderhead.zig), 1x2 tiles each, per
-    // level (field stone earth, hooped stone rock, millstone pale), size and rise frame
+    // Boulderhead's drop: the rock spikes it raises (Game/weapons/Boulderhead.zig), 1x2 tiles
+    // each, per level (field stone earth, hooped stone rock, millstone pale), size and rise frame
     // (agent/workfiles/art/spikes.py drew them)
     pub fn spike(level: u2, size: u2, frame: u2) u32 {
         return cell(spike_tx + @as(u8, size) * spike_frames + frame, spike_ty + @as(u8, level) * 2);

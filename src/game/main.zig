@@ -11,7 +11,7 @@ const art = sim.art;
 const overworld = sim.overworld;
 const Game = sim.Game;
 const scene = sim.scene;
-const input = sim.input;
+const input = sim.controls;
 const pad = sim.pad;
 const control = sim.control;
 const Renderer = engine.Renderer;
@@ -335,8 +335,8 @@ pub fn main(init: std.process.Init) !void {
 
         const now = renderer.seconds();
         const measuring = remote.perf_left > 0;
-        sim.perf.set_on(remote.debug.on or remote.perf_on);
-        sim.perf.laps.begin();
+        sim.laps.set_on(remote.debug.on or remote.perf_on);
+        sim.laps.laps.begin();
         const due = if (measuring and renderer.windowless())
             1
         else
@@ -355,7 +355,7 @@ pub fn main(init: std.process.Init) !void {
             if (rec) |*r| record(&rec, r.tick(actions));
             game.step(actions);
             game.hear(&audio);
-            sim.perf.lap(.ambience);
+            sim.laps.lap(.ambience);
             if (remote.ticked()) if (ctl) |*c| {
                 const v = remote_view(&game, look, view);
                 c.reply(control.state_line(&game, &remote, v, &reply_buf));
@@ -363,7 +363,7 @@ pub fn main(init: std.process.Init) !void {
         }
 
         look.draw_t = if (remote.paused) 1 else @floatCast(pending / control.tick_seconds);
-        look.world_t = if (game.perks.rewind.holding()) 0 else look.draw_t;
+        look.world_t = if (game.worn.rewind.holding()) 0 else look.draw_t;
         if (frame_last) |l| frame_clock.follow(@floatCast((now - l) * 1000));
         frame_last = now;
         const frame_ms = frame_clock.frame_ms orelse 0;
@@ -384,19 +384,19 @@ pub fn main(init: std.process.Init) !void {
         const day = .{ sim.lighting.ambient(game.hour()), sim.lighting.sun(game.hour()) };
         const lit = sim.weather.light(wx, game.tick, day[0], day[1]);
         var sprites = scene.sprites(&sprite_buf, &game, look, cam, view, blocks, remote.stress);
-        sim.perf.lap(.scene);
+        sim.laps.lap(.scene);
         if (remote.debug.on) {
             const paused: sim.debug.Clock = .{ .frame_ms = null };
             const clock = if (remote.paused) paused else frame_clock;
             const over = sprite_buf[sprites.len..];
             const n = sim.debug.overlay(over, &game, look, cam, view, remote.debug.layer, clock);
             sprites = sprite_buf[0 .. sprites.len + n];
-            sim.perf.lap(.overlay);
+            sim.laps.lap(.overlay);
         }
         // FIXME: a second .scene lap right after the overlay's times nothing, while
         // scene.lights below runs inside the frame literal and lands in .submit: lap once
         // after the frame is built
-        sim.perf.lap(.scene);
+        sim.laps.lap(.scene);
         const frame: engine.frame.Frame = .{
             .cam = cam,
             .time = game.tick,
@@ -419,11 +419,11 @@ pub fn main(init: std.process.Init) !void {
             .gust = wx.gusts(),
         };
         renderer.render(frame) catch |err| crash(err);
-        sim.perf.lap(.submit);
-        sim.perf.end_frame(renderer.gpu_frame_ms());
+        sim.laps.lap(.submit);
+        sim.laps.end_frame(renderer.gpu_frame_ms());
         if (measuring) {
             remote.perf_left -= 1;
-            if (remote.perf_left == 0) if (ctl) |*c| c.reply(sim.perf.line(&reply_buf));
+            if (remote.perf_left == 0) if (ctl) |*c| c.reply(sim.laps.line(&reply_buf));
         }
         if (renderer.take_probe()) |stats| if (ctl) |*c| {
             if (remote.golden_len > 0) {

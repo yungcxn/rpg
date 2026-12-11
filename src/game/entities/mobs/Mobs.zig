@@ -104,7 +104,7 @@ pub const Mobs = struct {
     cover: *const grid.Solid = &no_cover,
     drift: [2]f32 = .{ 0, 0 },
     was: ?[2]f32 = null,
-    // the clouds each body stands in and the target's (Game/Clouds.zig sets them each tick)
+    // the clouds each body stands in and the target's (Game/world/Clouds.zig sets them each tick)
     air: [max]Clouds.Air = @splat(.{}),
     target_air: Clouds.Air = .{},
 
@@ -772,9 +772,9 @@ pub const Mobs = struct {
         r.aim[i] = scale(unit(.{ mid[0] - from[0], mid[1] - from[1] }), stagger_push);
         return true;
     }
-
-    /// thrown along `v` (px a tick, fading as a stagger push) by a move's knock (Game/Knocks.zig):
-    /// a free one with the plain chase staggers for it, a staggered, opened or flipped one keeps
+    ///  thrown along `v` (px a tick, fading as a stagger push) by a move's knock
+    /// (Game/weapons/Knocks.zig): a free one with the plain chase staggers for it, a staggered,
+    /// opened or flipped one keeps
     /// its state; a guard, a roll or a kind's own stance holds its ground
     pub fn hurl(r: *Mobs, i: usize, v: [2]f32) bool {
         if (!r.alive(i)) return false;

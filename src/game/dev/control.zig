@@ -25,7 +25,7 @@
 //                         ones (slow_soul short_fuse ..: the Card tags)
 //   wear <card> [slot]    own and wear that card in slot 0..2 (0 by default), anywhere
 //   hit <half_hearts> [dx dy]  a mob's hit on the player from dx, dy px off its feet
-//                         (8 0 by default), as a lunge lands it: worn perks may take it
+//                         (8 0 by default), as a lunge lands it: worn cards may take it
 //   level <class> <1-3>  a class's blade level: owns its twig's nodes up to it, none past
 //   weapon <class>        the right hand holds that class now, one the bag cannot hold yet too
 //                         (combat.Weapon tags: review captures of a class before its bag slot)
@@ -67,7 +67,7 @@
 // the recorder's list, and command() becomes a lookup; the file (922 lines) then splits by
 // command group
 const std = @import("std");
-const input = @import("../player/input.zig");
+const controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
 const combat = @import("../fight/combat.zig");
 const art = @import("../art/art.zig");
@@ -76,7 +76,7 @@ const items = @import("../player/items.zig");
 const weather = @import("../world/weather.zig");
 const engine_input = @import("engine").input;
 const debug = @import("debug.zig");
-const perf = @import("perf.zig");
+const laps = @import("../Game/laps.zig");
 const Player = @import("../player/Player.zig");
 const Tree = @import("../player/tree.zig");
 const Clouds = @import("../world/Clouds.zig");
@@ -93,7 +93,7 @@ pub const help = "cmds: state hold release tap pad step pause resume tp clock we
 
 pub const max_taps = 16;
 
-fn shares(a: input.Actions, b: input.Actions) bool {
+fn shares(a: controls.Actions, b: controls.Actions) bool {
     return a.intersectWith(b).count() > 0;
 }
 
@@ -123,11 +123,11 @@ pub const max_catchup_ticks = 5;
 pub const Control = struct {
     paused: bool = false,
     steps_left: u32 = 0,
-    held: input.Actions = .empty,
-    taps: [max_taps]input.Actions = undefined,
+    held: controls.Actions = .empty,
+    taps: [max_taps]controls.Actions = undefined,
     taps_len: u8 = 0,
     // what the last tick pressed by tap: the next tap sharing an action waits a release tick
-    tapped: input.Actions = .empty,
+    tapped: controls.Actions = .empty,
     // `pad`: a fake pad standing in for a real one (tests: the headless game has none)
     pad: ?engine_input.Pad = null,
     quit: bool = false,
@@ -147,7 +147,7 @@ pub const Control = struct {
     fx: Fx = .{},
     debug: debug.Toggle = .{},
     probe_buf: [max_state]u8 = undefined,
-    perf_buf: [perf.max_line]u8 = undefined,
+    perf_buf: [laps.max_line]u8 = undefined,
     probe_len: usize = 0,
     last_center: ?f32 = null,
 
@@ -195,12 +195,12 @@ pub const Control = struct {
     }
 
     // actions for the next tick, consumes taps
-    pub fn actions(self: *Control) input.Actions {
-        var tap: input.Actions = .empty;
+    pub fn actions(self: *Control) controls.Actions {
+        var tap: controls.Actions = .empty;
         if (self.taps_len > 0 and !shares(self.taps[0], self.tapped)) {
             tap = self.taps[0];
             const rest = self.taps[1..self.taps_len];
-            std.mem.copyForwards(input.Actions, self.taps[0..rest.len], rest);
+            std.mem.copyForwards(controls.Actions, self.taps[0..rest.len], rest);
             self.taps_len -= 1;
         }
         self.tapped = tap;
@@ -221,12 +221,12 @@ pub const Control = struct {
         if (eql(cmd, "state")) return state_line(game, self, v, buf);
         if (eql(cmd, "hold") or eql(cmd, "tap") or eql(cmd, "release")) {
             const is_tap = eql(cmd, "tap");
-            const set: ?*input.Actions = if (eql(cmd, "hold")) &self.held else null;
-            var tap: input.Actions = .empty;
+            const set: ?*controls.Actions = if (eql(cmd, "hold")) &self.held else null;
+            var tap: controls.Actions = .empty;
             var any = false;
             while (it.next()) |name| {
                 any = true;
-                const a = input.parse(name) orelse
+                const a = controls.parse(name) orelse
                     return fmt(buf, "err unknown action {s}", .{name});
                 if (is_tap) tap.insert(a) else if (set) |s| s.insert(a) else self.held.remove(a);
             }
@@ -448,7 +448,7 @@ pub const Control = struct {
             return "ok";
         }
         if (eql(cmd, "perf")) {
-            const word = it.next() orelse return perf.line(&self.perf_buf);
+            const word = it.next() orelse return laps.line(&self.perf_buf);
             if (eql(word, "off")) {
                 self.perf_on = false;
                 return "ok";
@@ -456,7 +456,7 @@ pub const Control = struct {
             self.perf_left = std.fmt.parseInt(u32, word, 10) catch return "err perf frames|off";
             if (self.perf_left == 0) return "err perf frames|off";
             self.perf_on = true;
-            perf.laps.reset();
+            laps.laps.reset();
             return null;
         }
         if (eql(cmd, "probe")) {
@@ -847,7 +847,7 @@ test "taps run one per tick in order, a release tick between taps sharing an act
     for ([_][]const u8{ "tap attack", "tap attack", "tap roll", "tap up down" }) |cmd| {
         try t.expectEqualStrings("ok", c.command(cmd, &g, v, &buf).?);
     }
-    const A = input.Action;
+    const A = controls.Action;
     const want = [_][]const A{ &.{.attack}, &.{}, &.{.attack}, &.{.roll}, &.{ .up, .down }, &.{} };
     for (want) |w| {
         const got = c.actions();
@@ -873,7 +873,7 @@ test "a full tap queue refuses the tap, every queued tap still runs" {
 }
 
 test "every tap queue state is walked: presses never lost, never two in a row on one action" {
-    const A = input.Action;
+    const A = controls.Action;
     const n = @typeInfo(A).@"enum".field_names.len;
     // all sequences of 4 single-action taps (a set is no new class: `shares` reads any one
     // action); each run presses every entry in order, none twice in a row without a release
@@ -888,13 +888,13 @@ test "every tap queue state is walked: presses never lost, never two in a row on
             for (&seq) |*s| {
                 s.* = @fromBackingInt(@intCast(x % n));
                 x /= n;
-                var one: input.Actions = .empty;
+                var one: controls.Actions = .empty;
                 one.insert(s.*);
                 c.taps[c.taps_len] = one;
                 c.taps_len += 1;
             }
             var next: usize = 0;
-            var prev: input.Actions = .empty;
+            var prev: controls.Actions = .empty;
             for (0..2 * depth) |_| {
                 const got = c.actions();
                 if (got.count() > 1) return error.TwoPressesInOneTick;

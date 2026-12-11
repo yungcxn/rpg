@@ -5,12 +5,12 @@
 
 const std = @import("std");
 const art = @import("art/art.zig");
-// FIXME: five _mod suffixes (overworld, weather_mod, mobs_mod, ui_mod, kit_mod) because a
-// field or method took the module's name; and Game/Mobs.zig beside mobs/mobs.zig: two
-// files, one name. Plain module names, the fields and Game/ files named for what they hold
+// FIXME: three _mod suffixes (weather_mod, mobs_mod, kit_mod) because a field or method took
+// the module's name; and Game/fight/Mobs.zig beside entities/mobs/Mobs.zig: two files, one
+// name. Plain module names, the fields and Game/ files named for what they hold
 const overworld = @import("world/overworld.zig");
 const Player = @import("player/Player.zig");
-const input = @import("player/input.zig");
+const controls = @import("input/controls.zig");
 const lighting = @import("world/lighting.zig");
 const dialogue = @import("ui/dialogue.zig");
 const voice = @import("audio/voice.zig");
@@ -24,53 +24,53 @@ const particles = @import("fx/particles.zig");
 const air = @import("world/air.zig");
 const tripod = @import("entities/mobs/tripod.zig");
 const sight = @import("world/overworld/grid.zig").sight;
-const ui_mod = @import("ui/ui.zig");
+const motion = @import("ui/motion.zig");
 const kit_mod = @import("audio/kit.zig");
 const Tree = @import("player/tree.zig");
 const health_rules = @import("player/health.zig");
 const flora = @import("world/flora.zig");
-const perf = @import("dev/perf.zig");
+const laps = @import("Game/laps.zig");
 pub const Cards = @import("player/cards.zig");
 const clouds_mod = @import("world/Clouds.zig");
-pub const Perks = @import("Game/Perks.zig");
+pub const Worn = @import("Game/cards/Worn.zig");
 
 const Game = @This();
-pub const Interact = @import("Game/Interact.zig");
-pub const Bag = @import("player/Bag.zig");
-const Steps = @import("Game/Steps.zig");
-const DashFx = @import("Game/DashFx.zig");
-const VampireChange = @import("Game/VampireChange.zig");
-const Leopard = @import("Game/Leopard.zig");
-const Cyborg = @import("Game/Cyborg.zig");
-const Hits = @import("Game/Hits.zig");
+pub const Interact = @import("Game/world/Interact.zig");
+pub const Bag = @import("ui/Bag.zig");
+const Steps = @import("Game/world/Steps.zig");
+const DashFx = @import("Game/forms/DashFx.zig");
+const VampireChange = @import("Game/forms/VampireChange.zig");
+const Leopard = @import("Game/forms/Leopard.zig");
+const Cyborg = @import("Game/forms/Cyborg.zig");
+const Hits = @import("Game/fight/Hits.zig");
 // FIXME: re-exports with one or no outside user turn Game into a namespace: overlap (only
 // Game/Mobs), cable_end (only scene/lights), mob_sounds (none), wreck_sound and
 // mob_sound (Hits, tests/mobs): the users import the owner; Reach, Talk, Sounds are
 // pub with no user outside Game
 pub const overlap = Hits.overlap;
-const Particles = @import("Game/Particles.zig");
+const Particles = @import("Game/world/Particles.zig");
 pub const cable_end = Particles.cable_end;
-const Carry = @import("Game/Carry.zig");
+const Carry = @import("Game/fight/Carry.zig");
 pub const Grip = Carry.Grip;
-const HeartPieces = @import("Game/HeartPieces.zig");
-const Mobs = @import("Game/Mobs.zig");
-pub const Uses = @import("Game/Uses.zig");
-pub const Annoy = @import("Game/Annoy.zig");
-pub const Status = @import("Game/Status.zig");
-pub const Shots = @import("Game/Shots.zig");
-const Moon = @import("Game/Moon.zig");
-const Fallow = @import("Game/Fallow.zig");
-const Dreck = @import("Game/Dreck.zig");
-const Shears = @import("Game/Shears.zig");
-pub const Boulderhead = @import("Game/Boulderhead.zig");
-const Knocks = @import("Game/Knocks.zig");
-pub const Wellchain = @import("Game/Wellchain.zig");
-pub const Reach = @import("Game/Reach.zig");
-pub const Clouds = @import("Game/Clouds.zig");
-pub const Hedge = @import("Game/Hedge.zig");
-pub const Zaps = @import("Game/Zaps.zig");
-pub const Fire = @import("Game/Fire.zig");
-pub const Thunder = @import("Game/Thunder.zig");
+const HeartPieces = @import("Game/world/HeartPieces.zig");
+const Mobs = @import("Game/fight/Mobs.zig");
+pub const Uses = @import("Game/world/Uses.zig");
+pub const Annoy = @import("Game/fight/Annoy.zig");
+pub const Status = @import("Game/fight/Status.zig");
+pub const Shots = @import("Game/fight/Shots.zig");
+const Moon = @import("Game/weapons/Moon.zig");
+const Fallow = @import("Game/weapons/Fallow.zig");
+const Dreck = @import("Game/weapons/Dreck.zig");
+const Shears = @import("Game/weapons/Shears.zig");
+pub const Boulderhead = @import("Game/weapons/Boulderhead.zig");
+const Knocks = @import("Game/weapons/Knocks.zig");
+pub const Wellchain = @import("Game/weapons/Wellchain.zig");
+pub const Reach = @import("Game/weapons/Reach.zig");
+pub const Clouds = @import("Game/world/Clouds.zig");
+pub const Hedge = @import("Game/weapons/Hedge.zig");
+pub const Zaps = @import("Game/scrolls/Zaps.zig");
+pub const Fire = @import("Game/scrolls/Fire.zig");
+pub const Thunder = @import("Game/scrolls/Thunder.zig");
 const cues = @import("entities/mobs/cues.zig");
 pub const mob_sounds = cues.mob_sounds;
 pub const wreck_sound = cues.wreck_sound;
@@ -113,16 +113,16 @@ const hop_height = 24;
 pub const apple_every_bush = 4;
 pub const apple_every_pot = 3;
 
-pub const Talk = @import("Game/Talk.zig");
+pub const Talk = @import("ui/dialogue/Talk.zig");
 pub const Sounds = @import("engine").Sounds(sfx.Sfx);
-const Swing = @import("Game/Swing.zig");
-pub const Ring = @import("Game/Ring.zig");
-const Hush = @import("Game/Hush.zig");
+const Swing = @import("Game/fight/Swing.zig");
+pub const Ring = @import("Game/fight/Ring.zig");
+const Hush = @import("Game/fight/Hush.zig");
 pub const Dummy = @import("entities/Dummy.zig");
 pub const Onlooker = @import("entities/Onlooker.zig");
 
 // FIXME: imports resume after the constants (Talk, Sounds, Swing ...) and mob body data
-// (feet_dy, read by Hits, Mobs, Perks, Zaps, Hedge) lives here: feet_dy belongs to the
+// (feet_dy, read by Hits, Mobs, Worn, Zaps, Hedge) lives here: feet_dy belongs to the
 // mob kind table in mobs/, the imports in one block at the top
 pub const mob_feet_dy = 8;
 pub const tripod_feet_dy = 17;
@@ -166,7 +166,7 @@ wolf_time: f32 = wolf_max,
 shots: Shots = .{},
 hedge: Hedge = .{},
 well: Wellchain = .{},
-// the mobs Reach's rake has caught this round (Game/Reach.zig)
+// the mobs Reach's rake has caught this round (Game/weapons/Reach.zig)
 reach: Reach = .{},
 shears: Shears.Run = .{},
 boulder: Boulderhead = .{},
@@ -187,13 +187,13 @@ princess: Onlooker = .{},
 gifts: std.EnumSet(dialogue.reactions.Person) = .empty,
 wetness: f32 = 0,
 player: Player,
-prev: input.Actions = .empty,
+prev: controls.Actions = .empty,
 talk: ?Talk = null,
 inventory: items.Inventory = .{},
 // the one line hint under the pickup toast: what a new hand thing does, or why the morph key
 // did nothing; the teaching ones show once
 hint: Hint = .ring,
-hint_t: u8 = ui_mod.toast_ticks,
+hint_t: u8 = motion.toast_ticks,
 taught: std.EnumSet(Hint) = .empty,
 tree: Tree = .start(),
 taken: std.StaticBitSet(overworld.max_pickups) = .empty,
@@ -205,14 +205,14 @@ used: std.StaticBitSet(overworld.max_interactables) = .empty,
 // cards), plus the menu under it if that stacking is meant (ask)
 bag_open: bool = false,
 bag: Bag = .{},
-ui: ui_mod.State = .{},
+ui: motion.State = .{},
 menu_open: bool = false,
 tree_open: bool = false,
 tree_menu: Tree.Menu = .{},
 cards: Cards = .start(),
 cards_open: bool = false,
 cards_menu: Cards.Menu = .{},
-perks: Perks = .{},
+worn: Worn = .{},
 quit: bool = false,
 health: u8 = Tree.start_health,
 hurt_cool: u16 = 0,
@@ -261,12 +261,12 @@ pub fn teach(self: *Game, h: Hint) void {
     self.hint_t = 0;
 }
 
-pub fn step(self: *Game, raw: input.Actions) void {
+pub fn step(self: *Game, raw: controls.Actions) void {
     self.step_hands(self.with_arrows(raw));
 }
 
 // in a window the arrows browse, as the d-pad does; in the world up and down do nothing yet
-fn with_arrows(self: *const Game, raw: input.Actions) input.Actions {
+fn with_arrows(self: *const Game, raw: controls.Actions) controls.Actions {
     if (!(self.menu_open or self.bag_open or self.tree_open or self.cards_open)) return raw;
     var out = raw;
     if (raw.contains(.left_hand)) out.insert(.left);
@@ -383,8 +383,8 @@ pub fn hear(self: *const Game, sink: anytype) void {
 // player, nine weapon systems, mobs, particles, sound, clock, wetness), not the hands:
 // name it tick and split it into its phases, one fn each with its perf lap; the clear of
 // sounds and calls is written three times (here, hit stop, menu): once at the tick start
-fn step_hands(self: *Game, actions: input.Actions) void {
-    defer perf.lap(.world);
+fn step_hands(self: *Game, actions: controls.Actions) void {
+    defer laps.lap(.world);
     defer self.step_ui();
     if (self.menu(actions)) return;
     self.impact -|= 1;
@@ -397,7 +397,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         self.calls = .{};
         return;
     }
-    if (Perks.rewinding(self)) return;
+    if (Worn.rewinding(self)) return;
     self.shake -|= 1;
     self.ring.step();
     self.hush.step();
@@ -405,7 +405,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     self.princess.step(.princess, self.player.form, Interact.near_princess(self));
     self.parts.seed(self.tick);
     self.parts.step();
-    perf.lap(.particles);
+    laps.lap(.particles);
     const interact = actions.contains(.interact) and !self.prev.contains(.interact);
     const cycle = actions.contains(.left_hand) and !self.prev.contains(.left_hand);
     const bag = actions.contains(.bag) and !self.prev.contains(.bag);
@@ -507,13 +507,13 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         null;
     self.player.scariness = self.tree.level(.scariness);
     self.player.arm_levels = Cyborg.levels(self);
-    Perks.roll_out(self, in.press);
+    Worn.roll_out(self, in.press);
     self.player.update(in, &self.solid);
     DashFx.step(self, rolling);
-    Perks.moved(self);
+    Worn.moved(self);
     VampireChange.step(self);
     Leopard.step(self);
-    perf.lap(.player);
+    laps.lap(.player);
     const k = self.kit();
     if (self.player.mode == .roll) Carry.cut_bush_ahead(self);
     Carry.collect_drops(self);
@@ -604,14 +604,14 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |d| Uses.dropped(self, d);
     Uses.step(self);
-    perf.lap(.world);
+    laps.lap(.world);
     Knocks.step(self);
     Mobs.step(self);
     Hedge.step(self);
     Zaps.step(self);
-    perf.lap(.mobs);
+    laps.lap(.mobs);
     Clouds.step(self);
-    perf.lap(.particles);
+    laps.lap(.particles);
     self.regen_stamina();
     Steps.breathe(self, ran);
     Steps.footfalls(self, frame, strode, was_facing);
@@ -625,7 +625,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         .hour = self.hour(),
         .weather = self.weather(),
     });
-    perf.lap(.particles);
+    laps.lap(.particles);
     self.hazards();
     const f = self.player.feet();
     const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, overworld.w - 1));
@@ -651,7 +651,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     self.beds = heard.beds;
     self.room = heard.room;
     self.calls = heard.calls;
-    perf.lap(.ambience);
+    laps.lap(.ambience);
     self.tick += 1;
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
     if (self.day_tick == 0) self.day += 1;
@@ -692,7 +692,7 @@ fn regen_stamina(self: *Game) void {
     self.stamina = @min(full, self.stamina + stamina_regen);
 }
 
-fn menu(self: *Game, actions: input.Actions) bool {
+fn menu(self: *Game, actions: controls.Actions) bool {
     const toggle = actions.contains(.menu) and !self.prev.contains(.menu);
     const quit = actions.contains(.quit) and !self.prev.contains(.quit);
     // in the bag Esc / options is its back key
@@ -726,7 +726,7 @@ fn menu(self: *Game, actions: input.Actions) bool {
     return self.menu_open or toggle;
 }
 
-fn step_tree(self: *Game, actions: input.Actions, leave: bool) void {
+fn step_tree(self: *Game, actions: controls.Actions, leave: bool) void {
     if (leave) {
         self.tree_open = false;
         self.sounds.insert(.bag_close);
@@ -743,7 +743,7 @@ fn step_tree(self: *Game, actions: input.Actions, leave: bool) void {
     if (ev.bought != null) self.sounds.insert(.level_up);
 }
 
-fn step_cards(self: *Game, actions: input.Actions, leave: bool) void {
+fn step_cards(self: *Game, actions: controls.Actions, leave: bool) void {
     const picking = self.cards_menu.picking != null;
     if (leave and !picking) {
         self.cards_open = false;
@@ -878,7 +878,7 @@ fn hazards(self: *Game) void {
 
 // a mob's hit aimed at the player: a worn perk may take it instead
 pub fn mob_hit(self: *Game, half_hearts: u8, from: [2]f32) void {
-    if (Perks.soaks(self, from)) return;
+    if (Worn.soaks(self, from)) return;
     self.hurt(half_hearts, from);
 }
 
@@ -896,7 +896,7 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
     const dy = middle[1] - from[1];
     const len = @max(@sqrt(dx * dx + dy * dy), 0.01);
     self.player.knock = .{ dx / len * hurt_knock_speed, dy / len * hurt_knock_speed };
-    Perks.knocked(self);
+    Worn.knocked(self);
     if (self.player.armored()) {
         self.player.knock = .{ 0, 0 };
     } else if (self.player.mode == .attack) self.player.set_mode(.idle);
@@ -916,21 +916,26 @@ pub fn hurt(self: *Game, half_hearts: u8, from: [2]f32) void {
 }
 
 // this tick's press, else the one tapped in the hit stop just over
-fn next_press(self: *Game, actions: input.Actions) combat.Press {
+fn next_press(self: *Game, actions: controls.Actions) combat.Press {
     const now = self.pressed(actions);
     defer self.stop_press = .none;
     return if (now != .none) now else self.stop_press;
 }
 
-fn pressed(self: *const Game, actions: input.Actions) combat.Press {
-    const order = [_]struct { input.Action, combat.Press }{
+fn pressed(self: *const Game, actions: controls.Actions) combat.Press {
+    const order = [_]struct { controls.Action, combat.Press }{
         .{ .roll, .roll }, .{ .parry, .parry }, .{ .heavy, .heavy }, .{ .attack, .light },
     };
     for (order) |o| if (actions.contains(o[0]) and !self.prev.contains(o[0])) return o[1];
     return .none;
 }
 
-fn axis(a: input.Actions, prev: input.Actions, neg: input.Action, pos: input.Action) i8 {
+fn axis(
+    a: controls.Actions,
+    prev: controls.Actions,
+    neg: controls.Action,
+    pos: controls.Action,
+) i8 {
     const n = a.contains(neg) and !prev.contains(neg);
     const p = a.contains(pos) and !prev.contains(pos);
     return @as(i8, @intFromBool(p)) - @intFromBool(n);
@@ -958,34 +963,34 @@ pub fn teleport(self: *Game, tx: i32, ty: i32) void {
 // Game/ tests, cx-scan-play)
 test {
     _ = Bag;
-    _ = Perks;
+    _ = Worn;
     _ = Uses;
     _ = Annoy;
-    _ = @import("Game/Status.zig");
-    _ = @import("Game/test_uses.zig");
+    _ = @import("Game/fight/Status.zig");
+    _ = @import("Game/world/test_uses.zig");
     _ = @import("Game/test_util.zig");
     _ = Onlooker;
-    _ = @import("Game/test_onlooker.zig");
-    _ = @import("Game/test_world.zig");
-    _ = @import("Game/test_vampire.zig");
-    _ = @import("Game/test_leopard.zig");
-    _ = @import("Game/HeartPieces.zig");
-    _ = @import("Game/test_fight.zig");
-    _ = @import("Game/Shots.zig");
-    _ = @import("Game/Moon.zig");
-    _ = @import("Game/Fallow.zig");
-    _ = @import("Game/Dreck.zig");
-    _ = @import("Game/Shears.zig");
-    _ = @import("Game/Wellchain.zig");
+    _ = @import("Game/world/test_onlooker.zig");
+    _ = @import("Game/world/test_world.zig");
+    _ = @import("Game/forms/test_vampire.zig");
+    _ = @import("Game/forms/test_leopard.zig");
+    _ = @import("Game/world/HeartPieces.zig");
+    _ = @import("Game/fight/test_fight.zig");
+    _ = @import("Game/fight/Shots.zig");
+    _ = @import("Game/weapons/Moon.zig");
+    _ = @import("Game/weapons/Fallow.zig");
+    _ = @import("Game/weapons/Dreck.zig");
+    _ = @import("Game/weapons/Shears.zig");
+    _ = @import("Game/weapons/Wellchain.zig");
     _ = Reach;
     _ = Boulderhead;
-    _ = @import("Game/test_mobs.zig");
-    _ = @import("Game/test_pigeonhole.zig");
-    _ = @import("Game/test_specials.zig");
-    _ = @import("Game/test_fatigue.zig");
-    _ = @import("Game/test_wolf.zig");
-    _ = @import("Game/test_cyborg.zig");
+    _ = @import("Game/fight/test_mobs.zig");
+    _ = @import("Game/fight/test_pigeonhole.zig");
+    _ = @import("Game/fight/test_specials.zig");
+    _ = @import("Game/fight/test_fatigue.zig");
+    _ = @import("Game/forms/test_wolf.zig");
+    _ = @import("Game/forms/test_cyborg.zig");
     _ = Cyborg;
-    _ = @import("Game/test_particles.zig");
-    _ = @import("Game/test_clouds.zig");
+    _ = @import("Game/world/test_particles.zig");
+    _ = @import("Game/world/test_clouds.zig");
 }

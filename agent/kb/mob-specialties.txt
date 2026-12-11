@@ -197,7 +197,7 @@ pike)? does the burning glass's heat count as fire for the werewolf?
 BUILT (lane specialties, crew specialties-1, 2026-12-05): code in
 src/game/entities/mobs/Specials.zig (the rules), Knock.zig (the roll's integer step),
 entities/mobs/kinds.zig rows (lawn, freewheel, shed, footing, turnabout, comptime checked),
-Game/Mobs.zig and Hits.zig (effects and sounds), audio/sounds/specials.zig.
+Game/fight/Mobs.zig and Hits.zig (effects and sounds), audio/sounds/specials.zig.
 Kite and pigeonhole are not built in code: not done. Tuning numbers, as built:
 - grazer Boundary: lawn = a circle around its home mid: 56 px alone, 96 px (the herd circle) around
   a living collie's home. Its own steps (chase) never go outward past the line; a lunge whose next
@@ -223,7 +223,8 @@ Kite and pigeonhole are not built in code: not done. Tuning numbers, as built:
 - banger Turnabout: a hit on a braced or hissing banger from its side (within 0.7 of the cone's
   normal) turns the cone a quarter away from the hitter: 20 tick turn, then braced again with the
   usual wait; the bang then hits whatever stands in the new cone, machines too (poise full: it
-  breaks them), as it always did (Game/Mobs.zig blast). A front hit and the vent do not turn it.
+  breaks them), as it always did (Game/fight/Mobs.zig blast). A front hit and the vent do not
+  turn it.
 - tripod Footing: a hit while the tripod walks (it moved that tick) is a knocked leg; a second
   within 90 ticks topples it (flipped 75, bar refilled, the count dropped). A hit while it stands
   is a normal hit.

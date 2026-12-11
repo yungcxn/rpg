@@ -21,8 +21,8 @@ pub const Cells = struct {
 };
 
 // what a dash leaves behind: afterimages of the body, a line on the ground, a ring at landing
-// FIXME: line is set by no form and ring only by the cyborg (Game/DashFx.zig FIXME): cut line,
-// and the ring goes with the cyborg's own dash code
+// FIXME: line is set by no form and ring only by the cyborg (Game/forms/DashFx.zig FIXME): cut
+// line, and the ring goes with the cyborg's own dash code
 pub const Trail = struct { images: u8 = 0, line: bool = false, ring: bool = false };
 
 weapon: ?combat.Weapon,

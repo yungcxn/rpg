@@ -1,12 +1,2 @@
-FIXME: the layering is stated two ways: README layout and kb/design.txt put ui on top with view
-and dev, agent/tools/layers.zig ranks ui with the systems (1): ui is state, rank 1 is right;
-fix the docs so the ranks a newcomer reads are the ones enforced
-FIXME: five test file conventions: Game/test_x.zig, player/Player/tests.zig + test_x.zig,
-entities/mobs/test_kinds.zig, world/test_cloud_grid.zig and world/overworld/test_overworld.zig,
-audio/ambience/test_x.zig; test_cyborg.zig and test_leopard.zig exist twice (Game/ and
-player/Player/): one rule, test_<topic>.zig beside the code, names unique game wide
-(Game FIXME.txt)
-FIXME: the worn cards are perks in Game/Perks.zig, test_perks.zig, walk_perks.zig and
-tests/perks.zig and cards in player/cards/: one name for the cards and their effects
-FIXME: the exhaustive walks live in Game/walk_perks.zig and tests/explore.zig +
+FIXME: the exhaustive walks live in Game/cards/walk_cards.zig and tests/explore.zig +
 tests/explore/cards.zig: one folder for every walk (tests/FIXME.txt)

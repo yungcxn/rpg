@@ -171,7 +171,7 @@ step 1
 tap interact
 step 60
 golden talk_princess
-# the pad (ctl pad: a fake one, src/game/player/pad.zig): cross closes the talk, options opens the
+# the pad (ctl pad: a fake one, src/game/input/pad.zig): cross closes the talk, options opens the
 # controls menu with the pad's glyphs (the pad was used last), circle backs out of it; a
 # tap of circle rolls on its release, a hold runs with the stick; pulled out, nothing stays
 # (plugged in first: a button held into the plug in waits for its release)
@@ -223,7 +223,7 @@ step 7
 debug on
 golden debug_view
 debug off
-# the skill tree menu settled (player/tree/menu.zig, view/scene/tree_menu.zig): the branch tag top left,
+# the skill tree menu settled (ui/tree_menu.zig, view/scene/tree_menu.zig): the branch tag top left,
 # the cursor on a node, the board with name, cost capsules, have and about; the texts sit
 # inside their plates
 tap menu

@@ -11,15 +11,15 @@ const View = @import("View.zig");
 const dialogue = @import("../../ui/dialogue.zig");
 const text = @import("../../ui/text.zig");
 const fit = @import("../../ui/fit.zig");
-const ui = @import("../../ui/ui.zig");
-const Bag = @import("../../player/Bag.zig");
+const motion = @import("../../ui/motion.zig");
+const Bag = @import("../../ui/Bag.zig");
 const combat = @import("../../fight/combat.zig");
 const items = @import("../../player/items.zig");
-const input = @import("../../player/input.zig");
+const controls = @import("../../input/controls.zig");
 const ink = @import("ink.zig");
 const plate = @import("plate.zig");
 const keycaps = @import("keycaps.zig");
-const pad = @import("../../player/pad.zig");
+const pad = @import("../../input/pad.zig");
 const hud = @import("hud.zig");
 const scene = @import("../scene.zig");
 const inset = plate.inset;
@@ -39,8 +39,9 @@ const talk_edge = 2;
 const min_view_h = @import("engine").frame.min_view_h;
 const tab_overhang = art.plate.tab_h;
 
-pub const talk_size: ui.Size = .{ .w = talk_w, .h = plate.even(talk_text_dy + (dialogue.rows - 1) *
-    art.font.line + art.font.cap + art.font.descender + 10) };
+const talk_text_h = (dialogue.rows - 1) * art.font.line + art.font.cap + art.font.descender;
+const talk_h = plate.even(talk_text_dy + talk_text_h + 10);
+pub const talk_size: motion.Size = .{ .w = talk_w, .h = talk_h };
 
 const bag_hands_heads = [_][]const u8{ "Left hand", "Right hand" };
 const bag_rule_dy = 6;
@@ -55,7 +56,7 @@ const bag_grid_bottom = inset + Bag.grid_y + (Bag.grid_rows - 1) * Bag.pitch + B
 const count_dx = Bag.slot_px - 7;
 const count_dy = Bag.slot_px - art.font.cap - 2;
 
-pub const bag_size: ui.Size = .{
+pub const bag_size: motion.Size = .{
     .w = 2 * inset + Bag.inner_w,
     .h = plate.even(bag_grid_bottom + inset - 2),
 };
@@ -126,7 +127,7 @@ const menu_col_gap = 10;
 const menu_label_w = blk: {
     @setEvalBranchQuota(100_000);
     var w: u16 = 0;
-    for (input.menu_groups) |g| for (g.entries) |e| {
+    for (controls.menu_groups) |g| for (g.entries) |e| {
         w = @max(w, text.line_px(e.label));
     };
 
@@ -135,8 +136,8 @@ const menu_label_w = blk: {
 
 const menu_col_w = blk: {
     @setEvalBranchQuota(100_000);
-    var w: [input.menu_groups.len]u16 = @splat(0);
-    for (input.menu_groups, &w) |g, *cw| for (g.entries) |e| {
+    var w: [controls.menu_groups.len]u16 = @splat(0);
+    for (controls.menu_groups, &w) |g, *cw| for (g.entries) |e| {
         const keys = @max(keycaps.caps_px(e, .world, false), keycaps.caps_px(e, .world, true));
         cw.* = @max(cw.*, menu_label_w + keys);
     };
@@ -145,14 +146,14 @@ const menu_col_w = blk: {
 };
 
 const menu_entries: u32 = @max(
-    input.menu_groups[0].entries.len,
-    input.menu_groups[1].entries.len,
+    controls.menu_groups[0].entries.len,
+    controls.menu_groups[1].entries.len,
 );
 const menu_head_dy = inset + 3;
 const menu_rows_dy = menu_head_dy + art.font.line + 3;
 const menu_rule_dy = menu_rows_dy + (menu_entries - 1) * menu_row + art.plate.key_h + 2;
 const menu_footer_dy = menu_rule_dy + 4;
-pub const menu_size: ui.Size = .{
+pub const menu_size: motion.Size = .{
     .w = plate.even(2 * inset + menu_col_w[0] + menu_col_gap + menu_col_w[1]),
     .h = plate.even(menu_footer_dy + art.plate.key_h + inset - 2),
 };
@@ -163,18 +164,18 @@ pub fn draw(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usiz
 
     if (game.ui.talk.shape(talk_size) != null) n += talk_box(out[n..], game, view);
 
-    if (game.ui.menu.shape(menu_size) != null) n += controls(out[n..], game, look, view);
+    if (game.ui.menu.shape(menu_size) != null) n += controls_menu(out[n..], game, look, view);
     return n;
 }
 
-fn controls(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
+fn controls_menu(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     const w = &game.ui.menu;
     const at = plate.window(out, w.*, menu_size, view, @floor(view[1] / 2));
     var n = at.n;
     if (!w.ready()) return n;
     n += plate.tab(out[n..], at.x, at.y, "Controls", false);
     var col_x = at.x + inset;
-    for (input.menu_groups, menu_col_w) |g, cw| {
+    for (controls.menu_groups, menu_col_w) |g, cw| {
         n += ink.text_at(out[n..], g.title, col_x, at.y + menu_head_dy, .{ .plain = .gild });
         for (g.entries, 0..) |e, r| {
             const y = at.y + menu_rows_dy + @as(f32, @floatFromInt(r * menu_row));
@@ -187,13 +188,13 @@ fn controls(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usiz
     const rule_w = menu_size.w - 2 * rule_inset;
     n += plate.rule(out[n..], at.x + rule_inset, at.y + menu_rule_dy, rule_w);
     const y = at.y + menu_footer_dy;
-    n += footer(out[n..], &input.menu_footer, .menu, look.pad_glyphs, at.x + inset, y);
+    n += footer(out[n..], &controls.menu_footer, .menu, look.pad_glyphs, at.x + inset, y);
     return n;
 }
 
 fn footer(
     out: []art.Sprite,
-    entries: []const input.Entry,
+    entries: []const controls.Entry,
     ctx: pad.Context,
     glyphs: bool,
     x0: f32,
@@ -249,7 +250,7 @@ fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
         }
         if (bg.lift == p) continue;
         const thing = Bag.thing_at(inv, p) orelse continue;
-        const hopping = p == bg.at and cursor.used < ui.hop_ticks;
+        const hopping = p == bg.at and cursor.used < motion.hop_ticks;
         const hop: f32 = @floatFromInt(@intFromBool(hopping));
         const count = if (Bag.food_index(inv, p)) |f| inv.count[f] else 0;
         n += thing_px(out[n..], thing, count, sx, sy, hop);
@@ -258,7 +259,7 @@ fn bag(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     const cpx = Bag.px_of(bg.at);
     const cursor_x = ix + @as(f32, @floatFromInt(cpx[0] + cursor.dx));
     const cursor_y = iy + @as(f32, @floatFromInt(cpx[1] + cursor.dy));
-    const breathe: f32 = @floatFromInt(game.tick / ui.breathe_ticks % 2);
+    const breathe: f32 = @floatFromInt(game.tick / motion.breathe_ticks % 2);
     const lo = -2 - breathe;
     const hi = tile_px + cursor_gap - art.cursor_px + breathe;
     const corners = [4][2]f32{ .{ lo, lo }, .{ hi, lo }, .{ lo, hi }, .{ hi, hi } };
@@ -318,12 +319,12 @@ fn talk_box(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
     const text_y = at.y + talk_text_dy;
     if (talk.turning()) |turn_tick| {
         const old = talk.speech.pages[talk.page - 1];
-        const scroll: u8 = if (turn_tick < ui.dip_ticks)
+        const scroll: u8 = if (turn_tick < motion.dip_ticks)
             0
         else
-            (turn_tick - ui.dip_ticks + 1) * ui.scroll_px;
+            (turn_tick - motion.dip_ticks + 1) * motion.scroll_px;
         n += ink.text_at(out[n..], old, text_x, text_y, .{ .tick = game.tick, .scroll = scroll });
-        n += arrow(out[n..], at, size.w, @intFromBool(turn_tick < ui.dip_ticks));
+        n += arrow(out[n..], at, size.w, @intFromBool(turn_tick < motion.dip_ticks));
         return n;
     }
 
@@ -381,7 +382,7 @@ test "windows: the ones ready at once stay under scene.max_ui, inside the narrow
     }
 }
 
-fn all_windows(glyphs: bool, open: ui.State) !void {
+fn all_windows(glyphs: bool, open: motion.State) !void {
     var g = Game.init(&overworld.baked);
     const look: View = .{ .pad_glyphs = glyphs };
     _ = g.inventory.add(.lantern, 1);
@@ -393,8 +394,8 @@ fn all_windows(glyphs: bool, open: ui.State) !void {
         g.talk = .{ .speech = &all[i], .page = @intCast(k), .ticks = 10_000, .wait = 0 };
     };
     g.ui = open;
-    g.ui.hud.toast_t = ui.toast_in;
-    g.hint_t = ui.toast_in;
+    g.ui.hud.toast_t = motion.toast_in;
+    g.hint_t = motion.toast_in;
     var buf: [scene.max_ui]art.Sprite = undefined;
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
     const h = hud.draw(&buf, &g, false, view[1]);
@@ -460,7 +461,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
         look = .{ .pad_glyphs = glyphs };
         try text_inside(buf[0..draw(&buf, &g, look, view)], &inks);
     }
-    g.ui.hud.toast_t = ui.toast_in;
+    g.ui.hud.toast_t = motion.toast_in;
     g.ui.hud.toast_n = 9;
     for (std.enums.values(items.Item)) |it| {
         g.ui.hud.toast_item = @backingInt(it);
@@ -471,7 +472,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
 test "the toast with the bag out sits below the bag's slots, clear of the whole bag at 180" {
     const t = std.testing;
     var g = Game.init(&overworld.baked);
-    g.ui.hud.toast_t = ui.toast_in;
+    g.ui.hud.toast_t = motion.toast_in;
     g.ui.hud.toast_n = 9;
     g.ui.bag = .{ .open = true };
     var buf: [64]art.Sprite = undefined;
@@ -578,7 +579,7 @@ comptime {
     @setEvalBranchQuota(10_000_000);
     if (talk_w + 2 * talk_edge > scene.min_view_w) @compileError("the talk window off its edges");
     if (talk_w - 2 * inset < dialogue.width) @compileError("a talk row wider than the window");
-    for ([_]ui.Size{ bag_size, menu_size }) |sz| {
+    for ([_]motion.Size{ bag_size, menu_size }) |sz| {
         if (sz.w + 2 > scene.min_view_w or sz.h + tab_overhang + 2 > min_view_h) {
             @compileError("a window bigger than the smallest view");
         }
@@ -631,7 +632,7 @@ comptime {
 
     const menu_space = plate.inner(menu_size);
     var col_x: i32 = plate.in_inner(inset, 0)[0];
-    for (input.menu_groups, menu_col_w) |g, cw| {
+    for (controls.menu_groups, menu_col_w) |g, cw| {
         const head_y = plate.in_inner(0, menu_head_dy)[1];
         menu_space.require_at(col_x, head_y, g.title, .{ .plain = .gild }, "menu title");
         for (g.entries, 0..) |e, r| {
@@ -644,7 +645,7 @@ comptime {
     for ([_]bool{ false, true }) |glyphs| {
         var x: i32 = plate.in_inner(inset, 0)[0];
         const y = plate.in_inner(0, menu_footer_dy + 1)[1];
-        for (input.menu_footer) |e| {
+        for (controls.menu_footer) |e| {
             x += keycaps.caps_px(e, .menu, glyphs) + footer_label_gap;
             menu_space.require_at(x, y, e.label, .{}, "menu footer");
             x += text.line_px(e.label) + footer_item_gap;

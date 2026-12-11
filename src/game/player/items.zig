@@ -6,7 +6,7 @@ const combat = @import("../fight/combat.zig");
 const nodes = @import("tree/nodes.zig");
 const FormId = @import("Player/Form.zig").FormId;
 
-pub const Item = @import("items/item.zig").Item;
+pub const Item = @import("item_kind.zig").Item;
 
 pub const Kind = enum { key, consumable };
 
@@ -20,7 +20,7 @@ pub const Ring = struct { strain: nodes.Form, form: ?FormId };
 
 pub const Light = struct { radius: f32, color: u32 };
 
-// what a consumable held in a left quickslot does when used (Game/Uses.zig)
+// what a consumable held in a left quickslot does when used (Game/world/Uses.zig)
 pub const Effect = enum { none, flare, mend, bait };
 
 pub const Info = struct {

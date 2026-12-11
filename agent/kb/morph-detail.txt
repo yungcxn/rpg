@@ -3,10 +3,11 @@ leopard kits are built since, partly otherwise: the code wins, src/game/audio/ki
 
 The user 2026-12-04: "much better morph effects and morphed sound effects for every least small
 detail - love in the detail and big effort for details". The wolf is built (audio/kit.zig the
-per-form kit, player/Player/Form.zig, audio/sounds/wolf.zig, Game/test_wolf.zig): read those for its
-cues. What the wolf pass settled for every form: steps stay the surface's with the form's body on
-top (a kit row and a few layers per new form, not own sounds per surface and foot); the change is a
-score of cues (tick, sound, particles, light, shake, hud pulse); new sounds append at the end of the
+per-form kit, player/Player/Form.zig, audio/sounds/wolf.zig, Game/forms/test_wolf.zig): read those
+for its cues. What the wolf pass settled for every form: steps stay the surface's with the form's
+body on top (a kit row and a few layers per new form, not own sounds per surface and foot); the
+change is a score of cues (tick, sound, particles, light, shake, hud pulse); new sounds append at
+the end of the
 Sfx enum (ambience one shots seed their jitter by enum index); every sound gets a click and loudness
 test line; a change light never from above, never a ring of rays (no holy reads, hard rules); shake
 stays 1 px (the user: subtle).

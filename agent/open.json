@@ -52,7 +52,7 @@
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
       "state": "running",
-      "at": "2026-12-11 15:00",
+      "at": "2026-12-11 15:30",
       "after": [],
       "notes": [
         "the wish and answers: agent/drafts/complexity.txt; how to scan: complexity-brief.txt",
@@ -215,9 +215,9 @@
         {
           "id": "cx-st-game",
           "title": "Game/ subfolders + tests beside, perks to cards, player input/ menus to ui/, dev",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "Game, player, ui, dev and src/game FIXME.txt; layers.zig + README follow"
+            "decided 2026-12-11 (kb/design.txt Game/): subfolders, input/, menus to ui/, laps"
           ]
         },
         {
@@ -789,7 +789,7 @@
           "notes": [
             "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
             "audit agent/drafts/lost-work.txt",
-            "12-10: Game/Knocks.zig slams what a Spec.knock hurls; left: into you, Billardo"
+            "12-10: Game/weapons/Knocks.zig slams what a Spec.knock hurls; left: into you, Billardo"
           ]
         },
         {
@@ -934,7 +934,7 @@
           "title": "perks waiting on systems: Bank Shot, Short Fuse, Tinder, Grain, more",
           "state": "idea",
           "notes": [
-            "fire is in (Game/Fire.zig); check cannon, charge levels, Fatigue faces",
+            "fire is in (Game/scrolls/Fire.zig); check cannon, charge levels, Fatigue faces",
             "Nose: a head turn pose and how near; Parasol: shade known to the sim"
           ]
         }
@@ -1478,7 +1478,7 @@
           "title": "kb/morph-detail.txt: plans vs the built cyborg, vampire, leopard kits",
           "state": "idea",
           "notes": [
-            "the plans (2026-12-04) predate the built kits (audio/kit.zig, Game/VampireChange.zig)",
+            "the plans (2026-12-04) predate the built kits (audio/kit.zig, forms/VampireChange.zig)",
             "cut what the code says, keep the unbuilt cues as plans or move them to an entry"
           ]
         },
@@ -1753,7 +1753,7 @@
           "state": "ready",
           "notes": [
             "the user 2026-12-10: \"not regenerating by itself, i want that\"",
-            "today only hits fill it (Game/Hits.zig gain_mana): ask the rate, do hits still add"
+            "today only hits fill it (Game/fight/Hits.zig gain_mana): ask the rate, do hits still add"
           ]
         },
         {

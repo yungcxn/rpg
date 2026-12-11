@@ -7,9 +7,9 @@ const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Cards = @import("../../player/cards.zig");
 const text = @import("../../ui/text.zig");
-const ui = @import("../../ui/ui.zig");
+const motion = @import("../../ui/motion.zig");
 const items = @import("../../player/items.zig");
-const input = @import("../../player/input.zig");
+const controls = @import("../../input/controls.zig");
 const combat = @import("../../fight/combat.zig");
 const ink = @import("ink.zig");
 const plate = @import("plate.zig");
@@ -104,8 +104,8 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool, view_h: f32) usi
     for (0..hearts) |i| {
         var x: f32 = @floatFromInt(hud_margin + i * heart_pitch);
         var y: f32 = hearts_y;
-        const hit = i == h.heart and h.heart_t < ui.heart_flash + ui.heart_chips;
-        if (hit and h.heart_t == ui.heart_flash) y += 1;
+        const hit = i == h.heart and h.heart_t < motion.heart_flash + motion.heart_chips;
+        if (hit and h.heart_t == motion.heart_flash) y += 1;
         const left = @as(i32, game.health) - @as(i32, @intCast(i * 2));
         if (left == 1) {
             out[n] = art.hud(x, y, art.heart_empty);
@@ -120,14 +120,14 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool, view_h: f32) usi
         out[n] = art.hud(x, y, c);
         n += 1;
         if (!hit) continue;
-        if (h.heart_t < ui.heart_flash) {
+        if (h.heart_t < motion.heart_flash) {
             out[n] = art.hud(x, y, art.heart_flash);
             n += 1;
             continue;
         }
         x += heart_w / 2;
         y += heart_h / 2;
-        const age: f32 = @floatFromInt(h.heart_t - ui.heart_flash);
+        const age: f32 = @floatFromInt(h.heart_t - motion.heart_flash);
         for (chip_v, 0..) |v, k| {
             const cx = x + v[0] * age;
             const cy = y + v[1] * age + chip_fall * age * age / 2;
@@ -191,7 +191,7 @@ fn left_hand(out: []art.Sprite, game: *const Game, x0: f32) usize {
     return n;
 }
 
-const Line = struct { act: ?input.Action, text: []const u8 };
+const Line = struct { act: ?controls.Action, text: []const u8 };
 
 pub const hint_lines = std.enums.EnumArray(Game.Hint, Line).init(.{
     .ring = .{ .act = .morph, .text = "changes form, again: back" },
@@ -202,18 +202,18 @@ pub const hint_lines = std.enums.EnumArray(Game.Hint, Line).init(.{
     .cold_ring = .{ .act = null, .text = "This ring cannot change you yet" },
 });
 
-fn entry_of(act: input.Action) input.Entry {
-    inline for (comptime std.enums.values(input.Action)) |a| if (a == act) {
-        return .{ .label = input.labels.get(a), .keys = comptime input.keys_of(a), .act = a };
+fn entry_of(act: controls.Action) controls.Entry {
+    inline for (comptime std.enums.values(controls.Action)) |a| if (a == act) {
+        return .{ .label = controls.labels.get(a), .keys = comptime controls.keys_of(a), .act = a };
     };
     unreachable;
 }
 
 fn slide_px(ticks: u32, width: u32) ?u32 {
-    if (ticks >= ui.toast_ticks) return null;
-    if (ticks < ui.toast_in) return width * (ui.toast_in - ticks) / ui.toast_in;
-    if (ticks < ui.toast_in + ui.toast_hold) return 0;
-    return width * (ticks - ui.toast_in - ui.toast_hold + 1) / ui.toast_out;
+    if (ticks >= motion.toast_ticks) return null;
+    if (ticks < motion.toast_in) return width * (motion.toast_in - ticks) / motion.toast_in;
+    if (ticks < motion.toast_in + motion.toast_hold) return 0;
+    return width * (ticks - motion.toast_in - motion.toast_hold + 1) / motion.toast_out;
 }
 
 // the one line hint under the toast: the key (or pad glyph) and what it does now
@@ -411,7 +411,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
     }.of;
     const first = buf[0..draw(&buf, &g, false, scene.view_h)];
     try t.expectEqual(art.weapon_sign[0][0], sign_cell(first, at));
-    var swap: input.Actions = .empty;
+    var swap: controls.Actions = .empty;
     swap.insert(.swap);
     g.step(swap);
     try t.expectEqual(combat.Weapon.bridgebreaker, g.player.weapon);

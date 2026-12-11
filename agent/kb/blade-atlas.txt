@@ -33,7 +33,7 @@ cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
   fields read by u32 math and @bitCast (layout.zig get_int).
 - the Well Chain packs only its head, chain_len (blade_room.zig) past the hand; the game draws
   the links from each frame's grip (Pack.grips: hand and angle per chain spec frame) and moves
-  the head where it holds the hook (Game/Wellchain.zig head). A head 29 px out leaves little
+  the head where it holds the hook (Game/weapons/Wellchain.zig head). A head 29 px out leaves little
   room: behind the body angles go steep (left room 10), and the up facing never hangs below the
   feet (a test); fit angles before the tests run.
 Shears' off hand (2026-12-10): a second spec per arc, <arc>_shears_off, packed as any blade;

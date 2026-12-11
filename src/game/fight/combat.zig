@@ -104,7 +104,7 @@ pub const Move = enum(u8) {
     flurry,
     rip,
     // Well Chain's: held light after the chain whirls on; a landed cast reels a small thing
-    // in, or leaps the player to a big one (Game/Wellchain.zig)
+    // in, or leaps the player to a big one (Game/weapons/Wellchain.zig)
     whirl,
     reel,
     leap,
@@ -1221,7 +1221,7 @@ const wren = .{
 // reach. Three quick stabs and a backhand rip; light still held after the rip keeps stabbing
 // (a stab every 6 ticks, `flurry_stamina` each) until the bar runs dry; the heavy stab sticks
 // in a struck mob up to `rip_window` ticks, a heavy press rips it out; the second heavy drags
-// the blade across the whole body (the gunk is Game/Dreck.zig)
+// the blade across the whole body (the gunk is Game/weapons/Dreck.zig)
 pub const flurry_stamina = 4;
 pub const rip_window = 40;
 const dreck = .{
@@ -1313,7 +1313,7 @@ const dreck = .{
 };
 
 // Fallow, the scythe (kb/design.txt Fallow): the reaper. Low wide reaps (the widest sweep,
-// short reach), the hook last (the tip reaches, the drag is Game/Fallow.zig); the heavy is
+// short reach), the hook last (the tip reaches, the drag is Game/weapons/Fallow.zig); the heavy is
 // the reaping dash, the whole player carried along the facing with the blade out, the second
 // heavy dashes back, the charged one long and spinning
 const fallow = .{

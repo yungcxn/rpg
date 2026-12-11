@@ -1,0 +1,38 @@
+//! the leopard on the world: a thump and dust where a bound lands and pushes, its eyes at night
+
+const art = @import("../../art/art.zig");
+const Game = @import("../../Game.zig");
+const overworld = @import("../../world/overworld.zig");
+const lighting = @import("../../world/lighting.zig");
+const Bound = @import("../../player/Player/Bound.zig");
+const Particles = @import("../world/Particles.zig");
+
+// the eyes' light: sand, small, at the head (cell row 19 of 48 is 28 px over the feet)
+const eyes_up = 28;
+const eyes_radius = 6;
+const eyes_color = 0xffc76e;
+
+pub fn step(game: *Game) void {
+    const p = &game.player;
+    if (p.form != .leopard or p.mode != .roll) return;
+    const at = p.feet_middle();
+    if (p.mode_ticks == Bound.first_landing) {
+        game.sounds.insert(.leo_thump);
+        Particles.kick_up_ground(game, at, Particles.behind_roll(game), 0.9, 4);
+    } else if (p.mode_ticks == Bound.turn_tick) {
+        game.sounds.insert(.leo_bound);
+        Particles.kick_up_ground(game, at, Particles.behind_roll(game), 0.7, 3);
+    }
+}
+
+pub fn light(game: *const Game, me: art.Sprite) ?art.Light {
+    const p = &game.player;
+    if (p.form != .leopard or p.mode == .morph) return null;
+    return .{
+        .x = me.x + art.tile_px / 2,
+        .y = overworld.bottom(me) - 1,
+        .radius = eyes_radius,
+        .color = lighting.by_night(eyes_color, game.hour()),
+        .height = eyes_up,
+    };
+}

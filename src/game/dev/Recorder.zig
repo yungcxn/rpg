@@ -1,7 +1,7 @@
 //! writes a live session as a scenario file that tests/runner.zig replays headless
 
 const std = @import("std");
-const input = @import("../player/input.zig");
+const controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
 
 const Recorder = @This();
@@ -17,7 +17,7 @@ const sim_commands = [_][]const u8{
 };
 
 out: *std.Io.Writer,
-held: input.Actions = .empty,
+held: controls.Actions = .empty,
 // ticks run with `held` since the last line
 ticks: u32 = 0,
 
@@ -27,7 +27,7 @@ pub fn start(self: *Recorder) !void {
 }
 
 // call before each tick with the actions it will run on
-pub fn tick(self: *Recorder, actions: input.Actions) !void {
+pub fn tick(self: *Recorder, actions: controls.Actions) !void {
     if (!actions.eql(self.held)) {
         try self.steps();
         try self.out.writeAll("release\n");
@@ -74,7 +74,7 @@ test "held actions become hold, release and step lines; sim commands are kept" {
     try recorder.command("tp 40 30");
     try recorder.command("probe");
 
-    const right_run = input.Actions.initMany(&.{ .right, .run });
+    const right_run = controls.Actions.initMany(&.{ .right, .run });
     for (0..5) |_| try recorder.tick(right_run);
     try recorder.tick(.empty);
 
